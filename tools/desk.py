@@ -1,0 +1,97 @@
+"""论文审计台命令行（参与者用，只需要 python3 和已登录的 gh）。
+  python3 tools/desk.py tasks [--limit 20] [--search 关键词]   列出可领取的论文
+  python3 tools/desk.py claim <arXiv 编号>                     领取一篇（开一个 issue，机器人自动登记）
+  python3 tools/desk.py check <result.json>                    本地检查格式并复跑脚本
+  python3 tools/desk.py submit <arXiv 编号> <result.json>      提交审计结果
+  python3 tools/desk.py prompt <arXiv 编号>                    打印这篇论文的审计提示词"""
+import json, os, re, subprocess, sys, tempfile, urllib.request
+from pathlib import Path
+
+REPO = os.environ.get('PAPER_DESK_REPO', 'lizaixi01/paper-audit-desk')
+SITE = os.environ.get('PAPER_DESK_SITE', f'https://{REPO.split("/")[0]}.github.io/{REPO.split("/")[1]}')
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def get(name):
+    local = ROOT / 'data' / name
+    try:
+        with urllib.request.urlopen(f'{SITE}/data/{name}', timeout=20) as r:
+            return json.loads(r.read().decode())
+    except Exception:  # noqa: BLE001
+        return json.loads(local.read_text(encoding='utf-8'))
+
+
+def gh(*args, body=None):
+    with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False, encoding='utf-8') as f:
+        f.write(body or '')
+    out = subprocess.run(['gh', 'issue', 'create', '-R', REPO, *args, '--body-file', f.name], capture_output=True, text=True)
+    os.unlink(f.name)
+    if out.returncode:
+        sys.exit(out.stderr.strip() or 'gh 失败：先运行 gh auth login')
+    print(out.stdout.strip())
+
+
+def tasks(argv):
+    limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
+    q = argv[argv.index('--search') + 1].lower() if '--search' in argv else ''
+    claims = get('claims.json')
+    rows = [t for t in get('tasks.json') if t['id'] not in claims and q in (t['title'] + t['field']).lower()]
+    print(f'可领取 {len(rows)} 篇：')
+    for t in rows[:limit]:
+        print(f"{t['id']:12} {t.get('year') or '':5} {t['field'][:24]:24} {t['title'][:70]}")
+
+
+def check(path):
+    d = json.loads(Path(path).read_text(encoding='utf-8'))
+    ok = True
+    for c in d.get('claims', []):
+        if c.get('status') not in ('pass', 'fail', 'untestable'):
+            print('✗ status 只能是 pass/fail/untestable：', c.get('label')); ok = False; continue
+        if not c.get('script'):
+            print('·', c.get('label'), c['status'], '（无脚本）'); ok = ok and c['status'] != 'fail'; continue
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'c.py').write_text(c['script'], encoding='utf-8')
+            try:
+                p = subprocess.run([sys.executable, '-I', 'c.py'], cwd=tmp, capture_output=True, text=True, timeout=120)
+                line = ([l for l in p.stdout.splitlines() if l.startswith('CHECK ')] or ['没有 CHECK 行'])[-1]
+            except subprocess.TimeoutExpired:
+                line = '超时'
+        agree = line.split()[1:2] == [c['status']]
+        ok = ok and agree
+        print('✓' if agree else '✗', c.get('label'), c['status'], '|', line[:160])
+    print('可以提交' if ok else '有问题，先修好再提交')
+    return ok
+
+
+def main():
+    a = sys.argv[1:]
+    if not a or a[0] in ('-h', '--help'):
+        print(__doc__); return
+    if a[0] == 'tasks':
+        tasks(a[1:])
+    elif a[0] == 'prompt':
+        print((ROOT / 'prompt' / 'audit-zh.md').read_text(encoding='utf-8').replace('{ARXIV_ID}', a[1]))
+    elif a[0] == 'claim':
+        pid = a[1]
+        if pid in get('claims.json'):
+            sys.exit(f'{pid} 已被领取')
+        gh('--title', f'claim {pid}', body=f'领取 https://arxiv.org/abs/{pid} 进行审计。')
+    elif a[0] == 'check':
+        check(a[1])
+    elif a[0] == 'submit':
+        pid, path = a[1], a[2]
+        if not check(path):
+            sys.exit('本地复跑没通过，未提交')
+        d = json.loads(Path(path).read_text(encoding='utf-8'))
+        if d.get('paper') != pid:
+            sys.exit(f'result.json 里的 paper 是 {d.get("paper")}，与 {pid} 不符')
+        body = f'审计结果：https://arxiv.org/abs/{pid}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
+        if len(body) > 60000:
+            sys.exit('结果太大（GitHub issue 上限约 65000 字符），请精简脚本')
+        gh('--title', f'submit {pid}', body=body)
+    else:
+        print(__doc__)
+
+
+if __name__ == '__main__':
+    main()

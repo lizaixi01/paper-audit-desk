@@ -1,0 +1,22 @@
+name: commit-and-reply
+description: 提交 data/ 的改动并把 comment.md 回复到 issue
+inputs:
+  message: { required: true }
+  close: { required: false, default: 'false' }
+  label: { required: false, default: '' }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        MSG: ${{ inputs.message }}
+        NUM: ${{ github.event.issue.number }}
+      run: |
+        git config user.name desk-bot; git config user.email desk-bot@users.noreply.github.com
+        if ! git diff --quiet -- data; then
+          git add data && git commit -m "$MSG" && (git push || (git pull --rebase && git push))
+        fi
+        [ -f comment.md ] && gh issue comment "$NUM" --body-file comment.md
+        [ -n "${{ inputs.label }}" ] && gh issue edit "$NUM" --add-label "${{ inputs.label }}" || true
+        [ "${{ inputs.close }}" = "true" ] && gh issue close "$NUM" || true

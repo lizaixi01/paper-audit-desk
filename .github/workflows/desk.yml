@@ -1,0 +1,96 @@
+name: desk
+# 审计台的"后端"：领取、提交、复跑、采纳、过期释放。状态写回 data/*.json，GitHub Pages 自动重新发布。
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: desk-state
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'claim ')
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: claim
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        run: python3 tools/ci.py claim
+      - uses: ./.github/actions/commit-and-reply
+        with: { message: "claim: ${{ github.event.issue.title }}", close: 'true' }
+
+  # 提交者的脚本是不可信代码：只在没有任何权限、没有 token 的 job 里运行。
+  rerun:
+    if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'submit ')
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: pip install sympy numpy >/dev/null
+      - name: rerun scripts
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        run: python3 tools/ci.py rerun out
+      - uses: actions/upload-artifact@v4
+        with: { name: rerun, path: out/rerun.json }
+
+  record:
+    needs: rerun
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: rerun, path: out }
+      - name: record
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        run: python3 tools/ci.py record out
+      - uses: ./.github/actions/commit-and-reply
+        with: { message: "submit: ${{ github.event.issue.title }}", label: needs-review }
+
+  # 维护者在提交 issue 下评论 "/accept Theorem 3.2, Lemma 4"（逗号分隔确认的问题；只审完无问题就写 "/accept"）
+  accept:
+    if: >-
+      github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/accept')
+      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: accept
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          COMMENT: ${{ github.event.comment.body }}
+        run: CONFIRMED="$(printf '%s' "$COMMENT" | head -1 | sed 's#^/accept *##')" python3 tools/ci.py accept
+      - uses: ./.github/actions/commit-and-reply
+        with: { message: "accept: ${{ github.event.issue.title }}", close: 'true' }
+
+  expire:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/ci.py expire
+      - run: |
+          git config user.name desk-bot; git config user.email desk-bot@users.noreply.github.com
+          git add data && git commit -m "expire stale claims" && git push || true
