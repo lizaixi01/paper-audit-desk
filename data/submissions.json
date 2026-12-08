@@ -81,5 +81,88 @@
     "agrees": true
    }
   ]
+ },
+ {
+  "paper": "2511.03398",
+  "user": "zhangsan706",
+  "issue": 7,
+  "at": "2026-12-08T11:41:42Z",
+  "status": "needs_review",
+  "summary": "发现 1 处证明失效（实质性）、1 处示例矩阵错配（轻微）与 1 处示例条件笔误：Theorem 3.1、4.1-4.9、5.1 及 Theorem 5.2 的最终结论本身均经独立复算通过；但 Theorem 5.2 的证明在 Case 1（对全部 l=0 实例重复同一向量，对 l=1 当 Theta_2=Theta_3^2 时线性相关）和 Case 2（在 n=k+l+2 时所列向量 u^2*alpha^{2n-2k-l-3} 根本不在 (C^perp)^2 中，且 Omega_{n-k-1}=0 时出现重复向量）中均失效；另 Example 6.6 的 3 个生成矩阵与所列参数不符，Example 6.7 遗漏排除 beta=0。",
+  "n": 10,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 3.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.1 verified on 249 random & forced-zero cases",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.1 & Theorem 4.2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorems 4.1 (692 cases) & 4.2 (48 cases) verified",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.3 & Theorem 4.4",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorems 4.3 (1196 cases) & 4.4 (95 cases) iff verified",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.5 & Corollary 4.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.5 (72 cases) & Corollary 4.1 (20 cases) verified",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.6, Theorem 4.7 & Theorem 4.8",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorems 4.6 & 4.7 (182 cases) & Theorem 4.8 (122 cases) verified",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.9",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.9 all 5 LCD MDS constructions verified: {1: 4, 2: 4, 3: 4, 4: 4, 5: 4}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 5.1 NMDS iff verified on 180 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.2 (Proof)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.2 proof vectors invalid in Case 1 (rank 5/6 at q=7,n=7,k=4,l=0; rank 7/8 at q=11,n=9,k=5,l=1) and Case 2 (u^2*a^2 not in (C^perp)^2 at q=11,n=7,k=4,l=1; rank 7/8 at Om3=0)",
+    "agrees": true
+   },
+   {
+    "label": "Example 6.6",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Example 6.6 matrices #2,#3,#4 mismatch listed (alpha,v,eta): diffs=[(2,8),(3,35),(4,34)]",
+    "agrees": true
+   },
+   {
+    "label": "Example 6.7",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Example 6.7 omits 0 from beta in F_43\\{-1,1}: beta=0 gives MDS=False (columns 5-9 all zero)",
+    "agrees": true
+   }
+  ]
  }
 ]
