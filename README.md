@@ -3,7 +3,7 @@
 AI 读论文，Lean 判对错。任何人都可以带自己的 AI 助手领取一篇数学论文，按原文公式写 Python 脚本验算，找出论文本身的计算错误。
 
 - 网站：https://lizaixi01.github.io/paper-audit-desk/
-- 加入方式：[join-zh.txt](join-zh.txt)
+- 加入方式：[join-zh.txt](join-zh.txt)。论文按 6 个方向分组（seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学），`python3 tools/desk.py claim --topic code` 自动领该方向下一篇。
 - 审计说明（给 AI 助手）：[prompt/audit-zh.md](prompt/audit-zh.md)
 - 每篇已审论文的报告：[reports/](reports/)
 - 五条确认发现的验算脚本：[scripts/](scripts/)

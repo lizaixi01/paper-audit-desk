@@ -29,6 +29,26 @@ FINDINGS = [
 ]
 SUBST = {f['paper'] for f in FINDINGS}
 
+# 研究方向：按标题关键词归类（先匹配先得）
+DIRECTIONS = [
+    dict(id='seq', name='序列与密码函数', desc='差分谱、布尔函数、相关性、互补序列', color='#b3261e',
+         pat=r'sequence|boolean|bent|nonlinear|differential|apn|cipher|crypt|correlation|walsh|s-box|zcz|complementary|ambiguity|spectrum'),
+    dict(id='code', name='编码理论', desc='MDS 码、循环码、自对偶码、重量分布', color='#1f6f8b',
+         pat=r'\bcodes?\b|coding|mds|reed|cyclic|self-dual|lcd|hull|decod|weight distribution|locally repairable|lrc'),
+    dict(id='graph', name='图论与组合', desc='图、设计、拉姆齐与 Zarankiewicz 数、排列', color='#2e7d4f',
+         pat=r'graph|design|combinator|matroid|hypergraph|ramsey|zarankiewicz|latin|tree|coloring|colouring|permutation|partition|extremal|set system|intersecting'),
+    dict(id='nt', name='数论与代数', desc='素数、多项式、有限域、矩阵与群', color='#a86b00',
+         pat=r'prime|polynomial|finite field|number|modular|group|ring|algebra|elliptic|character|gauss|quadratic|equation|matri|integer|inequalit|identity|sum'),
+    dict(id='alg', name='算法与复杂度', desc='算法正确性、复杂度界、优化与博弈', color='#6b4fa0',
+         pat=r'algorithm|complexity|np-|approximation|scheduling|optimi|learning|network|game|quantum|protocol|automat|language|computab'),
+    dict(id='other', name='其他数学', desc='分析、几何、概率等', color='#5f6b64', pat=r'.'),
+]
+
+
+def topic(title):
+    t = (title or '').lower()
+    return next((d['id'] for d in DIRECTIONS if re.search(d['pat'], t)), 'other')
+
 
 def jl(path):
     for line in open(path, encoding='utf-8'):
@@ -46,6 +66,9 @@ def main():
     ledger = [d for d in jl(SRC / 'forge/data/ledger.jsonl')
               if d.get('origin') == 'paper' and 'arxiv.org/abs/' in d.get('source', '')]
     meta = {m['arxiv']: m for m in json.load(open(SRC / '.tools/exp/sichuan_arxiv.json', encoding='utf-8'))}
+    cache = OUT / 'tools/arxiv_titles_cache.json'
+    for k, (ti, cat, y) in (json.loads(cache.read_text(encoding='utf-8')) if cache.exists() else {}).items():
+        meta.setdefault(k, dict(arxiv=k, title=ti, sub=cat, year=y))
 
     papers = {}
     for f in sorted(glob.glob(str(SRC / 'forge/data/papers/*.json'))):
@@ -54,7 +77,7 @@ def main():
         d = json.load(open(f, encoding='utf-8'))
         pid = Path(f).stem
         papers[pid] = dict(id=pid, title=d.get('title', ''), statements=len(d.get('statements', [])),
-                           proved=0, disproved=0, ours=0, pending=0, misprint=0, substantive=pid in SUBST)
+                           proved=0, disproved=0, ours=0, pending=0, misprint=0, substantive=pid in SUBST, topic=topic(d.get('title', '')))
     records = []
     for d in ledger:
         pid = d['source'].rsplit('/', 1)[-1].split('v')[0]
@@ -90,7 +113,7 @@ def main():
     audited = set(papers)
     pool = [l.split()[0] for l in open(SRC / '.tools/exp/paper-batch-all.txt') if l.strip() and not l.startswith('#')]
     tasks = [dict(id=p, title=(meta.get(p) or {}).get('title', ''), year=(meta.get(p) or {}).get('year'),
-                  field=(meta.get(p) or {}).get('sub', '')) for p in pool if p not in audited]
+                  field=(meta.get(p) or {}).get('sub', ''), topic=topic((meta.get(p) or {}).get('title', ''))) for p in pool if p not in audited]
 
     for f in FINDINGS:
         f['paper_title'] = papers.get(f['paper'], {}).get('title', '')
@@ -106,6 +129,13 @@ def main():
     dump('findings.json', FINDINGS)
     dump('tasks.json', tasks)
     dump('records.json', records[:400])
+    dirs = []
+    for d in DIRECTIONS:
+        ps = [p for p in papers.values() if p['topic'] == d['id']]
+        dirs.append(dict(id=d['id'], name=d['name'], desc=d['desc'], color=d['color'], audited=len(ps),
+                         open=sum(t['topic'] == d['id'] for t in tasks), issues=sum(p['substantive'] for p in ps),
+                         pending=sum(p['pending'] for p in ps)))
+    dump('directions.json', dirs)
     for name in ('claims.json', 'submissions.json', 'leaderboard.json'):
         if not (DATA / name).exists():
             dump(name, {} if name == 'claims.json' else [])

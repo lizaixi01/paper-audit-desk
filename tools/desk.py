@@ -1,6 +1,8 @@
 """论文审计台命令行（参与者用，只需要 python3 和已登录的 gh）。
-  python3 tools/desk.py tasks [--limit 20] [--search 关键词]   列出可领取的论文
+  python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词]   列出可领取的论文
   python3 tools/desk.py claim <arXiv 编号>                     领取一篇（开一个 issue，机器人自动登记）
+  python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
+  方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py check <result.json>                    本地检查格式并复跑脚本
   python3 tools/desk.py submit <arXiv 编号> <result.json>      提交审计结果
   python3 tools/desk.py prompt <arXiv 编号>                    打印这篇论文的审计提示词"""
@@ -34,8 +36,10 @@ def gh(*args, body=None):
 def tasks(argv):
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     q = argv[argv.index('--search') + 1].lower() if '--search' in argv else ''
+    tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
     claims = get('claims.json')
-    rows = [t for t in get('tasks.json') if t['id'] not in claims and q in (t['title'] + t['field']).lower()]
+    rows = [t for t in get('tasks.json') if t['id'] not in claims and q in (t['title'] + t['field']).lower()
+            and (not tp or t.get('topic') == tp)]
     print(f'可领取 {len(rows)} 篇：')
     for t in rows[:limit]:
         print(f"{t['id']:12} {t.get('year') or '':5} {t['field'][:24]:24} {t['title'][:70]}")
@@ -73,6 +77,13 @@ def main():
         print((ROOT / 'prompt' / 'audit-zh.md').read_text(encoding='utf-8').replace('{ARXIV_ID}', a[1]))
     elif a[0] == 'claim':
         pid = a[1]
+        if pid == '--topic':
+            claims = get('claims.json')
+            free = [t['id'] for t in get('tasks.json') if t.get('topic') == a[2] and t['id'] not in claims]
+            if not free:
+                sys.exit(f'方向 {a[2]} 没有可领取的论文了')
+            pid = free[0]
+            print('领取', pid)
         if pid in get('claims.json'):
             sys.exit(f'{pid} 已被领取')
         gh('--title', f'claim {pid}', body=f'领取 https://arxiv.org/abs/{pid} 进行审计。')
