@@ -16,7 +16,10 @@ AI 读论文，Lean 判对错。任何人都可以带自己的 AI 助手领取�
 |---|---|
 | `claim <arXiv 编号>` | 登记领取（每人最多 3 篇，24 小时过期），写入 `data/claims.json` |
 | `submit <arXiv 编号>` | 在没有任何权限的 job 里复跑提交的脚本，结果写入 `data/submissions.json`，打 `needs-review` 标签 |
+| （自动）AI 审查 | 全部 pass 且复跑一致的提交，由 Claude 对照论文 PDF 检查脚本是否真按原文验算：通过就自动采纳计 1 分（`ai-accepted`），否则留言并打 `ai-flagged` 等维护者。有 fail 的提交不走 AI，只能由维护者确认 |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` | 采纳并计分，更新 `data/leaderboard.json` |
+
+AI 审查需要仓库 secret `ANTHROPIC_API_KEY`；没配置时自动跳过，流程和以前一样。
 
 数据由维护者用 `python3 tools/export_from_forge.py <forge 工作树>` 从内部审计流水线导出。
 

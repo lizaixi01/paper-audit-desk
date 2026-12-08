@@ -2,7 +2,8 @@
   python3 tools/ci.py claim            领取：读 ISSUE_* 环境变量，写 data/claims.json
   python3 tools/ci.py rerun <dir>      复跑：从提交里取出脚本，在无权限的 job 里逐个运行，结果写 <dir>/rerun.json
   python3 tools/ci.py record <dir>     记录：把提交和复跑结果写进 data/submissions.json
-  python3 tools/ci.py accept           采纳：维护者打 accepted 标签后计分
+  python3 tools/ci.py accept           采纳：维护者评论 /accept 后计分
+  python3 tools/ci.py ai_apply <dir>   AI 审查：按 <dir>/review.json 自动采纳或标记给维护者
   python3 tools/ci.py expire           过期：超过 LEASE_HOURS 没提交的领取自动释放
 所有命令把要回复给用户的话写到 comment.md。"""
 import json, os, re, subprocess, sys, time
@@ -139,19 +140,24 @@ def record(out):
 
 def accept():
     it = issue()
-    pid = paper_id(it['title'])
     subs = load('submissions.json', [])
     s = next((x for x in subs if x['issue'] == it['number']), None)
     if not s:
         return say('没有找到这个 issue 对应的提交。')
     confirmed = [l.strip() for l in os.environ.get('CONFIRMED', '').split(',') if l.strip()]
-    s.update(status='accepted', accepted_at=now(), confirmed=confirmed)
+    pts = settle(subs, s, confirmed, 'maintainer')
+    say(f'维护者已复核 `{s["paper"]}`，记 {pts} 分。' + (f'确认的问题：{", ".join(confirmed)}。' if confirmed else ''))
+
+
+def settle(subs, s, confirmed, by):
+    """采纳一份提交：计分、释放领取、重算排行榜。返回这份提交的得分。"""
+    s.update(status='accepted', accepted_at=now(), confirmed=confirmed, reviewed_by=by)
     pts = POINTS['audited'] + sum(POINTS.get(x.get('severity'), 0) for x in s['claims'] if x['label'] in confirmed)
     s['points'] = pts
     save('submissions.json', subs)
     claims = load('claims.json', {})
-    if pid in claims:
-        claims[pid]['status'] = 'done'
+    if s['paper'] in claims:
+        claims[s['paper']]['status'] = 'done'
         save('claims.json', claims)
     board = {}
     for x in subs:
@@ -161,7 +167,33 @@ def accept():
             b['papers'] += 1
             b['issues'] += len(x.get('confirmed') or [])
     save('leaderboard.json', sorted(board.values(), key=lambda b: (-b['points'], b['user'])))
-    say(f'维护者已复核 `{pid}`，记 {pts} 分。' + (f'确认的问题：{", ".join(confirmed)}。' if confirmed else ''))
+    return pts
+
+
+def ai_apply(out):
+    """把 tools/ai_review.py 的结论落地：accept 就自动采纳；reject/unsure 留言并留给维护者。"""
+    it = issue()
+    r = json.loads((Path(out) / 'review.json').read_text(encoding='utf-8'))
+    if r['verdict'] == 'skip':
+        print('skip', r['reason'])
+        return
+    subs = load('submissions.json', [])
+    s = next((x for x in subs if x['issue'] == it['number']), None)
+    if not s or s['status'] != 'needs_review':
+        print('没有待复核的提交', it['number'])
+        return
+    notes = '\n'.join(f"| {c['label']} | {'✓' if c['faithful'] else '✗'} | {c['notes'][:300]} |" for c in r.get('claims', []))
+    table = f'\n\n| 结论 | 按原文验算 | 说明 |\n|---|---|---|\n{notes}' if notes else ''
+    s['ai_review'] = dict(verdict=r['verdict'], reason=r['reason'][:500], model=r.get('model', ''), at=now())
+    if r['verdict'] == 'accept':
+        pts = settle(subs, s, [], 'ai')
+        Path(out, 'label').write_text('ai-accepted')
+        say(f'AI 审查通过 `{s["paper"]}`（{r.get("model", "")}），记 {pts} 分。\n\n{r["reason"]}{table}\n\n'
+            '维护者如发现问题可在这里留言，撤回由维护者手动处理。')
+    else:
+        save('submissions.json', subs)
+        Path(out, 'label').write_text('ai-flagged')
+        say(f'AI 审查没有直接通过（{r["verdict"]}），等维护者人工复核。\n\n{r["reason"]}{table}')
 
 
 def expire():
@@ -183,3 +215,5 @@ if __name__ == '__main__':
         rerun(sys.argv[2])
     elif cmd == 'record':
         record(sys.argv[2])
+    elif cmd == 'ai_apply':
+        ai_apply(sys.argv[2])

@@ -65,6 +65,51 @@ jobs:
       - uses: ./.github/actions/commit-and-reply
         with: { message: "submit: ${{ github.event.issue.title }}", label: needs-review }
 
+  # AI 审查：只看"全部 pass、复跑一致"的提交（其余由 ai_review.py 写 skip）。
+  # 不执行提交的脚本，只把它们当文本连同论文 PDF 发给 Claude；没有写权限。
+  review:
+    needs: [rerun, record]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: rerun, path: out }
+      - run: pip install anthropic >/dev/null
+      - name: ai review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 tools/ai_review.py out
+      - uses: actions/upload-artifact@v4
+        with: { name: review, path: out/review.json }
+
+  ai-apply:
+    needs: review
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      # record 已经把这次提交写进 main，要取最新的 data/
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { name: review, path: out }
+      - name: apply
+        id: apply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        run: |
+          python3 tools/ci.py ai_apply out
+          echo "label=$(cat out/label 2>/dev/null)" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/commit-and-reply
+        if: steps.apply.outputs.label != ''
+        with:
+          message: "ai-review: ${{ github.event.issue.title }}"
+          label: ${{ steps.apply.outputs.label }}
+          close: ${{ steps.apply.outputs.label == 'ai-accepted' }}
+
   # 维护者在提交 issue 下评论 "/accept Theorem 3.2, Lemma 4"（逗号分隔确认的问题；只审完无问题就写 "/accept"）
   accept:
     if: >-
