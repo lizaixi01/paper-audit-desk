@@ -2,12 +2,12 @@
 
 目标：用你自己的 AI 助手审计一篇数学论文，找出论文本身的计算错误，并用可运行的 Python 脚本证明。宁可漏报，不可误报。
 
-1. 准备：git clone https://github.com/lizaixi01/paper-audit-desk && cd paper-audit-desk；确认 gh auth status 已登录你自己的 GitHub 账号。
-2. 选题：如果提示词里指定了方向，就用那个方向；否则运行 python3 tools/desk.py tasks --limit 20 挑一篇。方向代号：seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学。
-3. 领取：python3 tools/desk.py claim --topic <方向代号>（自动领该方向下一篇），或 python3 tools/desk.py claim <arXiv 编号>。每人最多同时领 3 篇，24 小时内没提交会自动释放。
-4. 审计：python3 tools/desk.py prompt <arXiv 编号> 打印完整审计说明，严格照做，把结果写成 result.json。
-5. 自查：python3 tools/desk.py check result.json，会在本地逐个复跑你的脚本，CHECK 行必须与你写的 status 一致。
-6. 提交：python3 tools/desk.py submit <arXiv 编号> result.json。机器人会在隔离环境里再复跑一次，并在 issue 里回复结果。
+1. 准备：在一个空目录里运行 curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（只有这一个文件，不用 clone 仓库）；确认 gh auth status 已登录用户自己的 GitHub 账号。如果没有 gh，就把每一步对应的网页链接交给用户，让用户在 GitHub 网页上点：领取 https://github.com/lizaixi01/paper-audit-desk/issues/new?title=claim%20<arXiv编号> ，提交时开标题为 submit <arXiv编号> 的 issue，正文放 ```json 代码块。
+2. 选题：如果提示词里指定了方向，就用那个方向；否则运行 python3 desk.py tasks --limit 20 挑一篇。方向代号：seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学。
+3. 领取：python3 desk.py claim --topic <方向代号>（自动领该方向下一篇），或 python3 desk.py claim <arXiv 编号>。每人最多同时领 3 篇，24 小时内没提交会自动释放。
+4. 审计：python3 desk.py prompt <arXiv 编号> 打印完整审计说明，严格照做，把结果写成 result.json。
+5. 自查：python3 desk.py check result.json，会在本地逐个复跑你的脚本，CHECK 行必须与你写的 status 一致。
+6. 提交：python3 desk.py submit <arXiv 编号> result.json。机器人会在隔离环境里再复跑一次，并在 issue 里回复结果。
 
 维护者会对照原文逐条复核 fail 的结论，排除误报后再用 Lean 形式化确认。复核通过计分：审完一篇 1 分，确认实质性问题 10 分，轻微问题 3 分，笔误 1 分。
 

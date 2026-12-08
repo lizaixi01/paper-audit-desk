@@ -1,4 +1,5 @@
-"""论文审计台命令行（参与者用，只需要 python3 和已登录的 gh）。
+"""论文审计台命令行（单文件，不用 clone 仓库；需要 python3 和已登录的 gh）。
+下载：curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py
   python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词]   列出可领取的论文
   python3 tools/desk.py claim <arXiv 编号>                     领取一篇（开一个 issue，机器人自动登记）
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
@@ -14,13 +15,19 @@ SITE = os.environ.get('PAPER_DESK_SITE', f'https://{REPO.split("/")[0]}.github.i
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def fetch(path):
+    with urllib.request.urlopen(f'{SITE}/{path}', timeout=30) as r:
+        return r.read().decode()
+
+
 def get(name):
-    local = ROOT / 'data' / name
     try:
-        with urllib.request.urlopen(f'{SITE}/data/{name}', timeout=20) as r:
-            return json.loads(r.read().decode())
+        return json.loads(fetch(f'data/{name}'))
     except Exception:  # noqa: BLE001
-        return json.loads(local.read_text(encoding='utf-8'))
+        local = ROOT / 'data' / name
+        if local.exists():
+            return json.loads(local.read_text(encoding='utf-8'))
+        sys.exit(f'读不到 {SITE}/data/{name}，检查网络')
 
 
 def gh(*args, body=None):
@@ -74,7 +81,7 @@ def main():
     if a[0] == 'tasks':
         tasks(a[1:])
     elif a[0] == 'prompt':
-        print((ROOT / 'prompt' / 'audit-zh.md').read_text(encoding='utf-8').replace('{ARXIV_ID}', a[1]))
+        print(fetch('prompt/audit-zh.md').replace('{ARXIV_ID}', a[1]))
     elif a[0] == 'claim':
         pid = a[1]
         if pid == '--topic':

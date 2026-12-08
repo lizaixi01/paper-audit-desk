@@ -8,6 +8,8 @@
 
 - 论文：arXiv:{ARXIV_ID}
 - 获取全文：https://arxiv.org/abs/{ARXIV_ID} ，下载 PDF 或 LaTeX 源码（https://arxiv.org/e-print/{ARXIV_ID} ）。用**最新版本**。
+- 如果你不能上网，先请用户把论文 PDF 发给你，再开始。
+- 如果你不能运行代码：照样写完整脚本，但不要编造运行结果；在 `false_positive_check` 里注明"未实际运行"。提交后机器人会复跑你的脚本，以复跑结果为准。
 
 ## 工作步骤
 

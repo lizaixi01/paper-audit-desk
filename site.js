@@ -9,7 +9,34 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const get = n => fetch(`data/${n}`, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
 const tex = el => { try { window.renderMathInElement && renderMathInElement(el, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}], throwOnError: false}); } catch {} };
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1800); };
-const copy = async (text, msg) => { try { await navigator.clipboard.writeText(text); toast(msg || '已复制'); } catch { toast('复制失败，请手动选中'); } };
+const legacyCopy = text => {
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  t.remove(); return ok;
+};
+const copy = async (text, msg) => {
+  try { await navigator.clipboard.writeText(text); toast(msg || '已复制'); return; } catch {}
+  if (legacyCopy(text)) { toast(msg || '已复制'); return; }
+  manualCopy(text);
+};
+function manualCopy(text) {
+  $('#drawer-title').textContent = '请手动复制';
+  $('#drawer-body').innerHTML = '<p class="hint">浏览器不允许网页直接写剪贴板。文字已全部选中，按 Ctrl+C（Mac 上 ⌘+C）复制。</p><textarea class="manual" readonly></textarea>';
+  const ta = $('#drawer-body textarea'); ta.value = text;
+  overlay.hidden = false; document.body.classList.add('locked');
+  ta.focus(); ta.select();
+}
+const NEW_ISSUE = `https://github.com/${REPO}/issues/new`;
+const claimURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('claim ' + id)}&body=${encodeURIComponent('领取 https://arxiv.org/abs/' + id + ' 进行审计。（直接点 Create / Submit new issue 即可，机器人会自动登记）')}`;
+const TEMPLATE = id => JSON.stringify({paper: id, title: '', version_checked: '', global_assumptions: [], claims: [{label: 'Theorem 1', quote: '', status: 'pass', instances_tested: '', counterexample: '', false_positive_check: '', severity: '无', script: "print('CHECK pass ...')"}], summary: ''}, null, 1);
+const submitURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('submit ' + id)}&body=${encodeURIComponent('把 AI 输出的完整 JSON 粘贴到下面的代码块里（替换示例），然后点 Create：\n\n```json\n' + TEMPLATE(id) + '\n```\n')}`;
+let AUDIT_PROMPT = null;
+const auditPrompt = async id => {
+  if (AUDIT_PROMPT === null) AUDIT_PROMPT = await fetch('prompt/audit-zh.md').then(r => r.text()).catch(() => '');
+  return AUDIT_PROMPT.replaceAll('{ARXIV_ID}', id);
+};
 const avatar = u => `<img src="https://github.com/${encodeURIComponent(u)}.png?size=64" alt="@${esc(u)}" title="@${esc(u)}" loading="lazy">`;
 const ago = iso => { const m = Math.max(0, (Date.now() - Date.parse(iso)) / 60000); return m < 60 ? `${Math.round(m)} 分钟前` : `${Math.round(m / 60)} 小时前`; };
 
@@ -62,7 +89,8 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
       <div class="bar" role="img" aria-label="已审 ${d.audited}，进行中 ${mine.length}，待领 ${d.open - mine.length}"><i class="seg done" style="width:${w(d.audited)}"></i><i class="seg doing" style="width:${w(mine.length)}"></i></div>
       <div class="nums"><span>待领 <b>${d.open - mine.length}</b></span><span>已审 <b>${d.audited}</b></span>${d.issues ? `<span class="bad">问题 <b>${d.issues}</b></span>` : ''}</div>
       <div class="who">${users.length ? users.slice(0, 6).map(avatar).join('') + `<span>${users.length} 人在做</span>` : '<span>还没人在做</span>'}</div>
-      <div class="act"><button class="btn primary" type="button" data-claim="${d.id}">复制提示词</button><button class="btn" type="button" data-browse="${d.id}">看论文</button></div>
+      <div class="act"><button class="btn primary" type="button" data-next="${d.id}">领一篇</button><button class="btn" type="button" data-browse="${d.id}">看论文</button></div>
+      <button class="linkbtn" type="button" data-claim="${d.id}">有能跑命令的 AI 助手（Claude Code、Codex 等）？复制一句话，让它自己领</button>
     </article>`;
   }).join('');
 
@@ -109,7 +137,11 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
       const c = claims[id], free = !c || c.status === 'done';
       $('#drawer-body').innerHTML = `${back}<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a>
         <h3>${esc(t.title)}</h3><p>${status({...t, kind: 'open'})} ${t.year || ''} ${esc(t.field || '')}</p>
-        ${free ? `<div class="cmd"><code>python3 tools/desk.py claim ${esc(id)}</code><button class="btn" type="button" data-cmd="python3 tools/desk.py claim ${esc(id)}">复制</button></div><p class="hint">或者把方向提示词交给 AI，它会自己领。</p>` : ''}`;
+        <ol class="howto">
+          <li><b>领取</b>${free ? '' : '（已被领取，可以换一篇）'}：<a class="btn primary" href="${claimURL(id)}" target="_blank" rel="noopener">在 GitHub 上领取</a><span class="hint">打开后点一下 Create 就行，需要登录 GitHub。</span></li>
+          <li><b>审计</b>：<button class="btn" type="button" data-audit="${esc(id)}">复制审计提示词</button><span class="hint">粘贴给 DeepSeek、Claude、ChatGPT 等任何 AI，它会输出一段 JSON。</span></li>
+          <li><b>提交</b>：<a class="btn" href="${submitURL(id)}" target="_blank" rel="noopener">在 GitHub 上提交结果</a><span class="hint">把 AI 输出的 JSON 粘贴进去，点 Create。机器人会复跑脚本并回复。</span></li>
+        </ol>`;
     } else if (p) {
       $('#drawer-body').innerHTML = `${back}<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a>
         <h3>${esc(p.title)}</h3><p>${status({...p, kind: 'audited'})} 命题 ${p.statements} 条 · Lean 证明 ${p.proved} · 证伪 ${p.disproved}${p.ours ? ` · 我们写错 ${p.ours}（已剔除）` : ''}</p>
@@ -124,13 +156,18 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     $('#drawer').scrollTop = 0; if (!drawer.open) drawer.showModal();
   };
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-claim],[data-browse],[data-paper],[data-tab],[data-cmd]');
+    const el = e.target.closest('[data-claim],[data-browse],[data-paper],[data-tab],[data-cmd],[data-audit],[data-next]');
     if (!el) return;
     if (el.dataset.claim) copy(promptFor(dirOf[el.dataset.claim]), '已复制，粘贴给你的 AI 助手');
     else if (el.dataset.browse) browse(el.dataset.browse);
     else if (el.dataset.tab) browse(el.dataset.dir, el.dataset.tab);
     else if (el.dataset.paper) paper(el.dataset.paper);
     else if (el.dataset.cmd) copy(el.dataset.cmd);
+    else if (el.dataset.audit) auditPrompt(el.dataset.audit).then(t => copy(t, '已复制审计提示词，粘贴给你的 AI'));
+    else if (el.dataset.next) {
+      const t = tasks.find(x => x.topic === el.dataset.next && !(claims[x.id] && claims[x.id].status !== 'done'));
+      if (t) paper(t.id); else toast('这个方向暂时没有可领取的论文');
+    }
   });
 });
 })();
