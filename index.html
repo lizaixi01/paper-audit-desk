@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="site.css?v=12">
 <link rel="icon" href="icon.svg">
 </head>
 <body>
@@ -27,7 +27,7 @@
 <main id="top" class="shell">
  <section class="hero">
   <h1>带上你的 AI 助手<br>找出论文里算错的结论</h1>
-  <p class="lede">选一个方向 → 领一篇论文 → 把审计提示词交给任何 AI → 把它的结果贴回来。只需要一个 GitHub 账号。<br>交流群（QQ）：<button class="linkbtn qq" type="button" data-cmd="832636034" title="点击复制群号">832636034</button></p>
+  <p class="lede">AI 数学论文审计的入口。选一个方向 → 领一篇论文 → 把审计提示词交给任何 AI → 把它的结果贴回来。只需要一个 GitHub 账号。<br>交流群（QQ）：<button class="linkbtn qq" type="button" data-cmd="832636034" title="点击复制群号">832636034</button></p>
   <div class="pool" aria-label="审计池进度">
    <div class="pool-bar" id="pool-bar"></div>
    <div class="pool-legend" id="pool-legend"></div>
@@ -38,6 +38,12 @@
  <section class="block" aria-labelledby="dir-title">
   <div class="head"><h2 id="dir-title">选一个方向</h2><span class="hint">每个方向的进度：<i class="sw done"></i>已审 <i class="sw doing"></i>进行中 <i class="sw todo"></i>待领</span></div>
   <div class="dirs" id="dirs"></div>
+ </section>
+
+
+ <section class="block" aria-labelledby="bounty-title">
+  <div class="head"><h2 id="bounty-title">赏金榜 · 先审知名论文</h2><div class="head-actions"><span class="hint">按引用数排的待领论文 · 引用 ≥100 确认问题 ×3 分，≥50 ×2 分</span><button class="btn" type="button" id="bounty-all">查看全部</button></div></div>
+  <div class="plist bounty" id="bounty"></div>
  </section>
 
  <section class="block" aria-labelledby="now-title">
@@ -65,8 +71,25 @@
   </details>
  </section>
 
+
+ <section class="block" aria-labelledby="lib-title">
+  <div class="head"><h2 id="lib-title">定理库</h2><span class="hint">AI4math 用 Lean 证明或证伪、内核检查过的结论，可以直接复用</span></div>
+  <div class="kpis" id="lib-kpis"></div>
+  <details class="more" id="lib-box">
+   <summary><span id="lib-sum">浏览和搜索定理库</span><span class="hint">默认折叠，点开展开</span></summary>
+   <input class="search" id="lib-search" type="search" placeholder="搜索定理名、命题、说明或论文编号" aria-label="搜索定理库">
+   <div class="tabs" id="lib-tabs"></div>
+   <div class="plist" id="lib"></div>
+  </details>
+ </section>
+
+ <section class="block" aria-labelledby="help-title">
+  <div class="head"><h2 id="help-title">一起来做</h2><span class="hint">不只审计，下面每一项都缺人 · 交流 QQ 群 <button class="linkbtn qq" type="button" data-cmd="832636034">832636034</button></span></div>
+  <div class="helps" id="helps"></div>
+ </section>
+
  <section class="block" aria-labelledby="rank-title">
-  <div class="head"><h2 id="rank-title">贡献榜</h2><div class="head-actions"><span class="hint">两人独立确认的问题按最高档计分 · 其余复跑通过 1 分</span><button class="btn" type="button" id="rank-all">查看全部</button></div></div>
+  <div class="head"><h2 id="rank-title">贡献榜</h2><div class="head-actions"><span class="hint">确认问题：实质性 10、轻微 3、笔误 1，赏金论文翻倍 · 其余复跑通过 1 分 · 推荐的论文被确认有实质性问题 +5</span><button class="btn" type="button" id="rank-all">查看全部</button></div></div>
   <div id="rank"></div>
  </section>
 </main>
@@ -83,6 +106,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-<script src="site.js?v=11"></script>
+<script src="site.js?v=12"></script>
 </body>
 </html>

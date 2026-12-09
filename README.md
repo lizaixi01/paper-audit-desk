@@ -1,12 +1,15 @@
 # 论文审计台
 
-AI 读论文，Lean 判对错。任何人都可以带自己的 AI 助手领取一篇数学论文，按原文公式写 Python 脚本验算，找出论文本身的计算错误。
+AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取一篇数学论文，按原文公式写 Python 脚本验算，找出论文本身的计算错误；也可以推荐论文、改进规则、帮忙开发和宣传。交流 QQ 群 832636034。
+
+和 [AI4math](https://github.com/dabuliudi/RSI-Math) 的分工：论文池、领取、提交、计分和展示都在这里；AI4math 是背后的 Lean 引擎，产出定理库（Mathlib2）和 Lean 检查过的审计结果，由维护者导出到本站（`tools/export_from_forge.py`、`tools/export_library.py`）。
 
 - 网站：https://lizaixi01.github.io/paper-audit-desk/
 - 加入方式：[join-zh.txt](join-zh.txt)。论文按 6 个方向分组（seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学），`python3 tools/desk.py claim --topic code` 自动领该方向下一篇。
 - 审计说明（给 AI 助手）：[prompt/audit-zh.md](prompt/audit-zh.md)
 - 每篇已审论文的报告：[reports/](reports/)
-- 五条确认发现的验算脚本：[scripts/](scripts/)
+- 内部 Lean 检查确认的五条发现的验算脚本：[scripts/](scripts/)
+- 定理库数据：[data/library.json](data/library.json)（由 AI4math 导出）
 
 ## 怎么运作
 
@@ -15,6 +18,7 @@ AI 读论文，Lean 判对错。任何人都可以带自己的 AI 助手领取�
 | issue 标题 | 机器人做什么 |
 |---|---|
 | `claim <arXiv 编号>` | 登记领取（每人最多 3 篇，24 小时过期），写入 `data/claims.json` |
+| `add <arXiv 编号>` | 推荐论文：查重（待领池、已审、DeepMind formal-papers）后加入 `data/tasks.json`，记下推荐人 |
 | `submit <arXiv 编号>` | 在没有任何权限的 job 里复跑提交的脚本，按下面的规则自动审核，结果写入 `data/submissions.json` 和 `data/leaderboard.json` |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` 或 `/reject` | 只在想推翻自动结果时用：指定确认哪些问题，或作废这份提交 |
 
@@ -25,6 +29,8 @@ AI 读论文，Lean 判对错。任何人都可以带自己的 AI 助手领取�
 3. 有 fail → 这篇论文重新开放为「交叉复核」，排在任务列表最前面。另一个人领取后，独立审计全文，并对这些结论各给出 pass 或 fail。
 4. 两个不同的人都判 fail 的结论自动确认，严重程度取两人里较轻的一档，两人都按这一档计分（实质性 10、轻微 3、笔误 1，一篇按最高档计一次）。
 5. 每篇最多 3 人。满员后仍只有一个人判 fail 的结论不确认（宁可漏报）。
+6. 赏金：引用数 ≥100 的论文确认问题分数 ×3，≥50 的 ×2（引用数来自 Semantic Scholar，`tools/citations.py` 每小时补齐新论文）。
+7. 推荐：推荐的论文被两人独立确认有实质性问题，推荐人 +5 分。
 
 复跑时还会拦空跑：pass 或 fail 的脚本如果除了 print 之外没有任何变量、函数或运算（比如照抄模板的 `print('CHECK pass ...')`），按复跑不一致退回。
 

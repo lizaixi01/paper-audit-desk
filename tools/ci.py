@@ -1,5 +1,6 @@
 """GitHub Actions 用的审计台后端（没有服务器，状态都在 data/*.json 里）。
   python3 tools/ci.py claim            领取：读 ISSUE_* 环境变量，写 data/claims.json
+  python3 tools/ci.py add              推荐论文：标题 add <arXiv 编号>，查重后加入 data/tasks.json
   python3 tools/ci.py rerun <dir>      复跑：从提交里取出脚本，在无权限的 job 里逐个运行，结果写 <dir>/rerun.json
   python3 tools/ci.py record <dir>     记录：把提交和复跑结果写进 data/submissions.json
   python3 tools/ci.py review           维护者裁决：评论 /accept 标签列表 或 /reject（只在有争议时需要）
@@ -11,6 +12,8 @@
   有 fail → 这篇论文重新开放为「交叉复核」：另一个人领取，按原文独立重写脚本，对这些结论给出 pass/fail。
             两个不同的人都判 fail 的结论自动确认，严重程度取两人里较轻的一档，两人都按这一档计分。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
+  赏金：知名论文上确认的问题分数翻倍，见 BOUNTY（按引用数）。
+  推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
 所有命令把要回复给用户的话写到 comment.md。"""
 import ast, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
@@ -24,6 +27,8 @@ MAX_AUDITORS = 3
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
+BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分数乘以这个倍数
+RECOMMEND_POINTS = 5
 STATUSES = {'pass', 'fail', 'untestable'}
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
@@ -86,12 +91,17 @@ def fails(s):
     return [c for c in s.get('claims', []) if c.get('status') == 'fail']
 
 
-def score(s):
-    """一篇提交的分值：退回 0 分；有确认问题按最高档；其余（通过、等交叉复核）1 分。"""
+def bounty(citations):
+    """按引用数给的赏金倍数；没有引用数当 0。"""
+    return next((m for least, m in BOUNTY if (citations or 0) >= least), 1)
+
+
+def score(s, mult=1):
+    """一篇提交的分值：退回 0 分；有确认问题按最高档乘赏金倍数；其余（通过、等交叉复核）1 分。"""
     if s['status'] == 'rejected' or not s.get('rerun_ok'):
         return 0
     vals = [c['severity'] for c in s.get('confirmed') or [] if isinstance(c, dict) and c.get('severity') in POINTS]
-    return max((POINTS[v] for v in vals), default=PENDING_POINTS)
+    return max((POINTS[v] * mult for v in vals), default=PENDING_POINTS)
 
 
 def refresh():
@@ -99,6 +109,8 @@ def refresh():
     结果只取决于提交本身，所以随时重算都一样。维护者的裁决（override）优先。"""
     subs = load('submissions.json', [])
     claims = load('claims.json', {})
+    tasks = load('tasks.json', [])
+    mult = {t['id']: bounty(t.get('citations')) for t in tasks}
     by_paper = {}
     for s in subs:
         by_paper.setdefault(s['paper'], []).append(s)
@@ -136,7 +148,7 @@ def refresh():
                 s['status'] = 'needs_check' if still_open and s.get('waiting') else 'accepted'
                 if not still_open:
                     s['unconfirmed'] = s.pop('waiting', [])
-            s['points'] = score(s)
+            s['points'] = score(s, mult.get(pid, 1))
         c = claims.get(pid)
         if c and c['status'] == 'claimed':
             continue  # 有人正在做，等他提交或过期
@@ -149,18 +161,19 @@ def refresh():
             claims[pid] = dict(status='done', auditors=sorted(auditors), user=valid[-1]['user'], at=valid[-1]['at'])
     save('submissions.json', subs)
     save('claims.json', claims)
-    save('leaderboard.json', board(subs))
+    save('leaderboard.json', board(subs, tasks))
     return subs, claims
 
 
-def board(subs):
-    """贡献榜：总分、已定篇数（按确认问题的最高档细分）、等交叉复核篇数。退回的提交不上榜。"""
+def board(subs, tasks=()):
+    """贡献榜：总分、已定篇数（按确认问题的最高档细分）、等交叉复核篇数、推荐命中篇数。退回的提交不上榜。"""
     agg = {}
+    new = lambda u: agg.setdefault(u, dict(user=u, points=0, reviewed=0, pending=0, recommended=0,
+                                           sev={k: 0 for k in (*POINTS, '无确认')}))
     for s in subs:
         if s['status'] not in ('accepted', 'needs_check') or not s.get('points'):
             continue
-        b = agg.setdefault(s['user'], dict(user=s['user'], points=0, reviewed=0, pending=0,
-                                           sev={k: 0 for k in (*POINTS, '无确认')}))
+        b = new(s['user'])
         b['points'] += s['points']
         if s['status'] == 'accepted':
             b['reviewed'] += 1
@@ -168,12 +181,121 @@ def board(subs):
             b['sev'][max(vals, key=POINTS.get) if vals else '无确认'] += 1
         else:
             b['pending'] += 1
+    hit = {s['paper'] for s in subs if s['status'] != 'rejected'
+           and any(c.get('severity') == '实质性' for c in s.get('confirmed') or [])}
+    for t in tasks:
+        if t.get('added_by') and t['id'] in hit:
+            b = new(t['added_by'])
+            b['points'] += RECOMMEND_POINTS
+            b['recommended'] += 1
     return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
 
 
 def paper_id(text):
     m = re.search(r'\b(\d{4}\.\d{4,5})\b', text)
     return m.group(1) if m else None
+
+
+ARXIV_API = 'https://export.arxiv.org/api/query?id_list='
+DEEPMIND = 'https://api.github.com/repos/google-deepmind/formal-papers-20{yy}/contents/arxiv/{pid}'
+UA = {'User-Agent': 'paper-audit-desk-bot/1.0'}
+
+
+def _get(url, headers=None):
+    """GET，返回 (状态码, 文本)；网络出错返回 (0, 错误)。"""
+    import urllib.error, urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={**UA, **(headers or {})}), timeout=30) as r:
+            return r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, ''
+    except Exception as e:  # noqa: BLE001
+        return 0, str(e)
+
+
+def arxiv_meta(pid):
+    """arXiv 上的标题、主分类、年份；论文不存在返回 None。"""
+    code, text = _get(ARXIV_API + pid)
+    if code != 200:
+        raise RuntimeError(f'arXiv 暂时连不上（{code}）')
+    entries = re.findall(r'<entry>(.*?)</entry>', text, re.S)
+    if not entries or '<title>Error</title>' in entries[0]:
+        return None
+    e = entries[0]
+    title = re.sub(r'\s+', ' ', (re.search(r'<title>(.*?)</title>', e, re.S) or [None, ''])[1]).strip()
+    cat = (re.search(r'arxiv:primary_category[^>]*term="([^"]+)"', e) or [None, ''])[1]
+    year = (re.search(r'<published>(\d{4})', e) or [None, None])[1]
+    return dict(title=title, field=cat, year=int(year) if year else None) if title else None
+
+
+def in_deepmind(pid):
+    token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    code, _ = _get(DEEPMIND.format(yy=pid[:2], pid=pid), {'Authorization': f'Bearer {token}'} if token else None)
+    return code == 200
+
+
+def citations_of(pid):
+    code, text = _get(f'https://api.semanticscholar.org/graph/v1/paper/ARXIV:{pid}?fields=citationCount')
+    try:
+        return json.loads(text).get('citationCount') if code == 200 else None
+    except ValueError:
+        return None
+
+
+TOPICS = [('seq', r'sequence|boolean|bent|nonlinear|differential|apn|cipher|crypt|correlation|walsh|s-box|zcz|complementary|ambiguity|spectrum'),
+          ('code', r'\bcodes?\b|coding|mds|reed|cyclic|self-dual|lcd|hull|decod|weight distribution|locally repairable|lrc'),
+          ('graph', r'graph|design|combinator|matroid|hypergraph|ramsey|zarankiewicz|latin|tree|coloring|colouring|permutation|partition|extremal|set system|intersecting'),
+          ('nt', r'prime|polynomial|finite field|number|modular|group|ring|algebra|elliptic|character|gauss|quadratic|equation|matri|integer|inequalit|identity|sum'),
+          ('alg', r'algorithm|complexity|np-|approximation|scheduling|optimi|learning|network|game|quantum|protocol|automat|language|computab')]
+
+
+def topic_of(title):
+    t = (title or '').lower()
+    return next((k for k, pat in TOPICS if re.search(pat, t)), 'other')
+
+
+def add():
+    """推荐一篇没人审过的论文：查重（待领池、已审、已提交、DeepMind formal-papers），再加入待领池。"""
+    it = issue()
+    pid = paper_id(it['title'])
+    if not pid:
+        return say('标题里没有找到 arXiv 编号。标题写成 `add 2501.01234` 这样。')
+    tasks = load('tasks.json', [])
+    if any(t['id'] == pid for t in tasks):
+        return say(f'`{pid}` 已经在待领池里了，谢谢！可以直接领取它。')
+    if any(p['id'] == pid for p in load('papers.json', [])) or any(s['paper'] == pid for s in load('submissions.json', [])):
+        return say(f'`{pid}` 已经审计过了，结果在审计台的「审计结果」里。')
+    try:
+        meta = arxiv_meta(pid)
+    except RuntimeError as e:
+        return say(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。')
+    if not meta:
+        return say(f'arXiv 上找不到 `{pid}`，请检查编号。')
+    if in_deepmind(pid):
+        return say(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！')
+    why = re.sub(r'\s+', ' ', it['body'] or '').strip()[:200]
+    cites = citations_of(pid)
+    tasks.insert(0, dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'], topic=topic_of(meta['title']),
+                         citations=cites or 0, citations_checked=cites is not None, why=why, source='user',
+                         added_by=it['user'], added_at=now()))
+    save('tasks.json', tasks)
+    sync_counts(tasks)
+    m = bounty(cites)
+    say(f'已把 `{pid}` 加入待领池：{meta["title"]}\n\n'
+        + (f'这篇引用 {cites} 次，是**赏金论文**：确认的问题按 {m} 倍计分。\n\n' if m > 1 else '')
+        + f'如果它之后被两人独立确认有实质性问题，你作为推荐人加 {RECOMMEND_POINTS} 分。')
+
+
+def sync_counts(tasks):
+    ov = load('overview.json', {})
+    if ov:
+        ov['open_tasks'] = len(tasks)
+        save('overview.json', ov)
+    dirs = load('directions.json', [])
+    for d in dirs:
+        d['open'] = sum(t.get('topic') == d['id'] for t in tasks)
+    if dirs:
+        save('directions.json', dirs)
 
 
 def claim():
@@ -333,13 +455,18 @@ def expire():
     for k in gone:
         del claims[k]
     save('claims.json', claims)
-    refresh()  # 过期的交叉复核领取会重新开放
+    try:  # 顺手给新推荐、还没取到引用数的论文补上（取不到就下次再试）
+        import citations
+        citations.main()
+    except Exception as e:  # noqa: BLE001
+        print('补引用数失败：', e)
+    refresh()  # 过期的交叉复核领取会重新开放；赏金倍数随引用数更新
     print('released', gone)
 
 
 if __name__ == '__main__':
     cmd = sys.argv[1]
-    {'claim': claim, 'review': review, 'expire': expire, 'refresh': refresh}.get(cmd, lambda: None)()
+    {'claim': claim, 'add': add, 'review': review, 'expire': expire, 'refresh': refresh}.get(cmd, lambda: None)()
     if cmd == 'rerun':
         rerun(sys.argv[2])
     elif cmd == 'record':

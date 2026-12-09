@@ -1,5 +1,6 @@
 """审核规则的单元测试：python3 -m unittest tools/test_ci.py"""
-import json, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -64,6 +65,65 @@ class Rules(unittest.TestCase):
         subs, claims = self.run_refresh(a)
         self.assertEqual((subs[0]['status'], subs[0]['points']), ('rejected', 0))
         self.assertNotIn('2501.00001', claims)
+
+
+    def test_bounty_multiplies_confirmed_points_only(self):
+        ci.save('tasks.json', [dict(id='2501.00001', citations=120)])
+        subs, _ = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')), sub('b', 2, ('Theorem 1', 'fail', '轻微')))
+        self.assertEqual([s['points'] for s in subs], [9, 9])  # 轻微 3 分 × 3 倍
+        ci.save('tasks.json', [dict(id='2501.00001', citations=60)])
+        subs, _ = self.run_refresh(sub('a', 1, ('Theorem 1', 'pass', '无')))
+        self.assertEqual(subs[0]['points'], 1)  # 没有确认问题：不乘
+        self.assertEqual((ci.bounty(None), ci.bounty(49), ci.bounty(50), ci.bounty(100)), (1, 1, 2, 3))
+
+    def test_recommender_scores_only_on_confirmed_substantive(self):
+        ci.save('tasks.json', [dict(id='2501.00001', added_by='r')])
+        self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '轻微')), sub('b', 2, ('Theorem 1', 'fail', '轻微')))
+        self.assertNotIn('r', [b['user'] for b in ci.load('leaderboard.json', [])])
+        self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')), sub('b', 2, ('Theorem 1', 'fail', '实质性')))
+        r = next(b for b in ci.load('leaderboard.json', []) if b['user'] == 'r')
+        self.assertEqual((r['points'], r['recommended']), (ci.RECOMMEND_POINTS, 1))
+
+
+class Add(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        ci.DATA = Path(self.tmp.name)
+        ci.ROOT = Path(self.tmp.name)
+        ci.save('tasks.json', [dict(id='2501.00001', topic='nt')])
+        ci.save('papers.json', [dict(id='2501.00002')])
+        ci.save('submissions.json', [])
+        ci.save('directions.json', [dict(id='nt', open=1), dict(id='code', open=0)])
+        ci.save('overview.json', dict(open_tasks=1))
+        self.meta = mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Cyclic codes over F_q', field='cs.IT', year=2025))
+        self.dm = mock.patch.object(ci, 'in_deepmind', return_value=False)
+        self.cit = mock.patch.object(ci, 'citations_of', return_value=150)
+        for m in (self.meta, self.dm, self.cit):
+            m.start(); self.addCleanup(m.stop)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def add(self, title, user='u', body='表 2 可疑'):
+        with mock.patch.dict(os.environ, ISSUE_TITLE=title, ISSUE_USER=user, ISSUE_BODY=body, ISSUE_NUMBER='9'):
+            ci.add()
+        return (ci.ROOT / 'comment.md').read_text()
+
+    def test_new_paper_goes_to_the_front_with_recommender(self):
+        msg = self.add('add 2501.00009')
+        t = ci.load('tasks.json', [])[0]
+        self.assertEqual((t['id'], t['topic'], t['added_by'], t['citations'], t['why']), ('2501.00009', 'code', 'u', 150, '表 2 可疑'))
+        self.assertIn('赏金论文', msg)
+        self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
+        self.assertEqual([d['open'] for d in ci.load('directions.json', [])], [1, 1])
+
+    def test_duplicates_audited_and_deepmind_are_rejected(self):
+        self.assertIn('已经在待领池', self.add('add 2501.00001'))
+        self.assertIn('已经审计过', self.add('add 2501.00002'))
+        with mock.patch.object(ci, 'in_deepmind', return_value=True):
+            self.assertIn('DeepMind', self.add('add 2501.00003'))
+        self.assertIn('没有找到 arXiv 编号', self.add('add something'))
+        self.assertEqual(len(ci.load('tasks.json', [])), 1)
 
 
 class Hollow(unittest.TestCase):
