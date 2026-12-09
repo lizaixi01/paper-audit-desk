@@ -66,5 +66,15 @@ class Rules(unittest.TestCase):
         self.assertNotIn('2501.00001', claims)
 
 
+class Hollow(unittest.TestCase):
+    def test_template_and_literal_compare_are_hollow(self):
+        self.assertTrue(ci.hollow("print('CHECK pass ...')"))
+        self.assertTrue(ci.hollow("assert r'L^3' != r'L^2'\nprint('CHECK fail x')"))
+
+    def test_real_arithmetic_is_not_hollow(self):
+        self.assertFalse(ci.hollow("s = 1 + 2\nprint('CHECK pass', s)"))
+        self.assertFalse(ci.hollow("from fractions import Fraction as F\nassert F(1, 2) * 2 == 1\nprint('CHECK pass')"))
+
+
 if __name__ == '__main__':
     unittest.main()
