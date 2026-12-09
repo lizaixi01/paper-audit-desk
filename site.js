@@ -82,8 +82,9 @@ $('#drawer-close').addEventListener('click', () => drawer.close());
 overlay.addEventListener('click', e => { if (e.target === overlay) drawer.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.open) drawer.close(); });
 
-Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json', 'tasks.json', 'claims.json', 'submissions.json', 'leaderboard.json'].map(get))
-.then(([ov, dirs, findings, papers, tasks, claims, subs, board]) => {
+Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json', 'tasks.json', 'claims.json', 'submissions.json', 'leaderboard.json', 'lean_queue.json'].map(get))
+.then(([ov, dirs, findings, papers, tasks, claims, subs, board, leanQ]) => {
+  leanQ = leanQ || [];
   ov = ov || {}; dirs = dirs || []; findings = findings || []; papers = papers || []; tasks = tasks || [];
   claims = claims || {}; subs = subs || []; board = board || [];
   window.DESK_CLAIMS = claims;
@@ -115,7 +116,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const peers = Object.values(peerMap).map(g => ({...g, users: [...g.users], top: Math.max(...Object.values(g.items).map(v => SEV[v] || 0))}))
     .sort((a, b) => b.top - a.top || Object.keys(b.items).length - Object.keys(a.items).length);
   $('#kpis').innerHTML = [
-    ['red', findings.length, '篇经 Lean 确认有问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
+    ['red', new Set([...findings.map(f => f.paper), ...leanQ.filter(x => (x.lean || {}).status === 'lean_confirmed').map(x => x.paper)]).size, '篇经 Lean 确认有问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
     ['', doing, '篇正在审'], ['', people, '位参与者']
   ].map(([c, n, t]) => `<div class="kpi ${c}"><b>${n ?? 0}</b><span>${t}</span></div>`).join('');
 
@@ -212,17 +213,27 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   // 已确认的问题
   const links = (id, extra = '') => `<span class="links"><button type="button" data-paper="${esc(id)}">详情</button><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">论文</a>${extra}</span>`;
   const SEVTAG = {3: 'red', 2: 'amber', 1: ''};
-  const peerBody = g => `<ul>${Object.entries(g.items).sort((a, b) => (SEV[b[1]] || 0) - (SEV[a[1]] || 0)).map(([l, v]) => `<li>${esc(l)} <span class="tag ${SEVTAG[SEV[v]] || ''}">${esc(v)}</span></li>`).join('')}</ul>
+  const LEAN = {queued: ['排队等 Lean 核实', ''], in_progress: ['Lean 核实中', 'amber'], lean_confirmed: ['Lean 确认', 'red'],
+                claim_holds: ['Lean 证明原结论成立，线索不成立', 'ok'], formalisations_disagree: ['两份形式化不一致，待人工看', 'amber'],
+                formalisation_gap: ['反例落在论文没打算覆盖的情形', 'ok'], unformalisable: ['暂时无法形式化', ''], not_formalised: ['未能形式化', '']};
+  const leadOf = (paper, label) => leanQ.find(x => x.paper === paper && (x.aliases || [x.label]).includes(label));
+  const leanTag = x => { const [n, c] = LEAN[(x && x.lean && x.lean.status) || 'queued'] || LEAN.queued; return `<span class="tag ${c}">${n}</span>`; };
+  const peerBody = g => `<ul>${Object.entries(g.items).sort((a, b) => (SEV[b[1]] || 0) - (SEV[a[1]] || 0)).map(([l, v]) => `<li>${esc(l)} <span class="tag">参与者标注：${esc(v)}</span> ${leanTag(leadOf(g.paper, l))}</li>`).join('')}</ul>
     <p class="hint"><span class="who-inline">${g.users.map(avatar).join('')}</span>&nbsp;&nbsp;${g.users.map(u => '@' + esc(u)).join('、')} 各自独立判 fail</p>${links(g.paper)}`;
   // 展示厅：只放 Lean 确认的问题（审计标准 L2 及以上）。每条写明核实到哪一步
   const STEPS = [['lean', 'Lean 证伪'], ['python', 'Python 独立重算'], ['version', '核对 arXiv 最新版'], ['human', '人工核实'], ['author', '联系作者']];
   const progress = f => `<p class="steps">${STEPS.map(([k, n]) => `<span class="${(f.checks || {})[k] ? 'ok' : 'no'}">${(f.checks || {})[k] ? '✓' : '○'} ${n}</span>`).join('')}</p>`;
   $('#found').innerHTML = findings.map(f => `<details class="f"><summary><span class="mono">${esc(f.paper)}</span><span>${esc(f.title)}</span><span class="tag red">Lean 确认</span></summary>
     <div class="body"><p>${esc(f.text || '')}</p>${progress(f)}${links(f.paper, `<a href="scripts/${esc(f.script)}" target="_blank">验算脚本</a>`)}</div></details>`).join('');
-  $('#found-hint').textContent = `${findings.length} 篇 · 点一条展开看核实进度`;
+  const leanOk = leanQ.filter(x => x.lean && x.lean.status === 'lean_confirmed' && !inFindings.has(x.paper));
+  $('#found').innerHTML += leanOk.map(x => `<details class="f"><summary><span class="mono">${esc(x.paper)}</span><span>${esc(titleOf[x.paper] || '')} · ${esc(x.label)}</span><span class="tag red">Lean 确认</span></summary>
+    <div class="body"><p>${esc(x.lean.detail || '')}</p>${progress({checks: x.lean.checks})}<p class="hint">线索来自 ${x.users.map(u => '@' + esc(u)).join('、')}（交叉一致）${x.lean.version ? ` · 核对版本 ${esc(x.lean.version)}` : ''}</p>${links(x.paper)}</div></details>`).join('');
+  const shown = new Set([...findings.map(f => f.paper), ...leanOk.map(x => x.paper)]).size;
+  $('#found-hint').textContent = `${shown} 篇 · 点一条展开看核实进度`;
+  const queued = leanQ.filter(x => ['queued', 'in_progress'].includes((x.lean || {}).status)).length;
   // 待核实的线索：参与者两人都判 fail，未经 Lean 和人工核实
   const peerRows = peers.filter(g => !inFindings.has(g.paper));
-  $('#peer-sum').textContent = `待核实的线索 · ${peerRows.length} 篇`;
+  $('#peer-sum').textContent = `待核实的线索 · ${peerRows.length} 篇 · Lean 核实队列 ${queued} 条`;
   $('#peer').innerHTML = peerRows.length ? peerRows.map(g => `<details class="f peer"><summary><span class="mono">${esc(g.paper)}</span><span>${esc(titleOf[g.paper] || '')}</span><span class="tag">待 Lean 核实 · ${Object.keys(g.items).length} 条</span></summary>
     <div class="body"><p class="hint">两位参与者各自用 AI 写脚本、都判 fail。这只是线索，不代表论文有错；严重程度是参与者的标注，正式结论以 Lean 核实为准。</p>${peerBody(g)}</div></details>`).join('')
     : '<div class="empty">还没有。</div>';

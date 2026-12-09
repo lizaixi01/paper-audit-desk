@@ -163,7 +163,42 @@ def refresh():
     save('submissions.json', subs)
     save('claims.json', claims)
     save('leaderboard.json', board(subs, tasks))
+    save('lean_queue.json', lean_queue(subs))
     return subs, claims
+
+
+LEAN_STATUS = {'queued', 'in_progress', 'lean_confirmed', 'claim_holds', 'formalisations_disagree',
+               'formalisation_gap', 'unformalisable', 'not_formalised'}
+
+
+def lean_queue(subs):
+    """Lean 核实队列：每条交叉一致（两人都判 fail）的结论一项，按 (论文, 结论) 合并。
+    状态来自 AI4math 回传的 data/lean_results.json（维护者提交）；没有结果的是 queued。见 AUDIT_STANDARD.md。"""
+    results = {r['id']: r for r in load('lean_results.json', []) if isinstance(r, dict) and r.get('id')}
+    leads = []
+    for s in subs:
+        if s['status'] == 'rejected':
+            continue
+        for c in s.get('confirmed') or []:
+            lead = next((x for x in leads if x['paper'] == s['paper'] and same(x['label'], c['label'])), None)
+            if not lead:
+                lead = dict(id=f"{s['paper']}#{c['label']}", paper=s['paper'], label=c['label'], severity=c['severity'],
+                            users=[], issues=[], aliases=[])
+                leads.append(lead)
+            if c['label'] not in lead['aliases']:
+                lead['aliases'].append(c['label'])
+            lead['severity'] = milder(lead['severity'], c['severity'])
+            if s['user'] not in lead['users']:
+                lead['users'].append(s['user'])
+                lead['issues'].append(s['issue'])
+    for lead in leads:
+        r = results.get(lead['id'], {})
+        lead['lean'] = {k: r[k] for k in ('status', 'checks', 'detail', 'version', 'names', 'at') if k in r}
+        lead['lean'].setdefault('status', 'queued')
+        if lead['lean']['status'] not in LEAN_STATUS:
+            lead['lean']['status'] = 'queued'
+    order = {'实质性': 0, '轻微': 1, '笔误': 2}
+    return sorted(leads, key=lambda x: (order.get(x['severity'], 3), x['paper'], x['label']))
 
 
 def board(subs, tasks=()):

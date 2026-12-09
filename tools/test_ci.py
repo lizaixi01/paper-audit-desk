@@ -85,6 +85,16 @@ class Rules(unittest.TestCase):
         self.assertEqual((r['points'], r['recommended']), (ci.RECOMMEND_POINTS, 1))
 
 
+    def test_lean_queue_merges_both_auditors_and_reads_results(self):
+        ci.save('lean_results.json', [dict(id='2501.00001#Theorem 1', status='lean_confirmed', checks=dict(lean=True), detail='d'),
+                                      dict(id='x', status='bogus')])
+        self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性'), ('Lemma 2', 'fail', '笔误')),
+                         sub('b', 2, ('Thm 1', 'fail', '轻微'), ('Lemma 2', 'fail', '笔误')), sub('c', 3, ('Theorem 1', 'pass', '无')))
+        q = ci.load('lean_queue.json', [])
+        self.assertEqual([(x['label'], x['severity'], x['users'], x['issues'], x['lean']['status']) for x in q],
+                         [('Theorem 1', '轻微', ['a', 'b'], [1, 2], 'lean_confirmed'), ('Lemma 2', '笔误', ['a', 'b'], [1, 2], 'queued')])
+
+
 class Add(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
