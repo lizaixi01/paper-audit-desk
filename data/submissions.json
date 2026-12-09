@@ -2990,7 +2990,7 @@
   "user": "ff66ccff",
   "issue": 116,
   "at": "2026-12-09T09:25:42Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "论文的 7 条可算结论在可精确检验的范围内与原文一致，未发现实质性反例；但两处公式漏写因子 2（笔误）：定理 1.2 的第三项 [n,l]+1 应为 [n,2l+2]+1（l=3,n=20 时打印值 46，而论文自己的构造 K_3+(K_2 u Kbar_15) 有 55 条边且无 P7 u P3），猜想 6.1 的最后一项 [n,Σfloor(k_i/2)]+c 应为 [n,2Σfloor(k_i/2)]+c（与它自己列出的极值图及 Theorem 1.1 冲突）。",
   "n": 7,
   "fails": 2,
@@ -3046,12 +3046,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 1.2 (P_{2l+1} u P_3)",
-   "Conjecture 6.1"
+  "confirmed": [
+   {
+    "label": "Theorem 1.2 (P_{2l+1} u P_3)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Conjecture 6.1",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
  },
  {
   "paper": "2511.01309",
@@ -4239,7 +4245,46 @@
     "severity": "轻微"
    }
   ],
+  "points": 3,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1611.00981",
+  "user": "zhangsan706",
+  "issue": 163,
+  "at": "2026-12-09T12:22:45Z",
+  "status": "accepted",
+  "summary": "独立复核确认 alittleyoshi 的两条 fail：Theorem 1.2 打印项 [n,l]+1 与 Conjecture 6.1 打印项 [n,sum floor(k_i/2)]+c 均漏因子 2——论文各自列出的极值图边数已严格超过打印公式值（l=3,n=20: 55>46；k=(4,4),n=20: 54>33），而按证明正文应写的 [n,2l+2]+1 / [n,2s]+c 恰与极值图、Theorem 1.1 一致。推导正确，属笔误。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 1.2 (P_{2l+1} u P_3)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Theorem 1.2 (P_{2l+1} u P_3): printed [n,l]+1 term; at l=3,n=20 printed max=46 but the paper's own extremal graph has 55 edges",
+    "agrees": true
+   },
+   {
+    "label": "Conjecture 6.1",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Conjecture 6.1: printed [n,s]+c; k=(4,4),n=20 printed=33 but paper's own extremal graph K_3+Kbar_17 has 54 edges",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 1.2 (P_{2l+1} u P_3)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Conjecture 6.1",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 3
+  "points": 1
  }
 ]
