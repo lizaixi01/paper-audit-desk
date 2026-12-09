@@ -4935,7 +4935,7 @@
   "user": "qyssz",
   "issue": 196,
   "at": "2026-12-09T13:14:24Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 1 处实质性错误、1 处笔误和 1 处轻微错误：(1) Theorem 2.2（实质性）声称双侧 Dist-split 区间满足 1-alpha <= P <= 1-alpha+1/(n+1)，但按附录字面分位数定义在 n=10, alpha=0.2 时精确覆盖率为 8/11=0.7273 < 0.8（违背下界），改用 conformal (n+1) 修正则在 n=10, alpha=0.3 时覆盖率为 9/11=0.8182 > 0.7909（违背上界）；(2) Theorem 2.5（笔误）中的损失函数 L((a,b),Y)=alpha(b-a)+(a-Y)_++(Y-b)_+ 漏了因子 1/2，其 Bayes 最优区间为 [F^{-1}(alpha), F^{-1}(1-alpha)] 而非 Dist-split 极限区间；(3) Section 3.1（轻微）多分类距离 d_g^2 不满足置换不变性，违背 Theorem 3.9(ii) 类比结论。",
   "n": 5,
   "fails": 3,
@@ -4977,13 +4977,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 2.2",
-   "Theorem 2.5",
-   "Section 3.1 (Multiclass classification analogue of Theorem 3.9)"
+  "confirmed": [
+   {
+    "label": "Theorem 2.2",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 2.5",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.9)",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "1509.07256",
@@ -5616,5 +5625,55 @@
    "Theorem th:wpw-arith-d1 (lambda^d=1) + zeta_5 Example"
   ],
   "points": 1
+ },
+ {
+  "paper": "1910.05575",
+  "user": "zhangsan706",
+  "issue": 227,
+  "at": "2026-12-09T13:56:08Z",
+  "status": "accepted",
+  "summary": "All three reported failures independently confirmed: coverage bound, loss-factor typo, and non-invariant multiclass distance.",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 2.2",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 2.2 literal 8/11<4/5; conformal 9/11>87/110; no symmetric pair works",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2.5",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Theorem 2.5 loss gives [1/5,4/5], Dist-split [1/10,9/10], gap=1/5",
+    "agrees": true
+   },
+   {
+    "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.9)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Section 3.1 d_g^2=18/25 for label-swapped probabilities with same profile and cutoffs",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 2.2",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 2.5",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.9)",
+    "severity": "轻微"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 10
  }
 ]
