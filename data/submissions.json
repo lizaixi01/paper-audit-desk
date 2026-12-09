@@ -426,7 +426,7 @@
   "user": "fat-old-eight",
   "issue": 18,
   "at": "2026-12-08T13:09:34Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "审计 arXiv:2410.06764（固定拓扑上 Stacker Crane Problem 的最优算法）5 条核心可计算论断 + 1 条构造性论断。主结果 Thm 4.4 在 126 个随机实例（7 种固定拓扑，r=0..3，p=1..3）上与暴力最优解完全一致；Thm 4.3 的 cost(g)+2·Steiner 公式在 128 个实例、5248 个同调类上等于显式构造出的巡回费用（构造出的多重图平衡且连通，流恰为 g）；Thm 3.1 的邻近性界 r 在 240 个实例上成立，且用球 {g:||f−g||∞≤r} 取最小即得最优值；Prop 3.3 与 Lemma 3.5 的界在 4 个 r≤3 的图上成立。唯一发现的问题是 §3 紧例的文字描述：按原文公式构造的图 cycle rank 为 r−1 且含 2 个孤立点，与“cycle rank r / f(e_0)=r”不符，属笔误级别，不影响主定理。",
   "n": 6,
   "fails": 1,
@@ -475,11 +475,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "§3 紧例：按原文构造的图应有 cycle rank r 且 f(e_0)=r"
+  "confirmed": [
+   {
+    "label": "§3 紧例：按原文构造的图应有 cycle rank r 且 f(e_0)=r",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
  },
  {
   "paper": "2608.25716",
@@ -4013,6 +4016,62 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2410.06764",
+  "user": "qyssz",
+  "issue": 154,
+  "at": "2026-12-09T11:41:20Z",
+  "status": "accepted",
+  "summary": "发现 1 处笔误（§3 紧例）：正文声称图有 2(r+1) 个顶点、cycle rank 为 r 且 f(e_0)=r，但路径 P 和边 e_{r-i} 误写成 2r 而非 2(r+1)=2r+2，导致按原文构造仅得 2r 个顶点、e_1=e_0 与路径边重合、简单图 cycle rank=r-1 且 |f(e_0)|=r-1（修正 2r 为 2r+2 即与 Figure 1 吻合并成立）。其余主定理与算法（Theorem 3.1、Propositions 3.2-3.3、Lemma 4.2、Theorem 4.5）经暴力枚举全部验证通过。",
+  "n": 5,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "§3 紧例：按原文构造的图应有 cycle rank r 且 f(e_0)=r",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail r=2: claimed |V|=6, rank=2, |f(e_0)|=2; literal simple(0<=i<=r) gives |V|=4, rank=1, |f(e_0)|=1; simple(1<=i<=r) rank=0; multi(0<=i<=r) rank=3",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 3.2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass 1561 circulations across 5 graphs all decomposed into <= r cycle flows",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 3.3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass 155 elementary circulations across 5 graphs all satisfy ||f||_inf <= r",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 4.2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 15 (graph, k) instances satisfy count <= (2k+1)^r",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.1 & Theorem 4.5 (SCP proximity and end-to-end optimality)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass 30 random SCP instances verified for Theorem 3.1 proximity and Theorem 4.5 optimality",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "§3 紧例：按原文构造的图应有 cycle rank r 且 f(e_0)=r",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
   "points": 1
  }
