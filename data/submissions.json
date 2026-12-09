@@ -6802,7 +6802,7 @@
   "user": "qyssz",
   "issue": 274,
   "at": "2026-12-09T14:46:39Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "未发现影响主定理（Theorem 1、Corollary 2、Theorem 10、Theorem 11）结论正确性的实质性错误，但在 Lemma 9 证明（第 1373–1380 行与第 1511–1513 行）中发现一处轻微错误：对关于 D*(j,k) 严格递增的分式 (t_k+p_k+2D*(j,k))/(t_k+p_k+D*(j,k)) 错误代入下界 D*(j,k)>=t_k 求上界（真实值 1.420665 超过声称上界 1.349603，但该上界可由 Lemma 8 替代而不影响最终竞争比 1.86039）；另发现两处明显笔误（Equation (2) 漏乘因子 j，第 1695 行将黄金分割比写成 (1/5)(sqrt(5)+1)）。",
   "n": 7,
   "fails": 3,
@@ -6858,13 +6858,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Equation (2) (Section 2, uniform test times SPT sum)",
-   "Lemma 9 proof Case 1 & Case 2 (lines 1373-1380 and 1511-1513)",
-   "Section 3.3 (line 1695, beta-SORT lower bound at beta = 1)"
+  "confirmed": [
+   {
+    "label": "Equation (2) (Section 2, uniform test times SPT sum)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 9 proof Case 1 & Case 2 (lines 1373-1380 and 1511-1513)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 3.3 (line 1695, beta-SORT lower bound at beta = 1)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "2109.14793",
@@ -6902,7 +6911,57 @@
     "severity": "笔误"
    }
   ],
+  "points": 10,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2406.16734",
+  "user": "zhangsan706",
+  "issue": 278,
+  "at": "2026-12-09T14:50:19Z",
+  "status": "accepted",
+  "summary": "Three issues: an algebraic typo in the SPT completion-time identity, an inverted monotonicity bound in Lemma 9 Case 1, and a 1/5-vs-1/2 golden-ratio typo.",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Equation (2) (Section 2, uniform test times SPT sum)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Eq(2): p=[2, 1] n=2 true sum C_j=sum j(1+p_j)=7, paper RHS n(n+1)/2+sum p_j=6",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 9 proof Case 1 & Case 2 (lines 1373-1380 and 1511-1513)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Lemma 9 Case 1: mu0=6.16277 nu0=0.86039 t_k=1 p_k=nu0: (sigma_k+2D*)/(sigma_k+D*)=1.420665 > claimed 1+1/(2+nu0)=1.349603 (f increasing, lower bound on D* gives lower not upper bound)",
+    "agrees": true
+   },
+   {
+    "label": "Section 3.3 (line 1695, beta-SORT lower bound at beta = 1)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail line1695 typo: paper writes phi=(1/5)(sqrt5+1)=0.647214 instead of (1/2)(sqrt5+1)=1.618034 (other values 2,1.688,1.851 match)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Equation (2) (Section 2, uniform test times SPT sum)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 9 proof Case 1 & Case 2 (lines 1373-1380 and 1511-1513)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 3.3 (line 1695, beta-SORT lower bound at beta = 1)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 10
+  "points": 3
  }
 ]
