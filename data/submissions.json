@@ -2143,7 +2143,7 @@
   "user": "ff66ccff",
   "issue": 80,
   "at": "2026-12-09T04:40:24Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Read the complete latest v3 LaTeX source and ran the official prompt. Ten computable claims were checked with independent standard-library scripts: nine passed. One minor failure concerns only the appendix's auxiliary numerical ODE evaluation for Theorem 5.2: the displayed ODE has the constant solution R_lambda(t)=1, giving ratio 1.172733640526377 at lambda=1 rather than the stated 0.942. This does not refute Theorem 5.2 itself, which remains unverified here. Two obvious display typos in proofs ",
   "n": 10,
   "fails": 1,
@@ -2220,11 +2220,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Appendix proof of Theorem 5.2 (numerical ODE evaluation)"
+  "confirmed": [
+   {
+    "label": "Appendix proof of Theorem 5.2 (numerical ODE evaluation)",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "2507.14504",
@@ -4516,5 +4519,33 @@
    "Lemma 1"
   ],
   "points": 1
+ },
+ {
+  "paper": "2011.13908",
+  "user": "zhangsan706",
+  "issue": 177,
+  "at": "2026-12-09T12:38:33Z",
+  "status": "accepted",
+  "summary": "独立复核确认论文附录 Theorem 5.2 证明中的数值断言有误：解出自变量 ODE 得 R_lam(t)=1/2+e^{-lam t}-(1/2)e^{-2lam t}，lam=1 时比值 0.938435（非 0.942），且真正最小值 0.922459 出现在 lam=0.68（非 lam=1）。闭式解经 RK4 交叉验证一致。属轻微数值错误，不影响定理本身。（注：原报告声称 R=1 为常数解、比值 1.1727 的论证有误，本复核给出独立的正确反例。）",
+  "n": 1,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Appendix proof of Theorem 5.2 (numerical ODE evaluation)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail appendix numerical constant: correct min ratio ~ 0.922459, paper states 0.942",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Appendix proof of Theorem 5.2 (numerical ODE evaluation)",
+    "severity": "轻微"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 3
  }
 ]
