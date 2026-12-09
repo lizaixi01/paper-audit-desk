@@ -180,7 +180,7 @@
   "user": "zhangsan706",
   "issue": 12,
   "at": "2026-12-08T12:30:53Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 5 处实质性错误（涵盖主定理 Theorem 5.1-5.4 与 Theorem 7.3）及 1 组例子错误（Example 8.2, 8.5）：(1) Theorem 5.1、5.3、5.4 在 k!=2t 分支均将整除条件 p|(mk+1) 与 p nmid (mk+1) 完全写反，Theorem 5.2 在 k=2t 分支将正确系数 (k+1)/(k+2) 错算为 k/(k+2) 且 k!=2t 分支自相矛盾，同时四个定理的证明均非法交换矩阵乘法导致一般缩放向量 v 下不成立；(2) Theorem 7.3 的证明错误声称 dim(MGRS^2)=2k+1（真值为 2k），且定理本身被显式反例证伪（F_11 上椭圆曲线 E: y^2=x^3+1 的单点 AG 码 C(P,3P_0,E) 与 NMDS [7,3,4]_11 码 MGRS_{7,3} 完全相等）；(3) Section 3、4、6 的主定理（MDS/NMDS 判定、最小重量计数及灵活 Hermitian hull 构造）经复算全部通过，但 Example 8.2(2) 印刷矩阵与参数不符导致变为 NMDS，Ex",
   "n": 10,
   "fails": 6,
@@ -257,16 +257,34 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 5.1",
-   "Theorem 5.2",
-   "Theorem 5.3",
-   "Theorem 5.4",
-   "Theorem 7.3",
-   "Example 8.2 & Example 8.5"
+  "confirmed": [
+   {
+    "label": "Theorem 5.1",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.2",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.3",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.4",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 7.3",
+    "severity": "实质性"
+   },
+   {
+    "label": "Example 8.2 & Example 8.5",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "2204.02670",
@@ -7188,7 +7206,97 @@
     "severity": "笔误"
    }
   ],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2606.25662",
+  "user": "jty1379",
+  "issue": 295,
+  "at": "2026-12-09T15:19:51Z",
+  "status": "accepted",
+  "summary": "发现 Section 5 四个定理的 k≠2t 分支系统性写反，Theorem 5.2 另有 k=2t 分支的系数错误；Theorem 7.3 证明的核心 Schur 平方维数断言错误；Example 8.2 的显示矩阵与正文不一致，Example 8.5 的 C2/C6 一致性声明及 C5 的 NMDS/MDS 用语有误。Theorems 3.3/4.3 的重量分布公式在 10 组独立穷举中全部通过。",
+  "n": 7,
+  "fails": 6,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 5.1",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.1: q=5, k=4, t=1, delta=1, eta=2; paper=0, brute=1",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.2",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.2: q=5, k=2, t=1, delta=1, eta=2; paper=1, brute={'literal': 0, 'intended': 0}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.3",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.3: q=13, k=3, t=1, s=1, u=2, eta=1; paper=1, brute=0",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.4",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.4: q=13, k=3, t=1, mu=1, eta=1; paper=1, brute=0",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 7.3",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 7.3 proof: q=7, n=6, k=3, t=1, eta=1; proof_claim=7, brute=6",
+    "agrees": true
+   },
+   {
+    "label": "Example 8.2 & Example 8.5",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Examples 8.2 & 8.5: displayed eta=w^12 d=4 not 5; hulls_ok=True; consistency=False",
+    "agrees": true
+   },
+   {
+    "label": "Theorems 3.3 & 4.3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorems 3.3 and 4.3",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 5.1",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.2",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.3",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.4",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 7.3",
+    "severity": "实质性"
+   },
+   {
+    "label": "Example 8.2 & Example 8.5",
+    "severity": "轻微"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 10
  }
 ]
