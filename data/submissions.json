@@ -4,7 +4,7 @@
   "user": "zhangsan706",
   "issue": 4,
   "at": "2026-12-08T11:24:58Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。已对全文五个幂函数族的全部核心定理、关键命题/推论（包括 YDQZ 固定覆盖与 B-C 交集 Artin 分解、p=5 与 p>5 逆三次幂、DMMP 四分支统一谱与 Frobenius-Dickson 迹定理、Yan-Han 曲线/Prym Weil 因子分解与完整谱、Felke 扩域特征投影谱及素域椭圆公式）编写独立 Python 脚本在小参数有限域上暴力复算，全部 10 项结论均精确通过。",
   "n": 10,
   "fails": 0,
@@ -80,14 +80,17 @@
     "rerun": "CHECK pass Theorem 8.6, Prop 8.5, Cor 8.7 & elliptic eq (8.6) verified",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2511.03398",
   "user": "zhangsan706",
   "issue": 7,
   "at": "2026-12-08T11:41:42Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "发现 1 处证明失效（实质性）、1 处示例矩阵错配（轻微）与 1 处示例条件笔误：Theorem 3.1、4.1-4.9、5.1 及 Theorem 5.2 的最终结论本身均经独立复算通过；但 Theorem 5.2 的证明在 Case 1（对全部 l=0 实例重复同一向量，对 l=1 当 Theta_2=Theta_3^2 时线性相关）和 Case 2（在 n=k+l+2 时所列向量 u^2*alpha^{2n-2k-l-3} 根本不在 (C^perp)^2 中，且 Omega_{n-k-1}=0 时出现重复向量）中均失效；另 Example 6.6 的 3 个生成矩阵与所列参数不符，Example 6.7 遗漏排除 beta=0。",
   "n": 10,
   "fails": 3,
@@ -163,14 +166,21 @@
     "rerun": "CHECK fail Example 6.7 omits 0 from beta in F_43\\{-1,1}: beta=0 gives MDS=False (columns 5-9 all zero)",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 5.2 (Proof)",
+   "Example 6.6",
+   "Example 6.7"
+  ],
+  "points": 1
  },
  {
   "paper": "2606.25662",
   "user": "zhangsan706",
   "issue": 12,
   "at": "2026-12-08T12:30:53Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "发现 5 处实质性错误（涵盖主定理 Theorem 5.1-5.4 与 Theorem 7.3）及 1 组例子错误（Example 8.2, 8.5）：(1) Theorem 5.1、5.3、5.4 在 k!=2t 分支均将整除条件 p|(mk+1) 与 p nmid (mk+1) 完全写反，Theorem 5.2 在 k=2t 分支将正确系数 (k+1)/(k+2) 错算为 k/(k+2) 且 k!=2t 分支自相矛盾，同时四个定理的证明均非法交换矩阵乘法导致一般缩放向量 v 下不成立；(2) Theorem 7.3 的证明错误声称 dim(MGRS^2)=2k+1（真值为 2k），且定理本身被显式反例证伪（F_11 上椭圆曲线 E: y^2=x^3+1 的单点 AG 码 C(P,3P_0,E) 与 NMDS [7,3,4]_11 码 MGRS_{7,3} 完全相等）；(3) Section 3、4、6 的主定理（MDS/NMDS 判定、最小重量计数及灵活 Hermitian hull 构造）经复算全部通过，但 Example 8.2(2) 印刷矩阵与参数不符导致变为 NMDS，Ex",
   "n": 10,
   "fails": 6,
@@ -246,14 +256,24 @@
     "rerun": "CHECK fail Ex 8.2(2) printed matrix (w^1..w^7,eta=w^12) is NMDS [9,5,4] (not MDS [9,5,5]) for all 4 deg-3 prim polys; Ex 8.5(5) is LCD MDS [5,4,2] (not NMDS); Ex 8.5(2)/(6) hull dims (1,0) contradict Thm 5.1 (0,1)",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 5.1",
+   "Theorem 5.2",
+   "Theorem 5.3",
+   "Theorem 5.4",
+   "Theorem 7.3",
+   "Example 8.2 & Example 8.5"
+  ],
+  "points": 1
  },
  {
   "paper": "2204.02670",
   "user": "lizaixi01",
   "issue": 13,
   "at": "2026-12-08T12:33:17Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "审 6 条，2 条 fail。主定理/Prop C_421 在 p=7 有 d_p=8 的码字（论文称 9）；Prop C_{r11} 证明中声称的码字不在码里。其余 4 条（2 pass、2 untestable）按宁可漏报原则处理。",
   "n": 6,
   "fails": 2,
@@ -301,14 +321,20 @@
     "rerun": "CHECK pass paper example a,b,c and omega_p(c)=13 reproduced exactly",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Proposition C_{421} / Table 4 / Theorem 3.1 (main theorem)",
+   "Proposition C_{r11} proof codeword"
+  ],
+  "points": 1
  },
  {
   "paper": "2607.07181",
   "user": "zhangsan706",
   "issue": 15,
   "at": "2026-12-08T12:40:42Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。已对全文三类四重自正交射影码（Theorem III.1-III.3 与 Remark III.4）、四类特征和辅助命题（Proposition III.5-III.8）、Table 4 全部 9 组数值与 Pless 幂矩对偶距离推导、四类 LCD 码构造（Theorem V.1-V.4 含球填充界几乎最优性）以及 Examples V.5-V.7 全部印刷矩阵编写独立 Python 脚本复算，10 项核心结论均精确通过。",
   "n": 10,
   "fails": 0,
@@ -384,14 +410,17 @@
     "rerun": "CHECK pass Examples V.5, V.6 & V.7 verified: [38,5,20]_3, [29,5,14]_3, [29,5,14]_3, and dual [29,24,3]_3",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2410.06764",
   "user": "fat-old-eight",
   "issue": 18,
   "at": "2026-12-08T13:09:34Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "审计 arXiv:2410.06764（固定拓扑上 Stacker Crane Problem 的最优算法）5 条核心可计算论断 + 1 条构造性论断。主结果 Thm 4.4 在 126 个随机实例（7 种固定拓扑，r=0..3，p=1..3）上与暴力最优解完全一致；Thm 4.3 的 cost(g)+2·Steiner 公式在 128 个实例、5248 个同调类上等于显式构造出的巡回费用（构造出的多重图平衡且连通，流恰为 g）；Thm 3.1 的邻近性界 r 在 240 个实例上成立，且用球 {g:||f−g||∞≤r} 取最小即得最优值；Prop 3.3 与 Lemma 3.5 的界在 4 个 r≤3 的图上成立。唯一发现的问题是 §3 紧例的文字描述：按原文公式构造的图 cycle rank 为 r−1 且含 2 个孤立点，与“cycle rank r / f(e_0)=r”不符，属笔误级别，不影响主定理。",
   "n": 6,
   "fails": 1,
@@ -439,14 +468,19 @@
     "rerun": "CHECK fail",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "§3 紧例：按原文构造的图应有 cycle rank r 且 f(e_0)=r"
+  ],
+  "points": 1
  },
  {
   "paper": "2608.25716",
   "user": "ff66ccff",
   "issue": 20,
   "at": "2026-12-08T13:21:27Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。独立复现了谱恒等式、一误差例子与系数表、二误差系数恒等式、repetition  sharpness、ternary/binary Golay 有限证书和小字母归约；所测实例全部通过。",
   "n": 10,
   "fails": 0,
@@ -522,14 +556,17 @@
     "rerun": "CHECK pass small-alphabet two-error reduction; only [(2, 5, 2, 2, 4), (3, 11, 729, 6, 9)]",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2611.39910",
   "user": "ff66ccff",
   "issue": 22,
   "at": "2026-12-08T13:41:51Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。独立精确枚举复现了稳定 Mayer 系数 c_1,...,c_7、P_1,...,P_4 以及 s<=7 的嵌套闭式；精确有理变换复现了 g_2,...,g_5、i<=7 的赋值与分母命题，并吻合增长表前 7 行。",
   "n": 6,
   "fails": 0,
@@ -577,14 +614,17 @@
     "rerun": "CHECK pass growth-table rows i=1,...,7 reproduced from exact rational g_i",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2611.41185",
   "user": "fat-old-eight",
   "issue": 24,
   "at": "2026-12-08T14:04:46Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现可复现的论文错误。主定理 1.1 的 n>=3 情形未能用 60 秒脚本穷举验证，标为 untestable；Lemma 3.8 的表值、S(1,2,3) 的数值及 Proposition 3.2 的代数恒等式均通过。曾疑似 'both type 2' 与 2(5/6+2/3)-3=0 不一致，查明核心 type-3 四面体被计两次（c=2）后一致，属误报。",
   "n": 4,
   "fails": 0,
@@ -618,14 +658,17 @@
     "rerun": "CHECK pass S(1,2,3): s=2, psi=-1",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2610.15694",
   "user": "ff66ccff",
   "issue": 26,
   "at": "2026-12-08T14:29:57Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。主定理（包括 k=3 的二进制 Kloosterman 和公式）、B_n 参数化、Kloosterman 递推与椭圆曲线实现、以及三阶无和性推论在所列小实例上均通过独立计算；论文自身示例全部复现。",
   "n": 4,
   "fails": 0,
@@ -659,14 +702,17 @@
     "rerun": "CHECK pass Corollary 1.2 witnessed for n=7,9,11; exhaustive affine counts for n=3,5,7 reproduce Remark 1.4",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2611.26149",
   "user": "ff66ccff",
   "issue": 28,
   "at": "2026-12-08T14:33:23Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。Six computable claims were checked on 3–20 small instances each, including the paper's own examples; central identities and numerical table entries agree. Several apparent discrepancies from text extraction or omitted sinc/index factors were rejected as false positives.",
   "n": 6,
   "fails": 0,
@@ -714,14 +760,17 @@
     "rerun": "CHECK pass Section 5.2 q=2 main-term table in 4 cases",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2611.40553",
   "user": "ff66ccff",
   "issue": 29,
   "at": "2026-12-08T14:48:05Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。10 条有限可计算结论均通过独立脚本验证，包括 prime-mean 重数的精确权枚举与 Clebsch-Gordan 交叉检查、两个奇矩的局部恒等式与正性、CM 偶矩参数 1/2*binom(2r,r)、CM Euler 分解、二阶矩常数不对称及有限 prime-sum 恒等式。",
   "n": 10,
   "fails": 0,
@@ -797,14 +846,17 @@
     "rerun": "CHECK pass prime-sum obstruction identity in 10 finite cases",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2611.20548",
   "user": "ff66ccff",
   "issue": 33,
   "at": "2026-12-08T15:36:54Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "审计了 6 条可计算结论：5 条通过，1 条为正文 Bachet 加倍公式的 y 坐标符号笔误；未发现实质性数学错误。",
   "n": 6,
   "fails": 1,
@@ -852,14 +904,19 @@
     "rerun": "CHECK fail Bachet y-coordinate has the opposite sign",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Bachet duplication formula in Section 3.1"
+  ],
+  "points": 1
  },
  {
   "paper": "2610.06445",
   "user": "ff66ccff",
   "issue": 36,
   "at": "2026-12-08T15:45:22Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。七组可计算结论（系数恒等式、计数对偶、递推、一步与两步范数、主误差界、小维存在性与中间子域构造）在全部测试实例上通过；没有确认的论文错误。",
   "n": 7,
   "fails": 0,
@@ -914,14 +971,17 @@
     "rerun": "CHECK pass Theorem 1.3 on 15 small instances and middle subfield construction",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2611.11154",
   "user": "ff66ccff",
   "issue": 38,
   "at": "2026-12-08T15:51:04Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。五条独立脚本在 52 个小实例上复现了论文的 A4 与三个半直积例子，并验证了禁配子格、CEP/EP、循环及一般忠实互素半直积分类；所有 CHECK 行均为 pass。",
   "n": 5,
   "fails": 0,
@@ -962,14 +1022,17 @@
     "rerun": "CHECK pass Theorem 3.1 on 6 faithful coprime semidirect products",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2509.20794",
   "user": "alittleyoshi",
   "issue": 40,
   "at": "2026-12-08T16:22:15Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "验算 10 条结论。第 17 定理证明在式 (36) 后将 B 计数漏写 λ 次幂，按原文计算与直接枚举不一致，归类为笔误。定理 17 的陈述和式 (34) 在受测实例中成立，其余受测结论也与枚举一致。",
   "n": 10,
   "fails": 1,
@@ -1045,14 +1108,19 @@
     "rerun": "CHECK pass Example 7 matrices and expanded identities match direct enumeration",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 17 (proof display after (36))"
+  ],
+  "points": 1
  },
  {
   "paper": "2411.08233",
   "user": "alittleyoshi",
   "issue": 42,
   "at": "2026-12-08T16:39:19Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "共核查 10 项。Construction B 的诱导图在两种精确枚举下均不满足原文的 Toeplitz 描述，归类为轻微。Construction E 最后一行的正坐标求和上限及 Theorem 15 证明的第三块平移下标各有一处笔误；同页二进制矩阵和 Construction I 所给的读法分别通过受测实例。",
   "n": 10,
   "fails": 3,
@@ -1128,14 +1196,21 @@
     "rerun": "CHECK fail printed e_2 shift disagrees with both endpoint equalities",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Construction B induced transition graph",
+   "Construction E final appended row",
+   "Theorem 15 proof third block shift"
+  ],
+  "points": 1
  },
  {
   "paper": "2611.25183",
   "user": "ff66ccff",
   "issue": 44,
   "at": "2026-12-09T00:33:29Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "Six independent finite/computational checks pass, including Table 1, the Section 5 sieve and CRT, both printed height-formula examples, and the prime/dimension arithmetic. No confirmed paper error was found. The general intersection formula, the main rational-point theorem, the rank proposition, and the general quadratic Chabauty criterion are marked untestable rather than inferred from finite checks.",
   "n": 10,
   "fails": 0,
@@ -1211,14 +1286,17 @@
     "rerun": "",
     "agrees": null
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2612.04463",
   "user": "ff66ccff",
   "issue": 46,
   "at": "2026-12-09T00:43:42Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。七项可复现的有限/显式算术检查全部通过；完整显式阈值定理和全偶数定理依赖外部解析与筛法证书，诚实标记为 untestable。没有联系作者，也没有在审计 issue 之外发布结果。",
   "n": 9,
   "fails": 0,
@@ -1287,14 +1365,17 @@
     "rerun": "CHECK untestable full statement requires external analytic inputs",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2507.10779",
   "user": "ff66ccff",
   "issue": 48,
   "at": "2026-12-09T01:12:17Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。Eight self-contained scripts reproduced the printed finite-field factorizations, order formulas, obstruction examples, and the classification on 152 small instances; no confirmed paper error was found. The unrestricted classification was not treated as proved by finite enumeration.",
   "n": 8,
   "fails": 0,
@@ -1356,14 +1437,17 @@
     "rerun": "CHECK pass Proposition 3.2 on primes <=31 and Proposition 3.3 on the printed q+1 cases",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2612.00469",
   "user": "ff66ccff",
   "issue": 50,
   "at": "2026-12-09T01:46:48Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。Nine self-contained exact-arithmetic scripts reproduced the printed frame table, global minimum 571, harmonic and moment bounds, parity obstructions, Fejér/SOS certificates, and Potts threshold arithmetic. The HJ(4,2)<=134 main theorem is honestly marked untestable because its full certificate requires an external 25 MB orbit archive; no confirmed paper error was found.",
   "n": 10,
   "fails": 0,
@@ -1439,14 +1523,17 @@
     "rerun": "CHECK untestable HJ(4,2)<=134 requires the external 25 MB orbit archive and full exact ETV/SDP sweep, not embedded in this self-contained audit",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2610.00263",
   "user": "ff66ccff",
   "issue": 52,
   "at": "2026-12-09T02:00:17Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。对十项可有限检验结论进行了独立脚本复核，全部通过；一般刚性证明、格等价、一般稠密性和解析分支/收敛证明未被这些有限计算替代。",
   "n": 10,
   "fails": 0,
@@ -1522,14 +1609,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2606.24243",
   "user": "ff66ccff",
   "issue": 54,
   "at": "2026-12-09T02:20:50Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。Six self-contained exact scripts passed: 7068 Theorem 1.5 instances, 6834 Corollary 1.6 inequalities, 1860 Lemma 2.1 coefficient checks, 14328 J-corollary checks, 20646 Theorem 1.9 convolution checks, and 105 Theorem 1.11 polynomial identities. These are finite/computational checks, not a reconstruction of the unrestricted proofs. No author was contacted and no unconfirmed result was publicized.",
   "n": 6,
   "fails": 0,
@@ -1577,14 +1667,17 @@
     "rerun": "CHECK pass Theorem 1.11 exact polynomial identity",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2612.00866",
   "user": "ff66ccff",
   "issue": 56,
   "at": "2026-12-09T03:02:56Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "未发现否定主定理数值结论的反例。三项可计算结论通过；另确认三处证明/表述缺陷：球面覆盖构造的量化范围、紧性假设的误用、投影原像计数。后两处结论可修补，按轻微或笔误报告，未夸大成主定理错误。",
   "n": 6,
   "fails": 3,
@@ -1632,14 +1725,21 @@
     "rerun": "CHECK fail projected interior point y=(0.0, 0.0) has at least 5 preimages in S, not exactly two; only the boundary-preimage count is two",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Lemma SphereBorsuk proof (lines 795-797): covering domain",
+   "Lemma SmoothBodies proof (line 820): compactness hypothesis",
+   "RemarkVertexShadow: projection fiber count"
+  ],
+  "points": 1
  },
  {
   "paper": "2611.40068",
   "user": "ff66ccff",
   "issue": 58,
   "at": "2026-12-09T03:15:36Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "未发现否定主定理数值结论的反例。六项可计算结论通过；确认一处笔误：积分阈值证明在 x<1 时引用了仅对 x>=1 成立的式(18)，但所求估计本身为真，可直接由 u 的定义证明。",
   "n": 7,
   "fails": 1,
@@ -1694,14 +1794,19 @@
     "rerun": "CHECK fail proof citation domain: line 660 applies (18) at x=2u(xi*P)<1 although (18) is stated for x>=1; the desired estimate itself is true",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Integral threshold proof, lines 658-660: citation outside the domain of Eq. (18)"
+  ],
+  "points": 1
  },
  {
   "paper": "2611.16828",
   "user": "ff66ccff",
   "issue": 60,
   "at": "2026-12-09T03:30:04Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "发现两处可修补的证明问题：Cauchy/Taylor 余项下界对负 t 为假，以及 B2 最终估计不当地丢弃 x^(-1/60) 因子；另确认五处笔误（c_k 常数、摘要 tau、eta 下标、epsilon 系数、B2 前置因子/修正项位置）。未构造主定理本身的数值反例。",
   "n": 8,
   "fails": 7,
@@ -1763,14 +1868,25 @@
     "rerun": "CHECK fail B2 bookkeeping: line790 changes L^3 to L^2, and line802 puts the additive corrections x^g L^h and x^f in the denominator although line812 uses them additively",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Cauchy remainder and Taylor lower bound, lines 726-739",
+   "Theorem 1 and abstract: c_k numerator constant",
+   "Abstract: tau formula for general k",
+   "B2 factorization: eta subscript in f(delta,epsilon)",
+   "B2 final exponent: 12 versus 2",
+   "B2 final estimate: dropped x^(-1/60) factor",
+   "B2 bookkeeping: prefactor and correction placement"
+  ],
+  "points": 1
  },
  {
   "paper": "2308.14116",
   "user": "fat-old-eight",
   "issue": 64,
   "at": "2026-12-09T04:10:21Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "",
   "n": 4,
   "fails": 1,
@@ -1804,14 +1920,19 @@
     "rerun": "CHECK pass on 100 short cycles and 16 good short chains the claimed maximum induced matching exists (brute force over all edge subsets)",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Step 8（Lemma 5.1）Case 1：打印的组合递推式与自述的 1.6430 不一致（应为 2T(k-4)）"
+  ],
+  "points": 1
  },
  {
   "paper": "1806.08855",
   "user": "ff66ccff",
   "issue": 65,
   "at": "2026-12-09T04:12:11Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "未发现主定理、浓度不等式或附录二项式不等式的可复反例。附录 B 所报的 0.028 一致性数值常数在 k=100 处不成立：按论文显示的 lambda 上界为 0.0074066629，即使用精确渐近 lambda 也只有 0.0113248452；实际一致性仍为正，故属附录数值轻微误报，不推翻主结论。",
   "n": 6,
   "fails": 1,
@@ -1859,14 +1980,19 @@
     "rerun": "CHECK pass Appendix item C numerical approximations",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Appendix item B numerical consistency"
+  ],
+  "points": 1
  },
  {
   "paper": "1909.10294",
   "user": "ff66ccff",
   "issue": 72,
   "at": "2026-12-09T04:31:50Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。精确 Laurent 多项式计算复现了 Theorem 1 及其截断注记、Theorem 2、Conjectures 1 和 2，以及最后一个 open problem 在所测小参数下的全部同余。",
   "n": 4,
   "fails": 0,
@@ -1900,14 +2026,17 @@
     "rerun": "CHECK pass truncated Theorem 1, Theorem 2 (n>=2), Conjectures 1 and 2, and the final open problem verified exactly on the stated finite grids",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2611.30628",
   "user": "qyssz",
   "issue": 78,
   "at": "2026-12-09T04:38:37Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题。经第二轮逐行逻辑与数值复审，论文中 10 条核心可计算公式、恒等式与界（涵盖酉提升、再生核、Fermi 坐标估计、补序列内积酉性、球面特征值 c_k(s)、Haar 期望、Selberg 迹公式积分、Ricci 曲率与 Lipschitz 界）均经独立 Python 脚本实跑验证无误。",
   "n": 10,
   "fails": 0,
@@ -1983,14 +2112,17 @@
     "rerun": "CHECK pass max_ratio=0.0938 <= 1.0 across 500 random (U,V,T) instances",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2011.13908",
   "user": "ff66ccff",
   "issue": 80,
   "at": "2026-12-09T04:40:24Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "Read the complete latest v3 LaTeX source and ran the official prompt. Ten computable claims were checked with independent standard-library scripts: nine passed. One minor failure concerns only the appendix's auxiliary numerical ODE evaluation for Theorem 5.2: the displayed ODE has the constant solution R_lambda(t)=1, giving ratio 1.172733640526377 at lambda=1 rather than the stated 0.942. This does not refute Theorem 5.2 itself, which remains unverified here. Two obvious display typos in proofs ",
   "n": 10,
   "fails": 1,
@@ -2066,14 +2198,19 @@
     "rerun": "CHECK fail appendix ODE ratio does not equal stated 0.942",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Appendix proof of Theorem 5.2 (numerical ODE evaluation)"
+  ],
+  "points": 1
  },
  {
   "paper": "2507.14504",
   "user": "fat-old-eight",
   "issue": 82,
   "at": "2026-12-09T04:45:19Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现问题：可核验的算术（Table 1 的四个分支向量与因子、α 的 minimax 取值、两处 phase-three 常数链、#2-SAT 计数链 n4≤m/3 与 n3+2n4≤8m/9）与两条 2cls 归约规则的 WMC 保持全部复核通过；未发现影响主定理的错误（正文只有 'τ(8,8)<1.0905' 这一处四舍五入的显示性写法，不影响结论）。",
   "n": 3,
   "fails": 0,
@@ -2100,14 +2237,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2402.08216",
   "user": "fat-old-eight",
   "issue": 83,
   "at": "2026-12-09T04:49:42Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "主结论 0.66835-ε 的关键数值链（附录 LP 最优值 0.668357829、Lemma p 的 97/1215 概率界与 case 分析、Lemma t2+ 的系数）全部复算一致，未发现问题。",
   "n": 3,
   "fails": 0,
@@ -2134,14 +2274,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2410.15411",
   "user": "fat-old-eight",
   "issue": 84,
   "at": "2026-12-09T04:57:12Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "Lemma thm:num_leaves 的数值推导（γ_ε 性质、三情形 h 分析、叶子计数恒等式与 k^5 时间指数）复算一致，未发现算错。论文的“2^{o(k)}”属渐近写法（ε 可取为 k 的函数），已在 false_positive_check 中说明，未作为 finding 上报。",
   "n": 3,
   "fails": 0,
@@ -2168,14 +2311,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "1704.06478",
   "user": "ff66ccff",
   "issue": 87,
   "at": "2026-12-09T05:03:19Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "论文中两处可数值判定的结论（主定理与作为其 m=s=1 特例的 Hoffman 猜想）在 1e-28 精度下全部成立：主定理 27 组 (m,s,n)、Hoffman 猜想 n=0..8 的最大偏差均为 1.6e-35。未发现计算错误；论文其余部分（迭代积分证明、Brown 算子等）不可数值判定，未报。",
   "n": 2,
   "fails": 0,
@@ -2195,14 +2341,17 @@
     "rerun": "CHECK pass n=0..8 all agree to better than 1e-28",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2605.14093",
   "user": "fat-old-eight",
   "issue": 88,
   "at": "2026-12-09T05:05:23Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "2-occ 的 1.3248/1.1193、L 度量的 1.1052（Step 5.1）与表中全部向量、以及 d-occ 的 phi_d=tau(d,...,1)=x^d(2-x)=1 的根与 2^{1-Theta(2^{-d})} 性质全部复算一致；未发现算错。",
   "n": 3,
   "fails": 0,
@@ -2229,14 +2378,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2610.15426",
   "user": "fat-old-eight",
   "issue": 90,
   "at": "2026-12-09T05:09:38Z",
-  "status": "needs_review",
+  "status": "rejected",
   "summary": "#k-SAT 的 2^{m(1-1/(5k))} 归纳不等式、#2-occ-SAT 的 2^{m*omega/3}<=1.7297^m、以及 sum-product 公式与 Tr(ABC) 分解的正确性全部复算/枚举验证一致；未发现算错。",
   "n": 3,
   "fails": 0,
@@ -2263,14 +2415,16 @@
     "rerun": "没有 CHECK 行（退出码 1）",
     "agrees": false
    }
-  ]
+  ],
+  "confirmed": [],
+  "points": 0
  },
  {
   "paper": "2609.19537",
   "user": "fat-old-eight",
   "issue": 93,
   "at": "2026-12-09T05:32:19Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "对主定理、常数恒等式链和事件实现各写一个独立脚本；40 个随机度量实例上 Lemma budget、Lemma parity 与最终 c(F)+c(M)≤(1+1/√2)OPT 全部成立，line-metric 例（事件 1、3、9/2）精确复现，未发现问题。",
   "n": 3,
   "fails": 0,
@@ -2297,14 +2451,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2505.12022",
   "user": "fat-old-eight",
   "issue": 95,
   "at": "2026-12-09T05:40:38Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现可算层面的错误：各 reduction 规则在随机小图上保持 θ；Lemma 2/7/11 成立；disjoint 与二分 flow 下界公式与穷举真值一致且 ≤ θ。实验性能声明未复跑，不计入。",
   "n": 3,
   "fails": 0,
@@ -2331,14 +2488,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2512.14457",
   "user": "fat-old-eight",
   "issue": 97,
   "at": "2026-12-09T05:47:22Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "3 条声明全部在小实例上以精确/暴力方法复核，未发现错误；脚本单独运行均以 CHECK pass 结束：lb1（3400 例）、lb3/lb4/lb5/lb6/lb8（500 例）、10/17 对偶 LP 可行性与目标值。局限：claims 1–2 只在 n=6,12 的小规模随机完全图上穷举，未覆盖大实例；claim 3 只验证了论文给定 λ 的可行性（即对偶界 ≥10/17），未独立复算原 LP 最优值或 Alg.2/Alg.3 的推导。",
   "n": 3,
   "fails": 0,
@@ -2365,14 +2525,17 @@
     "rerun": "CHECK pass",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "1805.08056",
   "user": "ff66ccff",
   "issue": 99,
   "at": "2026-12-09T06:16:36Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "Audited 10 statements of the paper (Cor. 3.2's Euler theorem and odd-weight closed form, Cor. 3.3's S_{1^2,q}, Cor. 3.5's two formulas, the four evaluations of Example 3.6, the S_{1^3,9} evaluation of Section 5, Cor. 4.3's S_{bar r^2,bar r} with Example 4.4, the five weight-5 alternating evaluations of Section 5, and rows 13-18 of Table 1). Every one reproduced the paper's value within the truncation error of the independent summation (residuals 1e-15 ... 1e-7, while a wrong coefficient would sh",
   "n": 10,
   "fails": 0,
@@ -2448,14 +2611,17 @@
     "rerun": "CHECK pass all 6 instances agree within tolerance",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "2105.10147",
   "user": "ZXHYCZX",
   "issue": 100,
   "at": "2026-12-09T06:17:09Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "按期刊正式版复算，确认引理 2 的取整上界和定理 4／引理 6 的指数取反规则有反例，另核实四项边界、算例或表格问题。脚本已在本地执行。",
   "n": 6,
   "fails": 6,
@@ -2503,14 +2669,24 @@
     "rerun": "CHECK fail Table 2 assigns L=7 to Theorem 4; 0 of 6 positive input splits can supply binary two-row CSSs",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Lemma 2, Eq. (7), p. 356",
+   "Example 2, Eq. (21), p. 359",
+   "Theorem 2, Eq. (23), pp. 359–360",
+   "Example 3, Eqs. (43)–(44), pp. 363–364",
+   "Theorem 4 and Lemma 6, Eqs. (55), (57), p. 366",
+   "Table 2, Theorem 4 row, p. 369"
+  ],
+  "points": 1
  },
  {
   "paper": "1811.12671",
   "user": "ff66ccff",
   "issue": 102,
   "at": "2026-12-09T06:35:34Z",
-  "status": "needs_review",
+  "status": "accepted",
   "summary": "未发现可复现的错误。J4 段的数值数据（置换特征的次数 3980549947、秩 20、16 个自配对轨道、表 1 的 14 个结构常数、表 2 的 20 个轨道数据及两个最小轨道的拆分、两个塌缩邻接矩阵）全部互相一致并通过精确算术检验，其中表 1 的 xi 恒等于表 2 同轨道的 1/s2 之和是跨表强检验；A_2、A_4 生成的交截代数维数恰为 20。定理 3.1 的着色构造对 T=A_5（偶 n）与 T=A_4（奇 n）按定义逐条验证成立。J4 本身的大规模 GAP 计算无法在纯 Python 中复现，故未作结论。",
   "n": 8,
   "fails": 0,
@@ -2572,14 +2748,17 @@
     "rerun": "CHECK pass odd-n colouring proper for T = A_4 at n = 3,5 and Hall-Paige necessity for C_6, S_3",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "unconfirmed": [],
+  "points": 1
  },
  {
   "paper": "1911.02458",
   "user": "ff66ccff",
   "issue": 106,
   "at": "2026-12-09T07:25:45Z",
-  "status": "needs_review",
+  "status": "rejected",
   "summary": "未发现论文错误。对 8 条可计算结论（§3 的扭曲估计与两条逃逸率引理、§4 的阿基米德能量配对显式常数、§1.4 的 ⟨f_0,f_{−1}⟩≈0.168、§10 的 B=10^103 数值链）做了数值/精确复算，全部通过，且各步余量远超数值误差。Remark 1.2 的“至少 27 个公共预周期点”只能部分确认（严格验证 18 个，更高周期未穷尽），故标为 untestable，未据此报告错误。",
   "n": 9,
   "fails": 0,
@@ -2648,14 +2827,16 @@
     "rerun": "没有 CHECK 行（退出码 1）",
     "agrees": false
    }
-  ]
+  ],
+  "confirmed": [],
+  "points": 0
  },
  {
   "paper": "1509.07256",
   "user": "ZXHYCZX",
   "issue": 108,
   "at": "2026-12-09T07:31:12Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "全编号覆盖版，替代 #104。10 个检查条目覆盖命题与定理 2.1–2.15。补充全部七个引用定理的小实例复算及定理 2.11 印刷边集的不存在端点问题。5 个条目报告反例，另 5 个条目通过所测实例。未找到对所测数值结论的反例。",
   "n": 10,
   "fails": 5,
@@ -2731,14 +2912,23 @@
     "rerun": "CHECK fail n=5, omitted v_2: printed colouring has 0 rainbow S-trees; cyclic colouring has 2",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 2.7, Case 2 mixed-class adjacency",
+   "Theorem 2.11, printed edge set and edge-count equality",
+   "Theorem 2.11, nondivisible-case colouring",
+   "Theorem 2.12, allowed equality boundary",
+   "Theorem 2.15, printed reverse colouring"
+  ],
+  "points": 1
  },
  {
   "paper": "2103.05995",
   "user": "ZXHYCZX",
   "issue": 109,
   "at": "2026-12-09T07:35:35Z",
-  "status": "needs_review",
+  "status": "needs_check",
   "summary": "确认表 7 的 γ25 有一处约化 Sombor 指数计算差异，表 8 的 γ51 有一处边数笔误，第 4 节的异构体列表有一处数字笔误。定理 3.1、3.2 在所列小阶数上通过了枚举检查。",
   "n": 5,
   "fails": 3,
@@ -2779,6 +2969,13 @@
     "rerun": "CHECK fail isomer 9: paper SO_red=13.8663, direct SO_red=13.88634952",
     "agrees": true
    }
-  ]
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Table 7, γ25, SOred(G) column (PDF p. 12)",
+   "Table 8, γ51, m4,4 column (PDF p. 13)",
+   "Section 4, Figure 1, isomer (9) reduced Sombor index (PDF pp. 14–15)"
+  ],
+  "points": 1
  }
 ]
