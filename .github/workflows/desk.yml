@@ -63,26 +63,28 @@ jobs:
           ISSUE_USER: ${{ github.event.issue.user.login }}
         run: python3 tools/ci.py record out
       - uses: ./.github/actions/commit-and-reply
-        with: { message: "submit: ${{ github.event.issue.title }}", label: needs-review }
+        with: { message: "submit: ${{ github.event.issue.title }}", close: 'true' }
 
-  # 维护者在提交 issue 下评论 "/accept Theorem 3.2, Lemma 4"（逗号分隔确认的问题；只审完无问题就写 "/accept"）
-  accept:
+  # 审核按规则自动完成（见 tools/ci.py 开头）。只有维护者想推翻自动结果时才需要：
+  # 在提交 issue 下评论 "/accept Theorem 3.2, Lemma 4"（指定确认哪些问题；不写就是没有确认问题）或 "/reject"（作废）
+  review:
     if: >-
-      github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/accept')
+      github.event_name == 'issue_comment'
+      && (startsWith(github.event.comment.body, '/accept') || startsWith(github.event.comment.body, '/reject'))
       && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
     steps:
       - uses: actions/checkout@v4
-      - name: accept
+      - name: review
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
           COMMENT: ${{ github.event.comment.body }}
-        run: CONFIRMED="$(printf '%s' "$COMMENT" | head -1 | sed 's#^/accept *##')" python3 tools/ci.py accept
+        run: python3 tools/ci.py review
       - uses: ./.github/actions/commit-and-reply
-        with: { message: "accept: ${{ github.event.issue.title }}", close: 'true' }
+        with: { message: "review: ${{ github.event.issue.title }}", close: 'true' }
 
   expire:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -93,4 +95,4 @@ jobs:
       - run: python3 tools/ci.py expire
       - run: |
           git config user.name desk-bot; git config user.email desk-bot@users.noreply.github.com
-          git add data && git commit -m "expire stale claims" && git push || true
+          git add data && git commit -m "expire stale claims, refresh review state" && git push || true

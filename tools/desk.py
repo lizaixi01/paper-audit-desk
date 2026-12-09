@@ -1,6 +1,6 @@
 """论文审计台命令行（单文件，不用 clone 仓库；需要 python3 和已登录的 gh）。
 下载：curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py
-  python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词]   列出可领取的论文
+  python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词]   列出可领取的论文（等交叉复核的排在前面）
   python3 tools/desk.py claim <arXiv 编号>                     领取一篇（开一个 issue，机器人自动登记）
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
@@ -40,16 +40,30 @@ def gh(*args, body=None):
     print(out.stdout.strip())
 
 
+def me():
+    out = subprocess.run(['gh', 'api', 'user', '--jq', '.login'], capture_output=True, text=True)
+    return out.stdout.strip()
+
+
+def free(claims, user=''):
+    """可领取的论文：等交叉复核的（自己没审过）在前，没人审过的在后。"""
+    def ok(t):
+        c = claims.get(t['id'])
+        return not c or (c['status'] == 'check' and user not in c.get('auditors', []))
+    rows = [t for t in get('tasks.json') if ok(t)]
+    return sorted(rows, key=lambda t: (claims.get(t['id'], {}).get('status') != 'check'))
+
+
 def tasks(argv):
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     q = argv[argv.index('--search') + 1].lower() if '--search' in argv else ''
     tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
     claims = get('claims.json')
-    rows = [t for t in get('tasks.json') if t['id'] not in claims and q in (t['title'] + t['field']).lower()
-            and (not tp or t.get('topic') == tp)]
-    print(f'可领取 {len(rows)} 篇：')
+    rows = [t for t in free(claims, me()) if q in (t['title'] + t['field']).lower() and (not tp or t.get('topic') == tp)]
+    print(f'可领取 {len(rows)} 篇（标「复核」的是交叉复核，优先做）：')
     for t in rows[:limit]:
-        print(f"{t['id']:12} {t.get('year') or '':5} {t['field'][:24]:24} {t['title'][:70]}")
+        tag = '复核' if t['id'] in claims else '    '
+        print(f"{t['id']:12} {tag} {t.get('year') or '':5} {t['field'][:24]:24} {t['title'][:70]}")
 
 
 def check(path):
@@ -82,17 +96,23 @@ def main():
         tasks(a[1:])
     elif a[0] == 'prompt':
         print(fetch('prompt/audit-zh.md').replace('{ARXIV_ID}', a[1]))
+        c = get('claims.json').get(a[1], {})
+        check = c.get('check') or c.get('check_for')
+        if check:
+            print('\n## 这是交叉复核\n\n之前有人认为下面这些结论有错。照常独立审计全文；'
+                  '对下面每一条都必须在 claims 里给出 pass 或 fail，label 照抄，脚本按原文定义自己重写，不要照搬别人的：\n')
+            print('\n'.join(f'- {l}' for l in check))
     elif a[0] == 'claim':
         pid = a[1]
+        claims = get('claims.json')
         if pid == '--topic':
-            claims = get('claims.json')
-            free = [t['id'] for t in get('tasks.json') if t.get('topic') == a[2] and t['id'] not in claims]
-            if not free:
+            rows = [t['id'] for t in free(claims, me()) if t.get('topic') == a[2]]
+            if not rows:
                 sys.exit(f'方向 {a[2]} 没有可领取的论文了')
-            pid = free[0]
-            print('领取', pid)
-        if pid in get('claims.json'):
-            sys.exit(f'{pid} 已被领取')
+            pid = rows[0]
+            print('领取', pid, '（交叉复核）' if pid in claims else '')
+        elif pid in claims and claims[pid]['status'] != 'check':
+            sys.exit(f'{pid} 已被领取或已审完')
         gh('--title', f'claim {pid}', body=f'领取 https://arxiv.org/abs/{pid} 进行审计。')
     elif a[0] == 'check':
         check(a[1])
