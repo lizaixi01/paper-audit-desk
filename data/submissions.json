@@ -3613,7 +3613,7 @@
   "user": "zhangsan706",
   "issue": 136,
   "at": "2026-12-09T10:20:37Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "主体结论（Table 2 全部 90 个素数、Examples 1-5、Lemmas 3-6、Theorems 1-4、Remark 1）经全 DDT 与穷举检验全部通过，包括 F_{243} 与 F_{343} 完整表检验；发现 1 处明确笔误：Remark 2(2) 将 p^n=7 时 f_1 的差分谱错印为 [omega_0=18, omega_1=12, omega_2=18, omega_7=1]（真值为 omega_1=18, omega_2=12），且相应误述 omega_2 > 0 当且仅当 p^n >= 11。",
   "n": 7,
   "fails": 1,
@@ -3669,11 +3669,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Remark 2"
+  "confirmed": [
+   {
+    "label": "Remark 2",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
  },
  {
   "paper": "1901.08230",
@@ -5846,7 +5849,63 @@
     "severity": "实质性"
    }
   ],
+  "points": 10,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2501.04233",
+  "user": "qyssz",
+  "issue": 235,
+  "at": "2026-12-09T14:07:03Z",
+  "status": "accepted",
+  "summary": "主定理（Theorem 2–4）、Lemma 3、Table 2 与 Examples 3–5 均验证通过；交叉复核确认 Remark 2 存在轻微错误：在 p^n=7 处将真实差分谱 [omega_0=18, omega_1=18, omega_2=12, omega_7=1] 误写为 [18, 12, 18, 1]（违背 sum i*omega_i = 49），且声称「omega_2 > 0 当且仅当 p^n >= 11」与 p^n=7 时 omega_2=12 > 0 矛盾（且所引 Weil 下界在 p^n=11 时仍为负值 -1.5831）。",
+  "n": 5,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Remark 2",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Remark 2: at p^n=7 true spectrum is {0: 18, 1: 18, 2: 12, 7: 1} (w_1=18, w_2=12>0), contradicting Remark 2(2) {0: 18, 1: 12, 2: 18, 7: 1} (sum i*w_i=55!=49) and 'w_2>0 iff p^n>=11'; also Weil bound at p^n=11 is -1.5831<0",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 3: all 5 character sum identities hold for p in {3,7,11,19,23,31}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2 & Theorem 4",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 2 & 4: exact match for q in {3,7,11,19,23,27,31}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3: N_4 matches formula for p in {3,7,11,19}",
+    "agrees": true
+   },
+   {
+    "label": "Table 2 & Examples 3-5",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Table 2 sample & Examples 3-5 all match",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Remark 2",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 10
+  "points": 1
  }
 ]
