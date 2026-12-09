@@ -94,8 +94,22 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   $('#pool-bar').innerHTML = `<i class="seg done" style="width:${pct(papers.length)}"></i><i class="seg doing" style="width:${pct(doing)}"></i>`;
   $('#pool-legend').innerHTML = `<span><i class="sw done"></i>已审 <b>${papers.length}</b></span><span><i class="sw doing"></i>进行中 <b>${doing}</b></span><span><i class="sw todo"></i>待领 <b>${todo}</b></span><span>共 ${total} 篇</span>`;
   const people = new Set([...live.map(([, c]) => c.user), ...subs.map(s => s.user)]).size;
+  // 参与者交叉确认的问题：按论文合并所有提交里的 confirmed
+  const SEV = {'实质性': 3, '轻微': 2, '笔误': 1};
+  const inFindings = new Set(findings.map(f => f.paper));
+  const peerMap = {};
+  subs.filter(x => x.status !== 'rejected' && (x.confirmed || []).length).forEach(x => {
+    const g = peerMap[x.paper] || (peerMap[x.paper] = {paper: x.paper, users: new Set(), items: {}});
+    g.users.add(x.user);
+    x.confirmed.forEach(c => {
+      const old = g.items[c.label];
+      if (!old || (SEV[c.severity] || 0) < (SEV[old] || 0)) g.items[c.label] = c.severity;
+    });
+  });
+  const peers = Object.values(peerMap).map(g => ({...g, users: [...g.users], top: Math.max(...Object.values(g.items).map(v => SEV[v] || 0))}))
+    .sort((a, b) => b.top - a.top || Object.keys(b.items).length - Object.keys(a.items).length);
   $('#kpis').innerHTML = [
-    ['red', ov.substantive, '篇确认有实质性问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
+    ['red', ov.substantive ?? findings.length, '篇确认有实质性问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
     ['', doing, '篇正在审'], ['', people, '位参与者']
   ].map(([c, n, t]) => `<div class="kpi ${c}"><b>${n ?? 0}</b><span>${t}</span></div>`).join('');
 
@@ -138,8 +152,58 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     ([p, c], q) => [c.user, titleOf[p] || '', p].join(' ').toLowerCase().includes(q), '没有匹配的记录。'));
 
   // 已确认的问题
-  $('#found').innerHTML = findings.map(f => `<div class="f"><span class="mono">${esc(f.paper)}</span><span>${esc(f.title)}</span>
-    <span class="links"><button type="button" data-paper="${esc(f.paper)}">详情</button><a href="https://arxiv.org/abs/${esc(f.paper)}" target="_blank" rel="noopener">论文</a><a href="scripts/${esc(f.script)}" target="_blank">验算脚本</a></span></div>`).join('');
+  const links = (id, extra = '') => `<span class="links"><button type="button" data-paper="${esc(id)}">详情</button><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">论文</a>${extra}</span>`;
+  $('#found').innerHTML = findings.map(f => `<details class="f"><summary><span class="mono">${esc(f.paper)}</span><span>${esc(f.title)}</span><span class="tag red">${esc(f.sev || '实质性')}</span></summary>
+    <div class="body"><p>${esc(f.text || '')}</p>${links(f.paper, `<a href="scripts/${esc(f.script)}" target="_blank">验算脚本</a>`)}</div></details>`).join('');
+  const SEVNAME = {3: '实质性', 2: '轻微', 1: '笔误'}, SEVTAG = {3: 'red', 2: 'amber', 1: ''};
+  const peerRows = peers.filter(g => !inFindings.has(g.paper));
+  $('#peer-sum').textContent = `参与者两人都判 fail 的结论 · ${peerRows.length} 篇（其中标实质性 ${peerRows.filter(g => g.top === 3).length}）`;
+  $('#peer').innerHTML = peerRows.length ? peerRows.map(g => `<details class="f peer sev${g.top}"><summary><span class="mono">${esc(g.paper)}</span><span>${esc(titleOf[g.paper] || '')}</span><span class="tag ${SEVTAG[g.top]}">${SEVNAME[g.top]} · ${Object.keys(g.items).length} 条</span></summary>
+    <div class="body"><ul>${Object.entries(g.items).sort((a, b) => (SEV[b[1]] || 0) - (SEV[a[1]] || 0)).map(([l, v]) => `<li>${esc(l)} <span class="tag ${SEVTAG[SEV[v]] || ''}">${esc(v)}</span></li>`).join('')}</ul>
+    <p class="hint"><span class="who-inline">${g.users.map(avatar).join('')}</span>&nbsp;&nbsp;${g.users.map(u => '@' + esc(u)).join('、')} 独立判 fail</p>${links(g.paper)}</div></details>`).join('')
+    : '<div class="empty">还没有两人都判 fail 的结论。</div>';
+
+  // 审计结果：内部已审 + 参与者提交，默认折叠
+  const subsOf = {};
+  subs.forEach(x => (subsOf[x.paper] = subsOf[x.paper] || []).push(x));
+  const peerOf = Object.fromEntries(peers.map(g => [g.paper, g]));
+  const resRows = [
+    ...papers.map(p => ({id: p.id, title: p.title, kind: 'ours', p})),
+    ...Object.keys(subsOf).filter(id => !papers.some(p => p.id === id) && subsOf[id].some(x => x.status !== 'rejected')).map(id => ({id, title: titleOf[id], kind: 'peer'}))
+  ];
+  const resTag = r => {
+    const g = peerOf[r.id];
+    if (r.kind === 'ours' && r.p.substantive) return '<span class="tag red">实质性问题</span>';
+    if (g) return `<span class="tag ${SEVTAG[g.top]}">两人判 fail · ${SEVNAME[g.top]}</span>`;
+    if (r.kind === 'ours') return r.p.pending ? `<span class="tag amber">${r.p.pending} 条待复核</span>` : '<span class="tag">已审计</span>';
+    const ss = subsOf[r.id].filter(x => x.status !== 'rejected');
+    if (ss.some(x => x.status === 'needs_check') || (claims[r.id] || {}).status === 'check') return '<span class="tag amber">等交叉复核</span>';
+    return ss.some(x => x.fails) ? '<span class="tag">fail 未获确认</span>' : '<span class="tag ok">未发现问题</span>';
+  };
+  const resFilters = [['all', '全部'], ['bad', '有问题'], ['ours', '内部审计'], ['peer', '参与者提交']];
+  const isBad = r => (r.kind === 'ours' && r.p.substantive) || !!peerOf[r.id];
+  let resTab = 'all';
+  const resRow = r => `<button class="prow" type="button" data-paper="${esc(r.id)}"><span class="mono">${esc(r.id)}</span><span class="t">${esc(r.title || '（标题待补）')}</span>${resTag(r)}</button>`;
+  const drawRes = () => {
+    const q = $('#res-search').value.trim().toLowerCase().replace(/^@/, '');
+    const hits = resRows.filter(r => (resTab === 'all' || (resTab === 'bad' ? isBad(r) : r.kind === resTab))
+      && [r.id, r.title || '', ...(subsOf[r.id] || []).map(x => x.user)].join(' ').toLowerCase().includes(q));
+    $('#res').innerHTML = hits.length ? hits.map(resRow).join('') : '<div class="empty">没有匹配的论文。</div>';
+    $('#res-tabs').innerHTML = resFilters.map(([k, n]) => `<button type="button" data-restab="${k}" aria-pressed="${k === resTab}">${n} ${resRows.filter(r => k === 'all' || (k === 'bad' ? isBad(r) : r.kind === k)).length}</button>`).join('');
+    tex($('#res'));
+  };
+  $('#res-sum').textContent = `全部审计结果 · ${resRows.length} 篇（内部 ${papers.length} · 参与者 ${resRows.length - papers.length}）`;
+  $('#res-search').addEventListener('input', drawRes);
+  $('#res-tabs').addEventListener('click', e => { const b = e.target.closest('[data-restab]'); if (b) { resTab = b.dataset.restab; drawRes(); } });
+  $('#res-box').addEventListener('toggle', () => { if ($('#res-box').open && !$('#res').innerHTML) drawRes(); });
+  const STATUS = {accepted: '已通过', needs_check: '等交叉复核', rejected: '已退回'};
+  const subsBlock = id => {
+    const ss = (subsOf[id] || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    if (!ss.length) return '';
+    return `<div class="subs"><h4>参与者审计记录 · ${ss.length} 份</h4>${ss.map(x => `<details><summary>@${esc(x.user)} · ${STATUS[x.status] || esc(x.status)} · ${x.n ?? (x.claims || []).length} 条结论，fail ${x.fails ?? 0}${(x.confirmed || []).length ? ` · 两人判 fail ${x.confirmed.length} 条` : ''} · <a href="https://github.com/${REPO}/issues/${encodeURIComponent(x.issue)}" target="_blank" rel="noopener">issue #${esc(x.issue)}</a></summary>
+      <div class="sbody"><p>${esc(x.summary || '')}</p>${(x.claims || []).length ? `<table><tr><th>结论</th><th>判断</th><th>严重程度</th><th>复跑</th></tr>${x.claims.map(c => `<tr><td>${esc(c.label)}</td><td>${esc(c.status)}</td><td>${esc(c.severity || '')}</td><td>${c.agrees === false ? '不一致' : c.agrees ? '一致' : ''}</td></tr>`).join('')}</table>` : ''}</div></details>`).join('')}</div>`;
+  };
+  window.DESK_SUBS = subsBlock;
 
   // 贡献榜：两人独立确认的问题按最高档计分；其余复跑通过的 1 分；复跑没通过不上榜
   const sevOf = b => Object.keys(b.sev || {}).filter(k => b.sev[k]).map(k => `${k} ${b.sev[k]}`).join('、');
@@ -185,16 +249,18 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
           <li><b>领取</b>${free ? '' : '（已被领取，可以换一篇）'}：<a class="btn primary" href="${claimURL(id)}" target="_blank" rel="noopener">在 GitHub 上领取</a><span class="hint">打开后点一下 Create 就行，需要登录 GitHub。</span></li>
           <li><b>审计</b>：<button class="btn" type="button" data-audit="${esc(id)}">复制审计提示词</button><span class="hint">粘贴给 DeepSeek、Claude、ChatGPT 等任何 AI，它会输出一段 JSON。</span></li>
           <li><b>提交</b>：<a class="btn" href="${submitURL(id)}" target="_blank" rel="noopener">在 GitHub 上提交结果</a><span class="hint">把 AI 输出的 JSON 粘贴进去，点 Create。机器人会复跑脚本并回复。</span></li>
-        </ol>`;
+        </ol>${subsBlock(id)}`;
     } else if (p) {
       $('#drawer-body').innerHTML = `${back}<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a>
         <h3>${esc(p.title)}</h3><p>${status({...p, kind: 'audited'})} 命题 ${p.statements} 条 · Lean 证明 ${p.proved} · 证伪 ${p.disproved}${p.ours ? ` · 我们写错 ${p.ours}（已剔除）` : ''}</p>
-        <div class="report" id="report">正在加载审计报告…</div>`;
+        <div class="report" id="report">正在加载审计报告…</div>${subsBlock(id)}`;
       try {
         const r = await fetch(`reports/${encodeURIComponent(id)}.md`);
         const md = r.ok ? await r.text() : '';
         $('#report').innerHTML = md && window.marked ? marked.parse(md.replace(/</g, '&lt;')) : '暂无报告。';
       } catch { $('#report').textContent = '报告加载失败。'; }
+    } else {
+      $('#drawer-body').innerHTML = `<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a><h3>${esc(titleOf[id] || '')}</h3>${subsBlock(id) || '<div class="empty">暂无记录。</div>'}`;
     }
     tex($('#drawer-body'));
     $('#drawer').scrollTop = 0; if (!drawer.open) drawer.showModal();
