@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 LEASE_HOURS = 24
 MAX_CLAIMS = 3
-POINTS = {'audited': 1, '实质性': 10, '轻微': 3, '笔误': 1}
+POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
+PENDING_POINTS = 1
 STATUSES = {'pass', 'fail', 'untestable'}
 
 
@@ -38,6 +39,41 @@ def now():
 def issue():
     return dict(number=int(os.environ.get('ISSUE_NUMBER', '0')), title=os.environ.get('ISSUE_TITLE', ''),
                 body=os.environ.get('ISSUE_BODY', ''), user=os.environ.get('ISSUE_USER', ''))
+
+
+def severity(s):
+    """复核通过的提交里，确认问题中的最高严重程度；没有确认问题返回 None。"""
+    confirmed = s.get('confirmed') or []
+    vals = [c.get('severity') for c in s.get('claims', []) if c.get('label') in confirmed and c.get('severity') in POINTS]
+    return max(vals, key=POINTS.get) if vals else None
+
+
+def score(s):
+    """一篇提交的分值：复核通过取确认问题的最高档（无确认问题 1 分）；复跑通过待人工复核 1 分；复跑没通过 0 分。"""
+    if s['status'] != 'accepted':
+        return PENDING_POINTS if s.get('rerun_ok') else 0
+    return POINTS.get(severity(s), PENDING_POINTS)
+
+
+def board():
+    """按提交里的人汇总贡献榜：总分、已人工审核篇数（按确认问题的最高严重程度细分）、复跑通过待人工审核篇数。
+    复跑没通过的提交不计分、不上榜。"""
+    agg = {}
+    for s in load('submissions.json', []):
+        if s['status'] not in ('accepted', 'needs_review'):
+            continue
+        pts = score(s)
+        if not pts:
+            continue
+        b = agg.setdefault(s['user'], dict(user=s['user'], points=0, reviewed=0, pending=0,
+                                           sev={k: 0 for k in (*POINTS, '无确认')}))
+        b['points'] += pts
+        if s['status'] == 'accepted':
+            b['reviewed'] += 1
+            b['sev'][severity(s) or '无确认'] += 1
+        else:
+            b['pending'] += 1
+    return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
 
 
 def paper_id(text):
@@ -119,17 +155,21 @@ def record(out):
     c = claims.get(pid)
     if not c or c['user'] != it['user']:
         return say(f'你还没有领取 `{pid}`。请先领取再提交。')
+    subs = load('submissions.json', [])
+    if any(s['paper'] == pid and s['user'] == it['user'] and s['status'] == 'accepted' for s in subs):
+        return say(f'`{pid}` 已复核通过，无需重复提交。')
     c.update(status='submitted', submitted_at=now(), submission=it['number'])
     save('claims.json', claims)
     d = res.pop('submitted')
-    subs = load('submissions.json', [])
     subs = [s for s in subs if not (s['paper'] == pid and s['user'] == it['user'])]
     fails = [x for x in res['claims'] if x['status'] == 'fail']
+    checked = [x['agrees'] for x in res['claims'] if x['agrees'] is not None]
     subs.append(dict(paper=pid, user=it['user'], issue=it['number'], at=now(), status='needs_review',
                      summary=str(d.get('summary', ''))[:500], n=len(res['claims']),
-                     fails=len(fails), rerun_ok=all(x['agrees'] for x in res['claims'] if x['agrees'] is not None),
+                     fails=len(fails), rerun_ok=bool(checked) and all(checked),
                      claims=res['claims']))
     save('submissions.json', subs)
+    save('leaderboard.json', board())
     rows = '\n'.join(f"| {x['label']} | {x['status']} | {x['severity'] or ''} | {x['rerun'] or '无脚本'} | "
                      f"{'✓' if x['agrees'] else ('✗' if x['agrees'] is False else '—')} |" for x in res['claims'])
     say(f'收到 `{pid}` 的审计结果，共 {len(res["claims"])} 条，其中 fail {len(fails)} 条。脚本已在隔离环境复跑：\n\n'
@@ -146,21 +186,14 @@ def accept():
         return say('没有找到这个 issue 对应的提交。')
     confirmed = [l.strip() for l in os.environ.get('CONFIRMED', '').split(',') if l.strip()]
     s.update(status='accepted', accepted_at=now(), confirmed=confirmed)
-    pts = POINTS['audited'] + sum(POINTS.get(x.get('severity'), 0) for x in s['claims'] if x['label'] in confirmed)
+    pts = score(s)
     s['points'] = pts
     save('submissions.json', subs)
     claims = load('claims.json', {})
     if pid in claims:
         claims[pid]['status'] = 'done'
         save('claims.json', claims)
-    board = {}
-    for x in subs:
-        if x['status'] == 'accepted':
-            b = board.setdefault(x['user'], dict(user=x['user'], points=0, papers=0, issues=0))
-            b['points'] += x.get('points', 0)
-            b['papers'] += 1
-            b['issues'] += len(x.get('confirmed') or [])
-    save('leaderboard.json', sorted(board.values(), key=lambda b: (-b['points'], b['user'])))
+    save('leaderboard.json', board())
     say(f'维护者已复核 `{pid}`，记 {pts} 分。' + (f'确认的问题：{", ".join(confirmed)}。' if confirmed else ''))
 
 

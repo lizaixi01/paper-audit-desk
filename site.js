@@ -54,6 +54,24 @@ const drawer = {
   showModal() { overlay.hidden = false; document.body.classList.add('locked'); $('#drawer-close').focus(); },
   close() { overlay.hidden = true; document.body.classList.remove('locked'); }
 };
+const listDrawer = (title, placeholder, cls, rows, render, match, empty) => {
+  $('#drawer-title').textContent = title;
+  $('#drawer-body').innerHTML = `<input class="search" id="drawer-search" type="search" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"><div class="${cls}" id="drawer-list">${rows.map(render).join('')}</div>`;
+  const input = $('#drawer-search'), list = $('#drawer-list');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase().replace(/^@/, '');
+    const hits = rows.filter(r => match(r, q));
+    list.innerHTML = hits.length ? hits.map(render).join('') : `<div class="empty">${esc(empty)}</div>`;
+  });
+  $('#drawer').scrollTop = 0;
+  tex($('#drawer-body'));
+  if (!drawer.open) drawer.showModal();
+  input.focus();
+};
+const expandButton = (btn, count, unit) => {
+  btn.style.display = count ? '' : 'none';
+  btn.textContent = `查看全部 ${count} ${unit}`;
+};
 $('#drawer-close').addEventListener('click', () => drawer.close());
 overlay.addEventListener('click', e => { if (e.target === overlay) drawer.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.open) drawer.close(); });
@@ -94,21 +112,45 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     </article>`;
   }).join('');
 
-  // 进行中
-  $('#now').innerHTML = live.length ? '<div class="now">' + live.sort((a, b) => b[1].at.localeCompare(a[1].at)).map(([p, c]) => {
+  // 现在谁在做什么：默认只看正在审计；展开按「审计中 → 待复核 → 复核完毕」分组，组内越新越靠前
+  const byNewest = (a, b) => Date.parse(b[1].submitted_at || b[1].at) - Date.parse(a[1].submitted_at || a[1].at);
+  const stageRows = s => Object.entries(claims).filter(([, c]) => c.status === s).sort(byNewest);
+  const doneRows = subs.filter(s => s.status === 'accepted').map(s => [s.paper, {user: s.user, status: 'done', at: s.accepted_at || s.submitted_at || s.at}]).sort(byNewest);
+  const allSorted = [...stageRows('claimed'), ...stageRows('submitted'), ...doneRows];
+  const jobRow = ([p, c]) => {
     const used = Math.min(1, (Date.now() - Date.parse(c.at)) / 864e5), d = dirOf[topicOf[p]] || {};
+    const t = c.status === 'submitted' ? (c.submitted_at || c.at) : c.at;
+    const label = c.status === 'claimed' ? '审计中' : c.status === 'submitted' ? '已提交，等待复核' : '复核完毕';
     return `<div class="job">${avatar(c.user)}<div class="t"><button class="linkish" data-paper="${esc(p)}" style="all:unset;cursor:pointer"><span class="mono">${esc(p)}</span> ${esc(titleOf[p] || '')}</button>
-      <small>@${esc(c.user)} · ${esc(d.name || '')} · ${c.status === 'submitted' ? '已提交，等待复核' : '审计中'}</small></div>
-      <div class="lease">${ago(c.at)}${c.status === 'claimed' ? `<div class="bar"><i class="seg doing" style="width:${(100 * used).toFixed(0)}%"></i></div>` : ''}</div></div>`;
-  }).join('') + '</div>' : '<div class="empty">现在还没人在做。选一个方向，复制提示词，你就是第一个。</div>';
+      <small>@${esc(c.user)} · ${esc(d.name || '')} · ${label}</small></div>
+      <div class="lease">${ago(t)}${c.status === 'claimed' ? `<div class="bar"><i class="seg doing" style="width:${(100 * used).toFixed(0)}%"></i></div>` : ''}</div></div>`;
+  };
+  const recentOf = c => Date.now() - Date.parse(c.submitted_at || c.at) <= 864e5;
+  const auditing = allSorted.filter(([, c]) => c.status === 'claimed' && recentOf(c));
+  $('#now').innerHTML = auditing.length ? `<div class="now">${auditing.map(jobRow).join('')}</div>`
+    : allSorted.length ? '<div class="empty">当前没有正在审计的论文。点「查看全部」看历史记录。</div>'
+    : '<div class="empty">现在还没人在做。选一个方向，复制提示词，你就是第一个。</div>';
+  const nowBtn = $('#now-all');
+  expandButton(nowBtn, allSorted.length, '条');
+  nowBtn.addEventListener('click', () => listDrawer(`现在谁在做什么 · ${allSorted.length} 条`, '搜索用户名或论文', 'now', allSorted, jobRow,
+    ([p, c], q) => [c.user, titleOf[p] || '', p].join(' ').toLowerCase().includes(q), '没有匹配的记录。'));
 
   // 已确认的问题
   $('#found').innerHTML = findings.map(f => `<div class="f"><span class="mono">${esc(f.paper)}</span><span>${esc(f.title)}</span>
     <span class="links"><button type="button" data-paper="${esc(f.paper)}">详情</button><a href="https://arxiv.org/abs/${esc(f.paper)}" target="_blank" rel="noopener">论文</a><a href="scripts/${esc(f.script)}" target="_blank">验算脚本</a></span></div>`).join('');
 
-  // 贡献榜
-  $('#rank').innerHTML = board.length ? '<div class="rank">' + board.slice(0, 30).map((b, i) => `<span class="r">${avatar(b.user)}${i + 1}. @${esc(b.user)} <b>${b.points}</b> 分</span>`).join('') + '</div>'
-    : '<div class="empty">还没有人上榜。第一份通过复核的审计会出现在这里。</div>';
+  // 贡献榜：复核通过按确认问题最高档计分；复跑通过待复核 1 分；复跑没通过不上榜
+  const sevOf = b => Object.keys(b.sev || {}).filter(k => b.sev[k]).map(k => `${k} ${b.sev[k]}`).join('、');
+  const boardView = board.map((b, i) => ({...b, rank: i + 1}));
+  const rankRow = b => {
+    const sev = sevOf(b);
+    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">已人工审核 ${b.reviewed ?? 0} 篇${sev ? `（${sev}）` : ''} · 未人工审核 ${b.pending ?? 0} 篇</span></div>`;
+  };
+  $('#rank').innerHTML = boardView.length ? `<div class="rank">${boardView.slice(0, 5).map(rankRow).join('')}</div>` : '<div class="empty">还没有人上榜。提交并通过复跑的审计会出现在这里。</div>';
+  const allBtn = $('#rank-all');
+  expandButton(allBtn, boardView.length, '人');
+  allBtn.addEventListener('click', () => listDrawer(`贡献榜 · ${boardView.length} 人`, '搜索 GitHub 用户名', 'rank', boardView, rankRow,
+    (b, q) => b.user.toLowerCase().includes(q), '没有匹配的用户。'));
   tex(document.body);
 
   // 抽屉：方向里的论文
