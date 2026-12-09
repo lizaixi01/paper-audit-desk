@@ -273,7 +273,7 @@
   "user": "lizaixi01",
   "issue": 13,
   "at": "2026-12-08T12:33:17Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "审 6 条，2 条 fail。主定理/Prop C_421 在 p=7 有 d_p=8 的码字（论文称 9）；Prop C_{r11} 证明中声称的码字不在码里。其余 4 条（2 pass、2 untestable）按宁可漏报原则处理。",
   "n": 6,
   "fails": 2,
@@ -322,12 +322,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Proposition C_{421} / Table 4 / Theorem 3.1 (main theorem)",
-   "Proposition C_{r11} proof codeword"
+  "confirmed": [
+   {
+    "label": "Proposition C_{421} / Table 4 / Theorem 3.1 (main theorem)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Proposition C_{r11} proof codeword",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "waiting": [],
+  "points": 10
  },
  {
   "paper": "2607.07181",
@@ -3393,7 +3399,107 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2204.02670",
+  "user": "zhangsan706",
+  "issue": 134,
+  "at": "2026-12-09T10:18:06Z",
+  "status": "needs_check",
+  "summary": "交叉复核并独立审计 arXiv:2204.02670 (v2) 全文 10 组可计算结论，确认并发现了多个实质性错误与笔误：(1) 确认 Proposition C_{421} / Table 4 / Theorem 3.9（3p 主定理）实质性错误：Subcase 2.2 第 2 步解错 c''(1)=0，对所有 p≡1(mod 3) 均存在 w_p=8 码字（如 p=7 时 1+3x+6x^2+6x^3+4x^{10}+x^{11}），故 d_p(C_{421})=8 而非 9；(2) 确认 Proposition C_{r11} 证明码字 1-x-x^p+x^{2p+1} 不在码内（笔误，修正为 1+x-x^p-x^{2p+1} 后结论本身成立）；(3) 新发现 Proposition 3.3 & 3.4 中 (0,3,1),(0,1,3),(0,2,2) 在 l≡2(mod 4) 时实质性错误（含码字 1+x^{lp/2} 使 d_p<=4!=6）；(4) Proposition 3.13/3.14/3.15 及 Table 5 存在遗漏条件/漏列与误列；(5) Theorem",
+  "n": 10,
+  "fails": 6,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Proposition C_{421} / Table 4 / Theorem 3.1 (main theorem)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Prop C_421 / Table 4 / Thm 3.9: p=7,w=2,n=21 gives d_p=8!=9 (cw=[(0, 3), (1, 6), (11, 6), (12, 4), (13, 1), (14, 1)]); weight-8 family verified for 11 primes p=1(mod 3)",
+    "agrees": true
+   },
+   {
+    "label": "Proposition C_{r11} proof codeword",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Prop C_r11 proof codeword: c(x)=1-x-x^p+x^(2p+1) not in C_311 over F_7 (w=2, c(w)=5!=0) across 12 cases; corrected 1+x-x^p-x^(2p+1) works",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 3.3 & Proposition 3.4",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Prop 3.3 & 3.4: l=2(mod 4) fails for (0,3,1),(0,1,3),(0,2,2) - p=7,l=6,n=42 has c(x)=1+x^21 with w_p=4!=6 (21 triples verified)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.1 (Table 1) & Proposition 3.2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.1 (Table 1) & Proposition 3.2 verified on 22 (p,l,r1,r2,r3) instances (all d_p=6)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 3.6 & Example 3.7",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 3.6 verified on 115 valid C_a instances (p in {5,7,11}) plus all 3 cases of Example 3.7 (d_H=2)",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 3.11 (C_{rrr}), Proposition 3.12 (C_{r11} statement), Corollary 3.16 & Example 3.17",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Prop 3.11, Prop 3.12 statement, Cor 3.16 & Ex 3.17 verified across 52 instances",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 3.13 (C_{3r2r3}), Proposition 3.14 (C_{r1r21}) & Proposition 3.15 (C_{4r2r3})",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Prop 3.13/3.14/3.15: F_7 gives d_p(C_421)=8!=9, d_p(C_330)=6!=8, d_p(C_440)=6!=10, d_p(C_431)=d_p(C_441)=9!=10",
+    "agrees": true
+   },
+   {
+    "label": "Table 5 (All AMDS symbol-pair codes of length 3p for d_p < 12)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Table 5: omits AMDS codes [(1, 1, 1), (4, 2, 1)] (F_7: C_111 has deg=3,d_p=4 and C_421 has deg=7,d_p=8; Table 4 also omits MDS C_110)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.18 (AMDS (lp, 7)_p code C_1, Section 3.3)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Thm 3.18 setup typo: line 1129 prints g_1=(x-1)^2(x+1)(x-w) which does not divide x^21-1 mod 7 (deg 4!=6); proof g_1=(x-1)^4(x-w)(x-w^2) passes all 4 cases with d_p=7",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.19 (AMDS (4p, 8)_p code C_2, Section 3.3)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.19 (C_2) verified across p in {3,5,7,11,13} (6 checks, including full 243-codeword enum at p=3, all d_p=8)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proposition C_{421} / Table 4 / Theorem 3.1 (main theorem)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Proposition C_{r11} proof codeword",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Proposition 3.3 & Proposition 3.4",
+   "Proposition 3.13 (C_{3r2r3}), Proposition 3.14 (C_{r1r21}) & Proposition 3.15 (C_{4r2r3})",
+   "Table 5 (All AMDS symbol-pair codes of length 3p for d_p < 12)",
+   "Theorem 3.18 (AMDS (lp, 7)_p code C_1, Section 3.3)"
+  ],
+  "points": 10
  }
 ]
