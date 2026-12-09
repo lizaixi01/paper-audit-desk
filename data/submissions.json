@@ -2911,7 +2911,7 @@
   "user": "ff66ccff",
   "issue": 114,
   "at": "2026-12-09T08:24:35Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "未发现影响主定理的实质错误。唯一发现是 §9.2 末段显式常数推导中的一处算术笔误：96·320·35·10^96·ln(70000)=1.1995×10^103>10^103，因此“N<10^103”不能由该行推出；但上一行 2.5749×10^102 已足以推出同一结论，故 B=10^103 本身仍可由论文的推导得到，只是那一行不等式写错（多乘 96 因子）。其余检查（§3.2 的 Preper(z^2)∩Preper(z^2−1)、Hyde 的 27 点例、大高度界 281857、δ=10^-96 链路、小距离下界 10^-6、非阿基米德 Julia 集结构）均未发现问题。",
   "n": 7,
   "fails": 1,
@@ -2967,11 +2967,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "§9.2 末段显式常数推导（由 $\\leq 96\\cdot320\\cdot35\\cdot10^{96}\\log(200\\cdot35\\cdot10)$ 得 $N<10^{103}$）"
+  "confirmed": [
+   {
+    "label": "§9.2 末段显式常数推导（由 $\\leq 96\\cdot320\\cdot35\\cdot10^{96}\\log(200\\cdot35\\cdot10)$ 得 $N<10^{103}$）",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
  },
  {
   "paper": "1611.00981",
@@ -3711,6 +3714,34 @@
    "Proposition 5",
    "Proposition 6"
   ],
+  "points": 1
+ },
+ {
+  "paper": "1911.02458",
+  "user": "zhangsan706",
+  "issue": 144,
+  "at": "2026-12-09T10:33:12Z",
+  "status": "accepted",
+  "summary": "确认交叉复核结论：第 1768 行显示上界按自然对数计算约为 1.20e103，大于 10^103，因此该行不能推出下一行的 N<10^103；但用正确对数上界 2.57e102 可推出，最终 B=10^103 仍成立，故为笔误。",
+  "n": 1,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "§9.2 末段显式常数推导（由 $\\leq 96\\cdot320\\cdot35\\cdot10^{96}\\log(200\\cdot35\\cdot10)$ 得 $N<10^{103}$）",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail paper bound exceeds 1e103: True ; ratio = 1.1995200560213064",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "§9.2 末段显式常数推导（由 $\\leq 96\\cdot320\\cdot35\\cdot10^{96}\\log(200\\cdot35\\cdot10)$ 得 $N<10^{103}$）",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
   "points": 1
  }
 ]
