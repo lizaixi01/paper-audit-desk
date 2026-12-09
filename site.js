@@ -109,7 +109,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const peers = Object.values(peerMap).map(g => ({...g, users: [...g.users], top: Math.max(...Object.values(g.items).map(v => SEV[v] || 0))}))
     .sort((a, b) => b.top - a.top || Object.keys(b.items).length - Object.keys(a.items).length);
   $('#kpis').innerHTML = [
-    ['red', ov.substantive ?? findings.length, '篇确认有实质性问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
+    ['red', new Set([...findings.map(f => f.paper), ...peers.filter(g => g.top === 3).map(g => g.paper)]).size, '篇确认有实质性问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
     ['', doing, '篇正在审'], ['', people, '位参与者']
   ].map(([c, n, t]) => `<div class="kpi ${c}"><b>${n ?? 0}</b><span>${t}</span></div>`).join('');
 
@@ -153,15 +153,21 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
 
   // 已确认的问题
   const links = (id, extra = '') => `<span class="links"><button type="button" data-paper="${esc(id)}">详情</button><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">论文</a>${extra}</span>`;
-  $('#found').innerHTML = findings.map(f => `<details class="f"><summary><span class="mono">${esc(f.paper)}</span><span>${esc(f.title)}</span><span class="tag red">${esc(f.sev || '实质性')}</span></summary>
-    <div class="body"><p>${esc(f.text || '')}</p>${links(f.paper, `<a href="scripts/${esc(f.script)}" target="_blank">验算脚本</a>`)}</div></details>`).join('');
   const SEVNAME = {3: '实质性', 2: '轻微', 1: '笔误'}, SEVTAG = {3: 'red', 2: 'amber', 1: ''};
-  const peerRows = peers.filter(g => !inFindings.has(g.paper));
-  $('#peer-sum').textContent = `参与者两人都判 fail 的结论 · ${peerRows.length} 篇（其中标实质性 ${peerRows.filter(g => g.top === 3).length}）`;
+  const peerBody = g => `<ul>${Object.entries(g.items).sort((a, b) => (SEV[b[1]] || 0) - (SEV[a[1]] || 0)).map(([l, v]) => `<li>${esc(l)} <span class="tag ${SEVTAG[SEV[v]] || ''}">${esc(v)}</span></li>`).join('')}</ul>
+    <p class="hint"><span class="who-inline">${g.users.map(avatar).join('')}</span>&nbsp;&nbsp;${g.users.map(u => '@' + esc(u)).join('、')} 各自独立判 fail</p>${links(g.paper)}`;
+  // 展示厅：内部 Lean 检查过的 + 参与者两人交叉确认的实质性问题
+  const peerSub = peers.filter(g => g.top === 3 && !inFindings.has(g.paper));
+  $('#found').innerHTML = findings.map(f => `<details class="f"><summary><span class="mono">${esc(f.paper)}</span><span>${esc(f.title)}</span><span class="tag red">Lean 检查</span></summary>
+    <div class="body"><p>${esc(f.text || '')}</p>${links(f.paper, `<a href="scripts/${esc(f.script)}" target="_blank">验算脚本</a>`)}</div></details>`).join('')
+    + peerSub.map(g => `<details class="f peer sev3"><summary><span class="mono">${esc(g.paper)}</span><span>${esc(titleOf[g.paper] || '')}</span><span class="tag amber">两人交叉确认</span></summary>
+    <div class="body">${peerBody(g)}</div></details>`).join('');
+  $('#found-hint').textContent = `共 ${findings.length + peerSub.length} 篇 · Lean 检查 ${findings.length} 篇，两人交叉确认 ${peerSub.length} 篇 · 点一条展开`;
+  const peerRows = peers.filter(g => g.top < 3 && !inFindings.has(g.paper));
+  $('#peer-sum').textContent = `参与者两人都判 fail 的轻微问题和笔误 · ${peerRows.length} 篇`;
   $('#peer').innerHTML = peerRows.length ? peerRows.map(g => `<details class="f peer sev${g.top}"><summary><span class="mono">${esc(g.paper)}</span><span>${esc(titleOf[g.paper] || '')}</span><span class="tag ${SEVTAG[g.top]}">${SEVNAME[g.top]} · ${Object.keys(g.items).length} 条</span></summary>
-    <div class="body"><ul>${Object.entries(g.items).sort((a, b) => (SEV[b[1]] || 0) - (SEV[a[1]] || 0)).map(([l, v]) => `<li>${esc(l)} <span class="tag ${SEVTAG[SEV[v]] || ''}">${esc(v)}</span></li>`).join('')}</ul>
-    <p class="hint"><span class="who-inline">${g.users.map(avatar).join('')}</span>&nbsp;&nbsp;${g.users.map(u => '@' + esc(u)).join('、')} 独立判 fail</p>${links(g.paper)}</div></details>`).join('')
-    : '<div class="empty">还没有两人都判 fail 的结论。</div>';
+    <div class="body">${peerBody(g)}</div></details>`).join('')
+    : '<div class="empty">还没有。</div>';
 
   // 审计结果：内部已审 + 参与者提交，默认折叠
   const subsOf = {};
