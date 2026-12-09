@@ -9,7 +9,7 @@ SRC = Path(sys.argv[1]).resolve()
 OUT = Path(__file__).resolve().parents[1]
 DATA = OUT / 'data'
 
-# 人工核实过的 5 篇实质性问题（与宣传文案一致）
+# 内部流水线确认的 5 篇实质性问题：Lean 证伪 + Python 独立重算 + AI 对照原文（未经人工逐条核实）
 FINDINGS = [
     dict(paper='2210.12249', sev='实质性', title='c-差分谱：主定理的计数公式算错',
          text='p=13、c=2 时，论文算出 2.5 个，实际是 2 个；测过的 108 个情形全部不对，算出来连整数都不是。根源是证明里椭圆曲线的点数差了 4。',
