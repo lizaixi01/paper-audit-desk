@@ -1,6 +1,7 @@
 """从 forge 工作树导出网站数据（维护者在本机运行）。
 usage: python3 tools/export_from_forge.py <goldbach-bench 路径>
-写 data/overview.json, papers.json, findings.json, tasks.json, records.json，复制 reports/ 和 scripts/。
+写 data/overview.json, papers.json, findings.json, records.json，复制 reports/ 和 scripts/；
+data/tasks.json 只删掉已审完的论文，不重建（待领池归审计台所有）。
 不会改动 claims.json / submissions.json / leaderboard.json（由 GitHub Actions 维护）。"""
 import collections, glob, json, re, shutil, sys, time
 from pathlib import Path
@@ -110,10 +111,11 @@ def main():
                             informal=(d.get('informal') or '')[:300], at=(d.get('admitted_at') or '')[:16].replace('T', ' ')))
     records.sort(key=lambda x: x['at'], reverse=True)
 
+    # 待领池归审计台所有（参与者推荐、侦察合并都写在这里），导出只把 AI4math 已审完的论文从池里拿掉，不重建
     audited = set(papers)
-    pool = [l.split()[0] for l in open(SRC / '.tools/exp/paper-batch-all.txt') if l.strip() and not l.startswith('#')]
-    tasks = [dict(id=p, title=(meta.get(p) or {}).get('title', ''), year=(meta.get(p) or {}).get('year'),
-                  field=(meta.get(p) or {}).get('sub', ''), topic=topic((meta.get(p) or {}).get('title', ''))) for p in pool if p not in audited]
+    tasks_path = DATA / 'tasks.json'
+    tasks = json.loads(tasks_path.read_text(encoding='utf-8')) if tasks_path.exists() else []
+    tasks = [t for t in tasks if t['id'] not in audited]
 
     for f in FINDINGS:
         f['paper_title'] = papers.get(f['paper'], {}).get('title', '')
