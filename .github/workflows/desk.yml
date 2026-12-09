@@ -9,9 +9,8 @@ on:
     - cron: '17 * * * *'
   workflow_dispatch:
 
-concurrency:
-  group: desk-state
-  cancel-in-progress: false
+# 不设全局 concurrency：同组最多只能有一个排队的 run，多出来的会被取消，提交和领取就丢了。
+# 并发写 data/ 由 commit-and-reply 的「拉最新、重算、推送、冲突重来」处理。
 
 jobs:
   claim:
@@ -21,13 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: claim
+        uses: ./.github/actions/commit-and-reply
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
-        run: python3 tools/ci.py claim
-      - uses: ./.github/actions/commit-and-reply
-        with: { message: "claim: ${{ github.event.issue.title }}", close: 'true' }
+        with: { run: 'python3 tools/ci.py claim', message: "claim: ${{ github.event.issue.title }}", close: 'true' }
 
   # 提交者的脚本是不可信代码：只在没有任何权限、没有 token 的 job 里运行。
   rerun:
@@ -57,13 +55,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: rerun, path: out }
       - name: record
+        uses: ./.github/actions/commit-and-reply
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
-        run: python3 tools/ci.py record out
-      - uses: ./.github/actions/commit-and-reply
-        with: { message: "submit: ${{ github.event.issue.title }}", close: 'true' }
+        with: { run: 'python3 tools/ci.py record out', message: "submit: ${{ github.event.issue.title }}", close: 'true' }
 
   # 审核按规则自动完成（见 tools/ci.py 开头）。只有维护者想推翻自动结果时才需要：
   # 在提交 issue 下评论 "/accept Theorem 3.2, Lemma 4"（指定确认哪些问题；不写就是没有确认问题）或 "/reject"（作废）
@@ -77,14 +74,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: review
+        uses: ./.github/actions/commit-and-reply
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
           COMMENT: ${{ github.event.comment.body }}
-        run: python3 tools/ci.py review
-      - uses: ./.github/actions/commit-and-reply
-        with: { message: "review: ${{ github.event.issue.title }}", close: 'true' }
+        with: { run: 'python3 tools/ci.py review', message: "review: ${{ github.event.issue.title }}", close: 'true' }
 
   expire:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -92,7 +88,5 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/ci.py expire
-      - run: |
-          git config user.name desk-bot; git config user.email desk-bot@users.noreply.github.com
-          git add data && git commit -m "expire stale claims, refresh review state" && git push || true
+      - uses: ./.github/actions/commit-and-reply
+        with: { run: 'python3 tools/ci.py expire', message: 'expire stale claims, refresh review state' }

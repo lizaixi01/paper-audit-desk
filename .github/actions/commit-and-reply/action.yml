@@ -1,6 +1,7 @@
 name: commit-and-reply
-description: 提交 data/ 的改动并把 comment.md 回复到 issue
+description: 在最新的 main 上运行一条命令、提交 data/ 的改动，再把 comment.md 回复到 issue。推送冲突就拉最新的重来。
 inputs:
+  run: { required: true, description: '改 data/ 的命令，比如 python3 tools/ci.py claim' }
   message: { required: true }
   close: { required: false, default: 'false' }
   label: { required: false, default: '' }
@@ -12,11 +13,22 @@ runs:
         GH_TOKEN: ${{ github.token }}
         MSG: ${{ inputs.message }}
         NUM: ${{ github.event.issue.number }}
+        CMD: ${{ inputs.run }}
+      # 多个事件几乎同时到达时，各自的 job 会并发运行。每次都从最新的 main 重算再推送，
+      # 推送被拒（别人先推了）就重来，所以不需要排队，也不会丢事件。命令只读 data/ 和环境变量，重跑结果一致。
       run: |
         git config user.name desk-bot; git config user.email desk-bot@users.noreply.github.com
-        if ! git diff --quiet -- data; then
-          git add data && git commit -m "$MSG" && (git push || (git pull --rebase && git push))
-        fi
+        for i in 1 2 3 4 5 6 7 8; do
+          git fetch -q origin main && git reset -q --hard origin/main
+          rm -f comment.md
+          $CMD
+          git diff --quiet -- data && break
+          git add data && git commit -q -m "$MSG"
+          git push -q origin HEAD:main && break
+          echo "推送冲突，第 $i 次重来"; sleep $((i * 2))
+          [ "$i" = 8 ] && { echo '重试 8 次仍然冲突'; exit 1; }
+        done
+        [ -n "$NUM" ] || exit 0
         [ -f comment.md ] && gh issue comment "$NUM" --body-file comment.md
         [ -n "${{ inputs.label }}" ] && gh issue edit "$NUM" --add-label "${{ inputs.label }}" || true
         [ "${{ inputs.close }}" = "true" ] && gh issue close "$NUM" || true
