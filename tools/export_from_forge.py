@@ -28,6 +28,10 @@ FINDINGS = [
          text='Thm 6.1 用的构造违反了论文自己的定义。论文还说"不用退化边最多只能到 11"，实际能到 12。定理结论本身仍然成立，换一个构造就行。',
          script='v2603.py'),
 ]
+# 核实进度（审计标准 docs）：lean 证伪 / python 独立重算 / version 核对 arXiv 最新版 / human 人工核实 / author 联系作者。
+# 只有真的做了才改成 True，网站据此显示。
+for _f in FINDINGS:
+    _f.setdefault('checks', dict(lean=True, python=True, version=False, human=False, author=False))
 SUBST = {f['paper'] for f in FINDINGS}
 
 # 研究方向：按标题关键词归类（先匹配先得）
