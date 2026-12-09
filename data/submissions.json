@@ -6235,7 +6235,76 @@
     "severity": "笔误"
    }
   ],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1909.13533",
+  "user": "qyssz",
+  "issue": 253,
+  "at": "2026-12-09T14:30:43Z",
+  "status": "needs_check",
+  "summary": "未发现影响主定理 Theorem 1 与 Theorem 2 正确性的实质性错误，但在证明中发现两处轻微问题（Theorem 1 Part (III) 证明中当 n 为奇数且 m=(3n+1)/2 时遗漏了 |V_2|=m-1<m 导致 B[V_2] 不含 C_m 的边界情形；Theorem 2 Step 2 中误称开口向下的二次函数在 d >= m_2 上递增）以及一处明显笔误（约化图 F 的无向边数下界误写为 (1-eps)m^2）。",
+  "n": 7,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Introduction (Section 1, lower bound inequalities)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass verified 84 pairs in range 1 and 40 pairs in range 2",
+    "agrees": true
+   },
+   {
+    "label": "Fact 4 (Section 3.1, Fact bs)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass verified Fact bs (i) on 3213 cases and (ii) on 8131 cases",
+    "agrees": true
+   },
+   {
+    "label": "Fact 3 (Section 2.2, Fact f1)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass verified Fact f1 exhaustively on 1886 graphs of order n=3..6",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 Parts (II), (III), (IV) lower bound constructions",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass verified Theorem 1 Parts II, III, IV lower bound constructions for n=3..7",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 Part (III) proof step (Section 3.1, B[V_2] 2-connected case)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail n=1001, m=1502 (N=3003): |V_1|=1501, |V_2|=1501, B[V_2]=K_1501 is 2-connected with delta(B[V_2])=1500 >= 625.25, yet |V_2|=1501 < m=1502 so B[V_2] cannot contain C_1502",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2 Step 2 Subcase 2.2 (Section 3.2, monotonicity claim for RHS(d))",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail monotonicity: k=3, xi=0.01, m=10000000000, peak=8009900000.0: RHS(8009900010) - RHS(8009900012) = 21.00 > 0, so RHS is strictly decreasing past peak (ineq5_fail=None, ineq6_fail=None)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2 Step 2 (Section 3.2, edge count of reduced graph F)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail k=3, xi=0.01, eps=2.00e-10, m=5000000000: max possible edges C(m,2)=1.2500e+19 < claimed lower bound (1-eps)m^2=2.5000e+19",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 1 Part (III) proof step (Section 3.1, B[V_2] 2-connected case)",
+   "Theorem 2 Step 2 Subcase 2.2 (Section 3.2, monotonicity claim for RHS(d))",
+   "Theorem 2 Step 2 (Section 3.2, edge count of reduced graph F)"
+  ],
   "points": 1
  }
 ]
