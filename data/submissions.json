@@ -6707,7 +6707,7 @@
   "user": "ff66ccff",
   "issue": 272,
   "at": "2026-12-09T14:44:32Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "8 pass, 2 fail. Pass (finite brute-force/operator checks): the Remark p_m values and non-representability instances; eqn:r*s*rel (312 cases); lem:VSieveCommute (1215648 coefficient cases); lem:GaussSums (1)-(5) (36633 cases); lem:G(a,b,c)eval (143360 cases, h>0); cor:Thetacuspgrowtheval under the ell=0/kappa reading of its printed gate (55840 cases); prop:Eisenstein (1)-(7) operator identities (14000 cases); cor:EisensteinLower (3007 cases). Fail: Table numeric bounds for m=13 are arithmetically",
   "n": 10,
   "fails": 2,
@@ -6784,12 +6784,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Tables (tab:bounds)+(tab:finalbounds): norm, |b| and final explicit bounds, m=13 row",
-   "Table (tab:bounds) m=12 row: a-bound n/1920"
+  "confirmed": [
+   {
+    "label": "Tables (tab:bounds)+(tab:finalbounds): norm, |b| and final explicit bounds, m=13 row",
+    "severity": "实质性"
+   },
+   {
+    "label": "Table (tab:bounds) m=12 row: a-bound n/1920",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "2406.16734",
@@ -6859,5 +6865,44 @@
    "Section 3.3 (line 1695, beta-SORT lower bound at beta = 1)"
   ],
   "points": 1
+ },
+ {
+  "paper": "2109.14793",
+  "user": "zhangsan706",
+  "issue": 275,
+  "at": "2026-12-09T14:47:55Z",
+  "status": "accepted",
+  "summary": "Two table errors: the m=13 Petersson-norm bound is understated (~34%), and the m=12 a-coefficient bound n/1920 fails at n=2560 (a>=8 branch of the corollary gives a weaker bound).",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Tables (tab:bounds)+(tab:finalbounds): norm, |b| and final explicit bounds, m=13 row",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail m=13 Eq(cuspbound): computed ||f||^2=3.425568e+17 > table tab:bounds 2.55e17",
+    "agrees": true
+   },
+   {
+    "label": "Table (tab:bounds) m=12 row: a-bound n/1920",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail m=12 table tab:bounds a-bound n/1920: a12(2560)=1 < 2560/1920=4/3",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Tables (tab:bounds)+(tab:finalbounds): norm, |b| and final explicit bounds, m=13 row",
+    "severity": "实质性"
+   },
+   {
+    "label": "Table (tab:bounds) m=12 row: a-bound n/1920",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 10
  }
 ]
