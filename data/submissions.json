@@ -4426,7 +4426,95 @@
     "severity": "笔误"
    }
   ],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1901.05841",
+  "user": "ff66ccff",
+  "issue": 175,
+  "at": "2026-12-09T12:37:01Z",
+  "status": "needs_check",
+  "summary": "共审计 10 条可计算结论（Theorem 3-6 的全部 8 个不等式、Theorem 8 的式 (3.2) 及其与 Theorem 7 式 (3.1) 的比较、Lemma 1），全部用 Python 标准库在满足默认条件的小参数实例上精确检验（精确有理积分 + 60 位 Decimal 比较；sin^2 权与凸性前提另做数值校验）。9 条通过，未发现实质性错误：(2.1)-(2.7) 与 (3.2) 的常数都正确，(2.2)/(2.6) 在质量集中于两端的构形上恰取等号（属紧的 refine，不是错误），Remark 7 的\"更优\"方向也成立。唯一失败项是 Lemma 1：右端被积函数漏写导数撇号（应为 (b-a)/2 ∫_0^1 (1-2t) f'(ta+(1-t)b) dt），按字面计算 f=x^2,[0,1] 时左边 1/6、右边 1/12，f=x^3,[0,2] 时左边 2、右边 6/5，f=x^4,[0,2] 时 24/5 对 32/15，f=x^2+3x,[1,3] 时 2/3 对 7/3；补齐撇号后 4 个实例全部精确相等。同一漏写重复出现在 Theorem 8 证明",
+  "n": 10,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 3 i.)，式 (2.1)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (2.1) holds in all 16 instances, minimal slack 0.00331170775832042607058063494762581866618051033656230106363",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3 ii.)，式 (2.2)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (2.2) holds in all 18 instances (f=g=1 gives equality exactly)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4 i.)，式 (2.4)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (2.4) holds in all 11 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4 ii.)（m 分权积分形式）",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (m-part weighted integral refinement) holds in all 6 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5 i.)，式 (2.5)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (2.5) holds in all 140 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5 ii.)，式 (2.6)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (2.6) holds in all 140 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 6 i.)，式 (2.7)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (2.7) holds in all 93 instances (incl. the paper example sin^2 k, cos^2 k)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 6 ii.)（m 分权求和形式）",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (m-part weighted sum refinement) holds in all 45 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 8，式 (3.2)（并与 Theorem 7 的式 (3.1) 比较）",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass (3.2) and (3.1) both hold and (3.2) never exceeds (3.1) in all 33 instances",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 1",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 1 as printed: f(x)=x^2 on [0,1] gives LHS 1/6 but printed RHS 1/12; with f-prime the identity is exact",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Lemma 1"
+  ],
   "points": 1
  }
 ]
