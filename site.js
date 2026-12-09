@@ -30,6 +30,10 @@ function manualCopy(text) {
 }
 const NEW_ISSUE = `https://github.com/${REPO}/issues/new`;
 const claimURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('claim ' + id)}&body=${encodeURIComponent('领取 https://arxiv.org/abs/' + id + ' 进行审计。（直接点 Create / Submit new issue 即可，机器人会自动登记）')}`;
+const addURL = () => `${NEW_ISSUE}?title=${encodeURIComponent('add ')}&body=${encodeURIComponent('标题里 add 后面写 arXiv 编号（例如 add 2501.01234），这里写一句为什么值得审（可以不写）：\n\n')}`;
+const helpURL = (title, body) => `${NEW_ISSUE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+const LIB_REPO = 'dabuliudi/RSI-Math';
+const bountyOf = c => (c || 0) >= 100 ? 3 : (c || 0) >= 50 ? 2 : 1;
 const TEMPLATE = id => JSON.stringify({paper: id, title: '', version_checked: '', global_assumptions: [], claims: [{label: 'Theorem 1', quote: '', status: 'pass', instances_tested: '', counterexample: '', false_positive_check: '', severity: '无', script: "print('CHECK pass ...')"}], summary: ''}, null, 1);
 const submitURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('submit ' + id)}&body=${encodeURIComponent('把 AI 输出的完整 JSON 粘贴到下面的代码块里（替换示例），然后点 Create：\n\n```json\n' + TEMPLATE(id) + '\n```\n')}`;
 let AUDIT_PROMPT = null;
@@ -89,10 +93,11 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   $('#updated').textContent = ov.updated || '—';
 
   // 总进度条
-  const total = papers.length + tasks.length, doing = live.length, todo = tasks.length - doing;
+  const peerDone = tasks.filter(t => claims[t.id] && !['claimed', 'check'].includes(claims[t.id].status)).length;
+  const total = papers.length + tasks.length, doing = live.length, todo = tasks.length - doing - peerDone, done = papers.length + peerDone;
   const pct = n => `${(100 * n / total).toFixed(2)}%`;
-  $('#pool-bar').innerHTML = `<i class="seg done" style="width:${pct(papers.length)}"></i><i class="seg doing" style="width:${pct(doing)}"></i>`;
-  $('#pool-legend').innerHTML = `<span><i class="sw done"></i>已审 <b>${papers.length}</b></span><span><i class="sw doing"></i>进行中 <b>${doing}</b></span><span><i class="sw todo"></i>待领 <b>${todo}</b></span><span>共 ${total} 篇</span>`;
+  $('#pool-bar').innerHTML = `<i class="seg done" style="width:${pct(done)}"></i><i class="seg doing" style="width:${pct(doing)}"></i>`;
+  $('#pool-legend').innerHTML = `<span><i class="sw done"></i>已审 <b>${done}</b></span><span><i class="sw doing"></i>进行中 <b>${doing}</b></span><span><i class="sw todo"></i>待领 <b>${todo}</b></span><span>共 ${total} 篇</span>`;
   const people = new Set([...live.map(([, c]) => c.user), ...subs.map(s => s.user)]).size;
   // 参与者交叉确认的问题：按论文合并所有提交里的 confirmed
   const SEV = {'实质性': 3, '轻微': 2, '笔误': 1};
@@ -127,6 +132,58 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
       <button class="linkbtn" type="button" data-claim="${d.id}">有能跑命令的 AI 助手（Claude Code、Codex 等）？复制一句话，让它自己领</button>
     </article>`;
   }).join('');
+
+  // 赏金榜：待领论文按引用数排
+  const openTasks = tasks.filter(t => !claims[t.id] || claims[t.id].status === 'check');
+  const byFame = openTasks.slice().sort((a, b) => (b.citations || 0) - (a.citations || 0));
+  const bountyRow = t => {
+    const m = bountyOf(t.citations), c = claims[t.id];
+    return `<button class="prow" type="button" data-paper="${esc(t.id)}"><span class="mono">${esc(t.id)}</span><span class="t">${esc(t.title || '（标题待补）')}</span><span class="cites">引用 ${t.citations || 0}</span>${m > 1 ? `<span class="tag gold">赏金 ×${m}</span>` : c && c.status === 'check' ? '<span class="tag amber">待交叉复核</span>' : '<span class="tag ok">可领取</span>'}</button>`;
+  };
+  $('#bounty').innerHTML = byFame.length ? byFame.slice(0, 10).map(bountyRow).join('') : '<div class="empty">待领池空了。去「一起来做」推荐几篇吧。</div>';
+  tex($('#bounty'));
+  const bountyBtn = $('#bounty-all');
+  expandButton(bountyBtn, byFame.length, '篇');
+  bountyBtn.addEventListener('click', () => listDrawer(`赏金榜 · ${byFame.length} 篇待领`, '搜索论文编号或标题', 'plist bounty', byFame, bountyRow,
+    (t, q) => [t.id, t.title || ''].join(' ').toLowerCase().includes(q), '没有匹配的论文。'));
+
+  // 一起来做
+  const HELPS = [
+    ['审计论文', '选一个方向领一篇，把审计提示词交给任何 AI，再把它的 JSON 贴回来。赏金榜上的知名论文分数翻倍。', '#dir-title', '去选方向', false],
+    ['推荐论文', '把还没人审过的数学、理论计算机论文加进待领池：开一个标题为 add <arXiv 编号> 的 issue，机器人自动查重登记。推荐的论文被确认有实质性问题，推荐人 +5 分。', addURL(), '推荐一篇', true],
+    ['完善评分规则', '觉得计分不公平、能被刷分，或者想加新的奖励（比如交叉复核、找出误报）？提建议，讨论后写进规则。', helpURL('[规则建议] ', '现在的规则哪里不合理，建议怎么改：\n\n'), '提建议', true],
+    ['开发与维护', '网站、机器人和审计提示词在本仓库，Lean 流水线和定理库在 AI4math，都开源。修 bug、加功能、改文档都欢迎。', `https://github.com/${REPO}/issues`, '看 issue', true],
+    ['服务器与稳定性', '缺能长时间跑 Lean 的机器（32 GB 内存以上），也缺人帮忙盯 GitHub Actions、Pages 和机器人故障。', helpURL('[帮忙] 服务器与稳定性', '我能提供 / 我能帮忙：\n\n'), '我能帮忙', true],
+    ['宣传推广', '把审计台分享给数学、计算机方向的同学和老师；写介绍、做视频、在群里拉人都算。', helpURL('[帮忙] 宣传推广', '我打算在哪里、怎么宣传：\n\n'), '报名', true],
+  ];
+  $('#helps').innerHTML = HELPS.map(([t, d, href, b, ext]) => `<article class="help"><h3>${esc(t)}</h3><p>${esc(d)}</p><a class="btn${t === '推荐论文' ? ' primary' : ''}" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${esc(b)}</a></article>`).join('');
+
+  // 定理库：AI4math 导出，内核检查过
+  get('library.json').then(lib => {
+    lib = lib || [];
+    const K = {proved: ['证明', 'ok'], disproved: ['证伪', 'red'], definition: ['定义', '']};
+    const n = k => lib.filter(r => r.kind === k).length;
+    const fromPaper = lib.filter(r => r.paper).length;
+    $('#lib-kpis').innerHTML = [['', lib.length, '条，全部经 Lean 内核检查'], ['', n('proved'), '条证明'], ['red', n('disproved'), '条证伪（含反例）'], ['', fromPaper, '条来自论文']]
+      .map(([c, v, t]) => `<div class="kpi ${c}"><b>${v}</b><span>${t}</span></div>`).join('');
+    $('#lib-sum').textContent = `浏览和搜索定理库 · ${lib.length} 条`;
+    const tabs = [['all', '全部', () => true], ['proved', '证明', r => r.kind === 'proved'], ['disproved', '证伪', r => r.kind === 'disproved'],
+                  ['definition', '定义', r => r.kind === 'definition'], ['paper', '来自论文', r => !!r.paper]];
+    let tab = 'all';
+    const row = r => `<details class="librow"><summary><span class="n">${esc(r.name)}</span>${r.origin && r.origin !== (K[r.kind] || [])[0] ? `<span class="tag">${esc(r.origin)}</span>` : '<span></span>'}<span class="tag ${(K[r.kind] || [])[1] || ''}">${esc((K[r.kind] || [r.kind])[0])}</span></summary>
+      <div class="b">${r.informal ? `<div>${esc(r.informal)}</div>` : ''}<pre>${esc(r.statement)}</pre>
+      ${r.paper ? `<button class="linkbtn" type="button" data-paper="${esc(r.paper)}">论文 ${esc(r.paper)}</button> · ` : ''}<a class="linkbtn" href="https://github.com/${LIB_REPO}/blob/main/lean/Mathlib2/Shard/${encodeURIComponent(r.shard)}.lean" target="_blank" rel="noopener">Lean 源码（${esc(r.shard)}）</a> · 入库 ${esc(r.at)}</div></details>`;
+    const draw = () => {
+      const q = $('#lib-search').value.trim().toLowerCase();
+      const f = tabs.find(x => x[0] === tab)[2];
+      const hits = lib.filter(r => f(r) && (!q || [r.name, r.statement, r.informal, r.paper].join(' ').toLowerCase().includes(q)));
+      $('#lib').innerHTML = hits.length ? hits.slice(0, 200).map(row).join('') + (hits.length > 200 ? `<div class="empty">共 ${hits.length} 条，只显示前 200 条，用搜索缩小范围。</div>` : '') : '<div class="empty">没有匹配的定理。</div>';
+      $('#lib-tabs').innerHTML = tabs.map(([k, name, g]) => `<button type="button" data-libtab="${k}" aria-pressed="${k === tab}">${name} ${lib.filter(g).length}</button>`).join('');
+    };
+    $('#lib-search').addEventListener('input', draw);
+    $('#lib-tabs').addEventListener('click', e => { const b = e.target.closest('[data-libtab]'); if (b) { tab = b.dataset.libtab; draw(); } });
+    $('#lib-box').addEventListener('toggle', () => { if ($('#lib-box').open && !$('#lib').innerHTML) draw(); });
+  });
 
   // 现在谁在做什么：默认只看正在审计；展开按「审计中 → 等交叉复核 → 已定」分组，组内越新越靠前
   const byNewest = (a, b) => Date.parse(b[1].submitted_at || b[1].at) - Date.parse(a[1].submitted_at || a[1].at);
@@ -216,7 +273,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const boardView = board.map((b, i) => ({...b, rank: i + 1}));
   const rankRow = b => {
     const sev = sevOf(b);
-    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">已定 ${b.reviewed ?? 0} 篇${sev ? `（${sev}）` : ''} · 等交叉复核 ${b.pending ?? 0} 篇</span></div>`;
+    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">已定 ${b.reviewed ?? 0} 篇${sev ? `（${sev}）` : ''} · 等交叉复核 ${b.pending ?? 0} 篇${b.recommended ? ` · 推荐命中 ${b.recommended} 篇` : ''}</span></div>`;
   };
   $('#rank').innerHTML = boardView.length ? `<div class="rank">${boardView.slice(0, 5).map(rankRow).join('')}</div>` : '<div class="empty">还没有人上榜。提交并通过复跑的审计会出现在这里。</div>';
   const allBtn = $('#rank-all');
@@ -250,7 +307,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     if (t) {
       const c = claims[id], free = !c || c.status === 'check';
       $('#drawer-body').innerHTML = `${back}<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a>
-        <h3>${esc(t.title)}</h3><p>${status({...t, kind: 'open'})} ${t.year || ''} ${esc(t.field || '')}</p>
+        <h3>${esc(t.title)}</h3><p>${status({...t, kind: 'open'})} ${t.year || ''} ${esc(t.field || '')}${t.citations ? ` · 引用 ${t.citations}` : ''}${bountyOf(t.citations) > 1 ? ` <span class="tag gold">赏金 ×${bountyOf(t.citations)}：确认的问题按 ${bountyOf(t.citations)} 倍计分</span>` : ''}${t.added_by ? ` · @${esc(t.added_by)} 推荐` : ''}</p>${t.why ? `<p class="hint">${esc(t.why)}</p>` : ''}
         <ol class="howto">
           <li><b>领取</b>${free ? '' : '（已被领取，可以换一篇）'}：<a class="btn primary" href="${claimURL(id)}" target="_blank" rel="noopener">在 GitHub 上领取</a><span class="hint">打开后点一下 Create 就行，需要登录 GitHub。</span></li>
           <li><b>审计</b>：<button class="btn" type="button" data-audit="${esc(id)}">复制审计提示词</button><span class="hint">粘贴给 DeepSeek、Claude、ChatGPT 等任何 AI，它会输出一段 JSON。</span></li>

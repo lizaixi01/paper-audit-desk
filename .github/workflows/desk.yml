@@ -27,6 +27,22 @@ jobs:
           ISSUE_USER: ${{ github.event.issue.user.login }}
         with: { run: 'python3 tools/ci.py claim', message: "claim: ${{ github.event.issue.title }}", close: 'true' }
 
+  # 推荐论文：标题 add <arXiv 编号>。查重（待领池、已审、DeepMind formal-papers）后加入待领池
+  add:
+    if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'add ')
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: add
+        uses: ./.github/actions/commit-and-reply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        with: { run: 'python3 tools/ci.py add', message: "add: ${{ github.event.issue.title }}", close: 'true' }
+
   # 提交者的脚本是不可信代码：只在没有任何权限、没有 token 的 job 里运行。
   rerun:
     if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'submit ')

@@ -6,7 +6,8 @@
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py check <result.json>                    本地检查格式并复跑脚本
   python3 tools/desk.py submit <arXiv 编号> <result.json>      提交审计结果
-  python3 tools/desk.py prompt <arXiv 编号>                    打印这篇论文的审计提示词"""
+  python3 tools/desk.py prompt <arXiv 编号>                    打印这篇论文的审计提示词
+  python3 tools/desk.py add <arXiv 编号> [为什么值得审]         推荐一篇没人审过的论文进待领池（机器人查重）"""
 import json, os, re, subprocess, sys, tempfile, urllib.request
 from pathlib import Path
 
@@ -51,7 +52,8 @@ def free(claims, user=''):
         c = claims.get(t['id'])
         return not c or (c['status'] == 'check' and user not in c.get('auditors', []))
     rows = [t for t in get('tasks.json') if ok(t)]
-    return sorted(rows, key=lambda t: (claims.get(t['id'], {}).get('status') != 'check'))
+    # 交叉复核优先，其余按引用数从高到低（知名论文有赏金）
+    return sorted(rows, key=lambda t: (claims.get(t['id'], {}).get('status') != 'check', -(t.get('citations') or 0)))
 
 
 def tasks(argv):
@@ -59,11 +61,13 @@ def tasks(argv):
     q = argv[argv.index('--search') + 1].lower() if '--search' in argv else ''
     tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
     claims = get('claims.json')
-    rows = [t for t in free(claims, me()) if q in (t['title'] + t['field']).lower() and (not tp or t.get('topic') == tp)]
+    rows = [t for t in free(claims, me()) if q in ((t.get('title') or '') + (t.get('field') or '')).lower() and (not tp or t.get('topic') == tp)]
     print(f'可领取 {len(rows)} 篇（标「复核」的是交叉复核，优先做）：')
     for t in rows[:limit]:
         tag = '复核' if t['id'] in claims else '    '
-        print(f"{t['id']:12} {tag} {t.get('year') or '':5} {t['field'][:24]:24} {t['title'][:70]}")
+        cites = t.get('citations') or 0
+        bounty = '赏金×3' if cites >= 100 else '赏金×2' if cites >= 50 else ''
+        print(f"{t['id']:12} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
 
 
 def check(path):
@@ -127,6 +131,9 @@ def main():
         if len(body) > 60000:
             sys.exit('结果太大（GitHub issue 上限约 65000 字符），请精简脚本')
         gh('--title', f'submit {pid}', body=body)
+    elif a[0] == 'add':
+        pid = re.sub(r'v\d+$', '', re.sub(r'^.*abs/', '', a[1]))
+        gh('--title', f'add {pid}', body=' '.join(a[2:]))
     else:
         print(__doc__)
 
