@@ -66,5 +66,36 @@ class Rules(unittest.TestCase):
         self.assertNotIn('2501.00001', claims)
 
 
+class Hollow(unittest.TestCase):
+    def test_template_and_literal_compare_are_hollow(self):
+        self.assertTrue(ci.hollow("print('CHECK pass ...')"))
+        self.assertTrue(ci.hollow("assert r'L^3' != r'L^2'\nprint('CHECK fail x')"))
+
+    def test_real_arithmetic_is_not_hollow(self):
+        self.assertFalse(ci.hollow("s = 1 + 2\nprint('CHECK pass', s)"))
+        self.assertFalse(ci.hollow("from fractions import Fraction as F\nassert F(1, 2) * 2 == 1\nprint('CHECK pass')"))
+
+
+class AiFlag(Rules):
+    def test_flag_drops_all_pass_submission_and_reopens_paper(self):
+        a = sub('a', 1, ('Theorem 1', 'pass', '无'))
+        a['ai'] = dict(verdict='flag')
+        subs, claims = self.run_refresh(a)
+        self.assertEqual((subs[0]['status'], subs[0]['points']), ('flagged', 0))
+        self.assertNotIn('2501.00001', claims)
+
+    def test_maintainer_accept_overrides_flag(self):
+        a = sub('a', 1, ('Theorem 1', 'pass', '无'))
+        a.update(ai=dict(verdict='flag'), override=[])
+        subs, _ = self.run_refresh(a)
+        self.assertEqual((subs[0]['status'], subs[0]['points']), ('accepted', 1))
+
+    def test_flag_ignored_when_submission_has_fails(self):
+        a = sub('a', 1, ('Theorem 1', 'fail', '轻微'))
+        a['ai'] = dict(verdict='flag')
+        subs, _ = self.run_refresh(a)
+        self.assertEqual(subs[0]['status'], 'needs_check')
+
+
 if __name__ == '__main__':
     unittest.main()

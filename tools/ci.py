@@ -12,7 +12,7 @@
             两个不同的人都判 fail 的结论自动确认，严重程度取两人里较轻的一档，两人都按这一档计分。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
 所有命令把要回复给用户的话写到 comment.md。"""
-import json, os, re, subprocess, sys, time
+import ast, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -94,6 +94,11 @@ def score(s):
     return max((POINTS[v] for v in vals), default=PENDING_POINTS)
 
 
+def flagged(s):
+    """AI 检查认为这份全 pass 的提交没有真按原文验算，而且维护者没有推翻。"""
+    return (s.get('ai') or {}).get('verdict') == 'flag' and not fails(s) and not isinstance(s.get('override'), list)
+
+
 def refresh():
     """按规则从 submissions.json 重算每篇提交的状态、确认问题和分数，同步 claims.json 和贡献榜。
     结果只取决于提交本身，所以随时重算都一样。维护者的裁决（override）优先。"""
@@ -103,11 +108,14 @@ def refresh():
     for s in subs:
         by_paper.setdefault(s['paper'], []).append(s)
     for pid, group in by_paper.items():
-        valid = [s for s in group if s.get('rerun_ok') and s.get('override') != 'reject']
+        valid = [s for s in group if s.get('rerun_ok') and s.get('override') != 'reject' and not flagged(s)]
         open_labels = []
         for s in group:
             if s.get('override') == 'reject' or not s.get('rerun_ok'):
                 s.update(status='rejected', confirmed=[], points=0)
+                continue
+            if flagged(s):
+                s.update(status='flagged', confirmed=[], points=0)
                 continue
             if isinstance(s.get('override'), list):
                 sev = {c['label']: c.get('severity') for c in fails(s)}
@@ -223,6 +231,17 @@ def extract(body):
     return d
 
 
+def hollow(src):
+    """脚本除了 print 之外没有用到任何变量、函数或运算（比如照抄模板的 print('CHECK pass ...')），就是空跑。
+    在 851 个真实脚本上只命中 4 个，都是空跑；只算一次常数的正经脚本也有变量或运算，不受影响。"""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return False  # 语法错误交给复跑去暴露
+    return not any((isinstance(n, ast.Name) and n.id != 'print')
+                   or isinstance(n, (ast.Attribute, ast.BinOp, ast.Import, ast.ImportFrom)) for n in ast.walk(tree))
+
+
 def rerun(out):
     """在没有任何 token 的 job 里跑提交者的脚本。只记录 CHECK 行是否与提交一致。"""
     out = Path(out)
@@ -248,6 +267,8 @@ def rerun(out):
             except subprocess.TimeoutExpired:
                 row['rerun'] = '超时（120 秒）'
             row['agrees'] = row['rerun'].split()[1:2] == [c.get('status')]
+            if c.get('status') in ('pass', 'fail') and hollow(c['script']):
+                row.update(rerun='脚本只打印结果，没有任何计算：' + row['rerun'][:200], agrees=False)
         res['claims'].append(row)
     (out / 'rerun.json').write_text(json.dumps(res, ensure_ascii=False))
 
@@ -292,6 +313,22 @@ def record(out):
     say(f'收到 `{pid}` 的审计结果，脚本已在隔离环境复跑，全部一致。\n\n{table}{tail}')
 
 
+def ai():
+    """宿舍机上的监听器（tools/ai_watch.py）以维护者账号评论 "/ai ok|flag|unsure 模型名"，这里记下结论。
+    flag 的全 pass 提交不计分、论文重新开放；维护者评论 /accept 可以推翻。只看评论第一行。"""
+    it = issue()
+    parts = (os.environ.get('COMMENT', '').splitlines() or [''])[0].split()
+    if len(parts) < 2 or parts[1] not in ('ok', 'flag', 'unsure'):
+        return
+    subs = load('submissions.json', [])
+    s = next((x for x in subs if x['issue'] == it['number']), None)
+    if not s:
+        return
+    s['ai'] = dict(verdict=parts[1], model=(parts[2] if len(parts) > 2 else '')[:60], at=now())
+    save('submissions.json', subs)
+    refresh()
+
+
 def review():
     """维护者裁决，只在有争议时需要：/accept 标签1, 标签2 （指定确认哪些） 或 /reject（作废这份提交）。"""
     it = issue()
@@ -326,7 +363,7 @@ def expire():
 
 if __name__ == '__main__':
     cmd = sys.argv[1]
-    {'claim': claim, 'review': review, 'expire': expire, 'refresh': refresh}.get(cmd, lambda: None)()
+    {'claim': claim, 'review': review, 'ai': ai, 'expire': expire, 'refresh': refresh}.get(cmd, lambda: None)()
     if cmd == 'rerun':
         rerun(sys.argv[2])
     elif cmd == 'record':

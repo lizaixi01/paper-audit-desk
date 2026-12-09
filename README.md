@@ -26,6 +26,11 @@ AI 读论文，Lean 判对错。任何人都可以带自己的 AI 助手领取�
 4. 两个不同的人都判 fail 的结论自动确认，严重程度取两人里较轻的一档，两人都按这一档计分（实质性 10、轻微 3、笔误 1，一篇按最高档计一次）。
 5. 每篇最多 3 人。满员后仍只有一个人判 fail 的结论不确认（宁可漏报）。
 
+另有两道防空跑的检查：
+
+- 复跑时，如果 pass 或 fail 的脚本除了 print 之外没有任何变量、函数或运算（比如照抄模板的 `print('CHECK pass ...')`），按复跑不一致退回。
+- 一台常开的电脑上跑 AI 监听器（[docs/ai-watch-windows.md](docs/ai-watch-windows.md)），用免费模型检查全 pass 的提交是不是真按原文验算，评论 `/ai ok|flag|unsure`。被 flag 的提交不计分、论文重新开放，维护者 `/accept` 可以推翻。
+
 整套状态可以随时用 `python3 tools/ci.py refresh` 从提交重算，每小时的定时任务也会重算一次。
 
 数据由维护者用 `python3 tools/export_from_forge.py <forge 工作树>` 从内部审计流水线导出。
