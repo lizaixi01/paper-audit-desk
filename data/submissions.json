@@ -332,8 +332,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 10
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "2607.07181",
@@ -3513,7 +3513,7 @@
   "user": "zhangsan706",
   "issue": 134,
   "at": "2026-12-09T10:18:06Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "交叉复核并独立审计 arXiv:2204.02670 (v2) 全文 10 组可计算结论，确认并发现了多个实质性错误与笔误：(1) 确认 Proposition C_{421} / Table 4 / Theorem 3.9（3p 主定理）实质性错误：Subcase 2.2 第 2 步解错 c''(1)=0，对所有 p≡1(mod 3) 均存在 w_p=8 码字（如 p=7 时 1+3x+6x^2+6x^3+4x^{10}+x^{11}），故 d_p(C_{421})=8 而非 9；(2) 确认 Proposition C_{r11} 证明码字 1-x-x^p+x^{2p+1} 不在码内（笔误，修正为 1+x-x^p-x^{2p+1} 后结论本身成立）；(3) 新发现 Proposition 3.3 & 3.4 中 (0,3,1),(0,1,3),(0,2,2) 在 l≡2(mod 4) 时实质性错误（含码字 1+x^{lp/2} 使 d_p<=4!=6）；(4) Proposition 3.13/3.14/3.15 及 Table 5 存在遗漏条件/漏列与误列；(5) Theorem",
   "n": 10,
   "fails": 6,
@@ -3600,13 +3600,13 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [
+  "points": 10,
+  "unconfirmed": [
    "Proposition 3.3 & Proposition 3.4",
    "Proposition 3.13 (C_{3r2r3}), Proposition 3.14 (C_{r1r21}) & Proposition 3.15 (C_{4r2r3})",
    "Table 5 (All AMDS symbol-pair codes of length 3p for d_p < 12)",
    "Theorem 3.18 (AMDS (lp, 7)_p code C_1, Section 3.3)"
-  ],
-  "points": 10
+  ]
  },
  {
   "paper": "2501.04233",
@@ -5290,7 +5290,62 @@
     "severity": "实质性"
    }
   ],
-  "unconfirmed": [],
-  "points": 10
+  "points": 10,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2204.02670",
+  "user": "qyssz",
+  "issue": 209,
+  "at": "2026-12-09T13:39:01Z",
+  "status": "accepted",
+  "summary": "发现 1 处实质性错误、1 处笔误和 1 处轻微错误：(1) Theorem 2.2（实质性）声称双侧 Dist-split 区间满足 1-alpha <= P <= 1-alpha+1/(n+1)，但按附录字面分位数定义在 n=10, alpha=0.2 时精确覆盖率为 8/11=0.7273 < 0.8（违背下界），改用 conformal (n+1) 修正则在 n=10, alpha=0.3 时覆盖率为 9/11=0.8182 > 0.7909（违背上界）；(2) Theorem 2.5（笔误）中的损失函数 L((a,b),Y)=alpha(b-a)+(a-Y)_++(Y-b)_+ 漏了因子 1/2，其 Bayes 最优区间为 [F^{-1}(alpha), F^{-1}(1-alpha)] 而非 Dist-split 极限区间；(3) Section 3.1（轻微）多分类距离 d_g^2 不满足置换不变性，违背 Theorem 3.9(ii) 类比结论。",
+  "n": 5,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 2.2",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail all 3 quantile readings fail; literal n=10, alpha=0.2: exact=0.727273 (MC=0.72718) < 0.800000; conformal(n+1) n=10, alpha=0.3: exact=0.818182 (MC=0.81900) > 0.790909",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2.5",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Y~Unif(0,1), alpha=0.1: true Bayes optimal C*=(0.1, 0.9) (E[L]=0.09000) != Dist-split limit (0.05, 0.95) (E[L]=0.09250), lambda(Delta)=0.1000",
+    "agrees": true
+   },
+   {
+    "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.9)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail pa=[0.2, 0.8], pb=[0.8, 0.2]: identical oracle cutoff t*(x,alpha) for all alpha in (0,1), yet d_g^2=0.7200 != 0",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all (m, alpha) instances satisfy exact local coverage >= 1 - alpha",
+    "agrees": true
+   },
+   {
+    "label": "Example 3.6 & Theorem 3.9(i) (Location family profile distance)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass max d_g^2=0.00e+00 across Gaussian location pairs",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "unconfirmed": [
+   "Theorem 2.2",
+   "Theorem 2.5",
+   "Section 3.1 (Multiclass classification analogue of Theorem 3.9)"
+  ],
+  "points": 1
  }
 ]
