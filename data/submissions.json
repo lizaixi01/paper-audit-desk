@@ -4646,7 +4646,7 @@
   "user": "ff66ccff",
   "issue": 183,
   "at": "2026-12-09T12:54:18Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现2处问题：(1) Theorem 12/th:n3 中 F_{2i+2} 与 F_{2i+1} 两条 n_3 公式误抄了 g_3 公式，测试12例中11例不符（仅 i=3,k=i+1 巧合相等），第一反例 (2,5,21) 公式24 vs 真值25，属实质性错误；(2) Proposition 的 (p,h)=(23,7) 在边界 i=3,k=i+h=10 时不成立（triple g_23=231 vs pair 233），其证明严格不等式在此取等号，属轻微边界错误。其余主定理（th:d1,d2,d3,dp, Lucas 各定理, th:n1,n2 及 th:n3 其余分支、Example）在测试范围内均通过。",
   "n": 10,
   "fails": 2,
@@ -4723,12 +4723,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Proposition (g_p(F_i,F_{i+2},F_{i+k})=g_p(F_i,F_{i+2}) for k>=i+h, listed (p,h))",
-   "Theorem th:n3 (n_3) -- branches F_{2i+2} (k=i+2) and F_{2i+1} (k=i+1)"
+  "confirmed": [
+   {
+    "label": "Proposition (g_p(F_i,F_{i+2},F_{i+k})=g_p(F_i,F_{i+2}) for k>=i+h, listed (p,h))",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem th:n3 (n_3) -- branches F_{2i+2} (k=i+2) and F_{2i+1} (k=i+1)",
+    "severity": "实质性"
+   }
   ],
-  "points": 1
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "2612.00866",
@@ -5247,5 +5253,44 @@
   ],
   "waiting": [],
   "points": 3
+ },
+ {
+  "paper": "2206.05660",
+  "user": "zhangsan706",
+  "issue": 206,
+  "at": "2026-12-09T13:35:14Z",
+  "status": "accepted",
+  "summary": "Two independent counterexamples confirm both reported failures.",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Proposition (g_p(F_i,F_{i+2},F_{i+k})=g_p(F_i,F_{i+2}) for k>=i+h, listed (p,h))",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail (p,h)=(23,7), k=i+h=10: triple g_p=231 != pair g_p=233",
+    "agrees": true
+   },
+   {
+    "label": "Theorem th:n3 (n_3) -- branches F_{2i+2} (k=i+2) and F_{2i+1} (k=i+1)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail th:n3 branches: i=3,k=5 gives 25 vs printed 24; i=4,k=5 gives 53 vs 55",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proposition (g_p(F_i,F_{i+2},F_{i+k})=g_p(F_i,F_{i+2}) for k>=i+h, listed (p,h))",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem th:n3 (n_3) -- branches F_{2i+2} (k=i+2) and F_{2i+1} (k=i+1)",
+    "severity": "实质性"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 10
  }
 ]
