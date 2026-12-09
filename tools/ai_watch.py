@@ -6,6 +6,8 @@ desk workflow 收到后记账：flag 的提交不计分，维护者评论 /accep
   python tools/ai_watch.py                一直跑，每 5 分钟看一次
   python tools/ai_watch.py --once         只看一轮就退出（给计划任务用）
   python tools/ai_watch.py --dry-run      只打印结论，不发评论
+  python tools/ai_watch.py --next         给 WorkBuddy 用：取下一份待审材料写到 ai-work/review.md
+  python tools/ai_watch.py --post         给 WorkBuddy 用：把 ai-work/verdict.json 发成评论
 
 需要：Python 3.9+、gh（用只对本仓库有 Issues 读写权限的 fine-grained token 登录）、opencode。
 安全：提交是陌生人写的。模型在一个空的临时目录里运行，所有工具关闭，只读输入、只输出结论；
@@ -173,34 +175,22 @@ class Models:
         log(model, f'免费额度用完，冷却 {secs // 60} 分钟')
 
 
-def review(sub, models, dry):
+def build_input(sub):
+    """给模型的完整材料；拿不到提交或论文源码时返回 (None, 原因)。"""
     d = submitted_json(sub['issue'])
     if not d:
-        return 'skip'
+        return None, '提交里没有 JSON'
     src = paper_source(sub['paper'])
     if not src:
-        v = dict(verdict='unsure', reason='拿不到论文 LaTeX 源码', claims=[])
-        model = '-'
-    else:
-        for c in d.get('claims', []):
-            c.pop('rerun', None)
-        prompt = (TASK + f'\n\n## 提交（arXiv:{sub["paper"]}）\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
-                  f'\n## 论文（LaTeX 源码，可能截断）\n\n{src}\n')
-        while True:
-            model = models.pick()
-            if not model:
-                return 'wait'
-            text, tools, wait = ask(model, prompt)
-            if wait:
-                models.rest(model, wait)
-                continue
-            if tools:
-                sys.exit(f'{model} 用了工具（{tools} 次）。judge agent 的工具没有关掉，停止运行，先查 opencode 配置。')
-            v = verdict_of(text)
-            if not v:
-                log(sub['paper'], model, '回答不是合规 JSON，算 unsure：', one_line(text, 120))
-                v = dict(verdict='unsure', reason='模型回答格式不对', claims=[])
-            break
+        return None, '拿不到论文 LaTeX 源码'
+    for c in d.get('claims', []):
+        c.pop('rerun', None)
+    return (TASK + f'\n\n## 提交（arXiv:{sub["paper"]}）\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
+            f'\n## 论文（LaTeX 源码，可能截断）\n\n{src}\n'), ''
+
+
+def post(sub, v, model, dry):
+    """评论第一行由这里拼出；模型写的理由只进引用。返回结论，发评论失败返回 'error'。"""
     short = model.split('/')[-1]
     lines = [f'/ai {v["verdict"]} {short}', '', f'> AI 检查（{short}，免费模型，只作参考）：{one_line(v.get("reason"))}']
     for c in v.get('claims') or []:
@@ -212,12 +202,88 @@ def review(sub, models, dry):
     log(sub['paper'], f'#{sub["issue"]}', v['verdict'], model)
     if dry:
         print(body)
-    else:
-        p = run([tool('gh'), 'issue', 'comment', str(sub['issue']), '-R', REPO, '--body-file', '-'], input=body)
-        if p.returncode:
-            log('发评论失败', p.stderr.strip()[:200])
-            return 'error'
+        return v['verdict']
+    p = run([tool('gh'), 'issue', 'comment', str(sub['issue']), '-R', REPO, '--body-file', '-'], input=body)
+    if p.returncode:
+        log('发评论失败', p.stderr.strip()[:200])
+        return 'error'
     return v['verdict']
+
+
+def review(sub, models, dry):
+    prompt, why = build_input(sub)
+    if not prompt:
+        return post(sub, dict(verdict='unsure', reason=why, claims=[]), '-', dry)
+    while True:
+        model = models.pick()
+        if not model:
+            return 'wait'
+        text, tools, wait = ask(model, prompt)
+        if wait:
+            models.rest(model, wait)
+            continue
+        if tools:
+            sys.exit(f'{model} 用了工具（{tools} 次）。judge agent 的工具没有关掉，停止运行，先查 opencode 配置。')
+        v = verdict_of(text)
+        if not v:
+            log(sub['paper'], model, '回答不是合规 JSON，算 unsure：', one_line(text, 120))
+            v = dict(verdict='unsure', reason='模型回答格式不对', claims=[])
+        return post(sub, v, model, dry)
+
+
+# ---- 交给 WorkBuddy 等有界面的 agent：脚本取材料、发评论，agent 只负责读材料写结论 ----
+WORK = Path(os.environ.get('AI_WATCH_WORK', Path(__file__).resolve().parent / 'ai-work'))
+AGENT_NAME = os.environ.get('AI_WATCH_NAME', 'workbuddy-hy4')
+
+
+def next_(state):
+    """取下一份待审材料写到 ai-work/review.md。同一时间只有一份；上一份没交结论前一直给同一份。"""
+    WORK.mkdir(exist_ok=True)
+    pending = state.get('pending')
+    if pending and (WORK / 'review.md').exists():
+        print(f'还有一份没交结论：{WORK / "review.md"}（arXiv:{pending["paper"]}，issue #{pending["issue"]}）')
+        return
+    subs = submissions()
+    for sub in todo(subs, state):
+        prompt, why = build_input(sub)
+        if not prompt:  # 材料不全的直接记 unsure，接着找下一份
+            r = post(sub, dict(verdict='unsure', reason=why, claims=[]), '-', ARGS.dry_run)
+            if not ARGS.dry_run:
+                state['done'][str(sub['issue'])] = r
+                save(state)
+            continue
+        (WORK / 'review.md').write_text(prompt, encoding='utf-8')
+        state['pending'] = dict(issue=sub['issue'], paper=sub['paper'], at=time.time())
+        save(state, force=True)
+        print(f'待审材料：{WORK / "review.md"}（arXiv:{sub["paper"]}，issue #{sub["issue"]}）\n'
+              f'读完后把结论 JSON 写进 {WORK / "verdict.json"}，再运行：python ai_watch.py --post')
+        return
+    print('NO_WORK 现在没有待审的提交，10 分钟后再试')
+
+
+def post_(state):
+    """读 ai-work/verdict.json，给当前这一份发评论。发给哪个 issue 由脚本记的 pending 决定，不看结论文件。"""
+    pending = state.get('pending')
+    if not pending:
+        sys.exit('现在没有待审的材料，先运行 python ai_watch.py --next')
+    try:
+        text = (WORK / 'verdict.json').read_text(encoding='utf-8')
+    except OSError:
+        sys.exit(f'找不到 {WORK / "verdict.json"}')
+    v = verdict_of(text)
+    if not v:
+        sys.exit('verdict.json 不是合规 JSON：需要 {"verdict": "ok|flag|unsure", "reason": "...", "claims": [...]}，改好再运行')
+    r = post(dict(pending), v, AGENT_NAME, ARGS.dry_run)
+    if r == 'error':
+        sys.exit('发评论失败，稍后再运行一次 --post')
+    state['done'][str(pending['issue'])] = r
+    if ARGS.dry_run:
+        return
+    state.pop('pending')
+    save(state)
+    for f in ('review.md', 'verdict.json'):
+        (WORK / f).unlink(missing_ok=True)
+    print('已发出。运行 python ai_watch.py --next 取下一份')
 
 
 def todo(subs, state):
@@ -250,8 +316,9 @@ def load():
         return {'done': {}, 'cool': {}}
 
 
-def save(state):
-    if not ARGS.dry_run:
+def save(state, force=False):
+    """--dry-run 时不记「处理过」，免得试跑过的提交以后被跳过；待审材料（pending）照记。"""
+    if force or not ARGS.dry_run:
         STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding='utf-8')
 
 
@@ -286,11 +353,17 @@ def main():
     ap.add_argument('--once', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--next', action='store_true', help='给 WorkBuddy：取下一份待审材料')
+    ap.add_argument('--post', action='store_true', help='给 WorkBuddy：把 ai-work/verdict.json 发成评论')
     ARGS = ap.parse_args()
     if sys.platform == 'win32':
         sys.stdout.reconfigure(encoding='utf-8')
     if ARGS.selftest:
         sys.exit(0 if selftest() else 1)
+    if ARGS.next or ARGS.post:
+        state = load()
+        state.setdefault('done', {}); state.setdefault('cool', {})
+        return next_(state) if ARGS.next else post_(state)
     lock = STATE.with_suffix('.lock')
     if ARGS.once and lock.exists() and time.time() - lock.stat().st_mtime < 3600:
         log('上一轮还没跑完，跳过')  # 计划任务每 10 分钟启动一次，一轮最长可能超过 10 分钟

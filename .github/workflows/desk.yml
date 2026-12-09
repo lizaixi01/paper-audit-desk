@@ -72,6 +72,7 @@ jobs:
       github.event_name == 'issue_comment'
       && (startsWith(github.event.comment.body, '/accept') || startsWith(github.event.comment.body, '/reject'))
       && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      && github.event.comment.user.login != vars.AI_WATCH_BOT
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
     steps:
@@ -86,11 +87,13 @@ jobs:
       - uses: ./.github/actions/commit-and-reply
         with: { message: "review: ${{ github.event.issue.title }}", close: 'true' }
 
-  # 宿舍机上的 AI 监听器（tools/ai_watch.py）评论 "/ai ok|flag|unsure 模型名"，只认维护者账号
+  # 宿舍机上的 AI 检查（tools/ai_watch.py，opencode 或 WorkBuddy）评论 "/ai ok|flag|unsure 模型名"。
+  # 只认仓库变量 AI_WATCH_BOT 指定的小号：那台机器上的 agent 读的是陌生人写的提交，可能被提示注入，
+  # 所以它用的账号除了 /ai 什么都做不了（下面的 /accept、/reject 不认这个小号）。变量没设时 /ai 不生效。
   ai:
     if: >-
       github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/ai ')
-      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      && vars.AI_WATCH_BOT != '' && github.event.comment.user.login == vars.AI_WATCH_BOT
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
     steps:
