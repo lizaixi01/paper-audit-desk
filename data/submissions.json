@@ -1895,7 +1895,7 @@
   "user": "fat-old-eight",
   "issue": 64,
   "at": "2026-12-09T04:10:21Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "",
   "n": 4,
   "fails": 1,
@@ -1930,10 +1930,13 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Step 8（Lemma 5.1）Case 1：打印的组合递推式与自述的 1.6430 不一致（应为 2T(k-4)）"
+  "confirmed": [
+   {
+    "label": "Step 8（Lemma 5.1）Case 1：打印的组合递推式与自述的 1.6430 不一致（应为 2T(k-4)）",
+    "severity": "笔误"
+   }
   ],
+  "waiting": [],
   "points": 1
  },
  {
@@ -4072,7 +4075,80 @@
     "severity": "笔误"
    }
   ],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2308.14116",
+  "user": "qyssz",
+  "issue": 157,
+  "at": "2026-12-09T11:58:30Z",
+  "status": "needs_check",
+  "summary": "确认交叉复核目标及另两处局部错误：(1) Step 8 Case 1 打印的组合递推式含笔误 2T(k-3)（应为 2T(k-4)），导致 d(u_3)=3 时分支因子为 1.7278 而非自述的 1.6430；(2) Lemma 9 中“at least 3”为“at most 3”的笔误，11 顶点反例显示 d(u_1)=d(u_2)=4>=3 时不存在含 vu_1 或 vu_2 的最大导出匹配；(3) Table 1 中 Step 8 Case 2 的 d(u_1)=4, d(u_3)=4 项真实分支因子为 1.5788，略大于表中的 1.5785。以上三处均不影响主定理 O*(1.6765^k) 与 6k 核结论。",
+  "n": 7,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Step 8（Lemma 5.1）Case 1：打印的组合递推式与自述的 1.6430 不一致（应为 2T(k-4)）",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail d(u_3)=3: printed recurrence gives 1.727754 (vs paper 1.6430); corrected 2T(k-4) gives 1.642935",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 9 (degree-2 vertex in a triangle)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail n=11, d(v)=2, d(u1)=4>=3, d(u2)=4>=3: unique MIM has size 4 without vu1 or vu2 (max with vu1/vu2 is 3)",
+    "agrees": true
+   },
+   {
+    "label": "Table 1 (Step 8 Case 2, d(u_1)=4, d(u_3)=4)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail d(u_1)=4, d(u_3)=4: true bf=1.578740 (ceil4=1.5788) > paper 1.5785 (sum at 1.5785 is 1.000585 > 1)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5 (AIM crown decomposition)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass 25 random AIM crown graphs all admit minimum deletion set containing H",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 10 (short cycle)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass 30 random short-cycle graphs all have MIM containing u_1u_2",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 11 (good short chain)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass 30 random good-short-chain graphs all have MIM touching u_1 or u_2",
+    "agrees": true
+   },
+   {
+    "label": "Table 2 (Steps 1-7 branching factors)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 10 recurrences in Steps 1-7 match reported upper bounds (max 1.676448 <= 1.6765)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Step 8（Lemma 5.1）Case 1：打印的组合递推式与自述的 1.6430 不一致（应为 2T(k-4)）",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Lemma 9 (degree-2 vertex in a triangle)",
+   "Table 1 (Step 8 Case 2, d(u_1)=4, d(u_3)=4)"
+  ],
   "points": 1
  }
 ]
