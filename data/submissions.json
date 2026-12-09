@@ -6525,7 +6525,77 @@
     "severity": "笔误"
    }
   ],
-  "unconfirmed": [],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1904.05468",
+  "user": "qyssz",
+  "issue": 266,
+  "at": "2026-12-09T14:40:05Z",
+  "status": "needs_check",
+  "summary": "未发现影响主定理（Theorem 1.1–1.4, Theorem 4.1, Theorem 5.1）上界证明的实质性错误，但在 Section 4 结尾的紧性例子（第 497–506 行）中发现一处轻微错误：论文声称构造出的 r-rich 点集是 1/W-分离的从而对任意 delta <= 1/W 加粗后互不相交，但无论 x_n != x_n' 还是 x_n = x_n' 两种情形点距均可小至 ~ W^{-2} r^{1/(n-1)} << 1/W；另发现三处明显笔误（Theorem 1.1/1.3 管数误写为 W^{-2}/W^{-4}、Proposition 2.1 证明中 S^{-n} 与 rho^{-(n-1)} 指数符号写反、Lemma 5.2 证明中直线与平面夹角正切/余切写反）。",
+  "n": 7,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 1.1 & Theorem 1.3 (tube count exponent)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail n=2, W=2: Theorem 1.1 states |T| ~ W^{-2} = 0.25 < 1, whereas Theorem 4.1 gives W^{2} = 4",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 2.1 proof (lines 194 and 204, sign of exponents of S and rho)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail n=2, D=100, S=2.0, eps=0.01 (rho=0.5236): line 194 has rho^(-n)=3.6480 vs S^(-n)=0.2500; line 204 has rho^(-(n-1))=1.9100 vs S^(-(n-1))=0.5000",
+    "agrees": true
+   },
+   {
+    "label": "Section 4 Sharpness Example (lines 497-506, 1/W-separation of r-rich points)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail n=2, W=100, r=2: Case A (x_n!=x_n') gives |x-x'|=0.000400 << 1/W=0.01 (and << claimed 0.02); Case B (x_n==x_n') gives |x-x'|=0.000196 = 1/(qW) << 1/W=0.01; ratio -> 0 as W -> inf",
+    "agrees": true
+   },
+   {
+    "label": "Section 5 Elekes-Sharir rigid motion map (Equation 4 & inverse linear system)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass verified Eq. (4) and inverse linear system on 50 random instances (max_err_fwd=6.66e-16, max_err_inv=0.00e+00)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5.2 proof (line 553, angle between l_{xy} and {z=0}-plane)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail |x-y|=0.5: true angle between l_xy and {z=0}-plane is arctan(2/0.5)=75.96 deg, paper claims arctan(0.5/2)=14.04 deg (complementary angle with z-axis)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5.3 proof (lines 568 and 575, rotation center bound & cross product)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 5.3 verified on 197 instances: max dist(c, mid)=0.0488 <= 0.2, cross_err=0.00e+00",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.1 & Proposition 5.4 induction and Cauchy-Schwarz exponents",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all induction and Cauchy-Schwarz exponent checks in Theorem 4.1 and Proposition 5.4 hold exactly",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 1.1 & Theorem 1.3 (tube count exponent)",
+   "Proposition 2.1 proof (lines 194 and 204, sign of exponents of S and rho)",
+   "Section 4 Sharpness Example (lines 497-506, 1/W-separation of r-rich points)",
+   "Lemma 5.2 proof (line 553, angle between l_{xy} and {z=0}-plane)"
+  ],
+  "points": 1
  }
 ]
