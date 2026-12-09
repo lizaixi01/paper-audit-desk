@@ -43,10 +43,12 @@ def main():
         known.add(pid)
         title = c.get('title') or ''
         added.append(dict(id=pid, title=title,
-                          year=None, field=None, topic=topic(title),
+                          year=(2000 + int(pid[:2])) if pid[:2].isdigit() else None,
+                          field=None, topic=topic(title),
                           citations=c.get('citations') or 0,
+                          citations_checked=False,
                           cls=c.get('class'), why=(c.get('why') or '')[:200],
-                          source='workbuddy-scout'))
+                          source='workbuddy-scout', added_by='workbuddy-hy4'))
     tasks.extend(added)
 
     # 侦察来源按引用数降序排在最前，其余保持原顺序
