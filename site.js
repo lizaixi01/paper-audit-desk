@@ -35,7 +35,8 @@ const submitURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('submit ' + id)
 let AUDIT_PROMPT = null;
 const auditPrompt = async id => {
   if (AUDIT_PROMPT === null) AUDIT_PROMPT = await fetch('prompt/audit-zh.md').then(r => r.text()).catch(() => '');
-  return AUDIT_PROMPT.replaceAll('{ARXIV_ID}', id);
+  const c = (window.DESK_CLAIMS || {})[id] || {}, check = c.check || c.check_for;
+  return AUDIT_PROMPT.replaceAll('{ARXIV_ID}', id) + (check && check.length ? `\n\n## 这是交叉复核\n\n之前有人认为下面这些结论有错。照常独立审计全文；对下面每一条都必须在 claims 里给出 pass 或 fail，label 照抄，脚本按原文定义自己重写，不要照搬别人的：\n\n${check.map(l => '- ' + l).join('\n')}\n` : '');
 };
 const avatar = u => `<img src="https://github.com/${encodeURIComponent(u)}.png?size=64" alt="@${esc(u)}" title="@${esc(u)}" loading="lazy">`;
 const ago = iso => { const m = Math.max(0, (Date.now() - Date.parse(iso)) / 60000); return m < 60 ? `${Math.round(m)} 分钟前` : `${Math.round(m / 60)} 小时前`; };
@@ -80,7 +81,8 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
 .then(([ov, dirs, findings, papers, tasks, claims, subs, board]) => {
   ov = ov || {}; dirs = dirs || []; findings = findings || []; papers = papers || []; tasks = tasks || [];
   claims = claims || {}; subs = subs || []; board = board || [];
-  const live = Object.entries(claims).filter(([, c]) => c.status === 'claimed' || c.status === 'submitted');
+  window.DESK_CLAIMS = claims;
+  const live = Object.entries(claims).filter(([, c]) => c.status === 'claimed' || c.status === 'check');
   const topicOf = Object.fromEntries([...tasks, ...papers].map(p => [p.id, p.topic]));
   const titleOf = Object.fromEntries([...tasks, ...papers].map(p => [p.id, p.title]));
   const dirOf = Object.fromEntries(dirs.map(d => [d.id, d]));
@@ -93,7 +95,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   $('#pool-legend').innerHTML = `<span><i class="sw done"></i>已审 <b>${papers.length}</b></span><span><i class="sw doing"></i>进行中 <b>${doing}</b></span><span><i class="sw todo"></i>待领 <b>${todo}</b></span><span>共 ${total} 篇</span>`;
   const people = new Set([...live.map(([, c]) => c.user), ...subs.map(s => s.user)]).size;
   $('#kpis').innerHTML = [
-    ['red', ov.substantive, '篇确认有实质性问题'], ['', ov.pending_review, '条 Lean 证伪待人工复核'],
+    ['red', ov.substantive, '篇确认有实质性问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
     ['', doing, '篇正在审'], ['', people, '位参与者']
   ].map(([c, n, t]) => `<div class="kpi ${c}"><b>${n ?? 0}</b><span>${t}</span></div>`).join('');
 
@@ -101,7 +103,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   $('#dirs').innerHTML = dirs.map(d => {
     const mine = live.filter(([p]) => topicOf[p] === d.id);
     const all = d.audited + d.open, w = n => `${(100 * n / Math.max(1, all)).toFixed(1)}%`;
-    const users = [...new Set(mine.map(([, c]) => c.user))];
+    const users = [...new Set(mine.filter(([, c]) => c.status === 'claimed').map(([, c]) => c.user))];
     return `<article class="dir" style="--c:${d.color}">
       <h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p>
       <div class="bar" role="img" aria-label="已审 ${d.audited}，进行中 ${mine.length}，待领 ${d.open - mine.length}"><i class="seg done" style="width:${w(d.audited)}"></i><i class="seg doing" style="width:${w(mine.length)}"></i></div>
@@ -112,15 +114,15 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     </article>`;
   }).join('');
 
-  // 现在谁在做什么：默认只看正在审计；展开按「审计中 → 待复核 → 复核完毕」分组，组内越新越靠前
+  // 现在谁在做什么：默认只看正在审计；展开按「审计中 → 等交叉复核 → 已定」分组，组内越新越靠前
   const byNewest = (a, b) => Date.parse(b[1].submitted_at || b[1].at) - Date.parse(a[1].submitted_at || a[1].at);
   const stageRows = s => Object.entries(claims).filter(([, c]) => c.status === s).sort(byNewest);
   const doneRows = subs.filter(s => s.status === 'accepted').map(s => [s.paper, {user: s.user, status: 'done', at: s.accepted_at || s.submitted_at || s.at}]).sort(byNewest);
-  const allSorted = [...stageRows('claimed'), ...stageRows('submitted'), ...doneRows];
+  const allSorted = [...stageRows('claimed'), ...stageRows('check'), ...doneRows];
   const jobRow = ([p, c]) => {
     const used = Math.min(1, (Date.now() - Date.parse(c.at)) / 864e5), d = dirOf[topicOf[p]] || {};
-    const t = c.status === 'submitted' ? (c.submitted_at || c.at) : c.at;
-    const label = c.status === 'claimed' ? '审计中' : c.status === 'submitted' ? '已提交，等待复核' : '复核完毕';
+    const t = c.at;
+    const label = c.status === 'claimed' ? (c.check_for ? '交叉复核中' : '审计中') : c.status === 'check' ? '等另一个人交叉复核，可以领' : '已定';
     return `<div class="job">${avatar(c.user)}<div class="t"><button class="linkish" data-paper="${esc(p)}" style="all:unset;cursor:pointer"><span class="mono">${esc(p)}</span> ${esc(titleOf[p] || '')}</button>
       <small>@${esc(c.user)} · ${esc(d.name || '')} · ${label}</small></div>
       <div class="lease">${ago(t)}${c.status === 'claimed' ? `<div class="bar"><i class="seg doing" style="width:${(100 * used).toFixed(0)}%"></i></div>` : ''}</div></div>`;
@@ -139,12 +141,12 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   $('#found').innerHTML = findings.map(f => `<div class="f"><span class="mono">${esc(f.paper)}</span><span>${esc(f.title)}</span>
     <span class="links"><button type="button" data-paper="${esc(f.paper)}">详情</button><a href="https://arxiv.org/abs/${esc(f.paper)}" target="_blank" rel="noopener">论文</a><a href="scripts/${esc(f.script)}" target="_blank">验算脚本</a></span></div>`).join('');
 
-  // 贡献榜：复核通过按确认问题最高档计分；复跑通过待复核 1 分；复跑没通过不上榜
+  // 贡献榜：两人独立确认的问题按最高档计分；其余复跑通过的 1 分；复跑没通过不上榜
   const sevOf = b => Object.keys(b.sev || {}).filter(k => b.sev[k]).map(k => `${k} ${b.sev[k]}`).join('、');
   const boardView = board.map((b, i) => ({...b, rank: i + 1}));
   const rankRow = b => {
     const sev = sevOf(b);
-    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">已人工审核 ${b.reviewed ?? 0} 篇${sev ? `（${sev}）` : ''} · 未人工审核 ${b.pending ?? 0} 篇</span></div>`;
+    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">已定 ${b.reviewed ?? 0} 篇${sev ? `（${sev}）` : ''} · 等交叉复核 ${b.pending ?? 0} 篇</span></div>`;
   };
   $('#rank').innerHTML = boardView.length ? `<div class="rank">${boardView.slice(0, 5).map(rankRow).join('')}</div>` : '<div class="empty">还没有人上榜。提交并通过复跑的审计会出现在这里。</div>';
   const allBtn = $('#rank-all');
@@ -156,7 +158,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   // 抽屉：方向里的论文
   const status = p => {
     const c = claims[p.id];
-    if (p.kind === 'open') return c && c.status === 'claimed' ? `<span class="tag amber">@${esc(c.user)} 在做</span>` : c && c.status === 'submitted' ? '<span class="tag amber">待复核</span>' : '<span class="tag ok">可领取</span>';
+    if (p.kind === 'open') return c && c.status === 'claimed' ? `<span class="tag amber">@${esc(c.user)} 在做</span>` : c && c.status === 'check' ? '<span class="tag amber">待交叉复核，可领取</span>' : c && c.status === 'done' ? '<span class="tag">已审完</span>' : '<span class="tag ok">可领取</span>';
     if (p.substantive) return '<span class="tag red">实质性问题</span>';
     if (p.pending) return `<span class="tag amber">${p.pending} 条待复核</span>`;
     return '<span class="tag">已审计</span>';
@@ -176,7 +178,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     $('#drawer-title').textContent = id;
     const back = topicOf[id] ? `<button class="btn" type="button" data-browse="${topicOf[id]}">← ${esc((dirOf[topicOf[id]] || {}).name || '')}</button> ` : '';
     if (t) {
-      const c = claims[id], free = !c || c.status === 'done';
+      const c = claims[id], free = !c || c.status === 'check';
       $('#drawer-body').innerHTML = `${back}<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a>
         <h3>${esc(t.title)}</h3><p>${status({...t, kind: 'open'})} ${t.year || ''} ${esc(t.field || '')}</p>
         <ol class="howto">
@@ -207,7 +209,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     else if (el.dataset.cmd) copy(el.dataset.cmd);
     else if (el.dataset.audit) auditPrompt(el.dataset.audit).then(t => copy(t, '已复制审计提示词，粘贴给你的 AI'));
     else if (el.dataset.next) {
-      const t = tasks.find(x => x.topic === el.dataset.next && !(claims[x.id] && claims[x.id].status !== 'done'));
+      const t = tasks.find(x => x.topic === el.dataset.next && claims[x.id] && claims[x.id].status === 'check') || tasks.find(x => x.topic === el.dataset.next && !claims[x.id]);
       if (t) paper(t.id); else toast('这个方向暂时没有可领取的论文');
     }
   });
