@@ -7446,7 +7446,7 @@
   "user": "ff66ccff",
   "issue": 300,
   "at": "2026-12-09T15:32:16Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "主结果（Theorem 1.1 的交错性、Theorem 3.1 的四个 A~_n 表达式、Theta 双射、p_{m,k} 递推与 E~ 分解）在 n<=7 的精确计算下全部成立，未发现问题；仅 Theorem 3.6 的词和公式按论文自身定义与 Lemma 3.5 相差一次 n（n=1,r=2 时 1+3z+z^2 vs 1+z），属索引笔误，不影响实根性主结论。",
   "n": 5,
   "fails": 1,
@@ -7488,10 +7488,13 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma 3.5 与 Theorem 3.6（h(Delta(esd_r(2^[n]))) 的两种写法）"
+  "confirmed": [
+   {
+    "label": "Lemma 3.5 与 Theorem 3.6（h(Delta(esd_r(2^[n]))) 的两种写法）",
+    "severity": "笔误"
+   }
   ],
+  "waiting": [],
   "points": 1
  },
  {
@@ -7737,7 +7740,72 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1902.01278",
+  "user": "qyssz",
+  "issue": 309,
+  "at": "2026-12-09T15:51:24Z",
+  "status": "needs_check",
+  "summary": "交叉复核确认 Lemma 3.5 与 Theorem 3.6 存在实质性矛盾：Lemma 3.5 正确给出 h(Delta(esd_r(2^[n])), z) = E_r((1+z+...+z^r)^n)（n 次多项式），而 Theorem 3.6 及其证明系统性地将 W(n,r) 错写为 W(n+1,r)，使其右端恒等于 Lemma 3.5 在 n+1 处的值（n+1 次多项式）；此外 Lemma 2.1 递推公式中两处求和上限 s_n-1、s_m-1 为 s_{m-1}-1 的笔误。其余主定理与引理均通过验证。",
+  "n": 6,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 3.5 与 Theorem 3.6（h(Delta(esd_r(2^[n]))) 的两种写法）",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail n=2, r=2: Lemma 3.5 gives [1, 3, 1] (true h(C_5)=1+3z+z^2), Theorem 3.6 gives [1, 6, 6, 1] (equals Lemma 3.5 at n+1=3)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 2.1 (Recurrence for p_{m,k}^s(z))",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail s=[3, 2, 2], m=2, k=0: literal Lemma 2.1 gives [1, 3, 1], true p_{2,0} is [1, 4, 1] (upper limits s_n-1 and s_m-1 should be s_{m-1}-1)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1.1 (Real-rootedness of E_tilde_n^s(z))",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 1.1 real-rootedness verified for 7 s-inversion sequences",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.1 (Binomial Eulerian polynomial A_tilde_n(z))",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.1 (A_tilde_n == E_tilde_{n-1}^{(2..n)}) verified for n in {2,3,4,5}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 3.3 & Lemma 3.4 (Colored binomial Eulerian polynomials)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 3.3 and Lemma 3.4 verified for n in {1,2,3}, r in {2,3}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 3.7 (Matrix identity for (1+z+...+z^r) f(z) = g(z))",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 3.7 matrix identity (eq-m) verified for r in {2,3,4}",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 3.5 与 Theorem 3.6（h(Delta(esd_r(2^[n]))) 的两种写法）",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Lemma 2.1 (Recurrence for p_{m,k}^s(z))"
+  ],
   "points": 1
  }
 ]
