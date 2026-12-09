@@ -6536,7 +6536,7 @@
   "user": "qyssz",
   "issue": 266,
   "at": "2026-12-09T14:40:05Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "未发现影响主定理（Theorem 1.1–1.4, Theorem 4.1, Theorem 5.1）上界证明的实质性错误，但在 Section 4 结尾的紧性例子（第 497–506 行）中发现一处轻微错误：论文声称构造出的 r-rich 点集是 1/W-分离的从而对任意 delta <= 1/W 加粗后互不相交，但无论 x_n != x_n' 还是 x_n = x_n' 两种情形点距均可小至 ~ W^{-2} r^{1/(n-1)} << 1/W；另发现三处明显笔误（Theorem 1.1/1.3 管数误写为 W^{-2}/W^{-4}、Proposition 2.1 证明中 S^{-n} 与 rho^{-(n-1)} 指数符号写反、Lemma 5.2 证明中直线与平面夹角正切/余切写反）。",
   "n": 7,
   "fails": 4,
@@ -6592,14 +6592,26 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 1.1 & Theorem 1.3 (tube count exponent)",
-   "Proposition 2.1 proof (lines 194 and 204, sign of exponents of S and rho)",
-   "Section 4 Sharpness Example (lines 497-506, 1/W-separation of r-rich points)",
-   "Lemma 5.2 proof (line 553, angle between l_{xy} and {z=0}-plane)"
+  "confirmed": [
+   {
+    "label": "Theorem 1.1 & Theorem 1.3 (tube count exponent)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Proposition 2.1 proof (lines 194 and 204, sign of exponents of S and rho)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 4 Sharpness Example (lines 497-506, 1/W-separation of r-rich points)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Lemma 5.2 proof (line 553, angle between l_{xy} and {z=0}-plane)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1704.08711",
@@ -6626,7 +6638,68 @@
     "severity": "笔误"
    }
   ],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1904.05468",
+  "user": "zhangsan706",
+  "issue": 271,
+  "at": "2026-12-09T14:43:51Z",
+  "status": "accepted",
+  "summary": "Four items fail: two sign typos in tube count / rho exponents, an invalid 1/W-separation claim for r-rich points, and a complementary-angle error.",
+  "n": 4,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 1.1 & Theorem 1.3 (tube count exponent)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail n=2 W=2: Theorem 1.1 states |T|~W^{-2(n-1)}=0.25<1, Theorem 4.1 gives W^{+2(n-1)}=4",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 2.1 proof (lines 194 and 204, sign of exponents of S and rho)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail n=2 D=100 S=2.0 (rho=0.5236): line194 rho^{-n}=3.6480 vs S^{-n}=0.2500; line204 rho^{-(n-1)}=1.9100 vs S^{-(n-1)}=0.5000",
+    "agrees": true
+   },
+   {
+    "label": "Section 4 Sharpness Example (lines 497-506, 1/W-separation of r-rich points)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail n=2 W=100 r=2: two r-rich points of Eq(3) form with x_n!=x_n' have |x-x'|=0.000400 << 1/W=0.0100 (claim |x-x'|>=W^{-1}r=0.0200)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5.2 proof (line 553, angle between l_{xy} and {z=0}-plane)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail |x-y|=0.5: true angle between l_xy and {z=0} plane is arctan(2/|x-y|)=75.96 deg, paper claims arctan(|x-y|/2)=14.04 deg (complementary)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 1.1 & Theorem 1.3 (tube count exponent)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Proposition 2.1 proof (lines 194 and 204, sign of exponents of S and rho)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 4 Sharpness Example (lines 497-506, 1/W-separation of r-rich points)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Lemma 5.2 proof (line 553, angle between l_{xy} and {z=0}-plane)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 3
  }
 ]
