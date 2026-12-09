@@ -1695,5 +1695,74 @@
     "agrees": true
    }
   ]
+ },
+ {
+  "paper": "2611.16828",
+  "user": "ff66ccff",
+  "issue": 60,
+  "at": "2026-12-09T03:30:04Z",
+  "status": "needs_review",
+  "summary": "发现两处可修补的证明问题：Cauchy/Taylor 余项下界对负 t 为假，以及 B2 最终估计不当地丢弃 x^(-1/60) 因子；另确认五处笔误（c_k 常数、摘要 tau、eta 下标、epsilon 系数、B2 前置因子/修正项位置）。未构造主定理本身的数值反例。",
+  "n": 8,
+  "fails": 7,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Exponent identities: mu_k and eta_k",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass mu_k formulas, mu_k^2 identity, eta_k values, and kappa(mu_k)=0 hold for k=3..10",
+    "agrees": true
+   },
+   {
+    "label": "Cauchy remainder and Taylor lower bound, lines 726-739",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail the Cauchy remainder formula uses the wrong factorial and the resulting lower bound fails for negative t, including the proof's allowed parameter regime",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 and abstract: c_k numerator constant",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail theorem/abstract c_k uses 2A+22, which gives omega=-A+1; the proof's 2A+24 gives omega=-A",
+    "agrees": true
+   },
+   {
+    "label": "Abstract: tau formula for general k",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail the abstract writes tau=y^5*x^-2*L^-b1 for general k, while Theorem 1 gives tau=y^(2k-1)*x^-(k-1)*L^-b1; they agree only at k=3",
+    "agrees": true
+   },
+   {
+    "label": "B2 factorization: eta subscript in f(delta,epsilon)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail line 808 uses eta_3 although the surrounding factorization and line 819 use eta_k; the two differ for every k>3",
+    "agrees": true
+   },
+   {
+    "label": "B2 final exponent: 12 versus 2",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail line 828 changes 12(k-1)c_k to 2(k-1)c_k; direct multiplication of h(k,epsilon) gives the line-824 coefficient",
+    "agrees": true
+   },
+   {
+    "label": "B2 final estimate: dropped x^(-1/60) factor",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail line 828 drops the x^-1/60 factor: for A=100 the remaining L exponent is -66.578328181411, not <=-102; retaining x^-1/60 repairs the final bound",
+    "agrees": true
+   },
+   {
+    "label": "B2 bookkeeping: prefactor and correction placement",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail B2 bookkeeping: line790 changes L^3 to L^2, and line802 puts the additive corrections x^g L^h and x^f in the denominator although line812 uses them additively",
+    "agrees": true
+   }
+  ]
  }
 ]
