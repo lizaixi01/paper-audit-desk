@@ -12,7 +12,7 @@
             两个不同的人都判 fail 的结论自动确认，严重程度取两人里较轻的一档，两人都按这一档计分。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
 所有命令把要回复给用户的话写到 comment.md。"""
-import json, os, re, subprocess, sys, time
+import ast, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -223,6 +223,17 @@ def extract(body):
     return d
 
 
+def hollow(src):
+    """脚本除了 print 之外没有用到任何变量、函数或运算（比如照抄模板的 print('CHECK pass ...')），就是空跑。
+    在 851 个真实脚本上只命中 4 个，都是空跑；只算一次常数的正经脚本也有变量或运算，不受影响。"""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return False  # 语法错误交给复跑去暴露
+    return not any((isinstance(n, ast.Name) and n.id != 'print')
+                   or isinstance(n, (ast.Attribute, ast.BinOp, ast.Import, ast.ImportFrom)) for n in ast.walk(tree))
+
+
 def rerun(out):
     """在没有任何 token 的 job 里跑提交者的脚本。只记录 CHECK 行是否与提交一致。"""
     out = Path(out)
@@ -248,6 +259,8 @@ def rerun(out):
             except subprocess.TimeoutExpired:
                 row['rerun'] = '超时（120 秒）'
             row['agrees'] = row['rerun'].split()[1:2] == [c.get('status')]
+            if c.get('status') in ('pass', 'fail') and hollow(c['script']):
+                row.update(rerun='脚本只打印结果，没有任何计算：' + row['rerun'][:200], agrees=False)
         res['claims'].append(row)
     (out / 'rerun.json').write_text(json.dumps(res, ensure_ascii=False))
 
