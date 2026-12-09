@@ -4507,7 +4507,7 @@
   "user": "ff66ccff",
   "issue": 175,
   "at": "2026-12-09T12:37:01Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "共审计 10 条可计算结论（Theorem 3-6 的全部 8 个不等式、Theorem 8 的式 (3.2) 及其与 Theorem 7 式 (3.1) 的比较、Lemma 1），全部用 Python 标准库在满足默认条件的小参数实例上精确检验（精确有理积分 + 60 位 Decimal 比较；sin^2 权与凸性前提另做数值校验）。9 条通过，未发现实质性错误：(2.1)-(2.7) 与 (3.2) 的常数都正确，(2.2)/(2.6) 在质量集中于两端的构形上恰取等号（属紧的 refine，不是错误），Remark 7 的\"更优\"方向也成立。唯一失败项是 Lemma 1：右端被积函数漏写导数撇号（应为 (b-a)/2 ∫_0^1 (1-2t) f'(ta+(1-t)b) dt），按字面计算 f=x^2,[0,1] 时左边 1/6、右边 1/12，f=x^3,[0,2] 时左边 2、右边 6/5，f=x^4,[0,2] 时 24/5 对 32/15，f=x^2+3x,[1,3] 时 2/3 对 7/3；补齐撇号后 4 个实例全部精确相等。同一漏写重复出现在 Theorem 8 证明",
   "n": 10,
   "fails": 1,
@@ -4584,11 +4584,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma 1"
+  "confirmed": [
+   {
+    "label": "Lemma 1",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
  },
  {
   "paper": "2011.13908",
@@ -5495,7 +5498,35 @@
     "severity": "实质性"
    }
   ],
+  "points": 10,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1901.05841",
+  "user": "zhangsan706",
+  "issue": 223,
+  "at": "2026-12-09T13:51:01Z",
+  "status": "accepted",
+  "summary": "Lemma 1 as printed misses a prime on f in the integral; the corrected identity is exact.",
+  "n": 1,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 1 (L-3.1) as printed",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 1 printed identity: x^2 on [0,1] gives LHS 1/6 vs printed RHS 1/12; with f' exact",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 1 (L-3.1) as printed",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 10
+  "points": 1
  }
 ]
