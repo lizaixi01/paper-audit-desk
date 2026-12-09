@@ -10,7 +10,8 @@
   复跑和提交不一致 → 退回，不计分，可以改了再交。
   复跑一致、没有 fail → 自动通过，1 分。
   有 fail → 这篇论文重新开放为「交叉复核」：另一个人领取，按原文独立重写脚本，对这些结论给出 pass/fail。
-            两个不同的人都判 fail 的结论自动确认，严重程度取两人里较轻的一档，两人都按这一档计分。
+            两个不同的人都判 fail 的结论记为「交叉一致」，严重程度取两人里较轻的一档，两人都按这一档计分；
+            交叉一致只是线索，要经 Lean 核实才在网站上算「确认」（见 AUDIT_STANDARD.md）。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
   赏金：知名论文上确认的问题分数翻倍，见 BOUNTY（按引用数）。
   推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
@@ -283,7 +284,7 @@ def add():
     m = bounty(cites)
     say(f'已把 `{pid}` 加入待领池：{meta["title"]}\n\n'
         + (f'这篇引用 {cites} 次，是**赏金论文**：确认的问题按 {m} 倍计分。\n\n' if m > 1 else '')
-        + f'如果它之后被两人独立确认有实质性问题，你作为推荐人加 {RECOMMEND_POINTS} 分。')
+        + f'如果它之后被两人独立判为实质性问题，你作为推荐人加 {RECOMMEND_POINTS} 分。')
 
 
 def sync_counts(tasks):
@@ -324,7 +325,7 @@ def claim():
     if check:
         extra = ('这是一篇**交叉复核**：之前有人认为下面这些结论有错。请自己读原文、按原文定义重写脚本，'
                  '不要照搬别人的脚本，在结果里对每一条给出 pass 或 fail（label 照抄）：\n\n'
-                 + '\n'.join(f'- {l}' for l in check) + '\n\n两个人独立判 fail 的结论自动确认，双方都按该档计分。\n\n')
+                 + '\n'.join(f'- {l}' for l in check) + '\n\n两个人独立判 fail 的结论双方都按该档计分，并进入 Lean 核实。\n\n')
     say(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时。\n\n'
         f'论文：https://arxiv.org/abs/{pid}\n\n{extra}'
         f'完成后运行 `python3 tools/desk.py submit {pid} result.json` 提交。')
@@ -418,12 +419,12 @@ def record(out):
     s = next(x for x in subs if x['issue'] == it['number'])
     conf = '、'.join(f"{x['label']}（{x['severity']}）" for x in s.get('confirmed', []))
     if s['status'] == 'accepted':
-        tail = f'已自动通过，记 {s["points"]} 分。' + (f'与他人独立结果一致、已确认的问题：{conf}。' if conf else '')
+        tail = f'已自动通过，记 {s["points"]} 分。' + (f'与他人独立结果一致的 fail（记为线索，等 Lean 核实后才算确认）：{conf}。' if conf else '')
         if s.get('unconfirmed'):
             tail += f'没有得到第二个人确认的：{"、".join(s["unconfirmed"])}（不计分）。'
     else:
-        tail = (f'暂记 {s["points"]} 分。' + (f'已确认：{conf}。' if conf else '')
-                + f'下面这些 fail 等另一个人独立复核：{"、".join(s.get("waiting", []))}。两人都判 fail 就自动确认并按该档计分。')
+        tail = (f'暂记 {s["points"]} 分。' + (f'与他人一致的 fail（待 Lean 核实）：{conf}。' if conf else '')
+                + f'下面这些 fail 等另一个人独立复核：{"、".join(s.get("waiting", []))}。两人都判 fail 就按该档计分，并进入 Lean 核实。')
     say(f'收到 `{pid}` 的审计结果，脚本已在隔离环境复跑，全部一致。\n\n{table}{tail}')
 
 
@@ -444,7 +445,7 @@ def review():
     subs, _ = refresh()
     s = next(x for x in subs if x['issue'] == it['number'])
     say(f'维护者已裁决 `{s["paper"]}`：' + ('作废，不计分。' if s['status'] == 'rejected' else
-        f'记 {s["points"]} 分。' + (f'确认的问题：{"、".join(c["label"] for c in s["confirmed"])}。' if s['confirmed'] else '')))
+        f'记 {s["points"]} 分。' + (f'计分的问题：{"、".join(c["label"] for c in s["confirmed"])}（待 Lean 核实）。' if s['confirmed'] else '')))
 
 
 def expire():
