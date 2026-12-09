@@ -2871,7 +2871,7 @@
   "user": "ZXHYCZX",
   "issue": 109,
   "at": "2026-12-09T07:35:35Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "确认表 7 的 γ25 有一处约化 Sombor 指数计算差异，表 8 的 γ51 有一处边数笔误，第 4 节的异构体列表有一处数字笔误。定理 3.1、3.2 在所列小阶数上通过了枚举检查。",
   "n": 5,
   "fails": 3,
@@ -2913,13 +2913,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Table 7, γ25, SOred(G) column (PDF p. 12)",
-   "Table 8, γ51, m4,4 column (PDF p. 13)",
-   "Section 4, Figure 1, isomer (9) reduced Sombor index (PDF pp. 14–15)"
+  "confirmed": [
+   {
+    "label": "Table 7, γ25, SOred(G) column (PDF p. 12)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Table 8, γ51, m4,4 column (PDF p. 13)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 4, Figure 1, isomer (9) reduced Sombor index (PDF pp. 14–15)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
  },
  {
   "paper": "1911.02458",
@@ -4343,6 +4352,77 @@
   "confirmed": [
    {
     "label": "Bachet duplication formula in Section 3.1",
+    "severity": "笔误"
+   }
+  ],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2103.05995",
+  "user": "qyssz",
+  "issue": 174,
+  "at": "2026-12-09T12:35:02Z",
+  "status": "accepted",
+  "summary": "交叉复核确认三条目标结论全部为笔误：(1) Table 7 中 γ25 的 SO_red(G) 常数项应为 19.116225（19.116），表内误印为 16.116；(2) Table 8 中 γ51（DD=E_5，仅 1 个 4 度点）的 m_{4,4} 误印为 1（应为 0），按 1 计算总边数与度数均矛盾，按 0 计算与同行 SO/SO_red 完全吻合；(3) Section 4 Figure 1 异构体 (9) 的 SO_red 精确值为 13.886350（13.8863），原文误印为 13.8663。其余表格行、全部引理变换及主排序定理均验证通过。",
+  "n": 6,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Table 7, γ25, SOred(G) column (PDF p. 12)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail gamma_25: true SO_red const=19.116225 (19.116) vs Table 7 printed 16.116 (diff=3.000225)",
+    "agrees": true
+   },
+   {
+    "label": "Table 8, γ51, m4,4 column (PDF p. 13)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail gamma_51: m4,4=1 impossible for E_5 (n4=1); edge_offset=3!=2, deg4_inc=6!=4, SO=23.761!=18.104, SO_red=20.208!=15.965 (m4,4=0 gives SO=18.104, SO_red=15.966)",
+    "agrees": true
+   },
+   {
+    "label": "Section 4, Figure 1, isomer (9) reduced Sombor index (PDF pp. 14–15)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail isomer (9): true SO_red=13.886350 (13.8863) vs paper 13.8663 (all other 17 isomers match within 1e-4)",
+    "agrees": true
+   },
+   {
+    "label": "Lemmas 2.1-2.4 (Graph transformations for SO and SO_red)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all cases of Lemmas 2.1-2.4 verified for both SO and SO_red",
+    "agrees": true
+   },
+   {
+    "label": "Equations (1)-(4) & Theorems 3.3-3.4 (Ordering of first 14 chemical trees)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass exact SO and SO_red orderings of A_1..A_13, Omega(n), Phi(n) verified",
+    "agrees": true
+   },
+   {
+    "label": "Theorems 3.6-3.7, 3.9-3.10, 3.12-3.13 (Ordering of chemical unicyclic, bicyclic, and tricyclic graphs)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass unicyclic/bicyclic/tricyclic extremal orderings verified for both SO and SO_red",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Table 7, γ25, SOred(G) column (PDF p. 12)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Table 8, γ51, m4,4 column (PDF p. 13)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 4, Figure 1, isomer (9) reduced Sombor index (PDF pp. 14–15)",
     "severity": "笔误"
    }
   ],
