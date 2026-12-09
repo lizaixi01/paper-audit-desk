@@ -1135,7 +1135,7 @@
   "user": "alittleyoshi",
   "issue": 42,
   "at": "2026-12-08T16:39:19Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "共核查 10 项。Construction B 的诱导图在两种精确枚举下均不满足原文的 Toeplitz 描述，归类为轻微。Construction E 最后一行的正坐标求和上限及 Theorem 15 证明的第三块平移下标各有一处笔误；同页二进制矩阵和 Construction I 所给的读法分别通过受测实例。",
   "n": 10,
   "fails": 3,
@@ -1212,13 +1212,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Construction B induced transition graph",
-   "Construction E final appended row",
-   "Theorem 15 proof third block shift"
+  "confirmed": [
+   {
+    "label": "Construction B induced transition graph",
+    "severity": "轻微"
+   },
+   {
+    "label": "Construction E final appended row",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 15 proof third block shift",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "2611.25183",
@@ -4806,5 +4815,55 @@
    "Eq.(1.5) (eq:guo-a) quoted Guo-Zudilin formula, n=1 mod 4 branch as printed"
   ],
   "points": 1
+ },
+ {
+  "paper": "2411.08233",
+  "user": "zhangsan706",
+  "issue": 191,
+  "at": "2026-12-09T13:09:10Z",
+  "status": "accepted",
+  "summary": "Independent recheck confirms all three reported fails: induced graph of Construction B is a proper subgraph; printed sum in Construction E stops at n instead of R+n; Theorem 15 proof prints 2e2 where the construction uses 2e1. Constructions reproduce; defects are proof/display level.",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Construction B induced transition graph",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail full Toeplitz graph predicts 17 edges but Construction B induces only 16 at n=10; missing [(7, 9)] while (1,3) is present",
+    "agrees": true
+   },
+   {
+    "label": "Construction E final appended row",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail printed positive sum ends at n but the displayed matrix row has ones through R+n, so the last appended word is wrong",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 15 proof third block shift",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Theorem 15 proof prints 2e2 but Construction I shifts the third block by 2e1",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Construction B induced transition graph",
+    "severity": "轻微"
+   },
+   {
+    "label": "Construction E final appended row",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 15 proof third block shift",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 3
  }
 ]
