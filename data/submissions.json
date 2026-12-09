@@ -6252,7 +6252,7 @@
   "user": "qyssz",
   "issue": 253,
   "at": "2026-12-09T14:30:43Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "未发现影响主定理 Theorem 1 与 Theorem 2 正确性的实质性错误，但在证明中发现两处轻微问题（Theorem 1 Part (III) 证明中当 n 为奇数且 m=(3n+1)/2 时遗漏了 |V_2|=m-1<m 导致 B[V_2] 不含 C_m 的边界情形；Theorem 2 Step 2 中误称开口向下的二次函数在 d >= m_2 上递增）以及一处明显笔误（约化图 F 的无向边数下界误写为 (1-eps)m^2）。",
   "n": 7,
   "fails": 3,
@@ -6308,13 +6308,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 1 Part (III) proof step (Section 3.1, B[V_2] 2-connected case)",
-   "Theorem 2 Step 2 Subcase 2.2 (Section 3.2, monotonicity claim for RHS(d))",
-   "Theorem 2 Step 2 (Section 3.2, edge count of reduced graph F)"
+  "confirmed": [
+   {
+    "label": "Theorem 1 Part (III) proof step (Section 3.1, B[V_2] 2-connected case)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 2 Step 2 Subcase 2.2 (Section 3.2, monotonicity claim for RHS(d))",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 2 Step 2 (Section 3.2, edge count of reduced graph F)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "2111.11021",
@@ -6466,7 +6475,57 @@
     "severity": "实质性"
    }
   ],
+  "points": 10,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1909.13533",
+  "user": "zhangsan706",
+  "issue": 264,
+  "at": "2026-12-09T14:39:11Z",
+  "status": "accepted",
+  "summary": "Three Step-2/Part-III assertions fail: C_m claimed in a too-small B[V_2], concave RHS falsely called increasing, and an edge lower bound exceeding C(m,2).",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 1 Part (III) proof step (Section 3.1, B[V_2] 2-connected case)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail B[V2]=K_1501 circumference 1501 < m=1502 so no blue C_m despite 2-connected and min-degree bound",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2 Step 2 Subcase 2.2 (Section 3.2, monotonicity claim for RHS(d))",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail RHS(d) decreasing: k=3 xi=0.01 d1=8009900010 d2=8009900012 RHS(d1)-RHS(d2)=21.0>0 so not increasing for d>=m2",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2 Step 2 (Section 3.2, edge count of reduced graph F)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail F on m=5000000000 vertices has at most C(m,2)=1.2500e+19 edges < claimed (1-eps)m^2=2.5000e+19",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 1 Part (III) proof step (Section 3.1, B[V_2] 2-connected case)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 2 Step 2 Subcase 2.2 (Section 3.2, monotonicity claim for RHS(d))",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 2 Step 2 (Section 3.2, edge count of reduced graph F)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 10
+  "points": 3
  }
 ]
