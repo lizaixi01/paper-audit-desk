@@ -9,36 +9,32 @@
     if ($('add-paper')) $('add-paper').href = D.addURL();
 
     /* 贡献榜 */
-    const sevOf = b => Object.keys(b.sev || {}).filter(k => b.sev[k]).map(k => k + ' ' + b.sev[k]).join('、');
-    const LEAN_PARTS = [['formalise', '形式化', '份'], ['review', '审核', '份'], ['equiv', '等价', '对'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']];
+    const LEAN_PARTS = [['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['equiv', '等价', '对'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']];
     let scoreSeq = 0;
     const rankRow = b => {
       const L = b.lean || {};
       const leanPoints = b.lean_points || 0;
-      const cluePoints = b.clue_points != null ? b.clue_points : b.points;
       const leanParts = LEAN_PARTS.filter(([k]) => L[k]).map(([k, n, u]) => n + ' ' + L[k] + ' ' + u);
-      const sev = sevOf(b);
-      const clueParts = ['Python 时期已定 ' + (b.reviewed || 0) + ' 篇' + (sev ? '：' + D.esc(sev) : '')];
-      if (b.recommended) clueParts.push('推荐命中 ' + b.recommended + ' 篇');
-      const compact = [leanPoints ? 'Lean ' + leanPoints : '', cluePoints ? '线索 ' + cluePoints : ''].filter(Boolean).join(' · ') || '暂无明细';
+      const compact = leanPoints ? 'Lean ' + leanPoints : '暂无 Lean 分';
+      const history = b.reviewed ? '<b>Python 时期</b><span>审计 ' + b.reviewed + ' 篇，荣誉记录，不计分</span>' : '';
       const detail = [
         leanPoints ? '<b>Lean ' + leanPoints + ' 分</b><span>' + (leanParts.join('、') || '暂无明细') + '</span>' : '',
-        cluePoints ? '<b>线索 ' + cluePoints + ' 分</b><span>' + clueParts.join(' · ') + '</span>' : '',
+        history,
       ].filter(Boolean).join('') || '<span>暂无得分构成</span>';
-      const aria = '总分 ' + b.points + ' 分，' + (leanPoints ? 'Lean ' + leanPoints + ' 分，' : '') + (cluePoints ? '线索 ' + cluePoints + ' 分' : '');
+      const aria = 'Lean ' + leanPoints + ' 分'; 
       const sid = 'score-detail-' + (++scoreSeq);
       return '<div class="rrow"><span class="pos">' + b.rank + '</span>' + D.avatar(b.user) +
         '<a class="name" href="https://github.com/' + encodeURIComponent(b.user) + '" target="_blank" rel="noopener">@' + D.esc(b.user) + pioneerMark(b.user) + '</a>' +
         '<div class="score" tabindex="0" aria-label="' + D.esc(aria) + '" aria-describedby="' + sid + '"><b class="pts">' + b.points + ' 分</b><span class="cnt">' + D.esc(compact) + '</span>' +
         '<div class="score-detail" id="' + sid + '" role="tooltip">' + detail + '</div></div></div>';
     };
-    const all = board.map((b, i) => ({ ...b, rank: i + 1 }));
+    const all = board.filter(b => b.points > 0).map((b, i) => ({ ...b, rank: i + 1 }));
     let rankQ = '';
     const rankAll = $('rank-all');
     const drawRank = () => {
       const hits = all.filter(b => !rankQ || b.user.toLowerCase().includes(rankQ));
       const visible = rankQ ? hits : hits.slice(0, 5);
-      $('rank').innerHTML = visible.length ? visible.map(rankRow).join('') : '<div class="empty">没有匹配的用户。</div>';
+      $('rank').innerHTML = visible.length ? visible.map(rankRow).join('') : '<div class="empty">' + (rankQ ? '没有匹配的用户。' : '还没有人上榜。交 Lean 形式化、审核、证明或证伪，就会出现在这里。') + '</div>';
       $('rank-count').textContent = rankQ ? hits.length + ' 条匹配' : all.length + ' 人上榜';
       rankAll.hidden = all.length <= 5;
       rankAll.textContent = '查看全部 ' + all.length + ' 人';
