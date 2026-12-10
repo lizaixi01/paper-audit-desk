@@ -19156,7 +19156,7 @@
   "user": "gengmj",
   "issue": 930,
   "at": "2026-12-10T08:25:27Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "审计确认两处轻微问题：FM-index 回溯式的 C 项下标笔误，以及 Table 3 正文范围与表内 46% 等数据不符。Lemma 1 在包含论文自身例子的 10 组枚举中通过；未发现所检主构造的可复现错误。",
   "n": 3,
   "fails": 2,
@@ -19184,12 +19184,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Section 2, backward-search update",
-   "Section 4.2, Table 3 summary"
+  "confirmed": [
+   {
+    "label": "Section 2, backward-search update",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 4.2, Table 3 summary",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1905.09424",
@@ -19303,7 +19309,46 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1803.11245",
+  "user": "zhangsan706",
+  "issue": 941,
+  "at": "2026-12-10T08:29:36Z",
+  "status": "accepted",
+  "summary": "两条 fail：backward-search 的 C 加数误用 P[i+1]（应为 P[i-1]）；正文称 Table 3 占比 5-31% 但表内最高 46%。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 2, backward-search update",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Section 2 backward-search update: addend is C[P[i+1]] but the character being prepended (and ranked) is P[i-1]; using C[P[i+1]] gives the wrong interval, e.g. P=GATT i=2 gives (27, 27) instead of (11, 13)",
+    "agrees": true
+   },
+   {
+    "label": "Section 4.2, Table 3 summary",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Section 4.2 Table 3 summary: prose says dictionaries and parses occupy between 5 and 31 percent, but Table 3 contains 4 rows above 31% (max 46% for cere), so the stated upper bound is wrong",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Section 2, backward-search update",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 4.2, Table 3 summary",
+    "severity": "轻微"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 9
  }
 ]
