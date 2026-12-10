@@ -3,6 +3,8 @@
   const NEW_ISSUE = 'https://github.com/' + REPO + '/issues/new';
   const LIB_REPO = 'dabuliudi/RSI-Math';
   const REPORTS = 'reports/';
+  // 站点公开地址：prompt 里固定写线上地址，本地预览复制到的也是这一份
+  const SITE = 'https://' + REPO.split('/')[0] + '.github.io/' + REPO.split('/')[1];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -119,7 +121,7 @@
     return ctx;
   };
 
-  DESK.topicOf = id => DESK.ctx.topics[id] || '';
+  DESK.topicOf = id => (DESK.ctx.topics || {})[id] || '';
   DESK.isOpen = id => { const c = DESK.ctx.claims[id]; return !c || c.status === 'check'; };
   DESK.isDoing = id => { const s = (DESK.ctx.claims[id] || {}).status; return s === 'claimed' || s === 'check'; };
 
@@ -137,12 +139,21 @@
     el.innerHTML = rows.map(([cls, n, label]) => '<div class="kpi ' + (cls || '') + '"><b>' + (n || 0) + '</b><span>' + esc(label) + '</span></div>').join('');
   };
 
-  DESK.prow = ({ id, title, cites, tail, href }) => {
-    const inner = '<span class="mono">' + esc(id) + '</span><span class="t">' + esc(title || '（标题待补）') + '</span>' +
-      (cites == null ? '' : '<span class="cites">引用 ' + esc(cites) + '</span>') + (tail || '');
-    return href
-      ? '<a class="prow" href="' + esc(href) + '">' + inner + '</a>'
-      : '<button class="prow" type="button" data-paper="' + esc(id) + '">' + inner + '</button>';
+  // 一行 = 编号 / 标题 / 引用数 / 徽标 /（可选）行尾操作。
+  // 五个格子始终按顺序输出，列宽由 .prow 统一决定；标题被截断时用 title 属性给出全文。
+  DESK.prow = ({ id, title, cites, tail, href, act }) => {
+    const name = title || '（标题待补）';
+    // 行尾有按钮时整行只能是 div（<a>/<button> 里不能再嵌按钮），此时 href 落到标题上
+    const titleHTML = href && act
+      ? '<a href="' + esc(href) + '">' + esc(name) + '</a>'
+      : esc(name);
+    const inner = '<span class="mono">' + esc(id) + '</span>' +
+      '<span class="t" title="' + esc(name) + '">' + titleHTML + '</span>' +
+      '<span class="cites">' + (cites == null ? '' : '引用 ' + esc(cites)) + '</span>' + (tail || '') +
+      (act ? '<span class="act">' + act + '</span>' : '');
+    if (act) return '<div class="prow static has-act' + (cites == null ? ' no-cites' : '') + '">' + inner + '</div>';
+    if (href) return '<a class="prow' + (cites == null ? ' no-cites' : '') + '" href="' + esc(href) + '">' + inner + '</a>';
+    return '<button class="prow' + (cites == null ? ' no-cites' : '') + '" type="button" data-paper="' + esc(id) + '">' + inner + '</button>';
   };
 
   DESK.chips = (box, items, active, pick) => {
@@ -339,6 +350,54 @@
     drawerEl.addEventListener('wa-after-hide', afterHidden);
   }
 
+  /* ── 领题 prompt（赏金榜行尾按钮） ─────────────────────── */
+  // 引用数 / 赏金 / 方向：抽屉与 prompt 共用同一段文案
+  const claimMeta = t => {
+    const m = bountyOf(t.citations);
+    const dir = ((DESK.ctx || {}).dirs || {})[DESK.topicOf(t.id)];
+    return [t.citations == null ? '' : '引用 ' + t.citations, m > 1 ? '赏金 ×' + m : '', dir ? dir.name : '']
+      .filter(Boolean).join(' · ');
+  };
+
+  const claimPrompt = id => {
+    const t = ((DESK.ctx || {}).tasks || []).find(x => x.id === id) || {};
+    const head = [
+      '我要把这篇论文的结论形式化成 Lean 命题，交给论文审计台。',
+      '论文：' + id + ' 《' + (t.title || '（标题待补）') + '》',
+      '原文：https://arxiv.org/abs/' + id,
+    ];
+    const meta = claimMeta(t);
+    if (meta) head.push(meta);
+    return head.concat([
+      '',
+      '请按 ' + SITE + '/join-zh.txt 的说明做，避免和别人撞车：',
+      '1. 准备：curl -O ' + SITE + '/tools/desk.py（当前目录已有就跳过），并确认 gh auth status 已登录。',
+      '2. 领取：python3 desk.py claim ' + id + '。',
+      '3. 形式化：照 ' + SITE + '/prompt/lean-zh.md 把它最新 arXiv 版本的结论忠实地写成 Lean 命题——每条结论一个 def claim_k : Prop，只写命题不写证明；没有把握的结论放进 skipped，不要写弱化、空洞或换了意思的命题。',
+      '4. 提交：在 Lean v4.36.0 + Mathlib v4.36.0 下本地编译通过后，python3 desk.py formalise ' + id + ' meta.json claims.lean。',
+    ]).join('\n');
+  };
+
+  const openClaim = id => {
+    const ctx = DESK.ctx || {};
+    const t = (ctx.tasks || []).find(x => x.id === id);
+    if (!t) {
+      openDrawer('找不到这道题', '<div class="empty">没有找到 ' + esc(id) + ' 的待领记录。<a href="results.html">去审计结果看看</a></div>');
+      return;
+    }
+    const meta = claimMeta(t);
+    openDrawer('领题 · ' + id,
+      '<h3>' + esc(t.title || '（标题待补）') + '</h3>' +
+      '<p class="meta">' + esc(id) + (meta ? ' · ' + esc(meta) : '') + ' ' + STATUS_TAG(id) + '</p>' +
+      '<p class="hint">把下面整段 prompt 交给会用 Lean 的 AI 助手：它会先领取这篇论文，再把结论忠实地写成 Lean 命题提交。领取要用你自己的 GitHub 账号（先确认 gh auth status 已登录）。</p>' +
+      '<pre class="prompt" id="claim-prompt-text" tabindex="0" role="region" aria-label="领题 prompt 全文">' + esc(claimPrompt(id)) + '</pre>' +
+      '<p class="claim-actions"><button class="btn primary" type="button" data-copy="#claim-prompt-text">复制这段 prompt</button>' +
+      '<a class="btn" href="https://arxiv.org/abs/' + esc(id) + '" target="_blank" rel="noopener">arXiv 原文</a>' +
+      '<a class="btn" href="join.html">参与说明</a></p>');
+  };
+
+  DESK.claimPrompt = claimPrompt;
+  DESK.openClaim = openClaim;
   DESK.links = links;
   DESK.openDrawer = openDrawer;
   DESK.closeDrawer = closeDrawer;
@@ -383,17 +442,31 @@
   };
 
   /* ── global events ───────────────────────────────────────── */
+  // data-copy：复制选择器指向的元素文本（join 页的方向 prompt、抽屉里的领题 prompt）
+  const copyFrom = btn => {
+    let src = null;
+    try { src = document.querySelector(btn.dataset.copy); } catch (e) { /* 非法选择器当没有 */ }
+    if (!src) { toast('复制目标不存在，请刷新页面重试'); return; }
+    copy(String(src.textContent || '').trim(), '已复制 prompt，粘贴给你的 AI');
+  };
+
+  // 先处理行内更具体的动作（复制 / 群号 / 领题），再处理整行打开论文，避免行尾按钮触发行点击
   function onClick(e) {
-    const el = e.target.closest('[data-paper],[data-cmd],[data-retry]');
+    const hit = sel => e.target.closest(sel);
+    const copyEl = hit('[data-copy]');
+    if (copyEl) { copyFrom(copyEl); return; }
+    const cmdEl = hit('[data-cmd]');
+    if (cmdEl) { copy(cmdEl.dataset.cmd); return; }
+    const claimEl = hit('[data-claim]');
+    if (claimEl) { e.preventDefault(); openClaim(claimEl.dataset.claim); return; }
+    const el = hit('[data-paper],[data-retry]');
     if (!el) return;
     const page = document.body.dataset.page;
     if (el.dataset.retry != null) { location.reload(); return; }
-    if (el.dataset.cmd) { copy(el.dataset.cmd); return; }
     if (el.dataset.paper) {
       const id = el.dataset.paper;
       if (page === 'results' || page === 'index') { e.preventDefault(); openPaper(id); }
       else { location.href = 'results.html?paper=' + encodeURIComponent(id); }
-      return;
     }
   }
 

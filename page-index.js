@@ -49,12 +49,16 @@
         '</article>';
     }).join('') : '<div class="empty">方向数据缺失。</div>';
 
-    /* 赏金榜：只展示，领取在加入页 */
+    /* 赏金榜：行尾「领题 prompt」把这一题交给 AI 形式化（走 DESK.prow + data-claim） */
     const byFame = tasks.filter(t => D.isOpen(t.id)).sort((a, b) => (b.citations || 0) - (a.citations || 0));
     const bountyRow = t => {
       const m = D.bountyOf(t.citations), c = claims[t.id];
       const tail = m > 1 ? D.tag('赏金 ×' + m, 'warning') : c && c.status === 'check' ? D.tag('待交叉复核', 'warning') : D.tag('可领取', 'success');
-      return '<div class="prow static"><span class="mono">' + D.esc(t.id) + '</span><span class="t">' + D.esc(t.title || '（标题待补）') + '</span><span class="cites">引用 ' + (t.citations || 0) + '</span>' + tail + '</div>';
+      return D.prow({
+        id: t.id, title: t.title, cites: t.citations || 0, tail,
+        act: '<button class="btn tiny" type="button" data-claim="' + D.esc(t.id) + '" aria-haspopup="dialog"' +
+          ' aria-label="领题 prompt：' + D.esc(t.id + ' ' + (t.title || '')) + '" title="拿到这题的领题 prompt，交给 AI 形式化">领题 prompt</button>',
+      });
     };
     box('bounty').innerHTML = byFame.length ? byFame.slice(0, 5).map(bountyRow).join('') : '<div class="empty">待领池空了。去「社区」推荐几篇吧。</div>';
 

@@ -329,6 +329,12 @@ async function navigate(path, readyExpression, label) {
   await waitFor(label, async () => (await evaluate(readyExpression)) === true, NAV_TIMEOUT);
 }
 
+async function waitFonts() {
+  try {
+    await waitFor('字体就绪', async () => (await evaluate('document.fonts.status === \'loaded\'')) === true, 8000);
+  } catch (e) { /* 字体请求被阻断时用当前已生效的字体量，误差由容差吸收 */ }
+}
+
 async function runSuite(name, fn) {
   pageErrors.length = 0;
   try {
@@ -450,6 +456,50 @@ const MASK_CLOSE = `(() => {
   return true;
 })()`;
 
+const BADGE_FIT = `(() => {
+  const bad = [];
+  let checked = 0;
+  const ctx = document.createElement('canvas').getContext('2d');
+  document.querySelectorAll('#res .prow wa-badge, #bounty .prow wa-badge, #found .prow wa-badge').forEach(host => {
+    const base = host.shadowRoot && host.shadowRoot.querySelector('[part~="base"]');
+    if (!base) return;
+    checked += 1;
+    const cs = getComputedStyle(base);
+    ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const textW = ctx.measureText(host.textContent.trim()).width;
+    const boxW = base.clientWidth;
+    const h = host.getBoundingClientRect();
+    const clipped = textW > boxW + 3; // 文字比自己的盒子宽：被裁掉（或被迫换行）
+    const wrapped = h.height > 26;    // 列表状态徽标应单行（单行 23px，换行 35px 起）
+    if (clipped || wrapped) {
+      bad.push({ text: host.textContent.trim(), textW: Math.round(textW), boxW, hostH: Math.round(h.height) });
+    }
+  });
+  return { bad, checked };
+})()`;
+
+const CLAIM_DATA = `(() => {
+  const rows = Array.from(document.querySelectorAll('#bounty .prow'));
+  const buttons = rows.map(r => r.querySelector('[data-claim]')).filter(Boolean);
+  if (!buttons.length) return { rows: rows.length, buttons: 0 };
+  const btn = buttons[0];
+  const id = btn.dataset.claim;
+  btn.click();
+  const drawer = document.getElementById('drawer');
+  const pre = document.getElementById('claim-prompt-text');
+  const title = document.querySelector('#drawer-body h3');
+  const copyBtn = document.querySelector('#drawer-body [data-copy="#claim-prompt-text"]');
+  return {
+    rows: rows.length,
+    buttons: buttons.length,
+    id,
+    open: drawer ? drawer.open : null,
+    title: title ? title.textContent.trim() : '',
+    text: pre ? pre.textContent : '',
+    copyTarget: !!(copyBtn && pre),
+  };
+})()`;
+
 const FINDINGS_DATA = `(() => {
   const el = document.getElementById('p-2210.12249');
   const drawer = document.getElementById('drawer');
@@ -465,6 +515,14 @@ const COMMUNITY_DATA = `(() => {
   const rows = Array.from(document.querySelectorAll('#now .job small')).map(n => n.textContent);
   const drawer = document.getElementById('drawer');
   return { rows, lightDismiss: drawer ? drawer.lightDismiss : null };
+})()`;
+
+const COPY_WIRING = `(() => {
+  const btns = Array.from(document.querySelectorAll('[data-copy]'));
+  const broken = btns.filter(btn => {
+    try { return !document.querySelector(btn.dataset.copy); } catch (e) { return true; }
+  }).map(btn => btn.dataset.copy);
+  return { count: btns.length, broken };
 })()`;
 
 const JOIN_DATA = `(() => {
@@ -510,6 +568,22 @@ async function suiteIndex() {
     return state.open === false ? state : null;
   }, 8000);
   check('G2 遮罩点击可关闭 drawer 且解锁背景滚动', maskState.open === false && maskState.locked === false, maskState);
+
+  await waitFonts();
+  const fit = await evaluate(BADGE_FIT);
+  check('A7 概览徽标文字不超出徽标底色（不裁字）', fit.bad.length === 0 && fit.checked >= 3, fit);
+
+  const claim = await evaluate(CLAIM_DATA);
+  check('A8 赏金榜每行都有「领题 prompt」按钮', claim.rows > 0 && claim.buttons === claim.rows, { rows: claim.rows, buttons: claim.buttons });
+  check('A9 点「领题 prompt」打开抽屉并给出该题专用 prompt',
+    claim.open === true && !!claim.id
+      && claim.text.includes('https://arxiv.org/abs/' + claim.id)
+      && claim.text.includes('desk.py claim ' + claim.id)
+      && claim.text.includes('desk.py formalise ' + claim.id)
+      && claim.text.includes('prompt/lean-zh.md'),
+    { id: claim.id, open: claim.open, head: (claim.text || '').slice(0, 140) });
+  check('A10 领题抽屉里的「复制」指向 prompt 本体', claim.copyTarget === true, claim.copyTarget);
+  await evaluate('(() => { window.DESK.closeDrawer(); return true; })()');
 }
 
 async function suiteResults() {
@@ -517,6 +591,9 @@ async function suiteResults() {
   const first = await evaluate(RESULTS_DATA);
   check('B1 results 首屏 #res .prow 数量为 20', first.rows === 20, first.rows);
   check('B2 results 分页显示第 1 页', first.info.startsWith('第 1 /'), first.info);
+  await waitFonts();
+  const fit = await evaluate(BADGE_FIT);
+  check('B9 结果页徽标文字不超出徽标底色（不裁字）', fit.bad.length === 0 && fit.checked >= 20, fit);
   check('G7 results #drawer.lightDismiss === true', first.lightDismiss === true, first.lightDismiss);
   const initialTotal = parseTotal(first.info);
 
@@ -585,6 +662,9 @@ async function suiteJoin(directionIds) {
   const keys = d.values.map(v => v.key).sort();
   check('F3 join [data-open] 覆盖六个方向', keys.join(',') === directionIds.slice().sort().join(','), keys);
   check('G6 join #drawer.lightDismiss === true', d.lightDismiss === true, d.lightDismiss);
+
+  const wiring = await evaluate(COPY_WIRING);
+  check('F4 join 7 个复制按钮都指向存在的 prompt', wiring.count === 7 && wiring.broken.length === 0, wiring);
 }
 
 /* ── 清理 ───────────────────────────────────────────────── */

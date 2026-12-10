@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html"]
-VERSION = "28"
+VERSION = "29"
 errors, warns = [], []
 
 
@@ -96,6 +96,10 @@ for name in PAGES:
             errors.append(f"{name}: {ref} 版本号不是 v={VERSION}")
         if ref.split("?")[0].endswith((".css", ".js")) and "v=" not in ref:
             errors.append(f"{name}: {ref} 缺少版本号")
+
+    for sel in re.findall(r'data-copy="([^"]+)"', raw):
+        if re.fullmatch(r"#[A-Za-z][\w-]*", sel) and sel[1:] not in p.ids:
+            errors.append(f"{name}: data-copy={sel!r} 指向不存在的 id")
 
     for tag in re.findall(r"<(?:script|link)\b[^>]*>", raw):
         if "cdnjs.cloudflare.com" not in tag:
