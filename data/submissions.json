@@ -15746,7 +15746,7 @@
   "user": "zhangsan706",
   "issue": 760,
   "at": "2026-12-10T06:54:56Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 2 处实质性错误（均在 Section 5 的 t=1, m=12 情形）、1 处轻微错误与 1 处引用笔误：1) Theorem 5.2 在 t=1 (m=12, n=4097) 给出第 5 大陪集首 delta_5=653，实际上 653 根本不是陪集首（653*2^5 ≡ 411 mod 4097），真实第 5 大陪集首为 685（且 661, 683, 685 均在 (653, 691) 内）；2) 受 Theorem 5.2 传导，Theorem 5.4(1)-(2) 在 t=1, i=4 (655<=delta<=685) 共 16 个奇数 delta 上维数全部错误（如 delta=655 时真实维数为 153/152 而非 81/80）；3) Example 2 (及 Remark 2、Lemma 4.3 证明) 在 IA 2 展开中漏掉因子 3，导致 t=8 时 J_10, J_15 数值错误（轻微）；4) Section 2 引用的 Lemma 2.4(1) 中 C(n,q,delta+1,0) 维数公式漏写 -1 笔误。Section 3 (Theorem ",
   "n": 10,
   "fails": 4,
@@ -15823,14 +15823,26 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma 2.4(1)",
-   "Example 2",
-   "Theorem 5.2",
-   "Theorem 5.4"
+  "confirmed": [
+   {
+    "label": "Lemma 2.4(1)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Example 2",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 5.2",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 5.4",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 2,
+  "unconfirmed": []
  },
  {
   "paper": "1512.01565",
@@ -16075,7 +16087,68 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1803.02731",
+  "user": "gengmj",
+  "issue": 771,
+  "at": "2026-12-10T07:01:34Z",
+  "status": "accepted",
+  "summary": "发现 Lemma 2.4(1) 第二个维数式存在下标笔误；Theorem 5.2 的 t=1 第五大陪集首领也有差值笔误，并将 Theorem 5.4 的对应维数区间扩展到了错误范围。Example 2 的递推区间与数值均通过枚举核对。",
+  "n": 4,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 2.4(1)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 2.4(1) second dimension formula disagrees with defining-set enumeration",
+    "agrees": true
+   },
+   {
+    "label": "Example 2",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Example 2 interval differs from the stated recursive partition",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.2",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail claimed fifth coset leader is not the fifth largest",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.4",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail stated parameter interval gives an incorrect dimension",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 2.4(1)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Example 2",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 5.2",
+    "severity": "笔误"
+   },
+   {
+    "label": "Theorem 5.4",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 2
  }
 ]
