@@ -1,5 +1,6 @@
 """生成「审计先驱者」徽章 badges/pioneer.svg：python3 tools/badge_pioneer.py"""
 import math
+from pathlib import Path
 W, H = 320, 360
 cx, cy = 160, 168
 
@@ -106,4 +107,4 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
   </g>
 </svg>
 '''
-open('__import__('pathlib').Path(__file__).resolve().parents[1] / 'badges' / 'pioneer.svg'', 'w').write(svg)
+(Path(__file__).resolve().parents[1] / 'badges' / 'pioneer.svg').write_text(svg, encoding='utf-8')
