@@ -8509,7 +8509,7 @@
   "user": "ff66ccff",
   "issue": 359,
   "at": "2026-12-10T02:03:59Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "8 claims: pass 5 (Theorem main/main2+Table1, chemical equations, polyomino Zagreb+L/Z specials, starlike, M(T_n)); fail 3 (Proposition prp:xxx for all alpha in Z misses i+j+alpha>0 for Sx integral, light, alpha=-5 on C4; general M(B_n) display omits m24 and m33 terms, typo; M(G_n) wrong only at defined base case n=1, light, holds n>=2).",
   "n": 8,
   "fails": 3,
@@ -8572,13 +8572,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Proposition prp:xxx and Table 2, as stated (alpha in Z)",
-   "Polyomino chains: general M(B_n) displayed formula",
-   "Triangulenes: M(G_n) formula (mu coefficients)"
+  "confirmed": [
+   {
+    "label": "Proposition prp:xxx and Table 2, as stated (alpha in Z)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Polyomino chains: general M(B_n) displayed formula",
+    "severity": "笔误"
+   },
+   {
+    "label": "Triangulenes: M(G_n) formula (mu coefficients)",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1302.0378",
@@ -9833,5 +9842,90 @@
    "Table 1: denominator-degree distribution and Average d rows (n=1..7)"
   ],
   "points": 1
+ },
+ {
+  "paper": "1407.1592",
+  "user": "ZXHYCZX",
+  "issue": 428,
+  "at": "2026-12-10T03:07:06Z",
+  "status": "accepted",
+  "summary": "审计确认 3 处问题：(1) Proposition prp:xxx 对一般 alpha in Z 在 d_u+d_v+alpha <= 0 时积分算子 S_x 发散（实质性，且有 ',t>=1' 笔误）；(2) 多联骨牌链一般公式 M(B_n;x,y) 漏写了 (a+2b)x^2 y^4 与 (3n-6r+a+3b+1)x^3 y^3 两项（笔误）；(3) 辅助三角烯 M(G_n;x,y) 公式在 n=1 时失效并给出负系数 -2x^4 y^4（轻微，n>=2 及 M(T_n) 对所有 n>=1 均成立）。",
+  "n": 8,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 2.1 (thm:main)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 5 graphs x 5 symmetric polynomials matched",
+    "agrees": true
+   },
+   {
+    "label": "Table 1 (Standard degree-based indices)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 6 Table 1 indices matched on 4 graphs",
+    "agrees": true
+   },
+   {
+    "label": "Proposition prp:xxx and Table 2, as stated (alpha in Z)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail C3 with r=1,s=1,k=1,alpha=-5: direct I(C3)=-12, Q_-5 J D_x D_y M=12*x^-1*y^0, S_x diverges at t=0 (exponent <= 0); K2 AZI S_x diverges=True",
+    "agrees": true
+   },
+   {
+    "label": "Polyomino chains: general M(B_n) displayed formula",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail B(11;6;3,4,2,2,3,2): true |E|=34, paper formula |E|=24, missing=5*x^2*y^4 + 5*x^3*y^3",
+    "agrees": true
+   },
+   {
+    "label": "Polyomino chains: Zagreb indices, L_n, and Z_n",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Zagreb formulas for B_n, M(L_n), M(Z_n), and Zagreb of Z_n all matched",
+    "agrees": true
+   },
+   {
+    "label": "Starlike trees: M(S(k_1,...,k_n)) and Zagreb indices",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 6 starlike trees matched M-polynomial and Zagreb indices",
+    "agrees": true
+   },
+   {
+    "label": "Triangulenes: M(G_n) formula (mu coefficients)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail n=1: true M(G_1)=3*x^2*y^2, paper formula=1*x^2*y^2 + 4*x^2*y^4 + -2*x^4*y^4 (passes for n=2..5)",
+    "agrees": true
+   },
+   {
+    "label": "Triangulenes: M(T_n) formula",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass M(T_n) matched for n=1..5",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proposition prp:xxx and Table 2, as stated (alpha in Z)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Polyomino chains: general M(B_n) displayed formula",
+    "severity": "笔误"
+   },
+   {
+    "label": "Triangulenes: M(G_n) formula (mu coefficients)",
+    "severity": "轻微"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 9
  }
 ]
