@@ -25051,7 +25051,7 @@
   "user": "wanghaoyu-hue",
   "issue": 1440,
   "at": "2026-12-10T11:56:52Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "引理 3.1 定义的局部因子可大于 1，且其印出形式的无穷积可为零。另发现引理 2.4 展开的积分和定理 1.1 证明的高度换算有误。二至四次的七个规定根数见证通过精确判别式、不可约性和实根数核验。",
   "n": 6,
   "fails": 3,
@@ -25100,13 +25100,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "PDF 第 2、5 页，式 (1.2) 及引理 2.4 的积分",
-   "PDF 第 7–8 页，引理 3.1 的局部密度 a(p)",
-   "PDF 第 6–7 页，定理 1.1 证明的参数尺度"
+  "confirmed": [
+   {
+    "label": "PDF 第 2、5 页，式 (1.2) 及引理 2.4 的积分",
+    "severity": "笔误"
+   },
+   {
+    "label": "PDF 第 7–8 页，引理 3.1 的局部密度 a(p)",
+    "severity": "笔误"
+   },
+   {
+    "label": "PDF 第 6–7 页，定理 1.1 证明的参数尺度",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 2,
+  "unconfirmed": []
  },
  {
   "paper": "1406.6738",
@@ -25423,5 +25432,62 @@
   "confirmed": [],
   "waiting": [],
   "points": 1
+ },
+ {
+  "paper": "1103.5728",
+  "user": "qyssz",
+  "issue": 1455,
+  "at": "2026-12-10T12:18:43Z",
+  "status": "accepted",
+  "summary": "论文 arXiv:1103.5728 (v2) 的 3 项交叉复核目标全部确认存在问题：(1) 引理 3.1（line 360）局部密度 a(p) 将分母 p^2(p^2-1) 错写为 p^2(p-1)^2（且条件写为 gcd(x,y)=1），导致 p=3 时 a(3)>1 且无穷乘积 ∏_p a(p) 发散或趋于 0（实质性）；(2) 定理 1.1 证明（line 337）误写 q ≤ N^{1/(n-1)}（实际 |Δ| ~ q^{n(n-1)}，应取 q ≤ c' N^{1/(n(n-1))}，属轻微错误）；(3) 引理 2.4 证明（line 260）积分上下限颠倒且漏首项系数 n（属笔误）。",
+  "n": 4,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "PDF 第 2、5 页，式 (1.2) 及引理 2.4 的积分",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 2.4 line 260 at n=4, a=(0,1,2): LHS P(a_3)-P(a_2)=-1, paper integral RHS=1/4 (ratio -1/n=-1/4; limits reversed and factor n dropped)",
+    "agrees": true
+   },
+   {
+    "label": "PDF 第 7–8 页，引理 3.1 的局部密度 a(p)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Lemma 3.1 line 360 at A(x,y)=x+y, n=2, p=3: paper a(3)=41/36 (1.1389>1, literal gcd) or 11/6 (1.8333>1, gcd mod p), true density=11/12 (0.9167)",
+    "agrees": true
+   },
+   {
+    "label": "PDF 第 6–7 页，定理 1.1 证明的参数尺度",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail n=3, A=(0,1), B=1/4, N=1000, q=floor(N^(1/2))=31: |Delta_{a,b}|=1497662461.69 >> N=1000 (scales as q^6 ~ N^3; proof needs q <= c N^(1/(n(n-1))))",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (1.2) and line 115 resultant discriminant formula",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Eq. (1.2) and line 115 resultant discriminant formula verified on 48 cubic instances",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "PDF 第 2、5 页，式 (1.2) 及引理 2.4 的积分",
+    "severity": "笔误"
+   },
+   {
+    "label": "PDF 第 7–8 页，引理 3.1 的局部密度 a(p)",
+    "severity": "笔误"
+   },
+   {
+    "label": "PDF 第 6–7 页，定理 1.1 证明的参数尺度",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 2
  }
 ]
