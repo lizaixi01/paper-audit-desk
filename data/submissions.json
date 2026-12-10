@@ -21492,14 +21492,24 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
+  "confirmed": [
+   {
+    "label": "Fact 1, every shortest path",
+    "severity": "轻微"
+   },
+   {
+    "label": "Lemma 1, equality in d+floor((b−1)/n) ≤ 2^ell",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 3, H(r) column indices",
+    "severity": "笔误"
+   }
+  ],
   "waiting": [
-   "Fact 1, every shortest path",
-   "Lemma 1, equality in d+floor((b−1)/n) ≤ 2^ell",
-   "Section 3, H(r) column indices",
    "Proof of Theorem 5, HP(3) state count"
   ],
-  "points": 1
+  "points": 3
  },
  {
   "paper": "1402.5734",
@@ -22614,5 +22624,62 @@
    "Concluding Remarks restatement with binom{n}{k}, lines 973-980 (cf. Theorem rel)"
   ],
   "points": 1
+ },
+ {
+  "paper": "1909.08285",
+  "user": "ZXHYCZX",
+  "issue": 1118,
+  "at": "2026-12-10T10:39:16Z",
+  "status": "accepted",
+  "summary": "Fact 1（every shortest path 应为存在性，轻微）、Lemma 1（d+floor((b-1)/n)=2^ell 等号在 ell=1,n=2,d=1,b=3 时对 S^3 失败，实质性）和 Section 3 的 H_{r,i} 下标（笔误）均存在问题；Theorem 5 证明中 H_P(3) 的 6-packing 染色数 8336 验证完全正确。",
+  "n": 4,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Fact 1, every shortest path",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail S^2 u=(1,2), v=(0,2): dist=3, shortest path [(1, 2), (2, 1), (2, 0), (0, 2)] avoids (0,1) and (1,0)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 1, equality in d+floor((b−1)/n) ≤ 2^ell",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail ell=1,k=3,n=2,d=1,b=3: T^1 has (2,1)-packing 3-coloring with 1+floor(2/2)=2<=2^1, but S^3 has none",
+    "agrees": true
+   },
+   {
+    "label": "Section 3, H(r) column indices",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail r=3: printed H_{r,i} covers indices [0, 1, 2, 3], missing [4, 5]",
+    "agrees": true
+   },
+   {
+    "label": "Proof of Theorem 5, HP(3) state count",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass |V(D)| = 8336 matches paper 8336",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Fact 1, every shortest path",
+    "severity": "轻微"
+   },
+   {
+    "label": "Lemma 1, equality in d+floor((b−1)/n) ≤ 2^ell",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 3, H(r) column indices",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [],
+  "points": 3
  }
 ]
