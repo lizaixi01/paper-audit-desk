@@ -115,6 +115,97 @@
      "why": "定理 2.32 是 v3 新增结论，分类维数至多二的不可约簇之双有理自同构群何时为 Jordan 群，涉及双有理等价、曲线曲面分类及椭圆曲线纤维丛；无法由当前可用 Lean 库忠实形式化。"
     }
    ]
+  },
+  "A1503": {
+   "id": "A1503",
+   "paper": "1001.3587",
+   "user": "gengmj",
+   "issue": 1503,
+   "at": "2026-12-10T12:51:44Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Section 5, cyclic reduction convention before Lemma 5.1",
+     "why": "原文声称任意 RAAG 元素有唯一的循环约化共轭元素（按群元素而非 shuffle 等价类理解）。这是错误断言：Example 2.1 的两个不相邻顶点 x₀、x₂ 生成自由子群，g=x₀x₂ 与 h=x₂x₀ 是不同的循环约化元素，且 x₀⁻¹ g x₀=h。claim_1 只形式化共轭恒等式机制，没有形式化该 RAAG 反例所需的循环约化定义。",
+     "original": "For any g∈AΓ, there exists a unique cyclically reduced element conjugate to g, which we denote by ḡ."
+    },
+    {
+     "label": "Section 2, Lemma 2.2",
+     "why": "需要定义 CAT(0) 立方复形中的墙、强分离和桥；当前文件没有相应几何对象模型。"
+    },
+    {
+     "label": "Section 2, Lemma 2.3",
+     "why": "结论依赖墙距离与测地距离的拟等距常数、桥及球包含关系，不能在本题的 RAAG 几何编码缺失时忠实陈述。"
+    },
+    {
+     "label": "Section 2, Theorem 2.5",
+     "why": "需要无穷墙序列、强分离、双向测地线和超线性发散的完整定义及其量词控制。"
+    },
+    {
+     "label": "Section 3, Lemma 3.1",
+     "why": "墙相交判据使用 RAAG 顶点链接子群与乘积集合；本题没有这些对象的 Lean 表示。"
+    },
+    {
+     "label": "Section 3, Lemma 3.2",
+     "why": "需要 join 子图、双向测地线尾部以及周期测地线等定义，无法从现有 Mathlib 群结构直接表达。"
+    },
+    {
+     "label": "Section 3, Lemma 3.3",
+     "why": "分离长度和 join 长度均依赖墙序列及 RAAG join 子群分解；不以未定义符号伪造形式化。"
+    },
+    {
+     "label": "Section 4, Proposition 4.2",
+     "why": "这是引用的渐近锥切点与发散判据，涉及非主超滤子、代表序列和缩放极限；本文件没有这些构造。"
+    },
+    {
+     "label": "Section 4, Proposition 4.3",
+     "why": "这是引用的群宽性判据，需形式化渐近锥、群发散函数及线性增长的比较约定。"
+    },
+    {
+     "label": "Section 4, Theorem 4.4",
+     "why": "主定理等价刻画连通定义图的 RAAG 双向测地线线性发散与有限 join 长度；相关图、几何和渐近定义均未编码。"
+    },
+    {
+     "label": "Section 4, Lemma 4.5",
+     "why": "需要渐近锥中的内点、分离点、邻域及有限 join 长度定义，现有文件无法忠实表示。"
+    },
+    {
+     "label": "Section 4, Theorem 4.6",
+     "why": "分类定理涉及渐近锥中点对不被切点分离与任意近点对有限 join 长度的等价；需完整的渐近锥及 join-length 体系。"
+    },
+    {
+     "label": "Section 4, Corollary 4.7",
+     "why": "RAAG 宽性当且仅当定义图为非平凡 join，依赖 Theorem 4.4–4.6 所需的未编码概念。"
+    },
+    {
+     "label": "Section 5, Lemma 5.1",
+     "why": "中心化子判据依赖 RAAG 支撑、循环约化和 join 子群；其中循环约化唯一性前置陈述另已列为错误项。"
+    },
+    {
+     "label": "Section 5, Theorem 5.2",
+     "why": "需形式化有限生成非循环子群、共轭 join 子群、rank-one 等距作用以及齐次拟同态空间的无限维性。"
+    },
+    {
+     "label": "Section 5, Corollary 5.3",
+     "why": "涉及高秩半单 Lie 群、不可约格及其到任意 RAAG 的同态；当前 Mathlib/本题文件中没有相应对象建模。"
+    },
+    {
+     "label": "Section 5, Corollary 5.4",
+     "why": "除依赖未编码的群发散增长、rank-one 测地线和代数厚度定义外，按文中非平凡 join 的定义该结论还有单点反例：单顶点图连通但不是非平凡 join，其 RAAG 为 Z，发散是线性的而非二次。因此此处记录为未经形式化且存在边界反例，不能把原文无条件结论当作已核实。"
+    },
+    {
+     "label": "Abstract, quasimorphism application",
+     "why": "v2 声称只要定义图不分解为 join，RAAG 就有无限维非平凡拟同态空间；单顶点图满足该图条件但其 RAAG 为 Z，商空间为零。Springer 期刊摘要改写成每个非阿贝尔子群都有无限维空间，排除了循环群这一边界情形。"
+    },
+    {
+     "label": "Introduction, algebraic thickness and tree-grading conclusions",
+     "why": "这些是由引用结果及主定理推出的背景性结论，分别需要代数厚度、渐近锥 pieces 和树分层结构的形式化定义。"
+    },
+    {
+     "label": "Journal version and errata cross-check",
+     "why": "arXiv 页面列出的最新版本仍为 v2，修订说明为补充参考文献；已检查 Springer 的 Math. Ann. 352 (2012), 339–356 公开页面及 Crossref 记录，未发现独立勘误记录或 Crossref relation。期刊公开摘要与 v2 摘要在拟同态结论上有上述实质性措辞差异；全文付费墙不可读，故没有据摘要推断正文修订细节。"
+    }
+   ]
   }
  },
  "claims": {
@@ -182,6 +273,20 @@
    "label": "Koras–Russell cubic example, Section 1.2, displayed G_m action preserves the cubic equation",
    "original": "For the cubic x1 + x1^2*x2 + x3^2 + x4^3 = 0 and weights (6, -6, 3, 2), the action t·(x1,x2,x3,x4) = (t^6*x1,t^-6*x2,t^3*x3,t^2*x4) preserves the hypersurface.",
    "plain": "按论文给每个坐标的权重缩放，方程左边整体只乘上 t 的六次方，所以零点仍然是零点。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1503.claim_1": {
+   "id": "A1503.claim_1",
+   "form": "A1503",
+   "paper": "1001.3587",
+   "user": "gengmj",
+   "label": "Section 5 counterexample mechanism for the cyclic-reduction uniqueness sentence",
+   "original": "In any non-abelian group there are distinct conjugate elements of the form ab and ba, since a⁻¹(ab)a = ba for a non-commuting pair a,b.",
+   "plain": "只要群裡有一对不交换的元素，把它们按 ab 与 ba 两种顺序相乘，所得元素不同但互为共轭。这是正文循环约化唯一性断言所给反例的群论核心；这里没有声称两者的循环约化性质已在 Lean 中编码。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
