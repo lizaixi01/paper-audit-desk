@@ -1,0 +1,94 @@
+# 论文审计台 4 页重构：技术规格
+
+Status: approved (2026-12-10)
+
+## 1. 目标与边界
+
+交付：`index.html` / `findings.html` / `results.html` / `community.html` 四个静态页；共享 `site-core.js`；Web Awesome 3.16 本地 vendor 与主题层；`?paper=` 深链；移动端 `details.f>summary` 修复；旧 WebView 纯色兜底。
+
+不做：数据管道/JSON 结构改动、每篇论文静态页/SEO 生成、后端与机器人、账号、全站搜索、运行时 Web Awesome CDN、CI 中跑 Node 构建。
+
+## 2. 开源选型结论
+
+| 候选 | 能力 | 活跃度/协议 | 体积（实测） | 结论 |
+|---|---|---|---|---|
+| Web Awesome 3.16 | 70 个 Web Components，含 drawer/tabs/toast/input/badge | 2026 活跃，MIT 核心 | 10 个实际用到组件 236KB / 58KB gzip | **采用**，本地 vendor |
+| Bootstrap 5.3.8 | 组件全，无构建 | 成熟，MIT | CSS 232KB + JS 80KB | 备选；默认外观与纸感冲突更大 |
+| Shoelace 2 | Web Components | 已停止（2.20.1） | — | 不采用 |
+| Element Plus | 后台组件 | 活跃，MIT | ~300KB gzip + Vue | 不采用（审美/框架约束） |
+| esbuild 0.28 | ESM/CSS 打包 | 活跃，MIT | devDependency | **采用**，仅生成 vendor |
+| marked 12 / KaTeX 0.16 | Markdown/公式 | 现有依赖 | 现有 | **复用**，不改 |
+
+安全：只装 `@awesome.me/webawesome` 官方 scope；Web Awesome 无 postinstall；esbuild 的 postinstall 只装平台二进制。vendor 产物入库，运行时不依赖 npm。
+
+## 3. 模块依赖表与共享文件
+
+功能需求：FR-1 页面骨架/导航/主题；FR-2 首页；FR-3 问题与证据；FR-4 结果与定理库/深链；FR-5 社区；FR-6 vendor 与设计 token；FR-7 响应式与移动端修复。
+
+设计模块与独占文件：
+
+| DP | 独占文件 |
+|---|---|
+| DP-1 vendor/theme | `vendor/webawesome.js`、`vendor/webawesome.css`、`tools/build_vendor.mjs`、`package.json`、`site.css` |
+| DP-2 core | `site-core.js` |
+| DP-3 home | `index.html`、`page-index.js` |
+| DP-4 findings | `findings.html`、`page-findings.js` |
+| DP-5 results | `results.html`、`page-results.js` |
+| DP-6 community | `community.html`、`page-community.js` |
+
+依赖表（行 FR，列 DP；X 表示影响，0 表示不影响）：
+
+| FR \ DP | DP-1 | DP-2 | DP-3 | DP-4 | DP-5 | DP-6 |
+|---|---|---|---|---|---|---|
+| FR-1 骨架/导航 | X | X | 0 | 0 | 0 | 0 |
+| FR-2 首页 | 0 | X | X | 0 | 0 | 0 |
+| FR-3 问题页 | 0 | X | 0 | X | 0 | 0 |
+| FR-4 结果页 | 0 | X | 0 | 0 | X | 0 |
+| FR-5 社区 | 0 | X | 0 | 0 | 0 | X |
+| FR-6 vendor/token | X | 0 | 0 | 0 | 0 | 0 |
+| FR-7 响应式修复 | X | 0 | 0 | X | X | X |
+
+右上角为 0，可先锁定 DP-1/DP-2 接口，再并行 DP-3..6。
+
+共享文件（不可并行修改）：`site.css`、`site-core.js`、4 份导航/页脚标记、`?v=` 版本号、`package.json`。
+
+推荐顺序：DP-1 → DP-2 → DP-3/4/5/6 → FR-7 回归。
+
+## 4. 核心接口与异常边界
+
+全局命名空间 `window.DESK`（经典脚本，避免业务代码 ESM 化）：
+
+```js
+DESK.load(names)            // Promise<Record<string, any|null>>，单文件失败返回 null，不 reject
+DESK.ctx                    // { overview, directions, tasks, papers, claims, submissions, findings, leanQueue, leaderboard }
+DESK.mount()                // 主题、导航 active、drawer 深链、点击委托
+DESK.openDrawer({title, html})
+DESK.closeDrawer()
+DESK.openPaper(id, {updateUrl})   // 有 submissions 才渲染参与者记录
+DESK.toast(text)            // wa-toast.create({title:text, duration:2000})
+DESK.copy(text, msg)
+DESK.tex(el)
+DESK.esc / DESK.avatar / DESK.ago / DESK.bountyOf / DESK.promptFor / DESK.auditPrompt
+```
+
+页面脚本约定：`<body data-page="index|findings|results|community">`，每页 IIFE 调用 `DESK.load` + `DESK.mount`，导出无。
+
+异常规则：数据失败 → 页首错误条 + 重试（重新 load）；报告 404 → “暂无报告”；clipboard 失败 → 手动复制 drawer；深链 id 不存在 → drawer 显示“找不到这篇论文”并清 URL。
+
+## 5. 测试入口与验证命令
+
+```bash
+python3 -m http.server 8765   # 打开 http://127.0.0.1:8765/index.html
+python3 tools/check_site.py   # 静态链接/资源/版本号/无运行时 CDN 检查
+```
+
+人工验证矩阵：AC 1–16（design.md），重点：首页两次视口高度、findings 375px 行高、`?paper=` 前进后退、结果页 50 行分页、断网 vendor、深色主题、旧 WebView 纯色兜底（DevTools 关闭 color-mix 不可模拟，用 `@supports` 单元页验证）。
+
+## 6. 实现记录与偏差（2026-12-10）
+
+- 实测：首页桌面 1847px / 手机 3787px（2.1 / 4.5 屏）；findings 手机 2414px（2.9 屏），确认条目 70px、线索条目 ≤120px；结果页桌面 2754px，首屏 50 行；社区 2325px。
+- 首页「查看全部赏金」改为抽屉列全部待领，不跳结果页（结果页是已审档案）。
+- 待核实线索按论文分组，首屏 10 组 +「显示更多 10 组」，避免 178 条平铺。
+- 多段进度条与复制提示词保留自定义：前者单一 progress bar 表达不了三段，后者提示词异步取回。
+- 结果页额外加载 `directions.json`（1KB）用于返回方向链接；首页/社区保留 KaTeX 渲染标题公式。
+- `vendor/webawesome.js` 只打实际用到的 10 个组件：236KB min / 58KB gzip；`vendor/webawesome.css` 55KB / 7.7KB gzip。

@@ -1,109 +1,73 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh" class="wa-cloak">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>论文审计台</title>
-<meta name="description" content="带上你的 AI 助手，领一篇数学论文，找出算错的结论。">
+<title>论文审计台 · 带上 AI 助手，领一篇论文</title>
+<meta name="description" content="AI 数学论文审计的入口：选一个方向，领一篇论文，把审计提示词交给任何 AI，再把结果贴回来。">
+<script>try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';if(d)document.documentElement.classList.add('wa-dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="site.css?v=13">
+<link rel="stylesheet" href="vendor/webawesome.css?v=14">
+<link rel="stylesheet" href="site.css?v=14">
 <link rel="icon" href="icon.svg">
 </head>
-<body>
-<header class="masthead">
- <div class="shell">
-  <a class="brand" href="#top"><img src="icon.svg" alt="" width="30" height="30">论文审计台</a>
-  <div class="tools">
-   <button class="btn ghost" type="button" data-cmd="832636034" title="点击复制群号">QQ 群 832636034</button>
-   <a class="btn ghost" href="join-zh.txt">参与说明</a>
-   <a class="icon-btn" id="gh-link" href="#" aria-label="GitHub 仓库"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
-   <button class="icon-btn" id="theme" type="button" aria-label="切换深浅色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<body data-page="index">
+ <a class="skip" href="#main">跳到主内容</a>
+ <header class="masthead">
+  <div class="shell topbar">
+   <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">论文审计台</a>
+   <nav class="nav" aria-label="主导航">
+    <a href="index.html" data-nav="index">领取论文</a>
+    <a href="findings.html" data-nav="findings">问题与证据</a>
+    <a href="results.html" data-nav="results">审计结果</a>
+    <a href="community.html" data-nav="community">社区</a>
+   </nav>
+   <div class="tools">
+    <button class="btn ghost" type="button" data-cmd="832636034" title="点击复制群号">QQ 群 832636034</button>
+    <a class="btn ghost" href="join-zh.txt">参与说明</a>
+    <a class="icon-btn" id="gh-link" href="https://github.com/lizaixi01/paper-audit-desk" aria-label="GitHub 仓库"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换深浅色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+   </div>
   </div>
- </div>
-</header>
+ </header>
+ <main id="main" class="shell" tabindex="-1">
+  <section class="hero">
+   <h1>带上你的 AI 助手<br>找出论文里算错的结论</h1>
+   <p class="lede">AI 数学论文审计的入口。选一个方向 → 领一篇论文 → 把审计提示词交给任何 AI → 把它的结果贴回来。只需要一个 GitHub 账号。<br>交流群（QQ）：<button class="linkbtn qq" type="button" data-cmd="832636034" title="点击复制群号">832636034</button></p>
+   <div class="pool" aria-label="审计池进度">
+    <div class="pool-bar" id="pool-bar"></div>
+    <div class="pool-legend" id="pool-legend"></div>
+   </div>
+   <div class="kpis" id="kpis"></div>
+  </section>
 
-<main id="top" class="shell">
- <section class="hero">
-  <h1>带上你的 AI 助手<br>找出论文里算错的结论</h1>
-  <p class="lede">AI 数学论文审计的入口。选一个方向 → 领一篇论文 → 把审计提示词交给任何 AI → 把它的结果贴回来。只需要一个 GitHub 账号。<br>交流群（QQ）：<button class="linkbtn qq" type="button" data-cmd="832636034" title="点击复制群号">832636034</button></p>
-  <div class="pool" aria-label="审计池进度">
-   <div class="pool-bar" id="pool-bar"></div>
-   <div class="pool-legend" id="pool-legend"></div>
-  </div>
-  <div class="kpis" id="kpis"></div>
- </section>
+  <section class="block" aria-labelledby="dir-title">
+   <div class="head"><h2 id="dir-title">选一个方向</h2><span class="hint">每个方向的进度：<i class="sw done"></i>已审 <i class="sw doing"></i>进行中 <i class="sw todo"></i>待领</span></div>
+   <div class="dirs wa-grid" id="dirs" style="--min-column-size:340px"><wa-skeleton effect="sheen" style="height:200px"></wa-skeleton><wa-skeleton effect="sheen" style="height:200px"></wa-skeleton><wa-skeleton effect="sheen" style="height:200px"></wa-skeleton></div>
+  </section>
 
- <section class="block" aria-labelledby="dir-title">
-  <div class="head"><h2 id="dir-title">选一个方向</h2><span class="hint">每个方向的进度：<i class="sw done"></i>已审 <i class="sw doing"></i>进行中 <i class="sw todo"></i>待领</span></div>
-  <div class="dirs" id="dirs"></div>
- </section>
+  <section class="block" aria-labelledby="bounty-title">
+   <div class="head"><h2 id="bounty-title">赏金榜 · 先审知名论文</h2><div class="head-actions"><span class="hint">按引用数排的待领论文 · 引用 ≥100 两人一致的问题 ×3 分，≥50 ×2 分</span><button class="btn" type="button" id="bounty-all">查看全部</button></div></div>
+   <div class="plist bounty" id="bounty"><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton></div>
+  </section>
 
- <section class="block" aria-labelledby="bounty-title">
-  <div class="head"><h2 id="bounty-title">赏金榜 · 先审知名论文</h2><div class="head-actions"><span class="hint">按引用数排的待领论文 · 引用 ≥100 两人一致的问题 ×3 分，≥50 ×2 分</span><button class="btn" type="button" id="bounty-all">查看全部</button></div></div>
-  <div class="plist bounty" id="bounty"></div>
- </section>
-
- <section class="block" aria-labelledby="now-title">
-  <div class="head"><h2 id="now-title">现在谁在做什么</h2><div class="head-actions"><span class="hint">正在审计 · 领取 24 小时内有效</span><button class="btn" type="button" id="now-all">查看全部</button></div></div>
-  <div id="now"></div>
- </section>
-
- <section class="block" aria-labelledby="found-title">
-  <div class="head"><h2 id="found-title">Lean 确认的问题</h2><span class="hint" id="found-hint">点一条展开</span></div>
-  <p class="sub">这里只放经 Lean 证伪的问题（<a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md" target="_blank">审计标准</a> L2 级）。它们都还没有人工逐条核实、也还没有联系作者，不是最终结论；作者或读者有异议，请<a id="dispute" href="#" target="_blank" rel="noopener">开 issue 提出</a>。</p>
-  <div class="found" id="found"></div>
- </section>
-
- <section class="block" aria-labelledby="res-title">
-  <div class="head"><h2 id="res-title">审计结果</h2><span class="hint">每篇的报告和提交记录，点论文查看</span></div>
-  <details class="more" id="peer-box">
-   <summary><span id="peer-sum">待核实的线索</span><span class="hint">参与者两人都判 fail，未经 Lean 和人工核实，不代表论文有错</span></summary>
-   <div class="found" id="peer"></div>
-  </details>
-  <details class="more" id="res-box">
-   <summary><span id="res-sum">全部审计结果</span><span class="hint">默认折叠，点开展开</span></summary>
-   <input class="search" id="res-search" type="search" placeholder="搜索论文编号、标题或用户名" aria-label="搜索审计结果">
-   <div class="tabs" id="res-tabs"></div>
-   <div class="plist" id="res"></div>
-  </details>
- </section>
-
- <section class="block" aria-labelledby="rank-title">
-  <div class="head"><h2 id="rank-title">贡献榜</h2><div class="head-actions"><span class="hint">总分 = Lean 分 + 线索分。Lean 分：形式化一篇 5、审核一篇 2、证明一条 1、Lean 确认问题一篇 30（赏金论文 ×2/×3）· 线索分：两人一致的问题实质性 10、轻微 3、笔误 1（赏金翻倍），其余复跑通过 1，推荐命中 +5</span><button class="btn" type="button" id="rank-all">查看全部</button></div></div>
-  <div id="rank"></div>
- </section>
-
- <section class="block" aria-labelledby="help-title">
-  <div class="head"><h2 id="help-title">一起来做</h2><span class="hint">不只审计，下面每一项都缺人 · 交流 QQ 群 <button class="linkbtn qq" type="button" data-cmd="832636034">832636034</button></span></div>
-  <div class="helps" id="helps"></div>
- </section>
-
- <section class="block" aria-labelledby="lib-title">
-  <div class="head"><h2 id="lib-title">定理库</h2><span class="hint">AI4math 用 Lean 证明或证伪、内核检查过的结论，可以直接复用</span></div>
-  <div class="kpis" id="lib-kpis"></div>
-  <details class="more" id="lib-box">
-   <summary><span id="lib-sum">浏览和搜索定理库</span><span class="hint">默认折叠，点开展开</span></summary>
-   <input class="search" id="lib-search" type="search" placeholder="搜索定理名、命题、说明或论文编号" aria-label="搜索定理库">
-   <div class="tabs" id="lib-tabs"></div>
-   <div class="plist" id="lib"></div>
-  </details>
- </section>
-</main>
-<footer class="footer shell">
- <span>数据更新于 <span id="updated">—</span> · 交流 QQ 群 832636034 · 尚未联系论文作者 · <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md">审计标准</a> · Apache-2.0</span>
- <span>版式参考 <a href="https://github.com/CGandGameEngineLearner/goldbach-proofs">goldbach-proofs</a> 研究台</span>
-</footer>
-
-<div class="overlay" id="overlay" hidden><div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
- <div class="drawer-head"><h3 id="drawer-title"></h3><button class="icon-btn" type="button" id="drawer-close" aria-label="关闭">✕</button></div>
- <div id="drawer-body"></div>
-</div></div>
-<div class="toast" id="toast" role="status"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-<script src="site.js?v=13"></script>
+  <section class="block" aria-labelledby="found-title">
+   <div class="head"><h2 id="found-title">最新 Lean 确认的问题</h2><a class="btn" href="findings.html">全部问题与证据</a></div>
+   <div class="found" id="found"><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton></div>
+  </section>
+ </main>
+ <footer class="footer shell">
+  <span>数据更新于 <span id="updated">—</span> · 交流 QQ 群 832636034 · 尚未联系论文作者 · <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md">审计标准</a> · Apache-2.0</span>
+  <span>版式参考 <a href="https://github.com/CGandGameEngineLearner/goldbach-proofs">goldbach-proofs</a> 研究台</span>
+ </footer>
+ <wa-toast id="toast" placement="bottom-center"></wa-toast>
+ <wa-drawer id="drawer" label="论文详情"><div id="drawer-body"></div></wa-drawer>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer></script>
+ <script type="module" src="vendor/webawesome.js?v=14"></script>
+ <script src="site-core.js?v=14" defer></script>
+ <script src="page-index.js?v=14" defer></script>
 </body>
 </html>
