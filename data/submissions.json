@@ -10594,7 +10594,7 @@
   "user": "qyssz",
   "issue": 450,
   "at": "2026-12-10T03:27:44Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现两处实质性公式错误：(1) Theorem 1.5 (charactercor) 中 M_{p^l}(f, conj(f), d) 的两个分支公式均错（p^{l-1}||d 错写为 1-1/p 而非 -1/p；p^{l+k}||d 错减去 |f(p^k)|^2/p^k 而非 |f(p^{k+1})|^2/p^{k+2}），且 M_p(F, conj(F), d) 在 |F(p^m)|<1 时错误；(2) Theorem 1.9 (Brudern) 中 a(p^k) = rho_A(p^k)/p^k - rho_A(p^{k-1})/p^{k-1} 多除了 p^k 且未除以 rho_A，导致即使对 A=B=N 也给出错误的奇异级数 sigma(1)=6/pi^2 != 1。",
   "n": 7,
   "fails": 3,
@@ -10650,13 +10650,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 1.5 (M_{p^l}(f, conj(f), d))",
-   "Theorem 1.5 (M_p(F, conj(F), d))",
-   "Theorem 1.9 (Brudern, 2008)"
+  "confirmed": [
+   {
+    "label": "Theorem 1.5 (M_{p^l}(f, conj(f), d))",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 1.5 (M_p(F, conj(F), d))",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 1.9 (Brudern, 2008)",
+    "severity": "实质性"
+   }
   ],
-  "points": 1
+  "points": 20,
+  "unconfirmed": []
  },
  {
   "paper": "1901.09228",
@@ -10694,7 +10703,57 @@
     "severity": "轻微"
    }
   ],
+  "points": 3,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1603.08453",
+  "user": "zhangsan706",
+  "issue": 456,
+  "at": "2026-12-10T03:31:37Z",
+  "status": "accepted",
+  "summary": "Theorem 1.5 的两个 Euler 因子公式与 Theorem 1.9 的 sigma 公式均错误：用最简单的测试函数（二次特征、示性函数、A=B=N）精确周期平均即可给出反例，全部为实质性 fail。",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 1.5 (M_{p^l}(f, conj(f), d))",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 1.5 M_{p^l}: 8 instances disagree for f=chi_p; p=3,d=1 gives true=-1/3 vs paper=2/3, p=3,d=3 gives true=2/3 vs paper=-1/3",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1.5 (M_p(F, conj(F), d))",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 1.5 M_p(F,Fbar,d): 5 instances disagree for F_p=1_{p not| n}; p=2,d=4 gives true=1/2 vs paper=3/4",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1.9 (Brudern, 2008)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 1.9 (Brudern): A=B=N has true sigma(n)=1 for all n, but paper formula gives p=2 factor 3/4 for odd n and sigma(1)=6/pi^2~0.6079!=1",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 1.5 (M_{p^l}(f, conj(f), d))",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 1.5 (M_p(F, conj(F), d))",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 1.9 (Brudern, 2008)",
+    "severity": "实质性"
+   }
+  ],
   "unconfirmed": [],
-  "points": 3
+  "points": 20
  }
 ]
