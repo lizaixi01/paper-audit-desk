@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html"]
-VERSION = "28"
+VERSION = "29"
 errors, warns = [], []
 
 
@@ -202,6 +202,18 @@ for f, limit in ((vendor_js, 250_000), (vendor_css, 60_000)):
 
 if (ROOT / "site.js").exists():
     warns.append("site.js 仍在仓库里，确认是否已被 site-core.js 取代")
+
+# <head> 里提前发出的数据请求要和页面脚本 D.start 的列表一致，否则预取白费
+for name in PAGES:
+    js = ROOT / f"page-{name[:-5]}.js"
+    pre = re.search(r"\}\)\((\[[^\]]*\])\);</script>", (ROOT / name).read_text(encoding="utf-8"))
+    start = re.search(r"D\.start\((\[[^\]]*\])", js.read_text(encoding="utf-8")) if js.exists() else None
+    if not pre or not start:
+        errors.append(f"{name}: 缺少 <head> 数据预取或 D.start")
+    elif json.loads(pre.group(1).replace("'", '"')) != json.loads(start.group(1).replace("'", '"')):
+        errors.append(f"{name}: <head> 预取 {pre.group(1)} 与 D.start {start.group(1)} 不一致")
+if not (ROOT / "sw.js").exists():
+    errors.append("缺少 sw.js")
 
 for w in warns:
     print("WARN", w)
