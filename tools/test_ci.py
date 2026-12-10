@@ -82,7 +82,7 @@ class Rules(unittest.TestCase):
         self.assertNotIn('r', [b['user'] for b in ci.load('leaderboard.json', [])])
         self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')), sub('b', 2, ('Theorem 1', 'fail', '实质性')))
         r = next(b for b in ci.load('leaderboard.json', []) if b['user'] == 'r')
-        self.assertEqual((r['points'], r['recommended']), (ci.RECOMMEND_POINTS, 1))
+        self.assertEqual((r['points'], r['clue_points'], r['recommended']), (0, ci.RECOMMEND_POINTS, 1))  # Python 时期的分权重 0
 
 
     def test_lean_queue_merges_both_auditors_and_reads_results(self):
@@ -180,7 +180,7 @@ class TwoTrack(unittest.TestCase):
         credits = [dict(user='a', kind='formalise', points=5), dict(user='b', kind='refute', points=60),
                    dict(user='b', kind='prove', points=3, count=3), dict(user='c', kind='bogus', points=99)]
         b = {x['user']: x for x in ci.board(subs, credits=credits)}
-        self.assertEqual((b['a']['points'], b['a']['clue_points'], b['a']['lean_points']), (15, 10, 5))
+        self.assertEqual((b['a']['points'], b['a']['clue_points'], b['a']['lean_points']), (5, 10, 5))
         self.assertEqual((b['b']['points'], b['b']['lean']), (63, {'refute': 1, 'prove': 3}))
         self.assertNotIn('c', b)
         self.assertEqual([x['user'] for x in ci.board(subs, credits=credits)], ['b', 'a'])

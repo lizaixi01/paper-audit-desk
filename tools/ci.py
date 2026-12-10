@@ -212,8 +212,8 @@ def lean_queue(subs):
 
 
 def board(subs, tasks=(), credits=None):
-    """贡献榜，分两轨：线索分（Python 审计和交叉一致，L0/L1）和 Lean 分（L2，data/lean_credits.json）。
-    总分 = 两者之和。退回的提交不上榜。"""
+    """贡献榜。总分只算 Lean 分（data/lean_credits.json）。
+    Python 时期（2026-12-10 停收）的线索分照旧算出来放在 clue_points，只作荣誉记录，权重 0；那段工作的回报是「审计先驱者」徽章。"""
     credits = load('lean_credits.json', []) if credits is None else credits
     agg = {}
     new = lambda u: agg.setdefault(u, dict(user=u, points=0, clue_points=0, lean_points=0, reviewed=0, pending=0,
@@ -230,8 +230,7 @@ def board(subs, tasks=(), credits=None):
         if s['status'] not in ('accepted', 'needs_check') or not s.get('points'):
             continue
         b = new(s['user'])
-        b['points'] += s['points']
-        b['clue_points'] += s['points']
+        b['clue_points'] += s['points']   # Python 时期的分：只作荣誉记录，权重 0，不进总分
         if s['status'] == 'accepted':
             b['reviewed'] += 1
             vals = [c['severity'] for c in s.get('confirmed') or [] if c.get('severity') in POINTS]
@@ -243,7 +242,6 @@ def board(subs, tasks=(), credits=None):
     for t in tasks:
         if t.get('added_by') and t['id'] in hit:
             b = new(t['added_by'])
-            b['points'] += RECOMMEND_POINTS
             b['clue_points'] += RECOMMEND_POINTS
             b['recommended'] += 1
     return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
@@ -561,7 +559,7 @@ STOPPED = ('Python 审计提交已于 2026-12-10 停收，审计台只收 Lean�
            '请改用 Lean 流程：开标题为 `formalise <arXiv 编号>` 的 issue，交论文结论的 Lean 形式化。'
            '提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md ，'
            '规则：https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md\n\n'
-           '停收前的提交和线索分都保留；停收前的贡献者都获得了「审计先驱者」头衔。')
+           '停收前的提交保留为历史记录，不再计分；停收前的贡献者都获得了「审计先驱者」荣誉徽章。')
 
 
 def stopped():
