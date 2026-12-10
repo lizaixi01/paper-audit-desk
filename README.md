@@ -2,7 +2,7 @@
 
 AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取一篇数学论文，按原文公式写 Python 脚本验算，找出论文本身的计算错误；也可以推荐论文、改进规则、帮忙开发和宣传。交流 QQ 群 832636034。
 
-参与审计只需要本仓库：领取、Lean 形式化与检查（CI 在断网沙箱里编译）、计分和展示都在这里，不需要安装别的项目。[AI4math](https://github.com/dabuliudi/RSI-Math) 是维护者自用的 Lean 批量体检工具，和审计台只剩两处联系：定理库由维护者用 `tools/export_library.py` 导出到 `data/library.json`；交叉一致线索的 Lean 核实（`data/lean_queue.json` → `data/lean_results.json`，见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。
+参与审计只需要本仓库：领取、Lean 形式化与检查（CI 在断网沙箱里编译）、计分和展示都在这里，不需要安装别的项目。[AI4math](https://github.com/dabuliudi/RSI-Math) 是维护者自用的 Lean 批量体检工具，和审计台只剩一处联系：定理库由维护者用 `tools/export_library.py` 导出到 `data/library.json`。交叉一致线索的 Lean 核实也走本仓库的公开流程，状态由 `data/lean.json` 自动推出（见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。
 
 - 网站：https://lizaixi01.github.io/paper-audit-desk/
 - 加入方式：[join-zh.txt](join-zh.txt)。论文按 6 个方向分组（seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学），`python3 tools/desk.py claim --topic code` 自动领该方向下一篇。

@@ -68,7 +68,13 @@ class Flow(unittest.TestCase):
         return lean_desk.state()['claims'][cid]
 
     def test_full_flow_to_lean_confirmed(self):
+        # Python 时期两人交叉一致的线索，和一条早期结果
+        lead = lambda u, i: dict(paper='2501.00001', user=u, issue=i, status='accepted', confirmed=[dict(label='Lemma 2', severity='实质性')])
+        ci.save('submissions.json', [lead('p', 1), lead('q', 2)])
+        ci.save('findings.json', [dict(paper='2401.00009', title='early', source='ai4math')])
+        lean_status = lambda: [x['lean']['status'] for x in ci.load('lean_queue.json', [])]
         self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.assertEqual(lean_status(), ['in_progress'])
         self.assertTrue((Path(self.tmp.name) / 'lean/Audit/A10.lean').exists())
         self.assertEqual(self.claim('A10.claim_2')['status'], 'pending')
         # 不能在冻结前证伪；不能审自己的
@@ -98,6 +104,11 @@ class Flow(unittest.TestCase):
         msg = self.act('refute A10.claim_2', '', 'bob', 15, cmd='maintain', comment='/checked')
         self.assertIn('进入展示厅', msg)
         self.assertTrue(self.claim('A10.claim_2')['checked'])
+        # 展示厅和线索状态都由本仓库的 Lean 流程生成，早期结果保留在后面
+        self.assertEqual(lean_status(), ['lean_confirmed'])
+        f = ci.load('findings.json', [])
+        self.assertEqual([(x['paper'], x.get('source'), x.get('ref'), x.get('issue')) for x in f],
+                         [('2501.00001', 'desk', 'A10.claim_2', 15), ('2401.00009', 'ai4math', None, None)])
         rows = lean_desk.credits(s, lambda p: 3)
         got = sorted((r['user'], r['kind'], r['points']) for r in rows)
         self.assertEqual(got, [('alice', 'formalise', 5), ('bob', 'refute', 90), ('carol', 'review', 2), ('frank', 'equiv', 2)])

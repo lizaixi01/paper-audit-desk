@@ -182,14 +182,42 @@ def refresh():
     return subs, claims
 
 
-LEAN_STATUS = {'queued', 'in_progress', 'lean_confirmed', 'claim_holds', 'formalisations_disagree',
-               'formalisation_gap', 'unformalisable', 'not_formalised'}
+def lean_confirmed(c, claims):
+    """命题已冻结并被 Lean 证伪，且另一人独立写的形式化与它被证明等价（对方那条也没作废）。claims 是 lean.json 的 claims。"""
+    if c.get('status') != 'refuted':
+        return False
+    for e in c.get('equiv', []):
+        d = claims.get(e['other'])
+        if d and d['status'] != 'retired' and d['user'].lower() != c['user'].lower():
+            return True
+    return False
 
 
-def lean_queue(subs):
+def lean_status(lead, claims):
+    """一条线索的 Lean 状态，由本仓库 Lean 流程的 data/lean.json 推出（同一论文、标签匹配的命题）：
+    queued 还没人形式化 · in_progress 已形式化，未出结论 · lean_confirmed 证伪、独立第二版等价且维护者 /checked ·
+    claim_holds 被 Lean 证明成立 · formalisations_disagree 有的版本被证明、有的被证伪。"""
+    mine = [c for c in claims.values() if c.get('paper') == lead['paper'] and c.get('status') != 'retired'
+            and any(same(a, c.get('label')) for a in lead['aliases'] or [lead['label']])]
+    if not mine:
+        return dict(status='queued')
+    names = sorted(c['id'] for c in mine)
+    proved = any(c['status'] == 'proved' for c in mine)
+    refuted = any(c['status'] == 'refuted' for c in mine)
+    done = [c for c in mine if lean_confirmed(c, claims) and c.get('checked')]
+    if proved and refuted:
+        return dict(status='formalisations_disagree', names=names)
+    if done:
+        c = done[0]
+        return dict(status='lean_confirmed', names=names, detail=c.get('plain') or c.get('original', ''),
+                    checks=dict(lean=True, python=True, version=True, human=False, author=False), at=c['checked'].get('at'))
+    return dict(status='claim_holds' if proved else 'in_progress', names=names)
+
+
+def lean_queue(subs, lean=None):
     """Lean 核实队列：每条交叉一致（两人都判 fail）的结论一项，按 (论文, 结论) 合并。
-    状态来自 AI4math 回传的 data/lean_results.json（维护者提交）；没有结果的是 queued。见 AUDIT_STANDARD.md。"""
-    results = {r['id']: r for r in load('lean_results.json', []) if isinstance(r, dict) and r.get('id')}
+    状态由本仓库的 Lean 流程（data/lean.json）推出，见 lean_status 和 AUDIT_STANDARD.md。"""
+    claims = (lean if lean is not None else load('lean.json', {})).get('claims', {})
     leads = []
     for s in subs:
         if s['status'] == 'rejected':
@@ -207,11 +235,7 @@ def lean_queue(subs):
                 lead['users'].append(s['user'])
                 lead['issues'].append(s['issue'])
     for lead in leads:
-        r = results.get(lead['id'], {})
-        lead['lean'] = {k: r[k] for k in ('status', 'checks', 'detail', 'version', 'names', 'at') if k in r}
-        lead['lean'].setdefault('status', 'queued')
-        if lead['lean']['status'] not in LEAN_STATUS:
-            lead['lean']['status'] = 'queued'
+        lead['lean'] = lean_status(lead, claims)
     order = {'实质性': 0, '轻微': 1, '笔误': 2}
     return sorted(leads, key=lambda x: (order.get(x['severity'], 3), x['paper'], x['label']))
 

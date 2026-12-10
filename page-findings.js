@@ -26,14 +26,20 @@
     findings.forEach(f => confirmedMap.set(f.paper, f));
     const leanConfirmed = queue.filter(x => x.lean && x.lean.status === 'lean_confirmed' && !confirmedMap.has(x.paper));
     const confirmed = [
-      ...findings.map(f => ({ kind: 'finding', paper: f.paper, title: f.title, text: f.text, checks: f.checks, script: f.script })),
+      ...findings.map(f => ({ kind: 'finding', paper: f.paper, title: f.title, text: f.text, checks: f.checks, script: f.script, source: f.source, ref: f.ref, issue: f.issue })),
       ...leanConfirmed.map(x => ({ kind: 'lean', paper: x.paper, title: ctx.titles[x.paper] || '', label: x.label, detail: x.lean.detail, checks: x.lean.checks, version: x.lean.version, users: x.users })),
     ];
 
     const row = f => {
       const body = f.kind === 'finding'
         ? '<p>' + D.esc(f.text || '') + '</p>' + progress(f.checks) +
-          D.links(f.paper, f.script ? '<a href="scripts/' + encodeURIComponent(f.script) + '" target="_blank" rel="noopener">验算脚本</a>' : '')
+          (f.source === 'desk'
+            ? '<p class="hint">本仓库 Lean 流程：<span class="mono">' + D.esc(f.ref || '') + '</span> 冻结后被证伪，另一份独立形式化证明等价</p>'
+            : '<p class="hint">早期结果：维护者用内部流水线做的 Lean 证伪，证明文件不在本仓库</p>') +
+          D.links(f.paper, [
+            f.script ? '<a href="scripts/' + encodeURIComponent(f.script) + '" target="_blank" rel="noopener">验算脚本</a>' : '',
+            f.issue ? '<a href="https://github.com/' + D.REPO + '/issues/' + encodeURIComponent(f.issue) + '" target="_blank" rel="noopener">证伪 #' + D.esc(f.issue) + '</a>' : '',
+          ].filter(Boolean).join(' '))
         : '<p>' + D.esc(f.detail || '') + '</p>' + progress(f.checks) +
           '<p class="hint">线索来自 ' + (f.users || []).map(u => '@' + D.esc(u)).join('、') + '（交叉一致）' + (f.version ? ' · 核对版本 ' + D.esc(f.version) : '') + '</p>' + D.links(f.paper);
       return '<details class="f" id="p-' + D.esc(f.paper) + '"><summary><span class="mono">' + D.esc(f.paper) + '</span><span>' + D.esc(f.title || '') + (f.label ? ' · ' + D.esc(f.label) : '') + '</span>' + D.tag('Lean 确认', 'danger') + '</summary><div class="body">' + body + '</div></details>';
