@@ -732,6 +732,36 @@
      "why": "给出 Veronese 型理想的 depth S/I、depth S/I^k、dstab(I) 与解析展度 l(I)，需要模深度与解析展度。"
     }
    ]
+  },
+  "A1674": {
+   "id": "A1674",
+   "paper": "1307.5279",
+   "user": "zhangsan706",
+   "issue": 1674,
+   "at": "2026-12-10T15:42:28Z",
+   "version": "v3",
+   "skipped": [
+    {
+     "label": "Theorem 1.1 (thm:main1)",
+     "why": "涉及约化纲要集合 \\tilde{S}^0_δ 与形式幂级数生成函数 H^0_δ(z) 在 u = z T(z)^{D+1} 下的有理表达，依赖大量自定义开放着色图与约化纲要结构。"
+    },
+    {
+     "label": "Theorem 1.2 (slit-domain singularity expansion & K_δ)",
+     "why": "H^0_δ(z) 在 z_0 处的裂纹域奇异展开与 Catalan 数常数 K_δ 依赖生成函数与复分析渐近展开，ILP 线性比结论已收入 claim_1。"
+    },
+    {
+     "label": "Section 3 lemmas & Theorem 2 (pro:extract, pro:degree, thm:color, lem:2-cut, lem:cyclic, lem:union, thm:core, lem:uniqueextension, lem:chainfacescount)",
+     "why": "依赖开放前图（pre-graph）、半边（half-edge）、瓜插拔与核心分解（core decomposition）及 RMT/2-边割树结构，超出 Mathlib v4.36.0 图论基础设施。"
+    },
+    {
+     "label": "Section 4–8 results (thm:scheme, lem:degsree-cheme, thm:finiteness, prop:schemebound, prop:finitdipole, lem:zerodegcomp, prop:melonic, prop:count-core, thm:count-all, lem:maxofmin, lem:whatdipole1-3, prop:whatdipole3, thm:lolly)",
+     "why": "涉及链顶点、偶极子、约化纲要及其有限性与主奇异指数计数，均构建在未收录于 Mathlib 的自定义着色前图与生成函数机制之上。"
+    },
+    {
+     "label": "Section 9 propositions (dominant scheme ILP bounds)",
+     "why": "描述约化纲要 \\tilde{G}'' 中非根零度分支与正度分支标记数到断链数的界，依赖第 4–8 节约化纲要结构。"
+    }
+   ]
   }
  },
  "claims": {
@@ -3352,6 +3382,62 @@
    "label": "Corollary 4.6",
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type satisfying (8) and $A\\subset[n]$ with $P_A\\in\\operatorname{Ass}^{\\infty}(I)$. Then the index of stability of $P_A$ is equal to $\\lceil\\frac{|A|-1}{\\sum_{i=1}^n a_i-d}\\rceil$. In particular, $\\operatorname{astab}(I)=\\lceil\\frac{n-1}{\\sum_{i=1}^n a_i-d}\\rceil$, and $\\operatorname{astab}(I)\\leq n-1$.",
    "plain": "在条件 (8) 下，忠实按原文表述 P_A ∈ Ass^∞(I) 的稳定指标公式 ceil((|A|-1)/(∑ a_i - d))、astab(I) 公式及 astab(I) ≤ n - 1（不篡改边界 |A|=1 或 n=1）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1674.claim_1": {
+   "id": "A1674.claim_1",
+   "form": "A1674",
+   "paper": "1307.5279",
+   "user": "zhangsan706",
+   "label": "Theorem 1.2 (ILP linearity factor table)",
+   "original": "${\\bf B}_{\\max}=\\max(2c_++3q-1\\mid (D-2)c_++Dq\\le\\delta;\\;c_+,q\\in\\mathbb{N})$. For fixed $D\\geq 3$: for $3\\leq D\\leq 5$, $\\max({\\bf B}_{\\max}/\\delta)=\\frac{2}{D-2}$ obtained for $\\delta=\\mathbb{N}\\cdot(D-2)$; for $D=6$, $\\max({\\bf B}_{\\max}/\\delta)=\\frac{2}{D-2}=\\frac{3}{D}$ obtained for all $\\delta$; for $D\\geq 7$, $\\max({\\bf B}_{\\max}/\\delta)=\\frac{3}{D}$ obtained for $\\delta=\\mathbb{N}\\cdot D$.",
+   "plain": "忠实形式化 Theorem 1.2 中关于整数线性规划 B_max(D, δ) 与最大线性比 max(B_max / δ) 及取得最大值之 δ 集合的断言（D ≥ 3，δ ≥ 1；忠实保留按有限 δ ≥ 1 处取得 max = 2/(D-2) 或 3/D 的原文表述以便后续验证或证伪）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1674.claim_2": {
+   "id": "A1674.claim_2",
+   "form": "A1674",
+   "paper": "1307.5279",
+   "user": "zhangsan706",
+   "label": "Proposition (Section 2, nonnegativity of degree)",
+   "original": "The degree $\\delta(G)$ of a non trivial colored graph $G$ is a non negative integer.",
+   "plain": "对 D ≥ 3 的任意非平凡 (D+1)-着色连通二部图 G，约化度 δ(G) = D(D-1)k(G)/2 + D - F(G) 为非负整数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1674.claim_3": {
+   "id": "A1674.claim_3",
+   "form": "A1674",
+   "paper": "1307.5279",
+   "user": "zhangsan706",
+   "label": "Corollary (Section 2, face and degree identities)",
+   "original": "Let $G$ be a nontrivial colored graph with $2k(G)$ vertices, $(D+1)k(G)$ edges, degree $\\delta(G)$ and $F(G)$ faces, $F_p(G)$ of which have length $2p$. Then $D(D+1)k(G)=2\\sum_{p\\ge 1}pF_p(G)$, $D(D-1)k(G)=2F(G)+2\\delta(G)-2D$, and $(D+1)\\delta(G)+2F_1(G)=D(D+1)+\\sum_{p\\ge 2}[(D-1)p-D-1]F_p(G)$.",
+   "plain": "对 D ≥ 3 的非平凡着色图 G，形式化双计数与面长分布的三条恒等式（(2), (3), (4) 式）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1674.claim_4": {
+   "id": "A1674.claim_4",
+   "form": "A1674",
+   "paper": "1307.5279",
+   "user": "zhangsan706",
+   "label": "Lemma (Section 3.1, 2-connectivity)",
+   "original": "Non trivial colored graphs are 2-connected.",
+   "plain": "按第 3.1 节定义（任意删去单个顶点后剩余诱导子图仍连通），所有 D ≥ 3 的非平凡着色图均满足 2-连通性。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
