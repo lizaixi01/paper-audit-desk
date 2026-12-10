@@ -14461,8 +14461,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 2
+  "points": 2,
+  "unconfirmed": []
  },
  {
   "paper": "1701.07472",
@@ -14842,7 +14842,7 @@
   "user": "zhangsan706",
   "issue": 717,
   "at": "2026-12-10T06:03:26Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "论文在多个部分存在明显或实质性错误：1) Examples 1 与 3 的齐次 Lee 重量枚举多项式中 x 的次数分别存在排版笔误（Ex 1 两项次数和为 8,12!=16；Ex 3 中间六项十位少 10，次数和 122!=132）；2) 第 3 节 Proposition 4、Corollary 2 与 Corollary 3(ii)-(iii) 遗漏了 (f_1+2g_1)|2h_2 l 条件，导致非自由情形 (g_2!=f_2) 下生成集与码字数公式失效；3) 第 4 节 Proposition 6、Corollaries 4-5 与 Proposition 8 将 gcd(F_1,l) 误作 gcd(F_2,l)，Cor 5/Prop 8(ii) 与 Example 5 漏掉 nu(x) 负号并误用互反多项式致使 Example 5 给出的对偶生成元与原码不交（内积为 2!=0），且 Lemmas 6-7 误设 Z_4[x] 上 (F_1, l) 总为主理想。",
   "n": 7,
   "fails": 5,
@@ -14902,15 +14902,26 @@
    {
     "label": "Examples 1 and 3, Lee weight enumerators",
     "severity": "笔误"
+   },
+   {
+    "label": "Proposition 4, Corollary 2 & Corollary 3(ii)-(iii)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Proposition 6, Corollaries 4-5 & Proposition 8 (F_hat_2^*)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Corollary 5, Proposition 8(ii) & Example 5 (nu and l_hat)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Lemma 6 & Lemma 7",
+    "severity": "实质性"
    }
   ],
-  "waiting": [
-   "Proposition 4, Corollary 2 & Corollary 3(ii)-(iii)",
-   "Proposition 6, Corollaries 4-5 & Proposition 8 (F_hat_2^*)",
-   "Corollary 5, Proposition 8(ii) & Example 5 (nu and l_hat)",
-   "Lemma 6 & Lemma 7"
-  ],
-  "points": 2
+  "points": 20,
+  "unconfirmed": []
  },
  {
   "paper": "1512.02475",
@@ -15484,7 +15495,82 @@
     "severity": "笔误"
    }
   ],
+  "points": 2,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1501.01360",
+  "user": "qyssz",
+  "issue": 752,
+  "at": "2026-12-10T06:49:56Z",
+  "status": "accepted",
+  "summary": "论文的 4 组核心结论均存在实质性错误：(1) Proposition 4、Corollary 2 及 Corollary 3(ii)-(iii) 忽略了 2*(h_2 l | 2 h_2 g_2) = (2 h_2 l | 0) 导致码字数与极小生成集系数域均错；(2) Proposition 6、Corollaries 4-5 及 Proposition 8 将 F_hat_2^* 中的 gcd(F_1, l) 误写为 gcd(F_2, l)；(3) Corollary 5、Proposition 8(ii) 及 Example 5 的 nu(x) 公式在 Z_4 上漏写负号，致使 Example 5 给出的对偶码与原码不正交；(4) Lemma 6 & Lemma 7 错误假设自由双循环码的坐标投影也是自由循环码且 (F_1, l) 为主理想，当 l 含因子 2 时投影大小甚至不是 4 的幂。",
+  "n": 6,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Proposition 1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 1 verified on 4 double cyclic codes",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 4, Corollary 2 & Corollary 3(ii)-(iii)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Prop 4 / Cor 2 / Cor 3(ii)-(iii): for r=s=3, f2=x^2+x+1, g2=1, l=1, Cor 2 claims |C|=16 (true=64); with f1=g1=x^2+x+1, Prop 4 claims |C|=64 (true=256)",
+    "agrees": true
+   },
+   {
+    "label": "Examples 1 & 4 (Kerdock K(3) and length (1,15) codes)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example 1 (|C|=256, d_L=6) and Example 4 (|C|=1024, d_L=12) verified",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 6, Corollaries 4-5 & Proposition 8 (F_hat_2^*)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Prop 6 / Cor 4-5 / Prop 8 at r=s=3, F1=x^2+x+1, F2=x-1, l=x-1: paper formula gives F_hat_2^*=x-1 (deg 1, |(C^perp)_s|=16), true |(C^perp)_s|=64 (F_hat_2^*=1, deg 0)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 5, Proposition 8(ii) & Example 5 (nu and l_hat)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Example 5 / Cor 5 / Prop 8(ii): inner product of c=(x+1|x^6+x^3+1) in C and paper's dual generator (x^2-1|x-1) is 2 != 0 (mod 4); negating l_hat gives orthogonal dual generator",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 6 & Lemma 7",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Lemma 6 & Lemma 7 at free code r=s=3, F1=x-1, F2=x^2+x+1, l=2 (|C|=64=4^3): true |C_r|=32, |(C_r)^perp|=2, |(C^perp)_s|=32, none of which are powers of 4 (projections are non-free)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proposition 4, Corollary 2 & Corollary 3(ii)-(iii)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Proposition 6, Corollaries 4-5 & Proposition 8 (F_hat_2^*)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Corollary 5, Proposition 8(ii) & Example 5 (nu and l_hat)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Lemma 6 & Lemma 7",
+    "severity": "实质性"
+   }
+  ],
   "unconfirmed": [],
-  "points": 2
+  "points": 20
  }
 ]
