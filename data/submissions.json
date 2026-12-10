@@ -15731,5 +15731,96 @@
   ],
   "waiting": [],
   "points": 10
+ },
+ {
+  "paper": "1803.02731",
+  "user": "zhangsan706",
+  "issue": 760,
+  "at": "2026-12-10T06:54:56Z",
+  "status": "needs_check",
+  "summary": "发现 2 处实质性错误（均在 Section 5 的 t=1, m=12 情形）、1 处轻微错误与 1 处引用笔误：1) Theorem 5.2 在 t=1 (m=12, n=4097) 给出第 5 大陪集首 delta_5=653，实际上 653 根本不是陪集首（653*2^5 ≡ 411 mod 4097），真实第 5 大陪集首为 685（且 661, 683, 685 均在 (653, 691) 内）；2) 受 Theorem 5.2 传导，Theorem 5.4(1)-(2) 在 t=1, i=4 (655<=delta<=685) 共 16 个奇数 delta 上维数全部错误（如 delta=655 时真实维数为 153/152 而非 81/80）；3) Example 2 (及 Remark 2、Lemma 4.3 证明) 在 IA 2 展开中漏掉因子 3，导致 t=8 时 J_10, J_15 数值错误（轻微）；4) Section 2 引用的 Lemma 2.4(1) 中 C(n,q,delta+1,0) 维数公式漏写 -1 笔误。Section 3 (Theorem ",
+  "n": 10,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 2.4(1)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 2.4(1): tested 90 instances; C(n,q,d,1) passed all, C(n,q,d+1,0) failed 48/90; first=(q=2,m=4,d=3: true k0=8 vs formula 0); also at (q=2,m=10,d=3): true k0=1004 vs 984",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.1: verified all 460 odd x across m in {11,13,15}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.5",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.5: top 5 coset leaders match Lemma 3.2 & Theorem 3.5 for m in {11,13,15,17}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.7",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.7: verified 21997 code-parameter claims across m in {11,13,15}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.1: verified all 244 odd x across m in {10,14}",
+    "agrees": true
+   },
+   {
+    "label": "Example 2",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Example 2: at t=8, IA 2 gives J_10=[49165, 49344] and J_15=[52417, 52428], whereas Example 2 omits factor 3 and gives J_10=[16397, 16576] and J_15=[17473, 17484]",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.5",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.5: top 5 coset leaders match Lemma 4.2 & Theorem 4.5 for m in {10,14,18}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.7(1)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.7(1): verified 7397 odd-delta instances across m in {10,14}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.2",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.2: at t=1 (m=12, n=4097), paper claims top5=[723, 717, 693, 691, 653], but delta_5=653 is NOT a coset leader (min in C_653 is 411) and true top5=[723, 717, 693, 691, 685] (leaders in (653,691)=[661, 683, 685]); t=2 (m=20) passes",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.4",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.4: at t=1 (m=12, n=4097), 16 odd delta in [655,685] fail Theorem 5.4(1) (first delta=655: true k=153 vs formula 81) and 16 fail Theorem 5.4(2) (first delta=655: true k0=152 vs formula 80); t=2 (m=20) passes",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Lemma 2.4(1)",
+   "Example 2",
+   "Theorem 5.2",
+   "Theorem 5.4"
+  ],
+  "points": 1
  }
 ]
