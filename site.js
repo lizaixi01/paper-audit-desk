@@ -309,15 +309,15 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
 
   // 贡献榜：两人一致的问题按最高档计分；其余复跑通过的 1 分；复跑没通过不上榜
   const sevOf = b => Object.keys(b.sev || {}).filter(k => b.sev[k]).map(k => `${k} ${b.sev[k]}`).join('、');
-  const boardView = board.map((b, i) => ({...b, rank: i + 1}));
+  const boardView = board.filter(b => b.points > 0).map((b, i) => ({...b, rank: i + 1}));
   const rankRow = b => {
     const sev = sevOf(b);
     const L = b.lean || {};
     const lean = b.lean_points ? `Lean ${b.lean_points} 分（${[['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['equiv', '等价', '对'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']].filter(([k]) => L[k]).map(([k, n, u]) => `${n} ${L[k]} ${u}`).join('、')}）` : '';
-    const clue = b.clue_points ? `线索 ${b.clue_points} 分（Python 时期：已定 ${b.reviewed ?? 0} 篇${sev ? `：${sev}` : ''}${b.recommended ? ` · 推荐命中 ${b.recommended} 篇` : ''}）` : '';
+    const clue = b.reviewed ? `Python 时期审计 ${b.reviewed} 篇（荣誉，不计分）` : '';
     return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}${pioneerMark(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">${[lean, clue].filter(Boolean).join(' · ')}</span></div>`;
   };
-  $('#rank').innerHTML = boardView.length ? `<div class="rank">${boardView.slice(0, 5).map(rankRow).join('')}</div>` : '<div class="empty">还没有人上榜。提交并通过复跑的审计会出现在这里。</div>';
+  $('#rank').innerHTML = boardView.length ? `<div class="rank">${boardView.slice(0, 5).map(rankRow).join('')}</div>` : '<div class="empty">还没有人上榜。交 Lean 形式化、审核、证明或证伪，就会出现在这里。</div>';
   // 审计先驱者：Python 流程停收前的全部贡献者
   $('#pioneers').innerHTML = badges.filter(b => b.badge === 'pioneer').sort((a, b) => a.no - b.no).map(b => `<a class="pioneer" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener" title="${esc(b.note)}">${avatar(b.user)}<span class="no">No.${String(b.no).padStart(3, '0')}</span><span class="who">@${esc(b.user)}</span></a>`).join('');
   const allBtn = $('#rank-all');
