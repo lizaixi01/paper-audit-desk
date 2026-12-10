@@ -149,7 +149,9 @@
   };
 
   DESK.topicOf = id => (DESK.ctx.topics || {})[id] || '';
-  DESK.isOpen = id => { const c = DESK.ctx.claims[id]; return !c || c.status === 'check'; };
+  DESK.isOpen = id => { const c = DESK.ctx.claims[id]; return !c || c.status === 'check' || (c.status === 'done' && !!(c.leads || []).length); };
+  /* 0 有实质性历史线索 · 1 有其他线索 · 2 没有（和 tools/ci.py 的 lead_rank 一致） */
+  DESK.leadRank = id => { const l = ((DESK.ctx.claims || {})[id] || {}).leads || []; return l.some(x => x.severity === '实质性') ? 0 : l.length ? 1 : 2; };
   DESK.isDoing = id => { const s = (DESK.ctx.claims[id] || {}).status; return s === 'claimed' || s === 'check'; };
 
   DESK.start = async (names, required, render) => {
@@ -340,6 +342,7 @@
     if (!c) return tag('可领取', 'success');
     if (c.status === 'claimed') return tag('@' + c.user + ' 在做', 'warning');
     if (c.status === 'check') return tag('待交叉复核，可领取', 'warning');
+    if (c.status === 'done' && (c.leads || []).length) return tag(c.leads.length + ' 条历史线索待形式化，可领取', 'warning');
     return tag('已审完', 'neutral');
   };
 

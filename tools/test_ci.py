@@ -103,6 +103,52 @@ class Rules(unittest.TestCase):
         self.assertEqual(q[0]['lean']['names'], ['A1.claim_1', 'A2.claim_1'])
 
 
+class LeadsReopen(unittest.TestCase):
+    """Python 时期审完、但历史线索还没人形式化的论文重新开放领取；线索被形式化后自动关上。"""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        ci.DATA = Path(self.tmp.name)
+        ci.ROOT = Path(self.tmp.name)
+        ci.save('tasks.json', [dict(id='2501.00001'), dict(id='2501.00002')])
+        lead = lambda u, i, sev: sub(u, i, ('Theorem 1', 'fail', sev), ('Lemma 2', 'pass', '无'))
+        ci.save('submissions.json', [lead('a', 1, '实质性'), lead('b', 2, '实质性'),
+                                     dict(sub('c', 3, ('Theorem 9', 'pass', '无')), paper='2501.00002'),
+                                     dict(sub('d', 4, ('Theorem 9', 'pass', '无')), paper='2501.00002')])
+        ci.save('claims.json', {})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def claim(self, title, user='x'):
+        with mock.patch.dict(os.environ, ISSUE_TITLE=title, ISSUE_USER=user, ISSUE_BODY='', ISSUE_NUMBER='9'):
+            ci.claim()
+        return (ci.ROOT / 'comment.md').read_text()
+
+    def test_done_paper_with_queued_leads_is_claimable_and_reply_is_lean(self):
+        _, claims = ci.refresh()
+        self.assertEqual(claims['2501.00001']['status'], 'done')
+        self.assertEqual(claims['2501.00001']['leads'], [dict(label='Theorem 1', severity='实质性')])
+        self.assertNotIn('leads', claims['2501.00002'])
+        self.assertIn('已经审完', self.claim('claim 2501.00002'))
+        msg = self.claim('claim 2501.00001')
+        self.assertIn('Theorem 1（参与者标注：实质性）', msg)
+        self.assertIn('desk.py formalise 2501.00001', msg)
+        self.assertNotIn('submit', msg)
+        c = ci.load('claims.json', {})['2501.00001']
+        self.assertEqual((c['status'], c['user'], c['lead_for']), ('claimed', 'x', [dict(label='Theorem 1', severity='实质性')]))
+
+    def test_leads_close_once_formalised(self):
+        ci.save('lean.json', dict(forms={}, claims={'A1.claim_1': dict(id='A1.claim_1', paper='2501.00001', label='Thm 1',
+                                                                          status='pending', user='y')}))
+        _, claims = ci.refresh()
+        self.assertNotIn('leads', claims['2501.00001'])
+        self.assertIn('已经审完', self.claim('claim 2501.00001'))
+
+    def test_lead_rank(self):
+        self.assertEqual([ci.lead_rank(c) for c in (dict(leads=[dict(severity='笔误'), dict(severity='实质性')]),
+                                                    dict(leads=[dict(severity='笔误')]), dict(leads=[]), None)], [0, 1, 2, 2])
+
+
 class Add(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

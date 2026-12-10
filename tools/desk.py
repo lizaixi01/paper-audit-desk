@@ -68,16 +68,24 @@ def me():
     return out.stdout.strip()
 
 
+def lead_rank(c):
+    """0 有实质性历史线索 · 1 有其他历史线索 · 2 没有（和 ci.lead_rank 一致）。"""
+    leads = (c or {}).get('leads') or []
+    return 0 if any(x.get('severity') == '实质性' for x in leads) else 1 if leads else 2
+
+
 def free(claims, user='', flagged=False):
-    """可领取的论文：等交叉复核的（自己没审过）在前，没人审过的在后。
+    """可领取的论文：有历史线索等形式化的最先（实质性优先），然后是等交叉复核的（自己没审过），最后是没人审过的。
+    Python 时期审完、但线索还没人形式化的论文（claims 里有 leads）重新开放。
     有人全部跳过、标了“暂时没法形式化”的（skip_reports）默认不列出；flagged=True 时列出并排在最后。"""
     def ok(t):
         c = claims.get(t['id'])
-        return (flagged or not t.get('skip_reports')) and (not c or (c['status'] == 'check' and user not in c.get('auditors', [])))
+        return (flagged or not t.get('skip_reports')) and (
+            not c or (c['status'] == 'check' and user not in c.get('auditors', [])) or (c['status'] == 'done' and c.get('leads')))
     rows = [t for t in get('tasks.json') if ok(t)]
-    # 交叉复核优先，其余按引用数从高到低（知名论文有赏金）
-    return sorted(rows, key=lambda t: (bool(t.get('skip_reports')), claims.get(t['id'], {}).get('status') != 'check',
-                                       -(t.get('citations') or 0)))
+    # 线索优先，再交叉复核，其余按引用数从高到低（知名论文有赏金）
+    return sorted(rows, key=lambda t: (bool(t.get('skip_reports')), lead_rank(claims.get(t['id'])),
+                                       claims.get(t['id'], {}).get('status') != 'check', -(t.get('citations') or 0)))
 
 
 def tasks(argv):
@@ -86,9 +94,10 @@ def tasks(argv):
     tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
     claims = get('claims.json')
     rows = [t for t in free(claims, me(), '--all' in argv) if q in ((t.get('title') or '') + (t.get('field') or '')).lower() and (not tp or t.get('topic') == tp)]
-    print(f'可领取 {len(rows)} 篇（标「复核」的是交叉复核，优先做）：')
+    print(f'可领取 {len(rows)} 篇（标「线索」的有历史线索要覆盖、「复核」的是交叉复核，优先做）：')
     for t in rows[:limit]:
-        tag = '跳过' if t.get('skip_reports') else '复核' if t['id'] in claims else '    '
+        c = claims.get(t['id'])
+        tag = '跳过' if t.get('skip_reports') else '线索' if (c or {}).get('leads') else '复核' if c else '    '
         cites = t.get('citations') or 0
         bounty = '赏金×3' if cites >= 100 else '赏金×2' if cites >= 50 else ''
         print(f"{t['id']:12} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
