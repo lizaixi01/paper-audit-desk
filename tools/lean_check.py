@@ -101,6 +101,10 @@ def _run(args, seconds):
         return -1, out.decode('utf-8', 'replace') if isinstance(out, bytes) else str(out), True
 
 
+# 这些报错说明是检查环境坏了，不是提交的问题
+ENV_ERRORS = ('no default toolchain', 'Permission denied', 'command not found', 'No such file or directory (os error')
+
+
 def _errors(output, limit=8):
     rows = [l.strip() for l in output.splitlines() if 'error' in l.lower() and not l.startswith('✔')]
     return [r[:400] for r in rows[:limit]]
@@ -131,7 +135,7 @@ def compile_and_query(module, source, queries):
     if slow:
         return False, ['编译超时'], out, True
     if code != 0:
-        return False, _errors(out) or [out[-800:]], out, False
+        return False, _errors(out) or [out[-800:]], out, any(e in out for e in ENV_ERRORS)
     check = LEAN / '.check' / (module.replace('.', '_') + '.lean')
     check.parent.mkdir(parents=True, exist_ok=True)
     check.write_text(f'import {module}\n\n' + '\n'.join(queries) + '\n', encoding='utf-8')
@@ -139,7 +143,7 @@ def compile_and_query(module, source, queries):
     if slow:
         return False, ['检查超时'], out, True
     if code != 0 or re.search(r'(?m)^.*: error', out):
-        return False, _errors(out) or [out[-800:]], out, False
+        return False, _errors(out) or [out[-800:]], out, any(e in out for e in ENV_ERRORS)
     return True, [], out, False
 
 

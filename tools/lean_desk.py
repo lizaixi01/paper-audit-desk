@@ -169,7 +169,8 @@ def check(out):
 def record(out):
     it = ci.issue()
     kind, groups = parse_title(it['title'])
-    v = json.loads((Path(out) / 'verdict.json').read_text(encoding='utf-8'))
+    f = Path(out) / 'verdict.json'
+    v = json.loads(f.read_text(encoding='utf-8')) if f.exists() else dict(ok=False, fault=True, errors=['检查的 job 没有完成'])
     s = state()
     if not v.get('ok'):
         why = '\n'.join(f'- {e}' for e in v.get('errors') or ['未知错误'])

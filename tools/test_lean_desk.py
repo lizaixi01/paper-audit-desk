@@ -123,6 +123,12 @@ class Flow(unittest.TestCase):
         self.act('formalise 2501.00002', FORM.replace('2501.00001', '2501.00002'), 'erin', 12)
         self.assertIn('不是同一篇论文', self.act('equiv A10.claim_1 A12.claim_1', '```lean\nimport Mathlib\n```', 'b', 13))
 
+    def test_missing_verdict_is_a_fault_not_a_failure(self):
+        env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=FORM, ISSUE_USER='a', ISSUE_NUMBER='9')
+        with mock.patch.dict(os.environ, env):
+            lean_desk.record(self.out)
+        self.assertIn('检查出错', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
+
     def test_form_metadata_is_required(self):
         bad = FORM.replace('"version": "v2", ', '')
         self.assertIn('version', self.act('formalise 2501.00001', bad, 'alice', 10))

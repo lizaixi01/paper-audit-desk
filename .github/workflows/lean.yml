@@ -42,8 +42,16 @@ jobs:
           sudo useradd --system --create-home --shell /usr/sbin/nologin outsider
           sudo iptables -A OUTPUT -m owner --uid-owner outsider -j REJECT
           sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
+          # 沙箱用户要能进到工作目录（/home/runner 默认 750）并读 elan；只给穿过目录的权限
+          d="$GITHUB_WORKSPACE"; while [ "$d" != / ]; do sudo chmod o+x "$d"; d=$(dirname "$d"); done
+          sudo chmod -R a+rX /opt/elan
           chmod -R a+rwX lean
           mkdir out
+      - name: sandbox self-test (the sandbox user can run Lean, and has no network)
+        working-directory: lean
+        run: |
+          sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider lake env lean --version
+          if sudo -u outsider curl -sS -m 5 https://github.com >/dev/null 2>&1; then echo '沙箱用户还能联网'; exit 1; fi
       - name: check
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -55,13 +63,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: verdict, path: out/verdict.json }
 
+  # check 失败（环境问题、超时）时也运行：没有 verdict.json 就回复「检查出错」，不算提交者的错
   record:
     needs: check
+    if: always() && needs.check.result != 'skipped'
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with: { name: verdict, path: out }
       - uses: ./.github/actions/commit-and-reply
         env:
