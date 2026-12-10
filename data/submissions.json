@@ -5959,7 +5959,7 @@
   "user": "ff66ccff",
   "issue": 236,
   "at": "2026-12-09T14:07:55Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "9 条 pass、1 条 fail：Theorem 7 印出的两处求和上限各漏最后一项（第一式应为 m<=n+1、第二式应为 m<=n，与论文自己 Eq.(32) 的推导一致），按印出式对全部 42 个测试实例皆不成立（n=0,k=1,lambda=1/2 时左端 1、印出和为 0），属陈述笔误、不影响推导。其余 Theorem 1-6、8-11 均以生成函数级数为真值逐条验算通过。另有三处证明展示笔误（Eq.(19) 缺 n!、Eq.(37) 上限印无穷、Theorem 11 展示中 (1_r+1) 应为 (l_r+1) 且首式求和指标应为 n），不影响定理本身，未计为 fail。",
   "n": 10,
   "fails": 1,
@@ -6036,11 +6036,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 7 (lambda^n/(n+1)^k identities, as printed)"
+  "confirmed": [
+   {
+    "label": "Theorem 7 (lambda^n/(n+1)^k identities, as printed)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
  },
  {
   "paper": "2004.12142",
@@ -10480,6 +10483,55 @@
    },
    {
     "label": "Theorem 3.6 (eq-h-w: Edgewise subdivision h-polynomial via W(n+1, r))",
+    "severity": "笔误"
+   }
+  ],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2004.08743",
+  "user": "ZXHYCZX",
+  "issue": 446,
+  "at": "2026-12-10T03:25:24Z",
+  "status": "accepted",
+  "summary": "Theorems 1-6 和 Theorems 8-10 均经精确有理幂级数验证成立；Theorem 7 原文印出的两个求和上限均漏掉了 +1（把 Eq. (2.18) 中正确的 m=1..n+1 误印为 m=1..n 与 m=0..n-1），导致对一般参数差最后一项 \\widehat{D}_{n,\\lambda}^{(k)}，属明显笔误。",
+  "n": 4,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorems 1-4 (degenerate Daehee numbers and polynomials)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Verified Theorems 1-4 for n=0..5, lam in {1/2, 2, -3/2}, x in {0, 3}",
+    "agrees": true
+   },
+   {
+    "label": "Theorems 5-6 (multiple degenerate Daehee numbers)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Verified Theorems 5-6 for n=0..5, k=1..3, lam in {1/2, 2}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 7 (lambda^n/(n+1)^k identities, as printed)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail n=1, k=1, lam=2: LHS=1, printed RHS=1/2 (missing last term Dhat_1=1/2; upper limit n should be n+1 as in Eq. 2.18)",
+    "agrees": true
+   },
+   {
+    "label": "Theorems 8-10 (higher-order degenerate Daehee numbers and polynomials)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Verified Theorems 8-10 for r=1..3, n=0..3, lam=2, x=3",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 7 (lambda^n/(n+1)^k identities, as printed)",
     "severity": "笔误"
    }
   ],
