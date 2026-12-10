@@ -22044,7 +22044,7 @@
   "user": "wanghaoyu-hue",
   "issue": 1100,
   "at": "2026-12-10T10:30:40Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "扫查第 1–5 节，复算图 1 的 K₅ 示例、最小 K₂ 边界、单次与多次的细分和三角化、三个电阻指数及点对公式。S 的三条迭代公式及 T 的单次 R、R⁺ 在抽样中一致。T 的 R* 单步式、依赖该式的迭代公式，以及式 (32) 的独立系数问题分别留证。引理 3.1 的乘积倒数需要非零条件。Lean 另核验式 (32) 最小见证。",
   "n": 10,
   "fails": 5,
@@ -22121,15 +22121,30 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorems 5.1–5.2, iterated degree-Kirchhoff indices",
-   "Theorem 5.3, Equation (32) coefficient of 8^k m^2",
-   "Lemma 3.1, zero multiplicative coefficient",
-   "Equation (25), multiplicative degree-Kirchhoff index",
-   "Equation (28), multiplicative degree-Kirchhoff index"
+  "confirmed": [
+   {
+    "label": "Theorems 5.1–5.2, iterated degree-Kirchhoff indices",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.3, Equation (32) coefficient of 8^k m^2",
+    "severity": "实质性"
+   },
+   {
+    "label": "Lemma 3.1, zero multiplicative coefficient",
+    "severity": "轻微"
+   },
+   {
+    "label": "Equation (25), multiplicative degree-Kirchhoff index",
+    "severity": "实质性"
+   },
+   {
+    "label": "Equation (28), multiplicative degree-Kirchhoff index",
+    "severity": "实质性"
+   }
   ],
-  "points": 1
+  "points": 20,
+  "unconfirmed": []
  },
  {
   "paper": "1101.0574",
@@ -22415,5 +22430,77 @@
    "Equation (12) subscript"
   ],
   "points": 1
+ },
+ {
+  "paper": "1403.1851",
+  "user": "ZXHYCZX",
+  "issue": 1114,
+  "at": "2026-12-10T10:36:52Z",
+  "status": "accepted",
+  "summary": "全部 5 条交叉复核结论均不成立：Equation (25) 与 Equation (28) 的 R*(T(G)) 公式在 P_3 上给出 56（实际 48，实质性）；Theorems 5.1-5.2 因迭代 Eq. (25) 在 P_3 上同样失败（实质性）；Theorem 5.3 因 8^k m^2 系数错印为 -7/3 在 K_2, k=1 时给出负数 -494/33（实质性）；Lemma 3.1 遗漏 f_k != 0 条件（轻微）。",
+  "n": 5,
+  "fails": 5,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 3.1, zero multiplicative coefficient",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail f_0=0, g_0=1, y_0=1: y_1=1, but Lemma 3.1 requires s_1 = 1/f_0 = 1/0 (undefined)",
+    "agrees": true
+   },
+   {
+    "label": "Equation (25), multiplicative degree-Kirchhoff index",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail G=P_3: actual R*(T(P_3))=48, Eq. (25)=56",
+    "agrees": true
+   },
+   {
+    "label": "Equation (28), multiplicative degree-Kirchhoff index",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail G=P_3: actual R*(T(P_3))=48, Eq. (28)=56 (from R*(S(P_3))=44)",
+    "agrees": true
+   },
+   {
+    "label": "Theorems 5.1–5.2, iterated degree-Kirchhoff indices",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail G=P_3: k=1 R*(T)=48 != Thm5.1(56); k=2 R+(T^2)=914/3 != Thm5.2(962/3)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.3, Equation (32) coefficient of 8^k m^2",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail G=K_2, k=1: actual R(T(K_2))=R(K_3)=2, Theorem 5.3=-494/33",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 3.1, zero multiplicative coefficient",
+    "severity": "轻微"
+   },
+   {
+    "label": "Equation (25), multiplicative degree-Kirchhoff index",
+    "severity": "实质性"
+   },
+   {
+    "label": "Equation (28), multiplicative degree-Kirchhoff index",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorems 5.1–5.2, iterated degree-Kirchhoff indices",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 5.3, Equation (32) coefficient of 8^k m^2",
+    "severity": "实质性"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 20
  }
 ]
