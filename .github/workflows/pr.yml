@@ -1,0 +1,42 @@
+name: pr
+# 改机器人或站点代码的 PR 先过这些检查再合并。参与者提交的论文结果不走 PR（走 issue，由 desk.yml、lean.yml 处理），这里不管。
+# pull_request 事件：来自 fork 的 PR 也只有只读 token、拿不到 secrets。
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ['data/**', 'lean/Audit/**', 'lean/Sub/**']   # 机器人每次推数据不用重跑
+
+permissions: { contents: read }
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: compile
+        run: python -m py_compile tools/*.py
+      - name: unit tests (bot, desk CLI, Lean flow; the Lean compile test is skipped here)
+        run: python -m unittest discover -s tools -p 'test_*.py'
+      - name: static site check
+        run: python tools/check_site.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: frontend smoke test (Chrome on the runner, no npm install)
+        env: { CHROME_PATH: /usr/bin/google-chrome }
+        run: node tools/smoke_frontend.mjs
