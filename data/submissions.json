@@ -18037,7 +18037,7 @@
   "user": "gengmj",
   "issue": 878,
   "at": "2026-12-10T08:00:54Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Corollary 1.6 按原文未限定线性的‘连通代数群’表述时，椭圆曲线群给出非仿射商空间反例；其不变量仍为 k，故问题仅在遗漏‘线性’假设，可视为笔误。论文中 Koras–Russell 三次曲面的加权作用经40次核验通过。",
   "n": 2,
   "fails": 1,
@@ -18058,11 +18058,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Corollary 1.6"
+  "confirmed": [
+   {
+    "label": "Corollary 1.6",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "waiting": [],
+  "points": 3
  },
  {
   "paper": "1701.05212",
@@ -18457,7 +18460,86 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1001.1311",
+  "user": "ff66ccff",
+  "issue": 906,
+  "at": "2026-12-10T08:13:56Z",
+  "status": "needs_check",
+  "summary": "Cross-review of 1001.1311 (v3): independently AGREE with gengmj (#878) that Corollary 1.6 as printed is false without a linearity hypothesis on G (elliptic curve E, H={1}: k[E]=k by distinct pole weights at infinity, E not affine; paper own usage ll.1808/1859-1866 and contrast l.1201 exclude the linear-by-default reading; proof citations and in-paper applications are linear) - omitted-hypothesis typo. 6 pass (KRT G_m action, adj principal minors/charpoly, determ minors/rank, aa Example ML=D, Ver",
+  "n": 8,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Corollary 1.6",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Corollary 1.6 as printed (no linearity on G) is false for G=elliptic curve, H={1}: k[E]=k so E is not affine (two points (0,0),(1,0) vs Spec k one point); adding 'linear' (as in line 1201) repairs it - typo/omitted hypothesis",
+    "agrees": true
+   },
+   {
+    "label": "Example KRT: G_m action on Koras-Russell cubic (lines 996-1012)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass KRT: all terms weighted degree 6, F(t.a)=t^6 F(a) (120 cases), points on X stay on X (12 cases)",
+    "agrees": true
+   },
+   {
+    "label": "Example adj: principal minors f_s and characteristic polynomial (lines 577-605)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass principal minors give charpoly coefficients and are SL_n-conjugation invariant",
+    "agrees": true
+   },
+   {
+    "label": "Example determ: (r+1)-minors vanish iff rank <= r (lines 629-644)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass determ: (r+1)-minors all vanish iff rank<=r (70 cases, two methods) and vanishing stable under SL_n x SL_m",
+    "agrees": true
+   },
+   {
+    "label": "Example aa: ML(A^1_* x A^1) = D(A^1_* x A^1) = k[t,t^{-1}] (lines 1054-1092)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass aa: G_a-shift invariance iff s-degree 0 (40 polys); t,t^-1 always invariant, s moved, so ML=D=k[t,t^-1] strict in k[t,t^-1,s] on tested actions",
+    "agrees": true
+   },
+   {
+    "label": "Example S: Veronese image and 2x2 minors (lines 647-664)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Veronese slices: symmetric 3x3 2x2-minors vanish iff rank<=1 (24 matrices) with explicit recovery; binary d=2,3,4 Hankel minors vanish on image and ratio recovers (26 images), perturbing c_1 breaks a minor",
+    "agrees": true
+   },
+   {
+    "label": "Remark: Env_{G_m}(A^1) = k (lines 1145-1146, 1332-1335)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Env: every conjugate-scaling G_m action on A^1 (n!=0) has only constant invariants (30 polys, weights nj!=0), so Env_{G_m}(A^1)=k",
+    "agrees": true
+   },
+   {
+    "label": "Lemma product proof displays (ne)/(nee)/(neee): J_{K_i} vs J_{G_i} (lines 1408, 1413, 1422)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma product proof displays use J_{K_i} where uniform J_{G_i} is needed (J computed: C6=1,S3=2,A4=3,S4=6,A5=60 vary with K); intended G_i reading (cf. l.1630) repairs proof - typo",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Corollary 1.6",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Lemma product proof displays (ne)/(nee)/(neee): J_{K_i} vs J_{G_i} (lines 1408, 1413, 1422)"
+  ],
+  "points": 3
  }
 ]
