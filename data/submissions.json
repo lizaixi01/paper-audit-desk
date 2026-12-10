@@ -13500,7 +13500,7 @@
   "user": "ff66ccff",
   "issue": 615,
   "at": "2026-12-10T04:46:07Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "8 claims: pass 6 / fail 2. Proposition MDS equivalences, Proposition LDC determinant criteria (Euclidean exhaustive F5 and Hermitian F9 samples), Proposition LCD-G Spec criterion, the E-LCD/k,n-k scaling existence (odd and char-2 boundaries including the dual branch), Lemma SOC-L + Corollary SOC2LDC, and the Hermitian eq.(a)/Lemma 3=2k+2 construction ([6,3]/[7,3]/[8,3] over F49) all verify by brute force. Fail 1 (minor): Lemma q+2 printed matrix A over GF(4) (m=2, both alpha_2 choices) has AA^T ",
   "n": 8,
   "fails": 2,
@@ -13563,12 +13563,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma q+2 (lines 750-755, proof lines 760-795): [2^m+2,3,2^m] and [2^m+2,2^m-1,4] LCD MDS for m>1",
-   "Lemma 2k proof (lines 887 and 907): det(GG^T) formulas for [2k,k] constructions"
+  "confirmed": [
+   {
+    "label": "Lemma q+2 (lines 750-755, proof lines 760-795): [2^m+2,3,2^m] and [2^m+2,2^m-1,4] LCD MDS for m>1",
+    "severity": "轻微"
+   },
+   {
+    "label": "Lemma 2k proof (lines 887 and 907): det(GG^T) formulas for [2k,k] constructions",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1110.2570",
@@ -13668,7 +13674,46 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1702.08033",
+  "user": "zhangsan706",
+  "issue": 623,
+  "at": "2026-12-10T04:49:08Z",
+  "status": "accepted",
+  "summary": "两条 fail 独立复现：m=2 时 AA^T 真值奇异（印刷上三角非奇异），case-2 det(GG^T) 公式漏符号 (-1)^((k-1)(k-2)/2)。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma q+2 (lines 750-755, proof lines 760-795): [2^m+2,3,2^m] and [2^m+2,2^m-1,4] LCD MDS for m>1",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Lemma q+2: GF(4) m=2, printed AA^T upper-triangular is nonsingular but true symmetric AA^T has duplicate rows 2,3 (det=0), so the code is NOT LCD as claimed",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 2k proof (lines 887 and 907): det(GG^T) formulas for [2k,k] constructions",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 2k: det(GG^T) printed formula misses sign (-1)^((k-1)(k-2)/2); q=7 k=3 true=3 printed=4 corrected=3",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma q+2 (lines 750-755, proof lines 760-795): [2^m+2,3,2^m] and [2^m+2,2^m-1,4] LCD MDS for m>1",
+    "severity": "轻微"
+   },
+   {
+    "label": "Lemma 2k proof (lines 887 and 907): det(GG^T) formulas for [2k,k] constructions",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 9
  }
 ]
