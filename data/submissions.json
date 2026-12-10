@@ -3233,7 +3233,7 @@
   "user": "zhangsan706",
   "issue": 122,
   "at": "2026-12-09T10:02:02Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 1 处实质性错误：Theorem 3.1 给出的校验矩阵 H_{EGRL} 在一般参数下错误，其第 1 行 (1,...,1,0,0,-b^{-1} sum v_i) 与生成矩阵第 2 行内积为 sum v_i alpha_i（证明第 428 行误将其写为 sum u_s alpha_s^i），当 v != 1 或 n < q 时内积非零故根本不是校验矩阵；其余主定理 Theorem 4.1、Theorem 5.1、Theorem 6.1、Theorem 6.2、Corollary 6.1 及 Example 4.1、6.1 均经独立复算全部通过。",
   "n": 5,
   "fails": 1,
@@ -3275,11 +3275,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 3.1"
+  "confirmed": [
+   {
+    "label": "Theorem 3.1",
+    "severity": "实质性"
+   }
   ],
-  "points": 1
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "2008.03708",
@@ -8148,5 +8151,54 @@
    "Theorem 1.2, Eqs. (1.10)-(1.11)"
   ],
   "points": 2
+ },
+ {
+  "paper": "2508.12302",
+  "user": "qyssz",
+  "issue": 348,
+  "at": "2026-12-10T01:46:41Z",
+  "status": "accepted",
+  "summary": "发现 1 处实质性错误：Theorem 3.1 给出的校验矩阵 H_EGRL 第一行 (1,...,1,0,0,-b^{-1} sum v_i) 一般不与 G_EGRL 正交（证明第 428 行将 sum v_s alpha_s^i 误写为 sum u_s alpha_s^i），导致 H_EGRL 不是校验矩阵。Theorem 4.1、5.1、6.1、6.2 及 Corollary 6.1 均验证通过。",
+  "n": 4,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 3.1",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail q=7, n=5, k=4, alpha=[1, 2, 3, 4, 5], v=[1, 1, 1, 1, 1], b=1, M=[[1, 0], [0, 1]]: G*H^T != 0, nonzero (row_G,row_H,val)=[(1, 0, 1), (2, 0, 6), (3, 0, 1)]",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example 4.1 and 30 random instances matched Theorem 4.1",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass 30 random instances matched Theorem 5.1",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 6.1 and Theorem 6.2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 21 brute-force instances matched Theorems 6.1 and 6.2",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 3.1",
+    "severity": "实质性"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 10
  }
 ]
