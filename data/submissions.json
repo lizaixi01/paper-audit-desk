@@ -14896,5 +14896,77 @@
    "Lemma 6 & Lemma 7"
   ],
   "points": 2
+ },
+ {
+  "paper": "1512.02475",
+  "user": "jty1379",
+  "issue": 718,
+  "at": "2026-12-10T06:05:08Z",
+  "status": "needs_check",
+  "summary": "发现 6 处可复现问题：N=14 表漏列一个最优对称类；Mertens 原界公式不成立；tight 界第二分支漏负号；合并 c_N 式对偶数 N 出错；奇数 N 的 c(m) 在 m=1 出错；C_3 示例首行笔误。主算法 combined bound 在 2224 个小分支上通过，表 1–3 的 176 个序列长度、E、F 与 skew 标记全部通过。",
+  "n": 7,
+  "fails": 6,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Table 1 (N=14): completeness modulo symmetries",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Table 1 N=14 omits optimal symmetry class(es): 5111222",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (C-bound-mertens): original bound",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Mertens bound: paper rhs 2 > exact minimum 0",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (min-Ck): second branch sign",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail tight-bound second branch: paper -1 != exact 1",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (sym-classes-N): combined Burnside formula",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail combined c_N formula: paper 2.707106781 != actual 3",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (m-classes-odd-N): m=1 boundary case",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail odd-N c(m) at m=1: paper 1.5 != actual 2",
+    "agrees": true
+   },
+   {
+    "label": "Section 3.1.4: C_3, N=12 example",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail C3 example: chain sum 7 != nine s1s4 terms 9",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (C-bound-combined): main new bound",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass combined bound holds on all 2224 tested branch-k cases",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Table 1 (N=14): completeness modulo symmetries",
+   "Eq. (C-bound-mertens): original bound",
+   "Eq. (min-Ck): second branch sign",
+   "Eq. (sym-classes-N): combined Burnside formula",
+   "Eq. (m-classes-odd-N): m=1 boundary case",
+   "Section 3.1.4: C_3, N=12 example"
+  ],
+  "points": 1
  }
 ]
