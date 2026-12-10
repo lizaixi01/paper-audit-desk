@@ -43,40 +43,17 @@ jobs:
           ISSUE_USER: ${{ github.event.issue.user.login }}
         with: { run: 'python3 tools/ci.py add', message: "add: ${{ github.event.issue.title }}", close: 'true' }
 
-  # 提交者的脚本是不可信代码：只在没有任何权限、没有 token 的 job 里运行。
-  rerun:
+  # Python 审计提交已于 2026-12-10 停收：回复改用 Lean 流程（.github/workflows/lean.yml），不再复跑脚本
+  submit:
     if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'submit ')
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - run: pip install sympy numpy >/dev/null
-      - name: rerun scripts
-        env:
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          ISSUE_USER: ${{ github.event.issue.user.login }}
-        run: python3 tools/ci.py rerun out
-      - uses: actions/upload-artifact@v4
-        with: { name: rerun, path: out/rerun.json }
-
-  record:
-    needs: rerun
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: rerun, path: out }
-      - name: record
-        uses: ./.github/actions/commit-and-reply
+      - uses: ./.github/actions/commit-and-reply
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_USER: ${{ github.event.issue.user.login }}
-        with: { run: 'python3 tools/ci.py record out', message: "submit: ${{ github.event.issue.title }}", close: 'true' }
+        with: { run: 'python3 tools/ci.py stopped', message: 'submit stopped', close: 'true' }
 
   # 审核按规则自动完成（见 tools/ci.py 开头）。只有维护者想推翻自动结果时才需要：
   # 在提交 issue 下评论 "/accept Theorem 3.2, Lemma 4"（指定确认哪些问题；不写就是没有确认问题）或 "/reject"（作废）
