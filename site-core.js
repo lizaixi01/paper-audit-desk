@@ -205,7 +205,7 @@
   };
 
   /* ── drawer ─────────────────────────────────────────────── */
-  let drawerEl, drawerBody, lastTrigger = null, closingByPop = false, hideSettled = false, closeTimer = null;
+  let drawerEl, drawerBody, lastTrigger = null, closingByPop = false, hideSettled = false;
 
   function openDrawer(title, html) {
     if (!drawerEl) return;
@@ -228,21 +228,11 @@
   function closeDrawer(byPop) {
     if (!drawerEl) return;
     closingByPop = !!byPop;
-    if (!drawerEl.open) { closingByPop = false; return; }
-    if (typeof drawerEl.requestClose === 'function') {
-      drawerEl.requestClose();
-      clearTimeout(closeTimer);
-      closeTimer = setTimeout(() => {
-        if (hideSettled) return;
-        // 后台标签页里 hide 动画可能不结束，兜底直接关内部 dialog
-        if (drawerEl.drawer && drawerEl.drawer.open) drawerEl.drawer.close();
-        drawerEl.open = false;
-        afterHidden();
-      }, 700);
-    } else {
-      drawerEl.open = false;
-      afterHidden();
-    }
+    if (!drawerEl.open) return;
+    // 直接关内部 dialog：requestClose 依赖动画结束，后台标签页/快速重开时会卡住
+    if (drawerEl.drawer && drawerEl.drawer.open) drawerEl.drawer.close();
+    drawerEl.open = false;
+    afterHidden();
   }
 
   const setPaperParam = (id, push) => {

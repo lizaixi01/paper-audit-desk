@@ -96,6 +96,7 @@ python3 tools/check_site.py   # 静态链接/资源/版本号/无运行时 CDN/�
 - 多段进度条与复制提示词保留自定义：前者单一 progress bar 表达不了三段，后者提示词异步取回。
 - 结果页额外加载 `directions.json`（1KB）用于返回方向链接；首页/社区保留 KaTeX 渲染标题公式。
 - `vendor/webawesome.js` 只打实际用到的 10 个组件：236KB min / 58KB gzip；`vendor/webawesome.css` 55KB / 7.7KB gzip。
+- 2026-12-10 追加：贡献榜默认显示前 5 名，页头「查看全部 N 人」用抽屉展示全部（带搜索、分页）；分数构成悬停/focus 展开。drawer 关闭改为同步关 `drawer.close()`，避免后台动画卡住和快速重开被旧关闭覆盖。
 - 2026-12-10 追加：首页改为「概览」（进度/方向/赏金榜/最新确认），不再提供领取与复制 prompt；领取动作统一在 `join.html`。方向卡链接到 `join.html#branch-<id>`。
 - 2026-12-10 追加：新增 `join.html`（AI 友好的加入页，顶部复制通用 prompt，六个方向各一条 `--topic` prompt）；`join-zh.txt` 加 UTF-8 BOM 修复 `text/plain` 无 charset 时的乱码；导航改为 5 项，prompt 统一指向 `join.html`。
 - 2026-12-10 review 后修复：AC5 改为 pushState/popstate（实测关闭→后退重开→前进关闭）；搜索框改用 `label` 并视觉隐藏；chips 原地更新保留键盘焦点；定理库 loading/error/retry 状态机；未知深链清 URL；drawer 在后台标签页的关闭动画不结束时用 `drawer.close()` 兜底。

@@ -30,12 +30,21 @@
     };
     const all = board.map((b, i) => ({ ...b, rank: i + 1 }));
     let rankQ = '';
+    const rankAll = $('rank-all');
     const drawRank = () => {
       const hits = all.filter(b => !rankQ || b.user.toLowerCase().includes(rankQ));
-      $('rank').innerHTML = hits.length ? hits.map(rankRow).join('') : '<div class="empty">没有匹配的用户。</div>';
-      $('rank-count').textContent = all.length + ' 人上榜';
+      const visible = rankQ ? hits : hits.slice(0, 5);
+      $('rank').innerHTML = visible.length ? visible.map(rankRow).join('') : '<div class="empty">没有匹配的用户。</div>';
+      $('rank-count').textContent = rankQ ? hits.length + ' 条匹配' : all.length + ' 人上榜';
+      rankAll.hidden = all.length <= 5;
+      rankAll.textContent = '查看全部 ' + all.length + ' 人';
     };
     D.input($('rank-search'), v => { rankQ = D.term(v); drawRank(); });
+    rankAll.addEventListener('click', () => D.drawerList({
+      title: '贡献榜 · ' + all.length + ' 人', items: all, row: rankRow,
+      match: (b, q) => b.user.toLowerCase().includes(q),
+      placeholder: '搜索 GitHub 用户名', cls: 'rank', unit: '人', empty: '没有匹配的用户。',
+    }));
     drawRank();
 
     /* 现在谁在做什么 */
