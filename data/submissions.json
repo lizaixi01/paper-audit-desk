@@ -7453,8 +7453,8 @@
     "severity": "实质性"
    }
   ],
-  "waiting": [],
-  "points": 10
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "1902.01278",
@@ -7650,7 +7650,7 @@
   "user": "qyssz",
   "issue": 306,
   "at": "2026-12-09T15:43:11Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "交叉复核确认 Property 5 (pro:F3n) 与主定理 Theorem 1 (thero:3n:period) 均存在实质性错误：当 mu mod 3 = 2 且 x_0 mod 3 = 1 时，轨道永远留在 1 mod 3 中并 3-进压缩至不动点（真实周期恒为 1，预周期可为 0..n），而非进入 H_{3^n} 或具有周期 2*3^{n-v_{x_0}}；此外 Corollary 1 遗漏了 n >= 4 的下界条件导致 n in {1,2,3} 时输出非整数。",
   "n": 7,
   "fails": 3,
@@ -7714,12 +7714,14 @@
    {
     "label": "Theorem 1 (latex label thero:3n:period)",
     "severity": "实质性"
+   },
+   {
+    "label": "Corollary 1 (latex label Cor:x_0:max3n)",
+    "severity": "轻微"
    }
   ],
-  "waiting": [
-   "Corollary 1 (latex label Cor:x_0:max3n)"
-  ],
-  "points": 10
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "2412.13095",
@@ -10238,7 +10240,76 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2304.12193",
+  "user": "ZXHYCZX",
+  "issue": 442,
+  "at": "2026-12-10T03:24:43Z",
+  "status": "accepted",
+  "summary": "审计确认 3 处错误：(1) Property 5 (pro:F3n) 与 Theorem 1 (thero:3n:period) 存在实质性错误：当 mu = 2 (mod 3) 且 x_0 = 1 (mod 3) 时轨道恒满足 x_k = 1 (mod 3) 永不进入 H_{3^n}，例如 n=4, mu=5, x_0=4 真实前周期为 3、真实周期为 1，而 Property 5 声称前周期为 2、Theorem 1 给出周期 6；(2) Corollary 1 (Cor:x_0:max3n) 未限制 n >= 4，在 n=1,2,3 时给出非整数最大周期 1/3 或 2/3（轻微）。",
+  "n": 6,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Property 1 (pro:f:bij)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Property 1 bijectivity verified on p in {2,3,5}, n in {2,3}",
+    "agrees": true
+   },
+   {
+    "label": "Property 2 (property:a_1:a_2)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Property 2 verified for n=1..5, mu in {1,2,3,5}",
+    "agrees": true
+   },
+   {
+    "label": "Property 5 (pro:F3n)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail n=4,mu=5,x0=4: orbit=[4, 19, 37, 64, 64], all mod 3=[1, 1, 1, 1, 1], pre-period=3 (claimed 2); n=3,mu=5,x0=10: orbit=[10, 10], pre-period=0 (claimed 2)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 1 (lemma:3:change)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 1 verified on 192 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 (thero:3n:period)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail n=4,mu=5,x0=4: true L=1, Theorem 1 gives 6 (mod reading v=3) and 6 (int reading v=3)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 1 (latex label Cor:x_0:max3n)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail n=3,mu=17: true max period=2, Corollary 1 formula=2/3 (non-integer); also n=2,mu=8: true=2 vs 2/3; n=1,mu=1: true=1 vs 1/3 (passes for all n>=4)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 1 (thero:3n:period)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Corollary 1 (latex label Cor:x_0:max3n)",
+    "severity": "轻微"
+   }
+  ],
+  "unconfirmed": [
+   "Property 5 (pro:F3n)"
+  ],
+  "points": 10
  }
 ]
