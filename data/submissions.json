@@ -8450,7 +8450,7 @@
   "user": "qyssz",
   "issue": 356,
   "at": "2026-12-10T01:59:45Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "论文主干结果（缩短码、删余码的重量分布、Steiner 系统及 C 与 C^perp 支持 2-design 的定性证明）均经验证正确，但在 Lemma 7 的 Table 6 中发现两处差 3 倍的闭式公式错误：k=4 行 A_4(C^perp)=(1/8)A 应为 (1/24)A，k=7 行 lambda_7^perp 漏掉因子 3（应为 3/20 而非 1/20），导致 A_7(C^perp) 以及 Theorem 12 对 k=7 给出的 2-design 参数 lambda_7^perp 对所有奇数 m>=5 均仅为真值的 1/3。",
   "n": 8,
   "fails": 2,
@@ -8513,12 +8513,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma 7 (Table 6)",
-   "Theorem 12"
+  "confirmed": [
+   {
+    "label": "Lemma 7 (Table 6)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 12",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1407.1592",
@@ -10651,5 +10657,44 @@
    "Theorem 1.9 (Brudern, 2008)"
   ],
   "points": 1
+ },
+ {
+  "paper": "1901.09228",
+  "user": "zhangsan706",
+  "issue": 454,
+  "at": "2026-12-10T03:29:46Z",
+  "status": "accepted",
+  "summary": "Table 6 中 k=4 的 A_4 系数 (1/8) 应为 (1/24)，k=7 的 lambda_7 系数 1/20 应为 3/20，均为系统性 3 倍误差；Theorem 12 引用该表故同样错误。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 7 (Table 6)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Lemma 7 (Table 6): k=4 printed A_4=(1/8)A but true A_4=(1/24)A; m=3 gives 78 vs 26 (factor 3)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 12",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Theorem 12 (Table 6): lambda_7 printed with 1/20 coefficient but true is 3/20; m=5 gives 66262 vs 198786 (factor 3)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 7 (Table 6)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 12",
+    "severity": "轻微"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 3
  }
 ]
