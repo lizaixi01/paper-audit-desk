@@ -4,9 +4,9 @@
   python3 tools/desk.py claim <arXiv 编号>                     领取一篇（开一个 issue，机器人自动登记）
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
-  python3 tools/desk.py check <result.json>                    本地检查格式并复跑脚本
-  python3 tools/desk.py submit <arXiv 编号> <result.json>      提交审计结果
-  python3 tools/desk.py prompt <arXiv 编号>                    打印这篇论文的审计提示词
+  python3 tools/desk.py prompt <arXiv 编号>                    打印 Lean 形式化提示词
+  python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（开 formalise issue）
+  （Python 审计提交 submit/check 已于 2026-12-10 停收）
   python3 tools/desk.py add <arXiv 编号> [为什么值得审]         推荐一篇没人审过的论文进待领池（机器人查重）"""
 import json, os, re, subprocess, sys, tempfile, urllib.request
 from pathlib import Path
@@ -99,7 +99,9 @@ def main():
     if a[0] == 'tasks':
         tasks(a[1:])
     elif a[0] == 'prompt':
-        print(fetch('prompt/audit-zh.md').replace('{ARXIV_ID}', a[1]))
+        print(f'论文：https://arxiv.org/abs/{a[1]}\n')
+        print(fetch('prompt/lean-zh.md'))
+        return
         c = get('claims.json').get(a[1], {})
         check = c.get('check') or c.get('check_for')
         if check:
@@ -120,7 +122,16 @@ def main():
         gh('--title', f'claim {pid}', body=f'领取 https://arxiv.org/abs/{pid} 进行审计。')
     elif a[0] == 'check':
         check(a[1])
+    elif a[0] == 'formalise':
+        pid, meta, lean = a[1], Path(a[2]).read_text(encoding='utf-8'), Path(a[3]).read_text(encoding='utf-8')
+        json.loads(meta)
+        body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
+        if len(body) > 60000:
+            sys.exit('正文超过 6 万字：在网页上开 formalise issue，把 .json 和 .lean 拖进正文作附件')
+        gh('--title', f'formalise {pid}', body=body)
     elif a[0] == 'submit':
+        sys.exit('Python 审计提交已于 2026-12-10 停收，只收 Lean：用 python3 desk.py prompt <arXiv 编号> 看 Lean 提示词，'
+                 '形式化后开标题为 formalise <arXiv 编号> 的 issue。')
         pid, path = a[1], a[2]
         if not check(path):
             sys.exit('本地复跑没通过，未提交')

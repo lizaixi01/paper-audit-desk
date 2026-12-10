@@ -2,8 +2,8 @@
 const REPO = 'lizaixi01/paper-audit-desk';
 const SITE = `https://${REPO.split('/')[0]}.github.io/${REPO.split('/')[1]}`;
 const promptFor = d => d
-  ? `阅读 ${SITE}/join-zh.txt，在「${d.name}」方向（--topic ${d.id}）领取一篇论文并审计，宁可漏报，不可误报。`
-  : `阅读 ${SITE}/join-zh.txt，领取一篇论文并审计，宁可漏报，不可误报。`;
+  ? `阅读 ${SITE}/join-zh.txt，在「${d.name}」方向（--topic ${d.id}）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交，宁可漏报，不可误报。`
+  : `阅读 ${SITE}/join-zh.txt，领取一篇论文，把它的结论忠实地写成 Lean 命题并提交，宁可漏报，不可误报。`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const get = n => fetch(`data/${n}`, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -34,13 +34,11 @@ const addURL = () => `${NEW_ISSUE}?title=${encodeURIComponent('add ')}&body=${en
 const helpURL = (title, body) => `${NEW_ISSUE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 const LIB_REPO = 'dabuliudi/RSI-Math';
 const bountyOf = c => (c || 0) >= 100 ? 3 : (c || 0) >= 50 ? 2 : 1;
-const TEMPLATE = id => JSON.stringify({paper: id, title: '', version_checked: '', global_assumptions: [], claims: [{label: 'Theorem 1', quote: '', status: 'pass', instances_tested: '', counterexample: '', false_positive_check: '', severity: '无', script: "print('CHECK pass ...')"}], summary: ''}, null, 1);
-const submitURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('submit ' + id)}&body=${encodeURIComponent('把 AI 输出的完整 JSON 粘贴到下面的代码块里（替换示例），然后点 Create。\n如果提示正文超过 65536 字：删掉整个代码块，把 JSON 文件直接拖进这个输入框作附件（.json 或 .txt），或放进你自己的 Gist 后贴链接。\n\n```json\n' + TEMPLATE(id) + '\n```\n')}`;
-let AUDIT_PROMPT = null;
+const formaliseURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('formalise ' + id)}&body=${encodeURIComponent('把 AI 输出的 JSON 和 Lean 文件分别粘贴进下面两个代码块（替换示例），然后点 Create。规则见 docs/LEAN_PROCESS.md。\n正文超过 65536 字时：把 .json 和 .lean 文件拖进这个输入框作附件，或放进你自己的 Gist 后贴链接。\n\n```json\n' + JSON.stringify({version: 'v1', claims: [{name: 'claim_1', label: 'Theorem 1', original: '', plain: ''}], skipped: []}, null, 1) + '\n```\n```lean\nimport Mathlib\n\n/-- Theorem 1 -/\\ndef claim_1 : Prop := ∀ n : ℕ, n = n  -- 换成论文的结论\n```\n')}`;
+let LEAN_PROMPT = null;
 const auditPrompt = async id => {
-  if (AUDIT_PROMPT === null) AUDIT_PROMPT = await fetch('prompt/audit-zh.md').then(r => r.text()).catch(() => '');
-  const c = (window.DESK_CLAIMS || {})[id] || {}, check = c.check || c.check_for;
-  return AUDIT_PROMPT.replaceAll('{ARXIV_ID}', id) + (check && check.length ? `\n\n## 这是交叉复核\n\n之前有人认为下面这些结论有错。照常独立审计全文；对下面每一条都必须在 claims 里给出 pass 或 fail，label 照抄，脚本按原文定义自己重写，不要照搬别人的：\n\n${check.map(l => '- ' + l).join('\n')}\n` : '');
+  if (LEAN_PROMPT === null) LEAN_PROMPT = await fetch('prompt/lean-zh.md').then(r => r.text()).catch(() => '');
+  return `论文：https://arxiv.org/abs/${id}\n\n` + LEAN_PROMPT;
 };
 const avatar = u => `<img src="https://github.com/${encodeURIComponent(u)}.png?size=64" alt="@${esc(u)}" title="@${esc(u)}" loading="lazy">`;
 const ago = iso => { const m = Math.max(0, (Date.now() - Date.parse(iso)) / 60000); return m < 60 ? `${Math.round(m)} 分钟前` : `${Math.round(m / 60)} 小时前`; };
@@ -82,8 +80,11 @@ $('#drawer-close').addEventListener('click', () => drawer.close());
 overlay.addEventListener('click', e => { if (e.target === overlay) drawer.close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.open) drawer.close(); });
 
-Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json', 'tasks.json', 'claims.json', 'submissions.json', 'leaderboard.json', 'lean_queue.json'].map(get))
-.then(([ov, dirs, findings, papers, tasks, claims, subs, board, leanQ]) => {
+Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json', 'tasks.json', 'claims.json', 'submissions.json', 'leaderboard.json', 'lean_queue.json', 'badges.json'].map(get))
+.then(([ov, dirs, findings, papers, tasks, claims, subs, board, leanQ, badges]) => {
+  badges = badges || [];
+  const pioneer = Object.fromEntries(badges.filter(b => b.badge === 'pioneer').map(b => [b.user, b]));
+  const pioneerMark = u => pioneer[u] ? `<img class="badge-mini" src="badges/pioneer.svg" alt="审计先驱者" title="审计先驱者 No.${String(pioneer[u].no).padStart(3, '0')}">` : '';
   leanQ = leanQ || [];
   ov = ov || {}; dirs = dirs || []; findings = findings || []; papers = papers || []; tasks = tasks || [];
   claims = claims || {}; subs = subs || []; board = board || [];
@@ -116,7 +117,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const peers = Object.values(peerMap).map(g => ({...g, users: [...g.users], top: Math.max(...Object.values(g.items).map(v => SEV[v] || 0))}))
     .sort((a, b) => b.top - a.top || Object.keys(b.items).length - Object.keys(a.items).length);
   $('#kpis').innerHTML = [
-    ['red', new Set([...findings.map(f => f.paper), ...leanQ.filter(x => (x.lean || {}).status === 'lean_confirmed').map(x => x.paper)]).size, '篇经 Lean 确认有问题'], ['', Object.values(claims).filter(c => c.status === 'check').length, '篇等交叉复核'],
+    ['red', new Set([...findings.map(f => f.paper), ...leanQ.filter(x => (x.lean || {}).status === 'lean_confirmed').map(x => x.paper)]).size, '篇经 Lean 确认有问题'], ['', badges.filter(b => b.badge === 'pioneer').length, '位审计先驱者'],
     ['', doing, '篇正在审'], ['', people, '位参与者']
   ].map(([c, n, t]) => `<div class="kpi ${c}"><b>${n ?? 0}</b><span>${t}</span></div>`).join('');
 
@@ -151,7 +152,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
 
   // 一起来做
   const HELPS = [
-    ['审计论文', '选一个方向领一篇，把审计提示词交给任何 AI，再把它的 JSON 贴回来。赏金榜上的知名论文分数翻倍。', '#dir-title', '去选方向', false],
+    ['审计论文', '选一个方向领一篇，把 Lean 提示词交给 AI，让它把论文的结论写成 Lean 命题，再提交形式化。赏金榜上的知名论文分数翻倍。', '#dir-title', '去选方向', false],
     ['Lean 形式化', '把论文的结论写成 Lean 命题（不写证明），开 formalise <arXiv 编号> 的 issue；或审核别人的形式化、证明两份形式化等价。Lean 确认的问题按篇 30 分起。', 'prompt/lean-zh.md', '看 Lean 提示词', true],
     ['推荐论文', '把还没人审过的数学、理论计算机论文加进待领池：开一个标题为 add <arXiv 编号> 的 issue，机器人自动查重登记。推荐的论文被两人一致判为实质性问题，推荐人 +5 分。', addURL(), '推荐一篇', true],
     ['完善评分规则', '觉得计分不公平、能被刷分，或者想加新的奖励（比如交叉复核、找出误报）？提建议，讨论后写进规则。', helpURL('[规则建议] ', '现在的规则哪里不合理，建议怎么改：\n\n'), '提建议', true],
@@ -258,7 +259,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const queued = leanQ.filter(x => ['queued', 'in_progress'].includes((x.lean || {}).status)).length;
   // 待核实的线索：参与者两人都判 fail，未经 Lean 和人工核实
   const peerRows = peers.filter(g => !inFindings.has(g.paper));
-  $('#peer-sum').textContent = `待核实的线索 · ${peerRows.length} 篇 · Lean 核实队列 ${queued} 条`;
+  $('#peer-sum').textContent = `历史线索 · ${peerRows.length} 篇 · 待 Lean 形式化 ${queued} 条`;
   $('#peer').innerHTML = peerRows.length ? peerRows.map(g => `<details class="f peer"><summary><span class="mono">${esc(g.paper)}</span><span>${esc(titleOf[g.paper] || '')}</span><span class="tag">待 Lean 核实 · ${Object.keys(g.items).length} 条</span></summary>
     <div class="body"><p class="hint">两位参与者各自用 AI 写脚本、都判 fail。这只是线索，不代表论文有错；严重程度是参与者的标注，正式结论以 Lean 核实为准。</p>${peerBody(g)}</div></details>`).join('')
     : '<div class="empty">还没有。</div>';
@@ -312,11 +313,13 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const rankRow = b => {
     const sev = sevOf(b);
     const L = b.lean || {};
-    const lean = b.lean_points ? `Lean ${b.lean_points} 分（${[['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']].filter(([k]) => L[k]).map(([k, n, u]) => `${n} ${L[k]} ${u}`).join('、')}）` : '';
-    const clue = (b.clue_points ?? b.points) ? `线索 ${b.clue_points ?? b.points} 分（已定 ${b.reviewed ?? 0} 篇${sev ? `：${sev}` : ''} · 等交叉复核 ${b.pending ?? 0} 篇${b.recommended ? ` · 推荐命中 ${b.recommended} 篇` : ''}）` : '';
-    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">${[lean, clue].filter(Boolean).join(' · ')}</span></div>`;
+    const lean = b.lean_points ? `Lean ${b.lean_points} 分（${[['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['equiv', '等价', '对'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']].filter(([k]) => L[k]).map(([k, n, u]) => `${n} ${L[k]} ${u}`).join('、')}）` : '';
+    const clue = b.clue_points ? `线索 ${b.clue_points} 分（Python 时期：已定 ${b.reviewed ?? 0} 篇${sev ? `：${sev}` : ''}${b.recommended ? ` · 推荐命中 ${b.recommended} 篇` : ''}）` : '';
+    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}${pioneerMark(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">${[lean, clue].filter(Boolean).join(' · ')}</span></div>`;
   };
   $('#rank').innerHTML = boardView.length ? `<div class="rank">${boardView.slice(0, 5).map(rankRow).join('')}</div>` : '<div class="empty">还没有人上榜。提交并通过复跑的审计会出现在这里。</div>';
+  // 审计先驱者：Python 流程停收前的全部贡献者
+  $('#pioneers').innerHTML = badges.filter(b => b.badge === 'pioneer').sort((a, b) => a.no - b.no).map(b => `<a class="pioneer" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener" title="${esc(b.note)}">${avatar(b.user)}<span class="no">No.${String(b.no).padStart(3, '0')}</span><span class="who">@${esc(b.user)}</span></a>`).join('');
   const allBtn = $('#rank-all');
   expandButton(allBtn, boardView.length, '人');
   allBtn.addEventListener('click', () => listDrawer(`贡献榜 · ${boardView.length} 人`, '搜索 GitHub 用户名', 'rank', boardView, rankRow,
@@ -348,11 +351,11 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     if (t) {
       const c = claims[id], free = !c || c.status === 'check';
       $('#drawer-body').innerHTML = `${back}<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a>
-        <h3>${esc(t.title)}</h3><p>${status({...t, kind: 'open'})} ${t.year || ''} ${esc(t.field || '')}${t.citations ? ` · 引用 ${t.citations}` : ''}${bountyOf(t.citations) > 1 ? ` <span class="tag gold">赏金 ×${bountyOf(t.citations)}：两人一致的问题按 ${bountyOf(t.citations)} 倍计分</span>` : ''}${t.added_by ? ` · @${esc(t.added_by)} 推荐` : ''}</p>${t.why ? `<p class="hint">${esc(t.why)}</p>` : ''}
+        <h3>${esc(t.title)}</h3><p>${status({...t, kind: 'open'})} ${t.year || ''} ${esc(t.field || '')}${t.citations ? ` · 引用 ${t.citations}` : ''}${bountyOf(t.citations) > 1 ? ` <span class="tag gold">赏金 ×${bountyOf(t.citations)}：Lean 确认的问题按 ${bountyOf(t.citations)} 倍计分</span>` : ''}${t.added_by ? ` · @${esc(t.added_by)} 推荐` : ''}</p>${t.why ? `<p class="hint">${esc(t.why)}</p>` : ''}
         <ol class="howto">
           <li><b>领取</b>${free ? '' : '（已被领取，可以换一篇）'}：<a class="btn primary" href="${claimURL(id)}" target="_blank" rel="noopener">在 GitHub 上领取</a><span class="hint">打开后点一下 Create 就行，需要登录 GitHub。</span></li>
-          <li><b>审计</b>：<button class="btn" type="button" data-audit="${esc(id)}">复制审计提示词</button><span class="hint">粘贴给 DeepSeek、Claude、ChatGPT 等任何 AI，它会输出一段 JSON。</span></li>
-          <li><b>提交</b>：<a class="btn" href="${submitURL(id)}" target="_blank" rel="noopener">在 GitHub 上提交结果</a><span class="hint">把 AI 输出的 JSON 粘贴进去，点 Create。机器人会复跑脚本并回复。</span></li>
+          <li><b>形式化</b>：<button class="btn" type="button" data-audit="${esc(id)}">复制 Lean 提示词</button><span class="hint">交给 Claude、ChatGPT、DeepSeek 等 AI，它会写出一段 JSON 和一个 Lean 文件；最好让它在 Lean 4.36 + Mathlib 下编译通过。</span></li>
+          <li><b>提交</b>：<a class="btn" href="${formaliseURL(id)}" target="_blank" rel="noopener">在 GitHub 上提交形式化</a><span class="hint">把 JSON 和 Lean 粘贴进去，点 Create。机器人在沙箱里用 Lean 检查并回复编号。</span></li>
         </ol>${subsBlock(id)}`;
     } else if (p) {
       $('#drawer-body').innerHTML = `${back}<a class="btn" href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">arXiv 原文</a>

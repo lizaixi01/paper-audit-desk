@@ -15,6 +15,10 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 
 指出论文有错涉及作者的学术信用。证据分级（L0 单人线索 → L1 交叉一致 → L2 Lean 确认 → L3 人工核实 → L4 作者回应）、留证、联系作者、更正与撤回，见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)。
 
+## 审计先驱者
+
+2026-12-10 起审计台只收 Lean（和哥德巴赫台、DeepMind 一样，三家都不收非形式化的结论）。在这之前用 Python 审计、推荐论文的 12 位贡献者，永久获得「审计先驱者」头衔，徽章 [`badges/pioneer.svg`](badges/pioneer.svg)，名单和编号在 `data/badges.json`（`tools/pioneers.py` 只生成一次）。他们的线索分保留不变。
+
 ## 怎么运作
 
 没有服务器。领取和提交都是 GitHub issue，`.github/workflows/desk.yml` 处理：
@@ -23,11 +27,11 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 |---|---|
 | `claim <arXiv 编号>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
 | `add <arXiv 编号>` | 推荐论文：查重（待领池、已审、DeepMind formal-papers）后加入 `data/tasks.json`，记下推荐人 |
-| `submit <arXiv 编号>` | 正文放 ```json 代码块；超过 65536 字时改放 .json 附件或自己的 Gist 链接。在没有任何权限的 job 里复跑提交的脚本，按下面的规则自动审核，结果写入 `data/submissions.json` 和 `data/leaderboard.json` |
+| `submit <arXiv 编号>` | **已于 2026-12-10 停收**：机器人回复改用 Lean 流程。以前的提交保留在 `data/submissions.json` |
 | `formalise <arXiv 编号>`、`review A<n>`、`prove`/`refute A<n>.claim_k`、`equiv A<n>.claim_k A<m>.claim_j`、`misformal A<n>.claim_k` | **Lean 流程**（`.github/workflows/lean.yml`，规则见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)）：交 Lean 形式化 → 另一人按清单审核冻结 → 任何人交 Lean 证明或证伪，CI 在断网沙箱里编译、内核核对目标和公理；两份独立形式化证明等价就是 Lean 交叉复核。状态在 `data/lean.json` |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` 或 `/reject` | 只在想推翻自动结果时用：指定确认哪些问题，或作废这份提交 |
 
-### 审核规则（自动，不需要人工）
+### 审核规则（Python 时期，2026-12-10 停收，仅作历史记录）
 
 1. 复跑和提交写的不一致 → 退回，不计分，领取还在，改好再交。
 2. 复跑一致、没有 fail → 自动通过，1 分。
