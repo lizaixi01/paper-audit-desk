@@ -23,7 +23,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 |---|---|
 | `claim <arXiv 编号>` | 登记领取（每人最多 3 篇，24 小时过期），写入 `data/claims.json` |
 | `add <arXiv 编号>` | 推荐论文：查重（待领池、已审、DeepMind formal-papers）后加入 `data/tasks.json`，记下推荐人 |
-| `submit <arXiv 编号>` | 在没有任何权限的 job 里复跑提交的脚本，按下面的规则自动审核，结果写入 `data/submissions.json` 和 `data/leaderboard.json` |
+| `submit <arXiv 编号>` | 正文放 ```json 代码块；超过 65536 字时改放 .json 附件或自己的 Gist 链接。在没有任何权限的 job 里复跑提交的脚本，按下面的规则自动审核，结果写入 `data/submissions.json` 和 `data/leaderboard.json` |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` 或 `/reject` | 只在想推翻自动结果时用：指定确认哪些问题，或作废这份提交 |
 
 ### 审核规则（自动，不需要人工）

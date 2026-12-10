@@ -35,7 +35,7 @@ const helpURL = (title, body) => `${NEW_ISSUE}?title=${encodeURIComponent(title)
 const LIB_REPO = 'dabuliudi/RSI-Math';
 const bountyOf = c => (c || 0) >= 100 ? 3 : (c || 0) >= 50 ? 2 : 1;
 const TEMPLATE = id => JSON.stringify({paper: id, title: '', version_checked: '', global_assumptions: [], claims: [{label: 'Theorem 1', quote: '', status: 'pass', instances_tested: '', counterexample: '', false_positive_check: '', severity: '无', script: "print('CHECK pass ...')"}], summary: ''}, null, 1);
-const submitURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('submit ' + id)}&body=${encodeURIComponent('把 AI 输出的完整 JSON 粘贴到下面的代码块里（替换示例），然后点 Create：\n\n```json\n' + TEMPLATE(id) + '\n```\n')}`;
+const submitURL = id => `${NEW_ISSUE}?title=${encodeURIComponent('submit ' + id)}&body=${encodeURIComponent('把 AI 输出的完整 JSON 粘贴到下面的代码块里（替换示例），然后点 Create。\n如果提示正文超过 65536 字：删掉整个代码块，把 JSON 文件直接拖进这个输入框作附件（.json 或 .txt），或放进你自己的 Gist 后贴链接。\n\n```json\n' + TEMPLATE(id) + '\n```\n')}`;
 let AUDIT_PROMPT = null;
 const auditPrompt = async id => {
   if (AUDIT_PROMPT === null) AUDIT_PROMPT = await fetch('prompt/audit-zh.md').then(r => r.text()).catch(() => '');

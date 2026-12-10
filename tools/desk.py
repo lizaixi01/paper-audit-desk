@@ -129,7 +129,14 @@ def main():
             sys.exit(f'result.json 里的 paper 是 {d.get("paper")}，与 {pid} 不符')
         body = f'审计结果：https://arxiv.org/abs/{pid}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
         if len(body) > 60000:
-            sys.exit('结果太大（GitHub issue 上限约 65000 字符），请精简脚本')
+            # issue 正文上限 65536 字：放进自己的 Gist（不公开列出），正文只留链接，机器人会去取
+            out = subprocess.run(['gh', 'gist', 'create', '--filename', f'{pid}.json', path], capture_output=True, text=True)
+            if out.returncode:
+                sys.exit(f'结果太大，自动放进 Gist 失败：{out.stderr.strip()}。'
+                         f'也可以在网页上开 submit {pid} 的 issue，把 {path} 拖进正文作附件')
+            url = out.stdout.strip().splitlines()[-1]
+            body = f'审计结果：https://arxiv.org/abs/{pid}\n\n结果较大，放在 Gist：{url}\n'
+            print('结果较大，已放进 Gist：', url)
         gh('--title', f'submit {pid}', body=body)
     elif a[0] == 'add':
         pid = re.sub(r'v\d+$', '', re.sub(r'^.*abs/', '', a[1]))
