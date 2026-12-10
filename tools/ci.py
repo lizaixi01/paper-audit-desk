@@ -299,13 +299,32 @@ def board(subs, tasks=(), credits=None):
     return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
 
 
+# arXiv 编号：2007 年 4 月以后是 1807.06376；以前是 math/0207208（可能带子类，如 math.CO/0207208，子类不算编号的一部分）
+ARXIV_ID = r'(?:\d{4}\.\d{4,5}|[a-z][a-z-]*(?:\.[A-Z]{2})?/\d{7})'
+
+
+def norm_id(pid):
+    """去掉版本号和旧编号里的子类：math.CO/0207208v2 → math/0207208。"""
+    pid = re.sub(r'v\d+$', '', str(pid).strip())
+    return re.sub(r'^([a-z-]+)\.[A-Z]{2}/', r'\1/', pid)
+
+
 def paper_id(text):
-    m = re.search(r'\b(\d{4}\.\d{4,5})\b', text)
-    return m.group(1) if m else None
+    m = re.search(rf'\b({ARXIV_ID})\b', text)
+    return norm_id(m.group(1)) if m else None
+
+
+def deepmind_path(pid):
+    """DeepMind formal-papers 里的位置：(仓库年份后缀, arxiv/ 下的目录名)。
+    旧编号按年份分仓库（90 年代合在 1990s），目录名把斜杠换成短横线：math/0612500 → formal-papers-2006/arxiv/math-0612500。"""
+    m = re.fullmatch(r'([a-z-]+)/(\d\d)(\d{5})', pid)
+    if m:
+        return ('1990s' if m.group(2) >= '90' else '20' + m.group(2)), f'{m.group(1)}-{m.group(2)}{m.group(3)}'
+    return '20' + pid[:2], pid
 
 
 ARXIV_API = 'https://export.arxiv.org/api/query?id_list='
-DEEPMIND = 'https://api.github.com/repos/google-deepmind/formal-papers-20{yy}/contents/arxiv/{pid}'
+DEEPMIND = 'https://api.github.com/repos/google-deepmind/formal-papers-{repo}/contents/arxiv/{path}'
 UA = {'User-Agent': 'paper-audit-desk-bot/1.0'}
 
 
@@ -338,7 +357,8 @@ def arxiv_meta(pid):
 
 def in_deepmind(pid):
     token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
-    code, _ = _get(DEEPMIND.format(yy=pid[:2], pid=pid), {'Authorization': f'Bearer {token}'} if token else None)
+    repo, path = deepmind_path(pid)
+    code, _ = _get(DEEPMIND.format(repo=repo, path=path), {'Authorization': f'Bearer {token}'} if token else None)
     return code == 200
 
 

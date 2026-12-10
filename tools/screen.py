@@ -39,7 +39,9 @@ CODE = r'\bcodes?\b|coding|mds|reed|cyclic|self-dual|lcd|hull|decod|weight distr
 
 
 def base(pid):
-    return re.sub(r'v\d+$', '', str(pid).strip())
+    """去掉版本号和旧编号里的子类（math.CO/0207208v2 → math/0207208），和 ci.norm_id 一致。"""
+    pid = re.sub(r'v\d+$', '', str(pid).strip())
+    return re.sub(r'^([a-z-]+)\.[A-Z]{2}/', r'\1/', pid)
 
 
 def topic(primary, title):
