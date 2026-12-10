@@ -8,11 +8,25 @@
 
     /* 贡献榜 */
     const sevOf = b => Object.keys(b.sev || {}).filter(k => b.sev[k]).map(k => k + ' ' + b.sev[k]).join('、');
+    const LEAN_PARTS = [['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']];
     const rankRow = b => {
-      const sev = sevOf(b), L = b.lean || {};
-      const lean = b.lean_points ? 'Lean ' + b.lean_points + ' 分（' + [['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']].filter(([k]) => L[k]).map(([k, n, u]) => n + ' ' + L[k] + ' ' + u).join('、') + '）' : '';
-      const clue = (b.clue_points != null ? b.clue_points : b.points) ? '线索 ' + (b.clue_points != null ? b.clue_points : b.points) + ' 分（已定 ' + (b.reviewed || 0) + ' 篇' + (sev ? '：' + sev : '') + ' · 等交叉复核 ' + (b.pending || 0) + ' 篇' + (b.recommended ? ' · 推荐命中 ' + b.recommended + ' 篇' : '') + '）' : '';
-      return '<div class="rrow"><span class="pos">' + b.rank + '</span>' + D.avatar(b.user) + '<a class="name" href="https://github.com/' + encodeURIComponent(b.user) + '" target="_blank" rel="noopener">@' + D.esc(b.user) + '</a><b class="pts">' + b.points + ' 分</b><span class="cnt">' + [lean, clue].filter(Boolean).join(' · ') + '</span></div>';
+      const L = b.lean || {};
+      const leanPoints = b.lean_points || 0;
+      const cluePoints = b.clue_points != null ? b.clue_points : b.points;
+      const leanParts = LEAN_PARTS.filter(([k]) => L[k]).map(([k, n, u]) => n + ' ' + L[k] + ' ' + u);
+      const sev = sevOf(b);
+      const clueParts = ['已定 ' + (b.reviewed || 0) + ' 篇' + (sev ? '：' + D.esc(sev) : ''), '等交叉复核 ' + (b.pending || 0) + ' 篇'];
+      if (b.recommended) clueParts.push('推荐命中 ' + b.recommended + ' 篇');
+      const compact = [leanPoints ? 'Lean ' + leanPoints : '', cluePoints ? '线索 ' + cluePoints : ''].filter(Boolean).join(' · ') || '暂无明细';
+      const detail = [
+        leanPoints ? '<b>Lean ' + leanPoints + ' 分</b><span>' + (leanParts.join('、') || '暂无明细') + '</span>' : '',
+        cluePoints ? '<b>线索 ' + cluePoints + ' 分</b><span>' + clueParts.join(' · ') + '</span>' : '',
+      ].filter(Boolean).join('') || '<span>暂无得分构成</span>';
+      const aria = '总分 ' + b.points + ' 分，' + (leanPoints ? 'Lean ' + leanPoints + ' 分，' : '') + (cluePoints ? '线索 ' + cluePoints + ' 分' : '');
+      return '<div class="rrow"><span class="pos">' + b.rank + '</span>' + D.avatar(b.user) +
+        '<a class="name" href="https://github.com/' + encodeURIComponent(b.user) + '" target="_blank" rel="noopener">@' + D.esc(b.user) + '</a>' +
+        '<div class="score" tabindex="0" aria-label="' + D.esc(aria) + '"><b class="pts">' + b.points + ' 分</b><span class="cnt">' + D.esc(compact) + '</span>' +
+        '<div class="score-detail" role="tooltip">' + detail + '</div></div></div>';
     };
     const all = board.map((b, i) => ({ ...b, rank: i + 1 }));
     let rankQ = '';

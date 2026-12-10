@@ -191,12 +191,19 @@ details.f.peer{border-left-color:var(--amber)}
 
 /* 贡献榜 */
 .rank{display:grid;gap:8px}
-.rrow{display:grid;grid-template-columns:38px 36px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+.rrow{display:grid;grid-template-columns:38px 36px minmax(0,1fr) 160px;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
 .rrow .pos{font-family:var(--mono);color:var(--dim);text-align:right}
 .rrow img{width:36px;height:36px;border-radius:50%}
 .rrow .name{font-weight:700;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rrow .pts{font-family:var(--mono);font-size:16px;white-space:nowrap}
-.rrow .cnt{font-size:12px;color:var(--dim);text-align:right}
+.rrow .score{position:relative;min-width:0;text-align:right}
+.rrow .pts{display:block;font-family:var(--mono);font-size:16px;white-space:nowrap}
+.rrow .cnt{display:block;font-size:11px;line-height:1.4;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score-detail{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(360px,80vw);padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(10,16,12,.18);text-align:left;white-space:normal;display:none}
+.score-detail b{display:block;font-family:var(--serif);font-size:13px;color:var(--ink)}
+.score-detail span{display:block;font-size:12px;color:var(--dim);margin:2px 0 8px}
+.score-detail span:last-child{margin-bottom:0}
+.score:hover .score-detail,.score:focus .score-detail,.score:focus-within .score-detail{display:block}
+.rrow:nth-last-child(-n+2) .score-detail{top:auto;bottom:calc(100% + 6px)}
 
 /* 一起来做 */
 .helps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -309,8 +316,8 @@ wa-skeleton{display:block}
   #res .prow wa-badge{grid-column:2;grid-row:2;justify-self:start}
   .bounty .prow .cites{grid-column:1;grid-row:2;justify-self:start}
   .bounty .prow wa-badge{grid-column:2;grid-row:2;justify-self:start}
-  .rrow{grid-template-columns:28px 36px 1fr auto}
-  .rrow .cnt{grid-column:1/-1;text-align:left}
+  .rrow{grid-template-columns:28px 36px minmax(0,1fr) 108px}
+  .score-detail{width:min(300px,86vw)}
   .librow>summary{grid-template-columns:minmax(0,1fr) auto}
   h1{font-size:clamp(26px,8vw,38px)}
   #drawer-body{padding:14px 14px 22px}
