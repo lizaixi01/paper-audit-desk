@@ -10580,7 +10580,76 @@
     "severity": "笔误"
    }
   ],
-  "unconfirmed": [],
-  "points": 6
+  "points": 6,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1603.08453",
+  "user": "qyssz",
+  "issue": 450,
+  "at": "2026-12-10T03:27:44Z",
+  "status": "needs_check",
+  "summary": "发现两处实质性公式错误：(1) Theorem 1.5 (charactercor) 中 M_{p^l}(f, conj(f), d) 的两个分支公式均错（p^{l-1}||d 错写为 1-1/p 而非 -1/p；p^{l+k}||d 错减去 |f(p^k)|^2/p^k 而非 |f(p^{k+1})|^2/p^{k+2}），且 M_p(F, conj(F), d) 在 |F(p^m)|<1 时错误；(2) Theorem 1.9 (Brudern) 中 a(p^k) = rho_A(p^k)/p^k - rho_A(p^{k-1})/p^{k-1} 多除了 p^k 且未除以 rho_A，导致即使对 A=B=N 也给出错误的奇异级数 sigma(1)=6/pi^2 != 1。",
+  "n": 7,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 1.5 (M_{p^l}(f, conj(f), d))",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 1.5 M_{p^l} fails on 8 instances for f=chi_p; first counterexamples: (p=3,d=1, p^0||d): true=-1/3, paper=2/3; (p=3,d=3, p^1||d): true=2/3, paper=-1/3",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1.5 (M_p(F, conj(F), d))",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 1.5 M_p(F,Fbar,d) fails on 5 instances for F_p(n)=1_{p nmid n}; first counterexample p=2, d=4 (p^2||d): true=1/2, paper=3/4",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1.9 (Brudern, 2008)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 1.9 (brudern) fails for A=B=N (rho_A(d)=1): true sigma(n)=1, but paper formula gives p=2 factor 3/4 for odd n and sigma(1)=6/pi^2~0.6090!=1 (sigma(2)~0.9136, sigma(3)~0.8120)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 1.4 (introlinear)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 1.4 local factor M_p(f_0(P), g_0(Q)) verified on 5 instances",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 3.4 (keytotao)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 3.4 verified on q in {3, 5, 7, 11} with periodic twist at p=2",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 4.4 (equiv)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 4.4 verified on 4 periodic multiplicative functions with m in {6, 12}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 4.6 & Lemma 4.8 (properties & fractional-part identity)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 4.6 (5 properties, with f(2^j)=-1) and Lemma 4.8 fractional-part identity verified",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 1.5 (M_{p^l}(f, conj(f), d))",
+   "Theorem 1.5 (M_p(F, conj(F), d))",
+   "Theorem 1.9 (Brudern, 2008)"
+  ],
+  "points": 1
  }
 ]
