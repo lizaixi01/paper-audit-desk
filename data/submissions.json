@@ -15078,7 +15078,79 @@
     "severity": "笔误"
    }
   ],
-  "unconfirmed": [],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2410.04216",
+  "user": "zhangsan706",
+  "issue": 730,
+  "at": "2026-12-10T06:20:35Z",
+  "status": "needs_check",
+  "summary": "论文在多个核心结果中存在实质性错误：1) Lemma 2.1 与 Theorem 3.1.1(c) 在 (ell,m)=(5,1) (e=4) 时漏掉 -1 符号（80/80 非零 beta 均给出共轭）；2) Corollary 3.2(b) 在 alpha!=0, beta=0 符号误印导致 w(1,0)=-200!=40，且 alpha!=0, beta!=0 全数给出错误数值（162/243 失败）；3) Proposition 4.1(a),(b) 与 Theorem 4.2(a)(ii),(b),(c) 存在多处公式与系数错误；4) Theorem 5.1 遗漏 alpha=beta=0, m=1, ell=5 的空集情形，Corollary 5.2 声称 alpha=beta=0 时对偶码总最优，而在 (ell,m)=(7,1) 时得到 [104,98,2]_3 且显式存在同参数 [104,98,>=3]_3 码。",
+  "n": 7,
+  "fails": 6,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 2.1 & Theorem 3.1.1(b)-(c)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Lemma 2.1 & Theorem 3.1.1(c): at (ell=5,m=1,q=81), 80/80 nonzero b fail both Lemma 2.1 and Thm 3.1.1(c) (e.g. a=1,b=1 gives 0.5-7.7942j vs 0.5+7.7942j); at (7,1,729), 728/728 pass",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 3.2",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Corollary 3.2(b): at (ell=5,m=1,q=81), 162/243 (alpha,beta) pairs fail (e.g. w(1,0)=40 vs printed -200; w(1,1)=-14 vs printed 11; w(1,g)=-14 or 13 vs printed -13); at (7,1,729), 2187/2187 pass",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 4.1",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Proposition 4.1: (a) fails 104 instances at ell=7 (j_beta in J', alpha=0 gives -738/7 vs true 50); (b) fails 160/240 instances at ell=5 (swaps 10 and 16 for alpha!=0)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.2(a)(ii)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 4.2(a)(ii): at (ell=7,m=1,q=729,alpha in {1,2},beta=0), true weights are {0:1,198:312,216:416} while line 552 prints A_w1=832, A_w2=624 (sum 1456=2(q-1))",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.2(b) & (c)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 4.2(b)&(c): (b)(i) gives n=1858/7!=266 and A_w4=27060/49!=552; (c)(iv) at (ell=5,m=1) gives A_w3=1!=40",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.1 & Corollary 5.2",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5.1 & Corollary 5.2: (ell=5,m=1,alpha=beta=0) gives empty D (n=0); (ell=7,m=1,alpha=beta=0) gives [104,98,2]_3 while explicit [104,98,>=3]_3 code exists",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 2.3, Lemma 2.4 & Proposition 4.3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Cor 2.3, Lemma 2.4 (28 powers) & Prop 4.3 (808 elements) verified on (5,1) and (7,1)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Lemma 2.1 & Theorem 3.1.1(b)-(c)",
+   "Corollary 3.2",
+   "Proposition 4.1",
+   "Theorem 4.2(a)(ii)",
+   "Theorem 4.2(b) & (c)",
+   "Theorem 5.1 & Corollary 5.2"
+  ],
+  "points": 1
  }
 ]
