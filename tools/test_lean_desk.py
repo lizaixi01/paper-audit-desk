@@ -172,3 +172,15 @@ class RealLean(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LeanAttachment(unittest.TestCase):
+    """GitHub 不收 .lean 附件：认 .lean.txt / .lean.json，附件优先于示例代码块，不把 JSON 附件当 Lean。"""
+    def test_picks_lean_attachment(self):
+        body = ('[m.json](https://github.com/user-attachments/files/8/m.json)\n'
+                '[c.lean.txt](https://github.com/user-attachments/files/9/c.lean.txt)\n'
+                '```lean\nimport Mathlib\n```\n')
+        self.assertEqual(lean_desk.lean_text(body, 'u', lambda u: u), 'https://github.com/user-attachments/files/9/c.lean.txt')
+        body2 = body.replace('c.lean.txt', 'c.lean.json')
+        self.assertTrue(lean_desk.lean_text(body2, 'u', lambda u: u).endswith('c.lean.json'))
+        self.assertEqual(lean_desk.lean_text('[m.json](https://github.com/user-attachments/files/8/m.json)\n```lean\nX\n```', 'u', lambda u: 'no'), 'X')

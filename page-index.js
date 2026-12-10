@@ -92,7 +92,7 @@
         '<div class="body"><ul>' + mine.map(leanRow).join('') + '</ul>' +
         '<p class="links"><a href="https://github.com/' + D.REPO + '/blob/main/lean/Audit/' + encodeURIComponent(f.id) + '.lean" target="_blank" rel="noopener">Lean 文件</a>' +
         issueLink('review ' + f.id, '按清单逐条审核，见 docs/LEAN_PROCESS.md「第二段」。') +
-        issueLink('formalise ' + f.paper, '独立再形式化一遍（不要看别人的 Lean 文件），之后可以用 equiv 证明两版等价。格式见 docs/LEAN_PROCESS.md。') + D.links(f.paper) + '</p></div></details>';
+        issueLink('formalise ' + f.paper, '独立再形式化一遍（不要看别人的 Lean 文件），之后可以用 equiv 证明两版等价。格式见 docs/LEAN_PROCESS.md。\n正文放不下时把 .json 和 Lean 文件拖进来作附件：GitHub 不收 .lean，先改名成 claims.lean.txt。\n') + D.links(f.paper) + '</p></div></details>';
     };
     D.kpis(box('lean-kpis'), [
       ['', forms.length, '份形式化'],

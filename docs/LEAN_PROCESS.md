@@ -41,7 +41,7 @@
   `version` 是形式化依据的 arXiv 版本，用最新版。
 - ```` ```lean ````：一个文件，开头只能 `import Mathlib…`。每条结论写一个 `def claim_k : Prop := …`，可以有辅助定义，**不写证明**。机器人会把它包进命名空间 `Audit.A<issue 号>`，并加上 `autoImplicit false`。
 
-JSON 超过 6.5 万字时，可以放进 `.json` 附件或自己的 Gist；Lean 文件同理，放进 `.lean` 附件或 Gist。
+正文超过 6.5 万字时，`python3 tools/desk.py formalise` 会自动把两个文件放进你自己的 Gist。在网页上提交时，JSON 可以作为 `.json` 附件，Lean 文件作为附件或放进 Gist。GitHub 不收 `.lean` 后缀的附件，先把 Lean 文件改名成 `claims.lean.txt`（`claims.lean.json` 也行），再拖进 issue；有附件时以附件为准，正文里的示例代码块可以不删。
 
 CI 检查以下几点：
 

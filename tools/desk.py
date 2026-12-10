@@ -127,7 +127,18 @@ def main():
         json.loads(meta)
         body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
         if len(body) > 60000:
-            sys.exit('正文超过 6 万字：在网页上开 formalise issue，把 .json 和 .lean 拖进正文作附件')
+            # issue 正文上限 65536 字：两个文件放进自己的 Gist（不公开列出），正文只留链接，机器人会去取
+            with tempfile.TemporaryDirectory() as t:
+                files = [Path(t, f'{pid}.json'), Path(t, f'{pid}.lean')]
+                files[0].write_text(meta, encoding='utf-8')
+                files[1].write_text(lean, encoding='utf-8')
+                out = subprocess.run(['gh', 'gist', 'create', *map(str, files)], capture_output=True, text=True)
+            if out.returncode:
+                sys.exit(f'正文太长，自动放进 Gist 失败：{out.stderr.strip()}。也可以在网页上开 formalise {pid} 的 issue，'
+                         f'把 {a[2]} 和 {a[3]} 拖进正文作附件（GitHub 不收 .lean，先把 Lean 文件改名成 claims.lean.txt）')
+            url = out.stdout.strip().splitlines()[-1]
+            body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n正文较长，JSON 和 Lean 文件放在 Gist：{url}\n'
+            print('正文较长，已放进 Gist：', url)
         gh('--title', f'formalise {pid}', body=body)
     elif a[0] == 'submit':
         sys.exit('Python 审计提交已于 2026-12-10 停收，只收 Lean：用 python3 desk.py prompt <arXiv 编号> 看 Lean 提示词，'
