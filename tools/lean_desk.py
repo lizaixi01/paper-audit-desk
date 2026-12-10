@@ -47,7 +47,7 @@ def reply(text, status, **extra):
     status：ok 已记录 · fail 没通过检查 · fault 检查出错（不算提交者的错，可重交）· rejected 格式或条件不符，没有记录。"""
     kind, _ = parse_title(ci.issue()['title'])
     data = dict(kind=kind, status=status, **extra)
-    ci.say(f'{text}\n\n<!-- desk-result {json.dumps(data, ensure_ascii=False)} -->')
+    ci.say(f'{text}\n\n<!-- desk-result {json.dumps(data, ensure_ascii=False)} -->', quiet=status == 'ok')
 
 
 def parse_title(title):

@@ -42,8 +42,9 @@ def main():
             continue
         known.add(pid)
         title = c.get('title') or ''
+        year = c.get('year') or ((2000 + int(pid[:2])) if pid[:2].isdigit() else None)
         added.append(dict(id=pid, title=title,
-                          year=(2000 + int(pid[:2])) if pid[:2].isdigit() else None,
+                          year=int(year) if str(year).isdigit() else None,
                           field=None, topic=topic(title),
                           citations=c.get('citations') or 0,
                           citations_checked=False,

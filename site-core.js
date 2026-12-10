@@ -92,10 +92,38 @@
     ctx: {},
   });
 
-  DESK.load = names => Promise.all(names.map(get)).then(list => {
+  /* ── 数据：页面 <head> 里的内联脚本已经提前发出请求（window.__deskPre），
+     并读出上次存在浏览器 Cache Storage 里的副本。先用副本立即渲染，网络结果到了再换成最新的。 */
+  const DATA_CACHE = 'desk-data-v1';
+  const dataURL = n => 'data/' + n + '.json';
+  const pre = window.__deskPre || {};
+  const netText = n => {
+    const p = pre[n] && pre[n].net;
+    if (p) { delete pre[n].net; return p; }
+    return fetch(dataURL(n), { cache: 'no-store' }).then(r => r.ok ? r.text() : null).catch(() => null);
+  };
+  const cachedText = n => {
+    const p = pre[n] && pre[n].cached;
+    if (p) return p;
+    if (!window.caches) return Promise.resolve(null);
+    return caches.open(DATA_CACHE).then(c => c.match(dataURL(n))).then(r => r ? r.text() : null).catch(() => null);
+  };
+  const storeText = (n, text) => {
+    if (!window.caches || text == null) return;
+    caches.open(DATA_CACHE)
+      .then(c => c.put(dataURL(n), new Response(text, { headers: { 'content-type': 'application/json' } })))
+      .catch(() => { /* 存不下就下次再从网络取 */ });
+  };
+  const parse = t => { if (t == null) return null; try { return JSON.parse(t); } catch (e) { return null; } };
+  const toData = (names, texts) => {
     const out = {};
-    names.forEach((n, i) => { out[n] = list[i]; });
+    names.forEach((n, i) => { out[n] = parse(texts[i]); });
     return out;
+  };
+
+  DESK.load = names => Promise.all(names.map(netText)).then(texts => {
+    texts.forEach((t, i) => { if (parse(t) != null) storeText(names[i], t); });
+    return toData(names, texts);
   });
 
   DESK.updated = ov => {
@@ -127,11 +155,58 @@
 
   DESK.start = async (names, required, render) => {
     DESK.mount();
-    const data = await DESK.load(names);
-    DESK.updated(data.overview);
-    if ((required || []).some(k => !data[k])) { DESK.fail(); return; }
-    DESK.setContext(data);
-    try { render(data); } catch (e) { console.error(e); DESK.fail('页面渲染失败'); }
+    const main = document.getElementById('main');
+    const blank = main ? main.innerHTML : '';
+    // 用户开始操作（点击、输入、打开抽屉）之后，不再整页重画，免得丢掉搜索词、页码和打开的标签
+    let touched = false;
+    const touch = () => { touched = true; };
+    ['pointerdown', 'keydown', 'input'].forEach(t => document.addEventListener(t, touch, { capture: true, once: true }));
+    const missing = d => (required || []).some(k => !d[k]);
+    const show = d => {
+      DESK.updated(d.overview);
+      DESK.setContext(d);
+      try { render(d); } catch (e) { console.error(e); DESK.fail('页面渲染失败'); }
+    };
+
+    const net = Promise.all(names.map(netText));
+    const cached = await Promise.all(names.map(cachedText));
+    let shown = null;
+    if (cached.every(t => parse(t) != null)) {
+      const d = toData(names, cached);
+      if (!missing(d)) { show(d); shown = cached; }
+    }
+
+    const fresh = await net;
+    fresh.forEach((t, i) => { if (parse(t) != null) storeText(names[i], t); });
+    if (!shown) {
+      const d = toData(names, fresh);
+      DESK.updated(d.overview);
+      if (missing(d)) { DESK.fail(); return; }
+      DESK.setContext(d);
+      try { render(d); } catch (e) { console.error(e); DESK.fail('页面渲染失败'); }
+      return;
+    }
+    // 已经用副本显示了：网络失败的文件沿用副本；有变化才换成最新数据
+    const latest = fresh.map((t, i) => (parse(t) != null ? t : shown[i]));
+    if (latest.every((t, i) => t === shown[i])) return;
+    const d = toData(names, latest);
+    if (missing(d)) return;
+    const drawer = document.getElementById('drawer');
+    if (touched || (drawer && drawer.open) || !main) { DESK.stale(); return; }
+    main.innerHTML = blank;
+    show(d);
+  };
+
+  // 副本已显示、用户也已经在操作时，最新数据到了：提示刷新（刷新时直接用已存好的最新数据，很快）
+  DESK.stale = () => {
+    const main = document.getElementById('main');
+    if (!main || document.getElementById('stale-note')) return;
+    const box = document.createElement('div');
+    box.id = 'stale-note';
+    box.className = 'errorbar';
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<span>数据已有更新。</span><button class="btn" type="button" data-retry>刷新</button>';
+    main.prepend(box);
   };
 
   DESK.kpis = (el, rows) => {
@@ -406,7 +481,8 @@
   DESK.setPaperParam = setPaperParam;
 
   DESK.deepLink = () => {
-    if (document.body.dataset.page !== 'results') return;
+    if (document.body.dataset.page !== 'results' || DESK.deepLink.done) return;
+    DESK.deepLink.done = true;
     const id = new URLSearchParams(location.search).get('paper');
     if (id) openPaper(id, { updateUrl: false });
     window.addEventListener('popstate', () => {

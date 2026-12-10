@@ -1,5 +1,5 @@
 name: commit-and-reply
-description: 在最新的 main 上运行一条命令、提交 data/ 和 lean/ 记录的改动，再把 comment.md 回复到 issue。推送冲突就拉最新的重来。
+description: 在最新的 main 上运行一条命令、提交 data/ 和 lean/ 记录的改动，再把 comment.md 回复到 issue（成功的结果写进 issue 正文，不发评论，免得每次都发邮件）。推送冲突就拉最新的重来。
 inputs:
   run: { required: true, description: '改 data/ 的命令，比如 python3 tools/ci.py claim' }
   message: { required: true }
@@ -20,7 +20,7 @@ runs:
         git config user.name desk-bot; git config user.email desk-bot@users.noreply.github.com
         for i in 1 2 3 4 5 6 7 8; do
           git fetch -q origin main && git reset -q --hard origin/main
-          rm -f comment.md
+          rm -f comment.md comment.quiet
           $CMD
           # data/ 是状态；lean/Audit、lean/Sub 是 Lean 流程记录下来的形式化和证明
           git add -A data lean/Audit lean/Sub
@@ -31,6 +31,18 @@ runs:
           [ "$i" = 8 ] && { echo '重试 8 次仍然冲突'; exit 1; }
         done
         [ -n "$NUM" ] || exit 0
-        [ -f comment.md ] && gh issue comment "$NUM" --body-file comment.md
+        # 成功的结果（comment.quiet）追加到 issue 正文：改正文不发通知。正文太长等原因改不了，就退回发评论。
+        # 出错、被拒照常发评论，提交者会收到邮件。desk.py status 两处都读，正文只认最后由机器人改过的。
+        if [ -f comment.md ] && [ -f comment.quiet ]; then
+          # 先单独取正文：取不到就不能改，否则会把提交者的正文整个换掉
+          if body=$(gh issue view "$NUM" --json body -q .body) \
+            && { printf '%s' "$body"; printf '\n\n---\n\n**审计台机器人**：'; cat comment.md; } > body.md \
+            && gh issue edit "$NUM" --body-file body.md; then :
+          else
+            gh issue comment "$NUM" --body-file comment.md
+          fi
+        elif [ -f comment.md ]; then
+          gh issue comment "$NUM" --body-file comment.md
+        fi
         [ -n "${{ inputs.label }}" ] && gh issue edit "$NUM" --add-label "${{ inputs.label }}" || true
         [ "${{ inputs.close }}" = "true" ] && gh issue close "$NUM" || true
