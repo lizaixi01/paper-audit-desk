@@ -11937,7 +11937,7 @@
   "user": "wanghaoyu-hue",
   "issue": 508,
   "at": "2026-12-10T03:59:54Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "式 (2.3) 的右侧缺少坐标上界；提交一个非满秩整数反例。",
   "n": 1,
   "fails": 1,
@@ -11951,11 +11951,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma 2.2, Eq. (2.3)"
+  "confirmed": [
+   {
+    "label": "Lemma 2.2, Eq. (2.3)",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "waiting": [],
+  "points": 3
  },
  {
   "paper": "1507.07855",
@@ -12380,5 +12383,70 @@
    "Recurrence ExpMMARec (lines 1056-1058), repeated in Equ:DFEquExp (lines 1189-1191): order-2 recurrence for A_{-3} as printed"
   ],
   "points": 1
+ },
+ {
+  "paper": "2503.19621",
+  "user": "qyssz",
+  "issue": 535,
+  "at": "2026-12-10T04:10:58Z",
+  "status": "needs_check",
+  "summary": "发现 2 处错误：(1) Lemma 2.2 的 Eq. (2.3)（及后续 Eq. (3.1), (3.2) 与 P(U_n)）漏写了上界约束 x_i <= 1，导致非 0-1 范围的点如 (2,0,0,0) 也满足不等式（轻微）；(2) Corollary 4.3 的 Eq. (4.2) 体积公式分母误将 n(n(a+b)-1)! 写为 n(2n-1)!，当 a+b != 2 时给出错误体积（笔误）。论文的核心分解公式（Corollary 1.3, 4.1, 4.5）及所有多项式数值例子（n=2..7）均验证正确。",
+  "n": 6,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 2.2, Eq. (2.3)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Lemma 2.2 Eq.(2.3) fails at n=4, S=[2, 4]: x=[2, 0, 0, 0] satisfies Eq.(2.3) (sum=2, prefix sums >= j) but x_1=2 > 1 so x not in P(SM_4([2, 4]))",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 3.3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 3.3 verified for all n=1..8",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 4.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 4.1 verified on 28 (a,b,n,t) instances",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 4.3, Eq. (4.2)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Corollary 4.3 Eq.(4.2) at a=1, b=2, n=2: paper gives 13/6, true relative volume is 13/120 (denominator should be n*(n(a+b)-1)! instead of n*(2n-1)!)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 4.5",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 4.5 verified on 30 brute-force Tutte evaluations",
+    "agrees": true
+   },
+   {
+    "label": "Examples 4.8, 4.11, 4.14, 4.17 (KL, inverse KL, Z, Whitney polynomials of C_n)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all invariants and examples verified",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 2.2, Eq. (2.3)",
+    "severity": "轻微"
+   }
+  ],
+  "waiting": [
+   "Corollary 4.3, Eq. (4.2)"
+  ],
+  "points": 3
  }
 ]
