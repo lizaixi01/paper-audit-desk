@@ -512,6 +512,44 @@
      "why": "依赖 Theorem 2.1 的定义链，并涉及无穷级数 tsum 的 junk、Landau 大 O 隐藏常数依赖未钉死等问题，放入 skipped。"
     }
    ]
+  },
+  "A1652": {
+   "id": "A1652",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "issue": 1652,
+   "at": "2026-12-10T14:54:48Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Lemma 2.1, Lemma 2.2, Lemma 2.3, Lemma 2.4 (Section 2 cited results)",
+     "why": "均为引文已知结果而非本文结论链；Lemma 2.2 还依赖 Definition 2.2 中未定义的 increasing 一词（只能从例子猜为非严格单调），本轮不收。"
+    },
+    {
+     "label": "Lemma 2.5 and Lemma 2.6",
+     "why": "Archimedean、strict、nilpotent、CCL 及迭代记号 x_T^{(n)} 全文未定义，写出即自创定义。"
+    },
+    {
+     "label": "Proposition 3.1",
+     "why": "uniquely determined each other 在总函数编码下需选定逐点唯一性译法（不能写全局 exists-unique），翻译歧义，本轮跳过。"
+    },
+    {
+     "label": "Proposition 3.4, Proposition 3.5, Proposition 3.6",
+     "why": "涉及单侧极限的条目本轮未收录（可写但不在主定理链上，时间有限）。"
+    },
+    {
+     "label": "Proposition 3.7",
+     "why": "结论含 Archimedean（全文未定义），证明依赖未定义的伪逆 delta_T^{(-1)}。"
+    },
+    {
+     "label": "Proposition 3.8",
+     "why": "ordinal sum 与 non-trivial 全文未给出定义。"
+    },
+    {
+     "label": "Proposition 3.9",
+     "why": "是 Theorem 3.1 的 (ii)(iii)(iv) 在附加假设 T(x,x)<x 下的子情形，重复收录价值低。"
+    }
+   ]
   }
  },
  "claims": {
@@ -1748,6 +1786,48 @@
    "label": "Theorem 1.4",
    "original": "Let $s$ be a positive integer. Let $\\mathcal A=\\{a_1+\\langle d_1\\rangle,\\dots,a_n+\\langle d_n\\rangle\\}$ be a covering system of $\\mathbb{F}_q[x]$ of multiplicity $m(\\mathcal A)=s$. Then there exists an absolute constant $c>0$ such that $\\min_{1\\le i\\le n}\\deg d_i\\le 3(c+3\\log_q s)\\log(cs+3s\\log_q s)$.",
    "plain": "采用的读法：absolute constant 的次序保留（存在 c 在所有有限域与 multiplicity 之前）；q 取 Nat.card K 并显式带 2<=card K 守卫以避开 logb 的 junk（有限域本有 card>=2）；covering system 写成指标族 a,d:Fin n 到 K[X] 且每个 f 都存在 i 使 d i 整除 f-a i（不用集合以免重数塌陷）；multiplicity 等式 m(A)=s 改写为：每个 e 的出现次数 <=s 且有 e 达到 s（避开在无穷集上 max 的 junk）；min 次数改写为存在达到下界的 i；主定理前 1<|d1|<=... 的排序约定简化为每项 monic 且次数>=1（结论在指标重排下不变）。s>=1 时 log_q s>=0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1652.claim_1": {
+   "id": "A1652.claim_1",
+   "form": "A1652",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Theorem 3.1",
+   "original": "A t-norm $T$ is general pseudo-homogeneous with respect to $F$ iff one of the following holds: (i) $T=\\min=T_M$ and $F(x,y)=xy$; (ii) there exists $\\beta>0$ with $T(x,y)=(\\max\\{x^\\beta+y^\\beta-1,0\\})^{1/\\beta}$ for $(x,y)\\in(0,1]^2$ else $0$, and the analogous formula for $F$ with $(xy)^\\beta$; (iii) $T=xy=T_P$ and $F(x,y)=x^2y$; (iv) there exists $\\beta<0$ with $T(x,y)=(x^\\beta+y^\\beta-1)^{1/\\beta}$ for $(x,y)\\in(0,1]^2$ else $0$, and the analogous formula for $F$; (v) there exists $c\\in(0,1)$ with $T(x,y)=0$ for $(x,y)\\in(0,1)^2\\setminus[c,1)^2$ else $\\min\\{x,y\\}$, and $F$ given by the same rule at the pair $(x,xy)$ with value $xy$ outside; (vi) $T=T_D$ and $F(x,y)=0$ for $x\\in[0,1)$, $F(1,y)=y$.",
+   "plain": "采用的读法：T,F 取总函数 R到R到R，一切量词限在 Icc 0 1，函数相等写逐点等式（区间外取值不进入命题）；general pseudo-homogeneous 按 Definition 3.1 展开（IsTNorm 四公理加 F 值域与等式 (1)）。分段公式拆写为正性支与零支两个蕴含；beta 的幂为 Real.rpow（负 beta 支在 (0,1] 上基 >0、正 beta 支基经 max 非负，无 junk）。(v) 的两支按原文集合条件写成互补划分（开方内且盒外取 0，其余取 min/xy），F 支的条件作用在点对 (x, xy) 上。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1652.claim_2": {
+   "id": "A1652.claim_2",
+   "form": "A1652",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.2",
+   "original": "Let $T$ be general pseudo-homogeneous with respect to $F$. Then $T$ is continuous iff $F$ is continuous.",
+   "plain": "连续性取单位方块上的 ContinuousOn（总函数在方块外的取值不受约束，不写全局 Continuous）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1652.claim_3": {
+   "id": "A1652.claim_3",
+   "form": "A1652",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.3",
+   "original": "Let $T$ be general pseudo-homogeneous with respect to $F$. The following are equivalent: (i) $T=T_M$; (ii) $F(x,y)=xy$ for all $x,y\\in[0,1]$; (iii) $F$ is commutative; (iv) $F(x,1)=x$ for all $x\\in[0,1]$.",
+   "plain": "四个条件逐点写在 Icc 0 1 上，链式等价拆为相邻三对合取。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
