@@ -146,5 +146,33 @@ class Hollow(unittest.TestCase):
         self.assertFalse(ci.hollow("from fractions import Fraction as F\nassert F(1, 2) * 2 == 1\nprint('CHECK pass')"))
 
 
+
+class BigSubmission(unittest.TestCase):
+    """正文放不下（超过 65536 字）时，JSON 可以作为附件或放在自己的 Gist。"""
+    J = '{"claims": [{"label": "T1", "status": "pass"}]}'
+
+    def test_code_block_attachment_and_gist(self):
+        urls = []
+        def fetch(url):
+            urls.append(url)
+            if 'api.github.com/gists' in url:
+                return json.dumps({'files': {'a.md': {'filename': 'a.md', 'content': 'x'},
+                                             'r.json': {'filename': 'r.json', 'content': '', 'truncated': True, 'raw_url': 'RAW'}}})
+            return self.J
+        self.assertEqual(ci.extract('```json\n' + self.J + '\n```', 'u', fetch)['claims'][0]['label'], 'T1')
+        ci.extract('见附件 [r.json](https://github.com/user-attachments/files/123/r.json)', 'u', fetch)
+        ci.extract('https://gist.github.com/Alice/0123456789abcdef0123', 'alice', fetch)
+        self.assertEqual(urls, ['https://github.com/user-attachments/files/123/r.json',
+                                'https://api.github.com/gists/0123456789abcdef0123', 'RAW'])
+
+    def test_rejects_other_peoples_gist_and_wrong_types(self):
+        with self.assertRaisesRegex(ValueError, '自己的账号'):
+            ci.extract('https://gist.github.com/bob/0123456789abcdef0123', 'alice', lambda u: self.J)
+        with self.assertRaisesRegex(ValueError, '.json 或 .txt'):
+            ci.extract('https://github.com/user-attachments/files/1/x.zip', 'a', lambda u: self.J)
+        with self.assertRaisesRegex(ValueError, '没有'):
+            ci.extract('nothing here', 'a', lambda u: self.J)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -16,7 +16,7 @@
   赏金：知名论文上确认的问题分数翻倍，见 BOUNTY（按引用数）。
   推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
 所有命令把要回复给用户的话写到 comment.md。"""
-import ast, json, os, re, subprocess, sys, time
+import ast, json, os, re, subprocess, sys, time, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -366,11 +366,46 @@ def claim():
         f'完成后运行 `python3 tools/desk.py submit {pid} result.json` 提交。')
 
 
-def extract(body):
+MAX_ATTACHED = 5_000_000
+ATTACHMENT = re.compile(r'https://github\.com/user-attachments/files/\d+/[^\s)\]]+')
+GIST = re.compile(r'https://gist\.github\.com/([A-Za-z0-9-]+)/([0-9a-f]{20,})')
+
+
+def _fetch_text(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'paper-audit-desk', 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = r.read(MAX_ATTACHED + 1)
+    if len(data) > MAX_ATTACHED:
+        raise ValueError(f'附件超过 {MAX_ATTACHED // 1_000_000} MB')
+    return data.decode('utf-8')
+
+
+def submission_text(body, user, fetch=_fetch_text):
+    """提交的 JSON 文本。GitHub issue 正文最多 65536 字，放不下时可以：
+    把 .json 文件拖进 issue 作附件，或放进自己的 Gist，正文里只留链接。"""
     m = re.search(r'```json\s*\n(.*?)\n```', body, re.S)
-    if not m:
-        raise ValueError('提交里没有 ```json 代码块')
-    d = json.loads(m.group(1))
+    if m:
+        return m.group(1)
+    a = ATTACHMENT.search(body)
+    if a:
+        if not a.group(0).lower().endswith(('.json', '.txt')):
+            raise ValueError('附件要是 .json 或 .txt 文件')
+        return fetch(a.group(0))
+    g = GIST.search(body)
+    if g:
+        if g.group(1).lower() != (user or '').lower():
+            raise ValueError('Gist 要放在你自己的账号下')
+        meta = json.loads(fetch(f'https://api.github.com/gists/{g.group(2)}'))
+        files = [f for f in meta.get('files', {}).values() if f.get('filename', '').endswith('.json')]
+        if not files:
+            raise ValueError('Gist 里没有 .json 文件')
+        f = files[0]
+        return fetch(f['raw_url']) if f.get('truncated') or not f.get('content') else f['content']
+    raise ValueError('提交里没有 ```json 代码块，也没有 .json 附件或 Gist 链接')
+
+
+def extract(body, user='', fetch=_fetch_text):
+    d = json.loads(submission_text(body, user, fetch))
     if not isinstance(d, dict) or not isinstance(d.get('claims'), list):
         raise ValueError('JSON 里缺少 claims 列表')
     for c in d['claims']:
@@ -399,7 +434,7 @@ def rerun(out):
     it = issue()
     res = dict(ok=True, error='', paper=paper_id(it['title']), claims=[])
     try:
-        d = extract(it['body'])
+        d = extract(it['body'], it.get('user', ''))
     except Exception as e:  # noqa: BLE001
         res.update(ok=False, error=str(e))
         (out / 'rerun.json').write_text(json.dumps(res, ensure_ascii=False))
