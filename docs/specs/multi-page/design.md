@@ -37,7 +37,7 @@ Status: approved (2026-12-10)
 
 | 页面 | 文件 | 职责 | 首屏加载数据 |
 |---|---|---|---|
-| 参与入口 | `index.html` | 这是什么、现在多大规模、选方向、赏金榜、去其他页 | overview、directions、tasks、claims、findings、leaderboard |
+| 概览 | `index.html` | 审计池进度、六个方向、赏金榜、最新确认；不提供领取动作，统一去加入页 | overview、directions、tasks、claims、findings、leaderboard |
 | 加入（AI 友好） | `join.html` | 复制 AI 参与 prompt、六个方向各一条限定 --topic 的 prompt、人要做的事、AI 边界 | overview、directions（仅填待领数） |
 | 问题与证据 | `findings.html` | Lean 确认的问题（含核实进度）、待核实线索（分组 + 10 条/页）、Lean 队列、审计标准入口 | findings、lean_queue、claims、tasks、papers、overview |
 | 审计结果 | `results.html` | 按论文浏览审计结果、搜索筛选、详情 drawer、定理库 tab | papers、submissions、tasks、claims、overview、directions；library 按需 |
@@ -97,8 +97,8 @@ Status: approved (2026-12-10)
 
 1. hero：一句价值主张 + 方式（选方向 → 领论文 → 交给 AI → 贴回结果）
 2. 总进度条 + 4 个 KPI（已审 / 进行中 / 待领 / 参与者）
-3. 选一个方向：6 张卡（与现在一致）
-4. 赏金榜：**5 条**，按钮「查看全部 N 篇」→ 抽屉列出全部待领（结果页是档案，不放待领池）
+3. 方向概览：6 张卡，只展示进度；每张卡一个「去加入这个方向」链接到加入页对应分支
+4. 赏金榜：**5 条**静态展示，页头「去加入页领一篇」；不在概览页复制 prompt 或打开领取抽屉
 5. 最新 Lean 确认：**3 条**（来自 findings）→「全部问题与证据」
 6. 页脚：全站导航 + 审计标准 + QQ + 许可
 
@@ -111,7 +111,8 @@ Status: approved (2026-12-10)
 
 ### 默认补全的细节（可改，已显式标出）
 
-- 「现在谁在做什么」归 `community.html`（按人组织），不在首页。
+- 「现在谁在做什么」归 `community.html`（按人组织），不在概览页。
+- 领取/复制 prompt 只留在 `join.html`；概览页不提供 claim、复制 prompt 或论文领取抽屉。
 - 待核实线索按论文分组，首屏 10 组 +「显示更多」，避免 178 条平铺成 8 屏。
 - 首页与社区页保留 KaTeX（标题里有公式）；结果页额外加载 marked 用于报告。
 - 搜索框用 `wa-input label` 提供可访问名称，label 视觉隐藏（保持 placeholder 外观）；筛选 chips 原地更新，不重建 DOM。
@@ -120,7 +121,7 @@ Status: approved (2026-12-10)
 - 顶部导航 5 项：领取论文 / 加入 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
 - 深链统一用查询参数 `?paper=<arXiv id>`（drawer 打开时 `history.replaceState` 写入，关闭时清除；`popstate` 时同步）。
 - 每页只请求所需 JSON；**不新增** `titles.json` 或其他数据产物（受「只考虑前端页面」约束），JSON 结构保持原样。
-- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=19`。
+- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=21`。
 - 所有 Web Awesome 资源走本地 `vendor/`，页面不请求任何 Web Awesome CDN。
 - 内容折叠保留原生 `<details>`（无 JS 可用、利于 SEO）；只替换 nav 交互、drawer、tabs、toast、搜索框、徽章、进度条、复制按钮。
 - 保留现有视觉语言（米色纸感、衬线标题、绿色主色），只映射 token，不重做设计系统。
@@ -210,7 +211,7 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 8. **错误态**：Given 阻断 `tasks.json` 请求，Then 首页显示「数据加载失败」与「重试」，点击后重新加载。
 9. **主题**：Given 在首页切到深色，Then 其余 3 页均为深色；刷新保持。
 10. **无障碍**：Given 键盘操作，Then Tab 可依次到达导航与主内容；Esc 关闭 drawer 后焦点回到触发元素。
-11. **缓存**：所有页面引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=19`），无 404。
+11. **缓存**：所有页面引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=21`），无 404。
 12. **本地 vendor**：Given 断网或屏蔽 jsDelivr，When 打开所有页面，Then 组件与主题样式仍正常（除 KaTeX/marked 外不依赖 CDN 加载 UI）。
 13. **体积预算**：Given 构建产物，Then `vendor/webawesome.js` ≤ 320KB（gzip ≤ 85KB，实测 236KB / 58KB），`vendor/webawesome.css` ≤ 60KB（gzip ≤ 10KB，实测 55KB / 7.7KB）。
 14. **FOUC**：Given 限速 3G 首次加载，Then 未定义组件不闪现，组件就绪后 200ms 内可见。

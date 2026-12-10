@@ -96,6 +96,7 @@ python3 tools/check_site.py   # 静态链接/资源/版本号/无运行时 CDN/�
 - 多段进度条与复制提示词保留自定义：前者单一 progress bar 表达不了三段，后者提示词异步取回。
 - 结果页额外加载 `directions.json`（1KB）用于返回方向链接；首页/社区保留 KaTeX 渲染标题公式。
 - `vendor/webawesome.js` 只打实际用到的 10 个组件：236KB min / 58KB gzip；`vendor/webawesome.css` 55KB / 7.7KB gzip。
+- 2026-12-10 追加：首页改为「概览」（进度/方向/赏金榜/最新确认），不再提供领取与复制 prompt；领取动作统一在 `join.html`。方向卡链接到 `join.html#branch-<id>`。
 - 2026-12-10 追加：新增 `join.html`（AI 友好的加入页，顶部复制通用 prompt，六个方向各一条 `--topic` prompt）；`join-zh.txt` 加 UTF-8 BOM 修复 `text/plain` 无 charset 时的乱码；导航改为 5 项，prompt 统一指向 `join.html`。
 - 2026-12-10 review 后修复：AC5 改为 pushState/popstate（实测关闭→后退重开→前进关闭）；搜索框改用 `label` 并视觉隐藏；chips 原地更新保留键盘焦点；定理库 loading/error/retry 状态机；未知深链清 URL；drawer 在后台标签页的关闭动画不结束时用 `drawer.close()` 兜底。
 - 去重：`start / kpis / prow / chips / paged / drawerList / term / input / isOpen / isDoing` 收进 core；页面脚本净减约 27 行，core 因上述修复净增，整体行数略增但重复逻辑已收敛。CSS 删除重复 token 映射、死规则和 no-op `@supports` 约 30 行；`vendor/**`、`pnpm-lock.yaml` 标记为 generated，降低 review 噪声。

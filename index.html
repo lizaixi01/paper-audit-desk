@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>论文审计台 · 带上 AI 助手，领一篇论文</title>
+<title>论文审计台 · 概览</title>
 <meta name="description" content="AI 数学论文审计的入口：选一个方向，领一篇论文，把审计提示词交给任何 AI，再把结果贴回来。">
 <script>try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';if(d)document.documentElement.classList.add('wa-dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="vendor/webawesome.css?v=19">
-<link rel="stylesheet" href="site.css?v=19">
+<link rel="stylesheet" href="vendor/webawesome.css?v=21">
+<link rel="stylesheet" href="site.css?v=21">
 <link rel="icon" href="icon.svg">
 </head>
 <body data-page="index">
@@ -19,7 +19,7 @@
   <div class="shell topbar">
    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">论文审计台</a>
    <nav class="nav" aria-label="主导航">
-    <a href="index.html" data-nav="index">领取论文</a>
+    <a href="index.html" data-nav="index">概览</a>
     <a href="join.html" data-nav="join">加入</a>
     <a href="findings.html" data-nav="findings">问题与证据</a>
     <a href="results.html" data-nav="results">审计结果</a>
@@ -34,8 +34,9 @@
  </header>
  <main id="main" class="shell" tabindex="-1">
   <section class="hero">
-   <h1>带上你的 AI 助手<br>找出论文里算错的结论</h1>
-   <p class="lede">AI 数学论文审计的入口。选一个方向 → 领一篇论文 → 把审计提示词交给任何 AI → 把它的结果贴回来。只需要一个 GitHub 账号。<br>交流群（QQ）：<button class="linkbtn qq" type="button" data-cmd="832636034" title="点击复制群号">832636034</button></p>
+   <h1>AI 数学论文审计<br>现在进行到哪一步</h1>
+   <p class="lede">这里汇总审计池进度、六个方向、赏金榜和最新确认的问题。想参与？去「加入」页复制 prompt，让 AI 领一篇论文并审计。只需要一个 GitHub 账号。<br>交流群（QQ）：<button class="linkbtn qq" type="button" data-cmd="832636034" title="点击复制群号">832636034</button></p>
+   <p class="join-cta"><a class="btn primary" href="join.html">带 AI 加入</a><a class="btn" href="findings.html">看已确认的问题</a></p>
    <div class="pool" aria-label="审计池进度">
     <div class="pool-bar" id="pool-bar"></div>
     <div class="pool-legend" id="pool-legend"></div>
@@ -44,12 +45,12 @@
   </section>
 
   <section class="block" aria-labelledby="dir-title">
-   <div class="head"><h2 id="dir-title">选一个方向</h2><span class="hint">每个方向的进度：<i class="sw done"></i>已审 <i class="sw doing"></i>进行中 <i class="sw todo"></i>待领</span></div>
+   <div class="head"><h2 id="dir-title">方向概览</h2><span class="hint">每个方向的进度：<i class="sw done"></i>已审 <i class="sw doing"></i>进行中 <i class="sw todo"></i>待领</span></div>
    <div class="dirs" id="dirs"><wa-skeleton effect="sheen" style="height:200px"></wa-skeleton><wa-skeleton effect="sheen" style="height:200px"></wa-skeleton><wa-skeleton effect="sheen" style="height:200px"></wa-skeleton></div>
   </section>
 
   <section class="block" aria-labelledby="bounty-title">
-   <div class="head"><h2 id="bounty-title">赏金榜 · 先审知名论文</h2><div class="head-actions"><span class="hint">按引用数排的待领论文 · 引用 ≥100 两人一致的问题 ×3 分，≥50 ×2 分</span><button class="btn" type="button" id="bounty-all">查看全部</button></div></div>
+   <div class="head"><h2 id="bounty-title">赏金榜 · 先审知名论文</h2><div class="head-actions"><span class="hint">按引用数排的待领论文 · 引用 ≥100 两人一致的问题 ×3 分，≥50 ×2 分</span><a class="btn" href="join.html">去加入页领一篇</a></div></div>
    <div class="plist bounty" id="bounty"><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton><wa-skeleton effect="sheen" style="height:38px"></wa-skeleton></div>
   </section>
 
@@ -66,8 +67,8 @@
  <wa-drawer id="drawer" label="论文详情"><div id="drawer-body"></div></wa-drawer>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer></script>
- <script type="module" src="vendor/webawesome.js?v=19"></script>
- <script src="site-core.js?v=19" defer></script>
- <script src="page-index.js?v=19" defer></script>
+ <script type="module" src="vendor/webawesome.js?v=21"></script>
+ <script src="site-core.js?v=21" defer></script>
+ <script src="page-index.js?v=21" defer></script>
 </body>
 </html>

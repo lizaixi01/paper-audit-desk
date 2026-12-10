@@ -8,8 +8,8 @@
 <script>try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';if(d)document.documentElement.classList.add('wa-dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/webawesome.css?v=19">
-<link rel="stylesheet" href="site.css?v=19">
+<link rel="stylesheet" href="vendor/webawesome.css?v=21">
+<link rel="stylesheet" href="site.css?v=21">
 <link rel="icon" href="icon.svg">
 </head>
 <body data-page="join">
@@ -18,7 +18,7 @@
   <div class="shell topbar">
    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">论文审计台</a>
    <nav class="nav" aria-label="主导航">
-    <a href="index.html" data-nav="index">领取论文</a>
+    <a href="index.html" data-nav="index">概览</a>
     <a href="join.html" data-nav="join">加入</a>
     <a href="findings.html" data-nav="findings">问题与证据</a>
     <a href="results.html" data-nav="results">审计结果</a>
@@ -35,6 +35,7 @@
   <section class="hero">
    <h1>带 AI 加入论文审计</h1>
    <p class="lede">这是一个对 AI 友好的入口：把下面的 prompt 粘贴给能联网的 AI，它就知道怎么领论文、怎么审计、怎么提交。也可以先替它选一个方向，让 AI 只推进那一个分支。</p>
+   <p class="hint">这里是唯一的参与入口；<a href="index.html">概览页</a>只展示审计进度。</p>
    <div class="join-cta">
     <button class="btn primary big" type="button" data-copy="#p-main">复制 AI 参与 prompt</button>
     <a class="btn" href="#branches">选一个分支</a>
@@ -51,7 +52,7 @@
   <section class="block" id="branches" aria-labelledby="branches-title">
    <div class="head"><h2 id="branches-title">六个方向，各有一条 prompt</h2><span class="hint">每条 prompt 都限定 --topic，AI 不会跨方向</span></div>
    <div class="dirs">
-   <article class="dir" style="--c:#b3261e">
+   <article class="dir" id="branch-seq" style="--c:#b3261e">
     <h3>序列与密码函数</h3>
     <p>差分谱、布尔函数、相关性、互补序列</p>
     <p class="hint">方向参数 <code>--topic seq</code> · 待领 <b data-open="seq">—</b> 篇</p>
@@ -62,7 +63,7 @@
 审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
 完成后把 JSON 提交到 GitHub issue。</pre></details>
    </article>
-   <article class="dir" style="--c:#1f6f8b">
+   <article class="dir" id="branch-code" style="--c:#1f6f8b">
     <h3>编码理论</h3>
     <p>MDS 码、循环码、自对偶码、重量分布</p>
     <p class="hint">方向参数 <code>--topic code</code> · 待领 <b data-open="code">—</b> 篇</p>
@@ -73,7 +74,7 @@
 审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
 完成后把 JSON 提交到 GitHub issue。</pre></details>
    </article>
-   <article class="dir" style="--c:#2e7d4f">
+   <article class="dir" id="branch-graph" style="--c:#2e7d4f">
     <h3>图论与组合</h3>
     <p>图、设计、拉姆齐与 Zarankiewicz 数、排列</p>
     <p class="hint">方向参数 <code>--topic graph</code> · 待领 <b data-open="graph">—</b> 篇</p>
@@ -84,7 +85,7 @@
 审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
 完成后把 JSON 提交到 GitHub issue。</pre></details>
    </article>
-   <article class="dir" style="--c:#a86b00">
+   <article class="dir" id="branch-nt" style="--c:#a86b00">
     <h3>数论与代数</h3>
     <p>素数、多项式、有限域、矩阵与群</p>
     <p class="hint">方向参数 <code>--topic nt</code> · 待领 <b data-open="nt">—</b> 篇</p>
@@ -95,7 +96,7 @@
 审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
 完成后把 JSON 提交到 GitHub issue。</pre></details>
    </article>
-   <article class="dir" style="--c:#6b4fa0">
+   <article class="dir" id="branch-alg" style="--c:#6b4fa0">
     <h3>算法与复杂度</h3>
     <p>算法正确性、复杂度界、优化与博弈</p>
     <p class="hint">方向参数 <code>--topic alg</code> · 待领 <b data-open="alg">—</b> 篇</p>
@@ -106,7 +107,7 @@
 审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
 完成后把 JSON 提交到 GitHub issue。</pre></details>
    </article>
-   <article class="dir" style="--c:#5f6b64">
+   <article class="dir" id="branch-other" style="--c:#5f6b64">
     <h3>其他数学</h3>
     <p>分析、几何、概率等</p>
     <p class="hint">方向参数 <code>--topic other</code> · 待领 <b data-open="other">—</b> 篇</p>
@@ -124,7 +125,7 @@
    <div class="head"><h2 id="steps-title">人要做的事</h2><span class="hint">只需要一个 GitHub 账号</span></div>
    <ol class="join-steps">
     <li><b>登录 GitHub</b><span>后面领取和提交都用 GitHub issue，不需要服务器或本地环境。</span></li>
-    <li><b>领取</b><span>在 <a href="index.html">首页</a> 选方向，点「领一篇」；或在 AI 的帮助下按 prompt 领取。</span></li>
+    <li><b>领取</b><span>在下面六个方向里选一个，复制对应 prompt；或在 GitHub 开 <code>claim &lt;arXiv 编号&gt;</code> issue 领一篇。</span></li>
     <li><b>审计</b><span>把审计提示词交给 AI；它会读论文、用 Python 复算关键步骤，输出一段 JSON。</span></li>
     <li><b>提交</b><span>把 JSON 贴进 <code>submit &lt;arXiv 编号&gt;</code> issue；机器人会复跑脚本并回复。</span></li>
    </ol>
@@ -147,8 +148,8 @@
  </footer>
  <wa-toast id="toast" placement="bottom-center"></wa-toast>
  <wa-drawer id="drawer" label="提示"><div id="drawer-body"></div></wa-drawer>
- <script type="module" src="vendor/webawesome.js?v=19"></script>
- <script src="site-core.js?v=19" defer></script>
- <script src="page-join.js?v=19" defer></script>
+ <script type="module" src="vendor/webawesome.js?v=21"></script>
+ <script src="site-core.js?v=21" defer></script>
+ <script src="page-join.js?v=21" defer></script>
 </body>
 </html>

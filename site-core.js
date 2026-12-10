@@ -1,6 +1,5 @@
 (() => {
   const REPO = 'lizaixi01/paper-audit-desk';
-  const SITE = location.origin + location.pathname.replace(/[^/]*$/, '');
   const NEW_ISSUE = 'https://github.com/' + REPO + '/issues/new';
   const LIB_REPO = 'dabuliudi/RSI-Math';
   const REPORTS = 'reports/';
@@ -75,9 +74,6 @@
     setTimeout(() => { ta.focus(); ta.select(); }, 60);
   }
 
-  const promptFor = d => d
-    ? '阅读 ' + SITE + '/join.html，在「' + d.name + '」方向（--topic ' + d.id + '）领取一篇论文并审计，宁可漏报，不可误报。'
-    : '阅读 ' + SITE + '/join.html，领取一篇论文并审计，宁可漏报，不可误报。';
   const claimURL = id => NEW_ISSUE + '?title=' + encodeURIComponent('claim ' + id) + '&body=' + encodeURIComponent('领取 https://arxiv.org/abs/' + id + ' 进行审计。（直接点 Create / Submit new issue 即可，机器人会自动登记）');
   const addURL = () => NEW_ISSUE + '?title=' + encodeURIComponent('add ') + '&body=' + encodeURIComponent('标题里 add 后面写 arXiv 编号（例如 add 2501.01234），这里写一句为什么值得审（可以不写）：\n\n');
   const helpURL = (title, body) => NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
@@ -108,9 +104,9 @@
 
   const DESK = window.DESK = {};
   Object.assign(DESK, {
-    $, $$, esc, get, term, tex, toast, copy, promptFor, avatar, rel, tag, input, debounce,
+    $, $, esc, get, term, tex, toast, copy, avatar, rel, tag, input, debounce,
     bountyOf, claimURL, addURL, helpURL, submitURL, TEMPLATE, auditPrompt,
-    REPO, SITE, NEW_ISSUE, LIB_REPO,
+    REPO, NEW_ISSUE, LIB_REPO,
     ctx: {},
   });
 
@@ -290,11 +286,7 @@
     const ctx = DESK.ctx;
     const t = (ctx.tasks || []).find(x => x.id === id);
     const p = (ctx.papers || []).find(x => x.id === id);
-    const back = ctx.topics[id]
-      ? (document.body.dataset.page === 'index'
-        ? '<button class="btn" type="button" data-browse="' + esc(ctx.topics[id]) + '">← ' + esc((ctx.dirs[ctx.topics[id]] || {}).name || '') + '</button> '
-        : '<a class="btn" href="index.html#dir-title">← 全部方向</a> ')
-      : '';
+    const back = ctx.topics[id] ? '<a class="btn" href="index.html#dir-title">← 全部方向</a> ' : '';
     const arxiv = '<a class="btn" href="https://arxiv.org/abs/' + esc(id) + '" target="_blank" rel="noopener">arXiv 原文</a>';
     if (t) {
       const free = DESK.isOpen(id);
@@ -382,13 +374,11 @@
 
   /* ── global events ───────────────────────────────────────── */
   function onClick(e) {
-    const el = e.target.closest('[data-claim],[data-browse],[data-paper],[data-cmd],[data-audit],[data-next],[data-retry]');
+    const el = e.target.closest('[data-paper],[data-cmd],[data-audit],[data-retry]');
     if (!el) return;
     const page = document.body.dataset.page;
     if (el.dataset.retry != null) { location.reload(); return; }
-    if (el.dataset.claim) { copy(promptFor(DESK.dirOf(el.dataset.claim)), '已复制，粘贴给你的 AI 助手'); return; }
     if (el.dataset.cmd) { copy(el.dataset.cmd); return; }
-    if (el.dataset.browse) { if (DESK.browse) DESK.browse(el.dataset.browse); return; }
     if (el.dataset.paper) {
       const id = el.dataset.paper;
       if (page === 'results' || page === 'index') { e.preventDefault(); openPaper(id); }
@@ -401,7 +391,6 @@
         .catch(() => toast('提示词加载失败，请重试'));
       return;
     }
-    if (el.dataset.next && DESK.next) DESK.next(el.dataset.next);
   }
 
   DESK.mount = () => {
