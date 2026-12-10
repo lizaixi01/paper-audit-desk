@@ -335,6 +335,56 @@
      "why": "a_i(n) 只在 i<L(n) 时有定义，且仅在被 skipped 的第3节引理中用到；其位数部分 L(n) 已由 decLen 表达，不单列。"
     }
    ]
+  },
+  "A1638": {
+   "id": "A1638",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "issue": 1638,
+   "at": "2026-12-10T14:10:36Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Definition 2.3 (FSZ constructions)",
+     "why": "R_n、A1、A2 是定义而非命题；指数含 (2r+1)phi(b)/(p-1) 等有理数幂与 n/den(r) 的整除守卫，建成基础设施的成本与本轮范围不符，不作 claim。"
+    },
+    {
+     "label": "Lemma 2.4",
+     "why": "依赖 A1、A2 的有理数幂定义与第2节恒设（s、B 大于绝对常数、s>=10(2r+1)B^2）均未在条目内重述；逐项 rpow 化无把握，放入 skipped。"
+    },
+    {
+     "label": "Lemma 2.5",
+     "why": "依赖部分分式系数 a_{i,k}、数列 r_{n,theta} 与实 Hurwitz zeta 的整套未建基础设施；条目本身近于定义展开，放入 skipped。"
+    },
+    {
+     "label": "Proposition 3.1",
+     "why": "字面未排除 x_i=0 的情形，此时乘积为 0 而 v_q 无定义；忠实修复需加入原文没有的非零假设，为避免改义放入 skipped。"
+    },
+    {
+     "label": "Proposition 3.2",
+     "why": "依赖 (3.1) 的 F_{b,a} 定义与亦未在条目内重述的 n 为 P 倍数恒设， coefficient 提取的闭合读法无把握。"
+    },
+    {
+     "label": "Lemma 3.3",
+     "why": "依赖 Lemma 2.5 的 rho_i、rho_{0,theta} 基础设施与恒设，未建成，放入 skipped。"
+    },
+    {
+     "label": "Lemma 4.1",
+     "why": "(r_{n,1})^{1/n} 的 rpow 限与 x_0 的选取依赖未建的 r_{n,theta} 数列；改写成对数极限已属改义，放入 skipped。"
+    },
+    {
+     "label": "Proposition 4.2(2)",
+     "why": "x_0 随 s 变化，需要先用选择公理取出根函数再谈极限，耦合成本过高，放入 skipped。"
+    },
+    {
+     "label": "Proposition 5.1",
+     "why": "g 与 x_0 来自 Lemma 4.1 且第2节恒设未在条目内重述；完整展开依赖未建基础设施，放入 skipped（只写抽象实数 G 会丢失联系）。"
+    },
+    {
+     "label": "Section 1 quoted Ball-Rivoal bound",
+     "why": "第1节引用的维数下界是外部结果而非本文结论（本文自有方法数无理数个数且不证维数命题），不记为本文 claim。"
+    }
+   ]
   }
  },
  "claims": {
@@ -948,6 +998,90 @@
    "label": "Lemma 2.8(b)",
    "original": "$n\\ge2$（整数）$\\Rightarrow(n+1)\\log_2 10<10^{n-1}$.",
    "plain": "整数 n>=2 量化为自然数 n>=2 后强制到实数，指数用 (n:Real)-1 的 rpow。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1638.claim_1": {
+   "id": "A1638.claim_1",
+   "form": "A1638",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "label": "Theorem 1.1",
+   "original": "For any small $\\varepsilon>0$, for all odd integer $s$ sufficiently large with respect to $\\varepsilon$, there are at least $(c_0-\\varepsilon)\\frac{s^{1/2}}{\\log^{1/2}s}$ many irrational numbers among $\\{\\zeta(3),\\zeta(5),\\zeta(7),\\cdots,\\zeta(s)\\}$, where $c_0=\\sqrt{\\frac{4\\zeta(2)\\zeta(3)}{\\zeta(6)}\\left(1-\\log\\frac{\\sqrt{4e^{2}+1}-1}{2}\\right)}$.",
+   "plain": "zeta(k) 取实数级数 tsum_m (m+1)^{-k}（内联写法；命题中只用 k=2,3,6 与奇数 k>=3，均收敛，避开 Mathlib riemannZeta 在 1 处的 junk 赋值）。采用的读法：small epsilon 与 sufficiently large 写为 对任意 eps>0 存在 N 使所有 odd s>=N 成立（eps>=c0 时右端非正，不等式平凡，故不另加 eps<c0）；at least many 按指标计数，即集合 {i : 3<=i<=s, i odd, zeta(i) irrational} 的 Nat.card 转实数（不用值集合的像以免碰撞塌缩）。log 为自然对数、sqrt 为 Real.sqrt；s>=N 且 odd 在证明中取 N>=3 后 log s>0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1638.claim_2": {
+   "id": "A1638.claim_2",
+   "form": "A1638",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "label": "Proposition 2.2(1)",
+   "original": "$|\\mathcal\\Psi_B|=\\left(\\frac{\\zeta(2)\\zeta(3)}{\\zeta(6)}+o_{B\\to+\\infty}(1)\\right)B$, where $\\mathcal\\Psi_B=\\{b\\in\\mathbb{N}\\mid\\varphi(b)\\leqslant B\\}$.",
+   "plain": "o(1) 不写裸符号，等价写为比值 (Nat.card Psi_B : Real)/B 随 B 趋于无穷时 Tendsto 到 zeta2*zeta3/zeta6。Psi_B 为 Definition 2.1 的集合（辅助定义 psiSet），varphi 为 Nat.totient，zeta 同 claim_1 的实数级数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1638.claim_3": {
+   "id": "A1638.claim_3",
+   "form": "A1638",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "label": "Proposition 2.2(2)",
+   "original": "For all $b\\in\\mathcal\\Psi_B$, $\\{\\frac1b,\\frac2b,\\cdots,\\frac bb\\}\\subset\\mathcal F_B$, where $\\mathcal F_B=\\{\\frac ab\\in\\mathbb{Q}\\mid b\\in\\mathcal\\Psi_B,1\\leqslant a\\leqslant b,\\gcd(a,b)=1\\}$.",
+   "plain": "对 b>=1（totient 条件隐含）与 1<=k<=b，k/b 作为有理数属于 F_B（辅助定义 fSet；约分后表示属于 F_B 是命题内容本身）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1638.claim_4": {
+   "id": "A1638.claim_4",
+   "form": "A1638",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "label": "Proposition 2.2(3)",
+   "original": "When $B$ is larger than some absolute constant, $|\\mathcal F_B|\\leqslant B^2$.",
+   "plain": "大于某绝对常数写为存在 B0 使一切 B>=B0 成立；|F_B| 为 Nat.card 转实数，B^2 为实数平方。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1638.claim_5": {
+   "id": "A1638.claim_5",
+   "form": "A1638",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "label": "Proposition 4.2(1)",
+   "original": "(1) There exists a unique $x_0\\in(0,+\\infty)$ such that $f(x_0)=1$, $f>1$ on $(0,x_0)$, $f<1$ on $(x_0,+\\infty)$, and $x_0<\\frac{r(r+1)|\\mathcal F_B|}{s+1-(2r+1)|\\mathcal F_B|}$, where $f(X)=\\left(\\frac{X+2r+1}{X}\\right)^{|\\mathcal F_B|}\\left(\\frac{X+r}{X+r+1}\\right)^{s+1}$ for fixed $r\\in\\mathbb{Q}_+$.",
+   "plain": "参数化读法：|F_B| 抽象为自然数参数 m，r 为正有理数，s 为自然数；命题里显式补假设 0 < (s+1)-(2r+1)m（实数意义），该假设在论文中由恒设 s>=10(2r+1)B^2 与 Proposition 2.2(3) 给出，分母非正时原结论不可能。f 内联写出（在 X=0 处有除法 junk），故函数值条件均带 x>0 守卫。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1638.claim_6": {
+   "id": "A1638.claim_6",
+   "form": "A1638",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "label": "Proposition 6.1",
+   "original": "When $b_1,\\ldots,b_D$ are $D$ distinct positive integers, $\\prod_{i=1}^D b_i^{\\varphi(b_i)}\\geqslant\\exp\\left(\\left(\\frac12\\frac{\\zeta(6)}{\\zeta(2)\\zeta(3)}+o_{D\\to+\\infty}(1)\\right)D^2\\log D\\right)$.",
+   "plain": "采用的读法：下界内 +o(1) 写为等价的 epsilon 形：对任意 eps>0 存在 D0 使一切 D>=D0 与一切单射正整数族 b (Fin D 到 N) 成立，两边转实数（右边为各因子 (b_i:Real)^{totient b_i} 之积）。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
