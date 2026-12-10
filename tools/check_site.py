@@ -219,6 +219,17 @@ for name in PAGES:
 if not (ROOT / "sw.js").exists():
     errors.append("缺少 sw.js")
 
+# 旧地址跳转：5 个页面的 desk-home 必须一致，留空（不跳）或是 https 地址
+homes = {name: re.search(r'<meta name="desk-home" content="([^"]*)">', (ROOT / name).read_text(encoding="utf-8")) for name in PAGES}
+if not all(homes.values()):
+    errors.append("有页面缺少 <meta name=\"desk-home\">")
+else:
+    vals = {m.group(1) for m in homes.values()}
+    if len(vals) != 1:
+        errors.append(f"5 个页面的 desk-home 不一致：{sorted(vals)}")
+    elif (v := vals.pop()) and not re.fullmatch(r"https://[a-z0-9.-]+(?:/[^\s\"]*)?", v):
+        errors.append(f"desk-home 必须是 https 地址：{v}")
+
 for w in warns:
     print("WARN", w)
 for e in errors:
