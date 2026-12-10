@@ -9844,7 +9844,7 @@
   "user": "ff66ccff",
   "issue": 425,
   "at": "2026-12-10T03:06:28Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "审计8条可计算结论（主定理 BigThm、Remark cospec 的 S5/C4cupK1 coronal、Table 1 分布与平均、正则图 Proposition、完全二部 Proposition、完全多部 Proposition、路图 Proposition 与 Table 2 及 P5/K2cupK3 Remark、Schwenk 定理）：pass 7（主定理8对图含论文样例 C4 o P3 的精确多项式恒等式、两余谱例 coronal 与印刷 reduced 形全合、正则/二部/多部/路公式及谱因子与 Table 2 全合、Schwenk 非对角条目6图全合）；fail 1 笔误：Table 1 的 (Average d)/n 行 n=7 格印为 0.66，但其自身计数（total=1044, sum_d=4882, avg=4.676... 与印刷 Average 4.68 一致）给出比值 0.668035... 四舍五入为 0.67，且该行 n=5,6 格与 Average 行其余格均为四舍五入而非截断，故仅此格为舍入笔误，计数分布本身经 n<=5 独立枚举全合。脚本",
   "n": 8,
   "fails": 1,
@@ -9907,11 +9907,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Table 1: denominator-degree distribution and Average d rows (n=1..7)"
+  "confirmed": [
+   {
+    "label": "Table 1: denominator-degree distribution and Average d rows (n=1..7)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1407.1592",
@@ -11246,7 +11249,7 @@
   "user": "ZXHYCZX",
   "issue": 474,
   "at": "2026-12-10T03:43:14Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Table 1（n=1..7 的分母次数分布与 Average d 行）经穷举全部 1252 个非同构图精确验证全部正确；仅在 Table 2 后的 Remark 中发现 1 处求和下标笔误（将 1 <= i < j <= n 误写为 i,j=1..n）。",
   "n": 5,
   "fails": 1,
@@ -11288,11 +11291,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Remark after Table 2 (Schwenk sum formula for chi_{P_n})"
+  "confirmed": [
+   {
+    "label": "Remark after Table 2 (Schwenk sum formula for chi_{P_n})",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1808.05091",
@@ -14543,7 +14549,55 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1111.1200",
+  "user": "jty1379",
+  "issue": 700,
+  "at": "2026-12-10T05:43:07Z",
+  "status": "accepted",
+  "summary": "独立精确计算发现两处局部笔误和一处谱描述遗漏：Table 1 的 n=7 比例行应为 0.67 而非 0.66；Table 2 后 Schwenk 求和式漏写 i<j（且前一句仅写 i!=j 也不完整）；Proposition [Regular Graphs] 的两条谱 Bullet 对断开正则 H 漏掉 r 的 m(c-1) 个副本。Table 1 的分布与 Average d、Table 2、Path Graphs 命题、正则图 coronal 公式及主定理均未受影响。",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Table 1: denominator-degree distribution and Average d rows (n=1..7)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Table 1 n=7 (Average d)/n: paper=0.66, actual=2441/3654=0.668035030104... -> 0.67",
+    "agrees": true
+   },
+   {
+    "label": "Remark after Table 2 (Schwenk sum formula for chi_{P_n})",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Remark after Table 2: printed all-pairs sum gives n=1, lambda=3: 1 instead of 1/3; n=2: 19/4 instead of 1",
+    "agrees": true
+   },
+   {
+    "label": "Proposition [Regular Graphs]: spectrum bullets for disconnected regular H",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Proposition [Regular Graphs]: disconnected regular H omits m*(mult(r)-1) copies of r; first case K1 o (2K1) direct=x^3-2*x, prediction=x^2-2",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Table 1: denominator-degree distribution and Average d rows (n=1..7)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Remark after Table 2 (Schwenk sum formula for chi_{P_n})",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [
+   "Proposition [Regular Graphs]: spectrum bullets for disconnected regular H"
+  ],
+  "points": 3
  }
 ]
