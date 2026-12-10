@@ -21303,7 +21303,7 @@
   "user": "ff66ccff",
   "issue": 1073,
   "at": "2026-12-10T09:47:22Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "未发现实质性错误。两处字面表述笔误: Section 4 的 i>j 下标方向与字面零括号矛盾 (c1), Lemma (lemmaF) 对零元误称阶为 p (c2); 其余六条 (Theorem feather 实例、具体 L_p 结构、lambda 算术与一般公式、p=11 矩阵、transl/monomorph 对应、Lazard u_3 实例) 独立复算均通过。",
   "n": 8,
   "fails": 2,
@@ -21366,12 +21366,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Section 4, wording after the displayed relations (1) (line 615; same wording at lines 579 and 650)",
-   "Lemma (lemmaF), lines 282-284; proof sentence lines 303-311"
+  "confirmed": [
+   {
+    "label": "Section 4, wording after the displayed relations (1) (line 615; same wording at lines 579 and 650)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma (lemmaF), lines 282-284; proof sentence lines 303-311",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1003.5444",
@@ -22749,5 +22755,44 @@
    "Lemma 2(b), isolated vertex in C"
   ],
   "points": 1
+ },
+ {
+  "paper": "1507.02137",
+  "user": "ZXHYCZX",
+  "issue": 1121,
+  "at": "2026-12-10T10:39:59Z",
+  "status": "accepted",
+  "summary": "发现两处笔误：Lemma (lemmaF) 及证明中遗漏非零元素限定（零元/单位矩阵阶为 1 而非 p）；Section 4（第 579、615、650 行）将未列出的对易子条件 'i < j' 误印为 'i > j'。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma (lemmaF), lines 282-284; proof sentence lines 303-311",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail p=2, m=1, x=0: o_+(0)=1 != 2, o_.(0)=1 != 2",
+    "agrees": true
+   },
+   {
+    "label": "Section 4, wording after the displayed relations (1) (line 615; same wording at lines 579 and 650)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail (i=1, j=0): i > j is unlisted so printed rule sets [e_1, e_0]=0, contradicting [e_0, e_1]=e_2 != 0",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma (lemmaF), lines 282-284; proof sentence lines 303-311",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 4, wording after the displayed relations (1) (line 615; same wording at lines 579 and 650)",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 3
  }
 ]
