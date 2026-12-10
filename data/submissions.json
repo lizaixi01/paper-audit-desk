@@ -18230,7 +18230,7 @@
   "user": "gengmj",
   "issue": 884,
   "at": "2026-12-10T08:05:03Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现一处轻微文字/阶数笔误：Lemma 1 第 2 部分证明中的标准差应为 Θ(√n)，而非 Θ(n)。按正确阶数计算后 Chebyshev 论证和论文主结论不受影响。",
   "n": 1,
   "fails": 1,
@@ -18244,11 +18244,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma 1, proof of part 2"
+  "confirmed": [
+   {
+    "label": "Lemma 1, proof of part 2",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1002.2208",
@@ -18979,7 +18982,84 @@
     "severity": "轻微"
    }
   ],
+  "points": 9,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1201.6529",
+  "user": "ff66ccff",
+  "issue": 925,
+  "at": "2026-12-10T08:22:46Z",
+  "status": "accepted",
+  "summary": "Cross-review of 1201.6529 (v4): independently AGREE with gengmj (#884) that Lemma 1 proof part 2 misstates sd order (Theta(sqrt(n)), not Theta(n); 笔误, conclusion unaffected via correct Var). Other 7 finite claims pass: Lemma1(1) Chernoff/union inequalities, DFS deterministic invariants on all graphs n<=4 + named n=5, subcritical epoch counting on all graphs n<=5 (3892 events), Thm1(2) and Discussion3/7 algebra displays. Asymptotic whp theorems tested through their finite proof inequalities, as t",
+  "n": 8,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 1 part 1 (Chernoff display)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma1(1) Chernoff tail<=standard<=printed bound in 4 pattern cases, union exponent n^-0.1 at eps=0.1",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 1, proof of part 2",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail standard deviation is Theta(sqrt(n)) (eps=0.1: sd/sqrt(n)->0.234521, sd/n=2.345208e-07 at n=1e12), not Theta(n); Lemma1(2) conclusion still follows from correct variance",
+    "agrees": true
+   },
+   {
+    "label": "DFS algorithm properties (Section 1)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass DFS invariants (partition/one-move/ST revealed none/U path/|S+U|>=sumX while T nonempty/|U|<=1+sumX) on all graphs n<=4 (75 graphs) + 5 named n=5 graphs, 0 violations",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 part 1 proof (subcritical epoch counting)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass subcritical epoch counting: at positive query about to add (k+1)st vertex, epoch positives=k, distinct epoch queried pairs <= binom(k,2)+k(n-k)<kn, all graphs n<=5",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 part 2 proof (supercritical display lines 310-317)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Thm1(2) display algebra: expansion eps/2+eps^2/20-2eps^3/5-3eps^4/20+t-terms, P/n^2>eps/2 for eps=0.1,n>=1e15 and eps=0.05,n=1e15, f increasing on s<=n/3",
+    "agrees": true
+   },
+   {
+    "label": "Discussion 3 typical properties (lines 379-383)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Discussion3 properties (1)(2) finite Chebyshev bounds for eps=0.1, n=1e6..1e16 strictly decreasing (pointwise in prop2)",
+    "agrees": true
+   },
+   {
+    "label": "Discussion 3 proof chain (Theorem thm2n, lines 391-412)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Discussion3 chain s0(n-s0)>=bound3>=bound4>t and final component-size estimate, eps=0.1, n=1e24,1e36, t grid incl endpoints",
+    "agrees": true
+   },
+   {
+    "label": "Discussion 7 Maker-Breaker display (lines 551-558)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Maker-Breaker display: (eps/2-eps^2/5)(1-eps/2)=eps/2-9eps^2/20+eps^3/10 > eps(1-eps)/2 for eps>0, finite grid 0 violations",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 1, proof of part 2",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 9
+  "points": 3
  }
 ]
