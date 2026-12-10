@@ -18341,7 +18341,7 @@
   "user": "qyssz",
   "issue": 899,
   "at": "2026-12-10T08:10:42Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 2 处实质性错误（Theorem 5 移位 Vasyunin 公式及证明行 884/918 中残数符号错将 -zeta(a)/a 写为 +zeta(a)/a，导致公式数值完全错误且在 a=0 处发散；Theorem 1 式 (2) 的 g_a(z) 有限和误加负号 -2*sum，导致所有 M>=1 及 Re(a)<0 均错）、2 处轻微错误（Section 2 中 Dedekind 和定义与 c_{-n} 余切导数公式均多写负号；Section 3 式 (14) 代入 z=i*delta 化简出错）及 2 处笔误（Theorem 2 式 (4) 误将 (-1)^{n+k} 写为 (-1)^{n+m}；a_{20} 的 pi^8 项分母 13500 漏写为 1500）；Lemma 2 与 Theorem 4 通过高精度验证。",
   "n": 8,
   "fails": 6,
@@ -18404,16 +18404,34 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 5 (vasp, Shifted Vasyunin formula)",
-   "Theorem 1 (tb, eq. (2) definition of g_a(z))",
-   "Section 2 (Dedekind sum s(h/k) and c_{-n}(h/k) cotangent formulas, lines 375, 409, 413)",
-   "Theorem 2 (tb2, eq. (4) Taylor coefficients at tau = 1)",
-   "Section 3 (Equation (14) for sum d(n) exp(-(2*pi*n*delta)^2), line 635)",
-   "Section 2 (Explicit polynomial expansion of a_{20}, lines 204-207)"
+  "confirmed": [
+   {
+    "label": "Theorem 5 (vasp, Shifted Vasyunin formula)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 1 (tb, eq. (2) definition of g_a(z))",
+    "severity": "实质性"
+   },
+   {
+    "label": "Section 2 (Dedekind sum s(h/k) and c_{-n}(h/k) cotangent formulas, lines 375, 409, 413)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 2 (tb2, eq. (4) Taylor coefficients at tau = 1)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 3 (Equation (14) for sum d(n) exp(-(2*pi*n*delta)^2), line 635)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 2 (Explicit polynomial expansion of a_{20}, lines 204-207)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 20,
+  "unconfirmed": []
  },
  {
   "paper": "1001.3587",
@@ -18660,7 +18678,90 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1111.0931",
+  "user": "zhangsan706",
+  "issue": 915,
+  "at": "2026-12-10T08:17:21Z",
+  "status": "accepted",
+  "summary": "6 条全部 fail：vasp 的 zeta(a)/a 符号、g_a 定义 -2 vs +2 自相矛盾、Dedekind sum 漏负号、Theorem 2 (-1)^{n+m} 应为 (-1)^{n+k}、eq(14) 的 gamma 系数/分母错误、a_20 的 pi^8 系数 -323/1500 应为 -323/13500。",
+  "n": 6,
+  "fails": 6,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 5 (vasp, Shifted Vasyunin formula)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 5 vasp: printed +zeta(a)/a gives -10.54655 vs numeric LHS 1.86157; using -zeta(a)/a gives 1.87091 (4/4 cases confirm)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 (tb, eq. (2) definition of g_a(z))",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Theorem 1 eq(2): definition of g_a(z) uses -2*sum but the paper's own derivation uses +2*sum; differ by 4*sum, inconsistent",
+    "agrees": true
+   },
+   {
+    "label": "Section 2 (Dedekind sum s(h/k) and c_{-n}(h/k) cotangent formulas, lines 375, 409, 413)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Section 2 Dedekind: paper s(h/k)=-1/(4k)sum cot*cot gives -0.200000 for 1/5 but classical Dedekind sum (satisfying reciprocity) is 0.200000 - paper is missing a sign (4 cases)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2 (tb2, eq. (4) Taylor coefficients at tau = 1)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Theorem 2 eq(4): printed (-1)^(n+m) is the negative of the (-1)^(n+k) in the paper's own proof; since b_m=g_a^(m)(1)/m!, eq(4) has the wrong sign",
+    "agrees": true
+   },
+   {
+    "label": "Section 3 (Equation (14) for sum d(n) exp(-(2*pi*n*delta)^2), line 635)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Section 3 eq(14): delta=0.1 LHS=1.148930 but eq(14) RHS=-2.836942 (eq(13) matches LHS to ~1e-11); 4 deltas confirm",
+    "agrees": true
+   },
+   {
+    "label": "Section 2 (Explicit polynomial expansion of a_{20}, lines 204-207)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Section 2 a_20: coefficient of pi^8 printed -323/1500 but exact Bernoulli evaluation gives -323/13500 (1 of 11 coeffs differ; all others match)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 5 (vasp, Shifted Vasyunin formula)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Theorem 1 (tb, eq. (2) definition of g_a(z))",
+    "severity": "实质性"
+   },
+   {
+    "label": "Section 2 (Dedekind sum s(h/k) and c_{-n}(h/k) cotangent formulas, lines 375, 409, 413)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 2 (tb2, eq. (4) Taylor coefficients at tau = 1)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 3 (Equation (14) for sum d(n) exp(-(2*pi*n*delta)^2), line 635)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 2 (Explicit polynomial expansion of a_{20}, lines 204-207)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 20
  }
 ]
