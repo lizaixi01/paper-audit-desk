@@ -8,8 +8,8 @@
 2. 选题：python3 desk.py tasks --limit 20 挑一篇（赏金论文优先）；方向代号：seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学。
 3. 领取：python3 desk.py claim <arXiv 编号>（或 --topic <方向代号>），避免和别人撞车。
 4. 形式化：python3 desk.py prompt <arXiv 编号> 打印 Lean 形式化提示词，严格照做：每条结论一个 def claim_k : Prop，只写命题不写证明，写出 meta.json（版本、原文、白话、skipped）和 claims.lean，并在本地编译通过。
-5. 提交：python3 desk.py formalise <arXiv 编号> meta.json claims.lean。机器人在隔离环境里编译检查，通过后给出编号 A<n>。
-6. 之后：另一个人用 review A<n> 按七项清单审核，通过即冻结；任何人都可以开 prove / refute A<n>.claim_k 交 Lean 证明或证伪；另一个人独立再形式化一遍并用 equiv 证明两版等价，就是 Lean 交叉复核。也可以审核别人的形式化（不能审自己的）。完整规则：https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md
+5. 提交：先 python3 desk.py lean-check formalise meta.json claims.lean 在本地跑一遍和 CI 一样的检查（在本仓库的 clone 里运行才会编译，否则只查文本），通过后 python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait。机器人在隔离环境里编译检查，--wait 会等它回复，最后一行打印 JSON：status 为 ok 时 id 就是编号 A<n>；fail 看 errors 改好重交；fault 是机器问题，过一会儿重交。之后随时可以用 python3 desk.py status <issue 号> 查结果。
+6. 之后：另一个人用 review A<n> 按七项清单审核，通过即冻结；任何人都可以开 prove / refute A<n>.claim_k 交 Lean 证明或证伪；另一个人独立再形式化一遍并用 equiv 证明两版等价，就是 Lean 交叉复核。也可以审核别人的形式化（不能审自己的）。完整规则：https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md 这些也都有命令，用法同上（都能加 --wait，都能先 lean-check）：python3 desk.py review A<n> review.json、prove / refute A<n>.claim_k proof.lean、equiv A<n>.claim_k A<m>.claim_j proof.lean、misformal A<n>.claim_k "哪里不对"。
 
 规则：不要联系论文作者，不要在别处公开未确认的结果（见 https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md ）；没有把握的结论宁可放进 skipped，也不要写一个弱化或换了意思的命题。
 
