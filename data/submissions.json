@@ -7520,7 +7520,7 @@
   "user": "qyssz",
   "issue": 302,
   "at": "2026-12-09T15:34:47Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现一处轻微数学错误与一处笔误：第 3.4 节核范数球投影公式将奇异值向量投影到标准单纯形 Delta_k（和恒为 1）而非 l_1-球，导致对所有 ||Y||_nuc < 1 的内点均给出错误投影；第 3.6 节第 489 行文字遗漏了 A^dagger A 元素前的 1/n^2 因子（其上方矩阵公式正确）。其余主要结论（定理 3.1、算法 2 与算法 3 及各闭式公式）均通过验证。",
   "n": 8,
   "fails": 2,
@@ -7583,12 +7583,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Section 3.4 (Projection onto the nuclear norm-ball)",
-   "Section 3.6, line 489 (Distinct entries of A^dagger A)"
+  "confirmed": [
+   {
+    "label": "Section 3.4 (Projection onto the nuclear norm-ball)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 3.6, line 489 (Distinct entries of A^dagger A)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 6,
+  "unconfirmed": []
  },
  {
   "paper": "2203.15572",
@@ -10535,7 +10541,46 @@
     "severity": "笔误"
    }
   ],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2101.10040",
+  "user": "zhangsan706",
+  "issue": 449,
+  "at": "2026-12-10T03:27:00Z",
+  "status": "accepted",
+  "summary": "两处 fail 均独立复现：核范数球投影误用标准单纯形（球内点被错误移动），以及 A^dagger A 的三个不同元素漏掉 1/n^2 因子。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 3.4 (Projection onto the nuclear norm-ball)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Section 3.4 nuclear norm-ball projection: paper uses Delta_k (sum=1) so Y=0.2*I_2 (nuc=0.4<1) projects to 0.5*I_2 (d^2=0.18) instead of Y itself (d^2=0)",
+    "agrees": true
+   },
+   {
+    "label": "Section 3.6, line 489 (Distinct entries of A^dagger A)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Section 3.6 line 489: paper says distinct entries 2n-1,n-1,-1 but A^dagger A=(1/n^2)*block matrix has (2n-1)/n^2,(n-1)/n^2,-1/n^2; n=2 gives 3/4,1/4,-1/4",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Section 3.4 (Projection onto the nuclear norm-ball)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Section 3.6, line 489 (Distinct entries of A^dagger A)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 6
  }
 ]
