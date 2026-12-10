@@ -14679,7 +14679,7 @@
   "user": "gengmj",
   "issue": 711,
   "at": "2026-12-10T05:52:23Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Proposition 1.6 omits a connectedness hypothesis: the stated L2 mixing bound fails for disconnected non-bipartite regular graphs. The connected K3 control case passes; the counterexample is a disjoint union of two K3 components.",
   "n": 1,
   "fails": 1,
@@ -14693,11 +14693,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Proposition 1.6"
+  "confirmed": [
+   {
+    "label": "Proposition 1.6",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "waiting": [],
+  "points": 3
  },
  {
   "paper": "2107.11205",
@@ -15196,7 +15199,66 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1105.2389",
+  "user": "qyssz",
+  "issue": 739,
+  "at": "2026-12-10T06:29:22Z",
+  "status": "needs_check",
+  "summary": "发现 3 处问题：(1) Proposition 1.6 漏写连通性前提 'connected'，在不连通非二分 k-正则图 K_3 ⊔ K_3 上因 lambda(X) 排除所有 |lambda|=k 而失败（轻微）；(2) Proposition 1.5 将经典离散 Cheeger 上界 sqrt(2k(k-lambda_1)) 误写为 sqrt((k+lambda_1)(k-lambda_1))，在 K_3 上失败（笔误）；(3) Theorem 3.2 中 lambda(X) 的定义漏写绝对值 |mu|，导致 Lemma 3.3 在 K_{3,3} 上失败（笔误）。",
+  "n": 5,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Proposition 1.3",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 1.3 verified on 8 regular graphs",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 1.5",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Proposition 1.5 upper bound fails on K3 (connected 2-regular simple graph): k=2, lambda_1=-1.0, h(X)=2.0 > sqrt((k+lambda_1)(k-lambda_1)) = 1.732051",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 1.6",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail X = K_3 + K_3 (2-regular, non-bipartite, n=6): lambda(X)=1.0, at t=1 with mu=e_1, ||Delta^t mu - u||_2 = sqrt(1/3) = 0.577350 > (lambda(X)/k)^t = 0.500000",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 1.12 (SL_3(Z/2Z) generators)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass {A^(+-1), B^(+-1)} generates SL_3(Z/2Z) of order 168",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 3.3 (with Theorem 3.2's printed lambda)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 3.3 with Theorem 3.2's printed lambda (missing |mu|) fails on K_{3,3}, Y={0,1,2}: lhs=2.25 > rhs=8.929282124786695e-17 (with |mu|, rhs=2.2499999999999996)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proposition 1.6",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Proposition 1.5",
+   "Lemma 3.3 (with Theorem 3.2's printed lambda)"
+  ],
+  "points": 3
  }
 ]
