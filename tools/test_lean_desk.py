@@ -104,26 +104,55 @@ class Flow(unittest.TestCase):
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
         self.assertEqual(board['bob']['lean_points'], 30)  # 测试数据里没有引用数，赏金 ×1
 
-    def test_all_skipped_is_recorded_and_leaves_pool(self):
+    def all_skip(self, user, number, paper='2501.00001'):
+        body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [
+            {'label': 'Theorem 1', 'why': 'Mathlib 没有 LCD 码的定义'}]}) + '\n```'
+        return self.act(f'formalise {paper}', body, user, number)   # 没有 Lean 代码块也收
+
+    def pool(self):
+        return {t['id']: t for t in ci.load('tasks.json', [])}
+
+    def setup_pool(self):
         ci.save('tasks.json', [dict(id='2501.00001', topic='nt'), dict(id='2501.00002', topic='nt')])
         ci.save('overview.json', dict(open_tasks=2))
         ci.save('directions.json', [dict(id='nt', open=2)])
-        body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [
-            {'label': 'Theorem 1', 'why': 'Mathlib 没有 LCD 码的定义'}]}) + '\n```'
-        msg = self.act('formalise 2501.00001', body, 'alice', 40)   # 没有 Lean 代码块也收
-        self.assertIn('已移出待领池', msg)
-        self.assertIn('"all_skipped": true', msg)
+
+    def test_all_skipped_needs_two_people_to_leave_pool(self):
+        self.setup_pool()
+        msg = self.all_skip('alice', 40)
+        self.assertIn('还要另一位参与者', msg)
+        self.assertIn('"pool": "flagged"', msg)
         f = lean_desk.state()['forms']['A40']
         self.assertTrue(f['all_skipped'])
         self.assertEqual(f['skipped'][0]['why'], 'Mathlib 没有 LCD 码的定义')
         self.assertFalse((Path(self.tmp.name) / 'lean/Audit/A40.lean').exists())
-        self.assertEqual([t['id'] for t in ci.load('tasks.json', [])], ['2501.00002'])
+        self.assertEqual([r['user'] for r in self.pool()['2501.00001']['skip_reports']], ['alice'])
+        # 同一个人再交一次不算第二人
+        self.assertIn('"pool": "flagged"', self.all_skip('Alice', 41))
+        self.assertEqual(len(self.pool()['2501.00001']['skip_reports']), 1)
+        self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
+        # 另一个人独立也全部跳过：移出待领池，计数重算
+        msg = self.all_skip('bob', 42)
+        self.assertIn('"pool": "removed"', msg)
+        self.assertEqual(list(self.pool()), ['2501.00002'])
         self.assertEqual(ci.load('overview.json', {})['open_tasks'], 1)
         self.assertEqual(ci.load('directions.json', [])[0]['open'], 1)
         self.assertEqual(lean_desk.credits(lean_desk.state()), [])   # 不计分
-        # 之后有人写出了命题，照常收
+
+    def test_maintainer_can_confirm_all_skipped(self):
+        self.setup_pool()
+        self.all_skip('alice', 40)
+        self.assertIn('只用在', self.act('formalise 2501.00002', '', 'x', 99, cmd='maintain', comment='/unformalisable'))
+        msg = self.act('formalise 2501.00001', '', 'alice', 40, cmd='maintain', comment='/unformalisable')
+        self.assertIn('已移出待领池', msg)
+        self.assertEqual(list(self.pool()), ['2501.00002'])
+
+    def test_real_formalisation_clears_skip_flag(self):
+        self.setup_pool()
+        self.all_skip('alice', 40)
         self.act('formalise 2501.00001', FORM, 'bob', 41)
         self.assertEqual(self.claim('A41.claim_1')['status'], 'pending')
+        self.assertNotIn('skip_reports', self.pool()['2501.00001'])
 
     def test_all_skipped_needs_reasons(self):
         for meta, err in [({'version': 'v1', 'claims': []}, '逐条写明原因'),

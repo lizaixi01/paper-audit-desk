@@ -1,6 +1,7 @@
 """论文审计台命令行（单文件，不用 clone 仓库；需要 python3 和已登录的 gh）。
 下载：curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py
-  python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词]   列出可领取的论文（等交叉复核的排在前面）
+  python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词] [--all]   列出可领取的论文（等交叉复核的排在前面）
+      --all 也列出有人全部跳过、标了“暂时没法形式化”的论文（标「跳过」，排在最后），供第二人独立判断
   python3 tools/desk.py claim <arXiv 编号>                     领取一篇（开一个 issue，机器人自动登记）
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
@@ -65,14 +66,16 @@ def me():
     return out.stdout.strip()
 
 
-def free(claims, user=''):
-    """可领取的论文：等交叉复核的（自己没审过）在前，没人审过的在后。"""
+def free(claims, user='', flagged=False):
+    """可领取的论文：等交叉复核的（自己没审过）在前，没人审过的在后。
+    有人全部跳过、标了“暂时没法形式化”的（skip_reports）默认不列出；flagged=True 时列出并排在最后。"""
     def ok(t):
         c = claims.get(t['id'])
-        return not c or (c['status'] == 'check' and user not in c.get('auditors', []))
+        return (flagged or not t.get('skip_reports')) and (not c or (c['status'] == 'check' and user not in c.get('auditors', [])))
     rows = [t for t in get('tasks.json') if ok(t)]
     # 交叉复核优先，其余按引用数从高到低（知名论文有赏金）
-    return sorted(rows, key=lambda t: (claims.get(t['id'], {}).get('status') != 'check', -(t.get('citations') or 0)))
+    return sorted(rows, key=lambda t: (bool(t.get('skip_reports')), claims.get(t['id'], {}).get('status') != 'check',
+                                       -(t.get('citations') or 0)))
 
 
 def tasks(argv):
@@ -80,10 +83,10 @@ def tasks(argv):
     q = argv[argv.index('--search') + 1].lower() if '--search' in argv else ''
     tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
     claims = get('claims.json')
-    rows = [t for t in free(claims, me()) if q in ((t.get('title') or '') + (t.get('field') or '')).lower() and (not tp or t.get('topic') == tp)]
+    rows = [t for t in free(claims, me(), '--all' in argv) if q in ((t.get('title') or '') + (t.get('field') or '')).lower() and (not tp or t.get('topic') == tp)]
     print(f'可领取 {len(rows)} 篇（标「复核」的是交叉复核，优先做）：')
     for t in rows[:limit]:
-        tag = '复核' if t['id'] in claims else '    '
+        tag = '跳过' if t.get('skip_reports') else '复核' if t['id'] in claims else '    '
         cites = t.get('citations') or 0
         bounty = '赏金×3' if cites >= 100 else '赏金×2' if cites >= 50 else ''
         print(f"{t['id']:12} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")

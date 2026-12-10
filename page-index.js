@@ -50,7 +50,7 @@
     }).join('') : '<div class="empty">方向数据缺失。</div>';
 
     /* 赏金榜：行尾「领题 prompt」把这一题交给 AI 形式化（走 DESK.prow + data-claim） */
-    const byFame = tasks.filter(t => D.isOpen(t.id)).sort((a, b) => (b.citations || 0) - (a.citations || 0));
+    const byFame = tasks.filter(t => D.isOpen(t.id) && !t.skip_reports).sort((a, b) => (b.citations || 0) - (a.citations || 0));
     const bountyRow = t => {
       const m = D.bountyOf(t.citations), c = claims[t.id];
       const tail = m > 1 ? D.tag('赏金 ×' + m, 'warning') : c && c.status === 'check' ? D.tag('待交叉复核', 'warning') : D.tag('可领取', 'success');

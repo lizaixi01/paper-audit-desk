@@ -6,7 +6,7 @@ issue 标题                                  做什么
   prove A<n>.claim_k / refute A<n>.claim_k  对冻结的命题交 Lean 证明或证伪（theorem solution），最先通过的算数
   equiv A<n>.claim_k A<m>.claim_j           证明两份独立形式化等价（theorem solution : … ↔ …）
   misformal A<n>.claim_k                    报告冻结命题形式化写错了（维护者 /retire 后该条作废）
-维护者在上述 issue 下评论：/retire（作废这条命题）、/misprint 或 /substantive（证伪属于笔误还是实质性问题）、
+维护者在全部跳过的 formalise issue 下评论 /unformalisable（确认移出待领池）；在上述 issue 下评论：/retire（作废这条命题）、/misprint 或 /substantive（证伪属于笔误还是实质性问题）、
 /checked（已另用 Python 重算反例、核对 arXiv 最新版：补齐 L2，进展示厅）。
 
   python3 tools/lean_desk.py check <dir>    无权限 job：编译检查（formalise/prove/refute/equiv），结果写 <dir>/verdict.json
@@ -225,6 +225,7 @@ def record(out):
         lean_check.module_path(f'Audit.{fid}').write_text(lean_check.wrap(f'Audit.{fid}', imports, body), encoding='utf-8')
         s['forms'][fid] = dict(id=fid, paper=groups[0], user=it['user'], issue=n, at=ci.now(), version=meta['version'],
                                skipped=meta.get('skipped', []))
+        clear_skip_flag(groups[0])
         for c in meta['claims']:
             s['claims'][f'{fid}.{c["name"]}'] = dict(
                 id=f'{fid}.{c["name"]}', form=fid, paper=groups[0], user=it['user'], label=c['label'],
@@ -268,23 +269,51 @@ def record(out):
 
 
 def record_all_skipped(it, paper, meta, s):
-    """一条结论都写不出（例如 Mathlib 缺关键定义）：记下每条的原因，把论文移出待领池，免得下一个人再白跑。
-    这不是审计结论，也不计分；理由不成立时，任何人都可以再交 formalise，或用 add 把论文推荐回来。"""
+    """一条结论都写不出（例如 Mathlib 缺关键定义）：记下每条的原因。这不是审计结论，也不计分。
+    和审计标准一样要两个人：第一人全部跳过，论文在待领池里标上 skip_reports、排到最后、默认不列出；
+    另一人独立也全部跳过，或维护者在 issue 下评论 /unformalisable，才移出待领池。
+    之后有人写出命题，标记就清掉；已移出的论文可以用 add 推荐回来。"""
     n = it['number']
     fid = f'A{n}'
     s['forms'][fid] = dict(id=fid, paper=paper, user=it['user'], issue=n, at=ci.now(), version=meta['version'],
                            skipped=meta['skipped'], all_skipped=True)
     tasks = ci.load('tasks.json', [])
-    left = [t for t in tasks if t['id'] != paper]
-    if len(left) != len(tasks):
-        ci.save('tasks.json', left)
-        ci.sync_counts(left)
+    t = next((x for x in tasks if x['id'] == paper), None)
     why = '\n'.join(f'- {k["label"]}：{str(k["why"]).strip()[:300]}' for k in meta['skipped'])
-    reply(f'已记录 **{fid}**：{paper} 的 {len(meta["skipped"])} 条结论都写不成忠实的 Lean 命题，原因如下。\n\n{why}\n\n'
-          + ('这篇已移出待领池，免得别人再白跑。' if len(left) != len(tasks) else '这篇本来就不在待领池里。')
-          + '这只是“暂时没法形式化”的记录，不是审计结论，也不计分。觉得理由不成立，可以再交一份 `formalise`，'
-          f'或开 `add {paper}` 把它推荐回待领池。',
-          'ok', id=fid, claims=[], all_skipped=True)
+    head = f'已记录 **{fid}**：{paper} 的 {len(meta["skipped"])} 条结论都写不成忠实的 Lean 命题，原因如下。\n\n{why}\n\n'
+    tail = ('这只是“暂时没法形式化”的记录，不是审计结论，也不计分。觉得理由不成立，可以交一份写出命题的 `formalise`。')
+    if t is None:
+        return reply(head + '这篇本来就不在待领池里。' + tail, 'ok', id=fid, claims=[], all_skipped=True, pool='absent')
+    reports = t.setdefault('skip_reports', [])
+    if not any(r['user'].lower() == it['user'].lower() for r in reports):
+        reports.append(dict(user=it['user'], issue=n, form=fid))
+    if len({r['user'].lower() for r in reports}) >= 2:
+        drop_task(paper, tasks)
+        return reply(head + '已有两个人各自独立判断这篇暂时没法形式化，已移出待领池。' + tail + f'也可以开 `add {paper}` 把它推荐回来。',
+                     'ok', id=fid, claims=[], all_skipped=True, pool='removed')
+    ci.save('tasks.json', tasks)
+    reply(head + '这篇在待领池里已标上“有人认为暂时没法形式化”，排到最后，默认不再列出。'
+          '还要另一位参与者独立判断也全部跳过，或维护者在这里评论 `/unformalisable`，才会移出待领池。' + tail,
+          'ok', id=fid, claims=[], all_skipped=True, pool='flagged')
+
+
+def drop_task(paper, tasks=None):
+    """把论文移出待领池并重算计数。返回是否真的移出了。"""
+    tasks = ci.load('tasks.json', []) if tasks is None else tasks
+    left = [x for x in tasks if x['id'] != paper]
+    if len(left) == len(tasks):
+        return False
+    ci.save('tasks.json', left)
+    ci.sync_counts(left)
+    return True
+
+
+def clear_skip_flag(paper):
+    """有人写出了命题：撤掉待领池里“暂时没法形式化”的标记。"""
+    tasks = ci.load('tasks.json', [])
+    for x in tasks:
+        if x['id'] == paper and x.pop('skip_reports', None) is not None:
+            ci.save('tasks.json', tasks)
 
 
 def review():
@@ -364,6 +393,13 @@ def maintain():
     kind, groups = parse_title(it['title'])
     cmd = os.environ.get('COMMENT', '').strip().split()[0] if os.environ.get('COMMENT', '').strip() else ''
     s = state()
+    if kind == 'formalise' and cmd == '/unformalisable':
+        f = s['forms'].get(f'A{it["number"]}')
+        if not f or not f.get('all_skipped'):
+            return ci.say('/unformalisable 只用在已记录的“全部跳过”形式化下')
+        gone = drop_task(f['paper'])
+        return ci.say(f'维护者确认 {f["paper"]} 暂时没法形式化，' + ('已移出待领池。' if gone else '它已经不在待领池里了。')
+                      + f'理由不再成立时，可以开 `add {f["paper"]}` 推荐回来。')
     if kind in ('prove', 'refute', 'misformal') and groups:
         cid = f'A{groups[0]}.{groups[1]}'
     else:
@@ -385,7 +421,7 @@ def maintain():
         c['severity'] = '笔误' if cmd == '/misprint' else '实质性'
         msg = f'`{cid}` 的证伪记为{c["severity"]}。'
     else:
-        return ci.say('可用：/retire；对已证伪的命题还可以 /misprint、/substantive；证伪且有独立第二版等价后可以 /checked')
+        return ci.say('可用：/retire（全部跳过的形式化下用 /unformalisable）；对已证伪的命题还可以 /misprint、/substantive；证伪且有独立第二版等价后可以 /checked')
     ci.save(STATE, s)
     sync(s)
     ci.say(msg)
