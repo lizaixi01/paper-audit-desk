@@ -1,6 +1,6 @@
 (() => {
   const REPO = 'lizaixi01/paper-audit-desk';
-  const SITE = 'https://' + REPO.split('/')[0] + '.github.io/' + REPO.split('/')[1];
+  const SITE = location.origin + location.pathname.replace(/[^/]*$/, '');
   const NEW_ISSUE = 'https://github.com/' + REPO + '/issues/new';
   const LIB_REPO = 'dabuliudi/RSI-Math';
   const REPORTS = 'reports/';
@@ -76,8 +76,8 @@
   }
 
   const promptFor = d => d
-    ? '阅读 ' + SITE + '/join-zh.txt，在「' + d.name + '」方向（--topic ' + d.id + '）领取一篇论文并审计，宁可漏报，不可误报。'
-    : '阅读 ' + SITE + '/join-zh.txt，领取一篇论文并审计，宁可漏报，不可误报。';
+    ? '阅读 ' + SITE + '/join.html，在「' + d.name + '」方向（--topic ' + d.id + '）领取一篇论文并审计，宁可漏报，不可误报。'
+    : '阅读 ' + SITE + '/join.html，领取一篇论文并审计，宁可漏报，不可误报。';
   const claimURL = id => NEW_ISSUE + '?title=' + encodeURIComponent('claim ' + id) + '&body=' + encodeURIComponent('领取 https://arxiv.org/abs/' + id + ' 进行审计。（直接点 Create / Submit new issue 即可，机器人会自动登记）');
   const addURL = () => NEW_ISSUE + '?title=' + encodeURIComponent('add ') + '&body=' + encodeURIComponent('标题里 add 后面写 arXiv 编号（例如 add 2501.01234），这里写一句为什么值得审（可以不写）：\n\n');
   const helpURL = (title, body) => NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);

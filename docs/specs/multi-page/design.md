@@ -1,4 +1,4 @@
-# 论文审计台：单页拆分为 4 页
+# 论文审计台：单页拆分为 5 页（首页 / 加入 / 问题 / 结果 / 社区）
 
 Status: approved (2026-12-10)
 
@@ -33,11 +33,12 @@ Status: approved (2026-12-10)
 
 ## 2. 选定方案与取舍
 
-### 选定：B · 4 个页面 + Web Awesome 3.16 共享核心；首页取「精简转化型」
+### 选定：B · 多页面 + Web Awesome 3.16 共享核心；首页取「精简转化型」
 
 | 页面 | 文件 | 职责 | 首屏加载数据 |
 |---|---|---|---|
 | 参与入口 | `index.html` | 这是什么、现在多大规模、选方向、赏金榜、去其他页 | overview、directions、tasks、claims、findings、leaderboard |
+| 加入（AI 友好） | `join.html` | 复制 AI 参与 prompt、六个方向各一条限定 --topic 的 prompt、人要做的事、AI 边界 | overview、directions（仅填待领数） |
 | 问题与证据 | `findings.html` | Lean 确认的问题（含核实进度）、待核实线索（分组 + 10 条/页）、Lean 队列、审计标准入口 | findings、lean_queue、claims、tasks、papers、overview |
 | 审计结果 | `results.html` | 按论文浏览审计结果、搜索筛选、详情 drawer、定理库 tab | papers、submissions、tasks、claims、overview、directions；library 按需 |
 | 社区与贡献 | `community.html` | 贡献榜、现在谁在做什么、一起来做、加入方式 | leaderboard、overview、tasks、claims、submissions |
@@ -99,7 +100,7 @@ Status: approved (2026-12-10)
 3. 选一个方向：6 张卡（与现在一致）
 4. 赏金榜：**5 条**，按钮「查看全部 N 篇」→ 抽屉列出全部待领（结果页是档案，不放待领池）
 5. 最新 Lean 确认：**3 条**（来自 findings）→「全部问题与证据」
-6. 页脚：4 页导航 + 审计标准 + QQ + 许可
+6. 页脚：全站导航 + 审计标准 + QQ + 许可
 
 目标高度：桌面 ≤ 3 屏（≈2300px），手机 ≤ 5 屏（≈4700px @844px 视口）。
 
@@ -116,10 +117,10 @@ Status: approved (2026-12-10)
 - 搜索框用 `wa-input label` 提供可访问名称，label 视觉隐藏（保持 placeholder 外观）；筛选 chips 原地更新，不重建 DOM。
 - 深链历史：打开 drawer 时 `pushState`，关闭时再 `pushState` 一个无参条目，因此浏览器后退可重新打开（AC5）；未知 id 直接清参数。
 - 定理库归 `results.html` 的第二个 tab，打开时才请求 `library.json`（637KB）。
-- 顶部导航 4 项：领取论文 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
+- 顶部导航 5 项：领取论文 / 加入 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
 - 深链统一用查询参数 `?paper=<arXiv id>`（drawer 打开时 `history.replaceState` 写入，关闭时清除；`popstate` 时同步）。
 - 每页只请求所需 JSON；**不新增** `titles.json` 或其他数据产物（受「只考虑前端页面」约束），JSON 结构保持原样。
-- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=15`。
+- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=17`。
 - 所有 Web Awesome 资源走本地 `vendor/`，页面不请求任何 Web Awesome CDN。
 - 内容折叠保留原生 `<details>`（无 JS 可用、利于 SEO）；只替换 nav 交互、drawer、tabs、toast、搜索框、徽章、进度条、复制按钮。
 - 保留现有视觉语言（米色纸感、衬线标题、绿色主色），只映射 token，不重做设计系统。
@@ -127,11 +128,12 @@ Status: approved (2026-12-10)
 ### 文件结构
 
 ```
-index.html  findings.html  results.html  community.html
+index.html  join.html  findings.html  results.html  community.html
 site-core.js           # $/esc/get/tex/copy/toast/avatar/ago、wa-drawer 深链、主题、导航 active
 page-index.js          # 首页渲染
 page-findings.js       # 问题与证据渲染
 page-results.js        # 结果列表 + 定理库 + 论文 drawer
+page-join.js           # 加入页：复制 prompt、填待领数
 page-community.js      # 榜单 + 实时动态 + 帮忙卡片
 site.css               # 共享样式（Web Awesome token 覆盖 + 自定义组件）
 vendor/webawesome.js   # esbuild bundle（10 个组件）
@@ -167,7 +169,7 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 | error | 关键数据（tasks/overview）失败时，页首显示「数据加载失败」+「重试」按钮（重新执行 loader）；非关键数据失败仅该块显示空态 |
 | drawer 打开/关闭 | `<wa-drawer>` 自带锁滚动与 focus trap；Esc / 遮罩 / `requestClose()` 关闭；`wa-hide` 可 `preventDefault()` 拦截 |
 | 深链 | `?paper=` 加载后自动开 drawer；关闭清除参数，浏览器后退可重新打开 |
-| 主题 | 沿用 localStorage，4 页一致，首屏无闪烁（head 内联读取，或在 css 加载前执行） |
+| 主题 | 沿用 localStorage，全站一致，首屏无闪烁（head 内联读取，或在 css 加载前执行） |
 
 ### 响应式与无障碍
 
@@ -208,8 +210,8 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 8. **错误态**：Given 阻断 `tasks.json` 请求，Then 首页显示「数据加载失败」与「重试」，点击后重新加载。
 9. **主题**：Given 在首页切到深色，Then 其余 3 页均为深色；刷新保持。
 10. **无障碍**：Given 键盘操作，Then Tab 可依次到达导航与主内容；Esc 关闭 drawer 后焦点回到触发元素。
-11. **缓存**：4 页引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=15`），无 404。
-12. **本地 vendor**：Given 断网或屏蔽 jsDelivr，When 打开 4 个页面，Then 组件与主题样式仍正常（除 KaTeX/marked 外不依赖 CDN 加载 UI）。
+11. **缓存**：所有页面引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=17`），无 404。
+12. **本地 vendor**：Given 断网或屏蔽 jsDelivr，When 打开所有页面，Then 组件与主题样式仍正常（除 KaTeX/marked 外不依赖 CDN 加载 UI）。
 13. **体积预算**：Given 构建产物，Then `vendor/webawesome.js` ≤ 320KB（gzip ≤ 85KB，实测 236KB / 58KB），`vendor/webawesome.css` ≤ 60KB（gzip ≤ 10KB，实测 55KB / 7.7KB）。
 14. **FOUC**：Given 限速 3G 首次加载，Then 未定义组件不闪现，组件就绪后 200ms 内可见。
 15. **组件行为**：Given 打开 drawer，Then Esc / 遮罩 / 返回键均可关闭，关闭后焦点回到触发元素；tabs 可键盘左右切换；toast 自动消失；copy-button 有复制成功反馈。
