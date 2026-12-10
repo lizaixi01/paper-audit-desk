@@ -21,9 +21,10 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 
 | issue 标题 | 机器人做什么 |
 |---|---|
-| `claim <arXiv 编号>` | 登记领取（每人最多 3 篇，24 小时过期），写入 `data/claims.json` |
+| `claim <arXiv 编号>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
 | `add <arXiv 编号>` | 推荐论文：查重（待领池、已审、DeepMind formal-papers）后加入 `data/tasks.json`，记下推荐人 |
 | `submit <arXiv 编号>` | 正文放 ```json 代码块；超过 65536 字时改放 .json 附件或自己的 Gist 链接。在没有任何权限的 job 里复跑提交的脚本，按下面的规则自动审核，结果写入 `data/submissions.json` 和 `data/leaderboard.json` |
+| `formalise <arXiv 编号>`、`review A<n>`、`prove`/`refute A<n>.claim_k`、`equiv A<n>.claim_k A<m>.claim_j`、`misformal A<n>.claim_k` | **Lean 流程**（`.github/workflows/lean.yml`，规则见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)）：交 Lean 形式化 → 另一人按清单审核冻结 → 任何人交 Lean 证明或证伪，CI 在断网沙箱里编译、内核核对目标和公理；两份独立形式化证明等价就是 Lean 交叉复核。状态在 `data/lean.json` |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` 或 `/reject` | 只在想推翻自动结果时用：指定确认哪些问题，或作废这份提交 |
 
 ### 审核规则（自动，不需要人工）
@@ -42,14 +43,15 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 
 | Lean 分（明细在 `data/lean_credits.json`） | 分 |
 |---|---|
-| 形式化一篇论文的全部结论，并经独立第二版或审核确认忠实（按篇，不按条，免得拆条刷分） | 5 |
-| 审核一篇论文的形式化 | 2 |
+| 一份形式化里至少一条命题审核冻结（按份，不按条，免得拆条刷分） | 5 |
+| 审核一份形式化（一个 `review` issue） | 2 |
+| 证明两份独立形式化的一对命题等价（Lean 交叉复核） | 2 |
 | 一条结论被 Lean 证明成立 | 1 |
-| 一篇论文被 Lean 确认有实质性问题（按篇取最高档，乘上面的知名度赏金） | 30 |
+| 一篇论文被 Lean 确认有实质性问题（冻结、证伪、独立第二版等价三者齐全；按篇取最高档，乘上面的知名度赏金） | 30 |
 | Lean 证伪但查明是笔误 | 3 |
-| 更正别人冻结错的命题 | 5 |
+| `misformal` 报告被维护者采纳（`/retire`） | 5 |
 
-被 Lean 证伪、但还没排除形式化错误的结论暂不计分，核实后再加；查明是形式化写错的不得分。AI4math 此前用 Lean 审过的 111 篇按同一规则记在运行者名下（`tools/lean_credit.py` 生成）。参与者提交 Lean 的流程上线前，Lean 分只有这一来源。
+被 Lean 证伪、但还没排除形式化错误的结论暂不计分，核实后再加；查明是形式化写错的不得分。AI4math 此前用 Lean 审过的 111 篇按同一规则记在运行者名下（`tools/lean_credit.py` 生成）。参与者在 Lean 流程里得的分由机器人按 `data/lean.json` 全量重算（`source: desk`）。
 
 复跑时还会拦空跑：pass 或 fail 的脚本如果除了 print 之外没有任何变量、函数或运算（比如照抄模板的 `print('CHECK pass ...')`），按复跑不一致退回。
 

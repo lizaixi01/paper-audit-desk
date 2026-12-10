@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 LEASE_HOURS = 24
-MAX_CLAIMS = 3
+MAX_CLAIMS = 50
 MAX_AUDITORS = 3
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
@@ -38,6 +38,7 @@ LEAN_POINTS = dict(
     refute=30,        # 一篇论文被 Lean 确认有实质性问题（按篇取最高档，乘知名度赏金）
     refute_misprint=3,  # Lean 证伪但属于笔误（论文本意成立）
     correct=5,        # 更正别人冻结错的命题
+    equiv=2,          # 证明两份独立形式化等价（Lean 交叉复核）
 )
 STATUSES = {'pass', 'fail', 'untestable'}
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',

@@ -1,0 +1,174 @@
+"""Lean 流程的测试。大部分把 Lean 编译换成假的；最后一个用本机的 Lean 4.36 真跑（没有 lake 时跳过）。
+  python3 -m unittest tools/test_lean_desk.py"""
+import json, os, shutil, sys, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent))
+import ci  # noqa: E402
+import lean_check  # noqa: E402
+import lean_desk  # noqa: E402
+
+FORM = '''```json
+{"version": "v2", "claims": [{"name": "claim_1", "label": "Theorem 1", "original": "Every n > 1 has a prime factor."},
+                              {"name": "claim_2", "label": "Lemma 2", "original": "n^2 < 10 for all n."}]}
+```
+```lean
+import Mathlib
+
+def claim_1 : Prop := ∀ n : ℕ, 1 < n → ∃ p, Nat.Prime p ∧ p ∣ n
+
+def claim_2 : Prop := ∀ n : ℕ, n ^ 2 < 10
+```'''
+OK = {k: True for k in lean_desk.CHECKLIST}
+
+
+def review_body(**verdicts):
+    return '```json\n' + json.dumps({'claims': verdicts}) + '\n```'
+
+
+class Flow(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        (root / 'data').mkdir()
+        (root / 'lean').mkdir()
+        self.patches = [mock.patch.object(ci, 'DATA', root / 'data'), mock.patch.object(ci, 'ROOT', root),
+                        mock.patch.object(lean_check, 'LEAN', root / 'lean')]
+        for p in self.patches:
+            p.start()
+        self.out = root / 'out'
+        # 假的编译：形式化总是通过；证明按 self.ok 决定
+        self.ok = True
+        self.fake_form = mock.patch.object(lean_check, 'check_formalisation',
+                                           lambda n, src, claims: dict(ok=True, fault=False, errors=[]))
+        self.fake_sol = mock.patch.object(lean_check, 'check_solution',
+                                          lambda n, goal, src, mods: dict(ok=self.ok, fault=False, errors=[] if self.ok else ['Type mismatch']))
+        self.fake_form.start()
+        self.fake_sol.start()
+
+    def tearDown(self):
+        mock.patch.stopall()
+        self.tmp.cleanup()
+
+    def act(self, title, body, user, number, cmd=None, comment=''):
+        env = dict(ISSUE_TITLE=title, ISSUE_BODY=body, ISSUE_USER=user, ISSUE_NUMBER=str(number), COMMENT=comment)
+        with mock.patch.dict(os.environ, env):
+            kind, _ = lean_desk.parse_title(title)
+            if cmd:
+                getattr(lean_desk, cmd)()
+            elif kind in ('formalise', 'prove', 'refute', 'equiv'):
+                lean_desk.check(self.out)
+                lean_desk.record(self.out)
+            else:
+                getattr(lean_desk, kind)()
+        return (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8')
+
+    def claim(self, cid):
+        return lean_desk.state()['claims'][cid]
+
+    def test_full_flow_to_lean_confirmed(self):
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.assertTrue((Path(self.tmp.name) / 'lean/Audit/A10.lean').exists())
+        self.assertEqual(self.claim('A10.claim_2')['status'], 'pending')
+        # 不能在冻结前证伪；不能审自己的
+        self.assertIn('还没冻结', self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 11))
+        self.assertIn('不能审核自己的', self.act('review A10', review_body(claim_1={'verdict': 'ok', 'checklist': OK}), 'alice', 12))
+        # 清单没勾全不算；勾全了冻结
+        msg = self.act('review A10', review_body(claim_1={'verdict': 'ok', 'checklist': dict(OK, satisfiable=False)},
+                                                 claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 13)
+        self.assertIn('没有全部勾上', msg)
+        self.assertEqual((self.claim('A10.claim_1')['status'], self.claim('A10.claim_2')['status']), ('pending', 'frozen'))
+        # 证伪失败不记录；成功则 refuted，但没有独立第二版之前不算 Lean 确认
+        self.ok = False
+        self.assertIn('没有通过 Lean 检查', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 14))
+        self.ok = True
+        msg = self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 15)
+        self.assertIn('还需要另一位参与者独立形式化', msg)
+        self.assertIn('已经被证伪', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'dave', 16))
+        s = lean_desk.state()
+        self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), s))
+        # 另一个人独立形式化 + 等价证明 → Lean 确认，按赏金计分
+        self.act('formalise 2501.00001', FORM, 'erin', 20)
+        msg = self.act('equiv A10.claim_2 A20.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'frank', 21)
+        self.assertIn('算独立的双人形式化', msg)
+        s = lean_desk.state()
+        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), s))
+        self.assertFalse(self.claim('A10.claim_2').get('checked'))
+        msg = self.act('refute A10.claim_2', '', 'bob', 15, cmd='maintain', comment='/checked')
+        self.assertIn('进入展示厅', msg)
+        self.assertTrue(self.claim('A10.claim_2')['checked'])
+        rows = lean_desk.credits(s, lambda p: 3)
+        got = sorted((r['user'], r['kind'], r['points']) for r in rows)
+        self.assertEqual(got, [('alice', 'formalise', 5), ('bob', 'refute', 90), ('carol', 'review', 2), ('frank', 'equiv', 2)])
+        board = {b['user']: b for b in ci.load('leaderboard.json', [])}
+        self.assertEqual(board['bob']['lean_points'], 30)  # 测试数据里没有引用数，赏金 ×1
+
+    def test_misformal_retire_voids_result_and_credits_reporter(self):
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.act('review A10', review_body(claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 13)
+        self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 15)
+        self.act('misformal A10.claim_2', '论文说的是 n < 3 时 n^2 < 10，形式化漏了这个前提，命题变成了全称。', 'gina', 30)
+        self.act('misformal A10.claim_2', '', 'maintainer', 30, cmd='maintain', comment='/retire')
+        s = lean_desk.state()
+        self.assertEqual(self.claim('A10.claim_2')['status'], 'retired')
+        kinds = sorted((r['user'], r['kind']) for r in lean_desk.credits(s))
+        self.assertIn(('gina', 'correct'), kinds)
+        self.assertNotIn('refute', [k for _, k in kinds])
+        self.assertNotIn(('alice', 'formalise'), kinds)  # 唯一冻结的那条作废了
+
+    def test_equiv_rules(self):
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.assertIn('同一份形式化', self.act('equiv A10.claim_1 A10.claim_2', '```lean\nimport Mathlib\n```', 'b', 11))
+        self.act('formalise 2501.00002', FORM.replace('2501.00001', '2501.00002'), 'erin', 12)
+        self.assertIn('不是同一篇论文', self.act('equiv A10.claim_1 A12.claim_1', '```lean\nimport Mathlib\n```', 'b', 13))
+
+    def test_missing_verdict_is_a_fault_not_a_failure(self):
+        env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=FORM, ISSUE_USER='a', ISSUE_NUMBER='9')
+        with mock.patch.dict(os.environ, env):
+            lean_desk.record(self.out)
+        self.assertIn('检查出错', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
+
+    def test_form_metadata_is_required(self):
+        bad = FORM.replace('"version": "v2", ', '')
+        self.assertIn('version', self.act('formalise 2501.00001', bad, 'alice', 10))
+
+
+class Guard(unittest.TestCase):
+    def test_guard_blocks_cheats_and_allows_plain_math(self):
+        ok = 'import Mathlib\n\n@[simp] theorem t (n : ℕ) : n + 0 = n := by\n  set_option maxHeartbeats 400000 in simp\n'
+        self.assertEqual(lean_check.guard(ok), [])
+        for bad, why in [('axiom x : False', 'axiom'), ('theorem t : 1 = 1 := by native_decide', 'native'),
+                         ('#eval 1', '#命令'), ('def s := "x"', '双引号'), ('@[implemented_by f] def g := 1', 'implemented_by'),
+                         ('open Lean in def x := 1', 'Lean'), ('namespace Foo', 'namespace'), ('theorem t : True := sorry', 'sorry'),
+                         ('set_option pp.all true', 'set_option'), ('@[instance] def i := 1', '属性'), ('elab x : term => 1', 'elab')]:
+            self.assertTrue(any(why in p for p in lean_check.guard('import Mathlib\n' + bad)), bad)
+        self.assertTrue(lean_check.guard('import Lean\n'))
+        self.assertEqual(lean_check.guard('import Mathlib\nimport Audit.A3\n', allowed_audit={'Audit.A3'}), [])
+
+
+@unittest.skipUnless(shutil.which('lake') and (lean_check.LEAN / '.lake' / 'packages' / 'mathlib').exists(), '本机没有 Lean/Mathlib')
+class RealLean(unittest.TestCase):
+    """用真 Lean：形式化 → 证伪 / 证明 / 类型不对 / 作弊。"""
+
+    def tearDown(self):
+        for p in ('Audit/A990001.lean', 'Sub/S990002.lean', 'Sub/S990003.lean', 'Sub/S990004.lean'):
+            (lean_check.LEAN / p).unlink(missing_ok=True)
+
+    def test_kernel_checks_goal_and_axioms(self):
+        src = FORM.split('```lean\n')[1].split('\n```')[0]
+        r = lean_check.check_formalisation(990001, src, ['claim_1', 'claim_2'])
+        self.assertTrue(r['ok'], r)
+        lean_check.module_path('Audit.A990001').write_text(r['source'], encoding='utf-8')
+        refute = 'import Mathlib\n\ntheorem solution : ¬ Audit.A990001.claim_2 := by\n  intro h\n  have := h 4\n  norm_num at this\n'
+        self.assertTrue(lean_check.check_solution(990002, '¬ Audit.A990001.claim_2', refute, ['Audit.A990001'])['ok'])
+        wrong = 'import Mathlib\n\ntheorem solution : Audit.A990001.claim_1 ∨ True := Or.inr trivial\n'
+        r = lean_check.check_solution(990003, 'Audit.A990001.claim_1', wrong, ['Audit.A990001'])
+        self.assertFalse(r['ok'])
+        self.assertFalse(r['fault'])
+        cheat = 'import Mathlib\n\ntheorem solution : Audit.A990001.claim_2 := by\n  sorry\n'
+        self.assertFalse(lean_check.check_solution(990004, 'Audit.A990001.claim_2', cheat, ['Audit.A990001'])['ok'])
+
+
+if __name__ == '__main__':
+    unittest.main()

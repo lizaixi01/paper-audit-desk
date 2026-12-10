@@ -1,5 +1,5 @@
 name: commit-and-reply
-description: 在最新的 main 上运行一条命令、提交 data/ 的改动，再把 comment.md 回复到 issue。推送冲突就拉最新的重来。
+description: 在最新的 main 上运行一条命令、提交 data/ 和 lean/ 记录的改动，再把 comment.md 回复到 issue。推送冲突就拉最新的重来。
 inputs:
   run: { required: true, description: '改 data/ 的命令，比如 python3 tools/ci.py claim' }
   message: { required: true }
@@ -22,8 +22,10 @@ runs:
           git fetch -q origin main && git reset -q --hard origin/main
           rm -f comment.md
           $CMD
-          git diff --quiet -- data && break
-          git add data && git commit -q -m "$MSG"
+          # data/ 是状态；lean/Audit、lean/Sub 是 Lean 流程记录下来的形式化和证明
+          git add -A data lean/Audit lean/Sub
+          git diff --cached --quiet && break
+          git commit -q -m "$MSG"
           git push -q origin HEAD:main && break
           echo "推送冲突，第 $i 次重来"; sleep $((i * 2))
           [ "$i" = 8 ] && { echo '重试 8 次仍然冲突'; exit 1; }
