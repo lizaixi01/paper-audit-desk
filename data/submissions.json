@@ -17017,7 +17017,7 @@
   "user": "gengmj",
   "issue": 807,
   "at": "2026-12-10T07:23:00Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现一处 puncturing 参数 p 的取值范围/端点笔误：其定义漏掉无 puncturing 的 p=0，且未排除导致 punctured 码维数无效的索引。论文表中 p=0 的实例与后文意图一致；未发现因此导致主算法结论失效的证据。",
   "n": 1,
   "fails": 1,
@@ -17031,11 +17031,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "引言中 puncturing 参数 p 的定义"
+  "confirmed": [
+   {
+    "label": "引言中 puncturing 参数 p 的定义",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "waiting": [],
+  "points": 3
  },
  {
   "paper": "1104.2519",
@@ -17447,5 +17450,78 @@
   "confirmed": [],
   "points": 1,
   "unconfirmed": []
+ },
+ {
+  "paper": "2002.08322",
+  "user": "qyssz",
+  "issue": 841,
+  "at": "2026-12-10T07:39:33Z",
+  "status": "needs_check",
+  "summary": "交叉复核项「引言中 puncturing 参数 p 的定义」确有缺陷（轻微）：字面在 i∈{1..n} 上取最大值时因 n-r+1<=i<=n 使不等式退化为 0>=-1 而恒得 p=n，且即使加上有效打孔上界 n-k-1-r 也会因漏掉 i=0 导致 ROLLO-I-192 集合为空。另发现 2 处笔误：Table 1 中 Loidreau 的打孔数 p 误印为 43（应为 3，43>n-k-1=39 不可能），以及 Section 5.6 Eq. (12) 将单项式关于 x 的次数 b 误写为 b-1（导致 b=1 时出现负指数 b-2=-1）。",
+  "n": 7,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "引言中 puncturing 参数 p 的定义",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail ROLLO-I-128 (m=79,n=94,k=47,r=5): literal max over 1..n gives p=94 != Table 1 p=9 (and ROLLO-I-192 has empty set over 1..n-k-1-r)",
+    "agrees": true
+   },
+   {
+    "label": "Table 1: Loidreau puncturing parameter p",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Loidreau (128,120,80,4): Table 1 p=43 gives n-p-k-1=-4<0; true max valid p=3 (complexity=64.15, matching Table 1's 65)",
+    "agrees": true
+   },
+   {
+    "label": "Section 5.6, Eq. (12): degree of monomials in the last step",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail b=1: Section 5.2 monomials have x-degree 1, but Section 5.6 states degree 0 and Eq.(12) has negative exponent b-2=-1",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 3: Recovering C_{i,j} from maximal minors c_T",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 3 sign formula verified for r in {2,3,4}",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 5: Symmetric tensor determinantal identity",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 5 verified for q in {2,5,7} and b in {2,3}",
+    "agrees": true
+   },
+   {
+    "label": "Heuristic 2, Eq. (5): Number of linearly independent equations D_exp at degree b < r+2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Heuristic 2 D_exp matches linearized rank for b=2 on tested generic MinRank instances",
+    "agrees": true
+   },
+   {
+    "label": "Table 1: Overdetermined ratios and puncturing parameters p for ROLLO and RQC",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 8 ROLLO/RQC overdetermined rows in Table 1 match ratio and valid p",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "引言中 puncturing 参数 p 的定义",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Table 1: Loidreau puncturing parameter p",
+   "Section 5.6, Eq. (12): degree of monomials in the last step"
+  ],
+  "points": 3
  }
 ]
