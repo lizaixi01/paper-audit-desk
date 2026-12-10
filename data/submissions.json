@@ -14723,8 +14723,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "2107.11205",
@@ -15278,7 +15278,7 @@
   "user": "qyssz",
   "issue": 739,
   "at": "2026-12-10T06:29:22Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 3 处问题：(1) Proposition 1.6 漏写连通性前提 'connected'，在不连通非二分 k-正则图 K_3 ⊔ K_3 上因 lambda(X) 排除所有 |lambda|=k 而失败（轻微）；(2) Proposition 1.5 将经典离散 Cheeger 上界 sqrt(2k(k-lambda_1)) 误写为 sqrt((k+lambda_1)(k-lambda_1))，在 K_3 上失败（笔误）；(3) Theorem 3.2 中 lambda(X) 的定义漏写绝对值 |mu|，导致 Lemma 3.3 在 K_{3,3} 上失败（笔误）。",
   "n": 5,
   "fails": 3,
@@ -15322,15 +15322,20 @@
   ],
   "confirmed": [
    {
+    "label": "Proposition 1.5",
+    "severity": "笔误"
+   },
+   {
     "label": "Proposition 1.6",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 3.3 (with Theorem 3.2's printed lambda)",
     "severity": "笔误"
    }
   ],
-  "waiting": [
-   "Proposition 1.5",
-   "Lemma 3.3 (with Theorem 3.2's printed lambda)"
-  ],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1604.03544",
@@ -20874,5 +20879,44 @@
    "Section 4.2, Example (Eq. 4.10, Aexample for P(A_{2m,2n}))"
   ],
   "points": 1
+ },
+ {
+  "paper": "1105.2389",
+  "user": "ZXHYCZX",
+  "issue": 1038,
+  "at": "2026-12-10T09:09:00Z",
+  "status": "accepted",
+  "summary": "Proposition 1.5 遗漏连通性假设（K_3 U K_3 构成反例，轻微）；Theorem 3.2 中 lambda 定义漏写绝对值 |mu|，导致代入 Lemma 3.3 在 K_{3,3}（及 C_5）上不成立（实质性）。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Proposition 1.5",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail X=K3+K3, t=2: ||Delta^t mu - u||_2^2=1/6 > (lambda/k)^(2t)=1/16",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 3.3 (with Theorem 3.2's printed lambda)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail X=K_{3,3}: printed lambda=0, LHS=9/4 > RHS=0",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proposition 1.5",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 3.3 (with Theorem 3.2's printed lambda)",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 3
  }
 ]
