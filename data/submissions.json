@@ -19912,5 +19912,87 @@
    "式 (2.12) 与 f_{2A}, f_{3A} 的 q 展开"
   ],
   "points": 1
+ },
+ {
+  "paper": "1606.03591",
+  "user": "qyssz",
+  "issue": 979,
+  "at": "2026-12-10T08:44:11Z",
+  "status": "needs_check",
+  "summary": "发现 1 处实质性证明错误和 1 处笔误：第 5 节（Theorem 1 第二部分 Hausdorff 维数上界的证明，第 391 与 413-418 行）选取 eta_3(m)=2^{-m} 以满足 r - eta_3 m >= -1，却导致上界中的第二项 N^{-eta_2} 2^{-eta_3(m)m} 随 m -> infinity 趋于正数 N^{-eta_2} > 0，级数对 m 发散至 +infinity，从而无法按原文推出式 (18)（该定理本身可通过细分区间并取小常数 eta_3 > 0 修复）；此外附录第 461 行对 D_N 的积分等式漏减对角项 (N - |B_N|)，等号应为 <=（笔误，不影响后续推导）。其余 7 项核心公式与引理均通过精确验证。",
+  "n": 9,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 2, Eq. (3) & Polynomial r(n,A) Bound",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass eq (3) energyToR and polynomial divisor bound hold on all tested sets and polynomials",
+    "agrees": true
+   },
+   {
+    "label": "Section 4, Eq. (5) (Expectation of R_2)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass eq (5) exact integral matches 2(N-1)s/N on all 6 cases",
+    "agrees": true
+   },
+   {
+    "label": "Section 4, Proof of Lemma 3 (Fourier-Parseval Variance Identity)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 3 Fourier-Parseval identity exact match on all 5 cases",
+    "agrees": true
+   },
+   {
+    "label": "Section 4, Proof of Lemma 3, Eqs. (8)-(11)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass eqs (8)-(11) verified across 10 cases (max ratio to RHS = 0.697)",
+    "agrees": true
+   },
+   {
+    "label": "Section 5, Eqs. (14)-(15) (Sup-norm and Derivative Bounds for g_m)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass eqs (14)-(15) verified on 18 (d,N,m) cases (max ||g_m||/N^4=0.332, max ||g_m'||/(2^m N^(d+5))=0.259)",
+    "agrees": true
+   },
+   {
+    "label": "Section 5, Proof of Theorem 1 (Hausdorff Estimate, Summability in m)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail d=2, eps=0.5, nu=0.95, eta1=0.01, eta2=0.01, N=100: term2(m=1000)=0.954993 -> N^(-eta2)=0.954993 > 0; sum_{m=0}^999 RHS=973.09, sum_{m=0}^9999 RHS=9568.02 (sqrt-sum: 982.54 -> 9777.68); series diverges to +infinity",
+    "agrees": true
+   },
+   {
+    "label": "Section 6 (Appendix), Lemma 5",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 5 (Appendix) verified exactly on all 24 (B, eps) cases",
+    "agrees": true
+   },
+   {
+    "label": "Section 6 (Appendix), Integral over D_N (Line 461)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail A_N=[1, 2, 3, 4], B_N=[1, 2], s=1: exact integral=5/4 (|D_N|=10), paper formula (1/N)(N^2-|B_N|^2)(2s/N)=3/2; differs by missing -(N-|B_N|) diagonal terms (inequality <= still holds: True)",
+    "agrees": true
+   },
+   {
+    "label": "Section 6 (Appendix), Eq. (22) & S_N Lower Bound (Lines 511-526)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Appendix line 511 identity and S_N lower bound (line 525) verified on all cases",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Section 5, Proof of Theorem 1 (Hausdorff Estimate, Summability in m)",
+   "Section 6 (Appendix), Integral over D_N (Line 461)"
+  ],
+  "points": 1
  }
 ]
