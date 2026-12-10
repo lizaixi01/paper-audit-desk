@@ -9439,7 +9439,82 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1506.06830",
+  "user": "ff66ccff",
+  "issue": 417,
+  "at": "2026-12-10T02:58:40Z",
+  "status": "needs_check",
+  "summary": "审计8条可计算结论（Lemmas mainlemma1/2、Th-Main1/2 与 Tables1-2、coro-planar 的 epsilon 公式、coro-kasa、穿孔推论 Tables3-4、planar-even 例、定理边界情形）：pass 6（主定理与表、Kasami/穿孔推论及论文 planar-odd/HG/polynomial/Kasami/穿孔例子枚举全合，epsilon 公式在 eta 按 GF(p^m) 特征读法下13例全合）；fail 2：Example example-planar-even 把 c=1 与 c=beta 两种情形的参数/枚举式对调且第二式漏写 z（轻微，c7 脚本 swap_check=True）；Th-Main1/2 按字面适用于所有正整数 m，但 m=1 与 m=2,epsilon=-1 时 D 为空、表给分数重量或总码字数 p^m、[0,m] 维数不可能（轻微，边界缺 m>=3 等假设，非边界情形见 c2/c3 全过）。脚本均为标准库自包含有限域暴力枚举，每条实测 <=0.2 秒。",
+  "n": 8,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemmas lemma-mainlemma_1 and Lemma-mainlemma-2 (|D_Q| and N_b distribution)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass lemmas mainlemma1+mainlemma2: |D_Q| and N_b distributions match on 6 instances (odd 3, even 3)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem Th-Main1 Table 1 (odd m) incl. paper examples planar-odd/HG/polynomial",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Th-Main1 Table1: 7 odd-m instances (incl 3 paper examples at p=3,m=5) match, dimension m verified",
+    "agrees": true
+   },
+   {
+    "label": "Theorem Th-Main2 Table 2 (even m)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Th-Main2 Table2: 5 even-m instances match with eps from determinant type, dimension m verified",
+    "agrees": true
+   },
+   {
+    "label": "Corollary coro-planar item 2: epsilon formula for planar (a),(b)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass coro-planar eps formula (eta read as quadratic character of GF(p^m)): 13 valid planar (a)/(b) instances match",
+    "agrees": true
+   },
+   {
+    "label": "Corollary coro-kasa (Kasami epsilon=-1, Table 2)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass coro-kasa: eps=-1 on 6 Kasami instances (cond checked); Table2+params on 4 (incl paper examples p=3,5 m=4)",
+    "agrees": true
+   },
+   {
+    "label": "Corollaries cor-Main2-1 and cor-Main2-2 (punctured codes, Tables 3-4)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass cor-Main2-1/2 Tables3-4: punctured codes on 4 instances (incl 3 paper examples) match",
+    "agrees": true
+   },
+   {
+    "label": "Example example-planar-even (p=3,m=6) as printed",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail example-planar-even swapped: c=1 actual [260,6,162] 1+260z^162+468z^180 vs printed [224,6,144] 1+504z^144+224z^162; c=beta actual [224,6,144] 1+504z^144+224z^162 vs printed [260,6,162] 1+260^162+468z^180",
+    "agrees": true
+   },
+   {
+    "label": "Theorems Th-Main1 and Th-Main2 as printed for all positive m (boundary m=1; m=2,eps=-1)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Th-Main1/2 boundary as printed (all positive m): first: m=1 p=3: D empty, Table1 weights [Fraction(0, 1), Fraction(2, 3), Fraction(4, 3)] counts [2, 0, 0] total 3 != 1, claimed dim 1 impossible for length 0",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Example example-planar-even (p=3,m=6) as printed",
+   "Theorems Th-Main1 and Th-Main2 as printed for all positive m (boundary m=1; m=2,eps=-1)"
+  ],
   "points": 1
  }
 ]
