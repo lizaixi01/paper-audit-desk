@@ -190,18 +190,34 @@
     });
   };
 
-  DESK.paged = (box, row, opts = {}) => {
-    const step = opts.step || 50, unit = opts.unit || '篇', empty = opts.empty || '没有匹配的论文。';
-    let items = [], shown = step;
+  DESK.paginate = (box, row, opts = {}) => {
+    const size = opts.size || 20, unit = opts.unit || '条', empty = opts.empty || '没有匹配的条目。';
+    let items = [], page = 1;
+    const nav = document.createElement('div');
+    nav.className = 'pager';
+    nav.setAttribute('role', 'navigation');
+    nav.setAttribute('aria-label', '分页');
+    nav.hidden = true;
+    nav.innerHTML = '<span class="pager-info" aria-live="polite"></span><div class="pager-btns"><button class="btn" type="button" data-page="prev">上一页</button><button class="btn" type="button" data-page="next">下一页</button></div>';
+    if (box && box.parentNode) box.parentNode.insertBefore(nav, box.nextSibling);
+    const info = nav.querySelector('.pager-info');
+    const prev = nav.querySelector('[data-page="prev"]');
+    const next = nav.querySelector('[data-page="next"]');
+    const pages = () => Math.max(1, Math.ceil(items.length / size));
     const draw = () => {
-      const rest = Math.max(0, items.length - shown);
-      box.innerHTML = items.length
-        ? items.slice(0, shown).map(row).join('') + (rest > 0 ? '<div class="more-row"><button class="btn" type="button" data-more>显示更多（还有 ' + rest + ' ' + unit + '）</button></div>' : '')
-        : '<div class="empty">' + esc(empty) + '</div>';
-      const btn = box.querySelector('[data-more]');
-      if (btn) btn.addEventListener('click', () => { shown += step; draw(); });
+      if (!items.length) { box.innerHTML = '<div class="empty">' + esc(empty) + '</div>'; nav.hidden = true; return; }
+      const total = pages();
+      page = Math.min(Math.max(1, page), total);
+      const start = (page - 1) * size;
+      box.innerHTML = items.slice(start, start + size).map(row).join('');
+      info.textContent = '第 ' + page + ' / ' + total + ' 页 · 共 ' + items.length + ' ' + unit;
+      prev.disabled = page <= 1;
+      next.disabled = page >= total;
+      nav.hidden = total <= 1;
     };
-    return { set(next) { items = next; shown = step; draw(); } };
+    prev.addEventListener('click', () => { if (page > 1) { page--; draw(); } });
+    next.addEventListener('click', () => { if (page < pages()) { page++; draw(); } });
+    return { set(nextItems) { items = nextItems; page = 1; draw(); } };
   };
 
   /* ── drawer ─────────────────────────────────────────────── */
@@ -342,7 +358,7 @@
     openDrawer(title, (intro || '') + '<wa-input id="dl-q" type="search" with-clear label="' + esc(placeholder || '搜索') + '" placeholder="' + esc(placeholder || '搜索') + '"></wa-input>' +
       '<div class="plist ' + (cls || '') + '" id="dl"></div>');
     const box = $('#dl');
-    const pager = DESK.paged(box, row, { unit: unit || '篇', empty: empty || '没有匹配的论文。' });
+    const pager = DESK.paginate(box, row, { unit: unit || '篇', empty: empty || '没有匹配的论文。' });
     const apply = () => {
       const q = term($('#dl-q').value);
       pager.set(items.filter(it => !q || (match ? match(it, q) : true)));

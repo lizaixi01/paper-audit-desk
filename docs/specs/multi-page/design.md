@@ -113,7 +113,7 @@ Status: approved (2026-12-10)
 
 - 「现在谁在做什么」归 `community.html`（按人组织），不在概览页。
 - 领取/复制 prompt 只留在 `join.html`；概览页不提供 claim、复制 prompt 或论文领取抽屉。
-- 待核实线索按论文分组，首屏 10 组 +「显示更多」，避免 178 条平铺成 8 屏。
+- 待核实线索按论文分组，**每页 20 组**，支持全量搜索；避免 178 条平铺成 8 屏。
 - 首页与社区页保留 KaTeX（标题里有公式）；结果页额外加载 marked 用于报告。
 - 搜索框用 `wa-input label` 提供可访问名称，label 视觉隐藏（保持 placeholder 外观）；筛选 chips 原地更新，不重建 DOM。
 - 深链历史：打开 drawer 时 `pushState`，关闭时再 `pushState` 一个无参条目，因此浏览器后退可重新打开（AC5）；未知 id 直接清参数。
@@ -121,7 +121,7 @@ Status: approved (2026-12-10)
 - 顶部导航 5 项：领取论文 / 加入 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
 - 深链统一用查询参数 `?paper=<arXiv id>`（drawer 打开时 `history.replaceState` 写入，关闭时清除；`popstate` 时同步）。
 - 每页只请求所需 JSON；**不新增** `titles.json` 或其他数据产物（受「只考虑前端页面」约束），JSON 结构保持原样。
-- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=25`。
+- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=26`。
 - 所有 Web Awesome 资源走本地 `vendor/`，页面不请求任何 Web Awesome CDN。
 - 内容折叠保留原生 `<details>`（无 JS 可用、利于 SEO）；只替换 nav 交互、drawer、tabs、toast、搜索框、徽章、进度条、复制按钮。
 - 保留现有视觉语言（米色纸感、衬线标题、绿色主色），只映射 token，不重做设计系统。
@@ -157,7 +157,7 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 
 ### 列表与性能
 
-- 结果页首屏最多渲染 **50 行**，底部「显示更多」每次 +50；筛选/搜索变化时重置。避免当前一次 363 行。
+- 结果页默认 **20 行/页**，真正的分页（上一页/下一页 + 页码信息）；搜索/筛选覆盖全部数据并重置到第 1 页。定理库同样 20 条/页。
 - 定理库打开时才 fetch，每次渲染最多 200 行（与现状一致）。
 - 榜单全量（11 人，可忽略）；实时动态默认 5 条。
 
@@ -206,12 +206,12 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 3. **首页长度**：Given 桌面 1440×900 / 手机 390×844，Then 首页高度分别 ≤ 2300px / ≤ 4700px。
 4. **移动端问题行**：Given 375px 宽打开 `findings.html`，Then 每条 Lean 确认摘要高度 ≤ 120px，标题完整可读，无横向滚动。
 5. **深链**：Given 打开 `results.html?paper=2210.12249`，Then 自动打开该论文 drawer 并显示报告；关闭后 URL 不含 `paper`；刷新可复现；后退可重新打开。
-6. **结果页分页**：Given 结果页首次进入，Then DOM 中结果行 ≤ 50；点「显示更多」后 +50；搜索/切换 tab 后重置。
+6. **结果页分页**：Given 结果页首次进入，Then DOM 中结果行 = 20，且显示「第 1 / N 页」；点「下一页」后仍为 20 行且页码 +1；搜索/筛选覆盖全榜单并重置到第 1 页。
 7. **空态**：Given 数据文件返回空数组，Then 各区块显示对应 `.empty` 文案，不报错。
 8. **错误态**：Given 阻断 `tasks.json` 请求，Then 首页显示「数据加载失败」与「重试」，点击后重新加载。
 9. **主题**：Given 在首页切到深色，Then 其余 3 页均为深色；刷新保持。
 10. **无障碍**：Given 键盘操作，Then Tab 可依次到达导航与主内容；Esc 关闭 drawer 后焦点回到触发元素。
-11. **缓存**：所有页面引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=25`），无 404。
+11. **缓存**：所有页面引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=26`），无 404。
 12. **本地 vendor**：Given 断网或屏蔽 jsDelivr，When 打开所有页面，Then 组件与主题样式仍正常（除 KaTeX/marked 外不依赖 CDN 加载 UI）。
 13. **体积预算**：Given 构建产物，Then `vendor/webawesome.js` ≤ 320KB（gzip ≤ 85KB，实测 236KB / 58KB），`vendor/webawesome.css` ≤ 60KB（gzip ≤ 10KB，实测 55KB / 7.7KB）。
 14. **FOUC**：Given 限速 3G 首次加载，Then 未定义组件不闪现，组件就绪后 200ms 内可见。

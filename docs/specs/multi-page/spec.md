@@ -86,16 +86,18 @@ python3 -m http.server 8765   # 打开 http://127.0.0.1:8765/index.html
 python3 tools/check_site.py   # 静态链接/资源/版本号/无运行时 CDN/跨页锚点存在 检查
 ```
 
-人工验证矩阵：AC 1–16（design.md），重点：首页两次视口高度、findings 375px 行高、`?paper=` 关闭→后退→前进、结果页 50 行分页、断网 vendor、深色主题。旧 WebView 注意：不支持 CSS `@layer`（Chrome <99）会整份丢弃 vendor 样式，`@supports` 只兜住 color-mix，不能视为已兼容。
+人工验证矩阵：AC 1–16（design.md），重点：首页两次视口高度、findings 375px 行高、`?paper=` 关闭→后退→前进、结果页 20 行/页分页与全榜单搜索、断网 vendor、深色主题。旧 WebView 注意：不支持 CSS `@layer`（Chrome <99）会整份丢弃 vendor 样式，`@supports` 只兜住 color-mix，不能视为已兼容。
 
 ## 6. 实现记录与偏差（2026-12-10）
 
-- 实测：首页桌面 1847px / 手机 3787px（2.1 / 4.5 屏）；findings 手机 2414px（2.9 屏），确认条目 70px、线索条目 ≤120px；结果页桌面 2754px，首屏 50 行；社区 2325px。
+- 实测：首页桌面 1847px / 手机 3787px（2.1 / 4.5 屏）；findings 手机 2414px（2.9 屏），确认条目 70px、线索条目 ≤120px；结果页桌面约 20 行/页；社区 2325px。
 - 首页「查看全部赏金」改为抽屉列全部待领，不跳结果页（结果页是已审档案）。
-- 待核实线索按论文分组，首屏 10 组 +「显示更多 10 组」，避免 178 条平铺。
+- 待核实线索按论文分组，每页 20 组并支持搜索，避免 178 条平铺。
+- 列表分页统一为 `DESK.paginate`：结果页 20 行/页、定理库 20 条/页、findings 线索 20 组/页、抽屉列表 20 条/页；搜索/筛选覆盖全量并重置到第 1 页。
 - 多段进度条与复制提示词保留自定义：前者单一 progress bar 表达不了三段，后者提示词异步取回。
 - 结果页额外加载 `directions.json`（1KB）用于返回方向链接；首页/社区保留 KaTeX 渲染标题公式。
 - `vendor/webawesome.js` 只打实际用到的 10 个组件：236KB min / 58KB gzip；`vendor/webawesome.css` 55KB / 7.7KB gzip。
+- 2026-12-10 追加：所有列表统一分页（默认 20/页，上一页/下一页），搜索覆盖全量并回到第 1 页；贡献榜默认前 5 名，查看全部用抽屉。
 - 2026-12-10 追加：贡献榜默认显示前 5 名，页头「查看全部 N 人」用抽屉展示全部（带搜索、分页）；分数构成悬停/focus 展开。drawer 关闭改为同步关 `drawer.close()`，避免后台动画卡住和快速重开被旧关闭覆盖。
 - 2026-12-10 追加：首页改为「概览」（进度/方向/赏金榜/最新确认），不再提供领取与复制 prompt；领取动作统一在 `join.html`。方向卡链接到 `join.html#branch-<id>`。
 - 2026-12-10 追加：新增 `join.html`（AI 友好的加入页，顶部复制通用 prompt，六个方向各一条 `--topic` prompt）；`join-zh.txt` 加 UTF-8 BOM 修复 `text/plain` 无 charset 时的乱码；导航改为 5 项，prompt 统一指向 `join.html`。

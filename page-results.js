@@ -41,15 +41,14 @@
     const pass = (k, r) => k === 'all' || (k === 'bad' ? isBad(r) : r.kind === k);
 
     let tab = 'all', q = '';
-    const list = $('res'), filterBox = $('res-filters'), count = $('res-count');
+    const list = $('res'), filterBox = $('res-filters');
     const row = r => D.prow({ id: r.id, title: r.title, cites: r.cites == null ? '?' : r.cites, tail: resTag(r) });
-    const pager = D.paged(list, row, { unit: '篇' });
+    const pager = D.paginate(list, row, { unit: '篇' });
 
     function render() {
       const hits = resRows.filter(r => pass(tab, r) && [r.id, r.title || '', ...(subsOf[r.id] || []).map(x => x.user)].join(' ').toLowerCase().includes(q));
       pager.set(hits);
       D.chips(filterBox, FILTERS.map(([key, label]) => [key, label, resRows.filter(r => pass(key, r)).length]), tab, key => { tab = key; render(); });
-      count.textContent = '共 ' + hits.length + ' 篇';
       D.tex(list);
     }
 
@@ -71,22 +70,25 @@
         (r.paper ? '<button class="linkbtn" type="button" data-paper="' + D.esc(r.paper) + '">论文 ' + D.esc(r.paper) + '</button> · ' : '') +
         '<a class="linkbtn" href="https://github.com/' + D.LIB_REPO + '/blob/main/lean/Mathlib2/Shard/' + encodeURIComponent(r.shard) + '.lean" target="_blank" rel="noopener">Lean 源码（' + D.esc(r.shard) + '）</a> · 入库 ' + D.esc(r.at) + '</div></details>';
     };
+    let libPager = null;
     function renderLib() {
       if (!lib) return;
+      if (!libPager) libPager = D.paginate($('lib'), libRow, { unit: '条', empty: '没有匹配的定理。' });
       const cur = LIB_FILTERS.find(x => x[0] === libKind) || LIB_FILTERS[0];
       const hits = lib.filter(r => cur[2](r) && (!libQ || [r.name, r.statement, r.informal, r.paper].join(' ').toLowerCase().includes(libQ)));
-      $('lib').innerHTML = hits.length ? hits.slice(0, 200).map(libRow).join('') + (hits.length > 200 ? '<div class="empty">共 ' + hits.length + ' 条，只显示前 200 条，用搜索缩小范围。</div>' : '') : '<div class="empty">没有匹配的定理。</div>';
+      libPager.set(hits);
       D.chips($('lib-filters'), LIB_FILTERS.map(([key, label, fn]) => [key, label, lib.filter(fn).length]), libKind, key => { libKind = key; renderLib(); });
-      $('lib-count').textContent = '共 ' + hits.length + ' 条';
     }
     async function ensureLib() {
       if (libState === 'ready') { renderLib(); return; }
       if (libState === 'loading') return;
       libState = 'loading';
+      if (libPager) libPager.set([]);
       $('lib').innerHTML = '<div class="empty">正在加载…</div>';
       const data = await D.get('library');
       if (!Array.isArray(data)) {
         libState = 'error';
+        if (libPager) libPager.set([]);
         $('lib').innerHTML = '<div class="empty">定理库加载失败。<button class="btn" type="button" data-libretry>重试</button></div>';
         return;
       }

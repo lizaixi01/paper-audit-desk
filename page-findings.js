@@ -62,12 +62,18 @@
       return '<details class="f peer"><summary><span class="mono">' + D.esc(g.paper) + '</span><span>' + D.esc(ctx.titles[g.paper] || '') + (g.items.length > 1 ? ' · ' + g.items.length + ' 条' : '') + '</span>' + D.tag(badge, 'warning') + '</summary>' +
         '<div class="body"><p class="hint">' + [...g.users].map(u => '@' + D.esc(u)).join('、') + ' 各自独立判 fail；这只是线索，不代表论文有错。</p><ul>' + items + '</ul>' + D.links(g.paper) + '</div></details>';
     };
-    const leadPager = D.paged(document.getElementById('leads'), leadRow, { step: 10, unit: '篇', empty: '还没有待核实的线索。' });
-    leadPager.set(groups);
-
+    const leadPager = D.paginate(document.getElementById('leads'), leadRow, { unit: '篇', empty: '还没有待核实的线索。' });
+    const leadsHint = document.getElementById('leads-hint');
     const queued = leads.filter(x => (x.lean || {}).status === 'queued').length;
     const running = leads.filter(x => (x.lean || {}).status === 'in_progress').length;
-    document.getElementById('leads-hint').textContent = groups.length + ' 篇 · ' + leads.length + ' 条 · 排队 ' + queued + ' · 核实中 ' + running;
+    let leadQ = '';
+    const applyLeads = () => {
+      const hits = leadQ ? groups.filter(g => [g.paper, ctx.titles[g.paper] || '', ...g.items.map(x => x.label)].join(' ').toLowerCase().includes(leadQ)) : groups;
+      leadPager.set(hits);
+      leadsHint.textContent = (leadQ ? hits.length + ' 篇匹配 · ' : '') + groups.length + ' 篇 · ' + leads.length + ' 条 · 排队 ' + queued + ' · 核实中 ' + running;
+    };
+    D.input(document.getElementById('leads-search'), v => { leadQ = D.term(v); applyLeads(); });
+    applyLeads();
 
     D.kpis(document.getElementById('kpis'), [
       ['red', new Set(confirmed.map(f => f.paper)).size, '篇经 Lean 确认有问题'],
