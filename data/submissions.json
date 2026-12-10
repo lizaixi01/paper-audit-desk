@@ -1857,7 +1857,7 @@
   "user": "ff66ccff",
   "issue": 60,
   "at": "2026-12-09T03:30:04Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现两处可修补的证明问题：Cauchy/Taylor 余项下界对负 t 为假，以及 B2 最终估计不当地丢弃 x^(-1/60) 因子；另确认五处笔误（c_k 常数、摘要 tau、eta 下标、epsilon 系数、B2 前置因子/修正项位置）。未构造主定理本身的数值反例。",
   "n": 8,
   "fails": 7,
@@ -1946,10 +1946,10 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [
+  "points": 3,
+  "unconfirmed": [
    "B2 final estimate: dropped x^(-1/60) factor"
-  ],
-  "points": 3
+  ]
  },
  {
   "paper": "2308.14116",
@@ -5306,8 +5306,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "2206.05660",
@@ -11545,7 +11545,65 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2611.16828",
+  "user": "ZXHYCZX",
+  "issue": 494,
+  "at": "2026-12-10T03:51:51Z",
+  "status": "accepted",
+  "summary": "",
+  "n": 5,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "B2 final estimate: dropped x^(-1/60) factor",
+    "status": "pass",
+    "severity": "",
+    "rerun": "CHECK pass asymptotic absorption x^(-1/60)*L^M << L^(-A-2) holds for all tested k, A, b1 as x -> inf",
+    "agrees": true
+   },
+   {
+    "label": "B2 exponent bound (line 817): reversed inequality for g(k, eps)",
+    "status": "fail",
+    "severity": "",
+    "rerun": "CHECK fail k=3: eta_k=0.1435935394, lhs=-0.0162013839 > mid=-0.0166666667 (and -1/60=-0.0166666667)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 (line 119) and Abstract (line 52): c_k constant 2A+22 vs proof 2A+24",
+    "status": "fail",
+    "severity": "",
+    "rerun": "CHECK fail k=3, A=1, b1=0: Thm1 c_k=6.1096635263 gives omega=0.0000000000 != target -A=-1.0000000000",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 (lines 128-131): numerical approximations of eta_3, eta_4, eta_5, eta_6",
+    "status": "pass",
+    "severity": "",
+    "rerun": "CHECK pass all four eta_k approximations match to stated decimal precision",
+    "agrees": true
+   },
+   {
+    "label": "Proof of Theorem 1 (lines 753-763): kappa(mu_k)=0 and mu_k^2 = 1/(2k-1+eta_k)",
+    "status": "pass",
+    "severity": "",
+    "rerun": "CHECK pass kappa(mu_k)=0 and mu_k^2=1/(2k-1+eta_k) hold for k=3..8",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 1 (line 119) and Abstract (line 52): c_k constant 2A+22 vs proof 2A+24",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [
+   "B2 exponent bound (line 817): reversed inequality for g(k, eps)"
+  ],
   "points": 1
  }
 ]
