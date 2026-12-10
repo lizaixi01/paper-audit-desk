@@ -9270,8 +9270,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1111.6211",
@@ -9692,7 +9692,7 @@
   "user": "qyssz",
   "issue": 423,
   "at": "2026-12-10T03:05:18Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "复核确认 Table tab:c5s 及随后的 C_5 推论存在符号笔误（将 \\widetilde{C}_5'' 的特征值 -2 误写为 2，与 t^5-5t^3+5t+2 及零迹矛盾）；此外独立审计还发现 Proposition 8.8 (prop:c_n) 存在实质性错误（对 n=3 漏掉 K_3'=\\widetilde{C}_3'，对 n=6 漏掉 D_6，且证明中关于 \\widetilde{C}_n', \\widetilde{C}_n'' 与 C_n 同谱的断言有误）以及 Proposition 5.2 (prop:hfam-minuskn) 的谱陈述存在笔误（(-1)^{(n-1)} 应为 1^{(n-1)}）。",
   "n": 7,
   "fails": 3,
@@ -9752,13 +9752,18 @@
    {
     "label": "Tables tab:c4s and tab:c5s + Corollaries for underlying C4, C5 (lines 1621-1670)",
     "severity": "笔误"
+   },
+   {
+    "label": "Proposition 8.8 (prop:c_n)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Proposition 5.2 (prop:hfam-minuskn)",
+    "severity": "笔误"
    }
   ],
-  "waiting": [
-   "Proposition 8.8 (prop:c_n)",
-   "Proposition 5.2 (prop:hfam-minuskn)"
-  ],
-  "points": 3
+  "points": 30,
+  "unconfirmed": []
  },
  {
   "paper": "1111.6211",
@@ -11103,7 +11108,67 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1505.01321",
+  "user": "ZXHYCZX",
+  "issue": 475,
+  "at": "2026-12-10T03:43:04Z",
+  "status": "accepted",
+  "summary": "审计确认 2 处错误：(1) Proposition 8.8 (prop:c_n) 存在实质性分类错误：将 n mod 4 的分类误写为奇偶分类，导致 n=3 (n = 3 mod 4) 遗漏 \\widetilde{C}_3' (= K_3')、n=6 (n = 2 mod 4) 遗漏 D_6；(2) Proposition 5.2 (prop:hfam-minuskn) 将谱 {-(n-1), 1^{(n-1)}} 笔误写成 {-(n-1), (-1)^{(n-1)}}（迹非零）。",
+  "n": 5,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Proposition 5.2 (prop:hfam-minuskn)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail n=3: K_3' charpoly=(1, 0, -3, 2) (spectrum {-2, 1^(2)}, trace=0) vs stated {-(n-1), (-1)^(n-1)} charpoly=(1, 4, 5, 2) (trace=-4 != 0); K_4' charpoly=(1, 0, -6, 8, -3) (spectrum {-3, 1^(3)})",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 8.8 (prop:c_n)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail n=3: prop8.8 set={Cn=(1, 0, -3, -2), Ct=(1, 0, -3, 0), Ctpp=(1, 0, -3, -2)} misses Ctp=(1, 0, -3, 2); n=6: prop8.8 set={Cn=(1, 0, -6, 0, 9, 0, -4), Ct=(1, 0, -6, 0, 9, 0, -4), Ctp=(1, 0, -6, 0, 9, 0, -2)} misses D6=(1, 0, -6, 0, 9, 0, 0)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.3 (thm:hcp: Sachs-type characteristic polynomial coefficients)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 3.2 and cycle constant-term parity verified on all 27 mixed triangles",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 9.1 & 9.2 (thm:hevalpm1, thm:hevalinpm1: spectrum in (-sqrt(2), sqrt(2)))",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 9.1 & 9.2 verified exhaustively on all 64 3-vertex mixed graphs",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 10.6 (Eigenvalues of \\widetilde{C}_n)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 10.6 eigenvalues of tilde{C}_n verified for n=3..7",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proposition 5.2 (prop:hfam-minuskn)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Proposition 8.8 (prop:c_n)",
+    "severity": "实质性"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 30
  }
 ]
