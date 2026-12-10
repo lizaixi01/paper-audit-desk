@@ -7331,7 +7331,7 @@
   "user": "qyssz",
   "issue": 296,
   "at": "2026-12-09T15:21:42Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "未发现实质性数学错误；所检验的 5 组核心确定性命题（命题 4.2、4.3、4.4、5.1、5.2、7.3、7.4 及引理 5.4）均通过枚举/数值验证，仅在附录 B 发现两处公式笔误：Schur 补公式 (e:Schur)/(e:Schur1) 遗漏 -z，以及 Ward 恒等式 (e:Ward) 右端将 G_{ii} 误写为 G_{jj}（正文引用时均已按正确形式使用）。",
   "n": 7,
   "fails": 2,
@@ -7387,12 +7387,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Appendix B, Eq. (e:Schur) & (e:Schur1)",
-   "Appendix B, Eq. (e:Ward)"
+  "confirmed": [
+   {
+    "label": "Appendix B, Eq. (e:Schur) & (e:Schur1)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Appendix B, Eq. (e:Ward)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 2,
+  "unconfirmed": []
  },
  {
   "paper": "2304.12193",
@@ -10884,6 +10890,45 @@
    },
    {
     "label": "Section 8.4 (lines 1461-1465, rank 2 Coulomb branch ring generators)",
+    "severity": "笔误"
+   }
+  ],
+  "points": 2,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1609.09052",
+  "user": "zhangsan706",
+  "issue": 465,
+  "at": "2026-12-10T03:35:59Z",
+  "status": "accepted",
+  "summary": "附录 B 两处笔误：Schur 补块漏掉 -z，Ward 恒等式右边指标 j 应为 i。均独立复现且修正后精确吻合。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Appendix B, Eq. (e:Schur) & (e:Schur1)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail (e:Schur) Appendix B: K4 z=(0.5+0.4j) printed (A-B'G^T B)^-1=(-0.60947570824873+0.2666666666666667j) but true G_00=(-0.41449719571688853+0.2213757700733203j); adding -z gives err 2.5e-16",
+    "agrees": true
+   },
+   {
+    "label": "Appendix B, Eq. (e:Ward)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail (e:Ward) Appendix B: z=(0.5+0.4j) i=0 j=3 LHS=1.719820 != Im G_jj/eta=3.155425 (correct Im G_ii/eta matches to 4.4e-16)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Appendix B, Eq. (e:Schur) & (e:Schur1)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Appendix B, Eq. (e:Ward)",
     "severity": "笔误"
    }
   ],
