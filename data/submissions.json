@@ -21506,7 +21506,7 @@
   "user": "ff66ccff",
   "issue": 1080,
   "at": "2026-12-10T09:55:44Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "主体三项式族小参数独立复算成立 (thm-june28, thm-4second5, 偶m定理, lem-yuan, thm-yuanpz 等价条件全合)。三处字面问题: thm-oddmain 与 thm-4second4 未排除 m=1 (前者在GF(2)上 f(0)=f(1)=1，后者在m=1时指数-1/2非多项式，边界轻微, m>=3校准全合); cor-byproduct 及紧随其后的推论在 4|m 时印出 2^((m+奇数)/2) 非整数指数、g按印出不是多项式 (偶分子修正指数后确为f的双边逆, 笔误)。无实质性错误。",
   "n": 8,
   "fails": 3,
@@ -21569,13 +21569,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem (thm-oddmain), lines 288-294",
-   "Theorem (thm-4second4), lines 487-493",
-   "Corollary (cor-byproduct) lines 812-818 and following corollary lines 839-845"
+  "confirmed": [
+   {
+    "label": "Theorem (thm-oddmain), lines 288-294",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem (thm-4second4), lines 487-493",
+    "severity": "轻微"
+   },
+   {
+    "label": "Corollary (cor-byproduct) lines 812-818 and following corollary lines 839-845",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1309.1526",
@@ -22173,5 +22182,55 @@
    "Proof of Lemma 4.1, equation (4.4)"
   ],
   "points": 1
+ },
+ {
+  "paper": "1402.5734",
+  "user": "ZXHYCZX",
+  "issue": 1103,
+  "at": "2026-12-10T10:32:47Z",
+  "status": "accepted",
+  "summary": "thm-oddmain 和 thm-4second4 均遗漏了 m > 1 的条件（m=1 时 thm-oddmain 不是置换且 thm-4second4 指数为 -1/2，轻微）；cor-byproduct 及其后推论在 4|m 条件下使用了 2^{(m+1)/2} 等非整数幂（笔误）。",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem (thm-oddmain), lines 288-294",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail m=1: e3=0, image=[1, 1] (size 1 != 2)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem (thm-4second4), lines 487-493",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail m=1: exponent 2^(m-2)-1 = 2^(-1)-1 = -0.5 is not an integer",
+    "agrees": true
+   },
+   {
+    "label": "Corollary (cor-byproduct) lines 812-818 and following corollary lines 839-845",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail m=4: 4|m implies m is even, so (m+1)/2 = 5/2 is not an integer",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem (thm-oddmain), lines 288-294",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem (thm-4second4), lines 487-493",
+    "severity": "轻微"
+   },
+   {
+    "label": "Corollary (cor-byproduct) lines 812-818 and following corollary lines 839-845",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 9
  }
 ]
