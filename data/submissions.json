@@ -7128,7 +7128,7 @@
   "user": "qyssz",
   "issue": 288,
   "at": "2026-12-09T15:03:56Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "未发现影响主定理（Theorem 2.3、Theorem 4.1、Theorem 5.1–5.3、Theorem 7.1–7.2、Theorem 8.2 及 Appendix A 的 G_2 zastava 命题）的实质性错误，仅发现三处明显笔误：Theorem 5.2 中 E_i^{(r)}、F_i^{(r)} 的标量因子 d_i^{1/2} 误写为 d_i^{-1/2}；Section 2.3 第 337 行 d_lambda 的求和方向 j -> i 误写为 i -> j；Section 8.4 第 1462 行当 g_{12} >= 2 时环表示漏写了生成元 w_2。",
   "n": 6,
   "fails": 3,
@@ -7177,13 +7177,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 5.2 (shifted Yangian to quantized Coulomb branch homomorphism)",
-   "Section 2.3 (line 337, rank formula d_lambda orientation)",
-   "Section 8.4 (lines 1461-1465, rank 2 Coulomb branch ring generators)"
+  "confirmed": [
+   {
+    "label": "Theorem 5.2 (shifted Yangian to quantized Coulomb branch homomorphism)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 2.3 (line 337, rank formula d_lambda orientation)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 8.4 (lines 1461-1465, rank 2 Coulomb branch ring generators)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 2,
+  "unconfirmed": []
  },
  {
   "paper": "2511.01309",
@@ -10830,5 +10839,55 @@
    "Sec.5 length-20 example: Tables 5-6 entries as printed (and the F_{2^4}^* class-count sentence)"
   ],
   "points": 1
+ },
+ {
+  "paper": "1907.06552",
+  "user": "zhangsan706",
+  "issue": 460,
+  "at": "2026-12-10T03:34:23Z",
+  "status": "accepted",
+  "summary": "三处笔误：Theorem 5.2 的 d_i 幂次符号、Section 2.3 的 d_lambda 求和方向、Section 8.4 的 rank-2 生成元漏掉 w_2，均独立复现。",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 5.2 (shifted Yangian to quantized Coulomb branch homomorphism)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Theorem 5.2 B_2 vertex d_i=2: Phi(E/F_i^(1))/sigma(z*(iota*)^-1(y)) = 2.000000 (expected 1.0); Theorem 5.1 has d_i^(+1/2), Theorem 5.2 has d_i^(-1/2)",
+    "agrees": true
+   },
+   {
+    "label": "Section 2.3 (line 337, rank formula d_lambda orientation)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Section 2.3 rank formula d_lambda: sum index i->j reverses the rank; B_2 (lambda=(0,1)) true=1 literal=0",
+    "agrees": true
+   },
+   {
+    "label": "Section 8.4 (lines 1461-1465, rank 2 Coulomb branch ring generators)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Section 8.4 rank-2 Coulomb generators: g_12=2, generators (w_1,y_{1,1}^+-1,y_{0,1},y_{0,-1}) take identical values at w_2=1 and w_2=exp(2pi i/2); w_2 missing from stated ring",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 5.2 (shifted Yangian to quantized Coulomb branch homomorphism)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 2.3 (line 337, rank formula d_lambda orientation)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 8.4 (lines 1461-1465, rank 2 Coulomb branch ring generators)",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 2
  }
 ]
