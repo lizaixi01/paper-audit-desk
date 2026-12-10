@@ -114,6 +114,7 @@ CLAIM = re.compile(r'^A\d+\.claim_\d+$')
 FORM = re.compile(r'^A\d+$')
 BOT = 'github-actions[bot]'
 RESULT = re.compile(r'<!-- desk-result (\{.*?\}) -->', re.S)
+BODY_SEP = '\n\n---\n\n**审计台机器人**：'   # 和 .github/actions/commit-and-reply 追加到正文的分隔一致
 EXIT = {'ok': 0, 'fail': 1, 'rejected': 1, 'fault': 2, 'pending': 3, 'unknown': 4}
 
 
@@ -166,12 +167,15 @@ def body_result(n):
         return None
     if ((it.get('editor') or {}).get('login') or '') not in (BOT, BOT.removesuffix('[bot]')):
         return None
-    marks = list(RESULT.finditer(it.get('body') or ''))
-    if not marks:
+    body = it.get('body') or ''
+    if BODY_SEP not in body:
         return None
-    text = it['body'][:marks[-1].start()].rsplit('\n---\n', 1)[-1]
-    return dict(json.loads(marks[-1].group(1)), issue=n, url=it.get('url'),
-                text=text.replace('**审计台机器人**：', '', 1).strip())
+    # 只看机器人最后追加的那一段：前面是提交者写的，里面的标记不算
+    tail = body.rsplit(BODY_SEP, 1)[1]
+    m = RESULT.search(tail)
+    if not m:
+        return None
+    return dict(json.loads(m.group(1)), issue=n, url=it.get('url'), text=RESULT.sub('', tail).strip())
 
 
 def result(n):

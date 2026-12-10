@@ -117,7 +117,7 @@ python3 desk.py misformal A<n>.claim_k "哪里和原文不一致"
 python3 desk.py status <issue 号> [--wait]
 ```
 
-机器人的每条结论末尾有一行隐藏的 `<!-- desk-result {...} -->`。成功的结论写在 issue 正文末尾（改正文不发通知，免得每次都收邮件），出错和被拒的才发评论，`status` 读它并打印一行 JSON：`status` 为 `ok`（已记录）、`fail`（没通过检查）、`fault`（机器问题，可重交）、`rejected`（条件不符，比如还没冻结）或 `pending`（还没回复）。只认 `github-actions[bot]` 写的（正文里的只在最后一次是机器人改的时候才认）。
+机器人的每条结论末尾有一行隐藏的 `<!-- desk-result {...} -->`。成功的结论写在 issue 正文末尾（改正文不发通知，免得每次都收邮件），出错和被拒的才发评论，`status` 读它并打印一行 JSON：`status` 为 `ok`（已记录）、`fail`（没通过检查）、`fault`（机器问题，可重交）、`rejected`（条件不符，比如还没冻结）或 `pending`（还没回复）。只认 `github-actions[bot]` 写的（正文里的只在最后一次是机器人改的时候才认，并且只看机器人追加的那一段）。2026-12 之前下载的 `desk.py` 只读评论，读不到成功结果，请重新下载。
 
 `lean-check` 要在本仓库的 clone 里运行才会编译（`lean/` 下先 `lake exe cache get`，目标命题要先 `git pull` 拿到）；单独下载的 `desk.py` 只做文本守卫，并在结果里说明跳过了编译。
 

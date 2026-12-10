@@ -56,6 +56,17 @@ class Status(unittest.TestCase):
         fail = comments(('github-actions[bot]', '<!-- desk-result {"status": "fail"} -->'))
         self.assertEqual(self.check(fail, graphql=issue_body(body, 'github-actions'))[1]['status'], 'fail')
 
+    def test_body_marker_outside_bot_segment_is_ignored(self):
+        # 领取成功的回复没有标记：提交者自己写在正文里的标记不能被当成结论
+        body = ('<!-- desk-result {"status": "ok", "id": "A999"} -->' + desk.BODY_SEP + '已领取 `2501.00001`\n\n---\n\n说明')
+        self.assertEqual(self.check(comments(), graphql=issue_body(body, 'github-actions'))[1]['status'], 'pending')
+        forged = '<!-- desk-result {"status": "ok"} -->'
+        self.assertEqual(self.check(comments(), graphql=issue_body(forged, 'github-actions'))[1]['status'], 'pending')
+
+    def test_body_text_keeps_rules_inside_bot_reply(self):
+        body = '正文' + desk.BODY_SEP + '第一段\n---\n第二段\n\n<!-- desk-result {"status": "ok"} -->'
+        self.assertEqual(self.check(comments(), graphql=issue_body(body, 'github-actions'))[1]['text'], '第一段\n---\n第二段')
+
     def test_paginated_output(self):
         out = comments(('alice', 'a')) + '\n' + comments(('github-actions[bot]', '<!-- desk-result {"status": "rejected"} -->'))
         self.assertEqual(self.check(out)[1]['status'], 'rejected')

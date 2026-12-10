@@ -34,9 +34,13 @@ runs:
         # 成功的结果（comment.quiet）追加到 issue 正文：改正文不发通知。正文太长等原因改不了，就退回发评论。
         # 出错、被拒照常发评论，提交者会收到邮件。desk.py status 两处都读，正文只认最后由机器人改过的。
         if [ -f comment.md ] && [ -f comment.quiet ]; then
-          { gh issue view "$NUM" --json body -q .body; printf '\n\n---\n\n**审计台机器人**：'; cat comment.md; } > body.md \
-            && gh issue edit "$NUM" --body-file body.md \
-            || gh issue comment "$NUM" --body-file comment.md
+          # 先单独取正文：取不到就不能改，否则会把提交者的正文整个换掉
+          if body=$(gh issue view "$NUM" --json body -q .body) \
+            && { printf '%s' "$body"; printf '\n\n---\n\n**审计台机器人**：'; cat comment.md; } > body.md \
+            && gh issue edit "$NUM" --body-file body.md; then :
+          else
+            gh issue comment "$NUM" --body-file comment.md
+          fi
         elif [ -f comment.md ]; then
           gh issue comment "$NUM" --body-file comment.md
         fi
