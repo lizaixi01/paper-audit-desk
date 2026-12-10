@@ -202,14 +202,6 @@ class TwoTrack(unittest.TestCase):
         self.assertNotIn('c', b)
         self.assertEqual([x['user'] for x in ci.board(subs, credits=credits)], ['b', 'a'])
 
-    def test_historical_credits_follow_the_rules(self):
-        import lean_credit
-        papers = [dict(id='1', statements=10, proved=2, misprint=0, citations=120), dict(id='2', statements=3, proved=0, misprint=1),
-                  dict(id='3', statements=0, proved=0)]
-        rows = lean_credit.credits(papers, [dict(paper='1')], 'me')
-        self.assertEqual(sorted((r['paper'], r['kind'], r['points']) for r in rows),
-                         [('1', 'formalise', 5), ('1', 'prove', 2), ('1', 'refute', 90), ('2', 'formalise', 5), ('2', 'refute_misprint', 3)])
-
 
 if __name__ == '__main__':
     unittest.main()

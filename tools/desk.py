@@ -5,6 +5,8 @@
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py prompt <arXiv 编号>                    打印 Lean 形式化提示词
+  python3 tools/desk.py todo [--severity 实质性] [--limit 20]   现在最值得做的 Lean 任务：可证伪的冻结命题、等形式化的历史线索
+  python3 tools/desk.py prompt leads                          打印处理这些任务的提示词（给 AI 助手）
   python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（开 formalise issue）
   python3 tools/desk.py review A<n> <review.json>               审核别人的形式化（七项清单，见 docs/LEAN_PROCESS.md）
   python3 tools/desk.py prove A<n>.claim_k <proof.lean>          交 Lean 证明（正文要有 theorem solution）
@@ -86,6 +88,21 @@ def tasks(argv):
         cites = t.get('citations') or 0
         bounty = '赏金×3' if cites >= 100 else '赏金×2' if cites >= 50 else ''
         print(f"{t['id']:12} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
+
+
+def todo(argv):
+    """可以直接动手的 Lean 任务：① 已冻结、还没人证明或证伪的命题；② 还没人形式化的历史线索（Python 时期两人都判 fail）。"""
+    limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
+    sev = argv[argv.index('--severity') + 1] if '--severity' in argv else ''
+    lean = get('lean.json')
+    frozen = sorted((c for c in lean.get('claims', {}).values() if c.get('status') == 'frozen'), key=lambda c: c['id'])
+    print(f'已冻结、等证明或证伪 {len(frozen)} 条（python3 desk.py prove|refute <编号> proof.lean）：')
+    for c in frozen[:limit]:
+        print(f"{c['id']:16} {c['paper']:12} {str(c.get('label') or '')[:70]}")
+    leads = [x for x in get('lean_queue.json') if (x.get('lean') or {}).get('status') == 'queued' and (not sev or x.get('severity') == sev)]
+    print(f'\n历史线索等形式化 {len(leads)} 条（python3 desk.py prompt leads；照常 formalise 这篇论文，务必覆盖这条结论）：')
+    for x in leads[:limit]:
+        print(f"{x['paper']:12} {x.get('severity') or '':4} {str(x.get('label') or '')[:70]}")
 
 
 def check(path):
@@ -302,6 +319,10 @@ def main():
         print(__doc__); return
     if a[0] == 'tasks':
         tasks(a[1:])
+    elif a[0] == 'todo':
+        todo(a[1:])
+    elif a[0] == 'prompt' and a[1:] == ['leads']:
+        print(fetch('prompt/leads-zh.md'))
     elif a[0] == 'prompt':
         print(f'论文：https://arxiv.org/abs/{a[1]}\n')
         print(fetch('prompt/lean-zh.md'))

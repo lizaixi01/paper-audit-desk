@@ -141,5 +141,25 @@ class LeanCheckWithoutLean(unittest.TestCase):
             self.assertIn('claim_1', ' '.join(r['errors']))
 
 
+
+class Todo(unittest.TestCase):
+    def test_lists_frozen_claims_and_queued_leads(self):
+        data = {'lean.json': dict(claims={'A1.claim_1': dict(id='A1.claim_1', paper='1', label='Theorem 1', status='frozen'),
+                                          'A1.claim_2': dict(id='A1.claim_2', paper='1', label='Lemma 2', status='refuted')}),
+                'lean_queue.json': [dict(paper='2', label='Theorem 3', severity='实质性', lean=dict(status='queued')),
+                                    dict(paper='2', label='Lemma 4', severity='笔误', lean=dict(status='queued')),
+                                    dict(paper='3', label='Theorem 5', severity='实质性', lean=dict(status='in_progress'))]}
+        out = io.StringIO()
+        with mock.patch.object(desk, 'get', lambda name: data[name]), redirect_stdout(out):
+            desk.todo(['--severity', '实质性'])
+        text = out.getvalue()
+        self.assertIn('已冻结、等证明或证伪 1 条', text)
+        self.assertIn('A1.claim_1', text)
+        self.assertNotIn('A1.claim_2', text)
+        self.assertIn('历史线索等形式化 1 条', text)
+        self.assertIn('Theorem 3', text)
+        self.assertNotIn('Lemma 4', text)
+        self.assertNotIn('Theorem 5', text)
+
 if __name__ == '__main__':
     unittest.main()
