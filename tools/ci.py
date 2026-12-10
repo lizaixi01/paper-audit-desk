@@ -32,13 +32,16 @@ BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分�
 RECOMMEND_POINTS = 5
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
-    formalise=5,      # 一篇论文的全部结论写成 Lean，并经独立第二版或审核确认忠实（按篇，不按条，免得拆条刷分）
-    review=2,         # 审核一篇论文的形式化（按篇）
-    prove=1,          # 一条结论被 Lean 证明成立
-    refute=30,        # 一篇论文被 Lean 确认有实质性问题（按篇取最高档，乘知名度赏金）
-    refute_misprint=3,  # Lean 证伪但属于笔误（论文本意成立）
-    correct=5,        # 更正别人冻结错的命题
-    equiv=2,          # 证明两份独立形式化等价（Lean 交叉复核）
+    formalise=5,        # 一份形式化里至少一条命题被冻结（按份，不按条，免得拆条刷分）
+    review=2,           # 一次审核（一个 review issue）；判 ok 的命题后来被作废，这次审核不得分
+    equiv=2,            # 证明两份独立形式化的一对命题等价
+    prove=3,            # 一条冻结命题被 Lean 证明成立
+    # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 30 分 × 赏金，按篇算一次：证伪者 20，第二版作者 10。
+    refute=20,          # 证伪者
+    second=10,          # 独立第二版的作者（最先和证伪的那条证明等价的一份）
+    refute_misprint=2,  # 同上，但维护者判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
+    second_misprint=1,
+    correct=5,          # misformal 报告被采纳（命题作废）
 )
 STATUSES = {'pass', 'fail', 'untestable'}
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
@@ -641,6 +644,8 @@ def expire():
     except Exception as e:  # noqa: BLE001
         print('补引用数失败：', e)
     refresh()  # 过期的交叉复核领取会重新开放；赏金倍数随引用数更新
+    import lean_desk  # Lean 分随规则和引用数变化，每小时全量重算一次
+    lean_desk.sync(lean_desk.state())
     print('released', gone)
 
 
