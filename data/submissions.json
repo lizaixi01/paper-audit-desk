@@ -18330,7 +18330,86 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1111.0931",
+  "user": "qyssz",
+  "issue": 899,
+  "at": "2026-12-10T08:10:42Z",
+  "status": "needs_check",
+  "summary": "发现 2 处实质性错误（Theorem 5 移位 Vasyunin 公式及证明行 884/918 中残数符号错将 -zeta(a)/a 写为 +zeta(a)/a，导致公式数值完全错误且在 a=0 处发散；Theorem 1 式 (2) 的 g_a(z) 有限和误加负号 -2*sum，导致所有 M>=1 及 Re(a)<0 均错）、2 处轻微错误（Section 2 中 Dedekind 和定义与 c_{-n} 余切导数公式均多写负号；Section 3 式 (14) 代入 z=i*delta 化简出错）及 2 处笔误（Theorem 2 式 (4) 误将 (-1)^{n+k} 写为 (-1)^{n+m}；a_{20} 的 pi^8 项分母 13500 漏写为 1500）；Lemma 2 与 Theorem 4 通过高精度验证。",
+  "n": 8,
+  "fails": 6,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 5 (vasp, Shifted Vasyunin formula)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail h/k=1/2, a=0.3: LHS=1.858878, paper RHS=-10.546550 (fixed RHS with -zeta(a)/a gives 1.870906)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 (tb, eq. (2) definition of g_a(z))",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail a=0.3, M=1, z=(0.6+0.8j): g_true=0.030125+0.033750i, paper(-2sum)=-0.024493-0.039075i (err=9.103e-02, +2sum err=4.489e-13)",
+    "agrees": true
+   },
+   {
+    "label": "Section 2 (Dedekind sum s(h/k) and c_{-n}(h/k) cotangent formulas, lines 375, 409, 413)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail h/k=1/5: paper s(h/k) gives reciprocity LHS=-0.216667 != RHS=0.183333; c_-3=1.389081 != line409=-1.389081",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2 (tb2, eq. (4) Taylor coefficients at tau = 1)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail a=0.3, m=2: true=-0.00521968, Thm 2 eq(4)=-0.21459090 (proof line 548 gives -0.00521968)",
+    "agrees": true
+   },
+   {
+    "label": "Section 3 (Equation (14) for sum d(n) exp(-(2*pi*n*delta)^2), line 635)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail delta=0.1: LHS=1.14892998, eq(14) RHS=-2.83694199 (eq(13) gives 1.14892998)",
+    "agrees": true
+   },
+   {
+    "label": "Section 2 (Explicit polynomial expansion of a_{20}, lines 204-207)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail a_20 coeff of pi^8: paper gives -323/1500, exact formula gives -323/13500 (all other 10 coeffs match)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 2 (D, Estermann function functional equation and D(0, a, h/k))",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 2 functional equation and D(0,a,h/k) verified (max_err=9.67e-14)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4 (tca, Reciprocity formula for cotangent sums c_a(h/k))",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4 reciprocity formula verified on 4 cases (max_err=2.06e-13)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem 5 (vasp, Shifted Vasyunin formula)",
+   "Theorem 1 (tb, eq. (2) definition of g_a(z))",
+   "Section 2 (Dedekind sum s(h/k) and c_{-n}(h/k) cotangent formulas, lines 375, 409, 413)",
+   "Theorem 2 (tb2, eq. (4) Taylor coefficients at tau = 1)",
+   "Section 3 (Equation (14) for sum d(n) exp(-(2*pi*n*delta)^2), line 635)",
+   "Section 2 (Explicit polynomial expansion of a_{20}, lines 204-207)"
+  ],
   "points": 1
  }
 ]
