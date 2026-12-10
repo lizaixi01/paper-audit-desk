@@ -14941,7 +14941,7 @@
   "user": "jty1379",
   "issue": 718,
   "at": "2026-12-10T06:05:08Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 6 处可复现问题：N=14 表漏列一个最优对称类；Mertens 原界公式不成立；tight 界第二分支漏负号；合并 c_N 式对偶数 N 出错；奇数 N 的 c(m) 在 m=1 出错；C_3 示例首行笔误。主算法 combined bound 在 2224 个小分支上通过，表 1–3 的 176 个序列长度、E、F 与 skew 标记全部通过。",
   "n": 7,
   "fails": 6,
@@ -15003,6 +15003,10 @@
     "severity": "轻微"
    },
    {
+    "label": "Eq. (C-bound-mertens): original bound",
+    "severity": "轻微"
+   },
+   {
     "label": "Eq. (min-Ck): second branch sign",
     "severity": "笔误"
    },
@@ -15019,10 +15023,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [
-   "Eq. (C-bound-mertens): original bound"
-  ],
-  "points": 9
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "2612.06912",
@@ -15470,8 +15472,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 9
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1201.5088",
@@ -16652,7 +16654,106 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
-  "points": 1
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1512.02475",
+  "user": "qyssz",
+  "issue": 791,
+  "at": "2026-12-10T07:14:34Z",
+  "status": "accepted",
+  "summary": "发现 1 处实质性错误：Eq. (C-bound-mertens) 声称翻转一个自由自旋至多使 |C_k| 减少 2 并给出下界 max(b_k, |C_k^*|-2 f_hat_k)，但当 k < N/2 时自由自旋可出现在两项中、翻转一次可使 |C_k| 减少 4，在 N=5, m=2, k=1 等大量节点上违背下界。另发现 2 处笔误（Eq. (min-Ck) 第二分支漏负号、Eq. (sym-classes-N) 合并公式对所有偶数 N 失效）与 2 处轻微错误（Eq. (m-classes) 在奇数 N 且 m=1 边界给出 1.5、Table 1 在 N=14 遗漏了最优序列类 5111222）。",
+  "n": 10,
+  "fails": 5,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Eq. (C-bound-mertens): original bound",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail N=5, m=2, k=1 (all-+1 init C_k*=4, f_hat=1): paper bound=2 > true min|C_k|=0",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (C-bound-prestwich) and Eq. (product-fk): Prestwich bound",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Prestwich f_k and lower bound hold for all N=3..8, 1<=k<N-m",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (C-bound-wiggenbrock) and Eq. (willms): Wiggenbrock bound",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Wiggenbrock congruence and bound hold for all N=3..8",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (C-bound-combined): combined bound",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass combined bound holds for all N=3..8",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (granularity), (u-values), (u-values-free), (u-values-fixed): tight bound u_k spectrum",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass u_k spectrum matches {Umin, Umin+gk, ..., Umax} for all N=3..8",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (min-Ck): tight bound formula for min |C_k|",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail N=5, m=2, k=2, fixed=(-1, -1, 1, 1), ck=-1, Umin=0, Umax=0: Eq.(min-Ck)=-1 != true min|Ck|=1",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (sym-classes-N): combined formula for total symmetry classes c_N",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail N=4: Eq.(sym-classes-N) gives 2.7071 (floor: 2.5) != true c_N=3",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (m-classes): boundary symmetry classes c(m)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail N=3, m=1: Eq.(m-classes) gives 1.5 != true c(m)=2 (passes for all m>=2 and N=66,m=10->131328)",
+    "agrees": true
+   },
+   {
+    "label": "Eq. (skew-symmetry): skewsymmetric sequences have C_k = 0 for all odd k",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all skewsymmetric sequences for N in {3,5,7,9,11,13} have C_k=0 for odd k",
+    "agrees": true
+   },
+   {
+    "label": "Table 1: all optimal LABS sequences for N <= 47 modulo symmetries",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail N=14: minE=19 (Table 1: 19), true classes=9 (Table 1: 8), missing RLE=['2221115']",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Eq. (C-bound-mertens): original bound",
+    "severity": "轻微"
+   },
+   {
+    "label": "Table 1: all optimal LABS sequences for N <= 47 modulo symmetries",
+    "severity": "轻微"
+   }
+  ],
+  "unconfirmed": [
+   "Eq. (min-Ck): tight bound formula for min |C_k|",
+   "Eq. (sym-classes-N): combined formula for total symmetry classes c_N",
+   "Eq. (m-classes): boundary symmetry classes c(m)"
+  ],
+  "points": 9
  }
 ]
