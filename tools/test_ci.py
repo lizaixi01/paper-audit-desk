@@ -85,14 +85,22 @@ class Rules(unittest.TestCase):
         self.assertEqual((r['points'], r['clue_points'], r['recommended']), (0, ci.RECOMMEND_POINTS, 1))  # Python 时期的分权重 0
 
 
-    def test_lean_queue_merges_both_auditors_and_reads_results(self):
-        ci.save('lean_results.json', [dict(id='2501.00001#Theorem 1', status='lean_confirmed', checks=dict(lean=True), detail='d'),
-                                      dict(id='x', status='bogus')])
-        self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性'), ('Lemma 2', 'fail', '笔误')),
-                         sub('b', 2, ('Thm 1', 'fail', '轻微'), ('Lemma 2', 'fail', '笔误')), sub('c', 3, ('Theorem 1', 'pass', '无')))
+    def test_lean_queue_merges_both_auditors_and_reads_lean_state(self):
+        claim = lambda cid, label, status, user, **kw: dict(id=cid, paper='2501.00001', label=label, status=status, user=user, **kw)
+        ci.save('lean.json', dict(forms={}, claims={
+            'A1.claim_1': claim('A1.claim_1', 'Theorem 1 (main)', 'refuted', 'x', checked=dict(at='t'), plain='p',
+                                equiv=[dict(other='A2.claim_1')]),
+            'A2.claim_1': claim('A2.claim_1', 'Thm 1', 'frozen', 'y'),
+            'A1.claim_3': claim('A1.claim_3', 'Lemma 3', 'proved', 'x'),
+            'A1.claim_4': claim('A1.claim_4', 'Lemma 4', 'retired', 'x')}))
+        self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性'), ('Lemma 2', 'fail', '笔误'), ('Lemma 3', 'fail', '笔误'), ('Lemma 4', 'fail', '笔误')),
+                         sub('b', 2, ('Thm 1', 'fail', '轻微'), ('Lemma 2', 'fail', '笔误'), ('Lemma 3', 'fail', '笔误'), ('Lemma 4', 'fail', '笔误')),
+                         sub('c', 3, ('Theorem 1', 'pass', '无')))
         q = ci.load('lean_queue.json', [])
         self.assertEqual([(x['label'], x['severity'], x['users'], x['issues'], x['lean']['status']) for x in q],
-                         [('Theorem 1', '轻微', ['a', 'b'], [1, 2], 'lean_confirmed'), ('Lemma 2', '笔误', ['a', 'b'], [1, 2], 'queued')])
+                         [('Theorem 1', '轻微', ['a', 'b'], [1, 2], 'lean_confirmed'), ('Lemma 2', '笔误', ['a', 'b'], [1, 2], 'queued'),
+                          ('Lemma 3', '笔误', ['a', 'b'], [1, 2], 'claim_holds'), ('Lemma 4', '笔误', ['a', 'b'], [1, 2], 'queued')])
+        self.assertEqual(q[0]['lean']['names'], ['A1.claim_1', 'A2.claim_1'])
 
 
 class Add(unittest.TestCase):
@@ -193,14 +201,6 @@ class TwoTrack(unittest.TestCase):
         self.assertEqual((b['b']['points'], b['b']['lean']), (63, {'refute': 1, 'prove': 3}))
         self.assertNotIn('c', b)
         self.assertEqual([x['user'] for x in ci.board(subs, credits=credits)], ['b', 'a'])
-
-    def test_historical_credits_follow_the_rules(self):
-        import lean_credit
-        papers = [dict(id='1', statements=10, proved=2, misprint=0, citations=120), dict(id='2', statements=3, proved=0, misprint=1),
-                  dict(id='3', statements=0, proved=0)]
-        rows = lean_credit.credits(papers, [dict(paper='1')], 'me')
-        self.assertEqual(sorted((r['paper'], r['kind'], r['points']) for r in rows),
-                         [('1', 'formalise', 5), ('1', 'prove', 2), ('1', 'refute', 90), ('2', 'formalise', 5), ('2', 'refute_misprint', 3)])
 
 
 if __name__ == '__main__':

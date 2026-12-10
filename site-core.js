@@ -1,7 +1,6 @@
 (() => {
   const REPO = 'lizaixi01/paper-audit-desk';
   const NEW_ISSUE = 'https://github.com/' + REPO + '/issues/new';
-  const LIB_REPO = 'dabuliudi/RSI-Math';
   const REPORTS = 'reports/';
   // 站点公开地址：prompt 里固定写线上地址，本地预览复制到的也是这一份
   const SITE = 'https://' + REPO.split('/')[0] + '.github.io/' + REPO.split('/')[1];
@@ -88,7 +87,7 @@
   Object.assign(DESK, {
     $, esc, get, term, tex, toast, copy, avatar, rel, tag, input,
     bountyOf, addURL, helpURL,
-    REPO, NEW_ISSUE, LIB_REPO,
+    REPO, NEW_ISSUE,
     ctx: {},
   });
 

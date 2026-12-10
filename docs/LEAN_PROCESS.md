@@ -22,7 +22,7 @@
 
 ## 版本
 
-- Lean `v4.36.0`，Mathlib `fc4f59e5`（v4.36.0）。和哥德巴赫台、DeepMind Formal Papers、AI4math 一致，环境和缓存可以共用。
+- Lean `v4.36.0`，Mathlib `fc4f59e5`（v4.36.0）。和哥德巴赫台、DeepMind Formal Papers 一致，环境和缓存可以共用。
 - 版本写在 `lean/lean-toolchain`、`lean/lakefile.toml`、`lean/lake-manifest.json`。不要运行 `lake update`。
 - 升级时整批进行：已冻结的命题和已通过的证明在新版本上重新编译。证明编不过就只修证明；命题编不过就按「改错」处理。
 

@@ -432,13 +432,25 @@ def confirmed(c, s):
     """命题已冻结并被 Lean 证伪，且另一人独立写的形式化与它被证明等价（对方那条也没作废）。
     这是审计标准 L2 的第 1、2、3、5 项（第 5 项靠清单审核）；第 4、6 项由维护者做完后评论 /checked，才算 L2。
     计分以这里为准（计分可以早于 L2，见审计标准第 1 节）。"""
-    if c['status'] != 'refuted':
-        return False
-    for e in c.get('equiv', []):
-        d = s['claims'].get(e['other'])
-        if d and d['status'] != 'retired' and d['user'].lower() != c['user'].lower():
-            return True
-    return False
+    return ci.lean_confirmed(c, s['claims'])
+
+
+def findings(s, old):
+    """展示厅（data/findings.json）：每篇论文一条，取 Lean 确认（confirmed 且 /checked）的命题，实质性优先、最新的在前。
+    old 里不是本流程产生的条目（source 不是 desk，即 2026-12 以前的早期结果）原样保留在后面。"""
+    best = {}
+    for c in s['claims'].values():
+        if not (confirmed(c, s) and c.get('checked')):
+            continue
+        sev = c.get('severity', '实质性')
+        prev = best.get(c['paper'])
+        if prev and (prev['sev'] == '实质性') >= (sev == '实质性') and prev['at'] >= c['checked'].get('at', ''):
+            continue
+        best[c['paper']] = dict(paper=c['paper'], sev=sev, title=c['label'], text=c.get('plain') or c.get('original', ''),
+                                checks=dict(lean=True, python=True, version=True, human=False, author=False),
+                                source='desk', ref=c['id'], issue=c['result']['issue'], at=c['checked'].get('at', ''))
+    new = sorted(best.values(), key=lambda f: f['at'], reverse=True)
+    return new + [f for f in old if f.get('source') != 'desk' and f['paper'] not in best]
 
 
 def credits(s, mult=lambda paper: 1):
@@ -481,6 +493,8 @@ def sync(s):
     rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.bounty(cites.get(p)))]
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
+    ci.save('findings.json', findings(s, ci.load('findings.json', [])))
+    ci.save('lean_queue.json', ci.lean_queue(ci.load('submissions.json', []), s))
     ci.save('leaderboard.json', ci.board(ci.load('submissions.json', []), ci.load('tasks.json', [])))
 
 
