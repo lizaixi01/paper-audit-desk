@@ -174,5 +174,25 @@ class BigSubmission(unittest.TestCase):
             ci.extract('nothing here', 'a', lambda u: self.J)
 
 
+class TwoTrack(unittest.TestCase):
+    def test_board_adds_lean_credits_and_keeps_tracks_apart(self):
+        subs = [dict(user='a', status='accepted', points=10, confirmed=[dict(severity='实质性')], paper='p')]
+        credits = [dict(user='a', kind='formalise', points=5), dict(user='b', kind='refute', points=60),
+                   dict(user='b', kind='prove', points=3, count=3), dict(user='c', kind='bogus', points=99)]
+        b = {x['user']: x for x in ci.board(subs, credits=credits)}
+        self.assertEqual((b['a']['points'], b['a']['clue_points'], b['a']['lean_points']), (15, 10, 5))
+        self.assertEqual((b['b']['points'], b['b']['lean']), (63, {'refute': 1, 'prove': 3}))
+        self.assertNotIn('c', b)
+        self.assertEqual([x['user'] for x in ci.board(subs, credits=credits)], ['b', 'a'])
+
+    def test_historical_credits_follow_the_rules(self):
+        import lean_credit
+        papers = [dict(id='1', statements=10, proved=2, misprint=0, citations=120), dict(id='2', statements=3, proved=0, misprint=1),
+                  dict(id='3', statements=0, proved=0)]
+        rows = lean_credit.credits(papers, [dict(paper='1')], 'me')
+        self.assertEqual(sorted((r['paper'], r['kind'], r['points']) for r in rows),
+                         [('1', 'formalise', 5), ('1', 'prove', 2), ('1', 'refute', 90), ('2', 'formalise', 5), ('2', 'refute_misprint', 3)])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -30,6 +30,15 @@ MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
 BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分数乘以这个倍数
 RECOMMEND_POINTS = 5
+# Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
+LEAN_POINTS = dict(
+    formalise=5,      # 一篇论文的全部结论写成 Lean，并经独立第二版或审核确认忠实（按篇，不按条，免得拆条刷分）
+    review=2,         # 审核一篇论文的形式化（按篇）
+    prove=1,          # 一条结论被 Lean 证明成立
+    refute=30,        # 一篇论文被 Lean 确认有实质性问题（按篇取最高档，乘知名度赏金）
+    refute_misprint=3,  # Lean 证伪但属于笔误（论文本意成立）
+    correct=5,        # 更正别人冻结错的命题
+)
 STATUSES = {'pass', 'fail', 'untestable'}
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
@@ -201,16 +210,27 @@ def lean_queue(subs):
     return sorted(leads, key=lambda x: (order.get(x['severity'], 3), x['paper'], x['label']))
 
 
-def board(subs, tasks=()):
-    """贡献榜：总分、已定篇数（按确认问题的最高档细分）、等交叉复核篇数、推荐命中篇数。退回的提交不上榜。"""
+def board(subs, tasks=(), credits=None):
+    """贡献榜，分两轨：线索分（Python 审计和交叉一致，L0/L1）和 Lean 分（L2，data/lean_credits.json）。
+    总分 = 两者之和。退回的提交不上榜。"""
+    credits = load('lean_credits.json', []) if credits is None else credits
     agg = {}
-    new = lambda u: agg.setdefault(u, dict(user=u, points=0, reviewed=0, pending=0, recommended=0,
-                                           sev={k: 0 for k in (*POINTS, '无确认')}))
+    new = lambda u: agg.setdefault(u, dict(user=u, points=0, clue_points=0, lean_points=0, reviewed=0, pending=0,
+                                           recommended=0, lean={}, sev={k: 0 for k in (*POINTS, '无确认')}))
+    for c in credits:
+        if not isinstance(c, dict) or c.get('kind') not in LEAN_POINTS or not c.get('user'):
+            continue
+        b = new(c['user'])
+        pts = int(c.get('points', 0))
+        b['points'] += pts
+        b['lean_points'] += pts
+        b['lean'][c['kind']] = b['lean'].get(c['kind'], 0) + int(c.get('count', 1))
     for s in subs:
         if s['status'] not in ('accepted', 'needs_check') or not s.get('points'):
             continue
         b = new(s['user'])
         b['points'] += s['points']
+        b['clue_points'] += s['points']
         if s['status'] == 'accepted':
             b['reviewed'] += 1
             vals = [c['severity'] for c in s.get('confirmed') or [] if c.get('severity') in POINTS]
@@ -223,6 +243,7 @@ def board(subs, tasks=()):
         if t.get('added_by') and t['id'] in hit:
             b = new(t['added_by'])
             b['points'] += RECOMMEND_POINTS
+            b['clue_points'] += RECOMMEND_POINTS
             b['recommended'] += 1
     return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
 
