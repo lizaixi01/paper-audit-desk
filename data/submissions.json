@@ -15943,7 +15943,7 @@
   "user": "zhangsan706",
   "issue": 765,
   "at": "2026-12-10T06:58:05Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "对 arXiv:1603.07007v1 全文进行显式有限域构造与码字枚举检验，发现2个实质性错误、1个轻微错误及数处表格笔误：Theorem 5 在 q≡3(mod 4) 且 m>=4 为奇数时由于证明第619行高斯和复共轭漏负号，条件恰反过来刻画最大重码字而非最小重码字（在 (3,5) 全部 58564 对非零参数上已验证）；第6节秘密共享不等式 (eqn-sss) 断言对所有 m>=5 成立，但 tilde C_{(2,5,delta_3)} 满足 w_min/w_max = 8/24 = 1/3 <= 1/2；此外第166-167行关于同一陪集内不同设计距离给出相同码的说法不成立，Table 5 与 Table 12 存在 q=1、n=256、n=81 等笔误。其余主定理（Lemmas 1, 3, 7 及 Theorems 2, 4, 6-12）与 Tables 1-4, 6-10 均通过完整计算验证。",
   "n": 13,
   "fails": 4,
@@ -16041,14 +16041,26 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Section 1 (delta, delta' in same coset)",
-   "Theorem 5 (thm-minimumwt2)",
-   "Table 5 & Table 12 (parameter typos and m=3 entries)",
-   "Section 6 Secret sharing inequality (eqn-sss)"
+  "confirmed": [
+   {
+    "label": "Section 1 (delta, delta' in same coset)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 5 (thm-minimumwt2)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Table 5 & Table 12 (parameter typos and m=3 entries)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 6 Secret sharing inequality (eqn-sss)",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1406.3292",
@@ -16482,7 +16494,68 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1603.07007",
+  "user": "gengmj",
+  "issue": 786,
+  "at": "2026-12-10T07:12:07Z",
+  "status": "accepted",
+  "summary": "独立复核的四条交叉结论均发现反例：引言的同陪集码相同说法不成立，Theorem 5 的一个最小重量判据误判，Table V/XII 有两个码长笔误，且秘密共享不等式在 (q,m)=(2,5) 的 δ3 码上失败。m=3,q=3 表项 [26,11,8] 经枚举确认。",
+  "n": 4,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 1 (delta, delta' in same coset)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail three valid same-coset pairs have different defining root unions",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5 (thm-minimumwt2)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail q=3,m=5: stated criterion includes weight-171 word, while min is 153",
+    "agrees": true
+   },
+   {
+    "label": "Table 5 & Table 12 (parameter typos and m=3 entries)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail two printed lengths disagree with n=q^m-1; m=3 dimension checks",
+    "agrees": true
+   },
+   {
+    "label": "Section 6 Secret sharing inequality (eqn-sss)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail q=2,m=5, C-tilde(q,m,delta3): 8/24 is not greater than 1/2",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Section 1 (delta, delta' in same coset)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorem 5 (thm-minimumwt2)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Table 5 & Table 12 (parameter typos and m=3 entries)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 6 Secret sharing inequality (eqn-sss)",
+    "severity": "轻微"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 9
  }
 ]
