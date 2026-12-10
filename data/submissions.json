@@ -20783,7 +20783,96 @@
     "severity": "轻微"
    }
   ],
-  "unconfirmed": [],
-  "points": 6
+  "points": 6,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1302.6445",
+  "user": "qyssz",
+  "issue": 1035,
+  "at": "2026-12-10T09:07:33Z",
+  "status": "needs_check",
+  "summary": "发现 2 处轻微错误（均位于具体算例中，不影响主定理）：(1) 第 3.3 节 Example onevertex（第 1971 行）给出的 f_2^{(3)}(z) 闭式公式漏乘了积分式 (3.12) 前的因子 1/(Gamma(3)*(3-1)) = 1/4，导致结果恒为真值的 4 倍（分母系数应为 8 而非 2）；(2) 第 4.2 节 Example（式 (4.10)）给出的 P(A_{2m,2n}) 模乘积展开式漏掉了 Theorem PGthm 中的整体因子 2 且整体符号取反，精确等于 -1/2 倍真值。其余 8 项核心定理、引理与算例均通过验证。",
+  "n": 10,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 2.4, Lemma (Eq. 2.27, explicitLw)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma explicitLw (eq. 2.27) verified via KZ differential equation on 24 (word, z) cases",
+    "agrees": true
+   },
+   {
+    "label": "Section 2.5 Example lox0 & Section 2.7 Lemma modintlemma (Weight-4 c_w)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 16 weight-4 c_w values (including 8 nonzero in Example lox0) match Lemma modintlemma",
+    "agrees": true
+   },
+   {
+    "label": "Section 2.5 Example ex0s & Section 3.5 Example 0ex (Ladder Functions and Wheel Periods)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example ex0s and Example 0ex (eqs 2.48, 3.60, 3.61, 3.64) verified for n=1..4",
+    "agrees": true
+   },
+   {
+    "label": "Section 2.8, Example (Integral of D(z)^4)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Section 2.8 Example: (1/pi) int D(z)^4 d^2z numeric=4.365562 matches paper=4.365557 (rel_err=1.22e-06)",
+    "agrees": true
+   },
+   {
+    "label": "Section 3.3, Example onevertex (Closed Form of f_2^{(3)}(z))",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail lambda=3, z=(0.2+0.3j): eq (f2lambda) gives 25.816094, Schwinger 8D integral gives 25.822492, paper formula (line 1971) gives 103.264376 (ratio paper/true = 4.000000, missing factor 1/(Gamma(3)*(3-1)) = 1/4)",
+    "agrees": true
+   },
+   {
+    "label": "Section 3.5, Example f2ex0 (Differential Identity for f_2^{(lambda)})",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example f2ex0 differential identity verified to 1e-12 via exact jet arithmetic on all 9 cases",
+    "agrees": true
+   },
+   {
+    "label": "Section 4.2, Proposition modprop & Proof of Corollary modprod (Zagier Formula -> Zig-zag Conjecture)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition modprop + Zagier formula (line 3063) exactly matches Zig-zag conjecture eq (PZ) for n=4..13",
+    "agrees": true
+   },
+   {
+    "label": "Section 4.2, Example (Eq. 4.10, Aexample for P(A_{2m,2n}))",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail m=1, n=1 (A_{2,2}): Theorem PGthm gives coeff -2 for zeta(2, 1, 2, 3, 1, 2, 2), while Example (eq. Aexample) gives 1; exact relation: PGthm == 2 * Aexample is False, PGthm == -2 * Aexample is True",
+    "agrees": true
+   },
+   {
+    "label": "Section 5.4, Example 2dex (Cell Zeta Values for Gamma_1 and Gamma_2)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example 2dex verified: P_-(G1)=1.6400 vs 1.6449, P_=(G1)=-1.6400 vs -1.6449, P_-(G2)=2.3797 vs 2.4041, P_=(G2)=2.3797 vs 2.4041",
+    "agrees": true
+   },
+   {
+    "label": "Section 4.1, Example (P(G_{212}) Modulo Products)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Section 4.1 Example verified: 2*(zeta(2,1,2)-zeta(1,2,2))~=0.96399 matches 20*zeta(5)-10*zeta(2)*zeta(3)=0.96575",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Section 3.3, Example onevertex (Closed Form of f_2^{(3)}(z))",
+   "Section 4.2, Example (Eq. 4.10, Aexample for P(A_{2m,2n}))"
+  ],
+  "points": 1
  }
 ]
