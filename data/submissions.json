@@ -17049,8 +17049,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1104.2519",
@@ -17477,7 +17477,7 @@
   "user": "qyssz",
   "issue": 841,
   "at": "2026-12-10T07:39:33Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "交叉复核项「引言中 puncturing 参数 p 的定义」确有缺陷（轻微）：字面在 i∈{1..n} 上取最大值时因 n-r+1<=i<=n 使不等式退化为 0>=-1 而恒得 p=n，且即使加上有效打孔上界 n-k-1-r 也会因漏掉 i=0 导致 ROLLO-I-192 集合为空。另发现 2 处笔误：Table 1 中 Loidreau 的打孔数 p 误印为 43（应为 3，43>n-k-1=39 不可能），以及 Section 5.6 Eq. (12) 将单项式关于 x 的次数 b 误写为 b-1（导致 b=1 时出现负指数 b-2=-1）。",
   "n": 7,
   "fails": 3,
@@ -17537,13 +17537,18 @@
    {
     "label": "引言中 puncturing 参数 p 的定义",
     "severity": "笔误"
+   },
+   {
+    "label": "Table 1: Loidreau puncturing parameter p",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 5.6, Eq. (12): degree of monomials in the last step",
+    "severity": "笔误"
    }
   ],
-  "waiting": [
-   "Table 1: Loidreau puncturing parameter p",
-   "Section 5.6, Eq. (12): degree of monomials in the last step"
-  ],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1104.2519",
@@ -20664,7 +20669,53 @@
     "severity": "笔误"
    }
   ],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2002.08322",
+  "user": "ZXHYCZX",
+  "issue": 1029,
+  "at": "2026-12-10T09:05:53Z",
+  "status": "accepted",
+  "summary": "Table 1 中 Loidreau 参数的删余数 p 误印为 43（导致 n-p-k-1=-4 < 0，实际最大 p=3）；Section 5.6 与 Eq. (12) 将单项式次数误写为 b-1（当 b=1 时出现负指数 b-2=-1），二者均为笔误。",
+  "n": 3,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Table 1: Loidreau puncturing parameter p",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Loidreau (128,120,80,4): printed p=43 gives n-p-k-1=-4 < 0, actual max_p=3",
+    "agrees": true
+   },
+   {
+    "label": "Section 5.6, Eq. (12): degree of monomials in the last step",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail b=1: Section 5.5 monomial degree=1, Section 5.6 states degree=0 and Eq.(12) has exponent b-2=-1 < 0",
+    "agrees": true
+   },
+   {
+    "label": "Table 1: ROLLO-I-128 puncturing parameter p and complexity",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 6 ROLLO/RQC rows match max_p and complexity",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Table 1: Loidreau puncturing parameter p",
+    "severity": "笔误"
+   },
+   {
+    "label": "Section 5.6, Eq. (12): degree of monomials in the last step",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 3
  }
 ]
