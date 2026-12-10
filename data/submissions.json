@@ -17779,7 +17779,85 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1701.05212",
+  "user": "qyssz",
+  "issue": 863,
+  "at": "2026-12-10T07:53:04Z",
+  "status": "needs_check",
+  "summary": "发现 1 处实质性错误（Section 7.2 中光滑三次曲面平面截面点数的上下界 q - 2*sqrt(q) + 1 <= #(X ∩ Z)(K) <= 3q 上下界均错，反例见 q=4,7,13,19,31，导致后续码长上下界证明失效）、3 处轻微错误（Example 4.5 的 F_16 平面四次曲线仿射点数实为 12 而非 36；Table 2 中 4 行存在设计距离/SG/范围错误；Examples 5.2 与 5.4 中显式基函数 L(t*inf) 的极点与分裂点 inf 冲突）及 1 处笔误（Section 5 行 845 将 n=3s 误写为 n=2s）；Theorem 6.2、Table 1 及所有主要曲面最优 LRC 例子（Ex 7.2–7.7）均通过验证。",
+  "n": 8,
+  "fails": 5,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 7.2 (Plane section bound for smooth cubic surfaces)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail q=4 (c=1): #(X cap Z)=13 > 3q=12; also q=7 (c=2): #(X cap Z)=1 < q-2*sqrt(q)+1=2.7085",
+    "agrees": true
+   },
+   {
+    "label": "Example 4.5 (ex:quartic16)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail alpha=2 (all 4 roots of a^4+a+1=0): paper claims 36 affine points, brute force gives 12 (36 occurs only for c=alpha^5 or alpha^10)",
+    "agrees": true
+   },
+   {
+    "label": "Table 2 (Section 8, Summary of constructed codes)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail 4 rows in Table 2 mismatch Singleton bound/text; first: Ex 5.2 (q=16, t=1): d_table=40, d_text=39, SB=44, SG_table=2, true_SG(d_table)=4, true_SG(d_text)=5",
+    "agrees": true
+   },
+   {
+    "label": "Section 5 (General Kummer triple cover length formula)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Ex 5.3 (s=57): Section 5 formula gives n=2s=114, actual code length is n=3s=171",
+    "agrees": true
+   },
+   {
+    "label": "Examples 5.2 and 5.4 (ex:triplecoverF16 and ex:triplecoverF32)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Ex 5.2 has only 14 finite split points (15th is inf, a pole of f_2=x, f_3=y in L(t*inf)); Ex 5.4 has 28 finite split points (29th is inf)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 6.2 & Example 6.3 (T:availability2 & ex:availability64)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example 6.3 / Theorem 6.2 verified for n=81, t=2..7 with 2 disjoint recovery sets of size 2",
+    "agrees": true
+   },
+   {
+    "label": "Table 1 & Examples 7.2, 7.3 (Cubic surfaces over F_4)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass all 28 GF(4) cubic surface codes (Ex 7.2, Ex 7.3, Table 1) match exactly",
+    "agrees": true
+   },
+   {
+    "label": "Examples 7.5, 7.6, and 7.7 (Surfaces over F_7, F_5, and F_11)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Ex 7.5 (48,31,3), Ex 7.6 (24,17,3), and Ex 7.7 (110,87,3) all verified optimal",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Section 7.2 (Plane section bound for smooth cubic surfaces)",
+   "Example 4.5 (ex:quartic16)",
+   "Table 2 (Section 8, Summary of constructed codes)",
+   "Section 5 (General Kummer triple cover length formula)",
+   "Examples 5.2 and 5.4 (ex:triplecoverF16 and ex:triplecoverF32)"
+  ],
   "points": 1
  }
 ]
