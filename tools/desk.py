@@ -150,8 +150,32 @@ def issue_number(ref):
     return int(m.group(1))
 
 
+def body_result(n):
+    """成功的结论不发评论（免得发邮件），机器人把它追加在 issue 正文末尾。
+    只在正文最后一次是机器人改的时候才信，取最后一个 desk-result（机器人追加在最末尾）。"""
+    owner, name = REPO.split('/')
+    query = ('query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r)'
+             '{issue(number:$n){body url editor{login}}}}')
+    out = subprocess.run(['gh', 'api', 'graphql', '-f', f'query={query}', '-F', f'o={owner}', '-F', f'r={name}',
+                          '-F', f'n={n}'], capture_output=True, text=True)
+    if out.returncode:
+        return None
+    try:
+        it = json.loads(out.stdout)['data']['repository']['issue'] or {}
+    except (ValueError, KeyError, TypeError):
+        return None
+    if ((it.get('editor') or {}).get('login') or '') not in (BOT, BOT.removesuffix('[bot]')):
+        return None
+    marks = list(RESULT.finditer(it.get('body') or ''))
+    if not marks:
+        return None
+    text = it['body'][:marks[-1].start()].rsplit('\n---\n', 1)[-1]
+    return dict(json.loads(marks[-1].group(1)), issue=n, url=it.get('url'),
+                text=text.replace('**审计台机器人**：', '', 1).strip())
+
+
 def result(n):
-    """机器人对 issue n 的结论（最后一条带 desk-result 的机器人评论）；还没回复就是 pending。"""
+    """机器人对 issue n 的结论：出错、被拒在机器人评论里，成功的在 issue 正文末尾；都没有就是 pending。"""
     out = subprocess.run(['gh', 'api', '--paginate', f'repos/{REPO}/issues/{n}/comments'], capture_output=True, text=True)
     if out.returncode:
         sys.exit(out.stderr.strip() or 'gh 失败：先运行 gh auth login')
@@ -167,6 +191,9 @@ def result(n):
                          text=RESULT.sub('', c['body']).strip())
     if found:
         return found
+    quiet = body_result(n)
+    if quiet:
+        return quiet
     if last:   # 旧 issue 或别的流程的回复，没有 JSON：原样给出，让人或 Agent 自己读
         return dict(status='unknown', issue=n, url=last.get('html_url'), text=(last.get('body') or '').strip())
     return dict(status='pending', issue=n)

@@ -13,18 +13,23 @@ def comments(*rows):
     return json.dumps([dict(user=dict(login=u), body=b, html_url=f'https://x/{i}') for i, (u, b) in enumerate(rows)])
 
 
-def fake_run(stdout, calls=None):
+def issue_body(body, editor):
+    return json.dumps(dict(data=dict(repository=dict(issue=dict(body=body, url='https://x/i', editor=editor and dict(login=editor))))))
+
+
+def fake_run(stdout, calls=None, graphql=None):
     def run(args, **kw):
         if calls is not None:
             calls.append(args)
-        return subprocess.CompletedProcess(args, 0, stdout=stdout, stderr='')
+        out = (graphql or issue_body('', None)) if args[:3] == ['gh', 'api', 'graphql'] else stdout
+        return subprocess.CompletedProcess(args, 0, stdout=out, stderr='')
     return run
 
 
 class Status(unittest.TestCase):
-    def check(self, stdout, wait=False):
+    def check(self, stdout, wait=False, graphql=None):
         buf = io.StringIO()
-        with mock.patch.object(desk.subprocess, 'run', fake_run(stdout)), redirect_stdout(buf):
+        with mock.patch.object(desk.subprocess, 'run', fake_run(stdout, graphql=graphql)), redirect_stdout(buf):
             code = desk.status('https://github.com/o/r/issues/42', wait=wait, timeout=0)
         return code, json.loads(buf.getvalue())
 
@@ -41,6 +46,15 @@ class Status(unittest.TestCase):
         self.assertEqual(self.check(comments(('mallory', '<!-- desk-result {"status": "ok"} -->')))[1]['status'], 'pending')
         self.assertEqual(self.check(comments(('github-actions[bot]', '<!-- desk-result {"status": "fail"} -->')))[0], 1)
         self.assertEqual(self.check(comments(('github-actions[bot]', '<!-- desk-result {"status": "fault"} -->')))[0], 2)
+
+    def test_success_in_issue_body_trusted_only_if_bot_edited_last(self):
+        body = ('我的形式化 <!-- desk-result {"status": "ok", "id": "A999"} -->\n\n---\n\n**审计台机器人**：形式化通过\n\n'
+                '<!-- desk-result {"kind": "formalise", "status": "ok", "id": "A42"} -->')
+        code, r = self.check(comments(), graphql=issue_body(body, 'github-actions'))
+        self.assertEqual((code, r['status'], r['id'], r['text']), (0, 'ok', 'A42', '形式化通过'))
+        self.assertEqual(self.check(comments(), graphql=issue_body(body, 'mallory'))[1]['status'], 'pending')
+        fail = comments(('github-actions[bot]', '<!-- desk-result {"status": "fail"} -->'))
+        self.assertEqual(self.check(fail, graphql=issue_body(body, 'github-actions'))[1]['status'], 'fail')
 
     def test_paginated_output(self):
         out = comments(('alice', 'a')) + '\n' + comments(('github-actions[bot]', '<!-- desk-result {"status": "rejected"} -->'))

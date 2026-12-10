@@ -15,7 +15,7 @@
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
   赏金：知名论文上确认的问题分数翻倍，见 BOUNTY（按引用数）。
   推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
-所有命令把要回复给用户的话写到 comment.md。"""
+所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
 import ast, json, os, re, subprocess, sys, time, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -57,8 +57,13 @@ def save(name, obj):
     (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
-def say(text):
+def say(text, quiet=False):
+    """quiet=True 用于成功的结果：机器人把它追加到 issue 正文末尾，而不是发评论。
+    改正文不发通知，大家就不会因为每次领取、提交成功都收到邮件；出错、被拒才发评论（会发邮件）。"""
     (ROOT / 'comment.md').write_text(text, encoding='utf-8')
+    (ROOT / 'comment.quiet').unlink(missing_ok=True)
+    if quiet:
+        (ROOT / 'comment.quiet').write_text('', encoding='utf-8')
     print(text)
 
 
@@ -339,7 +344,7 @@ def add():
     m = bounty(cites)
     say(f'已把 `{pid}` 加入待领池：{meta["title"]}\n\n'
         + (f'这篇引用 {cites} 次，是**赏金论文**：确认的问题按 {m} 倍计分。\n\n' if m > 1 else '')
-        + f'如果它之后被两人独立判为实质性问题，你作为推荐人加 {RECOMMEND_POINTS} 分。')
+        + f'如果它之后被两人独立判为实质性问题，你作为推荐人加 {RECOMMEND_POINTS} 分。', quiet=True)
 
 
 def sync_counts(tasks):
@@ -383,7 +388,7 @@ def claim():
                  + '\n'.join(f'- {l}' for l in check) + '\n\n两个人独立判 fail 的结论双方都按该档计分，并进入 Lean 核实。\n\n')
     say(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时。\n\n'
         f'论文：https://arxiv.org/abs/{pid}\n\n{extra}'
-        f'完成后运行 `python3 tools/desk.py submit {pid} result.json` 提交。')
+        f'完成后运行 `python3 tools/desk.py submit {pid} result.json` 提交。', quiet=True)
 
 
 MAX_ATTACHED = 5_000_000
