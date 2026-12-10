@@ -19465,7 +19465,7 @@
   "user": "wanghaoyu-hue",
   "issue": 949,
   "at": "2026-12-10T08:32:21Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "扫查第 1–4 节。核对二阶行列式与积和式、差矩阵、奇数阶递推构造、积和式证明中的常数因子，以及两个合法边界。原文无数值例表。Lemma 3.2 的零单点族、Conjecture 1.6 的最小维数与证明构造的特征边界分别留证。大维数渐近界与期刊版全文未核。Lean 本地检查小见证。",
   "n": 6,
   "fails": 3,
@@ -19514,13 +19514,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Lemma 3.2, singleton zero boundary",
-   "Proof of Theorem 1.5, factorial at the field-characteristic boundary",
-   "Conjecture 1.6, smallest stated dimension"
+  "confirmed": [
+   {
+    "label": "Lemma 3.2, singleton zero boundary",
+    "severity": "轻微"
+   },
+   {
+    "label": "Proof of Theorem 1.5, factorial at the field-characteristic boundary",
+    "severity": "轻微"
+   },
+   {
+    "label": "Conjecture 1.6, smallest stated dimension",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1108.1445",
@@ -19714,7 +19723,57 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1801.03432",
+  "user": "zhangsan706",
+  "issue": 968,
+  "at": "2026-12-10T08:39:49Z",
+  "status": "accepted",
+  "summary": "三条 fail：Lemma 3.2 singleton 边界无统一常数；Theorem 1.5 证明在 p=5,d=6 阶乘因子归零；Conjecture 1.6 在最小维 d=2 即不成立。",
+  "n": 3,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 3.2, singleton zero boundary",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Lemma 3.2 (bridge): A=B={0}, C=F_p^* gives LHS=|A+B||AC|=1 while RHS ~ |A|^{8/5}|B|^{2/5}|C|^{2/5}=(p-1)^{2/5} grows without bound (ratio^5=1/(p-1)^2 -> 0), so no uniform implied constant exists; the proof invoked t:lm2 which explicitly requires B != {0}",
+    "agrees": true
+   },
+   {
+    "label": "Proof of Theorem 1.5, factorial at the field-characteristic boundary",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Theorem 1.5 proof: at p=5, d=6 the factor (d-1)!=5! vanishes mod 5, so Per(M)=(d-1)!(...) collapses the achievable permanent set (family smaller than unscaled); the argument using this factorization fails at the field-characteristic boundary",
+    "agrees": true
+   },
+   {
+    "label": "Conjecture 1.6, smallest stated dimension",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Conjecture 1.6 (g_d(A) >= min{|A|^2,p}) already at smallest stated dimension d=2: p=5, A={-1,+1} yields only 3 distinct permanents {0,2,3} < min(4,5)=4",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Lemma 3.2, singleton zero boundary",
+    "severity": "轻微"
+   },
+   {
+    "label": "Proof of Theorem 1.5, factorial at the field-characteristic boundary",
+    "severity": "轻微"
+   },
+   {
+    "label": "Conjecture 1.6, smallest stated dimension",
+    "severity": "轻微"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 3
  }
 ]
