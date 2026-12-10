@@ -20349,7 +20349,7 @@
   "user": "wanghaoyu-hue",
   "issue": 1003,
   "at": "2026-12-10T08:53:53Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "扫查第 1–5 节与附录 A。复算平方配方系数、同余群、尖点计数、四层递推、最小漏表示数、证明的最大参数和附录样本。Γ(N) 的印刷定义、尖点无向代表计数、表 1 的 cₐ 和 Cₐ 两列关联分别留证。其余局部密度和尖形式范数的解析估计未逐条核验。Lean 检查精确有理数和有限边界。",
   "n": 9,
   "fails": 4,
@@ -20419,14 +20419,26 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Section 2.1, printed definition of Γ(N)",
-   "Lemma 2.2, cusp counts for Γ(N)",
-   "Table 1, c_a column for (1,2,4,53)",
-   "Table 1, Proposition 5.2 bound column for (1,2,4,53)"
+  "confirmed": [
+   {
+    "label": "Section 2.1, printed definition of Γ(N)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 2.2, cusp counts for Γ(N)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Table 1, c_a column for (1,2,4,53)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Table 1, Proposition 5.2 bound column for (1,2,4,53)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1802.00085",
@@ -20506,7 +20518,64 @@
     "severity": "轻微"
    }
   ],
+  "points": 9,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2203.14678",
+  "user": "ZXHYCZX",
+  "issue": 1020,
+  "at": "2026-12-10T09:02:51Z",
+  "status": "accepted",
+  "summary": "发现 3 处错误：Section 2.1 中 Gamma(N) 定义误印为 c==d==0 (mod N)（笔误）；Lemma 2.2 对 N>=3 的尖点数多算了 2 倍（轻微）；Table 1 中 (1,2,4,53) 的 c_a 误印为 1/156600，应为 13/156600（笔误），而对应的 C_a 列 3.284e105 与正确 c_a 一致。",
+  "n": 4,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 2.1, printed definition of Γ(N)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail N=2: printed Gamma(2) is empty (no d satisfies d==1 and d==0 mod 2)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 2.2, cusp counts for Γ(N)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail N=3: actual cusps=4, Lemma 2.2 total=8",
+    "agrees": true
+   },
+   {
+    "label": "Table 1, c_a column for (1,2,4,53)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail a=(1,2,4,53): exact c_a=13/156600, printed=1/156600",
+    "agrees": true
+   },
+   {
+    "label": "Table 1, Proposition 5.2 bound column for (1,2,4,53)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass C_a=3.2837e+105 matches Table 1 3.284e105",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Section 2.1, printed definition of Γ(N)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 2.2, cusp counts for Γ(N)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Table 1, c_a column for (1,2,4,53)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 9
+  "points": 3
  }
 ]
