@@ -22699,7 +22699,7 @@
   "user": "wanghaoyu-hue",
   "issue": 1120,
   "at": "2026-12-10T10:39:39Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "扫查第 1–5 节和附录 Sage。复跑表 1 的小阶全表、Figure 3 的图、Figure 8–9 的两类族、一般 A+tD 换接的专门样本及第 16 页增长率例。归一化换元的符号和 Lemma 2(b) 的孤立点边界另列。未枚举六阶以上的表项，也未视作对整个同谱构造定理的形式化。",
   "n": 7,
   "fails": 2,
@@ -22755,12 +22755,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Proof discussion following Theorem 3, sign in determinant substitution",
-   "Lemma 2(b), isolated vertex in C"
+  "confirmed": [
+   {
+    "label": "Proof discussion following Theorem 3, sign in determinant substitution",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 2(b), isolated vertex in C",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 6,
+  "unconfirmed": []
  },
  {
   "paper": "1507.02137",
@@ -23730,7 +23736,74 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1008.3646",
+  "user": "qyssz",
+  "issue": 1221,
+  "at": "2026-12-10T11:03:31Z",
+  "status": "accepted",
+  "summary": "交叉复核确认两处问题均成立：(1) Theorem 3 之后的行列式代换讨论（第 273–278 行）将 A-D=-L 误作 +L，导致 t=-lambda-1 时的等式 det(A+(-lambda-1)D) = (prod d_i)det(L_norm - lambda*I) 不成立（笔误，改为 t=lambda-1 即可恢复，不影响 L_norm 共谱结论）；(2) Lemma 2(b) 未排除 C 中的孤立顶点，在存在孤立顶点时（如 K_{1,1} U K_1）特征值 0 的特征向量经 b-c 变换后仍对应特征值 0 而非 2-0=2（轻微，不影响主定理 Theorem 1）。其余主定理、算例及 Table 1（n<=5）均通过精确验证。",
+  "n": 6,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Proof discussion following Theorem 3, sign in determinant substitution",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail K_2, lambda=1 (t=-lambda-1=-2): det(A+(-lambda-1)D)=3, while (prod d_i)*det(L_norm-lambda*I)=-1; A-D=-L so det(A+(-lambda-1)D)=(-1)^n*(prod d_i)*det(L_norm+lambda*I) (should use t=lambda-1)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 2(b), isolated vertex in C",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail K_{1,1} U K_1 (k=1): B=[0], C=[1, 2] (isolated v=2 in C), x=e_2 has Lx=0*x (lambda=0), so b-c=-e_2 satisfies L(b-c)=0*(b-c), NOT (2-0)*(b-c)=-2*e_2 (max residual=2.0)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 (Bipartite Subgraph Swapping for Normalized Laplacian)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 1 (both G and H constructions) verified via exact characteristic polynomials on 6 cases",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3 (Biregular Bipartite Subgraph Swapping for A + tD)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3 verified for A+tD (both G and H) on asymmetric (3,3)-biregular pair across 10 cases",
+    "agrees": true
+   },
+   {
+    "label": "Examples 1 & 2 (Fuzzy Balls & Inflated Stars) and Growth Rate Remark (Line 427)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Examples 1-2 (FB & IS) and Remark line 427 (p(21,5)=101, rates 1.19423 vs 1.10409) verified",
+    "agrees": true
+   },
+   {
+    "label": "Table 1 (Cospectral Graph Counts for A, L, Q, L_norm on n <= 5)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Table 1 verified exhaustively for all graphs on n = 1, 2, 3, 4, 5 vertices",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Proof discussion following Theorem 3, sign in determinant substitution",
+    "severity": "笔误"
+   },
+   {
+    "label": "Lemma 2(b), isolated vertex in C",
+    "severity": "轻微"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 6
  }
 ]
