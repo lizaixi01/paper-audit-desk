@@ -2240,8 +2240,16 @@
    "label": "Proposition 6.1",
    "original": "No weighing matrix of order $n$ and weight $9$ has an unbiased mate for $n=10,12,14$.",
    "plain": "weighing matrix of order n and weight k 按原文为 n 阶 (1,-1,0) 矩阵 W 使 W W^T = k I；unbiased 按原文为 (1/sqrt{k}) W1 W2^T 也是 weighing matrix。weight=9 时 sqrt9=3，故 unbiased 写为纯整数形式：存在 weighing matrix U 使 W1 W2^T = 3U（避免实数开方与除法）。Pair9 为存在这样一对矩阵。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "ok",
+     "note": "对照 Proposition 6.1：n=10,12,14 不存在权 9 无偏配对，Pair9 含 IsW9 要求。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2254,8 +2262,16 @@
    "label": "Proposition 6.2",
    "original": "A pair of unbiased weighing matrices of order $13$ and weight $9$ exists. If $n\\le 9$ and $n=11$, then there exists no weighing matrix for order $n$ and weight $9$.",
    "plain": "第二句的 $n\\le9$ 与 n=11 是两个范围（原文 and 为并列情形）。补 1<=n 守卫：0 阶空矩阵在 Lean 中真空满足定义，论文语境中阶为正整数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "ok",
+     "note": "对照 Proposition 6.2：13 阶存在且 1≤n≤9 或 n=11 不存在权 9 称重矩阵，1≤n 排除 0 阶空矩阵。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2268,8 +2284,16 @@
    "label": "Corollary 6.3",
    "original": "The smallest order for which there exists a pair of unbiased weighing matrices of weight $9$ is $13$.",
    "plain": "smallest 写为：13 阶存在一对，且一切 1<=n<13 都不存在（1<=n 守卫同 claim_2）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "ok",
+     "note": "对照 Corollary 6.3：13 为存在权 9 无偏配对的最小正整数阶，1≤n 守卫准确。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2282,8 +2306,16 @@
    "label": "Proposition 6.4",
    "original": "The maximum size of mutually unbiased weighing matrices of order $13$ and weight $9$ is $3$ (W_{max}(13,9)=3).",
    "plain": "最大元素数展开为：存在 card=3 的两两 unbiased 集，且不存在 card=4 的这种集（若有更大集，其子集即给出 card=4 的集，故等价）。不把 Wmax 定义为函数以避开 sup 的 junk 值。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2296,8 +2328,16 @@
    "label": "Proposition 6.5",
    "original": "The maximum size at order $15$ and weight $9$ is $7$ (W_{max}(15,9)=7).",
    "plain": "同 claim_4 的最大数展开：card=7 存在、card=8 不存在。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2310,8 +2350,16 @@
    "label": "Proposition 6.6",
    "original": "The maximum size at order $16$ and weight $9$ is $15$ (W_{max}(16,9)=15).",
    "plain": "同 claim_4 的最大数展开：card=15 存在、card=16 不存在。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2324,8 +2372,16 @@
    "label": "Proposition 6.9",
    "original": "$W_{max}(17,9)\\in\\{5,\\dots,18\\}$ and $W_{max}(18,9)\\in\\{4,\\dots,21\\}$.",
    "plain": "区间结论展开为：下界 card 存在、上界+1 的 card 不存在（子集论证同 claim_4）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2338,8 +2394,16 @@
    "label": "Proposition 6.11",
    "original": "$W_{max}(19,9)\\in\\{6,\\dots,27\\}$.",
    "plain": "同 claim_7 的区间展开：card=6 存在、card=28 不存在。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2352,8 +2416,16 @@
    "label": "Proposition 6.12",
    "original": "$W_{max}(20,9)\\in\\{4,\\dots,34\\}$.",
    "plain": "同 claim_7 的区间展开：card=4 存在、card=35 不存在。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2366,8 +2438,16 @@
    "label": "Proposition 6.13",
    "original": "$W_{max}(21,9)\\in\\{3,\\dots,45\\}$, $W_{max}(22,9)\\in\\{2,\\dots,63\\}$, $W_{max}(23,9)\\in\\{9,\\dots,99\\}$, $W_{max}(24,9)\\in\\{6,\\dots,96\\}$.",
    "plain": "同 claim_7 的区间展开，四个阶各取下界存在与上界+1 不存在。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -2380,8 +2460,16 @@
    "label": "Proposition 4.3 (weight 9 case)",
    "original": "Assume a set of $f$ mutually unbiased weighing matrices of order $n$ and weight $k$ exists. Then $f\\le\\frac{(n-1)(n+4)}6$. If $3k-(n+2)>0$, then $f\\le\\frac{k(n-1)}{3k-(n+2)}$.",
    "plain": "只取 weight k=9 的特化（一般 k 的 unbiased 需实数 sqrt 形式，本轮不写以免改义）：f 为两两 unbiased 集的 card，不等式在有理数中陈述，条件支 3k-(n+2)>0 在 k=9 时为 27-(n+2)>0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1664,
+     "verdict": "problem",
+     "note": "辅助定义 MutUnb9 n S 仅写了 ∀ W₁∈S, ∀ W₂∈S, W₁≠W₂ → Unb9 n W₁ W₂，遗漏了「∀ W∈S, IsW9 n W」（原文第 1 节：Weighing matrices W_1,...,W_f are said to be mutually unbiased）。这导致：① S={0} 对任意 n 真空满足 MutUnb9，使 claim_11 在 n=1,f=1 处成 1≤0 为假；② 向任意合法极大集 S 加入非称重矩阵 3•1 仍满足 MutUnb9（因 (3•1)*Wᵀ = 3•Wᵀ 且 Wᵀ 仍为 IsW9），直接证伪 claim_4/5/6 并使 claim_7–10 偏离原文定义。",
+     "at": "2026-12-10T15:04:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
