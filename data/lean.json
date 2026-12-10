@@ -188,6 +188,68 @@
      "why": "arXiv 页面列出的最新版本仍为 v2，修订说明为补充参考文献；已检查 Springer 的 Math. Ann. 352 (2012), 339–356 公开页面及 Crossref 记录，未发现独立勘误记录或 Crossref relation。期刊公开摘要与 v2 摘要在拟同态结论上有上述实质性措辞差异；全文付费墙不可读，故没有据摘要推断正文修订细节。"
     }
    ]
+  },
+  "A1561": {
+   "id": "A1561",
+   "paper": "1201.6529",
+   "user": "gengmj",
+   "issue": 1561,
+   "at": "2026-12-10T13:19:09Z",
+   "version": "v4",
+   "skipped": [
+    {
+     "label": "Abstract and Introduction: subcritical logarithmic components; supercritical linear giant component and path; uniqueness of the linear component",
+     "why": "这些是关于 G(n,p) 的高概率渐近结论。受限文件不允许导入图论与概率库，Lean 文件也只能含孤立的 Prop 声明，无法忠实定义有限随机图、连通分量、路径及 whp。"
+    },
+    {
+     "label": "Lemma 1, part 1: subcritical Bernoulli interval upper-tail assertion",
+     "why": "需要独立 Bernoulli 随机变量、概率尾界、区间长度及 n 的渐近概率语义；在当前仅允许无导入单条算术 Prop 的约束下无法忠实表达。"
+    },
+    {
+     "label": "Lemma 1, part 2: concentration of the Bernoulli sum around its expectation",
+     "why": "偏差不超过 n^(2/3) 且以高概率成立这一结论本身与方差错误分开，仍需概率分布和渐近概率定义；claim_1 仅登记方差缩放反核查，不冒充完整概率命题。"
+    },
+    {
+     "label": "Theorem 1, part 1: subcritical component size at most 7 ε^(-2) log n whp",
+     "why": "需正式化 G(n,p)、连通分量大小、实数 ε 与对数及高概率极限；这些定义在不导入数学库且不允许辅助声明时无法表示。"
+    },
+    {
+     "label": "Theorem 1, part 2: supercritical path of length at least ε² n / 5 whp",
+     "why": "需随机图模型、路径长度与高概率概率空间定义；仅凭 Lean 核心算术无法保持原结论量词和语义。"
+    },
+    {
+     "label": "Discussion 1: exponential-probability linear path improvement",
+     "why": "结论明确涉及概率至少 1-exp(-c(ε)n) 及随机图路径，超出受限文件允许的形式化词汇。"
+    },
+    {
+     "label": "Discussion 2: sharp ε-dependence, sprinkling path-to-cycle implication, and shrinking ε range",
+     "why": "包含 Θ/O 渐近阶、二阶段随机边、圈长度和 ε(n)≫n^(-1/3)log^(1/3)n 等复合渐近断言，无法由单条无导入算术 Prop 忠实表示。"
+    },
+    {
+     "label": "Discussion 3 and Theorem 2: giant component scale and component of size at least εn/2 whp",
+     "why": "需要随机图连通分量及 whp 语义；正文所述既有 Θ(εn) 量级和本论文下界均在本次形式化限制之外。"
+    },
+    {
+     "label": "Theorem 3: directed path and directed cycle of Θ(ε²n) length whp",
+     "why": "需有向随机图、路径、圈、Θ 渐近阶和概率极限定义，当前 Lean 文件规则不允许加入所需类型或导入。"
+    },
+    {
+     "label": "Theorem 4: random subgraph of a finite graph with minimum degree at least n has a long path whp",
+     "why": "需简单图、度、独立随机删边与路径长度等图论概率定义，不能用当前唯一的核心 Nat 算术条目代替。"
+    },
+    {
+     "label": "Theorem 5: pseudorandom graph random subgraph has a Θ(ε²n) path whp",
+     "why": "需正则图、特征值、o(d) 谱条件、随机子图和高概率结论；无法在禁用导入及辅助定义下准确编码。"
+    },
+    {
+     "label": "Discussion 7 and Theorem 6: Maker path strategy in the biased positional game; cycle obstruction remark",
+     "why": "需形式化 Maker-Breaker 游戏状态、策略、偏置取整、路径和圈；原文的渐近断言不能由可用 Lean 核心语法具体编码。"
+    },
+    {
+     "label": "Discussion 8: deterministic expansion-to-path statement, G(n,c/n) consequence, and percolation application",
+     "why": "涵盖图的顶点集扩张性质、路径长度及随机图/渗流结论，均需要图论或概率定义，受限文件无法忠实表达。"
+    }
+   ]
   }
  },
  "claims": {
@@ -213,6 +275,20 @@
    "label": "Section 5 counterexample mechanism for the cyclic-reduction uniqueness sentence",
    "original": "In any non-abelian group there are distinct conjugate elements of the form ab and ba, since a⁻¹(ab)a = ba for a non-commuting pair a,b.",
    "plain": "只要群裡有一对不交换的元素，把它们按 ab 与 ba 两种顺序相乘，所得元素不同但互为共轭。这是正文循环约化唯一性断言所给反例的群论核心；这里没有声称两者的循环约化性质已在 Lean 中编码。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1561.claim_1": {
+   "id": "A1561.claim_1",
+   "form": "A1561",
+   "paper": "1201.6529",
+   "user": "gengmj",
+   "label": "Lemma 1, proof of part 2: normalized variance bound auditing the standard-deviation estimate",
+   "original": "The sum of N0 independent Bernoulli(p) variables has standard deviation of order n, where N0 = ε n² / 2 and p = (1+ε)/n.",
+   "plain": "论文写标准差与 n 同阶；取 ε=1/10 并令 n 为 20 的正倍数时，精确的二项方差公式给出方差除以 n² 至多为 11/(200n)，随 n 增大趋于零。因此标准差/n 趋于零，原文的标准差估计错误；应为标准差 Θ(√n)。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
