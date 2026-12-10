@@ -15902,7 +15902,119 @@
     "severity": "轻微"
    }
   ],
-  "unconfirmed": [],
-  "points": 3
+  "points": 3,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1603.07007",
+  "user": "zhangsan706",
+  "issue": 765,
+  "at": "2026-12-10T06:58:05Z",
+  "status": "needs_check",
+  "summary": "对 arXiv:1603.07007v1 全文进行显式有限域构造与码字枚举检验，发现2个实质性错误、1个轻微错误及数处表格笔误：Theorem 5 在 q≡3(mod 4) 且 m>=4 为奇数时由于证明第619行高斯和复共轭漏负号，条件恰反过来刻画最大重码字而非最小重码字（在 (3,5) 全部 58564 对非零参数上已验证）；第6节秘密共享不等式 (eqn-sss) 断言对所有 m>=5 成立，但 tilde C_{(2,5,delta_3)} 满足 w_min/w_max = 8/24 = 1/3 <= 1/2；此外第166-167行关于同一陪集内不同设计距离给出相同码的说法不成立，Table 5 与 Table 12 存在 q=1、n=256、n=81 等笔误。其余主定理（Lemmas 1, 3, 7 及 Theorems 2, 4, 6-12）与 Tables 1-4, 6-10 均通过完整计算验证。",
+  "n": 13,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 1 (delta, delta' in same coset)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail (q,m)=(2,4), delta=2,4 in C_1=[1, 2, 4, 8]: C_(2,4,2)=[15,11,3] != C_(2,4,4)=[15,7,5]",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 1 & Theorem 2 (delta_1)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 1 (37 pairs) and Theorem 2 (7 full enumerations) verified",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 3 (lem-2ndcosetleader)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 3 verified across 37 (q,m) pairs",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4 & Tables 1-4 (tilde C_{(q,m,delta_2)})",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4 and Tables 1-4 verified on 9 (q,m) pairs",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5 (thm-minimumwt2)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail (q,m)=(3,5) all 58564 pairs (a,b) with ab!=0: min_wt=153 gives lhs=-1 (21780x), max_wt=171 gives lhs=+1 (17424x)",
+    "agrees": true
+   },
+   {
+    "label": "Table 5 & Table 12 (parameter typos and m=3 entries)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Table 5 has q=1 (true q=2 for [15,6,6]) & n=256 (true n=255); Table 12 has n=81 (true n=80); Tables 11/12 list (3,3) outside m>=4 (true [26,10,9] and [26,11,8] vs formula k=9,10)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 6 & Table 6 (C_{(q,m,delta_2)})",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 6 (6 full enumerations) and all 8 rows of Table 6 verified",
+    "agrees": true
+   },
+   {
+    "label": "Theorems 7, 9, 12 (binary dual minimum distances)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorems 7, 9, and 12 verified across 12 binary BCH dual codes (m=4..7)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 7 (lem-3rdcosetleader)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 7 verified across 23 (q,m) pairs (m>=4)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 8, Tables 7-10 & Examples 1-4 (tilde C_{(q,m,delta_3)})",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 8, Tables 7-10, and Examples 1-4 verified across 4 full enumerations and Table 10 formula check",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 10 (thm-bchccc4)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 10 verified via full enumeration on 5 codes including (2,4),(2,5),(2,6),(3,4),(4,4)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 11 (thm-dim3c)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 11 verified for q in {3,4,5} (dimensions 7 and 8, coset size 1, and full enum for q=3,4)",
+    "agrees": true
+   },
+   {
+    "label": "Section 6 Secret sharing inequality (eqn-sss)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail tilde C_(2,5,delta_3=7): w_min=8, w_max=24, w_min/w_max=8/24=1/3 <= 1/2=(q-1)/q (violates eqn-sss for m=5)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Section 1 (delta, delta' in same coset)",
+   "Theorem 5 (thm-minimumwt2)",
+   "Table 5 & Table 12 (parameter typos and m=3 entries)",
+   "Section 6 Secret sharing inequality (eqn-sss)"
+  ],
+  "points": 1
  }
 ]
