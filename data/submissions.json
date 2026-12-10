@@ -10106,7 +10106,74 @@
     "severity": "轻微"
    }
   ],
-  "unconfirmed": [],
-  "points": 9
+  "points": 9,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1401.3665",
+  "user": "qyssz",
+  "issue": 434,
+  "at": "2026-12-10T03:16:10Z",
+  "status": "needs_check",
+  "summary": "对论文中可在小参数下直接检验的 7 组确定性组合与代数引理进行了精确验证：6 组（Lemmas 5.5/5.9, 5.6, 5.14, 6.3/6.4, 6.5, 6.12）全部通过，仅在 Lemma 6.1(3) 发现一处明显笔误——公式 a = e_i M_I^{-1} e_I - e_i 漏写了矩阵因子 M（导致 1xq 向量与 rxr 矩阵维数不匹配，正确应为 a = e_i M M_I^{-1} e_I - e_i），不影响主定理与证明逻辑。",
+  "n": 7,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma 5.5 & Lemma 5.9 (GJ/W:oct & octj)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemmas 5.5 and 5.9 verified: <O'_j>_Z = <O_j>_Z = N_j for (n,j) in {(4,2),(5,2),(6,2),(6,3)}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5.6 & Remark 5.7 (lem:makeoct & rem:div)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 5.6 and Remark 5.7 verified on (n,q,r,j) in {(5,3,2,2),(6,4,2,2),(7,4,3,2),(8,4,3,3)}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5.14 (decode)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 5.14 (decode) verified for (q,r) in {(3,2),(4,2),(4,3)}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 6.1 (Kprops)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Lemma 6.1(3) formula typo: e_i M_I^{-1} e_I - e_i multiplies 1x3 vector e_i by 2x2 matrix M_I^{-1} (dimension mismatch for q=3>r=2); missing factor M gives valid vector a = e_i M M_I^{-1} e_I - e_i = (6, 2, 6) in Ker",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 6.3 & Lemma 6.4 (absdim & shuffle)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemmas 6.3 and 6.4 verified exhaustively for (q,r,p) in {(3,2,5), (4,2,7)}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 6.5 (exchange)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 6.5 (exchange) construction verified for (q,r,p) in {(3,2,7), (4,2,11)}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 6.12 (lem:linalg)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 6.12 (linear algebra dimension formula) verified on 20 instances over F_3",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Lemma 6.1 (Kprops)"
+  ],
+  "points": 1
  }
 ]
