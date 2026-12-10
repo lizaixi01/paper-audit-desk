@@ -17,7 +17,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 
 ## 审计先驱者
 
-2026-12-10 起审计台只收 Lean（和哥德巴赫台、DeepMind 一样，三家都不收非形式化的结论）。在这之前用 Python 审计、推荐论文的 12 位贡献者，永久获得「审计先驱者」头衔，徽章 [`badges/pioneer.svg`](badges/pioneer.svg)，名单和编号在 `data/badges.json`（`tools/pioneers.py` 只生成一次）。他们的线索分保留不变。
+2026-12-10 起审计台只收 Lean（和哥德巴赫台、DeepMind 一样，三家都不收非形式化的结论）。在这之前交过 Python 审计的 11 位贡献者（作为对 Python 时期工作的补偿；只推荐过论文的不算），永久获得「审计先驱者」头衔，徽章 [`badges/pioneer.svg`](badges/pioneer.svg)，名单和编号在 `data/badges.json`（`tools/pioneers.py` 只生成一次）。他们的线索分保留不变。
 
 ## 怎么运作
 
