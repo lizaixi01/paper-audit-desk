@@ -293,6 +293,48 @@
      "why": "未编号的两个例子（F3 与 F9 上 X^n-1 的显式不可约分解）：F9 以 alpha^2=-1 给出的表示非典范，且 TeX 源码有记号损坏与悬空引用（如 Lemmas 2.4(a)(b)），不作 claim。"
     }
    ]
+  },
+  "A1636": {
+   "id": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "issue": 1636,
+   "at": "2026-12-10T14:03:47Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 1.2",
+     "why": "假设以 probability（n 与 n+2 同为素数的概率界 C/log^2 n）表述：未给概率空间、C 与 n 的量词范围，论文第8节自承为 Cramer 模型启发式。无法无发明地写成闭命题。"
+    },
+    {
+     "label": "Conjecture 1",
+     "why": "There are no prime v-palindromes 是未证明的猜想（由计算机启发提出），非已证结论。"
+    },
+    {
+     "label": "Lemma 3.1",
+     "why": "条目依赖第3节全局段落设定（p 为 m+1 位 prime v-palindrome、m>=4、r(p)>p、r(p)=f q^beta 且 q 为最大素因子）而未在条目内重述；且 (iii) 的 L(p-q-beta) 在自然数截断减下会变弱，需要整数版长度记号。展开方式无把握，放入 skipped。"
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "依赖第3节全局设定（未在条目内重述），beta 与实数 log 的比较和前提链未闭合，放入 skipped。"
+    },
+    {
+     "label": "Lemma 3.3",
+     "why": "依赖第3节全局设定；结论中的 p-q-beta、p-q-iota(beta) 涉及整数减法与自然数截断的区分，未敢改义，放入 skipped。"
+    },
+    {
+     "label": "Lemma 3.4",
+     "why": "依赖第3节全局设定；(i)(ii) 的 Iverson 指数含 L(f)、L(q^beta) 本身，(v)-(vii) 右端非负依赖前提链推得的界，逐项展开无把握，放入 skipped。"
+    },
+    {
+     "label": "Remarks 1-2 (Section 8)",
+     "why": "启发式散文与期望值论述，无闭合命题。"
+    },
+    {
+     "label": "Definition 2.3 (digit function a_i(n))",
+     "why": "a_i(n) 只在 i<L(n) 时有定义，且仅在被 skipped 的第3节引理中用到；其位数部分 L(n) 已由 decLen 表达，不单列。"
+    }
+   ]
   }
  },
  "claims": {
@@ -766,6 +808,146 @@
    "label": "Lemma 2.7",
    "original": "Let $m$ and $n$ be positive integers, and let $a\\in\\mathbb{F}_q^*$ be of order $M$ in the group $\\mathbb{F}_q^*$. Then $X^m-a$ divides $X^n-1$ if and only if $mM$ divides $n$.",
    "plain": "a in Fq* 用有限域 K 的乘法群单位 u 表示，M 写为 orderOf u，X^m-a 写为 X^m - C(u.val)。m,n>=1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_1": {
+   "id": "A1636.claim_1",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Theorem 1.1",
+   "original": "The prime $v$-palindromes are precisely the primes of the form $5\\cdot10^m-1=4\\underbrace{9\\cdots9}_m$ for some integer $m\\ge4$, such that $5\\cdot10^m-3=4\\underbrace{9\\cdots9}_{m-1}7$ is also prime.",
+   "plain": "v-palindrome（base 10）按 Definition 1.4 展开：10 不整除 n、n 不等于其十进制数字反转 r(n)、且 v(n)=v(r(n))。辅助定义：decLen n 为十进制位数（Nat.digits 10 n 的长度），revB 为数字列表反转后以 ofDigits 读回，vFun 按公式 (1.10) 对 n.factorization.support 求和（项为 p + iota(alpha)，iota(alpha)=alpha 若 alpha>1 否则 0）；论文 v 取值在整数中，本形式化用自然数求和，其值恒非负，读法一致。右端用算术形式 5*10^m-1 与 5*10^m-3（原文数字串是同一批数字的记号展开），m>=4。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_2": {
+   "id": "A1636.claim_2",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.1",
+   "original": "Let $0\\le m\\le n$. Then $L(m)\\le L(n)$.",
+   "plain": "L(m) 为十进制位数 decLen；m=0 时按论文 Definition 2.3 的约定 L(0)=0，本定义在 0 处给 0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_3": {
+   "id": "A1636.claim_3",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.2",
+   "original": "Let $n,\\ell\\ge1$. $L(n)=\\ell \\iff 10^{\\ell-1}\\le n<10^\\ell$.",
+   "plain": "n,ell>=1 守卫保留；ell-1 在该守卫下为真实减法。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_4": {
+   "id": "A1636.claim_4",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.3",
+   "original": "$m,n\\ge1 \\Rightarrow L(mn)=L(m)+L(n)-[mn<10^{L(m)+L(n)-1}]$; particularly $L(m)+L(n)-1\\le L(mn)\\le L(m)+L(n)$.",
+   "plain": "方括号 Iverson 取 if 条件 then 1 else 0。m,n>=1 使两个自然数减法（总位数减指示项、指数中的和减 1）都不是截断减法。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_5": {
+   "id": "A1636.claim_5",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.4",
+   "original": "$n_1,\\dots,n_k\\ge1 \\Rightarrow L(\\prod n_i)\\ge\\sum L(n_i)-(k-1)$.",
+   "plain": "采用的读法：下标族取有限非空 Finset（card>=1）量化，n_i>=1。原文未写明 k 的范围；空族时整数右端 sum-(k-1)=1，而自然数 card-1 会截断为 0 而变弱，故以非空族读之并在命题中明示。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_6": {
+   "id": "A1636.claim_6",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.5",
+   "original": "$x_1,\\dots,x_k\\ge2$（实数）$\\Rightarrow\\sum x_i\\le\\prod x_i$.",
+   "plain": "实数族取任意有限 Finset 量化；空族时两边为 0<=1、单元素时取等号，均与原文在 k=0,1 的平凡情形一致，故不加 card 守卫。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_7": {
+   "id": "A1636.claim_7",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.6",
+   "original": "$p$ prime, $\\alpha\\ge0$: (i) $\\alpha\\in\\{0,1\\}\\Rightarrow v(p^\\alpha)\\le p^\\alpha\\le p+\\alpha$; (ii) $\\alpha>1\\Rightarrow v(p^\\alpha)=p+\\alpha\\le p^\\alpha$.",
+   "plain": "alpha=0 支用到 v(1)=0：按 v 的加性定义与公式 (1.10)，1 的空因子分解给出 0，本形式化中 vFun 1 为空和亦为 0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_8": {
+   "id": "A1636.claim_8",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.7",
+   "original": "$n\\ge1\\Rightarrow v(n)\\le n \\wedge L(v(n))\\le L(n)$.",
+   "plain": "论文 v 取值整数、L 定义在自然数上，L(v(n)) 隐含 v(n)>=0；本形式化 vFun 为自然数求和（值非负），以 decLen (vFun n) 对应之。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_9": {
+   "id": "A1636.claim_9",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.8(a)",
+   "original": "$x>-1$（实数）$\\Rightarrow\\log_2(10^{x+1}-1)<(x+1)\\log_2 10$.",
+   "plain": "log_2 用 Real.logb 2，实数幂用实数 rpow。x>-1 守卫保证被对数数在对数定义域内。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1636.claim_10": {
+   "id": "A1636.claim_10",
+   "form": "A1636",
+   "paper": "2307.00770",
+   "user": "ff66ccff",
+   "label": "Lemma 2.8(b)",
+   "original": "$n\\ge2$（整数）$\\Rightarrow(n+1)\\log_2 10<10^{n-1}$.",
+   "plain": "整数 n>=2 量化为自然数 n>=2 后强制到实数，指数用 (n:Real)-1 的 rpow。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
