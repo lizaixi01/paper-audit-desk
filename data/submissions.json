@@ -22576,7 +22576,7 @@
   "user": "ff66ccff",
   "issue": 1117,
   "at": "2026-12-10T10:38:25Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Six exact finite checks pass: H_1(s) nu=s-1 and delta_d formula (10 cases), H_0 parity obstruction with same-parity calibrations, Corollary 4152 five coefficients, Samuels Q_t construction identity (8 cases), Proposition l94 plus Remark r21 grids (0.277/0.217 endpoints, next grid point and x=0.3 fail as printed), and Phi for the equal / 1/r-support / ones storage allocations. Two failures are both 笔误 in secondary statements: the exact F^T(2,n) threshold is T>=(2n+1)/5, not 2n/5<=T (n=10,T=4: 28<",
   "n": 8,
   "fails": 2,
@@ -22639,12 +22639,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Storage F^T(2,n) threshold 2n/5, lines 954-956",
-   "Concluding Remarks restatement with binom{n}{k}, lines 973-980 (cf. Theorem rel)"
+  "confirmed": [
+   {
+    "label": "Storage F^T(2,n) threshold 2n/5, lines 954-956",
+    "severity": "笔误"
+   },
+   {
+    "label": "Concluding Remarks restatement with binom{n}{k}, lines 973-980 (cf. Theorem rel)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1909.08285",
@@ -24723,5 +24729,65 @@
    "PDF 第 4 页，图 1 与引理 3"
   ],
   "points": 1
+ },
+ {
+  "paper": "1107.1219",
+  "user": "qyssz",
+  "issue": 1427,
+  "at": "2026-12-10T11:40:55Z",
+  "status": "accepted",
+  "summary": "论文 arXiv:1107.1219 (v2) 的核心定理与证明未发现实质性错误；2 项交叉复核目标均确认存在非实质性问题：(1) Section 5（lines 954-956）关于 max{binom(2T,2), binom(n,2)-binom(n-T,2)} 在 (2/5)n ≤ T ≤ (1/2)n 取第一项的精确表述在边界 T = 2n/5 处不成立（精确阈值应为 T > 2n/5，渐近结论不受影响，属轻微边界错误）；(2) Concluding Remarks（line 976）复述 Theorem 1.1 时将 binom(n-d,k-d) 误写为 binom(n,k)（属明显笔误）。",
+  "n": 5,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Storage F^T(2,n) threshold 2n/5, lines 954-956",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail exact boundary T=2n/5 fails for all (n,T)=(5m,2m): first counterexample n=5, T=2 has C(2T,2)=6 < C(n,2)-C(n-T,2)=7 (holds for all integer T>2n/5 and asymptotically)",
+    "agrees": true
+   },
+   {
+    "label": "Concluding Remarks restatement with binom{n}{k}, lines 973-980 (cf. Theorem rel)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail k=3, d=1, n=9: max possible d-degree is C(n-d,k-d)=28, whereas line 976 gives >= (1/2)C(n,k)=42 (typo C(n,k) for C(n-d,k-d))",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 2.1 and Remark 2.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 2.1 and Remark 2.1 verified on all tested instances",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 1.1 and d >= k/2 threshold (line 235)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 1.1 and d>=k/2 threshold verified",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 1.1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Proposition 1.1 verified: f_0^2(2,5)=5 (exact enumeration of 1024 graphs) and d=k-1 cases",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Storage F^T(2,n) threshold 2n/5, lines 954-956",
+    "severity": "笔误"
+   },
+   {
+    "label": "Concluding Remarks restatement with binom{n}{k}, lines 973-980 (cf. Theorem rel)",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 3
  }
 ]
