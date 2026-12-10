@@ -1309,8 +1309,16 @@
    "label": "Theorem 1.1",
    "original": "The prime $v$-palindromes are precisely the primes of the form $5\\cdot10^m-1=4\\underbrace{9\\cdots9}_m$ for some integer $m\\ge4$, such that $5\\cdot10^m-3=4\\underbrace{9\\cdots9}_{m-1}7$ is also prime.",
    "plain": "v-palindrome（base 10）按 Definition 1.4 展开：10 不整除 n、n 不等于其十进制数字反转 r(n)、且 v(n)=v(r(n))。辅助定义：decLen n 为十进制位数（Nat.digits 10 n 的长度），revB 为数字列表反转后以 ofDigits 读回，vFun 按公式 (1.10) 对 n.factorization.support 求和（项为 p + iota(alpha)，iota(alpha)=alpha 若 alpha>1 否则 0）；论文 v 取值在整数中，本形式化用自然数求和，其值恒非负，读法一致。右端用算术形式 5*10^m-1 与 5*10^m-3（原文数字串是同一批数字的记号展开），m>=4。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "problem",
+     "note": "2307.00770v1 Theorem 1.1 原文为「The prime v-palindromes are precisely the primes of the form 5*10^m-1 ... such that 5*10^m-3 is also prime」。形式化等价号右端只写了 ∃ m ≥ 4, p = 5*10^m-1 ∧ Nat.Prime (5*10^m-3)，漏掉了 Nat.Prime p！反例：m=15 时 5*10^15-3 = 4999999999999997 为素数，但 p = 5*10^15-1 = 17737 * 281896600327 为合数，导致左假右真使 claim_1 变成假命题。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1323,8 +1331,16 @@
    "label": "Lemma 2.1",
    "original": "Let $0\\le m\\le n$. Then $L(m)\\le L(n)$.",
    "plain": "L(m) 为十进制位数 decLen；m=0 时按论文 Definition 2.3 的约定 L(0)=0，本定义在 0 处给 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.1：decLen 单调性与 L(0)=0 约定一致。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1337,8 +1353,16 @@
    "label": "Lemma 2.2",
    "original": "Let $n,\\ell\\ge1$. $L(n)=\\ell \\iff 10^{\\ell-1}\\le n<10^\\ell$.",
    "plain": "n,ell>=1 守卫保留；ell-1 在该守卫下为真实减法。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.2：n,ℓ≥1 守卫下十进制位数刻画准确。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1351,8 +1375,16 @@
    "label": "Lemma 2.3",
    "original": "$m,n\\ge1 \\Rightarrow L(mn)=L(m)+L(n)-[mn<10^{L(m)+L(n)-1}]$; particularly $L(m)+L(n)-1\\le L(mn)\\le L(m)+L(n)$.",
    "plain": "方括号 Iverson 取 if 条件 then 1 else 0。m,n>=1 使两个自然数减法（总位数减指示项、指数中的和减 1）都不是截断减法。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.3：m,n≥1 下 Iverson 项及上下界均无 Nat 截断。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1365,8 +1397,16 @@
    "label": "Lemma 2.4",
    "original": "$n_1,\\dots,n_k\\ge1 \\Rightarrow L(\\prod n_i)\\ge\\sum L(n_i)-(k-1)$.",
    "plain": "采用的读法：下标族取有限非空 Finset（card>=1）量化，n_i>=1。原文未写明 k 的范围；空族时整数右端 sum-(k-1)=1，而自然数 card-1 会截断为 0 而变弱，故以非空族读之并在命题中明示。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.4：1≤s.card 非空有限指标族及 n_i≥1 守卫下长度下界准确。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1379,8 +1419,16 @@
    "label": "Lemma 2.5",
    "original": "$x_1,\\dots,x_k\\ge2$（实数）$\\Rightarrow\\sum x_i\\le\\prod x_i$.",
    "plain": "实数族取任意有限 Finset 量化；空族时两边为 0<=1、单元素时取等号，均与原文在 k=0,1 的平凡情形一致，故不加 card 守卫。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.5：x_i≥2 实数有限和不超过积，与原文一致。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1393,8 +1441,16 @@
    "label": "Lemma 2.6",
    "original": "$p$ prime, $\\alpha\\ge0$: (i) $\\alpha\\in\\{0,1\\}\\Rightarrow v(p^\\alpha)\\le p^\\alpha\\le p+\\alpha$; (ii) $\\alpha>1\\Rightarrow v(p^\\alpha)=p+\\alpha\\le p^\\alpha$.",
    "plain": "alpha=0 支用到 v(1)=0：按 v 的加性定义与公式 (1.10)，1 的空因子分解给出 0，本形式化中 vFun 1 为空和亦为 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.6：素数幂 p^α 的 vFun 估值及两分支不等式一致。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1407,8 +1463,16 @@
    "label": "Lemma 2.7",
    "original": "$n\\ge1\\Rightarrow v(n)\\le n \\wedge L(v(n))\\le L(n)$.",
    "plain": "论文 v 取值整数、L 定义在自然数上，L(v(n)) 隐含 v(n)>=0；本形式化 vFun 为自然数求和（值非负），以 decLen (vFun n) 对应之。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.7：n≥1 时 vFun n ≤ n 且 decLen (vFun n) ≤ decLen n。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1421,8 +1485,16 @@
    "label": "Lemma 2.8(a)",
    "original": "$x>-1$（实数）$\\Rightarrow\\log_2(10^{x+1}-1)<(x+1)\\log_2 10$.",
    "plain": "log_2 用 Real.logb 2，实数幂用实数 rpow。x>-1 守卫保证被对数数在对数定义域内。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.8(a)：x>-1 时 logb 2 (10^(x+1)-1) < (x+1)*logb 2 10，无定义域 junk。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1435,8 +1507,16 @@
    "label": "Lemma 2.8(b)",
    "original": "$n\\ge2$（整数）$\\Rightarrow(n+1)\\log_2 10<10^{n-1}$.",
    "plain": "整数 n>=2 量化为自然数 n>=2 后强制到实数，指数用 (n:Real)-1 的 rpow。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1660,
+     "verdict": "ok",
+     "note": "对照 Lemma 2.8(b)：n≥2 时 ((n:ℝ)+1)*logb 2 10 < 10^((n:ℝ)-1)，与原文一致。",
+     "at": "2026-12-10T15:04:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
