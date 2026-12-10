@@ -25199,7 +25199,7 @@
   "user": "wanghaoyu-hue",
   "issue": 1443,
   "at": "2026-12-10T12:06:28Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Theorem 1.1 的印出式在 Δ=1、H=2K₂ 时给上界 4，但精确普通 Ramsey 数是 5。Lemma 3.3 的 Claim 3 把 β′ 的上界视作等号，倒数估计的中间一步有误。对照正确下界后，抽查的末端估算成立。",
   "n": 6,
   "fails": 2,
@@ -25248,12 +25248,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "PDF 第 2、8 页，Theorem 1.1 的 Δ=1",
-   "PDF 第 11、14–15 页，Lemma 3.3 的 Claim 3"
+  "confirmed": [
+   {
+    "label": "PDF 第 2、8 页，Theorem 1.1 的 Δ=1",
+    "severity": "笔误"
+   },
+   {
+    "label": "PDF 第 11、14–15 页，Lemma 3.3 的 Claim 3",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 2,
+  "unconfirmed": []
  },
  {
   "paper": "1102.4226",
@@ -25536,5 +25542,51 @@
    "Section 1.2 Example for i(C_4^{a,b}, t) (line 275)"
   ],
   "points": 1
+ },
+ {
+  "paper": "1002.0045",
+  "user": "qyssz",
+  "issue": 1459,
+  "at": "2026-12-10T12:24:59Z",
+  "status": "accepted",
+  "summary": "论文 arXiv:1002.0045 (v1) 的核心结论（Δ ≥ 2 时）未发现实质性错误；2 项交叉复核目标均确认存在非实质性问题：(1) Theorem 1.1 遗漏 Δ ≥ 2 条件，导致 Δ = 1 时 2^{c Δ log Δ} n = n 对 H = 2 K_2（r(2 K_2) ≥ 5 > 4）失效（轻微）；(2) Lemma 3.3 的 Claim 3 证明（line 1121）将上界 β' ≤ 2^{-9} n^{-1} 误作等式用于分母 β'^{-1}，但利用真实下界 β' ≥ 2^{-11} n^{-1} 不等式链对 n ≥ 2 仍成立（笔误）。",
+  "n": 3,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "PDF 第 2、8 页，Theorem 1.1 的 Δ=1",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail H=2K_2 (n=4, Delta=1): explicit 2-coloring of K_4 avoids monochromatic 2K_2, so r(2K_2)>=5 > 2^(c*1*log(1))*4=4 for all c",
+    "agrees": true
+   },
+   {
+    "label": "PDF 第 11、14–15 页，Lemma 3.3 的 Claim 3",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Claim 3 proof line 1121 at n=3: true beta'=2n*beta=1/4608 != claimed 2^(-9)*n^(-1)=1/1536 (upper bound used in denominator beta'^(-1); inequality chain still holds for n>=2 using beta'>=2^(-11)n^(-1))",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 2.6 constant calculation (lines 569-582)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 2.6 constant inequalities (lines 569-582) verified for Delta=2..20",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "PDF 第 2、8 页，Theorem 1.1 的 Δ=1",
+    "severity": "笔误"
+   },
+   {
+    "label": "PDF 第 11、14–15 页，Lemma 3.3 的 Claim 3",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 2
  }
 ]
