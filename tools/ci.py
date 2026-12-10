@@ -388,6 +388,14 @@ def claim():
 
 MAX_ATTACHED = 5_000_000
 ATTACHMENT = re.compile(r'https://github\.com/user-attachments/files/\d+/[^\s)\]]+')
+LEAN_ATTACHMENT = ('.lean', '.lean.txt', '.lean.json')
+
+
+def is_lean_attachment(url):
+    """GitHub 不收 .lean 后缀的附件，Lean 文件改名成 x.lean.txt 或 x.lean.json 再拖进 issue。"""
+    return url.lower().endswith(LEAN_ATTACHMENT)
+
+
 GIST = re.compile(r'https://gist\.github\.com/([A-Za-z0-9-]+)/([0-9a-f]{20,})')
 
 
@@ -403,14 +411,17 @@ def _fetch_text(url):
 def submission_text(body, user, fetch=_fetch_text):
     """提交的 JSON 文本。GitHub issue 正文最多 65536 字，放不下时可以：
     把 .json 文件拖进 issue 作附件，或放进自己的 Gist，正文里只留链接。"""
+    # 附件优先：网页模板里的示例代码块没删时，也以拖进来的文件为准。
+    # Lean 文件的附件（.lean.txt / .lean.json）不是 JSON，跳过。
+    atts = [u for u in ATTACHMENT.findall(body) if not is_lean_attachment(u)]
+    good = [u for u in atts if u.lower().endswith(('.json', '.txt'))]
+    if good:
+        return fetch(good[0])
     m = re.search(r'```json\s*\n(.*?)\n```', body, re.S)
     if m:
         return m.group(1)
-    a = ATTACHMENT.search(body)
-    if a:
-        if not a.group(0).lower().endswith(('.json', '.txt')):
-            raise ValueError('附件要是 .json 或 .txt 文件')
-        return fetch(a.group(0))
+    if atts:
+        raise ValueError('附件要是 .json 或 .txt 文件')
     g = GIST.search(body)
     if g:
         if g.group(1).lower() != (user or '').lower():

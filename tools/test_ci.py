@@ -165,6 +165,15 @@ class BigSubmission(unittest.TestCase):
         self.assertEqual(urls, ['https://github.com/user-attachments/files/123/r.json',
                                 'https://api.github.com/gists/0123456789abcdef0123', 'RAW'])
 
+    def test_attachment_beats_template_block_and_skips_lean_files(self):
+        """网页模板的示例代码块没删、同时拖了 .lean.txt 和 .json 附件：取 .json 附件。"""
+        body = ('[claims.lean.json](https://github.com/user-attachments/files/9/claims.lean.json)\n'
+                '[m.json](https://github.com/user-attachments/files/8/m.json)\n'
+                '```json\n{"claims": []}\n```\n')
+        urls = []
+        ci.extract(body, 'u', lambda u: urls.append(u) or self.J)
+        self.assertEqual(urls, ['https://github.com/user-attachments/files/8/m.json'])
+
     def test_rejects_other_peoples_gist_and_wrong_types(self):
         with self.assertRaisesRegex(ValueError, '自己的账号'):
             ci.extract('https://gist.github.com/bob/0123456789abcdef0123', 'alice', lambda u: self.J)

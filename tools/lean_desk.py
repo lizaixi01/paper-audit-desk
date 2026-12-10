@@ -58,14 +58,15 @@ def state():
 
 
 def lean_text(body, user, fetch=None):
-    """提交里的 Lean 文件：```lean 代码块；放不下时用 .lean 附件或自己 Gist 里的 .lean 文件。"""
+    """提交里的 Lean 文件：```lean 代码块；放不下时用附件或自己 Gist 里的 .lean 文件。
+    GitHub 不收 .lean 附件，要改名成 x.lean.txt 或 x.lean.json；有这样的附件时以附件为准。"""
+    fetch = fetch or ci._fetch_text
+    a = [u for u in ci.ATTACHMENT.findall(body) if ci.is_lean_attachment(u)]
+    if a:
+        return fetch(a[0])
     m = re.search(r'```lean4?\s*\n(.*?)\n```', body, re.S)
     if m:
         return m.group(1)
-    fetch = fetch or ci._fetch_text
-    a = re.search(r'https://github\.com/user-attachments/files/\d+/[^\s)\]"\'<>]+\.(?:lean|txt)', body)
-    if a:
-        return fetch(a.group(0))
     g = ci.GIST.search(body)
     if g:
         if g.group(1).lower() != (user or '').lower():
@@ -75,7 +76,7 @@ def lean_text(body, user, fetch=None):
         if files:
             f = files[0]
             return fetch(f['raw_url']) if f.get('truncated') or not f.get('content') else f['content']
-    raise ValueError('提交里没有 ```lean 代码块，也没有 .lean 附件或 Gist')
+    raise ValueError('提交里没有 ```lean 代码块，也没有 .lean.txt / .lean.json 附件或 Gist')
 
 
 def form_meta(body, user):
