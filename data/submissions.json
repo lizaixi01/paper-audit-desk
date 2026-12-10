@@ -9291,5 +9291,83 @@
   ],
   "waiting": [],
   "points": 6
+ },
+ {
+  "paper": "1108.3887",
+  "user": "ff66ccff",
+  "issue": 410,
+  "at": "2026-12-10T02:41:27Z",
+  "status": "needs_check",
+  "summary": "审计8条可计算结论（gcd=1常重、gcd=2双重、gcd=3公式与例、半本原定理、gcd=4定理、素数幂长定理、整除性(iii)/界定理、二次剩余例）：pass 3（thm-2wt0、thm-2wt1、thm-semipri，含论文自身例子校准全合）；fail 5：thm-2wt1111例N=18重量27>码长19（笔误，公式与枚举为18）；thm-ccc4的p=3 mod4分支漏sm/2偶条件（轻微，q=3,m=6,N=4枚举{108:182,126:546}≠印刷{117:546,135:182}）；thm-nwt0第二分支公式漏(q-1)^w因子（笔误，字面系数和8≠码字数64，补因子后与枚举及论文例一致）；thm-wdivisibility(iii)的外floor与thm-bounds的内ceil/floor错位（轻微，GF(16)的eta=-3使8/3>2，q=4,m=4,N=3重量64落在印刷界[66,63]之外）；thm-quadra两例系数和50/122≠2^42/3^55（轻微，系数缺(r-1)/N因子）。脚本均为标准库自包含有限域暴力枚举/精确算术，每条<0.2秒",
+  "n": 8,
+  "fails": 5,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem thm-2wt0 (gcd=1 case, lines 666-674)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem thm-2wt0 constant-weight formula holds in all 3 cases (q=7,4,8)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem thm-2wt1 (gcd=2 case, lines 740-748) and its three examples (lines 770-790)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem thm-2wt1 formula holds in all 5 cases incl. 3 paper examples",
+    "agrees": true
+   },
+   {
+    "label": "Theorem thm-2wt1111 (gcd=3, p=1 mod 3, lines 801-815), example N=18 (lines 854-857)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail paper example q=7,m=3,N=18 prints weight 27 > length 19; brute and formula give weight 18",
+    "agrees": true
+   },
+   {
+    "label": "Theorem thm-semipri (semi-primitive case, lines 1042-1063) and remark example (lines 1085-1089)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem thm-semipri formula holds in all 5 cases (case a and case b)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem thm-ccc4 (gcd=4 case, lines 919-936), p=3 mod 4 branch",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Theorem thm-ccc4 p=3 mod4 branch misses sm/2 parity: q=3,m=6,N=4 brute {108:182,126:546} vs printed {117:546,135:182}",
+    "agrees": true
+   },
+   {
+    "label": "Theorem thm-nwt0 (n a prime power, lines 1009-1028), second case j>ell-d",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Theorem thm-nwt0 second-branch formula as printed lacks (q-1)^w factor: analogue brute 1+9x^3+27x^6+27x^9 vs literal 1+3x^3+3x^6+x^9",
+    "agrees": true
+   },
+   {
+    "label": "Theorem thm-wdivisibility (iii) (lines 599-608) and Theorem thm-bounds (lines 1135-1149)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail floor/ceil granularity wrong: GF(16) eta=-3 gives |eta+1/3|=8/3 > printed floor bound 2; q=4,m=4,N=3 weight 64 outside printed bounds [66,63]",
+    "agrees": true
+   },
+   {
+    "label": "Examples after Theorem thm-quadra (lines 995-1003)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail quadratic-residue examples as printed sum to 50 (q=2) and 122 (q=3), not 2^42 and 3^55; coefficients miss factor (r-1)/N",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Theorem thm-2wt1111 (gcd=3, p=1 mod 3, lines 801-815), example N=18 (lines 854-857)",
+   "Theorem thm-ccc4 (gcd=4 case, lines 919-936), p=3 mod 4 branch",
+   "Theorem thm-nwt0 (n a prime power, lines 1009-1028), second case j>ell-d",
+   "Theorem thm-wdivisibility (iii) (lines 599-608) and Theorem thm-bounds (lines 1135-1149)",
+   "Examples after Theorem thm-quadra (lines 995-1003)"
+  ],
+  "points": 1
  }
 ]
