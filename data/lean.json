@@ -1529,8 +1529,16 @@
    "label": "Theorem 1.1",
    "original": "For any small $\\varepsilon>0$, for all odd integer $s$ sufficiently large with respect to $\\varepsilon$, there are at least $(c_0-\\varepsilon)\\frac{s^{1/2}}{\\log^{1/2}s}$ many irrational numbers among $\\{\\zeta(3),\\zeta(5),\\zeta(7),\\cdots,\\zeta(s)\\}$, where $c_0=\\sqrt{\\frac{4\\zeta(2)\\zeta(3)}{\\zeta(6)}\\left(1-\\log\\frac{\\sqrt{4e^{2}+1}-1}{2}\\right)}$.",
    "plain": "zeta(k) 取实数级数 tsum_m (m+1)^{-k}（内联写法；命题中只用 k=2,3,6 与奇数 k>=3，均收敛，避开 Mathlib riemannZeta 在 1 处的 junk 赋值）。采用的读法：small epsilon 与 sufficiently large 写为 对任意 eps>0 存在 N 使所有 odd s>=N 成立（eps>=c0 时右端非正，不等式平凡，故不另加 eps<c0）；at least many 按指标计数，即集合 {i : 3<=i<=s, i odd, zeta(i) irrational} 的 Nat.card 转实数（不用值集合的像以免碰撞塌缩）。log 为自然对数、sqrt 为 Real.sqrt；s>=N 且 odd 在证明中取 N>=3 后 log s>0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1661,
+     "verdict": "ok",
+     "note": "对照 Theorem 1.1：c0 常数、指标计数集合 {3≤i≤s, i odd, Irrational ζ(i)} 与 ε-N 量词准确。",
+     "at": "2026-12-10T15:04:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1543,8 +1551,16 @@
    "label": "Proposition 2.2(1)",
    "original": "$|\\mathcal\\Psi_B|=\\left(\\frac{\\zeta(2)\\zeta(3)}{\\zeta(6)}+o_{B\\to+\\infty}(1)\\right)B$, where $\\mathcal\\Psi_B=\\{b\\in\\mathbb{N}\\mid\\varphi(b)\\leqslant B\\}$.",
    "plain": "o(1) 不写裸符号，等价写为比值 (Nat.card Psi_B : Real)/B 随 B 趋于无穷时 Tendsto 到 zeta2*zeta3/zeta6。Psi_B 为 Definition 2.1 的集合（辅助定义 psiSet），varphi 为 Nat.totient，zeta 同 claim_1 的实数级数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1661,
+     "verdict": "ok",
+     "note": "对照 Proposition 2.2(1)：Tendsto 比值等价于 (ζ(2)ζ(3)/ζ(6) + o(1))B，避开 zeta(1) junk。",
+     "at": "2026-12-10T15:04:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1557,8 +1573,16 @@
    "label": "Proposition 2.2(2)",
    "original": "For all $b\\in\\mathcal\\Psi_B$, $\\{\\frac1b,\\frac2b,\\cdots,\\frac bb\\}\\subset\\mathcal F_B$, where $\\mathcal F_B=\\{\\frac ab\\in\\mathbb{Q}\\mid b\\in\\mathcal\\Psi_B,1\\leqslant a\\leqslant b,\\gcd(a,b)=1\\}$.",
    "plain": "对 b>=1（totient 条件隐含）与 1<=k<=b，k/b 作为有理数属于 F_B（辅助定义 fSet；约分后表示属于 F_B 是命题内容本身）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1661,
+     "verdict": "ok",
+     "note": "对照 Proposition 2.2(2)：b∈Ψ_B 且 1≤k≤b 时 k/b ∈ F_B，无除零问题。",
+     "at": "2026-12-10T15:04:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1571,8 +1595,16 @@
    "label": "Proposition 2.2(3)",
    "original": "When $B$ is larger than some absolute constant, $|\\mathcal F_B|\\leqslant B^2$.",
    "plain": "大于某绝对常数写为存在 B0 使一切 B>=B0 成立；|F_B| 为 Nat.card 转实数，B^2 为实数平方。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1661,
+     "verdict": "ok",
+     "note": "对照 Proposition 2.2(3)：存在绝对常数 B0 使 ∀ B≥B0, |F_B|≤B^2，与原文一致。",
+     "at": "2026-12-10T15:04:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -1585,8 +1617,16 @@
    "label": "Proposition 4.2(1)",
    "original": "(1) There exists a unique $x_0\\in(0,+\\infty)$ such that $f(x_0)=1$, $f>1$ on $(0,x_0)$, $f<1$ on $(x_0,+\\infty)$, and $x_0<\\frac{r(r+1)|\\mathcal F_B|}{s+1-(2r+1)|\\mathcal F_B|}$, where $f(X)=\\left(\\frac{X+2r+1}{X}\\right)^{|\\mathcal F_B|}\\left(\\frac{X+r}{X+r+1}\\right)^{s+1}$ for fixed $r\\in\\mathbb{Q}_+$.",
    "plain": "参数化读法：|F_B| 抽象为自然数参数 m，r 为正有理数，s 为自然数；命题里显式补假设 0 < (s+1)-(2r+1)m（实数意义），该假设在论文中由恒设 s>=10(2r+1)B^2 与 Proposition 2.2(3) 给出，分母非正时原结论不可能。f 内联写出（在 X=0 处有除法 junk），故函数值条件均带 x>0 守卫。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1661,
+     "verdict": "problem",
+     "note": "Proposition 4.2(1) 参数化时漏了 1 ≤ m（原文中 m = |F_B| ≥ 1）。取 r=1, s=0, m=0 时前提 0 < 1 - 3*0 成立，但结论要求 0 < x₀ 且 x₀ < 0（矛盾，且 ((x+3)/x)^0 ((x+1)/(x+2))^1 < 1 无正根），命题不可满足而为假（参见 issue #1641，修正版为 A1639）。",
+     "at": "2026-12-10T15:04:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [
     {
@@ -1606,8 +1646,16 @@
    "label": "Proposition 6.1",
    "original": "When $b_1,\\ldots,b_D$ are $D$ distinct positive integers, $\\prod_{i=1}^D b_i^{\\varphi(b_i)}\\geqslant\\exp\\left(\\left(\\frac12\\frac{\\zeta(6)}{\\zeta(2)\\zeta(3)}+o_{D\\to+\\infty}(1)\\right)D^2\\log D\\right)$.",
    "plain": "采用的读法：下界内 +o(1) 写为等价的 epsilon 形：对任意 eps>0 存在 D0 使一切 D>=D0 与一切单射正整数族 b (Fin D 到 N) 成立，两边转实数（右边为各因子 (b_i:Real)^{totient b_i} 之积）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 1661,
+     "verdict": "ok",
+     "note": "对照 Proposition 6.1：o(1) 转为 ε-D0 形式，Injective b 与 1≤b i 守卫齐全。",
+     "at": "2026-12-10T15:04:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
