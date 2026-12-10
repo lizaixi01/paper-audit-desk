@@ -242,10 +242,11 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const subsOf = {};
   subs.forEach(x => (subsOf[x.paper] = subsOf[x.paper] || []).push(x));
   const peerOf = Object.fromEntries(peers.map(g => [g.paper, g]));
+  const citeOf = Object.fromEntries([...tasks, ...papers].filter(t => t.citations != null).map(t => [t.id, t.citations]));
   const resRows = [
     ...papers.map(p => ({id: p.id, title: p.title, kind: 'ours', p})),
     ...Object.keys(subsOf).filter(id => !papers.some(p => p.id === id) && subsOf[id].some(x => x.status !== 'rejected')).map(id => ({id, title: titleOf[id], kind: 'peer'}))
-  ];
+  ].map(r => ({...r, cites: citeOf[r.id]})).sort((a, b) => (b.cites ?? -1) - (a.cites ?? -1));
   const resTag = r => {
     const g = peerOf[r.id];
     if (r.kind === 'ours' && r.p.substantive) return '<span class="tag red">实质性问题</span>';
@@ -258,7 +259,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const resFilters = [['all', '全部'], ['bad', '有问题或线索'], ['ours', '内部审计'], ['peer', '参与者提交']];
   const isBad = r => (r.kind === 'ours' && r.p.substantive) || !!peerOf[r.id];
   let resTab = 'all';
-  const resRow = r => `<button class="prow" type="button" data-paper="${esc(r.id)}"><span class="mono">${esc(r.id)}</span><span class="t">${esc(r.title || '（标题待补）')}</span>${resTag(r)}</button>`;
+  const resRow = r => `<button class="prow" type="button" data-paper="${esc(r.id)}"><span class="mono">${esc(r.id)}</span><span class="t">${esc(r.title || '（标题待补）')}</span><span class="cites">引用 ${r.cites ?? '?'}</span>${resTag(r)}</button>`;
   const drawRes = () => {
     const q = $('#res-search').value.trim().toLowerCase().replace(/^@/, '');
     const hits = resRows.filter(r => (resTab === 'all' || (resTab === 'bad' ? isBad(r) : r.kind === resTab))
@@ -267,7 +268,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     $('#res-tabs').innerHTML = resFilters.map(([k, n]) => `<button type="button" data-restab="${k}" aria-pressed="${k === resTab}">${n} ${resRows.filter(r => k === 'all' || (k === 'bad' ? isBad(r) : r.kind === k)).length}</button>`).join('');
     tex($('#res'));
   };
-  $('#res-sum').textContent = `全部审计结果 · ${resRows.length} 篇（内部 ${papers.length} · 参与者 ${resRows.length - papers.length}）`;
+  $('#res-sum').textContent = `全部审计结果 · ${resRows.length} 篇（内部 ${papers.length} · 参与者 ${resRows.length - papers.length}）· 按知名度（引用数）排序`;
   $('#res-search').addEventListener('input', drawRes);
   $('#res-tabs').addEventListener('click', e => { const b = e.target.closest('[data-restab]'); if (b) { resTab = b.dataset.restab; drawRes(); } });
   $('#res-box').addEventListener('toggle', () => { if ($('#res-box').open && !$('#res').innerHTML) drawRes(); });
@@ -285,7 +286,10 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   const boardView = board.map((b, i) => ({...b, rank: i + 1}));
   const rankRow = b => {
     const sev = sevOf(b);
-    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">已定 ${b.reviewed ?? 0} 篇${sev ? `（${sev}）` : ''} · 等交叉复核 ${b.pending ?? 0} 篇${b.recommended ? ` · 推荐命中 ${b.recommended} 篇` : ''}</span></div>`;
+    const L = b.lean || {};
+    const lean = b.lean_points ? `Lean ${b.lean_points} 分（${[['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['prove', '证明', '条'], ['refute', '确认问题', '篇'], ['refute_misprint', '笔误', '篇'], ['correct', '更正', '条']].filter(([k]) => L[k]).map(([k, n, u]) => `${n} ${L[k]} ${u}`).join('、')}）` : '';
+    const clue = (b.clue_points ?? b.points) ? `线索 ${b.clue_points ?? b.points} 分（已定 ${b.reviewed ?? 0} 篇${sev ? `：${sev}` : ''} · 等交叉复核 ${b.pending ?? 0} 篇${b.recommended ? ` · 推荐命中 ${b.recommended} 篇` : ''}）` : '';
+    return `<div class="rrow"><span class="pos">${b.rank}</span>${avatar(b.user)}<a class="name" href="https://github.com/${encodeURIComponent(b.user)}" target="_blank" rel="noopener">@${esc(b.user)}</a><b class="pts">${b.points} 分</b><span class="cnt">${[lean, clue].filter(Boolean).join(' · ')}</span></div>`;
   };
   $('#rank').innerHTML = boardView.length ? `<div class="rank">${boardView.slice(0, 5).map(rankRow).join('')}</div>` : '<div class="empty">还没有人上榜。提交并通过复跑的审计会出现在这里。</div>';
   const allBtn = $('#rank-all');
