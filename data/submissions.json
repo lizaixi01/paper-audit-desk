@@ -24054,7 +24054,7 @@
   "user": "jty1379",
   "issue": 1231,
   "at": "2026-12-10T11:09:31Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Reciprocity、Theorem MI、Mahonian 统计与 F_n 递推在精确枚举中均通过。发现两处高置信度笔误：simsun 定义范围应为 0≤i≤n；André 避免类计数应为 E_n 而非 E_{n+1}。",
   "n": 6,
   "fails": 2,
@@ -24109,10 +24109,10 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [
+  "points": 3,
+  "unconfirmed": [
    "Corollary: |S_n(Andre)| = E_{n+1}"
-  ],
-  "points": 3
+  ]
  },
  {
   "paper": "1804.02556",
@@ -25274,7 +25274,7 @@
   "user": "qyssz",
   "issue": 1448,
   "at": "2026-12-10T12:12:41Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "论文 arXiv:1102.4226 (v2) 的核心定理（包括交叉复核项 Corollary: |S_n(Andre)| = E_{n+1}、Reciprocity Theorem、统计量展开及 Mahonian 统计量）均正确；但确认两处轻微错误：(1) 交叉复核项 Simsun 文字定义范围写为 1 ≤ i ≤ n 漏掉了 i = 0（导致 321 等含双下降置换满足定义，与 SimSun 避模式不等价）；(2) 独立发现 Section 1.1（lines 261-263）的分量数 comp 网格模式公式第一项误用了全阴影模式 (1,[0,1]^2)，导致对所有长度 n ≥ 2 的置换恒给出 comp(τ)-1。",
   "n": 5,
   "fails": 2,
@@ -25320,12 +25320,14 @@
    {
     "label": "Simsun definition range",
     "severity": "笔误"
+   },
+   {
+    "label": "Section 1.1 Mesh pattern formula for comp (lines 261-263)",
+    "severity": "轻微"
    }
   ],
-  "waiting": [
-   "Section 1.1 Mesh pattern formula for comp (lines 261-263)"
-  ],
-  "points": 3
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1303.4812",
@@ -25966,7 +25968,42 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1102.4226",
+  "user": "gengmj",
+  "issue": 1487,
+  "at": "2026-12-10T12:43:42Z",
+  "status": "accepted",
+  "summary": "交叉复核中，Andre 避免类的计数在 n=1,...,9 的穷举下通过。Section 1.1 的 comp 网格公式失败：τ=12 时原式为 1，而定义给出的分量数为 2；该差异在所有 n=2,...,8 的穷举实例中都出现。",
+  "n": 2,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Corollary: |S_n(Andre)| = E_{n+1}",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 8 Andre avoidance count",
+    "agrees": true
+   },
+   {
+    "label": "Section 1.1 Mesh pattern formula for comp (lines 261-263)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Section 1.1 comp formula",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Section 1.1 Mesh pattern formula for comp (lines 261-263)",
+    "severity": "轻微"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 9
  }
 ]
