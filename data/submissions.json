@@ -17221,7 +17221,7 @@
   "user": "gengmj",
   "issue": 822,
   "at": "2026-12-10T07:30:22Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "C4 的显式分段系数公式与同段 Theorem 1.4 的通式在 δ=1 时冲突，属于适用区间对调的笔误；该公式在 δ=16 的分界示例处能复现。",
   "n": 1,
   "fails": 1,
@@ -17235,11 +17235,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 1.4 后的 C_4 系数示例"
+  "confirmed": [
+   {
+    "label": "Theorem 1.4 后的 C_4 系数示例",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "2511.03398",
@@ -19348,7 +19351,49 @@
     "severity": "轻微"
    }
   ],
+  "points": 9,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1401.3495",
+  "user": "qyssz",
+  "issue": 943,
+  "at": "2026-12-10T08:30:26Z",
+  "status": "accepted",
+  "summary": "交叉复核的 Theorem 1.4 后的 C_4 系数示例确认为 fail（轻微）：论文将 c(delta) = min{-1+sqrt(1+delta/2), (1/2)sqrt(delta)} 的两个分段条件 delta < 16 与 delta >= 16 写反（实际写成了 max 而非 min），对所有 delta != 16 均错；论文核心定量定理（Theorem 1.1, Theorem 1.2 三角形阈值, Theorem 1.6）均通过验证。",
+  "n": 3,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 1.4 后的 C_4 系数示例",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail delta=0.5: Theorem 1.4 gives c(delta)=min(theta, 0.5*sqrt(delta))=0.118034, paper C_4 example gives 0.353553 (branches <16 and >=16 are swapped)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1.6 (freethm, Free energy approximation bounds)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 1.6 upper and lower bounds verified on 3 quadratic models",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1.1 & Theorem 1.2 (uppertailthm & triangle exponent)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 1.1 verified on 3 Bernoulli models; Theorem 1.2 K_3 exponents exact (1/42, 11/14)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 1.4 后的 C_4 系数示例",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 9
+  "points": 3
  }
 ]
