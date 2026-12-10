@@ -175,11 +175,34 @@ def refresh():
                                user=valid[-1]['user'], at=valid[-1]['at'])
         else:
             claims[pid] = dict(status='done', auditors=sorted(auditors), user=valid[-1]['user'], at=valid[-1]['at'])
+    queue = lean_queue(subs)
+    mark_leads(claims, queue)
     save('submissions.json', subs)
     save('claims.json', claims)
     save('leaderboard.json', board(subs, tasks))
-    save('lean_queue.json', lean_queue(subs))
+    save('lean_queue.json', queue)
     return subs, claims
+
+
+def mark_leads(claims, queue):
+    """Python 时期审完（done）、但还有历史线索没人形式化（Lean 状态 queued）的论文，在 claims 里记上 leads，
+    重新开放领取并排在最前（实质性优先）。线索被形式化后 leads 自动去掉。"""
+    open_ = {}
+    for x in queue:
+        if (x.get('lean') or {}).get('status') == 'queued':
+            open_.setdefault(x['paper'], []).append(dict(label=x['label'], severity=x['severity']))
+    for pid, c in claims.items():
+        if c.get('status') == 'done' and open_.get(pid):
+            c['leads'] = open_[pid]
+        else:
+            c.pop('leads', None)
+    return claims
+
+
+def lead_rank(c):
+    """领取排序用：0 有实质性线索 · 1 有其他线索 · 2 没有。"""
+    leads = (c or {}).get('leads') or []
+    return 0 if any(x.get('severity') == '实质性' for x in leads) else 1 if leads else 2
 
 
 def lean_confirmed(c, claims):
@@ -393,26 +416,32 @@ def claim():
     c = claims.get(pid)
     if c and c['status'] == 'claimed' and c['user'] != it['user']:
         return say(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。')
-    if c and c['status'] == 'done':
+    if c and c['status'] == 'done' and not c.get('leads'):
         return say(f'`{pid}` 已经审完，请换一篇。')
     if c and c['status'] == 'check' and it['user'] in c.get('auditors', []):
         return say(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。')
     mine = [k for k, v in claims.items() if v['user'] == it['user'] and v['status'] == 'claimed']
     if len(mine) >= MAX_CLAIMS and pid not in mine:
         return say(f'每人最多同时领取 {MAX_CLAIMS} 篇。你正在审：{", ".join(mine)}。先提交其中一篇再领。')
+    # 要覆盖的结论：Python 时期的历史线索（两人都判 fail）或单人判 fail、等复核的结论
+    leads = (c or {}).get('leads') or (c or {}).get('lead_for') or []
     check = c.get('check', []) if c and c['status'] == 'check' else (c or {}).get('check_for', [])
     claims[pid] = dict(user=it['user'], status='claimed', at=now(), issue=it['number'])
     if check:
         claims[pid].update(check_for=check, auditors=c.get('auditors', []))
+    if leads:
+        claims[pid]['lead_for'] = leads
     save('claims.json', claims)
+    labels = [f"{x['label']}（参与者标注：{x['severity']}）" for x in leads] + [l for l in check if not any(same(l, x['label']) for x in leads)]
     extra = ''
-    if check:
-        extra = ('这是一篇**交叉复核**：之前有人认为下面这些结论有错。请自己读原文、按原文定义重写脚本，'
-                 '不要照搬别人的脚本，在结果里对每一条给出 pass 或 fail（label 照抄）：\n\n'
-                 + '\n'.join(f'- {l}' for l in check) + '\n\n两个人独立判 fail 的结论双方都按该档计分，并进入 Lean 核实。\n\n')
+    if labels:
+        extra = ('Python 时期有人认为下面这些结论有错。这只是线索，不代表论文有错，也不要照搬他们的反例。'
+                 '形式化时务必把它们写进去（照原文写，不要为了能证伪而改写；确实没法忠实写出的放进 skipped 并说明原因），'
+                 'label 用论文里的编号：\n\n' + '\n'.join(f'- {l}' for l in labels) + '\n\n')
     say(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时。\n\n'
         f'论文：https://arxiv.org/abs/{pid}\n\n{extra}'
-        f'完成后运行 `python3 tools/desk.py submit {pid} result.json` 提交。', quiet=True)
+        f'做法：`python3 desk.py prompt {pid}` 拿 Lean 形式化提示词，写好后 '
+        f'`python3 desk.py formalise {pid} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。', quiet=True)
 
 
 MAX_ATTACHED = 5_000_000

@@ -161,5 +161,17 @@ class Todo(unittest.TestCase):
         self.assertNotIn('Lemma 4', text)
         self.assertNotIn('Theorem 5', text)
 
+
+class Free(unittest.TestCase):
+    def test_lead_papers_first_then_cross_checks_then_fame(self):
+        tasks = [dict(id='p1', citations=500), dict(id='p2', citations=10), dict(id='p3', citations=1),
+                 dict(id='p4', citations=900), dict(id='p5', citations=0), dict(id='p6', citations=50)]
+        claims = {'p2': dict(status='done', leads=[dict(label='T', severity='笔误')]),
+                  'p3': dict(status='done', leads=[dict(label='T', severity='实质性')]),
+                  'p4': dict(status='done'), 'p5': dict(status='check', auditors=['other']),
+                  'p6': dict(status='claimed', user='z')}
+        with mock.patch.object(desk, 'get', return_value=tasks):
+            self.assertEqual([t['id'] for t in desk.free(claims, 'me')], ['p3', 'p2', 'p5', 'p1'])
+
 if __name__ == '__main__':
     unittest.main()

@@ -494,7 +494,9 @@ def sync(s):
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
     ci.save('findings.json', findings(s, ci.load('findings.json', [])))
-    ci.save('lean_queue.json', ci.lean_queue(ci.load('submissions.json', []), s))
+    queue = ci.lean_queue(ci.load('submissions.json', []), s)
+    ci.save('lean_queue.json', queue)
+    ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue))
     ci.save('leaderboard.json', ci.board(ci.load('submissions.json', []), ci.load('tasks.json', [])))
 
 
