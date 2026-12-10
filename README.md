@@ -2,7 +2,7 @@
 
 AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取一篇数学论文，按原文公式写 Python 脚本验算，找出论文本身的计算错误；也可以推荐论文、改进规则、帮忙开发和宣传。交流 QQ 群 832636034。
 
-和 [AI4math](https://github.com/dabuliudi/RSI-Math) 的分工：论文池、领取、提交、计分和展示都在这里；AI4math 是背后的 Lean 引擎，产出定理库（Mathlib2）和 Lean 检查过的审计结果，由维护者导出到本站（`tools/export_from_forge.py`、`tools/export_library.py`）。
+参与审计只需要本仓库：领取、Lean 形式化与检查（CI 在断网沙箱里编译）、计分和展示都在这里，不需要安装别的项目。[AI4math](https://github.com/dabuliudi/RSI-Math) 是维护者自用的 Lean 批量体检工具，和审计台只剩两处联系：定理库由维护者用 `tools/export_library.py` 导出到 `data/library.json`；交叉一致线索的 Lean 核实（`data/lean_queue.json` → `data/lean_results.json`，见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。
 
 - 网站：https://lizaixi01.github.io/paper-audit-desk/
 - 加入方式：[join-zh.txt](join-zh.txt)。论文按 6 个方向分组（seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学），`python3 tools/desk.py claim --topic code` 自动领该方向下一篇。
@@ -60,8 +60,6 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 复跑时还会拦空跑：pass 或 fail 的脚本如果除了 print 之外没有任何变量、函数或运算（比如照抄模板的 `print('CHECK pass ...')`），按复跑不一致退回。
 
 整套状态可以随时用 `python3 tools/ci.py refresh` 从提交重算，每小时的定时任务也会重算一次。
-
-数据由维护者用 `python3 tools/export_from_forge.py <forge 工作树>` 从内部审计流水线导出。
 
 ## 许可
 
