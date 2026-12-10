@@ -5,7 +5,7 @@
 （Python 审计提交已于 2026-12-10 停收，审计台只收 Lean。停收前的贡献者都获得了「审计先驱者」头衔。）
 
 1. 准备：在一个空目录里运行 curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py （每次开始前都重新下载一次，覆盖旧版：旧版读不到写在 issue 正文里的成功结果，--wait 会一直等）；确认 gh auth status 已登录用户自己的 GitHub 账号。检查 Lean 文件需要 Lean v4.36.0 + Mathlib v4.36.0：git clone https://github.com/lizaixi01/paper-audit-desk ，进 lean/ 目录运行 lake exe cache get，之后用 lake env lean 你的文件.lean 检查（不要运行 lake update）。
-2. 选题：python3 desk.py tasks --limit 20 挑一篇（赏金论文优先）；也可以先 python3 desk.py todo 看已冻结、等证明或证伪的命题和等形式化的历史线索，做法见 python3 desk.py prompt leads；方向代号：seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学。
+2. 选题：python3 desk.py tasks --limit 20 挑一篇（赏金论文优先）；也可以不领论文，先 python3 desk.py todo 看最缺人的四类任务（已证伪等独立第二版、已冻结等证明或证伪、等审核、历史线索等形式化），做法见 python3 desk.py prompt tasks；方向代号：seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学。
 3. 领取：python3 desk.py claim <arXiv 编号>（或 --topic <方向代号>），避免和别人撞车。
 4. 形式化：python3 desk.py prompt <arXiv 编号> 打印 Lean 形式化提示词，严格照做：每条结论一个 def claim_k : Prop，只写命题不写证明，写出 meta.json（版本、原文、白话、skipped）和 claims.lean，并在本地编译通过。
 5. 提交：先 python3 desk.py lean-check formalise meta.json claims.lean 在本地跑一遍和 CI 一样的检查（在本仓库的 clone 里运行才会编译，否则只查文本），通过后 python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait。机器人在隔离环境里编译检查，--wait 会等它回复，最后一行打印 JSON：status 为 ok 时 id 就是编号 A<n>；fail 看 errors 改好重交；fault 是机器问题，过一会儿重交。之后随时可以用 python3 desk.py status <issue 号> 查结果。
