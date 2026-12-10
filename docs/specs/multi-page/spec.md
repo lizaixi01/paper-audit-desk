@@ -59,30 +59,33 @@ Status: approved (2026-12-10)
 全局命名空间 `window.DESK`（经典脚本，避免业务代码 ESM 化）：
 
 ```js
+DESK.start(names, required, render)  // mount + load + updated + setContext + render（渲染异常进 errorbar）
 DESK.load(names)            // Promise<Record<string, any|null>>，单文件失败返回 null，不 reject
-DESK.ctx                    // { overview, directions, tasks, papers, claims, submissions, findings, leanQueue, leaderboard }
-DESK.mount()                // 主题、导航 active、drawer 深链、点击委托
-DESK.openDrawer({title, html})
-DESK.closeDrawer()
-DESK.openPaper(id, {updateUrl})   // 有 submissions 才渲染参与者记录
-DESK.toast(text)            // wa-toast.create({title:text, duration:2000})
+DESK.ctx                    // { overview, directions, tasks, papers, claims, subs, findings, lean, board, titles, topics, dirs }
+DESK.mount()                // 主题、导航 active、drawer 深链、点击委托（start 内调用）
+DESK.openDrawer(title, html) / DESK.closeDrawer(byPop?)
+DESK.openPaper(id, {updateUrl})   // 有 subs 才渲染参与者记录；未知 id 显示“找不到”并清 URL
+DESK.deepLink()             // results 页：?paper=、pushState/popstate
+DESK.toast(text)            // wa-toast.create(text, {duration:2400})，异步失败走 fallback
 DESK.copy(text, msg)
-DESK.tex(el)
-DESK.esc / DESK.avatar / DESK.ago / DESK.bountyOf / DESK.promptFor / DESK.auditPrompt
+DESK.tex(el) / DESK.term(v) / DESK.input(el, fn, wait)
+DESK.kpis / DESK.prow / DESK.chips / DESK.paged / DESK.drawerList
+DESK.isOpen(id) / DESK.isDoing(id)
+DESK.esc / DESK.avatar / DESK.bountyOf / DESK.promptFor / DESK.auditPrompt
 ```
 
-页面脚本约定：`<body data-page="index|findings|results|community">`，每页 IIFE 调用 `DESK.load` + `DESK.mount`，导出无。
+页面脚本约定：`<body data-page="index|findings|results|community">`，每页 IIFE 只调用 `DESK.start` 并在回调里渲染。
 
-异常规则：数据失败 → 页首错误条 + 重试（重新 load）；报告 404 → “暂无报告”；clipboard 失败 → 手动复制 drawer；深链 id 不存在 → drawer 显示“找不到这篇论文”并清 URL。
+异常规则：数据失败 → 页首错误条 + 重试（移除骨架）；报告 404 → “暂无报告”；clipboard 失败 → 手动复制 drawer；提示词拉取失败 → toast 报错且不缓存空串；深链 id 不存在 → drawer 显示“找不到这篇论文”并清 URL；定理库失败 → 空态 + 重试。
 
 ## 5. 测试入口与验证命令
 
 ```bash
 python3 -m http.server 8765   # 打开 http://127.0.0.1:8765/index.html
-python3 tools/check_site.py   # 静态链接/资源/版本号/无运行时 CDN 检查
+python3 tools/check_site.py   # 静态链接/资源/版本号/无运行时 CDN/跨页锚点存在 检查
 ```
 
-人工验证矩阵：AC 1–16（design.md），重点：首页两次视口高度、findings 375px 行高、`?paper=` 前进后退、结果页 50 行分页、断网 vendor、深色主题、旧 WebView 纯色兜底（DevTools 关闭 color-mix 不可模拟，用 `@supports` 单元页验证）。
+人工验证矩阵：AC 1–16（design.md），重点：首页两次视口高度、findings 375px 行高、`?paper=` 关闭→后退→前进、结果页 50 行分页、断网 vendor、深色主题。旧 WebView 注意：不支持 CSS `@layer`（Chrome <99）会整份丢弃 vendor 样式，`@supports` 只兜住 color-mix，不能视为已兼容。
 
 ## 6. 实现记录与偏差（2026-12-10）
 
@@ -92,3 +95,5 @@ python3 tools/check_site.py   # 静态链接/资源/版本号/无运行时 CDN �
 - 多段进度条与复制提示词保留自定义：前者单一 progress bar 表达不了三段，后者提示词异步取回。
 - 结果页额外加载 `directions.json`（1KB）用于返回方向链接；首页/社区保留 KaTeX 渲染标题公式。
 - `vendor/webawesome.js` 只打实际用到的 10 个组件：236KB min / 58KB gzip；`vendor/webawesome.css` 55KB / 7.7KB gzip。
+- 2026-12-10 review 后修复：AC5 改为 pushState/popstate（实测关闭→后退重开→前进关闭）；搜索框改用 `label` 并视觉隐藏；chips 原地更新保留键盘焦点；定理库 loading/error/retry 状态机；未知深链清 URL；drawer 在后台标签页的关闭动画不结束时用 `drawer.close()` 兜底。
+- 去重：`start / kpis / prow / chips / paged / drawerList / term / input / isOpen / isDoing` 收进 core；页面脚本净减约 27 行，core 因上述修复净增，整体行数略增但重复逻辑已收敛。CSS 删除重复 token 映射、死规则和 no-op `@supports` 约 30 行；`vendor/**`、`pnpm-lock.yaml` 标记为 generated，降低 review 噪声。

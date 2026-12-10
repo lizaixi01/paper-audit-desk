@@ -10,6 +10,16 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const get = n => fetch('data/' + n + '.json', { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null).catch(() => null);
+  const term = v => String(v == null ? '' : v).trim().toLowerCase().replace(/^@/, '');
+  const debounce = (fn, wait) => {
+    let t;
+    return () => { clearTimeout(t); t = setTimeout(fn, wait); };
+  };
+  const input = (el, fn, wait = 0) => {
+    if (!el) return;
+    const run = () => fn(el.value);
+    el.addEventListener('input', wait ? debounce(run, wait) : run);
+  };
   const tex = el => {
     if (!window.renderMathInElement || !el) return;
     try {
@@ -20,15 +30,30 @@
       });
     } catch (e) { /* 公式渲染失败不影响正文 */ }
   };
-  const toast = t => {
-    const el = typeof document !== 'undefined' && document.getElementById('toast');
-    if (el && typeof el.create === 'function') {
-      try { el.create(String(t), { duration: 2400 }); return; } catch (e) { /* 用兜底 */ }
-    }
+
+  let toastEl;
+  const fallbackToast = t => {
     let f = document.getElementById('toast-fallback');
-    if (!f) { f = document.createElement('div'); f.id = 'toast-fallback'; f.className = 'toast-fallback'; document.body.appendChild(f); }
+    if (!f) {
+      f = document.createElement('div');
+      f.id = 'toast-fallback';
+      f.className = 'toast-fallback';
+      f.setAttribute('role', 'status');
+      f.setAttribute('aria-live', 'polite');
+      document.body.appendChild(f);
+    }
     f.textContent = t; f.classList.add('on');
     clearTimeout(f._t); f._t = setTimeout(() => f.classList.remove('on'), 1800);
+  };
+  const toast = t => {
+    toastEl = toastEl || document.getElementById('toast');
+    if (toastEl && typeof toastEl.create === 'function') {
+      try {
+        Promise.resolve(toastEl.create(String(t), { duration: 2400 })).catch(() => fallbackToast(t));
+        return;
+      } catch (e) { /* 用兜底 */ }
+    }
+    fallbackToast(t);
   };
   const legacyCopy = text => {
     const t = document.createElement('textarea');
@@ -60,27 +85,33 @@
   const TEMPLATE = id => JSON.stringify({ paper: id, title: '', version_checked: '', global_assumptions: [], claims: [{ label: 'Theorem 1', quote: '', status: 'pass', instances_tested: '', counterexample: '', false_positive_check: '', severity: '无', script: "print('CHECK pass ...')" }], summary: '' }, null, 1);
   const submitURL = id => NEW_ISSUE + '?title=' + encodeURIComponent('submit ' + id) + '&body=' + encodeURIComponent('把 AI 输出的完整 JSON 粘贴到下面的代码块里（替换示例），然后点 Create。\n如果提示正文超过 65536 字：删掉整个代码块，把 JSON 文件直接拖进这个输入框作附件（.json 或 .txt），或放进你自己的 Gist 后贴链接。\n\n\`\`\`json\n' + TEMPLATE(id) + '\n\`\`\`\n');
 
-  let AUDIT_PROMPT = null;
-  const auditPrompt = async id => {
-    if (AUDIT_PROMPT === null) AUDIT_PROMPT = await fetch('prompt/audit-zh.md').then(r => r.text()).catch(() => '');
-    const c = (DESK.ctx.claims || {})[id] || {}, check = c.check || c.check_for;
-    return AUDIT_PROMPT.replaceAll('{ARXIV_ID}', id) + (check && check.length
-      ? '\n\n## 这是交叉复核\n\n之前有人认为下面这些结论有错。照常独立审计全文；对下面每一条都必须在 claims 里给出 pass 或 fail，label 照抄，脚本按原文定义自己重写，不要照搬别人的：\n\n' + check.map(l => '- ' + l).join('\n') + '\n'
-      : '');
+  let AUDIT_P = null;
+  const auditPrompt = id => {
+    if (!AUDIT_P) {
+      AUDIT_P = fetch('prompt/audit-zh.md').then(r => {
+        if (!r.ok) throw new Error('prompt ' + r.status);
+        return r.text();
+      });
+    }
+    return AUDIT_P.then(text => {
+      if (!text) throw new Error('empty prompt');
+      const c = (DESK.ctx.claims || {})[id] || {}, check = c.check || c.check_for;
+      return text.replaceAll('{ARXIV_ID}', id) + (check && check.length
+        ? '\n\n## 这是交叉复核\n\n之前有人认为下面这些结论有错。照常独立审计全文；对下面每一条都必须在 claims 里给出 pass 或 fail，label 照抄，脚本按原文定义自己重写，不要照搬别人的：\n\n' + check.map(l => '- ' + l).join('\n') + '\n'
+        : '');
+    }).catch(err => { AUDIT_P = null; throw err; });
   };
 
   const avatar = u => '<img src="https://github.com/' + encodeURIComponent(u) + '.png?size=64" alt="@' + esc(u) + '" title="@' + esc(u) + '" loading="lazy">';
-  const ago = iso => { const m = Math.max(0, (Date.now() - Date.parse(iso)) / 60000); return m < 60 ? Math.round(m) + ' 分钟前' : Math.round(m / 60) + ' 小时前'; };
   const rel = iso => '<wa-relative-time date="' + esc(iso) + '"></wa-relative-time>';
   const tag = (text, variant) => '<wa-badge' + (variant ? ' variant="' + variant + '"' : '') + '>' + esc(text) + '</wa-badge>';
 
   const DESK = window.DESK = {};
   Object.assign(DESK, {
-    $, $$, esc, get, tex, toast, copy, promptFor, avatar, ago, rel, tag,
+    $, $$, esc, get, term, tex, toast, copy, promptFor, avatar, rel, tag, input, debounce,
     bountyOf, claimURL, addURL, helpURL, submitURL, TEMPLATE, auditPrompt,
     REPO, SITE, NEW_ISSUE, LIB_REPO,
     ctx: {},
-    titles: {}, topics: {}, dirs: {},
   });
 
   DESK.load = names => Promise.all(names.map(get)).then(list => {
@@ -88,6 +119,11 @@
     names.forEach((n, i) => { out[n] = list[i]; });
     return out;
   });
+
+  DESK.updated = ov => {
+    const el = document.getElementById('updated');
+    if (el) el.textContent = (ov || {}).updated || '—';
+  };
 
   DESK.setContext = d => {
     const ctx = DESK.ctx;
@@ -98,7 +134,7 @@
     ctx.claims = d.claims || {};
     ctx.subs = d.submissions || [];
     ctx.findings = d.findings || [];
-    ctx.lean = d.leanQueue || [];
+    ctx.lean = d.lean_queue || d.leanQueue || [];
     ctx.board = d.leaderboard || d.board || [];
     ctx.titles = {};
     ctx.topics = {};
@@ -110,30 +146,116 @@
   DESK.titleOf = id => DESK.ctx.titles[id] || '';
   DESK.topicOf = id => DESK.ctx.topics[id] || '';
   DESK.dirOf = id => DESK.ctx.dirs[id] || {};
+  DESK.isOpen = id => { const c = DESK.ctx.claims[id]; return !c || c.status === 'check'; };
+  DESK.isDoing = id => { const s = (DESK.ctx.claims[id] || {}).status; return s === 'claimed' || s === 'check'; };
+
+  DESK.start = async (names, required, render) => {
+    DESK.mount();
+    const data = await DESK.load(names);
+    DESK.updated(data.overview);
+    if ((required || []).some(k => !data[k])) { DESK.fail(); return; }
+    DESK.setContext(data);
+    try { render(data); } catch (e) { console.error(e); DESK.fail('页面渲染失败'); }
+  };
+
+  DESK.kpis = (el, rows) => {
+    if (!el) return;
+    el.innerHTML = rows.map(([cls, n, label]) => '<div class="kpi ' + (cls || '') + '"><b>' + (n || 0) + '</b><span>' + esc(label) + '</span></div>').join('');
+  };
+
+  DESK.prow = ({ id, title, cites, tail, href }) => {
+    const inner = '<span class="mono">' + esc(id) + '</span><span class="t">' + esc(title || '（标题待补）') + '</span>' +
+      (cites == null ? '' : '<span class="cites">引用 ' + esc(cites) + '</span>') + (tail || '');
+    return href
+      ? '<a class="prow" href="' + esc(href) + '">' + inner + '</a>'
+      : '<button class="prow" type="button" data-paper="' + esc(id) + '">' + inner + '</button>';
+  };
+
+  DESK.chips = (box, items, active, pick) => {
+    if (!box) return;
+    const keys = items.map(x => x[0]).join('|');
+    if (!box._bound) {
+      box._bound = true;
+      box.addEventListener('click', e => {
+        const b = e.target.closest('[data-chip]');
+        if (b && box._pick) box._pick(b.dataset.chip);
+      });
+    }
+    if (box.dataset.keys !== keys) {
+      box.dataset.keys = keys;
+      box.innerHTML = items.map(([key, label, count]) =>
+        '<button class="chip" type="button" data-chip="' + esc(key) + '">' + esc(label) + ' <span class="n">' + (count || 0) + '</span></button>').join('');
+    }
+    box._pick = pick;
+    $$('[data-chip]', box).forEach(b => {
+      const key = b.dataset.chip, item = items.find(x => x[0] === key), n = b.querySelector('.n');
+      b.setAttribute('aria-pressed', String(key === active));
+      if (item && n) n.textContent = String(item[2] || 0);
+    });
+  };
+
+  DESK.paged = (box, row, opts = {}) => {
+    const step = opts.step || 50, unit = opts.unit || '篇', empty = opts.empty || '没有匹配的论文。';
+    let items = [], shown = step;
+    const draw = () => {
+      const rest = Math.max(0, items.length - shown);
+      box.innerHTML = items.length
+        ? items.slice(0, shown).map(row).join('') + (rest > 0 ? '<div class="more-row"><button class="btn" type="button" data-more>显示更多（还有 ' + rest + ' ' + unit + '）</button></div>' : '')
+        : '<div class="empty">' + esc(empty) + '</div>';
+      const btn = box.querySelector('[data-more]');
+      if (btn) btn.addEventListener('click', () => { shown += step; draw(); });
+    };
+    return { set(next) { items = next; shown = step; draw(); } };
+  };
 
   /* ── drawer ─────────────────────────────────────────────── */
-  let drawerEl, drawerBody, lastTrigger = null;
+  let drawerEl, drawerBody, lastTrigger = null, closingByPop = false, hideSettled = false, closeTimer = null;
 
   function openDrawer(title, html) {
     if (!drawerEl) return;
     if (!drawerEl.open) lastTrigger = document.activeElement;
+    hideSettled = false;
     drawerEl.label = title;
     drawerBody.innerHTML = html;
     drawerEl.open = true;
     drawerEl.scrollTop = 0;
     setTimeout(() => { try { drawerBody.scrollTop = 0; } catch (e) { /* ignore */ } }, 0);
   }
-  function closeDrawer() {
+  function afterHidden() {
+    if (hideSettled) return;
+    hideSettled = true;
+    if (closingByPop) closingByPop = false;
+    else if (document.body.dataset.page === 'results' && new URLSearchParams(location.search).has('paper')) setPaperParam(null, true);
+    if (lastTrigger && document.contains(lastTrigger)) { try { lastTrigger.focus(); } catch (e) { /* ignore */ } }
+    lastTrigger = null;
+  }
+  function closeDrawer(byPop) {
     if (!drawerEl) return;
-    if (typeof drawerEl.requestClose === 'function') drawerEl.requestClose();
-    else drawerEl.open = false;
+    closingByPop = !!byPop;
+    if (!drawerEl.open) { closingByPop = false; return; }
+    if (typeof drawerEl.requestClose === 'function') {
+      drawerEl.requestClose();
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (hideSettled) return;
+        // 后台标签页里 hide 动画可能不结束，兜底直接关内部 dialog
+        if (drawerEl.drawer && drawerEl.drawer.open) drawerEl.drawer.close();
+        drawerEl.open = false;
+        afterHidden();
+      }, 700);
+    } else {
+      drawerEl.open = false;
+      afterHidden();
+    }
   }
 
-  const setPaperParam = id => {
+  const setPaperParam = (id, push) => {
     if (document.body.dataset.page !== 'results') return;
     const u = new URL(location.href);
     if (id) u.searchParams.set('paper', id); else u.searchParams.delete('paper');
-    history.replaceState(null, '', u);
+    if (u.pathname + u.search === location.pathname + location.search) return;
+    if (push) history.pushState({ paper: id || null }, '', u);
+    else history.replaceState({ paper: id || null }, '', u);
   };
 
   const STATUS_TAG = id => {
@@ -175,7 +297,7 @@
       : '';
     const arxiv = '<a class="btn" href="https://arxiv.org/abs/' + esc(id) + '" target="_blank" rel="noopener">arXiv 原文</a>';
     if (t) {
-      const c = ctx.claims[id], free = !c || c.status === 'check';
+      const free = DESK.isOpen(id);
       return back + arxiv + '<h3>' + esc(t.title) + '</h3>' +
         '<p class="meta">' + STATUS_TAG(id) + ' ' + esc(t.year || '') + ' ' + esc(t.field || '') + (t.citations ? ' · 引用 ' + t.citations : '') +
         (bountyOf(t.citations) > 1 ? ' ' + tag('赏金 ×' + bountyOf(t.citations) + '：两人一致的问题按 ' + bountyOf(t.citations) + ' 倍计分', 'warning') : '') +
@@ -192,14 +314,22 @@
         '<p class="meta">' + STATUS_TAG(id) + ' 命题 ' + p.statements + ' 条 · Lean 证明 ' + p.proved + ' · 证伪 ' + p.disproved + (p.ours ? ' · 我们写错 ' + p.ours + '（已剔除）' : '') + '</p>' +
         '<div class="report" id="report">正在加载审计报告…</div>' + (ctx.subs ? DESK.subsBlock(id) : '');
     }
-    return arxiv + '<h3>' + esc(DESK.titleOf(id) || id) + '</h3><div class="empty">暂无这篇论文的审计记录。</div>';
+    return arxiv + '<div class="empty">没有找到 ' + esc(id) + ' 的记录。</div>';
   };
 
   function openPaper(id, opts) {
     if (!drawerEl) return;
+    const ctx = DESK.ctx;
+    const known = (ctx.tasks || []).some(x => x.id === id) || (ctx.papers || []).some(x => x.id === id);
+    if (!known) {
+      openDrawer('找不到这篇论文', '<div class="empty">没有找到 ' + esc(id) + ' 的记录。<a href="results.html">返回审计结果</a></div>');
+      setPaperParam(null, false);
+      return;
+    }
+    const wasOpen = drawerEl.open;
     openDrawer(id, paperHTML(id));
-    if (!opts || opts.updateUrl !== false) setPaperParam(id);
-    const p = (DESK.ctx.papers || []).find(x => x.id === id);
+    if (!opts || opts.updateUrl !== false) setPaperParam(id, !wasOpen);
+    const p = (ctx.papers || []).find(x => x.id === id);
     if (p) reportBox(id);
   }
 
@@ -207,11 +337,7 @@
     drawerEl = document.getElementById('drawer');
     if (!drawerEl) return;
     drawerBody = document.getElementById('drawer-body');
-    drawerEl.addEventListener('wa-after-hide', () => {
-      setPaperParam(null);
-      if (lastTrigger && document.contains(lastTrigger)) { try { lastTrigger.focus(); } catch (e) { /* ignore */ } }
-      lastTrigger = null;
-    });
+    drawerEl.addEventListener('wa-after-hide', afterHidden);
   }
 
   DESK.links = links;
@@ -226,33 +352,26 @@
     if (id) openPaper(id, { updateUrl: false });
     window.addEventListener('popstate', () => {
       const cur = new URLSearchParams(location.search).get('paper');
-      if (cur) openPaper(cur, { updateUrl: false }); else closeDrawer();
+      if (cur) openPaper(cur, { updateUrl: false }); else closeDrawer(true);
     });
   };
 
-  DESK.drawerList = (title, intro, items, rowFn, match, placeholder, cls) => {
-    openDrawer(title, (intro || '') + '<wa-input id="dl-q" type="search" with-clear placeholder="' + esc(placeholder || '搜索') + '" aria-label="' + esc(placeholder || '搜索') + '"></wa-input>' +
-      '<div class="plist ' + (cls || '') + '" id="dl"></div><div class="more-row" id="dl-more-row" hidden><button class="btn" type="button" id="dl-more">显示更多</button></div>');
-    let shown = 50, q = '';
-    const draw = () => {
-      const hits = items.filter(it => !q || match(it, q));
-      const box = $('#dl');
-      if (!box) return;
-      box.innerHTML = hits.length ? hits.slice(0, shown).map(rowFn).join('') : '<div class="empty">没有匹配的论文。</div>';
-      const rest = hits.length - shown;
-      const moreRow = $('#dl-more-row'), more = $('#dl-more');
-      if (moreRow) {
-        moreRow.hidden = rest <= 0;
-        if (rest > 0) more.textContent = '显示更多（还有 ' + rest + ' 篇）';
-      }
+  DESK.drawerList = ({ title, intro, items, row, match, placeholder, cls, unit, empty }) => {
+    openDrawer(title, (intro || '') + '<wa-input id="dl-q" type="search" with-clear label="' + esc(placeholder || '搜索') + '" placeholder="' + esc(placeholder || '搜索') + '"></wa-input>' +
+      '<div class="plist ' + (cls || '') + '" id="dl"></div>');
+    const box = $('#dl');
+    const pager = DESK.paged(box, row, { unit: unit || '篇', empty: empty || '没有匹配的论文。' });
+    const apply = () => {
+      const q = term($('#dl-q').value);
+      pager.set(items.filter(it => !q || (match ? match(it, q) : true)));
     };
-    const input = $('#dl-q');
-    input.addEventListener('input', () => { q = String(input.value || '').trim().toLowerCase().replace(/^@/, ''); shown = 50; draw(); });
-    $('#dl-more').addEventListener('click', () => { shown += 50; draw(); });
-    draw();
+    input($('#dl-q'), apply, 100);
+    apply();
+    setTimeout(() => { const el = $('#dl-q'); if (el && el.focus) el.focus(); }, 400);
   };
 
   DESK.fail = (msg) => {
+    $$('wa-skeleton').forEach(n => n.remove());
     const main = document.querySelector('main');
     if (!main || document.querySelector('.errorbar')) return;
     const box = document.createElement('div');
@@ -263,13 +382,12 @@
 
   /* ── global events ───────────────────────────────────────── */
   function onClick(e) {
-    const el = e.target.closest('[data-claim],[data-browse],[data-paper],[data-tab],[data-cmd],[data-audit],[data-next],[data-retry]');
+    const el = e.target.closest('[data-claim],[data-browse],[data-paper],[data-cmd],[data-audit],[data-next],[data-retry]');
     if (!el) return;
     const page = document.body.dataset.page;
     if (el.dataset.retry != null) { location.reload(); return; }
     if (el.dataset.claim) { copy(promptFor(DESK.dirOf(el.dataset.claim)), '已复制，粘贴给你的 AI 助手'); return; }
     if (el.dataset.cmd) { copy(el.dataset.cmd); return; }
-    if (el.dataset.tab && DESK.browse) { DESK.browse(el.dataset.dir, el.dataset.tab); return; }
     if (el.dataset.browse) { if (DESK.browse) DESK.browse(el.dataset.browse); return; }
     if (el.dataset.paper) {
       const id = el.dataset.paper;
@@ -278,10 +396,12 @@
       return;
     }
     if (el.dataset.audit) {
-      auditPrompt(el.dataset.audit).then(t => copy(t, '已复制审计提示词，粘贴给你的 AI'));
+      auditPrompt(el.dataset.audit)
+        .then(t => copy(t, '已复制审计提示词，粘贴给你的 AI'))
+        .catch(() => toast('提示词加载失败，请重试'));
       return;
     }
-    if (el.dataset.next && DESK.next) { DESK.next(el.dataset.next); return; }
+    if (el.dataset.next && DESK.next) DESK.next(el.dataset.next);
   }
 
   DESK.mount = () => {

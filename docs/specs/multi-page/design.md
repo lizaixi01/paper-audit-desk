@@ -38,8 +38,8 @@ Status: approved (2026-12-10)
 | 页面 | 文件 | 职责 | 首屏加载数据 |
 |---|---|---|---|
 | 参与入口 | `index.html` | 这是什么、现在多大规模、选方向、赏金榜、去其他页 | overview、directions、tasks、claims、findings、leaderboard |
-| 问题与证据 | `findings.html` | Lean 确认的问题（含核实进度）、待核实线索、Lean 队列、审计标准入口 | findings、lean_queue、claims、tasks、papers |
-| 审计结果 | `results.html` | 按论文浏览审计结果、搜索筛选、详情 drawer、定理库 tab | papers、submissions、tasks、claims；library 按需 |
+| 问题与证据 | `findings.html` | Lean 确认的问题（含核实进度）、待核实线索（分组 + 10 条/页）、Lean 队列、审计标准入口 | findings、lean_queue、claims、tasks、papers、overview |
+| 审计结果 | `results.html` | 按论文浏览审计结果、搜索筛选、详情 drawer、定理库 tab | papers、submissions、tasks、claims、overview、directions；library 按需 |
 | 社区与贡献 | `community.html` | 贡献榜、现在谁在做什么、一起来做、加入方式 | leaderboard、overview、tasks、claims、submissions |
 
 ### 技术底座：Web Awesome 3.16.0（MIT，本地 vendor）
@@ -86,7 +86,7 @@ Status: approved (2026-12-10)
 
 暗色沿用现有深色值，挂在 `.wa-dark`（与 `data-theme` 同步）。所有覆写用 hex，不依赖 `oklch()`。
 
-**浏览器基线**：默认调色板用 `oklch()` / `color-mix()`，完整效果需 Chrome 111+、Safari 16.4+、Firefox 113+；我们覆写的语义 token 用 hex，老浏览器只丢失 hover/focus 的混色，布局与可读性不受影响。若要支持旧 Android WebView，再加 `@supports not (color: oklch(0 0 0))` 纯色兜底。
+**浏览器基线（重要）**：Web Awesome 的组件样式整体包在 CSS `@layer` 里，需要 **Chrome 99+ / Safari 15.4+**；更旧的 WebView 会丢弃整份 vendor 样式（组件裸奔，不只是颜色）。在此之上，默认调色板用 `oklch()` / `color-mix()`，完整效果需 Chrome 111+ / Safari 16.4+；我们的语义 token 已全部用 hex，`@supports not (color: color-mix(...))` 只补 hover 纯色反馈。若要覆盖 Chrome 99 以下，需要换组件方案，不能只靠兜底。
 
 **FOUC**：`<html class="wa-cloak">`，`Promise.all(tags.map(customElements.whenDefined))` 完成后移除，组件未定义时不闪。
 
@@ -113,6 +113,8 @@ Status: approved (2026-12-10)
 - 「现在谁在做什么」归 `community.html`（按人组织），不在首页。
 - 待核实线索按论文分组，首屏 10 组 +「显示更多」，避免 178 条平铺成 8 屏。
 - 首页与社区页保留 KaTeX（标题里有公式）；结果页额外加载 marked 用于报告。
+- 搜索框用 `wa-input label` 提供可访问名称，label 视觉隐藏（保持 placeholder 外观）；筛选 chips 原地更新，不重建 DOM。
+- 深链历史：打开 drawer 时 `pushState`，关闭时再 `pushState` 一个无参条目，因此浏览器后退可重新打开（AC5）；未知 id 直接清参数。
 - 定理库归 `results.html` 的第二个 tab，打开时才请求 `library.json`（637KB）。
 - 顶部导航 4 项：领取论文 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
 - 深链统一用查询参数 `?paper=<arXiv id>`（drawer 打开时 `history.replaceState` 写入，关闭时清除；`popstate` 时同步）。
@@ -138,7 +140,7 @@ tools/build_vendor.mjs # 重新生成 vendor/（开发时手动跑）
 package.json           # devDependencies：@awesome.me/webawesome、esbuild
 ```
 
-`site.js` 拆解后删除；`site-core.js` 约 180 行，各 page 脚本 40–120 行。
+`site.js` 拆解后删除；`site-core.js` 约 420 行（含论文详情等共享视图），各 page 脚本 60–100 行。共享工具集中在 core：`start / kpis / prow / chips / paged / drawerList / term / input`。
 
 ## 3. 交互与全状态设计
 

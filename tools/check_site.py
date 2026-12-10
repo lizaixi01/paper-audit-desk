@@ -40,6 +40,17 @@ class Page(HTMLParser):
             self.inline.append(data)
 
 
+_parsed = {}
+
+
+def parsed(name):
+    if name not in _parsed:
+        p = Page()
+        p.feed((ROOT / name).read_text(encoding="utf-8"))
+        _parsed[name] = p
+    return _parsed[name]
+
+
 for name in PAGES:
     path = ROOT / name
     if not path.exists():
@@ -66,6 +77,13 @@ for name in PAGES:
         target = urllib.parse.unquote(re.split(r"[?#]", ref, maxsplit=1)[0])
         if not (ROOT / target).exists():
             errors.append(f"{name}: {tag} {key}={ref!r} 指向不存在的文件")
+            continue
+        if "#" in ref:
+            page_name, frag = ref.split("#", 1)
+            page_name = page_name or name
+            frag = urllib.parse.unquote(frag)
+            if page_name.endswith(".html") and (ROOT / page_name).exists() and frag not in parsed(page_name).ids:
+                errors.append(f"{name}: {ref!r} 的锚点 #{frag} 在 {page_name} 里不存在")
 
     for ref in re.findall(r"(?:href|src)=\"([^\"]+)\"", raw):
         if ref.startswith(("http:", "https:", "//", "#")):
