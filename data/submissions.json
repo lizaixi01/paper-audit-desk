@@ -9476,7 +9476,7 @@
   "user": "ff66ccff",
   "issue": 417,
   "at": "2026-12-10T02:58:40Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "审计8条可计算结论（Lemmas mainlemma1/2、Th-Main1/2 与 Tables1-2、coro-planar 的 epsilon 公式、coro-kasa、穿孔推论 Tables3-4、planar-even 例、定理边界情形）：pass 6（主定理与表、Kasami/穿孔推论及论文 planar-odd/HG/polynomial/Kasami/穿孔例子枚举全合，epsilon 公式在 eta 按 GF(p^m) 特征读法下13例全合）；fail 2：Example example-planar-even 把 c=1 与 c=beta 两种情形的参数/枚举式对调且第二式漏写 z（轻微，c7 脚本 swap_check=True）；Th-Main1/2 按字面适用于所有正整数 m，但 m=1 与 m=2,epsilon=-1 时 D 为空、表给分数重量或总码字数 p^m、[0,m] 维数不可能（轻微，边界缺 m>=3 等假设，非边界情形见 c2/c3 全过）。脚本均为标准库自包含有限域暴力枚举，每条实测 <=0.2 秒。",
   "n": 8,
   "fails": 2,
@@ -9539,12 +9539,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Example example-planar-even (p=3,m=6) as printed",
-   "Theorems Th-Main1 and Th-Main2 as printed for all positive m (boundary m=1; m=2,eps=-1)"
+  "confirmed": [
+   {
+    "label": "Example example-planar-even (p=3,m=6) as printed",
+    "severity": "轻微"
+   },
+   {
+    "label": "Theorems Th-Main1 and Th-Main2 as printed for all positive m (boundary m=1; m=2,eps=-1)",
+    "severity": "轻微"
+   }
   ],
-  "points": 1
+  "points": 9,
+  "unconfirmed": []
  },
  {
   "paper": "1202.2006",
@@ -10030,6 +10036,73 @@
    },
    {
     "label": "Examples after Theorem thm-quadra (lines 995-1003)",
+    "severity": "轻微"
+   }
+  ],
+  "points": 9,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1506.06830",
+  "user": "ZXHYCZX",
+  "issue": 433,
+  "at": "2026-12-10T03:11:41Z",
+  "status": "accepted",
+  "summary": "审计确认 2 处问题：(1) Example example-planar-even (p=3, m=6) 把 c=1 与 c=beta 对应的两个码参数和重量分布完全写反（且漏写 260z^{162} 中的 z），而 Corollary coro-planar 自身公式正确（轻微）；(2) Theorems Th-Main1 和 Th-Main2 未排除边界情形 m=1 及 (m=2, eps=-1)，在这些情形下 D_Q 为空、码长与维数均为 0（轻微，m>=3 均成立）。",
+  "n": 6,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Lemma lemma-mainlemma_1 and Lemma Lemma-mainlemma-2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 1 and Lemma 2 matched for p in {3,5}, m in {3,4}, Types I/II/III",
+    "agrees": true
+   },
+   {
+    "label": "Theorems Th-Main1 and Th-Main2 as printed for all positive m (boundary m=1; m=2,eps=-1)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail m=1,p=3 (Th-Main1): |D_Q|=0, |C|=1 (dim=0 != m=1, Table 1 gives fractional weight (p-1)p^(m-2)=2/3); m=2,p=5,eps=-1 (Th-Main2): |D_Q|=0, |C|=1 (dim=0 != m=2, 0 nonzero weights)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary coro-planar (planar functions (a) and (b), non-degenerate m)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary coro-planar matched all 5 non-degenerate instances including sign formula for eps",
+    "agrees": true
+   },
+   {
+    "label": "Example example-planar-even (p=3,m=6) as printed",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail p=3,m=6: for c=1 true n=260 wd={0: 1, 162: 260, 180: 468} (paper claims n=224 {0: 1, 144: 504, 162: 224}); for c=beta true n=224 wd={0: 1, 144: 504, 162: 224} (paper claims n=260 {0: 1, 162: 260, 180: 468} and prints '260^{162}' without z)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary coro-kasa (Kasami Bent function)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary coro-kasa matched p=3, m=4 (including Example example-kasa-even [20,4,12])",
+    "agrees": true
+   },
+   {
+    "label": "Corollaries cor-Main2-1 and cor-Main2-2 (punctured codes)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollaries cor-Main2-1 and cor-Main2-2 matched all 4 punctured codes",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorems Th-Main1 and Th-Main2 as printed for all positive m (boundary m=1; m=2,eps=-1)",
+    "severity": "轻微"
+   },
+   {
+    "label": "Example example-planar-even (p=3,m=6) as printed",
     "severity": "轻微"
    }
   ],
