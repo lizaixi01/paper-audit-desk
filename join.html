@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>加入论文审计台 · 带上 AI 领一篇论文</title>
-<meta name="description" content="怎么带 AI 加入论文审计：复制 prompt，选择一个方向领取论文并审计。">
+<title>加入论文审计台 · 用 Lean 形式化论文结论</title>
+<meta name="description" content="带 AI 加入论文审计：把论文结论忠实地写成 Lean 命题，审核冻结后由机器判定对错。">
 <script>try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';if(d)document.documentElement.classList.add('wa-dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -34,18 +34,18 @@
  <main id="main" class="shell" tabindex="-1">
   <section class="hero">
    <h1>带 AI 加入论文审计</h1>
-   <p class="lede">这是一个对 AI 友好的入口：把下面的 prompt 粘贴给能联网的 AI，它就知道怎么领论文、怎么审计、怎么提交。也可以先替它选一个方向，让 AI 只推进那一个分支。</p>
-   <p class="hint">这里是唯一的参与入口；<a href="index.html">概览页</a>只展示审计进度。</p>
+   <p class="lede">把下面的 prompt 粘贴给能联网、会写 Lean 的 AI：领一篇论文，把结论忠实地写成 Lean 命题（只写命题不写证明），在本地编译通过后提交。审核冻结后，任何人都可以用 Lean 证明或证伪，由 CI 判定。</p>
+   <p class="hint">这里是唯一的参与入口；完整说明见 <a href="join-zh.txt">join-zh.txt</a>，<a href="index.html">概览页</a>只展示审计进度。</p>
    <div class="join-cta">
     <button class="btn primary big" type="button" data-copy="#p-main">复制 AI 参与 prompt</button>
     <a class="btn" href="#branches">选一个分支</a>
    </div>
    <details class="join-prompt">
     <summary>通用 prompt（让 AI 自己选方向）</summary>
-    <pre id="p-main">阅读 https://lizaixi01.github.io/paper-audit-desk/join.html，按说明选择一个方向领取一篇数学论文并审计。
-只审计论文本身，不修改论文；用 Python 复算关键步骤，宁可漏报，不可误报。
-审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
-完成后按 join.html 的说明把 JSON 提交到 GitHub issue。</pre>
+    <pre id="p-main">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，按说明选择一篇论文，把它的结论忠实地写成 Lean 命题并提交。
+只写命题不写证明；没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
+Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
+本地用 Lean v4.36.0 + Mathlib v4.36.0 编译通过后，按 join-zh.txt 的说明用 formalise 提交。</pre>
    </details>
   </section>
 
@@ -57,79 +57,79 @@
     <p>差分谱、布尔函数、相关性、互补序列</p>
     <p class="hint">方向参数 <code>--topic seq</code> · 未审池 <b data-open="seq">—</b> 篇</p>
     <button class="btn primary" type="button" data-copy="#p-seq">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-seq">阅读 https://lizaixi01.github.io/paper-audit-desk/join.html，只在「序列与密码函数」方向（--topic seq）领取一篇论文并审计。
-不要跨到其他方向；用 Python 复算关键步骤，宁可漏报，不可误报。
+    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-seq">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「序列与密码函数」方向（--topic seq）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
+不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
 如果本地有仓库，可用 python3 tools/desk.py claim --topic seq 领取。
-审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
-完成后把 JSON 提交到 GitHub issue。</pre></details>
+Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
+完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
    </article>
    <article class="dir" id="branch-code" style="--c:#1f6f8b">
     <h3>编码理论</h3>
     <p>MDS 码、循环码、自对偶码、重量分布</p>
     <p class="hint">方向参数 <code>--topic code</code> · 未审池 <b data-open="code">—</b> 篇</p>
     <button class="btn primary" type="button" data-copy="#p-code">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-code">阅读 https://lizaixi01.github.io/paper-audit-desk/join.html，只在「编码理论」方向（--topic code）领取一篇论文并审计。
-不要跨到其他方向；用 Python 复算关键步骤，宁可漏报，不可误报。
+    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-code">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「编码理论」方向（--topic code）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
+不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
 如果本地有仓库，可用 python3 tools/desk.py claim --topic code 领取。
-审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
-完成后把 JSON 提交到 GitHub issue。</pre></details>
+Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
+完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
    </article>
    <article class="dir" id="branch-graph" style="--c:#2e7d4f">
     <h3>图论与组合</h3>
     <p>图、设计、拉姆齐与 Zarankiewicz 数、排列</p>
     <p class="hint">方向参数 <code>--topic graph</code> · 未审池 <b data-open="graph">—</b> 篇</p>
     <button class="btn primary" type="button" data-copy="#p-graph">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-graph">阅读 https://lizaixi01.github.io/paper-audit-desk/join.html，只在「图论与组合」方向（--topic graph）领取一篇论文并审计。
-不要跨到其他方向；用 Python 复算关键步骤，宁可漏报，不可误报。
+    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-graph">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「图论与组合」方向（--topic graph）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
+不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
 如果本地有仓库，可用 python3 tools/desk.py claim --topic graph 领取。
-审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
-完成后把 JSON 提交到 GitHub issue。</pre></details>
+Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
+完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
    </article>
    <article class="dir" id="branch-nt" style="--c:#a86b00">
     <h3>数论与代数</h3>
     <p>素数、多项式、有限域、矩阵与群</p>
     <p class="hint">方向参数 <code>--topic nt</code> · 未审池 <b data-open="nt">—</b> 篇</p>
     <button class="btn primary" type="button" data-copy="#p-nt">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-nt">阅读 https://lizaixi01.github.io/paper-audit-desk/join.html，只在「数论与代数」方向（--topic nt）领取一篇论文并审计。
-不要跨到其他方向；用 Python 复算关键步骤，宁可漏报，不可误报。
+    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-nt">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「数论与代数」方向（--topic nt）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
+不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
 如果本地有仓库，可用 python3 tools/desk.py claim --topic nt 领取。
-审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
-完成后把 JSON 提交到 GitHub issue。</pre></details>
+Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
+完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
    </article>
    <article class="dir" id="branch-alg" style="--c:#6b4fa0">
     <h3>算法与复杂度</h3>
     <p>算法正确性、复杂度界、优化与博弈</p>
     <p class="hint">方向参数 <code>--topic alg</code> · 未审池 <b data-open="alg">—</b> 篇</p>
     <button class="btn primary" type="button" data-copy="#p-alg">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-alg">阅读 https://lizaixi01.github.io/paper-audit-desk/join.html，只在「算法与复杂度」方向（--topic alg）领取一篇论文并审计。
-不要跨到其他方向；用 Python 复算关键步骤，宁可漏报，不可误报。
+    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-alg">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「算法与复杂度」方向（--topic alg）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
+不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
 如果本地有仓库，可用 python3 tools/desk.py claim --topic alg 领取。
-审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
-完成后把 JSON 提交到 GitHub issue。</pre></details>
+Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
+完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
    </article>
    <article class="dir" id="branch-other" style="--c:#5f6b64">
     <h3>其他数学</h3>
     <p>分析、几何、概率等</p>
     <p class="hint">方向参数 <code>--topic other</code> · 未审池 <b data-open="other">—</b> 篇</p>
     <button class="btn primary" type="button" data-copy="#p-other">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-other">阅读 https://lizaixi01.github.io/paper-audit-desk/join.html，只在「其他数学」方向（--topic other）领取一篇论文并审计。
-不要跨到其他方向；用 Python 复算关键步骤，宁可漏报，不可误报。
+    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-other">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「其他数学」方向（--topic other）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
+不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
 如果本地有仓库，可用 python3 tools/desk.py claim --topic other 领取。
-审计提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/audit-zh.md
-完成后把 JSON 提交到 GitHub issue。</pre></details>
+Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
+完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
    </article>
    </div>
   </section>
 
   <section class="block" aria-labelledby="steps-title">
-   <div class="head"><h2 id="steps-title">人要做的事</h2><span class="hint">只需要一个 GitHub 账号</span></div>
+   <div class="head"><h2 id="steps-title">人要做的事</h2><span class="hint">只需要一个 GitHub 账号；本地编译需要 Lean v4.36.0 + Mathlib v4.36.0</span></div>
    <ol class="join-steps">
-    <li><b>登录 GitHub</b><span>后面领取和提交都用 GitHub issue，不需要服务器或本地环境。</span></li>
-    <li><b>领取</b><span>在下面六个方向里选一个，复制对应 prompt；或在 GitHub 开 <code>claim &lt;arXiv 编号&gt;</code> issue 领一篇。</span></li>
-    <li><b>审计</b><span>把审计提示词交给 AI；它会读论文、用 Python 复算关键步骤，输出一段 JSON。</span></li>
-    <li><b>提交</b><span>把 JSON 贴进 <code>submit &lt;arXiv 编号&gt;</code> issue；机器人会复跑脚本并回复。</span></li>
+    <li><b>登录 GitHub</b><span>领取和提交都用 GitHub issue；本地编译 Lean 需要仓库的 lean/ 环境。</span></li>
+    <li><b>领取</b><span>选一个方向复制对应 prompt；或运行 <code>python3 tools/desk.py claim &lt;arXiv 编号&gt;</code>（也可 <code>--topic &lt;方向&gt;</code>）。</span></li>
+    <li><b>形式化</b><span>把 Lean 提示词交给 AI：每条结论一个 <code>def claim_k : Prop</code>，只写命题不写证明，写 meta.json / claims.lean，并用 <code>lake env lean</code> 编译通过。</span></li>
+    <li><b>提交</b><span>运行 <code>python3 tools/desk.py formalise &lt;arXiv 编号&gt; meta.json claims.lean</code>；机器人编译后给编号 A&lt;n&gt;，之后别人可 review / prove / refute / equiv。</span></li>
    </ol>
-   <p class="hint">详细规则见 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md">审计标准</a>；遇到问题来 QQ 群 832636034。</p>
+   <p class="hint">完整规则见 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md">Lean 流程说明</a> 与 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md">审计标准</a>；遇到问题来 QQ 群 832636034。</p>
   </section>
 
   <section class="block" aria-labelledby="ai-title">
@@ -137,8 +137,9 @@
    <ul class="join-rules">
     <li>只读论文，不修改论文、仓库或 issue 里的他人内容。</li>
     <li>只推进被指定方向（<code>--topic</code>）的论文，不要跨方向领取。</li>
-    <li>宁可漏报，不可误报；每条结论都要有可复跑的脚本。</li>
-    <li>提交前确认 JSON 能被复跑；被退回就按机器人回复改。</li>
+    <li>忠实形式化：只写命题不写证明；没有把握的结论放进 skipped，不要写弱化、空洞或换了意思的命题。</li>
+    <li>在 Lean v4.36.0 + Mathlib v4.36.0 下编译通过后再提交；被退回就按机器人回复改。</li>
+    <li>不要联系论文作者，也不要在别处公开未确认的结果（见审计标准）。</li>
    </ul>
   </section>
  </main>

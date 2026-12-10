@@ -60,7 +60,7 @@
         return '<li>' + D.esc(x.label) + ' ' + D.tag(label, variant) + ' <span class="hint">参与者标注：' + D.esc(x.severity || '未标注') + issues + '</span></li>';
       }).join('');
       return '<details class="f peer"><summary><span class="mono">' + D.esc(g.paper) + '</span><span>' + D.esc(ctx.titles[g.paper] || '') + (g.items.length > 1 ? ' · ' + g.items.length + ' 条' : '') + '</span>' + D.tag(badge, 'warning') + '</summary>' +
-        '<div class="body"><p class="hint">' + [...g.users].map(u => '@' + D.esc(u)).join('、') + ' 各自独立判 fail；这只是线索，不代表论文有错。</p><ul>' + items + '</ul>' + D.links(g.paper) + '</div></details>';
+        '<div class="body"><p class="hint">' + [...g.users].map(u => '@' + D.esc(u)).join('、') + ' 在 Python 时期各自独立判 fail；这只是历史线索，不代表论文有错。</p><ul>' + items + '</ul>' + D.links(g.paper) + '</div></details>';
     };
     const leadPager = D.paginate(document.getElementById('leads'), leadRow, { unit: '篇', empty: '还没有待核实的线索。' });
     const leadsHint = document.getElementById('leads-hint');
@@ -77,9 +77,9 @@
 
     D.kpis(document.getElementById('kpis'), [
       ['red', new Set(confirmed.map(f => f.paper)).size, '篇经 Lean 确认有问题'],
-      ['', groups.length, '篇有待核实线索'],
-      ['', leads.length, '条线索待 Lean 核实'],
-      ['', running, '条 Lean 核实中'],
+      ['', groups.length, '篇历史线索'],
+      ['', leads.length, '条历史线索待 Lean 形式化'],
+      ['', running, '条 Lean 形式化中'],
     ]);
 
     D.tex(document.body);

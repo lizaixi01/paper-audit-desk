@@ -2,7 +2,7 @@
   const D = window.DESK;
   const box = id => document.getElementById(id);
 
-  D.start(['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard', 'lean'], ['tasks', 'directions', 'claims', 'overview'], d => {
+  D.start(['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard', 'lean', 'badges'], ['tasks', 'directions', 'claims', 'overview'], d => {
     const ctx = D.ctx, ov = ctx.overview, dirs = ctx.directions, tasks = ctx.tasks, claims = ctx.claims;
     const findings = ctx.findings, board = ctx.board;
 
@@ -25,10 +25,10 @@
 
     const people = new Set([...live.map(([, c]) => c.user), ...board.map(b => b.user)]).size;
     const confirmed = new Set(findings.map(f => f.paper)).size;
-    const checking = Object.values(claims).filter(c => c.status === 'check').length;
+    const pioneers = (d.badges || []).filter(b => b.badge === 'pioneer').length;
     D.kpis(box('kpis'), [
       ['red', confirmed, '篇经 Lean 确认有问题'],
-      ['', checking, '篇等交叉复核'],
+      ['', pioneers, '位审计先驱者'],
       ['', doing, '篇正在审'],
       ['', people, '位参与者'],
     ]);

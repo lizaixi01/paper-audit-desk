@@ -487,8 +487,8 @@ async function suiteIndex() {
   await navigate('index.html', READY_INDEX, 'index 数据渲染');
   const d = await evaluate(INDEX_DATA);
 
-  const expected = ['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard', 'lean'].sort();
-  check('A1 index 只请求规定的 7 个 data/*.json', d.names.join(',') === expected.join(','), d.names);
+  const expected = ['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard', 'lean', 'badges'].sort();
+  check('A1 index 只请求规定的 8 个 data/*.json', d.names.join(',') === expected.join(','), d.names);
   check('A2 index 渲染 6 张方向卡', d.cards === 6, d.cards);
   check('A3 index KPI 4 项且数字非空',
     d.kpiCount === 4 && d.kpis.length === 4 && d.kpis.every(isDigits),

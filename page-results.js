@@ -31,14 +31,14 @@
 
     const resTag = r => {
       if (r.kind === 'ours' && r.p.substantive) return D.tag('实质性问题', 'danger');
-      if (peerOf[r.id]) return D.tag('线索 · 待核实', 'warning');
+      if (peerOf[r.id]) return D.tag('历史线索 · 待 Lean 形式化', 'warning');
       if (r.kind === 'ours') return r.p.pending ? D.tag(r.p.pending + ' 条待复核', 'warning') : D.tag('已审计', 'neutral');
       const ss = (subsOf[r.id] || []).filter(x => x.status !== 'rejected');
       if (ss.some(x => x.status === 'needs_check') || (claims[r.id] || {}).status === 'check') return D.tag('等交叉复核', 'warning');
       return ss.some(x => x.fails) ? D.tag('fail 未获第二人一致', 'neutral') : D.tag('未发现问题', 'success');
     };
     const isBad = r => (r.kind === 'ours' && r.p.substantive) || !!peerOf[r.id];
-    const FILTERS = [['all', '全部'], ['bad', '有问题或线索'], ['ours', '内部审计'], ['peer', '参与者提交']];
+    const FILTERS = [['all', '全部'], ['bad', '有问题或历史线索'], ['ours', '内部审计'], ['peer', '参与者提交']];
     const pass = (k, r) => k === 'all' || (k === 'bad' ? isBad(r) : r.kind === k);
 
     let tab = 'all', q = '';

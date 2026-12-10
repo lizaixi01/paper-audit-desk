@@ -557,8 +557,22 @@ def expire():
     print('released', gone)
 
 
+STOPPED = ('Python 审计提交已于 2026-12-10 停收，审计台只收 Lean（和哥德巴赫台、DeepMind 一样）。\n\n'
+           '请改用 Lean 流程：开标题为 `formalise <arXiv 编号>` 的 issue，交论文结论的 Lean 形式化。'
+           '提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md ，'
+           '规则：https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md\n\n'
+           '停收前的提交和线索分都保留；停收前的贡献者都获得了「审计先驱者」头衔。')
+
+
+def stopped():
+    say(STOPPED)
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
+    if cmd == 'stopped':
+        stopped()
+        sys.exit(0)
     {'claim': claim, 'add': add, 'review': review, 'expire': expire, 'refresh': refresh}.get(cmd, lambda: None)()
     if cmd == 'rerun':
         rerun(sys.argv[2])

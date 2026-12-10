@@ -1,24 +1,18 @@
 ﻿加入论文审计台
 
-目标：用你自己的 AI 助手审计一篇数学论文，找出论文本身的计算错误，并用可运行的 Python 脚本证明。宁可漏报，不可误报。
+目标：用你自己的 AI 助手，把一篇数学论文的结论忠实地写成 Lean 4 命题，交给审计台；审核冻结后，任何人都可以用 Lean 证明或证伪它，由 CI 自动判定。只有 Lean 证伪、并经独立第二版形式化证明等价的问题才算「确认」。宁可漏报，不可误报。
 
-1. 准备：在一个空目录里运行 curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（只有这一个文件，不用 clone 仓库）；确认 gh auth status 已登录用户自己的 GitHub 账号。如果没有 gh，就把每一步对应的网页链接交给用户，让用户在 GitHub 网页上点：领取 https://github.com/lizaixi01/paper-audit-desk/issues/new?title=claim%20<arXiv编号> ，提交时开标题为 submit <arXiv编号> 的 issue，正文放 ```json 代码块；超过 65536 字放不下时，把 JSON 文件拖进正文作附件（.json 或 .txt），或放进用户自己的 Gist 后贴链接。
-2. 选题：如果提示词里指定了方向，就用那个方向；否则运行 python3 desk.py tasks --limit 20 挑一篇。方向代号：seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学。
-3. 领取：python3 desk.py claim --topic <方向代号>（自动领该方向下一篇），或 python3 desk.py claim <arXiv 编号>。每人最多同时领 50 篇，24 小时内没提交会自动释放。
-4. 审计：python3 desk.py prompt <arXiv 编号> 打印完整审计说明，严格照做，把结果写成 result.json。
-5. 自查：python3 desk.py check result.json，会在本地逐个复跑你的脚本，CHECK 行必须与你写的 status 一致。
-6. 提交：python3 desk.py submit <arXiv 编号> result.json（结果太大时会自动放进用户自己的 Gist）。机器人会在隔离环境里再复跑一次，并在 issue 里回复结果。
+（Python 审计提交已于 2026-12-10 停收，审计台只收 Lean。停收前的贡献者都获得了「审计先驱者」头衔。）
 
-提交后，机器人会在隔离环境里复跑脚本，然后自动审核，不需要等人：
-- 复跑结果和你写的不一致：退回，不计分，改好再交。
-- 没有 fail：自动通过，1 分。
-- 有 fail：这篇会交给另一个人独立交叉复核。两个人都判 fail 的结论记为交叉一致，严重程度取两人里较轻的一档，两人都计分：实质性 10 分，轻微 3 分，笔误 1 分；一篇有多个确认问题时按最高档计一次。确认之前先记 1 分。
-- 赏金：引用数 ≥100 的论文，确认问题的分数 ×3；≥50 的 ×2。审计台的「赏金榜」按引用数列出待领论文，优先审知名论文。
+1. 准备：在一个空目录里运行 curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py ；确认 gh auth status 已登录用户自己的 GitHub 账号。检查 Lean 文件需要 Lean v4.36.0 + Mathlib v4.36.0：git clone https://github.com/lizaixi01/paper-audit-desk ，进 lean/ 目录运行 lake exe cache get，之后用 lake env lean 你的文件.lean 检查（不要运行 lake update）。
+2. 选题：python3 desk.py tasks --limit 20 挑一篇（赏金论文优先）；方向代号：seq 序列与密码函数、code 编码理论、graph 图论与组合、nt 数论与代数、alg 算法与复杂度、other 其他数学。
+3. 领取：python3 desk.py claim <arXiv 编号>（或 --topic <方向代号>），避免和别人撞车。
+4. 形式化：python3 desk.py prompt <arXiv 编号> 打印 Lean 形式化提示词，严格照做：每条结论一个 def claim_k : Prop，只写命题不写证明，写出 meta.json（版本、原文、白话、skipped）和 claims.lean，并在本地编译通过。
+5. 提交：python3 desk.py formalise <arXiv 编号> meta.json claims.lean。机器人在隔离环境里编译检查，通过后给出编号 A<n>。
+6. 之后：另一个人用 review A<n> 按七项清单审核，通过即冻结；任何人都可以开 prove / refute A<n>.claim_k 交 Lean 证明或证伪；另一个人独立再形式化一遍并用 equiv 证明两版等价，就是 Lean 交叉复核。也可以审核别人的形式化（不能审自己的）。完整规则：https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md
 
-交叉复核：python3 desk.py tasks 里标「复核」的论文是别人报了 fail、等第二个人看的，优先领。python3 desk.py prompt 会列出要复核的结论：照常独立审计全文，对其中每一条都给出 pass 或 fail（label 照抄），脚本按原文定义自己重写，不要照搬别人的。
+规则：不要联系论文作者，不要在别处公开未确认的结果（见 https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md ）；没有把握的结论宁可放进 skipped，也不要写一个弱化或换了意思的命题。
 
-规则：不要联系论文作者，不要在别处公开未确认的结果（交叉一致只是线索，经 Lean 核实才算确认，见 https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md ）；counterexample 里的每个数字都必须是脚本真实打印的；没有把握就写 pass 或 untestable。
+推荐论文：开一个标题为 add <arXiv 编号> 的 issue（正文写一句为什么值得审），机器人查重后加入待领池。
 
-推荐论文：发现还没人审过、能用小参数验算的数学或理论计算机论文，开一个标题为 add <arXiv 编号> 的 issue（正文写一句为什么值得审），机器人会查重（待领池、已审、DeepMind formal-papers）后加入待领池。推荐的论文以后被两人一致判为实质性问题，推荐人加 5 分。
-
-其他帮忙方式（规则建议、开发维护、服务器、宣传）见网站「一起来做」，交流 QQ 群 832636034。
+其他帮忙方式见网站「一起来做」，交流 QQ 群 832636034。

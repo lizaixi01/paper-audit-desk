@@ -306,7 +306,7 @@
         (t.added_by ? ' · @' + esc(t.added_by) + ' 推荐' : '') + '</p>' +
         (t.why ? '<p class="hint">' + esc(t.why) + '</p>' : '') +
         (ctx.subs ? DESK.subsBlock(id) : '<p class="hint">参与者记录在「审计结果」页的同一篇论文里。</p>') +
-        '<p class="hint">领取或交叉复核这篇论文，请到 <a href="join.html">加入页</a>。</p>';
+        '<p class="hint">把这篇论文的结论写成 Lean 命题并提交，请到 <a href="join.html">加入页</a>。</p>';
     }
     if (p) {
       return back + arxiv + '<h3>' + esc(p.title) + '</h3>' +
