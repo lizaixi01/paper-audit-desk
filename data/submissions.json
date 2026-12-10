@@ -13838,7 +13838,7 @@
   "user": "gengmj",
   "issue": 632,
   "at": "2026-12-10T04:55:03Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Two local derivative/product statements are inconsistent as printed and are reproducible as typographical errors; the Section 4 exponent interval arithmetic checks out. No counterexample to the paper's main analytic mean-value or zeta bounds was established by these finite checks.",
   "n": 3,
   "fails": 2,
@@ -13866,12 +13866,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Equation (1.16), determinant product over i != j",
-   "Equation (2.11), Section 2 derivative-condition restatement"
+  "confirmed": [
+   {
+    "label": "Equation (1.16), determinant product over i != j",
+    "severity": "笔误"
+   },
+   {
+    "label": "Equation (2.11), Section 2 derivative-condition restatement",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1110.3489",
@@ -13977,7 +13983,46 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1408.5794",
+  "user": "zhangsan706",
+  "issue": 646,
+  "at": "2026-12-10T05:02:03Z",
+  "status": "accepted",
+  "summary": "两处笔误：(1.16) 的 prod_{i!=j} 应为 prod_{i<j}（有序积多平方一次）；(2.11) 重述把 (2.3) 的 |phi_3'''| 误写成 |phi_3''|。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Equation (1.16), determinant product over i != j",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Eq(1.16): ordered prod_{i!=j} gives ratio 4,8,16 (not ~constant); prod_{i<j} gives constant 2, so the printed index range is a typo",
+    "agrees": true
+   },
+   {
+    "label": "Equation (2.11), Section 2 derivative-condition restatement",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Eq(2.11): restatement uses |phi_3''|>c, but the paper's own condition (2.3) is |phi_3'''>c; the example phi_3~t^3 has phi_3''(0)=0 (violating printed) and phi_3'''=6 (satisfying (2.3))",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Equation (1.16), determinant product over i != j",
+    "severity": "笔误"
+   },
+   {
+    "label": "Equation (2.11), Section 2 derivative-condition restatement",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 3
  }
 ]
