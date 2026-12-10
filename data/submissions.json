@@ -18136,7 +18136,7 @@
   "user": "ff66ccff",
   "issue": 883,
   "at": "2026-12-10T08:04:42Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "8 claims: pass 5 / fail 3 (all 笔误）. F*/G* displayed constant misses a tau factor (printed-true=(tau-1)*mass, tau=1 calibration agrees); the eps-approximation definition's right-hand side misses tau on the second KL (printed RHS - f(Xhat) = -(tau-1)*KL(col||b), zero in tau=1 and col=b calibrations); synthetic caption eta endpoints 3.7e-2/3.7e-6 do not match eta=eps/U from the printed definitions (2.5916e-2/2.5916e-6 at eps=1/1e-4, with the caption's relative-error calibration from 17.28 correct).",
   "n": 8,
   "fails": 3,
@@ -18199,13 +18199,22 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Conjugate formulas F*(u), G*(v) (lines 107-108)",
-   "Definition def:approx eps-approximation right-hand side (lines 92-98)",
-   "Synthetic-data caption eta endpoints (lines 669,674; eta=eps/U lines 150,206)"
+  "confirmed": [
+   {
+    "label": "Conjugate formulas F*(u), G*(v) (lines 107-108)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Definition def:approx eps-approximation right-hand side (lines 92-98)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Synthetic-data caption eta endpoints (lines 669,674; eta=eps/U lines 150,206)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 3,
+  "unconfirmed": []
  },
  {
   "paper": "1201.6529",
@@ -18761,7 +18770,78 @@
     "severity": "笔误"
    }
   ],
+  "points": 20,
+  "unconfirmed": []
+ },
+ {
+  "paper": "2002.03293",
+  "user": "qyssz",
+  "issue": 918,
+  "at": "2026-12-10T08:19:03Z",
+  "status": "accepted",
+  "summary": "交叉复核的 3 项问题均确认为真（F*(u), G*(v) 共轭公式常数项漏乘因子 tau；Definition 1 右端第二项 KL 散度漏写系数 tau 致笔误；合成数据图注中由 Theorem 2 算出的 eta 端点 3.7e-2..3.7e-6 与实际值 2.59e-2..2.59e-6 不符），均为轻微错误或笔误；论文核心结论（Theorem 1, Theorem 2, Lemma 3-5, Corollary 2）经独立数值验证全部正确。",
+  "n": 6,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Conjugate formulas F*(u), G*(v) (lines 107-108)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail tau=2.0, a=[1.0, 1.0], u=[0.0, 0.0]: true F*(u)=0.000000, paper formula gives 2.000000 (missing factor tau on -a^T 1_n)",
+    "agrees": true
+   },
+   {
+    "label": "Definition def:approx eps-approximation right-hand side (lines 92-98)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail tau=2.0, eps=0.026499: even optimal X_hat fails Def 1: LHS=f(X_hat)=1.769594 > paper RHS=1.743095 (missing tau on second KL)",
+    "agrees": true
+   },
+   {
+    "label": "Synthetic-data caption eta endpoints (lines 669,674; eta=eps/U lines 150,206)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail eps=1.0: computed eta=eps/U=2.591592e-02 (U=38.586315), Figure 1 caption claims 3.7e-02",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 1 & Lemma 3 (Dual geometric convergence and sup-norm bound)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 1 and Lemma 3 verified on 4 random instances (k=0..39)",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 4 & Corollary 2 (Key scaling equations and mass upper bounds)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 4 (max_err=1.26e-12) and Corollary 2(a) verified on 4 instances",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5 & Theorem 2 (Stopping iteration bounds and eps-approximation)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma 5(a,c) and Theorem 2 (f(X^k)-f(X_hat) <= eps) verified on 3 exact UOT instances",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Conjugate formulas F*(u), G*(v) (lines 107-108)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Definition def:approx eps-approximation right-hand side (lines 92-98)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Synthetic-data caption eta endpoints (lines 669,674; eta=eps/U lines 150,206)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 20
+  "points": 3
  }
 ]
