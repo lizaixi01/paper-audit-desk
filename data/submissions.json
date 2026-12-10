@@ -23135,7 +23135,7 @@
   "user": "ZXHYCZX",
   "issue": 1144,
   "at": "2026-12-10T10:46:56Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Example 3.2 的 [24,12,8] 二元 Golay 码构造验证通过；Theorem 4.2 后的备注（第 831 行）声称在 F_2 D_{2k} (k>2) 中 (1+ab)^2 != 0 为笔误，实际上 (ab)^2=1 故 (1+ab)^2=0。",
   "n": 2,
   "fails": 1,
@@ -23156,11 +23156,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Remark after Theorem 4.2 (line 831)"
+  "confirmed": [
+   {
+    "label": "Remark after Theorem 4.2 (line 831)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "waiting": [],
+  "points": 2
  },
  {
   "paper": "1202.3252",
@@ -24853,5 +24856,63 @@
    "PDF 第 10–11 页，定理 4.5、Fact 1 与 Fact 2"
   ],
   "points": 1
+ },
+ {
+  "paper": "1604.07863",
+  "user": "qyssz",
+  "issue": 1431,
+  "at": "2026-12-10T11:48:37Z",
+  "status": "needs_check",
+  "summary": "论文 arXiv:1604.07863 (v1) 的核心定理（如 Theorem 3.2）成立，但交叉复核目标 line 831 的注记确有错误：在 F_2 D_{2k} 中对所有 k ≥ 3 均有 (1+ab)^2 = 0 而非 ≠ 0（属轻微错误，改取 v = b+a 即可修正）；此外独立发现 Section 5 的 Example 10 声称 φ_2(C_v) 是二元自对偶 [24,12,6] 码，实际仅为形式自对偶而非自对偶（属漏写 formally 的笔误）。",
+  "n": 5,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Remark after Theorem 4.2 (line 831)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail k=3 (and all k>=3): in F_2 D_{2k}, (ab)^2=1 so (1+ab)^2 = 1+2ab+1 = 0, contradicting paper's claim (1+ab)^2 != 0",
+    "agrees": true
+   },
+   {
+    "label": "Example 10 (Section 5, lines 1011-1015)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail phi_2(C_v) is formally self-dual [24,12,6] (W_C == W_C^perp) but NOT self-dual: RREF basis rows (0, 4) have inner product 1 mod 2",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.2 (Dihedral construction, lines 814-829)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.2 verified exhaustively: k=3 (9 self-dual, 6 with v^2!=0), k=4 (32 self-dual, 16 with v^2!=0)",
+    "agrees": true
+   },
+   {
+    "label": "Example 7 (Section 4, C_3 x D_8, lines 904-913)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example 7 verified across all 4096 elements: dim12=256, sd=64, fsd_not_sd=192",
+    "agrees": true
+   },
+   {
+    "label": "Example 9 (Section 5, R_1 C_10, lines 993-996)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Example 9 verified: phi_1(C_v) is binary self-dual [20,10,4]",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Remark after Theorem 4.2 (line 831)",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Example 10 (Section 5, lines 1011-1015)"
+  ],
+  "points": 2
  }
 ]
