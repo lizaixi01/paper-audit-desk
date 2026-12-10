@@ -9155,7 +9155,7 @@
   "user": "ff66ccff",
   "issue": 399,
   "at": "2026-12-10T02:33:41Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "Audited 8 computable claims (Tables tab:h3s/C4/C5, trace formulas, X(a,b) and necklace spectra, transitive tournament and cycle eigenvalue formulas, K_n-cospectral classification): 7 pass exactly (including exhaustive checks on all labeled digraphs on 3-4 vertices). 1 typo fail: Table tab:c5s and its Corollary list the tildeC5'' eigenvalue as 2, but its own charpoly t^5-5t^3+5t+2 gives p(2)=4 and the claimed eigenvalues sum to 4 != trH=0; the correct value is -2 (p(-2)=0). Charpolys everywhere c",
   "n": 8,
   "fails": 1,
@@ -9218,11 +9218,14 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Tables tab:c4s and tab:c5s + Corollaries for underlying C4, C5 (lines 1621-1670)"
+  "confirmed": [
+   {
+    "label": "Tables tab:c4s and tab:c5s + Corollaries for underlying C4, C5 (lines 1621-1670)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "waiting": [],
+  "points": 3
  },
  {
   "paper": "1111.6211",
@@ -9611,10 +9614,83 @@
     "severity": "笔误"
    }
   ],
+  "points": 20,
   "unconfirmed": [
    "Remark 4.1, Eqs. (4.1)-(4.5)",
    "Remark 4.2, Eq. (4.6)"
+  ]
+ },
+ {
+  "paper": "1505.01321",
+  "user": "qyssz",
+  "issue": 423,
+  "at": "2026-12-10T03:05:18Z",
+  "status": "needs_check",
+  "summary": "复核确认 Table tab:c5s 及随后的 C_5 推论存在符号笔误（将 \\widetilde{C}_5'' 的特征值 -2 误写为 2，与 t^5-5t^3+5t+2 及零迹矛盾）；此外独立审计还发现 Proposition 8.8 (prop:c_n) 存在实质性错误（对 n=3 漏掉 K_3'=\\widetilde{C}_3'，对 n=6 漏掉 D_6，且证明中关于 \\widetilde{C}_n', \\widetilde{C}_n'' 与 C_n 同谱的断言有误）以及 Proposition 5.2 (prop:hfam-minuskn) 的谱陈述存在笔误（(-1)^{(n-1)} 应为 1^{(n-1)}）。",
+  "n": 7,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Tables tab:c4s and tab:c5s + Corollaries for underlying C4, C5 (lines 1621-1670)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Table tab:c5s & C5 Corollary: for C5_tilde'' with charpoly t^5-5t^3+5t+2, paper lists eigenvalue 2 (sum of listed eigenvalues=4.0!=0, p(2)=4!=0); actual root is -2 (p(-2)=0)",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 8.8 (prop:c_n)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Proposition 8.8 (prop:c_n) fails for n in [3, 6]; first counterexample n=3: missing charpoly [(2, -3, 0, 1)] (e.g. C3_tilde'=K3' has t^3-3t+2, whereas listed {C3, C3_tilde, C3_tilde''} only give [(-2, -3, 0, 1), (0, -3, 0, 1)]); also fails for n=6 (misses D6 with t^6-6t^4+9t^2)",
+    "agrees": true
+   },
+   {
+    "label": "Proposition 5.2 (prop:hfam-minuskn)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Proposition 5.2 statement typo: K3' has charpoly (2, -3, 0, 1) (spectrum {-2, 1^(2)}, trace=0), whereas statement writes sigma_H(X)={-(n-1), (-1)^(n-1)} (trace=-4!=0 for n=3)",
+    "agrees": true
+   },
+   {
+    "label": "Corollary 3.2 & Proposition 3.6",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Corollary 3.2 and Proposition 3.6 verified on all 27 digraphs with underlying C3",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 5.3 (Spectrum of X(a,b))",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma X(a,b) spectrum verified on 5 instances [(1, 1), (1, 2), (1, 3), (2, 1), (2, 2)]",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 10.5 (Transitive tournament T_n)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem (Transitive tournament T_n) charpoly and eigenvalues verified for n in {2,3,4,5,6}",
+    "agrees": true
+   },
+   {
+    "label": "Lemma 10.1 & Proposition 10.4 (D_n and \\widetilde{C}_n)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma (D_n) and Proposition (C_n_tilde) eigenvalue formulas verified for n in {3,4,5,6}",
+    "agrees": true
+   }
   ],
-  "points": 20
+  "confirmed": [
+   {
+    "label": "Tables tab:c4s and tab:c5s + Corollaries for underlying C4, C5 (lines 1621-1670)",
+    "severity": "笔误"
+   }
+  ],
+  "waiting": [
+   "Proposition 8.8 (prop:c_n)",
+   "Proposition 5.2 (prop:hfam-minuskn)"
+  ],
+  "points": 3
  }
 ]
