@@ -374,7 +374,8 @@
       '1. 准备：curl -O ' + SITE + '/tools/desk.py（当前目录已有就跳过），并确认 gh auth status 已登录。',
       '2. 领取：python3 desk.py claim ' + id + '。',
       '3. 形式化：照 ' + SITE + '/prompt/lean-zh.md 把它最新 arXiv 版本的结论忠实地写成 Lean 命题——每条结论一个 def claim_k : Prop，只写命题不写证明；没有把握的结论放进 skipped，不要写弱化、空洞或换了意思的命题。',
-      '4. 提交：在 Lean v4.36.0 + Mathlib v4.36.0 下本地编译通过后，python3 desk.py formalise ' + id + ' meta.json claims.lean。',
+      '4. 提交：先 python3 desk.py lean-check formalise meta.json claims.lean 跑一遍和 CI 一样的检查（在仓库 clone 里运行才会编译），通过后 python3 desk.py formalise ' + id + ' meta.json claims.lean --wait。',
+      '5. 查结果：--wait 最后一行是 JSON，status 为 ok 时 id 就是编号 A<n>；之后随时可以 python3 desk.py status <issue 号> 复查。正文放不下时把 .json 和 Lean 文件改名成 .txt 拖进 issue 作附件（GitHub 不收 .lean）。',
     ]).join('\n');
   };
 

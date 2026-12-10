@@ -580,6 +580,7 @@ async function suiteIndex() {
       && claim.text.includes('https://arxiv.org/abs/' + claim.id)
       && claim.text.includes('desk.py claim ' + claim.id)
       && claim.text.includes('desk.py formalise ' + claim.id)
+      && claim.text.includes('desk.py lean-check')
       && claim.text.includes('prompt/lean-zh.md'),
     { id: claim.id, open: claim.open, head: (claim.text || '').slice(0, 140) });
   check('A10 领题抽屉里的「复制」指向 prompt 本体', claim.copyTarget === true, claim.copyTarget);
