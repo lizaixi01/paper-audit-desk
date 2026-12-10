@@ -12304,7 +12304,81 @@
    }
   ],
   "confirmed": [],
-  "unconfirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1304.4134",
+  "user": "ff66ccff",
+  "issue": 534,
+  "at": "2026-12-10T04:10:03Z",
+  "status": "needs_check",
+  "summary": "8 claims: pass 7 (Id:AM1, Id:AM2, Id:AM3, Id:AM4 definite identities for n=0..9/10; indefinite Equ:A1Indef/A2Indef on all 0<=a<=n<=8; EAR2 SigmaReduce output a=0..10; EMS F(n) closed form n=2..10) / fail 1 笔误: ExpMMARec recurrence (lines 1056-1058, repeated Equ:DFEquExp lines 1189-1191) printed RHS alpha term (20n^3+138n^2+311n+229)(n+1)^2 is missing a factor (n+2) — n=0 gives lhs 458 vs printed rhs 229, and inserting only that factor (keeping the printed S_1 coefficient) makes all n=0..10 match",
+  "n": 8,
+  "fails": 1,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Identity Id:AM1 (line 185): A_{-1}(n)=(n+1)S_1(n)+1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Id:AM1 holds for n=0..10 exact Fraction",
+    "agrees": true
+   },
+   {
+    "label": "Identity Id:AM2 (lines 186-188): A_{-2}(n) closed form as printed",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Id:AM2 holds for n=0..10 exact Fraction",
+    "agrees": true
+   },
+   {
+    "label": "Identity Id:AM3 (line 189): A_{-3}(n) closed form with S_{-3} and S_{-2,1}",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Id:AM3 holds for n=0..9 exact Fraction",
+    "agrees": true
+   },
+   {
+    "label": "Identity Id:AM4 (lines 190-195): A_{-4}(n) closed form with central-binomial sums",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Id:AM4 holds for n=0..9 exact Fraction",
+    "agrees": true
+   },
+   {
+    "label": "Indefinite identities Equ:A1Indef and Equ:A2Indef (lines 262-265) for 0<=a<=n",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Equ:A1Indef and Equ:A2Indef hold for all 0<=a<=n<=8 exact Fraction",
+    "agrees": true
+   },
+   {
+    "label": "Recurrence ExpMMARec (lines 1056-1058), repeated in Equ:DFEquExp (lines 1189-1191): order-2 recurrence for A_{-3} as printed",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail ExpMMARec/DFEquExp printed RHS missing factor (n+2) on alpha term; corrected version holds n=0..10",
+    "agrees": true
+   },
+   {
+    "label": "SigmaReduce output EAR2 (lines 910-917): polynomial times binom(2k,k)^2 sum reduction",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass EAR2 SigmaReduce output holds for a=0..10 exact Fraction",
+    "agrees": true
+   },
+   {
+    "label": "EvaluateMultiSums closed form for F(n) (lines 1247-1250, repeated lines 1319-1320), n>=2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass EMS F(n) closed form holds for n=2..10 exact Fraction",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Recurrence ExpMMARec (lines 1056-1058), repeated in Equ:DFEquExp (lines 1189-1191): order-2 recurrence for A_{-3} as printed"
+  ],
   "points": 1
  }
 ]
