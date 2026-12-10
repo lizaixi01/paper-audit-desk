@@ -6,9 +6,25 @@
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py prompt <arXiv 编号>                    打印 Lean 形式化提示词
   python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（开 formalise issue）
+  python3 tools/desk.py review A<n> <review.json>               审核别人的形式化（七项清单，见 docs/LEAN_PROCESS.md）
+  python3 tools/desk.py prove A<n>.claim_k <proof.lean>          交 Lean 证明（正文要有 theorem solution）
+  python3 tools/desk.py refute A<n>.claim_k <proof.lean>         交 Lean 证伪（solution : ¬ 命题）
+  python3 tools/desk.py equiv A<n>.claim_k A<m>.claim_j <proof.lean>   证明两份形式化等价
+  python3 tools/desk.py misformal A<n>.claim_k <说明.md 或一句话>       报告形式化写错了
+  以上提交命令都可以加 --wait：等机器人回复，最后一行打印 JSON 结果。
+
+  python3 tools/desk.py status <issue 号或链接> [--wait] [--timeout 秒]
+      读机器人的结论，打印一行 JSON：{"status": "ok|fail|fault|rejected|pending", "id": …, "errors": [...]}
+      退出码：0 ok · 1 fail/rejected · 2 fault（机器问题，可重交）· 3 还没回复 · 4 机器人回复了但没有 JSON（旧 issue）
+  python3 tools/desk.py lean-check formalise <meta.json> <claims.lean>
+  python3 tools/desk.py lean-check prove|refute A<n>.claim_k <proof.lean>
+  python3 tools/desk.py lean-check equiv A<n>.claim_k A<m>.claim_j <proof.lean>
+      提交前在本地跑和 CI 一样的检查（文本守卫、编译、类型、公理），打印 JSON。
+      编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
+      没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
   （Python 审计提交 submit/check 已于 2026-12-10 停收）
   python3 tools/desk.py add <arXiv 编号> [为什么值得审]         推荐一篇没人审过的论文进待领池（机器人查重）"""
-import json, os, re, subprocess, sys, tempfile, urllib.request
+import importlib.util, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 REPO = os.environ.get('PAPER_DESK_REPO', 'lizaixi01/paper-audit-desk')
@@ -38,7 +54,9 @@ def gh(*args, body=None):
     os.unlink(f.name)
     if out.returncode:
         sys.exit(out.stderr.strip() or 'gh 失败：先运行 gh auth login')
-    print(out.stdout.strip())
+    url = out.stdout.strip().splitlines()[-1] if out.stdout.strip() else ''
+    print(url)
+    return url
 
 
 def me():
@@ -92,8 +110,163 @@ def check(path):
     return ok
 
 
+CLAIM = re.compile(r'^A\d+\.claim_\d+$')
+FORM = re.compile(r'^A\d+$')
+BOT = 'github-actions[bot]'
+RESULT = re.compile(r'<!-- desk-result (\{.*?\}) -->', re.S)
+EXIT = {'ok': 0, 'fail': 1, 'rejected': 1, 'fault': 2, 'pending': 3, 'unknown': 4}
+
+
+def need(ok, usage):
+    if not ok:
+        sys.exit('用法：python3 desk.py ' + usage)
+
+
+def fit(body, files, title):
+    """issue 正文上限 65536 字：太长就把文件放进自己的 Gist（不公开列出），正文只留链接，机器人会去取。
+    files：[(文件名, 内容)]，文件名的后缀要对（.json / .lean），机器人按后缀找。"""
+    if len(body) <= 60000:
+        return body
+    if not files:
+        sys.exit('正文超过 6 万字，写短一点')
+    with tempfile.TemporaryDirectory() as t:
+        paths = []
+        for name, text in files:
+            Path(t, name).write_text(text, encoding='utf-8')
+            paths.append(str(Path(t, name)))
+        out = subprocess.run(['gh', 'gist', 'create', *paths], capture_output=True, text=True)
+    if out.returncode:
+        sys.exit(f'正文太长，自动放进 Gist 失败：{out.stderr.strip()}。也可以在网页上开 {title} 的 issue，把文件拖进正文作附件'
+                 '（GitHub 不收 .lean，先把 Lean 文件改名成 xxx.lean.txt）')
+    url = out.stdout.strip().splitlines()[-1]
+    print('正文较长，已放进 Gist：', url, file=sys.stderr)
+    return f'正文较长，文件放在 Gist：{url}\n'
+
+
+def issue_number(ref):
+    m = re.search(r'(\d+)\s*$', ref.strip().rstrip('/'))
+    if not m:
+        sys.exit(f'看不出 issue 号：{ref}')
+    return int(m.group(1))
+
+
+def result(n):
+    """机器人对 issue n 的结论（最后一条带 desk-result 的机器人评论）；还没回复就是 pending。"""
+    out = subprocess.run(['gh', 'api', '--paginate', f'repos/{REPO}/issues/{n}/comments'], capture_output=True, text=True)
+    if out.returncode:
+        sys.exit(out.stderr.strip() or 'gh 失败：先运行 gh auth login')
+    comments = json.loads(re.sub(r'\]\s*\[', ',', out.stdout.strip()) or '[]')
+    found = last = None
+    for c in comments:
+        if (c.get('user') or {}).get('login') != BOT:   # 只信机器人，别人在评论里写的不算
+            continue
+        last = c
+        m = RESULT.search(c.get('body') or '')
+        if m:
+            found = dict(json.loads(m.group(1)), issue=n, url=c.get('html_url'),
+                         text=RESULT.sub('', c['body']).strip())
+    if found:
+        return found
+    if last:   # 旧 issue 或别的流程的回复，没有 JSON：原样给出，让人或 Agent 自己读
+        return dict(status='unknown', issue=n, url=last.get('html_url'), text=(last.get('body') or '').strip())
+    return dict(status='pending', issue=n)
+
+
+def status(ref, wait=False, timeout=3600):
+    n = issue_number(ref)
+    end = time.time() + timeout
+    r = result(n)
+    while wait and r['status'] == 'pending' and time.time() < end:
+        time.sleep(30)    # Lean 检查一般要几分钟到半小时
+        r = result(n)
+    print(json.dumps(r, ensure_ascii=False))
+    return EXIT.get(r['status'], 1)
+
+
+def submit(title, body, files, wait):
+    url = gh('--title', title, body=fit(body, files, title))
+    if wait:
+        sys.exit(status(url, wait=True))
+
+
+def read_arg(x):
+    """参数是存在的文件就读文件，否则当作文字本身。"""
+    return Path(x).read_text(encoding='utf-8') if Path(x).is_file() else x
+
+
+def checker():
+    """本地检查器：优先用 clone 里的 tools/lean_check.py（能编译）；单独下载的 desk.py 就从网站取一份，只做文本守卫。"""
+    root = Path(os.environ.get('PAPER_DESK_ROOT') or ROOT)
+    local = root / 'tools' / 'lean_check.py'
+    if local.is_file() and (root / 'lean' / 'lakefile.toml').is_file():
+        path, full = local, True
+    else:
+        path = Path(tempfile.mkdtemp()) / 'lean_check.py'
+        path.write_text(fetch('tools/lean_check.py'), encoding='utf-8')
+        full = False
+    spec = importlib.util.spec_from_file_location('desk_lean_check', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    has_lake = subprocess.run(['sh', '-c', 'command -v lake'], capture_output=True).returncode == 0
+    return mod, full and has_lake, ('' if full else '没有在本仓库的 clone 里运行') or ('' if has_lake else '没有装 Lean（找不到 lake）')
+
+
+def lean_check(a):
+    """和 CI 一样的检查，用临时编号 A0 / S0，检查完删掉临时文件。"""
+    kind = a[0] if a else ''
+    if kind == 'formalise':
+        need(len(a) == 3, 'lean-check formalise <meta.json> <claims.lean>')
+        meta = json.loads(Path(a[1]).read_text(encoding='utf-8'))
+        src = Path(a[2]).read_text(encoding='utf-8')
+        claims = [c.get('name') for c in meta.get('claims', [])]
+        mods, goal = [], None
+    elif kind in ('prove', 'refute', 'equiv'):
+        ids = a[1:-1]
+        need(len(ids) == (2 if kind == 'equiv' else 1) and all(CLAIM.match(i) for i in ids),
+             f'lean-check {kind} ' + ('A<n>.claim_k A<m>.claim_j' if kind == 'equiv' else 'A<n>.claim_k') + ' <proof.lean>')
+        src = Path(a[-1]).read_text(encoding='utf-8')
+        goal = (f'Audit.{ids[0]} ↔ Audit.{ids[1]}' if kind == 'equiv'
+                else f'¬ Audit.{ids[0]}' if kind == 'refute' else f'Audit.{ids[0]}')
+        mods = sorted({'Audit.' + i.split('.')[0] for i in ids})
+    else:
+        sys.exit('用法：python3 desk.py lean-check formalise|prove|refute|equiv …（见 python3 desk.py --help）')
+    lc, can_compile, why = checker()
+    problems = lc.guard(src, allowed_audit=set(mods))
+    if goal and not re.search(r'(?m)^\s*theorem\s+solution\b', lc.split_imports(src)[1]):
+        problems.append('正文里要有 theorem solution : <目标> := …')
+    if kind == 'formalise' and (not claims or any(not re.fullmatch(r'claim_\d+', str(c)) for c in claims)):
+        problems.append('JSON 里的命题名必须是 claim_1、claim_2 …')
+    if problems or not can_compile:
+        r = dict(ok=not problems, compiled=False, errors=problems)
+        if not problems:
+            r['note'] = f'文本守卫通过；{why}，跳过了编译、类型和公理检查'
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        sys.exit(0 if not problems else 1)
+    for m in mods:
+        if not lc.module_path(m).is_file():
+            sys.exit(f'本地没有 {m}：先 git pull 拿到主分支上的形式化')
+    tmp = [lc.module_path('Audit.A0' if kind == 'formalise' else 'Sub.S0')]
+    tmp.append(lc.LEAN / '.check' / (('Audit.A0' if kind == 'formalise' else 'Sub.S0').replace('.', '_') + '.lean'))
+    try:
+        r = lc.check_formalisation(0, src, claims) if kind == 'formalise' else lc.check_solution(0, goal, src, mods)
+    finally:
+        for f in tmp:
+            f.unlink(missing_ok=True)
+    r.pop('source', None)
+    r['compiled'] = True
+    if r.get('fault'):
+        r['note'] = '编译超时或本地环境出错，不一定是文件的问题'
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+    sys.exit(0 if r.get('ok') else 2 if r.get('fault') else 1)
+
+
 def main():
     a = sys.argv[1:]
+    wait = '--wait' in a
+    timeout = int(a[a.index('--timeout') + 1]) if '--timeout' in a else 3600
+    if '--timeout' in a:
+        del a[a.index('--timeout'):a.index('--timeout') + 2]
+    a = [x for x in a if x != '--wait']
     if not a or a[0] in ('-h', '--help'):
         print(__doc__); return
     if a[0] == 'tasks':
@@ -123,12 +296,33 @@ def main():
     elif a[0] == 'check':
         check(a[1])
     elif a[0] == 'formalise':
+        need(len(a) == 4, 'formalise <arXiv 编号> <meta.json> <claims.lean>')
         pid, meta, lean = a[1], Path(a[2]).read_text(encoding='utf-8'), Path(a[3]).read_text(encoding='utf-8')
         json.loads(meta)
         body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
-        if len(body) > 60000:
-            sys.exit('正文超过 6 万字：在网页上开 formalise issue，把 .json 和 .lean 拖进正文作附件')
-        gh('--title', f'formalise {pid}', body=body)
+        submit(f'formalise {pid}', body, [(f'{pid}.json', meta), (f'{pid}.lean', lean)], wait)
+    elif a[0] == 'review':
+        need(len(a) == 3 and FORM.match(a[1]), 'review A<n> <review.json>')
+        text = Path(a[2]).read_text(encoding='utf-8')
+        if not isinstance(json.loads(text).get('claims'), dict):
+            sys.exit('review.json 要是 {"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "note": "..."}}}')
+        submit(f'review {a[1]}', f'```json\n{text.strip()}\n```\n', [(f'{a[1]}-review.json', text)], wait)
+    elif a[0] in ('prove', 'refute', 'equiv'):
+        ids = a[1:-1]
+        need(len(ids) == (2 if a[0] == 'equiv' else 1) and all(CLAIM.match(i) for i in ids) and Path(a[-1]).is_file(),
+             a[0] + (' A<n>.claim_k A<m>.claim_j' if a[0] == 'equiv' else ' A<n>.claim_k') + ' <proof.lean>')
+        lean = Path(a[-1]).read_text(encoding='utf-8')
+        if not re.search(r'(?m)^\s*theorem\s+solution\b', lean):
+            sys.exit('Lean 文件里要有 theorem solution : <目标> := …（目标见 docs/LEAN_PROCESS.md「第三段」）')
+        submit(f'{a[0]} {" ".join(ids)}', f'```lean\n{lean.strip()}\n```\n', [(f'{ids[0]}-{a[0]}.lean', lean)], wait)
+    elif a[0] == 'misformal':
+        need(len(a) >= 3 and CLAIM.match(a[1]), 'misformal A<n>.claim_k <说明.md 或一句话>')
+        submit(f'misformal {a[1]}', read_arg(' '.join(a[2:])), [], wait)
+    elif a[0] == 'status':
+        need(len(a) == 2, 'status <issue 号或链接> [--wait] [--timeout 秒]')
+        sys.exit(status(a[1], wait, timeout))
+    elif a[0] == 'lean-check':
+        lean_check(a[1:])
     elif a[0] == 'submit':
         sys.exit('Python 审计提交已于 2026-12-10 停收，只收 Lean：用 python3 desk.py prompt <arXiv 编号> 看 Lean 提示词，'
                  '形式化后开标题为 formalise <arXiv 编号> 的 issue。')

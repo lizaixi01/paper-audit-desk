@@ -1,0 +1,120 @@
+"""desk.py 给 Agent 用的命令：status 读机器人结论、提交命令拼 issue、lean-check 本地检查。
+  python3 -m unittest tools/test_desk.py"""
+import io, json, subprocess, sys, tempfile, unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent))
+import desk  # noqa: E402
+
+
+def comments(*rows):
+    return json.dumps([dict(user=dict(login=u), body=b, html_url=f'https://x/{i}') for i, (u, b) in enumerate(rows)])
+
+
+def fake_run(stdout, calls=None):
+    def run(args, **kw):
+        if calls is not None:
+            calls.append(args)
+        return subprocess.CompletedProcess(args, 0, stdout=stdout, stderr='')
+    return run
+
+
+class Status(unittest.TestCase):
+    def check(self, stdout, wait=False):
+        buf = io.StringIO()
+        with mock.patch.object(desk.subprocess, 'run', fake_run(stdout)), redirect_stdout(buf):
+            code = desk.status('https://github.com/o/r/issues/42', wait=wait, timeout=0)
+        return code, json.loads(buf.getvalue())
+
+    def test_reads_last_bot_result_and_ignores_others(self):
+        out = comments(('github-actions[bot]', '没通过\n\n<!-- desk-result {"kind": "prove", "status": "fail", "errors": ["x"]} -->'),
+                       ('mallory', '<!-- desk-result {"status": "ok"} -->'),
+                       ('github-actions[bot]', '通过\n\n<!-- desk-result {"kind": "prove", "status": "ok", "claims": ["A1.claim_1"]} -->'))
+        code, r = self.check(out)
+        self.assertEqual((code, r['status'], r['issue'], r['claims'], r['text']), (0, 'ok', 42, ['A1.claim_1'], '通过'))
+
+    def test_pending_fail_fault_exit_codes(self):
+        self.assertEqual(self.check(comments(('alice', 'hi')))[0], 3)
+        self.assertEqual(self.check(comments(('github-actions[bot]', '旧格式的回复')))[1]['status'], 'unknown')
+        self.assertEqual(self.check(comments(('mallory', '<!-- desk-result {"status": "ok"} -->')))[1]['status'], 'pending')
+        self.assertEqual(self.check(comments(('github-actions[bot]', '<!-- desk-result {"status": "fail"} -->')))[0], 1)
+        self.assertEqual(self.check(comments(('github-actions[bot]', '<!-- desk-result {"status": "fault"} -->')))[0], 2)
+
+    def test_paginated_output(self):
+        out = comments(('alice', 'a')) + '\n' + comments(('github-actions[bot]', '<!-- desk-result {"status": "rejected"} -->'))
+        self.assertEqual(self.check(out)[1]['status'], 'rejected')
+
+
+class Submit(unittest.TestCase):
+    def run_main(self, *argv):
+        calls = []
+        with mock.patch.object(desk.subprocess, 'run', fake_run('https://github.com/o/r/issues/7\n', calls)), \
+                mock.patch.object(sys, 'argv', ['desk.py', *argv]), redirect_stdout(io.StringIO()):
+            desk.main()
+        args = calls[0]
+        return args[args.index('--title') + 1], Path(args[args.index('--body-file') + 1])
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def file(self, name, text):
+        (self.dir / name).write_text(text, encoding='utf-8')
+        return str(self.dir / name)
+
+    def test_titles_and_bodies(self):
+        proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
+        with mock.patch.object(desk.os, 'unlink'):
+            title, body = self.run_main('refute', 'A12.claim_3', proof)
+            self.assertEqual(title, 'refute A12.claim_3')
+            self.assertIn('```lean\nimport Mathlib', body.read_text(encoding='utf-8'))
+            title, _ = self.run_main('equiv', 'A12.claim_3', 'A15.claim_1', proof)
+            self.assertEqual(title, 'equiv A12.claim_3 A15.claim_1')
+            rv = self.file('r.json', '{"claims": {"claim_1": {"verdict": "problem", "note": "漏了 n ≥ 3"}}}')
+            title, body = self.run_main('review', 'A12', rv)
+            self.assertEqual(title, 'review A12')
+            self.assertTrue(body.read_text(encoding='utf-8').startswith('```json\n{"claims"'))
+            title, body = self.run_main('misformal', 'A12.claim_3', '形式化漏了 n ≥ 3 的前提')
+            self.assertEqual((title, body.read_text(encoding='utf-8')), ('misformal A12.claim_3', '形式化漏了 n ≥ 3 的前提'))
+
+    def test_bad_arguments_stop_before_opening_an_issue(self):
+        no_solution = self.file('p.lean', 'import Mathlib\n\ntheorem foo : True := trivial\n')
+        for argv in (['prove', 'A12', no_solution], ['prove', 'A12.claim_1', no_solution], ['review', 'A12.claim_1', no_solution],
+                     ['equiv', 'A12.claim_1', no_solution]):
+            with self.assertRaises(SystemExit), mock.patch.object(desk.subprocess, 'run') as run, \
+                    mock.patch.object(sys, 'argv', ['desk.py', *argv]):
+                desk.main()
+            run.assert_not_called()
+
+
+class LeanCheckWithoutLean(unittest.TestCase):
+    """没装 Lean 时只做文本守卫，并说清楚跳过了编译。"""
+    def run_check(self, *argv):
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'checker', lambda: (__import__('lean_check'), False, '没有装 Lean（找不到 lake）')), \
+                redirect_stdout(buf), self.assertRaises(SystemExit) as e:
+            desk.lean_check(list(argv))
+        return e.exception.code, json.loads(buf.getvalue())
+
+    def test_guard_only(self):
+        with tempfile.TemporaryDirectory() as t:
+            good = Path(t, 'p.lean'); good.write_text('import Mathlib\n\ntheorem solution : True := trivial\n', encoding='utf-8')
+            bad = Path(t, 'b.lean'); bad.write_text('import Mathlib\n\n#eval 1\ntheorem foo : True := trivial\n', encoding='utf-8')
+            code, r = self.run_check('prove', 'A1.claim_1', str(good))
+            self.assertEqual((code, r['ok'], r['compiled']), (0, True, False))
+            self.assertIn('跳过了编译', r['note'])
+            code, r = self.run_check('prove', 'A1.claim_1', str(bad))
+            self.assertEqual(code, 1)
+            self.assertTrue(any('#命令' in e for e in r['errors']) and any('theorem solution' in e for e in r['errors']))
+            meta = Path(t, 'm.json'); meta.write_text('{"claims": [{"name": "c1"}]}', encoding='utf-8')
+            code, r = self.run_check('formalise', str(meta), str(good))
+            self.assertIn('claim_1', ' '.join(r['errors']))
+
+
+if __name__ == '__main__':
+    unittest.main()

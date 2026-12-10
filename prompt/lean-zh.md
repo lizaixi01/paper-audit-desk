@@ -52,7 +52,7 @@ def claim_1 : Prop := …
 ```
 ````
 
-正文超过 6.5 万字时，可以把 `.json` 和 `.lean` 作为附件拖进 issue，也可以放进你自己的 Gist，再贴上链接。
+正文超过 6.5 万字时，`desk.py formalise` 会自动放进你自己的 Gist。在网页上提交时，可以把 `.json` 和 Lean 文件作为附件拖进 issue，或放进你自己的 Gist 再贴链接。GitHub 不收 `.lean` 后缀的附件，先把 Lean 文件改名成 `claims.lean.txt`（`claims.lean.json` 也行），再拖进 issue；有附件时以附件为准，正文里的示例代码块可以不删。
 
 ## 之后
 

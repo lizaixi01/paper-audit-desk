@@ -42,6 +42,14 @@ TITLES = [
 OPEN = ('pending', 'disputed', 'frozen', 'proved', 'refuted')   # 没作废的
 
 
+def reply(text, status, **extra):
+    """机器人回复：正文给人看，末尾一行隐藏的 JSON 给 Agent 看（desk.py status 读它）。
+    status：ok 已记录 · fail 没通过检查 · fault 检查出错（不算提交者的错，可重交）· rejected 格式或条件不符，没有记录。"""
+    kind, _ = parse_title(ci.issue()['title'])
+    data = dict(kind=kind, status=status, **extra)
+    ci.say(f'{text}\n\n<!-- desk-result {json.dumps(data, ensure_ascii=False)} -->')
+
+
 def parse_title(title):
     for kind, pattern in TITLES:
         m = pattern.match(title.strip())
@@ -58,14 +66,15 @@ def state():
 
 
 def lean_text(body, user, fetch=None):
-    """提交里的 Lean 文件：```lean 代码块；放不下时用 .lean 附件或自己 Gist 里的 .lean 文件。"""
+    """提交里的 Lean 文件：```lean 代码块；放不下时用附件或自己 Gist 里的 .lean 文件。
+    GitHub 不收 .lean 附件，要改名成 x.lean.txt 或 x.lean.json；有这样的附件时以附件为准。"""
+    fetch = fetch or ci._fetch_text
+    a = [u for u in ci.ATTACHMENT.findall(body) if ci.is_lean_attachment(u)]
+    if a:
+        return fetch(a[0])
     m = re.search(r'```lean4?\s*\n(.*?)\n```', body, re.S)
     if m:
         return m.group(1)
-    fetch = fetch or ci._fetch_text
-    a = re.search(r'https://github\.com/user-attachments/files/\d+/[^\s)\]"\'<>]+\.(?:lean|txt)', body)
-    if a:
-        return fetch(a.group(0))
     g = ci.GIST.search(body)
     if g:
         if g.group(1).lower() != (user or '').lower():
@@ -75,7 +84,7 @@ def lean_text(body, user, fetch=None):
         if files:
             f = files[0]
             return fetch(f['raw_url']) if f.get('truncated') or not f.get('content') else f['content']
-    raise ValueError('提交里没有 ```lean 代码块，也没有 .lean 附件或 Gist')
+    raise ValueError('提交里没有 ```lean 代码块，也没有 .lean.txt / .lean.json 附件或 Gist')
 
 
 def form_meta(body, user):
@@ -147,7 +156,7 @@ def check(out):
         s = state()
         problem = precheck(kind, groups, it['user'], s)
         if problem:
-            res['errors'] = [problem]
+            res.update(errors=[problem], rejected=True)   # 条件不符（没冻结、已被证明等），不是 Lean 没通过
         elif kind == 'formalise':
             meta = form_meta(it['body'], it['user'])
             res.update(lean_check.check_formalisation(it['number'], src, [c['name'] for c in meta['claims']]))
@@ -175,17 +184,19 @@ def record(out):
     if not v.get('ok'):
         why = '\n'.join(f'- {e}' for e in v.get('errors') or ['未知错误'])
         if v.get('fault'):
-            ci.say(f'检查出错（超时或机器问题），不算你的问题，也不扣分。可以过一会儿重新开同样的 issue。\n\n{why}')
+            reply(f'检查出错（超时或机器问题），不算你的问题，也不扣分。可以过一会儿重新开同样的 issue。\n\n{why}',
+                  'fault', errors=v.get('errors') or [])
         else:
-            ci.say(f'没有通过 Lean 检查：\n\n{why}\n\n改好后重新开一个 issue。')
+            reply(f'没有通过 Lean 检查：\n\n{why}\n\n改好后重新开一个 issue。', 'rejected' if v.get('rejected') else 'fail',
+                  errors=v.get('errors') or [])
         return
     problem = precheck(kind, groups, it['user'], s)
     if problem:
-        ci.say(f'Lean 检查通过，但没有记录：{problem}')
+        reply(f'Lean 检查通过，但没有记录：{problem}', 'rejected', errors=[problem])
         return
     src = lean_text(it['body'], it['user'])
     if digest(it['body'], src) != v.get('sha256'):
-        ci.say('issue 正文或 Gist 在检查之后被改过，没有记录。请重新开一个 issue。')
+        reply('issue 正文或 Gist 在检查之后被改过，没有记录。请重新开一个 issue。', 'rejected', errors=['正文在检查之后被改过'])
         return
     imports, body = lean_check.split_imports(src)
     n = it['number']
@@ -202,9 +213,10 @@ def record(out):
                 original=str(c['original'])[:4000], plain=str(c.get('plain', ''))[:2000], status='pending',
                 reviews=[], equiv=[], reports=[], result=None)
         names = '、'.join(f'`{fid}.{c["name"]}`（{c["label"]}）' for c in meta['claims'])
-        ci.say(f'形式化通过 Lean 检查，编号 **{fid}**，共 {len(meta["claims"])} 条：{names}。\n\n'
+        reply(f'形式化通过 Lean 检查，编号 **{fid}**，共 {len(meta["claims"])} 条：{names}。\n\n'
                f'下一步：请另一位参与者开 `review {fid}` 按清单审核；审核通过的命题会冻结，之后任何人都可以交 Lean 证明或证伪。'
-               f'也欢迎别人独立再形式化一遍，然后用 `equiv` 证明两版等价。')
+               f'也欢迎别人独立再形式化一遍，然后用 `equiv` 证明两版等价。',
+              'ok', id=fid, claims=[f'{fid}.{c["name"]}' for c in meta['claims']])
     else:
         goal, ids = goal_of(kind, groups)
         lean_check.module_path(f'Sub.S{n}').parent.mkdir(parents=True, exist_ok=True)
@@ -217,20 +229,22 @@ def record(out):
             c['result'] = dict(kind=kind, user=it['user'], issue=n, at=ci.now(), module=f'Sub.S{n}')
             if kind == 'refute':
                 c['severity'] = '实质性'
-                ci.say(f'Lean 证伪通过：`{ids[0]}`（{c["label"]}）不成立，内核核对了 `solution : {goal}`，只用标准公理。\n\n'
+                reply(f'Lean 证伪通过：`{ids[0]}`（{c["label"]}）不成立，内核核对了 `solution : {goal}`，只用标准公理。\n\n'
                        + ('这条已经有另一人独立形式化并证明等价。维护者另用 Python 重算反例、核对 arXiv 最新版后，记为 **Lean 确认**。'
                           if confirmed(c, s) else
                           '要记为 **Lean 确认**，还需要另一位参与者独立形式化这条结论并用 `equiv` 证明两版等价，'
                           '再由维护者另用 Python 重算反例、核对 arXiv 最新版。')
-                       + '\n\n这只说明论文里这条结论按冻结的形式化是错的；是否属于笔误、作者本意如何，还要人工核实。')
+                       + '\n\n这只说明论文里这条结论按冻结的形式化是错的；是否属于笔误、作者本意如何，还要人工核实。',
+                      'ok', claims=ids, module=f'Sub.S{n}')
             else:
-                ci.say(f'Lean 证明通过：`{ids[0]}`（{c["label"]}）成立。')
+                reply(f'Lean 证明通过：`{ids[0]}`（{c["label"]}）成立。', 'ok', claims=ids, module=f'Sub.S{n}')
         else:
             d = s['claims'][ids[1]]
             c['equiv'].append(dict(other=ids[1], user=it['user'], issue=n))
             d['equiv'].append(dict(other=ids[0], user=it['user'], issue=n))
-            ci.say(f'等价证明通过：`{ids[0]}` ↔ `{ids[1]}`。' + ('两份形式化出自不同的人，算独立的双人形式化。'
-                                                              if c['user'] != d['user'] else '但两份形式化是同一个人写的，不算独立。'))
+            reply(f'等价证明通过：`{ids[0]}` ↔ `{ids[1]}`。' + ('两份形式化出自不同的人，算独立的双人形式化。'
+                                                             if c['user'] != d['user'] else '但两份形式化是同一个人写的，不算独立。'),
+                  'ok', claims=ids, module=f'Sub.S{n}', independent=c['user'] != d['user'])
     ci.save(STATE, s)
     sync(s)
 
@@ -242,16 +256,17 @@ def review():
     fid = f'A{groups[0]}'
     form = s['forms'].get(fid)
     if not form:
-        return ci.say(f'没有形式化 {fid}')
+        return reply(f'没有形式化 {fid}', 'rejected', errors=[f'没有形式化 {fid}'])
     if form['user'].lower() == it['user'].lower():
-        return ci.say('不能审核自己的形式化')
+        return reply('不能审核自己的形式化', 'rejected', errors=['不能审核自己的形式化'])
     try:
         d = json.loads(ci.submission_text(it['body'], it['user']))
         verdicts = d['claims']
         assert isinstance(verdicts, dict)
     except Exception:  # noqa: BLE001
-        return ci.say('正文要有 ```json 代码块：{"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "note": "..."}}}')
-    lines, touched = [], 0
+        return reply('正文要有 ```json 代码块：{"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "note": "..."}}}',
+                     'rejected', errors=['正文没有能读的审核 JSON'])
+    lines, touched, result = [], 0, {}
     for name, r in verdicts.items():
         cid = f'{fid}.{name}'
         c = s['claims'].get(cid)
@@ -278,12 +293,14 @@ def review():
         if c['status'] in ('pending', 'disputed'):
             c['status'] = 'frozen' if verdict == 'ok' and c['status'] == 'pending' else 'disputed'
         lines.append(f'- `{name}`：{verdict}，现在 {c["status"]}')
+        result[cid] = c['status']
     if not touched:
-        return ci.say('没有记录任何审核：\n' + '\n'.join(lines))
+        return reply('没有记录任何审核：\n' + '\n'.join(lines), 'rejected', errors=lines, claims=result)
     ci.save(STATE, s)
     sync(s)
-    ci.say(f'审核已记录（{touched} 条）：\n' + '\n'.join(lines) +
-           '\n\nfrozen = 已冻结，任何人都可以交 `prove` 或 `refute`；disputed = 有人指出问题，形式化者可以改好后重新 `formalise`。')
+    reply(f'审核已记录（{touched} 条）：\n' + '\n'.join(lines) +
+          '\n\nfrozen = 已冻结，任何人都可以交 `prove` 或 `refute`；disputed = 有人指出问题，形式化者可以改好后重新 `formalise`。',
+          'ok', id=fid, claims=result)
 
 
 def misformal():
@@ -293,13 +310,14 @@ def misformal():
     cid = f'A{groups[0]}.{groups[1]}'
     c = s['claims'].get(cid)
     if not c:
-        return ci.say(f'没有 {cid}')
+        return reply(f'没有 {cid}', 'rejected', errors=[f'没有 {cid}'])
     if len(it['body'].strip()) < 20:
-        return ci.say('请写清楚形式化哪里和原文不一致（最好附一个很短的 Lean 证明或反例说明它变空洞或变义了）')
+        return reply('请写清楚形式化哪里和原文不一致（最好附一个很短的 Lean 证明或反例说明它变空洞或变义了）',
+                     'rejected', errors=['说明太短'])
     c['reports'].append(dict(user=it['user'], issue=it['number'], at=ci.now(), status='open'))
     ci.save(STATE, s)
-    ci.say(f'已记录对 `{cid}` 的形式化错误报告。维护者核实后会评论 /retire 作废这条命题；作废后报告人加分，'
-           f'正确的形式化可以重新 `formalise`。')
+    reply(f'已记录对 `{cid}` 的形式化错误报告。维护者核实后会评论 /retire 作废这条命题；作废后报告人加分，'
+          f'正确的形式化可以重新 `formalise`。', 'ok', claims=[cid])
 
 
 def maintain():

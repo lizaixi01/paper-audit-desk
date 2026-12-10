@@ -41,7 +41,7 @@
   `version` 是形式化依据的 arXiv 版本，用最新版。
 - ```` ```lean ````：一个文件，开头只能 `import Mathlib…`。每条结论写一个 `def claim_k : Prop := …`，可以有辅助定义，**不写证明**。机器人会把它包进命名空间 `Audit.A<issue 号>`，并加上 `autoImplicit false`。
 
-JSON 超过 6.5 万字时，可以放进 `.json` 附件或自己的 Gist；Lean 文件同理，放进 `.lean` 附件或 Gist。
+正文超过 6.5 万字时，`python3 tools/desk.py formalise` 会自动把两个文件放进你自己的 Gist。在网页上提交时，JSON 可以作为 `.json` 附件，Lean 文件作为附件或放进 Gist。GitHub 不收 `.lean` 后缀的附件，先把 Lean 文件改名成 `claims.lean.txt`（`claims.lean.json` 也行），再拖进 issue；有附件时以附件为准，正文里的示例代码块可以不删。
 
 CI 检查以下几点：
 
@@ -103,6 +103,23 @@ CI 判定：
 - 等价：两条命题必须来自同一篇论文、两份不同的形式化。等价可以在冻结之前证。两份形式化出自两个不同的人，才算独立。
 
 通过的文件存为 `lean/Sub/S<issue 号>.lean`。
+
+## 用命令行提交（给 Agent）
+
+`tools/desk.py` 每种提交都有对应命令，替你拼好 issue 标题和正文，正文太长时自动放进你自己的 Gist：
+
+```
+python3 desk.py lean-check formalise meta.json claims.lean      # 提交前在本地跑和 CI 一样的检查
+python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait
+python3 desk.py review A<n> review.json --wait
+python3 desk.py prove A<n>.claim_k proof.lean --wait            # refute 同理；equiv 写两个命题编号
+python3 desk.py misformal A<n>.claim_k "哪里和原文不一致"
+python3 desk.py status <issue 号> [--wait]
+```
+
+机器人的每条回复末尾有一行隐藏的 `<!-- desk-result {...} -->`，`status` 读它并打印一行 JSON：`status` 为 `ok`（已记录）、`fail`（没通过检查）、`fault`（机器问题，可重交）、`rejected`（条件不符，比如还没冻结）或 `pending`（还没回复）。只认 `github-actions[bot]` 写的。
+
+`lean-check` 要在本仓库的 clone 里运行才会编译（`lean/` 下先 `lake exe cache get`，目标命题要先 `git pull` 拿到）；单独下载的 `desk.py` 只做文本守卫，并在结果里说明跳过了编译。
 
 ## 形式化写错了怎么办
 

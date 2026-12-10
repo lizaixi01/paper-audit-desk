@@ -1,6 +1,6 @@
 """Lean 流程的测试。大部分把 Lean 编译换成假的；最后一个用本机的 Lean 4.36 真跑（没有 lake 时跳过）。
   python3 -m unittest tools/test_lean_desk.py"""
-import json, os, shutil, sys, tempfile, unittest
+import json, os, re, shutil, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -129,6 +129,29 @@ class Flow(unittest.TestCase):
             lean_desk.record(self.out)
         self.assertIn('检查出错', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
 
+    def test_replies_carry_machine_readable_result(self):
+        """每条机器人回复末尾都有 desk-result JSON，desk.py status 靠它判断结果。"""
+        def res(msg):
+            m = re.search(r'<!-- desk-result (\{.*?\}) -->', msg)
+            self.assertIsNotNone(m, msg)
+            return json.loads(m.group(1))
+        r = res(self.act('formalise 2501.00001', FORM, 'alice', 10))
+        self.assertEqual((r['kind'], r['status'], r['id'], r['claims']), ('formalise', 'ok', 'A10', ['A10.claim_1', 'A10.claim_2']))
+        self.assertEqual(res(self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 11))['status'], 'rejected')
+        r = res(self.act('review A10', review_body(claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 12))
+        self.assertEqual((r['status'], r['claims']), ('ok', {'A10.claim_2': 'frozen'}))
+        self.ok = False
+        r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 13))
+        self.assertEqual((r['status'], r['errors']), ('fail', ['Type mismatch']))
+        self.ok = True
+        r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 14))
+        self.assertEqual((r['kind'], r['status'], r['module']), ('prove', 'ok', 'Sub.S14'))
+        self.assertEqual(res(self.act('misformal A10.claim_1', '论文要求 n ≥ 3，形式化漏掉了这个前提。', 'gina', 15))['status'], 'ok')
+        env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=FORM, ISSUE_USER='a', ISSUE_NUMBER='9')
+        with mock.patch.dict(os.environ, env):
+            lean_desk.record(self.out / 'none')
+        self.assertEqual(res((Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))['status'], 'fault')
+
     def test_form_metadata_is_required(self):
         bad = FORM.replace('"version": "v2", ', '')
         self.assertIn('version', self.act('formalise 2501.00001', bad, 'alice', 10))
@@ -172,3 +195,15 @@ class RealLean(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LeanAttachment(unittest.TestCase):
+    """GitHub 不收 .lean 附件：认 .lean.txt / .lean.json，附件优先于示例代码块，不把 JSON 附件当 Lean。"""
+    def test_picks_lean_attachment(self):
+        body = ('[m.json](https://github.com/user-attachments/files/8/m.json)\n'
+                '[c.lean.txt](https://github.com/user-attachments/files/9/c.lean.txt)\n'
+                '```lean\nimport Mathlib\n```\n')
+        self.assertEqual(lean_desk.lean_text(body, 'u', lambda u: u), 'https://github.com/user-attachments/files/9/c.lean.txt')
+        body2 = body.replace('c.lean.txt', 'c.lean.json')
+        self.assertTrue(lean_desk.lean_text(body2, 'u', lambda u: u).endswith('c.lean.json'))
+        self.assertEqual(lean_desk.lean_text('[m.json](https://github.com/user-attachments/files/8/m.json)\n```lean\nX\n```', 'u', lambda u: 'no'), 'X')
