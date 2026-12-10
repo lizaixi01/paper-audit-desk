@@ -6,8 +6,8 @@
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py prompt <arXiv 编号>                    打印 Lean 形式化提示词
-  python3 tools/desk.py todo [--severity 实质性] [--limit 20]   现在最值得做的 Lean 任务：可证伪的冻结命题、等形式化的历史线索
-  python3 tools/desk.py prompt leads                          打印处理这些任务的提示词（给 AI 助手）
+  python3 tools/desk.py todo [--severity 实质性] [--limit 20]   现在最缺人的 Lean 任务：等第二版、等证伪、等审核、等形式化的历史线索
+  python3 tools/desk.py prompt tasks                          打印处理这些任务的提示词（给 AI 助手）
   python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（开 formalise issue）
   python3 tools/desk.py formalise <arXiv 编号> <meta.json>                全部写不出时（claims 为空、skipped 写明原因）只交 JSON
   python3 tools/desk.py review A<n> <review.json>               审核别人的形式化（七项清单，见 docs/LEAN_PROCESS.md）
@@ -103,19 +103,44 @@ def tasks(argv):
         print(f"{t['id']:12} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
 
 
-def todo(argv):
-    """可以直接动手的 Lean 任务：① 已冻结、还没人证明或证伪的命题；② 还没人形式化的历史线索（Python 时期两人都判 fail）。"""
+def todo(argv, user=None):
+    """现在最缺人的 Lean 任务，越靠前离「Lean 确认」越近：
+    ① 已证伪、还缺另一个人独立形式化 + equiv 的命题；② 已冻结、等证明或证伪的命题；
+    ③ 等审核的形式化；④ 还没人形式化的历史线索。自己的形式化不能审核、不能给自己写第二版，这两类里不列出。"""
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     sev = argv[argv.index('--severity') + 1] if '--severity' in argv else ''
+    user = (me() if user is None else user).lower()
     lean = get('lean.json')
-    frozen = sorted((c for c in lean.get('claims', {}).values() if c.get('status') == 'frozen'), key=lambda c: c['id'])
-    print(f'已冻结、等证明或证伪 {len(frozen)} 条（python3 desk.py prove|refute <编号> proof.lean）：')
+    claims, forms = lean.get('claims', {}), lean.get('forms', {})
+
+    def second_done(c):
+        return any((claims.get(e['other']) or {}).get('status') not in (None, 'retired')
+                   and claims[e['other']].get('user', '').lower() != c.get('user', '').lower() for e in c.get('equiv', []))
+
+    need = sorted((c for c in claims.values() if c.get('status') == 'refuted' and not second_done(c)
+                   and c.get('user', '').lower() != user), key=lambda c: c['id'])
+    print(f'① 已证伪、等独立第二版 {len(need)} 条（不看原形式化，python3 desk.py formalise <arXiv 编号> 独立写一遍，'
+          f'再 python3 desk.py equiv <这条> <你的那条> proof.lean；做完就是 Lean 确认，证伪者拿 30 分×赏金）：')
+    for c in need[:limit]:
+        print(f"{c['id']:16} {c['paper']:12} {str(c.get('label') or '')[:70]}")
+    frozen = sorted((c for c in claims.values() if c.get('status') == 'frozen'), key=lambda c: c['id'])
+    print(f'\n② 已冻结、等证明或证伪 {len(frozen)} 条（python3 desk.py prove|refute <编号> proof.lean，最先通过的算数）：')
     for c in frozen[:limit]:
         print(f"{c['id']:16} {c['paper']:12} {str(c.get('label') or '')[:70]}")
+    pending = {}
+    for c in claims.values():
+        if c.get('status') == 'pending' and c.get('user', '').lower() != user:
+            pending.setdefault(c['form'], []).append(c)
+    rows = sorted(pending.items())
+    print(f'\n③ 等审核的形式化 {len(rows)} 份、{sum(len(v) for _, v in rows)} 条（python3 desk.py review A<n> review.json，七项清单全勾才算 ok）：')
+    for fid, cs in rows[:limit]:
+        f = forms.get(fid, {})
+        print(f"{fid:16} {f.get('paper', cs[0]['paper']):12} {len(cs)} 条待审 · @{f.get('user', cs[0].get('user', ''))}")
     leads = [x for x in get('lean_queue.json') if (x.get('lean') or {}).get('status') == 'queued' and (not sev or x.get('severity') == sev)]
-    print(f'\n历史线索等形式化 {len(leads)} 条（python3 desk.py prompt leads；照常 formalise 这篇论文，务必覆盖这条结论）：')
+    print(f'\n④ 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')
     for x in leads[:limit]:
         print(f"{x['paper']:12} {x.get('severity') or '':4} {str(x.get('label') or '')[:70]}")
+    print('\n做法：python3 desk.py prompt tasks（给 AI 助手的说明）')
 
 
 def check(path):
@@ -334,8 +359,8 @@ def main():
         tasks(a[1:])
     elif a[0] == 'todo':
         todo(a[1:])
-    elif a[0] == 'prompt' and a[1:] == ['leads']:
-        print(fetch('prompt/leads-zh.md'))
+    elif a[0] == 'prompt' and a[1:] in (['leads'], ['tasks']):
+        print(fetch('prompt/tasks-zh.md'))
     elif a[0] == 'prompt':
         print(f'论文：https://arxiv.org/abs/{a[1]}\n')
         print(fetch('prompt/lean-zh.md'))

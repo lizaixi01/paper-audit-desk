@@ -143,23 +143,40 @@ class LeanCheckWithoutLean(unittest.TestCase):
 
 
 class Todo(unittest.TestCase):
-    def test_lists_frozen_claims_and_queued_leads(self):
-        data = {'lean.json': dict(claims={'A1.claim_1': dict(id='A1.claim_1', paper='1', label='Theorem 1', status='frozen'),
-                                          'A1.claim_2': dict(id='A1.claim_2', paper='1', label='Lemma 2', status='refuted')}),
+    def test_lists_four_kinds_and_skips_own_work(self):
+        cl = lambda cid, status, user, **kw: dict(id=cid, form=cid.split('.')[0], paper='1', label=cid, status=status, user=user, **kw)
+        claims = {
+            'A1.claim_1': cl('A1.claim_1', 'frozen', 'a'),
+            'A1.claim_2': cl('A1.claim_2', 'refuted', 'a'),                                          # 等第二版
+            'A1.claim_3': cl('A1.claim_3', 'refuted', 'a', equiv=[dict(other='A2.claim_1')]),       # 已有别人的第二版
+            'A2.claim_1': cl('A2.claim_1', 'pending', 'b'),                                          # 等审核
+            'A3.claim_1': cl('A3.claim_1', 'refuted', 'me'),                                         # 自己的：不列
+            'A3.claim_2': cl('A3.claim_2', 'pending', 'Me'),                                         # 自己的：不列
+            'A4.claim_1': cl('A4.claim_1', 'pending', 'c'),
+            'A4.claim_2': cl('A4.claim_2', 'pending', 'c'),
+        }
+        data = {'lean.json': dict(claims=claims, forms={'A2': dict(paper='1', user='b'), 'A4': dict(paper='1', user='c')}),
                 'lean_queue.json': [dict(paper='2', label='Theorem 3', severity='实质性', lean=dict(status='queued')),
                                     dict(paper='2', label='Lemma 4', severity='笔误', lean=dict(status='queued')),
                                     dict(paper='3', label='Theorem 5', severity='实质性', lean=dict(status='in_progress'))]}
         out = io.StringIO()
         with mock.patch.object(desk, 'get', lambda name: data[name]), redirect_stdout(out):
-            desk.todo(['--severity', '实质性'])
+            desk.todo(['--severity', '实质性'], user='me')
         text = out.getvalue()
-        self.assertIn('已冻结、等证明或证伪 1 条', text)
-        self.assertIn('A1.claim_1', text)
-        self.assertNotIn('A1.claim_2', text)
-        self.assertIn('历史线索等形式化 1 条', text)
-        self.assertIn('Theorem 3', text)
-        self.assertNotIn('Lemma 4', text)
-        self.assertNotIn('Theorem 5', text)
+        first, second, third, fourth = text.split('\n\n')[:4]
+        self.assertIn('已证伪、等独立第二版 1 条', first)
+        self.assertIn('A1.claim_2', first)
+        self.assertNotIn('A1.claim_3', first)
+        self.assertNotIn('A3.claim_1', first)
+        self.assertIn('已冻结、等证明或证伪 1 条', second)
+        self.assertIn('A1.claim_1', second)
+        self.assertIn('等审核的形式化 2 份、3 条', third)
+        self.assertIn('A4               1            2 条待审 · @c', third)
+        self.assertNotIn('A3', third)
+        self.assertIn('历史线索等形式化 1 条', fourth)
+        self.assertIn('Theorem 3', fourth)
+        self.assertNotIn('Lemma 4', fourth)
+        self.assertIn('prompt tasks', text)
 
 
 class Free(unittest.TestCase):
