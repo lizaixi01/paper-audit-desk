@@ -1,11 +1,13 @@
 """论文审计台命令行（单文件，不用 clone 仓库；需要 python3 和已登录的 gh）。
 下载：curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py
-  python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词]   列出可领取的论文（等交叉复核的排在前面）
+  python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词] [--all]   列出可领取的论文（等交叉复核的排在前面）
+      --all 也列出有人全部跳过、标了“暂时没法形式化”的论文（标「跳过」，排在最后），供第二人独立判断
   python3 tools/desk.py claim <arXiv 编号>                     领取一篇（开一个 issue，机器人自动登记）
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py prompt <arXiv 编号>                    打印 Lean 形式化提示词
   python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（开 formalise issue）
+  python3 tools/desk.py formalise <arXiv 编号> <meta.json>                全部写不出时（claims 为空、skipped 写明原因）只交 JSON
   python3 tools/desk.py review A<n> <review.json>               审核别人的形式化（七项清单，见 docs/LEAN_PROCESS.md）
   python3 tools/desk.py prove A<n>.claim_k <proof.lean>          交 Lean 证明（正文要有 theorem solution）
   python3 tools/desk.py refute A<n>.claim_k <proof.lean>         交 Lean 证伪（solution : ¬ 命题）
@@ -64,14 +66,16 @@ def me():
     return out.stdout.strip()
 
 
-def free(claims, user=''):
-    """可领取的论文：等交叉复核的（自己没审过）在前，没人审过的在后。"""
+def free(claims, user='', flagged=False):
+    """可领取的论文：等交叉复核的（自己没审过）在前，没人审过的在后。
+    有人全部跳过、标了“暂时没法形式化”的（skip_reports）默认不列出；flagged=True 时列出并排在最后。"""
     def ok(t):
         c = claims.get(t['id'])
-        return not c or (c['status'] == 'check' and user not in c.get('auditors', []))
+        return (flagged or not t.get('skip_reports')) and (not c or (c['status'] == 'check' and user not in c.get('auditors', [])))
     rows = [t for t in get('tasks.json') if ok(t)]
     # 交叉复核优先，其余按引用数从高到低（知名论文有赏金）
-    return sorted(rows, key=lambda t: (claims.get(t['id'], {}).get('status') != 'check', -(t.get('citations') or 0)))
+    return sorted(rows, key=lambda t: (bool(t.get('skip_reports')), claims.get(t['id'], {}).get('status') != 'check',
+                                       -(t.get('citations') or 0)))
 
 
 def tasks(argv):
@@ -79,10 +83,10 @@ def tasks(argv):
     q = argv[argv.index('--search') + 1].lower() if '--search' in argv else ''
     tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
     claims = get('claims.json')
-    rows = [t for t in free(claims, me()) if q in ((t.get('title') or '') + (t.get('field') or '')).lower() and (not tp or t.get('topic') == tp)]
+    rows = [t for t in free(claims, me(), '--all' in argv) if q in ((t.get('title') or '') + (t.get('field') or '')).lower() and (not tp or t.get('topic') == tp)]
     print(f'可领取 {len(rows)} 篇（标「复核」的是交叉复核，优先做）：')
     for t in rows[:limit]:
-        tag = '复核' if t['id'] in claims else '    '
+        tag = '跳过' if t.get('skip_reports') else '复核' if t['id'] in claims else '    '
         cites = t.get('citations') or 0
         bounty = '赏金×3' if cites >= 100 else '赏金×2' if cites >= 50 else ''
         print(f"{t['id']:12} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
@@ -327,11 +331,17 @@ def main():
     elif a[0] == 'check':
         check(a[1])
     elif a[0] == 'formalise':
-        need(len(a) == 4, 'formalise <arXiv 编号> <meta.json> <claims.lean>')
-        pid, meta, lean = a[1], Path(a[2]).read_text(encoding='utf-8'), Path(a[3]).read_text(encoding='utf-8')
-        json.loads(meta)
-        body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
-        submit(f'formalise {pid}', body, [(f'{pid}.json', meta), (f'{pid}.lean', lean)], wait)
+        need(len(a) in (3, 4), 'formalise <arXiv 编号> <meta.json> [claims.lean]')
+        pid, meta = a[1], Path(a[2]).read_text(encoding='utf-8')
+        if not json.loads(meta).get('claims'):   # 全部跳过：只交 JSON
+            need(len(a) == 3, '全部跳过（claims 为空）时不要带 Lean 文件')
+            body = f'Lean 形式化（全部跳过）：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n'
+            submit(f'formalise {pid}', body, [(f'{pid}.json', meta)], wait)
+        else:
+            need(len(a) == 4, 'formalise <arXiv 编号> <meta.json> <claims.lean>')
+            lean = Path(a[3]).read_text(encoding='utf-8')
+            body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
+            submit(f'formalise {pid}', body, [(f'{pid}.json', meta), (f'{pid}.lean', lean)], wait)
     elif a[0] == 'review':
         need(len(a) == 3 and FORM.match(a[1]), 'review A<n> <review.json>')
         text = Path(a[2]).read_text(encoding='utf-8')

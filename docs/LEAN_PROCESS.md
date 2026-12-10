@@ -39,6 +39,8 @@
   ```
 
   `version` 是形式化依据的 arXiv 版本，用最新版。
+
+  **一条都写不出时**（比如论文的核心概念 Mathlib 里没有），`claims` 写成空列表，在 `skipped` 里逐条写明原因，不用交 Lean 文件。机器人记下这份「暂时没法形式化」的记录（不计分），并在待领池里给论文打上标记：排到最后，`desk.py tasks` 默认不列出（加 `--all` 才列）。要另一位参与者独立判断也全部跳过，或维护者在该 issue 下评论 `/unformalisable`，论文才移出待领池；同一个人交两次不算。之后有人写出命题，标记自动撤掉；已移出的论文可以开 `add <arXiv 编号>` 推荐回来。
 - ```` ```lean ````：一个文件，开头只能 `import Mathlib…`。每条结论写一个 `def claim_k : Prop := …`，可以有辅助定义，**不写证明**。机器人会把它包进命名空间 `Audit.A<issue 号>`，并加上 `autoImplicit false`。
 
 正文超过 6.5 万字时，`python3 tools/desk.py formalise` 会自动把两个文件放进你自己的 Gist。在网页上提交时，JSON 可以作为 `.json` 附件，Lean 文件作为附件或放进 Gist。GitHub 不收 `.lean` 后缀的附件，先把 Lean 文件改名成 `claims.lean.txt`（`claims.lean.json` 也行），再拖进 issue；有附件时以附件为准，正文里的示例代码块可以不删。
