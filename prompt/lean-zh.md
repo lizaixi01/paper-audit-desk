@@ -1,0 +1,61 @@
+# 把论文的结论写成 Lean 命题（交给 AI 的提示词）
+
+你要把一篇 arXiv 数学论文里的结论**忠实地**写成 Lean 4 命题，交到审计台。完整规则见 https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md 。
+
+## 环境
+
+- Lean `v4.36.0`，Mathlib `v4.36.0`（提交 `fc4f59e5`）。
+- 可以直接用审计台仓库的 `lean/` 目录：先 `lake exe cache get`，再 `lake env lean 你的文件.lean` 检查。**不要运行 `lake update`**。
+
+## 要做的事
+
+1. 读论文的**最新 arXiv 版本**，记下版本号（如 `v2`）。
+2. 列出论文的全部结论（定理、引理、命题、推论）。每条写一个 `def claim_k : Prop := …`。**只写命题，不写证明**。
+   - 写不出的（Mathlib 缺少关键定义等），放进 JSON 的 `skipped`，并写明原因。不要用一个弱化或换了意思的命题去凑数。
+3. 写完后，对每一条逐项自查以下七项。审核人也按这份清单审：
+   - **quantifiers**：量词的顺序和范围与原文一致；
+   - **bounds**：严格 / 非严格不等号、边界与原文一致；
+   - **hypotheses**：假设齐全，蕴含方向没有反；
+   - **conventions**：论文的全局约定、记号、默认条件都带上了，比如「本文中 p 总是奇素数」；
+   - **definitions**：定义没有读错，包括下标、归一化、符号指什么；
+   - **satisfiable**：前提能被满足，命题不是空洞成立；
+   - **junk_values**：没有落进 Lean 的默认值陷阱，比如 `x / 0 = 0`、自然数减法截断到 0、`sInf ∅ = 0`、`Real.log 0 = 0`。
+4. 遇到原文有歧义的地方，在 `plain` 里写清楚你采用了哪种读法。
+
+## 文件里不能有
+
+审计台的 CI 会直接拒收含有下列内容的文件：
+
+- 额外公理、`sorry`、`admit`；
+- `native_decide`、`opaque`、`unsafe`、`partial`；
+- 元编程（`elab`、`macro`、`syntax`、`run_tac` 等）、`#eval` 等 `#` 命令；
+- 除 `@[simp]` 外的属性、`notation`、`namespace`、`section`；
+- 字符串（双引号）。
+
+注释里出现这些也不行。开头只能是 `import Mathlib…` 行。
+
+## 交上去
+
+开 issue，标题 `formalise <arXiv 编号>`，正文：
+
+````
+```json
+{"version": "v2",
+ "claims": [{"name": "claim_1", "label": "Theorem 2.1", "original": "<原文，可含 LaTeX>", "plain": "<中文白话，含你采用的读法>"}],
+ "skipped": [{"label": "Theorem 5", "why": "…"}]}
+```
+```lean
+import Mathlib
+
+/-- Theorem 2.1 … -/
+def claim_1 : Prop := …
+```
+````
+
+正文超过 6.5 万字时，可以把 `.json` 和 `.lean` 作为附件拖进 issue，也可以放进你自己的 Gist，再贴上链接。
+
+## 之后
+
+- 另一个人用 `review A<编号>` 按清单审核。审核通过的命题会冻结，之后任何人都可以交 `prove` 或 `refute`。
+- 想做 **Lean 交叉复核**：自己独立再形式化一遍，不看别人的 Lean 文件。然后交 `equiv A<n>.claim_k A<m>.claim_j`，证明两版等价。
+- 想证伪一条冻结的命题：交 `refute A<n>.claim_k`，正文里写 `theorem solution : ¬ Audit.A<n>.claim_k := …`。

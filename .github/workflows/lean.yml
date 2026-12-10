@@ -1,0 +1,112 @@
+name: lean
+# 审计台的 Lean 流程（docs/LEAN_PROCESS.md）。Lean 文件是不可信代码：编译只在没有权限、没有 token 的 job 里，
+# 用单独的系统用户、断网运行；结论（verdict.json）交给有写权限的 job 记录，记录前核对 issue 内容没被改过。
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+jobs:
+  check:
+    if: >-
+      github.event_name == 'issues' && (startsWith(github.event.issue.title, 'formalise ')
+      || startsWith(github.event.issue.title, 'prove ') || startsWith(github.event.issue.title, 'refute ')
+      || startsWith(github.event.issue.title, 'equiv '))
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: free disk
+        run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+      - name: install Lean (elan into /opt/elan, readable by the sandbox user)
+        run: |
+          sudo mkdir -p /opt/elan && sudo chown "$USER" /opt/elan
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          ELAN_HOME=/opt/elan sh /tmp/elan-init.sh -y --default-toolchain none --no-modify-path
+          echo /opt/elan/bin >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: lean/.lake/packages
+          key: lean-packages-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}
+      - name: Mathlib cache (network on, before the sandbox)
+        working-directory: lean
+        env: { ELAN_HOME: /opt/elan }
+        run: |
+          lake exe cache get
+          lake build Audit    # 已冻结的形式化先编译好
+      - name: sandbox user, no network
+        run: |
+          sudo useradd --system --create-home --shell /usr/sbin/nologin outsider
+          sudo iptables -A OUTPUT -m owner --uid-owner outsider -j REJECT
+          sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
+          chmod -R a+rwX lean
+          mkdir out
+      - name: check
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
+        run: python3 tools/lean_desk.py check out
+      - uses: actions/upload-artifact@v4
+        with: { name: verdict, path: out/verdict.json }
+
+  record:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: verdict, path: out }
+      - uses: ./.github/actions/commit-and-reply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        with: { run: 'python3 tools/lean_desk.py record out', message: "lean: ${{ github.event.issue.title }}", close: 'true' }
+
+  # 审核（review A<n>）和形式化错误报告（misformal A<n>.claim_k）不需要编译
+  review:
+    if: >-
+      github.event_name == 'issues' && (startsWith(github.event.issue.title, 'review A')
+      || startsWith(github.event.issue.title, 'misformal '))
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/commit-and-reply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        with:
+          run: "python3 tools/lean_desk.py ${{ startsWith(github.event.issue.title, 'review') && 'review' || 'misformal' }}"
+          message: "lean: ${{ github.event.issue.title }}"
+          close: "${{ startsWith(github.event.issue.title, 'review') }}"
+
+  # 维护者裁决：/retire 作废命题；/misprint、/substantive 给证伪定性；/checked 补齐 L2（Python 重算、核对最新版）
+  maintain:
+    if: >-
+      github.event_name == 'issue_comment'
+      && (startsWith(github.event.comment.body, '/retire') || startsWith(github.event.comment.body, '/misprint')
+          || startsWith(github.event.comment.body, '/substantive') || startsWith(github.event.comment.body, '/checked'))
+      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/commit-and-reply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          COMMENT: ${{ github.event.comment.body }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+        with: { run: 'python3 tools/lean_desk.py maintain', message: "lean: ${{ github.event.issue.title }}", close: 'true' }
