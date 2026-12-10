@@ -861,6 +861,56 @@
      "why": "核化、算法分支充分性及运行时间的完整规格尚未在本次编码中定义。此轮提交只对照旧报告中的 Lemma 9，未把局部反例当成整套算法的 Lean 结论。"
     }
    ]
+  },
+  "A1704": {
+   "id": "A1704",
+   "paper": "1611.09479",
+   "user": "lizaixi01",
+   "issue": 1704,
+   "at": "2026-12-10T16:31:43Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem (main, two-distance sets)",
+     "why": "结论含可能的例外 n=(2k+1)^2-3 且 g(n) 的极值定义依赖球面两距离集的最大基数函数，Mathlib 无现成定义。"
+    },
+    {
+     "label": "Theorem (equiang, equiangular bound for n≥359)",
+     "why": "依赖 M(n)（等角集最大基数）与唯一奇数 a 的选取，需引入自定义极值函数与数论条件。"
+    },
+    {
+     "label": "Theorem (bound2, universal M_{1/a} bound)",
+     "why": "依赖 M_{1/a}(n) 极值函数与所有 n,a 的量词，缺少现成定义。"
+    },
+    {
+     "label": "Theorem (extr1, extremal classification)",
+     "why": "结论为极值等角集必属于某维子空间，依赖预设标量积与维度的复杂条件。"
+    },
+    {
+     "label": "Corollary (extr2)",
+     "why": "沿用定理 exr1 的极值分类与 M(n) 定义，跳过。"
+    },
+    {
+     "label": "Proposition (psd, zonal spherical functions)",
+     "why": "涉及紧两点齐次空间、Haar 测度与 Petersen-Weyl 分解出的带状球函数 P_k，Mathlib 无对应定义。"
+    },
+    {
+     "label": "Theorem (rel, relative bound)",
+     "why": "依赖相对界 M_alpha(n) 极值函数与 n alpha^2<1 条件，缺少现成定义。"
+    },
+    {
+     "label": "Theorem (thm:2)",
+     "why": "依赖 M_{1/a}(n) 极值函数，跳过。"
+    },
+    {
+     "label": "Theorem (general, s-distance in two-point homogeneous spaces)",
+     "why": "依赖带状球函数、Gegenbauer 多项式与一般两点齐次空间，缺少现成定义。"
+    },
+    {
+     "label": "Corollary (general / spherical)",
+     "why": "沿用一般定理的 P_s、c_s 等自定义记号与乘积条件，跳过。"
+    }
+   ]
   }
  },
  "claims": {
@@ -4169,6 +4219,34 @@
    "label": "Lemma 9, PDF p. 9",
    "original": "\\(v,u_1,u_2\\) form a triangle, with \\(d(v)=2\\). Some maximum induced matching uses \\(vu_1\\) or \\(vu_2\\), or avoids all edges incident with the triangle. If \\(\\max(d(u_1),d(u_2))\\ge3\\), some maximum induced matching uses \\(vu_1\\) or \\(vu_2\\).",
    "plain": "两部分均转写。每个保留顶点在所选顶点诱导的图中恰有一个邻点。三角形保证至少能保留一条边，所以比较受限和不受限的保留顶点最大数与原文的存在陈述等价。三角形无保留顶点恰是无匹配边在三角形顶点关联。未把后续 B3 的分支条件加到本引理上。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1704.claim_1": {
+   "id": "A1704.claim_1",
+   "form": "A1704",
+   "paper": "1611.09479",
+   "user": "lizaixi01",
+   "label": "Theorem (Gerzon's bound)",
+   "original": "The size of an equiangular set in $\\mathbb{S}^{n-1}$ is not greater than $\\frac {n(n+1)}{2}$.",
+   "plain": "单位球面 S^{n-1} 用 EuclideanSpace ℝ (Fin n) 中范数为 1 的向量表示；等角集按论文定义为标量积恰为 α 与 -α 两值（α∈[0,1)），用有限集 X 表达。结论 X.card ≤ n(n+1)/2。注意 n(n+1)/2 恒为整数，用 Nat 乘除表达。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A1704.claim_2": {
+   "id": "A1704.claim_2",
+   "form": "A1704",
+   "paper": "1611.09479",
+   "user": "lizaixi01",
+   "label": "Theorem (s-distance harmonic bound)",
+   "original": "The size of an $s$-distance set in $\\mathbb{S}^{n-1}$ is not greater than $\\binom{n+s-1}{s}+\\binom{n+s-2}{s-1}$.",
+   "plain": "s-distance set 按论文定义恰有 s 个不同的成对标量积值：β : Fin s → ℝ 单射，每个 β_i 都被某对向量取到，且所有不同向量对的标量积都在其中。加 1 ≤ s 避免 s=0 时自然数减法的截断默认值。结论用 Nat.choose 表达。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
