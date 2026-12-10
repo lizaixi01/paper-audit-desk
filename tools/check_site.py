@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""静态检查：4 个页面的本地资源、版本号、导航、重复 id、vendor 体积。"""
+"""静态检查：5 个页面的本地资源、版本号、导航、重复 id、CSS 括号、方向锚点、
+join 分支文案（#branch-<id> 的 h3 名称与 --topic <id>）、vendor 体积。"""
+import html
+import json
 import re
 import sys
 import urllib.parse
@@ -8,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html"]
-VERSION = "27"
+VERSION = "28"
 errors, warns = [], []
 
 
@@ -94,9 +97,99 @@ for name in PAGES:
         if ref.split("?")[0].endswith((".css", ".js")) and "v=" not in ref:
             errors.append(f"{name}: {ref} 缺少版本号")
 
+    for tag in re.findall(r"<(?:script|link)\b[^>]*>", raw):
+        if "cdnjs.cloudflare.com" not in tag:
+            continue
+        if 'integrity="sha384-' not in tag:
+            errors.append(f"{name}: cdnjs 资源缺少 sha384 integrity：{tag[:90]}")
+        if 'crossorigin="anonymous"' not in tag:
+            errors.append(f"{name}: cdnjs 资源缺少 crossorigin=anonymous：{tag[:90]}")
+
     for other in PAGES:
         if other not in raw and other != name:
             warns.append(f"{name}: 未链接 {other}")
+
+
+def css_brace_errors(path):
+    text = path.read_text(encoding="utf-8")
+    depth, i, n = 0, 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+            continue
+        if c in "\"'":
+            quote = c
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                    continue
+                if text[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth < 0:
+                return ["多余的 }"]
+        i += 1
+    return [f"缺少 {depth} 个 }}"] if depth else []
+
+
+errors.extend(f"site.css: {m}" for m in css_brace_errors(ROOT / "site.css"))
+
+
+def plain(fragment):
+    """去标签、解实体、压空白，用来比较 join 分支里的可见文案。"""
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+
+
+def branch_bodies(text):
+    """join.html 里各 id="branch-<id>" 的 article 内部 HTML，按方向 id 收集。"""
+    found = {}
+    for m in re.finditer(r'<article\b[^>]*\bid="branch-([^"]+)"[^>]*>(.*?)</article>', text, re.S):
+        found.setdefault(m.group(1), []).append(m.group(2))
+    return found
+
+
+dirs_path, join_path = ROOT / "data/directions.json", ROOT / "join.html"
+if not dirs_path.exists():
+    errors.append("data/directions.json: 缺失，无法校验 join 方向锚点")
+elif not join_path.exists():
+    pass  # join.html 缺失已在页面循环里报错
+else:
+    try:
+        directions = json.loads(dirs_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        errors.append(f"data/directions.json: 解析失败：{err}")
+        directions = []
+    bodies = branch_bodies(join_path.read_text(encoding="utf-8"))
+    known = set()
+    for direction in directions:
+        dir_id = str(direction.get("id", ""))
+        known.add(dir_id)
+        name = (direction.get("name") or "").strip()
+        blocks = bodies.get(dir_id, [])
+        if not blocks:
+            errors.append(f"join.html: 缺少方向 {dir_id} 的 #branch-{dir_id} 锚点")
+            continue
+        if len(blocks) > 1:
+            errors.append(f"join.html: #branch-{dir_id} 重复出现 {len(blocks)} 次")
+            continue
+        block = blocks[0]
+        heading = re.search(r"<h3[^>]*>(.*?)</h3>", block, re.S)
+        heading_text = plain(heading.group(1)) if heading else ""
+        if heading_text != name:
+            errors.append(f"join.html: #branch-{dir_id} 的 h3 是 {heading_text!r}，directions.json 里是 {name!r}")
+        if not re.search(r"--topic\s+" + re.escape(dir_id) + r"(?![\w.-])", plain(block)):
+            errors.append(f"join.html: #branch-{dir_id} 里没有 --topic {dir_id}")
+    for extra in sorted(set(bodies) - known):
+        errors.append(f"join.html: #branch-{extra} 不在 directions.json 的方向列表里")
 
 
 vendor_js = ROOT / "vendor/webawesome.js"

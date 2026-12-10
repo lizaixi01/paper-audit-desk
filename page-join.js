@@ -1,6 +1,5 @@
 (() => {
   const D = window.DESK;
-  D.mount();
 
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-copy]');
@@ -10,10 +9,11 @@
     D.copy(String(source.textContent || '').trim(), '已复制 prompt，粘贴给你的 AI');
   });
 
-  D.load(['overview', 'directions']).then(d => {
-    D.updated(d.overview);
+  D.start(['overview', 'directions'], ['directions'], d => {
     (d.directions || []).forEach(dir => {
-      document.querySelectorAll('[data-open="' + dir.id + '"]').forEach(n => { n.textContent = dir.open; });
+      document.querySelectorAll('[data-open]').forEach(n => {
+        if (n.dataset.open === dir.id) n.textContent = dir.open;
+      });
     });
   });
 })();

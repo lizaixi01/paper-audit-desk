@@ -74,29 +74,9 @@
     setTimeout(() => { ta.focus(); ta.select(); }, 60);
   }
 
-  const claimURL = id => NEW_ISSUE + '?title=' + encodeURIComponent('claim ' + id) + '&body=' + encodeURIComponent('领取 https://arxiv.org/abs/' + id + ' 进行审计。（直接点 Create / Submit new issue 即可，机器人会自动登记）');
   const addURL = () => NEW_ISSUE + '?title=' + encodeURIComponent('add ') + '&body=' + encodeURIComponent('标题里 add 后面写 arXiv 编号（例如 add 2501.01234），这里写一句为什么值得审（可以不写）：\n\n');
   const helpURL = (title, body) => NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
   const bountyOf = c => (c || 0) >= 100 ? 3 : (c || 0) >= 50 ? 2 : 1;
-  const TEMPLATE = id => JSON.stringify({ paper: id, title: '', version_checked: '', global_assumptions: [], claims: [{ label: 'Theorem 1', quote: '', status: 'pass', instances_tested: '', counterexample: '', false_positive_check: '', severity: '无', script: "print('CHECK pass ...')" }], summary: '' }, null, 1);
-  const submitURL = id => NEW_ISSUE + '?title=' + encodeURIComponent('submit ' + id) + '&body=' + encodeURIComponent('把 AI 输出的完整 JSON 粘贴到下面的代码块里（替换示例），然后点 Create。\n如果提示正文超过 65536 字：删掉整个代码块，把 JSON 文件直接拖进这个输入框作附件（.json 或 .txt），或放进你自己的 Gist 后贴链接。\n\n\`\`\`json\n' + TEMPLATE(id) + '\n\`\`\`\n');
-
-  let AUDIT_P = null;
-  const auditPrompt = id => {
-    if (!AUDIT_P) {
-      AUDIT_P = fetch('prompt/audit-zh.md').then(r => {
-        if (!r.ok) throw new Error('prompt ' + r.status);
-        return r.text();
-      });
-    }
-    return AUDIT_P.then(text => {
-      if (!text) throw new Error('empty prompt');
-      const c = (DESK.ctx.claims || {})[id] || {}, check = c.check || c.check_for;
-      return text.replaceAll('{ARXIV_ID}', id) + (check && check.length
-        ? '\n\n## 这是交叉复核\n\n之前有人认为下面这些结论有错。照常独立审计全文；对下面每一条都必须在 claims 里给出 pass 或 fail，label 照抄，脚本按原文定义自己重写，不要照搬别人的：\n\n' + check.map(l => '- ' + l).join('\n') + '\n'
-        : '');
-    }).catch(err => { AUDIT_P = null; throw err; });
-  };
 
   const avatar = u => '<img src="https://github.com/' + encodeURIComponent(u) + '.png?size=64" alt="@' + esc(u) + '" title="@' + esc(u) + '" loading="lazy">';
   const rel = iso => '<wa-relative-time date="' + esc(iso) + '"></wa-relative-time>';
@@ -104,8 +84,8 @@
 
   const DESK = window.DESK = {};
   Object.assign(DESK, {
-    $, $, esc, get, term, tex, toast, copy, avatar, rel, tag, input, debounce,
-    bountyOf, claimURL, addURL, helpURL, submitURL, TEMPLATE, auditPrompt,
+    $, esc, get, term, tex, toast, copy, avatar, rel, tag, input,
+    bountyOf, addURL, helpURL,
     REPO, NEW_ISSUE, LIB_REPO,
     ctx: {},
   });
@@ -139,9 +119,7 @@
     return ctx;
   };
 
-  DESK.titleOf = id => DESK.ctx.titles[id] || '';
   DESK.topicOf = id => DESK.ctx.topics[id] || '';
-  DESK.dirOf = id => DESK.ctx.dirs[id] || {};
   DESK.isOpen = id => { const c = DESK.ctx.claims[id]; return !c || c.status === 'check'; };
   DESK.isDoing = id => { const s = (DESK.ctx.claims[id] || {}).status; return s === 'claimed' || s === 'check'; };
 
@@ -210,6 +188,7 @@
       page = Math.min(Math.max(1, page), total);
       const start = (page - 1) * size;
       box.innerHTML = items.slice(start, start + size).map(row).join('');
+      tex(box);
       info.textContent = '第 ' + page + ' / ' + total + ' 页 · 共 ' + items.length + ' ' + unit;
       prev.disabled = page <= 1;
       next.disabled = page >= total;
@@ -225,13 +204,21 @@
 
   function openDrawer(title, html) {
     if (!drawerEl) return;
-    if (!drawerEl.open) lastTrigger = document.activeElement;
+    const wasOpen = drawerEl.open;
+    if (!wasOpen) lastTrigger = document.activeElement;
     hideSettled = false;
+    closingByPop = false;
     drawerEl.label = title;
     drawerBody.innerHTML = html;
+    tex(drawerBody);
     drawerEl.open = true;
     drawerEl.scrollTop = 0;
     setTimeout(() => { try { drawerBody.scrollTop = 0; } catch (e) { /* ignore */ } }, 0);
+    if (wasOpen) {
+      const target = drawerBody.querySelector('h3') || drawerBody;
+      target.setAttribute('tabindex', '-1');
+      try { target.focus(); } catch (e) { /* ignore */ }
+    }
   }
   function afterHidden() {
     if (hideSettled) return;
@@ -242,12 +229,15 @@
     lastTrigger = null;
   }
   function closeDrawer(byPop) {
-    if (!drawerEl) return;
+    if (!drawerEl || !drawerEl.open) return;
     closingByPop = !!byPop;
-    if (!drawerEl.open) return;
     // 直接关内部 dialog：requestClose 依赖动画结束，后台标签页/快速重开时会卡住
     if (drawerEl.drawer && drawerEl.drawer.open) drawerEl.drawer.close();
     drawerEl.open = false;
+    // 直接关 dialog 绕过了组件的 requestClose，手动释放它的滚动锁标记
+    document.documentElement.classList.remove('wa-scroll-lock');
+    document.documentElement.style.removeProperty('--wa-scroll-lock-size');
+    document.documentElement.style.removeProperty('--wa-scroll-lock-gutter');
     afterHidden();
   }
 
@@ -279,11 +269,26 @@
       '<div class="sbody"><p>' + esc(x.summary || '') + '</p>' + ((x.claims || []).length ? '<table><tr><th>结论</th><th>判断</th><th>严重程度</th><th>复跑</th></tr>' + x.claims.map(c => '<tr><td>' + esc(c.label) + '</td><td>' + esc(c.status) + '</td><td>' + esc(c.severity || '') + '</td><td>' + (c.agrees === false ? '不一致' : c.agrees ? '一致' : '') + '</td></tr>').join('') + '</table>' : '') + '</div></details>').join('') + '</div>';
   };
 
+  const safeReport = html => {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    t.content.querySelectorAll('a[href],img[src]').forEach(el => {
+      const a = el.hasAttribute('href') ? 'href' : 'src';
+      let ok = false;
+      try {
+        const u = new URL((el.getAttribute(a) || '').trim(), location.href);
+        ok = u.protocol === 'http:' || u.protocol === 'https:' || (el.tagName === 'A' && u.protocol === 'mailto:');
+      } catch (e) { /* 非法 URL 一律移除 */ }
+      if (!ok) el.removeAttribute(a);
+    });
+    t.content.querySelectorAll('*').forEach(el => Array.from(el.attributes).forEach(a => { if (/^on/i.test(a.name)) el.removeAttribute(a.name); }));
+    return t.innerHTML;
+  };
   const reportBox = id => {
     const box = document.getElementById('report');
     if (!box) return;
     fetch(REPORTS + encodeURIComponent(id) + '.md').then(r => r.ok ? r.text() : '').then(md => {
-      box.innerHTML = md && window.marked ? marked.parse(md.replace(/</g, '&lt;')) : '暂无报告。';
+      box.innerHTML = md ? (window.marked ? safeReport(marked.parse(md.replace(/</g, '&lt;'))) : '<p class="hint">报告渲染组件未加载，请刷新重试。</p>') : '暂无报告。';
       tex(box);
     }).catch(() => { box.textContent = '报告加载失败。'; });
   };
@@ -295,17 +300,13 @@
     const back = ctx.topics[id] ? '<a class="btn" href="index.html#dir-title">← 全部方向</a> ' : '';
     const arxiv = '<a class="btn" href="https://arxiv.org/abs/' + esc(id) + '" target="_blank" rel="noopener">arXiv 原文</a>';
     if (t) {
-      const free = DESK.isOpen(id);
       return back + arxiv + '<h3>' + esc(t.title) + '</h3>' +
         '<p class="meta">' + STATUS_TAG(id) + ' ' + esc(t.year || '') + ' ' + esc(t.field || '') + (t.citations ? ' · 引用 ' + t.citations : '') +
         (bountyOf(t.citations) > 1 ? ' ' + tag('赏金 ×' + bountyOf(t.citations) + '：两人一致的问题按 ' + bountyOf(t.citations) + ' 倍计分', 'warning') : '') +
         (t.added_by ? ' · @' + esc(t.added_by) + ' 推荐' : '') + '</p>' +
         (t.why ? '<p class="hint">' + esc(t.why) + '</p>' : '') +
-        '<ol class="howto">' +
-        '<li><b>领取</b>' + (free ? '' : '（已被领取，可以换一篇）') + '：<a class="btn primary" href="' + claimURL(id) + '" target="_blank" rel="noopener">在 GitHub 上领取</a><span class="hint">打开后点一下 Create 就行，需要登录 GitHub。</span></li>' +
-        '<li><b>审计</b>：<button class="btn" type="button" data-audit="' + esc(id) + '">复制审计提示词</button><span class="hint">粘贴给 DeepSeek、Claude、ChatGPT 等任何 AI，它会输出一段 JSON。</span></li>' +
-        '<li><b>提交</b>：<a class="btn" href="' + submitURL(id) + '" target="_blank" rel="noopener">在 GitHub 上提交结果</a><span class="hint">把 AI 输出的 JSON 粘贴进去，点 Create。机器人会复跑脚本并回复。</span></li>' +
-        '</ol>' + (ctx.subs ? DESK.subsBlock(id) : '<p class="hint">参与者记录在「审计结果」页的同一篇论文里。</p>');
+        (ctx.subs ? DESK.subsBlock(id) : '<p class="hint">参与者记录在「审计结果」页的同一篇论文里。</p>') +
+        '<p class="hint">领取或交叉复核这篇论文，请到 <a href="join.html">加入页</a>。</p>';
     }
     if (p) {
       return back + arxiv + '<h3>' + esc(p.title) + '</h3>' +
@@ -370,17 +371,20 @@
 
   DESK.fail = (msg) => {
     $$('wa-skeleton').forEach(n => n.remove());
+    const hint = document.getElementById('found-hint');
+    if (hint) hint.textContent = '数据不可用';
     const main = document.querySelector('main');
     if (!main || document.querySelector('.errorbar')) return;
     const box = document.createElement('div');
     box.className = 'errorbar';
+    box.setAttribute('role', 'alert');
     box.innerHTML = '<span>' + esc(msg || '数据加载失败') + '，请检查网络后重试。</span><button class="btn" type="button" data-retry>重试</button>';
     main.prepend(box);
   };
 
   /* ── global events ───────────────────────────────────────── */
   function onClick(e) {
-    const el = e.target.closest('[data-paper],[data-cmd],[data-audit],[data-retry]');
+    const el = e.target.closest('[data-paper],[data-cmd],[data-retry]');
     if (!el) return;
     const page = document.body.dataset.page;
     if (el.dataset.retry != null) { location.reload(); return; }
@@ -391,23 +395,22 @@
       else { location.href = 'results.html?paper=' + encodeURIComponent(id); }
       return;
     }
-    if (el.dataset.audit) {
-      auditPrompt(el.dataset.audit)
-        .then(t => copy(t, '已复制审计提示词，粘贴给你的 AI'))
-        .catch(() => toast('提示词加载失败，请重试'));
-      return;
-    }
   }
 
   DESK.mount = () => {
     const root = document.documentElement;
     const themeBtn = document.getElementById('theme');
-    if (themeBtn) themeBtn.addEventListener('click', () => {
-      const dark = root.dataset.theme === 'dark';
-      root.dataset.theme = dark ? 'light' : 'dark';
-      root.classList.toggle('wa-dark', !dark);
-      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* ignore */ }
-    });
+    if (themeBtn) {
+      const syncTheme = () => themeBtn.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      syncTheme();
+      themeBtn.addEventListener('click', () => {
+        const dark = root.dataset.theme === 'dark';
+        root.dataset.theme = dark ? 'light' : 'dark';
+        root.classList.toggle('wa-dark', !dark);
+        syncTheme();
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* ignore */ }
+      });
+    }
     const page = document.body.dataset.page;
     $$('[data-nav]').forEach(a => { if (a.dataset.nav === page) a.setAttribute('aria-current', 'page'); });
     setupDrawer();

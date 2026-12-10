@@ -88,6 +88,7 @@
       try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = location.hash.slice(1); }
       const el = document.getElementById(h);
       if (el && el.tagName === 'DETAILS') el.open = true;
+      if (el) el.scrollIntoView({ block: 'start' });
     }
   });
 })();

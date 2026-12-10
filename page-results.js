@@ -2,7 +2,7 @@
   const D = window.DESK;
   const $ = id => document.getElementById(id);
 
-  D.start(['papers', 'submissions', 'tasks', 'claims', 'overview', 'directions'], ['papers'], () => {
+  D.start(['papers', 'submissions', 'tasks', 'claims', 'overview', 'directions'], ['papers', 'submissions', 'tasks', 'claims'], () => {
     const ctx = D.ctx, papers = ctx.papers, subs = ctx.subs, tasks = ctx.tasks, claims = ctx.claims;
 
     const SEV = { '实质性': 3, '轻微': 2, '笔误': 1 };
@@ -22,6 +22,7 @@
     const subsOf = {};
     subs.forEach(x => (subsOf[x.paper] = subsOf[x.paper] || []).push(x));
     const citeOf = Object.fromEntries([...tasks, ...papers].filter(t => t.citations != null).map(t => [t.id, t.citations]));
+    const knownIds = new Set([...tasks, ...papers].map(t => t.id));
 
     const resRows = [
       ...papers.map(p => ({ id: p.id, title: p.title, kind: 'ours', p })),
@@ -49,7 +50,6 @@
       const hits = resRows.filter(r => pass(tab, r) && [r.id, r.title || '', ...(subsOf[r.id] || []).map(x => x.user)].join(' ').toLowerCase().includes(q));
       pager.set(hits);
       D.chips(filterBox, FILTERS.map(([key, label]) => [key, label, resRows.filter(r => pass(key, r)).length]), tab, key => { tab = key; render(); });
-      D.tex(list);
     }
 
     D.input($('res-search'), v => { q = D.term(v); render(); }, 120);
@@ -63,11 +63,14 @@
 
     const libRow = r => {
       const kind = KIND[r.kind] || [r.kind, 'neutral'];
+      const paper = r.paper && knownIds.has(r.paper)
+        ? '<button class="linkbtn" type="button" data-paper="' + D.esc(r.paper) + '">论文 ' + D.esc(r.paper) + '</button> · '
+        : r.paper ? '<span class="mono">论文 ' + D.esc(r.paper) + '</span> · ' : '';
       return '<details class="librow"><summary><span class="n">' + D.esc(r.name) + '</span>' +
         (r.origin && r.origin !== kind[0] ? D.tag(r.origin, 'neutral') : '<span></span>') +
         D.tag(kind[0], kind[1]) + '</summary>' +
         '<div class="b">' + (r.informal ? '<div>' + D.esc(r.informal) + '</div>' : '') + '<pre>' + D.esc(r.statement) + '</pre>' +
-        (r.paper ? '<button class="linkbtn" type="button" data-paper="' + D.esc(r.paper) + '">论文 ' + D.esc(r.paper) + '</button> · ' : '') +
+        paper +
         '<a class="linkbtn" href="https://github.com/' + D.LIB_REPO + '/blob/main/lean/Mathlib2/Shard/' + encodeURIComponent(r.shard) + '.lean" target="_blank" rel="noopener">Lean 源码（' + D.esc(r.shard) + '）</a> · 入库 ' + D.esc(r.at) + '</div></details>';
     };
     let libPager = null;
@@ -79,17 +82,29 @@
       libPager.set(hits);
       D.chips($('lib-filters'), LIB_FILTERS.map(([key, label, fn]) => [key, label, lib.filter(fn).length]), libKind, key => { libKind = key; renderLib(); });
     }
+    const LIB_TIMEOUT = 15000;
+    let libSeq = 0;
     async function ensureLib() {
       if (libState === 'ready') { renderLib(); return; }
       if (libState === 'loading') return;
       libState = 'loading';
+      const seq = ++libSeq;
+      const box = $('lib');
       if (libPager) libPager.set([]);
-      $('lib').innerHTML = '<div class="empty">正在加载…</div>';
+      box.innerHTML = '<div class="empty">正在加载…</div>';
+      const timer = setTimeout(() => {
+        if (seq !== libSeq || libState !== 'loading') return;
+        libSeq++;
+        libState = 'error';
+        box.innerHTML = '<div class="empty">定理库加载超时。<button class="btn" type="button" data-libretry>重试</button></div>';
+      }, LIB_TIMEOUT);
       const data = await D.get('library');
+      clearTimeout(timer);
+      if (seq !== libSeq) return;
       if (!Array.isArray(data)) {
         libState = 'error';
         if (libPager) libPager.set([]);
-        $('lib').innerHTML = '<div class="empty">定理库加载失败。<button class="btn" type="button" data-libretry>重试</button></div>';
+        box.innerHTML = '<div class="empty">定理库加载失败。<button class="btn" type="button" data-libretry>重试</button></div>';
         return;
       }
       lib = data; libState = 'ready'; renderLib();
@@ -100,5 +115,6 @@
     });
     D.input($('lib-search'), v => { libQ = D.term(v); if (libState === 'ready') renderLib(); }, 120);
     $('tabs').addEventListener('wa-tab-show', e => { if (e.detail && e.detail.name === 'lib') ensureLib(); });
+    if (document.querySelector('wa-tab[panel="lib"]')?.active) ensureLib();
   });
 })();

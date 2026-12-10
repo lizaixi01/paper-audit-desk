@@ -38,10 +38,10 @@ Status: approved (2026-12-10)
 | 页面 | 文件 | 职责 | 首屏加载数据 |
 |---|---|---|---|
 | 概览 | `index.html` | 审计池进度、六个方向、赏金榜、最新确认；不提供领取动作，统一去加入页 | overview、directions、tasks、claims、findings、leaderboard |
-| 加入（AI 友好） | `join.html` | 复制 AI 参与 prompt、六个方向各一条限定 --topic 的 prompt、人要做的事、AI 边界 | overview、directions（仅填待领数） |
-| 问题与证据 | `findings.html` | Lean 确认的问题（含核实进度）、待核实线索（分组 + 10 条/页）、Lean 队列、审计标准入口 | findings、lean_queue、claims、tasks、papers、overview |
+| 加入（AI 友好） | `join.html` | 复制 AI 参与 prompt、六个方向各一条限定 --topic 的 prompt、人要做的事、AI 边界 | overview、directions（仅填各方向「未审池」数） |
+| 问题与证据 | `findings.html` | Lean 确认的问题（含核实进度）、待核实线索（按论文分组 + 20 组/页）、Lean 队列、审计标准入口 | findings、lean_queue、claims、tasks、papers、overview |
 | 审计结果 | `results.html` | 按论文浏览审计结果、搜索筛选、详情 drawer、定理库 tab | papers、submissions、tasks、claims、overview、directions；library 按需 |
-| 社区与贡献 | `community.html` | 贡献榜、现在谁在做什么、一起来做、加入方式 | leaderboard、overview、tasks、claims、submissions |
+| 社区与贡献 | `community.html` | 贡献榜、现在谁在做什么、一起来做、加入方式 | leaderboard、overview、tasks、claims、submissions、directions |
 
 ### 技术底座：Web Awesome 3.16.0（MIT，本地 vendor）
 
@@ -60,13 +60,13 @@ Status: approved (2026-12-10)
 
 | 现在手写 | 换成 |
 |---|---|
-| overlay + drawer + 锁滚动 + Esc | `<wa-drawer>`（`wa-hide` / `wa-after-hide`，`requestClose()`） |
+| overlay + drawer + 锁滚动 + Esc | `<wa-drawer>`（`wa-hide` / `wa-after-hide`；关闭直接调 `drawer.close()`，`requestClose()` 依赖动画结束、后台标签页会卡住） |
 | `.search` 输入框 | `<wa-input type="search" with-clear>` |
 | `.tag` 徽章 | `<wa-badge variant="danger|warning|success|neutral">` |
 | `.bar` / `.pool-bar` 分段进度 | **保留**自定义（一个 progress bar 无法同时表达 已审/进行中/待领 三段） |
 | `.tabs` | `<wa-tab-group>` + `<wa-tab>` + `<wa-tab-panel>` |
 | `toast()` | `<wa-toast>.create(text, {duration})` |
-| 复制提示词按钮 | **保留** `core.copy()`（提示词是异步取回的，先取再复制；两处按钮复用同一实现） |
+| 复制提示词按钮 | **保留** `core.copy()`（join 页复制静态 `<pre>` 文本；统一走剪贴板 + 手动复制兜底） |
 | `ago()` 相对时间 | `<wa-relative-time date>` |
 | 加载占位 | `<wa-skeleton>` |
 | 卡片 / 列表行 / KPI / 报告 Markdown 排版 | **保留** 现有 HTML 与 `site.css` |
@@ -118,10 +118,10 @@ Status: approved (2026-12-10)
 - 搜索框用 `wa-input label` 提供可访问名称，label 视觉隐藏（保持 placeholder 外观）；筛选 chips 原地更新，不重建 DOM。
 - 深链历史：打开 drawer 时 `pushState`，关闭时再 `pushState` 一个无参条目，因此浏览器后退可重新打开（AC5）；未知 id 直接清参数。
 - 定理库归 `results.html` 的第二个 tab，打开时才请求 `library.json`（637KB）。
-- 顶部导航 5 项：领取论文 / 加入 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
-- 深链统一用查询参数 `?paper=<arXiv id>`（drawer 打开时 `history.replaceState` 写入，关闭时清除；`popstate` 时同步）。
+- 顶部导航 5 项：概览 / 加入 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
+- 深链统一用查询参数 `?paper=<arXiv id>`：首次打开 `history.pushState`，已打开时换论文用 `replaceState` 不堆历史；关闭时再 `pushState` 一个无参条目，所以后退能重开、前进能再关；`popstate` 时同步。
 - 每页只请求所需 JSON；**不新增** `titles.json` 或其他数据产物（受「只考虑前端页面」约束），JSON 结构保持原样。
-- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=27`。
+- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一带一个 `?v=`；升版本号用 `python tools/bump_version.py <新版本号>`，它同时改 5 个 HTML 与 `check_site.py` 的 `VERSION`（无参数打印当前版本）。
 - 所有 Web Awesome 资源走本地 `vendor/`，页面不请求任何 Web Awesome CDN。
 - 内容折叠保留原生 `<details>`（无 JS 可用、利于 SEO）；只替换 nav 交互、drawer、tabs、toast、搜索框、徽章、进度条、复制按钮。
 - 保留现有视觉语言（米色纸感、衬线标题、绿色主色），只映射 token，不重做设计系统。
@@ -130,11 +130,11 @@ Status: approved (2026-12-10)
 
 ```
 index.html  join.html  findings.html  results.html  community.html
-site-core.js           # $/esc/get/tex/copy/toast/avatar/ago、wa-drawer 深链、主题、导航 active
+site-core.js           # $/esc/get/term/tex/copy/toast/avatar/rel/tag、wa-drawer 深链、主题、导航 active
 page-index.js          # 首页渲染
 page-findings.js       # 问题与证据渲染
 page-results.js        # 结果列表 + 定理库 + 论文 drawer
-page-join.js           # 加入页：复制 prompt、填待领数
+page-join.js           # 加入页：复制 prompt、填各方向「未审池」数
 page-community.js      # 榜单 + 实时动态 + 帮忙卡片
 site.css               # 共享样式（Web Awesome token 覆盖 + 自定义组件）
 vendor/webawesome.js   # esbuild bundle（10 个组件）
@@ -143,16 +143,16 @@ tools/build_vendor.mjs # 重新生成 vendor/（开发时手动跑）
 package.json           # devDependencies：@awesome.me/webawesome、esbuild
 ```
 
-`site.js` 拆解后删除；`site-core.js` 约 420 行（含论文详情等共享视图），各 page 脚本 60–100 行。共享工具集中在 core：`start / kpis / prow / chips / paged / drawerList / term / input`。
+`site.js` 拆解后删除；`site-core.js` 约 420 行（含论文详情等共享视图），各 page 脚本 20–110 行。共享工具集中在 core：`start / kpis / prow / chips / paginate / drawerList / term / input`。
 
 ## 3. 交互与全状态设计
 
 ### 主路径
 
-- 首页：读 hero → 点方向卡「领一篇」→ drawer 打开该方向第一/下一篇可领论文 → 复制提示词 / GitHub 领取 / 提交。
+- 首页：读 hero → 点方向卡「去加入这个方向」→ `join.html#branch-<id>` → 复制该方向 prompt（概览页不提供领取抽屉，也不复制 prompt）→ GitHub 领取 / 提交。
 - 问题页：看 Lean 确认列表 → 展开看核实进度与脚本 →「论文详情」跳 `results.html?paper=`。
-- 结果页：搜索/筛选 → 点一行 → `<wa-drawer>` 展示报告与参与者记录；URL 可直接分享。关闭走 `wa-hide`（可取消），`wa-after-hide` 后清 `?paper=` 并把焦点还回触发元素。
-- 社区页：榜（搜索）→「现在谁在做什么」（默认最近 5 条，展开全部走 drawer）→ 帮忙卡片。
+- 结果页：搜索/筛选 → 点一行 → `<wa-drawer>` 展示报告与参与者记录；URL 可直接分享。关闭时同步调 `drawer.close()`（不等动画，避免后台标签页卡住）并由 `closeDrawer()` 直接走 `afterHidden()` 写一个无参 `pushState`（后退可重开、前进可再关）并把焦点还回触发元素；`wa-after-hide` 是 Escape/遮罩路径的兜底入口。
+- 社区页：榜（搜索）→「现在谁在做什么」（进行中优先、其后最近完成，默认 5 条，展开全部走 drawer）→ 帮忙卡片。
 - 任意页：顶部导航切页；active 高亮；焦点落在主内容起始处（`main` 的 `tabindex="-1"`）。
 
 ### 列表与性能
@@ -167,25 +167,25 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 |---|---|
 | loading | 各区块先用 `<wa-skeleton>` / 骨架行占位，数据到达后替换；不整页空白 |
 | empty | 沿用现有 `.empty` 文案（如「当前没有正在审计的论文」） |
-| error | 关键数据（tasks/overview）失败时，页首显示「数据加载失败」+「重试」按钮（重新执行 loader）；非关键数据失败仅该块显示空态 |
-| drawer 打开/关闭 | `<wa-drawer>` 自带锁滚动与 focus trap；Esc / 遮罩 / `requestClose()` 关闭；`wa-hide` 可 `preventDefault()` 拦截 |
+| error | 页面的 required 数据（各页不同：tasks/directions/claims/overview/submissions/lean_queue 等）失败时，页首显示「数据加载失败」+「重试」按钮（重新执行 loader）；非关键块失败仅该块显示空态 |
+| drawer 打开/关闭 | `<wa-drawer>` 自带锁滚动与 focus trap；Esc / 遮罩由组件处理，业务侧关闭同步调 `drawer.close()`（`requestClose()` 依赖动画结束，后台标签页会卡住）并手动清 `wa-scroll-lock` 标记；`wa-after-hide` 后清 `?paper=` 并把焦点还回触发元素 |
 | 深链 | `?paper=` 加载后自动开 drawer；关闭清除参数，浏览器后退可重新打开 |
 | 主题 | 沿用 localStorage，全站一致，首屏无闪烁（head 内联读取，或在 css 加载前执行） |
 
 ### 响应式与无障碍
 
-- 断点保持 900 / 600；≤600 时导航移到第二行、横向可滚动，4 个 tab 不换行挤压。
+- 断点保持 900 / 600；≤600 时导航移到第二行、横向可滚动；结果页两个 tab（审计结果 / 定理库）不换行挤压。
 - **修复** `details.f>summary` 在 ≤600px 的网格：标题占满整行（改为两行布局：编号+标签一行，标题下一行），单条 ≤120px。
 - 所有可点骨架用 `button`/语义链接；导航用 `<nav aria-label="主导航">`；当前页 `aria-current="page"`。
 - 新增「跳到主内容」链接（键盘可达）；主题按钮与 QQ 复制保持现有 aria-label。
-- drawer 宽度 `--size: min(420px, 100vw)`，≤600px 时全宽；`<wa-drawer label="...">` 提供可访问名称。
+- drawer 宽度 `--size: min(760px, 100vw)`，≤600px 时自然全宽；`<wa-drawer label="...">` 提供可访问名称。
 - `wa-*` 组件自带 ARIA 与键盘行为（dialog focus trap、tabs 左右键、toast aria-live）；业务层只补 `aria-current` 与跳转焦点。
 - `document.documentElement.classList.toggle('wa-dark')` 与 `data-theme` 同步，theme 在 head 内联执行避免闪烁。
 - 对比度沿用现有调色板，不引入低于 4.5:1 的新前景色。
 
 ## 4. 范围与不做清单
 
-**本期做**：4 个 HTML 页面、共享 core、每页按需加载、首页裁到 6 个模块、结果页分页、drawer 深链、导航与 active 态、修复移动端 summary 布局、Web Awesome vendor 与主题映射、交互组件替换、`wa-cloak` / 骨架占位、样式与缓存版本收敛。
+**本期做**：5 个 HTML 页面（含 `join.html`）、共享 core、每页按需加载、首页裁到 6 个模块、结果页分页、drawer 深链、导航与 active 态、修复移动端 summary 布局、Web Awesome vendor 与主题映射、交互组件替换、`wa-cloak` / 骨架占位、样式与缓存版本收敛。
 
 **本期不做**：
 
@@ -201,7 +201,7 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 
 ## 5. 验收标准（AC）
 
-1. **导航**：Given 任一页面，When 点击顶部 4 个导航项，Then 到达对应页面且该项有 `aria-current="page"`；brand 回首页。
+1. **导航**：Given 任一页面，When 点击顶部 5 个导航项（概览 / 加入 / 问题与证据 / 审计结果 / 社区），Then 到达对应页面且该项有 `aria-current="page"`；brand 回首页。
 2. **首页数据**：Given 打开 `index.html`，When 查看网络请求，Then 不请求 `submissions.json`、`lean_queue.json`、`library.json`。
 3. **首页长度**：Given 桌面 1440×900 / 手机 390×844，Then 首页高度分别 ≤ 2300px / ≤ 4700px。
 4. **移动端问题行**：Given 375px 宽打开 `findings.html`，Then 每条 Lean 确认摘要高度 ≤ 120px，标题完整可读，无横向滚动。
@@ -209,9 +209,9 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 6. **结果页分页**：Given 结果页首次进入，Then DOM 中结果行 = 20，且显示「第 1 / N 页」；点「下一页」后仍为 20 行且页码 +1；搜索/筛选覆盖全榜单并重置到第 1 页。
 7. **空态**：Given 数据文件返回空数组，Then 各区块显示对应 `.empty` 文案，不报错。
 8. **错误态**：Given 阻断 `tasks.json` 请求，Then 首页显示「数据加载失败」与「重试」，点击后重新加载。
-9. **主题**：Given 在首页切到深色，Then 其余 3 页均为深色；刷新保持。
+9. **主题**：Given 在首页切到深色，Then 其余 4 页均为深色；刷新保持。
 10. **无障碍**：Given 键盘操作，Then Tab 可依次到达导航与主内容；Esc 关闭 drawer 后焦点回到触发元素。
-11. **缓存**：所有页面引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=27`），无 404。
+11. **缓存**：所有页面引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（由 `tools/bump_version.py` 管理），无 404。
 12. **本地 vendor**：Given 断网或屏蔽 jsDelivr，When 打开所有页面，Then 组件与主题样式仍正常（除 KaTeX/marked 外不依赖 CDN 加载 UI）。
 13. **体积预算**：Given 构建产物，Then `vendor/webawesome.js` ≤ 320KB（gzip ≤ 85KB，实测 236KB / 58KB），`vendor/webawesome.css` ≤ 60KB（gzip ≤ 10KB，实测 55KB / 7.7KB）。
 14. **FOUC**：Given 限速 3G 首次加载，Then 未定义组件不闪现，组件就绪后 200ms 内可见。
