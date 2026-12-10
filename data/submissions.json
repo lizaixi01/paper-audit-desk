@@ -18127,5 +18127,81 @@
   ],
   "waiting": [],
   "points": 6
+ },
+ {
+  "paper": "2002.03293",
+  "user": "ff66ccff",
+  "issue": 883,
+  "at": "2026-12-10T08:04:42Z",
+  "status": "needs_check",
+  "summary": "8 claims: pass 5 / fail 3 (all 笔误）. F*/G* displayed constant misses a tau factor (printed-true=(tau-1)*mass, tau=1 calibration agrees); the eps-approximation definition's right-hand side misses tau on the second KL (printed RHS - f(Xhat) = -(tau-1)*KL(col||b), zero in tau=1 and col=b calibrations); synthetic caption eta endpoints 3.7e-2/3.7e-6 do not match eta=eps/U from the printed definitions (2.5916e-2/2.5916e-6 at eps=1/1e-4, with the caption's relative-error calibration from 17.28 correct).",
+  "n": 8,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Conjugate formulas F*(u), G*(v) (lines 107-108)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Fstar/Gstar printed constant is sum(A) not tau*sum(A): printed-true=(tau-1)*alpha (8.0 at tau=5,alpha=2); corrected tau*alpha matches true max in all cases",
+    "agrees": true
+   },
+   {
+    "label": "Definition def:approx eps-approximation right-hand side (lines 92-98)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Definition RHS second KL lacks tau: printed_RHS_no_eps - f(Xhat) = -(tau-1)*KL(col||B), nonzero in generic tau=5/2 cases, zero only in tau=1 and col=B calibrations",
+    "agrees": true
+   },
+   {
+    "label": "Sinkhorn updates and gradient equations (lines 157-168, Algorithm lines 178/181)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Sinkhorn printed updates satisfy gradient equations (resid<1e-30) and strictly minimise dual h over the updated block in all cases",
+    "agrees": true
+   },
+   {
+    "label": "Lemma optimal_solution + Lemma sup_norm + Corollary solution_sum_bound(a) (lines 248-250, 274-278, 437)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass optimal_solution equations (resid<1e-25), sup_norm<=tau*R, and Corollary(a) x* bound all hold in Decimal converged cases",
+    "agrees": true
+   },
+   {
+    "label": "Lemma kth_inequality (a)(b) (lines 266-267)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma kth_inequality (a) and (b) hold for all k=0..60 in all Decimal cases (max excess <=1e-25)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem bound_optimal_solution Delta_{k+1}<=Lambda_k (lines 190-200) and ratio threshold (line 716)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem bound Delta_{k+1}<=Lambda_k for k=0..80 all cases, and eta=0.5,tau=5 ratios >=1.1 for even k=2..100",
+    "agrees": true
+   },
+   {
+    "label": "Lemma key_equation scaling identity and key equations (lines 374-386, 392-430)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass scaling identities for g (printed) and f (same-way) hold to <1e-30, and converged key equation residual <1e-25 in all cases",
+    "agrees": true
+   },
+   {
+    "label": "Synthetic-data caption eta endpoints (lines 669,674; eta=eps/U lines 150,206)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail synthetic caption eta endpoints inconsistent with printed eta=eps/U definitions (computed 2.5916e-2 and 2.5916e-6 vs printed 3.7e-2/3.7e-6); relative-error calibration from 17.28 is correct",
+    "agrees": true
+   }
+  ],
+  "confirmed": [],
+  "waiting": [
+   "Conjugate formulas F*(u), G*(v) (lines 107-108)",
+   "Definition def:approx eps-approximation right-hand side (lines 92-98)",
+   "Synthetic-data caption eta endpoints (lines 669,674; eta=eps/U lines 150,206)"
+  ],
+  "points": 1
  }
 ]
