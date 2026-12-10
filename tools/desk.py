@@ -114,6 +114,7 @@ CLAIM = re.compile(r'^A\d+\.claim_\d+$')
 FORM = re.compile(r'^A\d+$')
 BOT = 'github-actions[bot]'
 RESULT = re.compile(r'<!-- desk-result (\{.*?\}) -->', re.S)
+BODY_SEP = '\n\n---\n\n**审计台机器人**：'   # 和 .github/actions/commit-and-reply 追加到正文的分隔一致
 EXIT = {'ok': 0, 'fail': 1, 'rejected': 1, 'fault': 2, 'pending': 3, 'unknown': 4}
 
 
@@ -150,8 +151,35 @@ def issue_number(ref):
     return int(m.group(1))
 
 
+def body_result(n):
+    """成功的结论不发评论（免得发邮件），机器人把它追加在 issue 正文末尾。
+    只在正文最后一次是机器人改的时候才信，取最后一个 desk-result（机器人追加在最末尾）。"""
+    owner, name = REPO.split('/')
+    query = ('query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r)'
+             '{issue(number:$n){body url editor{login}}}}')
+    out = subprocess.run(['gh', 'api', 'graphql', '-f', f'query={query}', '-F', f'o={owner}', '-F', f'r={name}',
+                          '-F', f'n={n}'], capture_output=True, text=True)
+    if out.returncode:
+        return None
+    try:
+        it = json.loads(out.stdout)['data']['repository']['issue'] or {}
+    except (ValueError, KeyError, TypeError):
+        return None
+    if ((it.get('editor') or {}).get('login') or '') not in (BOT, BOT.removesuffix('[bot]')):
+        return None
+    body = it.get('body') or ''
+    if BODY_SEP not in body:
+        return None
+    # 只看机器人最后追加的那一段：前面是提交者写的，里面的标记不算
+    tail = body.rsplit(BODY_SEP, 1)[1]
+    m = RESULT.search(tail)
+    if not m:
+        return None
+    return dict(json.loads(m.group(1)), issue=n, url=it.get('url'), text=RESULT.sub('', tail).strip())
+
+
 def result(n):
-    """机器人对 issue n 的结论（最后一条带 desk-result 的机器人评论）；还没回复就是 pending。"""
+    """机器人对 issue n 的结论：出错、被拒在机器人评论里，成功的在 issue 正文末尾；都没有就是 pending。"""
     out = subprocess.run(['gh', 'api', '--paginate', f'repos/{REPO}/issues/{n}/comments'], capture_output=True, text=True)
     if out.returncode:
         sys.exit(out.stderr.strip() or 'gh 失败：先运行 gh auth login')
@@ -167,6 +195,9 @@ def result(n):
                          text=RESULT.sub('', c['body']).strip())
     if found:
         return found
+    quiet = body_result(n)
+    if quiet:
+        return quiet
     if last:   # 旧 issue 或别的流程的回复，没有 JSON：原样给出，让人或 Agent 自己读
         return dict(status='unknown', issue=n, url=last.get('html_url'), text=(last.get('body') or '').strip())
     return dict(status='pending', issue=n)
