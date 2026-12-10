@@ -6,10 +6,9 @@
 
   python3 tools/add_screened.py todo <screened.jsonl> [--judged judgements.jsonl] [--out todo.jsonl] [--limit 2000]
       列出还没判断过的论文（title、primary、abstract），优先图论组合、编码、序列、数论，同方向按引用数从高到低。
-      旧式编号（如 math/0207208）审计台领不了，不列出。
 
   python3 tools/add_screened.py add <screened.jsonl> <judgements.jsonl> [--limit 500] [--mathlib 目录] [--pr]
-      逐篇核对：在 screened.jsonl 里且通过了筛选；是新式 arXiv 编号；不在审计台已有的论文里；判断为 formalisable；
+      逐篇核对：在 screened.jsonl 里且通过了筛选；不在审计台已有的论文里；判断为 formalisable；
       mathlib 里列的名字 1–20 个，且每个都能在本地 Mathlib 源码里找到（一个找不到就整篇不收）。
       通过的按引用数从高到低取前 --limit 篇，写进 data/tasks.json，重算 overview / directions 的计数，
       明细写到 judgements.jsonl 旁边的 add_report.json。
@@ -29,7 +28,6 @@ PRIORITY = ['graph', 'code', 'seq', 'nt', 'alg', 'other']   # Mathlib 覆盖从�
 TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?₀-₉]*(?:\.[A-Za-z_][A-Za-z0-9_'!?₀-₉]*)*")
 DECL = re.compile(r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|partial|unsafe)\s+)*'
                   r'(?:def|abbrev|structure|class|inductive|theorem|lemma|instance|opaque|axiom)\s+([^\s:({\[]+)')
-NEW_ID = re.compile(r'\d{4}\.\d{4,5}')   # 审计台的领取、提交只认新式编号；math/0207208 这类旧编号不收
 NS = re.compile(r'^\s*(namespace|end)\s+([^\s]+)\s*$')
 
 
@@ -80,8 +78,7 @@ def todo(a):
     rows, _ = read_jsonl(a.screened)
     judged = {screen.base(j.get('arxiv', '')) for j in read_jsonl(a.judged)[0]} if a.judged and Path(a.judged).exists() else set()
     have = existing()
-    keep = [r for r in rows if r['screen']['keep'] and NEW_ID.fullmatch(r['arxiv'])
-            and r['arxiv'] not in judged and r['arxiv'] not in have]
+    keep = [r for r in rows if r['screen']['keep'] and r['arxiv'] not in judged and r['arxiv'] not in have]
     keep.sort(key=lambda r: (PRIORITY.index(r['screen']['topic']) if r['screen']['topic'] in PRIORITY else 9,
                              -(r.get('citations') or 0)))
     with open(a.out, 'w', encoding='utf-8') as f:
@@ -100,8 +97,6 @@ def check(j, screened, have, names):
         return False, '不在筛选结果里'
     if not r['screen']['keep']:
         return False, '没通过第一道筛选'
-    if not NEW_ID.fullmatch(pid):
-        return False, '旧式 arXiv 编号'
     if pid in have:
         return False, '审计台已有'
     if j.get('formalisable') is not True:

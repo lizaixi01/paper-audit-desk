@@ -29,6 +29,11 @@ def base(i):
     return re.sub(r'v\d+$', '', i.strip())
 
 
+def dm_id(path):
+    """DeepMind 目录名 → arXiv 编号：旧编号的斜杠在目录名里是短横线（math-0612500、hep-th-9212084）。"""
+    return re.sub(r'^([a-z-]+)-(\d{7})$', r'\1/\2', path)
+
+
 def pool():
     s = set()
     for name in ('tasks.json', 'papers.json'):
@@ -53,14 +58,14 @@ def deepmind():
         r = gh_json(f'orgs/google-deepmind/repos?per_page=100&page={page}')
         if not r:
             break
-        repos += [x['name'] for x in r if x['name'].startswith('formal-papers-') and re.search(r'-(20\d\d)$', x['name'])]
+        repos += [x['name'] for x in r if x['name'].startswith('formal-papers-') and re.search(r'-(20\d\d|1990s)$', x['name'])]
         page += 1
     ids = set()
     for name in repos:
         top = gh_json(f'repos/google-deepmind/{name}/git/trees/HEAD')  # 只取 arxiv/ 这一层，不递归
         sha = next((x['sha'] for x in top.get('tree', []) if x['path'] == 'arxiv'), None)
         if sha:
-            ids |= {x['path'] for x in gh_json(f'repos/google-deepmind/{name}/git/trees/{sha}').get('tree', [])}
+            ids |= {dm_id(x['path']) for x in gh_json(f'repos/google-deepmind/{name}/git/trees/{sha}').get('tree', [])}
         print(f'  {name}: 累计 {len(ids)} 篇', file=sys.stderr)
     return ids
 

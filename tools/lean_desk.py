@@ -32,7 +32,7 @@ CHECKLIST = {
 }
 CLAIM = r'A(\d+)\.(claim_\d+)'
 TITLES = [
-    ('formalise', re.compile(r'^formalise\s+(\d{4}\.\d{4,5})')),
+    ('formalise', re.compile(rf'^formalise\s+({ci.ARXIV_ID})(?:v\d+)?\b')),
     ('review', re.compile(r'^review\s+A(\d+)\s*$')),
     ('prove', re.compile(rf'^prove\s+{CLAIM}\s*$')),
     ('refute', re.compile(rf'^refute\s+{CLAIM}\s*$')),
@@ -54,7 +54,7 @@ def parse_title(title):
     for kind, pattern in TITLES:
         m = pattern.match(title.strip())
         if m:
-            return kind, m.groups()
+            return kind, ((ci.norm_id(m.group(1)),) if kind == 'formalise' else m.groups())
     return None, ()
 
 

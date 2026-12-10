@@ -75,11 +75,10 @@ class AddScreened(unittest.TestCase):
         self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
         self.assertEqual(ci.load('directions.json', [])[0]['open'], 2)
         s = json.loads((self.root / 'add_report.json').read_text(encoding='utf-8'))['summary']
-        self.assertEqual((s['passed'], s['added'], s['left_for_next_batch']), (2, 1, 1))
+        self.assertEqual((s['passed'], s['added'], s['left_for_next_batch']), (3, 1, 2))   # 旧编号 math/0207208 也收
         r = s['reasons']
         self.assertEqual((r['Mathlib 里查不到'], r['没通过第一道筛选'], r['审计台已有'], r['判断为写不出'],
-                          r['不在筛选结果里'], r['重复'], r['mathlib 字段不合格'], r['不是 JSON'], r['旧式 arXiv 编号']),
-                         (1, 1, 1, 1, 1, 1, 1, 1, 1))
+                          r['不在筛选结果里'], r['重复'], r['mathlib 字段不合格'], r['不是 JSON']), (1, 1, 1, 1, 1, 1, 1, 1))
 
     def test_todo_priority_and_skips_judged(self):
         sc = self.jsonl('screened.jsonl', [row('2101.00001', topic='nt', cites=999), row('2101.00002', cites=1),
@@ -89,7 +88,7 @@ class AddScreened(unittest.TestCase):
         out = self.root / 'todo.jsonl'
         add_screened.todo(SimpleNamespace(screened=sc, judged=jd, out=str(out), limit=10))
         got = [json.loads(l) for l in out.read_text(encoding='utf-8').splitlines()]
-        self.assertEqual([g['arxiv'] for g in got], ['2101.00002', '2101.00001'])   # 图论优先于数论；判断过的、已有的不再列
+        self.assertEqual([g['arxiv'] for g in got], ['math/0207208', '2101.00002', '2101.00001'])   # 图论优先于数论；判断过的、已有的不再列
         self.assertEqual(set(got[0]), {'arxiv', 'title', 'primary', 'abstract'})
 
 

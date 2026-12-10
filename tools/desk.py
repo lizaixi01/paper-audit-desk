@@ -100,7 +100,7 @@ def tasks(argv):
         tag = '跳过' if t.get('skip_reports') else '线索' if (c or {}).get('leads') else '复核' if c else '    '
         cites = t.get('citations') or 0
         bounty = '赏金×3' if cites >= 100 else '赏金×2' if cites >= 50 else ''
-        print(f"{t['id']:12} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
+        print(f"{t['id']:15} {tag} {bounty:6} 引用{cites:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
 
 
 def todo(argv, user=None):
@@ -275,6 +275,11 @@ def submit(title, body, files, wait):
         sys.exit(status(url, wait=True))
 
 
+def fname(pid):
+    """编号做文件名：旧编号 math/0207208 的斜杠换成短横线。"""
+    return pid.replace('/', '-')
+
+
 def read_arg(x):
     """参数是存在的文件就读文件，否则当作文字本身。"""
     return Path(x).read_text(encoding='utf-8') if Path(x).is_file() else x
@@ -391,12 +396,12 @@ def main():
         if not json.loads(meta).get('claims'):   # 全部跳过：只交 JSON
             need(len(a) == 3, '全部跳过（claims 为空）时不要带 Lean 文件')
             body = f'Lean 形式化（全部跳过）：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n'
-            submit(f'formalise {pid}', body, [(f'{pid}.json', meta)], wait)
+            submit(f'formalise {pid}', body, [(f'{fname(pid)}.json', meta)], wait)
         else:
             need(len(a) == 4, 'formalise <arXiv 编号> <meta.json> <claims.lean>')
             lean = Path(a[3]).read_text(encoding='utf-8')
             body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
-            submit(f'formalise {pid}', body, [(f'{pid}.json', meta), (f'{pid}.lean', lean)], wait)
+            submit(f'formalise {pid}', body, [(f'{fname(pid)}.json', meta), (f'{fname(pid)}.lean', lean)], wait)
     elif a[0] == 'review':
         need(len(a) == 3 and FORM.match(a[1]), 'review A<n> <review.json>')
         text = Path(a[2]).read_text(encoding='utf-8')
@@ -431,7 +436,7 @@ def main():
         body = f'审计结果：https://arxiv.org/abs/{pid}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
         if len(body) > 60000:
             # issue 正文上限 65536 字：放进自己的 Gist（不公开列出），正文只留链接，机器人会去取
-            out = subprocess.run(['gh', 'gist', 'create', '--filename', f'{pid}.json', path], capture_output=True, text=True)
+            out = subprocess.run(['gh', 'gist', 'create', '--filename', f'{fname(pid)}.json', path], capture_output=True, text=True)
             if out.returncode:
                 sys.exit(f'结果太大，自动放进 Gist 失败：{out.stderr.strip()}。'
                          f'也可以在网页上开 submit {pid} 的 issue，把 {path} 拖进正文作附件')
