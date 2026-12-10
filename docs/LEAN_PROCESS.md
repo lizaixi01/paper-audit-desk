@@ -1,77 +1,151 @@
-# 审计台的 Lean 流程（设计稿，待负责人确认）
+# 审计台的 Lean 流程
 
-照[哥德巴赫台](https://github.com/CGandGameEngineLearner/goldbach-proofs)的规范流程改：**先把论文的结论写成 Lean 命题并审核冻结，再收 Lean 证明或证伪，由 CI 自动判定**。参与者交的是 Lean，不再是 Python。
+参与者交的是 Lean，不是 Python。先把论文的结论写成 Lean 命题，审核后冻结。之后任何人都可以交 Lean 证明或证伪，由 CI 判定，不靠人看。
+
+**「Lean 确认」（L2，[审计标准](../AUDIT_STANDARD.md)第 2 节）的条件：**
+
+1. 命题已经冻结；
+2. 它的否定被 Lean 证明了；
+3. 另一个人独立写了同一条结论的形式化，并且两版被 Lean 证明等价。
+
+4. 维护者补齐审计标准 L2 的其余两项：另用 Python 独立重算反例，核对 arXiv 最新版和勘误。做完后在证伪 issue 下评论 `/checked`。
+
+第 3 条就是 **Lean 交叉复核**，取代原来的 Python 交叉一致。两个人独立读同一篇论文，各自写成 Lean，再由内核判定两版说的是同一件事。如果两人读错，只有读错的方式一样才会漏过。只有一个人审，单人审漏掉的问题就多：DeepMind 的 Formal Conjectures 至今已收到 262 份「形式化写错了」报告。
+
+流程是这三家做法的组合：
+
+- [哥德巴赫台](https://github.com/CGandGameEngineLearner/goldbach-proofs)：冻结命题、CI 判定、文本守卫、隔离沙箱、公理白名单；
+- [DeepMind Formal Conjectures](https://github.com/google-deepmind/formal-conjectures)：审核清单、形式化错误报告、改错出新版本；
+- [DeepMind Formal Papers](https://github.com/google-deepmind/formal-papers)：记录 arXiv 版本、公理清单由机器从编译结果读、前提能被满足。
+
+三家都没有做「两人独立形式化 + 内核判定等价」，这一步是我们加的。
 
 ## 版本
 
-- Lean `v4.36.0`（2026-11 发布，目前最新正式版），Mathlib 固定在提交 `fc4f59e5`（官方 v4.36.0 升级提交），和哥德巴赫台完全一致，参与者可以共用一套环境和缓存。
-- 版本写在 `lean/lean-toolchain`、`lean/lakefile.toml`、`lean/lake-manifest.json`，三者必须和仓库里的一致。**不要运行 `lake update`**。
-- 升级：整批进行。已冻结的命题和已通过的证明在新版本上重新编译，编不过的证明交给原作者或 AI 修（只改证明，不改命题）；命题本身编不过的，按「更正」处理（换新编号，旧的关闭并指向新的）。每次升级留记录。
+- Lean `v4.36.0`，Mathlib `fc4f59e5`（v4.36.0）。和哥德巴赫台、DeepMind Formal Papers、AI4math 一致，环境和缓存可以共用。
+- 版本写在 `lean/lean-toolchain`、`lean/lakefile.toml`、`lean/lake-manifest.json`。不要运行 `lake update`。
+- 升级时整批进行：已冻结的命题和已通过的证明在新版本上重新编译。证明编不过就只修证明；命题编不过就按「改错」处理。
 
-## 第一段：形式化与冻结
+## 第一段：形式化
 
-1. **领论文**：`claim <arXiv 编号>`（现有机制，24 小时，每人最多 3 篇）。
-2. **交形式化**：开 issue，标题 `formalise <arXiv 编号>`，正文两块：
-   - ```` ```json ````：`{"version": "v2", "claims": [{"name": "claim_1", "label": "Theorem 2.1", "original": "<原文，可含 LaTeX>", "plain": "<中文白话>", "assumptions": ["<论文默认但没写出的条件及出处>"]}, ...]}`
-   - ```` ```lean ````：一个文件，开头只能 `import Mathlib…`，每条结论一个 `def claim_k : Prop := …`，可以有辅助定义。**不写证明**。
-   - 覆盖论文的全部结论；写不出的列进 `skipped` 并说明原因（同 AI4math 的体检规则）。
-3. **CI 自动检查**（不信任提交内容，见下文「安全」）：
-   - 文本守卫通过；每个 `claim_k` 存在、类型是 `Prop`、不含 `sorry` 和额外公理（读编译结果，不读文本）；
-   - `autoImplicit false`；`H → A ↔ B` 这类歧义写法要求加括号；
-   - 非空性扫描：数值上下界互相矛盾的前提直接拒（哥德巴赫台写了这个检查但没接进 CI，我们接上）。
-   - 通过后机器人把文件存成 `lean/Audit/A<issue 号>.lean`（命名空间 `Audit.A<issue 号>`），命题进入 `data/statements.json`，状态「待审核」。
-4. **审核**：**另一个人**开 issue `review A<issue 号>`，逐条给 `ok` 或指出问题。审核要按清单逐项写明（哥德巴赫台没有书面清单，我们补上）：
-   - Lean 命题和原文、白话三者一致：量词、范围、假设、结论；
-   - 论文的全局约定、记号、默认条件都带上了；
-   - 定义没有读错（下标、归一化、符号指什么）；
-   - 没有因为前提矛盾而空洞成立。
-   一条 `ok` 即**冻结**；被指出问题的条目关闭，形式化者可以重新提交（新编号）。审核人不能是形式化者本人。
-5. **冻结后永不修改**：发现冻结命题写错了，只能「更正」——提交新的形式化（新编号），旧条目关闭并指向新的，历史保留。
+开 issue，标题 `formalise <arXiv 编号>`。正文两块：
 
-## 第二段：证明或证伪
+- ```` ```json ````：
 
-1. 冻结的命题都作为任务公开在网站上，任何人都可以做，**最先通过的那份算数**（不需要领取）。
-2. 开 issue，标题 `prove A123.claim_2` 或 `refute A123.claim_2`，正文一个 ```` ```lean ```` 文件，里面有 `theorem solution : Audit.A123.claim_2`（证伪则是 `¬ Audit.A123.claim_2`）。
-3. CI 判定：
-   - 文本守卫（同上）；
-   - 目标命题从**主分支已冻结的文件**读，不从提交里读；
-   - 内核核对 `solution` 的类型就是目标命题；
-   - 读编译结果里的公理，只许 `propext`、`Classical.choice`、`Quot.sound`；
-   - 超时或机器故障记为「检查出错」，不算失败、不扣分。
-4. 结果：
-   - **证伪通过 = Lean 确认（L2）**，自动进展示厅，显示「Lean 证伪 ✓、命题已审核 ✓、版本 vN」；之后仍要 L3 人工核实、L4 联系作者。
-   - 证明通过 = 这条结论成立，记录在案。
-   - 通过的 Lean 文件存进 `lean/Proofs/`，以后可以被引用。
+  ```json
+  {"version": "v2",
+   "claims": [{"name": "claim_1", "label": "Theorem 2.1", "original": "<原文，可含 LaTeX>", "plain": "<中文白话>"}],
+   "skipped": [{"label": "Theorem 5", "why": "要用 Mathlib 没有的 Sobolev 空间"}]}
+  ```
 
-## 安全（只用 GitHub Actions，不用自己的服务器）
+  `version` 是形式化依据的 arXiv 版本，用最新版。
+- ```` ```lean ````：一个文件，开头只能 `import Mathlib…`。每条结论写一个 `def claim_k : Prop := …`，可以有辅助定义，**不写证明**。机器人会把它包进命名空间 `Audit.A<issue 号>`，并加上 `autoImplicit false`。
 
-照哥德巴赫台 Actions 版本的做法，去掉 Jenkins、Docker、私密提交这些重的部分：
+JSON 超过 6.5 万字时，可以放进 `.json` 附件或自己的 Gist；Lean 文件同理，放进 `.lean` 附件或 Gist。
 
-- 编译不可信代码的 job：**没有任何写权限、拿不到 token**；以单独的系统用户运行、断网、空环境变量、限内存和时间（哥德巴赫台的 `lake-locked.sh` 做法）；检查器从可信的主分支取，编译前后核对哈希。裁决由另一个有写权限、不跑提交代码的 job 记录。
-- 文本守卫（第一道过滤，挡不全，后面靠沙箱）：**暂时禁止额外公理、`sorry`/`admit`、`native_decide`/`bv_decide`、`opaque`/`unsafe`/`partial`、元编程（`elab`/`macro`/`syntax`/`run_tac` 等）、除 `@[simp]` 外的属性、除上限类之外的 `set_option`、`notation`、`_root_`、双引号**，列表照搬哥德巴赫台。以后有更好的办法再放开。
-- 一个提交只有一个 Lean 文件，最大 2 MiB，`import` 只许 Mathlib 和本台已冻结/已通过的模块。
-- 成本：每次检查约 7 分钟（2 核 8 GB 的标准机器，要加 swap）；Mathlib 编译缓存按版本存在 Actions 缓存里。公开仓库的 Actions 免费。
+CI 检查以下几点：
 
-## 计分（草案）
+- 文本守卫通过；
+- 编译通过；
+- 每个 `claim_k` 的类型是 `Prop`；
+- 用到的公理只有 `propext`、`Classical.choice`、`Quot.sound`。公理清单从编译结果读（`#print axioms`），不读文本。
+
+通过后文件存为 `lean/Audit/A<issue 号>.lean`，每条命题的状态是「待审核」。
+
+**同一篇论文欢迎多人独立形式化**：每份形式化有自己的编号，彼此独立。独立的第二版是 Lean 确认的必要条件。
+
+## 第二段：审核与冻结
+
+**另一个人**开 issue，标题 `review A<n>`，正文 ```` ```json ````：
+
+```json
+{"claims": {"claim_1": {"verdict": "ok", "checklist": {"quantifiers": true, "bounds": true, "hypotheses": true,
+  "conventions": true, "definitions": true, "satisfiable": true, "junk_values": true}, "note": "…"},
+            "claim_2": {"verdict": "problem", "note": "原文要求 n ≥ 3，形式化漏了"}}}
+```
+
+审核清单改编自 DeepMind Formal Conjectures 的 `STATEMENTS.md`。判 `ok` 必须**七项全勾**：
+
+| 项 | 要核对的 |
+|---|---|
+| quantifiers | 量词的顺序和范围与原文一致 |
+| bounds | 严格 / 非严格不等号、边界与原文一致 |
+| hypotheses | 假设齐全，蕴含方向没有反 |
+| conventions | 论文的全局约定、记号、默认条件都带上了 |
+| definitions | 定义没有读错（下标、归一化、符号指什么） |
+| satisfiable | 前提能被满足，命题不是空洞成立 |
+| junk_values | 没有落进除以 0、自然数减法、`sInf ∅` 之类的默认值陷阱 |
+
+- 一份 `ok` 就**冻结**。冻结之前有人判 `problem`，状态就是「有争议」，不能证明也不能证伪。形式化者可以改好后重新 `formalise`，新的一份有新编号。
+- 不能审核自己的形式化。
+- 冻结后永不修改。
+
+## 第三段：证明、证伪、等价
+
+| issue 标题 | 正文里的 `theorem solution` 的类型 |
+|---|---|
+| `prove A<n>.claim_k` | `Audit.A<n>.claim_k` |
+| `refute A<n>.claim_k` | `¬ Audit.A<n>.claim_k` |
+| `equiv A<n>.claim_k A<m>.claim_j` | `Audit.A<n>.claim_k ↔ Audit.A<m>.claim_j` |
+
+正文是一个 ```` ```lean ```` 文件，开头 `import Mathlib`。要用到的 `Audit.A<n>` 模块由机器人自动 import。
+
+CI 判定：
+
+- 目标命题从**主分支上已提交的** `lean/Audit/A<n>.lean` 读，不从提交里读；
+- 内核核对 `solution` 的类型就是目标（`example : <目标> := solution`）；
+- 公理清单从编译结果读，只许三个标准公理；
+- 超时或机器故障记为「检查出错」，不算失败、不扣分，可以重交。
+
+各类提交的条件：
+
+- 证明、证伪：只对**已冻结**的命题；同一条命题**最先通过的那份算数**，不需要领取。
+- 等价：两条命题必须来自同一篇论文、两份不同的形式化。等价可以在冻结之前证。两份形式化出自两个不同的人，才算独立。
+
+通过的文件存为 `lean/Sub/S<issue 号>.lean`。
+
+## 形式化写错了怎么办
+
+开 issue，标题 `misformal A<n>.claim_k`，写清楚哪里和原文不一致，最好附一个很短的 Lean 证明，说明命题变空洞或变义了。这照搬 DeepMind 的 misformalization 报告。
+
+维护者核实后在该 issue 下评论 `/retire`，这条命题就作废：
+
+- 基于它的证明和证伪不再计分，也不再算作论文的问题；
+- 报告人得「更正」分；
+- 正确的形式化重新 `formalise`，有新编号。
+
+旧条目保留，不删也不改，和 DeepMind 的改错出新版本是同一个原则。
+
+证伪通过后，维护者可以评论 `/misprint`（笔误，论文本意成立）或 `/substantive`（实质性问题，默认），给问题定性。
+
+## 安全（只用 GitHub Actions）
+
+工作流是 `.github/workflows/lean.yml`。
+
+- **编译的 job 拿不到权限**：没有写权限，拿不到 token。Lean 以单独的系统用户 `outsider` 运行，这个用户被 iptables 断网。
+- **记录与检查分开**：结论交给另一个有写权限、不编译任何东西的 job 记录。记录前核对 issue 正文（和 Gist）的哈希与检查时一致，检查后被改过就不记录。
+- **文本守卫**照搬哥德巴赫台的禁用表，暂时禁止以下内容，以后有更好的办法再放开：
+  - 额外公理、`sorry`/`admit`；
+  - `native_decide`/`bv_decide`、`opaque`/`unsafe`/`partial`；
+  - 元编程（`elab`、`macro`、`syntax`、`run_tac` 等）、`#` 命令；
+  - 除 `@[simp]` 外的属性、除上限类之外的 `set_option`；
+  - `notation`、`namespace`、`_root_`、双引号、控制字符。
+- 一个提交只有一个 Lean 文件，最大 2 MiB。`import` 只许 Mathlib 和本题用到的 `Audit` 模块。
+
+## 计分（Lean 分，规则在 `tools/ci.py` 的 `LEAN_POINTS`，状态变了就全量重算）
 
 | 事项 | 分 |
 |---|---|
-| 形式化：每条被冻结的命题 | 1 |
-| 审核：每条审核完的命题 | 1 |
-| 证伪通过（Lean 确认的问题） | 20 × 知名度赏金倍数 |
-| 证明通过 | 2 |
-| 更正别人冻结错的命题（新的被冻结、旧的关闭） | 5 |
+| 形式化：一份形式化里至少一条命题被冻结（按份，不按条） | 5 |
+| 审核：一个 `review` issue | 2 |
+| 等价：证明两份形式化的一对命题等价 | 2 |
+| 证明通过（每条） | 1 |
+| Lean 确认的问题（按篇取最高档） | 30 × 知名度赏金倍数 |
+| Lean 确认但属于笔误 | 3 × 赏金倍数 |
+| 形式化错误报告被采纳 | 5 |
 
-现在的 Python 提交和交叉一致：先保留，作为线索来源（不计入「确认」）；Lean 流程跑通之后停收 Python 提交。
+知名度赏金按引用数：≥100 次 ×3，≥50 次 ×2。以前的 Python 审计记「线索分」，和 Lean 分分开显示。
 
-## 和哥德巴赫台的区别
+## Python 提交
 
-- 我们没有自己的服务器，提交是公开的 issue，不能像他们一样私密提交；所以第二段是「最先通过的算数」，抄袭别人的公开证明拿不到分（已经有人通过了）。
-- 他们的命题由研究管理员写，我们的由参与者写，所以审核这一步更重要，要求写清单。
-- 不做拆题（他们自己也暂停了）。
-
-## AI4math（RSI-Math）
-
-- 暂时留在 4.33.1：评测集 Formal Conjectures 还没升到 4.36；会议论文（12-31）写的是 4.33.1。
-- 实测（2026-12-10）：库的 67 个分片在 4.36 上，21 个直接通过，8 个出错共 21 处，其余 38 个依赖出错的分片未能编到；估计约 18 个分片、50 条证明要修，其中 `MvPolynomial.coeff` 一处可能要改命题。投稿后用 `forge upgrade-repair` 升级。
-- AI4math 以后作为普通参与者，用同样的 issue 提交形式化、审核和证明。
+先保留，作为线索来源，不计入「确认」。Lean 核实队列里的线索，优先用这套流程形式化、证伪。Lean 流程跑通一段时间后，再决定是否停收 Python 提交。

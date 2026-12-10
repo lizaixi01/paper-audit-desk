@@ -152,6 +152,7 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
   // 一起来做
   const HELPS = [
     ['审计论文', '选一个方向领一篇，把审计提示词交给任何 AI，再把它的 JSON 贴回来。赏金榜上的知名论文分数翻倍。', '#dir-title', '去选方向', false],
+    ['Lean 形式化', '把论文的结论写成 Lean 命题（不写证明），开 formalise <arXiv 编号> 的 issue；或审核别人的形式化、证明两份形式化等价。Lean 确认的问题按篇 30 分起。', 'prompt/lean-zh.md', '看 Lean 提示词', true],
     ['推荐论文', '把还没人审过的数学、理论计算机论文加进待领池：开一个标题为 add <arXiv 编号> 的 issue，机器人自动查重登记。推荐的论文被两人一致判为实质性问题，推荐人 +5 分。', addURL(), '推荐一篇', true],
     ['完善评分规则', '觉得计分不公平、能被刷分，或者想加新的奖励（比如交叉复核、找出误报）？提建议，讨论后写进规则。', helpURL('[规则建议] ', '现在的规则哪里不合理，建议怎么改：\n\n'), '提建议', true],
     ['开发与维护', '网站、机器人和审计提示词在本仓库，Lean 流水线和定理库在 AI4math，都开源。修 bug、加功能、改文档都欢迎。', `https://github.com/${REPO}/issues`, '看 issue', true],
@@ -159,6 +160,30 @@ Promise.all(['overview.json', 'directions.json', 'findings.json', 'papers.json',
     ['宣传推广', '把审计台分享给数学、计算机方向的同学和老师；写介绍、做视频、在群里拉人都算。', helpURL('[帮忙] 宣传推广', '我打算在哪里、怎么宣传：\n\n'), '报名', true],
   ];
   $('#helps').innerHTML = HELPS.map(([t, d, href, b, ext]) => `<article class="help"><h3>${esc(t)}</h3><p>${esc(d)}</p><a class="btn${t === '推荐论文' ? ' primary' : ''}" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${esc(b)}</a></article>`).join('');
+
+  // Lean 命题：data/lean.json，按形式化分组
+  get('lean.json').then(L => {
+    const forms = Object.values((L || {}).forms || {}), lc = (L || {}).claims || {};
+    const all = Object.values(lc);
+    const confirmed = c => c.status === 'refuted' && (c.equiv || []).some(e => lc[e.other] && lc[e.other].status !== 'retired' && lc[e.other].user.toLowerCase() !== c.user.toLowerCase());
+    const ST = {pending: ['待审核', ''], disputed: ['有争议', 'amber'], frozen: ['已冻结 · 可证明或证伪', 'gold'], proved: ['Lean 证明成立', 'ok'], refuted: ['Lean 证伪 · 待独立第二版', 'amber'], retired: ['已作废', '']};
+    const l2 = c => confirmed(c) && c.checked;
+    const tag = c => { const [n, k] = l2(c) ? ['Lean 确认有问题', 'red'] : confirmed(c) ? ['Lean 证伪 · 双人等价 · 待重算和核对版本', 'amber'] : (ST[c.status] || ['', '']); return `<span class="tag ${k}">${n}</span>`; };
+    const issue = (t, b) => `<a href="${NEW_ISSUE}?title=${encodeURIComponent(t)}&body=${encodeURIComponent(b)}" target="_blank" rel="noopener">${esc(t.split(' ')[0])}</a>`;
+    const LEANBODY = (goal) => `正文放一个 Lean 文件（\`\`\`lean 代码块），里面有：\n\ntheorem solution : ${goal} := by\n  …\n\n规则见 docs/LEAN_PROCESS.md\n\n\`\`\`lean\nimport Mathlib\n\ntheorem solution : ${goal} := by\n  sorry\n\`\`\`\n`;
+    const row = c => `<li><span class="mono">${esc(c.id)}</span> ${esc(c.label)} ${tag(c)}${c.plain ? `<br><span class="hint">${esc(c.plain)}</span>` : ''}
+      <span class="links">${c.status === 'frozen' ? issue(`prove ${c.id}`, LEANBODY(`Audit.${c.id}`)) + issue(`refute ${c.id}`, LEANBODY(`¬ Audit.${c.id}`)) : ''}${c.status !== 'retired' ? issue(`misformal ${c.id}`, '形式化哪里和原文不一致（最好附一个很短的 Lean 证明说明它变空洞或变义了）：\n\n') : ''}</span></li>`;
+    $('#lean-kpis').innerHTML = [['', forms.length, '份形式化'], ['', all.filter(c => c.status === 'frozen').length, '条已冻结待证'],
+      ['', all.filter(c => c.status === 'proved').length, '条 Lean 证明成立'], ['red', all.filter(l2).length, '条 Lean 确认有问题']]
+      .map(([k, n, t]) => `<div class="kpi ${k}"><b>${n}</b><span>${t}</span></div>`).join('');
+    $('#lean-forms').innerHTML = forms.length ? forms.sort((a, b) => b.issue - a.issue).map(f => {
+      const mine = all.filter(c => c.form === f.id);
+      return `<details class="f"><summary><span class="mono">${esc(f.id)}</span><span>${esc(f.paper)} ${esc(f.version)} · ${esc(titleOf[f.paper] || '')}</span><span class="tag">${mine.length} 条 · @${esc(f.user)}</span></summary>
+        <div class="body"><ul>${mine.map(row).join('')}</ul><p class="links"><a href="https://github.com/${REPO}/blob/main/lean/Audit/${esc(f.id)}.lean" target="_blank" rel="noopener">Lean 文件</a>${issue(`review ${f.id}`, '按清单逐条审核，见 docs/LEAN_PROCESS.md「第二段」：\n\n```json\n{"claims": {"claim_1": {"verdict": "ok", "checklist": {"quantifiers": true, "bounds": true, "hypotheses": true, "conventions": true, "definitions": true, "satisfiable": true, "junk_values": true}, "note": ""}}}\n```\n')}${issue(`formalise ${f.paper}`, '独立再形式化一遍（不要看别人的 Lean 文件），之后可以用 equiv 证明两版等价。格式见 docs/LEAN_PROCESS.md。\n\n')}${links(f.paper)}</p></div></details>`;
+    }).join('') : '<div class="empty">还没有。看「一起来做」里的 Lean 提示词，交第一份形式化。</div>';
+    $('#found').innerHTML += all.filter(l2).map(c => `<details class="f"><summary><span class="mono">${esc(c.paper)}</span><span>${esc(titleOf[c.paper] || '')} · ${esc(c.label)}</span><span class="tag red">Lean 确认</span></summary>
+      <div class="body"><p>${esc(c.plain || c.original)}</p><p class="hint">形式化 @${esc(c.user)} · 证伪 @${esc(c.result.user)}（issue #${c.result.issue}）· 独立第二版等价 · 已重算并核对版本 · ${esc(c.severity || '实质性')} · 尚未人工核实</p>${links(c.paper)}</div></details>`).join('');
+  });
 
   // 定理库：AI4math 导出，内核检查过
   get('library.json').then(lib => {
