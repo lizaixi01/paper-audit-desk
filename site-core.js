@@ -390,7 +390,7 @@
     if (t) {
       return back + arxiv + '<h3>' + esc(t.title) + '</h3>' +
         '<p class="meta">' + STATUS_TAG(id) + ' ' + esc(t.year || '') + ' ' + esc(t.field || '') + (t.citations ? ' · 引用 ' + t.citations : '') +
-        (bountyOf(t.citations) > 1 ? ' ' + tag('赏金 ×' + bountyOf(t.citations) + '：两人一致的问题按 ' + bountyOf(t.citations) + ' 倍计分', 'warning') : '') +
+        (bountyOf(t.citations) > 1 ? ' ' + tag('赏金 ×' + bountyOf(t.citations) + '：确认的问题按 ' + bountyOf(t.citations) + ' 倍计分', 'warning') : '') +
         (t.added_by ? ' · @' + esc(t.added_by) + ' 推荐' : '') + '</p>' +
         (t.why ? '<p class="hint">' + esc(t.why) + '</p>' : '') +
         (ctx.subs ? DESK.subsBlock(id) : '<p class="hint">参与者记录在「审计结果」页的同一篇论文里。</p>') +

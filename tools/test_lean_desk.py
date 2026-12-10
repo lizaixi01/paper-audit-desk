@@ -111,9 +111,26 @@ class Flow(unittest.TestCase):
                          [('2501.00001', 'desk', 'A10.claim_2', 15), ('2401.00009', 'ai4math', None, None)])
         rows = lean_desk.credits(s, lambda p: 3)
         got = sorted((r['user'], r['kind'], r['points']) for r in rows)
-        self.assertEqual(got, [('alice', 'formalise', 5), ('bob', 'refute', 90), ('carol', 'review', 2), ('frank', 'equiv', 2)])
+        # 确认一个问题 30 × 赏金：证伪者 20、独立第二版作者 10
+        self.assertEqual(got, [('alice', 'formalise', 5), ('bob', 'refute', 60), ('carol', 'review', 2),
+                               ('erin', 'second', 30), ('frank', 'equiv', 2)])
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
-        self.assertEqual(board['bob']['lean_points'], 30)  # 测试数据里没有引用数，赏金 ×1
+        self.assertEqual((board['bob']['lean_points'], board['erin']['lean_points']), (20, 10))  # 测试数据里没有引用数，赏金 ×1
+        # 维护者判为笔误：十分之一
+        self.act('refute A10.claim_2', '', 'bob', 15, cmd='maintain', comment='/misprint')
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3))
+        self.assertIn(('bob', 'refute_misprint', 6), got)
+        self.assertIn(('erin', 'second_misprint', 3), got)
+
+    def test_review_that_passed_a_retired_claim_scores_nothing(self):
+        s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
+            'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='retired', equiv=[],
+                               reviews=[dict(user='r', issue=5, verdict='ok')], reports=[dict(user='m', issue=6, status='accepted')]),
+            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', status='proved', equiv=[],
+                               reviews=[dict(user='r', issue=5, verdict='ok'), dict(user='q', issue=7, verdict='ok')],
+                               reports=[], result=dict(user='p', issue=8))})
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
+        self.assertEqual(got, [('a', 'formalise', 5), ('m', 'correct', 5), ('p', 'prove', 3), ('q', 'review', 2)])
 
     def all_skip(self, user, number, paper='2501.00001'):
         body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [

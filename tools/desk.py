@@ -120,11 +120,11 @@ def todo(argv, user=None):
     need = sorted((c for c in claims.values() if c.get('status') == 'refuted' and not second_done(c)
                    and c.get('user', '').lower() != user), key=lambda c: c['id'])
     print(f'① 已证伪、等独立第二版 {len(need)} 条（不看原形式化，python3 desk.py formalise <arXiv 编号> 独立写一遍，'
-          f'再 python3 desk.py equiv <这条> <你的那条> proof.lean；做完就是 Lean 确认，证伪者拿 30 分×赏金）：')
+          f'再 python3 desk.py equiv <这条> <你的那条> proof.lean；做完就是 Lean 确认：你拿 10 分 × 赏金，证伪者拿 20 分 × 赏金）：')
     for c in need[:limit]:
         print(f"{c['id']:16} {c['paper']:12} {str(c.get('label') or '')[:70]}")
     frozen = sorted((c for c in claims.values() if c.get('status') == 'frozen'), key=lambda c: c['id'])
-    print(f'\n② 已冻结、等证明或证伪 {len(frozen)} 条（python3 desk.py prove|refute <编号> proof.lean，最先通过的算数）：')
+    print(f'\n② 已冻结、等证明或证伪 {len(frozen)} 条（python3 desk.py prove|refute <编号> proof.lean，最先通过的算数；证伪被确认 20 分 × 赏金，证明 3 分）：')
     for c in frozen[:limit]:
         print(f"{c['id']:16} {c['paper']:12} {str(c.get('label') or '')[:70]}")
     pending = {}

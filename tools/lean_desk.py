@@ -461,12 +461,19 @@ def credits(s, mult=lambda paper: 1):
         mine = [c for c in claims if c['form'] == f['id']]
         if any(c['status'] in ('frozen', 'proved', 'refuted') for c in mine):
             rows.append(dict(user=f['user'], kind='formalise', paper=f['paper'], ref=f['id'], points=P['formalise']))
-    reviews = {}
+    # 审核按 issue 计；这次审核判 ok 的命题后来被作废（形式化写错了），这次审核不得分
+    reviews, void = {}, set()
     for c in claims:
         for r in c['reviews']:
             reviews[(r['user'], r['issue'])] = c['paper']
-    rows += [dict(user=u, kind='review', paper=p, ref=f'#{i}', points=P['review']) for (u, i), p in reviews.items()]
-    refuters = {}
+            if c['status'] == 'retired' and r.get('verdict') == 'ok':
+                void.add((r['user'], r['issue']))
+    rows += [dict(user=u, kind='review', paper=p, ref=f'#{i}', points=P['review']) for (u, i), p in reviews.items() if (u, i) not in void]
+    best = {}   # 每篇论文、每人在确认问题里只取最高一档
+    def award(user, kind, c, m):
+        key = (user, c['paper'])
+        if key not in best or P[kind] * m > best[key]['points']:
+            best[key] = dict(user=user, kind=kind, paper=c['paper'], ref=c['id'], mult=m, points=P[kind] * m)
     for c in claims:
         if c['status'] == 'retired':
             for r in c['reports']:
@@ -476,15 +483,16 @@ def credits(s, mult=lambda paper: 1):
         if c['status'] == 'proved':
             rows.append(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], points=P['prove']))
         if confirmed(c, s):
-            key = (c['result']['user'], c['paper'])
-            kind = 'refute' if c.get('severity', '实质性') == '实质性' else 'refute_misprint'
-            if key not in refuters or (kind == 'refute' and refuters[key]['kind'] != 'refute'):
-                m = mult(c['paper'])
-                refuters[key] = dict(user=key[0], kind=kind, paper=c['paper'], ref=c['id'], mult=m, points=P[kind] * m)
+            m, minor = mult(c['paper']), c.get('severity', '实质性') != '实质性'
+            award(c['result']['user'], 'refute_misprint' if minor else 'refute', c, m)
+            seconds = [e for e in c.get('equiv', []) if (d := s['claims'].get(e['other'])) and d['status'] != 'retired'
+                       and d['user'].lower() != c['user'].lower()]
+            first = min(seconds, key=lambda e: e['issue'])
+            award(s['claims'][first['other']]['user'], 'second_misprint' if minor else 'second', c, m)
         for e in c.get('equiv', []):
             if e['other'] > c['id']:   # 每对只算一次
                 rows.append(dict(user=e['user'], kind='equiv', paper=c['paper'], ref=f'#{e["issue"]}', points=P['equiv']))
-    return rows + list(refuters.values())
+    return rows + list(best.values())
 
 
 def sync(s):
