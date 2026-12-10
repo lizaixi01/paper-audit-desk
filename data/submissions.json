@@ -24515,12 +24515,88 @@
     "severity": "笔误"
    }
   ],
+  "points": 2,
   "unconfirmed": [
    "Theorem 6",
    "Theorem 7",
    "Theorem 8",
    "Section 4 Remark (Table of E_n^{(-k)})"
+  ]
+ },
+ {
+  "paper": "1903.05179",
+  "user": "ff66ccff",
+  "issue": 1414,
+  "at": "2026-12-10T11:25:58Z",
+  "status": "needs_check",
+  "summary": "5 pass / 3 fail: pass Gini and predictive-H' identities, eq(di)/(t)/(si) and eq(delta_c) with weighted identity, Lemma l_c and Lemma l_r finite-ensemble unbiasedness including proof intermediates and the MSE closed form/Cauchy step, and both global theorems on a fixed tree; fail轻微: training Delta always positive / combined impurity less (lines162,324) fails at equality (Delta_gini=0, Delta_mse=0 counterexample; correct is >=0); fail笔误: Eq.(p) line152 parenthesisation literal sum 10 vs intended i",
+  "n": 8,
+  "fails": 3,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Impurity definitions: Gini = sum_{k!=k'} p_k p_k' = 1-sum p_k^2 (lines111-114), binary Gini (lines314-323), predictive H' (lines330-334) and expansion lines651-653",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Gini identities lines113,316-323,330-334,651-653 exact Fraction",
+    "agrees": true
+   },
+   {
+    "label": "Split-improvement definitions eq(di)/(t)/(si) (lines164-177), eq(delta_c) expansion (lines337-343) and weighted identity line680",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass eq(di)/(t)/(si), eq(delta_c) expansion and line680 identity hold exactly",
+    "agrees": true
+   },
+   {
+    "label": "Split-improvement always positive / combined impurity less than parent (lines162,324)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail printed always-positive/less lines162,324 fails: Delta_gini=0 and Delta_mse=0 in counterexample above (Delta>=0 still holds in scan)",
+    "agrees": true
+   },
+   {
+    "label": "Permutation importance Eq.(p) parenthesisation (line152)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Eq.(p) line152 literal=10 vs intended increase line154=4 on this instance (parenthesis typo); values above are script-printed",
+    "agrees": true
+   },
+   {
+    "label": "Lemma l_c classification unbiasedness (lines345-351) and proof intermediates (lines661-676)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma l_c finite ensemble mean Delta'=0; proof intermediates lines664,668,672-676 verified; calibration dependent case nonzero printed above",
+    "agrees": true
+   },
+   {
+    "label": "Lemma l_r regression unbiasedness (lines400-406), MSE closed form lines697-698 and Cauchy lines700-708",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Lemma l_r finite ensemble mean Delta+Delta'=0; closed form lines697-698 and Cauchy lines700-708 verified",
+    "agrees": true
+   },
+   {
+    "label": "Global theorems E VI^{T,C}_j=0 (lines361-366) and E VI^{T,R}_j=0 (lines411-416)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass global Theorems lines361-366 and 411-416: finite fixed-tree ensemble means VI_TC=0 and VI_TR=0",
+    "agrees": true
+   },
+   {
+    "label": "Simulated-data specification: X_i in 0..i-1 with binary informative X_1 (lines426-431)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Simulated spec lines426-431 literal X1 support {0} size1 P(X1=1)=0 contradicts binary X1=1 branch line429/431; intended reading 0..i gives X1={0,1}",
+    "agrees": true
+   }
   ],
-  "points": 2
+  "confirmed": [],
+  "waiting": [
+   "Split-improvement always positive / combined impurity less than parent (lines162,324)",
+   "Permutation importance Eq.(p) parenthesisation (line152)",
+   "Simulated-data specification: X_i in 0..i-1 with binary informative X_1 (lines426-431)"
+  ],
+  "points": 1
  }
 ]
