@@ -2,7 +2,7 @@
   const D = window.DESK;
   const box = id => document.getElementById(id);
 
-  D.start(['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard'], ['tasks', 'directions', 'claims', 'overview'], () => {
+  D.start(['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard', 'lean'], ['tasks', 'directions', 'claims', 'overview'], d => {
     const ctx = D.ctx, ov = ctx.overview, dirs = ctx.directions, tasks = ctx.tasks, claims = ctx.claims;
     const findings = ctx.findings, board = ctx.board;
 
@@ -62,6 +62,47 @@
     box('found').innerHTML = findings.length
       ? findings.slice(0, 3).map(f => D.prow({ id: f.paper, title: f.title, href: 'findings.html#p-' + encodeURIComponent(f.paper), tail: D.tag('Lean 确认', 'danger') })).join('')
       : '<div class="empty">还没有经 Lean 确认的问题。</div>';
+
+    /* Lean 命题：参与者形式化（data/lean.json） */
+    const lean = d.lean || {}, forms = Object.values(lean.forms || {}), leanClaims = Object.values(lean.claims || {}), lc = lean.claims || {};
+    const isConfirmed = c => c.status === 'refuted' && (c.equiv || []).some(e => lc[e.other] && lc[e.other].status !== 'retired' && String(lc[e.other].user || '').toLowerCase() !== String(c.user || '').toLowerCase());
+    const leanDone = c => isConfirmed(c) && c.checked;
+    const LEAN_ST = {
+      pending: ['待审核', 'neutral'], disputed: ['有争议', 'warning'],
+      frozen: ['已冻结 · 可证明或证伪', 'warning'], proved: ['Lean 证明成立', 'success'],
+      refuted: ['Lean 证伪 · 待独立第二版', 'warning'], retired: ['已作废', 'neutral'],
+    };
+    const leanTag = c => {
+      if (leanDone(c)) return D.tag('Lean 确认有问题', 'danger');
+      if (isConfirmed(c)) return D.tag('Lean 证伪 · 双人等价 · 待重算和核对版本', 'warning');
+      const st = LEAN_ST[c.status];
+      return st ? D.tag(st[0], st[1]) : '';
+    };
+    const issueLink = (title, body) => '<a href="' + D.NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body) + '" target="_blank" rel="noopener">' + D.esc(title.split(' ')[0]) + '</a>';
+    const leanBody = goal => '正文放一个 Lean 文件（lean 代码块）：\n\ntheorem solution : ' + goal + ' := by\n  sorry\n\n规则见 docs/LEAN_PROCESS.md\n';
+    const leanRow = c => {
+      const actions = (c.status === 'frozen' ? issueLink('prove ' + c.id, leanBody('Audit.' + c.id)) + issueLink('refute ' + c.id, leanBody('¬ Audit.' + c.id)) : '') +
+        (c.status !== 'retired' ? issueLink('misformal ' + c.id, '形式化哪里和原文不一致（最好附一个很短的 Lean 证明说明它变空洞或变义了）：\n\n') : '');
+      return '<li><span class="mono">' + D.esc(c.id) + '</span> ' + D.esc(c.label) + ' ' + leanTag(c) +
+        (c.plain ? '<br><span class="hint">' + D.esc(c.plain) + '</span>' : '') + '<span class="links">' + actions + '</span></li>';
+    };
+    const formRow = f => {
+      const mine = leanClaims.filter(c => c.form === f.id);
+      return '<details class="f"><summary><span class="mono">' + D.esc(f.id) + '</span><span>' + D.esc(f.paper) + ' ' + D.esc(f.version) + ' · ' + D.esc(ctx.titles[f.paper] || '') + '</span>' + D.tag(mine.length + ' 条 · @' + f.user, 'neutral') + '</summary>' +
+        '<div class="body"><ul>' + mine.map(leanRow).join('') + '</ul>' +
+        '<p class="links"><a href="https://github.com/' + D.REPO + '/blob/main/lean/Audit/' + encodeURIComponent(f.id) + '.lean" target="_blank" rel="noopener">Lean 文件</a>' +
+        issueLink('review ' + f.id, '按清单逐条审核，见 docs/LEAN_PROCESS.md「第二段」。') +
+        issueLink('formalise ' + f.paper, '独立再形式化一遍（不要看别人的 Lean 文件），之后可以用 equiv 证明两版等价。格式见 docs/LEAN_PROCESS.md。') + D.links(f.paper) + '</p></div></details>';
+    };
+    D.kpis(box('lean-kpis'), [
+      ['', forms.length, '份形式化'],
+      ['', leanClaims.filter(c => c.status === 'frozen').length, '条已冻结待证'],
+      ['', leanClaims.filter(c => c.status === 'proved').length, '条 Lean 证明成立'],
+      ['red', leanClaims.filter(leanDone).length, '条 Lean 确认有问题'],
+    ]);
+    box('lean-forms').innerHTML = forms.length
+      ? forms.slice().sort((a, b) => (b.issue || 0) - (a.issue || 0)).map(formRow).join('')
+      : '<div class="empty">还没有 Lean 命题。看「一起来做」里的 Lean 提示词，交第一份形式化。</div>';
 
     D.tex(document.body);
   });

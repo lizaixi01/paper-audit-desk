@@ -372,6 +372,8 @@ const INDEX_DATA = `(() => {
     lightDismiss: drawer ? drawer.lightDismiss : null,
     theme: document.documentElement.dataset.theme,
     themePressed: (document.getElementById('theme') || {}).getAttribute ? document.getElementById('theme').getAttribute('aria-pressed') : null,
+    leanForms: document.querySelectorAll('#lean-forms details.f').length,
+    leanKpis: document.querySelectorAll('#lean-kpis .kpi').length,
   };
 })()`;
 
@@ -485,8 +487,8 @@ async function suiteIndex() {
   await navigate('index.html', READY_INDEX, 'index 数据渲染');
   const d = await evaluate(INDEX_DATA);
 
-  const expected = ['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard'].sort();
-  check('A1 index 只请求规定的 6 个 data/*.json', d.names.join(',') === expected.join(','), d.names);
+  const expected = ['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard', 'lean'].sort();
+  check('A1 index 只请求规定的 7 个 data/*.json', d.names.join(',') === expected.join(','), d.names);
   check('A2 index 渲染 6 张方向卡', d.cards === 6, d.cards);
   check('A3 index KPI 4 项且数字非空',
     d.kpiCount === 4 && d.kpis.length === 4 && d.kpis.every(isDigits),
@@ -497,6 +499,8 @@ async function suiteIndex() {
   check('G1 index #drawer.lightDismiss === true', d.lightDismiss === true, d.lightDismiss);
   check('A5 index 主题按钮 aria-pressed 与 data-theme 一致',
     d.themePressed === String(d.theme === 'dark'), { theme: d.theme, pressed: d.themePressed });
+  check('A6 index Lean 命题区已渲染（KPI 4 项且至少 1 份形式化）',
+    d.leanKpis === 4 && d.leanForms >= 1, { kpis: d.leanKpis, forms: d.leanForms });
 
   await evaluate(OPEN_TEST_DRAWER);
   await waitFor('测试 drawer 打开', async () => (await evaluate(DRAWER_LOCK_STATE)).open === true, 5000);
