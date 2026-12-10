@@ -19921,7 +19921,7 @@
   "user": "qyssz",
   "issue": 979,
   "at": "2026-12-10T08:44:11Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 1 处实质性证明错误和 1 处笔误：第 5 节（Theorem 1 第二部分 Hausdorff 维数上界的证明，第 391 与 413-418 行）选取 eta_3(m)=2^{-m} 以满足 r - eta_3 m >= -1，却导致上界中的第二项 N^{-eta_2} 2^{-eta_3(m)m} 随 m -> infinity 趋于正数 N^{-eta_2} > 0，级数对 m 发散至 +infinity，从而无法按原文推出式 (18)（该定理本身可通过细分区间并取小常数 eta_3 > 0 修复）；此外附录第 461 行对 D_N 的积分等式漏减对角项 (N - |B_N|)，等号应为 <=（笔误，不影响后续推导）。其余 7 项核心公式与引理均通过精确验证。",
   "n": 9,
   "fails": 2,
@@ -19991,12 +19991,18 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Section 5, Proof of Theorem 1 (Hausdorff Estimate, Summability in m)",
-   "Section 6 (Appendix), Integral over D_N (Line 461)"
+  "confirmed": [
+   {
+    "label": "Section 5, Proof of Theorem 1 (Hausdorff Estimate, Summability in m)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Section 6 (Appendix), Integral over D_N (Line 461)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 20,
+  "unconfirmed": []
  },
  {
   "paper": "2607.23085",
@@ -20076,7 +20082,46 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1606.03591",
+  "user": "zhangsan706",
+  "issue": 988,
+  "at": "2026-12-10T08:47:26Z",
+  "status": "accepted",
+  "summary": "两条 fail：Section 5 声称 RHS 对 m 可和，但 eta3(m)=2^{-m} 使通项趋于正常数、级数发散；Appendix line461 积分等式漏减对角项 N-|B_N|。",
+  "n": 2,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Section 5, Proof of Theorem 1 (Hausdorff Estimate, Summability in m)",
+    "status": "fail",
+    "severity": "实质性",
+    "rerun": "CHECK fail Section 5 'summable in m': eta_3(m)=2^{-m} gives term2 = N^{-eta2} 2^{-m 2^{-m}} -> N^{-eta2}=0.954993 > 0, so the general term does not tend to 0 and the series diverges (partial sums 953.8 -> 9548.8)",
+    "agrees": true
+   },
+   {
+    "label": "Section 6 (Appendix), Integral over D_N (Line 461)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Section 6 line 461: equality int = (1/N)(N^2-|B_N|^2)(2s/N) is wrong because D_N excludes the diagonal m=n; exact value is (1/N)(N^2-|B_N|^2-(N-|B_N|))(2s/N). The final inequality <= 2(1-c_1^2)s still holds, so this is a printing error in the equality",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Section 5, Proof of Theorem 1 (Hausdorff Estimate, Summability in m)",
+    "severity": "实质性"
+   },
+   {
+    "label": "Section 6 (Appendix), Integral over D_N (Line 461)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 20
  }
 ]
