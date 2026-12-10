@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 LEASE_HOURS = 24
-MAX_CLAIMS = 3
+MAX_CLAIMS = 50
 MAX_AUDITORS = 3
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']

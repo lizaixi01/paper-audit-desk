@@ -21,7 +21,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 
 | issue 标题 | 机器人做什么 |
 |---|---|
-| `claim <arXiv 编号>` | 登记领取（每人最多 3 篇，24 小时过期），写入 `data/claims.json` |
+| `claim <arXiv 编号>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
 | `add <arXiv 编号>` | 推荐论文：查重（待领池、已审、DeepMind formal-papers）后加入 `data/tasks.json`，记下推荐人 |
 | `submit <arXiv 编号>` | 正文放 ```json 代码块；超过 65536 字时改放 .json 附件或自己的 Gist 链接。在没有任何权限的 job 里复跑提交的脚本，按下面的规则自动审核，结果写入 `data/submissions.json` 和 `data/leaderboard.json` |
 | `formalise <arXiv 编号>`、`review A<n>`、`prove`/`refute A<n>.claim_k`、`equiv A<n>.claim_k A<m>.claim_j`、`misformal A<n>.claim_k` | **Lean 流程**（`.github/workflows/lean.yml`，规则见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)）：交 Lean 形式化 → 另一人按清单审核冻结 → 任何人交 Lean 证明或证伪，CI 在断网沙箱里编译、内核核对目标和公理；两份独立形式化证明等价就是 Lean 交叉复核。状态在 `data/lean.json` |
