@@ -1,5 +1,5 @@
 """给论文补引用数（知名度榜和赏金用）。数据来自 Semantic Scholar 公开接口，只发送 arXiv 编号。
-  python3 tools/citations.py            补 data/tasks.json 里还没有引用数的论文（已有的不动）
+  python3 tools/citations.py            补 data/tasks.json、data/papers.json 里还没有引用数的论文（已有的不动）
   python3 tools/citations.py --all      全部重新取
 只用标准库。取不到的保持原样，不报错。"""
 import json, sys, time, urllib.request
@@ -35,19 +35,24 @@ def fetch(ids, tries=5):
     return out
 
 
-def main():
-    path = DATA / 'tasks.json'
-    tasks = json.loads(path.read_text(encoding='utf-8'))
-    todo = [t['id'] for t in tasks if '--all' in sys.argv or (not t.get('citations') and not t.get('citations_checked'))]
+def fill(name):
+    """给 data/<name> 里的论文补引用数（待领池 tasks.json 和已审的 papers.json 都用）。"""
+    path = DATA / name
+    rows = json.loads(path.read_text(encoding='utf-8'))
+    todo = [t['id'] for t in rows if '--all' in sys.argv or (not t.get('citations') and not t.get('citations_checked'))]
     got = fetch(todo)
-    for t in tasks:
+    for t in rows:
         if t['id'] in todo:
             t['citations_checked'] = True
             if t['id'] in got:
                 t['citations'] = got[t['id']]
     if todo:
-        path.write_text(json.dumps(tasks, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(json.dumps(dict(asked=len(todo), got=len(got)), ensure_ascii=False))
+        path.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return dict(file=name, asked=len(todo), got=len(got))
+
+
+def main():
+    print(json.dumps([fill('tasks.json'), fill('papers.json')], ensure_ascii=False))
 
 
 if __name__ == '__main__':
