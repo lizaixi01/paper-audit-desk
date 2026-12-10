@@ -90,7 +90,7 @@
   "user": "zhangsan706",
   "issue": 7,
   "at": "2026-12-08T11:41:42Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "发现 1 处证明失效（实质性）、1 处示例矩阵错配（轻微）与 1 处示例条件笔误：Theorem 3.1、4.1-4.9、5.1 及 Theorem 5.2 的最终结论本身均经独立复算通过；但 Theorem 5.2 的证明在 Case 1（对全部 l=0 实例重复同一向量，对 l=1 当 Theta_2=Theta_3^2 时线性相关）和 Case 2（在 n=k+l+2 时所列向量 u^2*alpha^{2n-2k-l-3} 根本不在 (C^perp)^2 中，且 Omega_{n-k-1}=0 时出现重复向量）中均失效；另 Example 6.6 的 3 个生成矩阵与所列参数不符，Example 6.7 遗漏排除 beta=0。",
   "n": 10,
   "fails": 3,
@@ -173,14 +173,16 @@
     "severity": "实质性"
    },
    {
+    "label": "Example 6.6",
+    "severity": "轻微"
+   },
+   {
     "label": "Example 6.7",
     "severity": "笔误"
    }
   ],
-  "waiting": [
-   "Example 6.6"
-  ],
-  "points": 10
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "2606.25662",
@@ -15758,8 +15760,8 @@
     "severity": "笔误"
    }
   ],
-  "waiting": [],
-  "points": 10
+  "points": 10,
+  "unconfirmed": []
  },
  {
   "paper": "1803.02731",
@@ -17223,5 +17225,100 @@
    "Theorem 1.4 后的 C_4 系数示例"
   ],
   "points": 1
+ },
+ {
+  "paper": "2511.03398",
+  "user": "qyssz",
+  "issue": 824,
+  "at": "2026-12-10T07:31:39Z",
+  "status": "accepted",
+  "summary": "论文主定理（Theorems 3.1, 4.1-4.8, 5.1, 5.2）在所有小参数测试中均通过验证；在 Section 6 发现 2 处具体例子错误：Example 6.6 的第 2、3、4 个印刷生成矩阵与给定参数不匹配（其中第 2 个矩阵误抄第 1 组的第一行，导致其甚至不是 TGRS 生成矩阵，属轻微错误）；Example 6.7 中 beta 的取值范围漏掉了 0（写作 F_43\\{-1,1} 而非 F_43\\{0,-1,1}，属笔误）。",
+  "n": 10,
+  "fails": 2,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Example 6.6",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail Example 6.6 matrix #2 mismatch (total 3/6 mismatched): expected row 0=[13, 14, 15, 5, 6, 15, 4, 7], printed row 0=[6, 11, 16, 9, 15, 12, 9, 9]",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 3.1: Parity-check matrices of C_{k-1}(alpha, v, eta)",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 3.1 verified on 535 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.1: Four sufficient conditions for l=0 not to be self-orthogonal",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.1 (1)-(4) verified over F_11 and GF(16)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.2: Sufficient condition for l=0 self-orthogonal in char 2",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.2 verified on 60 instances over GF(16)",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.3: Necessary and sufficient condition for self-orthogonal when l=1, n=2k+1, 1+eta_0 S_1+eta_1 S_2 != 0",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.3 iff condition verified on 1062 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.4: Necessary and sufficient condition for self-orthogonal when l=1, n=2k+1, 1+eta_0 S_1+eta_1 S_2 = 0",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.4 iff condition verified on 42 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.5: Sufficient condition for self-orthogonal when k=(n-l-1)/2, l >= 1",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.5 verified on 642 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 4.8: Three sufficient conditions not to be self-orthogonal",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorem 4.8 (1)-(3) verified on 26 instances",
+    "agrees": true
+   },
+   {
+    "label": "Theorem 5.1 and Theorem 5.2: NMDS characterization and non-GRS Schur square dimension",
+    "status": "pass",
+    "severity": "无",
+    "rerun": "CHECK pass Theorems 5.1 and 5.2 verified on all tested instances",
+    "agrees": true
+   },
+   {
+    "label": "Example 6.7: LCD MDS code over F_43 for beta in F_43 \\ {-1, 1}",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Example 6.7 beta=0 in F_43\\{-1,1}: last 5 columns are zero, MDS=False (expected [9,4,6]_43 LCD MDS; beta=2 passes)",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Example 6.6",
+    "severity": "轻微"
+   },
+   {
+    "label": "Example 6.7: LCD MDS code over F_43 for beta in F_43 \\ {-1, 1}",
+    "severity": "笔误"
+   }
+  ],
+  "unconfirmed": [],
+  "points": 3
  }
 ]
