@@ -89,9 +89,14 @@ def lean_text(body, user, fetch=None):
 
 def form_meta(body, user):
     d = json.loads(ci.submission_text(body, user))
-    claims = d.get('claims')
-    if not isinstance(claims, list) or not claims:
-        raise ValueError('JSON 里要有 claims 列表')
+    claims, skipped = d.get('claims', []), d.get('skipped', [])
+    if not isinstance(claims, list) or not isinstance(skipped, list):
+        raise ValueError('JSON 里的 claims 和 skipped 都要是列表')
+    if not claims and not skipped:
+        raise ValueError('JSON 里要有 claims 列表；一条都写不出时，在 skipped 里逐条写明原因')
+    for k in skipped:
+        if not isinstance(k, dict) or not k.get('label') or not str(k.get('why', '')).strip():
+            raise ValueError('skipped 里每条都要有 label（论文里的编号）和 why（写不出的原因）')
     names = [c.get('name') for c in claims]
     if any(not isinstance(n, str) or not re.fullmatch(r'claim_\d+', n) for n in names) or len(set(names)) != len(names):
         raise ValueError('每条要有不重复的 name：claim_1、claim_2 …')
@@ -100,7 +105,15 @@ def form_meta(body, user):
             raise ValueError(f'{c.get("name")} 缺少 label（论文里的编号）或 original（原文）')
     if not re.fullmatch(r'v\d+', str(d.get('version', ''))):
         raise ValueError('JSON 里要写形式化依据的 arXiv 版本，例如 "version": "v2"（用最新版）')
+    d['claims'], d['skipped'] = claims, skipped
     return d
+
+
+def submission_src(kind, it):
+    """提交的 Lean 文件。全部跳过的形式化（claims 为空）不用交 Lean 文件，返回空串。"""
+    if kind == 'formalise' and not form_meta(it['body'], it['user'])['claims']:
+        return ''
+    return lean_text(it['body'], it['user'])
 
 
 def digest(body, src):
@@ -152,14 +165,17 @@ def check(out):
     res = dict(kind=kind, ok=False, fault=False, errors=[])
     src = None
     try:
-        src = lean_text(it['body'], it['user'])
+        src = submission_src(kind, it)
         s = state()
         problem = precheck(kind, groups, it['user'], s)
         if problem:
             res.update(errors=[problem], rejected=True)   # 条件不符（没冻结、已被证明等），不是 Lean 没通过
         elif kind == 'formalise':
             meta = form_meta(it['body'], it['user'])
-            res.update(lean_check.check_formalisation(it['number'], src, [c['name'] for c in meta['claims']]))
+            if not meta['claims']:
+                res.update(ok=True)   # 全部跳过：没有命题要编译
+            else:
+                res.update(lean_check.check_formalisation(it['number'], src, [c['name'] for c in meta['claims']]))
         elif kind in ('prove', 'refute', 'equiv'):
             goal, ids = goal_of(kind, groups)
             mods = sorted({f'Audit.{i.split(".")[0]}' for i in ids})
@@ -194,13 +210,15 @@ def record(out):
     if problem:
         reply(f'Lean 检查通过，但没有记录：{problem}', 'rejected', errors=[problem])
         return
-    src = lean_text(it['body'], it['user'])
+    src = submission_src(kind, it)
     if digest(it['body'], src) != v.get('sha256'):
         reply('issue 正文或 Gist 在检查之后被改过，没有记录。请重新开一个 issue。', 'rejected', errors=['正文在检查之后被改过'])
         return
     imports, body = lean_check.split_imports(src)
     n = it['number']
-    if kind == 'formalise':
+    if kind == 'formalise' and not form_meta(it['body'], it['user'])['claims']:
+        record_all_skipped(it, groups[0], form_meta(it['body'], it['user']), s)
+    elif kind == 'formalise':
         meta = form_meta(it['body'], it['user'])
         fid = f'A{n}'
         lean_check.module_path(f'Audit.{fid}').parent.mkdir(parents=True, exist_ok=True)
@@ -247,6 +265,26 @@ def record(out):
                   'ok', claims=ids, module=f'Sub.S{n}', independent=c['user'] != d['user'])
     ci.save(STATE, s)
     sync(s)
+
+
+def record_all_skipped(it, paper, meta, s):
+    """一条结论都写不出（例如 Mathlib 缺关键定义）：记下每条的原因，把论文移出待领池，免得下一个人再白跑。
+    这不是审计结论，也不计分；理由不成立时，任何人都可以再交 formalise，或用 add 把论文推荐回来。"""
+    n = it['number']
+    fid = f'A{n}'
+    s['forms'][fid] = dict(id=fid, paper=paper, user=it['user'], issue=n, at=ci.now(), version=meta['version'],
+                           skipped=meta['skipped'], all_skipped=True)
+    tasks = ci.load('tasks.json', [])
+    left = [t for t in tasks if t['id'] != paper]
+    if len(left) != len(tasks):
+        ci.save('tasks.json', left)
+        ci.sync_counts(left)
+    why = '\n'.join(f'- {k["label"]}：{str(k["why"]).strip()[:300]}' for k in meta['skipped'])
+    reply(f'已记录 **{fid}**：{paper} 的 {len(meta["skipped"])} 条结论都写不成忠实的 Lean 命题，原因如下。\n\n{why}\n\n'
+          + ('这篇已移出待领池，免得别人再白跑。' if len(left) != len(tasks) else '这篇本来就不在待领池里。')
+          + '这只是“暂时没法形式化”的记录，不是审计结论，也不计分。觉得理由不成立，可以再交一份 `formalise`，'
+          f'或开 `add {paper}` 把它推荐回待领池。',
+          'ok', id=fid, claims=[], all_skipped=True)
 
 
 def review():

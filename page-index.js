@@ -90,7 +90,11 @@
       return '<li><span class="mono">' + D.esc(c.id) + '</span> ' + D.esc(c.label) + ' ' + leanTag(c) +
         (c.plain ? '<br><span class="hint">' + D.esc(c.plain) + '</span>' : '') + '<span class="links">' + actions + '</span></li>';
     };
+    const skipRow = f => '<details class="f"><summary><span class="mono">' + D.esc(f.id) + '</span><span>' + D.esc(f.paper) + ' ' + D.esc(f.version) + ' · ' + D.esc(ctx.titles[f.paper] || '') + '</span>' + D.tag('暂时没法形式化 · @' + f.user, 'neutral') + '</summary>' +
+      '<div class="body"><ul>' + (f.skipped || []).map(k => '<li>' + D.esc(k.label) + '：' + D.esc(k.why) + '</li>').join('') + '</ul>' +
+      '<p class="links">' + issueLink('formalise ' + f.paper, '觉得上面的理由不成立：照 prompt/lean-zh.md 独立形式化这篇论文。格式见 docs/LEAN_PROCESS.md。\n') + D.links(f.paper) + '</p></div></details>';
     const formRow = f => {
+      if (f.all_skipped) return skipRow(f);
       const mine = leanClaims.filter(c => c.form === f.id);
       return '<details class="f"><summary><span class="mono">' + D.esc(f.id) + '</span><span>' + D.esc(f.paper) + ' ' + D.esc(f.version) + ' · ' + D.esc(ctx.titles[f.paper] || '') + '</span>' + D.tag(mine.length + ' 条 · @' + f.user, 'neutral') + '</summary>' +
         '<div class="body"><ul>' + mine.map(leanRow).join('') + '</ul>' +
@@ -99,7 +103,7 @@
         issueLink('formalise ' + f.paper, '独立再形式化一遍（不要看别人的 Lean 文件），之后可以用 equiv 证明两版等价。格式见 docs/LEAN_PROCESS.md。\n正文放不下时把 .json 和 Lean 文件拖进来作附件：GitHub 不收 .lean，先改名成 claims.lean.txt。\n') + D.links(f.paper) + '</p></div></details>';
     };
     D.kpis(box('lean-kpis'), [
-      ['', forms.length, '份形式化'],
+      ['', forms.filter(f => !f.all_skipped).length, '份形式化'],
       ['', leanClaims.filter(c => c.status === 'frozen').length, '条已冻结待证'],
       ['', leanClaims.filter(c => c.status === 'proved').length, '条 Lean 证明成立'],
       ['red', leanClaims.filter(leanDone).length, '条 Lean 确认有问题'],

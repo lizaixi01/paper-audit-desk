@@ -6,6 +6,7 @@
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py prompt <arXiv 编号>                    打印 Lean 形式化提示词
   python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（开 formalise issue）
+  python3 tools/desk.py formalise <arXiv 编号> <meta.json>                全部写不出时（claims 为空、skipped 写明原因）只交 JSON
   python3 tools/desk.py review A<n> <review.json>               审核别人的形式化（七项清单，见 docs/LEAN_PROCESS.md）
   python3 tools/desk.py prove A<n>.claim_k <proof.lean>          交 Lean 证明（正文要有 theorem solution）
   python3 tools/desk.py refute A<n>.claim_k <proof.lean>         交 Lean 证伪（solution : ¬ 命题）
@@ -327,11 +328,17 @@ def main():
     elif a[0] == 'check':
         check(a[1])
     elif a[0] == 'formalise':
-        need(len(a) == 4, 'formalise <arXiv 编号> <meta.json> <claims.lean>')
-        pid, meta, lean = a[1], Path(a[2]).read_text(encoding='utf-8'), Path(a[3]).read_text(encoding='utf-8')
-        json.loads(meta)
-        body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
-        submit(f'formalise {pid}', body, [(f'{pid}.json', meta), (f'{pid}.lean', lean)], wait)
+        need(len(a) in (3, 4), 'formalise <arXiv 编号> <meta.json> [claims.lean]')
+        pid, meta = a[1], Path(a[2]).read_text(encoding='utf-8')
+        if not json.loads(meta).get('claims'):   # 全部跳过：只交 JSON
+            need(len(a) == 3, '全部跳过（claims 为空）时不要带 Lean 文件')
+            body = f'Lean 形式化（全部跳过）：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n'
+            submit(f'formalise {pid}', body, [(f'{pid}.json', meta)], wait)
+        else:
+            need(len(a) == 4, 'formalise <arXiv 编号> <meta.json> <claims.lean>')
+            lean = Path(a[3]).read_text(encoding='utf-8')
+            body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
+            submit(f'formalise {pid}', body, [(f'{pid}.json', meta), (f'{pid}.lean', lean)], wait)
     elif a[0] == 'review':
         need(len(a) == 3 and FORM.match(a[1]), 'review A<n> <review.json>')
         text = Path(a[2]).read_text(encoding='utf-8')

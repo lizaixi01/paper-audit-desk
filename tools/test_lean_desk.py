@@ -104,6 +104,35 @@ class Flow(unittest.TestCase):
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
         self.assertEqual(board['bob']['lean_points'], 30)  # 测试数据里没有引用数，赏金 ×1
 
+    def test_all_skipped_is_recorded_and_leaves_pool(self):
+        ci.save('tasks.json', [dict(id='2501.00001', topic='nt'), dict(id='2501.00002', topic='nt')])
+        ci.save('overview.json', dict(open_tasks=2))
+        ci.save('directions.json', [dict(id='nt', open=2)])
+        body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [
+            {'label': 'Theorem 1', 'why': 'Mathlib 没有 LCD 码的定义'}]}) + '\n```'
+        msg = self.act('formalise 2501.00001', body, 'alice', 40)   # 没有 Lean 代码块也收
+        self.assertIn('已移出待领池', msg)
+        self.assertIn('"all_skipped": true', msg)
+        f = lean_desk.state()['forms']['A40']
+        self.assertTrue(f['all_skipped'])
+        self.assertEqual(f['skipped'][0]['why'], 'Mathlib 没有 LCD 码的定义')
+        self.assertFalse((Path(self.tmp.name) / 'lean/Audit/A40.lean').exists())
+        self.assertEqual([t['id'] for t in ci.load('tasks.json', [])], ['2501.00002'])
+        self.assertEqual(ci.load('overview.json', {})['open_tasks'], 1)
+        self.assertEqual(ci.load('directions.json', [])[0]['open'], 1)
+        self.assertEqual(lean_desk.credits(lean_desk.state()), [])   # 不计分
+        # 之后有人写出了命题，照常收
+        self.act('formalise 2501.00001', FORM, 'bob', 41)
+        self.assertEqual(self.claim('A41.claim_1')['status'], 'pending')
+
+    def test_all_skipped_needs_reasons(self):
+        for meta, err in [({'version': 'v1', 'claims': []}, '逐条写明原因'),
+                          ({'version': 'v1', 'claims': [], 'skipped': [{'label': 'Theorem 1'}]}, 'why')]:
+            msg = self.act('formalise 2501.00001', '```json\n' + json.dumps(meta) + '\n```', 'alice', 42)
+            self.assertIn('没有通过', msg)
+            self.assertIn(err, msg)
+        self.assertEqual(lean_desk.state()['forms'], {})
+
     def test_misformal_retire_voids_result_and_credits_reporter(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)
         self.act('review A10', review_body(claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 13)
