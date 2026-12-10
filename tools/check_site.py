@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "findings.html", "results.html", "community.html"]
-VERSION = "14"
+VERSION = "15"
 errors, warns = [], []
 
 

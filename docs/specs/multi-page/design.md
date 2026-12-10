@@ -119,7 +119,7 @@ Status: approved (2026-12-10)
 - 顶部导航 4 项：领取论文 / 问题与证据 / 审计结果 / 社区；brand 回首页；active 态用 `aria-current="page"`。
 - 深链统一用查询参数 `?paper=<arXiv id>`（drawer 打开时 `history.replaceState` 写入，关闭时清除；`popstate` 时同步）。
 - 每页只请求所需 JSON；**不新增** `titles.json` 或其他数据产物（受「只考虑前端页面」约束），JSON 结构保持原样。
-- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=14`。
+- CSS 仍单文件 `site.css`；Web Awesome 的 token 覆盖、导航、入口卡写进去，删除首页不再用的规则。所有静态资源（含 `vendor/`）统一 `?v=15`。
 - 所有 Web Awesome 资源走本地 `vendor/`，页面不请求任何 Web Awesome CDN。
 - 内容折叠保留原生 `<details>`（无 JS 可用、利于 SEO）；只替换 nav 交互、drawer、tabs、toast、搜索框、徽章、进度条、复制按钮。
 - 保留现有视觉语言（米色纸感、衬线标题、绿色主色），只映射 token，不重做设计系统。
@@ -208,7 +208,7 @@ package.json           # devDependencies：@awesome.me/webawesome、esbuild
 8. **错误态**：Given 阻断 `tasks.json` 请求，Then 首页显示「数据加载失败」与「重试」，点击后重新加载。
 9. **主题**：Given 在首页切到深色，Then 其余 3 页均为深色；刷新保持。
 10. **无障碍**：Given 键盘操作，Then Tab 可依次到达导航与主内容；Esc 关闭 drawer 后焦点回到触发元素。
-11. **缓存**：4 页引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=14`），无 404。
+11. **缓存**：4 页引用的 `site.css`、`site-core.js`、page 脚本、`vendor/*` 版本号一致（`?v=15`），无 404。
 12. **本地 vendor**：Given 断网或屏蔽 jsDelivr，When 打开 4 个页面，Then 组件与主题样式仍正常（除 KaTeX/marked 外不依赖 CDN 加载 UI）。
 13. **体积预算**：Given 构建产物，Then `vendor/webawesome.js` ≤ 320KB（gzip ≤ 85KB，实测 236KB / 58KB），`vendor/webawesome.css` ≤ 60KB（gzip ≤ 10KB，实测 55KB / 7.7KB）。
 14. **FOUC**：Given 限速 3G 首次加载，Then 未定义组件不闪现，组件就绪后 200ms 内可见。
