@@ -16365,7 +16365,7 @@
   "user": "zhangsan706",
   "issue": 782,
   "at": "2026-12-10T07:10:19Z",
-  "status": "needs_check",
+  "status": "accepted",
   "summary": "论文在构造方法 Theorem 3、Lemma 3、Propositions 1-6、Corollary 1、显式 [16,4,12]_{11} 码以及 Table 4 上全部通过验证，但存在两处实质性错误和若干表格笔误：1) Theorem 2(2)(e) 遗漏 q=r^2 前提并将 t<=(r-1)/2 错写为 t<=(q-1)/2，在 r=3, q=9, t=4 时导出不存在的 [12,2,11]_9 MDS 码（n=12 > q+1=10）；2) 第 174 行 T_{u,theta} 漏掉 'x+'（秩 1 不可逆），且 q=3, 5 时不存在非零解满足 alpha^2+beta^2=1，导致修正后的 |T_4(3)|=|T_4(5)|=48 != 384 且 |T_5(3)|=3840 != 103680=|O_5(3)|（反驳 Table 1 与第 201 行猜想），另 Table 1 第 251 行将 |O_5(23)| 误印为 82966104944640（应为 82696104944640）；3) Table 5 第 668、672、682 行三处自对偶基投射参数不",
   "n": 8,
   "fails": 4,
@@ -16428,14 +16428,26 @@
     "agrees": true
    }
   ],
-  "confirmed": [],
-  "waiting": [
-   "Theorem 2(2)(e)",
-   "Definition of T_{u,theta}, Table 1 (T_4, T_5) & Conjecture",
-   "Table 1 (|O_5(23)| digit transposition)",
-   "Table 5 (projection lengths and dimensions)"
+  "confirmed": [
+   {
+    "label": "Theorem 2(2)(e)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Definition of T_{u,theta}, Table 1 (T_4, T_5) & Conjecture",
+    "severity": "笔误"
+   },
+   {
+    "label": "Table 1 (|O_5(23)| digit transposition)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Table 5 (projection lengths and dimensions)",
+    "severity": "笔误"
+   }
   ],
-  "points": 1
+  "points": 2,
+  "unconfirmed": []
  },
  {
   "paper": "1011.4310",
@@ -16776,7 +16788,68 @@
    }
   ],
   "confirmed": [],
+  "points": 1,
+  "unconfirmed": []
+ },
+ {
+  "paper": "1704.04083",
+  "user": "gengmj",
+  "issue": 798,
+  "at": "2026-12-10T07:17:27Z",
+  "status": "accepted",
+  "summary": "最新版 v1 中发现 Theorem 2(2)(e) 的上界转录笔误、Table 1 的 |O_5(23)| 数字换位，以及 Table 5 三项投影长度或维数错误。T_{u,theta} 按印刷定义缺少恒等项，亦为明显笔误。",
+  "n": 4,
+  "fails": 4,
+  "rerun_ok": true,
+  "claims": [
+   {
+    "label": "Theorem 2(2)(e)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail q=9,r=3,t=4,n=12,k=2 requires 12 distinct projective columns but F9 has 10",
+    "agrees": true
+   },
+   {
+    "label": "Definition of T_{u,theta}, Table 1 (T_4, T_5) & Conjecture",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail printed T_{u,theta} is singular and not orthogonal; adding identity repairs this tested generator",
+    "agrees": true
+   },
+   {
+    "label": "Table 1 (|O_5(23)| digit transposition)",
+    "status": "fail",
+    "severity": "笔误",
+    "rerun": "CHECK fail Table 1 has a digit transposition in |O_5(23)|",
+    "agrees": true
+   },
+   {
+    "label": "Table 5 (projection lengths and dimensions)",
+    "status": "fail",
+    "severity": "轻微",
+    "rerun": "CHECK fail 3 Table 5 entries have incorrect projected length or dimension",
+    "agrees": true
+   }
+  ],
+  "confirmed": [
+   {
+    "label": "Theorem 2(2)(e)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Definition of T_{u,theta}, Table 1 (T_4, T_5) & Conjecture",
+    "severity": "笔误"
+   },
+   {
+    "label": "Table 1 (|O_5(23)| digit transposition)",
+    "severity": "笔误"
+   },
+   {
+    "label": "Table 5 (projection lengths and dimensions)",
+    "severity": "笔误"
+   }
+  ],
   "unconfirmed": [],
-  "points": 1
+  "points": 2
  }
 ]
