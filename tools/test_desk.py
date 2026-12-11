@@ -98,8 +98,16 @@ class Submit(unittest.TestCase):
             title, body = self.run_main('refute', 'A12.claim_3', proof)
             self.assertEqual(title, 'refute A12.claim_3')
             self.assertIn('```lean\nimport Mathlib', body.read_text(encoding='utf-8'))
-            title, body = self.run_main('misformal', 'A12.claim_3', '形式化漏了 n ≥ 3 的前提')
-            self.assertEqual((title, body.read_text(encoding='utf-8')), ('misformal A12.claim_3', '形式化漏了 n ≥ 3 的前提'))
+            with mock.patch.dict(desk.os.environ, {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_'))}):
+                title, body = self.run_main('misformal', 'A12.claim_3', '形式化漏了 n ≥ 3 的前提')
+                self.assertEqual((title, body.read_text(encoding='utf-8')), ('misformal A12.claim_3', '形式化漏了 n ≥ 3 的前提'))
+                # 自报的模型 / Harness / 推理强度：正文末尾一行隐藏标记，参数不进标题和正文
+                title, body = self.run_main('refute', 'A12.claim_3', proof, '--model', 'gpt-6.2-sol', '--effort', 'xhigh',
+                                            '--harness', 'codex')
+                text = body.read_text(encoding='utf-8')
+                self.assertEqual(title, 'refute A12.claim_3')
+                self.assertTrue(text.endswith('<!-- desk-agent {"model": "gpt-6.2-sol", "harness": "codex", "effort": "xhigh"} -->\n'))
+            desk.AGENT.clear()
 
     def test_bad_arguments_stop_before_opening_an_issue(self):
         no_solution = self.file('p.lean', 'import Mathlib\n\ntheorem foo : True := trivial\n')

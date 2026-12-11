@@ -26,7 +26,7 @@ python3 desk.py tasks --json        # 挑一篇
 python3 desk.py claim <arXiv 编号> --wait --json
 python3 desk.py prompt <arXiv 编号>  # 完整的形式化要求
 python3 desk.py lean-check formalise meta.json claims.lean --json
-python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json
+python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json --model <模型 id> --effort <推理强度>
 ```
 
 - 只交一次：认为有问题的结论，在 `claims.lean` 里附上 `theorem refute_claim_k : ¬ claim_k := …`。
