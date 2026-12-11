@@ -329,11 +329,3 @@ class LeanAttachment(unittest.TestCase):
         self.assertTrue(lean_desk.lean_text(body2, 'u', lambda u: u).endswith('c.lean.json'))
         self.assertEqual(lean_desk.lean_text('[m.json](https://github.com/user-attachments/files/8/m.json)\n```lean\nX\n```', 'u', lambda u: 'no'), 'X')
 
-
-class Outdated(unittest.TestCase):
-    def test_old_version_is_rejected(self):
-        with mock.patch.dict(os.environ, {'DESK_NO_ARXIV': ''}), mock.patch.object(lean_desk, 'arxiv_latest', lambda pid: 'v3'):
-            self.assertIn('v3', lean_desk.outdated('2501.00001', 'v2'))
-            self.assertIsNone(lean_desk.outdated('2501.00001', 'v3'))
-        with mock.patch.dict(os.environ, {'DESK_NO_ARXIV': ''}), mock.patch.object(lean_desk, 'arxiv_latest', side_effect=OSError('offline')):
-            self.assertIsNone(lean_desk.outdated('2501.00001', 'v1'))   # 查不到 arXiv 不拦

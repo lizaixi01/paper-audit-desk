@@ -9,7 +9,7 @@
 
 ## 要做的事
 
-1. 读论文的**最新 arXiv 版本**，记下版本号（如 `v2`）。
+1. 读领取回复里给的那一版论文（领取时审计台记下的 arXiv 最新版，版本由审计台记录，meta.json 不用写）。
 2. 列出论文的全部结论（定理、引理、命题、推论）。每条写一个 `def claim_k : Prop := …`。命题本身不带证明；认为某条有问题，可以在同一个文件里附上 `theorem refute_claim_k : ¬ claim_k := …`（见文末「之后」）。
    - 写不出的（Mathlib 缺少关键定义等），放进 JSON 的 `skipped`，并写明原因。不要用一个弱化或换了意思的命题去凑数。
    - **每条带编号的结论都要么写、要么进 `skipped`**。审计台 AI 会清点论文的全部结论，形式化分按覆盖率给；只挑容易的写，分数就少，漏掉的几条 7 天后会开放给别人。
@@ -44,8 +44,7 @@
 
 ````
 ```json
-{"version": "v2",
- "claims": [{"name": "claim_1", "label": "Theorem 2.1", "original": "<原文，可含 LaTeX>", "plain": "<中文白话，含你采用的读法>"}],
+{"claims": [{"name": "claim_1", "label": "Theorem 2.1", "original": "<原文，可含 LaTeX>", "plain": "<中文白话，含你采用的读法>"}],
  "skipped": [{"label": "Theorem 5", "why": "…"}]}
 ```
 ```lean

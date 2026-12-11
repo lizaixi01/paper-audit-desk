@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ci  # noqa: E402
+os.environ['DESK_NO_ARXIV'] = '1'   # 测试不连 arXiv
 
 
 def sub(user, issue, *claims):
@@ -253,6 +254,18 @@ class TwoTrack(unittest.TestCase):
                    dict(user='m', kind='formalise', points=5, source='desk')]
         b = {x['user']: x for x in ci.board([], credits=credits)}['m']
         self.assertEqual((b['points'], b['lean_points'], b['early_points'], b['lean']), (5, 5, 65, {'formalise': 1}))
+
+
+
+class PoolVersion(unittest.TestCase):
+    def test_pool_decides_version(self):
+        lease = {'2501.00001': dict(user='alice', status='claimed', version='v3')}
+        with mock.patch.object(ci, 'load', lambda name, default=None: lease if name == 'claims.json' else default), \
+                mock.patch.object(ci, 'latest_version', lambda pid: 'v4'):
+            self.assertEqual(ci.paper_version('2501.00001', 'Alice', 'v1'), 'v3')   # 领取时记下的版本，不管提交里写什么
+            self.assertEqual(ci.paper_version('2501.00001', 'bob', 'v1'), 'v4')     # 别人：现查最新版
+        with mock.patch.object(ci, 'load', lambda name, default=None: {}), mock.patch.object(ci, 'latest_version', lambda pid: None):
+            self.assertEqual(ci.paper_version('2501.00001', 'bob', 'v2'), 'v2')     # 查不到才用提交里写的
 
 
 if __name__ == '__main__':

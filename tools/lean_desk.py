@@ -99,7 +99,8 @@ def lean_text(body, user, fetch=None):
     raise ValueError('提交里没有 ```lean 代码块，也没有 .lean.txt / .lean.json 附件或 Gist')
 
 
-def form_meta(body, user):
+def form_meta(body, user, pid=None):
+    """提交的 meta.json。给了 pid 就由论文池定版本（ci.paper_version：领取时记下的 arXiv 最新版），参与者不用填。"""
     d = json.loads(ci.submission_text(body, user))
     claims, skipped = d.get('claims', []), d.get('skipped', [])
     if not isinstance(claims, list) or not isinstance(skipped, list):
@@ -115,8 +116,10 @@ def form_meta(body, user):
     for c in claims:
         if not c.get('label') or not c.get('original'):
             raise ValueError(f'{c.get("name")} 缺少 label（论文里的编号）或 original（原文）')
-    if not re.fullmatch(r'v\d+', str(d.get('version', ''))):
-        raise ValueError('JSON 里要写形式化依据的 arXiv 版本，例如 "version": "v2"（用最新版）')
+    if pid:
+        d['version'] = ci.paper_version(pid, user, d.get('version'))
+        if not re.fullmatch(r'v\d+', str(d.get('version') or '')):
+            raise ValueError('查不到这篇论文在 arXiv 上的版本（网络问题）。过一会儿重交，或在 JSON 里写 "version": "vN"（arXiv 最新版）')
     d['claims'], d['skipped'] = claims, skipped
     return d
 
@@ -139,19 +142,6 @@ def goal_of(kind, groups):
         return f'Audit.{a} ↔ Audit.{b}', [a, b]
     c = f'A{groups[0]}.{groups[1]}'
     return (f'¬ Audit.{c}' if kind == 'refute' else f'Audit.{c}'), [c]
-
-
-def outdated(pid, version):
-    """形式化必须照 arXiv 最新版写：旧版本退回，返回原因。查不到 arXiv（网络问题）就不拦。DESK_NO_ARXIV=1 时不查（测试用）。"""
-    if os.environ.get('DESK_NO_ARXIV'):
-        return None
-    try:
-        latest = arxiv_latest(pid)
-    except Exception:  # noqa: BLE001
-        return None
-    if int(latest[1:]) > int(str(version)[1:]):
-        return f'{pid} 在 arXiv 上的最新版是 {latest}，你照 {version} 写的。请读 {latest}，照它重写后把 meta.json 的 version 改成 "{latest}" 再交'
-    return None
 
 
 def precheck(kind, groups, user, s):
@@ -207,11 +197,8 @@ def check(out):
         if problem:
             res.update(errors=[problem], rejected=True)   # 条件不符（没冻结、已被证明等），不是 Lean 没通过
         elif kind == 'formalise':
-            meta = form_meta(it['body'], it['user'])
-            old = outdated(groups[0], meta['version'])
-            if old:
-                res.update(errors=[old], rejected=True)
-            elif not meta['claims']:
+            meta = form_meta(it['body'], it['user'], groups[0])
+            if not meta['claims']:
                 res.update(ok=True)   # 全部跳过：没有命题要编译
             else:
                 res.update(lean_check.check_formalisation(it['number'], src, [c['name'] for c in meta['claims']]))
@@ -256,9 +243,9 @@ def record(out):
     imports, body = lean_check.split_imports(src)
     n = it['number']
     if kind == 'formalise' and not form_meta(it['body'], it['user'])['claims']:
-        record_all_skipped(it, groups[0], form_meta(it['body'], it['user']), s)
+        record_all_skipped(it, groups[0], form_meta(it['body'], it['user'], groups[0]), s)
     elif kind == 'formalise':
-        meta = form_meta(it['body'], it['user'])
+        meta = form_meta(it['body'], it['user'], groups[0])
         fid = f'A{n}'
         lean_check.module_path(f'Audit.{fid}').parent.mkdir(parents=True, exist_ok=True)
         lean_check.module_path(f'Audit.{fid}').write_text(lean_check.wrap(f'Audit.{fid}', imports, body), encoding='utf-8')
