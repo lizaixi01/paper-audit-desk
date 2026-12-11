@@ -9099,8 +9099,17 @@
    "label": "Lemma 4, PDF p. 3",
    "original": "For every twin-free graph \\(H\\) and for every graph \\(G\\), \\(R(H,G)<I(H)\\).",
    "plain": "按原文定义重抽样和不重抽样的有限概率。I(H) 为各宿主阶数下普通诱导比例最大值序列的实极限。H 无自环，重抽样宿主允许自环。保留严格不等式以及非空图中的一顶点情形。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2121,
+     "verdict": "problem",
+     "note": "已读取当前 paper.pdf（arXiv:1312.1205v2）；先依据原文与 review-source.lean 写下 readback，再对照所给 plain。主要差异在概率归一化：PDF 第1页把 P(H,G) 定义为诱导副本数除以二项式 C(|G|,|H|)，第3页第2节把 R(H,G) 定义为有放回抽样得到 H 的同构副本的概率；第5页明确另定义带标号概率 p=P/|orbit(H)|、r=R/|orbit(H)|，其中 |orbit(H)|=[S_t:Aut(H)]。Lean 第18—32行只检查固定标号的邻接矩阵完全相等，未对同构重标号取并集，因此 ordinaryProportion 实际为 p，repeatedProportion 实际为 r；第34—40行 inducibility 定义的极限实际是 I(H)/|orbit(H)|，并非第1页的 I(H)。例如取原文第3页明确称为 twin-free 的四顶点路径 P4，并取 G=P4，则 Lean ordinaryProportion=2/24=1/12，原文 P(P4,P4)=1；Lean repeatedProportion=2/4^4=1/128，原文 R(P4,P4)=24/4^4=3/32，相差轨道大小12。故 plain 所称普通诱导比例及原文 P、R、I 的定义未被忠实实现；不能仅因两端同除一个正常数、严格不等式可相互换算而认定这些定义就是印刷版定义。其余核对：Fin 表示任意有限标号图，正阶数使实际抽样分母非零；普通比例仅在 n≥t 的尾部参与最大值条件，较小阶数的零除法值不影响极限。small 简单、large 仅对称而允许自环，与第1、3页约定相符；第三个顶点区分任意一对的 twin-free 定义与第3页及其证明一致。前提可以满足，例如 H=K1、任意非空对称 G、value=1；没有把结论作为假设。印刷版 Lemma 4 的严格小于及一顶点边界均被保留：K1 自动 twin-free，两种概率和诱导率都为1，结论为1<1；这是原文照印本身的问题，不据此擅加 t≥2 等修正。as_printed 判 false 的依据是上述未声明的带标号归一化替换，而不是要求修正这个原文边界问题。",
+     "readback": "任取正整数 t、n，取以 Fin t 为顶点集的无自环对称布尔邻接矩阵 small，以及以 Fin n 为顶点集的对称布尔邻接矩阵 large，后者允许自环。假定 small 的任意两个不同顶点都能由第三个顶点的邻接差异区分。ordinaryProportion 是所有单射中逐对保持 small 固定标号下邻接与非邻接的单射比例；repeatedProportion 则在全部映射中计算同一固定标号匹配事件的比例，只检查源端不同的顶点。若实数 value 是各阶简单图上 ordinaryProportion 最大值序列在阶数趋于无穷时的极限，则 repeatedProportion small large 严格小于 value。一顶点 small 也被量化在内。",
+     "at": "2026-12-11T07:34:28Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
