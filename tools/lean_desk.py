@@ -300,6 +300,10 @@ def record(out):
                                                              if c['user'] != d['user'] else '但两份形式化是同一个人写的，不算独立。'),
                   'ok', claims=ids, module=f'Sub.S{n}', independent=c['user'] != d['user'])
     ci.save(STATE, s)
+    if kind == 'formalise':   # 交了就释放领取，不用等 24 小时过期
+        leases = ci.load('claims.json', {})
+        if ci.release_formalised(leases, s):
+            ci.save('claims.json', leases)
     sync(s)
 
 
