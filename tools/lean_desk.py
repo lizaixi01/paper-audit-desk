@@ -580,6 +580,15 @@ def ai_record(out):
     for r in v.get('results', [v]):
         notes += apply_ai(s, r, write=True)
     ci.save(STATE, s)
+    if v.get('results'):   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
+        b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
+        row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
+                   done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
+                         for k in ('review', 'appeal', 'second', 'judge')},
+                   errors=sum(bool(r.get('error')) for r in v['results']),
+                   used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
+                   cost=round(e['used'] - b['used'], 4) if isinstance(e.get('used'), (int, float)) and isinstance(b.get('used'), (int, float)) else None)
+        ci.save('ai_usage.json', (ci.load('ai_usage.json', []) + [row])[-1000:])
     sync(s)
     (ci.ROOT / 'notes.json').write_text(json.dumps([dict(issue=i, text=t) for i, t in notes], ensure_ascii=False), encoding='utf-8')
 

@@ -441,6 +441,23 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
                 fact=fact)
 
 
+# ---- 用量 ----
+def usage():
+    """模型服务商的额度用量（co.air-outer.com 的 /desk/v2/open/cost），拿不到就返回 None。只记数字，不记密钥。"""
+    base = os.environ.get('STEP_BASE_URL') or ''
+    m = re.match(r'(https?://[^/]+)', base)
+    if not m or not os.environ.get('STEP_API_KEY'):
+        return None
+    try:
+        req = urllib.request.Request(m.group(1) + '/desk/v2/open/cost',
+                                     headers={'Authorization': 'Bearer ' + os.environ['STEP_API_KEY'], 'User-Agent': 'paper-audit-desk'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            u = (json.loads(r.read()).get('data') or {}).get('usage_summary') or {}
+        return {k: u.get(k) for k in ('total', 'used', 'cost_currency', 'period_key', 'unlimited') if k in u}
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # ---- 巡检 ----
 def todo(s):
     """这一轮要做的事：(审核的形式化, 要写第二版的命题, 要过关卡的命题)。新的优先；失败过 TRIES 轮的不再试。"""
@@ -462,6 +479,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     """巡检一轮：审核 → 第二版和等价 → 自动关卡，每一步的结果先记进内存里的状态，同一轮接着做下一步。"""
     env = dict(x.split('=') for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
     limits = dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(limits or {}))
+    before, started = usage(), time.time()
     s = copy.deepcopy(lean_desk.state())
     results = []
 
@@ -486,7 +504,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     _, _, judges = todo(s)
     for c in judges[:limits['judge']]:
         do(judge, s, c['id'], fetch, ask, run, latest)
-    return write(out, dict(kind='batch', results=results))
+    return write(out, dict(kind='batch', results=results, limits=limits, seconds=round(time.time() - started),
+                           usage_before=before, usage_after=usage() if results else before))
 
 
 def review_one(s, fid, fetch=None, ask=None):

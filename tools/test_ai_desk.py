@@ -241,6 +241,14 @@ class OneShot(base.FlowBase):
             res, _ = self.sweep(Model(review={'claim_1': REVIEW_OK}))
         self.assertEqual([r['kind'] for r in res['results']], ['review'])
 
+    def test_usage_is_recorded_per_sweep(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        spent = iter([dict(total=1000, used=10.0, cost_currency='CNY'), dict(total=1000, used=12.5, cost_currency='CNY')])
+        with mock.patch.object(ai_desk, 'usage', lambda: next(spent)):
+            self.sweep(Model(review={'claim_2': REVIEW_OK}))
+        row = ci.load('ai_usage.json', [])[-1]
+        self.assertEqual((row['cost'], row['used'], row['done']['review'], row['done']['judge']), (2.5, 12.5, 1, 1))
+
     def test_no_key_does_nothing(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
         with mock.patch.dict(os.environ, {'STEP_API_KEY': ''}):
