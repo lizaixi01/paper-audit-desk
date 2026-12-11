@@ -34,7 +34,8 @@
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
       没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
   （Python 审计提交 submit/check 已于 2026-12-10 停收）
-  python3 tools/desk.py add <arXiv 编号> [为什么值得审]         推荐一篇没人审过的论文进待领池（机器人查重）"""
+  python3 tools/desk.py add <arXiv 编号> [为什么值得审] [--wait]   推荐一篇没人审过的论文进待领池（先本地查重，再由机器人查重登记）
+  python3 tools/desk.py prompt add                            打印给 AI 助手的找论文、推荐论文提示词"""
 import importlib.util, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
@@ -169,6 +170,23 @@ def full_prompt(pid):
     if pid in ('tasks', 'leads'):
         return head + fetch('prompt/tasks-zh.md')
     return head + f'论文：https://arxiv.org/abs/{pid}\n\n' + fetch('prompt/lean-zh.md')
+
+
+def arxiv_id(x):
+    """链接、带版本号的编号都化成不带版本的 arXiv 编号；看不出来返回空。"""
+    x = re.sub(r'(?i)^.*?arxiv\.org/(?:abs|pdf)/', '', x.strip()).removesuffix('.pdf').strip('/')
+    x = re.sub(r'(?i)^arxiv:', '', x)
+    x = re.sub(r'v\d+$', '', x)
+    return x if re.fullmatch(r'\d{4}\.\d{4,5}|[a-z\-]+(?:\.[A-Z]{2})?/\d{7}', x) else ''
+
+
+def known(pid):
+    """推荐前本地查重（和机器人一样看待领池、已审）：重复返回 (reason, 说明)，否则 None。DeepMind 由机器人查。"""
+    if any(t['id'] == pid for t in get('tasks.json')):
+        return 'duplicate', f'{pid} 已经在待领池里了，可以直接领：python3 desk.py claim {pid} --wait --json'
+    if any(p.get('id') == pid for p in get('papers.json')):
+        return 'audited', f'{pid} 已经审计过了'
+    return None
 
 
 def me():
@@ -603,8 +621,10 @@ def main():
         todo(a[1:])
     elif a[0] == 'prompt' and a[1:] in (['leads'], ['tasks']):
         print(fetch('prompt/tasks-zh.md'))
+    elif a[0] == 'prompt' and a[1:] == ['add']:
+        print(fetch('prompt/add-zh.md'))
     elif a[0] == 'prompt':
-        need(len(a) == 2, 'prompt <arXiv 编号> | prompt tasks')
+        need(len(a) == 2, 'prompt <arXiv 编号> | prompt tasks | prompt add')
         print(full_prompt(a[1]))
     elif a[0] == 'claim':
         need(len(a) >= 2, 'claim <arXiv 编号> | claim --topic <方向>')
@@ -677,17 +697,25 @@ def main():
         body = f'审计结果：https://arxiv.org/abs/{pid}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
         if len(body) > 60000:
             # issue 正文上限 65536 字：放进自己的 Gist（不公开列出），正文只留链接，机器人会去取
-            out = subprocess.run(['gh', 'gist', 'create', '--filename', f'{fname(pid)}.json', path], capture_output=True, text=True)
-            if out.returncode:
-                sys.exit(f'结果太大，自动放进 Gist 失败：{out.stderr.strip()}。'
+            res = subprocess.run(['gh', 'gist', 'create', '--filename', f'{fname(pid)}.json', path], capture_output=True, text=True)
+            if res.returncode:
+                sys.exit(f'结果太大，自动放进 Gist 失败：{res.stderr.strip()}。'
                          f'也可以在网页上开 submit {pid} 的 issue，把 {path} 拖进正文作附件')
-            url = out.stdout.strip().splitlines()[-1]
+            url = res.stdout.strip().splitlines()[-1]
             body = f'审计结果：https://arxiv.org/abs/{pid}\n\n结果较大，放在 Gist：{url}\n'
             print('结果较大，已放进 Gist：', url)
         gh('--title', f'submit {pid}', body=body)
     elif a[0] == 'add':
-        pid = re.sub(r'v\d+$', '', re.sub(r'^.*abs/', '', a[1]))
-        gh('--title', f'add {pid}', body=' '.join(a[2:]))
+        need(len(a) >= 2, 'add <arXiv 编号> [为什么值得审]')
+        pid = arxiv_id(a[1])
+        if not pid:
+            sys.exit(f'看不出 arXiv 编号：{a[1]}（写成 2501.01234 或 math/0207208）')
+        seen = known(pid)
+        if seen:   # 本地就能查出来的重复，不开 issue
+            out(dict(status='rejected', kind='add', paper=pid, reason=seen[0], errors=[seen[1]],
+                     next='换一篇：python3 desk.py add <arXiv 编号> "为什么值得审" --wait --json'), seen[1])
+            sys.exit(1)
+        submit(f'add {pid}', ' '.join(a[2:]), [], wait, timeout=min(timeout, 900))
     else:
         print(__doc__)
 

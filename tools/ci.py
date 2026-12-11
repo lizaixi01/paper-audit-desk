@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 LEASE_HOURS = 24
 MAX_CLAIMS = 50
+MAX_ADDS_PER_DAY = 20     # 每人每天（UTC）最多推荐几篇：AI 能批量推荐，防止刷满待领池
 MAX_AUDITORS = 3
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
@@ -467,35 +468,50 @@ def topic_of(title):
 
 
 def add():
-    """推荐一篇没人审过的论文：查重（待领池、已审、已提交、DeepMind formal-papers），再加入待领池。"""
+    """推荐一篇没人审过的论文：查重（待领池、已审、已提交、DeepMind formal-papers），再加入待领池。
+    回复末尾带 desk-result JSON（kind=add）：ok 已加入；rejected 带 reason（duplicate / audited / deepmind / not_found / bad_id / limit）；
+    fault 是 arXiv 连不上，可以重交。"""
     it = issue()
     pid = paper_id(it['title'])
+    nxt = '推荐下一篇：python3 desk.py add <arXiv 编号> "为什么值得审" --wait --json'
+
+    def no(text, reason, status='rejected', next=nxt):
+        return say(tag(text, status, 'add', paper=pid, reason=reason, next=next))
     if not pid:
-        return say('标题里没有找到 arXiv 编号。标题写成 `add 2501.01234` 这样。')
+        return no('标题里没有找到 arXiv 编号。标题写成 `add 2501.01234` 这样。', 'bad_id')
     tasks = load('tasks.json', [])
     if any(t['id'] == pid for t in tasks):
-        return say(f'`{pid}` 已经在待领池里了，谢谢！可以直接领取它。')
+        return no(f'`{pid}` 已经在待领池里了，谢谢！可以直接领取它。', 'duplicate')
     if any(p['id'] == pid for p in load('papers.json', [])) or any(s['paper'] == pid for s in load('submissions.json', [])):
-        return say(f'`{pid}` 已经审计过了，结果在审计台的「审计结果」里。')
+        return no(f'`{pid}` 已经审计过了，结果在审计台的「审计结果」里。', 'audited')
+    today = now()[:10]
+    mine = sum(str(t.get('added_by', '')).lower() == it['user'].lower() and str(t.get('added_at', ''))[:10] == today for t in tasks)
+    if mine >= MAX_ADDS_PER_DAY:
+        return no(f'每人每天最多推荐 {MAX_ADDS_PER_DAY} 篇，你今天已经推荐了 {mine} 篇。明天（UTC）再来。', 'limit',
+                  next='今天的推荐额度用完了，明天再推荐；现在可以 python3 desk.py tasks --json 领一篇来审')
     try:
         meta = arxiv_meta(pid)
     except RuntimeError as e:
-        return say(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。')
+        return no(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'arxiv', 'fault',
+                  next=f'过几分钟重交：python3 desk.py add {pid} "理由" --wait --json')
     if not meta:
-        return say(f'arXiv 上找不到 `{pid}`，请检查编号。')
+        return no(f'arXiv 上找不到 `{pid}`，请检查编号。', 'not_found')
     if in_deepmind(pid):
-        return say(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！')
+        return no(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！', 'deepmind')
     why = re.sub(r'\s+', ' ', it['body'] or '').strip()[:200]
     cites = citations_of(pid)
-    tasks.insert(0, dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'], topic=topic_of(meta['title']),
+    topic = topic_of(meta['title'])
+    tasks.insert(0, dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'], topic=topic,
                          citations=cites or 0, citations_checked=cites is not None, why=why, source='user',
                          added_by=it['user'], added_at=now()))
     save('tasks.json', tasks)
     sync_counts(tasks)
     m = bounty(cites)
-    say(f'已把 `{pid}` 加入待领池：{meta["title"]}\n\n'
-        + (f'这篇引用 {cites} 次，是**赏金论文**：确认的问题按 {m} 倍计分。\n\n' if m > 1 else '')
-        + f'如果它之后被两人独立判为实质性问题，你作为推荐人加 {RECOMMEND_POINTS} 分。', quiet=True)
+    say(tag(f'已把 `{pid}` 加入待领池：{meta["title"]}\n\n'
+            + (f'这篇引用 {cites} 次，是**赏金论文**：确认的问题按 {m} 倍计分。\n\n' if m > 1 else '')
+            + '论文页会显示你是推荐人。',
+            'ok', 'add', paper=pid, title=meta['title'], topic=topic, citations=cites or 0, bounty=m,
+            next=f'{nxt}；也可以自己领它：python3 desk.py claim {pid} --wait --json'), quiet=True)
 
 
 def sync_counts(tasks):
@@ -510,9 +526,9 @@ def sync_counts(tasks):
         save('directions.json', dirs)
 
 
-def tag(text, status, **extra):
+def tag(text, status, kind='claim', **extra):
     """回复末尾加一行隐藏的 JSON 给 Agent 看（desk.py 读它）：status 是 ok / rejected / fail / fault。"""
-    return f'{text}\n\n<!-- desk-result {json.dumps(dict(kind="claim", status=status, **extra), ensure_ascii=False)} -->'
+    return f'{text}\n\n<!-- desk-result {json.dumps(dict(kind=kind, status=status, **extra), ensure_ascii=False)} -->'
 
 
 def claim():
