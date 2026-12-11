@@ -480,7 +480,7 @@ def add_tag(text, status, **extra):
 def add():
     """推荐一篇没人审过的论文。机器人只做能机械判断的：编号、查重（待领池、待审区、已审、DeepMind formal-papers）、
     arXiv 主分类、每人每天的上限；通过的进待审区 data/proposals.json，由审计台 AI 判断能不能用 Lean 审计，能才进待领池。
-    推荐理由只给审计台 AI 参考，不进待领池、不在网站上显示：网站上的说明由 AI 重写，不含人名和单位。"""
+    待领池里的说明是 AI 写的要形式化的结论，后面接推荐理由。"""
     import screen   # noqa: PLC0415  只在这里用：主分类白名单和方向
     it = issue()
     pid = paper_id(it['title'])
@@ -514,7 +514,7 @@ def add():
     save('proposals.json', props)
     say(add_tag(f'已收到推荐：{meta["title"]}\n\n'
                 '审计台 AI 会读摘要，判断它的主要结论能不能忠实地写成 Lean 命题，通常一小时内在这里回复。'
-                '能写才放进待领池；网站上的说明由 AI 重写，不显示推荐理由。',
+                '能写才放进待领池。',
                 'ok', paper=pid, screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json'), quiet=True)
 
 

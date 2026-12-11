@@ -32,10 +32,6 @@ export function checkPaper(ref: string, tasks: Task[], papers: Paper[], proposal
   return { kind: 'ok', id }
 }
 
-/** 推荐理由里不该有的：人名称谓、单位。网站不显示推荐理由，但 issue 是公开的。和 tools/ai_desk.py 的 PERSONAL 同一套词。 */
-const PERSONAL = /老师|教授|教师|学院|大学|研究所|实验室|同学|Prof\.|University|Institute|College|Dr\./i
-export const hasPersonal = (text: string): boolean => PERSONAL.test(text)
-
 export const recommendIssueUrl = (id: string, note: string): string =>
   NEW_ISSUE + '?title=' + encodeURIComponent('add ' + id) + '&body=' + encodeURIComponent(note.trim())
 
@@ -44,7 +40,7 @@ export const RECOMMEND_PROMPT = [
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/add-zh.md 并照做。',
   '帮我给论文审计台推荐还没人审过、能用 Lean 审计的数学或理论计算机论文：',
   '每篇用 python3 desk.py add <arXiv 编号> "一句话：哪条结论值得查" --wait --json 提交，按返回的 status 和 why 决定下一篇。',
-  '理由里只写数学内容，不写老师、作者的姓名或单位；每人每天最多 100 篇。',
+  '每人每天最多 100 篇。',
 ].join('\n')
 
 export const STATUS_LABEL: Record<string, { label: string; tone: 'mineral' | 'amber' | 'neutral' | 'vermilion' }> = {

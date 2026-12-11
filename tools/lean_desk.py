@@ -673,7 +673,7 @@ def notify(s):
 
 def apply_screen(v):
     """审计台 AI 对一篇推荐的判断（ai_desk.screen）：能审计就放进待领池最前面，不能就记下原因；两种都回复推荐的 issue。
-    推荐理由（note）和摘要判完就删，待审区只留结论。返回 [(issue 号, 回复)]。"""
+    待领池的说明是 AI 写的要形式化的结论，后面接推荐理由。摘要判完就删。返回 [(issue 号, 回复)]。"""
     props = ci.load('proposals.json', [])
     p = next((x for x in props if x['id'] == v.get('paper') and x.get('status') == 'pending'), None)
     if not p:
@@ -689,12 +689,13 @@ def apply_screen(v):
         p.update(status='accepted' if v.get('ok') else 'rejected', why=v.get('why') or '', claim=v.get('claim') or '',
                  mathlib=v.get('mathlib') or [])
     p.update(decided_at=ci.now())
-    p.pop('note', None), p.pop('abstract', None), p.pop('error', None)
+    p.pop('abstract', None), p.pop('error', None)
     tasks = ci.load('tasks.json', [])
     if p['status'] == 'accepted' and not any(t['id'] == p['id'] for t in tasks):
         cites = ci.citations_of(p['id'])
         tasks.insert(0, dict(id=p['id'], title=p['title'], year=p.get('year'), field=p.get('field'), topic=p.get('topic') or 'other',
-                             citations=cites or 0, citations_checked=cites is not None, why=p['claim'], source='user',
+                             citations=cites or 0, citations_checked=cites is not None,
+                             why=p['claim'] + (f'。推荐理由：{p["note"]}' if p.get('note') else ''), source='user',
                              added_by=p['user'], added_at=ci.now()))
         ci.save('tasks.json', tasks)
         ci.sync_counts(tasks)

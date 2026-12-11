@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arxivId, checkPaper, hasPersonal, recommendIssueUrl } from '../src/lib/recommend'
+import { arxivId, checkPaper, recommendIssueUrl } from '../src/lib/recommend'
 
 describe('arxivId', () => {
   it('accepts ids, links, versions and old-style ids', () => {
@@ -30,11 +30,6 @@ describe('checkPaper', () => {
 })
 
 describe('recommend text', () => {
-  it('flags names and affiliations', () => {
-    expect(hasPersonal('高照省老师的论文')).toBe(true)
-    expect(hasPersonal('Prof. Smith')).toBe(true)
-    expect(hasPersonal('Theorem 3 的计数公式')).toBe(false)
-  })
   it('prefills the add issue', () => {
     const u = recommendIssueUrl('2501.00005', ' Theorem 3 ')
     expect(u).toContain('title=' + encodeURIComponent('add 2501.00005'))
