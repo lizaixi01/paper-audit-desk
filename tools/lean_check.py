@@ -163,6 +163,29 @@ def attached(src):
     return [('refute' if k == 'refute' else 'prove', c) for k, c in ATTACHED.findall(src)]
 
 
+OPEN_SHARE = 3       # open 的命题最多占全部的 1/OPEN_SHARE
+OPEN_MIN = 15        # open 要写清楚卡在哪一步，至少这么多字
+
+
+def package_problems(meta, src):
+    """审计包：每条命题要么在 Lean 里附 prove_claim_k / refute_claim_k，要么在 JSON 里写 open（证不出也找不到反例时卡在哪一步）；
+    open 的不超过全部命题的 1/OPEN_SHARE。全部跳过（claims 为空）的不查。CI 和 desk.py lean-check 都用这一份。"""
+    claims = [c for c in meta.get('claims') or [] if isinstance(c, dict)]
+    if not claims:
+        return []
+    done = {c for _, c in attached(src)}
+    left = [c for c in claims if c.get('name') not in done]
+    p = []
+    bare = [str(c.get('name')) for c in left if len(str(c.get('open') or '').strip()) < OPEN_MIN]
+    if bare:
+        p.append(f'这些命题既没附 prove_/refute_，也没在 JSON 里写 open（至少 {OPEN_MIN} 字，写清楚证明卡在哪一步、'
+                 f'反例试过哪些）：{"、".join(bare[:20])}。每条都要给出证明、反例，或者写明 open')
+    if OPEN_SHARE * len(left) > len(claims):
+        p.append(f'没附证明或反例的命题有 {len(left)} 条，超过全部 {len(claims)} 条的 1/{OPEN_SHARE}：'
+                 f'多证几条成立、或多找几条反例再交（最多 {len(claims) // OPEN_SHARE} 条可以 open）')
+    return p
+
+
 def check_formalisation(n, src, claims):
     """一份形式化：claims 是 JSON 里列出的命题名（claim_1 …）。每个都必须是 Prop 类型的定义，且只用标准公理。
     可以附带证伪或证明（见 attached）：内核核对它们的类型就是 ¬ claim_k 或 claim_k，也只许用标准公理。"""

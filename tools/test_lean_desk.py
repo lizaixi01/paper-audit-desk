@@ -30,14 +30,17 @@ def review_body(**verdicts):
 
 
 class FlowBase(unittest.TestCase):
-    """临时目录里的空审计台：假的编译，act() 模拟一个 issue 事件。没有测试，给别的测试文件继承。"""
+    """临时目录里的空审计台：假的编译，act() 模拟一个 issue 事件。没有测试，给别的测试文件继承。
+    PACKAGE=False：按审计包之前的规则交（不附证明也能冻结），测后面的流程；审计包本身见 test_package.py。"""
+    PACKAGE = False
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
         (root / 'data').mkdir()
         (root / 'lean').mkdir()
         self.patches = [mock.patch.object(ci, 'DATA', root / 'data'), mock.patch.object(ci, 'ROOT', root),
-                        mock.patch.object(lean_check, 'LEAN', root / 'lean')]
+                        mock.patch.object(lean_check, 'LEAN', root / 'lean'),
+                        mock.patch.object(lean_desk, 'PACKAGE', self.PACKAGE)]
         for p in self.patches:
             p.start()
         self.out = root / 'out'

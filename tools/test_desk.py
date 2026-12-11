@@ -143,6 +143,24 @@ class LeanCheckWithoutLean(unittest.TestCase):
             self.assertIn('claim_1', ' '.join(r['errors']))
 
 
+    def test_package_checked_before_submitting(self):
+        """审计包规则在本地就查：没附证明、反例或 open 的命题直接报出来，不用交到 CI 才知道。"""
+        with tempfile.TemporaryDirectory() as t:
+            src = Path(t, 'c.lean')
+            src.write_text('import Mathlib\n\ndef claim_1 : Prop := True\n\ndef claim_2 : Prop := True\n\n'
+                           'def claim_3 : Prop := True\n\ntheorem prove_claim_1 : claim_1 := trivial\n'
+                           'theorem prove_claim_2 : claim_2 := trivial\n', encoding='utf-8')
+            claims = [dict(name=f'claim_{i}', label=f'T{i}', original='x') for i in (1, 2, 3)]
+            meta = Path(t, 'm.json')
+            meta.write_text(json.dumps(dict(claims=claims)), encoding='utf-8')
+            code, r = self.run_check('formalise', str(meta), str(src))
+            self.assertEqual(code, 1)
+            self.assertTrue(any('claim_3' in e and 'open' in e for e in r['errors']))
+            claims[2]['open'] = '要用论文第 3 节的估计，Mathlib 没有；n ≤ 1000 内没搜到反例'
+            meta.write_text(json.dumps(dict(claims=claims), ensure_ascii=False), encoding='utf-8')
+            code, r = self.run_check('formalise', str(meta), str(src))
+            self.assertEqual((code, r['ok']), (0, True))
+
 
 class Todo(unittest.TestCase):
     def test_lists_what_others_can_take(self):
