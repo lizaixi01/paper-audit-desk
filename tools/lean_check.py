@@ -8,7 +8,7 @@
   python3 tools/lean_check.py formalise <n> <file>            检查形式化：每个 claim_k 是 Prop、不用额外公理
   python3 tools/lean_check.py solution <n> <goal> <file>      检查证明：theorem solution 的类型就是 goal
 """
-import json, os, re, shlex, subprocess, sys
+import json, os, re, shlex, subprocess, sys, threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,9 +90,17 @@ def wrap(module, imports, body):
     return f'{head}\n\nset_option autoImplicit false\n\nnamespace {module}\n\n{body.strip()}\n\nend {module}\n'
 
 
+_LAKE = threading.Lock()   # 审计台 AI 并发巡检时，同一个 lean/ 工作区一次只跑一个 lake，超时只算自己的编译时间
+
+
 def _run(args, seconds):
     """在 lean/ 下运行 lake。LEAN_SANDBOX 是隔离前缀（单独用户、断网）；超时算检查出错，不算判定失败。"""
     prefix = shlex.split(os.environ.get('LEAN_SANDBOX', ''))
+    with _LAKE:
+        return _run_locked(prefix, args, seconds)
+
+
+def _run_locked(prefix, args, seconds):
     try:
         p = subprocess.run(prefix + args, cwd=LEAN, capture_output=True, text=True, timeout=seconds)
         return p.returncode, p.stdout + p.stderr, False
