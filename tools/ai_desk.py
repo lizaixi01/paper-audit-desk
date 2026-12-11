@@ -26,21 +26,49 @@ LIMITS = dict(review=10, second=3, judge=3)   # 每轮巡检最多做多少件
 
 
 # ---- 模型 ----
-def llm(prompt, effort='high'):
-    base = os.environ.get('STEP_BASE_URL') or 'https://api.stepfun.com/v1'
-    body = dict(model=os.environ.get('STEP_MODEL') or 'step-5', messages=[dict(role='user', content=prompt)],
-                reasoning_effort=effort)
-    req = urllib.request.Request(base.rstrip('/') + '/chat/completions', data=json.dumps(body).encode('utf-8'),
-                                 headers={'Authorization': 'Bearer ' + os.environ['STEP_API_KEY'],
-                                          'Content-Type': 'application/json'})
+PROVIDERS = dict(
+    # 主模型：审核（冻结的关口）、第一次定性、写不出时的兜底。按量付费
+    step=('STEP_API_KEY', 'STEP_BASE_URL', 'https://api.stepfun.com/v1', 'STEP_MODEL', 'step-5'),
+    # 免费模型：另一家的模型，用在要"换一个人看"的地方（复审、第二次定性），和先试的活（第二版、等价、重算、核对版本）。
+    # 没配 FREE_API_KEY，或者它出错、限流，就改用主模型
+    free=('FREE_API_KEY', 'FREE_BASE_URL', 'https://openrouter.ai/api/v1', 'FREE_MODEL', 'meta/muse-ember-1.1:free'),
+)
+CALLS = {}   # 这一轮每个模型调用了几次（记进用量）
+
+
+def call(provider, prompt, effort='high'):
+    key, base, base_default, model, model_default = PROVIDERS[provider]
+    body = dict(model=os.environ.get(model) or model_default, messages=[dict(role='user', content=prompt)], reasoning_effort=effort)
+    req = urllib.request.Request((os.environ.get(base) or base_default).rstrip('/') + '/chat/completions',
+                                 data=json.dumps(body).encode('utf-8'),
+                                 headers={'Authorization': 'Bearer ' + os.environ[key], 'Content-Type': 'application/json'})
     for i in range(3):
         try:
             with urllib.request.urlopen(req, timeout=1200) as r:
-                return json.load(r)['choices'][0]['message']['content']
+                text = json.load(r)['choices'][0]['message']['content']
+            if not text:
+                raise ValueError('空回复')
+            CALLS[provider] = CALLS.get(provider, 0) + 1
+            return text
         except Exception:  # noqa: BLE001  网络或限流：等一会儿重试
             if i == 2:
                 raise
             time.sleep(30 * (i + 1))
+
+
+def llm(prompt, effort='high'):
+    """主模型（Step）。"""
+    return call('step', prompt, effort)
+
+
+def free_llm(prompt, effort='high'):
+    """免费模型（默认 OpenRouter 上的 meta/muse-ember-1.1:free）；没配或出错就用主模型。"""
+    if os.environ.get('FREE_API_KEY'):
+        try:
+            return call('free', prompt, effort)
+        except Exception:  # noqa: BLE001
+            CALLS['free_failed'] = CALLS.get('free_failed', 0) + 1
+    return llm(prompt, effort)
 
 
 def json_block(text):
@@ -69,7 +97,8 @@ def ask_json(ask, prompt):
     try:
         return json_block(text)
     except ValueError as e:
-        return json_block(ask(REPAIR_PROMPT.format(error=str(e)[:200], text=text[-30000:])))
+        fix = free_llm if ask is llm else ask     # 改格式是小活，用免费模型
+        return json_block(fix(REPAIR_PROMPT.format(error=str(e)[:200], text=text[-30000:])))
 
 
 def lean_block(text):
@@ -199,7 +228,7 @@ def appeal(s, cid, fetch=None, ask=None):
     """形式化者申请的复审：换一种提示、只审这一条，不给它之前的判词和申请理由。"""
     c = s['claims'][cid]
     f = s['forms'][c['form']]
-    reply = ask_json(ask or llm, review_prompt(f, [c], fetch, APPEAL_PREFIX, s=s))
+    reply = ask_json(ask or free_llm, review_prompt(f, [c], fetch, APPEAL_PREFIX, s=s))   # 复审换一家的模型
     r = (reply.get('claims') or {}).get(cid.split('.')[1]) or {}
     return dict(kind='appeal', claim=cid, review=dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
                                                     readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000]))
@@ -270,6 +299,26 @@ If they are genuinely not equivalent, still reply with your best attempt; the ke
 """
 
 
+def chain(ask):
+    """先试的活（结果由内核或沙箱核对，答错了不会算数）：先用免费模型试，不行再用主模型。测试里传 ask 就只用它。"""
+    if ask:
+        return [ask]
+    return ([lambda p: call('free', p)] if os.environ.get('FREE_API_KEY') else []) + [llm]
+
+
+def retry_chain(asks, make, check):
+    """按顺序换模型，每个模型试 ATTEMPTS 次；模型出错（限流、网络）也换下一个。"""
+    last = dict(ok=False, errors=['没有可用的模型'])
+    for ask in asks:
+        try:
+            last = retry(lambda fb: ask(make(fb)), check)
+        except Exception as e:  # noqa: BLE001
+            last = dict(ok=False, errors=[f'模型出错：{str(e)[:200]}'])
+        if last.get('ok') or last.get('fault'):
+            return last
+    return last
+
+
 def retry(make, check, attempts=ATTEMPTS):
     """问模型、检查，失败就带着报错再问。make(feedback) → 回复文本；check(回复) → dict(ok, errors, ...)。"""
     feedback, last = '', dict(ok=False, errors=['没有尝试'])
@@ -286,7 +335,7 @@ def retry(make, check, attempts=ATTEMPTS):
 def second(s, cid, fetch=None, ask=None, check=None, check_sol=None):
     """给已证伪的 A<n>.claim_k 盲写第二版 A<n>s<k>.claim_1：给论文原文、结论编号和形式化者引的原文
     （只用来定位是哪一条，LaTeX 里没有编号），不给原来的 Lean。编译通过后接着尝试证明两版等价。"""
-    ask, check = ask or llm, check or lean_check.check_formalisation
+    asks, check = chain(ask), check or lean_check.check_formalisation
     check_sol = check_sol or lean_check.check_solution
     c = s['claims'][cid]
     f = s['forms'][c['form']]
@@ -304,9 +353,9 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None):
         except Exception:  # noqa: BLE001  原文引文可有可无
             got['original'] = ''
         return check(sid[1:], src, ['claim_1'])
-    v = retry(lambda fb: ask(SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
-                                                   locator=str(c.get('original') or '')[:1500], feedback=fb, paper=paper)),
-              check_second)
+    v = retry_chain(asks, lambda fb: SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
+                                                           locator=str(c.get('original') or '')[:1500], feedback=fb, paper=paper),
+                    check_second)
     res = dict(kind='second', claim=cid, ok=bool(v.get('ok')), attempts=v.get('attempts'), errors=v.get('errors') or [])
     if not v.get('ok'):
         return res
@@ -323,7 +372,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None):
             return dict(ok=False, errors=['回复里没有 Lean 代码块'])
         srcs['src'] = src
         return check_sol(sid[1:], goal, src, [ma, mb])
-    e = retry(lambda fb: ask(EQUIV_PROMPT.format(ma=ma, mb=mb, goal=goal, a=a, b=b, feedback=fb)), check_equiv)
+    e = retry_chain(asks, lambda fb: EQUIV_PROMPT.format(ma=ma, mb=mb, goal=goal, a=a, b=b, feedback=fb), check_equiv)
     res['equiv'] = dict(ok=bool(e.get('ok')), attempts=e.get('attempts'), errors=e.get('errors') or [])
     if e.get('ok'):
         res['equiv']['source'] = srcs['src']
@@ -429,7 +478,7 @@ def solution_source(c):
 
 def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     """Lean 确认的问题过自动关卡：两次定性、核对最新版、Python 重算、事实说明。"""
-    ask, run = ask or llm, run or run_python
+    main, other, run = ask or llm, ask or free_llm, run or run_python   # 两次定性用两家的模型
     c = s['claims'][cid]
     f = s['forms'][c['form']]
     paper = paper_source(c['paper'], f['version'], fetch)
@@ -437,8 +486,8 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     proof = solution_source(c)
     args = dict(pid=c['paper'], version=f['version'], label=c['label'], lean=lean, proof=proof, paper=paper)
     votes = []
-    for prompt in SEVERITY_PROMPTS:
-        r = ask_json(ask, prompt.format(**args))
+    for prompt, who in zip(SEVERITY_PROMPTS, (main, other)):
+        r = ask_json(who, prompt.format(**args))
         votes.append(dict(severity='笔误' if str(r.get('severity', '')).lower().startswith('mis') else '实质性',
                           reason=str(r.get('reason', ''))[:800]))
     agree = votes[0]['severity'] == votes[1]['severity']
@@ -447,7 +496,7 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     newest = (latest or lean_desk.arxiv_latest)(c['paper'])
     version = dict(latest=newest, ok=newest == f['version'])
     if not version['ok']:
-        r = ask_json(ask, VERSION_PROMPT.format(latest=newest, pid=c['paper'], version=f['version'], label=c['label'],
+        r = ask_json(other, VERSION_PROMPT.format(latest=newest, pid=c['paper'], version=f['version'], label=c['label'],
                                                  original=str(c.get('original') or '')[:3000],
                                                  paper=paper_source(c['paper'], newest, fetch)))
         version.update(ok=r.get('unchanged') is True, quote=str(r.get('quote', ''))[:1500])
@@ -471,8 +520,8 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
         if last == 'CONFIRMED':
             return dict(ok=True)
         return dict(ok=False, errors=[f'退出码 {code}，最后一行是 {last[:200]!r}', out[-1500:]])
-    v = retry(lambda fb: ask(RECOMPUTE_PROMPT.format(feedback=fb, original=str(c.get('original') or '')[:3000], **args)),
-              check_script)
+    v = retry_chain(chain(ask), lambda fb: RECOMPUTE_PROMPT.format(feedback=fb, original=str(c.get('original') or '')[:3000], **args),
+                    check_script)
     fact = got.get('fact', '')
     if len(fact) > 300 or any(w in fact for w in BANNED_WORDS):
         fact = ''
@@ -520,6 +569,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     env = dict(x.split('=') for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
     limits = dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(limits or {}))
     before, started = usage(), time.time()
+    CALLS.clear()
     s = copy.deepcopy(lean_desk.state())
     results = []
 
@@ -545,7 +595,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     for c in judges[:limits['judge']]:
         do(judge, s, c['id'], fetch, ask, run, latest)
     return write(out, dict(kind='batch', results=results, limits=limits, seconds=round(time.time() - started),
-                           usage_before=before, usage_after=usage() if results else before))
+                           usage_before=before, usage_after=usage() if results else before, calls=dict(CALLS)))
 
 
 def review_one(s, fid, fetch=None, ask=None):
