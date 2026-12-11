@@ -8,12 +8,6 @@
         if (n.dataset.open === dir.id) n.textContent = dir.open;
       });
     });
-    const lc = (d.lean || {}).claims || {}, claims = Object.values(lc);
-    const counts = {
-      // 冻结 7 天后才对所有人开放（之前只有形式化者能证明或证伪）
-      frozen: claims.filter(c => c.status === 'frozen' && (!c.frozen_at || Date.now() - Date.parse(c.frozen_at) > 7 * 864e5)).length,
-    };
-    document.querySelectorAll('[data-lean]').forEach(n => { n.textContent = counts[n.dataset.lean]; });
 
     /* 赏金榜：和概览页同一排序（有历史线索的先，其次引用数） */
     const claimsBy = d.claims || {}, box = document.getElementById('bounty');

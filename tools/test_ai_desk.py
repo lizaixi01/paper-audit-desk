@@ -162,7 +162,7 @@ class OneShot(base.FlowBase):
         self.assertTrue(f[0]['checks']['python'])
         # 一个人拿到形式化、证伪、形式化者三份；AI 写的第二版和等价不给任何人
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found_misprint', 1), ('alice', 'refute_misprint', 2)])
+        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'problem_misprint', 3)])
 
     def test_open_report_pauses_publication(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
@@ -268,10 +268,10 @@ class OneShot(base.FlowBase):
         self.assertTrue(any('复审结果' in n['text'] and '"ai-appeal"' in n['text'] for n in notes))
         self.assertIn('现在是 refuted', self.act('appeal A10.claim_2', '', 'alice', 23))
 
-    def test_reserved_for_formaliser_after_freeze(self):
+    def test_only_formaliser_can_prove_or_refute(self):
         self.act('formalise 2501.00001', base.FORM, 'alice', 10)
         self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}))
-        self.assertIn('只有形式化者 @alice', self.act('refute A10.claim_2', PROOF, 'bob', 20))
+        self.assertIn('只由写出这条命题的人交', self.act('refute A10.claim_2', PROOF, 'bob', 20))
         self.assertIn('Lean 证伪通过', self.act('refute A10.claim_2', PROOF, 'alice', 21))
 
     def test_limits_from_environment(self):

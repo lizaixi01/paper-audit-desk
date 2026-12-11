@@ -95,18 +95,15 @@ class Flow(FlowBase):
                                                  claim_2=dict(OK_REVIEW)), 'carol', 13)
         self.assertIn('没有全部勾上', msg)
         self.assertEqual((self.claim('A10.claim_1')['status'], self.claim('A10.claim_2')['status']), ('pending', 'frozen'))
-        # 冻结后 7 天只有形式化者能证伪；过了保留期谁都可以
-        self.assertIn('只有形式化者 @alice', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 17))
-        s = lean_desk.state()
-        s['claims']['A10.claim_2']['frozen_at'] = '2000-01-01T00:00:00Z'
-        ci.save(lean_desk.STATE, s)
+        # 证明和反例只由形式化者自己交
+        self.assertIn('只由写出这条命题的人交', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 17))
         # 证伪失败不记录；成功则 refuted，但没有独立第二版之前不算 Lean 确认
         self.ok = False
-        self.assertIn('没有通过 Lean 检查', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 14))
+        self.assertIn('没有通过 Lean 检查', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'alice', 14))
         self.ok = True
-        msg = self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 15)
+        msg = self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'alice', 15)
         self.assertIn('审计台 AI 会不看这份 Lean', msg)
-        self.assertIn('已经被证伪', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'dave', 16))
+        self.assertIn('已经被证伪', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'alice', 16))
         s = lean_desk.state()
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), s))
         # 论文归 alice：别人不能再形式化，也不能交等价证明
@@ -131,18 +128,17 @@ class Flow(FlowBase):
         self.assertEqual([(x['paper'], x.get('source'), x.get('ref'), x.get('issue')) for x in f],
                          [('2501.00001', 'desk', 'A10.claim_2', 15), ('2401.00009', 'ai4math', None, None)])
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        # 确认一个问题：证伪者 20、形式化者 5；审核、第二版、等价是审计台 AI 做的，不计分；没有赏金
-        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found', 5), ('bob', 'refute', 20)])
+        # 一个人走完：形式化 5 + 确认问题 25；审核、第二版、等价是审计台 AI 做的，不计分
+        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'problem', 25)])
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
-        self.assertEqual(board['bob']['lean_points'], 20)
-        # 赏金：知名论文上确认的问题按倍数算（形式化分不乘）
+        self.assertEqual(board['alice']['lean_points'], 30)
+        # 赏金：这篇论文的所有分都乘倍数
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3))
-        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found', 15), ('bob', 'refute', 60)])
-        # 判为笔误：十分之一
-        self.act('refute A10.claim_2', '', 'bob', 15, cmd='maintain', comment='/misprint')
+        self.assertEqual(got, [('alice', 'formalise', 15), ('alice', 'problem', 75)])
+        # 判为笔误：约十分之一
+        self.act('refute A10.claim_2', '', 'alice', 15, cmd='maintain', comment='/misprint')
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertIn(('bob', 'refute_misprint', 2), got)
-        self.assertIn(('alice', 'found_misprint', 1), got)
+        self.assertIn(('alice', 'problem_misprint', 3), got)
 
     def test_ok_review_needs_own_readback_and_as_printed(self):
         form = FORM.replace('"original": "Every n > 1 has a prime factor."}',

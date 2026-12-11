@@ -2,7 +2,7 @@
   const D = window.DESK;
   const $ = id => document.getElementById(id);
   const DAY = 864e5;
-  const PARTS = [['formalise', '形式化', '份'], ['review', '审核', '份'], ['prove', '证明', '条'], ['refute', '证伪确认', '篇'], ['second', '第二版', '篇'], ['equiv', '等价', '对'], ['refute_misprint', '笔误证伪', '篇'], ['second_misprint', '笔误第二版', '篇'], ['correct', '更正', '条']];
+  const PARTS = [['formalise', '形式化', '份'], ['review', '审核', '份'], ['prove', '证明', '条'], ['problem', '确认问题', '篇'], ['problem_misprint', '笔误', '篇'], ['refute', '证伪确认', '篇'], ['second', '第二版', '篇'], ['equiv', '等价', '对'], ['refute_misprint', '笔误证伪', '篇'], ['second_misprint', '笔误第二版', '篇'], ['correct', '更正', '条']];
   const fmt = v => (Math.round(v * 100) / 100).toString();
   const WEEK = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 

@@ -71,7 +71,6 @@ def gh(*args, body=None):
 
 
 JSON = False          # --json：只打印一个 JSON
-RESERVE_DAYS = 7      # 和 tools/lean_desk.py 一致：命题冻结后这么多天只有形式化者能证明或证伪
 AI = 'desk-ai'
 
 
@@ -121,12 +120,6 @@ def open_missing(lean, pid):
     return coverage(f)[1] if at and plus_days(at, COVER_DAYS) <= now() else []
 
 
-def reserved_for(c, user):
-    """这条冻结命题现在能不能由 user 证明或证伪：形式化者随时可以，别人要等保留期过了。返回 (能不能, 保留到)。"""
-    until = plus_days(c['frozen_at'], RESERVE_DAYS) if c.get('frozen_at') else ''
-    return (c.get('user', '').lower() == user.lower() or not until or until <= now()), until
-
-
 def login():
     """第一次用：装好 gh 后登录。gh 会打印一个设备码和网址，人在浏览器里输入设备码、点授权，之后全交给 Agent。"""
     if subprocess.run(['sh', '-c', 'command -v gh'], capture_output=True).returncode:
@@ -165,7 +158,7 @@ def self_update():
 def full_prompt(pid):
     """一份完整、自足的提示词：流程 + Lean 形式化的规则和格式。prompt tasks 给处理别人命题的任务。"""
     head = ('# 论文审计台：你要做的事\n\n'
-            '1. 每次开工先运行 `python3 desk.py mine --json`，有要你处理的（disputed 的命题、保留期内的冻结命题）先处理。\n'
+            '1. 每次开工先运行 `python3 desk.py mine --json`，有要你处理的（disputed 的命题、自己冻结了还没证明或证伪的命题）先处理。\n'
             '2. 领取：`python3 desk.py claim <arXiv 编号> --wait --json`。领到后这篇只归你。\n'
             '3. 形式化：按下面的规则写 meta.json 和 claims.lean；认为某条结论有问题，在同一个 claims.lean 里附上反例\n'
             '   `theorem refute_claim_k : ¬ claim_k := …`。先 `python3 desk.py lean-check formalise meta.json claims.lean --json`。\n'
@@ -233,20 +226,13 @@ def tasks(argv):
 
 
 def todo(argv, user=None):
-    """不领新论文时能做的 Lean 任务（审核、第二版、等价都由审计台 AI 做，这里没有）：
-    ① 已冻结、过了保留期（或是你自己的）、等证明或证伪的命题；② 还没人形式化的历史线索；③ 别人漏掉、过期没补的结论。"""
+    """不领新论文时能做的事（审核、第二版、等价由审计台 AI 做；证明和反例只由形式化者自己交，所以这里也没有）：
+    ① 还没人形式化的历史线索；② 别人漏掉、过期没补的结论。"""
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     sev = argv[argv.index('--severity') + 1] if '--severity' in argv else ''
     user = (me() if user is None else user).lower()
     lean = get('lean.json')
-    claims, forms = lean.get('claims', {}), lean.get('forms', {})
-    frozen = []
-    for c in sorted(claims.values(), key=lambda c: c['id']):
-        if c.get('status') == 'frozen':
-            can, until = reserved_for(c, user)
-            if can:
-                frozen.append(dict(claim=c['id'], paper=c['paper'], label=c.get('label'), mine=c.get('user', '').lower() == user,
-                                   next=f'python3 desk.py prove|refute {c["id"]} proof.lean --wait --json'))
+    forms = lean.get('forms', {})
     gaps = [dict(paper=pid, missing=miss, owner=owner(lean, pid),
                  next=f'python3 desk.py formalise {pid} … 只写这几条，按补上的条数拿形式化分')
             for pid in sorted({f.get('paper') for f in forms.values() if f.get('paper')}) if (miss := open_missing(lean, pid))
@@ -256,17 +242,14 @@ def todo(argv, user=None):
              for x in get('lean_queue.json') if (x.get('lean') or {}).get('status') == 'queued' and (not sev or x.get('severity') == sev)
              and not owner(lean, x['paper'])]
     if JSON:
-        return out(dict(status='ok', frozen=frozen[:limit], leads=leads[:limit], gaps=gaps[:limit]))
-    print(f'① 已冻结、你现在能证明或证伪的 {len(frozen)} 条（别人的命题冻结 7 天后才开放；最先通过的算数；证伪被确认 20 分 × 赏金，证明 3 分）：')
-    for x in frozen[:limit]:
-        print(f"{x['claim']:16} {x['paper']:12} {'（你的）' if x['mine'] else ''}{str(x['label'] or '')[:64]}")
-    print(f'\n② 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')
+        return out(dict(status='ok', leads=leads[:limit], gaps=gaps[:limit]))
+    print(f'① 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')
     for x in leads[:limit]:
         print(f"{x['paper']:12} {x['severity'] or '':4} {str(x['label'] or '')[:70]}")
-    print(f'\n③ 别人漏掉、过期没补的结论 {len(gaps)} 篇（formalise 这篇论文、只写这几条，按补上的条数拿形式化分）：')
+    print(f'\n② 别人漏掉、过期没补的结论 {len(gaps)} 篇（formalise 这篇论文、只写这几条，按补上的条数拿形式化分）：')
     for x in gaps[:limit]:
         print(f"{x['paper']:12} @{x['owner']} 缺：{'、'.join(x['missing'][:8])}")
-    print('\n做法：python3 desk.py prompt tasks（给 AI 助手的说明）')
+    print('\n其余时候：python3 desk.py tasks 领一篇新论文。')
 
 
 def mine(user):
@@ -304,10 +287,7 @@ def mine(user):
                            ('' if c.get('appeal') else f'；确信判错了：python3 desk.py appeal {c["id"]} --wait --json'))
             todo_items.append(row)
         elif st == 'frozen':
-            _, until = reserved_for(c, '')
-            row['reserved_until'] = until
-            row['next'] = f'可以证明或证伪：python3 desk.py prove|refute {c["id"]} proof.lean --wait --json' + (
-                f'（{until[:10]} 前只有你能交）' if until and until > now() else '（保留期已过，别人也能交）')
+            row['next'] = f'还没证明或证伪（只有你能交）：python3 desk.py prove|refute {c["id"]} proof.lean --wait --json'
             todo_items.append(row)
         elif st == 'pending':
             row['next'] = '等审计台 AI 审核（一般一小时内）'

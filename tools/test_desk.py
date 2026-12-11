@@ -158,13 +158,8 @@ class Todo(unittest.TestCase):
         with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
             desk.todo(['--severity', '实质性'], user='me')
         r = json.loads(buf.getvalue())
-        self.assertNotIn('equiv', r)                     # 等价、第二版、审核都由审计台 AI 做
-        self.assertEqual([x['claim'] for x in r['frozen']], ['A1.claim_1'])
+        self.assertEqual(sorted(r), ['gaps', 'leads', 'status'])   # 审核、等价由 AI 做；证明和反例只由形式化者交，都不列
         self.assertEqual([x['label'] for x in r['leads']], ['Theorem 3'])
-        buf = io.StringIO()
-        with mock.patch.object(desk, 'get', lambda name: data[name]), redirect_stdout(buf):
-            desk.todo([], user='a')
-        self.assertIn('A1.claim_4', buf.getvalue())     # 形式化者自己能看到保留期内的
 
 
 class Free(unittest.TestCase):

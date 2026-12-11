@@ -36,7 +36,6 @@ CHECKLIST = {
 }
 READBACK_MIN = 10   # 判 ok 时 readback 至少这么多字
 PUBLISH_DAYS = 7    # 通过自动关卡后公示几天才进展示厅；公示期间有人开 misformal 就暂停
-RESERVE_DAYS = 7    # 命题冻结后这么多天内，只有形式化者能交证明或证伪
 CLAIM = r'A(\d+(?:s\d+)?)\.(claim_\d+)'   # A<n>s<k> 是审计台 AI 给 A<n>.claim_k 盲写的第二版
 TITLES = [
     ('formalise', re.compile(rf'^formalise\s+({ci.ARXIV_ID})(?:v\d+)?\b')),
@@ -166,9 +165,8 @@ def precheck(kind, groups, user, s):
             return f'{ids[0]} 已经被{"证明" if c["status"] == "proved" else "证伪"}了（issue #{c["result"]["issue"]}）'
         if c['status'] != 'frozen':
             return f'{ids[0]} 还没冻结（现在是 {c["status"]}），先要有人审核通过'
-        until = reserved_until(c)
-        if until and user.lower() != c['user'].lower() and until > ci.now():
-            return f'{ids[0]} 刚冻结，{until[:10]} 之前只有形式化者 @{c["user"]} 能交证明或证伪'
+        if user.lower() != c['user'].lower():
+            return f'{ids[0]} 是 @{c["user"]} 写的。证明和反例只由写出这条命题的人交（最好在 formalise 时一起附上）'
     if kind == 'equiv':
         return '等价证明由审计台 AI 做（证伪后它会盲写第二版并证明等价，证不出会换模型重试），参与者不用交 equiv'
         d = s['claims'][ids[1]]
@@ -401,15 +399,10 @@ def review_claims(s, fid, verdicts, user, issue):
 
 
 def freeze(c):
-    """冻结一条命题：记下时间（保留期从这时算），一次提交里附带的证伪或证明同时生效。"""
+    """冻结一条命题：记下时间，一次提交里附带的证伪或证明同时生效。"""
     c['status'] = 'frozen'
     c['frozen_at'] = ci.now()
     apply_attached(c)
-
-
-def reserved_until(c):
-    """冻结后的保留期到什么时候（之前冻结、没记时间的命题不保留）。"""
-    return ci.later_than(c['frozen_at'], RESERVE_DAYS) if c.get('frozen_at') else None
 
 
 def needs_human_second(s, pid):
@@ -814,32 +807,30 @@ def credits(s, mult=lambda paper: 1):
         if key not in best_form or frac > best_form[key][1]:
             best_form[key] = (f, frac)
     for (u, paper), (f, frac) in best_form.items():
-        pts = round(P['formalise'] * frac)
+        pts = round(P['formalise'] * frac * mult(paper))
         if pts:
-            rows.append(dict(user=f['user'], kind='formalise', paper=paper, ref=f['id'], points=pts, coverage=round(frac, 3)))
-    best = {}   # 确认的问题：同一条命题里一个人做了几个角色就加起来；每人每篇论文只取分最高的一条
+            rows.append(dict(user=f['user'], kind='formalise', paper=paper, ref=f['id'], points=pts, coverage=round(frac, 3),
+                             mult=mult(paper)))
+    best = {}   # 确认的问题：分给写出这条命题的人（反例也只能由他交）；每人每篇论文只取分最高的一条
     for c in claims:
         if c['status'] == 'retired':
             for r in c['reports']:
                 if r['status'] == 'accepted':
-                    rows.append(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], points=P['correct']))
+                    rows.append(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
+                                     points=P['correct'] * mult(c['paper'])))
             continue
         if c['status'] == 'proved':
-            rows.append(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], points=P['prove']))
+            rows.append(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
+                             points=P['prove'] * mult(c['paper'])))
         if not confirmed(c, s):
             continue
-        m, tail = mult(c['paper']), '_misprint' if c.get('severity', '实质性') != '实质性' else ''
-        roles = [(c['result']['user'], 'refute'), (c['user'], 'found')]
-        got = {}
-        for user, kind in roles:
-            if not ai(user):
-                got.setdefault(user.lower(), []).append(dict(user=user, kind=kind + tail, paper=c['paper'], ref=c['id'], mult=m,
-                                                             points=P[kind + tail] * m))
-        for u, mine in got.items():
-            key = (u, c['paper'])
-            if key not in best or sum(r['points'] for r in mine) > sum(r['points'] for r in best[key]):
-                best[key] = mine
-    return rows + [r for mine in best.values() for r in mine]
+        m = mult(c['paper'])
+        kind = 'problem' if c.get('severity', '实质性') == '实质性' else 'problem_misprint'
+        row = dict(user=c['user'], kind=kind, paper=c['paper'], ref=c['id'], mult=m, points=P[kind] * m)
+        key = (c['user'].lower(), c['paper'])   # 每人每篇论文只算分最高的一条确认问题
+        if not ai(c['user']) and (key not in best or row['points'] > best[key]['points']):
+            best[key] = row
+    return rows + list(best.values())
 
 
 def sync(s):
