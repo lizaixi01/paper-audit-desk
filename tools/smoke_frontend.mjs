@@ -970,7 +970,7 @@ async function suiteHome() {
   const widths = d.segs.map(w => parseFloat(w) || 0);
   check('首页审计池数据条有已审/进行中/待领三段且宽度非空',
     d.segs.length >= 2 && d.segs.every(w => typeof w === 'string' && w.length > 0)
-      && widths.reduce((a, b) => a + b, 0) > 0 && widths.reduce((a, b) => a + b, 0) <= 100,
+      && widths.reduce((a, b) => a + b, 0) > 0 && widths.reduce((a, b) => a + b, 0) <= 100.5,   // 各段四舍五入到 0.1%，和可能到 100.1
     d.segs);
 
   const legendNums = d.legend.map(n => Number(String(n).replace(/,/g, '')));
