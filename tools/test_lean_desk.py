@@ -89,6 +89,11 @@ class Flow(FlowBase):
                                                  claim_2=dict(OK_REVIEW)), 'carol', 13)
         self.assertIn('没有全部勾上', msg)
         self.assertEqual((self.claim('A10.claim_1')['status'], self.claim('A10.claim_2')['status']), ('pending', 'frozen'))
+        # 冻结后 7 天只有形式化者能证伪；过了保留期谁都可以
+        self.assertIn('只有形式化者 @alice', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 17))
+        s = lean_desk.state()
+        s['claims']['A10.claim_2']['frozen_at'] = '2000-01-01T00:00:00Z'
+        ci.save(lean_desk.STATE, s)
         # 证伪失败不记录；成功则 refuted，但没有独立第二版之前不算 Lean 确认
         self.ok = False
         self.assertIn('没有通过 Lean 检查', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 14))
@@ -98,6 +103,11 @@ class Flow(FlowBase):
         self.assertIn('已经被证伪', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'dave', 16))
         s = lean_desk.state()
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), s))
+        # 论文归 alice：别人不能再形式化，除非审计台 AI 3 轮都没写出第二版
+        self.assertIn('已经由 @alice 形式化', self.act('formalise 2501.00001', FORM, 'erin', 19))
+        s = lean_desk.state()
+        s['claims']['A10.claim_2']['ai_second'] = dict(tries=3)
+        ci.save(lean_desk.STATE, s)
         # 另一个人独立形式化 + 等价证明 → Lean 确认，按赏金计分
         self.act('formalise 2501.00001', FORM, 'erin', 20)
         msg = self.act('equiv A10.claim_2 A20.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'frank', 21)
@@ -251,10 +261,10 @@ class Flow(FlowBase):
         r = res(self.act('review A10', review_body(claim_2=dict(OK_REVIEW)), 'carol', 12))
         self.assertEqual((r['status'], r['claims']), ('ok', {'A10.claim_2': 'frozen'}))
         self.ok = False
-        r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 13))
+        r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'alice', 13))
         self.assertEqual((r['status'], r['errors']), ('fail', ['Type mismatch']))
         self.ok = True
-        r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 14))
+        r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'alice', 14))
         self.assertEqual((r['kind'], r['status'], r['module']), ('prove', 'ok', 'Sub.S14'))
         self.assertEqual(res(self.act('misformal A10.claim_1', '论文要求 n ≥ 3，形式化漏掉了这个前提。', 'gina', 15))['status'], 'ok')
         env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=FORM, ISSUE_USER='a', ISSUE_NUMBER='9')

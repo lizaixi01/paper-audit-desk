@@ -42,7 +42,7 @@ class Model:
 
     def __call__(self, prompt):
         self.prompts.append(prompt)
-        if prompt.startswith('You are the independent reviewer'):
+        if 'You are the independent reviewer' in prompt[:1000]:
             return '```json\n' + json.dumps({'claims': self.review}) + '\n```'
         if prompt.startswith('Formalise one result'):
             return '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n ^ 2 < 10\n```\n```json\n{"original": "n^2<10"}\n```'
@@ -198,6 +198,41 @@ class OneShot(base.FlowBase):
         self.sweep(Model(review={'claim_2': REVIEW_OK}))
         got = [r for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'formalise']
         self.assertEqual([(r['user'], r['ref']) for r in got], [('alice', 'A10')])
+
+    def test_paper_belongs_to_first_formaliser_and_lease_holder(self):
+        ci.save('claims.json', {'2501.00002': dict(status='claimed', user='carol', at=ci.now(), issue=5)})
+        self.assertIn('已经被 @carol 领取', self.act('formalise 2501.00002', base.FORM.replace('2501.00001', '2501.00002'), 'bob', 9))
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.assertIn('已经由 @alice 形式化', self.act('formalise 2501.00001', base.FORM, 'bob', 11))
+        self.assertNotIn('已经由', self.act('formalise 2501.00001', base.FORM, 'alice', 12))    # 本人可以重交
+        # 领取也被挡住
+        ci.save('tasks.json', [dict(id='2501.00001')])
+        with mock.patch.dict(os.environ, dict(ISSUE_TITLE='claim 2501.00001', ISSUE_BODY='', ISSUE_USER='bob', ISSUE_NUMBER='13')):
+            ci.claim()
+        self.assertIn('已经由 @alice 形式化', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
+
+    def test_appeal_once_with_a_fresh_review(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        bad = dict(verdict='problem', checklist=dict(OK, as_printed=False), readback='x', note='原文是 n<3')
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': bad}))
+        self.assertIn('只有形式化者本人', self.act('appeal A10.claim_2', '', 'bob', 20))
+        self.assertIn('只有被审计台 AI 判 problem', self.act('appeal A10.claim_1', '', 'alice', 21))
+        self.assertIn('已收到', self.act('appeal A10.claim_2', '', 'alice', 22))
+        model = Model(review={'claim_2': dict(REVIEW_OK, readback='对所有自然数 n，n 的平方都小于 10。')})
+        res, notes = self.sweep(model)
+        self.assertEqual(res['results'][0]['kind'], 'appeal')
+        self.assertTrue(model.prompts[0].startswith('SECOND OPINION'))
+        self.assertNotIn('原文是 n<3', model.prompts[0])                  # 复审看不到原判词
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['appeal']['status'], c['result']['kind']), ('upheld', 'refute'))   # 冻结，附带的证伪生效
+        self.assertTrue(any('复审结果' in n['text'] and '"ai-appeal"' in n['text'] for n in notes))
+        self.assertIn('现在是 refuted', self.act('appeal A10.claim_2', '', 'alice', 23))
+
+    def test_reserved_for_formaliser_after_freeze(self):
+        self.act('formalise 2501.00001', base.FORM, 'alice', 10)
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}))
+        self.assertIn('只有形式化者 @alice', self.act('refute A10.claim_2', PROOF, 'bob', 20))
+        self.assertIn('Lean 证伪通过', self.act('refute A10.claim_2', PROOF, 'alice', 21))
 
     def test_no_key_does_nothing(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)

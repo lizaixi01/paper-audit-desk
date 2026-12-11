@@ -76,8 +76,19 @@ def now():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+def later_than(at, days):
+    return (datetime.strptime(at, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc) + timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
 def later(days):
     return (datetime.now(timezone.utc) + timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def paper_owner(lean, pid):
+    """论文归第一个交了形式化（写出了命题）的参与者：之后只有他能再交形式化。全部跳过的、审计台 AI 的第二版不算。"""
+    forms = [f for f in (lean.get('forms') or {}).values()
+             if f.get('paper') == pid and not f.get('all_skipped') and not f.get('second_of') and f.get('user') != 'desk-ai']
+    return min(forms, key=lambda f: f.get('issue') or 0)['user'] if forms else None
 
 
 def published(c, claims):
@@ -448,23 +459,31 @@ def sync_counts(tasks):
         save('directions.json', dirs)
 
 
+def tag(text, status, **extra):
+    """回复末尾加一行隐藏的 JSON 给 Agent 看（desk.py 读它）：status 是 ok / rejected / fail / fault。"""
+    return f'{text}\n\n<!-- desk-result {json.dumps(dict(kind="claim", status=status, **extra), ensure_ascii=False)} -->'
+
+
 def claim():
     it = issue()
     pid = paper_id(it['title'])
     tasks = {t['id'] for t in load('tasks.json', [])}
     claims = load('claims.json', {})
     if not pid or pid not in tasks:
-        return say(f'没有找到可领取的论文 `{pid}`。请从审计台的任务列表里选一篇还没审计的论文。')
+        return say(tag(f'没有找到可领取的论文 `{pid}`。请从审计台的任务列表里选一篇还没审计的论文。', 'rejected', paper=pid))
     c = claims.get(pid)
+    owner = paper_owner(load('lean.json', {}), pid)
+    if owner and owner.lower() != it['user'].lower():
+        return say(tag(f'`{pid}` 已经由 @{owner} 形式化了，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'claimed' and c['user'] != it['user']:
-        return say(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。')
+        return say(tag(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'done' and not c.get('leads'):
-        return say(f'`{pid}` 已经审完，请换一篇。')
+        return say(tag(f'`{pid}` 已经审完，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'check' and it['user'] in c.get('auditors', []):
-        return say(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。')
+        return say(tag(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。', 'rejected', paper=pid))
     mine = [k for k, v in claims.items() if v['user'] == it['user'] and v['status'] == 'claimed']
     if len(mine) >= MAX_CLAIMS and pid not in mine:
-        return say(f'每人最多同时领取 {MAX_CLAIMS} 篇。你正在审：{", ".join(mine)}。先提交其中一篇再领。')
+        return say(tag(f'每人最多同时领取 {MAX_CLAIMS} 篇。你正在审：{", ".join(mine)}。先提交其中一篇再领。', 'rejected', paper=pid))
     # 要覆盖的结论：Python 时期的历史线索（两人都判 fail）或单人判 fail、等复核的结论
     leads = (c or {}).get('leads') or (c or {}).get('lead_for') or []
     check = c.get('check', []) if c and c['status'] == 'check' else (c or {}).get('check_for', [])
@@ -480,10 +499,13 @@ def claim():
         extra = ('Python 时期有人认为下面这些结论有错。这只是线索，不代表论文有错，也不要照搬他们的反例。'
                  '形式化时务必把它们写进去（照原文写，不要为了能证伪而改写；确实没法忠实写出的放进 skipped 并说明原因），'
                  'label 用论文里的编号：\n\n' + '\n'.join(f'- {l}' for l in labels) + '\n\n')
-    say(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时。\n\n'
+    until = later(LEASE_HOURS / 24)
+    say(tag(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时（到 {until[:16]} UTC）。'
+        f'领取期间只有你能形式化这篇；交了形式化之后，这篇一直归你。\n\n'
         f'论文：https://arxiv.org/abs/{pid}\n\n{extra}'
         f'做法：`python3 desk.py prompt {pid}` 拿 Lean 形式化提示词，写好后 '
-        f'`python3 desk.py formalise {pid} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。', quiet=True)
+        f'`python3 desk.py formalise {pid} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。', 'ok', paper=pid, until=until,
+            next=f'python3 desk.py prompt {pid}，形式化后 python3 desk.py formalise {pid} meta.json claims.lean --wait'), quiet=True)
 
 
 MAX_ATTACHED = 5_000_000

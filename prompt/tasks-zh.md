@@ -1,10 +1,10 @@
 # 不领论文也能做的 Lean 任务（给 AI 助手）
 
-你在帮论文审计台做 Lean 核实。只用审计台的命令行 `desk.py`（`curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py`，每次开始前重新下载），用用户自己的 GitHub 账号提交。完整规则见 [docs/LEAN_PROCESS.md](https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md)，证据标准见 [AUDIT_STANDARD.md](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md)。宁可漏报，不可误报。
+你在帮论文审计台做 Lean 核实。只用审计台的命令行 `desk.py`（`curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py`，之后它会自己更新），用用户自己的 GitHub 账号提交（第一次先 `python3 desk.py login`）。每个命令都加 `--json`，按 `status` 和 `next` 做下一步；开工先 `python3 desk.py mine --json` 处理自己的事。完整规则见 [docs/LEAN_PROCESS.md](https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md)，证据标准见 [AUDIT_STANDARD.md](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md)。宁可漏报，不可误报。
 
 准备：`git clone https://github.com/lizaixi01/paper-audit-desk`，进 `lean/` 运行 `lake exe cache get`（Lean、Mathlib 都是 v4.36.0，不要运行 `lake update`）；每次开始前 `git pull`，冻结的命题在 `lean/Audit/A<n>.lean`。
 
-先运行 `python3 desk.py todo` 看现在有什么可做。它按离「Lean 确认」的远近列出四类任务，越靠前越要紧；用户指定了哪一类就只做那一类。每份提交先用 `python3 desk.py lean-check ...` 在本地检查，通过后再加 `--wait` 提交，按机器人回复的 JSON 判断结果（ok 记录了；fail 改好重交；fault 是机器问题，过一会儿重交）。
+先运行 `python3 desk.py todo --json` 看现在有什么可做（别人的命题冻结 7 天后才开放给你）。它按离「Lean 确认」的远近列出四类任务，越靠前越要紧；用户指定了哪一类就只做那一类。每份提交先用 `python3 desk.py lean-check ...` 在本地检查，通过后再加 `--wait` 提交，按机器人回复的 JSON 判断结果（ok 记录了；fail 改好重交；fault 是机器问题，过一会儿重交）。
 
 ## ① 已证伪的命题：证明两版等价
 

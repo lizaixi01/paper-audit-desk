@@ -159,18 +159,27 @@ Lean 确认的问题，进展示厅之前还要过四道自动关卡，任何一
 
 ## 用命令行提交（给 Agent）
 
-`tools/desk.py` 每种提交都有对应命令，替你拼好 issue 标题和正文，正文太长时自动放进你自己的 Gist：
+参与者几乎都用 Agent 提交，对 Agent 友好的硬性要求见 [AGENTS.md](../AGENTS.md)。`tools/desk.py` 每种提交都有对应命令，替你拼好 issue 标题和正文，正文太长时自动放进你自己的 Gist。每个命令都可以加 `--json`，只打印一个 JSON，`status` 是结果，`next` 是下一条命令：
 
 ```
-python3 desk.py lean-check formalise meta.json claims.lean      # 提交前在本地跑和 CI 一样的检查
-python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait
-python3 desk.py review A<n> review.json --wait
-python3 desk.py prove A<n>.claim_k proof.lean --wait            # refute 同理；equiv 写两个命题编号
+python3 desk.py login                                            # 只第一次：打印设备码，人在浏览器里授权
+python3 desk.py mine --json                                      # 每次开工先看：要你处理的、在等的、结束的
+python3 desk.py claim <arXiv 编号> --wait --json                  # 独占领取
+python3 desk.py lean-check formalise meta.json claims.lean       # 本地检查，含两个文件对不对得上
+python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json   # 等到审计台 AI 审核完
+python3 desk.py appeal A<n>.claim_k --wait --json                # 自己的命题被 AI 判 problem：复审一次
+python3 desk.py prove A<n>.claim_k proof.lean --wait             # refute 同理；equiv 写两个命题编号
 python3 desk.py misformal A<n>.claim_k "哪里和原文不一致"
 python3 desk.py status <issue 号> [--wait]
 ```
 
-机器人的每条结论末尾有一行隐藏的 `<!-- desk-result {...} -->`。成功的结论写在 issue 正文末尾（改正文不发通知，免得每次都收邮件），出错和被拒的才发评论，`status` 读它并打印一行 JSON：`status` 为 `ok`（已记录）、`fail`（没通过检查）、`fault`（机器问题，可重交）、`rejected`（条件不符，比如还没冻结）或 `pending`（还没回复）。只认 `github-actions[bot]` 写的（正文里的只在最后一次是机器人改的时候才认，并且只看机器人追加的那一段）。2026-12 之前下载的 `desk.py` 只读评论，读不到成功结果，请重新下载。
+退出码：0 成功 · 1 没通过、被拒或用法错 · 2 机器问题（可重交）· 3 还在等结果 · 4 有回复但读不出结论。单独下载的 `desk.py` 每小时最多查一次新版本，有就自己更新。
+
+**一篇论文归一个人**：领取是独占的；第一个交了形式化（写出了命题）的人拥有这篇论文，之后只有他能再交形式化（被判 problem 后改好重交）。唯一的例外：一条命题被证伪、审计台 AI 3 轮都写不出第二版，别人可以不看原形式化、独立再写一份。命题冻结后 7 天内只有形式化者能交证明或证伪，之后开放给任何人。
+
+**复审**：形式化者觉得审计台 AI 判 problem 判错了，可以开 `appeal A<n>.claim_k`（每条一次）。AI 换一种提示、只看原文和 Lean 重新审这一条，看不到原判词和申请理由；判 ok 就冻结，附带的证伪同时生效。
+
+机器人的每条结论末尾有一行隐藏的 `<!-- desk-result {...} -->`。成功的结论写在 issue 正文末尾（改正文不发通知，免得每次都收邮件），出错和被拒的才发评论，`status` 读它并打印一行 JSON：`status` 为 `ok`（已记录）、`fail`（没通过检查）、`fault`（机器问题，可重交）、`rejected`（条件不符，比如还没冻结）或 `pending`（还没回复）。只认 `github-actions[bot]` 写的（正文里的只在最后一次是机器人改的时候才认，并且只看机器人追加的那一段）。审计台 AI 事后补的结论（`ai-review`、`ai-appeal`）也是机器人评论，`--wait` 按 kind 等它。
 
 `lean-check` 要在本仓库的 clone 里运行才会编译（`lean/` 下先 `lake exe cache get`，目标命题要先 `git pull` 拿到）；单独下载的 `desk.py` 只做文本守卫，并在结果里说明跳过了编译。
 

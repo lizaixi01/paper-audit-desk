@@ -143,52 +143,107 @@ class LeanCheckWithoutLean(unittest.TestCase):
 
 
 class Todo(unittest.TestCase):
-    def test_lists_four_kinds_and_skips_own_work(self):
+    def test_lists_what_others_can_take(self):
         cl = lambda cid, status, user, **kw: dict(id=cid, form=cid.split('.')[0], paper='1', label=cid, status=status, user=user, **kw)
         claims = {
-            'A1.claim_1': cl('A1.claim_1', 'frozen', 'a'),
-            'A1.claim_2': cl('A1.claim_2', 'refuted', 'a'),                                          # 等第二版
-            'A1.claim_3': cl('A1.claim_3', 'refuted', 'a', equiv=[dict(other='A2.claim_1')]),       # 已有别人的第二版
-            'A2.claim_1': cl('A2.claim_1', 'pending', 'b'),                                          # 等审核
-            'A3.claim_1': cl('A3.claim_1', 'refuted', 'me'),                                         # 自己的：不列
-            'A3.claim_2': cl('A3.claim_2', 'pending', 'Me'),                                         # 自己的：不列
-            'A4.claim_1': cl('A4.claim_1', 'pending', 'c'),
-            'A4.claim_2': cl('A4.claim_2', 'pending', 'c'),
+            'A1.claim_1': cl('A1.claim_1', 'frozen', 'a', frozen_at='2000-01-01T00:00:00Z'),   # 保留期过了：谁都能做
+            'A1.claim_4': cl('A1.claim_4', 'frozen', 'a', frozen_at='2999-01-01T00:00:00Z'),   # 保留期内：只给 a
+            'A1.claim_2': cl('A1.claim_2', 'refuted', 'a'),                                    # AI 写了第二版，没证出等价
+            'A1.claim_5': cl('A1.claim_5', 'refuted', 'a', ai_second=dict(tries=3)),           # AI 写不出第二版
+            'A1.claim_3': cl('A1.claim_3', 'refuted', 'a', equiv=[dict(other='A2.claim_1')]),  # 已有别人的第二版
+            'A2.claim_1': cl('A2.claim_1', 'pending', 'b'),                                    # AI 还在审：不列
+            'A4.claim_1': cl('A4.claim_1', 'pending', 'c'),                                    # AI 3 轮没审成
         }
-        data = {'lean.json': dict(claims=claims, forms={'A2': dict(paper='1', user='b'), 'A4': dict(paper='1', user='c')}),
+        forms = {'A1': dict(paper='1', user='a'), 'A2': dict(paper='1', user='b'), 'A4': dict(paper='1', user='c', ai_review=dict(tries=3)),
+                 'A1s2': dict(paper='1', user='desk-ai', second_of='A1.claim_2', id='A1s2')}
+        data = {'lean.json': dict(claims=claims, forms=forms),
                 'lean_queue.json': [dict(paper='2', label='Theorem 3', severity='实质性', lean=dict(status='queued')),
-                                    dict(paper='2', label='Lemma 4', severity='笔误', lean=dict(status='queued')),
-                                    dict(paper='3', label='Theorem 5', severity='实质性', lean=dict(status='in_progress'))]}
-        out = io.StringIO()
-        with mock.patch.object(desk, 'get', lambda name: data[name]), redirect_stdout(out):
+                                    dict(paper='1', label='Lemma 9', severity='实质性', lean=dict(status='queued')),   # 已有人形式化
+                                    dict(paper='2', label='Lemma 4', severity='笔误', lean=dict(status='queued'))]}
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
             desk.todo(['--severity', '实质性'], user='me')
-        text = out.getvalue()
-        first, second, third, fourth = text.split('\n\n')[:4]
-        self.assertIn('已证伪、等第二版的等价证明 1 条', first)
-        self.assertIn('A1.claim_2', first)
-        self.assertNotIn('A1.claim_3', first)
-        self.assertNotIn('A3.claim_1', first)
-        self.assertIn('已冻结、等证明或证伪 1 条', second)
-        self.assertIn('A1.claim_1', second)
-        self.assertIn('等审核的形式化 2 份、3 条', third)
-        self.assertIn('A4               1            2 条待审 · @c', third)
-        self.assertNotIn('A3', third)
-        self.assertIn('历史线索等形式化 1 条', fourth)
-        self.assertIn('Theorem 3', fourth)
-        self.assertNotIn('Lemma 4', fourth)
-        self.assertIn('prompt tasks', text)
+        r = json.loads(buf.getvalue())
+        self.assertEqual([(x['claim'], x['second']) for x in r['equiv']], [('A1.claim_2', 'A1s2.claim_1')])
+        self.assertEqual([x['claim'] for x in r['rewrite']], ['A1.claim_5'])
+        self.assertEqual([x['claim'] for x in r['frozen']], ['A1.claim_1'])
+        self.assertEqual([x['form'] for x in r['review']], ['A4'])
+        self.assertEqual([x['label'] for x in r['leads']], ['Theorem 3'])
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', lambda name: data[name]), redirect_stdout(buf):
+            desk.todo([], user='a')
+        self.assertIn('A1.claim_4', buf.getvalue())     # 形式化者自己能看到保留期内的
 
 
 class Free(unittest.TestCase):
     def test_lead_papers_first_then_cross_checks_then_fame(self):
         tasks = [dict(id='p1', citations=500), dict(id='p2', citations=10), dict(id='p3', citations=1),
-                 dict(id='p4', citations=900), dict(id='p5', citations=0), dict(id='p6', citations=50)]
+                 dict(id='p4', citations=900), dict(id='p5', citations=0), dict(id='p6', citations=50), dict(id='p7', citations=999)]
         claims = {'p2': dict(status='done', leads=[dict(label='T', severity='笔误')]),
                   'p3': dict(status='done', leads=[dict(label='T', severity='实质性')]),
                   'p4': dict(status='done'), 'p5': dict(status='check', auditors=['other']),
                   'p6': dict(status='claimed', user='z')}
+        lean = dict(forms={'A9': dict(paper='p7', user='y', issue=9)})          # p7 已经归 y
         with mock.patch.object(desk, 'get', return_value=tasks):
-            self.assertEqual([t['id'] for t in desk.free(claims, 'me')], ['p3', 'p2', 'p5', 'p1'])
+            self.assertEqual([t['id'] for t in desk.free(claims, 'me', lean=lean)], ['p3', 'p2', 'p5', 'p1'])
+
+
+class Mine(unittest.TestCase):
+    def test_says_what_to_do_next(self):
+        cl = lambda cid, status, **kw: dict(id=cid, form='A1', paper='1', label=cid, status=status, user='Me', **kw)
+        claims = {
+            'A1.claim_1': cl('A1.claim_1', 'disputed', reviews=[dict(user='desk-ai', verdict='problem', note='漏了 n ≥ 3')]),
+            'A1.claim_2': cl('A1.claim_2', 'frozen', frozen_at='2999-01-01T00:00:00Z'),
+            'A1.claim_3': cl('A1.claim_3', 'refuted', equiv=[dict(other='A1s3.claim_1')],
+                             judge=dict(passed=True, publish_at='2999-01-01T00:00:00Z'), severity='笔误'),
+            'A1s3.claim_1': dict(id='A1s3.claim_1', form='A1s3', paper='1', status='second', user='desk-ai'),
+            'A1.claim_4': cl('A1.claim_4', 'pending'),
+        }
+        data = {'lean.json': dict(claims=claims, forms={'A1': dict(paper='1', user='Me', issue=1)}),
+                'claims.json': {'2': dict(status='claimed', user='me', at='2026-12-11T00:00:00Z')},
+                'lean_credits.json': [dict(user='me', points=5), dict(user='x', points=9)]}
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
+            desk.mine('me')
+        r = json.loads(buf.getvalue())
+        self.assertEqual(r['points'], 5)
+        self.assertEqual([x.get('claim') or x['paper'] for x in r['todo']], ['2', 'A1.claim_1', 'A1.claim_2'])
+        self.assertEqual(r['todo'][1]['why'], '漏了 n ≥ 3')
+        self.assertIn('appeal A1.claim_1', r['todo'][1]['next'])
+        self.assertEqual({x['claim']: x['status'] for x in r['waiting']}, {'A1.claim_3': 'confirmed', 'A1.claim_4': 'pending'})
+        self.assertIn('公示中', r['waiting'][0]['next'])
+
+
+class Pair(unittest.TestCase):
+    def test_meta_and_lean_must_match(self):
+        meta = dict(version='v2', claims=[dict(name='claim_1', label='L1', original='x'), dict(name='claim_2', label='', original='y')])
+        src = 'import Mathlib\ndef claim_1 : Prop := True\ndef claim_3 : Prop := True\ntheorem refute_claim_4 : True := trivial\n'
+        p = ' | '.join(desk.pair_problems(meta, src))
+        for want in ('Lean 里没有 def claim_2', 'def claim_3，JSON 的 claims 里没列出', 'refute_/prove_claim_4', 'claim_2 缺 label'):
+            self.assertIn(want, p)
+        ok = 'import Mathlib\ndef claim_1 : Prop := True\ndef claim_2 : Prop := True\ntheorem refute_claim_2 : ¬ claim_2 := sorry\n'
+        meta['claims'][1]['label'] = 'L2'
+        self.assertEqual(desk.pair_problems(meta, ok), [])
+
+
+class WaitForReview(unittest.TestCase):
+    def test_formalise_wait_returns_ai_review(self):
+        body = ('x\n\n---\n\n**审计台机器人**：形式化通过\n\n'
+                '<!-- desk-result {"kind": "formalise", "status": "ok", "id": "A42", "claims": ["A42.claim_1", "A42.claim_2"]} -->')
+        ai = comments(('github-actions[bot]', '**审计台 AI**：已审核 <!-- desk-result {"kind": "ai-review", "status": "ok", '
+                                              '"claims": {"A42.claim_1": "frozen", "A42.claim_2": "disputed"}, '
+                                              '"why": {"A42.claim_2": "漏了前提"}, "next": "改好重交"} -->'))
+        buf = io.StringIO()
+        with mock.patch.object(desk.subprocess, 'run', fake_run(ai, graphql=issue_body(body, 'github-actions'))), redirect_stdout(buf):
+            code = desk.status('42', wait=True, timeout=0, then='ai-review')
+        r = json.loads(buf.getvalue())
+        self.assertEqual((code, r['id'], r['review']['A42.claim_2'], r['why']['A42.claim_2']), (0, 'A42', 'disputed', '漏了前提'))
+        buf = io.StringIO()
+        with mock.patch.object(desk.subprocess, 'run', fake_run(comments(), graphql=issue_body(body, 'github-actions'))), \
+                redirect_stdout(buf):
+            code = desk.status('42', wait=True, timeout=0, then='ai-review')
+        self.assertEqual((code, json.loads(buf.getvalue())['review']), (3, 'pending'))
+
 
 if __name__ == '__main__':
     unittest.main()

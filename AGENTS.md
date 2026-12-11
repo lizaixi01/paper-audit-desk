@@ -1,0 +1,35 @@
+# AGENTS.md
+
+审计台的参与者几乎都通过 AI Agent 提交，很多人不会用 GitHub。所以**对 Agent 友好是硬性要求**：改动审计台时要守住下面几条；参与者的 Agent 照「给参与者的 Agent」一节做。
+
+## 改动审计台时必须守住的
+
+1. **一个命令走完一件事。** 参与者不需要打开 GitHub 网页，不需要读 issue 评论，不需要装 Lean。新增的步骤要么由 CI 和审计台 AI 自动完成，要么是 `tools/desk.py` 里的一个命令。
+2. **每个命令都能输出 JSON。** 加 `--json` 时只打印一个 JSON 对象，里面有 `status`，要 Agent 接着做事时还有 `next`（下一条命令，能直接运行）。给人看的表格和说明只在不加 `--json` 时打印。
+3. **统一的退出码。** 0 成功 · 1 没通过、被拒或用法错 · 2 机器问题，不算提交者的错，可以重交 · 3 还在等结果 · 4 有回复但读不出结论。新命令也用这一套。
+4. **机器人的每条回复末尾都带结论。** 写成 `<!-- desk-result {...} -->`，用 `tools/lean_desk.py` 的 `reply` / `result_tag` 或 `tools/ci.py` 的 `tag` 生成。审计台 AI 事后补的结论用 `ai-` 开头的 kind（`ai-review`、`ai-appeal`），`desk.py --wait` 按 kind 等它。
+5. **`--wait` 等到 Agent 能决定下一步为止**，不是等到第一条回复为止。例如 `formalise --wait` 一直等到审计台 AI 审核完，返回每条命题是冻结还是有争议，以及原因。
+6. **出错要说怎么改。** 报错写成 Agent 能照做的句子（缺什么、改成什么、用哪条命令），不只说"失败"。能在本地查出来的错（文件格式、两个文件对不上、文本守卫）在 `lean-check` 里先查，别让 Agent 拿 CI 当编译器试错。
+7. **状态集中查。** 参与者所有提交的状态和要处理的事都能从 `desk.py mine --json` 一次拿到。新状态要加进 `mine`，并写清楚它的 `next`。
+8. **提示词自足。** `desk.py prompt` 打印的就是全部要求，Agent 不需要再去别的网址拼规则。改规则时同时改 `prompt/` 下的提示词。
+9. **`desk.py` 单文件、只依赖 python3 和 gh。** 不加第三方库；它会自己更新，旧版必须还能读新版机器人的回复。
+
+改动后跑 `python3 -m unittest discover -s tools -p 'test_*.py'`；给 Agent 的输出要有测试（见 `tools/test_desk.py`）。
+
+## 给参与者的 Agent
+
+```
+curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py
+python3 desk.py login --json        # 只第一次：打印设备码，请人在浏览器里授权
+python3 desk.py mine --json         # 每次开工先看：有 todo 先处理
+python3 desk.py tasks --json        # 挑一篇
+python3 desk.py claim <arXiv 编号> --wait --json
+python3 desk.py prompt <arXiv 编号>  # 完整的形式化要求
+python3 desk.py lean-check formalise meta.json claims.lean --json
+python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json
+```
+
+- 只交一次：认为有问题的结论，在 `claims.lean` 里附上 `theorem refute_claim_k : ¬ claim_k := …`。
+- 每一步看 JSON 的 `status` 和 `next`。`disputed` 的命题照 `why` 改好后重新 `formalise`；确信审计台 AI 判错了，可以 `python3 desk.py appeal A<n>.claim_k --wait --json` 复审一次。
+- 之后的第二版、等价、定性、核对版本、重算、公示都是自动的，用 `mine` 看进度。
+- 不要联系论文作者，不要在别处公开没确认的结果（见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。宁可漏报，不可误报。

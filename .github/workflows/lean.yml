@@ -55,7 +55,7 @@ jobs:
   review:
     if: >-
       github.event_name == 'issues' && (startsWith(github.event.issue.title, 'review A')
-      || startsWith(github.event.issue.title, 'misformal '))
+      || startsWith(github.event.issue.title, 'misformal ') || startsWith(github.event.issue.title, 'appeal '))
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
     steps:
@@ -67,7 +67,7 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
         with:
-          run: "python3 tools/lean_desk.py ${{ startsWith(github.event.issue.title, 'review') && 'review' || 'misformal' }}"
+          run: "python3 tools/lean_desk.py ${{ startsWith(github.event.issue.title, 'review') && 'review' || startsWith(github.event.issue.title, 'appeal') && 'appeal' || 'misformal' }}"
           message: "lean: ${{ github.event.issue.title }}"
           close: "${{ startsWith(github.event.issue.title, 'review') }}"
 
