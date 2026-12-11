@@ -9789,8 +9789,17 @@
    "label": "Lemma 10, degree-test equivalence, pp. 6–7",
    "original": "For an easy instance the fixed-side checks reduce feasibility to an ordinary terminal cut.",
    "plain": "用非负整数边重数表示无环无向多重图。在原文三个 easy 条件下，任意符合端点约束的割满足本侧度界，当且仅当固定终端集通过度界检查；因此加上原有任意割大小界及最小性条件时，该等价仍适用。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2145,
+     "verdict": "problem",
+     "note": "已读取当前 paper.pdf 全文，首页标明 arXiv:2012.14174v1，28 Dec 2020。核对位置：第2页问题定义、第4页第2节及 Definition 2–3、第6页 easy instance 的三个条件和 Lemma 10 证明、第7页证明续文。独立读回依据 review-source.lean 第12–31行。量词方面，Lean 对所有有限顶点数、重数、端点集及符合端点约束的划分给出双向度检查，符合 Lemma 10 证明中的任意 (A,B)-cut 度约束子论证；A 与 B 的不交由其分别包含于不交的 X、Y 推出，无须额外假设。easySides 三项在通常无环无向多重图解释下对应原文三个 easy 条件；原文集合邻域排除集合自身，Lean 的逐点邻点条件虽也检查集合内部邻点，但这些点本已在 A∪B 中，不构成额外实质限制。可满足性：取 n=2、零矩阵、A=X={0}、B=Y={1}、两个上界恒零，全部前提成立；也允许真实非零边，故不是仅靠空类型或矛盾前提成立。localDegree 是有限自然数求和，不涉及除零、越界取值或部分函数默认值。存在两处严格忠实性差异。第一，原文第2页及第6页明确 uA,uB:V→{0,1,…,|E|}，Lean 第26行却允许任意 Nat 值，没有总边数及 uA(v),uB(v)≤|E| 约束。例如上述零边图可取两个上界恒为1，仍满足 Lean 前提，却不是印刷定义的合法输入。这虽不妨碍通常度检查论证的推广，但不是照印刷版保留定义域。第二，第4页印刷原句将 EG(X,Y) 定义成 'one endpoint in X and one endpoint in X'，重复了 X，并非 Y；紧接着 degG(v;X)=|EG({v},X\\{v})| 依赖该符号。Lean 则用 ∑u∈X m(v,u) 实现通常的向目标集合计数，相当于采用修正第二个 X 为 Y 后的语义，未保留印刷定义。按本任务 as_printed 要求，不能以该处显然是笔误为由自行修正后给 ok。此处不把第3页其他公式的重复下标移植到本命题：本次目标是第6–7页度检查子论证。最后，Lean 只编码度约束等价，未编码 Lemma 10 的完整多项式时间判定或第7页带 k 的可行性存在等价；在 pending 的 degree-test equi",
+     "readback": "对每个自然数 n、顶点集 Fin n 上的自然数值矩阵 m、四个顶点有限集 A、B、X、Y 和两个自然数值函数 uA、uB，假设矩阵对称且对角为零，A、B 非空，A 包含于 X、B 包含于 Y，X、Y 不交且覆盖全部顶点。再假设：任一顶点只要某一侧上界小于其整行重数之和，就属于 A 或 B；A 中其 A 上界小于整行和的顶点，其所有非零重数邻点都属于 A 或 B；B 侧有对应条件。那么，X 中每个顶点向 X 的重数之和不超过其 A 上界且 Y 中每个顶点向 Y 的重数之和不超过其 B 上界，当且仅当 A 中每个顶点向 A 的重数之和不超过其 A 上界且 B 中每个顶点向 B 的重数之和不超过其 B 上界。这是逐个给定划分的度约束等价；代码没有量化割大小参数，也没有定义最小割或运行时间。",
+     "at": "2026-12-11T07:44:15Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
