@@ -32,7 +32,7 @@ BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分�
 RECOMMEND_POINTS = 5
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
-    formalise=5,        # 每人每篇论文一次：自己的形式化里至少一条命题被冻结
+    formalise=5,        # 每人每篇论文一次：自己的形式化里至少一条命题被冻结；按覆盖率给（写了或在 skipped 说明了原因的结论占论文全部结论的比例）
     review=2,           # 人工审核真的起了作用：它冻结了这条命题，或判 problem 的命题后来作废了（审计台 AI 已自动审核，人工审核可选）
     equiv=2,            # 证明两份独立形式化的一对命题等价
     prove=3,            # 一条冻结命题被 Lean 证明成立
@@ -89,6 +89,39 @@ def paper_owner(lean, pid):
     forms = [f for f in (lean.get('forms') or {}).values()
              if f.get('paper') == pid and not f.get('all_skipped') and not f.get('second_of') and f.get('user') != 'desk-ai']
     return min(forms, key=lambda f: f.get('issue') or 0)['user'] if forms else None
+
+
+COVER_DAYS = 7   # 审计台 AI 指出缺哪些结论后，形式化者有这么多天补全；之后这些结论开放给别人
+
+
+def coverage(f):
+    """一份形式化覆盖了论文多少结论（审计台 AI 审核时清点）：(比例, 缺的结论)。没清点过的（人工审核时期）当作全覆盖。"""
+    cov = f.get('coverage') or {}
+    n = len(cov.get('results') or [])
+    if not n:
+        return 1.0, []
+    missing = [m for m in cov.get('missing') or [] if any(same(m, r) for r in cov['results'])]
+    return max(0.0, (n - len(missing)) / n), missing
+
+
+def owner_cover(lean, pid):
+    """论文主人覆盖得最好的那份形式化：(形式化, 比例, 缺的结论)。没有主人返回 None。"""
+    who = paper_owner(lean, pid)
+    if not who:
+        return None
+    forms = [f for f in (lean.get('forms') or {}).values() if f.get('paper') == pid and str(f.get('user', '')).lower() == who.lower()
+             and not f.get('all_skipped')]
+    f = max(forms, key=lambda f: (coverage(f)[0], f.get('issue') or 0))
+    return (f, *coverage(f))
+
+
+def open_missing(lean, pid, at=None):
+    """主人没覆盖的结论，在审计台 AI 指出 COVER_DAYS 天后还没补上：返回这些结论（别人可以形式化它们），否则 []。"""
+    oc = owner_cover(lean, pid)
+    if not oc or not oc[2]:
+        return []
+    when = (oc[0].get('coverage') or {}).get('at')
+    return oc[2] if when and later_than(when, COVER_DAYS) <= (at or now()) else []
 
 
 def published(c, claims):
@@ -472,8 +505,9 @@ def claim():
     if not pid or pid not in tasks:
         return say(tag(f'没有找到可领取的论文 `{pid}`。请从审计台的任务列表里选一篇还没审计的论文。', 'rejected', paper=pid))
     c = claims.get(pid)
-    owner = paper_owner(load('lean.json', {}), pid)
-    if owner and owner.lower() != it['user'].lower():
+    lean = load('lean.json', {})
+    owner = paper_owner(lean, pid)
+    if owner and owner.lower() != it['user'].lower() and not open_missing(lean, pid):
         return say(tag(f'`{pid}` 已经由 @{owner} 形式化了，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'claimed' and c['user'] != it['user']:
         return say(tag(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。', 'rejected', paper=pid))

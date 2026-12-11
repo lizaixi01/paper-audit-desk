@@ -125,9 +125,16 @@ Reply with one JSON block only:
   "readback": "<your own plain-language reading of the Lean proposition, at least one full sentence>",
   "checklist": {{{checklist}}},
   "verdict": "ok" or "problem",
-  "note": "<2-5 sentences: quoted paper sentence, and what differs if anything>"}}}}}}
+  "note": "<2-5 sentences: quoted paper sentence, and what differs if anything>"}}}},
+ "coverage": {{"results": ["<label of EVERY theorem, lemma, proposition and corollary the paper itself states and
+                            numbers, in order; not definitions, conjectures, or results quoted from other papers>"],
+              "missing": ["<labels from results that are neither formalised (see below) nor listed as skipped>"]}}}}
 ```
 `verdict` may be "ok" only if every checklist item is true. Cover every claim: {claims}.
+For coverage, use the paper's own numbering (e.g. "Theorem 2.1", "Lemma 3"). A result counts as formalised if one of the
+labels below names it, even if you judged that claim a problem. Do not count unnumbered remarks.
+Formalised in this file (all claims): {all_labels}
+Skipped by the translator with a stated reason: {skipped}
 
 Checklist items:
 {items}
@@ -142,10 +149,13 @@ Paper {pid}{version}, labels the translator gave: {labels}
 '''
 
 
-def review_prompt(f, claims, fetch=None, prefix=''):
+def review_prompt(f, claims, fetch=None, prefix='', s=None):
     lean = strip_comments(lean_check.module_path(f'Audit.{f["id"]}').read_text(encoding='utf-8'))
     names = [c['id'].split('.')[1] for c in claims]
+    everything = sorted((c for c in (s or lean_desk.state())['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
     return prefix + REVIEW_PROMPT.format(
+        all_labels='; '.join(str(c['label']) for c in everything) or 'none',
+        skipped='; '.join(str(k.get('label')) for k in f.get('skipped') or []) or 'none',
         checklist=', '.join(f'"{k}": true or false' for k in lean_desk.CHECKLIST), claims=', '.join(names),
         items='\n'.join(f'- {k}: {v}' for k, v in lean_desk.CHECKLIST.items()), pid=f['paper'], version=f['version'],
         labels='; '.join(f'{n} = {c["label"]}' for n, c in zip(names, claims)), lean=lean,
@@ -163,7 +173,7 @@ def appeal(s, cid, fetch=None, ask=None):
     """形式化者申请的复审：换一种提示、只审这一条，不给它之前的判词和申请理由。"""
     c = s['claims'][cid]
     f = s['forms'][c['form']]
-    reply = json_block((ask or llm)(review_prompt(f, [c], fetch, APPEAL_PREFIX)))
+    reply = json_block((ask or llm)(review_prompt(f, [c], fetch, APPEAL_PREFIX, s=s)))
     r = (reply.get('claims') or {}).get(cid.split('.')[1]) or {}
     return dict(kind='appeal', claim=cid, review=dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
                                                     readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000]))
@@ -179,7 +189,11 @@ def review(fid, out, fetch=None, ask=None, s=None):
         res['skipped'] = '没有待审的命题'
         return write(out, res)
     names = [c['id'].split('.')[1] for c in claims]
-    reply = json_block((ask or llm)(review_prompt(f, claims, fetch)))
+    reply = json_block((ask or llm)(review_prompt(f, claims, fetch, s=s)))
+    cov = reply.get('coverage') if isinstance(reply.get('coverage'), dict) else {}
+    results = [str(x)[:80] for x in cov.get('results') or [] if str(x).strip()][:300]
+    if results:
+        res['coverage'] = dict(results=results, missing=[str(x)[:80] for x in cov.get('missing') or [] if str(x).strip()][:300])
     for n in names:
         r = (reply.get('claims') or {}).get(n)
         if isinstance(r, dict):

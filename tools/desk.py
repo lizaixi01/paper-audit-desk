@@ -96,6 +96,31 @@ def owner(lean, pid):
     return min(forms, key=lambda f: f.get('issue') or 0)['user'] if forms else None
 
 
+COVER_DAYS = 7        # 和 tools/ci.py 一致：AI 指出缺哪些结论后，主人有这么多天补全
+
+
+def coverage(f):
+    """(覆盖比例, 缺的结论)：审计台 AI 审核时清点；没清点过的当作全覆盖。"""
+    cov = f.get('coverage') or {}
+    n = len(cov.get('results') or [])
+    if not n:
+        return 1.0, []
+    missing = list(cov.get('missing') or [])
+    return max(0.0, (n - len(missing)) / n), missing
+
+
+def open_missing(lean, pid):
+    """主人漏掉、AI 指出 COVER_DAYS 天后还没补的结论（别人可以形式化）。"""
+    who = owner(lean, pid)
+    if not who:
+        return []
+    forms = [f for f in (lean.get('forms') or {}).values() if f.get('paper') == pid and str(f.get('user', '')).lower() == who.lower()
+             and not f.get('all_skipped')]
+    f = max(forms, key=lambda f: (coverage(f)[0], f.get('issue') or 0))
+    at = (f.get('coverage') or {}).get('at')
+    return coverage(f)[1] if at and plus_days(at, COVER_DAYS) <= now() else []
+
+
 def reserved_for(c, user):
     """这条冻结命题现在能不能由 user 证明或证伪：形式化者随时可以，别人要等保留期过了。返回 (能不能, 保留到)。"""
     until = plus_days(c['frozen_at'], RESERVE_DAYS) if c.get('frozen_at') else ''
@@ -173,7 +198,7 @@ def free(claims, user='', flagged=False, lean=None):
     def ok(t):
         c = claims.get(t['id'])
         if owner(lean, t['id']):
-            return False
+            return bool(open_missing(lean, t['id']))   # 主人漏掉、过期没补的结论开放给别人
         return (flagged or not t.get('skip_reports')) and (
             not c or (c['status'] == 'check' and user not in c.get('auditors', [])) or (c['status'] == 'done' and c.get('leads')))
     rows = [t for t in get('tasks.json') if ok(t)]
@@ -247,13 +272,17 @@ def todo(argv, user=None):
             pending.setdefault(c['form'], []).append(c)
     review = [dict(form=fid, paper=cs[0]['paper'], claims=len(cs), user=cs[0].get('user'),
                    next=f'python3 desk.py review {fid} review.json --wait --json') for fid, cs in sorted(pending.items())]
+    gaps = [dict(paper=pid, missing=miss, owner=owner(lean, pid),
+                 next=f'不看已有的形式化也行：python3 desk.py formalise {pid} … 只写这几条，按补上的条数拿形式化分')
+            for pid in sorted({f.get('paper') for f in forms.values() if f.get('paper')}) if (miss := open_missing(lean, pid))
+            and (owner(lean, pid) or '').lower() != user]
     leads = [dict(paper=x['paper'], severity=x.get('severity'), label=x.get('label'),
                   next=f'python3 desk.py claim {x["paper"]} --wait --json')
              for x in get('lean_queue.json') if (x.get('lean') or {}).get('status') == 'queued' and (not sev or x.get('severity') == sev)
              and not owner(lean, x['paper'])]
     if JSON:
         return out(dict(status='ok', equiv=equiv[:limit], rewrite=rewrite[:limit], frozen=frozen[:limit], review=review[:limit],
-                        leads=leads[:limit]))
+                        leads=leads[:limit], gaps=gaps[:limit]))
     print(f'① 已证伪、等等价证明 {len(equiv)} 条（审计台 AI 写了第二版、没证出等价；谁都可以做，做完是 Lean 确认，你拿 10 分 × 赏金）：')
     for x in equiv[:limit]:
         print(f"{x['claim']:16} {x['paper']:12} equiv {x['claim']} {x['second']}  {str(x['label'] or '')[:40]}")
@@ -269,6 +298,9 @@ def todo(argv, user=None):
     print(f'\n④ 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')
     for x in leads[:limit]:
         print(f"{x['paper']:12} {x['severity'] or '':4} {str(x['label'] or '')[:70]}")
+    print(f'\n⑤ 别人漏掉、过期没补的结论 {len(gaps)} 篇（formalise 这篇论文、只写这几条，按补上的条数拿形式化分）：')
+    for x in gaps[:limit]:
+        print(f"{x['paper']:12} @{x['owner']} 缺：{'、'.join(x['missing'][:8])}")
     print('\n做法：python3 desk.py prompt tasks（给 AI 助手的说明）')
 
 
@@ -282,6 +314,19 @@ def mine(user):
         if c.get('status') == 'claimed' and c.get('user', '').lower() == u and not owner(lean, pid):
             todo_items.append(dict(paper=pid, status='claimed', since=c.get('at'),
                                    next=f'python3 desk.py prompt {pid}；写好后 python3 desk.py formalise {pid} meta.json claims.lean --wait --json'))
+    for f in sorted(forms.values(), key=lambda f: f.get('issue') or 0):
+        pid = f.get('paper')
+        if str(f.get('user', '')).lower() != u or (owner(lean, pid) or '').lower() != u or f.get('all_skipped'):
+            continue
+        mine_forms = [g for g in forms.values() if g.get('paper') == pid and str(g.get('user', '')).lower() == u]
+        best = max(mine_forms, key=lambda g: (coverage(g)[0], g.get('issue') or 0))
+        if best is not f or not coverage(f)[1]:
+            continue
+        frac, miss = coverage(f)
+        until = plus_days(f['coverage']['at'], COVER_DAYS) if (f.get('coverage') or {}).get('at') else ''
+        todo_items.append(dict(paper=pid, form=f.get('id'), status='incomplete', coverage=round(frac, 3), missing=miss,
+                               until=until, next=f'补全 {pid}：重交一份 formalise，写上 {"、".join(miss[:10])}（写不出的在 skipped 写明原因）；'
+                                               f'形式化分按覆盖率给，{until[:10]} 前论文只归你'))
     for c in sorted(claims.values(), key=lambda c: c['id']):
         if c.get('user', '').lower() != u:
             continue
