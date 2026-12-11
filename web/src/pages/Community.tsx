@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, FileCode, HandHeart, Megaphone, Scale, Server, Share2, Wrench } from 'lucide-react'
 import { useData } from '../lib/useData'
 import { fmtDate, fmtInt, num, str, term } from '../lib/format'
-import { AI4MATH_NOTE, BOUNTY_TIERS, compositionFor, PYTHON_NOTE, SCORE_RULES, type Composition } from '../lib/score'
+import { AI4MATH_NOTE, BOUNTY_TIERS, compositionFor, SCORE_RULES, type Composition } from '../lib/score'
 import Section from '../components/Section'
 import PageHero from '../components/PageHero'
 import Avatar from '../components/Avatar'
@@ -124,7 +124,7 @@ export default function Community() {
         title="贡献榜"
         lede={
           <>
-            所有人一视同仁，只算按现在流程得的 Lean 分：形式化一篇 5（按覆盖率）、找到一个确认的问题 25、证明一条成立 3，知名论文全部 × 赏金（引用 ≥100 ×3，≥50 ×2）。审核、第二版和等价由审计台 AI 做，不计分。Python 时期和早期内部流水线的工作只作荣誉记录。点名字看个人页的热力图。
+            所有人一视同仁，只算按现在流程得的 Lean 分：形式化一篇 5（按覆盖率）、找到一个确认的问题 25、证明一条成立 3，知名论文全部 × 赏金（引用 ≥100 ×3，≥50 ×2）。审核、第二版和等价由审计台 AI 做，不计分。点名字看个人页的热力图。
           </>
         }
       />
@@ -334,7 +334,7 @@ function ScoreRules() {
         </tbody>
       </table>
       <p className="mt-4 text-xs leading-6 text-dim">
-        赏金按论文引用数：{bounty}、其余 ×1，一篇论文的所有分都乘；笔误按十分之一。{PYTHON_NOTE}
+        赏金按论文引用数：{bounty}、其余 ×1，一篇论文的所有分都乘；笔误按十分之一。
       </p>
       <p className="mt-1 text-xs leading-6 text-dim">
         分数按 data/lean_credits.json 明细累加，逐项之和等于榜单总分。{AI4MATH_NOTE}

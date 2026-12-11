@@ -397,7 +397,7 @@ const HISTORY_DETAILS_JS = "Array.from(document.querySelectorAll('main details')
 const READY_HOME = "location.hash === '#/' && document.querySelectorAll('aside[aria-label=\"审计池读数\"] .readout').length === 6 && document.querySelectorAll('#directions [role=\"progressbar\"]').length === 6 && document.querySelectorAll('#confirmed article').length > 0 && !document.getElementById('lean') && !document.getElementById('bounty')";
 const READY_LEAN_PAGE = "location.hash === '#/lean' && document.querySelectorAll('#lean [aria-label=\"Lean 命题读数\"] > div').length === 4 && document.querySelectorAll('#lean details').length === 20 && !!document.querySelector('#lean [role=\"navigation\"]')";
 const READY_JOIN_SECTION = "location.hash === '#/join?section=bounty' && document.querySelectorAll('#bounty .ledger').length === 5 && !!document.getElementById('flow')";
-const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制')).length === 2 && document.querySelectorAll('#flow ol > li').length === 4 && document.querySelectorAll('#bounty .ledger').length === 5 && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
+const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 2 && document.querySelectorAll('#flow ol > li').length === 4 && document.querySelectorAll('#bounty .ledger').length === 5 && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
 const READY_JOIN_BRANCH = "location.hash === '#/join?branch=seq' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && !!document.getElementById('branch-seq')";
 const READY_RESULTS = "location.hash === '#/results' && document.querySelectorAll('main .ledger').length === 20 && !!document.querySelector('main [role=\"navigation\"]')";
 const READY_FINDINGS = "location.hash === '#/findings' && document.querySelectorAll('details[id^=\"paper-\"]').length > 0 && (() => { const h = " + HISTORY_DETAILS_JS + "; return !!h && h.querySelectorAll('details').length > 0; })()";
@@ -556,7 +556,7 @@ const FINDINGS_STATE = `(() => {
 
 const JOIN_STATE = `(() => {
   const isCopy = b => b.textContent.trim().startsWith('复制');
-  const buttons = Array.from(document.querySelectorAll('main button')).filter(isCopy);
+  const buttons = Array.from(document.querySelectorAll('main button')).filter(b => isCopy(b) && !b.closest('#branches'));
   const branchItems = Array.from(document.querySelectorAll('#branches > li[id^="branch-"]'));
   const bountyRows = Array.from(document.querySelectorAll('#bounty .ledger'));
   const bountyClaimRows = bountyRows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt'));
@@ -569,6 +569,7 @@ const JOIN_STATE = `(() => {
       topics: Array.from(li.querySelectorAll('code')).map(c => flat(c.textContent)),
       articles: li.querySelectorAll('article').length,
       interactive: li.querySelectorAll('a, button').length,
+      copyLabel: flat(li.querySelector('button')?.textContent),
     })),
     branchArticles: document.querySelectorAll('#branches article').length,
     branchCopyButtons: branchItems.reduce((n, li) => n + Array.from(li.querySelectorAll('button')).filter(isCopy).length, 0),
@@ -969,7 +970,7 @@ async function suiteHome() {
   const widths = d.segs.map(w => parseFloat(w) || 0);
   check('首页审计池数据条有已审/进行中/待领三段且宽度非空',
     d.segs.length >= 2 && d.segs.every(w => typeof w === 'string' && w.length > 0)
-      && widths.reduce((a, b) => a + b, 0) > 0 && widths.reduce((a, b) => a + b, 0) <= 100,
+      && widths.reduce((a, b) => a + b, 0) > 0 && widths.reduce((a, b) => a + b, 0) <= 100.5,   // 各段四舍五入到 0.1%，和可能到 100.1
     d.segs);
 
   const legendNums = d.legend.map(n => Number(String(n).replace(/,/g, '')));
@@ -1384,17 +1385,17 @@ async function suiteJoin() {
   await goHash('#/join', READY_JOIN, 'join 页面就绪');
   const d = await evaluate(JOIN_STATE);
 
-  // 方向列：ul#branches > li#branch-<id>，不是卡片，也没有方向卡复制按钮。
-  check('join 六个方向列在 hero 里（ul#branches > li#branch-<id>，没有 article 也没有方向卡复制按钮）',
-    d.branches.length === expected.directions && d.branchArticles === 0 && d.branchCopyButtons === 0
-      && d.branches.every(b => b.id.indexOf('branch-') === 0 && b.articles === 0 && b.interactive === 0),
+  // 方向列：ul#branches > li#branch-<id>，不是卡片；每个方向一个「复制此方向 prompt」按钮。
+  check('join 六个方向列在 hero 里（ul#branches > li#branch-<id>，没有 article，每个方向一个复制按钮）',
+    d.branches.length === expected.directions && d.branchArticles === 0 && d.branchCopyButtons === expected.directions
+      && d.branches.every(b => b.id.indexOf('branch-') === 0 && b.articles === 0 && b.interactive === 1 && b.copyLabel === '复制此方向 prompt'),
     { branches: d.branches.map(b => b.id), articles: d.branchArticles, copyInBranch: d.branchCopyButtons });
   check('join 每个方向列带方向名与 --topic <方向代号>',
     d.branches.length === expected.directionIds.length
       && d.branches.every((b, i) => b.id === 'branch-' + expected.directionIds[i]
         && b.topics.includes('--topic ' + expected.directionIds[i]) && b.text.indexOf(expected.directionNames[i]) >= 0),
     d.branches.map(b => ({ id: b.id, topics: b.topics })));
-  check('join 静止态只有 2 个复制按钮：复制 AI 参与 prompt + 复制任务 prompt',
+  check('join 方向列之外只有 2 个复制按钮：复制 AI 参与 prompt + 复制任务 prompt',
     d.copyButtons === 2 && d.labels.length === 2
       && d.labels[0] === '复制 AI 参与 prompt' && d.labels[1] === '复制任务 prompt',
     d.labels);

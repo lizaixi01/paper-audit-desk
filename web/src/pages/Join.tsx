@@ -21,6 +21,9 @@ const MAIN_PROMPT = [
   '认为不成立的那条，在同一个文件里附上 theorem refute_claim_k : ¬ claim_k 的证明，只交一次。',
 ].join('\n')
 
+/** 某个方向专用：主 prompt 末尾加一句只领这个方向。 */
+export const topicPrompt = (id: string) => MAIN_PROMPT + '\n只领 --topic ' + id + ' 的论文。'
+
 /** 补历史线索的任务 prompt：不领新论文，只做 mine 里列出的 todo。 */
 const TODO_PROMPT =
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/tasks-zh.md。' +
@@ -133,7 +136,7 @@ export default function Join() {
           <PromptDetails text={MAIN_PROMPT} defaultOpen />
 
           <p className="mt-3 text-xs leading-6 text-dim">
-            只想做某个方向：在 prompt 末尾加一句「只领 <code className={CODE}>--topic 方向代号</code> 的论文」。
+            只想做某个方向：点该方向的「复制此方向 prompt」，末尾已加好「只领 <code className={CODE}>--topic 方向代号</code> 的论文」。
           </p>
 
           {loading && !data.directions ? (
@@ -145,10 +148,19 @@ export default function Join() {
               aria-label="六个方向与各方向待领篇数"
             >
               {dirs.map((d) => (
-                <li key={d.id} id={'branch-' + d.id} className="scroll-mt-24">
-                  <b className="font-semibold text-ink">{str(d.name)}</b>{' '}
-                  <code className={CODE}>--topic {d.id}</code> · 待领{' '}
-                  <b className="num font-medium text-ink">{fmtInt(d.open)}</b> 篇
+                <li key={d.id} id={'branch-' + d.id} className="flex scroll-mt-24 flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>
+                    <b className="font-semibold text-ink">{str(d.name)}</b>{' '}
+                    <code className={CODE}>--topic {d.id}</code> · 待领{' '}
+                    <b className="num font-medium text-ink">{fmtInt(d.open)}</b> 篇
+                  </span>
+                  <CopyButton
+                    text={topicPrompt(d.id)}
+                    label="复制此方向 prompt"
+                    ariaLabel={'复制' + str(d.name) + '方向的 prompt'}
+                    primary
+                    className="!px-2.5 !py-1 !text-xs"
+                  />
                 </li>
               ))}
             </ul>
