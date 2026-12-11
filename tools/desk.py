@@ -202,9 +202,14 @@ def free(claims, user='', flagged=False, lean=None):
         return (flagged or not t.get('skip_reports')) and (
             not c or (c['status'] == 'check' and user not in c.get('auditors', [])) or (c['status'] == 'done' and c.get('leads')))
     rows = [t for t in get('tasks.json') if ok(t)]
-    # 线索优先，再交叉复核，其余按引用数从高到低（先审知名论文）
+    # 线索优先，再交叉复核，其余按引用数从高到低（知名论文有赏金）
     return sorted(rows, key=lambda t: (bool(t.get('skip_reports')), lead_rank(claims.get(t['id'])),
                                        claims.get(t['id'], {}).get('status') != 'check', -(t.get('citations') or 0)))
+
+
+def bounty(t):
+    cites = t.get('citations') or 0
+    return 3 if cites >= 100 else 2 if cites >= 50 else 1
 
 
 def tasks(argv):
@@ -216,14 +221,15 @@ def tasks(argv):
     if JSON:
         return out(dict(status='ok', total=len(rows), next='python3 desk.py claim <id> --wait --json',
                         tasks=[dict(id=t['id'], title=t.get('title'), field=t.get('field'), topic=t.get('topic'),
-                                    citations=t.get('citations') or 0,
+                                    citations=t.get('citations') or 0, bounty=bounty(t),
                                     leads=len((claims.get(t['id']) or {}).get('leads') or []),
                                     skipped_before=bool(t.get('skip_reports'))) for t in rows[:limit]]))
     print(f'可领取 {len(rows)} 篇（标「线索」的有历史线索要覆盖、「复核」的是交叉复核，优先做）：')
     for t in rows[:limit]:
         c = claims.get(t['id'])
         tag = '跳过' if t.get('skip_reports') else '线索' if (c or {}).get('leads') else '复核' if c else '    '
-        print(f"{t['id']:15} {tag} 引用{t.get('citations') or 0:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
+        b = f'赏金×{bounty(t)}' if bounty(t) > 1 else ''
+        print(f"{t['id']:15} {tag} {b:6} 引用{t.get('citations') or 0:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
 
 
 def todo(argv, user=None):
@@ -251,7 +257,7 @@ def todo(argv, user=None):
              and not owner(lean, x['paper'])]
     if JSON:
         return out(dict(status='ok', frozen=frozen[:limit], leads=leads[:limit], gaps=gaps[:limit]))
-    print(f'① 已冻结、你现在能证明或证伪的 {len(frozen)} 条（别人的命题冻结 7 天后才开放；最先通过的算数；证伪被确认 20 分，证明 3 分）：')
+    print(f'① 已冻结、你现在能证明或证伪的 {len(frozen)} 条（别人的命题冻结 7 天后才开放；最先通过的算数；证伪被确认 20 分 × 赏金，证明 3 分）：')
     for x in frozen[:limit]:
         print(f"{x['claim']:16} {x['paper']:12} {'（你的）' if x['mine'] else ''}{str(x['label'] or '')[:64]}")
     print(f'\n② 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')

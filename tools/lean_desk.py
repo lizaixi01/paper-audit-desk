@@ -790,7 +790,7 @@ def findings(s, old):
     return new + [f for f in old if f.get('source') != 'desk' and f['paper'] not in best]
 
 
-def credits(s):
+def credits(s, mult=lambda paper: 1):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。审计台 AI（desk-ai）不计分。"""
     P = ci.LEAN_POINTS
     rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
@@ -828,13 +828,13 @@ def credits(s):
             rows.append(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], points=P['prove']))
         if not confirmed(c, s):
             continue
-        tail = '_misprint' if c.get('severity', '实质性') != '实质性' else ''
+        m, tail = mult(c['paper']), '_misprint' if c.get('severity', '实质性') != '实质性' else ''
         roles = [(c['result']['user'], 'refute'), (c['user'], 'found')]
         got = {}
         for user, kind in roles:
             if not ai(user):
-                got.setdefault(user.lower(), []).append(dict(user=user, kind=kind + tail, paper=c['paper'], ref=c['id'],
-                                                             points=P[kind + tail]))
+                got.setdefault(user.lower(), []).append(dict(user=user, kind=kind + tail, paper=c['paper'], ref=c['id'], mult=m,
+                                                             points=P[kind + tail] * m))
         for u, mine in got.items():
             key = (u, c['paper'])
             if key not in best or sum(r['points'] for r in mine) > sum(r['points'] for r in best[key]):
@@ -844,7 +844,8 @@ def credits(s):
 
 def sync(s):
     """把 desk 来源的 Lean 分写进 data/lean_credits.json，重算贡献榜。"""
-    rows = [dict(r, source='desk') for r in credits(s)]
+    cites = {t['id']: t.get('citations') for t in ci.load('tasks.json', []) + ci.load('papers.json', [])}
+    rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.bounty(cites.get(p)))]
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
     ci.save('findings.json', findings(s, ci.load('findings.json', [])))

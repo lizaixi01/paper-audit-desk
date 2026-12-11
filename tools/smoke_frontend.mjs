@@ -574,7 +574,7 @@ async function suiteIndex() {
   check('A7 概览徽标文字不超出徽标底色（不裁字）', fit.bad.length === 0 && fit.checked >= 3, fit);
 
   const claim = await evaluate(CLAIM_DATA);
-  check('A8 待领论文每行都有「领题 prompt」按钮', claim.rows > 0 && claim.buttons === claim.rows, { rows: claim.rows, buttons: claim.buttons });
+  check('A8 赏金榜每行都有「领题 prompt」按钮', claim.rows > 0 && claim.buttons === claim.rows, { rows: claim.rows, buttons: claim.buttons });
   check('A9 点「领题 prompt」打开抽屉并给出该题专用 prompt',
     claim.open === true && !!claim.id
       && claim.text.includes('https://arxiv.org/abs/' + claim.id)
@@ -669,7 +669,7 @@ async function suiteJoin(directionIds) {
   const lean = await evaluate(`[...document.querySelectorAll('[data-lean]')].map(n => ({ key: n.dataset.lean, text: n.textContent.trim() }))`);
   check('F5 join Lean 任务数量是数字', lean.length === 1 && lean.every(v => isDigits(v.text)), lean);
   const bounty = await evaluate(`document.querySelectorAll('#bounty [data-claim]').length`);
-  check('F6 join 待领论文有领题按钮', bounty > 0, bounty);
+  check('F6 join 赏金榜有领题按钮', bounty > 0, bounty);
 }
 
 /* ── 清理 ───────────────────────────────────────────────── */

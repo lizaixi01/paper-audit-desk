@@ -49,11 +49,11 @@
         '</article>';
     }).join('') : '<div class="empty">方向数据缺失。</div>';
 
-    /* 待领论文：行尾「领题 prompt」把这一题交给 AI 形式化（走 DESK.prow + data-claim） */
+    /* 赏金榜：行尾「领题 prompt」把这一题交给 AI 形式化（走 DESK.prow + data-claim） */
     const byFame = tasks.filter(t => D.isOpen(t.id) && !t.skip_reports).sort((a, b) => D.leadRank(a.id) - D.leadRank(b.id) || (b.citations || 0) - (a.citations || 0));
     const bountyRow = t => {
-      const c = claims[t.id];
-      const tail = c && (c.leads || []).length ? D.tag('历史线索 ' + c.leads.length + ' 条', 'danger') : c && c.status === 'check' ? D.tag('待交叉复核', 'warning') : D.tag('可领取', 'success');
+      const m = D.bountyOf(t.citations), c = claims[t.id];
+      const tail = c && (c.leads || []).length ? D.tag('历史线索 ' + c.leads.length + ' 条', 'danger') : m > 1 ? D.tag('赏金 ×' + m, 'warning') : c && c.status === 'check' ? D.tag('待交叉复核', 'warning') : D.tag('可领取', 'success');
       return D.prow({
         id: t.id, title: t.title, cites: t.citations || 0, tail,
         act: '<button class="btn tiny" type="button" data-claim="' + D.esc(t.id) + '" aria-haspopup="dialog"' +

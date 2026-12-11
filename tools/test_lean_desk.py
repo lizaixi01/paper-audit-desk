@@ -135,6 +135,9 @@ class Flow(FlowBase):
         self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found', 5), ('bob', 'refute', 20)])
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
         self.assertEqual(board['bob']['lean_points'], 20)
+        # 赏金：知名论文上确认的问题按倍数算（形式化分不乘）
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3))
+        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found', 15), ('bob', 'refute', 60)])
         # 判为笔误：十分之一
         self.act('refute A10.claim_2', '', 'bob', 15, cmd='maintain', comment='/misprint')
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
