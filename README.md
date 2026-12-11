@@ -46,7 +46,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 | issue 标题 | 机器人做什么 |
 |---|---|
 | `claim <arXiv 编号>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
-| `add <arXiv 编号>` | 推荐论文：查重（待领池、已审、DeepMind formal-papers）后加入 `data/tasks.json`，记下推荐人 |
+| `add <arXiv 编号>` | 推荐论文（网站「推荐论文」页或 `desk.py add`）：查重、查 arXiv 主分类后进待审区 `data/proposals.json`；审计台 AI 读摘要判断能用 Lean 审计、Mathlib 名字核对通过，才放进待领池。推荐理由不在网站上显示 |
 | `submit <arXiv 编号>` | **已于 2026-12-10 停收**：机器人回复改用 Lean 流程。以前的提交保留在 `data/submissions.json` |
 | `formalise <arXiv 编号>`、`prove`/`refute A<n>.claim_k`、`appeal`/`misformal A<n>.claim_k` | **Lean 流程**（`.github/workflows/lean.yml`，规则见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)）：交 Lean 形式化（附带反例）→ 审计台 AI 审核冻结 → AI 盲写第二版并证明等价，CI 在断网沙箱里编译、内核核对目标和公理。人工 `review`、`equiv` 已取消。状态在 `data/lean.json` |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` 或 `/reject` | 只在想推翻自动结果时用：指定确认哪些问题，或作废这份提交 |

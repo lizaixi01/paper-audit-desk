@@ -474,6 +474,8 @@ def apply_ai(s, v, write=False):
     巡检时在内存里先用（write=False），好在同一轮接着做下一步；记录 job 在最新的状态上再用一次（write=True，写 Lean 文件）。
     审核按人工审核同样的规则校验；第二版、等价证明再过一次文本守卫。"""
     kind, notes = v.get('kind'), []
+    if kind == 'screen':
+        return apply_screen(v) if write else notes
     if kind == 'review':
         f = s['forms'].get(v.get('form'))
         if not f:
@@ -669,6 +671,45 @@ def notify(s):
     return notes
 
 
+def apply_screen(v):
+    """审计台 AI 对一篇推荐的判断（ai_desk.screen）：能审计就放进待领池最前面，不能就记下原因；两种都回复推荐的 issue。
+    推荐理由（note）和摘要判完就删，待审区只留结论。返回 [(issue 号, 回复)]。"""
+    props = ci.load('proposals.json', [])
+    p = next((x for x in props if x['id'] == v.get('paper') and x.get('status') == 'pending'), None)
+    if not p:
+        return []
+    p['tries'] = p.get('tries', 0) + 1
+    if v.get('error'):
+        p['error'] = v['error']
+        if p['tries'] < 3:
+            ci.save('proposals.json', props)
+            return []
+        p.update(status='error', why='审计台 AI 连续三次没判出结果')
+    else:
+        p.update(status='accepted' if v.get('ok') else 'rejected', why=v.get('why') or '', claim=v.get('claim') or '',
+                 mathlib=v.get('mathlib') or [])
+    p.update(decided_at=ci.now())
+    p.pop('note', None), p.pop('abstract', None), p.pop('error', None)
+    tasks = ci.load('tasks.json', [])
+    if p['status'] == 'accepted' and not any(t['id'] == p['id'] for t in tasks):
+        cites = ci.citations_of(p['id'])
+        tasks.insert(0, dict(id=p['id'], title=p['title'], year=p.get('year'), field=p.get('field'), topic=p.get('topic') or 'other',
+                             citations=cites or 0, citations_checked=cites is not None, why=p['claim'], source='user',
+                             added_by=p['user'], added_at=ci.now()))
+        ci.save('tasks.json', tasks)
+        ci.sync_counts(tasks)
+    ci.save('proposals.json', props)
+    if p['status'] == 'accepted':
+        text = (f'能用 Lean 审计，已放进待领池。要形式化的主要结论：{p["claim"]}\n\n'
+                f'要用到的 Mathlib：{"、".join(p["mathlib"])}')
+        tag = result_tag('ai-add', 'ok', paper=p['id'], claim=p['claim'], why=p['why'],
+                         next=f'python3 desk.py claim {p["id"]} --wait --json')
+    else:
+        text = f'暂时不收进待领池：{p["why"] or "判断为写不出忠实的 Lean 命题"}。觉得判错了，可以补充说明后重新推荐。'
+        tag = result_tag('ai-add', 'rejected', paper=p['id'], why=p['why'], next='')
+    return [(p['issue'], text + tag)]
+
+
 def ai_record(out):
     """记录审计台 AI 一轮巡检的结果（<out>/ai.json），回复写进 notes.json，由工作流逐条评论到对应的 issue。"""
     f = Path(out) / 'ai.json'
@@ -682,7 +723,7 @@ def ai_record(out):
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
         row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
-                         for k in ('review', 'appeal', 'cover', 'hunt', 'second', 'judge')},
+                         for k in ('review', 'appeal', 'cover', 'hunt', 'second', 'judge', 'screen')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
                    calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),

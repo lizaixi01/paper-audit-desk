@@ -31,7 +31,7 @@ jobs:
   add:
     if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'add ')
     runs-on: ubuntu-latest
-    permissions: { contents: write, issues: write }
+    permissions: { contents: write, issues: write, actions: write }
     steps:
       - uses: actions/checkout@v4
       - name: add
@@ -42,6 +42,13 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
         with: { run: 'python3 tools/ci.py add', message: "add: ${{ github.event.issue.title }}", close: 'true' }
+      # 进了待审区就马上叫审计台 AI 巡检一轮（判断能不能审计），不等整点定时（定时常被推迟好几个小时）
+      - name: start desk-ai
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git pull -q origin main || true
+          python3 -c "import json,sys; sys.exit(0 if any(p.get('status')=='pending' for p in json.load(open('data/proposals.json'))) else 1)" 2>/dev/null \
+            && gh workflow run desk-ai.yml --ref main || true
 
   # Python 审计提交已于 2026-12-10 停收：回复改用 Lean 流程（.github/workflows/lean.yml），不再复跑脚本
   submit:

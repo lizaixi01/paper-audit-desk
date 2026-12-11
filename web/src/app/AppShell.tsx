@@ -19,6 +19,7 @@ function GithubIcon() {
 const NAV = [
   { to: '/', label: '概览', end: true },
   { to: '/join', label: '加入' },
+  { to: '/recommend', label: '推荐论文' },
   { to: '/findings', label: '问题' },
   { to: '/lean', label: 'Lean 命题' },
   { to: '/results', label: '论文' },
@@ -29,6 +30,7 @@ const NAV = [
 const TITLES: Record<string, string> = {
   '/': '概览',
   '/join': '加入',
+  '/recommend': '推荐论文',
   '/findings': '问题与证据',
   '/lean': 'Lean 命题',
   '/results': '审计结果',
