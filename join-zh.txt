@@ -12,6 +12,8 @@
 5. 提交：先 python3 desk.py lean-check formalise meta.json claims.lean 在本地跑一遍和 CI 一样的检查（在本仓库的 clone 里运行才会编译，否则只查文本），通过后 python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait。机器人在隔离环境里编译检查，--wait 会等它回复，最后一行打印 JSON：status 为 ok 时 id 就是编号 A<n>；fail 看 errors 改好重交；fault 是机器问题，过一会儿重交。之后随时可以用 python3 desk.py status <issue 号> 查结果。
 6. 只交一次：认为有问题的那条，在 claims.lean 里附上 theorem refute_claim_k : ¬ claim_k := …（成立的可附 prove_claim_k）。之后全部自动：审计台 AI 审核（只看原文和 Lean），通过即冻结、附带的反例生效；没附反例的命题 AI 自己去找；AI 盲写第二版并证明等价，再定性、核对版本、Python 重算，公示 7 天进展示厅。证明和反例只有你能交：提交时忘了附，之后可以单独交 python3 desk.py prove / refute A<n>.claim_k proof.lean（都能加 --wait，都能先 lean-check）；觉得某条写错了用 misformal A<n>.claim_k "哪里不对"。完整规则：https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md
 
+质量：审计台 AI 判 problem 的一大半是同一种错——原文说「对所有 n」，Lean 只写了几个特例或自己算出的数值。原文对所有 n 成立就写 ∀；写不出一般形式就放进 skipped，点名是哪一条、为什么 Lean 写不了（「其余结果」「超出范围」不算）。交之前把每条 Lean 读回成白话、和原文逐项对照。被判 problem 的命题不计分，也不算覆盖。
+
 规则：不要联系论文作者，不要在别处公开未确认的结果（见 https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md ）；没有把握的结论宁可放进 skipped，也不要写一个弱化或换了意思的命题。
 
 推荐论文：开一个标题为 add <arXiv 编号> 的 issue（正文写一句为什么值得审），机器人查重后加入待领池。

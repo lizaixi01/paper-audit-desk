@@ -151,9 +151,12 @@ def precheck(kind, groups, user, s):
         if owner and owner.lower() != user.lower() and not ci.open_missing(s, pid):
             return (f'{pid} 已经由 @{owner} 形式化了，一篇论文只归一个人（例外：@{owner} 漏掉的结论在 AI 指出 '
                     f'{ci.COVER_DAYS} 天后还没补，别人可以形式化那几条）')
-        lease = ci.load('claims.json', {}).get(pid) or {}
+        leases = ci.load('claims.json', {})
+        lease = leases.get(pid) or {}
         if not owner and lease.get('status') == 'claimed' and lease.get('user', '').lower() != user.lower():
             return f'{pid} 已经被 @{lease["user"]} 领取了，请换一篇'
+        if not (owner and owner.lower() == user.lower()):   # 新论文过质量闸门；改自己的论文不受限
+            return ci.quality_gate(s, user, pid, leases)
         return None
     goal, ids = goal_of(kind, groups)
     for i in ids:

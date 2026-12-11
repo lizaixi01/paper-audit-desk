@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 LEASE_HOURS = 24
 MAX_CLAIMS = 50
+# 质量闸门：最近 QUALITY_WINDOW 条被审计台 AI 审过的命题里，判 problem 的超过一半（且至少审过 QUALITY_MIN 条），
+# 同时只能有 LOW_QUALITY_CAP 篇「还没有命题过审」的论文（领取中的也算），先改好重交再领新的
+QUALITY_WINDOW, QUALITY_MIN, LOW_QUALITY_CAP = 30, 10, 5
 MAX_AUDITORS = 3
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
@@ -515,6 +518,44 @@ def tag(text, status, **extra):
     return f'{text}\n\n<!-- desk-result {json.dumps(dict(kind="claim", status=status, **extra), ensure_ascii=False)} -->'
 
 
+def quality(lean, user):
+    """user 最近被审计台 AI 审过的命题：(审过几条, 判 problem 几条)。每条命题看 AI 最近一次判定，按时间取最近 QUALITY_WINDOW 条。"""
+    u, rows = user.lower(), []
+    for c in (lean.get('claims') or {}).values():
+        if (c.get('user') or '').lower() != u:
+            continue
+        ai = [r for r in c.get('reviews') or [] if r.get('user') == 'desk-ai' and r.get('verdict') in ('ok', 'problem')]
+        if ai:
+            rows.append((ai[-1].get('at') or '', ai[-1]['verdict']))
+    rows = sorted(rows)[-QUALITY_WINDOW:]
+    return len(rows), sum(v == 'problem' for _, v in rows)
+
+
+def unresolved_papers(lean, user, leases=None):
+    """user 名下还没有任何命题过审的论文：自己的形式化全是 pending/disputed 的，加上领取中、还没交的。"""
+    u, alive, have = user.lower(), set(), set()
+    for c in (lean.get('claims') or {}).values():
+        if (c.get('user') or '').lower() == u:
+            have.add(c['paper'])
+            if c.get('status') in ('frozen', 'proved', 'refuted'):
+                alive.add(c['paper'])
+    leased = {k for k, v in (leases or {}).items() if (v.get('user') or '').lower() == u and v.get('status') == 'claimed'}
+    return (have - alive) | (leased - alive)
+
+
+def quality_gate(lean, user, pid, leases=None):
+    """质量闸门：最近判 problem 过半时，「还没有命题过审」的论文到 LOW_QUALITY_CAP 篇就不能再领新的（改自己的不受限）。返回拒绝原因或 None。"""
+    n, bad = quality(lean, user)
+    if n < QUALITY_MIN or bad * 2 <= n:
+        return None
+    stuck = unresolved_papers(lean, user, leases) - {pid}
+    if len(stuck) < LOW_QUALITY_CAP:
+        return None
+    return (f'你最近被审计台 AI 审过的 {n} 条命题里有 {bad} 条判了 problem（超过一半）。这种情况下同时只能有 {LOW_QUALITY_CAP} 篇'
+            f'还没有命题过审的论文，你现在有 {len(stuck)} 篇：{", ".join(sorted(stuck)[:10])}。先照 AI 的意见改好其中几篇重新 formalise'
+            f'（python3 desk.py mine 看原因），过审后再领新的。最常见的问题：原文对所有 n 成立，Lean 只写了几个特例，见 prompt/lean-zh.md 开头。')
+
+
 def claim():
     it = issue()
     pid = paper_id(it['title'])
@@ -534,6 +575,9 @@ def claim():
     if c and c['status'] == 'check' and it['user'] in c.get('auditors', []):
         return say(tag(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。', 'rejected', paper=pid))
     mine = [k for k, v in claims.items() if v['user'] == it['user'] and v['status'] == 'claimed']
+    gate = None if pid in mine or (owner and owner.lower() == it['user'].lower()) else quality_gate(lean, it['user'], pid, claims)
+    if gate:
+        return say(tag(gate, 'rejected', paper=pid, next='python3 desk.py mine --json'))
     if len(mine) >= MAX_CLAIMS and pid not in mine:
         return say(tag(f'每人最多同时领取 {MAX_CLAIMS} 篇。你正在审：{", ".join(mine)}。先提交其中一篇再领。', 'rejected', paper=pid))
     # 要覆盖的结论：Python 时期的历史线索（两人都判 fail）或单人判 fail、等复核的结论
