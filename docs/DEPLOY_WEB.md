@@ -1,24 +1,24 @@
 # 前端发版：GitHub Pages 的 `gh-pages` 分流
 
-Status: 2026-12-11 起，React 站点与数据分开发布。**本仓库的线上 Pages 设置仍指向 `main /`（旧静态站），切换需要仓库管理员手动执行，见第 3 节。**
+Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把线上 Pages 源切到 `gh-pages`，并删除 `main` 根目录的旧静态站文件**（见第 3 节）。
 
 ## 1. 两条发布线
 
 | 分支 | 内容 | 谁维护 |
 |---|---|---|
-| `main` | `data/`、`reports/`、`badges/`、`prompt/`、`web/` 源码、旧静态前端（切换前保留） | 机器人 / 维护者 |
+| `main` | `data/`、`reports/`、`badges/`、`prompt/`、`web/` 源码、文档 | 机器人 / 维护者 |
 | `gh-pages` | 线上站点：`web/dist` 的页面与 `assets/` + `data/`、`reports/`、`badges/`、`scripts/` + `prompt/`、`join-zh.txt`、`tools/desk.py`、`icon.svg`、`.nojekyll` | 下面三个工作流 |
 
 工作流分工：
 
 - **`deploy-web.yml`**：只在 `web/**` 合入 `main` 时跑（也可手动 `workflow_dispatch`）。
   `pnpm --dir web install --frozen-lockfile` → `pnpm --dir web build` → 用 `web/dist` 覆盖 `gh-pages` 的页面与 `assets/`。
-  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`icon.svg`、`.nojekyll` 复制过去，第一版就有数据和报告。
+  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`.nojekyll` 复制过去，第一版就有数据和报告；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
   之后每次发布**保留**这些内容，并清掉旧静态站的根目录文件（`index.html`、`site.css`、`site-core.js`、`page-*.js`、`vendor/`）避免残留。
   `web/dist/sw.js`（`web/public/sw.js` 的自毁式 service worker，旧访客靠它清缓存并退出旧壳）必须存在，缺失时发布直接失败。
   push 被别的 job 抢先时自动重试 5 次。
 - **`sync-pages.yml`**：`desk`、`lean` 机器人跑完后（`workflow_run`）、每 10 分钟、手动触发。
-  把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`icon.svg` 整体替换到 `gh-pages`，**不运行 Vite**，不动页面与 `assets/`。
+  把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py` 整体替换到 `gh-pages`，**不运行 Vite**，不动页面、`assets/` 与 `icon.svg`（图标属于前端产物）。
 - **`cn-mirror.yml`**：`deploy-web` 或 `sync-pages` 成功后、每 10 分钟、手动触发，把 `gh-pages` 内容增量同步到国内对象存储（见 [CN_MIRROR.md](CN_MIRROR.md)）。
 
 > **为什么不用 `on: push` 同步？** GitHub 用 `GITHUB_TOKEN` 推送的提交不会触发 `push` 工作流（防止递归）。
@@ -65,9 +65,9 @@ Status: 2026-12-11 起，React 站点与数据分开发布。**本仓库的线�
 
 ## 3. 把 Pages Source 切到 `gh-pages`（需要仓库 admin）
 
-> 这一步会改变线上发布路径。**本期不自动执行**，等维护者确认 `gh-pages` 内容完整后再手动做。
+> **已执行（2026-12-12）**：线上 Pages 源现在是 `gh-pages` / `/`。下面是记录下来的操作步骤，回滚见第 4 节。
 
-先看当前设置（现在是 `main` / `/`）：
+先看当前设置：
 
 ```bash
 gh api repos/lizaixi01/paper-audit-desk/pages --jq '{branch: .source.branch, path: .source.path, status: .status, url: .html_url}'
@@ -96,7 +96,8 @@ curl -fsS  https://lizaixi01.github.io/paper-audit-desk/ | grep -o 'Paper Audit 
 ```
 
 - **不要绑定自定义域名**：国内访问走自己的域名 + CDN（[CN_MIRROR.md](CN_MIRROR.md)），绑定后域名会指向 GitHub 海外服务器。
-- 切换后 `main` 根目录的旧 `index.html`、`page-*.js` 等不再上线，但文件仍保留，`tools/check_site.py` 也仍检查它们；删除它们要另行确认（见 [spec](specs/brand-react/spec.md) 的风险节）。
+- 切换当天已删除 `main` 根目录的旧静态站（`index.html`、`community/findings/join/results/user.html`、`site-core.js`、`site.css`、`page-*.js`、`sw.js`、`vendor/`、根目录 `icon.svg`）以及 `tools/check_site.py`、`tools/bump_version.py`、`tools/build_vendor.mjs`；`pr.yml` 不再跑静态站检查。旧地址仍可用：`web/public/*.html` 把它们重定向到 `#/…`。
+- 图标只由 `web/public/icon.svg` 随前端发布；之前 `sync-pages` 会同步根目录的旧图标把它盖掉，现已从两条工作流里移除。
 
 ## 4. 回滚
 
@@ -133,4 +134,4 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 - `gh-pages` 同时有 `deploy-web` 和 `sync-pages` 在写；两边都带 fetch + 重试 5 次的循环，冲突时后到的一次会重算再推。
 - `deploy-web` 只监听 `web/**`：改 `data/`、`reports/` 不会重建前端；改 `web/` 也不会等数据。
 - GitHub Pages 对 HTML 有约 10 分钟缓存：数据经 `sync-pages` 后最迟 10 分钟生效（`fetch` 带 `no-store`）。
-- `pr.yml` 的 frontend job 用 Node 24 + pnpm 跑 `install`、`build` 和 `node tools/smoke_frontend.mjs`；`python` job 保留 `py_compile`、单元测试与 `check_site.py`。
+- `pr.yml` 的 frontend job 用 Node 24 + pnpm 跑 `install`、单测、`build` 和 `node tools/smoke_frontend.mjs`；`python` job 保留 `py_compile` 与单元测试（`check_site.py` 已随旧站移除）。

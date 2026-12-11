@@ -53,7 +53,8 @@ jobs:
               rm -rf "${pages:?}/$dir"
               if [ -d "$dir" ]; then cp -a "$dir" "$pages/$dir"; fi
             done
-            for file in join-zh.txt icon.svg; do
+            # icon.svg 属于前端产物（web/public/icon.svg ⇐ dist），不在数据同步范围内。
+            for file in join-zh.txt; do
               rm -f "${pages:?}/$file"
               if [ -f "$file" ]; then cp -a "$file" "$pages/$file"; fi
             done
