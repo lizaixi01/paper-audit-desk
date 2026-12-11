@@ -27,16 +27,14 @@ class AggregateTest(unittest.TestCase):
             {'user': 'a', 'paper': 'p', 'kind': 'prove', 'count': 2, 'points': 2, 'source': 'AI4math'},
             {'user': 'a', 'paper': 'q', 'kind': 'formalise', 'points': 5, 'source': 'AI4math'},  # 没记录：录入那天
         ]
-        records = [{'paper': 'p', 'kind': 'proved', 'at': '2026-11-15 17:00'},
-                   {'paper': 'p', 'kind': 'proved', 'at': '2026-11-16 01:00'}]
-        got = activity.aggregate(issues, lean, credits, records)
+        got = activity.aggregate(issues, lean, credits)
         self.assertEqual(got, {
-            'a': {'2026-11-16': 7, '2026-12-08': 5, '2026-12-10': 5},
+            'a': {'2026-12-10': 5},   # AI4math 导入的三行不进热力图
             'b': {'2026-12-10': 24},
             'c': {'2026-12-11': 12},
         })
-        # 全年合计等于计分明细的总分
-        self.assertEqual(sum(sum(d.values()) for d in got.values()), sum(c['points'] for c in credits))
+        # 全年合计等于按审计台流程得的总分
+        self.assertEqual(sum(sum(d.values()) for d in got.values()), sum(c['points'] for c in credits if c['source'] == 'desk'))
 
 
 if __name__ == '__main__':

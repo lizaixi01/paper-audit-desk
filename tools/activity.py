@@ -10,8 +10,7 @@
 - prove、refute、refute_misprint（ref=命题）：证明或证伪通过那天
 - second、second_misprint（ref=命题）：第二版和它证明等价那天（问题被确认的那天）
 - correct（ref=命题）：misformal 报告的日期
-- AI4math 先行的审计（source=AI4math）：证明、证伪用 records.json 里每条结论的完成时间，
-  形式化取这篇最早一条结论的时间；一条记录都没有的取它们录进审计台的那天（AI4MATH_DAY）
+- 只算按审计台流程得的分（source=desk）：AI4math 导入的早期记录不计分，也不进热力图，所有人一视同仁
 找不到日期的行记在 FALLBACK_DAY，不丢分。
 
 用法：python3 tools/activity.py        # 需要 GH_TOKEN 或 GITHUB_TOKEN（查等价证明 issue 的日期）
@@ -28,12 +27,11 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data'
 REPO = os.environ.get('GITHUB_REPOSITORY', 'lizaixi01/paper-audit-desk')
 CN = timezone(timedelta(hours=8))
-AI4MATH_DAY = '2026-12-08'
 FALLBACK_DAY = '2026-12-10'   # Lean 流程上线那天
 
 
 def day(stamp):
-    """ISO（带 Z）或 records.json 的 'YYYY-MM-DD HH:MM'（UTC）→ 北京时间日期。"""
+    """ISO（带 Z）或 'YYYY-MM-DD HH:MM'（UTC）→ 北京时间日期。"""
     s = str(stamp or '').strip().replace(' ', 'T').rstrip('Z')
     if not s:
         return ''
@@ -47,7 +45,7 @@ def issue_no(ref):
     return int(ref[1:]) if ref.startswith('#') and ref[1:].isdigit() else None
 
 
-def aggregate(issues, lean, credits, records):
+def aggregate(issues, lean, credits):
     created = {it['number']: it['created_at'] for it in issues if it.get('number')}
     claims = lean.get('claims') or {}
 
@@ -68,9 +66,6 @@ def aggregate(issues, lean, credits, records):
         ts = [t for t in ts if t]
         return min(ts) if ts else (c.get('result') or {}).get('at', '')
 
-    recs = {}
-    for r in records:
-        recs.setdefault(r.get('paper'), []).append(r)
 
     users = {}
 
@@ -82,18 +77,7 @@ def aggregate(issues, lean, credits, records):
 
     for cr in credits:
         u, kind, ref, pts = cr.get('user'), cr.get('kind'), str(cr.get('ref') or ''), cr.get('points') or 0
-        if cr.get('source') == 'AI4math':
-            rs = recs.get(cr.get('paper'), [])
-            first = min((day(r['at']) for r in rs if r.get('at')), default=AI4MATH_DAY)
-            if kind == 'prove':   # 按条分到每条证明的完成日
-                n = int(cr.get('count') or 1)
-                days = sorted(day(r['at']) for r in rs if r.get('kind') == 'proved' and r.get('at'))
-                for d in (days + [first] * n)[:n]:
-                    add(u, d, pts / n)
-            elif kind in ('refute', 'refute_misprint'):
-                add(u, max((day(r['at']) for r in rs if r.get('kind') == 'disproved' and r.get('at')), default=first), pts)
-            else:
-                add(u, first, pts)
+        if cr.get('source', 'desk') != 'desk':   # AI4math 导入的早期记录：不计分，不进热力图
             continue
         c = claims.get(ref) or {}
         if kind == 'formalise':
@@ -143,7 +127,7 @@ def main():
     except Exception as e:  # 取不到 issue 也能算：只有等价证明的日期要用，缺了记在 FALLBACK_DAY
         print('取 issue 失败，等价证明的日期按', FALLBACK_DAY, '算：', e, file=sys.stderr)
         issues = []
-    users = aggregate(issues, load('lean.json', {}), load('lean_credits.json', []), load('records.json', []))
+    users = aggregate(issues, load('lean.json', {}), load('lean_credits.json', []))
     if load('activity.json', {}).get('users') == users:
         return 0
     stamp = datetime.now(CN).strftime('%Y-%m-%d %H:%M')
