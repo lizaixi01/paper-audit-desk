@@ -24,6 +24,7 @@ import ci  # noqa: E402
 import lean_check  # noqa: E402
 
 STATE = 'lean.json'
+PACKAGE = True   # 审计包规则（2026-12-12 起）：每条附证明或反例、open 不超过 1/3、覆盖全部结论才冻结
 AI_USER = 'desk-ai'   # 审计台自己运行的 AI（tools/ai_desk.py）：审核、盲写第二版；不计分
 CHECKLIST = {
     'quantifiers': '量词的顺序和范围与原文一致；原文说对所有 n，不能只在几个 n 上检查',
@@ -201,8 +202,11 @@ def check(out):
             res.update(errors=[problem], rejected=True)   # 条件不符（没冻结、已被证明等），不是 Lean 没通过
         elif kind == 'formalise':
             meta = form_meta(it['body'], it['user'], groups[0])
+            package = lean_check.package_problems(meta, src) if PACKAGE and meta['claims'] else []
             if not meta['claims']:
                 res.update(ok=True)   # 全部跳过：没有命题要编译
+            elif package:
+                res.update(errors=package, rejected=True)   # 审计包不完整：先在本地 desk.py lean-check 查好
             else:
                 res.update(lean_check.check_formalisation(it['number'], src, [c['name'] for c in meta['claims']]))
         elif kind in ('prove', 'refute', 'equiv'):
@@ -254,7 +258,7 @@ def record(out):
         lean_check.module_path(f'Audit.{fid}').parent.mkdir(parents=True, exist_ok=True)
         lean_check.module_path(f'Audit.{fid}').write_text(lean_check.wrap(f'Audit.{fid}', imports, body), encoding='utf-8')
         s['forms'][fid] = dict(id=fid, paper=groups[0], user=it['user'], issue=n, at=ci.now(), version=meta['version'],
-                               skipped=meta.get('skipped', []), agent=agent)
+                               skipped=meta.get('skipped', []), agent=agent, **({'package': True} if PACKAGE else {}))   # 审计包：全覆盖才冻结
         clear_skip_flag(groups[0])
         extra = dict((c, k) for k, c in lean_check.attached(src))
         for c in meta['claims']:
@@ -262,6 +266,8 @@ def record(out):
                 id=f'{fid}.{c["name"]}', form=fid, paper=groups[0], user=it['user'], label=c['label'],
                 original=str(c['original'])[:4000], plain=str(c.get('plain', ''))[:2000], status='pending',
                 reviews=[], equiv=[], reports=[], result=None)
+            if c['name'] not in extra and str(c.get('open') or '').strip():
+                s['claims'][f'{fid}.{c["name"]}']['open'] = str(c['open'])[:2000]   # 提交者证不出也找不到反例：卡在哪
             if c['name'] in extra:
                 k = extra[c['name']]
                 s['claims'][f'{fid}.{c["name"]}']['attached'] = dict(
@@ -469,6 +475,30 @@ def add_ai_equiv(s, c, sid, e, write, last):
     return notes
 
 
+def incomplete(s, f, v):
+    """审计包漏了结论：一条都不冻结，全部记为 disputed，提交者补齐后重交。AI 对各条的意见一并告诉他，重交时一起改。"""
+    frac, missing = ci.coverage(f)
+    why, lines = {}, []
+    for c in [c for c in s['claims'].values() if c['form'] == f['id']]:
+        r = (v.get('reviews') or {}).get(c['id'].split('.')[1]) or {}
+        note = f'覆盖不全，整份退回（漏了 {"、".join(missing[:10])}）'
+        if r.get('verdict') == 'problem' and r.get('note'):
+            note += f'；这条本身也有问题：{str(r["note"])[:300]}'
+        c['reviews'].append(dict(user=AI_USER, issue=f['issue'], verdict='problem', note=note[:1000], readback='', at=ci.now()))
+        if c['status'] == 'pending':
+            c['status'] = 'disputed'
+        why[c['id']] = note[:500]
+        lines.append(f'- `{c["id"].split(".")[1]}`：' + (f'问题：{str(r["note"])[:300]}' if r.get('verdict') == 'problem' and r.get('note')
+                                                        else '翻译本身看过没问题' if r.get('verdict') == 'ok' else '没审'))
+    return [(f['issue'], f'@{f["user"]} 审计台 AI 清点了论文的全部结论：共 {len(f["coverage"]["results"])} 条，这份覆盖 {frac:.0%}。'
+                         f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n'
+                         f'审计包要求覆盖全部结论，所以这份**一条都没有冻结**。补齐后重新 `formalise`（写不出的放进 skipped，'
+                         f'点名缺哪个定义）；下面是 AI 对已写各条的意见，重交时一起改：\n' + '\n'.join(lines) +
+                         result_tag('ai-review', 'fail', incomplete=True, claims={c: 'disputed' for c in why}, why=why,
+                                    coverage=round(frac, 3), missing=missing,
+                                    next='补齐漏掉的结论（或在 skipped 写明原因）后重新 formalise'))]
+
+
 def apply_ai(s, v, write=False):
     """把审计台 AI 的一条结果（tools/ai_desk.py）记到状态 s 上，返回 [(issue 号, 回复)]。
     巡检时在内存里先用（write=False），好在同一轮接着做下一步；记录 job 在最新的状态上再用一次（write=True，写 Lean 文件）。
@@ -486,6 +516,8 @@ def apply_ai(s, v, write=False):
             return notes
         if v.get('coverage') and not f.get('coverage'):
             f['coverage'] = dict(v['coverage'], at=ci.now())
+        if f.get('package') and f.get('coverage') and ci.coverage(f)[1]:
+            return notes + incomplete(s, f, v)
         lines, touched, result = review_claims(s, f['id'], v.get('reviews') or {}, AI_USER, f['issue'])
         if touched:
             why = {cid: (v['reviews'].get(cid.split('.')[1]) or {}).get('note', '')[:500]
@@ -772,6 +804,8 @@ def appeal():
         why = f'{cid} 现在是 {c["status"]}，只有被审计台 AI 判 problem 的命题能申请复审'
     elif c.get('appeal'):
         why = f'{cid} 已经复审过（issue #{c["appeal"]["issue"]}），每条只能一次；请照 AI 的意见改好后重新 formalise'
+    elif (s['forms'].get(c['form']) or {}).get('package') and ci.coverage(s['forms'][c['form']])[1]:
+        why = f'{c["form"]} 覆盖不全被整份退回，复审单条没有用：补齐漏掉的结论后重新 formalise'
     if why:
         return reply(why, 'rejected', errors=[why])
     c['appeal'] = dict(user=it['user'], issue=it['number'], at=ci.now(), status='open')
