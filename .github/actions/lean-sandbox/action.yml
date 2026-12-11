@@ -1,0 +1,44 @@
+name: lean-sandbox
+description: 装好 Lean 和 Mathlib 缓存，建一个断网的系统用户 outsider 来编译不可信的 Lean 文件（用法见 .github/workflows/lean.yml）。
+runs:
+  using: composite
+  steps:
+    - name: free disk
+      shell: bash
+      run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+    - name: install Lean (elan into /opt/elan, readable by the sandbox user)
+      shell: bash
+      run: |
+        sudo mkdir -p /opt/elan && sudo chown "$USER" /opt/elan
+        curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+        ELAN_HOME=/opt/elan sh /tmp/elan-init.sh -y --default-toolchain none --no-modify-path
+        echo /opt/elan/bin >> "$GITHUB_PATH"
+    - uses: actions/cache@v4
+      with:
+        path: lean/.lake/packages
+        key: lean-packages-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}
+    - name: Mathlib cache (network on, before the sandbox)
+      shell: bash
+      working-directory: lean
+      env: { ELAN_HOME: /opt/elan }
+      run: |
+        export PATH=/opt/elan/bin:$PATH
+        lake exe cache get
+        lake build Audit    # 已冻结的形式化先编译好
+    - name: sandbox user, no network
+      shell: bash
+      run: |
+        sudo useradd --system --create-home --shell /usr/sbin/nologin outsider
+        sudo iptables -A OUTPUT -m owner --uid-owner outsider -j REJECT
+        sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
+        # 沙箱用户要能进到工作目录（/home/runner 默认 750）并读 elan；只给穿过目录的权限
+        d="$GITHUB_WORKSPACE"; while [ "$d" != / ]; do sudo chmod o+x "$d"; d=$(dirname "$d"); done
+        sudo chmod -R a+rX /opt/elan
+        chmod -R a+rwX lean
+        mkdir -p out
+    - name: sandbox self-test (the sandbox user can run Lean, and has no network)
+      shell: bash
+      working-directory: lean
+      run: |
+        sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider lake env lean --version
+        if sudo -u outsider curl -sS -m 5 https://github.com >/dev/null 2>&1; then echo '沙箱用户还能联网'; exit 1; fi

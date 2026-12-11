@@ -32,15 +32,17 @@ BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分�
 RECOMMEND_POINTS = 5
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
-    formalise=5,        # 一份形式化里至少一条命题被冻结（按份，不按条，免得拆条刷分）
-    review=2,           # 一次审核（一个 review issue）；判 ok 的命题后来被作废，这次审核不得分
+    formalise=5,        # 每人每篇论文一次：自己的形式化里至少一条命题被冻结
+    review=2,           # 人工审核真的起了作用：它冻结了这条命题，或判 problem 的命题后来作废了（审计台 AI 已自动审核，人工审核可选）
     equiv=2,            # 证明两份独立形式化的一对命题等价
     prove=3,            # 一条冻结命题被 Lean 证明成立
-    # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 30 分 × 赏金，按篇算一次：证伪者 20，第二版作者 10。
+    # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 35 分 × 赏金，一个人做了几个角色就拿几份：
     refute=20,          # 证伪者
-    second=10,          # 独立第二版的作者（最先和证伪的那条证明等价的一份）
-    refute_misprint=2,  # 同上，但维护者判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
+    second=10,          # 独立第二版：人写的给作者；审计台 AI 盲写的给证出等价的人
+    found=5,            # 被证伪那版的形式化者：照印刷版写，问题才找得出来
+    refute_misprint=2,  # 维护者判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
     second_misprint=1,
+    found_misprint=1,
     correct=5,          # misformal 报告被采纳（命题作废）
 )
 STATUSES = {'pass', 'fail', 'untestable'}
@@ -236,7 +238,7 @@ def lean_status(lead, claims):
     if done:
         c = done[0]
         return dict(status='lean_confirmed', names=names, detail=c.get('plain') or c.get('original', ''),
-                    checks=dict(lean=True, python=True, version=True, human=False, author=False), at=c['checked'].get('at'))
+                    checks=dict(lean=True, python=False, version=True, human=False, author=False), at=c['checked'].get('at'))
     return dict(status='claim_holds' if proved else 'in_progress', names=names)
 
 

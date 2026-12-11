@@ -74,11 +74,12 @@
     const LEAN_ST = {
       pending: ['待审核', 'neutral'], disputed: ['有争议', 'warning'],
       frozen: ['已冻结 · 可证明或证伪', 'warning'], proved: ['Lean 证明成立', 'success'],
-      refuted: ['Lean 证伪 · 待独立第二版', 'warning'], retired: ['已作废', 'neutral'],
+      refuted: ['Lean 证伪 · 待第二版等价', 'warning'], retired: ['已作废', 'neutral'],
+      second: ['审计台 AI 第二版 · 只用来证等价', 'neutral'],
     };
     const leanTag = c => {
       if (leanDone(c)) return D.tag('Lean 确认有问题', 'danger');
-      if (isConfirmed(c)) return D.tag('Lean 证伪 · 双人等价 · 待重算和核对版本', 'warning');
+      if (isConfirmed(c)) return D.tag('Lean 证伪 · 双版等价 · 待定性和核对版本', 'warning');
       const st = LEAN_ST[c.status];
       return st ? D.tag(st[0], st[1]) : '';
     };

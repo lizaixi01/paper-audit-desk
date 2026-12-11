@@ -105,8 +105,8 @@ def tasks(argv):
 
 def todo(argv, user=None):
     """现在最缺人的 Lean 任务，越靠前离「Lean 确认」越近：
-    ① 已证伪、还缺另一个人独立形式化 + equiv 的命题；② 已冻结、等证明或证伪的命题；
-    ③ 等审核的形式化；④ 还没人形式化的历史线索。自己的形式化不能审核、不能给自己写第二版，这两类里不列出。"""
+    ① 已证伪、还没有等价的第二版的命题（审计台 AI 写了第二版的，列出这一对，谁都可以证等价）；② 已冻结、等证明或证伪的命题；
+    ③ 审计台 AI 没审成、等人工审核的形式化；④ 还没人形式化的历史线索。自己的形式化不能审核、不能自己写第二版。"""
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     sev = argv[argv.index('--severity') + 1] if '--severity' in argv else ''
     user = (me() if user is None else user).lower()
@@ -117,12 +117,14 @@ def todo(argv, user=None):
         return any((claims.get(e['other']) or {}).get('status') not in (None, 'retired')
                    and claims[e['other']].get('user', '').lower() != c.get('user', '').lower() for e in c.get('equiv', []))
 
+    ai_second = {f['second_of']: f['id'] for f in forms.values() if f.get('second_of')}
     need = sorted((c for c in claims.values() if c.get('status') == 'refuted' and not second_done(c)
-                   and c.get('user', '').lower() != user), key=lambda c: c['id'])
-    print(f'① 已证伪、等独立第二版 {len(need)} 条（不看原形式化，python3 desk.py formalise <arXiv 编号> 独立写一遍，'
-          f'再 python3 desk.py equiv <这条> <你的那条> proof.lean；做完就是 Lean 确认：你拿 10 分 × 赏金，证伪者拿 20 分 × 赏金）：')
+                   and (c['id'] in ai_second or c.get('user', '').lower() != user)), key=lambda c: c['id'])
+    print(f'① 已证伪、等第二版的等价证明 {len(need)} 条（有 AI 第二版的：python3 desk.py equiv <这条> <AI 那条> proof.lean，谁都可以做；'
+          f'没有的：不看原形式化，python3 desk.py formalise <arXiv 编号> 独立写一遍再 equiv。做完就是 Lean 确认，你拿 10 分 × 赏金）：')
     for c in need[:limit]:
-        print(f"{c['id']:16} {c['paper']:12} {str(c.get('label') or '')[:70]}")
+        pair = f"equiv {c['id']} {ai_second[c['id']]}.claim_1" if c['id'] in ai_second else '等人写第二版'
+        print(f"{c['id']:16} {c['paper']:12} {pair:36} {str(c.get('label') or '')[:50]}")
     frozen = sorted((c for c in claims.values() if c.get('status') == 'frozen'), key=lambda c: c['id'])
     print(f'\n② 已冻结、等证明或证伪 {len(frozen)} 条（python3 desk.py prove|refute <编号> proof.lean，最先通过的算数；证伪被确认 20 分 × 赏金，证明 3 分）：')
     for c in frozen[:limit]:
@@ -132,7 +134,7 @@ def todo(argv, user=None):
         if c.get('status') == 'pending' and c.get('user', '').lower() != user:
             pending.setdefault(c['form'], []).append(c)
     rows = sorted(pending.items())
-    print(f'\n③ 等审核的形式化 {len(rows)} 份、{sum(len(v) for _, v in rows)} 条（python3 desk.py review A<n> review.json，八项清单全勾、写了 readback 才算 ok）：')
+    print(f'\n③ 等审核的形式化 {len(rows)} 份、{sum(len(v) for _, v in rows)} 条（审计台 AI 没审成的；python3 desk.py review A<n> review.json，八项清单全勾、写了 readback 才算 ok）：')
     for fid, cs in rows[:limit]:
         f = forms.get(fid, {})
         print(f"{fid:16} {f.get('paper', cs[0]['paper']):12} {len(cs)} 条待审 · @{f.get('user', cs[0].get('user', ''))}")

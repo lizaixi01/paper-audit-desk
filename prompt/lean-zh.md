@@ -59,6 +59,6 @@ def claim_1 : Prop := …
 
 ## 之后
 
-- 另一个人用 `review A<编号>` 按清单审核。审核通过的命题会冻结，之后任何人都可以交 `prove` 或 `refute`。
-- 想做 **Lean 交叉复核**：自己独立再形式化一遍，不看别人的 Lean 文件。然后交 `equiv A<n>.claim_k A<m>.claim_j`，证明两版等价。
+- 审计台 AI 会自动审核（只看原文和 Lean，不看你的 `plain` 和注释），结论回复在 issue 里。审核通过的命题会冻结，之后任何人（包括你自己）都可以交 `prove` 或 `refute`。
+- 证伪通过后，审计台 AI 不看你的 Lean、只按原文盲写第二版 `A<m>.claim_1`。任何人（包括你自己）交 `equiv A<n>.claim_k A<m>.claim_1` 证明两版等价，就是 **Lean 交叉复核**。
 - 想证伪一条冻结的命题：交 `refute A<n>.claim_k`，正文里写 `theorem solution : ¬ Audit.A<n>.claim_k := …`。

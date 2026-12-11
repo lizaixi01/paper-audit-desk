@@ -1,6 +1,7 @@
 name: lean
 # 审计台的 Lean 流程（docs/LEAN_PROCESS.md）。Lean 文件是不可信代码：编译只在没有权限、没有 token 的 job 里，
 # 用单独的系统用户、断网运行；结论（verdict.json）交给有写权限的 job 记录，记录前核对 issue 内容没被改过。
+# 审计台 AI（tools/ai_desk.py）也在没有仓库权限的 job 里跑，只拿 STEP_API_KEY；它写的 Lean 同样在沙箱里编译，结果交给有写权限的 job 记录。
 on:
   issues:
     types: [opened]
@@ -19,39 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
-      - name: free disk
-        run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
-      - name: install Lean (elan into /opt/elan, readable by the sandbox user)
-        run: |
-          sudo mkdir -p /opt/elan && sudo chown "$USER" /opt/elan
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          ELAN_HOME=/opt/elan sh /tmp/elan-init.sh -y --default-toolchain none --no-modify-path
-          echo /opt/elan/bin >> "$GITHUB_PATH"
-      - uses: actions/cache@v4
-        with:
-          path: lean/.lake/packages
-          key: lean-packages-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}
-      - name: Mathlib cache (network on, before the sandbox)
-        working-directory: lean
-        env: { ELAN_HOME: /opt/elan }
-        run: |
-          lake exe cache get
-          lake build Audit    # 已冻结的形式化先编译好
-      - name: sandbox user, no network
-        run: |
-          sudo useradd --system --create-home --shell /usr/sbin/nologin outsider
-          sudo iptables -A OUTPUT -m owner --uid-owner outsider -j REJECT
-          sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
-          # 沙箱用户要能进到工作目录（/home/runner 默认 750）并读 elan；只给穿过目录的权限
-          d="$GITHUB_WORKSPACE"; while [ "$d" != / ]; do sudo chmod o+x "$d"; d=$(dirname "$d"); done
-          sudo chmod -R a+rX /opt/elan
-          chmod -R a+rwX lean
-          mkdir out
-      - name: sandbox self-test (the sandbox user can run Lean, and has no network)
-        working-directory: lean
-        run: |
-          sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider lake env lean --version
-          if sudo -u outsider curl -sS -m 5 https://github.com >/dev/null 2>&1; then echo '沙箱用户还能联网'; exit 1; fi
+      - uses: ./.github/actions/lean-sandbox
       - name: check
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -102,13 +71,14 @@ jobs:
           message: "lean: ${{ github.event.issue.title }}"
           close: "${{ startsWith(github.event.issue.title, 'review') }}"
 
-  # 维护者裁决：/retire 作废命题；/misprint、/substantive 给证伪定性；/checked 补齐 L2（Python 重算、核对最新版）；/unformalisable 确认全部跳过的论文移出待领池
+  # 维护者裁决：/retire 作废命题；/misprint、/substantive 给证伪定性（同时自动核对 arXiv 最新版）；有新版本时 /checked；
+  # /unformalisable 确认全部跳过的论文移出待领池；/freeze claim_k 推翻审核里的 problem
   maintain:
     if: >-
       github.event_name == 'issue_comment'
       && (startsWith(github.event.comment.body, '/retire') || startsWith(github.event.comment.body, '/misprint')
           || startsWith(github.event.comment.body, '/substantive') || startsWith(github.event.comment.body, '/checked')
-          || startsWith(github.event.comment.body, '/unformalisable'))
+          || startsWith(github.event.comment.body, '/unformalisable') || startsWith(github.event.comment.body, '/freeze'))
       && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
@@ -122,3 +92,84 @@ jobs:
           COMMENT: ${{ github.event.comment.body }}
           COMMENTER: ${{ github.event.comment.user.login }}
         with: { run: 'python3 tools/lean_desk.py maintain', message: "lean: ${{ github.event.issue.title }}", close: 'true' }
+
+  # 审计台 AI 审核：形式化记录下来以后，只看原文和去掉注释的 Lean，逐条读回、勾清单（tools/ai_desk.py review）
+  ai-review:
+    needs: record
+    if: >-
+      always() && github.event_name == 'issues' && startsWith(github.event.issue.title, 'formalise ')
+      && needs.record.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - name: review
+        env:
+          STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
+          STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
+          STEP_MODEL: ${{ vars.STEP_MODEL }}
+        run: python3 tools/ai_desk.py review A${{ github.event.issue.number }} out
+      - uses: actions/upload-artifact@v4
+        with: { name: ai-review, path: out/ai.json }
+
+  ai-review-record:
+    needs: ai-review
+    if: always() && needs.ai-review.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ai-review, path: out }
+      - uses: ./.github/actions/commit-and-reply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        with: { run: 'python3 tools/lean_desk.py ai_record out', message: "lean: AI review ${{ github.event.issue.title }}" }
+
+  # 审计台 AI 盲写第二版：证伪记录下来以后（或证伪者、维护者评论 /second 重试），不看原来的 Lean，只按原文写，在沙箱里编译
+  ai-second:
+    needs: record
+    if: >-
+      always() && startsWith(github.event.issue.title, 'refute ') && (
+        (github.event_name == 'issues' && needs.record.result == 'success')
+        || (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/second')
+            && (github.event.comment.user.login == github.event.issue.user.login
+                || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))))
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: ./.github/actions/lean-sandbox
+      - name: write and compile the second version
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
+          STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
+          STEP_MODEL: ${{ vars.STEP_MODEL }}
+          LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
+        run: python3 tools/ai_desk.py second-from-issue out
+      - uses: actions/upload-artifact@v4
+        with: { name: ai-second, path: out/ai.json }
+
+  ai-second-record:
+    needs: ai-second
+    if: always() && needs.ai-second.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ai-second, path: out }
+      - uses: ./.github/actions/commit-and-reply
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        with: { run: 'python3 tools/lean_desk.py ai_record out', message: "lean: AI second version ${{ github.event.issue.title }}" }

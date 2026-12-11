@@ -164,7 +164,7 @@ class Todo(unittest.TestCase):
             desk.todo(['--severity', '实质性'], user='me')
         text = out.getvalue()
         first, second, third, fourth = text.split('\n\n')[:4]
-        self.assertIn('已证伪、等独立第二版 1 条', first)
+        self.assertIn('已证伪、等第二版的等价证明 1 条', first)
         self.assertIn('A1.claim_2', first)
         self.assertNotIn('A1.claim_3', first)
         self.assertNotIn('A3.claim_1', first)

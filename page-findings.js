@@ -16,7 +16,7 @@
       unformalisable: ['暂时无法形式化', 'neutral'],
       not_formalised: ['未能形式化', 'neutral'],
     };
-    const STEPS = [['lean', 'Lean 证伪'], ['python', 'Python 独立重算'], ['version', '核对 arXiv 最新版'], ['human', '人工核实'], ['author', '联系作者']];
+    const STEPS = [['lean', 'Lean 证伪'], ['version', '核对 arXiv 最新版'], ['human', '人工核实'], ['author', '联系作者']];
     const progress = checks => '<p class="steps">' + STEPS.map(([k, n]) => {
       const on = checks && checks[k];
       return '<span class="' + (on ? 'ok' : 'no') + '">' + (on ? '✓' : '○') + ' ' + n + '</span>';
