@@ -66,7 +66,7 @@ function AiTodoBody() {
       </ol>
 
       <p className="text-xs leading-5 text-dim">
-        每轮巡检按上面的顺序做，各类各有每轮配额，新提交的先做；同一件事试满次数还不成就不再试，记为「AI 放弃」，要人来看。
+        每轮巡检按上面的顺序做，各类各有每轮配额，新提交的先做；没做完的下一轮接着试，试满次数还没做完就不再试，记为「试满没做完」，要人来看。找反例时 AI 判断命题成立的也不再找，等人交 Lean 证明。
         {m.lastRound && <> 最近一轮巡检 <span className="num text-ink">{bjTime(m.lastRound)}</span>（北京时间）。</>}
       </p>
     </div>
@@ -98,7 +98,8 @@ function StageRow({ n, stage: s, max, open, onToggle }: { n: number; stage: Todo
           <span className="mt-1 block text-xs text-dim">
             每轮做 <span className="num text-ink">{s.limit}</span> 件
             {count > 0 && <> · 约 <span className="num text-ink">{s.rounds}</span> 轮清完</>}
-            {s.gaveUp > 0 && <> · AI 放弃 <span className="num text-vermilion">{s.gaveUp}</span> 件</>}
+            {!!s.holds && <> · AI 认为成立 <span className="num text-ink">{s.holds}</span> 条（等人用 Lean 证明）</>}
+            {s.gaveUp > 0 && <> · 试满没做完 <span className="num text-vermilion">{s.gaveUp}</span> 件</>}
           </span>
         </span>
         <span className="flex w-[4.5rem] items-center justify-end gap-1">

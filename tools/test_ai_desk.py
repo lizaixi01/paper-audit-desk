@@ -301,8 +301,31 @@ class OneShot(base.FlowBase):
         self.assertTrue(lean_desk.confirmed(c, lean_desk.state()))
         got = sorted((r['user'], r['kind']) for r in lean_desk.credits(lean_desk.state()))
         self.assertEqual(got, [('alice', 'formalise'), ('alice', 'problem_misprint')])
-        res, _ = self.sweep(Model())                                   # 每条只找一轮
+        res, _ = self.sweep(Model())                                   # 判断成立的不再找
         self.assertNotIn('hunt', [r['kind'] for r in res['results']])
+
+    def test_unfinished_hunt_is_retried_with_where_it_stopped(self):
+        """一轮没做完（搜索后没写出 Lean）的冻结命题，下一轮带着上次的输出接着找，最多 HUNT_TRIES 轮；判断成立的不再找。"""
+        self.act('formalise 2501.00001', base.FORM, 'alice', 10)
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}), limits=dict(hunt=0))
+        search = '```python\nprint("BAD n=4")\n```'
+        for i in range(ai_desk.HUNT_TRIES):
+            model = Model(hunt=[search] * (2 * ai_desk.HUNT_ATTEMPTS) if i else
+                          [search] * ai_desk.HUNT_ATTEMPTS + ['```json\n{"verdict": "holds"}\n```'] + [search] * ai_desk.HUNT_ATTEMPTS)
+            res, _ = self.sweep(model, run=lambda code: (0, 'BAD n=4\n'))
+            hunts = sorted(r['claim'] for r in res['results'] if r['kind'] == 'hunt')
+            if not i:
+                held = [c for c in hunts if self.claim(c)['ai_hunt']['holds']]
+                self.assertEqual(len(held), 1)
+                left = [c for c in hunts if c not in held]
+            else:
+                self.assertEqual(hunts, left)                          # 判断成立的那条不再找
+                hunt_prompts = [p for p in model.prompts if p.startswith('Below is a statement from arXiv')]
+                self.assertIn('An earlier round on this statement stopped', hunt_prompts[0])
+                self.assertIn('BAD n=4', hunt_prompts[0])
+        self.assertEqual(self.claim(left[0])['ai_hunt']['tries'], ai_desk.HUNT_TRIES)
+        res, _ = self.sweep(Model())
+        self.assertNotIn('hunt', [r['kind'] for r in res['results']])    # 试满就停
 
     def test_sweep_runs_one_kind_of_work_in_parallel(self):
         """同一类活并发做（这里两条冻结命题同时找反例），结果仍按原来的顺序记。"""

@@ -27,7 +27,7 @@ ATTEMPTS = 3                # 盲写第二版、证等价、写重算脚本各�
 TRIES = 3                   # 同一件事最多跨几轮巡检重试
 LIMITS = dict(review=10, cover=10, hunt=3, second=3, judge=3, screen=30)   # 每轮巡检最多做多少件
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译排队
-HUNT_TRIES = 1              # 找反例：每条冻结命题试一轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）
+HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
 HUNT_ATTEMPTS = 4
 
 
@@ -388,7 +388,7 @@ def hunt_id(cid):
 
 def hunt(s, cid, fetch=None, ask=None, check_sol=None, run=None):
     """给冻结、还没有证明或证伪的命题找反例：可以先跑 Python 搜索（输出交回给模型），找到了写成 Lean 证伪，内核核对。
-    模型认为成立或找不到，就停下（不算失败，只是这条没有反例）。"""
+    模型认为成立就停下，以后不再找；没做完（搜索后没写出 Lean、回复不合格、Lean 没编过）下一轮带着上次停在哪接着找，最多 HUNT_TRIES 轮。"""
     check_sol, run = check_sol or lean_check.check_solution, run or run_python
     c = s['claims'][cid]
     f = s['forms'][c['form']]
@@ -397,6 +397,9 @@ def hunt(s, cid, fetch=None, ask=None, check_sol=None, run=None):
     lean = strip_comments(lean_check.module_path(module).read_text(encoding='utf-8'))
     paper = paper_source(c['paper'], f['version'], fetch)
     got = {}
+    before = (c.get('ai_hunt') or {}).get('errors') or []
+    first = ('\nAn earlier round on this statement stopped without a verdict. Where it stopped:\n'
+             + '\n'.join(str(e)[:1500] for e in before) + '\nPick up from there.\n') if before else ''
 
     def check(text):
         src = lean_block(text)
@@ -419,7 +422,7 @@ def hunt(s, cid, fetch=None, ask=None, check_sol=None, run=None):
     def attempt(ask_one):
         return retry(lambda fb: ask_one(HUNT_PROMPT.format(pid=c['paper'], version=f['version'], label=c['label'], module=module,
                                                            name=name, goal=goal, lean=lean, paper=paper, feedback=fb)),
-                     check, attempts=HUNT_ATTEMPTS)
+                     check, attempts=HUNT_ATTEMPTS, feedback=first)
     last = dict(ok=False, errors=['没有可用的模型'])
     for ask_one in chain(ask):
         try:
@@ -455,9 +458,10 @@ def retry_chain(asks, make, check):
     return last
 
 
-def retry(make, check, attempts=ATTEMPTS):
-    """问模型、检查，失败就带着报错再问。make(feedback) → 回复文本；check(回复) → dict(ok, errors, ...)。"""
-    feedback, last = '', dict(ok=False, errors=['没有尝试'])
+def retry(make, check, attempts=ATTEMPTS, feedback=''):
+    """问模型、检查，失败就带着报错再问。make(feedback) → 回复文本；check(回复) → dict(ok, errors, ...)。
+    feedback 是第一次就带上的说明（例如上一轮没做完时停在哪里）。"""
+    last = dict(ok=False, errors=['没有尝试'])
     for i in range(attempts):
         text = make(feedback)
         last = dict(check(text), attempts=i + 1)
@@ -755,7 +759,8 @@ def todo(s):
               and not f.get('all_skipped') and f['id'] in alive and not (f.get('coverage') or {}).get('results')
               and (f.get('ai_cover') or {}).get('tries', 0) < TRIES]
     hunts = [c for c in claims if c['status'] == 'frozen' and not c.get('result') and not c.get('attached')
-             and c.get('user') != lean_desk.AI_USER and (c.get('ai_hunt') or {}).get('tries', 0) < HUNT_TRIES]
+             and c.get('user') != lean_desk.AI_USER and not (c.get('ai_hunt') or {}).get('holds')
+             and (c.get('ai_hunt') or {}).get('tries', 0) < HUNT_TRIES]
     judges = [c for c in claims if lean_desk.confirmed(c, s) and not c.get('judge') and not c.get('checked')
               and c.get('judge_tries', 0) < TRIES]
     appeals = [c for c in claims if (c.get('appeal') or {}).get('status') == 'open' and c['appeal'].get('tries', 0) < TRIES]

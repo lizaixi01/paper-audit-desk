@@ -19,8 +19,11 @@ const lean = {
     'A2.claim_1': { id: 'A2.claim_1', form: 'A2', paper: '2401.00002', user: 'bob', status: 'pending', reviews: [] },
     // A3：待审但 AI 试满 → 放弃
     'A3.claim_1': { id: 'A3.claim_1', form: 'A3', paper: '2401.00003', user: 'carol', status: 'pending', reviews: [] },
-    // A4：冻结但已经试过一轮找反例 → 放弃；已清点 → 不补
-    'A4.claim_1': { id: 'A4.claim_1', form: 'A4', paper: '2401.00004', user: 'dave', status: 'frozen', reviews: [], ai_hunt: { tries: 1 } },
+    // A4：冻结，AI 判断成立 → 不再找；已清点 → 不补
+    'A4.claim_1': { id: 'A4.claim_1', form: 'A4', paper: '2401.00004', user: 'dave', status: 'frozen', reviews: [], ai_hunt: { tries: 1, holds: true } },
+    // A4.claim_3：冻结，没做完一轮 → 接着找；A4.claim_4：没做完已试满三轮 → 试满没做完
+    'A4.claim_3': { id: 'A4.claim_3', form: 'A4', paper: '2401.00004', user: 'dave', status: 'frozen', reviews: [], ai_hunt: { tries: 1, holds: false } },
+    'A4.claim_4': { id: 'A4.claim_4', form: 'A4', paper: '2401.00004', user: 'dave', status: 'frozen', reviews: [], ai_hunt: { tries: 3, holds: false } },
     // A4.claim_2：证伪 + 他人独立第二版等价 → 已确认，等定性
     'A4.claim_2': { id: 'A4.claim_2', form: 'A4', paper: '2401.00004', user: 'dave', status: 'refuted', reviews: [], equiv: [{ other: 'A1s1.claim_1' }] },
     'A1s1.claim_1': { id: 'A1s1.claim_1', form: 'A1s1', paper: '2401.00001', user: 'desk-ai', status: 'refuted', reviews: [], equiv: [{ other: 'A4.claim_2' }], checked: { user: 'x' } },
@@ -39,19 +42,20 @@ describe('buildAiTodo', () => {
   it('sorts work into the same queues as the sweep', () => {
     expect(by.review.items.map((x) => x.id)).toEqual(['A2'])
     expect(by.review.gaveUp).toBe(1)
-    expect(by.hunt.items.map((x) => x.id)).toEqual(['A1.claim_2'])
+    expect(by.hunt.items.map((x) => x.id).sort()).toEqual(['A1.claim_2', 'A4.claim_3'])
+    expect(by.hunt.holds).toBe(1)
     expect(by.hunt.gaveUp).toBe(1)
     expect(by.second.items.map((x) => x.id)).toEqual(['A1.claim_1'])
     expect(by.judge.items.map((x) => x.id)).toEqual(['A4.claim_2'])
     expect(by.cover.items.map((x) => x.id)).toEqual(['A1'])
     expect(by.appeal.items).toHaveLength(0)
-    expect(m.total).toBe(5)
+    expect(m.total).toBe(6)
   })
 
   it('estimates rounds, time and cost from the latest limits', () => {
     expect(by.review.limit).toBe(1)
     expect(by.cover.limit).toBe(10) // 没配就用默认
-    expect(m.rounds).toBe(1)
+    expect(m.rounds).toBe(2)
     expect(m.minutesPerRound).toBe(20)
     expect(m.costPerRound).toBe(3)
     expect(m.remaining).toBe(900)

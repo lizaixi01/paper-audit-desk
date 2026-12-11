@@ -6,7 +6,7 @@ import type { AiUsageRow, LeanData, Proposal } from './types'
  */
 const AI_USER = 'desk-ai'
 const TRIES = 3 // 同一件事最多跨几轮巡检重试
-const HUNT_TRIES = 1 // 找反例：每条冻结命题试一轮
+const HUNT_TRIES = 3 // 找反例：没做完的最多试三轮；AI 判断成立的不再试
 /** 没有巡检记录时的默认每轮配额，和 ai_desk.py 的 LIMITS 一致。 */
 const LIMITS: Record<string, number> = { review: 10, cover: 10, hunt: 3, second: 3, judge: 3, screen: 30 }
 
@@ -26,8 +26,10 @@ export interface TodoStage {
   what: string
   /** 排着等 AI 做的。 */
   items: TodoItem[]
-  /** AI 试满次数不再做的（要人看）。 */
+  /** AI 试满次数还没做完、不再做的（要人看）。 */
   gaveUp: number
+  /** 只用于找反例：AI 判断命题成立、不再找的（等人用 Lean 证明成立）。 */
+  holds?: number
   /** 每轮巡检最多做几件。 */
   limit: number
   /** 按每轮配额清完要几轮。 */
@@ -94,7 +96,8 @@ export function buildAiTodo(
 
   // 找反例：冻结了、还没人证明或证伪的命题
   const huntAll = cs.filter((c) => c.status === 'frozen' && !c.result && !c.attached && human(c))
-  const hunt = huntAll.filter((c) => tries(c.ai_hunt) < HUNT_TRIES)
+  const huntHolds = huntAll.filter((c) => (c.ai_hunt || {}).holds)
+  const hunt = huntAll.filter((c) => !(c.ai_hunt || {}).holds && tries(c.ai_hunt) < HUNT_TRIES)
 
   // 第二版与等价：证伪了、还差独立第二版等价的命题
   const secondAll = cs.filter((c) => c.status === 'refuted' && !confirmed(c, claims) && !(c.equiv || []).length)
@@ -139,7 +142,8 @@ export function buildAiTodo(
     stage('review', '审核新提交', '大家交的形式化：逐条对照原文，冻结或标为有争议', review.map(fromForm), reviewAll.length, limits.review),
     stage('appeal', '复审申诉', '提交者认为 AI 判错了，再看一次', appeal.map(fromClaim), appealAll.length, limits.review),
     stage('cover', '补清点覆盖率', '早期的形式化，补清点论文里哪些结论没编码', cover.map(fromForm), coverAll.length, limits.cover),
-    stage('hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map(fromClaim), huntAll.length, limits.hunt),
+    { ...stage('hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map(fromClaim), huntAll.length - huntHolds.length, limits.hunt),
+      holds: huntHolds.length },
     stage('second', '第二版与等价', '已被证伪的命题，AI 盲写独立第二版并证明等价', second.map(fromClaim), secondAll.length, limits.second),
     stage('judge', '定性与关卡', '两版等价已确认的问题：核对版本、Python 重算、定性', judge.map(fromClaim), judgeAll.length, limits.judge),
     stage('screen', '判断推荐论文', '别人推荐的论文：能不能用 Lean 审计，能的进审计池', screen.map(fromProposal), screenAll.length, limits.screen, true),
