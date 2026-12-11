@@ -9118,11 +9118,21 @@
    "label": "Lemma 4.1, PDF p. 7",
    "original": "For \\(N=\\begin{psmallmatrix}0&M\\\\M^T&0\\end{psmallmatrix}\\), \\(\\chi_N(x)=\\chi_{M^T M}(x^2)\\).",
    "plain": "对任意实方阵，用 Mathlib 矩阵特征多项式及多项式复合表达原式。以非零自变量的分块行列式恒等式推出完整多项式相等，覆盖零点及奇异矩阵。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2118,
+     "verdict": "ok",
+     "note": "已读取当前目录 paper.pdf，首页标明 arXiv:1604.03544v1；PDF 第 7 页 Lemma 4.1 印刷原文定义 N 的分块为 [0,M;M^T,0]，令 p 为 N 的特征多项式、p′ 为 M^T M 的特征多项式，结论为 p(x)=p′(x²)。Lean 的 symmetricOffDiagonal 使用 Matrix.fromBlocks 0 m m.transpose 0，左右块和转置位置逐一一致；charpoly.comp (Polynomial.X^2) 正是上述替换，没有增加平方根、特征值非零或逐点非零自变量限制。原文的任意方阵在全文实矩阵、正交变换及 M^T M 的语境中由任意实方阵表达；未要求 M 本身对称、正定或可逆。Fin n 给出任意有限阶，两个副本的和类型给出 2n 阶分块矩阵；n=0 时两边均为常数多项式 1，奇异矩阵和自变量为零也包含在多项式恒等式中。全称量化域可满足，例如任意阶零矩阵，并无矛盾前提或未定义除法等垃圾值。特征多项式采用 det(XI−M) 约定，与该引理证明中的因子 (x−y) 一致。本条印刷结论未见需要保留而被改写掉的漏项、重复下标或错误常数。独立读回后对照 plain，其实方阵、特征多项式复合及零点和奇异情形的描述相符；plain 所述非零自变量分块行列式推导是证明策略，而当前官方源码仅定义待审命题，并未提供该推导。",
+     "readback": "任取自然数 n 和以 Fin n 为行列指标的实矩阵 m。把两个零矩阵放在主对角块，把 m 放在右上块、m 的普通转置放在左下块，所得矩阵的特征多项式，等于先求 m 的转置乘 m 的特征多项式，再将其中的不定元替换为 X 的平方所得的多项式。这里断言的是多项式本身相等，对 m 没有可逆或对称的要求。",
+     "at": "2026-12-11T07:34:01Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:34:01Z"
   },
   "A1753.claim_1": {
    "id": "A1753.claim_1",
