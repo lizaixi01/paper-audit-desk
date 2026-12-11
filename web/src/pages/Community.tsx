@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, FileCode, HandHeart, Megaphone, Scale, Server, Share2, Wrench } from 'lucide-react'
 import { useData } from '../lib/useData'
 import { fmtDate, fmtInt, num, str, term } from '../lib/format'
-import { AI4MATH_NOTE, BOUNTY_TIERS, compositionFor, PYTHON_NOTE, SCORE_RULES, type Composition } from '../lib/score'
+import { AI4MATH_NOTE, BOUNTY_TIERS, compositionFor, SCORE_RULES, type Composition } from '../lib/score'
 import Section from '../components/Section'
 import PageHero from '../components/PageHero'
 import Avatar from '../components/Avatar'
@@ -334,7 +334,7 @@ function ScoreRules() {
         </tbody>
       </table>
       <p className="mt-4 text-xs leading-6 text-dim">
-        赏金按论文引用数：{bounty}、其余 ×1，一篇论文的所有分都乘；笔误按十分之一。{PYTHON_NOTE}
+        赏金按论文引用数：{bounty}、其余 ×1，一篇论文的所有分都乘；笔误按十分之一。
       </p>
       <p className="mt-1 text-xs leading-6 text-dim">
         分数按 data/lean_credits.json 明细累加，逐项之和等于榜单总分。{AI4MATH_NOTE}

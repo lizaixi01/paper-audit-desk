@@ -7,7 +7,7 @@ import { cx } from '../lib/cx'
 
 /**
  * 贡献榜行内的分数组成。12px 辅助文字，逐项标出「动作 件数 单位 · 分数 分」。
- * Python 时期与早期内部流水线（early_points）各单独一行灰字，明说只作荣誉记录、不计分。
+ * 早期内部流水线（early_points）单独一行灰字，明说只作荣誉记录、不计分。
  * 测试钩子：容器 [data-score-breakdown]，每部分 [data-kind][data-points]，
  * 总分 [data-score-total]（纯数字，视觉上由右侧总分承担，这里给读屏与冒烟测试）。
  * 降级折算时 parts 仅供参考，[data-score-total] 仍等于榜单总分。
@@ -25,7 +25,6 @@ export default function ScoreBreakdown({
   const comp = composition ?? { parts: [], total: points, estimated: false }
   const { parts, estimated } = comp
   const total = shownTotal(comp, entry.points)
-  const reviewed = num(entry.reviewed)
   const early = num(entry.early_points)
   const noteId = useId()
 
@@ -60,11 +59,6 @@ export default function ScoreBreakdown({
           </span>
         )}
       </p>
-      {reviewed > 0 && (
-        <p className="mt-0.5 text-xs leading-6 text-dim">
-          Python 时期审计 <span className="num">{fmtInt(reviewed)}</span> 篇 · 荣誉记录，不计分
-        </p>
-      )}
       {early > 0 && (
         <p className="mt-0.5 text-xs leading-6 text-dim">
           早期贡献：<span className="num">{fmtInt(early)}</span> 分，荣誉记录，不计分；要拿分请按现在的流程重新提交

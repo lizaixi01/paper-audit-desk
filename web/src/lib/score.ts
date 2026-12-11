@@ -55,8 +55,6 @@ export const BOUNTY_TIERS: readonly { min: number; mult: number }[] = [
   { min: 50, mult: 2 },
 ]
 
-export const PYTHON_NOTE = 'Python 时期不计分，以审计先驱者勋章为荣誉。'
-
 /** AI4math 早期内部流水线时期的历史记录：明细留在 lean_credits，只作荣誉记录，不进总分。 */
 export const AI4MATH_NOTE =
   'AI4math 时期的历史记录按当时 1 分/条计入 early_points，只作荣誉记录；个别人的证明条数与 3 分/条不完全对应。'
