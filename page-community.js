@@ -24,7 +24,7 @@
       const aria = 'Lean ' + leanPoints + ' 分'; 
       const sid = 'score-detail-' + (++scoreSeq);
       return '<div class="rrow"><span class="pos">' + b.rank + '</span>' + D.avatar(b.user) +
-        '<a class="name" href="https://github.com/' + encodeURIComponent(b.user) + '" target="_blank" rel="noopener">@' + D.esc(b.user) + pioneerMark(b.user) + '</a>' +
+        '<a class="name" href="user.html?u=' + encodeURIComponent(b.user) + '">@' + D.esc(b.user) + pioneerMark(b.user) + '</a>' +
         '<div class="score" tabindex="0" aria-label="' + D.esc(aria) + '" aria-describedby="' + sid + '"><b class="pts">' + b.points + ' 分</b><span class="cnt">' + D.esc(compact) + '</span>' +
         '<div class="score-detail" id="' + sid + '" role="tooltip">' + detail + '</div></div></div>';
     };

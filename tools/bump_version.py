@@ -3,11 +3,11 @@
 
 用法：
     python tools/bump_version.py        # 不带参数：打印当前版本
-    python tools/bump_version.py 28     # 把 5 个 HTML 的 ?v=NN 和 check_site.py 的 VERSION 改成 28
+    python tools/bump_version.py 28     # 把 6 个 HTML 的 ?v=NN 和 check_site.py 的 VERSION 改成 28
 
 规则：
 - 当前版本以 tools/check_site.py 的 VERSION 常量为准。
-- 5 个 HTML（index/join/findings/results/community）里所有 `?v=NN` 一起替换；
+- 6 个 HTML（index/join/findings/results/community/user）里所有 `?v=NN` 一起替换；
   已经是目标版本时不写文件（幂等，no-op）。
 - 先检查所有目标文件存在且含 `?v=`、VERSION 唯一，再逐个文件写同目录临时文件 + os.replace；
   校验阶段失败时整体不动；rename 阶段若中途失败会打印已改文件，便于回滚。保留原有换行符。
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html"]
+PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html", "user.html"]
 CHECKER = ROOT / "tools" / "check_site.py"
 
 ASSET_RE = re.compile(r'((?:href|src)="[^"]*\?v=)(\d+)')
