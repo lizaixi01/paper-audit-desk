@@ -9076,8 +9076,17 @@
    "label": "Additional structural assertion after Theorem 33(c), PDF p. 17",
    "original": "Either a cyclic \\(p\\)-group or \\(G/O(G)\\) has a unique involution.",
    "plain": "编码原文的必要析取：群阶为素数幂，或者模最大奇阶正规子群的商群恰有一个非单位对合。前提用任意一对可交换元素都处在同一循环子群表达。有限循环群中的整数次幂可用非负指数代表。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2119,
+     "verdict": "problem",
+     "note": "已读取当前paper.pdf，首页标识为arXiv:1603.04337v1，14 Mar 2016。PDF第17页Theorem 33(c)之后的印刷段落明确写的是“either a cyclic p-group for some prime p”，而review-source.lean第19行仅为存在p、k满足p.Prime及Nat.card G = p^k，缺少cyclic要求，故definitions与as_printed不通过。即使可能利用其余假设和右侧分支推导整体析取之间的关系，也不能把未编码的cyclic要求记作已逐字保留。此pending仅抽取该段的必要析取，未把O(G)的metacyclic性质或H/⟨z⟩的分类列为目标，因此不因未编码这些后续性质另行扣项。第14页增强幂图的定义与第17页33(a)对应第11—12行：每对可交换元素属于共同循环子群；有限群中自然数次幂足以表示整数次幂，对x=y也没有额外限制。第14—15行的oddCore结合第20行外部的n.Normal，确实表示最大奇数阶正规子群；它不是任意替代谓词，也没有把待证唯一对合直接作为假设。第20—21行对每个这样的n要求存在唯一的非单位元平方为1，与商群唯一对合的约定一致。Finite保证群、子群及商群有限，群非空，Nat.card无无限集合取0的问题；指数k=0允许平凡群，前提可由平凡群及有限循环群实现。另须区分忠实度和数学正确性：印刷段落本身对奇数阶非素数幂循环群（例如C15）存在问题，C15满足前提但不是循环p群，且G/O(G)平凡而无对合；本次不擅自修正原文。判为problem的编码差异是漏掉cyclic，而非要求修复印刷断言。独立写出上述readback后再对照plain：plain也只描述了群阶为素数幂，未能弥补其与印刷版cyclic p-group之间的缺项。",
+     "readback": "对每个有限群G，假如任意两个可交换元素x、y都能写成同一个群元素g的两个自然数次幂，则以下两项至少成立一项：存在素数p及自然数k使G的元素个数为p的k次方；或者，对每个正规子群n，若n的元素个数为奇数且包含G的所有奇数阶正规子群，那么商群G/n中恰有一个不等于单位元且平方为单位元的元素。这里左侧只限制群的阶，没有要求G由一个元素生成。",
+     "at": "2026-12-11T07:34:10Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
