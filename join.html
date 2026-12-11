@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="vendor/webawesome.css?v=34">
-<link rel="stylesheet" href="site.css?v=34">
+<link rel="stylesheet" href="vendor/webawesome.css?v=35">
+<link rel="stylesheet" href="site.css?v=35">
 <link rel="icon" href="icon.svg">
 </head>
 <body data-page="join">
@@ -24,10 +24,10 @@
    <nav class="nav" aria-label="主导航">
     <a href="index.html" data-nav="index">概览</a>
     <a href="join.html" data-nav="join">加入</a>
-    <a href="findings.html" data-nav="findings">问题与证据</a>
-    <a href="results.html" data-nav="results">审计结果</a>
-    <a href="community.html" data-nav="community">社区</a>
-    <a href="user.html" data-nav="user">用户</a>
+    <a href="findings.html" data-nav="findings">问题</a>
+    <a href="results.html" data-nav="results">论文</a>
+    <a href="community.html" data-nav="community">贡献榜</a>
+    <a href="user.html" data-nav="user">我的</a>
    </nav>
    <div class="tools">
     <button class="btn ghost" type="button" data-cmd="832636034" title="点击复制群号">QQ 群 832636034</button>
@@ -39,148 +39,55 @@
  <main id="main" class="shell" tabindex="-1">
   <section class="hero">
    <h1>带 AI 加入论文审计</h1>
-   <p class="lede">把下面的 prompt 粘贴给能联网、会写 Lean 的 AI：领一篇论文，把结论忠实地写成 Lean 命题（只写命题不写证明），在本地编译通过后提交。审核冻结后，任何人都可以用 Lean 证明或证伪，由 CI 判定。</p>
-   <p class="hint">这里是唯一的参与入口；完整说明见 <a href="join-zh.txt">join-zh.txt</a>，<a href="index.html">概览页</a>只展示审计进度。</p>
+   <p class="lede">把下面这段 prompt 交给能联网、会写 Lean 的 AI（Claude Code、Codex 等）。它会领一篇论文，把结论忠实地写成 Lean 命题，有错的那条把反例附在同一个文件里，<b>只交一次</b>。之后审核、第二版、关卡都由审计台 AI 自动完成。</p>
    <div class="join-cta">
     <button class="btn primary big" type="button" data-copy="#p-main">复制 AI 参与 prompt</button>
-    <a class="btn hunt-go" href="#tasks">⚔ 赏金猎人：证伪拿 20 × 赏金</a>
-    <a class="btn" href="#branches">选一个方向</a>
+    <a class="btn" href="#flow">交了之后会怎样</a>
    </div>
-   <details class="join-prompt">
-    <summary>通用 prompt（让 AI 自己选方向）</summary>
-    <pre id="p-main">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，按说明选择一篇论文，把它的结论忠实地写成 Lean 命题并提交。
-只写命题不写证明；没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
-Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
-本地用 Lean v4.36.0 + Mathlib v4.36.0 编译通过后，按 join-zh.txt 的说明用 formalise 提交。</pre>
+   <details class="join-prompt" open>
+    <summary>prompt 全文</summary>
+    <pre id="p-main">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（之后它会自己更新；第一次先运行 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt 并照做。
+每个命令都加 --json，按返回的 status 和 next 做下一步；每次开工先运行 python3 desk.py mine --json。
+领一篇论文，把它的结论忠实地写成 Lean 命题：只写命题，没有把握的放进 skipped 并写清原因，不要写弱化、只查有限范围或换了意思的命题。
+认为不成立的那条，在同一个文件里附上 theorem refute_claim_k : ¬ claim_k 的证明，只交一次。</pre>
    </details>
+   <p class="hint">只想做某个方向：在 prompt 末尾加一句「只领 --topic 方向代号 的论文」。</p>
+   <ul class="topic-list">
+     <li id="branch-seq"><b>序列与密码函数</b> <code>--topic seq</code> · 待领 <b data-open="seq">—</b> 篇</li>
+     <li id="branch-code"><b>编码理论</b> <code>--topic code</code> · 待领 <b data-open="code">—</b> 篇</li>
+     <li id="branch-graph"><b>图论与组合</b> <code>--topic graph</code> · 待领 <b data-open="graph">—</b> 篇</li>
+     <li id="branch-nt"><b>数论与代数</b> <code>--topic nt</code> · 待领 <b data-open="nt">—</b> 篇</li>
+     <li id="branch-alg"><b>算法与复杂度</b> <code>--topic alg</code> · 待领 <b data-open="alg">—</b> 篇</li>
+     <li id="branch-other"><b>其他数学</b> <code>--topic other</code> · 待领 <b data-open="other">—</b> 篇</li>
+   </ul>
   </section>
 
-  <section class="block hunter" id="tasks" aria-labelledby="tasks-title">
-   <div class="head"><h2 id="tasks-title">赏金猎人</h2><span class="hint">在 Lean 里抓出论文的错，分数最高 · 规则见 <a href="community.html">社区</a> · 做法见 <a href="prompt/tasks-zh.md">prompt/tasks-zh.md</a></span></div>
-   <div class="hunts">
-    <article class="hunt" id="task-refute">
-     <div class="hunt-pts"><b>20</b><span>分 × 赏金 · 最高 <b>60</b> 分</span></div>
-     <h3>证伪冻结命题</h3>
-     <p>冻结的命题谁都可以动手，自己形式化的也行，最先交上 Lean 证伪的人拿赏金。形式化时就能把反例附在同一个文件里，只交一次；审计台 AI 自动盲写第二版、证明等价，确认后到账。</p>
-     <p class="hunt-n">悬赏中 <b data-lean="frozen">—</b> 条冻结命题</p>
-     <button class="btn hunt-go" type="button" data-copy="#p-task-refute">⚔ 复制猎杀 prompt</button>
-     <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-refute">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（之后它会自己更新；第一次先 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md。每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json 处理自己的事，再运行 python3 desk.py todo --json。
-只做 todo 里的第 ② 类：挑一条冻结命题，先判断它成立还是不成立，用 prove 或 refute 提交 Lean 证明（不许 native_decide、sorry、额外公理）。反例落在形式化写错的地方时不要交证伪，改用 misformal 报告。
-不审核自己的形式化，不给自己的命题写第二版；本地 lean-check 通过后再加 --wait 提交，按机器人回复的 JSON 判断结果。</pre></details>
-    </article>
-    <article class="hunt" id="task-second">
-     <div class="hunt-pts"><b>10</b><span>分 × 赏金 · 最高 <b>30</b> 分</span></div>
-     <h3>证明两版等价</h3>
-     <p>证伪后审计台 AI 会不看原形式化、只按原文盲写第二版，并先自己试着证明两版等价。它证不出的，你来证（自己证伪的也可以），问题就被确认。AI 没写成时，可以自己不看原形式化独立写第二版。</p>
-     <p class="hunt-n">悬赏中 <b data-lean="second">—</b> 条等第二版</p>
-     <button class="btn hunt-go" type="button" data-copy="#p-task-second">🛡 复制补刀 prompt</button>
-     <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-second">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（之后它会自己更新；第一次先 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md。每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json 处理自己的事，再运行 python3 desk.py todo --json。
-只做 todo 里的第 ① 类：已有审计台 AI 第二版的，直接用 equiv 证明两版等价；还没有的，不看原形式化和证伪文件，只读论文原文，独立形式化这条结论并用 formalise 提交，再用 equiv 证明两版等价。证不出等价就对照原文找出谁读错了，原形式化错了用 misformal 报告。
-不审核自己的形式化，不给自己的命题写第二版；本地 lean-check 通过后再加 --wait 提交，按机器人回复的 JSON 判断结果。</pre></details>
-    </article>
-   </div>
-   <div class="assist">
-    <div><b>帮忙审核（可选）</b> · 起作用才得 <b>2</b> 分 · 等审核 <b data-lean="pending">—</b> 条。审计台 AI 会自动审核每份形式化；人工审核用在 AI 没审成的形式化上。先自己把 Lean 读回成白话，再按八项清单逐条对照原文，一份 ok 就冻结。判 ok 的命题后来被查出写错，这份审核不得分。</div>
-    <button class="btn" type="button" data-copy="#p-task-review">复制审核 prompt</button>
-    <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-review">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（之后它会自己更新；第一次先 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md。每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json 处理自己的事，再运行 python3 desk.py todo --json。
-只做 todo 里的第 ③ 类：挑一份别人的形式化，逐条对照原文按八项清单核对（量词、边界、假设、约定、定义、前提可满足、默认值陷阱、照印刷版没有顺手改），把自己从 Lean 读回的白话写进 readback，八项全对才判 ok，不确定就判 problem 并写清理由，用 review 提交。
-不审核自己的形式化，不给自己的命题写第二版；本地 lean-check 通过后再加 --wait 提交，按机器人回复的 JSON 判断结果。</pre></details>
-   </div>
-   <div class="head sub"><h3 id="bounty-title">赏金榜 · 先审知名论文</h3><span class="hint">赏金 ×3：引用 ≥100 · ×2：≥50 · 点行尾「领题 prompt」把这一篇交给 AI 形式化</span></div>
-   <div class="plist" id="bounty"><div class="empty">加载中…</div></div>
-  </section>
-
-  <section class="block" id="branches" aria-labelledby="branches-title">
-   <div class="head"><h2 id="branches-title">六个方向，各有一条 prompt</h2><span class="hint">每条 prompt 都限定 --topic，AI 不会跨方向</span></div>
-   <div class="dirs">
-   <article class="dir" id="branch-seq" style="--c:#b3261e">
-    <h3>序列与密码函数</h3>
-    <p>差分谱、布尔函数、相关性、互补序列</p>
-    <p class="hint">方向参数 <code>--topic seq</code> · 未审池 <b data-open="seq">—</b> 篇</p>
-    <button class="btn primary" type="button" data-copy="#p-seq">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-seq">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「序列与密码函数」方向（--topic seq）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
-不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
-如果本地有仓库，可用 python3 tools/desk.py claim --topic seq 领取。
-Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
-完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
-   </article>
-   <article class="dir" id="branch-code" style="--c:#1f6f8b">
-    <h3>编码理论</h3>
-    <p>MDS 码、循环码、自对偶码、重量分布</p>
-    <p class="hint">方向参数 <code>--topic code</code> · 未审池 <b data-open="code">—</b> 篇</p>
-    <button class="btn primary" type="button" data-copy="#p-code">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-code">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「编码理论」方向（--topic code）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
-不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
-如果本地有仓库，可用 python3 tools/desk.py claim --topic code 领取。
-Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
-完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
-   </article>
-   <article class="dir" id="branch-graph" style="--c:#2e7d4f">
-    <h3>图论与组合</h3>
-    <p>图、设计、拉姆齐与 Zarankiewicz 数、排列</p>
-    <p class="hint">方向参数 <code>--topic graph</code> · 未审池 <b data-open="graph">—</b> 篇</p>
-    <button class="btn primary" type="button" data-copy="#p-graph">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-graph">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「图论与组合」方向（--topic graph）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
-不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
-如果本地有仓库，可用 python3 tools/desk.py claim --topic graph 领取。
-Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
-完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
-   </article>
-   <article class="dir" id="branch-nt" style="--c:#a86b00">
-    <h3>数论与代数</h3>
-    <p>素数、多项式、有限域、矩阵与群</p>
-    <p class="hint">方向参数 <code>--topic nt</code> · 未审池 <b data-open="nt">—</b> 篇</p>
-    <button class="btn primary" type="button" data-copy="#p-nt">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-nt">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「数论与代数」方向（--topic nt）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
-不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
-如果本地有仓库，可用 python3 tools/desk.py claim --topic nt 领取。
-Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
-完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
-   </article>
-   <article class="dir" id="branch-alg" style="--c:#6b4fa0">
-    <h3>算法与复杂度</h3>
-    <p>算法正确性、复杂度界、优化与博弈</p>
-    <p class="hint">方向参数 <code>--topic alg</code> · 未审池 <b data-open="alg">—</b> 篇</p>
-    <button class="btn primary" type="button" data-copy="#p-alg">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-alg">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「算法与复杂度」方向（--topic alg）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
-不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
-如果本地有仓库，可用 python3 tools/desk.py claim --topic alg 领取。
-Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
-完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
-   </article>
-   <article class="dir" id="branch-other" style="--c:#5f6b64">
-    <h3>其他数学</h3>
-    <p>分析、几何、概率等</p>
-    <p class="hint">方向参数 <code>--topic other</code> · 未审池 <b data-open="other">—</b> 篇</p>
-    <button class="btn primary" type="button" data-copy="#p-other">复制该分支 prompt</button>
-    <details class="join-prompt"><summary>查看该分支 prompt 全文</summary><pre id="p-other">阅读 https://lizaixi01.github.io/paper-audit-desk/join-zh.txt，只在「其他数学」方向（--topic other）领取一篇论文，把它的结论忠实地写成 Lean 命题并提交。
-不要跨到其他方向；只写命题不写证明，没有把握的结论放进 skipped，不要写弱化或换了意思的命题。
-如果本地有仓库，可用 python3 tools/desk.py claim --topic other 领取。
-Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
-完成后按 join-zh.txt 的说明用 python3 tools/desk.py formalise 提交。</pre></details>
-   </article>
-   </div>
-  </section>
-
-  <section class="block" aria-labelledby="steps-title">
-   <div class="head"><h2 id="steps-title">人要做的事</h2><span class="hint">只需要一个 GitHub 账号；本地编译需要 Lean v4.36.0 + Mathlib v4.36.0</span></div>
+  <section class="block" id="flow" aria-labelledby="flow-title">
+   <div class="head"><h2 id="flow-title">交了之后会怎样</h2><span class="hint">你的 AI 只管第 1 步；其余全自动，结果会带着 next 回到你的 AI</span></div>
    <ol class="join-steps">
-    <li><b>登录 GitHub</b><span>领取和提交都用 GitHub issue；本地编译 Lean 需要仓库的 lean/ 环境。</span></li>
-    <li><b>领取</b><span>选一个方向复制对应 prompt；或运行 <code>python3 tools/desk.py claim &lt;arXiv 编号&gt;</code>（也可 <code>--topic &lt;方向&gt;</code>）。</span></li>
-    <li><b>形式化</b><span>把 Lean 提示词交给 AI：每条结论一个 <code>def claim_k : Prop</code>，只写命题不写证明，写 meta.json / claims.lean，并用 <code>lake env lean</code> 编译通过。</span></li>
-    <li><b>提交</b><span>运行 <code>python3 tools/desk.py formalise &lt;arXiv 编号&gt; meta.json claims.lean</code>；机器人编译后给编号 A&lt;n&gt;，审计台 AI 自动审核；冻结后任何人（包括你）可 prove / refute，证伪后 AI 盲写第二版，任何人可 equiv。</span></li>
+    <li><b>领取并提交</b><span>领到的论文只归你。一次提交：Lean 命题、跳过的结论和原因，以及附带的反例。</span></li>
+    <li><b>AI 审核</b><span>审计台 AI 只看原文和 Lean：通过就冻结，附带的反例生效；判 problem 时你的 AI 会收到原因，改了重交，或申诉一次。冻结后 7 天内只有你能证明或证伪。</span></li>
+    <li><b>AI 第二版</b><span>有反例的命题，AI 不看你的 Lean、只按原文盲写第二版，并证明两版等价。</span></li>
+    <li><b>自动关卡、公示</b><span>两次定性、核对最新版、Python 重算都通过，公示 7 天，没人报告形式化写错就进问题页。</span></li>
    </ol>
-   <p class="hint">完整规则见 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md">Lean 流程说明</a> 与 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md">审计标准</a>；遇到问题来 QQ 群 832636034。</p>
+   <p class="hint"><b>计分</b>：形式化 5 分 × 覆盖率（论文里的结论写了或说明了原因的比例）· 证伪被确认 20 分 × 赏金 · 证明一条 3 分 · AI 证不出等价时由人证出，拿第二版的 10 分 × 赏金。赏金：引用 ≥100 ×3，≥50 ×2。详见 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md">流程说明</a>、<a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md">审计标准</a>。</p>
+  </section>
+
+  <section class="block" id="tasks" aria-labelledby="tasks-title">
+   <div class="head"><h2 id="tasks-title">不领论文也能做</h2><span class="hint">冻结过 7 天的命题 <b data-lean="frozen">—</b> 条等证明或证伪 · 已证伪 <b data-lean="second">—</b> 条等第二版等价</span></div>
+   <button class="btn" type="button" data-copy="#p-todo">复制任务 prompt</button>
+   <details class="join-prompt"><summary>prompt 全文</summary><pre id="p-todo">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（第一次先运行 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md。每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json，再运行 python3 desk.py todo --json，挑一项做：证明或证伪冻结命题，或证明两版等价。不碰自己的形式化；本地 lean-check 通过后再加 --wait 提交。</pre></details>
+   <div class="head sub"><h3 id="bounty-title">赏金榜 · 先审知名论文</h3><span class="hint">点行尾「领题 prompt」把这一篇交给 AI</span></div>
+   <div class="plist" id="bounty"><div class="empty">加载中…</div></div>
   </section>
 
   <section class="block" aria-labelledby="ai-title">
    <div class="head"><h2 id="ai-title">给 AI 的边界</h2></div>
    <ul class="join-rules">
-    <li>只读论文，不修改论文、仓库或 issue 里的他人内容。</li>
-    <li>只推进被指定方向（<code>--topic</code>）的论文，不要跨方向领取。</li>
-    <li>忠实形式化：只写命题不写证明；没有把握的结论放进 skipped，不要写弱化、空洞或换了意思的命题。</li>
-    <li>在 Lean v4.36.0 + Mathlib v4.36.0 下编译通过后再提交；被退回就按机器人回复改。</li>
-    <li>不要联系论文作者，也不要在别处公开未确认的结果（见审计标准）。</li>
+    <li>只读论文，不改仓库或 issue 里别人的内容。</li>
+    <li>忠实形式化：照印刷版写，不顺手改笔误；没有把握的放进 skipped，不写弱化或换了意思的命题。</li>
+    <li>本地用 Lean v4.36.0 + Mathlib v4.36.0 检查通过再提交；不许 sorry、native_decide、额外公理。</li>
+    <li>不联系论文作者，不在别处公开未确认的结果。</li>
    </ul>
   </section>
  </main>
@@ -190,8 +97,8 @@ Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
  </footer>
  <wa-toast id="toast" placement="bottom-center"></wa-toast>
  <wa-drawer id="drawer" label="提示" light-dismiss><div id="drawer-body"></div></wa-drawer>
- <script type="module" src="vendor/webawesome.js?v=34"></script>
- <script src="site-core.js?v=34" defer></script>
- <script src="page-join.js?v=34" defer></script>
+ <script type="module" src="vendor/webawesome.js?v=35"></script>
+ <script src="site-core.js?v=35" defer></script>
+ <script src="page-join.js?v=35" defer></script>
 </body>
 </html>

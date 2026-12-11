@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html", "user.html"]
-VERSION = "34"
+VERSION = "35"
 errors, warns = [], []
 
 
@@ -154,9 +154,9 @@ def plain(fragment):
 
 
 def branch_bodies(text):
-    """join.html 里各 id="branch-<id>" 的 article 内部 HTML，按方向 id 收集。"""
+    """join.html 里各 id="branch-<id>" 的方向条目（li）内部 HTML，按方向 id 收集。"""
     found = {}
-    for m in re.finditer(r'<article\b[^>]*\bid="branch-([^"]+)"[^>]*>(.*?)</article>', text, re.S):
+    for m in re.finditer(r'<li\b[^>]*\bid="branch-([^"]+)"[^>]*>(.*?)</li>', text, re.S):
         found.setdefault(m.group(1), []).append(m.group(2))
     return found
 
@@ -186,10 +186,10 @@ else:
             errors.append(f"join.html: #branch-{dir_id} 重复出现 {len(blocks)} 次")
             continue
         block = blocks[0]
-        heading = re.search(r"<h3[^>]*>(.*?)</h3>", block, re.S)
+        heading = re.search(r"<b[^>]*>(.*?)</b>", block, re.S)
         heading_text = plain(heading.group(1)) if heading else ""
         if heading_text != name:
-            errors.append(f"join.html: #branch-{dir_id} 的 h3 是 {heading_text!r}，directions.json 里是 {name!r}")
+            errors.append(f"join.html: #branch-{dir_id} 的名称是 {heading_text!r}，directions.json 里是 {name!r}")
         if not re.search(r"--topic\s+" + re.escape(dir_id) + r"(?![\w.-])", plain(block)):
             errors.append(f"join.html: #branch-{dir_id} 里没有 --topic {dir_id}")
     for extra in sorted(set(bodies) - known):
