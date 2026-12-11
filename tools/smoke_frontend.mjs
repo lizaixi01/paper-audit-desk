@@ -937,8 +937,8 @@ async function suiteRoutes() {
   const navState = await evaluate("(() => ({ routeEnter: !!document.querySelector('main .route-enter'), navLinks: Array.from(document.querySelectorAll('nav[aria-label=\"主导航\"] .nav-link')).map(a => a.textContent.trim()), active: (document.querySelector('nav[aria-label=\"主导航\"] a[aria-current=\"page\"]')?.textContent || '').trim(), title: document.title }))()");
   check('路由切换后主内容启用 .route-enter 进入动画（首屏不播见主题套件）',
     navState.routeEnter === true, { routeEnter: navState.routeEnter });
-  check('导航 7 项且顺序为 概览/加入/问题/Lean 命题/论文/贡献榜/我的',
-    navState.navLinks.join('|') === '概览|加入|问题|Lean 命题|论文|贡献榜|我的', navState.navLinks);
+  check('导航 8 项且顺序为 概览/加入/推荐论文/问题/Lean 命题/论文/贡献榜/我的',
+    navState.navLinks.join('|') === '概览|加入|推荐论文|问题|Lean 命题|论文|贡献榜|我的', navState.navLinks);
   check('#/lean 当前导航项高亮且 title 为「Lean 命题 · Paper Audit Desk」',
     navState.active === 'Lean 命题' && navState.title === 'Lean 命题 · Paper Audit Desk',
     { active: navState.active, title: navState.title });
@@ -2107,14 +2107,14 @@ async function suiteMobile() {
         rows);
     }
 
-    // 1024/820 宽度下 6 项导航不撑破页面（820 允许 nav 内部滚动，但实测放得下）。
+    // 1024/820 宽度下 8 项导航不撑破页面（820 允许 nav 内部滚动，但实测放得下）。
     for (const width of [1024, 820]) {
       await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
       await goHash('#/lean', READY_LEAN_PAGE, width + 'px Lean 命题就绪');
       const nav = await evaluate("(() => { const n = document.querySelector('header nav'); return { docOverflow: document.documentElement.scrollWidth - window.innerWidth, navClient: n ? n.clientWidth : 0, navScroll: n ? n.scrollWidth : 0, labels: Array.from(document.querySelectorAll('header nav .nav-link')).map(a => a.textContent.trim()) }; })()");
-      check(width + 'px 宽整页不横向滚动，7 项导航不溢出',
+      check(width + 'px 宽整页不横向滚动，8 项导航不溢出',
         nav.docOverflow <= 1 && nav.navScroll <= nav.navClient + 1
-          && nav.labels.join('|') === '概览|加入|问题|Lean 命题|论文|贡献榜|我的',
+          && nav.labels.join('|') === '概览|加入|推荐论文|问题|Lean 命题|论文|贡献榜|我的',
         nav);
     }
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
