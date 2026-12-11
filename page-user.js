@@ -80,9 +80,9 @@
         '<div class="heat-months" aria-hidden="true">' + months.map(([col, m]) => '<span style="grid-column:' + (col + 1) + '">' + m + '</span>').join('') + '</div>' +
         '<div class="heat-days" aria-hidden="true"><span>周一</span><span></span><span>周三</span><span></span><span>周五</span><span></span><span></span></div>' +
         '<div class="heat-grid" role="img" aria-label="' + D.esc('@' + p.user + ' 过去一年得分热力图，共 ' + fmt(total) + ' 分') + '">' +
-        cells.map(c => '<i class="l' + level(c.v) + '" title="' + D.esc(label(c)) + '"></i>').join('') + '</div>';
+        cells.map(c => '<i class="l' + level(c.v) + '" data-tip="' + D.esc(label(c)) + '"></i>').join('') + '</div>';
       $('heat-title').textContent = '过去一年得 ' + fmt(total) + ' 分';
-      $('heat-note').textContent = '得分 ' + active + ' 天' + (max ? '，单日最高 ' + fmt(max) + ' 分' : '') + ' · 鼠标停在格子上看当天得分';
+      $('heat-note').textContent = '得分 ' + active + ' 天' + (max ? '，单日最高 ' + fmt(max) + ' 分' : '') + ' · 鼠标移到格子上（手机点一下）看当天得分';
       const sc = $('heat-scroll'); sc.scrollLeft = sc.scrollWidth;
       return max;
     };
@@ -122,6 +122,24 @@
         placeholder: '搜索编号或标题', cls: 'now', unit: '篇', empty: '没有匹配的论文。',
       });
     };
+
+    /* 热力图格子的提示：浏览器自带的 title 要停一秒多才出，手机上不出，所以自己画一个，鼠标移上去或点一下就显示 */
+    const tip = document.createElement('div');
+    tip.className = 'heat-tip';
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    const showTip = cell => {
+      if (!cell || !cell.dataset.tip) { tip.hidden = true; return; }
+      tip.textContent = cell.dataset.tip;
+      tip.hidden = false;
+      const r = cell.getBoundingClientRect(), w = tip.offsetWidth;
+      tip.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (r.top - tip.offsetHeight - 6 < 0 ? r.bottom + 6 : r.top - tip.offsetHeight - 6) + 'px';
+    };
+    $('heat').addEventListener('mouseover', e => showTip(e.target.closest('[data-tip]')));
+    $('heat').addEventListener('mouseleave', () => { tip.hidden = true; });
+    $('heat').addEventListener('click', e => showTip(e.target.closest('[data-tip]')));
+    $('heat-scroll').addEventListener('scroll', () => { tip.hidden = true; });
 
     drawPicks();
     drawUser();
