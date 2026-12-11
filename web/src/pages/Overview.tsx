@@ -14,6 +14,7 @@ import ErrorBar from '../components/ErrorBar'
 import MathText from '../components/MathText'
 import PaperLink from '../components/PaperLink'
 import Avatar from '../components/Avatar'
+import AiTodoPanel from '../components/AiTodoPanel'
 
 export default function Overview() {
   const { data, loading, error, retry } = useData(
@@ -240,6 +241,14 @@ export default function Overview() {
           )}
         </Section>
 
+        <Section
+          id="desk-ai"
+          title="审计台 AI 待办"
+          hint={<span>大家交上来、排着等审计台 AI 处理的活 · 点一行看是哪几件</span>}
+          actions={<Link to="/lean" className="link-quiet text-sm">Lean 命题 →</Link>}
+        >
+          <AiTodoPanel ready={!loading} />
+        </Section>
       </div>
     </div>
   )
