@@ -10952,11 +10952,21 @@
    "label": "Corollary 2",
    "original": "With the notation of Proposition 6, let T(u)=T_1(u)+T_2(u) with u∈U_1. Then, we have 8T(u)=2p^n-14+Γ_1(u)-Γ_2(u)+Γ_1(-u)-Γ_2(-u), where Γ_1(u) and Γ_2(u) are defined in (4).",
    "plain": "在 p 为奇素数、n 为正整数、K 为 p^n 元有限域、p^n≡3 mod 4 且 u∈U1 下，T(u)=T1(u)+T2(u) 满足 8T(u)=2p^n-14+Γ1(u)-Γ2(u)+Γ1(-u)-Γ2(-u)。T1、T2 分别统计非零 z 满足论文 (5a)、(5b) 的三个二次特征条件；Γ0、Γ1、Γ2 按 (6) 在 K 上求和。七项自查：u 为存在量词式参数，对域、p、n 全称；没有额外大小边界；u∈U1 按原文保留；全局 p 奇、n 正、p^n≡3 mod 4 已带；定义、负号 -u 以及 Γ1/Γ2 的系数逐项照原文；可取 p=7,n=1,u=0 满足前提；所有除法均为整数除法，且 8T 等式两边在 ℤ 中，不存在 x/0 或自然数减法截断问题。原文的 Proposition 6 排版可能指前一条 proposition；按正文引用关系采用其前置 proposition（number）的定义。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 2045,
+     "verdict": "ok",
+     "note": "对照 2408.17272 v1 第 1045–1060、1133–1136 行 Corollary 2 (coro1) 与 (cond1)/(cond2)/(defofGm)：nhT1、nhT2、nhGamma1、nhGamma2 定义与原文逐项吻合；注意辅助函数 nhGamma0 漏了末尾的 * x，但 claim_2 未使用 nhGamma0。U₁ 非空在 p^n≡3 mod 4 下已隐含 p^n ≥ 7。",
+     "readback": "对任意奇素数 p、正整数 n、阶为 p^n 且满足 p^n ≡ 3 (mod 4) 的有限域 K，以及满足 χ(u+1) = χ(u-1) 的元素 u ∈ K，T(u) = T₁(u) + T₂(u) 满足整数等式 8T(u) = 2p^n - 14 + Γ₁(u) - Γ₂(u) + Γ₁(-u) - Γ₂(-u)。",
+     "at": "2026-12-11T06:10:58Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T06:10:58Z"
   },
   "A1962.claim_3": {
    "id": "A1962.claim_3",
@@ -10966,8 +10976,17 @@
    "label": "Proposition 6",
    "original": "Let p^n≡3 mod 4, p^n≥7 and f_u(x) be the function defined in (2). When u∈U_10∪U_11, the differential spectrum of f_u(x) is given by [ω_0=(p^n-1)T(u), ω_1=(p^n-1)(p^n-2T(u)), ω_2=(p^n-1)T(u)], where T(u) is given in Corollary 2.",
    "plain": "在 p 为奇素数、n 为正整数、K 为 p^n 元有限域、p^n≡3 mod 4、p^n≥7、u∈U10∪U11 下，差分谱恰为所列三项。这里 ω_i 按 Definition 1 对 a=1 的简化定义，即统计使导数方程 f_u(x+1)-f_u(x)=b 恰有 i 个解的 b∈K 的个数；差分谱向量 [ω0,ω1,ω2] 逐分量写成三个等式。七项自查：域、p、n 全称且 u 作为满足集合条件的参数；p^n≥7 为非严格边界；u 属于 U10∪U11；全局 p 奇、n 正、p^n≡3 mod 4 均带；f_u 的两个指数按 (2) 的 d1=(p^n-1)/2-1、d2=p^n-2，T 按 Corollary 2；例如 p=7,n=1 时前提可满足；Nat.card 计数没有除以零，整数公式中 p^n-1、p^n-2T 的非负性来自实际基数，不用默认值替代原公式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 2045,
+     "verdict": "problem",
+     "note": "definitions 严重有误：A1962.lean 第 62–63 行的 nhOmega 固定取差分方向 a = 1，仅对 b ∈ K 计数（nhDelta p n u 1 b = i），总和不超过 p^n；而 2408.17272 v1 第 163 行 Definition 1 对一般非幂函数定义 ω_i = |{(a,b) ∈ F_{p^n}^* × F_{p^n} | δ_F(a,b) = i}|。由于 f_u(x) 非幂函数且不同 a 不等价，右侧 (p^n-1)T(u) 等三项之和为 (p^n-1)p^n，与 nhOmega 差出因子 p^n - 1。",
+     "readback": "",
+     "at": "2026-12-11T06:10:58Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
