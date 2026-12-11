@@ -1267,7 +1267,7 @@ async function suiteLean() {
   const expandFirst = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d) return null; d.querySelector('summary').click(); return { open: d.open }; })()");
   const firstLean = await waitFor('Lean 第一份表单展开', async () => {
     const s = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d || !d.open) return null; const nums = Array.from(d.querySelectorAll('.num')).map(n => (n.textContent || '').trim()); const claims = d.querySelectorAll('ul.space-y-3 > li').length; const h4 = d.querySelector('h4'); const skipped = h4 ? d.querySelectorAll('h4 + ul > li').length : 0; const file = d.querySelector('a[href*=\"/blob/main/lean/Audit/\"]'); const href = file ? file.getAttribute('href') : ''; const marker = '/lean/Audit/'; const i = href.indexOf(marker); const tail = i >= 0 ? href.slice(i + marker.length) : ''; return { claims, skipped, claimIds: Array.from(d.querySelectorAll('ul.space-y-3 > li')).map(li => (li.querySelector('.num')?.textContent || '').trim()).filter(Boolean), h4: h4 ? (h4.textContent || '').trim() : '', file: href, fileId: tail.endsWith('.lean') ? tail.slice(0, -5) : tail, label: nums[0] || '', paper: nums[1] || '' }; })()");
-    return s && s.claims > 0 ? s : null;
+    return s && (s.claims > 0 || s.skipped > 0) ? s : null;
   }, 8000);
   // 行内三处链接：行首编号 → 这份形式化的 GitHub issue；论文号与标题 → arXiv 原文（新标签页）。
   // .num 顺序仍是 编号 / 论文号 / 版本，所以用前两个 .num 定位行首编号与论文号。
@@ -1327,9 +1327,13 @@ async function suiteLean() {
     !!titleClick && titleClick.before === true && titleClick.after === true
       && titleClick.toggles === 0 && titleClick.route === '#/lean',
     titleClick);
-  check('展开 Lean 第一份表单出现 claims 与「跳过的结论」',
-    !!expandFirst && firstLean.claims >= 1 && firstLean.skipped === 1 && firstLean.h4.includes('跳过的结论'),
-    firstLean);
+  // 第一份表单是「issue 最大的那一份」，它的 claims / skipped 条数随机器人提交变化，
+  // 断言必须按 data 现算，不能写死「一定有 1 条跳过的结论」。
+  check('展开 Lean 第一份表单的 claims / 跳过条数与 data 一致',
+    !!expandFirst && firstLean.claims === expected.leanFirstClaims
+      && firstLean.skipped === expected.leanFirstSkipped
+      && (expected.leanFirstSkipped > 0 ? firstLean.h4.includes('跳过的结论') : firstLean.h4 === ''),
+    { claims: firstLean && firstLean.claims, expectedClaims: expected.leanFirstClaims, skipped: firstLean && firstLean.skipped, expectedSkipped: expected.leanFirstSkipped, h4: firstLean && firstLean.h4 });
   // 编号、论文、Lean 文件、展开后的 claims 必须指向同一份形式化；只对文件链接做断言时，
   // 行首编号被换成 issue 号（#2241）这种错位就漏过去了。
   check('Lean 行首编号 = 该行论文 = Lean 文件 = claims 前缀（四者同一份形式化）',
@@ -1337,8 +1341,9 @@ async function suiteLean() {
       && firstLean.paper === expected.leanFirstPaper
       && firstLean.fileId === expected.leanFirstId
       && firstLean.file === 'https://github.com/lizaixi01/paper-audit-desk/blob/main/lean/Audit/' + expected.leanFirstId + '.lean'
-      && firstLean.claimIds.length > 0
-      && firstLean.claimIds.every((id) => id.indexOf(expected.leanFirstId + '.') === 0),
+      && (expected.leanFirstAllSkipped
+        ? firstLean.claimIds.length === 0
+        : firstLean.claimIds.length > 0 && firstLean.claimIds.every((id) => id.indexOf(expected.leanFirstId + '.') === 0)),
     { label: firstLean && firstLean.label, expectedId: expected.leanFirstId, paper: firstLean && firstLean.paper, expectedPaper: expected.leanFirstPaper, fileId: firstLean && firstLean.fileId, claimIds: firstLean && firstLean.claimIds.slice(0, 3) });
 
   // 合并 main 的数据后 A1633 会同时命中 A1633 / A1633s3 / A1633s12 / A1633s19，
@@ -1736,9 +1741,10 @@ async function suiteUser() {
   check('得分天数 Readout 与 activity 里有分的天数一致',
     selected.readouts[2] && selected.readouts[2].value === String(expected.userDaysScored),
     { actual: selected.readouts[2] && selected.readouts[2].value, expected: expected.userDaysScored });
+  const heat = heatNow();
   check('单日最高 Readout 与热力图窗口最高分一致',
-    selected.readouts[3] && selected.readouts[3].value === String(expected.userHeatMaxText),
-    { actual: selected.readouts[3] && selected.readouts[3].value, expected: expected.userHeatMaxText });
+    selected.readouts[3] && selected.readouts[3].value === String(heat.maxText),
+    { actual: selected.readouts[3] && selected.readouts[3].value, expected: heat.maxText });
   check('个人资料下有「得分构成」行，条数与 lean_credits 明细一致',
     expected.userPartCount > 0
       ? selected.partsLine.startsWith('得分构成：')
@@ -1747,14 +1753,14 @@ async function suiteUser() {
     { line: selected.partsLine.slice(0, 200), expectedParts: expected.userPartCount });
 
   check('热力图是 53 周窗口的格子（≥ 360 格）',
-    selected.heat !== null && selected.heat.cells === expected.heatCells && selected.heat.cells >= 360,
-    { cells: selected.heat && selected.heat.cells, expected: expected.heatCells });
+    selected.heat !== null && selected.heat.cells === heat.cells && selected.heat.cells >= 360,
+    { cells: selected.heat && selected.heat.cells, expected: heat.cells });
   check('热力图每格 data-level 都在 0–4',
     selected.heat.levels.length === selected.heat.cells && selected.heat.levels.every(l => l >= 0 && l <= 4),
     { bad: selected.heat.levels.filter(l => !(l >= 0 && l <= 4)).slice(0, 5) });
   check('热力图最后一格是北京时间今天，data-points 与当天得分一致',
-    selected.heat.lastDate === expected.today && selected.heat.lastPoints === expected.todayPoints,
-    { lastDate: selected.heat.lastDate, expectedToday: expected.today, points: selected.heat.lastPoints, expectedPoints: expected.todayPoints });
+    selected.heat.lastDate === heat.today && selected.heat.lastPoints === heat.points,
+    { lastDate: selected.heat.lastDate, expectedToday: heat.today, points: selected.heat.lastPoints, expectedPoints: heat.points });
   check('热力图默认滚到最右（本周）：scrollLeft 等于可滚动范围',
     !!selected.scroller
       && selected.scroller.scrollLeft >= Math.max(0, selected.scroller.scrollWidth - selected.scroller.clientWidth - 1),
@@ -1763,7 +1769,7 @@ async function suiteUser() {
     selected.heat.aria.includes('@' + expected.userName) && selected.heat.aria.includes('过去一年得分热力图'),
     selected.heat.aria);
   check('热力图 Section hint 显示过去一年总分',
-    selected.heatHeader.includes('过去一年得') && selected.heatHeader.includes(String(expected.userHeatTotalText)),
+    selected.heatHeader.includes('过去一年得') && selected.heatHeader.includes(String(heat.totalText)),
     selected.heatHeader);
 
   // 选人时页面还在平滑滚动（scrollIntoView smooth）；滚动会触发 Heatmap 的 hideTip，
@@ -2282,6 +2288,7 @@ function buildExpected() {
       paper: String(form.paper || ''),
       title: titles[form.paper] || '',
       allSkipped: isTrue(form.all_skipped),
+      skipped: (form.skipped || []).length,
       claims: list.map(c => ({ id: String(c.id), label: String(c.label || ''), status: String(c.status) })),
     };
   });
@@ -2340,8 +2347,41 @@ function buildExpected() {
     leanFirstId: leanFirst.id,
     leanFirstIssue: leanFirst.issue,
     leanFirstPaper: leanFirst.paper,
+    leanFirstClaims: leanFirst.allSkipped ? 0 : leanFirst.claims.length,
+    leanFirstSkipped: leanFirst.skipped || 0,
+    leanFirstAllSkipped: !!leanFirst.allSkipped,
     leanSearch,
     leanFamily,
+  };
+}
+
+/**
+ * 用户页热力图窗口在跨北京时间零点时会变：cells 多一格、最后一格换日、窗口最高分也可能变。
+ * expected 是启动时算的；断言前用当前时间 + 同一份 data 重算，避免跑在午夜前后假红。
+ */
+function heatNow() {
+  const activity = readData('activity');
+  const days = (activity.users || {})[expected.userName] || {};
+  const fmt = v => String(Math.round(v * 100) / 100);
+  const now = Date.now();
+  const t = new Date(now + 8 * 3_600_000);
+  const today = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+  const dow = (new Date(today).getUTCDay() + 6) % 7;
+  const start = today - (dow + 52 * 7) * 86_400_000;
+  const ymd = ms => new Date(ms).toISOString().slice(0, 10);
+  let total = 0;
+  let max = 0;
+  for (let d = start; d <= today; d += 86_400_000) {
+    const v = Number(days[ymd(d)] || 0);
+    total += v;
+    if (v > max) max = v;
+  }
+  return {
+    cells: dow + 52 * 7 + 1,
+    today: ymd(today),
+    points: Number(days[ymd(today)] || 0),
+    totalText: fmt(total),
+    maxText: fmt(max),
   };
 }
 
