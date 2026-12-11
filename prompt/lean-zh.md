@@ -58,5 +58,6 @@ def claim_1 : Prop := …
 ## 之后
 
 - 另一个人用 `review A<编号>` 按清单审核。审核通过的命题会冻结，之后任何人都可以交 `prove` 或 `refute`。
+- 先审再交：自己等审核的形式化不能超过 3 份 + 你审过的份数（有别人的可审时），到上限时新的形式化会被拒收。交之前先 `python3 desk.py todo`，审一份第 ① 类。
 - 想做 **Lean 交叉复核**：自己独立再形式化一遍，不看别人的 Lean 文件。然后交 `equiv A<n>.claim_k A<m>.claim_j`，证明两版等价。
 - 想证伪一条冻结的命题：交 `refute A<n>.claim_k`，正文里写 `theorem solution : ¬ Audit.A<n>.claim_k := …`。

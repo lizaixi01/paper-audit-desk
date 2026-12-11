@@ -112,7 +112,7 @@ class Flow(unittest.TestCase):
         rows = lean_desk.credits(s, lambda p: 3)
         got = sorted((r['user'], r['kind'], r['points']) for r in rows)
         # 确认一个问题 30 × 赏金：证伪者 20、独立第二版作者 10
-        self.assertEqual(got, [('alice', 'formalise', 5), ('bob', 'refute', 60), ('carol', 'review', 2),
+        self.assertEqual(got, [('alice', 'formalise', 5), ('bob', 'refute', 60), ('carol', 'review', 4),
                                ('erin', 'second', 30), ('frank', 'equiv', 2)])
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
         self.assertEqual((board['bob']['lean_points'], board['erin']['lean_points']), (20, 10))  # 测试数据里没有引用数，赏金 ×1
@@ -122,6 +122,24 @@ class Flow(unittest.TestCase):
         self.assertIn(('bob', 'refute_misprint', 6), got)
         self.assertIn(('erin', 'second_misprint', 3), got)
 
+    def test_too_many_waiting_forms_must_review_first(self):
+        # alice 交满 REVIEW_FREE 份都没人审；有 bob 的可审时第 4 份被拒，审一份后又能交
+        self.act('formalise 2501.00009', FORM, 'bob', 1)
+        for i in range(ci.REVIEW_FREE):
+            self.assertIn('编号', self.act(f'formalise 2501.0000{i + 1}', FORM, 'alice', 10 + i))
+        msg = self.act('formalise 2501.00005', FORM, 'alice', 20)
+        self.assertIn('先审一份别人的形式化', msg)
+        self.assertNotIn('A20', lean_desk.state()['forms'])
+        self.act('review A1', review_body(claim_1={'verdict': 'ok', 'checklist': OK}, claim_2={'verdict': 'ok', 'checklist': OK}), 'alice', 21)
+        self.assertIn('编号 **A22**', self.act('formalise 2501.00005', FORM, 'alice', 22))
+        # 给别人已证伪的命题写独立第二版不受限制
+        self.act('refute A1.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'carol', 23)
+        self.assertIn('编号 **A24**', self.act('formalise 2501.00009', FORM, 'alice', 24))
+
+    def test_nobody_else_to_review_means_no_limit(self):
+        for i in range(ci.REVIEW_FREE + 2):
+            self.assertIn('编号', self.act(f'formalise 2501.0000{i + 1}', FORM, 'alice', 10 + i))
+
     def test_review_that_passed_a_retired_claim_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='retired', equiv=[],
@@ -130,7 +148,7 @@ class Flow(unittest.TestCase):
                                reviews=[dict(user='r', issue=5, verdict='ok'), dict(user='q', issue=7, verdict='ok')],
                                reports=[], result=dict(user='p', issue=8))})
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
-        self.assertEqual(got, [('a', 'formalise', 5), ('m', 'correct', 5), ('p', 'prove', 3), ('q', 'review', 2)])
+        self.assertEqual(got, [('a', 'formalise', 5), ('m', 'correct', 5), ('p', 'prove', 3), ('q', 'review', 4)])
 
     def all_skip(self, user, number, paper='2501.00001'):
         body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [

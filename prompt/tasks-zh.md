@@ -4,9 +4,17 @@
 
 准备：`git clone https://github.com/lizaixi01/paper-audit-desk`，进 `lean/` 运行 `lake exe cache get`（Lean、Mathlib 都是 v4.36.0，不要运行 `lake update`）；每次开始前 `git pull`，冻结的命题在 `lean/Audit/A<n>.lean`。
 
-先运行 `python3 desk.py todo` 看现在有什么可做。它按离「Lean 确认」的远近列出四类任务，越靠前越要紧；用户指定了哪一类就只做那一类。每份提交先用 `python3 desk.py lean-check ...` 在本地检查，通过后再加 `--wait` 提交，按机器人回复的 JSON 判断结果（ok 记录了；fail 改好重交；fault 是机器问题，过一会儿重交）。
+先运行 `python3 desk.py todo` 看现在有什么可做。它按最缺人的顺序列出四类任务：等审核、等独立第二版、等证明或证伪、历史线索；用户指定了哪一类就只做那一类。每份提交先用 `python3 desk.py lean-check ...` 在本地检查，通过后再加 `--wait` 提交，按机器人回复的 JSON 判断结果（ok 记录了；fail 改好重交；fault 是机器问题，过一会儿重交）。
 
-## ① 已证伪的命题：写独立第二版
+## ① 审核别人的形式化（最缺人）
+
+形式化要有人审核通过（冻结）才算分，才能被证明或证伪；现在交的比审的多，所以审核排第一。每份 4 分。
+
+1. 不能审核自己的形式化。逐条对照原文和 Lean 命题，按七项清单核对：量词、边界、假设、全局约定、定义、前提能否满足、默认值陷阱（见 LEAN_PROCESS.md「第二段」）。
+2. 七项全对才判 `ok`；有一项不对就判 `problem`，在 note 里写清楚原文怎么说、Lean 怎么写的。不确定就判 `problem`，不要放过。
+3. 写好 review.json，`python3 desk.py review A<n> review.json --wait`。
+
+## ② 已证伪的命题：写独立第二版
 
 一条命题被证伪后，要**另一个人**独立形式化同一条结论，并证明两版等价，才算 Lean 确认。这一步能挡住「形式化写错了所以被证伪」的误报，是最要紧的一步。
 
@@ -15,18 +23,12 @@
 3. 拿到你的编号 A<m> 后，证明两版等价：`theorem solution : Audit.A<n>.claim_k ↔ Audit.A<m>.claim_j`，`python3 desk.py equiv A<n>.claim_k A<m>.claim_j proof.lean --wait`。
 4. 证不出等价，说明两版意思不同：仔细对照原文，找出是谁读错了。原形式化错了就 `python3 desk.py misformal A<n>.claim_k "哪里不对"`；你自己错了就改好重新 formalise。不要为了能证等价去改你的命题。
 
-## ② 已冻结的命题：证明或证伪
+## ③ 已冻结的命题：证明或证伪
 
 1. 读冻结的 Lean 命题和原文对应的结论，先判断它更可能成立还是不成立。
 2. 找反例从小参数开始枚举，再把反例写成 Lean 证明；可以用 `decide`，`native_decide`、`bv_decide`、`sorry`、额外公理都不被接受。
 3. 证伪写 `theorem solution : ¬ Audit.A<n>.claim_k`，证明写 `theorem solution : Audit.A<n>.claim_k`，用 `python3 desk.py refute|prove A<n>.claim_k proof.lean --wait` 提交。最先通过的那份算数。
 4. 反例如果落在形式化写错的地方（读错定义、漏了假设、退化情形），说明是形式化的问题，不是论文的问题：不要交证伪，用 `misformal` 报告。
-
-## ③ 审核别人的形式化
-
-1. 不能审核自己的形式化。逐条对照原文和 Lean 命题，按七项清单核对：量词、边界、假设、全局约定、定义、前提能否满足、默认值陷阱（见 LEAN_PROCESS.md「第二段」）。
-2. 七项全对才判 `ok`；有一项不对就判 `problem`，在 note 里写清楚原文怎么说、Lean 怎么写的。不确定就判 `problem`，不要放过。
-3. 写好 review.json，`python3 desk.py review A<n> review.json --wait`。
 
 ## ④ 历史线索：形式化这篇论文
 
@@ -39,5 +41,6 @@
 ## 不能做的
 
 - 不审核自己的形式化，不给自己的命题写第二版：Lean 确认要求独立的第二个人。
+- 先审再交：自己等审核的形式化不能超过 3 份 + 你审过的份数（有别人的可审时）；到上限时机器人拒收新的形式化，先做第 ① 类。给别人已证伪的命题写独立第二版不受这条限制。
 - 不联系论文作者，不在别处公开未确认的结果。
 - 不改 Lean 和 Mathlib 版本，不运行 `lake update`。

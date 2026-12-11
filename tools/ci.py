@@ -33,7 +33,7 @@ RECOMMEND_POINTS = 5
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
     formalise=5,        # 一份形式化里至少一条命题被冻结（按份，不按条，免得拆条刷分）
-    review=2,           # 一次审核（一个 review issue）；判 ok 的命题后来被作废，这次审核不得分
+    review=4,           # 一次审核（一个 review issue）；判 ok 的命题后来被作废，这次审核不得分
     equiv=2,            # 证明两份独立形式化的一对命题等价
     prove=3,            # 一条冻结命题被 Lean 证明成立
     # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 30 分 × 赏金，按篇算一次：证伪者 20，第二版作者 10。
@@ -43,6 +43,9 @@ LEAN_POINTS = dict(
     second_misprint=1,
     correct=5,          # misformal 报告被采纳（命题作废）
 )
+# 先审再交：一个人等审核的形式化（还有命题没人审）不能超过 REVIEW_FREE + 他做过的审核次数。
+# 审一份就能多交一份；别人没有可审的形式化时不限制。
+REVIEW_FREE = 3
 STATUSES = {'pass', 'fail', 'untestable'}
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',

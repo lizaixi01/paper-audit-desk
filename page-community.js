@@ -76,6 +76,7 @@
 
     /* 一起来做 */
     const HELPS = [
+      ['审核形式化（最缺人）', '形式化要有人审核通过才算分、才能被证明或证伪，现在交的比审的多得多。把审核 prompt 交给 AI，按七项清单逐条对照原文，每份 4 分。自己等审核的形式化超过 3 份 + 审过的份数时，新的形式化会被拒收。', 'join.html#task-review', '去审核', false],
       ['形式化论文', '选一个方向领一篇，把 Lean 提示词交给任何 AI，让它把论文的结论忠实写成 Lean 命题并提交。赏金榜上的知名论文分数翻倍。', 'join.html', '去加入', false],
       ['Lean 形式化', '把论文的结论写成 Lean 命题（不写证明），开 formalise <arXiv 编号> 的 issue；或审核别人的形式化、证明两份形式化等价。证伪被确认 20 分 × 赏金，给它写独立第二版 10 分 × 赏金。', 'prompt/lean-zh.md', '看 Lean 提示词', true],
       ['推荐论文', '把还没人审过的数学、理论计算机论文加进待领池：开一个标题为 add <arXiv 编号> 的 issue，机器人自动查重登记。推荐的论文被两人一致判为实质性问题，推荐人 +5 分。', D.addURL(), '推荐一篇', true],
@@ -84,7 +85,7 @@
       ['服务器与稳定性', '缺能长时间跑 Lean 的机器（32 GB 内存以上），也缺人帮忙盯 GitHub Actions、Pages 和机器人故障。', D.helpURL('[帮忙] 服务器与稳定性', '我能提供 / 我能帮忙：\n\n'), '我能帮忙', true],
       ['宣传推广', '把审计台分享给数学、计算机方向的同学和老师；写介绍、做视频、在群里拉人都算。', D.helpURL('[帮忙] 宣传推广', '我打算在哪里、怎么宣传：\n\n'), '报名', true],
     ];
-    $('helps').innerHTML = HELPS.map(([t, text, href, btn, ext]) => '<article class="help"><h3>' + D.esc(t) + '</h3><p>' + D.esc(text) + '</p><a class="btn' + (t === '推荐论文' ? ' primary' : '') + '" href="' + D.esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + D.esc(btn) + '</a></article>').join('');
+    $('helps').innerHTML = HELPS.map(([t, text, href, btn, ext]) => '<article class="help"><h3>' + D.esc(t) + '</h3><p>' + D.esc(text) + '</p><a class="btn' + (t === '审核形式化（最缺人）' ? ' primary' : '') + '" href="' + D.esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + D.esc(btn) + '</a></article>').join('');
 
     D.tex(document.body);
   });

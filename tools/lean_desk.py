@@ -129,10 +129,33 @@ def goal_of(kind, groups):
     return (f'¬ Audit.{c}' if kind == 'refute' else f'Audit.{c}'), [c]
 
 
+def review_gate(user, s, paper=''):
+    """先审再交（ci.REVIEW_FREE）：等审核的形式化太多、又有别人的可审时，拒收新的形式化。返回问题或 None。
+    给别人已证伪的命题写独立第二版不受限制（那是离 Lean 确认最近的一步）。"""
+    me = (user or '').lower()
+    if paper and any(c.get('paper') == paper and c.get('status') == 'refuted' and c.get('user', '').lower() != me
+                     for c in s['claims'].values()):
+        return None
+    waiting, reviewable, reviews = set(), set(), set()
+    for c in s['claims'].values():
+        mine = c.get('user', '').lower() == me
+        if c.get('status') == 'pending':
+            (waiting if mine else reviewable).add(c['form'])
+        for r in c.get('reviews') or []:
+            if r.get('user', '').lower() == me:
+                reviews.add(r.get('issue'))
+    allowed = ci.REVIEW_FREE + len(reviews)
+    if reviewable and len(waiting) >= allowed:
+        return (f'你有 {len(waiting)} 份形式化在等审核，已经到上限 {allowed} 份（{ci.REVIEW_FREE} 份 + 你做过的 {len(reviews)} 次审核）。'
+                f'先审一份别人的形式化再交：python3 desk.py todo 第 ① 类，python3 desk.py review A<n> review.json。'
+                f'审一份就能多交一份，审核每份 {ci.LEAN_POINTS["review"]} 分。')
+    return None
+
+
 def precheck(kind, groups, user, s):
     """按当前状态判断这份提交能不能收（检查前、记录前各做一次：两次之间别人可能先交了）。返回问题或 None。"""
     if kind == 'formalise':
-        return None
+        return review_gate(user, s, groups[0])
     goal, ids = goal_of(kind, groups)
     for i in ids:
         if i not in s['claims']:

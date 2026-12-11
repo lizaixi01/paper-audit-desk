@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html"]
-VERSION = "31"
+VERSION = "33"
 errors, warns = [], []
 
 
