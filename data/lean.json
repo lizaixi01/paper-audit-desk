@@ -10947,11 +10947,21 @@
    "label": "Theorem 1.1, k=2, PDF p. 2, prior cases",
    "original": "For even n, N_(k,c,2)(n) is zero; for odd n the displayed character-sum expression gives the count.",
    "plain": "复核 n=3,4,5,6,7,10 上的全部余数 c，含三个偶模数及三个奇素数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2170,
+     "verdict": "ok",
+     "note": "依据当前 paper.pdf：第1页标明 arXiv:2109.12782v1，27 Sep 2021；第2页给出异常单位、计数函数的定义及 Theorem 1.1，第8页式(3.7)提供同一素数局部公式的交叉核对。readback 已先由原文和 review-source.lean 独立写入，再对照题给 plain。quantifiers/bounds：Fin 6 恰好覆盖六项列表，每次 List.range p 恰好覆盖全部标准余数，符合 plain 所要求的有限实例复核；本次 ok 仅针对该 pending 的有限范围，不表示已形式化所有 n、k 的 Theorem 1.1。hypotheses：k 固定为2，所有模数均为正；4、6、10 使用偶数结论，3、5、7 是奇素数，故奇数分支可直接采用素数局部因子。definitions/conventions：两个 gcd 条件恰为第2页的异常单位；整数差取绝对值不改变 gcd，双重枚举按有序对计数并允许 x=y，符合 (Z_n**)²；整数取模处理负字符参数，零字符值为0，非零平方余数判别在这三个奇素数上正是 Legendre 符号。as_printed：把第2页印刷公式直接代入 k=2、n=p，外部符号为1且幂因子为 p^(2−1−2)=p^(−1)，Lean 以 pA 等于括号内容清除该分母。第一重和 i=0 项为 4−p·Σ_{0≤j≤2,p|(j−c)} C(2,j)，因 p≥3 且 0≤c<p，此和为代码中带越界零值的 C(2,c)；i=1 项为 χp(−1)p(1−p·[c=0])。第二重和只有 i=0，恰为 2χp(−1)p(χp(−c)+χp(1−c))；印刷版 p∤(j−c) 限制由零点字符值0等价实现。两重和前的减号、二项式系数及常数均与印刷版一致，没有修订笔误。satisfiable：没有矛盾前提或把待证公式作为假设；例如 p=3 时异常单位只有2，c=2 时有且仅有有序对(2,2)，两侧 pA 与括号均为3。junk_values：Fin 6 保证列表默认取值不可达，所有 p>0 排除零模数，factorial 0=1 且 choose 的越界分支先返回0，相关分母非零；Legendre 的非素数延拓不会在奇数分支被使用。",
+     "readback": "对列表 [3,4,5,6,7,10] 的六个合法下标逐一取模数 p，并遍历整数代表 c=0,…,p−1。先选出 0,…,p−1 中同时满足 gcd(u,p)=1 和 gcd(|1−u|,p)=1 的元素，再按有序对 (x,y) 计数满足 (x²+y²) mod p=c 的对数 A。若 p 为偶数，要求 A=0；否则令 ε 为 −1 关于 p 的二次特征，要求 pA=(2−p)²−(4−p·C(2,c))−εp(1−p·[c=0])−2εp(χp(−c)+χp(1−c))。这里 C(2,c) 在 c>2 时为零；χp 在零余数上为零，在非零平方余数上为一，其余为负一。该命题只涉及列出的六个模数，奇数分支实际只涉及 3、5、7。",
+     "at": "2026-12-11T07:51:30Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:51:30Z"
   },
   "A1814.claim_1": {
    "id": "A1814.claim_1",
