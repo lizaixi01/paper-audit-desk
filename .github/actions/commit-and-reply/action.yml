@@ -21,7 +21,7 @@ runs:
         for i in 1 2 3 4 5 6 7 8; do
           git fetch -q origin main && git reset -q --hard origin/main
           rm -f comment.md comment.quiet
-          $CMD
+          bash -c "$CMD"   # 整条交给 bash：run 里可以写 a && b（直接 $CMD 会把 && 当成参数）
           # data/ 是状态；lean/Audit、lean/Sub 是 Lean 流程记录下来的形式化和证明
           git add -A data lean/Audit lean/Sub
           git diff --cached --quiet && break
