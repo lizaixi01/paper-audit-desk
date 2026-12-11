@@ -167,7 +167,7 @@ def check(path):
     return ok
 
 
-CLAIM = re.compile(r'^A\d+\.claim_\d+$')
+CLAIM = re.compile(r'^A\d+(?:s\d+)?\.claim_\d+$')
 FORM = re.compile(r'^A\d+$')
 BOT = 'github-actions[bot]'
 RESULT = re.compile(r'<!-- desk-result (\{.*?\}) -->', re.S)

@@ -17,7 +17,7 @@
   推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
 所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
 import ast, json, os, re, subprocess, sys, time, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +74,21 @@ def say(text, quiet=False):
 
 def now():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def later(days):
+    return (datetime.now(timezone.utc) + timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def published(c, claims):
+    """这条 Lean 确认的问题能不能进展示厅：维护者 /checked 过；或者通过了自动关卡（AI 定性、核对版本、重算反例）、
+    公示期满，并且公示期间没人开 misformal（开了就暂停，等维护者处理）。"""
+    if not lean_confirmed(c, claims) or any(r.get('status') == 'open' for r in c.get('reports', [])):
+        return False
+    if c.get('checked'):
+        return True
+    j = c.get('judge') or {}
+    return bool(j.get('passed') and j.get('publish_at') and j['publish_at'] <= now())
 
 
 def issue():
@@ -232,13 +247,15 @@ def lean_status(lead, claims):
     names = sorted(c['id'] for c in mine)
     proved = any(c['status'] == 'proved' for c in mine)
     refuted = any(c['status'] == 'refuted' for c in mine)
-    done = [c for c in mine if lean_confirmed(c, claims) and c.get('checked')]
+    done = [c for c in mine if published(c, claims)]
     if proved and refuted:
         return dict(status='formalisations_disagree', names=names)
     if done:
         c = done[0]
-        return dict(status='lean_confirmed', names=names, detail=c.get('plain') or c.get('original', ''),
-                    checks=dict(lean=True, python=False, version=True, human=False, author=False), at=c['checked'].get('at'))
+        j = c.get('judge') or {}
+        return dict(status='lean_confirmed', names=names, detail=j.get('fact') or c.get('plain') or c.get('original', ''),
+                    checks=dict(lean=True, python=bool((j.get('recompute') or {}).get('ok')), version=True, human=False, author=False),
+                    at=(c.get('checked') or {}).get('at') or j.get('publish_at'))
     return dict(status='claim_holds' if proved else 'in_progress', names=names)
 
 

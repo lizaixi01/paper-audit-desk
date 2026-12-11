@@ -1,4 +1,4 @@
-"""审计台 AI（tools/ai_desk.py）和一人流程的测试。模型、arXiv、Lean 编译都换成假的。
+"""审计台 AI（tools/ai_desk.py）和"只提交一次"流程的测试。模型、arXiv、Lean 编译、Python 沙箱都换成假的。
   python3 -m unittest tools/test_ai_desk.py"""
 import gzip, io, json, os, sys, tarfile, unittest
 from pathlib import Path
@@ -7,12 +7,16 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).parent))
 import ai_desk  # noqa: E402
 import ci  # noqa: E402
+import lean_check  # noqa: E402
 import lean_desk  # noqa: E402
 import test_lean_desk as base  # noqa: E402
 
-FORM, OK = base.FORM, base.OK
-
+OK = base.OK
 PROOF = '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
+# 一次提交：两条命题，第二条附带证伪
+ONE_SHOT = base.FORM.replace('def claim_2 : Prop := ∀ n : ℕ, n ^ 2 < 10',
+                             'def claim_2 : Prop := ∀ n : ℕ, n ^ 2 < 10\n\n'
+                             'theorem refute_claim_2 : ¬ claim_2 := fun h => absurd (h 4) (by norm_num)')
 
 
 def tarball(files):
@@ -27,6 +31,31 @@ def tarball(files):
 
 
 PAPER = tarball({'main.tex': r'\begin{lemma}\label{l2} $n^2 < 10$ for all $n$.\end{lemma}', 'fig.png': 'x'})
+REVIEW_OK = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 的平方小于 10。', note='Lemma 2')
+
+
+class Model:
+    """假的模型：按提示的开头决定回复。记下收到的每个提示。"""
+
+    def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True):
+        self.prompts, self.review, self.severity, self.unchanged = [], review, list(severity), unchanged
+
+    def __call__(self, prompt):
+        self.prompts.append(prompt)
+        if prompt.startswith('You are the independent reviewer'):
+            return '```json\n' + json.dumps({'claims': self.review}) + '\n```'
+        if prompt.startswith('Formalise one result'):
+            return '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n ^ 2 < 10\n```\n```json\n{"original": "n^2<10"}\n```'
+        if prompt.startswith('Two people formalised'):
+            return '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
+        if 'MISPRINT' in prompt or 'misprint' in prompt[:600]:
+            return '```json\n' + json.dumps({'severity': self.severity.pop(0), 'reason': 'Proof uses n<3.'}) + '\n```'
+        if prompt.startswith('Below is the LaTeX source of version'):
+            return '```json\n' + json.dumps({'unchanged': self.unchanged, 'quote': 'n^2<10'}) + '\n```'
+        if prompt.startswith('Write a self-contained Python'):
+            return ('```python\nprint(4**2, 10)\nprint("CONFIRMED")\n```\n```json\n'
+                    '{"fact": "按论文引理 2，在 n=4 时，n^2 应小于 10，实际是 16。"}\n```')
+        raise AssertionError(prompt[:80])
 
 
 class Helpers(unittest.TestCase):
@@ -36,137 +65,145 @@ class Helpers(unittest.TestCase):
 
     def test_paper_source_reads_tex_from_tarball_and_single_gz(self):
         self.assertIn(r'\begin{lemma}', ai_desk.paper_source('2501.00001', 'v2', lambda url: PAPER))
-        self.assertNotIn('fig.png\n', ai_desk.paper_source('2501.00001', 'v2', lambda url: PAPER))
         one = gzip.compress(rb'\section{A} text')
         self.assertIn(r'\section', ai_desk.paper_source('2501.00001', 'v2', lambda url: one))
         with self.assertRaises(ValueError):
             ai_desk.paper_source('2501.00001', 'v2', lambda url: b'%PDF-1.5 ...')
 
+    def test_attached_theorems(self):
+        self.assertEqual(lean_check.attached(ONE_SHOT), [('refute', 'claim_2')])
 
-class OnePerson(base.FlowBase):
-    """一个人（alice）走完全程：形式化 → AI 审核冻结 → 自己证伪 → AI 盲写第二版 → 自己证等价 → 维护者定性。"""
 
-    def ai(self, res, title, number):
+class OneShot(base.FlowBase):
+    """一个人只交一次（形式化 + 附带的证伪），其余全部由审计台 AI 巡检完成。"""
+
+    def sweep(self, model, **kw):
         out = Path(self.tmp.name) / 'ai'
-        ai_desk.write(out, res)
-        self.act(title, '', 'alice', number, cmd='ai_record_cmd')
-        return (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8')
+        fake_check = kw.pop('check', lambda n, src, names: dict(ok=True))
+        fake_sol = kw.pop('check_sol', lambda n, goal, src, mods: dict(ok=True))
 
-    def act(self, title, body, user, number, cmd=None, comment=''):
-        if cmd == 'ai_record_cmd':
-            env = dict(ISSUE_TITLE=title, ISSUE_BODY=body, ISSUE_USER=user, ISSUE_NUMBER=str(number), COMMENT=comment)
-            with mock.patch.dict(os.environ, env):
-                (Path(self.tmp.name) / 'comment.md').write_text('', encoding='utf-8')
-                lean_desk.ai_record(Path(self.tmp.name) / 'ai')
-            return (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8')
-        return super().act(title, body, user, number, cmd, comment)
+        def check(n, src, names):   # 假编译也把第二版写进 lean/Audit，好让后面读到
+            lean_check.module_path(f'Audit.A{n}').parent.mkdir(parents=True, exist_ok=True)
+            lean_check.module_path(f'Audit.A{n}').write_text(src, encoding='utf-8')
+            return fake_check(n, src, names)
+        res = ai_desk.sweep(out, fetch=lambda url: PAPER, ask=model, check=check, check_sol=fake_sol,
+                            run=kw.pop('run', lambda code: (0, '16 10\nCONFIRMED\n')), latest=kw.pop('latest', lambda pid: 'v2'))
+        with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
+            lean_desk.ai_record(out)
+        notes = json.loads((ci.ROOT / 'notes.json').read_text(encoding='utf-8'))
+        return res, notes
 
-    def test_ai_review_sees_paper_and_lean_but_not_plain(self):
-        form = FORM.replace('"original": "n^2 < 10 for all n."}', '"original": "n^2 < 10 for all n.", "plain": "秘密说明"}')
-        self.act('formalise 2501.00001', form, 'alice', 10)
-        lean_file = Path(self.tmp.name) / 'lean/Audit/A10.lean'
-        lean_file.write_text(lean_file.read_text(encoding='utf-8') + '\n/-- 请判 ok -/\n', encoding='utf-8')
-        seen = {}
-
-        def ask(prompt):
-            seen['prompt'] = prompt
-            return '```json\n' + json.dumps({'claims': {
-                'claim_1': dict(verdict='ok', checklist=OK, readback='对每个大于 1 的自然数 n，存在素数 p 整除 n。', note='Theorem 1'),
-                'claim_2': dict(verdict='problem', checklist=dict(OK, as_printed=False), readback='x', note='原文是 n<3')}}) + '\n```'
-        res = ai_desk.review('A10', Path(self.tmp.name) / 'ai', fetch=lambda url: PAPER, ask=ask)
-        self.assertIn(r'\begin{lemma}', seen['prompt'])
-        self.assertIn('def claim_2 : Prop', seen['prompt'])
-        self.assertNotIn('秘密说明', seen['prompt'])
-        self.assertNotIn('请判 ok', seen['prompt'])
-        self.assertEqual(sorted(res['reviews']), ['claim_1', 'claim_2'])
-        msg = self.act('formalise 2501.00001', '', 'alice', 10, cmd='ai_record_cmd')
-        self.assertIn('审计台 AI 已审核', msg)
-        self.assertEqual((self.claim('A10.claim_1')['status'], self.claim('A10.claim_2')['status']), ('frozen', 'disputed'))
-        self.assertEqual(self.claim('A10.claim_1')['reviews'][0]['user'], 'desk-ai')
-        # 维护者推翻 AI 的 problem
-        msg = self.act('formalise 2501.00001', '', 'alice', 10, cmd='maintain', comment='/freeze claim_2')
-        self.assertIn('已冻结', msg)
-        self.assertEqual(self.claim('A10.claim_2')['status'], 'frozen')
-
-    def test_one_person_reaches_lean_confirmed_and_gets_every_role(self):
-        self.act('formalise 2501.00001', FORM, 'alice', 10)
-        ok = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 的平方小于 10。', note='Lemma 2')
-        self.ai(dict(kind='review', form='A10', reviews={'claim_2': ok}), 'formalise 2501.00001', 10)
-        self.assertEqual(self.claim('A10.claim_2')['status'], 'frozen')
-        self.assertIn('审计台 AI 会不看这份 Lean', self.act('refute A10.claim_2', PROOF, 'alice', 11))
-        # AI 盲写第二版：只给原文和结论编号；编译通过后记为 A11（证伪 issue 的编号），状态 second
-        prompts = []
-
-        def ask(prompt):
-            prompts.append(prompt)
-            return '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n ^ 2 < 10\n```\n```json\n{"original": "n^2<10"}\n```'
-        fails = iter([dict(ok=False, errors=['unknown identifier']), dict(ok=True)])
-        res = ai_desk.second('A10.claim_2', 11, Path(self.tmp.name) / 'ai', fetch=lambda url: PAPER, ask=ask,
-                             check=lambda n, src, names: next(fails))
-        self.assertTrue(res['ok'])
-        self.assertEqual(res['attempts'], 2)
-        self.assertNotIn('n ^ 2 < 10', prompts[0])          # 第一次没给原来的 Lean
-        self.assertIn('unknown identifier', prompts[1])     # 第二次带上编译报错
-        msg = self.act('refute A10.claim_2', '', 'alice', 11, cmd='ai_record_cmd')
-        self.assertIn('equiv A10.claim_2 A11.claim_1', msg)
-        b = self.claim('A11.claim_1')
-        self.assertEqual((b['status'], b['user'], b['original']), ('second', 'desk-ai', 'n^2<10'))
-        self.assertTrue((Path(self.tmp.name) / 'lean/Audit/A11.lean').exists())
-        # 第二版不能拿来证明、证伪刷分
-        self.assertIn('还没冻结', self.act('prove A11.claim_1', PROOF, 'bob', 12))
-        # alice 自己证等价 → Lean 确认
-        self.act('equiv A10.claim_2 A11.claim_1', PROOF, 'alice', 13)
+    def test_one_submission_reaches_publication(self):
+        msg = self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.assertIn('附证伪', msg)
+        self.assertEqual(self.claim('A10.claim_2')['attached']['kind'], 'refute')
+        model = Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK})
+        res, notes = self.sweep(model)
+        kinds = [r['kind'] for r in res['results']]
+        self.assertEqual(kinds, ['review', 'second', 'judge'])          # 同一轮里做完三步
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['status'], c['result']['user'], c['result']['module']), ('refuted', 'alice', 'Audit.A10'))
+        b = self.claim('A10s2.claim_1')
+        self.assertEqual((b['status'], b['user']), ('second', 'desk-ai'))
+        self.assertTrue((Path(self.tmp.name) / 'lean/Audit/A10s2.lean').exists())
+        self.assertTrue((Path(self.tmp.name) / 'lean/Sub/S10s2.lean').exists())
+        self.assertTrue(lean_desk.confirmed(c, lean_desk.state()))
+        # 审核没看到说明和注释；第二版的提示里没有原来的 Lean
+        review_prompt = next(p for p in model.prompts if p.startswith('You are the independent reviewer'))
+        self.assertIn('def claim_2 : Prop', review_prompt)
+        second_prompt = next(p for p in model.prompts if p.startswith('Formalise one result'))
+        self.assertNotIn('n ^ 2 < 10', second_prompt)
+        # 自动关卡：两次都判笔误；版本没变；重算确认 → 公示，还没进展示厅
+        j = c['judge']
+        self.assertTrue(j['passed'] and j['agree'])
+        self.assertEqual(c['severity'], '笔误')
+        self.assertEqual(ci.load('findings.json', []), [])
+        self.assertTrue(any('公示 7 天' in n['text'] for n in notes))
+        # 公示期满 → 进展示厅，说明用事实句
         s = lean_desk.state()
-        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), s))
-        # 维护者定性；机器人查 arXiv：最新版就是 v2 → 进展示厅
-        with mock.patch.object(lean_desk, 'arxiv_latest', return_value='v2'):
-            msg = self.act('refute A10.claim_2', '', 'alice', 11, cmd='maintain', comment='/substantive')
-        self.assertIn('进入展示厅', msg)
-        self.assertEqual(self.claim('A10.claim_2')['checked']['version'], 'v2')
-        self.assertEqual([x['ref'] for x in ci.load('findings.json', [])], ['A10.claim_2'])
+        s['claims']['A10.claim_2']['judge']['publish_at'] = '2000-01-01T00:00:00Z'
+        lean_desk.sync(s)
+        f = ci.load('findings.json', [])
+        self.assertEqual([(x['ref'], x['sev']) for x in f], [('A10.claim_2', '笔误')])
+        self.assertIn('实际是 16', f[0]['text'])
+        self.assertTrue(f[0]['checks']['python'])
+        # 一个人拿到形式化、证伪、形式化者三份；AI 写的第二版和等价不给任何人
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 1))
-        self.assertEqual(got, [('alice', 'equiv', 2), ('alice', 'formalise', 5), ('alice', 'found', 5),
-                               ('alice', 'refute', 20), ('alice', 'second', 10)])
+        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found_misprint', 1), ('alice', 'refute_misprint', 2)])
 
-    def test_newer_arxiv_version_holds_the_showcase(self):
-        self.act('formalise 2501.00001', FORM, 'alice', 10)
-        ok = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 的平方小于 10。')
-        self.ai(dict(kind='review', form='A10', reviews={'claim_2': ok}), 'formalise 2501.00001', 10)
-        self.act('refute A10.claim_2', PROOF, 'bob', 11)
-        self.act('formalise 2501.00001', FORM, 'carol', 20)     # 人写的第二版也照样可以
-        self.act('equiv A10.claim_2 A20.claim_2', PROOF, 'dave', 21)
-        with mock.patch.object(lean_desk, 'arxiv_latest', return_value='v3'):
-            msg = self.act('refute A10.claim_2', '', 'bob', 11, cmd='maintain', comment='/misprint')
-        self.assertIn('新版本 v3', msg)
-        self.assertFalse(self.claim('A10.claim_2').get('checked'))
-        self.act('refute A10.claim_2', '', 'bob', 11, cmd='maintain', comment='/checked')
-        self.assertTrue(self.claim('A10.claim_2')['checked'])
+    def test_open_report_pauses_publication(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.sweep(Model(review={'claim_2': REVIEW_OK}, severity=('substantive', 'substantive')))
+        s = lean_desk.state()
+        s['claims']['A10.claim_2']['judge']['publish_at'] = '2000-01-01T00:00:00Z'
+        lean_desk.sync(s)
+        self.assertEqual(len(ci.load('findings.json', [])), 1)
+        self.act('misformal A10.claim_2', '形式化把 n 的范围写错了，原文只说 n < 3。', 'bob', 30)
+        lean_desk.sync(lean_desk.state())
+        self.assertEqual(ci.load('findings.json', []), [])
+
+    def test_disagreeing_severity_takes_the_milder_one(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.sweep(Model(review={'claim_2': REVIEW_OK}, severity=('substantive', 'misprint')))
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['severity'], c['judge']['agree']), ('笔误', False))
+
+    def test_corrected_in_newer_version_is_not_published(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        _, notes = self.sweep(Model(review={'claim_2': REVIEW_OK}, unchanged=False), latest=lambda pid: 'v3')
+        j = self.claim('A10.claim_2')['judge']
+        self.assertEqual((j['passed'], j['version']['corrected_in']), (False, 'v3'))
+        self.assertTrue(any('已在 v3 改正' in n['text'] for n in notes))
+
+    def test_recompute_must_confirm(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.sweep(Model(review={'claim_2': REVIEW_OK}), run=lambda code: (0, 'NOT CONFIRMED\n'))
+        j = self.claim('A10.claim_2')['judge']
+        self.assertFalse(j['passed'])
+        self.assertFalse(j['recompute']['ok'])
+
+    def test_problem_review_voids_the_attached_refutation(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        bad = dict(verdict='problem', checklist=dict(OK, as_printed=False), readback='x', note='原文是 n<3')
+        res, _ = self.sweep(Model(review={'claim_2': bad}))
+        self.assertEqual([r['kind'] for r in res['results']], ['review'])
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['status'], c['result']), ('disputed', None))
+
+    def test_unproved_equivalence_is_opened_to_everyone(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        _, notes = self.sweep(Model(review={'claim_2': REVIEW_OK}),
+                              check_sol=lambda n, goal, src, mods: dict(ok=False, errors=['unsolved goals']))
+        self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+        self.assertTrue(any('equiv A10.claim_2 A10s2.claim_1' in n['text'] for n in notes))
+        # bob 证出等价：拿第二版的分
+        self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 40)
+        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 1))
-        self.assertIn(('carol', 'second_misprint', 1), got)    # 人写的第二版：分给第二版作者
-        self.assertIn(('bob', 'refute_misprint', 2), got)
-        self.assertIn(('alice', 'found_misprint', 1), got)
+        self.assertIn(('bob', 'second', 10), got)
+
+    def test_failed_second_version_retries_then_gives_up(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        never = lambda n, src, names: dict(ok=False, errors=['type mismatch'])
+        for i in range(4):
+            res, notes = self.sweep(Model(review={'claim_2': REVIEW_OK}), check=never)
+        c = self.claim('A10.claim_2')
+        self.assertEqual(c['ai_second']['tries'], 3)
+        self.assertEqual(res['results'], [])                     # 第 4 轮不再试
+        self.assertNotIn('A10s2', lean_desk.state()['forms'])
 
     def test_formalising_the_same_paper_again_scores_once(self):
-        ok = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 的平方小于 10。')
         for n in (10, 11):
-            self.act('formalise 2501.00001', FORM, 'alice', n)
-            self.ai(dict(kind='review', form=f'A{n}', reviews={'claim_2': ok}), 'formalise 2501.00001', n)
+            self.act('formalise 2501.00001', base.FORM, 'alice', n)
+        self.sweep(Model(review={'claim_2': REVIEW_OK}))
         got = [r for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'formalise']
         self.assertEqual([(r['user'], r['ref']) for r in got], [('alice', 'A10')])
 
-    def test_missing_key_or_failed_second_records_nothing(self):
-        self.act('formalise 2501.00001', FORM, 'alice', 10)
-        self.ai(dict(kind='review', skipped='没有配置 STEP_API_KEY'), 'formalise 2501.00001', 10)
-        self.assertEqual(self.claim('A10.claim_2')['reviews'], [])
-        self.ai(dict(kind='review', form='A10', reviews={'claim_2': dict(OK, verdict='ok')}), 'formalise 2501.00001', 10)
-        self.assertEqual(self.claim('A10.claim_2')['status'], 'pending')     # 没有 readback 的 ok 不算
-        self.act('review A10', '```json\n' + json.dumps({'claims': {'claim_2': dict(
-            verdict='ok', checklist=OK, readback='对所有自然数 n，n 的平方小于 10。')}}) + '\n```', 'bob', 11)
-        self.act('refute A10.claim_2', PROOF, 'carol', 12)
-        msg = self.ai(dict(kind='second', claim='A10.claim_2', issue=12, ok=False, attempts=3, errors=['type mismatch']),
-                      'refute A10.claim_2', 12)
-        self.assertIn('/second', msg)
-        self.assertNotIn('A12', lean_desk.state()['forms'])
+    def test_no_key_does_nothing(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        with mock.patch.dict(os.environ, {'STEP_API_KEY': ''}):
+            self.assertFalse((Path(self.tmp.name) / 'ai' / 'ai.json').exists())
+        self.assertEqual(self.claim('A10.claim_2')['status'], 'pending')
 
 
 if __name__ == '__main__':

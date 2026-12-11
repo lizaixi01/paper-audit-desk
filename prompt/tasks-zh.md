@@ -10,7 +10,7 @@
 
 一条命题被证伪后，要有一份独立写的第二版，并证明两版等价，才算 Lean 确认。这一步能挡住「形式化写错了所以被证伪」的误报，是最要紧的一步。
 
-**审计台 AI 已经写了第二版的**（`todo` 里列出这一对编号）：直接证明等价，`theorem solution : Audit.A<n>.claim_k ↔ Audit.A<m>.claim_1`，`python3 desk.py equiv A<n>.claim_k A<m>.claim_1 proof.lean --wait`。谁都可以做，包括原形式化者和证伪者。证不出等价，按下面第 4 步对照原文。
+**审计台 AI 已经写了第二版的**（`todo` 里列出这一对编号）：直接证明等价，`theorem solution : Audit.A<n>.claim_k ↔ Audit.A<n>s<k>.claim_1`，`python3 desk.py equiv A<n>.claim_k A<n>s<k>.claim_1 proof.lean --wait`（AI 已经试过没证出）。谁都可以做，包括原形式化者和证伪者。证不出等价，按下面第 4 步对照原文。
 
 **还没有第二版的**（AI 没写成）：自己写，步骤如下。原形式化是你写的，就不能给它写第二版。
 
