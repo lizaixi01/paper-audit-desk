@@ -32,7 +32,7 @@ describe('score rules', () => {
   it('publishes the new public rules with review, second and equivalence at 0', () => {
     expect(SCORE_RULES).toHaveLength(9)
     expect(SCORE_RULES[0]).toMatchObject({ label: '确认问题', points: '25 × 赏金', unit: '篇' })
-    expect(SCORE_RULES.find((r) => r.label === '证明')?.points).toBe('3')
+    expect(SCORE_RULES.find((r) => r.label === '证明')?.points).toBe('8')
     expect(SCORE_RULES.find((r) => r.label === '形式化')?.points).toBe('5（按覆盖率）')
     expect(SCORE_RULES.find((r) => r.label === '笔误')?.points).toBe('3（约十分之一）')
     for (const label of ['审核', '第二版', '等价']) {
@@ -98,16 +98,16 @@ describe('compositionFor', () => {
     expect(comp.estimated).toBe(true)
     expect(comp.parts.map((p) => [p.kind, p.points])).toEqual([
       ['problem', 25],
+      ['prove', 24],
       ['formalise', 10],
-      ['prove', 9],
     ])
-    expect(comp.total).toBe(44)
+    expect(comp.total).toBe(59)
   })
 
   it('shows the leaderboard points as the total in estimate mode', async () => {
     const estimated = compositionFor([], 'alice', { formalise: 2, prove: 3 })
     expect(estimated.estimated).toBe(true)
-    expect(estimated.total).toBe(19) // 折算只作参考
+    expect(estimated.total).toBe(34) // 折算只作参考
     expect(shownTotal(estimated, 38)).toBe(38)
 
     const creditsJson = await load<LeanCredit[]>('lean_credits')

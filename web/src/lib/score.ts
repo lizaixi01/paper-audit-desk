@@ -16,7 +16,7 @@ export interface ScoreKind {
  */
 export const SCORE_KINDS: readonly ScoreKind[] = [
   { kind: 'problem', label: '确认问题', unit: '篇', base: 25 },
-  { kind: 'prove', label: '证明', unit: '条', base: 3 },
+  { kind: 'prove', label: '证明', unit: '条', base: 8 },
   { kind: 'formalise', label: '形式化', unit: '篇', base: 5 },
   { kind: 'problem_misprint', label: '笔误', unit: '篇', base: 3 },
   { kind: 'refute', label: '证伪', unit: '篇', base: 20 },
@@ -39,7 +39,7 @@ export interface ScoreRule {
 
 export const SCORE_RULES: readonly ScoreRule[] = [
   { label: '确认问题', points: '25 × 赏金', unit: '篇' },
-  { label: '证明', points: '3', unit: '条' },
+  { label: '证明', points: '8', unit: '条' },
   { label: '形式化', points: '5（按覆盖率）', unit: '篇' },
   { label: '笔误', points: '3（约十分之一）', unit: '篇' },
   { label: '纠正错误形式化（被采纳）', points: '5', unit: '条' },
@@ -57,7 +57,7 @@ export const BOUNTY_TIERS: readonly { min: number; mult: number }[] = [
 
 /** AI4math 早期内部流水线时期的历史记录：明细留在 lean_credits，只作荣誉记录，不进总分。 */
 export const AI4MATH_NOTE =
-  'AI4math 时期的历史记录按当时 1 分/条计入 early_points，只作荣誉记录；个别人的证明条数与 3 分/条不完全对应。'
+  'AI4math 时期的历史记录按当时 1 分/条计入 early_points，只作荣誉记录；个别人的证明条数与 8 分/条不完全对应。'
 
 export interface ScorePart {
   kind: string
