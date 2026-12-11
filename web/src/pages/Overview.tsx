@@ -14,11 +14,11 @@ import ErrorBar from '../components/ErrorBar'
 import MathText from '../components/MathText'
 import PaperLink from '../components/PaperLink'
 import Avatar from '../components/Avatar'
-import AiSweepPanel from '../components/AiSweepPanel'
+import AiTodoPanel from '../components/AiTodoPanel'
 
 export default function Overview() {
   const { data, loading, error, retry } = useData(
-    ['overview', 'directions', 'tasks', 'claims', 'findings', 'papers', 'badges', 'leaderboard', 'ai_usage'],
+    ['overview', 'directions', 'tasks', 'claims', 'findings', 'papers', 'badges', 'leaderboard'],
     ['tasks', 'directions', 'claims', 'overview'],
   )
 
@@ -243,10 +243,11 @@ export default function Overview() {
 
         <Section
           id="desk-ai"
-          title="审计台 AI 进度"
-          hint={<span>每轮巡检审核、写第二版、定性各做了几件，花了多少额度 · 悬停曲线看单轮</span>}
+          title="审计台 AI 待办"
+          hint={<span>大家交上来、排着等审计台 AI 处理的活 · 点一行看是哪几件</span>}
+          actions={<Link to="/lean" className="link-quiet text-sm">Lean 命题 →</Link>}
         >
-          <AiSweepPanel rows={data.ai_usage} loading={loading} />
+          <AiTodoPanel ready={!loading} />
         </Section>
       </div>
     </div>
