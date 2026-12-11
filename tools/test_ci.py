@@ -1,5 +1,5 @@
 """审核规则的单元测试：python3 -m unittest tools/test_ci.py"""
-import json, os, sys, tempfile, unittest
+import json, os, re, sys, tempfile, unittest
 from unittest import mock
 from pathlib import Path
 
@@ -189,6 +189,25 @@ class Add(unittest.TestCase):
             self.assertIn('DeepMind', self.add('add 2501.00003'))
         self.assertIn('没有找到 arXiv 编号', self.add('add something'))
         self.assertEqual(len(ci.load('tasks.json', [])), 1)
+
+    def result(self, msg):
+        return json.loads(re.search(r'<!-- desk-result (\{.*?\}) -->', msg).group(1))
+
+    def test_replies_carry_json_for_agents(self):
+        r = self.result(self.add('add 2501.00009'))
+        self.assertEqual((r['kind'], r['status'], r['paper'], r['bounty'], r['topic']), ('add', 'ok', '2501.00009', 3, 'code'))
+        self.assertIn('desk.py add', r['next'])
+        self.assertEqual(self.result(self.add('add 2501.00009'))['reason'], 'duplicate')
+        self.assertEqual(self.result(self.add('add 2501.00002'))['reason'], 'audited')
+        with mock.patch.object(ci, 'arxiv_meta', side_effect=RuntimeError('arXiv 暂时连不上（503）')):
+            self.assertEqual(self.result(self.add('add 2501.00010'))['status'], 'fault')
+
+    def test_daily_limit_per_user(self):
+        tasks = ci.load('tasks.json', [])
+        tasks += [dict(id=f'2502.{i:05d}', added_by='U', added_at=ci.now()) for i in range(ci.MAX_ADDS_PER_DAY)]
+        ci.save('tasks.json', tasks)
+        self.assertEqual(self.result(self.add('add 2501.00009'))['reason'], 'limit')
+        self.assertEqual(self.result(self.add('add 2501.00009', user='other'))['status'], 'ok')
 
 
 class Hollow(unittest.TestCase):

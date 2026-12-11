@@ -111,6 +111,41 @@ class Submit(unittest.TestCase):
             run.assert_not_called()
 
 
+class Add(unittest.TestCase):
+    """推荐论文：编号规范化、本地查重不开 issue、--json 给 Agent 一个 JSON。"""
+    def test_arxiv_id_forms(self):
+        for x, want in (('2501.01234', '2501.01234'), ('https://arxiv.org/abs/2501.01234v3', '2501.01234'),
+                        ('arXiv:2501.01234', '2501.01234'), ('https://arxiv.org/pdf/2501.01234v2.pdf', '2501.01234'),
+                        ('math/0207208', 'math/0207208'), ('math.CO/0207208v1', 'math.CO/0207208'),
+                        ('hello', ''), ('2501.1', '')):
+            self.assertEqual(desk.arxiv_id(x), want, x)
+
+    def run_add(self, *argv, data=None):
+        data = data or {'tasks.json': [dict(id='2501.00001')], 'papers.json': [dict(id='2501.00002')]}
+        calls, buf = [], io.StringIO()
+        with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'self_update', lambda: None), \
+                mock.patch.object(desk.subprocess, 'run', fake_run('https://github.com/o/r/issues/7\n', calls)), \
+                mock.patch.object(sys, 'argv', ['desk.py', 'add', *argv, '--json']), redirect_stdout(buf):
+            try:
+                desk.main()
+                code = 0
+            except SystemExit as e:
+                code = e.code
+        return code, json.loads(buf.getvalue().strip().splitlines()[-1]), calls
+
+    def test_known_papers_are_rejected_locally(self):
+        for pid, reason in (('2501.00001', 'duplicate'), ('https://arxiv.org/abs/2501.00002v2', 'audited')):
+            code, r, calls = self.run_add(pid, '理由')
+            self.assertEqual((code, r['status'], r['reason']), (1, 'rejected', reason))
+            self.assertEqual(calls, [])
+
+    def test_new_paper_opens_an_add_issue(self):
+        code, r, calls = self.run_add('arXiv:2501.00009v1', 'Theorem 3 给出精确值')
+        self.assertEqual((code, r['status']), (0, 'pending'))
+        args = calls[0]
+        self.assertEqual(args[args.index('--title') + 1], 'add 2501.00009')
+
+
 class LeanCheckWithoutLean(unittest.TestCase):
     """没装 Lean 时只做文本守卫，并说清楚跳过了编译。"""
     def run_check(self, *argv):

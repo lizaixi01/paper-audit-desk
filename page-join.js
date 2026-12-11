@@ -3,6 +3,10 @@
 
   // [data-copy] 已在 site-core.js 统一代理（所有页面共用），这里只填方向数字和 Lean 任务数
   D.start(['overview', 'directions', 'lean', 'tasks', 'claims'], ['directions'], d => {
+    const total = (d.directions || []).reduce((n, dir) => n + (dir.open || 0), 0);
+    document.querySelectorAll('[data-open-total]').forEach(n => { n.textContent = total; });
+    const addLink = document.getElementById('add-issue');
+    if (addLink) addLink.href = D.addURL();
     (d.directions || []).forEach(dir => {
       document.querySelectorAll('[data-open]').forEach(n => {
         if (n.dataset.open === dir.id) n.textContent = dir.open;
