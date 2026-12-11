@@ -165,12 +165,21 @@ function Ranking({ rows, kind }: { rows: AgentRow[]; kind: 'models' | 'harnesses
 function Matrix({ data }: { data: AgentsData | null | undefined }) {
   const view = useMemo(() => {
     const models = (data?.models ?? []).slice(0, MATRIX_ROWS)
-    const cols = (data?.harnesses ?? []).slice(0, MATRIX_COLS)
+    const all = data?.harnesses ?? []
+    const cols = all.slice(0, MATRIX_COLS)
+    // 排不下的 Harness 合成一列「其余」，免得某个模型的分全落在看不见的列里
+    const shown = new Set(cols.map((h) => str(h.name)))
+    const rest = new Map<string, number>()
     const cells = new Map<string, AgentRow>()
-    for (const c of data?.matrix ?? []) cells.set(str(c.model) + '\u0000' + str(c.harness), c)
-    return { models, cols, cells, hidden: Math.max(0, (data?.models?.length ?? 0) - MATRIX_ROWS) }
+    for (const c of data?.matrix ?? []) {
+      cells.set(str(c.model) + '\u0000' + str(c.harness), c)
+      if (!shown.has(str(c.harness))) rest.set(str(c.model), (rest.get(str(c.model)) ?? 0) + num(c.points))
+    }
+    const restCols = all.length - cols.length
+    const restTotal = all.slice(MATRIX_COLS).reduce((t, h) => t + num(h.points), 0)
+    return { models, cols, cells, rest, restCols, restTotal, hidden: Math.max(0, (data?.models?.length ?? 0) - MATRIX_ROWS) }
   }, [data])
-  const { models, cols, cells, hidden } = view
+  const { models, cols, cells, rest, restCols, restTotal, hidden } = view
 
   return (
     <div>
@@ -184,6 +193,9 @@ function Matrix({ data }: { data: AgentsData | null | undefined }) {
                   {harnessName(h.name)}
                 </th>
               ))}
+              {restCols > 0 && (
+                <th scope="col" className="border-b border-line px-2 py-2 text-right font-normal whitespace-nowrap">其余 {restCols} 个</th>
+              )}
               <th scope="col" className="border-b border-line py-2 pl-3 text-right font-normal">合计</th>
             </tr>
           </thead>
@@ -202,7 +214,7 @@ function Matrix({ data }: { data: AgentsData | null | undefined }) {
                   return (
                     <td
                       key={str(h.name)}
-                      className={'border-b border-line px-2 py-2 text-right ' + (thin ? 'text-dim' : '')}
+                      className={'border-b border-line px-2 py-2 text-right whitespace-nowrap ' + (thin ? 'text-dim' : '')}
                       title={`${modelName(m.name)} × ${harnessName(h.name)}：${fmtInt(c.points)} 分，${fmtInt(c.users)} 人，${results(c)} 件成果${thin ? '（样本少）' : ''}`}
                     >
                       <span className="num text-sm">{fmtInt(c.points)}</span>
@@ -210,6 +222,11 @@ function Matrix({ data }: { data: AgentsData | null | undefined }) {
                     </td>
                   )
                 })}
+                {restCols > 0 && (
+                  <td className={'num border-b border-line px-2 py-2 text-right text-sm ' + (rest.get(str(m.name)) ? '' : 'text-dim')}>
+                    {rest.get(str(m.name)) ? fmtInt(rest.get(str(m.name))) : '—'}
+                  </td>
+                )}
                 <td className="num border-b border-line py-2 pl-3 text-right text-sm">{fmtInt(m.points)}</td>
               </tr>
             ))}
@@ -218,6 +235,7 @@ function Matrix({ data }: { data: AgentsData | null | undefined }) {
               {cols.map((h) => (
                 <td key={str(h.name)} className="num px-2 py-2 text-right text-sm">{fmtInt(h.points)}</td>
               ))}
+              {restCols > 0 && <td className="num px-2 py-2 text-right text-sm">{fmtInt(restTotal)}</td>}
               <td />
             </tr>
           </tbody>
