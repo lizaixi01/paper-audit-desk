@@ -25,7 +25,11 @@
     }).sort((a, b) => b.points - a.points || a.user.localeCompare(b.user));
     const find = u => people.find(p => p.user.toLowerCase() === String(u || '').toLowerCase());
 
-    let current = find(new URLSearchParams(location.search).get('u'));
+    /* 没指定 ?u= 时默认显示「我」：在自己的页面点一次「这是我」，记在本机浏览器里（网站是静态的，认不出登录的 GitHub 账号） */
+    const ME = 'desk-me';
+    const store = { get: () => { try { return localStorage.getItem(ME) || ''; } catch (e) { return ''; } },
+                    set: u => { try { localStorage.setItem(ME, u); } catch (e) { /* 隐私模式存不了，就算了 */ } } };
+    let current = find(new URLSearchParams(location.search).get('u')) || find(store.get());
     let q = '';
 
     const pickRow = p => '<button class="user-pick" type="button" data-user="' + D.esc(p.user) + '"' + (current && current.user === p.user ? ' aria-pressed="true"' : '') + '>' +
@@ -93,7 +97,11 @@
         '<div><h2 id="profile-name">@' + D.esc(p.user) + (pin ? '<img class="badge-mini" src="badges/pioneer.svg" alt="审计先驱者" title="审计先驱者 No.' + String(pin.no).padStart(3, '0') + '">' : '') + '</h2>' +
         '<p class="hint">' + (b ? '贡献榜第 ' + b.rank + ' 名 · ' : '') + (pin ? '审计先驱者 No.' + String(pin.no).padStart(3, '0') + ' · ' : '') +
         '<a href="https://github.com/' + encodeURIComponent(p.user) + '" target="_blank" rel="noopener">GitHub 主页</a> · ' +
-        '<a href="https://github.com/' + D.REPO + '/issues?q=' + encodeURIComponent('author:' + p.user) + '" target="_blank" rel="noopener">全部 issue</a></p></div>';
+        '<a href="https://github.com/' + D.REPO + '/issues?q=' + encodeURIComponent('author:' + p.user) + '" target="_blank" rel="noopener">全部 issue</a> · ' +
+        (store.get().toLowerCase() === key ? '<span>这是你，打开「用户」默认显示</span>'
+          : '<button class="link-btn" type="button" id="set-me">这是我（以后默认显示）</button>') + '</p></div>';
+      const setMe = $('set-me');
+      if (setMe) setMe.onclick = () => { store.set(p.user); drawUser(); };
       const max = drawHeat(p);
       D.kpis($('user-kpis'), [['', fmt(b ? b.points : p.points), '总分（Lean）'], ['', b ? '第 ' + b.rank + ' 名' : '未上榜', '贡献榜'],
         ['', Object.keys(p.days).length, '得分天数'], ['', fmt(max || 0), '单日最高']]);
@@ -117,6 +125,6 @@
 
     drawPicks();
     drawUser();
-    if (!current && people.length) $('pick-count').textContent = people.length + ' 人 · 点一个人查看得分热力图';
+    if (!current && people.length) $('pick-count').textContent = people.length + ' 人 · 找到你自己，点「这是我」，以后打开就默认显示你的热力图';
   });
 })();
