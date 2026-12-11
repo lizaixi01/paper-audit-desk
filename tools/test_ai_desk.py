@@ -9,6 +9,7 @@ import ai_desk  # noqa: E402
 import ci  # noqa: E402
 import lean_check  # noqa: E402
 import lean_desk  # noqa: E402
+os.environ['DESK_NO_ARXIV'] = '1'   # 测试不连 arXiv（子进程也继承）
 import test_lean_desk as base  # noqa: E402
 
 OK = base.OK
@@ -204,10 +205,17 @@ class OneShot(base.FlowBase):
 
     def test_unproved_equivalence_is_opened_to_everyone(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
-        _, notes = self.sweep(Model(review={'claim_2': REVIEW_OK}),
-                              check_sol=lambda n, goal, src, mods: dict(ok=False, errors=['unsolved goals']))
+        no = lambda n, goal, src, mods: dict(ok=False, errors=['unsolved goals'])
+        _, notes = self.sweep(Model(review={'claim_2': REVIEW_OK}), check_sol=no)
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+        self.assertTrue(any('换模型、从头再试' in n['text'] for n in notes))
+        for i in range(3):                                       # 之后 3 轮只重试等价，不重写第二版
+            res, notes = self.sweep(Model(), check_sol=no)
+            self.assertEqual([r.get('existing') for r in res['results']], [True])
+        self.assertEqual(self.claim('A10.claim_2')['ai_equiv']['tries'], 3)
         self.assertTrue(any('equiv A10.claim_2 A10s2.claim_1' in n['text'] for n in notes))
+        res, _ = self.sweep(Model(), check_sol=no)
+        self.assertEqual(res['results'], [])                     # 第 5 轮不再试
         # bob 证出等价：拿第二版的分
         self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 40)
         self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))

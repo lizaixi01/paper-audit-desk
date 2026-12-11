@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import ci  # noqa: E402
 import lean_check  # noqa: E402
 import lean_desk  # noqa: E402
+os.environ['DESK_NO_ARXIV'] = '1'   # 测试不连 arXiv（子进程也继承）
 
 FORM = '''```json
 {"version": "v2", "claims": [{"name": "claim_1", "label": "Theorem 1", "original": "Every n > 1 has a prime factor."},
@@ -327,3 +328,12 @@ class LeanAttachment(unittest.TestCase):
         body2 = body.replace('c.lean.txt', 'c.lean.json')
         self.assertTrue(lean_desk.lean_text(body2, 'u', lambda u: u).endswith('c.lean.json'))
         self.assertEqual(lean_desk.lean_text('[m.json](https://github.com/user-attachments/files/8/m.json)\n```lean\nX\n```', 'u', lambda u: 'no'), 'X')
+
+
+class Outdated(unittest.TestCase):
+    def test_old_version_is_rejected(self):
+        with mock.patch.dict(os.environ, {'DESK_NO_ARXIV': ''}), mock.patch.object(lean_desk, 'arxiv_latest', lambda pid: 'v3'):
+            self.assertIn('v3', lean_desk.outdated('2501.00001', 'v2'))
+            self.assertIsNone(lean_desk.outdated('2501.00001', 'v3'))
+        with mock.patch.dict(os.environ, {'DESK_NO_ARXIV': ''}), mock.patch.object(lean_desk, 'arxiv_latest', side_effect=OSError('offline')):
+            self.assertIsNone(lean_desk.outdated('2501.00001', 'v1'))   # 查不到 arXiv 不拦
