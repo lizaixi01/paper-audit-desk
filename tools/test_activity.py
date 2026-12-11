@@ -15,12 +15,14 @@ class AggregateTest(unittest.TestCase):
             {'number': 9, 'title': 'equiv A1.claim_1 A2.claim_1', 'user': {'login': 'b'}, 'created_at': '2026-12-10T17:00:00Z'},
         ]
         lean = {
-            'forms': {'A1': {'user': 'a', 'paper': '2501.01234v2', 'issue': 4, 'at': '2026-12-10T16:30:00Z'}},
+            'forms': {'A1': {'id': 'A1', 'user': 'a', 'paper': '2501.01234v2', 'issue': 4, 'at': '2026-12-09T16:30:00Z'},
+                      'A7': {'id': 'A7', 'user': 'a', 'paper': '2501.07777', 'issue': 7, 'at': '2026-12-09T16:30:00Z'}},  # 没冻结：不算
             'claims': {
-                'A1.claim_1': {'reviews': [{'user': 'b', 'issue': 5, 'at': '2026-12-10T01:00:00Z'}],
+                'A1.claim_1': {'form': 'A1', 'status': 'proved', 'reviews': [{'user': 'b', 'issue': 5, 'verdict': 'ok', 'at': '2026-12-10T17:00:00Z'}],
                                'result': {'user': 'b', 'issue': 6, 'at': '2026-12-10T02:00:00Z'},
                                'equiv': [{'user': 'b', 'issue': 9, 'other': 'A2.claim_1'}]},
-                'A1.claim_2': {'reviews': [{'user': 'b', 'issue': 5, 'at': '2026-12-10T01:00:00Z'}]},  # 同一次审核
+                'A1.claim_2': {'form': 'A1', 'status': 'pending', 'reviews': [{'user': 'b', 'issue': 5, 'verdict': 'ok', 'at': '2026-12-10T17:00:00Z'}]},  # 同一次审核
+                'A7.claim_1': {'form': 'A7', 'status': 'pending', 'reviews': []},
             },
         }
         credits = [
@@ -34,7 +36,7 @@ class AggregateTest(unittest.TestCase):
         ]
         self.assertEqual(activity.aggregate(issues, lean, credits, records), {
             'a': {'2026-11-16': [1, 3], '2026-12-09': [1, 0], '2026-12-11': [0, 1]},
-            'b': {'2026-12-10': [0, 2], '2026-12-11': [0, 1]},
+            'b': {'2026-12-10': [0, 1], '2026-12-11': [0, 2]},
         })
 
 

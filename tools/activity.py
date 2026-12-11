@@ -2,10 +2,10 @@
 """重算每个人每天领了多少、交了多少，写 data/activity.json（用户页热力图用）。
 
 只算完成的 Lean 工作，Python 时期的审计不算：
-- 提交：被收下的 Lean 形式化（lean.json forms）、审核（reviews）、证明或证伪（result）、等价证明（equiv），
-  一个 issue 算一次；AI4math 先行做的 Lean 审计（lean_credits.json 里 source=AI4math）按同样口径算：
+- 提交：审核冻结了的 Lean 形式化（至少一条命题冻结，和计分规则一样，日期取冻结那天）、
+  审核（reviews）、证明或证伪（result）、等价证明（equiv），一个 issue 算一次；AI4math 先行做的 Lean 审计（lean_credits.json 里 source=AI4math）按同样口径算：
   每篇形式化一次、每条证明一次、每篇确认问题一次。
-- 领取：做出了 Lean 形式化的论文，每人每篇算一次。日期取这个人领这篇的 claim issue，没有 issue 的取形式化那天。
+- 领取：形式化被冻结了的论文，每人每篇算一次。日期取这个人领这篇的 claim issue，没有 issue 的取形式化那天。
 日期按北京时间（UTC+8）。每次都从全部数据整体重算，重跑不会重复计数。
 
 AI4math 的日期：证明、证伪用 records.json 里每条结论的完成时间；形式化取这篇最早一条结论的时间，
@@ -71,9 +71,17 @@ def aggregate(issues, lean, credits, records):
             seen.add(key)
             add(x['user'], when, 1)
 
+    # 形式化和计分规则一致：至少一条命题被冻结（之后证明、证伪也算）才算完成，日期取最早冻结那天
+    frozen = {}
+    for c in (lean.get('claims') or {}).values():
+        if c.get('status') in ('frozen', 'proved', 'refuted'):
+            oks = [r['at'] for r in c.get('reviews') or [] if r.get('verdict') == 'ok' and r.get('at')]
+            frozen.setdefault(c.get('form'), []).extend(oks)
     took = set()
     for f in (lean.get('forms') or {}).values():
-        u, when = f.get('user'), day(f.get('at'))
+        if f.get('id') not in frozen:
+            continue
+        u, when = f.get('user'), day(min(frozen[f['id']], default=f.get('at')))
         sub(f, when)
         key = ((u or '').lower(), norm(f.get('paper')))
         if u and key not in took:
