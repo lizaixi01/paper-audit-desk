@@ -9993,6 +9993,87 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A2443": {
+   "id": "A2443",
+   "paper": "2501.04233",
+   "user": "lizaixi01",
+   "issue": 2443,
+   "at": "2026-12-11T19:20:31Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Lemma 1",
+     "why": "要对任意奇特征有限域 F_q 上任意二次多项式 a2*x^2+a1*x+a0 证明特征和等于 -chi(a2) 或 (q-1)chi(a2)。Mathlib 虽有 quadraticCharFun，但没有对一般有限域二次多项式特征和的求值定理；在 Lean 中从高斯和重新证明该等式超出本次可完成范围，若只写 F_7 等特例会弱化原文。"
+    },
+    {
+     "label": "Lemma 2",
+     "why": "关于 F_q 上三个互异根三次多项式的特征和满足 Weil 界 |sum chi(f(x))| <= 2 sqrt(q)。Mathlib 没有有限域上乘法特征和的 Weil 界，无法忠实写出并证明一般命题。"
+    },
+    {
+     "label": "Example 1",
+     "why": "除lambda_{7,1}=-4 外还给出对所有 n 的 lambda_{7,n} 二项式递推，定义在扩域 F_{7^n} 上并经椭圆曲线点计数得到。只形式化 n=1 会是弱化；扩域上的一般特征和公式在 Mathlib 中没有现成结果，本次无法给出证明或反例。"
+    },
+    {
+     "label": "Example 2",
+     "why": "给出对所有 n 的 lambda_{31,n} 分段公式（n 偶/奇），同样基于扩域 F_{31^n} 上的特征和与椭圆曲线点计数。Mathlib 缺少相应一般求值定理，只写 n=1 属弱化，故整条跳过。"
+    },
+    {
+     "label": "Lemma 3",
+     "why": "四条关于 F_{p^n} 上若干三次特征和的等式，依赖对 F_{p^n} 中元素与二次特征的分组计数；需要扩域结构和论文前文的椭圆曲线参数，无法在本次给出一般形式的证明或反例。"
+    },
+    {
+     "label": "Lemma 4",
+     "why": "计数 (F_{p^n}^*)^3 中满足 y1+y2+y3=0 且各自落在二次剩余集合的解数，含 lambda_{p,n} 的一般公式。需要扩域与特征和求值，Mathlib 无对应定理。"
+    },
+    {
+     "label": "Lemma 5",
+     "why": "计数 (F_{p^n}^*)^3 中满足另一组符号条件的解数，是与 Lemma 4 并列的一般公式；同样依赖 F_{p^n} 上二次特征与 lambda_{p,n} 的显式计算，无法忠实形式化并给出结论。"
+    },
+    {
+     "label": "Lemma 6",
+     "why": "计数 (F_{p^n}^*)^4 中满足 y1+y2+y3+y4=0 的四元组，是对 Theorem 3 中 N4 的分解；一般扩域上的该计数公式无法在本次完成内核证明，也不能只取特例。"
+    },
+    {
+     "label": "Theorem 2",
+     "why": "断言任意奇素数 p 与奇数 n、p^n≡3 mod 4 时 f1 的差分均匀度为 (p^n+1)/4 且 (a,b)∈(F^*_{p^n})^2 时 delta<=2。证明需要表 III 中各情形在扩域 F_{p^n} 上的二次特征分析，Mathlib 没有相应框架，无法给出一般证明。"
+    },
+    {
+     "label": "Theorem 3",
+     "why": "给出 N4 的闭式，含 chi(2)、lambda_{p,n} 与 p^n 的多项式；依赖 Lemma 4-6 的扩域特征和计算，无法忠实写出一般命题并证明或证伪。"
+    },
+    {
+     "label": "Theorem 4",
+     "why": "给出 f1 在整个 F_{p^n} 上的五条差分谱公式，含 (chi(2)-1)lambda_{p,n} 及下标 (p^n+1)/4；一般扩域公式的证明需要 Theorem 2、3 与方程组求解，本次无法在 Lean 中完成，特例不能代替一般结论。"
+    },
+    {
+     "label": "Remark 1",
+     "why": "按 p mod 8 分两类给出差分谱中 omega_0、omega_1、omega_2 的显式式，仍含一般 p^n 与 lambda_{p,n}。缺少扩域特征和的求值定理，无法忠实形式化一般版本。"
+    },
+    {
+     "label": "Remark 2 (general part)",
+     "why": "其中 omega_2>0 当且仅当 p^n>=11、以及第 (1) 项 p^n=3 与第 (3) 项 p^n>=11 为 locally APN 的断言，都是对一般素数幂的命题，需定义 F_{p^n} 上的 locally APN 并做一般有限域计数；本次只把可内核判定的 p^n=7 印刷版谱写成 claim_2，其余不写特例替代。"
+    },
+    {
+     "label": "Example 3",
+     "why": "声称 f1 在 F_{3^5} 上的谱为 [22022,29524,7260,242,1] 且与 MAGMA 一致。需要在 F_{3^5} 上枚举 243^3 个差分计数；Mathlib 没有可直接完成该枚举的 F_{3^5} 具体实例与计算路径，无法给出内核证明或反例。"
+    },
+    {
+     "label": "Example 4",
+     "why": "声称 f1 在 F_{7^3} 上的谱为 [44118,58482,14706,86,343]；需要在 F_{7^3} 上完整枚举差分方程解数，本次无法用 Lean 内核计算完成。"
+    },
+    {
+     "label": "Example 5",
+     "why": "声称 f1 在 F_{11^3} 上的谱为 [645050,923020,202160,333,1331]；同样需要 F_{11^3} 上的大规模枚举，无法在本次给出内核层面的证明或反例。"
+    }
+   ],
+   "agent": {
+    "model": "claude-opus-6",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -27379,6 +27460,62 @@
      "harness": "unknown",
      "harness_version": "unknown",
      "effort": "unknown"
+    }
+   }
+  },
+  "A2443.claim_1": {
+   "id": "A2443.claim_1",
+   "form": "A2443",
+   "paper": "2501.04233",
+   "user": "lizaixi01",
+   "label": "Theorem 1",
+   "original": "Theorem 1. We have sum_{i=0}^q omega_i = q^2, (6) sum_{i=0}^q i omega_i = q^2, (7) and sum_{i=0}^q i^2 omega_i = N_4, (8) where N_4 is the number of (x1,x2,x3,x4) in (F_q)^4 with x1-x2+x3-x4=0 and f(x1)-f(x2)+f(x3)-f(x4)=0.",
+   "plain": "对任意有限域 K（q = |K|）和任意函数 f: K→K，按论文定义 omega_i 为所有 (a,b)∈K×K 中差分方程 f(x+a)-f(x)=b 恰有 i 个解的对数，N4 为满足 x1-x2+x3-x4=0 且 f(x1)-f(x2)+f(x3)-f(x4)=0 的四元组数。三条恒等式分别是 sum omega_i = q^2、sum i*omega_i = q^2、sum i^2*omega_i = N4；求和范围都是论文所写的 0..q。证明用有限集合上的双计数与 N4 到 (a,x,y) 的显式双射。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 2443,
+    "at": "2026-12-11T19:20:31Z",
+    "module": "Audit.A2443",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "claude-opus-6",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2443.claim_2": {
+   "id": "A2443.claim_2",
+   "form": "A2443",
+   "paper": "2501.04233",
+   "user": "lizaixi01",
+   "label": "Remark 2 (case p^n = 7)",
+   "original": "Remark 2. According to Lemma 2, |lambda_{p,n}| <= 2q^(1/2). With Remark 1 we have omega_2 >= (1/8)[(p^n-1)(p^n+1-4p^(n/2))]. This implies omega_2 > 0 if and only if p^n >= 11. Consequently, (2) when p^n = 7, the differential uniformity of f_1 is 2 and based on Remark 1, the differential spectrum of f_1 is [omega_0 = 18, omega_1 = 12, omega_2 = 18, omega_7 = 1], which represents the unique condition of an APN function within the class of binomials described in Theorem 4.",
+   "plain": "只取印刷版 Remark 2 第 (2) 项在 p^n=7 时的断言：f_1(x)=x^2+x^5 在 F_7 上的差分谱按论文写法为 omega_0=18、omega_1=12、omega_2=18、omega_7=1；omega_i 按论文 Definition 2 统计所有 (a,b)∈F_7×F_7（含 a=0）中解数为 i 的对数。反例由对 ZMod 7 上 49 个 (a,b) 的直接内核计数给出：真实的 omega_1=18、omega_2=12，与印刷版互换。Remark 2 的一般性正负断言与 (1)(3) 项另列 skipped。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 2443,
+    "at": "2026-12-11T19:20:31Z",
+    "module": "Audit.A2443",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "claude-opus-6",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
     }
    }
   }
