@@ -301,11 +301,28 @@ export interface AiUsageRow {
   cost?: number
 }
 
+/** data/proposals.json：别人推荐的论文。机器人查重、查分类后进这里，审计台 AI 判断能不能用 Lean 审计。推荐理由判完就删，不在这里显示。 */
+export interface Proposal {
+  id: string
+  title?: string
+  year?: Num
+  field?: string
+  topic?: string
+  user?: string
+  issue?: Num
+  at?: string
+  status?: 'pending' | 'accepted' | 'rejected' | 'error' | string
+  claim?: string
+  why?: string
+  decided_at?: string
+}
+
 export interface DataMap {
   activity: ActivityData
   overview: Overview
   directions: Direction[]
   tasks: Task[]
+  proposals: Proposal[]
   claims: Record<string, Claim>
   papers: Paper[]
   submissions: Submission[]

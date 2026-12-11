@@ -1,4 +1,4 @@
-import type { AiUsageRow, LeanData } from './types'
+import type { AiUsageRow, LeanData, Proposal } from './types'
 
 /**
  * 审计台 AI 现在排着的活，照搬 tools/ai_desk.py 的 todo()：那边改了规则，这里要一起改。
@@ -8,7 +8,7 @@ const AI_USER = 'desk-ai'
 const TRIES = 3 // 同一件事最多跨几轮巡检重试
 const HUNT_TRIES = 1 // 找反例：每条冻结命题试一轮
 /** 没有巡检记录时的默认每轮配额，和 ai_desk.py 的 LIMITS 一致。 */
-const LIMITS: Record<string, number> = { review: 10, cover: 10, hunt: 3, second: 3, judge: 3 }
+const LIMITS: Record<string, number> = { review: 10, cover: 10, hunt: 3, second: 3, judge: 3, screen: 30 }
 
 type Rec = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -21,7 +21,7 @@ export interface TodoItem {
 }
 
 export interface TodoStage {
-  key: 'review' | 'appeal' | 'cover' | 'hunt' | 'second' | 'judge'
+  key: 'review' | 'appeal' | 'cover' | 'hunt' | 'second' | 'judge' | 'screen'
   label: string
   what: string
   /** 排着等 AI 做的。 */
@@ -62,7 +62,11 @@ const secondId = (cid: string) => {
   return `${fid}s${(name || '').split('_')[1]}`
 }
 
-export function buildAiTodo(lean: LeanData | null | undefined, usage?: AiUsageRow[] | null): AiTodoModel {
+export function buildAiTodo(
+  lean: LeanData | null | undefined,
+  usage?: AiUsageRow[] | null,
+  proposals?: Proposal[] | null,
+): AiTodoModel {
   const claims = (lean?.claims || {}) as Record<string, Rec>
   const forms = (lean?.forms || {}) as Record<string, Rec>
   const cs = Object.values(claims)
@@ -100,6 +104,10 @@ export function buildAiTodo(lean: LeanData | null | undefined, usage?: AiUsageRo
   const judgeAll = cs.filter((c) => confirmed(c, claims) && !c.judge && !c.checked)
   const judge = judgeAll.filter((c) => Number(c.judge_tries || 0) < TRIES)
 
+  // 推荐的论文：判断能不能用 Lean 审计（screens()，先推荐的先判）
+  const screenAll = ((proposals || []) as Rec[]).filter((p) => p.status === 'pending')
+  const screen = screenAll.filter((p) => Number(p.tries || 0) < TRIES)
+
   const issueOf = (x: Rec) => Number(x.issue || (x.result || {}).issue || forms[x.form]?.issue || 0)
   const fromForm = (f: Rec): TodoItem => ({
     id: f.id, paper: String(f.paper || ''), user: String(f.user || ''), issue: issueOf(f),
@@ -107,6 +115,9 @@ export function buildAiTodo(lean: LeanData | null | undefined, usage?: AiUsageRo
   })
   const fromClaim = (c: Rec): TodoItem => ({
     id: c.id, paper: String(c.paper || ''), user: String(c.user || ''), issue: issueOf(c), label: String(c.label || ''),
+  })
+  const fromProposal = (p: Rec): TodoItem => ({
+    id: String(p.id), paper: String(p.id), user: String(p.user || ''), issue: Number(p.issue || 0), label: String(p.title || ''),
   })
   const newest = (xs: TodoItem[]) => xs.sort((a, b) => b.issue - a.issue)
 
@@ -119,8 +130,8 @@ export function buildAiTodo(lean: LeanData | null | undefined, usage?: AiUsageRo
   const cost = avg(recent.filter((r) => typeof r.cost === 'number').map((r) => r.cost as number))
   const bill = [...rows].reverse().find((r) => typeof r.used === 'number' && typeof r.total === 'number')
 
-  const stage = (key: TodoStage['key'], label: string, what: string, items: TodoItem[], all: number, limit: number): TodoStage => ({
-    key, label, what, items: newest(items), gaveUp: all - items.length, limit,
+  const stage = (key: TodoStage['key'], label: string, what: string, items: TodoItem[], all: number, limit: number, keep = false): TodoStage => ({
+    key, label, what, items: keep ? items : newest(items), gaveUp: all - items.length, limit,
     rounds: items.length ? Math.ceil(items.length / Math.max(1, limit)) : 0,
   })
 
@@ -131,6 +142,7 @@ export function buildAiTodo(lean: LeanData | null | undefined, usage?: AiUsageRo
     stage('hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map(fromClaim), huntAll.length, limits.hunt),
     stage('second', '第二版与等价', '已被证伪的命题，AI 盲写独立第二版并证明等价', second.map(fromClaim), secondAll.length, limits.second),
     stage('judge', '定性与关卡', '两版等价已确认的问题：核对版本、Python 重算、定性', judge.map(fromClaim), judgeAll.length, limits.judge),
+    stage('screen', '判断推荐论文', '别人推荐的论文：能不能用 Lean 审计，能的进审计池', screen.map(fromProposal), screenAll.length, limits.screen, true),
   ]
 
   return {

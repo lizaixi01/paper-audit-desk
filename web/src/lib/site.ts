@@ -5,10 +5,6 @@ export const GITHUB = `https://github.com/${REPO}`
 export const AUDIT_STANDARD = `https://github.com/${REPO}/blob/main/AUDIT_STANDARD.md`
 export const LEAN_PROCESS = `https://github.com/${REPO}/blob/main/docs/LEAN_PROCESS.md`
 
-export const addIssueUrl = (): string =>
-  NEW_ISSUE + '?title=' + encodeURIComponent('add ') +
-  '&body=' + encodeURIComponent('标题里 add 后面写 arXiv 编号（例如 add 2501.01234），这里写一句为什么值得审（可以不写）：\n\n')
-
 export const helpIssueUrl = (title: string, body: string): string =>
   NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
 

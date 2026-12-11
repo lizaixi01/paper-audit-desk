@@ -57,6 +57,19 @@ describe('buildAiTodo', () => {
     expect(m.remaining).toBe(900)
   })
 
+  it('queues pending proposals in submission order', () => {
+    const props = [
+      { id: '2501.00002', status: 'pending', issue: 9 },
+      { id: '2501.00001', status: 'pending', issue: 5, tries: 3 },
+      { id: '2501.00003', status: 'pending', issue: 7 },
+      { id: '2501.00004', status: 'accepted' },
+    ]
+    const p = buildAiTodo(lean, usage, props).stages.find((s) => s.key === 'screen')!
+    expect(p.items.map((x) => x.id)).toEqual(['2501.00002', '2501.00003'])
+    expect(p.gaveUp).toBe(1)
+    expect(p.limit).toBe(30)
+  })
+
   it('copes with no data', () => {
     const e = buildAiTodo(null, null)
     expect(e.total).toBe(0)
