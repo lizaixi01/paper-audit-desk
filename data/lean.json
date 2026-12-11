@@ -9422,11 +9422,21 @@
    "label": "Equation (1), Time Augmented Plane, pp. 5–6",
    "original": "The minimum cost for a fixed matching is \\(\\sum_{(r,s)\\in M}(|\\mathrm{pos}(r)-\\mathrm{pos}(s)|+|a(r)-a(s)|)\\), attained at \\(\\mathrm{mt}(r,s)=\\max(a(r),a(s))\\).",
    "plain": "任意有限完美匹配用置换配对。对任意实位置与到达时间证明早到可行时刻的费用等于平面曼哈顿费用，且任意可行延后方案费用至少一样大。该恒等式对所有匹配成立，涵盖离线最优匹配。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2130,
+     "verdict": "ok",
+     "note": "已读取当前 paper.pdf，首页标识为 arXiv:2408.02526v1，2024年8月5日。核对依据为第5页 Problem Definition 的 cost(M, mt) 定义及 mt(r,s)≥a(r)、mt(r,s)≥a(s)，第5页 Time Augmented Plane 段的最大到达时刻说明与式(1)，以及第6页开头的位置／到达时间坐标和曼哈顿距离解释。quantifiers：源码第33—36行对 n、两列点及置换全称量化，先固定配对再比较所有可行 t'，没有交换量词或仅验算个例。bounds：有限和遍历整个 Fin n，时间限制为双方到达时间的非严格下界；相同到达时间和 n=0 均无缺口。hypotheses：置换恰表达有限二部完美匹配，且没有预先假定费用等式或下界；不需要位置互异或到达时间互异。conventions／definitions：ReleasedPoint 的第一、第二坐标分别对应 pos、a，physicalCost 精确保留位置距离和两个等待项，planeCost 精确保留两个绝对值项；按编号区分的不同需求允许具有相同坐标，置换仍保证每个需求恰被配对一次。satisfiable：对任何输入，逐对取 max 总是可行，例如双方坐标均为零时零时刻可行，非空实例也成立。junk_values：没有除法、无穷值或未定义取值；不可行 t' 不被用于费用下界，空实例按有限空和解释。as_printed：式(1) 印作对 M^OPT 中边求和，两个绝对值的符号、系数和下标均与 Lean 一致；该 pending 提取的是固定匹配上的时间最小化事实，Lean 对任意置换给出达到值及其下界，故可直接用于 M^OPT，并未声称任意置换都在匹配选择上最优。该处没有需要原样保留而被修正的漏项、重复下标或错误常数。先依据原文和 Lean 写入 readback，再对照 plain，含义一致。",
+     "readback": "对每个自然数 n，任取两列以 Fin n 编号的实数对 r、s 及编号集上的一个置换 m；每个实数对的第一坐标是位置，第二坐标是到达时间，编号 i 的请求与编号 m(i) 的服务器配对。把每一对的匹配时刻取为两者到达时间的较大值，则所有配对都满足匹配不早于双方到达，位置差绝对值与双方等待时长相加后再对所有编号求和，恰等于各对两个坐标差的绝对值之和。任取另一组逐对匹配时刻，只要每对都不早于双方到达，其总费用就不小于上述坐标差绝对值总和。n 为零时两个总和都是空和零。",
+     "at": "2026-12-11T07:37:42Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:37:42Z"
   },
   "A1764.claim_1": {
    "id": "A1764.claim_1",
