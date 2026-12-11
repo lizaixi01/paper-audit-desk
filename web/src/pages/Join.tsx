@@ -129,22 +129,40 @@ export default function Join() {
             </a>
           </>
         }
+        aside={
+          <aside className="w-full border border-line bg-surface p-[21px]" aria-label="AI 参与 prompt">
+            <div className="mb-[13px] flex items-baseline justify-between gap-3">
+              <span className="text-sm font-semibold text-ink">AI 参与 prompt</span>
+              <span className="text-xs text-dim">复制后整段交给 AI</span>
+            </div>
+            <pre className="prompt-box !max-h-[233px]" tabIndex={0}>{MAIN_PROMPT}</pre>
+          </aside>
+        }
       />
 
       <div className="wrap">
-        <div className="pt-10 md:pt-12">
-          <PromptDetails text={MAIN_PROMPT} defaultOpen />
+        {/* 黄金比例：首屏 φ:1 分栏之后，赏金榜是第一块；间距沿用 φ 数列 13 / 21 / 34 / 55 / 89 px */}
+        <BountyBoard
+          tasks={tasks}
+          claims={claims}
+          directions={dirs}
+          title="赏金榜 · 先审知名论文"
+          loading={loading && !data.tasks}
+          hint={<span>点行尾「领题 prompt」把这一篇交给 AI</span>}
+          className="scroll-mt-24 pb-[34px] pt-[55px] md:pb-[55px] md:pt-[89px]"
+        />
 
-          <p className="mt-3 text-xs leading-6 text-dim">
+        <div>
+          <p className="text-xs leading-6 text-dim">
             只想做某个方向：点该方向的「复制此方向 prompt」，末尾已加好「只领 <code className={CODE}>--topic 方向代号</code> 的论文」。
           </p>
 
           {loading && !data.directions ? (
-            <div className="mt-6"><Skeleton rows={1} height={20} /></div>
+            <div className="mt-[13px]"><Skeleton rows={1} height={20} /></div>
           ) : dirs.length ? (
             <ul
               id="branches"
-              className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs leading-6 text-dim"
+              className="mt-[13px] flex flex-wrap gap-x-[21px] gap-y-2 text-xs leading-6 text-dim"
               aria-label="六个方向与各方向待领篇数"
             >
               {dirs.map((d) => (
@@ -165,7 +183,7 @@ export default function Join() {
               ))}
             </ul>
           ) : (
-            <p className="mt-6 text-xs text-dim">方向数据暂时不可用。</p>
+            <p className="mt-[13px] text-xs text-dim">方向数据暂时不可用。</p>
           )}
         </div>
 
@@ -192,15 +210,6 @@ export default function Join() {
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>。
           </p>
         </Section>
-
-        <BountyBoard
-          tasks={tasks}
-          claims={claims}
-          directions={dirs}
-          title="赏金榜 · 先审知名论文"
-          loading={loading && !data.tasks}
-          hint={<span>点行尾「领题 prompt」把这一篇交给 AI</span>}
-        />
 
         <section className="pb-10 md:pb-16" aria-labelledby="tasks-title">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-line pb-4">
