@@ -13,8 +13,8 @@
     const secondDone = c => (c.equiv || []).some(e => lc[e.other] && lc[e.other].status !== 'retired' && !own(lc[e.other], c));
     const counts = {
       second: claims.filter(c => c.status === 'refuted' && !secondDone(c)).length,
-      frozen: claims.filter(c => c.status === 'frozen').length,
-      pending: claims.filter(c => c.status === 'pending').length,
+      // 冻结 7 天后才对所有人开放（之前只有形式化者能证明或证伪）
+      frozen: claims.filter(c => c.status === 'frozen' && (!c.frozen_at || Date.now() - Date.parse(c.frozen_at) > 7 * 864e5)).length,
     };
     document.querySelectorAll('[data-lean]').forEach(n => { n.textContent = counts[n.dataset.lean]; });
 
