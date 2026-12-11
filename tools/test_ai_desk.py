@@ -40,12 +40,16 @@ class Model:
 
     def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True, coverage=None, hunt=None):
         self.prompts, self.review, self.severity, self.unchanged = [], review, list(severity), unchanged
-        self.coverage, self.hunt = coverage, list(hunt or [])
+        # 默认审核时清点出论文的两条结论、全部写了（没清点过的形式化不计分）
+        self.coverage = coverage or dict(results=['Theorem 1', 'Lemma 2'], missing=[])
+        self.hunt = list(hunt or [])
 
     def __call__(self, prompt):
         self.prompts.append(prompt)
         if 'You are the independent reviewer' in prompt[:1000]:
             return '```json\n' + json.dumps({'claims': self.review, **({'coverage': self.coverage} if self.coverage else {})}) + '\n```'
+        if prompt.startswith('You count the results'):
+            return '```json\n' + json.dumps(self.coverage) + '\n```'
         if prompt.startswith('Below is a statement from arXiv'):
             return self.hunt.pop(0) if self.hunt else '```json\n{"verdict": "holds"}\n```'
         if prompt.startswith('Formalise one result'):
@@ -298,6 +302,24 @@ class OneShot(base.FlowBase):
         self.assertEqual(got, [('alice', 'formalise'), ('alice', 'problem_misprint')])
         res, _ = self.sweep(Model())                                   # 每条只找一轮
         self.assertNotIn('hunt', [r['kind'] for r in res['results']])
+
+    def test_early_form_without_coverage_is_counted_later(self):
+        self.act('formalise 2501.00001', base.FORM, 'alice', 10)
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}))
+        s = lean_desk.state()
+        s['forms']['A10'].pop('coverage')                        # 早期：审核时没有清点
+        ci.save(lean_desk.STATE, s)
+        lean_desk.sync(s)
+        self.assertEqual([r['kind'] for r in lean_desk.credits(lean_desk.state())], [])   # 没清点：先不给形式化分
+        cov = dict(results=['Theorem 1', 'Lemma 2', 'Lemma 3', 'Theorem 4'], missing=['Lemma 3', 'Theorem 4'])
+        res, notes = self.sweep(Model(coverage=cov))
+        self.assertIn('cover', [r['kind'] for r in res['results']])
+        self.assertEqual(lean_desk.state()['forms']['A10']['coverage']['missing'], ['Lemma 3', 'Theorem 4'])
+        self.assertTrue(any('补清点' in n['text'] and '@alice' in n['text'] and '50%' in n['text'] for n in notes))
+        got = [(r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'formalise']
+        self.assertEqual(got, [('formalise', 2)])                # 5 × 50%，四舍五入
+        res, _ = self.sweep(Model())
+        self.assertNotIn('cover', [r['kind'] for r in res['results']])   # 清点过就不再清点
 
     def test_limits_from_environment(self):
         for n in (10, 11):

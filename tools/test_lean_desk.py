@@ -61,6 +61,7 @@ class FlowBase(unittest.TestCase):
             if kind == 'review' and not cmd:   # 审核只由审计台 AI 做：测试里直接按 AI 审核记录
                 st = lean_desk.state()
                 lines, touched, _ = lean_desk.review_claims(st, f'A{groups[0]}', json.loads(body[8:-4])['claims'], lean_desk.AI_USER, number)
+                st['forms'][f'A{groups[0]}'].setdefault('coverage', dict(results=['Theorem 1', 'Lemma 2'], missing=[], at=ci.now()))
                 ci.save(lean_desk.STATE, st)
                 lean_desk.sync(st)
                 return '\n'.join(lines)
@@ -160,7 +161,7 @@ class Flow(FlowBase):
         self.assertEqual(self.claim('A10.claim_2')['reviews'][0]['readback'], OK_REVIEW['readback'])
 
     def test_review_that_passed_a_retired_claim_scores_nothing(self):
-        s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
+        s = dict(forms={'A1': dict(id='A1', user='a', paper='1', coverage=dict(results=['Theorem 1'], missing=[]))}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='retired', equiv=[],
                                reviews=[dict(user='r', issue=5, verdict='ok')], reports=[dict(user='m', issue=6, status='accepted')]),
             'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', status='proved', equiv=[],
@@ -169,6 +170,13 @@ class Flow(FlowBase):
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
         # r 的审核放过了后来作废的命题，整份不得分；q 是第二份 ok，没有起作用，也不计分
         self.assertEqual(got, [('a', 'formalise', 5), ('m', 'correct', 5), ('p', 'prove', 3)])
+
+    def test_uncounted_coverage_scores_nothing(self):
+        s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
+            'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='frozen', equiv=[], reviews=[], reports=[])})
+        self.assertEqual(lean_desk.credits(s), [])          # 审计台 AI 还没清点这篇有几条结论：先不给形式化分
+        s['forms']['A1']['coverage'] = dict(results=['Theorem 1', 'Lemma 2'], missing=['Lemma 2'])
+        self.assertEqual([(r['kind'], r['points']) for r in lean_desk.credits(s)], [('formalise', 2)])   # 补清点后按覆盖率
 
     def all_skip(self, user, number, paper='2501.00001'):
         body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [

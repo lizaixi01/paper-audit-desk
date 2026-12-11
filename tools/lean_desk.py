@@ -494,6 +494,26 @@ def apply_ai(s, v, write=False):
                                           '有没覆盖的结论：补全后重新 formalise（或在 skipped 写明原因）' if ci.coverage(f)[1] else
                                           '全部冻结；python3 desk.py mine 看下一步')))
         return notes
+    if kind == 'cover':
+        f = s['forms'].get(v.get('form'))
+        if not f:
+            return notes
+        f.setdefault('ai_cover', dict(tries=0))['tries'] += 1
+        if v.get('error') or not v.get('coverage') or (f.get('coverage') or {}).get('results'):
+            if v.get('error'):
+                f['ai_cover']['error'] = v['error']
+            return notes
+        f['coverage'] = dict(v['coverage'], at=ci.now())
+        frac, missing = ci.coverage(f)
+        if missing:   # 全覆盖的不打扰；缺的才通知，和新提交一样给 COVER_DAYS 天补
+            notes.append((f['issue'], f'@{f["user"]} 审计台 AI 补清点了 `{f["id"]}` 的覆盖率（早期形式化审核时没有清点，'
+                          f'之前按全覆盖算了形式化分，现在按实际算）：论文 {len(f["coverage"]["results"])} 条结论，覆盖 {frac:.0%}。'
+                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n形式化分 = 5 × 覆盖率 × 赏金。'
+                          f'{ci.COVER_DAYS} 天内重交一份补全的形式化（写不出的在 skipped 写明为什么 Lean 写不了），论文仍只归你，'
+                          f'按最好的那份算；之后这几条开放给别人。' +
+                          result_tag('ai-cover', 'ok', id=f['id'], coverage=round(frac, 3), missing=missing,
+                                     next='补全后重新 formalise（或在 skipped 写明原因）')))
+        return notes
     c = s['claims'].get(v.get('claim') or '')
     if not c:
         return notes
@@ -653,7 +673,7 @@ def ai_record(out):
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
         row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
-                         for k in ('review', 'appeal', 'hunt', 'second', 'judge')},
+                         for k in ('review', 'appeal', 'cover', 'hunt', 'second', 'judge')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
                    calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
