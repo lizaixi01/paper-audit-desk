@@ -1,6 +1,6 @@
 """审计台 AI（tools/ai_desk.py）和"只提交一次"流程的测试。模型、arXiv、Lean 编译、Python 沙箱都换成假的。
   python3 -m unittest tools/test_ai_desk.py"""
-import gzip, io, json, os, sys, tarfile, unittest
+import gzip, io, json, os, sys, tarfile, threading, time, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -126,7 +126,8 @@ class OneShot(base.FlowBase):
             lean_check.module_path(f'Audit.A{n}').write_text(src, encoding='utf-8')
             return fake_check(n, src, names)
         res = ai_desk.sweep(out, fetch=lambda url: PAPER, ask=model, check=check, check_sol=fake_sol,
-                            run=kw.pop('run', lambda code: (0, '16 10\nCONFIRMED\n')), latest=kw.pop('latest', lambda pid: 'v2'))
+                            run=kw.pop('run', lambda code: (0, '16 10\nCONFIRMED\n')), latest=kw.pop('latest', lambda pid: 'v2'),
+                            workers=kw.pop('workers', 1), limits=kw.pop('limits', None))   # 假模型按调用顺序回复：默认一件件做，并发另有测试
         with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
             lean_desk.ai_record(out)
         notes = json.loads((ci.ROOT / 'notes.json').read_text(encoding='utf-8'))
@@ -302,6 +303,30 @@ class OneShot(base.FlowBase):
         self.assertEqual(got, [('alice', 'formalise'), ('alice', 'problem_misprint')])
         res, _ = self.sweep(Model())                                   # 每条只找一轮
         self.assertNotIn('hunt', [r['kind'] for r in res['results']])
+
+    def test_sweep_runs_one_kind_of_work_in_parallel(self):
+        """同一类活并发做（这里两条冻结命题同时找反例），结果仍按原来的顺序记。"""
+        self.act('formalise 2501.00001', base.FORM, 'alice', 10)
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}), limits=dict(hunt=0))
+        lock, live, peak = threading.Lock(), [0], [0]
+        inner = Model()
+
+        def model(prompt):
+            if prompt.startswith('Below is a statement from arXiv'):
+                with lock:
+                    live[0] += 1
+                    peak[0] = max(peak[0], live[0])
+                time.sleep(0.2)
+                with lock:
+                    live[0] -= 1
+            return inner(prompt)
+        queued = [c['id'] for c in ai_desk.todo(lean_desk.state())[3]]
+        self.assertEqual(len(queued), 2)
+        res, _ = self.sweep(model, workers=4)
+        hunts = [r['claim'] for r in res['results'] if r['kind'] == 'hunt']
+        self.assertEqual(hunts, queued)
+        self.assertEqual(peak[0], 2)
+        self.assertTrue(all(self.claim(c)['ai_hunt'] for c in hunts))
 
     def test_early_form_without_coverage_is_counted_later(self):
         self.act('formalise 2501.00001', base.FORM, 'alice', 10)

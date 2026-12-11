@@ -13,7 +13,8 @@
 模型走 OpenAI 兼容的 chat/completions 接口：STEP_API_KEY（GitHub secret）、STEP_BASE_URL、STEP_MODEL（GitHub variable）。
 没配 STEP_API_KEY 时什么都不做。Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、环境里没有密钥）运行。
 """
-import copy, gzip, io, json, os, re, shlex, subprocess, sys, tarfile, tempfile, time, urllib.request
+import copy, gzip, io, json, os, re, shlex, subprocess, sys, tarfile, tempfile, threading, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -25,6 +26,7 @@ SOURCE_LIMIT = 600_000      # 论文源文件最多给这么多字符
 ATTEMPTS = 3                # 盲写第二版、证等价、写重算脚本各最多试几次（报错会交给下一次）
 TRIES = 3                   # 同一件事最多跨几轮巡检重试
 LIMITS = dict(review=10, cover=10, hunt=3, second=3, judge=3, screen=30)   # 每轮巡检最多做多少件
+WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译排队
 HUNT_TRIES = 1              # 找反例：每条冻结命题试一轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）
 HUNT_ATTEMPTS = 4
 
@@ -38,6 +40,7 @@ PROVIDERS = dict(
     free=('FREE_API_KEY', 'FREE_BASE_URL', 'https://openrouter.ai/api/v1', 'FREE_MODEL', 'meta/muse-ember-1.1:free'),
 )
 CALLS = {}   # 这一轮每个模型调用了几次（记进用量）
+CALLS_LOCK = threading.Lock()
 
 
 def call(provider, prompt, effort='high'):
@@ -52,7 +55,8 @@ def call(provider, prompt, effort='high'):
                 text = json.load(r)['choices'][0]['message']['content']
             if not text:
                 raise ValueError('空回复')
-            CALLS[provider] = CALLS.get(provider, 0) + 1
+            with CALLS_LOCK:
+                CALLS[provider] = CALLS.get(provider, 0) + 1
             return text
         except Exception:  # noqa: BLE001  网络或限流：等一会儿重试
             if i == 2:
@@ -71,7 +75,8 @@ def free_llm(prompt, effort='high'):
         try:
             return call('free', prompt, effort)
         except Exception:  # noqa: BLE001
-            CALLS['free_failed'] = CALLS.get('free_failed', 0) + 1
+            with CALLS_LOCK:
+                CALLS['free_failed'] = CALLS.get('free_failed', 0) + 1
     return llm(prompt, effort)
 
 
@@ -758,46 +763,49 @@ def todo(s):
     return newest(forms) + [('appeal', c) for c in appeals], newest(seconds), newest(judges), newest(hunts), newest(covers)
 
 
-def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None):
+def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None):
     """巡检一轮：审核 → 补清点覆盖率 → 找反例 → 第二版和等价 → 自动关卡，每一步的结果先记进内存里的状态，同一轮接着做下一步。"""
     env = dict(x.split('=') for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
     limits = dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(limits or {}))
+    workers = workers or int(os.environ.get('DESK_AI_WORKERS') or WORKERS)
     before, started = usage(), time.time()
     CALLS.clear()
     s = copy.deepcopy(lean_desk.state())
     results = []
 
-    def do(fn, *a):
+    def one(fn, *a):
         try:
-            r = fn(*a)
+            return fn(*a)
         except Exception as e:  # noqa: BLE001  拿不到原文、模型出错：记下原因，下一轮再试
-            r = dict(kind='review' if fn is review_one else fn.__name__, error=str(e)[:300],
-                     **({'form': a[1]} if fn in (review_one, cover) else {'claim': a[1]}))
-        results.append(r)
-        lean_desk.apply_ai(s, r)
-        return r
+            return dict(kind='review' if fn is review_one else fn.__name__, error=str(e)[:300],
+                        **({'form': a[1]} if fn in (review_one, cover) else {'claim': a[1]}))
+
+    def batch(jobs):
+        """同一类活并发做（等模型的时间占大头；Lean 编译在 lean_check 里排队），做完按原顺序记进状态。
+        各件只读状态、互不依赖，所以先全部做完再记，和一件件做的结果一样。"""
+        with ThreadPoolExecutor(max(1, workers)) as ex:
+            rs = list(ex.map(lambda j: one(*j), jobs))
+        for r in rs:
+            results.append(r)
+            lean_desk.apply_ai(s, r)
+
     forms, *_ = todo(s)
-    for f in forms[:limits['review']]:
-        if isinstance(f, tuple):
-            do(appeal, s, f[1]['id'], fetch, ask)
-        else:
-            do(review_one, s, f['id'], fetch, ask)
-    for f in todo(s)[4][:limits['cover']]:      # 早期没清点覆盖率的形式化：补清点后才给形式化分
-        do(cover, s, f['id'], fetch, ask)
-    for c in todo(s)[3][:limits['hunt']]:      # 找到反例的，同一轮接着写第二版
-        do(hunt, s, c['id'], fetch, ask, check_sol, run)
+    batch([(appeal, s, f[1]['id'], fetch, ask) if isinstance(f, tuple) else (review_one, s, f['id'], fetch, ask)
+           for f in forms[:limits['review']]])
+    batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]])   # 早期没清点覆盖率的形式化：补清点后才给形式化分
+    batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]])   # 找到反例的，同一轮接着写第二版
     _, seconds, *_ = todo(s)
-    for c in seconds[:limits['second']]:
-        do(second, s, c['id'], fetch, ask, check, check_sol)
+    batch([(second, s, c['id'], fetch, ask, check, check_sol) for c in seconds[:limits['second']]])
     _, _, judges, *_ = todo(s)
-    for c in judges[:limits['judge']]:
-        do(judge, s, c['id'], fetch, ask, run, latest)
-    for p in screens()[:limits['screen']]:
+    batch([(judge, s, c['id'], fetch, ask, run, latest) for c in judges[:limits['judge']]])
+
+    def screen_one(p):
         try:
-            r = screen(p, ask)
+            return screen(p, ask)
         except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
-            r = dict(kind='screen', paper=p['id'], error=str(e)[:300])
-        results.append(r)
+            return dict(kind='screen', paper=p['id'], error=str(e)[:300])
+    with ThreadPoolExecutor(max(1, workers)) as ex:
+        results.extend(ex.map(screen_one, screens()[:limits['screen']]))
     return write(out, dict(kind='batch', results=results, limits=limits, seconds=round(time.time() - started),
                            usage_before=before, usage_after=usage() if results else before, calls=dict(CALLS)))
 
