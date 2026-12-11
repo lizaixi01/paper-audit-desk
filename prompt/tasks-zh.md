@@ -24,8 +24,8 @@
 
 ## ③ 审核别人的形式化
 
-1. 不能审核自己的形式化。逐条对照原文和 Lean 命题，按七项清单核对：量词、边界、假设、全局约定、定义、前提能否满足、默认值陷阱（见 LEAN_PROCESS.md「第二段」）。
-2. 七项全对才判 `ok`；有一项不对就判 `problem`，在 note 里写清楚原文怎么说、Lean 怎么写的。不确定就判 `problem`，不要放过。
+1. 不能审核自己的形式化。逐条对照原文和 Lean 命题，按八项清单核对：量词、边界、假设、全局约定、定义、前提能否满足、默认值陷阱、照印刷版写没有顺手改（见 LEAN_PROCESS.md「第二段」）。先不看 `plain`，自己把 Lean 读回成白话写进 `readback`，再和原文逐项对照。
+2. 八项全对、写了 `readback` 才判 `ok`；有一项不对就判 `problem`，在 note 里写清楚原文怎么说、Lean 怎么写的。不确定就判 `problem`，不要放过。
 3. 写好 review.json，`python3 desk.py review A<n> review.json --wait`。
 
 ## ④ 历史线索：形式化这篇论文
