@@ -82,6 +82,26 @@ class Helpers(unittest.TestCase):
         self.assertTrue(calls[1].startswith('The JSON in your previous reply'))
         self.assertNotIn('P' * 50, calls[1])     # 修复时不再带论文
 
+    def test_free_model_first_then_step(self):
+        used = []
+
+        def fake_call(provider, prompt, effort='high'):
+            used.append(provider)
+            if provider == 'free' and 'boom' in prompt:
+                raise OSError('429')
+            return provider
+        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, {'FREE_API_KEY': 'x'}):
+            self.assertEqual(ai_desk.free_llm('ok'), 'free')
+            self.assertEqual(ai_desk.free_llm('boom'), 'step')          # 免费模型出错就用 Step
+            self.assertEqual(len(ai_desk.chain(None)), 2)
+            got = ai_desk.retry_chain(ai_desk.chain(None), lambda fb: 'p', lambda text: dict(ok=text == 'step', errors=['no']))
+            self.assertTrue(got['ok'])
+            self.assertEqual(used[-4:], ['free', 'free', 'free', 'step'])   # 免费模型试 3 次不行，换 Step
+        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, {'FREE_API_KEY': ''}):
+            used.clear()
+            self.assertEqual(ai_desk.free_llm('ok'), 'step')            # 没配免费模型
+            self.assertEqual(used, ['step'])
+
     def test_attached_theorems(self):
         self.assertEqual(lean_check.attached(ONE_SHOT), [('refute', 'claim_2')])
 

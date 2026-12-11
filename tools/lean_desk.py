@@ -597,6 +597,7 @@ def ai_record(out):
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
                          for k in ('review', 'appeal', 'second', 'judge')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
+                   calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
                    cost=round(e['used'] - b['used'], 4) if isinstance(e.get('used'), (int, float)) and isinstance(b.get('used'), (int, float)) else None)
         ci.save('ai_usage.json', (ci.load('ai_usage.json', []) + [row])[-1000:])
