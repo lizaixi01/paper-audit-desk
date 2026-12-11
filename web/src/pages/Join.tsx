@@ -158,8 +158,8 @@ export default function Join() {
                     text={topicPrompt(d.id)}
                     label="复制此方向 prompt"
                     ariaLabel={'复制' + str(d.name) + '方向的 prompt'}
-                    compact
-                    className="!px-2 !py-0.5"
+                    primary
+                    className="!px-2.5 !py-1 !text-xs"
                   />
                 </li>
               ))}
