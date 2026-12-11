@@ -9,12 +9,16 @@ const lean = {
     A2: { id: 'A2', paper: '2401.00002', user: 'bob', issue: 2 },
     A3: { id: 'A3', paper: '2401.00003', user: 'carol', issue: 3, ai_review: { tries: 3 } },
     A4: { id: 'A4', paper: '2401.00004', user: 'dave', issue: 4, coverage: { results: [1] } },
+    A5: { id: 'A5', paper: '2401.00005', user: 'erin', issue: 5, package: true, coverage: { results: [1] } },
     A1s1: { id: 'A1s1', paper: '2401.00001', user: 'desk-ai', second_of: 'A1.claim_1' },
   },
   claims: {
     // A1：已冻结、已证伪，没盲写第二版 → 找反例 0，第二版 1；没清点 → 补清点
     'A1.claim_1': { id: 'A1.claim_1', form: 'A1', paper: '2401.00001', user: 'alice', status: 'refuted', reviews: [], equiv: [], result: { issue: 10 } },
     'A1.claim_2': { id: 'A1.claim_2', form: 'A1', paper: '2401.00001', user: 'alice', status: 'frozen', reviews: [] },
+    // A5：审计包里证明成立 → 也要第二版，排在证伪的后面（即使更新）；A4.claim_5 是审计包之前的证明 → 不要
+    'A5.claim_1': { id: 'A5.claim_1', form: 'A5', paper: '2401.00005', user: 'erin', status: 'proved', reviews: [], equiv: [], result: { issue: 20 } },
+    'A4.claim_5': { id: 'A4.claim_5', form: 'A4', paper: '2401.00004', user: 'dave', status: 'proved', reviews: [], equiv: [], result: { issue: 21 } },
     // A2：待审、AI 没审过 → 审核
     'A2.claim_1': { id: 'A2.claim_1', form: 'A2', paper: '2401.00002', user: 'bob', status: 'pending', reviews: [] },
     // A3：待审但 AI 试满 → 放弃
@@ -45,11 +49,11 @@ describe('buildAiTodo', () => {
     expect(by.hunt.items.map((x) => x.id).sort()).toEqual(['A1.claim_2', 'A4.claim_3'])
     expect(by.hunt.holds).toBe(1)
     expect(by.hunt.gaveUp).toBe(1)
-    expect(by.second.items.map((x) => x.id)).toEqual(['A1.claim_1'])
+    expect(by.second.items.map((x) => x.id)).toEqual(['A1.claim_1', 'A5.claim_1'])
     expect(by.judge.items.map((x) => x.id)).toEqual(['A4.claim_2'])
     expect(by.cover.items.map((x) => x.id)).toEqual(['A1'])
     expect(by.appeal.items).toHaveLength(0)
-    expect(m.total).toBe(6)
+    expect(m.total).toBe(7)
   })
 
   it('estimates rounds, time and cost from the latest limits', () => {

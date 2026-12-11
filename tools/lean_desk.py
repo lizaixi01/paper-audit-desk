@@ -428,6 +428,19 @@ def needs_human_second(s, pid):
                for c in s['claims'].values())
 
 
+def needs_second(c, s):
+    """要审计台 AI 盲写第二版、证明等价的命题：证伪的都要；证明成立的，审计包里的也要
+    （防止把命题写弱了好证：证明只过一次审核就拿分太松）。审计包之前交的证明照旧，不追溯。"""
+    if c['status'] == 'refuted':
+        return True
+    return c['status'] == 'proved' and bool((s['forms'].get(c['form']) or {}).get('package'))
+
+
+def proof_counts(c, s):
+    """证明成立计分：审计包里的要等第二版等价，之前的照旧。"""
+    return c['status'] == 'proved' and (not needs_second(c, s) or ci.equivalent(c, s['claims']))
+
+
 def apply_attached(c):
     """命题刚冻结：一次提交里附带的证伪或证明同时生效（内核在形式化检查时已经核对过类型和公理）。"""
     a = c.get('attached')
@@ -465,10 +478,13 @@ def add_ai_equiv(s, c, sid, e, write, last):
         c['equiv'].append(dict(other=b, user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
         s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
         notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`，并证明了两版等价'
-                      f'（内核核对）。这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。'))
+                      f'（内核核对）。' + ('这条的证明现在计分。' if c['status'] == 'proved'
+                                         else '这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。')))
     elif last:
         notes.append((c['result']['issue'], f'审计台 AI 换了模型、每次从头开始又试了几轮，还是没证出 `{c["id"]}` 和第二版 `{b}` 等价。'
-                      f'这条停在「未确认」，不进问题页，也不计分。多半是某一版读错了原文；觉得是原来的形式化写错了，可以开 `misformal {c["id"]}`。'))
+                      + ('这条的证明不计分：多半是命题比原文弱（少了条件、换成了特例），或者某一版读错了原文。'
+                         if c['status'] == 'proved' else
+                         f'这条停在「未确认」，不进问题页，也不计分。多半是某一版读错了原文；觉得是原来的形式化写错了，可以开 `misformal {c["id"]}`。')))
     elif not c.get('ai_equiv'):
         notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`（已编译），'
                       f'这次没证出两版等价；之后几轮巡检会换模型、从头再试。'))
@@ -565,19 +581,19 @@ def apply_ai(s, v, write=False):
         if v.get('existing'):   # 只重试了等价
             info = c.setdefault('ai_equiv', dict(tries=0))
             info['tries'] += 1
-            if c['status'] != 'refuted' or sid not in s['forms'] or c.get('equiv'):
+            if not needs_second(c, s) or sid not in s['forms'] or c.get('equiv'):
                 return notes
             notes += add_ai_equiv(s, c, sid, v.get('equiv') or {}, write, last=info['tries'] >= 3)
             return notes
         info = c.setdefault('ai_second', dict(tries=0))
         info['tries'] += 1
-        if c['status'] != 'refuted' or sid in s['forms']:
+        if not needs_second(c, s) or sid in s['forms']:
             return notes
         if not v.get('ok'):
             info['errors'] = (v.get('errors') or [])[:5]
             if info['tries'] >= 3:
                 notes.append((c['result']['issue'], f'审计台 AI 试了 3 轮也没写出 `{c["id"]}` 的第二版。'
-                              f'这条停在「未确认」，不进问题页，也不计分。'))
+                              + ('这条的证明暂不计分。' if c['status'] == 'proved' else '这条停在「未确认」，不进问题页，也不计分。')))
             return notes
         if lean_check.guard(v['source']):
             return notes
@@ -961,7 +977,7 @@ def credits(s, mult=lambda paper: 1):
                     rows.append(tagged(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
                                             points=P['correct'] * mult(c['paper'])), r))
             continue
-        if c['status'] == 'proved':
+        if proof_counts(c, s):
             rows.append(tagged(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
                                     points=P['prove'] * mult(c['paper'])), c['result']))
         if not confirmed(c, s):

@@ -176,6 +176,8 @@ export interface LeanForm {
   version?: string
   skipped?: LeanFormSkipped[]
   all_skipped?: Bool
+  /** 按审计包规则交的：每条附证明或反例，证明成立也要第二版等价才计分。 */
+  package?: Bool
 }
 
 /** 有人对确认提出异议：status=open 时公示暂停。 */

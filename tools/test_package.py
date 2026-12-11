@@ -79,6 +79,23 @@ class Flow(base.FlowBase):
                          {'A10.claim_1': 'proved', 'A10.claim_2': 'refuted', 'A10.claim_3': 'frozen'})
         self.assertEqual([r['claim'] for r in res['results'] if r['kind'] == 'hunt'], ['A10.claim_3'])
 
+    def test_proof_scores_only_after_blind_second_is_equivalent(self):
+        self.act('formalise 2501.00001', body(meta(), LEAN + PROVE_1 + REFUTE_2), 'alice', 10)
+        cov = dict(results=['Theorem 1', 'Lemma 2', 'Lemma 3'], missing=[])
+        model = ai.Model(review={f'claim_{i}': ai.REVIEW_OK for i in (1, 2, 3)}, coverage=cov)
+        self.sweep(model, limits=dict(second=0, judge=0, hunt=0))
+        s = lean_desk.state()
+        self.assertEqual(self.claim('A10.claim_1')['status'], 'proved')
+        self.assertNotIn('prove', [r['kind'] for r in lean_desk.credits(s)])
+        # 证伪的先写第二版，证明成立的也排进去
+        self.assertEqual([c['id'] for c in ai.ai_desk.todo(s)[1]], ['A10.claim_2', 'A10.claim_1'])
+        res, notes = self.sweep(model, limits=dict(judge=0, hunt=0))
+        self.assertEqual(sorted(r['claim'] for r in res['results'] if r['kind'] == 'second'), ['A10.claim_1', 'A10.claim_2'])
+        self.assertTrue(self.claim('A10.claim_1')['equiv'])
+        rows = [(r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state())]
+        self.assertIn(('prove', 8), rows)
+        self.assertTrue(any('证明现在计分' in n['text'] for n in notes))
+
     def test_missing_result_freezes_nothing_and_blocks_appeal(self):
         self.act('formalise 2501.00001', body(meta(), LEAN + PROVE_1 + REFUTE_2), 'alice', 10)
         cov = dict(results=['Theorem 1', 'Lemma 2', 'Lemma 3', 'Theorem 4'], missing=['Theorem 4'])

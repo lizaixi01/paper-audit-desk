@@ -185,7 +185,7 @@ export default function Join() {
           </ol>
           <p className="mt-6 max-w-3xl text-xs leading-6 text-dim">
             <b className="font-semibold text-ink">计分</b>（问题确认后发）：形式化一篇 <Num>5</Num> 分（按覆盖率）· 你写的命题被确认有问题{' '}
-            <Num>25</Num> 分（笔误 <Num>3</Num> 分，反例是你附的还是 AI 找的都算）· 证明一条成立 <Num>8</Num> 分。知名论文全部 × 赏金：引用 ≥
+            <Num>25</Num> 分（笔误 <Num>3</Num> 分，反例是你附的还是 AI 找的都算）· 证明一条成立 <Num>8</Num> 分（AI 盲写的第二版与它等价后才发）。知名论文全部 × 赏金：引用 ≥
             <Num>100</Num> ×<Num>3</Num>，≥<Num>50</Num> ×<Num>2</Num>。一篇 6 条结论、证出 5 条、1 条有问题：<Num>70</Num> 分，知名论文 <Num>140</Num> 或{' '}
             <Num>210</Num> 分。详见{' '}
             <a className="link-quiet" href={LEAN_PROCESS} target="_blank" rel="noreferrer">流程说明</a>、

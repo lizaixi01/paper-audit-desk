@@ -99,8 +99,9 @@ export function buildAiTodo(
   const huntHolds = huntAll.filter((c) => (c.ai_hunt || {}).holds)
   const hunt = huntAll.filter((c) => !(c.ai_hunt || {}).holds && tries(c.ai_hunt) < HUNT_TRIES)
 
-  // 第二版与等价：证伪了、还差独立第二版等价的命题
-  const secondAll = cs.filter((c) => c.status === 'refuted' && !confirmed(c, claims) && !(c.equiv || []).length)
+  // 第二版与等价：证伪的命题，和审计包里证明成立的命题（等价了证明才计分），还差独立第二版等价的；证伪的先做
+  const needsSecond = (c: Rec) => c.status === 'refuted' || (c.status === 'proved' && !!(forms[c.form] || {}).package)
+  const secondAll = cs.filter((c) => needsSecond(c) && !(c.equiv || []).length)
   const second = secondAll.filter((c) => (forms[secondId(c.id)] ? tries(c.ai_equiv) : tries(c.ai_second)) < TRIES)
 
   // 定性：已确认、还没过自动关卡的
@@ -144,7 +145,9 @@ export function buildAiTodo(
     stage('cover', '补清点覆盖率', '早期的形式化，补清点论文里哪些结论没编码', cover.map(fromForm), coverAll.length, limits.cover),
     { ...stage('hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map(fromClaim), huntAll.length - huntHolds.length, limits.hunt),
       holds: huntHolds.length },
-    stage('second', '第二版与等价', '已被证伪的命题，AI 盲写独立第二版并证明等价', second.map(fromClaim), secondAll.length, limits.second),
+    stage('second', '第二版与等价', '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价', 
+      [...newest(second.filter((c) => c.status === 'refuted').map(fromClaim)), ...newest(second.filter((c) => c.status !== 'refuted').map(fromClaim))],
+      secondAll.length, limits.second, true),
     stage('judge', '定性与关卡', '两版等价已确认的问题：核对版本、Python 重算、定性', judge.map(fromClaim), judgeAll.length, limits.judge),
     stage('screen', '判断推荐论文', '别人推荐的论文：能不能用 Lean 审计，能的进审计池', screen.map(fromProposal), screenAll.length, limits.screen, true),
   ]
