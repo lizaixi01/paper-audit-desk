@@ -7,37 +7,36 @@ import activity  # noqa: E402
 
 
 class AggregateTest(unittest.TestCase):
-    def test_only_finished_lean_counts(self):
-        issues = [
-            {'number': 1, 'title': 'claim 2501.01234', 'user': {'login': 'a'}, 'created_at': '2026-12-09T15:59:00Z'},
-            {'number': 2, 'title': 'claim 2501.05555', 'user': {'login': 'a'}, 'created_at': '2026-12-09T15:00:00Z'},  # 没做出形式化：不算
-            {'number': 3, 'title': 'submit 2501.05555', 'user': {'login': 'a'}, 'created_at': '2026-12-09T15:00:00Z'},  # Python：不算
-            {'number': 9, 'title': 'equiv A1.claim_1 A2.claim_1', 'user': {'login': 'b'}, 'created_at': '2026-12-10T17:00:00Z'},
-        ]
-        lean = {
-            'forms': {'A1': {'id': 'A1', 'user': 'a', 'paper': '2501.01234v2', 'issue': 4, 'at': '2026-12-09T16:30:00Z'},
-                      'A7': {'id': 'A7', 'user': 'a', 'paper': '2501.07777', 'issue': 7, 'at': '2026-12-09T16:30:00Z'}},  # 没冻结：不算
-            'claims': {
-                'A1.claim_1': {'form': 'A1', 'status': 'proved', 'reviews': [{'user': 'b', 'issue': 5, 'verdict': 'ok', 'at': '2026-12-10T17:00:00Z'}],
-                               'result': {'user': 'b', 'issue': 6, 'at': '2026-12-10T02:00:00Z'},
-                               'equiv': [{'user': 'b', 'issue': 9, 'other': 'A2.claim_1'}]},
-                'A1.claim_2': {'form': 'A1', 'status': 'pending', 'reviews': [{'user': 'b', 'issue': 5, 'verdict': 'ok', 'at': '2026-12-10T17:00:00Z'}]},  # 同一次审核
-                'A7.claim_1': {'form': 'A7', 'status': 'pending', 'reviews': []},
-            },
-        }
+    def test_each_credit_lands_on_the_day_it_was_earned(self):
+        issues = [{'number': 9, 'created_at': '2026-12-10T17:00:00Z'}]
+        lean = {'claims': {
+            'A1.claim_1': {'form': 'A1', 'user': 'a', 'status': 'refuted',
+                           'reviews': [{'user': 'b', 'issue': 5, 'verdict': 'ok', 'at': '2026-12-09T17:00:00Z'}],
+                           'result': {'user': 'b', 'issue': 6, 'at': '2026-12-10T02:00:00Z'},
+                           'equiv': [{'other': 'A2.claim_1', 'user': 'c', 'issue': 9}]},
+            'A2.claim_1': {'form': 'A2', 'user': 'c', 'status': 'pending', 'reviews': [],
+                           'equiv': [{'other': 'A1.claim_1', 'user': 'c', 'issue': 9}]},
+        }}
         credits = [
-            {'user': 'a', 'paper': '2210.00001', 'source': 'AI4math', 'kind': 'formalise', 'count': 1},
-            {'user': 'a', 'paper': '2210.00001', 'source': 'AI4math', 'kind': 'prove', 'count': 2},
-            {'user': 'b', 'paper': '2501.01234', 'source': 'desk', 'kind': 'review', 'count': 1},  # 和 lean.json 重复：不算
+            {'user': 'a', 'kind': 'formalise', 'ref': 'A1', 'points': 5, 'source': 'desk'},       # 冻结：12-10 北京
+            {'user': 'b', 'kind': 'review', 'ref': '#5', 'points': 4, 'source': 'desk'},          # 12-10
+            {'user': 'b', 'kind': 'refute', 'ref': 'A1.claim_1', 'points': 20, 'source': 'desk'}, # 证伪通过 12-10
+            {'user': 'c', 'kind': 'second', 'ref': 'A1.claim_1', 'points': 10, 'source': 'desk'}, # 等价 issue 12-11
+            {'user': 'c', 'kind': 'equiv', 'ref': '#9', 'points': 2, 'source': 'desk'},
+            {'user': 'a', 'paper': 'p', 'kind': 'formalise', 'points': 5, 'source': 'AI4math'},
+            {'user': 'a', 'paper': 'p', 'kind': 'prove', 'count': 2, 'points': 2, 'source': 'AI4math'},
+            {'user': 'a', 'paper': 'q', 'kind': 'formalise', 'points': 5, 'source': 'AI4math'},  # 没记录：录入那天
         ]
-        records = [
-            {'paper': '2210.00001', 'kind': 'proved', 'at': '2026-11-15 17:00'},
-            {'paper': '2210.00001', 'kind': 'proved', 'at': '2026-11-16 01:00'},
-        ]
-        self.assertEqual(activity.aggregate(issues, lean, credits, records), {
-            'a': {'2026-11-16': [1, 3], '2026-12-09': [1, 0], '2026-12-11': [0, 1]},
-            'b': {'2026-12-10': [0, 1], '2026-12-11': [0, 2]},
+        records = [{'paper': 'p', 'kind': 'proved', 'at': '2026-11-15 17:00'},
+                   {'paper': 'p', 'kind': 'proved', 'at': '2026-11-16 01:00'}]
+        got = activity.aggregate(issues, lean, credits, records)
+        self.assertEqual(got, {
+            'a': {'2026-11-16': 7, '2026-12-08': 5, '2026-12-10': 5},
+            'b': {'2026-12-10': 24},
+            'c': {'2026-12-11': 12},
         })
+        # 全年合计等于计分明细的总分
+        self.assertEqual(sum(sum(d.values()) for d in got.values()), sum(c['points'] for c in credits))
 
 
 if __name__ == '__main__':

@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""重算每个人每天领了多少、交了多少，写 data/activity.json（用户页热力图用）。
+"""重算每个人每天得了多少 Lean 分，写 data/activity.json（用户页热力图用）。
 
-只算完成的 Lean 工作，Python 时期的审计不算：
-- 提交：审核冻结了的 Lean 形式化（至少一条命题冻结，和计分规则一样，日期取冻结那天）、
-  审核（reviews）、证明或证伪（result）、等价证明（equiv），一个 issue 算一次；AI4math 先行做的 Lean 审计（lean_credits.json 里 source=AI4math）按同样口径算：
-  每篇形式化一次、每条证明一次、每篇确认问题一次。
-- 领取：形式化被冻结了的论文，每人每篇算一次。日期取这个人领这篇的 claim issue，没有 issue 的取形式化那天。
-日期按北京时间（UTC+8）。每次都从全部数据整体重算，重跑不会重复计数。
+直接用贡献榜的计分明细 data/lean_credits.json，只给每一行找到「哪天得的」，所以全年加起来就等于贡献榜上的 Lean 分，
+规则（审核作废不得分、赏金倍数、笔误十分之一……）完全一致。Python 时期的线索分不算。
 
-AI4math 的日期：证明、证伪用 records.json 里每条结论的完成时间；形式化取这篇最早一条结论的时间，
-一条都没有记录的取它们录进审计台的那天（AI4MATH_DAY）。
+每一行的日期（北京时间）：
+- formalise（ref=A<n>）：这份形式化最早一条命题被审核冻结的那天
+- review / equiv（ref=#<issue>）：那次审核 / 等价证明的日期
+- prove、refute、refute_misprint（ref=命题）：证明或证伪通过那天
+- second、second_misprint（ref=命题）：第二版和它证明等价那天（问题被确认的那天）
+- correct（ref=命题）：misformal 报告的日期
+- AI4math 先行的审计（source=AI4math）：证明、证伪用 records.json 里每条结论的完成时间，
+  形式化取这篇最早一条结论的时间；一条记录都没有的取它们录进审计台的那天（AI4MATH_DAY）
+找不到日期的行记在 FALLBACK_DAY，不丢分。
 
-用法：python3 tools/activity.py        # 需要 GH_TOKEN 或 GITHUB_TOKEN（查 claim 和 equiv issue 的日期）
-输出：{"updated": "...", "users": {"<用户>": {"YYYY-MM-DD": [领取, 提交], ...}, ...}}
+用法：python3 tools/activity.py        # 需要 GH_TOKEN 或 GITHUB_TOKEN（查等价证明 issue 的日期）
+输出：{"updated": "...", "users": {"<用户>": {"YYYY-MM-DD": 分, ...}, ...}}
 """
 import json
 import os
-import re
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -27,7 +29,7 @@ DATA = ROOT / 'data'
 REPO = os.environ.get('GITHUB_REPOSITORY', 'lizaixi01/paper-audit-desk')
 CN = timezone(timedelta(hours=8))
 AI4MATH_DAY = '2026-12-08'
-CLAIM = re.compile(r'^claim\s+(\S+)', re.I)
+FALLBACK_DAY = '2026-12-10'   # Lean 流程上线那天
 
 
 def day(stamp):
@@ -41,86 +43,77 @@ def day(stamp):
     return t.astimezone(CN).strftime('%Y-%m-%d')
 
 
-def norm(pid):
-    return re.sub(r'v\d+$', '', str(pid or '').strip())
+def issue_no(ref):
+    return int(ref[1:]) if ref.startswith('#') and ref[1:].isdigit() else None
 
 
 def aggregate(issues, lean, credits, records):
-    users = {}
+    created = {it['number']: it['created_at'] for it in issues if it.get('number')}
+    claims = lean.get('claims') or {}
 
-    def add(user, when, k):
-        if not user or not when:
-            return
-        row = users.setdefault(user, {}).setdefault(when, [0, 0])
-        row[k] += 1
-
-    created = {it['number']: day(it['created_at']) for it in issues if it.get('number')}
-    claimed = {}  # (用户小写, 论文) → 最早 claim 日期
-    for it in sorted(issues, key=lambda x: x['created_at']):
-        m = CLAIM.match((it.get('title') or '').strip())
-        user = (it.get('user') or {}).get('login') or ''
-        if m and user and not it.get('pull_request'):
-            claimed.setdefault((user.lower(), norm(m.group(1))), day(it['created_at']))
-
-    # 参与者在审计台交的 Lean：一个 issue 算一次（一次审核覆盖一整份形式化的每一条）
-    seen = set()
-
-    def sub(x, when):
-        key = (x.get('user'), x.get('issue') or id(x))
-        if x.get('user') and key not in seen:
-            seen.add(key)
-            add(x['user'], when, 1)
-
-    # 形式化和计分规则一致：至少一条命题被冻结（之后证明、证伪也算）才算完成，日期取最早冻结那天
-    frozen = {}
-    for c in (lean.get('claims') or {}).values():
-        if c.get('status') in ('frozen', 'proved', 'refuted'):
-            oks = [r['at'] for r in c.get('reviews') or [] if r.get('verdict') == 'ok' and r.get('at')]
-            frozen.setdefault(c.get('form'), []).extend(oks)
-    took = set()
-    for f in (lean.get('forms') or {}).values():
-        if f.get('id') not in frozen:
-            continue
-        u, when = f.get('user'), day(min(frozen[f['id']], default=f.get('at')))
-        sub(f, when)
-        key = ((u or '').lower(), norm(f.get('paper')))
-        if u and key not in took:
-            took.add(key)
-            add(u, claimed.get(key) or when, 0)
-    for c in (lean.get('claims') or {}).values():
+    frozen, review_at, equiv_at = {}, {}, {}
+    for c in claims.values():
         for r in c.get('reviews') or []:
-            sub(r, day(r.get('at')))
-        res = c.get('result') or {}
-        if res.get('user'):
-            sub(res, day(res.get('at')))
+            if r.get('at'):
+                review_at.setdefault(r.get('issue'), r['at'])
+                if r.get('verdict') == 'ok':
+                    frozen.setdefault(c.get('form'), []).append(r['at'])
         for e in c.get('equiv') or []:
-            sub(e, day(e.get('at')) if e.get('at') else created.get(e.get('issue'), ''))
+            equiv_at[e.get('issue')] = e.get('at') or created.get(e.get('issue'), '')
 
-    # AI4math 先行的 Lean 审计
+    def when_second(c):
+        """问题被确认的那天：出自另一个人的第二版和它证明等价，取最早那次。"""
+        ts = [equiv_at.get(e.get('issue'), '') for e in c.get('equiv') or []
+              if (claims.get(e.get('other')) or {}).get('user', '').lower() != c.get('user', '').lower()]
+        ts = [t for t in ts if t]
+        return min(ts) if ts else (c.get('result') or {}).get('at', '')
+
     recs = {}
     for r in records:
         recs.setdefault(r.get('paper'), []).append(r)
-    for c in credits:
-        if c.get('source') != 'AI4math':
-            continue
-        u, pid, rs = c.get('user'), c.get('paper'), recs.get(c.get('paper'), [])
-        first = min((day(r['at']) for r in rs if r.get('at')), default=AI4MATH_DAY)
-        if c.get('kind') == 'formalise':
-            add(u, first, 1)
-            key = ((u or '').lower(), norm(pid))
-            if key not in took:
-                took.add(key)
-                add(u, claimed.get(key) or first, 0)
-        elif c.get('kind') == 'prove':
-            days = sorted(day(r['at']) for r in rs if r.get('kind') == 'proved' and r.get('at'))
-            n = int(c.get('count') or 0)
-            days = (days + [first] * n)[:n]
-            for d in days:
-                add(u, d, 1)
-        elif c.get('kind') in ('refute', 'refute_misprint'):
-            add(u, max((day(r['at']) for r in rs if r.get('kind') == 'disproved' and r.get('at')), default=first), 1)
 
-    return {u: dict(sorted(d.items())) for u, d in sorted(users.items(), key=lambda x: x[0].lower())}
+    users = {}
+
+    def add(user, d, pts):
+        if user and pts:
+            row = users.setdefault(user, {})
+            d = d or FALLBACK_DAY
+            row[d] = row.get(d, 0) + pts
+
+    for cr in credits:
+        u, kind, ref, pts = cr.get('user'), cr.get('kind'), str(cr.get('ref') or ''), cr.get('points') or 0
+        if cr.get('source') == 'AI4math':
+            rs = recs.get(cr.get('paper'), [])
+            first = min((day(r['at']) for r in rs if r.get('at')), default=AI4MATH_DAY)
+            if kind == 'prove':   # 按条分到每条证明的完成日
+                n = int(cr.get('count') or 1)
+                days = sorted(day(r['at']) for r in rs if r.get('kind') == 'proved' and r.get('at'))
+                for d in (days + [first] * n)[:n]:
+                    add(u, d, pts / n)
+            elif kind in ('refute', 'refute_misprint'):
+                add(u, max((day(r['at']) for r in rs if r.get('kind') == 'disproved' and r.get('at')), default=first), pts)
+            else:
+                add(u, first, pts)
+            continue
+        c = claims.get(ref) or {}
+        if kind == 'formalise':
+            t = min(frozen.get(ref) or [''])
+        elif kind == 'review':
+            t = review_at.get(issue_no(ref), '')
+        elif kind == 'equiv':
+            t = equiv_at.get(issue_no(ref), '')
+        elif kind in ('prove', 'refute', 'refute_misprint'):
+            t = (c.get('result') or {}).get('at', '')
+        elif kind in ('second', 'second_misprint'):
+            t = when_second(c)
+        elif kind == 'correct':
+            t = min((r['at'] for r in c.get('reports') or [] if r.get('user') == u and r.get('at')), default='')
+        else:
+            t = ''
+        add(u, day(t), pts)
+
+    return {u: {d: (round(v, 2) if v % 1 else int(v)) for d, v in sorted(row.items())}
+            for u, row in sorted(users.items(), key=lambda x: x[0].lower())}
 
 
 def fetch_issues():
@@ -133,8 +126,7 @@ def fetch_issues():
         url = f'https://api.github.com/repos/{REPO}/issues?state=all&per_page=100&page={page}&sort=created&direction=asc'
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
             rows = json.load(r)
-        out += [{'number': x.get('number'), 'title': x.get('title'), 'user': {'login': (x.get('user') or {}).get('login')},
-                 'created_at': x.get('created_at'), 'pull_request': bool(x.get('pull_request'))} for x in rows]
+        out += [{'number': x.get('number'), 'created_at': x.get('created_at')} for x in rows if not x.get('pull_request')]
         if len(rows) < 100:
             return out
         page += 1
@@ -148,16 +140,15 @@ def load(name, default):
 def main():
     try:
         issues = fetch_issues()
-    except Exception as e:  # 取不到就保留旧文件，不写半份数据
-        print('取 issue 失败，activity.json 不动：', e, file=sys.stderr)
-        return 0
+    except Exception as e:  # 取不到 issue 也能算：只有等价证明的日期要用，缺了记在 FALLBACK_DAY
+        print('取 issue 失败，等价证明的日期按', FALLBACK_DAY, '算：', e, file=sys.stderr)
+        issues = []
     users = aggregate(issues, load('lean.json', {}), load('lean_credits.json', []), load('records.json', []))
-    path = DATA / 'activity.json'
-    old = load('activity.json', {})
-    if old.get('users') == users:
+    if load('activity.json', {}).get('users') == users:
         return 0
     stamp = datetime.now(CN).strftime('%Y-%m-%d %H:%M')
-    path.write_text(json.dumps({'updated': stamp, 'users': users}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    (DATA / 'activity.json').write_text(json.dumps({'updated': stamp, 'users': users}, ensure_ascii=False,
+                                                   separators=(',', ':')) + '\n', encoding='utf-8')
     print('activity.json：', len(users), '人')
     return 0
 
