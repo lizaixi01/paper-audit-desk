@@ -209,13 +209,13 @@ export default function User() {
 
       <div className="wrap">
         {loading && !data.activity ? (
-          <div className="pt-10 md:pt-16"><Skeleton rows={3} height={76} /></div>
+          <div className="pt-[34px] md:pt-[55px]"><Skeleton rows={3} height={76} /></div>
         ) : (
           <>
             {current && heat && (
               <section
                 ref={profileRef}
-                className="scroll-mt-28 pt-10 md:pt-16"
+                className="scroll-mt-28 pt-[34px] md:pt-[55px]"
                 aria-labelledby="profile-name"
                 data-user-profile={current.user}
               >
@@ -263,7 +263,7 @@ export default function User() {
                   </div>
                 </div>
 
-                <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+                <div className="mt-[21px] grid grid-cols-2 gap-3 md:grid-cols-4">
                   <Readout value={fmtInt(entry ? num(entry.points) : current.total)} label="总分（Lean）" />
                   <Readout value={entry ? '第 ' + num(entry.rank) + ' 名' : '未上榜'} label="贡献榜" />
                   <Readout value={fmtInt(current.daysScored)} label="得分天数" />

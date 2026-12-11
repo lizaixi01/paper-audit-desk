@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { str, term } from '../lib/format'
+import { fmtInt, str, term } from '../lib/format'
 import PageHero from '../components/PageHero'
+import HeroReadouts from '../components/HeroReadouts'
 import Tag from '../components/Tag'
 import SearchInput from '../components/SearchInput'
 import Pagination from '../components/Pagination'
@@ -104,6 +105,8 @@ export default function Findings() {
     return groups.filter((g) => [g.paper, titles[g.paper] || '', ...g.items.map((x) => str(x.label))].join(' ').toLowerCase().includes(query))
   }, [groups, q, titles])
 
+  const dash = (n: number) => (loading && !data.lean_queue ? '—' : fmtInt(n))
+
   const pageSize = 20
   const pages = Math.max(1, Math.ceil(filteredGroups.length / pageSize))
   const current = Math.min(page, pages)
@@ -122,19 +125,30 @@ export default function Findings() {
             <a className="link-quiet" href={disputeUrl()} target="_blank" rel="noreferrer">开 issue 提出</a>。
           </>
         }
+        aside={
+          <HeroReadouts
+            label="问题与线索读数"
+            items={[
+              { value: dash(confirmed.length), label: '篇 Lean 确认有问题', tone: 'vermilion' },
+              { value: dash(groups.length), label: '篇有历史线索待核实' },
+              { value: dash(queued), label: '条排队等 Lean 核实', tone: 'amber' },
+              { value: dash(running), label: '条 Lean 核实中', tone: 'amber' },
+            ]}
+          />
+        }
       />
 
       <div className="wrap">
         {/* 两个子区块用与 Section 相同的头部语法：标题 + 右对齐 meta，底边一条细线 */}
-        <section className="pt-10 md:pt-16" aria-labelledby="lean-confirmed-title">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4">
+        <section className="pt-[34px] md:pt-[55px]" aria-labelledby="lean-confirmed-title">
+          <div className="flex flex-wrap items-end justify-between gap-x-[34px] gap-y-2 border-b border-line pb-[13px]">
             <h2 id="lean-confirmed-title" className="display text-2xl md:text-3xl">Lean 确认的问题</h2>
             <div className="flex flex-wrap items-center gap-3 text-sm text-dim">
               <span><span className="num">{confirmed.length}</span> 篇</span>
             </div>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-[21px]">
             {loading && !data.findings ? <Skeleton rows={4} height={56} /> : confirmed.length ? (
               <div className="space-y-2">
                 {confirmed.map((f) => (
@@ -158,7 +172,7 @@ export default function Findings() {
                       )}
                       <p className="text-[15px] leading-7"><MathText text={f.text} /></p>
                       <div className="mt-3"><EvidenceStrip checks={f.checks} /></div>
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                      <div className="mt-[13px] flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                         {f.kind === 'finding' ? (
                           f.source === 'desk'
                             ? <span className="text-dim">本仓库 Lean 流程 · <span className="num">{f.ref}</span> 冻结后被证伪</span>
@@ -181,8 +195,8 @@ export default function Findings() {
           </div>
         </section>
 
-        <details className="group pt-10 md:pt-16">
-          <summary className="flex cursor-pointer list-none flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4 transition-colors hover:bg-surface-2">
+        <details className="group pt-[34px] md:pt-[55px]">
+          <summary className="flex cursor-pointer list-none flex-wrap items-end justify-between gap-x-[34px] gap-y-2 border-b border-line pb-[13px] transition-colors hover:bg-surface-2">
             <h2 className="display text-2xl md:text-3xl">历史线索 · 待 Lean 形式化</h2>
             <span className="flex flex-wrap items-center gap-3 text-sm text-dim">
               <span>
@@ -193,7 +207,7 @@ export default function Findings() {
             </span>
           </summary>
 
-          <div className="mt-6">
+          <div className="mt-[21px]">
             <p className="max-w-3xl text-sm leading-7 text-dim">
               2026-12-10 之前用 Python 脚本查出的可疑结论，只是线索，不代表论文有错；要用 Lean 重新走一遍流程才算数。
             </p>
@@ -205,7 +219,7 @@ export default function Findings() {
             <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1) }} label="搜索历史线索" placeholder="搜索论文编号、标题或结论" className="mt-5 max-w-md" />
 
             {loading && !data.lean_queue ? <div className="mt-5"><Skeleton rows={5} /></div> : pageRows.length ? (
-              <div className="mt-4 space-y-2">
+              <div className="mt-[13px] space-y-2">
                 {pageRows.map((g) => {
                   const queuedCount = g.items.filter((x) => x.lean?.status === 'queued').length
                   const runningCount = g.items.filter((x) => x.lean?.status === 'in_progress').length

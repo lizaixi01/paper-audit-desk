@@ -23,6 +23,7 @@ export default function BountyBoard({
   title = '赏金榜',
   loading = false,
   limit = 5,
+  className = 'scroll-mt-24',
 }: {
   tasks: Task[]
   claims: Record<string, Claim>
@@ -31,6 +32,7 @@ export default function BountyBoard({
   title?: string
   loading?: boolean
   limit?: number
+  className?: string
 }) {
   const rows = useMemo(() => bountyEntries(tasks, claims), [tasks, claims])
   const [listOpen, setListOpen] = useState(false)
@@ -60,7 +62,7 @@ export default function BountyBoard({
     <>
       <Section
         id="bounty"
-        className="scroll-mt-24"
+        className={className}
         title={title}
         hint={hint}
         actions={

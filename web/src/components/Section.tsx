@@ -16,8 +16,8 @@ export default function Section({
   className?: string
 }) {
   return (
-    <section id={id} className={cx('py-10 md:py-16', className)} aria-labelledby={id ? id + '-title' : undefined}>
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b border-line pb-4">
+    <section id={id} className={cx('py-[34px] md:py-[55px]', className)} aria-labelledby={id ? id + '-title' : undefined}>
+      <div className="mb-[21px] flex flex-wrap items-baseline justify-between gap-x-[34px] gap-y-2 border-b border-line pb-[13px]">
         <div className="min-w-0">
           <h2 id={id ? id + '-title' : undefined} className="display text-2xl md:text-3xl">
             {title}

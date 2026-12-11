@@ -65,10 +65,10 @@ function Num({ children }: { children: React.ReactNode }) {
   return <b className="num font-medium text-ink">{children}</b>
 }
 
-/** prompt 全文折叠：主 prompt 首屏就展开，todo prompt 默认收起。 */
-function PromptDetails({ text, defaultOpen = false }: { text: string; defaultOpen?: boolean }) {
+/** prompt 全文折叠，默认收起；宽屏的主 prompt 在首屏右栏直接展示。 */
+function PromptDetails({ text }: { text: string }) {
   return (
-    <details open={defaultOpen} className="border border-line bg-surface">
+    <details className="border border-line bg-surface">
       <summary className="cursor-pointer list-none px-4 py-2.5 text-xs text-dim transition-colors hover:bg-surface-2 hover:text-ink">
         prompt 全文
       </summary>
@@ -129,22 +129,42 @@ export default function Join() {
             </a>
           </>
         }
+        aside={
+          <aside className="hidden w-full border border-line bg-surface p-[21px] lg:block" aria-label="AI 参与 prompt">
+            <div className="mb-[13px] flex items-baseline justify-between gap-3">
+              <span className="text-sm font-semibold text-ink">AI 参与 prompt</span>
+              <span className="text-xs text-dim">复制后整段交给 AI</span>
+            </div>
+            <pre className="prompt-box !max-h-[233px]" tabIndex={0}>{MAIN_PROMPT}</pre>
+          </aside>
+        }
       />
 
       <div className="wrap">
-        <div className="pt-10 md:pt-12">
-          <PromptDetails text={MAIN_PROMPT} defaultOpen />
+        {/* 黄金比例：首屏 φ:1 分栏之后，赏金榜是第一块；间距沿用 φ 数列 13 / 21 / 34 / 55 / 89 px */}
+        <BountyBoard
+          tasks={tasks}
+          claims={claims}
+          directions={dirs}
+          title="赏金榜 · 先审知名论文"
+          loading={loading && !data.tasks}
+          hint={<span>点行尾「领题 prompt」把这一篇交给 AI</span>}
+          className="scroll-mt-24 pb-[34px] pt-[55px] md:pb-[55px] md:pt-[89px]"
+        />
 
-          <p className="mt-3 text-xs leading-6 text-dim">
+        <div>
+          {/* 窄屏不显示首屏右栏，prompt 全文折叠在这里，免得把赏金榜挤出首屏 */}
+          <div className="mb-[21px] lg:hidden"><PromptDetails text={MAIN_PROMPT} /></div>
+          <p className="text-xs leading-6 text-dim">
             只想做某个方向：点该方向的「复制此方向 prompt」，末尾已加好「只领 <code className={CODE}>--topic 方向代号</code> 的论文」。
           </p>
 
           {loading && !data.directions ? (
-            <div className="mt-6"><Skeleton rows={1} height={20} /></div>
+            <div className="mt-[13px]"><Skeleton rows={1} height={20} /></div>
           ) : dirs.length ? (
             <ul
               id="branches"
-              className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs leading-6 text-dim"
+              className="mt-[13px] flex flex-wrap gap-x-[21px] gap-y-2 text-xs leading-6 text-dim"
               aria-label="六个方向与各方向待领篇数"
             >
               {dirs.map((d) => (
@@ -165,7 +185,7 @@ export default function Join() {
               ))}
             </ul>
           ) : (
-            <p className="mt-6 text-xs text-dim">方向数据暂时不可用。</p>
+            <p className="mt-[13px] text-xs text-dim">方向数据暂时不可用。</p>
           )}
         </div>
 
@@ -183,7 +203,7 @@ export default function Join() {
               </li>
             ))}
           </ol>
-          <p className="mt-6 max-w-3xl text-xs leading-6 text-dim">
+          <p className="mt-[21px] max-w-3xl text-xs leading-6 text-dim">
             <b className="font-semibold text-ink">计分</b>（问题确认后发）：形式化一篇 <Num>5</Num> 分（按覆盖率）· 你写的命题被确认有问题{' '}
             <Num>25</Num> 分（笔误 <Num>3</Num> 分，反例是你附的还是 AI 找的都算）· 证明一条成立 <Num>3</Num> 分。知名论文全部 × 赏金：引用 ≥
             <Num>100</Num> ×<Num>3</Num>，≥<Num>50</Num> ×<Num>2</Num>。一个人走完一篇有问题的论文：<Num>30</Num> 分，知名论文 <Num>60</Num> 或{' '}
@@ -193,17 +213,8 @@ export default function Join() {
           </p>
         </Section>
 
-        <BountyBoard
-          tasks={tasks}
-          claims={claims}
-          directions={dirs}
-          title="赏金榜 · 先审知名论文"
-          loading={loading && !data.tasks}
-          hint={<span>点行尾「领题 prompt」把这一篇交给 AI</span>}
-        />
-
-        <section className="pb-10 md:pb-16" aria-labelledby="tasks-title">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-line pb-4">
+        <section className="pb-[34px] md:pb-[55px]" aria-labelledby="tasks-title">
+          <div className="mb-[21px] flex flex-wrap items-baseline justify-between gap-x-[34px] gap-y-3 border-b border-line pb-[13px]">
             <h3 id="tasks-title" className="display min-w-0 text-xl md:text-2xl">
               不领新论文：补历史线索或别人漏掉的结论
             </h3>

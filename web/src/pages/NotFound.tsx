@@ -27,10 +27,10 @@ export default function NotFound() {
   if (legacy) return null
 
   return (
-    <div className="wrap flex min-h-[60vh] flex-col items-start justify-center py-20">
-      <h1 className="display mt-3 text-4xl">这条记录不在档案里。</h1>
-      <p className="mt-3 text-sm text-dim">地址可能写错了，或者这条结论已经被撤回。</p>
-      <div className="mt-6 flex gap-2">
+    <div className="wrap flex min-h-[61.8vh] flex-col items-start justify-center py-[89px]">
+      <h1 className="display text-4xl">这条记录不在档案里。</h1>
+      <p className="mt-[21px] text-sm text-dim">地址可能写错了，或者这条结论已经被撤回。</p>
+      <div className="mt-[34px] flex gap-[13px]">
         <Link className="border border-vermilion bg-vermilion px-4 py-2 text-sm text-[color:var(--on-vermilion)]" to="/">回概览</Link>
         <Link className="border border-line px-4 py-2 text-sm" to="/findings">看问题与证据</Link>
       </div>
