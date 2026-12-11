@@ -1766,6 +1766,12 @@ async function suiteUser() {
     selected.heatHeader.includes('过去一年得') && selected.heatHeader.includes(String(expected.userHeatTotalText)),
     selected.heatHeader);
 
+  // 选人时页面还在平滑滚动（scrollIntoView smooth）；滚动会触发 Heatmap 的 hideTip，
+  // 把刚显示的 tooltip 收掉——CI 上偶发「点格子没提示」就是这么来的。
+  // 先等滚动停稳、把热力图滚进视口，再点。
+  await sleep(700);
+  await evaluate("document.getElementById('heat')?.scrollIntoView({ block: 'center', behavior: 'auto' }); 1");
+  await sleep(200);
   const cellClicked = await evaluate(CLICK_HEAT_TODAY);
   const tipped = await waitFor('点热力图格子出现 .heat-tip', async () => {
     const s = await evaluate(USER_STATE);
