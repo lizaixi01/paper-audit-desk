@@ -65,7 +65,8 @@ jobs:
               git -C "$pages" rm -rfq .   # 清掉从 main 带过来的文件，下面只复制需要的
               # 首次创建时把站点依赖的静态内容从 main 复制过去；之后 deploy 只保留、不覆盖，
               # 数据变化由 sync-pages 同步。
-              for item in data reports badges scripts prompt join-zh.txt icon.svg .nojekyll; do
+              # icon.svg 由 web/dist 提供（web/public/icon.svg），这里不再从 main 复制旧图标。
+              for item in data reports badges scripts prompt join-zh.txt .nojekyll; do
                 if [ -e "$item" ]; then cp -a "$item" "$pages/$item"; fi
               done
               if [ -f tools/desk.py ]; then

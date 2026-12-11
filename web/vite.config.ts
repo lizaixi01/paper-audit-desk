@@ -9,7 +9,7 @@ const BASE = '/paper-audit-desk/'
 
 // 本地 dev/preview 从仓库根提供运行时数据与静态内容；构建产物不带 data/，
 // 发布分支上的 data/ 由 sync-pages.yml 单独维护。
-const CONTENT = ['data', 'reports', 'badges', 'prompt', 'tools', 'join-zh.txt', 'icon.svg']
+const CONTENT = ['data', 'reports', 'badges', 'prompt', 'tools', 'join-zh.txt']
 const TYPES: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',

@@ -19,7 +19,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 - 本地开发：`pnpm --dir web install`，`pnpm --dir web dev`，打开 `http://127.0.0.1:5173/paper-audit-desk/`。
 - 构建与冒烟：`pnpm --dir web build`，`node tools/smoke_frontend.mjs`（自动拉起 `vite preview`）。
 - 发布：`deploy-web.yml` 只在 `web/**` 变更时构建并写 `gh-pages`；`sync-pages.yml` 只同步 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/` 等静态内容。仓库 Pages 源需切到 `gh-pages`，见 [docs/DEPLOY_WEB.md](docs/DEPLOY_WEB.md)。
-- 旧的根目录静态页（`index.html`、`site-core.js`、`page-*.js`、`site.css`、`vendor/`、`sw.js`）在发布切换完成后再删除。
+- 旧的根目录静态站已于 2026-12-12 发布切换后删除：根目录只留数据与文档，页面全部由 `web/` 构建产物提供；旧地址（`results.html?paper=…` 等）由 `web/public/*.html` 重定向页跳到 `#/…`。`tools/check_site.py` 与 `vendor/` 一并移除。
 - 信息架构：概览页做「理解、判断与追踪」（6 个读数、最新确认、方向进度含「问题 N」与正在做的人）；加入页做「拿 prompt 与领题」（复制参与 prompt、方向 `--topic` 列表、交了之后会怎样的 4 步、赏金榜与任务 prompt、给 AI 的边界）；用户页做「一个人的贡献轨迹」。
 - Lean 命题页（`#/lean`，导航第 4 项）：读 `data/lean.json`，4 个 KPI（形式化 / 已冻结待证 / 证明成立 / 确认有问题）+ 搜索 + 20 份/页；展开每份可见 claims、跳过的结论、prove/refute/misformal 的 issue 快捷入口与 Lean 文件链接。首页只留「Lean 命题 · 形式化与证明进度」入口，不再内嵌长列表。
 - 用户页（`#/user`，导航「我的」）：读 `data/activity.json`（按北京时间记的每日 Lean 分），`?u=` 直链、未指定时读 `localStorage['desk-me']`；个人资料 + 4 个读数 + 得分构成 + 53 周热力图（对数刻度、月份标签、自绘 tooltip）+ 手上正在领的论文 + 所有用户选择器。贡献榜里的名字都指到这里。
