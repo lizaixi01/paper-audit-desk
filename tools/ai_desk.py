@@ -7,7 +7,7 @@
     3. 自动关卡：Lean 确认的问题，用两种提示各定性一次（笔误 / 实质性），核对 arXiv 最新版，
        按论文定义写 Python 重算反例（断网沙箱里运行），写一句只陈述事实的说明。都通过后公示 7 天进展示厅。
     4. 推荐：待审区（data/proposals.json）里别人推荐的论文，读摘要判断主要结论能不能忠实地写成 Lean 命题，
-       列出要用的 Mathlib 名字并在本地 Mathlib 源码里逐个核对；能写才进待领池，网站上的说明由 AI 写，不含人名和单位。
+       列出要用的 Mathlib 名字并在本地 Mathlib 源码里逐个核对；能写才进待领池。
   每一步都先在内存里记下，同一轮接着做下一步；失败的最多重试 3 轮。
 
 模型走 OpenAI 兼容的 chat/completions 接口：STEP_API_KEY（GitHub secret）、STEP_BASE_URL、STEP_MODEL（GitHub variable）。
@@ -692,7 +692,7 @@ SCREEN_PROMPT = """你在为论文审计台判断一篇别人推荐的论文能�
 摘要：
 {abstract}
 
-推荐人的话（只作参考，可能夸大，也可能有人名，不要照抄）：
+推荐人的话（只作参考，可能夸大）：
 {note}
 
 判断它的主要结论能不能**忠实地**写成 Lean 4 + Mathlib 的命题。拿不准就判 false。
@@ -705,9 +705,8 @@ SCREEN_PROMPT = """你在为论文审计台判断一篇别人推荐的论文能�
 只回一个 ```json 代码块：
 {{"formalisable": true, "mathlib": ["Nat.Prime", "ZMod"], "claim": "一句话：要形式化的主要结论（中文）", "why": "一句话理由；false 时写清缺什么"}}
 - mathlib：写命题要用到的 Mathlib 里真实存在的完整名字，true 时 1 到 20 个。每个名字都会在 Mathlib 源码里核对，一个查不到就判不合格，不确定的不要写。
-- claim 和 why 会公开显示在网站上：只写数学内容，不写任何人名、单位、学校、期刊评价，不评价作者。
+- claim 和 why 会公开显示在网站上。
 """
-PERSONAL = re.compile(r'老师|教授|教师|学院|大学|研究所|实验室|同学|Prof\.|University|Institute|College|Dr\.', re.I)
 MATHLIB_NAMES = None
 
 
@@ -730,11 +729,9 @@ def screen(p, ask=None, names=None):
     missing = [x for x in ml if names is not None and x not in names]
     claim, why = str(v.get('claim') or '').strip()[:300], str(v.get('why') or '').strip()[:300]
     ok = v.get('formalisable') is True and bool(ml) and bool(claim) and not missing
-    if ok and PERSONAL.search(claim):          # 公开显示的话不能带人名、单位：带了就不收，下一轮重判
-        raise ValueError('claim 里有人名或单位')
     if missing:
         why = 'Mathlib 里查不到：' + '、'.join(missing[:5]) + (f'。{why}' if why else '')
-    return dict(kind='screen', paper=p['id'], ok=ok, claim=claim if ok else '', why=PERSONAL.sub('…', why), mathlib=ml)
+    return dict(kind='screen', paper=p['id'], ok=ok, claim=claim if ok else '', why=why, mathlib=ml)
 
 
 # ---- 巡检 ----

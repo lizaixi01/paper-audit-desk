@@ -394,7 +394,7 @@ class Screen(unittest.TestCase):
     def answer(self, **v):
         return lambda prompt: '```json\n' + json.dumps(v, ensure_ascii=False) + '\n```'
 
-    def test_formalisable_paper_goes_to_pool_without_note(self):
+    def test_formalisable_paper_goes_to_pool_with_note(self):
         p = ci.load('proposals.json', [])[0]
         r = ai_desk.screen(p, self.answer(formalisable=True, mathlib=['SimpleGraph', 'SimpleGraph.CliqueFree'],
                                           claim='对 n ≥ 4，r(C_n, K_4) 的精确值', why='图和团 Mathlib 都有'),
@@ -403,10 +403,9 @@ class Screen(unittest.TestCase):
         notes = lean_desk.apply_ai({}, r, write=True)
         t = ci.load('tasks.json', [])[0]
         self.assertEqual((t['id'], t['why'], t['added_by'], t['topic'], t['citations']),
-                         ('2501.00009', '对 n ≥ 4，r(C_n, K_4) 的精确值', 'u', 'graph', 7))
+                         ('2501.00009', '对 n ≥ 4，r(C_n, K_4) 的精确值。推荐理由：某某老师推荐', 'u', 'graph', 7))
         q = ci.load('proposals.json', [])[0]
-        self.assertEqual(q['status'], 'accepted')
-        self.assertNotIn('note', q)
+        self.assertEqual((q['status'], q['note']), ('accepted', '某某老师推荐'))
         self.assertNotIn('abstract', q)
         self.assertEqual(notes[0][0], 9)
         self.assertIn('"kind": "ai-add", "status": "ok"', notes[0][1])
@@ -423,14 +422,11 @@ class Screen(unittest.TestCase):
         self.assertEqual(ci.load('proposals.json', [])[0]['status'], 'rejected')
         self.assertIn('"status": "rejected"', notes[0][1])
 
-    def test_names_in_public_text_are_not_published(self):
-        with self.assertRaises(ValueError):
-            ai_desk.screen(ci.load('proposals.json', [])[0],
+    def test_names_in_claim_are_kept(self):
+        r = ai_desk.screen(ci.load('proposals.json', [])[0],
                            self.answer(formalisable=True, mathlib=['SimpleGraph'], claim='某某老师证明的 Ramsey 数', why='y'),
                            names={'SimpleGraph'})
-        r = ai_desk.screen(ci.load('proposals.json', [])[0],
-                           self.answer(formalisable=False, mathlib=[], claim='', why='Prof. X 的码 Mathlib 没有'), names=set())
-        self.assertNotIn('Prof.', r['why'])
+        self.assertEqual((r['ok'], r['claim']), (True, '某某老师证明的 Ramsey 数'))
 
     def test_errors_retry_then_give_up(self):
         for i in range(3):
