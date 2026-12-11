@@ -353,13 +353,20 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None):
         except Exception:  # noqa: BLE001  原文引文可有可无
             got['original'] = ''
         return check(sid[1:], src, ['claim_1'])
-    v = retry_chain(asks, lambda fb: SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
-                                                           locator=str(c.get('original') or '')[:1500], feedback=fb, paper=paper),
-                    check_second)
-    res = dict(kind='second', claim=cid, ok=bool(v.get('ok')), attempts=v.get('attempts'), errors=v.get('errors') or [])
-    if not v.get('ok'):
-        return res
-    res.update(source=got['src'], original=got.get('original', '')[:4000])
+    if sid in s['forms']:
+        # 第二版已经写好、编译过，只是上一轮没证出等价：这轮只重试等价，换一个模型先来，上下文从头开始（不带上一轮的失败记录）
+        res = dict(kind='second', claim=cid, ok=True, existing=True, attempts=0, errors=[])
+        k = (c.get('ai_equiv') or {}).get('tries', 0) + 1
+        asks = asks[k % len(asks):] + asks[:k % len(asks)]
+        got['src'] = ''
+    else:
+        v = retry_chain(asks, lambda fb: SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
+                                                               locator=str(c.get('original') or '')[:1500], feedback=fb, paper=paper),
+                        check_second)
+        res = dict(kind='second', claim=cid, ok=bool(v.get('ok')), attempts=v.get('attempts'), errors=v.get('errors') or [])
+        if not v.get('ok'):
+            return res
+        res.update(source=got['src'], original=got.get('original', '')[:4000])
     ma, mb = f'Audit.{c["form"]}', f'Audit.{sid}'
     goal = f'{ma}.{c["id"].split(".")[1]} ↔ {mb}.claim_1'
     a = strip_comments(lean_check.module_path(ma).read_text(encoding='utf-8'))
@@ -555,8 +562,9 @@ def todo(s):
              and (f.get('ai_review') or {}).get('tries', 0) < TRIES
              and any(c['form'] == f['id'] and c['status'] == 'pending' for c in claims)
              and not any(c['form'] == f['id'] and any(r['user'] == lean_desk.AI_USER for r in c['reviews']) for c in claims)]
-    seconds = [c for c in claims if c['status'] == 'refuted' and lean_desk.second_id(c['id']) not in s['forms']
-               and not lean_desk.confirmed(c, s) and (c.get('ai_second') or {}).get('tries', 0) < TRIES]
+    seconds = [c for c in claims if c['status'] == 'refuted' and not lean_desk.confirmed(c, s) and not c.get('equiv') and (
+        (c.get('ai_equiv') or {}).get('tries', 0) < TRIES if lean_desk.second_id(c['id']) in s['forms']   # 第二版有了，重试等价
+        else (c.get('ai_second') or {}).get('tries', 0) < TRIES)]
     judges = [c for c in claims if lean_desk.confirmed(c, s) and not c.get('judge') and not c.get('checked')
               and c.get('judge_tries', 0) < TRIES]
     appeals = [c for c in claims if (c.get('appeal') or {}).get('status') == 'open' and c['appeal'].get('tries', 0) < TRIES]

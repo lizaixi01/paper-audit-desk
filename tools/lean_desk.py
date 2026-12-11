@@ -99,7 +99,8 @@ def lean_text(body, user, fetch=None):
     raise ValueError('提交里没有 ```lean 代码块，也没有 .lean.txt / .lean.json 附件或 Gist')
 
 
-def form_meta(body, user):
+def form_meta(body, user, pid=None):
+    """提交的 meta.json。给了 pid 就由论文池定版本（ci.paper_version：领取时记下的 arXiv 最新版），参与者不用填。"""
     d = json.loads(ci.submission_text(body, user))
     claims, skipped = d.get('claims', []), d.get('skipped', [])
     if not isinstance(claims, list) or not isinstance(skipped, list):
@@ -115,8 +116,10 @@ def form_meta(body, user):
     for c in claims:
         if not c.get('label') or not c.get('original'):
             raise ValueError(f'{c.get("name")} 缺少 label（论文里的编号）或 original（原文）')
-    if not re.fullmatch(r'v\d+', str(d.get('version', ''))):
-        raise ValueError('JSON 里要写形式化依据的 arXiv 版本，例如 "version": "v2"（用最新版）')
+    if pid:
+        d['version'] = ci.paper_version(pid, user, d.get('version'))
+        if not re.fullmatch(r'v\d+', str(d.get('version') or '')):
+            raise ValueError('查不到这篇论文在 arXiv 上的版本（网络问题）。过一会儿重交，或在 JSON 里写 "version": "vN"（arXiv 最新版）')
     d['claims'], d['skipped'] = claims, skipped
     return d
 
@@ -194,7 +197,7 @@ def check(out):
         if problem:
             res.update(errors=[problem], rejected=True)   # 条件不符（没冻结、已被证明等），不是 Lean 没通过
         elif kind == 'formalise':
-            meta = form_meta(it['body'], it['user'])
+            meta = form_meta(it['body'], it['user'], groups[0])
             if not meta['claims']:
                 res.update(ok=True)   # 全部跳过：没有命题要编译
             else:
@@ -240,9 +243,9 @@ def record(out):
     imports, body = lean_check.split_imports(src)
     n = it['number']
     if kind == 'formalise' and not form_meta(it['body'], it['user'])['claims']:
-        record_all_skipped(it, groups[0], form_meta(it['body'], it['user']), s)
+        record_all_skipped(it, groups[0], form_meta(it['body'], it['user'], groups[0]), s)
     elif kind == 'formalise':
-        meta = form_meta(it['body'], it['user'])
+        meta = form_meta(it['body'], it['user'], groups[0])
         fid = f'A{n}'
         lean_check.module_path(f'Audit.{fid}').parent.mkdir(parents=True, exist_ok=True)
         lean_check.module_path(f'Audit.{fid}').write_text(lean_check.wrap(f'Audit.{fid}', imports, body), encoding='utf-8')
@@ -451,6 +454,30 @@ def second_id(cid):
     return f'{fid}s{name.split("_")[1]}'
 
 
+def add_ai_equiv(s, c, sid, e, write, last):
+    """审计台 AI 证出了原形式化和第二版等价：写进 Sub、记 equiv；没证出就留言。last：这是最后一次重试。"""
+    notes, f, b = [], s['forms'][c['form']], f'{sid}.claim_1'
+    if e.get('ok') and not lean_check.guard(e['source'], allowed_audit={f'Audit.{c["form"]}', f'Audit.{sid}'}):
+        if write:
+            imports, body = lean_check.split_imports(e['source'])
+            mods = [f'Audit.{c["form"]}', f'Audit.{sid}']
+            path = lean_check.module_path(f'Sub.S{sid[1:]}')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(lean_check.wrap(f'Sub.S{sid[1:]}', list(dict.fromkeys(imports + mods)), body), encoding='utf-8')
+        c['equiv'].append(dict(other=b, user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
+        s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
+        notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`，并证明了两版等价'
+                      f'（内核核对）。这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。'))
+    elif last:
+        notes.append((c['result']['issue'], f'审计台 AI 换了模型、每次从头开始又试了几轮，还是没证出 `{c["id"]}` 和第二版 `{b}` 等价。'
+                      f'这条停在「未确认」，不进问题页。可能是某一版读错了原文：任何人都可以交 `equiv {c["id"]} {b}`，'
+                      f'或用 `misformal` 指出哪一版写错了。'))
+    elif not c.get('ai_equiv'):
+        notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`（已编译），'
+                      f'这次没证出两版等价；之后几轮巡检会换模型、从头再试。'))
+    return notes
+
+
 def apply_ai(s, v, write=False):
     """把审计台 AI 的一条结果（tools/ai_desk.py）记到状态 s 上，返回 [(issue 号, 回复)]。
     巡检时在内存里先用（write=False），好在同一轮接着做下一步；记录 job 在最新的状态上再用一次（write=True，写 Lean 文件）。
@@ -490,6 +517,13 @@ def apply_ai(s, v, write=False):
         return notes
     if kind == 'second':
         sid = second_id(c['id'])
+        if v.get('existing'):   # 只重试了等价
+            info = c.setdefault('ai_equiv', dict(tries=0))
+            info['tries'] += 1
+            if c['status'] != 'refuted' or sid not in s['forms'] or c.get('equiv'):
+                return notes
+            notes += add_ai_equiv(s, c, sid, v.get('equiv') or {}, write, last=info['tries'] >= 3)
+            return notes
         info = c.setdefault('ai_second', dict(tries=0))
         info['tries'] += 1
         if c['status'] != 'refuted' or sid in s['forms']:
@@ -514,22 +548,7 @@ def apply_ai(s, v, write=False):
         s['claims'][b] = dict(id=b, form=sid, paper=c['paper'], user=AI_USER, label=c['label'],
                               original=str(v.get('original') or '')[:4000], plain='', status='second', reviews=[], equiv=[],
                               reports=[], result=None)
-        e = v.get('equiv') or {}
-        if e.get('ok') and not lean_check.guard(e['source'], allowed_audit={f'Audit.{c["form"]}', f'Audit.{sid}'}):
-            if write:
-                imports, body = lean_check.split_imports(e['source'])
-                mods = [f'Audit.{c["form"]}', f'Audit.{sid}']
-                path = lean_check.module_path(f'Sub.S{sid[1:]}')
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(lean_check.wrap(f'Sub.S{sid[1:]}', list(dict.fromkeys(imports + mods)), body), encoding='utf-8')
-            c['equiv'].append(dict(other=b, user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
-            s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
-            notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`，并证明了两版等价'
-                          f'（内核核对）。这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。'))
-        else:
-            notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`（已编译），'
-                          f'但没证出两版等价。任何人都可以交 `equiv {c["id"]} {b}`，证出来得第二版的分（10 × 赏金）。'
-                          f'证不出，可能是某一版读错了原文，也可能是论文有笔误，欢迎用 `misformal` 报告。'))
+        notes += add_ai_equiv(s, c, sid, v.get('equiv') or {}, write, last=False)
         return notes
     if kind == 'appeal':
         a = c.get('appeal') or {}

@@ -582,8 +582,8 @@ def pair_problems(meta, src):
         miss = [k for k in ('label', 'original') if not str(c.get(k) or '').strip()]
         if miss:
             p.append(f'{c.get("name")} 缺 {"、".join(miss)}')
-    if not str(meta.get('version') or '').startswith('v'):
-        p.append('JSON 里要写 version（形式化依据的 arXiv 版本，如 v2）')
+    if meta.get('version') and not str(meta['version']).startswith('v'):
+        p.append('version 要写成 vN（也可以不写：审计台按领取时记下的 arXiv 最新版）')
     return p
 
 

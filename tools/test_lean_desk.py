@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import ci  # noqa: E402
 import lean_check  # noqa: E402
 import lean_desk  # noqa: E402
+os.environ['DESK_NO_ARXIV'] = '1'   # 测试不连 arXiv（子进程也继承）
 
 FORM = '''```json
 {"version": "v2", "claims": [{"name": "claim_1", "label": "Theorem 1", "original": "Every n > 1 has a prime factor."},
