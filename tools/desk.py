@@ -646,6 +646,7 @@ def lean_check(a):
         problems.append('JSON 里的命题名必须是 claim_1、claim_2 …')
     if kind == 'formalise':
         problems += pair_problems(meta, src)
+        problems += getattr(lc, 'package_problems', lambda m, x: [])(meta, src)
     if problems or not can_compile:
         r = dict(ok=not problems, compiled=False, errors=problems)
         if not problems:
