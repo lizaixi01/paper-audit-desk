@@ -71,6 +71,17 @@ class Helpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             ai_desk.paper_source('2501.00001', 'v2', lambda url: b'%PDF-1.5 ...')
 
+    def test_json_with_latex_and_repair(self):
+        self.assertEqual(ai_desk.json_block('```json\n{"note": "$\\frac{1}{2} \\le n$"}\n```')['note'], '$\\frac{1}{2} \\le n$')
+        calls = []
+
+        def ask(prompt):
+            calls.append(prompt)
+            return '{"a": "unterminated' if len(calls) == 1 else '```json\n{"a": 1}\n```'
+        self.assertEqual(ai_desk.ask_json(ask, 'P' * 50), {'a': 1})
+        self.assertTrue(calls[1].startswith('The JSON in your previous reply'))
+        self.assertNotIn('P' * 50, calls[1])     # 修复时不再带论文
+
     def test_attached_theorems(self):
         self.assertEqual(lean_check.attached(ONE_SHOT), [('refute', 'claim_2')])
 
