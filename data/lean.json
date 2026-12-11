@@ -9023,8 +9023,17 @@
    "label": "Transformation A, PDF p. 8, strict spectral inequality",
    "original": "\\(\\rho_\\alpha(T')>\\rho_\\alpha(T)\\), when a path of length \\(p\\) attached to a tree vertex is replaced by two attached paths of lengths 2 and \\(p-2\\).",
    "plain": "用带标签顶点按原文构造单路径和双路径，在意图使用的 p≥4 及 0≤α<1 内比较最大实特征值。最大实根用对称实矩阵特征方程零点的上确界定义。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2117,
+     "verdict": "problem",
+     "note": "已阅读当前 paper.pdf，首页标为 arXiv:1805.05808v1，2018-05-15。PDF 第8页 Transformation A 印刷陈述为：T1 有 n−p 个顶点，在任意顶点 v 接长度 p 的悬挂路径得到 T，接长度 2 和 p−2 的两条悬挂路径得到 T′，然后声称 m(T)=m(T′) 且 rho_alpha(T′)>rho_alpha(T)。本 pending 只抽取其中的严格谱不等式，不要求把匹配数等式也纳入 claim_1。第2页定义 A_alpha=alpha D+(1−alpha)A 及谱半径，第4页 Theorem 1.6 和第8页所在证明使用 0≤alpha<1；这些与 Lean 的矩阵和 alpha 范围相符。Lean 第11—20行确实构造指定的单路径和两路径，长度按边数计，根不计入新增顶点；Lean 的 n 是原树顶点数，对应原文的 n−p，仅为重参数化。第37—41行却额外要求 4≤p，第8页 Transformation A 没有印出此条件，也没有印出可推出此条件的参数限制；第4页 Theorem 1.6 的总顶点数 n≥4 并不推出悬挂路径长度 p≥4。因此 bounds 和 as_printed 为 false：不能用意图中的适用范围补齐印刷版漏项。其余量词、树假设、根任取及严格不等式方向相符。前提可满足，例如 n=1、p=4、g 为单点树、alpha=0。有效参数下两个邻接矩阵均对称且非负，维数至少为5；实特征根集合非空、有界且有限，故 sSup 是最大特征值，也等于谱半径，不依赖空集上确界或其他无效值。另须忠实记录原文本身的问题：上述单点树例中 T 是五顶点路径，而两条长度2的路径共根所得 T′ 仍是五顶点路径，故二者谱半径相等，Lean 的严格不等式也为假。这是印刷断言本身在允许的根和基树上已有的缺陷，不能据此偷偷加入根度数或基树大小限制；本次 problem 的文本漂移依据是实际新增的 p≥4。",
+     "readback": "任取自然数 n、p、顶点标号为 Fin n 的可判定简单图 g、其中一个根顶点和实数 alpha。若 g 是树、p 至少为四且 alpha 大于等于零而小于一，则下述第二个矩阵的最大实特征根严格大于第一个：两者均保留原树并加入 p 个新顶点；第一个把新顶点依次连成从根出发的长为 p 的路径，第二个切断新顶点 n+1 与 n+2 之间的边，另将根接到新顶点 n+2，形成从根出发长为二和 p 减二的两条路径。矩阵的对角项是 alpha 乘顶点度，邻接位置另加一减 alpha；所谓最大实特征根定义为 det(lambda I 减该矩阵) 等于零的实数 lambda 集合的上确界。",
+     "at": "2026-12-11T07:33:18Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
