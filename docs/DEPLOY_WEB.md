@@ -7,18 +7,18 @@ Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把
 | 分支 | 内容 | 谁维护 |
 |---|---|---|
 | `main` | `data/`、`reports/`、`badges/`、`prompt/`、`web/` 源码、文档 | 机器人 / 维护者 |
-| `gh-pages` | 线上站点：`web/dist` 的页面与 `assets/` + `data/`、`reports/`、`badges/`、`scripts/` + `prompt/`、`join-zh.txt`、`tools/desk.py`、`icon.svg`、`.nojekyll` | 下面三个工作流 |
+| `gh-pages` | 线上站点：`web/dist` 的页面与 `assets/` + `data/`、`reports/`、`badges/`、`scripts/` + `prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`icon.svg`、`.nojekyll` | 下面三个工作流 |
 
 工作流分工：
 
 - **`deploy-web.yml`**：只在 `web/**` 合入 `main` 时跑（也可手动 `workflow_dispatch`）。
   `pnpm --dir web install --frozen-lockfile` → `pnpm --dir web build` → 用 `web/dist` 覆盖 `gh-pages` 的页面与 `assets/`。
-  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`.nojekyll` 复制过去，第一版就有数据和报告；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
+  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`.nojekyll` 复制过去，第一版就有数据和报告；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
   之后每次发布**保留**这些内容，并清掉旧静态站的根目录文件（`index.html`、`site.css`、`site-core.js`、`page-*.js`、`vendor/`）避免残留。
   `web/dist/sw.js`（`web/public/sw.js` 的自毁式 service worker，旧访客靠它清缓存并退出旧壳）必须存在，缺失时发布直接失败。
   push 被别的 job 抢先时自动重试 5 次。
 - **`sync-pages.yml`**：`desk`、`lean` 机器人跑完后（`workflow_run`）、每 10 分钟、手动触发。
-  把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py` 整体替换到 `gh-pages`，**不运行 Vite**，不动页面、`assets/` 与 `icon.svg`（图标属于前端产物）。
+  把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py` 整体替换到 `gh-pages`，**不运行 Vite**，不动页面、`assets/` 与 `icon.svg`（图标属于前端产物）。
 - **`cn-mirror.yml`**：`deploy-web` 或 `sync-pages` 成功后、每 10 分钟、手动触发，把 `gh-pages` 内容增量同步到国内对象存储（见 [CN_MIRROR.md](CN_MIRROR.md)）。
 
 > **为什么不用 `on: push` 同步？** GitHub 用 `GITHUB_TOKEN` 推送的提交不会触发 `push` 工作流（防止递归）。
@@ -44,7 +44,7 @@ Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把
    gh api 'repos/lizaixi01/paper-audit-desk/contents/index.html?ref=gh-pages' --jq .path
    ```
 
-3. **检查首次创建时自动复制的静态内容**（`deploy-web` 已从 `main` 复制 `data/`、`reports/`、`badges/`、`prompt/`、`join-zh.txt`、`tools/desk.py` 等，不需要手动 seed）：
+3. **检查首次创建时自动复制的静态内容**（`deploy-web` 已从 `main` 复制 `data/`、`reports/`、`badges/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py` 等，不需要手动 seed）：
 
    ```bash
    gh api 'repos/lizaixi01/paper-audit-desk/contents/join-zh.txt?ref=gh-pages' --jq .path
