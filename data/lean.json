@@ -3640,7 +3640,11 @@
      "label": "Analytic asymptotics and bounds",
      "why": "本次核验与 A1638/A1639 相同的 Proposition 2.2(2)。"
     }
-   ]
+   ],
+   "ai_review": {
+    "tries": 1,
+    "error": "Unterminated string starting at: line 1 column 851 (char 850)"
+   }
   },
   "A2002": {
    "id": "A2002",
@@ -3654,7 +3658,11 @@
      "label": "Shadow-boundary Borsuk bounds",
      "why": "只复核 Remark 2 中投影纤维的集合归属与计数。"
     }
-   ]
+   ],
+   "ai_review": {
+    "tries": 1,
+    "error": "Expecting ',' delimiter: line 1 column 1918 (char 1917)"
+   }
   },
   "A1997": {
    "id": "A1997",
@@ -3696,7 +3704,20 @@
      "label": "Theorem 11.1 substantive dynamical estimates",
      "why": "本次只复核最终常数的逻辑关系，不把前置能量估计或整个定理当作已形式化。"
     }
-   ]
+   ],
+   "ai_review": {
+    "tries": 1
+   }
+  },
+  "A1671s1": {
+   "id": "A1671s1",
+   "paper": "1609.00835",
+   "user": "desk-ai",
+   "issue": 1671,
+   "at": "2026-12-11T06:24:03Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A1671.claim_1"
   }
  },
  "claims": {
@@ -6088,7 +6109,10 @@
     "at": "2026-12-11T05:47:59Z",
     "module": "Sub.S2034"
    },
-   "severity": "实质性"
+   "severity": "实质性",
+   "ai_second": {
+    "tries": 1
+   }
   },
   "A1671.claim_2": {
    "id": "A1671.claim_2",
@@ -11010,7 +11034,8 @@
     "at": "2026-12-11T05:09:53Z",
     "module": "Sub.S2026"
    },
-   "severity": "实质性"
+   "severity": "实质性",
+   "judge_tries": 1
   },
   "A1962.claim_1": {
    "id": "A1962.claim_1",
@@ -12253,6 +12278,14 @@
      "note": "对照 1911.02458 v2 §11.2 第 1768–1771 行末式及随后推论，常数 96·320·35·10⁹⁶ log(200·35·10) 与严格不等式 N < 10¹⁰³ 完全一致（注：log 底数为自然对数，此处按 Lean Real.log 保留，实际 RHS < 10¹⁰³ 故结论仍成立）。",
      "readback": "对任意实数 N，若 N - 1 ≤ 96 * 320 * 35 * 10⁹⁶ * log(200 * 35 * 10)，则 N < 10¹⁰³。",
      "at": "2026-12-11T06:14:38Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2004,
+     "verdict": "ok",
+     "note": "The paper displays the bound “N(c₁,c₂) - 1 ≤ … ≤ 96 · 320 · 35 · 10^96 log(200 · 35 · 10)” and then concludes “so that N(c₁,c₂) … < 10^103.” The Lean proposition preserves this constant, the non-strict hypothesis, and the strict conclusion. In particular, it retains the printed logarithm argument 200 · 35 · 10 rather than replacing it with 200 · 35 · 10^96; the displayed bound is approximately 9.52 × 10^102, so the inference is valid.",
+     "readback": "For every real number N, if N − 1 is at most 96 · 320 · 35 · 10^96 · log(200 · 35 · 10), then N is strictly less than 10^103.",
+     "at": "2026-12-11T06:24:03Z"
     }
    ],
    "equiv": [],
@@ -12277,12 +12310,34 @@
      "note": "对照 1911.02458 v2 §11.2 第 1767 行（代入 δ = 10⁻⁹⁶），前一行上界表达式与推论完全一致。",
      "readback": "对任意实数 N，若 N - 1 ≤ 320 * 35 * 10⁹⁶ * log(200 * 35 * 10⁹⁶)，则 N < 10¹⁰³。",
      "at": "2026-12-11T06:14:38Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 2004,
+     "verdict": "ok",
+     "note": "Immediately before the final displayed estimate, the paper gives “N(c₁,c₂) - 1 ≤ (320 · 35/δ) log(200 · 35/δ)” and subsequently concludes “so that N(c₁,c₂) … < 10^103.” Substituting δ = 10^-96 gives exactly the Lean constant, including the exponent 96 inside the logarithm. This preceding bound is approximately 2.575 × 10^102, so it also supports the stated strict upper bound.",
+     "readback": "For every real number N, if N − 1 is at most 320 · 35 · 10^96 · log(200 · 35 · 10^96), then N is strictly less than 10^103.",
+     "at": "2026-12-11T06:24:03Z"
     }
    ],
    "equiv": [],
    "reports": [],
    "result": null,
    "frozen_at": "2026-12-11T06:14:38Z"
+  },
+  "A1671s1.claim_1": {
+   "id": "A1671s1.claim_1",
+   "form": "A1671s1",
+   "paper": "1609.00835",
+   "user": "desk-ai",
+   "label": "Theorem 1",
+   "original": "If $T_{\\Delta}$ is a tree of maximal degree $\\Delta$ and $\\alpha\\in\\left[  0,1\\right]  ,$ then \\[\\rho\\left(  A_{\\alpha}\\left(  T_{\\Delta}\\right)  \\right)  <\\alpha\\Delta+2(1-\\alpha)\\sqrt{\\Delta-1}.\\] This bound is tight.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
   }
  }
 }
