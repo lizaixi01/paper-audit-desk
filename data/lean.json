@@ -9408,11 +9408,21 @@
    "label": "Proof of Lemma 2.1, finite support determination, PDF p. 4",
    "original": "With \\(m\\) distinct eigenvalues, the spectral measure is uniquely determined by its pairings with \\(1,t,\\ldots,t^{m-1}\\).",
    "plain": "先合并重复特征值。对同一组互异实支持点，两组权重的前 m 个幂矩相等当且仅当权重相等。Lean 用 Vandermonde 非奇异性证明。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2133,
+     "verdict": "ok",
+     "note": "已读取当前 paper.pdf，首页标识为 arXiv:2401.06022v2，19 Jul 2024。核对位置为印刷第4页第2节、Lemma 2.1 之前的证明段：先定义 μ_a=Σ_j |φ_j(a)|²δ_{λ_j}，再令 m≤n 为互异特征值个数，明确写出与 1,t,…,t^{m−1} 的配对以及 k=0,…,m−1。此 pending 对应其中有限支持唯一确定这一步，而非整条关于矩阵幂对角元的 Lemma 2.1。quantifiers：Lean 对 m、共同位置和两列系数全称量化，在位置单射的条件下给出双向等价，没有交换量词或让位置依赖指数。bounds：Fin m 的 k.val 恰为 0 至 m−1，求和也恰有 m 项，没有改成 n−1 或漏掉零次矩。hypotheses：共同位置对应同一固定矩阵 A 的互异谱值；这不是声称在未知位置的所有测度中由 m 个矩唯一确定。definitions/conventions：原文重复谱值处的系数相加后得到单射位置上的系数；在单射位置上，原子测度相等等价于各位置系数相等，因此函数等式正确表达该唯一性步骤。原文系数非负且总质量为1；Lean 表述其对任意实系数成立的线性代数形式，这些额外限制不参与该有限支持确定步骤，代入原文谱权重即得到原句。satisfiable：任意 m 都可取位置 j↦(j.val:ℝ)，并取相同的两列系数，单射前提不是矛盾。junk_values：m=0 时两边均为空条件/空函数相等，符合空支持；m=1 时零次矩就是唯一系数；位置为0时零次幂按多项式常数项取1，无除零、越界或未定义值。as_printed：目标段的指数、端点与系数均按印刷式核对，无须修正笔误。readback 已先依据原文及 review-source.lean 独立写入，再核对所给 plain，语义一致；但源码仅定义 Prop 并导入 Vandermonde，不能由此认定已提供 Vandermonde 证明。本裁决只针对语义忠实性。",
+     "readback": "对任意自然数 m，以及用 Fin m 编号的一列实数位置和两列实数系数，若位置映射是单射，则两列系数在这些位置上形成的加权幂和，对每个满足 0≤k<m 的整数指数都相等，当且仅当两列系数作为函数完全相等。每个幂和都是对全部 m 个位置求系数乘位置的 k 次方之和。",
+     "at": "2026-12-11T07:38:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:38:32Z"
   },
   "A1763.claim_1": {
    "id": "A1763.claim_1",
