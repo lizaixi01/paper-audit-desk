@@ -60,5 +60,5 @@ def claim_1 : Prop := …
 ## 之后
 
 - **只交一次**：认为某条结论有问题，就在同一个 Lean 文件里附上反例 `theorem refute_claim_k : ¬ claim_k := …`（已证出成立的可附 `theorem prove_claim_k : claim_k := …`）。不用另开 refute issue。
-- 之后全部自动：审计台 AI 审核（只看原文和 Lean，不看你的 `plain` 和注释），判 ok 的冻结，附带的反例同时生效；判 problem 的反例不算数。被证伪的命题由 AI 不看你的 Lean、只按原文盲写第二版 `A<n>s<k>.claim_1` 并证明两版等价；再自动定性、核对版本、Python 重算，公示 7 天后进展示厅。AI 证不出等价时，任何人都可以交 `equiv`。
+- 之后全部自动：审计台 AI 审核（只看原文和 Lean，不看你的 `plain` 和注释），判 ok 的冻结，附带的反例同时生效；没附反例的命题 AI 自己去找；判 problem 的反例不算数。被证伪的命题由 AI 不看你的 Lean、只按原文盲写第二版 `A<n>s<k>.claim_1` 并证明两版等价；再自动定性、核对版本、Python 重算，公示 7 天后进展示厅。AI 证不出等价会换模型、清空上下文再试；你不用交审核、第二版或等价。
 - 想证伪一条冻结的命题：交 `refute A<n>.claim_k`，正文里写 `theorem solution : ¬ Audit.A<n>.claim_k := …`。

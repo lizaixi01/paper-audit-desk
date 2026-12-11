@@ -666,8 +666,6 @@ async function suiteJoin(directionIds) {
 
   const wiring = await evaluate(COPY_WIRING);
   check('F4 join 2 个复制按钮都指向存在的 prompt（参与 prompt + 任务 prompt）', wiring.count === 2 && wiring.broken.length === 0, wiring);
-  const lean = await evaluate(`[...document.querySelectorAll('[data-lean]')].map(n => ({ key: n.dataset.lean, text: n.textContent.trim() }))`);
-  check('F5 join 2 个 Lean 任务数量都是数字', lean.length === 2 && lean.every(v => isDigits(v.text)), lean);
   const bounty = await evaluate(`document.querySelectorAll('#bounty [data-claim]').length`);
   check('F6 join 赏金榜有领题按钮', bounty > 0, bounty);
 }

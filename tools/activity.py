@@ -86,7 +86,7 @@ def aggregate(issues, lean, credits):
             t = review_at.get(issue_no(ref), '')
         elif kind == 'equiv':
             t = equiv_at.get(issue_no(ref), '')
-        elif kind in ('prove', 'refute', 'refute_misprint'):
+        elif kind in ('prove', 'refute', 'refute_misprint', 'problem', 'problem_misprint'):
             t = (c.get('result') or {}).get('at', '')
         elif kind in ('second', 'second_misprint'):
             t = when_second(c)

@@ -9,7 +9,7 @@
     if ($('add-paper')) $('add-paper').href = D.addURL();
 
     /* 贡献榜 */
-    const LEAN_PARTS = [['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['equiv', '等价', '对'], ['prove', '证明', '条'], ['refute', '证伪确认', '篇'], ['second', '第二版', '篇'], ['refute_misprint', '笔误证伪', '篇'], ['second_misprint', '笔误第二版', '篇'], ['correct', '更正', '条']];
+    const LEAN_PARTS = [['formalise', '形式化', '篇'], ['review', '审核', '篇'], ['equiv', '等价', '对'], ['prove', '证明', '条'], ['problem', '确认问题', '篇'], ['problem_misprint', '笔误', '篇'], ['refute', '证伪确认', '篇'], ['second', '第二版', '篇'], ['refute_misprint', '笔误证伪', '篇'], ['second_misprint', '笔误第二版', '篇'], ['correct', '更正', '条']];
     let scoreSeq = 0;
     const rankRow = b => {
       const L = b.lean || {};
@@ -78,7 +78,7 @@
     /* 一起来做 */
     const HELPS = [
       ['形式化论文', '选一个方向领一篇，把 Lean 提示词交给任何 AI，让它把论文的结论忠实写成 Lean 命题并提交。赏金榜上的知名论文分数翻倍。', 'join.html', '去加入', false],
-      ['Lean 形式化', '把论文的结论写成 Lean 命题（不写证明），开 formalise <arXiv 编号> 的 issue；或审核别人的形式化、证明两份形式化等价。证伪被确认 20 分 × 赏金，给它写独立第二版 10 分 × 赏金。', 'prompt/lean-zh.md', '看 Lean 提示词', true],
+      ['Lean 形式化', '把论文的结论写成 Lean 命题（不写证明），用 desk.py formalise 提交，有反例就一起附上。审核、第二版和等价都由审计台 AI 做。找到一个确认的问题 25 分 × 赏金。', 'prompt/lean-zh.md', '看 Lean 提示词', true],
       ['推荐论文', '把还没人审过的数学、理论计算机论文加进待领池：开一个标题为 add <arXiv 编号> 的 issue，机器人自动查重登记。推荐的论文被两人一致判为实质性问题，推荐人 +5 分。', D.addURL(), '推荐一篇', true],
       ['完善评分规则', '觉得计分不公平、能被刷分，或者想加新的奖励（比如交叉复核、找出误报）？提建议，讨论后写进规则。', D.helpURL('[规则建议] ', '现在的规则哪里不合理，建议怎么改：\n\n'), '提建议', true],
       ['开发与维护', '网站、机器人、审计提示词和 Lean 检查流程都在本仓库，开源。修 bug、加功能、改文档都欢迎。', 'https://github.com/' + D.REPO + '/issues', '看 issue', true],

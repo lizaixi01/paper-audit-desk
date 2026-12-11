@@ -57,7 +57,13 @@ class FlowBase(unittest.TestCase):
     def act(self, title, body, user, number, cmd=None, comment=''):
         env = dict(ISSUE_TITLE=title, ISSUE_BODY=body, ISSUE_USER=user, ISSUE_NUMBER=str(number), COMMENT=comment)
         with mock.patch.dict(os.environ, env):
-            kind, _ = lean_desk.parse_title(title)
+            kind, groups = lean_desk.parse_title(title)
+            if kind == 'review' and not cmd:   # 审核只由审计台 AI 做：测试里直接按 AI 审核记录
+                st = lean_desk.state()
+                lines, touched, _ = lean_desk.review_claims(st, f'A{groups[0]}', json.loads(body[8:-4])['claims'], lean_desk.AI_USER, number)
+                ci.save(lean_desk.STATE, st)
+                lean_desk.sync(st)
+                return '\n'.join(lines)
             if cmd:
                 getattr(lean_desk, cmd)()
             elif kind in ('formalise', 'prove', 'refute', 'equiv'):
@@ -82,38 +88,35 @@ class Flow(FlowBase):
         self.assertEqual(lean_status(), ['in_progress'])
         self.assertTrue((Path(self.tmp.name) / 'lean/Audit/A10.lean').exists())
         self.assertEqual(self.claim('A10.claim_2')['status'], 'pending')
-        # 不能在冻结前证伪；不能审自己的
+        # 不能在冻结前证伪
         self.assertIn('还没冻结', self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 11))
-        self.assertIn('不能审核自己的', self.act('review A10', review_body(claim_1=dict(OK_REVIEW)), 'alice', 12))
         # 清单没勾全不算；勾全了冻结
         msg = self.act('review A10', review_body(claim_1=dict(OK_REVIEW, checklist=dict(OK, satisfiable=False)),
                                                  claim_2=dict(OK_REVIEW)), 'carol', 13)
         self.assertIn('没有全部勾上', msg)
         self.assertEqual((self.claim('A10.claim_1')['status'], self.claim('A10.claim_2')['status']), ('pending', 'frozen'))
-        # 冻结后 7 天只有形式化者能证伪；过了保留期谁都可以
-        self.assertIn('只有形式化者 @alice', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 17))
-        s = lean_desk.state()
-        s['claims']['A10.claim_2']['frozen_at'] = '2000-01-01T00:00:00Z'
-        ci.save(lean_desk.STATE, s)
+        # 证明和反例只由形式化者自己交
+        self.assertIn('只由写出这条命题的人交', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 17))
         # 证伪失败不记录；成功则 refuted，但没有独立第二版之前不算 Lean 确认
         self.ok = False
-        self.assertIn('没有通过 Lean 检查', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 14))
+        self.assertIn('没有通过 Lean 检查', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'alice', 14))
         self.ok = True
-        msg = self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 15)
+        msg = self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'alice', 15)
         self.assertIn('审计台 AI 会不看这份 Lean', msg)
-        self.assertIn('已经被证伪', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'dave', 16))
+        self.assertIn('已经被证伪', self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'alice', 16))
         s = lean_desk.state()
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), s))
-        # 论文归 alice：别人不能再形式化，除非审计台 AI 3 轮都没写出第二版
+        # 论文归 alice：别人不能再形式化，也不能交等价证明
         self.assertIn('已经由 @alice 形式化', self.act('formalise 2501.00001', FORM, 'erin', 19))
+        self.assertIn('由审计台 AI 做', self.act('equiv A10.claim_2 A10.claim_1', '```lean\nimport Mathlib\n```', 'frank', 21))
+        # 审计台 AI 盲写第二版并证明等价 → Lean 确认
         s = lean_desk.state()
-        s['claims']['A10.claim_2']['ai_second'] = dict(tries=3)
+        s['forms']['A10s2'] = dict(id='A10s2', paper='2501.00001', user=lean_desk.AI_USER, issue=10, version='v1', skipped=[], second_of='A10.claim_2')
+        s['claims']['A10s2.claim_1'] = dict(id='A10s2.claim_1', form='A10s2', paper='2501.00001', user=lean_desk.AI_USER, label='Lemma 2',
+                                            original='', plain='', status='second', reviews=[], reports=[], result=None,
+                                            equiv=[dict(other='A10.claim_2', user=lean_desk.AI_USER, issue=10)])
+        s['claims']['A10.claim_2']['equiv'].append(dict(other='A10s2.claim_1', user=lean_desk.AI_USER, issue=10))
         ci.save(lean_desk.STATE, s)
-        # 另一个人独立形式化 + 等价证明 → Lean 确认，按赏金计分
-        self.act('formalise 2501.00001', FORM, 'erin', 20)
-        msg = self.act('equiv A10.claim_2 A20.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'frank', 21)
-        self.assertIn('算独立的双人形式化', msg)
-        s = lean_desk.state()
         self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), s))
         self.assertFalse(self.claim('A10.claim_2').get('checked'))
         msg = self.act('refute A10.claim_2', '', 'bob', 15, cmd='maintain', comment='/checked')
@@ -124,18 +127,18 @@ class Flow(FlowBase):
         f = ci.load('findings.json', [])
         self.assertEqual([(x['paper'], x.get('source'), x.get('ref'), x.get('issue')) for x in f],
                          [('2501.00001', 'desk', 'A10.claim_2', 15), ('2401.00009', 'ai4math', None, None)])
-        rows = lean_desk.credits(s, lambda p: 3)
-        got = sorted((r['user'], r['kind'], r['points']) for r in rows)
-        # 确认一个问题 30 × 赏金：证伪者 20、独立第二版作者 10
-        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found', 15), ('bob', 'refute', 60), ('carol', 'review', 2),
-                               ('erin', 'second', 30), ('frank', 'equiv', 2)])
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
+        # 一个人走完：形式化 5 + 确认问题 25；审核、第二版、等价是审计台 AI 做的，不计分
+        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'problem', 25)])
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
-        self.assertEqual((board['bob']['lean_points'], board['erin']['lean_points']), (20, 10))  # 测试数据里没有引用数，赏金 ×1
-        # 维护者判为笔误：十分之一
-        self.act('refute A10.claim_2', '', 'bob', 15, cmd='maintain', comment='/misprint')
+        self.assertEqual(board['alice']['lean_points'], 30)
+        # 赏金：这篇论文的所有分都乘倍数
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3))
-        self.assertIn(('bob', 'refute_misprint', 6), got)
-        self.assertIn(('erin', 'second_misprint', 3), got)
+        self.assertEqual(got, [('alice', 'formalise', 15), ('alice', 'problem', 75)])
+        # 判为笔误：约十分之一
+        self.act('refute A10.claim_2', '', 'alice', 15, cmd='maintain', comment='/misprint')
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
+        self.assertIn(('alice', 'problem_misprint', 3), got)
 
     def test_ok_review_needs_own_readback_and_as_printed(self):
         form = FORM.replace('"original": "Every n > 1 has a prime factor."}',
@@ -240,9 +243,11 @@ class Flow(FlowBase):
 
     def test_equiv_rules(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)
-        self.assertIn('同一份形式化', self.act('equiv A10.claim_1 A10.claim_2', '```lean\nimport Mathlib\n```', 'b', 11))
-        self.act('formalise 2501.00002', FORM.replace('2501.00001', '2501.00002'), 'erin', 12)
-        self.assertIn('不是同一篇论文', self.act('equiv A10.claim_1 A12.claim_1', '```lean\nimport Mathlib\n```', 'b', 13))
+        self.assertIn('由审计台 AI 做', self.act('equiv A10.claim_1 A10.claim_2', '```lean\nimport Mathlib\n```', 'b', 11))
+        env = dict(ISSUE_TITLE='review A10', ISSUE_BODY='', ISSUE_USER='b', ISSUE_NUMBER='12', COMMENT='')
+        with mock.patch.dict(os.environ, env):
+            lean_desk.review()
+        self.assertIn('审核由审计台 AI 做', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
 
     def test_missing_verdict_is_a_fault_not_a_failure(self):
         env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=FORM, ISSUE_USER='a', ISSUE_NUMBER='9')
@@ -259,8 +264,8 @@ class Flow(FlowBase):
         r = res(self.act('formalise 2501.00001', FORM, 'alice', 10))
         self.assertEqual((r['kind'], r['status'], r['id'], r['claims']), ('formalise', 'ok', 'A10', ['A10.claim_1', 'A10.claim_2']))
         self.assertEqual(res(self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 11))['status'], 'rejected')
-        r = res(self.act('review A10', review_body(claim_2=dict(OK_REVIEW)), 'carol', 12))
-        self.assertEqual((r['status'], r['claims']), ('ok', {'A10.claim_2': 'frozen'}))
+        self.act('review A10', review_body(claim_2=dict(OK_REVIEW)), 'carol', 12)
+        self.assertEqual(self.claim('A10.claim_2')['status'], 'frozen')
         self.ok = False
         r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'alice', 13))
         self.assertEqual((r['status'], r['errors']), ('fail', ['Type mismatch']))

@@ -32,19 +32,15 @@ BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分�
 RECOMMEND_POINTS = 5
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
+    # 一篇论文得的所有分都乘赏金（ci.bounty，按引用数）。人只做领取、形式化、提交；审核、第二版、等价是审计台 AI 做的，不计分
     formalise=5,        # 每人每篇论文一次：自己的形式化里至少一条命题被冻结；按覆盖率给（写了或在 skipped 说明了原因的结论占论文全部结论的比例）
-    review=2,           # 人工审核真的起了作用：它冻结了这条命题，或判 problem 的命题后来作废了（审计台 AI 已自动审核，人工审核可选）
-    equiv=2,            # 证明两份独立形式化的一对命题等价
-    prove=3,            # 一条冻结命题被 Lean 证明成立
-    # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 35 分 × 赏金，一个人做了几个角色就拿几份：
-    refute=20,          # 证伪者
-    second=10,          # 独立第二版：人写的给作者；审计台 AI 盲写的给证出等价的人
-    found=5,            # 被证伪那版的形式化者：照印刷版写，问题才找得出来
-    refute_misprint=2,  # 维护者判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
-    second_misprint=1,
-    found_misprint=1,
+    prove=3,            # 自己的一条冻结命题被 Lean 证明成立
+    problem=25,         # 自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 审计台 AI 盲写的第二版证明等价）
+    problem_misprint=3, # 自动关卡判为笔误（论文本意成立，只是写错了符号、下标、常数）：约十分之一
     correct=5,          # misformal 报告被采纳（命题作废）
 )
+# 贡献榜认的分项：现在的规则，加上旧规则的分项（早期记录和以前的明细仍按原样显示）
+LEAN_KINDS = set(LEAN_POINTS) | {'review', 'equiv', 'refute', 'second', 'found', 'refute_misprint', 'second_misprint', 'found_misprint'}
 STATUSES = {'pass', 'fail', 'untestable'}
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
@@ -339,7 +335,7 @@ def board(subs, tasks=(), credits=None):
     new = lambda u: agg.setdefault(u, dict(user=u, points=0, clue_points=0, lean_points=0, early_points=0, reviewed=0, pending=0,
                                            recommended=0, lean={}, sev={k: 0 for k in (*POINTS, '无确认')}))
     for c in credits:
-        if not isinstance(c, dict) or c.get('kind') not in LEAN_POINTS or not c.get('user'):
+        if not isinstance(c, dict) or c.get('kind') not in LEAN_KINDS or not c.get('user'):
             continue
         b = new(c['user'])
         pts = int(c.get('points', 0))
