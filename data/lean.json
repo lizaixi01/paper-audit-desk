@@ -6780,8 +6780,17 @@
    "label": "Theorem 1.2 (ILP linearity factor table)",
    "original": "${\\bf B}_{\\max}=\\max(2c_++3q-1\\mid (D-2)c_++Dq\\le\\delta;\\;c_+,q\\in\\mathbb{N})$. For fixed $D\\geq 3$: for $3\\leq D\\leq 5$, $\\max({\\bf B}_{\\max}/\\delta)=\\frac{2}{D-2}$ obtained for $\\delta=\\mathbb{N}\\cdot(D-2)$; for $D=6$, $\\max({\\bf B}_{\\max}/\\delta)=\\frac{2}{D-2}=\\frac{3}{D}$ obtained for all $\\delta$; for $D\\geq 7$, $\\max({\\bf B}_{\\max}/\\delta)=\\frac{3}{D}$ obtained for $\\delta=\\mathbb{N}\\cdot D$.",
    "plain": "忠实形式化 Theorem 1.2 中关于整数线性规划 B_max(D, δ) 与最大线性比 max(B_max / δ) 及取得最大值之 δ 集合的断言（D ≥ 3，δ ≥ 1；忠实保留按有限 δ ≥ 1 处取得 max = 2/(D-2) 或 3/D 的原文表述以便后续验证或证伪）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2032,
+     "verdict": "ok",
+     "note": "已读取本地锁定 PDF，首页为 arXiv:1307.5279v3，2016-02-01。对应印刷第2页 Theorem 2 的 ILP 和紧随其后的线性比表（资料标签称 Theorem 1.2，PDF 实际编号为 Theorem 2），以及第42页式(9)、(10)。Lean 第50—65行逐项保留目标函数的 −1、约束的 ≤、c 与 q 可为零、D≥3、δ≥1、三个 D 区间及表中倍数/所有 δ 的取值条件。IsGreatest 同时要求上界与实际取得，未偷换成上确界或渐近斜率；整除等价于正 δ 属于相应自然数倍数集合。D=6 时 2/(D−2)=3/D，未另列右式不改变命题。ILP 的可行集包含 (0,0)，且因两权重为正而有限，故最大值函数 B 的前提确实可满足；B(0) 任意且从未进入结论；所有分母在所量化范围非零，D−2 的自然数减法无截断问题。特别注意印刷表本身与 ILP 的 −1 不相容：D=3 时 B(δ)=2δ−1，任意有限正 δ 都有 B(δ)/δ<2。Lean 忠实保留了这一错误的有限处最大值及取得断言，未改成 sup、极限或 (B+1)/δ；本次 ok 表示照印刷版忠实，并非断言其可证明。先独立写入 readback 后才对照 plain，其所要求的照印刷版含义一致。",
+     "readback": "对每个至少为三的自然数 D，任取整数值函数 B；若它在每个正整数 δ 处都是约束 (D−2)c+Dq≤δ 下、非负整数 c 和 q 所给整数 2c+3q−1 的最大值，则断言：D 为三至五时，所有正整数 δ 的有理数比值 B(δ)/δ 有最大元 2/(D−2)，且恰在 δ 被 D−2 整除时等于该数；D 为六时，该最大元仍为 2/(D−2)，每个正整数 δ 都取到它；D 至少为七时，最大元为 3/D，且恰在 δ 被 D 整除时取到。",
+     "at": "2026-12-11T05:37:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6794,8 +6803,17 @@
    "label": "Proposition (Section 2, nonnegativity of degree)",
    "original": "The degree $\\delta(G)$ of a non trivial colored graph $G$ is a non negative integer.",
    "plain": "对 D ≥ 3 的任意非平凡 (D+1)-着色连通二部图 G，约化度 δ(G) = D(D-1)k(G)/2 + D - F(G) 为非负整数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2032,
+     "verdict": "ok",
+     "note": "印刷第4页第2节固定 D≥3，Definition 1 允许平行边并规定二部、逐色一次关联、连通和根边；第5页定义 k(G)、双色面、Definition 4 式(1)及 Proposition 1；第5—6页证明以 jacket 的亏格说明非负。Lean 第7—15行用每色双射完整保留平行的不同颜色边，根颜色与根白点唯一指定根边；SimpleGraph 仅用于底层连通性，未用于计算多重边面数。第24—44行的非空、封闭、正向迭代传递有限集合恰为双色置换的一个轨道，逐集合计一次，不按起点或方向重复计数；仅枚举 c₁<c₂，且 p 为白顶点数、面长为 2p，1≤p≤|W| 覆盖全部面。第46—48行 cgDelta 的值域为整数，故第67—71行的非负断言也已包含整数性；D(D−1) 总为偶数，先作自然数除二再转整数与印刷系数完全相等，最后减面数在整数中进行，不会截断为零。Fintype 对应论文有限计数图的语境，可判等不增加数学限制，双射保证黑白点数相等。rootVertex 和 Nonempty W 排除无顶点 ring graph，但未排除两顶点的非平凡图。取白黑各一个点、每色唯一双射可满足所有前提，此时面数为 D(D+1)/2、度为零；不存在空域真或无限类型 Nat.card 默认值干扰。原文系数、常数 D 和非负界均保留。独立 readback 写入后对照 plain，含义一致。",
+     "readback": "任取至少为三的自然数 D，以及有限且可判等的白、黑顶点类型，白顶点非空。每种颜色由白点到黑点的双射给出边，所有颜色合起来连通，并指定根颜色和根白点。对每对递增颜色，将先沿第一色到黑点、再沿第二色返回白点的置换的非空轨道各算一个面；轨道含 p 个白点时计作长度 2p 的面。把这些面总数从 D(D−1)/2 乘白点数再加 D 中减去，所得整数不小于零。",
+     "at": "2026-12-11T05:37:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6831,8 +6849,17 @@
    "label": "Lemma (Section 3.1, 2-connectivity)",
    "original": "Non trivial colored graphs are 2-connected.",
    "plain": "按第 3.1 节定义（任意删去单个顶点后剩余诱导子图仍连通），所有 D ≥ 3 的非平凡着色图均满足 2-连通性。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2032,
+     "verdict": "ok",
+     "note": "印刷第7页第3.1节在 Lemma 1 前明确将 2-connected 解释为不能通过删除单个顶点使图不连通，Lemma 1 原句为 Non trivial colored graphs are 2-connected，证明采用 G 限制到 V\\{w◦} 的诱导子图。背景条件来自第4页 Definition 1 及 D≥3 约定。Lean 第86—90行对每个 D≥3、每个有限带根着色图和每个 v:W⊕B 全称量化，并在 {x|x≠v} 上 induce 后要求 Connected，正好对应删任意一个顶点；两类顶点均被量化，没有把白顶点证明的对称性变成限制条件。逐色双射编码多重边，底层 SimpleGraph 合并平行边不会改变删点前后的连通性；未额外采用常见的至少三顶点的另一种二连通约定。白点非空且逐色双射给出黑点非空，原图至少两个顶点，因此删一点后的 Connected 不会因空图非空要求产生额外排除；两顶点、各色均连接该对顶点的图也被保留，其删点图为连通单点图。根颜色和根白点给出原文根边，无顶点 ring graphs 被排除。取白黑各单点即可满足前提，有限及可判等条件没有引入空量化或默认值漏洞。符合印刷原句及上下文的定义和范围。独立 readback 写入后对照 plain，含义一致。",
+     "readback": "对任意至少为三的自然数 D，任意有限可判等的白黑顶点类型及其逐色双射给出的带根连通着色图，白点非空；任取白点或黑点 v，删掉 v 后，在所有不等于 v 的顶点上取底层简单图的诱导子图，该图仍然连通。",
+     "at": "2026-12-11T05:37:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
