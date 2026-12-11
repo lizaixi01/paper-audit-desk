@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""静态检查：5 个页面的本地资源、版本号、导航、重复 id、CSS 括号、方向锚点、
+"""静态检查：6 个页面的本地资源、版本号、导航、重复 id、CSS 括号、方向锚点、
 join 分支文案（#branch-<id> 的 h3 名称与 --topic <id>）、vendor 体积。"""
 import html
 import json
@@ -10,8 +10,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html"]
-VERSION = "31"
+PAGES = ["index.html", "join.html", "findings.html", "results.html", "community.html", "user.html"]
+VERSION = "32"
 errors, warns = [], []
 
 
@@ -219,14 +219,14 @@ for name in PAGES:
 if not (ROOT / "sw.js").exists():
     errors.append("缺少 sw.js")
 
-# 旧地址跳转：5 个页面的 desk-home 必须一致，留空（不跳）或是 https 地址
+# 旧地址跳转：6 个页面的 desk-home 必须一致，留空（不跳）或是 https 地址
 homes = {name: re.search(r'<meta name="desk-home" content="([^"]*)">', (ROOT / name).read_text(encoding="utf-8")) for name in PAGES}
 if not all(homes.values()):
     errors.append("有页面缺少 <meta name=\"desk-home\">")
 else:
     vals = {m.group(1) for m in homes.values()}
     if len(vals) != 1:
-        errors.append(f"5 个页面的 desk-home 不一致：{sorted(vals)}")
+        errors.append(f"6 个页面的 desk-home 不一致：{sorted(vals)}")
     elif (v := vals.pop()) and not re.fullmatch(r"https://[a-z0-9.-]+(?:/[^\s\"]*)?", v):
         errors.append(f"desk-home 必须是 https 地址：{v}")
 

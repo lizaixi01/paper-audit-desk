@@ -25,7 +25,7 @@
       const aria = 'Lean ' + leanPoints + ' 分'; 
       const sid = 'score-detail-' + (++scoreSeq);
       return '<div class="rrow"><span class="pos">' + b.rank + '</span>' + D.avatar(b.user) +
-        '<a class="name" href="https://github.com/' + encodeURIComponent(b.user) + '" target="_blank" rel="noopener">@' + D.esc(b.user) + pioneerMark(b.user) + '</a>' +
+        '<a class="name" href="user.html?u=' + encodeURIComponent(b.user) + '">@' + D.esc(b.user) + pioneerMark(b.user) + '</a>' +
         '<div class="score" tabindex="0" aria-label="' + D.esc(aria) + '" aria-describedby="' + sid + '"><b class="pts">' + b.points + ' 分</b><span class="cnt">' + D.esc(compact) + '</span>' +
         '<div class="score-detail" id="' + sid + '" role="tooltip">' + detail + '</div></div></div>';
     };
@@ -51,7 +51,7 @@
       '<a class="pioneer" href="https://github.com/' + encodeURIComponent(b.user) + '" target="_blank" rel="noopener" title="' + D.esc(b.note || '') + '">' + D.avatar(b.user) +
       '<span class="no">No.' + String(b.no).padStart(3, '0') + '</span><span class="who">@' + D.esc(b.user) + '</span></a>').join('');
 
-    /* 历史领取记录（Python 时期已停收） */
+    /* 领取记录 */
     const stamp = c => { const t = Date.parse(c.submitted_at || c.at); return Number.isFinite(t) ? t : 0; };
     const byNewest = (a, b) => stamp(b[1]) - stamp(a[1]);
     const stageRows = s => Object.entries(claims).filter(([, c]) => c.status === s);
@@ -66,11 +66,11 @@
       return '<div class="job">' + D.avatar(c.user) + '<div class="t"><a class="paper-link" href="results.html?paper=' + encodeURIComponent(p) + '"><span class="mono">' + D.esc(p) + '</span> ' + D.esc(ctx.titles[p] || '') + '</a><small>' + meta + '</small></div>' +
         '<div class="lease">' + D.rel(c.at) + (c.status === 'claimed' ? '<div class="bar"><i class="seg doing" style="width:' + (100 * used).toFixed(0) + '%"></i></div>' : '') + '</div></div>';
     };
-    $('now').innerHTML = sorted.length ? '<div class="now">' + sorted.slice(0, 5).map(jobRow).join('') + '</div>' : '<div class="empty">还没有历史领取记录。去加入页把论文结论写成 Lean 命题吧。</div>';
+    $('now').innerHTML = sorted.length ? '<div class="now">' + sorted.slice(0, 5).map(jobRow).join('') + '</div>' : '<div class="empty">还没有领取记录。去加入页把论文结论写成 Lean 命题吧。</div>';
     const nowBtn = $('now-all');
     nowBtn.textContent = '查看全部 ' + sorted.length + ' 条';
     nowBtn.addEventListener('click', () => D.drawerList({
-      title: '历史领取记录 · ' + sorted.length + ' 条', items: sorted, row: jobRow,
+      title: '领取记录 · ' + sorted.length + ' 条', items: sorted, row: jobRow,
       match: ([p, c], q) => [c.user, ctx.titles[p] || '', p].join(' ').toLowerCase().includes(q),
       placeholder: '搜索用户名或论文', cls: 'now', unit: '条', empty: '没有匹配的记录。',
     }));
