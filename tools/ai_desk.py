@@ -751,7 +751,7 @@ def todo(s):
              and (f.get('ai_review') or {}).get('tries', 0) < TRIES
              and any(c['form'] == f['id'] and c['status'] == 'pending' for c in claims)
              and not any(c['form'] == f['id'] and any(r['user'] == lean_desk.AI_USER for r in c['reviews']) for c in claims)]
-    seconds = [c for c in claims if c['status'] == 'refuted' and not lean_desk.confirmed(c, s) and not c.get('equiv') and (
+    seconds = [c for c in claims if lean_desk.needs_second(c, s) and not c.get('equiv') and (
         (c.get('ai_equiv') or {}).get('tries', 0) < TRIES if lean_desk.second_id(c['id']) in s['forms']   # 第二版有了，重试等价
         else (c.get('ai_second') or {}).get('tries', 0) < TRIES)]
     alive = {c['form'] for c in claims if c['status'] in ('frozen', 'proved', 'refuted')}
@@ -765,7 +765,8 @@ def todo(s):
               and c.get('judge_tries', 0) < TRIES]
     appeals = [c for c in claims if (c.get('appeal') or {}).get('status') == 'open' and c['appeal'].get('tries', 0) < TRIES]
     newest = lambda xs: sorted(xs, key=lambda x: x.get('issue') or (x.get('result') or {}).get('issue') or 0, reverse=True)
-    return newest(forms) + [('appeal', c) for c in appeals], newest(seconds), newest(judges), newest(hunts), newest(covers)
+    seconds = newest([c for c in seconds if c['status'] == 'refuted']) + newest([c for c in seconds if c['status'] == 'proved'])   # 证伪的先做
+    return newest(forms) + [('appeal', c) for c in appeals], seconds, newest(judges), newest(hunts), newest(covers)
 
 
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None):

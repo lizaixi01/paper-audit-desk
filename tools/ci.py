@@ -271,15 +271,18 @@ def lead_rank(c):
     return 0 if any(x.get('severity') == '实质性' for x in leads) else 1 if leads else 2
 
 
-def lean_confirmed(c, claims):
-    """命题已冻结并被 Lean 证伪，且另一人独立写的形式化与它被证明等价（对方那条也没作废）。claims 是 lean.json 的 claims。"""
-    if c.get('status') != 'refuted':
-        return False
+def equivalent(c, claims):
+    """另一人独立写的形式化与这条被证明等价（对方那条也没作废）。"""
     for e in c.get('equiv', []):
         d = claims.get(e['other'])
         if d and d['status'] != 'retired' and d['user'].lower() != c['user'].lower():
             return True
     return False
+
+
+def lean_confirmed(c, claims):
+    """命题已冻结并被 Lean 证伪，且另一人独立写的形式化与它被证明等价（对方那条也没作废）。claims 是 lean.json 的 claims。"""
+    return c.get('status') == 'refuted' and equivalent(c, claims)
 
 
 def lean_status(lead, claims):
