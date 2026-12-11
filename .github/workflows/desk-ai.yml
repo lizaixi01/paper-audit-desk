@@ -1,0 +1,58 @@
+name: desk-ai
+# 审计台 AI（tools/ai_desk.py）巡检：审核新形式化、给证伪的命题盲写第二版并证等价、过自动关卡（定性、核对版本、重算反例）。
+# lean 工作流每跑完一次就巡检一轮，另外每小时一轮兜底（失败的会重试，积压的审核慢慢清掉）。
+# AI 跑在没有仓库权限的 job 里，只拿 STEP_API_KEY；它写的 Lean 和 Python 由断网、没有密钥的 outsider 用户运行。
+# 结果（ai.json）交给有写权限的 job，按和人工提交一样的规则校验后记录，回复评论到对应的 issue。
+on:
+  workflow_run:
+    workflows: [lean]
+    types: [completed]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: desk-ai
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: ./.github/actions/lean-sandbox
+      - name: sweep
+        env:
+          STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
+          STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
+          STEP_MODEL: ${{ vars.STEP_MODEL }}
+          DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}   # 例如 review=3,second=1,judge=1：控制每轮花多少额度
+          LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
+        run: python3 tools/ai_desk.py sweep out
+      - uses: actions/upload-artifact@v4
+        with: { name: ai, path: out/ai.json, if-no-files-found: ignore }
+
+  record:
+    needs: sweep
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: ai, path: out }
+      - uses: ./.github/actions/commit-and-reply
+        with: { run: 'python3 tools/lean_desk.py ai_record out', message: 'lean: desk-ai sweep' }
+      - name: reply on issues
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -f notes.json ] || exit 0
+          python3 - <<'PY'
+          import json, subprocess
+          for n in json.load(open('notes.json')):
+              body = '**审计台 AI**：' + n['text']
+              subprocess.run(['gh', 'issue', 'comment', str(n['issue']), '--body', body], check=False)
+          PY

@@ -17,7 +17,7 @@
   推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
 所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
 import ast, json, os, re, subprocess, sys, time, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,15 +32,17 @@ BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分�
 RECOMMEND_POINTS = 5
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
-    formalise=5,        # 一份形式化里至少一条命题被冻结（按份，不按条，免得拆条刷分）
-    review=2,           # 一次审核（一个 review issue）；判 ok 的命题后来被作废，这次审核不得分
+    formalise=5,        # 每人每篇论文一次：自己的形式化里至少一条命题被冻结
+    review=2,           # 人工审核真的起了作用：它冻结了这条命题，或判 problem 的命题后来作废了（审计台 AI 已自动审核，人工审核可选）
     equiv=2,            # 证明两份独立形式化的一对命题等价
     prove=3,            # 一条冻结命题被 Lean 证明成立
-    # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 30 分 × 赏金，按篇算一次：证伪者 20，第二版作者 10。
+    # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 35 分 × 赏金，一个人做了几个角色就拿几份：
     refute=20,          # 证伪者
-    second=10,          # 独立第二版的作者（最先和证伪的那条证明等价的一份）
-    refute_misprint=2,  # 同上，但维护者判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
+    second=10,          # 独立第二版：人写的给作者；审计台 AI 盲写的给证出等价的人
+    found=5,            # 被证伪那版的形式化者：照印刷版写，问题才找得出来
+    refute_misprint=2,  # 维护者判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
     second_misprint=1,
+    found_misprint=1,
     correct=5,          # misformal 报告被采纳（命题作废）
 )
 STATUSES = {'pass', 'fail', 'untestable'}
@@ -72,6 +74,32 @@ def say(text, quiet=False):
 
 def now():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def later_than(at, days):
+    return (datetime.strptime(at, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc) + timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def later(days):
+    return (datetime.now(timezone.utc) + timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def paper_owner(lean, pid):
+    """论文归第一个交了形式化（写出了命题）的参与者：之后只有他能再交形式化。全部跳过的、审计台 AI 的第二版不算。"""
+    forms = [f for f in (lean.get('forms') or {}).values()
+             if f.get('paper') == pid and not f.get('all_skipped') and not f.get('second_of') and f.get('user') != 'desk-ai']
+    return min(forms, key=lambda f: f.get('issue') or 0)['user'] if forms else None
+
+
+def published(c, claims):
+    """这条 Lean 确认的问题能不能进展示厅：维护者 /checked 过；或者通过了自动关卡（AI 定性、核对版本、重算反例）、
+    公示期满，并且公示期间没人开 misformal（开了就暂停，等维护者处理）。"""
+    if not lean_confirmed(c, claims) or any(r.get('status') == 'open' for r in c.get('reports', [])):
+        return False
+    if c.get('checked'):
+        return True
+    j = c.get('judge') or {}
+    return bool(j.get('passed') and j.get('publish_at') and j['publish_at'] <= now())
 
 
 def issue():
@@ -230,13 +258,15 @@ def lean_status(lead, claims):
     names = sorted(c['id'] for c in mine)
     proved = any(c['status'] == 'proved' for c in mine)
     refuted = any(c['status'] == 'refuted' for c in mine)
-    done = [c for c in mine if lean_confirmed(c, claims) and c.get('checked')]
+    done = [c for c in mine if published(c, claims)]
     if proved and refuted:
         return dict(status='formalisations_disagree', names=names)
     if done:
         c = done[0]
-        return dict(status='lean_confirmed', names=names, detail=c.get('plain') or c.get('original', ''),
-                    checks=dict(lean=True, python=True, version=True, human=False, author=False), at=c['checked'].get('at'))
+        j = c.get('judge') or {}
+        return dict(status='lean_confirmed', names=names, detail=j.get('fact') or c.get('plain') or c.get('original', ''),
+                    checks=dict(lean=True, python=bool((j.get('recompute') or {}).get('ok')), version=True, human=False, author=False),
+                    at=(c.get('checked') or {}).get('at') or j.get('publish_at'))
     return dict(status='claim_holds' if proved else 'in_progress', names=names)
 
 
@@ -429,23 +459,31 @@ def sync_counts(tasks):
         save('directions.json', dirs)
 
 
+def tag(text, status, **extra):
+    """回复末尾加一行隐藏的 JSON 给 Agent 看（desk.py 读它）：status 是 ok / rejected / fail / fault。"""
+    return f'{text}\n\n<!-- desk-result {json.dumps(dict(kind="claim", status=status, **extra), ensure_ascii=False)} -->'
+
+
 def claim():
     it = issue()
     pid = paper_id(it['title'])
     tasks = {t['id'] for t in load('tasks.json', [])}
     claims = load('claims.json', {})
     if not pid or pid not in tasks:
-        return say(f'没有找到可领取的论文 `{pid}`。请从审计台的任务列表里选一篇还没审计的论文。')
+        return say(tag(f'没有找到可领取的论文 `{pid}`。请从审计台的任务列表里选一篇还没审计的论文。', 'rejected', paper=pid))
     c = claims.get(pid)
+    owner = paper_owner(load('lean.json', {}), pid)
+    if owner and owner.lower() != it['user'].lower():
+        return say(tag(f'`{pid}` 已经由 @{owner} 形式化了，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'claimed' and c['user'] != it['user']:
-        return say(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。')
+        return say(tag(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'done' and not c.get('leads'):
-        return say(f'`{pid}` 已经审完，请换一篇。')
+        return say(tag(f'`{pid}` 已经审完，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'check' and it['user'] in c.get('auditors', []):
-        return say(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。')
+        return say(tag(f'`{pid}` 你已经审过了，交叉复核要由别人来做。请换一篇。', 'rejected', paper=pid))
     mine = [k for k, v in claims.items() if v['user'] == it['user'] and v['status'] == 'claimed']
     if len(mine) >= MAX_CLAIMS and pid not in mine:
-        return say(f'每人最多同时领取 {MAX_CLAIMS} 篇。你正在审：{", ".join(mine)}。先提交其中一篇再领。')
+        return say(tag(f'每人最多同时领取 {MAX_CLAIMS} 篇。你正在审：{", ".join(mine)}。先提交其中一篇再领。', 'rejected', paper=pid))
     # 要覆盖的结论：Python 时期的历史线索（两人都判 fail）或单人判 fail、等复核的结论
     leads = (c or {}).get('leads') or (c or {}).get('lead_for') or []
     check = c.get('check', []) if c and c['status'] == 'check' else (c or {}).get('check_for', [])
@@ -461,10 +499,13 @@ def claim():
         extra = ('Python 时期有人认为下面这些结论有错。这只是线索，不代表论文有错，也不要照搬他们的反例。'
                  '形式化时务必把它们写进去（照原文写，不要为了能证伪而改写；确实没法忠实写出的放进 skipped 并说明原因），'
                  'label 用论文里的编号：\n\n' + '\n'.join(f'- {l}' for l in labels) + '\n\n')
-    say(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时。\n\n'
+    until = later(LEASE_HOURS / 24)
+    say(tag(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时（到 {until[:16]} UTC）。'
+        f'领取期间只有你能形式化这篇；交了形式化之后，这篇一直归你。\n\n'
         f'论文：https://arxiv.org/abs/{pid}\n\n{extra}'
         f'做法：`python3 desk.py prompt {pid}` 拿 Lean 形式化提示词，写好后 '
-        f'`python3 desk.py formalise {pid} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。', quiet=True)
+        f'`python3 desk.py formalise {pid} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。', 'ok', paper=pid, until=until,
+            next=f'python3 desk.py prompt {pid}，形式化后 python3 desk.py formalise {pid} meta.json claims.lean --wait'), quiet=True)
 
 
 MAX_ATTACHED = 5_000_000

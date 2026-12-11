@@ -70,15 +70,25 @@
     /* Lean 命题：参与者形式化（data/lean.json） */
     const lean = d.lean || {}, forms = Object.values(lean.forms || {}), leanClaims = Object.values(lean.claims || {}), lc = lean.claims || {};
     const isConfirmed = c => c.status === 'refuted' && (c.equiv || []).some(e => lc[e.other] && lc[e.other].status !== 'retired' && String(lc[e.other].user || '').toLowerCase() !== String(c.user || '').toLowerCase());
-    const leanDone = c => isConfirmed(c) && c.checked;
+    const openReport = c => (c.reports || []).some(r => r.status === 'open');
+    const nowIso = new Date().toISOString().slice(0, 19) + 'Z';
+    const leanDone = c => isConfirmed(c) && !openReport(c) && (c.checked || (c.judge && c.judge.passed && c.judge.publish_at <= nowIso));
     const LEAN_ST = {
       pending: ['待审核', 'neutral'], disputed: ['有争议', 'warning'],
       frozen: ['已冻结 · 可证明或证伪', 'warning'], proved: ['Lean 证明成立', 'success'],
-      refuted: ['Lean 证伪 · 待独立第二版', 'warning'], retired: ['已作废', 'neutral'],
+      refuted: ['Lean 证伪 · 待第二版等价', 'warning'], retired: ['已作废', 'neutral'],
+      second: ['审计台 AI 第二版 · 只用来证等价', 'neutral'],
     };
     const leanTag = c => {
       if (leanDone(c)) return D.tag('Lean 确认有问题', 'danger');
-      if (isConfirmed(c)) return D.tag('Lean 证伪 · 双人等价 · 待重算和核对版本', 'warning');
+      if (isConfirmed(c)) {
+        const j = c.judge || {};
+        if (openReport(c)) return D.tag('Lean 确认 · 有异议，公示暂停', 'warning');
+        if (j.passed) return D.tag('Lean 确认 · 公示中，' + String(j.publish_at || '').slice(0, 10) + ' 进展示厅', 'warning');
+        if (j.version && j.version.corrected_in) return D.tag('已在 ' + j.version.corrected_in + ' 改正', 'neutral');
+        if (c.judge) return D.tag('Lean 确认 · 自动关卡没通过', 'neutral');
+        return D.tag('Lean 确认 · 等自动关卡', 'warning');
+      }
       const st = LEAN_ST[c.status];
       return st ? D.tag(st[0], st[1]) : '';
     };

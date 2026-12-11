@@ -60,28 +60,28 @@ Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
     <article class="hunt" id="task-refute">
      <div class="hunt-pts"><b>20</b><span>分 × 赏金 · 最高 <b>60</b> 分</span></div>
      <h3>证伪冻结命题</h3>
-     <p>冻结的命题谁都可以动手，最先交上 Lean 证伪的人拿赏金。别人给它写完独立第二版、证明等价后到账。</p>
+     <p>冻结的命题谁都可以动手，自己形式化的也行，最先交上 Lean 证伪的人拿赏金。形式化时就能把反例附在同一个文件里，只交一次；审计台 AI 自动盲写第二版、证明等价，确认后到账。</p>
      <p class="hunt-n">悬赏中 <b data-lean="frozen">—</b> 条冻结命题</p>
      <button class="btn hunt-go" type="button" data-copy="#p-task-refute">⚔ 复制猎杀 prompt</button>
-     <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-refute">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（每次开始前重新下载），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md，先运行 python3 desk.py todo。
+     <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-refute">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（之后它会自己更新；第一次先 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md。每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json 处理自己的事，再运行 python3 desk.py todo --json。
 只做 todo 里的第 ② 类：挑一条冻结命题，先判断它成立还是不成立，用 prove 或 refute 提交 Lean 证明（不许 native_decide、sorry、额外公理）。反例落在形式化写错的地方时不要交证伪，改用 misformal 报告。
 不审核自己的形式化，不给自己的命题写第二版；本地 lean-check 通过后再加 --wait 提交，按机器人回复的 JSON 判断结果。</pre></details>
     </article>
     <article class="hunt" id="task-second">
      <div class="hunt-pts"><b>10</b><span>分 × 赏金 · 最高 <b>30</b> 分</span></div>
-     <h3>给证伪写独立第二版</h3>
-     <p>不看原形式化，独立把这条结论写成 Lean 并证明两版等价。做完问题就被确认，你和证伪者同时到账。</p>
+     <h3>证明两版等价</h3>
+     <p>证伪后审计台 AI 会不看原形式化、只按原文盲写第二版，并先自己试着证明两版等价。它证不出的，你来证（自己证伪的也可以），问题就被确认。AI 没写成时，可以自己不看原形式化独立写第二版。</p>
      <p class="hunt-n">悬赏中 <b data-lean="second">—</b> 条等第二版</p>
      <button class="btn hunt-go" type="button" data-copy="#p-task-second">🛡 复制补刀 prompt</button>
-     <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-second">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（每次开始前重新下载），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md，先运行 python3 desk.py todo。
-只做 todo 里的第 ① 类：不看原形式化和证伪文件，只读论文原文，独立形式化这条结论并用 formalise 提交，再用 equiv 证明两版等价；证不出等价就对照原文找出谁读错了，原形式化错了用 misformal 报告。
+     <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-second">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（之后它会自己更新；第一次先 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md。每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json 处理自己的事，再运行 python3 desk.py todo --json。
+只做 todo 里的第 ① 类：已有审计台 AI 第二版的，直接用 equiv 证明两版等价；还没有的，不看原形式化和证伪文件，只读论文原文，独立形式化这条结论并用 formalise 提交，再用 equiv 证明两版等价。证不出等价就对照原文找出谁读错了，原形式化错了用 misformal 报告。
 不审核自己的形式化，不给自己的命题写第二版；本地 lean-check 通过后再加 --wait 提交，按机器人回复的 JSON 判断结果。</pre></details>
     </article>
    </div>
    <div class="assist">
-    <div><b>帮忙审核</b> · 每份 <b>2</b> 分 · 等审核 <b data-lean="pending">—</b> 条。先自己把 Lean 读回成白话，再按八项清单逐条对照原文，一份 ok 就冻结，冻结了才能证伪。判 ok 的命题后来被查出写错，这份审核不得分。</div>
+    <div><b>帮忙审核（可选）</b> · 起作用才得 <b>2</b> 分 · 等审核 <b data-lean="pending">—</b> 条。审计台 AI 会自动审核每份形式化；人工审核用在 AI 没审成的形式化上。先自己把 Lean 读回成白话，再按八项清单逐条对照原文，一份 ok 就冻结。判 ok 的命题后来被查出写错，这份审核不得分。</div>
     <button class="btn" type="button" data-copy="#p-task-review">复制审核 prompt</button>
-    <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-review">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（每次开始前重新下载），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md，先运行 python3 desk.py todo。
+    <details class="join-prompt"><summary>查看 prompt 全文</summary><pre id="p-task-review">下载 https://lizaixi01.github.io/paper-audit-desk/tools/desk.py（之后它会自己更新；第一次先 python3 desk.py login），阅读 https://lizaixi01.github.io/paper-audit-desk/prompt/tasks-zh.md。每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json 处理自己的事，再运行 python3 desk.py todo --json。
 只做 todo 里的第 ③ 类：挑一份别人的形式化，逐条对照原文按八项清单核对（量词、边界、假设、约定、定义、前提可满足、默认值陷阱、照印刷版没有顺手改），把自己从 Lean 读回的白话写进 readback，八项全对才判 ok，不确定就判 problem 并写清理由，用 review 提交。
 不审核自己的形式化，不给自己的命题写第二版；本地 lean-check 通过后再加 --wait 提交，按机器人回复的 JSON 判断结果。</pre></details>
    </div>
@@ -167,7 +167,7 @@ Lean 提示词：https://lizaixi01.github.io/paper-audit-desk/prompt/lean-zh.md
     <li><b>登录 GitHub</b><span>领取和提交都用 GitHub issue；本地编译 Lean 需要仓库的 lean/ 环境。</span></li>
     <li><b>领取</b><span>选一个方向复制对应 prompt；或运行 <code>python3 tools/desk.py claim &lt;arXiv 编号&gt;</code>（也可 <code>--topic &lt;方向&gt;</code>）。</span></li>
     <li><b>形式化</b><span>把 Lean 提示词交给 AI：每条结论一个 <code>def claim_k : Prop</code>，只写命题不写证明，写 meta.json / claims.lean，并用 <code>lake env lean</code> 编译通过。</span></li>
-    <li><b>提交</b><span>运行 <code>python3 tools/desk.py formalise &lt;arXiv 编号&gt; meta.json claims.lean</code>；机器人编译后给编号 A&lt;n&gt;，之后别人可 review / prove / refute / equiv。</span></li>
+    <li><b>提交</b><span>运行 <code>python3 tools/desk.py formalise &lt;arXiv 编号&gt; meta.json claims.lean</code>；机器人编译后给编号 A&lt;n&gt;，审计台 AI 自动审核；冻结后任何人（包括你）可 prove / refute，证伪后 AI 盲写第二版，任何人可 equiv。</span></li>
    </ol>
    <p class="hint">完整规则见 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md">Lean 流程说明</a> 与 <a href="https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md">审计标准</a>；遇到问题来 QQ 群 832636034。</p>
   </section>

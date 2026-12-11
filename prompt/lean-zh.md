@@ -10,7 +10,7 @@
 ## 要做的事
 
 1. 读论文的**最新 arXiv 版本**，记下版本号（如 `v2`）。
-2. 列出论文的全部结论（定理、引理、命题、推论）。每条写一个 `def claim_k : Prop := …`。**只写命题，不写证明**。
+2. 列出论文的全部结论（定理、引理、命题、推论）。每条写一个 `def claim_k : Prop := …`。命题本身不带证明；认为某条有问题，可以在同一个文件里附上 `theorem refute_claim_k : ¬ claim_k := …`（见文末「之后」）。
    - 写不出的（Mathlib 缺少关键定义等），放进 JSON 的 `skipped`，并写明原因。不要用一个弱化或换了意思的命题去凑数。
    - 全部都写不出时，`claims` 写成 `[]`，照样交（不用 Lean 文件）。这篇会被记为「暂时没法形式化」；另一人独立也这样判断后才移出待领池。
 3. 写完后，对每一条逐项自查以下八项。审核人也按这份清单审：
@@ -59,6 +59,6 @@ def claim_1 : Prop := …
 
 ## 之后
 
-- 另一个人用 `review A<编号>` 按清单审核。审核通过的命题会冻结，之后任何人都可以交 `prove` 或 `refute`。
-- 想做 **Lean 交叉复核**：自己独立再形式化一遍，不看别人的 Lean 文件。然后交 `equiv A<n>.claim_k A<m>.claim_j`，证明两版等价。
+- **只交一次**：认为某条结论有问题，就在同一个 Lean 文件里附上反例 `theorem refute_claim_k : ¬ claim_k := …`（已证出成立的可附 `theorem prove_claim_k : claim_k := …`）。不用另开 refute issue。
+- 之后全部自动：审计台 AI 审核（只看原文和 Lean，不看你的 `plain` 和注释），判 ok 的冻结，附带的反例同时生效；判 problem 的反例不算数。被证伪的命题由 AI 不看你的 Lean、只按原文盲写第二版 `A<n>s<k>.claim_1` 并证明两版等价；再自动定性、核对版本、Python 重算，公示 7 天后进展示厅。AI 证不出等价时，任何人都可以交 `equiv`。
 - 想证伪一条冻结的命题：交 `refute A<n>.claim_k`，正文里写 `theorem solution : ¬ Audit.A<n>.claim_k := …`。

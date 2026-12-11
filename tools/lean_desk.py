@@ -2,18 +2,20 @@
 
 issue 标题                                  做什么
   formalise <arXiv 编号>                    交一份形式化：```json 元数据 + ```lean 文件，每条结论一个 def claim_k : Prop
-  review A<n>                               审核别人的形式化：逐条按清单判 ok / problem；ok 即冻结
+  review A<n>                               审核别人的形式化：逐条按清单判 ok / problem；ok 即冻结（审计台 AI 会先自动审，人工审核可选）
   prove A<n>.claim_k / refute A<n>.claim_k  对冻结的命题交 Lean 证明或证伪（theorem solution），最先通过的算数
   equiv A<n>.claim_k A<m>.claim_j           证明两份独立形式化等价（theorem solution : … ↔ …）
   misformal A<n>.claim_k                    报告冻结命题形式化写错了（维护者 /retire 后该条作废）
-维护者在全部跳过的 formalise issue 下评论 /unformalisable（确认移出待领池）；在上述 issue 下评论：/retire（作废这条命题）、/misprint 或 /substantive（证伪属于笔误还是实质性问题）、
-/checked（已另用 Python 重算反例、核对 arXiv 最新版：补齐 L2，进展示厅）。
+维护者在全部跳过的 formalise issue 下评论 /unformalisable（确认移出待领池）、/freeze claim_k（推翻 AI 的 problem，冻结这条）；
+在上述 issue 下评论：/retire（作废这条命题）、/misprint 或 /substantive（给证伪定性；机器人同时查 arXiv 最新版，没有新版本就记为 L2、进展示厅）、
+/checked（有新版本时，维护者核对新版没改这条后手工补上）。
 
   python3 tools/lean_desk.py check <dir>    无权限 job：编译检查（formalise/prove/refute/equiv），结果写 <dir>/verdict.json
   python3 tools/lean_desk.py record <dir>   有写权限的 job：按检查结果更新状态
   python3 tools/lean_desk.py review | misformal | maintain
+  python3 tools/lean_desk.py ai_record <dir>  有写权限的 job：记录审计台 AI 的审核或第二版（tools/ai_desk.py 产出 <dir>/ai.json）
 """
-import hashlib, json, os, re, sys
+import hashlib, json, os, re, sys, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -21,6 +23,7 @@ import ci  # noqa: E402
 import lean_check  # noqa: E402
 
 STATE = 'lean.json'
+AI_USER = 'desk-ai'   # 审计台自己运行的 AI（tools/ai_desk.py）：审核、盲写第二版；不计分
 CHECKLIST = {
     'quantifiers': '量词的顺序和范围与原文一致；原文说对所有 n，不能只在几个 n 上检查',
     'bounds': '严格 / 非严格不等号、边界与原文一致',
@@ -32,7 +35,9 @@ CHECKLIST = {
     'as_printed': '照印刷版写，没有顺手改掉原文的笔误（漏项、重复的下标、写错的常数都要原样保留）',
 }
 READBACK_MIN = 10   # 判 ok 时 readback 至少这么多字
-CLAIM = r'A(\d+)\.(claim_\d+)'
+PUBLISH_DAYS = 7    # 通过自动关卡后公示几天才进展示厅；公示期间有人开 misformal 就暂停
+RESERVE_DAYS = 7    # 命题冻结后这么多天内，只有形式化者能交证明或证伪
+CLAIM = r'A(\d+(?:s\d+)?)\.(claim_\d+)'   # A<n>s<k> 是审计台 AI 给 A<n>.claim_k 盲写的第二版
 TITLES = [
     ('formalise', re.compile(rf'^formalise\s+({ci.ARXIV_ID})(?:v\d+)?\b')),
     ('review', re.compile(r'^review\s+A(\d+)\s*$')),
@@ -40,8 +45,13 @@ TITLES = [
     ('refute', re.compile(rf'^refute\s+{CLAIM}\s*$')),
     ('equiv', re.compile(rf'^equiv\s+{CLAIM}\s+{CLAIM}\s*$')),
     ('misformal', re.compile(rf'^misformal\s+{CLAIM}\s*$')),
+    ('appeal', re.compile(rf'^appeal\s+{CLAIM}\s*$')),
 ]
-OPEN = ('pending', 'disputed', 'frozen', 'proved', 'refuted')   # 没作废的
+OPEN = ('pending', 'disputed', 'frozen', 'proved', 'refuted', 'second')   # 没作废的；second = 审计台 AI 盲写的第二版，只用来证等价
+
+
+def result_tag(kind, status, **extra):
+    return f'\n\n<!-- desk-result {json.dumps(dict(kind=kind, status=status, **extra), ensure_ascii=False)} -->'
 
 
 def reply(text, status, **extra):
@@ -134,6 +144,13 @@ def goal_of(kind, groups):
 def precheck(kind, groups, user, s):
     """按当前状态判断这份提交能不能收（检查前、记录前各做一次：两次之间别人可能先交了）。返回问题或 None。"""
     if kind == 'formalise':
+        pid = groups[0]
+        owner = ci.paper_owner(s, pid)
+        if owner and owner.lower() != user.lower() and not needs_human_second(s, pid):
+            return f'{pid} 已经由 @{owner} 形式化了，一篇论文只归一个人（只有审计台 AI 写不出第二版时，别人才能独立再写一份）'
+        lease = ci.load('claims.json', {}).get(pid) or {}
+        if not owner and lease.get('status') == 'claimed' and lease.get('user', '').lower() != user.lower():
+            return f'{pid} 已经被 @{lease["user"]} 领取了，请换一篇'
         return None
     goal, ids = goal_of(kind, groups)
     for i in ids:
@@ -145,6 +162,9 @@ def precheck(kind, groups, user, s):
             return f'{ids[0]} 已经被{"证明" if c["status"] == "proved" else "证伪"}了（issue #{c["result"]["issue"]}）'
         if c['status'] != 'frozen':
             return f'{ids[0]} 还没冻结（现在是 {c["status"]}），先要有人审核通过'
+        until = reserved_until(c)
+        if until and user.lower() != c['user'].lower() and until > ci.now():
+            return f'{ids[0]} 刚冻结，{until[:10]} 之前只有形式化者 @{c["user"]} 能交证明或证伪'
     if kind == 'equiv':
         d = s['claims'][ids[1]]
         if c['form'] == d['form']:
@@ -228,15 +248,22 @@ def record(out):
         s['forms'][fid] = dict(id=fid, paper=groups[0], user=it['user'], issue=n, at=ci.now(), version=meta['version'],
                                skipped=meta.get('skipped', []))
         clear_skip_flag(groups[0])
+        extra = dict((c, k) for k, c in lean_check.attached(src))
         for c in meta['claims']:
             s['claims'][f'{fid}.{c["name"]}'] = dict(
                 id=f'{fid}.{c["name"]}', form=fid, paper=groups[0], user=it['user'], label=c['label'],
                 original=str(c['original'])[:4000], plain=str(c.get('plain', ''))[:2000], status='pending',
                 reviews=[], equiv=[], reports=[], result=None)
-        names = '、'.join(f'`{fid}.{c["name"]}`（{c["label"]}）' for c in meta['claims'])
+            if c['name'] in extra:
+                k = extra[c['name']]
+                s['claims'][f'{fid}.{c["name"]}']['attached'] = dict(
+                    kind=k, user=it['user'], issue=n, at=ci.now(), module=f'Audit.{fid}', name=f'{k}_{c["name"]}')
+        names = '、'.join(f'`{fid}.{c["name"]}`（{c["label"]}）' + ('，附证伪' if extra.get(c['name']) == 'refute' else
+                                                                   '，附证明' if extra.get(c['name']) == 'prove' else '')
+                         for c in meta['claims'])
         reply(f'形式化通过 Lean 检查，编号 **{fid}**，共 {len(meta["claims"])} 条：{names}。\n\n'
-               f'下一步：请另一位参与者开 `review {fid}` 按清单审核；审核通过的命题会冻结，之后任何人都可以交 Lean 证明或证伪。'
-               f'也欢迎别人独立再形式化一遍，然后用 `equiv` 证明两版等价。',
+               f'下一步全部自动：审计台 AI 审核（只看原文和 Lean）；通过的命题冻结，附带的证伪、证明同时生效；'
+               f'被证伪的命题由 AI 盲写第二版并证明等价，再自动定性、核对版本、重算反例，公示 7 天后进展示厅。结果回复在这里。',
               'ok', id=fid, claims=[f'{fid}.{c["name"]}' for c in meta['claims']])
     else:
         goal, ids = goal_of(kind, groups)
@@ -251,10 +278,10 @@ def record(out):
             if kind == 'refute':
                 c['severity'] = '实质性'
                 reply(f'Lean 证伪通过：`{ids[0]}`（{c["label"]}）不成立，内核核对了 `solution : {goal}`，只用标准公理。\n\n'
-                       + ('这条已经有另一人独立形式化并证明等价。维护者另用 Python 重算反例、核对 arXiv 最新版后，记为 **Lean 确认**。'
+                       + ('这条已经有独立的第二版并证明等价，是 **Lean 确认**。接着自动定性、核对版本、重算反例，公示 7 天后进展示厅。'
                           if confirmed(c, s) else
-                          '要记为 **Lean 确认**，还需要另一位参与者独立形式化这条结论并用 `equiv` 证明两版等价，'
-                          '再由维护者另用 Python 重算反例、核对 arXiv 最新版。')
+                          '要记为 **Lean 确认**，还要一份独立的第二版并证明两版等价：审计台 AI 会不看这份 Lean、只按原文盲写第二版，'
+                          '并自己尝试证明等价，结果回复在这里。之后自动定性、核对版本、重算反例，公示 7 天后进展示厅。')
                        + '\n\n这只说明论文里这条结论按冻结的形式化是错的；是否属于笔误、作者本意如何，还要人工核实。',
                       'ok', claims=ids, module=f'Sub.S{n}')
             else:
@@ -335,6 +362,18 @@ def review():
     except Exception:  # noqa: BLE001
         return reply('正文要有 ```json 代码块：{"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "readback": "你自己从 Lean 读回的白话", "note": "..."}}}',
                      'rejected', errors=['正文没有能读的审核 JSON'])
+    lines, touched, result = review_claims(s, fid, verdicts, it['user'], it['number'])
+    if not touched:
+        return reply('没有记录任何审核：\n' + '\n'.join(lines), 'rejected', errors=lines, claims=result)
+    ci.save(STATE, s)
+    sync(s)
+    reply(f'审核已记录（{touched} 条）：\n' + '\n'.join(lines) +
+          '\n\nfrozen = 已冻结，任何人都可以交 `prove` 或 `refute`；disputed = 有人指出问题，形式化者可以改好后重新 `formalise`。',
+          'ok', id=fid, claims=result)
+
+
+def review_claims(s, fid, verdicts, user, issue):
+    """把一份审核（人工的 review issue，或审计台 AI）记到各条命题上。返回 (每条的说明, 记了几条, {命题: 新状态})。"""
     lines, touched, result = [], 0, {}
     for name, r in verdicts.items():
         cid = f'{fid}.{name}'
@@ -342,8 +381,8 @@ def review():
         if not c or not isinstance(r, dict):
             lines.append(f'- `{name}`：没有这条，跳过')
             continue
-        if any(x['user'].lower() == it['user'].lower() for x in c['reviews']):
-            lines.append(f'- `{name}`：你已经审过，跳过')
+        if any(x['user'].lower() == user.lower() for x in c['reviews']):
+            lines.append(f'- `{name}`：已经审过，跳过')
             continue
         missing = [k for k in CHECKLIST if (r.get('checklist') or {}).get(k) is not True]
         verdict = r.get('verdict')
@@ -363,21 +402,195 @@ def review():
         if verdict == 'problem' and not r.get('note'):
             lines.append(f'- `{name}`：判 problem 要在 note 里写清楚哪里不对')
             continue
-        c['reviews'].append(dict(user=it['user'], issue=it['number'], verdict=verdict, note=str(r.get('note', ''))[:1000],
-                                 readback=readback[:1000],
-                                 at=ci.now()))
+        c['reviews'].append(dict(user=user, issue=issue, verdict=verdict, note=str(r.get('note', ''))[:1000],
+                                 readback=readback[:1000], at=ci.now()))
         touched += 1
         if c['status'] in ('pending', 'disputed'):
-            c['status'] = 'frozen' if verdict == 'ok' and c['status'] == 'pending' else 'disputed'
-        lines.append(f'- `{name}`：{verdict}，现在 {c["status"]}')
+            if verdict == 'ok' and c['status'] == 'pending':
+                freeze(c)
+            else:
+                c['status'] = 'disputed'
+        lines.append(f'- `{name}`：{verdict}，现在 {c["status"]}' + (f'。{str(r.get("note", ""))[:300]}' if verdict == 'problem' else ''))
         result[cid] = c['status']
-    if not touched:
-        return reply('没有记录任何审核：\n' + '\n'.join(lines), 'rejected', errors=lines, claims=result)
+    return lines, touched, result
+
+
+def freeze(c):
+    """冻结一条命题：记下时间（保留期从这时算），一次提交里附带的证伪或证明同时生效。"""
+    c['status'] = 'frozen'
+    c['frozen_at'] = ci.now()
+    apply_attached(c)
+
+
+def reserved_until(c):
+    """冻结后的保留期到什么时候（之前冻结、没记时间的命题不保留）。"""
+    return ci.later_than(c['frozen_at'], RESERVE_DAYS) if c.get('frozen_at') else None
+
+
+def needs_human_second(s, pid):
+    """这篇论文有没有被证伪、审计台 AI 试了 3 轮也写不出第二版的命题：这时别人可以独立再形式化一份。"""
+    return any(c['paper'] == pid and c['status'] == 'refuted' and not confirmed(c, s)
+               and (c.get('ai_second') or {}).get('tries', 0) >= 3 and second_id(c['id']) not in s['forms']
+               for c in s['claims'].values())
+
+
+def apply_attached(c):
+    """命题刚冻结：一次提交里附带的证伪或证明同时生效（内核在形式化检查时已经核对过类型和公理）。"""
+    a = c.get('attached')
+    if c['status'] == 'frozen' and a and not c.get('result'):
+        c['status'] = 'proved' if a['kind'] == 'prove' else 'refuted'
+        c['result'] = dict(kind=a['kind'], user=a['user'], issue=a['issue'], at=ci.now(), module=a['module'], name=a['name'])
+        if a['kind'] == 'refute':
+            c['severity'] = '实质性'
+
+
+def second_id(cid):
+    """A<n>.claim_k 的 AI 第二版的形式化编号：A<n>s<k>。"""
+    fid, name = cid.split('.')
+    return f'{fid}s{name.split("_")[1]}'
+
+
+def apply_ai(s, v, write=False):
+    """把审计台 AI 的一条结果（tools/ai_desk.py）记到状态 s 上，返回 [(issue 号, 回复)]。
+    巡检时在内存里先用（write=False），好在同一轮接着做下一步；记录 job 在最新的状态上再用一次（write=True，写 Lean 文件）。
+    审核按人工审核同样的规则校验；第二版、等价证明再过一次文本守卫。"""
+    kind, notes = v.get('kind'), []
+    if kind == 'review':
+        f = s['forms'].get(v.get('form'))
+        if not f:
+            return notes
+        f.setdefault('ai_review', dict(tries=0))['tries'] += 1
+        if v.get('error'):
+            f['ai_review']['error'] = v['error']
+            return notes
+        lines, touched, result = review_claims(s, f['id'], v.get('reviews') or {}, AI_USER, f['issue'])
+        if touched:
+            why = {cid: (v['reviews'].get(cid.split('.')[1]) or {}).get('note', '')[:500]
+                   for cid, st in result.items() if st == 'disputed'}
+            notes.append((f['issue'], '审计台 AI 已审核（只看原文和 Lean，不看你的说明和注释）：\n' + '\n'.join(lines) +
+                          '\n\nfrozen = 已冻结；附带的证伪、证明已同时生效。disputed = 照意见改好后重新 `formalise`；'
+                          '觉得 AI 判错了，可以申请复审一次：`python3 desk.py appeal A<n>.claim_k`。' +
+                          result_tag('ai-review', 'ok', claims=result, why=why,
+                                     next='有 disputed 的：照 why 改好后重新 formalise，或 appeal 一次' if why else
+                                          '全部冻结；python3 desk.py mine 看下一步')))
+        return notes
+    c = s['claims'].get(v.get('claim') or '')
+    if not c:
+        return notes
+    if kind == 'second':
+        sid = second_id(c['id'])
+        info = c.setdefault('ai_second', dict(tries=0))
+        info['tries'] += 1
+        if c['status'] != 'refuted' or sid in s['forms']:
+            return notes
+        if not v.get('ok'):
+            info['errors'] = (v.get('errors') or [])[:5]
+            if info['tries'] >= 3:
+                notes.append((c['result']['issue'], f'审计台 AI 试了 3 轮也没写出 `{c["id"]}` 的第二版。欢迎有人不看原来的 Lean、'
+                              f'独立形式化这条结论后交 `equiv`（第二版的分归你）。'))
+            return notes
+        if lean_check.guard(v['source']):
+            return notes
+        if write:
+            imports, body = lean_check.split_imports(v['source'])
+            path = lean_check.module_path(f'Audit.{sid}')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(lean_check.wrap(f'Audit.{sid}', imports, body), encoding='utf-8')
+        f = s['forms'][c['form']]
+        s['forms'][sid] = dict(id=sid, paper=c['paper'], user=AI_USER, issue=f['issue'], at=ci.now(), version=f['version'],
+                               skipped=[], second_of=c['id'])
+        b = f'{sid}.claim_1'
+        s['claims'][b] = dict(id=b, form=sid, paper=c['paper'], user=AI_USER, label=c['label'],
+                              original=str(v.get('original') or '')[:4000], plain='', status='second', reviews=[], equiv=[],
+                              reports=[], result=None)
+        e = v.get('equiv') or {}
+        if e.get('ok') and not lean_check.guard(e['source'], allowed_audit={f'Audit.{c["form"]}', f'Audit.{sid}'}):
+            if write:
+                imports, body = lean_check.split_imports(e['source'])
+                mods = [f'Audit.{c["form"]}', f'Audit.{sid}']
+                path = lean_check.module_path(f'Sub.S{sid[1:]}')
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(lean_check.wrap(f'Sub.S{sid[1:]}', list(dict.fromkeys(imports + mods)), body), encoding='utf-8')
+            c['equiv'].append(dict(other=b, user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
+            s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
+            notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`，并证明了两版等价'
+                          f'（内核核对）。这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。'))
+        else:
+            notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`（已编译），'
+                          f'但没证出两版等价。任何人都可以交 `equiv {c["id"]} {b}`，证出来得第二版的分（10 × 赏金）。'
+                          f'证不出，可能是某一版读错了原文，也可能是论文有笔误，欢迎用 `misformal` 报告。'))
+        return notes
+    if kind == 'appeal':
+        a = c.get('appeal') or {}
+        a['tries'] = a.get('tries', 0) + 1
+        if v.get('error') or a.get('status') != 'open' or c['status'] != 'disputed':
+            return notes
+        r = v.get('review') or {}
+        missing = [k for k in CHECKLIST if (r.get('checklist') or {}).get(k) is not True]
+        readback = r.get('readback') if isinstance(r.get('readback'), str) else ''
+        ok = (r.get('verdict') == 'ok' and not missing and len(readback.strip()) >= READBACK_MIN
+              and squash(readback) != squash(c.get('plain')))
+        c['reviews'].append(dict(user=AI_USER, issue=a.get('issue'), verdict='ok' if ok else 'problem', appeal=True,
+                                 note=str(r.get('note', ''))[:1000], readback=readback[:1000], at=ci.now()))
+        a['status'] = 'upheld' if ok else 'rejected'
+        if ok:
+            freeze(c)
+            notes.append((a['issue'], f'复审结果：`{c["id"]}` 判 ok，已冻结' + ('，附带的证伪、证明已同时生效。' if c.get('result') else '。') +
+                          result_tag('ai-appeal', 'ok', claims={c['id']: c['status']})))
+        else:
+            notes.append((a['issue'], f'复审结果：`{c["id"]}` 仍判 problem，维持原判。{str(r.get("note", ""))[:300]}\n\n'
+                                      f'请照意见改好后重新 `formalise`。' +
+                          result_tag('ai-appeal', 'ok', claims={c['id']: 'disputed'}, why={c['id']: str(r.get('note', ''))[:500]},
+                                     next='照 why 改好后重新 formalise')))
+        return notes
+    if kind == 'judge':
+        c['judge_tries'] = c.get('judge_tries', 0) + 1
+        if v.get('error') or not confirmed(c, s) or c.get('judge'):
+            return notes
+        j = {k: v.get(k) for k in ('severity', 'agree', 'reasons', 'version', 'recompute', 'fact')}
+        j['at'] = ci.now()
+        j['passed'] = bool((j.get('recompute') or {}).get('ok') and (j.get('version') or {}).get('ok'))
+        if j['passed']:
+            j['publish_at'] = ci.later(days=PUBLISH_DAYS)
+        c['judge'] = j
+        if c.get('severity_by') != 'maintainer' and j.get('severity') in ('笔误', '实质性'):
+            c['severity'] = j['severity']
+        ver = j.get('version') or {}
+        if j['passed']:
+            msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' + ('' if j.get('agree') else '（两次判断不一致，按较轻的记）') +
+                   f'；arXiv 最新版 {ver.get("latest")} 没有改这条；按论文定义写的 Python 重算确认了反例。'
+                   f'现在公示 {PUBLISH_DAYS} 天，{j["publish_at"][:10]} 后自动进展示厅。有异议请在这期间开 `misformal {c["id"]}`，公示会暂停。')
+        elif ver.get('corrected_in'):
+            msg = f'`{c["id"]}` 在 arXiv {ver["corrected_in"]} 里已经改了，记为「已在 {ver["corrected_in"]} 改正」，不进展示厅。'
+        else:
+            msg = (f'`{c["id"]}` 没通过自动关卡（{"重算没确认反例" if not (j.get("recompute") or {}).get("ok") else "版本核对没通过"}），'
+                   f'不进展示厅，等维护者处理。')
+        notes.append((c['result']['issue'], msg))
+        return notes
+    return notes
+
+
+def ai_record(out):
+    """记录审计台 AI 一轮巡检的结果（<out>/ai.json），回复写进 notes.json，由工作流逐条评论到对应的 issue。"""
+    f = Path(out) / 'ai.json'
+    if not f.exists():
+        return
+    v = json.loads(f.read_text(encoding='utf-8'))
+    s, notes = state(), []
+    for r in v.get('results', [v]):
+        notes += apply_ai(s, r, write=True)
     ci.save(STATE, s)
+    if v.get('results'):   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
+        b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
+        row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
+                   done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
+                         for k in ('review', 'appeal', 'second', 'judge')},
+                   errors=sum(bool(r.get('error')) for r in v['results']),
+                   used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
+                   cost=round(e['used'] - b['used'], 4) if isinstance(e.get('used'), (int, float)) and isinstance(b.get('used'), (int, float)) else None)
+        ci.save('ai_usage.json', (ci.load('ai_usage.json', []) + [row])[-1000:])
     sync(s)
-    reply(f'审核已记录（{touched} 条）：\n' + '\n'.join(lines) +
-          '\n\nfrozen = 已冻结，任何人都可以交 `prove` 或 `refute`；disputed = 有人指出问题，形式化者可以改好后重新 `formalise`。',
-          'ok', id=fid, claims=result)
+    (ci.ROOT / 'notes.json').write_text(json.dumps([dict(issue=i, text=t) for i, t in notes], ensure_ascii=False), encoding='utf-8')
 
 
 def squash(text):
@@ -402,12 +615,48 @@ def misformal():
           f'正确的形式化可以重新 `formalise`。', 'ok', claims=[cid])
 
 
+def appeal():
+    """形式化者觉得审计台 AI 判 problem 判错了：申请换一种提示复审一次（每条一次）。复审仍然只看原文和 Lean，不看申请理由。"""
+    it = ci.issue()
+    kind, groups = parse_title(it['title'])
+    s = state()
+    cid = f'A{groups[0]}.{groups[1]}'
+    c = s['claims'].get(cid)
+    why = None
+    if not c:
+        why = f'没有 {cid}'
+    elif c['user'].lower() != it['user'].lower():
+        why = '只有形式化者本人能申请复审'
+    elif c['status'] != 'disputed' or not any(r['user'] == AI_USER for r in c['reviews']):
+        why = f'{cid} 现在是 {c["status"]}，只有被审计台 AI 判 problem 的命题能申请复审'
+    elif c.get('appeal'):
+        why = f'{cid} 已经复审过（issue #{c["appeal"]["issue"]}），每条只能一次；请照 AI 的意见改好后重新 formalise'
+    if why:
+        return reply(why, 'rejected', errors=[why])
+    c['appeal'] = dict(user=it['user'], issue=it['number'], at=ci.now(), status='open')
+    ci.save(STATE, s)
+    sync(s)
+    reply(f'已收到 `{cid}` 的复审申请。审计台 AI 会换一种提示重新审核（只看原文和 Lean，不看你的理由），几分钟到一小时内回复在这里：'
+          f'判 ok 就冻结，判 problem 就维持原判。', 'ok', claims=[cid])
+
+
 def maintain():
     """维护者在 Lean 流程的 issue 下评论 /retire、/misprint、/substantive。"""
     it = ci.issue()
     kind, groups = parse_title(it['title'])
     cmd = os.environ.get('COMMENT', '').strip().split()[0] if os.environ.get('COMMENT', '').strip() else ''
     s = state()
+    if kind == 'formalise' and cmd == '/freeze':
+        words = os.environ.get('COMMENT', '').split()
+        cid = f'A{it["number"]}.{words[1]}' if len(words) > 1 else ''
+        c = s['claims'].get(cid)
+        if not c or c['status'] != 'disputed':
+            return ci.say('用法：/freeze claim_k，只用于这份形式化里有争议（disputed）的命题')
+        c['override'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now())
+        freeze(c)
+        ci.save(STATE, s)
+        sync(s)
+        return ci.say(f'维护者推翻了审核里的 problem，`{cid}` 已冻结。')
     if kind == 'formalise' and cmd == '/unformalisable':
         f = s['forms'].get(f'A{it["number"]}')
         if not f or not f.get('all_skipped'):
@@ -429,17 +678,45 @@ def maintain():
                 r['status'] = 'accepted'
         msg = f'`{cid}` 已作废（形式化与原文不符）。基于它的证明或证伪不再计分，也不再算作论文的问题。'
     elif cmd == '/checked' and c['status'] == 'refuted' and confirmed(c, s):
-        c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now())
-        msg = (f'`{cid}` 已补齐审计标准 L2 的其余两项（另用 Python 独立重算反例、核对 arXiv 最新版和勘误），'
-               f'记为 **Lean 确认**，进入展示厅。仍需人工核实（L3）和联系作者（L4）。')
+        c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now(), version='manual')
+        msg = (f'维护者核对了 arXiv 最新版（和已发表版本的勘误），这条没有改正。`{cid}` 记为 **Lean 确认**，进入展示厅。'
+               f'仍需人工核实（L3）和联系作者（L4）。')
     elif cmd in ('/misprint', '/substantive') and c['status'] == 'refuted':
         c['severity'] = '笔误' if cmd == '/misprint' else '实质性'
+        c['severity_by'] = 'maintainer'
         msg = f'`{cid}` 的证伪记为{c["severity"]}。'
+        if confirmed(c, s) and not c.get('checked'):
+            have = s['forms'][c['form']]['version']
+            try:
+                latest = arxiv_latest(c['paper'])
+            except Exception as e:  # noqa: BLE001
+                latest, msg = None, msg + f'\n\n查 arXiv 最新版没成功（{str(e)[:200]}），核对后请评论 /checked。'
+            if latest == have:
+                c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now(), version=latest)
+                msg += (f'\n\n机器人核对了 arXiv：最新版就是形式化依据的 {have}。记为 **Lean 确认**，进入展示厅。'
+                        f'仍需人工核实（L3）和联系作者（L4）。')
+            elif latest:
+                msg += (f'\n\narXiv 已有新版本 {latest}（形式化依据的是 {have}）。请维护者看新版是否改了这条：'
+                        f'没改就评论 /checked；改了就记为「已在 {latest} 改正」，不进展示厅。')
+        elif not confirmed(c, s):
+            msg += '\n\n还没有独立第二版的等价证明，等价通过后再定性一次，机器人才会核对版本。'
     else:
-        return ci.say('可用：/retire（全部跳过的形式化下用 /unformalisable）；对已证伪的命题还可以 /misprint、/substantive；证伪且有独立第二版等价后可以 /checked')
+        return ci.say('可用：/retire；对已证伪的命题 /misprint、/substantive（证伪且有等价的第二版时，同时核对 arXiv 最新版）；'
+                      '有新版本时 /checked；formalise issue 下 /unformalisable、/freeze claim_k')
     ci.save(STATE, s)
     sync(s)
     ci.say(msg)
+
+
+def arxiv_latest(pid):
+    """arXiv 上这篇论文的最新版本号（如 v3），从 export API 读。"""
+    url = f'https://export.arxiv.org/api/query?id_list={pid}'
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'paper-audit-desk'}), timeout=60) as r:
+        text = r.read().decode('utf-8', 'replace')
+    m = re.search(r'<id>\s*https?://arxiv\.org/abs/' + re.escape(pid) + r'(v\d+)\s*</id>', text)
+    if not m:
+        raise ValueError(f'arXiv 没有 {pid}')
+    return m.group(1)
 
 
 # ---- 判定与计分 ----
@@ -451,44 +728,52 @@ def confirmed(c, s):
 
 
 def findings(s, old):
-    """展示厅（data/findings.json）：每篇论文一条，取 Lean 确认（confirmed 且 /checked）的命题，实质性优先、最新的在前。
+    """展示厅（data/findings.json）：每篇论文一条，取能公开的 Lean 确认问题（ci.published），实质性优先、最新的在前。
     old 里不是本流程产生的条目（source 不是 desk，即 2026-12 以前的早期结果）原样保留在后面。"""
     best = {}
     for c in s['claims'].values():
-        if not (confirmed(c, s) and c.get('checked')):
+        if not ci.published(c, s['claims']):
             continue
-        sev = c.get('severity', '实质性')
+        sev, j = c.get('severity', '实质性'), c.get('judge') or {}
+        at = (c.get('checked') or {}).get('at') or j.get('publish_at', '')
         prev = best.get(c['paper'])
-        if prev and (prev['sev'] == '实质性') >= (sev == '实质性') and prev['at'] >= c['checked'].get('at', ''):
+        if prev and (prev['sev'] == '实质性') >= (sev == '实质性') and prev['at'] >= at:
             continue
-        best[c['paper']] = dict(paper=c['paper'], sev=sev, title=c['label'], text=c.get('plain') or c.get('original', ''),
-                                checks=dict(lean=True, python=True, version=True, human=False, author=False),
-                                source='desk', ref=c['id'], issue=c['result']['issue'], at=c['checked'].get('at', ''))
+        best[c['paper']] = dict(paper=c['paper'], sev=sev, title=c['label'], text=j.get('fact') or c.get('plain') or c.get('original', ''),
+                                checks=dict(lean=True, python=bool((j.get('recompute') or {}).get('ok')), version=True,
+                                            human=False, author=False),
+                                source='desk', ref=c['id'], issue=c['result']['issue'], at=at)
     new = sorted(best.values(), key=lambda f: f['at'], reverse=True)
     return new + [f for f in old if f.get('source') != 'desk' and f['paper'] not in best]
 
 
 def credits(s, mult=lambda paper: 1):
-    """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。"""
+    """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。审计台 AI（desk-ai）不计分。"""
     P = ci.LEAN_POINTS
-    rows, claims = [], s['claims'].values()
-    for f in s['forms'].values():
+    rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
+    # 形式化：每人每篇论文算一次（至少一条命题被冻结），重复交同一篇不再加分
+    seen = set()
+    for f in sorted(s['forms'].values(), key=lambda f: f.get('issue', 0)):
+        key = (f['user'].lower(), f['paper'])
         mine = [c for c in claims if c['form'] == f['id']]
-        if any(c['status'] in ('frozen', 'proved', 'refuted') for c in mine):
+        if not ai(f['user']) and key not in seen and any(c['status'] in ('frozen', 'proved', 'refuted') for c in mine):
+            seen.add(key)
             rows.append(dict(user=f['user'], kind='formalise', paper=f['paper'], ref=f['id'], points=P['formalise']))
-    # 审核按 issue 计；这次审核判 ok 的命题后来被作废（形式化写错了），这次审核不得分
-    reviews, void = {}, set()
+    # 人工审核只在真的起作用时计分：它是冻结这条命题的那份审核，或者它判 problem、这条后来确实作废了。按 review issue 计一次
+    paid, void = {}, set()
     for c in claims:
-        for r in c['reviews']:
-            reviews[(r['user'], r['issue'])] = c['paper']
-            if c['status'] == 'retired' and r.get('verdict') == 'ok':
-                void.add((r['user'], r['issue']))
-    rows += [dict(user=u, kind='review', paper=p, ref=f'#{i}', points=P['review']) for (u, i), p in reviews.items() if (u, i) not in void]
-    best = {}   # 每篇论文、每人在确认问题里只取最高一档
-    def award(user, kind, c, m):
-        key = (user, c['paper'])
-        if key not in best or P[kind] * m > best[key]['points']:
-            best[key] = dict(user=user, kind=kind, paper=c['paper'], ref=c['id'], mult=m, points=P[kind] * m)
+        if c['status'] == 'retired':
+            void |= {(r['user'], r['issue']) for r in c['reviews'] if r['verdict'] == 'ok'}
+    for c in claims:
+        rs = c['reviews']
+        if rs and rs[0]['verdict'] == 'ok' and c['status'] not in ('retired', 'disputed', 'pending') and not c.get('override'):
+            paid.setdefault((rs[0]['user'], rs[0]['issue']), c['paper'])
+        if c['status'] == 'retired':
+            for r in rs:
+                if r['verdict'] == 'problem':
+                    paid.setdefault((r['user'], r['issue']), c['paper'])
+    rows += [dict(user=u, kind='review', paper=p, ref=f'#{i}', points=P['review']) for (u, i), p in paid.items() if not ai(u) and (u, i) not in void]
+    best = {}   # 确认的问题：同一条命题里一个人做了几个角色就加起来；每人每篇论文只取分最高的一条
     for c in claims:
         if c['status'] == 'retired':
             for r in c['reports']:
@@ -497,17 +782,29 @@ def credits(s, mult=lambda paper: 1):
             continue
         if c['status'] == 'proved':
             rows.append(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], points=P['prove']))
-        if confirmed(c, s):
-            m, minor = mult(c['paper']), c.get('severity', '实质性') != '实质性'
-            award(c['result']['user'], 'refute_misprint' if minor else 'refute', c, m)
-            seconds = [e for e in c.get('equiv', []) if (d := s['claims'].get(e['other'])) and d['status'] != 'retired'
-                       and d['user'].lower() != c['user'].lower()]
-            first = min(seconds, key=lambda e: e['issue'])
-            award(s['claims'][first['other']]['user'], 'second_misprint' if minor else 'second', c, m)
         for e in c.get('equiv', []):
-            if e['other'] > c['id']:   # 每对只算一次
+            if e['other'] > c['id'] and not ai(e['user']):   # 每对只算一次
                 rows.append(dict(user=e['user'], kind='equiv', paper=c['paper'], ref=f'#{e["issue"]}', points=P['equiv']))
-    return rows + list(best.values())
+        if not confirmed(c, s):
+            continue
+        m, minor = mult(c['paper']), c.get('severity', '实质性') != '实质性'
+        tail = '_misprint' if minor else ''
+        seconds = sorted((e for e in c.get('equiv', []) if (d := s['claims'].get(e['other'])) and d['status'] != 'retired'
+                          and d['user'].lower() != c['user'].lower()), key=lambda e: e['issue'])
+        d = s['claims'][seconds[0]['other']]
+        roles = [(c['result']['user'], 'refute'), (c['user'], 'found'),
+                 # 第二版是 AI 盲写的：第二版的分给证出等价的人；是人写的：给第二版作者
+                 (seconds[0]['user'] if ai(d['user']) else d['user'], 'second')]
+        got = {}
+        for user, kind in roles:
+            if not ai(user):
+                got.setdefault(user.lower(), []).append(dict(user=user, kind=kind + tail, paper=c['paper'], ref=c['id'], mult=m,
+                                                             points=P[kind + tail] * m))
+        for u, mine in got.items():
+            key = (u, c['paper'])
+            if key not in best or sum(r['points'] for r in mine) > sum(r['points'] for r in best[key]):
+                best[key] = mine
+    return rows + [r for mine in best.values() for r in mine]
 
 
 def sync(s):
@@ -529,7 +826,9 @@ if __name__ == '__main__':
         check(sys.argv[2])
     elif cmd == 'record':
         record(sys.argv[2])
-    elif cmd in ('review', 'misformal', 'maintain'):
+    elif cmd in ('review', 'misformal', 'appeal', 'maintain'):
         globals()[cmd]()
+    elif cmd == 'ai_record':
+        ai_record(sys.argv[2])
     else:
         print(__doc__)

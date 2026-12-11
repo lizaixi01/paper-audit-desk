@@ -147,27 +147,45 @@ def compile_and_query(module, source, queries):
     return True, [], out, False
 
 
+ATTACHED = re.compile(r'(?m)^\s*theorem\s+(refute|prove)_(claim_\d+)\b')
+
+
+def attached(src):
+    """一次提交里附带的证伪、证明：theorem refute_claim_k : ¬ claim_k、theorem prove_claim_k : claim_k。返回 [(kind, 命题名)]。"""
+    return [('refute' if k == 'refute' else 'prove', c) for k, c in ATTACHED.findall(src)]
+
+
 def check_formalisation(n, src, claims):
-    """一份形式化：claims 是 JSON 里列出的命题名（claim_1 …）。每个都必须是 Prop 类型的定义，且只用标准公理。"""
+    """一份形式化：claims 是 JSON 里列出的命题名（claim_1 …）。每个都必须是 Prop 类型的定义，且只用标准公理。
+    可以附带证伪或证明（见 attached）：内核核对它们的类型就是 ¬ claim_k 或 claim_k，也只许用标准公理。"""
     module = f'Audit.A{n}'
     problems = guard(src)
     if problems:
         return dict(ok=False, fault=False, module=module, errors=problems)
     if not claims or any(not re.fullmatch(r'claim_\d+', c) for c in claims):
         return dict(ok=False, fault=False, module=module, errors=['JSON 里的命题名必须是 claim_1、claim_2 …'])
+    extra = attached(src)
+    if any(c not in claims for _, c in extra) or len({c for _, c in extra}) != len(extra):
+        return dict(ok=False, fault=False, module=module,
+                    errors=['附带的 refute_claim_k / prove_claim_k 要对应 JSON 里的命题，每条最多一个'])
     imports, body = split_imports(src)
     queries = []
     for c in claims:
         queries += [f'#check ({module}.{c} : Prop)', f'#print axioms {module}.{c}']
+    for kind, c in extra:
+        goal = f'¬ {module}.{c}' if kind == 'refute' else f'{module}.{c}'
+        queries += [f'example : {goal} := {module}.{kind}_{c}', f'#print axioms {module}.{kind}_{c}']
     ok, errors, out, slow = compile_and_query(module, wrap(module, imports, body), queries)
     if not ok:
         return dict(ok=False, fault=slow, module=module, errors=errors)
     axioms = _axioms(out)
-    bad = {c: sorted(set(axioms.get(f'{module}.{c}', ['?'])) - ALLOWED_AXIOMS) for c in claims}
+    names = list(claims) + [f'{k}_{c}' for k, c in extra]
+    bad = {c: sorted(set(axioms.get(f'{module}.{c}', ['?'])) - ALLOWED_AXIOMS) for c in names}
     bad = {c: a for c, a in bad.items() if a}
     if bad:
         return dict(ok=False, fault=False, module=module, errors=[f'{c} 用到了不允许的公理：{", ".join(a)}' for c, a in bad.items()])
-    return dict(ok=True, fault=False, module=module, errors=[], source=wrap(module, imports, body))
+    return dict(ok=True, fault=False, module=module, errors=[], source=wrap(module, imports, body),
+                attached=[[k, c] for k, c in extra])
 
 
 def check_solution(n, goal, src, audit_modules):
@@ -202,7 +220,7 @@ if __name__ == '__main__':
         print(json.dumps(check_formalisation(a[1], src, claims), ensure_ascii=False, indent=1))
     elif a and a[0] == 'solution':
         src = Path(a[3]).read_text(encoding='utf-8')
-        mods = sorted(set(re.findall(r'\bAudit\.A\d+', a[2])))
+        mods = sorted(set(re.findall(r'\bAudit\.A\d+(?:s\d+)?', a[2])))
         print(json.dumps(check_solution(a[1], a[2], src, mods), ensure_ascii=False, indent=1))
     else:
         print(__doc__)
