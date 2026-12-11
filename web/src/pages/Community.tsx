@@ -6,6 +6,7 @@ import { fmtDate, fmtInt, num, str, term } from '../lib/format'
 import { AI4MATH_NOTE, BOUNTY_TIERS, compositionFor, SCORE_RULES, type Composition } from '../lib/score'
 import Section from '../components/Section'
 import PageHero from '../components/PageHero'
+import HeroReadouts from '../components/HeroReadouts'
 import Avatar from '../components/Avatar'
 import Drawer from '../components/Drawer'
 import SearchInput from '../components/SearchInput'
@@ -127,6 +128,15 @@ export default function Community() {
           <>
             所有人一视同仁，只算按现在流程得的 Lean 分：形式化一篇 5（按覆盖率）、找到一个确认的问题 25、证明一条成立 3，知名论文全部 × 赏金（引用 ≥100 ×3，≥50 ×2）。审核、第二版和等价由审计台 AI 做，不计分。点名字看个人页的热力图。
           </>
+        }
+        aside={
+          <HeroReadouts
+            label="贡献榜读数"
+            items={[
+              { value: loading && !data.leaderboard ? '—' : board.length, label: '人上榜' },
+              { value: loading && !data.badges ? '—' : pioneers.length, label: '位审计先驱者', tone: 'vermilion' },
+            ]}
+          />
         }
       />
 

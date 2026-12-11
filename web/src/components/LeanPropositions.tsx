@@ -28,12 +28,15 @@ export default function LeanPropositions({
   titles,
   loading = false,
   heading = true,
+  showKpis = true,
 }: {
   lean?: LeanData | null
   titles: Record<string, string>
   loading?: boolean
   /** 页面自己已有 h1 时传 false，只保留 KPI / 搜索 / 列表。 */
   heading?: boolean
+  /** 页面首屏已经展示读数时传 false。 */
+  showKpis?: boolean
 }) {
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
@@ -50,12 +53,12 @@ export default function LeanPropositions({
     <Skeleton rows={5} height={88} />
   ) : (
     <>
-      <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4" aria-label="Lean 命题读数">
+      {showKpis && <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4" aria-label="Lean 命题读数">
         <Kpi value={kpis.forms} label="份形式化" />
         <Kpi value={kpis.frozen} label="条已冻结待证" tone="amber" />
         <Kpi value={kpis.proved} label="条 Lean 证明成立" tone="mineral" />
         <Kpi value={kpis.done} label="条 Lean 确认有问题" tone="vermilion" />
-      </div>
+      </div>}
 
       <SearchInput
         value={q}
@@ -65,7 +68,7 @@ export default function LeanPropositions({
         }}
         label="搜索 Lean 命题"
         placeholder="搜索编号、论文号、标题或结论"
-        className="mt-5 max-w-md"
+        className={showKpis ? 'mt-5 max-w-md' : 'max-w-md'}
       />
 
       {entries.length ? (
@@ -91,7 +94,7 @@ export default function LeanPropositions({
 
   if (!heading) {
     return (
-      <section id="lean" aria-label="Lean 命题列表" className="py-10 md:py-16">
+      <section id="lean" aria-label="Lean 命题列表" className="py-[34px] md:py-[55px]">
         {body}
       </section>
     )

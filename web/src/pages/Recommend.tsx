@@ -5,6 +5,7 @@ import { relTime, str } from '../lib/format'
 import { arxivUrl, issueUrl, userPath } from '../lib/site'
 import { checkPaper, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
 import PageHero from '../components/PageHero'
+import HeroReadouts from '../components/HeroReadouts'
 import Section from '../components/Section'
 import CopyButton from '../components/CopyButton'
 import Tag from '../components/Tag'
@@ -38,6 +39,7 @@ export default function Recommend() {
   const check = useMemo(() => checkPaper(ref, tasks, papers, proposals), [ref, tasks, papers, proposals])
   const recent = useMemo(() => [...proposals].reverse().slice(0, 30), [proposals])
   const ready = check.kind === 'ok' || check.kind === 'rejected'
+  const dash = (n: number) => (loading && !data.proposals ? '—' : n)
 
   return (
     <div>
@@ -52,6 +54,17 @@ export default function Recommend() {
           </>
         }
         actions={<CopyButton text={RECOMMEND_PROMPT} label="复制给 AI 的推荐 prompt" primary />}
+        aside={
+          <HeroReadouts
+            label="推荐读数"
+            items={[
+              { value: dash(proposals.length), label: '条推荐' },
+              { value: dash(proposals.filter((p) => p.status === 'accepted').length), label: '条已进待领池', tone: 'mineral' },
+              { value: dash(proposals.filter((p) => !p.status || p.status === 'pending').length), label: '条等 AI 判断', tone: 'amber' },
+              { value: dash(proposals.filter((p) => p.status === 'rejected').length), label: '条未通过' },
+            ]}
+          />
+        }
       />
 
       <div className="wrap">
@@ -124,7 +137,7 @@ export default function Recommend() {
               </li>
             ))}
           </ol>
-          <details className="mt-6 max-w-3xl border border-line bg-surface">
+          <details className="mt-[21px] max-w-3xl border border-line bg-surface">
             <summary className="cursor-pointer list-none px-4 py-2.5 text-xs text-dim transition-colors hover:bg-surface-2 hover:text-ink">
               给 AI 的推荐 prompt 全文
             </summary>

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { num, str, term } from '../lib/format'
 import PageHero from '../components/PageHero'
+import HeroReadouts from '../components/HeroReadouts'
 import SearchInput from '../components/SearchInput'
 import Pagination from '../components/Pagination'
 import LedgerRow from '../components/LedgerRow'
@@ -110,9 +111,20 @@ export default function Results() {
             共 <span className="num text-ink">{totalPapers}</span> 篇有记录、<span className="num text-ink">{totalSubs}</span> 份提交。点论文查看报告和提交记录，或搜索编号、标题、用户名；Python 时期工作仅作历史档案保留。
           </>
         }
+        aside={
+          <HeroReadouts
+            label="审计结果读数"
+            items={[
+              { value: totalPapers, label: '篇有记录' },
+              { value: totalSubs, label: '份提交' },
+              { value: loading && !data.papers ? '—' : list.filter(isBad).length, label: '篇有问题或历史线索', tone: 'vermilion' },
+              { value: loading && !data.papers ? '—' : list.filter((r) => r.kind === 'peer').length, label: '篇参与者提交', tone: 'amber' },
+            ]}
+          />
+        }
       />
 
-      <div className="wrap pt-10 md:pt-16">
+      <div className="wrap pt-[34px] md:pt-[55px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1) }} label="搜索审计结果" placeholder="搜索论文编号、标题或用户名" className="w-full max-w-md" />
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
@@ -133,7 +145,7 @@ export default function Results() {
           </div>
         </div>
 
-        <div className="mt-6 hairline" aria-hidden="true" />
+        <div className="mt-[21px] hairline" aria-hidden="true" />
 
         <div className="mt-2">
           {loading && !data.papers ? <Skeleton rows={8} /> : pageRows.length ? (
