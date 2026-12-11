@@ -15,7 +15,7 @@ import ScoreBreakdown from '../components/ScoreBreakdown'
 import PioneerBadge, { pioneerNo } from '../components/PioneerBadge'
 import RecentClaims from '../components/RecentClaims'
 import AgentBoard from '../components/AgentBoard'
-import { addIssueUrl, GITHUB, helpIssueUrl, SITE, userPath } from '../lib/site'
+import { GITHUB, helpIssueUrl, SITE, userPath } from '../lib/site'
 import type { Badge, LeaderboardEntry } from '../lib/types'
 
 const HELPS: Array<{
@@ -43,8 +43,8 @@ const HELPS: Array<{
   {
     icon: Megaphone,
     title: '推荐论文',
-    text: '把还没人审过的数学、理论计算机论文加进待领池：开一个标题为 add <arXiv 编号> 的 issue，机器人自动查重登记。推荐的论文被两人一致判为实质性问题，推荐人 +5 分。',
-    href: addIssueUrl(),
+    text: '把还没人审过的数学、理论计算机论文推荐给审计台：机器人查重、查分类，审计台 AI 读摘要判断能不能用 Lean 审计，能才进待领池。',
+    to: '/recommend',
     label: '推荐一篇',
   },
   {

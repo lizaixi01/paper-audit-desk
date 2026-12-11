@@ -2,6 +2,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import AppShell from './AppShell'
 import Overview from '../pages/Overview'
 import Join from '../pages/Join'
+import Recommend from '../pages/Recommend'
 import Findings from '../pages/Findings'
 import Lean from '../pages/Lean'
 import Results from '../pages/Results'
@@ -16,6 +17,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<Overview />} />
           <Route path="join" element={<Join />} />
+          <Route path="recommend" element={<Recommend />} />
           <Route path="findings" element={<Findings />} />
           <Route path="lean" element={<Lean />} />
           <Route path="results" element={<Results />} />

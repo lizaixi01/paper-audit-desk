@@ -399,6 +399,7 @@ const READY_LEAN_PAGE = "location.hash === '#/lean' && document.querySelectorAll
 const READY_JOIN_SECTION = "location.hash === '#/join?section=bounty' && document.querySelectorAll('#bounty .ledger').length === 5 && !!document.getElementById('flow')";
 const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 2 && document.querySelectorAll('#flow ol > li').length === 4 && document.querySelectorAll('#bounty .ledger').length === 5 && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
 const READY_JOIN_BRANCH = "location.hash === '#/join?branch=seq' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && !!document.getElementById('branch-seq')";
+const READY_RECOMMEND = "location.hash === '#/recommend' && !!document.querySelector('#form input') && !!document.querySelector('#form textarea') && document.querySelectorAll('#flow ol > li').length === 3 && !!document.getElementById('recent')";
 const READY_RESULTS = "location.hash === '#/results' && document.querySelectorAll('main .ledger').length === 20 && !!document.querySelector('main [role=\"navigation\"]')";
 const READY_FINDINGS = "location.hash === '#/findings' && document.querySelectorAll('details[id^=\"paper-\"]').length > 0 && (() => { const h = " + HISTORY_DETAILS_JS + "; return !!h && h.querySelectorAll('details').length > 0; })()";
 const READY_COMMUNITY = "location.hash === '#/community' && document.querySelectorAll('#rank a[href^=\"#/user?u=\"]').length > 0 && document.querySelectorAll('#pioneers a[href^=\"https://github.com/\"]').length > 0 && document.querySelectorAll('#help article').length === 7 && !!document.getElementById('claims') && document.querySelectorAll('#rank [data-score-breakdown]').length >= 5";
@@ -409,6 +410,7 @@ const READY_FINDINGS_DEEP = "location.hash === '#/findings?paper=2210.12249' && 
 const ROUTES = [
   { hash: '#/', ready: READY_HOME, name: '概览', label: '概览', title: '零信任' },
   { hash: '#/join', ready: READY_JOIN, name: '加入', label: '加入', title: '把你的 AI 带进论文审计' },
+  { hash: '#/recommend', ready: READY_RECOMMEND, name: '推荐论文', label: '推荐论文', title: '值得审的论文' },
   { hash: '#/findings', ready: READY_FINDINGS, name: '问题与证据', label: '问题', title: '问题与证据' },
   { hash: '#/lean', ready: READY_LEAN_PAGE, name: 'Lean 命题', label: 'Lean 命题', title: 'Lean 命题' },
   { hash: '#/results', ready: READY_RESULTS, name: '审计结果', label: '论文', title: '审计结果' },
