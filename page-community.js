@@ -16,7 +16,8 @@
       const leanPoints = b.lean_points || 0;
       const leanParts = LEAN_PARTS.filter(([k]) => L[k]).map(([k, n, u]) => n + ' ' + L[k] + ' ' + u);
       const compact = leanPoints ? 'Lean ' + leanPoints : '暂无 Lean 分';
-      const history = b.reviewed ? '<b>Python 时期</b><span>审计 ' + b.reviewed + ' 篇，荣誉记录，不计分</span>' : '';
+      const history = (b.reviewed ? '<b>Python 时期</b><span>审计 ' + b.reviewed + ' 篇，荣誉记录，不计分</span>' : '') +
+        (b.early_points ? '<b>早期贡献</b><span>Lean 流程上线前的 ' + b.early_points + ' 分，荣誉记录，不计分；要拿分请按现在的流程重新提交</span>' : '');
       const detail = [
         leanPoints ? '<b>Lean ' + leanPoints + ' 分</b><span>' + (leanParts.join('、') || '暂无明细') + '</span>' : '',
         history,

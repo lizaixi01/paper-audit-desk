@@ -44,10 +44,32 @@ def llm(prompt, effort='high'):
 
 
 def json_block(text):
-    """回复里的 JSON：优先 ```json 代码块，否则取第一个 { 到最后一个 }。"""
+    """回复里的 JSON：优先 ```json 代码块，否则取第一个 { 到最后一个 }。
+    模型常在字符串里直接写 LaTeX（\\frac、\\le），不是合法的 JSON 转义：先原样解析，不行就把这类反斜杠转义后再试。"""
     m = re.search(r'```json\s*\n(.*?)\n```', text, re.S)
     raw = m.group(1) if m else text[text.find('{'):text.rfind('}') + 1]
-    return json.loads(raw)
+    # \\frac、\\beta、\\right、\\times 会被当成合法转义悄悄变成控制字符：反斜杠加 b/f/r/t 再跟字母的，按 LaTeX 处理
+    raw = re.sub(r'(?<!\\)\\(?=[bfrt][A-Za-z])', r'\\\\', raw)
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return json.loads(re.sub(r'\\(?![\\"/bfnrtu])', r'\\\\', raw), strict=False)
+
+
+REPAIR_PROMPT = """The JSON in your previous reply does not parse ({error}). Reply with the same content as one valid JSON object
+only, in a ```json block: escape every backslash as \\\\ and every double quote inside strings as \\", no comments.
+Previous reply:
+{text}
+"""
+
+
+def ask_json(ask, prompt):
+    """问模型要 JSON；解析不了就把它的回复（不再带论文）交回去请它改成合法 JSON，只多一次很小的调用。"""
+    text = ask(prompt)
+    try:
+        return json_block(text)
+    except ValueError as e:
+        return json_block(ask(REPAIR_PROMPT.format(error=str(e)[:200], text=text[-30000:])))
 
 
 def lean_block(text):
@@ -125,9 +147,20 @@ Reply with one JSON block only:
   "readback": "<your own plain-language reading of the Lean proposition, at least one full sentence>",
   "checklist": {{{checklist}}},
   "verdict": "ok" or "problem",
-  "note": "<2-5 sentences: quoted paper sentence, and what differs if anything>"}}}}}}
+  "note": "<2-5 sentences: quoted paper sentence, and what differs if anything>"}}}},
+ "coverage": {{"results": ["<label of EVERY theorem, lemma, proposition and corollary the paper itself states and
+                            numbers, in order; not definitions, conjectures, or results quoted from other papers>"],
+              "missing": ["<labels from results that are neither formalised (see below) nor listed as skipped>"]}}}}
 ```
 `verdict` may be "ok" only if every checklist item is true. Cover every claim: {claims}.
+For coverage, use the paper's own numbering (e.g. "Theorem 2.1", "Lemma 3"). A result counts as formalised if one of the
+labels below names it, even if you judged that claim a problem. Do not count unnumbered remarks.
+A skip counts only if its reason explains why THAT result cannot be stated faithfully in Lean 4 with Mathlib (e.g. a
+concept Mathlib lacks). Generic reasons ("out of scope", "unrestricted domain", "only checked a finite range", "time")
+do not count: list those results as missing. A claim that only checks finitely many cases of a result stated for all n
+does not formalise that result either: list it as missing.
+Formalised in this file (all claims): {all_labels}
+Skipped by the translator, with reasons: {skipped}
 
 Checklist items:
 {items}
@@ -142,10 +175,13 @@ Paper {pid}{version}, labels the translator gave: {labels}
 '''
 
 
-def review_prompt(f, claims, fetch=None, prefix=''):
+def review_prompt(f, claims, fetch=None, prefix='', s=None):
     lean = strip_comments(lean_check.module_path(f'Audit.{f["id"]}').read_text(encoding='utf-8'))
     names = [c['id'].split('.')[1] for c in claims]
+    everything = sorted((c for c in (s or lean_desk.state())['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
     return prefix + REVIEW_PROMPT.format(
+        all_labels='; '.join(str(c['label']) for c in everything) or 'none',
+        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
         checklist=', '.join(f'"{k}": true or false' for k in lean_desk.CHECKLIST), claims=', '.join(names),
         items='\n'.join(f'- {k}: {v}' for k, v in lean_desk.CHECKLIST.items()), pid=f['paper'], version=f['version'],
         labels='; '.join(f'{n} = {c["label"]}' for n, c in zip(names, claims)), lean=lean,
@@ -163,7 +199,7 @@ def appeal(s, cid, fetch=None, ask=None):
     """形式化者申请的复审：换一种提示、只审这一条，不给它之前的判词和申请理由。"""
     c = s['claims'][cid]
     f = s['forms'][c['form']]
-    reply = json_block((ask or llm)(review_prompt(f, [c], fetch, APPEAL_PREFIX)))
+    reply = ask_json(ask or llm, review_prompt(f, [c], fetch, APPEAL_PREFIX, s=s))
     r = (reply.get('claims') or {}).get(cid.split('.')[1]) or {}
     return dict(kind='appeal', claim=cid, review=dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
                                                     readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000]))
@@ -179,7 +215,11 @@ def review(fid, out, fetch=None, ask=None, s=None):
         res['skipped'] = '没有待审的命题'
         return write(out, res)
     names = [c['id'].split('.')[1] for c in claims]
-    reply = json_block((ask or llm)(review_prompt(f, claims, fetch)))
+    reply = ask_json(ask or llm, review_prompt(f, claims, fetch, s=s))
+    cov = reply.get('coverage') if isinstance(reply.get('coverage'), dict) else {}
+    results = [str(x)[:80] for x in cov.get('results') or [] if str(x).strip()][:300]
+    if results:
+        res['coverage'] = dict(results=results, missing=[str(x)[:80] for x in cov.get('missing') or [] if str(x).strip()][:300])
     for n in names:
         r = (reply.get('claims') or {}).get(n)
         if isinstance(r, dict):
@@ -260,7 +300,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None):
             return dict(ok=False, errors=['回复里没有 Lean 代码块'])
         got['src'] = src
         try:
-            got['original'] = str(json.loads(re.findall(r'```json\s*\n(.*?)\n```', text, re.S)[-1]).get('original', ''))
+            got['original'] = str(json_block(text).get('original', ''))
         except Exception:  # noqa: BLE001  原文引文可有可无
             got['original'] = ''
         return check(sid[1:], src, ['claim_1'])
@@ -398,7 +438,7 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     args = dict(pid=c['paper'], version=f['version'], label=c['label'], lean=lean, proof=proof, paper=paper)
     votes = []
     for prompt in SEVERITY_PROMPTS:
-        r = json_block(ask(prompt.format(**args)))
+        r = ask_json(ask, prompt.format(**args))
         votes.append(dict(severity='笔误' if str(r.get('severity', '')).lower().startswith('mis') else '实质性',
                           reason=str(r.get('reason', ''))[:800]))
     agree = votes[0]['severity'] == votes[1]['severity']
@@ -407,9 +447,9 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     newest = (latest or lean_desk.arxiv_latest)(c['paper'])
     version = dict(latest=newest, ok=newest == f['version'])
     if not version['ok']:
-        r = json_block(ask(VERSION_PROMPT.format(latest=newest, pid=c['paper'], version=f['version'], label=c['label'],
+        r = ask_json(ask, VERSION_PROMPT.format(latest=newest, pid=c['paper'], version=f['version'], label=c['label'],
                                                  original=str(c.get('original') or '')[:3000],
-                                                 paper=paper_source(c['paper'], newest, fetch))))
+                                                 paper=paper_source(c['paper'], newest, fetch)))
         version.update(ok=r.get('unchanged') is True, quote=str(r.get('quote', ''))[:1500])
         if not version['ok']:
             version['corrected_in'] = newest
@@ -422,7 +462,7 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
             return dict(ok=False, errors=['回复里没有 Python 代码块'])
         got['code'] = m.group(1)
         try:
-            got['fact'] = str(json.loads(re.findall(r'```json\s*\n(.*?)\n```', text, re.S)[-1]).get('fact', ''))
+            got['fact'] = str(json_block(text).get('fact', ''))
         except Exception:  # noqa: BLE001
             got['fact'] = ''
         code, out = run(got['code'])

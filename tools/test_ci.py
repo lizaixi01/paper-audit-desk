@@ -248,6 +248,12 @@ class TwoTrack(unittest.TestCase):
         self.assertNotIn('c', b)
         self.assertEqual([x['user'] for x in ci.board(subs, credits=credits)], ['b', 'a'])
 
+    def test_early_ai4math_credits_do_not_count(self):
+        credits = [dict(user='m', kind='formalise', points=5, source='AI4math'), dict(user='m', kind='refute', points=60, source='AI4math'),
+                   dict(user='m', kind='formalise', points=5, source='desk')]
+        b = {x['user']: x for x in ci.board([], credits=credits)}['m']
+        self.assertEqual((b['points'], b['lean_points'], b['early_points'], b['lean']), (5, 5, 65, {'formalise': 1}))
+
 
 if __name__ == '__main__':
     unittest.main()

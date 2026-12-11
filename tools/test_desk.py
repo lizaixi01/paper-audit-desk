@@ -214,6 +214,24 @@ class Mine(unittest.TestCase):
         self.assertIn('公示中', r['waiting'][0]['next'])
 
 
+class Coverage(unittest.TestCase):
+    def test_mine_asks_owner_to_complete_and_todo_opens_gaps_later(self):
+        cov = lambda at: dict(results=['Theorem 1', 'Lemma 2', 'Lemma 3'], missing=['Lemma 3'], at=at)
+        claims = {'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='p', label='Theorem 1', status='frozen', user='me')}
+        for at, owner_sees, others_see in (('2999-01-01T00:00:00Z', True, False), ('2000-01-01T00:00:00Z', True, True)):
+            data = {'lean.json': dict(claims=claims, forms={'A1': dict(id='A1', paper='p', user='me', issue=1, coverage=cov(at))}),
+                    'claims.json': {}, 'lean_credits.json': [], 'lean_queue.json': []}
+            buf = io.StringIO()
+            with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
+                desk.mine('me')
+            r = json.loads(buf.getvalue())
+            self.assertEqual(r['todo'][0]['missing'] == ['Lemma 3'], owner_sees)
+            buf = io.StringIO()
+            with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
+                desk.todo([], user='other')
+            self.assertEqual(bool(json.loads(buf.getvalue())['gaps']), others_see)
+
+
 class Pair(unittest.TestCase):
     def test_meta_and_lean_must_match(self):
         meta = dict(version='v2', claims=[dict(name='claim_1', label='L1', original='x'), dict(name='claim_2', label='', original='y')])

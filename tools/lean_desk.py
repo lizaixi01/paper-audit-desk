@@ -146,8 +146,9 @@ def precheck(kind, groups, user, s):
     if kind == 'formalise':
         pid = groups[0]
         owner = ci.paper_owner(s, pid)
-        if owner and owner.lower() != user.lower() and not needs_human_second(s, pid):
-            return f'{pid} 已经由 @{owner} 形式化了，一篇论文只归一个人（只有审计台 AI 写不出第二版时，别人才能独立再写一份）'
+        if owner and owner.lower() != user.lower() and not needs_human_second(s, pid) and not ci.open_missing(s, pid):
+            return (f'{pid} 已经由 @{owner} 形式化了，一篇论文只归一个人（例外：审计台 AI 写不出第二版时可以独立再写一份；'
+                    f'@{owner} 漏掉的结论在 AI 指出 {ci.COVER_DAYS} 天后还没补，别人可以形式化那几条）')
         lease = ci.load('claims.json', {}).get(pid) or {}
         if not owner and lease.get('status') == 'claimed' and lease.get('user', '').lower() != user.lower():
             return f'{pid} 已经被 @{lease["user"]} 领取了，请换一篇'
@@ -463,15 +464,25 @@ def apply_ai(s, v, write=False):
         if v.get('error'):
             f['ai_review']['error'] = v['error']
             return notes
+        if v.get('coverage') and not f.get('coverage'):
+            f['coverage'] = dict(v['coverage'], at=ci.now())
         lines, touched, result = review_claims(s, f['id'], v.get('reviews') or {}, AI_USER, f['issue'])
         if touched:
             why = {cid: (v['reviews'].get(cid.split('.')[1]) or {}).get('note', '')[:500]
                    for cid, st in result.items() if st == 'disputed'}
-            notes.append((f['issue'], '审计台 AI 已审核（只看原文和 Lean，不看你的说明和注释）：\n' + '\n'.join(lines) +
+            frac, missing = ci.coverage(f)
+            cover = ('' if not f.get('coverage') else
+                     f'\n\n覆盖率：论文 {len(f["coverage"]["results"])} 条结论，覆盖 {frac:.0%}' +
+                     (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。形式化分按覆盖率给；'
+                      f'{ci.COVER_DAYS} 天内重交一份补全的形式化（写不出的在 skipped 写明原因），论文仍只归你，之后这几条开放给别人。'
+                      if missing else '，全部覆盖。'))
+            notes.append((f['issue'], '审计台 AI 已审核（只看原文和 Lean，不看你的说明和注释）：\n' + '\n'.join(lines) + cover +
                           '\n\nfrozen = 已冻结；附带的证伪、证明已同时生效。disputed = 照意见改好后重新 `formalise`；'
                           '觉得 AI 判错了，可以申请复审一次：`python3 desk.py appeal A<n>.claim_k`。' +
                           result_tag('ai-review', 'ok', claims=result, why=why,
+                                     coverage=round(ci.coverage(f)[0], 3), missing=ci.coverage(f)[1],
                                      next='有 disputed 的：照 why 改好后重新 formalise，或 appeal 一次' if why else
+                                          '有没覆盖的结论：补全后重新 formalise（或在 skipped 写明原因）' if ci.coverage(f)[1] else
                                           '全部冻结；python3 desk.py mine 看下一步')))
         return notes
     c = s['claims'].get(v.get('claim') or '')
@@ -751,14 +762,29 @@ def credits(s, mult=lambda paper: 1):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。审计台 AI（desk-ai）不计分。"""
     P = ci.LEAN_POINTS
     rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
-    # 形式化：每人每篇论文算一次（至少一条命题被冻结），重复交同一篇不再加分
-    seen = set()
+    # 形式化：每人每篇论文算一次（至少一条命题被冻结），按覆盖率给（ci.coverage，审计台 AI 清点）。
+    # 论文主人取覆盖得最好的那份；别人只按补上了主人缺的几条算（主人缺的结论开放以后）
+    alive = lambda f: any(c['form'] == f['id'] and c['status'] in ('frozen', 'proved', 'refuted') for c in claims)
+    best_form = {}
     for f in sorted(s['forms'].values(), key=lambda f: f.get('issue', 0)):
+        if ai(f['user']) or f.get('all_skipped') or f.get('second_of') or not alive(f):
+            continue
         key = (f['user'].lower(), f['paper'])
-        mine = [c for c in claims if c['form'] == f['id']]
-        if not ai(f['user']) and key not in seen and any(c['status'] in ('frozen', 'proved', 'refuted') for c in mine):
-            seen.add(key)
-            rows.append(dict(user=f['user'], kind='formalise', paper=f['paper'], ref=f['id'], points=P['formalise']))
+        owner = ci.paper_owner(s, f['paper'])
+        if owner and owner.lower() == key[0]:
+            frac = ci.coverage(f)[0]
+        else:
+            oc = ci.owner_cover(s, f['paper'])
+            n = len(((oc[0].get('coverage') or {}).get('results') or [])) if oc else 0
+            filled = {m for m in (oc[2] if oc else []) for c in claims
+                      if c['form'] == f['id'] and c['status'] in ('frozen', 'proved', 'refuted') and ci.same(m, c['label'])}
+            frac = len(filled) / n if n else 0.0
+        if key not in best_form or frac > best_form[key][1]:
+            best_form[key] = (f, frac)
+    for (u, paper), (f, frac) in best_form.items():
+        pts = round(P['formalise'] * frac)
+        if pts:
+            rows.append(dict(user=f['user'], kind='formalise', paper=paper, ref=f['id'], points=pts, coverage=round(frac, 3)))
     # 人工审核只在真的起作用时计分：它是冻结这条命题的那份审核，或者它判 problem、这条后来确实作废了。按 review issue 计一次
     paid, void = {}, set()
     for c in claims:
