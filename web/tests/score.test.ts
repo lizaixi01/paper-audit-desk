@@ -150,6 +150,7 @@ describe('compositionFor', () => {
     const comp = compositionFor(creditsJson, entry?.user || '', entry?.lean)
     expect(comp.total).toBe(num(entry?.points))
     expect(comp.total).toBeLessThan(num(entry?.points) + num(entry?.early_points))
-    expect(comp.parts.find((p) => p.kind === 'formalise')?.count).toBe(num(entry?.lean?.formalise))
+    // 早期贡献者可能只有历史明细、当前 lean 里没有 formalise；缺失即 0，不能让断言变成 undefined。
+    expect(comp.parts.find((p) => p.kind === 'formalise')?.count ?? 0, entry?.user).toBe(num(entry?.lean?.formalise))
   })
 })
