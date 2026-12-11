@@ -8241,11 +8241,21 @@
    "label": "Lemma 2.4 proof, displayed integral, PDF p. 5",
    "original": "\\(P_{a,0}(a_{n-1})-P_{a,0}(a_{n-2})=\\int_{a_{n-1}}^{a_{n-2}}(t-a_1/n)(t-a_2)\\cdots(t-a_{n-1})\\,dt\\ne0\\).",
    "plain": "第 5 页证明明确取有理数 a₁<⋯<aₙ₋₁。系数以有理多项式与其逐项原函数表示。式 (1.2) 定义 P 的导数多乘 n，故左侧是从 aₙ₋₂ 到 aₙ₋₁ 的原函数差乘 n。右侧保留印出的相反积分限和无 n 的被积项。使用至少两个有理点来表示该行中出现的两个下标。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2109,
+     "verdict": "ok",
+     "note": "已读取当前 paper.pdf，首页标为 arXiv:1103.5728v2、2011 年 5 月 4 日。核对对象是 PDF 第 5 页 Lemma 2.4 证明中的单独显示积分式，并非该引理关于任意特征零域的存在性结论。第 5 页明确假设 a₁<⋯<aₙ₋₁ 且各项属于 Q；before++[prev,last] 的 Pairwise (<) 正好编码该条件，列表长度 n−1 至少为二使该显示式的两个末端下标有意义。第 2 页式 (1.2) 定义 Q_a(t)=n(t−a₁/n)(t−a₂)⋯(t−aₙ₋₁)，P_{a,0}(x)=∫₀ˣQ_a(t)dt。integralLinearFactor 按升幂系数乘以 (t−r)，integralPoly 从常数 1 开始连乘，integralPrimitive 将第 j 项变成 c_j x^(j+1)/(j+1)，故 p 是不带外部 n 的乘积的零常数原函数，P_{a,0}=n p。这样 Lean 左侧正是原文的 P_{a,0}(aₙ₋₁)−P_{a,0}(aₙ₋₂)，右侧 p(prev)−p(last) 正是印刷版从 aₙ₋₁ 积到 aₙ₋₂ 的积分；右侧缺少外部 n、积分限反向以及末尾 ≠0 都完整保留，没有修正。两个并列条件完整编码链式等号与非零结论。有理系数多项式在有理端点的定积分用有理数原函数差精确表示，不涉及近似。列表非空使 headD 的默认值不可达；n≥3 且 j+1≥1，所有分母非零，无空列表或除零杂值。satisfiable 检查指前提确实可满足，例如 before=[]、prev=0、last=1；并不声称印刷断言为真。事实上该例 n=3、p(x)=x³/3−x²/2，等式两边分别为 −1/2 与 1/6，所以印刷等式为假，Lean 也同样为假。这是忠实保留原文错误的 as_printed 审核结论，而非证明其数学正确性。",
+     "readback": "任取一个有理数列表 before 和两个有理数 prev、last，若拼接所得列表 a 严格递增，令 n 为该列表长度加一。把 a 的首项除以 n，其余各项保持不变，以这些数为根构造首一多项式，再对其系数逐项积分，得到常数项为零的原函数 p。命题断言：n 乘以 p(last) 与 p(prev) 的差，等于 p(prev) 与 p(last) 的差，而且后一个差不为零。这里列表至少有两项，prev 和 last 恰是倒数第二项和末项。",
+     "at": "2026-12-11T07:31:02Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:31:02Z"
   },
   "A1725.claim_1": {
    "id": "A1725.claim_1",
