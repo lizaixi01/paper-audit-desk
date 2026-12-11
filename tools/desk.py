@@ -10,7 +10,7 @@
   python3 tools/desk.py prompt tasks                          打印处理这些任务的提示词（给 AI 助手）
   python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（开 formalise issue）
   python3 tools/desk.py formalise <arXiv 编号> <meta.json>                全部写不出时（claims 为空、skipped 写明原因）只交 JSON
-  python3 tools/desk.py review A<n> <review.json>               审核别人的形式化（七项清单，见 docs/LEAN_PROCESS.md）
+  python3 tools/desk.py review A<n> <review.json>               审核别人的形式化（八项清单 + 读回，见 docs/LEAN_PROCESS.md）
   python3 tools/desk.py prove A<n>.claim_k <proof.lean>          交 Lean 证明（正文要有 theorem solution）
   python3 tools/desk.py refute A<n>.claim_k <proof.lean>         交 Lean 证伪（solution : ¬ 命题）
   python3 tools/desk.py equiv A<n>.claim_k A<m>.claim_j <proof.lean>   证明两份形式化等价
@@ -132,7 +132,7 @@ def todo(argv, user=None):
         if c.get('status') == 'pending' and c.get('user', '').lower() != user:
             pending.setdefault(c['form'], []).append(c)
     rows = sorted(pending.items())
-    print(f'\n③ 等审核的形式化 {len(rows)} 份、{sum(len(v) for _, v in rows)} 条（python3 desk.py review A<n> review.json，七项清单全勾才算 ok）：')
+    print(f'\n③ 等审核的形式化 {len(rows)} 份、{sum(len(v) for _, v in rows)} 条（python3 desk.py review A<n> review.json，八项清单全勾、写了 readback 才算 ok）：')
     for fid, cs in rows[:limit]:
         f = forms.get(fid, {})
         print(f"{fid:16} {f.get('paper', cs[0]['paper']):12} {len(cs)} 条待审 · @{f.get('user', cs[0].get('user', ''))}")
@@ -406,7 +406,7 @@ def main():
         need(len(a) == 3 and FORM.match(a[1]), 'review A<n> <review.json>')
         text = Path(a[2]).read_text(encoding='utf-8')
         if not isinstance(json.loads(text).get('claims'), dict):
-            sys.exit('review.json 要是 {"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "note": "..."}}}')
+            sys.exit('review.json 要是 {"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "readback": "你自己从 Lean 读回的白话", "note": "..."}}}')
         submit(f'review {a[1]}', f'```json\n{text.strip()}\n```\n', [(f'{a[1]}-review.json', text)], wait)
     elif a[0] in ('prove', 'refute', 'equiv'):
         ids = a[1:-1]

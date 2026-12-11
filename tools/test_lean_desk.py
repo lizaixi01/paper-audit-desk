@@ -21,6 +21,7 @@ def claim_1 : Prop := ∀ n : ℕ, 1 < n → ∃ p, Nat.Prime p ∧ p ∣ n
 def claim_2 : Prop := ∀ n : ℕ, n ^ 2 < 10
 ```'''
 OK = {k: True for k in lean_desk.CHECKLIST}
+OK_REVIEW = {'verdict': 'ok', 'checklist': OK, 'readback': '我从 Lean 读回：对每个自然数 n 都成立的那句话。'}
 
 
 def review_body(**verdicts):
@@ -79,10 +80,10 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.claim('A10.claim_2')['status'], 'pending')
         # 不能在冻结前证伪；不能审自己的
         self.assertIn('还没冻结', self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 11))
-        self.assertIn('不能审核自己的', self.act('review A10', review_body(claim_1={'verdict': 'ok', 'checklist': OK}), 'alice', 12))
+        self.assertIn('不能审核自己的', self.act('review A10', review_body(claim_1=dict(OK_REVIEW)), 'alice', 12))
         # 清单没勾全不算；勾全了冻结
-        msg = self.act('review A10', review_body(claim_1={'verdict': 'ok', 'checklist': dict(OK, satisfiable=False)},
-                                                 claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 13)
+        msg = self.act('review A10', review_body(claim_1=dict(OK_REVIEW, checklist=dict(OK, satisfiable=False)),
+                                                 claim_2=dict(OK_REVIEW)), 'carol', 13)
         self.assertIn('没有全部勾上', msg)
         self.assertEqual((self.claim('A10.claim_1')['status'], self.claim('A10.claim_2')['status']), ('pending', 'frozen'))
         # 证伪失败不记录；成功则 refuted，但没有独立第二版之前不算 Lean 确认
@@ -121,6 +122,25 @@ class Flow(unittest.TestCase):
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3))
         self.assertIn(('bob', 'refute_misprint', 6), got)
         self.assertIn(('erin', 'second_misprint', 3), got)
+
+    def test_ok_review_needs_own_readback_and_as_printed(self):
+        form = FORM.replace('"original": "Every n > 1 has a prime factor."}',
+                            '"original": "Every n > 1 has a prime factor.", "plain": "每个大于 1 的自然数都有素因子。"}')
+        self.act('formalise 2501.00001', form, 'alice', 10)
+        # 没写 readback、照抄 plain、没勾 as_printed：都不算数
+        msg = self.act('review A10', review_body(
+            claim_1=dict(OK_REVIEW, readback='每个大于 1 的自然数，都有素因子'),
+            claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 11)
+        self.assertIn('照抄了形式化者的 plain', msg)
+        self.assertIn('readback', msg)
+        msg = self.act('review A10', review_body(claim_2=dict(OK_REVIEW, checklist=dict(OK, as_printed=False))), 'dave', 12)
+        self.assertIn('as_printed', msg)
+        self.assertEqual((self.claim('A10.claim_1')['status'], self.claim('A10.claim_2')['status']), ('pending', 'pending'))
+        # problem 不要求 readback；ok 记下 readback
+        self.act('review A10', review_body(claim_1={'verdict': 'problem', 'note': '原文只要求 n > 1'}), 'erin', 13)
+        self.act('review A10', review_body(claim_2=dict(OK_REVIEW)), 'frank', 14)
+        self.assertEqual(self.claim('A10.claim_1')['status'], 'disputed')
+        self.assertEqual(self.claim('A10.claim_2')['reviews'][0]['readback'], OK_REVIEW['readback'])
 
     def test_review_that_passed_a_retired_claim_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
@@ -192,7 +212,7 @@ class Flow(unittest.TestCase):
 
     def test_misformal_retire_voids_result_and_credits_reporter(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)
-        self.act('review A10', review_body(claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 13)
+        self.act('review A10', review_body(claim_2=dict(OK_REVIEW)), 'carol', 13)
         self.act('refute A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 15)
         self.act('misformal A10.claim_2', '论文说的是 n < 3 时 n^2 < 10，形式化漏了这个前提，命题变成了全称。', 'gina', 30)
         self.act('misformal A10.claim_2', '', 'maintainer', 30, cmd='maintain', comment='/retire')
@@ -224,7 +244,7 @@ class Flow(unittest.TestCase):
         r = res(self.act('formalise 2501.00001', FORM, 'alice', 10))
         self.assertEqual((r['kind'], r['status'], r['id'], r['claims']), ('formalise', 'ok', 'A10', ['A10.claim_1', 'A10.claim_2']))
         self.assertEqual(res(self.act('refute A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 11))['status'], 'rejected')
-        r = res(self.act('review A10', review_body(claim_2={'verdict': 'ok', 'checklist': OK}), 'carol', 12))
+        r = res(self.act('review A10', review_body(claim_2=dict(OK_REVIEW)), 'carol', 12))
         self.assertEqual((r['status'], r['claims']), ('ok', {'A10.claim_2': 'frozen'}))
         self.ok = False
         r = res(self.act('prove A10.claim_2', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```', 'bob', 13))

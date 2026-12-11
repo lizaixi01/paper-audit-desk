@@ -22,14 +22,16 @@ import lean_check  # noqa: E402
 
 STATE = 'lean.json'
 CHECKLIST = {
-    'quantifiers': '量词的顺序和范围与原文一致',
+    'quantifiers': '量词的顺序和范围与原文一致；原文说对所有 n，不能只在几个 n 上检查',
     'bounds': '严格 / 非严格不等号、边界与原文一致',
     'hypotheses': '假设齐全，蕴含方向没有反',
     'conventions': '论文的全局约定、记号、默认条件都带上了',
     'definitions': '定义没有读错（下标、归一化、符号指什么）',
     'satisfiable': '前提能被满足，命题不是空洞成立',
     'junk_values': '没有落进除以 0、自然数减法、sInf ∅ 之类的默认值陷阱',
+    'as_printed': '照印刷版写，没有顺手改掉原文的笔误（漏项、重复的下标、写错的常数都要原样保留）',
 }
+READBACK_MIN = 10   # 判 ok 时 readback 至少这么多字
 CLAIM = r'A(\d+)\.(claim_\d+)'
 TITLES = [
     ('formalise', re.compile(rf'^formalise\s+({ci.ARXIV_ID})(?:v\d+)?\b')),
@@ -331,7 +333,7 @@ def review():
         verdicts = d['claims']
         assert isinstance(verdicts, dict)
     except Exception:  # noqa: BLE001
-        return reply('正文要有 ```json 代码块：{"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "note": "..."}}}',
+        return reply('正文要有 ```json 代码块：{"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "readback": "你自己从 Lean 读回的白话", "note": "..."}}}',
                      'rejected', errors=['正文没有能读的审核 JSON'])
     lines, touched, result = [], 0, {}
     for name, r in verdicts.items():
@@ -351,10 +353,18 @@ def review():
         if verdict not in ('ok', 'problem'):
             lines.append(f'- `{name}`：verdict 只能是 ok 或 problem')
             continue
+        readback = r.get('readback') if isinstance(r.get('readback'), str) else ''
+        if verdict == 'ok' and len(readback.strip()) < READBACK_MIN:
+            lines.append(f'- `{name}`：判 ok 要在 readback 里写你自己从 Lean 读回的白话（至少 {READBACK_MIN} 字），不算数')
+            continue
+        if verdict == 'ok' and squash(readback) == squash(c.get('plain')):
+            lines.append(f'- `{name}`：readback 照抄了形式化者的 plain，要自己从 Lean 读回，不算数')
+            continue
         if verdict == 'problem' and not r.get('note'):
             lines.append(f'- `{name}`：判 problem 要在 note 里写清楚哪里不对')
             continue
         c['reviews'].append(dict(user=it['user'], issue=it['number'], verdict=verdict, note=str(r.get('note', ''))[:1000],
+                                 readback=readback[:1000],
                                  at=ci.now()))
         touched += 1
         if c['status'] in ('pending', 'disputed'):
@@ -368,6 +378,11 @@ def review():
     reply(f'审核已记录（{touched} 条）：\n' + '\n'.join(lines) +
           '\n\nfrozen = 已冻结，任何人都可以交 `prove` 或 `refute`；disputed = 有人指出问题，形式化者可以改好后重新 `formalise`。',
           'ok', id=fid, claims=result)
+
+
+def squash(text):
+    """比较 readback 和 plain 时去掉空白和标点。"""
+    return re.sub(r'[\s\W_]+', '', text or '').lower()
 
 
 def misformal():

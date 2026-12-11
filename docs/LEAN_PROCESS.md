@@ -10,7 +10,7 @@
 
 4. 维护者补齐审计标准 L2 的其余两项：另用 Python 独立重算反例，核对 arXiv 最新版和勘误。做完后在证伪 issue 下评论 `/checked`。
 
-第 3 条就是 **Lean 交叉复核**，取代原来的 Python 交叉一致。两个人独立读同一篇论文，各自写成 Lean，再由内核判定两版说的是同一件事。如果两人读错，只有读错的方式一样才会漏过。只有一个人审，单人审漏掉的问题就多：DeepMind 的 Formal Conjectures 至今已收到 262 份「形式化写错了」报告。
+第 3 条就是 **Lean 交叉复核**，取代原来的 Python 交叉一致。两个人独立读同一篇论文，各自写成 Lean，再由内核判定两版说的是同一件事。如果两人读错，只有读错的方式一样才会漏过。但明显的笔误正是两个人最容易以同样方式"读错"的地方：两人都顺手补对，两版仍然等价。所以等价通过不能代替审核人对照印刷版（第二段的 `as_printed`）。只有一个人审，单人审漏掉的问题就多：DeepMind 的 Formal Conjectures 至今已收到 262 份「形式化写错了」报告。
 
 流程是这三家做法的组合：
 
@@ -62,21 +62,29 @@ CI 检查以下几点：
 
 ```json
 {"claims": {"claim_1": {"verdict": "ok", "checklist": {"quantifiers": true, "bounds": true, "hypotheses": true,
-  "conventions": true, "definitions": true, "satisfiable": true, "junk_values": true}, "note": "…"},
+  "conventions": true, "definitions": true, "satisfiable": true, "junk_values": true, "as_printed": true},
+  "readback": "对每个 n ≥ 3，C₃□C_n 的 2-距离支配数等于 ⌈n/2⌉", "note": "…"},
             "claim_2": {"verdict": "problem", "note": "原文要求 n ≥ 3，形式化漏了"}}}
 ```
 
-审核清单改编自 DeepMind Formal Conjectures 的 `STATEMENTS.md`。判 `ok` 必须**七项全勾**：
+审核清单改编自 DeepMind Formal Conjectures 的 `STATEMENTS.md`。最后一项 `as_printed` 是我们加的。判 `ok` 必须**八项全勾**，并且写 `readback`：
 
 | 项 | 要核对的 |
 |---|---|
-| quantifiers | 量词的顺序和范围与原文一致 |
+| quantifiers | 量词的顺序和范围与原文一致；原文说对所有 n，Lean 不能只在几个 n 上检查 |
 | bounds | 严格 / 非严格不等号、边界与原文一致 |
 | hypotheses | 假设齐全，蕴含方向没有反 |
 | conventions | 论文的全局约定、记号、默认条件都带上了 |
 | definitions | 定义没有读错（下标、归一化、符号指什么） |
 | satisfiable | 前提能被满足，命题不是空洞成立 |
 | junk_values | 没有落进除以 0、自然数减法、`sInf ∅` 之类的默认值陷阱 |
+| as_printed | 照印刷版写，没有顺手改掉原文的笔误（漏项、重复的下标、写错的常数都要原样保留） |
+
+**读回（`readback`）**：审核人不看形式化者的 `plain`，自己把 Lean 命题逐字读回成白话：变量是什么类型、量词按什么顺序、前提有哪些、边界算不算、下标指什么。然后把原文、Lean、读回三者逐项对照。`readback` 至少 10 个字；和 `plain` 一样（去掉空白和标点后）的不算数。`plain` 说的是形式化者想写什么，Lean 里实际写的可能不是这样。
+
+审核的顺序：**先只看原文和 Lean，写好 `readback`；写完再看 `plain`**，核对形式化者对歧义的读法是否合理、有没有标出疑似笔误。`plain` 不是审核的依据，它留着是给不读 Lean 的人看，并记下形式化者为什么这么写。
+
+**为什么要 `as_printed`**：Lean 只检查实际写下的那一版命题。论文常有明显的笔误，比如某个集合的末项重复写成 $S_j$、漏了 $S_{j+2}$。形式化者很容易下意识补上，这样一来，按印刷版本该证伪的命题就成立了，笔误也就消失了。审计要找的是**印刷版**有没有问题：照印刷版写，在 `plain` 里指出疑似笔误；想同时检查作者本意，另写一条 `claim`，`label` 末尾加 `(intended)`。发现形式化者把原文改对了，就判 `problem`，哪怕改后的版本"更对"。
 
 - 一份 `ok` 就**冻结**。冻结之前有人判 `problem`，状态就是「有争议」，不能证明也不能证伪。形式化者可以改好后重新 `formalise`，新的一份有新编号。
 - 不能审核自己的形式化。
