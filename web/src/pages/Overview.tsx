@@ -140,8 +140,8 @@ export default function Overview() {
           </>
         }
         aside={
-          <aside className="w-full border border-line bg-surface p-5" aria-label="审计池读数">
-            <div className="grid grid-cols-2 gap-3">
+          <aside className="w-full border border-line bg-surface p-[21px]" aria-label="审计池读数">
+            <div className="grid grid-cols-2 gap-[13px]">
               <Readout value={fmtInt(ov.papers)} label="篇已审论文" />
               <Readout value={fmtInt(ov.statements)} label="条 Lean 命题" />
               <Readout value={fmtInt(confirmed)} label="篇 Lean 确认有问题" tone="vermilion" />
@@ -150,7 +150,7 @@ export default function Overview() {
               <Readout value={fmtInt(participants)} label="位参与者" />
             </div>
 
-            <div className="mt-5" role="group" aria-label="审计池进度">
+            <div className="mt-[21px]" role="group" aria-label="审计池进度">
               <div className="flex h-2.5 overflow-hidden bg-[var(--surface-2)]">
                 <span className="h-full bg-mineral" style={{ width: p(done) }} />
                 <span className="h-full bg-amber" style={{ width: p(doing) }} />
@@ -175,7 +175,7 @@ export default function Overview() {
               </div>
             </div>
 
-            <div className="mt-5 border-t border-line pt-3">
+            <div className="mt-[21px] border-t border-line pt-[13px]">
               <Link
                 to="/join?section=bounty"
                 className="flex items-center justify-between gap-3 text-sm transition-colors hover:text-ink"

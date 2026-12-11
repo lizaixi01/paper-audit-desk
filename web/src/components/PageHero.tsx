@@ -11,13 +11,14 @@ export default function PageHero({
 }) {
   return (
     <section className="relative overflow-hidden border-b border-line">
-      <div className={`wrap relative py-16 md:py-20 ${aside ? 'grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end' : ''}`}>
+      {/* 黄金比例：列宽 φ:1，间距取 φ 数列 13 / 21 / 34 / 55 / 89 px */}
+      <div className={`wrap relative py-[55px] md:py-[89px] ${aside ? 'grid gap-[34px] lg:grid-cols-[1.618fr_1fr] lg:items-center lg:gap-[55px]' : ''}`}>
         <div className={aside ? '' : 'max-w-3xl'}>
           <h1 className="display text-[clamp(2rem,4.2vw,3.4rem)]">{title}</h1>
-          <p className="mt-6 max-w-3xl text-pretty text-base leading-8 text-dim">{lede}</p>
-          {actions && <div className="mt-8 flex flex-wrap items-center gap-3">{actions}</div>}
+          <p className="mt-[21px] max-w-3xl text-pretty text-base leading-8 text-dim">{lede}</p>
+          {actions && <div className="mt-[34px] flex flex-wrap items-center gap-[13px]">{actions}</div>}
         </div>
-        {aside && <div className="justify-self-start lg:justify-self-end">{aside}</div>}
+        {aside && <div className="w-full">{aside}</div>}
       </div>
     </section>
   )
