@@ -8213,11 +8213,21 @@
    "label": "§2.1, identity membership in the subgroup Γ(N) defined by the printed display, PDF p. 3",
    "original": "\\(\\Gamma(N)=\\{\\left(\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}\\right)\\in\\mathrm{SL}_2(\\mathbb Z):a\\equiv d\\equiv1\\pmod N,\\ c\\equiv d\\equiv0\\pmod N\\}\\), introduced as a congruence subgroup.",
    "plain": "转写“所定义的是子群”的必要结论：对每个正整数 N，印版集合必须包含单位矩阵。保留 d 同时与 1、0 同余的两个条件。行列式按 ad−bc 精确定义。未把通常应出现在后一组的 b 代进原文。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2112,
+     "verdict": "ok",
+     "note": "已读取当前 paper.pdf，首页标明 arXiv:2203.14678v1。PDF 第 3 页 §2.1 首个显示式确实印作 a≡d≡1 (mod N)、c≡d≡0 (mod N)，并称这些集合为同余子群。review-source.lean 第 7—14 行将 SL₂(ℤ) 的条件展开为整数行列式 ad−bc=1，全部四个同余条件逐项保留，特别是重复的 d，未擅自换成 b。正整数 N 由 Nat 和 0<N 精确表达；正模数下整数余数相等与同余等价，N=0 已排除，N=1 正常包括。此项范围是所称子群必须含单位矩阵这一必要结论，不是对子群所有公理的形式化。可满足性检查发现原印条件在 N>1 时本来就矛盾：d 不可能同时同余于 1 和 0；Lean 忠实保留了这一点。N=1 时单位矩阵满足条件，N=2 时最后的 1%2=0 不成立，故整个全称命题实际为假，但前提 0<N 可满足，绝非靠不可能前提形成空真。八项 true 表示转写核对通过，不表示这个印刷错误造成的假命题已获证明。readback 先根据 PDF 与本地 Lean 独立写入，再对照所给 plain，含义一致。",
+     "readback": "对任意严格大于零的自然数 N，把整数矩阵的四个元素依次取为 1、0、0、1 后，要求其行列式为 1，左上和右下元素除以 N 的余数均等于 1 除以 N 的余数，同时左下和右下元素除以 N 的余数均为零。",
+     "at": "2026-12-11T07:31:28Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:31:28Z"
   },
   "A1718.claim_2": {
    "id": "A1718.claim_2",
@@ -8227,11 +8237,21 @@
    "label": "Appendix A Table 1, c_a at a=(1,2,4,53), PDF p. 27",
    "original": "\\(C_{L,a}=1325/3132,\\ C_{\\Delta,a}=52/53,\\ c_a=1/156600\\); Eq. (4.7): \\(c_a=C_{L,a}C_{\\Delta,a}/5000\\).",
    "plain": "只核验这一原印表格行的中间分数是否与式 (4.7) 一致。三个分母都正，两边乘以公共分母后转成无舍入的自然数等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2112,
+     "verdict": "ok",
+     "note": "PDF 第 27 页 Appendix A 的 Table 1，右半表 a=(1,2,4,53) 一行，确实印有 C_{L,a}=1325/3132、C_{Δ,a}=52/53、c_a=1/156600；PDF 第 20 页式 (4.7) 定义 c_a=C_{L,a}C_{Δ,a}/5000。将这一固定行代入，待核等式是 1/156600=(1325/3132)(52/53)/5000。分母 156600、3132、53、5000 全部为正，交叉相乘恰为本地 Lean 第 16—17 行的自然数等式，没有自然数除法截断、浮点近似或零分母问题；固定表格行无须另加 a 的量词。精确两边分别为 10789740000 和 829980000，左边是右边的 13 倍；式 (4.7) 按该行前两项实际给出 13/156600，而印刷的 c_a 为 1/156600。Lean 原样保留错误常数，没有把等式改成正确数值。此处 satisfiable 核对通过表示没有引入矛盾前提或空真；这个无前提的封闭等式实际为假，忠实性裁决不等于算术真值裁决。本项仅核验指定行与式 (4.7) 的一致性，不声称覆盖 Lemma 4.2 的一般下界。readback 先根据 PDF 与本地 Lean 独立写入，再对照所给 plain，含义一致。",
+     "readback": "在自然数的精确乘法中，断言 1325 乘以 52 再乘以 156600，等于 3132 乘以 53 再乘以 5000；此断言没有变量、附加假设或近似误差。",
+     "at": "2026-12-11T07:31:28Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:31:28Z"
   },
   "A1723.claim_1": {
    "id": "A1723.claim_1",
