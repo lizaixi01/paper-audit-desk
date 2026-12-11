@@ -3,8 +3,19 @@
 国内访问 github.io 会随机卡 10 秒以上。最终方案是：用自己备案过的域名，网页放在国内对象存储，前面接国内 CDN。
 
 - 领取、提交、审核仍然走 GitHub，数据也仍然在本仓库。镜像只是多一个国内出口。
+- 从 2026-12-11 起，线上站点在 **`gh-pages` 分支**（见 [DEPLOY_WEB.md](DEPLOY_WEB.md)），镜像同步的就是 `gh-pages` 上的已发布内容：页面、`assets/`、`data/`、`reports/`、`badges/`、`prompt/`、`join-zh.txt`、`tools/desk.py`，不是 `main` 的源码树。
 - 同步由 `.github/workflows/cn-mirror.yml` 完成，每次只上传有变化的文件，脚本见 `tools/cn_mirror.py`。
 - 没有配置 secrets 时，工作流会跳过，不报错。
+
+工作流拆成两组触发，都只做增量上传：
+
+| job | 触发 | 说明 |
+|---|---|---|
+| `web` | `deploy-web` 成功（`workflow_run`）、手动 | 前端发版后同步页面与 `assets/` |
+| `data` | `sync-pages` 成功（`workflow_run`）、每 10 分钟 | 数据与静态内容更新后同步 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`icon.svg` |
+
+`gh-pages` 上的改动由机器人用 `GITHUB_TOKEN` 推送，不会触发 `push` 事件，所以触发只能用 `workflow_run` + `schedule`。
+`gh-pages` 还没创建时，两个 job 都会跳过并写一行日志，等 `deploy-web` 首次发布后自动恢复。
 
 下面以阿里云为例。腾讯云（COS + CDN）的步骤相同，第 6 步换成括号里的写法。
 
@@ -27,23 +38,35 @@
      - `CN_S3_REGION`：`oss-cn-hangzhou`（腾讯云：`ap-guangzhou`）
      - `CN_S3_BUCKET`：存储桶名
      - `CN_S3_KEY_ID` / `CN_S3_SECRET`：第 4 步的 AccessKey
-   - Variables：`CN_SITE_URL`：`https://www.你的域名`，用于同步后自检。
-7. 在 Actions 页面手动运行一次 `cn-mirror` 工作流。之后每次有更新都会自动同步，最迟 15 分钟。
+   - Variables：`CN_SITE_URL`：`https://www.你的域名`，用于同步后自检（`curl` 首页和 `data/overview.json`）。
 
-## 上线那天（由开发者改一次即可）
+## 第一次同步和日常
 
-- 把 5 个页面里的 `<meta name="desk-home" content="">` 填上新地址，例如 `https://www.你的域名/`。
-  - 用浏览器打开 github.io 的访客会自动跳到新地址，路径、参数和锚点都保留。
-  - `join-zh.txt`、提示词等文本文件不跳转，旧链接继续有效。
-  - `tools/check_site.py` 会检查 5 个页面填的地址一致。
+1. 先确认 `gh-pages` 已经由 `deploy-web` 创建（见 [DEPLOY_WEB.md](DEPLOY_WEB.md) 第 2 节）。
+2. 在 Actions 页面手动运行一次 `cn-mirror` 工作流，或命令行：
+   ```bash
+   gh workflow run cn-mirror.yml --ref main
+   ```
+3. 之后每次前端发版（`deploy-web` 成功）、每次数据同步（`sync-pages` 成功）都会自动跟进，另有每 10 分钟定时兜底。
+
+## 上线那天
+
+- **不要**在 GitHub Pages 设置里绑定这个自定义域名：绑定后域名会指向 GitHub 海外服务器，不再经过国内 CDN。
+- 新站（React + HashRouter）自己不会跳转到国内域名。旧根目录 `.html` 里的 `desk-home` 自跳转只对切换前的旧静态站有效；切换 Pages 源后旧根页面不再上线。若需要「github.io 自动跳国内域名」，需要另开任务在 `web/` 里实现（当前没有）。
 - 把 README、参与说明、提示词里对外宣传的地址换成新域名。github.io 继续保留，作为备用入口。
-- 不要在 GitHub Pages 设置里绑定这个自定义域名：绑定后域名会指向 GitHub 的海外服务器，不再经过国内 CDN。
 
 ## 本地检查同步脚本
 
 ```bash
+# 只列出 gh-pages 上会被同步的文件（离线，不连对象存储）
+git worktree add /tmp/gh-pages origin/gh-pages
+python3 tools/cn_mirror.py --root /tmp/gh-pages --list
+git worktree remove /tmp/gh-pages
+
+# 列出要上传/删除的差异（需要 secrets 和网络，不改动存储桶）
 CN_S3_ENDPOINT=… CN_S3_BUCKET=… CN_S3_REGION=… AWS_ACCESS_KEY_ID=… AWS_SECRET_ACCESS_KEY=… \
-  python3 tools/cn_mirror.py --plan
+  python3 tools/cn_mirror.py --root /tmp/gh-pages --plan
 ```
 
-加 `--plan` 时只列出要上传和删除的文件，不改动存储桶。
+加 `--plan` 时只列出要上传和删除的文件，不改动存储桶；加 `--list` 时只枚举工作区里的受版本控制文件。
+不传 `--root` 时仍按仓库根（`main`）枚举，是迁移前的旧行为。

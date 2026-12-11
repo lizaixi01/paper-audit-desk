@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""把站点同步到国内对象存储（阿里云 OSS / 腾讯云 COS，走 S3 兼容接口），前面接国内 CDN。
+"""把已发布的站点同步到国内对象存储（阿里云 OSS / 腾讯云 COS，走 S3 兼容接口），前面接国内 CDN。
 
 只用标准库，上传和删除调用 aws CLI（GitHub 的 ubuntu runner 自带）。
-发布的文件和 GitHub Pages 一致：仓库里所有受版本控制的文件，跳过以 . 开头的路径（.github 等）。
+同步的是 gh-pages 分支上的已发布内容：用 --root 指向 gh-pages 的 worktree，脚本从该工作区的
+git ls-files 取文件，跳过以 . 开头的路径（.nojekyll、.github 等）。
 
 增量同步：存储桶里的 .mirror-manifest.json 记录每个文件的 sha256；
-每次只上传内容变了的文件，删除仓库里已经没有的文件，最后写回清单。中途失败时清单不更新，下次重做差异部分。
+每次只上传内容变了的文件，删除工作区里已经没有的文件，最后写回清单。中途失败时清单不更新，下次重做差异部分。
 
 环境变量（GitHub secrets，见 docs/CN_MIRROR.md）：
     CN_S3_ENDPOINT   如 https://oss-cn-hangzhou.aliyuncs.com 或 https://cos.ap-guangzhou.myqcloud.com
@@ -14,8 +15,10 @@
     AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY  对应云账号的访问密钥（只给这个存储桶的读写权限）
 
 用法：
-    python3 tools/cn_mirror.py --plan     只打印要上传和删除的文件，不改动存储桶
-    python3 tools/cn_mirror.py            同步
+    python3 tools/cn_mirror.py --plan               只打印要上传和删除的文件，不改动存储桶
+    python3 tools/cn_mirror.py                      同步仓库根（旧行为，等价发布 main）
+    python3 tools/cn_mirror.py --root <dir>         同步指定工作区，例如 gh-pages 的 worktree
+    python3 tools/cn_mirror.py --root <dir> --list  只列出该工作区的文件（离线，不连存储桶）
 """
 import hashlib
 import json
@@ -28,6 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ".mirror-manifest.json"
+
+USAGE = __doc__.split("用法：", 1)[1].strip()
 
 TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -62,14 +67,21 @@ def cache_control(path):
     return "public, max-age=600"
 
 
-def site_files():
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True).stdout
+def site_files(root):
+    """root 工作区里受版本控制的文件；跳过以 . 开头的路径（.nojekyll、.github 等）。"""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True).stdout
+    except FileNotFoundError:
+        sys.exit("找不到 git，无法枚举待同步文件")
+    except subprocess.CalledProcessError as e:
+        detail = (e.stderr or b"").decode(errors="replace").strip()
+        sys.exit(f"{root} 不是 git 工作区：{detail or e.returncode}")
     files = [p for p in out.decode().split("\0") if p]
-    return sorted(p for p in files if not any(seg.startswith(".") for seg in p.split("/")) and (ROOT / p).is_file())
+    return sorted(p for p in files if not any(seg.startswith(".") for seg in p.split("/")) and (root / p).is_file())
 
 
-def digest(path):
-    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+def digest(root, path):
+    return hashlib.sha256((root / path).read_bytes()).hexdigest()
 
 
 def env(name):
@@ -77,6 +89,36 @@ def env(name):
     if not v:
         sys.exit(f"缺少环境变量 {name}（见 docs/CN_MIRROR.md）")
     return v
+
+
+def parse_args(argv):
+    root = ROOT
+    plan_only = False
+    list_only = False
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg in ("-h", "--help"):
+            print(USAGE)
+            raise SystemExit(0)
+        if arg == "--plan":
+            plan_only = True
+        elif arg == "--list":
+            list_only = True
+        elif arg == "--root":
+            i += 1
+            if i >= len(argv):
+                sys.exit("--root 需要一个目录参数")
+            root = Path(argv[i])
+        elif arg.startswith("--root="):
+            root = Path(arg.split("=", 1)[1])
+        else:
+            sys.exit(f"未知参数 {arg}\n\n{USAGE}")
+        i += 1
+    root = root.expanduser().resolve()
+    if not root.is_dir():
+        sys.exit(f"--root 指向的目录不存在：{root}")
+    return root, plan_only, list_only
 
 
 class Bucket:
@@ -106,8 +148,8 @@ class Bucket:
                 raise RuntimeError(f"读取 {MANIFEST} 失败：{r.stderr.strip()[-500:]}")
             return json.loads(Path(dst).read_text(encoding="utf-8"))
 
-    def put(self, path, src=None):
-        self.run("cp", str(src or ROOT / path), self.url(path), "--only-show-errors",
+    def put(self, path, src):
+        self.run("cp", str(src), self.url(path), "--only-show-errors",
                  "--content-type", content_type(path), "--cache-control", cache_control(path))
 
     def delete(self, path):
@@ -115,9 +157,16 @@ class Bucket:
 
 
 def main(argv):
-    plan_only = "--plan" in argv
-    files = site_files()
-    local = {p: digest(p) for p in files}
+    root, plan_only, list_only = parse_args(argv)
+    files = site_files(root)
+    if list_only:
+        for p in files:
+            print(p)
+        return 0
+    if not files:
+        sys.exit(f"{root} 没有可发布的文件，检查 --root 是否指对了工作区")
+
+    local = {p: digest(root, p) for p in files}
     bucket = Bucket()
     remote = bucket.manifest()
     upload = [p for p in files if remote.get(p) != local[p]]
@@ -133,8 +182,8 @@ def main(argv):
     first = [p for p in upload if not p.endswith(".html") and p != "sw.js"]
     last = [p for p in upload if p not in first]
     with ThreadPoolExecutor(8) as pool:
-        list(pool.map(bucket.put, first))
-        list(pool.map(bucket.put, last))
+        list(pool.map(lambda p: bucket.put(p, root / p), first))
+        list(pool.map(lambda p: bucket.put(p, root / p), last))
         list(pool.map(bucket.delete, remove))
     with tempfile.TemporaryDirectory() as d:
         m = Path(d) / MANIFEST

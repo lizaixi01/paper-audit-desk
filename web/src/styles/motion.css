@@ -1,0 +1,153 @@
+/*
+ * Drawer 局部动效。只作用于 .drawer / .drawer-*，不改全局 token。
+ * index.css 里还没有 --ease-spring，这里给抽屉一个局部兜底（含 220ms/170ms 两档）。
+ */
+
+.drawer {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --drawer-enter: 220ms;
+  --drawer-exit: 170ms;
+}
+
+/* dialog 本体只做尺寸容器：视觉交给 .drawer-panel，背景交给 .drawer-scrim，
+   这样遮罩能被 JS 逐帧写 opacity（::backdrop 拿不到元素引用）。 */
+.dialog-panel.drawer {
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  /* 覆盖 Chrome UA 的 max-width: calc(100% - 6px - 2em)，390 下拿到 366px（左右各 12px）。 */
+  max-width: calc(100vw - 24px);
+}
+
+.dialog-panel.drawer::backdrop {
+  background: transparent;
+}
+
+.drawer-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  transform: translateY(10px);
+  opacity: 0.6;
+  transition:
+    transform var(--drawer-enter) var(--ease-spring),
+    opacity var(--drawer-enter) var(--ease-spring);
+}
+
+.drawer[data-state='open'] .drawer-panel {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* 出场：16px + 淡出，动画结束（或 220ms 兜底）后由 Drawer 调 close()。 */
+.drawer[data-state='closing'] .drawer-panel {
+  transform: translateY(16px);
+  opacity: 0;
+  transition-duration: var(--drawer-exit);
+}
+
+/* 拖拽时禁掉过渡，面板就是手指；will-change 只在这一段生效。 */
+.drawer-panel[data-dragging='true'] {
+  transition: none !important;
+  will-change: transform;
+  user-select: none;
+}
+
+.drawer-scrim {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  background: rgba(4, 6, 5, 0.62);
+  opacity: 0;
+  transition: opacity var(--drawer-enter) var(--ease-spring);
+  /* 遮罩自己是个空滚动容器：滚轮/触摸落到遮罩上时由它吸收，
+     配合 overscroll-behavior: contain 不再把滚动传给背后的页面（原生 dialog 不锁 body 滚动）。 */
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+.drawer[data-state='open'] .drawer-scrim {
+  opacity: 1;
+}
+
+.drawer[data-state='closing'] .drawer-scrim {
+  opacity: 0;
+  transition-duration: var(--drawer-exit);
+}
+
+/* 顶栏是拖拽把手：触控上直接接管纵向手势，鼠标上给抓取光标。 */
+.drawer-bar {
+  touch-action: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drawer-bar {
+    cursor: grab;
+  }
+  .drawer-panel[data-dragging='true'] .drawer-bar {
+    cursor: grabbing;
+  }
+}
+
+/* 40×4 的抓手：移动端常显，桌面 hover / 聚焦时才出现，不占布局。 */
+.drawer-grip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: var(--dim);
+  opacity: 0.5;
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drawer-grip {
+    opacity: 0;
+  }
+  .drawer-panel:hover .drawer-grip,
+  .drawer-panel:focus-within .drawer-grip,
+  .drawer-panel[data-dragging='true'] .drawer-grip {
+    opacity: 0.7;
+  }
+}
+
+.drawer-panel[data-dragging='true'] .drawer-grip {
+  opacity: 1;
+}
+
+/* 抽屉内容保持原生滚动行为；不接管滚轮，也不改滚动条。 */
+.drawer-scroll {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 开合不做位移：index.css 已把过渡压到 0.001ms，这里再显式落位。
+     拖拽仍跟手（由 JS 逐帧写 inline transform，优先级高于下面的选择器），
+     回弹由 useDragDismiss 直接归位。 */
+  .drawer .drawer-panel,
+  .drawer[data-state='open'] .drawer-panel,
+  .drawer[data-state='closing'] .drawer-panel {
+    transform: none;
+    transition: none;
+  }
+  .drawer .drawer-scrim,
+  .drawer[data-state='open'] .drawer-scrim,
+  .drawer[data-state='closing'] .drawer-scrim {
+    transition: none;
+  }
+}

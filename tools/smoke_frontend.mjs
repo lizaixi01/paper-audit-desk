@@ -1,6 +1,16 @@
-// 前端冒烟测试：不依赖任何 npm 包，只用 Node 24 内置模块 + 本机 Chrome/Edge。
-// 用法：node tools/smoke_frontend.mjs（或 pnpm test:frontend）
-// 可用环境变量覆盖：CHROME_PATH 指定浏览器可执行文件，PYTHON 指定 python 命令。
+// 前端冒烟测试：对 vite preview（web/dist）跑真实浏览器校验，不依赖任何 npm 包，只用 Node 24 内置模块。
+// 用法：node tools/smoke_frontend.mjs
+// 前置：pnpm --dir web install && pnpm --dir web build（CI 里由 workflow 先执行）
+// 覆盖：7 条 hash 路由（概览 / 加入 / 问题与证据 / Lean 命题 / 审计结果 / 贡献榜 / 用户）、
+//       首页 6 读数/方向问题数与谁在做/双入口（赏金榜、Lean 命题）且不请求 lean.json、
+//       /lean 的 4 KPI + 20 份/页 + 行首编号/论文号/标题三处行内链接 + 展开 claims/跳过的结论 + 唯一编号搜索 + prove/refute/misformal issue 链接 + Lean 文件、
+//       加入页六方向列 + 四步流程 + 赏金榜 + 两条 prompt（主 prompt 默认展开）+ 给 AI 的边界 4 条 + ?branch/?section 深链、
+//       结果页 20 行/页 + 搜索 + 筛选 + 标题跳 arXiv + 「报告」抽屉 + ?paper 深链、
+//       findings 确认/历史线索 + 标题跳 arXiv + 搜索/分页/深链、
+//       community 分数组成/早期贡献荣誉行/计分规则抽屉/先驱者勋章/头像/懒加载领取记录 + 抽屉、
+//       用户页胶囊选人/?u= 深链/热力图/「这是我」持久化/正在领的论文 + 抽屉、
+//       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
+// 环境变量：CHROME_PATH 指定浏览器可执行文件（Windows 默认找 Chrome/Edge，Ubuntu 默认找 google-chrome）。
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -9,20 +19,29 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WEB_DIR = join(ROOT, 'web');
+const DIST_DIR = join(WEB_DIR, 'dist');
+const VITE_BIN = join(WEB_DIR, 'node_modules', 'vite', 'bin', 'vite.js');
 const HOST = '127.0.0.1';
+const BASE = '/paper-audit-desk/';
 const NAV_TIMEOUT = 45000;
 const IS_WIN = process.platform === 'win32';
 
 const assertions = [];
 const pageErrors = [];
-let httpServer = null;
-let httpSpawnError = null;
+const networkRequests = [];
+let previewServer = null;
+let previewSpawnError = null;
+let previewLog = '';
+let previewPort = 0;
+let appUrl = '';
 let browser = null;
 let browserSpawnError = null;
 let browserStderr = '';
 let cdp = null;
 let userDataDir = '';
 let cleaned = false;
+let expected = null;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function sleepSync(ms) {
@@ -41,12 +60,10 @@ function brief(value, limit = 600) {
 }
 
 function check(name, pass, actual) {
-  assertions.push({ name, pass, actual });
+  assertions.push({ name, pass: !!pass, actual });
   if (pass) console.log('PASS  ' + name + (actual === undefined ? '' : '  →  ' + brief(actual, 300)));
-  else console.log('FAIL  ' + name + '  实际值: ' + brief(actual));
+  else console.log('FAIL  ' + name + '  实际值: ' + brief(actual, 1200));
 }
-
-const isDigits = s => typeof s === 'string' && s.length > 0 && /^[0-9]+$/.test(s);
 
 function freePort() {
   return new Promise((resolvePort, reject) => {
@@ -60,39 +77,73 @@ function freePort() {
   });
 }
 
-function startHttpServer(port) {
-  const python = process.env.PYTHON || (IS_WIN ? 'python' : 'python3');
-  const child = spawn(python, ['-m', 'http.server', String(port), '--bind', HOST], {
-    cwd: ROOT,
-    stdio: 'ignore',
-    windowsHide: true,
-  });
-  child.on('error', err => { httpSpawnError = err; });
+/* ── vite preview ───────────────────────────────────────── */
+
+function startPreview(port) {
+  const child = spawn(
+    process.execPath,
+    [VITE_BIN, 'preview', '--host', HOST, '--port', String(port), '--strictPort', '--bypass-lock'],
+    {
+      cwd: WEB_DIR,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      env: { ...process.env, NO_COLOR: '1', VITE_CONFIG_NATIVE_IGNORE_WARNING: 'true' },
+    },
+  );
+  child.on('error', err => { previewSpawnError = err; });
+  const collect = chunk => { previewLog = (previewLog + chunk).slice(-12000); };
+  if (child.stdout) { child.stdout.setEncoding('utf8'); child.stdout.on('data', collect); }
+  if (child.stderr) { child.stderr.setEncoding('utf8'); child.stderr.on('data', collect); }
   return child;
 }
 
-async function waitHttp(port, timeout = 20000) {
+async function waitPreview(timeout = 30000) {
   const started = Date.now();
-  const python = process.env.PYTHON || (IS_WIN ? 'python' : 'python3');
   let last = '无响应';
   while (Date.now() - started < timeout) {
-    if (httpSpawnError) {
-      throw new Error('无法启动 python http.server（命令：' + python + '）：' + httpSpawnError.message);
-    }
-    if (httpServer && httpServer.exitCode !== null) {
-      throw new Error('python http.server 提前退出，exitCode=' + httpServer.exitCode);
+    if (previewSpawnError) throw new Error('无法启动 vite preview：' + previewSpawnError.message);
+    if (previewServer && previewServer.exitCode !== null) {
+      throw new Error('vite preview 提前退出，exitCode=' + previewServer.exitCode + '\n' + previewLog.trim().slice(-3000));
     }
     try {
-      const res = await fetch('http://' + HOST + ':' + port + '/index.html', { signal: AbortSignal.timeout(1500) });
-      if (res.ok) return;
-      last = 'HTTP ' + res.status;
+      const res = await fetch(appUrl, { signal: AbortSignal.timeout(2000) });
+      if (res.ok) {
+        const html = await res.text();
+        if (html.includes('id="root"')) return;
+        last = 'HTTP ' + res.status + '，但不是应用页面';
+      } else {
+        last = 'HTTP ' + res.status;
+      }
     } catch (e) {
       last = e.message;
     }
-    await sleep(120);
+    await sleep(150);
   }
-  throw new Error('http.server 在 ' + timeout + 'ms 内未就绪：' + last);
+  throw new Error('vite preview 在 ' + timeout + 'ms 内未就绪（' + appUrl + '）：' + last + '\n' + previewLog.trim().slice(-3000));
 }
+
+async function launchPreview() {
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    previewSpawnError = null;
+    previewLog = '';
+    previewPort = await freePort();
+    appUrl = 'http://' + HOST + ':' + previewPort + BASE;
+    previewServer = startPreview(previewPort);
+    try {
+      await waitPreview(30000);
+      return;
+    } catch (e) {
+      lastError = e;
+      killTree(previewServer);
+      previewServer = null;
+      await sleep(400);
+    }
+  }
+  throw lastError || new Error('vite preview 启动失败');
+}
+
+/* ── 浏览器 ─────────────────────────────────────────────── */
 
 function findBrowser() {
   const override = process.env.CHROME_PATH;
@@ -219,6 +270,8 @@ async function waitPageTarget(port, timeout = 10000) {
   throw new Error('找不到可用的 Chrome page target：' + last);
 }
 
+/* ── CDP ────────────────────────────────────────────────── */
+
 class Cdp {
   constructor(wsUrl) {
     this.wsUrl = wsUrl;
@@ -267,6 +320,8 @@ class Cdp {
     } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params && msg.params.type === 'error') {
       const args = (msg.params.args || []).map(a => (a.value != null ? a.value : a.description || '')).join(' ');
       pageErrors.push('console.error: ' + args);
+    } else if (msg.method === 'Network.requestWillBeSent' && msg.params && msg.params.request) {
+      networkRequests.push(msg.params.request.url);
     }
   }
 
@@ -322,18 +377,540 @@ async function waitFor(label, fn, timeout = NAV_TIMEOUT) {
   throw new Error(label + ' 超时（' + timeout + 'ms）' + (last ? '；最后一次错误：' + last.message : ''));
 }
 
-let httpPort = 0;
+/* ── 导航 ───────────────────────────────────────────────── */
 
-async function navigate(path, readyExpression, label) {
-  await cdp.send('Page.navigate', { url: 'http://' + HOST + ':' + httpPort + '/' + path });
-  await waitFor(label, async () => (await evaluate(readyExpression)) === true, NAV_TIMEOUT);
+async function goUrl(url) {
+  await cdp.send('Page.navigate', { url });
 }
 
-async function waitFonts() {
-  try {
-    await waitFor('字体就绪', async () => (await evaluate('document.fonts.status === \'loaded\'')) === true, 8000);
-  } catch (e) { /* 字体请求被阻断时用当前已生效的字体量，误差由容差吸收 */ }
+async function goHash(hash, readyExpression, label) {
+  const url = appUrl + hash;
+  await goUrl(url);
+  await waitFor(label, async () => (await evaluate(
+    'location.href === ' + JSON.stringify(url) + ' && (' + readyExpression + ')',
+  )) === true, NAV_TIMEOUT);
 }
+
+/* ── 页面断言表达式 ─────────────────────────────────────── */
+
+const HISTORY_DETAILS_JS = "Array.from(document.querySelectorAll('main details')).find(d => !d.id.startsWith('paper-') && (d.querySelector(':scope > summary')?.textContent || '').includes('历史线索'))";
+const READY_HOME = "location.hash === '#/' && document.querySelectorAll('aside[aria-label=\"审计池读数\"] .readout').length === 6 && document.querySelectorAll('#directions [role=\"progressbar\"]').length === 6 && document.querySelectorAll('#confirmed article').length > 0 && !document.getElementById('lean') && !document.getElementById('bounty')";
+const READY_LEAN_PAGE = "location.hash === '#/lean' && document.querySelectorAll('#lean [aria-label=\"Lean 命题读数\"] > div').length === 4 && document.querySelectorAll('#lean details').length === 20 && !!document.querySelector('#lean [role=\"navigation\"]')";
+const READY_JOIN_SECTION = "location.hash === '#/join?section=bounty' && document.querySelectorAll('#bounty .ledger').length === 5 && !!document.getElementById('flow')";
+const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制')).length === 2 && document.querySelectorAll('#flow ol > li').length === 4 && document.querySelectorAll('#bounty .ledger').length === 5 && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
+const READY_JOIN_BRANCH = "location.hash === '#/join?branch=seq' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && !!document.getElementById('branch-seq')";
+const READY_RESULTS = "location.hash === '#/results' && document.querySelectorAll('main .ledger').length === 20 && !!document.querySelector('main [role=\"navigation\"]')";
+const READY_FINDINGS = "location.hash === '#/findings' && document.querySelectorAll('details[id^=\"paper-\"]').length > 0 && (() => { const h = " + HISTORY_DETAILS_JS + "; return !!h && h.querySelectorAll('details').length > 0; })()";
+const READY_COMMUNITY = "location.hash === '#/community' && document.querySelectorAll('#rank a[href^=\"#/user?u=\"]').length > 0 && document.querySelectorAll('#pioneers a[href^=\"https://github.com/\"]').length > 0 && document.querySelectorAll('#help article').length === 7 && !!document.getElementById('claims') && document.querySelectorAll('#rank [data-score-breakdown]').length >= 5";
+const READY_USER = "location.hash === '#/user' && !!document.querySelector('[data-user-page]') && document.querySelectorAll('#people button[data-user]').length > 0";
+const READY_DEEP = "location.hash === '#/results?paper=2210.12249' && !!document.querySelector('dialog.dialog-panel[open]')";
+const READY_FINDINGS_DEEP = "location.hash === '#/findings?paper=2210.12249' && (() => { const el = document.getElementById('paper-2210.12249'); return !!el && el.open === true; })()";
+
+const ROUTES = [
+  { hash: '#/', ready: READY_HOME, name: '概览', label: '概览', title: '零信任' },
+  { hash: '#/join', ready: READY_JOIN, name: '加入', label: '加入', title: '把你的 AI 带进论文审计' },
+  { hash: '#/findings', ready: READY_FINDINGS, name: '问题与证据', label: '问题', title: '问题与证据' },
+  { hash: '#/lean', ready: READY_LEAN_PAGE, name: 'Lean 命题', label: 'Lean 命题', title: 'Lean 命题' },
+  { hash: '#/results', ready: READY_RESULTS, name: '审计结果', label: '论文', title: '审计结果' },
+  { hash: '#/community', ready: READY_COMMUNITY, name: '贡献榜', label: '贡献榜', title: '贡献榜' },
+  { hash: '#/user', ready: READY_USER, name: '用户', label: '我的', title: '用户' },
+];
+
+const ROUTE_STATE = `(() => ({
+  hash: location.hash,
+  h1: (document.querySelector('main h1')?.textContent || '').replace(/\\s+/g, ' ').trim(),
+  active: (document.querySelector('nav[aria-label="主导航"] a[aria-current="page"]')?.textContent || '').trim(),
+  title: document.title,
+}))()`;
+
+const HOME_STATE = `(() => {
+  const aside = document.querySelector('aside[aria-label="审计池读数"]');
+  const readouts = Array.from(aside ? aside.querySelectorAll('.readout') : []).map(n => ({
+    value: n.children[0] ? n.children[0].textContent.trim() : '',
+    label: n.children[1] ? n.children[1].textContent.trim() : '',
+  }));
+  const bar = document.querySelector('[role="group"][aria-label="审计池进度"]');
+  const segs = bar && bar.firstElementChild
+    ? Array.from(bar.firstElementChild.querySelectorAll('span')).map(s => s.style.width)
+    : [];
+  const legendBox = bar ? bar.lastElementChild : null;
+  const legend = legendBox ? Array.from(legendBox.querySelectorAll('b')).map(b => b.textContent.trim()) : [];
+  const legendText = legendBox ? legendBox.textContent.replace(/\\s+/g, ' ').trim() : '';
+  const totalMatch = /共\\s*([0-9,]+)\\s*篇/.exec(legendText);
+  const dirRows = Array.from(document.querySelectorAll('#directions [role="progressbar"]'));
+  const confirmed = Array.from(document.querySelectorAll('#confirmed article'));
+  const sectionOrder = Array.from(document.querySelectorAll('#confirmed, #directions')).map(s => s.id);
+  const cta = Array.from(document.querySelectorAll('main a')).find(a => (a.textContent || '').includes('带 AI 加入'));
+  const bodyText = (document.getElementById('main')?.textContent || '').replace(/\\s+/g, ' ');
+  return {
+    readouts,
+    segs,
+    legend,
+    legendTotal: totalMatch ? Number(totalMatch[1].replace(/,/g, '')) : null,
+    legendText,
+    dirRows: dirRows.length,
+    dirJoinLinks: document.querySelectorAll('#directions a[href*="/join?branch="]').length,
+    dirCopyButtons: document.querySelectorAll('#directions button').length,
+    dirIssues: Array.from(document.querySelectorAll('#directions .text-vermilion')).map(el => (el.textContent || '').trim()),
+    dirDoing: Array.from(document.querySelectorAll('#directions span[aria-label]')).map(el => el.getAttribute('aria-label') || ''),
+    dirAvatars: document.querySelectorAll('#directions img[title^="@"]').length,
+    leanSection: !!document.getElementById('lean'),
+    leanLink: !!Array.from(document.querySelectorAll('aside[aria-label="审计池读数"] a')).find(a => (a.getAttribute('href') || '').indexOf('/lean') >= 0),
+    previewFindings: confirmed.length,
+    previewLinks: confirmed.filter(a => !!a.querySelector('a[href*="/results?paper="]')).length,
+    confirmedTitleLinks: document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"]').length,
+    confirmedTitleOk: Array.from(document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"]')).every(a => a.getAttribute('target') === '_blank' && a.getAttribute('rel') === 'noreferrer' && (a.textContent || '').includes('↗')),
+    bounty: !!document.getElementById('bounty'),
+    joinBountyLink: !!document.querySelector('a[href="#/join?section=bounty"]'),
+    sectionOrder,
+    oldSections: ['mechanism'].filter(id => !!document.getElementById(id)),
+    details: document.querySelectorAll('main details').length,
+    bodyText,
+    ctaHref: cta ? cta.getAttribute('href') : '',
+    ctaText: cta ? cta.textContent.replace(/\\s+/g, ' ').trim() : '',
+    docTitle: document.title,
+  };
+})()`;
+
+const LEAN_STATE = `(() => {
+  const scope = document.getElementById('lean');
+  if (!scope) return null;
+  const rows = Array.from(scope.querySelectorAll('details'));
+  const nav = scope.querySelector('[role="navigation"]');
+  const info = nav ? nav.textContent.replace(/\\s+/g, ' ').trim() : '';
+  const m = /第\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*页\\s*·\\s*共\\s*([0-9,]+)\\s*份/.exec(info);
+  return {
+    rows: rows.length,
+    info,
+    page: m ? Number(m[1]) : null,
+    pages: m ? Number(m[2]) : null,
+    total: m ? Number(m[3].replace(/,/g, '')) : null,
+    firstId: rows.length ? (rows[0].querySelector('.num')?.textContent || '').trim() : '',
+  };
+})()`;
+
+const RESULTS_STATE = `(() => {
+  const scope = document.querySelector('main');
+  if (!scope) return { missing: true };
+  const rows = Array.from(scope.querySelectorAll('.ledger'));
+  const info = scope.querySelector('[role="navigation"]')
+    ? scope.querySelector('[role="navigation"]').textContent.replace(/\\s+/g, ' ').trim()
+    : '';
+  const m = /第\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*页\\s*·\\s*共\\s*([0-9,]+)\\s*篇/.exec(info);
+  const simpleText = Array.from(scope.querySelectorAll('p'))
+    .map(p => p.textContent.replace(/\\s+/g, ' ').trim())
+    .find(t => /^共\\s*[0-9,]+\\s*篇$/.test(t)) || '';
+  const simple = /^共\\s*([0-9,]+)\\s*篇$/.exec(simpleText);
+  const hint = /共\\s*([0-9,]+)\\s*篇匹配/.exec(scope.textContent || '');
+  const filters = Array.from(scope.querySelectorAll('button[aria-pressed]')).map(b => ({
+    label: b.textContent.replace(/\\s+/g, ' ').trim(),
+    pressed: b.getAttribute('aria-pressed') === 'true',
+  }));
+  return {
+    rows: rows.length,
+    ids: rows.map(r => (r.querySelector('.num')?.textContent || '').trim()),
+    info,
+    page: m ? Number(m[1]) : (simple || hint ? 1 : null),
+    pages: m ? Number(m[2]) : (simple || hint ? 1 : null),
+    total: simple ? Number(simple[1].replace(/,/g, '')) : (hint ? Number(hint[1].replace(/,/g, '')) : (m ? Number(m[3].replace(/,/g, '')) : null)),
+    filters,
+    hasSearch: !!scope.querySelector('input[type=search]'),
+    hash: location.hash,
+  };
+})()`;
+
+const DRAWER_STATE = `(() => {
+  const d = document.querySelector('dialog.dialog-panel[open]');
+  return {
+    open: !!d,
+    text: d ? d.textContent.replace(/\\s+/g, ' ').trim().slice(0, 4000) : '',
+    title: d ? (d.querySelector('h2')?.textContent || '').trim() : '',
+    titleLink: (() => { const a = d ? d.querySelector('h3 a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗') } : null; })(),
+    reportLen: d && d.querySelector('.prose-desk') ? d.querySelector('.prose-desk').textContent.length : 0,
+    katex: d ? d.querySelectorAll('.katex').length : 0,
+    hash: location.hash,
+  };
+})()`;
+
+const FINDINGS_STATE = `(() => {
+  const confirmed = Array.from(document.querySelectorAll('details[id^="paper-"]'));
+  const history = ${HISTORY_DETAILS_JS};
+  const groups = history ? Array.from(history.querySelectorAll('details')) : [];
+  const nav = history ? history.querySelector('[role="navigation"]') : null;
+  const info = nav ? nav.textContent.replace(/\\s+/g, ' ').trim() : '';
+  const m = /第\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*页\\s*·\\s*共\\s*([0-9,]+)\\s*篇/.exec(info);
+  const hint = /([0-9,]+)\\s*篇\\s*·\\s*[0-9,]+\\s*条\\s*·\\s*排队/.exec(history ? history.textContent : '');
+  return {
+    groups: groups.length,
+    ids: groups.map(g => (g.querySelector('.num')?.textContent || '').trim()),
+    info,
+    page: m ? Number(m[1]) : (hint ? 1 : null),
+    pages: m ? Number(m[2]) : (hint ? 1 : null),
+    total: m ? Number(m[3].replace(/,/g, '')) : (hint ? Number(hint[1].replace(/,/g, '')) : null),
+    confirmed: confirmed.length,
+    confirmedOpen: confirmed.filter(d => d.open).length,
+    historyOpen: history ? history.open : null,
+    hash: location.hash,
+  };
+})()`;
+
+const JOIN_STATE = `(() => {
+  const isCopy = b => b.textContent.trim().startsWith('复制');
+  const buttons = Array.from(document.querySelectorAll('main button')).filter(isCopy);
+  const branchItems = Array.from(document.querySelectorAll('#branches > li[id^="branch-"]'));
+  const bountyRows = Array.from(document.querySelectorAll('#bounty .ledger'));
+  const bountyClaimRows = bountyRows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt'));
+  const order = Array.from(document.querySelectorAll('#branches, #flow, #bounty, #tasks-title, #ai-rules')).map(el => el.id);
+  const flat = s => (s || '').replace(/\\s+/g, ' ').trim();
+  return {
+    branches: branchItems.map(li => ({
+      id: li.id,
+      text: flat(li.textContent),
+      topics: Array.from(li.querySelectorAll('code')).map(c => flat(c.textContent)),
+      articles: li.querySelectorAll('article').length,
+      interactive: li.querySelectorAll('a, button').length,
+    })),
+    branchArticles: document.querySelectorAll('#branches article').length,
+    branchCopyButtons: branchItems.reduce((n, li) => n + Array.from(li.querySelectorAll('button')).filter(isCopy).length, 0),
+    copyButtons: buttons.length,
+    labels: buttons.map(b => flat(b.textContent)),
+    flow: Array.from(document.querySelectorAll('#flow ol > li')).map(li => ({
+      title: flat(li.querySelector('b')?.textContent),
+      text: flat(li.textContent),
+    })),
+    bounty: !!document.getElementById('bounty'),
+    bountyRows: bountyRows.length,
+    bountyClaimRows: bountyClaimRows.length,
+    aiRules: !!document.getElementById('ai-rules'),
+    aiRuleTexts: Array.from(document.querySelectorAll('#ai-rules ul > li')).map(li => flat(li.textContent)),
+    sectionOrder: order,
+    openPrompts: Array.from(document.querySelectorAll('main details[open] pre')).map(p => p.textContent),
+    closedPrompts: Array.from(document.querySelectorAll('main details:not([open]) pre')).map(p => p.textContent),
+    hasHunt: !!document.getElementById('hunt'),
+    hasSteps: !!document.getElementById('steps'),
+    heroFlow: (() => { const a = Array.from(document.querySelectorAll('main a')).find(x => flat(x.textContent).includes('交了之后会怎样')); return a ? { href: a.getAttribute('href'), text: flat(a.textContent) } : null; })(),
+    bodyText: flat(document.getElementById('main')?.textContent),
+    hash: location.hash,
+  };
+})()`;
+
+const COPY_STATE = `(() => {
+  const hero = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('AI 参与 prompt') || b.textContent.includes('已复制'));
+  return { copied: window.__copiedText || '', buttonText: hero ? hero.textContent.replace(/\\s+/g, ' ').trim() : '' };
+})()`;
+
+const COMMUNITY_STATE = `(() => {
+  const main = document.getElementById('main');
+  const flat = s => (s || '').replace(/\\s+/g, ' ').trim();
+  const breakdowns = Array.from(document.querySelectorAll('#rank [data-score-breakdown]'));
+  const scores = breakdowns.map(b => {
+    const parts = Array.from(b.querySelectorAll('[data-kind]')).map(el => ({
+      kind: el.getAttribute('data-kind') || '',
+      points: Number(el.getAttribute('data-points')),
+    }));
+    const totalEl = b.querySelector('[data-score-total]');
+    return {
+      parts: parts.length,
+      kinds: parts.map(p => p.kind),
+      sum: parts.reduce((a, p) => a + (Number.isFinite(p.points) ? p.points : 0), 0),
+      total: totalEl ? Number((totalEl.textContent || '').trim()) : null,
+    };
+  });
+  const rankLinks = Array.from(document.querySelectorAll('#rank a[href^="#/user?u="]'));
+  // 早期贡献（early_points）只作荣誉：单独一行灰字，不进 [data-kind] 合计。
+  const earlyRows = breakdowns.map(b => ({
+    user: flat(b.parentElement?.querySelector('a[href^="#/user?u="]')?.textContent),
+    text: flat(b.textContent),
+    kinds: Array.from(b.querySelectorAll('[data-kind]')).map(el => Number(el.getAttribute('data-points')) || 0),
+  })).filter(r => r.text.includes('早期贡献'));
+  const avatarImgs = Array.from(document.querySelectorAll('#rank img, #pioneers img'))
+    .filter(img => (img.getAttribute('title') || '').startsWith('@'));
+  const isAvatarSrc = src => src.startsWith('https://github.com/') || src.startsWith('https://wsrv.nl/');
+  const avatars = avatarImgs.filter(img => isAvatarSrc(img.getAttribute('src') || ''));
+  return {
+    rankUsers: rankLinks.length,
+    rankUserHrefs: rankLinks.map(a => a.getAttribute('href')),
+    rankUserTargets: rankLinks.map(a => decodeURIComponent(a.getAttribute('href') || '').replace('#/user?u=', '')),
+    rankPioneerLinkedToGithub: document.querySelectorAll('#rank a[href^="https://github.com/"]').length,
+    earlyRows,
+    pioneers: document.querySelectorAll('#pioneers a[href^="https://github.com/"]').length,
+    pioneerCards: document.querySelectorAll('#pioneers ul > li').length,
+    pioneerBadgeImgs: document.querySelectorAll('#pioneers img[src*="badges/pioneer.svg"]').length,
+    rankBadgeImgs: document.querySelectorAll('#rank img[src*="badges/pioneer.svg"]').length,
+    scoreRows: breakdowns.length,
+    scores,
+    scoreRulesButton: !!Array.from(document.querySelectorAll('#rank button')).find(b => b.textContent.trim() === '计分规则' && b.getAttribute('aria-haspopup') === 'dialog'),
+    avatars: avatars.length,
+    avatarSrcs: avatars.map(img => img.getAttribute('src') || ''),
+    avatarLoaded: avatars.filter(img => img.naturalWidth > 0).length,
+    avatarBadSrc: avatarImgs.filter(img => !isAvatarSrc(img.getAttribute('src') || '')).map(img => img.getAttribute('src')),
+    helpCards: document.querySelectorAll('#help article').length,
+    helpTitles: Array.from(document.querySelectorAll('#help article h3')).map(h => (h.textContent || '').trim()),
+    claimsSection: !!document.getElementById('claims'),
+    claimsTitle: (document.querySelector('#claims h2')?.textContent || '').trim(),
+    claimsHeader: flat(document.querySelector('#claims-title')?.closest('section')?.firstElementChild?.textContent),
+    claimsFirstRows: document.querySelectorAll('#claims [data-claim-list] [data-claim-row]').length,
+    claimsAllText: (() => { const b = document.querySelector('#claims button[aria-haspopup="dialog"]'); return b ? flat(b.textContent) : ''; })(),
+    relTimes: document.querySelectorAll('#claims [data-claim-list] [data-rel-time]').length,
+    leaseLabels: Array.from(document.querySelectorAll('#claims [data-claim-list] [role=progressbar]')).map(el => el.getAttribute('aria-label') || ''),
+    hasJoin: !!document.getElementById('join'),
+    sectionIds: Array.from(document.querySelectorAll('#rank, #pioneers, #claims, #help')).map(s => s.id),
+    hasNow: !!document.getElementById('now'),
+    bodyText: main ? flat(main.textContent) : '',
+  };
+})()`;
+
+const USER_STATE = `(() => {
+  const flat = s => (s || '').replace(/\\s+/g, ' ').trim();
+  const page = document.querySelector('[data-user-page]');
+  const profile = document.querySelector('[data-user-profile]');
+  const capsules = Array.from(document.querySelectorAll('#people button[data-user]'));
+  const heat = document.querySelector('[data-heat]');
+  const cells = heat ? Array.from(heat.querySelectorAll('[data-date]')) : [];
+  const scroller = document.querySelector('.heat-scroll');
+  const tip = document.querySelector('.heat-tip');
+  const readouts = profile ? Array.from(profile.querySelectorAll('.readout')).map(el => ({
+    value: flat(el.children[0]?.textContent),
+    label: flat(el.children[1]?.textContent),
+  })) : [];
+  const partsLine = profile ? Array.from(profile.querySelectorAll('p')).map(p => flat(p.textContent)).find(t => t.startsWith('得分构成') || t.startsWith('还没有 Lean 得分')) || '' : '';
+  const doing = Array.from(document.querySelectorAll('#doing [data-doing-row]'));
+  const dialog = document.querySelector('dialog.dialog-panel[open]');
+  const dialogNav = dialog ? dialog.querySelector('[role="navigation"]') : null;
+  return {
+    page: !!page,
+    hash: location.hash,
+    h1: flat(document.querySelector('main h1')?.textContent),
+    heroLede: flat(document.querySelector('main section p')?.textContent),
+    profile: profile ? {
+      name: profile.getAttribute('data-user-profile') || '',
+      h2: flat(profile.querySelector('h2')?.textContent),
+      title: profile.querySelector('h2 [title]')?.getAttribute('title') || '',
+      text: flat(profile.textContent),
+    } : null,
+    capsules: capsules.map(b => ({ user: b.getAttribute('data-user') || '', pressed: b.getAttribute('aria-pressed') === 'true', text: flat(b.textContent) })),
+    peopleHeader: flat(document.querySelector('#people-title')?.closest('section')?.firstElementChild?.textContent),
+    peopleEmpty: !!Array.from(document.querySelectorAll('#people p')).find(p => flat(p.textContent).includes('没有匹配的用户')),
+    readouts,
+    partsLine,
+    hasHeatSection: !!document.getElementById('heat'),
+    heatHeader: flat(document.querySelector('#heat-title')?.closest('section')?.firstElementChild?.textContent),
+    heat: heat ? {
+      cells: cells.length,
+      levels: cells.map(c => Number(c.getAttribute('data-level'))),
+      lastDate: cells.length ? cells[cells.length - 1].getAttribute('data-date') : '',
+      lastPoints: cells.length ? Number(cells[cells.length - 1].getAttribute('data-points')) : null,
+      aria: heat.getAttribute('aria-label') || '',
+    } : null,
+    scroller: scroller ? { scrollLeft: Math.round(scroller.scrollLeft), scrollWidth: scroller.scrollWidth, clientWidth: scroller.clientWidth } : null,
+    tip: tip ? flat(tip.textContent) : '',
+    hasDoingSection: !!document.getElementById('doing'),
+    doingHeader: flat(document.querySelector('#doing-title')?.closest('section')?.firstElementChild?.textContent),
+    doingRows: doing.map(r => ({ status: r.getAttribute('data-status') || '', text: flat(r.textContent), href: r.querySelector('a')?.getAttribute('href') || '' })),
+    doingEmpty: !!Array.from(document.querySelectorAll('#doing p')).find(p => flat(p.textContent).includes('现在手上没有领着的论文')),
+    allButton: (() => { const b = Array.from(document.querySelectorAll('#doing button[aria-haspopup="dialog"]')).find(x => flat(x.textContent).includes('查看全部')); return b ? flat(b.textContent) : ''; })(),
+    drawer: dialog ? {
+      title: flat(dialog.querySelector('h2')?.textContent),
+      rows: dialog.querySelectorAll('[data-doing-row]').length,
+      info: dialogNav ? flat(dialogNav.textContent) : '',
+      empty: !!Array.from(dialog.querySelectorAll('p')).find(p => flat(p.textContent).includes('没有匹配的论文')),
+    } : null,
+  };
+})()`;
+
+const CLICK_FIRST_USER = "(() => { const b = document.querySelector('#people button[data-user]'); if (!b) return null; const user = b.getAttribute('data-user'); b.click(); return user; })()";
+
+const CLICK_HEAT_TODAY = "(() => { const heat = document.querySelector('[data-heat]'); if (!heat) return false; const cells = heat.querySelectorAll('[data-date]'); const el = cells[cells.length - 1]; if (!el) return false; el.click(); return true; })()";
+
+const CLICK_ME = "(() => { const b = Array.from(document.querySelectorAll('[data-user-profile] button')).find(x => (x.textContent || '').includes('这是我')); if (!b) return false; b.click(); return true; })()";
+
+const CLICK_USER_ALL = "(() => { const b = Array.from(document.querySelectorAll('#doing button[aria-haspopup=\\\"dialog\\\"]')).find(x => (x.textContent || '').includes('查看全部')); if (!b) return false; b.click(); return true; })()";
+
+const THEME_STATE = `(() => {
+  const btn = document.querySelector('header button[aria-label^="切换到"]');
+  return {
+    theme: document.documentElement.dataset.theme,
+    hasDark: document.documentElement.classList.contains('dark'),
+    stored: localStorage.getItem('theme'),
+    label: btn ? (btn.getAttribute('aria-label') || '') : '',
+    pressed: btn ? (btn.getAttribute('aria-pressed') || '') : '',
+    homeReady: document.querySelectorAll('#directions [role=progressbar]').length === 6,
+  };
+})()`;
+
+const LEDGER_LAYOUT_STATE = `(() => {
+  const rows = Array.from(document.querySelectorAll('main .ledger')).slice(0, 5);
+  return rows.map(row => {
+    const cs = getComputedStyle(row);
+    const rr = row.getBoundingClientRect();
+    const kids = Array.from(row.children).filter(el => getComputedStyle(el).display !== 'none');
+    const title = row.querySelector('.ledger-title');
+    const action = row.children[row.children.length - 1];
+    const tr = title ? title.getBoundingClientRect() : null;
+    const ar = action ? action.getBoundingClientRect() : null;
+    return {
+      display: cs.display,
+      wrap: cs.flexWrap,
+      kids: kids.length,
+      inBounds: kids.every(el => { const r = el.getBoundingClientRect(); return r.left >= rr.left - 1 && r.right <= rr.right + 1; }),
+      actionBelowTitle: !!(tr && ar) && ar.top >= tr.bottom - 2,
+    };
+  });
+})()`;
+
+const MOBILE_STATE = `(() => {
+  const inner = window.innerWidth;
+  const scrollWidth = document.documentElement.scrollWidth;
+  const offenders = [];
+  if (scrollWidth > inner + 1) {
+    for (const el of document.querySelectorAll('body *')) {
+      const r = el.getBoundingClientRect();
+      if (r.right > inner + 1) {
+        offenders.push(el.tagName.toLowerCase() + '.' + String(el.className || '').slice(0, 70));
+        if (offenders.length >= 5) break;
+      }
+    }
+  }
+  return {
+    hash: location.hash,
+    inner,
+    scrollWidth,
+    bodyScrollWidth: document.body.scrollWidth,
+    overflow: scrollWidth - inner,
+    offenders,
+  };
+})()`;
+
+/* ── 交互 helper 表达式 ─────────────────────────────────── */
+
+const searchFill = (scope, value) => `(() => {
+  const input = document.querySelector(${JSON.stringify(scope)});
+  if (!input) return null;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, ${JSON.stringify(value)});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return input.value;
+})()`;
+
+const CLICK_FILTER = label => `(() => {
+  const scope = document.querySelector('main');
+  if (!scope) return false;
+  const btn = Array.from(scope.querySelectorAll('button[aria-pressed]')).find(b => b.textContent.includes(${JSON.stringify(label)}));
+  if (!btn) return false;
+  btn.click();
+  return true;
+})()`;
+
+const CLICK_FIRST_RESULT = "(() => { const row = document.querySelector('main .ledger'); if (!row) return false; row.click(); return true; })()";
+
+const BOUNTY_TITLE_STATE = `(() => { const row = document.querySelector('#bounty .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
+
+const RESULTS_TITLE_STATE = `(() => { const row = document.querySelector('main .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
+
+const CLICK_RESULTS_TITLE = `(() => { const row = document.querySelector('main .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; if (!a) return null; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { dialog: !!document.querySelector('dialog.dialog-panel[open]'), hash: location.hash }; })()`;
+
+const CLICK_RESULTS_REPORT = "(() => { const row = document.querySelector('main .ledger'); const btn = row ? row.querySelector('button[aria-haspopup=\"dialog\"]') : null; if (!btn) return false; btn.click(); return true; })()";
+
+const CLICK_RESULTS_NEXT = "(() => { const scope = document.querySelector('main'); if (!scope) return false; const btn = Array.from(scope.querySelectorAll('button')).find(b => b.textContent.includes('下一页')); if (!btn || btn.disabled) return false; btn.click(); return true; })()";
+
+const CLICK_FINDINGS_NEXT = "(() => { const scope = document.querySelector('main'); if (!scope) return false; const btn = Array.from(scope.querySelectorAll('button')).find(b => b.textContent.includes('下一页')); if (!btn || btn.disabled) return false; btn.click(); return true; })()";
+
+const CLOSE_DRAWER = "(() => { const btn = document.querySelector('dialog.dialog-panel[open] button[aria-label=\"关闭\"]'); if (!btn) return false; btn.click(); return true; })()";
+
+const CLICK_COPY_HERO = "(() => { const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('复制 AI 参与 prompt')); if (!btn) return false; btn.click(); return true; })()";
+
+const CLIPBOARD_MOCK = "(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copiedText = String(text); return undefined; } } }); return true; })()";
+
+const EXPAND_HISTORY = `(() => { const d = ${HISTORY_DETAILS_JS}; if (!d) return false; if (!d.open) { const s = d.querySelector(':scope > summary'); if (!s) return false; s.click(); } return true; })()`;
+
+const CONFIRMED_TITLE_STATE = `(() => { const d = document.querySelector('details[id^="paper-"]'); const a = d ? d.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗'), open: d.open } : null; })()`;
+
+const CLICK_CONFIRMED_TITLE = `(() => { const d = document.querySelector('details[id^="paper-"]'); const a = d ? d.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; if (!a) return null; const before = d.open; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { before, after: d.open }; })()`;
+
+const TOGGLE_CONFIRMED = `(() => { const d = document.querySelector('details[id^="paper-"]'); if (!d) return null; d.querySelector('summary').click(); return { open: d.open }; })()`;
+
+const HISTORY_TITLE_STATE = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); const a = g ? g.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗'), open: g.open } : null; })()`;
+
+const CLICK_HISTORY_TITLE = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); const a = g ? g.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; if (!a) return null; const before = g.open; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { before, after: g.open }; })()`;
+
+const TOGGLE_HISTORY_GROUP = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); if (!g) return null; g.querySelector('summary').click(); return { open: g.open }; })()`;
+
+const CLICK_COMMUNITY_ALL = "(() => { const btn = Array.from(document.querySelectorAll('#rank button')).find(b => b.textContent.includes('查看全部')); if (!btn) return false; btn.click(); return true; })()";
+
+/** 抽屉出场动效 170ms + 兜底 220ms，给到 2s 仍未消失即视为关闭路径卡住。 */
+const DRAWER_CLOSE_TIMEOUT = 2000;
+
+const FOCUS_AND_CLICK_FIRST_BOUNTY = `(() => {
+  const row = document.querySelectorAll('#bounty .ledger')[0];
+  if (!row) return null;
+  const btn = Array.from(row.querySelectorAll('button')).find(b => b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt');
+  if (!btn) return null;
+  const id = (row.querySelector('.num')?.textContent || '').trim();
+  btn.focus();
+  btn.click();
+  return { id, aria: btn.getAttribute('aria-label') || '', focused: document.activeElement === btn };
+})()`;
+
+const CLAIM_DRAWER_STATE = `(() => {
+  const d = document.querySelector('dialog.dialog-panel[open]');
+  if (!d) return { open: false };
+  const prompt = d.querySelector('.prompt-box');
+  const copy = Array.from(d.querySelectorAll('button')).find(b => b.textContent.includes('复制这段 prompt'));
+  return {
+    open: true,
+    state: d.getAttribute('data-state'),
+    label: d.getAttribute('aria-label') || '',
+    title: (d.querySelector('h2')?.textContent || '').trim(),
+    titleLink: (() => { const a = d.querySelector('h3 a[href^="https://arxiv.org/abs/"]'); return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), marker: (a.textContent || '').includes('↗') } : null; })(),
+    prompt: prompt ? prompt.textContent : '',
+    hasCopy: !!copy,
+  };
+})()`;
+
+const CLICK_CLAIM_COPY = "(() => { const d = document.querySelector('dialog.dialog-panel[open]'); if (!d) return false; const btn = Array.from(d.querySelectorAll('button')).find(b => b.textContent.includes('复制这段 prompt')); if (!btn) return false; btn.click(); return true; })()";
+
+const CLICK_QQ = `(() => { const btn = document.querySelector('header button[aria-label="复制 QQ 群号 832636034"]'); if (!btn) return false; window.__copiedText = ''; btn.click(); return true; })()`;
+
+const CLICK_SCORE_RULES = "(() => { const btn = Array.from(document.querySelectorAll('#rank button')).find(b => b.textContent.trim() === '计分规则' && b.getAttribute('aria-haspopup') === 'dialog'); if (!btn) return false; btn.focus(); btn.click(); return true; })()";
+
+const SCORE_RULES_DRAWER_STATE = `(() => {
+  const d = document.querySelector('dialog.dialog-panel[open]');
+  if (!d) return { open: false };
+  return {
+    open: true,
+    label: d.getAttribute('aria-label') || '',
+    title: (d.querySelector('h2')?.textContent || '').trim(),
+    rows: d.querySelectorAll('table tbody tr').length,
+    text: d.textContent.replace(/\\s+/g, ' ').trim(),
+  };
+})()`;
+
+const CLAIMS_DRAWER_STATE = `(() => {
+  const dlg = document.querySelector('dialog.dialog-panel[open]');
+  if (!dlg) return null;
+  const nav = dlg.querySelector('[role="navigation"]');
+  return {
+    title: (dlg.querySelector('h2')?.textContent || '').trim(),
+    rows: dlg.querySelectorAll('[data-claim-row]').length,
+    info: nav ? (nav.textContent || '').replace(/\\s+/g, ' ').trim() : '',
+    hasSearch: !!dlg.querySelector('input[type=search]'),
+  };
+})()`;
+
+const HEADER_STATE = `(() => {
+  const qq = document.querySelector('header button[aria-label="复制 QQ 群号 832636034"]');
+  return {
+    qq: !!qq,
+    qqLabel: qq ? (qq.getAttribute('aria-label') || '') : '',
+    qqText: qq ? qq.textContent.replace(/\\s+/g, ' ').trim() : '',
+    github: !!document.querySelector('header a[href^="https://github.com/"]'),
+    themeBtn: !!document.querySelector('header button[aria-label^="切换到"]'),
+    scrollProgress: !!document.querySelector('header .scroll-progress'),
+    copied: window.__copiedText || '',
+  };
+})()`;
+
+/* ── 套件 ───────────────────────────────────────────────── */
 
 async function runSuite(name, fn) {
   pageErrors.length = 0;
@@ -343,331 +920,1423 @@ async function runSuite(name, fn) {
     const extra = pageErrors.length ? '；页面错误：' + pageErrors.slice(-3).join(' | ') : '';
     check(name + ' 页面套件', false, (e && e.message ? e.message : String(e)) + extra);
   }
-  if (pageErrors.length) check(name + ' 页面无未捕获错误', false, pageErrors.slice(-3).join(' | '));
+  check(name + ' 页面无未捕获错误 / console.error', pageErrors.length === 0, pageErrors.slice(-3).join(' | '));
 }
 
-/* 页面就绪条件：每一条都带上 location，避免导航过程中读到旧文档。 */
-const READY_INDEX = "location.pathname === '/index.html' && !!document.querySelector('#dirs .dir') && !!document.querySelector('#pool-legend b') && document.querySelectorAll('#kpis .kpi').length > 0";
-
-const READY_RESULTS = "location.pathname === '/results.html' && !new URLSearchParams(location.search).has('paper') && document.querySelectorAll('#res .prow').length === 20 && !!document.querySelector('#res + .pager .pager-info')";
-
-const READY_DEEP = "location.pathname === '/results.html' && new URLSearchParams(location.search).get('paper') === '2210.12249' && !!document.getElementById('drawer') && document.getElementById('drawer').open === true";
-
-const READY_FINDINGS = "location.pathname === '/findings.html' && location.hash === '#p-2210.12249' && (() => { const el = document.getElementById('p-2210.12249'); return !!el && el.open === true && window.scrollY > 0; })()";
-
-const READY_COMMUNITY = "location.pathname === '/community.html' && document.querySelectorAll('#now .job small').length > 0";
-
-const READY_JOIN = "location.pathname === '/join.html' && document.querySelectorAll('[data-open]').length === 6 && Array.from(document.querySelectorAll('[data-open]')).every(n => { const text = n.textContent.trim(); return text.length > 0 && Array.from(text).every(ch => ch >= '0' && ch <= '9'); })";
-
-const INDEX_DATA = `(() => {
-  const names = [];
-  for (const entry of performance.getEntriesByType('resource')) {
-    let pathname;
-    try { pathname = new URL(entry.name).pathname; } catch (e) { continue; }
-    if (pathname.startsWith('/data/') && pathname.endsWith('.json')) names.push(pathname.slice(6, -5));
+async function suiteRoutes() {
+  for (const route of ROUTES) {
+    await goHash(route.hash, route.ready, route.name + ' 路由加载');
+    const state = await evaluate(ROUTE_STATE);
+    check('路由 ' + route.hash + ' 页面标题', state.h1.includes(route.title), { h1: state.h1.slice(0, 140), expected: route.title });
+    check('路由 ' + route.hash + ' 导航 aria-current', state.active === route.label, { active: state.active, expected: route.label });
   }
-  const drawer = document.getElementById('drawer');
-  const legend = document.getElementById('pool-legend');
-  return {
-    names: Array.from(new Set(names)).sort(),
-    cards: document.querySelectorAll('#dirs .dir').length,
-    kpis: Array.from(document.querySelectorAll('#kpis .kpi b')).map(n => n.textContent.trim()),
-    kpiCount: document.querySelectorAll('#kpis .kpi').length,
-    legend: Array.from(document.querySelectorAll('#pool-legend b')).map(n => n.textContent.trim()),
-    legendText: legend ? legend.textContent.trim() : '',
-    lightDismiss: drawer ? drawer.lightDismiss : null,
-    theme: document.documentElement.dataset.theme,
-    themePressed: (document.getElementById('theme') || {}).getAttribute ? document.getElementById('theme').getAttribute('aria-pressed') : null,
-    leanForms: document.querySelectorAll('#lean-forms details.f').length,
-    leanKpis: document.querySelectorAll('#lean-kpis .kpi').length,
-  };
-})()`;
-
-const RESULTS_DATA = `(() => {
-  const info = document.querySelector('#res + .pager .pager-info');
-  const drawer = document.getElementById('drawer');
-  const firstId = document.querySelector('#res .prow .mono');
-  return {
-    rows: document.querySelectorAll('#res .prow').length,
-    info: info ? info.textContent.trim() : '',
-    firstId: firstId ? firstId.textContent.trim() : '',
-    lightDismiss: drawer ? drawer.lightDismiss : null,
-  };
-})()`;
-
-const NEXT_CLICK = `(() => {
-  const button = document.querySelector('#res + .pager [data-page="next"]');
-  if (!button) return false;
-  button.click();
-  return true;
-})()`;
-
-const searchInputExpression = query => `(() => {
-  const value = ${JSON.stringify(query)};
-  const host = document.getElementById('res-search');
-  if (!host) return null;
-  host.value = value;
-  const inner = host.shadowRoot ? host.shadowRoot.querySelector('input') : null;
-  if (inner) {
-    inner.value = value;
-    inner.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-  }
-  host.dispatchEvent(new Event('input', { bubbles: true }));
-  return host.value;
-})()`;
-
-const DEEP_REPORT = `(() => {
-  const el = document.getElementById('report');
-  if (!el) return null;
-  const text = el.textContent.trim();
-  const failed = ['正在加载审计报告', '暂无报告', '报告渲染组件未加载', '报告加载失败'].some(s => text.includes(s));
-  if (!text || failed) return null;
-  if (!el.querySelector('h1, h2, h3, h4, p, pre, table, ul, ol, .katex')) return null;
-  return { length: text.length, head: text.slice(0, 80) };
-})()`;
-
-const DEEP_STATE = `(() => {
-  const drawer = document.getElementById('drawer');
-  const title = document.querySelector('#drawer-body h3');
-  return {
-    open: drawer ? drawer.open : null,
-    search: location.search,
-    lightDismiss: drawer ? drawer.lightDismiss : null,
-    titleKatex: title ? title.querySelectorAll('.katex').length : 0,
-  };
-})()`;
-
-const CLOSE_DRAWER = `(() => {
-  if (!window.DESK || typeof window.DESK.closeDrawer !== 'function') return { error: 'window.DESK.closeDrawer 不存在' };
-  window.DESK.closeDrawer();
-  const drawer = document.getElementById('drawer');
-  return { search: location.search, open: drawer ? drawer.open : null, href: location.href };
-})()`;
-
-const OPEN_TEST_DRAWER = "(() => { window.DESK.openDrawer('测试', '<p>mask test</p>'); return true; })()";
-const DRAWER_LOCK_STATE = `(() => {
-  const drawer = document.getElementById('drawer');
-  return { open: drawer ? drawer.open : null, locked: document.documentElement.classList.contains('wa-scroll-lock') };
-})()`;
-const MASK_CLOSE = `(() => {
-  const drawer = document.getElementById('drawer');
-  if (!drawer || !drawer.drawer) return false;
-  drawer.drawer.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 1, clientY: 1 }));
-  return true;
-})()`;
-
-const BADGE_FIT = `(() => {
-  const bad = [];
-  let checked = 0;
-  const ctx = document.createElement('canvas').getContext('2d');
-  document.querySelectorAll('#res .prow wa-badge, #bounty .prow wa-badge, #found .prow wa-badge').forEach(host => {
-    const base = host.shadowRoot && host.shadowRoot.querySelector('[part~="base"]');
-    if (!base) return;
-    checked += 1;
-    const cs = getComputedStyle(base);
-    ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    const textW = ctx.measureText(host.textContent.trim()).width;
-    const boxW = base.clientWidth;
-    const h = host.getBoundingClientRect();
-    const clipped = textW > boxW + 3; // 文字比自己的盒子宽：被裁掉（或被迫换行）
-    const wrapped = h.height > 26;    // 列表状态徽标应单行（单行 23px，换行 35px 起）
-    if (clipped || wrapped) {
-      bad.push({ text: host.textContent.trim(), textW: Math.round(textW), boxW, hostH: Math.round(h.height) });
-    }
-  });
-  return { bad, checked };
-})()`;
-
-const CLAIM_DATA = `(() => {
-  const rows = Array.from(document.querySelectorAll('#bounty .prow'));
-  const buttons = rows.map(r => r.querySelector('[data-claim]')).filter(Boolean);
-  if (!buttons.length) return { rows: rows.length, buttons: 0 };
-  const btn = buttons[0];
-  const id = btn.dataset.claim;
-  btn.click();
-  const drawer = document.getElementById('drawer');
-  const pre = document.getElementById('claim-prompt-text');
-  const title = document.querySelector('#drawer-body h3');
-  const copyBtn = document.querySelector('#drawer-body [data-copy="#claim-prompt-text"]');
-  return {
-    rows: rows.length,
-    buttons: buttons.length,
-    id,
-    open: drawer ? drawer.open : null,
-    title: title ? title.textContent.trim() : '',
-    text: pre ? pre.textContent : '',
-    copyTarget: !!(copyBtn && pre),
-  };
-})()`;
-
-const FINDINGS_DATA = `(() => {
-  const el = document.getElementById('p-2210.12249');
-  const drawer = document.getElementById('drawer');
-  return {
-    exists: !!el,
-    open: el ? el.open : null,
-    scrollY: window.scrollY,
-    lightDismiss: drawer ? drawer.lightDismiss : null,
-  };
-})()`;
-
-const COMMUNITY_DATA = `(() => {
-  const rows = Array.from(document.querySelectorAll('#now .job small')).map(n => n.textContent);
-  const drawer = document.getElementById('drawer');
-  return { rows, lightDismiss: drawer ? drawer.lightDismiss : null };
-})()`;
-
-const COPY_WIRING = `(() => {
-  const btns = Array.from(document.querySelectorAll('[data-copy]'));
-  const broken = btns.filter(btn => {
-    try { return !document.querySelector(btn.dataset.copy); } catch (e) { return true; }
-  }).map(btn => btn.dataset.copy);
-  return { count: btns.length, broken };
-})()`;
-
-const JOIN_DATA = `(() => {
-  const nodes = Array.from(document.querySelectorAll('[data-open]'));
-  const drawer = document.getElementById('drawer');
-  return {
-    values: nodes.map(n => ({ key: n.dataset.open || '', text: n.textContent.trim() })),
-    lightDismiss: drawer ? drawer.lightDismiss : null,
-  };
-})()`;
-
-function parseTotal(info) {
-  const match = /共\s*([0-9]+)\s*[篇条人]/.exec(info || '');
-  return match ? Number(match[1]) : null;
+  await goHash('#/lean', READY_LEAN_PAGE, 'Lean 命题路由加载');
+  const navState = await evaluate("(() => ({ routeEnter: !!document.querySelector('main .route-enter'), navLinks: Array.from(document.querySelectorAll('nav[aria-label=\"主导航\"] .nav-link')).map(a => a.textContent.trim()), active: (document.querySelector('nav[aria-label=\"主导航\"] a[aria-current=\"page\"]')?.textContent || '').trim(), title: document.title }))()");
+  check('路由切换后主内容启用 .route-enter 进入动画（首屏不播见主题套件）',
+    navState.routeEnter === true, { routeEnter: navState.routeEnter });
+  check('导航 7 项且顺序为 概览/加入/问题/Lean 命题/论文/贡献榜/我的',
+    navState.navLinks.join('|') === '概览|加入|问题|Lean 命题|论文|贡献榜|我的', navState.navLinks);
+  check('#/lean 当前导航项高亮且 title 为「Lean 命题 · Paper Audit Desk」',
+    navState.active === 'Lean 命题' && navState.title === 'Lean 命题 · Paper Audit Desk',
+    { active: navState.active, title: navState.title });
 }
 
-/* ── 各页断言 ────────────────────────────────────────────── */
+async function suiteHome() {
+  // F14：首页不再含 Lean 区块；用全新文档验证首页不请求 data/lean.json。
+  await goUrl('about:blank');
+  networkRequests.length = 0;
+  await goUrl(appUrl + '#/');
+  await waitFor('首页就绪（无 Lean 区块）', async () => (await evaluate(READY_HOME)) === true, NAV_TIMEOUT);
+  await waitFor('首页数据请求', async () => networkRequests.some(u => u.indexOf('/data/overview.json') >= 0), 15000);
+  await sleep(300);
+  const homeData = Array.from(new Set(networkRequests.filter(u => u.indexOf('/data/') >= 0).map(u => u.split('/data/')[1].replace('.json', ''))));
+  check('首页不请求 data/lean.json', homeData.indexOf('lean') < 0, homeData);
 
-async function suiteIndex() {
-  await navigate('index.html', READY_INDEX, 'index 数据渲染');
-  const d = await evaluate(INDEX_DATA);
+  // 方向行的在做者头像是视口懒加载，先滚到方向区再等至少一张进 DOM。
+  await evaluate("document.getElementById('directions').scrollIntoView({ block: 'center', behavior: 'auto' }); 1");
+  await waitFor('首页方向头像加载', async () => (await evaluate("document.querySelectorAll('#directions img[title^=\"@\"]').length")) >= 1, 15000);
+  const d = await evaluate(HOME_STATE);
 
-  const expected = ['overview', 'directions', 'tasks', 'claims', 'findings', 'leaderboard', 'lean', 'badges'].sort();
-  check('A1 index 只请求规定的 8 个 data/*.json', d.names.join(',') === expected.join(','), d.names);
-  check('A2 index 渲染 6 张方向卡', d.cards === 6, d.cards);
-  check('A3 index KPI 4 项且数字非空',
-    d.kpiCount === 4 && d.kpis.length === 4 && d.kpis.every(isDigits),
-    { count: d.kpiCount, values: d.kpis });
-  check('A4 index 图例 3 个数字且含「共 N 篇」',
-    d.legend.length === 3 && d.legend.every(isDigits) && /共\s*[0-9]+\s*篇/.test(d.legendText),
-    { legend: d.legend, text: d.legendText });
-  check('G1 index #drawer.lightDismiss === true', d.lightDismiss === true, d.lightDismiss);
-  check('A5 index 主题按钮 aria-pressed 与 data-theme 一致',
-    d.themePressed === String(d.theme === 'dark'), { theme: d.theme, pressed: d.themePressed });
-  check('A6 index Lean 命题区已渲染（KPI 4 项且至少 1 份形式化）',
-    d.leanKpis === 4 && d.leanForms >= 1, { kpis: d.leanKpis, forms: d.leanForms });
+  const values = d.readouts.map(r => r.value);
+  const labels = d.readouts.map(r => r.label);
+  check('首页 6 个读数与 data 推导一致（论文/命题/确认/可领取/先驱者/参与者）',
+    d.readouts.length === 6 && values.every((v, i) => v === expected.readouts[i])
+      && labels[0] === '篇已审论文' && labels[1] === '条 Lean 命题'
+      && labels[2].includes('Lean 确认') && labels[3] === '篇可领取'
+      && labels[4] === '位审计先驱者' && labels[5] === '位参与者',
+    { actual: values, expected: expected.readouts, labels });
 
-  await evaluate(OPEN_TEST_DRAWER);
-  await waitFor('测试 drawer 打开', async () => (await evaluate(DRAWER_LOCK_STATE)).open === true, 5000);
-  await evaluate(MASK_CLOSE);
-  const maskState = await waitFor('遮罩点击关闭 drawer', async () => {
-    const state = await evaluate(DRAWER_LOCK_STATE);
-    return state.open === false ? state : null;
-  }, 8000);
-  check('G2 遮罩点击可关闭 drawer 且解锁背景滚动', maskState.open === false && maskState.locked === false, maskState);
+  const widths = d.segs.map(w => parseFloat(w) || 0);
+  check('首页审计池数据条有已审/进行中/待领三段且宽度非空',
+    d.segs.length >= 2 && d.segs.every(w => typeof w === 'string' && w.length > 0)
+      && widths.reduce((a, b) => a + b, 0) > 0 && widths.reduce((a, b) => a + b, 0) <= 100,
+    d.segs);
 
-  await waitFonts();
-  const fit = await evaluate(BADGE_FIT);
-  check('A7 概览徽标文字不超出徽标底色（不裁字）', fit.bad.length === 0 && fit.checked >= 3, fit);
+  const legendNums = d.legend.map(n => Number(String(n).replace(/,/g, '')));
+  check('首页数据条图例：已审+进行中+待领 = 总数（共 N 篇）',
+    d.legend.length === 4 && d.legendTotal === expected.homeTotal
+      && legendNums.slice(0, 3).reduce((a, b) => a + b, 0) === legendNums[3]
+      && d.legendTotal === legendNums[3],
+    { legend: d.legend, text: d.legendText, total: d.legendTotal, expectedTotal: expected.homeTotal });
 
-  const claim = await evaluate(CLAIM_DATA);
-  check('A8 赏金榜每行都有「领题 prompt」按钮', claim.rows > 0 && claim.buttons === claim.rows, { rows: claim.rows, buttons: claim.buttons });
-  check('A9 点「领题 prompt」打开抽屉并给出该题专用 prompt',
-    claim.open === true && !!claim.id
-      && claim.text.includes('https://arxiv.org/abs/' + claim.id)
-      && claim.text.includes('desk.py claim ' + claim.id)
-      && claim.text.includes('desk.py formalise ' + claim.id)
-      && claim.text.includes('desk.py lean-check')
-      && claim.text.includes('prompt/lean-zh.md'),
-    { id: claim.id, open: claim.open, head: (claim.text || '').slice(0, 140) });
-  check('A10 领题抽屉里的「复制」指向 prompt 本体', claim.copyTarget === true, claim.copyTarget);
-  await evaluate('(() => { window.DESK.closeDrawer(); return true; })()');
+  check('首页方向区是 6 条紧凑进度行：进度条 + 领一篇 + 问题 N + 在做人数/头像',
+    d.dirRows === expected.directions && d.dirJoinLinks === d.dirRows && d.dirCopyButtons === 0
+      && d.dirIssues.length === expected.directionIssues && d.dirIssues.every(t => /^问题 [0-9,]+$/.test(t))
+      && d.dirDoing.length === d.dirRows && d.dirDoing.every(l => /在做$/.test(l))
+      && d.dirAvatars >= 1,
+    { rows: d.dirRows, joinLinks: d.dirJoinLinks, issues: d.dirIssues, doing: d.dirDoing, avatars: d.dirAvatars });
+
+  check('首页不再渲染 Lean 命题区块，读数面板有指向 /lean 的入口',
+    d.leanSection === false && d.leanLink === true,
+    { leanSection: d.leanSection, leanLink: d.leanLink });
+
+  check('首页最新确认 2 条且每条链接到结果深链',
+    d.previewFindings === Math.min(2, expected.findings) && d.previewLinks === d.previewFindings,
+    { findings: d.previewFindings, links: d.previewLinks });
+
+  check('首页最新确认标题是 arXiv 链接（target=_blank、rel=noreferrer、带 ↗）',
+    d.confirmedTitleLinks === d.previewFindings && d.confirmedTitleOk === true,
+    { links: d.confirmedTitleLinks, ok: d.confirmedTitleOk });
+
+  check('首页不再渲染赏金榜，区块顺序为最新确认 → 方向进度，且有 /join?section=bounty 入口',
+    d.bounty === false && d.joinBountyLink === true && d.sectionOrder.join(',') === 'confirmed,directions',
+    { bounty: d.bounty, joinBountyLink: d.joinBountyLink, order: d.sectionOrder });
+
+  check('首页不再渲染 Lean 命题/四步机制与旧英文小标签',
+    d.oldSections.length === 0 && d.details === 0 && d.leanSection === false
+      && !['四步机制', 'PROTOCOL', 'LATEST VERDICTS', 'SIX DISCIPLINES', 'BOUNTY BOARD', 'LEAN FORMS'].some(t => d.bodyText.includes(t)),
+    { oldSections: d.oldSections, details: d.details, leanSection: d.leanSection, text: d.bodyText.slice(0, 200) });
+
+  check('首页主 CTA「带 AI 加入」指向 #/join',
+    d.ctaHref === '#/join' && d.ctaText.includes('带 AI 加入'),
+    { href: d.ctaHref, text: d.ctaText });
+
+  check('document.title 为站点标题', d.docTitle.includes('Paper Audit Desk'), d.docTitle);
 }
 
 async function suiteResults() {
-  await navigate('results.html', READY_RESULTS, 'results 列表首屏');
-  const first = await evaluate(RESULTS_DATA);
-  check('B1 results 首屏 #res .prow 数量为 20', first.rows === 20, first.rows);
-  check('B2 results 分页显示第 1 页', first.info.startsWith('第 1 /'), first.info);
-  await waitFonts();
-  const fit = await evaluate(BADGE_FIT);
-  check('B9 结果页徽标文字不超出徽标底色（不裁字）', fit.bad.length === 0 && fit.checked >= 20, fit);
-  check('G7 results #drawer.lightDismiss === true', first.lightDismiss === true, first.lightDismiss);
-  const initialTotal = parseTotal(first.info);
+  await goHash('#/results', READY_RESULTS, '结果页列表就绪');
+  // 数据分两段到达：先渲染缓存/部分数据，再用完整结果替换；等总数稳定到 data 期望值再断言。
+  const initial = await waitFor('结果页数据加载到完整总数', async () => {
+    const s = await evaluate(RESULTS_STATE);
+    return s.total === expected.resultsTotal ? s : null;
+  }, NAV_TIMEOUT);
 
-  const clicked = await evaluate(NEXT_CLICK);
-  check('B3 能点到「下一页」', clicked === true, clicked);
-  const second = await waitFor('results 下一页', async () => {
-    const value = await evaluate(RESULTS_DATA);
-    return value.rows === 20 && value.info.startsWith('第 2 /') ? value : null;
-  });
-  check('B4 下一页仍为 20 行', second.rows === 20, second.rows);
-  check('B5 下一页页码为第 2 页', second.info.startsWith('第 2 /'), second.info);
+  check('结果页首屏 20 行', initial.rows === 20 && initial.ids.length === 20, { rows: initial.rows, ids: initial.ids.slice(0, 3) });
+  check('结果页分页为第 1 页且总数与 data 一致',
+    initial.page === 1 && initial.total === expected.resultsTotal && initial.pages === Math.ceil(expected.resultsTotal / 20),
+    { page: initial.page, pages: initial.pages, total: initial.total, expectedTotal: expected.resultsTotal, info: initial.info });
+  check('结果页 4 个筛选按钮，默认只按下「全部」',
+    initial.filters.length === 4 && initial.filters.filter(f => f.pressed).length === 1 && initial.filters[0].pressed && initial.hasSearch,
+    initial.filters);
 
-  const typed = await evaluate(searchInputExpression(second.firstId));
-  check('B6 #res-search 输入框接受输入', !!second.firstId && typed === second.firstId, { query: second.firstId, typed });
-  const searched = await waitFor('results 搜索回到第 1 页', async () => {
-    const value = await evaluate(RESULTS_DATA);
-    return value.rows >= 1 && value.rows <= 20 && value.info.startsWith('第 1 /') ? value : null;
-  });
-  const searchTotal = parseTotal(searched.info);
-  check('B7 搜索后分页回到第 1 页', searched.info.startsWith('第 1 /'), searched.info);
-  check('B8 搜索实际过滤了列表',
-    searchTotal != null && initialTotal != null && searchTotal > 0 && searchTotal < initialTotal,
-    { initialTotal, searchTotal, rows: searched.rows });
+  const titleInfo = await evaluate(RESULTS_TITLE_STATE);
+  check('结果页行标题是 arXiv 链接（target=_blank、rel=noreferrer）',
+    !!titleInfo && titleInfo.href.startsWith('https://arxiv.org/abs/') && titleInfo.target === '_blank' && titleInfo.rel === 'noreferrer',
+    titleInfo);
+  const titleClicked = await evaluate(CLICK_RESULTS_TITLE);
+  check('点结果页行标题不打开抽屉（只跳 arXiv）',
+    !!titleClicked && titleClicked.dialog === false && !titleClicked.hash.includes('paper='),
+    titleClicked);
+
+  const nextClicked = await evaluate(CLICK_RESULTS_NEXT);
+  check('能点到结果页「下一页」', nextClicked === true, nextClicked);
+  const second = await waitFor('结果页下一页', async () => {
+    const s = await evaluate(RESULTS_STATE);
+    return s.page === 2 && s.rows === 20 ? s : null;
+  }, 10000);
+  check('结果页下一页仍为 20 行且换了一页',
+    second.rows === 20 && second.ids[0] !== initial.ids[0] && second.total === initial.total,
+    { page: second.page, rows: second.rows, firstId: second.ids[0], previousFirstId: initial.ids[0] });
+
+  const clicked = await evaluate(CLICK_FILTER('有问题或历史线索'));
+  check('能点到「有问题或历史线索」筛选', clicked === true, clicked);
+
+  const filtered = await waitFor('筛选后列表更新', async () => {
+    const s = await evaluate(RESULTS_STATE);
+    return s.page === 1 && s.total != null && s.total < initial.total && s.filters[1] && s.filters[1].pressed ? s : null;
+  }, 10000);
+  check('筛选后回到第 1 页且匹配数变少',
+    filtered && filtered.page === 1 && filtered.total > 0 && filtered.total < initial.total && filtered.rows <= 20,
+    { total: filtered.total, rows: filtered.rows, all: initial.total });
+
+  await evaluate(CLICK_FILTER('全部'));
+  const restoredFilter = await waitFor('恢复全部筛选', async () => {
+    const s = await evaluate(RESULTS_STATE);
+    return s.page === 1 && s.total === initial.total && s.filters[0].pressed ? s : null;
+  }, 10000);
+  check('恢复「全部」筛选后总数复原', restoredFilter.total === initial.total, restoredFilter.total);
+
+  const firstId = initial.ids[0];
+  const typed = await evaluate(searchFill('main input[type=search]', firstId));
+
+  const searched = await waitFor('结果页搜索过滤', async () => {
+    const s = await evaluate(RESULTS_STATE);
+    return s.page === 1 && s.total != null && s.total < initial.total && s.ids.includes(firstId) ? s : null;
+  }, 10000);
+  check('搜索框接受输入并按编号过滤',
+    typed === firstId && searched.ids.includes(firstId) && searched.total >= 1 && searched.rows <= 20,
+    { typed, total: searched.total, ids: searched.ids.slice(0, 3) });
+
+  await evaluate(searchFill('main input[type=search]', ''));
+  const cleared = await waitFor('清空搜索', async () => {
+    const s = await evaluate(RESULTS_STATE);
+    return s.total === initial.total && s.page === 1 ? s : null;
+  }, 10000);
+  check('清空搜索后列表复原', cleared.total === initial.total, cleared.total);
+
+  await evaluate(CLICK_FIRST_RESULT);
+  const opened = await waitFor('打开论文抽屉', async () => {
+    const s = await evaluate(DRAWER_STATE);
+    return s.open ? s : null;
+  }, 10000);
+  check('点论文行打开 dialog.dialog-panel 抽屉',
+    opened.open && opened.text.includes(firstId),
+    { hash: opened.hash, text: opened.text.slice(0, 160) });
+  check('打开抽屉后 URL 带 paper 参数', opened.hash.includes('paper=' + firstId), opened.hash);
+  check('论文抽屉标题是 arXiv 链接（target=_blank，带 ↗）',
+    !!opened.titleLink && opened.titleLink.href.startsWith('https://arxiv.org/abs/')
+      && opened.titleLink.target === '_blank' && opened.titleLink.rel === 'noreferrer' && opened.titleLink.marker === true,
+    opened.titleLink);
+
+  await evaluate(CLOSE_DRAWER);
+  const closed = await waitFor('关闭论文抽屉', async () => {
+    const s = await evaluate(DRAWER_STATE);
+    return !s.open && !s.hash.includes('paper=') ? s : null;
+  }, DRAWER_CLOSE_TIMEOUT);
+  check('关闭抽屉后 URL 清除 paper 参数', closed.hash === '#/results', closed.hash);
+
+  const reportClicked = await evaluate(CLICK_RESULTS_REPORT);
+  const reportOpened = await waitFor('结果页「报告」按钮打开抽屉', async () => {
+    const s = await evaluate(DRAWER_STATE);
+    return s.open ? s : null;
+  }, 10000);
+  check('结果页行尾「报告」按钮（aria-haspopup=dialog）打开抽屉',
+    reportClicked === true && reportOpened.open && reportOpened.text.includes(firstId),
+    { title: reportOpened.title, hash: reportOpened.hash });
+  await evaluate(CLOSE_DRAWER);
+  await waitFor('报告抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
 }
 
 async function suiteDeepLink() {
-  await navigate('results.html?paper=2210.12249', READY_DEEP, 'results 深链抽屉');
-  const report = await waitFor('results 深链审计报告', async () => evaluate(DEEP_REPORT), 30000);
-  const state = await evaluate(DEEP_STATE);
-  check('C1 深链打开 drawer', state.open === true, state.open);
-  check('C2 深链 #report 有内容', report.length > 0, report);
-  check('C2b 深链抽屉标题中的公式已渲染', state.titleKatex > 0, state.titleKatex);
-  check('G3 results 深链 #drawer.lightDismiss === true', state.lightDismiss === true, state.lightDismiss);
+  await goHash('#/findings', READY_FINDINGS, '深链测试前切到 findings');
+  await goHash('#/results?paper=2210.12249', READY_DEEP, '结果页 ?paper 深链');
+  const report = await waitFor('深链抽屉报告加载', async () => {
+    const s = await evaluate(DRAWER_STATE);
+    return s.open && s.reportLen > 500 ? s : null;
+  }, 30000);
 
-  const closed = await evaluate(CLOSE_DRAWER);
-  check('C3 closeDrawer() 后 drawer 关闭', closed.open === false, closed.open);
-  check('C4 closeDrawer() 后 URL 不含 paper', !String(closed.search || '').includes('paper'), closed);
+  check('?paper 深链直接打开论文抽屉', report.open && report.text.includes('2210.12249'), report.text.slice(0, 180));
+  check('深链抽屉内审计报告已渲染', report.reportLen > 500, { reportLen: report.reportLen, title: report.title });
+  check('深链抽屉标题公式经 KaTeX 渲染', report.katex > 0, report.katex);
+
+  await evaluate(CLOSE_DRAWER);
+  const closed = await waitFor('深链抽屉关闭', async () => {
+    const s = await evaluate(DRAWER_STATE);
+    return !s.open && s.hash === '#/results' ? s : null;
+  }, DRAWER_CLOSE_TIMEOUT);
+  check('关闭深链抽屉后 URL 清除 paper 参数', closed.hash === '#/results', closed.hash);
 }
 
 async function suiteFindings() {
-  await navigate('findings.html#p-2210.12249', READY_FINDINGS, 'findings 深链定位');
-  const d = await evaluate(FINDINGS_DATA);
-  check('D1 findings 目标 details 已展开', d.exists === true && d.open === true, d);
-  check('D2 findings 深链页面已滚动 scrollY > 0', d.scrollY > 0, d.scrollY);
-  check('G4 findings #drawer.lightDismiss === true', d.lightDismiss === true, d.lightDismiss);
+  await goHash('#/findings', READY_FINDINGS, 'findings 列表就绪');
+  const initial = await evaluate(FINDINGS_STATE);
+
+  check('findings 7 条 Lean 确认 details 且默认全部折叠',
+    initial.confirmed === expected.findings && initial.confirmedOpen === 0,
+    { confirmed: initial.confirmed, open: initial.confirmedOpen, expected: expected.findings });
+  check('findings 历史线索区块默认折叠',
+    initial.historyOpen === false,
+    { historyOpen: initial.historyOpen });
+
+  const confirmedTitle = await evaluate(CONFIRMED_TITLE_STATE);
+  check('findings 确认条目标题是 arXiv 链接（target=_blank、rel=noreferrer、带 ↗）',
+    !!confirmedTitle && confirmedTitle.href.startsWith('https://arxiv.org/abs/')
+      && confirmedTitle.target === '_blank' && confirmedTitle.rel === 'noreferrer' && confirmedTitle.marker === true,
+    confirmedTitle);
+  const confirmedTitleClick = await evaluate(CLICK_CONFIRMED_TITLE);
+  check('点 findings 确认标题不展开/不改变 details 状态',
+    !!confirmedTitleClick && confirmedTitleClick.after === confirmedTitleClick.before && confirmedTitleClick.after === false,
+    confirmedTitleClick);
+  const confirmedToggle = await evaluate(TOGGLE_CONFIRMED);
+  check('点 findings 确认条目 summary 其他位置仍能展开', !!confirmedToggle && confirmedToggle.open === true, confirmedToggle);
+  await evaluate(TOGGLE_CONFIRMED);
+
+  const evidence = await evaluate("(() => { const d = document.querySelector('details[id^=\"paper-\"]'); const ul = d ? d.querySelector('ul[aria-label=\"核实进度\"]') : null; return ul ? { labels: Array.from(ul.querySelectorAll('li')).map(li => (li.textContent || '').replace(/\\s+/g, ' ').trim()), text: (ul.textContent || '').replace(/\\s+/g, ' ') } : null; })()");
+  check('findings 确认条目的证据条是 4 格：Lean 证伪 / 核对 arXiv 最新版 / 人工核实 / 联系作者',
+    !!evidence && evidence.labels.join('|') === 'Lean 证伪|核对 arXiv 最新版|人工核实|联系作者'
+      && evidence.text.indexOf('重算') < 0,
+    evidence);
+
+  const expanded = await evaluate(EXPAND_HISTORY);
+  const opened = await waitFor('展开历史线索', async () => {
+    const s = await evaluate(FINDINGS_STATE);
+    return s.historyOpen === true && s.groups > 0 ? s : null;
+  }, 10000);
+  check('展开后历史线索每页 20 组',
+    expanded === true && opened.groups === 20,
+    { groups: opened.groups, ids: opened.ids.slice(0, 3) });
+  check('findings 历史线索分页总数与 data/lean_queue 一致',
+    opened.page === 1 && opened.total === expected.leadGroups && opened.pages === Math.ceil(expected.leadGroups / 20),
+    { page: opened.page, pages: opened.pages, total: opened.total, expected: expected.leadGroups, info: opened.info });
+
+  const historyTitle = await evaluate(HISTORY_TITLE_STATE);
+  check('findings 历史线索组标题是 arXiv 链接（target=_blank、rel=noreferrer、带 ↗）',
+    !!historyTitle && historyTitle.href.startsWith('https://arxiv.org/abs/')
+      && historyTitle.target === '_blank' && historyTitle.rel === 'noreferrer' && historyTitle.marker === true,
+    historyTitle);
+  const historyTitleClick = await evaluate(CLICK_HISTORY_TITLE);
+  check('点 findings 历史线索组标题不改变该组展开状态',
+    !!historyTitleClick && historyTitleClick.after === historyTitleClick.before,
+    historyTitleClick);
+  const historyToggle = await evaluate(TOGGLE_HISTORY_GROUP);
+  check('点 findings 历史线索 summary 其他位置仍能展开', !!historyToggle && historyToggle.open === true, historyToggle);
+
+  const firstId = opened.ids[0];
+  const typed = await evaluate(searchFill('main input[type=search]', firstId));
+  const searched = await waitFor('findings 搜索过滤', async () => {
+    const s = await evaluate(FINDINGS_STATE);
+    return s.page === 1 && s.total === 1 && s.ids.includes(firstId) ? s : null;
+  }, 10000);
+  check('findings 展开后搜索按论文编号过滤到 1 组',
+    typed === firstId && searched.total === 1 && searched.groups === 1 && searched.ids[0] === firstId,
+    { typed, total: searched.total, ids: searched.ids });
+
+  await evaluate(searchFill('main input[type=search]', ''));
+  const cleared = await waitFor('findings 清空搜索', async () => {
+    const s = await evaluate(FINDINGS_STATE);
+    return s.total === opened.total && s.page === 1 ? s : null;
+  }, 10000);
+  check('findings 清空搜索后恢复全部历史线索', cleared.total === opened.total, cleared.total);
+
+  await evaluate(CLICK_FINDINGS_NEXT);
+  const second = await waitFor('findings 下一页', async () => {
+    const s = await evaluate(FINDINGS_STATE);
+    return s.page === 2 && s.groups === 20 ? s : null;
+  }, 10000);
+  check('findings 下一页仍为 20 组且换了一页',
+    second.groups === 20 && second.ids[0] !== opened.ids[0] && second.total === opened.total,
+    { page: second.page, groups: second.groups, firstId: second.ids[0], previousFirstId: opened.ids[0] });
+
+  await goHash('#/findings?paper=2210.12249', READY_FINDINGS_DEEP, 'findings ?paper 深链');
+  const deep = await waitFor('findings 深链滚动', async () => {
+    const v = await evaluate("(() => { const el = document.getElementById('paper-2210.12249'); return { open: el ? el.open : null, scrollY: window.scrollY, hash: location.hash }; })()");
+    return v.open === true && v.scrollY > 0 ? v : null;
+  }, 10000);
+  check('findings ?paper 深链展开对应条目并滚动到它',
+    deep.open === true && deep.scrollY > 0 && deep.hash === '#/findings?paper=2210.12249',
+    deep);
 }
 
-async function suiteCommunity(dirNames) {
-  await navigate('community.html', READY_COMMUNITY, 'community 渲染');
-  const d = await evaluate(COMMUNITY_DATA);
-  check('E1 「现在谁在做什么」有行', d.rows.length > 0, d.rows.length);
-  check('E2 每行 small 不含「 ·  · 」',
-    d.rows.every(text => !text.includes(' ·  · ')),
-    d.rows.filter(text => text.includes(' ·  · ')));
-  check('E3 至少一行含方向名',
-    d.rows.some(text => dirNames.some(name => text.includes(name))),
-    d.rows);
-  check('G5 community #drawer.lightDismiss === true', d.lightDismiss === true, d.lightDismiss);
+async function suiteLean() {
+  await goHash('#/lean', READY_LEAN_PAGE, 'Lean 命题页就绪');
+
+  const page = await evaluate("(() => ({ h1: document.querySelectorAll('main h1').length, h1Text: (document.querySelector('main h1')?.textContent || '').trim(), h2: document.querySelectorAll('main h2').length, sectionLabel: document.querySelector('#lean')?.getAttribute('aria-label') || '' }))()");
+  check('Lean 命题页只有一个 h1、无 h2，列表 section aria-label 为「Lean 命题列表」',
+    page.h1 === 1 && page.h1Text === 'Lean 命题' && page.h2 === 0 && page.sectionLabel === 'Lean 命题列表',
+    page);
+
+  const d = await evaluate(LEAN_STATE);
+  const leanNav = /第\s*(\d+)\s*\/\s*(\d+)\s*页\s*·\s*共\s*([0-9,]+)\s*份/.exec(d.info);
+  const kpis = await evaluate("Array.from(document.querySelectorAll('#lean [aria-label=\"Lean 命题读数\"] > div')).map(el => ({ value: (el.children[0]?.textContent || '').trim(), label: (el.children[1]?.textContent || '').trim() }))");
+  check('Lean 命题页 4 个 KPI 与 data 一致',
+    kpis.length === 4
+      && kpis.map(k => k.label).join('|') === '份形式化|条已冻结待证|条 Lean 证明成立|条 Lean 确认有问题'
+      && kpis.map(k => Number(String(k.value).replace(/,/g, ''))).join(',') === [expected.lean.forms, expected.lean.frozen, expected.lean.proved, expected.lean.done].join(','),
+    { kpis, expected: expected.lean });
+  check('Lean 命题页 20 份/页，共 ' + expected.leanTotal + ' 份 ' + expected.leanPages + ' 页',
+    d.rows === 20 && !!leanNav && Number(leanNav[1]) === 1
+      && Number(leanNav[2]) === expected.leanPages && Number(leanNav[3].replace(/,/g, '')) === expected.leanTotal,
+    { rows: d.rows, info: d.info, pages: expected.leanPages, total: expected.leanTotal });
+
+  const firstId = d.firstId;
+  const nextClicked = await evaluate("(() => { const b = Array.from(document.querySelectorAll('#lean button')).find(x => x.textContent.includes('下一页')); if (!b || b.disabled) return false; b.click(); return true; })()");
+  const page2 = await waitFor('Lean 命题下一页', async () => {
+    const s = await evaluate(LEAN_STATE);
+    return s && s.page === 2 && s.rows === 20 ? s : null;
+  }, 10000);
+  check('Lean 命题列表可翻页且仍为 20 份',
+    nextClicked === true && page2.rows === 20 && page2.firstId !== firstId,
+    { page: page2.page, rows: page2.rows, firstId: page2.firstId, previousFirstId: firstId });
+  await evaluate("(() => { const b = Array.from(document.querySelectorAll('#lean button')).find(x => x.textContent.includes('上一页')); if (b && !b.disabled) b.click(); return true; })()");
+  await waitFor('Lean 命题回到第 1 页', async () => {
+    const s = await evaluate(LEAN_STATE);
+    return s && s.page === 1 ? s : null;
+  }, 10000);
+
+  const expandFirst = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d) return null; d.querySelector('summary').click(); return { open: d.open }; })()");
+  const firstLean = await waitFor('Lean 第一份表单展开', async () => {
+    const s = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d || !d.open) return null; const nums = Array.from(d.querySelectorAll('.num')).map(n => (n.textContent || '').trim()); const claims = d.querySelectorAll('ul.space-y-3 > li').length; const h4 = d.querySelector('h4'); const skipped = h4 ? d.querySelectorAll('h4 + ul > li').length : 0; const file = d.querySelector('a[href*=\"/blob/main/lean/Audit/\"]'); const href = file ? file.getAttribute('href') : ''; const marker = '/lean/Audit/'; const i = href.indexOf(marker); const tail = i >= 0 ? href.slice(i + marker.length) : ''; return { claims, skipped, claimIds: Array.from(d.querySelectorAll('ul.space-y-3 > li')).map(li => (li.querySelector('.num')?.textContent || '').trim()).filter(Boolean), h4: h4 ? (h4.textContent || '').trim() : '', file: href, fileId: tail.endsWith('.lean') ? tail.slice(0, -5) : tail, label: nums[0] || '', paper: nums[1] || '' }; })()");
+    return s && s.claims > 0 ? s : null;
+  }, 8000);
+  // 行内三处链接：行首编号 → 这份形式化的 GitHub issue；论文号与标题 → arXiv 原文（新标签页）。
+  // .num 顺序仍是 编号 / 论文号 / 版本，所以用前两个 .num 定位行首编号与论文号。
+  const rowLinks = await evaluate(`(() => {
+    const d = document.querySelector('#lean details');
+    if (!d) return null;
+    const s = d.querySelector('summary');
+    if (!s) return null;
+    const nums = Array.from(s.querySelectorAll('.num'));
+    const grab = (a) => a ? { tag: a.tagName, href: a.getAttribute('href') || '', target: a.getAttribute('target') || '', rel: a.getAttribute('rel') || '', text: (a.textContent || '').trim() } : null;
+    return {
+      open: d.open,
+      id: nums[0] && nums[0].tagName === 'A' ? grab(nums[0]) : null,
+      paper: nums[1] && nums[1].tagName === 'A' ? grab(nums[1]) : null,
+      title: grab(s.querySelector('a.paper-link')),
+    };
+  })()`);
+  check('Lean 行首编号是指向 GitHub issue 的链接（target=_blank / rel=noreferrer）',
+    !!rowLinks && !!rowLinks.id && rowLinks.id.href === 'https://github.com/lizaixi01/paper-audit-desk/issues/' + expected.leanFirstIssue
+      && rowLinks.id.text === expected.leanFirstId
+      && rowLinks.id.target === '_blank' && rowLinks.id.rel === 'noreferrer',
+    rowLinks && rowLinks.id);
+  check('Lean 第二列论文号是 arXiv 链接（target=_blank / rel=noreferrer）',
+    !!rowLinks && !!rowLinks.paper && rowLinks.paper.href === 'https://arxiv.org/abs/' + expected.leanFirstPaper
+      && rowLinks.paper.target === '_blank' && rowLinks.paper.rel === 'noreferrer',
+    rowLinks && rowLinks.paper);
+  check('Lean 标题是 arXiv 链接（target=_blank / rel=noreferrer；密集行不加 ↗）',
+    !!rowLinks && !!rowLinks.title && rowLinks.title.href === 'https://arxiv.org/abs/' + expected.leanFirstPaper
+      && rowLinks.title.target === '_blank' && rowLinks.title.rel === 'noreferrer'
+      && rowLinks.title.text.slice(-1) !== '↗',
+    rowLinks && rowLinks.title);
+  // 点标题不能展开/收起摘要：PaperLink 自己 stopPropagation；<summary> 里的链接有自己的激活行为，
+  // 浏览器不会把它当成「展开/收起」。先把 href 换成当前路由（同文档、同 hash，不会跳页也不开新标签页）
+  // 再点，走完整条点击链路后断言 open 未变、也没派发 toggle 事件（比单看 open 更严）。
+  const titleClick = await evaluate(`(async () => {
+    const d = document.querySelector('#lean details');
+    const s = d && d.querySelector('summary');
+    const a = s && s.querySelector('a.paper-link');
+    if (!a) return null;
+    const href0 = a.getAttribute('href');
+    const target0 = a.getAttribute('target');
+    a.setAttribute('href', location.hash || '#/lean');
+    a.setAttribute('target', '_self');
+    let toggles = 0;
+    const onToggle = () => { toggles += 1; };
+    d.addEventListener('toggle', onToggle);
+    const before = d.open;
+    a.click();
+    await new Promise((r) => setTimeout(r, 80));
+    d.removeEventListener('toggle', onToggle);
+    const after = d.open;
+    a.setAttribute('href', href0);
+    a.setAttribute('target', target0);
+    return { before, after, toggles, route: location.hash };
+  })()`);
+  check('点 Lean 标题后该行展开状态不变（不误触发展开）',
+    !!titleClick && titleClick.before === true && titleClick.after === true
+      && titleClick.toggles === 0 && titleClick.route === '#/lean',
+    titleClick);
+  check('展开 Lean 第一份表单出现 claims 与「跳过的结论」',
+    !!expandFirst && firstLean.claims >= 1 && firstLean.skipped === 1 && firstLean.h4.includes('跳过的结论'),
+    firstLean);
+  // 编号、论文、Lean 文件、展开后的 claims 必须指向同一份形式化；只对文件链接做断言时，
+  // 行首编号被换成 issue 号（#2241）这种错位就漏过去了。
+  check('Lean 行首编号 = 该行论文 = Lean 文件 = claims 前缀（四者同一份形式化）',
+    !!firstLean && firstLean.label === expected.leanFirstId
+      && firstLean.paper === expected.leanFirstPaper
+      && firstLean.fileId === expected.leanFirstId
+      && firstLean.file === 'https://github.com/lizaixi01/paper-audit-desk/blob/main/lean/Audit/' + expected.leanFirstId + '.lean'
+      && firstLean.claimIds.length > 0
+      && firstLean.claimIds.every((id) => id.indexOf(expected.leanFirstId + '.') === 0),
+    { label: firstLean && firstLean.label, expectedId: expected.leanFirstId, paper: firstLean && firstLean.paper, expectedPaper: expected.leanFirstPaper, fileId: firstLean && firstLean.fileId, claimIds: firstLean && firstLean.claimIds.slice(0, 3) });
+
+  // 合并 main 的数据后 A1633 会同时命中 A1633 / A1633s3 / A1633s12 / A1633s19，
+  // 「只命中 1 份」的旧断言对前缀搜索不成立；先确认前缀会命中多份，再用唯一编号定位。
+  await evaluate(searchFill('#lean input[type=search]', 'A1633'));
+  const family = await waitFor('Lean 前缀搜索 A1633', async () => {
+    const s = await evaluate("(() => ({ rows: document.querySelectorAll('#lean details').length, ids: Array.from(document.querySelectorAll('#lean details .num')).map(n => (n.textContent || '').trim()) }))()");
+    return s && s.rows === expected.leanFamily ? s : null;
+  }, 8000);
+  check('Lean 搜 A1633 前缀命中 ' + expected.leanFamily + ' 份（含第二版 s3/s12/s19，必须用唯一编号才只中 1 份）',
+    family.rows === expected.leanFamily && expected.leanFamily >= 1, family);
+
+  const searchId = expected.leanSearch.id;
+  await evaluate(searchFill('#lean input[type=search]', searchId));
+  const unique = await waitFor('Lean 搜索唯一编号 ' + searchId, async () => {
+    const s = await evaluate("(() => { const rows = Array.from(document.querySelectorAll('#lean details')); if (rows.length !== 1) return null; const d = rows[0]; if (!d.open) d.querySelector('summary').click(); if (!d.open) return null; const links = Array.from(d.querySelectorAll('a[href*=\"/issues/new\"]')).map(a => ({ title: a.getAttribute('title') || '', href: a.getAttribute('href') || '' })); const file = d.querySelector('a[href*=\"/blob/main/lean/Audit/\"]'); const href = file ? file.getAttribute('href') : ''; const marker = '/lean/Audit/'; const i = href.indexOf(marker); const tail = i >= 0 ? href.slice(i + marker.length) : ''; return { links, file: href, fileId: tail.endsWith('.lean') ? tail.slice(0, -5) : tail, rows: rows.length }; })()");
+    return s && s.links.length ? s : null;
+  }, 8000);
+  const titles = unique.links.map(l => l.title);
+  check('Lean 搜索唯一编号 ' + searchId + ' 只命中 1 份且表单 Lean 文件对得上',
+    unique.rows === 1 && unique.fileId === searchId
+      && unique.file === 'https://github.com/lizaixi01/paper-audit-desk/blob/main/lean/Audit/' + searchId + '.lean',
+    { rows: unique.rows, fileId: unique.fileId, expected: searchId, file: unique.file });
+  check(searchId + ' 展开后有 prove/refute/misformal 快捷链接（title 与 href 指向 issues/new）',
+    titles.includes('prove ' + expected.leanSearch.claim) && titles.includes('refute ' + expected.leanSearch.claim)
+      && titles.includes('misformal ' + expected.leanSearch.claim)
+      && unique.links.every(l => l.href.indexOf('https://github.com/lizaixi01/paper-audit-desk/issues/new?title=') === 0),
+    { titles: titles.slice(0, 8), hrefs: unique.links.slice(0, 2).map(l => l.href.slice(0, 80)) });
+
+  await evaluate(searchFill('#lean input[type=search]', ''));
+  await waitFor('Lean 搜索清空恢复 20 份', async () => {
+    const s = await evaluate(LEAN_STATE);
+    return s && s.rows === 20 && s.page === 1 ? s : null;
+  }, 10000);
 }
 
-async function suiteJoin(directionIds) {
-  await navigate('join.html', READY_JOIN, 'join 未审池数字');
-  const d = await evaluate(JOIN_DATA);
-  check('F1 join 有 6 个 [data-open]', d.values.length === 6, d.values);
-  check('F2 join 6 个 [data-open] 都是数字', d.values.length === 6 && d.values.every(v => isDigits(v.text)), d.values);
-  const keys = d.values.map(v => v.key).sort();
-  check('F3 join [data-open] 覆盖六个方向', keys.join(',') === directionIds.slice().sort().join(','), keys);
-  check('G6 join #drawer.lightDismiss === true', d.lightDismiss === true, d.lightDismiss);
+async function suiteJoin() {
+  await goHash('#/join', READY_JOIN, 'join 页面就绪');
+  const d = await evaluate(JOIN_STATE);
 
-  const wiring = await evaluate(COPY_WIRING);
-  check('F4 join 2 个复制按钮都指向存在的 prompt（参与 prompt + 任务 prompt）', wiring.count === 2 && wiring.broken.length === 0, wiring);
-  const bounty = await evaluate(`document.querySelectorAll('#bounty [data-claim]').length`);
-  check('F6 join 赏金榜有领题按钮', bounty > 0, bounty);
+  // 方向列：ul#branches > li#branch-<id>，不是卡片，也没有方向卡复制按钮。
+  check('join 六个方向列在 hero 里（ul#branches > li#branch-<id>，没有 article 也没有方向卡复制按钮）',
+    d.branches.length === expected.directions && d.branchArticles === 0 && d.branchCopyButtons === 0
+      && d.branches.every(b => b.id.indexOf('branch-') === 0 && b.articles === 0 && b.interactive === 0),
+    { branches: d.branches.map(b => b.id), articles: d.branchArticles, copyInBranch: d.branchCopyButtons });
+  check('join 每个方向列带方向名与 --topic <方向代号>',
+    d.branches.length === expected.directionIds.length
+      && d.branches.every((b, i) => b.id === 'branch-' + expected.directionIds[i]
+        && b.topics.includes('--topic ' + expected.directionIds[i]) && b.text.indexOf(expected.directionNames[i]) >= 0),
+    d.branches.map(b => ({ id: b.id, topics: b.topics })));
+  check('join 静止态只有 2 个复制按钮：复制 AI 参与 prompt + 复制任务 prompt',
+    d.copyButtons === 2 && d.labels.length === 2
+      && d.labels[0] === '复制 AI 参与 prompt' && d.labels[1] === '复制任务 prompt',
+    d.labels);
+  check('join「交了之后会怎样」流程 4 条（你：领一篇 / 你：写成 Lean / AI：审核 / AI：第二版）',
+    d.flow.length === 4 && d.flow[0].title.indexOf('你：领一篇') === 0
+      && d.flow[1].title.indexOf('你：写成 Lean') === 0
+      && d.flow[2].title.indexOf('AI：审核') === 0
+      && d.flow[3].title.indexOf('AI：第二版') === 0,
+    d.flow.map(f => f.title));
+  check('join 赏金榜 5 行且每行有「领题 prompt」按钮',
+    d.bounty === true && d.bountyRows === 5 && d.bountyClaimRows === d.bountyRows,
+    { rows: d.bountyRows, claimRows: d.bountyClaimRows });
+  const bountyTitle = await evaluate(BOUNTY_TITLE_STATE);
+  check('赏金榜行标题是 arXiv 链接（target=_blank、rel=noreferrer）',
+    !!bountyTitle && bountyTitle.href.startsWith('https://arxiv.org/abs/')
+      && bountyTitle.target === '_blank' && bountyTitle.rel === 'noreferrer',
+    bountyTitle);
+  check('join 区块顺序：方向列 → 交了之后会怎样 → 赏金榜 → 任务 prompt → 给 AI 的边界',
+    d.sectionOrder.join(',') === 'branches,flow,bounty,tasks-title,ai-rules', d.sectionOrder);
+  check('join 不再有赏金猎人两档卡（#hunt）与四步说明（#steps）',
+    d.hasHunt === false && d.hasSteps === false, { hunt: d.hasHunt, steps: d.hasSteps });
+
+  const openPrompt = d.openPrompts[0] || '';
+  check('join 主 prompt 默认展开，全文含 desk.py / mine --json / refute_claim_k',
+    d.openPrompts.length === 1 && openPrompt.includes('desk.py')
+      && openPrompt.includes('mine --json') && openPrompt.includes('refute_claim_k'),
+    { open: d.openPrompts.length, head: openPrompt.slice(0, 140) });
+  check('join 任务 prompt 的 details 默认收起，正文含 todo --json',
+    d.closedPrompts.length === 1 && d.closedPrompts[0].includes('todo --json'),
+    { closed: d.closedPrompts.length, head: (d.closedPrompts[0] || '').slice(0, 100) });
+  const expandTodo = await evaluate("(() => { const d = Array.from(document.querySelectorAll('main details')).find(x => !x.open); if (!d) return false; d.querySelector('summary').click(); return d.open; })()");
+  const todoOpen = await waitFor('join 展开任务 prompt', async () => {
+    const s = await evaluate("(() => { const ds = Array.from(document.querySelectorAll('main details')); const pre = ds.filter(x => x.open).map(x => x.querySelector('pre')?.textContent || '').find(t => t.includes('todo --json')); return { open: ds.filter(x => x.open).length, text: pre || '' }; })()");
+    return s.open === 2 && s.text ? s : null;
+  }, 5000);
+  check('展开任务 prompt 后全文含 todo --json，主 prompt 仍展开',
+    expandTodo === true && todoOpen.open === 2 && todoOpen.text.includes('todo --json'),
+    { expanded: expandTodo, open: todoOpen.open, head: todoOpen.text.slice(0, 120) });
+  check('join 给 AI 的边界 4 条（只读论文/不改仓库、skipped、Lean v4.36.0、不联系作者）',
+    d.aiRules === true && d.aiRuleTexts.length === 4
+      && d.aiRuleTexts[0].includes('只读论文') && d.aiRuleTexts[0].includes('不改仓库')
+      && d.aiRuleTexts[1].includes('skipped')
+      && d.aiRuleTexts[2].includes('Lean v4.36.0')
+      && d.aiRuleTexts[3].includes('联系论文作者'),
+    d.aiRuleTexts);
+  check('join hero 次 CTA「交了之后会怎样」href 指向 #flow',
+    !!d.heroFlow && d.heroFlow.href === '#flow' && d.heroFlow.text.includes('交了之后会怎样'),
+    d.heroFlow);
+
+  const heroClicked = await evaluate("(() => { window.scrollTo({ top: 0, behavior: 'auto' }); const a = Array.from(document.querySelectorAll('main a')).find(x => (x.textContent || '').replace(/\\s+/g, '').includes('交了之后会怎样')); if (!a) return false; a.click(); return true; })()");
+  const heroScrolled = await waitFor('join hero「交了之后会怎样」滚到 #flow', async () => {
+    const s = await evaluate("(() => { const el = document.getElementById('flow'); if (!el) return null; const r = el.getBoundingClientRect(); return { hash: location.hash, scrollY: window.scrollY, top: Math.round(r.top) }; })()");
+    return s && s.scrollY > 0 && s.top >= -2 && s.top <= 160 ? s : null;
+  }, 5000);
+  check('点「交了之后会怎样」滚到 #flow 且 hash 仍是 #/join（不会变成 #flow）',
+    heroClicked === true && heroScrolled.hash === '#/join',
+    { hash: heroScrolled.hash, scrollY: heroScrolled.scrollY, top: heroScrolled.top });
+
+  const trigger = await evaluate(FOCUS_AND_CLICK_FIRST_BOUNTY);
+  check('能聚焦并点到 join 赏金榜第一行的「领题 prompt」按钮',
+    !!trigger && trigger.focused === true && trigger.aria.startsWith('领题 prompt'),
+    trigger);
+  const claimId = trigger ? trigger.id : '';
+  // 抽屉先 data-state="entering"，下一帧才进 open；等它落地再断言。
+  const claim = await waitFor('join 赏金榜领题抽屉打开', async () => {
+    const s = await evaluate(CLAIM_DRAWER_STATE);
+    return s.open && s.state === 'open' ? s : null;
+  }, 10000);
+  check('点「领题 prompt」打开 dialog.dialog-panel[open] 且 data-state 不是 closed',
+    claim.open && claim.state === 'open' && claim.label.includes('领题 prompt'),
+    { state: claim.state, label: claim.label, title: claim.title });
+  check('领题抽屉 prompt 含 python3 desk.py claim ' + claimId,
+    !!claimId && claim.prompt.includes('python3 desk.py claim ' + claimId),
+    { id: claimId, promptHead: claim.prompt.slice(0, 260) });
+  check('领题抽屉标题是 arXiv 链接（target=_blank，带 ↗）',
+    !!claim.titleLink && claim.titleLink.href.startsWith('https://arxiv.org/abs/')
+      && claim.titleLink.target === '_blank' && claim.titleLink.marker === true,
+    claim.titleLink);
+
+  await evaluate(CLIPBOARD_MOCK);
+  const copyClicked = await evaluate(CLICK_CLAIM_COPY);
+  const claimCopied = await waitFor('join 领题 prompt 写入剪贴板', async () => {
+    const s = await evaluate("(() => ({ text: window.__copiedText || '' }))()");
+    return s.text.includes('python3 desk.py claim ' + claimId) ? s : null;
+  }, 8000);
+  check('点「复制这段 prompt」写入同一领题命令',
+    copyClicked === true && claimCopied.text.includes('python3 desk.py claim ' + claimId),
+    { copiedHead: claimCopied.text.slice(0, 140) });
+
+  await evaluate(CLOSE_DRAWER);
+  const claimClosed = await waitFor('join 领题抽屉关闭且焦点回归', async () => {
+    const s = await evaluate("(() => ({ open: !!document.querySelector('dialog.dialog-panel[open]'), onTrigger: document.activeElement === document.querySelectorAll('#bounty .ledger')[0]?.querySelector('button[aria-haspopup=\"dialog\"]') }))()");
+    return !s.open && s.onTrigger ? s : null;
+  }, DRAWER_CLOSE_TIMEOUT);
+  check('领题抽屉关闭后 dialog 消失且焦点回到触发按钮', claimClosed.onTrigger === true, claimClosed);
+
+  const listClicked = await evaluate("(() => { const btn = Array.from(document.querySelectorAll('#bounty button')).find(b => b.textContent.includes('查看全部')); if (!btn) return false; btn.click(); return true; })()");
+  const list = await waitFor('join 赏金榜「查看全部」抽屉打开', async () => {
+    const s = await evaluate("(() => { const d = document.querySelector('dialog.dialog-panel[open]'); if (!d) return null; return { rows: d.querySelectorAll('.ledger').length, hasSearch: !!d.querySelector('input[type=search]'), title: (d.querySelector('h2')?.textContent || '').trim() }; })()");
+    return s && s.rows > 0 ? s : null;
+  }, 10000);
+  check('「查看全部 N 篇」抽屉每页 50 条且有搜索框',
+    listClicked === true && list.rows === 50 && list.hasSearch === true, list);
+  await evaluate(CLOSE_DRAWER);
+  const listClosed = await waitFor('join 赏金榜「查看全部」抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
+  check('赏金榜「查看全部」抽屉关闭生效', listClosed === true, listClosed);
+
+  await evaluate(CLIPBOARD_MOCK);
+  const clicked = await evaluate(CLICK_COPY_HERO);
+  check('能点到「复制 AI 参与 prompt」', clicked === true, clicked);
+  const copied = await waitFor('复制按钮写入剪贴板', async () => {
+    const s = await evaluate(COPY_STATE);
+    return s.copied ? s : null;
+  }, 8000);
+  check('复制内容为参与 prompt 且按钮反馈「已复制」',
+    copied.copied.includes('join-zh.txt') && copied.buttonText.includes('已复制'),
+    { copiedHead: copied.copied.slice(0, 100), buttonText: copied.buttonText });
+
+  const todoClicked = await evaluate("(() => { const btn = Array.from(document.querySelectorAll('main button')).find(b => b.textContent.trim().startsWith('复制任务 prompt')); if (!btn) return false; window.__copiedText = ''; btn.click(); return true; })()");
+  const todoCopied = await waitFor('「复制任务 prompt」写入剪贴板', async () => {
+    const s = await evaluate("(() => ({ text: window.__copiedText || '' }))()");
+    return s.text ? s : null;
+  }, 8000);
+  check('「复制任务 prompt」写入含 todo --json 的任务 prompt',
+    todoClicked === true && todoCopied.text.includes('todo --json') && todoCopied.text.includes('desk.py'),
+    { copiedHead: todoCopied.text.slice(0, 140) });
+
+  await goHash('#/join?branch=seq', READY_JOIN_BRANCH, 'join ?branch 深链');
+  const scrolled = await waitFor('join ?branch 滚动到方向列', async () => {
+    const s = await evaluate("(() => { const el = document.getElementById('branch-seq'); if (!el) return null; const r = el.getBoundingClientRect(); return { hash: location.hash, scrollY: window.scrollY, top: Math.round(r.top) }; })()");
+    return s && s.scrollY > 0 && s.top >= -2 && s.top <= 140 ? s : null;
+  }, 10000);
+  check('join ?branch=seq 滚动到 #branch-seq 方向列',
+    scrolled.hash === '#/join?branch=seq' && scrolled.scrollY > 0 && scrolled.top >= -2 && scrolled.top <= 140,
+    scrolled);
+
+  await goHash('#/join?section=bounty', READY_JOIN_SECTION, 'join ?section=bounty 深链');
+  const bountyScrolled = await waitFor('join ?section=bounty 滚动到赏金榜', async () => {
+    const s = await evaluate("(() => { const el = document.getElementById('bounty'); if (!el) return null; const r = el.getBoundingClientRect(); return { hash: location.hash, scrollY: window.scrollY, top: Math.round(r.top) }; })()");
+    return s && s.hash === '#/join?section=bounty' && s.scrollY > 0 && s.top >= -2 && s.top <= 160 ? s : null;
+  }, 10000);
+  check('join ?section=bounty 滚动到 #bounty 且标题在视口内',
+    !!bountyScrolled && bountyScrolled.scrollY > 0 && bountyScrolled.top >= -2 && bountyScrolled.top <= 160,
+    bountyScrolled);
+}
+
+async function suiteCommunity() {
+  // F12：社区数据分两段懒加载，用全新文档验证首屏不拉 claims/tasks/papers/directions。
+  await goUrl('about:blank');
+  networkRequests.length = 0;
+  await goUrl(appUrl + '#/community');
+  const dataNames = () => Array.from(new Set(networkRequests.filter(u => u.indexOf('/data/') >= 0).map(u => u.split('/data/')[1].replace('.json', ''))));
+  await waitFor('community 首屏就绪（懒加载前）', async () => (await evaluate(
+    "location.hash === '#/community' && document.querySelectorAll('#rank a[href^=\"#/user?u=\"]').length > 0 && document.querySelectorAll('#pioneers a[href^=\"https://github.com/\"]').length > 0 && document.querySelectorAll('#help article').length === 7 && !!document.getElementById('claims')",
+  )) === true, NAV_TIMEOUT);
+  await waitFor('community 首屏数据请求', async () => ['leaderboard', 'badges', 'lean_credits', 'overview'].every(n => dataNames().includes(n)), 15000);
+  const firstNames = dataNames();
+  check('community 首屏只请求榜单/先驱者/计分/概览数据',
+    ['leaderboard', 'badges', 'lean_credits', 'overview'].every(n => firstNames.includes(n))
+      && !['claims', 'tasks', 'papers', 'directions', 'submissions'].some(n => firstNames.includes(n)),
+    firstNames);
+  const beforeScroll = await evaluate("(() => ({ section: !!document.getElementById('claims'), rows: document.querySelectorAll('#claims [data-claim-list] [data-claim-row]').length }))()");
+  check('community 首屏 #claims 只渲染骨架（懒加载未触发）',
+    beforeScroll.section === true && beforeScroll.rows === 0, beforeScroll);
+
+  await evaluate("document.getElementById('claims').scrollIntoView({ block: 'start', behavior: 'auto' }); 1");
+  await waitFor('社区领取记录懒加载', async () => (await evaluate("document.querySelectorAll('#claims [data-claim-list] [data-claim-row]').length")) === 5, 30000);
+  await sleep(400);
+  const afterNames = dataNames();
+  check('滚动到 #claims 后才请求 claims/tasks/papers/directions，全程不请求 submissions.json',
+    ['claims', 'tasks', 'papers', 'directions'].every(n => afterNames.includes(n)) && !afterNames.includes('submissions'),
+    afterNames);
+
+  const d = await evaluate(COMMUNITY_STATE);
+
+  check('community 贡献榜首屏前 5 人', d.rankUsers === expected.communityTop, { actual: d.rankUsers, expected: expected.communityTop });
+  check('community 贡献榜 @user 是站内链接 a[href^="#/user?u="]，且各行指向对应用户',
+    d.rankUsers === expected.communityTop && d.rankUserTargets.length === expected.communityTop
+      && d.rankUserTargets.every((name, i) => name.toLowerCase() === expected.boardUsers[i].toLowerCase()),
+    { hrefs: d.rankUserHrefs.slice(0, 3), users: d.rankUserTargets });
+  check('community 贡献榜行里已没有指向 github.com 的 @user 外链（先驱者区块仍保留外链）',
+    d.rankPioneerLinkedToGithub === 0 && d.pioneers === expected.pioneers,
+    { rankGithubLinks: d.rankPioneerLinkedToGithub, pioneers: d.pioneers });
+  check('community 审计先驱者 ' + expected.pioneers + ' 位', d.pioneers === expected.pioneers, { actual: d.pioneers, expected: expected.pioneers });
+  check('community 贡献榜首屏 ' + expected.communityTop + ' 行都有 [data-score-breakdown]，且 [data-kind] 的 data-points 之和等于 [data-score-total]',
+    d.scoreRows === expected.communityTop && d.scores.every(s => s.parts > 0 && s.sum === s.total),
+    { rows: d.scoreRows, scores: d.scores });
+  check('community lizaixi01 有 early_points 时出现「早期贡献」荣誉行（含「不计分」）',
+    d.earlyRows.length === expected.earlyUsers.length
+      && expected.earlyUsers.every((user, i) => d.earlyRows[i] && d.earlyRows[i].user === '@' + user
+        && d.earlyRows[i].text.includes('早期贡献') && d.earlyRows[i].text.includes('不计分')
+        && d.earlyRows[i].text.includes(String(expected.earlyPoints[i]))),
+    { early: d.earlyRows });
+  check('community 早期贡献的分不进总分（[data-score-total] 仍是 Lean 明细之和）',
+    d.scores.every(s => s.sum === s.total) && d.earlyRows.every(rw => {
+      const entry = expected.earlyEntries.find(e => e.user === rw.user.slice(1));
+      return !!entry && rw.kinds.reduce((a, b) => a + b, 0) === entry.points;
+    }),
+    { early: d.earlyRows.map(e => ({ user: e.user, kinds: e.kinds })), expected: expected.earlyEntries });
+  check('community 计分规则入口在贡献榜 Section actions 且 aria-haspopup=dialog', d.scoreRulesButton === true, d.scoreRulesButton);
+
+  const rulesClicked = await evaluate(CLICK_SCORE_RULES);
+  const rules = await waitFor('计分规则抽屉打开', async () => {
+    const s = await evaluate(SCORE_RULES_DRAWER_STATE);
+    return s.open ? s : null;
+  }, 10000);
+  check('点「计分规则」打开 dialog 且 aria-label 为「计分规则」，规则表 9 行',
+    rulesClicked === true && rules.label === '计分规则' && rules.rows === 9,
+    { label: rules.label, rows: rules.rows, title: rules.title });
+  check('计分规则抽屉含「确认问题」「25 × 赏金」与「证伪（历史项，不再新增）」口径',
+    rules.text.includes('确认问题') && rules.text.includes('25 × 赏金')
+      && rules.text.includes('证伪（历史项，不再新增）') && rules.text.includes('AI4math'),
+    rules.text.slice(0, 260));
+
+  await evaluate(CLOSE_DRAWER);
+  const rulesClosed = await waitFor('计分规则抽屉关闭且焦点回入口', async () => {
+    const s = await evaluate("(() => ({ open: !!document.querySelector('dialog.dialog-panel[open]'), onTrigger: document.activeElement === Array.from(document.querySelectorAll('#rank button')).find(b => b.textContent.trim() === '计分规则') }))()");
+    return !s.open && s.onTrigger ? s : null;
+  }, DRAWER_CLOSE_TIMEOUT);
+  check('计分规则抽屉关闭后焦点回到入口按钮', rulesClosed.onTrigger === true, rulesClosed);
+  check('community 审计先驱者区块有 badges/pioneer.svg 大徽章', d.pioneerBadgeImgs >= 1, d.pioneerBadgeImgs);
+  check('community 审计先驱者 ' + expected.pioneers + ' 张卡片（含头像）', d.pioneerCards === expected.pioneers, { cards: d.pioneerCards, expected: expected.pioneers });
+  check('community 贡献榜 @user 后带先驱者小徽章', d.rankBadgeImgs >= 1, d.rankBadgeImgs);
+  check('community 7 张帮忙卡（顺序与文案）',
+    d.helpCards === 7 && d.helpTitles.join('|') === '形式化论文|Lean 形式化|推荐论文|完善评分规则|开发与维护|服务器与稳定性|宣传推广',
+    { cards: d.helpCards, titles: d.helpTitles });
+
+  check('community #claims「领取记录」首屏 5 行、带租约进度与相对时间',
+    d.claimsSection === true && d.claimsTitle === '领取记录' && d.claimsFirstRows === 5
+      && d.relTimes >= 5 && d.leaseLabels.length >= 1 && d.leaseLabels.every(l => /^24 小时租约已用 [0-9]+%$/.test(l)),
+    { title: d.claimsTitle, rows: d.claimsFirstRows, rel: d.relTimes, leases: d.leaseLabels.slice(0, 3) });
+  check('community #claims 标题旁说明「领取 24 小时内有效」',
+    d.claimsHeader.includes('正在领的和已经交过的') && d.claimsHeader.includes('领取 24 小时内有效'),
+    d.claimsHeader);
+
+  check('community #claims「查看全部 N 条」按钮含真实条数 ' + expected.claimRows,
+    d.claimsAllText.indexOf('查看全部') >= 0 && d.claimsAllText.indexOf(String(expected.claimRows)) >= 0,
+    { text: d.claimsAllText, expected: expected.claimRows });
+
+  const claimsClicked = await evaluate("(() => { const b = document.querySelector('#claims button[aria-haspopup=\"dialog\"]'); if (!b) return false; b.focus(); b.click(); return true; })()");
+  const claimsDrawer = await waitFor('领取记录抽屉打开', async () => {
+    const s = await evaluate(CLAIMS_DRAWER_STATE);
+    return s && s.rows > 0 ? s : null;
+  }, 10000);
+  check('领取记录抽屉每页 20 条、分页「第 1 / ' + expected.claimPages + ' 页 · 共 ' + expected.claimRows + ' 条」',
+    claimsClicked === true && claimsDrawer.rows === 20 && claimsDrawer.hasSearch === true
+      && claimsDrawer.title.indexOf('领取记录') >= 0 && claimsDrawer.title.indexOf('历史') < 0
+      && claimsDrawer.info.indexOf('第 1 / ' + expected.claimPages + ' 页') >= 0
+      && claimsDrawer.info.indexOf('共 ' + expected.claimRows + ' 条') >= 0,
+    claimsDrawer);
+  const claimsNext = await evaluate("(() => { const d = document.querySelector('dialog.dialog-panel[open]'); if (!d) return false; const b = Array.from(d.querySelectorAll('button')).find(x => x.textContent.includes('下一页')); if (!b || b.disabled) return false; b.click(); return true; })()");
+  const claimsPage2 = await waitFor('领取记录抽屉翻页', async () => {
+    const s = await evaluate(CLAIMS_DRAWER_STATE);
+    return s && s.info.indexOf('第 2 / ' + expected.claimPages + ' 页') >= 0 && s.rows === 20 ? s : null;
+  }, 8000);
+  check('领取记录抽屉可翻页（第 2 页仍 20 条）', claimsNext === true && claimsPage2.rows === 20, claimsPage2);
+
+  await evaluate(CLOSE_DRAWER);
+  const claimsClosed = await waitFor('领取记录抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
+  check('领取记录抽屉关闭生效', claimsClosed === true, claimsClosed);
+
+  const joinSection = await evaluate("document.getElementById('join') === null");
+  check('community 已删掉「#join 加入方式」区块（4 个 CTA 一起下线，document.getElementById("join") 为 null）',
+    d.hasJoin === false && joinSection === true, { hasJoin: d.hasJoin, joinIsNull: joinSection });
+  check('community 只剩 贡献榜/先驱者/领取记录/一起来做 四个区块',
+    d.sectionIds.join(',') === 'rank,pioneers,claims,help', d.sectionIds);
+
+  // smoke 阻断 github.com，wsrv.nl 可达：头像竞速必须回退到 wsrv 并真实解码成功。
+  let avatars = await evaluate(COMMUNITY_STATE);
+  const avatarDeadline = Date.now() + 20000;
+  while (avatars.avatarLoaded < 1 && Date.now() < avatarDeadline) {
+    await sleep(250);
+    avatars = await evaluate(COMMUNITY_STATE);
+  }
+  check('community 头像走 github.com / wsrv.nl，至少一张真实加载（验证 wsrv 回退）',
+    avatars.avatars >= 1 && avatars.avatarLoaded >= 1 && avatars.avatarBadSrc.length === 0
+      && avatars.avatarSrcs.some(src => /wsrv\.nl/.test(src)),
+    { avatars: avatars.avatars, loaded: avatars.avatarLoaded, bad: avatars.avatarBadSrc.slice(0, 3), srcs: avatars.avatarSrcs.slice(0, 3) });
+
+  const clicked = await evaluate(CLICK_COMMUNITY_ALL);
+  if (clicked) {
+    const drawer = await waitFor('community 贡献榜抽屉', async () => {
+      const s = await evaluate(DRAWER_STATE);
+      return s.open && s.title.includes('贡献榜') ? s : null;
+    }, 10000);
+    check('community「查看全部」打开贡献榜抽屉', drawer.open && drawer.title.includes('贡献榜'), drawer.title);
+    await evaluate(CLOSE_DRAWER);
+    await waitFor('community 抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
+  } else {
+    check('community「查看全部」打开贡献榜抽屉', false, '未找到查看全部按钮');
+  }
+}
+
+async function suiteUser() {
+  // 先清掉本机记住的「我」，验证默认未选人的状态。
+  await evaluate("localStorage.removeItem('desk-me')");
+  await goHash('#/user', READY_USER, '用户页就绪');
+
+  const initial = await evaluate(USER_STATE);
+  check('用户页 h1 为「用户」，说明按北京时间计日',
+    initial.page === true && initial.h1 === '用户' && initial.heroLede.includes('按北京时间计日'),
+    { h1: initial.h1, lede: initial.heroLede.slice(0, 80) });
+  check('用户页默认未选人：不渲染个人资料、热力图与「手上正在领的论文」区块',
+    initial.profile === null && initial.hasHeatSection === false && initial.hasDoingSection === false,
+    { profile: initial.profile, heat: initial.hasHeatSection, doing: initial.hasDoingSection });
+  check('用户页胶囊数 = activity ∪ leaderboard 去重人数',
+    initial.capsules.length === expected.people,
+    { capsules: initial.capsules.length, expected: expected.people });
+  check('用户页胶囊按总分降序，第一个是总分最高的人，且初始都没有按下',
+    initial.capsules.length > 0 && initial.capsules[0].user === expected.userName
+      && initial.capsules.every(c => c.pressed === false),
+    { first: initial.capsules[0] && initial.capsules[0].user, expected: expected.userName, pressed: initial.capsules.filter(c => c.pressed).length });
+  check('用户页胶囊文案为「@user N 分」',
+    initial.capsules.every(c => c.text.includes('@' + c.user) && /分$/.test(c.text)),
+    initial.capsules.slice(0, 3).map(c => c.text));
+  check('用户页「所有用户」区块标题与人数',
+    initial.peopleHeader.includes('所有用户') && initial.peopleHeader.includes(expected.people + ' 人'),
+    initial.peopleHeader);
+
+  const picked = await evaluate(CLICK_FIRST_USER);
+  const selected = await waitFor('用户页选中第一个用户', async () => {
+    const s = await evaluate(USER_STATE);
+    return s.profile && s.profile.name ? s : null;
+  }, 10000);
+  check('点第一个胶囊后只剩它一个 aria-pressed=true，且 hash 变成 #/user?u=<name>',
+    picked === expected.userName
+      && selected.capsules.filter(c => c.pressed).length === 1 && selected.capsules[0].pressed === true
+      && selected.hash === '#/user?u=' + encodeURIComponent(expected.userName),
+    { picked, hash: selected.hash, pressed: selected.capsules.filter(c => c.pressed).map(c => c.user) });
+  check('个人资料区块 [data-user-profile] 显示 @user',
+    selected.profile.name === expected.userName && selected.profile.h2.includes('@' + expected.userName)
+      && selected.profile.title === '@' + expected.userName,
+    selected.profile);
+  check('个人资料 4 个 Readout，标签为 总分（Lean）/贡献榜/得分天数/单日最高',
+    selected.readouts.length === 4
+      && selected.readouts.map(r => r.label).join('|') === '总分（Lean）|贡献榜|得分天数|单日最高',
+    selected.readouts);
+  check('总分 Readout 与 leaderboard.points 一致',
+    selected.readouts[0] && selected.readouts[0].value === expected.userPoints.toLocaleString('en-US'),
+    { actual: selected.readouts[0] && selected.readouts[0].value, expected: expected.userPoints });
+  check('贡献榜 Readout 显示「第 N 名」',
+    selected.readouts[1] && selected.readouts[1].value === '第 ' + expected.userRank + ' 名',
+    { actual: selected.readouts[1] && selected.readouts[1].value, expected: expected.userRank });
+  check('得分天数 Readout 与 activity 里有分的天数一致',
+    selected.readouts[2] && selected.readouts[2].value === String(expected.userDaysScored),
+    { actual: selected.readouts[2] && selected.readouts[2].value, expected: expected.userDaysScored });
+  check('单日最高 Readout 与热力图窗口最高分一致',
+    selected.readouts[3] && selected.readouts[3].value === String(expected.userHeatMaxText),
+    { actual: selected.readouts[3] && selected.readouts[3].value, expected: expected.userHeatMaxText });
+  check('个人资料下有「得分构成」行，条数与 lean_credits 明细一致',
+    expected.userPartCount > 0
+      ? selected.partsLine.startsWith('得分构成：')
+        && selected.partsLine.replace('得分构成：', '').split('·').filter(s => s.trim()).length === expected.userPartCount
+      : selected.partsLine.startsWith('还没有 Lean 得分'),
+    { line: selected.partsLine.slice(0, 200), expectedParts: expected.userPartCount });
+
+  check('热力图是 53 周窗口的格子（≥ 360 格）',
+    selected.heat !== null && selected.heat.cells === expected.heatCells && selected.heat.cells >= 360,
+    { cells: selected.heat && selected.heat.cells, expected: expected.heatCells });
+  check('热力图每格 data-level 都在 0–4',
+    selected.heat.levels.length === selected.heat.cells && selected.heat.levels.every(l => l >= 0 && l <= 4),
+    { bad: selected.heat.levels.filter(l => !(l >= 0 && l <= 4)).slice(0, 5) });
+  check('热力图最后一格是北京时间今天，data-points 与当天得分一致',
+    selected.heat.lastDate === expected.today && selected.heat.lastPoints === expected.todayPoints,
+    { lastDate: selected.heat.lastDate, expectedToday: expected.today, points: selected.heat.lastPoints, expectedPoints: expected.todayPoints });
+  check('热力图默认滚到最右（本周）：scrollLeft 等于可滚动范围',
+    !!selected.scroller
+      && selected.scroller.scrollLeft >= Math.max(0, selected.scroller.scrollWidth - selected.scroller.clientWidth - 1),
+    selected.scroller);
+  check('热力图 aria-label 带 @user 与「过去一年得分热力图」',
+    selected.heat.aria.includes('@' + expected.userName) && selected.heat.aria.includes('过去一年得分热力图'),
+    selected.heat.aria);
+  check('热力图 Section hint 显示过去一年总分',
+    selected.heatHeader.includes('过去一年得') && selected.heatHeader.includes(String(expected.userHeatTotalText)),
+    selected.heatHeader);
+
+  const cellClicked = await evaluate(CLICK_HEAT_TODAY);
+  const tipped = await waitFor('点热力图格子出现 .heat-tip', async () => {
+    const s = await evaluate(USER_STATE);
+    return s.tip ? s : null;
+  }, 5000);
+  check('点热力图格子显示 .heat-tip 提示',
+    cellClicked === true && tipped.tip.length > 0, tipped.tip);
+  check('.heat-tip 文案含当天得分（「得 N 分」或「没有得分」）与北京日期',
+    /(得 |没有得分)/.test(tipped.tip) && /^\d{4}年\d{1,2}月\d{1,2}日 /.test(tipped.tip),
+    tipped.tip);
+
+  if (expected.userClaimRows > 0) {
+    check('「手上正在领的论文」首屏最多 5 行，行数与 data 里 claimed/check 一致',
+      selected.hasDoingSection === true && selected.doingRows.length === Math.min(5, expected.userClaimRows),
+      { rows: selected.doingRows.length, claimed: expected.userClaimRows });
+    check('正在领的论文行都带 data-status（claimed / check）',
+      selected.doingRows.length > 0 && selected.doingRows.every(r => r.status === 'claimed' || r.status === 'check'),
+      selected.doingRows.map(r => r.status));
+    check('正在领的论文行标题链接到 #/results?paper=…',
+      selected.doingRows.length > 0 && selected.doingRows.every(r => r.href.indexOf('#/results?paper=') === 0),
+      selected.doingRows.slice(0, 2).map(r => r.href));
+  } else {
+    check('没有领着的论文时显示空态「现在手上没有领着的论文。」', selected.doingEmpty === true, selected.doingRows);
+  }
+
+  if (expected.userClaimRows > 5) {
+    check('超过 5 篇时区块 actions 出现「查看全部 N 篇」',
+      selected.allButton.includes('查看全部') && selected.allButton.includes(String(expected.userClaimRows)),
+      { button: selected.allButton, expected: expected.userClaimRows });
+    const allClicked = await evaluate(CLICK_USER_ALL);
+    const drawer = await waitFor('用户页「查看全部」抽屉打开', async () => {
+      const s = await evaluate(USER_STATE);
+      return s.drawer && s.drawer.rows > 0 ? s : null;
+    }, 10000);
+    check('「查看全部」抽屉每页 20 条，标题带 @user 与篇数',
+      allClicked === true && drawer.drawer.rows === 20
+        && drawer.drawer.title.includes('@' + expected.userName)
+        && drawer.drawer.title.includes(String(expected.userClaimRows)),
+      { rows: drawer.drawer.rows, title: drawer.drawer.title });
+    check('抽屉分页「第 1 / N 页 · 共 M 篇」与 data 一致',
+      drawer.drawer.info.includes('第 1 / ' + Math.ceil(expected.userClaimRows / 20) + ' 页')
+        && drawer.drawer.info.includes('共 ' + expected.userClaimRows + ' 篇'),
+      drawer.drawer.info);
+    await evaluate(searchFill('dialog.dialog-panel[open] input[type=search]', 'zzzz-not-a-paper'));
+    const filtered = await waitFor('用户页抽屉搜索无结果', async () => {
+      const s = await evaluate(USER_STATE);
+      return s.drawer && s.drawer.empty ? s : null;
+    }, 5000);
+    check('抽屉搜不到时显示「没有匹配的论文。」且列表清空',
+      filtered.drawer.empty === true && filtered.drawer.rows === 0,
+      { rows: filtered.drawer.rows, empty: filtered.drawer.empty });
+    await evaluate(searchFill('dialog.dialog-panel[open] input[type=search]', ''));
+    await waitFor('用户页抽屉清空搜索', async () => {
+      const s = await evaluate(USER_STATE);
+      return s.drawer && s.drawer.rows === 20 ? s : null;
+    }, 5000);
+    await evaluate(CLOSE_DRAWER);
+    const closed = await waitFor('用户页「查看全部」抽屉关闭', async () => !(await evaluate(USER_STATE)).drawer, DRAWER_CLOSE_TIMEOUT);
+    check('「查看全部」抽屉关闭生效', closed === true, closed);
+  } else {
+    check('领的论文不超过 5 篇时不出「查看全部」',
+      selected.allButton === '' && selected.doingRows.length === expected.userClaimRows,
+      { button: selected.allButton, rows: selected.doingRows.length });
+  }
+
+  const meClicked = await evaluate(CLICK_ME);
+  const meState = await waitFor('「这是我」写进 localStorage', async () => {
+    const s = await evaluate("(() => ({ stored: localStorage.getItem('desk-me') || '', text: (document.querySelector('[data-user-profile]')?.textContent || '').replace(/\\s+/g, ' ') }))()");
+    return s.stored ? s : null;
+  }, 5000);
+  check('点「这是我」把用户名写进 localStorage.desk-me',
+    meClicked === true && meState.stored === expected.userName,
+    { stored: meState.stored, expected: expected.userName });
+  check('点过之后说明变成「这是你，打开「用户」默认显示」',
+    meState.text.includes('这是你'), meState.text.slice(0, 120));
+
+  await goUrl(appUrl + '#/user');
+  const defaulted = await waitFor('重开 #/user 默认显示「我」', async () => {
+    const s = await evaluate(USER_STATE);
+    return s.profile && s.profile.name ? s : null;
+  }, NAV_TIMEOUT);
+  check('不带 ?u 重新打开 /user 时默认显示 localStorage 里的用户',
+    defaulted.profile.name === expected.userName && defaulted.hash === '#/user'
+      && defaulted.capsules.filter(c => c.pressed).length === 1 && defaulted.capsules[0].pressed === true,
+    { name: defaulted.profile.name, hash: defaulted.hash, pressed: defaulted.capsules.filter(c => c.pressed).map(c => c.user) });
+
+  const typed = await evaluate(searchFill('#people input[type=search]', expected.userName));
+  const searchState = await waitFor('用户搜索过滤胶囊', async () => {
+    const s = await evaluate(USER_STATE);
+    return s.capsules.length === 1 ? s : null;
+  }, 5000);
+  check('用户搜索按用户名过滤到 1 个胶囊',
+    typed === expected.userName && searchState.capsules.length === 1 && searchState.capsules[0].user === expected.userName,
+    searchState.capsules.map(c => c.user));
+  check('过滤后「所有用户」hint 显示「1 人匹配」',
+    searchState.peopleHeader.includes('1 人匹配'), searchState.peopleHeader);
+  const emptyTyped = await evaluate(searchFill('#people input[type=search]', 'zzzz-no-such-user'));
+  const emptyState = await waitFor('用户搜索无结果', async () => {
+    const s = await evaluate(USER_STATE);
+    return s.peopleEmpty ? s : null;
+  }, 5000);
+  check('搜不到用户时显示「没有匹配的用户。」',
+    emptyTyped === 'zzzz-no-such-user' && emptyState.peopleEmpty === true && emptyState.capsules.length === 0,
+    { empty: emptyState.peopleEmpty, capsules: emptyState.capsules.length });
+  await evaluate(searchFill('#people input[type=search]', ''));
+  const restored = await waitFor('清空用户搜索', async () => {
+    const s = await evaluate(USER_STATE);
+    return s.capsules.length === expected.people ? s : null;
+  }, 5000);
+  check('清空用户搜索后恢复全部胶囊', restored.capsules.length === expected.people, restored.capsules.length);
+
+  // 窄屏下热力图卡片内横向滚动，进页默认滚到本周（桌面 1240px 下 53 周放得下，不产生滚动）。
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  try {
+    await goUrl('about:blank');
+    await goUrl(appUrl + '#/user');
+    await waitFor('390px 用户页热力图就绪', async () => {
+      const s = await evaluate(USER_STATE);
+      return s.profile && s.heat && s.scroller ? s : null;
+    }, NAV_TIMEOUT);
+    // 滚到本周是挂载后的 effect 做的，等它落地（但仍以最终读取值为准，超时就把实际值交给断言报出来）。
+    let narrow = null;
+    try {
+      narrow = await waitFor('390px 热力图默认滚到本周', async () => {
+        const s = await evaluate(USER_STATE);
+        return s.scroller && s.scroller.scrollLeft > 0 ? s : null;
+      }, 5000);
+    } catch (e) {
+      narrow = await evaluate(USER_STATE);
+    }
+    check('390px 下热力图在卡片内横向滚动，且默认滚到本周（scrollLeft > 0）',
+      narrow.scroller.scrollWidth > narrow.scroller.clientWidth && narrow.scroller.scrollLeft > 0,
+      narrow.scroller);
+    const narrowDoc = await evaluate(MOBILE_STATE);
+    check('390px 宽 /user 页面本身无横向滚动（超出的只有热力图卡片内部）',
+      narrowDoc.overflow <= 1, narrowDoc);
+  } finally {
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+  }
+}
+
+async function suiteTheme() {
+  await goHash('#/', READY_HOME, '主题测试进入首页');
+  await evaluate("localStorage.setItem('theme', 'dark')");
+  await cdp.send('Page.reload');
+  await waitFor('主题刷新后首页就绪', async () => (await evaluate(
+    "location.hash === '#/' && document.querySelectorAll('aside[aria-label=\"审计池读数\"] .readout').length === 6 && document.querySelectorAll('#directions [role=progressbar]').length === 6 && document.querySelectorAll('#confirmed article').length > 0",
+  )) === true, NAV_TIMEOUT);
+
+  const dark = await evaluate(THEME_STATE);
+  check('默认深色主题与按钮 aria-pressed 一致',
+    dark.theme === 'dark' && dark.hasDark && dark.stored === 'dark' && dark.label === '切换到亮色' && dark.pressed === 'true',
+    dark);
+
+  const firstPaint = await evaluate("(() => ({ routeEnter: !!document.querySelector('.route-enter') }))()");
+  check('首屏（刷新后）不播 .route-enter 路由进入动画', firstPaint.routeEnter === false, firstPaint);
+
+  const toggled = await evaluate("(() => { const btn = document.querySelector('header button[aria-label=\"切换到亮色\"]'); if (!btn) return false; btn.click(); return true; })()");
+  const light = await waitFor('切换到亮色主题', async () => {
+    const s = await evaluate(THEME_STATE);
+    return s.theme === 'light' ? s : null;
+  }, 10000);
+  check('切换主题后 html 属性与 localStorage 同步',
+    toggled === true && light.theme === 'light' && light.hasDark === false && light.stored === 'light'
+      && light.label === '切换到深色' && light.pressed === 'false',
+    light);
+
+  await cdp.send('Page.reload');
+  const persisted = await waitFor('刷新后恢复亮色主题', async () => {
+    const s = await evaluate(THEME_STATE);
+    return s.theme === 'light' && s.stored === 'light' && s.homeReady ? s : null;
+  }, NAV_TIMEOUT);
+  check('刷新后主题保持亮色',
+    persisted.theme === 'light' && persisted.hasDark === false && persisted.label === '切换到深色',
+    persisted);
+
+  await evaluate("(() => { const btn = document.querySelector('header button[aria-label=\"切换到深色\"]'); if (!btn) return false; btn.click(); return true; })()");
+  const back = await waitFor('切回深色主题', async () => {
+    const s = await evaluate(THEME_STATE);
+    return s.theme === 'dark' ? s : null;
+  }, 10000);
+  check('切回深色主题并持久化', back.theme === 'dark' && back.hasDark === true && back.stored === 'dark', back);
+}
+
+async function suiteHeader() {
+  await goHash('#/', READY_HOME, '页头测试进入首页');
+  const d = await evaluate(HEADER_STATE);
+  check('页头有 QQ 群号复制按钮（aria-label「复制 QQ 群号 832636034」）',
+    d.qq === true && d.qqLabel === '复制 QQ 群号 832636034',
+    { label: d.qqLabel });
+  check('页头还有 GitHub 仓库与主题切换按钮',
+    d.github === true && d.themeBtn === true,
+    { github: d.github, themeBtn: d.themeBtn });
+  check('页头有 .scroll-progress 滚动进度线', d.scrollProgress === true, d.scrollProgress);
+
+  await evaluate(CLIPBOARD_MOCK);
+  const clicked = await evaluate(CLICK_QQ);
+  const copied = await waitFor('QQ 群号写入剪贴板并反馈「已复制」', async () => {
+    const s = await evaluate(HEADER_STATE);
+    return s.copied === '832636034' && s.qqText.includes('已复制') ? s : null;
+  }, 1200);
+  check('点 QQ 群号按钮复制 832636034 且 1.6s 内文案含「已复制」',
+    clicked === true && copied.copied === '832636034' && copied.qqText.includes('已复制'),
+    { copied: copied.copied, text: copied.qqText });
+}
+
+async function suiteReducedMotion() {
+  await cdp.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
+  try {
+    const matched = await evaluate("window.matchMedia('(prefers-reduced-motion: reduce)').matches");
+    check('reduced-motion 模拟生效', matched === true, matched);
+
+    await goHash('#/results', READY_RESULTS, '动效降级进入结果页');
+    await evaluate(CLICK_FIRST_RESULT);
+    const panel = await waitFor('reduced-motion 打开抽屉', async () => {
+      const s = await evaluate("(() => { const el = document.querySelector('dialog.dialog-panel[open] .drawer-panel'); if (!el) return null; const cs = getComputedStyle(el); return { transitionDuration: cs.transitionDuration, animationDuration: cs.animationDuration, transitionProperty: cs.transitionProperty }; })()");
+      return s || null;
+    }, 10000);
+    const toMs = v => String(v).split(',').map(s => s.trim()).map(s => {
+      if (s === 'none') return 0;
+      if (s.endsWith('ms')) return parseFloat(s);
+      if (s.endsWith('s')) return parseFloat(s) * 1000;
+      return NaN;
+    });
+    const transitions = toMs(panel.transitionDuration);
+    const animations = toMs(panel.animationDuration);
+    check('reduced-motion 下 .drawer-panel 的 transition/animation 时长全部 ≤ 1ms',
+      transitions.length > 0 && transitions.every(n => Number.isFinite(n) && n <= 1)
+        && animations.every(n => Number.isFinite(n) && n <= 1),
+      { transitionDuration: panel.transitionDuration, animationDuration: panel.animationDuration });
+
+    await evaluate(CLOSE_DRAWER);
+    const gone = await waitFor('reduced-motion 关闭抽屉', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
+    check('reduced-motion 下关闭抽屉生效', gone === true, gone);
+  } finally {
+    await cdp.send('Emulation.setEmulatedMedia', { media: '', features: [] });
+  }
+
+  const cleared = await evaluate("window.matchMedia('(prefers-reduced-motion: reduce)').matches");
+  check('复位 prefers-reduced-motion 模拟后恢复动态效果', cleared === false, cleared);
+}
+
+async function suiteLegacy() {
+  await goUrl(appUrl + 'results.html?paper=2210.12249');
+  const legacyResults = await waitFor('旧 results.html 重定向', async () => {
+    const s = await evaluate("(() => ({ hash: location.hash, path: location.pathname, search: location.search, open: !!document.querySelector('dialog.dialog-panel[open]') }))()");
+    return s.hash === '#/results?paper=2210.12249' && s.open ? s : null;
+  }, 20000);
+  check('旧 results.html?paper=… 重定向到 #/results?paper=…',
+    legacyResults.hash === '#/results?paper=2210.12249' && legacyResults.path === BASE && legacyResults.search === '',
+    legacyResults);
+  const legacyReport = await waitFor('旧 results.html 抽屉报告', async () => {
+    const s = await evaluate(DRAWER_STATE);
+    return s.open && s.reportLen > 500 ? s : null;
+  }, 30000);
+  check('旧 results.html 重定向后抽屉与报告正常', legacyReport.reportLen > 500, legacyReport.reportLen);
+  await evaluate(CLOSE_DRAWER);
+  await waitFor('旧 results.html 抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
+
+  await goUrl(appUrl + 'findings.html#p-2210.12249');
+  const legacyFindings = await waitFor('旧 findings.html 重定向', async () => {
+    const s = await evaluate("(() => { const el = document.getElementById('paper-2210.12249'); return { hash: location.hash, open: el ? el.open : null, scrollY: window.scrollY }; })()");
+    return s.hash === '#/findings?paper=2210.12249' && s.open === true ? s : null;
+  }, 20000);
+  check('旧 findings.html#p-… 重定向并展开对应条目',
+    legacyFindings.hash === '#/findings?paper=2210.12249' && legacyFindings.open === true,
+    legacyFindings);
+
+  await goUrl(appUrl + 'join.html#branch-seq');
+  const legacyJoin = await waitFor('旧 join.html 重定向', async () => {
+    const s = await evaluate('({ hash: location.hash, path: location.pathname, search: location.search })');
+    return s.hash === '#/join?branch=seq' ? s : null;
+  }, 20000);
+  check('旧 join.html#branch-… 重定向到 #/join?branch=…',
+    legacyJoin.hash === '#/join?branch=seq' && legacyJoin.path === BASE && legacyJoin.search === '',
+    legacyJoin);
+
+  await goUrl(appUrl + 'community.html');
+  const legacyCommunity = await waitFor('旧 community.html 重定向', async () => {
+    const s = await evaluate('({ hash: location.hash, path: location.pathname, search: location.search })');
+    return s.hash === '#/community' ? s : null;
+  }, 20000);
+  check('旧 community.html 重定向到 #/community',
+    legacyCommunity.hash === '#/community' && legacyCommunity.path === BASE && legacyCommunity.search === '',
+    legacyCommunity);
+
+  const legacyUserHash = '#/user?u=' + expected.userName;
+  await goUrl(appUrl + 'user.html?u=' + encodeURIComponent(expected.userName));
+  const legacyUser = await waitFor('旧 user.html?u=… 重定向', async () => {
+    const s = await evaluate("(() => ({ hash: location.hash, path: location.pathname, search: location.search, profile: document.querySelector('[data-user-profile]')?.getAttribute('data-user-profile') || '' }))()");
+    // 重定向后还要等用户数据到位：只等 hash 会在个人区块渲染前就通过。
+    return s.hash === legacyUserHash && s.profile === expected.userName ? s : null;
+  }, 20000);
+  check('旧 user.html?u=<name> 重定向到 #/user?u=<name> 并选中该用户',
+    legacyUser.hash === legacyUserHash && legacyUser.path === BASE && legacyUser.search === ''
+      && legacyUser.profile === expected.userName,
+    legacyUser);
+}
+
+async function suiteMobile() {
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  try {
+    for (const route of ROUTES) {
+      await goHash(route.hash, route.ready, '390px ' + route.name + ' 就绪');
+      const m = await evaluate(MOBILE_STATE);
+      check('390px 宽 ' + route.name + ' 无横向滚动', m.overflow <= 1, m);
+    }
+
+    for (const route of [
+      { hash: '#/results', ready: READY_RESULTS, name: '审计结果' },
+      { hash: '#/join', ready: READY_JOIN, name: '加入' },
+    ]) {
+      await goHash(route.hash, route.ready, '390px ' + route.name + ' 账本行就绪');
+      const rows = await evaluate(LEDGER_LAYOUT_STATE);
+      check('390px 宽 ' + route.name + ' 账本行改成 flex 两行且子元素不越界',
+        rows.length > 0 && rows.every(r => r.display === 'flex' && r.wrap === 'wrap' && r.kids >= 4 && r.inBounds && r.actionBelowTitle),
+        rows);
+    }
+
+    // 1024/820 宽度下 6 项导航不撑破页面（820 允许 nav 内部滚动，但实测放得下）。
+    for (const width of [1024, 820]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+      await goHash('#/lean', READY_LEAN_PAGE, width + 'px Lean 命题就绪');
+      const nav = await evaluate("(() => { const n = document.querySelector('header nav'); return { docOverflow: document.documentElement.scrollWidth - window.innerWidth, navClient: n ? n.clientWidth : 0, navScroll: n ? n.scrollWidth : 0, labels: Array.from(document.querySelectorAll('header nav .nav-link')).map(a => a.textContent.trim()) }; })()");
+      check(width + 'px 宽整页不横向滚动，7 项导航不溢出',
+        nav.docOverflow <= 1 && nav.navScroll <= nav.navClient + 1
+          && nav.labels.join('|') === '概览|加入|问题|Lean 命题|论文|贡献榜|我的',
+        nav);
+    }
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  } finally {
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+  }
+}
+
+/* ── 初始化数据期望值 ───────────────────────────────────── */
+
+function readData(name) {
+  return JSON.parse(readFileSync(join(ROOT, 'data', name + '.json'), 'utf8'));
+}
+
+function buildExpected() {
+  const overview = readData('overview');
+  const directions = readData('directions');
+  const tasks = readData('tasks');
+  const papers = readData('papers');
+  const submissions = readData('submissions');
+  const findings = readData('findings');
+  const leanQueue = readData('lean_queue');
+  const claims = readData('claims');
+  const badges = readData('badges');
+  const leaderboard = readData('leaderboard');
+  const lean = readData('lean');
+  const activity = readData('activity');
+  const leanCredits = readData('lean_credits');
+
+  const known = new Set(papers.map(p => p.id));
+  const peerOnly = new Set(
+    submissions
+      .filter(s => s.status !== 'rejected' && !known.has(s.paper))
+      .map(s => s.paper),
+  );
+  const leadPapers = new Set(
+    leanQueue
+      .filter(x => ['queued', 'in_progress'].includes(String(x.lean && x.lean.status)))
+      .map(x => x.paper),
+  );
+  const findingPapers = new Set(findings.map(f => f.paper));
+  const isDoing = c => !!c && (c.status === 'claimed' || c.status === 'check');
+  const live = Object.entries(claims).filter(([, c]) => isDoing(c));
+  const peerDoneBy = {};
+  tasks.forEach(t => {
+    if (!claims[t.id] || isDoing(claims[t.id])) return;
+    const topic = String(t.topic || '');
+    peerDoneBy[topic] = (peerDoneBy[topic] || 0) + 1;
+  });
+  const peerDone = Object.values(peerDoneBy).reduce((a, b) => a + b, 0);
+  const doing = live.length;
+  const todo = Math.max(0, tasks.length - doing - peerDone);
+  const boardTop = leaderboard.filter(b => Number(b.points) > 0).length;
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const pioneersCount = badges.filter(b => b.badge === 'pioneer').length;
+
+  // 参与者 = 有进行中领取的人 ∪ 贡献榜上的人（term 后去重），与 Overview 的口径一致。
+  const term = v => String(v == null ? '' : v).trim().toLowerCase().replace(/^@/, '');
+  const activeUsers = new Set();
+  Object.values(claims).forEach(c => {
+    if (c && c.user && (c.status === 'claimed' || c.status === 'check')) activeUsers.add(term(c.user));
+  });
+  leaderboard.forEach(b => { if (b.user) activeUsers.add(term(b.user)); });
+
+  // Lean 命题读数与 Overview 的 leanKpis / leanFormEntries 口径一致。
+  const leanForms = Object.values(lean.forms || {});
+  const leanClaims = Object.values(lean.claims || {});
+  const isTrue = v => v === true || v === 'True' || v === 'true' || v === 1 || v === '1';
+  const sameUser = (a, b) => term(a && a.user) === term(b && b.user);
+  const confirmedLean = c => {
+    if (!c || c.status !== 'refuted') return false;
+    const all = lean.claims || {};
+    return (c.equiv || []).some(e => {
+      const other = all[e.other];
+      return other && other.status !== 'retired' && !sameUser(other, c);
+    });
+  };
+  // 与 web/src/lib/desk.ts 的 isLeanDone 同口径：证伪 + 他人第二版等价（非作废）+ 没有未处理的异议，
+  // 且已重算核对，或自动关卡通过且公示到期（publish_at 已过）。只判 checked 会在公示到期后少算。
+  const hasOpenReport = c => ((c && c.reports) || []).some(r => String((r && r.status) || '') === 'open');
+  const leanDone = leanClaims.filter(c => {
+    if (!confirmedLean(c) || hasOpenReport(c)) return false;
+    if (c.checked) return true;
+    const judge = c && c.judge;
+    if (!isTrue(judge && judge.passed)) return false;
+    const publishAt = Date.parse(String((judge && judge.publish_at) || ''));
+    return Number.isFinite(publishAt) && publishAt <= Date.now();
+  }).length;
+
+  // ── 贡献榜 / 用户页（新结构）────────────────────────────────
+  // 榜单序：points > 0，保持 data 顺序（页面 rank = 该序 +1）；@user 现在是站内链接。
+  const boardUsers = leaderboard.filter(b => Number(b.points) > 0).map(b => String(b.user));
+  const topBoardUsers = boardUsers.slice(0, Math.min(5, boardUsers.length));
+  const earlyUsers = topBoardUsers.filter(u => {
+    const row = leaderboard.find(b => term(b.user) === term(u));
+    return !!row && Number(row.early_points) > 0;
+  });
+  const earlyPoints = earlyUsers.map(u => Number(leaderboard.find(b => term(b.user) === term(u)).early_points));
+  const earlyEntries = earlyUsers.map((u, i) => ({
+    user: u,
+    points: Number(leaderboard.find(b => term(b.user) === term(u)).points),
+    early: earlyPoints[i],
+  }));
+
+  // 用户页的人：activity 里出现过的人 ∪ 贡献榜上的人，按总分降序（与 lib/activity.peopleOf 同口径）。
+  const acts = activity.users || {};
+  const peopleMap = new Map();
+  Object.keys(acts).forEach(u => peopleMap.set(term(u), u));
+  leaderboard.forEach(b => { const key = term(b.user); if (key && !peopleMap.has(key)) peopleMap.set(key, String(b.user)); });
+  const peopleList = [];
+  for (const user of peopleMap.values()) {
+    let total = 0;
+    let daysScored = 0;
+    const days = {};
+    for (const [date, value] of Object.entries(acts[user] || {})) {
+      const n = Number(value);
+      if (!(n > 0)) continue;
+      days[date] = n;
+      total += n;
+      daysScored += 1;
+    }
+    peopleList.push({ user, total, daysScored, days });
+  }
+  peopleList.sort((a, b) => b.total - a.total || String(a.user).localeCompare(String(b.user)));
+  const me = peopleList[0] || { user: '', total: 0, daysScored: 0, days: {} };
+  const boardEntry = leaderboard.find(b => term(b.user) === term(me.user) && Number(b.points) > 0);
+  const boardIndex = boardEntry ? boardUsers.findIndex(u => term(u) === term(me.user)) : -1;
+  const userClaimRows = Object.entries(claims).filter(([, c]) =>
+    !!c && (c.status === 'claimed' || c.status === 'check')
+      && term(c.user || (c.auditors && c.auditors[0])) === term(me.user)).length;
+
+  // 热力图窗口：北京时间今天往前 dow + 52 周，最后一格是今天（与 lib/activity.heatCells 一致）。
+  const DAY = 86400000;
+  const cnToday = now => { const t = new Date(now + 8 * 3600000); return Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); };
+  const today = cnToday(Date.now());
+  const todayDow = (new Date(today).getUTCDay() + 6) % 7;
+  const heatStart = today - (todayDow + 52 * 7) * DAY;
+  const heatCells = Math.round((today - heatStart) / DAY) + 1;
+  const ymd = t => new Date(t).toISOString().slice(0, 10);
+  let userHeatTotal = 0;
+  let userHeatMax = 0;
+  for (let t = heatStart; t <= today; t += DAY) {
+    const v = Number(me.days[ymd(t)] || 0);
+    userHeatTotal += v;
+    if (v > userHeatMax) userHeatMax = v;
+  }
+  const fmtScore = v => String(Math.round(v * 100) / 100);
+  const todayPoints = Number(me.days[ymd(today)] || 0);
+
+  // 「得分构成」条数：lean_credits 里该用户（排除 AI4math 时期）有分的动作种类。
+  const SCORE_KIND_IDS = ['problem', 'prove', 'formalise', 'problem_misprint', 'refute', 'second', 'review', 'equiv', 'correct', 'refute_misprint', 'second_misprint'];
+  const creditKinds = new Set();
+  for (const credit of leanCredits) {
+    if (term(credit.user) !== term(me.user)) continue;
+    if (term(credit.source) === 'ai4math') continue;
+    if (!SCORE_KIND_IDS.includes(term(credit.kind))) continue;
+    if (Number(credit.points) > 0) creditKinds.add(term(credit.kind));
+  }
+  let userPartCount = creditKinds.size;
+  if (!userPartCount && boardEntry && boardEntry.lean) {
+    userPartCount = Object.keys(boardEntry.lean).filter(k => SCORE_KIND_IDS.includes(k) && Number(boardEntry.lean[k]) > 0).length;
+  }
+
+  // Lean 列表：第一份＝issue 最大；搜索用「唯一命中且有 frozen 命题」的编号（A1633 这类前缀会命中多份）。
+  const titles = {};
+  [...tasks, ...papers].forEach(p => { titles[p.id] = String(p.title || ''); });
+  const leanEntries = leanForms.map(form => {
+    const list = leanClaims.filter(c => c.form === form.id)
+      .slice()
+      .sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
+    return {
+      id: String(form.id),
+      issue: Number(form.issue) || 0,
+      paper: String(form.paper || ''),
+      title: titles[form.paper] || '',
+      allSkipped: isTrue(form.all_skipped),
+      claims: list.map(c => ({ id: String(c.id), label: String(c.label || ''), status: String(c.status) })),
+    };
+  });
+  const leanFirst = leanEntries.slice().sort((a, b) => b.issue - a.issue)[0] || { id: '', issue: 0 };
+  const blobOf = e => [e.id, e.paper, e.title, ...e.claims.map(c => c.label)].join(' ').toLowerCase();
+  const uniqueLean = leanEntries
+    .filter(e => !e.allSkipped && e.claims.length && leanEntries.filter(x => blobOf(x).includes(e.id.toLowerCase())).length === 1)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const frozenEntry = uniqueLean.find(e => e.claims.some(c => c.status === 'frozen'));
+  const leanSearch = frozenEntry
+    ? { id: frozenEntry.id, claim: frozenEntry.claims.find(c => c.status === 'frozen').id }
+    : { id: '', claim: '' };
+  const leanFamily = leanEntries.filter(e => blobOf(e).includes('a1633')).length;
+
+  return {
+    readouts: [fmt(overview.papers), fmt(overview.statements), fmt(findingPapers.size), fmt(todo), fmt(pioneersCount), fmt(activeUsers.size)],
+    participants: activeUsers.size,
+    pioneersCount,
+    directionIssues: directions.filter(d => Number(d.issues) > 0).length,
+    lean: {
+      forms: leanForms.filter(f => !isTrue(f.all_skipped)).length,
+      frozen: leanClaims.filter(c => String(c.status) === 'frozen').length,
+      proved: leanClaims.filter(c => String(c.status) === 'proved').length,
+      done: leanDone,
+    },
+    leanTotal: leanForms.length,
+    leanPages: Math.ceil(leanForms.length / 20),
+    todo,
+    homeTotal: Number(overview.papers) + tasks.length,
+    resultsTotal: papers.length + peerOnly.size,
+    leadGroups: leadPapers.size,
+    findings: findings.length,
+    directions: directions.length,
+    directionIds: directions.map(d => String(d.id)),
+    directionNames: directions.map(d => String(d.name || '')),
+    pioneers: badges.filter(b => b.badge === 'pioneer').length,
+    communityTop: Math.min(5, boardTop),
+    claimRows: Object.keys(claims).length,
+    claimPages: Math.ceil(Object.keys(claims).length / 20),
+    boardUsers,
+    earlyUsers,
+    earlyPoints,
+    earlyEntries,
+    people: peopleList.length,
+    userName: me.user,
+    userPoints: boardEntry ? Number(boardEntry.points) : me.total,
+    userRank: boardIndex >= 0 ? boardIndex + 1 : null,
+    userDaysScored: me.daysScored,
+    userHeatTotalText: fmtScore(userHeatTotal),
+    userHeatMaxText: fmtScore(userHeatMax),
+    userPartCount,
+    userClaimRows,
+    heatCells,
+    today: ymd(today),
+    todayPoints,
+    leanFirstId: leanFirst.id,
+    leanFirstIssue: leanFirst.issue,
+    leanFirstPaper: leanFirst.paper,
+    leanSearch,
+    leanFamily,
+  };
 }
 
 /* ── 清理 ───────────────────────────────────────────────── */
@@ -692,7 +2361,7 @@ function cleanup() {
   cleaned = true;
   try { if (cdp) cdp.close(); } catch (e) { /* ignore */ }
   killTree(browser);
-  killTree(httpServer);
+  killTree(previewServer);
   if (userDataDir) {
     for (let i = 0; i < 6; i++) {
       try {
@@ -713,25 +2382,37 @@ process.on('SIGTERM', () => { cleanup(); process.exit(143); });
 /* ── 主流程 ─────────────────────────────────────────────── */
 
 async function main() {
-  const directions = JSON.parse(readFileSync(join(ROOT, 'data', 'directions.json'), 'utf8'));
-  const dirNames = directions.map(d => d.name);
-  const dirIds = directions.map(d => d.id);
+  const started = Date.now();
   let setupOk = true;
   let browserVersion = '';
 
+  try {
+    expected = buildExpected();
+  } catch (e) {
+    console.error('无法读取 data/*.json：' + (e && e.message ? e.message : String(e)));
+    process.exitCode = 1;
+    return;
+  }
+
   console.log('前端冒烟测试 · 仓库 ' + ROOT);
-  console.log('Node ' + process.version + ' · ' + process.platform);
+  console.log('Node ' + process.version + ' · ' + process.platform + ' · 期望：结果页 ' + expected.resultsTotal
+    + ' 篇 / 历史线索 ' + expected.leadGroups + ' 组');
 
   try {
-    httpPort = await freePort();
-    let debugPort = await freePort();
-    while (debugPort === httpPort) debugPort = await freePort();
+    if (!existsSync(join(DIST_DIR, 'index.html'))) {
+      throw new Error('web/dist/index.html 不存在：请先运行 pnpm --dir web build');
+    }
+    if (!existsSync(VITE_BIN)) {
+      throw new Error('web/node_modules/vite 不存在：请先运行 pnpm --dir web install');
+    }
 
-    httpServer = startHttpServer(httpPort);
-    await waitHttp(httpPort);
+    await launchPreview();
+    let debugPort = await freePort();
+    while (debugPort === previewPort) debugPort = await freePort();
 
     const browserPath = findBrowser();
-    console.log('浏览器 ' + browserPath + ' · 静态服务端口 ' + httpPort + ' · CDP 端口 ' + debugPort);
+    console.log('vite preview ' + appUrl + '（随机端口）');
+    console.log('浏览器 ' + browserPath + ' · CDP 端口 ' + debugPort);
 
     userDataDir = mkdtempSync(join(tmpdir(), 'paper-audit-smoke-'));
     browser = launchBrowser(browserPath, debugPort, userDataDir);
@@ -745,6 +2426,7 @@ async function main() {
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
     await cdp.send('Network.enable');
+    // 外网字体/GitHub 头像只影响观感，阻断后让断言与首屏更稳定。
     await cdp.send('Network.setBlockedURLs', {
       urls: [
         'https://fonts.googleapis.com/*',
@@ -754,16 +2436,25 @@ async function main() {
       ],
     });
 
-    await runSuite('A', suiteIndex);
-    await runSuite('B', suiteResults);
-    await runSuite('C', suiteDeepLink);
-    await runSuite('D', suiteFindings);
-    await runSuite('E', () => suiteCommunity(dirNames));
-    await runSuite('F', () => suiteJoin(dirIds));
+    await runSuite('路由', suiteRoutes);
+    await runSuite('首页', suiteHome);
+    await runSuite('结果页', suiteResults);
+    await runSuite('结果页深链', suiteDeepLink);
+    await runSuite('findings', suiteFindings);
+    await runSuite('lean', suiteLean);
+    await runSuite('join', suiteJoin);
+    await runSuite('community', suiteCommunity);
+    await runSuite('用户页', suiteUser);
+    await runSuite('主题', suiteTheme);
+    await runSuite('页头', suiteHeader);
+    await runSuite('动效降级', suiteReducedMotion);
+    await runSuite('旧地址', suiteLegacy);
+    await runSuite('390px', suiteMobile);
   } catch (e) {
     setupOk = false;
     console.error('\n测试初始化失败：' + (e && e.message ? e.message : String(e)));
     if (pageErrors.length) console.error('页面错误：' + pageErrors.slice(-5).join(' | '));
+    if (previewLog.trim()) console.error('vite preview 输出（末段）：\n' + previewLog.trim().slice(-3000));
     if (browserStderr.trim() && !String(e && e.message).includes('浏览器提前退出')) {
       console.error('浏览器 stderr（末段）：\n' + browserStderr.trim().slice(-3000));
     }
@@ -772,17 +2463,18 @@ async function main() {
   }
 
   const failed = assertions.filter(a => !a.pass);
-  console.log('\n' + (assertions.length - failed.length) + '/' + assertions.length + ' 条断言通过');
+  const elapsed = ((Date.now() - started) / 1000).toFixed(1);
+  console.log('\n' + (assertions.length - failed.length) + '/' + assertions.length + ' 条断言通过 · 用时 ' + elapsed + 's');
   if (failed.length) {
     console.log('\n失败详情：');
-    for (const item of failed) console.log('  - ' + item.name + '\n      实际值: ' + brief(item.actual, 1000));
+    for (const item of failed) console.log('  - ' + item.name + '\n      实际值: ' + brief(item.actual, 1500));
   }
   if (!setupOk || failed.length) {
     process.exitCode = 1;
   } else {
     console.log('前端冒烟测试通过');
   }
-  console.log('浏览器 ' + (browserVersion || '未启动') + ' · 已清理 Chrome / http.server / 临时用户目录');
+  console.log('浏览器 ' + (browserVersion || '未启动') + ' · 已清理 Chrome / vite preview / 临时用户目录');
 }
 
 await main();

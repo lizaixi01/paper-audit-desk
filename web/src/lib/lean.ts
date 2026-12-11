@@ -1,0 +1,169 @@
+import type { LeanClaim, LeanData, LeanForm } from './types'
+import { bool, num, str, term } from './format'
+import { hasOpenReport, isConfirmedClaim, isLeanDone, LEAN_STATUS, type Tag } from './desk'
+import { REPO } from './site'
+
+export interface LeanKpis {
+  /** 至少写了一条命题的形式化份数（排除 all_skipped）。 */
+  forms: number
+  /** 已冻结、任何人可证明或证伪的命题数。 */
+  frozen: number
+  /** Lean 证明成立的命题数。 */
+  proved: number
+  /** 双人等价、已重算核对，被记为 Lean 确认有问题的命题数。 */
+  done: number
+}
+
+export const leanKpis = (lean?: LeanData | null): LeanKpis => {
+  const forms = Object.values(lean?.forms || {})
+  const claims = Object.values(lean?.claims || {})
+  return {
+    forms: forms.filter((f) => !bool(f.all_skipped)).length,
+    frozen: claims.filter((c) => str(c.status) === 'frozen').length,
+    proved: claims.filter((c) => str(c.status) === 'proved').length,
+    done: claims.filter((c) => isLeanDone(c, lean)).length,
+  }
+}
+
+/**
+ * 状态标签优先级：Lean 确认 > 异议/公示/改正/自动关卡 > 原始状态。
+ * 证伪 + 第二版等价只是「Lean 确认」的前一步，自动关卡没过还不算确认。
+ */
+export function leanStatusTag(claim: LeanClaim, lean?: LeanData | null): Tag {
+  if (isLeanDone(claim, lean)) return { label: 'Lean 确认有问题', tone: 'vermilion' }
+  if (isConfirmedClaim(claim, lean)) {
+    const judge = claim.judge
+    const publishAt = str(judge?.publish_at).slice(0, 10)
+    if (hasOpenReport(claim)) return { label: 'Lean 确认 · 有异议，公示暂停', tone: 'amber' }
+    if (bool(judge?.passed)) return { label: 'Lean 确认 · 公示中，' + publishAt + ' 进展示厅', tone: 'amber' }
+    if (judge?.version?.corrected_in) return { label: '已在 ' + str(judge.version.corrected_in) + ' 改正', tone: 'neutral' }
+    if (judge) return { label: 'Lean 确认 · 自动关卡没通过', tone: 'neutral' }
+    return { label: 'Lean 确认 · 等自动关卡', tone: 'amber' }
+  }
+  return LEAN_STATUS[str(claim.status)] || { label: str(claim.status), tone: 'neutral' }
+}
+
+/** 表单右侧的汇总标签：跳过整篇，或「N 条 · @user」。 */
+export function leanFormTag(allSkipped: boolean, claimCount: number, user: string): Tag {
+  return {
+    label: allSkipped ? '暂时没法形式化 · @' + user : claimCount + ' 条 · @' + user,
+    tone: 'neutral',
+  }
+}
+
+/** 按 form.id 分组，组内按 claim 编号自然升序；一次遍历供列表复用。 */
+export function groupClaimsByForm(claims?: Record<string, LeanClaim> | null): Map<string, LeanClaim[]> {
+  const out = new Map<string, LeanClaim[]>()
+  for (const claim of Object.values(claims || {})) {
+    const list = out.get(claim.form)
+    if (list) list.push(claim)
+    else out.set(claim.form, [claim])
+  }
+  for (const list of out.values()) {
+    list.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+  }
+  return out
+}
+
+export interface LeanFormEntry {
+  form: LeanForm
+  id: string
+  paper: string
+  title: string
+  version: string
+  user: string
+  issue: number
+  allSkipped: boolean
+  claims: LeanClaim[]
+  tag: Tag
+}
+
+/** 表单列表：按 issue 降序；claims 提前分好组，避免渲染时反复 filter。 */
+export function leanFormEntries(lean?: LeanData | null, titles: Record<string, string> = {}): LeanFormEntry[] {
+  const grouped = groupClaimsByForm(lean?.claims)
+  return Object.values(lean?.forms || {})
+    .map((form) => {
+      const claims = grouped.get(form.id) || []
+      const allSkipped = bool(form.all_skipped)
+      return {
+        form,
+        id: form.id,
+        paper: form.paper,
+        title: str(titles[form.paper]),
+        version: str(form.version),
+        user: str(form.user),
+        issue: num(form.issue),
+        allSkipped,
+        claims,
+        tag: leanFormTag(allSkipped, claims.length, str(form.user)),
+      }
+    })
+    .sort((a, b) => b.issue - a.issue)
+}
+
+/** 搜索编号 / 论文号 / 标题 / 结论。 */
+export function searchLeanEntries(entries: LeanFormEntry[], query: string): LeanFormEntry[] {
+  const q = term(query)
+  if (!q) return entries
+  return entries.filter((entry) =>
+    [entry.id, entry.paper, entry.title, ...entry.claims.map((c) => str(c.label))]
+      .join(' ')
+      .toLowerCase()
+      .includes(q),
+  )
+}
+
+export interface LeanNotice {
+  key: string
+  label: string
+  title: string
+  body: string
+}
+
+export const leanBody = (goal: string): string =>
+  '正文放一个 Lean 文件（lean 代码块）：\n\ntheorem solution : ' + goal + ' := by\n  sorry\n\n规则见 docs/LEAN_PROCESS.md\n'
+
+const MISFORMAL_BODY = '形式化哪里和原文不一致（最好附一个很短的 Lean 证明说明它变空洞或变义了）：\n\n'
+
+/** 单条命题的 issue 快捷入口：冻结才给 prove/refute，未作废可报 misformal。 */
+export function leanClaimNotices(claim: LeanClaim): LeanNotice[] {
+  const out: LeanNotice[] = []
+  if (claim.status === 'frozen') {
+    out.push({ key: 'prove', label: 'prove', title: 'prove ' + claim.id, body: leanBody('Audit.' + claim.id) })
+    out.push({ key: 'refute', label: 'refute', title: 'refute ' + claim.id, body: leanBody('¬ Audit.' + claim.id) })
+  }
+  if (claim.status !== 'retired') {
+    out.push({ key: 'misformal', label: 'misformal', title: 'misformal ' + claim.id, body: MISFORMAL_BODY })
+  }
+  return out
+}
+
+/** 表单级 issue 入口：review 审清单，formalise 独立再形式化（全跳过时措辞不同）。 */
+export function leanFormNotices(form: LeanForm, allSkipped: boolean): LeanNotice[] {
+  if (allSkipped) {
+    return [{
+      key: 'formalise',
+      label: 'formalise',
+      title: 'formalise ' + form.paper,
+      body: '觉得上面的理由不成立：照 prompt/lean-zh.md 独立形式化这篇论文。格式见 docs/LEAN_PROCESS.md。\n',
+    }]
+  }
+  return [
+    {
+      key: 'review',
+      label: 'review',
+      title: 'review ' + form.id,
+      body: '按清单逐条审核，见 docs/LEAN_PROCESS.md「第二段」。',
+    },
+    {
+      key: 'formalise',
+      label: 'formalise',
+      title: 'formalise ' + form.paper,
+      body: '独立再形式化一遍（不要看别人的 Lean 文件），之后可以用 equiv 证明两版等价。格式见 docs/LEAN_PROCESS.md。\n正文放不下时把 .json 和 Lean 文件拖进来作附件：GitHub 不收 .lean，先改名成 claims.lean.txt。\n',
+    },
+  ]
+}
+
+/** 仓库里的 Lean 文件地址。 */
+export const leanFileUrl = (id: string): string =>
+  'https://github.com/' + REPO + '/blob/main/lean/Audit/' + encodeURIComponent(id) + '.lean'

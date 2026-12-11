@@ -1,0 +1,279 @@
+export type Num = number | string | null | undefined
+export type Bool = boolean | string | null | undefined
+
+export interface Overview {
+  updated?: string
+  papers?: Num
+  statements?: Num
+  proved?: Num
+  disproved_total?: Num
+  ours?: Num
+  misprint?: Num
+  pending_review?: Num
+  substantive?: Num
+  open_tasks?: Num
+}
+
+export interface Direction {
+  id: string
+  name?: string
+  desc?: string
+  color?: string
+  audited?: Num
+  open?: Num
+  issues?: Num
+  pending?: Num
+}
+
+export interface Task {
+  id: string
+  title?: string
+  year?: Num
+  field?: string
+  topic?: string
+  citations?: Num
+  citations_checked?: Bool
+  cls?: string
+  why?: string
+  source?: string
+  added_by?: string
+  skip_reports?: Bool
+}
+
+export interface ClaimLead {
+  label?: string
+  severity?: string
+}
+
+export interface Claim {
+  status?: string
+  auditors?: string[]
+  user?: string
+  at?: string
+  leads?: ClaimLead[]
+  check_for?: string
+}
+
+export interface Paper {
+  id: string
+  title?: string
+  statements?: Num
+  proved?: Num
+  disproved?: Num
+  ours?: Num
+  pending?: Num
+  misprint?: Num
+  substantive?: Bool
+  topic?: string
+  citations_checked?: Bool
+  citations?: Num
+}
+
+export interface SubmissionClaim {
+  label?: string
+  status?: string
+  severity?: string
+  rerun?: string
+  agrees?: Bool
+}
+
+export interface ConfirmedLead {
+  label?: string
+  severity?: string
+}
+
+export interface Submission {
+  paper: string
+  user?: string
+  issue?: Num
+  at?: string
+  status?: string
+  summary?: string
+  n?: Num
+  fails?: Num
+  rerun_ok?: Bool
+  claims?: SubmissionClaim[]
+  confirmed?: ConfirmedLead[]
+  points?: Num
+  unconfirmed?: ConfirmedLead[]
+  accepted_at?: string
+  submitted_at?: string
+}
+
+export interface FindingChecks {
+  lean?: Bool
+  python?: Bool
+  version?: Bool
+  human?: Bool
+  author?: Bool
+}
+
+export interface Finding {
+  paper: string
+  sev?: string
+  title?: string
+  text?: string
+  script?: string
+  paper_title?: string
+  checks?: FindingChecks
+  source?: string
+  ref?: string
+  issue?: Num
+  version?: string
+}
+
+export interface LeanQueueItem {
+  id: string
+  paper: string
+  label?: string
+  severity?: string
+  users?: string[]
+  issues?: string[]
+  aliases?: string[]
+  lean?: {
+    status?: string
+    detail?: string
+    checks?: FindingChecks
+    version?: string
+    confirmed_by?: string[]
+  }
+}
+
+export interface LeanReview {
+  user?: string
+  issue?: Num
+  verdict?: string
+  note?: string
+  at?: string
+}
+
+export interface LeanEquiv {
+  other: string
+  user?: string
+  issue?: Num
+}
+
+export interface LeanResult {
+  kind?: string
+  user?: string
+  issue?: Num
+  at?: string
+  module?: string
+}
+
+export interface LeanFormSkipped {
+  label?: string
+  why?: string
+  original?: string
+}
+
+export interface LeanForm {
+  id: string
+  paper: string
+  user?: string
+  issue?: Num
+  at?: string
+  version?: string
+  skipped?: LeanFormSkipped[]
+  all_skipped?: Bool
+}
+
+/** 有人对确认提出异议：status=open 时公示暂停。 */
+export interface LeanReport {
+  user?: string
+  issue?: Num
+  at?: string
+  status?: string
+}
+
+/** 审计台 AI 的自动关卡：版本核对、Python 重算、定性，通过后公示 7 天再进展示厅。 */
+export interface LeanJudge {
+  severity?: string
+  agree?: Bool
+  version?: { latest?: string; ok?: Bool; corrected_in?: string }
+  recompute?: { ok?: Bool }
+  passed?: Bool
+  publish_at?: string
+  at?: string
+}
+
+export interface LeanClaim {
+  id: string
+  form: string
+  paper: string
+  user?: string
+  label?: string
+  original?: string
+  plain?: string
+  status?: string
+  reviews?: LeanReview[]
+  equiv?: LeanEquiv[]
+  reports?: LeanReport[]
+  judge?: LeanJudge
+  result?: LeanResult | null
+  severity?: string
+  checked?: { user?: string; at?: string }
+}
+
+export interface LeanData {
+  forms?: Record<string, LeanForm>
+  claims?: Record<string, LeanClaim>
+}
+
+export interface LeaderboardEntry {
+  user: string
+  points?: Num
+  clue_points?: Num
+  lean_points?: Num
+  /** Lean 流程上线前用内部流水线记的分：只作荣誉记录，不计入 points。 */
+  early_points?: Num
+  reviewed?: Num
+  pending?: Num
+  recommended?: Num
+  rank?: Num
+  lean?: Record<string, Num>
+  sev?: Record<string, Num>
+}
+
+/** data/lean_credits.json：按 user × paper × kind 记录的 Lean 计分明细。 */
+export interface LeanCredit {
+  user: string
+  paper?: string
+  source?: string
+  kind?: string
+  count?: Num
+  mult?: Num
+  points?: Num
+}
+
+export interface Badge {
+  user: string
+  badge?: string
+  no?: Num
+  since?: string
+  note?: string
+}
+
+/** data/activity.json：每个用户按北京时间日期记录当天得的 Lean 分。 */
+export interface ActivityData {
+  updated?: string
+  users?: Record<string, Record<string, Num>>
+}
+
+export interface DataMap {
+  activity: ActivityData
+  overview: Overview
+  directions: Direction[]
+  tasks: Task[]
+  claims: Record<string, Claim>
+  papers: Paper[]
+  submissions: Submission[]
+  findings: Finding[]
+  lean_queue: LeanQueueItem[]
+  lean: LeanData
+  leaderboard: LeaderboardEntry[]
+  badges: Badge[]
+  lean_credits: LeanCredit[]
+}
+
+export type DataName = keyof DataMap

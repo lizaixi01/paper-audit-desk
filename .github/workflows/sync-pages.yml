@@ -1,0 +1,81 @@
+name: sync-pages
+# 数据发版：desk/lean 机器人推完 main 后，把 main 的 data/、reports/、badges/ 同步到 gh-pages；
+# 定时器每 10 分钟兜底，另可手动触发。这里不运行 Vite —— 前端只在 deploy-web 里构建。
+#
+# GitHub 用 GITHUB_TOKEN 推送的提交不会触发 push 事件，所以不要改成 on.push；
+# 数据同步靠 workflow_run（机器人跑完）+ schedule（定时兜底）。
+on:
+  workflow_run:
+    workflows: [desk, lean]
+    types: [completed]
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+concurrency:
+  group: sync-pages
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # desk/lean 有失败或取消的 run 也传 completed，这里只跟成功的：失败时数据未写完
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: true }
+        # 用 main 的最新工作区取数据；workflow_run 自带的 SHA 可能已被后续机器人提交超越
+
+      - name: sync data to gh-pages
+        run: |
+          set -euo pipefail
+          git config user.name desk-bot
+          git config user.email desk-bot@users.noreply.github.com
+          pages="${RUNNER_TEMP}/gh-pages"
+          for attempt in 1 2 3 4 5; do
+            git worktree remove --force "$pages" 2>/dev/null || true
+            rm -rf "$pages"
+            git fetch -q --depth=1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages 2>/dev/null || true
+            if ! git rev-parse -q --verify refs/remotes/origin/gh-pages >/dev/null; then
+              # gh-pages 由 deploy-web 首次创建；还没创建时什么都不做，等下一次触发
+              echo "gh-pages 尚未创建（等 deploy-web 首次发布），跳过"
+              exit 0
+            fi
+            git worktree add -q --force --detach "$pages" origin/gh-pages
+
+            # 整体替换数据与静态内容目录（含删除 main 上已移除的文件），页面与 assets 原样保留。
+            # 源目录不存在时也把 gh-pages 上的副本删掉，避免已删除的目录继续留在线上。
+            # 这样 prompt/、脚本、desk.py 的更新也不必等 deploy-web；deploy-web 只负责前端构建产物。
+            for dir in data reports badges scripts prompt; do
+              rm -rf "${pages:?}/$dir"
+              if [ -d "$dir" ]; then cp -a "$dir" "$pages/$dir"; fi
+            done
+            for file in join-zh.txt icon.svg; do
+              rm -f "${pages:?}/$file"
+              if [ -f "$file" ]; then cp -a "$file" "$pages/$file"; fi
+            done
+            rm -rf "${pages:?}/tools"
+            if [ -f tools/desk.py ]; then
+              mkdir -p "$pages/tools"
+              cp -a tools/desk.py "$pages/tools/desk.py"
+            fi
+
+            git -C "$pages" add -A
+            if git -C "$pages" diff --cached --quiet; then
+              echo "gh-pages 数据没有变化"
+              exit 0
+            fi
+            git -C "$pages" commit -q -m "sync-pages: data/reports/badges"
+            if git -C "$pages" push -q origin HEAD:gh-pages; then
+              echo "数据已同步到 gh-pages：$(git -C "$pages" rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "gh-pages 推送被拒（可能 deploy-web 同时发布），第 $attempt 次重试"
+            git worktree remove --force "$pages" 2>/dev/null || true
+            sleep $((attempt * 3))
+          done
+          echo "推送 gh-pages 失败：重试 5 次仍被拒绝"
+          exit 1
