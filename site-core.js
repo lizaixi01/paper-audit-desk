@@ -77,7 +77,6 @@
 
   const addURL = () => NEW_ISSUE + '?title=' + encodeURIComponent('add ') + '&body=' + encodeURIComponent('标题里 add 后面写 arXiv 编号（例如 add 2501.01234），这里写一句为什么值得审（可以不写）：\n\n');
   const helpURL = (title, body) => NEW_ISSUE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-  const bountyOf = c => (c || 0) >= 100 ? 3 : (c || 0) >= 50 ? 2 : 1;
 
   const avatar = u => '<img src="https://github.com/' + encodeURIComponent(u) + '.png?size=64" alt="@' + esc(u) + '" title="@' + esc(u) + '" loading="lazy">';
   const rel = iso => '<wa-relative-time date="' + esc(iso) + '"></wa-relative-time>';
@@ -86,7 +85,7 @@
   const DESK = window.DESK = {};
   Object.assign(DESK, {
     $, esc, get, term, tex, toast, copy, avatar, rel, tag, input,
-    bountyOf, addURL, helpURL,
+    addURL, helpURL,
     REPO, NEW_ISSUE,
     ctx: {},
   });
@@ -390,7 +389,6 @@
     if (t) {
       return back + arxiv + '<h3>' + esc(t.title) + '</h3>' +
         '<p class="meta">' + STATUS_TAG(id) + ' ' + esc(t.year || '') + ' ' + esc(t.field || '') + (t.citations ? ' · 引用 ' + t.citations : '') +
-        (bountyOf(t.citations) > 1 ? ' ' + tag('赏金 ×' + bountyOf(t.citations) + '：确认的问题按 ' + bountyOf(t.citations) + ' 倍计分', 'warning') : '') +
         (t.added_by ? ' · @' + esc(t.added_by) + ' 推荐' : '') + '</p>' +
         (t.why ? '<p class="hint">' + esc(t.why) + '</p>' : '') +
         (ctx.subs ? DESK.subsBlock(id) : '<p class="hint">参与者记录在「审计结果」页的同一篇论文里。</p>') +
@@ -427,12 +425,11 @@
     drawerEl.addEventListener('wa-after-hide', afterHidden);
   }
 
-  /* ── 领题 prompt（赏金榜行尾按钮） ─────────────────────── */
-  // 引用数 / 赏金 / 方向：抽屉与 prompt 共用同一段文案
+  /* ── 领题 prompt（待领论文行尾按钮） ─────────────────────── */
+  // 引用数 / 方向：抽屉与 prompt 共用同一段文案
   const claimMeta = t => {
-    const m = bountyOf(t.citations);
     const dir = ((DESK.ctx || {}).dirs || {})[DESK.topicOf(t.id)];
-    return [t.citations == null ? '' : '引用 ' + t.citations, m > 1 ? '赏金 ×' + m : '', dir ? dir.name : '']
+    return [t.citations == null ? '' : '引用 ' + t.citations, dir ? dir.name : '']
       .filter(Boolean).join(' · ');
   };
 

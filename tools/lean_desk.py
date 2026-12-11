@@ -149,9 +149,9 @@ def precheck(kind, groups, user, s):
     if kind == 'formalise':
         pid = groups[0]
         owner = ci.paper_owner(s, pid)
-        if owner and owner.lower() != user.lower() and not needs_human_second(s, pid) and not ci.open_missing(s, pid):
-            return (f'{pid} 已经由 @{owner} 形式化了，一篇论文只归一个人（例外：审计台 AI 写不出第二版时可以独立再写一份；'
-                    f'@{owner} 漏掉的结论在 AI 指出 {ci.COVER_DAYS} 天后还没补，别人可以形式化那几条）')
+        if owner and owner.lower() != user.lower() and not ci.open_missing(s, pid):
+            return (f'{pid} 已经由 @{owner} 形式化了，一篇论文只归一个人（例外：@{owner} 漏掉的结论在 AI 指出 '
+                    f'{ci.COVER_DAYS} 天后还没补，别人可以形式化那几条）')
         lease = ci.load('claims.json', {}).get(pid) or {}
         if not owner and lease.get('status') == 'claimed' and lease.get('user', '').lower() != user.lower():
             return f'{pid} 已经被 @{lease["user"]} 领取了，请换一篇'
@@ -170,6 +170,7 @@ def precheck(kind, groups, user, s):
         if until and user.lower() != c['user'].lower() and until > ci.now():
             return f'{ids[0]} 刚冻结，{until[:10]} 之前只有形式化者 @{c["user"]} 能交证明或证伪'
     if kind == 'equiv':
+        return '等价证明由审计台 AI 做（证伪后它会盲写第二版并证明等价，证不出会换模型重试），参与者不用交 equiv'
         d = s['claims'][ids[1]]
         if c['form'] == d['form']:
             return '两条命题来自同一份形式化，不算独立'
@@ -350,30 +351,10 @@ def clear_skip_flag(paper):
 
 
 def review():
-    it = ci.issue()
-    kind, groups = parse_title(it['title'])
-    s = state()
-    fid = f'A{groups[0]}'
-    form = s['forms'].get(fid)
-    if not form:
-        return reply(f'没有形式化 {fid}', 'rejected', errors=[f'没有形式化 {fid}'])
-    if form['user'].lower() == it['user'].lower():
-        return reply('不能审核自己的形式化', 'rejected', errors=['不能审核自己的形式化'])
-    try:
-        d = json.loads(ci.submission_text(it['body'], it['user']))
-        verdicts = d['claims']
-        assert isinstance(verdicts, dict)
-    except Exception:  # noqa: BLE001
-        return reply('正文要有 ```json 代码块：{"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "readback": "你自己从 Lean 读回的白话", "note": "..."}}}',
-                     'rejected', errors=['正文没有能读的审核 JSON'])
-    lines, touched, result = review_claims(s, fid, verdicts, it['user'], it['number'])
-    if not touched:
-        return reply('没有记录任何审核：\n' + '\n'.join(lines), 'rejected', errors=lines, claims=result)
-    ci.save(STATE, s)
-    sync(s)
-    reply(f'审核已记录（{touched} 条）：\n' + '\n'.join(lines) +
-          '\n\nfrozen = 已冻结，任何人都可以交 `prove` 或 `refute`；disputed = 有人指出问题，形式化者可以改好后重新 `formalise`。',
-          'ok', id=fid, claims=result)
+    """人工审核已取消：审核全部由审计台 AI 做（review_claims 由 apply_ai 调用）。"""
+    reply('审核由审计台 AI 做，参与者不用审核。觉得 AI 判错了，形式化者可以 `appeal A<n>.claim_k` 申请复审一次；'
+          '觉得某条冻结的命题写错了，可以开 `misformal A<n>.claim_k`。', 'rejected', errors=['审核由审计台 AI 做'],
+          next='不用审核：领一篇论文形式化，或处理 python3 desk.py mine --json 里的待办')
 
 
 def review_claims(s, fid, verdicts, user, issue):
@@ -470,8 +451,7 @@ def add_ai_equiv(s, c, sid, e, write, last):
                       f'（内核核对）。这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。'))
     elif last:
         notes.append((c['result']['issue'], f'审计台 AI 换了模型、每次从头开始又试了几轮，还是没证出 `{c["id"]}` 和第二版 `{b}` 等价。'
-                      f'这条停在「未确认」，不进问题页。可能是某一版读错了原文：任何人都可以交 `equiv {c["id"]} {b}`，'
-                      f'或用 `misformal` 指出哪一版写错了。'))
+                      f'这条停在「未确认」，不进问题页，也不计分。多半是某一版读错了原文；觉得是原来的形式化写错了，可以开 `misformal {c["id"]}`。'))
     elif not c.get('ai_equiv'):
         notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`（已编译），'
                       f'这次没证出两版等价；之后几轮巡检会换模型、从头再试。'))
@@ -531,8 +511,8 @@ def apply_ai(s, v, write=False):
         if not v.get('ok'):
             info['errors'] = (v.get('errors') or [])[:5]
             if info['tries'] >= 3:
-                notes.append((c['result']['issue'], f'审计台 AI 试了 3 轮也没写出 `{c["id"]}` 的第二版。欢迎有人不看原来的 Lean、'
-                              f'独立形式化这条结论后交 `equiv`（第二版的分归你）。'))
+                notes.append((c['result']['issue'], f'审计台 AI 试了 3 轮也没写出 `{c["id"]}` 的第二版。'
+                              f'这条停在「未确认」，不进问题页，也不计分。'))
             return notes
         if lean_check.guard(v['source']):
             return notes
@@ -810,7 +790,7 @@ def findings(s, old):
     return new + [f for f in old if f.get('source') != 'desk' and f['paper'] not in best]
 
 
-def credits(s, mult=lambda paper: 1):
+def credits(s):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。审计台 AI（desk-ai）不计分。"""
     P = ci.LEAN_POINTS
     rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
@@ -837,20 +817,6 @@ def credits(s, mult=lambda paper: 1):
         pts = round(P['formalise'] * frac)
         if pts:
             rows.append(dict(user=f['user'], kind='formalise', paper=paper, ref=f['id'], points=pts, coverage=round(frac, 3)))
-    # 人工审核只在真的起作用时计分：它是冻结这条命题的那份审核，或者它判 problem、这条后来确实作废了。按 review issue 计一次
-    paid, void = {}, set()
-    for c in claims:
-        if c['status'] == 'retired':
-            void |= {(r['user'], r['issue']) for r in c['reviews'] if r['verdict'] == 'ok'}
-    for c in claims:
-        rs = c['reviews']
-        if rs and rs[0]['verdict'] == 'ok' and c['status'] not in ('retired', 'disputed', 'pending') and not c.get('override'):
-            paid.setdefault((rs[0]['user'], rs[0]['issue']), c['paper'])
-        if c['status'] == 'retired':
-            for r in rs:
-                if r['verdict'] == 'problem':
-                    paid.setdefault((r['user'], r['issue']), c['paper'])
-    rows += [dict(user=u, kind='review', paper=p, ref=f'#{i}', points=P['review']) for (u, i), p in paid.items() if not ai(u) and (u, i) not in void]
     best = {}   # 确认的问题：同一条命题里一个人做了几个角色就加起来；每人每篇论文只取分最高的一条
     for c in claims:
         if c['status'] == 'retired':
@@ -860,24 +826,15 @@ def credits(s, mult=lambda paper: 1):
             continue
         if c['status'] == 'proved':
             rows.append(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], points=P['prove']))
-        for e in c.get('equiv', []):
-            if e['other'] > c['id'] and not ai(e['user']):   # 每对只算一次
-                rows.append(dict(user=e['user'], kind='equiv', paper=c['paper'], ref=f'#{e["issue"]}', points=P['equiv']))
         if not confirmed(c, s):
             continue
-        m, minor = mult(c['paper']), c.get('severity', '实质性') != '实质性'
-        tail = '_misprint' if minor else ''
-        seconds = sorted((e for e in c.get('equiv', []) if (d := s['claims'].get(e['other'])) and d['status'] != 'retired'
-                          and d['user'].lower() != c['user'].lower()), key=lambda e: e['issue'])
-        d = s['claims'][seconds[0]['other']]
-        roles = [(c['result']['user'], 'refute'), (c['user'], 'found'),
-                 # 第二版是 AI 盲写的：第二版的分给证出等价的人；是人写的：给第二版作者
-                 (seconds[0]['user'] if ai(d['user']) else d['user'], 'second')]
+        tail = '_misprint' if c.get('severity', '实质性') != '实质性' else ''
+        roles = [(c['result']['user'], 'refute'), (c['user'], 'found')]
         got = {}
         for user, kind in roles:
             if not ai(user):
-                got.setdefault(user.lower(), []).append(dict(user=user, kind=kind + tail, paper=c['paper'], ref=c['id'], mult=m,
-                                                             points=P[kind + tail] * m))
+                got.setdefault(user.lower(), []).append(dict(user=user, kind=kind + tail, paper=c['paper'], ref=c['id'],
+                                                             points=P[kind + tail]))
         for u, mine in got.items():
             key = (u, c['paper'])
             if key not in best or sum(r['points'] for r in mine) > sum(r['points'] for r in best[key]):
@@ -887,8 +844,7 @@ def credits(s, mult=lambda paper: 1):
 
 def sync(s):
     """把 desk 来源的 Lean 分写进 data/lean_credits.json，重算贡献榜。"""
-    cites = {t['id']: t.get('citations') for t in ci.load('tasks.json', []) + ci.load('papers.json', [])}
-    rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.bounty(cites.get(p)))]
+    rows = [dict(r, source='desk') for r in credits(s)]
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
     ci.save('findings.json', findings(s, ci.load('findings.json', [])))

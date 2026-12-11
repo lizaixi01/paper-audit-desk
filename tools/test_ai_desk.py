@@ -161,7 +161,7 @@ class OneShot(base.FlowBase):
         self.assertIn('实际是 16', f[0]['text'])
         self.assertTrue(f[0]['checks']['python'])
         # 一个人拿到形式化、证伪、形式化者三份；AI 写的第二版和等价不给任何人
-        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 1))
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
         self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'found_misprint', 1), ('alice', 'refute_misprint', 2)])
 
     def test_open_report_pauses_publication(self):
@@ -213,14 +213,14 @@ class OneShot(base.FlowBase):
             res, notes = self.sweep(Model(), check_sol=no)
             self.assertEqual([r.get('existing') for r in res['results']], [True])
         self.assertEqual(self.claim('A10.claim_2')['ai_equiv']['tries'], 3)
-        self.assertTrue(any('equiv A10.claim_2 A10s2.claim_1' in n['text'] for n in notes))
+        self.assertTrue(any('未确认' in n['text'] for n in notes))
         res, _ = self.sweep(Model(), check_sol=no)
         self.assertEqual(res['results'], [])                     # 第 5 轮不再试
-        # bob 证出等价：拿第二版的分
-        self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 40)
-        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
-        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 1))
-        self.assertIn(('bob', 'second', 10), got)
+        # 等价只由审计台 AI 做：人交 equiv 会被退回，这条仍未确认，也不计分
+        self.assertIn('由审计台 AI 做', self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 40))
+        self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+        got = sorted((r['user'], r['kind']) for r in lean_desk.credits(lean_desk.state()))
+        self.assertEqual(got, [('alice', 'formalise')])
 
     def test_failed_second_version_retries_then_gives_up(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)

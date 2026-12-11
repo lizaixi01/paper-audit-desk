@@ -98,12 +98,6 @@ class Submit(unittest.TestCase):
             title, body = self.run_main('refute', 'A12.claim_3', proof)
             self.assertEqual(title, 'refute A12.claim_3')
             self.assertIn('```lean\nimport Mathlib', body.read_text(encoding='utf-8'))
-            title, _ = self.run_main('equiv', 'A12.claim_3', 'A15.claim_1', proof)
-            self.assertEqual(title, 'equiv A12.claim_3 A15.claim_1')
-            rv = self.file('r.json', '{"claims": {"claim_1": {"verdict": "problem", "note": "漏了 n ≥ 3"}}}')
-            title, body = self.run_main('review', 'A12', rv)
-            self.assertEqual(title, 'review A12')
-            self.assertTrue(body.read_text(encoding='utf-8').startswith('```json\n{"claims"'))
             title, body = self.run_main('misformal', 'A12.claim_3', '形式化漏了 n ≥ 3 的前提')
             self.assertEqual((title, body.read_text(encoding='utf-8')), ('misformal A12.claim_3', '形式化漏了 n ≥ 3 的前提'))
 
@@ -164,10 +158,8 @@ class Todo(unittest.TestCase):
         with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
             desk.todo(['--severity', '实质性'], user='me')
         r = json.loads(buf.getvalue())
-        self.assertEqual([(x['claim'], x['second']) for x in r['equiv']], [('A1.claim_2', 'A1s2.claim_1')])
-        self.assertEqual([x['claim'] for x in r['rewrite']], ['A1.claim_5'])
+        self.assertNotIn('equiv', r)                     # 等价、第二版、审核都由审计台 AI 做
         self.assertEqual([x['claim'] for x in r['frozen']], ['A1.claim_1'])
-        self.assertEqual([x['form'] for x in r['review']], ['A4'])
         self.assertEqual([x['label'] for x in r['leads']], ['Theorem 3'])
         buf = io.StringIO()
         with mock.patch.object(desk, 'get', lambda name: data[name]), redirect_stdout(buf):

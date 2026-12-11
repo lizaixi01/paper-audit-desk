@@ -202,14 +202,9 @@ def free(claims, user='', flagged=False, lean=None):
         return (flagged or not t.get('skip_reports')) and (
             not c or (c['status'] == 'check' and user not in c.get('auditors', [])) or (c['status'] == 'done' and c.get('leads')))
     rows = [t for t in get('tasks.json') if ok(t)]
-    # 线索优先，再交叉复核，其余按引用数从高到低（知名论文有赏金）
+    # 线索优先，再交叉复核，其余按引用数从高到低（先审知名论文）
     return sorted(rows, key=lambda t: (bool(t.get('skip_reports')), lead_rank(claims.get(t['id'])),
                                        claims.get(t['id'], {}).get('status') != 'check', -(t.get('citations') or 0)))
-
-
-def bounty(t):
-    cites = t.get('citations') or 0
-    return 3 if cites >= 100 else 2 if cites >= 50 else 1
 
 
 def tasks(argv):
@@ -221,43 +216,24 @@ def tasks(argv):
     if JSON:
         return out(dict(status='ok', total=len(rows), next='python3 desk.py claim <id> --wait --json',
                         tasks=[dict(id=t['id'], title=t.get('title'), field=t.get('field'), topic=t.get('topic'),
-                                    citations=t.get('citations') or 0, bounty=bounty(t),
+                                    citations=t.get('citations') or 0,
                                     leads=len((claims.get(t['id']) or {}).get('leads') or []),
                                     skipped_before=bool(t.get('skip_reports'))) for t in rows[:limit]]))
     print(f'可领取 {len(rows)} 篇（标「线索」的有历史线索要覆盖、「复核」的是交叉复核，优先做）：')
     for t in rows[:limit]:
         c = claims.get(t['id'])
         tag = '跳过' if t.get('skip_reports') else '线索' if (c or {}).get('leads') else '复核' if c else '    '
-        b = f'赏金×{bounty(t)}' if bounty(t) > 1 else ''
-        print(f"{t['id']:15} {tag} {b:6} 引用{t.get('citations') or 0:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
+        print(f"{t['id']:15} {tag} 引用{t.get('citations') or 0:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
 
 
 def todo(argv, user=None):
-    """现在别人能接手的 Lean 任务，越靠前离「Lean 确认」越近：
-    ① 已证伪、审计台 AI 写了第二版但没证出等价的（列出这一对，谁都可以证）；AI 写不出第二版的（不看原形式化、独立再写一份）；
-    ② 已冻结、过了保留期（或是你自己的）、等证明或证伪的命题；③ 审计台 AI 3 轮都没审成的形式化（人工审核）；
-    ④ 还没人形式化的历史线索。"""
+    """不领新论文时能做的 Lean 任务（审核、第二版、等价都由审计台 AI 做，这里没有）：
+    ① 已冻结、过了保留期（或是你自己的）、等证明或证伪的命题；② 还没人形式化的历史线索；③ 别人漏掉、过期没补的结论。"""
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     sev = argv[argv.index('--severity') + 1] if '--severity' in argv else ''
     user = (me() if user is None else user).lower()
     lean = get('lean.json')
     claims, forms = lean.get('claims', {}), lean.get('forms', {})
-
-    def second_done(c):
-        return any((claims.get(e['other']) or {}).get('status') not in (None, 'retired')
-                   and claims[e['other']].get('user', '').lower() != c.get('user', '').lower() for e in c.get('equiv', []))
-
-    ai_second = {f['second_of']: f['id'] for f in forms.values() if f.get('second_of')}
-    equiv, rewrite = [], []
-    for c in sorted(claims.values(), key=lambda c: c['id']):
-        if c.get('status') != 'refuted' or second_done(c):
-            continue
-        if c['id'] in ai_second:
-            equiv.append(dict(claim=c['id'], second=f'{ai_second[c["id"]]}.claim_1', paper=c['paper'], label=c.get('label'),
-                              next=f'python3 desk.py equiv {c["id"]} {ai_second[c["id"]]}.claim_1 proof.lean --wait --json'))
-        elif (c.get('ai_second') or {}).get('tries', 0) >= 3 and c.get('user', '').lower() != user:
-            rewrite.append(dict(claim=c['id'], paper=c['paper'], label=c.get('label'),
-                                next=f'不看 {c["id"]} 的 Lean，python3 desk.py formalise {c["paper"]} … 独立写这一条，再 equiv'))
     frozen = []
     for c in sorted(claims.values(), key=lambda c: c['id']):
         if c.get('status') == 'frozen':
@@ -265,15 +241,8 @@ def todo(argv, user=None):
             if can:
                 frozen.append(dict(claim=c['id'], paper=c['paper'], label=c.get('label'), mine=c.get('user', '').lower() == user,
                                    next=f'python3 desk.py prove|refute {c["id"]} proof.lean --wait --json'))
-    pending = {}
-    for c in claims.values():
-        f = forms.get(c.get('form')) or {}
-        if c.get('status') == 'pending' and c.get('user', '').lower() != user and (f.get('ai_review') or {}).get('tries', 0) >= 3:
-            pending.setdefault(c['form'], []).append(c)
-    review = [dict(form=fid, paper=cs[0]['paper'], claims=len(cs), user=cs[0].get('user'),
-                   next=f'python3 desk.py review {fid} review.json --wait --json') for fid, cs in sorted(pending.items())]
     gaps = [dict(paper=pid, missing=miss, owner=owner(lean, pid),
-                 next=f'不看已有的形式化也行：python3 desk.py formalise {pid} … 只写这几条，按补上的条数拿形式化分')
+                 next=f'python3 desk.py formalise {pid} … 只写这几条，按补上的条数拿形式化分')
             for pid in sorted({f.get('paper') for f in forms.values() if f.get('paper')}) if (miss := open_missing(lean, pid))
             and (owner(lean, pid) or '').lower() != user]
     leads = [dict(paper=x['paper'], severity=x.get('severity'), label=x.get('label'),
@@ -281,24 +250,14 @@ def todo(argv, user=None):
              for x in get('lean_queue.json') if (x.get('lean') or {}).get('status') == 'queued' and (not sev or x.get('severity') == sev)
              and not owner(lean, x['paper'])]
     if JSON:
-        return out(dict(status='ok', equiv=equiv[:limit], rewrite=rewrite[:limit], frozen=frozen[:limit], review=review[:limit],
-                        leads=leads[:limit], gaps=gaps[:limit]))
-    print(f'① 已证伪、等等价证明 {len(equiv)} 条（审计台 AI 写了第二版、没证出等价；谁都可以做，做完是 Lean 确认，你拿 10 分 × 赏金）：')
-    for x in equiv[:limit]:
-        print(f"{x['claim']:16} {x['paper']:12} equiv {x['claim']} {x['second']}  {str(x['label'] or '')[:40]}")
-    print(f'\n   AI 写不出第二版、等人独立再写 {len(rewrite)} 条（不看原形式化，formalise 这篇论文写这一条，再 equiv）：')
-    for x in rewrite[:limit]:
-        print(f"{x['claim']:16} {x['paper']:12} {str(x['label'] or '')[:60]}")
-    print(f'\n② 已冻结、你现在能证明或证伪的 {len(frozen)} 条（别人的命题冻结 7 天后才开放；最先通过的算数；证伪被确认 20 分 × 赏金，证明 3 分）：')
+        return out(dict(status='ok', frozen=frozen[:limit], leads=leads[:limit], gaps=gaps[:limit]))
+    print(f'① 已冻结、你现在能证明或证伪的 {len(frozen)} 条（别人的命题冻结 7 天后才开放；最先通过的算数；证伪被确认 20 分，证明 3 分）：')
     for x in frozen[:limit]:
         print(f"{x['claim']:16} {x['paper']:12} {'（你的）' if x['mine'] else ''}{str(x['label'] or '')[:64]}")
-    print(f'\n③ 审计台 AI 没审成、等人工审核的形式化 {len(review)} 份（python3 desk.py review A<n> review.json，八项清单全勾、写了 readback 才算 ok）：')
-    for x in review[:limit]:
-        print(f"{x['form']:16} {x['paper']:12} {x['claims']} 条待审 · @{x['user']}")
-    print(f'\n④ 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')
+    print(f'\n② 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')
     for x in leads[:limit]:
         print(f"{x['paper']:12} {x['severity'] or '':4} {str(x['label'] or '')[:70]}")
-    print(f'\n⑤ 别人漏掉、过期没补的结论 {len(gaps)} 篇（formalise 这篇论文、只写这几条，按补上的条数拿形式化分）：')
+    print(f'\n③ 别人漏掉、过期没补的结论 {len(gaps)} 篇（formalise 这篇论文、只写这几条，按补上的条数拿形式化分）：')
     for x in gaps[:limit]:
         print(f"{x['paper']:12} @{x['owner']} 缺：{'、'.join(x['missing'][:8])}")
     print('\n做法：python3 desk.py prompt tasks（给 AI 助手的说明）')
@@ -693,16 +652,13 @@ def main():
             body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
             submit(f'formalise {pid}', body, [(f'{fname(pid)}.json', meta), (f'{fname(pid)}.lean', lean)], wait, 'ai-review',
                    max(timeout, 5400))
-    elif a[0] == 'review':
-        need(len(a) == 3 and FORM.match(a[1]), 'review A<n> <review.json>')
-        text = Path(a[2]).read_text(encoding='utf-8')
-        if not isinstance(json.loads(text).get('claims'), dict):
-            sys.exit('review.json 要是 {"claims": {"claim_1": {"verdict": "ok", "checklist": {...}, "readback": "你自己从 Lean 读回的白话", "note": "..."}}}')
-        submit(f'review {a[1]}', f'```json\n{text.strip()}\n```\n', [(f'{a[1]}-review.json', text)], wait)
-    elif a[0] in ('prove', 'refute', 'equiv'):
+    elif a[0] in ('review', 'equiv'):
+        msg = '审核、第二版和等价证明都由审计台 AI 做，参与者不用交。要做的事见 python3 desk.py mine --json 和 todo --json。'
+        print(json.dumps(dict(status='rejected', errors=[msg], next='python3 desk.py mine --json'), ensure_ascii=False) if JSON else msg)
+        sys.exit(1)
+    elif a[0] in ('prove', 'refute'):
         ids = a[1:-1]
-        need(len(ids) == (2 if a[0] == 'equiv' else 1) and all(CLAIM.match(i) for i in ids) and Path(a[-1]).is_file(),
-             a[0] + (' A<n>.claim_k A<m>.claim_j' if a[0] == 'equiv' else ' A<n>.claim_k') + ' <proof.lean>')
+        need(len(ids) == 1 and all(CLAIM.match(i) for i in ids) and Path(a[-1]).is_file(), a[0] + ' A<n>.claim_k <proof.lean>')
         lean = Path(a[-1]).read_text(encoding='utf-8')
         if not re.search(r'(?m)^\s*theorem\s+solution\b', lean):
             sys.exit('Lean 文件里要有 theorem solution : <目标> := …（目标见 docs/LEAN_PROCESS.md「第三段」）')

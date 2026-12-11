@@ -33,15 +33,12 @@ RECOMMEND_POINTS = 5
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
     formalise=5,        # 每人每篇论文一次：自己的形式化里至少一条命题被冻结；按覆盖率给（写了或在 skipped 说明了原因的结论占论文全部结论的比例）
-    review=2,           # 人工审核真的起了作用：它冻结了这条命题，或判 problem 的命题后来作废了（审计台 AI 已自动审核，人工审核可选）
-    equiv=2,            # 证明两份独立形式化的一对命题等价
     prove=3,            # 一条冻结命题被 Lean 证明成立
-    # 确认一个问题（冻结 + Lean 证伪 + 独立第二版等价）共 35 分 × 赏金，一个人做了几个角色就拿几份：
+    # 确认一个问题（冻结 + Lean 证伪 + 审计台 AI 盲写的第二版证明等价）共 25 分，一个人做了两个角色就拿两份。
+    # 审核、第二版、等价都由审计台 AI 做，不计分；没有赏金倍数
     refute=20,          # 证伪者
-    second=10,          # 独立第二版：人写的给作者；审计台 AI 盲写的给证出等价的人
     found=5,            # 被证伪那版的形式化者：照印刷版写，问题才找得出来
-    refute_misprint=2,  # 维护者判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
-    second_misprint=1,
+    refute_misprint=2,  # 自动关卡判为笔误（论文本意成立，只是写错了符号、下标、常数）：十分之一
     found_misprint=1,
     correct=5,          # misformal 报告被采纳（命题作废）
 )
