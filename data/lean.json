@@ -6061,8 +6061,17 @@
    "label": "Theorem 2",
    "original": "If $T$ is a tree of order $n$ and $\\alpha\\in[0,1]$, then $\\rho(A_{\\alpha}(T))\\leq\\frac{\\alpha n+\\sqrt{\\alpha^{2}n^{2}+4(n-1)(1-2\\alpha)}}{2}$. Equality holds if and only if $T$ is the star $K_{1,n-1}$.",
    "plain": "对阶数 n ≥ 2 的树 T 与 α ∈ [0, 1]，给出 ρ(A_α(T)) 上界及取等充要条件为 T 同构于星图 K_{1, n-1}（n ≥ 2 排除 1 顶点退化图，此时证明中所用最大度为 n-1=0 与上界 RHS=α 不符）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "problem",
+     "note": "第2页 Theorem 2，第9页证明；Lean 第114—119行。根式、除以2、闭区间参数和星图同构取等条件均对应印刷式。差异是额外加入2≤n：印刷定理未排除单点树，也无先行的n≥2总约定。单点树在α>0时谱半径为0而右端为α，且它是K_{1,0}，所以原印刷的取等充要条件出错；不能通过增加阶数假设修正后给ok。plain明确解释排除单点，但该解释不是印刷假设。有效范围内根号项非负，有限非空矩阵的谱半径定义无空集上确界问题；前提可由两点树满足。",
+     "readback": "任取至少两个顶点的有限简单树和零到一之间的实参数，其加权度邻接矩阵谱半径不超过二分之一乘以参数乘阶数加指定根式；等号恰在该树同构于以零号点为中心的星图时成立。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6075,8 +6084,17 @@
    "label": "Theorem 3",
    "original": "If $G$ is a connected graph of order $n$ and $\\alpha\\in[0,1]$, then $\\rho(A_{\\alpha}(G))\\geq\\rho(A_{\\alpha}(P_{n}))$. Equality holds if and only if $G=P_{n}$.",
    "plain": "对阶数 n ≥ 1 的连通图 G 与 α ∈ [0, 1]，ρ(A_α(G)) ≥ ρ(A_α(P_n))，且取等当且仅当 G 与路图 P_n 同构。忠实保留 α=1 闭区间端点（不擅自改成 α<1）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第3页 Theorem 3；证明见第11—12页；Lean 第122—127行。Connected已要求有顶点，1≤n不额外缩限。路径为pathGraph n，印刷G=Pn按无标号图理解为同构；谱半径为复特征根模的上确界，在非空实对称有限矩阵上有定义。下界方向、取等双向以及α=1均保留。特别是n≥3时Cn在α=1与Pn的最大度同为2却不与Pn同构，因此印刷取等断言本身有反例，但Lean没有擅自修正它，忠实性仍为ok。路径实例满足前提。独立读回后核对plain一致。",
+     "readback": "任取非空有限连通简单图及闭区间零到一内的参数，同阶路径的加权矩阵谱半径不大于该图的谱半径；二者相等当且仅当该图与路径同构。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6089,8 +6107,17 @@
    "label": "Theorem 5",
    "original": "The characteristic polynomial $\\phi(\\lambda)$ of $A_{\\alpha}(B_{k})$ satisfies $\\phi(\\lambda)=P_{k}(\\lambda)\\prod_{j=1}^{k-1}P_{j}(\\lambda)^{n_{j}-n_{j+1}}$.",
    "plain": "对 k ≥ 2 层的广义 Bethe 树 B_k 与 α ∈ [0, 1]，A_α(B_k) 的特征多项式等于 P_k * ∏_{j=1}^{k-1} P_j^{n_j - n_{j+1}}；B_k 通过根距分层与同层等度刻画，levelCount 为各层顶点数 n_j。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第3页广义Bethe树及层编号约定，第4页 Definition 4，第5页 Theorem 5 式(3)；Lean 第47—67、130—136行。根距k−1−j对应印刷n_{j+1}、d_{j+1}，m j对应n_{j+1}/n_{j+2}；递推的j+2项使用d_{j+2}、m_{j+1}，索引正确。range(k−1)使乘积准确覆盖印刷1至k−1。k≥2符合该节d1=1、nk=1及非平凡叶层设定；根和树连通性保证非空。各实际使用层数为正且递减，分母不为零、自然数减法不截掉负指数；polyP越界默认值未被使用。两层星图可满足假设。α范围继承全文约定，包含1。独立读回后plain核对一致。",
+     "readback": "对具有至少两层、各等根距层顶点等度的有根树，参数在零一闭区间时，加权矩阵的特征多项式等于第k个递推多项式乘以第一个至第k减一个多项式的幂积，幂指数是从叶端数的相邻两层点数之差，递推系数取相邻层点数之比。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6103,8 +6130,17 @@
    "label": "Lemma 7",
    "original": "Let $B_{k}$ be a generalized Bethe tree, and $\\alpha\\in[0,1)$. If the matrices $T_{1},\\ldots,T_{k}$ are defined as in Definition 6, then $|\\lambda I-T_{j}|=P_{j}(\\lambda)$ for any $j\\in[k]$.",
    "plain": "对广义 Bethe 树 B_k 与 α ∈ [0, 1)，对称三对角主子阵 T_j 的特征多项式等于递推多项式 P_j。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第3页式(1)(2)，第4页 Definition 4，第6页 Definition 6、Lemma 7；Lean 第47—84、139—143行。Fin k再加一恰覆盖1≤j≤k。对角线首项αd1=α；一般副对角为(1−α)√(d_{s+1}−1)，末项为(1−α)√dk，与印刷矩阵相同。charpoly采用det(XI−T)，对应印刷行列式，不是det(T−XI)。两层星图满足前提；有根等层度树保证实际层分母正、内层度至少2及根度至少1，所以除零、负数开方和越界默认值不参与。0≤α<1未扩大或缩小。独立读回后核对plain一致。",
+     "readback": "在至少两层的广义有根等层度树上，参数非负且小于一时，按叶端到根排列的对称三对角矩阵的每个一阶至k阶左上主块，其特征多项式都等于由层度和相邻层点数比定义的同阶递推多项式。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6117,8 +6153,17 @@
    "label": "Theorem 8",
    "original": "Let $B_{k}$ be a generalized Bethe tree, and $\\alpha\\in[0,1)$. Then (1)-(2) the spectrum of $A_{\\alpha}(B_{k})$ is the multiset union of $\\mathrm{Spec}(T_j)$ with multiplicities $n_j - n_{j+1}$ ($1\\le j\\le k-1$) and $1$ ($j=k$); (3) the largest eigenvalue of $T_k$ is the largest eigenvalue of $A_{\\alpha}(B_{k})$.",
    "plain": "对广义 Bethe 树 B_k 与 α ∈ [0, 1)，特征值多重集用特征多项式实根多重集 charpoly.roots 表达，(1)(2) 合写为带重数的多重集和等式，(3) 为最大实特征值相等。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "problem",
+     "note": "第7页 Theorem 8 的(1)式(5)、(2)、(3)，矩阵定义见第6页；Lean 第146—154行。Lean忠实表达按n_j−n_{j+1}重复的谱和以及最大特征值相等，实对称矩阵使charpoly.roots确为完整实谱，层数差不发生负数截断，最大根集合非空有界。但印刷(1)明确写multiset union Spec(T1)∪⋯∪Spec(Tk)，没有这些重复系数；Lean只给加权恒等式，未保留这个照印刷的无权多重集断言。该印刷(1)与(2)不能按字面同时成立：取两点树k=2、α=0，n1=n2=1，Lean给T2的谱{−1,1}，印刷(1)另含T1的0。前提完全可满足，差异不是junk值。plain提出将(1)(2)合成加权式，属于消解印刷不一致；按本次as_printed要求判problem。",
+     "readback": "对非空且至少两层的广义Bethe树与小于一的非负参数，加权矩阵特征多项式的实根多重集，是完整三对角矩阵的根多重集加上各较小左上主块的根多重集按相邻层点数差重复后的和；完整三对角矩阵与原矩阵的最大实特征值相等。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6131,8 +6176,17 @@
    "label": "Corollary 9",
    "original": "Let $\\alpha\\in[0,1)$ and $\\beta=1-\\alpha$. For Bethe tree $B(d,k)$: (1)-(2) the spectrum of $A_{\\alpha}(B(d,k))$ is the multiset union of $\\mathrm{Spec}(T_j)$ with multiplicities $d^{k-j-1}(d-1)$ ($1\\le j\\le k-1$) and $1$ ($j=k$); (3) the largest eigenvalue of $T_k$ is the largest eigenvalue of $A_{\\alpha}(B(d,k))$.",
    "plain": "对 Bethe 树 B(d, k)（d ≥ 1, k ≥ 2）与 α ∈ [0, 1)，给出对称三对角矩阵 T_j 的特征值多重集分解与最大特征值等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "problem",
+     "note": "第7—8页 Corollary 9，尤其第8页(1)—(3)；Lean 第87—104、157—164行。Bethe树层度定义及三对角线α、α(d+1)、αd和副对角(1−α)√d均对应；零起始j的权d^(k−2−j)(d−1)正确换算印刷d^(k−j−1)(d−1)。实际求和k−2−j≥0，d≥1、k≥2、root保证平方根及谱的定义正常，前提可由B(1,2)满足。差异在印刷(1)仍是无权multiset union Spec(T1)∪⋯∪Spec(Tk)，Lean只保留按(2)加权的版本，未保留(1)字面断言。B(1,2)、α=0时权d−1=0，Lean谱只有{−1,1}，印刷(1)另含0。plain的合写解释不能替代保留印刷的不一致；(3)最大根等式本身一致。",
+     "readback": "若有根树恰有至少两层，根度为正整数d，中间各层度为d加一，最外层度为一，则对零到一左闭右开的参数，原加权矩阵的实根多重集分解为完整特制三对角矩阵的根和各j阶主块根的带权和，后者权为d的k减j减一次方乘d减一；最大实特征值也与完整主块相同。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6145,8 +6199,17 @@
    "label": "Proposition 10",
    "original": "Let $\\alpha\\in[0,1)$, $G$ be a graph, $u,v,w\\in V(G)$ with $\\{u,v\\}\\in E(G)$, $\\{u,w\\}\\notin E(G)$, and $H$ obtained by deleting $\\{u,v\\}$ and adding $\\{u,w\\}$. If $\\mathbf{x}$ is a unit eigenvector to $\\lambda(A_\\alpha)$ with $x_u>0$ and $\\langle A_\\alpha(H)\\mathbf{x},\\mathbf{x}\\rangle\\geq\\langle A_\\alpha\\mathbf{x},\\mathbf{x}\\rangle$, then $\\lambda(A_\\alpha(H))>\\lambda(A_\\alpha)$.",
    "plain": "加边删边（简单图中需 u ≠ w）后若在 λ(A_α) 的单位特征向量 x（x_u > 0）处瑞利商不减，则最大特征值严格增大。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "problem",
+     "note": "第9页 Proposition 10；Lean 第42—44、167—175行。单位范数、最大实特征值λ、xu>0、二次型不降及结论严格增加均对应；实内积对称使dotProduct的次序无差异。swapEdge对称化删除uv并添加uw，有限非空实对称矩阵的最大根不存在空集问题。差异是Lean额外假设u≠w，印刷只列uv为边、uw不为边；在简单图中¬Adj u u成立，不能从这两个已印刷的邻接条件推出u≠w。添加一条边的通常非自环理解可以解释作者意图，却不是本次允许补上的明文条件。plain明确补此条件，仍须按as_printed记录为problem。完整Lean前提可满足：G取路径v−u−z−w，α=0，其正单位主特征向量有xw=xv，删uv加uw使二次型相等，满足所列前提。",
+     "readback": "对非空简单图，删去边uv并加入不同端点间原不存在的边uw；参数非负小于一。若原矩阵最大实特征值的某个欧氏单位特征向量在u处为正，且新矩阵在该向量处的二次型不减，则新矩阵最大实特征值严格超过原值。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6159,8 +6222,17 @@
    "label": "Proposition 11",
    "original": "If $G$ is a graph with maximal degree $\\Delta$ and $\\alpha\\in[0,1]$, then $\\rho(A(G))\\leq\\rho(A_{\\alpha}(G))\\leq\\Delta$. If $\\rho(A_{\\alpha}(G))=\\Delta$, then either $\\alpha=1$, or $G$ is regular.",
    "plain": "对非空有限图 G（1 ≤ n）与 α ∈ [0, 1]，ρ(A(G)) ≤ ρ(A_α(G)) ≤ Δ，且等号成立蕴含 α = 1 或 G 正则（IsRegularOfDegree Δ）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第10页 Proposition 11 式(6)；Lean 第178—184行。两侧非严格界及达到Δ只推出α=1或正则的单向条件逐字保留，没有补连通性。非空图上正则等价于IsRegularOfDegree maxDegree；非空有限矩阵的复根模上确界正常，1≤n也避免空图最大度约定。前提可由单点图满足。原印刷在非连通情形有错误：K2并一个孤点、α=0时谱半径等于Δ=1但图不正则；Lean保留这一错误，故忠实性ok，不因它错误就增加连通性。独立读回后plain与Lean一致。",
+     "readback": "对任意非空有限简单图及零一闭区间参数，邻接矩阵谱半径不超过加权度邻接矩阵谱半径，后者不超过最大度；若达到最大度，则参数为一或者所有顶点的度都等于最大度。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6173,8 +6245,17 @@
    "label": "Proposition 12",
    "original": "Let $\\alpha\\in[0,1)$, and let $(x_1,\\dots,x_n)$ be a unit nonnegative eigenvector to $\\rho(A_\\alpha(P_n))$. If $1\\leq i\\leq\\lceil n/2\\rceil-1$, then $x_i<x_{i+1}$. If $n$ is even, then $x_{n/2}=x_{n/2+1}$.",
    "plain": "按 Fin n 的 0-索引表述 P_n 的非负单位主特征向量的严格单调递增性与偶数阶中心对称性。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第10页 Proposition 12 式(7)(8)，第11页证明；Lean 第187—196行。设印刷下标r=i+1，则1≤r≤ceil(n/2)−1等价于零起始i+1<(n+1)/2，其中右侧为自然数整除。偶数阶中心r=n/2、r+1正好换成零起始n/2−1、n/2。逐项非负、平方和为1、谱半径特征方程与0≤α<1齐全；额外的Fin界证明不缩限合法坐标。n=1时递增区间为空且偶数条件不成立，n=2时递增区间为空且中心等式有意义，未使用自然数下溢或不存在的坐标。常值正单位向量在P2提供非空前提实例。独立读回后核对plain一致。",
+     "readback": "任取非空路径与非负且小于一的参数，任何逐坐标非负的欧氏单位谱半径特征向量，在零起始下标满足i加一小于整数商(n加一)除二时都有第i项严格小于下一项；偶数阶时零起始的n除二减一项与n除二项相等。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6187,8 +6268,17 @@
    "label": "Proposition 13",
    "original": "Let $G$ be a graph with maximum degree $\\Delta$. (i) For $0\\leq\\alpha\\leq 1/2$, $\\rho(A_\\alpha(G))\\leq\\alpha\\rho(Q)+(1-2\\alpha)\\rho(A)$, equality iff $\\alpha\\in\\{0,1/2\\}$ when $G$ connected irregular. (ii) For $1/2\\leq\\alpha\\leq 1$, $\\rho(A_\\alpha(G))\\leq(1-\\alpha)\\rho(Q)+(2\\alpha-1)\\Delta$, equality iff $\\alpha\\in\\{1/2,1\\}$ when $G$ connected irregular.",
    "plain": "分 0 ≤ α ≤ 1/2 与 1/2 ≤ α ≤ 1 两段给出 Weyl 型上界及连通非正则图上的取等充要条件。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第13页 Proposition 13 式(13)(14)；Lean 第199—216行。上下两段都含1/2，系数依次为αρ(Q)+(1−2α)ρ(A)及(1−α)ρ(Q)+(2α−1)Δ；两段取等条件各自只在Connected且非正则时要求双向，分别是{0,1/2}、{1/2,1}。没有将连通或非正则误加到基本不等式。matQ=D+A，maxDegree与正则定义一致，非空有限矩阵根模集非空有界。P3满足连通非正则前提，故条件非空。1≤n采用谱问题的非空阶数约定。独立读回后核对plain一致。",
+     "readback": "对每个非空有限简单图，参数从零到二分之一时谱半径上界是参数乘无符号拉普拉斯谱半径加一减两倍参数乘邻接谱半径；参数从二分之一到一时上界改为一减参数乘前者加两倍参数减一乘最大度。在连通非正则条件下，两段等号分别恰发生于各自的两个端点。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6201,8 +6291,17 @@
    "label": "Lemma 14",
    "original": "If $G$ is a graph and $\\alpha\\in[0,1]$, then $\\rho(A_{\\alpha}(G))+\\rho(A_{1-\\alpha}(G))\\geq\\rho(Q(G))$. If $G$ is regular, equality holds for any $\\alpha\\in[0,1]$. If $G$ is connected and equality holds for some $\\alpha\\neq 1/2$, then $G$ is regular.",
    "plain": "对任意非空有限图 G 与 α ∈ [0, 1]，ρ(A_α(G)) + ρ(A_{1-α}(G)) ≥ ρ(Q(G))，及正则图全等号与连通图 α ≠ 1/2 取等推正则结论。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第14页 Lemma 14 式(16)及其后两句；Lean 第219—228行。ρ(Q)≤ρ(Aα)+ρ(A1−α)仅反向书写同一个界；正则推出每个α处取等，Connected、α≠1/2和取等共同推出正则。全称α下的条件式等价于印刷存在某个α≠1/2处取等则正则，未将some误为所有参数同时取等。0≤α≤1也保证1−α处仍在闭区间。非空图正则可用其最大度表述，matQ及spectralRadius正常；P2提供正则实例、P3提供连通非正则实例，假设并非矛盾。独立读回后核对plain一致。",
+     "readback": "对每个非空有限简单图及零一闭区间内参数，该参数与其一减值对应的两个加权矩阵谱半径之和至少为无符号拉普拉斯谱半径；图正则则恒取等，图连通且在非二分之一的参数处取等则图正则。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6215,8 +6314,17 @@
    "label": "Proposition 15",
    "original": "Let $G$ be a graph with maximum degree $\\Delta$. (i) For $0\\leq\\alpha\\leq 1/2$, $\\rho(A_\\alpha(G))\\geq(1-\\alpha)\\rho(Q)+(2\\alpha-1)\\Delta$, equality iff $\\alpha=1/2$ when $G$ connected irregular. (ii) For $1/2\\leq\\alpha\\leq 1$, $\\rho(A_\\alpha(G))\\geq\\alpha\\rho(Q)+(1-2\\alpha)\\rho(A)$, equality iff $\\alpha=1/2$ when $G$ connected irregular.",
    "plain": "分 0 ≤ α ≤ 1/2 与 1/2 ≤ α ≤ 1 两段给出 Weyl 型下界及连通非正则图上的取等充要条件。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第14页 Proposition 15 式(17)(18)，第15页证明；Lean 第231—248行。下界方向以及(1−α)ρ(Q)+(2α−1)Δ、αρ(Q)+(1−2α)ρ(A)的符号和系数均相同；两段均闭合于1/2。取等当且仅当α=1/2只作用于连通非正则图，基本下界仍适用于任意非空图。非正则用¬IsRegularOfDegree maxDegree在非空有限图上等价；根模上确界为实际谱半径。P3使取等判别的前提可满足，α=1/2也是实际取等实例。独立读回后plain与Lean一致。",
+     "readback": "对非空有限简单图，零至二分之一段的谱半径下界为一减参数乘无符号拉普拉斯谱半径加两倍参数减一乘最大度；二分之一至一段下界为参数乘无符号拉普拉斯谱半径加一减两倍参数乘邻接谱半径。连通非正则图在任一段取等都恰好要求参数为二分之一。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6229,8 +6337,17 @@
    "label": "Corollary 16",
    "original": "The spectral radius of $A_\\alpha(P_n)$ satisfies $\\rho(A_\\alpha(P_n))\\leq 2\\alpha+2(1-\\alpha)\\cos(\\pi/(n+1))$ if $0\\leq\\alpha<1/2$, and $2\\alpha+2(1-\\alpha)\\cos(\\pi/n)$ if $1/2\\leq\\alpha\\leq 1$. Equality holds iff $\\alpha=0,1/2,1$.",
    "plain": "论文证明直接使用 Δ(P_n) = 2，故条件带 3 ≤ n；给出两段紧上界及取等充要条件 α ∈ {0, 1/2, 1}。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "problem",
+     "note": "第15页 Corollary 16 式(21)，第16页证明；Lean 第251—259行。两段界的系数、余弦分母n+1与n、分界α<1/2及取等集合{0,1/2,1}均相同。差异是Lean添加3≤n；印刷推论没有这一阶数限制，全文也无此总假设。第16页证明代入Δ(Pn)=2只说明证明依赖较大阶路径，不能转化为已印刷的前提。n=2、α=1时印刷右界为2而真实谱半径为1，印刷声称的取等失败，Lean通过删去此实例修复了原命题。plain的n≥3解释不能支持as_printed。有效Lean范围内余弦分母非零、谱定义正常，n=3提供可满足前提。",
+     "readback": "对至少三个顶点的路径及零一闭区间参数，加权谱半径上界分两段：参数小于二分之一用二倍参数加二倍一减参数乘圆周率除以n加一的余弦，否则余弦分母换成n；取等当且仅当参数是零、二分之一或一。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6243,8 +6360,17 @@
    "label": "Corollary 17",
    "original": "The spectral radius of $A_\\alpha(P_n)$ satisfies $\\rho(A_\\alpha(P_n))\\geq 2\\alpha+2(1-\\alpha)\\cos(\\pi/n)$ if $0\\leq\\alpha\\leq 1/2$, and $2\\alpha+2\\alpha\\cos(\\pi/n)-2(2\\alpha-1)\\cos(\\pi/(n+1))$ if $1/2<\\alpha\\leq 1$. Equality holds iff $\\alpha=1/2$.",
    "plain": "同 Corollary 16 带 3 ≤ n（证明使用 Δ(P_n) = 2），给出两段紧下界及取等充要条件 α = 1/2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "problem",
+     "note": "第16页 Corollary 17 式(22)，证明续第17页；Lean 第262—270行。式(22)两分支、α≤1/2与α>1/2以及等号仅α=1/2均保留；第16页证明末行印刷额外的2不属于式(22)，这里未拿证明笔误替换命题公式。差异是额外加入3≤n，印刷推论没有该假设。n=2、α=1时式(22)右边为2−2cos(π/3)=1，实际谱半径也为1，违反印刷的仅α=1/2取等，Lean排除此例是在修正而非照录。plain关于Δ(Pn)=2的解释不能补印刷漏项。n≥3时分母有正下界，非空谱无junk值，P3及参数1/2满足前提。",
+     "readback": "对至少三个顶点的路径与零一闭区间参数，参数不超过二分之一时谱半径下界是二倍参数加二倍一减参数乘圆周率除n的余弦；较大参数时下界是二倍参数加二倍参数乘该余弦，再减二倍两倍参数减一乘圆周率除n加一的余弦；等号恰在参数为二分之一时成立。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6257,8 +6383,17 @@
    "label": "Proposition 18",
    "original": "If $0\\leq\\alpha\\leq 1$, then $\\rho(A_\\alpha(B(d,k)))\\leq\\alpha(d+1)+2(1-\\alpha)\\sqrt{d}\\cos(\\pi/(k+1))$ and $\\rho(A_\\alpha(B(d,k)))>\\alpha(d+1)+2(1-\\alpha)\\sqrt{d}\\cos(\\pi/k)-20\\alpha\\sqrt{d}/k^3$.",
    "plain": "对 Bethe 树 B(d, k)（d ≥ 1, k ≥ 2）与 α ∈ [0, 1]，给出 ρ(A_α(B(d, k))) 的上下界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2029,
+     "verdict": "ok",
+     "note": "第7页Bethe树定义，第17页 Proposition 18 式(23)(24)，第18页证明；Lean 第87—93、273—279行。根度d、中间层d+1、末层1和恰k层的定义匹配；非平凡层设定给d≥1、k≥2。上界非严格，余弦分母k+1；下界严格，分母k，减项准确为20α√d/k^3，常数20未改。保留α=0、α=1闭端点，没有因证明引用α<1的谱分解而缩小参数。root保证矩阵非空，d≥1和k≥2消除无关开方、除零或空谱约定。B(1,2)等实例满足前提。独立读回后核对plain一致。",
+     "readback": "对根度为正整数d且恰有k个层次、k至少为二的Bethe树，参数取零一闭区间，其加权谱半径至多为参数乘d加一加二倍一减参数乘根号d乘圆周率除k加一的余弦，并严格大于将余弦分母换成k再减二十倍参数根号d除k三次方所得的数。",
+     "at": "2026-12-11T05:35:36Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
