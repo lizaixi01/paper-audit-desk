@@ -91,11 +91,12 @@ COVER_DAYS = 7   # 审计台 AI 指出缺哪些结论后，形式化者有这么
 
 
 def coverage(f):
-    """一份形式化覆盖了论文多少结论（审计台 AI 审核时清点）：(比例, 缺的结论)。没清点过的（人工审核时期）当作全覆盖。"""
+    """一份形式化覆盖了论文多少结论（审计台 AI 审核时清点）：(比例, 缺的结论)。
+    没清点过的算 0：不给形式化分，等审计台 AI 补清点（ai_desk.cover）。"""
     cov = f.get('coverage') or {}
     n = len(cov.get('results') or [])
     if not n:
-        return 1.0, []
+        return 0.0, []
     missing = [m for m in cov.get('missing') or [] if any(same(m, r) for r in cov['results'])]
     return max(0.0, (n - len(missing)) / n), missing
 
