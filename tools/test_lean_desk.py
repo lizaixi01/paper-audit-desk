@@ -329,3 +329,22 @@ class LeanAttachment(unittest.TestCase):
         self.assertTrue(lean_desk.lean_text(body2, 'u', lambda u: u).endswith('c.lean.json'))
         self.assertEqual(lean_desk.lean_text('[m.json](https://github.com/user-attachments/files/8/m.json)\n```lean\nX\n```', 'u', lambda u: 'no'), 'X')
 
+
+class Notify(unittest.TestCase):
+    def test_human_problem_notifies_formaliser_once(self):
+        s = dict(forms={'A1': dict(id='A1', user='wang', issue=10, paper='p')},
+                 claims={'A1.claim_1': dict(id='A1.claim_1', form='A1', status='disputed',
+                                            reviews=[dict(user='geng', issue=20, verdict='problem', note='只查了有限范围', at='t1')]),
+                         'A1.claim_2': dict(id='A1.claim_2', form='A1', status='disputed',
+                                            reviews=[dict(user='desk-ai', issue=10, verdict='problem', note='x', at='t1')]),
+                         'A1.claim_3': dict(id='A1.claim_3', form='A1', status='frozen', reviews=[])})
+        notes = lean_desk.notify(s)
+        self.assertEqual(len(notes), 1)
+        issue, text = notes[0]
+        self.assertEqual(issue, 10)
+        self.assertIn('@wang', text)
+        self.assertIn('A1.claim_1', text)
+        self.assertNotIn('A1.claim_2', text)          # 审计台 AI 的审核已经评论过
+        self.assertEqual(lean_desk.notify(s), [])     # 同一次判定只通知一次
+        s['claims']['A1.claim_1']['reviews'].append(dict(user='zhang', issue=30, verdict='problem', note='y', at='t2'))
+        self.assertEqual(len(lean_desk.notify(s)), 1)  # 新的判定再通知
