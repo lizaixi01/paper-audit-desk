@@ -120,7 +120,7 @@ export default function Recommend() {
               >
                 在 GitHub 提交推荐
               </button>
-              <span className="text-xs text-dim">每人每天最多 20 篇</span>
+              <span className="text-xs text-dim">每人每天最多 100 篇</span>
             </div>
           </form>
         </Section>

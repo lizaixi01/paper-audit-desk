@@ -34,7 +34,7 @@ MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
 BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分数乘以这个倍数
 RECOMMEND_POINTS = 5
-MAX_ADDS_PER_DAY = 20   # 每人每天（UTC）最多推荐几篇，防止批量刷满待审区
+MAX_ADDS_PER_DAY = 100  # 每人每天（UTC）最多推荐几篇：只防脚本失控刷满待审区，正常推荐碰不到
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
     # 一篇论文得的所有分都乘赏金（ci.bounty，按引用数）。人只做领取、形式化、提交；审核、第二版、等价是审计台 AI 做的，不计分

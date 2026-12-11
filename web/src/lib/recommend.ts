@@ -44,7 +44,7 @@ export const RECOMMEND_PROMPT = [
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/add-zh.md 并照做。',
   '帮我给论文审计台推荐还没人审过、能用 Lean 审计的数学或理论计算机论文：',
   '每篇用 python3 desk.py add <arXiv 编号> "一句话：哪条结论值得查" --wait --json 提交，按返回的 status 和 why 决定下一篇。',
-  '理由里只写数学内容，不写老师、作者的姓名或单位；每人每天最多 20 篇。',
+  '理由里只写数学内容，不写老师、作者的姓名或单位；每人每天最多 100 篇。',
 ].join('\n')
 
 export const STATUS_LABEL: Record<string, { label: string; tone: 'mineral' | 'amber' | 'neutral' | 'vermilion' }> = {

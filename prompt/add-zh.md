@@ -19,5 +19,5 @@ AI 判 true 要同时满足：核心对象 Mathlib 已有或几行就能定义�
 ## 规矩
 
 - 推荐理由只写数学内容。**不写老师、作者的姓名或单位，不评价作者**：issue 是公开的。
-- 每人每天最多 20 篇。被判不收的，只有能补充说明哪条结论能写成 Lean 时再推荐。
+- 每人每天最多 100 篇。被判不收的，只有能补充说明哪条结论能写成 Lean 时再推荐。
 - 不联系论文作者，不在别处公开没确认的结果（见 [AUDIT_STANDARD.md](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md)）。

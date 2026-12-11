@@ -42,7 +42,7 @@
   python3 tools/desk.py add <arXiv 编号或链接> [为什么值得审] [--wait]
       推荐一篇没人审过的论文。机器人查重、查分类后进待审区，审计台 AI 读摘要判断能不能用 Lean 审计，能才进待领池。
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
-      理由里不要写老师、作者的姓名或单位；每人每天最多推荐 20 篇。"""
+      理由里不要写老师、作者的姓名或单位；每人每天最多推荐 100 篇。"""
 import importlib.util, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
