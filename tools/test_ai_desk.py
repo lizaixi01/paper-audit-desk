@@ -234,6 +234,13 @@ class OneShot(base.FlowBase):
         self.assertIn('只有形式化者 @alice', self.act('refute A10.claim_2', PROOF, 'bob', 20))
         self.assertIn('Lean 证伪通过', self.act('refute A10.claim_2', PROOF, 'alice', 21))
 
+    def test_limits_from_environment(self):
+        for n in (10, 11):
+            self.act(f'formalise 2501.0000{n - 9}', base.FORM.replace('2501.00001', f'2501.0000{n - 9}'), f'u{n}', n)
+        with mock.patch.dict(os.environ, {'DESK_AI_LIMITS': 'review=1, judge=0'}):
+            res, _ = self.sweep(Model(review={'claim_1': REVIEW_OK}))
+        self.assertEqual([r['kind'] for r in res['results']], ['review'])
+
     def test_no_key_does_nothing(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
         with mock.patch.dict(os.environ, {'STEP_API_KEY': ''}):

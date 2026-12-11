@@ -460,7 +460,8 @@ def todo(s):
 
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None):
     """巡检一轮：审核 → 第二版和等价 → 自动关卡，每一步的结果先记进内存里的状态，同一轮接着做下一步。"""
-    limits = dict(LIMITS, **(limits or {}))
+    env = dict(x.split('=') for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
+    limits = dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(limits or {}))
     s = copy.deepcopy(lean_desk.state())
     results = []
 
