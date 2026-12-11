@@ -301,7 +301,7 @@ export interface AiUsageRow {
   cost?: number
 }
 
-/** data/proposals.json：别人推荐的论文。机器人查重、查分类后进这里，审计台 AI 判断能不能用 Lean 审计。推荐理由判完就删，不在这里显示。 */
+/** data/proposals.json：别人推荐的论文。机器人查重、查分类后进这里，审计台 AI 判断能不能用 Lean 审计。note 是推荐理由。 */
 export interface Proposal {
   id: string
   title?: string
@@ -312,6 +312,7 @@ export interface Proposal {
   issue?: Num
   at?: string
   status?: 'pending' | 'accepted' | 'rejected' | 'error' | string
+  note?: string
   claim?: string
   why?: string
   decided_at?: string

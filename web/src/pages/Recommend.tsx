@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { relTime, str } from '../lib/format'
 import { arxivUrl, issueUrl, userPath } from '../lib/site'
-import { checkPaper, hasPersonal, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
+import { checkPaper, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
 import PageHero from '../components/PageHero'
 import Section from '../components/Section'
 import CopyButton from '../components/CopyButton'
@@ -15,7 +15,7 @@ import Skeleton from '../components/Skeleton'
 const FLOW: Array<{ title: string; text: string }> = [
   { title: '机器人查一遍', text: '编号对不对、是不是已经在待领池或审过、DeepMind 有没有形式化过、arXiv 主分类是不是数学或理论计算机。不合格的当场回复原因。' },
   { title: '审计台 AI 判断', text: '读摘要，判断主要结论能不能忠实地写成 Lean 命题，列出要用的 Mathlib 定义，并在 Mathlib 源码里逐个核对。通常一小时内回复在 issue 里。' },
-  { title: '进待领池', text: '能审计的放进待领池，网站上的说明由 AI 写，只有数学内容。你写的推荐理由只给 AI 参考，不在网站上显示。' },
+  { title: '进待领池', text: '能审计的放进待领池，网站上显示 AI 写的「要形式化的结论」和你的推荐理由。' },
 ]
 
 const CHECK_TEXT: Record<string, string> = {
@@ -36,7 +36,6 @@ export default function Recommend() {
   const papers = useMemo(() => data.papers || [], [data.papers])
   const proposals = useMemo(() => data.proposals || [], [data.proposals])
   const check = useMemo(() => checkPaper(ref, tasks, papers, proposals), [ref, tasks, papers, proposals])
-  const personal = hasPersonal(note)
   const recent = useMemo(() => [...proposals].reverse().slice(0, 30), [proposals])
   const ready = check.kind === 'ok' || check.kind === 'rejected'
 
@@ -49,7 +48,7 @@ export default function Recommend() {
         lede={
           <>
             还没人审过的数学、理论计算机论文都可以推荐。审计台 AI 会判断它的结论能不能用 Lean 忠实地写出来，
-            <b className="font-semibold text-ink">能写才进待领池</b>。推荐理由只给 AI 参考，网站上不显示。
+            <b className="font-semibold text-ink">能写才进待领池</b>。
           </>
         }
         actions={<CopyButton text={RECOMMEND_PROMPT} label="复制给 AI 的推荐 prompt" primary />}
@@ -101,21 +100,12 @@ export default function Recommend() {
                 maxLength={500}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="例如：Theorem 3 的计数公式在小参数下可以直接验算"
-                aria-describedby="note-msg"
               />
             </label>
-            <p id="note-msg" className="text-xs leading-6 text-dim" aria-live="polite">
-              {personal ? (
-                <span className="text-vermilion">请去掉人名、称谓或单位：issue 是公开的，只写数学内容。</span>
-              ) : (
-                '只写数学内容，不写老师、作者的姓名或单位，不评价作者。'
-              )}
-            </p>
-
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="submit"
-                disabled={!ready || personal}
+                disabled={!ready}
                 className="inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2.5 text-sm text-surface transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
               >
                 在 GitHub 提交推荐
