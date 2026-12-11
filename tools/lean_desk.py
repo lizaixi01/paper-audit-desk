@@ -594,21 +594,53 @@ def apply_ai(s, v, write=False):
             msg = f'`{c["id"]}` 在 arXiv {ver["corrected_in"]} 里已经改了，记为「已在 {ver["corrected_in"]} 改正」，不进展示厅。'
         else:
             msg = (f'`{c["id"]}` 没通过自动关卡（{"重算没确认反例" if not (j.get("recompute") or {}).get("ok") else "版本核对没通过"}），'
-                   f'不进展示厅，等维护者处理。')
+                   f'不进问题页。审计台 AI 下一轮会再试；觉得是形式化写错了，可以开 `misformal {c["id"]}`。')
         notes.append((c['result']['issue'], msg))
         return notes
+    return notes
+
+
+def notify(s):
+    """被判 problem 的命题，不管是谁判的，都在形式化者自己的 issue 上 @ 他一次（每份形式化一条评论）。
+    审计台 AI 的审核本来就评论在形式化者的 issue 上，这里补上人工审核：它的结果只回在审核人的 issue 上，形式化者收不到。
+    记在命题的 notified 里（判 problem 的那条审核的时间），同一次判定只通知一次；以后再被判 problem 会再通知。"""
+    notes, by_form = [], {}
+    for c in s['claims'].values():
+        if c['status'] != 'disputed' or not c.get('reviews'):
+            continue
+        r = c['reviews'][-1]
+        key = r.get('at') or ''
+        if c.get('notified') == key:
+            continue
+        c['notified'] = key
+        if r.get('user') == AI_USER and r.get('issue') == s['forms'].get(c['form'], {}).get('issue'):
+            continue   # 审计台 AI 的审核已经评论在形式化者的 issue 上了
+        by_form.setdefault(c['form'], []).append((c, r))
+    for fid, items in sorted(by_form.items()):
+        f = s['forms'][fid]
+        if not f.get('issue') or f['user'] == AI_USER:
+            continue
+        lines = [f'- `{c["id"]}`（{"审计台 AI" if r.get("user") == AI_USER else "@" + str(r.get("user"))} 判的）：{str(r.get("note") or "没有写理由")[:400]}'
+                 for c, r in items]
+        notes.append((f['issue'], f'@{f["user"]} 你的形式化 `{fid}` 有 {len(items)} 条命题被判 problem，暂时不会冻结：\n' + '\n'.join(lines) +
+                      '\n\n怎么办：照理由改好后重新 `formalise` 这篇论文，审计台 AI 会重新审核；写不出忠实版本的结论放进 skipped 并写清原因。'
+                      + ('审计台 AI 判的那几条，觉得判错了可以申请复审一次：`python3 desk.py appeal A<n>.claim_k`。'
+                         if any(r.get('user') == AI_USER for _, r in items) else '') +
+                      '你的 Agent 运行 `python3 desk.py mine --json` 也能看到这些待办。' +
+                      result_tag('notice', 'disputed', claims=[c['id'] for c, _ in items],
+                                 why={c['id']: str(r.get('note') or '')[:400] for c, r in items},
+                                 next='照 why 改好后重新 formalise')))
     return notes
 
 
 def ai_record(out):
     """记录审计台 AI 一轮巡检的结果（<out>/ai.json），回复写进 notes.json，由工作流逐条评论到对应的 issue。"""
     f = Path(out) / 'ai.json'
-    if not f.exists():
-        return
-    v = json.loads(f.read_text(encoding='utf-8'))
+    v = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {'results': []}
     s, notes = state(), []
     for r in v.get('results', [v]):
         notes += apply_ai(s, r, write=True)
+    notes += notify(s)
     ci.save(STATE, s)
     if v.get('results'):   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
