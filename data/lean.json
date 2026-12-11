@@ -7759,11 +7759,21 @@
    "label": "Lemma 2.2, real-valued function and monotonicity, PDF p. 4",
    "original": "For nonnegative integers \\(p,q\\) with \\(2q\\le p(p-1)\\), \\(f(x)=(x-1)/2+\\sqrt{2q-px+(1+x)^2/4}\\) is decreasing on \\(0\\le x\\le p-1\\).",
    "plain": "按较宽的“不增”读法形式化。原式在整个实区间定义，故对每个 x，平方根必须有一个非负实值 y 满足 y² 等于被开方数。用这个关系保留实根式语义，避免把负数被开方处的 Lean 默认值当作原文定义。p−1 按整数算术而非自然数截断。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "zhangsan706",
+     "issue": 2071,
+     "verdict": "ok",
+     "note": "对照 2207.04701 v1（main.tex 第 133–135 行 / PDF 第 4 页 Lemma 2.2）：p, q : Nat 对应非负整数，2q ≤ p(p-1) 用整数算术避免自然数减法截断；通过 ∃ y ≥ 0 满足 y² = packingRadicand 刻画实平方根，忠实保留印版在被开方数为负（如 p=3, q=0, x=2）时仍断言实函数存在的问题而未借 Real.sqrt 默认值 0 掩盖；“decreasing”取不增 f(y) ≤ f(x) 兼容 2q = p(p-1) 的常函数边界；p=2, q=1 满足前提。",
+     "readback": "对任意满足整数不等式 2q ≤ p(p - 1) 的自然数 p, q，存在实函数 f : ℝ → ℝ，使得对区间 [0, p - 1] 内每个实数 x 都存在非负实数 y 满足 y² = 2q - px + (1 + x)² / 4 且 f(x) = (x - 1) / 2 + y，并且 f 在该区间上单调不增（x ≤ y 时有 f(y) ≤ f(x)）。",
+     "at": "2026-12-11T06:31:28Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T06:31:28Z"
   },
   "A1724.claim_1": {
    "id": "A1724.claim_1",
