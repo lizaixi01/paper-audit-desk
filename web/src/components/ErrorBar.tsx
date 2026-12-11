@@ -1,0 +1,12 @@
+export default function ErrorBar({ message = '数据加载失败', onRetry }: { message?: string; onRetry?: () => void }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-vermilion px-4 py-3 text-sm" role="alert">
+      <span className="text-vermilion">{message}，请检查网络后重试。</span>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="border border-line px-3 py-1.5 text-xs hover:border-dim">
+          重试
+        </button>
+      )}
+    </div>
+  )
+}

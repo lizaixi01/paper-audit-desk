@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import { bountyEntries, bountyTail, directionName } from '../src/lib/bounty'
+import type { Claim, Direction, Task } from '../src/lib/types'
+
+const task = (id: string, citations: number | string, extra: Partial<Task> = {}): Task => ({
+  id,
+  title: id + ' 的标题',
+  citations,
+  ...extra,
+})
+
+describe('bountyEntries 候选集', () => {
+  it('排除已领取的题目，保留待交叉复核与有历史线索的题目', () => {
+    const claims: Record<string, Claim> = {
+      claimed: { status: 'claimed' },
+      check: { status: 'check' },
+      leads: { status: 'done', leads: [{ severity: '轻微' }] },
+      done: { status: 'done' },
+    }
+    const tasks = [task('claimed', 500), task('check', 30), task('leads', 20), task('done', 10)]
+    expect(bountyEntries(tasks, claims).map((r) => r.id)).toEqual(['leads', 'check'])
+  })
+
+  it('排除 skip_reports：布尔值与 "True" 字符串都算', () => {
+    const tasks = [
+      task('a', 10, { skip_reports: true }),
+      task('b', 30, { skip_reports: 'True' }),
+      task('c', 20, { skip_reports: 'False' }),
+    ]
+    expect(bountyEntries(tasks, {}).map((r) => r.id)).toEqual(['c'])
+  })
+
+  it('空数据返回空数组', () => {
+    expect(bountyEntries([], {})).toEqual([])
+  })
+
+  it('不修改传入的 tasks 数组', () => {
+    const tasks = [task('a', 10), task('b', 90)]
+    bountyEntries(tasks, {})
+    expect(tasks.map((t) => t.id)).toEqual(['a', 'b'])
+  })
+})
+
+describe('bountyEntries 排序', () => {
+  it('实质性线索最前，其次其他线索，最后无线索', () => {
+    const claims: Record<string, Claim> = {
+      'sub-1': { status: 'done', leads: [{ severity: '实质性' }] },
+      'minor-50': { status: 'done', leads: [{ severity: '轻微' }] },
+    }
+    const tasks = [task('free-900', 900), task('minor-50', 50), task('sub-1', 1), task('free-10', 10)]
+    expect(bountyEntries(tasks, claims).map((r) => r.id)).toEqual(['sub-1', 'minor-50', 'free-900', 'free-10'])
+  })
+
+  it('同级按引用数降序，字符串引用数按数值比较', () => {
+    const tasks = [task('a', '99'), task('b', 120), task('c', '50'), task('d', 50)]
+    expect(bountyEntries(tasks, {}).map((r) => r.id)).toEqual(['b', 'a', 'c', 'd'])
+  })
+})
+
+describe('bountyTail 赏金与状态标记', () => {
+  it('历史线索优先，标签是朱砂色', () => {
+    expect(bountyTail({ status: 'done', leads: [{ severity: '实质性' }, { severity: '笔误' }] }, 500)).toEqual({
+      label: '历史线索 2 条',
+      tone: 'vermilion',
+    })
+  })
+
+  it('赏金 ×3 / ×2 是琥珀色', () => {
+    expect(bountyTail(undefined, 100)).toEqual({ label: '赏金 ×3', tone: 'amber' })
+    expect(bountyTail(undefined, 50)).toEqual({ label: '赏金 ×2', tone: 'amber' })
+  })
+
+  it('待交叉复核是琥珀色，其余可领取是矿物绿', () => {
+    expect(bountyTail({ status: 'check' }, 10)).toEqual({ label: '待交叉复核', tone: 'amber' })
+    expect(bountyTail(undefined, 49)).toEqual({ label: '可领取', tone: 'mineral' })
+    expect(bountyTail({ status: 'done' }, 0)).toEqual({ label: '可领取', tone: 'mineral' })
+  })
+
+  it('行数据带上引用数与尾标', () => {
+    const [row] = bountyEntries([task('x', '120')], {})
+    expect(row.citations).toBe(120)
+    expect(row.tail).toEqual({ label: '赏金 ×3', tone: 'amber' })
+  })
+})
+
+describe('directionName', () => {
+  const dirs: Direction[] = [{ id: 'seq', name: '序列与密码函数' }]
+
+  it('按 topic 取方向名', () => {
+    expect(directionName(dirs, 'seq')).toBe('序列与密码函数')
+  })
+
+  it('找不到时返回空串', () => {
+    expect(directionName(dirs, 'nope')).toBe('')
+    expect(directionName(dirs, undefined)).toBe('')
+  })
+})

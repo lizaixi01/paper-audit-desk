@@ -1,0 +1,69 @@
+import type { Claim, LeanClaim, LeanData } from './types'
+import { bool, str } from './format'
+
+export const isDoing = (claims: Record<string, Claim>, id: string): boolean => {
+  const s = claims[id]?.status
+  return s === 'claimed' || s === 'check'
+}
+
+export const isOpen = (claims: Record<string, Claim>, id: string): boolean => {
+  const c = claims[id]
+  return !c || c.status === 'check' || (c.status === 'done' && (c.leads || []).length > 0)
+}
+
+export type TagTone = 'vermilion' | 'amber' | 'mineral' | 'neutral'
+
+export interface Tag {
+  label: string
+  tone: TagTone
+}
+
+export function statusTag(claims: Record<string, Claim>, id: string): Tag {
+  const c = claims[id]
+  if (!c) return { label: '可领取', tone: 'mineral' }
+  if (c.status === 'claimed') return { label: '@' + str(c.user) + ' 在做', tone: 'amber' }
+  if (c.status === 'check') return { label: '待交叉复核，可领取', tone: 'amber' }
+  if (c.status === 'done' && (c.leads || []).length) {
+    return { label: (c.leads || []).length + ' 条历史线索待形式化，可领取', tone: 'amber' }
+  }
+  return { label: '已审完', tone: 'neutral' }
+}
+
+export const own = (a?: { user?: string }, b?: { user?: string }): boolean =>
+  str(a?.user).toLowerCase() === str(b?.user).toLowerCase()
+
+export function isConfirmedClaim(c: LeanClaim, lean?: LeanData | null): boolean {
+  if (c.status !== 'refuted') return false
+  const claims = lean?.claims || {}
+  return (c.equiv || []).some((e) => {
+    const other = claims[e.other]
+    return other && other.status !== 'retired' && !own(other, c)
+  })
+}
+
+/** 有人对这条确认提出异议（status=open）：公示暂停，不算确认。 */
+export const hasOpenReport = (c: LeanClaim): boolean =>
+  (c.reports || []).some((r) => str(r.status) === 'open')
+
+/**
+ * Lean 确认有问题：Lean 证伪 + 独立第二版证明等价 + 没有异议，
+ * 并且已通过重算核对（旧记录用 checked）或自动关卡（judge.passed）且公示满 7 天。
+ */
+export function isLeanDone(c: LeanClaim, lean?: LeanData | null): boolean {
+  if (!isConfirmedClaim(c, lean) || hasOpenReport(c)) return false
+  if (c.checked) return true
+  const judge = c.judge
+  if (!bool(judge?.passed)) return false
+  const publishAt = Date.parse(str(judge?.publish_at))
+  return Number.isFinite(publishAt) && publishAt <= Date.now()
+}
+
+export const LEAN_STATUS: Record<string, Tag> = {
+  pending: { label: '待审核', tone: 'neutral' },
+  disputed: { label: '有争议', tone: 'amber' },
+  frozen: { label: '已冻结 · 可证明或证伪', tone: 'amber' },
+  proved: { label: 'Lean 证明成立', tone: 'mineral' },
+  refuted: { label: 'Lean 证伪 · 待第二版等价', tone: 'amber' },
+  retired: { label: '已作废', tone: 'neutral' },
+  second: { label: '审计台 AI 第二版 · 只用来证等价', tone: 'neutral' },
+}

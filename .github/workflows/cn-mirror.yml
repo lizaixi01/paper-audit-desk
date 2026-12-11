@@ -1,31 +1,41 @@
 name: cn-mirror
-# 把站点增量同步到国内对象存储 + CDN（见 docs/CN_MIRROR.md）。没有配置 secrets 时跳过，不报错。
-# 机器人用 GITHUB_TOKEN 推送的提交不会触发 push 事件，所以也在 desk、lean 跑完后同步，并每 15 分钟兜底一次。
+# 把 gh-pages 上的已发布站点增量同步到国内对象存储 + CDN（见 docs/CN_MIRROR.md）。
+# 没有配置 secrets 时跳过，不报错。
+#
+# 拆成两组触发：
+#   1. 前端发版同步 job "web"：deploy-web 成功后，页面和 assets 变了；
+#   2. 数据高频同步 job "data"：sync-pages 成功后，或每 10 分钟定时兜底，data/、reports/、badges/、scripts/、prompt/ 等变了。
+# 机器人用 GITHUB_TOKEN 推送 gh-pages 不会触发 push 事件，所以只能靠 workflow_run + schedule。
 on:
-  push:
-    branches: [main]
   workflow_run:
-    workflows: [desk, lean]
+    workflows: [deploy-web, sync-pages]
     types: [completed]
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
+
+permissions: { contents: read }
 
 # 同一时间只同步一次；排队的只留最新一个，它会带上之前所有改动
 concurrency: { group: cn-mirror, cancel-in-progress: false }
 
+env:
+  CN_S3_ENDPOINT: ${{ secrets.CN_S3_ENDPOINT }}
+  CN_S3_BUCKET: ${{ secrets.CN_S3_BUCKET }}
+  CN_S3_REGION: ${{ secrets.CN_S3_REGION }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.CN_S3_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.CN_S3_SECRET }}
+  CN_SITE_URL: ${{ vars.CN_SITE_URL }}
+
 jobs:
-  sync:
+  # 触发组一：前端发版（deploy-web 成功）——同步页面、assets 和新版本
+  web:
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.name == 'deploy-web'
+          && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    permissions: { contents: read }
     timeout-minutes: 15
-    env:
-      CN_S3_ENDPOINT: ${{ secrets.CN_S3_ENDPOINT }}
-      CN_S3_BUCKET: ${{ secrets.CN_S3_BUCKET }}
-      CN_S3_REGION: ${{ secrets.CN_S3_REGION }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.CN_S3_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.CN_S3_SECRET }}
-      CN_SITE_URL: ${{ vars.CN_SITE_URL }}
     steps:
       - name: secrets configured?
         id: cfg
@@ -39,12 +49,65 @@ jobs:
           echo "ok=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.cfg.outputs.ok == 'true'
-        with: { ref: main }
-      - name: sync
+        with: { ref: main, persist-credentials: true }   # 取最新的 cn_mirror.py，并保留读 gh-pages 的凭据
+      - name: gh-pages checkout
+        id: pages
         if: steps.cfg.outputs.ok == 'true'
-        run: python3 tools/cn_mirror.py
+        run: |
+          if ! git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            echo "gh-pages 尚未创建（等 deploy-web 首次发布），跳过"
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git fetch -q --depth=1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          git worktree add -q --force --detach /tmp/gh-pages origin/gh-pages
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: sync
+        if: steps.cfg.outputs.ok == 'true' && steps.pages.outputs.ok == 'true'
+        run: python3 tools/cn_mirror.py --root /tmp/gh-pages
       - name: smoke test
-        if: steps.cfg.outputs.ok == 'true' && env.CN_SITE_URL != ''
+        if: steps.cfg.outputs.ok == 'true' && steps.pages.outputs.ok == 'true' && env.CN_SITE_URL != ''
+        run: |
+          curl -fsS "$CN_SITE_URL/" | grep -q '论文审计台'
+          curl -fsS "$CN_SITE_URL/data/overview.json" | python3 -c 'import json,sys; print("overview.json ok:", json.load(sys.stdin).get("updated"))'
+
+  # 触发组二：数据高频同步（sync-pages 成功，或定时兜底）——同步 data/、reports/、badges/
+  data:
+    if: >-
+      github.event_name == 'schedule'
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.name == 'sync-pages'
+          && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: secrets configured?
+        id: cfg
+        run: |
+          for v in CN_S3_ENDPOINT CN_S3_BUCKET CN_S3_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then
+              echo "未配置国内镜像（缺 $v），跳过同步（见 docs/CN_MIRROR.md）"
+              echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok == 'true'
+        with: { ref: main, persist-credentials: true }   # 取最新的 cn_mirror.py，并保留读 gh-pages 的凭据
+      - name: gh-pages checkout
+        id: pages
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          if ! git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            echo "gh-pages 尚未创建（等 deploy-web 首次发布），跳过"
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git fetch -q --depth=1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          git worktree add -q --force --detach /tmp/gh-pages origin/gh-pages
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - name: sync
+        if: steps.cfg.outputs.ok == 'true' && steps.pages.outputs.ok == 'true'
+        run: python3 tools/cn_mirror.py --root /tmp/gh-pages
+      - name: smoke test
+        if: steps.cfg.outputs.ok == 'true' && steps.pages.outputs.ok == 'true' && env.CN_SITE_URL != ''
         run: |
           curl -fsS "$CN_SITE_URL/" | grep -q '论文审计台'
           curl -fsS "$CN_SITE_URL/data/overview.json" | python3 -c 'import json,sys; print("overview.json ok:", json.load(sys.stdin).get("updated"))'

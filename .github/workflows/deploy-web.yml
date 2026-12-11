@@ -1,0 +1,102 @@
+name: deploy-web
+# 前端发版：只有 web/** 合入 main 时才构建 React 站点，构建产物发布到 gh-pages。
+# 数据、报告、提示词等由 sync-pages 或首次创建时从 main 复制，这里不覆盖（见 docs/DEPLOY_WEB.md）。
+# gh-pages 首次不存在时用 orphan 分支创建并补齐静态内容；推送被别的 job 抢先时重试。
+on:
+  push:
+    branches: [main]
+    paths: ['web/**']
+  workflow_dispatch:   # 首次创建 gh-pages、或手动重发时用
+
+permissions: { contents: write }
+
+# 同一工作流只保留最新一次发布（旧的排队 run 会被取消，发布取最新代码）
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: true }   # 需要推送 gh-pages
+
+      - uses: pnpm/action-setup@v4
+        with: { version: 11 }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: install
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: build
+        run: pnpm --dir web build
+
+      # 用 web/dist 覆盖 gh-pages 的页面与 assets/，保留分支上已有的
+      # data/、reports/、badges/、prompt/、join-zh.txt、tools/desk.py 和 .nojekyll。
+      # 首次创建 gh-pages 时这些内容还没有来源，从 main 复制一份（icon.svg、.nojekyll 由 dist 覆盖）。
+      - name: publish to gh-pages
+        run: |
+          set -euo pipefail
+          # 旧访客的旧 service worker 会拉这个文件，靠它清缓存并注销旧壳；它由 web/public/sw.js 提供。
+          test -f web/dist/sw.js || {
+            echo "web/dist/sw.js 不存在：web/public/sw.js 应被 Vite 复制到 dist 根（旧访客靠它退出旧壳）" >&2
+            exit 1
+          }
+          git config user.name desk-bot
+          git config user.email desk-bot@users.noreply.github.com
+          pages="${RUNNER_TEMP}/gh-pages"
+          for attempt in 1 2 3 4 5; do
+            git worktree remove --force "$pages" 2>/dev/null || true
+            rm -rf "$pages"
+            git fetch -q --depth=1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages 2>/dev/null || true
+            if git rev-parse -q --verify refs/remotes/origin/gh-pages >/dev/null; then
+              git worktree add -q --force -B gh-pages "$pages" origin/gh-pages
+            else
+              echo "gh-pages 不存在，创建 orphan 分支"
+              git worktree add -q --force --detach "$pages"
+              git -C "$pages" checkout -q --orphan gh-pages
+              git -C "$pages" rm -rfq .   # 清掉从 main 带过来的文件，下面只复制需要的
+              # 首次创建时把站点依赖的静态内容从 main 复制过去；之后 deploy 只保留、不覆盖，
+              # 数据变化由 sync-pages 同步。
+              for item in data reports badges scripts prompt join-zh.txt icon.svg .nojekyll; do
+                if [ -e "$item" ]; then cp -a "$item" "$pages/$item"; fi
+              done
+              if [ -f tools/desk.py ]; then
+                mkdir -p "$pages/tools"
+                cp -a tools/desk.py "$pages/tools/desk.py"
+              fi
+            fi
+
+            # 旧根目录前端文件（旧静态站 + 旧 service worker 的壳）不再使用，清掉避免残留；
+            # 新站的页面、assets/ 和 sw.js 由下面复制的 web/dist 提供。
+            rm -rf "$pages/vendor" \
+              "$pages/site.css" "$pages/site-core.js" \
+              "$pages/page-index.js" "$pages/page-join.js" "$pages/page-findings.js" \
+              "$pages/page-results.js" "$pages/page-community.js"
+            rm -rf "$pages/assets"
+            find "$pages" -maxdepth 1 -name '*.html' -delete
+            cp -a web/dist/. "$pages"/
+
+            git -C "$pages" add -A
+            if git -C "$pages" diff --cached --quiet; then
+              echo "gh-pages 内容没有变化，跳过发布"
+              exit 0
+            fi
+            git -C "$pages" commit -q -m "deploy: web ${GITHUB_SHA:0:7}"
+            if git -C "$pages" push -q origin gh-pages; then
+              echo "已发布到 gh-pages：$(git -C "$pages" rev-parse --short HEAD)"
+              exit 0
+            fi
+            echo "gh-pages 推送被拒（可能 sync-pages 同时推送），第 $attempt 次重试"
+            git worktree remove --force "$pages" 2>/dev/null || true
+            sleep $((attempt * 3))
+          done
+          echo "推送 gh-pages 失败：重试 5 次仍被拒绝"
+          exit 1
