@@ -270,3 +270,26 @@ class PoolVersion(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class QualityGate(unittest.TestCase):
+    def lean(self, verdicts, frozen=0):
+        claims = {}
+        for i, v in enumerate(verdicts):
+            claims[f'A{i}.claim_1'] = dict(user='w', paper=f'p{i}', status='frozen' if i < frozen else ('disputed' if v == 'problem' else 'pending'),
+                                           reviews=[dict(user='desk-ai', verdict=v, at=f't{i:03d}')])
+        return dict(claims=claims, forms={})
+
+    def test_low_quality_limits_new_papers(self):
+        bad = self.lean(['problem'] * 8 + ['ok'] * 4, frozen=0)
+        self.assertEqual(ci.quality(bad, 'W'), (12, 8))
+        self.assertIn('超过一半', ci.quality_gate(bad, 'w', 'new'))
+        good = self.lean(['problem'] * 3 + ['ok'] * 9)
+        self.assertIsNone(ci.quality_gate(good, 'w', 'new'))           # 过半才限
+        few = self.lean(['problem'] * 6)
+        self.assertIsNone(ci.quality_gate(few, 'w', 'new'))            # 审过不到 10 条不限
+        fixed = self.lean(['problem'] * 8 + ['ok'] * 4, frozen=12)
+        fixed['claims'] = {k: dict(v, status='frozen') if i >= 4 else v for i, (k, v) in enumerate(fixed['claims'].items())}
+        stuck = ci.unresolved_papers(fixed, 'w')
+        self.assertEqual(len(stuck), 0)
+        self.assertIsNone(ci.quality_gate(fixed, 'w', 'new'))          # 没过审的论文不到 5 篇：照常
