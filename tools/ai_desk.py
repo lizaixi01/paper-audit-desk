@@ -133,8 +133,12 @@ Reply with one JSON block only:
 `verdict` may be "ok" only if every checklist item is true. Cover every claim: {claims}.
 For coverage, use the paper's own numbering (e.g. "Theorem 2.1", "Lemma 3"). A result counts as formalised if one of the
 labels below names it, even if you judged that claim a problem. Do not count unnumbered remarks.
+A skip counts only if its reason explains why THAT result cannot be stated faithfully in Lean 4 with Mathlib (e.g. a
+concept Mathlib lacks). Generic reasons ("out of scope", "unrestricted domain", "only checked a finite range", "time")
+do not count: list those results as missing. A claim that only checks finitely many cases of a result stated for all n
+does not formalise that result either: list it as missing.
 Formalised in this file (all claims): {all_labels}
-Skipped by the translator with a stated reason: {skipped}
+Skipped by the translator, with reasons: {skipped}
 
 Checklist items:
 {items}
@@ -155,7 +159,7 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
     everything = sorted((c for c in (s or lean_desk.state())['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
     return prefix + REVIEW_PROMPT.format(
         all_labels='; '.join(str(c['label']) for c in everything) or 'none',
-        skipped='; '.join(str(k.get('label')) for k in f.get('skipped') or []) or 'none',
+        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
         checklist=', '.join(f'"{k}": true or false' for k in lean_desk.CHECKLIST), claims=', '.join(names),
         items='\n'.join(f'- {k}: {v}' for k, v in lean_desk.CHECKLIST.items()), pid=f['paper'], version=f['version'],
         labels='; '.join(f'{n} = {c["label"]}' for n, c in zip(names, claims)), lean=lean,
