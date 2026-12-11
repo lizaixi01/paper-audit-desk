@@ -9803,11 +9803,21 @@
    "label": "Theorem 2.6, |V|=3, pp. 2, 4–5",
    "original": "Every tree assignment admits k edge-disjoint spanning trees, exhausting all edges at criticality.",
    "plain": "保留平行边的重数。用三类端点对的边容量表达所有标号多重超图的三点特例，并证明存在三类生成树的分配数。每类边可按标签分给互不相交的配额，临界时三个配额恰耗尽所有边。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2146,
+     "verdict": "ok",
+     "note": "已读取当前 paper.pdf 全文，首页标明 arXiv:2605.21961v4，2026年8月17日；依据印刷第2页的弱分割连通性、树指派、多重图生成树及临界性定义，以及第4—5页 Theorem 2.6 和其证明，审核限定为标签所注明的 |V|=3 特例。先依据原文与 review-source.lean 独立写入 readback，再核对用户所给 plain。量词：任意三点标号多重超图及任意树指派可按三类二元支持的出现次数 ab、ac、bc，以及三元支持指派树的三种形状次数 p、q、r 编码；p 对应 AB+AC，q 对应 AB+BC，r 对应 AC+BC，全称自然数量词恰覆盖这些数据，未把任意指派弱化为某个指派。边界与假设：k≥1；所有出现次数允许为零且无额外上限。三点集合只有三个非平凡二分割和一个离散分割：前者的弱超额依次为 ab+ac+s、ab+bc+s、ac+bc+s，后者为 ab+ac+bc+2s；单块分割条件恒为0≥0。因此 weakThree 的四个条件正好是印刷公式(1.1)，没有添加图割连通性等较强假设。定义与约定：原文第1—2页按带标签的边出现计数，同支持的不同标签仍不同；三点上的每棵生成树恰由两种不同端点对各取一条边构成，故 threePacking 的 x、y、z 及三个容量限制完整刻画树打包。各端点对内的带标签边可按相应整数配额选取互不重叠的子集，再逐棵配对，恢复真实的 k 棵边不交生成树；反过来任何这样的打包给出这些计数。每棵树没有平行边对，跨树允许平行边，符合原文的 graphic-matroid 约定；计数表达未要求同一超边标签的边留在同一棵树。第1—2页允许删除的单点超边贡献零且指派无边，因此省略它们不改变本命题。临界部分：指派后的容量总和 A+B+C=ab+ac+bc+2(p+q+r)=ρ(H)，三点时 k(|V|−1)=2k，故 threePacking 内的等号前提恰为原文的 k-critical；其后三个等式恰表示用尽所有带标签边，所得 k 棵树可任意排序，得到印刷版所述 full ordered decomposition。可满足性：k=1、ab=ac=1、bc=p=q=r=0 满足全部前提，取 x=1、y=z=0 满足结论。无垃圾值：所有量均为自然数出现次数，不使用截断减法、越界下标或未定义图对象，每组参数都能",
+     "readback": "任取自然数 k、ab、ac、bc、p、q、r，要求 k 至少为一。令 s=p+q+r；若 ab+ac+s、ab+bc+s、ac+bc+s 都至少为 k，且 ab+ac+bc+2s 至少为 2k，则令 A=ab+p+q、B=ac+p+r、C=bc+q+r 后，存在自然数 x、y、z，使 x+y+z=k，x+y≤A、x+z≤B、y+z≤C；并且若 A+B+C=2k，就同时有 x+y=A、x+z=B、y+z=C。这里 x、y、z 分别计数使用 AB 与 AC、AB 与 BC、AC 与 BC 两类边的三种树；结论是在边数容量内选出 k 棵树，并在总容量为 2k 时用尽每一类边。",
+     "at": "2026-12-11T07:43:43Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:43:43Z"
   },
   "A1778.claim_1": {
    "id": "A1778.claim_1",
