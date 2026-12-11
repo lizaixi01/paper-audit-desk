@@ -11361,11 +11361,21 @@
    "label": "Proposition 1, pp. 5–7",
    "original": "A winning seeding for v* exists exactly when there is a spanning binomial arborescence rooted at v*.",
    "plain": "对任意平衡签位高度证明充要性。由胜负结果把每一局的胜方子树放到左侧并添加胜到负的弧，保留顶点排列；反向用递归的二项树嵌入恢复对应冠军。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2184,
+     "verdict": "ok",
+     "note": "已读取当前 paper.pdf（首页标识 arXiv:2602.13422v2，2026-10-15）。核对依据为第2页比赛及 tournament 的定义、第5页 n=2^p（p≥0）的淘汰赛约定、第6页 Definition 2 的 UBA/LBA 定义，以及第7页 Proposition 1。源码第38—41行完整表达两种存在性的充要关系，Fin n 只是有限选手集的编号。虽然 n、h 分别全称量化且未另列 n=2^h，左侧 bracketBalanced 与 spansOnce 强制该等式，右侧 binomialEmbedding 的等层递归与 spansOnce 也强制该等式；不满足时两侧均无见证，因此没有引入额外比赛实例。spansOnce 的 Nodup 与全覆盖保证每位选手恰出现一次，也保证递归两部分顶点不相交；binomialEmbedding 在每一层检查根到根的胜负弧，确实递归构造 Definition 2 的生成二项外向树，并非任意未定义的可达谓词。编码中的左右次序只用于选择获胜根，原文无序签位可交换左右子树，故存在性不受影响。不同选手恰有一个获胜方向由布尔反对称条件保证；对角胜负虽未限制，但无重复叶子使不同子树冠军必不同，故对角 junk 值不会参与比较或形成自环。h=0 对应单选手、零轮比赛和单顶点 UBA，符合原文；n=0 没有指定选手 v，不产生空比赛实例。假设可满足，例如 n=1、h=0 的单叶同时见证两侧。印刷版 Proposition 1 仅要求指定选手存在获胜签位当且仅当存在以其为根的 LBA，此处两方向及根条件均保留；没有额外加入第6页关于签位唯一对应 LBA 的旁述，也未更改印刷版命题中的条件或常数。",
+     "readback": "任取自然数 n、h，任取 Fin n 上的布尔胜负函数 beats 和指定选手 v。假设不同选手之间的两个方向胜负值互为布尔否定。则以下两件事等价：存在一棵叶子恰好无重复地列出全部选手的二叉树，每条根叶路径长 h，逐层让左右子树冠军交手并按 beats 判定胜者，最终冠军为 v；存在一棵同样恰好覆盖全部选手的二叉递归编码，其零层是标记等于指定根的单叶，每个后继层由两个同层编码组成，左侧编码的根保持为指定根，右侧编码有某个根 w，且指定根战胜 w。后一递归表示把两个等大的、顶点不相交的二项外向树以左根指向右根的一条弧合并，最终根为 v。",
+     "at": "2026-12-11T07:56:33Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:56:33Z"
   },
   "A1834.claim_1": {
    "id": "A1834.claim_1",
