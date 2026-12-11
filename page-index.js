@@ -90,13 +90,13 @@
       return '<li><span class="mono">' + D.esc(c.id) + '</span> ' + D.esc(c.label) + ' ' + leanTag(c) +
         (c.plain ? '<br><span class="hint">' + D.esc(c.plain) + '</span>' : '') + '<span class="links">' + actions + '</span></li>';
     };
-    const skipRow = f => '<details class="f"><summary><span class="mono">' + D.esc(f.id) + '</span><span>' + D.esc(f.paper) + ' ' + D.esc(f.version) + ' · ' + D.esc(ctx.titles[f.paper] || '') + '</span>' + D.tag('暂时没法形式化 · @' + f.user, 'neutral') + '</summary>' +
+    const skipRow = f => '<details class="f"><summary><span class="mono">#' + D.esc(f.issue || f.id) + '</span><span>' + D.esc(f.paper) + ' ' + D.esc(f.version) + ' · ' + D.esc(ctx.titles[f.paper] || '') + '</span>' + D.tag('暂时没法形式化 · @' + f.user, 'neutral') + '</summary>' +
       '<div class="body"><ul>' + (f.skipped || []).map(k => '<li>' + D.esc(k.label) + '：' + D.esc(k.why) + '</li>').join('') + '</ul>' +
       '<p class="links">' + issueLink('formalise ' + f.paper, '觉得上面的理由不成立：照 prompt/lean-zh.md 独立形式化这篇论文。格式见 docs/LEAN_PROCESS.md。\n') + D.links(f.paper) + '</p></div></details>';
     const formRow = f => {
       if (f.all_skipped) return skipRow(f);
       const mine = leanClaims.filter(c => c.form === f.id);
-      return '<details class="f"><summary><span class="mono">' + D.esc(f.id) + '</span><span>' + D.esc(f.paper) + ' ' + D.esc(f.version) + ' · ' + D.esc(ctx.titles[f.paper] || '') + '</span>' + D.tag(mine.length + ' 条 · @' + f.user, 'neutral') + '</summary>' +
+      return '<details class="f"><summary><span class="mono">#' + D.esc(f.issue || f.id) + '</span><span>' + D.esc(f.paper) + ' ' + D.esc(f.version) + ' · ' + D.esc(ctx.titles[f.paper] || '') + '</span>' + D.tag(mine.length + ' 条 · @' + f.user, 'neutral') + '</summary>' +
         '<div class="body"><ul>' + mine.map(leanRow).join('') + '</ul>' +
         '<p class="links"><a href="https://github.com/' + D.REPO + '/blob/main/lean/Audit/' + encodeURIComponent(f.id) + '.lean" target="_blank" rel="noopener">Lean 文件</a>' +
         issueLink('review ' + f.id, '按清单逐条审核，见 docs/LEAN_PROCESS.md「第二段」。') +
