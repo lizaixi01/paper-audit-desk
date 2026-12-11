@@ -771,6 +771,17 @@ def review():
         f'记 {s["points"]} 分。' + (f'计分的问题：{"、".join(c["label"] for c in s["confirmed"])}（待 Lean 核实）。' if s['confirmed'] else '')))
 
 
+def release_formalised(claims, lean):
+    """领取人在领取之后已经交了这篇的形式化：释放领取，不再占名额（论文已归他，别人也领不走）。
+    原地改 claims，返回释放的论文。"""
+    forms = [(f.get('paper'), (f.get('user') or '').lower(), f.get('at') or '') for f in (lean.get('forms') or {}).values()]
+    gone = [k for k, v in claims.items() if v.get('status') == 'claimed'
+            and any(p == k and u == (v.get('user') or '').lower() and at >= v.get('at', '') for p, u, at in forms)]
+    for k in gone:
+        del claims[k]
+    return gone
+
+
 def expire():
     claims = load('claims.json', {})
     t = time.time()
@@ -778,6 +789,7 @@ def expire():
             and t - datetime.strptime(v['at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc).timestamp() > LEASE_HOURS * 3600]
     for k in gone:
         del claims[k]
+    gone += release_formalised(claims, load('lean.json', {}))  # 兜底：交了形式化但当时没释放的
     save('claims.json', claims)
     try:  # 顺手给新推荐、还没取到引用数的论文补上（取不到就下次再试）
         import citations

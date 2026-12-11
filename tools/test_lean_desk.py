@@ -221,6 +221,27 @@ class Flow(FlowBase):
         self.assertIn('已移出待领池', msg)
         self.assertEqual(list(self.pool()), ['2501.00002'])
 
+    def test_formalise_releases_own_claim(self):
+        lease = lambda u, at: dict(user=u, status='claimed', at=at, issue=1)
+        ci.save('claims.json', {'2501.00001': lease('alice', '2026-01-01T00:00:00Z'),
+                                '2501.00002': lease('alice', '2026-01-01T00:00:00Z')})
+        self.act('formalise 2501.00001', FORM, 'alice', 50)
+        self.assertEqual(sorted(ci.load('claims.json', {})), ['2501.00002'])   # 交了的释放，没交的还在
+
+    def test_expire_releases_claims_already_formalised(self):
+        lease = lambda u, at: dict(user=u, status='claimed', at=at, issue=1)
+        self.act('formalise 2501.00001', FORM, 'alice', 51)
+        at = lean_desk.state()['forms']['A51']['at']
+        # 当时没释放的旧领取（交在领取之后）由 expire 兜底释放；领取在交之后的（比如重新领来改）不动，别人的不动
+        ci.save('claims.json', {'2501.00001': lease('Alice', at),
+                                '2501.00003': lease('bob', ci.now())})
+        with mock.patch.dict('sys.modules', citations=None):
+            ci.expire()
+        self.assertEqual(sorted(ci.load('claims.json', {})), ['2501.00003'])
+        ci.save('claims.json', {'2501.00001': lease('alice', '2999-01-01T00:00:00Z')})
+        self.assertEqual(ci.release_formalised(ci.load('claims.json', {}), lean_desk.state()), [])
+        self.assertLess(at, '2999')
+
     def test_real_formalisation_clears_skip_flag(self):
         self.setup_pool()
         self.all_skip('alice', 40)
