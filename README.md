@@ -61,7 +61,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 - 每篇论文每人只算分最高的一条确认问题。审核判 ok 的命题后来因形式化写错被作废，这次审核不得分。审计台 AI 不计分。一个人就能走完全程，见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)。
 - 规则在 `tools/ci.py` 的 `LEAN_POINTS`，每小时按 `data/lean.json` 全量重算，改了规则所有人一起重算。
 
-审计台 Lean 流程上线前，维护者用内部流水线审过的 111 篇已按同一规则一次性记在其名下（`data/lean_credits.json` 里 `source: AI4math` 的行，不再重算）。参与者在 Lean 流程里得的分由机器人按 `data/lean.json` 全量重算（`source: desk`）。
+所有人一视同仁，总分只算按现在流程得的 Lean 分（`data/lean_credits.json` 里 `source: desk` 的行，机器人按 `data/lean.json` 全量重算）。审计台 Lean 流程上线前，维护者用内部流水线审过的 111 篇（`source: AI4math` 的行）明细保留，只作「早期贡献」荣誉记录，不计分；这些论文想拿分，要按现在的流程重新走一遍：形式化、AI 审核、覆盖率、证伪、第二版、自动关卡。
 
 复跑时还会拦空跑：pass 或 fail 的脚本如果除了 print 之外没有任何变量、函数或运算（比如照抄模板的 `print('CHECK pass ...')`），按复跑不一致退回。
 

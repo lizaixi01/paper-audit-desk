@@ -331,16 +331,21 @@ def lean_queue(subs, lean=None):
 
 def board(subs, tasks=(), credits=None):
     """贡献榜。总分只算 Lean 分（data/lean_credits.json）。
-    Python 时期（2026-12-10 停收）的线索分照旧算出来放在 clue_points，只作荣誉记录，权重 0；那段工作的回报是「审计先驱者」徽章。"""
+    Python 时期（2026-12-10 停收）的线索分照旧算出来放在 clue_points，只作荣誉记录，权重 0；那段工作的回报是「审计先驱者」徽章。
+    Lean 流程上线前用内部流水线（AI4math）记的分（source=AI4math）也一样：明细保留，放在 early_points，只作「早期贡献」记录，
+    不进总分。一视同仁：那些论文想拿分，要按现在的流程重新走一遍。"""
     credits = load('lean_credits.json', []) if credits is None else credits
     agg = {}
-    new = lambda u: agg.setdefault(u, dict(user=u, points=0, clue_points=0, lean_points=0, reviewed=0, pending=0,
+    new = lambda u: agg.setdefault(u, dict(user=u, points=0, clue_points=0, lean_points=0, early_points=0, reviewed=0, pending=0,
                                            recommended=0, lean={}, sev={k: 0 for k in (*POINTS, '无确认')}))
     for c in credits:
         if not isinstance(c, dict) or c.get('kind') not in LEAN_POINTS or not c.get('user'):
             continue
         b = new(c['user'])
         pts = int(c.get('points', 0))
+        if c.get('source') == 'AI4math':   # 早期内部流水线的分：只作荣誉记录，不进总分
+            b['early_points'] += pts
+            continue
         b['points'] += pts
         b['lean_points'] += pts
         b['lean'][c['kind']] = b['lean'].get(c['kind'], 0) + int(c.get('count', 1))
