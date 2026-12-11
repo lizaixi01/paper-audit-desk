@@ -11096,11 +11096,21 @@
    "label": "Proposition 2.10, PDF pp. 9–10, prior verification range",
    "original": "A_n(q)=∑_(k=1)^n (1+(n−k)q) binom(n−1,k−1) A_(k−1)(q) A_(n−k)(q), with A₀(q)=1.",
    "plain": "完整复跑旧报告的 n=1,…,4，q=0,1,2,3,4。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2179,
+     "verdict": "ok",
+     "note": "已读取当前 paper.pdf，首页标为 arXiv:2312.07351v1，12 Dec 2023；先根据论文与 review-source.lean 独立写入上述读回，再对照 pending 的 plain。审核对象为 label/plain 明确限定的 prior verification range，即 N=1,…,4、q=0,…,4 的有限核验，非命题2.10对所有 N≥1 的完整多项式定理。quantifiers/bounds：源码第36行两个 Fin 全称量词经 n.val+1、q.val 恰好覆盖这二十组，无漏端点。hypotheses：均为正规模和非负整数参数，无额外假设或蕴含前件；这是原多项式在指定整数点的代入。definitions/conventions：PDF第2页式(1.3)定义 M 为最大链按坏边数的 q 权重和，第5页固定 c=(1,…,N+1)，式(2.1)、式(2.2)和引理2.1将反射长度、逆序数、坏边联系起来。源码第9—23行的逆序数与下降乘 q 符合该定义；零基列表是将所有字母统一减一，保序且保持逆序数，交换位置对应右乘换位。长循环的最短换位长度为 N，故从单位元用恰好 N 步到达它的每条路径都是约化分解；各前缀处于绝对序区间，恰好给出最大链，无须另行过滤非交叉性。PDF第9页命题2.10原样为 A_N(q)=Σ_{r=1}^N(1+(N−r)q)·choose(N−1,r−1)·A_{r−1}(q)·A_{N−r}(q)，A_0(q)=1；第10页证明解释末换位的好坏权重与两个子循环。as_printed：源码第28—30行令 m=N−1、k=r−1，得到系数1+(m−k)q、choose(m,k)及子规模k、m−k，逐项与印刷公式一致，未改常数、漏项或补正笔误。燃料每步减一而子规模至多为父规模减一；从(f,N)=(N,N)出发始终f≥规模，所以第26行的燃料耗尽返回一仅在规模零时实际触发，正确保留 A_0=1。satisfiable：Fin 4、Fin 5均非空，命题没有矛盾前提，规模一时唯一换位给出两侧均为一。junk_values：所有可达列表长度恒为N+1且为排列，swaps只产生0≤i<j<N+1，所以p[i]!、p[j]!不会越界；递归中的自然数减法均在k≤m内，无截断伪值；q=0使含坏边路径权重为零，空乘积",
+     "readback": "对每个取值为零至三的 Fin 4 元素和每个取值为零至四的 Fin 5 元素，令实际规模 N 为前者的值加一，参数 q 为后者的值。从列表 [0,1,…,N] 出发，每步任选一对不同位置交换，恰好交换 N 次，只计终点为 [1,2,…,N,0] 的路径；若某步使逆序数严格下降就乘 q，否则乘一，累加所有路径的权重。命题断言此数等于 recurrence q N N。该递归在燃料为零或规模为零时返回一，在燃料 f+1、规模 m+1 时对 k=0,…,m 求和，求和项为 (1+(m-k)q)·choose(m,k)·recurrence(q,f,k)·recurrence(q,f,m-k)。因此命题只断言实际规模一至四、参数零至四的二十个数值比较全部为真。",
+     "at": "2026-12-11T07:53:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null
+   "result": null,
+   "frozen_at": "2026-12-11T07:53:57Z"
   },
   "A1822.claim_1": {
    "id": "A1822.claim_1",
