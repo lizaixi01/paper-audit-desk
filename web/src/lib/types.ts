@@ -283,6 +283,24 @@ export interface ActivityData {
   users?: Record<string, Record<string, Num>>
 }
 
+/** data/ai_usage.json 的一行：审计台 AI 的一轮巡检（tools/lean_desk.py ai_record 写，最近 1000 轮）。 */
+export interface AiUsageRow {
+  at: string
+  seconds?: number
+  limits?: Record<string, number>
+  /** 这一轮每类活做成了几件（出错的不算）。 */
+  done?: Record<string, number>
+  errors?: number
+  /** 各模型调用次数：step 按量付费，free 是免费模型。 */
+  calls?: Record<string, number>
+  /** 服务商账单：本期已用、总额度（元）。 */
+  used?: number
+  total?: number
+  currency?: string
+  /** 这一轮花的钱。 */
+  cost?: number
+}
+
 export interface DataMap {
   activity: ActivityData
   overview: Overview
@@ -298,6 +316,7 @@ export interface DataMap {
   badges: Badge[]
   lean_credits: LeanCredit[]
   agents: AgentsData
+  ai_usage: AiUsageRow[]
 }
 
 export type DataName = keyof DataMap
