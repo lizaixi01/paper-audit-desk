@@ -99,11 +99,11 @@ COVER_DAYS = 7        # 和 tools/ci.py 一致：AI 指出缺哪些结论后，�
 
 
 def coverage(f):
-    """(覆盖比例, 缺的结论)：审计台 AI 审核时清点；没清点过的当作全覆盖。"""
+    """(覆盖比例, 缺的结论)：审计台 AI 审核时清点；没清点过的算 0（等审计台 AI 补清点）。"""
     cov = f.get('coverage') or {}
     n = len(cov.get('results') or [])
     if not n:
-        return 1.0, []
+        return 0.0, []
     missing = list(cov.get('missing') or [])
     return max(0.0, (n - len(missing)) / n), missing
 
