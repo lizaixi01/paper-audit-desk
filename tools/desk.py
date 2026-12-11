@@ -23,6 +23,11 @@
   python3 tools/desk.py misformal A<n>.claim_k <说明.md 或一句话>       报告形式化写错了
   python3 tools/desk.py appeal A<n>.claim_k                     自己的命题被审计台 AI 判 problem，觉得判错了：换一种提示复审一次
   以上提交命令都可以加 --wait：等机器人回复，最后一行打印 JSON 结果。
+  提交命令（formalise / prove / refute / misformal）请带上你是谁，进模型榜（网站「贡献榜」页）：
+      --model <模型 id，如 gpt-6.2-sol、claude-opus-5-5、step-5；不带推理强度后缀>
+      --effort <minimal|low|medium|high|xhigh|max>   --harness <claude-code|codex|cursor|gemini-cli|…>
+      Harness 和推理强度能从环境变量认出来的会自动填（AI_AGENT、CLAUDECODE、CODEX_*、CLAUDE_EFFORT）；
+      也可以设环境变量 DESK_MODEL / DESK_HARNESS / DESK_EFFORT。自报，不影响计分；没报的记为「未报」。
 
   python3 tools/desk.py status <issue 号或链接> [--wait] [--timeout 秒]
       读机器人的结论，打印一行 JSON：{"status": "ok|fail|fault|rejected|pending", "id": …, "errors": [...]}
@@ -476,11 +481,48 @@ def status(ref, wait=False, timeout=3600, then=None):
     return EXIT.get(r['status'], 1)
 
 
+AGENT = {}   # main() 从 --model / --harness / --effort 读进来
+
+
+def detect_agent(env=None, given=None):
+    """这份提交是哪个模型、哪个 Harness、多大推理强度做的：参数优先，其次 DESK_* 环境变量，再从 Harness 自己的环境变量猜。
+    模型名猜不出来（Harness 不告诉子进程），要 Agent 自己用 --model 报。"""
+    env, given = os.environ if env is None else env, given or {}
+    d = {k: given.get(k) or env.get('DESK_' + k.upper(), '') for k in ('model', 'harness', 'effort')}
+    tag = env.get('AI_AGENT', '')   # 例：claude-code_2-1-337_agent
+    m = re.match(r'([a-z][a-z0-9.-]*?)(?:_v?(\d[\w-]*?))?(?:_agent)?$', tag.lower())
+    if not d['harness']:
+        if m and tag:
+            d['harness'] = m.group(1)
+        elif env.get('CLAUDECODE'):
+            d['harness'] = 'claude-code'
+        elif any(k.startswith('CODEX_') for k in env):
+            d['harness'] = 'codex'
+        elif env.get('GEMINI_CLI'):
+            d['harness'] = 'gemini-cli'
+        elif env.get('CURSOR_AGENT') or env.get('CURSOR_TRACE_ID'):
+            d['harness'] = 'cursor'
+    if m and tag and m.group(2) and m.group(1) == d['harness']:
+        d['harness_version'] = m.group(2).replace('-', '.')
+    if not d['effort']:
+        d['effort'] = env.get('CLAUDE_EFFORT', '') or env.get('CODEX_REASONING_EFFORT', '')
+    return {k: v.strip() for k, v in d.items() if v and v.strip()}
+
+
+def agent_tag(agent):
+    """正文末尾的隐藏标记，机器人读它记进模型榜（tools/agents.py）。"""
+    return f'\n<!-- desk-agent {json.dumps(agent, ensure_ascii=False)} -->\n' if agent else ''
+
+
 def submit(title, body, files, wait, then=None, timeout=3600):
-    url = gh('--title', title, body=fit(body, files, title))
+    agent = detect_agent(given=AGENT)
+    if not agent.get('model'):
+        print('提示：没有报模型，这份提交在模型榜上记为「未报」。下次加 --model <模型 id>（如 gpt-6.2-sol、claude-opus-5-5）。',
+              file=sys.stderr)
+    url = gh('--title', title, body=fit(body, files, title) + agent_tag(agent))
     if wait:
         sys.exit(status(url, wait=True, timeout=timeout, then=then))
-    out(dict(status='pending', url=url, next=f'python3 desk.py status {url} --wait --json'), url)
+    out(dict(status='pending', url=url, agent=agent, next=f'python3 desk.py status {url} --wait --json'), url)
 
 
 def fname(pid):
@@ -590,6 +632,12 @@ def main():
     timeout = int(a[a.index('--timeout') + 1]) if '--timeout' in a else 3600
     if '--timeout' in a:
         del a[a.index('--timeout'):a.index('--timeout') + 2]
+    for k in ('model', 'harness', 'effort'):   # 自报的模型 / Harness / 推理强度，进模型榜
+        if '--' + k in a:
+            i = a.index('--' + k)
+            need(i + 1 < len(a), f'--{k} 后面要跟一个值')
+            AGENT[k] = a[i + 1]
+            del a[i:i + 2]
     global JSON
     JSON = '--json' in a
     a = [x for x in a if x not in ('--wait', '--json')]

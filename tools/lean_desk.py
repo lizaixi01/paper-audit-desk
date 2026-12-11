@@ -19,6 +19,7 @@ import hashlib, json, os, re, sys, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import agents  # noqa: E402
 import ci  # noqa: E402
 import lean_check  # noqa: E402
 
@@ -244,6 +245,7 @@ def record(out):
         return
     imports, body = lean_check.split_imports(src)
     n = it['number']
+    agent = agents.agent_of(it['body'])   # 自报的模型 / Harness / 推理强度，给模型榜用（data/agents.json）
     if kind == 'formalise' and not form_meta(it['body'], it['user'])['claims']:
         record_all_skipped(it, groups[0], form_meta(it['body'], it['user'], groups[0]), s)
     elif kind == 'formalise':
@@ -252,7 +254,7 @@ def record(out):
         lean_check.module_path(f'Audit.{fid}').parent.mkdir(parents=True, exist_ok=True)
         lean_check.module_path(f'Audit.{fid}').write_text(lean_check.wrap(f'Audit.{fid}', imports, body), encoding='utf-8')
         s['forms'][fid] = dict(id=fid, paper=groups[0], user=it['user'], issue=n, at=ci.now(), version=meta['version'],
-                               skipped=meta.get('skipped', []))
+                               skipped=meta.get('skipped', []), agent=agent)
         clear_skip_flag(groups[0])
         extra = dict((c, k) for k, c in lean_check.attached(src))
         for c in meta['claims']:
@@ -263,7 +265,8 @@ def record(out):
             if c['name'] in extra:
                 k = extra[c['name']]
                 s['claims'][f'{fid}.{c["name"]}']['attached'] = dict(
-                    kind=k, user=it['user'], issue=n, at=ci.now(), module=f'Audit.{fid}', name=f'{k}_{c["name"]}')
+                    kind=k, user=it['user'], issue=n, at=ci.now(), module=f'Audit.{fid}', name=f'{k}_{c["name"]}',
+                    agent=agent)
         names = '、'.join(f'`{fid}.{c["name"]}`（{c["label"]}）' + ('，附证伪' if extra.get(c['name']) == 'refute' else
                                                                    '，附证明' if extra.get(c['name']) == 'prove' else '')
                          for c in meta['claims'])
@@ -280,7 +283,7 @@ def record(out):
         c = s['claims'][ids[0]]
         if kind in ('prove', 'refute'):
             c['status'] = 'proved' if kind == 'prove' else 'refuted'
-            c['result'] = dict(kind=kind, user=it['user'], issue=n, at=ci.now(), module=f'Sub.S{n}')
+            c['result'] = dict(kind=kind, user=it['user'], issue=n, at=ci.now(), module=f'Sub.S{n}', agent=agent)
             if kind == 'refute':
                 c['severity'] = '实质性'
                 reply(f'Lean 证伪通过：`{ids[0]}`（{c["label"]}）不成立，内核核对了 `solution : {goal}`，只用标准公理。\n\n'
@@ -425,6 +428,8 @@ def apply_attached(c):
     if c['status'] == 'frozen' and a and not c.get('result'):
         c['status'] = 'proved' if a['kind'] == 'prove' else 'refuted'
         c['result'] = dict(kind=a['kind'], user=a['user'], issue=a['issue'], at=ci.now(), module=a['module'], name=a['name'])
+        if a.get('agent'):
+            c['result']['agent'] = a['agent']
         if a['kind'] == 'refute':
             c['severity'] = '实质性'
 
@@ -703,7 +708,7 @@ def misformal():
     if len(it['body'].strip()) < 20:
         return reply('请写清楚形式化哪里和原文不一致（最好附一个很短的 Lean 证明或反例说明它变空洞或变义了）',
                      'rejected', errors=['说明太短'])
-    c['reports'].append(dict(user=it['user'], issue=it['number'], at=ci.now(), status='open'))
+    c['reports'].append(dict(user=it['user'], issue=it['number'], at=ci.now(), status='open', agent=agents.agent_of(it['body'])))
     ci.save(STATE, s)
     reply(f'已记录对 `{cid}` 的形式化错误报告。维护者核实后会评论 /retire 作废这条命题；作废后报告人加分，'
           f'正确的形式化可以重新 `formalise`。', 'ok', claims=[cid])
@@ -845,6 +850,9 @@ def credits(s, mult=lambda paper: 1):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。审计台 AI（desk-ai）不计分。"""
     P = ci.LEAN_POINTS
     rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
+    def tagged(row, rec):   # 模型榜用：带上这次提交自报的模型 / Harness；旧记录和什么都没报的不带
+        a = (rec or {}).get('agent') or {}
+        return dict(row, agent=a) if any(v != agents.UNKNOWN for v in a.values()) else row
     # 形式化：每人每篇论文算一次（至少一条命题被冻结），按覆盖率给（ci.coverage，审计台 AI 清点）。
     # 论文主人取覆盖得最好的那份；别人只按补上了主人缺的几条算（主人缺的结论开放以后）
     alive = lambda f: any(c['form'] == f['id'] and c['status'] in ('frozen', 'proved', 'refuted') for c in claims)
@@ -867,24 +875,26 @@ def credits(s, mult=lambda paper: 1):
     for (u, paper), (f, frac) in best_form.items():
         pts = round(P['formalise'] * frac * mult(paper))
         if pts:
-            rows.append(dict(user=f['user'], kind='formalise', paper=paper, ref=f['id'], points=pts, coverage=round(frac, 3),
-                             mult=mult(paper)))
+            rows.append(tagged(dict(user=f['user'], kind='formalise', paper=paper, ref=f['id'], points=pts, coverage=round(frac, 3),
+                                    mult=mult(paper)), f))
     best = {}   # 确认的问题：分给写出这条命题的人（反例也只能由他交）；每人每篇论文只取分最高的一条
     for c in claims:
         if c['status'] == 'retired':
             for r in c['reports']:
                 if r['status'] == 'accepted':
-                    rows.append(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
-                                     points=P['correct'] * mult(c['paper'])))
+                    rows.append(tagged(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
+                                            points=P['correct'] * mult(c['paper'])), r))
             continue
         if c['status'] == 'proved':
-            rows.append(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
-                             points=P['prove'] * mult(c['paper'])))
+            rows.append(tagged(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
+                                    points=P['prove'] * mult(c['paper'])), c['result']))
         if not confirmed(c, s):
             continue
         m = mult(c['paper'])
         kind = 'problem' if c.get('severity', '实质性') == '实质性' else 'problem_misprint'
-        row = dict(user=c['user'], kind=kind, paper=c['paper'], ref=c['id'], mult=m, points=P[kind] * m)
+        r = c.get('result') or {}   # 确认的问题记在交证伪的那次提交上；证伪是别人交的，就记在形式化上
+        by = r if r.get('kind') == 'refute' and str(r.get('user', '')).lower() == c['user'].lower() else s['forms'].get(c['form'])
+        row = tagged(dict(user=c['user'], kind=kind, paper=c['paper'], ref=c['id'], mult=m, points=P[kind] * m), by)
         key = (c['user'].lower(), c['paper'])   # 每人每篇论文只算分最高的一条确认问题
         if not ai(c['user']) and (key not in best or row['points'] > best[key]['points']):
             best[key] = row
@@ -897,6 +907,7 @@ def sync(s):
     rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.bounty(cites.get(p)))]
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
+    ci.save('agents.json', agents.board(keep + rows))
     ci.save('findings.json', findings(s, ci.load('findings.json', [])))
     queue = ci.lean_queue(ci.load('submissions.json', []), s)
     ci.save('lean_queue.json', queue)

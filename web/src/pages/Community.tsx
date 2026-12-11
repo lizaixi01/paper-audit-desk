@@ -14,6 +14,7 @@ import ErrorBar from '../components/ErrorBar'
 import ScoreBreakdown from '../components/ScoreBreakdown'
 import PioneerBadge, { pioneerNo } from '../components/PioneerBadge'
 import RecentClaims from '../components/RecentClaims'
+import AgentBoard from '../components/AgentBoard'
 import { addIssueUrl, GITHUB, helpIssueUrl, SITE, userPath } from '../lib/site'
 import type { Badge, LeaderboardEntry } from '../lib/types'
 
@@ -80,7 +81,7 @@ const githubUrl = (user: string): string => 'https://github.com/' + encodeURICom
 
 export default function Community() {
   const { data, loading, error, retry } = useData(
-    ['leaderboard', 'badges', 'lean_credits'],
+    ['leaderboard', 'badges', 'lean_credits', 'agents'],
     ['leaderboard', 'badges'],
   )
   const [rankQ, setRankQ] = useState('')
@@ -169,6 +170,8 @@ export default function Community() {
             </div>
           )}
         </Section>
+
+        <AgentBoard data={data.agents} loading={loading} />
 
         <Section
           id="pioneers"

@@ -254,6 +254,29 @@ export interface Badge {
   note?: string
 }
 
+/** data/agents.json 的一行：一个模型、一个 Harness，或矩阵里的一格（tools/agents.py 生成）。 */
+export interface AgentRow {
+  name?: string
+  model?: string
+  harness?: string
+  provider?: string
+  points?: Num
+  formalise?: Num
+  prove?: Num
+  problem?: Num
+  users?: Num
+  /** 按推理强度分的分数；全是 unknown 时省略。 */
+  efforts?: Record<string, Num>
+}
+
+/** data/agents.json：模型榜。模型、Harness、推理强度都是提交者自报的。 */
+export interface AgentsData {
+  models?: AgentRow[]
+  harnesses?: AgentRow[]
+  matrix?: AgentRow[]
+  unreported?: { points?: Num; users?: Num }
+}
+
 /** data/activity.json：每个用户按北京时间日期记录当天得的 Lean 分。 */
 export interface ActivityData {
   updated?: string
@@ -274,6 +297,7 @@ export interface DataMap {
   leaderboard: LeaderboardEntry[]
   badges: Badge[]
   lean_credits: LeanCredit[]
+  agents: AgentsData
 }
 
 export type DataName = keyof DataMap
