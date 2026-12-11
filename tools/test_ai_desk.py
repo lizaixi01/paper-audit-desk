@@ -374,3 +374,76 @@ class OneShot(base.FlowBase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Screen(unittest.TestCase):
+    """推荐的论文：审计台 AI 判断能不能审计，记录 job 把结论写进待领池和待审区。"""
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        for m in (mock.patch.object(ci, 'DATA', Path(self.tmp.name)), mock.patch.object(ci, 'citations_of', return_value=7)):
+            m.start(); self.addCleanup(m.stop)
+        ci.save('tasks.json', [dict(id='2501.00001', topic='nt')])
+        ci.save('overview.json', dict(open_tasks=1))
+        ci.save('directions.json', [dict(id='graph', open=0)])
+        ci.save('proposals.json', [dict(id='2501.00009', title='Ramsey numbers of cycles', year=2025, field='math.CO', topic='graph',
+                                        abstract='We determine r(C_n, K_4).', note='某某老师推荐', user='u', issue=9,
+                                        at='2026-12-12T00:00:00Z', status='pending')])
+
+    def answer(self, **v):
+        return lambda prompt: '```json\n' + json.dumps(v, ensure_ascii=False) + '\n```'
+
+    def test_formalisable_paper_goes_to_pool_without_note(self):
+        p = ci.load('proposals.json', [])[0]
+        r = ai_desk.screen(p, self.answer(formalisable=True, mathlib=['SimpleGraph', 'SimpleGraph.CliqueFree'],
+                                          claim='对 n ≥ 4，r(C_n, K_4) 的精确值', why='图和团 Mathlib 都有'),
+                           names={'SimpleGraph', 'SimpleGraph.CliqueFree'})
+        self.assertTrue(r['ok'])
+        notes = lean_desk.apply_ai({}, r, write=True)
+        t = ci.load('tasks.json', [])[0]
+        self.assertEqual((t['id'], t['why'], t['added_by'], t['topic'], t['citations']),
+                         ('2501.00009', '对 n ≥ 4，r(C_n, K_4) 的精确值', 'u', 'graph', 7))
+        q = ci.load('proposals.json', [])[0]
+        self.assertEqual(q['status'], 'accepted')
+        self.assertNotIn('note', q)
+        self.assertNotIn('abstract', q)
+        self.assertEqual(notes[0][0], 9)
+        self.assertIn('"kind": "ai-add", "status": "ok"', notes[0][1])
+        self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
+
+    def test_made_up_mathlib_name_is_rejected(self):
+        r = ai_desk.screen(ci.load('proposals.json', [])[0],
+                           self.answer(formalisable=True, mathlib=['SimpleGraph', 'SimpleGraph.MadeUp'], claim='x', why='y'),
+                           names={'SimpleGraph'})
+        self.assertFalse(r['ok'])
+        self.assertIn('SimpleGraph.MadeUp', r['why'])
+        notes = lean_desk.apply_ai({}, r, write=True)
+        self.assertEqual(len(ci.load('tasks.json', [])), 1)
+        self.assertEqual(ci.load('proposals.json', [])[0]['status'], 'rejected')
+        self.assertIn('"status": "rejected"', notes[0][1])
+
+    def test_names_in_public_text_are_not_published(self):
+        with self.assertRaises(ValueError):
+            ai_desk.screen(ci.load('proposals.json', [])[0],
+                           self.answer(formalisable=True, mathlib=['SimpleGraph'], claim='某某老师证明的 Ramsey 数', why='y'),
+                           names={'SimpleGraph'})
+        r = ai_desk.screen(ci.load('proposals.json', [])[0],
+                           self.answer(formalisable=False, mathlib=[], claim='', why='Prof. X 的码 Mathlib 没有'), names=set())
+        self.assertNotIn('Prof.', r['why'])
+
+    def test_errors_retry_then_give_up(self):
+        for i in range(3):
+            notes = lean_desk.apply_ai({}, dict(kind='screen', paper='2501.00009', error='timeout'), write=True)
+        p = ci.load('proposals.json', [])[0]
+        self.assertEqual((p['status'], p['tries']), ('error', 3))
+        self.assertIn('"status": "rejected"', notes[0][1])
+        self.assertEqual(ai_desk.screens(), [])
+
+    def test_sweep_screens_pending_proposals(self):
+        model = self.answer(formalisable=False, mathlib=[], claim='', why='结论是算法复杂度')
+        with mock.patch.object(lean_desk, 'state', return_value=dict(forms={}, claims={})), \
+                mock.patch.object(ai_desk, 'usage', return_value=None), \
+                mock.patch.object(ai_desk, 'mathlib_names', return_value=None):
+            r = ai_desk.sweep(None, ask=model)
+        self.assertEqual([(x['kind'], x['paper'], x['ok']) for x in r['results']], [('screen', '2501.00009', False)])

@@ -260,3 +260,33 @@ class WaitForReview(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Add(unittest.TestCase):
+    def test_arxiv_id_forms(self):
+        for x in ('2501.01234', 'arXiv:2501.01234v2', 'https://arxiv.org/abs/2501.01234', 'arxiv.org/pdf/2501.01234v3.pdf'):
+            self.assertEqual(desk.arxiv_id(x), '2501.01234')
+        self.assertEqual(desk.arxiv_id('math/0207208v1'), 'math/0207208')
+        self.assertIsNone(desk.arxiv_id('hello'))
+
+    def test_status_waits_for_ai_verdict(self):
+        body = '理由' + desk.BODY_SEP + '已收到推荐\n\n<!-- desk-result {"kind": "add", "status": "ok", "paper": "2501.00009", "screen": "pending"} -->'
+        ai = comments(('github-actions[bot]', '**审计台 AI**：能审计\n\n<!-- desk-result {"kind": "ai-add", "status": "ok", '
+                                              '"paper": "2501.00009", "claim": "c", "why": "w", "next": "python3 desk.py claim 2501.00009 --wait --json"} -->'))
+        buf = io.StringIO()
+        with mock.patch.object(desk.subprocess, 'run', fake_run(ai, graphql=issue_body(body, 'github-actions'))), redirect_stdout(buf):
+            code = desk.status('42', wait=True, timeout=0)
+        r = json.loads(buf.getvalue())
+        self.assertEqual((code, r['status'], r['screen'], r['claim'], r['paper']), (0, 'ok', 'ok', 'c', '2501.00009'))
+        buf = io.StringIO()
+        with mock.patch.object(desk.subprocess, 'run', fake_run(comments(), graphql=issue_body(body, 'github-actions'))), redirect_stdout(buf):
+            code = desk.status('42', wait=False)
+        self.assertEqual((code, json.loads(buf.getvalue())['status']), (3, 'pending'))
+
+    def test_local_duplicate_does_not_open_issue(self):
+        calls = []
+        with mock.patch.object(desk, 'get', return_value=[dict(id='2501.00001')]), \
+                mock.patch.object(desk.subprocess, 'run', fake_run('', calls)), redirect_stdout(io.StringIO()), \
+                self.assertRaises(SystemExit) as e:
+            desk.add(['https://arxiv.org/abs/2501.00001v2'], wait=False)
+        self.assertEqual((e.exception.code, calls), (1, []))

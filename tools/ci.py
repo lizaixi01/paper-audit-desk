@@ -1,6 +1,7 @@
 """GitHub Actions 用的审计台后端（没有服务器，状态都在 data/*.json 里）。
   python3 tools/ci.py claim            领取：读 ISSUE_* 环境变量，写 data/claims.json
-  python3 tools/ci.py add              推荐论文：标题 add <arXiv 编号>，查重后加入 data/tasks.json
+  python3 tools/ci.py add              推荐论文：标题 add <arXiv 编号>，查重、查分类后进待审区 data/proposals.json，
+                                       审计台 AI 判断能用 Lean 审计才进待领池（tools/ai_desk.py screen）
   python3 tools/ci.py rerun <dir>      复跑：从提交里取出脚本，在无权限的 job 里逐个运行，结果写 <dir>/rerun.json
   python3 tools/ci.py record <dir>     记录：把提交和复跑结果写进 data/submissions.json
   python3 tools/ci.py review           维护者裁决：评论 /accept 标签列表 或 /reject（只在有争议时需要）
@@ -33,6 +34,7 @@ MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
 BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分数乘以这个倍数
 RECOMMEND_POINTS = 5
+MAX_ADDS_PER_DAY = 20   # 每人每天（UTC）最多推荐几篇，防止批量刷满待审区
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
     # 一篇论文得的所有分都乘赏金（ci.bounty，按引用数）。人只做领取、形式化、提交；审核、第二版、等价是审计台 AI 做的，不计分
@@ -440,7 +442,8 @@ def arxiv_meta(pid):
     title = re.sub(r'\s+', ' ', (re.search(r'<title>(.*?)</title>', e, re.S) or [None, ''])[1]).strip()
     cat = (re.search(r'arxiv:primary_category[^>]*term="([^"]+)"', e) or [None, ''])[1]
     year = (re.search(r'<published>(\d{4})', e) or [None, None])[1]
-    return dict(title=title, field=cat, year=int(year) if year else None) if title else None
+    abstract = re.sub(r'\s+', ' ', (re.search(r'<summary>(.*?)</summary>', e, re.S) or [None, ''])[1]).strip()
+    return dict(title=title, field=cat, year=int(year) if year else None, abstract=abstract) if title else None
 
 
 def in_deepmind(pid):
@@ -470,36 +473,49 @@ def topic_of(title):
     return next((k for k, pat in TOPICS if re.search(pat, t)), 'other')
 
 
+def add_tag(text, status, **extra):
+    return f'{text}\n\n<!-- desk-result {json.dumps(dict(kind="add", status=status, **extra), ensure_ascii=False)} -->'
+
+
 def add():
-    """推荐一篇没人审过的论文：查重（待领池、已审、已提交、DeepMind formal-papers），再加入待领池。"""
+    """推荐一篇没人审过的论文。机器人只做能机械判断的：编号、查重（待领池、待审区、已审、DeepMind formal-papers）、
+    arXiv 主分类、每人每天的上限；通过的进待审区 data/proposals.json，由审计台 AI 判断能不能用 Lean 审计，能才进待领池。
+    推荐理由只给审计台 AI 参考，不进待领池、不在网站上显示：网站上的说明由 AI 重写，不含人名和单位。"""
+    import screen   # noqa: PLC0415  只在这里用：主分类白名单和方向
     it = issue()
     pid = paper_id(it['title'])
     if not pid:
-        return say('标题里没有找到 arXiv 编号。标题写成 `add 2501.01234` 这样。')
-    tasks = load('tasks.json', [])
-    if any(t['id'] == pid for t in tasks):
-        return say(f'`{pid}` 已经在待领池里了，谢谢！可以直接领取它。')
+        return say(add_tag('标题里没有找到 arXiv 编号。标题写成 `add 2501.01234` 这样。', 'rejected', reason='bad_id'))
+    rej = lambda text, reason: say(add_tag(text, 'rejected', paper=pid, reason=reason))
+    props = load('proposals.json', [])
+    today = now()[:10]
+    if sum(p.get('user', '').lower() == it['user'].lower() and p.get('at', '')[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
+        return rej(f'你今天（UTC）已经推荐了 {MAX_ADDS_PER_DAY} 篇，明天再推荐。', 'limit')
+    if any(t['id'] == pid for t in load('tasks.json', [])):
+        return rej(f'`{pid}` 已经在待领池里了，谢谢！可以直接领取它。', 'duplicate')
+    if any(p['id'] == pid and p.get('status') == 'pending' for p in props):
+        return rej(f'`{pid}` 已经有人推荐，正在等审计台 AI 判断。', 'duplicate')
     if any(p['id'] == pid for p in load('papers.json', [])) or any(s['paper'] == pid for s in load('submissions.json', [])):
-        return say(f'`{pid}` 已经审计过了，结果在审计台的「审计结果」里。')
+        return rej(f'`{pid}` 已经审计过了，结果在审计台的「审计结果」里。', 'audited')
     try:
         meta = arxiv_meta(pid)
     except RuntimeError as e:
-        return say(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。')
+        return say(add_tag(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid))
     if not meta:
-        return say(f'arXiv 上找不到 `{pid}`，请检查编号。')
+        return rej(f'arXiv 上找不到 `{pid}`，请检查编号。', 'not_found')
+    if meta['field'] not in screen.KEEP:
+        return rej(f'`{pid}` 的 arXiv 主分类是 {meta["field"] or "未知"}，审计台只收数学和离散、理论计算机方向。', 'category')
     if in_deepmind(pid):
-        return say(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！')
-    why = re.sub(r'\s+', ' ', it['body'] or '').strip()[:200]
-    cites = citations_of(pid)
-    tasks.insert(0, dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'], topic=topic_of(meta['title']),
-                         citations=cites or 0, citations_checked=cites is not None, why=why, source='user',
-                         added_by=it['user'], added_at=now()))
-    save('tasks.json', tasks)
-    sync_counts(tasks)
-    m = bounty(cites)
-    say(f'已把 `{pid}` 加入待领池：{meta["title"]}\n\n'
-        + (f'这篇引用 {cites} 次，是**赏金论文**：确认的问题按 {m} 倍计分。\n\n' if m > 1 else '')
-        + f'如果它之后被两人独立判为实质性问题，你作为推荐人加 {RECOMMEND_POINTS} 分。', quiet=True)
+        return rej(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！', 'deepmind')
+    props.append(dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'],
+                      topic=screen.topic(meta['field'], meta['title']), abstract=meta.get('abstract', '')[:3000],
+                      note=re.sub(r'\s+', ' ', it['body'] or '').strip()[:500],
+                      user=it['user'], issue=int(it['number']), at=now(), status='pending'))
+    save('proposals.json', props)
+    say(add_tag(f'已收到推荐：{meta["title"]}\n\n'
+                '审计台 AI 会读摘要，判断它的主要结论能不能忠实地写成 Lean 命题，通常一小时内在这里回复。'
+                '能写才放进待领池；网站上的说明由 AI 重写，不显示推荐理由。',
+                'ok', paper=pid, screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json'), quiet=True)
 
 
 def sync_counts(tasks):

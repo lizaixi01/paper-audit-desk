@@ -174,21 +174,35 @@ class Add(unittest.TestCase):
             ci.add()
         return (ci.ROOT / 'comment.md').read_text()
 
-    def test_new_paper_goes_to_the_front_with_recommender(self):
-        msg = self.add('add 2501.00009')
-        t = ci.load('tasks.json', [])[0]
-        self.assertEqual((t['id'], t['topic'], t['added_by'], t['citations'], t['why']), ('2501.00009', 'code', 'u', 150, '表 2 可疑'))
-        self.assertIn('赏金论文', msg)
-        self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
-        self.assertEqual([d['open'] for d in ci.load('directions.json', [])], [1, 1])
+    def test_new_paper_waits_in_proposals_not_in_pool(self):
+        msg = self.add('add 2501.00009', body='高照省老师的论文，表 2 可疑')
+        self.assertEqual(len(ci.load('tasks.json', [])), 1)          # 没进待领池
+        p = ci.load('proposals.json', [])[0]
+        self.assertEqual((p['id'], p['status'], p['topic'], p['user'], p['issue']), ('2501.00009', 'pending', 'code', 'u', 9))
+        self.assertIn('"screen": "pending"', msg)
+        self.assertTrue((ci.ROOT / 'comment.quiet').exists())
 
-    def test_duplicates_audited_and_deepmind_are_rejected(self):
-        self.assertIn('已经在待领池', self.add('add 2501.00001'))
-        self.assertIn('已经审计过', self.add('add 2501.00002'))
+    def test_rejections_carry_reason(self):
+        self.assertIn('"reason": "duplicate"', self.add('add 2501.00001'))
+        self.assertIn('"reason": "audited"', self.add('add 2501.00002'))
         with mock.patch.object(ci, 'in_deepmind', return_value=True):
-            self.assertIn('DeepMind', self.add('add 2501.00003'))
-        self.assertIn('没有找到 arXiv 编号', self.add('add something'))
-        self.assertEqual(len(ci.load('tasks.json', [])), 1)
+            self.assertIn('"reason": "deepmind"', self.add('add 2501.00003'))
+        self.assertIn('"reason": "bad_id"', self.add('add something'))
+        with mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Deep nets', field='cs.LG', year=2025)):
+            self.assertIn('"reason": "category"', self.add('add 2501.00004'))
+        with mock.patch.object(ci, 'arxiv_meta', return_value=None):
+            self.assertIn('"reason": "not_found"', self.add('add 2501.00005'))
+        with mock.patch.object(ci, 'arxiv_meta', side_effect=RuntimeError('arXiv 暂时连不上（503）')):
+            self.assertIn('"status": "fault"', self.add('add 2501.00006'))
+        self.assertEqual(ci.load('proposals.json', []), [])
+
+    def test_pending_proposal_is_a_duplicate_and_daily_limit(self):
+        self.add('add 2501.00009')
+        self.assertIn('正在等审计台 AI', self.add('add 2501.00009', user='v'))
+        with mock.patch.object(ci, 'MAX_ADDS_PER_DAY', 2):
+            self.add('add 2501.00010')
+            self.assertIn('"reason": "limit"', self.add('add 2501.00011'))
+            self.assertIn('"status": "ok"', self.add('add 2501.00011', user='v'))
 
 
 class Hollow(unittest.TestCase):

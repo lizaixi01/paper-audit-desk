@@ -39,7 +39,10 @@
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
       没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
   （Python 审计提交 submit/check 已于 2026-12-10 停收）
-  python3 tools/desk.py add <arXiv 编号> [为什么值得审]         推荐一篇没人审过的论文进待领池（机器人查重）"""
+  python3 tools/desk.py add <arXiv 编号或链接> [为什么值得审] [--wait]
+      推荐一篇没人审过的论文。机器人查重、查分类后进待审区，审计台 AI 读摘要判断能不能用 Lean 审计，能才进待领池。
+      --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
+      理由里不要写老师、作者的姓名或单位；每人每天最多推荐 20 篇。"""
 import importlib.util, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
@@ -467,6 +470,8 @@ def status(ref, wait=False, timeout=3600, then=None):
     while wait and r['status'] == 'pending' and time.time() < end:
         time.sleep(30)    # Lean 检查一般要几分钟到半小时
         r = result(n)
+    if r.get('kind') == 'add' and r['status'] == 'ok' and r.get('screen') == 'pending':
+        return add_status(r, wait, end)
     if then and wait and r['status'] == 'ok' and r.get('claims'):
         a = result(n, then)
         while a['status'] == 'pending' and time.time() < end:
@@ -479,6 +484,45 @@ def status(ref, wait=False, timeout=3600, then=None):
         r.update(review=a.get('claims'), why=a.get('why') or {}, next=a.get('next') or '')
     print(json.dumps(r, ensure_ascii=False))
     return EXIT.get(r['status'], 1)
+
+
+def add_status(r, wait, end):
+    """推荐：机器人收下后（screen=pending）再等审计台 AI 的判断（ai-add），合在一起打印。"""
+    a = result(r['issue'], 'ai-add')
+    while wait and a['status'] == 'pending' and time.time() < end:
+        time.sleep(60)    # 审计台 AI 每轮巡检判一批，通常一小时内
+        a = result(r['issue'], 'ai-add')
+    if a['status'] == 'pending':
+        r.update(status='pending', next=f'审计台 AI 还没判断；过一会儿 python3 desk.py status {r["issue"]} --wait --json')
+    else:
+        r.update(status=a['status'], screen=a['status'], claim=a.get('claim', ''), why=a.get('why', ''), next=a.get('next', ''))
+    print(json.dumps(r, ensure_ascii=False))
+    return EXIT.get(r['status'], 1)
+
+
+def arxiv_id(ref):
+    """arXiv 编号的各种写法 → 不带版本号的编号：2501.01234、arXiv:2501.01234v2、https://arxiv.org/abs/…、/pdf/….pdf、math/0207208。"""
+    x = re.sub(r'^(?:https?://)?(?:www\.)?arxiv\.org/(?:abs|pdf)/', '', ref.strip(), flags=re.I)
+    x = re.sub(r'^arxiv:\s*', '', x, flags=re.I).removesuffix('.pdf').strip('/')
+    x = re.sub(r'v\d+$', '', x)
+    return x if re.fullmatch(r'\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7}', x) else None
+
+
+def add(argv, wait):
+    need(argv, 'add <arXiv 编号或链接> [为什么值得审]')
+    pid = arxiv_id(argv[0])
+    need(pid, f'看不出 arXiv 编号：{argv[0]}（写成 2501.01234 或 https://arxiv.org/abs/2501.01234）')
+    if any(t.get('id') == pid for t in get('tasks.json') or []):
+        out(dict(status='rejected', paper=pid, reason='duplicate', next=f'python3 desk.py claim {pid} --wait --json'),
+            f'{pid} 已经在待领池里，可以直接领取')
+        sys.exit(EXIT['rejected'])
+    if any(p.get('id') == pid for p in get('papers.json') or []):
+        out(dict(status='rejected', paper=pid, reason='audited', next=''), f'{pid} 已经审计过')
+        sys.exit(EXIT['rejected'])
+    url = gh('--title', f'add {pid}', body=' '.join(argv[1:]))
+    if wait:
+        sys.exit(status(url, wait=True, timeout=7200))
+    out(dict(status='pending', paper=pid, url=url, next=f'python3 desk.py status {url} --wait --json'), url)
 
 
 AGENT = {}   # main() 从 --model / --harness / --effort 读进来
@@ -734,8 +778,7 @@ def main():
             print('结果较大，已放进 Gist：', url)
         gh('--title', f'submit {pid}', body=body)
     elif a[0] == 'add':
-        pid = re.sub(r'v\d+$', '', re.sub(r'^.*abs/', '', a[1]))
-        gh('--title', f'add {pid}', body=' '.join(a[2:]))
+        add(a[1:], wait)
     else:
         print(__doc__)
 
