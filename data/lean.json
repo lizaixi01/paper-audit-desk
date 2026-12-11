@@ -6406,8 +6406,17 @@
    "label": "Proposition 2.1",
    "original": "Let $I\\subset S$ be a polymatroidal ideal. Then for every $i\\in [n]$ the ideal $I_{\\{i\\}}$ is again polymatroidal.",
    "plain": "对任意 n ≥ 1、域 K 上多元多项式环 S = K[x_1,...,x_n] 中的多拟阵理想 I 及任意 i ∈ [n]，令 x_i ↦ 1 所得理想 I_{\\{i\\}} ⊂ K[x_j : j ≠ i] 仍为多拟阵理想。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第8页 Proposition 2.1，第7—8页的基交换定义。Lean 23—31行以非空等度指数族及交换公理定义多拟阵理想；固定次数使该族自动有限，交换时被减坐标为正且增减指标不同，自然数减法无截断偏差。33—41行确为变量代入1的理想像。Fin n 与印刷版从1编号只差重标；n=0 时不存在被量化的 i，无新增实质情形。次数0的单位理想对应秩0基，原文未排除。n=1、I=(x) 给出可满足实例。与随后核对的 plain 数学内容一致。",
+     "readback": "任取域上的有限变量多项式环、多拟阵理想及一个变量，把该变量送到一以后，像理想在其余变量的环里仍满足等度单项式基的交换条件。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6420,8 +6429,17 @@
    "label": "Corollary 2.2",
    "original": "If $I$ is a polymatroidal ideal, then $I(P)$ is a polymatroidal ideal for all $P\\in V^\\ast(I)$.",
    "plain": "若 I 为多拟阵理想，则对任意 P ∈ V^*(I)（含 I 的单项式素理想 P_A），局部替换理想 I(P_A) ⊂ K[x_j : j ∈ A] 仍为多拟阵理想。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第9页 Corollary 2.2；第2、5页定义 V* 与 I(P)。Lean VStar 恰为包含 I 的坐标素理想，补集上的 substSet 恰为 I(P)。用 A 遍历替代 P 遍历没有遗漏；输出变量子类型与 A 自然对应。n=0 时唯一多拟阵理想为单位理想，无包含它的坐标素理想，前提不成立；这不引入非原文结论。取一个变量、I=P=(x) 可满足前提。无局部环与替换环混淆。plain 与此一致。",
+     "readback": "任取多拟阵理想和包含它的坐标素理想，将该素理想指标集合之外的全部变量代入一，所得像理想仍是多拟阵理想。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6434,8 +6452,17 @@
    "label": "Proposition 2.3",
    "original": "Let $I\\subset S$ be a polymatroidal ideal. Then $I$ has the persistence property.",
    "plain": "任意多拟阵理想 I 满足持久性：对任意素理想 P 与 k ≥ 1，若 P ∈ Ass(I^k)，则 P ∈ Ass(I^{k+1})。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第9页 Proposition 2.3；第3—4页 persistence 定义，第1页 Ass(I)=Ass(S/I) 约定。assSet 使用商模的真正 associatedPrimes；虽然 P 的类型是任意 Ideal，成员前提已保证它为素理想，无需另加 IsPrime。幂次严格限制 k≥1。n=0 的单位理想无伴随素理想，仅为空前提。n=1、I=P=(x)、k=1 是非空实例。plain 的持久性读法吻合。",
+     "readback": "对任意多拟阵理想、任意理想对象和任意正整数幂次，只要该对象是这一幂的商模的伴随素理想，它也是下一幂的商模的伴随素理想。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6448,8 +6475,17 @@
    "label": "Lemma 3.1",
    "original": "Let $I$ be a transversal polymatroidal ideal. Then $I$ has a unique presentation as in (6): $I=\\prod_{j=1}^s P_{G_j}^{a_j}$ with $a_j\\geq 1$ and $G_j\\neq G_k$ for $j\\neq k$.",
    "plain": "对 n ≥ 1，任意截多拟阵理想 I 具有唯一标准分解 I = ∏_{G} P_G^{e(G)}，其中 e : 2^{[n]} → ℕ 支集非空、不含空集且指标均 ≥ 1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第10页 Lemma 3.1 及式(1)、(2)。题附 original 所称式(6)在锁定 v2 中实为式(2)；Lean 乘积内容对应式(2)。指数函数编码不同非空 G 的正指数，零指数是缺席因子，有限子集类型使乘积有限；e(∅)=0 被强制，0次幂为单位理想，不产生额外分解。函数唯一性恰好消除了排列而非强加一个因子顺序。isTransversal 明确 r≥1 且因子非空，前提如 I=(x) 可满足。与 plain 的标准分解解释一致。",
+     "readback": "在至少一个变量的环中，每个由正数个非空坐标素理想相乘得到的理想，唯一决定一个定义在所有指标子集上的自然数指数函数；正指数只能落在非空子集上且至少有一个正指数，所有相应素理想幂的乘积等于原理想。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6462,8 +6498,17 @@
    "label": "Theorem 3.3",
    "original": "Let $I=P_{F_1}\\cdots P_{F_r}\\subset S$ be a transversal polymatroidal ideal. Then $\\mathfrak{m}\\in\\operatorname{Ass}(I)$ if and only if $\\bigcup_{i=1}^r F_i=[n]$ and $G_I$ is connected.",
    "plain": "对 n ≥ 1、r ≥ 1 的截多拟阵理想 I = P_{F_1}...P_{F_r}，极大齐次理想 m = P_{[n]} ∈ Ass(I) 当且仅当 ⋃ F_i = [n] 且相交图 G_I 连通。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第11页 Theorem 3.3，第10页因子定义与第11页交图定义。Lean 中 n,r≥1、每个 F_i 非空完全对应；univ.biUnion 是全部因子的并集，monomPrime univ 是 m。fromRel 生成无自环简单图，异顶点邻接恰为非空交，允许重复因子。单顶点图连通，与 r=1 时定理相容；取 n=r=1 可满足全部前提。逻辑为同一个充要条件，plain 一致。",
+     "readback": "给定至少一个变量和至少一个非空指标集因子，全部变量生成的理想是这些坐标素理想乘积的伴随素理想，当且仅当各指标集覆盖全部变量且因子之间的非空交图连通。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6476,8 +6521,17 @@
    "label": "Corollary 3.4",
    "original": "Let $I\\subset S$ be a transversal polymatroidal ideal. Then $\\mathfrak{m}\\in\\operatorname{Ass}(I)$ if and only if $\\mathfrak{m}\\in\\operatorname{Ass}^{\\infty}(I)$.",
    "plain": "对 n ≥ 1 的截多拟阵理想 I，m ∈ Ass(I) 当且仅当 m ∈ Ass^∞(I)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "锁定 PDF 第13页实际为 Corollary 3.5（题附标签 Corollary 3.4 编号偏旧），正文正是此充要条件。第4页定义稳定集；Lean assInf 要求存在正起点且以后整组 Ass 永久相等，再取起点的成员，确为稳定集，不是任意幂的并集替身。isTransversal 和 m 的定义对应原文，I=(x) 是非空实例，无0次幂或空乘积问题。plain 内容一致。",
+     "readback": "对正数个变量中的任意截多拟阵理想，齐次极大理想属于它的一次幂的伴随素理想集，等价于属于正整数幂最终稳定后的伴随素理想集。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6490,8 +6544,17 @@
    "label": "Corollary 3.5",
    "original": "Let $I\\subset S$ be a transversal polymatroidal ideal. Then $\\operatorname{astab}(I)=1$, that is, $\\operatorname{Ass}(I)=\\operatorname{Ass}^{\\infty}(I)$.",
    "plain": "对 n ≥ 1 的截多拟阵理想 I，伴随素理想稳定指标 astab(I) = 1 且 Ass(I) = Ass^∞(I)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第13页 Corollary 3.6，题附标签为旧编号3.5。第4页 astab 定义与 Lean isAstab 的正整数稳定起点最小性一致；并列给出 isAstab I 1 和 assSet I=assInf I，保留印刷正文的两种说法。前提为真正非空因子乘积，例如 I=(x)，没有任意挑选稳定指数或默认值。plain 一致。",
+     "readback": "任意正数个变量中的截多拟阵理想，其伴随素理想集从正幂次一开始永久不变，最小稳定起点是一，而且一次幂的伴随素理想集等于最终稳定集。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6504,8 +6567,17 @@
    "label": "Theorem 3.6",
    "original": "Let $I\\subset S$ be a transversal polymatroidal ideal. Then $\\operatorname{Ass}(I)=\\{P_{\\mathcal{T}}:\\mathcal{T}\\text{ is a tree in }G_I\\}$.",
    "plain": "对 n ≥ 1、r ≥ 1 的截多拟阵理想 I = P_{F_1}...P_{F_r}，Ass(I) 恰为所有 G_I 中非空子树 T 对应的单项式素理想 P_T = P_{⋃_{i∈V(T)} F_i} 之集合。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第14页 Theorem 3.7，题附为旧编号3.6；其前定义 P_H 为顶点因子素理想之和。Lean treePrime 通过指标并集表达该和；isTreeIn 要求非空顶点、边包含于交图且 IsTree，既不要求诱导子图也不误限为生成树。第14—15页例子和证明明确单顶点也是树，Lean 同样容许。n,r≥1 及非空因子匹配，n=r=1 是可满足实例。与 plain 一致。",
+     "readback": "非空指标集对应的正数个坐标素理想之积，其伴随素理想恰好来自相交图内所有非空无圈连通子图：将子图顶点对应的变量指标集取并，再生成坐标素理想。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6518,8 +6590,17 @@
    "label": "Corollary 3.7",
    "original": "Let $\\mathcal{F}$ be a subset of $2^{[n]}$ such that $\\emptyset\\notin\\mathcal{F}$. Assume $A\\cup B\\in\\mathcal{F}$ for all $A,B\\in\\mathcal{F}$ with $A\\cap B\\neq\\emptyset$. Then there exists a transversal polymatroidal ideal $I$ such that $\\operatorname{Ass}(I)=\\{P_A:A\\in\\mathcal{F}\\}$. Conversely, for any transversal polymatroidal ideal $I$, $\\{A\\subset[n]:P_A\\in\\operatorname{Ass}(I)\\}$ satisfies this condition.",
    "plain": "刻画截多拟阵理想的 Ass(I)：不含空集且对非空交并封闭的 2^{[n]} 子族 ℱ 恰为某截多拟阵理想的 Ass(I)（忠实保留原文未加 ℱ 非空条件，以及逆向封闭性）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第15页 Corollary 3.9 及条件(6)，逆向证明延续到第16页；题附为旧编号3.7。Set(Finset(Fin n)) 正是幂集的子族，非空交等价于非 Disjoint；像集表示所有 P_A。特别核查：原文只排除空集作为成员，没有要求族本身非空；Lean 同样允许 MF=∅，没有补上 MF.Nonempty。因而印刷陈述在空族情形确有缺陷：按第10页 r≥1 的定义，截多拟阵理想为非零真理想，其商模有伴随素理想，不能实现空集。此处忠实保留该缺陷，ok 不表示验证该数学断言为真。satisfiable 指前提可满足（空族及单元素族均可），不把结论真假混入翻译审计。逆向只要求原文条件(6)，Lean 正好表达它。随后核对 plain 也明确保留此遗漏。",
+     "readback": "任意不含空子集、且两成员相交时也含其并集的指标子集族，都能成为某个至少含一个非空坐标素因子的乘积理想的完整伴随素理想集；反过来，这类乘积理想的两个相交指标伴随素理想的并指标也给出伴随素理想。族本身没有非空要求。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6532,8 +6613,17 @@
    "label": "Corollary 3.8",
    "original": "Let $I\\subset S$ be a transversal polymatroidal ideal with $\\operatorname{Ass}(I)=\\{P_1,\\ldots,P_l\\}$. Consider $\\mathcal{T}_1,\\ldots,\\mathcal{T}_l$ maximal trees of $G_I$ such that $P_j=P_{\\mathcal{T}_j}$ for all $j=1,\\ldots,l$. Then $I^k=\\bigcap_{j=1}^l P_j^{ka_j}$ is an irredundant primary decomposition of $I^k$ for any $k\\geq 1$, where $a_j=|V(\\mathcal{T}_j)|$.",
    "plain": "对截多拟阵理想 I 的伴随素理想 P_1,...,P_l 及对应实现 P_j 的 G_I 极大子树 T_1,...,T_l（顶点数 a_j），对任意 k ≥ 1，I^k = ⋂_{j=1}^l P_j^{k a_j} 为不可冗余准素分解。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第16页 Corollary 3.10 及证明，第17页 Example 3.11；题附为旧编号3.8。原文的 maximal 是在实现指定 P_j 的树中取极大，不能理解为全图中只能选生成树：证明以所有 P_Fi≤P_j 的顶点组成 H，并证明所选树遍历 H；例子允许单顶点树。Lean 的同素理想条件下顶点不可扩大与此吻合。Injective P 与 range=Ass 编码无重复完整枚举；幂指数 k·card(V_j) 无常数改动；iInf 为理想交，删项后的严格包含精确表达不可冗余，各项还明确为 P_j-primary。l=0 虽未单列排除，但非空因子乘积的 Ass 非空，枚举假设已排除；n=r=l=1 可满足所有假设。plain 对应一致。",
+     "readback": "把非空坐标素因子乘积的伴随素理想无重复地全部列出，为每个素理想选取实现它且在同一实现素理想条件下顶点集不能再扩大的树；则任意正整数次幂是各列出素理想的幂的交，指数为幂次乘树的顶点数，各项为具有指定根的准素理想，删去任一项使交严格增大。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6546,8 +6636,17 @@
    "label": "Lemma 4.1",
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type. Then (a) $I^k=I_{kd;ka_1,\\ldots,ka_n}$ for every $k\\geq 1$; (b) $I_{\\{i\\}}=I_{d-b_i;a_1,\\ldots,0,\\ldots,a_n}\\subset K[\\{x_j:j\\neq i\\}]$, where $b_i$ is the maximal degree of $x_i$ in a minimal generator of $I$.",
    "plain": "对 Veronese 型理想 I = I_{d;a_1,...,a_n}（d ≥ 1，∑ a_i ≥ d），给出幂次公式 (a) 与消元替换公式 (b)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第19页 Veronese type 定义和 Lemma 4.1(a),(b)。d≥1、a_i 为非负整数、总和≥d 均保留，未提前加入后文条件(8)。所有受限次数d的单项式不同且等度，正是最小单项式生成元；其集合非空且有限，IsGreatest 因而确为原文最大指数，不是无法达到的上确界。b_i≤d，d-b_i 的自然数减法正确；可等于0，此时右边为单位理想，正合代入。删去变量的子类型与在该坐标放0后转到剩余环等价。例如 n=d=a_1=1 检查此边界。k≥1、同时倍乘次数及所有上界均与印刷式相同。plain 一致。",
+     "readback": "给定正变量数、正总次数和总和不小于总次数的非负整数上界，受这些上界限制的等度单项式所生成的理想，其正整数次幂通过同时倍乘次数与上界得到；若某变量在这些生成单项式中的指数最大值为某自然数，把该变量代入一就得到其余上界不变而总次数减去该最大值的理想。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6560,8 +6659,17 @@
    "label": "Proposition 4.2",
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type satisfying (8) and $A\\subset [n]$. Then $P_A\\in\\operatorname{Ass}(I)\\iff\\sum_{i=1}^n a_i\\geq d-1+|A|\\text{ and }\\sum_{i\\notin A}a_i\\leq d-1$.",
    "plain": "在条件 (8)（d < ∑ a_i，d > 1，a_i ≥ 1）下，P_A ∈ Ass(I) 当且仅当 ∑ a_i ≥ d - 1 + |A| 且 ∑_{i∉A} a_i ≤ d - 1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第20页式(8)和 Proposition 4.2。cond8 精确包含严格 d<Σa、d>1 和所有 a_i≥1，没有私加 a_i≤d 或 n≥2。两不等式方向、常数 d-1、card A 和补集求和逐项一致。d>1 消除自然数减法截断问题；A=∅ 仍被量化，右侧补集和条件不成立，对应0理想非伴随。n=2,d=2,a=(2,1) 可满足条件，亦允许印刷版的 n=1,d=2,a_1=3。plain 一致。",
+     "readback": "当总次数大于一、严格小于所有正整数上界之和时，任意指标集生成的坐标素理想是相应等度受限单项式理想的伴随素理想，恰好要求上界总和至少为总次数减一加指标数，并要求指标集外的上界和不超过总次数减一。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6574,8 +6682,17 @@
    "label": "Proposition 4.3",
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type satisfying (8). Then $\\operatorname{Ass}^{\\infty}(I)=V^*(I)$.",
    "plain": "在条件 (8) 下，Veronese 型理想 I 满足 Ass^∞(I) = V^*(I)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第20页 Proposition 4.3。Lean 保留全部式(8)，assInf 为真正的最终稳定伴随集，VStar 是包含 I 的单项式素理想而非所有素理想或仅极小素理想。陈述为集合相等，非单向包含；例如 n=2,d=2,a=(2,1) 有可满足前提。未引入0次幂、任意稳定集默认值或空生成元。plain 一致。",
+     "readback": "在次数大于一、每个上界至少为一且次数严格小于上界总和的条件下，受限等度单项式理想的正幂最终伴随素理想集，正好是所有包含该理想的坐标素理想。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6588,8 +6705,17 @@
    "label": "Proposition 4.4",
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}$ be an ideal of Veronese type with $a_1\\geq a_2\\geq\\cdots\\geq a_n$. Then for all $P_F\\in V^*(I)$ and $1\\leq i<j\\leq n$ with $j\\in F$ and $i\\notin F$ it follows that $P_{(F\\setminus\\{j\\})\\cup\\{i\\}}\\in V^*(I)$.",
    "plain": "当 a_1 ≥ ... ≥ a_n 且 d ≥ 1、∑ a_i ≥ d 时，V^*(I_{d;a_1,...,a_n}) 对将指标 j ∈ F 替换为更小指标 i ∉ F 封闭。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "problem",
+     "note": "PDF 第21页 Proposition 4.4 的局部句子给出降序及替换规则，但第20页开头明确规定 throughout the rest of this section 假设式(8)，故该命题也承接 d<Σa、d>1、所有 a_i≥1。Lean 203—210行仅要求 n≥1、d≥1、d≤Σa 和降序，漏掉该全节假设，扩大了量化参数范围。例如 n=2,d=2,a=(1,1)，I=(x_1x_2)、F={第二个指标}，令 i 为第一个指标、j 为第二个指标，则所有 Lean 前提（包括包含与替换前提）均满足，却违反式(8)的严格和界。Lean 还允许 d=1 和某些 a_i=0，分别不符合原文 d>1 和所有 a_i≥1。规则自身的 VStar、erase/union、i<j 和成员条件翻译正确，没有默认值问题。这里指出的是假设及量化范围差异，而非声称新增实例推翻替换结论；更一般结论即使仍真，也不符合本次按锁定印刷版保留假设的要求。应补 cond8 d a。随后核对 plain 发现 plain 同样采用了较弱的一般定义条件，不能据此覆盖原文的全节限制。",
+     "readback": "对任意正次数、非负且按指标递减排列的上界，只要求其总和不小于次数；若一组指标生成的素理想包含对应受限等度单项式理想，把其中一个较大指标替换为不在该组中的较小指标后，所得素理想仍包含原理想。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6602,8 +6728,17 @@
    "label": "Corollary 4.5",
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type satisfying (8). Equivalent: (a) $\\mathfrak{m}\\in\\operatorname{Ass}(I)$; (b) $\\operatorname{Ass}(I)=\\operatorname{Ass}^{\\infty}(I)$; (c) $\\sum_{i=1}^n a_i\\geq d-1+n$.",
    "plain": "在条件 (8) 下，m ∈ Ass(I)、Ass(I) = Ass^∞(I) 与 ∑ a_i ≥ d - 1 + n 三者等价。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第21页 Corollary 4.5(a),(b),(c)。Lean cond8 完整保留式(8)；用 (a↔b)∧(b↔c) 表达三者等价，没有删去一个方向或引入更强附加结论。数值界为 Σa≥d-1+n，未误写为 d+n 或严格不等式。m、Ass 和 Ass∞ 均采用前述准确含义；d>1 保证减法正常，n=2,d=2,a=(2,1) 提供实例。plain 一致。",
+     "readback": "在正上界、次数大于一且小于上界总和的条件下，齐次极大理想是伴随素理想，等价于一次伴随素理想集就是最终稳定集，又等价于上界总和至少为次数减一加变量数。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
@@ -6616,8 +6751,17 @@
    "label": "Corollary 4.6",
    "original": "Let $I=I_{d;a_1,\\ldots,a_n}\\subset S$ be an ideal of Veronese type satisfying (8) and $A\\subset[n]$ with $P_A\\in\\operatorname{Ass}^{\\infty}(I)$. Then the index of stability of $P_A$ is equal to $\\lceil\\frac{|A|-1}{\\sum_{i=1}^n a_i-d}\\rceil$. In particular, $\\operatorname{astab}(I)=\\lceil\\frac{n-1}{\\sum_{i=1}^n a_i-d}\\rceil$, and $\\operatorname{astab}(I)\\leq n-1$.",
    "plain": "在条件 (8) 下，忠实按原文表述 P_A ∈ Ass^∞(I) 的稳定指标公式 ceil((|A|-1)/(∑ a_i - d))、astab(I) 公式及 astab(I) ≤ n - 1（不篡改边界 |A|=1 或 n=1）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2030,
+     "verdict": "ok",
+     "note": "PDF 第21页 Corollary 4.6，证明续第22页；该推论前一句将单个素理想的稳定指标定义为首次进入 Ass(I^k) 的最小正幂次。Lean 以 IsLeast 表达该首次出现，isAstab 则表达整个集合的永久稳定起点，区分正确。两个分子分别为 |A|-1 与 n-1，共同分母 Σa-d，保留上取整及末尾 n-1 上界。cond8 使分母严格正，不存在除零默认值；稳定成员排除 A=∅，自然数上取整与有理数上取整在此非负范围吻合。特别没有擅自取 max 1、要求 |A|≥2、要求 n≥2 或补 a_i≤d。故忠实保留印刷缺陷：n=1,d=2,a_1=3、A=全体时，I=(x_1^2)，前提确可满足，但所印两个商的上取整为0，实际正稳定指标是1，所印 astab≤0 也不成立；n=2,d=2,a=(2,1)、A={第一个指标} 亦展示单点分子0。此处 ok 仅确认按印刷式忠实表达，并非认定其边界断言为真。plain 在独立 readback 写入后核对，也要求原样保留这些边界。",
+     "readback": "在条件八下，对最终伴随集中的任意坐标素理想，它首次出现在正幂伴随集中的最小幂次，等于指标数减一除以上界总和减次数的有理数商的自然数上取整；整个理想的最小正稳定幂次同样由变量数减一作分子给出，且不超过变量数减一。",
+     "at": "2026-12-11T05:35:40Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
