@@ -10062,8 +10062,17 @@
    "label": "Theorem 3.2, p. 14, complete prior domain",
    "original": "The two truncated central-binomial sums agree modulo p², vanish in the inert classes, and equal 4C² modulo p when p=C²+7D².",
    "plain": "覆盖旧报告全部十二个素数，保留模 p² 的主等式、模 p² 消失和模 p 分支，并核验后一个分支的所有非负平方表示。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "gengmj",
+     "issue": 2152,
+     "verdict": "problem",
+     "note": "已读取当前paper.pdf，首页标明arXiv:1012.3898v2，2012年8月3日。依据第14页Theorem 3.2及第2页关于平方表示使用整数变量的约定核对。主要差异：印刷定理对任意p≠2,7的素数成立；review-source.lean第10、34行仅量化固定十二个数。例如合法素数47不在列表中，Lean对它没有任何结论。这是有限实例核验，不能忠实表达印刷定理的全称范围，因此quantifiers和as_printed为false。逐项其余核对：bounds——List.range(h+1)恰含j=0,…,(p−1)/2；表示搜索含c,d=0,…,p，任何整数表示取绝对值后都在此界内。hypotheses——列表中每个数确为素数且不等于2、7，尤其原文允许p=3，代码也包含3。conventions——自然数除法在这些奇素数上给出准确半整数上界，整数余数相等表达同余；平方不受C、D符号影响。definitions——firstSum使用choose(2j,j)的三次方；sameResidue把带符号的4096分母和统一乘4096^h，因p为奇素数，该因子模p²可逆，故清分母保持原同余。惰性分支保留模p²消失，另一分支保留4C²模p，未擅自换成4C²−2p或提升为模p²。satisfiable——列表非空且两分支均有适用数，例如3属于消失分支，11=2²+7·1²属于表示分支；表示分支还明确要求存在表示，其全称蕴含并非仅靠不存在表示而成立。junk_values——列表排除了p=0、1、2、7，故未触发零模数、不可逆分母或自然数减法截断造成的伪语义；j≤h保证h−j无截断误差。印刷公式的两和、符号、常数、端点和两个同余模数在所列十二个数上均保留，缺失的是所有其他允许素数。独立readback先依据PDF和Lean写入，随后才对照所给plain；plain的十二素数描述与代码一致，但不能替代第14页印刷定理的全称量词。",
+     "readback": "仅对列表中的十二个自然数素数3、5、11、13、17、19、23、29、31、37、41、43，令h为(p−1)除以2，S为j从0到h（含端点）的中心二项式系数三次方之和。命题断言4096的h次方乘S，与负一的h次方乘以各项再乘4096的(h−j)次方所得之和，之差可被p平方整除；并且当p模7属于3、5、6时，S可被p平方整除；否则要求存在0至p范围内的非负整数c、d满足p=c平方加7d平方，且对该范围内每一组满足表示等式的c、d，S与4c平方模p同余。",
+     "at": "2026-12-11T07:44:45Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null
