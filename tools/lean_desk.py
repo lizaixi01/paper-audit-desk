@@ -422,6 +422,12 @@ def apply_attached(c):
             c['severity'] = '实质性'
 
 
+def ai_hunt_id(cid):
+    """审计台 AI 给 A<n>.claim_k 找的反例存在 Sub.S<n>h<k>（和 ai_desk.hunt_id 一致）。"""
+    form, name = cid.split('.')
+    return f'{form[1:]}h{name.split("_")[1]}'
+
+
 def second_id(cid):
     """A<n>.claim_k 的 AI 第二版的形式化编号：A<n>s<k>。"""
     fid, name = cid.split('.')
@@ -523,6 +529,31 @@ def apply_ai(s, v, write=False):
                               reports=[], result=None)
         notes += add_ai_equiv(s, c, sid, v.get('equiv') or {}, write, last=False)
         return notes
+    if kind == 'hunt':
+        info = c.setdefault('ai_hunt', dict(tries=0))
+        info['tries'] += 1
+        if v.get('error') or not v.get('ok'):
+            info.update(holds=bool(v.get('holds')), errors=(v.get('errors') or [])[:3] if not v.get('holds') else [])
+            if v.get('error'):
+                info['errors'] = [v['error']]
+            return notes
+        f = s['forms'][c['form']]
+        module = f'Audit.{c["form"]}'
+        if c['status'] != 'frozen' or c.get('result') or lean_check.guard(v['source'], allowed_audit={module}):
+            return notes
+        sub = f'Sub.S{ai_hunt_id(c["id"])}'
+        if write:
+            imports, body = lean_check.split_imports(v['source'])
+            path = lean_check.module_path(sub)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(lean_check.wrap(sub, list(dict.fromkeys(imports + [module])), body), encoding='utf-8')
+        c['status'] = 'refuted'
+        c['severity'] = '实质性'
+        c['result'] = dict(kind='refute', user=AI_USER, issue=f['issue'], at=ci.now(), module=sub)
+        notes.append((f['issue'], f'@{f["user"]} 审计台 AI 找到了 `{c["id"]}`（{c["label"]}）的反例，写成 Lean 证伪，内核核对通过'
+                      f'（`{sub}`）。接着它会不看你的 Lean、照原文盲写第二版并证明等价；确认后这条算你的问题分。' +
+                      result_tag('ai-hunt', 'ok', claims={c['id']: 'refuted'}, module=sub)))
+        return notes
     if kind == 'appeal':
         a = c.get('appeal') or {}
         a['tries'] = a.get('tries', 0) + 1
@@ -619,7 +650,7 @@ def ai_record(out):
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
         row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
-                         for k in ('review', 'appeal', 'second', 'judge')},
+                         for k in ('review', 'appeal', 'hunt', 'second', 'judge')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
                    calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),

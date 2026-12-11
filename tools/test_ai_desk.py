@@ -38,14 +38,16 @@ REVIEW_OK = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 
 class Model:
     """假的模型：按提示的开头决定回复。记下收到的每个提示。"""
 
-    def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True, coverage=None):
+    def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True, coverage=None, hunt=None):
         self.prompts, self.review, self.severity, self.unchanged = [], review, list(severity), unchanged
-        self.coverage = coverage
+        self.coverage, self.hunt = coverage, list(hunt or [])
 
     def __call__(self, prompt):
         self.prompts.append(prompt)
         if 'You are the independent reviewer' in prompt[:1000]:
             return '```json\n' + json.dumps({'claims': self.review, **({'coverage': self.coverage} if self.coverage else {})}) + '\n```'
+        if prompt.startswith('Below is a statement from arXiv'):
+            return self.hunt.pop(0) if self.hunt else '```json\n{"verdict": "holds"}\n```'
         if prompt.startswith('Formalise one result'):
             return '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n ^ 2 < 10\n```\n```json\n{"original": "n^2<10"}\n```'
         if prompt.startswith('Two people formalised'):
@@ -133,7 +135,7 @@ class OneShot(base.FlowBase):
         model = Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK})
         res, notes = self.sweep(model)
         kinds = [r['kind'] for r in res['results']]
-        self.assertEqual(kinds, ['review', 'second', 'judge'])          # 同一轮里做完三步
+        self.assertEqual(kinds, ['review', 'hunt', 'second', 'judge'])  # 同一轮里做完；claim_1 没附反例，AI 找了，认为成立
         c = self.claim('A10.claim_2')
         self.assertEqual((c['status'], c['result']['user'], c['result']['module']), ('refuted', 'alice', 'Audit.A10'))
         b = self.claim('A10s2.claim_1')
@@ -274,10 +276,33 @@ class OneShot(base.FlowBase):
         self.assertIn('只由写出这条命题的人交', self.act('refute A10.claim_2', PROOF, 'bob', 20))
         self.assertIn('Lean 证伪通过', self.act('refute A10.claim_2', PROOF, 'alice', 21))
 
+    def test_ai_finds_counterexample_for_frozen_claim(self):
+        self.act('formalise 2501.00001', base.FORM, 'alice', 10)     # 没附反例
+        searched = []
+        model = Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}, hunt=[
+            '```python\nprint([n for n in range(10) if not n*n < 10][:1])\n```',          # 先搜
+            '```lean\nimport Mathlib\nimport Audit.A10\ntheorem solution : True := trivial\n```',   # 再证伪
+            '```json\n{"verdict": "holds"}\n```'])
+        res, notes = self.sweep(model, run=lambda code: searched.append(code) or (0, '[4]\nCONFIRMED\n'))
+        kinds = [(r['kind'], r.get('claim'), r.get('ok')) for r in res['results']]
+        self.assertEqual(kinds[:3], [('review', None, None), ('hunt', 'A10.claim_1', True), ('hunt', 'A10.claim_2', False)])
+        self.assertIn('[4]', model.prompts[2])                         # 搜索输出交回给了模型
+        c = self.claim('A10.claim_1')
+        self.assertEqual((c['status'], c['result']['user'], c['result']['module']), ('refuted', lean_desk.AI_USER, 'Sub.S10h1'))
+        self.assertTrue(lean_check.module_path('Sub.S10h1').exists())
+        self.assertTrue(any('找到了 `A10.claim_1`' in n['text'] and '@alice' in n['text'] for n in notes))
+        self.assertTrue(self.claim('A10.claim_2')['ai_hunt']['holds'])
+        # 同一轮接着写第二版、证等价、过关卡；问题分归写命题的 alice
+        self.assertTrue(lean_desk.confirmed(c, lean_desk.state()))
+        got = sorted((r['user'], r['kind']) for r in lean_desk.credits(lean_desk.state()))
+        self.assertEqual(got, [('alice', 'formalise'), ('alice', 'problem_misprint')])
+        res, _ = self.sweep(Model())                                   # 每条只找一轮
+        self.assertNotIn('hunt', [r['kind'] for r in res['results']])
+
     def test_limits_from_environment(self):
         for n in (10, 11):
             self.act(f'formalise 2501.0000{n - 9}', base.FORM.replace('2501.00001', f'2501.0000{n - 9}'), f'u{n}', n)
-        with mock.patch.dict(os.environ, {'DESK_AI_LIMITS': 'review=1, judge=0'}):
+        with mock.patch.dict(os.environ, {'DESK_AI_LIMITS': 'review=1, hunt=0, judge=0'}):
             res, _ = self.sweep(Model(review={'claim_1': REVIEW_OK}))
         self.assertEqual([r['kind'] for r in res['results']], ['review'])
 

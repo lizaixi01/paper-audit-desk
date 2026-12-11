@@ -287,7 +287,8 @@ def mine(user):
                            ('' if c.get('appeal') else f'；确信判错了：python3 desk.py appeal {c["id"]} --wait --json'))
             todo_items.append(row)
         elif st == 'frozen':
-            row['next'] = f'还没证明或证伪（只有你能交）：python3 desk.py prove|refute {c["id"]} proof.lean --wait --json'
+            row['next'] = (f'还没证明或证伪：审计台 AI 会去找反例；你也可以交 python3 desk.py prove|refute {c["id"]} proof.lean '
+                           f'--wait --json（只有你能交）')
             todo_items.append(row)
         elif st == 'pending':
             row['next'] = '等审计台 AI 审核（一般一小时内）'
