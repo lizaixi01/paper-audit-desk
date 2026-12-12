@@ -43,7 +43,7 @@ GPT_VARIANT = re.compile(r'(?:gpt[ _-]?)?(\d+(?:\.\d+)+)[ _-]*(astra|sol|terra|l
 GATEWAYS = re.compile(r'^(?:openrouter|aws|bedrock|vertex|vertex_ai|azure|azure_ai|together|fireworks|groq|siliconflow|'
                       r'huggingface|ollama|anthropic|openai|google|deepseek|moonshotai|moonshot|zhipuai|z-ai|qwen|alibaba|'
                       r'stepfun|minimax|x-ai|xai|meta-llama|mistralai)/', re.I)
-# 不剥 max：qwen3-max 之类的 max 是模型名的一部分
+# 不剥 max：qwen3.7-plus 之类的 max 是模型名的一部分
 EFFORT_SUFFIX = re.compile(r'[-_ :@(]+(minimal|low|medium|med|high|xhigh|x-high)\)?$')
 ROUTE_SUFFIX = re.compile(r'(?::(free|online|nitro|beta|extended|thinking|batch|tee|floor|exacto|\d+)|@[\w.-]+)$')
 PROVIDERS = [   # 模型的开发方（不是 API 网关，也不是 Harness）

@@ -41,7 +41,7 @@ PROVIDERS = dict(
     # 没配 FREE_API_KEY，或者它出错、限流，就改用主模型
     free=('FREE_API_KEY', 'FREE_BASE_URL', 'https://openrouter.ai/api/v1', 'FREE_MODEL', 'meta/muse-ember-1.1:free'),
     # 备用模型（阿里云百炼）：免费模型出错、限流或下线时先用它，还不行才用主模型。没配 BACKUP_API_KEY 就跳过
-    backup=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'BACKUP_MODEL', 'qwen3-max'),
+    backup=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'BACKUP_MODEL', 'qwen3.7-plus'),
 )
 CHEAP = ('free', 'backup')   # 先试的便宜模型，按顺序；都不行再用主模型
 CALLS = {}   # 这一轮每个模型调用了几次（记进用量）
