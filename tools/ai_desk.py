@@ -29,6 +29,7 @@ LIMITS = dict(review=10, misformal=5, main=30, cover=30, hunt=3, second=3, diffe
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译排队
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
 HUNT_ATTEMPTS = 4
+LANES = ('all', 'fast', 'slow')   # 巡检车道，见 sweep
 
 
 # ---- 模型 ----
@@ -911,17 +912,26 @@ def oldest_first(claims):
     return sorted(claims, key=lambda c: ((c.get('result') or {}).get('at') or '', c['id']))
 
 
-def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None):
+def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all'):
     """巡检一轮：审核 → 积压的自动关卡 → 补清点覆盖率 → 找反例 → 第二版和等价 → 本轮新确认的自动关卡，
     每一步的结果先记进内存里的状态，同一轮接着做下一步。积压的关卡放在找反例前面：找反例一轮要几个小时，
-    排在它后面的关卡常常轮不到。每做完一类活就把已有结果写进 out/ai.json，整轮超时也不丢已经做完的。"""
+    排在它后面的关卡常常轮不到。每做完一类活就把已有结果写进 out/ai.json，整轮超时也不丢已经做完的。
+
+    lane 把活分成两条车道，各由一个工作流跑，互不等待（LANES）：fast 是等着回复的人在等的活（审核、复审、形式化错误报告、
+    自动关卡、推荐初筛），几分钟一轮；slow 是要编译 Lean、一轮一小时以上的活（补清点、主定理、找反例、第二版和等价、
+    判两版哪里不同）。2026-12-12 以前只有一条车道，新交的形式化要等找反例做完（1–2.5 小时）才轮到审核。
+    两条车道做的活不重叠，各自从 main 上的最新状态开始，结果由记录 job 在最新状态上重放，所以并发跑不会互相覆盖。
+    lane='all' 两条都做（本地和测试用）。"""
+    fast, slow = lane in ('all', 'fast'), lane in ('all', 'slow')
+    if lane not in LANES:
+        raise ValueError(f'lane 只能是 {"、".join(LANES)}，不是 {lane}')
     env = dict(x.split('=') for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
     limits = dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(limits or {}))
     workers = workers or int(os.environ.get('DESK_AI_WORKERS') or WORKERS)
     before, started = usage(), time.time()
     CALLS.clear()
     s = copy.deepcopy(lean_desk.state())
-    results = []
+    results, timings = [], []
 
     def one(fn, *a):
         try:
@@ -930,45 +940,54 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             return dict(kind={review_one: 'review', main_theorem: 'main'}.get(fn, fn.__name__), error=str(e)[:300],
                         **({'form': a[1]} if fn in (review_one, cover, main_theorem) else {'claim': a[1]}))
 
-    def batch(jobs):
+    def batch(jobs, name=''):
         """同一类活并发做（等模型的时间占大头；Lean 编译在 lean_check 里排队），做完按原顺序记进状态。
-        各件只读状态、互不依赖，所以先全部做完再记，和一件件做的结果一样。"""
+        各件只读状态、互不依赖，所以先全部做完再记，和一件件做的结果一样。每类活用了多少秒记在 timings，好看时间花在哪。"""
+        if not jobs:
+            return
+        t0 = time.time()
         with ThreadPoolExecutor(max(1, workers)) as ex:
             rs = list(ex.map(lambda j: one(*j), jobs))
+        timings.append(dict(kind=name, n=len(jobs), seconds=round(time.time() - t0)))
+        print(f'[{lane}] {name}: {len(jobs)} 件，{timings[-1]["seconds"]} 秒', flush=True)
         for r in rs:
             results.append(r)
             lean_desk.apply_ai(s, r)
         snapshot()
 
     def snapshot():
-        write(out, dict(kind='batch', results=results, limits=limits, seconds=round(time.time() - started),
-                        usage_before=before, usage_after=before, calls=dict(CALLS), partial=True))
+        write(out, dict(kind='batch', lane=lane, results=results, limits=limits, seconds=round(time.time() - started),
+                        timings=timings, usage_before=before, usage_after=before, calls=dict(CALLS), partial=True))
 
     def judges_left():
         return max(0, limits['judge'] - sum(1 for r in results if r.get('kind') == 'judge'))
 
     forms, *_ = todo(s)
-    batch([(appeal, s, f[1]['id'], fetch, ask) if isinstance(f, tuple) else (review_one, s, f['id'], fetch, ask)
-           for f in forms[:limits['review']]])
-    batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]])   # 积压的先做
-    batch([(misformal, s, c['id'], fetch, ask) for c in misformal_todo(s)[:limits['misformal']]])   # 形式化错误报告：AI 判，不等维护者
-    batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]])   # 早期没清点覆盖率的形式化：补清点后才能算审完
-    batch([(main_theorem, s, f['id'], fetch, ask) for f in main_todo(s)[:limits['main']]])   # 补标主定理（统一积分要用）
-    batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]])   # 找到反例的，同一轮接着写第二版
-    _, seconds, *_ = todo(s)
-    batch([(second, s, c['id'], fetch, ask, check, check_sol) for c in seconds[:limits['second']]])
-    batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]])   # 等价试满的：两版哪里不同、谁读错了原文
-    batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]])   # 本轮新确认的，用剩下的额度
+    if fast:
+        batch([(appeal, s, f[1]['id'], fetch, ask) if isinstance(f, tuple) else (review_one, s, f['id'], fetch, ask)
+               for f in forms[:limits['review']]], 'review')
+        batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')   # 积压的先做
+        batch([(misformal, s, c['id'], fetch, ask) for c in misformal_todo(s)[:limits['misformal']]], 'misformal')   # 形式化错误报告：AI 判，不等维护者
+    if slow:
+        batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]], 'cover')   # 早期没清点覆盖率的形式化：补清点后才能算审完
+        batch([(main_theorem, s, f['id'], fetch, ask) for f in main_todo(s)[:limits['main']]], 'main')   # 补标主定理（统一积分要用）
+        batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]], 'hunt')   # 找到反例的，同一轮接着写第二版
+        _, seconds, *_ = todo(s)
+        batch([(second, s, c['id'], fetch, ask, check, check_sol) for c in seconds[:limits['second']]], 'second')
+        batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]], 'differ')   # 等价试满的：两版哪里不同、谁读错了原文
+    if lane == 'all':   # 本轮新确认的，用剩下的额度；分车道跑时由快车道下一轮做（慢车道每轮结束都会叫它）
+        batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')
 
     def screen_one(p):
         try:
             return screen(p, ask)
         except Exception as e:  # noqa: BLE001  模型出错、回复不合格：下一轮再判
             return dict(kind='screen', paper=p['id'], error=str(e)[:300])
-    with ThreadPoolExecutor(max(1, workers)) as ex:
-        results.extend(ex.map(screen_one, screens()[:limits['screen']]))
-    return write(out, dict(kind='batch', results=results, limits=limits, seconds=round(time.time() - started),
-                           usage_before=before, usage_after=usage() if results else before, calls=dict(CALLS)))
+    if fast:   # 推荐初筛：推荐的人在等
+        with ThreadPoolExecutor(max(1, workers)) as ex:
+            results.extend(ex.map(screen_one, screens()[:limits['screen']]))
+    return write(out, dict(kind='batch', lane=lane, results=results, limits=limits, seconds=round(time.time() - started),
+                           timings=timings, usage_before=before, usage_after=usage() if results else before, calls=dict(CALLS)))
 
 
 def screens():
@@ -993,8 +1012,8 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not os.environ.get('STEP_API_KEY'):
         print('没有配置 STEP_API_KEY，跳过')
-    elif a and a[0] == 'sweep':
-        r = sweep(a[1])
+    elif a and a[0] == 'sweep':   # sweep <out> [fast|slow|all]
+        r = sweep(a[1], lane=a[2] if len(a) > 2 else 'all')
         print(json.dumps([{k: v for k, v in x.items() if k in ('kind', 'form', 'claim', 'paper', 'ok', 'error')} for x in r['results']],
                          ensure_ascii=False))
     else:

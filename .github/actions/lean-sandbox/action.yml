@@ -1,12 +1,17 @@
 name: lean-sandbox
 description: 装好 Lean 和 Mathlib 缓存，建一个断网的系统用户 outsider 来编译不可信的 Lean 文件（用法见 .github/workflows/lean.yml）。
+inputs:
+  # 巡检快车道（desk-ai.yml）只在沙箱里跑 Python、不编译 Lean：lean: 'false' 跳过装 Lean 和 Mathlib（省 7–8 分钟），只建断网用户
+  lean: { required: false, default: 'true' }
 runs:
   using: composite
   steps:
     - name: free disk
+      if: ${{ inputs.lean == 'true' }}
       shell: bash
       run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
     - name: install Lean (elan into /opt/elan, readable by the sandbox user)
+      if: ${{ inputs.lean == 'true' }}
       shell: bash
       run: |
         sudo mkdir -p /opt/elan && sudo chown "$USER" /opt/elan
@@ -14,10 +19,12 @@ runs:
         ELAN_HOME=/opt/elan sh /tmp/elan-init.sh -y --default-toolchain none --no-modify-path
         echo /opt/elan/bin >> "$GITHUB_PATH"
     - uses: actions/cache@v4
+      if: ${{ inputs.lean == 'true' }}
       with:
         path: lean/.lake/packages
         key: lean-packages-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}
     - name: Mathlib cache (network on, before the sandbox)
+      if: ${{ inputs.lean == 'true' }}
       shell: bash
       working-directory: lean
       env: { ELAN_HOME: /opt/elan }
@@ -33,12 +40,17 @@ runs:
         sudo ip6tables -A OUTPUT -m owner --uid-owner outsider -j REJECT
         # 沙箱用户要能进到工作目录（/home/runner 默认 750）并读 elan；只给穿过目录的权限
         d="$GITHUB_WORKSPACE"; while [ "$d" != / ]; do sudo chmod o+x "$d"; d=$(dirname "$d"); done
-        sudo chmod -R a+rX /opt/elan
+        [ ! -d /opt/elan ] || sudo chmod -R a+rX /opt/elan
         chmod -R a+rwX lean
         mkdir -p out
-    - name: sandbox self-test (the sandbox user can run Lean, and has no network)
+    - name: sandbox self-test (the sandbox user can run Lean or Python, and has no network)
       shell: bash
       working-directory: lean
+      env: { WITH_LEAN: '${{ inputs.lean }}' }
       run: |
-        sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider lake env lean --version
+        if [ "$WITH_LEAN" = true ]; then
+          sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider lake env lean --version
+        else
+          sudo -u outsider env PATH=/usr/bin:/bin HOME=/home/outsider python3 -I -c 'print("sandbox python ok")'
+        fi
         if sudo -u outsider curl -sS -m 5 https://github.com >/dev/null 2>&1; then echo '沙箱用户还能联网'; exit 1; fi
