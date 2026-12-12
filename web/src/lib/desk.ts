@@ -11,7 +11,7 @@ export const isOpen = (claims: Record<string, Claim>, id: string): boolean => {
   return !c || c.status === 'check' || (c.status === 'done' && (c.leads || []).length > 0)
 }
 
-export type TagTone = 'vermilion' | 'amber' | 'mineral' | 'neutral'
+export type TagTone = 'vermilion' | 'amber' | 'mineral' | 'neutral' | 'spot'
 
 export interface Tag {
   label: string

@@ -38,6 +38,8 @@ export interface Task {
   source?: string
   added_by?: string
   skip_reports?: Bool
+  /** 醒目标签：知名作者或里程碑论文，只用于提示，不影响排序。 */
+  spotlight?: string
 }
 
 export interface ClaimLead {

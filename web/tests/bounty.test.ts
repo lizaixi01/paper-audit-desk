@@ -95,3 +95,18 @@ describe('directionName', () => {
     expect(directionName(dirs, undefined)).toBe('')
   })
 })
+
+describe('bountyEntries 醒目标签', () => {
+  it('带出 spotlight，缺省为空串', () => {
+    const rows = bountyEntries([task('a', 10, { spotlight: '陶哲轩' }), task('b', 5)], {})
+    expect(rows.map((r) => [r.id, r.spotlight])).toEqual([
+      ['a', '陶哲轩'],
+      ['b', ''],
+    ])
+  })
+
+  it('标签不影响排序：仍按引用数', () => {
+    const tasks = [task('famous-10', 10, { spotlight: '里程碑 · X' }), task('plain-90', 90)]
+    expect(bountyEntries(tasks, {}).map((r) => r.id)).toEqual(['plain-90', 'famous-10'])
+  })
+})

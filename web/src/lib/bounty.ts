@@ -7,6 +7,8 @@ export interface BountyEntry {
   id: string
   title: string
   citations: number
+  /** 醒目标签（知名作者、里程碑）；没有时为空串。不参与排序。 */
+  spotlight: string
   tail: Tag
 }
 
@@ -44,6 +46,7 @@ export function bountyEntries(tasks: Task[], claims: Record<string, Claim>): Bou
       id: task.id,
       title: str(task.title),
       citations,
+      spotlight: str(task.spotlight),
       tail: bountyTail(claims[task.id], citations),
     })
   }
