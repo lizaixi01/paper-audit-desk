@@ -6,6 +6,8 @@ const TONE: Record<string, string> = {
   amber: 'border-amber/70 text-amber',
   mineral: 'border-mineral/60 text-mineral',
   neutral: 'border-line text-dim',
+  /** 实心朱红：知名作者或里程碑论文的醒目标签。 */
+  spot: 'border-vermilion bg-vermilion font-semibold text-[color:var(--on-vermilion)]',
 }
 
 export default function Tag({ tag, className = '' }: { tag: TagType; className?: string }) {

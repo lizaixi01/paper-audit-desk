@@ -33,6 +33,8 @@ export default function BountyBoard({
   limit?: number
 }) {
   const rows = useMemo(() => bountyEntries(tasks, claims), [tasks, claims])
+  // 默认几行常被「历史线索」占满；知名作者与里程碑论文另起一小块，保证首屏看得到。
+  const spot = useMemo(() => rows.slice(limit).filter((r) => r.spotlight).slice(0, limit), [rows, limit])
   const [listOpen, setListOpen] = useState(false)
   const [picked, setPicked] = useState<Task | null>(null)
   const [q, setQ] = useState('')
@@ -41,7 +43,7 @@ export default function BountyBoard({
 
   const hits = useMemo(() => {
     if (!query) return rows
-    return rows.filter((r) => (r.id + ' ' + r.title).toLowerCase().includes(query))
+    return rows.filter((r) => (r.id + ' ' + r.title + ' ' + r.spotlight).toLowerCase().includes(query))
   }, [rows, query])
 
   const pages = Math.max(1, Math.ceil(hits.length / PAGE_SIZE))
@@ -78,6 +80,14 @@ export default function BountyBoard({
             {rows.slice(0, limit).map((entry) => (
               <BountyLedgerRow key={entry.id} entry={entry} onClaim={setPicked} />
             ))}
+            {spot.length > 0 && (
+              <>
+                <p className="mt-6 mb-1 text-xs tracking-wide text-dim">知名作者与里程碑论文 · 优先审计</p>
+                {spot.map((entry) => (
+                  <BountyLedgerRow key={entry.id} entry={entry} onClaim={setPicked} className="ledger-spot" />
+                ))}
+              </>
+            )}
           </div>
         ) : (
           <p className="py-4 text-sm text-dim">
@@ -103,10 +113,10 @@ export default function BountyBoard({
             setPage(1)
           }}
           label="搜索赏金榜"
-          placeholder="搜索编号或标题"
+          placeholder="搜索编号、标题或作者标签"
           className="mb-3"
         />
-        <p className="mb-1 text-xs leading-6 text-dim">有实质性历史线索的排在最前，其余按引用数降序。</p>
+        <p className="mb-1 text-xs leading-6 text-dim">按引用数降序；有历史线索的在行尾标出。</p>
         <Pagination page={current} pages={pages} onChange={setPage} total={hits.length} unit="篇" />
         {pageRows.length ? (
           <div>
@@ -124,14 +134,28 @@ export default function BountyBoard({
   )
 }
 
-function BountyLedgerRow({ entry, onClaim }: { entry: BountyEntry; onClaim: (task: Task) => void }) {
+function BountyLedgerRow({
+  entry,
+  onClaim,
+  className,
+}: {
+  entry: BountyEntry
+  onClaim: (task: Task) => void
+  className?: string
+}) {
   return (
     <LedgerRow
+      className={className}
       id={entry.id}
       title={entry.title}
       titleHref={arxivUrl(entry.id)}
       cites={entry.citations}
-      tail={<Tag tag={entry.tail} />}
+      tail={
+        <>
+          {entry.spotlight && <Tag tag={{ label: entry.spotlight, tone: 'spot' }} />}
+          <Tag tag={entry.tail} />
+        </>
+      }
       action={
         <button
           type="button"

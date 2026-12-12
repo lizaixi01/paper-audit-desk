@@ -18,7 +18,7 @@ describe('bountyEntries 候选集', () => {
       done: { status: 'done' },
     }
     const tasks = [task('claimed', 500), task('check', 30), task('leads', 20), task('done', 10)]
-    expect(bountyEntries(tasks, claims).map((r) => r.id)).toEqual(['leads', 'check'])
+    expect(bountyEntries(tasks, claims).map((r) => r.id)).toEqual(['check', 'leads'])
   })
 
   it('排除 skip_reports：布尔值与 "True" 字符串都算', () => {
@@ -42,13 +42,13 @@ describe('bountyEntries 候选集', () => {
 })
 
 describe('bountyEntries 排序', () => {
-  it('实质性线索最前，其次其他线索，最后无线索', () => {
+  it('只按引用数排序，有历史线索的不再提前', () => {
     const claims: Record<string, Claim> = {
       'sub-1': { status: 'done', leads: [{ severity: '实质性' }] },
       'minor-50': { status: 'done', leads: [{ severity: '轻微' }] },
     }
     const tasks = [task('free-900', 900), task('minor-50', 50), task('sub-1', 1), task('free-10', 10)]
-    expect(bountyEntries(tasks, claims).map((r) => r.id)).toEqual(['sub-1', 'minor-50', 'free-900', 'free-10'])
+    expect(bountyEntries(tasks, claims).map((r) => r.id)).toEqual(['free-900', 'minor-50', 'free-10', 'sub-1'])
   })
 
   it('同级按引用数降序，字符串引用数按数值比较', () => {
@@ -93,5 +93,20 @@ describe('directionName', () => {
   it('找不到时返回空串', () => {
     expect(directionName(dirs, 'nope')).toBe('')
     expect(directionName(dirs, undefined)).toBe('')
+  })
+})
+
+describe('bountyEntries 醒目标签', () => {
+  it('带出 spotlight，缺省为空串', () => {
+    const rows = bountyEntries([task('a', 10, { spotlight: '陶哲轩' }), task('b', 5)], {})
+    expect(rows.map((r) => [r.id, r.spotlight])).toEqual([
+      ['a', '陶哲轩'],
+      ['b', ''],
+    ])
+  })
+
+  it('标签不影响排序：仍按引用数', () => {
+    const tasks = [task('famous-10', 10, { spotlight: '里程碑 · X' }), task('plain-90', 90)]
+    expect(bountyEntries(tasks, {}).map((r) => r.id)).toEqual(['plain-90', 'famous-10'])
   })
 })
