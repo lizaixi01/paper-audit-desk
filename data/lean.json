@@ -18160,6 +18160,34 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "THEOREM",
+     "COROLLARY"
+    ],
+    "missing": [],
+    "main": "THEOREM",
+    "at": "2026-12-12T13:54:16Z"
+   }
+  },
+  "A2573": {
+   "id": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "issue": 2573,
+   "at": "2026-12-12T14:00:08Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
    "package": true
   }
  },
@@ -63509,8 +63537,17 @@
    "label": "THEOREM (A–C)",
    "original": "A) G is a unit interval graph. B) G is an interval graph with no induced K_{1,3}. C) G is a proper interval graph.",
    "plain": "对任意有限简单图，单位闭区间表示、无诱导爪的闭区间表示、适当闭区间表示两两等价。区间非空；proper 禁止严格包含，允许重合。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2570,
+     "verdict": "problem",
+     "note": "The printed THEOREM says, “The following statements are equivalent when G is a simple graph,” without imposing finiteness. The Lean proposition instead quantifies only over types V with [Finite V], thereby excluding infinite simple graphs; the interval, induced-claw, and properness definitions otherwise match. Even if finiteness is mathematically necessary or tacitly intended, adding it silently is an as-printed discrepancy.",
+     "readback": "For every finite vertex type V and simple graph G, G has a representation by closed real intervals of length exactly 1 if and only if it has an interval representation and no induced claw K₁,₃, and this second condition is equivalent to having an interval representation in which no interval properly contains another.",
+     "at": "2026-12-12T13:54:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -63527,7 +63564,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "notified": "2026-12-12T13:54:16Z"
   },
   "A2570.claim_2": {
    "id": "A2570.claim_2",
@@ -63537,8 +63575,17 @@
    "label": "COROLLARY (A–D)",
    "original": "A) P is a unit interval order. B) P is a semiorder. C) P is a interval order not containing 1+3. D) P is a proper interval order.",
    "plain": "对任意有限偏序集，单位闭区间序、半序、不含诱导 1+3 的闭区间序、适当闭区间序两两等价。左边区间的右端严格小于右边区间的左端才构成严格偏序；1+3 中的孤立点与链上三点皆不可比。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2570,
+     "verdict": "problem",
+     "note": "The printed COROLLARY says, “The following statements are equivalent when P is a poset,” and the introduction states, “The semiorders are precisely the interval orders that do not contain 1+3.” Neither statement restricts P to finite posets, whereas the Lean proposition requires [Finite V]. The four characterisations otherwise agree, but the added finiteness restriction is not stated in the paper and is silently introduced by the translation.",
+     "readback": "For every finite poset V, having a unit-length interval-order representation is equivalent to being a semiorder, to being an interval order with no induced subposet consisting of a three-element chain plus a fourth element incomparable to all three, and to having a proper interval-order representation.",
+     "at": "2026-12-12T13:54:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -63552,6 +63599,545 @@
     "agent": {
      "model": "gpt-6.2-sol",
      "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "notified": "2026-12-12T13:54:16Z"
+  },
+  "A2573.claim_1": {
+   "id": "A2573.claim_1",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 2, Theorem 1, thm:bPyth; abstract p. 1, 印版 Theorem 1",
+   "original": "The set $\\{1,\\dots,7824\\}$ can be partitioned into two parts, such that no part contains a Pythagorean\n  triple, while this is impossible for $\\{1,\\dots,7825\\}$.\nThe \\emph{boolean Pythagorean Triples problem} has been a longstanding\nopen problem in Ramsey Theory: Can the set\n$\\NN = \\{1,2,\\dots\\}$ of natural numbers be divided into two parts,\nsuch that no part contains a triple $(a,b,c)$ with $a^2 + b^2 = c^2$ ?\nWe solve this problem, proving in fact the impossibility, by using the\n\\emph{Cube-and-Conquer} paradigm, a hybrid SAT method for\nhard problems, employing both look-ahead and CDCL solvers.",
+   "plain": "1到7824有无单色勾股三元组的二染色，至7825无此染色，正整数整体也无。 Two量化任意布尔函数，区间外取值无影响。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "虽已构造并逐子句检查7824的解，尚未在内核验证7825的大规模不可满足证书。"
+  },
+  "A2573.claim_2": {
+   "id": "A2573.claim_2",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 2, Conjecture 1, con:Pyth, 印版 Conjecture 1",
+   "original": "For every $k \\ge 1$ there exist $\\ptn(k) \\in \\NN$ (the ``Pythagorean triple\nnumber''), such that $\\{1,\\dots,\\ptn(k)-1\\}$ can be partitioned\ninto $k$ parts with no part containing a Pythagorean triple, while this is\nimpossible for $\\{1,\\dots,\\ptn(k)\\}$.",
+   "plain": "每个正整数颜色数都有首个不可行的正整数界，界前一项可行。 Paint以Fin k表示k种颜色，和二色SAT编码一样允许空颜色类。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "原印为猜想，二色结果不能推出任意正整数种颜色下的有限阈值存在。"
+  },
+  "A2573.claim_3": {
+   "id": "A2573.claim_3",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 2, Introduction, monotonicity, 印版 Introduction, monotonicity",
+   "original": "If for some $n > 2$ all partitions of the set $\\{1,\\dots,n\\}$ into two parts contain a\nPythagorean triple in at least one part, then that property holds for all such partitions of\n$\\{1,\\dots,m\\}$ for $m \\ge n.$",
+   "plain": "任意大于2的n若二染色不可行，则每个不小于n的m也不可行。 同一全函数在两个区间上解释。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_4": {
+   "id": "A2573.claim_4",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 4, Lemma 1, lem:genrat, printed membership in F (occurrence), 印版 Lemma 1",
+   "original": "Consider a formula $F$, a clause $C$ and a literal $x \\in C$.\n  If for all $D \\in F$ such that $\\bar{x} \\in F$ it holds that $F \\models C \\cup (D \\setminus \\{\\bar x\\})$, then addition of $C$ to $F$ is sat-preserving.",
+   "plain": "原印两处均为 F。第3页定义公式为子句的合取，故用局部文字成员关系保留 neg x ∈ F，解释为在该公式中出现。逐 D 的标准条件另证为等价前提，不把 D 替换进印版。结论用原文析取式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_5": {
+   "id": "A2573.claim_5",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 5, Example 1, Fig. 1, figure:input-formats, 印版 Example 1",
+   "original": "Figure~\\ref{figure:input-formats} shows an example\nDRAT refutation.\nConsider the CNF formula $F=(a \\lor b \\lor \\bar c) \\land (\\bar\na \\lor \\bar b \\lor c) \\land (b \\lor c \\lor \\bar d) \\land (\\bar\nb \\lor \\bar c \\lor d)\\land (a \\lor c \\lor d) \\land (\\bar a \\lor \\bar\nc \\lor \\bar d) \\land (\\bar a \\lor b \\lor d) \\land ( a \\lor \\bar\nb \\lor \\bar d)$, shown in DIMACS format in\nFig.~\\ref{figure:input-formats} (left), where 1 represents $a$, 2 is $b$,\n3 is $c$, 4 is $d$, and negative numbers represent negation.\nThe first clause in the proof, $(\\bar a)$, is a RAT clause with respect to\n$F$ because all possible resolvents are asymmetric tautologies:\n\\begin{eqnarray*}\nF \\land (a) \\land (\\bar b) \\land (c) \\upone \\emptys &~~~\\mathrm{using}~~~&(a \\lor b \\lor \\bar c)\\\\\nF \\land (a) \\land (\\bar c) \\land (\\bar d) \\upone \\emptys &~~~\\mathrm{using}~~~&(a \\lor c \\lor d)\\\\\nF \\land (a) \\land (b) \\land (d) \\upone \\emptys &~~~\\mathrm{using}~~~&(a \\lor \\bar b \\lor \\bar d)\n\\end{eqnarray*}\np cnf 4 8\n  1  2 -3 0\n -1 -2  3 0\n  2  3 -4 0\n -2 -3  4 0\n -1 -3 -4 0\n  1  3  4 0\n -1  2  4 0\n  1 -2 -4 0\n-1 0\n d -1 2 4 0\n    2 0\n    0",
+   "plain": "图1八条子句均按印版带符号编号。验证首步的三次冲突、加负1、删指定子句、加2和最后的空子句，并核四变量不可满足性。 最多5步找到空子句是本例正证据，未找到不能据此判SAT。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_6": {
+   "id": "A2573.claim_6",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 7, 5.1 Encode, 印版 5.1 Encode",
+   "original": "Formula $F_n$ expresses whether the natural numbers up to $n$ can be\npartitioned into two parts with no part containing a triple $(a,b,c)$ such that\n$a^2 + b^2 = c^2$. One set will be called the positive part, while the other\nwill be called the negative part.\n$F_n$ uses Boolean variables $x_i$ with $i \\in \\{1, \\dots, n\\}$. The assignment\n$x_i$ to true / false, expresses that $i$ occurs in the positive / negative part, respectively.\nFor each triple $(a,b,c)$ such that $a^2 + b^2 = c^2$, there is a constraint\n$\\textsc{NotEqual} (a,b,c)$ in $F_n$, or in clausal form:\n$(x_a \\lor x_b \\lor x_c) \\land (\\bar x_a \\lor \\bar x_b \\lor \\bar x_c)$.",
+   "plain": "对每个上界及赋值，双子句编码恰好等价于无单色三元组。 Fn逐个勾股三元组检查两个析取，布尔真表示正部。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_7": {
+   "id": "A2573.claim_7",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 8, 5.2 Transform, BCE repair, 印版 5.2 Transform, BCE repair",
+   "original": "First, blocked clause elimination (BCE)~\\cite{BCE}. BCE on $F_{7824}$ and $F_{7825}$ has the following effect:\nRemove $\\textsc{NotEqual} (a,b,c)$ if $a$, $b$, or $c$ occurs only in this constraint,\nand apply this removal until fixpoint. Note that removing a constraint $\\textsc{NotEqual} (a,b,c)$\nbecause e.g.\\ $a$ occurs once, reduces the occurrences of $b$ and $c$ by one, and as a result $b$ or $c$ may occur only once after the removal, allowing further\nelimination. We remark that a solution for the formula after the transformation may not satisfy\nthe original formula, however this can be easily repaired~\\cite{BCE}.",
+   "plain": "反向修复任意有限次去除只出现一次的变量所在的约束，保留剩余约束内的赋值。 Peel逐步允许重排，覆盖文中应用直到不能再删的情况。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_8": {
+   "id": "A2573.claim_8",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 8, 5.2 Transform, formula sizes, frequency after BCE, 印版 5.2 Transform, formula sizes",
+   "original": "The numerical effects of this reduction are as follows: $F_{7824}$ has $6492$ (occurring) variables and $18930$ clauses, $F_{7825}$ has $6494$ variables and $18944$ clauses, while after BCE-reduction we get $3740$ variables and $14652$ clauses resp.\\ $3745$ variables and $14672$ clauses.\nFor the two formulas used during\nour experiments, the most occurring variable is $x_{2520}$ which was used for symmetry breaking.",
+   "plain": "两个上界的原公式及BCE不动点的变量数和子句数依次对应印版，在化简后2520出现最多。 统计实际出现的变量。按第8页先删除再固定的顺序，在BCE之后比较次数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "逐项重建已核对四份CNF，穷尽性与删除序列的内核证明未完成。"
+  },
+  "A2573.claim_9": {
+   "id": "A2573.claim_9",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 8, 5.2 Transform, symmetry breaking, 印版 5.2 Transform, symmetry breaking",
+   "original": "The Pythagorean Triples encoding has one symmetry: the two parts are\ninterchangeable. To break this, we can pick an arbitrary variable $x_i$\nand assign it to true (or, equivalently, put in the positive part).",
+   "plain": "任意两色解整体互换仍为解，任取区间内一项固定为真不改变是否存在解。 形式化的是原文所说的两色互换及固定，不对编码的其他自同构作分类。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_10": {
+   "id": "A2573.claim_10",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 9, Fig. 3, fig:tree, seven cubes, 印版 Fig. 3",
+   "original": "Figure~\\ref{fig:tree} shows such a partitioning as a\nbinary tree with seven leaf nodes (left) and the corresponding list of seven cubes (right). The cubes\nare shown in the {\\tt inccnf} format that is used for incremental solvers to guide their\nsearch.\na  5 -3  0\n  a  5  3  7  0\n  a  5  3 -7  0\n  a -5  2  0\n  a -5 -2  3 -6  0\n  a -5 -2  3  6  0\n  a -5 -2 -3  0\n\\caption{A binary branching tree (left) with the decision variables in the nodes and the polarity on the edges. The corresponding cube file (right) in the {\\tt inccnf} format. The prefix {\\tt a} denotes {\\em assumptions}. Positive numbers express positive literals, while negative numbers\nexpress negative literals. Each cube (line) is terminated with a {\\tt 0}.}",
+   "plain": "图3每种赋值恰好命中图中七行的一行，且行号就是左树分支到达的叶号。 正编号为真，负编号为假，行尾0是终止符。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_11": {
+   "id": "A2573.claim_11",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 12, 5.6 Tautology Proof, 印版 5.6 Tautology Proof",
+   "original": "A cube partitioning is valid, i.e., covers the complete search space, if the disjunction of cubes\nis a tautology. This needs to be checked during the validation phase. Checking this\ncan be done by negating the disjunction of cubes and feed the result to a CDCL solver which\nsupports proof logging. If the solver can refute the formula, then the disjunction of cubes is a tautology.",
+   "plain": "任意立方体列表的析取的否定不可满足，当且仅当这些立方体覆盖全部赋值。 covers为存在某一行全部文字为真，与唯一性分开。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_12": {
+   "id": "A2573.claim_12",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 13, Table 1, tab:heuristics, displayed times, 印版 Table 1",
+   "original": "\\caption{Solving times for \\CaC{} using different look-ahead heuristics and pure CDCL. The top left, bottom left, and right numbers expresses the cube, conquer, and their sum times,\nrespectively. {\\em Ptn 3-SAT} is 3-SAT heuristics optimized for Pythagorean triple problems; {\\em rnd 3-SAT} is the 3-SAT heuristics optimized for random 3-SAT (default); {\\em \\#bin} is the sum of new binary clauses; and  {\\em \\#var} is the number of assigned variables.}\n{\\em cube \\#} & \\multicolumn{2}{c|}{\\em Ptn 3-SAT} & \\multicolumn{2}{c|}{\\em rnd 3-SAT} & \\multicolumn{2}{c|}{\\em \\#bin} & \\multicolumn{2}{c|}{\\em \\#var} & \\multicolumn{1}{c}{\\em pure CDCL}\\\\ \\hline\n\\multirow{ 2}{*}{104302} & ~152.98~ & \\multirow{ 2}{*}{\\bf 228.48\\,} & ~608.46~ & \\multirow{ 2}{*}{783.40\\,} & ~263.23~ & \\multirow{ 2}{*}{413.94\\,} & ~789.43~ & \\multirow{ 2}{*}{1053.22\\,} &  \\multirow{ 2}{*}{1372.87}~\\\\\n                                               &  ~75.50~  & &  ~174.94~  & &  ~150.71~  & &  ~263.79~ &   \\\\ \\hline\n\\multirow{ 2}{*}{268551} & ~74.03~ & \\multirow{ 2}{*}{\\bf 107.86\\,} & ~92.09~ & \\multirow{ 2}{*}{140.91\\,} & ~98.93~ & \\multirow{ 2}{*}{154.76\\,} & ~487.45~ & \\multirow{ 2}{*}{707.72\\,} &  \\multirow{ 2}{*}{150.06}~\\\\\n                                               &  ~33.83~  & &  ~48.82~  & &  ~55.83~  & &  ~220.27~  & \\\\ \\hline\n\\multirow{ 2}{*}{934589} & ~136.94~ & \\multirow{ 2}{*}{\\bf 211.38\\,} & ~206.28~ & \\multirow{ 2}{*}{328.27\\,} & ~156.78~ & \\multirow{ 2}{*}{263.94\\,} & ~529.21~ & \\multirow{ 2}{*}{764.91\\,} &  \\multirow{ 2}{*}{631.91}~\\\\\n                                               &  ~74.44~  & &  ~121.99~  & &  ~107.16~  & &  ~235.70~  & \\\\ \\hline\n\\multirow{ 2}{*}{950025} & ~143.69~ & \\multirow{ 2}{*}{\\bf 217.78\\,} & ~152.49~ & \\multirow{ 2}{*}{252.16\\,} & ~203.18~ & \\multirow{ 2}{*}{341.27\\,} & ~550.47~ & \\multirow{ 2}{*}{777.46\\,} &  \\multirow{ 2}{*}{330.61}~\\\\\n                                               &  ~74.09~  & &  ~99.67~  & &  ~138.09~  & &  ~226.99~  & \\\\ \\hline\n\\multirow{ 2}{*}{980757} & ~112.22~ & \\multirow{ 2}{*}{\\bf 142.63\\,} & ~170.34~ & \\multirow{ 2}{*}{224.24\\,} & ~181.14~ & \\multirow{ 2}{*}{241.67\\,} & ~685.04~ & \\multirow{ 2}{*}{845.97\\,} &  \\multirow{ 2}{*}{155.57}~ \\\\\n                                               &  ~30.41~  & &  ~53.90~  & &  ~60.53~  & &  ~160.93~ &  \\\\ \\hline",
+   "plain": "五个指定子问题的四种方法各自拆分和征服耗时相加均等于右侧总数，粗体总数也小于其余总数与纯CDCL列。 按百分之一秒表示，列依次是Ptn、rnd、二元子句数、变量数。仅复核表内算术。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_13": {
+   "id": "A2573.claim_13",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 15, 6.3 Extreme Solutions, backbone, positive 2520 convention, 印版 6.3 Extreme Solutions, backbone",
+   "original": "This suggests that the formula after symmetry breaking has a big {\\em backbone}. A\nvariable belongs to backbone of a formula if it is assigned to the same\ntruth value in all solutions. We computed the backbone of $F_{7824}$, which\nconsists of $2304$ variables.\nThe backbone reveals why it is impossible\nto avoid Pythagorean Triples indefinitely when partitioning the natural numbers into two parts: variables $x_{5180}$ and $x_{5865}$ are both positive in the backbone,\nforcing $x_{7825}$ to be negative due to $5180^2 + 5865^2 = 7825^2$. At\nthe same time, variables $x_{625}$ and $x_{7800}$ are both negative in the\nbackbone forcing $x_{7825}$ to be positive due to $625^2 +\n7800^2 = 7825^2$.",
+   "plain": "按作者补充资料将2520固定为真，印版主张7824的骨干有2304项且5180与5865为正、625与7800为负，由两组平方和迫使7825取相反的值。 保留印版四个符号。作者backbone7824.cnf在正2520下给出相反四符号。整体换色后冲突方向互换。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "本地见证满足18930条子句且四符号相反，尚缺从全部勾股关系到该见证的内核核验，不能把换色差异算作主定理反例。"
+  },
+  "A2573.claim_14": {
+   "id": "A2573.claim_14",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 15, 6.3 Extreme Solutions, satisfying assignment, 印版 6.3 Extreme Solutions, satisfying assignment",
+   "original": "A satisfying assignment does not necessarily assign all natural numbers up to $7824$\nthat occur in Pythagorean Triples. For example, we found a satisfying assignment\nthat assigns only $4925$ out of the $6492$ variables occurring in $F_{7824}$.\nSo not only is $F_{7824}$ satisfiable, but it has a huge number of solutions.",
+   "plain": "出现的6492项里存在只指定4925项的部分赋值，每条三元组都已同时含指定真和指定假，剩余任填。 以集合J限制全赋值，未选变量不参与作证。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "见证在原始CNF上通过，未在内核完成所有三元组的枚举完备性及计数。"
+  },
+  "A2573.claim_15": {
+   "id": "A2573.claim_15",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3, CNF Satisfiability, transitions, 印版 CNF Satisfiability, transitions",
+   "original": "If a formula $F$ contains $\\emptys$, then $F$ is unsatisfiable.\nA formula $F$ \\emph{logically implies} another formula $F'$, denoted by\n$F \\models F'$, if every satisfying assignment for $F$ also satisfies $F'$.\nA transition $F \\leadsto F'$ is \\emph{sat-preserving}, if\neither $F$ is unsatisfiable or both $F, F'$ are satisfiable, while the\ntransition if \\emph{unsat-preserving} if either $F$ is satisfiable or both $F, F'$\nare unsatisfiable. Stronger, $F, F'$ are \\emph{satisfiability-equivalent}\nif both formulas are satisfiable or both unsatisfiable, that is, iff the transition\n$F \\leadsto F'$ is both sat- and unsat-preserving. We note that if\n$F \\models F'$, then $F \\leadsto F'$ is sat-preserving, and that $F \\leadsto F'$\nis sat-preserving iff $F' \\leadsto F$ is unsat-preserving. Clause addition\nis always unsat-preserving, clause elimination is always sat-preserving.",
+   "plain": "三种保持关系均直接使用第3页的析取式。含空子句不可满足，逻辑蕴含保持可满足性，逆向对偶、双保持等价和增删子句分列。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_16": {
+   "id": "A2573.claim_16",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3, Resolution and Extended Resolution, resolvent, 印版 Resolution and Extended Resolution, resolvent",
+   "original": "The resolution rule (see \\cite[Subsections 1.15-1.16]{FM09HBSAT}) infers from two clauses $C_1 = (x \\lor\na_1\\lor \\ldots \\lor a_n)$ and $C_2 = (\\bar x \\lor b_1 \\lor \\ldots \\lor\nb_m)$ the \\emph{resolvent} $C = (a_1\\lor \\ldots \\lor a_n \\lor\nb_1 \\lor \\ldots \\lor b_m)$, by resolving on variable\n$x$.\n$C$ is logically implied by any formula\ncontaining $C_1$ and $C_2$.",
+   "plain": "任意包含两条父子句的公式都蕴含消去互补枢轴后得到的归结式。 列表拼接作析取，并集重复项不影响满足关系。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_17": {
+   "id": "A2573.claim_17",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3, Resolution and Extended Resolution, extension rule, 印版 Resolution and Extended Resolution, extension rule",
+   "original": "For a given CNF formula $F$, the \\emph{extension\nrule}~\\cite{Tseitin:complexity} allows one to iteratively add\ndefinitions of the form $x := a \\land b$ by adding the {\\em extended resolution clauses}\n$(x \\lor \\bar a \\lor \\bar b) \\land (\\bar x \\lor a) \\land (\\bar x \\lor\nb)$ to $F$, where $x$ is a new variable and $a$ and $b$ are literals\nin the current formula. The addition of these clauses is sat-equivalent.",
+   "plain": "用新变量编码当前两个文字的合取，添加三条扩展子句后等可满足。 extF保留原公式，所加三子句按原符号。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_18": {
+   "id": "A2573.claim_18",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3, Unit Propagation, 印版 Unit Propagation",
+   "original": "For a CNF formula $F$, \\emph{unit propagation} simplifies $F$ based\non unit clauses;\nthat is, it repeats the following until fixpoint:\nif there is a unit clause $\\{l\\} \\in F$, remove all clauses that\ncontain the literal $l$ from the set $F$ and\nremove the literal $\\bar l$ from the remaining clauses in $F$.\nThis process is sat-equivalent.",
+   "plain": "反复选取单元子句、删满足的子句并删反文字。存在一个可达的不动点，且每个这样得到的无单元子句的不动点均与输入等可满足。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_19": {
+   "id": "A2573.claim_19",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 4, RAT clauses, Definition 1, def:rat, 印版 RAT clauses",
+   "original": "By Lemma \\ref{lem:genrat}, addition of RAT-clauses is sat-preserving.\nEvery non-empty asymmetric tautology $C$ for $F$ has RAT on any $x \\in C$ w.r.t.\\ $F$.\nIt is also easy to see that the three extended resolution clauses are RAT clauses\n(using the new variable for the pivot literals).",
+   "plain": "任意RAT子句的加入保持可满足性，非空AT的每个枢轴都有RAT，新变量的三条扩展子句按序也都有RAT。 AT以被假设为假的文字列表记单元推导产生的冲突，含互补、空子句及迫使单元三种规则。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_20": {
+   "id": "A2573.claim_20",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 5, DRAT refutations, soundness, Definition 2, def:DRAT, 印版 DRAT refutations",
+   "original": "DRAT refutations are\ncorrect proofs of unsatisfiability\n(based on Lemma \\ref{lem:genrat} and the fact, that deletion of clauses is\nalways sat-preserving; note that Definition \\ref{def:DRAT} allows unrestricted deletions).",
+   "plain": "从任何公式出发的合法DRAT序列若出现空子句，则原公式不可满足。 Trace跟踪所有中间公式，只证明反驳可靠性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2573.claim_21": {
+   "id": "A2573.claim_21",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 15, 6.3 Extreme Solutions, reported split outcomes, full-results7824.data, recorded SAT and UNSAT",
+   "original": "Of the $10^6$ subproblems that were created during the splitting phase,\nonly one subproblem is satisfiable for the extreme case, i.e., $n=7824$.",
+   "plain": "第10及15页的百万个一层分支，子问题为 n=7824 的三元组约束、固定正文字 2520 和各分支的全部决策同时满足。取作者数据给出的实际叶，要求它有模型且所有模型都落在此叶，故百万个互斥完备分支恰有一项可满足。该叶由补充数据指定，不是印版提供的编号。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "已证明在任一分割中，指定分支唯一可满足与全体模型集中于该分支且非空等价。仍缺这个具体公式上的模型存在和全体模型归属证明。 日志统计不能替代可满足性与排除其余分支的证明。"
+  },
+  "A2573.claim_22": {
+   "id": "A2573.claim_22",
+   "form": "A2573",
+   "paper": "1605.00723",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 13, 6.2 Cube and Conquer, histogram and mean times, Figs. 4–5, arithmetic of reported data",
+   "original": "Notice that the smallest cube has size 12 and the largest cubes have size 49.\nThe average cube, conquer,\nand validation times for the $10^6$ subproblems are $78.87$, $47.52$, and $60.62$ seconds, respectively.",
+   "plain": "作者百万行日志的长度最小12、最大49，三类时间均值按两位显示为78.87、47.52、60.62秒。 meanCenti以百万为分母换为百分秒四舍五入，按印刷显示核对。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2573,
+    "at": "2026-12-12T14:00:08Z",
+    "module": "Audit.A2573",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
      "harness_version": "unknown",
      "effort": "unknown"
     }
