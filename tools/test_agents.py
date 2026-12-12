@@ -22,7 +22,7 @@ class NormalizeTests(unittest.TestCase):
             'GPT-6.2-sol xhigh': ('gpt-6.2-sol', 'xhigh'),
             'gpt-6.1-sol (high)': ('gpt-6.1-sol', 'high'),
             'o4-mini-high': ('o4-mini', 'high'),
-            'qwen3.7-plus': ('qwen3.7-plus', U),          # max 是模型名的一部分，不当推理强度剥掉
+            'qwen3-max': ('qwen3-max', U),          # max 是模型名的一部分，不当推理强度剥掉
             'step5-thesis/step-5': ('step-5', U),
             'bedrock/deepseek-v4.1-flash': ('deepseek-v4.1-flash', U),
             '': (U, U), None: (U, U), 'n/a': (U, U),
