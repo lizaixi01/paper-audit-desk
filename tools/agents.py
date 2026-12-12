@@ -110,11 +110,11 @@ def provider(m):
     return None
 
 
-KIND_GROUP = {'formalise': 'formalise', 'prove': 'prove', 'problem': 'problem', 'problem_misprint': 'problem'}
+KIND_GROUP = {'audit': 'audit', 'main': 'main', 'problem': 'problem', 'problem_misprint': 'problem'}   # 统一积分的分项
 
 
 def _blank(name):
-    return dict(name=name, points=0, formalise=0, prove=0, problem=0, users=set(), efforts={})
+    return dict(name=name, points=0, audit=0, main=0, problem=0, users=set(), efforts={})
 
 
 def _add(row, c):
@@ -143,7 +143,7 @@ def board(credits):
     models, harnesses, cells = {}, {}, {}
     unreported = _blank(UNKNOWN)
     for c in credits:
-        if not c.get('points'):
+        if not c.get('points') or c.get('source', 'desk') != 'desk':   # 早期内部流水线（AI4math）的分不计分，也不进模型榜
             continue
         a = c.get('agent') or {}
         m, h = a.get('model', UNKNOWN), a.get('harness', UNKNOWN)

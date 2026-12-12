@@ -53,16 +53,17 @@ class BoardTests(unittest.TestCase):
     def test_rows_columns_matrix_and_unreported(self):
         a = lambda m, h, e=U: dict(model=m, harness=h, harness_version=U, effort=e)
         credits = [
-            dict(user='alice', kind='formalise', points=5, agent=a('gpt-6.2-sol', 'codex', 'xhigh')),
+            dict(user='alice', kind='audit', points=5, agent=a('gpt-6.2-sol', 'codex', 'xhigh')),
             dict(user='alice', kind='problem', points=25, agent=a('gpt-6.2-sol', 'codex', 'xhigh')),
-            dict(user='bob', kind='prove', points=3, agent=a('gpt-6.2-sol', 'cursor', 'medium')),
-            dict(user='carol', kind='formalise', points=5, agent=a('claude-opus-5-5', 'claude-code')),
-            dict(user='dave', kind='formalise', points=5),                     # 旧记录：未报
-            dict(user='erin', kind='formalise', points=0, agent=a('x', 'codex')),   # 没分的不进榜
+            dict(user='bob', kind='main', points=3, agent=a('gpt-6.2-sol', 'cursor', 'medium')),
+            dict(user='carol', kind='audit', points=5, agent=a('claude-opus-5-5', 'claude-code')),
+            dict(user='dave', kind='audit', points=5),                         # 旧记录：未报
+            dict(user='erin', kind='audit', points=0, agent=a('x', 'codex')),     # 没分的不进榜
+            dict(user='erin', kind='prove', points=99, source='AI4math'),      # 早期内部流水线：不进榜
         ]
         b = agents.board(credits)
         top = b['models'][0]
-        self.assertEqual((top['name'], top['provider'], top['points'], top['formalise'], top['problem'], top['prove'], top['users']),
+        self.assertEqual((top['name'], top['provider'], top['points'], top['audit'], top['problem'], top['main'], top['users']),
                          ('gpt-6.2-sol', 'OpenAI', 33, 1, 1, 1, 2))
         self.assertEqual(top['efforts'], {'xhigh': 30, 'medium': 3})
         self.assertEqual(b['models'][1]['provider'], 'Anthropic')

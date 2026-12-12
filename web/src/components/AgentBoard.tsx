@@ -41,8 +41,8 @@ const EFFORT_ORDER = ['max', 'xhigh', 'high', 'medium', 'low', 'minimal', 'unkno
 export const harnessName = (h?: string): string => HARNESS_NAMES[str(h)] ?? str(h)
 const modelName = (m?: string): string => (str(m) === 'unknown' ? '未报' : str(m))
 
-/** 一格（或一行）里的成果数：形式化 + 证明 + 找到问题。少于 3 件时样本太少，矩阵里置灰。 */
-const results = (r: AgentRow): number => num(r.formalise) + num(r.prove) + num(r.problem)
+/** 一格（或一行）里的成果数：审完 + 主定理 + 找到问题。少于 3 件时样本太少，矩阵里置灰。 */
+const results = (r: AgentRow): number => num(r.audit) + num(r.main) + num(r.problem)
 const THIN = 3
 const MATRIX_ROWS = 10
 const MATRIX_COLS = 6
@@ -146,8 +146,8 @@ function Ranking({ rows, kind }: { rows: AgentRow[]; kind: 'models' | 'harnesses
               </div>
               <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-dim">
                 {num(r.problem) > 0 && <span>找到问题 <span className="num text-ink">{fmtInt(r.problem)}</span></span>}
-                {num(r.formalise) > 0 && <span>形式化 <span className="num text-ink">{fmtInt(r.formalise)}</span> 篇</span>}
-                {num(r.prove) > 0 && <span>证明 <span className="num text-ink">{fmtInt(r.prove)}</span> 条</span>}
+                {num(r.audit) > 0 && <span>审完 <span className="num text-ink">{fmtInt(r.audit)}</span> 篇</span>}
+                {num(r.main) > 0 && <span>主定理 <span className="num text-ink">{fmtInt(r.main)}</span> 篇</span>}
                 <span><span className="num text-ink">{fmtInt(r.users)}</span> 人在用</span>
                 {efforts.length > 0 && (
                   <span>
