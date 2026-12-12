@@ -90,7 +90,7 @@ def aggregate(issues, lean, credits):
             t = (c.get('result') or {}).get('at', '')
         elif kind in ('second', 'second_misprint'):
             t = when_second(c)
-        elif kind == 'correct':
+        elif kind in ('correct', 'correct_confirmed'):
             t = min((r['at'] for r in c.get('reports') or [] if r.get('user') == u and r.get('at')), default='')
         else:
             t = ''

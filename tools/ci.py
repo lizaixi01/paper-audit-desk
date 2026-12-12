@@ -42,7 +42,8 @@ LEAN_POINTS = dict(
     prove=8,            # 自己的一条冻结命题被 Lean 证明成立（2026-12-12 从 3 提到 8：审计包要求每条附证明，证明才是审计了论文的证明）
     problem=25,         # 自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 审计台 AI 盲写的第二版证明等价）
     problem_misprint=3, # 自动关卡判为笔误（论文本意成立，只是写错了符号、下标、常数）：约十分之一
-    correct=5,          # misformal 报告被采纳（命题作废）
+    correct=15,         # misformal 报告被采纳（命题作废）；2026-12-12 从 5 提到 15：挡下写错的命题，免得拿错命题指控论文
+    correct_confirmed=25,   # 同上，但作废的是已 Lean 确认有问题的命题：挡下一条错误的「确认」，和找到真问题一样分
 )
 # 贡献榜认的分项：现在的规则，加上旧规则的分项（早期记录和以前的明细仍按原样显示）
 LEAN_KINDS = set(LEAN_POINTS) | {'review', 'equiv', 'refute', 'second', 'found', 'refute_misprint', 'second_misprint', 'found_misprint'}

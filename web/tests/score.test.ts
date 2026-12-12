@@ -30,11 +30,13 @@ describe('score rules', () => {
   })
 
   it('publishes the new public rules with review, second and equivalence at 0', () => {
-    expect(SCORE_RULES).toHaveLength(9)
+    expect(SCORE_RULES).toHaveLength(10)
     expect(SCORE_RULES[0]).toMatchObject({ label: '确认问题', points: '25 × 赏金', unit: '篇' })
     expect(SCORE_RULES.find((r) => r.label === '证明')?.points).toBe('8')
     expect(SCORE_RULES.find((r) => r.label === '形式化')?.points).toBe('5（按覆盖率）')
     expect(SCORE_RULES.find((r) => r.label === '笔误')?.points).toBe('3（约十分之一）')
+    expect(SCORE_RULES.find((r) => r.label === '纠正错误形式化（被采纳）')?.points).toBe('15')
+    expect(SCORE_RULES.find((r) => r.label.startsWith('推翻错误的'))?.points).toBe('25')
     for (const label of ['审核', '第二版', '等价']) {
       expect(SCORE_RULES.find((r) => r.label === label)?.points, label).toBe('0')
     }

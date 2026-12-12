@@ -783,8 +783,8 @@ def apply_misformal(s, c, v):
         return notes
     why = '；'.join(str(r.get('note') or '')[:300] for r in reviews if r.get('note'))
     if all(r.get('verdict') == 'problem' for r in reviews):
+        c['retired'] = dict(by=AI_USER, at=ci.now(), note=why[:1000], was_confirmed=confirmed(c, s))
         c['status'] = 'retired'
-        c['retired'] = dict(by=AI_USER, at=ci.now(), note=why[:1000])
         for i, r in enumerate(opened):
             r['status'] = 'accepted' if i == 0 else 'duplicate'
             r['decided'] = dict(by=AI_USER, at=ci.now())
@@ -910,6 +910,7 @@ def maintain():
     if not c:
         return ci.say(f'没有 {cid}')
     if cmd == '/retire':
+        c['retired'] = dict(by=os.environ.get('COMMENTER', ''), at=ci.now(), was_confirmed=confirmed(c, s))
         c['status'] = 'retired'
         for r in c['reports']:
             if r['issue'] == it['number'] or kind != 'misformal':
@@ -1021,8 +1022,9 @@ def credits(s, mult=lambda paper: 1):
         if c['status'] == 'retired':
             for r in c['reports']:
                 if r['status'] == 'accepted' and r['user'].lower() != str(c.get('user', '')).lower():   # 报自己的命题不加分
-                    rows.append(tagged(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
-                                            points=P['correct'] * mult(c['paper'])), r))
+                    k = 'correct_confirmed' if (c.get('retired') or {}).get('was_confirmed') else 'correct'
+                    rows.append(tagged(dict(user=r['user'], kind=k, paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
+                                            points=P[k] * mult(c['paper'])), r))
             continue
         if proof_counts(c, s):
             rows.append(tagged(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),

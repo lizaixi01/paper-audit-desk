@@ -172,7 +172,11 @@ class Flow(FlowBase):
                                reports=[], result=dict(user='p', issue=8))})
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
         # r 的审核放过了后来作废的命题，整份不得分；q 是第二份 ok，没有起作用，也不计分
-        self.assertEqual(got, [('a', 'formalise', 5), ('m', 'correct', 5), ('p', 'prove', 8)])
+        self.assertEqual(got, [('a', 'formalise', 5), ('m', 'correct', 15), ('p', 'prove', 8)])
+        s['claims']['A1.claim_1']['retired'] = dict(by='desk-ai', was_confirmed=True)   # 作废前已 Lean 确认有问题：挡下错误的确认
+        self.assertIn(('m', 'correct_confirmed', 25), [(r['user'], r['kind'], r['points']) for r in lean_desk.credits(s)])
+        s['claims']['A1.claim_1']['reports'][0]['user'] = 'a'                           # 报自己的命题：不加分
+        self.assertFalse([r for r in lean_desk.credits(s) if r['kind'].startswith('correct')])
 
     def test_uncounted_coverage_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
