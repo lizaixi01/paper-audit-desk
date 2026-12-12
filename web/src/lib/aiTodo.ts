@@ -8,7 +8,7 @@ const AI_USER = 'desk-ai'
 const TRIES = 3 // 同一件事最多跨几轮巡检重试
 const HUNT_TRIES = 3 // 找反例：没做完的最多试三轮；AI 判断成立的不再试
 /** 没有巡检记录时的默认每轮配额，和 ai_desk.py 的 LIMITS 一致。 */
-const LIMITS: Record<string, number> = { review: 10, cover: 10, hunt: 3, second: 3, judge: 3, screen: 30 }
+const LIMITS: Record<string, number> = { review: 10, cover: 10, hunt: 3, second: 3, differ: 3, judge: 3, screen: 30 }
 
 type Rec = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -21,7 +21,7 @@ export interface TodoItem {
 }
 
 export interface TodoStage {
-  key: 'review' | 'appeal' | 'cover' | 'hunt' | 'second' | 'judge' | 'screen'
+  key: 'review' | 'appeal' | 'cover' | 'hunt' | 'second' | 'differ' | 'judge' | 'screen'
   label: string
   what: string
   /** 排着等 AI 做的。 */
@@ -104,6 +104,11 @@ export function buildAiTodo(
   const secondAll = cs.filter((c) => needsSecond(c) && !(c.equiv || []).length)
   const second = secondAll.filter((c) => (forms[secondId(c.id)] ? tries(c.ai_equiv) : tries(c.ai_second)) < TRIES)
 
+  // 两版哪里不同：等价试满还没证出的，两家模型对照原文判断是哪一版读错了（differ()）
+  const differAll = cs.filter((c) => needsSecond(c) && !(c.equiv || []).length && !c.differ
+    && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES)
+  const differ = differAll.filter((c) => tries(c.ai_differ) < TRIES)
+
   // 定性：已确认、还没过自动关卡的
   const judgeAll = cs.filter((c) => confirmed(c, claims) && !c.judge && !c.checked)
   const judge = judgeAll.filter((c) => Number(c.judge_tries || 0) < TRIES)
@@ -148,6 +153,9 @@ export function buildAiTodo(
     stage('second', '第二版与等价', '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价', 
       [...newest(second.filter((c) => c.status === 'refuted').map(fromClaim)), ...newest(second.filter((c) => c.status !== 'refuted').map(fromClaim))],
       secondAll.length, limits.second, true),
+    stage('differ', '两版为何不等价', '等价试满没证出的：两家模型对照原文判断哪一版读错了；第二版错就重写，原形式化错就通知提交者',
+      [...newest(differ.filter((c) => c.status === 'refuted').map(fromClaim)), ...newest(differ.filter((c) => c.status !== 'refuted').map(fromClaim))],
+      differAll.length, limits.differ, true),
     stage('judge', '定性与关卡', '两版等价已确认的问题：核对版本、Python 重算、定性', judge.map(fromClaim), judgeAll.length, limits.judge),
     stage('screen', '判断推荐论文', '别人推荐的论文：能不能用 Lean 审计，能的进审计池', screen.map(fromProposal), screenAll.length, limits.screen, true),
   ]

@@ -13,7 +13,7 @@
 模型走 OpenAI 兼容的 chat/completions 接口：STEP_API_KEY（GitHub secret）、STEP_BASE_URL、STEP_MODEL（GitHub variable）。
 没配 STEP_API_KEY 时什么都不做。Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、环境里没有密钥）运行。
 """
-import copy, gzip, io, json, os, re, shlex, subprocess, sys, tarfile, tempfile, threading, time, urllib.request
+import copy, gzip, io, json, os, re, shlex, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -25,7 +25,7 @@ import lean_desk  # noqa: E402
 SOURCE_LIMIT = 600_000      # 论文源文件最多给这么多字符
 ATTEMPTS = 3                # 盲写第二版、证等价、写重算脚本各最多试几次（报错会交给下一次）
 TRIES = 3                   # 同一件事最多跨几轮巡检重试
-LIMITS = dict(review=10, misformal=5, cover=10, hunt=3, second=3, judge=3, screen=30)   # 每轮巡检最多做多少件
+LIMITS = dict(review=10, misformal=5, cover=10, hunt=3, second=3, differ=3, judge=3, screen=30)   # 每轮巡检最多做多少件
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译排队
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
 HUNT_ATTEMPTS = 4
@@ -58,6 +58,16 @@ def call(provider, prompt, effort='high'):
             with CALLS_LOCK:
                 CALLS[provider] = CALLS.get(provider, 0) + 1
             return text
+        except urllib.error.HTTPError as e:
+            # 带上接口返回的说明（只有「HTTP Error 400: Bad Request」查不出原因）；请求本身有错的（4xx，限流除外）重试也没用
+            try:
+                body = e.read().decode('utf-8', 'replace')
+            except Exception:  # noqa: BLE001
+                body = ''
+            err = RuntimeError(f'HTTP {e.code} {provider}: {" ".join(body.split())[:300]}')
+            if i == 2 or (400 <= e.code < 500 and e.code not in (408, 429)):
+                raise err from None
+            time.sleep(30 * (i + 1))
         except Exception:  # noqa: BLE001  网络或限流：等一会儿重试
             if i == 2:
                 raise
@@ -557,6 +567,50 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None):
     return res
 
 
+DIFFER_PROMPT = """Two people formalised the same result of arXiv paper {pid}{version} ({label}) independently in Lean 4.
+Several attempts to prove the two Lean statements equivalent failed. Decide why. Compare both statements with the printed
+paper below, hypothesis by hypothesis and quantifier by quantifier, and reply with one ```json block only:
+
+{{"equivalent": true or false,
+  "difference": "if not equivalent: the exact place where the two Lean statements differ, quoting both",
+  "matches_paper": "first" | "second" | "both" | "neither",
+  "why": "one or two sentences: which reading of the paper is right and why"}}
+
+"first" means only {ma} says what the paper says, "second" only {mb}. Answer "both" only if you believe they are
+equivalent. Do not trust either author; the paper decides.
+
+===== {ma} =====
+{a}
+
+===== {mb} =====
+{b}
+
+===== LaTeX source of the paper =====
+{paper}
+"""
+
+
+def differ(s, cid, fetch=None, ask=None):
+    """等价试满还没证出：请两家模型各自对照原文，判断两版哪里不同、哪一版和原文一致。
+    只记判断，怎么处理由 lean_desk.apply_ai 按两次判断是否一致决定。"""
+    c = s['claims'][cid]
+    f = s['forms'][c['form']]
+    sid = lean_desk.second_id(cid)
+    ma, mb = f'Audit.{c["form"]}', f'Audit.{sid}'
+    a = strip_comments(lean_check.module_path(ma).read_text(encoding='utf-8'))
+    b = strip_comments(lean_check.module_path(mb).read_text(encoding='utf-8'))
+    prompt = DIFFER_PROMPT.format(pid=c['paper'], version=f['version'], label=c['label'], ma=f'{ma}.{cid.split(".")[1]}',
+                                  mb=f'{mb}.claim_1', a=a, b=b, paper=paper_source(c['paper'], f['version'], fetch))
+    verdicts = []
+    for x in ([ask, ask] if ask else [llm, free_llm]):   # 两家模型（测试里同一个假模型问两次）
+        r = ask_json(x, prompt)
+        m = r.get('matches_paper')
+        verdicts.append(dict(equivalent=r.get('equivalent') is True,
+                             matches=m if m in ('first', 'second', 'both', 'neither') else 'neither',
+                             difference=str(r.get('difference') or '')[:1000], why=str(r.get('why') or '')[:1000]))
+    return dict(kind='differ', claim=cid, verdicts=verdicts)
+
+
 # ---- 自动关卡 ----
 SEVERITY_PROMPTS = [
     """A result of arXiv paper {pid}{version} ({label}) is false as printed: a Lean proof refutes this faithful formalisation.
@@ -776,7 +830,8 @@ def screen(p, ask=None, names=None):
 
 # ---- 巡检 ----
 def todo(s):
-    """这一轮要做的事：(审核的形式化, 要写第二版的命题, 要过关卡的命题, 要找反例的冻结命题, 要补清点覆盖率的形式化)。新的优先；失败过 TRIES 轮的不再试。"""
+    """这一轮要做的事：(审核的形式化, 要写第二版的命题, 要过关卡的命题, 要找反例的冻结命题, 要补清点覆盖率的形式化,
+    等价试满、要判断两版哪里不同的命题)。新的优先；失败过 TRIES 轮的不再试。"""
     claims = s['claims'].values()
     forms = [f for f in s['forms'].values() if f.get('user') != lean_desk.AI_USER
              and (f.get('ai_review') or {}).get('tries', 0) < TRIES
@@ -797,7 +852,11 @@ def todo(s):
     appeals = [c for c in claims if (c.get('appeal') or {}).get('status') == 'open' and c['appeal'].get('tries', 0) < TRIES]
     newest = lambda xs: sorted(xs, key=lambda x: x.get('issue') or (x.get('result') or {}).get('issue') or 0, reverse=True)
     seconds = newest([c for c in seconds if c['status'] == 'refuted']) + newest([c for c in seconds if c['status'] == 'proved'])   # 证伪的先做
-    return newest(forms) + [('appeal', c) for c in appeals], seconds, newest(judges), newest(hunts), newest(covers)
+    differs = [c for c in claims if lean_desk.needs_second(c, s) and not c.get('equiv') and not c.get('differ')
+               and lean_desk.second_id(c['id']) in s['forms'] and (c.get('ai_equiv') or {}).get('tries', 0) >= TRIES
+               and (c.get('ai_differ') or {}).get('tries', 0) < TRIES]
+    differs = newest([c for c in differs if c['status'] == 'refuted']) + newest([c for c in differs if c['status'] == 'proved'])
+    return newest(forms) + [('appeal', c) for c in appeals], seconds, newest(judges), newest(hunts), newest(covers), differs
 
 
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None):
@@ -834,6 +893,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]])   # 找到反例的，同一轮接着写第二版
     _, seconds, *_ = todo(s)
     batch([(second, s, c['id'], fetch, ask, check, check_sol) for c in seconds[:limits['second']]])
+    batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]])   # 等价试满的：两版哪里不同、谁读错了原文
     _, _, judges, *_ = todo(s)
     batch([(judge, s, c['id'], fetch, ask, run, latest) for c in judges[:limits['judge']]])
 
