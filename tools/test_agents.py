@@ -112,14 +112,15 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(s['forms']['A10']['agent']['model'], 'gpt-6.2-sol')
         lines, _, _ = lean_desk.review_claims(s, 'A10', json.loads(review_body(claim_1=dict(OK_REVIEW))[8:-4])['claims'],
                                               lean_desk.AI_USER, 11)
-        s['forms']['A10']['coverage'] = dict(results=['Theorem 1'], missing=[], at=ci.now())
+        s['forms']['A10']['coverage'] = dict(results=['Theorem 1'], missing=[], main='Theorem 1', at=ci.now())
+        s['claims']['A10.claim_2'].update(status='refuted', result=dict(kind='refute', user='alice', issue=10))   # 另一条已证伪
         ci.save(lean_desk.STATE, s)
         # 证明是另一次提交，用的是另一个模型：分记在那次提交的模型上
         self.act('prove A10.claim_1', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
                  + desk.agent_tag(dict(model='claude-opus-5-5', harness='claude-code')), 'alice', 12)
         rows = {r['kind']: r for r in ci.load('lean_credits.json', [])}
-        self.assertEqual(rows['formalise']['agent']['model'], 'gpt-6.2-sol')
-        self.assertEqual(rows['prove']['agent']['model'], 'claude-opus-5-5')
+        self.assertEqual(rows['audit']['agent']['model'], 'gpt-6.2-sol')     # 审完一篇：记在形式化那次提交上
+        self.assertEqual(rows['main']['agent']['model'], 'claude-opus-5-5')   # 主定理：记在证明那次提交上
         b = ci.load('agents.json', {})
         self.assertEqual(sorted(m['name'] for m in b['models']), ['claude-opus-5-5', 'gpt-6.2-sol'])
 

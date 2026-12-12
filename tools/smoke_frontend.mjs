@@ -1856,11 +1856,10 @@ async function suiteCommunity() {
     rulesClicked === true && rules.label === '计分规则' && rules.rows === 5,
     { label: rules.label, rows: rules.rows, title: rules.title });
   const ruleRows = rules.cells.map(c => c.slice(0, 2).join(' '));
-  check('计分规则 5 行依次为 找到问题 25 × 赏金 / 证明 8 / 形式化 5（按覆盖率）/ 笔误 3（约十分之一）/ 纠正错误形式化（被采纳） 5，无 0 分或历史项',
-    ruleRows.join('|') === '找到问题 25 × 赏金|证明 8|形式化 5（按覆盖率）|笔误 3（约十分之一）|纠正错误形式化（被采纳） 5'
-      && rules.cells.every(c => c[1] !== '0') && !rules.text.includes('历史项')
-      && rules.text.includes('AI4math'),
-    { rows: ruleRows, text: rules.text.slice(0, 200) });
+  check('计分规则 5 行：审完一篇 20 × 倍数 / 主定理 / 找到问题 / 笔误 / 指出形式化写错，含知名度倍数口径',
+    ruleRows.length === 5 && ruleRows[0].endsWith('20 × 倍数') && rules.text.includes('主定理')
+      && rules.text.includes('√引用数 ÷ 3') && rules.text.includes('AI4math'),
+    { rows: ruleRows, text: rules.text.slice(0, 260) });
 
   await evaluate(CLOSE_DRAWER);
   const rulesClosed = await waitFor('计分规则抽屉关闭且焦点回入口', async () => {

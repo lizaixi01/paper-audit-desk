@@ -479,7 +479,7 @@ def add_ai_equiv(s, c, sid, e, write, last):
         c['equiv'].append(dict(other=b, user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
         s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}'))
         notes.append((c['result']['issue'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`，并证明了两版等价'
-                      f'（内核核对）。' + ('这条的证明现在计分。' if c['status'] == 'proved'
+                      f'（内核核对）。' + ('这条的证明现在生效（算进「审完一篇」，是主定理的另加分）。' if c['status'] == 'proved'
                                          else '这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。')))
     elif last:
         notes.append((c['result']['issue'], f'审计台 AI 换了模型、每次从头开始又试了几轮，还是没证出 `{c["id"]}` 和第二版 `{b}` 等价。'
@@ -598,7 +598,7 @@ def apply_ai(s, v, write=False):
             frac, missing = ci.coverage(f)
             cover = ('' if not f.get('coverage') else
                      f'\n\n覆盖率：论文 {len(f["coverage"]["results"])} 条结论，覆盖 {frac:.0%}' +
-                     (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。形式化分按覆盖率给；'
+                     (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。覆盖全部结论才算审完一篇；'
                       f'{ci.COVER_DAYS} 天内重交一份补全的形式化（写不出的在 skipped 写明原因），论文仍只归你，之后这几条开放给别人。'
                       if missing else '，全部覆盖。'))
             notes.append((f['issue'], '审计台 AI 已审核（只看原文和 Lean，不看你的说明和注释）：\n' + '\n'.join(lines) + cover +
@@ -623,12 +623,19 @@ def apply_ai(s, v, write=False):
         frac, missing = ci.coverage(f)
         if missing:   # 全覆盖的不打扰；缺的才通知，和新提交一样给 COVER_DAYS 天补
             notes.append((f['issue'], f'@{f["user"]} 审计台 AI 补清点了 `{f["id"]}` 的覆盖率（早期形式化审核时没有清点，'
-                          f'之前按全覆盖算了形式化分，现在按实际算）：论文 {len(f["coverage"]["results"])} 条结论，覆盖 {frac:.0%}。'
-                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n形式化分 = 5 × 覆盖率 × 赏金。'
+                          f'统一积分要覆盖全部结论才算审完一篇）：论文 {len(f["coverage"]["results"])} 条结论，覆盖 {frac:.0%}。'
+                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n审完一篇 = 20 × 知名度倍数，要覆盖全部结论。'
                           f'{ci.COVER_DAYS} 天内重交一份补全的形式化（写不出的在 skipped 写明为什么 Lean 写不了），论文仍只归你，'
                           f'按最好的那份算；之后这几条开放给别人。' +
                           result_tag('ai-cover', 'ok', id=f['id'], coverage=round(frac, 3), missing=missing,
                                      next='补全后重新 formalise（或在 skipped 写明原因）')))
+        return notes
+    if kind == 'main':   # 补标主定理（统一积分）：只记在覆盖率清点上，不回复
+        f = s['forms'].get(v.get('form'))
+        if f and f.get('coverage'):
+            f.setdefault('ai_main', dict(tries=0))['tries'] += 1
+            if not v.get('error') and 'main' not in f['coverage']:
+                f['coverage']['main'] = str(v.get('main') or '')[:80]
         return notes
     c = s['claims'].get(v.get('claim') or '')
     if not c:
@@ -879,7 +886,7 @@ def ai_record(out):
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
         row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
-                         for k in ('review', 'appeal', 'misformal', 'cover', 'hunt', 'second', 'judge', 'screen')},
+                         for k in ('review', 'appeal', 'misformal', 'main', 'cover', 'hunt', 'second', 'judge', 'screen')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
                    calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
@@ -1083,64 +1090,63 @@ def overview(s, old):
 
 
 def credits(s, mult=lambda paper: 1):
-    """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。审计台 AI（desk-ai）不计分。"""
+    """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS（统一积分，按篇给分），每次全量重算。
+    mult(paper) 是知名度倍数（ci.fame）。审计台 AI（desk-ai）不计分。"""
     P = ci.LEAN_POINTS
     rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
     def tagged(row, rec):   # 模型榜用：带上这次提交自报的模型 / Harness；旧记录和什么都没报的不带
         a = (rec or {}).get('agent') or {}
         return dict(row, agent=a) if any(v != agents.UNKNOWN for v in a.values()) else row
-    # 形式化：每人每篇论文算一次（至少一条命题被冻结），按覆盖率给（ci.coverage，审计台 AI 清点）。
-    # 论文主人取覆盖得最好的那份；别人只按补上了主人缺的几条算（主人缺的结论开放以后）
-    alive = lambda f: any(c['form'] == f['id'] and c['status'] in ('frozen', 'proved', 'refuted') for c in claims)
-    best_form = {}
-    for f in sorted(s['forms'].values(), key=lambda f: f.get('issue', 0)):
-        if ai(f['user']) or f.get('all_skipped') or f.get('second_of') or not alive(f):
+    def once(best, row):   # 每人每篇论文每项只算一次，取分最高的那条
+        key = (row['user'].lower(), row['paper'], row['kind'])
+        if key not in best or row['points'] > best[key]['points']:
+            best[key] = row
+    once_rows = {}
+    # 审完一篇论文：这份形式化覆盖了论文全部结论（审计台 AI 清点），没证完的（含待审、被判 problem 的）不超过三分之一，
+    # 其余都已证明（过了第二版等价）或证伪
+    for f in s['forms'].values():
+        if ai(f['user']) or f.get('all_skipped') or f.get('second_of') or ci.coverage(f)[0] < 1:
             continue
-        key = (f['user'].lower(), f['paper'])
-        owner = ci.paper_owner(s, f['paper'])
-        if owner and owner.lower() == key[0]:
-            frac = ci.coverage(f)[0]
-        else:
-            oc = ci.owner_cover(s, f['paper'])
-            n = len(((oc[0].get('coverage') or {}).get('results') or [])) if oc else 0
-            filled = {m for m in (oc[2] if oc else []) for c in claims
-                      if c['form'] == f['id'] and c['status'] in ('frozen', 'proved', 'refuted') and ci.same(m, c['label'])}
-            frac = len(filled) / n if n else 0.0
-        if key not in best_form or frac > best_form[key][1]:
-            best_form[key] = (f, frac)
-    for (u, paper), (f, frac) in best_form.items():
-        pts = round(P['formalise'] * frac * mult(paper))
-        if pts:
-            rows.append(tagged(dict(user=f['user'], kind='formalise', paper=paper, ref=f['id'], points=pts, coverage=round(frac, 3),
-                                    mult=mult(paper)), f))
-    best = {}   # 确认的问题：分给写出这条命题的人（反例也只能由他交）；每人每篇论文只取分最高的一条
+        mine = [c for c in claims if c['form'] == f['id'] and c['status'] != 'retired']
+        done = [c for c in mine if c['status'] == 'refuted' or proof_counts(c, s)]
+        if not done or 3 * (len(mine) - len(done)) > len(mine):
+            continue
+        m = mult(f['paper'])
+        once(once_rows, tagged(dict(user=f['user'], kind='audit', paper=f['paper'], ref=f['id'], mult=m, points=round(P['audit'] * m)), f))
     for c in claims:
         if c['status'] == 'retired':
             for r in c['reports']:
                 if r['status'] == 'accepted' and r['user'].lower() != str(c.get('user', '')).lower():   # 报自己的命题不加分
-                    rows.append(tagged(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
-                                            points=P['correct'] * mult(c['paper'])), r))
+                    once(once_rows, tagged(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
+                                                points=round(P['correct'] * mult(c['paper']))), r))
             continue
-        if proof_counts(c, s):
-            rows.append(tagged(dict(user=c['result']['user'], kind='prove', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
-                                    points=P['prove'] * mult(c['paper'])), c['result']))
-        if not confirmed(c, s):
+        if ai(c['user']):
             continue
         m = mult(c['paper'])
-        kind = 'problem' if c.get('severity', '实质性') == '实质性' else 'problem_misprint'
+        main = ((s['forms'].get(c['form']) or {}).get('coverage') or {}).get('main')
+        if main and ci.same(main, c['label']) and proof_counts(c, s):   # 证出论文的主定理
+            once(once_rows, tagged(dict(user=c['user'], kind='main', paper=c['paper'], ref=c['id'], mult=m,
+                                        points=round(P['main'] * m)), c.get('result')))
+        if not confirmed(c, s):
+            continue
         r = c.get('result') or {}   # 确认的问题记在交证伪的那次提交上；证伪是别人交的，就记在形式化上
         by = r if r.get('kind') == 'refute' and str(r.get('user', '')).lower() == c['user'].lower() else s['forms'].get(c['form'])
-        row = tagged(dict(user=c['user'], kind=kind, paper=c['paper'], ref=c['id'], mult=m, points=P[kind] * m), by)
-        key = (c['user'].lower(), c['paper'])   # 每人每篇论文只算分最高的一条确认问题
-        if not ai(c['user']) and (key not in best or row['points'] > best[key]['points']):
-            best[key] = row
-    return rows + list(best.values())
+        substantive = c.get('severity', '实质性') == '实质性'
+        # 一篇论文只算一次「找到错」：有实质性的就不再算笔误
+        row = tagged(dict(user=c['user'], kind='problem' if substantive else 'problem_misprint', paper=c['paper'], ref=c['id'], mult=m,
+                          points=round(P['problem' if substantive else 'problem_misprint'] * m)), by)
+        once(once_rows, row)
+    # 同一篇论文找到实质性问题后，笔误不再另算
+    found = {(r['user'].lower(), r['paper']) for r in once_rows.values() if r['kind'] == 'problem'}
+    out = [r for r in once_rows.values() if not (r['kind'] == 'problem_misprint' and (r['user'].lower(), r['paper']) in found)]
+    return rows + out
 
 
 def sync(s):
     """把 desk 来源的 Lean 分写进 data/lean_credits.json，重算贡献榜。"""
     cites = {t['id']: t.get('citations') for t in ci.load('tasks.json', []) + ci.load('papers.json', [])}
-    rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.bounty(cites.get(p)))]
+    tasks = {t['id']: t for t in ci.load('tasks.json', [])}
+    rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.fame(cites.get(p), ci.landmark(tasks.get(p))))]
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
     ci.save('agents.json', agents.board(keep + rows))

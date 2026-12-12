@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, FileCode, HandHeart, Megaphone, Scale, Server, Share2, Wrench } from 'lucide-react'
 import { useData } from '../lib/useData'
 import { fmtDate, fmtInt, num, str, term } from '../lib/format'
-import { AI4MATH_NOTE, BOUNTY_TIERS, compositionFor, SCORE_RULES, type Composition } from '../lib/score'
+import { AI4MATH_NOTE, compositionFor, FAME_EXAMPLES, SCORE_RULES, type Composition } from '../lib/score'
+import { cnToday, ymd } from '../lib/activity'
 import Section from '../components/Section'
 import PageHero from '../components/PageHero'
 import Avatar from '../components/Avatar'
@@ -29,14 +30,14 @@ const HELPS: Array<{
   {
     icon: HandHeart,
     title: '形式化论文',
-    text: '选一个方向领一篇，把 Lean 提示词交给任何 AI，让它把论文的结论忠实地写成 Lean 命题并提交。赏金榜上的知名论文分数翻倍。',
+    text: '选一个方向领一篇，把 Lean 提示词交给任何 AI，让它把论文的结论忠实地写成 Lean 命题并提交。知名论文的分乘知名度倍数，最高 ×20。',
     to: '/join',
     label: '去加入',
   },
   {
     icon: FileCode,
     title: 'Lean 形式化',
-    text: '把论文的结论写成 Lean 命题（不写证明），用 desk.py formalise 提交，有反例就一起附上。审核、第二版和等价都由审计台 AI 做。找到一个确认的问题 25 分 × 赏金。',
+    text: '把论文的结论写成 Lean 命题（不写证明），用 desk.py formalise 提交，有反例就一起附上。审核、第二版和等价都由审计台 AI 做。审完一篇 20 分、找到一个问题再加 30，都乘知名度倍数。',
     href: SITE + '/prompt/lean-zh.md',
     label: '看 Lean 提示词',
   },
@@ -81,18 +82,28 @@ const githubUrl = (user: string): string => 'https://github.com/' + encodeURICom
 
 export default function Community() {
   const { data, loading, error, retry } = useData(
-    ['leaderboard', 'badges', 'lean_credits', 'agents'],
+    ['leaderboard', 'badges', 'lean_credits', 'agents', 'activity'],
     ['leaderboard', 'badges'],
   )
   const [rankQ, setRankQ] = useState('')
   const [allQ, setAllQ] = useState('')
   const [allRank, setAllRank] = useState(false)
   const [rulesOpen, setRulesOpen] = useState(false)
+  // 默认看本月榜：每月从零比，后来的人也追得上；总榜一键切换
+  const [period, setPeriod] = useState<'month' | 'all'>('month')
 
   const view = useMemo(() => {
-    const board = (data.leaderboard || [])
-      .filter((b) => num(b.points) > 0)
-      .map((b, i) => ({ ...b, rank: i + 1 }))
+    const month = ymd(cnToday()).slice(0, 7)
+    const days = data.activity?.users || {}
+    const monthOf = (user: string): number => {
+      const row = days[user] || days[Object.keys(days).find((u) => term(u) === term(user)) || ''] || {}
+      return Math.round(Object.entries(row).reduce((s, [d, v]) => (d.startsWith(month) ? s + num(v) : s), 0))
+    }
+    const all = (data.leaderboard || []).filter((b) => num(b.points) > 0)
+    const sorted = period === 'month'
+      ? all.map((b) => ({ ...b, month: monthOf(b.user) })).sort((a, b) => b.month - a.month || num(b.points) - num(a.points))
+      : all.map((b) => ({ ...b, month: undefined as number | undefined }))
+    const board = sorted.map((b, i) => ({ ...b, rank: i + 1 }))
     const pioneers = (data.badges || [])
       .filter((b) => b.badge === 'pioneer')
       .sort((a, b) => num(a.no) - num(b.no))
@@ -103,7 +114,7 @@ export default function Community() {
       board.map((b) => [term(b.user), compositionFor(credits, b.user, b.lean)]),
     )
     return { board, pioneers, pioneerByUser, compositionByUser }
-  }, [data])
+  }, [data, period])
 
   const { board, pioneers, pioneerByUser, compositionByUser } = view
   const q = term(rankQ)
@@ -125,7 +136,7 @@ export default function Community() {
         title="贡献榜"
         lede={
           <>
-            用 AI 把论文写成 Lean 就得分：形式化一篇 5 分，证明一条结论 8 分，找到一个问题 25 分；引用多的论文分数翻倍或三倍。点名字看个人页。
+            用 AI 把论文写成 Lean 就得分，按篇算：审完一篇 20 分，证出主定理再加 30，找到一个问题再加 30，指出别人的形式化写错 15；全部乘论文的知名度倍数（√引用数 ÷ 3，1～20，里程碑论文 20）。默认看本月榜，每月从零比。点名字看个人页。
           </>
         }
       />
@@ -137,6 +148,19 @@ export default function Community() {
           hint={<span>{q ? rankHits.length + ' 条匹配' : board.length + ' 人上榜'}</span>}
           actions={
             <>
+              <span role="group" aria-label="榜单周期" className="flex gap-2 text-base">
+                {(['month', 'all'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={period === p}
+                    className={period === p ? 'text-ink underline underline-offset-4' : 'link-quiet'}
+                    onClick={() => setPeriod(p)}
+                  >
+                    {p === 'month' ? '本月' : '总榜'}
+                  </button>
+                ))}
+              </span>
               <button
                 type="button"
                 className="link-quiet text-base"
@@ -277,7 +301,7 @@ function LeaderRow({
   pioneer,
   composition,
 }: {
-  entry: LeaderboardEntry & { rank?: number }
+  entry: LeaderboardEntry & { rank?: number; month?: number }
   pioneer?: Badge
   composition?: Composition
 }) {
@@ -297,6 +321,11 @@ function LeaderRow({
           {pioneer && <PioneerBadge no={pioneer.no} />}
         </span>
         <span className="num shrink-0 text-base">
+          {entry.month !== undefined && (
+            <span className="mr-2 text-xs text-dim">
+              本月 <b className="font-normal text-ink">{fmtInt(entry.month)}</b> · 总
+            </span>
+          )}
           {fmtInt(entry.points)}<span className="ml-0.5 text-xs text-dim">分</span>
         </span>
       </div>
@@ -307,11 +336,11 @@ function LeaderRow({
 
 /** 计分规则面板：由贡献榜 Section actions 的「计分规则」按钮打开，内容在 Drawer 里。 */
 function ScoreRules() {
-  const bounty = BOUNTY_TIERS.map((t) => `≥${t.min} ×${t.mult}`).join('、')
+  const fame = FAME_EXAMPLES.map((t) => `${fmtInt(t.cites)} 次 ×${t.mult}`).join('、')
   return (
     <div className="max-w-2xl">
       <p className="text-base leading-7 text-dim">
-        「找到问题」在审计台 AI 独立写的那一版和你的命题对上时就记分，不用等公示；首页「找到问题」数的也是这些论文。审核和再写一版都由审计台 AI 做，不计分。
+        按篇计分：每人每篇论文每项只算一次，报自己的命题不加分。「找到问题」在审计台 AI 独立写的那一版和你的命题对上时就记分，不用等公示。审核和再写一版都由审计台 AI 做，不计分。全部历史已按这套规则重算（2026-12-12）。
       </p>
       <table className="mt-5 w-full table-fixed border-collapse text-xs">
         <colgroup>
@@ -337,7 +366,7 @@ function ScoreRules() {
         </tbody>
       </table>
       <p className="mt-4 text-xs leading-6 text-dim">
-        赏金按论文引用数：{bounty}、其余 ×1，一篇论文的所有分都乘；笔误按十分之一。
+        倍数 = √引用数 ÷ 3，最低 1、最高 20（引用 {fame}）；里程碑论文直接 ×20。一篇论文的所有分都乘这个倍数。主定理由审计台 AI 从论文摘要和引言判断。
       </p>
       <p className="mt-1 text-xs leading-6 text-dim">
         分数按 data/lean_credits.json 明细累加，逐项之和等于榜单总分。{AI4MATH_NOTE}

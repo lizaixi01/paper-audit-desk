@@ -36,10 +36,24 @@ export const relTime = (iso?: string | null, now: number = Date.now()): string =
   return fmtDate(iso)
 }
 
-export const bountyOf = (citations: Num): number => {
-  const c = num(citations)
-  return c >= 100 ? 3 : c >= 50 ? 2 : 1
+/** 知名度倍数上限；里程碑论文直接给上限（与 tools/ci.py 的 FAME_MAX 一致）。 */
+export const FAME_MAX = 20
+
+/**
+ * 知名度倍数（赏金）：√引用数 ÷ 3，最低 1、最高 20，保留一位小数；里程碑论文 20。
+ * 与 tools/ci.py 的 fame 一致：100 次引用约 ×3.3，1000 次约 ×10.5。
+ */
+export const bountyOf = (citations: Num, landmark = false): number => {
+  if (landmark) return FAME_MAX
+  const c = Math.max(0, num(citations))
+  return Math.min(FAME_MAX, Math.max(1, Math.round((Math.sqrt(c) / 3) * 10) / 10))
 }
+
+/** 待领池里标为里程碑的论文（spotlight 以「里程碑」开头）。 */
+export const isLandmark = (spotlight: unknown): boolean => str(spotlight).startsWith('里程碑')
+
+/** 审完一篇 + 证出主定理大约能拿的分（20 + 30）× 倍数，取整。 */
+export const auditWorth = (mult: number): number => Math.round(50 * mult)
 
 /** 0 有实质性历史线索 · 1 有其他线索 · 2 没有（与 tools/ci.py 的 lead_rank 一致） */
 export const leadRank = (claim?: Claim): number => {

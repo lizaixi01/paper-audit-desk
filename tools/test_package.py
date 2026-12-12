@@ -86,15 +86,15 @@ class Flow(base.FlowBase):
         self.sweep(model, limits=dict(second=0, judge=0, hunt=0))
         s = lean_desk.state()
         self.assertEqual(self.claim('A10.claim_1')['status'], 'proved')
-        self.assertNotIn('prove', [r['kind'] for r in lean_desk.credits(s)])
+        self.assertNotIn('audit', [r['kind'] for r in lean_desk.credits(s)])   # 证明还没过等价：只算证完 1/3，不算审完
         # 证伪的先写第二版，证明成立的也排进去
         self.assertEqual([c['id'] for c in ai.ai_desk.todo(s)[1]], ['A10.claim_2', 'A10.claim_1'])
         res, notes = self.sweep(model, limits=dict(judge=0, hunt=0))
         self.assertEqual(sorted(r['claim'] for r in res['results'] if r['kind'] == 'second'), ['A10.claim_1', 'A10.claim_2'])
         self.assertTrue(self.claim('A10.claim_1')['equiv'])
         rows = [(r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state())]
-        self.assertIn(('prove', 8), rows)
-        self.assertTrue(any('证明现在计分' in n['text'] for n in notes))
+        self.assertIn(('audit', 20), rows)                                    # 等价通过：证完 2/3，审完一篇
+        self.assertTrue(any('证明现在生效' in n['text'] for n in notes))
 
     def test_missing_result_freezes_nothing_and_blocks_appeal(self):
         self.act('formalise 2501.00001', body(meta(), LEAN + PROVE_1 + REFUTE_2), 'alice', 10)

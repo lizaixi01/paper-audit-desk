@@ -1,5 +1,5 @@
 import type { Claim, Direction, Task } from './types'
-import { bountyOf, num, str } from './format'
+import { auditWorth, bountyOf, isLandmark, num, str } from './format'
 import type { Tag } from './desk'
 import { poolState } from './stats'
 
@@ -17,11 +17,11 @@ export interface BountyEntry {
  * 行尾状态：历史线索优先于赏金、待交叉复核与可领取。
  * 顺序与 tools/ci.py 的线索优先口径一致（实质性线索 > 其他线索 > 无线索）。
  */
-export function bountyTail(claim: Claim | undefined, citations: number): Tag {
+export function bountyTail(claim: Claim | undefined, citations: number, landmark = false): Tag {
   const leads = claim?.leads || []
   if (leads.length) return { label: `历史线索 ${leads.length} 条`, tone: 'vermilion' }
-  const bounty = bountyOf(citations)
-  if (bounty > 1) return { label: `赏金 ×${bounty}`, tone: 'amber' }
+  const bounty = bountyOf(citations, landmark)
+  if (bounty > 1) return { label: `赏金 ×${bounty} · 约 ${auditWorth(bounty)} 分`, tone: 'amber' }
   if (claim?.status === 'check') return { label: '待交叉复核', tone: 'amber' }
   return { label: '可领取', tone: 'mineral' }
 }
@@ -48,7 +48,7 @@ export function bountyEntries(tasks: Task[], claims: Record<string, Claim>, audi
       title: str(task.title),
       citations,
       spotlight: str(task.spotlight),
-      tail: bountyTail(claims[task.id], citations),
+      tail: bountyTail(claims[task.id], citations, isLandmark(task.spotlight)),
     })
   }
   return out.sort((a, b) => b.citations - a.citations)

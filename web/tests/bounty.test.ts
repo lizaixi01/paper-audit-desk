@@ -65,21 +65,22 @@ describe('bountyTail 赏金与状态标记', () => {
     })
   })
 
-  it('赏金 ×3 / ×2 是琥珀色', () => {
-    expect(bountyTail(undefined, 100)).toEqual({ label: '赏金 ×3', tone: 'amber' })
-    expect(bountyTail(undefined, 50)).toEqual({ label: '赏金 ×2', tone: 'amber' })
+  it('赏金是琥珀色，带审完加主定理大约的分', () => {
+    expect(bountyTail(undefined, 100)).toEqual({ label: '赏金 ×3.3 · 约 165 分', tone: 'amber' })
+    expect(bountyTail(undefined, 50)).toEqual({ label: '赏金 ×2.4 · 约 120 分', tone: 'amber' })
+    expect(bountyTail(undefined, 3, true)).toEqual({ label: '赏金 ×20 · 约 1000 分', tone: 'amber' })
   })
 
   it('待交叉复核是琥珀色，其余可领取是矿物绿', () => {
-    expect(bountyTail({ status: 'check' }, 10)).toEqual({ label: '待交叉复核', tone: 'amber' })
-    expect(bountyTail(undefined, 49)).toEqual({ label: '可领取', tone: 'mineral' })
+    expect(bountyTail({ status: 'check' }, 9)).toEqual({ label: '待交叉复核', tone: 'amber' })
+    expect(bountyTail(undefined, 9)).toEqual({ label: '可领取', tone: 'mineral' })
     expect(bountyTail({ status: 'done' }, 0)).toEqual({ label: '可领取', tone: 'mineral' })
   })
 
   it('行数据带上引用数与尾标', () => {
     const [row] = bountyEntries([task('x', '120')], {})
     expect(row.citations).toBe(120)
-    expect(row.tail).toEqual({ label: '赏金 ×3', tone: 'amber' })
+    expect(row.tail).toEqual({ label: '赏金 ×3.7 · 约 185 分', tone: 'amber' })
   })
 })
 

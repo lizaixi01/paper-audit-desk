@@ -38,17 +38,21 @@ REVIEW_OK = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 
 class Model:
     """假的模型：按提示的开头决定回复。记下收到的每个提示。"""
 
-    def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True, coverage=None, hunt=None, differ=None):
+    def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True, coverage=None, hunt=None, differ=None,
+                 main='Theorem 1'):
         self.prompts, self.review, self.severity, self.unchanged = [], review, list(severity), unchanged
         # 默认审核时清点出论文的两条结论、全部写了（没清点过的形式化不计分）
         self.coverage = coverage or dict(results=['Theorem 1', 'Lemma 2'], missing=[])
         self.hunt = list(hunt or [])
+        self.main = main
         self.differ = differ or dict(equivalent=False, matches_paper='neither', difference='', why='')
 
     def __call__(self, prompt):
         self.prompts.append(prompt)
         if 'You are the independent reviewer' in prompt[:1000]:
             return '```json\n' + json.dumps({'claims': self.review, **({'coverage': self.coverage} if self.coverage else {})}) + '\n```'
+        if prompt.startswith('You help a paper-audit desk score'):
+            return '```json\n' + json.dumps({'main': self.main}) + '\n```'
         if prompt.startswith('You count the results'):
             return '```json\n' + json.dumps(self.coverage) + '\n```'
         if prompt.startswith('Below is a statement from arXiv'):
@@ -139,6 +143,18 @@ class Helpers(unittest.TestCase):
         lean_desk.apply_ai(s, dict(kind='review', form='A1', error='HTTP 400 step: prompt is too long'))
         self.assertEqual(s['forms']['A1']['ai_review']['tries'], 1)
 
+    def test_fame_multiplier(self):
+        got = [ci.fame(c) for c in (None, 0, 9, 50, 100, 1000, 3000, 10 ** 6)]
+        self.assertEqual(got, [1.0, 1.0, 1.0, 2.4, 3.3, 10.5, 18.3, ci.FAME_MAX])
+        self.assertEqual(ci.fame(3, landmark=True), ci.FAME_MAX)
+        self.assertTrue(ci.landmark(dict(spotlight='里程碑 · Kadison–Singer')))
+        self.assertFalse(ci.landmark(dict(spotlight='陶哲轩')))
+
+    def test_main_of_must_be_a_counted_result(self):
+        self.assertEqual(ai_desk.main_of(['Theorem 1.1', 'Lemma 2'], 'theorem 1.1'), 'Theorem 1.1')
+        self.assertEqual(ai_desk.main_of(['Theorem 1.1'], 'Theorem 9'), '')
+        self.assertEqual(ai_desk.main_of(['Theorem 1.1'], None), '')
+
     def test_attached_theorems(self):
         self.assertEqual(lean_check.attached(ONE_SHOT), [('refute', 'claim_2')])
 
@@ -197,9 +213,9 @@ class OneShot(base.FlowBase):
         self.assertEqual([(x['ref'], x['sev']) for x in f], [('A10.claim_2', '笔误')])
         self.assertIn('实际是 16', f[0]['text'])
         self.assertTrue(f[0]['checks']['python'])
-        # 一个人拿到形式化、证伪、形式化者三份；AI 写的第二版和等价不给任何人
+        # 只有一条证伪、另一条没证（open 超过三分之一）：不算审完，只有找到笔误的分；AI 写的第二版和等价不给任何人
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'problem_misprint', 3)])
+        self.assertEqual(got, [('alice', 'problem_misprint', 5)])
 
     def test_open_report_pauses_publication(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
@@ -260,8 +276,7 @@ class OneShot(base.FlowBase):
         # 等价只由审计台 AI 做：人交 equiv 会被退回，这条仍未确认，也不计分
         self.assertIn('由审计台 AI 做', self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 40))
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
-        got = sorted((r['user'], r['kind']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertEqual(got, [('alice', 'formalise')])
+        self.assertEqual(lean_desk.credits(lean_desk.state()), [])          # 没确认、也没审完：不计分
 
     def _stuck(self):
         """一条证伪，第二版写好了，之后又重试了两轮等价都没证出；下一轮是最后一次重试，接着问两版哪里不同。"""
@@ -320,8 +335,11 @@ class OneShot(base.FlowBase):
         for n in (10, 11):
             self.act('formalise 2501.00001', base.FORM, 'alice', n)
         self.sweep(Model(review={'claim_2': REVIEW_OK}))
-        got = [r for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'formalise']
-        self.assertEqual([(r['user'], r['ref']) for r in got], [('alice', 'A10')])
+        s = lean_desk.state()
+        for c in s['claims'].values():                                   # 两份都证完
+            c.update(status='proved', result=dict(kind='prove', user='alice', issue=c['issue'] if 'issue' in c else 10))
+        got = [r for r in lean_desk.credits(s) if r['kind'] == 'audit']
+        self.assertEqual([r['user'] for r in got], ['alice'])            # 同一篇论文只算一次审完
 
     def test_paper_belongs_to_first_formaliser_and_lease_holder(self):
         ci.save('claims.json', {'2501.00002': dict(status='claimed', user='carol', at=ci.now(), issue=5)})
@@ -401,6 +419,24 @@ class OneShot(base.FlowBase):
         self.assertEqual((c['status'], c['reports'][0]['status'], c['ai_misformal']['tries']), ('frozen', 'open', ai_desk.TRIES))
         self.assertEqual(ai_desk.misformal_todo(lean_desk.state()), [])     # 用完重试次数，留给维护者 /retire
 
+    def test_main_theorem_is_backfilled_and_scored(self):
+        self.act('formalise 2501.00001', base.FORM, 'alice', 10)
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}))
+        s = lean_desk.state()
+        s['forms']['A10']['coverage'].pop('main')                       # 统一积分以前清点的：没有主定理
+        for c in s['claims'].values():
+            c.update(status='proved', result=dict(kind='prove', user='alice', issue=10))
+        ci.save(lean_desk.STATE, s)
+        self.assertEqual([f['id'] for f in ai_desk.main_todo(s)], ['A10'])
+        res, notes = self.sweep(Model(main='Theorem 1'))
+        self.assertIn('main', [r['kind'] for r in res['results']])
+        self.assertEqual(lean_desk.state()['forms']['A10']['coverage']['main'], 'Theorem 1')
+        self.assertFalse([n for n in notes if '主定理' in n['text']])     # 补标不打扰人
+        got = sorted((r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 2.4))
+        self.assertEqual(got, [('audit', 48), ('main', 72)])            # (20 + 30) × 2.4
+        res, _ = self.sweep(Model())
+        self.assertNotIn('main', [r['kind'] for r in res['results']])   # 标过就不再标
+
     def test_only_formaliser_can_prove_or_refute(self):
         self.act('formalise 2501.00001', base.FORM, 'alice', 10)
         self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}))
@@ -426,7 +462,7 @@ class OneShot(base.FlowBase):
         # 同一轮接着写第二版、证等价、过关卡；问题分归写命题的 alice
         self.assertTrue(lean_desk.confirmed(c, lean_desk.state()))
         got = sorted((r['user'], r['kind']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertEqual(got, [('alice', 'formalise'), ('alice', 'problem_misprint')])
+        self.assertEqual(got, [('alice', 'problem_misprint')])           # 另一条还没证：不算审完
         res, _ = self.sweep(Model())                                   # 判断成立的不再找
         self.assertNotIn('hunt', [r['kind'] for r in res['results']])
 
@@ -484,14 +520,13 @@ class OneShot(base.FlowBase):
         s['forms']['A10'].pop('coverage')                        # 早期：审核时没有清点
         ci.save(lean_desk.STATE, s)
         lean_desk.sync(s)
-        self.assertEqual([r['kind'] for r in lean_desk.credits(lean_desk.state())], [])   # 没清点：先不给形式化分
+        self.assertEqual([r['kind'] for r in lean_desk.credits(lean_desk.state())], [])   # 没清点：不算审完
         cov = dict(results=['Theorem 1', 'Lemma 2', 'Lemma 3', 'Theorem 4'], missing=['Lemma 3', 'Theorem 4'])
         res, notes = self.sweep(Model(coverage=cov))
         self.assertIn('cover', [r['kind'] for r in res['results']])
         self.assertEqual(lean_desk.state()['forms']['A10']['coverage']['missing'], ['Lemma 3', 'Theorem 4'])
         self.assertTrue(any('补清点' in n['text'] and '@alice' in n['text'] and '50%' in n['text'] for n in notes))
-        got = [(r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'formalise']
-        self.assertEqual(got, [('formalise', 2)])                # 5 × 50%，四舍五入
+        self.assertEqual(lean_desk.credits(lean_desk.state()), [])          # 只覆盖一半：不算审完
         res, _ = self.sweep(Model())
         self.assertNotIn('cover', [r['kind'] for r in res['results']])   # 清点过就不再清点
 
@@ -517,13 +552,18 @@ class OneShot(base.FlowBase):
         _, notes = self.sweep(model)
         self.assertIn('Formalised in this file (all claims): Theorem 1; Lemma 2', model.prompts[0])
         self.assertTrue(any('覆盖 40%' in n['text'] and 'Lemma 3' in n['text'] for n in notes))
-        pts = lambda u: [r['points'] for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'formalise' and r['user'] == u]
-        self.assertEqual(pts('alice'), [2])                              # 5 × 2/5
+        def pts(u):   # 两条都证完，看审完一篇的分
+            s = lean_desk.state()
+            for c in s['claims'].values():
+                if c['status'] == 'frozen':
+                    c.update(status='proved', result=dict(kind='prove', user='alice', issue=10))
+            return [r['points'] for r in lean_desk.credits(s) if r['kind'] == 'audit' and r['user'] == u]
+        self.assertEqual(pts('alice'), [])                               # 只覆盖 2/5：不算审完
         # 7 天内别人不能补；alice 重交补全的一份 → 满分
         self.assertIn('已经由 @alice 形式化', self.act('formalise 2501.00001', base.FORM, 'bob', 11))
         self.act('formalise 2501.00001', base.FORM, 'alice', 12)
         self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}, coverage=dict(results=cov['results'], missing=[])))
-        self.assertEqual(pts('alice'), [5])
+        self.assertEqual(pts('alice'), [20])                             # 补全后：审完一篇
 
     def test_missing_results_open_to_others_after_seven_days(self):
         self.act('formalise 2501.00001', base.FORM, 'alice', 10)
@@ -536,8 +576,7 @@ class OneShot(base.FlowBase):
         fill = base.FORM.replace('"label": "Theorem 1"', '"label": "Theorem 4"')
         self.assertNotIn('已经由', self.act('formalise 2501.00001', fill, 'bob', 20))
         self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}, coverage=dict(results=cov['results'], missing=['Lemma 3'])))
-        got = {r['user']: r['points'] for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'formalise'}
-        self.assertEqual(got, {'alice': 2, 'bob': 1})                   # bob 补上 Theorem 4：5 × 1/4
+        self.assertEqual([r for r in lean_desk.credits(lean_desk.state()) if r['kind'] == 'audit'], [])   # 都没覆盖全部：没人审完
 
     def test_no_key_does_nothing(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
