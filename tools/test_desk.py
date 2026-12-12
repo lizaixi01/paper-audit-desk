@@ -263,6 +263,7 @@ class Mine(unittest.TestCase):
                              judge=dict(passed=True, publish_at='2999-01-01T00:00:00Z'), severity='笔误'),
             'A1s3.claim_1': dict(id='A1s3.claim_1', form='A1s3', paper='1', status='second', user='desk-ai'),
             'A1.claim_4': cl('A1.claim_4', 'pending'),
+            'A1.claim_5': cl('A1.claim_5', 'frozen', open='缺 Mathlib 的 Weil 界'),
         }
         data = {'lean.json': dict(claims=claims, forms={'A1': dict(paper='1', user='Me', issue=1)}),
                 'claims.json': {'2': dict(status='claimed', user='me', at='2026-12-11T00:00:00Z')},
@@ -275,7 +276,10 @@ class Mine(unittest.TestCase):
         self.assertEqual([x.get('claim') or x['paper'] for x in r['todo']], ['2', 'A1.claim_1', 'A1.claim_2'])
         self.assertEqual(r['todo'][1]['why'], '漏了 n ≥ 3')
         self.assertIn('appeal A1.claim_1', r['todo'][1]['next'])
-        self.assertEqual({x['claim']: x['status'] for x in r['waiting']}, {'A1.claim_3': 'confirmed', 'A1.claim_4': 'pending'})
+        self.assertIn('stuck A1.claim_2', r['todo'][2]['next'])           # 证不出时怎么标记
+        self.assertEqual({x['claim']: x['status'] for x in r['waiting']},
+                         {'A1.claim_3': 'confirmed', 'A1.claim_4': 'pending', 'A1.claim_5': 'stuck'})   # 记过证不出的不进待办
+        self.assertEqual(next(x for x in r['waiting'] if x['claim'] == 'A1.claim_5')['why'], '缺 Mathlib 的 Weil 界')
         self.assertIn('公示中', r['waiting'][0]['next'])
 
 

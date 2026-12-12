@@ -48,7 +48,9 @@ TITLES = [
     ('equiv', re.compile(rf'^equiv\s+{CLAIM}\s+{CLAIM}\s*$')),
     ('misformal', re.compile(rf'^misformal\s+{CLAIM}\s*$')),
     ('appeal', re.compile(rf'^appeal\s+{CLAIM}\s*$')),
+    ('stuck', re.compile(rf'^stuck\s+{CLAIM}\s*$')),
 ]
+STUCK_MIN = 10   # stuck 的原因至少这么多字：要写出卡在哪
 OPEN = ('pending', 'disputed', 'frozen', 'proved', 'refuted', 'second')   # 没作废的；second = 审计台 AI 盲写的第二版，只用来证等价
 
 
@@ -945,6 +947,34 @@ def appeal():
           f'判 ok 就冻结，判 problem 就维持原判。', 'ok', claims=[cid])
 
 
+def stuck():
+    """形式化者试过、证不出也找不到反例（例如缺 Mathlib 的某条定理）：给冻结的命题记下卡在哪（写进 open，和 formalise 时写的 open 是一回事）。
+    这不是审计结论，不计分，也不挡别人：审计台 AI 照样找反例，形式化者以后证出来照常 prove / refute。
+    只是让 mine 不再把它列进待办，参与者的 Agent 就不会一遍遍重试同一条做不了的题。再交一次覆盖原因。"""
+    it = ci.issue()
+    kind, groups = parse_title(it['title'])
+    s = state()
+    cid = f'A{groups[0]}.{groups[1]}'
+    c = s['claims'].get(cid)
+    why_text = re.sub(r'<!--.*?-->', '', it.get('body') or '', flags=re.S).strip()
+    why = None
+    if not c:
+        why = f'没有 {cid}'
+    elif c['user'].lower() != it['user'].lower():
+        why = '只有形式化者本人能标记证不出（证明和反例也只有本人能交）'
+    elif c['status'] != 'frozen' or c.get('result'):
+        why = f'{cid} 现在是 {c["status"]}，只有冻结、还没证明或证伪的命题能标记证不出'
+    elif len(why_text) < STUCK_MIN:
+        why = f'正文要写清楚卡在哪（至少 {STUCK_MIN} 个字），例如「缺 Mathlib 的 Weil 界：有限域上乘法特征和 |Σχ(f(x))| ≤ 2√q」'
+    if why:
+        return reply(why, 'rejected', errors=[why])
+    c['open'] = why_text[:2000]
+    c['stuck'] = dict(user=it['user'], issue=it['number'], at=ci.now(), agent=agents.agent_of(it['body']))
+    ci.save(STATE, s)
+    reply(f'已记下 `{cid}` 证不出的原因。`mine` 不再把它列进待办；审计台 AI 照样会去找反例，'
+          f'你以后证出来或找到反例，照常 `prove` / `refute {cid}`。', 'ok', claims=[cid])
+
+
 def maintain():
     """维护者在 Lean 流程的 issue 下评论 /retire、/misprint、/substantive。"""
     it = ci.issue()
@@ -1197,7 +1227,7 @@ if __name__ == '__main__':
         check(sys.argv[2])
     elif cmd == 'record':
         record(sys.argv[2])
-    elif cmd in ('review', 'misformal', 'appeal', 'maintain'):
+    elif cmd in ('review', 'misformal', 'appeal', 'stuck', 'maintain'):
         globals()[cmd]()
     elif cmd == 'ai_record':
         ai_record(sys.argv[2])
