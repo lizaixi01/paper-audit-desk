@@ -558,7 +558,8 @@ NEED_MODEL = ('提交要报上做这份活的模型（进网站的模型榜，�
 
 BUILTIN_SIGNALS = (   # 拉不到 tools/harnesses.json 时兜底：常见的几家，顺序同表
     ('amp', [('AMP_CURRENT_THREAD_ID', None, 'high')]),
-    ('claude-code', [('CLAUDE_CODE_CHILD_SESSION', None, 'high'), ('CLAUDECODE', None, 'medium')]),
+    ('claude-code', [('CLAUDE_CODE_CHILD_SESSION', None, 'high'), ('CLAUDE_CODE', None, 'medium'),
+                     ('CLAUDECODE', None, 'medium')]),
     ('codex', [('CODEX_THREAD_ID', None, 'high'), ('CODEX_SANDBOX', None, 'high')]),
     ('gemini-cli', [('GEMINI_CLI', None, 'high')]),
     ('opencode', [('OPENCODE', None, 'high')]),
