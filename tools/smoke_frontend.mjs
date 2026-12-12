@@ -1938,7 +1938,9 @@ async function suiteCommunity() {
     await evaluate(CLOSE_DRAWER);
     await waitFor('community 抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
   } else {
-    check('community「查看全部」打开贡献榜抽屉', false, '未找到查看全部按钮');
+    // 上榜不超过 5 人时榜单已经全部显示，本来就没有「查看全部」
+    const rows = await evaluate("document.querySelectorAll('#rank [data-score-breakdown]').length");
+    check('community 上榜不超过 5 人时不显示「查看全部」', rows <= 5, { rows });
   }
 }
 
