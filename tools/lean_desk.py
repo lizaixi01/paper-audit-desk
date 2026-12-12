@@ -1089,6 +1089,44 @@ def overview(s, old):
     return dict(updated=stamp, **new)
 
 
+def audited_papers(s):
+    """审完的论文：所有人（审计台 AI 除外）的形式化合起来覆盖了论文全部结论（审计台 AI 清点，写不出的在 skipped 写明原因也算），
+    这些形式化里没证完的（含待审、被判 problem 的）不超过三分之一，其余都已证明（过了第二版等价）或证伪。
+    返回 {论文: {'shares': {用户: (份额, 他覆盖最多的那份形式化)}}}；份额按各人覆盖的结论条数，合计为 1。"""
+    by_paper = {}
+    alive = {}
+    for c in s['claims'].values():
+        if c['status'] != 'retired':
+            alive.setdefault(c['form'], []).append(c)
+    for f in s['forms'].values():
+        if (f.get('user') or '').lower() == AI_USER or f.get('second_of') or not (f.get('coverage') or {}).get('results'):
+            continue
+        if f['id'] in alive or f.get('all_skipped'):
+            by_paper.setdefault(f['paper'], []).append(f)
+    out = {}
+    for paper, forms in by_paper.items():
+        ref = max((f['coverage']['results'] for f in forms), key=len)   # 清点出结论最多的那次为准
+        def covers(f):
+            frac, missing = ci.coverage(f)
+            got = [r for r in f['coverage']['results'] if not any(ci.same(r, x) for x in missing)]
+            return {r for r in ref if any(ci.same(r, x) for x in got)}
+        cov = {f['id']: covers(f) for f in forms}
+        if set().union(*cov.values()) != set(ref):
+            continue
+        mine = [c for f in forms for c in alive.get(f['id'], [])]
+        done = [c for c in mine if c['status'] == 'refuted' or proof_counts(c, s)]
+        if not done or 3 * (len(mine) - len(done)) > len(mine):
+            continue
+        per_user = {}   # 用户 → (他覆盖的结论集合, 覆盖最多的那份形式化)
+        for f in forms:
+            u = f['user']
+            got, best = per_user.get(u.lower(), (set(), f))
+            per_user[u.lower()] = (got | cov[f['id']], f if len(cov[f['id']]) >= len(cov[best['id']]) else best)
+        total = sum(len(g) for g, _ in per_user.values())
+        out[paper] = dict(shares={best['user']: (len(g) / total, best) for g, best in per_user.values() if g})
+    return out
+
+
 def credits(s, mult=lambda paper: 1):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS（统一积分，按篇给分），每次全量重算。
     mult(paper) 是知名度倍数（ci.fame）。审计台 AI（desk-ai）不计分。"""
@@ -1102,17 +1140,12 @@ def credits(s, mult=lambda paper: 1):
         if key not in best or row['points'] > best[key]['points']:
             best[key] = row
     once_rows = {}
-    # 审完一篇论文：这份形式化覆盖了论文全部结论（审计台 AI 清点），没证完的（含待审、被判 problem 的）不超过三分之一，
-    # 其余都已证明（过了第二版等价）或证伪
-    for f in s['forms'].values():
-        if ai(f['user']) or f.get('all_skipped') or f.get('second_of') or ci.coverage(f)[0] < 1:
-            continue
-        mine = [c for c in claims if c['form'] == f['id'] and c['status'] != 'retired']
-        done = [c for c in mine if c['status'] == 'refuted' or proof_counts(c, s)]
-        if not done or 3 * (len(mine) - len(done)) > len(mine):
-            continue
-        m = mult(f['paper'])
-        once(once_rows, tagged(dict(user=f['user'], kind='audit', paper=f['paper'], ref=f['id'], mult=m, points=round(P['audit'] * m)), f))
+    # 审完一篇论文：大家的形式化合起来覆盖了论文全部结论，20 × 倍数按各人覆盖的结论条数分（一个人写全就全拿）
+    for paper, a in audited_papers(s).items():
+        m = mult(paper)
+        for user, (share, f) in a['shares'].items():
+            once(once_rows, tagged(dict(user=user, kind='audit', paper=paper, ref=f['id'], mult=m,
+                                        points=max(1, round(P['audit'] * m * share))), f))
     for c in claims:
         if c['status'] == 'retired':
             for r in c['reports']:

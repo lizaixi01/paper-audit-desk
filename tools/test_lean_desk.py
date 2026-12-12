@@ -177,6 +177,24 @@ class Flow(FlowBase):
         s['claims']['A1.claim_1']['reports'][0]['user'] = 'a'                           # 报自己的命题：不加分
         self.assertNotIn('correct', [r['kind'] for r in lean_desk.credits(s)])
 
+    def test_paper_audited_together_splits_points_by_coverage(self):
+        res = ['Theorem 1', 'Lemma 2', 'Lemma 3', 'Theorem 4']
+        claim = lambda f, n, user, label, status='proved': (f'{f}.claim_{n}', dict(
+            id=f'{f}.claim_{n}', form=f, paper='1', user=user, label=label, status=status, equiv=[], reviews=[], reports=[],
+            result=dict(kind='prove' if status == 'proved' else 'refute', user=user, issue=1)))
+        s = dict(forms={
+            'A1': dict(id='A1', user='a', paper='1', coverage=dict(results=res, missing=['Lemma 3', 'Theorem 4'])),
+            'A2': dict(id='A2', user='b', paper='1', coverage=dict(results=res, missing=['Theorem 1', 'Lemma 2', 'Lemma 3']))},
+            claims=dict([claim('A1', 1, 'a', 'Theorem 1'), claim('A1', 2, 'a', 'Lemma 2'), claim('A2', 1, 'b', 'Theorem 4')]))
+        self.assertEqual(lean_desk.audited_papers(s), {})                 # Lemma 3 还没人写
+        s['forms']['A3'] = dict(id='A3', user='b', paper='1', coverage=dict(results=res, missing=['Theorem 1', 'Lemma 2', 'Theorem 4']))
+        s['claims'].update([claim('A3', 1, 'b', 'Lemma 3', 'refuted')])
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s, lambda p: 10))
+        self.assertEqual(got, [('a', 'audit', 100), ('b', 'audit', 100)])   # 合起来审完：200 按 2:2 分
+        s['claims']['A1.claim_2']['status'] = 'frozen'
+        s['claims']['A1.claim_1']['status'] = 'frozen'
+        self.assertEqual(lean_desk.audited_papers(s), {})                 # 没证完的超过三分之一
+
     def test_uncounted_coverage_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='frozen', equiv=[], reviews=[], reports=[])})

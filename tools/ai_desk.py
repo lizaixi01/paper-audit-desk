@@ -25,7 +25,7 @@ import lean_desk  # noqa: E402
 SOURCE_LIMIT = 600_000      # 论文源文件最多给这么多字符
 ATTEMPTS = 3                # 盲写第二版、证等价、写重算脚本各最多试几次（报错会交给下一次）
 TRIES = 3                   # 同一件事最多跨几轮巡检重试
-LIMITS = dict(review=10, misformal=5, main=10, cover=10, hunt=3, second=3, differ=3, judge=3, screen=30)   # 每轮巡检最多做多少件
+LIMITS = dict(review=10, misformal=5, main=30, cover=30, hunt=3, second=3, differ=3, judge=3, screen=30)   # 每轮巡检最多做多少件
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译排队
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
 HUNT_ATTEMPTS = 4
