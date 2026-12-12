@@ -33418,7 +33418,7 @@
    "label": "Lemma 3.4",
    "original": "We have (i) $L(f)=m+1-L(q^{\\beta})+[r(p)<10^{L(f)+L(q^{\\beta})-1}]$, (ii) $L(q^{\\beta})=m+1-L(f)+[r(p)<10^{L(f)+L(q^{\\beta})-1}]$, (iii) $L(q^{\\beta})\\ge\\ell$, (iv) $L(f)\\le m+1$, (v) $L(f)\\le m+2-\\ell$, (vi) $L(f)\\le m+1-\\beta(\\ell-1)$, and (vii) $L(p-q-\\beta)\\le m+2-\\ell$.",
    "plain": "本题条目本身不重述第 3 节开头设定的全局前提，故把它们逐条写进命题：p 是素数且在 10 进制下是 v-palindrome（isVP 10 p：10 不整除 p、p≠r(p)、v(p)=v(r(p))），p 有 m+1 位十进制（decLen p = m+1），m>=4，r(p)=revB 10 p > p，r(p) 不是素数（复合），r(p)=f*q^beta，q 是素数、是 r(p) 的最大素因子（任何 r(p) 的素因子都 <= q），q^beta 是 q 整除 r(p) 的最高次幂（q^beta | r(p) 且 q^(beta+1) 不整除 r(p)）。记号：L=decLen、r=revB 10、v=vFun（按 (1.10) 对 factorization 求和，取值在自然数中；论文 v 取值在整数中，这些等式的右端在前提下都为正，故自然数减法不截断）；iota 按 Definition 2.2 写成 if 1<beta then beta else 0；方括号按 Definition 2.1 写成 if ... then 1 else 0。 另加前提 ell = L(q)。七条依次为：(i)(ii) 两个相等式（Iverson 括号 [r(p)<10^(L(f)+L(q^beta)-1)] 写成 if revB 10 p < 10^(decLen f+decLen(q^beta)-1) then 1 else 0，指数里的减法在前提下不截断）；(iii) L(q^beta)>=ell；(iv) L(f)<=m+1；(v) L(f)<=m+2-ell；(vi) L(f)<=m+1-beta*(ell-1)（由 (3.9) 有 beta*(ell-1)<=m，故右端不截断）；(vii) L(p-q-beta)<=m+2-ell。 说明：原文第 3 节开头写明「We shall assume the conditions and notation laid out in this section throughout the rest of this paper, without explicitly stating such assumptions in each lemma below」，故 Lemma 3.1-3.4 本身不自含前提；本命题把该节设定逐条重述为前件，结论部分一字未改，没有加界、没有换读法、没有只查特例。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -33431,7 +33431,19 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2463,
+    "at": "2026-12-12T02:07:46Z",
+    "module": "Sub.S2463",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "open": "Lemma 3.4 的 (i)(ii) 是第 3 节 (3.7) 式：m+1 = L(r(p)) = L(f)+L(q^beta)-[r(p)<10^(L(f)+L(q^beta)-1)]，再移项。(iii)-(vii) 由 (i)、Lemma 2.1/2.4/2.7（本文件已证 claim_2、claim_5、claim_8）推出。卡点：要用这个等式必须先有 L(r(p))=m+1，即「r(p)=revB 10 p 与 p 同为 m+1 位」；Mathlib 缺 ofDigits 长度引理，这一数位引理族本轮没打通，(iii)(iv) 依赖的 f<=r(p)、q^beta<=r(p) 也要先知道 r(p)!=0 的形式化链条。反例试过：取数值实例（含 m+2-ell、m+1-beta*(ell-1) 边界）验算七项都成立，未找到反例。",
    "frozen_at": "2026-12-11T23:33:23Z"
   },
