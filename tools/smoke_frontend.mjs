@@ -1127,6 +1127,26 @@ async function suiteHome() {
     { href: d.ctaHref, text: d.ctaText });
 
   check('document.title 为站点标题', d.docTitle.includes('Paper Audit Desk'), d.docTitle);
+
+  // 审计台 AI 待办：接近视口才加载 lean.json；按快慢两条车道分组，空的类折叠成一行、不占一行。
+  await evaluate("document.getElementById('desk-ai').scrollIntoView({ block: 'center', behavior: 'auto' }); 1");
+  await waitFor('首页审计台 AI 待办加载', async () => (await evaluate("document.querySelectorAll('#desk-ai [data-lane]').length")) === 2, 20000);
+  const ai = await evaluate(`(() => {
+    const num = (t) => Number(String(t || '').replace(/[^0-9]/g, '')) || 0;
+    const lanes = Array.from(document.querySelectorAll('#desk-ai [data-lane]')).map(sec => ({
+      key: sec.getAttribute('data-lane'),
+      total: num(sec.querySelector('h3 b')?.textContent),
+      rows: Array.from(sec.querySelectorAll('ol > li > button')).map(b => num(b.querySelector('.text-xl')?.textContent)),
+      idle: (sec.querySelector('[data-idle]')?.textContent || '').trim(),
+    }));
+    return { lanes, total: num(document.querySelector('#desk-ai .readout .num')?.textContent) };
+  })()`);
+  check('首页审计台 AI 待办分快、慢两条车道；只列有活的类，空的折叠成一行；各车道件数之和 = 总读数',
+    ai.lanes.map(l => l.key).join(',') === 'fast,slow'
+      && ai.lanes.every(l => l.rows.every(n => n > 0) && l.rows.reduce((a, b) => a + b, 0) === l.total)
+      && ai.lanes.every(l => l.rows.length + (l.idle ? 1 : 0) > 0)
+      && ai.lanes.reduce((a, l) => a + l.total, 0) === ai.total,
+    ai);
 }
 
 async function suiteResults() {

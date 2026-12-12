@@ -296,6 +296,8 @@ export interface ActivityData {
 /** data/ai_usage.json 的一行：审计台 AI 的一轮巡检（tools/lean_desk.py ai_record 写，最近 1000 轮）。 */
 export interface AiUsageRow {
   at: string
+  /** 巡检车道：fast（审核、关卡等等回复的活）或 slow（要编译 Lean 的活）；没有就是两条一起跑的旧记录。 */
+  lane?: 'fast' | 'slow' | 'all'
   seconds?: number
   limits?: Record<string, number>
   /** 这一轮每类活做成了几件（出错的不算）。 */

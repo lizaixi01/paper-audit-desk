@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { bjTime, buildAiTodo } from '../src/lib/aiTodo'
 import type { AiUsageRow, LeanData } from '../src/lib/types'
 
-// 规则照搬 tools/ai_desk.py 的 todo()：每类一条该进、一条不该进。
+// 规则照搬 tools/ai_desk.py 的 todo()、misformal_todo()、main_todo()：每类一条该进、一条不该进。
 const lean = {
   forms: {
     A1: { id: 'A1', paper: '2401.00001', user: 'alice', issue: 1 },
@@ -39,6 +39,14 @@ const usage: AiUsageRow[] = [
   { at: '2026-12-11T09:00:00Z', seconds: 1800, cost: 4, used: 100, total: 1000, limits: { review: 1, hunt: 1, second: 1 } },
 ]
 
+// 分车道之后：每条车道按自己的记录估
+const laned: AiUsageRow[] = [
+  ...usage,
+  { at: '2026-12-11T10:00:00Z', lane: 'fast', seconds: 120, cost: 1, limits: { review: 1, hunt: 1, second: 1 } },
+  { at: '2026-12-11T10:05:00Z', lane: 'fast', seconds: 240, cost: 3, limits: { review: 1, hunt: 1, second: 1 } },
+  { at: '2026-12-11T11:00:00Z', lane: 'slow', seconds: 3600, cost: 10, used: 200, total: 1000, limits: { review: 1, hunt: 1, second: 1 } },
+]
+
 describe('buildAiTodo', () => {
   const m = buildAiTodo(lean, usage)
   const by = Object.fromEntries(m.stages.map((s) => [s.key, s]))
@@ -52,17 +60,64 @@ describe('buildAiTodo', () => {
     expect(by.second.items.map((x) => x.id)).toEqual(['A1.claim_1', 'A5.claim_1'])
     expect(by.judge.items.map((x) => x.id)).toEqual(['A4.claim_2'])
     expect(by.cover.items.map((x) => x.id)).toEqual(['A1'])
-    expect(by.appeal.items).toHaveLength(0)
-    expect(m.total).toBe(7)
+    expect(by.main.items.map((x) => x.id)).toEqual(['A5', 'A4'])
+    expect(by.review.sub).toBeUndefined()
+    expect(m.total).toBe(9)
+  })
+
+  it('groups stages into the fast and slow lanes of the sweep', () => {
+    expect(m.lanes.map((l) => l.key)).toEqual(['fast', 'slow'])
+    expect(m.lanes[0].stages.map((s) => s.key)).toEqual(['review', 'judge', 'misformal', 'screen'])
+    expect(m.lanes[1].stages.map((s) => s.key)).toEqual(['cover', 'main', 'hunt', 'second'])
+    expect(m.lanes[0].total).toBe(2)
+    expect(m.lanes[1].total).toBe(7)
   })
 
   it('estimates rounds, time and cost from the latest limits', () => {
     expect(by.review.limit).toBe(1)
-    expect(by.cover.limit).toBe(10) // 没配就用默认
-    expect(m.rounds).toBe(2)
-    expect(m.minutesPerRound).toBe(20)
-    expect(m.costPerRound).toBe(3)
+    expect(by.cover.limit).toBe(30) // 没配就用默认
+    expect(m.lanes[1].rounds).toBe(2) // 找反例 2 件、每轮 1 件
+    // 没有分车道的记录时，两条车道都用旧记录
+    expect(m.lanes[0].minutesPerRound).toBe(20)
+    expect(m.lanes[1].costPerRound).toBe(3)
+    expect(m.cost).toBe(1 * 3 + 2 * 3)
     expect(m.remaining).toBe(900)
+  })
+
+  it('estimates each lane from its own rounds once lanes exist', () => {
+    const l = buildAiTodo(lean, laned)
+    expect(l.lanes[0].minutesPerRound).toBe(3)
+    expect(l.lanes[0].costPerRound).toBe(2)
+    expect(l.lanes[1].minutesPerRound).toBe(60)
+    expect(l.cost).toBe(1 * 2 + 2 * 10)
+    expect(l.remaining).toBe(800)
+  })
+
+  it('folds appeals into review and differ into second', () => {
+    const extra = structuredClone(lean) as unknown as { forms: Record<string, object>; claims: Record<string, object> }
+    // 申诉：共用审核配额，排在审核后面
+    extra.claims['A4.claim_3'] = { ...extra.claims['A4.claim_3'], appeal: { status: 'open' } }
+    // A5 的第二版已写、等价试满 → 判两版不同
+    extra.forms.A5s1 = { id: 'A5s1', paper: '2401.00005', user: 'desk-ai', second_of: 'A5.claim_1' }
+    extra.claims['A5.claim_1'] = { ...extra.claims['A5.claim_1'], ai_equiv: { tries: 3 } }
+    const x = buildAiTodo(extra as unknown as LeanData, usage)
+    const b = Object.fromEntries(x.stages.map((s) => [s.key, s]))
+    expect(b.review.items.map((i) => [i.id, i.tag])).toEqual([['A2', undefined], ['A4.claim_3', '申诉']])
+    expect(b.review.sub).toEqual({ label: '复审申诉', count: 1 })
+    expect(b.second.items.map((i) => [i.id, i.tag])).toEqual([['A1.claim_1', undefined], ['A5.claim_1', '判两版不同']])
+    expect(b.second.sub).toEqual({ label: '两版不同、判谁读错', count: 1, limit: 3 })
+    expect(b.second.rounds).toBe(1)
+  })
+
+  it('queues misformalisation reports oldest first', () => {
+    const extra = structuredClone(lean) as unknown as { claims: Record<string, Record<string, unknown>> }
+    extra.claims['A1.claim_2'].reports = [{ issue: 40, status: 'open' }]
+    extra.claims['A4.claim_3'].reports = [{ issue: 30, status: 'open' }, { issue: 50, status: 'closed' }]
+    extra.claims['A4.claim_4'].reports = [{ issue: 20, status: 'open' }]
+    extra.claims['A4.claim_4'].ai_misformal = { tries: 3 }
+    const mf = buildAiTodo(extra as unknown as LeanData, usage).stages.find((s) => s.key === 'misformal')!
+    expect(mf.items.map((i) => i.id)).toEqual(['A4.claim_3', 'A1.claim_2'])
+    expect(mf.gaveUp).toBe(1)
   })
 
   it('queues pending proposals in submission order', () => {
@@ -81,8 +136,8 @@ describe('buildAiTodo', () => {
   it('copes with no data', () => {
     const e = buildAiTodo(null, null)
     expect(e.total).toBe(0)
-    expect(e.rounds).toBe(0)
-    expect(e.minutesPerRound).toBeNull()
+    expect(e.lanes.every((l) => l.rounds === 0 && l.minutesPerRound == null)).toBe(true)
+    expect(e.cost).toBeNull()
   })
 
   it('formats Beijing time', () => {
