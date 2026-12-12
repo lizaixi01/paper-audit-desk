@@ -40,7 +40,10 @@ PROVIDERS = dict(
     # 免费模型：另一家的模型，用在要"换一个人看"的地方（复审、第二次定性），和先试的活（第二版、等价、重算、核对版本）。
     # 没配 FREE_API_KEY，或者它出错、限流，就改用主模型
     free=('FREE_API_KEY', 'FREE_BASE_URL', 'https://openrouter.ai/api/v1', 'FREE_MODEL', 'meta/muse-ember-1.1:free'),
+    # 备用模型（阿里云百炼）：免费模型出错、限流或下线时先用它，还不行才用主模型。没配 BACKUP_API_KEY 就跳过
+    backup=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'BACKUP_MODEL', 'qwen3.7-plus'),
 )
+CHEAP = ('free', 'backup')   # 先试的便宜模型，按顺序；都不行再用主模型
 CALLS = {}   # 这一轮每个模型调用了几次（记进用量）
 CALLS_LOCK = threading.Lock()
 
@@ -81,14 +84,19 @@ def llm(prompt, effort='high'):
     return call('step', prompt, effort)
 
 
+def configured(provider):
+    return bool(os.environ.get(PROVIDERS[provider][0]))
+
+
 def free_llm(prompt, effort='high'):
-    """免费模型（默认 OpenRouter 上的 meta/muse-ember-1.1:free）；没配或出错就用主模型。"""
-    if os.environ.get('FREE_API_KEY'):
-        try:
-            return call('free', prompt, effort)
-        except Exception:  # noqa: BLE001
-            with CALLS_LOCK:
-                CALLS['free_failed'] = CALLS.get('free_failed', 0) + 1
+    """另一家的模型：先免费模型（默认 OpenRouter 上的 meta/muse-ember-1.1:free），再备用模型（百炼）；都没配或都出错就用主模型。"""
+    for p in CHEAP:
+        if configured(p):
+            try:
+                return call(p, prompt, effort)
+            except Exception:  # noqa: BLE001
+                with CALLS_LOCK:
+                    CALLS[p + '_failed'] = CALLS.get(p + '_failed', 0) + 1
     return llm(prompt, effort)
 
 
@@ -534,10 +542,10 @@ def hunt(s, cid, fetch=None, ask=None, check_sol=None, run=None):
 
 
 def chain(ask):
-    """先试的活（结果由内核或沙箱核对，答错了不会算数）：先用免费模型试，不行再用主模型。测试里传 ask 就只用它。"""
+    """先试的活（结果由内核或沙箱核对，答错了不会算数）：先用免费模型、再用备用模型试，不行再用主模型。测试里传 ask 就只用它。"""
     if ask:
         return [ask]
-    return ([lambda p: call('free', p)] if os.environ.get('FREE_API_KEY') else []) + [llm]
+    return [(lambda prompt, p=p: call(p, prompt)) for p in CHEAP if configured(p)] + [llm]
 
 
 def retry_chain(asks, make, check):

@@ -104,17 +104,42 @@ class Helpers(unittest.TestCase):
             if provider == 'free' and 'boom' in prompt:
                 raise OSError('429')
             return provider
-        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, {'FREE_API_KEY': 'x'}):
+        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, {'FREE_API_KEY': 'x', 'BACKUP_API_KEY': ''}):
             self.assertEqual(ai_desk.free_llm('ok'), 'free')
             self.assertEqual(ai_desk.free_llm('boom'), 'step')          # 免费模型出错就用 Step
             self.assertEqual(len(ai_desk.chain(None)), 2)
             got = ai_desk.retry_chain(ai_desk.chain(None), lambda fb: 'p', lambda text: dict(ok=text == 'step', errors=['no']))
             self.assertTrue(got['ok'])
             self.assertEqual(used[-4:], ['free', 'free', 'free', 'step'])   # 免费模型试 3 次不行，换 Step
-        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, {'FREE_API_KEY': ''}):
+        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, {'FREE_API_KEY': '', 'BACKUP_API_KEY': ''}):
             used.clear()
             self.assertEqual(ai_desk.free_llm('ok'), 'step')            # 没配免费模型
             self.assertEqual(used, ['step'])
+
+    def test_backup_model_between_free_and_step(self):
+        used = []
+
+        def fake_call(provider, prompt, effort='high'):
+            used.append(provider)
+            if provider == 'free':
+                raise OSError('free model gone')
+            if provider == 'backup' and 'boom' in prompt:
+                raise OSError('429')
+            return provider
+        with mock.patch.object(ai_desk, 'call', fake_call), \
+                mock.patch.dict(os.environ, {'FREE_API_KEY': 'x', 'BACKUP_API_KEY': 'y'}):
+            self.assertEqual(ai_desk.free_llm('ok'), 'backup')           # 免费模型出错，先用百炼
+            self.assertEqual(ai_desk.free_llm('boom'), 'step')           # 百炼也出错，才用 Step
+            self.assertEqual(len(ai_desk.chain(None)), 3)
+            used.clear()
+            got = ai_desk.retry_chain(ai_desk.chain(None), lambda fb: 'p', lambda text: dict(ok=text == 'backup', errors=['no']))
+            self.assertTrue(got['ok'])
+            self.assertEqual(used, ['free', 'backup'])
+        with mock.patch.object(ai_desk, 'call', fake_call), \
+                mock.patch.dict(os.environ, {'FREE_API_KEY': '', 'BACKUP_API_KEY': 'y'}):
+            used.clear()
+            self.assertEqual(ai_desk.free_llm('ok'), 'backup')           # 只配了百炼
+            self.assertEqual(used, ['backup'])
 
     def test_http_error_keeps_body_and_400_is_not_retried(self):
         import urllib.error
