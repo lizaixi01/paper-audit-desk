@@ -18521,7 +18521,81 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 3,
+    "error": "HTTP 400 step: {\"error\":{\"message\":\"The input you provided is invalid [trace_id=e345af978ce34cc238ee821bcd79365f]\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":null}}"
+   }
+  },
+  "A2540s2": {
+   "id": "A2540s2",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "issue": 2540,
+   "at": "2026-12-12T14:48:47Z",
+   "version": "v6",
+   "skipped": [],
+   "second_of": "A2540.claim_2"
+  },
+  "A2540s1": {
+   "id": "A2540s1",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "issue": 2540,
+   "at": "2026-12-12T14:48:47Z",
+   "version": "v6",
+   "skipped": [],
+   "second_of": "A2540.claim_1"
+  },
+  "A2540s10": {
+   "id": "A2540s10",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "issue": 2540,
+   "at": "2026-12-12T14:48:47Z",
+   "version": "v6",
+   "skipped": [],
+   "second_of": "A2540.claim_10"
+  },
+  "A2540s15": {
+   "id": "A2540s15",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "issue": 2540,
+   "at": "2026-12-12T14:48:47Z",
+   "version": "v6",
+   "skipped": [],
+   "second_of": "A2540.claim_15"
+  },
+  "A2540s17": {
+   "id": "A2540s17",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "issue": 2540,
+   "at": "2026-12-12T14:48:47Z",
+   "version": "v6",
+   "skipped": [],
+   "second_of": "A2540.claim_17"
+  },
+  "A2540s16": {
+   "id": "A2540s16",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "issue": 2540,
+   "at": "2026-12-12T14:48:47Z",
+   "version": "v6",
+   "skipped": [],
+   "second_of": "A2540.claim_16"
+  },
+  "A2546s4": {
+   "id": "A2546s4",
+   "paper": "math/9307229",
+   "user": "desk-ai",
+   "issue": 2546,
+   "at": "2026-12-12T14:48:47Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A2546.claim_4"
   }
  },
  "claims": {
@@ -20288,6 +20362,14 @@
    "severity": "实质性",
    "ai_second": {
     "tries": 1
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "error: Sub/S1640s1.lean:27:30: Application type mismatch: The argument",
+     "error: Sub/S1640s1.lean:69:25: failed to synthesize instance of type class",
+     "error: Sub/S1640s1.lean:70:17: failed to synthesize instance of type class"
+    ]
    }
   },
   "A1640.claim_2": {
@@ -20530,6 +20612,13 @@
    "severity": "实质性",
    "ai_second": {
     "tries": 1
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "error: Sub/S1640s8.lean:156:72: unsolved goals",
+     "error: build failed"
+    ]
    }
   },
   "A1640.claim_9": {
@@ -23686,11 +23775,11 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 1,
+    "tries": 2,
     "errors": [
-     "error: Sub/S1682s3.lean:15:50: failed to synthesize instance of type class",
-     "error: Sub/S1682s3.lean:15:64: unsolved goals",
-     "error: Sub/S1682s3.lean:41:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+     "error: Sub/S1682s3.lean:36:34: Unknown constant `Matrix.permutation`",
+     "error: Sub/S1682s3.lean:38:28: Unknown constant `Matrix.permutation`",
+     "error: Sub/S1682s3.lean:36:58: unsolved goals"
     ]
    }
   },
@@ -47954,7 +48043,14 @@
      "at": "2026-12-12T08:43:54Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2498s22.claim_1",
+     "user": "desk-ai",
+     "issue": 2498,
+     "module": "Sub.S2498s22"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -47985,17 +48081,41 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "error: Sub/S2498s22.lean:97:56: unsolved goals",
-     "error: Sub/S2498s22.lean:107:12: maximum recursion depth has been reached",
-     "error: build failed"
-    ]
+    "tries": 2,
+    "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Example 2 prints the middle terms as $1344^{1451}$, $1120^{1454}$, and $896^{1457}$ rather than $1344z^{1451}$, $1120z^{1454}$, and $896z^{1457}$, unlike the consistent format of Example 1 and Table 1. Restoring these missing factors of $z$ gives the intended weight enumerator, whose coefficients sum to $3^8$, as required for an 8-dimensional ternary code. The printed reading instead has constant coefficient at least 2, contradicting the weight enumerator’s required constant term 1, which the Lean refutation detects."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In Example 2 for C_{g_{(7,2)}} the printed enumerator has 1344^{1451}+1120^{1454}+896^{1457} where the intended terms, as with 2186z^{1458} in the same display and Example 1, are 1344z^{1451}+1120z^{1454}+896z^{1457}; the coefficients and weights agree with Theorem thm-weightdistribution and sum to 3^8. The literal constant-term reading is a typographical omission of z^{\\cdot}, and the concluding examples are only Magma checks consistent with Theorem mainth, with no later argument depending on the literal false form."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "length=2186, dimension=8, wmin=98, wmax=1517, wmin/wmax=98/1517 < 2/3: True\nactual enumerator: 1 + 2z^98 + 1344z^1451 + 1120z^1454 + 896z^1457 + 2186z^1458 + 560z^1466 + 256z^1472 + 168z^1487 + 28z^1517\nactual constant term = 1; printed constant term = 1+1344^1451+1120^1454+896^1457 > 1\ncoefficient of z^1451: actual = 1344, printed = 0\nsum of actual coefficients = 6561; printed polynomial differs from actual polynomial\nCONFIRMED\n",
+     "script": "import itertools\nimport sys\nfrom collections import Counter\nfrom fractions import Fraction\n\nif hasattr(sys, \"set_int_max_str_digits\"):\n    sys.set_int_max_str_digits(100000)\n\nm, k = 7, 2\n\n# Paper definition: g_{(7,2)}(x)=1 iff 1 <= wt(x) <= 2, on F_3^7.\nvectors = list(itertools.product(range(3), repeat=m))\nsupport = [x for x in vectors if 1 <= sum(a != 0 for a in x) <= k]\nn = len(vectors) - 1\nassert len(support) == 98 and n == 2186\n\n# Codewords c_{u,v}(x) = u*g(x) + v.x for x != 0.\n# u=0, v!=0: nonzero linear form is nonzero on 3^7-3^6 points.\n# u!=0: count inside support directly, outside by subtraction.\nactual = Counter()\nfor v in vectors:\n    dots = [sum(vi * xi for vi, xi in zip(v, x)) % 3 for x in support]\n    total_nonzero = 0 if all(a == 0 for a in v) else 3**m - 3**(m-1)\n    actual[total_nonzero] += 1\n    outside = total_nonzero - sum(d != 0 for d in dots)\n    for u in (1, 2):\n        inside = sum((u + d) % 3 != 0 for d in dots)\n        actual[outside + inside] += 1\n\nassert sum(actual.values()) == 3**8\nassert actual[0] == 1\n\n# Printed enumerator read literally:\n# 1 + 2z^98 + 1344^1451 + 1120^1454 + 896^1457 + 2186z^1458 + ...\n# The terms 1344^1451 etc. have no z-power, hence are constant terms.\n# Do NOT convert the resulting huge integers to decimal strings.\nprinted = Counter()\nprinted[0] += 1\nprinted[98] += 2\nprinted[0] += 1344**1451 + 1120**1454 + 896**1457\nprinted[1458] += 2186\nprinted[1466] += 560\nprinted[1472] += 256\nprinted[1487] += 168\nprinted[1517] += 28\n\nwmin = min(w for w in actual if w != 0)\nwmax = max(actual)\nprint(f\"length={n}, dimension=8, wmin={wmin}, wmax={wmax}, \"\n      f\"wmin/wmax={Fraction(wmin, wmax)} < 2/3: {Fraction(wmin, wmax) < Fraction(2, 3)}\")\nprint(\"actual enumerator:\", \" + \".join(f\"{c}z^{w}\" if w else f\"{c}\"\n                                       for w, c in sorted(actual.items())))\nprint(\"actual constant term = 1; printed constant term \"\n      \"= 1+1344^1451+1120^1454+896^1457 > 1\")\nprint(f\"coefficient of z^1451: actual = {actual.get(1451, 0)}, \"\n      f\"printed = {printed.get(1451, 0)}\")\nprint(f\"sum of actual coefficients = {sum(actual.values())}; \"\n      \"printed polynomial differs from actual polynomial\")\n\nprint(\"CONFIRMED\" if actual != printed else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T14:51:37Z",
+    "passed": true,
+    "publish_at": "2026-12-12T14:51:37Z"
    }
   },
   "A2504.claim_1": {
@@ -48322,10 +48442,33 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "error: Sub/S2504s7.lean:91:93: unsolved goals",
+     "error: Sub/S2504s7.lean:105:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+     "error: Sub/S2504s7.lean:108:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first conclusion is only \"Nat.card C = 4 ^ (r - t1) * 2 ^ (t1 - t2)\". The second additionally concludes \"(genSet r s t1 t2 f1 g1 h1 ⊆ (C : Set (PairZ r s))) ∧ Submodule.span (ZMod 4) (genSet r s t1 t2 f1 g1 h1) = C\" and \"(∃ e : ↥C ≃ₗ[ZMod 4] ↥(cycCode r f1 g1), ∀ c : ↥C, (e c : VecZ r) = (c : PairZ r s).1)\", as well as the same cardinality formula.",
+      "why": "Corollary 1 asserts that S₁ ∪ S₂ is a minimal generating set, that the code is equivalent to the stated cyclic code, and that it has the stated cardinality. The second statement captures the whole corollary, whereas the first captures only its cardinality conclusion."
+     },
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "First: 'let C := dcSpan1 r s (f1 + 2 * g1) 0' with generator through 'cycMk r p' in 'dcMk r s p q', concluding only 'Nat.card C = 4 ^ (r - t1) * 2 ^ (t1 - t2)'. Second: 'C = Submodule.span (ZMod 4) (Set.range fun i => shiftPowPair r s i (genPair r s f1 g1))' where 'genPair r s f g := (coeffVec r (f + 2 * g), 0)' and 'coeffVec r p := fun i => p.coeff i.val', concluding '(genSet r s t1 t2 f1 g1 h1 ⊆ C) ∧ Submodule.span (ZMod 4) (genSet r s t1 t2 f1 g1 h1) = C ∧ (∀ a ∈ genSet ..., a ∉ span (genSet ... \\ {a})) ∧ (∃ e : C ≃ₗ[ZMod 4] cycCode r f1 g1, ...) ∧ Nat.card C = 4 ^ (r - t1) * 2 ^ (t1 - t2)'.",
+      "why": "The paper's Corollary 1 asserts, for the quotient code ((f1+2g1|0)), that S1∪S2 is a minimal generating set, that the code is equivalent to the cyclic code (f1+2g1), and its cardinality. The first omits the minimal-generating-set and equivalence assertions, while the second asserts them for the truncated coefficient vector coeffVec rather than reduction mod X^r-1, e.g. r=1, f1=g1=X-1 gives paper generator 0 but coeffVec gives 1."
+     }
+    ],
+    "at": "2026-12-12T14:48:47Z"
    }
   },
   "A2504.claim_8": {
@@ -48387,11 +48530,11 @@
     ]
    },
    "ai_equiv": {
-    "tries": 1,
+    "tries": 2,
     "errors": [
-     "error: Sub/S2504s8.lean:14:6: failed to synthesize instance of type class",
-     "error: Sub/S2504s8.lean:26:82: unsolved goals",
-     "error: Sub/S2504s8.lean:51:8: Type mismatch: After simplification, term"
+     "error: Sub/S2504s8.lean:16:28: unsolved goals",
+     "error: Sub/S2504s8.lean:23:60: unsolved goals",
+     "error: Sub/S2504s8.lean:47:7: failed to synthesize instance of type class"
     ]
    }
   },
@@ -48540,11 +48683,32 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "error: Sub/S2504s10.lean:14:2: omega could not prove the goal:",
+     "error: Sub/S2504s10.lean:20:2: omega could not prove the goal:",
      "error: build failed"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A2504.claim_10 is only the actual enumerator equality `leeWeightEnum (polyToVecCode 1 7 (dcSpan1 1 7 1 (f2 + 2 * f2))) = MvPolynomial.X 0 ^ 16 + 112 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 6 + 30 * MvPolynomial.X 0 ^ 8 * MvPolynomial.X 1 ^ 8 + 112 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 10 + MvPolynomial.X 1 ^ 16`. In Audit.A2504s10.claim_1 the corresponding clause is instead a cardinality-count identity beginning `(∀ x y : ℤ, ((Nat.card {p // p ∈ doubleCode ∧ pairW p = 0} : ℤ) * x ^ 16 + (Nat.card {p // p ∈ doubleCode ∧ pairW p = 6} : ℤ) * x ^ 2 * y ^ 6 + ... = x ^ 16 + 112 * x ^ 2 * y ^ 6 + ...)`, and this is merely one conjunct of a much larger conjunction covering the generators, matrix, size, distances, Gray image, optimality and Kerdock identification. Thus the first asserts that the printed monomials are the actual `16-w,w` enumerator exponents, while the second uses those monomials only as tags for weight-class cardinalities.",
+      "why": "The second statement is the faithful reading of Example 1 as a whole: it includes the generator polynomial, S3/G, size 4^4, minimum Lee distance 6, the Gray-code parameters and optimality, and the Kerdock identification. The printed x^2 exponents are a typo for the standard Lee enumerator (they should be x^10 y^6 and x^6 y^10); the second encodes the correct weight counts 1,112,30,112,1, whereas the first literally identifies the typo with `leeWeightEnum` and is therefore false."
+     },
+     {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "First: 'X 0 ^ (2 * (r + s) - dcLeeWt c.1) * X 1 ^ (dcLeeWt c.1)' in leeWeightEnum, hence for (1,7) weight 6 gives X0^10*X1^6 and weight 10 gives X0^6*X1^10, equated to 'X 0 ^ 16 + 112 * X 0 ^ 2 * X 1 ^ 6 + 30 * X 0 ^ 8 * X 1 ^ 8 + 112 * X 0 ^ 2 * X 1 ^ 10 + X 1 ^ 16'. Second: '(Nat.card {p // p ∈ doubleCode ∧ pairW p = 6} : ℤ) * x ^ 2 * y ^ 6' and '(Nat.card {p // p ∈ doubleCode ∧ pairW p = 10} : ℤ) * x ^ 2 * y ^ 10' on the left-hand side, equated to the same printed right-hand side.",
+      "why": "The paper uses the standard homogeneous Lee enumerator, as its other examples confirm, so the first formalisation's 16-w exponent is the correct reading despite the printed x^2 exponents. The second replaces the enumerator exponents by x^2 for both weights 6 and 10, turning it into a different weight-count identity rather than the stated enumerator equality."
+     }
+    ],
+    "at": "2026-12-12T14:48:47Z"
    }
   },
   "A2504.claim_11": {
@@ -48602,12 +48766,33 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "error: Sub/S2504s11.lean:78:18: typeclass instance problem is stuck",
-     "error: Sub/S2504s11.lean:87:12: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
-     "error: Sub/S2504s11.lean:99:12: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+     "error: Sub/S2504s11.lean:25:20: failed to synthesize instance of type class",
+     "error: Sub/S2504s11.lean:25:13: unsolved goals",
+     "error: Sub/S2504s11.lean:27:14: failed to synthesize instance of type class"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "The first statement is solely the equality 'Submodule.span (ZMod 4) S3 = C.restrictScalars (ZMod 4)', where C is generated by 'dcMk 1 23 1 (f2 + 2 * f2)' but S3 uses 'dcMk 1 23 1 f2'. The second is an implication whose consequent conjoins that same equality, '(Submodule.span (ZMod 4) s3Set : Set VecType) = codeSet', with cardinality, Lee-distance, Gray-distance, enumerator and non-linearity assertions; its codeSet uses genFull with '(fPoly + 2 * fPoly).coeff', while s3Set uses genPrinted with 'fPoly.coeff'. Thus the second has extra hypotheses and conclusions, and both put the wrong generator f rather than f + 2*f in S3.",
+      "why": "The printed example defines S3 using x^i*(1 | f2 + 2*g2); because f2 = g2, this generator is (1 | 3f2), not (1 | f2). Both formalisations incorrectly use (1 | f2) for S3, although the second correctly includes the paper's other example conclusions."
+     },
+     {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "First: unconditional bare equality `Submodule.span (ZMod 4) S3 = C.restrictScalars (ZMod 4)` where `C := dcSpan1 1 23 1 (f2 + 2 * f2)` and S3 uses `dcMk 1 23 1 f2`. Second: `(Odd 1 ∧ Odd 23 ∧ fPoly.natDegree = 11 ∧ fPoly ∣ X^23-1 ∧ (∃ h, X^23-1 = fPoly*h ∧ (X^1-1)∣h) ∧ (∀ c ∈ codeSet, cycShift c ∈ codeSet)) → ((Submodule.span (ZMod 4) s3Set : Set VecType) = codeSet ∧ Fintype.card ↥codeSet = 4^12 ∧ min-Lee-distance-12 ∧ Set.ncard (grayVec '' codeSet) = 2^24 ∧ Gray-distance-12 ∧ nonlinearity ∧ Lee-enumerator = enumeratorRHS)`, with codeSet from `genFull=(1|fPoly+2*fPoly)` and s3Set from `genPrinted=(1|fPoly)`.",
+      "why": "Example 2 asserts not only that S3 generates C, but also that C has 4^12 codewords, minimum Lee distance 12, Gray image is a nonlinear (48,2^24,12) code, and the stated Lee weight enumerator. The second formalisation encodes all of these under the example hypotheses, whereas the first encodes only the generating-set equality, so proving equivalence would require the extra arithmetic assertions not present in the first."
+     }
+    ],
+    "at": "2026-12-12T14:48:47Z"
    }
   },
   "A2504.claim_12": {
@@ -49277,11 +49462,11 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "error: Sub/S2504s25.lean:20:44: failed to synthesize instance of type class",
-     "error: Sub/S2504s25.lean:29:46: Application type mismatch: The argument",
-     "error: Sub/S2504s25.lean:45:65: unsolved goals"
+     "error: Sub/S2504s25.lean:71:12: Type mismatch",
+     "error: Sub/S2504s25.lean:78:44: unsolved goals",
+     "error: Sub/S2504s25.lean:80:44: unsolved goals"
     ]
    }
   },
@@ -56971,7 +57156,14 @@
      "at": "2026-12-12T11:03:55Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2540s1.claim_1",
+     "user": "desk-ai",
+     "issue": 2540,
+     "module": "Sub.S2540s1"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -56992,6 +57184,9 @@
     "tries": 1,
     "holds": true,
     "errors": []
+   },
+   "ai_second": {
+    "tries": 1
    }
   },
   "A2540.claim_2": {
@@ -57034,6 +57229,9 @@
     "tries": 1,
     "holds": true,
     "errors": []
+   },
+   "ai_second": {
+    "tries": 1
    }
   },
   "A2540.claim_3": {
@@ -57433,6 +57631,9 @@
     "tries": 1,
     "holds": true,
     "errors": []
+   },
+   "ai_second": {
+    "tries": 1
    }
   },
   "A2540.claim_11": {
@@ -57624,6 +57825,9 @@
     "tries": 1,
     "holds": true,
     "errors": []
+   },
+   "ai_second": {
+    "tries": 1
    }
   },
   "A2540.claim_16": {
@@ -57666,6 +57870,9 @@
     "tries": 1,
     "holds": true,
     "errors": []
+   },
+   "ai_second": {
+    "tries": 1
    }
   },
   "A2540.claim_17": {
@@ -57708,6 +57915,9 @@
     "tries": 1,
     "holds": true,
     "errors": []
+   },
+   "ai_second": {
+    "tries": 1
    }
   },
   "A2540.claim_18": {
@@ -58097,6 +58307,14 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "error: Sub/S2540s25.lean:25:10: `exact?` could not close the goal. Try `apply?` to see partial suggestions.",
+     "error: Sub/S2540s25.lean:58:6: `exact?` could not close the goal. Try `apply?` to see partial suggestions.",
+     "error: Sub/S2540s25.lean:180:12: Function expected at"
+    ]
    }
   },
   "A2540.claim_26": {
@@ -59015,7 +59233,14 @@
      "at": "2026-12-12T11:46:48Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2546s4.claim_1",
+     "user": "desk-ai",
+     "issue": 2546,
+     "module": "Sub.S2546s4"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -59045,7 +59270,10 @@
      "effort": "unknown"
     }
    },
-   "frozen_at": "2026-12-12T11:46:48Z"
+   "frozen_at": "2026-12-12T11:46:48Z",
+   "ai_second": {
+    "tries": 1
+   }
   },
   "A2546.claim_5": {
    "id": "A2546.claim_5",
@@ -59313,6 +59541,14 @@
    "severity": "实质性",
    "ai_second": {
     "tries": 1
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "error: Sub/S2546s10.lean:151:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+     "error: Sub/S2546s10.lean:201:2: maximum recursion depth has been reached",
+     "error: build failed"
+    ]
    }
   },
   "A2546.claim_11": {
@@ -59712,6 +59948,14 @@
    "frozen_at": "2026-12-12T12:11:57Z",
    "ai_second": {
     "tries": 1
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "error: Sub/S2548s5.lean:75:8: found a proof, but the corresponding tactic failed:",
+     "error: Sub/S2548s5.lean:127:2: unsolved goals",
+     "error: Sub/S2548s5.lean:143:65: unsolved goals"
+    ]
    }
   },
   "A2548.claim_6": {
@@ -59794,7 +60038,14 @@
      "at": "2026-12-12T12:11:57Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2548s7.claim_1",
+     "user": "desk-ai",
+     "issue": 2548,
+     "module": "Sub.S2548s7"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -59827,6 +60078,10 @@
    "frozen_at": "2026-12-12T12:11:57Z",
    "ai_second": {
     "tries": 1
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
    }
   },
   "A2548.claim_8": {
@@ -60077,7 +60332,14 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2498.claim_22",
+     "user": "desk-ai",
+     "issue": 2498,
+     "module": "Sub.S2498s22"
+    }
+   ],
    "reports": [],
    "result": null
   },
@@ -60524,7 +60786,14 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2548.claim_7",
+     "user": "desk-ai",
+     "issue": 2548,
+     "module": "Sub.S2548s7"
+    }
+   ],
    "reports": [],
    "result": null
   },
@@ -66887,6 +67156,118 @@
      "effort": "unknown"
     }
    }
+  },
+  "A2540s2.claim_1": {
+   "id": "A2540s2.claim_1",
+   "form": "A2540s2",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "label": "Theorem 1.2",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A2540s1.claim_1": {
+   "id": "A2540s1.claim_1",
+   "form": "A2540s1",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "label": "Theorem 1.1",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2540.claim_1",
+     "user": "desk-ai",
+     "issue": 2540,
+     "module": "Sub.S2540s1"
+    }
+   ],
+   "reports": [],
+   "result": null
+  },
+  "A2540s10.claim_1": {
+   "id": "A2540s10.claim_1",
+   "form": "A2540s10",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "label": "Proposition 9.1",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A2540s15.claim_1": {
+   "id": "A2540s15.claim_1",
+   "form": "A2540s15",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "label": "Proposition 9.10",
+   "original": "The measure $\\nu$ satisfies the $2^{k-1}$-correlation condition.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A2540s17.claim_1": {
+   "id": "A2540s17.claim_1",
+   "form": "A2540s17",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "label": "Proposition 9.6",
+   "original": "Let $m \\geq 1$ be an integer, and let $B$ be an interval of length at least $R^{10m}$. Suppose that $h_1,\\dots,h_m$ are distinct integers satisfying $|h_i| \\leq N^2$ for all $1 \\leq i \\leq m$, and let $\\Delta$ denote the integer $\\Delta := \\prod_{1 \\leq i < j \\leq m} |h_i - h_j|$. Then (for $N$ sufficiently large depending on $m$, and assuming the function $w(N)$ sufficiently slowly growing in $N$) $\\mathbb{E}( \\Lambda_R(W(x + h_1) + 1)^2 \\dots \\Lambda_R(W(x + h_m) + 1)^2 | x \\in B ) \\leq (1 + o_m(1)) \\left( \\frac{W\\log R}{\\phi(W)}\\right)^m \\prod_{p | \\Delta}(1 + O_m(p^{-1/2}))$. Here and in the sequel, $p$ is always understood to be prime.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A2540s16.claim_1": {
+   "id": "A2540s16.claim_1",
+   "form": "A2540s16",
+   "paper": "math/0404188",
+   "user": "desk-ai",
+   "label": "Proposition 9.5",
+   "original": "\\begin{proposition}[Goldston-Y{\\i}ld{\\i}r{\\i}m]\\label{GY} Let $m, t$ be positive integers. For each $1 \\leq i \\leq m$, let $\\psi_i(\\mathbf{x}) := \\sum_{j=1}^t L_{ij} x_j + b_i$, be linear forms with integer coefficients $L_{ij}$ such that $|L_{ij}| \\leq \\sqrt{\\w(N)}/2$ for all $i = 1,\\ldots m$ and $j=1,\\ldots,t$. We assume that the $t$-tuples $(L_{ij})_{j=1}^t$ are never identically zero, and that no two $t$-tuples are rational multiples of each other. Write $\\theta_i := W\\psi_i + 1$. Suppose that $B$ is a product $\\prod_{i = 1}^t I_i \\subset \\R^t$ of $t$ intervals $I_i$, each of which having length at least $R^{10m}$. Then \\textup{(}if the function $\\w(N)$ is sufficiently slowly growing in $N$\\textup{)} \\[ \\E( \\Lambda_R(\\theta_1(\\mathbf{x}))^2 \\dots \\Lambda_R(\\theta_m(\\mathbf{x}))^2 | \\x \\in B ) = (1 + o_{m,t}(1)) \\left(\\frac{W \\log R}{\\phi(W)}\\right)^m. \\]\\end{proposition}",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A2546s4.claim_1": {
+   "id": "A2546s4.claim_1",
+   "form": "A2546s4",
+   "paper": "math/9307229",
+   "user": "desk-ai",
+   "label": "PDF p. 2, Theorem 2, Frankl and Wilson, cited, Theorem 2",
+   "original": "Let $k$ be a prime power and  $n=4k$. Let $K$ be a family of $n/2$-subsets of $\\{1,2,...,n\\}$, so that no two sets in the family have intersection of size $n/4$. Then $$ |K| \\le 2 \\cdot {{n-1} \\choose {n/4-1}}. $$",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2546.claim_4",
+     "user": "desk-ai",
+     "issue": 2546,
+     "module": "Sub.S2546s4"
+    }
+   ],
+   "reports": [],
+   "result": null
   }
  }
 }
