@@ -46980,9 +46980,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the second Remark, the calculation of Ψ₂(x,5) correctly shows that the ternary code for m=5, k=2 has five nonzero weights, but the following sentence mistakenly names C_{g(7,2)} instead of C_{g(5,2)}. The Remark itself then correctly states that C_{g(7,2)} is nine-weight, and Example 1’s weight enumerator for m=5 confirms five nonzero weights. This is a parameter-index slip, not a false intended conclusion."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In Remark 2 the authors compute Psi_2(x,5)=6 for x in {2,5} and -3 for x in {3,4}, which establishes five nonzero weights for C_{g_{(5,2)}}, as confirmed by Example 1's enumerator with weights 50,158,162,167,185; the printed subscript (7,2) is a typo. The same remark and the following example correctly state that C_{g_{(7,2)}} is nine-weight, and no later theorem or corollary uses the false five-weight assertion for (7,2)."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Printed claim: number of nonzero weights of C_{g_(7,2)} is 5\nDirect weights for exhibited codewords (u,v) -> weight:\n  u=1, wt(v)=0: weight = 98\n  u=1, wt(v)=1: weight = 1517\n  u=1, wt(v)=2: weight = 1487\n  u=1, wt(v)=3: weight = 1466\n  u=1, wt(v)=4: weight = 1454\n  u=1, wt(v)=5: weight = 1451\n  u=1, wt(v)=6: weight = 1457\n  u=1, wt(v)=7: weight = 1472\n  u=0, wt(v)=1: weight = 1458\nDistinct exhibited nonzero weights (9): [98, 1451, 1454, 1457, 1458, 1466, 1472, 1487, 1517]\nWeights from the table formula for m=7,k=2 (9): [98, 1451, 1454, 1457, 1458, 1466, 1472, 1487, 1517]\nDirect representatives match the table weights: True\nClaimed number = 5; exhibited distinct nonzero weights = 9, so the number of nonzero weights is at least 9, not 5.\nCONFIRMED\n",
+     "script": "from itertools import product\nfrom math import comb\n\n# Paper definitions (Section 4, Remark 2 / Theorem 15):\n# g_(7,2)(x)=1 iff 1<=wt(x)<=2, else 0, over GF(3)^7.\n# C_g = { (u*g(x)+v.x)_{x != 0} : u in GF(3), v in GF(3)^7 }.\nm, k = 7, 2\n\ndef wt(x):\n    return sum(1 for a in x if a != 0)\n\ndef g(x):\n    return 1 if 1 <= wt(x) <= k else 0\n\ndef dot(v, x):\n    return sum(a * b for a, b in zip(v, x)) % 3\n\n# All coordinate positions x != 0, with precomputed g(x).\npositions = [x for x in product(range(3), repeat=m) if wt(x) != 0]\ngvals = [g(x) for x in positions]\n\ndef codeword_weight(u, v):\n    \"\"\"Direct exact Hamming weight of the codeword for (u,v).\"\"\"\n    return sum(1 for x, gx in zip(positions, gvals)\n               if (u * gx + dot(v, x)) % 3 != 0)\n\ndef vr(r):\n    \"\"\"Vector with first r coordinates equal to 1, the rest 0.\"\"\"\n    return tuple(1 if i < r else 0 for i in range(m))\n\n# Explicit codewords exhibiting many distinct nonzero weights.\nexamples = []\nexamples.append(((1, vr(0)), codeword_weight(1, vr(0))))   # u=1, v=0\nfor i in range(1, m + 1):\n    examples.append(((1, vr(i)), codeword_weight(1, vr(i))))  # u=1, wt(v)=i\nexamples.append(((0, vr(1)), codeword_weight(0, vr(1))))   # u=0, v!=0\n\nexhibited = sorted({w for _, w in examples if w != 0})\nprint(\"Printed claim: number of nonzero weights of C_{g_(7,2)} is 5\")\nprint(\"Direct weights for exhibited codewords (u,v) -> weight:\")\nfor (u, v), w in examples:\n    print(f\"  u={u}, wt(v)={wt(v)}: weight = {w}\")\nprint(f\"Distinct exhibited nonzero weights ({len(exhibited)}): {exhibited}\")\n\n# Cross-check with the paper's Table weights, using exact integers:\n# Psi_k(i,m)=sum_t K_t(i,m), K_t(x,m)=sum_j (-1)^j 2^(t-j) C(x,j)C(m-x,t-j).\ndef krawtchouk(t, x):\n    return sum(((-1) ** j) * (2 ** (t - j)) * comb(x, j) * comb(m - x, t - j)\n               for j in range(t + 1))\n\ndef lloyd(i):\n    return sum(krawtchouk(t, i) for t in range(k + 1))\n\nbase = 3 ** m - 3 ** (m - 1)\ntable_weights = {base + lloyd(i) - 1 for i in range(1, m + 1)}\ntable_weights.add(sum((2 ** j) * comb(m, j) for j in range(1, k + 1)))  # u!=0, v=0\ntable_weights.add(base)                                                # u=0, v!=0\ntable_weights.discard(0)\nprint(f\"Weights from the table formula for m=7,k=2 ({len(table_weights)}): \"\n      f\"{sorted(table_weights)}\")\nprint(f\"Direct representatives match the table weights: \"\n      f\"{set(exhibited) == table_weights}\")\n\nclaimed = 5\nactual_at_least = len(exhibited)\nprint(f\"Claimed number = {claimed}; exhibited distinct nonzero weights = \"\n      f\"{actual_at_least}, so the number of nonzero weights is at least \"\n      f\"{actual_at_least}, not {claimed}.\")\nprint(\"CONFIRMED\" if actual_at_least != claimed else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T12:31:19Z",
+    "passed": true,
+    "publish_at": "2026-12-12T12:31:19Z"
    }
   },
   "A2498.claim_17": {
@@ -49374,13 +49402,41 @@
     }
    },
    "frozen_at": "2026-12-12T08:48:26Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 1.2, equation (1.11), the final Bell-polynomial argument is printed as \\(-\\cos[x+(m-k)\\pi/2]\\). The proof immediately following (1.11) instead sets \\(x_m=\\sin(x+m\\pi/2)\\), so the correct final argument is \\(\\sin[x+(m-k)\\pi/2]\\); the same slip appears in the introductory display. This agrees with the generating-function derivation and the subsequent application to cotangent derivatives, indicating a trigonometric-symbol/argument misprint rather than a false intended theorem."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In the proof of Theorem 1.2, taking x_m=sin(x+mπ/2) in the generating identity gives the last Bell argument x_{m-k+1}=sin(x+(m-k+1)π/2)=+cos(x+(m-k)π/2), and differentiating in t and letting t→0 proves the stated right-hand side for this corrected list; the minus sign in (1.11) is a transcription sign error. Later, the cotangent derivation writes the Bell arguments ending in -sin[t+(n-k)π/2], i.e. the correct derivative list for m=n+1, not the printed -cos form, so (1.13) does not depend on the false printed final argument."
+     }
+    ],
+    "version": {
+     "latest": "v5",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: (1.11) with m=6, k=1, x=pi/2\nPrinted Bell arguments x_1..x_6 = ['0', '-1', '0', '1', '0', '1']\nLeft side B_6,1(printed arguments) = 1\nRight side of (1.11) = -1\nPrinted last argument is -cos(pi/2+5pi/2) = -cos(3pi) = 1,\nwhereas the right-hand sum gives -1; hence the two sides differ.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\ndef cos_half(t):\n    # cos(t*pi/2) for integer t, exact\n    return {0: 1, 1: 0, 2: -1, 3: 0}[t % 4]\n\ndef sin_half(t):\n    # sin(t*pi/2) for integer t, exact\n    return {0: 0, 1: 1, 2: 0, 3: -1}[t % 4]\n\ndef bell_paper(m, k, args):\n    # Paper definition:\n    # B_{m,k}(x_1,...,x_{m-k+1}) =\n    # sum over l_q>=0 with sum l_q=k, sum q*l_q=m of\n    #   m! / prod l_q! * prod (x_q/q!)^{l_q}\n    n_arg = m - k + 1\n    total = Fraction(0)\n\n    def rec(pos, rem_k, rem_m, chosen):\n        nonlocal total\n        if pos == n_arg:\n            if rem_k == 0 and rem_m == 0:\n                term = Fraction(factorial(m), 1)\n                for qi, lq in enumerate(chosen, start=1):\n                    term /= factorial(lq)\n                    if lq:\n                        term *= (args[qi - 1] / factorial(qi)) ** lq\n                total += term\n            return\n        q = pos + 1\n        for lq in range(rem_k + 1):\n            if lq * q > rem_m:\n                break\n            chosen.append(lq)\n            rec(pos + 1, rem_k - lq, rem_m - lq * q, chosen)\n            chosen.pop()\n\n    rec(0, k, m, [])\n    return total\n\ndef main():\n    # Counterexample instance from the Lean refutation of (1.11):\n    # m=6, k=1, x=pi/2.  Here x is 1*(pi/2).\n    m, k = 6, 1\n    x_coeff = 1          # x = pi/2\n    sin_x = Fraction(sin_half(x_coeff))  # sin(pi/2)=1\n\n    # Printed arguments in (1.11):\n    # (cos x, -sin x, -cos x, sin x, ..., -cos[x+(m-k)pi/2])\n    # The first m-k arguments are cos[x+(j-1)pi/2], j=1..m-k;\n    # the last (j=m-k+1) is printed as -cos[x+(m-k)pi/2].\n    args = []\n    for j in range(1, m - k + 2):  # j=1..m-k+1\n        if j == m - k + 1:\n            v = -cos_half(x_coeff + (m - k))\n        else:\n            v = cos_half(x_coeff + (j - 1))\n        args.append(Fraction(v))\n\n    lhs = bell_paper(m, k, args)\n\n    # RHS of printed (1.11):\n    # (-1)^k/k! * sin^k x * sum_{l=0}^k 1/2^l C(k,l)/sin^l x *\n    #   sum_{q=0}^l (-1)^q C(l,q)(2q-l)^m cos[(m-l)pi/2+(2q-l)x]\n    from math import comb\n    rhs_sum = Fraction(0)\n    for l in range(k + 1):\n        inner = Fraction(0)\n        for q in range(l + 1):\n            coeff = ((-1) ** q) * comb(l, q) * ((2 * q - l) ** m)\n            # angle coefficient of pi/2: (m-l) + (2q-l)*x_coeff\n            c = cos_half((m - l) + (2 * q - l) * x_coeff)\n            inner += Fraction(coeff * c, 1)\n        rhs_sum += Fraction(comb(k, l), 2 ** l) * inner / (sin_x ** l)\n\n    rhs = Fraction((-1) ** k, factorial(k)) * (sin_x ** k) * rhs_sum\n\n    print(f\"Instance: (1.11) with m={m}, k={k}, x=pi/2\")\n    print(f\"Printed Bell arguments x_1..x_{m-k+1} = {[str(a) for a in args]}\")\n    print(f\"Left side B_6,1(printed arguments) = {lhs}\")\n    print(f\"Right side of (1.11) = {rhs}\")\n    print(\"Printed last argument is -cos(pi/2+5pi/2) = -cos(3pi) = 1,\")\n    print(\"whereas the right-hand sum gives -1; hence the two sides differ.\")\n\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T12:31:19Z",
+    "passed": true,
+    "publish_at": "2026-12-12T12:31:19Z"
    }
   },
   "A2514.claim_5": {
