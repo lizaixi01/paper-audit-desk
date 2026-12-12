@@ -311,7 +311,7 @@ function ScoreRules() {
   return (
     <div className="max-w-2xl">
       <p className="text-base leading-7 text-dim">
-        「找到问题」在审计台 AI 写的第二版和你的命题等价时就记分；再过自动关卡、公示 7 天，才算进首页的「确认有问题」。审核、第二版、等价都由审计台 AI 做，不计分。
+        「找到问题」在审计台 AI 独立写的那一版和你的命题对上时就记分，不用等公示；首页「找到问题」数的也是这些论文。审核和再写一版都由审计台 AI 做，不计分。
       </p>
       <table className="mt-5 w-full table-fixed border-collapse text-xs">
         <colgroup>
