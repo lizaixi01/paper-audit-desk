@@ -16119,7 +16119,21 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.1",
+     "Theorem 1.2",
+     "Theorem 1.3",
+     "Theorem 1.4"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T08:48:26Z"
+   }
   },
   "A2516": {
    "id": "A2516",
@@ -16135,7 +16149,21 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 2.1",
+     "Theorem 2.2",
+     "Theorem 2.3",
+     "Theorem 2.4"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T08:48:26Z"
+   }
   },
   "A2515": {
    "id": "A2515",
@@ -16151,7 +16179,22 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1",
+     "Corollary 2",
+     "Theorem 3",
+     "Corollary 4",
+     "Corollary 5"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T08:48:26Z"
+   }
   },
   "A2517": {
    "id": "A2517",
@@ -46556,11 +46599,33 @@
    "label": "Theorem 1.3, (1.14)–(1.16)",
    "original": "For m∈ℕ, the tangent numbers T₂ₘ₋₁ may be computed by (1.14) T₂ₘ₋₁=Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1) and (1.15) T₂ₘ₋₁=(-1)^m Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m) and satisfy a recurrence (1.16) T₂ₘ₊₁=Σ[k=1..m] C(2m,2k-1) T_{2k−1} T_{2(m−k)+1}.",
    "plain": "对任意正整数 m，以正切函数在 0 的 2m−1 阶导数为 T₂ₘ₋₁，同时断言式 (1.14)、(1.15) 两个求和及式 (1.16) 的卷积递推。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2514,
+     "verdict": "ok",
+     "note": "Theorem 1.3 says: “For m∈ℕ, the tangent numbers T_{2m−1} may be computed by” (1.14)–(1.15) “and satisfy a recurrence” (1.16). The Lean sums, indices, signs, and recurrence match those printed formulas. In particular, the factor (1/ℓ−1/(m+1)) in (1.15) is preserved; at m=1 the two printed formulas give 1 and 3/2, so claim_1 is false as printed rather than mistranslated.",
+     "readback": "For every natural m ≥ 1, the Lean proposition identifies the (2m−1)-st derivative of tan at 0 with the printed finite sum (1.14), with (−1)^m times the weighted finite sum (1.15), and states the tangent-number recurrence (1.16) using T_{2m+1}=tan^{(2m+1)}(0).",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2514,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2514",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46574,7 +46639,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2514.claim_3": {
    "id": "A2514.claim_3",
@@ -46584,12 +46651,22 @@
    "label": "Theorem 1.1, (1.3)–(1.5)",
    "original": "For n∈ℕ, derivatives of the tangent and cotangent functions may be computed by (1.3) tan⁽ⁿ⁾x=1/cos^(n+1)x {½[1+(1+(-1)^n)/2]a[n,(1+(-1)^n)/2] sin[((1+(-1)^n)/2)x+((1-(-1)^n)/2)π/2]+Σ[k=1..(n-1-(1+(-1)^n)/2)/2] a[n,2k+(1+(-1)^n)/2] sin[(2k+(1+(-1)^n)/2)x+((1-(-1)^n)/2)π/2]}. (1.4) cot⁽ⁿ⁾x=(-1)^n/sin^(n+1)x {½[1+(1+(-1)^n)/2]a[n,(1+(-1)^n)/2]cos[((1+(-1)^n)/2)x]+Σ[k=1..(n-1-(1+(-1)^n)/2)/2] (-1)^k a[n,2k+(1+(-1)^n)/2] cos[(2k+(1+(-1)^n)/2)x]}. (1.5) a[p,q]=(-1)^((q-(1+(-1)^p)/2)/2)[1-(-1)^(p-q)]Σ[ℓ=0..(p-q-1)/2](-1)^ℓ C(p+1,ℓ)((p-q-1)/2-ℓ+1)^p for p>q≥0.",
    "plain": "对每个正整数 n 和实数 x，分别在 cos x 非零、sin x 非零处给出正切、余切 n 阶导数的有限和，使用式 (1.5) 的系数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2514,
+     "verdict": "ok",
+     "note": "Theorem 1.1 states: “For n∈ℕ, derivatives of the tangent and cotangent functions may be computed by” (1.1)–(1.2), “where” a_{p,q} is given by (1.3) “for p>q≥0.” The Lean offset, coefficient exponent, binomial sum, trigonometric phases, prefactors, and upper summation limits reproduce the printed formulas. The restrictions n ≥ 1 and nonzero sine/cosine encode the intended derivative domain and avoid the undefined denominators.",
+     "readback": "For every n ≥ 1 and real x, the proposition gives the printed derivative formulas for tan when cos x ≠ 0 and for cot when sin x ≠ 0, with coefficients a_{p,q} defined exactly by (1.3) and with the parity-dependent offset (1+(-1)^n)/2 controlling the initial term and summation range.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "已核对 n=1 至 6 的多项式系数。尚需把求导后的相邻频率重排与 (1.5) 的交错和递推逐项对应，尤其是奇偶转换时首项的二分之一。"
+   "open": "已核对 n=1 至 6 的多项式系数。尚需把求导后的相邻频率重排与 (1.5) 的交错和递推逐项对应，尤其是奇偶转换时首项的二分之一。",
+   "frozen_at": "2026-12-12T08:48:26Z"
   },
   "A2514.claim_4": {
    "id": "A2514.claim_4",
@@ -46599,11 +46676,33 @@
    "label": "Theorem 1.2, (1.6)–(1.13), PDF p. 3, Bell final argument in (1.11)",
    "original": "Let k,m be nonnegative integers such that (k,m)≠(0,0). For all k,m ≥ 0, the sine and cosine functions satisfy\n(1.6) D^m sin^k x=(-1)^k/2^k Σ[q=0..k](-1)^q C(k,q)(2q-k)^m cos[(m-k)π/2+(2q-k)x]\n(1.7) D^m cos^k x=1/2^k Σ[q=0..k] C(k,q)(2q-k)^m cos[πm/2+(2q-k)x]\n(1.8) Σ[q=0..k](-1)^q C(k,q)(2q-k)^m sin[(m-k)π/2+(2q-k)x]=0\n(1.9) Σ[q=0..k]C(k,q)(2q-k)^m sin[πm/2+(2q-k)x]=0.\nFor m≥k≥1, the Bell polynomials of the second kind B_{m,k} satisfy\n(1.10) B_{m,k}(-sin x,-cos x,sin x,cos x,…,-sin[x+(m-k)π/2])=(-1)^k/k! cos^k x Σ[ℓ=0..k](-1)^ℓ/2^ℓ C(k,ℓ)/cos^ℓ x Σ[q=0..ℓ]C(ℓ,q)(2q-ℓ)^m cos[πm/2+(2q-ℓ)x]\n(1.11) B_{m,k}(cos x,-sin x,-cos x,sin x,…,-cos[x+(m-k)π/2])=(-1)^k/k! sin^k x Σ[ℓ=0..k]1/2^ℓ C(k,ℓ)/sin^ℓ x Σ[q=0..ℓ](-1)^q C(ℓ,q)(2q-ℓ)^m cos[(m-ℓ)π/2+(2q-ℓ)x].\nFor n∈ℕ, derivatives of the tangent and cotangent functions may be computed by\n(1.12) D^n tan x=−Σ[k=1..n+1]1/k Σ[ℓ=0..k](-1)^ℓ/2^ℓ C(k,ℓ)/cos^ℓ x Σ[q=0..ℓ]C(ℓ,q)(2q-ℓ)^(n+1) sin[πn/2+(2q-ℓ)x]\n(1.13) D^n cot x=Σ[k=1..n+1]1/k Σ[ℓ=0..k]1/2^ℓ C(k,ℓ)/sin^ℓ x Σ[q=0..ℓ](-1)^q C(ℓ,q)(2q-ℓ)^(n+1) sin[(n-ℓ)π/2+(2q-ℓ)x].",
    "plain": "对 (1.6)–(1.13) 的三组断言保留全部范围。(1.11) 的 j=m−k+1 位一律取印出的负余弦，即使与开头列出的项重叠。反例 m=6,k=1,x=π/2，六个参数时末位不与开头四项重叠。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2514,
+     "verdict": "ok",
+     "note": "Theorem 1.2 says: “Let k,m be nonnegative integers such that (k,m)≠(0,0)” and “For m≥k≥1, the Bell polynomials of the second kind … satisfy” (1.11)–(1.12). The Lean wave sums, Bell recurrence, derivative ratios, phases, signs, and index ranges match the printed statements. The exceptional final argument in (1.12) is retained exactly as printed through the branch returning −cos(x+(m−k)π/2), rather than silently repairing it. The printed Bell statement fails at m=6, k=1, x=π/2, as refute_claim_4 demonstrates, but that falsity is inherited from the paper.",
+     "readback": "The proposition conjoins the four printed sine/cosine power identities for all nonnegative k,m except (0,0), the two printed Bell-polynomial formulas for m ≥ k ≥ 1 with the stated nonzero denominators, and the two printed nth-derivative formulas for tan and cot for n ≥ 1.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2514,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2514",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46617,7 +46716,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2514.claim_5": {
    "id": "A2514.claim_5",
@@ -46627,11 +46728,33 @@
    "label": "Theorem 1.4, pp. 4–5, (1.17)–(1.28)",
    "original": "For m∈ℕ, the Bernoulli numbers B₂ₘ may be computed by (1.17) B₂ₘ=(-1)^(m-1)m/(2^(2m-1)(2^(2m)-1)) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.18) B₂ₘ=-m/(2^(2m-1)(2^(2m)-1)) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m). 𝓑₂ₘ=(2^(2m)-1)/(2m) B₂ₘ, (1.19) 𝓑_{2(m+1)}=-Σ[k=1..m] C(2m,2k-1) 𝓑_{2k}𝓑_{2(m-k+1)}.\nFor m∈ℕ, (1.20) ζ(2m)=π^(2m)m/((2m)!(2^(2m)-1)) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.21) ζ(2m)=(-1)^m π^(2m)m/((2m)!(2^(2m)-1)) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m). 𝓩₂ₘ=(-1)^m(2m)!(2^(2m)-1)/((2π)^(2m)m) ζ(2m), (1.22) 𝓩_{2(m+1)}=Σ[k=1..m] C(2m,2k-1) 𝓩_{2k}𝓩_{2(m-k+1)}.\nFor m∈ℕ, (1.23) G₂ₘ=(-1)^m m/2^(2(m-1)) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.24) G₂ₘ=2m/2^(2m-1) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m). 𝓖₂ₘ=G₂ₘ/m, (1.25) 𝓖_{2(m+1)}=1/4 Σ[k=1..m] C(2m,2k-1) 𝓖_{2k}𝓖_{2(m-k+1)}.\nFor m∈ℕ, (1.26) E₂ₘ₋₁(0)=(-1)^m/2^(2m-1) [Σ[k=0..m-1](-1)^k C(2m,k)(m-k)^(2m-1)+2Σ[k=1..m-1](-1)^k Σ[ℓ=0..m-k-1](-1)^ℓ C(2m,ℓ)(m-k-ℓ)^(2m-1)], (1.27) E₂ₘ₋₁(0)=1/2^(2m-1) Σ[ℓ=1..2m](-1)^ℓ/2^ℓ (1/ℓ-1/(m+1)) C(2m+1,ℓ) Σ[q=0..ℓ] C(ℓ,q)(2q-ℓ)^(2m), (1.28) E₂ₘ₊₁(0)=1/2 Σ[k=1..m] C(2m,2k-1) E_{2k−1}(0) E_{2(m−k)+1}(0).",
    "plain": "对任意正整数 m，分别给出 B₂ₘ、ζ(2m)、G₂ₘ、E₂ₘ₋₁(0) 的两种求和与各自的递推。保留 (1.17) 至 (1.28) 的十二个等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2514,
+     "verdict": "ok",
+     "note": "Theorem 1.4 begins: “For m∈ℕ, the Bernoulli numbers B_{2m} may be computed by” (1.17)–(1.18), and then states the corresponding zeta, Genocchi, and Euler formulas and recurrences in (1.19)–(1.28). The Lean definitions of the numbers and scaled sequences, all constants, signs, finite sums, and convolution recurrences agree with the printed text. The printed factor (1/ℓ−1/(m+1)) is again preserved; at m=1 it makes the two Bernoulli formulas give 1/6 and 1/4, so claim_5 is false as printed, not through a translation change.",
+     "readback": "For every m ≥ 1, the proposition states both printed explicit formulas for each of B_{2m}, ζ(2m), G_{2m}, and E_{2m−1}(0), together with the four printed recurrences for the scaled sequences ℬ, ℤ, ℤ-scaled Genocchi terms, and the Euler values.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2514,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2514",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46645,7 +46768,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2516.claim_1": {
    "id": "A2516.claim_1",
@@ -46655,11 +46780,33 @@
    "label": "Theorem 2.1, including (23)",
    "original": "For n≥0, b*_{n,λ}(x)=b_{n,λ}^(1)(x)+b_{n,λ}^(1)(x−1). Moreover, Σ_{m=0}ⁿ b_{m,λ}^(r)(x) S₂(n,m)=Σ_{m=0}ⁿ C(n,m) B*_{n−m}(2x/λ−r) λ^(n−m) S₂(m+r,r)/C(m+r,r) 2^(m+r−n), where r is a positive integer.",
    "plain": "对非零实 λ、任意实 x 及 n≥0，断言 (25) 导出的和式，以及所有 r≥1 的 (23)。后者为 (21) 及 (22) 比较同阶系数再除以 2ⁿ。B* 按第 1 页 (1) 的一次幂，常数为 1/2，故 n=0,r=1 并无矛盾，r=2 才给出 1=2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2516,
+     "verdict": "ok",
+     "note": "Theorem 2.1 prints “∑_{m=0}^n b_{m,λ}^{(r)}(x)S_2(n,m)” on the left of its “Moreover” identity and specifies that “r is a positive integer.” The Lean preserves the printed omission of a factor 2^n on that left-hand side, so refute_claim_1 refutes the paper’s literal formula rather than a silently corrected version.",
+     "readback": "For every nonzero real a, real x, and natural n, the order-one type 2 degenerate coefficient is the sum of the order-one degenerate coefficients at x and x−1; for every positive natural r, the printed Stirling convolution is also required to equal the displayed type 2 Bernoulli convolution.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2516,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2516",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46673,7 +46820,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2516.claim_2": {
    "id": "A2516.claim_2",
@@ -46683,12 +46832,22 @@
    "label": "Theorem 2.2",
    "original": "For n≥0, Σ_{l=0}ⁿ b*_{l,λ}^(k)(x) S_{2,λ}(n,l)=Σ_{l=0}ⁿ C(n,l)2^(l+k)/C(l+k,k) S_{2,λ/2}(l+k,k)(x−k)_{n−l,λ}. In particular, 2^(n+k) S_{2,λ/2}(n+k,k)=C(n+k,k)Σ_{l=0}ⁿ b*_{l,λ}^(k)(k) S_{2,λ}(n,l).",
    "plain": "对每个非零实 λ、自然数 k,n 和实 x，给出 b* 的退化 Stirling 变换，右侧用 λ/2 和步长 λ 的下降阶乘。第二个合取项原样给出 x=k 时的特殊结论。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2516,
+     "verdict": "ok",
+     "note": "The paper states “For n≥0, we have” followed by the identity with “S_{2,λ/2}(l+k,k)” and “(x−k)_{n−l,λ},” and then gives the specialization beginning “In particular.” The Lean matches both displays, including the binomial denominators and the parameter a/2 for the second Stirling family.",
+     "readback": "For every nonzero a, natural k and n, and real x, the degenerate Stirling convolution of the order-k type 2 coefficients equals the sum involving S_{2,λ/2}, the degenerate falling factorial of x−k, and the printed powers of 2; the second conjunct is the specialization at x=k.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "已用有理数递归复算有限系数。仍需在形式幂级数中证明 e_{λ/2}(2t)=e_λ(t)^2 的参数变换，再将 t^k 移位和二项式分母对应，一般情形尚未证明。"
+   "open": "已用有理数递归复算有限系数。仍需在形式幂级数中证明 e_{λ/2}(2t)=e_λ(t)^2 的参数变换，再将 t^k 移位和二项式分母对应，一般情形尚未证明。",
+   "frozen_at": "2026-12-12T08:48:26Z"
   },
   "A2516.claim_3": {
    "id": "A2516.claim_3",
@@ -46698,8 +46857,17 @@
    "label": "Theorem 2.3",
    "original": "For n≥0 and k∈ℕ, b*_{n,λ}^(k)(x)=Σ_{l=0}ⁿ β*_{l,λ}^(−k)(x) S_{1,λ}(n,l).",
    "plain": "对所有非零实 λ、自然数 k,n 及实 x，b* 的 k 阶系数等于 β* 的负 k 阶系数与 S₁,λ 的卷积。按 (33) 先取倒数再取 k 次幂。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2516,
+     "verdict": "problem",
+     "note": "Theorem 2.3 is printed as “b_{n,λ}^{*(k)}(x)=∑_{l=0}^n β_{l,λ}^{*(-k)}S_{1,λ}(n,l),” with no argument on β. The Lean uses negBeta a x k, namely β_{l,λ}^{*(-k)}(x), thereby silently restoring the apparently dropped “(x)” instead of preserving the printed misprint.",
+     "readback": "For every nonzero a, natural k and n, and real x, the order-k type 2 degenerate coefficient is expressed as the convolution of the negative-order type 2 coefficients at the same x with the degenerate Stirling numbers of the first kind.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -46716,7 +46884,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "notified": "2026-12-12T08:48:26Z"
   },
   "A2516.claim_4": {
    "id": "A2516.claim_4",
@@ -46726,11 +46895,33 @@
    "label": "Theorem 2.4",
    "original": "For n,k≥0, Σ_{m=k}ⁿ Σ_{l=k}ᵐ T_λ(l,k) S_{1,λ}(m,l) C(n,m) (k/2)_{n−m}=Σ_{m=k}ⁿ S_{1,λ}(m,k) b_{n−m,λ}^(k) C(n,m).",
    "plain": "对非零实 λ 及任意非负整数 n,k，逐项比较以 T_λ 和 S₁,λ 构成的二重和与含 b^(k) 的单和。k/2 的下降阶乘按步长 1 的二项级数定义。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2516,
+     "verdict": "ok",
+     "note": "The printed theorem says “For n,k≥0, we have” and displays the double sum with “T_λ(l,k)S_{1,λ}(m,l)binom{n}{m}(k/2)_{n−m}.” The Lean’s Icc ranges, midE, logD, and binP ((k:ℝ)/2) reproduce those indices, ranges, and factors exactly.",
+     "readback": "For every nonzero a and naturals n and k, the double sum over k≤l≤m≤n of the degenerate central factorial, first-kind Stirling, binomial, and falling-factorial terms equals the single sum over k≤m≤n on the right-hand side.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2516,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2516",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -46744,7 +46935,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z"
   },
   "A2516.claim_5": {
    "id": "A2516.claim_5",
@@ -46754,11 +46946,33 @@
    "label": "Equation (27), PDF p. 4, convolution [TeX eq25], with generating series (29), PDF p. 5 [TeX eq27]",
    "original": "b*_{n,λ}(x)=Σ_{l=0}ⁿ C(n,l) b*_{l,λ} (x)_{n−l}, (n≥0), where (x)₀=1, (x)ₙ=x(x−1)⋯(x−n+1), b*_{l,λ}=b*_{l,λ}(0). PDF p. 5 (29), TeX eq27: Let α=k∈ℕ. Σ_{n≥0} b*_{n,λ}^(k)(x) tⁿ/n!=(((1+t)−(1+t)⁻¹)/log_λ(1+t))^k (1+t)^x.",
    "plain": "对非零实 λ 和任意实 x，同时写出页 4 印出的 (27) 即源码 eq25 的全部 n 卷积，以及页 5 印出的 (29) 即源码 eq27 中任意自然数 k 的整条指数生成函数。两者按同一 (24)、(28) 系数定义。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2516,
+     "verdict": "ok",
+     "note": "Equation (25) reads “b_{n,λ}^*(x)=∑_{l=0}^n binom{n}{l}b_{l,λ}^*(x)_{n−l},” where the unargumented b_{l,λ}^* denotes the numbers at x=0, while (27) gives the order-k generating series. The Lean uses starB a 0 1 for those numbers and binP x for (1+t)^x, and its second equality is exactly the coefficient-series form of (27).",
+     "readback": "For every nonzero a and real x, the order-one type 2 coefficients satisfy the convolution with the type 2 numbers at x=0 and the coefficients of (1+t)^x; for every natural k, the exponential generating series of the order-k type 2 coefficients equals the corresponding k-th power generating function.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2516,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2516",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -46772,7 +46986,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z"
   },
   "A2515.claim_1": {
    "id": "A2515.claim_1",
@@ -46782,11 +46997,33 @@
    "label": "Theorem 3",
    "original": "For N∈ℕ, n∈ℤ₊, Hₙ⁽ᴺ⁾(u)=N((1−u)/u)^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} H_{n+k}(u)/(ℓ₁ℓ₂⋯ℓₖ₊₁).",
    "plain": "对复数 u≠1 且原分式有定义、所有正整数 N 和非负 n，断言 N 阶 Frobenius–Euler 数等于原式正系数的有序分拆和。H 取自 (1)，高阶数按 (54) 的指数生成函数乘积取系数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "“For N ∈ ℕ, n ∈ ℤ₊, we have” introduces the displayed Theorem 3 identity. Here parts is precisely the sum over positive compositions and orderH is H_n^(N)(u), so the prefactor and all indices match the print. The file’s refutation exposes an error in the printed formula itself, not a translation change.",
+     "readback": "For every complex u with u ≠ 1 and u ≠ 0, every natural N ≥ 1, and every natural n, the proposition identifies the N-fold Frobenius–Euler number orderH u N n with N((1-u)/u)^(N-1) times the sum over k = 0,...,N-1 of the positive-composition coefficient multiplied by H_{n+k}(u).",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46800,7 +47037,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2515.claim_2": {
    "id": "A2515.claim_2",
@@ -46810,11 +47049,33 @@
    "label": "Equations (55)–(56), all coefficients",
    "original": "Fᴺ(t)=(1/(1−u)ᴺ)Σ_{ℓ≥0} H_ℓ⁽ᴺ⁾(u)t^ℓ/ℓ!, F(t)=(1/(1−u))Σ_{ℓ≥0} H_ℓ(u)t^ℓ/ℓ!. From (55), F⁽ᵏ⁾(t)=dᵏF(t)/dtᵏ=Σ_{ℓ≥0} H_{ℓ+k}(u)t^ℓ/ℓ!.",
    "plain": "在原点比较 (55) 两个指数生成式及 (56) 的每一阶系数。N 为正整数，ℓ、k 遍历非负整数，F 取 (7)，H 取 (1)，(56) 照印未乘 1/(1−u)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "The relevant printed lines are “From (55), we note that” and “F^(k)(t)=…=∑_{l=0}^∞ H_{l+k}(u)t^l/l!”. The three conjuncts are exactly their Taylor coefficients at t = 0, including the absence of 1/(1-u) in (56). That omission is preserved even though it makes (56) conflict with (55) for k = 0.",
+     "readback": "For every complex u ≠ 1, the proposition asserts three coefficient identities at t = 0: the coefficients of F^N and F are those printed in (55), and the l-th derivative coefficient of F^(k) is H_{l+k}(u), as printed in (56).",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46828,7 +47089,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2515.claim_3": {
    "id": "A2515.claim_3",
@@ -46838,11 +47101,33 @@
    "label": "Theorem 1, (52)",
    "original": "For u∈ℂ with u≠1, and N∈ℕ, Fᴺ(t)=N/u^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} 1/(ℓ₁ℓ₂⋯ℓₖ₊₁) F⁽ᵏ⁾(t), where F⁽ᵏ⁾(t)=dᵏF(t)/dtᵏ and Fᴺ(t)=F(t)×⋯×F(t). Then F(t)=1/(eᵗ−u) is a solution of (52).",
    "plain": "对每个复 u≠1、正整数 N，在 (52) 两侧有定义的每个复 t 上，F(t)=1/(exp t−u) 的 N 次幂满足所印微分方程，右边使用真实的 k 阶复导数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "The paper says “Then F(t)=1/(e^t-u) is a solution of (52).” The definition weighted expands the double sum with positive l_i and factorial exactly as printed. The conditions u^(N-1) ≠ 0 and exp(t) ≠ u only exclude points where the printed expression is undefined; the refutation concerns the paper’s equation, not a mismatch.",
+     "readback": "For every complex u ≠ 1, every natural N ≥ 1 with u^(N-1) ≠ 0, and every complex t with exp(t) ≠ u, the proposition states that (1/(exp(t)-u))^N equals N/u^(N-1) times the printed finite composition sum of derivatives of 1/(exp(t)-u).",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46856,7 +47141,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2515.claim_4": {
    "id": "A2515.claim_4",
@@ -46866,11 +47153,33 @@
    "label": "Corollary 2, (53)",
    "original": "Let us define F⁽ᵏ⁾(t,x)=F⁽ᵏ⁾(t)eᵗˣ. For N∈ℕ, Fᴺ(t,x)=N/u^(N−1) Σ_{k=0}^{N} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} 1/(ℓ₁ℓ₂⋯ℓₖ₊₁) F⁽ᵏ⁾(t,x). Then eᵗˣ/(eᵗ−u) is a solution of (53).",
    "plain": "按 (7) 和推论前的约定，Fᴺ(t,x)=F(t)ᴺ exp(tx)，混合记号 F⁽ᵏ⁾(t,x) 为 F 的 k 阶导数乘 exp(tx)。对全部 N≥1 和复 u、t、x 检验 (53)，上限为 N。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "The paper states “Then e^{tx}/(e^t-u) is a solution of (53).” The range range (N+1) gives k = 0,...,N, and each summand is F^(k)(t)exp(tx), exactly the printed convention. No printed term or bound is changed.",
+     "readback": "For every complex u ≠ 1, every natural N ≥ 1 with u^(N-1) ≠ 0, and all complex t and x with exp(t) ≠ u, the proposition states the printed identity for F(t)^N exp(tx), with the sum running from k = 0 through k = N.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46884,7 +47193,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2515.claim_5": {
    "id": "A2515.claim_5",
@@ -46894,11 +47205,33 @@
    "label": "Corollary 4, PDF p. 9, N-fold convolution with printed final index ℓ_N!",
    "original": "For N∈ℕ, n∈ℤ₊, Σ_{ℓ₁+⋯+ℓ_N=n} binom(n;ℓ₁,…,ℓ_N!) H_{ℓ₁}(u)⋯H_{ℓ_N}(u)=N((1−u)/u)^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} H_{n+k}(u)/(ℓ₁ℓ₂⋯ℓₖ₊₁).",
    "plain": "对全部复 u≠0,1、正整数 N、非负 n，左边遍历全部 N 元非负有序分拆。i 为最后一部，前 N−1 部总和 n−i。上方 n! 除以各部阶乘的乘积，印出的末下标 i! 因而贡献 (i!)!。未加第二个筛选条件。n=0 仅全零元组，左右为 1 和 −1（u=2,N=2）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "Corollary 4 prints the left side with multinomial bottom entry “l_N!”. In Lean, i.factorial.factorial means (i!)!, so the last denominator is (l_N!)! while the sum constraint still uses l_N; this preserves that typo rather than silently correcting it. The right side is the same printed prefactor and composition sum as in Theorem 3.",
+     "readback": "For every complex u ≠ 1,0, every natural N ≥ 1, and every natural n, the proposition equates a literal N-fold convolution whose last multinomial denominator is (l_N!)! with the same right-hand composition formula printed in Corollary 4.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46912,7 +47245,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2515.claim_6": {
    "id": "A2515.claim_6",
@@ -46922,11 +47257,33 @@
    "label": "Corollary 5",
    "original": "For N∈ℕ, n∈ℤ₊, Hₙ⁽ᴺ⁾(x|u)=N((1−u)/u)^(N−1) Σ_{k=0}^{N−1} 1/(k+1)! Σ_{ℓ₁+⋯+ℓₖ₊₁=N} 1/(ℓ₁ℓ₂⋯ℓₖ₊₁) Σ_{m=0}^n binom(n,m) H_{m+k}(u)x^(n−m).",
    "plain": "对所有正整数 N、非负 n 及复数 u≠0,1 和 x，检验 (6) 高阶多项式与印出的正部分拆及 m=0 到 n 二项卷积的等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "Corollary 5 prints H_n^(N)(x|u)=N((1-u)/u)^(N-1)∑…∑_{m=0}^n binom(n,m)H_{m+k}(u)x^(n-m). The definition polyH is the coefficient of exp(tx) times the N-fold generating product, and weighted reproduces every factor and range. The printed prefactor is retained unchanged.",
+     "readback": "For every complex u ≠ 1,0, every natural N ≥ 1, every natural n, and every complex x, the proposition identifies H_n^(N)(x|u) with N((1-u)/u)^(N-1) times the printed k-sum whose summand contains the binomial sum of H_{m+k}(u)x^(n-m).",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -46940,7 +47297,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z",
+   "severity": "实质性"
   },
   "A2515.claim_7": {
    "id": "A2515.claim_7",
@@ -46950,11 +47309,33 @@
    "label": "Equation (59)",
    "original": "Hₙ⁽ᴺ⁾(x|u)=Σ_{ℓ=0}^n binom(n,ℓ)x^(n−ℓ)H_ℓ⁽ᴺ⁾(u).",
    "plain": "对所有 u≠1、x、N≥1 和 n≥0，(6) 的系数等于高阶数与 x 幂的二项卷积。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "Equation (59) reads “H_n^(N)(x|u)=∑_{l=0}^n binom(n,l)x^(n-l)H_l^(N)(u).” The definition polyH expands to the left side and orderH is H_l^(N)(u), so the identity is literal. No extra condition such as u ≠ 0 is imposed.",
+     "readback": "For every complex u ≠ 1, every natural N ≥ 1, every natural n, and every complex x, the proposition states H_n^(N)(x|u)=∑_{l=0}^n binom(n,l)x^(n-l)H_l^(N)(u).",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -46968,7 +47349,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z"
   },
   "A2515.claim_8": {
    "id": "A2515.claim_8",
@@ -46978,11 +47360,33 @@
    "label": "Final identity after (60)",
    "original": "Hₙ⁽ᴺ⁾(x|u)=Σ_{ℓ₁+⋯+ℓ_N+m=n} binom(n;ℓ₁,…,ℓ_N,m) H_{ℓ₁}(u)⋯H_{ℓ_N}(u)xᵐ.",
    "plain": "对所有 u≠1、x、N≥1 和 n≥0，按 ℓ=ℓ₁+⋯+ℓ_N、m=n−ℓ 分组求和。expanded 逐部选出二项系数，连乘即原多项式系数，覆盖每个非负有序分拆。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2515,
+     "verdict": "ok",
+     "note": "After (60), the paper prints H_n^(N)(x|u)=∑_{l_1+...+l_N+m=n} binom(n,l_1,...,l_N,m)H_{l_1}…H_{l_N}x^m. Grouping by l = l_1+...+l_N and m = n-l gives exactly expanded times binom(n,l)x^(n-l). This uses the standard multinomial coefficient of the final printed identity, not the repeated-factorial typo in the intermediate line of (60).",
+     "readback": "For every complex u ≠ 1, every natural N ≥ 1, every natural n, and every complex x, the proposition writes H_n^(N)(x|u) as the sum over l = 0,...,n of binom(n,l)x^(n-l) times the standard N-fold convolution expanded u N l.",
+     "at": "2026-12-12T08:48:26Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2515,
+    "at": "2026-12-12T08:48:26Z",
+    "module": "Audit.A2515",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -46996,7 +47400,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:48:26Z"
   },
   "A2517.claim_1": {
    "id": "A2517.claim_1",
