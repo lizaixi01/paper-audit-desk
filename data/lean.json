@@ -17580,6 +17580,99 @@
     "main": "",
     "at": "2026-12-12T12:11:57Z"
    }
+  },
+  "A2552": {
+   "id": "A2552",
+   "paper": "1304.4132",
+   "user": "Zinczinc67",
+   "issue": 2552,
+   "at": "2026-12-12T12:18:28Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Theorem 2.1",
+     "why": "Mathlib 没有匹配多项式 μ_G 的定义（按匹配数 m_i 的交错求和）；论文此条只是引用 Heilmann–Lieb Theorem 4.2，实根性证明需要重建其递推与交错论证，无法在包内忠实写出。"
+    },
+    {
+     "label": "Theorem 2.2",
+     "why": "同样缺少 Mathlib 中的匹配多项式定义；最大度 d 的根界 2√(d-1) 依赖 Heilmann–Lieb Theorem 4.3 的实根性递推证明，论文只引用未证明，无法忠实形式化并给出内核可查的证明。"
+    },
+    {
+     "label": "Theorem 2.4",
+     "why": "Mathlib 没有 path tree P(G,u) 的定义，也没有把 μ_G 整除无限树特征多项式的 Godsil 定理；证明涉及无限路径树邻接矩阵的极限与谱半径，缺少可复用引理。"
+    },
+    {
+     "label": "Lemma 2.5",
+     "why": "Mathlib 没有图的通用覆盖 T、其邻接算子与谱半径 ρ(T) 的定义（论文第 1.3 节用无限维 ℓ² 算子范数定义）；无限非Backtracking 路径树作为有限诱导子图的论证无法在 Mathlib 中忠实写出。"
+    },
+    {
+     "label": "Theorem 2.6",
+     "why": "需先定义匹配多项式与随机签名邻接矩阵的期望；Godsil–Gutman 恒等式的证明（论文附录）要按行列式的置换展开并对符号平方轨道配对、数匹配数，Mathlib 没有可直接调用的置换支撑/匹配配对定理。"
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "Mathlib 没有 common interlacing（共同交错）这一定义；论文的最大根论证需要按 Polynomial.roots 重建有序根列、用介值定理与首项正的根符号分析，缺少可复用的交错多项式引理。"
+    },
+    {
+     "label": "Theorem 3.4",
+     "why": "依赖 Definition 3.3 的 interlacing family（交错族）与 Lemma 3.2 的最大根结论；Mathlib 无交错族定义，无法对任意有限集 S_1,…,S_m 忠实写出“存在一项最大根不超过和的最大根”的一般命题及归纳证明。"
+    },
+    {
+     "label": "Lemma 3.5",
+     "why": "Mathlib 没有共同交错与凸组合实根性的等价刻画；Fisk/Dedieu 的结果（共同交错当且仅当所有凸组合实根）需要根序与凸性分析，缺少可调用的定理。"
+    },
+    {
+     "label": "Theorem 4.1",
+     "why": "需对任意 p_i∈[0,1] 的加权签名特征多项式证明实根性；论文证明依赖 Theorem 5.6 的混合行列式实根性和实稳定多项式理论，Mathlib 无实稳定多项式定义，无法忠实写出一般 n、m 的命题及证明。"
+    },
+    {
+     "label": "Theorem 4.2",
+     "why": "依赖 Theorem 4.1 与 Lemma 3.5；Mathlib 既无实稳定多项式也无交错族定义，无法对一般图的全部签名多项式忠实写出“构成交错族”并给出证明。"
+    },
+    {
+     "label": "Theorem 4.3",
+     "why": "需要图的 2-lift、通用覆盖谱半径 ρ(T) 与签名邻接矩阵 A_s 的特征值；Mathlib 无这些定义，论文证明还依赖 Lemma 2.5 与 Theorem 4.2，无法忠实形式化一般图 G 的结论。"
+    },
+    {
+     "label": "Theorem 4.5",
+     "why": "Ramanujan 图、无穷正则二部图族和 2-lift 迭代在 Mathlib 中均无定义；证明需 Lemma 4.4、Theorem 4.3 与 Bilu–Linial Lemma 3.1（2-lift 谱分解），无法忠实写出“对每个 d≥3 存在无穷序列”的一般命题。"
+    },
+    {
+     "label": "Theorem 4.6",
+     "why": "需要 (c,d)-二正则图、其通用覆盖 (c,d)-树的谱半径 √((c-1))+√((d-1)) 及 Ramanujan 定义；Mathlib 均无相应定义，且证明依赖 Theorem 4.3 与 Lemma 4.4。"
+    },
+    {
+     "label": "Lemma 5.2",
+     "why": "Mathlib 没有 real stable（实稳定）多元多项式的定义；半正定矩阵线性组合 det(z_1A_1+…+z_mA_m) 的实稳定性证明需要 Borcea–Brändén 的判别准则，缺少可复用定理。"
+    },
+    {
+     "label": "Theorem 5.3",
+     "why": "这是 Borcea–Brändén 关于保实稳定微分算子的外部深结果（其 Theorem 1.3），Mathlib 中既无该定理也无实稳定与算子符号 z^α∂^β 的框架，无法在包内证明。"
+    },
+    {
+     "label": "Corollary 5.4",
+     "why": "需先有 Theorem 5.3 才能判定 T = 1 + p∂_u + q∂_v 保实稳定；Mathlib 缺少实稳定多项式与偏导算子的形式化，无法忠实写出一般 u、v 与 p,q≥0 的结论。"
+    },
+    {
+     "label": "Lemma 5.5",
+     "why": "需要多项式环上 det(A + u aaᵀ + v bbᵀ) 的偏导与代入零算子 Z_uZ_v 的形式化；Mathlib 有 det_add_mul 与可逆矩阵逆，但缺少把 MvPolynomial.pderiv/代入零与系数 c_{1,0}、c_{0,1} 对应起来的现成引理，无法在包内给出忠实且内核可查的证明。"
+    },
+    {
+     "label": "Theorem 5.6",
+     "why": "依赖 Lemma 5.2、Corollary 5.4、Lemma 5.5 以及实稳定多项式在实常数限制下的封闭性；Mathlib 没有实稳定多项式定义，无法对一般 a_i、b_i、p_i 忠实写出混合行列式多项式的实根性并证明。"
+    },
+    {
+     "label": "Conclusion (useful polynomial-valued random variables)",
+     "why": "结论段说 Theorem 3.4 的结论对更一般的 useful 多项式值随机变量仍成立；这需要概率空间、条件期望 E[P|E_i] 取值于多项式环以及更一般的交错族定义，Mathlib 无相应框架，无法忠实形式化这一非编号结论。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "opencode",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -58340,6 +58433,34 @@
    "result": null,
    "open": "卡在原文 Theorem klc-p3 的证明链（tex:357-395），比 klc-p1 多中间两段：1≤k<p-1 段的值 2(p^2-p+1) 要求证 Φ2∤𝒢_k（tex:377-383 模 X^{2p}-1 的折叠加 E=X^p 构造）且任何 1<k<p-1 的 E 都不能使 Φ2∣𝒢_k（tex:395 末行断言，原文未展开）；p-1≤k<(p-1)^2/2 段要求 mod X^p-1 折叠（Lemma wt-BE 即 claim_8）与 Φ2^2、Φ3 段同时计数得出恰差 p-1 项。与 claim_9 共同的缺口：tex:192 分解下 Φ2、Φ3 在本原根假设下于 F2 上不可约、以及按不可约因子计 gcd 次数的组装，Mathlib 均无现成引理；中间段还需把「模 X^{2p}-1 折叠后 wt-A 条件（claim_7 已证）⇒ Φ2∤」与支持计数下界逐段形式化，未闭环。试过：用已证 claim_3/4/7/8 的折叠判据分别处理 Φ3、Φ3^2、Φ2 三段的必要条件，并核对 E=X^p（权 1）与全折叠 E（权 p-1）两个构造段，但 Φ2 不可约性与中间段「无 E 使 Φ2∣𝒢_k」的下界仍缺。反例试过：p=11 实例（满足假设）前轮枚举得 LC0=240、LC1=222、E=X^p 给 222、折叠段最小权 10=p-1，与定理一致；p=19 得 LC0=720、LC1=686 亦一致（enum1910_r1new_r1）；p=7 不满足本原根假设，仅作探索不作证据，未找到反例。",
    "frozen_at": "2026-12-12T12:11:57Z"
+  },
+  "A2552.claim_1": {
+   "id": "A2552.claim_1",
+   "form": "A2552",
+   "paper": "1304.4132",
+   "user": "Zinczinc67",
+   "label": "Lemma 4.4",
+   "original": "Every non-trivial eigenvalue of a complete $(c,d)$-biregular graph is zero.",
+   "plain": "照原文把完全 (c,d)-二正则图实现为完全二部图 K(d,c)：左部 d 个顶点各连右部 c 个顶点，邻接矩阵在 ℝ 上。λ 为特征值指存在非零实向量 v 使 A v = λ v。原文的非平凡特征值是除 ±√(cd) 以外的特征值；结论是这种 λ 必为 0。Lean 中对任意两部大小 m、n 陈述（取 m=d、n=c 即得原文），λ ≠ √(mn) 且 λ ≠ -√(mn) 时 λ=0。证明按原文：设左部和右部坐标和为 sL、sR，特征方程给出 λ·sL=m·sR、λ·sR=n·sL；λ≠0 时会推出 sL≠0 且 λ²=mn，与排除的两个值矛盾。这里采用实对称邻接矩阵与实特征值的读法，未使用论文未写的额外假设。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 2552,
+    "at": "2026-12-12T12:18:28Z",
+    "module": "Audit.A2552",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
