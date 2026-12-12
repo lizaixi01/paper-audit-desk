@@ -1,14 +1,14 @@
 import type { AiUsageRow, LeanData, Proposal } from './types'
 
 /**
- * 审计台 AI 现在排着的活，照搬 tools/ai_desk.py 的 todo()：那边改了规则，这里要一起改。
+ * 审计台 AI 现在排着的活，照搬 tools/ai_desk.py 的 todo()、misformal_todo()、main_todo() 和 sweep() 的两条车道：那边改了规则，这里要一起改。
  * lean.json 里 AI 记的重试次数（ai_review、ai_hunt……）没进 LeanClaim 类型，这里按宽松对象读。
  */
 const AI_USER = 'desk-ai'
 const TRIES = 3 // 同一件事最多跨几轮巡检重试
 const HUNT_TRIES = 3 // 找反例：没做完的最多试三轮；AI 判断成立的不再试
 /** 没有巡检记录时的默认每轮配额，和 ai_desk.py 的 LIMITS 一致。 */
-const LIMITS: Record<string, number> = { review: 10, cover: 10, hunt: 3, second: 3, differ: 3, judge: 3, screen: 30 }
+const LIMITS: Record<string, number> = { review: 10, misformal: 5, main: 30, cover: 30, hunt: 3, second: 3, differ: 3, judge: 3, screen: 30 }
 
 type Rec = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -18,10 +18,15 @@ export interface TodoItem {
   label: string
   user: string
   issue: number
+  /** 并进来的子类的名字（申诉、判两版不同），展开列表里标出来。 */
+  tag?: string
 }
 
+export type LaneKey = 'fast' | 'slow'
+
 export interface TodoStage {
-  key: 'review' | 'appeal' | 'cover' | 'hunt' | 'second' | 'differ' | 'judge' | 'screen'
+  key: 'review' | 'judge' | 'misformal' | 'screen' | 'cover' | 'main' | 'hunt' | 'second'
+  lane: LaneKey
   label: string
   what: string
   /** 排着等 AI 做的。 */
@@ -34,16 +39,30 @@ export interface TodoStage {
   limit: number
   /** 按每轮配额清完要几轮。 */
   rounds: number
+  /** 并进这一类的子类：审核里的申诉（共用配额）、第二版里的判两版不同（自己的配额）。 */
+  sub?: { label: string; count: number; limit?: number }
+}
+
+export interface TodoLane {
+  key: LaneKey
+  label: string
+  what: string
+  stages: TodoStage[]
+  total: number
+  /** 这条车道最慢的那一类要几轮清完。 */
+  rounds: number
+  /** 这条车道最近几轮平均每轮用时（分钟）、花费（元）。 */
+  minutesPerRound: number | null
+  costPerRound: number | null
 }
 
 export interface AiTodoModel {
+  lanes: TodoLane[]
+  /** 两条车道的所有类，按巡检顺序。 */
   stages: TodoStage[]
   total: number
-  /** 最慢的那一类要几轮清完。 */
-  rounds: number
-  /** 最近几轮平均每轮用时（分钟）、花费（元）。 */
-  minutesPerRound: number | null
-  costPerRound: number | null
+  /** 清完两条车道要花的钱（元）；没有待办，或有活的车道缺花费记录时为 null。 */
+  cost: number | null
   remaining: number | null
   lastRound: string | null
 }
@@ -64,6 +83,8 @@ const secondId = (cid: string) => {
   return `${fid}s${(name || '').split('_')[1]}`
 }
 
+const roundsOf = (n: number, limit: number) => (n ? Math.ceil(n / Math.max(1, limit)) : 0)
+
 export function buildAiTodo(
   lean: LeanData | null | undefined,
   usage?: AiUsageRow[] | null,
@@ -78,21 +99,46 @@ export function buildAiTodo(
   cs.forEach((c) => { const l = byForm.get(c.form) || []; l.push(c); byForm.set(c.form, l) })
 
   const human = (x: Rec) => x.user !== AI_USER
+  const alive = new Set(cs.filter((c) => ['frozen', 'proved', 'refuted'].includes(c.status)).map((c) => c.form))
 
+  // ---- 快车道：等着回复的人在等的活 ----
   // 审核：有待审命题、AI 还没审过的形式化
   const reviewAll = fs.filter((f) => human(f)
     && (byForm.get(f.id) || []).some((c) => c.status === 'pending')
     && !(byForm.get(f.id) || []).some((c) => (c.reviews || []).some((r: Rec) => r.user === AI_USER)))
   const review = reviewAll.filter((f) => tries(f.ai_review) < TRIES)
-
+  // 申诉和审核共用 review 配额，排在审核后面（todo() 的 forms + appeals）
   const appealAll = cs.filter((c) => (c.appeal || {}).status === 'open')
   const appeal = appealAll.filter((c) => tries(c.appeal) < TRIES)
 
+  // 定性：已确认、还没过自动关卡的（先证伪的先做，oldest_first）
+  const judgeAll = cs.filter((c) => confirmed(c, claims) && !c.judge && !c.checked)
+  const judge = judgeAll.filter((c) => Number(c.judge_tries || 0) < TRIES)
+    .sort((a, b) => String((a.result || {}).at || '').localeCompare(String((b.result || {}).at || '')) || String(a.id).localeCompare(String(b.id)))
+
+  // 形式化错误报告：有未处理报告、没作废的命题，报告早的先做（misformal_todo()）
+  const firstOpen = (c: Rec) => {
+    const xs = (c.reports || []).filter((r: Rec) => r.status === 'open').map((r: Rec) => Number(r.issue || 0))
+    return xs.length ? Math.min(...xs) : null
+  }
+  const misformalAll = cs.filter((c) => c.status !== 'retired' && firstOpen(c) != null)
+  const misformal = misformalAll.filter((c) => tries(c.ai_misformal) < TRIES)
+    .sort((a, b) => (firstOpen(a) as number) - (firstOpen(b) as number))
+
+  // 推荐的论文：判断能不能用 Lean 审计（screens()，先推荐的先判）
+  const screenAll = ((proposals || []) as Rec[]).filter((p) => p.status === 'pending')
+  const screen = screenAll.filter((p) => Number(p.tries || 0) < TRIES)
+
+  // ---- 慢车道：要编译 Lean 的活 ----
   // 补清点覆盖率：早期没清点的形式化（有存活命题才值得补）
-  const alive = new Set(cs.filter((c) => ['frozen', 'proved', 'refuted'].includes(c.status)).map((c) => c.form))
   const coverAll = fs.filter((f) => human(f) && !f.second_of && !f.all_skipped && alive.has(f.id)
     && !((f.coverage || {}).results))
   const cover = coverAll.filter((f) => tries(f.ai_cover) < TRIES)
+
+  // 补标主定理：清点过、还没标主定理、有活命题的形式化（main_todo()）
+  const mainAll = fs.filter((f) => human(f) && !f.second_of && alive.has(f.id)
+    && (f.coverage || {}).results && !('main' in (f.coverage || {})))
+  const main = mainAll.filter((f) => tries(f.ai_main) < TRIES)
 
   // 找反例：冻结了、还没人证明或证伪的命题
   const huntAll = cs.filter((c) => c.status === 'frozen' && !c.result && !c.attached && human(c))
@@ -103,69 +149,96 @@ export function buildAiTodo(
   const needsSecond = (c: Rec) => c.status === 'refuted' || (c.status === 'proved' && !!(forms[c.form] || {}).package)
   const secondAll = cs.filter((c) => needsSecond(c) && !(c.equiv || []).length)
   const second = secondAll.filter((c) => (forms[secondId(c.id)] ? tries(c.ai_equiv) : tries(c.ai_second)) < TRIES)
-
-  // 两版哪里不同：等价试满还没证出的，两家模型对照原文判断是哪一版读错了（differ()）
+  // 两版哪里不同：等价试满还没证出的，两家模型对照原文判断是哪一版读错了（differ()）。是第二版的后续，并进第二版这一类
   const differAll = cs.filter((c) => needsSecond(c) && !(c.equiv || []).length && !c.differ
     && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES)
   const differ = differAll.filter((c) => tries(c.ai_differ) < TRIES)
-
-  // 定性：已确认、还没过自动关卡的
-  const judgeAll = cs.filter((c) => confirmed(c, claims) && !c.judge && !c.checked)
-  const judge = judgeAll.filter((c) => Number(c.judge_tries || 0) < TRIES)
-
-  // 推荐的论文：判断能不能用 Lean 审计（screens()，先推荐的先判）
-  const screenAll = ((proposals || []) as Rec[]).filter((p) => p.status === 'pending')
-  const screen = screenAll.filter((p) => Number(p.tries || 0) < TRIES)
 
   const issueOf = (x: Rec) => Number(x.issue || (x.result || {}).issue || forms[x.form]?.issue || 0)
   const fromForm = (f: Rec): TodoItem => ({
     id: f.id, paper: String(f.paper || ''), user: String(f.user || ''), issue: issueOf(f),
     label: `${(byForm.get(f.id) || []).length} 条命题`,
   })
-  const fromClaim = (c: Rec): TodoItem => ({
+  const fromClaim = (c: Rec, tag?: string): TodoItem => ({
     id: c.id, paper: String(c.paper || ''), user: String(c.user || ''), issue: issueOf(c), label: String(c.label || ''),
+    ...(tag ? { tag } : {}),
   })
   const fromProposal = (p: Rec): TodoItem => ({
     id: String(p.id), paper: String(p.id), user: String(p.user || ''), issue: Number(p.issue || 0), label: String(p.title || ''),
   })
   const newest = (xs: TodoItem[]) => xs.sort((a, b) => b.issue - a.issue)
+  const refutedFirst = (xs: Rec[], tag?: string) => [
+    ...newest(xs.filter((c) => c.status === 'refuted').map((c) => fromClaim(c, tag))),
+    ...newest(xs.filter((c) => c.status !== 'refuted').map((c) => fromClaim(c, tag))),
+  ]
 
   const rows = (usage || []).filter((r) => r && r.at).slice().sort((a, b) => a.at.localeCompare(b.at))
   const last = rows[rows.length - 1]
   const limits = { ...LIMITS, ...(last?.limits || {}) }
-  const recent = rows.slice(-5)
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)
-  const minutes = avg(recent.filter((r) => typeof r.seconds === 'number').map((r) => (r.seconds as number) / 60))
-  const cost = avg(recent.filter((r) => typeof r.cost === 'number').map((r) => r.cost as number))
+  // 每条车道按自己最近 5 轮估；分车道之前（没有 lane）的记录只在这条车道还没有自己的记录时顶上
+  const laneRows = (k: LaneKey) => {
+    const own = rows.filter((r) => r.lane === k)
+    return (own.length ? own : rows.filter((r) => !r.lane || r.lane === 'all')).slice(-5)
+  }
   const bill = [...rows].reverse().find((r) => typeof r.used === 'number' && typeof r.total === 'number')
 
-  const stage = (key: TodoStage['key'], label: string, what: string, items: TodoItem[], all: number, limit: number, keep = false): TodoStage => ({
-    key, label, what, items: keep ? items : newest(items), gaveUp: all - items.length, limit,
-    rounds: items.length ? Math.ceil(items.length / Math.max(1, limit)) : 0,
+  const stage = (lane: LaneKey, key: TodoStage['key'], label: string, what: string, items: TodoItem[], all: number, limit: number, keep = false): TodoStage => ({
+    key, lane, label, what, items: keep ? items : newest(items), gaveUp: all - items.length, limit, rounds: roundsOf(items.length, limit),
   })
 
-  const stages: TodoStage[] = [
-    stage('review', '审核新提交', '大家交的形式化：逐条对照原文，冻结或标为有争议', review.map(fromForm), reviewAll.length, limits.review),
-    stage('appeal', '复审申诉', '提交者认为 AI 判错了，再看一次', appeal.map(fromClaim), appealAll.length, limits.review),
-    stage('cover', '补清点覆盖率', '早期的形式化，补清点论文里哪些结论没编码', cover.map(fromForm), coverAll.length, limits.cover),
-    { ...stage('hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map(fromClaim), huntAll.length - huntHolds.length, limits.hunt),
+  const reviewStage: TodoStage = {
+    ...stage('fast', 'review', '审核新提交', '大家交的形式化：逐条对照原文，冻结或标为有争议；提交者申诉的命题换一家模型再看一次',
+      [...newest(review.map(fromForm)), ...newest(appeal.map((c) => fromClaim(c, '申诉')))],
+      reviewAll.length + appealAll.length, limits.review, true),
+    ...(appealAll.length ? { sub: { label: '复审申诉', count: appeal.length } } : {}),
+  }
+  const secondItems = refutedFirst(second)
+  const differItems = refutedFirst(differ, '判两版不同')
+  const secondStage: TodoStage = {
+    ...stage('slow', 'second', '第二版与等价', '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价；等价试满没证出的，两家模型对照原文判断哪一版读错了',
+      [...secondItems, ...differItems], secondAll.length + differAll.length, limits.second, true),
+    rounds: Math.max(roundsOf(secondItems.length, limits.second), roundsOf(differItems.length, limits.differ)),
+    ...(differAll.length ? { sub: { label: '两版不同、判谁读错', count: differItems.length, limit: limits.differ } } : {}),
+  }
+
+  const fast: TodoStage[] = [
+    reviewStage,
+    stage('fast', 'judge', '定性与关卡', '两版等价已确认的问题：核对版本、Python 重算、定性', judge.map((c) => fromClaim(c)), judgeAll.length, limits.judge, true),
+    stage('fast', 'misformal', '形式化错误报告', '有人报告某条命题写错了：AI 不看报告、独立复审这一条', misformal.map((c) => fromClaim(c)), misformalAll.length, limits.misformal, true),
+    stage('fast', 'screen', '判断推荐论文', '别人推荐的论文：能不能用 Lean 审计，能的进审计池', screen.map(fromProposal), screenAll.length, limits.screen, true),
+  ]
+  const slow: TodoStage[] = [
+    stage('slow', 'cover', '补清点覆盖率', '早期的形式化，补清点论文里哪些结论没编码', cover.map(fromForm), coverAll.length, limits.cover),
+    stage('slow', 'main', '补标主定理', '清点过的形式化，补标哪条是论文的主定理（算分要用）',
+      main.map((f) => ({ ...fromForm(f), label: `${((f.coverage || {}).results || []).length} 条结论` })), mainAll.length, limits.main),
+    { ...stage('slow', 'hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map((c) => fromClaim(c)), huntAll.length - huntHolds.length, limits.hunt),
       holds: huntHolds.length },
-    stage('second', '第二版与等价', '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价', 
-      [...newest(second.filter((c) => c.status === 'refuted').map(fromClaim)), ...newest(second.filter((c) => c.status !== 'refuted').map(fromClaim))],
-      secondAll.length, limits.second, true),
-    stage('differ', '两版为何不等价', '等价试满没证出的：两家模型对照原文判断哪一版读错了；第二版错就重写，原形式化错就通知提交者',
-      [...newest(differ.filter((c) => c.status === 'refuted').map(fromClaim)), ...newest(differ.filter((c) => c.status !== 'refuted').map(fromClaim))],
-      differAll.length, limits.differ, true),
-    stage('judge', '定性与关卡', '两版等价已确认的问题：核对版本、Python 重算、定性', judge.map(fromClaim), judgeAll.length, limits.judge),
-    stage('screen', '判断推荐论文', '别人推荐的论文：能不能用 Lean 审计，能的进审计池', screen.map(fromProposal), screenAll.length, limits.screen, true),
+    secondStage,
   ]
 
+  const lane = (key: LaneKey, label: string, what: string, stages: TodoStage[]): TodoLane => {
+    const rs = laneRows(key)
+    return {
+      key, label, what, stages,
+      total: stages.reduce((a, s) => a + s.items.length, 0),
+      rounds: Math.max(0, ...stages.map((s) => s.rounds)),
+      minutesPerRound: avg(rs.filter((r) => typeof r.seconds === 'number').map((r) => (r.seconds as number) / 60)),
+      costPerRound: avg(rs.filter((r) => typeof r.cost === 'number').map((r) => r.cost as number)),
+    }
+  }
+  const lanes = [
+    lane('fast', '等着回复的', '审核、关卡、错误报告、推荐初筛，几分钟一轮', fast),
+    lane('slow', '要编译 Lean 的', '补清点、找反例、第二版，一轮一小时以上', slow),
+  ]
+  const busy = lanes.filter((l) => l.rounds > 0)
+  const cost = !busy.length || busy.some((l) => l.costPerRound == null) ? null : busy.reduce((a, l) => a + l.rounds * (l.costPerRound as number), 0)
+
   return {
-    stages,
-    total: stages.reduce((a, s) => a + s.items.length, 0),
-    rounds: Math.max(0, ...stages.map((s) => s.rounds)),
-    minutesPerRound: minutes,
-    costPerRound: cost,
+    lanes,
+    stages: [...fast, ...slow],
+    total: lanes.reduce((a, l) => a + l.total, 0),
+    cost,
     remaining: bill ? Math.max(0, (bill.total as number) - (bill.used as number)) : null,
     lastRound: last?.at || null,
   }

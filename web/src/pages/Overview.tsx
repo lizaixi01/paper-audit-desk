@@ -209,7 +209,7 @@ export default function Overview() {
         <Section
           id="desk-ai"
           title="审计台 AI 待办"
-          hint={<span>大家交上来、排着等审计台 AI 处理的活 · 点一行看是哪几件</span>}
+          hint={<span>大家交上来、排着等审计台 AI 处理的活 · 分快慢两条车道 · 点一行看是哪几件</span>}
           actions={<Link to="/results" className="link-quiet text-sm">论文 →</Link>}
         >
           <AiTodoPanel ready={!loading} />
