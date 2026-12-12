@@ -84,7 +84,7 @@ export default function BountyBoard({
               <>
                 <p className="mt-6 mb-1 text-xs tracking-wide text-dim">知名作者与里程碑论文 · 优先审计</p>
                 {spot.map((entry) => (
-                  <BountyLedgerRow key={entry.id} entry={entry} onClaim={setPicked} />
+                  <BountyLedgerRow key={entry.id} entry={entry} onClaim={setPicked} className="ledger-spot" />
                 ))}
               </>
             )}
@@ -134,9 +134,18 @@ export default function BountyBoard({
   )
 }
 
-function BountyLedgerRow({ entry, onClaim }: { entry: BountyEntry; onClaim: (task: Task) => void }) {
+function BountyLedgerRow({
+  entry,
+  onClaim,
+  className,
+}: {
+  entry: BountyEntry
+  onClaim: (task: Task) => void
+  className?: string
+}) {
   return (
     <LedgerRow
+      className={className}
       id={entry.id}
       title={entry.title}
       titleHref={arxivUrl(entry.id)}

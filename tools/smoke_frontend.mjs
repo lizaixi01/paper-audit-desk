@@ -396,8 +396,8 @@ async function goHash(hash, readyExpression, label) {
 const HISTORY_DETAILS_JS = "Array.from(document.querySelectorAll('main details')).find(d => !d.id.startsWith('paper-') && (d.querySelector(':scope > summary')?.textContent || '').includes('历史线索'))";
 const READY_HOME = "location.hash === '#/' && document.querySelectorAll('aside[aria-label=\"审计池读数\"] .readout').length === 6 && document.querySelectorAll('#directions [role=\"progressbar\"]').length === 6 && document.querySelectorAll('#confirmed article').length > 0 && !document.getElementById('lean') && !document.getElementById('bounty')";
 const READY_LEAN_PAGE = "location.hash === '#/lean' && document.querySelectorAll('#lean [aria-label=\"Lean 命题读数\"] > div').length === 4 && document.querySelectorAll('#lean details').length === 20 && !!document.querySelector('#lean [role=\"navigation\"]')";
-const READY_JOIN_SECTION = "location.hash === '#/join?section=bounty' && document.querySelectorAll('#bounty .ledger').length === 5 && !!document.getElementById('flow')";
-const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 2 && document.querySelectorAll('#flow ol > li').length === 4 && document.querySelectorAll('#bounty .ledger').length === 5 && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
+const READY_JOIN_SECTION = "location.hash === '#/join?section=bounty' && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && !!document.getElementById('flow')";
+const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 2 && document.querySelectorAll('#flow ol > li').length === 4 && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
 const READY_JOIN_BRANCH = "location.hash === '#/join?branch=seq' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && !!document.getElementById('branch-seq')";
 const READY_RECOMMEND = "location.hash === '#/recommend' && !!document.querySelector('#form input') && !!document.querySelector('#form textarea') && document.querySelectorAll('#flow ol > li').length === 3 && !!document.getElementById('recent')";
 const READY_RESULTS = "location.hash === '#/results' && document.querySelectorAll('main .ledger').length === 20 && !!document.querySelector('main [role=\"navigation\"]')";
@@ -560,7 +560,7 @@ const JOIN_STATE = `(() => {
   const isCopy = b => b.textContent.trim().startsWith('复制');
   const buttons = Array.from(document.querySelectorAll('main button')).filter(b => isCopy(b) && !b.closest('#branches'));
   const branchItems = Array.from(document.querySelectorAll('#branches > li[id^="branch-"]'));
-  const bountyRows = Array.from(document.querySelectorAll('#bounty .ledger'));
+  const bountyRows = Array.from(document.querySelectorAll('#bounty .ledger:not(.ledger-spot)'));
   const bountyClaimRows = bountyRows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt'));
   const order = Array.from(document.querySelectorAll('#branches, #flow, #bounty, #tasks-title, #ai-rules')).map(el => el.id);
   const flat = s => (s || '').replace(/\\s+/g, ' ').trim();
@@ -806,7 +806,7 @@ const CLICK_FILTER = label => `(() => {
 
 const CLICK_FIRST_RESULT = "(() => { const row = document.querySelector('main .ledger'); if (!row) return false; row.click(); return true; })()";
 
-const BOUNTY_TITLE_STATE = `(() => { const row = document.querySelector('#bounty .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
+const BOUNTY_TITLE_STATE = `(() => { const row = document.querySelector('#bounty .ledger:not(.ledger-spot)'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
 
 const RESULTS_TITLE_STATE = `(() => { const row = document.querySelector('main .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
 
@@ -844,7 +844,7 @@ const CLICK_COMMUNITY_ALL = "(() => { const btn = Array.from(document.querySelec
 const DRAWER_CLOSE_TIMEOUT = 2000;
 
 const FOCUS_AND_CLICK_FIRST_BOUNTY = `(() => {
-  const row = document.querySelectorAll('#bounty .ledger')[0];
+  const row = document.querySelectorAll('#bounty .ledger:not(.ledger-spot)')[0];
   if (!row) return null;
   const btn = Array.from(row.querySelectorAll('button')).find(b => b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt');
   if (!btn) return null;
@@ -1489,7 +1489,7 @@ async function suiteJoin() {
 
   await evaluate(CLOSE_DRAWER);
   const claimClosed = await waitFor('join 领题抽屉关闭且焦点回归', async () => {
-    const s = await evaluate("(() => ({ open: !!document.querySelector('dialog.dialog-panel[open]'), onTrigger: document.activeElement === document.querySelectorAll('#bounty .ledger')[0]?.querySelector('button[aria-haspopup=\"dialog\"]') }))()");
+    const s = await evaluate("(() => ({ open: !!document.querySelector('dialog.dialog-panel[open]'), onTrigger: document.activeElement === document.querySelectorAll('#bounty .ledger:not(.ledger-spot)')[0]?.querySelector('button[aria-haspopup=\"dialog\"]') }))()");
     return !s.open && s.onTrigger ? s : null;
   }, DRAWER_CLOSE_TIMEOUT);
   check('领题抽屉关闭后 dialog 消失且焦点回到触发按钮', claimClosed.onTrigger === true, claimClosed);
