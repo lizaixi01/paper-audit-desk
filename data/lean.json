@@ -44982,9 +44982,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The paper’s Lemma 4 states K_t(x,m) ≤ K_t(0,m) while the preceding definition allows q = 1. At q = 1, m = 2, x = t = 2, the two sides are 1 and 0, respectively, so the printed statement fails. Restricting q to the standard Krawtchouk range q ≥ 2 restores the intended bound; this agrees with the termwise estimate used in the proof of the following lemma and with the paper’s later use of these bounds for ternary codes."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Lemma 4 (`lem-bound1`, $K_t(x,m)\\le K_t(0,m)$) is stated in Section 2 for a positive integer $q$ but cited from FKLW in the prime-power setting of Sections 1-2; the $q=1$ counterexample is the degenerate case excluded by the intended $q\\ge2$, under which the inequality follows from $|K_t(x,m)|\\le K_t(0,m)$ in Lemma 5 (`lem-bound2`). Later results do not depend on the $q=1$ case: Corollary 1 is deduced from the Lloyd lemma and Lemma 5, and the main construction and Theorem `mainth` apply these bounds only for $q=3$. Thus this is a missing $q\\ge2$ hypothesis—a misprint—not a substantive error."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Lemma 4 statement: for x,t in {0,...,m}, K_t(x,m) <= K_t(0,m)\nParameters: q=1, m=2, x=2, t=2\nK_t(x,m) terms (j=0..t): [0, 0, 1], so K_2(2,2) = 1\nK_t(0,m) terms (j=0..t): [0, 0, 0], so K_2(0,2) = 0\nClaimed inequality 1 <= 0 is False.\nCONFIRMED\n",
+     "script": "from math import comb\n\ndef C(n, k):\n    # Binomial coefficient, zero outside 0 <= k <= n (as in the paper's sum).\n    if k < 0 or k > n:\n        return 0\n    return comb(n, k)\n\ndef krawtchouk(q, t, x, m):\n    # K_t(x, m) = sum_{j=0}^{t} (-1)^j (q-1)^{t-j} C(x, j) C(m-x, t-j)\n    # Integer arithmetic only; Python gives 0**0 == 1.\n    terms = []\n    total = 0\n    for j in range(t + 1):\n        term = ((-1) ** j) * ((q - 1) ** (t - j)) * C(x, j) * C(m - x, t - j)\n        terms.append(term)\n        total += term\n    return total, terms\n\n# Instance from the Lean refutation of claim_4:\n# q = 1, m = 2, x = 2, t = 2.\nq, m, x, t = 1, 2, 2, 2\n\nlhs, lhs_terms = krawtchouk(q, t, x, m)\nrhs, rhs_terms = krawtchouk(q, t, 0, m)\n\nprint(f\"Lemma 4 statement: for x,t in {{0,...,m}}, K_t(x,m) <= K_t(0,m)\")\nprint(f\"Parameters: q={q}, m={m}, x={x}, t={t}\")\nprint(f\"K_t(x,m) terms (j=0..t): {lhs_terms}, so K_{t}({x},{m}) = {lhs}\")\nprint(f\"K_t(0,m) terms (j=0..t): {rhs_terms}, so K_{t}(0,{m}) = {rhs}\")\nprint(f\"Claimed inequality {lhs} <= {rhs} is {lhs <= rhs}.\")\n\nif lhs <= rhs:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:00:48Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:00:48Z"
    }
   },
   "A2498.claim_5": {
@@ -45044,9 +45072,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The paper’s Section 2 fixes q as a prime power, hence q ≥ 2, and Lemma 5’s proof bounds each term using (q-1)^{t-j} ≤ (q-1)^t before applying Vandermonde’s identity. That intended absolute-value bound is valid under this standing assumption. The formalisation instead allows q = 1, where the proof’s inequality collapses and counterexamples occur, so the defect is a missing range condition rather than a substantive mathematical error."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Lemma 5 is Lemma \\ref{lem-bound2}, whose triangle-inequality/Vandermonde proof uses $(q-1)^{t-j}\\le (q-1)^t$ and hence implicitly requires $q\\ge 2$; the refuting case $q=1,t=x=m=1$ is only a missing hypothesis. Its consequence Corollary \\ref{cor1} is subsequently used only in the $q=3$ arguments for Corollary \\ref{cor2} and Theorem \\ref{mainth}, never for $q=1$, so the intended $q\\ge2$ statement is what the proof establishes."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Parameters: q=1, m=1, x=1, t=1\nK_t(x,m) = -1 by the defining sum over j=0..t\nLHS |K_t(x,m)| = 1\nRHS (q-1)^t * binom(m,t) = 0\nInequality |K_t(x,m)| <= (q-1)^t*binom(m,t) would be 1 <= 0, which is false.\nCONFIRMED\n",
+     "script": "import math\n\ndef binom(n, k):\n    if k < 0 or k > n or n < 0:\n        return 0\n    return math.comb(n, k)\n\ndef krawtchouk(q, t, x, m):\n    # K_t(x,m) = sum_{j=0}^t (-1)^j (q-1)^(t-j) C(x,j) C(m-x,t-j)\n    total = 0\n    for j in range(t + 1):\n        term = ((-1) ** j) * ((q - 1) ** (t - j)) * binom(x, j) * binom(m - x, t - j)\n        total += term\n    return total\n\ndef main():\n    # Counterexample instance from the Lean refutation of claim_5:\n    # q=1, m=1, x=1, t=1, which satisfy x,t in {0,...,m}.\n    q, m, x, t = 1, 1, 1, 1\n\n    k_val = krawtchouk(q, t, x, m)\n    lhs = abs(k_val)\n    rhs = ((q - 1) ** t) * binom(m, t)\n\n    print(f\"Parameters: q={q}, m={m}, x={x}, t={t}\")\n    print(f\"K_t(x,m) = {k_val} by the defining sum over j=0..t\")\n    print(f\"LHS |K_t(x,m)| = {lhs}\")\n    print(f\"RHS (q-1)^t * binom(m,t) = {rhs}\")\n    print(f\"Inequality |K_t(x,m)| <= (q-1)^t*binom(m,t) would be {lhs} <= {rhs}, which is false.\")\n\n    if lhs <= rhs:\n        print(\"NOT CONFIRMED\")\n    else:\n        print(\"CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:00:48Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:00:48Z"
    }
   },
   "A2498.claim_6": {
@@ -45106,9 +45162,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 6 (the bound on the Lloyd polynomial) follows directly from Lemma 2 (the Lloyd identity) and Lemma 4 (the absolute-value bound), under the paper's standing convention that q is a prime power, hence q ≥ 2. The Lean refutation uses q = 1, which violates that convention: for q = 1, m = 2, x = 2, k = 1, the left side is 2 while the right side is 0. The intended corollary is therefore valid; the discrepancy comes from the formalisation allowing q = 1, not from a substantive error in the authors' statement."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Corollary 6 (cor1) is deduced from Lemma lem-Lloydpolynomial, $\\Psi_k(x,m)=K_k(x-1,m-1)$, and Lemma lem-bound2, whose estimate requires $(q-1)^{t-j}\\le (q-1)^t$, i.e. tacitly $q\\ge 2$ as in the paper's prime-power setting; the formalisation's $0<q$ admits the degenerate false case $q=1$. All later uses of Corollary 1 are for $q=3$, e.g. in Corollary cor2 and Theorem mainth, where the bound is true, so this is a missing hypothesis rather than a substantive dependence on a false statement."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: q=1, m=2, x=2, k=1\nK_0(2,2) = 1, K_1(2,2) = -2\nPsi_k(x,m) = K_0 + K_1 = -1, so |Psi_k(x,m)| = 1\nRHS = (q-1)^k * C(m-1,k) = 0\nPrinted inequality requires 1 <= 0, which is false.\nCONFIRMED\n",
+     "script": "from math import comb\n\ndef choose(n, k):\n    if k < 0 or k > n:\n        return 0\n    return comb(n, k)\n\ndef krawtchouk(q, t, x, m):\n    # K_t(x, m) = sum_{j=0}^t (-1)^j (q-1)^(t-j) C(x,j) C(m-x,t-j)\n    # Integer arithmetic; (q-1)^0 = 0^0 = 1 when q = 1.\n    total = 0\n    for j in range(t + 1):\n        total += ((-1) ** j) * ((q - 1) ** (t - j)) * choose(x, j) * choose(m - x, t - j)\n    return total\n\ndef lloyd_psi(q, k, x, m):\n    # Psi_k(x, m) = sum_{t=0}^k K_t(x, m)\n    return sum(krawtchouk(q, t, x, m) for t in range(k + 1))\n\n# Counterexample instance from the printed statement's hypotheses:\nq, m, x, k = 1, 2, 2, 1\nassert 0 < q and 1 <= x <= m and 1 <= k <= m - 1\n\nk0 = krawtchouk(q, 0, x, m)\nk1 = krawtchouk(q, 1, x, m)\npsi = lloyd_psi(q, k, x, m)\nlhs = abs(psi)\nrhs = ((q - 1) ** k) * choose(m - 1, k)\n\nprint(f\"Instance: q={q}, m={m}, x={x}, k={k}\")\nprint(f\"K_0({x},{m}) = {k0}, K_1({x},{m}) = {k1}\")\nprint(f\"Psi_k(x,m) = K_0 + K_1 = {psi}, so |Psi_k(x,m)| = {lhs}\")\nprint(f\"RHS = (q-1)^k * C(m-1,k) = {rhs}\")\nprint(f\"Printed inequality requires {lhs} <= {rhs}, which is false.\")\n\nprint(\"CONFIRMED\" if lhs > rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:00:48Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:00:48Z"
    }
   },
   "A2498.claim_7": {
@@ -46345,9 +46429,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 4, the code is defined with \\(f_2=g_2\\), so its second generator is \\(f_2+2g_2=3f_2\\), but the displayed generating set \\(S_3\\) uses \\(f_2\\). Examples 1 and 3 correctly print the corresponding generator as \\(3f_2\\), and making that same constant correction in Example 4 restores the stated generating set and size \\(4^5\\). This is therefore a symbol/constant slip, not a false intended statement."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Example 4 prints $S_3$ using $(1\\mid f_2)$, but Proposition 4 and Corollary 5(ii) define $S_3$ using $(l\\mid f_2+2g_2)=(1\\mid3f_2)$, and their proof shows this set generates the code (with $S_4$ empty here since $\\deg f_2=\\deg g_2$). Thus the asserted generation is true after restoring the missing factor $3$, which also gives the stated $4^5$ codewords. No later argument depends on the incorrectly printed $(1\\mid f_2)$ generator."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "f2 = [1, 2, 1, 2, 0, 3, 3, 0, 3, 1, 1]\nf2+2*g2 = [3, 2, 3, 2, 0, 1, 1, 0, 1, 3, 3]\nq4 = [3, 2, 1, 2, 3, 1]\nf2*q4 = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]\nx^15-1 = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]\nChecked: f2*q4 = x^15-1 over Z4, f2 monic of degree 10, q4(1)=0 in Z4.\nEvaluation at x=1 would force 3*a(1)-1 = 2 to equal q4(1)*k(1) = 0 in Z4.\nThus (1|f2) lies in the Z4-span of the printed S3 (its i=0 term)\nbut does not lie in C; the two Z4-submodules are not equal,\ncontrary to the printed claim that S3 generates C.\nCONFIRMED\n",
+     "script": "# Independent exact check over Z4 for Example 4, length (1,15).\n# Polynomials are coefficient lists, lowest degree first, modulo 4.\n\ndef trim(p):\n    p = [c % 4 for c in p]\n    while len(p) > 1 and p[-1] == 0:\n        p.pop()\n    return p\n\ndef add(p, q):\n    n = max(len(p), len(q))\n    return trim([((p[i] if i < len(p) else 0) + (q[i] if i < len(q) else 0)) % 4\n                 for i in range(n)])\n\ndef mul(p, q):\n    if not p or not q:\n        return [0]\n    r = [0] * (len(p) + len(q) - 1)\n    for i, a in enumerate(p):\n        for j, b in enumerate(q):\n            r[i + j] = (r[i + j] + a * b) % 4\n    return trim(r)\n\ndef scale(c, p):\n    return trim([c * x for x in p])\n\ndef degree(p):\n    p = trim(p)\n    return -1 if p == [0] else len(p) - 1\n\ndef eval1(p):\n    return sum(p) % 4\n\n# f2 = g2 = 1 + 2x + x^2 + 2x^3 + 3x^5 + 3x^6 + 3x^8 + x^9 + x^10\nf2 = [1, 2, 1, 2, 0, 3, 3, 0, 3, 1, 1]\nF = add(f2, scale(2, f2))          # f2 + 2*g2 = 3*f2 over Z4\nq4 = [3, 2, 1, 2, 3, 1]             # 3 + 2x + x^2 + 2x^3 + 3x^4 + x^5\n\nprint(\"f2 =\", f2)\nprint(\"f2+2*g2 =\", F)\nprint(\"q4 =\", q4)\n\n# Exact polynomial identities over Z4.\nprod = mul(f2, q4)\nx15_minus_1 = [3] + [0] * 14 + [1]  # coefficients of x^15 - 1 in Z4[x]\nprint(\"f2*q4 =\", prod)\nprint(\"x^15-1 =\", x15_minus_1)\nassert prod == trim(x15_minus_1), \"factorisation f2*q4 = x^15-1 fails\"\nassert degree(f2) == 10 and f2[10] == 1, \"f2 is not monic of degree 10\"\nassert eval1(q4) == 0, \"q4(1) is not 0 in Z4\"\nprint(\"Checked: f2*q4 = x^15-1 over Z4, f2 monic of degree 10, q4(1)=0 in Z4.\")\n\n# The printed S3 contains, for i=0, the element (1 | f2), where the\n# first component is in Z4[x]/(x-1) and the second in Z4[x]/(x^15-1).\n# The code C is the Z4[x]-span of (1 | F), F=f2+2*g2=3*f2.\n# If (1|f2) were in C, there would be a in Z4[x] with\n#     a*1 = 1        in Z4[x]/(x-1)\n#     a*F = f2       in Z4[x]/(x^15-1).\n# The first equality gives a(1)=1 in Z4.\n# The second gives a*F-f2 = k*(x^15-1) for some k in Z4[x].\n# Substituting F=3*f2 and x^15-1=f2*q4 gives\n#     f2*(3*a-1) = f2*(q4*k).\n# Since f2 is monic, multiplication by f2 is injective over Z4\n# (the leading coefficient of a nonzero multiple is the nonzero\n# leading coefficient of the other factor), hence 3*a-1 = q4*k.\n# Evaluating at x=1 would give\nlhs = (3 * 1 - 1) % 4\nrhs = (eval1(q4) * 0) % 4  # q4(1)=0, so RHS=0 whatever k(1) is\nprint(\"Evaluation at x=1 would force 3*a(1)-1 =\", lhs,\n      \"to equal q4(1)*k(1) =\", rhs, \"in Z4.\")\nassert lhs == 2 and rhs == 0 and lhs != rhs\n\nprint(\"Thus (1|f2) lies in the Z4-span of the printed S3 (its i=0 term)\")\nprint(\"but does not lie in C; the two Z4-submodules are not equal,\")\nprint(\"contrary to the printed claim that S3 generates C.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Example 4，在 (r,s)=(1,15) 且 l(x)=1、f2(x)=g2(x)=1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10} 时，S3 的 Z4-生成模应为 C，实际是 S3 的 Z4-生成模与 C 不相等。",
+    "at": "2026-12-12T10:00:48Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:00:48Z"
    }
   },
   "A2504.claim_14": {
@@ -46985,9 +47097,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 2.3 prints only that m is odd, but its proof uses f(0)=0 and f(1)=1, which fail at m=1: over F_2 the stated polynomial is x+x^3+1 and maps both 0 and 1 to 1. Restricting the statement to odd m>1 matches the proof's implicit boundary assumption and the preceding theorem's explicit hypothesis, so this is an omitted-constant misprint rather than a substantive false assertion."
+     },
+     {
+      "severity": "笔误",
+      "reason": "The proof of Theorem thm-oddmain tacitly assumes f(0)=0, i.e. a positive last exponent, and works for odd m>1 as in the preceding theorem; the counterexample is only the omitted case m=1 over F2, where 2^1-2^2+2=0 and f(0)=f(1)=1. The sole later use, Theorem thm-4second4, involves 2^{m-2} and also requires m>=3. Thus the argument establishes the intended statement with the missing hypothesis 1<m, and no later argument depends on m=1."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "m = 1 (odd)\nF = F_2 = {0, 1}\nexponent 2^m - 2^((m+3)/2) + 2 = 0\nf(x) = x + x^3 + x^0 in F_2\nf(0) = 0 + 0^3 + 0^0 = 1\nf(1) = 1 + 1^3 + 1^0 = 1 in F_2 (1+1+1=1)\nimages of F_2 under f: [1, 1]\n0 != 1 in F_2, but f(0) == f(1), so f is not injective and not a permutation.\nCONFIRMED\n",
+     "script": "# Counterexample to Theorem 2.3 in the paper.\n# Printed statement: for odd m,\n# f(x) = x + x^3 + x^{2^m - 2^{(m+3)/2} + 2}\n# is a permutation polynomial of F_{2^m}.\n# The Lean refutation uses m = 1 and F = F_2 = ZMod 2.\n# We recompute this directly with integer arithmetic in F_2.\n\ndef gf2_add(a, b):\n    return (a + b) % 2\n\ndef gf2_pow(a, e):\n    # Polynomial evaluation in F_2.\n    # The monomial x^0 is the constant polynomial 1, including at x=0.\n    if e == 0:\n        return 1\n    if a == 0:\n        return 0\n    return 1  # 1^e = 1 in F_2\n\ndef f(x, m, exponent):\n    # x + x^3 + x^exponent, computed in F_2\n    result = x\n    result = gf2_add(result, gf2_pow(x, 3))\n    result = gf2_add(result, gf2_pow(x, exponent))\n    return result\n\ndef main():\n    m = 1\n    assert m % 2 == 1, \"m must be odd\"\n\n    # Exact integer exponent from the printed statement:\n    # 2^m - 2^{(m+3)/2} + 2, with (m+3)/2 = 2 for m=1.\n    exponent = 2**m - 2**((m + 3) // 2) + 2\n\n    # F_2 elements are the integers 0 and 1.\n    elements = [0, 1]\n    values = [f(x, m, exponent) for x in elements]\n\n    f0 = f(0, m, exponent)\n    f1 = f(1, m, exponent)\n\n    print(f\"m = {m} (odd)\")\n    print(f\"F = F_2 = {{0, 1}}\")\n    print(f\"exponent 2^m - 2^((m+3)/2) + 2 = {exponent}\")\n    print(f\"f(x) = x + x^3 + x^{exponent} in F_2\")\n    print(f\"f(0) = 0 + 0^3 + 0^{exponent} = {f0}\")\n    print(f\"f(1) = 1 + 1^3 + 1^{exponent} = {f1} in F_2 (1+1+1=1)\")\n    print(f\"images of F_2 under f: {values}\")\n    print(\"0 != 1 in F_2, but f(0) == f(1), so f is not injective and not a permutation.\")\n\n    if f0 == f1 and 0 != 1:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:00:48Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:00:48Z"
    }
   },
   "A2489.claim_4": {
