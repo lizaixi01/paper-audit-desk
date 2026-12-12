@@ -20923,12 +20923,40 @@
    "ai_hunt": {
     "tries": 1
    },
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_misformal": {
     "tries": 1
    },
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 4, Lemma 4.1, equation (4.4) states F(a+1,b,0,t)=Σ_{i=0}^t F(a,b,-i,t) without a nondegeneracy restriction. The proof via bounded solutions to (4.3) supports the identity when b≥1, which is the regime used in the paper's applications; the failure at a=b=0 is the empty-variable boundary case, where the formula gives F(0,0,0,t)=0 although there is one empty solution. Thus a missing positivity condition on b (or equivalent domain restriction) explains the discrepancy, rather than a substantive false identity in the intended setting."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Lemma 4.1's proof of (4.4) via the counting interpretation (fc) is valid: conditioning $x_{a+b+1}=i$ in $x_1+\\cdots+x_{a+b+1}=bt$ gives the sum $\\sum_i F(a,b,-i,t)$. The Lean counterexample uses only the degenerate case $a=b=t=0$, where the binomial convention in (Fabct) makes $F(0,0,0,0)={-1\\choose -1}=0$ instead of the intended empty-sum count $1$, a missing-case/convention error. Later uses, e.g. Corollary 4.x and Theorem 4.2 for positive $a,b$, and blocks in Theorem 1 have $a+b>0$ (indeed $r_{2j}>0$), so they do not depend on the false degenerate instance."
+     }
+    ],
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: a=0, b=0, t=0\nLHS F(a+1,b,0,t) = F(1,0,0,0) = 1\nRHS sum_i F(a,b,-i,t) terms = [0], sum = 0\nThe printed formula gives 1 on the left but 0 on the right:\nfor F(0,0,0,0) the second binomial is {-1 choose -1}=0 since k<0.\nCONFIRMED\n",
+     "script": "from math import comb\n\ndef binom_paper(n, k):\n    # Paper (Fabct): {0 choose 0}=1, and {n choose k}=0 if k<0 or n<k.\n    if k < 0 or n < k:\n        return 0\n    return comb(n, k)  # here n >= k >= 0\n\ndef F(a, b, c, t):\n    # F(a,b,c,t) = sum_{j=0}^{a+b} (-1)^j {a+b choose j}\n    #              {(t+1)(b-j)+a+c-1 choose a+b-1}\n    total = 0\n    for j in range(a + b + 1):\n        term = ((-1) ** j) * binom_paper(a + b, j) * binom_paper(\n            (t + 1) * (b - j) + a + c - 1, a + b - 1\n        )\n        total += term\n    return total\n\na, b, t = 0, 0, 0\nlhs = F(a + 1, b, 0, t)\nrhs_terms = [F(a, b, -i, t) for i in range(t + 1)]\nrhs = sum(rhs_terms)\n\nprint(f\"Instance: a={a}, b={b}, t={t}\")\nprint(f\"LHS F(a+1,b,0,t) = F({a+1},{b},0,{t}) = {lhs}\")\nprint(f\"RHS sum_i F(a,b,-i,t) terms = {rhs_terms}, sum = {rhs}\")\nprint(\"The printed formula gives 1 on the left but 0 on the right:\")\nprint(\"for F(0,0,0,0) the second binomial is {-1 choose -1}=0 since k<0.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T09:37:57Z",
+    "passed": true,
+    "publish_at": "2026-12-12T09:37:57Z"
    }
   },
   "A1680.claim_2": {
@@ -22080,9 +22108,37 @@
    "ai_hunt": {
     "tries": 1
    },
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 4, the generating function (Cac3) gives \\(E_0^{\\ast(-k)}(1)=((1+1)/2)^k=1\\) for every \\(k\\geq0\\), consistent with the preceding explicit formulas for \\(E_n^{\\ast(-k)}\\). The printed \\(n=0\\) row on p. 14 instead alternates 1 and 0; at \\(k=1\\), the faithful formalisation yields 2 rather than 0. This is an isolated table-entry slip, not a false intended claim, since the paper’s definitions and subsequent computations support the constant row of ones."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In Section 4 the paper defines $E_n^{*(-k)}$ by $((\\lambda e^t+\\lambda^{-1}e^{-t})/2)^k$, derives Corollary (Eul.3d) from (St2a), and immediately before the table gives $E_n^{*(-1)}=((-1)^n+1)/2$; with $0^0=1$ stated in Section 2, these give $E_0^{*(-k)}=1$ for all $k$, not $0$ in the odd columns of the $n=0$ row. The table is only presented as numerical values computed from those formulas, and no later theorem or proof uses the erroneous $E_0^{*(-k)}=0$ entries. Thus the authors' argument establishes the true statement and the entries are isolated computational/typographical slips."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper definition (Sec.4, eq. Cac3, lambda=1): E_n star (-k) = 2^{-k} sum_j binom(k,j)*(2j-k)^n\nInstance: n=0, k=1 (order -1)\nTerms (j, binom(k,j), (2j-k)^n): [(0, 1, 1), (1, 1, 1)]\nNumerator sum = 2, denominator = 2^k = 2\nPrinted table value for E_0 of order -1 = 0\nComputed from definition for E_0 of order -1 = 1\nWhole computed n=0 row k=0..9: ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1']\nThe values differ at k=1: printed 0, computed 1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb\n\n# Printed n=0 row, for orders 0,-1,...,-9 (i.e. k=0,...,9):\nclaimed = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]\n\n# Paper, Section 4, eq. (Cac3), with lambda=1:\n#   ((e^t + e^{-t})/2)^k = sum_n E_n^{*(-k)} t^n/n!\n# Expanding, E_n^{*(-k)} = 2^{-k} * sum_{j=0}^k binom(k,j)*(2j-k)^n.\n# The paper's convention 0^0=1 is used (Python's 0**0=1 agrees).\ndef actual_E(n, k):\n    total = sum(comb(k, j) * (2 * j - k) ** n for j in range(k + 1))\n    return Fraction(total, 2 ** k)\n\nn = 0\nk = 1  # order -1, the first mismatching entry\nterms = [(j, comb(k, j), (2 * j - k) ** n) for j in range(k + 1)]\ncomputed = actual_E(n, k)\nprinted = Fraction(claimed[k])\n\nprint(\"Paper definition (Sec.4, eq. Cac3, lambda=1): \"\n      \"E_n star (-k) = 2^{-k} sum_j binom(k,j)*(2j-k)^n\")\nprint(\"Instance: n=\" + str(n) + \", k=\" + str(k) + \" (order \" + str(-k) + \")\")\nprint(\"Terms (j, binom(k,j), (2j-k)^n): \" + str(terms))\nprint(\"Numerator sum = \" + str(sum(c * v for _, c, v in terms))\n      + \", denominator = 2^k = \" + str(2 ** k))\nprint(\"Printed table value for E_0 of order -1 = \" + str(printed))\nprint(\"Computed from definition for E_0 of order -1 = \" + str(computed))\nprint(\"Whole computed n=0 row k=0..9: \"\n      + str([str(actual_E(0, kk)) for kk in range(10)]))\nprint(\"The values differ at k=1: printed 0, computed 1.\")\nprint(\"CONFIRMED\" if computed != printed else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T09:37:57Z",
+    "passed": true,
+    "publish_at": "2026-12-12T09:37:57Z"
    }
   },
   "A1701.claim_1": {
@@ -22748,13 +22804,41 @@
    "ai_hunt": {
     "tries": 1
    },
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
     "tries": 3,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 1.2, equation (1.12), omits the constant term 1 on its right-hand side. For k=1, the paper’s definition gives a_{1,0}=1, so the printed identity reduces to 1/(1-e^{-t})=1/(1-e^{-t})-1, explaining the Lean refutation. The corollary is obtained by substitution from equation (1.3), whose right-hand side explicitly contains 1+∑, and the later equation (1.14) retains this constant, confirming that the intended statement is true with the missing 1 restored."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Substituting 1/(e^t-1)=1/(1-e^{-t})-1 into Theorem 1.1 leaves all terms with i>=2 unchanged, while the i=1, zeroth-derivative term contributes -b_{k,0}; thus the argument gives -b_{k,0}+sum_{i=1}^k b_{k,i-1}(1/(1-e^{-t}))^{(i-1)}, not the printed +1. The authors obtain +1 only by invoking their claimed b_{k,0}=-1 from the proof of Theorem 1.1, so (1.12) is a constant/sign misprint for -b_{k,0}."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: k=1, t=log(2), so e^t=2 and e^(-t)=1/2 exactly.\nM_1(1,1) = [[Fraction(1, 1)]], determinant = 1\na_{1,0} = (-1)^(1^2+1)*det = 1\nb_{1,0} = (-1)^(1-1)*a_{1,0} = 1\n(1/(1-e^(-t)))^(0) at t=log(2) = 2\nLHS 1/(e^t-1)^1 = 1\nRHS 1 + b_{1,0}*2 = 3\n1 != 3, so the printed identity fails here.\nCONFIRMED\n",
+     "script": "import math\nfrom fractions import Fraction\n\n\ndef binom(n, k):\n    if k < 0 or k > n:\n        return 0\n    return math.comb(n, k)\n\n\ndef stirling_second(n, k):\n    \"\"\"S(n,k) by the paper's formula:\n    S(n,k) = 1/k! * sum_{l=0}^k (-1)^(k-l) C(k,l) l^n.\n    \"\"\"\n    if k < 0 or n < 0:\n        return Fraction(0)\n    total = Fraction(0)\n    for ell in range(k + 1):\n        total += Fraction((-1) ** (k - ell) * binom(k, ell) * (ell ** n))\n    return total / Fraction(math.factorial(k))\n\n\ndef determinant(matrix):\n    \"\"\"Exact determinant of a square Fraction matrix by Gaussian elimination.\"\"\"\n    n = len(matrix)\n    if n == 0:\n        return Fraction(1)\n    a = [row[:] for row in matrix]\n    det = Fraction(1)\n    sign = 1\n    for col in range(n):\n        pivot = None\n        for row in range(col, n):\n            if a[row][col] != 0:\n                pivot = row\n                break\n        if pivot is None:\n            return Fraction(0)\n        if pivot != col:\n            a[col], a[pivot] = a[pivot], a[col]\n            sign = -sign\n        piv = a[col][col]\n        det *= piv\n        for row in range(col + 1, n):\n            if a[row][col] == 0:\n                continue\n            factor = a[row][col] / piv\n            for c in range(col, n):\n                a[row][c] -= factor * a[col][c]\n    return det * sign\n\n\ndef paper_a(k, i):\n    \"\"\"a_{k,i-1} = (-1)^(i^2+1) * |M_{k-i+1}(k,i)| from the paper.\"\"\"\n    j = k - i + 1  # size of M_j(k,i)\n    matrix = []\n    for r in range(j):\n        row_index = i + r\n        row = []\n        for c in range(j):\n            if c == 0:\n                # (1/(i+r-1)!) * C(k, i+r)\n                entry = Fraction(binom(k, row_index), math.factorial(row_index - 1))\n            else:\n                # S(i+c, i+r)\n                entry = stirling_second(i + c, row_index)\n            row.append(entry)\n        matrix.append(row)\n    return Fraction((-1) ** (i * i + 1)) * determinant(matrix), matrix\n\n\ndef paper_b(k, i):\n    \"\"\"b_{k,i-1} = (-1)^(i-1) * a_{k,i-1} from the paper.\"\"\"\n    a, matrix = paper_a(k, i)\n    b = Fraction((-1) ** (i - 1)) * a\n    return b, a, matrix\n\n\ndef main():\n    # Counterexample instance: k=1, t=log(2), hence e^t=2 and e^-t=1/2 exactly.\n    k = 1\n    exp_t = Fraction(2, 1)\n    exp_neg_t = Fraction(1, 2)\n\n    # Only i=1 occurs. Compute a_{1,0} and b_{1,0} from the paper's definitions.\n    b, a, matrix = paper_b(k, 1)\n    det = determinant(matrix)\n\n    print(\"Counterexample: k=1, t=log(2), so e^t=2 and e^(-t)=1/2 exactly.\")\n    print(f\"M_1(1,1) = {matrix}, determinant = {det}\")\n    print(f\"a_{{1,0}} = (-1)^(1^2+1)*det = {a}\")\n    print(f\"b_{{1,0}} = (-1)^(1-1)*a_{{1,0}} = {b}\")\n\n    # Left side of (1.12): 1/(e^t-1)^k\n    lhs = Fraction(1, 1) / ((exp_t - 1) ** k)\n\n    # The only derivative on the right is the 0th derivative:\n    # (1/(1-e^(-t)))^(0) = 1/(1-e^(-t)) = 1/(1-1/2) = 2.\n    deriv0 = Fraction(1, 1) / (1 - exp_neg_t)\n\n    # Right side of (1.12): 1 + sum_{i=1}^k b_{k,i-1} * (1/(1-e^(-t)))^(i-1)\n    rhs = Fraction(1) + b * deriv0\n\n    print(f\"(1/(1-e^(-t)))^(0) at t=log(2) = {deriv0}\")\n    print(f\"LHS 1/(e^t-1)^1 = {lhs}\")\n    print(f\"RHS 1 + b_{{1,0}}*2 = {rhs}\")\n    print(f\"{lhs} != {rhs}, so the printed identity fails here.\")\n\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T09:37:57Z",
+    "passed": true,
+    "publish_at": "2026-12-12T09:37:57Z"
    }
   },
   "A1727.claim_1": {
@@ -44031,13 +44115,41 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Example 3.1, the displayed factorization has twelve distinct squared irreducible quintic factors together with \\((x-1)^2\\), so it gives \\(12\\cdot5+1=61\\) distinct solutions in \\(\\mathbb F_{3^5}\\), not 122. The printed 122 is the polynomial’s degree, apparently counting roots with multiplicity rather than distinct solutions. Since 61 is still greater than one, the intended conclusion via Lemma 3.5’s condition \\(Q_2\\)—that \\(\\mathcal C_{(1,122)}\\) is not optimal—remains valid."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In Example 3.1 the displayed Magma factorization is a product of squared factors, so by Lemma l11 it gives 122 roots counting multiplicity but only 61 distinct roots in F_{3^5} (1 from x-1 and 5 from each of the 12 quintics), not 122 distinct roots as printed. The paper uses Example 3.1 only via Lemma l13 Q2 to conclude C_{(1,e)} is not optimal, which requires only more than the unique solution x=1, not the exact count 122, and no later result uses that exact count. Hence this is a multiplicity-vs-distinct miscount, while the counterexample conclusion supported by the factorization remains intact."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "m=5, h=4, e=(3^4-1)/2+3^4+1=122\nconstructed F_(3^5)=F_3[x]/(modulus), modulus coefficients (low-to-high)=[1, 2, 0, 0, 0, 1]\nenumerated all 243 elements of F_(3^5)\ncomputed number of distinct solutions of (x+1)^122+x^122+1=0: 61\nprinted statement claims: 122 solutions\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Independent exact check of Example 3.1 (m=5, e=122) over F_{3^5}.\"\"\"\n\nfrom itertools import product\n\nMOD3 = 3\nINV = {1: 1, 2: 2}  # inverses modulo 3\n\n\ndef trim(p):\n    p = list(p)\n    while len(p) > 1 and p[-1] % 3 == 0:\n        p.pop()\n    return [c % 3 for c in p]\n\n\ndef poly_deg(p):\n    p = trim(p)\n    return -1 if p == [0] else len(p) - 1\n\n\ndef poly_remainder(a, b):\n    \"\"\"Remainder of a modulo b over F_3; coefficients low-to-high.\"\"\"\n    a = trim(a)\n    b = trim(b)\n    db = poly_deg(b)\n    while a != [0] and poly_deg(a) >= db:\n        shift = poly_deg(a) - db\n        coeff = a[-1] * INV[b[-1]] % 3\n        if len(a) < shift + len(b):\n            a += [0] * (shift + len(b) - len(a))\n        for i in range(len(b)):\n            a[shift + i] = (a[shift + i] - coeff * b[i]) % 3\n        a = trim(a)\n    return a\n\n\ndef find_irreducible_degree5():\n    # A degree-5 polynomial is reducible iff it has a monic factor\n    # of degree 1 or 2.\n    divisors = []\n    for a in range(3):\n        divisors.append([a, 1])                    # x + a\n    for a, b in product(range(3), repeat=2):\n        divisors.append([b, a, 1])                 # x^2 + a*x + b\n\n    for code in range(3 ** 5):\n        coeffs = [(code // 3 ** i) % 3 for i in range(5)] + [1]\n        if all(poly_remainder(coeffs, d) != [0] for d in divisors):\n            return tuple(coeffs)\n    raise AssertionError(\"no irreducible degree-5 polynomial found\")\n\n\nMODULUS = find_irreducible_degree5()  # monic, degree 5, over F_3\nZERO = (0, 0, 0, 0, 0)\nONE = (1, 0, 0, 0, 0)\n\n\ndef elem_add(a, b):\n    return tuple((x + y) % 3 for x, y in zip(a, b))\n\n\ndef elem_mul(a, b):\n    conv = [0] * 9\n    for i, x in enumerate(a):\n        for j, y in enumerate(b):\n            conv[i + j] = (conv[i + j] + x * y) % 3\n    # Reduce modulo MODULUS (monic degree 5).\n    for k in range(8, 4, -1):\n        coeff = conv[k]\n        if coeff:\n            for j in range(6):\n                conv[k - 5 + j] = (conv[k - 5 + j] - coeff * MODULUS[j]) % 3\n    return tuple(conv[:5])\n\n\ndef elem_pow(a, e):\n    result = ONE\n    base = a\n    while e:\n        if e & 1:\n            result = elem_mul(result, base)\n        base = elem_mul(base, base)\n        e >>= 1\n    return result\n\n\ndef decode(n):\n    return tuple((n // 3 ** i) % 3 for i in range(5))\n\n\ndef main():\n    m = 5\n    h = m - 1\n    assert (3 ** (m - 1) - 1) % 2 == 0\n    e = (3 ** (m - 1) - 1) // 2 + 3 ** h + 1\n\n    print(f\"m={m}, h={h}, e=(3^{m-1}-1)/2+3^{h}+1={e}\")\n    print(f\"constructed F_(3^5)=F_3[x]/(modulus), modulus coefficients \"\n          f\"(low-to-high)={list(MODULUS)}\")\n\n    # Basic exact sanity check: every nonzero element satisfies a^242=1.\n    for n in range(1, 243):\n        a = decode(n)\n        assert elem_pow(a, 242) == ONE\n\n    solutions = []\n    for n in range(243):\n        x = decode(n)\n        x_plus_1 = elem_add(x, ONE)\n        value = elem_add(elem_add(elem_pow(x_plus_1, e), elem_pow(x, e)), ONE)\n        if value == ZERO:\n            solutions.append(n)\n\n    claimed = e  # the printed statement claims 122 solutions\n    print(f\"enumerated all 243 elements of F_(3^5)\")\n    print(f\"computed number of distinct solutions of \"\n          f\"(x+1)^{e}+x^{e}+1=0: {len(solutions)}\")\n    print(f\"printed statement claims: {claimed} solutions\")\n\n    if len(solutions) != claimed:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T09:37:57Z",
+    "passed": true,
+    "publish_at": "2026-12-12T09:37:57Z"
    }
   },
   "A2495.claim_7": {
