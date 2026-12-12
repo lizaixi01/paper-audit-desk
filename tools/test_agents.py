@@ -54,7 +54,9 @@ class CatalogTests(unittest.TestCase):
         n = lambda m: agents.normalize(dict(model=m))
         self.assertEqual(n('claude-opus-6')['model'], agents.UNKNOWN)          # 编的：记为未报，原文留着
         self.assertEqual(n('claude-opus-6')['model_claimed'], 'claude-opus-6')
-        self.assertEqual(n('Gemini 4')['model'], 'gemini-4-neon')              # Gemini 4 的泛称归到 Neon
+        self.assertEqual(n('Gemini 4')['model'], agents.UNKNOWN)               # Gemini 4 有好几个型号：只写系列名不算
+        self.assertEqual(n('gemini 4 carbon high')['model'], 'gemini-4-carbon')  # 各型号分开记
+        self.assertEqual(n('gemini-neon')['model'], 'gemini-4-neon')
         self.assertEqual(n('gpt-6.3-astra:batch')['model'], 'gpt-6.3-astra')
         self.assertEqual(n('GPT-6.2 Sol xhigh')['model'], 'gpt-6.2-sol')
         self.assertEqual(n('openrouter/deepseek/deepseek-v4.1-flash')['model'], 'deepseek-v4.1-flash')
