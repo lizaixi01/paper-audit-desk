@@ -17533,7 +17533,19 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Problem 1",
+     "Theorem 1"
+    ],
+    "missing": [],
+    "main": "Theorem 1",
+    "at": "2026-12-12T11:46:48Z"
+   }
   }
  },
  "claims": {
@@ -57298,11 +57310,33 @@
    "label": "PDF p. 1, Problem 1, Borsuk, closed sets in ambient space, Problem 1",
    "original": "Is it true that every set of diameter one in $R^d$ \ncan be partitioned into $d+1$ closed sets of diameter \nsmaller than \none? ",
    "plain": "任意正维欧氏空间中每个单位直径集合都能恰分成至多d+1个直径小于1的环境闭集。这里的闭性取环境空间的闭性。有限个闭片的并是闭集，半径 1/2 的开球给出反例。下文定义 f(d) 时没有这条闭性要求。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper asks: \"Is it true that every set of diameter one in R^d can be partitioned into d+1 closed sets of diameter smaller than one?\" The Lean states precisely this affirmative proposition, including closedness in the ambient space and the strict diameter bound; its subsequent refutation does not change the fidelity of the translation.",
+     "readback": "For every positive dimension d and every subset S of Euclidean d-space with diameter exactly 1, there is a partition of S into d+1 pairwise disjoint closed subsets, each having diameter strictly smaller than 1.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -57316,7 +57350,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z",
+   "severity": "实质性"
   },
   "A2546.claim_2": {
    "id": "A2546.claim_2",
@@ -57326,11 +57362,33 @@
    "label": "PDF p. 1, Conjecture 1, Larman, t common elements, Conjecture 1",
    "original": "Let $K$ be a family of $k$-subsets of $\\{1,2,...,n\\}$ such \nthat every \ntwo\nmembers of $K$ have $t$ elements in common. Then $K$ can be \npartitioned\ninto $n$ parts so that in each part every two members  \nhave $(t+1)$ \nelements\nin common.",
    "plain": "按原印恰好t个公共元素读，给定任意n元底集上的k元子集族，若不同成员交恰为t则能用n色使同色不同成员交恰为t+1。按原印 have t elements in common 取恰好 t，分片允许空片。若 t<k，实关联向量的 Gram 矩阵给出线性无关，故可单射着色。若 t≥k，族至多一元。第3页开放性评论提示另一种至少 t 读法，本证明不涵盖该读法。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper requires that \"every two members of K have t elements in common\" and concludes that K can be partitioned \"into n parts\" so that each part has pairwise intersections of size t+1. The coloring formulation is equivalent to that partition statement, and range n is only the zero-based reindexing of the printed ground set {1,...,n}.",
+     "readback": "For all positive n and all natural k and t, every finite family of k-subsets of an n-element ground set whose distinct members intersect in exactly t elements admits an n-coloring in which distinct members of the same color intersect in exactly t+1 elements.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -57344,7 +57402,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_3": {
    "id": "A2546.claim_3",
@@ -57354,12 +57413,22 @@
    "label": "PDF p. 2, Theorem 1, asymptotic f, Theorem 1",
    "original": "For large enough $d$,\n$f(d) \\ge (1.2)^{\\sqrt d}$\nby constructing an appropriate family of sets.",
    "plain": "所有充分大的维度，任意能分割所有单位直径集合的片数至少为1.2的根号d次方。 对所有可用片数给下界等价于给最小值下界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "Theorem 1 says: \"For large enough d, f(d) >= (1.2)^{sqrt d}.\" The Lean expresses this through Enough d q, which is exactly the defining partition property for f(d), and uses a uniform eventual lower bound in d.",
+     "readback": "There exists a natural N such that for every dimension d at least N and every q, if every diameter-1 subset of Euclidean d-space can be partitioned into q sets of diameter less than 1, then q is at least 1.2 raised to the square root of d.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "已证构造维数上的分组与增长界。尚未把割向量嵌入指定欧氏超平面，并用素数分布推广至全部大维数。这些构造未给出反例。"
+   "open": "已证构造维数上的分组与增长界。尚未把割向量嵌入指定欧氏超平面，并用素数分布推广至全部大维数。这些构造未给出反例。",
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_4": {
    "id": "A2546.claim_4",
@@ -57369,11 +57438,33 @@
    "label": "PDF p. 2, Theorem 2, Frankl and Wilson, cited, Theorem 2",
    "original": "Let $k$ be a prime power and  $n=4k$. Let $K$ be a family\nof $n/2$-subsets of $\\{1,2,...,n\\}$, so that no two\nsets in the family have intersection of size $n/4$. Then \n$$\n|K| \\le 2 \\cdot {{n-1} \\choose {n/4-1}}. $$",
    "plain": "k为素数幂且n=4k时，若n元底集上的半尺寸集族两两不交于n/4个元素，则族大小至多二倍所示二项式。对所有素数幂 k，按是否含末点拆分。未含末点的一半取补后交数不变。对其余点的 k−1 子集作关联向量，Lucas 同余使模素数的 Gram 矩阵为单位阵。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "This matches the quoted Frankl-Wilson theorem: k is a prime power, n=4k, the members have size n/2, no two distinct members intersect in n/4 elements, and the upper bound is exactly 2 binomial(n-1,n/4-1).",
+     "readback": "For every prime power k, with n=4k, every finite family of n/2-subsets of an n-element ground set avoiding intersection size n/4 between distinct members has cardinality at most 2 times binomial(n-1,n/4-1).",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -57387,7 +57478,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_5": {
    "id": "A2546.claim_5",
@@ -57397,12 +57489,22 @@
    "label": "PDF p. 2, Theorem 3, Frankl and Rödl, cited, Theorem 3",
    "original": "Let $n$ be a positive integer divisible by four.\nLet $K$ be a family of $n/2$-subsets of $\\{1,2,...,n\\}$ \nsuch that no \ntwo \nsets in the family have intersection of size $n/4$. \nThen $|K|\\le (1.99)^{n}$.",
    "plain": "每个正四倍数n的上述禁交族大小不超过1.99的n次幂。 Frankl与Rödl引文，按印版不补充分大。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper's quoted Frankl-Rödl theorem states precisely these hypotheses and concludes \"|K| <= (1.99)^n.\" The Lean uses a finite family, which is exhaustive because the ground set is finite.",
+     "readback": "For every positive n divisible by 4, every finite family of n/2-subsets of an n-element ground set with no distinct pair intersecting in n/4 elements has cardinality at most 1.99 raised to n.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "已处理 n/4 为素数幂的禁交界，仍缺所有正四倍数 n 的 Frankl–Rödl 指数估计，小规模交集构造未给出反例。"
+   "open": "已处理 n/4 为素数幂的禁交界，仍缺所有正四倍数 n 的 Frankl–Rödl 指数估计，小规模交集构造未给出反例。",
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_6": {
    "id": "A2546.claim_6",
@@ -57412,11 +57514,33 @@
    "label": "PDF p. 1, Introduction, regular simplex, lower bound, Introduction, regular simplex",
    "original": "The vertices of the regular simplex in $R^d$ show that \n$f(d)\\ge d+1$.",
    "plain": "每个正维度的Borsuk分割数至少是维数加一。 在实欧氏空间构造d+1个两两单位距离的顶点。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper says: \"The vertices of the regular simplex in R^d show that f(d) >= d+1.\" The Lean gives the equivalent lower bound on every q satisfying the defining partition property of f(d), for all positive d.",
+     "readback": "In every positive dimension d, any q for which all diameter-1 subsets of Euclidean d-space admit a partition into q sets of diameter less than 1 must satisfy d+1 at most q.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -57430,7 +57554,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_7": {
    "id": "A2546.claim_7",
@@ -57440,12 +57565,22 @@
    "label": "PDF p. 2, Introduction, unit distance coloring, lower bound for g, Introduction, unit distance coloring",
    "original": "This settled, in particular, a (much weaker) conjecture of\nLarman and Rogers \\cite {LR} and implies that, if $g(d)$ \nis the smallest number so that $R^d$ can be colored \nby $g(d)$ colors such that no two points of the same color \nare \ndistance one apart, then $g(d)\\ge (1.2)^d$.",
    "plain": "每个正维数欧氏空间的合法单位距离染色都需至少1.2的d次幂种颜色。 用所有可行颜色数代替其最小值，距离恰为一。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper defines g(d) as the least number of colors such that \"no two points of the same color are distance one apart\" and states \"g(d) >= (1.2)^d.\" The Lean's coloring hypothesis and lower bound are exactly that statement.",
+     "readback": "For every positive dimension d and every coloring of Euclidean d-space with q colors that assigns different colors to points at distance exactly 1, q is at least 1.2 raised to d.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "单纯形只能直接给 d+1 色下界。仍缺将禁交构造变成全维单位距离图并得到所示指数的推导。"
+   "open": "单纯形只能直接给 d+1 色下界。仍缺将禁交构造变成全维单位距离图并得到所示指数的推导。",
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_8": {
    "id": "A2546.claim_8",
@@ -57455,11 +57590,33 @@
    "label": "PDF p. 2, The construction, size of cuts, ground set and family, The construction, size of cuts",
    "original": "Let $V=\\{1,2,...,m\\}$, and $m=4k$, and $k$ is a prime power.\nLet $W$ be the set of pairs \nof elements in $V$. For every partition $P=\\{A,B\\}$ of $V$  \nlet $S(A,B)$ be the sets of all \npairs which contain one element from $A$ and one element \nfrom $B$.  \nLet $K$ be the family of all \nsets of pairs which correspond to partitions of \n$V$ into two {\\it equal} parts, i.e., \n$K=\\{S(A,B):|A|=2k\\}$. \nThus, $K$ is a family of ($m^2/4$)-subsets of an \n$m(m-1)/2$-set.",
    "plain": "每个均分诱导的割集均为全部无序对的子集，有m²/4条边，底集有m(m−1)/2个元素。 无序边以二元Finset编码，定向从A到补集后没有重复。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper states: \"Thus, K is a family of (m^2/4)-subsets of an m(m-1)/2-set,\" with m=4k. The Lean expresses these two cardinalities and the inclusion in the 2-subset ground set; range m is the zero-based reindexing of V={1,...,m}.",
+     "readback": "For every prime power k and every 2k-subset A of the 4k-element ground set, the cut consisting of unordered pairs crossing A and its complement is a family of 2-subsets with (4k)^2/4 members, and the full ground set of pairs has (4k)(4k-1)/2 members.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -57473,7 +57630,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_9": {
    "id": "A2546.claim_9",
@@ -57483,11 +57641,33 @@
    "label": "PDF p. 2, The construction, smallest intersection, balanced cuts, The construction, smallest intersection",
    "original": "The smallest intersection between $S(A,B)$ and $S(C,D)$ \noccurs\nwhen $|A \\cap C|=k$",
    "plain": "任何两个均分的割集交数至少2k²，等号当且仅当两侧交为k。直接使用无序边割集的交集基数。设 r 为两侧交数，overlapCount 在内核中双射计数，得到 r²+(2k−r)²，最小值 2k² 恰在 r=k 处取得。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper says: \"The smallest intersection between S(A,B) and S(C,D) occurs when |A cap C|=k.\" The Lean makes both the minimum value 2k^2 and its exact equality condition explicit, with A and C representing the balanced parts.",
+     "readback": "For every prime power k and any two balanced 2k-subsets A and C of the 4k-element ground set, their cuts intersect in at least 2k^2 pairs, and equality holds exactly when A and C intersect in exactly k elements.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -57501,7 +57681,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_10": {
    "id": "A2546.claim_10",
@@ -57511,11 +57692,33 @@
    "label": "PDF p. 2, The construction, minimal distance, literal metric reading on incidence vectors, The construction, minimal distance",
    "original": "by the Frankl-Wilson theorem every \nsubfamily\nof more than $2 \\cdot {{m-1} \\choose {m/4-1}}$\nsets in $K$ contains two sets which realize\nthe minimal distance. ",
    "plain": "按示性向量欧氏最小距离的字面读法，每个严格超门槛的子族包含全族距离最小的不同两割。按印版 minimal distance 取示性向量欧氏距离。distCuts 是对称差基数，即距离平方。以包含末点的一侧作唯一代表。k=9 时固定末两点并按编号和模36分组，有超门槛的组不含全族最近对。只反驳此读法，后一句使用的最小交集仍成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper says that every subfamily above the threshold \"contains two sets which realize the minimal distance.\" The Lean preserves this literally, interpreting distance as Hamming distance, equivalently the symmetric-difference cardinality of the cuts. This is an apparent misprint in context, since the preceding smallest-intersection condition corresponds to largest Hamming distance, but the Lean does not silently correct it; indeed refute_claim_10 disproves the literal reading.",
+     "readback": "For every prime power k, every finite family H of balanced cuts represented by sets containing 4k-1 and having more than the stated Frankl-Wilson threshold contains two distinct members whose cut symmetric-difference distance is no larger than the distance of any two distinct represented cuts.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -57529,7 +57732,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z",
+   "severity": "实质性"
   },
   "A2546.claim_11": {
    "id": "A2546.claim_11",
@@ -57539,11 +57744,33 @@
    "label": "PDF p. 2, The construction, partition bound, forbidden minimum intersection, The construction, partition bound",
    "original": "Thus,\n$K$ cannot be partitioned into fewer than \n$$\n\\frac {\\frac{1}{2} {{m} \\choose {m/2}}} {2 \\cdot {{m-1} \n\\choose {m/4-1}}}\n$$ \nparts so that the \nminimal intersection is not realized in any of the parts.",
    "plain": "同色不同割不能实现最小交数时，颜色数不小于印刷分式。以包含末点的那侧代表每个割。对同色不同割直接限制交集基数，每个颜色类用素数幂交数界。交叉相乘保留印版分子的二分之一和分母的二倍。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper says K \"cannot be partitioned into fewer than\" the displayed ratio of binomial coefficients. The Lean is the equivalent lower bound on q, with the hypothesis saying exactly that the minimal intersection 2k^2 is not realized within any color class.",
+     "readback": "For every prime power k and every coloring of represented balanced cuts with q colors, if equal-colored distinct cuts never have intersection size 2k^2, then the central binomial coefficient for m=4k is at most 4 times the stated threshold binomial coefficient times q.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -57557,7 +57784,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_12": {
    "id": "A2546.claim_12",
@@ -57567,11 +57795,33 @@
    "label": "PDF p. 2, The construction, numerical growth, d=choose(m,2)-1, The construction, numerical growth",
    "original": "This expression is greater than $(1.203)^{\\sqrt{d}}$ for \nsufficiently\nlarge $d=(^m_2)-1$",
    "plain": "在构造维数充分大时该分式严格大于1.203的根号d次方。维数为二项式系数减一，原印无具体阈值。用中心和四分位二项式系数的界及实幂严格比较证明对充分大维数成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper states: \"This expression is greater than (1.203)^{sqrt d} for sufficiently large d=(^m_2)-1.\" The Lean keeps the strict inequality, the special dimensions d=binomial(m,2)-1 with m=4k, and the requirement that k be a prime power.",
+     "readback": "There is a uniform natural bound D such that, for every prime power k with d equal to binomial(4k,2) minus 1 at least D, the displayed ratio of binomial coefficients is strictly greater than 1.203 raised to the square root of d.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2546,
+    "at": "2026-12-12T11:46:48Z",
+    "module": "Audit.A2546",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -57585,7 +57835,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:46:48Z"
   },
   "A2546.claim_13": {
    "id": "A2546.claim_13",
@@ -57595,12 +57846,22 @@
    "label": "PDF p. 3, Remarks 1, dimensions 1325 and above 2014, Remarks 1",
    "original": "Also of interest would be  \ncounterexamples in small dimensions. Our construction \nshows that \nBorsuk's conjecture is false for $d=1,325$ and for every \n$d> 2,014$.",
    "plain": "在1325维和每个大于2014的维度，维数加一片不够。 两个范围取合取，不能用开球的闭性反例代替。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2546,
+     "verdict": "ok",
+     "note": "The paper says: \"Our construction shows that Borsuk's conjecture is false for d=1,325 and for every d>2,014.\" The Lean uses the paper's f(d) formulation of Borsuk's conjecture, namely failure of the d+1 small-diameter partition bound; the closed-set formulation is separately the subject of claim_1.",
+     "readback": "In dimension 1325, and in every dimension strictly greater than 2014, there is no partition of every diameter-1 subset into d+1 sets of diameter strictly less than 1.",
+     "at": "2026-12-12T11:46:48Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "未完成 1325 维的具体几何嵌入与所有大于 2014 维的覆盖论证。闭集读法的开球反例不适用于这里。"
+   "open": "未完成 1325 维的具体几何嵌入与所有大于 2014 维的覆盖论证。闭集读法的开球反例不适用于这里。",
+   "frozen_at": "2026-12-12T11:46:48Z"
   }
  }
 }
