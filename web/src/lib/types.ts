@@ -11,8 +11,8 @@ export interface Overview {
   /** Lean 确认有问题、能进展示厅的论文。 */
   confirmed?: string[]
   confirmed_claims?: Num
-  /** 找到问题的论文（不含笔误）和它走到哪一步：published 已公示、publishing 公示中、pending 等自动关卡。 */
-  found?: Array<{ paper: string; stage: 'published' | 'publishing' | 'pending' | string }>
+  /** 找到问题的论文（不含笔误）和它走到哪一步：published 已公示、pending 等自动关卡（旧数据可能有 publishing，按已公示算）。 */
+  found?: Array<{ paper: string; stage: 'published' | 'pending' | string }>
   /** 只有笔误的论文篇数。 */
   misprints?: Num
   open_tasks?: Num
@@ -194,7 +194,7 @@ export interface LeanReport {
   status?: string
 }
 
-/** 审计台 AI 的自动关卡：版本核对、Python 重算、定性，通过后公示 7 天再进展示厅。 */
+/** 审计台 AI 的自动关卡：版本核对、Python 重算、定性，通过后当场公示（publish_at 是公示时间）。 */
 export interface LeanJudge {
   severity?: string
   agree?: Bool

@@ -26,16 +26,14 @@ export const leanKpis = (lean?: LeanData | null): LeanKpis => {
 }
 
 /**
- * 状态标签优先级：Lean 确认 > 异议/公示/改正/自动关卡 > 原始状态。
+ * 状态标签优先级：Lean 确认（过了自动关卡即公示）> 异议/改正/自动关卡 > 原始状态。
  * 证伪 + 第二版等价只是「Lean 确认」的前一步，自动关卡没过还不算确认。
  */
 export function leanStatusTag(claim: LeanClaim, lean?: LeanData | null): Tag {
   if (isLeanDone(claim, lean)) return { label: 'Lean 确认有问题', tone: 'vermilion' }
   if (isConfirmedClaim(claim, lean)) {
     const judge = claim.judge
-    const publishAt = str(judge?.publish_at).slice(0, 10)
-    if (hasOpenReport(claim)) return { label: 'Lean 确认 · 有异议，公示暂停', tone: 'amber' }
-    if (bool(judge?.passed)) return { label: 'Lean 确认 · 公示中，' + publishAt + ' 进展示厅', tone: 'amber' }
+    if (hasOpenReport(claim)) return { label: 'Lean 确认 · 有异议，已撤下公示', tone: 'amber' }
     if (judge?.version?.corrected_in) return { label: '已在 ' + str(judge.version.corrected_in) + ' 改正', tone: 'neutral' }
     if (judge) return { label: 'Lean 确认 · 自动关卡没通过', tone: 'neutral' }
     return { label: 'Lean 确认 · 等自动关卡', tone: 'amber' }

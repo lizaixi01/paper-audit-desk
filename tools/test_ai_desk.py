@@ -223,16 +223,12 @@ class OneShot(base.FlowBase):
         self.assertIn('def claim_2 : Prop', review_prompt)
         second_prompt = next(p for p in model.prompts if p.startswith('Formalise one result'))
         self.assertNotIn('n ^ 2 < 10', second_prompt)
-        # 自动关卡：两次都判笔误；版本没变；重算确认 → 公示，还没进展示厅
+        # 自动关卡：两次都判笔误；版本没变；重算确认 → 当场公示进问题页（没有公示期），说明用事实句
         j = c['judge']
         self.assertTrue(j['passed'] and j['agree'])
         self.assertEqual(c['severity'], '笔误')
-        self.assertEqual(ci.load('findings.json', []), [])
-        self.assertTrue(any('公示 7 天' in n['text'] for n in notes))
-        # 公示期满 → 进展示厅，说明用事实句
-        s = lean_desk.state()
-        s['claims']['A10.claim_2']['judge']['publish_at'] = '2000-01-01T00:00:00Z'
-        lean_desk.sync(s)
+        self.assertTrue(any('已公示' in n['text'] for n in notes))
+        self.assertFalse(any('公示 7 天' in n['text'] for n in notes))
         f = ci.load('findings.json', [])
         self.assertEqual([(x['ref'], x['sev']) for x in f], [('A10.claim_2', '笔误')])
         self.assertIn('实际是 16', f[0]['text'])
@@ -244,10 +240,7 @@ class OneShot(base.FlowBase):
     def test_open_report_pauses_publication(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
         self.sweep(Model(review={'claim_2': REVIEW_OK}, severity=('substantive', 'substantive')))
-        s = lean_desk.state()
-        s['claims']['A10.claim_2']['judge']['publish_at'] = '2000-01-01T00:00:00Z'
-        lean_desk.sync(s)
-        self.assertEqual(len(ci.load('findings.json', [])), 1)
+        self.assertEqual(len(ci.load('findings.json', [])), 1)   # 过了关卡当场公示
         self.act('misformal A10.claim_2', '形式化把 n 的范围写错了，原文只说 n < 3。', 'bob', 30)
         lean_desk.sync(lean_desk.state())
         self.assertEqual(ci.load('findings.json', []), [])

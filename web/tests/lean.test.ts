@@ -70,15 +70,13 @@ describe('leanStatusTag', () => {
     expect(leanStatusTag(lean.claims!['A1.claim_4'], lean)).toEqual({ label: 'Lean 确认有问题', tone: 'vermilion' })
   })
 
-  it('walks the judge gate: waiting > publicising > done', () => {
+  it('walks the judge gate: waiting > done, no publicity wait', () => {
     const refuted = { ...lean.claims!['A1.claim_4'], checked: undefined }
     expect(leanStatusTag(refuted, lean)).toEqual({ label: 'Lean 确认 · 等自动关卡', tone: 'amber' })
 
-    const publishing = { ...refuted, judge: { passed: true, publish_at: '2099-01-01T00:00:00Z' } }
-    expect(leanStatusTag(publishing, lean)).toEqual({
-      label: 'Lean 确认 · 公示中，2099-01-01 进展示厅',
-      tone: 'amber',
-    })
+    // 过了关卡就公示，旧数据里 publish_at 在未来的也一样
+    const oldPublishing = { ...refuted, judge: { passed: true, publish_at: '2099-01-01T00:00:00Z' } }
+    expect(leanStatusTag(oldPublishing, lean)).toEqual({ label: 'Lean 确认有问题', tone: 'vermilion' })
 
     const published = { ...refuted, judge: { passed: true, publish_at: '2020-01-01T00:00:00Z' } }
     expect(leanStatusTag(published, lean)).toEqual({ label: 'Lean 确认有问题', tone: 'vermilion' })
@@ -91,7 +89,7 @@ describe('leanStatusTag', () => {
       judge: { passed: true, publish_at: '2020-01-01T00:00:00Z' },
       reports: [{ status: 'open', issue: 1641 }],
     }
-    expect(leanStatusTag(disputed, lean)).toEqual({ label: 'Lean 确认 · 有异议，公示暂停', tone: 'amber' })
+    expect(leanStatusTag(disputed, lean)).toEqual({ label: 'Lean 确认 · 有异议，已撤下公示', tone: 'amber' })
     expect(leanKpis(lean).done).toBe(1)
   })
 

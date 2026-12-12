@@ -28,7 +28,8 @@ export default function Overview() {
     const dirs = data.directions || []
     const ov = data.overview
     // 展示厅只放本台流程确认的；早期结果在问题页单独列出，不算在数里
-    const findings = (data.findings || []).filter((f) => str(f.source) === 'desk')
+    // 最新确认只列本台流程的实质性问题；只有笔误的（sev 是笔误）不算「找到问题」，在问题页单列
+    const findings = (data.findings || []).filter((f) => str(f.source) === 'desk' && str(f.sev) !== '笔误')
 
     const titles: Record<string, string> = {}
     ;[...tasks, ...(data.papers || [])].forEach((p) => { titles[p.id] = str(p.title) })
@@ -108,8 +109,7 @@ export default function Overview() {
             <Link to="/findings" className="mt-[13px] block text-[12px] leading-5 text-dim transition-colors hover:text-ink">
               找到问题的 <b className="num font-medium text-ink">{fmtInt(stages.total)}</b> 篇里：已公示{' '}
               <b className="num font-medium text-ink">{fmtInt(stages.published)}</b>
-              {stages.early > 0 && <>（含早期结果 <b className="num font-medium text-ink">{fmtInt(stages.early)}</b>）</>} · 公示中{' '}
-              <b className="num font-medium text-ink">{fmtInt(stages.publishing)}</b> · 等 AI 复核{' '}
+              {stages.early > 0 && <>（含早期结果 <b className="num font-medium text-ink">{fmtInt(stages.early)}</b>）</>} · 等 AI 复核{' '}
               <b className="num font-medium text-ink">{fmtInt(stages.pending)}</b>
               {misprints > 0 && <>；另有 <b className="num font-medium text-ink">{fmtInt(misprints)}</b> 篇只有笔误</>} →
             </Link>

@@ -47,15 +47,12 @@ export const hasOpenReport = (c: LeanClaim): boolean =>
 
 /**
  * Lean 确认有问题：Lean 证伪 + 独立第二版证明等价 + 没有异议，
- * 并且已通过重算核对（旧记录用 checked）或自动关卡（judge.passed）且公示满 7 天。
+ * 并且已通过重算核对（旧记录用 checked）或自动关卡（judge.passed）。过了关卡就公示，没有公示期。
  */
 export function isLeanDone(c: LeanClaim, lean?: LeanData | null): boolean {
   if (!isConfirmedClaim(c, lean) || hasOpenReport(c)) return false
   if (c.checked) return true
-  const judge = c.judge
-  if (!bool(judge?.passed)) return false
-  const publishAt = Date.parse(str(judge?.publish_at))
-  return Number.isFinite(publishAt) && publishAt <= Date.now()
+  return bool(c.judge?.passed)
 }
 
 export const LEAN_STATUS: Record<string, Tag> = {

@@ -365,6 +365,33 @@ class Overview(unittest.TestCase):
             again = lean_desk.overview(dict(claims=claims), dict(ov, updated='keep'))
             self.assertEqual(again['updated'], 'keep')
 
+    def test_findings_prefers_substantive_over_newer_misprint(self):
+        claims = {
+            'a': dict(id='a', paper='p1', user='u', status='refuted', severity='实质性', label='A', result=dict(issue=1),
+                      checked=dict(at='2026-01-01T00:00:00Z')),
+            'b': dict(id='b', paper='p1', user='u', status='refuted', severity='笔误', label='B', result=dict(issue=2),
+                      judge=dict(passed=True, publish_at='2026-06-01T00:00:00Z')),
+        }
+        for order in (['a', 'b'], ['b', 'a']):
+            with mock.patch.object(ci, 'lean_confirmed', return_value=True):
+                f = lean_desk.findings(dict(claims={k: claims[k] for k in order}), [])
+            self.assertEqual([(x['ref'], x['sev']) for x in f], [('a', '实质性')])
+
+    def test_passed_judge_is_published_without_waiting(self):
+        # 没有公示期：过了自动关卡就是已公示，旧数据里 publish_at 在未来的也一样；有异议就撤下
+        claims = {
+            'b': dict(id='b', paper='p1', user='u', status='refuted', equiv=[dict(other='s')],
+                      judge=dict(passed=True, publish_at='2999-01-01T00:00:00Z')),
+            'e': dict(id='e', paper='p2', user='u', status='refuted', equiv=[dict(other='s')],
+                      judge=dict(passed=True), reports=[dict(status='open')]),
+            'f': dict(id='f', paper='p3', user='u', status='refuted', equiv=[dict(other='s')]),
+        }
+        with mock.patch.object(ci, 'lean_confirmed', side_effect=lambda c, cl: c['id'] in 'bef'):
+            ov = lean_desk.overview(dict(claims=claims), {})
+            self.assertEqual(ov['found'], [dict(paper='p1', stage='published'), dict(paper='p3', stage='pending')])
+            self.assertTrue(ci.published(claims['b'], claims))
+            self.assertFalse(ci.published(claims['e'], claims))
+
 
 class Guard(unittest.TestCase):
     def test_guard_blocks_cheats_and_allows_plain_math(self):

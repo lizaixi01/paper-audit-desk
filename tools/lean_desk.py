@@ -38,7 +38,6 @@ CHECKLIST = {
     'as_printed': '照印刷版写，没有顺手改掉原文的笔误（漏项、重复的下标、写错的常数都要原样保留）',
 }
 READBACK_MIN = 10   # 判 ok 时 readback 至少这么多字
-PUBLISH_DAYS = 7    # 通过自动关卡后公示几天才进展示厅；公示期间有人开 misformal 就暂停
 CLAIM = r'A(\d+(?:s\d+)?)\.(claim_\d+)'   # A<n>s<k> 是审计台 AI 给 A<n>.claim_k 盲写的第二版
 TITLES = [
     ('formalise', re.compile(rf'^formalise\s+({ci.ARXIV_ID})(?:v\d+)?\b')),
@@ -281,7 +280,7 @@ def record(out):
                          for c in meta['claims'])
         reply(f'形式化通过 Lean 检查，编号 **{fid}**，共 {len(meta["claims"])} 条：{names}。\n\n'
                f'下一步全部自动：审计台 AI 审核（只看原文和 Lean）；通过的命题冻结，附带的证伪、证明同时生效；'
-               f'被证伪的命题由 AI 盲写第二版并证明等价，再自动定性、核对版本、重算反例，公示 7 天后进展示厅。结果回复在这里。',
+               f'被证伪的命题由 AI 盲写第二版并证明等价，再自动定性、核对版本、重算反例，通过后公示（进问题页）。结果回复在这里。',
               'ok', id=fid, claims=[f'{fid}.{c["name"]}' for c in meta['claims']])
     else:
         goal, ids = goal_of(kind, groups)
@@ -296,10 +295,10 @@ def record(out):
             if kind == 'refute':
                 c['severity'] = '实质性'
                 reply(f'Lean 证伪通过：`{ids[0]}`（{c["label"]}）不成立，内核核对了 `solution : {goal}`，只用标准公理。\n\n'
-                       + ('这条已经有独立的第二版并证明等价，是 **Lean 确认**。接着自动定性、核对版本、重算反例，公示 7 天后进展示厅。'
+                       + ('这条已经有独立的第二版并证明等价，是 **Lean 确认**。接着自动定性、核对版本、重算反例，通过后公示（进问题页）。'
                           if confirmed(c, s) else
                           '要记为 **Lean 确认**，还要一份独立的第二版并证明两版等价：审计台 AI 会不看这份 Lean、只按原文盲写第二版，'
-                          '并自己尝试证明等价，结果回复在这里。之后自动定性、核对版本、重算反例，公示 7 天后进展示厅。')
+                          '并自己尝试证明等价，结果回复在这里。之后自动定性、核对版本、重算反例，通过后公示（进问题页）。')
                        + '\n\n这只说明论文里这条结论按冻结的形式化是错的；是否属于笔误、作者本意如何，还要人工核实。',
                       'ok', claims=ids, module=f'Sub.S{n}')
             else:
@@ -738,7 +737,7 @@ def apply_ai(s, v, write=False):
         j['at'] = ci.now()
         j['passed'] = bool((j.get('recompute') or {}).get('ok') and (j.get('version') or {}).get('ok'))
         if j['passed']:
-            j['publish_at'] = ci.later(days=PUBLISH_DAYS)
+            j['publish_at'] = j['at']   # 过了关卡当场公示，没有公示期
         c['judge'] = j
         if c.get('severity_by') != 'maintainer' and j.get('severity') in ('笔误', '实质性'):
             c['severity'] = j['severity']
@@ -746,7 +745,7 @@ def apply_ai(s, v, write=False):
         if j['passed']:
             msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' + ('' if j.get('agree') else '（两次判断不一致，按较轻的记）') +
                    f'；arXiv 最新版 {ver.get("latest")} 没有改这条；按论文定义写的 Python 重算确认了反例。'
-                   f'现在公示 {PUBLISH_DAYS} 天，{j["publish_at"][:10]} 后自动进展示厅。有异议请在这期间开 `misformal {c["id"]}`，公示会暂停。')
+                   f'已公示，进了问题页。有异议请开 `misformal {c["id"]}`，这条会先撤下，等审计台 AI 复核。')
         elif ver.get('corrected_in'):
             msg = f'`{c["id"]}` 在 arXiv {ver["corrected_in"]} 里已经改了，记为「已在 {ver["corrected_in"]} 改正」，不进展示厅。'
         else:
@@ -1072,8 +1071,8 @@ def findings(s, old):
         sev, j = c.get('severity', '实质性'), c.get('judge') or {}
         at = (c.get('checked') or {}).get('at') or j.get('publish_at', '')
         prev = best.get(c['paper'])
-        if prev and (prev['sev'] == '实质性') >= (sev == '实质性') and prev['at'] >= at:
-            continue
+        if prev and (prev['sev'] == '实质性', prev['at']) >= (sev == '实质性', at):
+            continue   # 实质性优先，同一定性取最新的；以前新的笔误会顶掉旧的实质性
         best[c['paper']] = dict(paper=c['paper'], sev=sev, title=c['label'], text=j.get('fact') or c.get('plain') or c.get('original', ''),
                                 checks=dict(lean=True, python=bool((j.get('recompute') or {}).get('ok')), version=True,
                                             human=False, author=False),
@@ -1089,12 +1088,12 @@ def overview(s, old):
     """首页读数（data/overview.json）：首页不加载 1.6MB 的 lean.json，这里先算好。口径和 web/src/lib/stats.ts 一致：
     audited 是至少一条人写的命题审核通过（冻结、证明成立、证伪）的论文；confirmed 是能进展示厅的（ci.published）论文；
     found 是找到问题的论文（Lean 证伪且第二版等价、没人异议、不是笔误，和积分里的「找到问题」同一口径），
-    stage 取这篇走得最远的一条：published 已公示 > publishing 公示中 > pending 等自动关卡；misprints 是只有笔误的篇数。
+    stage 取这篇走得最远的一条：published 已公示（过了自动关卡就公示，没有公示期）> pending 等自动关卡；misprints 是只有笔误的篇数。
     审计台 AI 的第二版不算命题。open_tasks 由 ci.sync_counts 维护，原样保留。内容没变就不改 updated，免得每次同步都多一次提交。"""
     human = [c for c in s['claims'].values() if c.get('status') != 'second']
     reviewed = [c for c in human if c.get('status') in REVIEWED]
     confirmed = [c for c in human if ci.published(c, s['claims'])]
-    rank = dict(published=3, publishing=2, pending=1)
+    rank = dict(published=2, pending=1)
     stage, misprint = {}, set()
     for c in human:
         j = c.get('judge') or {}
@@ -1105,7 +1104,7 @@ def overview(s, old):
         if c.get('severity', '实质性') == '笔误':
             misprint.add(c['paper'])
             continue
-        st = 'published' if ci.published(c, s['claims']) else 'publishing' if j.get('passed') else 'pending'
+        st = 'published' if ci.published(c, s['claims']) else 'pending'
         if rank[st] > rank.get(stage.get(c['paper']), 0):
             stage[c['paper']] = st
     new = dict(audited=sorted({c['paper'] for c in reviewed}), statements=len(reviewed),

@@ -1065,10 +1065,10 @@ async function suiteHome() {
     { actual: values, expected: expected.readouts, labels });
 
   const st = expected.stages;
-  const stageNums = [st.total, st.published].concat(st.early > 0 ? [st.early] : [], [st.publishing, st.pending]).concat(expected.misprints > 0 ? [expected.misprints] : []).map(n => Number(n).toLocaleString('en-US'));
-  check('首页读数下有链到 /findings 的分阶段行：已公示（含早期结果）/ 公示中 / 等 AI 复核（+ 只有笔误）',
+  const stageNums = [st.total, st.published].concat(st.early > 0 ? [st.early] : [], [st.pending]).concat(expected.misprints > 0 ? [expected.misprints] : []).map(n => Number(n).toLocaleString('en-US'));
+  check('首页读数下有链到 /findings 的分阶段行：已公示（含早期结果）/ 等 AI 复核（+ 只有笔误），没有「公示中」',
     !!d.stageLink && d.stageLink.nums.join(',') === stageNums.join(',')
-      && ['已公示', '公示中', '等 AI 复核'].every(t => d.stageLink.text.includes(t))
+      && ['已公示', '等 AI 复核'].every(t => d.stageLink.text.includes(t)) && !d.stageLink.text.includes('公示中')
       && (st.early > 0 ? d.stageLink.text.includes('含早期结果') : true)
       && (expected.misprints > 0 ? d.stageLink.text.includes('只有笔误') : true),
     { link: d.stageLink, expected: stageNums });
@@ -1103,7 +1103,7 @@ async function suiteHome() {
     d.leanSection === false && d.leanLink === false && d.resultsLink.includes('论文 · 每篇写成了哪些 Lean 命题'),
     { leanSection: d.leanSection, leanLink: d.leanLink, resultsLink: d.resultsLink });
 
-  check('首页最新确认只列 desk 来源的前 2 条，且每条「证据与详情 →」链到 /findings?paper=…',
+  check('首页最新确认只列 desk 来源、不是笔误的前 2 条，且每条「证据与详情 →」链到 /findings?paper=…',
     d.previewFindings === Math.min(2, expected.deskFindings.length)
       && d.previewIds.join(',') === expected.deskFindings.slice(0, 2).join(',')
       && d.previewLinks === d.previewFindings,
@@ -1348,7 +1348,11 @@ async function suiteFindings() {
     const block = name => { const h = h3s.find(x => flat(x.textContent).indexOf(name) === 0); return h ? h.parentElement : null; };
     const papersIn = el => el ? Array.from(el.querySelectorAll('details[id^="paper-"]')).map(d => ({ paper: d.id.slice(6), tag: flat(d.querySelector('summary')?.lastElementChild?.textContent) })) : [];
     const reviewing = block('复核中');
+    const mis = document.getElementById('misprint-title')?.closest('details');
     return {
+      misprintOpen: mis ? mis.open : null,
+      misprintCount: mis ? flat(mis.querySelector('summary .num')?.textContent) : '',
+      misprints: mis ? Array.from(mis.querySelectorAll('details[id^="paper-"]')).map(d => d.id.slice(6)) : [],
       h2: flat(document.getElementById('lean-confirmed-title')?.textContent),
       h2Count: flat(sec.firstElementChild?.lastElementChild?.textContent),
       published: papersIn(sec),
@@ -1366,13 +1370,22 @@ async function suiteFindings() {
       && sections.published.map(x => x.paper).join(',') === publishedExpected.join(',')
       && sections.published.every((x, i) => x.tag === (i < oursExpected.length ? 'Lean 确认' : '早期结果')),
     sections && { h2: sections.h2, count: sections.h2Count, published: sections.published, expected: publishedExpected });
-  check('findings「复核中」列 overview.found 里未公示的论文，链到 /results?paper=…，标签为公示中/等 AI 复核',
+  const misExpected = expected.misprintFindings;
+  check('findings「只有笔误」单列 desk 来源 sev=笔误 的论文，默认折叠，不算进已公示，篇数与首页「只有笔误」一致',
+    !!sections && (misExpected.length === 0
+      ? sections.misprintOpen === null
+      : sections.misprintOpen === false && sections.misprintCount === String(misExpected.length)
+        && sections.misprints.join(',') === misExpected.join(',')
+        && sections.published.every(x => !misExpected.includes(x.paper))
+        && misExpected.length === expected.misprints),
+    sections && { open: sections.misprintOpen, count: sections.misprintCount, rows: sections.misprints, expected: misExpected, overviewMisprints: expected.misprints });
+  check('findings「复核中」列 overview.found 里未公示的论文，链到 /results?paper=…，标签为等 AI 复核',
     !!sections && (expected.reviewing.length === 0
       ? sections.reviewingHead === ''
       : sections.reviewingHead === '复核中 ' + expected.reviewing.length + ' 篇'
         && sections.reviewing.map(x => x.paper).join(',') === expected.reviewing.map(x => x.paper).join(',')
         && sections.reviewing.every((x, i) => x.href === RESULTS_PATH + '?paper=' + encodeURIComponent(x.paper)
-          && x.tag === (expected.reviewing[i].stage === 'publishing' ? '公示中' : '等 AI 复核'))),
+          && x.tag === '等 AI 复核')),
     sections && { head: sections.reviewingHead, rows: sections.reviewing, expected: expected.reviewing });
   check('findings 不再有单独的「早期结果」小节（并进了已公示）',
     !!sections && sections.earlyHead === '',
@@ -2582,8 +2595,7 @@ function buildExpected() {
   const stageCount = name => found.filter(f => f.stage === name).length;
   const earlyExtra = early.filter(p => !foundSeen.has(p)).length;
   const stages = {
-    published: stageCount('published') + earlyExtra,   // 早期结果算进已公示
-    publishing: stageCount('publishing'),
+    published: found.length - stageCount('pending') + earlyExtra,   // 早期结果、旧数据里的 publishing 都算进已公示
     pending: stageCount('pending'),
     early: earlyExtra,
     total: found.length + earlyExtra,
@@ -2620,10 +2632,13 @@ function buildExpected() {
   // 问题页三块：已公示（desk findings + lean_queue 里 lean_confirmed 且不在 findings 的）/ 复核中 / 早期结果。
   const findingPapers = new Set(findings.map(f => f.paper));
   const queueConfirmed = leanQueue.filter(x => x.lean && x.lean.status === 'lean_confirmed' && !findingPapers.has(x.paper)).map(x => x.paper);
-  const deskFindings = findings.filter(f => String(f.source == null ? '' : f.source) === 'desk').map(f => f.paper);
+  // 只有笔误的（desk 来源、sev 是笔误）不算「找到问题」，问题页单列「只有笔误」
+  const isDeskMisprint = f => String(f.source == null ? '' : f.source) === 'desk' && String(f.sev || '') === '笔误';
+  const deskFindings = findings.filter(f => String(f.source == null ? '' : f.source) === 'desk' && !isDeskMisprint(f)).map(f => f.paper);
+  const misprintFindings = findings.filter(isDeskMisprint).map(f => f.paper);
   const earlyFindings = findings.filter(f => String(f.source == null ? '' : f.source) !== 'desk').map(f => f.paper);
   const shown = new Set([...findingPapers, ...queueConfirmed]);
-  const reviewing = found.filter(f => f.stage !== 'published' && !shown.has(f.paper)).map(f => ({ paper: String(f.paper), stage: f.stage }));
+  const reviewing = found.filter(f => f.stage === 'pending' && !shown.has(f.paper)).map(f => ({ paper: String(f.paper), stage: f.stage }));
 
   // Lean 命题读数与 Overview 的 leanKpis / leanFormEntries 口径一致。
   const leanForms = Object.values(lean.forms || {});
@@ -2638,15 +2653,13 @@ function buildExpected() {
     });
   };
   // 与 web/src/lib/desk.ts 的 isLeanDone 同口径：证伪 + 他人第二版等价（非作废）+ 没有未处理的异议，
-  // 且已重算核对，或自动关卡通过且公示到期（publish_at 已过）。只判 checked 会在公示到期后少算。
+  // 且已重算核对，或自动关卡通过（过了关卡就公示，没有公示期）。
   const hasOpenReport = c => ((c && c.reports) || []).some(r => String((r && r.status) || '') === 'open');
   const leanDone = leanClaims.filter(c => {
     if (!confirmedLean(c) || hasOpenReport(c)) return false;
     if (c.checked) return true;
     const judge = c && c.judge;
-    if (!isTrue(judge && judge.passed)) return false;
-    const publishAt = Date.parse(String((judge && judge.publish_at) || ''));
-    return Number.isFinite(publishAt) && publishAt <= Date.now();
+    return isTrue(judge && judge.passed);
   }).length;
 
   // ── 贡献榜 / 用户页（新结构）────────────────────────────────
@@ -2766,6 +2779,7 @@ function buildExpected() {
     dirStats,
     directionIssues: dirStats.filter(d => d.issues).length,
     deskFindings,
+    misprintFindings,
     earlyFindings,
     queueConfirmed,
     reviewing,
