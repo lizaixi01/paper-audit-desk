@@ -525,6 +525,8 @@ class OneShot(base.FlowBase):
                 hunt_prompts = [p for p in model.prompts if p.startswith('Below is a statement from arXiv')]
                 self.assertIn('An earlier round on this statement stopped', hunt_prompts[0])
                 self.assertIn('BAD n=4', hunt_prompts[0])
+                self.assertIn('LAST reply', hunt_prompts[ai_desk.HUNT_ATTEMPTS - 1])   # 最后一次必须给结论
+                self.assertNotIn('LAST reply', hunt_prompts[0])
         self.assertEqual(self.claim(left[0])['ai_hunt']['tries'], ai_desk.HUNT_TRIES)
         res, _ = self.sweep(Model())
         self.assertNotIn('hunt', [r['kind'] for r in res['results']])    # 试满就停
@@ -741,3 +743,35 @@ class JudgeBacklog(unittest.TestCase):
 def tempfile_dir():
     import tempfile
     return tempfile.TemporaryDirectory()
+
+
+class Quotas(unittest.TestCase):
+    """第二版名额：证伪的先做，但给证明成立的留位置；找反例回复不合格时说清楚格式。"""
+
+    def items(self, refuted, proved):
+        return [dict(id=f'r{i}', status='refuted') for i in range(refuted)] + [dict(id=f'p{i}', status='proved') for i in range(proved)]
+
+    def test_proved_get_reserved_slots(self):
+        got = ai_desk.pick_seconds(self.items(30, 30), dict(second=20, proved=10))
+        self.assertEqual(sum(c['status'] == 'proved' for c in got), 10)
+        self.assertEqual(len(got), 20)
+        self.assertEqual(got[0]['id'], 'r0')                       # 证伪的仍然排在前面
+
+    def test_unused_slots_go_back(self):
+        got = ai_desk.pick_seconds(self.items(30, 2), dict(second=20, proved=10))
+        self.assertEqual([c['status'] for c in got].count('proved'), 2)
+        self.assertEqual(len(got), 20)
+        got = ai_desk.pick_seconds(self.items(1, 30), dict(second=20, proved=10))
+        self.assertEqual([c['status'] for c in got].count('proved'), 19)
+
+    def test_reserve_at_most_half(self):
+        got = ai_desk.pick_seconds(self.items(5, 5), dict(second=3, proved=10))
+        self.assertEqual([c['status'] for c in got], ['refuted', 'refuted', 'proved'])
+
+    def test_retry_adds_final_note_only_on_last_attempt(self):
+        seen = []
+        ai_desk.retry(lambda fb: seen.append(fb) or 'x', lambda text: dict(ok=False, errors=[ai_desk.HUNT_FORMAT]),
+                      attempts=3, final='FINAL')
+        self.assertEqual(['FINAL' in s for s in seen], [False, False, True])
+        self.assertIn('exactly one of', seen[1])
+

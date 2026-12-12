@@ -25,7 +25,8 @@ import lean_desk  # noqa: E402
 SOURCE_LIMIT = 600_000      # 论文源文件最多给这么多字符
 ATTEMPTS = 3                # 盲写第二版、证等价、写重算脚本各最多试几次（报错会交给下一次）
 TRIES = 3                   # 同一件事最多跨几轮巡检重试
-LIMITS = dict(review=10, misformal=5, main=30, cover=30, hunt=3, second=3, differ=3, judge=3, screen=30)   # 每轮巡检最多做多少件
+LIMITS = dict(review=10, misformal=5, main=30, cover=30, hunt=3, second=3, proved=10, differ=3, judge=3, screen=30)   # 每轮巡检最多做多少件
+# proved：second 的名额里至少留几件给证明成立的命题（最多留一半）。证伪的排在前面，2026-12-12 时审计包里 46 条证明一条都没轮到
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译排队
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
 HUNT_ATTEMPTS = 4
@@ -440,6 +441,12 @@ If they are genuinely not equivalent, still reply with your best attempt; the ke
 """
 
 
+# 找反例的回复不合格时怎么说（2026-12-12：试满的 23 条里一半是回复格式不对，另一半是最后一次还在跑 Python 搜索）
+HUNT_FORMAT = ('Your reply had none of the three accepted forms. Reply with exactly one of: a ```python block (a search), '
+               'a ```lean block (the refutation, theorem solution), or ```json {"verdict": "holds"}```. Nothing else is read.')
+HUNT_FINAL = ('\nThis is your LAST reply for this round: no more Python searches will be run. Reply with either a ```lean block '
+              'proving the refutation, or ```json {"verdict": "holds"}``` if you have no concrete counterexample.\n')
+
 HUNT_PROMPT = """Below is a statement from arXiv paper {pid}{version} ({label}), already formalised in Lean 4 (Mathlib, Lean v4.36.0)
 and accepted as a faithful translation of the printed text. Your job: decide whether it is FALSE, and if so prove that in Lean.
 
@@ -505,12 +512,12 @@ def hunt(s, cid, fetch=None, ask=None, check_sol=None, run=None):
                 return dict(ok=False, fault=True, holds=True, errors=[])
         except Exception:  # noqa: BLE001
             pass
-        return dict(ok=False, errors=['回复里没有 Lean 证伪、Python 搜索或 {"verdict": "holds"}'])
+        return dict(ok=False, errors=[HUNT_FORMAT])
 
     def attempt(ask_one):
         return retry(lambda fb: ask_one(HUNT_PROMPT.format(pid=c['paper'], version=f['version'], label=c['label'], module=module,
                                                            name=name, goal=goal, lean=lean, paper=paper, feedback=fb)),
-                     check, attempts=HUNT_ATTEMPTS, feedback=first)
+                     check, attempts=HUNT_ATTEMPTS, feedback=first, final=HUNT_FINAL)
     last = dict(ok=False, errors=['没有可用的模型'])
     for ask_one in chain(ask):
         try:
@@ -546,12 +553,12 @@ def retry_chain(asks, make, check):
     return last
 
 
-def retry(make, check, attempts=ATTEMPTS, feedback=''):
+def retry(make, check, attempts=ATTEMPTS, feedback='', final=''):
     """问模型、检查，失败就带着报错再问。make(feedback) → 回复文本；check(回复) → dict(ok, errors, ...)。
-    feedback 是第一次就带上的说明（例如上一轮没做完时停在哪里）。"""
+    feedback 是第一次就带上的说明（例如上一轮没做完时停在哪里）；final 是最后一次额外加的话（例如必须给结论）。"""
     last = dict(ok=False, errors=['没有尝试'])
     for i in range(attempts):
-        text = make(feedback)
+        text = make(feedback + (final if i == attempts - 1 and attempts > 1 else ''))
         last = dict(check(text), attempts=i + 1)
         if last.get('ok') or last.get('fault'):
             return last
@@ -906,6 +913,17 @@ def todo(s):
     return newest(forms) + [('appeal', c) for c in appeals], seconds, oldest_first(judges), newest(hunts), newest(covers), differs
 
 
+def pick_seconds(seconds, limits):
+    """本轮做哪些第二版：证伪的先做（todo 已排好），但给证明成立的留 min(proved, second // 2) 个名额，
+    名额用不完的再还给证伪的。总数不超过 second。"""
+    n = limits['second']
+    refuted = [c for c in seconds if c['status'] == 'refuted']
+    proved = [c for c in seconds if c['status'] != 'refuted']
+    keep = min(limits.get('proved', 0), n // 2, len(proved))
+    head = refuted[:n - keep]
+    return head + proved[:n - len(head)]
+
+
 def oldest_first(claims):
     """自动关卡按证伪的先后做（先到先做）。以前按 issue 最新的先做，新来的笔误一直插队，
     早就等价的实质性问题十几个小时轮不到（2026-12-12：10 条实质性问题一直没过关卡）。"""
@@ -973,7 +991,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         batch([(main_theorem, s, f['id'], fetch, ask) for f in main_todo(s)[:limits['main']]], 'main')   # 补标主定理（统一积分要用）
         batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]], 'hunt')   # 找到反例的，同一轮接着写第二版
         _, seconds, *_ = todo(s)
-        batch([(second, s, c['id'], fetch, ask, check, check_sol) for c in seconds[:limits['second']]], 'second')
+        batch([(second, s, c['id'], fetch, ask, check, check_sol) for c in pick_seconds(seconds, limits)], 'second')
         batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]], 'differ')   # 等价试满的：两版哪里不同、谁读错了原文
     if lane == 'all':   # 本轮新确认的，用剩下的额度；分车道跑时由快车道下一轮做（慢车道每轮结束都会叫它）
         batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')
