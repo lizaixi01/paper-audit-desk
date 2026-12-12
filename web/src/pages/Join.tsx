@@ -88,7 +88,7 @@ export default function Join() {
   const tasks = useMemo(() => data.tasks || [], [data.tasks])
   const claims = useMemo(() => data.claims || {}, [data.claims])
 
-  // HashRouter 会把 # 之后整段当成路由，页内跳转只能自己滚（scroll-mt 已抵消粘性页头）。
+  // 页内锚点自己滚，不往地址栏写 #（scroll-mt 已抵消粘性页头）。
   const scrollTo = useCallback((id: string) => {
     document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'auto' })
   }, [])

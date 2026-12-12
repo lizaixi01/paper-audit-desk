@@ -196,10 +196,6 @@ export default function Overview() {
                 </span>
               </Link>
             </div>
-
-            <div className="mt-3 text-[12px] text-dim">
-              数据更新 <span className="num text-ink">{str(ov.updated) || '—'}</span>
-            </div>
           </aside>
         }
       />
