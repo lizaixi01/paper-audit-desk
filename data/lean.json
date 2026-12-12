@@ -18680,7 +18680,28 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.2",
+     "Corollary 1.3",
+     "Lemma 2.1",
+     "Lemma 2.2",
+     "Lemma 2.3(a)",
+     "Lemma 2.3(b)",
+     "Lemma 2.4",
+     "Lemma 2.5(a)",
+     "Lemma 2.5(b)",
+     "Lemma 2.6",
+     "Lemma 2.7"
+    ],
+    "missing": [],
+    "main": "Theorem 1.2",
+    "at": "2026-12-12T15:09:16Z"
+   }
   }
  },
  "claims": {
@@ -68160,8 +68181,17 @@
    "label": "Theorem 1.2",
    "original": "Let $q$ be a power of an odd prime $r$, and let $p_1,\\dots,p_s$ denote the distinct odd prime divisors of $q^2-1$. For any positive integer $n$ not divisible by $r$, the polynomial $X^n-1$ is $3$-sparse over $\\mathbb{F}_q$ if and only if $n=p_1^{e_1}\\cdots p_s^{e_s}$ for some nonnegative integers $e_1,\\dots,e_s$.",
    "plain": "本版逐字照 Theorem 1.2 印刷版：p_1,...,p_s 是 q^2−1 的互不相同的奇素因子（含 odd）。右端不再对 n 的素因子做全称量化，而是直接写成乘积等式：n = ∏_{ℓ ∈ oddPrimeDivs (q²−1)} ℓ^{v_ℓ(n)}，其中 oddPrimeDivs m = m.divisors.filter (fun ℓ => Nat.Prime ℓ ∧ Odd ℓ)，v_ℓ(n) 取 Lean 的 n.factorization ℓ；取 e_i = v_{p_i}(n) ≥ 0 即得 n = p_1^{e_1}⋯p_s^{e_s}（s 可为 0，此时右端 = 1，对应 n=1）。3-sparse 的展开同前：X^n−1 的每个不可约因子在 F_q[X] 里的 support 大小为 2 或 3。注意：这一字面版本为假，故同文件附 refute_claim_1——取 q=3（r=3,e=1，K=ULift (ZMod 3)）、n=2：X^2−1=(X−1)(X+1) 在 F_3 上两个因子都是二项式，3-sparse 成立；但 q^2−1=8 没有奇素因子，乘积为空 = 1，右端变成 2=1，矛盾。论文自身也与字面陈述冲突：第 3 节充分性证明里的 P 取的是「q^2−1 的全体素因子」并单独讨论 p_i=2，Example 4.1 又用 Theorem 1.2 推出 F_3 上 n=2^k。故印刷版里的 odd 疑为笔误；按「不替作者修错」的规则，本版保留字面陈述并给出证伪，不擅自改写成含 2 的版本。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "problem",
+     "note": "The paper states: “let p_1, ..., p_s denote the distinct odd prime divisors of q^2-1,” and the Lean faithfully retains “odd.” This printed statement is false: over F_3, X^2-1=(X-1)(X+1) is 3-sparse, but 2 is not an odd prime divisor of 3^2-1=8, so the right-hand side permits only n=1. The abstract instead says “prime divisors,” suggesting a misprint, but the Lean does not silently correct it.",
+     "readback": "For every finite field K of odd prime-power order q=r^e and every positive n not divisible by r, X^n-1 is 3-sparse over K exactly when n is the product, over all odd prime divisors ℓ of q^2-1, of ℓ raised to the exponent of ℓ in n.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -68178,7 +68208,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_2": {
    "id": "A2583.claim_2",
@@ -68188,11 +68219,33 @@
    "label": "Corollary 1.3",
    "original": "For any odd prime power $q$, there exist only finitely many primes $p$ such that $X^p-1$ is $3$-sparse over $\\mathbb{F}_q$.",
    "plain": "对任意奇素数幂阶的有限域 K，使 X^p-1 3-sparse 的素数 p 的集合有限。3-sparse 同 claim_1 的展开。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "This matches the printed Corollary 1.3: “For any odd prime power q, there exist only finitely many primes p such that X^p-1 is 3-sparse over F_q.” The use of an arbitrary finite field of cardinality q=r^e is equivalent to working over F_q.",
+     "readback": "For every finite field K whose cardinality is r^e with r an odd prime and e at least one, the set of primes p for which X^p-1 is 3-sparse over K is finite.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68206,7 +68259,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_3": {
    "id": "A2583.claim_3",
@@ -68216,11 +68270,33 @@
    "label": "Lemma 2.1",
    "original": "Let $r$ be a prime, and let $m,n$ be positive integer. Then $\\Phi_{mr^n}(X)=\\Phi_{mr}(X^{r^{n-1}})$.",
    "plain": "分圆多项式用 Mathlib 的 Polynomial.cyclotomic（由 Z 上的分圆多项式映射得到），K 为有限域；在特征不整除指标时与论文第2节的根之积定义一致，在特征整除指标时论文的根之积定义无意义，故按通常的分圆多项式恒等式（引文 Lidl-Niederreiter Exercise 2.57）读。n>=1 守卫使指数 r^(n-1) 无截断减法问题。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “Let r be a prime, and let m,n be positive integer. Then Φ_{mr^n}(X)=Φ_{mr}(X^{r^{n-1}}).” The Lean has exactly these quantifiers and indices, with n=1 giving exponent r^0=1 as intended.",
+     "readback": "For every finite field K, prime r, and positive integers m and n, the cyclotomic polynomial Φ_{mr^n} over K equals Φ_{mr} composed with X^{r^{n-1}}.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68234,7 +68310,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_4": {
    "id": "A2583.claim_4",
@@ -68244,11 +68321,33 @@
    "label": "Lemma 2.2 (first part)",
    "original": "Let $n$ be a positive integer. Then $X^n-1=\\prod_{d\\mid n}\\Phi_d(X)$.",
    "plain": "只取 Lemma 2.2 的第一个断言：X^n-1 等于 n 的正因子的分圆多项式之积，乘积取遍 n.divisors。分圆多项式同 claim_3 用 Mathlib 定义。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "This is the first printed assertion of Lemma 2.2: “Let n be a positive integer. Then X^n-1=\\prod_{d\\mid n}\\Phi_d(X).” It formalizes only that part, not the subsequent irreducible-factorization assertion.",
+     "readback": "For every finite field K and positive integer n, X^n-1 equals the product of Φ_d(X) over all positive divisors d of n.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68262,7 +68361,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_5": {
    "id": "A2583.claim_5",
@@ -68272,11 +68372,33 @@
    "label": "Lemma 2.3(a)",
    "original": "Let $p$ be a prime and $a\\ge 2$ be an integer. For any positive integer $k$: (a) If $p$ is odd and $p\\mid(a-1)$, then $v_p(a^k-1)=v_p(a-1)+v_p(k)$.",
    "plain": "v_p(n) 用 n.factorization p 表示（在所给的正整数参数上与 p-adic valuation 一致）。a>=2、k>=1 保证 a^k-1、a-1、k 均为正整数，所用自然数减法不截断。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “If p is odd and p ∣ (a-1), then v_p(a^k-1)=v_p(a-1)+v_p(k),” under the global assumptions p prime, a≥2, and k positive. Nat.factorization p represents exactly this valuation, and a≥2 makes the natural subtraction safe.",
+     "readback": "For every odd prime p, integer a at least 2, and positive integer k, if p divides a-1, then the p-adic valuation of a^k-1 equals the sum of the p-adic valuations of a-1 and k.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68290,7 +68412,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_6": {
    "id": "A2583.claim_6",
@@ -68300,11 +68423,33 @@
    "label": "Lemma 2.3(b)",
    "original": "Let $p$ be a prime and $a\\ge 2$ be an integer. For any positive integer $k$: (b) If $p=2$ and $a$ is odd, then $v_2(a^k-1)=v_2(a-1)$ if k is odd, and $v_2(a^k-1)=v_2(a^2-1)+v_2(k)-1$ if k is even.",
    "plain": "v_2 同 claim_5 用 factorization。偶数支的等式写在整数中（右端 -1 在 Z 中），避免自然数截断减法；对奇数 a，a^2-1 的 2-进赋值至少为 3，故与原文的整数等式一致。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper fixes p=2 in Lemma 2.3(b) and gives precisely these odd-k and even-k formulas. The even-k equality is cast to integers so the final subtraction by 1 is not truncated, as required by the printed formula.",
+     "readback": "For every integer a at least 2 and positive integer k with a odd, the 2-adic valuation of a^k-1 equals v_2(a-1) when k is odd, and equals v_2(a^2-1)+v_2(k)-1 when k is even.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68318,7 +68463,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_7": {
    "id": "A2583.claim_7",
@@ -68328,11 +68474,33 @@
    "label": "Lemma 2.4",
    "original": "Let $m_1,m_2\\ge 2$ be integers with $\\gcd(m_1,m_2)=1$. Then for any positive $a$ with $\\gcd(m_1,a)=1$ and $\\gcd(m_2,a)=1$, we have $\\mathrm{ord}_{m_1m_2}(a)=\\mathrm{lcm}(\\mathrm{ord}_{m_1}(a),\\mathrm{ord}_{m_2}(a))$.",
    "plain": "ord_b(a) 按论文第2节定义，用 (ZMod b) 的乘法群中由 ZMod.unitOfCoprime a 给出的单位的 orderOf 表示，因此命题里显式携带互素证明；额外出现的 gcd(a, m1*m2)=1 由 gcd(a,m1)=gcd(a,m2)=1 蕴含，是 ord_{m1*m2}(a) 有定义的守卫。m1,m2>=2 保证对应 ZMod 非平凡。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “Let m_1,m_2≥2 be integers with gcd(m_1,m_2)=1. Then for any positive a with gcd(m_1,a)=1 and gcd(m_2,a)=1,” the displayed order identity holds. The additional coprimality hypothesis Nat.Coprime a (m_1*m_2) is redundant from the printed hypotheses and does not change the statement.",
+     "readback": "For integers m_1,m_2 at least 2 that are coprime, and any positive a coprime to both, the multiplicative order of a modulo m_1m_2 is the least common multiple of its orders modulo m_1 and modulo m_2.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68346,7 +68514,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_8": {
    "id": "A2583.claim_8",
@@ -68356,8 +68525,17 @@
    "label": "Lemma 2.5(a)",
    "original": "Let $q$ be an odd prime power and $p$ be an odd prime divisor of $q^2-1$. Let $k_0$ be the $2$-adic valuation of $q-1$. (a) For any positive integer $k$, the multiplicative order of $q$ modulo $2^k$ is 1 if $1\\le k\\le k_0$, and $2^{k-k_0}$ if $k>k_0$.",
    "plain": "保留 Lemma 2.5 的全局假设（q 为奇素数幂，p 为 q^2-1 的奇素因子），虽然 (a) 本身只用到 q。k_0 写为 (q-1).factorization 2；q>=3 保证 q-1 为正整数。ord_{2^k}(q) 同 claim_7 用单位的 orderOf，显式携带 gcd(q,2^k)=1 的守卫（由 q 为奇数得到）。两个分支分别在 k<=k_0 与 k_0<k 下陈述，第二支中指数 k-k_0 不发生截断。只取 (a)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "problem",
+     "note": "The Lean faithfully reproduces the printed formula in Lemma 2.5(a): “ord_{2^k}(q)= ... 2^{k-k_0}, if k>k_0,” where k_0=v_2(q-1). That formula is false: taking q=7 and k=3 gives k_0=1 and predicts order 4 modulo 8, whereas 7^2≡1 mod 8, so the order is 2. The accompanying refutation proves ¬claim_8; the Lean has not corrected the paper’s formula.",
+     "readback": "For every odd prime power q and every odd prime p dividing q^2-1, if k_0=v_2(q-1) and k is positive with gcd(q,2^k)=1, then ord_{2^k}(q) is 1 for 1≤k≤k_0 and is 2^{k-k_0} for k>k_0.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -68374,7 +68552,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_9": {
    "id": "A2583.claim_9",
@@ -68384,11 +68563,33 @@
    "label": "Lemma 2.7",
    "original": "Let $m$ and $n$ be positive integers, and let $a\\in\\mathbb{F}_q^*$ be of order $M$ in the group $\\mathbb{F}_q^*$. Then $X^m-a$ divides $X^n-1$ if and only if $mM$ divides $n$.",
    "plain": "a in Fq* 用有限域 K 的乘法群单位 u 表示，M 写为 orderOf u，X^m-a 写为 X^m - C(u.val)。m,n>=1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “Let m and n be positive integers, and let a∈F_q^* be of order M ... Then X^m-a divides X^n-1 if and only if mM divides n.” The Lean identifies a with the unit u and M with orderOf u, preserving both positivity assumptions and the divisibility direction.",
+     "readback": "For every finite field K, positive integers m and n, and unit u in K, X^m-u divides X^n-1 if and only if m times the multiplicative order of u divides n.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68402,7 +68603,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   }
  }
 }
