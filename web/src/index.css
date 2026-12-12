@@ -134,6 +134,68 @@ html.dark {
 .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
 @media (max-width: 640px) { .wrap { width: min(100% - 28px, 1240px); } }
 
+/* 构建时写进 #root 的静态摘要：脚本未执行时也能读到页面主旨，搜索引擎不跑 JS 也能抓取。
+   排印刻意对齐 PageHero：h1 同一组 clamp、导语同 measure 同行高，React 接管时文字少跳一次。 */
+.seo-static {
+  width: min(1240px, 100% - 40px);
+  margin-inline: auto;
+  padding: 4rem 0 5rem;
+  overflow-wrap: break-word; /* arXiv 编号这类长串在 320px 也不外溢 */
+}
+.seo-static .seo-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.seo-static h1 {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.seo-static .seo-lede {
+  margin: 1.5rem 0 0;
+  max-width: 48rem;
+  color: var(--dim);
+  line-height: 2;
+  text-wrap: pretty;
+}
+/* preflight 把 ul 的 list-style 清成 none：不补回来，四条要点会变成缩进的散行，看不出是列表。 */
+.seo-static ul {
+  margin: 1.5rem 0 0;
+  padding-left: 1.25rem;
+  max-width: 48rem;
+  color: var(--dim);
+  list-style: disc;
+}
+.seo-static li { margin: 0.5rem 0; }
+.seo-static .seo-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 2rem;
+  font-size: 0.875rem;
+}
+/* 单行 14px 链接只有约 24px 高；补竖向内边距到 ~32px，触屏和键盘都更好点。 */
+.seo-static .seo-nav a { padding-block: 0.25rem; }
+.seo-static a {
+  color: var(--ink);
+  text-decoration: none;
+  /* 底线用 --dim（对底色 4.9:1、深色 7.7:1）：--line 只有 1.3:1，扫读时等于没有链接提示。 */
+  border-bottom: 1px solid var(--dim);
+}
+.seo-static a:hover,
+.seo-static a:active { border-bottom-color: var(--ink); }
+@media (max-width: 640px) {
+  .seo-static { width: min(100% - 28px, 1240px); padding-top: 2.5rem; }
+}
+
 .skip-link {
   position: fixed; left: 12px; top: -80px; z-index: 100;
   background: var(--surface); color: var(--ink);

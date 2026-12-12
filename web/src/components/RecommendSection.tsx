@@ -39,8 +39,8 @@ export default function RecommendSection() {
   const ready = check.kind === 'ok' || check.kind === 'rejected'
 
   return (
-    <section id="recommend" className="scroll-mt-24 border-t border-line py-10 md:py-16" aria-labelledby="recommend-title">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-line pb-4">
+    <section id="recommend" className="scroll-mt-24 py-10 md:py-16" aria-labelledby="recommend-title">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b border-line pb-4">
         <h2 id="recommend-title" className="display min-w-0 text-2xl md:text-3xl">推荐一篇论文</h2>
         <CopyButton text={RECOMMEND_PROMPT} label="复制给 AI 的推荐 prompt" />
       </div>
@@ -50,63 +50,63 @@ export default function RecommendSection() {
         <b className="font-semibold text-ink">能写才收</b>，通常一小时内回复。
       </p>
       <div className="mt-6">
-          <form
-            className="max-w-2xl space-y-5"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (ready) window.open(recommendIssueUrl(check.kind === 'ok' ? check.id : ref.trim(), note), '_blank', 'noreferrer')
-            }}
-          >
-            <label className="block">
-              <span className="mb-2 block text-sm text-dim">arXiv 编号或链接</span>
-              <input
-                className={FIELD + ' num'}
-                value={ref}
-                onChange={(e) => setRef(e.target.value)}
-                placeholder="2501.01234 或 https://arxiv.org/abs/2501.01234"
-                autoComplete="off"
-                spellCheck={false}
-                aria-describedby="check-msg"
-              />
-            </label>
-            <p id="check-msg" className="min-h-6 text-sm leading-6" aria-live="polite">
-              {loading && !data.tasks ? (
-                <span className="text-dim">正在读待领池…</span>
-              ) : check.kind === 'ok' ? (
-                <span className="text-mineral">
-                  <a className="link-quiet" href={arxivUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
-                  还没人审过，可以推荐。
-                </span>
-              ) : check.kind === 'rejected' ? (
-                <span className="text-amber">
-                  以前被判暂不收：{check.why || '写不出忠实的 Lean 命题'}。补充说明哪条结论能写成 Lean，可以再推荐一次。
-                </span>
-              ) : check.kind !== 'empty' ? (
-                <span className="text-vermilion">{CHECK_TEXT[check.kind]}</span>
-              ) : null}
-            </p>
+        <form
+          className="max-w-2xl space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (ready) window.open(recommendIssueUrl(check.kind === 'ok' ? check.id : ref.trim(), note), '_blank', 'noreferrer')
+          }}
+        >
+          <label className="block">
+            <span className="mb-2 block text-sm text-dim">arXiv 编号或链接</span>
+            <input
+              className={FIELD + ' num'}
+              value={ref}
+              onChange={(e) => setRef(e.target.value)}
+              placeholder="2501.01234 或 https://arxiv.org/abs/2501.01234"
+              autoComplete="off"
+              spellCheck={false}
+              aria-describedby="check-msg"
+            />
+          </label>
+          <p id="check-msg" className="min-h-6 text-sm leading-6" aria-live="polite">
+            {loading && !data.tasks ? (
+              <span className="text-dim">正在读待领池…</span>
+            ) : check.kind === 'ok' ? (
+              <span className="text-mineral">
+                <a className="link-quiet" href={arxivUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
+                还没人审过，可以推荐。
+              </span>
+            ) : check.kind === 'rejected' ? (
+              <span className="text-amber">
+                以前被判暂不收：{check.why || '写不出忠实的 Lean 命题'}。补充说明哪条结论能写成 Lean，可以再推荐一次。
+              </span>
+            ) : check.kind !== 'empty' ? (
+              <span className="text-vermilion">{CHECK_TEXT[check.kind]}</span>
+            ) : null}
+          </p>
 
-            <label className="block">
-              <span className="mb-2 block text-sm text-dim">哪条结论值得查（可以不写）</span>
-              <textarea
-                className={FIELD + ' min-h-28 leading-7'}
-                value={note}
-                maxLength={500}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="例如：Theorem 3 的计数公式在小参数下可以直接验算"
-              />
-            </label>
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={!ready}
-                className="inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2.5 text-sm text-surface transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                在 GitHub 提交推荐
-              </button>
-              <span className="text-xs text-dim">每人每天最多 100 篇</span>
-            </div>
-          </form>
+          <label className="block">
+            <span className="mb-2 block text-sm text-dim">哪条结论值得查（可以不写）</span>
+            <textarea
+              className={FIELD + ' min-h-28 leading-7'}
+              value={note}
+              maxLength={500}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="例如：Theorem 3 的计数公式在小参数下可以直接验算"
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={!ready}
+              className="inline-flex items-center gap-2 border border-ink bg-ink px-4 py-2.5 text-sm text-surface transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              在 GitHub 提交推荐
+            </button>
+            <span className="text-xs text-dim">每人每天最多 100 篇</span>
+          </div>
+        </form>
         <details className="mt-8 max-w-3xl border border-line bg-surface">
           <summary className="cursor-pointer list-none px-4 py-2.5 text-xs text-dim transition-colors hover:bg-surface-2 hover:text-ink">
             推荐之后会怎样
@@ -124,39 +124,39 @@ export default function RecommendSection() {
         </details>
 
         <h3 className="mt-10 mb-4 text-base font-semibold">最近的推荐</h3>
-          {loading && !data.proposals ? (
-            <Skeleton rows={4} />
-          ) : recent.length ? (
-            <ul className="divide-y divide-line border-y border-line">
-              {recent.map((p, i) => {
-                const st = STATUS_LABEL[str(p.status)] || { label: str(p.status), tone: 'neutral' as const }
-                return (
-                  <li key={p.id + i} className="grid gap-2 py-4 md:grid-cols-[9rem_1fr_auto] md:items-baseline md:gap-6">
-                    <Tag tag={st} className="justify-self-start" />
-                    <div className="min-w-0">
-                      <a className="link-quiet text-base text-ink" href={arxivUrl(p.id)} target="_blank" rel="noreferrer">
-                        <span className="num text-dim">{p.id}</span> {str(p.title)}
+        {loading && !data.proposals ? (
+          <Skeleton rows={4} />
+        ) : recent.length ? (
+          <ul className="divide-y divide-line border-y border-line">
+            {recent.map((p, i) => {
+              const st = STATUS_LABEL[str(p.status)] || { label: str(p.status), tone: 'neutral' as const }
+              return (
+                <li key={p.id + i} className="grid gap-2 py-4 md:grid-cols-[9rem_1fr_auto] md:items-baseline md:gap-6">
+                  <Tag tag={st} className="justify-self-start" />
+                  <div className="min-w-0">
+                    <a className="link-quiet text-base text-ink" href={arxivUrl(p.id)} target="_blank" rel="noreferrer">
+                      <span className="num text-dim">{p.id}</span> {str(p.title)}
+                    </a>
+                    {(p.claim || p.why) && (
+                      <p className="mt-1 text-sm leading-6 text-dim">{p.status === 'accepted' ? p.claim : p.why}</p>
+                    )}
+                  </div>
+                  <div className="text-xs text-dim md:text-right">
+                    {p.user && <Link className="link-quiet" to={userPath(str(p.user))}>{p.user}</Link>}
+                    {' · '}
+                    {p.issue ? (
+                      <a className="link-quiet" href={issueUrl(p.issue)} target="_blank" rel="noreferrer">
+                        {relTime(p.decided_at || p.at)}
                       </a>
-                      {(p.claim || p.why) && (
-                        <p className="mt-1 text-sm leading-6 text-dim">{p.status === 'accepted' ? p.claim : p.why}</p>
-                      )}
-                    </div>
-                    <div className="text-xs text-dim md:text-right">
-                      {p.user && <Link className="link-quiet" to={userPath(str(p.user))}>{p.user}</Link>}
-                      {' · '}
-                      {p.issue ? (
-                        <a className="link-quiet" href={issueUrl(p.issue)} target="_blank" rel="noreferrer">
-                          {relTime(p.decided_at || p.at)}
-                        </a>
-                      ) : relTime(p.decided_at || p.at)}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="text-sm text-dim">还没有新的推荐。</p>
-          )}
+                    ) : relTime(p.decided_at || p.at)}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="text-sm text-dim">还没有新的推荐。</p>
+        )}
       </div>
     </section>
   )

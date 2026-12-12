@@ -75,14 +75,20 @@ export default function Results() {
           initialQuery={paper}
         />
 
+        {/* 折叠的整页区块：和问题页「历史线索」同一套页级 disclosure（h2 + 底边细线 + 展开/收起）。 */}
         <details
           id="archive"
-          className="border-t border-line py-6"
+          className="group pt-10 md:pt-16"
           open={archiveOpen}
           onToggle={(e) => setArchiveOpen((e.currentTarget as HTMLDetailsElement).open)}
         >
-          <summary className="cursor-pointer font-serif text-lg font-black">
-            旧流程档案 <span className="ml-2 text-sm font-normal text-dim">2026-12-10 前的 Python 审计，已停收，不算进统计</span>
+          <summary className="flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b border-line pb-4 transition-colors hover:bg-surface-2">
+            <h2 className="display min-w-0 text-2xl md:text-3xl">旧流程档案</h2>
+            <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-dim">
+              <span>2026-12-10 前的 Python 审计，已停收，不算进统计</span>
+              <span className="group-open:hidden">展开 ↓</span>
+              <span className="hidden group-open:inline">收起 ↑</span>
+            </span>
           </summary>
           <div className="mt-6">{archiveOpen && <ArchiveList />}</div>
         </details>

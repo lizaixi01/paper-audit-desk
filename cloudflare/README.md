@@ -4,6 +4,11 @@
 国内访问 github.io 常随机卡 10 秒以上，访问 Cloudflare 稳定。镜像不存内容，数据始终与 github.io 一致，
 只有 `cloudflare/` 下的代码改了才需要重新部署（`.github/workflows/cloudflare.yml`）。
 
+构建产物里的资源是绝对路径（`/paper-audit-desk/assets/…`），所以镜像会收到两种形态的请求：
+镜像根的 `/join`、`/assets/…`，以及带项目前缀的 `/paper-audit-desk/join`、`/paper-audit-desk/assets/…`。
+worker 把没带前缀的补上 `/paper-audit-desk`，已经带前缀的原样转发（不会拼成双前缀）；上游跳回 github.io 的
+`Location` 也按访客用的形态改回镜像地址。
+
 ## 一次性设置（仓库维护者）
 
 1. 注册 Cloudflare（免费）。在 My Profile → API Tokens 新建 token，权限选 Account → Cloudflare Pages → Edit。

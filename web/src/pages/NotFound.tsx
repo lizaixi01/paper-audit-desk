@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 /**
  * 旧静态站的页内锚点（QQ 群、issue 里流通过的地址，如 index.html#bounty）。
- * HashRouter 把 #bounty 当成路由 /bounty，这里落到对应的新位置，不让老链接 404。
+ * 入口脚本会先改写已知的 hash；这里再兜一层，避免老地址落到 404。
  */
 const LEGACY_ANCHORS: Record<string, string> = {
   bounty: '/join?section=bounty',
