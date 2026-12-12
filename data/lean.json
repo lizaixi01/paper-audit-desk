@@ -17672,7 +17672,36 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 2.1",
+     "Theorem 2.2",
+     "Theorem 2.4",
+     "Lemma 2.5",
+     "Theorem 2.6",
+     "Lemma 3.2",
+     "Theorem 3.4",
+     "Lemma 3.5",
+     "Theorem 4.1",
+     "Theorem 4.2",
+     "Theorem 4.3",
+     "Lemma 4.4",
+     "Theorem 4.5",
+     "Theorem 4.6",
+     "Lemma 5.2",
+     "Theorem 5.3",
+     "Corollary 5.4",
+     "Lemma 5.5",
+     "Theorem 5.6"
+    ],
+    "missing": [],
+    "main": "Theorem 4.5",
+    "at": "2026-12-12T12:21:23Z"
+   }
   }
  },
  "claims": {
@@ -58442,11 +58471,33 @@
    "label": "Lemma 4.4",
    "original": "Every non-trivial eigenvalue of a complete $(c,d)$-biregular graph is zero.",
    "plain": "照原文把完全 (c,d)-二正则图实现为完全二部图 K(d,c)：左部 d 个顶点各连右部 c 个顶点，邻接矩阵在 ℝ 上。λ 为特征值指存在非零实向量 v 使 A v = λ v。原文的非平凡特征值是除 ±√(cd) 以外的特征值；结论是这种 λ 必为 0。Lean 中对任意两部大小 m、n 陈述（取 m=d、n=c 即得原文），λ ≠ √(mn) 且 λ ≠ -√(mn) 时 λ=0。证明按原文：设左部和右部坐标和为 sL、sR，特征方程给出 λ·sL=m·sR、λ·sR=n·sL；λ≠0 时会推出 sL≠0 且 λ²=mn，与排除的两个值矛盾。这里采用实对称邻接矩阵与实特征值的读法，未使用论文未写的额外假设。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2552,
+     "verdict": "ok",
+     "note": "The paper states: “Every non-trivial eigenvalue of a complete $(c,d)$-biregular graph is zero.” A complete $(c,d)$-biregular graph is $K_{c,d}$, whose trivial eigenvalues are $\\pm\\sqrt{cd}$, so the Lean statement matches the printed lemma. The degenerate cases m = 0 or n = 0 are merely vacuous; nonempty instances, such as $K_{2,2}$, satisfy the hypotheses.",
+     "readback": "For all natural numbers m and n and every real number λ, if λ is an eigenvalue of the adjacency matrix of the complete bipartite graph K_{m,n}, and λ is neither √(mn) nor −√(mn), then λ = 0.",
+     "at": "2026-12-12T12:21:23Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 2552,
+    "at": "2026-12-12T12:21:23Z",
+    "module": "Audit.A2552",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Zinczinc67",
@@ -58460,7 +58511,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:21:23Z"
   }
  }
 }
