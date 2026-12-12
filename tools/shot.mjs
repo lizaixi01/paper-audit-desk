@@ -1,9 +1,11 @@
 // 截图小工具：启动 vite preview（web/dist）→ 无头 Chrome 打开页面 → 存 PNG。
 // 用法：
-//   node tools/shot.mjs --hash '#/community' --out .impeccable/shots/r3/community-1440.png
-//   参数：--hash 路由（默认 '#/'）| --url 完整地址（优先）| --out 输出路径（必填）
+//   node tools/shot.mjs --path community --out .impeccable/shots/r3/community-1440.png
+//   参数：--path 干净路由（默认 ''＝站点根；可带 ?query，开头 '/' 可省略）
+//         --url 完整地址（优先）| --out 输出路径（必填）
 //         --width 1440 --height 1000 | --full 整页 | --theme dark|light | --wait 800
 //         --eval "js 表达式" 额外求值并打印结果 | --block "url1,url2" 额外阻断的 URL
+//   兼容：旧的 --hash '#/community' 仍可用（'#/x' → 'x'，'#/' → ''）。
 // 前置：先 pnpm --dir web build（脚本不构建，保证看到的是 dist 里的产物）。
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -25,8 +27,17 @@ function arg(name, fallback = '') {
   const next = process.argv[i + 1];
   return next && !next.startsWith('--') ? next : true;
 }
-const hash = String(arg('hash', '#/'));
+const rawPath = arg('path', '');
+const rawHash = arg('hash', '');
 const urlArg = arg('url', '');
+
+/** 路由写法统一成干净路径：'#/community'、'/community'、'community' 都得到 'community'。 */
+function cleanPath(value) {
+  if (value === true || value == null) return '';
+  return String(value).trim().replace(/^#/, '').replace(/^\/+/, '');
+}
+// --path 是新写法（默认 ''＝站点根）；--hash 兼容旧脚本（'#/x' → 'x'，'#/' → ''）；--url 仍最优先。
+const routePath = cleanPath(rawPath) || cleanPath(rawHash);
 const out = String(arg('out', '.impeccable/shots/shot.png'));
 const width = Number(arg('width', 1440));
 const height = Number(arg('height', 1000));
@@ -171,12 +182,12 @@ try {
   await cdp.send('Network.enable');
   await cdp.send('Network.setBlockedURLs', { urls: blocked });
 
-  const url = urlArg ? String(urlArg) : appUrl + hash;
+  const url = urlArg ? String(urlArg) : appUrl + routePath;
   // 主题在 localStorage 里，先落到应用源再写入，然后导航
   await cdp.send('Page.navigate', { url: appUrl });
   await sleep(300);
-  // 先打开目标页再写主题：hash 路由的第二次 navigate 是 same-document，不会重挂 React，
-  // 只有 reload 才会让 index.html 里的主题内联脚本按新值生效。
+  // 主题存在 localStorage：先打开目标页，再写值、reload，index.html 里的内联脚本才会按新值上色。
+  // 干净路径之间是整页加载（不再有 same-document 的 hash 跳转），流程不变：截图拿到的总是 reload 后那一帧。
   await cdp.send('Page.navigate', { url });
   await sleep(400);
   await cdp.send('Runtime.evaluate', { expression: 'localStorage.setItem("theme", ' + JSON.stringify(theme) + '); 1' });

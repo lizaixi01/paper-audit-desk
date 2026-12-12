@@ -92,11 +92,25 @@ class Submit(unittest.TestCase):
         (self.dir / name).write_text(text, encoding='utf-8')
         return str(self.dir / name)
 
+    def test_lean_submission_without_model_is_sent_back(self):
+        proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
+        env = {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_')) or k in desk.MODEL_ENV}
+        calls, buf = [], io.StringIO()
+        with mock.patch.dict(desk.os.environ, env), mock.patch.object(desk.subprocess, 'run', fake_run('x\n', calls)), \
+                mock.patch.object(sys, 'argv', ['desk.py', 'refute', 'A12.claim_3', proof]), redirect_stdout(buf):
+            with self.assertRaises(SystemExit):
+                desk.main()
+        self.assertEqual(calls, [])                                  # 没开 issue
+        self.assertIn('--model <你的模型 id>', buf.getvalue())
+        with mock.patch.dict(desk.os.environ, dict(env, ANTHROPIC_MODEL='claude-opus-5-5')):
+            self.assertEqual(desk.detect_agent(given={})['model'], 'claude-opus-5-5')   # Harness 环境变量里有就自动填
+
     def test_titles_and_bodies(self):
         proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
         with mock.patch.object(desk.os, 'unlink'):
-            title, body = self.run_main('refute', 'A12.claim_3', proof)
+            title, body = self.run_main('refute', 'A12.claim_3', proof, '--model', 'unknown')
             self.assertEqual(title, 'refute A12.claim_3')
+            self.assertNotIn('desk-agent {"model"', body.read_text(encoding='utf-8'))   # unknown 记为未报
             self.assertIn('```lean\nimport Mathlib', body.read_text(encoding='utf-8'))
             with mock.patch.dict(desk.os.environ, {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_'))}):
                 title, body = self.run_main('misformal', 'A12.claim_3', '形式化漏了 n ≥ 3 的前提')

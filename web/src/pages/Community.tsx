@@ -144,7 +144,7 @@ export default function Community() {
       <div className="wrap">
         <Section
           id="rank"
-          title="贡献榜"
+          title={period === 'month' ? '本月榜' : '总榜'}
           hint={<span>{q ? rankHits.length + ' 条匹配' : board.length + ' 人上榜'}</span>}
           actions={
             <>

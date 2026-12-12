@@ -92,8 +92,8 @@ function StageRow({ n, stage: s, max, open, onToggle }: { n: number; stage: Todo
             <span className="text-[15px] text-ink">{s.label}</span>
             <span className="text-xs text-dim">{s.what}</span>
           </span>
-          <span className="mt-2 block h-2 w-full bg-line" aria-hidden>
-            {count > 0 && <span className="block h-full rounded-r-[4px] bg-amber" style={{ width: Math.max(1, (count / max) * 100) + '%' }} />}
+          <span className="mt-2 block h-2 w-full bg-surface-2" aria-hidden>
+            {count > 0 && <span className="block h-full bg-amber" style={{ width: Math.max(1, (count / max) * 100) + '%' }} />}
           </span>
           <span className="mt-1 block text-xs text-dim">
             每轮做 <span className="num text-ink">{s.limit}</span> 件

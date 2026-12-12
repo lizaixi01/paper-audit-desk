@@ -7,14 +7,14 @@ Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把
 | 分支 | 内容 | 谁维护 |
 |---|---|---|
 | `main` | `data/`、`reports/`、`badges/`、`prompt/`、`web/` 源码、文档 | 机器人 / 维护者 |
-| `gh-pages` | 线上站点：`web/dist` 的页面与 `assets/` + `data/`、`reports/`、`badges/`、`scripts/` + `prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`icon.svg`、`.nojekyll` | 下面三个工作流 |
+| `gh-pages` | 线上站点：`web/dist` 的页面（6 条正式路由各一份 `.html`，`lean.html`、`recommend.html` 两个旧地址跳转页，`404.html`、`sitemap.xml`、`robots.txt`）与 `assets/` + `data/`、`reports/`、`badges/`、`scripts/` + `prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`icon.svg`、`.nojekyll` | 下面三个工作流 |
 
 工作流分工：
 
 - **`deploy-web.yml`**：只在 `web/**` 合入 `main` 时跑（也可手动 `workflow_dispatch`）。
-  `pnpm --dir web install --frozen-lockfile` → `pnpm --dir web build` → 用 `web/dist` 覆盖 `gh-pages` 的页面与 `assets/`。
-  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`.nojekyll` 复制过去，第一版就有数据和报告；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
-  之后每次发布**保留**这些内容，并清掉旧静态站的根目录文件（`index.html`、`site.css`、`site-core.js`、`page-*.js`、`vendor/`）避免残留。
+  `pnpm --dir web install --frozen-lockfile` → `pnpm --dir web build`（最后一步是 `prerender`）→ 用 `web/dist` 覆盖 `gh-pages` 的页面与 `assets/`。
+  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`.nojekyll` 复制过去，第一版就有数据和报告（单独下载的 `desk.py` 的 `lean-check` 从网站取它）；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
+  之后每次发布先删掉 `gh-pages` 根目录的所有 `*.html`，再整体复制 `web/dist`：6 份正式路由页、`lean.html`/`recommend.html` 两个跳转页、`404.html`、`sitemap.xml`、`robots.txt` 一起更新，不会残留上一版路由页；`data/` 等其余内容**保留**，旧静态站的 `site.css`、`site-core.js`、`page-*.js`、`vendor/` 继续清理。
   `web/dist/sw.js`（`web/public/sw.js` 的自毁式 service worker，旧访客靠它清缓存并退出旧壳）必须存在，缺失时发布直接失败。
   push 被别的 job 抢先时自动重试 5 次。
 - **`sync-pages.yml`**：`desk`、`lean` 机器人跑完后（`workflow_run`）、每 10 分钟、手动触发。
@@ -25,6 +25,15 @@ Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把
 > 所以数据同步靠 `workflow_run`（机器人跑完）+ `schedule`（定时兜底），不要给 `sync-pages` 加 `push` 触发器。
 
 数据更新不会触发前端构建，符合「数据与展示解耦」的约定。
+
+### SEO / 静态预渲染
+
+`pnpm --dir web build` 的最后一步 `web/scripts/prerender.mjs` 按 `web/seo-routes.json` 为 6 条正式路由各生成一份静态 HTML（`index.html`、`join.html`、`findings.html`、`results.html`、`community.html`、`user.html`），每页有独立的 title、description、canonical、OG/Twitter、JSON-LD 和一段可读摘要；已并入其它页面的旧地址 `/lean`、`/recommend` 另生成 `lean.html`、`recommend.html` 两个 `noindex` 跳转页（有 query 时原样带过去）；同时生成 `404.html`（`noindex`）、`sitemap.xml`、`robots.txt`。GitHub Pages 对 `/join` 这类路径直接返回 `join.html`，不执行 JS 的爬虫与社交预览也能拿到内容，应用启动后照常接管。
+
+- **不能只靠 SPA**：只发一份空壳 `index.html` 时所有页面共用一个标题，不执行 JS 的抓取只看得到模板；静态预渲染让每个 URL 有自己的 title、description 与 canonical。
+- **`sitemap.xml` 需要人工提交**：在 Google Search Console / Bing Webmaster Tools 里提交 `https://lizaixi01.github.io/paper-audit-desk/sitemap.xml`，发布流程不会自动提交。
+- **`robots.txt` 只在站点根生效**：GitHub Pages 项目站的根是 `https://lizaixi01.github.io/paper-audit-desk/robots.txt`；`https://lizaixi01.github.io/robots.txt` 属于 github.io 根域，不由我们控制。国内镜像挂在自定义域名根目录时，镜像的 `robots.txt` 才在域名根生效。
+- **Cloudflare 镜像**：同一份 `dist` 挂在站点根路径；`cloudflare/functions/[[path]].js` 把没带 `/paper-audit-desk` 前缀的请求补一次前缀、已带前缀的原样转发，转发时保留 query；上游 301/302 的 `Location` 按访客进来时的形态改写，不把人带回 github.io。canonical/OG 仍指 `github.io`，镜像不会被当成另一个站收录。镜像不存内容，只有 `cloudflare/` 下的代码变了才需要重跑 `cloudflare` 工作流。
 
 ## 2. 第一次发布 `gh-pages`
 
@@ -96,7 +105,7 @@ curl -fsS  https://lizaixi01.github.io/paper-audit-desk/ | grep -o 'Paper Audit 
 ```
 
 - **不要绑定自定义域名**：国内访问走自己的域名 + CDN（[CN_MIRROR.md](CN_MIRROR.md)），绑定后域名会指向 GitHub 海外服务器。
-- 切换当天已删除 `main` 根目录的旧静态站（`index.html`、`community/findings/join/results/user.html`、`site-core.js`、`site.css`、`page-*.js`、`sw.js`、`vendor/`、根目录 `icon.svg`）以及 `tools/check_site.py`、`tools/bump_version.py`、`tools/build_vendor.mjs`；`pr.yml` 不再跑静态站检查。旧地址仍可用：`web/public/*.html` 把它们重定向到 `#/…`。
+- 切换当天已删除 `main` 根目录的旧静态站（`index.html`、`community/findings/join/results/user.html`、`site-core.js`、`site.css`、`page-*.js`、`sw.js`、`vendor/`、根目录 `icon.svg`）以及 `tools/check_site.py`、`tools/bump_version.py`、`tools/build_vendor.mjs`；`pr.yml` 不再跑静态站检查。旧地址仍可用：旧 `#/…`、旧 `.html` 和旧页内锚点由 `web/index.html` 的内联脚本在启动时改写成正式路径，地址栏不留 `#`；构建期也已生成同名静态页（`join.html` 等），GitHub Pages 直接返回。
 - 图标只由 `web/public/icon.svg` 随前端发布；之前 `sync-pages` 会同步根目录的旧图标把它盖掉，现已从两条工作流里移除。
 
 ## 4. 回滚

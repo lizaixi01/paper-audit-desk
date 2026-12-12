@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Moon, Sun, UserRound } from 'lucide-react'
 import { useTheme } from '../lib/useTheme'
 import { GITHUB, REPO, SITE } from '../lib/site'
-import { useData } from '../lib/useData'
+import { applySeo } from '../lib/seo'
 import BrandMark from '../components/BrandMark'
 import GroupBadge from '../components/GroupBadge'
 import ScrollProgress from '../components/ScrollProgress'
@@ -24,23 +24,13 @@ const NAV = [
   { to: '/community', label: '贡献榜' },
 ]
 
-const TITLES: Record<string, string> = {
-  '/': '首页',
-  '/join': '加入',
-  '/findings': '问题与证据',
-  '/results': '论文',
-  '/community': '贡献榜',
-  '/user': '我的',
-}
-
 function Footer() {
-  const { data } = useData(['overview'])
   return (
     <footer className="mt-24 border-t border-line">
       <div className="wrap flex flex-col gap-4 py-10 md:flex-row md:items-start md:justify-between">
         <div className="max-w-xl space-y-2 text-sm text-dim">
           <p>
-            数据更新于 <span className="num text-ink">{data.overview?.updated ?? '—'}</span> · 尚未联系论文作者 ·{' '}
+            尚未联系论文作者 ·{' '}
             <a className="link-quiet" href={`${SITE}/AUDIT_STANDARD.md`}>审计标准</a> · Apache-2.0
           </p>
           <p>交流 QQ 群 832636034 · 本站结论只到 L2，人工核实与联系作者仍在进行。</p>
@@ -74,8 +64,7 @@ export default function AppShell() {
     window.scrollTo({ top: 0, behavior: 'auto' })
     const main = document.getElementById('main')
     main?.focus({ preventScroll: true })
-    const name = TITLES[location.pathname]
-    document.title = name ? name + ' · Paper Audit Desk' : 'Paper Audit Desk · 论文审计台'
+    applySeo(location.pathname)
     // 窄屏下导航横向滚动：把当前项滚进可视区，否则最后一项会被挡住。
     document
       .querySelector<HTMLElement>('nav[aria-label="主导航"] a[aria-current="page"]')
@@ -88,7 +77,7 @@ export default function AppShell() {
         className="skip-link"
         href="#main"
         onClick={(event) => {
-          // HashRouter 会把 #main 当成路由 /main（直接 404）：页内跳转自己来，不动 hash。
+          // 页内跳转自己滚，地址栏不留下没用的 #main。
           event.preventDefault()
           const main = document.getElementById('main')
           main?.scrollIntoView({ block: 'start' })
