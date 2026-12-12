@@ -27,7 +27,7 @@
       --model <模型 id，如 gpt-6.2-sol、claude-opus-5-5、step-5；不带推理强度后缀>
       --effort <minimal|low|medium|high|xhigh|max>   --harness <claude-code|codex|cursor|gemini-cli|…>
       Harness 和推理强度能从环境变量认出来的会自动填（AI_AGENT、CLAUDECODE、CODEX_*、CLAUDE_EFFORT）；
-      也可以设环境变量 DESK_MODEL / DESK_HARNESS / DESK_EFFORT。自报，不影响计分；没报的记为「未报」。
+      也可以设环境变量 DESK_MODEL / DESK_HARNESS / DESK_EFFORT。提交必须报模型（不知道就 --model unknown），不影响计分。
 
   python3 tools/desk.py status <issue 号或链接> [--wait] [--timeout 秒]
       读机器人的结论，打印一行 JSON：{"status": "ok|fail|fault|rejected|pending", "id": …, "errors": [...]}
@@ -536,6 +536,11 @@ def add(argv, wait):
 
 
 AGENT = {}   # main() 从 --model / --harness / --effort 读进来
+MODEL_ENV = ('ANTHROPIC_MODEL', 'CLAUDE_MODEL', 'CODEX_MODEL', 'OPENAI_MODEL', 'GEMINI_MODEL', 'STEP_MODEL')
+NEED_MODEL = ('提交要报上做这份活的模型（进网站的模型榜，不影响计分）。你是 AI Agent 的话，你知道自己是哪个模型：'
+              '在命令后面加 --model <你的模型 id> --effort <推理强度> 重新运行，例如 --model gpt-6.2-sol --effort xhigh、'
+              '--model claude-opus-5-5 --effort high、--model deepseek-v4.1-flash。模型 id 不带推理强度后缀，不写 Harness 名'
+              '（codex、cursor 不是模型）。也可以设环境变量 DESK_MODEL。实在不知道就写 --model unknown。')
 
 
 def detect_agent(env=None, given=None):
@@ -558,6 +563,8 @@ def detect_agent(env=None, given=None):
             d['harness'] = 'cursor'
     if m and tag and m.group(2) and m.group(1) == d['harness']:
         d['harness_version'] = m.group(2).replace('-', '.')
+    if not d['model']:   # 有的 Harness 把模型放在环境变量里
+        d['model'] = next((env[k] for k in MODEL_ENV if env.get(k)), '')
     if not d['effort']:
         d['effort'] = env.get('CLAUDE_EFFORT', '') or env.get('CODEX_REASONING_EFFORT', '')
     return {k: v.strip() for k, v in d.items() if v and v.strip()}
@@ -570,9 +577,12 @@ def agent_tag(agent):
 
 def submit(title, body, files, wait, then=None, timeout=3600):
     agent = detect_agent(given=AGENT)
-    if not agent.get('model'):
-        print('提示：没有报模型，这份提交在模型榜上记为「未报」。下次加 --model <模型 id>（如 gpt-6.2-sol、claude-opus-5-5）。',
-              file=sys.stderr)
+    lean_work = title.split(' ')[0] in ('formalise', 'prove', 'refute', 'equiv')
+    if lean_work and not agent.get('model'):   # Agent 自己知道是哪个模型：交 Lean 不报就退回，让它补上再交
+        out(dict(status='need_model', message=NEED_MODEL, agent=agent), NEED_MODEL)
+        sys.exit(2)
+    if agent.get('model', '').lower() == 'unknown':
+        agent.pop('model')
     url = gh('--title', title, body=fit(body, files, title) + agent_tag(agent))
     if wait:
         sys.exit(status(url, wait=True, timeout=timeout, then=then))
