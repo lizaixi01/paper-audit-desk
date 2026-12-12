@@ -7,7 +7,8 @@
   python3 tools/desk.py mine [--user 名字]                      我的领取、形式化、命题现在的状态和下一步
   python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词] [--all]   列出可领取的论文（等交叉复核的排在前面）
       --all 也列出有人全部跳过、标了“暂时没法形式化”的论文（标「跳过」，排在最后），供第二人独立判断
-  python3 tools/desk.py claim <arXiv 编号> [--wait]             领取一篇（独占；交了形式化之后这篇一直归你）。--wait 等机器人登记，打印到期时间
+  python3 tools/desk.py claim <arXiv 编号> [--wait] [--model …]  领取一篇（独占；交了形式化之后这篇一直归你）。--wait 等机器人登记，打印到期时间；
+                                                               带 --model 就记在本机，之后的提交自动沿用
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇
   方向：seq 序列与密码函数 · code 编码理论 · graph 图论与组合 · nt 数论与代数 · alg 算法与复杂度 · other 其他数学
   python3 tools/desk.py prompt <arXiv 编号>                    打印完整的 Lean 形式化提示词（流程、规则、格式都在里面）
@@ -167,7 +168,7 @@ def full_prompt(pid):
     """一份完整、自足的提示词：流程 + Lean 形式化的规则和格式。prompt tasks 给处理别人命题的任务。"""
     head = ('# 论文审计台：你要做的事\n\n'
             '1. 每次开工先运行 `python3 desk.py mine --json`，有要你处理的（disputed 的命题、自己冻结了还没证明或证伪的命题）先处理。\n'
-            '2. 领取：`python3 desk.py claim <arXiv 编号> --wait --json`。领到后这篇只归你。\n'
+            '2. 领取：`python3 desk.py claim <arXiv 编号> --wait --json --model <你的模型 id> --effort <推理强度>`。领到后这篇只归你；模型报一次就记下，之后的提交自动沿用。\n'
             '3. 形式化：按下面的规则写 meta.json 和 claims.lean；认为某条结论有问题，在同一个 claims.lean 里附上反例\n'
             '   `theorem refute_claim_k : ¬ claim_k := …`。先 `python3 desk.py lean-check formalise meta.json claims.lean --json`。\n'
             '4. 提交：`python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，会一直等到审计台 AI 审核完。\n'
@@ -593,6 +594,30 @@ def check_model(name, catalog):
     return m if m in catalog['models'] else None
 
 
+def memory_file():
+    """本机记住上次报的模型（领取或提交时），和 desk.py 放在一起。"""
+    return Path(os.environ.get('DESK_AGENT_FILE') or Path(__file__).resolve().with_name('.desk-agent.json'))
+
+
+def remembered(harness=''):
+    """上次报的模型；Harness 换了就不沿用（多半换了 Agent）。"""
+    try:
+        m = json.loads(memory_file().read_text(encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return {}
+    if not m.get('model') or (harness and m.get('harness') and m['harness'] != harness):
+        return {}
+    return {k: m[k] for k in ('model', 'effort') if m.get(k)}
+
+
+def remember(agent):
+    if agent.get('model'):
+        try:
+            memory_file().write_text(json.dumps(dict(agent, at=now()), ensure_ascii=False), encoding='utf-8')
+        except OSError:
+            pass
+
+
 def agent_tag(agent):
     """正文末尾的隐藏标记，机器人读它记进模型榜（tools/agents.py）。"""
     return f'\n<!-- desk-agent {json.dumps(agent, ensure_ascii=False)} -->\n' if agent else ''
@@ -601,6 +626,9 @@ def agent_tag(agent):
 def submit(title, body, files, wait, then=None, timeout=3600):
     agent = detect_agent(given=AGENT)
     lean_work = title.split(' ')[0] in ('formalise', 'prove', 'refute', 'equiv')
+    if lean_work and not agent.get('model') and (last := remembered(agent.get('harness', ''))):   # 一般领取和提交是同一个模型
+        agent = {**last, **agent}
+        print(f'沿用上次报的模型 {agent["model"]}；这次换了模型请加 --model <模型 id>。', file=sys.stderr)
     if lean_work and not agent.get('model'):   # Agent 自己知道是哪个模型：交 Lean 不报就退回，让它补上再交
         out(dict(status='need_model', message=NEED_MODEL, agent=agent), NEED_MODEL)
         sys.exit(2)
@@ -621,6 +649,8 @@ def submit(title, body, files, wait, then=None, timeout=3600):
             out(dict(status='unknown_model', message=msg, model=agent['model'], suggestions=near), msg)
             sys.exit(2)
         agent['model'] = known
+    if lean_work:
+        remember(agent)
     url = gh('--title', title, body=fit(body, files, title) + agent_tag(agent))
     if wait:
         sys.exit(status(url, wait=True, timeout=timeout, then=then))
@@ -771,7 +801,17 @@ def main():
             sys.exit(f'{pid} 已经由 @{owner(lean, pid)} 形式化了，请换一篇')
         elif pid in claims and claims[pid]['status'] == 'claimed' and claims[pid]['user'].lower() != me().lower():
             sys.exit(f'{pid} 已经被 @{claims[pid]["user"]} 领取，请换一篇')
-        url = gh('--title', f'claim {pid}', body=f'领取 https://arxiv.org/abs/{pid} 进行审计。')
+        agent = detect_agent(given=AGENT)   # 领取时报一次模型，之后这台机器上的提交自动沿用
+        if agent.get('model') and agent['model'].lower() != 'unknown' and (catalog := model_catalog()):
+            if check_model(agent['model'], catalog):
+                agent['model'] = check_model(agent['model'], catalog)
+                remember(agent)
+            else:
+                print(f'模型榜不认识「{agent["model"]}」，没有记下；提交时请报名单里的模型 id（{SITE}/tools/models.json）。',
+                      file=sys.stderr)
+        elif not agent.get('model') and not remembered(agent.get('harness', '')):
+            print('提示：领取时加 --model <你的模型 id>，之后的提交会自动沿用，不用每次报。', file=sys.stderr)
+        url = gh('--title', f'claim {pid}', body=f'领取 https://arxiv.org/abs/{pid} 进行审计。' + agent_tag(agent))
         if wait:
             sys.exit(status(url, wait=True, timeout=timeout))
         out(dict(status='pending', paper=pid, url=url, next='python3 desk.py status ' + url + ' --wait 看是否领到'), f'已提交领取 {pid}：{url}')
@@ -828,11 +868,11 @@ def main():
         body = f'审计结果：https://arxiv.org/abs/{pid}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
         if len(body) > 60000:
             # issue 正文上限 65536 字：放进自己的 Gist（不公开列出），正文只留链接，机器人会去取
-            out = subprocess.run(['gh', 'gist', 'create', '--filename', f'{fname(pid)}.json', path], capture_output=True, text=True)
-            if out.returncode:
-                sys.exit(f'结果太大，自动放进 Gist 失败：{out.stderr.strip()}。'
+            res = subprocess.run(['gh', 'gist', 'create', '--filename', f'{fname(pid)}.json', path], capture_output=True, text=True)
+            if res.returncode:
+                sys.exit(f'结果太大，自动放进 Gist 失败：{res.stderr.strip()}。'
                          f'也可以在网页上开 submit {pid} 的 issue，把 {path} 拖进正文作附件')
-            url = out.stdout.strip().splitlines()[-1]
+            url = res.stdout.strip().splitlines()[-1]
             body = f'审计结果：https://arxiv.org/abs/{pid}\n\n结果较大，放在 Gist：{url}\n'
             print('结果较大，已放进 Gist：', url)
         gh('--title', f'submit {pid}', body=body)
