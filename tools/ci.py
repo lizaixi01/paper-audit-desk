@@ -660,7 +660,13 @@ GIST = re.compile(r'https://gist\.github\.com/([A-Za-z0-9-]+)/([0-9a-f]{20,})')
 
 
 def _fetch_text(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'paper-audit-desk', 'Accept': 'application/json'})
+    """取附件、Gist。GitHub API（读 Gist）带上 workflow 的 token：不带时共用 runner IP 每小时 60 次，
+    2026-12-12 #2489 就因此 403、没收下也没回复。token 只发给 api.github.com，不发给别的网址。"""
+    headers = {'User-Agent': 'paper-audit-desk', 'Accept': 'application/json'}
+    token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    if token and url.startswith('https://api.github.com/'):
+        headers['Authorization'] = 'Bearer ' + token
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read(MAX_ATTACHED + 1)
     if len(data) > MAX_ATTACHED:

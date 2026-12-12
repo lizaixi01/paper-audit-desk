@@ -252,6 +252,38 @@ class BigSubmission(unittest.TestCase):
             ci.extract('nothing here', 'a', lambda u: self.J)
 
 
+class FetchToken(unittest.TestCase):
+    """读 Gist 走 GitHub API，要带 workflow 的 token（不带会被共用 IP 的限额 403）；别的网址不带。"""
+
+    def fetch(self, url):
+        seen = {}
+
+        class Resp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n):
+                return b'{}'
+
+        def urlopen(req, timeout):
+            seen['auth'] = req.get_header('Authorization')
+            return Resp()
+        with mock.patch.object(ci.urllib.request, 'urlopen', urlopen), mock.patch.dict(os.environ, {'GH_TOKEN': 'tok'}):
+            ci._fetch_text(url)
+        return seen['auth']
+
+    def test_github_api_gets_token(self):
+        self.assertEqual(self.fetch('https://api.github.com/gists/abc'), 'Bearer tok')
+
+    def test_other_hosts_get_no_token(self):
+        self.assertIsNone(self.fetch('https://gist.githubusercontent.com/u/abc/raw/x.json'))
+        self.assertIsNone(self.fetch('https://github.com/user-attachments/files/1/x.json'))
+        self.assertIsNone(self.fetch('https://api.github.com.evil.example/gists/abc'))
+
+
 class TwoTrack(unittest.TestCase):
     def test_board_adds_lean_credits_and_keeps_tracks_apart(self):
         subs = [dict(user='a', status='accepted', points=10, confirmed=[dict(severity='实质性')], paper='p')]
