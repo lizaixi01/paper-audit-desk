@@ -116,7 +116,7 @@ export default function BountyBoard({
           placeholder="搜索编号、标题或作者标签"
           className="mb-3"
         />
-        <p className="mb-1 text-xs leading-6 text-dim">有实质性历史线索的排在最前，其余按引用数降序。</p>
+        <p className="mb-1 text-xs leading-6 text-dim">按引用数降序；有历史线索的在行尾标出。</p>
         <Pagination page={current} pages={pages} onChange={setPage} total={hits.length} unit="篇" />
         {pageRows.length ? (
           <div>

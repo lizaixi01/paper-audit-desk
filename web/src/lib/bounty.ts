@@ -1,5 +1,5 @@
 import type { Claim, Direction, Task } from './types'
-import { bool, bountyOf, leadRank, num, str } from './format'
+import { bool, bountyOf, num, str } from './format'
 import { isOpen, type Tag } from './desk'
 
 export interface BountyEntry {
@@ -33,7 +33,7 @@ export function directionName(directions: Direction[], topic?: string): string {
 
 /**
  * 赏金榜候选集：待领（isOpen）且未标记 skip_reports。
- * 排序：leadRank 升序（有实质性线索的在最前），同级按引用数降序。
+ * 排序：只按引用数降序（知名论文优先）；历史线索只在行尾标出，不再提前。
  * 数据有 2000+ 条，调用方必须 useMemo 包住。
  */
 export function bountyEntries(tasks: Task[], claims: Record<string, Claim>): BountyEntry[] {
@@ -50,5 +50,5 @@ export function bountyEntries(tasks: Task[], claims: Record<string, Claim>): Bou
       tail: bountyTail(claims[task.id], citations),
     })
   }
-  return out.sort((a, b) => leadRank(claims[a.id]) - leadRank(claims[b.id]) || b.citations - a.citations)
+  return out.sort((a, b) => b.citations - a.citations)
 }
