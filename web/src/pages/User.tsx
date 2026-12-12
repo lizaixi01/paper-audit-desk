@@ -81,7 +81,10 @@ export default function User() {
   const profileRef = useRef<HTMLElement | null>(null)
   const jumped = useRef(false)
 
-  const people = useMemo(() => peopleOf(data.activity, data.leaderboard), [data.activity, data.leaderboard])
+  const people = useMemo(
+    () => peopleOf(data.activity, data.leaderboard, data.claims),
+    [data.activity, data.leaderboard, data.claims],
+  )
 
   // ?u= 优先；没有就默认显示「我」；都没有就不显示个人区块，只列所有用户。
   const current = useMemo(

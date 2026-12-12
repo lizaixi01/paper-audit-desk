@@ -1,4 +1,4 @@
-import type { ActivityData, LeaderboardEntry, Num } from './types'
+import type { ActivityData, Claim, LeaderboardEntry, Num } from './types'
 import { num, term } from './format'
 
 /**
@@ -128,19 +128,23 @@ export function heatCells(days: Record<string, Num> | null | undefined, now: num
 }
 
 /**
- * 所有出现过的人：有得分记录的，加上贡献榜上的。
- * 按总分降序，同分按用户名；贡献榜上 0 分的人总分也是 0，仍在列表里，能找到自己。
+ * 所有出现过的人：有得分记录的，加上贡献榜上的，再加上正在领论文的（还没得分也能找到自己，
+ * 与首页「参与者」同口径）。
+ * 按总分降序，同分按用户名；0 分的人总分也是 0，仍在列表里。
  */
 export function peopleOf(
   activity?: ActivityData | null,
   board?: readonly LeaderboardEntry[] | null,
+  claims?: Record<string, Claim> | null,
 ): Person[] {
   const names = new Map<string, string>()
-  for (const user of Object.keys(activity?.users || {})) names.set(term(user), user)
-  for (const entry of board || []) {
-    const key = term(entry.user)
-    if (key && !names.has(key)) names.set(key, entry.user)
+  const add = (user?: string) => {
+    const key = term(user)
+    if (user && key && !names.has(key)) names.set(key, user)
   }
+  for (const user of Object.keys(activity?.users || {})) names.set(term(user), user)
+  for (const entry of board || []) add(entry.user)
+  for (const c of Object.values(claims || {})) if (c && c.status === 'claimed') add(c.user)
 
   const people: Person[] = []
   for (const user of names.values()) {
