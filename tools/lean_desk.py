@@ -492,6 +492,54 @@ def add_ai_equiv(s, c, sid, e, write, last):
     return notes
 
 
+def needs_tiebreak(c):
+    """以前两次定性不一致就按较轻的记（笔误），没有第三次判断的：要补判。"""
+    j = c.get('judge') or {}
+    return bool(j) and j.get('agree') is False and not j.get('tiebreak') and c.get('severity_by') != 'maintainer'
+
+
+def apply_tiebreak(c, v, n):
+    """补的第三次定性：记进关卡结果，定性按多数（就是第三次的结果）。公示时间不变。"""
+    info = c.setdefault('ai_tiebreak', dict(tries=0))
+    info['tries'] += n
+    if v.get('error'):
+        info['error'] = str(v['error'])[:300]
+        return []
+    if not needs_tiebreak(c):
+        return []
+    j, vote = c['judge'], v.get('vote') or {}
+    if vote.get('severity') not in ('笔误', '实质性'):
+        return []
+    j['reasons'] = (j.get('reasons') or [])[:2] + [vote]
+    j['tiebreak'] = True
+    old, j['severity'], c['severity'] = c.get('severity'), vote['severity'], vote['severity']
+    issue = (c.get('result') or {}).get('issue')
+    if not issue or old == vote['severity']:
+        return []
+    return [(issue, f'`{c["id"]}` 的定性改为{vote["severity"]}：之前两次判断不一致，按较轻的记成了{old}；'
+                    f'现在补了第三次判断（看过两边理由、对照原文），按多数记。理由：{vote.get("reason", "")[:400]}')]
+
+
+def redo_second(s, c, write):
+    """删掉审计台 AI 写的第二版，下一轮巡检重新盲写（每条只重写一次）。"""
+    sid = second_id(c['id'])
+    if write:
+        path = lean_check.module_path(f'Audit.{sid}')
+        if path.exists():
+            path.unlink()
+    s['forms'].pop(sid, None)
+    s['claims'].pop(f'{sid}.claim_1', None)
+    for k in ('ai_equiv', 'ai_differ', 'differ'):
+        c.pop(k, None)
+    c['ai_second'] = dict(tries=0)
+    c['second_redone'] = ci.now()
+
+
+def can_redo_differ(c):
+    """以前判成「说不清」就停住、没重写过第二版的：再判一次，不是原形式化读错就重写第二版。"""
+    return (c.get('differ') or {}).get('outcome') == 'unclear' and not c.get('second_redone')
+
+
 def apply_differ(s, c, v, n, write):
     """等价试满后两家模型对照原文的判断（ai_desk.differ）。两次都说第二版读错了：删掉第二版重写一次（只重写一次）；
     两次都说原来的形式化读错了：记下来、通知提交者，这条不会被确认；其他（意见不一、说其实等价）留给人看。"""
@@ -501,28 +549,21 @@ def apply_differ(s, c, v, n, write):
     if v.get('error'):
         info['error'] = str(v['error'])[:300]
         return notes
-    if c.get('equiv') or c.get('differ') or sid not in s['forms']:
+    if c.get('equiv') or (c.get('differ') and not can_redo_differ(c)) or sid not in s['forms']:
         return notes
     vs = v.get('verdicts') or []
     agree = len(vs) >= 2 and not any(x.get('equivalent') for x in vs)
     says = {x.get('matches') for x in vs}
     gist = '；'.join(dict.fromkeys(str(x.get('difference') or x.get('why') or '')[:300] for x in vs if x.get('difference') or x.get('why')))
     b, issue = f'{sid}.claim_1', (c.get('result') or {}).get('issue') or s['forms'][c['form']].get('issue')
-    if agree and says == {'first'} and not c.get('second_redone'):
-        if write:
-            path = lean_check.module_path(f'Audit.{sid}')
-            if path.exists():
-                path.unlink()
-        s['forms'].pop(sid, None)
-        s['claims'].pop(b, None)
-        for k in ('ai_equiv', 'ai_differ'):
-            c.pop(k, None)
-        c['ai_second'] = dict(tries=0)
-        c['second_redone'] = ci.now()
-        notes.append((issue, f'审计台 AI 写的第二版 `{b}` 和 `{c["id"]}` 一直证不出等价。两家模型分别对照原文，都认为是第二版读错了原文'
-                             f'（{gist[:400]}）。已删掉第二版，之后的巡检会重新盲写一次。'))
-        return notes
     outcome = 'original' if agree and says == {'second'} else 'unclear'
+    if outcome == 'unclear' and not c.get('second_redone'):
+        # 两次都说第二版读错了，或者意见不一、说不清：重写一次第二版（以前说不清就停住，一直没人看）
+        redo_second(s, c, write)
+        why = ('都认为是第二版读错了原文' if agree and says == {'first'} else '没有一致地指出是哪一版读错了')
+        notes.append((issue, f'审计台 AI 写的第二版 `{b}` 和 `{c["id"]}` 一直证不出等价。两家模型分别对照原文，{why}'
+                             + (f'（{gist[:400]}）' if gist else '') + '。已删掉第二版，之后的巡检会重新盲写一次。'))
+        return notes
     c['differ'] = dict(outcome=outcome, verdicts=vs, at=ci.now())
     if outcome == 'original':
         f = s['forms'][c['form']]
@@ -728,11 +769,13 @@ def apply_ai(s, v, write=False):
         return notes + apply_misformal(s, c, v)
     if kind == 'differ':
         return notes + apply_differ(s, c, v, n, write)
+    if kind == 'tiebreak':
+        return notes + apply_tiebreak(c, v, n)
     if kind == 'judge':
         c['judge_tries'] = c.get('judge_tries', 0) + n
         if v.get('error') or not confirmed(c, s) or c.get('judge'):
             return notes
-        j = {k: v.get(k) for k in ('severity', 'agree', 'reasons', 'version', 'recompute', 'fact')}
+        j = {k: v.get(k) for k in ('severity', 'agree', 'tiebreak', 'reasons', 'version', 'recompute', 'fact')}
         j['at'] = ci.now()
         j['passed'] = bool((j.get('recompute') or {}).get('ok') and (j.get('version') or {}).get('ok'))
         if j['passed']:
@@ -742,7 +785,7 @@ def apply_ai(s, v, write=False):
             c['severity'] = j['severity']
         ver = j.get('version') or {}
         if j['passed']:
-            msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' + ('' if j.get('agree') else '（两次判断不一致，按较轻的记）') +
+            msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' + ('' if j.get('agree') else '（前两次判断不一致，第三次看过两边理由后判的）') +
                    f'；arXiv 最新版 {ver.get("latest")} 没有改这条；按论文定义写的 Python 重算确认了反例。'
                    f'现在公示 {PUBLISH_DAYS} 天，{j["publish_at"][:10]} 后自动进展示厅。有异议请在这期间开 `misformal {c["id"]}`，公示会暂停。')
         elif ver.get('corrected_in'):
@@ -886,7 +929,7 @@ def ai_record(out):
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
         row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
-                         for k in ('review', 'appeal', 'misformal', 'main', 'cover', 'hunt', 'second', 'judge', 'screen')},
+                         for k in ('review', 'appeal', 'misformal', 'main', 'cover', 'hunt', 'second', 'differ', 'judge', 'tiebreak', 'screen')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
                    calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
