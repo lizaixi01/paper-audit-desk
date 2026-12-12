@@ -5,7 +5,7 @@ issue 标题                                  做什么
   review A<n>                               审核别人的形式化：逐条按清单判 ok / problem；ok 即冻结（审计台 AI 会先自动审，人工审核可选）
   prove A<n>.claim_k / refute A<n>.claim_k  对冻结的命题交 Lean 证明或证伪（theorem solution），最先通过的算数
   equiv A<n>.claim_k A<m>.claim_j           证明两份独立形式化等价（theorem solution : … ↔ …）
-  misformal A<n>.claim_k                    报告冻结命题形式化写错了（维护者 /retire 后该条作废）
+  misformal A<n>.claim_k                    报告命题形式化写错了（审计台 AI 复核，判不一致就作废；维护者也可 /retire）
 维护者在全部跳过的 formalise issue 下评论 /unformalisable（确认移出待领池）、/freeze claim_k（推翻 AI 的 problem，冻结这条）；
 在上述 issue 下评论：/retire（作废这条命题）、/misprint 或 /substantive（给证伪定性；机器人同时查 arXiv 最新版，没有新版本就记为 L2、进展示厅）、
 /checked（有新版本时，维护者核对新版没改这条后手工补上）。
@@ -659,6 +659,8 @@ def apply_ai(s, v, write=False):
                           result_tag('ai-appeal', 'ok', claims={c['id']: 'disputed'}, why={c['id']: str(r.get('note', ''))[:500]},
                                      next='照 why 改好后重新 formalise')))
         return notes
+    if kind == 'misformal':
+        return notes + apply_misformal(s, c, v)
     if kind == 'judge':
         c['judge_tries'] = c.get('judge_tries', 0) + 1
         if v.get('error') or not confirmed(c, s) or c.get('judge'):
@@ -759,6 +761,51 @@ def apply_screen(v):
     return [(p['issue'], text + tag)]
 
 
+def ai_says_ok(r, c):
+    """审计台 AI 的一份审核算不算有效的 ok（和复审同一条线：清单全过、有自己的复述）。"""
+    missing = [k for k in CHECKLIST if (r.get('checklist') or {}).get(k) is not True]
+    readback = r.get('readback') if isinstance(r.get('readback'), str) else ''
+    return (r.get('verdict') == 'ok' and not missing and len(readback.strip()) >= READBACK_MIN
+            and squash(readback) != squash(c.get('plain')))
+
+
+def apply_misformal(s, c, v):
+    """形式化错误报告的 AI 判定：每份审核都判 problem 就作废这条命题、采纳最早的报告；有一份有效的 ok 就驳回；
+    模型没给出明确结论的，下一轮再试（最多 ai_desk.TRIES 轮，之后留给维护者 /retire）。"""
+    notes = []
+    m = c.setdefault('ai_misformal', dict(tries=0))
+    m['tries'] += 1
+    opened = sorted((r for r in c['reports'] if r.get('status') == 'open'), key=lambda r: r['issue'])
+    reviews = v.get('reviews') or []
+    if v.get('error') or not opened or c['status'] == 'retired' or not reviews:
+        if v.get('error'):
+            m['error'] = str(v['error'])[:300]
+        return notes
+    why = '；'.join(str(r.get('note') or '')[:300] for r in reviews if r.get('note'))
+    if all(r.get('verdict') == 'problem' for r in reviews):
+        c['status'] = 'retired'
+        c['retired'] = dict(by=AI_USER, at=ci.now(), note=why[:1000])
+        for i, r in enumerate(opened):
+            r['status'] = 'accepted' if i == 0 else 'duplicate'
+            r['decided'] = dict(by=AI_USER, at=ci.now())
+            self_report = r['user'].lower() == str(c.get('user', '')).lower()
+            notes.append((r['issue'], (f'审计台 AI 独立复核后同意：`{c["id"]}` 的 Lean 命题和原文不一致，已作废。{why[:300]}\n\n'
+                                       + ('基于它的证明、证伪不再计分，也不再算作论文的问题。'
+                                          + ('这是你自己的命题，作废不加更正分；照原文改好后可以重新 `formalise`。' if self_report else
+                                             '你得「更正」分。正确的形式化可以重新 `formalise`。')
+                                          if i == 0 else f'同一条已由更早的报告 #{opened[0]["issue"]} 指出，更正分归那一份。'))
+                          + result_tag('ai-misformal', 'ok', claims={c['id']: 'retired'}, accepted=i == 0)))
+        return notes
+    if any(ai_says_ok(r, c) for r in reviews):
+        for r in opened:
+            r['status'] = 'rejected'
+            r['decided'] = dict(by=AI_USER, at=ci.now(), note=why[:1000])
+            notes.append((r['issue'], f'审计台 AI 独立复核了 `{c["id"]}`，认为 Lean 命题和原文一致，报告不采纳。{why[:300]}\n\n'
+                                      f'觉得 AI 判错了，可以在这里写明原文的具体位置（定理编号、哪个量词或条件），请维护者看，维护者可以评论 /retire 作废。'
+                          + result_tag('ai-misformal', 'ok', claims={c['id']: c['status']}, accepted=False)))
+    return notes
+
+
 def ai_record(out):
     """记录审计台 AI 一轮巡检的结果（<out>/ai.json），回复写进 notes.json，由工作流逐条评论到对应的 issue。"""
     f = Path(out) / 'ai.json'
@@ -772,7 +819,7 @@ def ai_record(out):
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
         row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
-                         for k in ('review', 'appeal', 'cover', 'hunt', 'second', 'judge', 'screen')},
+                         for k in ('review', 'appeal', 'misformal', 'cover', 'hunt', 'second', 'judge', 'screen')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
                    calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),
@@ -800,8 +847,8 @@ def misformal():
                      'rejected', errors=['说明太短'])
     c['reports'].append(dict(user=it['user'], issue=it['number'], at=ci.now(), status='open', agent=agents.agent_of(it['body'])))
     ci.save(STATE, s)
-    reply(f'已记录对 `{cid}` 的形式化错误报告。维护者核实后会评论 /retire 作废这条命题；作废后报告人加分，'
-          f'正确的形式化可以重新 `formalise`。', 'ok', claims=[cid])
+    reply(f'已记录对 `{cid}` 的形式化错误报告。审计台 AI 会独立复核（只看原文和 Lean），几分钟到一小时内回复在这里：'
+          f'判不一致就作废这条命题、报告人加分；判一致就不采纳。', 'ok', claims=[cid])
 
 
 def appeal():
@@ -973,7 +1020,7 @@ def credits(s, mult=lambda paper: 1):
     for c in claims:
         if c['status'] == 'retired':
             for r in c['reports']:
-                if r['status'] == 'accepted':
+                if r['status'] == 'accepted' and r['user'].lower() != str(c.get('user', '')).lower():   # 报自己的命题不加分
                     rows.append(tagged(dict(user=r['user'], kind='correct', paper=c['paper'], ref=c['id'], mult=mult(c['paper']),
                                             points=P['correct'] * mult(c['paper'])), r))
             continue
