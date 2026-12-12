@@ -18523,8 +18523,8 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 2,
-    "error": "HTTP 400 step: {\"error\":{\"message\":\"The input you provided is invalid [trace_id=f1c6a305bc327dc462dfa587aa743c62]\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":null}}"
+    "tries": 3,
+    "error": "HTTP 400 step: {\"error\":{\"message\":\"The input you provided is invalid [trace_id=e345af978ce34cc238ee821bcd79365f]\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":null}}"
    }
   },
   "A2540s2": {
@@ -48081,13 +48081,41 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Example 2 prints the middle terms as $1344^{1451}$, $1120^{1454}$, and $896^{1457}$ rather than $1344z^{1451}$, $1120z^{1454}$, and $896z^{1457}$, unlike the consistent format of Example 1 and Table 1. Restoring these missing factors of $z$ gives the intended weight enumerator, whose coefficients sum to $3^8$, as required for an 8-dimensional ternary code. The printed reading instead has constant coefficient at least 2, contradicting the weight enumerator’s required constant term 1, which the Lean refutation detects."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In Example 2 for C_{g_{(7,2)}} the printed enumerator has 1344^{1451}+1120^{1454}+896^{1457} where the intended terms, as with 2186z^{1458} in the same display and Example 1, are 1344z^{1451}+1120z^{1454}+896z^{1457}; the coefficients and weights agree with Theorem thm-weightdistribution and sum to 3^8. The literal constant-term reading is a typographical omission of z^{\\cdot}, and the concluding examples are only Magma checks consistent with Theorem mainth, with no later argument depending on the literal false form."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "length=2186, dimension=8, wmin=98, wmax=1517, wmin/wmax=98/1517 < 2/3: True\nactual enumerator: 1 + 2z^98 + 1344z^1451 + 1120z^1454 + 896z^1457 + 2186z^1458 + 560z^1466 + 256z^1472 + 168z^1487 + 28z^1517\nactual constant term = 1; printed constant term = 1+1344^1451+1120^1454+896^1457 > 1\ncoefficient of z^1451: actual = 1344, printed = 0\nsum of actual coefficients = 6561; printed polynomial differs from actual polynomial\nCONFIRMED\n",
+     "script": "import itertools\nimport sys\nfrom collections import Counter\nfrom fractions import Fraction\n\nif hasattr(sys, \"set_int_max_str_digits\"):\n    sys.set_int_max_str_digits(100000)\n\nm, k = 7, 2\n\n# Paper definition: g_{(7,2)}(x)=1 iff 1 <= wt(x) <= 2, on F_3^7.\nvectors = list(itertools.product(range(3), repeat=m))\nsupport = [x for x in vectors if 1 <= sum(a != 0 for a in x) <= k]\nn = len(vectors) - 1\nassert len(support) == 98 and n == 2186\n\n# Codewords c_{u,v}(x) = u*g(x) + v.x for x != 0.\n# u=0, v!=0: nonzero linear form is nonzero on 3^7-3^6 points.\n# u!=0: count inside support directly, outside by subtraction.\nactual = Counter()\nfor v in vectors:\n    dots = [sum(vi * xi for vi, xi in zip(v, x)) % 3 for x in support]\n    total_nonzero = 0 if all(a == 0 for a in v) else 3**m - 3**(m-1)\n    actual[total_nonzero] += 1\n    outside = total_nonzero - sum(d != 0 for d in dots)\n    for u in (1, 2):\n        inside = sum((u + d) % 3 != 0 for d in dots)\n        actual[outside + inside] += 1\n\nassert sum(actual.values()) == 3**8\nassert actual[0] == 1\n\n# Printed enumerator read literally:\n# 1 + 2z^98 + 1344^1451 + 1120^1454 + 896^1457 + 2186z^1458 + ...\n# The terms 1344^1451 etc. have no z-power, hence are constant terms.\n# Do NOT convert the resulting huge integers to decimal strings.\nprinted = Counter()\nprinted[0] += 1\nprinted[98] += 2\nprinted[0] += 1344**1451 + 1120**1454 + 896**1457\nprinted[1458] += 2186\nprinted[1466] += 560\nprinted[1472] += 256\nprinted[1487] += 168\nprinted[1517] += 28\n\nwmin = min(w for w in actual if w != 0)\nwmax = max(actual)\nprint(f\"length={n}, dimension=8, wmin={wmin}, wmax={wmax}, \"\n      f\"wmin/wmax={Fraction(wmin, wmax)} < 2/3: {Fraction(wmin, wmax) < Fraction(2, 3)}\")\nprint(\"actual enumerator:\", \" + \".join(f\"{c}z^{w}\" if w else f\"{c}\"\n                                       for w, c in sorted(actual.items())))\nprint(\"actual constant term = 1; printed constant term \"\n      \"= 1+1344^1451+1120^1454+896^1457 > 1\")\nprint(f\"coefficient of z^1451: actual = {actual.get(1451, 0)}, \"\n      f\"printed = {printed.get(1451, 0)}\")\nprint(f\"sum of actual coefficients = {sum(actual.values())}; \"\n      \"printed polynomial differs from actual polynomial\")\n\nprint(\"CONFIRMED\" if actual != printed else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T14:51:37Z",
+    "passed": true,
+    "publish_at": "2026-12-12T14:51:37Z"
    }
   },
   "A2504.claim_1": {
