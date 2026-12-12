@@ -331,6 +331,8 @@ class Overview(unittest.TestCase):
             self.assertEqual(ov['audited'], ['p1', 'p3'])
             self.assertEqual(ov['statements'], 3)
             self.assertEqual((ov['confirmed'], ov['confirmed_claims']), (['p1'], 1))
+            self.assertEqual(ov['found'], [dict(paper='p1', stage='published')])
+            self.assertEqual(ov['misprints'], 0)
             self.assertEqual(ov['open_tasks'], 9)
             self.assertNotIn('papers', ov)   # 旧字段去掉
             again = lean_desk.overview(dict(claims=claims), dict(ov, updated='keep'))

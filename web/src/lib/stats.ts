@@ -1,4 +1,4 @@
-import type { Claim, LeaderboardEntry, LeanClaim, LeanData, Overview, Task } from './types'
+import type { Claim, Finding, LeaderboardEntry, LeanClaim, LeanData, Overview, Task } from './types'
 import { bool, num, str, term } from './format'
 import { isLeanDone, isOpen } from './desk'
 
@@ -8,10 +8,12 @@ import { isLeanDone, isOpen } from './desk'
  * - 进行中：有人领着（claimed），还没有通过审核的 Lean。
  * - 可领取：desk.py 允许领（isOpen），没标「暂时没法形式化」，也还没有通过审核的 Lean。
  * - 其他：旧流程审过、还没有 Lean 的，或标了「暂时没法形式化」的。
- * - 确认有问题：isLeanDone（证伪、第二版等价、过关卡、公示满 7 天、无异议）。
+ * - 找到问题：Lean 证伪、第二版等价、没人异议、不是笔误（和积分里的「找到问题」同一口径），
+ *   按走到哪一步分已公示 / 公示中 / 等关卡；早期结果（AI4math，findings.json 里 source 不是 desk）另算一档。
+ * - 确认有问题（Lean 页 KPI）：isLeanDone，即上面「已公示」那一档。
  * 审计台 AI 写的第二版（status=second）只用来证等价，不算命题。
  * 首页和加入页不加载 lean.json：同一口径由 tools/lean_desk.py overview() 算好写进 overview.json，
- * 用 overviewSets 读；能拿到 lean.json 的页面用 leanSets。两边由测试和 smoke 对齐。
+ * 用 overviewSets 读。
  */
 
 export type PoolState = 'audited' | 'doing' | 'open' | 'other'
@@ -38,15 +40,35 @@ export const confirmedPapers = (lean?: LeanData | null): Set<string> =>
 
 export interface PaperSets {
   audited: Set<string>
-  confirmed: Set<string>
+  /** 找到问题的论文：本台流程 found（各阶段）加早期结果。 */
+  problems: Set<string>
 }
 
-export const leanSets = (lean?: LeanData | null): PaperSets => ({ audited: auditedPapers(lean), confirmed: confirmedPapers(lean) })
+export interface ProblemStages {
+  published: number
+  publishing: number
+  pending: number
+  early: number
+  total: number
+}
 
-export const overviewSets = (ov?: Overview | null): PaperSets => ({
+/** 早期结果：findings.json 里不是本台流程产生的论文。 */
+export const earlyPapers = (findings?: Finding[] | null): string[] =>
+  [...new Set((findings || []).filter((f) => str(f.source) !== 'desk').map((f) => f.paper))]
+
+export const overviewSets = (ov?: Overview | null, early: string[] = []): PaperSets => ({
   audited: new Set((ov?.audited || []).map(String)),
-  confirmed: new Set((ov?.confirmed || []).map(String)),
+  problems: new Set([...(ov?.found || []).map((f) => String(f.paper)), ...early]),
 })
+
+/** 找到问题的论文按阶段数；早期结果已在 found 里的不重复算。 */
+export function problemStages(ov?: Overview | null, early: string[] = []): ProblemStages {
+  const found = ov?.found || []
+  const seen = new Set(found.map((f) => String(f.paper)))
+  const count = (st: string) => found.filter((f) => f.stage === st).length
+  const e = early.filter((p) => !seen.has(p)).length
+  return { published: count('published'), publishing: count('publishing'), pending: count('pending'), early: e, total: found.length + e }
+}
 
 export function poolState(task: Task, claims: Record<string, Claim>, audited: Set<string>): PoolState {
   if (audited.has(task.id)) return 'audited'
@@ -61,7 +83,7 @@ export interface PoolCounts {
   doing: number
   open: number
   other: number
-  /** 确认有问题的论文数（只数在审计池里的）。 */
+  /** 找到问题的论文数（只数在审计池里的）。 */
   problems: number
 }
 
@@ -74,7 +96,7 @@ export interface PoolStats extends PoolCounts {
 }
 
 export function poolStats(tasks: Task[], claims: Record<string, Claim>, sets: PaperSets): PoolStats {
-  const { audited, confirmed: bad } = sets
+  const { audited, problems: bad } = sets
   const all: PoolStats = { ...zero(), byTopic: {}, doingUsers: {} }
   for (const task of tasks) {
     const topic = str(task.topic)

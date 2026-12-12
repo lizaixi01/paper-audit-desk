@@ -28,14 +28,22 @@ export default function LeanPropositions({
   titles,
   loading = false,
   heading = true,
+  initialQuery = '',
 }: {
   lean?: LeanData | null
   titles: Record<string, string>
   loading?: boolean
   /** 页面自己已有 h1 时传 false，只保留 KPI / 搜索 / 列表。 */
   heading?: boolean
+  /** 深链（?paper=编号）带进来的搜索词；变了就跟着换。 */
+  initialQuery?: string
 }) {
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(initialQuery)
+  const [seen, setSeen] = useState(initialQuery)
+  if (seen !== initialQuery) {
+    setSeen(initialQuery)
+    setQ(initialQuery)
+  }
   const [page, setPage] = useState(1)
   const query = useDeferredValue(q)
   const kpis = useMemo(() => leanKpis(lean), [lean])
@@ -51,10 +59,10 @@ export default function LeanPropositions({
   ) : (
     <>
       <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4" aria-label="Lean 命题读数">
-        <Kpi value={kpis.forms} label="份形式化" />
-        <Kpi value={kpis.frozen} label="条已冻结待证" tone="amber" />
-        <Kpi value={kpis.proved} label="条 Lean 证明成立" tone="mineral" />
-        <Kpi value={kpis.done} label="条 Lean 确认有问题" tone="vermilion" />
+        <Kpi value={kpis.forms} label="份参与者提交" />
+        <Kpi value={kpis.frozen} label="条审核通过、等人证明" tone="amber" />
+        <Kpi value={kpis.proved} label="条已证明成立" tone="mineral" />
+        <Kpi value={kpis.done} label="条问题已公示" tone="vermilion" />
       </div>
 
       <SearchInput
@@ -206,7 +214,6 @@ function LeanFormRow({ entry, lean }: { entry: LeanFormEntry; lean?: LeanData | 
               {notice.label}
             </a>
           ))}
-          <Link className="link-quiet" to={`/results?paper=${encodeURIComponent(entry.paper)}`}>详情 →</Link>
           <a className="link-quiet" href={arxivUrl(entry.paper)} target="_blank" rel="noreferrer">论文 ↗</a>
         </div>
       </div>

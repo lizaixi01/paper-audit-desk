@@ -4,12 +4,10 @@ import { useData } from '../lib/useData'
 import { relTime, str } from '../lib/format'
 import { arxivUrl, issueUrl, userPath } from '../lib/site'
 import { checkPaper, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
-import PageHero from '../components/PageHero'
-import Section from '../components/Section'
-import CopyButton from '../components/CopyButton'
-import Tag from '../components/Tag'
-import ErrorBar from '../components/ErrorBar'
-import Skeleton from '../components/Skeleton'
+import CopyButton from './CopyButton'
+import Tag from './Tag'
+import ErrorBar from './ErrorBar'
+import Skeleton from './Skeleton'
 
 /** 推荐之后会怎样：第 1 步机器人当场做，第 2 步审计台 AI，通常一小时内。 */
 const FLOW: Array<{ title: string; text: string }> = [
@@ -21,13 +19,14 @@ const FLOW: Array<{ title: string; text: string }> = [
 const CHECK_TEXT: Record<string, string> = {
   bad: '看不出 arXiv 编号：写成 2501.01234，或粘贴 arXiv 链接。',
   task: '这篇已经在待领池里了，可以直接领取。',
-  audited: '这篇已经审计过，结果在「论文」页。',
+  audited: '这篇已经审过，结果在「论文」页。',
   pending: '这篇已经有人推荐，正在等审计台 AI 判断。',
 }
 
 const FIELD = 'w-full border border-line bg-surface px-3 py-2.5 text-base text-ink outline-none transition-colors focus:border-dim'
 
-export default function Recommend() {
+/** 加入页里的「推荐一篇论文」（原推荐论文页）：表单、推荐之后会怎样、最近的推荐。 */
+export default function RecommendSection() {
   const { data, loading, error, retry } = useData(['tasks', 'papers', 'proposals'], ['tasks'])
   const [ref, setRef] = useState('')
   const [note, setNote] = useState('')
@@ -36,26 +35,21 @@ export default function Recommend() {
   const papers = useMemo(() => data.papers || [], [data.papers])
   const proposals = useMemo(() => data.proposals || [], [data.proposals])
   const check = useMemo(() => checkPaper(ref, tasks, papers, proposals), [ref, tasks, papers, proposals])
-  const recent = useMemo(() => [...proposals].reverse().slice(0, 30), [proposals])
+  const recent = useMemo(() => [...proposals].reverse().slice(0, 10), [proposals])
   const ready = check.kind === 'ok' || check.kind === 'rejected'
 
   return (
-    <div>
-      {error && <div className="wrap pt-6"><ErrorBar onRetry={retry} /></div>}
-
-      <PageHero
-        title={<>推荐一篇<br />值得审的论文</>}
-        lede={
-          <>
-            还没人审过的数学、理论计算机论文都可以推荐。审计台 AI 会判断它的结论能不能用 Lean 忠实地写出来，
-            <b className="font-semibold text-ink">能写才进待领池</b>。
-          </>
-        }
-        actions={<CopyButton text={RECOMMEND_PROMPT} label="复制给 AI 的推荐 prompt" primary />}
-      />
-
-      <div className="wrap">
-        <Section id="form" title="自己推荐" hint={<span>提交要用 GitHub 账号，会打开一个预填好的 issue</span>}>
+    <section id="recommend" className="scroll-mt-24 border-t border-line py-10 md:py-16" aria-labelledby="recommend-title">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-line pb-4">
+        <h2 id="recommend-title" className="display min-w-0 text-2xl md:text-3xl">推荐一篇论文</h2>
+        <CopyButton text={RECOMMEND_PROMPT} label="复制给 AI 的推荐 prompt" />
+      </div>
+      {error && <ErrorBar onRetry={retry} />}
+      <p className="max-w-3xl text-base leading-7 text-dim">
+        知道哪篇数学、理论计算机论文值得查，可以推荐进待领池。审计台 AI 会先判断它的结论能不能写成 Lean，
+        <b className="font-semibold text-ink">能写才收</b>，通常一小时内回复。
+      </p>
+      <div className="mt-6">
           <form
             className="max-w-2xl space-y-5"
             onSubmit={(e) => {
@@ -113,10 +107,11 @@ export default function Recommend() {
               <span className="text-xs text-dim">每人每天最多 100 篇</span>
             </div>
           </form>
-        </Section>
-
-        <Section id="flow" title="推荐之后会怎样">
-          <ol className="max-w-3xl list-decimal space-y-4 pl-6 text-base leading-7 marker:font-mono marker:text-dim">
+        <details className="mt-8 max-w-3xl border border-line bg-surface">
+          <summary className="cursor-pointer list-none px-4 py-2.5 text-xs text-dim transition-colors hover:bg-surface-2 hover:text-ink">
+            推荐之后会怎样
+          </summary>
+          <ol className="list-decimal space-y-4 px-4 py-3 pl-10 text-sm leading-7 marker:font-mono marker:text-dim">
             {FLOW.map((s) => (
               <li key={s.title} className="pl-1">
                 <b className="font-semibold text-ink">{s.title}</b>
@@ -124,15 +119,11 @@ export default function Recommend() {
               </li>
             ))}
           </ol>
-          <details className="mt-6 max-w-3xl border border-line bg-surface">
-            <summary className="cursor-pointer list-none px-4 py-2.5 text-xs text-dim transition-colors hover:bg-surface-2 hover:text-ink">
-              给 AI 的推荐 prompt 全文
-            </summary>
-            <pre className="prompt-box m-4 mt-0" tabIndex={0}>{RECOMMEND_PROMPT}</pre>
-          </details>
-        </Section>
+          <p className="px-4 pb-2 text-xs text-dim">给 AI 的推荐 prompt 全文：</p>
+          <pre className="prompt-box m-4 mt-0" tabIndex={0}>{RECOMMEND_PROMPT}</pre>
+        </details>
 
-        <Section id="recent" title="最近的推荐" hint={<span>最新的在前</span>}>
+        <h3 className="mt-10 mb-4 text-base font-semibold">最近的推荐</h3>
           {loading && !data.proposals ? (
             <Skeleton rows={4} />
           ) : recent.length ? (
@@ -166,8 +157,7 @@ export default function Recommend() {
           ) : (
             <p className="text-sm text-dim">还没有新的推荐。</p>
           )}
-        </Section>
       </div>
-    </div>
+    </section>
   )
 }

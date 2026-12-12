@@ -15,18 +15,19 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 前端已迁到 `web/`：React 19 + Vite + TypeScript + Tailwind CSS 4，HashRouter，深色默认、可切亮色。
 
 - 数据与页面解耦：运行时 `fetch(\`\${import.meta.env.BASE_URL}data/<name>.json\`, { cache: 'no-store' })`，JSON 不打进 JS bundle；`data/*.json` 更新不触发 Vite 构建。
-- 路由：`#/`、`#/join`、`#/findings`、`#/lean`、`#/results`、`#/community`、`#/user`；旧 `results.html`、`user.html` 等地址由 `web/public/` 的重定向页兼容。
+- 路由：导航 5 项 `#/`（首页）、`#/join`（加入，含推荐论文）、`#/findings`（问题）、`#/results`（论文）、`#/community`（贡献榜），右上角头像进 `#/user`（我的）。旧的 `#/lean` 跳到 `#/results`（查询参数带上），`#/recommend` 跳到 `#/join?section=recommend`；旧 `results.html`、`user.html` 等地址由 `web/public/` 的重定向页兼容。
 - 本地开发：`pnpm --dir web install`，`pnpm --dir web dev`，打开 `http://127.0.0.1:5173/paper-audit-desk/`。
 - 构建与冒烟：`pnpm --dir web build`，`node tools/smoke_frontend.mjs`（自动拉起 `vite preview`）。
 - 发布：`deploy-web.yml` 只在 `web/**` 变更时构建并写 `gh-pages`；`sync-pages.yml` 只同步 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/` 等静态内容。仓库 Pages 源需切到 `gh-pages`，见 [docs/DEPLOY_WEB.md](docs/DEPLOY_WEB.md)。
 - 旧的根目录静态站已于 2026-12-12 发布切换后删除：根目录只留数据与文档，页面全部由 `web/` 构建产物提供；旧地址（`results.html?paper=…` 等）由 `web/public/*.html` 重定向页跳到 `#/…`。`tools/check_site.py` 与 `vendor/` 一并移除。
-- 信息架构：概览页做「理解、判断与追踪」（6 个读数、最新确认、方向进度含「问题 N」与正在做的人）；加入页做「拿 prompt 与领题」（复制参与 prompt、方向 `--topic` 列表、交了之后会怎样的 4 步、赏金榜与任务 prompt、给 AI 的边界）；用户页做「一个人的贡献轨迹」。
-- Lean 命题页（`#/lean`，导航第 4 项）：读 `data/lean.json`，4 个 KPI（形式化 / 已冻结待证 / 证明成立 / 确认有问题）+ 搜索 + 20 份/页；展开每份可见 claims、跳过的结论、prove/refute/misformal 的 issue 快捷入口与 Lean 文件链接。首页只留「Lean 命题 · 形式化与证明进度」入口，不再内嵌长列表。
-- 用户页（`#/user`，导航「我的」）：读 `data/activity.json`（按北京时间记的每日 Lean 分），`?u=` 直链、未指定时读 `localStorage['desk-me']`；个人资料 + 4 个读数 + 得分构成 + 53 周热力图（对数刻度、月份标签、自绘 tooltip）+ 手上正在领的论文 + 所有用户选择器。贡献榜里的名字都指到这里。
+- 信息架构：首页做「理解、判断与追踪」（6 个读数、最新确认、方向进度含「N 篇有问题」与正在做的人）；加入页做「拿 prompt 与领题」（复制参与 prompt、方向 `--topic` 列表、交了之后会怎样的 4 步、赏金榜与任务 prompt、推荐一篇论文、给 AI 的边界）；用户页做「一个人的贡献轨迹」。
+- 统计口径：全站只在 `web/src/lib/stats.ts` 算（已审 / 进行中 / 可领取 / 其他互斥，确认有问题 = 两版等价、过关卡、公示满 7 天）。首页和加入页不加载 `lean.json`，读 `tools/lean_desk.py overview()` 每次同步写进 `data/overview.json` 的同一口径结果。早期结果（AI4math）不计入「确认有问题」，只在问题页列出。
+- 论文页（`#/results`）：读 `data/lean.json`，4 个 KPI（参与者提交 / 审核通过等人证明 / 已证明成立 / 确认有问题）+ 搜索 + 20 份/页；展开每份可见 claims、跳过的结论、prove/refute/misformal 的 issue 快捷入口与 Lean 文件链接。`?paper=` 在列表里搜这篇，没有 Lean 时给旧档案入口。页底折叠「旧流程档案」（12-10 停收前的 Python 审计，点开才加载 `submissions.json`），`?archive=` 直接打开某篇的旧报告抽屉。
+- 用户页（`#/user`，页头右上角头像「我的」）：读 `data/activity.json`（按北京时间记的每日 Lean 分），`?u=` 直链、未指定时读 `localStorage['desk-me']`；个人资料 + 4 个读数 + 得分构成 + 53 周热力图（对数刻度、月份标签、自绘 tooltip）+ 手上正在领的论文 + 所有用户选择器。贡献榜里的名字都指到这里。
 - 领取记录（贡献榜页）：活跃领取（claimed/check，含 24h 租约进度条）与已审完记录，首屏 5 条、抽屉搜索 + 20 条/页；数据只读 `claims.json`（标题来自 tasks/papers），不加载 `submissions.json`；区块接近视口才加载。
 - 赏金榜（只在加入页）：按引用数从高到低列可领论文（历史线索在行尾标出），行尾「领题 prompt」给出该题专用 prompt，可一键复制；全部列表在抽屉里搜索、50 条/页。概览页读数面板只留一条「去加入页领题」入口，支持 `#/join?section=bounty` 直落。
-- 论文标题即原文入口：概览、问题页、审计结果、赏金榜与论文/领题抽屉里的标题点击在 arXiv 原文（新标签页）打开，可展开行内不会误触发展开；领取记录与用户页的标题进审计结果。审计结果行另有「报告」按钮打开抽屉，`?paper=` 深链不变。
-- 贡献榜页：每行注明分数组成（来自 `data/lean_credits.json` 明细，逐项之和等于榜单总分；确认问题 25、笔误 3、证明 8、形式化 5）；区块头部「计分规则」按钮打开规则抽屉（分值表、赏金档位、笔误十分之一、AI4math 与早期贡献口径）；审计先驱者有大徽章、16 人卡片和贡献榜行内小徽章；「一起来做」7 张卡。
+- 论文标题即原文入口：首页、问题页、论文页、赏金榜与领题抽屉里的标题点击在 arXiv 原文（新标签页）打开，可展开行内不会误触发展开；领取记录与用户页的标题进论文页（`?paper=`）。旧流程档案行另有「报告」按钮打开抽屉（`?archive=`）。
+- 贡献榜页：每行注明分数组成（来自 `data/lean_credits.json` 明细，逐项之和等于榜单总分；找到问题 25、笔误 3、证明 8、形式化 5；「找到问题」在第二版等价时记分，过关卡、公示后才算进首页「确认有问题」）；区块头部「计分规则」按钮打开规则抽屉（分值表、赏金档位、笔误十分之一、AI4math 与早期贡献口径）；审计先驱者有大徽章、16 人卡片和贡献榜行内小徽章；「一起来做」7 张卡。
 - 头像来自 GitHub（`github.com/<user>.png`），被阻断时回退 `wsrv.nl` 图片代理，再回退首字母；固定宽高避免布局跳动。
 - 动效与手感：动效 token（120/160/220ms）、细滚动条、导航下划线、路由进入、抽屉开合与 1:1 跟手拖拽（顶部橡皮筋阻尼、可中断回弹）；`prefers-reduced-motion` 下全部降级。
 - 截图自查：`node tools/shot.mjs --hash '#/community' --out .impeccable/shots/x.png --width 1440 --height 1000 [--full] [--theme light] [--eval "js"]`（先 `pnpm --dir web build`；脚本自带 `vite preview` 与无头 Chrome）。
@@ -46,7 +47,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 | issue 标题 | 机器人做什么 |
 |---|---|
 | `claim <arXiv 编号>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
-| `add <arXiv 编号>` | 推荐论文（网站「推荐论文」页或 `desk.py add`）：查重、查 arXiv 主分类后进待审区 `data/proposals.json`；审计台 AI 读摘要判断能用 Lean 审计、Mathlib 名字核对通过，才放进待领池，说明是 AI 写的结论加推荐理由 |
+| `add <arXiv 编号>` | 推荐论文（网站加入页「推荐一篇论文」或 `desk.py add`）：查重、查 arXiv 主分类后进待审区 `data/proposals.json`；审计台 AI 读摘要判断能用 Lean 审计、Mathlib 名字核对通过，才放进待领池，说明是 AI 写的结论加推荐理由 |
 | `submit <arXiv 编号>` | **已于 2026-12-10 停收**：机器人回复改用 Lean 流程。以前的提交保留在 `data/submissions.json` |
 | `formalise <arXiv 编号>`、`prove`/`refute A<n>.claim_k`、`appeal`/`misformal A<n>.claim_k` | **Lean 流程**（`.github/workflows/lean.yml`，规则见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)）：交 Lean 形式化（附带反例）→ 审计台 AI 审核冻结 → AI 盲写第二版并证明等价，CI 在断网沙箱里编译、内核核对目标和公理。人工 `review`、`equiv` 已取消。状态在 `data/lean.json` |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` 或 `/reject` | 只在想推翻自动结果时用：指定确认哪些问题，或作废这份提交 |

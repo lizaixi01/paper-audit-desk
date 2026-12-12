@@ -1051,12 +1051,29 @@ REVIEWED = ('frozen', 'proved', 'refuted')
 def overview(s, old):
     """首页读数（data/overview.json）：首页不加载 1.6MB 的 lean.json，这里先算好。口径和 web/src/lib/stats.ts 一致：
     audited 是至少一条人写的命题审核通过（冻结、证明成立、证伪）的论文；confirmed 是能进展示厅的（ci.published）论文；
+    found 是找到问题的论文（Lean 证伪且第二版等价、没人异议、不是笔误，和积分里的「找到问题」同一口径），
+    stage 取这篇走得最远的一条：published 已公示 > publishing 公示中 > pending 等自动关卡；misprints 是只有笔误的篇数。
     审计台 AI 的第二版不算命题。open_tasks 由 ci.sync_counts 维护，原样保留。内容没变就不改 updated，免得每次同步都多一次提交。"""
     human = [c for c in s['claims'].values() if c.get('status') != 'second']
     reviewed = [c for c in human if c.get('status') in REVIEWED]
     confirmed = [c for c in human if ci.published(c, s['claims'])]
+    rank = dict(published=3, publishing=2, pending=1)
+    stage, misprint = {}, set()
+    for c in human:
+        j = c.get('judge') or {}
+        if not ci.lean_confirmed(c, s['claims']) or any(r.get('status') == 'open' for r in c.get('reports', [])):
+            continue
+        if j and not j.get('passed'):
+            continue   # 自动关卡判了不算（改正过的版本、形式化有误等）
+        if c.get('severity', '实质性') == '笔误':
+            misprint.add(c['paper'])
+            continue
+        st = 'published' if ci.published(c, s['claims']) else 'publishing' if j.get('passed') else 'pending'
+        if rank[st] > rank.get(stage.get(c['paper']), 0):
+            stage[c['paper']] = st
     new = dict(audited=sorted({c['paper'] for c in reviewed}), statements=len(reviewed),
-               confirmed=sorted({c['paper'] for c in confirmed}), confirmed_claims=len(confirmed))
+               confirmed=sorted({c['paper'] for c in confirmed}), confirmed_claims=len(confirmed),
+               found=[dict(paper=p, stage=stage[p]) for p in sorted(stage)], misprints=len(misprint - set(stage)))
     if 'open_tasks' in old:
         new['open_tasks'] = old['open_tasks']
     same = {k: v for k, v in old.items() if k != 'updated'} == new

@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { fmtInt, num, pct, str } from '../lib/format'
-import { overviewSets, participants, poolStats, type PoolCounts } from '../lib/stats'
+import { earlyPapers, overviewSets, participants, poolStats, problemStages, type PoolCounts } from '../lib/stats'
 import type { Direction, Finding } from '../lib/types'
 import PageHero from '../components/PageHero'
 import Section from '../components/Section'
@@ -33,7 +33,8 @@ export default function Overview() {
     const titles: Record<string, string> = {}
     ;[...tasks, ...(data.papers || [])].forEach((p) => { titles[p.id] = str(p.title) })
 
-    const sets = overviewSets(ov)
+    const early = earlyPapers(data.findings)
+    const sets = overviewSets(ov, early)
     const pool = poolStats(tasks, claims, sets)
     const dirRows = dirs.map((d) => ({ d, counts: pool.byTopic[d.id], doing: pool.doingUsers[d.id] || [] }))
 
@@ -44,13 +45,14 @@ export default function Overview() {
       dirRows,
       pool,
       statements: num(ov?.statements),
-      confirmed: sets.confirmed.size,
+      stages: problemStages(ov, early),
+      misprints: num(ov?.misprints),
       pioneers: (data.badges || []).filter((b) => b.badge === 'pioneer').length,
       participants: participants(data.leaderboard || [], claims),
     }
   }, [data])
 
-  const { dirs, findings, titles, dirRows, pool, statements, confirmed, pioneers, participants: people } = view
+  const { dirs, findings, titles, dirRows, pool, statements, stages, misprints, pioneers, participants: people } = view
   const { total, audited: done, doing, open: todo, other } = pool
   const p = (n: number) => pct(n, total, 1)
 
@@ -95,11 +97,20 @@ export default function Overview() {
             <div className="grid grid-cols-2 gap-[13px]">
               <Readout value={fmtInt(done)} label="篇论文已审" />
               <Readout value={fmtInt(statements)} label="条结论写成了 Lean" />
-              <Readout value={fmtInt(confirmed)} label="篇确认有问题" tone="vermilion" />
+              <Readout value={fmtInt(stages.total)} label="篇找到问题" tone="vermilion" />
               <Readout value={fmtInt(todo)} label="篇等人来领" tone="amber" />
               <Readout value={fmtInt(people)} label="位参与者" />
               <Readout value={fmtInt(pioneers)} label="位审计先驱者" />
             </div>
+
+            <Link to="/findings" className="mt-[13px] block text-[12px] leading-5 text-dim transition-colors hover:text-ink">
+              找到问题的 <b className="num font-medium text-ink">{fmtInt(stages.total)}</b> 篇里：已公示{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.published)}</b> · 公示中{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.publishing)}</b> · 等 AI 复核{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.pending)}</b> · 早期结果{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.early)}</b>
+              {misprints > 0 && <>；另有 <b className="num font-medium text-ink">{fmtInt(misprints)}</b> 篇只有笔误</>} →
+            </Link>
 
             <div className="mt-[21px]" role="group" aria-label="审计池进度">
               <div className="flex h-2.5 overflow-hidden bg-[var(--surface-2)]">
@@ -145,11 +156,11 @@ export default function Overview() {
               </Link>
 
               <Link
-                to="/lean"
+                to="/results"
                 className="mt-2 flex items-center justify-between gap-3 text-sm text-dim transition-colors hover:text-ink"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  Lean 命题 · 形式化与证明进度 <ArrowRight size={14} aria-hidden="true" />
+                  论文 · 每篇写成了哪些 Lean 命题 <ArrowRight size={14} aria-hidden="true" />
                 </span>
               </Link>
             </div>
@@ -198,7 +209,7 @@ export default function Overview() {
           id="desk-ai"
           title="审计台 AI 待办"
           hint={<span>大家交上来、排着等审计台 AI 处理的活 · 点一行看是哪几件</span>}
-          actions={<Link to="/lean" className="link-quiet text-sm">Lean 命题 →</Link>}
+          actions={<Link to="/results" className="link-quiet text-sm">论文 →</Link>}
         >
           <AiTodoPanel ready={!loading} />
         </Section>
@@ -213,7 +224,7 @@ function FindingRow({ finding, title }: { finding: Finding; title: string }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="num text-xs text-dim">{finding.paper}</span>
         <Tag tag={{ label: 'Lean 确认', tone: 'vermilion' }} />
-        <Link className="link-quiet ml-auto shrink-0 text-sm" to={`/results?paper=${encodeURIComponent(finding.paper)}`}>
+        <Link className="link-quiet ml-auto shrink-0 text-sm" to={`/findings?paper=${encodeURIComponent(finding.paper)}`}>
           证据与详情 →
         </Link>
       </div>

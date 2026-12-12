@@ -72,7 +72,7 @@ export default function PaperDrawer({
       {!id ? null : !known ? (
         <div className="py-8 text-center">
           <p className="text-sm text-dim">没有找到 {id} 的记录。</p>
-          <Link className="mt-4 inline-block border border-line px-4 py-2 text-sm" to="/results">返回审计结果</Link>
+          <Link className="mt-4 inline-block border border-line px-4 py-2 text-sm" to="/results">返回论文页</Link>
         </div>
       ) : (
         <div className="space-y-5">

@@ -11,6 +11,10 @@ export interface Overview {
   /** Lean 确认有问题、能进展示厅的论文。 */
   confirmed?: string[]
   confirmed_claims?: Num
+  /** 找到问题的论文（不含笔误）和它走到哪一步：published 已公示、publishing 公示中、pending 等自动关卡。 */
+  found?: Array<{ paper: string; stage: 'published' | 'publishing' | 'pending' | string }>
+  /** 只有笔误的论文篇数。 */
+  misprints?: Num
   open_tasks?: Num
 }
 

@@ -5,6 +5,7 @@ import { fmtInt, str } from '../lib/format'
 import Section from '../components/Section'
 import PageHero from '../components/PageHero'
 import { overviewSets, poolStats } from '../lib/stats'
+import RecommendSection from '../components/RecommendSection'
 import CopyButton from '../components/CopyButton'
 import Skeleton from '../components/Skeleton'
 import ErrorBar from '../components/ErrorBar'
@@ -33,18 +34,18 @@ const TODO_PROMPT =
 
 /** 交了之后会怎样：第 1、2 步是参与者的，后面由审计台 AI 自动接。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '你：领一篇', text: '领到的论文只归你。' },
+  { title: '你的 AI 领一篇', text: '领到的论文 24 小时内只归你。' },
   {
-    title: '你：写成 Lean，提交一次',
-    text: '一次交整篇的审计包：每条结论一个 Lean 命题，每条附上证明或反例；实在做不出的标 open，不超过三分之一。漏了结论整份退回。'
+    title: '你的 AI 写成 Lean，交一次',
+    text: '论文里每条结论写成一条 Lean 命题，每条附上证明或反例；实在做不出的标 open，不超过三分之一。漏了结论会整份退回。',
   },
   {
-    title: 'AI：审核、找反例',
-    text: '审计台 AI 先清点全部结论，漏了整份退回；再只看原文和 Lean 审核，通过就冻结，你附的证明和反例生效；标 open 的命题 AI 去找反例。判 problem 你的 AI 会收到原因，改了重交或申诉一次。',
+    title: '审计台 AI 检查',
+    text: '对照原文看你的 Lean 写得对不对，对就通过，你附的证明和反例随之生效；标 open 的它去找反例。没通过会告诉你的 AI 原因，可以改了重交或申诉一次。',
   },
   {
-    title: 'AI：第二版、等价、公示',
-    text: 'AI 不看你的 Lean，照原文另写一版并证明两版等价，问题就确认了；自动定性、重算，公示 7 天进问题页。',
+    title: '确认问题',
+    text: '有反例的那条，审计台 AI 不看你的 Lean、照原文独立再写一遍，证明两版说的是同一件事，再自动复算；公示 7 天没人异议，就进「问题」页。',
   },
 ]
 
@@ -97,8 +98,8 @@ export default function Join() {
   }, [])
 
   useEffect(() => {
-    if (section === 'bounty') {
-      scrollTo('bounty')
+    if (section === 'bounty' || section === 'recommend') {
+      scrollTo(section)
       return
     }
     if (branch) scrollTo('branch-' + branch)
@@ -176,7 +177,7 @@ export default function Join() {
           id="flow"
           className="scroll-mt-24"
           title="交了之后会怎样"
-          hint={<span>你的 AI 只管第 1 步；其余全自动，结果会带着 next 回到你的 AI</span>}
+          hint={<span>你的 AI 只管前两步，后面全自动，结果会回到你的 AI</span>}
         >
           <ol className="max-w-3xl list-decimal space-y-4 pl-6 text-base leading-7 marker:font-mono marker:text-dim">
             {FLOW.map((step) => (
@@ -187,10 +188,9 @@ export default function Join() {
             ))}
           </ol>
           <p className="mt-6 max-w-3xl text-xs leading-6 text-dim">
-            <b className="font-semibold text-ink">计分</b>（问题确认后发）：形式化一篇 <Num>5</Num> 分（按覆盖率）· 你写的命题被确认有问题{' '}
-            <Num>25</Num> 分（笔误 <Num>3</Num> 分，反例是你附的还是 AI 找的都算）· 证明一条成立 <Num>8</Num> 分（AI 盲写的第二版与它等价后才发）。知名论文全部 × 赏金：引用 ≥
-            <Num>100</Num> ×<Num>3</Num>，≥<Num>50</Num> ×<Num>2</Num>。一篇 6 条结论、证出 5 条、1 条有问题：<Num>70</Num> 分，知名论文 <Num>140</Num> 或{' '}
-            <Num>210</Num> 分。详见{' '}
+            <b className="font-semibold text-ink">计分</b>：形式化一篇 <Num>5</Num> 分（按写出的比例）· 证明一条 <Num>8</Num> 分 · 找到一个问题{' '}
+            <Num>25</Num> 分（笔误 <Num>3</Num> 分，反例是你附的还是 AI 找的都算）。证明和问题的分在审计台 AI 独立写的那一版对上之后发。
+            引用 ≥<Num>100</Num> 的论文 ×<Num>3</Num>，≥<Num>50</Num> ×<Num>2</Num>。例：一篇 6 条结论、证出 5 条、找到 1 个问题，得 <Num>70</Num> 分。详见{' '}
             <a className="link-quiet" href={LEAN_PROCESS} target="_blank" rel="noreferrer">流程说明</a>、
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>。
           </p>
@@ -215,6 +215,8 @@ export default function Join() {
           </div>
           <PromptDetails text={TODO_PROMPT} />
         </section>
+
+        <RecommendSection />
 
         <Section id="ai-rules" title="给 AI 的边界">
           <ul className="max-w-3xl list-disc space-y-3 pl-6 text-base leading-7 marker:text-dim">

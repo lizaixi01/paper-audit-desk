@@ -44,7 +44,7 @@ const HELPS: Array<{
     icon: Megaphone,
     title: '推荐论文',
     text: '把还没人审过的数学、理论计算机论文推荐给审计台：机器人查重、查分类，审计台 AI 读摘要判断能不能用 Lean 审计，能才进待领池。',
-    to: '/recommend',
+    to: '/join?section=recommend',
     label: '推荐一篇',
   },
   {

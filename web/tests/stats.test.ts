@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bountyEntries } from '../src/lib/bounty'
-import { auditedPapers, confirmedPapers, leanSets, overviewSets, participants, poolStats, reviewedClaims } from '../src/lib/stats'
+import { auditedPapers, confirmedPapers, earlyPapers, overviewSets, participants, poolStats, problemStages, reviewedClaims } from '../src/lib/stats'
 import type { Claim, LeanClaim, LeanData, Task } from '../src/lib/types'
 
 const task = (id: string, topic = 'nt', extra: Partial<Task> = {}): Task => ({ id, topic, title: id, ...extra })
@@ -32,6 +32,11 @@ const claims: Record<string, Claim> = {
 
 const tasks = [task('p1'), task('p2'), task('p3', 'graph'), task('p4'), task('p5'), task('p6'), task('p7', 'graph', { skip_reports: true })]
 
+// 首页读的 overview.json：p1 已公示，p6 等关卡；p9 是早期结果（不在审计池里）
+const ov = { audited: ['p1'], found: [{ paper: 'p1', stage: 'published' }, { paper: 'p6', stage: 'pending' }], misprints: 2 }
+const early = earlyPapers([{ paper: 'p9', source: 'ai4math' }, { paper: 'p1', source: 'desk' }] as never)
+const sets = overviewSets(ov, early)
+
 describe('stats 口径', () => {
   it('已审只认通过审核的人写命题，第二版不算', () => {
     expect(reviewedClaims(lean).map((c) => c.id).sort()).toEqual(['a', 'b'])
@@ -45,8 +50,8 @@ describe('stats 口径', () => {
   })
 
   it('审计池四种状态互斥，加起来等于总数', () => {
-    const s = poolStats(tasks, claims, leanSets(lean))
-    expect(s).toMatchObject({ total: 7, audited: 1, doing: 1, open: 3, other: 2, problems: 1 })
+    const s = poolStats(tasks, claims, sets)
+    expect(s).toMatchObject({ total: 7, audited: 1, doing: 1, open: 3, other: 2, problems: 2 })
     expect(s.audited + s.doing + s.open + s.other).toBe(s.total)
     expect(s.byTopic.nt).toMatchObject({ total: 5, audited: 1, doing: 1, open: 2, other: 1 })
     expect(s.byTopic.graph).toMatchObject({ total: 2, open: 1, other: 1 })
@@ -54,14 +59,15 @@ describe('stats 口径', () => {
   })
 
   it('赏金榜和「可领取」是同一批论文', () => {
-    const open = poolStats(tasks, claims, leanSets(lean)).open
+    const open = poolStats(tasks, claims, sets).open
     expect(bountyEntries(tasks, claims, auditedPapers(lean))).toHaveLength(open)
     expect(bountyEntries(tasks, claims, auditedPapers(lean)).map((r) => r.id).sort()).toEqual(['p3', 'p5', 'p6'])
   })
 
-  it('overview.json 和 lean.json 两条路算出的一样', () => {
-    const ov = { audited: [...auditedPapers(lean)], confirmed: [...confirmedPapers(lean)], statements: reviewedClaims(lean).length }
-    expect(poolStats(tasks, claims, overviewSets(ov))).toEqual(poolStats(tasks, claims, leanSets(lean)))
+  it('找到问题按阶段分，早期结果另算一档', () => {
+    expect(early).toEqual(['p9'])
+    expect(problemStages(ov, early)).toEqual({ published: 1, publishing: 0, pending: 1, early: 1, total: 3 })
+    expect(problemStages(ov, ['p1'])).toMatchObject({ early: 0, total: 2 })   // 早期结果已在 found 里不重复算
   })
 
   it('参与者：有分的人加正在领题的人，0 分不算', () => {

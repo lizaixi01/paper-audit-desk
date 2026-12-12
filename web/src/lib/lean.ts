@@ -4,7 +4,7 @@ import { hasOpenReport, isConfirmedClaim, isLeanDone, LEAN_STATUS, type Tag } fr
 import { REPO } from './site'
 
 export interface LeanKpis {
-  /** 至少写了一条命题的形式化份数（排除 all_skipped）。 */
+  /** 参与者交的形式化份数（排除 all_skipped 和审计台 AI 的第二版）。 */
   forms: number
   /** 已冻结、任何人可证明或证伪的命题数。 */
   frozen: number
@@ -18,7 +18,7 @@ export const leanKpis = (lean?: LeanData | null): LeanKpis => {
   const forms = Object.values(lean?.forms || {})
   const claims = Object.values(lean?.claims || {})
   return {
-    forms: forms.filter((f) => !bool(f.all_skipped)).length,
+    forms: forms.filter((f) => !bool(f.all_skipped) && term(f.user) !== 'desk-ai').length,
     frozen: claims.filter((c) => str(c.status) === 'frozen').length,
     proved: claims.filter((c) => str(c.status) === 'proved').length,
     done: claims.filter((c) => isLeanDone(c, lean)).length,
