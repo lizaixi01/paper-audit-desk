@@ -209,8 +209,11 @@ def free(claims, user='', flagged=False, lean=None):
 
 
 def bounty(t):
-    cites = t.get('citations') or 0
-    return 3 if cites >= 100 else 2 if cites >= 50 else 1
+    """知名度倍数（和 tools/ci.py 的 fame 一致）：√引用数 ÷ 3，最低 1、最高 20；里程碑论文 20。"""
+    if str(t.get('spotlight') or '').startswith('里程碑'):
+        return 20
+    cites = max(0.0, float(t.get('citations') or 0))
+    return min(20, max(1.0, round(cites ** 0.5 / 3, 1)))
 
 
 def tasks(argv):
@@ -229,7 +232,7 @@ def tasks(argv):
     for t in rows[:limit]:
         c = claims.get(t['id'])
         tag = '跳过' if t.get('skip_reports') else '线索' if (c or {}).get('leads') else '复核' if c else '    '
-        b = f'赏金×{bounty(t)}' if bounty(t) > 1 else ''
+        b = f'赏金×{bounty(t):g}' if bounty(t) > 1 else ''
         print(f"{t['id']:15} {tag} {b:6} 引用{t.get('citations') or 0:<5} {(t.get('field') or '')[:16]:16} {(t.get('title') or '')[:70]}")
 
 
@@ -242,7 +245,7 @@ def todo(argv, user=None):
     lean = get('lean.json')
     forms = lean.get('forms', {})
     gaps = [dict(paper=pid, missing=miss, owner=owner(lean, pid),
-                 next=f'python3 desk.py formalise {pid} … 只写这几条，按补上的条数拿形式化分')
+                 next=f'python3 desk.py formalise {pid} … 只写这几条；在补上的结论里找到错或证出主定理照常计分')
             for pid in sorted({f.get('paper') for f in forms.values() if f.get('paper')}) if (miss := open_missing(lean, pid))
             and (owner(lean, pid) or '').lower() != user]
     leads = [dict(paper=x['paper'], severity=x.get('severity'), label=x.get('label'),
@@ -254,7 +257,7 @@ def todo(argv, user=None):
     print(f'① 历史线索等形式化 {len(leads)} 条（python3 desk.py claim <arXiv 编号> 领取，照常 formalise，务必覆盖这条结论）：')
     for x in leads[:limit]:
         print(f"{x['paper']:12} {x['severity'] or '':4} {str(x['label'] or '')[:70]}")
-    print(f'\n② 别人漏掉、过期没补的结论 {len(gaps)} 篇（formalise 这篇论文、只写这几条，按补上的条数拿形式化分）：')
+    print(f'\n② 别人漏掉、过期没补的结论 {len(gaps)} 篇（formalise 这篇论文、只写这几条；在补上的结论里找到错或证出主定理照常计分）：')
     for x in gaps[:limit]:
         print(f"{x['paper']:12} @{x['owner']} 缺：{'、'.join(x['missing'][:8])}")
     print('\n其余时候：python3 desk.py tasks 领一篇新论文。')
@@ -282,7 +285,7 @@ def mine(user):
         until = plus_days(f['coverage']['at'], COVER_DAYS) if (f.get('coverage') or {}).get('at') else ''
         todo_items.append(dict(paper=pid, form=f.get('id'), status='incomplete', coverage=round(frac, 3), missing=miss,
                                until=until, next=f'补全 {pid}：重交一份 formalise，写上 {"、".join(miss[:10])}（写不出的在 skipped 写明原因）；'
-                                               f'形式化分按覆盖率给，{until[:10]} 前论文只归你'))
+                                               f'覆盖全部结论才算审完一篇，{until[:10]} 前论文只归你'))
     for c in sorted(claims.values(), key=lambda c: c['id']):
         if c.get('user', '').lower() != u:
             continue
