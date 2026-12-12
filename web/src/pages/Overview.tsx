@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { fmtInt, num, pct, str, term } from '../lib/format'
-import { isDoing } from '../lib/desk'
+import { fmtInt, num, pct, str } from '../lib/format'
+import { earlyPapers, overviewSets, participants, poolStats, problemStages, type PoolCounts } from '../lib/stats'
 import type { Direction, Finding } from '../lib/types'
 import PageHero from '../components/PageHero'
 import Section from '../components/Section'
@@ -19,88 +19,41 @@ import AiTodoPanel from '../components/AiTodoPanel'
 export default function Overview() {
   const { data, loading, error, retry } = useData(
     ['overview', 'directions', 'tasks', 'claims', 'findings', 'papers', 'badges', 'leaderboard'],
-    ['tasks', 'directions', 'claims', 'overview'],
+    ['overview', 'tasks', 'directions', 'claims'],
   )
 
   const view = useMemo(() => {
-    const ov = data.overview || {}
     const tasks = data.tasks || []
     const claims = data.claims || {}
     const dirs = data.directions || []
-    const findings = data.findings || []
-    const papers = num(ov.papers)
+    const ov = data.overview
+    // 展示厅只放本台流程确认的；早期结果在问题页单独列出，不算在数里
+    const findings = (data.findings || []).filter((f) => str(f.source) === 'desk')
 
     const titles: Record<string, string> = {}
     ;[...tasks, ...(data.papers || [])].forEach((p) => { titles[p.id] = str(p.title) })
 
-    const topicById: Record<string, string> = {}
-    tasks.forEach((t) => { topicById[t.id] = str(t.topic) })
-
-    const live = Object.entries(claims).filter(([id]) => isDoing(claims, id))
-    const peerDoneBy: Record<string, number> = {}
-    tasks.forEach((t) => {
-      if (!claims[t.id] || isDoing(claims, t.id)) return
-      const topic = str(t.topic)
-      peerDoneBy[topic] = (peerDoneBy[topic] || 0) + 1
-    })
-    const peerDone = Object.values(peerDoneBy).reduce((a, b) => a + b, 0)
-
-    const doingBy: Record<string, number> = {}
-    const doingUsersBy: Record<string, string[]> = {}
-    live.forEach(([id, c]) => {
-      const topic = topicById[id]
-      if (!topic) return
-      doingBy[topic] = (doingBy[topic] || 0) + 1
-      if (c.status !== 'claimed' || !c.user) return
-      const name = str(c.user)
-      const list = (doingUsersBy[topic] ||= [])
-      if (!list.some((u) => term(u) === term(name))) list.push(name)
-    })
-    Object.values(doingUsersBy).forEach((list) => list.sort((a, b) => a.localeCompare(b)))
-
-    const activeUsers = new Set<string>()
-    Object.values(claims).forEach((c) => {
-      if (c.user && (c.status === 'claimed' || c.status === 'check')) activeUsers.add(term(c.user))
-    })
-    ;(data.leaderboard || []).forEach((b) => {
-      if (b.user) activeUsers.add(term(b.user))
-    })
-    const pioneers = (data.badges || []).filter((b) => b.badge === 'pioneer').length
-
-    const total = papers + tasks.length
-    const doing = live.length
-    const todo = Math.max(0, tasks.length - doing - peerDone)
-    const done = papers + peerDone
-    const confirmed = new Set(findings.map((f) => f.paper)).size
-
-    const dirRows = dirs.map((d) => {
-      const peer = peerDoneBy[d.id] || 0
-      return {
-        d,
-        audited: num(d.audited) + peer,
-        open: Math.max(0, num(d.open) - (doingBy[d.id] || 0) - peer),
-        issues: num(d.issues),
-        doing: doingUsersBy[d.id] || [],
-      }
-    })
+    const early = earlyPapers(data.findings)
+    const sets = overviewSets(ov, early)
+    const pool = poolStats(tasks, claims, sets)
+    const dirRows = dirs.map((d) => ({ d, counts: pool.byTopic[d.id], doing: pool.doingUsers[d.id] || [] }))
 
     return {
-      ov,
       dirs,
       findings,
       titles,
       dirRows,
-      total,
-      doing,
-      todo,
-      done,
-      confirmed,
-      pioneers,
-      participants: activeUsers.size,
+      pool,
+      statements: num(ov?.statements),
+      stages: problemStages(ov, early),
+      misprints: num(ov?.misprints),
+      pioneers: (data.badges || []).filter((b) => b.badge === 'pioneer').length,
+      participants: participants(data.leaderboard || [], claims),
     }
   }, [data])
 
-  const { ov, dirs, findings, titles, dirRows, total, doing, todo, done, confirmed, pioneers, participants } = view
+  const { dirs, findings, titles, dirRows, pool, statements, stages, misprints, pioneers, participants: people } = view
+  const { total, audited: done, doing, open: todo, other } = pool
   const p = (n: number) => pct(n, total, 1)
 
   return (
@@ -142,19 +95,29 @@ export default function Overview() {
         aside={
           <aside className="w-full border border-line bg-surface p-[21px]" aria-label="审计池读数">
             <div className="grid grid-cols-2 gap-[13px]">
-              <Readout value={fmtInt(ov.papers)} label="篇已审论文" />
-              <Readout value={fmtInt(ov.statements)} label="条 Lean 命题" />
-              <Readout value={fmtInt(confirmed)} label="篇 Lean 确认有问题" tone="vermilion" />
-              <Readout value={fmtInt(todo)} label="篇可领取" tone="amber" />
+              <Readout value={fmtInt(done)} label="篇论文已审" />
+              <Readout value={fmtInt(statements)} label="条结论写成了 Lean" />
+              <Readout value={fmtInt(stages.total)} label="篇找到问题" tone="vermilion" />
+              <Readout value={fmtInt(todo)} label="篇等人来领" tone="amber" />
+              <Readout value={fmtInt(people)} label="位参与者" />
               <Readout value={fmtInt(pioneers)} label="位审计先驱者" />
-              <Readout value={fmtInt(participants)} label="位参与者" />
             </div>
+
+            <Link to="/findings" className="mt-[13px] block text-[12px] leading-5 text-dim transition-colors hover:text-ink">
+              找到问题的 <b className="num font-medium text-ink">{fmtInt(stages.total)}</b> 篇里：已公示{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.published)}</b> · 公示中{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.publishing)}</b> · 等 AI 复核{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.pending)}</b> · 早期结果{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.early)}</b>
+              {misprints > 0 && <>；另有 <b className="num font-medium text-ink">{fmtInt(misprints)}</b> 篇只有笔误</>} →
+            </Link>
 
             <div className="mt-[21px]" role="group" aria-label="审计池进度">
               <div className="flex h-2.5 overflow-hidden bg-[var(--surface-2)]">
                 <span className="h-full bg-mineral" style={{ width: p(done) }} />
                 <span className="h-full bg-amber" style={{ width: p(doing) }} />
                 <span className="h-full bg-line" style={{ width: p(todo) }} />
+                <span className="h-full bg-dim/30" style={{ width: p(other) }} />
               </div>
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px] text-dim">
                 <span className="inline-flex items-center gap-1.5">
@@ -169,8 +132,12 @@ export default function Overview() {
                   <span className="h-2 w-2 bg-line" aria-hidden="true" />可领取{' '}
                   <b className="num font-medium text-ink">{fmtInt(todo)}</b>
                 </span>
-                <span>
-                  共 <b className="num font-medium text-ink">{fmtInt(total)}</b> 篇
+                <span className="inline-flex items-center gap-1.5" title="旧流程审过、还没写成 Lean 的，或暂时没法形式化的">
+                  <span className="h-2 w-2 bg-dim/30" aria-hidden="true" />其他{' '}
+                  <b className="num font-medium text-ink">{fmtInt(other)}</b>
+                </span>
+                <span className="col-span-2">
+                  审计池共 <b className="num font-medium text-ink">{fmtInt(total)}</b> 篇
                 </span>
               </div>
             </div>
@@ -189,18 +156,15 @@ export default function Overview() {
               </Link>
 
               <Link
-                to="/lean"
+                to="/results"
                 className="mt-2 flex items-center justify-between gap-3 text-sm text-dim transition-colors hover:text-ink"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  Lean 命题 · 形式化与证明进度 <ArrowRight size={14} aria-hidden="true" />
+                  论文 · 每篇写成了哪些 Lean 命题 <ArrowRight size={14} aria-hidden="true" />
                 </span>
               </Link>
             </div>
 
-            <div className="mt-3 text-[12px] text-dim">
-              数据更新 <span className="num text-ink">{str(ov.updated) || '—'}</span>
-            </div>
           </aside>
         }
       />
@@ -232,8 +196,8 @@ export default function Overview() {
             <Skeleton rows={3} height={56} />
           ) : dirs.length ? (
             <div className="grid gap-px bg-line md:grid-cols-2">
-              {dirRows.map(({ d, audited, open, issues, doing }) => (
-                <DirectionRow key={d.id} direction={d} audited={audited} open={open} issues={issues} doing={doing} />
+              {dirRows.map(({ d, counts, doing }) => (
+                <DirectionRow key={d.id} direction={d} counts={counts} doing={doing} />
               ))}
             </div>
           ) : (
@@ -245,7 +209,7 @@ export default function Overview() {
           id="desk-ai"
           title="审计台 AI 待办"
           hint={<span>大家交上来、排着等审计台 AI 处理的活 · 点一行看是哪几件</span>}
-          actions={<Link to="/lean" className="link-quiet text-sm">Lean 命题 →</Link>}
+          actions={<Link to="/results" className="link-quiet text-sm">论文 →</Link>}
         >
           <AiTodoPanel ready={!loading} />
         </Section>
@@ -260,7 +224,7 @@ function FindingRow({ finding, title }: { finding: Finding; title: string }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="num text-xs text-dim">{finding.paper}</span>
         <Tag tag={{ label: 'Lean 确认', tone: 'vermilion' }} />
-        <Link className="link-quiet ml-auto shrink-0 text-sm" to={`/results?paper=${encodeURIComponent(finding.paper)}`}>
+        <Link className="link-quiet ml-auto shrink-0 text-sm" to={`/findings?paper=${encodeURIComponent(finding.paper)}`}>
           证据与详情 →
         </Link>
       </div>
@@ -274,27 +238,18 @@ function FindingRow({ finding, title }: { finding: Finding; title: string }) {
   )
 }
 
-function DirectionRow({
-  direction,
-  audited,
-  open,
-  issues,
-  doing,
-}: {
-  direction: Direction
-  audited: number
-  open: number
-  issues: number
-  doing: string[]
-}) {
-  const total = audited + open
+function DirectionRow({ direction, counts, doing }: { direction: Direction; counts?: PoolCounts; doing: string[] }) {
+  const audited = counts?.audited ?? 0
+  const open = counts?.open ?? 0
+  const issues = counts?.problems ?? 0
+  const total = counts?.total ?? 0
   const value = total > 0 ? Math.round((100 * audited) / total) : 0
   return (
     <div className="flex flex-col gap-2 bg-bg px-4 py-4">
       <div className="flex min-w-0 items-center gap-x-3">
         <span className="h-2.5 w-2.5 shrink-0" style={{ background: direction.color || 'var(--vermilion)' }} aria-hidden="true" />
         <h3 className="min-w-0 flex-1 truncate font-serif text-base font-black">{direction.name}</h3>
-        {issues > 0 && <span className="num shrink-0 text-xs text-vermilion">问题 {fmtInt(issues)}</span>}
+        {issues > 0 && <span className="num shrink-0 text-xs text-vermilion">{fmtInt(issues)} 篇有问题</span>}
         <Link
           to={`/join?branch=${encodeURIComponent(direction.id)}`}
           className="ml-1 inline-flex shrink-0 items-center gap-1 text-sm text-mineral hover:underline"
@@ -314,8 +269,8 @@ function DirectionRow({
           <span className="block h-full bg-mineral" style={{ width: value + '%' }} />
         </div>
         <span className="num shrink-0 whitespace-nowrap text-xs text-dim">
-          待领 <b className="font-medium text-ink">{fmtInt(open)}</b> / 已审{' '}
-          <b className="font-medium text-ink">{fmtInt(audited)}</b>
+          已审 <b className="font-medium text-ink">{fmtInt(audited)}</b> · 可领{' '}
+          <b className="font-medium text-ink">{fmtInt(open)}</b>
         </span>
         <span
           className="ml-auto flex min-w-0 items-center gap-1.5 text-xs text-dim"

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Sun, UserRound } from 'lucide-react'
 import { useTheme } from '../lib/useTheme'
 import { GITHUB, REPO, SITE } from '../lib/site'
 import { useData } from '../lib/useData'
@@ -17,25 +17,20 @@ function GithubIcon() {
 }
 
 const NAV = [
-  { to: '/', label: '概览', end: true },
+  { to: '/', label: '首页', end: true },
   { to: '/join', label: '加入' },
-  { to: '/recommend', label: '推荐论文' },
   { to: '/findings', label: '问题' },
-  { to: '/lean', label: 'Lean 命题' },
   { to: '/results', label: '论文' },
   { to: '/community', label: '贡献榜' },
-  { to: '/user', label: '我的' },
 ]
 
 const TITLES: Record<string, string> = {
-  '/': '概览',
+  '/': '首页',
   '/join': '加入',
-  '/recommend': '推荐论文',
   '/findings': '问题与证据',
-  '/lean': 'Lean 命题',
-  '/results': '审计结果',
+  '/results': '论文',
   '/community': '贡献榜',
-  '/user': '用户',
+  '/user': '我的',
 }
 
 function Footer() {
@@ -81,7 +76,7 @@ export default function AppShell() {
     main?.focus({ preventScroll: true })
     const name = TITLES[location.pathname]
     document.title = name ? name + ' · Paper Audit Desk' : 'Paper Audit Desk · 论文审计台'
-    // 窄屏下导航横向滚动：把当前项滚进可视区，否则「我的」这类最后一项会被挡住。
+    // 窄屏下导航横向滚动：把当前项滚进可视区，否则最后一项会被挡住。
     document
       .querySelector<HTMLElement>('nav[aria-label="主导航"] a[aria-current="page"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -128,6 +123,14 @@ export default function AppShell() {
 
           <div className="ml-auto flex shrink-0 items-center gap-2 max-sm:gap-1.5">
             <GroupBadge />
+            <NavLink
+              to="/user"
+              className={({ isActive }) => 'tool-btn' + (isActive ? ' text-ink' : '')}
+              aria-label="我的"
+              title="我的：个人得分和正在领的论文"
+            >
+              <UserRound size={16} />
+            </NavLink>
             <a className="tool-btn" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub 仓库">
               <GithubIcon />
             </a>

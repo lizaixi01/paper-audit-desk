@@ -1,6 +1,7 @@
 import type { Claim, Direction, Task } from './types'
-import { bool, bountyOf, num, str } from './format'
-import { isOpen, type Tag } from './desk'
+import { bountyOf, num, str } from './format'
+import type { Tag } from './desk'
+import { poolState } from './stats'
 
 export interface BountyEntry {
   task: Task
@@ -32,14 +33,14 @@ export function directionName(directions: Direction[], topic?: string): string {
 }
 
 /**
- * 赏金榜候选集：待领（isOpen）且未标记 skip_reports。
+ * 赏金榜候选集：和首页「可领取」同一口径（stats.poolState === 'open'）。
  * 排序：只按引用数降序（知名论文优先）；历史线索只在行尾标出，不再提前。
  * 数据有 2000+ 条，调用方必须 useMemo 包住。
  */
-export function bountyEntries(tasks: Task[], claims: Record<string, Claim>): BountyEntry[] {
+export function bountyEntries(tasks: Task[], claims: Record<string, Claim>, audited: Set<string> = new Set()): BountyEntry[] {
   const out: BountyEntry[] = []
   for (const task of tasks) {
-    if (!isOpen(claims, task.id) || bool(task.skip_reports)) continue
+    if (poolState(task, claims, audited) !== 'open') continue
     const citations = num(task.citations)
     out.push({
       task,

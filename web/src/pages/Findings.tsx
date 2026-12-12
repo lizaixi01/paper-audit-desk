@@ -93,10 +93,16 @@ export default function Findings() {
     const groups = [...byPaper.values()].sort((a, b) => b.items.length - a.items.length || a.paper.localeCompare(b.paper))
     const queued = leads.filter((x) => x.lean?.status === 'queued').length
     const running = leads.filter((x) => x.lean?.status === 'in_progress').length
-    return { titles, confirmed, leads, groups, queued, running }
+    // 早期结果（AI4math 内部流水线，没走本台两版等价）单独列，不算进「确认有问题」
+    const early = confirmed.filter((f) => f.kind === 'finding' && f.source !== 'desk')
+    const ours = confirmed.filter((f) => !early.includes(f))
+    // 找到了、还在复核或公示中的（overview.json 的 found 里没到 published 的）
+    const shown = new Set(confirmed.map((f) => f.paper))
+    const reviewing = (data.overview?.found || []).filter((f) => f.stage !== 'published' && !shown.has(f.paper))
+    return { titles, ours, early, reviewing, leads, groups, queued, running }
   }, [data])
 
-  const { titles, confirmed, leads, groups, queued, running } = view
+  const { titles, ours, early, reviewing, leads, groups, queued, running } = view
 
   const filteredGroups = useMemo(() => {
     const query = term(q)
@@ -109,35 +115,9 @@ export default function Findings() {
   const current = Math.min(page, pages)
   const pageRows = filteredGroups.slice((current - 1) * pageSize, current * pageSize)
 
-  return (
-    <div>
-      {error && <div className="wrap pt-6"><ErrorBar onRetry={retry} /></div>}
-      <PageHero
-        title="问题与证据"
-        lede={
-          <>
-            只放 Lean 证伪、独立第二版证明等价、过了自动关卡的问题（
-            <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>
-            {' '}L2 级）。还没有人工逐条核实，也还没有联系作者，不是最终结论；有异议请
-            <a className="link-quiet" href={disputeUrl()} target="_blank" rel="noreferrer">开 issue 提出</a>。
-          </>
-        }
-      />
-
-      <div className="wrap">
-        {/* 两个子区块用与 Section 相同的头部语法：标题 + 右对齐 meta，底边一条细线 */}
-        <section className="pt-10 md:pt-16" aria-labelledby="lean-confirmed-title">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4">
-            <h2 id="lean-confirmed-title" className="display text-2xl md:text-3xl">Lean 确认的问题</h2>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-dim">
-              <span><span className="num">{confirmed.length}</span> 篇</span>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            {loading && !data.findings ? <Skeleton rows={4} height={56} /> : confirmed.length ? (
+  const renderList = (items: typeof ours) => (
               <div className="space-y-2">
-                {confirmed.map((f) => (
+                {items.map((f) => (
                   <details
                     key={f.paper + f.kind}
                     id={'paper-' + f.paper}
@@ -150,7 +130,7 @@ export default function Findings() {
                       <span className="min-w-0 flex-1 font-serif text-base font-black max-sm:order-last max-sm:basis-full">
                         <PaperLink id={f.paper} title={f.title} marker />
                       </span>
-                      <Tag tag={{ label: 'Lean 确认', tone: 'vermilion' }} className="max-sm:ml-auto" />
+                      <Tag tag={f.kind === 'finding' && f.source !== 'desk' ? { label: '早期结果', tone: 'neutral' } : { label: 'Lean 确认', tone: 'vermilion' }} className="max-sm:ml-auto" />
                     </summary>
                     <div className="border-t border-line px-4 py-4">
                       {f.kind === 'lean' && f.label && (
@@ -175,10 +155,69 @@ export default function Findings() {
                   </details>
                 ))}
               </div>
+  )
+
+  return (
+    <div>
+      {error && <div className="wrap pt-6"><ErrorBar onRetry={retry} /></div>}
+      <PageHero
+        title="问题与证据"
+        lede={
+          <>
+            用 Lean 找到的论文错误。每个问题都有机器检查过的反例，审计台 AI 还独立照原文再写了一遍、证明两版说的是同一件事；
+            再过自动复核、公示 7 天没人异议，才放进下面「已公示」（
+            <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>
+            {' '}L2 级）。还没有人工逐条核实、也没联系作者，不是最终结论；有异议请
+            <a className="link-quiet" href={disputeUrl()} target="_blank" rel="noreferrer">开 issue 提出</a>。
+          </>
+        }
+      />
+
+      <div className="wrap">
+        {/* 两个子区块用与 Section 相同的头部语法：标题 + 右对齐 meta，底边一条细线 */}
+        <section className="pt-10 md:pt-16" aria-labelledby="lean-confirmed-title">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4">
+            <h2 id="lean-confirmed-title" className="display text-2xl md:text-3xl">已公示的问题</h2>
+            <div className="flex flex-wrap items-center gap-3 text-sm text-dim">
+              <span><span className="num">{ours.length}</span> 篇</span>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            {loading && !data.findings ? <Skeleton rows={4} height={56} /> : ours.length ? (
+              renderList(ours)
             ) : (
               <p className="text-sm text-dim">还没有经 Lean 确认的问题。</p>
             )}
           </div>
+          {reviewing.length > 0 && (
+            <div className="mt-10">
+              <h3 className="text-base font-semibold">复核中 <span className="num ml-1 text-sm font-normal text-dim">{reviewing.length} 篇</span></h3>
+              <p className="mt-1 mb-4 max-w-3xl text-sm leading-7 text-dim">
+                已经找到反例、两版也对上了，正在等自动复核或公示期满。点论文看每条命题。
+              </p>
+              <ul className="divide-y divide-line border-y border-line">
+                {reviewing.map((f) => (
+                  <li key={f.paper} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                    <span className="num text-xs text-dim">{f.paper}</span>
+                    <Link className="link-quiet min-w-0 flex-1 text-sm" to={`/results?paper=${encodeURIComponent(f.paper)}`}>
+                      {titles[f.paper] || f.paper}
+                    </Link>
+                    <Tag tag={f.stage === 'publishing' ? { label: '公示中', tone: 'amber' } : { label: '等 AI 复核', tone: 'neutral' }} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {early.length > 0 && (
+            <div className="mt-10">
+              <h3 className="text-base font-semibold">早期结果 <span className="num ml-1 text-sm font-normal text-dim">{early.length} 篇</span></h3>
+              <p className="mt-1 mb-4 max-w-3xl text-sm leading-7 text-dim">
+                审计台上线前，维护者用内部流水线做的 Lean 证伪。没有走本台「独立再写一版、证明两版等价」的流程，所以单独列出，在首页算作「早期结果」。
+              </p>
+              {renderList(early)}
+            </div>
+          )}
         </section>
 
         <details className="group pt-10 md:pt-16">

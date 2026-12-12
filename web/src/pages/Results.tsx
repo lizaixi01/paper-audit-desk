@@ -1,183 +1,94 @@
-import { useDeferredValue, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { num, str, term } from '../lib/format'
+import { str } from '../lib/format'
+import { LEAN_PROCESS } from '../lib/site'
 import PageHero from '../components/PageHero'
-import SearchInput from '../components/SearchInput'
-import Pagination from '../components/Pagination'
-import LedgerRow from '../components/LedgerRow'
-import Tag from '../components/Tag'
-import Skeleton from '../components/Skeleton'
 import ErrorBar from '../components/ErrorBar'
-import PaperDrawer from '../components/PaperDrawer'
-import { arxivUrl } from '../lib/site'
+import LeanPropositions from '../components/LeanPropositions'
+import ArchiveList from '../components/ArchiveList'
 
-const FILTERS = [
-  ['all', '全部'],
-  ['bad', '有问题或历史线索'],
-  ['ours', '内部审计'],
-  ['peer', '参与者提交'],
-] as const
-
-type FilterKey = (typeof FILTERS)[number][0]
-
+/**
+ * 论文：每篇论文写成了哪些 Lean 命题、每条现在的状态（原「Lean 命题」页），
+ * 下面折叠着停收前的旧流程档案（原「论文」页）。?paper=编号 在 Lean 列表里搜这篇；
+ * 这篇没有 Lean 时给一个按钮打开旧档案里的报告（?archive=编号）。
+ */
 export default function Results() {
-  const { data, loading, error, retry } = useData(
-    ['papers', 'submissions', 'tasks', 'claims', 'overview', 'directions'],
-    ['papers', 'submissions', 'tasks', 'claims'],
-  )
+  const { data, loading, error, retry } = useData(['lean', 'tasks', 'papers'], ['lean'])
   const [params, setParams] = useSearchParams()
-  const paperId = params.get('paper')
-  const [q, setQ] = useState('')
-  const [filter, setFilter] = useState<FilterKey>('all')
-  const [page, setPage] = useState(1)
-  const deferredQ = useDeferredValue(term(q))
+  const paper = params.get('paper') || ''
+  const archiveId = params.get('archive')
+  const [archiveOpen, setArchiveOpen] = useState(false)
 
-  const rows = useMemo(() => {
-    const papers = data.papers || []
-    const tasks = data.tasks || []
-    const subs = data.submissions || []
-    const subsOf: Record<string, typeof subs> = {}
-    subs.forEach((s) => { (subsOf[s.paper] ||= []).push(s) })
+  const titles = useMemo(() => {
+    const map: Record<string, string> = {}
+    ;[...(data.tasks || []), ...(data.papers || [])].forEach((p) => { map[p.id] = str(p.title) })
+    return map
+  }, [data.tasks, data.papers])
 
-    const SEV: Record<string, number> = { 实质性: 3, 轻微: 2, 笔误: 1 }
-    const peerMap: Record<string, { users: Set<string>; items: Record<string, string> }> = {}
-    subs.filter((s) => s.status !== 'rejected' && (s.confirmed || []).length).forEach((s) => {
-      const g = (peerMap[s.paper] ||= { users: new Set(), items: {} })
-      g.users.add(str(s.user))
-      ;(s.confirmed || []).forEach((c) => {
-        const old = g.items[str(c.label)]
-        if (!old || (SEV[str(c.severity)] || 0) < (SEV[old] || 0)) g.items[str(c.label)] = str(c.severity)
-      })
-    })
-    const peerOf = Object.fromEntries(Object.entries(peerMap).map(([id, g]) => [id, { ...g, users: [...g.users], top: Math.max(0, ...Object.values(g.items).map((v) => SEV[v] || 0)) }]))
-    const citeOf: Record<string, number | null> = {}
-    ;[...tasks, ...papers].forEach((t) => { if (t.citations != null) citeOf[t.id] = num(t.citations) })
+  const hasLean = useMemo(
+    () => !paper || Object.values(data.lean?.forms || {}).some((f) => f.paper === paper),
+    [data.lean, paper],
+  )
+  const inArchive = !!paper && (data.papers || []).some((p) => p.id === paper)
 
-    const known = new Set(papers.map((p) => p.id))
-    const list = [
-      ...papers.map((p) => ({ id: p.id, title: str(p.title), kind: 'ours' as const, paper: p })),
-      ...Object.keys(subsOf)
-        .filter((id) => !known.has(id) && subsOf[id].some((s) => s.status !== 'rejected'))
-        .map((id) => ({ id, title: '', kind: 'peer' as const, paper: undefined })),
-    ].map((r) => ({ ...r, cites: citeOf[r.id] ?? null }))
-      .sort((a, b) => (b.cites ?? -1) - (a.cites ?? -1))
-
-    const isBad = (r: (typeof list)[number]) => (r.kind === 'ours' && r.paper?.substantive === true || r.paper?.substantive === 'True') || !!peerOf[r.id]
-    const tagOf = (r: (typeof list)[number]) => {
-      if (r.kind === 'ours' && (r.paper?.substantive === true || r.paper?.substantive === 'True')) return { label: '实质性问题', tone: 'vermilion' as const }
-      if (peerOf[r.id]) return { label: '历史线索 · 待 Lean 形式化', tone: 'amber' as const }
-      if (r.kind === 'ours') return r.paper?.pending && num(r.paper.pending) > 0
-        ? { label: num(r.paper.pending) + ' 条待复核', tone: 'amber' as const }
-        : { label: '已审计', tone: 'neutral' as const }
-      const ss = (subsOf[r.id] || []).filter((s) => s.status !== 'rejected')
-      if (ss.some((s) => s.status === 'needs_check') || data.claims?.[r.id]?.status === 'check') return { label: '等交叉复核', tone: 'amber' as const }
-      return ss.some((s) => num(s.fails) > 0) ? { label: 'fail 未获第二人一致', tone: 'neutral' as const } : { label: '未发现问题', tone: 'mineral' as const }
-    }
-    return { list, isBad, tagOf, subsOf, peerOf }
-  }, [data])
-
-  const { list, isBad, tagOf } = rows
-
-  const hits = useMemo(() => {
-    const pass = (r: (typeof list)[number]) =>
-      filter === 'all' || (filter === 'bad' ? isBad(r) : r.kind === filter)
-    return list.filter((r) => pass(r) && (!deferredQ || [r.id, r.title, ...(rows.subsOf[r.id] || []).map((s) => str(s.user))].join(' ').toLowerCase().includes(deferredQ)))
-  }, [list, filter, deferredQ, isBad, rows.subsOf])
-
-  const pageSize = 20
-  const pages = Math.max(1, Math.ceil(hits.length / pageSize))
-  const current = Math.min(page, pages)
-  const pageRows = hits.slice((current - 1) * pageSize, current * pageSize)
-
-  const open = (id: string) => {
-    setParams((p) => { const n = new URLSearchParams(p); n.set('paper', id); return n }, { replace: false })
-  }
-  const close = () => {
-    setParams((p) => { const n = new URLSearchParams(p); n.delete('paper'); return n }, { replace: true })
-  }
-
-  const totalPapers = loading && !data.papers ? '—' : list.length
-  const totalSubs = loading && !data.submissions ? '—' : (data.submissions || []).length
+  const openArchive = (id: string) =>
+    setParams((p) => { const n = new URLSearchParams(p); n.set('archive', id); return n })
 
   return (
     <div>
       {error && <div className="wrap pt-6"><ErrorBar onRetry={retry} /></div>}
+
       <PageHero
-        title={<>审计结果</>}
+        title={<>论文</>}
         lede={
           <>
-            共 <span className="num text-ink">{totalPapers}</span> 篇有记录、<span className="num text-ink">{totalSubs}</span> 份提交。点论文查看报告和提交记录，或搜索编号、标题、用户名；Python 时期工作仅作历史档案保留。
+            每篇论文写成了哪些 Lean 命题，每条现在是什么状态。点一份展开看每条命题；搜论文编号能直接找到这篇。
           </>
+        }
+        actions={
+          <a className="link-quiet text-sm" href={LEAN_PROCESS} target="_blank" rel="noreferrer">
+            流程说明 ↗
+          </a>
         }
       />
 
-      <div className="wrap pt-10 md:pt-16">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1) }} label="搜索审计结果" placeholder="搜索论文编号、标题或用户名" className="w-full max-w-md" />
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
-            {FILTERS.map(([key, label]) => {
-              const count = key === 'all' ? list.length : key === 'bad' ? list.filter(isBad).length : list.filter((r) => r.kind === key).length
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => { setFilter(key); setPage(1) }}
-                  aria-pressed={filter === key}
-                  className={'inline-flex h-10 items-center gap-1.5 whitespace-nowrap border px-3 text-xs transition-colors ' + (filter === key ? 'border-ink bg-ink text-bg' : 'border-line text-dim hover:border-dim hover:text-ink')}
-                >
-                  {label} <span className="num opacity-70">{count}</span>
-                </button>
-              )
-            })}
+      <div className="wrap">
+        {paper && !loading && !hasLean && (
+          <div className="mt-10 border border-line bg-surface px-4 py-4 text-sm leading-7">
+            <span className="num">{paper}</span> 还没有人写成 Lean。
+            {inArchive ? (
+              <button type="button" className="link-quiet ml-2" onClick={() => openArchive(paper)}>
+                看它在旧流程档案里的报告 →
+              </button>
+            ) : (
+              <Link className="link-quiet ml-2" to="/join?section=bounty">去加入页领这篇 →</Link>
+            )}
           </div>
-        </div>
+        )}
 
-        <div className="mt-6 hairline" aria-hidden="true" />
+        <LeanPropositions
+          lean={data.lean}
+          titles={titles}
+          loading={loading && !data.lean}
+          heading={false}
+          initialQuery={paper}
+        />
 
-        <div className="mt-2">
-          {loading && !data.papers ? <Skeleton rows={8} /> : pageRows.length ? (
-            <div>
-              {pageRows.map((r) => {
-                const title = r.title || str((data.tasks || []).find((t) => t.id === r.id)?.title)
-                return (
-                  <LedgerRow
-                    key={r.id}
-                    id={r.id}
-                    title={title}
-                    cites={r.cites}
-                    titleHref={arxivUrl(r.id)}
-                    tail={<Tag tag={tagOf(r)} />}
-                    onClick={() => open(r.id)}
-                    className="cursor-pointer"
-                    action={
-                      <button
-                        type="button"
-                        aria-haspopup="dialog"
-                        aria-label={'查看 ' + r.id + ' 的审计报告' + (title ? '《' + title + '》' : '')}
-                        onClick={(e) => { e.stopPropagation(); open(r.id) }}
-                        className="inline-flex h-9 items-center border border-line px-3 text-xs text-dim transition-colors hover:border-dim hover:text-ink"
-                      >
-                        报告
-                      </button>
-                    }
-                  />
-                )
-              })}
-            </div>
-          ) : (
-            <p className="py-10 text-sm text-dim">没有匹配的记录。</p>
-          )}
-        </div>
-
-        <Pagination page={current} pages={pages} onChange={setPage} total={hits.length} unit="篇" />
+        <details
+          id="archive"
+          className="border-t border-line py-6"
+          open={archiveOpen}
+          onToggle={(e) => setArchiveOpen((e.currentTarget as HTMLDetailsElement).open)}
+        >
+          <summary className="cursor-pointer font-serif text-lg font-black">
+            旧流程档案 <span className="ml-2 text-sm font-normal text-dim">2026-12-10 前的 Python 审计，已停收，不算进统计</span>
+          </summary>
+          <div className="mt-6">{archiveOpen && <ArchiveList />}</div>
+        </details>
+        {/* 档案折叠着也能用 ?archive= 打开某篇的旧报告：只挂抽屉，放在 details 外面免得被藏起来 */}
+        {archiveId && !archiveOpen && <ArchiveList showList={false} />}
       </div>
-
-      <PaperDrawer
-        id={paperId}
-        data={{ papers: data.papers || [], tasks: data.tasks || [], claims: data.claims || {}, submissions: data.submissions || [] }}
-        onClose={close}
-      />
     </div>
   )
 }

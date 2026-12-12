@@ -15,7 +15,7 @@ export interface ScoreKind {
  * 但历史明细仍要展示，所以 kind 继续保留。
  */
 export const SCORE_KINDS: readonly ScoreKind[] = [
-  { kind: 'problem', label: '确认问题', unit: '篇', base: 25 },
+  { kind: 'problem', label: '找到问题', unit: '篇', base: 25 },
   { kind: 'prove', label: '证明', unit: '条', base: 8 },
   { kind: 'formalise', label: '形式化', unit: '篇', base: 5 },
   { kind: 'problem_misprint', label: '笔误', unit: '篇', base: 3 },
@@ -38,15 +38,11 @@ export interface ScoreRule {
 }
 
 export const SCORE_RULES: readonly ScoreRule[] = [
-  { label: '确认问题', points: '25 × 赏金', unit: '篇' },
+  { label: '找到问题', points: '25 × 赏金', unit: '篇' },
   { label: '证明', points: '8', unit: '条' },
   { label: '形式化', points: '5（按覆盖率）', unit: '篇' },
   { label: '笔误', points: '3（约十分之一）', unit: '篇' },
   { label: '纠正错误形式化（被采纳）', points: '5', unit: '条' },
-  { label: '审核', points: '0', unit: '份' },
-  { label: '第二版', points: '0', unit: '篇' },
-  { label: '等价', points: '0', unit: '对' },
-  { label: '证伪（历史项，不再新增）', points: '0', unit: '篇' },
 ]
 
 /** 赏金档位：引用数越高，确认问题的基础分乘数越大（同一篇论文的分都乘这个倍数）。 */

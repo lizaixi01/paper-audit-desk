@@ -1,0 +1,126 @@
+import type { Claim, Finding, LeaderboardEntry, LeanClaim, LeanData, Overview, Task } from './types'
+import { bool, num, str, term } from './format'
+import { isLeanDone, isOpen } from './desk'
+
+/**
+ * 全站统计只从这里算，各页不要自己再数一遍。口径：
+ * - 已审：至少一条人写的 Lean 命题审核通过（冻结、证明成立或证伪）的论文。
+ * - 进行中：有人领着（claimed），还没有通过审核的 Lean。
+ * - 可领取：desk.py 允许领（isOpen），没标「暂时没法形式化」，也还没有通过审核的 Lean。
+ * - 其他：旧流程审过、还没有 Lean 的，或标了「暂时没法形式化」的。
+ * - 找到问题：Lean 证伪、第二版等价、没人异议、不是笔误（和积分里的「找到问题」同一口径），
+ *   按走到哪一步分已公示 / 公示中 / 等关卡；早期结果（AI4math，findings.json 里 source 不是 desk）另算一档。
+ * - 确认有问题（Lean 页 KPI）：isLeanDone，即上面「已公示」那一档。
+ * 审计台 AI 写的第二版（status=second）只用来证等价，不算命题。
+ * 首页和加入页不加载 lean.json：同一口径由 tools/lean_desk.py overview() 算好写进 overview.json，
+ * 用 overviewSets 读。
+ */
+
+export type PoolState = 'audited' | 'doing' | 'open' | 'other'
+
+const REVIEWED = new Set(['frozen', 'proved', 'refuted'])
+
+const humanClaims = (lean?: LeanData | null): LeanClaim[] =>
+  Object.values(lean?.claims || {}).filter((c) => str(c.status) !== 'second')
+
+/** 通过审核的 Lean 命题（冻结、证明成立、证伪）。 */
+export const reviewedClaims = (lean?: LeanData | null): LeanClaim[] =>
+  humanClaims(lean).filter((c) => REVIEWED.has(str(c.status)))
+
+/** 已审论文：至少有一条通过审核的 Lean 命题。 */
+export const auditedPapers = (lean?: LeanData | null): Set<string> =>
+  new Set(reviewedClaims(lean).map((c) => c.paper))
+
+/** Lean 确认有问题的命题。 */
+export const confirmedClaims = (lean?: LeanData | null): LeanClaim[] =>
+  humanClaims(lean).filter((c) => isLeanDone(c, lean))
+
+export const confirmedPapers = (lean?: LeanData | null): Set<string> =>
+  new Set(confirmedClaims(lean).map((c) => c.paper))
+
+export interface PaperSets {
+  audited: Set<string>
+  /** 找到问题的论文：本台流程 found（各阶段）加早期结果。 */
+  problems: Set<string>
+}
+
+export interface ProblemStages {
+  published: number
+  publishing: number
+  pending: number
+  early: number
+  total: number
+}
+
+/** 早期结果：findings.json 里不是本台流程产生的论文。 */
+export const earlyPapers = (findings?: Finding[] | null): string[] =>
+  [...new Set((findings || []).filter((f) => str(f.source) !== 'desk').map((f) => f.paper))]
+
+export const overviewSets = (ov?: Overview | null, early: string[] = []): PaperSets => ({
+  audited: new Set((ov?.audited || []).map(String)),
+  problems: new Set([...(ov?.found || []).map((f) => String(f.paper)), ...early]),
+})
+
+/** 找到问题的论文按阶段数；早期结果已在 found 里的不重复算。 */
+export function problemStages(ov?: Overview | null, early: string[] = []): ProblemStages {
+  const found = ov?.found || []
+  const seen = new Set(found.map((f) => String(f.paper)))
+  const count = (st: string) => found.filter((f) => f.stage === st).length
+  const e = early.filter((p) => !seen.has(p)).length
+  return { published: count('published'), publishing: count('publishing'), pending: count('pending'), early: e, total: found.length + e }
+}
+
+export function poolState(task: Task, claims: Record<string, Claim>, audited: Set<string>): PoolState {
+  if (audited.has(task.id)) return 'audited'
+  if (claims[task.id]?.status === 'claimed') return 'doing'
+  if (isOpen(claims, task.id) && !bool(task.skip_reports)) return 'open'
+  return 'other'
+}
+
+export interface PoolCounts {
+  total: number
+  audited: number
+  doing: number
+  open: number
+  other: number
+  /** 找到问题的论文数（只数在审计池里的）。 */
+  problems: number
+}
+
+const zero = (): PoolCounts => ({ total: 0, audited: 0, doing: 0, open: 0, other: 0, problems: 0 })
+
+export interface PoolStats extends PoolCounts {
+  byTopic: Record<string, PoolCounts>
+  /** 按方向列出正在领题的人（去重、按名字排序）。 */
+  doingUsers: Record<string, string[]>
+}
+
+export function poolStats(tasks: Task[], claims: Record<string, Claim>, sets: PaperSets): PoolStats {
+  const { audited, problems: bad } = sets
+  const all: PoolStats = { ...zero(), byTopic: {}, doingUsers: {} }
+  for (const task of tasks) {
+    const topic = str(task.topic)
+    const row = (all.byTopic[topic] ||= zero())
+    const state = poolState(task, claims, audited)
+    for (const r of [all, row]) {
+      r.total += 1
+      r[state] += 1
+      if (bad.has(task.id)) r.problems += 1
+    }
+    const user = str(claims[task.id]?.user)
+    if (state === 'doing' && user) {
+      const list = (all.doingUsers[topic] ||= [])
+      if (!list.some((u) => term(u) === term(user))) list.push(user)
+    }
+  }
+  Object.values(all.doingUsers).forEach((list) => list.sort((a, b) => a.localeCompare(b)))
+  return all
+}
+
+/** 参与者：有 Lean 分的人，加上正在领题的人。 */
+export function participants(leaderboard: LeaderboardEntry[], claims: Record<string, Claim>): number {
+  const users = new Set<string>()
+  leaderboard.forEach((b) => { if (b.user && num(b.points) > 0) users.add(term(b.user)) })
+  Object.values(claims).forEach((c) => { if (c.user && c.status === 'claimed') users.add(term(c.user)) })
+  return users.size
+}

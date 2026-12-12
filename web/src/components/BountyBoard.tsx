@@ -18,6 +18,7 @@ const PAGE_SIZE = 50
 export default function BountyBoard({
   tasks,
   claims,
+  audited,
   directions,
   hint,
   title = '赏金榜',
@@ -26,13 +27,15 @@ export default function BountyBoard({
 }: {
   tasks: Task[]
   claims: Record<string, Claim>
+  /** 已审论文（stats 口径），不再列进赏金榜。 */
+  audited?: Set<string>
   directions: Direction[]
   hint: React.ReactNode
   title?: string
   loading?: boolean
   limit?: number
 }) {
-  const rows = useMemo(() => bountyEntries(tasks, claims), [tasks, claims])
+  const rows = useMemo(() => bountyEntries(tasks, claims, audited), [tasks, claims, audited])
   // 默认几行常被「历史线索」占满；知名作者与里程碑论文另起一小块，保证首屏看得到。
   const spot = useMemo(() => rows.slice(limit).filter((r) => r.spotlight).slice(0, limit), [rows, limit])
   const [listOpen, setListOpen] = useState(false)

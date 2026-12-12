@@ -315,6 +315,30 @@ class Flow(FlowBase):
         self.assertIn('version', self.act('formalise 2501.00001', bad, 'alice', 10))
 
 
+class Overview(unittest.TestCase):
+    """首页读数：口径和 web/src/lib/stats.ts 一致；内容不变就不改 updated。"""
+    def test_counts_reviewed_and_published_only(self):
+        claims = {
+            'a': dict(id='a', paper='p1', user='u', status='frozen'),
+            'b': dict(id='b', paper='p1', user='u', status='refuted', equiv=[dict(other='s')],
+                      judge=dict(passed=True, publish_at='2000-01-01T00:00:00Z')),
+            's': dict(id='s', paper='p1', user='desk-ai', status='second'),
+            'c': dict(id='c', paper='p2', user='u', status='pending'),
+            'd': dict(id='d', paper='p3', user='u', status='proved'),
+        }
+        with mock.patch.object(ci, 'lean_confirmed', side_effect=lambda c, cl: c['id'] == 'b'):
+            ov = lean_desk.overview(dict(claims=claims), dict(open_tasks=9, papers=111, statements=1581))
+            self.assertEqual(ov['audited'], ['p1', 'p3'])
+            self.assertEqual(ov['statements'], 3)
+            self.assertEqual((ov['confirmed'], ov['confirmed_claims']), (['p1'], 1))
+            self.assertEqual(ov['found'], [dict(paper='p1', stage='published')])
+            self.assertEqual(ov['misprints'], 0)
+            self.assertEqual(ov['open_tasks'], 9)
+            self.assertNotIn('papers', ov)   # 旧字段去掉
+            again = lean_desk.overview(dict(claims=claims), dict(ov, updated='keep'))
+            self.assertEqual(again['updated'], 'keep')
+
+
 class Guard(unittest.TestCase):
     def test_guard_blocks_cheats_and_allows_plain_math(self):
         ok = 'import Mathlib\n\n@[simp] theorem t (n : ℕ) : n + 0 = n := by\n  set_option maxHeartbeats 400000 in simp\n'
