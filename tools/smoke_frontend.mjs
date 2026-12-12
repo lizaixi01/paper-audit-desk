@@ -1987,17 +1987,19 @@ async function suiteCommunity() {
       && avatars.avatarSrcs.some(src => /wsrv\.nl/.test(src)),
     { avatars: avatars.avatars, loaded: avatars.avatarLoaded, bad: avatars.avatarBadSrc.slice(0, 3), srcs: avatars.avatarSrcs.slice(0, 3) });
 
-  const clicked = await evaluate(CLICK_COMMUNITY_ALL);
-  if (clicked) {
+  // 「查看全部」只在榜上超过 5 人时出现；数据少的时候断言它确实不出现。
+  const allState = await evaluate("(() => { const button = Array.from(document.querySelectorAll('#rank button')).find(b => (b.textContent || '').includes('查看全部')); const section = document.querySelector('#rank-title')?.closest('section'); const m = /([0-9,]+) 人上榜/.exec(section?.textContent || ''); return { has: !!button, count: m ? Number(m[1].replace(/,/g, '')) : null }; })()");
+  if (allState.has) {
+    const clicked = await evaluate(CLICK_COMMUNITY_ALL);
     const drawer = await waitFor('community 贡献榜抽屉', async () => {
       const s = await evaluate(DRAWER_STATE);
       return s.open && s.title.includes('贡献榜') ? s : null;
     }, 10000);
-    check('community「查看全部」打开贡献榜抽屉', drawer.open && drawer.title.includes('贡献榜'), drawer.title);
+    check('community「查看全部」打开贡献榜抽屉', clicked === true && drawer.open && drawer.title.includes('贡献榜'), drawer.title);
     await evaluate(CLOSE_DRAWER);
     await waitFor('community 抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
   } else {
-    check('community「查看全部」打开贡献榜抽屉', false, '未找到查看全部按钮');
+    check('community 榜上不超过 5 人时不出现「查看全部」', allState.count !== null && allState.count <= 5, allState);
   }
 }
 
