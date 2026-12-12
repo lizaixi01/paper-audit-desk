@@ -175,7 +175,7 @@ def full_prompt(pid):
             '   `theorem refute_claim_k : ¬ claim_k := …`。先 `python3 desk.py lean-check formalise meta.json claims.lean --json`。\n'
             '4. 提交：`python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，会一直等到审计台 AI 审核完。\n'
             '   结果里 disputed 的命题照 why 改好后重新 formalise；确信 AI 判错了，可以 `python3 desk.py appeal A<n>.claim_k --wait --json` 复审一次。\n'
-            '5. 之后的第二版、等价、定性、核对版本、重算、公示都是自动的。冻结后 7 天内，你自己的命题只有你能交 prove / refute。\n'
+            '5. 之后的第二版、等价、定性、核对版本、重算、公示都是自动的（过了自动关卡当场公示）。冻结后 7 天内，你自己的命题只有你能交 prove / refute。\n'
             '6. 每个命令都看 JSON 里的 status 和 next；退出码 0 成功、1 没通过、2 机器问题可重交、3 还在等。\n\n')
     if pid in ('tasks', 'leads'):
         return head + fetch('prompt/tasks-zh.md')
@@ -330,15 +330,11 @@ def mine(user):
                                else '审计台 AI 写不出第二版，等别人独立再写一份')
                 waiting.append(row)
             elif reports:
-                row.update(status='confirmed', next='有人提了异议，公示暂停，等维护者处理')
+                row.update(status='confirmed', next='有人提了异议，已撤下公示，等审计台 AI 复核')
                 waiting.append(row)
-            elif c.get('checked') or (j.get('passed') and j.get('publish_at', '9') <= now()):
+            elif c.get('checked') or j.get('passed'):
                 row.update(status='published', severity=c.get('severity'))
                 done.append(row)
-            elif j.get('passed'):
-                row.update(status='confirmed', severity=c.get('severity'), publish_at=j.get('publish_at'),
-                           next=f'公示中，{str(j.get("publish_at"))[:10]} 进展示厅')
-                waiting.append(row)
             elif j:
                 row.update(status='confirmed', severity=c.get('severity'),
                            next=('已在 ' + j['version']['corrected_in'] + ' 改正，不进展示厅') if (j.get('version') or {}).get('corrected_in')
