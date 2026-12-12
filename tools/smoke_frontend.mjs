@@ -768,6 +768,7 @@ const USER_STATE = `(() => {
       title: flat(dialog.querySelector('h2')?.textContent),
       rows: dialog.querySelectorAll('[data-doing-row]').length,
       info: dialogNav ? flat(dialogNav.textContent) : '',
+      text: flat(dialog.textContent),
       empty: !!Array.from(dialog.querySelectorAll('p')).find(p => flat(p.textContent).includes('没有匹配的论文')),
     } : null,
   };
@@ -2166,15 +2167,18 @@ async function suiteUser() {
       const s = await evaluate(USER_STATE);
       return s.drawer && s.drawer.rows > 0 ? s : null;
     }, 10000);
-    check('「查看全部」抽屉每页 20 条，标题带 @user 与篇数',
-      allClicked === true && drawer.drawer.rows === 20
+    check('「查看全部」抽屉每页最多 20 条，标题带 @user 与篇数',
+      allClicked === true && drawer.drawer.rows === Math.min(20, expected.userClaimRows)
         && drawer.drawer.title.includes('@' + expected.userName)
         && drawer.drawer.title.includes(String(expected.userClaimRows)),
       { rows: drawer.drawer.rows, title: drawer.drawer.title });
-    check('抽屉分页「第 1 / N 页 · 共 M 篇」与 data 一致',
-      drawer.drawer.info.includes('第 1 / ' + Math.ceil(expected.userClaimRows / 20) + ' 页')
-        && drawer.drawer.info.includes('共 ' + expected.userClaimRows + ' 篇'),
-      drawer.drawer.info);
+    // 超过 20 篇才分页，显示「第 1 / N 页 · 共 M 篇」；只有一页时组件不画分页导航，只写「共 M 篇」
+    const drawerPages = Math.ceil(expected.userClaimRows / 20);
+    check('抽屉分页信息与 data 一致（多页「第 1 / N 页 · 共 M 篇」，一页只「共 M 篇」）',
+      drawerPages > 1
+        ? drawer.drawer.info.includes('第 1 / ' + drawerPages + ' 页') && drawer.drawer.info.includes('共 ' + expected.userClaimRows + ' 篇')
+        : drawer.drawer.info === '' && drawer.drawer.text.includes('共 ' + expected.userClaimRows + ' 篇'),
+      { info: drawer.drawer.info, pages: drawerPages });
     await evaluate(searchFill('dialog.dialog-panel[open] input[type=search]', 'zzzz-not-a-paper'));
     const filtered = await waitFor('用户页抽屉搜索无结果', async () => {
       const s = await evaluate(USER_STATE);
@@ -2186,7 +2190,7 @@ async function suiteUser() {
     await evaluate(searchFill('dialog.dialog-panel[open] input[type=search]', ''));
     await waitFor('用户页抽屉清空搜索', async () => {
       const s = await evaluate(USER_STATE);
-      return s.drawer && s.drawer.rows === 20 ? s : null;
+      return s.drawer && s.drawer.rows === Math.min(20, expected.userClaimRows) ? s : null;
     }, 5000);
     await evaluate(CLOSE_DRAWER);
     const closed = await waitFor('用户页「查看全部」抽屉关闭', async () => !(await evaluate(USER_STATE)).drawer, DRAWER_CLOSE_TIMEOUT);
@@ -2655,9 +2659,11 @@ function buildExpected() {
   // 只有笔误的（desk 来源、sev 是笔误）不算「找到问题」，问题页单列「只有笔误」
   const isDeskMisprint = f => String(f.source == null ? '' : f.source) === 'desk' && String(f.sev || '') === '笔误';
   const deskFindings = findings.filter(f => String(f.source == null ? '' : f.source) === 'desk' && !isDeskMisprint(f)).map(f => f.paper);
-  const misprintFindings = findings.filter(isDeskMisprint).map(f => f.paper);
+  // 另有实质性问题在等 AI 复核的（overview.found 里）不算「只有笔误」，和首页 misprints 同一口径，放进「复核中」
+  const foundPapers = new Set(found.map(f => String(f.paper)));
+  const misprintFindings = findings.filter(f => isDeskMisprint(f) && !foundPapers.has(String(f.paper))).map(f => f.paper);
   const earlyFindings = findings.filter(f => String(f.source == null ? '' : f.source) !== 'desk').map(f => f.paper);
-  const shown = new Set([...findingPapers, ...queueConfirmed]);
+  const shown = new Set([...deskFindings, ...misprintFindings, ...earlyFindings, ...queueConfirmed]);
   const reviewing = found.filter(f => f.stage === 'pending' && !shown.has(f.paper)).map(f => ({ paper: String(f.paper), stage: f.stage }));
 
   // Lean 命题读数与 Overview 的 leanKpis / leanFormEntries 口径一致。
