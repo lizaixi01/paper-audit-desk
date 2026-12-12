@@ -18620,7 +18620,26 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Lemma (Suehiro-1988)",
+     "Lemma (Feng-2013)",
+     "Lemma le-css",
+     "Theorem th-css",
+     "Theorem th-zccs",
+     "Lemma le-mocss",
+     "Theorem th-escss",
+     "Theorem th-ccc",
+     "Theorem th-moscc"
+    ],
+    "missing": [],
+    "main": "Theorem th-zccs",
+    "at": "2026-12-12T15:06:03Z"
+   }
   },
   "A2583": {
    "id": "A2583",
@@ -18653,6 +18672,60 @@
     {
      "label": "Section 4 examples",
      "why": "未编号的两个例子（F3 与 F9 上 X^n-1 的显式不可约分解）：F9 以 alpha^2=-1 给出的表示非典范，且 TeX 源码有记号损坏与悬空引用（如 Lemmas 2.4(a)(b)），不作 claim。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "other",
+    "harness_version": "unknown",
+    "effort": "max"
+   },
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.2",
+     "Corollary 1.3",
+     "Lemma 2.1",
+     "Lemma 2.2",
+     "Lemma 2.3(a)",
+     "Lemma 2.3(b)",
+     "Lemma 2.4",
+     "Lemma 2.5(a)",
+     "Lemma 2.5(b)",
+     "Lemma 2.6",
+     "Lemma 2.7"
+    ],
+    "missing": [],
+    "main": "Theorem 1.2",
+    "at": "2026-12-12T15:09:16Z"
+   }
+  },
+  "A2584": {
+   "id": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "issue": 2584,
+   "at": "2026-12-12T15:11:08Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Lemma 2.1, Lemma 2.2, Lemma 2.3, Lemma 2.4 (Section 2 cited results)",
+     "why": "均为引文已知结果而非本文结论链；Lemma 2.2 还依赖 Definition 2.2 中未定义的 increasing 一词（只能从例子猜为非严格单调），本轮不收。"
+    },
+    {
+     "label": "Lemma 2.5 and Lemma 2.6",
+     "why": "Archimedean、strict、nilpotent、CCL 及迭代记号 x_T^{(n)} 全文未定义，写出即自创定义。"
+    },
+    {
+     "label": "Proposition 3.7",
+     "why": "结论含 Archimedean（全文未定义），证明依赖未定义的伪逆 delta_T^{(-1)}，且 Definition 3.2 中 increasing 一词全文未定义；写出即自创定义。"
+    },
+    {
+     "label": "Proposition 3.8",
+     "why": "ordinal sum 与 non-trivial 全文未给出定义，且结论依赖未定义的 Archimedean；写出即自创定义。"
     }
    ],
    "agent": {
@@ -67343,11 +67416,33 @@
    "label": "Eq. (RabRba)",
    "original": "$R_{\\mathbf{b},\\mathbf{a}}(-\\tau)=R_{\\mathbf{a},\\mathbf{b}}^{*}(\\tau)$ （§2 式 eq-RabRba，(.)^* 为复共轭）",
    "plain": "对任意 q、长度 L、序列 a,b 与整数移位 τ，corr 定义在 -τ 处的 b,a 相关等于 τ 处 a,b 相关的复共轭；corr 按 §2 定义逐字实现（τ≥0 与 τ<0 两支、超出范围空和为0），全量词无额外正性假设。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The paper states, “R_{\\mathbf{b},\\mathbf{a}}(-\\tau)=R_{\\mathbf{a},\\mathbf{b}}^{*}(\\tau).” The Lean correlation definitions use exactly the paper's two nonzero-shift summation ranges, with zero outside the valid range.",
+     "readback": "For every modulus q, length L, pair of q-ary sequences a and b, and integer shift τ, the correlation of b with a at −τ equals the complex conjugate of the correlation of a with b at τ.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2582,
+    "at": "2026-12-12T15:06:03Z",
+    "module": "Audit.A2582",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67361,7 +67456,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_2": {
    "id": "A2582.claim_2",
@@ -67371,8 +67467,17 @@
    "label": "Lemma (Suehiro-1988)",
    "original": "For a $(M,N,L)$-MOCSS, the upper bound of family size satisfies $M\\leq N$. When the equal sign holds, MOCSS is called a CCC.",
    "plain": "照印刷版写：对任意 q,M,N,L 与族 fam，IsMOCSS 蕴含 M≤N，印刷版未写 L≥1。字面反例 L=0、M=2、N=1 常零族（空和相关全为0，字面满足 MOCSS 定义）使 2≤1 为假，故 refute。疑似原文默认长度为正，此退化点在 plain 指出，请审核定性。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "The printed lemma says, “For a (M,N,L)-MOCSS, the upper bound of family size satisfies M≤N.” The Lean statement admits degenerate length-zero MOCSSs, for which this is false (the file supplies a counterexample with M=2, N=1, L=0), rather than carrying the positive-length convention of code sets.",
+     "readback": "For all q, M, N and L, every family satisfying the Lean MOCSS predicate at length L has at most N members.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67389,7 +67494,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_3": {
    "id": "A2582.claim_3",
@@ -67399,8 +67505,17 @@
    "label": "Lemma (Feng-2013)",
    "original": "For any $(M,N,L,Z)$-ZCCS, there exists an inequality $M\\leq N\\lfloor L/Z\\rfloor$ （式 eq-bound-zccs）. When the equal sign holds, the ZCCS is said to be optimal.",
    "plain": "照印刷版写：Lean 仅加 1≤Z（避开 Z=0 时商无定义），未加印刷版未明写的 Z≤L、L≥1。字面反例 L=0,Z=1,M=2,N=1 常零族字面满足 ZCCS 且 2≤1*(0/1)=0 为假，故 refute；退化来源同 claim_2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "The paper states, “For any (M,N,L,Z)-ZCCS, there exists an inequality ... M≤N⌊L/Z⌋.” Natural-number division correctly represents the floor for positive denominators, but the statement omits the nontrivial code-length/zone parameter conventions and is refuted in the file using L=0.",
+     "readback": "For all q, M, N, L and Z with Z at least one, every Lean ZCCS family satisfies M≤N·(L/Z), using natural-number division.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67417,7 +67532,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_4": {
    "id": "A2582.claim_4",
@@ -67427,11 +67543,33 @@
    "label": "Example (§2 EBF)",
    "original": "Let $m=2$ and $q=3$. The associated sequences for $x_1,x_2,x_1x_2+1$ are $(0,1,2,0,1,2,0,1,2)$, $(0,0,0,1,1,1,2,2,2)$, $(1,1,1,1,2,0,1,0,2)$ respectively.",
    "plain": "对 i<9 逐位核对：digitZ 3 0 i、digitZ 3 1 i 及乘积加1 与印刷三序列逐项一致（x 按 x=Σx_k q^{k-1} 展开）。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The example displays “x₁:=(0,1,2,0,1,2,0,1,2),” “x₂:=(0,0,0,1,1,1,2,2,2),” and “x₁x₂+1:=(1,1,1,1,2,0,1,0,2).” The finite universal claim checks precisely all nine displayed entries.",
+     "readback": "For each integer i from 0 through 8, the first and second ternary digits of i, and the value of their product plus one modulo 3, equal the three displayed sequences in the example.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2582,
+    "at": "2026-12-12T15:06:03Z",
+    "module": "Audit.A2582",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67445,7 +67583,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_5": {
    "id": "A2582.claim_5",
@@ -67455,12 +67594,22 @@
    "label": "Lemma le-css",
    "original": "Let $f(\\mathbf{x})=\\alpha\\sum_{k=1}^{m-1}x_{\\pi(k)}x_{\\pi(k+1)}+\\sum_k c_kx_k^2+\\sum_k d_kx_k+d_0$, $g=f+x_{\\pi(1)}$, $h=f+2x_{\\pi(1)}$, $\\alpha\\in\\mathbb{Z}_3^*$, $\\pi$ 为 {1..m} 的置换，m 正整数。Then {f,g,h} form a ternary CSS of length $3^m$.",
    "plain": "三元特例：m≥1、α 单位元、π 为 m 元置换，{f,f+x_{π(1)},f+2x_{π(1)}} 按 §2 CSS 定义（一切 τ≠0 相关为0）。标 open：归结于 th-css 的 Case2 配对，见下。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The lemma requires “α∈Z₃*,” coefficients in Z₃, and π “a permutation of the set {1,2,⋯,m},” and concludes that the three associated sequences form a ternary CSS of length 3^m. The Lean zero-based permutation and digit indexing are the corresponding conventions.",
+     "readback": "For every positive m, unit α in ZMod 3, permutation π of {0,...,m−1}, coefficients c and d, and constant d0, the three sequences given by the ternary quadratic EBF plus 0, 1 and 2 times x_{π(0)} form a CSS of length 3^m.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡在 Theorem th-css Case2 的配对论证（tex:204-216）：移位 τ 引起的进位分解须与在 π(v-1) 位替换的 q 组指数配对求和为0；文件已有 digit/tail 引理但分组计数 Σξ 均匀性未闭环。已试 m≤2 有界枚举与 digit 引理路线，未得一般 m 证明；亦未找到反例。"
+   "open": "卡在 Theorem th-css Case2 的配对论证（tex:204-216）：移位 τ 引起的进位分解须与在 π(v-1) 位替换的 q 组指数配对求和为0；文件已有 digit/tail 引理但分组计数 Σξ 均匀性未闭环。已试 m≤2 有界枚举与 digit 引理路线，未得一般 m 证明；亦未找到反例。",
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_6": {
    "id": "A2582.claim_6",
@@ -67470,12 +67619,22 @@
    "label": "Theorem th-css",
    "original": "Let $f(\\mathbf{x})=\\alpha\\sum_{k=1}^{m-1}x_{\\pi(k)}x_{\\pi(k+1)}+\\sum_{l=1}^{q-1}\\sum_{k=1}^m c_{l,k}x_k^l+c_0$, $\\alpha\\in\\mathbb{Z}_q^*$ 且与 q 互素，$\\pi$ 为 {1..m} 的置换，m 正整数。Then $\\mathbf{F}=\\{\\mathbf{f}_n\\}_{n=0}^{q-1}$ form a $q$-ary CSS of length $q^m$, where $f_n=f+nx_{\\pi(1)}$.",
    "plain": "一般 q：q≥2、m≥1、α 单位元、π 置换，F={f_n} n=0..q-1 按 §2 CSS 定义。印刷 α∈Z_q^* 且互素与 IsUnit 等价（ZMod 中单位元）。标 open 同 claim_5（其一般形式）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The theorem says, “Then the set F={f_n}_{n=0}^{q-1} form a q-ary CSS of length q^m, where f_n(x)=f(x)+nx_{π(1)}.” IsUnit in ZMod q captures the printed requirement that α be a unit and coprime with q.",
+     "readback": "For every q at least 2 and positive m, unit α, permutation π of {0,...,m−1}, and arbitrary coefficients, the q sequences f(x)+n·x_{π(0)}, for n=0,...,q−1, form a q-ary CSS of length q^m.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡点同 claim_5 且更一般：Case1（tex:196-202）几何级数因子 Σ_n ξ^{n(i-j)} 与 Case2 分组求和须对一般 q,m,π,τ（含 τ<0 支，原文证明只写 0≤τ 的 AACF 求和 tex:192）统一处理；digit 引理已备但进位-配对双重求和未闭环。反例试过 q=5,m=2 印刷参数（即 claim_8 已证为真）与小参数枚举，未见反例。"
+   "open": "卡点同 claim_5 且更一般：Case1（tex:196-202）几何级数因子 Σ_n ξ^{n(i-j)} 与 Case2 分组求和须对一般 q,m,π,τ（含 τ<0 支，原文证明只写 0≤τ 的 AACF 求和 tex:192）统一处理；digit 引理已备但进位-配对双重求和未闭环。反例试过 q=5,m=2 印刷参数（即 claim_8 已证为真）与小参数枚举，未见反例。",
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_7": {
    "id": "A2582.claim_7",
@@ -67485,8 +67644,17 @@
    "label": "Example after Theorem th-css (listed=generated)",
    "original": "Let $q=5,m=2,\\alpha=1,\\pi(1)=2,\\pi(2)=1,c_0=0,(c_{1,1},c_{1,2})=(1,3),(c_{2,1},c_{2,2})=(2,4),(c_{3,1},c_{3,2})=(1,1),(c_{4,1},c_{4,2})=(0,3)$. Then ... $\\mathbf{f}_1=(0,4,3,3,0,1,1,1,2,0,\\ldots)$, $\\mathbf{f}_2,\\ldots,\\mathbf{f}_5$（全文）。",
    "plain": "按定理标号读法：印刷列表第一条 f_1 应等于定理生成的 n=1 序列。核对 i=5：列表值为1，定理生成 f_1(5)=2，故 refute。进一步核对：列表五条与任一 n 生成序列在 i≥15 处均不一致（每条错10位），疑似例中序列计算错误（不只是标号错位）；但列表族本身仍为 CSS，见 claim_8。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "The example says, “we can get a CSS with size 5 and of length 25 based on Theorem th-css,” and then lists f₁ beginning (0,4,3,3,0,1,...). Substituting the example's stated parameters into the printed formula gives a different sixth entry (4 rather than 1), as the Lean refutation confirms; the listed rows and the generating formula cannot both be matched.",
+     "readback": "Every one of the first 25 entries of the first listed row equals the corresponding entry generated by cssSeqExample with n=1.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67503,7 +67671,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_8": {
    "id": "A2582.claim_8",
@@ -67513,11 +67682,33 @@
    "label": "Example after Theorem th-css (CSS)",
    "original": "It is easy to verify that sequence set $\\mathbf{F}=\\{\\mathbf{f}_n\\}_{n=1}^{5}$ is a $(5,25)$-CSS.",
    "plain": "五条印刷序列（逐字转录 listedRows）构成的族按 §2 CSS 定义对一切 τ≠0 相关为0。已 prove（计数均匀性 + ξ^5 几何和）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The paper concludes the example by saying, “It is easy to verify that sequence set F={f_n}_{n=1}^{5} is a (5,25)-CSS.” This claim concerns the listed rows themselves, not their equality with the formula-generated rows.",
+     "readback": "The five explicitly listed length-25 rows, indexed by n=0,...,4, form a CSS, meaning their summed aperiodic autocorrelation vanishes at every nonzero integer shift.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2582,
+    "at": "2026-12-12T15:06:03Z",
+    "module": "Audit.A2582",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67531,7 +67722,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_9": {
    "id": "A2582.claim_9",
@@ -67541,12 +67733,22 @@
    "label": "Theorem th-zccs",
    "original": "Let $q\\geq2$, $m\\geq2$ and $v\\leq m$ be a nonnegative integer, $\\pi$ be a partition of $\\{1,2,\\cdots,m-v\\}$. ... $\\mathcal{S}=\\{\\mathbf{S}^0,\\ldots,\\mathbf{S}^{q^{v+1}-1}\\}$ is a $(q^{v+1},q,q^m,q^{m-v})$-ZCCS, where $s_n^p=f+nx_{\\pi(1)}+\\beta(p_1x_{\\pi(m-v)}+\\sum_{k=1}^v p_{k+1}x_{m-v+k})$, $\\beta\\in\\mathbb{Z}_q^*$ 且与 q 互素。",
    "plain": "读法说明：印刷 π 称 partition，但证明（tex:204 起对 π(1) 的用法）按 {1..m-v} 置换使用，Lean 用 IsPermRange。该式需 m-v≥1（x_{π(1)}、x_{π(m-v)}），故 Lean 写 v+1≤m；印刷版 v≤m 在 v=m 时 π(1) 无定义，疑似边界漏写（v=m 应排除）。α,β 取单位元。结论参数 (q^{v+1},q,q^m,q^{m-v}) 照印刷。此条标 open。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "The theorem explicitly assumes “q≥2, m≥2 and v≤m be a nonnegative integer,” whereas Lean requires the stronger v+1≤m. This silently tightens the printed hypothesis instead of preserving the paper's stated v≤m, even though the stricter range avoids the boundary case v=m.",
+     "readback": "For q at least 2, m at least 2, and v with v+1≤m, unit α and β, a permutation of {0,...,m−v−1}, and arbitrary coefficients, the constructed q^(v+1) families of q sequences form a (q^(v+1),q,q^m,q^(m−v))-ZCCS.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡在跨块相关因子化：块内分解 Eq.(21) 已由 claim_10 证明，但原文 Case1/Case2 的展开（tex:270-282）排版错乱（缺等号链），须先重构 (q^v+Σξ^{x_k-y_k})·Σ_n R_{s_{n,0}^r,s_{n,0}^t}(τ)=0 的论证并依赖未证的 claim_6；τ=0 支（tex:286-292）还需对 v+1 个尾位数字的均匀和。反例试过 v=0 与小参数，未见反例。"
+   "open": "卡在跨块相关因子化：块内分解 Eq.(21) 已由 claim_10 证明，但原文 Case1/Case2 的展开（tex:270-282）排版错乱（缺等号链），须先重构 (q^v+Σξ^{x_k-y_k})·Σ_n R_{s_{n,0}^r,s_{n,0}^t}(τ)=0 的论证并依赖未证的 claim_6；τ=0 支（tex:286-292）还需对 v+1 个尾位数字的均匀和。反例试过 v=0 与小参数，未见反例。",
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_10": {
    "id": "A2582.claim_10",
@@ -67556,8 +67758,17 @@
    "label": "Eqs. (21)-(23) in proof of Theorem th-zccs",
    "original": "$\\mathbf{s}_n^p=\\mathbf{s}_{n,0}^p|(\\mathbf{s}_{n,0}^p\\oplus d_1)|\\cdots|(\\mathbf{s}_{n,0}^p\\oplus d_{q^v-1})$ （Eqs.21-23 块分解）",
    "plain": "块结构：长度 q^{m-v} 的任一块等于首块逐位加常数 d（尾位数字 x_{m-v+1}..x_m 在块内恒定），对一切 q≥2,π（仅需 π 把前 m-v 位映回自身）、α,β,c,p,n,t 成立。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "Equation (21) states “s_n^p=s_{n,0}^p|(s_{n,0}^p⊕d_1)|⋯|(s_{n,0}^p⊕d_{q^v−1}),” while Eqs. (22)-(23) assert analogous decompositions for s_n^r and s_n^t. The Lean claim covers only the same-p block decomposition from Eq. (21), omitting the second parameter r/t and therefore the cross-family content of Eqs. (22)-(23).",
+     "readback": "For q at least 2 and a map π whose values on the first m−v indices remain below m−v, each length-q^(m−v) block starting at t·q^(m−v), for t<q^v, differs entrywise from the initial block by one constant d; this is asserted for every p, n and coefficient choice.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67574,7 +67785,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_11": {
    "id": "A2582.claim_11",
@@ -67584,8 +67796,17 @@
    "label": "Remark after Theorem th-zccs (optimality)",
    "original": "The ZCCSs from Theorem th-zccs are optimal since $M=q^{v+1}=q\\cdot(q^m/q^{m-v})=N\\lfloor L/Z\\rfloor$.",
    "plain": "算术恒等式 q^{v+1}=q*(q^m/q^{m-v})（q≥1、v≤m）。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "The remark says, “The ZCCSs from Theorem th-zccs are optimal since M=q^{v+1}=q·(q^m/q^{m−v})=N·⌊L/Z⌋.” It inherits that theorem's q≥2 and m≥2 hypotheses, but Lean weakens them to q≥1 and imposes no lower bound on m.",
+     "readback": "For every q at least 1 and nonnegative m,v with v≤m, the equality q^(v+1)=q·(q^m/q^(m−v)) holds.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67602,7 +67823,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_12": {
    "id": "A2582.claim_12",
@@ -67612,12 +67834,22 @@
    "label": "Remark after Theorem th-zccs (v=0)",
    "original": "our constructed ZCCSs are reduced to $(q,q^m)$-CCCs when $v=0$",
    "plain": "v=0 时 th-zccs 构造按 §2 定义（MOCSS 且集大小=组大小）为 (q,q^m)-CCC，m≥2。标 open：归结于 claim_9 的 v=0 特例，未单独证明。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The remark states, “our constructed ZCCSs are reduced to (q,q^m)-CCCs when v=0.” The Lean specialization retains the needed unit and permutation hypotheses and uses equal set and flock sizes q.",
+     "readback": "Under the hypotheses q≥2, m≥2, unit α and β, and a permutation of {0,...,m−1}, setting v=0 in the construction gives a q-by-q family of length-q^m sequences satisfying the CCC predicate.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "同 claim_9 卡点：v=0 时仍需 th-css 配对（claim_6）与块分解；Eq.(21) 已证（claim_10）但组间正交 τ=0 支均匀和未闭环。已用 claim_10 核对块结构，未得完整证明；未找到反例。"
+   "open": "同 claim_9 卡点：v=0 时仍需 th-css 配对（claim_6）与块分解；Eq.(21) 已证（claim_10）但组间正交 τ=0 支均匀和未闭环。已用 claim_10 核对块结构，未得完整证明；未找到反例。",
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_13": {
    "id": "A2582.claim_13",
@@ -67627,11 +67859,33 @@
    "label": "Example ex-zccs (Table 1)",
    "original": "Taking $q=3,m=3,v=1,\\pi(1)=1,\\pi(2)=2,\\alpha=2,\\beta=1,c_0=0,(c_{1,1},c_{1,2},c_{1,3})=(1,2,1),(c_{2,1},c_{2,2},c_{2,3})=(0,1,2)$. ... $\\mathcal{S}$ is a ternary $(9,3,27,9)$-ZCCS （Table 1 全表）。",
    "plain": "Table 1 全部 27 条印刷序列逐字等于 th-zccs 公式在印刷参数下生成的序列（p 的 q 进数字按最低位在前，与表对照）。已 prove（decide 全表核对）。表本身是否为 ZCCS 由 claim_9 保证，未在此断言。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The example specifies q=3, m=3, v=1, α=2, β=1 and the displayed coefficients, and Table 1 gives all nine 3-by-27 matrices. The claim checks all 729 displayed entries against the construction.",
+     "readback": "For each of the nine displayed sets s<9, each of its three rows n<3, and every position i<27, the table entry equals zccsSeqExample with parameters s,n,i.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2582,
+    "at": "2026-12-12T15:06:03Z",
+    "module": "Audit.A2582",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67645,7 +67899,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_14": {
    "id": "A2582.claim_14",
@@ -67655,12 +67910,22 @@
    "label": "Lemma le-mocss",
    "original": "Let $\\mathbf{P},\\mathbf{Q}$ be two mutually orthogonal $(N,L_1)$-ESCSSs, i.e. $R_{\\mathbf{P},\\mathbf{Q}}(\\tau)=0$ for all $\\tau$, and $\\mathcal{C}$ be a $(M,L_2)$-CCC, $M$ even. ... $\\mathbf{s}_j^{k,t}=\\phi(\\mathbf{p}_t,\\mathbf{c}_j^{2k},\\mathbf{c}_j^{2k+1})$（k<M/2）或 $\\phi(\\mathbf{q}_t,\\mathbf{c}_j^{2k-M},\\mathbf{c}_j^{2k-M+1})$。Then $\\mathcal{S}$ is a $(M,MN,L_1L_2)$-MOCSS. $\\phi(\\mathbf{d},\\mathbf{a},\\mathbf{b})=(\\mathbf{a}\\oplus d_0)|(\\mathbf{b}\\oplus d_1)|\\cdots$",
    "plain": "φ 按印刷逐块交替 a⊕d_0,b⊕d_1,...；P,Q 为 ESCSS 且全移位互相关为0，C 为 (M,L2)-CCC，M 偶。结论参数照印刷。标 open。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The lemma assumes P and Q are “mutually orthogonal (N,L1)-ESCSSs, i.e., R_{P,Q}(τ)=0 for all τ,” and concludes “(M,MN,L1L2)-MOCSS.” The Lean φ sequence repeats each block offset d_t exactly as in the printed concatenation formula.",
+     "readback": "For even M, two (N,L1)-ESCSSs P and Q whose summed cross-correlation vanishes at every integer shift, and an (M,L2)-CCC C, the stated φ-construction produces an (M,MN,L1L2)-MOCSS.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡在 φ 拼接的分块相关分解：须按块长 L1 对移位 τ 作商余分解、分别用 ESCSS（偶块）与 P/Q 全移位正交及 C 的 CCC 相关拼出零区，原文为引用 Shen-Yang-2021 未给证明链（tex:403-435），Mathlib 无现成分块相关引理。已试用 corr 的区间求和拆分，未闭环；未找到反例。"
+   "open": "卡在 φ 拼接的分块相关分解：须按块长 L1 对移位 τ 作商余分解、分别用 ESCSS（偶块）与 P/Q 全移位正交及 C 的 CCC 相关拼出零区，原文为引用 Shen-Yang-2021 未给证明链（tex:403-435），Mathlib 无现成分块相关引理。已试用 corr 的区间求和拆分，未闭环；未找到反例。",
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_15": {
    "id": "A2582.claim_15",
@@ -67670,11 +67935,33 @@
    "label": "Theorem th-escss",
    "original": "Let $\\mathcal{S}$ be a $(M,L)$-CCC, $M$ nonnegative even. $\\mathbf{A}^m$ 为相邻行交织 $\\mathcal{I}(\\mathbf{s}_{2k}^m,\\mathbf{s}_{2k+1}^m)$ 的 $M/2\\times 2L$ 矩阵。Then, any two $\\mathbf{A}^{m_1},\\mathbf{A}^{m_2}$ ($m_1\\ne m_2$), $R_{\\mathbf{A}^{m_1},\\mathbf{A}^{m_2}}(\\tau)=0$ for all even $\\tau$.",
    "plain": "偶移位 τ=2u 时交织相关恰等于原 CCC 相应行相关 R_{S^{m1},S^{m2}}(u)=0，量词与偶性照印刷。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The theorem concludes, “any two A^{m1}, A^{m2} (m1≠m2), R_{A^{m1},A^{m2}}(τ)=0 for all even τ.” The Lean claim states exactly this cross-correlation conclusion, including zero and shifts outside the sequence length where the correlation is automatically zero.",
+     "readback": "For every even M and (M,L)-CCC S, the interleaved derived sets A^m have zero summed cross-correlation between distinct m1 and m2 at every even integer shift.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2582,
+    "at": "2026-12-12T15:06:03Z",
+    "module": "Audit.A2582",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67688,7 +67975,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_16": {
    "id": "A2582.claim_16",
@@ -67698,8 +67986,17 @@
    "label": "Theorem th-moscc",
    "original": "Let $\\mathcal{A}$ be a $(M,L_1)$-CCC and $\\mathcal{B}$ be a $(M,L_2)$-CCC. $\\mathbf{C}^m=[\\mathbf{A}^m|\\mathbf{B}^m;\\ \\mathbf{A}^m|-\\mathbf{B}^m]$ $2M\\times(L_1+L_2)$。Then $\\mathcal{C}$ be a $(M,2M,L_1+L_2)$-MOCSS.",
    "plain": "照印刷：无 M≥2、L_i≥2 限制。反例 M=1、L1=L2=1、A=B=常零 (1,1)-CCC（字面满足 CCC 定义）：C^0 两行均为长2零序列，R(1)=2≠0，非 CSS 更非 MOCSS。故 refute——印刷版定理在平凡参数处为假，原文证明 tex:511 的 CSS 断言亦在此例不成立。疑似原文默认 M,L 为非平凡参数但未写出。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "The printed theorem says, “Then C={C^0,...,C^{M−1}} be a (M,2M,L1+L2)-MOCSS.” As written in Lean it also admits degenerate CCC lengths and is false: the file refutes it using length-one zero CCCs, for which the concatenated zero sequences have autocorrelation 2 at shift one. A positive-length restriction is needed to avoid this junk-value counterexample.",
+     "readback": "For every modulus q, M and lengths L1,L2, two (M,L1)- and (M,L2)-CCCs yield an (M,2M,L1+L2)-MOCSS by concatenating each A-row with B and with −B.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67716,7 +68013,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_17": {
    "id": "A2582.claim_17",
@@ -67726,12 +68024,22 @@
    "label": "Remark after Lemma le-mocss",
    "original": "The condition of Lemma le-mocss can be weakened, that is, $\\mathbf{P},\\mathbf{Q}$ are two ESCSSs and $R_{\\mathbf{P},\\mathbf{Q}}(\\tau)=0$ for all even $\\tau$.",
    "plain": "同 claim_14 但互相关假设弱化为偶移位才为0，结论不变。标 open（依赖 claim_14 的分块论证且需验证弱化不破坏奇块项）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The remark states, “The condition of Lemma le-mocss can be weakened, that is, P, Q are two ESCSSs and R_{P,Q}(τ)=0 for all even τ.” The Lean claim makes exactly this replacement and retains the even-M and CCC hypotheses.",
+     "readback": "The MOCSS construction remains valid when P and Q are merely ESCSSs and their summed cross-correlation vanishes only at even shifts, with the other hypotheses unchanged.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "同 claim_14 卡点，另需确认原文 Remark（tex:437-439）声称的弱化是否成立：分块分解中奇数块移位项须由 ESCSS 偶性单独抵消，Mathlib 无现成引理，未写出证明链；已试小参数 (M=2,N=1) 枚举核对，未见反例。"
+   "open": "同 claim_14 卡点，另需确认原文 Remark（tex:437-439）声称的弱化是否成立：分块分解中奇数块移位项须由 ESCSS 偶性单独抵消，Mathlib 无现成引理，未写出证明链；已试小参数 (M=2,N=1) 枚举核对，未见反例。",
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_18": {
    "id": "A2582.claim_18",
@@ -67741,11 +68049,33 @@
    "label": "Remark after Theorem th-escss",
    "original": "According to Shen-Yang-2020, each $\\mathbf{A}^m$ in Theorem th-escss is a $(M/2,2L)$-ESCSS.",
    "plain": "同 claim_15 设置下每个 A^m 按 §2 ESCSS 定义（偶移位 2u≠0 相关为0）成立；由 CCC 自相关直接得。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The remark says, “each A^m in Theorem th-escss is a (M/2,2L)-ESCSS.” The Lean ESCSS predicate requires zero autocorrelation at every nonzero even integer shift, equivalent to the paper's condition for shifts within the valid correlation range.",
+     "readback": "For every even M and (M,L)-CCC S, each interleaved derived set A^m is an (M/2,2L)-ESCSS.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2582,
+    "at": "2026-12-12T15:06:03Z",
+    "module": "Audit.A2582",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67759,7 +68089,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_19": {
    "id": "A2582.claim_19",
@@ -67769,12 +68100,22 @@
    "label": "Theorem th-ccc",
    "original": "Let $\\mathcal{A}$ be a family of set derived from Theorem th-escss and $\\mathcal{B}$ be a $(M_2,L_2)$-CCC, where $M_1,M_2$ are two even numbers, $\\mathbf{A}^{m_1}$ is an $(M_1/2,2L_1)$-ESCSS. Suppose $\\mathbf{P}=\\mathbf{A}^{2k}$, $\\mathbf{Q}=\\mathbf{A}^{2k+1}$ and $\\mathcal{C}=\\mathcal{B}$, we can get $M_1/2$ $(M_2,M_1M_2/2,2L_1L_2)$-MOCSSs through Lemma le-mocss. Then $\\mathcal{S}=\\bigcup_i\\mathcal{S}^i$ form a $(M_1M_2/2,2L_1L_2)$-CCC.",
    "plain": "A^ （记 S1）由 th-escss 交织得到（cccUnionSeq 内以 escssSeq 编码），B 为 (M2,L2)-CCC，M1、M2 偶；并集族按 (k,s) 与行 (t,j) 以 M2 为块打包（对应原文 ∪_i S^i 的 M1*M2/2 个集、每集 M1*M2/2 行、长 2*L1*L2），结论为 (M1*M2/2,2L1L2)-CCC。标 open：原文证明仅引 Shen-Yang-2021 定理6（tex:486）未展开。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The theorem concludes that the union “form a (M1M2/2,2L1L2)-CCC.” The Lean family is indexed by Fin (M1*M2/2) on both set and flock indices, and cccUnionSeq implements pairing A^{2k}, A^{2k+1} with B as stated.",
+     "readback": "For even M1 and M2, an (M1,L1)-CCC S1 and an (M2,L2)-CCC B produce, through the indexed union of the lemma's MOCSS constructions, a (M1M2/2,2L1L2)-CCC.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡点：须先有 Lemma le-mocss 的 φ 分块分解（claim_14 open，原文引用未展开），且 P=A^{2k},Q=A^{2k+1} 仅满足偶移位正交（claim_15），须用弱化版（claim_17 open）；并集跨族正交（不同 k 的 S^i 之间）亦无现成引理。已用 Python 在 q=2、M1=M2=2、L1,L2≤2 共576组小参数搜索，未见反例（结论恒成立、仅正交假设为偶移位版）；一般参数证明未闭环。"
+   "open": "卡点：须先有 Lemma le-mocss 的 φ 分块分解（claim_14 open，原文引用未展开），且 P=A^{2k},Q=A^{2k+1} 仅满足偶移位正交（claim_15），须用弱化版（claim_17 open）；并集跨族正交（不同 k 的 S^i 之间）亦无现成引理。已用 Python 在 q=2、M1=M2=2、L1,L2≤2 共576组小参数搜索，未见反例（结论恒成立、仅正交假设为偶移位版）；一般参数证明未闭环。",
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_20": {
    "id": "A2582.claim_20",
@@ -67784,11 +68125,33 @@
    "label": "Example ex-zccs (ZCCS)",
    "original": "it is easy to verify that $\\mathcal{S}=\\{\\mathbf{S}^0,\\ldots,\\mathbf{S}^8\\}$ is a ternary $(9,3,27,9)$-ZCCS.",
    "plain": "Table 1 印刷的27条序列构成的族按 §2 Definition 逐字验证：τ=0 自相关 81、零区 |τ|<9 自/互相关为0。已 prove（q=3 均匀计数）。与 claim_13（表=公式生成）并列：表生成正确且表本身确为 ZCCS。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "ok",
+     "note": "The example says, “it is easy to verify that S is a ternary (9,3,27,9)-ZCCS.” The Lean statement checks the table's zero-shift normalization and both correlation conditions with |τ|<9.",
+     "readback": "The nine 3-by-27 table matrices form a ternary (9,3,27,9)-ZCCS: diagonal zero-shift correlation is 81, and all required nonzero-shift auto-correlations and cross-correlations of absolute shift below 9 vanish.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2582,
+    "at": "2026-12-12T15:06:03Z",
+    "module": "Audit.A2582",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67802,7 +68165,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:06:03Z"
   },
   "A2582.claim_21": {
    "id": "A2582.claim_21",
@@ -67812,8 +68176,17 @@
    "label": "Example after Theorem th-css (intended)",
    "original": "$\\mathbf{F}=\\{\\mathbf{f}_n\\}_{n=0}^{q-1}$ form a $q$-ary CSS of length $q^m$ （定理 th-css 在印刷参数 q=5,m=2,α=1,π(1)=2,π(2)=1,c 给定下的生成族）",
    "plain": "作者本意版本：按 th-css 公式（f_n=f+n·x_{π(1)}，n=0..4）生成的五条序列构成 (5,25)-CSS。已 prove（均匀计数）。注意与 claim_7/8 区别：印刷列表序列在 i≥15 与公式生成不符（claim_7 已证伪其等同），但列表族本身（claim_8）与生成族（本条）各自都是 CSS。label 末尾加 (intended) 以示为本意检查条。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2582,
+     "verdict": "problem",
+     "note": "The printed example identifies its displayed rows with the output of Theorem th-css and says that “F={f_n}_{n=1}^{5} is a (5,25)-CSS.” This claim instead establishes the CSS property for the formula-generated family, which differs from the printed rows; it therefore does not formalise the example as printed.",
+     "readback": "The five sequences generated directly from cssSeqExample, rather than the explicitly listed rows, form a length-25 CSS.",
+     "at": "2026-12-12T15:06:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67830,7 +68203,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:06:03Z"
   },
   "A2583.claim_1": {
    "id": "A2583.claim_1",
@@ -67840,8 +68214,17 @@
    "label": "Theorem 1.2",
    "original": "Let $q$ be a power of an odd prime $r$, and let $p_1,\\dots,p_s$ denote the distinct odd prime divisors of $q^2-1$. For any positive integer $n$ not divisible by $r$, the polynomial $X^n-1$ is $3$-sparse over $\\mathbb{F}_q$ if and only if $n=p_1^{e_1}\\cdots p_s^{e_s}$ for some nonnegative integers $e_1,\\dots,e_s$.",
    "plain": "本版逐字照 Theorem 1.2 印刷版：p_1,...,p_s 是 q^2−1 的互不相同的奇素因子（含 odd）。右端不再对 n 的素因子做全称量化，而是直接写成乘积等式：n = ∏_{ℓ ∈ oddPrimeDivs (q²−1)} ℓ^{v_ℓ(n)}，其中 oddPrimeDivs m = m.divisors.filter (fun ℓ => Nat.Prime ℓ ∧ Odd ℓ)，v_ℓ(n) 取 Lean 的 n.factorization ℓ；取 e_i = v_{p_i}(n) ≥ 0 即得 n = p_1^{e_1}⋯p_s^{e_s}（s 可为 0，此时右端 = 1，对应 n=1）。3-sparse 的展开同前：X^n−1 的每个不可约因子在 F_q[X] 里的 support 大小为 2 或 3。注意：这一字面版本为假，故同文件附 refute_claim_1——取 q=3（r=3,e=1，K=ULift (ZMod 3)）、n=2：X^2−1=(X−1)(X+1) 在 F_3 上两个因子都是二项式，3-sparse 成立；但 q^2−1=8 没有奇素因子，乘积为空 = 1，右端变成 2=1，矛盾。论文自身也与字面陈述冲突：第 3 节充分性证明里的 P 取的是「q^2−1 的全体素因子」并单独讨论 p_i=2，Example 4.1 又用 Theorem 1.2 推出 F_3 上 n=2^k。故印刷版里的 odd 疑为笔误；按「不替作者修错」的规则，本版保留字面陈述并给出证伪，不擅自改写成含 2 的版本。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "problem",
+     "note": "The paper states: “let p_1, ..., p_s denote the distinct odd prime divisors of q^2-1,” and the Lean faithfully retains “odd.” This printed statement is false: over F_3, X^2-1=(X-1)(X+1) is 3-sparse, but 2 is not an odd prime divisor of 3^2-1=8, so the right-hand side permits only n=1. The abstract instead says “prime divisors,” suggesting a misprint, but the Lean does not silently correct it.",
+     "readback": "For every finite field K of odd prime-power order q=r^e and every positive n not divisible by r, X^n-1 is 3-sparse over K exactly when n is the product, over all odd prime divisors ℓ of q^2-1, of ℓ raised to the exponent of ℓ in n.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -67858,7 +68241,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_2": {
    "id": "A2583.claim_2",
@@ -67868,11 +68252,33 @@
    "label": "Corollary 1.3",
    "original": "For any odd prime power $q$, there exist only finitely many primes $p$ such that $X^p-1$ is $3$-sparse over $\\mathbb{F}_q$.",
    "plain": "对任意奇素数幂阶的有限域 K，使 X^p-1 3-sparse 的素数 p 的集合有限。3-sparse 同 claim_1 的展开。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "This matches the printed Corollary 1.3: “For any odd prime power q, there exist only finitely many primes p such that X^p-1 is 3-sparse over F_q.” The use of an arbitrary finite field of cardinality q=r^e is equivalent to working over F_q.",
+     "readback": "For every finite field K whose cardinality is r^e with r an odd prime and e at least one, the set of primes p for which X^p-1 is 3-sparse over K is finite.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67886,7 +68292,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_3": {
    "id": "A2583.claim_3",
@@ -67896,11 +68303,33 @@
    "label": "Lemma 2.1",
    "original": "Let $r$ be a prime, and let $m,n$ be positive integer. Then $\\Phi_{mr^n}(X)=\\Phi_{mr}(X^{r^{n-1}})$.",
    "plain": "分圆多项式用 Mathlib 的 Polynomial.cyclotomic（由 Z 上的分圆多项式映射得到），K 为有限域；在特征不整除指标时与论文第2节的根之积定义一致，在特征整除指标时论文的根之积定义无意义，故按通常的分圆多项式恒等式（引文 Lidl-Niederreiter Exercise 2.57）读。n>=1 守卫使指数 r^(n-1) 无截断减法问题。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “Let r be a prime, and let m,n be positive integer. Then Φ_{mr^n}(X)=Φ_{mr}(X^{r^{n-1}}).” The Lean has exactly these quantifiers and indices, with n=1 giving exponent r^0=1 as intended.",
+     "readback": "For every finite field K, prime r, and positive integers m and n, the cyclotomic polynomial Φ_{mr^n} over K equals Φ_{mr} composed with X^{r^{n-1}}.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67914,7 +68343,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_4": {
    "id": "A2583.claim_4",
@@ -67924,11 +68354,33 @@
    "label": "Lemma 2.2 (first part)",
    "original": "Let $n$ be a positive integer. Then $X^n-1=\\prod_{d\\mid n}\\Phi_d(X)$.",
    "plain": "只取 Lemma 2.2 的第一个断言：X^n-1 等于 n 的正因子的分圆多项式之积，乘积取遍 n.divisors。分圆多项式同 claim_3 用 Mathlib 定义。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "This is the first printed assertion of Lemma 2.2: “Let n be a positive integer. Then X^n-1=\\prod_{d\\mid n}\\Phi_d(X).” It formalizes only that part, not the subsequent irreducible-factorization assertion.",
+     "readback": "For every finite field K and positive integer n, X^n-1 equals the product of Φ_d(X) over all positive divisors d of n.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67942,7 +68394,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_5": {
    "id": "A2583.claim_5",
@@ -67952,11 +68405,33 @@
    "label": "Lemma 2.3(a)",
    "original": "Let $p$ be a prime and $a\\ge 2$ be an integer. For any positive integer $k$: (a) If $p$ is odd and $p\\mid(a-1)$, then $v_p(a^k-1)=v_p(a-1)+v_p(k)$.",
    "plain": "v_p(n) 用 n.factorization p 表示（在所给的正整数参数上与 p-adic valuation 一致）。a>=2、k>=1 保证 a^k-1、a-1、k 均为正整数，所用自然数减法不截断。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “If p is odd and p ∣ (a-1), then v_p(a^k-1)=v_p(a-1)+v_p(k),” under the global assumptions p prime, a≥2, and k positive. Nat.factorization p represents exactly this valuation, and a≥2 makes the natural subtraction safe.",
+     "readback": "For every odd prime p, integer a at least 2, and positive integer k, if p divides a-1, then the p-adic valuation of a^k-1 equals the sum of the p-adic valuations of a-1 and k.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67970,7 +68445,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_6": {
    "id": "A2583.claim_6",
@@ -67980,11 +68456,33 @@
    "label": "Lemma 2.3(b)",
    "original": "Let $p$ be a prime and $a\\ge 2$ be an integer. For any positive integer $k$: (b) If $p=2$ and $a$ is odd, then $v_2(a^k-1)=v_2(a-1)$ if k is odd, and $v_2(a^k-1)=v_2(a^2-1)+v_2(k)-1$ if k is even.",
    "plain": "v_2 同 claim_5 用 factorization。偶数支的等式写在整数中（右端 -1 在 Z 中），避免自然数截断减法；对奇数 a，a^2-1 的 2-进赋值至少为 3，故与原文的整数等式一致。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper fixes p=2 in Lemma 2.3(b) and gives precisely these odd-k and even-k formulas. The even-k equality is cast to integers so the final subtraction by 1 is not truncated, as required by the printed formula.",
+     "readback": "For every integer a at least 2 and positive integer k with a odd, the 2-adic valuation of a^k-1 equals v_2(a-1) when k is odd, and equals v_2(a^2-1)+v_2(k)-1 when k is even.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -67998,7 +68496,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_7": {
    "id": "A2583.claim_7",
@@ -68008,11 +68507,33 @@
    "label": "Lemma 2.4",
    "original": "Let $m_1,m_2\\ge 2$ be integers with $\\gcd(m_1,m_2)=1$. Then for any positive $a$ with $\\gcd(m_1,a)=1$ and $\\gcd(m_2,a)=1$, we have $\\mathrm{ord}_{m_1m_2}(a)=\\mathrm{lcm}(\\mathrm{ord}_{m_1}(a),\\mathrm{ord}_{m_2}(a))$.",
    "plain": "ord_b(a) 按论文第2节定义，用 (ZMod b) 的乘法群中由 ZMod.unitOfCoprime a 给出的单位的 orderOf 表示，因此命题里显式携带互素证明；额外出现的 gcd(a, m1*m2)=1 由 gcd(a,m1)=gcd(a,m2)=1 蕴含，是 ord_{m1*m2}(a) 有定义的守卫。m1,m2>=2 保证对应 ZMod 非平凡。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “Let m_1,m_2≥2 be integers with gcd(m_1,m_2)=1. Then for any positive a with gcd(m_1,a)=1 and gcd(m_2,a)=1,” the displayed order identity holds. The additional coprimality hypothesis Nat.Coprime a (m_1*m_2) is redundant from the printed hypotheses and does not change the statement.",
+     "readback": "For integers m_1,m_2 at least 2 that are coprime, and any positive a coprime to both, the multiplicative order of a modulo m_1m_2 is the least common multiple of its orders modulo m_1 and modulo m_2.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68026,7 +68547,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_8": {
    "id": "A2583.claim_8",
@@ -68036,8 +68558,17 @@
    "label": "Lemma 2.5(a)",
    "original": "Let $q$ be an odd prime power and $p$ be an odd prime divisor of $q^2-1$. Let $k_0$ be the $2$-adic valuation of $q-1$. (a) For any positive integer $k$, the multiplicative order of $q$ modulo $2^k$ is 1 if $1\\le k\\le k_0$, and $2^{k-k_0}$ if $k>k_0$.",
    "plain": "保留 Lemma 2.5 的全局假设（q 为奇素数幂，p 为 q^2-1 的奇素因子），虽然 (a) 本身只用到 q。k_0 写为 (q-1).factorization 2；q>=3 保证 q-1 为正整数。ord_{2^k}(q) 同 claim_7 用单位的 orderOf，显式携带 gcd(q,2^k)=1 的守卫（由 q 为奇数得到）。两个分支分别在 k<=k_0 与 k_0<k 下陈述，第二支中指数 k-k_0 不发生截断。只取 (a)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "problem",
+     "note": "The Lean faithfully reproduces the printed formula in Lemma 2.5(a): “ord_{2^k}(q)= ... 2^{k-k_0}, if k>k_0,” where k_0=v_2(q-1). That formula is false: taking q=7 and k=3 gives k_0=1 and predicts order 4 modulo 8, whereas 7^2≡1 mod 8, so the order is 2. The accompanying refutation proves ¬claim_8; the Lean has not corrected the paper’s formula.",
+     "readback": "For every odd prime power q and every odd prime p dividing q^2-1, if k_0=v_2(q-1) and k is positive with gcd(q,2^k)=1, then ord_{2^k}(q) is 1 for 1≤k≤k_0 and is 2^{k-k_0} for k>k_0.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -68054,7 +68585,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "notified": "2026-12-12T15:09:16Z"
   },
   "A2583.claim_9": {
    "id": "A2583.claim_9",
@@ -68064,11 +68596,33 @@
    "label": "Lemma 2.7",
    "original": "Let $m$ and $n$ be positive integers, and let $a\\in\\mathbb{F}_q^*$ be of order $M$ in the group $\\mathbb{F}_q^*$. Then $X^m-a$ divides $X^n-1$ if and only if $mM$ divides $n$.",
    "plain": "a in Fq* 用有限域 K 的乘法群单位 u 表示，M 写为 orderOf u，X^m-a 写为 X^m - C(u.val)。m,n>=1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2583,
+     "verdict": "ok",
+     "note": "The paper states: “Let m and n be positive integers, and let a∈F_q^* be of order M ... Then X^m-a divides X^n-1 if and only if mM divides n.” The Lean identifies a with the unit u and M with orderOf u, preserving both positivity assumptions and the divisibility direction.",
+     "readback": "For every finite field K, positive integers m and n, and unit u in K, X^m-u divides X^n-1 if and only if m times the multiplicative order of u divides n.",
+     "at": "2026-12-12T15:09:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2583,
+    "at": "2026-12-12T15:09:16Z",
+    "module": "Audit.A2583",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -68082,7 +68636,206 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "frozen_at": "2026-12-12T15:09:16Z"
+  },
+  "A2584.claim_1": {
+   "id": "A2584.claim_1",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Theorem 3.1",
+   "original": "A t-norm $T$ is general pseudo-homogeneous with respect to $F$ iff one of the following holds: (i) $T=\\min=T_M$ and $F(x,y)=xy$; (ii) there exists $\\beta>0$ with $T(x,y)=(\\max\\{x^\\beta+y^\\beta-1,0\\})^{1/\\beta}$ for $(x,y)\\in(0,1]^2$ else $0$, and the analogous formula for $F$ with $(xy)^\\beta$; (iii) $T=xy=T_P$ and $F(x,y)=x^2y$; (iv) there exists $\\beta<0$ with $T(x,y)=(x^\\beta+y^\\beta-1)^{1/\\beta}$ for $(x,y)\\in(0,1]^2$ else $0$, and the analogous formula for $F$; (v) there exists $c\\in(0,1)$ with $T(x,y)=0$ for $(x,y)\\in(0,1)^2\\setminus[c,1)^2$ else $\\min\\{x,y\\}$, and $F$ given by the same rule at the pair $(x,xy)$ with value $xy$ outside; (vi) $T=T_D$ and $F(x,y)=0$ for $x\\in[0,1)$, $F(1,y)=y$.",
+   "plain": "采用的读法：T,F 取总函数 R到R到R，一切量词限在 Icc 0 1，函数相等写逐点等式（区间外取值不进入命题）；general pseudo-homogeneous 按 Definition 3.1 展开（IsTNorm 四公理加 F 值域与等式 (1)）。分段公式拆写为正性支与零支两个蕴含；beta 的幂为 Real.rpow（负 beta 支在 (0,1] 上基 >0、正 beta 支基经 max 非负，无 junk）。(v) 的两支按原文集合条件写成互补划分（开方内且盒外取 0，其余取 min/xy），F 支的条件作用在点对 (x, xy) 上。 本轮结论：refute。反例为严格阈值 t-norm（(x,y) 在 (0,1)^2 且 min(x,y) 不超过 1/2 时取 0，否则取 min，配 F(x,y)=T(x,xy)），它是一般伪齐次的但不落印刷版六支中的任何一支：第五支要求闭方块 [c,1)^2，而该反例的 min 支是开方块 (1/2,1)^2。(v) 的闭阈值漏掉了严格阈值边界情形。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 2584,
+    "at": "2026-12-12T15:11:08Z",
+    "module": "Audit.A2584",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
    }
+  },
+  "A2584.claim_2": {
+   "id": "A2584.claim_2",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.2",
+   "original": "Let $T$ be general pseudo-homogeneous with respect to $F$. Then $T$ is continuous iff $F$ is continuous.",
+   "plain": "连续性取单位方块上的 ContinuousOn（总函数在方块外的取值不受约束，不写全局 Continuous）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2584,
+    "at": "2026-12-12T15:11:08Z",
+    "module": "Audit.A2584",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A2584.claim_3": {
+   "id": "A2584.claim_3",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.3",
+   "original": "Let $T$ be general pseudo-homogeneous with respect to $F$. The following are equivalent: (i) $T=T_M$; (ii) $F(x,y)=xy$ for all $x,y\\in[0,1]$; (iii) $F$ is commutative; (iv) $F(x,1)=x$ for all $x\\in[0,1]$.",
+   "plain": "四个条件逐点写在 Icc 0 1 上，链式等价拆为相邻三对合取。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2584,
+    "at": "2026-12-12T15:11:08Z",
+    "module": "Audit.A2584",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A2584.claim_4": {
+   "id": "A2584.claim_4",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.1",
+   "original": "Let $T:[0,1]^2 \\rightarrow [0,1]$ be a general pseudo-homogeneous t-norm for a binary function $F:[0,1]^2 \\rightarrow[0,1]$. Then the t-norm $T$ and the binary function $F$ are uniquely determined each other.",
+   "plain": "读法：uniquely determined each other 写成两条逐点唯一性：固定 T 时任意两个满足齐次方程的 F1、F2 在 [0,1] 上逐点相等；固定 F 时任意两个满足齐次方程的 t-norm T1、T2 在 [0,1] 上逐点相等。量词均限在 Icc 0 1；(0,0) 处由单调性、值域与 T(x,1)=x 得两边均为 0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2584,
+    "at": "2026-12-12T15:11:08Z",
+    "module": "Audit.A2584",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A2584.claim_5": {
+   "id": "A2584.claim_5",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.4",
+   "original": "Let $T:[0,1]^2\\rightarrow[0,1]$ be a general pseudo-homogeneous t-norm. Then the following items are equivalent: (i) The diagonal $\\delta_T$ is left-continuous on $(0,1)$. (ii) The diagonal $\\delta_T$ is continuous on $(0,1)$. (Here $\\delta_T(x)=T(x,x)$.)",
+   "plain": "读法：delta_T 按原文第272行定义为 T(x,x)；原文未点名 F，按前两条既有读法以对一切 T、F 及 GenPseudoHomog 为前提展开。左连续写 Tendsto（𝓝[<] x），连续写 ContinuousOn 于 Ioo 0 1。本轮结论：refute。严格阈值反例的对角在 1/2 处左连续（左侧恒 0）但不连续（右侧趋于 1/2），故印刷版 (i) 蕴含 (ii) 为假；原文证明把极限穿过 T(x,x) 的双变量表达式，未用任何连续性假设。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 2584,
+    "at": "2026-12-12T15:11:08Z",
+    "module": "Audit.A2584",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A2584.claim_6": {
+   "id": "A2584.claim_6",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.5",
+   "original": "Let $T:[0,1]^2\\rightarrow[0,1]$ be a general pseudo-homogeneous t-norm for a binary function $F:[0,1]^2 \\rightarrow[0,1]$. If $\\lim_{x \\searrow x_0}T(x,x)=x_0$ for an $x_0\\in(0,1)$ then: (i) $\\delta_T(x)=x$ for all $x\\in(x_0,1)$; (ii) $T(x,y)=\\min\\{x,y\\}$ for all $x,y\\in(x_0,1]$; (iii) one of the following two cases holds: $(1^\\star)$ $T=T_M$; $(2^\\star)$ $T(x_0,x_0)=x_0$ and there exists $0<c<1$ such that $T(x,y)=0$ if $(x,y)\\in(0,1)^2\\setminus[c,1)^2$, $\\min\\{x,y\\}$ otherwise.",
+   "plain": "读法：单侧极限写 Tendsto δ (𝓝[>] x0) (𝓝 x0)，其中 δ(x)=T(x,x)；(2星) 的闭方块 [c,1)^2 照印刷版。本轮结论：refute。严格阈值反例取 x0=3/4 时满足极限假设且 (i)(ii) 成立，但不落 (1星)(2星) 任一支：对任何 c，若 c 不超过 1/2 则 (1/2,1/2) 处公式给出 1/2 而反例为 0；若 c 大于 1/2 则取 a=(1/2+c)/2 在 (a,a) 处公式给出 0 而反例为 a。故 (iii) 漏严格阈值情形。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 2584,
+    "at": "2026-12-12T15:11:08Z",
+    "module": "Audit.A2584",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A2584.claim_7": {
+   "id": "A2584.claim_7",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.6",
+   "original": "Let $T:[0,1]^2\\rightarrow[0,1]$ be a general pseudo-homogeneous t-norm for a binary function $F:[0,1]^2 \\rightarrow[0,1]$. Then $\\lim_{x \\nearrow 1}T(x,x)=1$ or $\\lim_{x \\nearrow 1}T(x,x)=0$.",
+   "plain": "读法：δ(x)=T(x,x)；左极限写 Tendsto δ (𝓝[<] 1)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "试过：δ 单调故左极限 a 存在；由齐次恒等 T(yz,yz)=T(y,yδ(z)) 对 y 取上确界得 δ(x) 不超过 a·x（x∈(0,1)），且若某点右极限等于该点则 a=1；卡在原文 Eq.102 把 y↗1、z↘x 两处极限同时穿过 T 的一步，无连续性假设时单调夹逼未闭环，且其依赖的 Lemma 2.6 中 Archimedean 与迭代记号 x_T^{(n)} 全文未定义无法引用。试过的反例族：严格阈值 min 型对角左极限为 1、T_D 型为 0，均不构成反例。"
+  },
+  "A2584.claim_8": {
+   "id": "A2584.claim_8",
+   "form": "A2584",
+   "paper": "2410.22351",
+   "user": "ff66ccff",
+   "label": "Proposition 3.9",
+   "original": "A continuous t-norm $T:[0,1]^2\\rightarrow[0,1]$, satisfying $T(x,x)<x$ for all $x\\in(0,1)$, is general pseudo-homogeneous for a binary function $F:[0,1]^2 \\rightarrow[0,1]$ if and only if one of the following items holds: (i) For some $\\beta>0$, $T(x,y)=(\\max\\{x^\\beta+y^\\beta-1,0\\})^{1/\\beta}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F$ analogous with $(xy)^\\beta$; (ii) $T(x,y)=xy$ and $F(x,y)=x^2y$; (iii) For some $\\beta<0$, $T(x,y)=(x^\\beta+y^\\beta-1)^{1/\\beta}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F$ analogous.",
+   "plain": "读法：对一切 T、F，(ContOnSq T 且对角严格小于恒等 且 GenPseudoHomog T F) 当且仅当三支之一；三支公式与 Theorem 3.1 的 (ii)(iii)(iv) 逐字相同（Real.rpow、(0,1]^2 分支与零支、F 公式在 (x,xy) 处）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "试过：核对三支的连续性与对角严格不等式均成立，(⇐) 方向逐支验算 t-norm 公理与齐次性中 β<0 支的 rpow 代数较长但可做；卡在 (⇒)：连续加对角小于恒等加齐次推出 nilpotent 或 strict 二分（引文 Klement Theorem 2.8，Mathlib 无此定理），且其后的 Cauchy 方程路线依赖 Lemma 2.3/2.4 的加性延拓与乘性 Cauchy 全解，原文构造未闭环。反例试过 Theorem 3.1 六类分支逐一核对连续性与对角严格不等式，无反例。"
   }
  }
 }
