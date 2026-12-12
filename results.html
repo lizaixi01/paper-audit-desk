@@ -1,20 +1,121 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>正在跳转 · Paper Audit Desk</title>
-<meta http-equiv="refresh" content="0;url=./#/results">
-<script>
-(function () {
-  var hash = location.hash || '';
-  var q = location.search || '';
-  
-  location.replace('./#/results' + q + hash);
-})();
-</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>论文 · Lean 命题与审计状态 · Paper Audit Desk</title>
+  <meta name="description" content="每篇论文写成了哪些 Lean 命题、每条现在是什么状态。支持搜论文编号、展开看命题与状态；没有 Lean 的论文给旧流程档案入口，页底可查 Python 时期的旧报告。" />
+  <meta name="theme-color" content="#0b0e0d" />
+  <link rel="icon" href="/paper-audit-desk/icon.svg" />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      var dark = t ? t === 'dark' : true;
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#0b0e0d' : '#efeadc');
+    } catch (e) {}
+  </script>
+  <script>
+    // 旧地址迁移：把 HashRouter 的 #/…、旧 .html 地址和旧页内锚点换成正式路径。
+    // 在应用挂载前用 replaceState 改写，地址栏不再留下没用的 #；不知道的 hash 原样保留。
+    // 站点根取构建时的 base（/paper-audit-desk/ 由 Vite 在构建时替换成 /paper-audit-desk/）。
+    (function () {
+      try {
+        var base = '/paper-audit-desk/';
+        // 数值 base 兜底：占位符没被替换时（直接打开源模板）当作站点根 '/'，
+        // 不再按当前路径推上级目录——深层 404 页上也能回到根，而不是回到上一级。
+        if (!/^\/[^%]*\/$/.test(base)) base = '/';
+        // Cloudflare 镜像把同一份产物挂在站点根，地址栏是 /join：构建期 base 不是当前路径的前缀时
+        // 也退回 '/'，旧 #/… 与 .html 地址才会改写到镜像根，而不是指回 /paper-audit-desk/。
+        // base 带结尾斜杠，'/paper-audit-desk-x/' 这类同前缀路径不会被误判。
+        if (location.pathname.indexOf(base) !== 0) base = '/';
+
+        var path = location.pathname;
+        var search = location.search;
+        var hash = location.hash;
+
+        var withQuery = function (route, query) {
+          if (!query) return route;
+          return route + (route.indexOf('?') >= 0 ? '&' : '?') + query;
+        };
+
+        // 路径归一：/join.html → /join，/index.html → 站点根，尾斜杠去掉
+        // （GitHub Pages 没有 join/ 目录，/join/ 会落到 404.html）。
+        var clean = path;
+        if (path.indexOf(base) === 0) {
+          var rest = path.slice(base.length).replace(/\/+$/, '');
+          if (rest === 'index.html') rest = '';
+          else if (/\.html$/.test(rest)) rest = rest.slice(0, -5);
+          clean = base + rest;
+        }
+
+        var target = '';
+        if (hash.indexOf('#/') === 0) {
+          // 旧的 #/route?query：route 与 query 拆开，避免和真实 search 拼出两个 ?。
+          var legacy = hash.slice(2);
+          var cut = legacy.indexOf('?');
+          var route = (cut < 0 ? legacy : legacy.slice(0, cut)).replace(/\/+$/, '');
+          var query = [search.slice(1), cut < 0 ? '' : legacy.slice(cut + 1)].filter(Boolean).join('&');
+          target = withQuery(base + route, query);
+        } else {
+          var m;
+          var mapped = '';
+          if ((m = /^#p-(.+)$/.exec(hash))) mapped = 'findings?paper=' + encodeURIComponent(m[1]);
+          else if ((m = /^#branch-([A-Za-z0-9_-]+)$/.exec(hash))) mapped = 'join?branch=' + encodeURIComponent(m[1]);
+          else {
+            var anchors = {
+              '#bounty': 'join?section=bounty',
+              '#dirs': 'join', '#hunt': 'join', '#branches': 'join',
+              '#steps': 'join', '#tasks': 'join', '#found': 'findings'
+            };
+            if (anchors[hash]) mapped = anchors[hash];
+          }
+          if (mapped) target = withQuery(base + mapped, search.slice(1));
+          else if (clean !== path) target = clean + search + hash;
+        }
+        if (target && target !== path + search + hash) history.replaceState(null, '', target);
+      } catch (e) {}
+    })();
+  </script>
+    <link rel="canonical" href="https://lizaixi01.github.io/paper-audit-desk/results" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="keywords" content="论文审计结果,Lean 命题,审计状态,arXiv 论文,旧流程档案" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Paper Audit Desk 论文审计台" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="论文 · Lean 命题与审计状态 · Paper Audit Desk" />
+  <meta property="og:description" content="每篇论文写成了哪些 Lean 命题、每条现在是什么状态。支持搜论文编号、展开看命题与状态；没有 Lean 的论文给旧流程档案入口，页底可查 Python 时期的旧报告。" />
+  <meta property="og:url" content="https://lizaixi01.github.io/paper-audit-desk/results" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="论文 · Lean 命题与审计状态 · Paper Audit Desk" />
+  <meta name="twitter:description" content="每篇论文写成了哪些 Lean 命题、每条现在是什么状态。支持搜论文编号、展开看命题与状态；没有 Lean 的论文给旧流程档案入口，页底可查 Python 时期的旧报告。" />
+  <link rel="alternate" hreflang="zh-CN" href="https://lizaixi01.github.io/paper-audit-desk/results" />
+  <link rel="alternate" hreflang="x-default" href="https://lizaixi01.github.io/paper-audit-desk/results" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://lizaixi01.github.io/paper-audit-desk/#website","url":"https://lizaixi01.github.io/paper-audit-desk/","name":"Paper Audit Desk 论文审计台","alternateName":"论文审计台","description":"用 Lean 内核判定论文结论的自动化论文审计基础设施。","inLanguage":"zh-CN","publisher":{"@id":"https://lizaixi01.github.io/paper-audit-desk/#organization"}},{"@type":"Organization","@id":"https://lizaixi01.github.io/paper-audit-desk/#organization","name":"Paper Audit Desk","url":"https://lizaixi01.github.io/paper-audit-desk/","sameAs":["https://github.com/lizaixi01/paper-audit-desk"]},{"@type":"WebPage","@id":"https://lizaixi01.github.io/paper-audit-desk/results","url":"https://lizaixi01.github.io/paper-audit-desk/results","name":"论文 · Lean 命题与审计状态 · Paper Audit Desk","description":"每篇论文写成了哪些 Lean 命题、每条现在是什么状态。支持搜论文编号、展开看命题与状态；没有 Lean 的论文给旧流程档案入口，页底可查 Python 时期的旧报告。","inLanguage":"zh-CN","isPartOf":{"@id":"https://lizaixi01.github.io/paper-audit-desk/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://lizaixi01.github.io/paper-audit-desk/"},{"@type":"ListItem","position":2,"name":"论文","item":"https://lizaixi01.github.io/paper-audit-desk/results"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- 贡献榜头像：GitHub 官方头像；国内网络不可达时回退到 wsrv.nl 图片代理（见 src/components/Avatar.tsx） -->
+  <link rel="preconnect" href="https://github.com" />
+  <link rel="dns-prefetch" href="https://wsrv.nl" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;600;900&display=swap"
+    rel="stylesheet"
+  />
+  <script type="module" crossorigin src="/paper-audit-desk/assets/index-D5qP1dCB.js"></script>
+  <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/katex-B6CoDsN8.js">
+  <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/markdown-BGMwF5rX.js">
+  <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/katex-D8_iN0jj.css">
+  <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/index-BxbKoWyY.css">
 </head>
 <body>
-<p>正在跳转到 <a href="./#/results">Paper Audit Desk</a>…</p>
+  <div id="root"><div class="seo-static">
+  <p class="seo-kicker">Paper Audit Desk 论文审计台</p>
+  <h1>论文</h1>
+  <p class="seo-lede">每篇论文写成了哪些 Lean 命题，每条现在是什么状态。点一份展开看每条命题；搜论文编号能直接找到这篇。</p>
+  <ul><li>按论文查看参与者提交、审核通过、已证明成立与已公示的问题。</li><li>点开一份可见每条命题、跳过的结论、prove / refute / 报告写错入口与 Lean 文件。</li><li>没有 Lean 的论文可以查旧流程档案（2026-12-10 前的 Python 审计，已停收，不算进统计）。</li></ul>
+  <nav class="seo-nav" aria-label="站内导航"><a href="/paper-audit-desk/">首页</a><a href="/paper-audit-desk/join">加入</a><a href="/paper-audit-desk/findings">问题</a><a href="/paper-audit-desk/results">论文</a><a href="/paper-audit-desk/community">贡献榜</a><a href="/paper-audit-desk/user">我的</a></nav>
+</div></div>
 </body>
 </html>
