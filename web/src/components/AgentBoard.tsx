@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Section from './Section'
 import Skeleton from './Skeleton'
+import ProviderLogo from './ProviderLogo'
 import { fmtInt, num, str } from '../lib/format'
 import { SITE } from '../lib/site'
 import type { AgentRow, AgentsData } from '../lib/types'
@@ -127,6 +128,11 @@ function Ranking({ rows, kind }: { rows: AgentRow[]; kind: 'models' | 'harnesses
             <div className="flex items-baseline gap-3">
               <span className="num w-8 shrink-0 text-right text-xs text-dim">{i + 1}</span>
               <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+                {kind === 'models' && (
+                  <span className="self-center">
+                    <ProviderLogo provider={r.provider} size={18} />
+                  </span>
+                )}
                 <span className="min-w-0 truncate font-mono text-base" title={str(r.name)}>{name}</span>
                 {r.provider && <span className="text-xs text-dim">{r.provider}</span>}
               </span>
@@ -203,7 +209,10 @@ function Matrix({ data }: { data: AgentsData | null | undefined }) {
             {models.map((m) => (
               <tr key={str(m.name)}>
                 <th scope="row" className="border-b border-line py-2 pr-4 text-left font-mono font-normal">
-                  <span className="block max-w-[14rem] truncate text-sm" title={str(m.name)}>{modelName(m.name)}</span>
+                  <span className="flex max-w-[15rem] items-center gap-2">
+                    <ProviderLogo provider={m.provider} size={14} />
+                    <span className="min-w-0 truncate text-sm" title={str(m.name)}>{modelName(m.name)}</span>
+                  </span>
                 </th>
                 {cols.map((h) => {
                   const c = cells.get(str(m.name) + '\u0000' + str(h.name))
