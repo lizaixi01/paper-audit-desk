@@ -27,6 +27,8 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
+          # 只用来读 Gist（这个 job 的 token 没有任何权限）；Lean 在 sudo 下用干净的环境运行，拿不到它
+          GH_TOKEN: ${{ github.token }}
           LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
         run: python3 tools/lean_desk.py check out
       - uses: actions/upload-artifact@v4
