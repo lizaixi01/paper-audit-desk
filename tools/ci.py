@@ -11,8 +11,7 @@
   复跑和提交不一致 → 退回，不计分，可以改了再交。
   复跑一致、没有 fail → 自动通过，1 分。
   有 fail → （停收前）这篇论文重新开放为「交叉复核」：另一个人领取，按原文独立重写脚本，对这些结论给出 pass/fail。
-            Python 停收后交叉复核没人能做了：等复核的论文直接结案，单人 fail 不确认，转成 Lean 线索，
-            原审计人到 RESERVE_UNTIL 前独占这篇的形式化（见 reserved_by）。
+            Python 停收后交叉复核没人能做了（CROSS_CHECK_OPEN = False）：等复核的论文直接结案，单人 fail 不确认。
             两个不同的人都判 fail 的结论记为「交叉一致」，严重程度取两人里较轻的一档，两人都按这一档计分；
             交叉一致只是线索，要经 Lean 核实才在网站上算「确认」（见 AUDIT_STANDARD.md）。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
@@ -31,8 +30,7 @@ MAX_CLAIMS = 50
 # 同时只能有 LOW_QUALITY_CAP 篇「还没有命题过审」的论文（领取中的也算），先改好重交再领新的
 QUALITY_WINDOW, QUALITY_MIN, LOW_QUALITY_CAP = 30, 10, 5
 MAX_AUDITORS = 3
-CROSS_CHECK_OPEN = False                 # Python 审计 2026-12-10 停收，交叉复核也做不了了
-RESERVE_UNTIL = '2026-12-19T16:00:00Z'   # 停收时卡在「等交叉复核」的论文，原审计人优先形式化到这时
+CROSS_CHECK_OPEN = False   # Python 审计 2026-12-10 停收，交叉复核也做不了了
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
@@ -246,12 +244,6 @@ def refresh():
             open_labels += [l for l in waiting if not any(same(l, x) for x in open_labels)]
         auditors = {s['user'] for s in valid}
         still_open = CROSS_CHECK_OPEN and bool(open_labels) and len(auditors) < MAX_AUDITORS
-        stranded = {}   # 停收后没法交叉复核的单人 fail：转成 Lean 线索，原审计人优先形式化
-        if open_labels and not CROSS_CHECK_OPEN and len(auditors) < MAX_AUDITORS:
-            for s in valid:
-                for c in fails(s):
-                    if any(same(c['label'], l) for l in open_labels):
-                        stranded.setdefault(s['user'], []).append(dict(label=c['label'], severity=c.get('severity')))
         for s in valid:
             if isinstance(s.get('override'), list):
                 s['status'] = 'accepted'
@@ -270,10 +262,6 @@ def refresh():
                                user=valid[-1]['user'], at=valid[-1]['at'])
         else:
             claims[pid] = dict(status='done', auditors=sorted(auditors), user=valid[-1]['user'], at=valid[-1]['at'])
-            if stranded:
-                claims[pid]['stranded'] = [x for i, x in enumerate(sum(stranded.values(), []))
-                                           if not any(same(x['label'], y['label']) for y in sum(stranded.values(), [])[:i])]
-                claims[pid]['reserved'] = dict(users=sorted(stranded), until=RESERVE_UNTIL)
     queue = lean_queue(subs)
     mark_leads(claims, queue)
     save('submissions.json', subs)
@@ -283,38 +271,19 @@ def refresh():
     return subs, claims
 
 
-def mark_leads(claims, queue, lean=None):
+def mark_leads(claims, queue):
     """Python 时期审完（done）、但还有历史线索没人形式化（Lean 状态 queued）的论文，在 claims 里记上 leads，
-    重新开放领取并排在最前（实质性优先）。线索被形式化后 leads 自动去掉。
-    停收时卡在交叉复核的单人 fail（stranded）也算线索。"""
+    重新开放领取并排在最前（实质性优先）。线索被形式化后 leads 自动去掉。"""
     open_ = {}
     for x in queue:
         if (x.get('lean') or {}).get('status') == 'queued':
             open_.setdefault(x['paper'], []).append(dict(label=x['label'], severity=x['severity']))
-    lc = None
-    for pid, c in claims.items():
-        for x in c.get('stranded') or []:
-            if lc is None:
-                lc = (lean if lean is not None else load('lean.json', {})).get('claims', {})
-            have = open_.setdefault(pid, [])
-            if not any(same(x['label'], y['label']) for y in have) and \
-                    lean_status(dict(paper=pid, label=x['label'], aliases=[x['label']]), lc)['status'] == 'queued':
-                have.append(dict(label=x['label'], severity=x.get('severity')))
     for pid, c in claims.items():
         if c.get('status') == 'done' and open_.get(pid):
             c['leads'] = open_[pid]
         else:
             c.pop('leads', None)
     return claims
-
-
-def reserved_by(c, user, at=None):
-    """停收时卡在交叉复核的论文，原审计人在 RESERVE_UNTIL 前独占形式化：user 不在其中时返回占着的人，否则 None。"""
-    r = (c or {}).get('reserved') or {}
-    users = r.get('users') or []
-    if not users or (at or now()) >= r.get('until', ''):
-        return None
-    return None if str(user).lower() in {u.lower() for u in users} else users
 
 
 def lead_rank(c):
@@ -642,10 +611,6 @@ def claim():
         return say(tag(f'`{pid}` 已经由 @{owner} 形式化了，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'claimed' and c['user'] != it['user']:
         return say(tag(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。', 'rejected', paper=pid))
-    held = None if owner else reserved_by(c, it['user'])
-    if held:
-        return say(tag(f'`{pid}` 由 {"、".join("@" + u for u in held)} 优先形式化到 {c["reserved"]["until"][:10]}，请换一篇。',
-                       'rejected', paper=pid))
     if c and c['status'] == 'done' and not c.get('leads'):
         return say(tag(f'`{pid}` 已经审完，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'check' and it['user'] in c.get('auditors', []):

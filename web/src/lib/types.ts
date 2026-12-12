@@ -58,8 +58,6 @@ export interface Claim {
   at?: string
   leads?: ClaimLead[]
   check_for?: string
-  /** Python 停收时卡在交叉复核的论文：原审计人优先形式化到 until。 */
-  reserved?: { users?: string[]; until?: string }
 }
 
 export interface Paper {
