@@ -1999,7 +1999,10 @@ async function suiteCommunity() {
     await evaluate(CLOSE_DRAWER);
     await waitFor('community 抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
   } else {
-    check('community 榜上不超过 5 人时不出现「查看全部」', allState.count !== null && allState.count <= 5, allState);
+    // 上榜不超过 5 人时榜单已经全部显示，本来就没有「查看全部」
+    const rows = await evaluate("document.querySelectorAll('#rank [data-score-breakdown]').length");
+    check('community 上榜不超过 5 人时不显示「查看全部」',
+      rows <= 5 && allState.count !== null && allState.count <= 5, { rows, count: allState.count });
   }
 }
 
