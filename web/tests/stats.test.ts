@@ -43,10 +43,12 @@ describe('stats 口径', () => {
     expect([...auditedPapers(lean)]).toEqual(['p1'])
   })
 
-  it('确认有问题要过关卡并公示期满', () => {
+  it('确认有问题只看过没过关卡，没有公示期', () => {
     expect([...confirmedPapers(lean)]).toEqual(['p1'])
     const future = { ...lean, claims: { ...lean.claims, b: { ...lean.claims!.b, judge: { passed: true, publish_at: '2999-01-01T00:00:00Z' } } } }
-    expect(confirmedPapers(future as LeanData).size).toBe(0)
+    expect([...confirmedPapers(future as LeanData)]).toEqual(['p1'])
+    const failed = { ...lean, claims: { ...lean.claims, b: { ...lean.claims!.b, judge: { passed: false } } } }
+    expect(confirmedPapers(failed as LeanData).size).toBe(0)
   })
 
   it('审计池四种状态互斥，加起来等于总数', () => {
@@ -66,7 +68,10 @@ describe('stats 口径', () => {
 
   it('找到问题按阶段分，早期结果算进已公示', () => {
     expect(early).toEqual(['p9'])
-    expect(problemStages(ov, early)).toEqual({ published: 2, publishing: 0, pending: 1, early: 1, total: 3 })
+    expect(problemStages(ov, early)).toEqual({ published: 2, pending: 1, early: 1, total: 3 })
+    // 旧数据里的 publishing（以前的公示期）算已公示
+    const old = { ...ov, found: [...ov.found, { paper: 'p7', stage: 'publishing' }] }
+    expect(problemStages(old, early)).toEqual({ published: 3, pending: 1, early: 1, total: 4 })
     expect(problemStages(ov, ['p1'])).toMatchObject({ early: 0, total: 2 })   // 早期结果已在 found 里不重复算
   })
 

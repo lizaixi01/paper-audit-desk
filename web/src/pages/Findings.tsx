@@ -34,6 +34,7 @@ export default function Findings() {
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({})
+  const [misprintToggle, setMisprintToggle] = useState<boolean | null>(null)
 
   useEffect(() => {
     if (!paperParam) return
@@ -60,6 +61,7 @@ export default function Findings() {
         checks: f.checks,
         script: f.script,
         source: f.source,
+        sev: str(f.sev),
         ref: f.ref,
         issue: f.issue,
         label: '',
@@ -75,6 +77,7 @@ export default function Findings() {
           checks: x.lean?.checks,
           script: undefined,
           source: 'desk',
+          sev: '',
           ref: undefined,
           issue: undefined,
           label: str(x.label),
@@ -94,16 +97,22 @@ export default function Findings() {
     const queued = leads.filter((x) => x.lean?.status === 'queued').length
     const running = leads.filter((x) => x.lean?.status === 'in_progress').length
     // 早期结果（AI4math 内部流水线，没走本台两版等价）也算已公示，排在本台流程确认的后面，行尾标「早期结果」
+    // 本台流程里只有笔误的论文（findings.json 每篇取最重的一条，sev 是笔误就说明没有实质性错误）不算「找到问题」，
+    // 和首页「另有 N 篇只有笔误」同一口径，单列在下面「只有笔误」
     const isEarly = (f: (typeof confirmed)[number]) => f.kind === 'finding' && f.source !== 'desk'
-    const published = [...confirmed.filter((f) => !isEarly(f)), ...confirmed.filter(isEarly)]
+    const isMisprint = (f: (typeof confirmed)[number]) => f.kind === 'finding' && f.source === 'desk' && f.sev === '笔误'
+    const problems = confirmed.filter((f) => !isMisprint(f))
+    const published = [...problems.filter((f) => !isEarly(f)), ...problems.filter(isEarly)]
+    const misprints = confirmed.filter(isMisprint)
     const earlyCount = confirmed.filter(isEarly).length
-    // 找到了、还在复核或公示中的（overview.json 的 found 里没到 published 的）
+    // 找到了、还在等 AI 复核的（overview.json 的 found 里 pending 的；过了关卡就公示，没有公示期）
     const shown = new Set(confirmed.map((f) => f.paper))
-    const reviewing = (data.overview?.found || []).filter((f) => f.stage !== 'published' && !shown.has(f.paper))
-    return { titles, published, earlyCount, reviewing, leads, groups, queued, running }
+    const reviewing = (data.overview?.found || []).filter((f) => f.stage === 'pending' && !shown.has(f.paper))
+    return { titles, published, misprints, earlyCount, reviewing, leads, groups, queued, running }
   }, [data])
 
-  const { titles, published, earlyCount, reviewing, leads, groups, queued, running } = view
+  const { titles, published, misprints, earlyCount, reviewing, leads, groups, queued, running } = view
+  const misprintOpen = misprintToggle ?? misprints.some((f) => f.paper === paperParam)
 
   const filteredGroups = useMemo(() => {
     const query = term(q)
@@ -166,7 +175,7 @@ export default function Findings() {
         lede={
           <>
             用 Lean 找到的论文错误。每个问题都有机器检查过的反例，审计台 AI 还独立照原文再写了一遍、证明两版说的是同一件事；
-            再过自动复核、公示 7 天没人异议，才放进下面「已公示」（
+            再过自动复核（定性、核对 arXiv 最新版、重算反例），就放进下面「已公示」（
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>
             {' '}L2 级）。标「早期结果」的是审计台上线前维护者用内部流水线做的 Lean 证伪，没走两版等价，排在后面。还没有人工逐条核实、也没联系作者，不是最终结论；有异议请
             <a className="link-quiet" href={disputeUrl()} target="_blank" rel="noreferrer">开 issue 提出</a>。
@@ -198,7 +207,7 @@ export default function Findings() {
             <div className="mt-10">
               <h3 className="text-base font-semibold">复核中 <span className="num ml-1 text-sm font-normal text-dim">{reviewing.length} 篇</span></h3>
               <p className="mt-1 mb-4 max-w-3xl text-sm leading-7 text-dim">
-                已经找到反例、两版也对上了，正在等自动复核或公示期满。点论文看每条命题。
+                已经找到反例、两版也对上了，正在等自动复核。点论文看每条命题。
               </p>
               <ul className="divide-y divide-line border-y border-line">
                 {reviewing.map((f) => (
@@ -207,13 +216,37 @@ export default function Findings() {
                     <Link className="link-quiet min-w-0 flex-1 text-sm" to={`/results?paper=${encodeURIComponent(f.paper)}`}>
                       {titles[f.paper] || f.paper}
                     </Link>
-                    <Tag tag={f.stage === 'publishing' ? { label: '公示中', tone: 'amber' } : { label: '等 AI 复核', tone: 'neutral' }} />
+                    <Tag tag={{ label: '等 AI 复核', tone: 'neutral' }} />
                   </li>
                 ))}
               </ul>
             </div>
           )}
         </section>
+
+        {misprints.length > 0 && (
+        <details
+          className="group pt-10 md:pt-16"
+          aria-label="只有笔误"
+          open={misprintOpen}
+          onToggle={(e) => setMisprintToggle((e.target as HTMLDetailsElement).open)}
+        >
+          <summary className="flex cursor-pointer list-none flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4 transition-colors hover:bg-surface-2">
+            <h2 id="misprint-title" className="display text-2xl md:text-3xl">只有笔误</h2>
+            <span className="flex flex-wrap items-center gap-3 text-sm text-dim">
+              <span><span className="num">{misprints.length}</span> 篇</span>
+              <span className="group-open:hidden">展开 ↓</span>
+              <span className="hidden group-open:inline">收起 ↑</span>
+            </span>
+          </summary>
+          <div className="mt-6">
+            <p className="mb-4 max-w-3xl text-sm leading-7 text-dim">
+              同样经 Lean 证伪、两版等价、自动复核，但审计台 AI 判定只是笔误（作者本意成立，只是符号、下标、常数写错），不算进上面的「找到问题」。
+            </p>
+            {renderList(misprints)}
+          </div>
+        </details>
+        )}
 
         {leads.length > 0 && (
         <details className="group pt-10 md:pt-16">

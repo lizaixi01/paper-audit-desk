@@ -278,9 +278,10 @@ class Mine(unittest.TestCase):
         self.assertIn('appeal A1.claim_1', r['todo'][1]['next'])
         self.assertIn('stuck A1.claim_2', r['todo'][2]['next'])           # 证不出时怎么标记
         self.assertEqual({x['claim']: x['status'] for x in r['waiting']},
-                         {'A1.claim_3': 'confirmed', 'A1.claim_4': 'pending', 'A1.claim_5': 'stuck'})   # 记过证不出的不进待办
+                         {'A1.claim_4': 'pending', 'A1.claim_5': 'stuck'})   # 记过证不出的不进待办
         self.assertEqual(next(x for x in r['waiting'] if x['claim'] == 'A1.claim_5')['why'], '缺 Mathlib 的 Weil 界')
-        self.assertIn('公示中', r['waiting'][0]['next'])
+        # 过了自动关卡就是已公示，publish_at 在未来也不再等公示期
+        self.assertIn(('A1.claim_3', 'published'), [(x.get('claim'), x['status']) for x in r['done']])
 
 
 class Coverage(unittest.TestCase):

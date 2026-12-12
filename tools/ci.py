@@ -129,14 +129,14 @@ def open_missing(lean, pid, at=None):
 
 
 def published(c, claims):
-    """这条 Lean 确认的问题能不能进展示厅：维护者 /checked 过；或者通过了自动关卡（AI 定性、核对版本、重算反例）、
-    公示期满，并且没有未处理的 misformal（开了就暂停，等审计台 AI 复核）。"""
+    """这条 Lean 确认的问题能不能公示（进问题页）：维护者 /checked 过；或者通过了自动关卡（AI 定性、核对版本、重算反例），
+    并且没有未处理的 misformal（开了就撤下，等审计台 AI 复核）。过了关卡就公示，没有公示期。"""
     if not lean_confirmed(c, claims) or any(r.get('status') == 'open' for r in c.get('reports', [])):
         return False
     if c.get('checked'):
         return True
     j = c.get('judge') or {}
-    return bool(j.get('passed') and j.get('publish_at') and j['publish_at'] <= now())
+    return bool(j.get('passed'))
 
 
 def issue():

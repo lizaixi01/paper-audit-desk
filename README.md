@@ -22,7 +22,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 - 发布：`deploy-web.yml` 只在 `web/**` 变更时构建并写 `gh-pages`；`sync-pages.yml` 只同步 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/` 等静态内容。仓库 Pages 源需切到 `gh-pages`，见 [docs/DEPLOY_WEB.md](docs/DEPLOY_WEB.md)。
 - 旧的根目录静态站已于 2026-12-12 发布切换后删除：根目录只留数据与文档，页面全部由 `web/` 构建产物提供；旧地址（`results.html?paper=…` 等）由构建期生成的同名静态页承接，启动时把地址改写成正式路径（`/results?paper=…`），不再有 `#`。`tools/check_site.py` 与 `vendor/` 一并移除。
 - 信息架构：首页做「理解、判断与追踪」（6 个读数、最新确认、方向进度含「N 篇有问题」与正在做的人）；加入页做「拿 prompt 与领题」（复制参与 prompt、方向 `--topic` 列表、交了之后会怎样的 4 步、赏金榜与任务 prompt、推荐一篇论文、给 AI 的边界）；用户页做「一个人的贡献轨迹」。
-- 统计口径：全站只在 `web/src/lib/stats.ts` 算（已审 / 进行中 / 可领取 / 其他互斥，确认有问题 = 两版等价、过关卡、公示满 7 天）。首页和加入页不加载 `lean.json`，读 `tools/lean_desk.py overview()` 每次同步写进 `data/overview.json` 的同一口径结果。早期结果（AI4math）不计入「确认有问题」，只在问题页列出。
+- 统计口径：全站只在 `web/src/lib/stats.ts` 算（已审 / 进行中 / 可领取 / 其他互斥，确认有问题 = 两版等价、过关卡，过了就公示，没有公示期）。首页和加入页不加载 `lean.json`，读 `tools/lean_desk.py overview()` 每次同步写进 `data/overview.json` 的同一口径结果。早期结果（AI4math）不计入「确认有问题」，只在问题页列出。
 - 论文页（`/results`）：把 Lean 命题和旧流程档案合成一页——读 `data/lean.json`，4 个 KPI（参与者提交 / 审核通过等人证明 / 已证明成立 / 确认有问题）+ 搜索 + 20 份/页；展开每份可见 claims、跳过的结论、prove/refute/misformal 的 issue 快捷入口与 Lean 文件链接。`?paper=` 在列表里搜这篇，没有 Lean 时给旧档案入口。页底折叠「旧流程档案」（12-10 停收前的 Python 审计，点开才加载 `submissions.json`），`?archive=` 直接打开某篇的旧报告抽屉。
 - 用户页（`/user`，页头右上角头像「我的」）：读 `data/activity.json`（按北京时间记的每日 Lean 分），`?u=` 直链、未指定时读 `localStorage['desk-me']`；个人资料 + 4 个读数 + 得分构成 + 53 周热力图（对数刻度、月份标签、自绘 tooltip）+ 手上正在领的论文 + 所有用户选择器。贡献榜里的名字都指到这里。
 - 领取记录（贡献榜页）：活跃领取（claimed/check，含 24h 租约进度条）与已审完记录，首屏 5 条、抽屉搜索 + 20 条/页；数据只读 `claims.json`（标题来自 tasks/papers），不加载 `submissions.json`；区块接近视口才加载。
