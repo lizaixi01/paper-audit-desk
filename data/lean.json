@@ -34029,7 +34029,7 @@
    "label": "Theorem 1.1",
    "original": "The prime $v$-palindromes are precisely the primes of the form $5\\cdot10^m-1=4\\underbrace{9\\cdots9}_m$ for some integer $m\\ge4$, such that $5\\cdot10^m-3=4\\underbrace{9\\cdots9}_{m-1}7$ is also prime.",
    "plain": "v-palindrome（base 10）按 Definition 1.4 展开：10 不整除 n、n 不等于其十进制数字反转 r(n)、且 v(n)=v(r(n))。辅助定义：decLen n 为十进制位数（Nat.digits 10 n 的长度），revB 为数字列表反转后以 ofDigits 读回，vFun 按公式 (1.10) 对 n.factorization.support 求和（项为 p + iota(alpha)，iota(alpha)=alpha 若 alpha>1 否则 0）；论文 v 取值在整数中，本形式化用自然数求和，其值恒非负，读法一致。右端用算术形式 5*10^m-1 与 5*10^m-3（原文数字串是同一批数字的记号展开），m>=4。 被审计台指出右端漏了 Nat.Prime p：原文说的是「prime v-palindromes ... precisely the primes of the form 5*10^m-1 ... such that 5*10^m-3 is also prime」，即右端是「p 是这种形式的素数」，现右端写成 Nat.Prime p ∧ ∃ m ≥ 4, p = 5*10^m-1 ∧ Nat.Prime (5*10^m-3)（m=15 时 5*10^15-3 素而 5*10^15-1 合，故必须要求 p 素）。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -34042,7 +34042,19 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2464,
+    "at": "2026-12-12T03:02:15Z",
+    "module": "Sub.S2464",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "open": "Theorem 1.1 是全文主定理：正向（Sections 3-6 把任意素数 v-palindrome 逼成 5*10^m-1，再证 5*10^m-3 也素）和反向（Section 7 构造验证）加起来是整篇论文，Lean 里要复现第 3-6 节的整套分类论证（含 ell=m+1 的 Sections 5-6），工作量远超本轮。卡点：(1) 需要「r(n) 与 n 位数相同」这一数位引理族（当 10 不整除 n 时 Nat.digits 反转后长度不变），Mathlib 只有 Nat.digits/ofDigits 的零散引理；(2) 需要把第 3-6 节的整数/实数混合估计（对数界、Iverson 括号）逐条翻成 Lean。反例试过：m<=17 时 5*10^m-1 与 5*10^m-3 同时为素数一次都没出现（本机 Miller-Rabin 复核），并在 10^6 以内穷举素数 p 检查 v(p)=v(r(p))、r(p)>p，无一个素数 v-palindrome，故没找到反例。",
    "frozen_at": "2026-12-11T23:33:23Z"
   },
