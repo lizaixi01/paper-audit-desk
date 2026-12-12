@@ -18878,7 +18878,27 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Proposition 3.1",
+     "Proposition 3.2",
+     "Proposition 3.3",
+     "Proposition 3.4",
+     "Proposition 3.5",
+     "Proposition 3.6",
+     "Proposition 3.7",
+     "Proposition 3.8",
+     "Proposition 3.9",
+     "Theorem 3.1"
+    ],
+    "missing": [],
+    "main": "Theorem 3.1",
+    "at": "2026-12-12T15:39:16Z"
+   }
   }
  },
  "claims": {
@@ -70178,11 +70198,33 @@
    "label": "Theorem 3.1",
    "original": "A t-norm $T$ is general pseudo-homogeneous with respect to $F$ iff one of the following holds: (i) $T=\\min=T_M$ and $F(x,y)=xy$; (ii) there exists $\\beta>0$ with $T(x,y)=(\\max\\{x^\\beta+y^\\beta-1,0\\})^{1/\\beta}$ for $(x,y)\\in(0,1]^2$ else $0$, and the analogous formula for $F$ with $(xy)^\\beta$; (iii) $T=xy=T_P$ and $F(x,y)=x^2y$; (iv) there exists $\\beta<0$ with $T(x,y)=(x^\\beta+y^\\beta-1)^{1/\\beta}$ for $(x,y)\\in(0,1]^2$ else $0$, and the analogous formula for $F$; (v) there exists $c\\in(0,1)$ with $T(x,y)=0$ for $(x,y)\\in(0,1)^2\\setminus[c,1)^2$ else $\\min\\{x,y\\}$, and $F$ given by the same rule at the pair $(x,xy)$ with value $xy$ outside; (vi) $T=T_D$ and $F(x,y)=0$ for $x\\in[0,1)$, $F(1,y)=y$.",
    "plain": "采用的读法：T,F 取总函数 R到R到R，一切量词限在 Icc 0 1，函数相等写逐点等式（区间外取值不进入命题）；general pseudo-homogeneous 按 Definition 3.1 展开（IsTNorm 四公理加 F 值域与等式 (1)）。分段公式拆写为正性支与零支两个蕴含；beta 的幂为 Real.rpow（负 beta 支在 (0,1] 上基 >0、正 beta 支基经 max 非负，无 junk）。(v) 的两支按原文集合条件写成互补划分（开方内且盒外取 0，其余取 min/xy），F 支的条件作用在点对 (x, xy) 上。 本轮结论：refute。反例为严格阈值 t-norm（(x,y) 在 (0,1)^2 且 min(x,y) 不超过 1/2 时取 0，否则取 min，配 F(x,y)=T(x,xy)），它是一般伪齐次的但不落印刷版六支中的任何一支：第五支要求闭方块 [c,1)^2，而该反例的 min 支是开方块 (1/2,1)^2。(v) 的闭阈值漏掉了严格阈值边界情形。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper states: “A t-norm T:[0,1]²→[0,1] is general pseudo-homogeneous for a binary function F:[0,1]²→[0,1] if and only if one of the following items holds.” The Lean preserves all six alternatives, including the threshold family’s boundary conventions and the drastic-product formula for F. Its refutation concerns the truth of the printed classification, not a deviation from the printed statement.",
+     "readback": "For every t-norm T and binary function F on the unit square, T is general pseudo-homogeneous for F exactly when one of the six printed alternatives holds: minimum/product, the positive-parameter family, product with F(x,y)=x²y, the negative-parameter family, the threshold family with parameter c, or the drastic t-norm with its associated F. The unit-square restrictions and the separate positive-coordinate and zero-coordinate clauses are included.",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 2587,
+    "at": "2026-12-12T15:39:16Z",
+    "module": "Audit.A2587",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -70196,7 +70238,9 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:39:16Z",
+   "severity": "实质性"
   },
   "A2587.claim_2": {
    "id": "A2587.claim_2",
@@ -70206,11 +70250,33 @@
    "label": "Proposition 3.2",
    "original": "Let $T$ be general pseudo-homogeneous with respect to $F$. Then $T$ is continuous iff $F$ is continuous.",
    "plain": "连续性取单位方块上的 ContinuousOn（总函数在方块外的取值不受约束，不写全局 Continuous）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper states: “Then T is continuous if and only if F is continuous.” ContinuousOn over Icc 0 1 ×ˢ Icc 0 1 expresses continuity on the stated domain [0,1]², so the Lean matches the printed proposition.",
+     "readback": "For every general pseudo-homogeneous pair T,F, T is continuous on the closed unit square if and only if F is continuous there. No continuity or boundary condition is added to the definition of F.",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2587,
+    "at": "2026-12-12T15:39:16Z",
+    "module": "Audit.A2587",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -70224,7 +70290,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:39:16Z"
   },
   "A2587.claim_3": {
    "id": "A2587.claim_3",
@@ -70234,11 +70301,33 @@
    "label": "Proposition 3.3",
    "original": "Let $T$ be general pseudo-homogeneous with respect to $F$. The following are equivalent: (i) $T=T_M$; (ii) $F(x,y)=xy$ for all $x,y\\in[0,1]$; (iii) $F$ is commutative; (iv) $F(x,1)=x$ for all $x\\in[0,1]$.",
    "plain": "四个条件逐点写在 Icc 0 1 上，链式等价拆为相邻三对合取。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper says: “Then the following statements are equivalent,” followed by “T=T_M,” “F(x,y)=xy for all x,y∈[0,1],” “F is commutative,” and “F(x,1)=x for all x∈[0,1].” The Lean states precisely these four equivalences and no stronger condition.",
+     "readback": "For every general pseudo-homogeneous pair T,F, the four conditions T=T_M, F(x,y)=xy, commutativity of F, and F(x,1)=x are equivalent in the printed cyclic order. Each identity is required for all x,y in [0,1], with F(x,1)=x required for all x in [0,1].",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2587,
+    "at": "2026-12-12T15:39:16Z",
+    "module": "Audit.A2587",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -70252,7 +70341,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:39:16Z"
   },
   "A2587.claim_4": {
    "id": "A2587.claim_4",
@@ -70262,11 +70352,33 @@
    "label": "Proposition 3.1",
    "original": "Let $T:[0,1]^2 \\rightarrow [0,1]$ be a general pseudo-homogeneous t-norm for a binary function $F:[0,1]^2 \\rightarrow[0,1]$. Then the t-norm $T$ and the binary function $F$ are uniquely determined each other.",
    "plain": "读法：uniquely determined each other 写成两条逐点唯一性：固定 T 时任意两个满足齐次方程的 F1、F2 在 [0,1] 上逐点相等；固定 F 时任意两个满足齐次方程的 t-norm T1、T2 在 [0,1] 上逐点相等。量词均限在 Icc 0 1；(0,0) 处由单调性、值域与 T(x,1)=x 得两边均为 0。 F1、F2 限 [0,1] 值域（原文证明中 F1、F2:[0,1]²→[0,1]）。修订：A2584.claim_4 disputed 指第一部分缺值域假设，本轮补上。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper states: “Then the t-norm T and the binary function F are uniquely determined each other.” The Lean formalizes both directions of this mutual uniqueness, retaining the unit-square mapping assumptions and the full homogeneity equations for all x,y,λ∈[0,1].",
+     "readback": "For a fixed general pseudo-homogeneous pair T,F, any two binary functions F₁,F₂ satisfying the same homogeneity equation with T and mapping the unit square into itself must be equal. Conversely, any two t-norms T₁,T₂ satisfying that equation with the same F must be equal on the entire unit square.",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2587,
+    "at": "2026-12-12T15:39:16Z",
+    "module": "Audit.A2587",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -70280,7 +70392,8 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:39:16Z"
   },
   "A2587.claim_5": {
    "id": "A2587.claim_5",
@@ -70290,11 +70403,33 @@
    "label": "Proposition 3.4",
    "original": "Let $T:[0,1]^2\\rightarrow[0,1]$ be a general pseudo-homogeneous t-norm. Then the following items are equivalent: (i) The diagonal $\\delta_T$ is left-continuous on $(0,1)$. (ii) The diagonal $\\delta_T$ is continuous on $(0,1)$. (Here $\\delta_T(x)=T(x,x)$.)",
    "plain": "读法：delta_T 按原文第272行定义为 T(x,x)；原文未点名 F，按前两条既有读法以对一切 T、F 及 GenPseudoHomog 为前提展开。左连续写 Tendsto（𝓝[<] x），连续写 ContinuousOn 于 Ioo 0 1。本轮结论：refute。严格阈值反例的对角在 1/2 处左连续（左侧恒 0）但不连续（右侧趋于 1/2），故印刷版 (i) 蕴含 (ii) 为假；原文证明把极限穿过 T(x,x) 的双变量表达式，未用任何连续性假设。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper lists as equivalent: “The diagonal δ_T is left-continuous on (0,1)” and “The diagonal δ_T is continuous on (0,1).” The Lean uses Tendsto along 𝓝[<] x to 𝓝(T(x,x)), which is exactly left-continuity at each point; the printed proposition is refuted in the file but not altered.",
+     "readback": "For every general pseudo-homogeneous pair T,F, the diagonal x↦T(x,x) has a left limit equal to its value at every point of (0,1) if and only if that diagonal is continuous on (0,1). The left-neighborhood condition is imposed at every interior point, not merely at finitely many points.",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 2587,
+    "at": "2026-12-12T15:39:16Z",
+    "module": "Audit.A2587",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -70308,7 +70443,9 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:39:16Z",
+   "severity": "实质性"
   },
   "A2587.claim_6": {
    "id": "A2587.claim_6",
@@ -70318,11 +70455,33 @@
    "label": "Proposition 3.5",
    "original": "Let $T:[0,1]^2\\rightarrow[0,1]$ be a general pseudo-homogeneous t-norm for a binary function $F:[0,1]^2 \\rightarrow[0,1]$. If $\\lim_{x \\searrow x_0}T(x,x)=x_0$ for an $x_0\\in(0,1)$ then: (i) $\\delta_T(x)=x$ for all $x\\in(x_0,1)$; (ii) $T(x,y)=\\min\\{x,y\\}$ for all $x,y\\in(x_0,1]$; (iii) one of the following two cases holds: $(1^\\star)$ $T=T_M$; $(2^\\star)$ $T(x_0,x_0)=x_0$ and there exists $0<c<1$ such that $T(x,y)=0$ if $(x,y)\\in(0,1)^2\\setminus[c,1)^2$, $\\min\\{x,y\\}$ otherwise.",
    "plain": "读法：单侧极限写 Tendsto δ (𝓝[>] x0) (𝓝 x0)，其中 δ(x)=T(x,x)；(2星) 的闭方块 [c,1)^2 照印刷版。本轮结论：refute。严格阈值反例取 x0=3/4 时满足极限假设且 (i)(ii) 成立，但不落 (1星)(2星) 任一支：对任何 c，若 c 不超过 1/2 则 (1/2,1/2) 处公式给出 1/2 而反例为 0；若 c 大于 1/2 则取 a=(1/2+c)/2 在 (a,a) 处公式给出 0 而反例为 a。故 (iii) 漏严格阈值情形。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper states: “If lim_{x↘x₀}T(x,x)=x₀ for an x₀∈(0,1) then the following items hold,” namely δ_T(x)=x on (x₀,1), T(x,y)=min{x,y} on (x₀,1]², and the two stated cases in item (3). The Lean preserves these ranges, the right-limit convention, and the threshold case’s exact piecewise conditions.",
+     "readback": "For every general pseudo-homogeneous pair T,F and every x₀∈(0,1), if the diagonal tends to x₀ from the right at x₀, then it is the identity above x₀, T is minimum on (x₀,1]², and either T is globally minimum or T(x₀,x₀)=x₀ and T has the printed threshold form for some c∈(0,1).",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 2587,
+    "at": "2026-12-12T15:39:16Z",
+    "module": "Audit.A2587",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -70336,7 +70495,9 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T15:39:16Z",
+   "severity": "实质性"
   },
   "A2587.claim_7": {
    "id": "A2587.claim_7",
@@ -70346,12 +70507,22 @@
    "label": "Proposition 3.6",
    "original": "Let $T:[0,1]^2\\rightarrow[0,1]$ be a general pseudo-homogeneous t-norm for a binary function $F:[0,1]^2 \\rightarrow[0,1]$. Then $\\lim_{x \\nearrow 1}T(x,x)=1$ or $\\lim_{x \\nearrow 1}T(x,x)=0$.",
    "plain": "读法：δ(x)=T(x,x)；左极限写 Tendsto δ (𝓝[<] 1)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper states: “Then lim_{x↗1}T(x,x)=1 or lim_{x↗1}T(x,x)=0.” The two Lean Tendsto statements along 𝓝[<] 1 express exactly these alternatives.",
+     "readback": "For every general pseudo-homogeneous pair T,F, the diagonal x↦T(x,x) has a left limit at 1 equal either to 1 or to 0. The approach to 1 is restricted to x<1.",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "试过：δ 单调故左极限 a 存在；由齐次恒等 T(yz,yz)=T(y,yδ(z)) 对 y 取上确界得 δ(x) 不超过 a·x（x∈(0,1)），且若某点右极限等于该点则 a=1；卡在原文 Eq.102 把 y↗1、z↘x 两处极限同时穿过 T 的一步，无连续性假设时单调夹逼未闭环，且其依赖的 Lemma 2.6 中 Archimedean 与迭代记号 x_T^{(n)} 全文未定义无法引用。试过的反例族：严格阈值 min 型对角左极限为 1、T_D 型为 0，均不构成反例。"
+   "open": "试过：δ 单调故左极限 a 存在；由齐次恒等 T(yz,yz)=T(y,yδ(z)) 对 y 取上确界得 δ(x) 不超过 a·x（x∈(0,1)），且若某点右极限等于该点则 a=1；卡在原文 Eq.102 把 y↗1、z↘x 两处极限同时穿过 T 的一步，无连续性假设时单调夹逼未闭环，且其依赖的 Lemma 2.6 中 Archimedean 与迭代记号 x_T^{(n)} 全文未定义无法引用。试过的反例族：严格阈值 min 型对角左极限为 1、T_D 型为 0，均不构成反例。",
+   "frozen_at": "2026-12-12T15:39:16Z"
   },
   "A2587.claim_8": {
    "id": "A2587.claim_8",
@@ -70361,12 +70532,22 @@
    "label": "Proposition 3.9",
    "original": "A continuous t-norm $T:[0,1]^2\\rightarrow[0,1]$, satisfying $T(x,x)<x$ for all $x\\in(0,1)$, is general pseudo-homogeneous for a binary function $F:[0,1]^2 \\rightarrow[0,1]$ if and only if one of the following items holds: (i) For some $\\beta>0$, $T(x,y)=(\\max\\{x^\\beta+y^\\beta-1,0\\})^{1/\\beta}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F$ analogous with $(xy)^\\beta$; (ii) $T(x,y)=xy$ and $F(x,y)=x^2y$; (iii) For some $\\beta<0$, $T(x,y)=(x^\\beta+y^\\beta-1)^{1/\\beta}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F$ analogous.",
    "plain": "读法：对一切 T、F，(ContOnSq T 且对角严格小于恒等 且 GenPseudoHomog T F) 当且仅当三支之一；三支公式与 Theorem 3.1 的 (ii)(iii)(iv) 逐字相同（Real.rpow、(0,1]^2 分支与零支、F 公式在 (x,xy) 处）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2587,
+     "verdict": "ok",
+     "note": "The paper states: “A continuous t-norm T:[0,1]²→[0,1], satisfying T(x,x)<x for all x∈(0,1), is general pseudo-homogeneous for a binary function F … if and only if one of the following items holds.” The Lean keeps continuity, the strict diagonal inequality, general pseudo-homogeneity, and exactly the three listed alternatives with their printed (0,1]² and zero cases.",
+     "readback": "A continuous t-norm T on the unit square with T(x,x)<x for every x∈(0,1) is general pseudo-homogeneous for some binary function F if and only if the pair T,F has one of the three printed forms: the positive-parameter family, T(x,y)=xy with F(x,y)=x²y, or the negative-parameter family. The formulas and their zero-coordinate clauses are quantified over the closed unit square.",
+     "at": "2026-12-12T15:39:16Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "试过：核对三支的连续性与对角严格不等式均成立，(⇐) 方向逐支验算 t-norm 公理与齐次性中 β<0 支的 rpow 代数较长但可做；卡在 (⇒)：连续加对角小于恒等加齐次推出 nilpotent 或 strict 二分（引文 Klement Theorem 2.8，Mathlib 无此定理），且其后的 Cauchy 方程路线依赖 Lemma 2.3/2.4 的加性延拓与乘性 Cauchy 全解，原文构造未闭环。反例试过 Theorem 3.1 六类分支逐一核对连续性与对角严格不等式，无反例。"
+   "open": "试过：核对三支的连续性与对角严格不等式均成立，(⇐) 方向逐支验算 t-norm 公理与齐次性中 β<0 支的 rpow 代数较长但可做；卡在 (⇒)：连续加对角小于恒等加齐次推出 nilpotent 或 strict 二分（引文 Klement Theorem 2.8，Mathlib 无此定理），且其后的 Cauchy 方程路线依赖 Lemma 2.3/2.4 的加性延拓与乘性 Cauchy 全解，原文构造未闭环。反例试过 Theorem 3.1 六类分支逐一核对连续性与对角严格不等式，无反例。",
+   "frozen_at": "2026-12-12T15:39:16Z"
   }
  }
 }
