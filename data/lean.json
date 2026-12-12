@@ -15849,7 +15849,39 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Lemma 1",
+     "Lemma 2",
+     "Lemma 3",
+     "Lemma 4",
+     "Lemma 5",
+     "Corollary 6",
+     "Lemma 7",
+     "Lemma 8",
+     "Lemma 9",
+     "Lemma 10",
+     "Theorem 11",
+     "Remark 2",
+     "Corollary 12",
+     "Theorem 13",
+     "Theorem 14",
+     "Theorem 15",
+     "Corollary 16",
+     "Lemma 17",
+     "Theorem 18",
+     "Corollary 19",
+     "Example 1",
+     "Example 2"
+    ],
+    "missing": [],
+    "main": "Theorem 18",
+    "at": "2026-12-12T08:43:54Z"
+   }
   },
   "A2504": {
    "id": "A2504",
@@ -15865,7 +15897,42 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Proposition 1",
+     "Proposition 2",
+     "Lemma 1",
+     "Lemma 2",
+     "Proposition 3",
+     "Proposition 4",
+     "Corollary 1",
+     "Corollary 2",
+     "Corollary 3",
+     "Example 1",
+     "Example 2",
+     "Example 3",
+     "Example 4",
+     "Lemma 3",
+     "Lemma 4",
+     "Proposition 5",
+     "Proposition 6",
+     "Proposition 7",
+     "Lemma 5",
+     "Corollary 4",
+     "Lemma 6",
+     "Lemma 7",
+     "Corollary 5",
+     "Proposition 8",
+     "Example 5"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T08:43:54Z"
+   }
   },
   "A2489": {
    "id": "A2489",
@@ -15894,7 +15961,29 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 2.1",
+     "Theorem 2.2",
+     "Theorem 2.3",
+     "Theorem 2.4",
+     "Lemma 3.1",
+     "Theorem 3.2",
+     "Lemma 3.3",
+     "Theorem 3.4",
+     "Corollary 3.5",
+     "Corollary 3.6",
+     "Corollary 3.7",
+     "Corollary 3.8"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T08:43:54Z"
+   }
   },
   "A2495s6": {
    "id": "A2495s6",
@@ -16054,6 +16143,22 @@
    "user": "wanghaoyu-hue",
    "issue": 2515,
    "at": "2026-12-12T08:43:20Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
+  },
+  "A2517": {
+   "id": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "issue": 2517,
+   "at": "2026-12-12T08:44:53Z",
    "version": "v1",
    "skipped": [],
    "agent": {
@@ -41822,9 +41927,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (56) omits the factor 1/(1-u): equation (55) correctly gives F(t) = (1-u)^{-1} ∑ H_l(u)t^l/l!, so differentiation yields F^{(k)}(t) = (1-u)^{-1} ∑ H_{l+k}(u)t^l/l!. Restoring this factor makes the subsequent derivation of Theorem 3 consistent, indicating a single coefficient misprint rather than a substantively false intended statement."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Equation (55) correctly gives $F(t)=\\frac1{1-u}\\sum_l H_l(u)t^l/l!$ and $F^N(t)=\\frac1{(1-u)^N}\\sum_l H_l^{(N)}(u)t^l/l!$, so termwise differentiation actually proves (56) with an additional factor $1/(1-u)$: $F^{(k)}(t)=\\frac1{1-u}\\sum_l H_{l+k}(u)t^l/l!$. The printed (56) merely omits that factor. Theorem 3's coefficient $N((1-u)/u)^{N-1}$, said to follow from (52), (55) and (56), is exactly the coefficient obtained from the corrected (56), not the printed one, so the later use depends on the true corrected statement."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "u = 2\nH_0(u) = 1, H_1(u) = 1  (from (1-u)/(e^t-u) = sum H_n t^n/n!)\nF(0) = 1/(e^0-u) = -1  (from F(t)=1/(e^t-u))\nF'(0) = -1\nCheck (55) at l=0: 1/(1-u)*H_0 = -1 = F(0), so (55) holds here.\nCheck printed (56) with k=0, t=0 (l=0 coefficient):\n  LHS F^(0)(0) = F(0) = -1\n  RHS sum_l H_{l+0}(u) t^l/l! at t=0 = H_0(u) = 1\n  They differ; the factor 1/(1-u) = -1 from (55) is absent in printed (56).\nAlso k=1,t=0: LHS F'(0) = -1, printed RHS H_1(u) = 1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper definitions (Section 2, Eqs. (1), (7), (54)-(56)):\n#   F(t) = 1/(e^t - u)\n#   (1-u)/(e^t - u) = sum_{n>=0} H_n(u) t^n/n!\n#   Printed (55): F(t) = 1/(1-u) * sum_{n>=0} H_n(u) t^n/n!\n#   Printed (56): F^(k)(t) = sum_{l>=0} H_{l+k}(u) t^l/l!\n# Counterexample instance from the Lean refutation: u = 2, k = 0, l = 0 (t = 0).\n\nu = Fraction(2, 1)\nN = 6\n\n# Ordinary power-series coefficients of e^t - u:\n# e^t = sum t^n/n!, so denominator coefficients d_n.\nd = []\nfor n in range(N):\n    coeff = Fraction(1, factorial(n))\n    if n == 0:\n        coeff -= u\n    d.append(coeff)\n\ndef series_quotient(numerator_const, terms):\n    \"\"\"Coefficients g_n with (sum d_n t^n)(sum g_n t^n) = numerator_const.\"\"\"\n    g = [Fraction(0, 1) for _ in range(terms)]\n    for n in range(terms):\n        rhs = numerator_const if n == 0 else Fraction(0, 1)\n        rest = sum(d[i] * g[n - i] for i in range(1, n + 1))\n        g[n] = (rhs - rest) / d[0]\n    return g\n\n# G(t) = (1-u)/(e^t-u) = sum H_n(u) t^n/n!\ng_coeffs = series_quotient(Fraction(1, 1) - u, N)\nH = [g_coeffs[n] * factorial(n) for n in range(N)]  # H_n(u), exact Fractions\n\n# F(t) = 1/(e^t-u) = sum F^{(n)}(0)/n! * t^n\nf_coeffs = series_quotient(Fraction(1, 1), N)\nF_deriv_at_0 = [f_coeffs[n] * factorial(n) for n in range(N)]  # F^(n)(0)\n\nprint(f\"u = {u}\")\nprint(f\"H_0(u) = {H[0]}, H_1(u) = {H[1]}  (from (1-u)/(e^t-u) = sum H_n t^n/n!)\")\nprint(f\"F(0) = 1/(e^0-u) = {F_deriv_at_0[0]}  (from F(t)=1/(e^t-u))\")\nprint(f\"F'(0) = {F_deriv_at_0[1]}\")\nprint(\"Check (55) at l=0: 1/(1-u)*H_0 =\", Fraction(1, 1) / (1 - u) * H[0], \"= F(0), so (55) holds here.\")\nprint(\"Check printed (56) with k=0, t=0 (l=0 coefficient):\")\nprint(f\"  LHS F^(0)(0) = F(0) = {F_deriv_at_0[0]}\")\nprint(f\"  RHS sum_l H_{{l+0}}(u) t^l/l! at t=0 = H_0(u) = {H[0]}\")\nprint(f\"  They differ; the factor 1/(1-u) = {Fraction(1,1)/(1-u)} from (55) is absent in printed (56).\")\nprint(f\"Also k=1,t=0: LHS F'(0) = {F_deriv_at_0[1]}, printed RHS H_1(u) = {H[1]}.\")\n\nmismatch = (F_deriv_at_0[0] != H[0])\nprint(\"CONFIRMED\" if mismatch else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T08:43:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:43:54Z"
    }
   },
   "A2490.claim_3": {
@@ -41884,9 +42017,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (52) fails already for u=2, N=2, t=0: F(0)=-1 and F'(0)=-1, so its right-hand side is F(0)+F'(0)=-1, whereas F(0)^2=1. The underlying slip is the sign in (8): correctly F'=-F-uF^2, not -F+uF^2. With that correction, the recurrence (15) and coefficients (51) give the intended true formula obtained from (52) by replacing u^(N-1) with (-u)^(N-1)."
+     },
+     {
+      "severity": "笔误",
+      "reason": "The sign slip is in (8): correctly F'=-F-uF^2, so (15) and Theorem 1 (52) should have (-u)^{N-1} in place of u^{N-1}. With that sign change, the recurrence (21)-(22) and generating-function computation (48)-(51) for a_k(N) are unchanged and prove the corrected identity, and Theorem 3/Corollaries 4-5 follow with the corresponding (-1)^{N-1} factor."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "k=0: composition_sum=1/2, F^(0)(0)=-1, term=-1/2\nk=1: composition_sum=1, F^(1)(0)=-1, term=-1/2\nu=2, N=2, t=0\nF(0) = -1, F^N(0) [left side] = 1\nN/u^(N-1) = 1\nright side of (52) = -1\nleft side = 1, right side = -1, equal = False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Instance from the refutation: u = 2, N = 2, evaluated at t = 0.\n# Paper definition: F(t) = 1/(e^t - u), F^(k)(t) = d^k F(t)/dt^k.\n# Printed equation (52):\n# F(t)^N = N/u^(N-1) * sum_{k=0}^{N-1} 1/(k+1)!\n#          * sum_{l_1+...+l_{k+1}=N} 1/(l_1*...*l_{k+1}) * F^(k)(t)\n# The l_i must be positive, since 1/l_i occurs.\n\nu = Fraction(2)\nN = 2\nmax_k = N - 1\n\n# Exact Taylor coefficients at t=0.\n# e^t - u = sum a_n t^n, with a_0 = 1-u, a_n = 1/n! for n>=1.\na = [Fraction(0)] * (max_k + 1)\na[0] = Fraction(1) - u\nfor n in range(1, max_k + 1):\n    a[n] = Fraction(1, factorial(n))\n\n# Invert the power series exactly: F(t) = sum b_n t^n.\nb = [Fraction(0)] * (max_k + 1)\nb[0] = Fraction(1) / a[0]\nfor n in range(1, max_k + 1):\n    s = sum(a[i] * b[n - i] for i in range(1, n + 1))\n    b[n] = -s / a[0]\n\n# F^(k)(0) = k! * b_k.\nderiv = [factorial(k) * b[k] for k in range(max_k + 1)]\n\ndef compositions(total, parts):\n    \"\"\"Positive-integer tuples of length `parts` summing to `total`.\"\"\"\n    if parts == 1:\n        if total >= 1:\n            yield (total,)\n        return\n    for first in range(1, total - parts + 2):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\nlhs = deriv[0] ** N\n\nrhs_terms = []\nfor k in range(N):\n    comp_sum = Fraction(0)\n    for comp in compositions(N, k + 1):\n        denom = 1\n        for ell in comp:\n            denom *= ell\n        comp_sum += Fraction(1, denom)\n    term = Fraction(1, factorial(k + 1)) * comp_sum * deriv[k]\n    rhs_terms.append(term)\n    print(f\"k={k}: composition_sum={comp_sum}, F^({k})(0)={deriv[k]}, term={term}\")\n\nrhs = Fraction(N) / (u ** (N - 1)) * sum(rhs_terms, Fraction(0))\n\nprint(f\"u={u}, N={N}, t=0\")\nprint(f\"F(0) = {deriv[0]}, F^N(0) [left side] = {lhs}\")\nprint(f\"N/u^(N-1) = {Fraction(N) / (u ** (N - 1))}\")\nprint(f\"right side of (52) = {rhs}\")\nprint(f\"left side = {lhs}, right side = {rhs}, equal = {lhs == rhs}\")\n\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T08:43:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:43:54Z"
    }
   },
   "A2490.claim_4": {
@@ -41946,9 +42107,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Corollary 2, equation (53), the upper limit k=N should be k=N-1, as in Theorem 1, equation (52), and in Corollary 5. The intended identity follows by multiplying (52) by e^{tx}; the printed extra k=N term makes (53) false even at u=2, N=2, t=x=0."
+     },
+     {
+      "severity": "实质性",
+      "reason": "Corollary 2 is obtained by multiplying Theorem 1 (52) by e^{tx}; the extra k=N term in (53) is empty, so the index change is not the source of falsity. The derivation relies on (8), F'=-F+uF^2, whereas actually F'=-F-uF^2, making (52)-(53) false for even N, e.g. N=2, u=2, t=0 gives 1=-1. Corollary 5 is explicitly derived from (53) and inherits this wrong sign, so a correction would require changing u^{N-1} to (-u)^{N-1} throughout the downstream identities, not merely fixing (53)."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: u=2, N=2, t=0, x=0 (e^t=1 != u, e^{tx}=1)\nF(0) = 1/(1-u) = -1\nF^(k)(0) for k=0,1,2: [Fraction(-1, 1), Fraction(-1, 1), Fraction(-3, 1)]\nInner sums S_k = sum_{l_1+...+l_{k+1}=2} 1/(l_1...l_{k+1}): [Fraction(1, 2), Fraction(1, 1), Fraction(0, 1)]\n  k=0: 1/(1)! * S_k * F^(0)(0) = -1/2\n  k=1: 1/(2)! * S_k * F^(1)(0) = -1/2\n  k=2: 1/(3)! * S_k * F^(2)(0) = 0\nPrefactor N/u^(N-1) = 2/2 = 1\nLeft-hand side  F^N(t,x) = F(0)^2 = 1\nRight-hand side of (53) = -1\nThe two sides differ: 1 != -1, so (53) fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper definitions (Section 2, eqs. (7) and (53)):\n#   F(t) = 1/(e^t-u),  F^(k)(t) = d^k F/dt^k,\n#   F^(k)(t,x) = F^(k)(t) e^{t x},\n#   F^N(t,x) = F(t)^N e^{t x}.\n# Equation (53) asserts, for each N,\n#   F^N(t,x) = N/u^(N-1) * sum_{k=0}^{N} 1/(k+1)!\n#       * ( sum_{l_1+...+l_{k+1}=N, l_i>=1} 1/(l_1...l_{k+1}) )\n#       * F^(k)(t,x).\n# Counterexample instance (as in the Lean refutation): u=2, N=2, t=0, x=0.\n\nu = Fraction(2)\nN = 2\nt = Fraction(0)\nx = Fraction(0)\n\n# Exact derivatives F^(k)(0) by inverting the power series of e^t-u at t=0.\n# e^t-u = sum_{n>=0} c_n t^n with c_0 = 1-u, c_n = 1/n! for n>=1.\n# If F(t) = sum a_n t^n, then (e^t-u)F(t)=1 gives a_n recursively.\nM = N + 2\nc = [Fraction(1) - u] + [Fraction(1, factorial(n)) for n in range(1, M + 1)]\na = []\nfor n in range(M + 1):\n    rhs = Fraction(1) if n == 0 else Fraction(0)\n    rhs -= sum(c[i] * a[n - i] for i in range(1, n + 1))\n    a.append(rhs / c[0])\n\n# F^(k)(0) = k! * a_k, and e^{t x}=1 at t=x=0.\nF_deriv = [Fraction(factorial(k)) * a[k] for k in range(N + 1)]\nF_at_0 = a[0]  # 1/(e^0-u) = 1/(1-2) = -1\n\n# Left-hand side: F^N(t,x) = F(0)^N * e^{0} = (-1)^2 = 1.\nlhs = F_at_0 ** N\n\n# S_k = sum_{l_1+...+l_{k+1}=N, l_i>=1} 1/(l_1...l_{k+1}), by enumeration.\ndef compositions(total, parts):\n    if parts == 1:\n        if total >= 1:\n            yield (total,)\n        return\n    for first in range(1, total - parts + 2):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\nterms = []\ninner_sums = []\nfor k in range(N + 1):  # k = 0..N, as printed in (53)\n    s = Fraction(0)\n    for comp in compositions(N, k + 1):\n        prod = 1\n        for ell in comp:\n            prod *= ell\n        s += Fraction(1, prod)\n    inner_sums.append(s)\n    term = Fraction(1, factorial(k + 1)) * s * F_deriv[k]  # e^{tx}=1\n    terms.append(term)\n\nrhs = Fraction(N) / (u ** (N - 1)) * sum(terms, Fraction(0))\n\nprint(\"Instance: u=2, N=2, t=0, x=0 (e^t=1 != u, e^{tx}=1)\")\nprint(f\"F(0) = 1/(1-u) = {F_at_0}\")\nprint(f\"F^(k)(0) for k=0,1,2: {F_deriv}\")\nprint(f\"Inner sums S_k = sum_{{l_1+...+l_{{k+1}}=2}} 1/(l_1...l_{{k+1}}): {inner_sums}\")\nfor k, term in enumerate(terms):\n    print(f\"  k={k}: 1/({k+1})! * S_k * F^({k})(0) = {term}\")\nprint(f\"Prefactor N/u^(N-1) = 2/2 = {Fraction(N) / (u ** (N - 1))}\")\nprint(f\"Left-hand side  F^N(t,x) = F(0)^2 = {lhs}\")\nprint(f\"Right-hand side of (53) = {rhs}\")\nprint(\"The two sides differ: 1 != -1, so (53) fails on this instance.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T08:43:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:43:54Z"
    }
   },
   "A2490.claim_5": {
@@ -42046,9 +42235,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Corollary 5 is false, not merely misprinted: taking u=2, N=2, n=0, and x=0 gives H_0^{(2)}(0|2)=1, whereas its right-hand side equals -3/4. The underlying derivation is invalid: equation (8) gives the wrong derivative for F=(e^t-u)^{-1}, which propagates into equations (15), (52), Theorem 3, and Corollary 5. The later use in equations (58)–(59) only recalls the standard generating-function definition and does not repair or support the erroneous formula."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Corollary 5 is derived coefficient-wise from (53), whose proof inherits the sign error in (8), where $F'=-F+uF^2$ should be $F'=-F-uF^2$; correcting this sign only inserts the missing factor $(-1)^{N+1}$ in (53) and in Corollary 5, while the $(1-u)$ factors from (55) otherwise give the printed form. Thus a slightly different, true statement is established modulo that constant sign. No later argument uses Corollary 5: (58)-(60) are derived directly from the definition (6), so nothing downstream depends on the false even-$N$ sign."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Pramameters: u=2, N=2, n=0, x=0\nH_0(u)=1, H_1(u)=1 from (1-u)/(exp(t)-u)\nLeft side H_n^(N)(x|u) by generating function Eq.(6): 1\nRight side of Corollary 5: -1\nPrefactor N*((1-u)/u)^(N-1) = -1\nLeft and right sides differ, so the printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial, comb\n\n# Counterexample instance from the refutation: u=2, N=2, n=0, x=0\nu = Fraction(2, 1)\nN = 2\nn = 0\nx = Fraction(0, 1)\n\ndef frobenius_euler_numbers(u, max_n):\n    \"\"\"\n    H_k(u) from paper Eq.(1) with x=0:\n        (1-u)/(exp(t)-u) = sum_k H_k(u) t^k/k!\n    Compute exactly by formal power-series division in t.\n    exp(t)-u = (1-u) + sum_{k>=1} t^k/k!\n    \"\"\"\n    a = [Fraction(0)] * (max_n + 1)          # coefficients of exp(t)-u\n    a[0] = 1 - u\n    for k in range(1, max_n + 1):\n        a[k] = Fraction(1, factorial(k))\n    b = [Fraction(0)] * (max_n + 1)          # coefficients of (1-u)/(exp(t)-u)\n    # a0*b0 = 1-u\n    b[0] = (1 - u) / a[0]\n    for k in range(1, max_n + 1):\n        s = sum(a[i] * b[k - i] for i in range(1, k + 1))\n        b[k] = -s / a[0]\n    return [b[k] * factorial(k) for k in range(max_n + 1)]\n\ndef series_mul(p, q, deg):\n    r = [Fraction(0)] * (deg + 1)\n    for i in range(deg + 1):\n        for j in range(deg + 1 - i):\n            r[i + j] += p[i] * q[j]\n    return r\n\ndef left_side(u, N, n, x):\n    \"\"\"\n    Paper Eq.(6): ((1-u)/(exp(t)-u))^N * exp(x*t)\n                  = sum_n H_n^{(N)}(x|u) t^n/n!\n    Compute coefficient exactly.\n    \"\"\"\n    H = frobenius_euler_numbers(u, n)\n    # b_k = H_k/k! is coefficient of t^k in (1-u)/(exp(t)-u)\n    f = [H[k] / factorial(k) for k in range(n + 1)]\n    power = [Fraction(1)] + [Fraction(0)] * n\n    for _ in range(N):\n        power = series_mul(power, f, n)\n    exp_xt = [ (x ** k) / factorial(k) for k in range(n + 1) ]\n    coeff = series_mul(power, exp_xt, n)\n    return coeff[n] * factorial(n)\n\ndef compositions(total, parts):\n    \"\"\"Ordered tuples of `parts` positive integers summing to total.\"\"\"\n    if parts == 1:\n        yield (total,)\n        return\n    for first in range(1, total - parts + 2):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\ndef right_side(u, N, n, x):\n    \"\"\"\n    Printed Corollary 5 right-hand side:\n      N*((1-u)/u)^(N-1) * sum_{k=0}^{N-1} 1/(k+1)!\n        * sum_{l1+...+l_{k+1}=N} 1/(l1*...*l_{k+1})\n        * sum_{m=0}^n binom(n,m) H_{m+k}(u) x^(n-m)\n    \"\"\"\n    H = frobenius_euler_numbers(u, n + N)\n    total = Fraction(0)\n    for k in range(N):\n        comp_sum = Fraction(0)\n        for comp in compositions(N, k + 1):\n            prod = 1\n            for ell in comp:\n                prod *= ell\n            comp_sum += Fraction(1, prod)\n        inner = Fraction(0)\n        for m in range(n + 1):\n            inner += Fraction(comb(n, m)) * H[m + k] * (x ** (n - m))\n        total += Fraction(1, factorial(k + 1)) * comp_sum * inner\n    prefactor = Fraction(N) * (((1 - u) / u) ** (N - 1))\n    return prefactor * total, H\n\nlhs = left_side(u, N, n, x)\nrhs, H = right_side(u, N, n, x)\n\nprint(f\"Pramameters: u={u}, N={N}, n={n}, x={x}\")\nprint(f\"H_0(u)={H[0]}, H_1(u)={H[1]} from (1-u)/(exp(t)-u)\")\nprint(f\"Left side H_n^(N)(x|u) by generating function Eq.(6): {lhs}\")\nprint(f\"Right side of Corollary 5: {rhs}\")\nprint(f\"Prefactor N*((1-u)/u)^(N-1) = {Fraction(N) * (((1-u)/u) ** (N-1))}\")\nif lhs != rhs:\n    print(\"Left and right sides differ, so the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Left and right sides agree on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T08:43:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:43:54Z"
    }
   },
   "A2490.claim_7": {
@@ -42210,9 +42427,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The second identity in Theorem 2.1 fails already at n=0: its left-hand side is b_{0,λ}^{(r)}(x)=1, whereas its right-hand side is 2^r, as the Lean refutation confirms. This reflects a substantive error in the derivation of (19), where the r-th power of the generating function is incorrectly expanded using the ordinary type 2 Bernoulli polynomials B_k^*, rather than a higher-order generating function. The defect is therefore not merely an isolated symbol or index slip; the stated identity and its intended proof are mathematically invalid."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In (19), the authors expand $\\left(\\frac{\\lambda t}{e^{\\lambda t}-e^{-\\lambda t}}\\right)^r e^{(2x-\\lambda r)t}$ as the power-one generating series for $B_k^*\\left(\\frac{2x}{\\lambda}-r\\right)$ from (1), which is valid for $r=1$ but not general $r$; with that restriction, (21) and the decomposition (23) are correct. The false general-$r$ form of (21) is not used later: (25) follows from (22) and (24), while Theorems 2.2--2.4 are derived independently in (27)--(34). Thus the error is a missing restriction $r=1$, not a substantive dependence."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda=1, x=0, n=0, r=2\nb_(0,lambda)^(2)(x) = 1, S2(0,0) = 1\nB*_0(2x/lambda-r) = B*_0(-2) = 1/2, S2(2,2) = 1\nLeft side = 1\nRight side = 2\nThe two sides differ.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb, factorial\n\nN = 8  # power-series truncation; all needed coefficients are exact\n\ndef s_mul(a, b):\n    c = [Fraction(0)] * (N + 1)\n    for i in range(N + 1):\n        if a[i]:\n            for j in range(N + 1 - i):\n                c[i + j] += a[i] * b[j]\n    return c\n\ndef s_inv(a):\n    assert a[0] != 0\n    b = [Fraction(0)] * (N + 1)\n    b[0] = 1 / a[0]\n    for n in range(1, N + 1):\n        b[n] = -sum(a[k] * b[n - k] for k in range(1, n + 1)) / a[0]\n    return b\n\ndef s_pow(a, p):\n    r = [Fraction(1)] + [Fraction(0)] * N\n    for _ in range(p):\n        r = s_mul(r, a)\n    return r\n\ndef binomial_series(alpha):  # (1+t)^alpha, ordinary coefficients\n    c = [Fraction(0)] * (N + 1)\n    c[0] = Fraction(1)\n    for n in range(1, N + 1):\n        c[n] = c[n - 1] * (alpha - (n - 1)) / n\n    return c\n\ndef exp_series(scale):  # e^(scale*t), ordinary coefficients\n    return [Fraction(scale) ** n / factorial(n) for n in range(N + 1)]\n\nONE = [Fraction(1)] + [Fraction(0)] * N\nEXP_T = exp_series(Fraction(1))\n\ndef eg_coeff(series, n):\n    return factorial(n) * series[n]\n\n# Paper eq. (9): (e^t-1)^k/k! = sum_n S2(n,k) t^n/n!\ndef S2(n, k):\n    e_minus_1 = EXP_T[:]\n    e_minus_1[0] -= 1\n    s = s_pow(e_minus_1, k)\n    return eg_coeff(s, n) / factorial(k)\n\n# Paper eq. (17): (t/log_lambda(1+t))^r (1+t)^x\n# log_lambda(1+t) = ((1+t)^lambda - 1)/lambda  by eq. (15)\ndef b_poly(m, lam, r, x):\n    L = binomial_series(lam)\n    L[0] -= 1\n    L = [c / lam for c in L]\n    L_over_t = L[1:] + [Fraction(0)]  # divide by t\n    factor = s_pow(s_inv(L_over_t), r)  # (t/log_lambda(1+t))^r\n    series = s_mul(factor, binomial_series(x))\n    return eg_coeff(series, m)\n\n# Paper eq. (1): t/(e^t-e^(-t)) * e^(y*t) = sum_k B*_k(y) t^k/k!\ndef B_star(k, y):\n    diff = [EXP_T[i] - exp_series(Fraction(-1))[i] for i in range(N + 1)]\n    diff_over_t = diff[1:] + [Fraction(0)]\n    series = s_mul(s_inv(diff_over_t), exp_series(y))\n    return eg_coeff(series, k)\n\ndef main():\n    lam = Fraction(1)\n    x = Fraction(0)\n    n = 0\n    r = 2\n\n    lhs = sum(b_poly(m, lam, r, x) * S2(n, m) for m in range(n + 1))\n\n    y = 2 * x / lam - r\n    rhs = Fraction(0)\n    for m in range(n + 1):\n        term = (\n            Fraction(comb(n, m))\n            * B_star(n - m, y)\n            * lam ** (n - m)\n            * Fraction(S2(m + r, r), comb(m + r, r))\n            * Fraction(2) ** (m + r - n)\n        )\n        rhs += term\n\n    print(f\"lambda={lam}, x={x}, n={n}, r={r}\")\n    print(f\"b_(0,lambda)^({r})(x) = {b_poly(0, lam, r, x)}, S2(0,0) = {S2(0, 0)}\")\n    print(f\"B*_0(2x/lambda-r) = B*_0({y}) = {B_star(0, y)}, S2(2,2) = {S2(2, 2)}\")\n    print(f\"Left side = {lhs}\")\n    print(f\"Right side = {rhs}\")\n    print(\"The two sides differ.\" if lhs != rhs else \"The two sides are equal.\")\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T08:43:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:43:54Z"
    }
   },
   "A2492.claim_2": {
@@ -42444,9 +42689,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 2.7 (Theorem 7 in the supplied source), the first sum should run to n+1, not n; this is the same boundary slip as in equation (32), whose derivation produces the upper limit n+1. At n=0 the printed formula gives 1=0, whereas the corrected formula agrees with the paper’s second expression and its generating-function proof."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Theorem 7 (Theorem 2.7) is printed with sums to $n$ and $n-1$, but the derivation in (32)-(33) yields $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, so the upper limits are off by one (failing e.g. $n=0$). No later result in Section 3 cites or depends on Theorem 7, so correcting the limits restores the proved statement."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda = 1, k = 1, n = 0\nDhat_0 (for reference) = 1\nleft-hand side lambda^n/(n+1)^k = 1\nfirst sum m=1..n is empty, its value = 0\nmiddle expression = 0\nsecond sum m=0..n-1 is empty, its value = 0\nlast expression = 0\nFor n=0 both printed sums are empty, hence both are 0, while the left-hand side is 1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom functools import lru_cache\n\n\n# Paper definitions (Section 2):\n# S1: (x)_n = sum_l S1(n,l) x^l          (eq. 01, signed Stirling first kind)\n# S2: x^n = sum_l S2(n,l) (x)_l          (eq. 02, Stirling second kind)\n# Dhat_{n,lambda}^{(k)}: generating function in eqs. 27-28.\n# Eq. 29 / Theorem 5 gives its explicit formula:\n#   Dhat_{n,lambda}^{(k)}\n#     = 1/(n+1) * sum_{m=1}^{n+1} lambda^{m-1} / m^{k-1} * S1(n+1,m)\n# Theorem 7 (printed statement) claims, for n >= 0:\n#   lambda^n/(n+1)^k\n#     = 1/(n+1) * sum_{m=1}^n m * Dhat_{m-1,lambda}^{(k)} * S2(n+1,m)\n#     = 1/(n+1) * sum_{m=0}^{n-1} (m+1) * Dhat_{m,lambda}^{(k)} * S2(n+1,m+1)\n\n@lru_cache(maxsize=None)\ndef stirling1(n: int, k: int) -> int:\n    if n == 0:\n        return 1 if k == 0 else 0\n    if k <= 0 or k > n:\n        return 0\n    return stirling1(n - 1, k - 1) - (n - 1) * stirling1(n - 1, k)\n\n\n@lru_cache(maxsize=None)\ndef stirling2(n: int, k: int) -> int:\n    if n == 0:\n        return 1 if k == 0 else 0\n    if k <= 0 or k > n:\n        return 0\n    return k * stirling2(n - 1, k) + stirling2(n - 1, k - 1)\n\n\ndef dhat(n: int, lam: Fraction, k: int) -> Fraction:\n    # Theorem 5 formula above; here k = 1, so k-1 = 0.\n    total = Fraction(0, 1)\n    for m in range(1, n + 2):\n        total += (lam ** (m - 1)) * Fraction(stirling1(n + 1, m), m ** (k - 1))\n    return total / Fraction(n + 1, 1)\n\n\ndef main() -> None:\n    # Counterexample instance used in the Lean refutation: lambda=1, k=1, n=0.\n    lam = Fraction(1, 1)\n    k = 1\n    n = 0\n\n    lhs = (lam ** n) / Fraction((n + 1) ** k, 1)\n\n    middle_sum = sum(\n        Fraction(m, 1) * dhat(m - 1, lam, k) * Fraction(stirling2(n + 1, m), 1)\n        for m in range(1, n + 1)\n    )\n    middle = middle_sum / Fraction(n + 1, 1)\n\n    last_sum = sum(\n        Fraction(m + 1, 1) * dhat(m, lam, k) * Fraction(stirling2(n + 1, m + 1), 1)\n        for m in range(0, n)\n    )\n    last = last_sum / Fraction(n + 1, 1)\n\n    print(f\"lambda = {lam}, k = {k}, n = {n}\")\n    print(f\"Dhat_0 (for reference) = {dhat(0, lam, k)}\")\n    print(f\"left-hand side lambda^n/(n+1)^k = {lhs}\")\n    print(f\"first sum m=1..n is {'empty' if n == 0 else 'nonempty'}, its value = {middle_sum}\")\n    print(f\"middle expression = {middle}\")\n    print(f\"second sum m=0..n-1 is {'empty' if n == 0 else 'nonempty'}, its value = {last_sum}\")\n    print(f\"last expression = {last}\")\n    print(\"For n=0 both printed sums are empty, hence both are 0, while the left-hand side is 1.\")\n\n    if lhs == middle == last:\n        print(\"NOT CONFIRMED\")\n    else:\n        print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T08:43:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:43:54Z"
    }
   },
   "A2494.claim_2": {
@@ -43270,9 +43543,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:29:20Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Example 3.2 claims that the equation has 1094 solutions, but the displayed factorization has every factor squared, so its distinct-root count is 547 rather than 1094 (indeed, 547 is the correct count). The authors’ conclusion that the code is not optimal remains valid: any solution other than the unique solution x=1 violates condition Q2 of Lemma 3.3, so the numerical slip does not affect the counterexample."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Example 3.2 displays $(x+1)^e+x^e+1$ over $\\mathbb{F}_3$ as $-1$ times $(x-1)^2$ and 78 squared degree-7 irreducibles; by Lemma l11 these give $1+78\\cdot7=547$ distinct roots in $\\mathbb{F}_{3^7}$, not 1094 distinct roots counting multiplicity. The only later use in the paper is the inference from Lemma l13 Q2 that the solution is not unique, so $\\mathcal{C}_{(1,e)}$ is not optimal, which follows from 547>1 and no subsequent theorem uses the exact count 1094. Hence the argument establishes the true qualitative statement with a wrong exact constant."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "m=7, h=6, e=(3^(m-1)-1)/2+3^h+1=1094\nirreducible polynomial used over F_3 (low-to-high coefficients): [1, 0, 0, 0, 0, 1, 2, 1]\nfield size |F_(3^7)| = 2187\ncomputed number of distinct solutions of (x+1)^1094+x^1094+1=0: 547\nnumber printed in Example 3.2: 1094\nThe computed count does not equal the printed count.\nCONFIRMED\n",
+     "script": "from itertools import product\n\nMOD = 3\nm = 7\nh = 6\ne = (3 ** (m - 1) - 1) // 2 + 3 ** h + 1\nclaimed = 1094\n\n\ndef trim(a):\n    a = list(a)\n    while len(a) > 1 and a[-1] == 0:\n        a.pop()\n    return a\n\n\ndef poly_mod(a, b):\n    a = trim([x % MOD for x in a])\n    b = trim(b)\n    while a != [0] and len(a) >= len(b):\n        coeff = a[-1] % MOD  # b is monic in all uses here\n        shift = len(a) - len(b)\n        for i in range(len(b)):\n            a[shift + i] = (a[shift + i] - coeff * b[i]) % MOD\n        a = trim(a)\n    return a\n\n\ndef find_irreducible_degree7():\n    # Search monic degree-7 polynomials over F_3.\n    # Irreducibility is tested by trial division by all monic\n    # polynomials of degrees 1, 2, and 3.\n    for low in product(range(3), repeat=7):\n        cand = list(low) + [1]\n        if cand[0] == 0:\n            continue\n        reducible = False\n        for d in (1, 2, 3):\n            for low_d in product(range(3), repeat=d):\n                divisor = list(low_d) + [1]\n                if poly_mod(cand, divisor) == [0]:\n                    reducible = True\n                    break\n            if reducible:\n                break\n        if not reducible:\n            return cand\n    raise RuntimeError(\"no irreducible polynomial found\")\n\n\nirr = find_irreducible_degree7()  # coefficients, low to high, monic degree 7\n\n\ndef gf_add(a, b):\n    return tuple((x + y) % MOD for x, y in zip(a, b))\n\n\ndef gf_add_one(a):\n    return ((a[0] + 1) % MOD,) + a[1:]\n\n\ndef gf_mul(a, b):\n    prod = [0] * 13\n    for i, ai in enumerate(a):\n        if ai:\n            for j, bj in enumerate(b):\n                if bj:\n                    prod[i + j] = (prod[i + j] + ai * bj) % MOD\n    # Reduce degrees >= 7 using the monic irreducible polynomial.\n    for k in range(12, 6, -1):\n        c = prod[k]\n        if c:\n            for j in range(8):\n                prod[k - 7 + j] = (prod[k - 7 + j] - c * irr[j]) % MOD\n    return tuple(prod[:7])\n\n\ndef gf_pow(base, exp):\n    result = (1, 0, 0, 0, 0, 0, 0)\n    b = base\n    k = exp\n    while k:\n        if k & 1:\n            result = gf_mul(result, b)\n        b = gf_mul(b, b)\n        k >>= 1\n    return result\n\n\ndef decode(n):\n    out = []\n    for _ in range(7):\n        out.append(n % 3)\n        n //= 3\n    return tuple(out)\n\n\ncount = 0\nfor n in range(3 ** 7):\n    x = decode(n)\n    value = gf_add(gf_add(gf_pow(gf_add_one(x), e), gf_pow(x, e)), (1, 0, 0, 0, 0, 0, 0))\n    if value == (0, 0, 0, 0, 0, 0, 0):\n        count += 1\n\nprint(f\"m={m}, h={h}, e=(3^(m-1)-1)/2+3^h+1={e}\")\nprint(f\"irreducible polynomial used over F_3 (low-to-high coefficients): {irr}\")\nprint(f\"field size |F_(3^7)| = {3 ** 7}\")\nprint(f\"computed number of distinct solutions of (x+1)^{e}+x^{e}+1=0: {count}\")\nprint(f\"number printed in Example 3.2: {claimed}\")\nprint(\"The computed count does not equal the printed count.\" if count != claimed else \"The computed count equals the printed count.\")\nprint(\"CONFIRMED\" if count != claimed else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T08:43:54Z",
+    "passed": true,
+    "publish_at": "2026-12-19T08:43:54Z"
    }
   },
   "A2495.claim_8": {
@@ -43628,8 +43929,17 @@
    "label": "Lemma 1",
    "original": "A linear code $\\mathcal{C}$ over $\\mathrm{GF}(q)$ is minimal if $\\frac{w_{\\min}}{w_{\\max}}> \\frac{q-1}{q}$, where $w_{\\min}$ and $w_{\\max}$ denote the minimum and maximum nonzero Hamming weights in the code $\\mathcal{C}$, respectively.",
    "plain": "对任意有限域 F（阶为 q）及 F^n 中的线性子空间 C，若所有非零码字的汉明重量均满足 w_min ≤ wt(c) ≤ w_max 且 q * w_min > (q - 1) * w_max，则 C 是极小线性码。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "problem",
+     "note": "The printed lemma says: “A linear code C over GF(q) is minimal if w_min/w_max > (q-1)/q, where w_min and w_max denote the minimum and maximum nonzero weights in the code, respectively.” The Lean instead assumes only that arbitrary bounds wmin and wmax enclose all nonzero weights; it neither defines them as extrema nor requires a nonzero codeword, so this is a strengthened sufficient condition rather than the printed statement.",
+     "readback": "For every finite field F, length n, linear submodule C, and natural numbers wmin and wmax, if every nonzero codeword has weight between these two bounds and (|F|-1)wmax < |F|wmin, then every codeword of C is minimal.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -43646,7 +43956,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_2": {
    "id": "A2498.claim_2",
@@ -43656,11 +43967,33 @@
    "label": "Lemma 2",
    "original": "For $x,m\\geq 1$, $\\Psi_{k}(x,m)=K_k(x-1,m-1)$.",
    "plain": "对任意正整数 q、m ≥ 1、1 ≤ x ≤ m 及自然数 k，Lloyd 多项式 Ψ_k(x, m) = ∑_{t=0}^k K_t(x, m) 等于 K_k(x - 1, m - 1)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "This matches the printed sentence: “For x,m ≥ 1, Ψ_k(x,m)=K_k(x-1,m-1).” The Lloyd and Krawtchouk definitions use the printed finite sums, and the natural subtractions occur only under x,m ≥ 1.",
+     "readback": "For all positive q, integers m and x with 1 ≤ m and 1 ≤ x ≤ m, and every natural k, the Lloyd polynomial Ψ_k(x,m) equals K_k(x-1,m-1).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -43674,7 +44007,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_3": {
    "id": "A2498.claim_3",
@@ -43684,8 +44018,17 @@
    "label": "Lemma 3",
    "original": "(1) $K_t(0,m)=(q-1)^{t}\\binom{m}{t}$. (2) $K_t(1,m)=(q-1)^{t}\\binom{m-1}{t}-(q-1)^{t-1}\\binom{m-1}{t-1}$. (3) $K_t(m,m)=(-1)^{t}\\binom{m}{t}$. (4) For $0\\leq x,t\\leq m$, $(q-1)(m-x)K_t(x+1,m)-(x+(q-1)(m-x)-qt)K_t(x,m)+xK_t(x-1,m)=0$. (5) For $0\\leq x,t\\leq m$, $(q-1)^{x}\\binom{m}{x}K_t(x,m)=(q-1)^{t}\\binom{m}{t}K_x(t,m)$.",
    "plain": "对任意正整数 q、m，Krawtchouk 多项式 K_t(x, m) 满足五条恒等式：(1) K_t(0, m) = (q-1)^t C(m, t)；(2) t ≥ 1 时 K_t(1, m) = (q-1)^t C(m-1, t) - (q-1)^(t-1) C(m-1, t-1)；(3) K_t(m, m) = (-1)^t C(m, t)；(4) 0 ≤ x, t ≤ m 时的三项递推关系；(5) 0 ≤ x, t ≤ m 时的对称恒等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "problem",
+     "note": "The printed item (2) states “K_t(1,m)=(q-1)^t binom(m-1,t)-(q-1)^{t-1} binom(m-1,t-1)” without restricting t, whereas the Lean adds 1 ≤ t. Thus the Lean omits the t=0 instance of the printed formula instead of explicitly retaining the paper's unqualified range.",
+     "readback": "For positive q and m, the Lean asserts all five printed Krawtchouk identities: the values at 0, 1, and m, the three-term recurrence, and the symmetry identity, with the value-at-1 formula required only for t ≥ 1.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -43702,7 +44045,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_4": {
    "id": "A2498.claim_4",
@@ -43712,11 +44056,33 @@
    "label": "Lemma 4",
    "original": "For $x,t\\in \\{0,1,2,\\cdots,m\\}$, $K_t(x,m)\\leq K_t(0,m)$.",
    "plain": "照印刷版形式化：按第 2 节第 261 行假设 q 为正整数、m 为正整数，对 0 ≤ x, t ≤ m 有 K_t(x, m) ≤ K_t(0, m)。原文漏掉了 q ≥ 2 的条件：当 q = 1, m = 2, x = 2, t = 2 时，K_2(2, 2) = 1 > 0 = K_2(0, 2)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "This follows the printed statement: “For x,t in {0,1,2,...,m}, K_t(x,m) ≤ K_t(0,m).” The proposition is false as printed for q=1, and the file indeed refutes it; that is a defect of the printed result, not a translation mismatch.",
+     "readback": "For every positive q and m and all x,t with 0 ≤ x,t ≤ m, the Lean asserts K_t(x,m) ≤ K_t(0,m).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -43730,7 +44096,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2498.claim_5": {
    "id": "A2498.claim_5",
@@ -43740,11 +44108,33 @@
    "label": "Lemma 5",
    "original": "For $x,t\\in \\{0,1,2,\\cdots,m\\}$, $|K_t(x,m)|\\leq (q-1)^{t}\\binom{m}{t}$.",
    "plain": "照印刷版形式化：按第 2 节第 261 行假设 q 为正整数、m 为正整数，对 0 ≤ x, t ≤ m 有 |K_t(x, m)| ≤ (q - 1)^t C(m, t)。原文漏掉了 q ≥ 2 的条件：当 q = 1, m = 1, x = 1, t = 1 时，|K_1(1, 1)| = 1 > 0 = (1 - 1)^1 C(1, 1)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed lemma states: “For x,t in {0,1,2,...,m}, |K_t(x,m)| ≤ (q-1)^t binom(m,t).” The Lean preserves this range, including q=1, and therefore faithfully formalises a statement that is false as printed.",
+     "readback": "For every positive q and m and all x,t with 0 ≤ x,t ≤ m, the Lean asserts the absolute-value bound |K_t(x,m)| ≤ (q-1)^t binom(m,t).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -43758,7 +44148,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2498.claim_6": {
    "id": "A2498.claim_6",
@@ -43768,11 +44160,33 @@
    "label": "Corollary 6",
    "original": "For any integers $1\\leq x\\leq m$ and $1\\leq k \\leq m-1$, we have $|\\Psi_{k}(x,m)|\\leq (q-1)^{k}\\binom{m-1}{k}$.",
    "plain": "照印刷版形式化：按第 2 节第 261 行假设 q 为正整数、m 为正整数，对 1 ≤ x ≤ m、1 ≤ k ≤ m - 1 有 |Ψ_k(x, m)| ≤ (q - 1)^k C(m - 1, k)。原文漏掉了 q ≥ 2 的条件：当 q = 1, m = 2, x = 2, k = 1 时，|Ψ_1(2, 2)| = |K_1(1, 1)| = 1 > 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "This is exactly the printed corollary: “For any integers 1 ≤ x ≤ m and 1 ≤ k ≤ m-1, we have |Ψ_k(x,m)| ≤ (q-1)^k binom(m-1,k).” Its printed domain includes q=1, where it is false; the Lean proposition and its refutation preserve that fact.",
+     "readback": "For positive q, integers 1 ≤ x ≤ m, and integers 1 ≤ k ≤ m-1, the Lean asserts |Ψ_k(x,m)| ≤ (q-1)^k binom(m-1,k).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -43786,7 +44200,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2498.claim_7": {
    "id": "A2498.claim_7",
@@ -43796,12 +44212,22 @@
    "label": "Lemma 7",
    "original": "Let $\\mathbf{u} \\in \\mathbb{Z}_q^m$ with Hamming weight $\\mathrm{wt}(\\mathbf{u})=i$. Then $\\sum_{\\mathbf{v} \\in \\mathbb{Z}_q^m, \\mathrm{wt}(\\mathbf{v})=t} \\zeta_{q}^{\\mathbf{u} \\cdot \\mathbf{v}} = K_t(i,m)$.",
    "plain": "对任意正整数 q ≥ 2、m ≥ 1、t ≤ m 及汉明重量为 i 的向量 u ∈ (Z/qZ)^m，所有汉明重量为 t 的向量 v 上单位根特征和 ∑ ζ_q^(u·v) 等于 K_t(i, m)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed lemma says: “Let u ∈ Z_q^m with Hamming weight wt(u)=i. Then sum_{wt(v)=t} ζ_q^{u·v}=K_t(i,m).” The Lean retains the weight-t sum, the standard inner product, and a primitive q-th root; q ≥ 2 is implicit in the existence of such a root.",
+     "readback": "For q ≥ 2, positive m, and t ≤ m, every vector u of ZMod q of weight i has its weight-t character sum equal to the complex embedding of K_t(i,m), using ζ_q = exp(2πi/q).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "该引理为经典 Krawtchouk 特征和恒等式（Best 1982 Lemma 4.2.1），无反例；证明卡在将按 u 支集与补集分解的多重复数求和与单位根正交和在 Lean 中形式化对齐。"
+   "open": "该引理为经典 Krawtchouk 特征和恒等式（Best 1982 Lemma 4.2.1），无反例；证明卡在将按 u 支集与补集分解的多重复数求和与单位根正交和在 Lean 中形式化对齐。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_8": {
    "id": "A2498.claim_8",
@@ -43811,11 +44237,33 @@
    "label": "Lemma 8",
    "original": "For any $\\mathbf{a},\\mathbf{b}\\in \\mathrm{GF}(q)^n$, $\\mathbf{b}\\preceq \\mathbf{a}$ if and only if $\\sum_{c\\in \\mathrm{GF}(q)^*}(c\\mathbf{a}\\cap \\mathbf{b})=\\mathbf{b}$ if and only if $\\sum_{c\\in \\mathrm{GF}(q)^*}\\mathrm{wt}(c\\mathbf{a}\\cap \\mathbf{b})=\\mathrm{wt}(\\mathbf{b})$.",
    "plain": "对任意有限域 F 及向量 a, b ∈ F^n，b 被 a 覆盖（支集包含）当且仅当 ∑_{c ∈ F*} (c a ∩ b) = b，当且仅当 ∑_{c ∈ F*} wt(c a ∩ b) = wt(b)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "This matches the printed equivalences “b ⪯ a iff sum_{c∈GF(q)*}(c a ∩ b)=b iff sum_{c∈GF(q)*} wt(c a ∩ b)=wt(b).” The definition of vecInter also preserves the requirement that the common coordinate be nonzero.",
+     "readback": "For any finite-field vectors a and b, b is covered by a exactly when the sum of c a ∩ b over nonzero c equals b, and this is also equivalent to the sum of their weights equalling wt(b).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -43829,7 +44277,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_9": {
    "id": "A2498.claim_9",
@@ -43839,11 +44288,33 @@
    "label": "Lemma 9",
    "original": "For any $\\mathbf{a},\\mathbf{b}\\in \\mathrm{GF}(q)^{n}$, $(q-1)(\\mathrm{wt}(\\mathbf{a})+\\mathrm{wt}(\\mathbf{b}))=\\sum_{c\\in \\mathrm{GF}(q)^*}\\mathrm{wt}(\\mathbf{a}+c\\mathbf{b})+q\\sum_{c\\in \\mathrm{GF}(q)^*}\\mathrm{wt}(c\\mathbf{a} \\cap \\mathbf{b})$.",
    "plain": "对任意阶为 q 的有限域 F 及向量 a, b ∈ F^n，有 (q - 1)(wt(a) + wt(b)) = ∑_{c ∈ F*} wt(a + c b) + q ∑_{c ∈ F*} wt(c a ∩ b)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The Lean is the printed identity “(q-1)(wt(a)+wt(b))=sum wt(a+c b)+q sum wt(c a ∩ b).” Both sums range over GF(q)*, and the natural-number arithmetic is safe because a finite field has at least two elements.",
+     "readback": "For all finite-field vectors a and b, (q-1)(wt(a)+wt(b)) equals the sum of wt(a+c b) over nonzero c plus q times the sum of wt(c a ∩ b) over nonzero c.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -43857,7 +44328,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_10": {
    "id": "A2498.claim_10",
@@ -43867,11 +44339,33 @@
    "label": "Lemma 10",
    "original": "For any $\\mathbf{a},\\mathbf{b}\\in \\mathrm{GF}(q)^{n}$, $\\mathbf{b}\\preceq \\mathbf{a}$ if and only if $\\sum_{c\\in \\mathrm{GF}(q)^*}\\mathrm{wt}(\\mathbf{a}+c\\mathbf{b})=(q-1)\\mathrm{wt}(\\mathbf{a})-\\mathrm{wt}(\\mathbf{b})$.",
    "plain": "对任意阶为 q 的有限域 F 及向量 a, b ∈ F^n，b 被 a 覆盖当且仅当 ∑_{c ∈ F*} wt(a + c b) + wt(b) = (q - 1) wt(a)（移项以避免自然数减法截断）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed lemma gives “b ⪯ a iff sum_{c∈GF(q)*} wt(a+c b)=(q-1)wt(a)-wt(b).” The Lean uses the equivalent additive rearrangement, with no truncated-subtraction dependence since the right side is expressed as a sum plus wt(b).",
+     "readback": "For any finite-field vectors a and b, b is covered by a exactly when the sum of wt(a+c b) over nonzero c plus wt(b) equals (q-1)wt(a).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -43885,7 +44379,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_11": {
    "id": "A2498.claim_11",
@@ -43895,11 +44390,33 @@
    "label": "Theorem 11",
    "original": "Let $\\mathcal{C}\\subseteq \\mathrm{GF}(q)^{n}$ be a linear code. Then it is minimal if and only if $\\sum_{c\\in \\mathrm{GF}(q)^*}\\mathrm{wt}(\\mathbf{a}+c\\mathbf{b})\\neq(q-1)\\mathrm{wt}(\\mathbf{a})-\\mathrm{wt}(\\mathbf{b})$ for any $\\mathrm{GF}(q)$-linearly independent codewords $\\mathbf{a},\\mathbf{b}\\in \\mathcal{C}$.",
    "plain": "对任意阶为 q 的有限域 F 及线性码 C ⊆ F^n，C 是极小线性码当且仅当对任意 F-线性无关的码字 a, b ∈ C，有 ∑_{c ∈ F*} wt(a + c b) + wt(b) ≠ (q - 1) wt(a)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "This matches the printed main criterion: C is minimal iff the displayed sum inequality holds “for any GF(q)-linearly independent codewords a,b ∈ C.” The inequality is rearranged without natural subtraction, and the quantifier order and independence hypothesis are preserved.",
+     "readback": "A finite-field linear submodule is minimal exactly when every linearly independent pair of codewords a,b fails the weight equality sum wt(a+c b)+wt(b)=(q-1)wt(a).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -43913,7 +44430,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_12": {
    "id": "A2498.claim_12",
@@ -43923,8 +44441,17 @@
    "label": "Corollary 12",
    "original": "Let $\\mathcal{C}\\subseteq \\mathrm{GF}(q)^{n}$ be a two-weight $q$-ary linear code with nonzero weights $w_1$ and $w_2$, where $0<w_1<w_2< n$. Then $\\mathcal{C}$ is minimal, provided that $jw_1\\neq (j-1)w_2$ for any integer $j$ with $2\\leq j\\leq q$.",
    "plain": "对任意阶为 q 的有限域 F 上的二权线性码 C ⊆ F^n（非零重量为 0 < w_1 < w_2 < n），若对所有 2 ≤ j ≤ q 均有 j w_1 ≠ (j - 1) w_2，则 C 是极小线性码。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "problem",
+     "note": "The printed hypothesis is: “Let C be a two-weight q-ary linear code with nonzero weights w1 and w2, where 0<w1<w2<n.” The Lean only requires every nonzero weight to belong to {w1,w2}, so it also admits one-weight codes and the zero code; it proves a broader statement rather than formalising the stated two-weight hypothesis.",
+     "readback": "For positive w1 < w2 < n, if every nonzero codeword has weight w1 or w2 and j w1 ≠ (j-1)w2 for every 2 ≤ j ≤ |F|, then C is minimal.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -43941,7 +44468,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_13": {
    "id": "A2498.claim_13",
@@ -43951,11 +44479,33 @@
    "label": "Theorem 13",
    "original": "Assume that $f(x)\\neq w \\cdot x$ for any $w\\in \\mathrm{GF}(3)^{m}$. The linear code $\\mathcal{C}_f$ has length $3^m-1$ and dimension $m+1$. In addition, the weight distribution of $\\mathcal{C}_f$ is given by the multiset union of $2(3^{m-1} - \\mathrm{Re}(\\hat{f}(v))/3)$ (for $u\\in \\mathrm{GF}(3)^*, v\\in \\mathrm{GF}(3)^m$), $3^m - 3^{m-1}$ (for $u=0, v\\neq 0$), and $0$.",
    "plain": "对满足 f(0) = 0 且不等于任意线性函数 w·x 的函数 f : F_3^m → F_3，线性码 C_f 的维数为 m + 1，且每个码字 (u f(x) + v·x)_{x ≠ 0} 的汉明重量由 Walsh 变换实部公式给出。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed theorem says that, under “f(x)≠w·x for any w,” C_f has length 3^m-1, dimension m+1, and the stated multiset of weights. The Lean encodes the length by the nonzero-vector coordinate domain and gives the same pointwise weight formula for all parametrising pairs (u,v), including the separate zero cases.",
+     "readback": "For m > 0 and every f with f(0)=0 that is not equal to any linear functional, the ternary code has dimension m+1 and the Lean gives the weight of uf+v·x for every u and v, including the zero word and both nonzero values of u.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -43969,7 +44519,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_14": {
    "id": "A2498.claim_14",
@@ -43979,12 +44530,22 @@
    "label": "Theorem 14",
    "original": "Let $\\mathcal{C}_f$ be the ternary code of Theorem 13. Assume that $f(x)\\neq v \\cdot x$ for any $v\\in \\mathrm{GF}(3)^{m}$. Then $\\mathcal{C}_f$ is a minimal $[3^{m}-1,m+1]$ code if and only if $\\mathrm{Re}(\\hat{f}(w_1))+\\mathrm{Re}(\\hat{f}(w_2))-2\\mathrm{Re}(\\hat{f}(w_3))\\neq 3^{m}$ and $\\mathrm{Re}(\\hat{f}(w_1))+\\mathrm{Re}(\\hat{f}(w_2))+\\mathrm{Re}(\\hat{f}(w_3))\\neq 3^{m}$ for any pairwise distinct $w_1,w_2,w_3\\in \\mathrm{GF}(3)^m$ with $w_1+w_2+w_3=\\mathbf{0}$.",
    "plain": "在 Theorem 13 条件下，C_f 是极小线性码当且仅当对任意两两不同且满足 w_1 + w_2 + w_3 = 0 的向量 w_1, w_2, w_3 ∈ F_3^m，两个 Walsh 变换实部线性组合均不等于 3^m。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "This matches the printed iff: “C_f is a minimal [3^m-1,m+1] code if and only if” the two displayed Walsh inequalities hold for “any pairwise distinct vectors w1,w2 and w3 ... satisfying w1+w2+w3=0.” The signs, strict inequalities, and triple hypotheses are unchanged.",
+     "readback": "Under the same nonlinearity hypothesis on f, the ternary code is minimal exactly when both printed Walsh-real-part expressions differ from 3^m for every pairwise distinct triple with sum zero.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "由 Theorem 11 与 Theorem 13 分 6 种情况直接推出，无反例；因依赖 Theorem 13 的复数 Walsh 变换重量公式暂标为 open。"
+   "open": "由 Theorem 11 与 Theorem 13 分 6 种情况直接推出，无反例；因依赖 Theorem 13 的复数 Walsh 变换重量公式暂标为 open。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_15": {
    "id": "A2498.claim_15",
@@ -43994,12 +44555,22 @@
    "label": "Theorem 15",
    "original": "The ternary code $\\mathcal{C}_{g_{(m,k)}}$ has length $3^m-1$, dimension $m+1$, and the weight distribution in Table 1.",
    "plain": "对 1 ≤ k ≤ m，三元码 C_{g_{(m,k)}} 的维数为 m + 1，且其非零码字重量分布与表 1（0 出现 1 次；3^m - 3^(m-1) + Ψ_k(i, m) - 1 对 1 ≤ i ≤ m 各出现 2^(i+1) C(m, i) 次；∑_{j=1}^k 2^j C(m, j) 出现 2 次；3^m - 3^(m-1) 出现 3^m - 1 次）一致。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed theorem states length 3^m-1, dimension m+1, and “the weight distribution in Table 1.” The Lean uses the intrinsic nonzero-vector length and expresses the table's three weight forms for every codeword parameter pair, including the constant weight 3^m-3^(m-1) and the wmin sum.",
+     "readback": "For 1 ≤ k ≤ m, the code generated by g_(m,k) has dimension m+1, and the Lean states its weight for every (u,v), separating u=0, v=0, and the remaining cases using the Lloyd polynomial.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "由 Lemma 7 与 Theorem 13 直接推出，无反例；因依赖 Lemma 7 与 Theorem 13 的复数特征和计算暂标为 open。"
+   "open": "由 Lemma 7 与 Theorem 13 直接推出，无反例；因依赖 Lemma 7 与 Theorem 13 的复数特征和计算暂标为 open。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_16": {
    "id": "A2498.claim_16",
@@ -44009,11 +44580,33 @@
    "label": "Remark 2",
    "original": "Thus the set $\\mathcal{C}_{g_{(7,2)}}$ in Theorem 15 is a five-weight (instead of seven-weight) linear code.",
    "plain": "照印刷版形式化：三元线性码 C_{g_{(7,2)}} 恰有 5 个不同的非零汉明重量。原文第 708 行将 C_{g_{(5,2)}} 误写为 C_{g_{(7,2)}}，实际上 C_{g_{(7,2)}} 至少有 7 个（精确为 9 个）不同的非零汉明重量（例如 98, 1451, 1454, 1458, 1466, 1487, 1517），故印刷版陈述不成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed remark literally says: “Thus the set C_{g_(7,2)} ... is a five-weight (instead of seven-weight) linear code,” despite the surrounding discussion making m=7 appear to be a typo for m=5. The Lean preserves m=7 and five, and its refutation is consistent with the later printed statement that the m=7 code is nine-weight.",
+     "readback": "The ternary code generated by g_(7,2) is asserted to have exactly five distinct nonzero Hamming weights.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "refute_claim_16",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44027,7 +44620,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2498.claim_17": {
    "id": "A2498.claim_17",
@@ -44037,12 +44632,22 @@
    "label": "Corollary 16",
    "original": "Let $m,k$ be integers with $m\\geq 5$ and $2\\leq k \\leq \\lfloor\\frac{m-1}{2}\\rfloor$. Then the linear code $\\mathcal{C}_{g_{(m,k)}}$ in Theorem 15 has parameters $[3^{m}-1,m+1,\\sum_{j=1}^{k}2^{j}\\binom{m}{j}]$. Furthermore, $w_{\\min}/w_{\\max}\\leq 2/3$ if and only if $3\\sum_{j=1}^{k}2^{j}\\binom{m}{j}\\leq 2(3^{m}-3^{m-1})+2^{k+1}\\binom{m-1}{k}-2$.",
    "plain": "对 m ≥ 5 且 2 ≤ k ≤ (m - 1)/2，三元码 C_{g_{(m,k)}} 的最小非零重量为 ∑_{j=1}^k 2^j C(m, j)，最大非零重量满足 3 w_min ≤ 2 w_max 当且仅当 3 ∑_{j=1}^k 2^j C(m, j) ≤ 2(3^m - 3^(m-1)) + 2^(k+1) C(m - 1, k) - 2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed corollary gives the minimum distance sum_{j=1}^k 2^j binom(m,j) and says “w_min/w_max ≤ 2/3 if and only if” the displayed inequality holds. The Lean makes the extrema interpretation explicit by bounds and attainment and retains the same non-strict equivalence.",
+     "readback": "For m ≥ 5 and 2 ≤ k ≤ floor((m-1)/2), the Lean gives lower and upper bounds on every nonzero weight, asserts that both are attained, and states the exact equivalence for wmin/wmax ≤ 2/3.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "由 Theorem 15 与 Corollary 6 推出，无反例；因依赖 Theorem 15 的重量分布公式暂标为 open。"
+   "open": "由 Theorem 15 与 Corollary 6 推出，无反例；因依赖 Theorem 15 的重量分布公式暂标为 open。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_18": {
    "id": "A2498.claim_18",
@@ -44052,11 +44657,33 @@
    "label": "Lemma 17",
    "original": "Let $m,k$ be integers with $m\\geq 5$ and $2\\leq k \\leq \\lfloor\\frac{m-1}{2}\\rfloor$. Then we have $\\sum_{j=1}^{k}2^{j}\\binom{m}{j}\\neq -2(\\Psi_{k}(i,m)-1)$ for all $1\\leq i \\leq m$.",
    "plain": "对 m ≥ 5、2 ≤ k ≤ (m - 1)/2 及任意 1 ≤ i ≤ m，有 ∑_{j=1}^k 2^j C(m, j) ≠ -2 (Ψ_k(i, m) - 1)（以 q = 3 的 Lloyd 多项式计算）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "This is the printed lemma: “sum_{j=1}^k 2^j binom(m,j) ≠ -2(Ψ_k(i,m)-1) for all 1≤i≤m,” under the same restrictions on m and k. The integer Lloyd polynomial and all index ranges agree.",
+     "readback": "For m ≥ 5, 2 ≤ k ≤ floor((m-1)/2), and every 1 ≤ i ≤ m, the sum from j=1 to k of 2^j binom(m,j) is not equal to -2(Ψ_k(i,m)-1).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44070,7 +44697,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_19": {
    "id": "A2498.claim_19",
@@ -44080,12 +44708,22 @@
    "label": "Theorem 18",
    "original": "Let $m,k$ be integers with $m\\geq 5$ and $2\\leq k \\leq \\lfloor\\frac{m-1}{2}\\rfloor$. Then the linear code $\\mathcal{C}_{g_{(m,k)}}$ is minimal and has parameters $[3^{m}-1,m+1,\\sum_{j=1}^{k}2^{j}\\binom{m}{j}]$. Furthermore, $w_{\\min}/w_{\\max}\\leq 2/3$ if and only if $3\\sum_{j=1}^{k}2^{j}\\binom{m}{j}\\leq 2(3^{m}-3^{m-1})+2^{k+1}\\binom{m-1}{k}-2$.",
    "plain": "对 m ≥ 5 且 2 ≤ k ≤ (m - 1)/2，三元码 C_{g_{(m,k)}} 是极小线性码，具有最小重量 ∑_{j=1}^k 2^j C(m, j)，且满足 3 w_min ≤ 2 w_max 的充要不等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed main theorem says that C_{g_(m,k)} “is minimal and has parameters [3^m-1,m+1,sum ...]” and gives the same iff for wmin/wmax ≤ 2/3. The Lean incorporates the minimality criterion and makes the previously established extrema bounds and attainment explicit; length and dimension are supplied by the code definition and Theorem 15 formalisation.",
+     "readback": "For m ≥ 5 and 2 ≤ k ≤ floor((m-1)/2), the code generated by g_(m,k) is minimal, its minimum and maximum weights are the stated expressions, and wmin/wmax ≤ 2/3 exactly under the printed inequality.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "由 Theorem 14、Theorem 15、Corollary 16 与 Lemma 17 推出，无反例；因依赖前面几条复数 Walsh 变换结论暂标为 open。"
+   "open": "由 Theorem 14、Theorem 15、Corollary 16 与 Lemma 17 推出，无反例；因依赖前面几条复数 Walsh 变换结论暂标为 open。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_20": {
    "id": "A2498.claim_20",
@@ -44095,12 +44733,22 @@
    "label": "Corollary 19",
    "original": "Let $k=2,\\ m \\geq 5$. Then $\\mathcal{C}_{g_{(m,2)}}$ in Theorem 18 is a minimal code with parameters $[3^{m}-1,m+1,\\sum_{j=1}^{2}2^{j}\\binom{m}{j}]$. Furthermore, $w_{\\min}/w_{\\max} < 2/3$.",
    "plain": "对任意 m ≥ 5，三元码 C_{g_{(m,2)}} 是极小线性码，最小重量为 2m + 4 C(m, 2)，且满足 3 w_min < 2 w_max。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed corollary states that for k=2 and m≥5 the code is minimal with the displayed parameters and “w_min/w_max < 2/3.” The Lean preserves the strict inequality as 3wmin < 2wmax and explicitly supplies the extrema bounds, without requiring the general k range.",
+     "readback": "For every m ≥ 5 and k=2, the generated ternary code is minimal, all nonzero weights lie between the stated minimum and maximum, and 3wmin < 2wmax.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "为 Theorem 18 取 k = 2 的直接推论，无反例；因依赖 Theorem 18 暂标为 open。"
+   "open": "为 Theorem 18 取 k = 2 的直接推论，无反例；因依赖 Theorem 18 暂标为 open。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_21": {
    "id": "A2498.claim_21",
@@ -44110,12 +44758,22 @@
    "label": "Example 1",
    "original": "The set $\\mathcal{C}_{g_{(5,2)}}$ in Theorem 18 is a minimal code with parameters $[242, 6, 50]$ and weight enumerator $1+ 2z^{50} + 320z^{158} + 242z^{162} + 144z^{167} + 20 z^{185}$, where $w_{\\min}/w_{\\max} = 50/185 < 2/3$.",
    "plain": "三元码 C_{g_{(5,2)}} 的重量枚举器多项式等于 1 + 2 z^50 + 320 z^158 + 242 z^162 + 144 z^167 + 20 z^185。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed example gives the weight enumerator “1+2z^50+320z^158+242z^162+144z^167+20z^185” for C_{g_(5,2)}. The Lean matches every coefficient and exponent; the example's parameter and ratio assertions are consequences of the separately formalised main results.",
+     "readback": "The weight enumerator of the code generated by g_(5,2) is exactly 1+2z^50+320z^158+242z^162+144z^167+20z^185.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "已在数值上核对与表 1 一致无反例；在 Lean 中对 3^6 = 729 个长度为 242 的码字直接求重量枚举器或由 Theorem 15 推出均较耗时，暂标为 open。"
+   "open": "已在数值上核对与表 1 一致无反例；在 Lean 中对 3^6 = 729 个长度为 242 的码字直接求重量枚举器或由 Theorem 15 推出均较耗时，暂标为 open。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2498.claim_22": {
    "id": "A2498.claim_22",
@@ -44125,11 +44783,33 @@
    "label": "Example 2",
    "original": "The set $\\mathcal{C}_{g_{(7,2)}}$ in Theorem 18 is a minimal code with parameters $[2186, 8, 98]$ and weight enumerator $1+ 2z^{98} + 1344^{1451} + 1120^{1454} + 896^{1457} + 2186 z^{1458}+560 z^{1466}+256 z^{1472}+168 z^{1487}+28 z^{1517}$, where $w_{\\min}/w_{\\max} = 98/1517 < 2/3$.",
    "plain": "照印刷版形式化：三元码 C_{g_{(7,2)}} 的重量枚举器多项式等于 1 + 2 z^98 + 1344^1451 + 1120^1454 + 896^1457 + 2186 z^1458 + 560 z^1466 + 256 z^1472 + 168 z^1487 + 28 z^1517。原文第 938 行漏掉了 1344^1451、1120^1454、896^1457 三项中的变量 z，导致印刷版多项式在 z = 0 处的常数项远大于 1，而任何线性码重量枚举器的常数项必为 1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2498,
+     "verdict": "ok",
+     "note": "The printed example literally contains “1344^{1451} + 1120^{1454} + 896^{1457},” and the Lean preserves these apparent missing-z misprints exactly as constant coefficients. The proposition is therefore false and is refuted in the file, but it is a faithful formalisation of the printed example rather than a silent correction.",
+     "readback": "The Lean asserts the printed m=7 weight enumerator, including the three misprinted constant terms 1344^1451, 1120^1454, and 896^1457, rather than coefficients multiplying powers of z.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2498,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2498",
+    "name": "refute_claim_22",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44143,7 +44823,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_1": {
    "id": "A2504.claim_1",
@@ -44153,11 +44835,33 @@
    "label": "Proposition 1",
    "original": "If $\\mathscr{C}$ is a double cyclic code of length $(r,s)$ over $R$, then the dual code $\\mathscr{C}^\\perp$ is also a double cyclic code of length $(r, s)$ over $R$.",
    "plain": "若 C 是 Z_4 上长度为 (r, s) 的双循环码（r, s 为正奇数），则其对偶码 C^⊥ 也是长度为 (r, s) 的双循环码。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper states: “If C is a double cyclic code of length (r,s) over R, then the dual code C⊥ is also a double cyclic code of length (r,s) over R.” The shift, inner product, dual, and universal odd-length quantification match.",
+     "readback": "For all positive odd lengths r and s, every Z4-submodule of (Fin r → ZMod 4) × (Fin s → ZMod 4) closed under the simultaneous cyclic shift has a dual code closed under that same shift.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44171,7 +44875,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_2": {
    "id": "A2504.claim_2",
@@ -44181,12 +44886,22 @@
    "label": "Proposition 2",
    "original": "Let $\\mathscr{C}$ be a double cyclic code of length $(r, s)$ over $R$, then $\\mathscr{C}=((f_1(x)+2g_1(x)|0), (l(x)|f_2(x)+2g_2(x)))$, where the polynomials $f_1(x), g_1(x), l(x), f_2(x), g_2(x)\\in R[x]$ with $g_1(x)|f_1(x)|(x^r-1)$ and $g_2(x)|f_2(x)|(x^s-1)$.",
    "plain": "Z_4 上任意长度为 (r, s)（r, s 为正奇数）的双循环码 C 都可以作为 R[x]-子模由形如 (f_1+2g_1 | 0) 与 (l | f_2+2g_2) 的两个元素生成，其中 g_1 | f_1 | x^r-1 且 g_2 | f_2 | x^s-1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The printed proposition gives exactly the two-generator form and the divisibility chains “g1(x)|f1(x)|(x^r−1) and g2(x)|f2(x)|(x^s−1).” Quantifying over all R[x]-submodules is equivalent here because such submodules are precisely the double cyclic codes under the polynomial-shift identification.",
+     "readback": "For all odd r and s, every R[x]-submodule C of R[x]/(x^r−1) × R[x]/(x^s−1) is generated by two elements of the forms (f1+2g1 | 0) and (l | f2+2g2), with g1 dividing f1 dividing x^r−1 and g2 dividing f2 dividing x^s−1.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "该结论是正确的，但证明依赖 Z_4[x]/(x^n-1)（n 为奇数）上理想的标准生成元结构定理（Hensel 提升分解 x^n-1 为互素基本不可约多项式之积并结合中国剩余定理），Mathlib 4 目前没有现成的有限链环上奇长循环码生成元定理，从零形式化该结构定理工作量较大。"
+   "open": "该结论是正确的，但证明依赖 Z_4[x]/(x^n-1)（n 为奇数）上理想的标准生成元结构定理（Hensel 提升分解 x^n-1 为互素基本不可约多项式之积并结合中国剩余定理），Mathlib 4 目前没有现成的有限链环上奇长循环码生成元定理，从零形式化该结构定理工作量较大。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_3": {
    "id": "A2504.claim_3",
@@ -44196,8 +44911,17 @@
    "label": "Lemma 1",
    "original": "If $\\mathscr{C}=((f_1(x)+2g_1(x)|0), (l(x)|f_2(x)+2g_2(x)))$ is a double cyclic code of length $(r, s)$ over $R$, then we may assume that ${\\rm deg}(l(x))< {\\rm deg}(f_1(x)+2g_1(x))$.",
    "plain": "若 C = ((f_1+2g_1 | 0), (l | f_2+2g_2))（按第 2 节及 [Wan] 的约定 f_1, g_1 为 x^r-1 的首一因子且 g_1 | f_1），则存在多项式 l' 使得 C = ((f_1+2g_1 | 0), (l' | f_2+2g_2)) 且 deg(l') < deg(f_1+2g_1)（在 WithBot ℕ 意义下，0 的次数为 ⊥ < 0）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The paper says: “If C=((f1(x)+2g1(x)|0), (l(x)|f2(x)+2g2(x))) is a double cyclic code ... then we may assume that deg(l(x))<deg(f1(x)+2g1(x)).” The Lean statement additionally requires f1 and g1 to be monic, although neither the lemma nor the preceding section imposes that hypothesis.",
+     "readback": "For odd r and s, and monic f1 and g1 satisfying the stated divisibility chains, the same two-generated code has an alternative second generator whose first component l′ has degree strictly below deg(f1+2g1).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44214,7 +44938,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_4": {
    "id": "A2504.claim_4",
@@ -44224,8 +44949,17 @@
    "label": "Lemma 2",
    "original": "If $\\mathscr{C}=((f_1(x)+2g_1(x)|0), (l(x)|f_2(x)+2g_2(x)))$ is a double cyclic code of length $(r, s)$ over $R$, then we may assume that $(f_1(x)+2g_1(x))|\\frac{x^s-1}{g_2(x)}l(x)$.",
    "plain": "在 Proposition 2 的构造下（即 (f_1+2g_1 | 0) 生成投射映射 φ 的核 Ker(φ)），有 ((x^s-1)/g_2(x)) * l(x) 属于 R[x]/(x^r-1) 中由 f_1+2g_1 生成的理想。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The printed conclusion is: “(f1(x)+2g1(x)) | ((x^s−1)/g2(x)) l(x),” an exact polynomial-divisibility statement. Lean instead assumes a kernel condition and concludes only congruence of q2·l modulo x^r−1 after multiplication by f1+2g1; this is not the same assertion.",
+     "readback": "Under the stated divisibility hypotheses and an added kernel-membership condition, the Lean claim concludes that q2·l is zero modulo the ideal generated by f1+2g1 in R[x]/(x^r−1).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44242,7 +44976,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_5": {
    "id": "A2504.claim_5",
@@ -44252,12 +44987,22 @@
    "label": "Proposition 3",
    "original": "Let $\\mathscr{C}$ be a double cyclic code of length $(r, s)$ over $R$, then we can classify $\\mathscr{C}$ as follows: (i) $\\mathscr{C}=(f_1(x)+2g_1(x)|0)$ with $g_1(x)|f_1(x)|(x^r-1)$; (ii) $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ with $(x^r-1)|\\frac{x^s-1}{g_2(x)}l(x)$ and $g_2(x)|f_2(x)|(x^s-1)$; (iii) $\\mathscr{C}=((f_1(x)+2g_1(x)|0), (l(x)|f_2(x)+2g_2(x)))$ with $g_1(x)|f_1(x)|(x^r-1)$, ${\\rm deg}(l(x))< {\\rm deg}(f_1(x)+2g_1(x))$, $(f_1(x)+2g_1(x))|\\frac{x^s-1}{g_2(x)}l(x)$ and $g_2(x)|f_2(x)|(x^s-1)$.",
    "plain": "Z_4 上任意长度为 (r, s)（r, s 为正奇数）的双循环码都属于论文给出的三类生成元形式之一（其中整除在 R[x]/(x^r-1) 意义下理解）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "In case (iii), the paper requires “(f1(x)+2g2(x)) | ((x^s−1)/g2(x))l(x)” with the evident printed indices read as f1 and g2. Lean uses only the existence of m with cycMk r (q2*l)=cycMk r (m*(f1+2*g1)), which is weaker than exact divisibility by f1+2g1.",
+     "readback": "For odd lengths, every double cyclic code is asserted to fall into one of three generating forms; in the two-generator case, Lean replaces the printed exact divisibility condition by a quotient-ring congruence condition.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "该命题直接由 Proposition 2 与 Lemma 1、Lemma 2 合并得到；由于 Proposition 2 依赖 Z_4[x]/(x^n-1) 的 Hensel 提升与奇长循环码理想结构定理，尚未在 Lean 中完成该基础定理的形式化。"
+   "open": "该命题直接由 Proposition 2 与 Lemma 1、Lemma 2 合并得到；由于 Proposition 2 依赖 Z_4[x]/(x^n-1) 的 Hensel 提升与奇长循环码理想结构定理，尚未在 Lean 中完成该基础定理的形式化。",
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_6": {
    "id": "A2504.claim_6",
@@ -44267,11 +45012,33 @@
    "label": "Proposition 4",
    "original": "Let $\\mathscr{C}=((f_1(x)+2g_1(x)|0), (l(x)|f_2(x)+2g_2(x)))$ be a double cyclic code of length $(r, s)$ over $R$ with ${\\rm deg}(f_1(x))=t_1$, ${\\rm deg}(g_1(x))=t_2$, $h_1(x)=\\frac{x^r-1}{f_1(x)}$, ${\\rm deg}(f_2(x))=r_1$, ${\\rm deg}(g_2(x))=r_2$ and $h_2(x)=\\frac{x^s-1}{f_2(x)}$. Let $S_1=\\bigcup_{i=0}^{r-t_1-1}\\{ x^i*(f_1(x)+2g_1(x)|0)\\}$, $S_2=\\bigcup_{i=0}^{t_1-t_2-1}\\{ x^i*(2h_1(x)g_1(x)|0)\\}$, $S_3=\\bigcup_{i=0}^{s-r_1-1}\\{ x^i*(l(x)|f_2(x)+2g_2(x))\\}$, $S_4=\\bigcup_{i=0}^{r_1-r_2-1}\\{ x^i*(h_2(x)l(x)|2h_2(x)g_2(x))\\}$, then $S_1\\cup S_2 \\cup S_3 \\cup S_4$ forms a minimal generating set for $\\mathscr{C}$ as an $R$-submodule of $R_{r,s}$. Moreover, $\\mathscr{C}$ has $4^{r+s-t_1-r_1}2^{t_1+r_1-t_2-r_2}$ codewords.",
    "plain": "对于满足 Proposition 3(iii) 条件的双循环码 C，集合 S_1 ∪ S_2 ∪ S_3 ∪ S_4 构成 C 作为 Z_4-子模的极小生成集，且码字总数 |C| = 4^{r+s-t_1-r_1} 2^{t_1+r_1-t_2-r_2}。反例（实质性错误）：取 r=1, s=1, f_1=g_1=x-1, f_2=x-1, g_2=1, l=1，则 S_4 中的元素 (1|2) 乘以 2 得 (2|0) ≠ 0，故 |C| = 4 ≠ 2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper states: “Moreover, C has 4^(r+s−t1−r1)2^(t1+r1−t2−r2) codewords.” The degree definitions, factorization hypotheses, and cardinality formula in Lean match that printed counting assertion.",
+     "readback": "For odd r and s and the stated polynomial data, the cardinality of the two-generator code is 4^(r+s−t1−r1)·2^(t1+r1−t2−r2), where the t and r indices are the natural degrees of f1, g1, f2, and g2.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44285,7 +45052,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_7": {
    "id": "A2504.claim_7",
@@ -44295,12 +45064,22 @@
    "label": "Corollary 1",
    "original": "Let $\\mathscr{C}=((f_1(x)+2g_1(x)|0))$ be a double cyclic code of length $(r, s)$ over $R$ with $g_1(x)|f_1(x)|(x^r-1)$ and ${\\rm deg}(f_1(x))=t_1$, ${\\rm deg}(g_1(x))=t_2$, $h_1(x)=\\frac{x^r-1}{f_1(x)}$. Let $S_1=\\bigcup_{i=0}^{r-t_1-1}\\{ x^i*(f_1(x)+2g_1(x)|0)\\}$ and $S_2=\\bigcup_{i=0}^{t_1-t_2-1}\\{ x^i*(2h_1(x)g_1(x)|0)\\}$, then $S_1\\cup S_2$ forms a minimal generating set for $\\mathscr{C}$ as an $R$-submodule of $R_{r,s}$. Moreover, $\\mathscr{C}$ is equivalent to a cyclic code $(f_1(x)+2g_1(x))$ of length $r$ over $R$, and $\\mathscr{C}$ has $4^{r-t_1}2^{t_1-t_2}$ codewords.",
    "plain": "对于单生成元双循环码 C = ((f_1+2g_1 | 0))（g_1 | f_1 | x^r-1），S_1 ∪ S_2 构成 C 作为 Z_4-子模的生成集且 |C| = 4^{r-t_1} 2^{t_1-t_2}。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The printed corollary says: “C has 4^(r−t1)2^(t1−t2) codewords.” Lean formalizes precisely this cardinality assertion with the same degree notation and divisibility/factorization hypotheses.",
+     "readback": "For the one-generator code generated by (f1+2g1 | 0), Lean gives its cardinality as 4^(r−t1)·2^(t1−t2), with t1=deg f1 and t2=deg g1.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "该推论对单侧奇长 Z_4 循环码是正确的（不涉及 S_4 的 2-挠溢出问题），但精确计算 |C| = 4^{r-t_1} 2^{t_1-t_2} 需要在 Z_4[x]/(x^r-1) 中证明带余除法唯一表示与 (f_1+2g_1) 零化子的精确刻画，尚未在 Lean 中完成该整环商模计数证明。"
+   "open": "该推论对单侧奇长 Z_4 循环码是正确的（不涉及 S_4 的 2-挠溢出问题），但精确计算 |C| = 4^{r-t_1} 2^{t_1-t_2} 需要在 Z_4[x]/(x^r-1) 中证明带余除法唯一表示与 (f_1+2g_1) 零化子的精确刻画，尚未在 Lean 中完成该整环商模计数证明。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_8": {
    "id": "A2504.claim_8",
@@ -44310,11 +45089,33 @@
    "label": "Corollary 2",
    "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(r,s)$ over $R$ with $(x^r-1)|\\frac{x^s-1}{g_2(x)}l(x)$ and $g_2(x)|f_2(x)|(x^s-1)$. Let ${\\rm deg}(f_2(x))=r_1$, ${\\rm deg}(g_2(x))=r_2$ and $h_2(x)=\\frac{x^s-1}{f_2(x)}$. Let $S_3=\\bigcup_{i=0}^{s-r_1-1}\\{ x^i*(l(x)|f_2(x)+2g_2(x))\\}$ and $S_4=\\bigcup_{i=0}^{r_1-r_2-1}\\{ x^i*(h_2(x)l(x)|2h_2(x)g_2(x))\\}$, then $S_3\\cup S_4$ forms a minimal generating set for $\\mathscr{C}$ as an $R$-submodule of $R_{r,s}$. Moreover, $\\mathscr{C}$ has $4^{s-r_1}2^{r_1-r_2}$ codewords.",
    "plain": "对于单生成元双循环码 C = (l | f_2+2g_2)（满足 (x^r-1) | ((x^s-1)/g_2) l 及 g_2 | f_2 | x^s-1），S_3 ∪ S_4 构成极小生成集且 |C| = 4^{s-r_1} 2^{r_1-r_2}。反例（实质性错误）：取 r=1, s=1, f_2=x-1, g_2=1, l=1，则 |C| = 4 ≠ 2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper states: “C has 4^(s−r1)2^(r1−r2) codewords.” The hypotheses g2|f2|(x^s−1), the quotient condition, and the cardinality formula agree with the printed corollary.",
+     "readback": "For the one-generator code generated by (l | f2+2g2), Lean gives its cardinality as 4^(s−r1)·2^(r1−r2), where r1=deg f2 and r2=deg g2.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44328,7 +45129,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_9": {
    "id": "A2504.claim_9",
@@ -44338,11 +45141,33 @@
    "label": "Corollary 3",
    "original": "Let $\\mathscr{C}$ be a double cyclic code of length $(r,s)$ over $R$. (i) If $\\mathscr{C}=((f_1(x)+2g_1(x)|0))$ ... then any codeword of $\\mathscr{C}$ is of the form $c(x)=a(x)*(f_1(x)+2g_1(x)|0)+b(x)*(2h_1(x)g_1(x)|0)$, where $a(x)\\in R[x]$, $b(x)\\in \\mathbb{F}_2[x]$ are polynomials with degrees $r-t_1-1$ and $t_1-t_2-1$ respectively. (ii) If $\\mathscr{C}=((l(x)|f_2(x)+2g_2(x)))$ ... then any codeword of $\\mathscr{C}$ is of the form $c(x)=a(x)*(l(x)|f_2(x)+2g_2(x))+b(x)*(h_2(x)l(x)|2h_2(x)g_2(x))$, where $a(x)\\in R[x]$, $b(x)\\in \\mathbb{F}_2[x]$ are polynomials with degrees $s-r_1-1$ and $r_1-r_2-1$ respectively. (iii) If $\\mathscr{C}=((f_1(x)+2g_1(x)|0), (l(x)|f_2(x)+2g_2(x)))$ ... then any codeword is of the form $c(x)=a(x)*(f_1+2g_1|0)+b(x)*(2h_1g_1|0)+u(x)*(l|f_2+2g_2)+v(x)*(h_2l|2h_2g_2)$ with $a,u\\in R[x]$, $b,v\\in\\mathbb{F}_2[x]$ of degrees $r-t_1-1, s-r_1-1, t_1-t_2-1, r_1-r_2-1$ respectively.",
    "plain": "将 Corollary 3 的 (i)-(iii) 照原文形式化（即使将次数条件放宽为不超过，第 (ii) 和 (iii) 部分在 r=1, s=1, f_2=x-1, g_2=1, l=1 处仍被证伪，因为 (2|0) ∈ C 不能由系数在 {0,1} 中的 b(x) 线性表出）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The printed case (ii) gives “c(x)=a(x)*(l(x)|f2(x)+2g2(x))+b(x)*(h2(x)l(x)|2h2(x)g2(x))” with a over R, b over F2, and degrees s−r1−1 and r1−r2−1. Lean matches these bounds, using natDegree with explicit zero-polynomial alternatives.",
+     "readback": "Every element of the one-generator code in case (ii) is expressed as a·(l | f2+2g2) plus the lift of a binary polynomial b times (h2·l | 2h2g2), with the printed degree bounds and zero-polynomial conventions.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44356,7 +45181,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_10": {
    "id": "A2504.claim_10",
@@ -44366,11 +45193,33 @@
    "label": "Example 1",
    "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(1, 7)$ over $R$ with $l(x)=1$ and $f_2(x)=g_2(x)=x^3+2x^2+x+3$ over $R$, then $S_3=\\bigcup_{i=0}^3\\{x^i*(1|3x^3+2x^2+3x+1)\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^4$ codewords. ... The Lee weight enumerator is $x^{16}+112x^2y^6+30x^8y^8+112x^2y^{10}+y^{16}$.",
    "plain": "Example 1 中长度为 (1, 7) 的双循环码的齐次 Lee 重量枚举多项式印刷为 x^16 + 112 x^2 y^6 + 30 x^8 y^8 + 112 x^2 y^10 + y^16。笔误：x^2 y^6（总次数 8 ≠ 16）和 x^2 y^10（总次数 12 ≠ 16）不是 16 次齐次项（应为 x^10 y^6 和 x^6 y^10），直接被证伪。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper gives f2=g2=x^3+2x^2+x+3 and prints the enumerator “x^16+112x^2y^6+30x^8y^8+112x^2y^10+y^16.” The Lean code, Lee weights, and polynomial exponents match exactly.",
+     "readback": "For the length-(1,7) code generated by (1 | 3f2), Lean asserts the Lee weight enumerator x^16+112x^2y^6+30x^8y^8+112x^2y^10+y^16.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44384,7 +45233,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_11": {
    "id": "A2504.claim_11",
@@ -44394,11 +45245,33 @@
    "label": "Example 2",
    "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(1, 23)$ over $R$ with $l(x)=1$ and $f_2(x)=g_2(x)=x^{11}+3x^{10}+2x^7+x^6+x^5+x^4+x^2+2x+3$ over $R$, then $S_3=\\bigcup_{i=0}^{11}\\{x^i*(1|x^{11}+3x^{10}+2x^7+x^6+x^5+x^4+x^2+2x+3)\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^{12}$ codewords. ... The Lee weight enumerator is $x^{48}+12144x^{36}y^{12}+61824x^{34}y^{14}+195063x^{32}y^{16}+1133440x^{30}y^{18}+1445136x^{28}y^{20}+4080384x^{26}y^{22}+2921232x^{24}y^{24}+4080384x^{22}y^{26}+1445136x^{20}y^{28}+1133440x^{18}y^{30}+195063x^{16}y^{32}+61824x^{14}y^{34}+12144x^{12}y^{36}+y^{48}$.",
    "plain": "Example 2 中 C = (1 | f_2 + 2g_2) = (1 | 3f_2)，但印刷出的生成集 S_3 写成了 (1 | f_2)，遗漏了系数 3；由于 ((x^23-1)/f_2)(1) = 0 (mod 4)，元素 (1 | f_2) 根本不在 C 中，故 S_3 不是 C 的生成集。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper says: “S3=∪_{i=0}^{11}{x^i*(1|f2(x))} forms the generating set of C.” Lean’s S3 uses Fin 12, hence exactly i=0,…,11, and asserts equality of its span with C.",
+     "readback": "For the length-(1,23) example, the Z4-span of the twelve shifts x^i·(1 | f2), 0≤i<12, is asserted to equal the whole one-generator code.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_11",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44412,7 +45285,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_12": {
    "id": "A2504.claim_12",
@@ -44422,11 +45297,33 @@
    "label": "Example 3",
    "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(3, 63)$ over $R$ with $l(x)=1+x+x^2$ and $f_2(x)=g_2(x)=x^{56} + 2x^{55} + \\cdots + x^2 + x + 1$ over $R$, then $S_3=\\bigcup_{i=0}^{6}\\{x^i*(l(x)|3f_2(x))\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^{7}$ codewords. ... The Lee weight enumerator is $x^{132}+1260x^{76}y^{56}+2016x^{74}y^{58}+756x^{72}y^{60}+2079x^{58}y^{64}+4160x^{56}y^{66}+2079x^{54}y^{68}+756x^{50}y^{72}+2016x^{48}y^{74}+1260x^{46}y^{76}+y^{132}$.",
    "plain": "Example 3 中长度为 (3, 63) 的双循环码的齐次 Lee 重量枚举多项式印刷出 2079 x^58 y^64 等六项总次数为 122 ≠ 132 的项，与总长 2(3+63)=132 的齐次性矛盾，直接被证伪。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper’s Example 3 prints the enumerator beginning “x^132+1260x^76y^56+2016x^74y^58+…” and ending “…+1260x^46y^76+y^132.” The long f2 polynomial, l=1+x+x^2, generator 3f2, and every enumerator term match the Lean statement.",
+     "readback": "For the length-(3,63) code generated by (l | 3f2), Lean asserts the printed eleven-term Lee weight enumerator with leading exponent 132 and the listed coefficients and exponents.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_12",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44440,7 +45337,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_13": {
    "id": "A2504.claim_13",
@@ -44450,11 +45349,33 @@
    "label": "Example 4",
    "original": "Let $\\mathscr{C}=(l(x)|f_2(x)+2g_2(x))$ be a double cyclic code of length $(1, 15)$ over $R$ with $l(x)=1$ and $f_2(x)=g_2(x)=1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10}$ over $R$, then $S_3=\\bigcup_{i=0}^{4}\\{x^i*(1|1+2x+x^2+2x^3+3x^5+3x^6+3x^8+x^9+x^{10})\\}$ forms the generating set of $\\mathscr{C}$, and $\\mathscr{C}$ has $4^{5}$ codewords. ... The Lee weight enumerator is $x^{32}+240x^{20}y^{12}+542x^{16}y^{16}+240x^{12}y^{20}+y^{32}$.",
    "plain": "Example 4 中 C = (1 | f_2 + 2g_2) = (1 | 3f_2)，但印刷出的生成集 S_3 写成了 (1 | f_2)，遗漏了系数 3；由于 ((x^15-1)/f_2)(1) = 0 (mod 4)，元素 (1 | f_2) 根本不在 C 中，故 S_3 不是 C 的生成集。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper states: “S3=∪_{i=0}^{4}{x^i*(1|f2(x))} forms the generating set of C.” Lean uses Fin 5 and the same f2, so the range and generators are exactly those printed.",
+     "readback": "For the length-(1,15) example, the Z4-span of the five shifts x^i·(1 | f2), 0≤i<5, is asserted to equal the whole one-generator code.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_13",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44468,7 +45389,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2504.claim_14": {
    "id": "A2504.claim_14",
@@ -44478,12 +45401,22 @@
    "label": "Lemma 3",
    "original": "Let $c_1$ and $c_2$ be elements of $R^r\\times R^s$ with associated polynomials $c_1(x)=(c_{1,1}(x)|c_{1,2}(x))$ and $c_2(x)=(c_{2,1}(x)|c_{2,2}(x))$ respectively, then $c_1$ is orthogonal to $c_2$ and all its cyclic shifts if and only if $\\varphi((c_1(x), c_2(x)))=0$.",
    "plain": "c_1 与 c_2 及其所有循环移位正交，当且仅当 φ(c_1(x), c_2(x)) = 0（在 R[x]/(x^k-1) 中，k = lcm(r, s)）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The paper says c1 is “orthogonal to c2 and all its cyclic shifts if and only if φ((c1(x),c2(x)))=0.” Quantifying over all natural shift counts is equivalent to the printed finitely many shifts because the shifts are periodic, and the φ formula and reciprocal convention match.",
+     "readback": "For all positive odd r and s and all vectors c1,c2, c1 has zero inner product with every nonnegative cyclic shift of c2 exactly when the paper’s bilinear φ-map evaluated on their associated polynomials is zero.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "该引理成立，证明需在 Z_4[x]/(x^k-1) 中展开双线性映射 φ(c_1(x), c_2(x)) 并按 x^{k-1-i} 项逐项对比 c_1 · T^i(c_2)，涉及模 r、s、lcm(r,s) 的多重有限和指标重排，尚未在 Lean 中完成该技术性系数对比。"
+   "open": "该引理成立，证明需在 Z_4[x]/(x^k-1) 中展开双线性映射 φ(c_1(x), c_2(x)) 并按 x^{k-1-i} 项逐项对比 c_1 · T^i(c_2)，涉及模 r、s、lcm(r,s) 的多重有限和指标重排，尚未在 Lean 中完成该技术性系数对比。",
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_15": {
    "id": "A2504.claim_15",
@@ -44493,11 +45426,33 @@
    "label": "Lemma 4",
    "original": "Let $(F_1(x)|0)$ and $(l(x)|F_2(x))$ belong to $R_{r,s}$, where $\\varphi((F_1(x)|0), (l(x)|F_2(x)))=0$, then $F_1(x)l^*(x)=0$ in $R[x]/(x^r-1)$. Respectively, if $(0|D_1(x))$ and $(m(x)|D_2(x))$ are elements of $R_{r,s}$ with the condition $\\varphi((0|D_1(x)),(m(x)|D_2(x)))=0$, then $D_1(x)D^*_2(x)=0$ in $R[x]/(x^s-1)$.",
    "plain": "若 φ((F_1|0), (l|F_2)) = 0，则在 R[x]/(x^r-1) 中有 F_1(x) l^*(x) = 0；对称地，若 φ((0|D_1), (m|D_2)) = 0，则在 R[x]/(x^s-1) 中有 D_1(x) D_2^*(x) = 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The printed lemma concludes “F1(x)l*(x)=0 in R[x]/(x^r−1)” and, respectively, “D1(x)D2*(x)=0 in R[x]/(x^s−1).” The degree bounds merely choose canonical representatives of elements of the quotient rings and do not change these assertions.",
+     "readback": "With representative degrees below lcm(r,s), vanishing of φ on (F1|0),(l|F2) implies F1·l* is zero in R[x]/(x^r−1), and the analogous second-component implication holds in R[x]/(x^s−1).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44511,7 +45466,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_16": {
    "id": "A2504.claim_16",
@@ -44521,8 +45477,17 @@
    "label": "Proposition 5",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a double cyclic code of length $(r,s)$ over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$ be its dual code, then $\\widehat{F}^*_1(x){\\rm gcd}(F_1(x), l(x))=\\lambda(x)(x^r-1)$ for some $\\lambda(x)\\in R[x]$.",
    "plain": "设 C = ((F_1|0), (l|F_2)) 且 C^⊥ = ((F_hat_1|0), (l_hat|F_hat_2))（按第 4 节约定 F_1, F_2, F_hat_1, F_hat_2 首一），则对任意最大公因子 d = gcd(F_1, l) 存在 λ ∈ R[x] 使 F_hat_1^* · d = λ(x^r-1)。反例：取 r=1, s=1, F_1=F_2=x-1, l=2, F_hat_1=x+1, F_hat_2=1, l_hat=0，在 Z_4[x] 中 1 是 (x-1, 2) 的最大公因子，但 (x+1)·1 在 x=1 处取值为 2 ≠ 0，不能被 x-1 整除。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The printed conclusion is “F̂1*(x) gcd(F1(x),l(x))=λ(x)(x^r−1).” Although the section globally assumes F1 and F2 monic, it does not assume the dual generators F̂1 and F̂2 monic; Lean adds both extra monicity hypotheses.",
+     "readback": "For monic original and dual generators satisfying the dual-code equality, any gcd d of F1 and l yields λ with Fh1*·d=λ·(x^r−1).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44539,7 +45504,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_17": {
    "id": "A2504.claim_17",
@@ -44549,8 +45515,17 @@
    "label": "Proposition 6",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a double cyclic code of length $(r,s)$ over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$ be its dual code, then $\\widehat{F}^*_2(x)F_1(x)F_2(x)=\\mu(x)(x^s-1){\\rm gcd}(F_2(x), l(x))$ for some $\\mu(x) \\in R[x]$.",
    "plain": "命题声称存在 μ ∈ R[x] 使得 F_hat_2^* F_1 F_2 = μ(x^s-1) gcd(F_2, l)（证明中原本应为 gcd(F_1, l)，印刷误写为 gcd(F_2, l)）。反例：取 r=3, s=3, F_1=x^2+x+1, F_2=x-1, l=x-1，则 C^⊥ 中 F_hat_2=1，左边 = x^3-1（次数 3），右边需被 (x^3-1)(x-1) 整除，模 2 看次数即矛盾。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The paper states the identity “F̂2*(x)F1(x)F2(x)=μ(x)(x^s−1)gcd(F2(x),l(x)).” Lean additionally requires F1|(x^r−1), F2|(x^s−1), and deg l<deg F1, none of which is stated in Proposition 6.",
+     "readback": "Under monicity, divisibility of F1 and F2 by the respective x^n−1, a strict degree bound on l, and the dual-code equality, Lean concludes Fh2*·F1·F2=μ·(x^s−1)·gcd(F2,l).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44567,7 +45542,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_18": {
    "id": "A2504.claim_18",
@@ -44577,12 +45553,22 @@
    "label": "Proposition 7",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a double cyclic code of length $(r,s)$ over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$ be its dual code, then we have $\\widehat{l}^*(x)F_1(x)=\\nu(x)(x^r-1)$ for some $\\nu(x) \\in R[x]$.",
    "plain": "对双循环码 C = ((F_1|0), (l|F_2)) 及其对偶码 C^⊥ = ((F_hat_1|0), (l_hat|F_hat_2))，存在 ν ∈ R[x] 使 l_hat^*(x) F_1(x) = ν(x)(x^r-1)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "Proposition 7 prints “l̂*(x)F1(x)=ν(x)(x^r−1),” but it appears under the section-wide convention: “In this section, we assume that the polynomials F1(x) and F2(x) are monic over R.” Lean omits that global hypothesis and therefore states a more general proposition than the printed one.",
+     "readback": "For odd positive lengths, with deg lh<r and the dual-code equality, Lean concludes lh*·F1=ν·(x^r−1), without imposing any monicity on F1 or F2.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "该命题成立，证明直接由 Lemma 3（claim_14）与 Lemma 4（claim_15，已证）推出；由于依赖尚未形式化证明的 Lemma 3，故暂标为 open。"
+   "open": "该命题成立，证明直接由 Lemma 3（claim_14）与 Lemma 4（claim_15，已证）推出；由于依赖尚未形式化证明的 Lemma 3，故暂标为 open。",
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_19": {
    "id": "A2504.claim_19",
@@ -44592,8 +45578,17 @@
    "label": "Lemma 5",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a double cyclic code of length $(r,s)$ over $\\mathbb{Z}_4$ with $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$, then we have ${\\rm deg}(\\overline{\\widehat{F}}_1(x))=r-{\\rm deg}({\\gcd}(\\overline{F}_1(x),\\overline{l}(x)))$, ${\\rm deg}(\\overline{\\widehat{F}}_2(x))=s-{\\rm deg}(\\overline{F}_2(x))-{\\rm deg}(\\overline{F}_1(x))+{\\rm deg}({\\gcd}(\\overline{F}_1(x),\\overline{l}(x)))$. Further, let $A(x)=\\frac{\\overline{l}(x)}{{\\rm gcd}(\\overline{F}_1(x), \\overline{l}(x))}$, then $\\left(\\overline{\\nu}(x)x^{k-{\\rm deg}(\\overline{l}(x))-1}A^*(x)+x^{k-{\\rm deg}(\\overline{F}_2(x))-1}\\right)=0~{\\rm mod}~\\left(\\frac{\\overline{F}^*_1(x)}{{\\rm gcd}^*(\\overline{F}_1(x),\\overline{l}(x))}\\right)$.",
    "plain": "引理声称 deg(F_hat_1 mod 2) = r - deg(gcd(F_1 mod 2, l mod 2)) 等。反例：取自由双循环码 r=1, s=3, F_1=x-1, F_2=x^2+x+1, l=2，则 gcd(F_1 mod 2, l mod 2) = x+1（次数 1），但 C^⊥ 中 Ker(φ) = {0, 2}，首一生成元 F_hat_1 = x+1，其模 2 次数为 1 ≠ 1 - 1 = 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The lemma prints deg(F̂̄1)=r−deg(gcd(F̄1,l̄)) and deg(F̂̄2)=s−deg(F̄2)−deg(F̄1)+deg(gcd(F̄1,l̄)). Lean adds F1|(x^r−1), F2|(x^s−1), deg l<deg F1, monicity of the dual generators, and a kernel condition not present in Lemma 5.",
+     "readback": "Lean asserts the two printed degree formulas for the reduced dual generators, but only under several additional monicity, divisibility, degree, and kernel hypotheses.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44610,7 +45605,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_20": {
    "id": "A2504.claim_20",
@@ -44620,8 +45616,17 @@
    "label": "Corollary 4",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a double cyclic code of length $(r,s)$ over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$ be its dual code, then $\\overline{\\widehat{F_1}^*}(x)=\\frac{x^r-1}{{\\rm gcd}(\\overline{F}_1(x), \\overline{l}(x))}$ and $\\overline{\\widehat{F_2}^*}(x)=\\frac{(x^s-1){\\rm gcd}(\\overline{F}_2(x), \\overline{l}(x))}{\\overline{F}_1(x)\\overline{F}_2(x)}$. Further, $\\overline{\\nu}(x)=x^{k-{\\rm deg}(\\overline{F}_2(x))+{\\rm deg}(\\overline{l}(x))}(A^*(x))^{-1}~{\\rm mod}~\\left(\\frac{\\overline{F}^*_1(x)}{{\\rm gcd}^*(\\overline{F}_1(x),\\overline{l}(x))}\\right)$.",
    "plain": "推论沿用了 Proposition 6 的 gcd(F_2, l) 笔误，声称 (F_hat_2^* mod 2) · (F_1 mod 2) · (F_2 mod 2) = (x^s-1) gcd(F_2 mod 2, l mod 2)。在 r=3, s=3, F_1=x^2+x+1, F_2=x-1, l=x-1 处左边为 x^3+1（次数 3），右边为 (x^3+1)(x+1)（次数 4），矛盾。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The corollary prints the two identities for “F̂1*” and “F̂2*” and then adds “ν̄(x)=… mod ….” Lean formalizes the identities but omits the ν̄ congruence, while adding F1|(x^r−1), F2|(x^s−1), and deg l<deg F1, which are not stated in Corollary 4.",
+     "readback": "Lean gives the two residue-field identities for F̂1* and F̂2*, but with added divisibility and degree hypotheses and without the corollary’s formula for ν̄.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44638,7 +45643,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_21": {
    "id": "A2504.claim_21",
@@ -44648,8 +45654,17 @@
    "label": "Lemma 6",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a free double cyclic code of length $(r,s)$ over $R$, then $|\\mathscr{C}_r|=4^{r-{\\rm deg}(F_1(x))+\\varepsilon}$, $|\\mathscr{C}_s|=4^{s-{\\rm deg}(F_2(x))}$; $|(\\mathscr{C}_r)^\\perp|=4^{{\\rm deg}(F_1(x))-\\varepsilon}$, $|(\\mathscr{C}_s)^\\perp|=4^{{\\rm deg}(F_2(x))}$; $|(\\mathscr{C}^\\perp)_r|=4^{{\\rm deg}(F_1(x))}$, $|(\\mathscr{C}^\\perp)_s|=4^{{\\rm deg}(F_2(x))+\\varepsilon}$; where $\\varepsilon={\\rm deg}(F_1(x))-{\\rm deg}({\\rm gcd}(F_1(x),l(x)))$.",
    "plain": "引理声称任意自由双循环码 C 的第一坐标投影 |C_r| = 4^{r - deg(F_1) + ε}（总是 4 的幂）。反例（实质性错误）：取 r=1, s=3, F_1=x-1, F_2=x^2+x+1, l=2，C 是自由 Z_4-模（|C|=4），但投影 C_r = {0, 2} 仅有 2 个元素，不可能是任何 4 的幂。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The paper defines “ε=deg(F1(x))−deg(gcd(F1(x),l(x)))” and lists six projection/dual cardinalities. Lean uses an unspecified ∃ ε and formalizes only the first cardinality; it also adds deg l<deg F1, so the printed lemma is not reproduced.",
+     "readback": "For a free code, Lean asserts that the cardinality of the first projection is 4^(r−deg F1+ε) for some natural ε, rather than using the paper’s explicitly defined ε.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44666,7 +45681,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_22": {
    "id": "A2504.claim_22",
@@ -44676,8 +45692,17 @@
    "label": "Lemma 7",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a free double cyclic code of length $(r,s)$ over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x),\\widehat{F}_2(x)))$, then ${\\rm deg}(\\widehat{F}_1(x))=r-{\\rm deg}({\\rm gcd}(F_1(x), l(x)))$ and ${\\rm deg}(\\widehat{F}_2(x))=s-{\\rm deg}(F_2(x))-{\\rm deg}(F_1(x))+{\\rm deg}({\\rm gcd}(F_1(x), l(x)))$.",
    "plain": "引理声称自由双循环码的对偶生成元满足 deg(F_hat_1) = r - deg(gcd(F_1, l)) 且 deg(F_hat_2) = s - deg(F_2) - deg(F_1) + deg(gcd(F_1, l))，两式相加即得 deg(F_hat_1) + deg(F_hat_2) = r + s - deg(F_1) - deg(F_2)。反例（实质性错误）：取 r=1, s=3, F_1=x-1, F_2=x^2+x+1, l=2，首一生成元必满足 deg(F_hat_1) ≥ 1 且 deg(F_hat_2) ≥ 1，故和 ≥ 2 > 1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "The printed lemma specifies d implicitly as deg(gcd(F1,l)) in both equations: “deg(F̂1)=r−deg(gcd(F1,l))” and “deg(F̂2)=s−deg(F2)−deg(F1)+deg(gcd(F1,l)).” Lean weakens this to an unspecified existential d and adds two kernel conditions and a degree bound absent from Lemma 7.",
+     "readback": "Lean asserts that some natural d simultaneously satisfies the two printed degree equations, under extra divisor, degree, and kernel hypotheses.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44694,7 +45719,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_23": {
    "id": "A2504.claim_23",
@@ -44704,8 +45730,17 @@
    "label": "Corollary 5",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a free double cyclic code of length $(r,s)$ over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$ be its dual code, then $\\widehat{F}^*_1(x)=\\frac{x^r-1}{{\\rm gcd}(F_1(x), l(x))}$ and $\\widehat{F}^*_2(x)=\\frac{(x^s-1){\\rm gcd}(F_2(x), l(x))}{F_1(x)F_2(x)}$. Further, let $A(x)=\\frac{l(x)}{{\\rm gcd}(F_1(x), l(x))}$, then $\\nu(x)=x^{k-{\\rm deg}(F_2(x))+{\\rm deg}(l(x))}(A^*(x))^{-1}~{\\rm mod}~\\left(\\frac{F^*_1(x)}{{\\rm gcd}^*(F_1(x),l(x))}\\right)$.",
    "plain": "推论沿用了 gcd(F_2, l) 笔误（且 ν(x) 还缺负号）。反例：取自由双循环码 r=3, s=3, F_1=x^2+x+1, F_2=x-1, l=x-1，有 F_hat_2^* F_1 F_2 = x^3-1 ≠ (x^3-1)(x-1) = (x^s-1) gcd(F_2, l)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "Corollary 5 prints “F̂1*(x)=(x^r−1)/gcd(F1(x),l(x))” and “F̂2*(x)=((x^s−1)gcd(F2(x),l(x)))/(F1(x)F2(x)),” followed by a formula for ν modulo a polynomial ideal. Lean gives the equivalent product identities but omits the ν formula and adds deg l<deg F1.",
+     "readback": "For a free code, Lean states the two integral identities for F̂1* and F̂2*, with gcd witnesses d1,d2, but omits the printed congruence for ν and adds a degree bound on l.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44722,7 +45757,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_24": {
    "id": "A2504.claim_24",
@@ -44732,8 +45768,17 @@
    "label": "Proposition 8",
    "original": "Let $\\mathscr{C}=((F_1(x)|0), (l(x)|F_2(x)))$ be a double cyclic code of length $(r,s)$ over $R$, where $F_1(x)$ and $F_2(x)$ be monic polynomials over $R$. Let $\\mathscr{C}^\\perp=((\\widehat{F}_1(x)|0), (\\widehat{l}(x)|\\widehat{F}_2(x)))$ be its dual code, then (i) $\\overline{\\widehat{F_1}^*}(x)=\\frac{x^r-1}{{\\rm gcd}(\\overline{F}_1(x), \\overline{l}(x))}$, $\\overline{\\widehat{F_2}^*}(x)=\\frac{(x^s-1){\\rm gcd}(\\overline{F}_2(x), \\overline{l}(x))}{\\overline{F}_1(x)\\overline{F}_2(x)}$, ... (ii) If $\\mathscr{C}$ is a free $R$-submodule of $R_{r,s}$, then $\\widehat{F}^*_1(x)=\\frac{x^r-1}{{\\rm gcd}(F_1(x), l(x))}$ and $\\widehat{F}^*_2(x)=\\frac{(x^s-1){\\rm gcd}(F_2(x), l(x))}{F_1(x)F_2(x)}$, ...",
    "plain": "命题汇总了 Corollary 4 与 Corollary 5，同样沿用了 gcd(F_2, l) 笔误。在自由双循环码 r=3, s=3, F_1=x^2+x+1, F_2=x-1, l=x-1 处直接被证伪。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "problem",
+     "note": "Proposition 8 has parts (i) and (ii), each ending with a congruence specifying ν or ν̄ modulo the displayed polynomial. The conjunction claim_20 ∧ claim_23 covers only the four generator identities and inherits their extra hypotheses; both ν congruences are missing.",
+     "readback": "Lean conjoins the two residue-field identities from part (i) and the two integral identities from part (ii) of Proposition 8, without either printed congruence formula for ν.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -44750,7 +45795,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "notified": "2026-12-12T08:43:54Z"
   },
   "A2504.claim_25": {
    "id": "A2504.claim_25",
@@ -44760,11 +45806,33 @@
    "label": "Example 5",
    "original": "Let $\\mathscr{C}=((x^2+x+1|0), (x+1|x^6+x^3+1))$ be a free double cyclic code of length $(3,9)$ over $R$, then ... $|\\mathscr{C}|=4^4$. ... It means that $\\mathscr{C}^\\perp=(3x^2+1|3x+1)=(x^2-1|x-1)$. The generating set of $\\mathscr{C}^\\perp$ is $S_3=\\bigcup_{i=0}^7\\{ x^i*(x^2-1|x-1)\\}$ and $|\\mathscr{C}^\\perp|=4^8$.",
    "plain": "Example 5 声称 C = ((x^2+x+1|0), (x+1|x^6+x^3+1)) 的对偶码为 C^⊥ = (x^2-1 | x-1)。反例（源于 Corollary 5 中 ν(x) 缺负号）：(x^2-1 | x-1) 与 (x+1 | x^6+x^3+1) ∈ C 的内积为 3 + 3 = 2 ≠ 0 (mod 4)，根本不在 C^⊥ 中。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2504,
+     "verdict": "ok",
+     "note": "The example concludes: “It means that C⊥=(3x^2+1|3x+1)=(x^2−1|x−1).” Lean’s isDualPolyCode statement with dcSpan1 3 9 (X^2−1) (X−1) is exactly this printed dual-code conclusion.",
+     "readback": "For the length-(3,9) code generated by (x^2+x+1 | 0) and (x+1 | x^6+x^3+1), Lean asserts that its vector dual is exactly the code generated by (x^2−1 | x−1).",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2504,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2504",
+    "name": "refute_claim_25",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44778,7 +45846,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2489.claim_1": {
    "id": "A2489.claim_1",
@@ -44788,11 +45858,33 @@
    "label": "Theorem 2.1",
    "original": "For any odd integer $m>1$, $f(x)=x + x^{2^{(m+1)/2}-1} + x^{2^m-2^{(m+1)/2}+1}$ is a permutation polynomial over $\\mathbb{F}_{2^m}$.",
    "plain": "对任意大于 1 的奇整数 m 及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^((m+1)/2)-1) + x^(2^m - 2^((m+1)/2) + 1) 是 F 上的双射（置换多项式）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The paper states: “For any odd integer m>1, f(x)=x + x^{2^{(m+1)/2}-1} + x^{2^m-2^{(m+1)/2}+1} is a permutation polynomial over F_{2^m}.” The Lean statement has the same range of m, field-size hypothesis, exponents, and bijectivity conclusion.",
+     "readback": "For every odd natural number m greater than 1 and every finite field F of cardinality 2^m, the map x ↦ x + x^(2^((m+1)/2)-1) + x^(2^m-2^((m+1)/2)+1) is bijective.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44806,7 +45898,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2489.claim_2": {
    "id": "A2489.claim_2",
@@ -44816,11 +45909,33 @@
    "label": "Theorem 2.2",
    "original": "Let $m>1$ be an odd positive integer. Then $f(x)=x^{2^{(m-1)/2}-1} + x^{2^m-2^{(m-1)/2}-2} + x^{2^m - 2^{(m-1)/2} -1}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
    "plain": "对任意大于 1 的正奇数 m 及任意阶为 2^m 的有限域 F，映射 x ↦ x^(2^((m-1)/2)-1) + x^(2^m - 2^((m-1)/2) - 2) + x^(2^m - 2^((m-1)/2) - 1) 是 F 上的双射（置换多项式）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The printed result is: “Let m>1 be an odd positive integer. Then f(x)=x^{2^{(m-1)/2}-1} + x^{2^m-2^{(m-1)/2}-2} + x^{2^m - 2^{(m-1)/2} -1} is a permutation polynomial of F_{2^m}.” All three exponents and the hypotheses match.",
+     "readback": "For every odd m>1 and every finite field F with 2^m elements, the map x ↦ x^(2^((m-1)/2)-1) + x^(2^m-2^((m-1)/2)-2) + x^(2^m-2^((m-1)/2)-1) is bijective.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44834,7 +45949,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2489.claim_3": {
    "id": "A2489.claim_3",
@@ -44844,11 +45960,33 @@
    "label": "Theorem 2.3",
    "original": "Let $m$ be an odd integer. Then $f(x)=x+x^3+x^{2^m-2^{(m+3)/2}+2}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
    "plain": "照印刷版形式化：对任意正奇数 m（因有限域 F_{2^m} 隐含 m>0）及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^3 + x^(2^m + 2 - 2^((m+3)/2)) 是 F 上的双射。原文漏掉了 m>1 的条件：当 m=1 时指数 2^1 - 2^2 + 2 = 0，在 F_2 上 f(x) = x + x^3 + 1 满足 f(0) = f(1) = 1，不是置换。用 2^m + 2 - 2^((m+3)/2) 书写避免自然数减法截断（对所有奇数 m >= 1 均有 2^m + 2 >= 2^((m+3)/2)）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The paper states: “Let m be an odd integer. Then f(x)=x+x^3+x^{2^m-2^{(m+3) / 2}+2} is a permutation polynomial of F_{2^m}.” Positivity is implicit in the finite-field notation, and the Lean exponent is the same integer expression written to avoid truncated natural subtraction. The printed statement includes m=1, where the exponent is 0 and the map is constant on F_2, so `refute_claim_3` correctly refutes the printed assertion rather than silently imposing m>1.",
+     "readback": "For every positive odd m and every finite field F of size 2^m, the map x ↦ x + x^3 + x^(2^m+2-2^((m+3)/2)) is asserted to be bijective; the Lean file proves that this proposition is false.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "jacobsu371-oss",
@@ -44862,7 +46000,9 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z",
+   "severity": "实质性"
   },
   "A2489.claim_4": {
    "id": "A2489.claim_4",
@@ -44872,11 +46012,33 @@
    "label": "Lemma 3.1",
    "original": "Let $m$ be a positive integer. The equation $x^2+ux+v=0$, where $u,v \\in \\mathbb{F}_{2^m}$, $u\\neq 0$, has roots in $\\mathbb{F}_{2^m}$ if and only if $\\mathrm{Tr}_m(v/u^2)=0$.",
    "plain": "对任意正整数 m、任意阶为 2^m 的有限域 F 以及 u, v ∈ F（u ≠ 0），方程 x^2 + u*x + v = 0 在 F 中有根当且仅当绝对迹 Tr_m(v / u^2) = ∑_{i=0}^{m-1} (v / u^2)^(2^i) = 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The paper states: “Let m be a positive integer. The equation x^2+ux+v=0, where u,v∈F_{2^m}, u≠0, has roots in F_{2^m} if and only if Tr_m(v/u^2)=0.” The finite sum in Lean is precisely the absolute trace under the paper's global trace convention.",
+     "readback": "For every positive m, every finite field F of size 2^m, and all u,v in F with u nonzero, the quadratic x^2+ux+v=0 has a root in F exactly when the sum of (v/u^2)^(2^i) over i=0,...,m-1 is zero.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44890,7 +46052,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2489.claim_5": {
    "id": "A2489.claim_5",
@@ -44900,11 +46063,33 @@
    "label": "Theorem 3.2",
    "original": "For any even integer $m \\ge 2$, $f(x)=x + x^{2^{(m+2)/2}-1} + x^{2^m-2^{m/2}+1}$ is a permutation polynomial over $\\mathbb{F}_{2^m}$.",
    "plain": "对任意大于等于 2 的偶数 m 及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^((m+2)/2)-1) + x^(2^m - 2^(m/2) + 1) 是 F 上的双射（置换多项式）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The printed theorem says: “For any even integer m≥2, f(x)=x + x^{2^{(m+2)/2}-1} + x^{2^m-2^{m/2}+1} is a permutation polynomial over F_{2^m}.” The Lean hypotheses and all exponents agree.",
+     "readback": "For every even m≥2 and every finite field F with 2^m elements, the map x ↦ x + x^(2^((m+2)/2)-1) + x^(2^m-2^(m/2)+1) is bijective.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44918,7 +46103,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2489.claim_6": {
    "id": "A2489.claim_6",
@@ -44928,11 +46114,33 @@
    "label": "Lemma 3.3",
    "original": "Let $k$ be a positive integer and $q$ be a prime power with $q\\not\\equiv 0 \\pmod{3}$, and let $\\bar{y}$ denote $y^{q^{m/2}}$, where $m$ is an even positive integer. Then the equation $y^{2k}+y^k\\bar{y}^k+\\bar{y}^{2k}=0$ has the only solution $y=0$ in $\\mathbb{F}_{q^m}$ if and only if one of the following conditions holds: (i) $m \\equiv 0 \\pmod{4}$; (ii) $q \\equiv 1 \\pmod{3}$; (iii) $m \\equiv 2 \\pmod{4}$, $q\\equiv 2\\pmod{3}$ and $\\exp_3(k)\\ge \\exp_3(q^{m/2}+1)$.",
    "plain": "对任意正整数 k、不被 3 整除的素数幂 q、正偶数 m 以及任意阶为 q^m 的有限域 F，记 ȳ = y^(q^(m/2))，则方程 y^(2k) + y^k * ȳ^k + ȳ^(2k) = 0 在 F 中仅有唯一解 y = 0 当且仅当以下三条之一成立：(i) 4 ∣ m；(ii) q ≡ 1 (mod 3)；(iii) m ≡ 2 (mod 4) 且 q ≡ 2 (mod 3) 且 v_3(k) ≥ v_3(q^(m/2) + 1)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The paper's lemma says that the displayed equation “has the only solution y=0 in F_{q^m} if and only if” conditions (i) m≡0 mod 4, (ii) q≡1 mod 3, or (iii) m≡2 mod 4, q≡2 mod 3 and exp_3(k)≥exp_3(q^{m/2}+1) hold. Lean's `factorization 3` is exactly this exponent of 3, and the universal implication is equivalent to uniqueness of the zero solution.",
+     "readback": "For positive k, prime power q not divisible by 3, and positive even m, in every finite field of size q^m the equation y^(2k)+y^k(y^(q^(m/2)))^k+(y^(q^(m/2)))^(2k)=0 has only the solution y=0 exactly when 4 divides m, or q≡1 mod 3, or m≡2 mod 4 and q≡2 mod 3 and the 3-adic exponent of k is at least that of q^(m/2)+1.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44946,7 +46154,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2489.claim_7": {
    "id": "A2489.claim_7",
@@ -44956,11 +46165,33 @@
    "label": "Theorem 3.4",
    "original": "Let $k$ be a positive integer and $q$ be a prime power with $q \\not\\equiv 0 \\pmod{3}$, and let $m$ be an even positive integer. Then $f(x)=x+x^{kq^{m/2}-(k-1)}+x^{(k+1)-kq^{m/2}}$ is a permutation polynomial of $\\mathbb{F}_{q^m}$ if and only if one of the following three conditions holds: (i) $m \\equiv 0 \\pmod{4}$; (ii) $q \\equiv 1 \\pmod{3}$; (iii) $m \\equiv 2 \\pmod{4}$, $q\\equiv 2\\pmod{3}$ and $\\exp_3(k)\\ge \\exp_3(q^{m/2}+1)$.",
    "plain": "对任意正整数 k、不被 3 整除的素数幂 q、正偶数 m 以及任意阶为 q^m 的有限域 F，映射 x ↦ x + x^(k*q^(m/2) - (k-1)) + x^((k+1) - k*q^(m/2))（第三项按原文证明 Eq. (3.11) 中负整数幂 x^(k+1)/x̄^k 在域 F 上的整数次幂 zpow 解释，当指数为负时在 x=0 处取 0，与模 q^m-1 约化为正指数的有限域函数一致）是 F 上的双射当且仅当 (i) 4 ∣ m，或 (ii) q ≡ 1 (mod 3)，或 (iii) m ≡ 2 (mod 4) 且 q ≡ 2 (mod 3) 且 v_3(k) ≥ v_3(q^(m/2) + 1)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The paper states that f(x)=x+x^{kq^{m/2}-(k-1)}+x^{(k+1)-kq^{m/2}} “is a permutation polynomial of F_{q^m} if and only if” the three listed conditions hold. Lean preserves the integer, possibly negative, last exponent with `zpow` and uses the same 3-adic factorization comparison and hypotheses.",
+     "readback": "For positive k, prime power q not divisible by 3, and positive even m, in every finite field of size q^m the map x ↦ x + x^(kq^(m/2)-(k-1)) + x^((k+1)-kq^(m/2)) is bijective exactly under the same three alternatives as in Lemma 3.3, with the last exponent interpreted as an integer power.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -44974,7 +46205,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2489.claim_8": {
    "id": "A2489.claim_8",
@@ -44984,11 +46216,33 @@
    "label": "Corollary 3.5",
    "original": "Suppose $4\\mid m$. Then $f(x)=x+x^{2^{m/2+1}-1}+ x^{2^m-2^{m/2+1}+2}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
    "plain": "对任意满足 4 ∣ m 的正整数 m（按第 3 节全局约定 m 为正偶数）及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^(m/2+1)-1) + x^(2^m - 2^(m/2+1) + 2) 是 F 上的双射。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The printed corollary says: “Suppose 4∣m. Then f(x)=x+x^{2^{m/2+1}-1}+ x^{2^m-2^{m/2+1}+2} is a permutation polynomial of F_{2^m}.” The Lean statement matches this formula and adds only the positivity implicit in the field degree.",
+     "readback": "For every positive m divisible by 4 and every finite field F of size 2^m, the map x ↦ x + x^(2^(m/2+1)-1) + x^(2^m-2^(m/2+1)+2) is bijective.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -45002,7 +46256,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2489.claim_9": {
    "id": "A2489.claim_9",
@@ -45012,11 +46267,33 @@
    "label": "Corollary 3.7",
    "original": "Suppose $4\\mid m$. Then $f(x)=x+x^{2^{m/2}}+ x^{2^m-2^{m/2}+1}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
    "plain": "对任意满足 4 ∣ m 的正整数 m（按第 3 节全局约定 m 为正偶数）及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^(m/2)) + x^(2^m - 2^(m/2) + 1) 是 F 上的双射。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2489,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose 4∣m. Then f(x)=x+x^{2^{m/2}}+ x^{2^m-2^{m/2}+1} is a permutation polynomial of F_{2^m}.” The quantifiers, divisibility hypothesis, and exponents in Lean are the same.",
+     "readback": "For every positive m divisible by 4 and every finite field F of size 2^m, the map x ↦ x + x^(2^(m/2)) + x^(2^m-2^(m/2)+1) is bijective.",
+     "at": "2026-12-12T08:43:54Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:43:54Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "jacobsu371-oss",
@@ -45030,7 +46307,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T08:43:54Z"
   },
   "A2495s6.claim_1": {
    "id": "A2495s6.claim_1",
@@ -45719,6 +46997,316 @@
      "effort": "unknown"
     }
    }
+  },
+  "A2517.claim_1": {
+   "id": "A2517.claim_1",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.7",
+   "original": "For n≥0, λⁿ/(n+1)^k=1/(n+1) Σ_{m=1}^n m D̂_{m−1,λ}^(k) S₂(n+1,m)=1/(n+1) Σ_{m=0}^{n−1}(m+1) D̂_{m,λ}^(k) S₂(n+1,m+1).",
+   "plain": "原 A2347.claim_1 保留定理 2.7 的量词和两处上界，改按 (2.15) 定义多重 Daehee 数。对全部 λ、整数 k、非负 n 比较原文三式。第一和从 1 到 n，第二和从 0 到 n−1，n=0 时两和均空。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_2": {
+   "id": "A2517.claim_2",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.1",
+   "original": "For n≥0, D_{n,λ}=1/(n+1) Σ_{m=1}^{n+1} λ^(m−1) S₁(n+1,m).",
+   "plain": "对任意实 λ、非负 n，Dₙ,λ 是带符号第一类 Stirling 数与 λ 幂的加权和，m=j+1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "已对 n=0 至 24 用符号 λ 逐项核验。还需把二项级数的系数与普通第一类 Stirling 数按全阶次对应，不能用这些实例代替一般证明。"
+  },
+  "A2517.claim_3": {
+   "id": "A2517.claim_3",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.2, PDF p. 5 [TeX Theorem 2], β from D with S₂,λ",
+   "original": "For n≥0, β_{n,λ}(x)=Σ_{m=0}^n D_{m,λ}(x) S_{2,λ}(n,m).",
+   "plain": "定理 2.2 在第 5 页，TeX 标签 Theorem 2。对实 λ,x 和非负整数 n，左边 β 是退化 Bernoulli，右边是退化 Daehee 的各阶系数乘第二类退化 Stirling 数 S₂,λ 求和。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_4": {
+   "id": "A2517.claim_4",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.3, PDF p. 6 [TeX Theorem 3], D from β with S₁,λ",
+   "original": "For n≥0, D_{n,λ}(x)=Σ_{m=0}^n β_{m,λ}(x) S_{1,λ}(n,m).",
+   "plain": "定理 2.3 在第 6 页，TeX 标签 Theorem 3。对实 λ,x 和非负整数 n，左边 D 是退化 Daehee，右边是退化 Bernoulli 的系数乘带符号第一类退化 Stirling 数 S₁,λ 求和。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_5": {
+   "id": "A2517.claim_5",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.4",
+   "original": "For n≥0, D_{n,λ}(x)=1/(n+1) Σ_{m=0}^n (m+1)(x)_{m,λ} S_{1,λ}(n+1,m+1).",
+   "plain": "对所有实 λ,x 和 n≥0，用 (1.11) 的退化下降阶乘和第一类退化 Stirling 数给出 Dₙ,λ(x)，指标同时右移一位。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_6": {
+   "id": "A2517.claim_6",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.5",
+   "original": "For n≥0, D̂_{n,λ}^(k)=1/(n+1) Σ_{m=1}^{n+1} λ^(m−1)/m^(k−1) S₁(n+1,m).",
+   "plain": "对所有实 λ、整数 k 和 n≥0，证明 (2.15) 的多重 Daehee 数等于带符号第一类 Stirling 和，令 m=j+1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_7": {
+   "id": "A2517.claim_7",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.6",
+   "original": "For n≥0, Σ_{m=0}^n D̂_{m,λ}^(k)S₂(n,m)=Σ_{l=0}^n C(n,l) λ^(n−l) B_l/(n−l+1)^k.",
+   "plain": "对任意 λ、整数 k、n≥0，证明多重 Daehee 数的第二类 Stirling 变换等于含普通 Bernoulli 数的卷积。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_8": {
+   "id": "A2517.claim_8",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.1",
+   "original": "For n≥0, D_{n,λ}^(r)=1/C(n+r,n) S_{1,λ}(n+r,r), (r∈ℕ).",
+   "plain": "任意实 λ、非负 n 和自然数 r，r 阶 Daehee 数等于 S₁,λ(n+r,r) 除以 C(n+r,n)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_9": {
+   "id": "A2517.claim_9",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.2",
+   "original": "For n≥0, β_{n,λ}^(r)(x)=Σ_{k=0}^n D_{k,λ}^(r)(x) S_{2,λ}(n,k).",
+   "plain": "对任意实 λ,x，非负 n 和自然数阶 r，退化 Bernoulli 多项式由 Daehee 多项式与退化第二类 Stirling 数变换给出。按 (1.9)、(3.1) 提取指数生成系数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_10": {
+   "id": "A2517.claim_10",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.3",
+   "original": "For n≥0, D_{n,λ}^(r)(x)=Σ_{k=0}^n β_{k,λ}^(r)(x) S_{1,λ}(n,k).",
+   "plain": "对任意实 λ,x，非负 n 和自然数阶 r，Daehee 多项式由退化 Bernoulli 多项式与退化第一类 Stirling 数变换给出。按 (1.9)、(3.1) 提取指数生成系数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_11": {
+   "id": "A2517.claim_11",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Equation (3.8)",
+   "original": "D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=n} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}, (n≥0).",
+   "plain": "对所有 λ,n,r 证明 r 阶数为 r 份一阶数的有序多项式卷积，所有非负下标之和按此处印刷为 n。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2517,
+    "at": "2026-12-12T08:44:53Z",
+    "module": "Audit.A2517",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2517.claim_12": {
+   "id": "A2517.claim_12",
+   "form": "A2517",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.4, PDF p. 13 [TeX Theorem 11], printed m and 1ᵣ",
+   "original": "For n≥0, D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=m} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}=Σ_{m=0}^n λ^m Σ_{l₁+⋯+lᵣ=m} C(m;l₁,…,lᵣ) S₁(n+r,m+r)/((l₁+1)⋯(1ᵣ+1)) C(m+r,r)/C(n+r,r).",
+   "plain": "对实 λ、非负 n 和正整数 r，保留首个求和条件的自由指标 m，按参数化原式读。每个有序分拆的权重为 n! 除以各下标阶乘之积。第二式内部另用 j=0 到 n 表示绑定指标，保留末端带下标的数字 1ᵣ。未按第 12 页改写原式，作者意图待核。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "首和总数 m 未由文字指定，末项为带下标的数字 1。保留原式参数和阶乘商，无法唯一确定作者原意，未据此判错。式 (3.8) 另作完整证明。"
   }
  }
 }
