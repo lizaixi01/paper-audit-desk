@@ -4,10 +4,10 @@
 // 覆盖：6 条 hash 路由（首页 / 加入 / 问题与证据 / 论文 / 贡献榜 / 用户）+ 两条旧路由跳转（#/lean → #/results 保留查询、#/recommend → #/join?section=recommend）、
 //       5 项导航 + 页头「我的」图标链接、
 //       首页 6 读数（按 lib/stats 口径从 data 现算）/找到问题分阶段链接行/审计池四段图例/方向「N 篇有问题」与「已审 · 可领」/谁在做/最新确认只列 desk 且链到 #/findings/双入口（赏金榜、论文）且不请求 lean.json、
-//       论文页 #lean 的 4 KPI + 20 份/页 + 行首编号/论文号/标题三处行内链接 + 展开 claims/跳过的结论 + 唯一编号搜索 + prove/refute/misformal issue 链接 + Lean 文件 + ?paper 过滤、
+//       论文页最上面的赏金榜（领题抽屉/查看全部/?section=bounty 直落，旧 #/join?section=bounty 跳过来）+ #lean 的 4 KPI + 20 份/页 + 行首编号/论文号/标题三处行内链接 + 展开 claims/跳过的结论 + 唯一编号搜索 + prove/refute/misformal issue 链接 + Lean 文件 + ?paper 过滤、
 //       论文页折叠的旧流程档案（点开才挂载、才请求 submissions.json）：20 行/页 + 搜索 + 筛选 + 标题跳 arXiv + 「报告」抽屉 + ?archive 深链（折叠时也能开）+ 无 Lean 论文的「旧流程档案报告」按钮、
-//       加入页六方向列（待领数同首页口径）+ 四步流程 + 赏金榜 + 三个复制按钮（主 prompt 默认展开）+ 推荐一篇论文（表单/三步说明/最近推荐/复制推荐 prompt）+ 给 AI 的边界 4 条 + ?branch/?section 深链、
-//       findings 已公示/复核中/早期结果三块 + 历史线索 + 标题跳 arXiv + 搜索/分页/深链、
+//       加入页六方向列（待领数同首页口径）+ 四步流程 + 三个复制按钮（主 prompt 默认展开）+ 推荐一篇论文（表单/三步说明/最近推荐/复制推荐 prompt）+ 给 AI 的边界 4 条 + ?branch/?section 深链、
+//       findings 已公示（含早期结果）/复核中两块 + 历史线索 + 标题跳 arXiv + 搜索/分页/深链、
 //       community 分数组成/早期贡献荣誉行/计分规则抽屉 5 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
 //       用户页胶囊选人/?u= 深链/热力图/「这是我」持久化/正在领的论文 + 抽屉、
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
@@ -399,8 +399,8 @@ const READY_HOME = "location.hash === '#/' && document.querySelectorAll('aside[a
 // 论文页（原 Lean 命题页 + 折叠的旧流程档案）：#lean 4 KPI + 20 份 + 分页，#archive 默认折叠且未挂载列表。
 const READY_PAPERS_BASE = "document.querySelectorAll('#lean [aria-label=\"Lean 命题读数\"] > div').length === 4 && document.querySelectorAll('#lean details').length === 20 && !!document.querySelector('#lean [role=\"navigation\"]') && !!document.querySelector('details#archive')";
 const READY_LEAN_PAGE = "location.hash === '#/results' && " + READY_PAPERS_BASE;
-const READY_JOIN_SECTION = "location.hash === '#/join?section=bounty' && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && !!document.getElementById('flow')";
-const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 3 && document.querySelectorAll('#flow ol > li').length === 4 && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
+const READY_BOUNTY = "location.hash === '#/results?section=bounty' && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && !!document.getElementById('lean')";
+const READY_JOIN = "location.hash === '#/join' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 3 && document.querySelectorAll('#flow ol > li').length === 4 && !document.getElementById('bounty') && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details[open] pre').length === 1 && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
 const READY_JOIN_BRANCH = "location.hash === '#/join?branch=seq' && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === 6 && !!document.getElementById('branch-seq')";
 // 推荐论文并进加入页 section#recommend：表单 + 折叠的「推荐之后会怎样」三步 + 最近的推荐。
 const READY_RECOMMEND = "location.hash === '#/join?section=recommend' && !!document.querySelector('#recommend form input') && !!document.querySelector('#recommend form textarea') && document.querySelectorAll('#recommend details ol > li').length === 3 && Array.from(document.querySelectorAll('#recommend h3')).some(h => h.textContent.trim() === '最近的推荐')";
@@ -484,7 +484,7 @@ const HOME_STATE = `(() => {
     confirmedTitleLinks: document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"]').length,
     confirmedTitleOk: Array.from(document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"]')).every(a => a.getAttribute('target') === '_blank' && a.getAttribute('rel') === 'noreferrer' && (a.textContent || '').includes('↗')),
     bounty: !!document.getElementById('bounty'),
-    joinBountyLink: !!document.querySelector('a[href="#/join?section=bounty"]'),
+    joinBountyLink: !!document.querySelector('a[href="#/results?section=bounty"]'),
     sectionOrder,
     oldSections: ['mechanism'].filter(id => !!document.getElementById(id)),
     details: document.querySelectorAll('main details').length,
@@ -615,6 +615,7 @@ const JOIN_STATE = `(() => {
     hasSteps: !!document.getElementById('steps'),
     heroFlow: (() => { const a = Array.from(document.querySelectorAll('main a')).find(x => flat(x.textContent).includes('交了之后会怎样')); return a ? { href: a.getAttribute('href'), text: flat(a.textContent) } : null; })(),
     bodyText: flat(document.getElementById('main')?.textContent),
+    bountyLinks: Array.from(document.querySelectorAll('main a[href="#/results?section=bounty"]')).length,
     hash: location.hash,
   };
 })()`;
@@ -1026,10 +1027,11 @@ async function suiteHome() {
     { actual: values, expected: expected.readouts, labels });
 
   const st = expected.stages;
-  const stageNums = [st.total, st.published, st.publishing, st.pending, st.early].concat(expected.misprints > 0 ? [expected.misprints] : []).map(n => Number(n).toLocaleString('en-US'));
-  check('首页读数下有链到 #/findings 的分阶段行：已公示 / 公示中 / 等 AI 复核 / 早期结果（+ 只有笔误）',
+  const stageNums = [st.total, st.published].concat(st.early > 0 ? [st.early] : [], [st.publishing, st.pending]).concat(expected.misprints > 0 ? [expected.misprints] : []).map(n => Number(n).toLocaleString('en-US'));
+  check('首页读数下有链到 #/findings 的分阶段行：已公示（含早期结果）/ 公示中 / 等 AI 复核（+ 只有笔误）',
     !!d.stageLink && d.stageLink.nums.join(',') === stageNums.join(',')
-      && ['已公示', '公示中', '等 AI 复核', '早期结果'].every(t => d.stageLink.text.includes(t))
+      && ['已公示', '公示中', '等 AI 复核'].every(t => d.stageLink.text.includes(t))
+      && (st.early > 0 ? d.stageLink.text.includes('含早期结果') : true)
       && (expected.misprints > 0 ? d.stageLink.text.includes('只有笔误') : true),
     { link: d.stageLink, expected: stageNums });
 
@@ -1073,7 +1075,7 @@ async function suiteHome() {
     d.confirmedTitleLinks === d.previewFindings && d.confirmedTitleOk === true,
     { links: d.confirmedTitleLinks, ok: d.confirmedTitleOk });
 
-  check('首页不再渲染赏金榜，区块顺序为最新确认 → 方向进度，且有 /join?section=bounty 入口',
+  check('首页不再渲染赏金榜，区块顺序为最新确认 → 方向进度，且有 /results?section=bounty 入口',
     d.bounty === false && d.joinBountyLink === true && d.sectionOrder.join(',') === 'confirmed,directions',
     { bounty: d.bounty, joinBountyLink: d.joinBountyLink, order: d.sectionOrder });
 
@@ -1300,26 +1302,25 @@ async function suiteFindings() {
     const h3s = Array.from(sec.querySelectorAll('h3'));
     const block = name => { const h = h3s.find(x => flat(x.textContent).indexOf(name) === 0); return h ? h.parentElement : null; };
     const papersIn = el => el ? Array.from(el.querySelectorAll('details[id^="paper-"]')).map(d => ({ paper: d.id.slice(6), tag: flat(d.querySelector('summary')?.lastElementChild?.textContent) })) : [];
-    const early = block('早期结果');
     const reviewing = block('复核中');
-    const all = papersIn(sec);
-    const earlyList = papersIn(early);
     return {
       h2: flat(document.getElementById('lean-confirmed-title')?.textContent),
       h2Count: flat(sec.firstElementChild?.lastElementChild?.textContent),
-      ours: all.filter(x => !earlyList.some(e => e.paper === x.paper)),
-      early: earlyList,
-      earlyHead: early ? flat(early.querySelector('h3').textContent) : '',
+      published: papersIn(sec),
+      earlyHead: block('早期结果') ? '有' : '',
       reviewingHead: reviewing ? flat(reviewing.querySelector('h3').textContent) : '',
       reviewing: reviewing ? Array.from(reviewing.querySelectorAll('li')).map(li => ({ paper: flat(li.querySelector('.num')?.textContent), href: li.querySelector('a')?.getAttribute('href') || '', tag: flat(li.lastElementChild?.textContent) })) : [],
     };
   })()`);
   const oursExpected = expected.deskFindings.concat(expected.queueConfirmed);
-  check('findings「已公示的问题」只列 desk 来源（含 lean_queue 已确认），标题计数与 data 一致，标签都是「Lean 确认」',
-    !!sections && sections.h2 === '已公示的问题' && sections.h2Count === oursExpected.length + ' 篇'
-      && sections.ours.map(x => x.paper).join(',') === oursExpected.join(',')
-      && sections.ours.every(x => x.tag === 'Lean 确认'),
-    sections && { h2: sections.h2, count: sections.h2Count, ours: sections.ours, expected: oursExpected });
+  const publishedExpected = oursExpected.concat(expected.earlyFindings);
+  const nEarly = expected.earlyFindings.length;
+  check('findings「已公示的问题」先列 desk 来源（含 lean_queue 已确认，标「Lean 确认」），再列早期结果（标「早期结果」），标题计数与 data 一致',
+    !!sections && sections.h2 === '已公示的问题'
+      && sections.h2Count === publishedExpected.length + ' 篇' + (nEarly ? '（含早期结果 ' + nEarly + ' 篇）' : '')
+      && sections.published.map(x => x.paper).join(',') === publishedExpected.join(',')
+      && sections.published.every((x, i) => x.tag === (i < oursExpected.length ? 'Lean 确认' : '早期结果')),
+    sections && { h2: sections.h2, count: sections.h2Count, published: sections.published, expected: publishedExpected });
   check('findings「复核中」列 overview.found 里未公示的论文，链到 #/results?paper=…，标签为公示中/等 AI 复核',
     !!sections && (expected.reviewing.length === 0
       ? sections.reviewingHead === ''
@@ -1328,13 +1329,9 @@ async function suiteFindings() {
         && sections.reviewing.every((x, i) => x.href === '#/results?paper=' + encodeURIComponent(x.paper)
           && x.tag === (expected.reviewing[i].stage === 'publishing' ? '公示中' : '等 AI 复核'))),
     sections && { head: sections.reviewingHead, rows: sections.reviewing, expected: expected.reviewing });
-  check('findings「早期结果」单独列出非 desk 来源的 findings，标签为「早期结果」',
-    !!sections && (expected.earlyFindings.length === 0
-      ? sections.earlyHead === ''
-      : sections.earlyHead === '早期结果 ' + expected.earlyFindings.length + ' 篇'
-        && sections.early.map(x => x.paper).join(',') === expected.earlyFindings.join(',')
-        && sections.early.every(x => x.tag === '早期结果')),
-    sections && { head: sections.earlyHead, early: sections.early, expected: expected.earlyFindings });
+  check('findings 不再有单独的「早期结果」小节（并进了已公示）',
+    !!sections && sections.earlyHead === '',
+    sections && { head: sections.earlyHead });
   check('findings 历史线索区块默认折叠',
     initial.historyOpen === false,
     { historyOpen: initial.historyOpen });
@@ -1421,9 +1418,10 @@ async function suiteFindings() {
 async function suiteLean() {
   await goHash('#/results', READY_LEAN_PAGE, '论文页 Lean 命题列表就绪');
 
-  const page = await evaluate("(() => ({ h1: document.querySelectorAll('main h1').length, h1Text: (document.querySelector('main h1')?.textContent || '').trim(), h2: document.querySelectorAll('main h2').length, sectionLabel: document.querySelector('#lean')?.getAttribute('aria-label') || '', leanBeforeArchive: (() => { const l = document.getElementById('lean'); const a = document.getElementById('archive'); return !!l && !!a && !!(l.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING); })() }))()");
-  check('论文页只有一个 h1「论文」、无 h2，Lean 列表 section aria-label 为「Lean 命题列表」且在旧流程档案之前',
-    page.h1 === 1 && page.h1Text === '论文' && page.h2 === 0 && page.sectionLabel === 'Lean 命题列表' && page.leanBeforeArchive === true,
+  const page = await evaluate("(() => { const pos = (a, b) => !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); const B = document.getElementById('bounty'), L = document.getElementById('lean'), A = document.getElementById('archive'); return { h1: document.querySelectorAll('main h1').length, h1Text: (document.querySelector('main h1')?.textContent || '').trim(), bountyTitle: (document.getElementById('bounty-title')?.textContent || '').trim(), leanTitle: (document.getElementById('lean-title')?.textContent || '').trim(), bountyRows: document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length, order: pos(B, L) && pos(L, A) }; })()");
+  check('论文页只有一个 h1「论文」，先是「可领取 · 赏金榜」（5 行），再是「已交的形式化」，最后旧流程档案',
+    page.h1 === 1 && page.h1Text === '论文' && page.bountyTitle === '可领取 · 赏金榜' && page.leanTitle === '已交的形式化'
+      && page.bountyRows === 5 && page.order === true,
     page);
 
   const d = await evaluate(LEAN_STATE);
@@ -1598,16 +1596,10 @@ async function suiteJoin() {
       && d.flow[2].title.indexOf('审计台 AI 检查') === 0
       && d.flow[3].title.indexOf('确认问题') === 0,
     d.flow.map(f => f.title));
-  check('join 赏金榜 5 行且每行有「领题 prompt」按钮',
-    d.bounty === true && d.bountyRows === 5 && d.bountyClaimRows === d.bountyRows,
-    { rows: d.bountyRows, claimRows: d.bountyClaimRows });
-  const bountyTitle = await evaluate(BOUNTY_TITLE_STATE);
-  check('赏金榜行标题是 arXiv 链接（target=_blank、rel=noreferrer）',
-    !!bountyTitle && bountyTitle.href.startsWith('https://arxiv.org/abs/')
-      && bountyTitle.target === '_blank' && bountyTitle.rel === 'noreferrer',
-    bountyTitle);
-  check('join 区块顺序：方向列 → 交了之后会怎样 → 赏金榜 → 任务 prompt → 推荐一篇论文 → 给 AI 的边界',
-    d.sectionOrder.join(',') === 'branches,flow,bounty,tasks-title,recommend,ai-rules', d.sectionOrder);
+  check('join 不再放赏金榜，hero 和方向说明里各有一个去「论文」页赏金榜（#/results?section=bounty）的链接',
+    d.bounty === false && d.bountyLinks === 2, { bounty: d.bounty, links: d.bountyLinks });
+  check('join 区块顺序：方向列 → 交了之后会怎样 → 任务 prompt → 推荐一篇论文 → 给 AI 的边界',
+    d.sectionOrder.join(',') === 'branches,flow,tasks-title,recommend,ai-rules', d.sectionOrder);
   check('join 不再有赏金猎人两档卡（#hunt）与四步说明（#steps）',
     d.hasHunt === false && d.hasSteps === false, { hunt: d.hasHunt, steps: d.hasSteps });
 
@@ -1647,6 +1639,15 @@ async function suiteJoin() {
     heroClicked === true && heroScrolled.hash === '#/join',
     { hash: heroScrolled.hash, scrollY: heroScrolled.scrollY, top: heroScrolled.top });
 
+  // 赏金榜在「论文」页最上面
+  await goHash('#/results?section=bounty', READY_BOUNTY, '论文页赏金榜就绪');
+  const bp = await evaluate("(() => { const rows = Array.from(document.querySelectorAll('#bounty .ledger:not(.ledger-spot)')); return { rows: rows.length, claimRows: rows.filter(r => Array.from(r.querySelectorAll('button')).some(b => b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.replace(/\\s+/g, ' ').trim() === '领题 prompt')).length }; })()");
+  check('论文页赏金榜 5 行且每行有「领题 prompt」按钮', bp.rows === 5 && bp.claimRows === 5, bp);
+  const bountyTitle = await evaluate(BOUNTY_TITLE_STATE);
+  check('赏金榜行标题是 arXiv 链接（target=_blank、rel=noreferrer）',
+    !!bountyTitle && bountyTitle.href.startsWith('https://arxiv.org/abs/')
+      && bountyTitle.target === '_blank' && bountyTitle.rel === 'noreferrer',
+    bountyTitle);
   const trigger = await evaluate(FOCUS_AND_CLICK_FIRST_BOUNTY);
   check('能聚焦并点到 join 赏金榜第一行的「领题 prompt」按钮',
     !!trigger && trigger.focused === true && trigger.aria.startsWith('领题 prompt'),
@@ -1696,6 +1697,8 @@ async function suiteJoin() {
   const listClosed = await waitFor('join 赏金榜「查看全部」抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
   check('赏金榜「查看全部」抽屉关闭生效', listClosed === true, listClosed);
 
+  await goHash('#/join', READY_JOIN, 'join 页面回到');
+
   await evaluate(CLIPBOARD_MOCK);
   const clicked = await evaluate(CLICK_COPY_HERO);
   check('能点到「复制 AI 参与 prompt」', clicked === true, clicked);
@@ -1725,12 +1728,13 @@ async function suiteJoin() {
     scrolled.hash === '#/join?branch=seq' && scrolled.scrollY > 0 && scrolled.top >= -2 && scrolled.top <= 140,
     scrolled);
 
-  await goHash('#/join?section=bounty', READY_JOIN_SECTION, 'join ?section=bounty 深链');
-  const bountyScrolled = await waitFor('join ?section=bounty 滚动到赏金榜', async () => {
+  await goUrl(appUrl + '#/join?section=bounty');
+  await waitFor('旧深链 join ?section=bounty 跳到论文页赏金榜', async () => (await evaluate(READY_BOUNTY)) === true, NAV_TIMEOUT);
+  const bountyScrolled = await waitFor('?section=bounty 滚动到赏金榜', async () => {
     const s = await evaluate("(() => { const el = document.getElementById('bounty'); if (!el) return null; const r = el.getBoundingClientRect(); return { hash: location.hash, scrollY: window.scrollY, top: Math.round(r.top) }; })()");
-    return s && s.hash === '#/join?section=bounty' && s.scrollY > 0 && s.top >= -2 && s.top <= 160 ? s : null;
+    return s && s.hash === '#/results?section=bounty' && s.scrollY > 0 && s.top >= -2 && s.top <= 160 ? s : null;
   }, 10000);
-  check('join ?section=bounty 滚动到 #bounty 且标题在视口内',
+  check('旧深链 #/join?section=bounty 跳到 #/results?section=bounty，滚动到 #bounty 且标题在视口内',
     !!bountyScrolled && bountyScrolled.scrollY > 0 && bountyScrolled.top >= -2 && bountyScrolled.top <= 160,
     bountyScrolled);
 
@@ -2358,7 +2362,7 @@ async function suiteMobile() {
 
     for (const route of [
       { hash: '#/results', ready: READY_RESULTS, name: '论文页旧流程档案', archive: true },
-      { hash: '#/join', ready: READY_JOIN, name: '加入' },
+      { hash: '#/results?section=bounty', ready: READY_BOUNTY, name: '论文页赏金榜' },
     ]) {
       await goHash(route.hash, route.ready, '390px ' + route.name + ' 账本行就绪');
       if (route.archive) {
@@ -2437,7 +2441,7 @@ function buildExpected() {
   const stageCount = name => found.filter(f => f.stage === name).length;
   const earlyExtra = early.filter(p => !foundSeen.has(p)).length;
   const stages = {
-    published: stageCount('published'),
+    published: stageCount('published') + earlyExtra,   // 早期结果算进已公示
     publishing: stageCount('publishing'),
     pending: stageCount('pending'),
     early: earlyExtra,

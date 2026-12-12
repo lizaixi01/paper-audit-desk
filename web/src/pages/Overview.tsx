@@ -98,17 +98,19 @@ export default function Overview() {
               <Readout value={fmtInt(done)} label="篇论文已审" />
               <Readout value={fmtInt(statements)} label="条结论写成了 Lean" />
               <Readout value={fmtInt(stages.total)} label="篇找到问题" tone="vermilion" />
-              <Readout value={fmtInt(todo)} label="篇等人来领" tone="amber" />
+              <Link to="/results?section=bounty" className="block transition-opacity hover:opacity-80" aria-label={`${fmtInt(todo)} 篇等人来领，去赏金榜领题`}>
+                <Readout value={fmtInt(todo)} label="篇等人来领" tone="amber" />
+              </Link>
               <Readout value={fmtInt(people)} label="位参与者" />
               <Readout value={fmtInt(pioneers)} label="位审计先驱者" />
             </div>
 
             <Link to="/findings" className="mt-[13px] block text-[12px] leading-5 text-dim transition-colors hover:text-ink">
               找到问题的 <b className="num font-medium text-ink">{fmtInt(stages.total)}</b> 篇里：已公示{' '}
-              <b className="num font-medium text-ink">{fmtInt(stages.published)}</b> · 公示中{' '}
+              <b className="num font-medium text-ink">{fmtInt(stages.published)}</b>
+              {stages.early > 0 && <>（含早期结果 <b className="num font-medium text-ink">{fmtInt(stages.early)}</b>）</>} · 公示中{' '}
               <b className="num font-medium text-ink">{fmtInt(stages.publishing)}</b> · 等 AI 复核{' '}
-              <b className="num font-medium text-ink">{fmtInt(stages.pending)}</b> · 早期结果{' '}
-              <b className="num font-medium text-ink">{fmtInt(stages.early)}</b>
+              <b className="num font-medium text-ink">{fmtInt(stages.pending)}</b>
               {misprints > 0 && <>；另有 <b className="num font-medium text-ink">{fmtInt(misprints)}</b> 篇只有笔误</>} →
             </Link>
 
@@ -144,11 +146,11 @@ export default function Overview() {
 
             <div className="mt-[21px] border-t border-line pt-[13px]">
               <Link
-                to="/join?section=bounty"
-                className="flex items-center justify-between gap-3 text-sm transition-colors hover:text-ink"
+                to="/results?section=bounty"
+                className="flex items-center justify-between gap-3 text-sm font-semibold text-amber transition-colors hover:text-ink"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  赏金榜 · 去加入页领题 <ArrowRight size={14} aria-hidden="true" />
+                  赏金榜 · 去「论文」页领题 <ArrowRight size={14} aria-hidden="true" />
                 </span>
                 <span className="num text-xs text-dim">
                   待领 <b className="font-medium text-ink">{fmtInt(todo)}</b>

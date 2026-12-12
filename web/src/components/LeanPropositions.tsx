@@ -28,6 +28,8 @@ export default function LeanPropositions({
   titles,
   loading = false,
   heading = true,
+  title = 'Lean 命题',
+  hint = '参与者写成 Lean 的论文结论 · 审计台 AI 审核冻结，形式化者附的反例由 CI 自动判定',
   initialQuery = '',
 }: {
   lean?: LeanData | null
@@ -35,6 +37,8 @@ export default function LeanPropositions({
   loading?: boolean
   /** 页面自己已有 h1 时传 false，只保留 KPI / 搜索 / 列表。 */
   heading?: boolean
+  title?: React.ReactNode
+  hint?: React.ReactNode
   /** 深链（?paper=编号）带进来的搜索词；变了就跟着换。 */
   initialQuery?: string
 }) {
@@ -108,8 +112,8 @@ export default function LeanPropositions({
   return (
     <Section
       id="lean"
-      title="Lean 命题"
-      hint={<span>参与者写成 Lean 的论文结论 · 审计台 AI 审核冻结，形式化者附的反例由 CI 自动判定</span>}
+      title={title}
+      hint={<span>{hint}</span>}
       actions={<a className="link-quiet text-sm" href={LEAN_PROCESS} target="_blank" rel="noreferrer">流程说明 ↗</a>}
     >
       {body}

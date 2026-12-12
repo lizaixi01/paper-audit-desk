@@ -64,9 +64,9 @@ describe('stats 口径', () => {
     expect(bountyEntries(tasks, claims, auditedPapers(lean)).map((r) => r.id).sort()).toEqual(['p3', 'p5', 'p6'])
   })
 
-  it('找到问题按阶段分，早期结果另算一档', () => {
+  it('找到问题按阶段分，早期结果算进已公示', () => {
     expect(early).toEqual(['p9'])
-    expect(problemStages(ov, early)).toEqual({ published: 1, publishing: 0, pending: 1, early: 1, total: 3 })
+    expect(problemStages(ov, early)).toEqual({ published: 2, publishing: 0, pending: 1, early: 1, total: 3 })
     expect(problemStages(ov, ['p1'])).toMatchObject({ early: 0, total: 2 })   // 早期结果已在 found 里不重复算
   })
 

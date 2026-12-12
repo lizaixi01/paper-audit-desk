@@ -9,7 +9,7 @@ import { isLeanDone, isOpen } from './desk'
  * - 可领取：desk.py 允许领（isOpen），没标「暂时没法形式化」，也还没有通过审核的 Lean。
  * - 其他：旧流程审过、还没有 Lean 的，或标了「暂时没法形式化」的。
  * - 找到问题：Lean 证伪、第二版等价、没人异议、不是笔误（和积分里的「找到问题」同一口径），
- *   按走到哪一步分已公示 / 公示中 / 等关卡；早期结果（AI4math，findings.json 里 source 不是 desk）另算一档。
+ *   按走到哪一步分已公示 / 公示中 / 等关卡；早期结果（AI4math，findings.json 里 source 不是 desk）算进已公示，early 单独给出它的篇数。
  * - 确认有问题（Lean 页 KPI）：isLeanDone，即上面「已公示」那一档。
  * 审计台 AI 写的第二版（status=second）只用来证等价，不算命题。
  * 首页和加入页不加载 lean.json：同一口径由 tools/lean_desk.py overview() 算好写进 overview.json，
@@ -45,6 +45,7 @@ export interface PaperSets {
 }
 
 export interface ProblemStages {
+  /** 已公示，含早期结果。 */
   published: number
   publishing: number
   pending: number
@@ -67,7 +68,7 @@ export function problemStages(ov?: Overview | null, early: string[] = []): Probl
   const seen = new Set(found.map((f) => String(f.paper)))
   const count = (st: string) => found.filter((f) => f.stage === st).length
   const e = early.filter((p) => !seen.has(p)).length
-  return { published: count('published'), publishing: count('publishing'), pending: count('pending'), early: e, total: found.length + e }
+  return { published: count('published') + e, publishing: count('publishing'), pending: count('pending'), early: e, total: found.length + e }
 }
 
 export function poolState(task: Task, claims: Record<string, Claim>, audited: Set<string>): PoolState {
