@@ -325,7 +325,8 @@ def mine(user):
                            next='两家模型都认为这条形式化和原文不符：照 why 改好后重新 formalise；觉得判错了就开 misformal 说明')
                 todo_items.append(row)
             elif not conf:
-                row['next'] = ('两版证不出等价，模型也没判出是哪一版读错了，等人来看' if d else
+                row['next'] = ('两版证不出等价，审计台 AI 会再判一次、重写第二版' if d.get('outcome') == 'unclear' and not c.get('second_redone') else
+                               '两版证不出等价，模型也没判出是哪一版读错了，等人来看' if d else
                                '等审计台 AI 写第二版并证明等价' if (c.get('ai_second') or {}).get('tries', 0) < 3
                                else '审计台 AI 写不出第二版，等别人独立再写一份')
                 waiting.append(row)
