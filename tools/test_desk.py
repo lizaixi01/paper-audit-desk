@@ -84,6 +84,10 @@ class Submit(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
+        p = mock.patch.dict(desk.os.environ, {'DESK_AGENT_FILE': str(self.dir / 'agent.json')})   # 不写到仓库里
+        p.start()
+        self.addCleanup(p.stop)
+        self.addCleanup(desk.AGENT.clear)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -94,7 +98,7 @@ class Submit(unittest.TestCase):
 
     def test_lean_submission_without_model_is_sent_back(self):
         proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
-        env = {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_')) or k in desk.MODEL_ENV}
+        env = {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_')) and k != 'DESK_AGENT_FILE' or k in desk.MODEL_ENV}
         calls, buf = [], io.StringIO()
         with mock.patch.dict(desk.os.environ, env), mock.patch.object(desk.subprocess, 'run', fake_run('x\n', calls)), \
                 mock.patch.object(sys, 'argv', ['desk.py', 'refute', 'A12.claim_3', proof]), redirect_stdout(buf):
@@ -121,6 +125,24 @@ class Submit(unittest.TestCase):
         with mock.patch.dict(desk.os.environ, dict(env, ANTHROPIC_MODEL='claude-opus-5-5')):
             self.assertEqual(desk.detect_agent(given={})['model'], 'claude-opus-5-5')   # Harness 环境变量里有就自动填
 
+    def test_model_from_claim_is_reused_on_submit(self):
+        proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
+        env = {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_')) and k != 'DESK_AGENT_FILE' or k in desk.MODEL_ENV}
+        env['DESK_AGENT_FILE'] = str(self.dir / 'agent.json')
+        self.addCleanup(desk.AGENT.clear)
+        with mock.patch.dict(desk.os.environ, env), mock.patch.object(desk, 'get', lambda n: {}), mock.patch.object(desk.os, 'unlink'), \
+                mock.patch.object(desk, 'me', lambda: 'alice'), mock.patch.object(desk, 'self_update', lambda: None):
+            calls = []
+            with mock.patch.object(desk.subprocess, 'run', fake_run('https://github.com/o/r/issues/7\n', calls)), \
+                    mock.patch.object(sys, 'argv', ['desk.py', 'claim', '2501.00001', '--model', 'GPT-6.2 Sol', '--effort', 'xhigh']), \
+                    redirect_stdout(io.StringIO()):
+                desk.main()
+            self.assertEqual(desk.remembered()['model'], 'gpt-6.2-sol')        # 领取时记下（已统一写法）
+            desk.AGENT.clear()
+            title, body = self.run_main('refute', 'A12.claim_3', proof)          # 提交时没报：自动沿用
+            self.assertIn('"model": "gpt-6.2-sol"', body.read_text(encoding='utf-8'))
+            self.assertIn('"effort": "xhigh"', body.read_text(encoding='utf-8'))
+
     def test_titles_and_bodies(self):
         proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
         with mock.patch.object(desk.os, 'unlink'):
@@ -128,7 +150,7 @@ class Submit(unittest.TestCase):
             self.assertEqual(title, 'refute A12.claim_3')
             self.assertNotIn('desk-agent {"model"', body.read_text(encoding='utf-8'))   # unknown 记为未报
             self.assertIn('```lean\nimport Mathlib', body.read_text(encoding='utf-8'))
-            with mock.patch.dict(desk.os.environ, {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_'))}):
+            with mock.patch.dict(desk.os.environ, {k: '' for k in desk.os.environ if k.startswith(('AI_AGENT', 'CLAUDE', 'CODEX', 'DESK_')) and k != 'DESK_AGENT_FILE'}):
                 title, body = self.run_main('misformal', 'A12.claim_3', '形式化漏了 n ≥ 3 的前提')
                 self.assertEqual((title, body.read_text(encoding='utf-8')), ('misformal A12.claim_3', '形式化漏了 n ≥ 3 的前提'))
                 # 自报的模型 / Harness / 推理强度：正文末尾一行隐藏标记，参数不进标题和正文
