@@ -15657,6 +15657,35 @@
     "effort": "high"
    },
    "package": true
+  },
+  "A2489": {
+   "id": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "issue": 2489,
+   "at": "2026-12-12T08:25:58Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 2.4",
+     "why": "原文条件为 Let m be an odd positive integer，但在 m=1 时印刷版公式中的 2^(m-2) = 2^(-1) = 1/2 不是整数，多项式指数 2^(m-2)-1 = -1/2 与 2^m - 2^(m-2) - 1 = 1/2 均非整数，在有限域 F_2 上不构成良定义多项式。若在 Lean 中直接写 2^(m-2)-1 会触发自然数减法截断（1-2=0），违反 junk_values；若人为补充 m>1 则违背 as_printed 规则。"
+    },
+    {
+     "label": "Corollary 3.6",
+     "why": "原文条件为 4 ∣ m，但印刷版公式 g(x) = x^(2^((m+1)/2)+3) * (x^4 + x^(2^((m+3)/2)+2) + x^(2^((m+5)/2)))^(2^m-2) 中，对所有满足 4 ∣ m 的偶数 m，(m+1)/2、(m+3)/2、(m+5)/2 均为半整数，导致 2^((m+1)/2) 等均为无理数而非自然数指数。在 Lean 中若用自然数除法写 (m+1)/2 会静默向下取整为 m/2，既触发 junk_values 又掩盖了印刷版非整数指数笔误。"
+    },
+    {
+     "label": "Corollary 3.8",
+     "why": "原文条件为 4 ∣ m，但印刷版公式 g(x) = x^(2^((m+1)/2)+2) * (x^2 + x^(2^((m+1)/2)+1) + x^(2^((m+3)/2)))^(2^m-2) 中，对所有满足 4 ∣ m 的偶数 m，(m+1)/2 与 (m+3)/2 均为半整数，导致指数不是自然数。若在 Lean 中用自然数除法静默向下取整，反而会使该命题巧合地变为作者本意的真命题，违背 junk_values 与 as_printed 规则。"
+    }
+   ],
+   "agent": {
+    "model": "gemini-3-pro",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -43102,6 +43131,258 @@
     "at": "2026-12-12T08:04:47Z",
     "module": "Audit.A2504",
     "name": "refute_claim_25",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_1": {
+   "id": "A2489.claim_1",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Theorem 2.1",
+   "original": "For any odd integer $m>1$, $f(x)=x + x^{2^{(m+1)/2}-1} + x^{2^m-2^{(m+1)/2}+1}$ is a permutation polynomial over $\\mathbb{F}_{2^m}$.",
+   "plain": "对任意大于 1 的奇整数 m 及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^((m+1)/2)-1) + x^(2^m - 2^((m+1)/2) + 1) 是 F 上的双射（置换多项式）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_2": {
+   "id": "A2489.claim_2",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Theorem 2.2",
+   "original": "Let $m>1$ be an odd positive integer. Then $f(x)=x^{2^{(m-1)/2}-1} + x^{2^m-2^{(m-1)/2}-2} + x^{2^m - 2^{(m-1)/2} -1}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
+   "plain": "对任意大于 1 的正奇数 m 及任意阶为 2^m 的有限域 F，映射 x ↦ x^(2^((m-1)/2)-1) + x^(2^m - 2^((m-1)/2) - 2) + x^(2^m - 2^((m-1)/2) - 1) 是 F 上的双射（置换多项式）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_3": {
+   "id": "A2489.claim_3",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Theorem 2.3",
+   "original": "Let $m$ be an odd integer. Then $f(x)=x+x^3+x^{2^m-2^{(m+3)/2}+2}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
+   "plain": "照印刷版形式化：对任意正奇数 m（因有限域 F_{2^m} 隐含 m>0）及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^3 + x^(2^m + 2 - 2^((m+3)/2)) 是 F 上的双射。原文漏掉了 m>1 的条件：当 m=1 时指数 2^1 - 2^2 + 2 = 0，在 F_2 上 f(x) = x + x^3 + 1 满足 f(0) = f(1) = 1，不是置换。用 2^m + 2 - 2^((m+3)/2) 书写避免自然数减法截断（对所有奇数 m >= 1 均有 2^m + 2 >= 2^((m+3)/2)）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_4": {
+   "id": "A2489.claim_4",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Lemma 3.1",
+   "original": "Let $m$ be a positive integer. The equation $x^2+ux+v=0$, where $u,v \\in \\mathbb{F}_{2^m}$, $u\\neq 0$, has roots in $\\mathbb{F}_{2^m}$ if and only if $\\mathrm{Tr}_m(v/u^2)=0$.",
+   "plain": "对任意正整数 m、任意阶为 2^m 的有限域 F 以及 u, v ∈ F（u ≠ 0），方程 x^2 + u*x + v = 0 在 F 中有根当且仅当绝对迹 Tr_m(v / u^2) = ∑_{i=0}^{m-1} (v / u^2)^(2^i) = 0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_5": {
+   "id": "A2489.claim_5",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Theorem 3.2",
+   "original": "For any even integer $m \\ge 2$, $f(x)=x + x^{2^{(m+2)/2}-1} + x^{2^m-2^{m/2}+1}$ is a permutation polynomial over $\\mathbb{F}_{2^m}$.",
+   "plain": "对任意大于等于 2 的偶数 m 及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^((m+2)/2)-1) + x^(2^m - 2^(m/2) + 1) 是 F 上的双射（置换多项式）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_6": {
+   "id": "A2489.claim_6",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Lemma 3.3",
+   "original": "Let $k$ be a positive integer and $q$ be a prime power with $q\\not\\equiv 0 \\pmod{3}$, and let $\\bar{y}$ denote $y^{q^{m/2}}$, where $m$ is an even positive integer. Then the equation $y^{2k}+y^k\\bar{y}^k+\\bar{y}^{2k}=0$ has the only solution $y=0$ in $\\mathbb{F}_{q^m}$ if and only if one of the following conditions holds: (i) $m \\equiv 0 \\pmod{4}$; (ii) $q \\equiv 1 \\pmod{3}$; (iii) $m \\equiv 2 \\pmod{4}$, $q\\equiv 2\\pmod{3}$ and $\\exp_3(k)\\ge \\exp_3(q^{m/2}+1)$.",
+   "plain": "对任意正整数 k、不被 3 整除的素数幂 q、正偶数 m 以及任意阶为 q^m 的有限域 F，记 ȳ = y^(q^(m/2))，则方程 y^(2k) + y^k * ȳ^k + ȳ^(2k) = 0 在 F 中仅有唯一解 y = 0 当且仅当以下三条之一成立：(i) 4 ∣ m；(ii) q ≡ 1 (mod 3)；(iii) m ≡ 2 (mod 4) 且 q ≡ 2 (mod 3) 且 v_3(k) ≥ v_3(q^(m/2) + 1)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_7": {
+   "id": "A2489.claim_7",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Theorem 3.4",
+   "original": "Let $k$ be a positive integer and $q$ be a prime power with $q \\not\\equiv 0 \\pmod{3}$, and let $m$ be an even positive integer. Then $f(x)=x+x^{kq^{m/2}-(k-1)}+x^{(k+1)-kq^{m/2}}$ is a permutation polynomial of $\\mathbb{F}_{q^m}$ if and only if one of the following three conditions holds: (i) $m \\equiv 0 \\pmod{4}$; (ii) $q \\equiv 1 \\pmod{3}$; (iii) $m \\equiv 2 \\pmod{4}$, $q\\equiv 2\\pmod{3}$ and $\\exp_3(k)\\ge \\exp_3(q^{m/2}+1)$.",
+   "plain": "对任意正整数 k、不被 3 整除的素数幂 q、正偶数 m 以及任意阶为 q^m 的有限域 F，映射 x ↦ x + x^(k*q^(m/2) - (k-1)) + x^((k+1) - k*q^(m/2))（第三项按原文证明 Eq. (3.11) 中负整数幂 x^(k+1)/x̄^k 在域 F 上的整数次幂 zpow 解释，当指数为负时在 x=0 处取 0，与模 q^m-1 约化为正指数的有限域函数一致）是 F 上的双射当且仅当 (i) 4 ∣ m，或 (ii) q ≡ 1 (mod 3)，或 (iii) m ≡ 2 (mod 4) 且 q ≡ 2 (mod 3) 且 v_3(k) ≥ v_3(q^(m/2) + 1)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_8": {
+   "id": "A2489.claim_8",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Corollary 3.5",
+   "original": "Suppose $4\\mid m$. Then $f(x)=x+x^{2^{m/2+1}-1}+ x^{2^m-2^{m/2+1}+2}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
+   "plain": "对任意满足 4 ∣ m 的正整数 m（按第 3 节全局约定 m 为正偶数）及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^(m/2+1)-1) + x^(2^m - 2^(m/2+1) + 2) 是 F 上的双射。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-3-pro",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A2489.claim_9": {
+   "id": "A2489.claim_9",
+   "form": "A2489",
+   "paper": "1402.5734",
+   "user": "jacobsu371-oss",
+   "label": "Corollary 3.7",
+   "original": "Suppose $4\\mid m$. Then $f(x)=x+x^{2^{m/2}}+ x^{2^m-2^{m/2}+1}$ is a permutation polynomial of $\\mathbb{F}_{2^m}$.",
+   "plain": "对任意满足 4 ∣ m 的正整数 m（按第 3 节全局约定 m 为正偶数）及任意阶为 2^m 的有限域 F，映射 x ↦ x + x^(2^(m/2)) + x^(2^m - 2^(m/2) + 1) 是 F 上的双射。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "jacobsu371-oss",
+    "issue": 2489,
+    "at": "2026-12-12T08:25:58Z",
+    "module": "Audit.A2489",
+    "name": "prove_claim_9",
     "agent": {
      "model": "gemini-3-pro",
      "harness": "antigravity",
