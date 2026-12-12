@@ -17050,6 +17050,39 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A2540": {
+   "id": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "issue": 2540,
+   "at": "2026-12-12T10:57:30Z",
+   "version": "v6",
+   "skipped": [
+    {
+     "label": "Lemma 10.3",
+     "why": "Definition 10.2 需要复多变量的多重偏导 sup 范数；尚未把这些范数、两类 Euler 因子的一致绝对收敛与解析延拓条件一并写出。只写原点取值会遗漏主结论。"
+    },
+    {
+     "label": "Lemma 10.4",
+     "why": "尚未完成随 m 变化的 2m 重复围道积分与 C^j(D_σ^m) 型误差的共同定义。以 m=1 或省略导数误差替代会改变原命题。"
+    },
+    {
+     "label": "Lemma 10.6",
+     "why": "(10.11) 后的 E_p^(0) 分解及三类乘积的绝对收敛还未建模，缺少对 (10.12)–(10.14) 都使用同一实际局部因子的定义。未只形式化单一质数因子。"
+    },
+    {
+     "label": "Lemma A.3",
+     "why": "需同时定义双重围道积分、残差 f(z,−z) 的单重积分、z′ 的复偏导和全域增长约束。目前未完成共享同一解析函数的积分定义与可积性量词，不能只形式化主项。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -54151,6 +54184,701 @@
     "agent": {
      "model": "unknown",
      "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_1": {
+   "id": "A2540.claim_1",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Theorem 1.1",
+   "original": "The prime numbers contain infinitely many arithmetic progressions of length k for all k.",
+   "plain": "对每个正整数 k，有无穷多个不同的 k 项素数等差数列。公差取正；按项集合区分数列，尤其不会用同一项和不同公差重复计数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "§9 从 Theorem 3.5、Proposition 9.1 和 W-整形素数均值推出主定理；这几项的无条件 Lean 证明未接通。检查了正公差与 k=1 的重复计数问题；不以有限枚举代替全称证明。"
+  },
+  "A2540.claim_2": {
+   "id": "A2540.claim_2",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Theorem 1.2",
+   "original": "A⊆P, limsup_{N→∞} π(N)⁻¹|A∩[1,N]|>0 ⟹ infinitely many k-term APs in A for every k.",
+   "plain": "任意素数子集若相对上密度为正，每个正长度均有无穷多条等差数列。在实数有界比率上，正上极限等价于存在正阈值、任意远仍有 N 达到阈值；只用 N≥2 的比率。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "§11 的 b mod W 鸽巢选择须沿素数模数的子列保住相对密度，并与适用于该子列的迁移定理衔接。已区分上密度与下密度；没有用一个固定余数类的特例替代证明。"
+  },
+  "A2540.claim_3": {
+   "id": "A2540.claim_3",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 2.1",
+   "original": "δ>0, k≥3, N≥N₀(δ,k), A⊆ℤ_N, |A|≥δN ⟹ A contains a k-term AP.",
+   "plain": "按脚注 1 的素数模数约定，对每个 δ>0 和 k≥3 存在统一的自然数阈值，使任何达到密度的集合含 k 个互异的等差项。阈值集合非空后自然数良序给出最小阈值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_4": {
+   "id": "A2540.claim_4",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 2.3",
+   "original": "(2.2)–(2.3) ⇒ E_{x,r}∏_{j=0}^{k−1}f(x+jr) ≥ c(k,δ)−o_{k,δ}(1), c(k,δ)>0.",
+   "plain": "固定 k≥1、0<δ≤1。均值至少 δ 的 [0,1] 值函数有统一正的加权等差数列平均下界，误差可以在充分大的素数模数下统一压到任意正数。计数按原式含 r=0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_5": {
+   "id": "A2540.claim_5",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 3.4",
+   "original": "ν k-pseudorandom ⇒ ν_{1/2}=(ν+ν_const)/2=(ν+1)/2 k-pseudorandom.",
+   "plain": "把伪随机权重与常函数 1 平均后，非负性和归一化、原规格的线性形式条件及相关条件都仍成立。证明用子集展开和有限和的实幂矩界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_6": {
+   "id": "A2540.claim_6",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Theorem 3.5",
+   "original": "(3.7)–(3.8) ⇒ E_{x,r}∏_{j=0}^{k−1}f(x+jr) ≥ c(k,δ)−o_{k,δ}(1), with c(k,δ) as in Proposition 2.3.",
+   "plain": "固定 k≥3 和 0<δ≤1，同一正常数适用于稠密版和全部由 k-伪随机权重控制的函数；给定权重族，误差对容许的 f 一致。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_7": {
+   "id": "A2540.claim_7",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 5.2",
+   "original": "‖ν−ν_const‖_{U^d}=‖ν−1‖_{U^d}=o(1), 1≤d≤k−1.",
+   "plain": "k-伪随机权重与常函数 1 的差，在范围内每阶 Gowers 范数中都趋于 0。用原文实值立方体平均的 2⁻ᵈ 次幂定义；逐阶应用 (5.9) 的子集展开。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_8": {
+   "id": "A2540.claim_8",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 5.3",
+   "original": "|f_j|≤ν+1; E_{x,r}∏_{j=0}^{k−1}f_j(x+c_jr)=O(inf_j ‖f_j‖_{U^{k−1}})+o(1).",
+   "plain": "在原文允许的 k 个连续整数的任意排列上，混合加权平均的绝对值由最小 Gowers 范数乘常数及一致小误差控制。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_9": {
+   "id": "A2540.claim_9",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 6.1",
+   "original": "⟨F,DF⟩=‖F‖_U^{2^{k−1}}; ‖DF‖_{U*}=‖F‖_U^{2^{k−1}−1}; |F|≤ν+1 ⇒ ‖DF‖_∞≤2^{2^{k−1}−1}+o(1).",
+   "plain": "保留两个等式和有额外点态前提的上界。DF 是删去零顶点的立方体平均；这里 U=U^{k−1}。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_10": {
+   "id": "A2540.claim_10",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 9.1",
+   "original": "ε_k=1/[2^k(k+4)!]; ν≥k⁻¹2^{−k−5}Λ̃ on [ε_kN,2ε_kN]; ν k-pseudorandom.",
+   "plain": "对固定 k 及充分慢的截点 w(N)，存在一族 k-伪随机权重，在两个端点均含的窗口内支配指定倍数的 Λ̃。ε_k 的分母按 §9 的 ε_k<1/k 和后续定义解读。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "Definition 9.3 给出候选权重，还缺 Lemma 9.7、Propositions 9.8 与 9.10 的无条件结论。已把 W 定成 §9 的 p≤w 素数乘积并核对支配系数；未构造反例。"
+  },
+  "A2540.claim_11": {
+   "id": "A2540.claim_11",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 9.9",
+   "original": "m≥1; τ(n)≥1 (n≠0); ∏_{p|Δ}(1+O_m(p^{−1/2}))≤∑_{1≤i<j≤m}τ(h_i−h_j); E(τ^q(n) | 0<|n|≤N)=O_{m,q}(1) for 0<q<∞.",
+   "plain": "保留印刷版 m≥1。列表末项写成 h_j，按 Δ 的引用定义和 RHS 的上标 m 读作 m 个移位。O 因子写为任意给定、满足相应量级的素数索引误差；m=1 时不取任何误差因子。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "refute_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_12": {
+   "id": "A2540.claim_12",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 9.4",
+   "original": "ν(n)≥0; ν(n)≥k⁻¹2^{−k−5}Λ̃(n) if ε_kN≤n≤2ε_kN, for N sufficiently large.",
+   "plain": "Definition 9.3 的截断除数和平方权重非负；慢截点和大 N 下，窗口内支配 Λ̃。质数情形下唯一纳入的除数是 1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_13": {
+   "id": "A2540.claim_13",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 9.7",
+   "original": "E(ν)=1+o(1), for ν of Definition 9.3.",
+   "plain": "Definition 9.3 权重在整个素数剩余类环上的归一化平均趋于 1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文以 Proposition 9.5 的一变量情形控制窗口内均值，窗口外恒 1。尚缺一变量 Goldston–Yıldırım 二次均值的无条件 Lean 证明；未把它加入假设来冒充证明。"
+  },
+  "A2540.claim_14": {
+   "id": "A2540.claim_14",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 9.8",
+   "original": "ν satisfies the (k·2^{k−1},3k−4,k)-linear forms condition.",
+   "plain": "与 Definition 9.3 中相同的权重满足给定规格的线性形式条件，保留任意平移项和相应一致误差。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "§9 要划分 Q^t 个盒子并一致估计越过窗口端点的坏盒子，还需 9.5；未获得带这些边界和爬升速度的证明，也未将零平移计算当成一般情形。"
+  },
+  "A2540.claim_15": {
+   "id": "A2540.claim_15",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 9.10",
+   "original": "ν satisfies the 2^{k−1}-correlation condition.",
+   "plain": "该除数权重满足所有 1<m≤2^{k−1} 的移位相关界，移位可重复；同一个 τ 也满足所有规定实指数的矩界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需要 9.6 的筛法界、重复移位处的除数上界和 9.9 的适用范围。已区分重复与互异移位及空积的边界；没有无条件证明或可用反例。"
+  },
+  "A2540.claim_16": {
+   "id": "A2540.claim_16",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 9.5",
+   "original": "E_{x∈B}∏_i Λ_R(θ_i(x))²=(1+o_{m,t}(1))(W log R/φ(W))^m.",
+   "plain": "正 m,t，整数线性系数受 √w/2 约束，非零且无有理比例；θ_i=Wψ_i+1。每个区间长度至少 R^{10m} 的乘积盒子上，对整数点作归一化平均。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "§10 从 CRT 局部密度、Euler 乘积连续性和 Lemma 10.4 的围道误差读出主项；这些统一解析估计尚未接通。有限盒子算例不能证伪慢增长渐近。"
+  },
+  "A2540.claim_17": {
+   "id": "A2540.claim_17",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 9.6",
+   "original": "(9.1): E_{x∈B}∏_i Λ_R(W(x+h_i)+1)² ≤(1+o_m(1))(W log R/φ(W))^m∏_{p|Δ}(1+O_m(p^{−1/2})).",
+   "plain": "区间内对整数点平均；保留长区间、不同整移位与 |h_i|≤N²。右侧 O 因子以取统一非负上界常数的方式表达。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需要含坏素数的 Euler 乘积估计 10.6，配合 10.4 控制积分和导数项。已保留 Δ 依赖并区分 m=1 时的空积；尚无整条证明。"
+  },
+  "A2540.claim_18": {
+   "id": "A2540.claim_18",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 5.4",
+   "original": "With J_d of (5.17) and P_d of (5.18), |J_d|²≤P_d J_{d+1} for 0≤d≤k−2.",
+   "plain": "任意符合同坐标独立性条件的 φ_i 和由 ν 控制的 f_i；在逐步复制最后 d 个坐标的立方体平均上，保留 J 与 P 的所有乘积因子及平方根。证明将新增坐标换元后应用加权 Cauchy–Schwarz。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_19": {
+   "id": "A2540.claim_19",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 6.2",
+   "original": "ψ(x)=Φ(DF₁(x),…,DF_K(x)); ⟨ν−1,ψ⟩=o_{K,Φ}(1), uniformly for Φ in compact E⊂C⁰(I^K).",
+   "plain": "固定连续测试函数有一致趋零误差；若测试函数在一致拓扑的紧集内变化，同样一致。分别输出 DF 值确在定义域 I，截取映射在此范围为恒等。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_20": {
+   "id": "A2540.claim_20",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 6.3",
+   "original": "P of degree d≥1 with fixed real coefficients; ‖P(DF₁,…,DF_K)‖_{(U^{k−1})*}=O_{K,d,P}(1).",
+   "plain": "沿论文紧邻的归一化 (6.8) 取 |F_j|≤ν，任意固定实系数、总次数 d 的多项式，其复合的 Gowers 对偶范数统一有界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_21": {
+   "id": "A2540.claim_21",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 8.1",
+   "original": "(8.1) E(ν1_Ω)=o_ε(1); (8.2) ‖(1−1_Ω)E(ν−1|B)‖∞=o_ε(1); (8.3) ‖(1−1_Ω)(f−E(f|B))‖_{U^{k−1}}≤ε^{1/2^k}.",
+   "plain": "对固定小 ε 和充分大模数，在有限空间上用原子等价关系表示 σ-代数，条件期望取原子平均；异常集必须是原子的并，前两误差对 f 一致趋零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_22": {
+   "id": "A2540.claim_22",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 10.1",
+   "original": "p≤w ⇒ ω_X(p)=0 (X≠∅), E_p=1; p>w ⇒ ω_X(p)=p⁻¹ if |X|=1, ω_X(p)≤p⁻² if |X|≥2.",
+   "plain": "对 9.5 的整数系数条件，用剩余类零点个数除以空间大小定义 ω，并按 (10.7) 定义局部因子 E_p。利用二阶子式的严格界保持独立性，再以纤维计数给出两个分支。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_23": {
+   "id": "A2540.claim_23",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 10.5",
+   "original": "p≤w ⇒ ω_X(p)=0 (X≠∅), E_p=1; p>w ⇒ ω_X(p)=p⁻¹ if |X|=1, ω_X(p)≤p⁻¹ if |X|≥2, and ω_X(p)=0 if |X|≥2 and p∤Δ.",
+   "plain": "这是 9.6 移位情形的逐素数因子。当 p>w，每个同余式恰有一个根；若两个移位的条件共用一个根，则其差被 p 整除，从而 p|Δ。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_24": {
+   "id": "A2540.claim_24",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma 5.5",
+   "original": "E_{x,h}(|W(x,h)−1|^n∏_{ω∈{0,1}^{k−1}}ν(x+ω·h))=0^n+o(1), n=0,2.",
+   "plain": "用 (5.25) 后的纤维平均定义 W，系数按 (5.22) 且 c₀=0；按原文保留 n=0 和 n=2。三个力矩 q=0,1,2 的线性形式在纤维上先换到均匀参数，再缩放 h 坐标以得到有界整数系数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_25": {
+   "id": "A2540.claim_25",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma A.1",
+   "original": "𝒵={s: 10≥Re s≥1−β/log(|Im s|+2)}; ζ meromorphic, with simple pole only at 1 and no zeros; ζ(s)−1/(s−1)=O(log(|Im s|+2)), 1/ζ(s)=O(log(|Im s|+2)).",
+   "plain": "充分小的 β 给经典无零区域。极点用亚纯阶 −1 表示；两个含极点的式子在去极点域上写一致界，按原文的可去延拓读法包含极点处极限。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文引用 Titchmarsh 第 3 章。选定 Mathlib 中的 ζ 函数后尚需整个经典对数无零区及倒数界，而非只证明 Re s>1；无数值反例。"
+  },
+  "A2540.claim_26": {
+   "id": "A2540.claim_26",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Lemma A.2",
+   "original": "(A.2) ∫_{Γ₀}log^B(|z|+2)|R^z dz/z^A| ≪_{A,B} exp(−δ√log R); (A.3) ∫_{Γ₁}log^B(|z|+2)|R^z dz/z²| ≪_B log R.",
+   "plain": "在附录固定的 β 下，对 A>1 的两条绝对围道积分作原文渐近估计。以参数 t 拉回到实轴，显式计入 Γ₀ 的速度，同时证明两个积分绝对可积。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_27": {
+   "id": "A2540.claim_27",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 7.2",
+   "original": "(7.1) ‖G−E(G|B∨B_{ε,η}(G))‖∞≤ε; at most O(1/ε) atoms; (7.2) ‖(1_A−Ψ_A(G))(ν+1)‖₁=O(η), Ψ_A∈E_{ε,η}⊂C⁰(I) compact.",
+   "plain": "对取值于 I 的 G 构造有限原子代数。与任意代数合并后条件均值误差至多 ε，原子数为 O(1/ε)，每个原子的指示函数可在 ν+1 加权 L¹ 中用连续截止函数逼近；统一紧族不依赖 ν、N、G 或原子。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_28": {
+   "id": "A2540.claim_28",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 7.3",
+   "original": "(7.4) ‖DF_j−E(DF_j|B)‖∞≤ε; (7.5) E((ν+1)1_Ω)=O_{K,ε}(η^{1/2}); (7.6) ‖(1−1_Ω)E(ν−1|B)‖∞=O_{K,ε}(η^{1/2}).",
+   "plain": "B 是由 Proposition 7.2 合同给出的 K 个原子代数的 join。先约束 η，再取 N 充分大；保留每个基本对偶函数的条件均值逼近、可测异常集的加权质量及异常集外的统一均值界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2540.claim_29": {
+   "id": "A2540.claim_29",
+   "form": "A2540",
+   "paper": "math/0404188",
+   "user": "gengmj",
+   "label": "Proposition 8.2",
+   "original": "(8.10)–(8.15): bounds for (1−1_ΩK)E(f|B_K) and F_{K+1}; enlarge Ω_K while retaining (8.13)–(8.14) and gaining 2^(1−2^k) ε in squared L² energy.",
+   "plain": "按 (8.5)、(8.8)、(8.12) 用同一组 Proposition 7.2 原子代数及新残差追加一个因子。对足够小的 ε，先约束 η，再取 N 充分大；大 O 写成统一常数。旧 Ω 可任意，旧 Ω 可测时新 Ω 也可测，供 8.1 迭代使用。原文能量增量等于 ε/(2(2^(2^(k−1)−1))²)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T10:57:30Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
      "harness_version": "unknown",
      "effort": "unknown"
     }
