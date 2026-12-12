@@ -16315,7 +16315,29 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 2.1",
+     "Theorem 2.2",
+     "Theorem 2.3",
+     "Theorem 2.4",
+     "Theorem 2.5",
+     "Theorem 2.6",
+     "Theorem 2.7",
+     "Theorem 3.1",
+     "Theorem 3.2",
+     "Theorem 3.3",
+     "Equation (3.8)",
+     "Theorem 3.4"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T09:31:46Z"
+   }
   }
  },
  "claims": {
@@ -48881,8 +48903,17 @@
    "label": "Theorem 2.7",
    "original": "For n≥0, λⁿ/(n+1)^k=1/(n+1) Σ_{m=1}^n m D̂_{m−1,λ}^(k) S₂(n+1,m)=1/(n+1) Σ_{m=0}^{n−1}(m+1) D̂_{m,λ}^(k) S₂(n+1,m+1).",
    "plain": "原 A2347.claim_1 保留定理 2.7 的量词和两处上界，改按 (2.15) 定义多重 Daehee 数。对全部 λ、整数 k、非负 n 比较原文三式。第一和从 1 到 n，第二和从 0 到 n−1，n=0 时两和均空。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "problem",
+     "note": "The paper states: “λ^n/(n+1)^k = (1/(n+1))∑_{m=1}^{n+1}m D̂_{m−1,λ}^{(k)}S₂(n+1,m) = (1/(n+1))∑_{m=0}^{n−1}(m+1)D̂_{m,λ}^{(k)}S₂(n+1,m+1).” The Lean first sum stops at n (`Icc 1 n`), whereas the printed upper limit is n+1; this silently changes the printed result. Lean does retain the printed second sum’s upper limit n−1, including its empty n=0 case.",
+     "readback": "For every real degeneration parameter a, integer k, and natural n, the Lean proposition identifies a^n/(n+1)^k with a first sum over m=1,...,n, and then identifies that first sum with a second sum over m=0,...,n−1, using the multiple degenerate Daehee coefficients and ordinary Stirling numbers of the second kind.",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -48899,7 +48930,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "notified": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_2": {
    "id": "A2531.claim_2",
@@ -48909,12 +48941,22 @@
    "label": "Theorem 2.1",
    "original": "For n≥0, D_{n,λ}=1/(n+1) Σ_{m=1}^{n+1} λ^(m−1) S₁(n+1,m).",
    "plain": "对任意实 λ、非负 n，Dₙ,λ 是带符号第一类 Stirling 数与 λ 幂的加权和，m=j+1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “D_{n,λ} = (1/(n+1))∑_{m=1}^{n+1}λ^{m−1}S₁(n+1,m).” Reindexing j=m−1 gives the Lean range 0,...,n, and `conn (logD 0) (n+1) (j+1)` is S₁(n+1,j+1), including the continuous λ=0 convention.",
+     "readback": "For every real a and natural n, the degenerate Daehee number equals 1/(n+1) times the sum over j=0,...,n of a^j times the ordinary Stirling number S₁(n+1,j+1).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "已对 n=0 至 24 用符号 λ 逐项核验。还需把二项级数的系数与普通第一类 Stirling 数按全阶次对应，不能用这些实例代替一般证明。"
+   "open": "已对 n=0 至 24 用符号 λ 逐项核验。还需把二项级数的系数与普通第一类 Stirling 数按全阶次对应，不能用这些实例代替一般证明。",
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_3": {
    "id": "A2531.claim_3",
@@ -48924,11 +48966,33 @@
    "label": "Theorem 2.2, PDF p. 5 [TeX Theorem 2], β from D with S₂,λ",
    "original": "For n≥0, β_{n,λ}(x)=Σ_{m=0}^n D_{m,λ}(x) S_{2,λ}(n,m).",
    "plain": "定理 2.2 在第 5 页，TeX 标签 Theorem 2。对实 λ,x 和非负整数 n，左边 β 是退化 Bernoulli，右边是退化 Daehee 的各阶系数乘第二类退化 Stirling 数 S₂,λ 求和。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “β_{n,λ}(x) = ∑_{m=0}^{n}D_{m,λ}(x)S_{2,λ}(n,m).” Here `deltaE a` is e_λ(t)−1, so `conn (deltaE a) n m` is exactly S₂,λ(n,m), and all indices and bounds agree.",
+     "readback": "For every real a and x and every natural n, the first-order degenerate Bernoulli polynomial coefficient is the sum over m=0,...,n of the corresponding degenerate Daehee coefficient times the degenerate Stirling number S₂,λ(n,m).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48942,7 +49006,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_4": {
    "id": "A2531.claim_4",
@@ -48952,11 +49017,33 @@
    "label": "Theorem 2.3, PDF p. 6 [TeX Theorem 3], D from β with S₁,λ",
    "original": "For n≥0, D_{n,λ}(x)=Σ_{m=0}^n β_{m,λ}(x) S_{1,λ}(n,m).",
    "plain": "定理 2.3 在第 6 页，TeX 标签 Theorem 3。对实 λ,x 和非负整数 n，左边 D 是退化 Daehee，右边是退化 Bernoulli 的系数乘带符号第一类退化 Stirling 数 S₁,λ 求和。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “D_{n,λ}(x) = ∑_{m=0}^{n}β_{m,λ}(x)S_{1,λ}(n,m).” The Lean composition inverse and `conn (logD a) n m` encode S₁,λ(n,m), with the same universal parameters and finite summation range.",
+     "readback": "For every real a and x and every natural n, the first-order degenerate Daehee polynomial coefficient is the sum over m=0,...,n of the degenerate Bernoulli coefficient at m times the degenerate Stirling number S₁,λ(n,m).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48970,7 +49057,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_5": {
    "id": "A2531.claim_5",
@@ -48980,11 +49068,33 @@
    "label": "Theorem 2.4",
    "original": "For n≥0, D_{n,λ}(x)=1/(n+1) Σ_{m=0}^n (m+1)(x)_{m,λ} S_{1,λ}(n+1,m+1).",
    "plain": "对所有实 λ,x 和 n≥0，用 (1.11) 的退化下降阶乘和第一类退化 Stirling 数给出 Dₙ,λ(x)，指标同时右移一位。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “D_{n,λ}(x) = (1/(n+1))∑_{m=0}^{n}(m+1)(x)_{m,λ}S_{1,λ}(n+1,m+1).” In Lean, `degE a x` has exponential generating coefficients (x)_{m,λ}, and the remaining factor is exactly `conn (logD a) (n+1) (m+1)`.",
+     "readback": "For every real a and x and natural n, the first-order degenerate Daehee coefficient is 1/(n+1) times the sum over m=0,...,n of (m+1), the m-th degenerate exponential coefficient at x, and S₁,λ(n+1,m+1).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48998,7 +49108,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_6": {
    "id": "A2531.claim_6",
@@ -49008,11 +49119,33 @@
    "label": "Theorem 2.5",
    "original": "For n≥0, D̂_{n,λ}^(k)=1/(n+1) Σ_{m=1}^{n+1} λ^(m−1)/m^(k−1) S₁(n+1,m).",
    "plain": "对所有实 λ、整数 k 和 n≥0，证明 (2.15) 的多重 Daehee 数等于带符号第一类 Stirling 和，令 m=j+1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “D̂_{n,λ}^{(k)} = (1/(n+1))∑_{m=1}^{n+1}λ^{m−1}/m^{k−1}S₁(n+1,m).” After j=m−1 reindexing, the Lean formula has the same denominator exponent k−1, integer-power convention, and all summands and bounds.",
+     "readback": "For every real a, integer k, and natural n, the multiple degenerate Daehee coefficient equals 1/(n+1) times the sum over j=0,...,n of a^j/(j+1)^(k−1) times S₁(n+1,j+1).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -49026,7 +49159,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_7": {
    "id": "A2531.claim_7",
@@ -49036,11 +49170,33 @@
    "label": "Theorem 2.6",
    "original": "For n≥0, Σ_{m=0}^n D̂_{m,λ}^(k)S₂(n,m)=Σ_{l=0}^n C(n,l) λ^(n−l) B_l/(n−l+1)^k.",
    "plain": "对任意 λ、整数 k、n≥0，证明多重 Daehee 数的第二类 Stirling 变换等于含普通 Bernoulli 数的卷积。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “∑_{m=0}^{n}D̂_{m,λ}^{(k)}S₂(n,m) = ∑_{l=0}^{n}{n \\choose l}λ^{n−l}B_l/(n−l+1)^k.” The Lean right-hand coefficients `eg (degenerateBernoulli 0 0 1) l` are B_l, and both finite sums have the printed indices and bounds.",
+     "readback": "For every real a, integer k, and natural n, the sum of the multiple degenerate Daehee coefficient at m times S₂(n,m), over m=0,...,n, equals the sum over l=0,...,n of the binomial coefficient times a^(n−l) times the ordinary Bernoulli number B_l divided by (n−l+1)^k.",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -49054,7 +49210,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_8": {
    "id": "A2531.claim_8",
@@ -49064,11 +49221,33 @@
    "label": "Theorem 3.1",
    "original": "For n≥0, D_{n,λ}^(r)=1/C(n+r,n) S_{1,λ}(n+r,r), (r∈ℕ).",
    "plain": "任意实 λ、非负 n 和自然数 r，r 阶 Daehee 数等于 S₁,λ(n+r,r) 除以 C(n+r,n)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “D_{n,λ}^{(r)} = S_{1,λ}(n+r,r)/{n+r \\choose n}, (r∈ℕ).” The Lean expression `conn (logD a) (n+r) r / ((n+r).choose n)` is exactly this quotient; the denominator is proved nonzero and the natural boundary r=0 also causes no junk-value issue.",
+     "readback": "For every real a and all natural n and r, the order-r degenerate Daehee number at x=0 equals S₁,λ(n+r,r) divided by the binomial coefficient (n+r choose n).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -49082,7 +49261,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_9": {
    "id": "A2531.claim_9",
@@ -49092,11 +49272,33 @@
    "label": "Theorem 3.2",
    "original": "For n≥0, β_{n,λ}^(r)(x)=Σ_{k=0}^n D_{k,λ}^(r)(x) S_{2,λ}(n,k).",
    "plain": "对任意实 λ,x，非负 n 和自然数阶 r，退化 Bernoulli 多项式由 Daehee 多项式与退化第二类 Stirling 数变换给出。按 (1.9)、(3.1) 提取指数生成系数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “β_{n,λ}^{(r)}(x) = ∑_{k=0}^{n}D_{k,λ}^{(r)}(x)S_{2,λ}(n,k).” The Lean definitions of the order-r degenerate Bernoulli and Daehee series and of `conn (deltaE a)` reproduce this identity for every n and r.",
+     "readback": "For every real a and x and all natural n and r, the order-r degenerate Bernoulli polynomial coefficient equals the sum over k=0,...,n of the order-r degenerate Daehee coefficient at k times S₂,λ(n,k).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -49110,7 +49312,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_10": {
    "id": "A2531.claim_10",
@@ -49120,11 +49323,33 @@
    "label": "Theorem 3.3",
    "original": "For n≥0, D_{n,λ}^(r)(x)=Σ_{k=0}^n β_{k,λ}^(r)(x) S_{1,λ}(n,k).",
    "plain": "对任意实 λ,x，非负 n 和自然数阶 r，Daehee 多项式由退化 Bernoulli 多项式与退化第一类 Stirling 数变换给出。按 (1.9)、(3.1) 提取指数生成系数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper states: “D_{n,λ}^{(r)}(x) = ∑_{k=0}^{n} β_{k,λ}^{(r)}(x)S_{1,λ}(n,k).” The Lean `conn (logD a) n k` is exactly n! times the coefficient of (log_λ(1+t))^k divided by k!, namely S₁,λ(n,k), and the summation bounds and order-r coefficients agree.",
+     "readback": "For every real a and x and all natural n and r, the order-r degenerate Daehee coefficient equals the sum, over k=0,...,n, of the order-r degenerate Bernoulli coefficient at k multiplied by the degenerate Stirling number S₁,λ(n,k).",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -49138,7 +49363,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_11": {
    "id": "A2531.claim_11",
@@ -49148,11 +49374,33 @@
    "label": "Equation (3.8)",
    "original": "D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=n} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}, (n≥0).",
    "plain": "对所有 λ,n,r 证明 r 阶数为 r 份一阶数的有序多项式卷积，所有非负下标之和按此处印刷为 n。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The paper gives: “D_{n,λ}^{(r)} = ∑_{l₁+⋯+lᵣ=n} {n \\choose l₁,…,lᵣ}D_{l₁,λ}⋯D_{lᵣ,λ}, (n≥0).” The Lean `piAntidiag` and `multinomialWithTop` encode precisely these tuples and multinomial coefficients, and `tupleSum` is proved equal to that convolution for every r and n.",
+     "readback": "For every real a and all natural n and r, the order-r degenerate Daehee number equals the sum over all r-tuples of nonnegative integers whose entries sum to n, of the multinomial coefficient n!/(l₁!⋯lᵣ!) times the product of the corresponding first-order degenerate Daehee numbers.",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -49166,7 +49414,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z"
   },
   "A2531.claim_12": {
    "id": "A2531.claim_12",
@@ -49176,11 +49425,33 @@
    "label": "Theorem 3.4 [PDF p. 13, TeX Theorem 11, free m in first sum, digit 1ᵣ in last denominator]",
    "original": "For n≥0, D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=m} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}=Σ_{m=0}^n λ^m Σ_{l₁+⋯+lᵣ=m} C(m;l₁,…,lᵣ) S₁(n+r,m+r)/((l₁+1)⋯(1ᵣ+1)) C(m+r,r)/C(n+r,r).",
    "plain": "实 λ，n 和 r 非负。定理 3.4 首行 m 未绑定，以自由变量的全称闭包记录。逐一枚举总和为 m 的 r 元组，保留上标 n。第二行另对 m=0 到 n 求和，上标 m，分母仅末因子按印出的数字 1ᵣ 读作 1+1。λ=1,n=m=0,r=2 时首尾为 1 与 1/2，无论中间项取什么值都不等。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2531,
+     "verdict": "ok",
+     "note": "The printed first line is “∑_{l₁+⋯+lᵣ=m}{n \\choose l₁,…,lᵣ}D_{l₁,λ}⋯D_{lᵣ,λ},” leaving m free, and the second line contains “(l₁+1)⋯(1ᵣ+1).” Lean preserves both the free-m quantifier and the literal last denominator factor 2 rather than correcting them. The resulting printed identity is indeed false, for example at n=0 and r=2, which the Lean refutation correctly detects without altering the statement.",
+     "readback": "For every real a and all natural n, r, and an additional free natural m, the order-r degenerate Daehee number is equated first with the multinomial convolution at top n over tuples summing to m, and then with the printed double sum whose last denominator factor is literally 1ᵣ+1=2.",
+     "at": "2026-12-12T09:31:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:31:46Z",
+    "module": "Audit.A2531",
+    "name": "refute_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -49194,7 +49465,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:31:46Z",
+   "severity": "实质性"
   }
  }
 }
