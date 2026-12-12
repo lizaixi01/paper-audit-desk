@@ -38,11 +38,12 @@ REVIEW_OK = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 
 class Model:
     """假的模型：按提示的开头决定回复。记下收到的每个提示。"""
 
-    def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True, coverage=None, hunt=None):
+    def __init__(self, review=None, severity=('misprint', 'misprint'), unchanged=True, equiv_ok=True, coverage=None, hunt=None, differ=None):
         self.prompts, self.review, self.severity, self.unchanged = [], review, list(severity), unchanged
         # 默认审核时清点出论文的两条结论、全部写了（没清点过的形式化不计分）
         self.coverage = coverage or dict(results=['Theorem 1', 'Lemma 2'], missing=[])
         self.hunt = list(hunt or [])
+        self.differ = differ or dict(equivalent=False, matches_paper='neither', difference='', why='')
 
     def __call__(self, prompt):
         self.prompts.append(prompt)
@@ -54,6 +55,8 @@ class Model:
             return self.hunt.pop(0) if self.hunt else '```json\n{"verdict": "holds"}\n```'
         if prompt.startswith('Formalise one result'):
             return '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n ^ 2 < 10\n```\n```json\n{"original": "n^2<10"}\n```'
+        if prompt.startswith('Two people formalised the same result of arXiv'):
+            return '```json\n' + json.dumps(self.differ) + '\n```'
         if prompt.startswith('Two people formalised'):
             return '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
         if 'MISPRINT' in prompt or 'misprint' in prompt[:600]:
@@ -108,6 +111,33 @@ class Helpers(unittest.TestCase):
             used.clear()
             self.assertEqual(ai_desk.free_llm('ok'), 'step')            # 没配免费模型
             self.assertEqual(used, ['step'])
+
+    def test_http_error_keeps_body_and_400_is_not_retried(self):
+        import urllib.error
+        calls = []
+
+        def boom(req, timeout=None):
+            calls.append(1)
+            raise urllib.error.HTTPError(req.full_url, 400, 'Bad Request', {},
+                                         io.BytesIO(b'{"error": {"message": "prompt is too long: 140000 tokens"}}'))
+        with mock.patch.object(ai_desk.urllib.request, 'urlopen', boom), mock.patch.dict(os.environ, {'STEP_API_KEY': 'x'}):
+            with self.assertRaises(RuntimeError) as e:
+                ai_desk.call('step', 'p')
+        self.assertIn('HTTP 400 step', str(e.exception))
+        self.assertIn('prompt is too long', str(e.exception))
+        self.assertEqual(len(calls), 1)                          # 400 重试也没用
+
+    def test_transient_errors_do_not_use_up_tries(self):
+        for err in ('HTTP 503 step: busy', 'HTTP 429 free: rate limited', '<urlopen error [Errno 104] Connection reset by peer>',
+                    'The read operation timed out', 'HTTP Error 502: Bad Gateway'):
+            self.assertTrue(lean_desk.transient(err), err)
+        for err in ('HTTP 400 step: prompt is too long', 'HTTP Error 400: Bad Request', '回复里没有 JSON', '', None):
+            self.assertFalse(lean_desk.transient(err), err)
+        s = dict(forms={'A1': dict(id='A1')}, claims={})
+        lean_desk.apply_ai(s, dict(kind='review', form='A1', error='HTTP 503 step: busy'))
+        self.assertEqual(s['forms']['A1']['ai_review'], dict(tries=0, error='HTTP 503 step: busy'))
+        lean_desk.apply_ai(s, dict(kind='review', form='A1', error='HTTP 400 step: prompt is too long'))
+        self.assertEqual(s['forms']['A1']['ai_review']['tries'], 1)
 
     def test_attached_theorems(self):
         self.assertEqual(lean_check.attached(ONE_SHOT), [('refute', 'claim_2')])
@@ -218,16 +248,63 @@ class OneShot(base.FlowBase):
         self.assertTrue(any('换模型、从头再试' in n['text'] for n in notes))
         for i in range(3):                                       # 之后 3 轮只重试等价，不重写第二版
             res, notes = self.sweep(Model(), check_sol=no)
-            self.assertEqual([r.get('existing') for r in res['results']], [True])
+            self.assertEqual([r.get('existing') for r in res['results']][:1], [True])
         self.assertEqual(self.claim('A10.claim_2')['ai_equiv']['tries'], 3)
         self.assertTrue(any('未确认' in n['text'] for n in notes))
+        self.assertEqual([r['kind'] for r in res['results']], ['second', 'differ'])   # 第 3 次也没证出：同一轮接着问两版哪里不同
+        self.assertEqual(self.claim('A10.claim_2')['differ']['outcome'], 'unclear')   # 两次都没说清是哪一版
+        self.assertTrue(any('等人来看' in n['text'] for n in notes))
+        self.assertEqual(self.claim('A10.claim_2')['ai_equiv']['errors'], ['unsolved goals'])   # 卡在哪留着
         res, _ = self.sweep(Model(), check_sol=no)
-        self.assertEqual(res['results'], [])                     # 第 5 轮不再试
+        self.assertEqual(res['results'], [])                     # 判过了，不再试
         # 等价只由审计台 AI 做：人交 equiv 会被退回，这条仍未确认，也不计分
         self.assertIn('由审计台 AI 做', self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 40))
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
         got = sorted((r['user'], r['kind']) for r in lean_desk.credits(lean_desk.state()))
         self.assertEqual(got, [('alice', 'formalise')])
+
+    def _stuck(self):
+        """一条证伪，第二版写好了，之后又重试了两轮等价都没证出；下一轮是最后一次重试，接着问两版哪里不同。"""
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        no = lambda n, goal, src, mods: dict(ok=False, errors=['unsolved goals'])
+        self.sweep(Model(review={'claim_2': REVIEW_OK}), check_sol=no)
+        for i in range(2):
+            self.sweep(Model(), check_sol=no)
+        return no
+
+    def test_differ_original_misread_notifies_formaliser(self):
+        no = self._stuck()
+        d = dict(equivalent=False, matches_paper='second', difference='原文 n < 3，原形式化写成了所有 n', why='')
+        res, notes = self.sweep(Model(differ=d), check_sol=no)
+        c = self.claim('A10.claim_2')
+        self.assertEqual(c['differ']['outcome'], 'original')
+        self.assertFalse(lean_desk.confirmed(c, lean_desk.state()))
+        self.assertTrue(any('@alice' in n['text'] and '原文 n < 3' in n['text'] and 'ai-differ' in n['text'] for n in notes))
+        self.assertIn('A10s2', lean_desk.state()['forms'])       # 第二版留着
+
+    def test_differ_second_misread_rewrites_second_once(self):
+        no = self._stuck()
+        d = dict(equivalent=False, matches_paper='first', difference='第二版漏了 n < 3', why='')
+        _, notes = self.sweep(Model(differ=d), check_sol=no)
+        s = lean_desk.state()
+        self.assertNotIn('A10s2', s['forms'])
+        self.assertNotIn('A10s2.claim_1', s['claims'])
+        self.assertFalse((Path(self.tmp.name) / 'lean/Audit/A10s2.lean').exists())
+        self.assertTrue(any('已删掉第二版' in n['text'] for n in notes))
+        res, _ = self.sweep(Model(differ=d))                     # 下一轮重新盲写，这次证出等价
+        self.assertEqual([(r['kind'], r.get('existing')) for r in res['results']][:1], [('second', None)])
+        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+
+    def test_differ_rewrites_second_only_once(self):
+        no = self._stuck()
+        d = dict(equivalent=False, matches_paper='first', difference='第二版漏了 n < 3', why='')
+        self.sweep(Model(differ=d), check_sol=no)               # 删掉重写
+        for i in range(3):                                       # 重写的第二版也证不出等价
+            self.sweep(Model(), check_sol=no)
+        res, _ = self.sweep(Model(differ=d), check_sol=no)
+        self.assertEqual([r['kind'] for r in res['results']], ['second', 'differ'])
+        self.assertEqual(self.claim('A10.claim_2')['differ']['outcome'], 'unclear')   # 不再删第二版，留给人
+        self.assertIn('A10s2', lean_desk.state()['forms'])
 
     def test_failed_second_version_retries_then_gives_up(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
@@ -526,8 +603,11 @@ class Screen(unittest.TestCase):
         self.assertEqual((r['ok'], r['claim']), (True, '某某老师证明的 Ramsey 数'))
 
     def test_errors_retry_then_give_up(self):
+        for i in range(3):   # 网络超时不算次数
+            lean_desk.apply_ai({}, dict(kind='screen', paper='2501.00009', error='The read operation timed out'), write=True)
+        self.assertEqual(ci.load('proposals.json', [])[0]['tries'], 0)
         for i in range(3):
-            notes = lean_desk.apply_ai({}, dict(kind='screen', paper='2501.00009', error='timeout'), write=True)
+            notes = lean_desk.apply_ai({}, dict(kind='screen', paper='2501.00009', error='回复里没有 JSON'), write=True)
         p = ci.load('proposals.json', [])[0]
         self.assertEqual((p['status'], p['tries']), ('error', 3))
         self.assertIn('"status": "rejected"', notes[0][1])

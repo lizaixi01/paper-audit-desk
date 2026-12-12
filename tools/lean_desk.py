@@ -491,6 +491,52 @@ def add_ai_equiv(s, c, sid, e, write, last):
     return notes
 
 
+def apply_differ(s, c, v, n, write):
+    """等价试满后两家模型对照原文的判断（ai_desk.differ）。两次都说第二版读错了：删掉第二版重写一次（只重写一次）；
+    两次都说原来的形式化读错了：记下来、通知提交者，这条不会被确认；其他（意见不一、说其实等价）留给人看。"""
+    notes, sid = [], second_id(c['id'])
+    info = c.setdefault('ai_differ', dict(tries=0))
+    info['tries'] += n
+    if v.get('error'):
+        info['error'] = str(v['error'])[:300]
+        return notes
+    if c.get('equiv') or c.get('differ') or sid not in s['forms']:
+        return notes
+    vs = v.get('verdicts') or []
+    agree = len(vs) >= 2 and not any(x.get('equivalent') for x in vs)
+    says = {x.get('matches') for x in vs}
+    gist = '；'.join(dict.fromkeys(str(x.get('difference') or x.get('why') or '')[:300] for x in vs if x.get('difference') or x.get('why')))
+    b, issue = f'{sid}.claim_1', (c.get('result') or {}).get('issue') or s['forms'][c['form']].get('issue')
+    if agree and says == {'first'} and not c.get('second_redone'):
+        if write:
+            path = lean_check.module_path(f'Audit.{sid}')
+            if path.exists():
+                path.unlink()
+        s['forms'].pop(sid, None)
+        s['claims'].pop(b, None)
+        for k in ('ai_equiv', 'ai_differ'):
+            c.pop(k, None)
+        c['ai_second'] = dict(tries=0)
+        c['second_redone'] = ci.now()
+        notes.append((issue, f'审计台 AI 写的第二版 `{b}` 和 `{c["id"]}` 一直证不出等价。两家模型分别对照原文，都认为是第二版读错了原文'
+                             f'（{gist[:400]}）。已删掉第二版，之后的巡检会重新盲写一次。'))
+        return notes
+    outcome = 'original' if agree and says == {'second'} else 'unclear'
+    c['differ'] = dict(outcome=outcome, verdicts=vs, at=ci.now())
+    if outcome == 'original':
+        f = s['forms'][c['form']]
+        notes.append((issue, f'@{f["user"]} `{c["id"]}` 和审计台 AI 盲写的第二版 `{b}` 证不出等价。两家模型分别对照原文，'
+                             f'都认为是原来的形式化和原文不符：{gist[:600]}\n\n这条的' +
+                      ('证伪不会被确认，不进问题页，也不计分。' if c['status'] == 'refuted' else '证明不计分。') +
+                      '觉得模型判错了，可以开 `misformal` 说明；同意的话照原文改好后重新 `formalise` 这篇论文。' +
+                      result_tag('ai-differ', 'original', claims={c['id']: c['status']}, why={c['id']: gist[:500]},
+                                 next='照 why 改好后重新 formalise')))
+    else:
+        notes.append((issue, f'`{c["id"]}` 和审计台 AI 盲写的第二版 `{b}` 证不出等价，两家模型对照原文也没有一致地指出是哪一版读错了'
+                             + (f'（{gist[:400]}）' if gist else '') + '。这条停在「未确认」，等人来看。'))
+    return notes
+
+
 def incomplete(s, f, v):
     """审计包漏了结论：一条都不冻结，全部记为 disputed，提交者补齐后重交。AI 对各条的意见一并告诉他，重交时一起改。"""
     frac, missing = ci.coverage(f)
@@ -515,18 +561,28 @@ def incomplete(s, f, v):
                                     next='补齐漏掉的结论（或在 skipped 写明原因）后重新 formalise'))]
 
 
+TRANSIENT = re.compile(r'HTTP (408|429|5\d\d)|HTTP Error (408|429|5\d\d)|urlopen error|timed out|[Tt]imeout|Remote end closed|'
+                       r'Connection (reset|refused|aborted)|IncompleteRead|空回复')
+
+
+def transient(err):
+    """网络、超时、限流、对方服务器出错：不是这件活本身做不出，不占重试次数（下一轮照常再试）。"""
+    return bool(err) and bool(TRANSIENT.search(str(err)))
+
+
 def apply_ai(s, v, write=False):
     """把审计台 AI 的一条结果（tools/ai_desk.py）记到状态 s 上，返回 [(issue 号, 回复)]。
     巡检时在内存里先用（write=False），好在同一轮接着做下一步；记录 job 在最新的状态上再用一次（write=True，写 Lean 文件）。
     审核按人工审核同样的规则校验；第二版、等价证明再过一次文本守卫。"""
     kind, notes = v.get('kind'), []
+    n = 0 if transient(v.get('error')) else 1   # 这次算不算一次重试
     if kind == 'screen':
-        return apply_screen(v) if write else notes
+        return apply_screen(v, n) if write else notes
     if kind == 'review':
         f = s['forms'].get(v.get('form'))
         if not f:
             return notes
-        f.setdefault('ai_review', dict(tries=0))['tries'] += 1
+        f.setdefault('ai_review', dict(tries=0))['tries'] += n
         if v.get('error'):
             f['ai_review']['error'] = v['error']
             return notes
@@ -557,7 +613,7 @@ def apply_ai(s, v, write=False):
         f = s['forms'].get(v.get('form'))
         if not f:
             return notes
-        f.setdefault('ai_cover', dict(tries=0))['tries'] += 1
+        f.setdefault('ai_cover', dict(tries=0))['tries'] += n
         if v.get('error') or not v.get('coverage') or (f.get('coverage') or {}).get('results'):
             if v.get('error'):
                 f['ai_cover']['error'] = v['error']
@@ -578,15 +634,16 @@ def apply_ai(s, v, write=False):
         return notes
     if kind == 'second':
         sid = second_id(c['id'])
-        if v.get('existing'):   # 只重试了等价
+        if v.get('existing') or (v.get('error') and sid in s['forms']):   # 只重试了等价（出错时巡检没标 existing）
             info = c.setdefault('ai_equiv', dict(tries=0))
-            info['tries'] += 1
-            if not needs_second(c, s) or sid not in s['forms'] or c.get('equiv'):
+            info['tries'] += n
+            info['errors'] = [str(x)[:300] for x in ([v['error']] if v.get('error') else (v.get('equiv') or {}).get('errors') or [])[:3]]   # 留着给人看卡在哪
+            if v.get('error') or not needs_second(c, s) or sid not in s['forms'] or c.get('equiv'):
                 return notes
             notes += add_ai_equiv(s, c, sid, v.get('equiv') or {}, write, last=info['tries'] >= 3)
             return notes
         info = c.setdefault('ai_second', dict(tries=0))
-        info['tries'] += 1
+        info['tries'] += n
         if not needs_second(c, s) or sid in s['forms']:
             return notes
         if not v.get('ok'):
@@ -613,7 +670,7 @@ def apply_ai(s, v, write=False):
         return notes
     if kind == 'hunt':
         info = c.setdefault('ai_hunt', dict(tries=0))
-        info['tries'] += 1
+        info['tries'] += n
         if v.get('error') or not v.get('ok'):
             info.update(holds=bool(v.get('holds')), errors=(v.get('errors') or [])[:3] if not v.get('holds') else [])
             if v.get('error'):
@@ -638,7 +695,7 @@ def apply_ai(s, v, write=False):
         return notes
     if kind == 'appeal':
         a = c.get('appeal') or {}
-        a['tries'] = a.get('tries', 0) + 1
+        a['tries'] = a.get('tries', 0) + n
         if v.get('error') or a.get('status') != 'open' or c['status'] != 'disputed':
             return notes
         r = v.get('review') or {}
@@ -661,8 +718,10 @@ def apply_ai(s, v, write=False):
         return notes
     if kind == 'misformal':
         return notes + apply_misformal(s, c, v)
+    if kind == 'differ':
+        return notes + apply_differ(s, c, v, n, write)
     if kind == 'judge':
-        c['judge_tries'] = c.get('judge_tries', 0) + 1
+        c['judge_tries'] = c.get('judge_tries', 0) + n
         if v.get('error') or not confirmed(c, s) or c.get('judge'):
             return notes
         j = {k: v.get(k) for k in ('severity', 'agree', 'reasons', 'version', 'recompute', 'fact')}
@@ -721,14 +780,14 @@ def notify(s):
     return notes
 
 
-def apply_screen(v):
+def apply_screen(v, n=1):
     """审计台 AI 对一篇推荐的判断（ai_desk.screen）：能审计就放进待领池最前面，不能就记下原因；两种都回复推荐的 issue。
     待领池的说明是 AI 写的要形式化的结论，后面接推荐理由。摘要判完就删。返回 [(issue 号, 回复)]。"""
     props = ci.load('proposals.json', [])
     p = next((x for x in props if x['id'] == v.get('paper') and x.get('status') == 'pending'), None)
     if not p:
         return []
-    p['tries'] = p.get('tries', 0) + 1
+    p['tries'] = p.get('tries', 0) + n
     if v.get('error'):
         p['error'] = v['error']
         if p['tries'] < 3:
@@ -774,7 +833,7 @@ def apply_misformal(s, c, v):
     模型没给出明确结论的，下一轮再试（最多 ai_desk.TRIES 轮，之后留给维护者 /retire）。"""
     notes = []
     m = c.setdefault('ai_misformal', dict(tries=0))
-    m['tries'] += 1
+    m['tries'] += 0 if transient(v.get('error')) else 1
     opened = sorted((r for r in c['reports'] if r.get('status') == 'open'), key=lambda r: r['issue'])
     reviews = v.get('reviews') or []
     if v.get('error') or not opened or c['status'] == 'retired' or not reviews:
