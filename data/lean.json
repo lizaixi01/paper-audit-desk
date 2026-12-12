@@ -48374,9 +48374,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:48:26Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The second identity in Theorem 2.1 is false in the paper’s own notation: taking λ=1, x=0, n=0 and r=2 gives left-hand side 1, but right-hand side B_0^*(-2)·S_2(2,2)·2^2=(1/2)·4=2. More generally, these constant terms are 1 and 2^(r-1), so the failure is systematic rather than a single index slip. The derivation in (19) incorrectly expands the r-th power of the type 2 Bernoulli generating function as its first power, and the resulting false statement is then used in Theorem 2.2."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Equation (23) and the first assertion are correct since (1+t)-(1+t)^{-1}=t(1+(1+t)^{-1}). The error in (19)-(21) is writing the ordinary type-2 polynomials B_{n-m}^*(2x/lambda-r) from (1) for the factor (lambda t/(e^{lambda t}-e^{-lambda t}))^r e^{(2x-lambda r)t}, which is instead the generating function of order-r type-2 polynomials B^{*(r)}; with that missing superscript (r) the computation proves the corrected (21). No later theorem uses (21) or the second part of Theorem 2.1, as Theorems 2.2-2.4 are derived from (22), (24) and (27)-(34)."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda=1, x=0, n=0, r=2, y=2x/lambda-r=-2\nb^(r)_0(x)=1, S2(0,0)=1, S2(2,2)=1, B*_0(y)=1/2\nLHS = sum_m b_m^(r)(x) S2(n,m) = 1\nRHS = sum_m C(n,m) B*_(n-m)(y) lambda^(n-m) S2(m+r,r)/C(m+r,r) 2^(m+r-n) = 2\nThe two sides differ, so the printed identity in Theorem 2.1 fails at this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb, factorial\n\nN = 8  # truncation length, far more than needed for n=0\n\ndef mul(a, b):\n    c = [Fraction(0)] * N\n    for i in range(N):\n        for j in range(N - i):\n            c[i + j] += a[i] * b[j]\n    return c\n\ndef pow_series(a, k):\n    r = [Fraction(1)] + [Fraction(0)] * (N - 1)\n    for _ in range(k):\n        r = mul(r, a)\n    return r\n\ndef inv_series(a):\n    assert a[0] != 0\n    r = [Fraction(0)] * N\n    r[0] = 1 / a[0]\n    for n in range(1, N):\n        s = sum(a[i] * r[n - i] for i in range(1, n + 1))\n        r[n] = -s / a[0]\n    return r\n\ndef drop(a):\n    return a[1:] + [Fraction(0)]\n\ndef binomial_series(y):  # (1+t)^y\n    c = [Fraction(0)] * N\n    c[0] = Fraction(1)\n    for n in range(1, N):\n        c[n] = c[n - 1] * (y - (n - 1)) / n\n    return c\n\ndef exp_series(y):  # e^(y t)\n    return [y ** n / factorial(n) for n in range(N)]\n\ndef eg_coeff(c, n):  # coefficient of t^n/n!\n    return factorial(n) * c[n]\n\ndef S2(n, k):  # (e^t-1)^k/k! = sum S2(n,k) t^n/n!\n    e = exp_series(Fraction(1))\n    e[0] -= 1\n    return eg_coeff(pow_series(e, k), n) / factorial(k)\n\n# Instance used in the Lean refutation: lambda=1, x=0, n=0, r=2\nlam = Fraction(1)\nx = Fraction(0)\nn = 0\nr = 2\n\n# Paper eq. (15),(17): log_lambda(1+t)=((1+t)^lambda-1)/lambda,\n# (t/log_lambda(1+t))^r (1+t)^x = sum_m b_{m,lambda}^{(r)}(x) t^m/m!\nlog_series = binomial_series(lam)\nlog_series[0] -= 1\nlog_series = [c / lam for c in log_series]\nt_series = [Fraction(0), Fraction(1)] + [Fraction(0)] * (N - 2)\nratio = mul(inv_series(drop(log_series)), drop(t_series))  # t/log_lambda(1+t)\ngen_b = mul(pow_series(ratio, r), binomial_series(x))\nb = lambda m: eg_coeff(gen_b, m)\n\n# Paper eq. (1): t/(e^t-e^{-t}) e^{yt} = sum_k B*_k(y) t^k/k!\ndef Bstar(k, y):\n    d = exp_series(Fraction(1))\n    e_neg = exp_series(Fraction(-1))\n    d = [d[i] - e_neg[i] for i in range(N)]\n    gen = mul(inv_series(drop(d)), exp_series(y))\n    return eg_coeff(gen, k)\n\ny = 2 * x / lam - r\nlhs = sum(b(m) * S2(n, m) for m in range(n + 1))\nrhs = sum(\n    comb(n, m) * Bstar(n - m, y) * lam ** (n - m)\n    * S2(m + r, r) / comb(m + r, r) * Fraction(2) ** (m + r - n)\n    for m in range(n + 1)\n)\n\nprint(f\"lambda={lam}, x={x}, n={n}, r={r}, y=2x/lambda-r={y}\")\nprint(f\"b^(r)_0(x)={b(0)}, S2(0,0)={S2(0,0)}, S2(2,2)={S2(2,2)}, B*_0(y)={Bstar(0, y)}\")\nprint(f\"LHS = sum_m b_m^(r)(x) S2(n,m) = {lhs}\")\nprint(f\"RHS = sum_m C(n,m) B*_(n-m)(y) lambda^(n-m) S2(m+r,r)/C(m+r,r) 2^(m+r-n) = {rhs}\")\nprint(\"The two sides differ, so the printed identity in Theorem 2.1 fails at this instance.\" if lhs != rhs else \"The two sides agree at this instance.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2516.claim_2": {
@@ -48606,9 +48634,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:48:26Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Theorem 3 is false for the Frobenius–Euler numbers as defined in equation (1): at u=2, N=2, n=0, its left side is H_0^(2)(2)=1, whereas its right side is -1, since H_0(2)=H_1(2)=1. The derivation relies on equation (8), which already has the wrong sign: F'=-F-uF^2, not -F+uF^2. Thus Theorem 1 and the subsequent comparison of coefficients inherit a substantive error, and Corollaries 4 and 5 reuse the same false right-hand side rather than documenting a simple misprint in Theorem 3."
+     },
+     {
+      "severity": "笔误",
+      "reason": "The sign error originates in (8), where F'=-F+uF^2 should be F'=-F-uF^2; correcting that sign in (15)-(51) yields Theorem 1 with (-u)^{N-1} instead of u^{N-1}, hence Theorem 3 with ((u-1)/u)^{N-1}, i.e. an extra (-1)^{N-1}, rather than ((1-u)/u)^{N-1}. Equation (56) also omits the factor 1/(1-u) from (55), but Theorem 3's power of (1-u) already matches the corrected (56). Corollaries 4 and 5 merely restate the same right-hand side, so the same sign correction fixes them and no later argument essentially depends on the wrong sign."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "u=2, N=2, n=0\nFrom (1-u)/(e^t-u): H_0(u)=1, H_1(u)=1\nFrom the generating function (paper eq. (6)), H_n^(N)(u) = 1\nTheorem 3 inner terms for k=0,1: 1/2, 1/2; sum=1\nTheorem 3 prefactor N*((1-u)/u)^(N-1) = -1\nTheorem 3 right-hand side = -1\nLHS != RHS: 1 != -1\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\ndef compositions(total, parts):\n    if parts == 1:\n        yield (total,)\n        return\n    for first in range(1, total - parts + 2):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\ndef main():\n    u = Fraction(2)\n    N = 2\n    n = 0\n    max_n = n + N  # H_{n+k} for k < N is needed\n\n    # Paper eq. (1): (1-u)/(e^t-u) = sum_n H_n(u) t^n/n!\n    # Ordinary coefficients of e^t-u:\n    f = [Fraction(0)] * (max_n + 1)\n    f[0] = 1 - u\n    for i in range(1, max_n + 1):\n        f[i] = Fraction(1, factorial(i))\n\n    # Solve (e^t-u) * h(t) = 1 exactly.\n    h = [Fraction(0)] * (max_n + 1)\n    for m in range(max_n + 1):\n        rhs = Fraction(1) if m == 0 else Fraction(0)\n        rhs -= sum(f[i] * h[m - i] for i in range(1, m + 1))\n        h[m] = rhs / f[0]\n\n    # Ordinary coefficients of (1-u)/(e^t-u), and H_m(u) = coeff_m * m!.\n    coeff_H = [(1 - u) * x for x in h]\n    H = [coeff_H[i] * factorial(i) for i in range(max_n + 1)]\n\n    # Paper eq. (6): ((1-u)/(e^t-u))^N = sum_n H_n^{(N)}(u) t^n/n!\n    coeff_pow = [Fraction(1)] + [Fraction(0)] * max_n\n    for _ in range(N):\n        new = [Fraction(0)] * (max_n + 1)\n        for i in range(max_n + 1):\n            for j in range(max_n + 1 - i):\n                new[i + j] += coeff_pow[i] * coeff_H[j]\n        coeff_pow = new\n    lhs = coeff_pow[n] * factorial(n)\n\n    # RHS of Theorem 3, enumerated directly over l_1+...+l_{k+1}=N, l_i>=1.\n    total = Fraction(0)\n    terms = []\n    for k in range(N):\n        s = Fraction(0)\n        for comp in compositions(N, k + 1):\n            prod = 1\n            for ell in comp:\n                prod *= ell\n            s += Fraction(1, prod)\n        term = Fraction(1, factorial(k + 1)) * s * H[n + k]\n        terms.append(term)\n        total += term\n\n    rhs = N * ((1 - u) / u) ** (N - 1) * total\n\n    print(f\"u={u}, N={N}, n={n}\")\n    print(f\"From (1-u)/(e^t-u): H_0(u)={H[0]}, H_1(u)={H[1]}\")\n    print(f\"From the generating function (paper eq. (6)), H_n^(N)(u) = {lhs}\")\n    print(f\"Theorem 3 inner terms for k=0,1: {terms[0]}, {terms[1]}; sum={total}\")\n    print(f\"Theorem 3 prefactor N*((1-u)/u)^(N-1) = {N * ((1 - u) / u) ** (N - 1)}\")\n    print(f\"Theorem 3 right-hand side = {rhs}\")\n    print(f\"LHS != RHS: {lhs} != {rhs}\" if lhs != rhs else \"LHS == RHS\")\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\nmain()"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2515.claim_2": {
@@ -48668,9 +48724,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:48:26Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (55) gives F(t)=(1-u)^{-1}∑ H_l(u)t^l/l!, so differentiating k times requires F^{(k)}(t)=(1-u)^{-1}∑ H_{l+k}(u)t^l/l!. Printed equation (56) omits precisely the factor 1/(1-u); restoring it agrees with the generating function (1), the normalization H_0(u)=1, and the paper’s subsequent coefficient extraction. Thus the intended derivative identity is true, with a local normalization slip rather than a substantive error."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Equation (55) correctly gives $F(t)=\\frac1{1-u}\\sum_l H_l(u)t^l/l!$, so differentiation yields $F^{(k)}(t)=\\frac1{1-u}\\sum_l H_{l+k}(u)t^l/l!$; Equation (56) merely omits this factor. The subsequent Theorem 3 uses the coefficient $N((1-u)/u)^{N-1}$ obtained from the corrected (56), not from the printed (56), so the intended argument and later use rely on the true corrected statement."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "u = 2\nH_0(u) = 1, H_1(u) = 1  (from (1-u)/(e^t-u) at order 0,1)\nF(0) = F^(0)(0) = -1  (from 1/(e^t-u) at t=0: 1/(1-u))\nCheck (55): (1/(1-u))*H_0 = -1\nPrinted (56), k=0, t=0: RHS = H_0(u) = 1\nActual F^(0)(0) = -1\nFor comparison k=1: actual F^(1)(0) = -1, printed RHS H_1(u) = 1\nMismatch: printed (56) misses the factor 1/(1-u) from (55); -1 != 1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper definitions:\n# (7)/(55): F(t) = 1/(e^t - u),  F^(k)(t) = d^k F(t)/dt^k\n# (1)/(54): (1-u)/(e^t-u) = sum_{n>=0} H_n(u) t^n/n!\n# (55): F(t) = 1/(1-u) * sum_{l>=0} H_l(u) t^l/l!\n# Printed (56): F^(k)(t) = sum_{l>=0} H_{l+k}(u) t^l/l!   (no factor 1/(1-u))\n# Instance from Lean refute_claim_2: u = 2, k = 0, l = 0 (i.e. t = 0).\n\nu = Fraction(2, 1)\nN = 4  # series terms 0..N-1\n\n# Ordinary power-series coefficients of e^t - u\n# d0 = 1-u, d_n = 1/n! for n>=1\nd = [Fraction(1, 1) - u] + [Fraction(1, factorial(n)) for n in range(1, N)]\n\ndef solve_series(rhs0):\n    # Solve (e^t-u)*A(t) = rhs0 (constant), A(t)=sum a_n t^n.\n    # return a_n (ordinary coefficients)\n    a = [Fraction(0)] * N\n    for n in range(N):\n        rhs = rhs0 if n == 0 else Fraction(0)\n        s = rhs - sum(d[i] * a[n - i] for i in range(1, n + 1))\n        a[n] = s / d[0]\n    return a\n\n# F(t) = 1/(e^t-u): coefficients f_n/n! where f_n = F^(n)(0)\nf_ord = solve_series(Fraction(1))\nf_deriv = [f_ord[n] * factorial(n) for n in range(N)]  # F^(n)(0)\n\n# G(t) = (1-u)/(e^t-u) = sum H_n(u) t^n/n!\nh_ord = solve_series(Fraction(1) - u)\nH = [h_ord[n] * factorial(n) for n in range(N)]\n\nprint(f\"u = {u}\")\nprint(f\"H_0(u) = {H[0]}, H_1(u) = {H[1]}  (from (1-u)/(e^t-u) at order 0,1)\")\nprint(f\"F(0) = F^(0)(0) = {f_deriv[0]}  (from 1/(e^t-u) at t=0: 1/(1-u))\")\nprint(f\"Check (55): (1/(1-u))*H_0 = {Fraction(1,1)/(Fraction(1,1)-u)*H[0]}\")\n\n# Printed (56) with k=0, evaluated at t=0 (l=0 term only):\n# RHS = H_{0+0}(u) = H_0(u);  LHS actual = F^(0)(0)\nk = 0\nlhs_actual = f_deriv[k]          # coefficient of t^0/0! in F^(k), i.e. F^(k)(0)\nrhs_printed = H[k]               # coefficient of t^0/0! in printed sum: H_{0+k}\nprint(f\"Printed (56), k={k}, t=0: RHS = H_0(u) = {rhs_printed}\")\nprint(f\"Actual F^(0)(0) = {lhs_actual}\")\nprint(f\"For comparison k=1: actual F^(1)(0) = {f_deriv[1]}, printed RHS H_1(u) = {H[1]}\")\n\nif lhs_actual != rhs_printed:\n    print(\"Mismatch: printed (56) misses the factor 1/(1-u) from (55); -1 != 1.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"No mismatch on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2515.claim_3": {
@@ -48730,9 +48814,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:48:26Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The derivation in (8), (15), and (51) leads precisely to the coefficient formula printed in (52), but only for F(t)=1/(u-e^t), not for the F(t)=1/(e^t-u) printed in (7) and (52). For the printed function, already u=2, N=2, t=0 gives F(0)^2=1 while the right-hand side is -1; changing the denominator to u-e^t makes this counterexample satisfy the identity. Thus the failure is explained by a sign slip in the definition of F, rather than a false intended coefficient identity."
+     },
+     {
+      "severity": "实质性",
+      "reason": "Equation (8) incorrectly simplifies $-e^t/(e^t-u)^2$ to $-F+uF^2$ rather than $-F-uF^2$, and this sign error propagates through (9) and (15) to Theorem 1 (52); the correct identity would need an overall $(-1)^{N-1}$ factor, e.g. (52) fails for $u=2,N=2,t=0$. Theorem 3 and Corollaries 4–5 are then derived directly from (52) and inherit the same wrong sign for even $N$, so both the proof and later uses depend on the false statement rather than merely misstating a proved result."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "u=2, N=2, t=0\nF(0) = -1, F'(0) = -1\nLHS F^N(0) = 1\nRHS of (52) = -1\nLHS != RHS: True, so (52) fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\ndef compositions(total, parts):\n    \"\"\"Positive integer compositions of total into `parts` parts.\"\"\"\n    if parts == 1:\n        if total >= 1:\n            yield (total,)\n        return\n    for first in range(1, total - parts + 2):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\ndef series_inverse(a, M):\n    \"\"\"Inverse formal power series coefficients, exact Fractions.\"\"\"\n    b = [Fraction(0)] * (M + 1)\n    b[0] = Fraction(1, 1) / a[0]\n    for n in range(1, M + 1):\n        s = sum(a[k] * b[n - k] for k in range(1, n + 1))\n        b[n] = -s / a[0]\n    return b\n\n# Instance from the Lean refutation: u = 2, N = 2, t = 0.\nu = Fraction(2)\nN = 2\nM = 5\n\n# F(t) = 1/(e^t - u).  At t=0, e^t = sum t^n/n!, so the denominator\n# has coefficients a_0 = 1-u, a_n = 1/n! for n >= 1.\na = [Fraction(0)] * (M + 1)\na[0] = Fraction(1) - u\nfor n in range(1, M + 1):\n    a[n] = Fraction(1, math.factorial(n))\n\nf_coeff = series_inverse(a, M)\n\n# F^{(k)}(0) = k! * [t^k] F(t)\ndef F_deriv(k):\n    return Fraction(math.factorial(k)) * f_coeff[k]\n\nF0 = F_deriv(0)\n\n# Left side of (52): F^N(t) at t=0\nlhs = F0 ** N\n\n# Right side of printed (52):\n# N/u^(N-1) * sum_{k=0}^{N-1} 1/(k+1)! *\n#   sum_{l_1+...+l_{k+1}=N} 1/(l_1...l_{k+1}) * F^{(k)}(t),\n# evaluated at t=0.\ntotal = Fraction(0)\nfor k in range(N):\n    inner = Fraction(0)\n    for comp in compositions(N, k + 1):\n        term = Fraction(1)\n        for ell in comp:\n            term *= Fraction(1, ell)\n        inner += term\n    total += Fraction(1, math.factorial(k + 1)) * inner * F_deriv(k)\n\nrhs = Fraction(N) / (u ** (N - 1)) * total\n\nprint(f\"u={u}, N={N}, t=0\")\nprint(f\"F(0) = {F0}, F'(0) = {F_deriv(1)}\")\nprint(f\"LHS F^N(0) = {lhs}\")\nprint(f\"RHS of (52) = {rhs}\")\nprint(f\"LHS != RHS: {lhs != rhs}, so (52) fails on this instance.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2515.claim_4": {
@@ -48795,6 +48907,34 @@
    "severity": "实质性",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Corollary 2, equation (53), inherits a substantive error from the derivation of Theorem 1, equation (52), rather than merely an incorrect summation limit. Indeed, equation (8) has the wrong sign: for F(t)=1/(e^t-u), F'=-F-uF^2, not -F+uF^2. Changing the upper limit in (53) from N to N−1 only recovers (52), which is still false: at u=2, N=2, t=0, F^2=1 whereas (52) gives (F+F')/u=-1/2. Thus the intended identity is not rescued by the index correction suggested by Theorem 1 and Corollary 5."
+     },
+     {
+      "severity": "实质性",
+      "reason": "Equation (8) asserts F'=-F+uF^2, but -e^t/(e^t-u)^2=-F-uF^2, so Theorem 1 (52) and Corollary 2 (53) have the wrong sign for even N, e.g. u=2,N=2,t=0. Multiplying (52) by e^{tx} to get (53) does not establish a corrected (-1)^{N-1} version, and Corollary 5 is explicitly derived 'By (53)' with the same false coefficients. Thus the error is not merely the harmless upper-limit typo in (53); the proof and later use depend on the false identity."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "u=2, N=2, t=0, x=0, e^t=1\nF^(k)(0) for k=0..2: ['-1', '-1', '-3', '-13']\nk=0: sum 1/(l1...l_1)=1/2, F^(k)(0)=-1, contribution=-1/2\nk=1: sum 1/(l1...l_2)=1, F^(k)(0)=-1, contribution=-1/2\nk=2: sum 1/(l1...l_3)=0, F^(k)(0)=-3, contribution=0\nprefactor N/u^(N-1)=1\nLHS F^N(0,0) = 1\nRHS of (53)  = -1\nEqual: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\ndef compositions(total, parts):\n    \"\"\"Compositions of total into `parts` positive integers.\"\"\"\n    if parts == 1:\n        if total >= 1:\n            yield (total,)\n        return\n    for first in range(1, total - parts + 2):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\ndef coeff_sum(N, k):\n    \"\"\"Sum_{l1+...+l_{k+1}=N} 1/(l1*...*l_{k+1}) over positive parts.\"\"\"\n    s = Fraction(0)\n    for comp in compositions(N, k + 1):\n        prod = 1\n        for l in comp:\n            prod *= l\n        s += Fraction(1, prod)\n    return s\n\ndef main():\n    # Paper's definitions: F(t)=1/(e^t-u), F^N(t,x)=F(t)^N*e^(tx),\n    # F^(k)(t,x)=F^(k)(t)*e^(tx).  Counterexample instance: u=2, N=2, t=0, x=0.\n    u = 2\n    N = 2\n    t = Fraction(0)   # only e^0 = 1 is used below\n    x = Fraction(0)\n\n    # Power series at t=0 with exact Fractions, to get F^(k)(0)=k!*[t^k]F(t).\n    M = N + 1\n    d = []  # coefficients of e^t - u\n    for n in range(M + 1):\n        c = Fraction(1, factorial(n)) - (u if n == 0 else 0)\n        d.append(c)\n    f = [Fraction(0)] * (M + 1)  # coefficients of 1/(e^t-u)\n    f[0] = Fraction(1) / d[0]\n    for n in range(1, M + 1):\n        s = sum(d[i] * f[n - i] for i in range(1, n + 1))\n        f[n] = -s / d[0]\n    derivs = [factorial(k) * f[k] for k in range(M + 1)]  # F^(k)(0)\n\n    # Left side of (53): F(0)^N * e^(0*x) = (1/(1-u))^N.\n    F0 = Fraction(1, 1 - u)\n    lhs = F0 ** N  # e^(tx)=1 at t=x=0\n\n    # Right side of (53): N/u^(N-1) * sum_{k=0}^N 1/(k+1)! * coeff_sum * F^(k)(0,x)\n    rhs = Fraction(0)\n    terms = []\n    for k in range(N + 1):\n        c = coeff_sum(N, k)\n        term = Fraction(1, factorial(k + 1)) * c * derivs[k]\n        terms.append((k, c, derivs[k], term))\n        rhs += term\n    rhs *= Fraction(N, u ** (N - 1))\n\n    print(f\"u={u}, N={N}, t=0, x=0, e^t=1\")\n    print(f\"F^(k)(0) for k=0..{N}: {[str(d) for d in derivs]}\")\n    for k, c, dk, term in terms:\n        print(f\"k={k}: sum 1/(l1...l_{k+1})={c}, F^(k)(0)={dk}, contribution={term}\")\n    print(f\"prefactor N/u^(N-1)={Fraction(N, u**(N-1))}\")\n    print(f\"LHS F^N(0,0) = {lhs}\")\n    print(f\"RHS of (53)  = {rhs}\")\n    print(f\"Equal: {lhs == rhs}\")\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2515.claim_5": {
@@ -48854,9 +48994,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:48:26Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Corollary 4 follows from Theorem 3 and the Taylor-product calculation in (54), (57), whose intended denominator is \\(l_1!\\cdots l_N!\\), not the printed repeated \\(l_1!\\)/final \\(l_N!\\) form. The right-hand side also needs a factor \\((-1)^{N-1}\\): equation (8) should read \\(F'=-F-uF^2\\), and this sign error propagates through (15), (52), Theorem 3 and Corollary 5. For example, at \\(u=2,N=2,n=0\\), the convolution is \\(1\\) whereas the printed RHS is \\(-1/2\\), but the sign-corrected RHS is \\(1\\); thus the intended convolution identity is true after local symbol/index corrections."
+     },
+     {
+      "severity": "笔误",
+      "reason": "In (57) the product of the series for ((1-u)/(e^t-u))^N is computed with coefficient n!/(l_1!...l_N!) over l_1+...+l_N=n, i.e. the ordinary multinomial binom{n}{l_1,...,l_N} H_{l_1}...H_{l_N}; the ! after l_N in Corollary 4 is therefore a misplaced factorial in the printed binomial, not the coefficient used in the proof. Corollary 5 is stated to follow by (53), and the polynomial convolution after (60) is derived independently with the correct multinomial binom{n}{l_1,...,l_N,m}, so no later argument uses the misprinted l_N! form."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "u=2, N=2, n=0\nH_0(u)=1, H_1(u)=1\nPrinted left-hand side = 1\nRight-hand side = -1\nThe two printed sides differ on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n\ndef frobenius_euler_numbers(u: Fraction, max_n: int):\n    \"\"\"H_n(u) from (1-u)/(exp(t)-u) = sum H_n(u) t^n/n! by exact series division.\"\"\"\n    # Ordinary power-series coefficients a_m of exp(t)-u.\n    a = []\n    for m in range(max_n + 1):\n        if m == 0:\n            a.append(1 - u)\n        else:\n            a.append(Fraction(1, factorial(m)))\n    # Numerator is the constant 1-u.\n    p = [1 - u] + [Fraction(0)] * max_n\n    b = [Fraction(0)] * (max_n + 1)  # b_m = H_m / m!\n    for m in range(max_n + 1):\n        s = p[m] - sum(a[i] * b[m - i] for i in range(1, m + 1))\n        b[m] = s / a[0]\n    return [b[m] * factorial(m) for m in range(max_n + 1)]\n\n\ndef compositions(total: int, parts: int, min_part: int):\n    if parts == 1:\n        if total >= min_part:\n            yield (total,)\n        return\n    for first in range(min_part, total - min_part * (parts - 1) + 1):\n        for rest in compositions(total - first, parts - 1, min_part):\n            yield (first,) + rest\n\n\ndef main():\n    u = Fraction(2)\n    N = 2\n    n = 0\n\n    max_n = n + (N - 1)  # largest H index needed on the right-hand side\n    H = frobenius_euler_numbers(u, max_n)\n    print(f\"u={u}, N={N}, n={n}\")\n    print(f\"H_0(u)={H[0]}, H_1(u)={H[1]}\")\n\n    # Printed left-hand side of Corollary 4:\n    # sum_{l1+...+lN=n} binom(n; l1,...,l_{N-1}, l_N!)\n    #                     * H_{l1}(u)...H_{lN}(u),\n    # where the last multinomial entry is l_N!, hence its factorial\n    # in the denominator is (l_N!)!.\n    lhs = Fraction(0)\n    for comp in compositions(n, N, 0):\n        denom = 1\n        for li in comp[:-1]:\n            denom *= factorial(li)\n        denom *= factorial(factorial(comp[-1]))\n        coeff = Fraction(factorial(n), denom)\n        prod = Fraction(1)\n        for li in comp:\n            prod *= H[li]\n        lhs += coeff * prod\n    print(f\"Printed left-hand side = {lhs}\")\n\n    # Right-hand side:\n    # N*((1-u)/u)^(N-1) * sum_{k=0}^{N-1} 1/(k+1)!\n    #   * sum_{l1+...+l_{k+1}=N} H_{n+k}(u)/(l1*...*l_{k+1}).\n    rhs_sum = Fraction(0)\n    for k in range(N):\n        inner = Fraction(0)\n        for comp in compositions(N, k + 1, 1):\n            denom = 1\n            for li in comp:\n                denom *= li\n            inner += H[n + k] / denom\n        rhs_sum += inner / factorial(k + 1)\n    rhs = N * ((1 - u) / u) ** (N - 1) * rhs_sum\n    print(f\"Right-hand side = {rhs}\")\n\n    if lhs != rhs:\n        print(\"The two printed sides differ on this instance.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"The two printed sides agree on this instance.\")\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2515.claim_6": {
@@ -49070,9 +49238,37 @@
     }
    },
    "frozen_at": "2026-12-12T08:53:16Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 2.7 (Theorem 7 in the paper) prints the first sum over 1 ≤ m ≤ n and the second over 0 ≤ m ≤ n−1. The preceding derivation in equation (32) instead gives 1 ≤ m ≤ n+1 and 0 ≤ m ≤ n, confirming that the theorem's upper limits are off by one; with the printed bounds, n=0 makes the empty sum zero while the left side is (1)^k = 1."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Theorem 7 as printed sums to $m=n$ and, after reindexing, to $m=n-1$, hence is empty and false for $n=0$, but the proof's equation (32) actually ends with $\\frac1{n+1}\\sum_{m=1}^{n+1}m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)$, which with (33) gives the true corrected upper limits $n+1$ and $n$. This is a transcription error in the summation index only, and Theorem 7 is not used in any later argument in the paper."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: lambda=1, k=1, n=0\nDhat values from generating function (first 3): [Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)]\nLHS lambda^n/(n+1)^k = 1\nFirst RHS sum (m=1..0, empty when n=0) = 0\nSecond RHS sum (m=0..-1, empty when n=0) = 0\nThe printed equalities would require LHS = first RHS, but they differ.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Counterexample instance from the Lean refutation: lambda=1, k=1, n=0.\nlam = 1\nk = 1\nn = 0\nN = 6\n\n\ndef series_mul(a, b, N):\n    c = [Fraction(0)] * (N + 1)\n    for i in range(N + 1):\n        if a[i] == 0:\n            continue\n        for j in range(N + 1 - i):\n            if b[j] != 0:\n                c[i + j] += a[i] * b[j]\n    return c\n\n\ndef series_pow(a, p, N):\n    result = [Fraction(0)] * (N + 1)\n    result[0] = Fraction(1)\n    for _ in range(p):\n        result = series_mul(result, a, N)\n    return result\n\n\ndef dhat_values(lam_, k_, N):\n    \"\"\"Coefficients from the paper's definition\n    sum_n Dhat_{n,lambda}^{(k)} t^n/n! = 1/(lambda*t) * Ei_k(lambda*log(1+t)),\n    Ei_k(x) = sum_{m>=1} x^m/((m-1)! m^k).\"\"\"\n    lam_f = Fraction(lam_)\n    # log(1+t) = sum_{j>=1} (-1)^(j-1) t^j/j\n    log_s = [Fraction(0)] * (N + 2)\n    for j in range(1, N + 2):\n        log_s[j] = Fraction((-1) ** (j - 1), j)\n    scaled = [lam_f * c for c in log_s]\n    ei = [Fraction(0)] * (N + 2)\n    for m in range(1, N + 2):\n        p = series_pow(scaled, m, N + 1)\n        denom = Fraction(factorial(m - 1) * (m ** k_))\n        for i in range(N + 2):\n            ei[i] += p[i] / denom\n    out = []\n    for nn in range(N + 1):\n        g = ei[nn + 1] / lam_f  # divide Ei_k(lambda*log(1+t)) by lambda*t\n        out.append(g * factorial(nn))\n    return out\n\n\ndef stirling2(nn, kk):\n    \"\"\"Unsigned Stirling numbers of the second kind S2(nn,kk).\"\"\"\n    if kk < 0 or kk > nn:\n        return Fraction(0)\n    table = [Fraction(0)] * (nn + 1)\n    table[0] = Fraction(1)\n    for i in range(1, nn + 1):\n        new = [Fraction(0)] * (nn + 1)\n        for j in range(1, i + 1):\n            new[j] = j * table[j] + table[j - 1]\n        table = new\n    return table[kk] if nn > 0 else Fraction(1)\n\n\ndhat = dhat_values(lam, k, N)\n\n# Printed statement (Theorem 7 / Theorem 2.7):\n# lambda^n/(n+1)^k\n#   = 1/(n+1) * sum_{m=1}^n m * Dhat_{m-1,lambda}^{(k)} * S2(n+1,m)\n#   = 1/(n+1) * sum_{m=0}^{n-1} (m+1) * Dhat_{m,lambda}^{(k)} * S2(n+1,m+1)\nlhs = Fraction(lam) ** n / Fraction(n + 1) ** k\n\nrhs1 = Fraction(1, n + 1) * sum(\n    Fraction(m) * dhat[m - 1] * stirling2(n + 1, m)\n    for m in range(1, n + 1)\n)\nrhs2 = Fraction(1, n + 1) * sum(\n    Fraction(m + 1) * dhat[m] * stirling2(n + 1, m + 1)\n    for m in range(0, n)\n)\n\nprint(f\"Instance: lambda={lam}, k={k}, n={n}\")\nprint(f\"Dhat values from generating function (first 3): {dhat[:3]}\")\nprint(f\"LHS lambda^n/(n+1)^k = {lhs}\")\nprint(\n    f\"First RHS sum (m=1..{n}, empty when n=0) = {rhs1}\"\n)\nprint(\n    f\"Second RHS sum (m=0..{n-1}, empty when n=0) = {rhs2}\"\n)\nprint(\"The printed equalities would require LHS = first RHS, but they differ.\")\n\nif lhs != rhs1 or rhs1 != rhs2:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2517.claim_2": {
@@ -49646,9 +49842,37 @@
     }
    },
    "frozen_at": "2026-12-12T09:14:01Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 2.7’s second summation has an off-by-one upper bound: at n=0 its range is empty, contradicting the left-hand side 1. The authors’ derivation in (32), together with (33), gives the sum through m=n+1 in the first form, equivalently through m=n in the reindexed second form. Thus changing the printed upper bound n−1 to n restores the intended, proof-supported identity; this is an index slip rather than a substantive false theorem."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Theorem 2.7 prints the sums as \\(\\sum_{m=1}^{n}\\) and \\(\\sum_{m=0}^{n-1}\\), but the derivation in (32) actually gives \\(\\sum_{m=1}^{n+1} m\\widehat D_{m-1,\\lambda}^{(k)}S_2(n+1,m)\\), equivalently reindexed to \\(m=0\\) through \\(n\\); the printed upper limits merely drop the last term and fail at \\(n=0\\). The paper never uses Theorem 2.7 later: Theorems 8--11 in Section 3 are derived independently from (34)--(42)."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper eq. (28) with lambda=1, k=1 gives Dhat_{0..3} = ['1', '0', '0', '0']\nInstance: lambda=1, k=1, n=0\nLeft-hand side lambda^n/(n+1)^k = 1\nMiddle sum  (m=1..0, empty when n=0) = 0\nRight sum   (m=0..-1, empty when n=0) = 0\nThe sums are empty, hence 0, whereas the left-hand side is 1; the printed equality fails at n=0.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check Theorem 7 in Section 2 of arXiv:2004.08743v1.\n\nPrinted statement, for n >= 0:\n    lambda^n / (n+1)^k\n        = 1/(n+1) * sum_{m=1}^n m * Dhat_{m-1,lambda}^{(k)} * S2(n+1,m)\n        = 1/(n+1) * sum_{m=0}^{n-1} (m+1) * Dhat_{m,lambda}^{(k)} * S2(n+1,m+1)\n\nPaper definitions used:\n    Ei_k(x) = sum_{j>=1} x^j / ((j-1)! * j^k)                       (eq. 23)\n    sum_n Dhat_{n,lambda}^{(k)} t^n/n!\n        = 1/(lambda*t) * Ei_k(lambda*log(1+t))                      (eq. 28)\n    S2 are Stirling numbers of the second kind.\n\nCounterexample instance (as in the Lean refutation): lambda=1, k=1, n=0.\nAll arithmetic is exact with fractions.Fraction.\n\"\"\"\nfrom fractions import Fraction\nfrom math import factorial\n\n# Truncated power series in t, coefficients are Fractions, index = degree.\nN = 8  # enough terms for the indices printed below\n\n\ndef series_mul(a, b, n=N):\n    out = [Fraction(0)] * n\n    for i, ai in enumerate(a):\n        if ai == 0:\n            continue\n        for j, bj in enumerate(b):\n            if i + j < n and bj != 0:\n                out[i + j] += ai * bj\n    return out\n\n\ndef series_pow(a, p, n=N):\n    out = [Fraction(1)] + [Fraction(0)] * (n - 1) if n > 0 else []\n    if p == 0:\n        return out\n    for _ in range(p):\n        out = series_mul(out, a, n)\n    return out\n\n\ndef dhat_values(lam, k, n_terms):\n    \"\"\"Dhat_{n,lambda}^{(k)} for n = 0..n_terms-1 from eq. (28).\"\"\"\n    lam = Fraction(lam)\n    # log(1+t) = sum_{i>=1} (-1)^(i-1) t^i / i\n    log1p = [Fraction(0)] * N\n    for i in range(1, N):\n        log1p[i] = Fraction((-1) ** (i - 1), i)\n    u = [lam * c for c in log1p]  # lambda*log(1+t)\n\n    # Ei_k(u) = sum_{j>=1} u^j / ((j-1)! * j^k)\n    ei = [Fraction(0)] * N\n    for j in range(1, N):\n        coeff = Fraction(1, factorial(j - 1) * (j ** k))\n        term = series_pow(u, j, N)\n        for i in range(N):\n            ei[i] += coeff * term[i]\n\n    # F(t) = Ei_k(lambda*log(1+t)) / (lambda*t); shift coefficients down by 1.\n    assert ei[0] == 0 and lam != 0\n    f = [Fraction(0)] * N\n    for i in range(N - 1):\n        f[i] = ei[i + 1] / lam\n\n    # Dhat_n = n! * [t^n] F(t)\n    return [factorial(n) * f[n] for n in range(n_terms)]\n\n\ndef stirling2(n, m):\n    \"\"\"S2(n,m) by the standard recurrence, exact integers.\"\"\"\n    if m < 0 or m > n:\n        return 0\n    if n == 0:\n        return 1 if m == 0 else 0\n    if m == 0:\n        return 0\n    return m * stirling2(n - 1, m) + stirling2(n - 1, m - 1)\n\n\ndef main():\n    lam = Fraction(1)\n    k = 1\n    n = 0\n\n    # Dhat values from the paper's generating function (eq. 28);\n    # printed for context, although the n=0 sums below are empty.\n    dhat = dhat_values(lam, k, 4)\n    print(\"Paper eq. (28) with lambda=1, k=1 gives \"\n          \"Dhat_{0..3} =\", [str(x) for x in dhat])\n\n    # Left-hand side: lambda^n / (n+1)^k\n    lhs = (lam ** n) / Fraction((n + 1) ** k)\n\n    # Middle: 1/(n+1) * sum_{m=1}^n m * Dhat_{m-1} * S2(n+1,m)\n    middle_sum = Fraction(0)\n    for m in range(1, n + 1):\n        middle_sum += Fraction(m) * dhat[m - 1] * stirling2(n + 1, m)\n    middle = middle_sum / Fraction(n + 1)\n\n    # Right: 1/(n+1) * sum_{m=0}^{n-1} (m+1) * Dhat_m * S2(n+1,m+1)\n    right_sum = Fraction(0)\n    for m in range(0, n):\n        right_sum += Fraction(m + 1) * dhat[m] * stirling2(n + 1, m + 1)\n    right = right_sum / Fraction(n + 1)\n\n    print(f\"Instance: lambda={lam}, k={k}, n={n}\")\n    print(f\"Left-hand side lambda^n/(n+1)^k = {lhs}\")\n    print(f\"Middle sum  (m=1..{n}, empty when n=0) = {middle}\")\n    print(f\"Right sum   (m=0..{n-1}, empty when n=0) = {right}\")\n    print(\"The sums are empty, hence 0, whereas the left-hand side is 1; \"\n          \"the printed equality fails at n=0.\")\n\n    if lhs == middle == right:\n        print(\"NOT CONFIRMED\")\n    else:\n        print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2526.claim_2": {
@@ -50235,9 +50459,37 @@
     }
    },
    "frozen_at": "2026-12-12T09:17:13Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The relation in (23) is valid, but the second identity in Theorem 2.1 is false beyond an isolated indexing slip. Taking λ=1, x=0, n=0 and r=2 gives 1=4: the left side is 1, while the right side contains the factor 2^{m+r-n}=4. Direct substitution into (18) instead yields B_{n-m}^*(2x/λ) and the factor 2^{m-n}; thus both the argument shift “-r” and the extra “+r” in the exponent would need correction, indicating a substantive error in the derivation rather than a mere misprint."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Equation (23) and the resulting first identity in Theorem 2.1 are correct, since \\((1+t)-(1+t)^{-1}=t(1+(1+t)^{-1})\\). The second identity as printed is false for \\(r>1\\) (e.g. \\(r=2,n=0\\)), but in (19) the proof separates \\((\\lambda t/(e^{\\lambda t}-e^{-\\lambda t}))^r e^{(2x-\\lambda r)t}\\), whose coefficients are the order-\\(r\\) type 2 Bernoulli polynomials; restoring the omitted superscript \\(B_{n-m}^{*(r)}\\) in (19), (21), and Theorem 2.1 makes the argument valid. Theorems 2.1's later results are proved independently in (24)-(34) and do not depend on the uncorrected \\(B^*\\) form."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda=1, x=0, n=0, r=2\nb_0^(2)(0) = 1  (generating series (t/log_lambda(1+t))^2 (1+t)^x)\nS2(0,0) = 1, S2(2,2) = 1\nB*_0(2x/lambda-r) = B*_0(-2) = 1/2\nLHS = sum_m b_m^(r)(x) S2(n,m) = 1\nRHS = sum_m C(n,m) B*_{n-m}(-2) lambda^(n-m) S2(m+r,r)/C(m+r,r) 2^(m+r-n) = 2\nLHS != RHS, so the printed identity fails at this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial, comb\n\n# Truncated power series over Fraction, coefficients [c0, c1, ...]\nN = 10\n\ndef zero():\n    return [Fraction(0)] * (N + 1)\n\ndef add(a, b):\n    return [a[i] + b[i] for i in range(N + 1)]\n\ndef sub(a, b):\n    return [a[i] - b[i] for i in range(N + 1)]\n\ndef mul(a, b):\n    c = zero()\n    for i in range(N + 1):\n        if a[i]:\n            for j in range(N + 1 - i):\n                c[i + j] += a[i] * b[j]\n    return c\n\ndef scal(a, s):\n    return [s * v for v in a]\n\ndef inv(a):\n    assert a[0] != 0\n    b = zero()\n    b[0] = 1 / a[0]\n    for i in range(1, N + 1):\n        s = sum(a[k] * b[i - k] for k in range(1, i + 1))\n        b[i] = -s / a[0]\n    return b\n\ndef power(a, k):\n    r = zero(); r[0] = Fraction(1)\n    for _ in range(k):\n        r = mul(r, a)\n    return r\n\ndef binom_series(y):\n    # (1+t)^y, y a Fraction\n    c = zero()\n    c[0] = Fraction(1)\n    for k in range(1, N + 1):\n        c[k] = c[k-1] * (y - (k - 1)) / k\n    return c\n\ndef exp_series(y):\n    # exp(y*t)\n    return [Fraction(y) ** k / factorial(k) for k in range(N + 1)]\n\ndef drop(a):\n    # a(t)/t when a0 = 0: coefficients shifted down\n    return [a[k + 1] if k < N else Fraction(0) for k in range(N + 1)]\n\n# Counterexample instance from the Lean refutation of claim_1:\n# lambda = 1, x = 0, n = 0, r = 2, second identity of Theorem 2.1.\nlam = Fraction(1)\nx = Fraction(0)\nn = 0\nr = 2\n\n# Paper eq. (15)/(17): log_lambda(1+t) = ((1+t)^lambda - 1)/lambda\n# b_{m,lambda}^{(r)}(x) from (t / log_lambda(1+t))^r (1+t)^x = sum b t^m/m!\nlog_series = scal(sub(binom_series(lam), [Fraction(1)] + [Fraction(0)]*N), 1/lam)\nt_over_log = inv(drop(log_series))\ngen_b = mul(power(t_over_log, r), binom_series(x))\ndef b_val(m):\n    return gen_b[m] * factorial(m)\n\n# Paper eq. (9): (e^t-1)^k/k! = sum S2(n,k) t^n/n!\nexp_t = exp_series(Fraction(1))\nem1 = sub(exp_t, [Fraction(1)] + [Fraction(0)]*N)\ndef S2(nn, kk):\n    s = scal(power(em1, kk), Fraction(1, factorial(kk)))\n    return s[nn] * factorial(nn)\n\n# Paper eq. (1): t/(e^t-e^{-t}) e^{y t} = sum B*_n(y) t^n/n!\ndef Bstar(nn, y):\n    emt = exp_series(Fraction(-1))\n    diff_drop = drop(sub(exp_t, emt))          # (e^t-e^{-t})/t\n    s = mul(inv(diff_drop), exp_series(y))\n    return s[nn] * factorial(nn)\n\n# LHS of printed identity: sum_m b_{m,lambda}^{(r)}(x) S2(n,m)\nlhs = sum(b_val(m) * S2(n, m) for m in range(n + 1))\n\n# RHS: sum_m C(n,m) B*_{n-m}(2x/lambda-r) lambda^{n-m}\n#        S2(m+r,r)/C(m+r,r) 2^{m+r-n}\ny = 2*x/lam - r\nrhs = Fraction(0)\nfor m in range(n + 1):\n    term = (Fraction(comb(n, m))\n            * Bstar(n - m, y)\n            * lam ** (n - m)\n            * S2(m + r, r) / comb(m + r, r)\n            * Fraction(2) ** (m + r - n))\n    rhs += term\n\nprint(f\"lambda={lam}, x={x}, n={n}, r={r}\")\nprint(f\"b_0^(2)(0) = {b_val(0)}  (generating series (t/log_lambda(1+t))^2 (1+t)^x)\")\nprint(f\"S2(0,0) = {S2(n,0)}, S2(2,2) = {S2(2,2)}\")\nprint(f\"B*_0(2x/lambda-r) = B*_0({y}) = {Bstar(0,y)}\")\nprint(f\"LHS = sum_m b_m^(r)(x) S2(n,m) = {lhs}\")\nprint(f\"RHS = sum_m C(n,m) B*_{{n-m}}({y}) lambda^(n-m) S2(m+r,r)/C(m+r,r) 2^(m+r-n) = {rhs}\")\nprint(\"LHS != RHS, so the printed identity fails at this instance.\" if lhs != rhs else \"LHS == RHS at this instance.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A2527.claim_2": {
@@ -51037,9 +51289,37 @@
     }
    },
    "frozen_at": "2026-12-12T09:31:46Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "In Theorem 3.4 (Theorem 11), the free m should be n and the final 1ᵣ should be lᵣ, but these slips do not rescue the statement. Equation (34) already gives the wrong generating function: its integral side equals (log(1+t)/t)^(r−1)·logλ(1+t)/t·(1+t)^x, not (logλ(1+t)/t)^r·(1+t)^x. Thus equation (42) and the second identity in Theorem 11 concern a different sequence; even after the two obvious corrections, n=1, r=2 yields λ−1 instead of D₁,λ^(2)=−λ under the paper’s signed Stirling convention."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Equations (40)-(41), immediately preceding Theorem 11, prove the first equality with the sum over $l_1+\\cdots+l_r=n$, so the free $m$ in the printed first sum is a typo for $n$. The derivation in (42) carries the factor ${m\\choose l_1,\\cdots,l_r}/((l_1+1)\\cdots(l_r+1))$ and the ratio ${m+r\\choose r}/{n+r\\choose r}$, establishing the second equality once the printed $1_r$ is read as $l_r$, as in the preceding lines of (42). Theorem 11 is the paper's last theorem before the Conclusion, and no later argument uses its literal misprinted form."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: lambda=1, n=0, r=2, free m in first sum=0\nFrom (log_lambda(1+t)/t)^r with lambda=1: log_1(1+t)/t = 1,\nD_{0,1} = 1, so LHS D_{0,1}^(2) = 1.\nFirst sum (with free m=0) = 1.\nPrinted RHS term m=0, l=(0, 0): S1(2,2)=1, printed denominator=2 ((l1+1)*(1_r+1) = 1*2), C(m+r,r)/C(n+r,r)=1, term=1/2.\nPrinted final RHS = 1/2, whereas LHS = 1.\nThus LHS != printed final RHS, independently of the middle first sum.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\nfrom math import comb, factorial\n\n# Paper definitions (Section 3, eq. (34)-(35), and Theorem 11):\n#   sum_n D_{n,lambda}^{(r)}(x) t^n/n!\n#       = (log_lambda(1+t)/t)^r (1+t)^x,\n#   log_lambda(1+t) = ((1+t)^lambda - 1)/lambda   (lambda != 0),\n#   D_{n,lambda} = D_{n,lambda}^{(1)}(0).\n# S_1(n,k) is defined by (x)_n = sum_k S_1(n,k) x^k.\n# Printed Theorem 11 last denominator is (l_1+1)...(1_r+1):\n# the last factor is literally 1+1 = 2, not l_r+1.\n\nLIMIT = 6\n\n\ndef series_mul(a, b):\n    c = [Fraction(0)] * (LIMIT + 1)\n    for i in range(LIMIT + 1):\n        if a[i] == 0:\n            continue\n        for j in range(LIMIT + 1 - i):\n            c[i + j] += a[i] * b[j]\n    return c\n\n\ndef series_pow(a, r):\n    result = [Fraction(1)] + [Fraction(0)] * LIMIT\n    for _ in range(r):\n        result = series_mul(result, a)\n    return result\n\n\ndef log_lambda_over_t(lmbda):\n    # ((1+t)^lambda - 1)/lambda, divided by t; lambda = 1 here.\n    assert lmbda != 0\n    one_plus_t_pow = []\n    for k in range(LIMIT + 2):\n        coeff = Fraction(1)\n        for i in range(k):\n            coeff = coeff * (Fraction(lmbda) - i) / (i + 1)\n        one_plus_t_pow.append(coeff)\n    divided = [Fraction(0)] * (LIMIT + 1)\n    for n in range(LIMIT + 1):\n        divided[n] = one_plus_t_pow[n + 1] / Fraction(lmbda)\n    return divided\n\n\ndef deg_daehee_number_order(n, lmbda, r):\n    # x = 0, so the factor (1+t)^x is 1.\n    gen = series_pow(log_lambda_over_t(lmbda), r)\n    return Fraction(factorial(n)) * gen[n]\n\n\ndef stirling_first_signed(n, k):\n    # Coefficients of (x)_n = x(x-1)...(x-n+1).\n    if k < 0 or k > n:\n        return Fraction(0)\n    poly = [Fraction(1)]  # coefficients by increasing power\n    for i in range(n):\n        nxt = [Fraction(0)] * (len(poly) + 1)\n        for j, c in enumerate(poly):\n            nxt[j] += c * (-i)      # multiply by (-i)\n            nxt[j + 1] += c         # multiply by x\n        poly = nxt\n    return poly[k]\n\n\ndef multinomial(top, parts):\n    value = Fraction(factorial(top))\n    for p in parts:\n        value /= factorial(p)\n    return value\n\n\ndef compositions(r, total):\n    if r == 1:\n        yield (total,)\n        return\n    for first in range(total + 1):\n        for rest in compositions(r - 1, total - first):\n            yield (first,) + rest\n\n\ndef printed_denominator(parts):\n    r = len(parts)\n    value = Fraction(1)\n    for i in range(r):\n        if i == r - 1:\n            value *= Fraction(1 + 1)  # printed digit 1_r, plus 1\n        else:\n            value *= Fraction(parts[i] + 1)\n    return value\n\n\ndef main():\n    lmbda = 1\n    n = 0\n    r = 2\n    free_m = 0  # instance used in the Lean refutation: (a,n,r,freeM)=(1,0,2,0)\n\n    lhs = deg_daehee_number_order(n, lmbda, r)\n\n    first_sum = Fraction(0)\n    for parts in compositions(r, free_m):\n        term = multinomial(n, parts)\n        for li in parts:\n            term *= deg_daehee_number_order(li, lmbda, 1)\n        first_sum += term\n\n    rhs = Fraction(0)\n    rhs_details = []\n    for m in range(n + 1):\n        for parts in compositions(r, m):\n            s1 = stirling_first_signed(n + r, m + r)\n            denom = printed_denominator(parts)\n            ratio = Fraction(comb(m + r, r), comb(n + r, r))\n            term = (\n                Fraction(lmbda) ** m\n                * multinomial(m, parts)\n                * s1\n                / denom\n                * ratio\n            )\n            rhs += term\n            rhs_details.append((m, parts, s1, denom, ratio, term))\n\n    print(f\"Instance: lambda={lmbda}, n={n}, r={r}, free m in first sum={free_m}\")\n    print(\"From (log_lambda(1+t)/t)^r with lambda=1: log_1(1+t)/t = 1,\")\n    print(f\"D_{{0,1}} = {deg_daehee_number_order(0, lmbda, 1)}, \"\n          f\"so LHS D_{{0,1}}^(2) = {lhs}.\")\n    print(f\"First sum (with free m=0) = {first_sum}.\")\n    for m, parts, s1, denom, ratio, term in rhs_details:\n        print(f\"Printed RHS term m={m}, l={parts}: \"\n              f\"S1({n+r},{m+r})={s1}, printed denominator={denom} \"\n              f\"((l1+1)*(1_r+1) = 1*2), \"\n              f\"C(m+r,r)/C(n+r,r)={ratio}, term={term}.\")\n    print(f\"Printed final RHS = {rhs}, whereas LHS = {lhs}.\")\n    print(\"Thus LHS != printed final RHS, independently of the middle first sum.\")\n    print(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-12T10:55:03Z",
+    "passed": true,
+    "publish_at": "2026-12-12T10:55:03Z"
    }
   },
   "A1688s2.claim_1": {
