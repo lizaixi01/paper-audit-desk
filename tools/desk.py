@@ -52,8 +52,8 @@ SITE = os.environ.get('PAPER_DESK_SITE', f'https://{REPO.split("/")[0]}.github.i
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fetch(path):
-    with urllib.request.urlopen(f'{SITE}/{path}', timeout=30) as r:
+def fetch(path, timeout=30):
+    with urllib.request.urlopen(f'{SITE}/{path}', timeout=timeout) as r:
         return r.read().decode()
 
 
@@ -146,15 +146,16 @@ def login():
 
 
 def self_update():
-    """单独下载的 desk.py 每小时最多查一次新版本，有就换成新版并重新运行（在仓库 clone 里、或设了 DESK_NO_UPDATE 时不查）。"""
+    """单独下载的 desk.py 每 5 分钟最多查一次新版本，有就换成新版并重新运行（在仓库 clone 里、或设了 DESK_NO_UPDATE 时不查）。
+    查一次只取一个文件，最多等 5 秒，没网就用旧的。"""
     me_file = Path(__file__).resolve()
     if os.environ.get('DESK_NO_UPDATE') or (ROOT / 'lean' / 'lakefile.toml').is_file():
         return
     stamp = me_file.with_name('.desk.py.checked')
-    if stamp.exists() and time.time() - stamp.stat().st_mtime < 3600:
+    if stamp.exists() and time.time() - stamp.stat().st_mtime < 300:
         return
     try:
-        new = fetch('tools/desk.py')
+        new = fetch(f'tools/desk.py?t={int(time.time()) // 300}', timeout=5)   # 带时间参数，绕过 CDN 缓存
         stamp.write_text(now(), encoding='utf-8')
     except Exception:  # noqa: BLE001  没网就用旧的
         return
