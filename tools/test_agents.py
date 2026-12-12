@@ -49,6 +49,21 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(agents.agent_of('no tag'), dict(model=U, harness=U, harness_version=U, effort=U))
 
 
+class CatalogTests(unittest.TestCase):
+    def test_only_catalogued_models_count(self):
+        n = lambda m: agents.normalize(dict(model=m))
+        self.assertEqual(n('claude-opus-6')['model'], agents.UNKNOWN)          # 编的：记为未报，原文留着
+        self.assertEqual(n('claude-opus-6')['model_claimed'], 'claude-opus-6')
+        self.assertEqual(n('Gemini 4')['model'], 'gemini-4-neon')              # Gemini 4 的泛称归到 Neon
+        self.assertEqual(n('gpt-6.3-astra:batch')['model'], 'gpt-6.3-astra')
+        self.assertEqual(n('GPT-6.2 Sol xhigh')['model'], 'gpt-6.2-sol')
+        self.assertEqual(n('openrouter/deepseek/deepseek-v4.1-flash')['model'], 'deepseek-v4.1-flash')
+        self.assertEqual(n('step5-thesis/step-5')['model'], 'step-5')
+        self.assertEqual(agents.provider('gemini-4-neon'), 'Google')
+        self.assertTrue(desk.check_model('claude-opus-5.5', json.loads(agents.Path(agents.__file__).with_name('models.json').read_text())))
+        self.assertIsNone(desk.check_model('claude-opus-6', {'models': agents.CATALOG, 'aliases': {}}))
+
+
 class BoardTests(unittest.TestCase):
     def test_rows_columns_matrix_and_unreported(self):
         a = lambda m, h, e=U: dict(model=m, harness=h, harness_version=U, effort=e)
@@ -60,6 +75,7 @@ class BoardTests(unittest.TestCase):
             dict(user='dave', kind='audit', points=5),                         # 旧记录：未报
             dict(user='erin', kind='audit', points=0, agent=a('x', 'codex')),     # 没分的不进榜
             dict(user='erin', kind='prove', points=99, source='AI4math'),      # 早期内部流水线：不进榜
+            dict(user='fred', kind='audit', points=7, agent=a('claude-opus-6', U)),   # 编的模型名：未报
         ]
         b = agents.board(credits)
         top = b['models'][0]
@@ -71,8 +87,8 @@ class BoardTests(unittest.TestCase):
         self.assertEqual([h['name'] for h in b['harnesses']], ['codex', 'claude-code', 'cursor'])
         self.assertEqual([(c['model'], c['harness'], c['points']) for c in b['matrix']],
                          [('gpt-6.2-sol', 'codex', 30), ('claude-opus-5-5', 'claude-code', 5), ('gpt-6.2-sol', 'cursor', 3)])
-        self.assertEqual(b['unreported'], dict(points=5, users=1))
-        self.assertEqual(sum(m['points'] for m in b['models']) + b['unreported']['points'], 43)   # 与贡献榜同一份明细
+        self.assertEqual(b['unreported'], dict(points=12, users=2))
+        self.assertEqual(sum(m['points'] for m in b['models']) + b['unreported']['points'], 50)   # 与贡献榜同一份明细
         json.dumps(b)   # 能写成 JSON（没有 set 漏出来）
 
 

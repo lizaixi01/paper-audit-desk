@@ -7,6 +7,7 @@ lean_desk.credits() 给每行 Lean 分带上它，board() 汇总成 data/agents.
 模型榜（行）、Harness 榜（列）和两者的矩阵。没报的算「未报」，不猜。
 """
 import json, re
+from pathlib import Path
 
 TAG = re.compile(r'<!--\s*desk-agent\s+(\{.*?\})\s*-->', re.S)
 UNKNOWN = 'unknown'
@@ -33,12 +34,18 @@ MODEL_ALIASES = {
     'step5': 'step-5', 'step-5-thesis': 'step-5', 'step5-thesis': 'step-5', 'step5-thesis/step-5': 'step-5',
     'k3.1-pro': 'kimi-k3.1-pro',
 }
+# 认的模型名单（模型 id → 开发方）和别名，移植自 goldbach-proofs（Apache-2.0）；tools/sync_models.py 维护。
+_CATALOG = json.loads((Path(__file__).resolve().with_name('models.json')).read_text(encoding='utf-8'))
+CATALOG = _CATALOG['models']
+MODEL_ALIASES = {**MODEL_ALIASES, **_CATALOG['aliases']}
+# GPT 的 astra / sol / terra / luna 档，各种写法归成 gpt-<版本>-<档>（同 goldbach-proofs 的 GPT_VARIANT）
+GPT_VARIANT = re.compile(r'(?:gpt[ _-]?)?(\d+(?:\.\d+)+)[ _-]*(astra|sol|terra|luna)')
 GATEWAYS = re.compile(r'^(?:openrouter|aws|bedrock|vertex|vertex_ai|azure|azure_ai|together|fireworks|groq|siliconflow|'
                       r'huggingface|ollama|anthropic|openai|google|deepseek|moonshotai|moonshot|zhipuai|z-ai|qwen|alibaba|'
                       r'stepfun|minimax|x-ai|xai|meta-llama|mistralai)/', re.I)
 # 不剥 max：qwen3-max 之类的 max 是模型名的一部分
 EFFORT_SUFFIX = re.compile(r'[-_ :@(]+(minimal|low|medium|med|high|xhigh|x-high)\)?$')
-ROUTE_SUFFIX = re.compile(r':(free|online|nitro|beta|extended|thinking)$')
+ROUTE_SUFFIX = re.compile(r'(?::(free|online|nitro|beta|extended|thinking|batch|tee|floor|exacto|\d+)|@[\w.-]+)$')
 PROVIDERS = [   # 模型的开发方（不是 API 网关，也不是 Harness）
     ('OpenAI', r'^(gpt|chatgpt|o[1-9](?:$|[-.])|codex)'), ('Anthropic', r'^claude|^(opus|sonnet|haiku|fable)\b'),
     ('Google', r'^(gemini|gemma)'), ('DeepSeek', r'^deepseek'), ('Moonshot AI', r'^(kimi|moonshot|k[23](?:$|[.-]))'),
@@ -72,7 +79,16 @@ def model(v):
     if e and len(m) > len(e.group(0)):
         hint, m = effort(e.group(1)), m[:e.start()]
     m = m.replace(' ', '-')
-    return MODEL_ALIASES.get(m, m), hint
+    m = MODEL_ALIASES.get(m, m)
+    g = GPT_VARIANT.fullmatch(m)
+    if g and m not in CATALOG:
+        m = f'gpt-{g.group(1)}-{g.group(2)}'
+    return m, hint
+
+
+def known(v):
+    """统一写法后在不在名单里。"""
+    return model(v)[0] in CATALOG
 
 
 def harness(v):
@@ -88,8 +104,11 @@ def normalize(d):
     d = d if isinstance(d, dict) else {}
     m, hint = model(d.get('model'))
     e = effort(d.get('effort'))
-    return dict(model=m, harness=harness(d.get('harness')), harness_version=_label(d.get('harness_version'), 40) or UNKNOWN,
-                effort=e if e != UNKNOWN else hint)
+    out = dict(model=m if m in CATALOG else UNKNOWN, harness=harness(d.get('harness')),
+               harness_version=_label(d.get('harness_version'), 40) or UNKNOWN, effort=e if e != UNKNOWN else hint)
+    if m != UNKNOWN and m not in CATALOG:   # 名单外的（编的、或名单还没收的新模型）记为未报，原文留着核对
+        out['model_claimed'] = m
+    return out
 
 
 def agent_of(body):
@@ -104,6 +123,8 @@ def agent_of(body):
 
 
 def provider(m):
+    if m in CATALOG:
+        return CATALOG[m]
     for name, pattern in PROVIDERS:
         if re.search(pattern, m or ''):
             return name
@@ -146,7 +167,9 @@ def board(credits):
         if not c.get('points') or c.get('source', 'desk') != 'desk':   # 早期内部流水线（AI4math）的分不计分，也不进模型榜
             continue
         a = c.get('agent') or {}
-        m, h = a.get('model', UNKNOWN), a.get('harness', UNKNOWN)
+        m, h = model(a.get('model', UNKNOWN))[0], a.get('harness', UNKNOWN)
+        if m not in CATALOG:   # 旧记录里名单外的模型名（如编出来的）也记为未报
+            m = UNKNOWN
         if m == UNKNOWN and h == UNKNOWN:
             _add(unreported, c)
             continue

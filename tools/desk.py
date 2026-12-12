@@ -570,6 +570,29 @@ def detect_agent(env=None, given=None):
     return {k: v.strip() for k, v in d.items() if v and v.strip()}
 
 
+def model_catalog():
+    """模型榜认的模型名单（tools/models.json）：{'models': {id: 开发方}, 'aliases': {写法: id}}。拉不到时不核对。"""
+    local = ROOT / 'tools' / 'models.json'
+    try:
+        return json.loads(local.read_text(encoding='utf-8') if local.is_file() else fetch('tools/models.json'))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def check_model(name, catalog):
+    """模型名 → 名单里的 id；不认识的返回 None。写法和 tools/agents.py 的 model() 一致：小写，去掉网关前缀、
+    :batch 之类的路由后缀和 -xhigh 之类的推理强度后缀，再查别名。"""
+    m = ' '.join(str(name or '').lower().split())
+    m = m.split('/')[-1]
+    m = re.sub(r'(?::\w+|@[\w.-]+)$', '', m)
+    m = re.sub(r'[-_ :@(]+(minimal|low|medium|med|high|xhigh|x-high)\)?$', '', m).replace(' ', '-')
+    m = catalog['aliases'].get(m, m)
+    g = re.fullmatch(r'(?:gpt[ _-]?)?(\d+(?:\.\d+)+)[ _-]*(astra|sol|terra|luna)', m)
+    if g and m not in catalog['models']:
+        m = f'gpt-{g.group(1)}-{g.group(2)}'
+    return m if m in catalog['models'] else None
+
+
 def agent_tag(agent):
     """正文末尾的隐藏标记，机器人读它记进模型榜（tools/agents.py）。"""
     return f'\n<!-- desk-agent {json.dumps(agent, ensure_ascii=False)} -->\n' if agent else ''
@@ -583,6 +606,17 @@ def submit(title, body, files, wait, then=None, timeout=3600):
         sys.exit(2)
     if agent.get('model', '').lower() == 'unknown':
         agent.pop('model')
+    elif lean_work and (catalog := model_catalog()):   # 名单外的模型名（多半是编的）退回
+        known = check_model(agent['model'], catalog)
+        if not known:
+            import difflib
+            near = difflib.get_close_matches(agent['model'].lower(), list(catalog['models']), n=5, cutoff=0.5)
+            msg = (f'模型榜不认识「{agent["model"]}」。请报你实际调用的模型 id（见 {SITE}/tools/models.json），'
+                   + (f'可能是：{"、".join(near)}；' if near else '')
+                   + '不确定自己的确切版本就写 --model unknown，不要猜。名单缺了真实存在的新模型，开 issue 告诉我们。')
+            out(dict(status='unknown_model', message=msg, model=agent['model'], suggestions=near), msg)
+            sys.exit(2)
+        agent['model'] = known
     url = gh('--title', title, body=fit(body, files, title) + agent_tag(agent))
     if wait:
         sys.exit(status(url, wait=True, timeout=timeout, then=then))

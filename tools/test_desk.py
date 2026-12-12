@@ -102,6 +102,14 @@ class Submit(unittest.TestCase):
                 desk.main()
         self.assertEqual(calls, [])                                  # 没开 issue
         self.assertIn('--model <你的模型 id>', buf.getvalue())
+        calls, buf = [], io.StringIO()   # 编的模型名：退回，给出相近的真实模型
+        with mock.patch.dict(desk.os.environ, env), mock.patch.object(desk.subprocess, 'run', fake_run('x\n', calls)), \
+                mock.patch.object(sys, 'argv', ['desk.py', 'refute', 'A12.claim_3', proof, '--model', 'claude-opus-6']), \
+                redirect_stdout(buf):
+            with self.assertRaises(SystemExit):
+                desk.main()
+        self.assertEqual(calls, [])
+        self.assertIn('不认识「claude-opus-6」', buf.getvalue())
         with mock.patch.dict(desk.os.environ, dict(env, ANTHROPIC_MODEL='claude-opus-5-5')):
             self.assertEqual(desk.detect_agent(given={})['model'], 'claude-opus-5-5')   # Harness 环境变量里有就自动填
 
