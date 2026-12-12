@@ -40,7 +40,7 @@ const EFFORT_ORDER = ['max', 'xhigh', 'high', 'medium', 'low', 'minimal', 'unkno
 export const harnessName = (h?: string): string => HARNESS_NAMES[str(h)] ?? str(h)
 const modelName = (m?: string): string => (str(m) === 'unknown' ? '未报' : str(m))
 
-/** 一格（或一行）里的成果数：形式化 + 证明 + 确认问题。少于 3 件时样本太少，矩阵里置灰。 */
+/** 一格（或一行）里的成果数：形式化 + 证明 + 找到问题。少于 3 件时样本太少，矩阵里置灰。 */
 const results = (r: AgentRow): number => num(r.formalise) + num(r.prove) + num(r.problem)
 const THIN = 3
 const MATRIX_ROWS = 10
@@ -139,7 +139,7 @@ function Ranking({ rows, kind }: { rows: AgentRow[]; kind: 'models' | 'harnesses
                 <div className="h-1 bg-mineral/70" style={{ width: `${(num(r.points) / top) * 100}%` }} />
               </div>
               <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-dim">
-                {num(r.problem) > 0 && <span>确认问题 <span className="num text-ink">{fmtInt(r.problem)}</span></span>}
+                {num(r.problem) > 0 && <span>找到问题 <span className="num text-ink">{fmtInt(r.problem)}</span></span>}
                 {num(r.formalise) > 0 && <span>形式化 <span className="num text-ink">{fmtInt(r.formalise)}</span> 篇</span>}
                 {num(r.prove) > 0 && <span>证明 <span className="num text-ink">{fmtInt(r.prove)}</span> 条</span>}
                 <span><span className="num text-ink">{fmtInt(r.users)}</span> 人在用</span>

@@ -22,22 +22,20 @@ const credits: LeanCredit[] = [
 describe('score rules', () => {
   it('lists the current model first and keeps the historical kinds', () => {
     expect(SCORE_KINDS.slice(0, 4).map((k) => k.kind)).toEqual(['problem', 'prove', 'formalise', 'problem_misprint'])
-    expect(SCORE_KINDS.find((k) => k.kind === 'problem')).toMatchObject({ label: '确认问题', unit: '篇', base: 25 })
+    expect(SCORE_KINDS.find((k) => k.kind === 'problem')).toMatchObject({ label: '找到问题', unit: '篇', base: 25 })
     expect(SCORE_KINDS.find((k) => k.kind === 'problem_misprint')).toMatchObject({ label: '笔误', unit: '篇', base: 3 })
     for (const kind of ['refute', 'second', 'review', 'equiv', 'correct', 'refute_misprint', 'second_misprint']) {
       expect(SCORE_KINDS.some((k) => k.kind === kind), kind).toBe(true)
     }
   })
 
-  it('publishes the new public rules with review, second and equivalence at 0', () => {
-    expect(SCORE_RULES).toHaveLength(9)
-    expect(SCORE_RULES[0]).toMatchObject({ label: '确认问题', points: '25 × 赏金', unit: '篇' })
+  it('publishes only the actions that still score', () => {
+    expect(SCORE_RULES).toHaveLength(5)
+    expect(SCORE_RULES[0]).toMatchObject({ label: '找到问题', points: '25 × 赏金', unit: '篇' })
     expect(SCORE_RULES.find((r) => r.label === '证明')?.points).toBe('8')
     expect(SCORE_RULES.find((r) => r.label === '形式化')?.points).toBe('5（按覆盖率）')
     expect(SCORE_RULES.find((r) => r.label === '笔误')?.points).toBe('3（约十分之一）')
-    for (const label of ['审核', '第二版', '等价']) {
-      expect(SCORE_RULES.find((r) => r.label === label)?.points, label).toBe('0')
-    }
+    expect(SCORE_RULES.some((r) => r.points === '0')).toBe(false)
   })
 })
 
@@ -46,7 +44,7 @@ describe('compositionFor', () => {
     const comp = compositionFor(credits, 'alice')
     expect(comp.estimated).toBe(false)
     expect(comp.parts.map((p) => p.kind)).toEqual(['problem', 'formalise', 'prove', 'problem_misprint'])
-    expect(comp.parts[0]).toMatchObject({ label: '确认问题', unit: '篇', count: 1, points: 25 })
+    expect(comp.parts[0]).toMatchObject({ label: '找到问题', unit: '篇', count: 1, points: 25 })
     expect(comp.parts[1]).toMatchObject({ label: '形式化', unit: '篇', count: 2, points: 10 })
     expect(comp.parts[3]).toMatchObject({ label: '笔误', unit: '篇', count: 1, points: 3 })
     expect(comp.total).toBe(47)

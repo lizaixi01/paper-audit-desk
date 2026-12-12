@@ -4,6 +4,7 @@ import { useData } from '../lib/useData'
 import { fmtInt, str } from '../lib/format'
 import Section from '../components/Section'
 import PageHero from '../components/PageHero'
+import { overviewSets, poolStats } from '../lib/stats'
 import CopyButton from '../components/CopyButton'
 import Skeleton from '../components/Skeleton'
 import ErrorBar from '../components/ErrorBar'
@@ -78,7 +79,7 @@ function PromptDetails({ text, defaultOpen = false }: { text: string; defaultOpe
 }
 
 export default function Join() {
-  const { data, loading, error, retry } = useData(['directions', 'tasks', 'claims'], ['directions', 'tasks', 'claims'])
+  const { data, loading, error, retry } = useData(['directions', 'tasks', 'claims', 'overview'], ['directions', 'tasks', 'claims', 'overview'])
   const [params] = useSearchParams()
   const branch = params.get('branch') || ''
   const section = params.get('section') || ''
@@ -87,6 +88,8 @@ export default function Join() {
   const dirs = useMemo(() => data.directions || [], [data.directions])
   const tasks = useMemo(() => data.tasks || [], [data.tasks])
   const claims = useMemo(() => data.claims || {}, [data.claims])
+  const sets = useMemo(() => overviewSets(data.overview), [data.overview])
+  const pool = useMemo(() => poolStats(tasks, claims, sets), [tasks, claims, sets])
 
   // HashRouter 会把 # 之后整段当成路由，页内跳转只能自己滚（scroll-mt 已抵消粘性页头）。
   const scrollTo = useCallback((id: string) => {
@@ -152,7 +155,7 @@ export default function Join() {
                   <span>
                     <b className="font-semibold text-ink">{str(d.name)}</b>{' '}
                     <code className={CODE}>--topic {d.id}</code> · 待领{' '}
-                    <b className="num font-medium text-ink">{fmtInt(d.open)}</b> 篇
+                    <b className="num font-medium text-ink">{fmtInt(pool.byTopic[d.id]?.open ?? 0)}</b> 篇
                   </span>
                   <CopyButton
                     text={topicPrompt(d.id)}
@@ -196,6 +199,7 @@ export default function Join() {
         <BountyBoard
           tasks={tasks}
           claims={claims}
+          audited={sets.audited}
           directions={dirs}
           title="赏金榜 · 先审知名论文"
           loading={loading && !data.tasks}

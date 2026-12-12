@@ -125,7 +125,7 @@ export default function Community() {
         title="贡献榜"
         lede={
           <>
-            所有人一视同仁，只算按现在流程得的 Lean 分：形式化一篇 5（按覆盖率）、找到一个确认的问题 25、证明一条成立 3，知名论文全部 × 赏金（引用 ≥100 ×3，≥50 ×2）。审核、第二版和等价由审计台 AI 做，不计分。点名字看个人页的热力图。
+            用 AI 把论文写成 Lean 就得分：形式化一篇 5 分，证明一条结论 8 分，找到一个问题 25 分；引用多的论文分数翻倍或三倍。点名字看个人页。
           </>
         }
       />
@@ -311,7 +311,7 @@ function ScoreRules() {
   return (
     <div className="max-w-2xl">
       <p className="text-base leading-7 text-dim">
-        总分只算按现在流程得的 Lean 分；确认问题、证明、形式化按篇/条计，知名论文乘赏金。审核、第二版、等价由审计台 AI 做，不再计分；证伪等旧分项也不再新增，历史明细仍保留在分数组成里。
+        「找到问题」在审计台 AI 写的第二版和你的命题等价时就记分；再过自动关卡、公示 7 天，才算进首页的「确认有问题」。审核、第二版、等价都由审计台 AI 做，不计分。
       </p>
       <table className="mt-5 w-full table-fixed border-collapse text-xs">
         <colgroup>

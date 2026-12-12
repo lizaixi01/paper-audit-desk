@@ -1,16 +1,16 @@
 export type Num = number | string | null | undefined
 export type Bool = boolean | string | null | undefined
 
+/** 首页读数，由 tools/lean_desk.py overview() 每次同步时算好（口径见 lib/stats.ts）。 */
 export interface Overview {
   updated?: string
-  papers?: Num
+  /** 已审论文：至少一条人写的 Lean 命题审核通过。 */
+  audited?: string[]
+  /** 审核通过的人写命题条数。 */
   statements?: Num
-  proved?: Num
-  disproved_total?: Num
-  ours?: Num
-  misprint?: Num
-  pending_review?: Num
-  substantive?: Num
+  /** Lean 确认有问题、能进展示厅的论文。 */
+  confirmed?: string[]
+  confirmed_claims?: Num
   open_tasks?: Num
 }
 

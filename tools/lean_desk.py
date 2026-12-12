@@ -16,6 +16,7 @@ issue 标题                                  做什么
   python3 tools/lean_desk.py ai_record <dir>  有写权限的 job：记录审计台 AI 的审核或第二版（tools/ai_desk.py 产出 <dir>/ai.json）
 """
 import hashlib, json, os, re, sys, urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -1044,6 +1045,26 @@ def findings(s, old):
     return new + [f for f in old if f.get('source') != 'desk' and f['paper'] not in best]
 
 
+REVIEWED = ('frozen', 'proved', 'refuted')
+
+
+def overview(s, old):
+    """首页读数（data/overview.json）：首页不加载 1.6MB 的 lean.json，这里先算好。口径和 web/src/lib/stats.ts 一致：
+    audited 是至少一条人写的命题审核通过（冻结、证明成立、证伪）的论文；confirmed 是能进展示厅的（ci.published）论文；
+    审计台 AI 的第二版不算命题。open_tasks 由 ci.sync_counts 维护，原样保留。内容没变就不改 updated，免得每次同步都多一次提交。"""
+    human = [c for c in s['claims'].values() if c.get('status') != 'second']
+    reviewed = [c for c in human if c.get('status') in REVIEWED]
+    confirmed = [c for c in human if ci.published(c, s['claims'])]
+    new = dict(audited=sorted({c['paper'] for c in reviewed}), statements=len(reviewed),
+               confirmed=sorted({c['paper'] for c in confirmed}), confirmed_claims=len(confirmed))
+    if 'open_tasks' in old:
+        new['open_tasks'] = old['open_tasks']
+    same = {k: v for k, v in old.items() if k != 'updated'} == new
+    stamp = old.get('updated') if same and old.get('updated') else \
+        datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
+    return dict(updated=stamp, **new)
+
+
 def credits(s, mult=lambda paper: 1):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS，每次全量重算。审计台 AI（desk-ai）不计分。"""
     P = ci.LEAN_POINTS
@@ -1107,6 +1128,7 @@ def sync(s):
     ci.save('lean_credits.json', keep + rows)
     ci.save('agents.json', agents.board(keep + rows))
     ci.save('findings.json', findings(s, ci.load('findings.json', [])))
+    ci.save('overview.json', overview(s, ci.load('overview.json', {})))
     queue = ci.lean_queue(ci.load('submissions.json', []), s)
     ci.save('lean_queue.json', queue)
     ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue))
