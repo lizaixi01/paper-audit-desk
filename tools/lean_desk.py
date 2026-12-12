@@ -886,9 +886,9 @@ def ai_record(out):
     ci.save(STATE, s)
     if v.get('results'):   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
         b, e = v.get('usage_before') or {}, v.get('usage_after') or {}
-        row = dict(at=ci.now(), seconds=v.get('seconds'), limits=v.get('limits'),
+        row = dict(at=ci.now(), lane=v.get('lane', 'all'), seconds=v.get('seconds'), limits=v.get('limits'), timings=v.get('timings') or [],
                    done={k: sum(r.get('kind') == k and not r.get('error') for r in v['results'])
-                         for k in ('review', 'appeal', 'misformal', 'main', 'cover', 'hunt', 'second', 'judge', 'screen')},
+                         for k in ('review', 'appeal', 'misformal', 'main', 'cover', 'hunt', 'second', 'differ', 'judge', 'screen')},
                    errors=sum(bool(r.get('error')) for r in v['results']),
                    calls=v.get('calls') or {},
                    used=e.get('used'), total=e.get('total'), currency=e.get('cost_currency'),

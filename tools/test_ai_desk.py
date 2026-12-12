@@ -173,11 +173,35 @@ class OneShot(base.FlowBase):
             return fake_check(n, src, names)
         res = ai_desk.sweep(out, fetch=lambda url: PAPER, ask=model, check=check, check_sol=fake_sol,
                             run=kw.pop('run', lambda code: (0, '16 10\nCONFIRMED\n')), latest=kw.pop('latest', lambda pid: 'v2'),
-                            workers=kw.pop('workers', 1), limits=kw.pop('limits', None))   # 假模型按调用顺序回复：默认一件件做，并发另有测试
+                            workers=kw.pop('workers', 1), limits=kw.pop('limits', None), lane=kw.pop('lane', 'all'))   # 假模型按调用顺序回复：默认一件件做，并发另有测试
         with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
             lean_desk.ai_record(out)
         notes = json.loads((ci.ROOT / 'notes.json').read_text(encoding='utf-8'))
         return res, notes
+
+    def test_lanes_split_the_work_and_still_reach_publication(self):
+        """快车道只做有人在等的活（审核、关卡），慢车道做找反例、第二版和等价；两边轮流跑，结果和一轮全做一样。"""
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        res, _ = self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}), lane='fast')
+        self.assertEqual([r['kind'] for r in res['results']], ['review'])
+        self.assertEqual(res['lane'], 'fast')
+        self.assertEqual([t['kind'] for t in res['timings']], ['review'])
+        self.assertEqual(self.claim('A10.claim_2')['status'], 'refuted')    # 冻结时附带的证伪生效
+        self.assertFalse(self.claim('A10.claim_2').get('equiv'))
+        res, _ = self.sweep(Model(), lane='slow')
+        self.assertEqual([r['kind'] for r in res['results']], ['hunt', 'second'])   # 不审核、不过关卡
+        self.assertTrue(self.claim('A10.claim_2').get('equiv'))
+        self.assertFalse(self.claim('A10.claim_2').get('judge'))
+        res, _ = self.sweep(Model(severity=('substantive', 'substantive')), lane='fast')
+        self.assertEqual([r['kind'] for r in res['results']], ['judge'])
+        self.assertTrue(self.claim('A10.claim_2')['judge']['passed'])
+        usage = ci.load('ai_usage.json', [])
+        self.assertEqual([u['lane'] for u in usage], ['fast', 'slow', 'fast'])
+        self.assertEqual(usage[1]['timings'][0]['kind'], 'hunt')
+
+    def test_unknown_lane_is_refused(self):
+        with self.assertRaises(ValueError):
+            ai_desk.sweep(None, ask=Model(), lane='medium')
 
     def test_one_submission_reaches_publication(self):
         msg = self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
