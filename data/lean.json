@@ -33344,7 +33344,7 @@
    "label": "Lemma 3.2",
    "original": "We have $\\beta\\le\\log_2(10^{m+1}-1)<10^{m-1}$.",
    "plain": "本题条目本身不重述第 3 节开头设定的全局前提，故把它们逐条写进命题：p 是素数且在 10 进制下是 v-palindrome（isVP 10 p：10 不整除 p、p≠r(p)、v(p)=v(r(p))），p 有 m+1 位十进制（decLen p = m+1），m>=4，r(p)=revB 10 p > p，r(p) 不是素数（复合），r(p)=f*q^beta，q 是素数、是 r(p) 的最大素因子（任何 r(p) 的素因子都 <= q），q^beta 是 q 整除 r(p) 的最高次幂（q^beta | r(p) 且 q^(beta+1) 不整除 r(p)）。记号：L=decLen、r=revB 10、v=vFun（按 (1.10) 对 factorization 求和，取值在自然数中；论文 v 取值在整数中，这些等式的右端在前提下都为正，故自然数减法不截断）；iota 按 Definition 2.2 写成 if 1<beta then beta else 0；方括号按 Definition 2.1 写成 if ... then 1 else 0。 beta 在左侧按实数读（(beta:Real)），10^(m+1)-1 与 10^(m-1) 都是实数幂（指数为自然数 m+1 与 m-1，m>=4 保证不截断）。命题即 beta <= log2(10^(m+1)-1) 且 log2(10^(m+1)-1) < 10^(m-1)。 说明：原文第 3 节开头写明「We shall assume the conditions and notation laid out in this section throughout the rest of this paper, without explicitly stating such assumptions in each lemma below」，故 Lemma 3.1-3.4 本身不自含前提；本命题把该节设定逐条重述为前件，结论部分一字未改，没有加界、没有换读法、没有只查特例。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -33357,7 +33357,19 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2460,
+    "at": "2026-12-12T01:38:37Z",
+    "module": "Sub.S2460",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "open": "Lemma 3.2 的两段都要实数对数链：(i) beta<=log_2(10^(m+1)-1) 需先有 q^beta<=r(p) 与 log q>=log 2，(ii) log_2(10^(m+1)-1)<10^(m-1) 需把 Lemma 2.8 的两支（本文件 claim_9/claim_10 已有证明）在实数 rpow 上复合。卡点：(ii) 本身可照 claim_9/claim_10 的证法复合，但 (i) 需要 r(p)<=10^(m+1)-1，即「r(p) 恰好 m+1 位」，这要用 Nat.ofDigits 的长度/上界引理（Mathlib 里没有现成的 ofDigits_lt）来证 decLen (revB 10 p)=m+1，尚未打通。反例试过：直接按定义取若干 (p,m,f,q,beta) 数值验算，beta<=log_2(10^(m+1)-1) 与右侧严格不等式在 m>=4 时都成立，未找到反例。",
    "frozen_at": "2026-12-11T23:33:23Z"
   },
