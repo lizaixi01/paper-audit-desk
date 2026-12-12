@@ -10,7 +10,8 @@
 审核规则（不需要人工）：
   复跑和提交不一致 → 退回，不计分，可以改了再交。
   复跑一致、没有 fail → 自动通过，1 分。
-  有 fail → 这篇论文重新开放为「交叉复核」：另一个人领取，按原文独立重写脚本，对这些结论给出 pass/fail。
+  有 fail → （停收前）这篇论文重新开放为「交叉复核」：另一个人领取，按原文独立重写脚本，对这些结论给出 pass/fail。
+            Python 停收后交叉复核没人能做了（CROSS_CHECK_OPEN = False）：等复核的论文直接结案，单人 fail 不确认。
             两个不同的人都判 fail 的结论记为「交叉一致」，严重程度取两人里较轻的一档，两人都按这一档计分；
             交叉一致只是线索，要经 Lean 核实才在网站上算「确认」（见 AUDIT_STANDARD.md）。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
@@ -29,6 +30,7 @@ MAX_CLAIMS = 50
 # 同时只能有 LOW_QUALITY_CAP 篇「还没有命题过审」的论文（领取中的也算），先改好重交再领新的
 QUALITY_WINDOW, QUALITY_MIN, LOW_QUALITY_CAP = 30, 10, 5
 MAX_AUDITORS = 3
+CROSS_CHECK_OPEN = False   # Python 审计 2026-12-10 停收，交叉复核也做不了了
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
@@ -241,7 +243,7 @@ def refresh():
             s['waiting'] = waiting
             open_labels += [l for l in waiting if not any(same(l, x) for x in open_labels)]
         auditors = {s['user'] for s in valid}
-        still_open = bool(open_labels) and len(auditors) < MAX_AUDITORS
+        still_open = CROSS_CHECK_OPEN and bool(open_labels) and len(auditors) < MAX_AUDITORS
         for s in valid:
             if isinstance(s.get('override'), list):
                 s['status'] = 'accepted'

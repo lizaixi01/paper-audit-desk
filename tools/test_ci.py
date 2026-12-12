@@ -42,9 +42,16 @@ class Rules(unittest.TestCase):
         self.assertEqual(claims['2501.00001']['status'], 'done')
 
     def test_single_fail_waits_for_second_person(self):
-        subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')))
+        with mock.patch.object(ci, 'CROSS_CHECK_OPEN', True):   # 停收前的规则
+            subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')))
         self.assertEqual((subs[0]['status'], subs[0]['points']), ('needs_check', 1))
         self.assertEqual(claims['2501.00001']['check'], ['Theorem 1'])
+
+    def test_stopped_cross_check_closes_paper(self):
+        # Python 停收后没人能交叉复核：直接结案，单人 fail 不确认，分数不变
+        subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')))
+        self.assertEqual((subs[0]['status'], subs[0]['points'], subs[0]['unconfirmed']), ('accepted', 1, ['Theorem 1']))
+        self.assertEqual(claims['2501.00001']['status'], 'done')
 
     def test_two_people_confirm(self):
         subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')), sub('b', 2, ('Thm 1', 'fail', '轻微')))
