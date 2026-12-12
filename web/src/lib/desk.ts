@@ -6,8 +6,16 @@ export const isDoing = (claims: Record<string, Claim>, id: string): boolean => {
   return s === 'claimed' || s === 'check'
 }
 
+/** 停收时卡在交叉复核的论文，原审计人优先形式化期内：返回占着的人，否则 null。 */
+export const reservedBy = (c?: Claim, now: number = Date.now()): string[] | null => {
+  const users = c?.reserved?.users || []
+  const until = Date.parse(str(c?.reserved?.until))
+  return users.length && until > now ? users : null
+}
+
 export const isOpen = (claims: Record<string, Claim>, id: string): boolean => {
   const c = claims[id]
+  if (reservedBy(c)) return false
   return !c || c.status === 'check' || (c.status === 'done' && (c.leads || []).length > 0)
 }
 
@@ -23,6 +31,10 @@ export function statusTag(claims: Record<string, Claim>, id: string): Tag {
   if (!c) return { label: '可领取', tone: 'mineral' }
   if (c.status === 'claimed') return { label: '@' + str(c.user) + ' 在做', tone: 'amber' }
   if (c.status === 'check') return { label: '待交叉复核，可领取', tone: 'amber' }
+  const held = reservedBy(c)
+  if (held && (c.leads || []).length) {
+    return { label: held.map((u) => '@' + u).join('、') + ' 优先形式化到 ' + str(c.reserved?.until).slice(5, 10), tone: 'amber' }
+  }
   if (c.status === 'done' && (c.leads || []).length) {
     return { label: (c.leads || []).length + ' 条历史线索待形式化，可领取', tone: 'amber' }
   }

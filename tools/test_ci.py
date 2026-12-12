@@ -42,9 +42,26 @@ class Rules(unittest.TestCase):
         self.assertEqual(claims['2501.00001']['status'], 'done')
 
     def test_single_fail_waits_for_second_person(self):
-        subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')))
+        with mock.patch.object(ci, 'CROSS_CHECK_OPEN', True):   # 停收前的规则
+            subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')))
         self.assertEqual((subs[0]['status'], subs[0]['points']), ('needs_check', 1))
         self.assertEqual(claims['2501.00001']['check'], ['Theorem 1'])
+
+    def test_stopped_cross_check_closes_and_reserves_for_auditor(self):
+        # Python 停收后没人能交叉复核：结案、单人 fail 不确认、转成线索，原审计人优先形式化
+        subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')))
+        self.assertEqual((subs[0]['status'], subs[0]['points'], subs[0]['unconfirmed']), ('accepted', 1, ['Theorem 1']))
+        c = claims['2501.00001']
+        self.assertEqual(c['status'], 'done')
+        self.assertEqual(c['leads'], [dict(label='Theorem 1', severity='实质性')])
+        self.assertEqual(c['reserved'], dict(users=['a'], until=ci.RESERVE_UNTIL))
+        self.assertIsNone(ci.reserved_by(c, 'A', at='2026-12-13T00:00:00Z'))          # 原审计人自己可以
+        self.assertEqual(ci.reserved_by(c, 'b', at='2026-12-13T00:00:00Z'), ['a'])    # 别人要等
+        self.assertIsNone(ci.reserved_by(c, 'b', at='2026-12-20T00:00:00Z'))          # 过期后开放
+        # 满员（MAX_AUDITORS 人）的论文本来就不再复核，不加保留
+        subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')), sub('b', 2, ('Theorem 1', 'pass', '无')),
+                                        sub('c', 3, ('Theorem 1', 'pass', '无')))
+        self.assertNotIn('reserved', claims['2501.00001'])
 
     def test_two_people_confirm(self):
         subs, claims = self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')), sub('b', 2, ('Thm 1', 'fail', '轻微')))

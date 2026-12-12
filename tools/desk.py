@@ -203,6 +203,9 @@ def free(claims, user='', flagged=False, lean=None):
         c = claims.get(t['id'])
         if owner(lean, t['id']):
             return bool(open_missing(lean, t['id']))   # 主人漏掉、过期没补的结论开放给别人
+        r = (c or {}).get('reserved') or {}
+        if r.get('users') and now() < r.get('until', '') and user.lower() not in {u.lower() for u in r['users']}:
+            return False   # 停收时卡在交叉复核的论文，原审计人优先形式化到 until
         return (flagged or not t.get('skip_reports')) and (
             not c or (c['status'] == 'check' and user not in c.get('auditors', [])) or (c['status'] == 'done' and c.get('leads')))
     rows = [t for t in get('tasks.json') if ok(t)]
@@ -276,6 +279,14 @@ def mine(user):
         if c.get('status') == 'claimed' and c.get('user', '').lower() == u and not owner(lean, pid):
             todo_items.append(dict(paper=pid, status='claimed', since=c.get('at'),
                                    next=f'python3 desk.py prompt {pid}；写好后 python3 desk.py formalise {pid} meta.json claims.lean --wait --json'))
+        r = c.get('reserved') or {}
+        if (r.get('users') and u in {x.lower() for x in r['users']} and now() < r.get('until', '') and not owner(lean, pid)
+                and c.get('leads')):
+            labels = [x.get('label') for x in c['leads']]
+            todo_items.append(dict(paper=pid, status='reserved', until=r['until'], leads=labels,
+                                   next=f'Python 停收后交叉复核做不了，这篇已结案；你判 fail 的结论转成 Lean 线索，{r["until"][:10]} 前只有你能形式化：'
+                                        f'python3 desk.py prompt {pid}，照原文写上 {"、".join(labels[:5])}，'
+                                        f'python3 desk.py formalise {pid} meta.json claims.lean --wait --json'))
     for f in sorted(forms.values(), key=lambda f: f.get('issue') or 0):
         pid = f.get('paper')
         if str(f.get('user', '')).lower() != u or (owner(lean, pid) or '').lower() != u or f.get('all_skipped'):

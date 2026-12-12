@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
+import { reservedBy } from '../lib/desk'
 import { fmtInt, num, relTime, str, term } from '../lib/format'
 import {
   cnToday,
@@ -125,8 +126,8 @@ export default function User() {
     return Object.entries(data.claims || {})
       .filter(
         ([, claim]) =>
-          (claim.status === 'claimed' || claim.status === 'check') &&
-          term(claim.user || claim.auditors?.[0]) === who,
+          ((claim.status === 'claimed' || claim.status === 'check') && term(claim.user || claim.auditors?.[0]) === who) ||
+          (!!reservedBy(claim) && (claim.leads || []).length > 0 && (claim.reserved?.users || []).some((u) => term(u) === who)),
       )
       .map(([id, claim]) => ({
         id,
@@ -134,7 +135,9 @@ export default function User() {
         title: titles.get(id) || '',
         dirName: dirNames.get(topics.get(id) || '') || '',
         status: str(claim.status),
-        statusLabel: claim.status === 'check' ? '等交叉复核' : claim.check_for ? '交叉复核中' : '审计中',
+        statusLabel: reservedBy(claim)
+          ? '优先形式化到 ' + str(claim.reserved?.until).slice(5, 10)
+          : claim.status === 'check' ? '等交叉复核' : claim.check_for ? '交叉复核中' : '审计中',
       }))
       .sort((a, b) => stamp(b.at) - stamp(a.at))
   }, [name, data.claims, data.tasks, data.directions])
@@ -289,7 +292,7 @@ export default function User() {
               <Section
                 id="doing"
                 title="手上正在领的论文"
-                hint={<span>领取 24 小时内有效</span>}
+                hint={<span>领取 24 小时内有效；停收前卡在交叉复核的论文优先形式化到 12-19</span>}
                 actions={
                   doing.length > 5 ? (
                     <button

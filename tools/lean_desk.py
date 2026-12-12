@@ -159,6 +159,9 @@ def precheck(kind, groups, user, s):
         lease = leases.get(pid) or {}
         if not owner and lease.get('status') == 'claimed' and lease.get('user', '').lower() != user.lower():
             return f'{pid} 已经被 @{lease["user"]} 领取了，请换一篇'
+        held = None if owner else ci.reserved_by(lease, user)
+        if held:
+            return f'{pid} 由 {"、".join("@" + u for u in held)} 优先形式化到 {lease["reserved"]["until"][:10]}，请换一篇'
         if not (owner and owner.lower() == user.lower()):   # 新论文过质量闸门；改自己的论文不受限
             return ci.quality_gate(s, user, pid, leases)
         return None
@@ -1216,7 +1219,7 @@ def sync(s):
     ci.save('overview.json', overview(s, ci.load('overview.json', {})))
     queue = ci.lean_queue(ci.load('submissions.json', []), s)
     ci.save('lean_queue.json', queue)
-    ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue))
+    ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue, s))
     ci.save('leaderboard.json', ci.board(ci.load('submissions.json', []), ci.load('tasks.json', [])))
 
 
