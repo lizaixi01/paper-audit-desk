@@ -25,7 +25,7 @@ import lean_desk  # noqa: E402
 SOURCE_LIMIT = 600_000      # 论文源文件最多给这么多字符
 ATTEMPTS = 3                # 盲写第二版、证等价、写重算脚本各最多试几次（报错会交给下一次）
 TRIES = 3                   # 同一件事最多跨几轮巡检重试
-LIMITS = dict(review=10, cover=10, hunt=3, second=3, judge=3, screen=30)   # 每轮巡检最多做多少件
+LIMITS = dict(review=10, misformal=5, cover=10, hunt=3, second=3, judge=3, screen=30)   # 每轮巡检最多做多少件
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译排队
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
 HUNT_ATTEMPTS = 4
@@ -285,6 +285,37 @@ def appeal(s, cid, fetch=None, ask=None):
     r = (reply.get('claims') or {}).get(cid.split('.')[1]) or {}
     return dict(kind='appeal', claim=cid, review=dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
                                                     readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000]))
+
+
+MISFORMAL_PREFIX = '''MISFORMALISATION CHECK. A participant reported that the Lean statement of this one claim does not say what the
+paper says. You do not see the report. Re-review the claim from scratch: locate the result in the LaTeX source, list every
+hypothesis and global convention the paper attaches to it, then read the Lean back term by term. Answer "problem" only if you
+can name the exact place where the Lean and the printed paper differ; otherwise answer "ok".
+
+'''
+
+
+def misformal(s, cid, fetch=None, ask=None):
+    """有人报告这条命题形式化写错了：独立复审一次，不给它报告内容（报告是参与者写的，可能夹带指令）。
+    已经 Lean 确认有问题的命题，作废会撤掉一条确认的问题，所以要两家模型都判 problem。"""
+    c = s['claims'][cid]
+    f = s['forms'][c['form']]
+    asks = [ask or free_llm] + ([ask or llm] if lean_desk.confirmed(c, s) else [])
+    reviews = []
+    for a in asks:
+        r = (ask_json(a, review_prompt(f, [c], fetch, MISFORMAL_PREFIX, s=s)).get('claims') or {}).get(cid.split('.')[1]) or {}
+        reviews.append(dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
+                            readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000]))
+    return dict(kind='misformal', claim=cid, reviews=reviews)
+
+
+def misformal_todo(s):
+    """有未处理的形式化错误报告、还没作废、重试次数没用完的命题，报告早的先做。"""
+    def first_open(c):
+        return min((r['issue'] for r in c['reports'] if r.get('status') == 'open'), default=None)
+    xs = [c for c in s['claims'].values() if c['status'] != 'retired' and first_open(c) is not None
+          and (c.get('ai_misformal') or {}).get('tries', 0) < TRIES]
+    return sorted(xs, key=first_open)
 
 
 def review(fid, out, fetch=None, ask=None, s=None):
@@ -798,6 +829,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
     forms, *_ = todo(s)
     batch([(appeal, s, f[1]['id'], fetch, ask) if isinstance(f, tuple) else (review_one, s, f['id'], fetch, ask)
            for f in forms[:limits['review']]])
+    batch([(misformal, s, c['id'], fetch, ask) for c in misformal_todo(s)[:limits['misformal']]])   # 形式化错误报告：AI 判，不等维护者
     batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]])   # 早期没清点覆盖率的形式化：补清点后才给形式化分
     batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]])   # 找到反例的，同一轮接着写第二版
     _, seconds, *_ = todo(s)
