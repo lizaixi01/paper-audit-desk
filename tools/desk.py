@@ -610,9 +610,13 @@ def submit(title, body, files, wait, then=None, timeout=3600):
         known = check_model(agent['model'], catalog)
         if not known:
             import difflib
-            near = difflib.get_close_matches(agent['model'].lower(), list(catalog['models']), n=5, cutoff=0.5)
-            msg = (f'模型榜不认识「{agent["model"]}」。请报你实际调用的模型 id（见 {SITE}/tools/models.json），'
-                   + (f'可能是：{"、".join(near)}；' if near else '')
+            base = re.sub(r'[\s_]+', '-', agent['model'].lower().strip())
+            family = sorted(m for m in catalog['models'] if m.startswith(base + '-'))   # 只写了系列名（如 gemini-4）
+            near = family or difflib.get_close_matches(base, list(catalog['models']), n=5, cutoff=0.5)
+            msg = ((f'「{agent["model"]}」是一个系列，下面有好几个型号，模型榜分开记。请报你实际调用的那个：{"、".join(family)}；'
+                    if family else
+                    f'模型榜不认识「{agent["model"]}」。请报你实际调用的模型 id（见 {SITE}/tools/models.json），'
+                    + (f'可能是：{"、".join(near)}；' if near else ''))
                    + '不确定自己的确切版本就写 --model unknown，不要猜。名单缺了真实存在的新模型，开 issue 告诉我们。')
             out(dict(status='unknown_model', message=msg, model=agent['model'], suggestions=near), msg)
             sys.exit(2)
