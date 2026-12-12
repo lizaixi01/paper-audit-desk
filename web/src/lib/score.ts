@@ -39,7 +39,7 @@ export interface ScoreRule {
 }
 
 export const SCORE_RULES: readonly ScoreRule[] = [
-  { label: '审完一篇论文（全部结论都形式化，三分之二以上证明或证伪）', points: '20 × 倍数', unit: '篇' },
+  { label: '审完一篇论文（大家合起来覆盖全部结论，三分之二以上证明或证伪；按覆盖条数分）', points: '20 × 倍数', unit: '篇' },
   { label: '证出论文的主定理', points: '+30 × 倍数', unit: '篇' },
   { label: '找到论文的问题（Lean 确认）', points: '+30 × 倍数', unit: '篇' },
   { label: '找到的是笔误', points: '+5 × 倍数', unit: '篇' },
