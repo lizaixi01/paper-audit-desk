@@ -17094,7 +17094,50 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.1",
+     "Theorem 1.2",
+     "Proposition 2.1",
+     "Proposition 2.3",
+     "Lemma 3.4",
+     "Theorem 3.5",
+     "Lemma 5.2",
+     "Proposition 5.3",
+     "Lemma 5.4",
+     "Lemma 5.5",
+     "Lemma 6.1",
+     "Proposition 6.2",
+     "Lemma 6.3",
+     "Proposition 7.2",
+     "Proposition 7.3",
+     "Proposition 8.1",
+     "Proposition 8.2",
+     "Proposition 9.1",
+     "Lemma 9.4",
+     "Proposition 9.5",
+     "Proposition 9.6",
+     "Lemma 9.7",
+     "Proposition 9.8",
+     "Lemma 9.9",
+     "Proposition 9.10",
+     "Lemma 10.1",
+     "Lemma 10.3",
+     "Lemma 10.4",
+     "Lemma 10.5",
+     "Lemma 10.6",
+     "Lemma A.1",
+     "Lemma A.2",
+     "Lemma A.3"
+    ],
+    "missing": [],
+    "main": "Theorem 1.1",
+    "at": "2026-12-12T11:03:55Z"
+   }
   }
  },
  "claims": {
@@ -54624,12 +54667,22 @@
    "label": "Theorem 1.1",
    "original": "The prime numbers contain infinitely many arithmetic progressions of length k for all k.",
    "plain": "对每个正整数 k，有无穷多个不同的 k 项素数等差数列。公差取正；按项集合区分数列，尤其不会用同一项和不同公差重复计数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper states: “The prime numbers contain infinitely many arithmetic progressions of length k for all k.” The Lean statement quantifies over every positive k and expresses infinitude by an infinite collection of progressions with positive common difference.",
+     "readback": "For every positive length k, the set of k-term arithmetic progressions contained in the prime numbers is infinite.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "§9 从 Theorem 3.5、Proposition 9.1 和 W-整形素数均值推出主定理；这几项的无条件 Lean 证明未接通。检查了正公差与 k=1 的重复计数问题；不以有限枚举代替全称证明。"
+   "open": "§9 从 Theorem 3.5、Proposition 9.1 和 W-整形素数均值推出主定理；这几项的无条件 Lean 证明未接通。检查了正公差与 k=1 的重复计数问题；不以有限枚举代替全称证明。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_2": {
    "id": "A2540.claim_2",
@@ -54639,12 +54692,22 @@
    "label": "Theorem 1.2",
    "original": "A⊆P, limsup_{N→∞} π(N)⁻¹|A∩[1,N]|>0 ⟹ infinitely many k-term APs in A for every k.",
    "plain": "任意素数子集若相对上密度为正，每个正长度均有无穷多条等差数列。在实数有界比率上，正上极限等价于存在正阈值、任意远仍有 N 达到阈值；只用 N≥2 的比率。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed theorem assumes a subset of primes with “positive relative upper density” and concludes that it “contains infinitely many arithmetic progressions of length k for all k.” The Lean density condition uses a positive lower bound attained frequently, which is equivalent to positivity of the upper density.",
+     "readback": "Every subset A of the primes whose counting function has positive relative upper density contains infinitely many arithmetic progressions of every positive length.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "§11 的 b mod W 鸽巢选择须沿素数模数的子列保住相对密度，并与适用于该子列的迁移定理衔接。已区分上密度与下密度；没有用一个固定余数类的特例替代证明。"
+   "open": "§11 的 b mod W 鸽巢选择须沿素数模数的子列保住相对密度，并与适用于该子列的迁移定理衔接。已区分上密度与下密度；没有用一个固定余数类的特例替代证明。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_3": {
    "id": "A2540.claim_3",
@@ -54654,11 +54717,33 @@
    "label": "Proposition 2.1",
    "original": "δ>0, k≥3, N≥N₀(δ,k), A⊆ℤ_N, |A|≥δN ⟹ A contains a k-term AP.",
    "plain": "按脚注 1 的素数模数约定，对每个 δ>0 和 k≥3 存在统一的自然数阈值，使任何达到密度的集合含 k 个互异的等差项。阈值集合非空后自然数良序给出最小阈值。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper's finitary Szemerédi theorem says: “If N ≥ N₀(δ,k) and A ⊆ Z_N is any set of cardinality at least δN, then A contains an arithmetic progression of length k.” The Lean formulation includes the paper's global convention that N is prime and makes the progression's nondegeneracy explicit.",
+     "readback": "For every positive density δ and every k at least 3, there is a threshold N₀ such that every subset A of the prime cyclic group Z/NZ of size at least δN contains a progression of k distinct terms with nonzero common difference, for all primes N at least N₀.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54672,7 +54757,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_4": {
    "id": "A2540.claim_4",
@@ -54682,11 +54768,33 @@
    "label": "Proposition 2.3",
    "original": "(2.2)–(2.3) ⇒ E_{x,r}∏_{j=0}^{k−1}f(x+jr) ≥ c(k,δ)−o_{k,δ}(1), c(k,δ)>0.",
    "plain": "固定 k≥1、0<δ≤1。均值至少 δ 的 [0,1] 值函数有统一正的加权等差数列平均下界，误差可以在充分大的素数模数下统一压到任意正数。计数按原式含 r=0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper assumes “0 ≤ f(x) ≤ 1” and “E(f(x)) ≥ δ,” and concludes that the progression average is “≥ c(k,δ) − o_{k,δ}(1).” The eventual ε-formulation is exactly the usual meaning of that o(1) conclusion.",
+     "readback": "For each k at least 1 and each density δ in (0,1], there is a positive constant c such that, eventually in the prime modulus, every function f with 0 ≤ f ≤ 1 and mean at least δ has its normalized k-term progression average at least c minus any prescribed positive error.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54700,7 +54808,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_5": {
    "id": "A2540.claim_5",
@@ -54710,11 +54819,33 @@
    "label": "Lemma 3.4",
    "original": "ν k-pseudorandom ⇒ ν_{1/2}=(ν+ν_const)/2=(ν+1)/2 k-pseudorandom.",
    "plain": "把伪随机权重与常函数 1 平均后，非负性和归一化、原规格的线性形式条件及相关条件都仍成立。证明用子集展开和有限和的实幂矩界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed lemma says: “Let ν be a k-pseudorandom measure. Then ν_{1/2} := (ν+1)/2 is also a k-pseudorandom measure.” The Lean statement preserves the measure, linear-forms, and correlation conditions under this rescaling.",
+     "readback": "If ν is k-pseudorandom for k at least 3, then the rescaled weight (ν+1)/2 is also k-pseudorandom.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54728,7 +54859,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_6": {
    "id": "A2540.claim_6",
@@ -54738,11 +54870,33 @@
    "label": "Theorem 3.5",
    "original": "(3.7)–(3.8) ⇒ E_{x,r}∏_{j=0}^{k−1}f(x+jr) ≥ c(k,δ)−o_{k,δ}(1), with c(k,δ) as in Proposition 2.3.",
    "plain": "固定 k≥3 和 0<δ≤1，同一正常数适用于稠密版和全部由 k-伪随机权重控制的函数；给定权重族，误差对容许的 f 一致。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper concludes: “E(f(x)f(x+r)…f(x+(k−1)r)) ≥ c(k,δ) − o_{k,δ}(1),” where c is “the same constant which appears in Proposition 2.3.” The Lean statement includes both the weighted conclusion and the corresponding unweighted dense bound with the same c.",
+     "readback": "For every k at least 3 and δ in (0,1], there is a positive constant c such that every k-pseudorandom measure ν and every nonnegative f bounded by ν with mean at least δ has progression average at least c minus any prescribed positive error eventually; the same c also works in the unweighted dense-model bound.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54756,7 +54910,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_7": {
    "id": "A2540.claim_7",
@@ -54766,11 +54921,33 @@
    "label": "Lemma 5.2",
    "original": "‖ν−ν_const‖_{U^d}=‖ν−1‖_{U^d}=o(1), 1≤d≤k−1.",
    "plain": "k-伪随机权重与常函数 1 的差，在范围内每阶 Gowers 范数中都趋于 0。用原文实值立方体平均的 2⁻ᵈ 次幂定义；逐阶应用 (5.9) 的子集展开。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper states: “‖ν−1‖_{U^d} = o(1) for all 1 ≤ d ≤ k−1.” The Lean Gowers norm is the 2^{-d} power of the normalized cube average, matching the printed definition.",
+     "readback": "For a k-pseudorandom measure ν and every d with 1 ≤ d ≤ k−1, the Gowers U^d norm of ν−1 tends to zero as the prime modulus tends to infinity.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54784,7 +54961,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_8": {
    "id": "A2540.claim_8",
@@ -54794,11 +54972,33 @@
    "label": "Proposition 5.3",
    "original": "|f_j|≤ν+1; E_{x,r}∏_{j=0}^{k−1}f_j(x+c_jr)=O(inf_j ‖f_j‖_{U^{k−1}})+o(1).",
    "plain": "在原文允许的 k 个连续整数的任意排列上，混合加权平均的绝对值由最小 Gowers 范数乘常数及一致小误差控制。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed proposition assumes “|f_j(x)| ≤ ν(x)+1” and that the coefficients are “a permutation of some k consecutive elements of {−k+1,…,−1,0,1,…,k−1},” and gives an O(inf ‖f_j‖_{U^{k−1}})+o(1) bound. The Lean coefficient predicate encodes exactly such a consecutive permutation.",
+     "readback": "For k-pseudorandom ν, functions f₀,…,f_{k−1} bounded in absolute value by ν+1, and coefficients forming a permutation of k consecutive integers in [−k+1,k−1], the progression average is bounded by a fixed positive constant times the minimum Gowers U^{k−1} norm, up to an arbitrarily small eventual error.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54812,7 +55012,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_9": {
    "id": "A2540.claim_9",
@@ -54822,11 +55023,33 @@
    "label": "Lemma 6.1",
    "original": "⟨F,DF⟩=‖F‖_U^{2^{k−1}}; ‖DF‖_{U*}=‖F‖_U^{2^{k−1}−1}; |F|≤ν+1 ⇒ ‖DF‖_∞≤2^{2^{k−1}−1}+o(1).",
    "plain": "保留两个等式和有额外点态前提的上界。DF 是删去零顶点的立方体平均；这里 U=U^{k−1}。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper gives the identities “⟨F,DF⟩ = ‖F‖_{U^{k−1}}^{2^{k−1}}” and “‖DF‖_{(U^{k−1})*} = ‖F‖_{U^{k−1}}^{2^{k−1}−1},” followed by the stated L∞ bound. The Lean dual norm is the supremum over functions of Gowers norm at most one, as in the paper.",
+     "readback": "For k-pseudorandom ν, the dual-function pairing identities hold for every F, and uniformly in x the dual function of any F bounded by ν+1 is eventually bounded by 2^{2^{k−1}−1} plus an arbitrarily small error.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54840,7 +55063,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_10": {
    "id": "A2540.claim_10",
@@ -54850,12 +55074,22 @@
    "label": "Proposition 9.1",
    "original": "ε_k=1/[2^k(k+4)!]; ν≥k⁻¹2^{−k−5}Λ̃ on [ε_kN,2ε_kN]; ν k-pseudorandom.",
    "plain": "对固定 k 及充分慢的截点 w(N)，存在一族 k-伪随机权重，在两个端点均含的窗口内支配指定倍数的 Λ̃。ε_k 的分母按 §9 的 ε_k<1/k 和后续定义解读。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed proposition asserts a k-pseudorandom ν with “ν(n) ≥ k^{-1}2^{-k−5}\\widetilde Λ(n)” on “ε_kN ≤ n ≤ 2ε_kN.” The Lean formulation makes the section's slowly growing W-trick parameter w explicit and uniform over all such slowly growing w.",
+     "readback": "For every k at least 3 there is a slowly varying comparison function w₀ such that, for every w tending to infinity and eventually bounded by w₀, a k-pseudorandom majorant exists which eventually majorizes the modified von Mangoldt weight throughout the prescribed central interval.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "Definition 9.3 给出候选权重，还缺 Lemma 9.7、Propositions 9.8 与 9.10 的无条件结论。已把 W 定成 §9 的 p≤w 素数乘积并核对支配系数；未构造反例。"
+   "open": "Definition 9.3 给出候选权重，还缺 Lemma 9.7、Propositions 9.8 与 9.10 的无条件结论。已把 W 定成 §9 的 p≤w 素数乘积并核对支配系数；未构造反例。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_11": {
    "id": "A2540.claim_11",
@@ -54865,8 +55099,17 @@
    "label": "Lemma 9.9",
    "original": "m≥1; τ(n)≥1 (n≠0); ∏_{p|Δ}(1+O_m(p^{−1/2}))≤∑_{1≤i<j≤m}τ(h_i−h_j); E(τ^q(n) | 0<|n|≤N)=O_{m,q}(1) for 0<q<∞.",
    "plain": "保留印刷版 m≥1。列表末项写成 h_j，按 Δ 的引用定义和 RHS 的上标 m 读作 m 个移位。O 因子写为任意给定、满足相应量级的素数索引误差；m=1 时不取任何误差因子。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "problem",
+     "note": "The paper says “for all distinct h₁,…,h_j” but then bounds the product by “∑_{1≤i<j≤m} τ(h_i−h_j).” The Lean proposition silently resolves this index mismatch by taking an m-tuple throughout; with that reading, m=1 gives 1 ≤ 0, and the file indeed proves ¬claim_11. This is not a silent repair of the printed lemma: it retains the impossible right-hand side while regularizing the erroneous h_j notation.",
+     "readback": "The statement asks for a single nonnegative integer weight τ, at least 1 away from 0, which dominates the prime-divisor product for every injective m-tuple in the central interval and whose positive real moments are eventually bounded.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -54883,7 +55126,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "notified": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_12": {
    "id": "A2540.claim_12",
@@ -54893,11 +55137,33 @@
    "label": "Lemma 9.4",
    "original": "ν(n)≥0; ν(n)≥k⁻¹2^{−k−5}Λ̃(n) if ε_kN≤n≤2ε_kN, for N sufficiently large.",
    "plain": "Definition 9.3 的截断除数和平方权重非负；慢截点和大 N 下，窗口内支配 Λ̃。质数情形下唯一纳入的除数是 1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed lemma asserts “ν(n) ≥ 0” and “ν(n) ≥ k^{-1}2^{-k−5}\\widetilde Λ(n)” on the stated interval. The Lean majorant uses exactly φ(W)Λ_R(Wn+1)²/(W log R) inside the interval and 1 outside.",
+     "readback": "For every k at least 3 and every sufficiently slowly growing w, the explicit majorant is nonnegative and eventually dominates the prescribed scaled modified von Mangoldt weight on the central interval.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -54911,7 +55177,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_13": {
    "id": "A2540.claim_13",
@@ -54921,12 +55188,22 @@
    "label": "Lemma 9.7",
    "original": "E(ν)=1+o(1), for ν of Definition 9.3.",
    "plain": "Definition 9.3 权重在整个素数剩余类环上的归一化平均趋于 1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper states: “The measure ν constructed in Definition 9.3 obeys the estimate E(ν)=1+o(1).\" The Lean conclusion is the equivalent limit statement along prime moduli.",
+     "readback": "For every k at least 3 and every sufficiently slowly growing w, the mean of the explicit majorant over Z/NZ tends to 1.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "论文以 Proposition 9.5 的一变量情形控制窗口内均值，窗口外恒 1。尚缺一变量 Goldston–Yıldırım 二次均值的无条件 Lean 证明；未把它加入假设来冒充证明。"
+   "open": "论文以 Proposition 9.5 的一变量情形控制窗口内均值，窗口外恒 1。尚缺一变量 Goldston–Yıldırım 二次均值的无条件 Lean 证明；未把它加入假设来冒充证明。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_14": {
    "id": "A2540.claim_14",
@@ -54936,12 +55213,22 @@
    "label": "Proposition 9.8",
    "original": "ν satisfies the (k·2^{k−1},3k−4,k)-linear forms condition.",
    "plain": "与 Definition 9.3 中相同的权重满足给定规格的线性形式条件，保留任意平移项和相应一致误差。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed proposition says: “The function ν satisfies the (k·2^{k−1},3k−4,k)-linear forms condition.” The Lean definition includes the rational coefficient bounds, nonzero rows, pairwise nonproportionality, arbitrary shifts, and uniformity in those shifts.",
+     "readback": "For every k at least 3 and every sufficiently slowly growing w, the explicit majorant satisfies the (k·2^{k−1},3k−4,k) linear forms condition, uniformly in the allowed shifts and with the required eventual error.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "§9 要划分 Q^t 个盒子并一致估计越过窗口端点的坏盒子，还需 9.5；未获得带这些边界和爬升速度的证明，也未将零平移计算当成一般情形。"
+   "open": "§9 要划分 Q^t 个盒子并一致估计越过窗口端点的坏盒子，还需 9.5；未获得带这些边界和爬升速度的证明，也未将零平移计算当成一般情形。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_15": {
    "id": "A2540.claim_15",
@@ -54951,12 +55238,22 @@
    "label": "Proposition 9.10",
    "original": "ν satisfies the 2^{k−1}-correlation condition.",
    "plain": "该除数权重满足所有 1<m≤2^{k−1} 的移位相关界，移位可重复；同一个 τ 也满足所有规定实指数的矩界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper states: “The measure ν satisfies the 2^{k−1}-correlation condition.” The Lean conclusion supplies, for each 1<m≤2^{k−1}, a nonnegative τ with bounded moments for every real q≥1 and the printed pairwise-shift upper bound.",
+     "readback": "For every k at least 3 and every sufficiently slowly growing w, the explicit majorant satisfies the 2^{k−1}-correlation condition with one weight τ for each allowed m and uniformly bounded positive real moments.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "需要 9.6 的筛法界、重复移位处的除数上界和 9.9 的适用范围。已区分重复与互异移位及空积的边界；没有无条件证明或可用反例。"
+   "open": "需要 9.6 的筛法界、重复移位处的除数上界和 9.9 的适用范围。已区分重复与互异移位及空积的边界；没有无条件证明或可用反例。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_16": {
    "id": "A2540.claim_16",
@@ -54966,12 +55263,22 @@
    "label": "Proposition 9.5",
    "original": "E_{x∈B}∏_i Λ_R(θ_i(x))²=(1+o_{m,t}(1))(W log R/φ(W))^m.",
    "plain": "正 m,t，整数线性系数受 √w/2 约束，非零且无有理比例；θ_i=Wψ_i+1。每个区间长度至少 R^{10m} 的乘积盒子上，对整数点作归一化平均。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed Goldston–Yıldırım proposition assumes intervals of length at least R^{10m} and concludes an average equal to “(1+o_{m,t}(1))(W log R/φ(W))^m.” The Lean integer-point average and main-term normalization reproduce this formula.",
+     "readback": "For positive m,t and k at least 3, the normalized average over a product of sufficiently long intervals of the product of m squared truncated divisor sums tends to 1, uniformly in the allowed bounded integer affine forms and shifts.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "§10 从 CRT 局部密度、Euler 乘积连续性和 Lemma 10.4 的围道误差读出主项；这些统一解析估计尚未接通。有限盒子算例不能证伪慢增长渐近。"
+   "open": "§10 从 CRT 局部密度、Euler 乘积连续性和 Lemma 10.4 的围道误差读出主项；这些统一解析估计尚未接通。有限盒子算例不能证伪慢增长渐近。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_17": {
    "id": "A2540.claim_17",
@@ -54981,12 +55288,22 @@
    "label": "Proposition 9.6",
    "original": "(9.1): E_{x∈B}∏_i Λ_R(W(x+h_i)+1)² ≤(1+o_m(1))(W log R/φ(W))^m∏_{p|Δ}(1+O_m(p^{−1/2})).",
    "plain": "区间内对整数点平均；保留长区间、不同整移位与 |h_i|≤N²。右侧 O 因子以取统一非负上界常数的方式表达。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed proposition assumes distinct integers |h_i|≤N² and an interval of length at least R^{10m}, and gives the upper bound with “∏_{p|Δ}(1+O_m(p^{-1/2})).” The Lean statement uses the same interval length, shift bound, Vandermonde product, and nonnegative constant C.",
+     "readback": "For k at least 3 and m at least 1, the corresponding one-variable correlation average over a long interval is bounded by 1+ε times the m-th main-term power and the prime-divisor product with errors at most C p^{-1/2}.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "需要含坏素数的 Euler 乘积估计 10.6，配合 10.4 控制积分和导数项。已保留 Δ 依赖并区分 m=1 时的空积；尚无整条证明。"
+   "open": "需要含坏素数的 Euler 乘积估计 10.6，配合 10.4 控制积分和导数项。已保留 Δ 依赖并区分 m=1 时的空积；尚无整条证明。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_18": {
    "id": "A2540.claim_18",
@@ -54996,11 +55313,33 @@
    "label": "Lemma 5.4",
    "original": "With J_d of (5.17) and P_d of (5.18), |J_d|²≤P_d J_{d+1} for 0≤d≤k−2.",
    "plain": "任意符合同坐标独立性条件的 φ_i 和由 ν 控制的 f_i；在逐步复制最后 d 个坐标的立方体平均上，保留 J 与 P 的所有乘积因子及平方根。证明将新增坐标换元后应用加权 Cauchy–Schwarz。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper's weighted-cubes lemma concludes exactly “|J_d|² ≤ P_d J_{d+1}” for “0≤d≤k−2.” The Lean corner construction encodes the same last-d coordinate replacement, and the φ_i hypothesis uses the paper's 1-based variable numbering.",
+     "readback": "Under the printed independence condition on the coordinate maps φ_i and the bound |f_i|≤ν, the weighted Cauchy–Schwarz quantities satisfy |J_d|² ≤ P_d J_{d+1} for every d≤k−2.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55014,7 +55353,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_19": {
    "id": "A2540.claim_19",
@@ -55024,11 +55364,33 @@
    "label": "Proposition 6.2",
    "original": "ψ(x)=Φ(DF₁(x),…,DF_K(x)); ⟨ν−1,ψ⟩=o_{K,Φ}(1), uniformly for Φ in compact E⊂C⁰(I^K).",
    "plain": "固定连续测试函数有一致趋零误差；若测试函数在一致拓扑的紧集内变化，同样一致。分别输出 DF 值确在定义域 I，截取映射在此范围为恒等。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper concludes “⟨ν−1,ψ⟩=o_{K,Φ}(1)” and says the bounds are uniform when Φ ranges over a compact set E. The Lean range condition is not an extra restriction on the functions: it is an eventual consequence of the preceding dual-function bound and is included in the conclusion.",
+     "readback": "For k-pseudorandom ν, the inner product of ν−1 with any fixed continuous function of the dual functions tends to zero, and this convergence is uniform over every compact family of such continuous functions; the dual values are also eventually in the paper's fixed interval.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55042,7 +55404,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_20": {
    "id": "A2540.claim_20",
@@ -55052,11 +55415,33 @@
    "label": "Lemma 6.3",
    "original": "P of degree d≥1 with fixed real coefficients; ‖P(DF₁,…,DF_K)‖_{(U^{k−1})*}=O_{K,d,P}(1).",
    "plain": "沿论文紧邻的归一化 (6.8) 取 |F_j|≤ν，任意固定实系数、总次数 d 的多项式，其复合的 Gowers 对偶范数统一有界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed polynomial lemma assumes “d≥1” and concludes “‖P(DF₁,…,DF_K)‖_{(U^{k−1})*}=O_{K,d,P}(1).” The Lean statement fixes P and its degree before the weight ν and gives the equivalent eventual bound.",
+     "readback": "For every nonconstant multivariate polynomial P of fixed positive total degree d, the dual norm of P applied to the dual functions of bounded inputs is eventually bounded by a constant independent of the modulus and inputs.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55070,7 +55455,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_21": {
    "id": "A2540.claim_21",
@@ -55080,11 +55466,33 @@
    "label": "Proposition 8.1",
    "original": "(8.1) E(ν1_Ω)=o_ε(1); (8.2) ‖(1−1_Ω)E(ν−1|B)‖∞=o_ε(1); (8.3) ‖(1−1_Ω)(f−E(f|B))‖_{U^{k−1}}≤ε^{1/2^k}.",
    "plain": "对固定小 ε 和充分大模数，在有限空间上用原子等价关系表示 σ-代数，条件期望取原子平均；异常集必须是原子的并，前两误差对 f 一致趋零。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The structure theorem asks for “E(ν1_Ω)=o_ε(1),” a corresponding conditional-expectation bound, and “‖(1−1_Ω)(f−E(f|B))‖_{U^{k−1}}≤ε^{1/2^k}.” The Lean η-eventual formulation expresses the two o_ε(1) requirements directly.",
+     "readback": "For every k-pseudorandom ν, every nonnegative f≤ν, and every positive small ε,η, there eventually exist a finite partition algebra B and a measurable exceptional set Ω of sufficiently small ν-mass such that ν−1 is uniformly small off Ω after conditioning and the residual has Gowers norm at most ε^{1/2^k}.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55098,7 +55506,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_22": {
    "id": "A2540.claim_22",
@@ -55108,11 +55517,33 @@
    "label": "Lemma 10.1",
    "original": "p≤w ⇒ ω_X(p)=0 (X≠∅), E_p=1; p>w ⇒ ω_X(p)=p⁻¹ if |X|=1, ω_X(p)≤p⁻² if |X|≥2.",
    "plain": "对 9.5 的整数系数条件，用剩余类零点个数除以空间大小定义 ω，并按 (10.7) 定义局部因子 E_p。利用二阶子式的严格界保持独立性，再以纤维计数给出两个分支。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed local-factor lemma says: “If p≤w(N), then ω_X(p)=0 for all non-empty X,” and for p>w(N) gives “ω_X(p)=p^{-1} when |X|=1” and “ω_X(p)≤p^{-2} when |X|≥2.” The Lean statement also records the resulting Euler factor being 1 in the small-prime case.",
+     "readback": "For the W-trick affine forms, the local common-zero densities vanish for nonempty index sets when p≤w and equal p^{-1} for singletons, or are at most p^{-2} for larger sets, when p>w.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55126,7 +55557,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_23": {
    "id": "A2540.claim_23",
@@ -55136,8 +55568,17 @@
    "label": "Lemma 10.5",
    "original": "p≤w ⇒ ω_X(p)=0 (X≠∅), E_p=1; p>w ⇒ ω_X(p)=p⁻¹ if |X|=1, ω_X(p)≤p⁻¹ if |X|≥2, and ω_X(p)=0 if |X|≥2 and p∤Δ.",
    "plain": "这是 9.6 移位情形的逐素数因子。当 p>w，每个同余式恰有一个根；若两个移位的条件共用一个根，则其差被 p 整除，从而 p|Δ。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "problem",
+     "note": "The printed lemma states the local estimates for the shifted forms and refers to “Δ:=∏_{1≤i<j≤s}|h_i−h_j|,” without imposing injectivity or an N² bound. The Lean version adds a modulus N, injectivity, and |h_i|≤N², and resolves the printed s/m index mismatch by using m throughout; these are extra hypotheses and a silent regularization, not the lemma exactly as printed.",
+     "readback": "The Lean statement gives the analogous local estimates for the shifted forms W(x+h_i)+1, but only for injective shifts bounded by N² and with the Vandermonde product indexed by Fin m.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -55154,7 +55595,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "notified": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_24": {
    "id": "A2540.claim_24",
@@ -55164,11 +55606,33 @@
    "label": "Lemma 5.5",
    "original": "E_{x,h}(|W(x,h)−1|^n∏_{ω∈{0,1}^{k−1}}ν(x+ω·h))=0^n+o(1), n=0,2.",
    "plain": "用 (5.25) 后的纤维平均定义 W，系数按 (5.22) 且 c₀=0；按原文保留 n=0 和 n=2。三个力矩 q=0,1,2 的线性形式在纤维上先换到均匀参数，再缩放 h 坐标以得到有界整数系数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper's lemma says: “For n=0,2, we have E(|W(x,h)−1|^n∏_ω ν(x+ω·h))=0^n+o(1).” The Lean gtCubeWeight is the fiber-coordinate form of that W after the proof's normalization c₀=0, and the conclusion is exactly the n=0 and n=2 limits.",
+     "readback": "After the progression coefficients are shifted and permuted so that c₀=0, the cube weight W from the generalized von Neumann proof satisfies the printed zeroth- and second-moment estimates against the full ν-cube weight.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55182,7 +55646,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_25": {
    "id": "A2540.claim_25",
@@ -55192,12 +55657,22 @@
    "label": "Lemma A.1",
    "original": "𝒵={s: 10≥Re s≥1−β/log(|Im s|+2)}; ζ meromorphic, with simple pole only at 1 and no zeros; ζ(s)−1/(s−1)=O(log(|Im s|+2)), 1/ζ(s)=O(log(|Im s|+2)).",
    "plain": "充分小的 β 给经典无零区域。极点用亚纯阶 −1 表示；两个含极点的式子在去极点域上写一致界，按原文的可去延拓读法包含极点处极限。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The appendix defines the region by “10≥Re s≥1−β/log(|Im s|+2)” and states that ζ has “a simple pole at 1 and no other singularities,” together with the two O(log(|Im s|+2)) bounds. The Lean statement encodes those same region, order, analyticity, nonvanishing, and bound conditions.",
+     "readback": "There is a positive β₀ below 1 such that every smaller positive β gives the classical zero-free region with a simple pole at 1, analyticity and nonvanishing elsewhere, and the two stated logarithmic bounds.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "论文引用 Titchmarsh 第 3 章。选定 Mathlib 中的 ζ 函数后尚需整个经典对数无零区及倒数界，而非只证明 Re s>1；无数值反例。"
+   "open": "论文引用 Titchmarsh 第 3 章。选定 Mathlib 中的 ζ 函数后尚需整个经典对数无零区及倒数界，而非只证明 Re s>1；无数值反例。",
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_26": {
    "id": "A2540.claim_26",
@@ -55207,11 +55682,33 @@
    "label": "Lemma A.2",
    "original": "(A.2) ∫_{Γ₀}log^B(|z|+2)|R^z dz/z^A| ≪_{A,B} exp(−δ√log R); (A.3) ∫_{Γ₁}log^B(|z|+2)|R^z dz/z²| ≪_B log R.",
    "plain": "在附录固定的 β 下，对 A>1 的两条绝对围道积分作原文渐近估计。以参数 t 拉回到实轴，显式计入 Γ₀ 的速度，同时证明两个积分绝对可积。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed lemma gives “∫_{Γ₀} log^B(|z|+2)|R^z dz/z^A|≤O(e^{−δ√log R})” and the analogous Γ₁ bound “≤O_B(log R).” The Lean parametrized integrands use exactly these contours, exponents, and arclength-speed factors.",
+     "readback": "For A>1 and a β in the zero-free-regation setting, the absolute contour integrands on Γ₀ and Γ₁ are integrable, with the Γ₀ integral decaying like exp(−δ√log R) and the Γ₁ integral bounded by a constant times log R.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55225,7 +55722,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_27": {
    "id": "A2540.claim_27",
@@ -55235,11 +55733,33 @@
    "label": "Proposition 7.2",
    "original": "(7.1) ‖G−E(G|B∨B_{ε,η}(G))‖∞≤ε; at most O(1/ε) atoms; (7.2) ‖(1_A−Ψ_A(G))(ν+1)‖₁=O(η), Ψ_A∈E_{ε,η}⊂C⁰(I) compact.",
    "plain": "对取值于 I 的 G 构造有限原子代数。与任意代数合并后条件均值误差至多 ε，原子数为 O(1/ε)，每个原子的指示函数可在 ν+1 加权 L¹ 中用连续截止函数逼近；统一紧族不依赖 ν、N、G 或原子。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The printed proposition requires “G lies in its own σ-algebra,” “Bounded complexity,” and “Approximation by continuous functions of G,” with O(1/ε) atoms and O(η) weighted error. The Lean gt72Spec packages precisely these three conclusions, including a compact set E independent of ν,N,G, and the atom.",
+     "readback": "Every G valued in the fixed dual interval admits a finite partition algebra of O(1/ε) atoms that approximates G after any further conditioning, and whose atoms can be uniformly approximated by continuous cutoff functions from one compact family with weighted L¹ error O(η).",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_27",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55253,7 +55773,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_28": {
    "id": "A2540.claim_28",
@@ -55263,11 +55784,33 @@
    "label": "Proposition 7.3",
    "original": "(7.4) ‖DF_j−E(DF_j|B)‖∞≤ε; (7.5) E((ν+1)1_Ω)=O_{K,ε}(η^{1/2}); (7.6) ‖(1−1_Ω)E(ν−1|B)‖∞=O_{K,ε}(η^{1/2}).",
    "plain": "B 是由 Proposition 7.2 合同给出的 K 个原子代数的 join。先约束 η，再取 N 充分大；保留每个基本对偶函数的条件均值逼近、可测异常集的加权质量及异常集外的统一均值界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "ok",
+     "note": "The paper concludes “‖DF_j−E(DF_j|B)‖_{L∞}≤ε” and the existence of Ω with “E((ν+1)1_Ω)=O(η^{1/2})” and the corresponding conditional-expectation bound. The Lean statement derives these conclusions from the compact cutoff-family specifications and makes all constants explicit.",
+     "readback": "Joining the partition algebras generated by finitely many basic dual functions makes each dual function uniformly close to its conditional expectation, and produces a common measurable exceptional set of mass O(√η) off which ν−1 has conditional expectation O(√η).",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 2540,
+    "at": "2026-12-12T11:03:55Z",
+    "module": "Audit.A2540",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -55281,7 +55824,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T11:03:55Z"
   },
   "A2540.claim_29": {
    "id": "A2540.claim_29",
@@ -55291,8 +55835,17 @@
    "label": "Proposition 8.2",
    "original": "(8.10)–(8.15): bounds for (1−1_ΩK)E(f|B_K) and F_{K+1}; enlarge Ω_K while retaining (8.13)–(8.14) and gaining 2^(1−2^k) ε in squared L² energy.",
    "plain": "按 (8.5)、(8.8)、(8.12) 用同一组 Proposition 7.2 原子代数及新残差追加一个因子。对足够小的 ε，先约束 η，再取 N 充分大；大 O 写成统一常数。旧 Ω 可任意，旧 Ω 可测时新 Ω 也可测，供 8.1 迭代使用。原文能量增量等于 ε/(2(2^(2^(k−1)−1))²)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2540,
+     "verdict": "problem",
+     "note": "The printed iterative step works with “a set Ω_K in Z_N” in the constructed algebra B_K and produces “a set Ω_{K+1}⊇Ω_K” in the refined algebra B_{K+1}. The Lean input omits measurability of Ω, while its output says “gtMeasurable … Ω → gtMeasurable … Ω′”; this is weaker than the printed unconditional membership for nonmeasurable Ω and does not state the old-set hypothesis explicitly.",
+     "readback": "The iterative-step statement controls bounded residual inputs and small exceptional sets, and refines the algebra and exceptional set while increasing the projected energy by ε/2^{2^k−1}; however, measurability of the new exceptional set is asserted only conditionally on measurability of the old one.",
+     "at": "2026-12-12T11:03:55Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -55309,7 +55862,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "notified": "2026-12-12T11:03:55Z"
   }
  }
 }
