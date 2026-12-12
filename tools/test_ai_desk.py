@@ -353,6 +353,22 @@ class OneShot(base.FlowBase):
             ci.claim()
         self.assertIn('已经由 @alice 形式化', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
 
+    def test_stuck_marks_frozen_claim_for_owner_only(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}))
+        frozen = [k for k in ('A10.claim_1', 'A10.claim_2') if self.claim(k)['status'] == 'frozen' and not self.claim(k).get('result')]
+        done = [k for k in ('A10.claim_1', 'A10.claim_2') if k not in frozen]
+        self.assertTrue(frozen and done)
+        cid = frozen[0]
+        why = '缺 Mathlib 的 Weil 界：有限域上乘法特征和的估计'
+        self.assertIn('只有形式化者本人', self.act(f'stuck {cid}', why, 'bob', 20))
+        self.assertIn('至少', self.act(f'stuck {cid}', '太难', 'alice', 21))
+        self.assertIn('只有冻结、还没证明或证伪', self.act(f'stuck {done[0]}', why, 'alice', 22))
+        self.assertIn('已记下', self.act(f'stuck {cid}', why + '\n<!-- desk-agent {"model": "m"} -->', 'alice', 23))
+        c = self.claim(cid)
+        self.assertEqual((c['open'], c['stuck']['issue'], c['stuck']['user']), (why, 23, 'alice'))   # 隐藏的 agent 标记不进原因
+        self.assertEqual(c['status'], 'frozen')                        # 不是审计结论，状态不变
+
     def test_appeal_once_with_a_fresh_review(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
         bad = dict(verdict='problem', checklist=dict(OK, as_printed=False), readback='x', note='原文是 n<3')

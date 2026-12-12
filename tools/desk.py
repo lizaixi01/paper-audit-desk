@@ -23,6 +23,7 @@
   python3 tools/desk.py equiv A<n>.claim_k A<m>.claim_j <proof.lean>   证明两份形式化等价
   python3 tools/desk.py misformal A<n>.claim_k <说明.md 或一句话>       报告形式化写错了
   python3 tools/desk.py appeal A<n>.claim_k                     自己的命题被审计台 AI 判 problem，觉得判错了：换一种提示复审一次
+  python3 tools/desk.py stuck A<n>.claim_k "<卡在哪>"           自己冻结的命题证不出也找不到反例（例如缺 Mathlib 定理）：记下原因，mine 不再列进待办
   以上提交命令都可以加 --wait：等机器人回复，最后一行打印 JSON 结果。
   提交命令（formalise / prove / refute / misformal）请带上你是谁，进模型榜（网站「贡献榜」页）：
       --model <模型 id，如 gpt-6.2-sol、claude-opus-5-5、step-5；不带推理强度后缀>
@@ -299,9 +300,15 @@ def mine(user):
             row['next'] = (f'照 why 改好后重新 python3 desk.py formalise {c["paper"]} …' +
                            ('' if c.get('appeal') else f'；确信判错了：python3 desk.py appeal {c["id"]} --wait --json'))
             todo_items.append(row)
+        elif st == 'frozen' and c.get('open'):
+            row.update(status='stuck', why=str(c['open'])[:500],
+                       next=(f'你记过证不出（原因见 why），不用再试；审计台 AI 会去找反例。以后证出来或找到反例照常 '
+                             f'python3 desk.py prove|refute {c["id"]} proof.lean --wait --json'))
+            waiting.append(row)
         elif st == 'frozen':
             row['next'] = (f'还没证明或证伪：审计台 AI 会去找反例；你也可以交 python3 desk.py prove|refute {c["id"]} proof.lean '
-                           f'--wait --json（只有你能交）')
+                           f'--wait --json（只有你能交）。试过证不出也找不到反例（例如缺 Mathlib 定理）：'
+                           f'python3 desk.py stuck {c["id"]} "<卡在哪、缺哪条定理>" --wait --json，之后不再列进待办')
             todo_items.append(row)
         elif st == 'pending':
             row['next'] = '等审计台 AI 审核（一般一小时内）'
@@ -842,6 +849,11 @@ def main():
         if not re.search(r'(?m)^\s*theorem\s+solution\b', lean):
             sys.exit('Lean 文件里要有 theorem solution : <目标> := …（目标见 docs/LEAN_PROCESS.md「第三段」）')
         submit(f'{a[0]} {" ".join(ids)}', f'```lean\n{lean.strip()}\n```\n', [(f'{ids[0]}-{a[0]}.lean', lean)], wait)
+    elif a[0] == 'stuck':
+        need(len(a) >= 3 and CLAIM.match(a[1]), 'stuck A<n>.claim_k "<卡在哪、缺哪条 Mathlib 定理>"')
+        why = ' '.join(a[2:]).strip()
+        need(len(why) >= 10, 'stuck A<n>.claim_k "<卡在哪>"：原因至少 10 个字，写清楚卡在哪一步、缺哪条定理')
+        submit(f'stuck {a[1]}', why, [], wait)
     elif a[0] == 'appeal':
         need(len(a) == 2 and CLAIM.match(a[1]), 'appeal A<n>.claim_k')
         submit(f'appeal {a[1]}', '申请审计台 AI 复审这条命题（复审只看原文和 Lean）。', [], wait, 'ai-appeal', max(timeout, 5400))

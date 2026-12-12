@@ -55,7 +55,8 @@ jobs:
   review:
     if: >-
       github.event_name == 'issues' && (startsWith(github.event.issue.title, 'review A')
-      || startsWith(github.event.issue.title, 'misformal ') || startsWith(github.event.issue.title, 'appeal '))
+      || startsWith(github.event.issue.title, 'misformal ') || startsWith(github.event.issue.title, 'appeal ')
+      || startsWith(github.event.issue.title, 'stuck '))
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write }
     steps:
@@ -67,9 +68,9 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
         with:
-          run: "python3 tools/lean_desk.py ${{ startsWith(github.event.issue.title, 'review') && 'review' || startsWith(github.event.issue.title, 'appeal') && 'appeal' || 'misformal' }} && (python3 tools/activity.py || true)"
+          run: "python3 tools/lean_desk.py ${{ startsWith(github.event.issue.title, 'review') && 'review' || startsWith(github.event.issue.title, 'appeal') && 'appeal' || startsWith(github.event.issue.title, 'stuck') && 'stuck' || 'misformal' }} && (python3 tools/activity.py || true)"
           message: "lean: ${{ github.event.issue.title }}"
-          close: "${{ startsWith(github.event.issue.title, 'review') }}"
+          close: "${{ startsWith(github.event.issue.title, 'review') || startsWith(github.event.issue.title, 'stuck') }}"
 
   # 维护者裁决：/retire 作废命题；/misprint、/substantive 给证伪定性（同时自动核对 arXiv 最新版）；有新版本时 /checked；
   # /unformalisable 确认全部跳过的论文移出待领池；/freeze claim_k 推翻审核里的 problem
