@@ -48135,7 +48135,7 @@
     }
    },
    "frozen_at": "2026-12-12T08:43:54Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 2,
     "errors": [
@@ -48150,7 +48150,34 @@
     "tries": 1,
     "errors": []
    },
-   "judge_tries": 0
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Example 3 claims that the displayed seven shifts generate a code with 4^7 codewords. However, modulo 2 the printed f_2 has f_2(1)=1 and is divisible by Q=(x^2+x+1)(x^6+x^3+1), yet it is not Q^7, the only possible degree-56 divisor of x^63-1=(x+1)^7 Q^7 with those properties. Thus the printed polynomial cannot generate the asserted code, so the error concerns the construction itself rather than a minor symbol or index slip."
+     },
+     {
+      "severity": "笔误",
+      "reason": "Example 3, the (3,63) code in Section 3, is a Magma-computed illustration with no deductive proof, and its printed Lee-weight enumerator is not homogeneous: the terms with y-exponents 64 to 76 have x-exponents exactly 10 too small, giving total degree 122 instead of 132. Adding 10 to those x-exponents gives the symmetric homogeneous enumerator with the same coefficients, coefficient sum 4^7, and minimum Lee weight 56 as claimed. The exact misprinted exponents are not used in the later dual-code results, so this is a transcription typo rather than a substantive dependence on a false statement."
+     }
+    ],
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "printed terms with x-exponent + y-exponent != 132: [(2079, 58, 64), (4160, 56, 66), (2079, 54, 68), (756, 50, 72), (2016, 48, 74), (1260, 46, 76)]\nsum of printed coefficients = 16384 (claimed order 4^7 = 16384)\n|span over Z4 of S3| = 16384\nLee-weight tally of span(S3): {0: 1, 45: 2, 48: 2, 49: 2, 50: 10, 51: 4, 52: 66, 53: 80, 54: 232, 55: 188, 56: 367, 57: 416, 58: 551, 59: 632, 60: 624, 61: 638, 62: 824, 63: 970, 64: 993, 65: 1146, 66: 912, 67: 1222, 68: 912, 69: 830, 70: 836, 71: 840, 72: 639, 73: 524, 74: 524, 75: 412, 76: 404, 77: 192, 78: 188, 79: 82, 80: 86, 81: 8, 82: 18, 83: 2, 84: 2, 85: 2, 122: 1}\nprinted enumerator evaluated at x=y=2, modulo 2^132: 329648542954659136480144150949525454848\nFor any genuine length-66 Lee enumerator each codeword contributes\n2^(132-w)*2^w = 2^132 at x=y=2, so the value must be 0 mod 2^132 and\nevery term must have exponent sum 132; the printed polynomial fails both.\nCONFIRMED\n",
+     "script": "from collections import Counter\n\n# Printed Lee weight enumerator for Example 3, length (3,63):\n# terms are (coefficient, exponent of x, exponent of y)\nprinted_terms = [\n    (1, 132, 0),\n    (1260, 76, 56),\n    (2016, 74, 58),\n    (756, 72, 60),\n    (2079, 58, 64),\n    (4160, 56, 66),\n    (2079, 54, 68),\n    (756, 50, 72),\n    (2016, 48, 74),\n    (1260, 46, 76),\n    (1, 0, 132),\n]\n\n# Degree-56 polynomial f2 from the example (coefficients by power of x).\nf2_by_power = {\n    0: 1, 1: 1, 2: 1, 3: 3, 4: 3, 6: 3, 7: 3, 8: 3, 9: 3,\n    11: 2, 12: 3, 13: 1, 14: 1, 16: 1, 18: 3, 19: 3, 22: 2,\n    24: 1, 25: 2, 26: 1, 27: 1, 28: 3, 31: 2, 32: 1, 33: 2,\n    34: 3, 35: 2, 36: 3, 38: 1, 39: 2, 40: 2, 41: 1, 43: 2,\n    45: 1, 48: 1, 49: 3, 50: 2, 51: 2, 52: 3, 53: 2, 54: 3,\n    55: 2, 56: 1,\n}\nf2 = [f2_by_power.get(i, 0) for i in range(57)]\nl_poly = [1, 1, 1]                     # 1 + x + x^2, length 3\nsecond = [(3 * c) % 4 for c in f2] + [0] * (63 - len(f2))  # f2 + 2*f2 = 3*f2\n\ndef cyclic_shift(vec, i):\n    n = len(vec)\n    i %= n\n    if i == 0:\n        return list(vec)\n    return list(vec[-i:]) + list(vec[:-i])\n\n# S3 generators x^i * (l(x) | 3*f2(x)), i=0,...,6\ngenerators = []\nfor i in range(7):\n    g = tuple(cyclic_shift(l_poly, i)) + tuple(cyclic_shift(second, i))\n    generators.append(g)\n\n# Z4-span of S3, built incrementally.\nspan = {tuple([0] * 66)}\nfor g in generators:\n    new_span = set()\n    for c in span:\n        for k in range(4):\n            if k == 0:\n                new_span.add(c)\n            else:\n                new_span.add(tuple((a + k * b) % 4 for a, b in zip(c, g)))\n    span = new_span\n\nlee = [0, 1, 2, 1]  # Lee weights of 0,1,2,3 in Z4\nactual_weights = Counter()\nfor c in span:\n    w = sum(lee[v] for v in c)\n    actual_weights[w] += 1\n\nanomalous = [t for t in printed_terms if t[1] + t[2] != 132]\nprinted_eval_2_2 = sum(coeff * (1 << (ex + ey)) for coeff, ex, ey in printed_terms)\nremainder_mod_2_132 = printed_eval_2_2 % (1 << 132)\nprinted_total = sum(coeff for coeff, _, _ in printed_terms)\n\nprint(f\"printed terms with x-exponent + y-exponent != 132: {anomalous}\")\nprint(f\"sum of printed coefficients = {printed_total} (claimed order 4^7 = {4**7})\")\nprint(f\"|span over Z4 of S3| = {len(span)}\")\nprint(f\"Lee-weight tally of span(S3): {dict(sorted(actual_weights.items()))}\")\nprint(f\"printed enumerator evaluated at x=y=2, modulo 2^132: {remainder_mod_2_132}\")\nprint(\"For any genuine length-66 Lee enumerator each codeword contributes\")\nprint(\"2^(132-w)*2^w = 2^132 at x=y=2, so the value must be 0 mod 2^132 and\")\nprint(\"every term must have exponent sum 132; the printed polynomial fails both.\")\n\nconfirmed = bool(anomalous) or remainder_mod_2_132 != 0\nprint(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-12T13:25:25Z",
+    "passed": true,
+    "publish_at": "2026-12-12T13:25:25Z"
+   }
   },
   "A2504.claim_13": {
    "id": "A2504.claim_13",
