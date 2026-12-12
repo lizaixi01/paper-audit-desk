@@ -620,3 +620,45 @@ class Screen(unittest.TestCase):
                 mock.patch.object(ai_desk, 'mathlib_names', return_value=None):
             r = ai_desk.sweep(None, ask=model)
         self.assertEqual([(x['kind'], x['paper'], x['ok']) for x in r['results']], [('screen', '2501.00009', False)])
+
+
+class JudgeBacklog(unittest.TestCase):
+    """自动关卡不再被新活饿死：先到先做、积压的在找反例之前做、整轮超时也留下已经做完的。"""
+    def test_oldest_first(self):
+        cs = [dict(id='new', result=dict(at='2026-12-12T03:00:00Z')), dict(id='old', result=dict(at='2026-12-11T21:45:46Z')),
+              dict(id='none')]
+        self.assertEqual([c['id'] for c in ai_desk.oldest_first(cs)], ['none', 'old', 'new'])
+
+    def sweep_with(self, out, judges, hunt=None, limits=None):
+        calls = []
+        fake = lambda kind: (lambda s, cid, *a: calls.append((kind, cid)) or dict(kind=kind, claim=cid))
+        lists = lambda s: ([], [], [dict(id=j) for j in judges if (('judge', j) not in calls)], [dict(id='h1')], [], [])
+        with mock.patch.object(ai_desk, 'todo', lists), \
+             mock.patch.object(ai_desk, 'misformal_todo', lambda s: []), \
+             mock.patch.object(ai_desk, 'judge', fake('judge')), \
+             mock.patch.object(ai_desk, 'hunt', hunt or fake('hunt')), \
+             mock.patch.object(ai_desk, 'screens', lambda: []), \
+             mock.patch.object(ai_desk, 'usage', lambda: None), \
+             mock.patch.object(lean_desk, 'state', lambda: dict(forms={}, claims={})), \
+             mock.patch.object(lean_desk, 'apply_ai', lambda s, r: []):
+            res = ai_desk.sweep(out, limits=dict(dict(judge=2), **(limits or {})), workers=1)
+        return calls, res
+
+    def test_backlog_judged_before_hunting_and_within_limit(self):
+        calls, _ = self.sweep_with(None, ['j1', 'j2', 'j3'])
+        self.assertEqual(calls, [('judge', 'j1'), ('judge', 'j2'), ('hunt', 'h1')])   # 上限 2 条在找反例前用完，最后一批不再多做
+
+    def test_partial_results_survive_a_killed_sweep(self):
+        with tempfile_dir() as d:
+            def killed(*a):
+                raise KeyboardInterrupt   # 工作流超时杀进程：不是 Exception，one() 接不住
+            with self.assertRaises(KeyboardInterrupt):
+                self.sweep_with(d, ['j1'], hunt=killed)
+            v = json.loads((Path(d) / 'ai.json').read_text(encoding='utf-8'))
+            self.assertTrue(v['partial'])
+            self.assertEqual([(r['kind'], r['claim']) for r in v['results']], [('judge', 'j1')])
+
+
+def tempfile_dir():
+    import tempfile
+    return tempfile.TemporaryDirectory()

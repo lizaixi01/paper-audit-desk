@@ -36,7 +36,11 @@ jobs:
           DESK_AI_WORKERS: ${{ vars.DESK_AI_WORKERS }}   # 每类活同时做几件，默认 4
           LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
         run: python3 tools/ai_desk.py sweep out
+        # 比整个 job 的 300 分钟早停：sweep 每做完一类活就写 out/ai.json，超时也把已经做完的交给 record 记下来
+        timeout-minutes: 280
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: ai, path: out/ai.json, if-no-files-found: ignore }
 
   record:
