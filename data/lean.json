@@ -17561,7 +17561,25 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Lemma P32",
+     "Lemma P3",
+     "Lemma EQ-2p",
+     "Lemma even",
+     "Lemma wt-A",
+     "Lemma wt-BE",
+     "Theorem klc-p1",
+     "Theorem klc-p3"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T12:11:57Z"
+   }
   }
  },
  "claims": {
@@ -57899,11 +57917,33 @@
    "label": "Eq. (2) periodicity",
    "original": "For an integer $m>1$, $q_m(u)=\\frac{u^{\\phi(m)}-1}{m}\\pmod m$, $0\\le q_m(u)<m$ (Eq. (1)), and $q_m(u)=0$ for $\\gcd(m,u)\\ne 1$. When $m=2p$ for an odd prime $p$, $e_u=0$ if $0\\le \\frac{q_{2p}(u)}{2p}<\\frac{1}{2}$, $e_u=1$ if $\\frac{1}{2}\\le\\frac{q_{2p}(u)}{2p}<1$ (Eq. (2)), which is $2p^2$-periodic.",
    "plain": "读法：p 为素数且 3<p（全文设定 p>3 的奇素数，摘要与各定理均如此），u 任意自然数。记号：eulerQ m u = if Nat.Coprime m u then ((u ^ Nat.totient m - 1) / m) % m else 0，对应 Eq. (1) 的 q_m(u)（含 gcd≠1 时置 0）；ebit p u = if p ≤ eulerQ (2*p) u then 1 else 0，对应 Eq. (2) 的 e_u：q=q_{2p}(u) 恒有 0≤q<2p，故 0≤q/(2p)<1/2 当且仅当 q<p（e_u=0），1/2≤q/(2p)<1 当且仅当 p≤q（e_u=1）。命题即 ebit p (u+2*p^2) = ebit p u 对所有这样的 p、u 成立，与原文「which is 2p^2-periodic」逐字对应，无弱化。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The paper introduces the sequence for u >= 0 and says that it “is $2p^2$-periodic.” The Lean statement expresses exactly this periodicity for every u, under the paper’s global assumption that p > 3 is an odd prime.",
+     "readback": "For every prime p > 3 and every natural number u, the binary digit ebit p (u + 2*p^2) equals ebit p u; ebit is 1 exactly when the Euler quotient q_{2p}(u) is at least p, with q set to 0 for non-coprime arguments.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2548,
+    "at": "2026-12-12T12:11:57Z",
+    "module": "Audit.A2548",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -57917,7 +57957,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_2": {
    "id": "A2548.claim_2",
@@ -57927,12 +57968,22 @@
    "label": "Eq. (3)",
    "original": "$LC((e_u))=\\left\\{\\begin{array}{ll}2(p^2-p), & \\mathrm{if}\\,\\ p\\equiv 1 \\pmod 4, \\ 2(p^2-1), & \\mathrm{if}\\,\\ p\\equiv 3 \\pmod 4,\\end{array}\\right.$ if $2^{p-1}\\not \\equiv 1 \\pmod{p^2}$ (Eq. (3)).",
    "plain": "读法：p 为素数且 3<p。记号同 claim_1（eulerQ、ebit）；genPoly p = seqPoly (2*p^2) (fun u => (ebit p u : ZMod 2)) 为 Eq. (2) 序列一个周期 2p^2 的生成多项式 𝒢(X)；linComp p S = 2*p^2 - (EuclideanDomain.gcd (X^(2*p^2)-1) S).natDegree，对应 Eq. (licom) 的 LC = T - deg(gcd(X^T-1, S(X)))（取 T=2p^2、S=𝒢）。命题即：¬(2^(p-1) ≡ 1 [MOD p^2]) 时，p≡1 [MOD 4] 蕴含 linComp p (genPoly p) = 2*(p^2-p)，且 p≡3 [MOD 4] 蕴含 = 2*(p^2-1)，两个合取支与 Eq. (3) 的分段逐字对应；p>3 为素数使两个自然数减法 p^2-p、p^2-1 不截断。前提 ¬(2^(p-1)≡1 [MOD p^2]) 即原文 2^{p-1}≢1 mod p^2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The printed formula is stated “if $2^{p-1}\\not \\equiv 1 \\pmod{p^2}$,” with values $2(p^2-p)$ for p congruent to 1 modulo 4 and $2(p^2-1)$ for p congruent to 3 modulo 4. The Lean hypothesis and both cases reproduce that condition and formula, and linComp implements the preceding gcd formula for linear complexity.",
+     "readback": "For every prime p > 3 satisfying 2^(p-1) not congruent to 1 modulo p^2, the gcd-based linear complexity of the length-2p^2 generating polynomial is 2*(p^2-p) when p is 1 modulo 4 and 2*(p^2-1) when p is 3 modulo 4.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡在原文 Eq. (3) 处（tex:136-145）：该公式在原文只引 ZZ2018（They proved that the linear complexity satisfied …），本文未给出证明链。由 Eq. (licom) 算 deg gcd(X^{2p^2}-1, 𝒢) 需 tex:192 的分解 X^{2p^2}-1=Φ1^2 Φ2^2 Φ3^2 并区分各不可约因子在 gcd 中的次数，而 2 为模 p^2 本原根时 Φ1、Φ2、Φ3 在 F2 上不可约这一判据 Mathlib 无现成引理。试过的路线：用本文件已证的 claim_3（Lemma P32）、claim_4（Lemma P3）折叠判据分别模 X^{p^2}-1、X^p-1、X^{2p}-1 计算 wt 条件以绕过完全分解，并用 claim_8（wt-BE）的 wtB/wtE 计数处理 Φ2 段；仍缺在 F2[X] 中按不可约因子计 gcd 次数并组装出恰为 2(p^2-p) / 2(p^2-1) 的引理链（Φ2 段的次数下界未闭环），故未写出证明。反例试过：前轮有界枚举 enum1910_r1new_r1（及 part2/part3）对 p≤47 满足假设的素数直接按 Eq. (licom) 算 LC0 与公式全合，p≤101 的本原素数 wt 模式亦一致；2^{p-1}≡1 mod p^2 的 Wieferich 型素数被前提排除，一般情形未测，未找到反例。"
+   "open": "卡在原文 Eq. (3) 处（tex:136-145）：该公式在原文只引 ZZ2018（They proved that the linear complexity satisfied …），本文未给出证明链。由 Eq. (licom) 算 deg gcd(X^{2p^2}-1, 𝒢) 需 tex:192 的分解 X^{2p^2}-1=Φ1^2 Φ2^2 Φ3^2 并区分各不可约因子在 gcd 中的次数，而 2 为模 p^2 本原根时 Φ1、Φ2、Φ3 在 F2 上不可约这一判据 Mathlib 无现成引理。试过的路线：用本文件已证的 claim_3（Lemma P32）、claim_4（Lemma P3）折叠判据分别模 X^{p^2}-1、X^p-1、X^{2p}-1 计算 wt 条件以绕过完全分解，并用 claim_8（wt-BE）的 wtB/wtE 计数处理 Φ2 段；仍缺在 F2[X] 中按不可约因子计 gcd 次数并组装出恰为 2(p^2-p) / 2(p^2-1) 的引理链（Φ2 段的次数下界未闭环），故未写出证明。反例试过：前轮有界枚举 enum1910_r1new_r1（及 part2/part3）对 p≤47 满足假设的素数直接按 Eq. (licom) 算 LC0 与公式全合，p≤101 的本原素数 wt 模式亦一致；2^{p-1}≡1 mod p^2 的 Wieferich 型素数被前提排除，一般情形未测，未找到反例。",
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_3": {
    "id": "A2548.claim_3",
@@ -57942,11 +57993,33 @@
    "label": "Lemma P32",
    "original": "$\\Phi_3(X)^2\\mid\\mathcal{S}(X)$ if and only if $wt(U_i)\\in \\{0,p\\}$, for $0 \\leq i <2p$ (Lemma P32).",
    "plain": "读法：p 为素数且 3<p，s : ℕ → ZMod 2 任意。记号：phi3 p = Σ_{l<p} X^{l*p} 对应 Φ3(X)=1+X^p+…+X^{(p-1)p}；seqPoly (2*p^2) s = Σ_{n<2p^2} s_n X^n 对应 𝒮(X)=s_0+…+s_{2p^2-1}X^{2p^2-1}（只用 s 在 2p^2 内的值）；wtU p s i 为区间 [0,p) 上满足 s(i+2*t*p)≠0 的 t 的个数，即原文 U_i=(s_i, s_{i+2p}, …, s_{i+2(p-1)p}) 的 Hamming 重量。命题即 (phi3 p)^2 ∣ seqPoly (2*p^2) s 当且仅当对所有 i<2p 有 wtU p s i = 0 或 = p，与原文逐字对应。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The paper states: “$\\Phi_3(X)^2\\mid\\mathcal{S}(X)$ if and only if $wt(U_i)\\in\\{0,p\\}$, for $0\\leq i<2p$.” The definitions of Phi_3, U_i, and wtU match the printed polynomial and vector, with p restricted only by the paper’s global p > 3 prime convention.",
+     "readback": "For every prime p > 3 and every binary sequence s, Phi_3(X)^2 divides the generating polynomial of its first 2p^2 terms if and only if each vector U_i, for 0 <= i < 2p, has Hamming weight either 0 or p.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2548,
+    "at": "2026-12-12T12:11:57Z",
+    "module": "Audit.A2548",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -57960,7 +58033,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_4": {
    "id": "A2548.claim_4",
@@ -57970,11 +58044,33 @@
    "label": "Lemma P3",
    "original": "$\\Phi_3(X)\\mid\\mathcal{S}(X)$ if and only if $wt(V_j)\\in \\{0,p\\}$, for $0 \\leq j <p$ (Lemma P3).",
    "plain": "读法：p 为素数且 3<p，s : ℕ → ZMod 2 任意，记号同 claim_3。wtV p s j 为区间 [0,p) 上满足 s(j+l*p) + s(j+p^2+l*p) ≠ 0（在 ZMod 2 中相加）的 l 的个数，即原文 V_j=(s_j+s_{j+p^2}, s_{j+p}+s_{j+p^2+p}, …, s_{j+(p-1)p}+s_{j+p^2+(p-1)p}) 的 Hamming 重量。命题即 phi3 p ∣ seqPoly (2*p^2) s 当且仅当对所有 j<p 有 wtV p s j = 0 或 = p，与原文逐字对应。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The paper states: “$\\Phi_3(X)\\mid\\mathcal{S}(X)$ if and only if $wt(V_j)\\in\\{0,p\\}$, for $0\\leq j<p$.” The Lean wtV counts nonzero coordinate sums in F_2 at exactly the indices defining V_j, and the divisibility and index range agree.",
+     "readback": "For every prime p > 3 and every binary sequence s, Phi_3(X) divides the generating polynomial of its first 2p^2 terms if and only if each vector V_j, for 0 <= j < p, has Hamming weight either 0 or p.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2548,
+    "at": "2026-12-12T12:11:57Z",
+    "module": "Audit.A2548",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -57988,7 +58084,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_5": {
    "id": "A2548.claim_5",
@@ -57998,11 +58095,33 @@
    "label": "Lemma EQ-2p",
    "original": "For integers $u,v$ with $\\gcd(uv,2p)=1$, we have (1). $q_{2p}(u)$ is even, (2). $q_{2p}(u+2tp)=q_{2p}(u)+t(p-1)u^{-1} \\pmod {2p}$, (3). $q_{2p}(uv)=q_{2p}(u)+q_{2p}(v) \\pmod {2p}$ (Lemma EQ-2p).",
    "plain": "读法：p 为素数且 3<p，u、v 任意自然数且 Nat.Coprime (u*v) (2*p)，t 任意自然数。记号同 claim_1：eulerQ (2*p) 为 q_{2p}。三段逐项对应：(1) Even (eulerQ (2*p) u)；(2) 存在 w 使 u*w ≡ 1 [MOD 2*p] 且 eulerQ (2*p) (u+2*t*p) ≡ eulerQ (2*p) u + t*(p-1)*w [MOD 2*p]，其中 w 即原文的 u^{-1}（模 2p 逆元，Coprime (u*v) (2p) 蕴含 u 与 2p 互素故逆元存在）；(3) eulerQ (2*p) (u*v) ≡ eulerQ (2*p) u + eulerQ (2*p) v [MOD 2*p]。p-1 在 3<p 下不截断；模等式右端不预先约简到 [0,2p)，由 Nat.ModEq 的定义对应原文的 mod 2p congruences。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The printed lemma assumes “integers $u,v$ with $\\gcd(uv,2p)=1$” and lists exactly the evenness, shifted-quotient, and product identities formalized here. The existential witness w is the modular inverse of u, and the nonnegative domain follows the paper’s definition of q_m(u) for u >= 0.",
+     "readback": "For every prime p > 3 and natural u,v with gcd(uv,2p)=1, q_{2p}(u) is even, the shifted quotient satisfies q_{2p}(u+2tp) congruent to q_{2p}(u)+t(p-1)u^(-1) modulo 2p for every t, and q_{2p}(uv) is congruent to q_{2p}(u)+q_{2p}(v) modulo 2p.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2548,
+    "at": "2026-12-12T12:11:57Z",
+    "module": "Audit.A2548",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -58016,7 +58135,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_6": {
    "id": "A2548.claim_6",
@@ -58026,11 +58146,33 @@
    "label": "Lemma even",
    "original": "$\\{q_{2p}(u+2tp)\\mid 0\\leq t <p, \\gcd(u,2p)=1\\}=\\{2\\ell\\mid 0\\leq \\ell<p\\}$ (Lemma even).",
    "plain": "读法：p 为素数且 3<p，u 任意自然数且 Nat.Coprime u (2*p)（即 gcd(u,2p)=1）。记号同 claim_1、claim_5。命题即 Finset.range p 在 t ↦ eulerQ (2*p) (u+2*t*p) 下的像等于 Finset.range p 在 l ↦ 2*l 下的像，与原文集合等式逐字对应（t、ℓ 均跑遍 0≤·<p）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The paper gives “$\\{q_{2p}(u+2tp)\\mid 0\\leq t<p,\\ \\gcd(u,2p)=1\\}=\\{2\\ell\\mid 0\\leq \\ell<p\\}$.” Lean’s two finite images express the same sets, including the correct ranges t,l < p and the coprimality hypothesis.",
+     "readback": "For every prime p > 3 and every natural u coprime to 2p, the set of quotients q_{2p}(u+2tp) for 0 <= t < p equals the set of even numbers 2*l for 0 <= l < p.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2548,
+    "at": "2026-12-12T12:11:57Z",
+    "module": "Audit.A2548",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -58044,7 +58186,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_7": {
    "id": "A2548.claim_7",
@@ -58054,11 +58197,33 @@
    "label": "Lemma wt-A",
    "original": "For $0 \\leq i <2p$, we have $wt(A_i)=\\frac{p-1}{2}$ if $\\gcd(i,2p)=1$, and $0$ otherwise (Lemma wt-A).",
    "plain": "读法：p 为素数且 3<p，i 任意自然数且 i<2*p。记号：A_i=(e_i, e_{i+2p}, …, e_{i+2(p-1)p})，wtA p i 为区间 [0,p) 上满足 ebit p (i+2*t*p)≠0 的 t 的个数，即 wt(A_i)（ebit 同 claim_1）。命题即 wtA p i = (if Nat.Coprime i (2*p) then (p-1)/2 else 0)：条件支对应 gcd(i,2p)=1，另一支对应 otherwise；p 为 >3 的素数故 p-1 为偶数，(p-1)/2 的自然数除法无截断，与原文分数值一致。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The printed lemma says “For $0\\leq i<2p$,” the weight is “$\\frac{p-1}{2}$” when gcd(i,2p)=1 and “$0$” otherwise. The Lean indices, coprimality condition, and integer value (p-1)/2 agree; the division is exact because p is odd.",
+     "readback": "For every prime p > 3 and every index 0 <= i < 2p, the Hamming weight of A_i is (p-1)/2 if i is coprime to 2p, and is 0 otherwise.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2548,
+    "at": "2026-12-12T12:11:57Z",
+    "module": "Audit.A2548",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -58072,7 +58237,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_8": {
    "id": "A2548.claim_8",
@@ -58082,11 +58248,33 @@
    "label": "Lemma wt-BE",
    "original": "For $0 \\leq j <p$, we have (1). $wt(B_j)=wt(C_j)+wt(D_j)=wt(E_j)$, (2). $wt(B_0)=0$ and $wt(B_j)=\\frac{p-1}{2}$, for $1 \\leq j<p$ (Lemma wt-BE).",
    "plain": "读法：p 为素数且 3<p，j 任意自然数且 j<p。记号（tex:229-232）：B_j=(C_j, D_j)，C_j=(e_j, e_{j+p}, …, e_{j+(p-1)p})，D_j=(e_{j+p^2}, …, e_{j+(p-1)p+p^2})，E_j=C_j+D_j（在 F2 上逐坐标相加）；wtB 为 [0,2p) 上 ebit p (j+t*p)≠0 的 t 的个数（B_j 的 2p 个坐标），wtC、wtD 分别为 [0,p) 上前半、后半段坐标非零的个数，wtE 为 [0,p) 上 (ebit p (j+t*p) : ZMod 2) + (ebit p (j+p^2+t*p) : ZMod 2) ≠ 0 的 t 的个数，即 wt(E_j)。命题即三段合取：(wtB p j = wtC p j + wtD p j ∧ wtB p j = wtE p j) ∧ (j=0 → wtB p j = 0) ∧ (1≤j → wtB p j = (p-1)/2)，与原文 (1)、(2) 逐项对应（1≤j 与原文 1≤j<p 在 j<p 的前提下相同，(p-1)/2 不截断同 claim_7）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The paper lists “(1). $wt(B_j)=wt(C_j)+wt(D_j)=wt(E_j)$” and “(2). $wt(B_0)=0$ and $wt(B_j)=\\frac{p-1}{2}$, for $1\\leq j<p$.” The Lean definitions split B into its two p-term halves and form E by coordinatewise addition in F_2, matching both printed identities.",
+     "readback": "For every prime p > 3 and 0 <= j < p, wt(B_j) equals both wt(C_j)+wt(D_j) and wt(E_j); additionally wt(B_0)=0, and wt(B_j)=(p-1)/2 whenever 1 <= j < p.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 2548,
+    "at": "2026-12-12T12:11:57Z",
+    "module": "Audit.A2548",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -58100,7 +58288,8 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_9": {
    "id": "A2548.claim_9",
@@ -58110,12 +58299,22 @@
    "label": "Theorem klc-p1",
    "original": "Let $(e_u)$ be the binary sequence of period $2p^{2}$ defined by Euler quotients modulo $2p$ in Eq.(2), where $p>3$ is an odd prime. If $p\\equiv 1 \\pmod 4$ and $2$ is a primitive root modulo $p^2$, then $LC^{\\F_2}_k((e_u))=2(p^2-p)$ if $0\\le k<(p-1)^2/2$, and $0$ if $k\\geq (p-1)^2/2$ (Theorem klc-p1).",
    "plain": "读法：p 为素数且 3<p，p≡1 [MOD 4]，k 任意自然数。记号同 claim_1、claim_2（eulerQ、ebit、genPoly、linComp）；kErrLC p k = sInf {n | ∃ E 多项式（ZMod 2 上），E.natDegree < 2*p^2 ∧ E.support.card ≤ k ∧ n = linComp p (genPoly p + E)}，对应原文引言的 k-error linear complexity 定义「changing at most k terms of the sequence per period 时可得到的最低 linear complexity」（E 的 support 即一个周期内被改变的位置个数，natDegree<2p^2 保证位置落在一个周期内）。「2 是模 p^2 的本原根」写为 (∀ d, 2^d ≡ 1 [MOD p^2] → p*(p-1) ∣ d)：2 的模 p^2 阶整除 φ(p^2)=p(p-1)，该条件恰说阶是 p(p-1) 的倍数，故等价于阶恰为 p(p-1)，即本原根。命题即两段合取：k < (p-1)^2/2 → kErrLC p k = 2*(p^2-p)，且 (p-1)^2/2 ≤ k → kErrLC p k = 0，与原文分段逐字对应（p≡1 mod 4 时 (p-1)^2 为 4 的倍数，(p-1)^2/2 的自然数除法精确）。注：原文该定理证明末行把 min deg gcd 误写为 LC 值（tex:351 写 =2(p^2-p)），本命题按定理陈述与 Eq. (licom) 写，未抄证明末行的误写。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The theorem assumes p congruent to 1 modulo 4 and “2 is a primitive root modulo $p^2$,” then gives $2(p^2-p)$ for $0\\le k<(p-1)^2/2$ and $0$ for $k\\ge(p-1)^2/2$. The order hypothesis is equivalent to primitiveness here, and kErrLC uses at most k terms as specified by the paper’s global definition of k-error linear complexity.",
+     "readback": "For every prime p > 3 congruent to 1 modulo 4 whose base-2 order modulo p^2 is exactly p(p-1), and every k, the minimum gcd-based linear complexity over error polynomials of degree below 2p^2 with at most k nonzero coefficients is 2*(p^2-p) for k < (p-1)^2/2 and 0 otherwise.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡在原文 Theorem klc-p1 的证明链（tex:327-352）：由 Eq. (3) 知 k=0 段后，须证两段下界——(i) 使 Φ3∣𝒢_k 至少改 (p-1)^2/2 项（用 Lemma P3 即本文件 claim_4 加每段 F_j 的 (p-1)/2 或 (p+1)/2 计数，tex:342-345），(ii) k<(p-1)^2/2 时 Φ3^2∤𝒢_k 的最优性组装出 gcd 次数恰为 2(p^2-p)（tex:348-351）。真正缺口：gcd(X^{2p^2}-1, 𝒢_k) 的次数须按 tex:192 的分解 Φ1^2 Φ2^2 Φ3^2 逐不可约因子计数，而「2 为模 p^2 本原根 ⇒ Φ1、Φ2、Φ3 在 F2 上不可约」在 Mathlib 无现成引理；且 E 的 support 计数到折叠段 wt 条件的逐段下界组装（同一 E 同时满足 Φ3 与 Φ3^2 两段判据时支撑下界的传递）未形式化。试过：以已证 claim_3（P32）、claim_4（P3）、claim_7（wt-A）、claim_8（wt-BE）作折叠判据，试图绕过不可约性只证 Φ3、Φ3^2 两段，但 Φ2 段的次数（决定 2(p^2-p) 中的 -p 部分）仍需不可约性/次数引理，未闭环。反例试过：实例 p=5（满足假设）前轮枚举得 LC0=40、Φ3 段最小权 8=(p-1)^2/2，k<8 时结论与定理一致（enum1910_r1new_r1，含折叠子集全枚举）；p≤101 的容许本原素数 V_j 权模式亦与定理所需一致，未找到反例。"
+   "open": "卡在原文 Theorem klc-p1 的证明链（tex:327-352）：由 Eq. (3) 知 k=0 段后，须证两段下界——(i) 使 Φ3∣𝒢_k 至少改 (p-1)^2/2 项（用 Lemma P3 即本文件 claim_4 加每段 F_j 的 (p-1)/2 或 (p+1)/2 计数，tex:342-345），(ii) k<(p-1)^2/2 时 Φ3^2∤𝒢_k 的最优性组装出 gcd 次数恰为 2(p^2-p)（tex:348-351）。真正缺口：gcd(X^{2p^2}-1, 𝒢_k) 的次数须按 tex:192 的分解 Φ1^2 Φ2^2 Φ3^2 逐不可约因子计数，而「2 为模 p^2 本原根 ⇒ Φ1、Φ2、Φ3 在 F2 上不可约」在 Mathlib 无现成引理；且 E 的 support 计数到折叠段 wt 条件的逐段下界组装（同一 E 同时满足 Φ3 与 Φ3^2 两段判据时支撑下界的传递）未形式化。试过：以已证 claim_3（P32）、claim_4（P3）、claim_7（wt-A）、claim_8（wt-BE）作折叠判据，试图绕过不可约性只证 Φ3、Φ3^2 两段，但 Φ2 段的次数（决定 2(p^2-p) 中的 -p 部分）仍需不可约性/次数引理，未闭环。反例试过：实例 p=5（满足假设）前轮枚举得 LC0=40、Φ3 段最小权 8=(p-1)^2/2，k<8 时结论与定理一致（enum1910_r1new_r1，含折叠子集全枚举）；p≤101 的容许本原素数 V_j 权模式亦与定理所需一致，未找到反例。",
+   "frozen_at": "2026-12-12T12:11:57Z"
   },
   "A2548.claim_10": {
    "id": "A2548.claim_10",
@@ -58125,12 +58324,22 @@
    "label": "Theorem klc-p3",
    "original": "Let $(e_u)$ be the binary sequence of period $2p^{2}$ defined by Euler quotients modulo $2p$ in Eq.(2), where $p>3$ is an odd prime. If $p\\equiv 3 \\pmod 4$ and $2$ is a primitive root modulo $p^2$, then $LC^{\\F_2}_k((e_u))$ equals $2(p^2-1)$ if $k=0$, $2(p^2-p+1)$ if $1 \\leq k<p-1$, $2(p^2-p)$ if $p-1 \\leq k<(p-1)^2/2$, and $0$ if $k\\geq (p-1)^2/2$ (Theorem klc-p3).",
    "plain": "读法：p 为素数且 3<p，p≡3 [MOD 4]，k 任意自然数；记号同 claim_9（eulerQ、ebit、genPoly、linComp、kErrLC 按 at most k 定义，本原根条件同 claim_9 写为 ∀ d, 2^d ≡ 1 [MOD p^2] → p*(p-1) ∣ d，等价于 2 的模 p^2 阶恰为 p(p-1)）。命题即四段合取：k=0 → kErrLC p k = 2*(p^2-1)；1≤k → k<p-1 → = 2*(p^2-p+1)；p-1≤k → k<(p-1)^2/2 → = 2*(p^2-p)；(p-1)^2/2≤k → = 0，与原文四段分段逐字对应（p≡3 mod 4 时 p-1 为偶数，(p-1)^2/2 精确；各自然数减法在 3<p 下不截断）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2548,
+     "verdict": "ok",
+     "note": "The printed theorem assumes p congruent to 3 modulo 4 and that “2 is a primitive root modulo $p^2$,” and its four cases have exactly the bounds and values in claim_10. The Lean order condition is equivalent to the printed primitive-root condition, while the minimization uses the paper’s stated “at most k terms” definition of k-error linear complexity.",
+     "readback": "For every prime p > 3 congruent to 3 modulo 4 whose base-2 order modulo p^2 is exactly p(p-1), and every k, the minimum gcd-based linear complexity over error polynomials of degree below 2p^2 with at most k nonzero coefficients is 2*(p^2-1) at k=0, 2*(p^2-p+1) for 1 <= k < p-1, 2*(p^2-p) for p-1 <= k < (p-1)^2/2, and 0 thereafter.",
+     "at": "2026-12-12T12:11:57Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "卡在原文 Theorem klc-p3 的证明链（tex:357-395），比 klc-p1 多中间两段：1≤k<p-1 段的值 2(p^2-p+1) 要求证 Φ2∤𝒢_k（tex:377-383 模 X^{2p}-1 的折叠加 E=X^p 构造）且任何 1<k<p-1 的 E 都不能使 Φ2∣𝒢_k（tex:395 末行断言，原文未展开）；p-1≤k<(p-1)^2/2 段要求 mod X^p-1 折叠（Lemma wt-BE 即 claim_8）与 Φ2^2、Φ3 段同时计数得出恰差 p-1 项。与 claim_9 共同的缺口：tex:192 分解下 Φ2、Φ3 在本原根假设下于 F2 上不可约、以及按不可约因子计 gcd 次数的组装，Mathlib 均无现成引理；中间段还需把「模 X^{2p}-1 折叠后 wt-A 条件（claim_7 已证）⇒ Φ2∤」与支持计数下界逐段形式化，未闭环。试过：用已证 claim_3/4/7/8 的折叠判据分别处理 Φ3、Φ3^2、Φ2 三段的必要条件，并核对 E=X^p（权 1）与全折叠 E（权 p-1）两个构造段，但 Φ2 不可约性与中间段「无 E 使 Φ2∣𝒢_k」的下界仍缺。反例试过：p=11 实例（满足假设）前轮枚举得 LC0=240、LC1=222、E=X^p 给 222、折叠段最小权 10=p-1，与定理一致；p=19 得 LC0=720、LC1=686 亦一致（enum1910_r1new_r1）；p=7 不满足本原根假设，仅作探索不作证据，未找到反例。"
+   "open": "卡在原文 Theorem klc-p3 的证明链（tex:357-395），比 klc-p1 多中间两段：1≤k<p-1 段的值 2(p^2-p+1) 要求证 Φ2∤𝒢_k（tex:377-383 模 X^{2p}-1 的折叠加 E=X^p 构造）且任何 1<k<p-1 的 E 都不能使 Φ2∣𝒢_k（tex:395 末行断言，原文未展开）；p-1≤k<(p-1)^2/2 段要求 mod X^p-1 折叠（Lemma wt-BE 即 claim_8）与 Φ2^2、Φ3 段同时计数得出恰差 p-1 项。与 claim_9 共同的缺口：tex:192 分解下 Φ2、Φ3 在本原根假设下于 F2 上不可约、以及按不可约因子计 gcd 次数的组装，Mathlib 均无现成引理；中间段还需把「模 X^{2p}-1 折叠后 wt-A 条件（claim_7 已证）⇒ Φ2∤」与支持计数下界逐段形式化，未闭环。试过：用已证 claim_3/4/7/8 的折叠判据分别处理 Φ3、Φ3^2、Φ2 三段的必要条件，并核对 E=X^p（权 1）与全折叠 E（权 p-1）两个构造段，但 Φ2 不可约性与中间段「无 E 使 Φ2∣𝒢_k」的下界仍缺。反例试过：p=11 实例（满足假设）前轮枚举得 LC0=240、LC1=222、E=X^p 给 222、折叠段最小权 10=p-1，与定理一致；p=19 得 LC0=720、LC1=686 亦一致（enum1910_r1new_r1）；p=7 不满足本原根假设，仅作探索不作证据，未找到反例。",
+   "frozen_at": "2026-12-12T12:11:57Z"
   }
  }
 }
