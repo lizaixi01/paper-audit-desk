@@ -93,16 +93,17 @@ export default function Findings() {
     const groups = [...byPaper.values()].sort((a, b) => b.items.length - a.items.length || a.paper.localeCompare(b.paper))
     const queued = leads.filter((x) => x.lean?.status === 'queued').length
     const running = leads.filter((x) => x.lean?.status === 'in_progress').length
-    // 早期结果（AI4math 内部流水线，没走本台两版等价）单独列，不算进「确认有问题」
-    const early = confirmed.filter((f) => f.kind === 'finding' && f.source !== 'desk')
-    const ours = confirmed.filter((f) => !early.includes(f))
+    // 早期结果（AI4math 内部流水线，没走本台两版等价）也算已公示，排在本台流程确认的后面，行尾标「早期结果」
+    const isEarly = (f: (typeof confirmed)[number]) => f.kind === 'finding' && f.source !== 'desk'
+    const published = [...confirmed.filter((f) => !isEarly(f)), ...confirmed.filter(isEarly)]
+    const earlyCount = confirmed.filter(isEarly).length
     // 找到了、还在复核或公示中的（overview.json 的 found 里没到 published 的）
     const shown = new Set(confirmed.map((f) => f.paper))
     const reviewing = (data.overview?.found || []).filter((f) => f.stage !== 'published' && !shown.has(f.paper))
-    return { titles, ours, early, reviewing, leads, groups, queued, running }
+    return { titles, published, earlyCount, reviewing, leads, groups, queued, running }
   }, [data])
 
-  const { titles, ours, early, reviewing, leads, groups, queued, running } = view
+  const { titles, published, earlyCount, reviewing, leads, groups, queued, running } = view
 
   const filteredGroups = useMemo(() => {
     const query = term(q)
@@ -115,7 +116,7 @@ export default function Findings() {
   const current = Math.min(page, pages)
   const pageRows = filteredGroups.slice((current - 1) * pageSize, current * pageSize)
 
-  const renderList = (items: typeof ours) => (
+  const renderList = (items: typeof published) => (
               <div className="space-y-2">
                 {items.map((f) => (
                   <details
@@ -167,7 +168,7 @@ export default function Findings() {
             用 Lean 找到的论文错误。每个问题都有机器检查过的反例，审计台 AI 还独立照原文再写了一遍、证明两版说的是同一件事；
             再过自动复核、公示 7 天没人异议，才放进下面「已公示」（
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>
-            {' '}L2 级）。还没有人工逐条核实、也没联系作者，不是最终结论；有异议请
+            {' '}L2 级）。标「早期结果」的是审计台上线前维护者用内部流水线做的 Lean 证伪，没走两版等价，排在后面。还没有人工逐条核实、也没联系作者，不是最终结论；有异议请
             <a className="link-quiet" href={disputeUrl()} target="_blank" rel="noreferrer">开 issue 提出</a>。
           </>
         }
@@ -179,13 +180,16 @@ export default function Findings() {
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4">
             <h2 id="lean-confirmed-title" className="display text-2xl md:text-3xl">已公示的问题</h2>
             <div className="flex flex-wrap items-center gap-3 text-sm text-dim">
-              <span><span className="num">{ours.length}</span> 篇</span>
+              <span>
+                <span className="num">{published.length}</span> 篇
+                {earlyCount > 0 && <>（含早期结果 <span className="num">{earlyCount}</span> 篇）</>}
+              </span>
             </div>
           </div>
 
           <div className="mt-6">
-            {loading && !data.findings ? <Skeleton rows={4} height={56} /> : ours.length ? (
-              renderList(ours)
+            {loading && !data.findings ? <Skeleton rows={4} height={56} /> : published.length ? (
+              renderList(published)
             ) : (
               <p className="text-sm text-dim">还没有经 Lean 确认的问题。</p>
             )}
@@ -209,17 +213,9 @@ export default function Findings() {
               </ul>
             </div>
           )}
-          {early.length > 0 && (
-            <div className="mt-10">
-              <h3 className="text-base font-semibold">早期结果 <span className="num ml-1 text-sm font-normal text-dim">{early.length} 篇</span></h3>
-              <p className="mt-1 mb-4 max-w-3xl text-sm leading-7 text-dim">
-                审计台上线前，维护者用内部流水线做的 Lean 证伪。没有走本台「独立再写一版、证明两版等价」的流程，所以单独列出，在首页算作「早期结果」。
-              </p>
-              {renderList(early)}
-            </div>
-          )}
         </section>
 
+        {leads.length > 0 && (
         <details className="group pt-10 md:pt-16">
           <summary className="flex cursor-pointer list-none flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-line pb-4 transition-colors hover:bg-surface-2">
             <h2 className="display text-2xl md:text-3xl">历史线索 · 待 Lean 形式化</h2>
@@ -290,6 +286,7 @@ export default function Findings() {
             <Pagination page={current} pages={pages} onChange={setPage} total={filteredGroups.length} unit="篇" />
           </div>
         </details>
+        )}
       </div>
     </div>
   )

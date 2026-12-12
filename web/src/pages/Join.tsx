@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { fmtInt, str } from '../lib/format'
 import Section from '../components/Section'
@@ -9,7 +9,6 @@ import RecommendSection from '../components/RecommendSection'
 import CopyButton from '../components/CopyButton'
 import Skeleton from '../components/Skeleton'
 import ErrorBar from '../components/ErrorBar'
-import BountyBoard from '../components/BountyBoard'
 import { AUDIT_STANDARD, LEAN_PROCESS, SITE } from '../lib/site'
 
 /** 行内记号：命令、字段名。只换底色，不加边框，和正文同一行高。 */
@@ -98,13 +97,16 @@ export default function Join() {
   }, [])
 
   useEffect(() => {
-    if (section === 'bounty' || section === 'recommend') {
+    if (section === 'recommend') {
       scrollTo(section)
       return
     }
     if (branch) scrollTo('branch-' + branch)
     // dirs 到位后再滚一次：?branch 深链常常先于方向数据到达。
   }, [branch, section, dirs, scrollTo])
+
+  // 赏金榜搬到了「论文」页；旧的 #/join?section=bounty 跳过去。
+  if (section === 'bounty') return <Navigate to="/results?section=bounty" replace />
 
   return (
     <div>
@@ -121,6 +123,12 @@ export default function Join() {
         actions={
           <>
             <CopyButton text={MAIN_PROMPT} label="复制 AI 参与 prompt" primary />
+            <Link
+              to="/results?section=bounty"
+              className="inline-flex items-center gap-2 border border-line px-4 py-2.5 text-sm transition-colors hover:border-dim"
+            >
+              自己挑一篇（赏金榜）
+            </Link>
             <a
               href="#flow"
               className="inline-flex items-center gap-2 border border-line px-4 py-2.5 text-sm transition-colors hover:border-dim"
@@ -140,6 +148,7 @@ export default function Join() {
           <PromptDetails text={MAIN_PROMPT} defaultOpen />
 
           <p className="mt-3 text-xs leading-6 text-dim">
+            不挑也行，AI 会自己领一篇；想指定哪篇，去<Link className="link-quiet" to="/results?section=bounty">「论文」页的赏金榜</Link>点「领题 prompt」。
             只想做某个方向：点该方向的「复制此方向 prompt」，末尾已加好「只领 <code className={CODE}>--topic 方向代号</code> 的论文」。
           </p>
 
@@ -195,16 +204,6 @@ export default function Join() {
             <a className="link-quiet" href={AUDIT_STANDARD} target="_blank" rel="noreferrer">审计标准</a>。
           </p>
         </Section>
-
-        <BountyBoard
-          tasks={tasks}
-          claims={claims}
-          audited={sets.audited}
-          directions={dirs}
-          title="赏金榜 · 先审知名论文"
-          loading={loading && !data.tasks}
-          hint={<span>点行尾「领题 prompt」把这一篇交给 AI</span>}
-        />
 
         <Section
           id="tasks"
