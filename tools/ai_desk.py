@@ -856,11 +856,19 @@ def todo(s):
                and lean_desk.second_id(c['id']) in s['forms'] and (c.get('ai_equiv') or {}).get('tries', 0) >= TRIES
                and (c.get('ai_differ') or {}).get('tries', 0) < TRIES]
     differs = newest([c for c in differs if c['status'] == 'refuted']) + newest([c for c in differs if c['status'] == 'proved'])
-    return newest(forms) + [('appeal', c) for c in appeals], seconds, newest(judges), newest(hunts), newest(covers), differs
+    return newest(forms) + [('appeal', c) for c in appeals], seconds, oldest_first(judges), newest(hunts), newest(covers), differs
+
+
+def oldest_first(claims):
+    """自动关卡按证伪的先后做（先到先做）。以前按 issue 最新的先做，新来的笔误一直插队，
+    早就等价的实质性问题十几个小时轮不到（2026-12-12：10 条实质性问题一直没过关卡）。"""
+    return sorted(claims, key=lambda c: ((c.get('result') or {}).get('at') or '', c['id']))
 
 
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None):
-    """巡检一轮：审核 → 补清点覆盖率 → 找反例 → 第二版和等价 → 自动关卡，每一步的结果先记进内存里的状态，同一轮接着做下一步。"""
+    """巡检一轮：审核 → 积压的自动关卡 → 补清点覆盖率 → 找反例 → 第二版和等价 → 本轮新确认的自动关卡，
+    每一步的结果先记进内存里的状态，同一轮接着做下一步。积压的关卡放在找反例前面：找反例一轮要几个小时，
+    排在它后面的关卡常常轮不到。每做完一类活就把已有结果写进 out/ai.json，整轮超时也不丢已经做完的。"""
     env = dict(x.split('=') for x in os.environ.get('DESK_AI_LIMITS', '').replace(' ', '').split(',') if '=' in x)
     limits = dict(LIMITS, **{k: int(v) for k, v in env.items() if k in LIMITS}, **(limits or {}))
     workers = workers or int(os.environ.get('DESK_AI_WORKERS') or WORKERS)
@@ -884,18 +892,26 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         for r in rs:
             results.append(r)
             lean_desk.apply_ai(s, r)
+        snapshot()
+
+    def snapshot():
+        write(out, dict(kind='batch', results=results, limits=limits, seconds=round(time.time() - started),
+                        usage_before=before, usage_after=before, calls=dict(CALLS), partial=True))
+
+    def judges_left():
+        return max(0, limits['judge'] - sum(1 for r in results if r.get('kind') == 'judge'))
 
     forms, *_ = todo(s)
     batch([(appeal, s, f[1]['id'], fetch, ask) if isinstance(f, tuple) else (review_one, s, f['id'], fetch, ask)
            for f in forms[:limits['review']]])
+    batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]])   # 积压的先做
     batch([(misformal, s, c['id'], fetch, ask) for c in misformal_todo(s)[:limits['misformal']]])   # 形式化错误报告：AI 判，不等维护者
     batch([(cover, s, f['id'], fetch, ask) for f in todo(s)[4][:limits['cover']]])   # 早期没清点覆盖率的形式化：补清点后才给形式化分
     batch([(hunt, s, c['id'], fetch, ask, check_sol, run) for c in todo(s)[3][:limits['hunt']]])   # 找到反例的，同一轮接着写第二版
     _, seconds, *_ = todo(s)
     batch([(second, s, c['id'], fetch, ask, check, check_sol) for c in seconds[:limits['second']]])
     batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]])   # 等价试满的：两版哪里不同、谁读错了原文
-    _, _, judges, *_ = todo(s)
-    batch([(judge, s, c['id'], fetch, ask, run, latest) for c in judges[:limits['judge']]])
+    batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]])   # 本轮新确认的，用剩下的额度
 
     def screen_one(p):
         try:
