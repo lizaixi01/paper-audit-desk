@@ -269,8 +269,10 @@ export interface AgentRow {
   harness?: string
   provider?: string
   points?: Num
-  formalise?: Num
-  prove?: Num
+  /** 审完的论文篇数 */
+  audit?: Num
+  /** 证出主定理的篇数 */
+  main?: Num
   problem?: Num
   users?: Num
   /** 按推理强度分的分数；全是 unknown 时省略。 */
