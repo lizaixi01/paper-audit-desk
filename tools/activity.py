@@ -5,6 +5,8 @@
 规则（审核作废不得分、赏金倍数、笔误十分之一……）完全一致。Python 时期的线索分不算。
 
 每一行的日期（北京时间）：
+- audit（ref=A<n>）：审完那天，即这份形式化里最后一条证明或证伪通过的那天
+- main（ref=命题）：主定理证明通过那天
 - formalise（ref=A<n>）：这份形式化最早一条命题被审核冻结的那天
 - review / equiv（ref=#<issue>）：那次审核 / 等价证明的日期
 - prove、refute、refute_misprint（ref=命题）：证明或证伪通过那天
@@ -80,13 +82,16 @@ def aggregate(issues, lean, credits):
         if cr.get('source', 'desk') != 'desk':   # AI4math 导入的早期记录：不计分，不进热力图
             continue
         c = claims.get(ref) or {}
-        if kind == 'formalise':
+        if kind == 'audit':
+            t = max([(x.get('result') or {}).get('at', '') for x in claims.values()
+                     if x.get('form') == ref and x.get('status') in ('proved', 'refuted')] or [''])
+        elif kind == 'formalise':
             t = min(frozen.get(ref) or [''])
         elif kind == 'review':
             t = review_at.get(issue_no(ref), '')
         elif kind == 'equiv':
             t = equiv_at.get(issue_no(ref), '')
-        elif kind in ('prove', 'refute', 'refute_misprint', 'problem', 'problem_misprint'):
+        elif kind in ('main', 'prove', 'refute', 'refute_misprint', 'problem', 'problem_misprint'):
             t = (c.get('result') or {}).get('at', '')
         elif kind in ('second', 'second_misprint'):
             t = when_second(c)

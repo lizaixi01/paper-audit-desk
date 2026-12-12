@@ -10,22 +10,23 @@ export interface ScoreKind {
 }
 
 /**
- * 规则表顺序：先按现在的模型（确认问题 → 证明 → 形式化 → 笔误），
- * 再列历史项——审核、第二版、等价改由审计台 AI 做，证伪等旧分项也不再新增，
- * 但历史明细仍要展示，所以 kind 继续保留。
+ * 规则表顺序：先列统一积分（2026-12-12，按篇给分，全部历史按它重算），
+ * 再列历史项——kind 继续保留，旧明细（如 AI4math 导入的）仍要能展示。
  */
 export const SCORE_KINDS: readonly ScoreKind[] = [
-  { kind: 'problem', label: '找到问题', unit: '篇', base: 25 },
-  { kind: 'prove', label: '证明', unit: '条', base: 8 },
-  { kind: 'formalise', label: '形式化', unit: '篇', base: 5 },
-  { kind: 'problem_misprint', label: '笔误', unit: '篇', base: 3 },
-  { kind: 'refute', label: '证伪', unit: '篇', base: 20 },
-  { kind: 'second', label: '第二版', unit: '篇', base: 10 },
-  { kind: 'review', label: '审核', unit: '份', base: 2 },
-  { kind: 'equiv', label: '等价', unit: '对', base: 2 },
-  { kind: 'correct', label: '纠正错误形式化', unit: '条', base: 5 },
-  { kind: 'refute_misprint', label: '笔误证伪', unit: '篇', base: 2 },
-  { kind: 'second_misprint', label: '笔误第二版', unit: '篇', base: 1 },
+  { kind: 'audit', label: '审完一篇', unit: '篇', base: 20 },
+  { kind: 'main', label: '证出主定理', unit: '篇', base: 30 },
+  { kind: 'problem', label: '找到问题', unit: '篇', base: 30 },
+  { kind: 'problem_misprint', label: '找到笔误', unit: '篇', base: 5 },
+  { kind: 'correct', label: '指出形式化写错', unit: '篇', base: 15 },
+  { kind: 'prove', label: '证明（旧）', unit: '条', base: 8 },
+  { kind: 'formalise', label: '形式化（旧）', unit: '篇', base: 5 },
+  { kind: 'refute', label: '证伪（旧）', unit: '篇', base: 20 },
+  { kind: 'second', label: '第二版（旧）', unit: '篇', base: 10 },
+  { kind: 'review', label: '审核（旧）', unit: '份', base: 2 },
+  { kind: 'equiv', label: '等价（旧）', unit: '对', base: 2 },
+  { kind: 'refute_misprint', label: '笔误证伪（旧）', unit: '篇', base: 2 },
+  { kind: 'second_misprint', label: '笔误第二版（旧）', unit: '篇', base: 1 },
 ]
 
 const KIND_BY_ID = new Map(SCORE_KINDS.map((k) => [k.kind, k]))
@@ -38,17 +39,19 @@ export interface ScoreRule {
 }
 
 export const SCORE_RULES: readonly ScoreRule[] = [
-  { label: '找到问题', points: '25 × 赏金', unit: '篇' },
-  { label: '证明', points: '8', unit: '条' },
-  { label: '形式化', points: '5（按覆盖率）', unit: '篇' },
-  { label: '笔误', points: '3（约十分之一）', unit: '篇' },
-  { label: '纠正错误形式化（被采纳）', points: '5', unit: '条' },
+  { label: '审完一篇论文（全部结论都形式化，三分之二以上证明或证伪）', points: '20 × 倍数', unit: '篇' },
+  { label: '证出论文的主定理', points: '+30 × 倍数', unit: '篇' },
+  { label: '找到论文的问题（Lean 确认）', points: '+30 × 倍数', unit: '篇' },
+  { label: '找到的是笔误', points: '+5 × 倍数', unit: '篇' },
+  { label: '指出别人的形式化写错了（被采纳）', points: '15 × 倍数', unit: '篇' },
 ]
 
-/** 赏金档位：引用数越高，确认问题的基础分乘数越大（同一篇论文的分都乘这个倍数）。 */
-export const BOUNTY_TIERS: readonly { min: number; mult: number }[] = [
-  { min: 100, mult: 3 },
-  { min: 50, mult: 2 },
+/** 倍数的几个参考点（与 bountyOf 一致），用于规则抽屉。 */
+export const FAME_EXAMPLES: readonly { cites: number; mult: number }[] = [
+  { cites: 10, mult: 1.1 },
+  { cites: 100, mult: 3.3 },
+  { cites: 1000, mult: 10.5 },
+  { cites: 3600, mult: 20 },
 ]
 
 /** AI4math 早期内部流水线时期的历史记录：明细留在 lean_credits，只作荣誉记录，不进总分。 */

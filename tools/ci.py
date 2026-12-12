@@ -14,7 +14,7 @@
             两个不同的人都判 fail 的结论记为「交叉一致」，严重程度取两人里较轻的一档，两人都按这一档计分；
             交叉一致只是线索，要经 Lean 核实才在网站上算「确认」（见 AUDIT_STANDARD.md）。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
-  赏金：知名论文上确认的问题分数翻倍，见 BOUNTY（按引用数）。
+  Lean 分的倍数见 fame（√引用数 ÷ 3，1～20）；BOUNTY 只用于旧的线索分（权重 0）。
   推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
 所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
 import ast, json, os, re, subprocess, sys, time, urllib.request
@@ -37,15 +37,17 @@ RECOMMEND_POINTS = 5
 MAX_ADDS_PER_DAY = 100  # 每人每天（UTC）最多推荐几篇：只防脚本失控刷满待审区，正常推荐碰不到
 # Lean 分（L2，见 AUDIT_STANDARD.md 和 docs/LEAN_PROCESS.md）：比线索分严格，按件计。明细在 data/lean_credits.json。
 LEAN_POINTS = dict(
-    # 一篇论文得的所有分都乘赏金（ci.bounty，按引用数）。人只做领取、形式化、提交；审核、第二版、等价是审计台 AI 做的，不计分
-    formalise=5,        # 每人每篇论文一次：自己的形式化里至少一条命题被冻结；按覆盖率给（写了或在 skipped 说明了原因的结论占论文全部结论的比例）
-    prove=8,            # 自己的一条冻结命题被 Lean 证明成立（2026-12-12 从 3 提到 8：审计包要求每条附证明，证明才是审计了论文的证明）
-    problem=25,         # 自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 审计台 AI 盲写的第二版证明等价）
-    problem_misprint=3, # 自动关卡判为笔误（论文本意成立，只是写错了符号、下标、常数）：约十分之一
-    correct=5,          # misformal 报告被采纳（命题作废）
+    # 统一积分（2026-12-12）：按篇给分，每项都乘知名度倍数（ci.fame）；每人每篇论文每项只算一次。
+    # 人只做领取、形式化、提交；审核、第二版、等价是审计台 AI 做的，不计分。全部历史按这套规则重算。
+    audit=20,           # 审完一篇论文：覆盖全部结论（审计台 AI 清点），没证完的（open）不超过三分之一，其余都证明或证伪
+    main=30,            # 证出论文的主定理（审计台 AI 指出哪条是主定理；证明要过第二版等价）
+    problem=30,         # 找到论文的错：自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 审计台 AI 盲写的第二版证明等价）
+    problem_misprint=5, # 同上，但自动关卡判为笔误（论文本意成立，只是写错了符号、下标、常数）
+    correct=15,         # 指出别人的形式化写错了（misformal 被采纳、命题作废）；报自己的命题不加分
 )
+FAME_MAX = 20           # 知名度倍数上限；里程碑论文直接给上限
 # 贡献榜认的分项：现在的规则，加上旧规则的分项（早期记录和以前的明细仍按原样显示）
-LEAN_KINDS = set(LEAN_POINTS) | {'review', 'equiv', 'refute', 'second', 'found', 'refute_misprint', 'second_misprint', 'found_misprint'}
+LEAN_KINDS = set(LEAN_POINTS) | {'formalise', 'prove', 'review', 'equiv', 'refute', 'second', 'found', 'refute_misprint', 'second_misprint', 'found_misprint'}
 STATUSES = {'pass', 'fail', 'untestable'}
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
          'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
@@ -176,6 +178,23 @@ def fails(s):
 def bounty(citations):
     """按引用数给的赏金倍数；没有引用数当 0。"""
     return next((m for least, m in BOUNTY if (citations or 0) >= least), 1)
+
+
+def fame(citations, landmark=False):
+    """知名度倍数：√引用数 ÷ 3，最低 1、最高 FAME_MAX，保留一位小数；里程碑论文直接 FAME_MAX。
+    100 次引用约 ×3.3，1000 次约 ×10.5。没有引用数当 0。"""
+    if landmark:
+        return FAME_MAX
+    try:
+        c = max(0.0, float(citations or 0))
+    except (TypeError, ValueError):
+        c = 0.0
+    return min(FAME_MAX, max(1.0, round(c ** 0.5 / 3, 1)))
+
+
+def landmark(task):
+    """待领池里标为里程碑的论文（spotlight 以「里程碑」开头）。"""
+    return str((task or {}).get('spotlight') or '').startswith('里程碑')
 
 
 def score(s, mult=1):

@@ -5,7 +5,7 @@ import Drawer from './Drawer'
 import CopyButton from './CopyButton'
 import PaperLink from './PaperLink'
 import Tag from './Tag'
-import { bountyOf, fmtInt, num, str } from '../lib/format'
+import { bountyOf, fmtInt, isLandmark, num, str } from '../lib/format'
 import { arxivUrl, claimPrompt } from '../lib/site'
 import { bountyTail, directionName } from '../lib/bounty'
 import type { Claim, Direction, Task } from '../lib/types'
@@ -26,8 +26,9 @@ export default function ClaimDrawer({
   const citations = num(task?.citations)
   const dirName = useMemo(() => directionName(directions, task?.topic), [directions, task?.topic])
   const prompt = useMemo(() => (task ? claimPrompt(id, title, citations, dirName) : ''), [task, id, title, citations, dirName])
-  const bounty = bountyOf(citations)
-  const tail = task ? bountyTail(claims[id], citations) : null
+  const landmark = isLandmark(task?.spotlight)
+  const bounty = bountyOf(citations, landmark)
+  const tail = task ? bountyTail(claims[id], citations, landmark) : null
 
   return (
     <Drawer
@@ -51,11 +52,12 @@ export default function ClaimDrawer({
               <span>
                 引用 <b className="num font-normal text-ink">{fmtInt(citations)}</b>
               </span>
-              {bounty > 1 && (
-                <span>
-                  赏金 <span className="num">×{bounty}</span>
-                </span>
-              )}
+              <span>
+                赏金 <span className="num">×{bounty}</span>：审完约{' '}
+                <b className="num font-normal text-ink">{fmtInt(Math.round(20 * bounty))}</b> 分，证出主定理再加{' '}
+                <span className="num">{fmtInt(Math.round(30 * bounty))}</span>，找到错再加{' '}
+                <span className="num">{fmtInt(Math.round(30 * bounty))}</span>
+              </span>
               {dirName && <span>{dirName}</span>}
               {tail && <Tag tag={tail} />}
             </div>

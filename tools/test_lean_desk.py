@@ -132,17 +132,17 @@ class Flow(FlowBase):
         self.assertEqual([(x['paper'], x.get('source'), x.get('ref'), x.get('issue')) for x in f],
                          [('2501.00001', 'desk', 'A10.claim_2', 15), ('2401.00009', 'ai4math', None, None)])
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        # 一个人走完：形式化 5 + 确认问题 25；审核、第二版、等价是审计台 AI 做的，不计分
-        self.assertEqual(got, [('alice', 'formalise', 5), ('alice', 'problem', 25)])
+        # 找到错 30；审核、第二版、等价是审计台 AI 做的，不计分（另一条没证，不算审完）
+        self.assertEqual(got, [('alice', 'problem', 30)])
         board = {b['user']: b for b in ci.load('leaderboard.json', [])}
         self.assertEqual(board['alice']['lean_points'], 30)
-        # 赏金：这篇论文的所有分都乘倍数
-        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3))
-        self.assertEqual(got, [('alice', 'formalise', 15), ('alice', 'problem', 75)])
-        # 判为笔误：约十分之一
+        # 知名度倍数：这篇论文的所有分都乘，可以是小数，结果四舍五入
+        got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state(), lambda p: 3.3))
+        self.assertEqual(got, [('alice', 'problem', 99)])
+        # 判为笔误：5
         self.act('refute A10.claim_2', '', 'alice', 15, cmd='maintain', comment='/misprint')
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state()))
-        self.assertIn(('alice', 'problem_misprint', 3), got)
+        self.assertIn(('alice', 'problem_misprint', 5), got)
 
     def test_ok_review_needs_own_readback_and_as_printed(self):
         form = FORM.replace('"original": "Every n > 1 has a prime factor."}',
@@ -172,14 +172,23 @@ class Flow(FlowBase):
                                reports=[], result=dict(user='p', issue=8))})
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
         # r 的审核放过了后来作废的命题，整份不得分；q 是第二份 ok，没有起作用，也不计分
-        self.assertEqual(got, [('a', 'formalise', 5), ('m', 'correct', 5), ('p', 'prove', 8)])
+        # 作废的那条不算；剩下一条已证明：a 审完一篇（全覆盖、没有 open），m 的报告被采纳得更正分
+        self.assertEqual(got, [('a', 'audit', 20), ('m', 'correct', 15)])
+        s['claims']['A1.claim_1']['reports'][0]['user'] = 'a'                           # 报自己的命题：不加分
+        self.assertNotIn('correct', [r['kind'] for r in lean_desk.credits(s)])
 
     def test_uncounted_coverage_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='frozen', equiv=[], reviews=[], reports=[])})
-        self.assertEqual(lean_desk.credits(s), [])          # 审计台 AI 还没清点这篇有几条结论：先不给形式化分
+        s['claims']['A1.claim_1'].update(status='proved', result=dict(kind='prove', user='a', issue=1))
+        self.assertEqual(lean_desk.credits(s), [])          # 审计台 AI 还没清点这篇有几条结论：不算审完
         s['forms']['A1']['coverage'] = dict(results=['Theorem 1', 'Lemma 2'], missing=['Lemma 2'])
-        self.assertEqual([(r['kind'], r['points']) for r in lean_desk.credits(s)], [('formalise', 2)])   # 补清点后按覆盖率
+        self.assertEqual(lean_desk.credits(s), [])          # 缺一条：不算审完
+        s['forms']['A1']['coverage'] = dict(results=['Theorem 1'], missing=[], main='Theorem 1')
+        s['claims']['A1.claim_1']['label'] = 'Theorem 1'
+        got = sorted((r['kind'], r['points']) for r in lean_desk.credits(s))
+        self.assertEqual(got, [('audit', 20), ('main', 30)])   # 全覆盖、证完、证的是主定理
+        self.assertEqual(sorted(r['points'] for r in lean_desk.credits(s, lambda p: 10)), [200, 300])
 
     def all_skip(self, user, number, paper='2501.00001'):
         body = '```json\n' + json.dumps({'version': 'v1', 'claims': [], 'skipped': [

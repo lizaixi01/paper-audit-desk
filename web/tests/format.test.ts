@@ -26,11 +26,14 @@ describe('term', () => {
 })
 
 describe('bountyOf', () => {
-  it('follows the ×3 / ×2 / ×1 rules', () => {
-    expect(bountyOf(100)).toBe(3)
-    expect(bountyOf('99')).toBe(2)
-    expect(bountyOf(49)).toBe(1)
+  it('is √citations ÷ 3 between 1 and 20, like tools/ci.py fame', () => {
+    expect(bountyOf(100)).toBe(3.3)
+    expect(bountyOf('1000')).toBe(10.5)
+    expect(bountyOf(50)).toBe(2.4)
+    expect(bountyOf(9)).toBe(1)
     expect(bountyOf(null)).toBe(1)
+    expect(bountyOf(1e6)).toBe(20)
+    expect(bountyOf(3, true)).toBe(20)
   })
 })
 
