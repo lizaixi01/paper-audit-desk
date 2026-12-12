@@ -16285,6 +16285,36 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 2.1",
+     "Theorem 2.2",
+     "Theorem 2.3",
+     "Theorem 2.4"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-12T09:17:13Z"
+   }
+  },
+  "A2531": {
+   "id": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "issue": 2531,
+   "at": "2026-12-12T09:29:21Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
    "package": true
   }
  },
@@ -48621,11 +48651,33 @@
    "label": "Theorem 2.1, including (23)",
    "original": "For n≥0, b*_{n,λ}(x)=b_{n,λ}^(1)(x)+b_{n,λ}^(1)(x−1). Moreover, Σ_{m=0}ⁿ b_{m,λ}^(r)(x) S₂(n,m)=Σ_{m=0}ⁿ C(n,m) B*_{n−m}(2x/λ−r) λ^(n−m) S₂(m+r,r)/C(m+r,r) 2^(m+r−n), where r is a positive integer.",
    "plain": "对非零实 λ、任意实 x 及 n≥0，断言 (25) 导出的和式，以及所有 r≥1 的 (23)。后者为 (21) 及 (22) 比较同阶系数再除以 2ⁿ。B* 按第 1 页 (1) 的一次幂，常数为 1/2，故 n=0,r=1 并无矛盾，r=2 才给出 1=2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2527,
+     "verdict": "ok",
+     "note": "Theorem 2.1 prints “b_{n,λ}^*(x)=b_{n,λ}^{(1)}(x)+b_{n,λ}^{(1)}(x-1)” and then the displayed convolution identity with 2^{m+r-n} and r positive. The Lean definitions represent these objects by starB, littleB, bigStar and conn, with conn(exp−1) giving the Stirling numbers S_2. The proposition is false—the file proves its negation—but this faithfully preserves the printed assertion, including its apparent discrepancy with the preceding derivation, rather than correcting it.",
+     "readback": "For every nonzero real a, every real x and every natural n, the coefficient identity b_{n,a}^*(x)=b_{n,a}^{(1)}(x)+b_{n,a}^{(1)}(x-1) holds; moreover, for every positive natural r, the convolution of b_{m,a}^{(r)}(x) with S_2(n,m) equals the printed sum involving B_{n-m}^*(2x/a-r), a^{n-m}, S_2(m+r,r), and 2^{m+r-n}.",
+     "at": "2026-12-12T09:17:13Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2527,
+    "at": "2026-12-12T09:17:13Z",
+    "module": "Audit.A2527",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -48639,7 +48691,9 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:17:13Z",
+   "severity": "实质性"
   },
   "A2527.claim_2": {
    "id": "A2527.claim_2",
@@ -48649,12 +48703,22 @@
    "label": "Theorem 2.2",
    "original": "For n≥0, Σ_{l=0}ⁿ b*_{l,λ}^(k)(x) S_{2,λ}(n,l)=Σ_{l=0}ⁿ C(n,l)2^(l+k)/C(l+k,k) S_{2,λ/2}(l+k,k)(x−k)_{n−l,λ}. In particular, 2^(n+k) S_{2,λ/2}(n+k,k)=C(n+k,k)Σ_{l=0}ⁿ b*_{l,λ}^(k)(k) S_{2,λ}(n,l).",
    "plain": "对每个非零实 λ、自然数 k,n 和实 x，给出 b* 的退化 Stirling 变换，右侧用 λ/2 和步长 λ 的下降阶乘。第二个合取项原样给出 x=k 时的特殊结论。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2527,
+     "verdict": "ok",
+     "note": "The paper states: “∑_{l=0}^n b_{l,λ}^{*(k)}(x)S_{2,λ}(n,l)=∑_{l=0}^n … S_{2,λ/2}(l+k,k)(x-k)_{n-l,λ},” followed by the specialization beginning “2^{n+k}S_{2,λ/2}(n+k,k)=…”. In the Lean proposition, conn(deltaE a) n l is S_{2,a}(n,l), conn(deltaE(a/2)) n k is S_{2,a/2}(n,k), and eg(degE a(x-k)) is the degenerate factorial (x-k)_{n-l,a}, so both conjuncts match.",
+     "readback": "For every nonzero real a, all natural k and n, and every real x, the higher-order type 2 coefficients b_{l,a}^{*(k)}(x) convolved with S_{2,a}(n,l) equal the sum with 2^{l+k}, S_{2,a/2}(l+k,k), and (x-k)_{n-l,a}; additionally, the specialization at x=k gives the stated identity for 2^{n+k}S_{2,a/2}(n+k,k).",
+     "at": "2026-12-12T09:17:13Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "已用有理数递归复算有限系数。仍需在形式幂级数中证明 e_{λ/2}(2t)=e_λ(t)^2 的参数变换，再将 t^k 移位和二项式分母对应，一般情形尚未证明。"
+   "open": "已用有理数递归复算有限系数。仍需在形式幂级数中证明 e_{λ/2}(2t)=e_λ(t)^2 的参数变换，再将 t^k 移位和二项式分母对应，一般情形尚未证明。",
+   "frozen_at": "2026-12-12T09:17:13Z"
   },
   "A2527.claim_3": {
    "id": "A2527.claim_3",
@@ -48664,11 +48728,33 @@
    "label": "Theorem 2.3 [PDF p. 6, TeX thm3, β*_{l,λ}^(−k)(x)]",
    "original": "For n≥0 and k∈ℕ, b*_{n,λ}^(k)(x)=Σ_{l=0}ⁿ β*_{l,λ}^(−k)(x) S_{1,λ}(n,l).",
    "plain": "第 6 页定理 2.3 对每个非零实 λ、自然数 k,n 及实 x，b* 的 k 阶系数等于负 k 阶 β*(x) 的系数与第一类退化 Stirling 数的卷积。TeX thm3 明列 (x)。式 (34) 末行未列 (x)，将它读作 β*(0) 的不同结果另有独立核验。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2527,
+     "verdict": "ok",
+     "note": "Theorem 2.3 reads: “For n ≥ 0 and k ∈ ℕ, we have b_{n,λ}^{*(k)}(x)=∑_{l=0}^n β_{l,λ}^{*(-k)}(x)S_{1,λ}(n,l).” The definition negativeOrderBetaPolynomial is the generating series for β_{l,λ}^{*(-k)}(x), and conn(logD a) n l is S_{1,λ}(n,l), so the Lean statement matches the printed theorem and its β*_{l,λ}^{(−k)}(x) notation.",
+     "readback": "For every nonzero real a, all natural k and n, and every real x, the coefficient b_{n,a}^{*(k)}(x) is the sum over l from 0 to n of β_{l,a}^{*(-k)}(x) times S_{1,a}(n,l).",
+     "at": "2026-12-12T09:17:13Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2527,
+    "at": "2026-12-12T09:17:13Z",
+    "module": "Audit.A2527",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48682,7 +48768,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:17:13Z"
   },
   "A2527.claim_4": {
    "id": "A2527.claim_4",
@@ -48692,11 +48779,33 @@
    "label": "Theorem 2.4",
    "original": "For n,k≥0, Σ_{m=k}ⁿ Σ_{l=k}ᵐ T_λ(l,k) S_{1,λ}(m,l) C(n,m) (k/2)_{n−m}=Σ_{m=k}ⁿ S_{1,λ}(m,k) b_{n−m,λ}^(k) C(n,m).",
    "plain": "对非零实 λ 及任意非负整数 n,k，逐项比较以 T_λ 和 S₁,λ 构成的二重和与含 b^(k) 的单和。k/2 的下降阶乘按步长 1 的二项级数定义。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2527,
+     "verdict": "ok",
+     "note": "Theorem 2.4 prints the identity “∑_{m=k}^n∑_{l=k}^m T_λ(l,k)S_{1,λ}(m,l)binom(n,m)(k/2)_{n-m}=∑_{m=k}^n S_{1,λ}(m,k)b_{n-m,λ}^{(k)}binom(n,m)” for n,k ≥ 0. The Lean Icc sums implement the same ranges, conn(midE a) gives T_a, conn(logD a) gives S_{1,a}, and littleB a 0 k gives the higher-order second-kind Bernoulli series.",
+     "readback": "For every nonzero real a and all natural n and k, the double sum over k ≤ m ≤ n and k ≤ l ≤ m of T_a(l,k)S_{1,a}(m,l) times the binomial coefficient and degenerate factorial (k/2)_{n-m,a} equals the single sum of S_{1,a}(m,k)b_{n-m,a}^{(k)} times the same binomial coefficient.",
+     "at": "2026-12-12T09:17:13Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2527,
+    "at": "2026-12-12T09:17:13Z",
+    "module": "Audit.A2527",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -48710,7 +48819,8 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   }
+   },
+   "frozen_at": "2026-12-12T09:17:13Z"
   },
   "A2527.claim_5": {
    "id": "A2527.claim_5",
@@ -48720,6 +48830,100 @@
    "label": "Equation (27), PDF p. 4, convolution [TeX eq25], with generating series (29), PDF p. 5 [TeX eq27]",
    "original": "b*_{n,λ}(x)=Σ_{l=0}ⁿ C(n,l) b*_{l,λ} (x)_{n−l}, (n≥0), where (x)₀=1, (x)ₙ=x(x−1)⋯(x−n+1), b*_{l,λ}=b*_{l,λ}(0). PDF p. 5 (29), TeX eq27: Let α=k∈ℕ. Σ_{n≥0} b*_{n,λ}^(k)(x) tⁿ/n!=(((1+t)−(1+t)⁻¹)/log_λ(1+t))^k (1+t)^x.",
    "plain": "对非零实 λ 和任意实 x，同时写出页 4 印出的 (27) 即源码 eq25 的全部 n 卷积，以及页 5 印出的 (29) 即源码 eq27 中任意自然数 k 的整条指数生成函数。两者按同一 (24)、(28) 系数定义。",
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 2527,
+     "verdict": "ok",
+     "note": "Equation (27) prints “b_{n,λ}^*(x)=∑_{l=0}^n binom(n,l)b_{l,λ}^*(x)_{n-l},” where the derivation uses b_{l,λ}^*=b_{l,λ}^*(0), and generating series (29) prints the corresponding higher-order generating function. The first Lean conjunct uses starB a 0 1 for b_{l,λ}^*(0) and eg(binP x) for the falling factorial, while the second conjunct states coefficientwise exactly the printed generating series.",
+     "readback": "For every nonzero real a and real x, each coefficient b_{n,a}^*(x) satisfies the convolution formula with b_{l,a}^*(0) and the ordinary falling factorial (x)_{n-l}; for every natural k, the power series whose coefficients are b_{n,a}^{*(k)}(x) is exactly ((1+X)-(1+X)^{-1})^k divided by log_a(1+X)^k and multiplied by (1+X)^x.",
+     "at": "2026-12-12T09:17:13Z"
+    }
+   ],
+   "equiv": [],
+   "reports": [],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2527,
+    "at": "2026-12-12T09:17:13Z",
+    "module": "Audit.A2527",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2527,
+    "at": "2026-12-12T09:11:43Z",
+    "module": "Audit.A2527",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "frozen_at": "2026-12-12T09:17:13Z"
+  },
+  "A2531.claim_1": {
+   "id": "A2531.claim_1",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.7",
+   "original": "For n≥0, λⁿ/(n+1)^k=1/(n+1) Σ_{m=1}^n m D̂_{m−1,λ}^(k) S₂(n+1,m)=1/(n+1) Σ_{m=0}^{n−1}(m+1) D̂_{m,λ}^(k) S₂(n+1,m+1).",
+   "plain": "原 A2347.claim_1 保留定理 2.7 的量词和两处上界，改按 (2.15) 定义多重 Daehee 数。对全部 λ、整数 k、非负 n 比较原文三式。第一和从 1 到 n，第二和从 0 到 n−1，n=0 时两和均空。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_2": {
+   "id": "A2531.claim_2",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.1",
+   "original": "For n≥0, D_{n,λ}=1/(n+1) Σ_{m=1}^{n+1} λ^(m−1) S₁(n+1,m).",
+   "plain": "对任意实 λ、非负 n，Dₙ,λ 是带符号第一类 Stirling 数与 λ 幂的加权和，m=j+1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "已对 n=0 至 24 用符号 λ 逐项核验。还需把二项级数的系数与普通第一类 Stirling 数按全阶次对应，不能用这些实例代替一般证明。"
+  },
+  "A2531.claim_3": {
+   "id": "A2531.claim_3",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.2, PDF p. 5 [TeX Theorem 2], β from D with S₂,λ",
+   "original": "For n≥0, β_{n,λ}(x)=Σ_{m=0}^n D_{m,λ}(x) S_{2,λ}(n,m).",
+   "plain": "定理 2.2 在第 5 页，TeX 标签 Theorem 2。对实 λ,x 和非负整数 n，左边 β 是退化 Bernoulli，右边是退化 Daehee 的各阶系数乘第二类退化 Stirling 数 S₂,λ 求和。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
@@ -48728,10 +48932,262 @@
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
-    "issue": 2527,
-    "at": "2026-12-12T09:11:43Z",
-    "module": "Audit.A2527",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_4": {
+   "id": "A2531.claim_4",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.3, PDF p. 6 [TeX Theorem 3], D from β with S₁,λ",
+   "original": "For n≥0, D_{n,λ}(x)=Σ_{m=0}^n β_{m,λ}(x) S_{1,λ}(n,m).",
+   "plain": "定理 2.3 在第 6 页，TeX 标签 Theorem 3。对实 λ,x 和非负整数 n，左边 D 是退化 Daehee，右边是退化 Bernoulli 的系数乘带符号第一类退化 Stirling 数 S₁,λ 求和。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_5": {
+   "id": "A2531.claim_5",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.4",
+   "original": "For n≥0, D_{n,λ}(x)=1/(n+1) Σ_{m=0}^n (m+1)(x)_{m,λ} S_{1,λ}(n+1,m+1).",
+   "plain": "对所有实 λ,x 和 n≥0，用 (1.11) 的退化下降阶乘和第一类退化 Stirling 数给出 Dₙ,λ(x)，指标同时右移一位。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
     "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_6": {
+   "id": "A2531.claim_6",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.5",
+   "original": "For n≥0, D̂_{n,λ}^(k)=1/(n+1) Σ_{m=1}^{n+1} λ^(m−1)/m^(k−1) S₁(n+1,m).",
+   "plain": "对所有实 λ、整数 k 和 n≥0，证明 (2.15) 的多重 Daehee 数等于带符号第一类 Stirling 和，令 m=j+1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_7": {
+   "id": "A2531.claim_7",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.6",
+   "original": "For n≥0, Σ_{m=0}^n D̂_{m,λ}^(k)S₂(n,m)=Σ_{l=0}^n C(n,l) λ^(n−l) B_l/(n−l+1)^k.",
+   "plain": "对任意 λ、整数 k、n≥0，证明多重 Daehee 数的第二类 Stirling 变换等于含普通 Bernoulli 数的卷积。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_8": {
+   "id": "A2531.claim_8",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.1",
+   "original": "For n≥0, D_{n,λ}^(r)=1/C(n+r,n) S_{1,λ}(n+r,r), (r∈ℕ).",
+   "plain": "任意实 λ、非负 n 和自然数 r，r 阶 Daehee 数等于 S₁,λ(n+r,r) 除以 C(n+r,n)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_9": {
+   "id": "A2531.claim_9",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.2",
+   "original": "For n≥0, β_{n,λ}^(r)(x)=Σ_{k=0}^n D_{k,λ}^(r)(x) S_{2,λ}(n,k).",
+   "plain": "对任意实 λ,x，非负 n 和自然数阶 r，退化 Bernoulli 多项式由 Daehee 多项式与退化第二类 Stirling 数变换给出。按 (1.9)、(3.1) 提取指数生成系数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_10": {
+   "id": "A2531.claim_10",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.3",
+   "original": "For n≥0, D_{n,λ}^(r)(x)=Σ_{k=0}^n β_{k,λ}^(r)(x) S_{1,λ}(n,k).",
+   "plain": "对任意实 λ,x，非负 n 和自然数阶 r，Daehee 多项式由退化 Bernoulli 多项式与退化第一类 Stirling 数变换给出。按 (1.9)、(3.1) 提取指数生成系数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_11": {
+   "id": "A2531.claim_11",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Equation (3.8)",
+   "original": "D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=n} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}, (n≥0).",
+   "plain": "对所有 λ,n,r 证明 r 阶数为 r 份一阶数的有序多项式卷积，所有非负下标之和按此处印刷为 n。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A2531.claim_12": {
+   "id": "A2531.claim_12",
+   "form": "A2531",
+   "paper": "2004.08743",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.4 [PDF p. 13, TeX Theorem 11, free m in first sum, digit 1ᵣ in last denominator]",
+   "original": "For n≥0, D_{n,λ}^(r)=Σ_{l₁+⋯+lᵣ=m} C(n;l₁,…,lᵣ) D_{l₁,λ}⋯D_{lᵣ,λ}=Σ_{m=0}^n λ^m Σ_{l₁+⋯+lᵣ=m} C(m;l₁,…,lᵣ) S₁(n+r,m+r)/((l₁+1)⋯(1ᵣ+1)) C(m+r,r)/C(n+r,r).",
+   "plain": "实 λ，n 和 r 非负。定理 3.4 首行 m 未绑定，以自由变量的全称闭包记录。逐一枚举总和为 m 的 r 元组，保留上标 n。第二行另对 m=0 到 n 求和，上标 m，分母仅末因子按印出的数字 1ᵣ 读作 1+1。λ=1,n=m=0,r=2 时首尾为 1 与 1/2，无论中间项取什么值都不等。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 2531,
+    "at": "2026-12-12T09:29:21Z",
+    "module": "Audit.A2531",
+    "name": "refute_claim_12",
     "agent": {
      "model": "unknown",
      "harness": "unknown",
