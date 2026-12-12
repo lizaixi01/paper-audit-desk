@@ -2664,11 +2664,12 @@ function buildExpected() {
     early: earlyPoints[i],
   }));
 
-  // 用户页的人：activity 里出现过的人 ∪ 贡献榜上的人，按总分降序（与 lib/activity.peopleOf 同口径）。
+  // 用户页的人：activity 里出现过的人 ∪ 贡献榜上的人 ∪ 正在领论文的人，按总分降序（与 lib/activity.peopleOf 同口径）。
   const acts = activity.users || {};
   const peopleMap = new Map();
   Object.keys(acts).forEach(u => peopleMap.set(term(u), u));
   leaderboard.forEach(b => { const key = term(b.user); if (key && !peopleMap.has(key)) peopleMap.set(key, String(b.user)); });
+  Object.values(claims).forEach(c => { if (!c || c.status !== 'claimed' || !c.user) return; const key = term(c.user); if (key && !peopleMap.has(key)) peopleMap.set(key, String(c.user)); });
   const peopleList = [];
   for (const user of peopleMap.values()) {
     let total = 0;

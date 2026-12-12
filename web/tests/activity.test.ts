@@ -169,8 +169,20 @@ describe('peopleOf', () => {
     expect(people.map((p) => p.user)).toEqual(['amy', 'zed'])
   })
 
+  it('正在领论文、还没得分的人也在列表里（与首页「参与者」同口径）', () => {
+    const claims = {
+      '1302.0569': { user: 'newbie', status: 'claimed' },
+      '1501.00001': { user: 'BOB', status: 'claimed' },
+      '1501.00002': { user: 'gone', status: 'expired' },
+    }
+    const people = peopleOf(activity, [{ user: 'bob', points: 15 }], claims)
+    expect(people.map((p) => p.user)).toEqual(['Alice', 'bob', 'newbie'])
+    expect(people[2]).toMatchObject({ total: 0, daysScored: 0 })
+  })
+
   it('数据缺失时返回空列表', () => {
     expect(peopleOf(null, null)).toEqual([])
+    expect(peopleOf(null, null, null)).toEqual([])
     expect(peopleOf({}, [])).toEqual([])
     expect(peopleOf({ users: { bob: { '2026-12-11': 0 } } }, [])[0].daysScored).toBe(0)
   })
