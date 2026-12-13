@@ -51279,6 +51279,246 @@
     "effort": "xhigh"
    },
    "package": true
+  },
+  "A3254": {
+   "id": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "issue": 3254,
+   "at": "2026-12-13T12:50:53Z",
+   "version": "v4",
+   "skipped": [
+    {
+     "label": "Theorem 2",
+     "why": "引用的已有文献结论（Jones 2012），本文直接引用而未给出证明，不计入本文自身新结论。"
+    },
+    {
+     "label": "Theorem 6",
+     "why": "引用的外部文献结论（Rudnev 2018 三维点面关联定理），本文直接引用作为黑盒，不计入本文自身新结论；其从零证明需 Mathlib v4.36.0 缺失的 P^3 代数曲面次数、直纹面与 Bezout 定理。"
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
+  },
+  "A3246": {
+   "id": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "issue": 3246,
+   "at": "2026-12-13T12:51:29Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 22",
+     "why": "Theorem 22 (thm-quadra) 的陈述在 $i=0$ 处存在未定义项：原文对 $0\\le i\\le N_1-1$ 定义 $i_2:=v_l(i)$（即 $l^{i_2}\\parallel i$）与 $i_1:=i/l^{i_2}\\in(\\mathbb{Z}/l^{\\lambda-i_2}\\mathbb{Z})^*$，对 $i=0$ 并无满足 $l^{i_2}\\parallel 0$ 的有限整数且未说明 $i_2=\\lambda$ 的特殊约定，强行用 Lean 的 `padicValNat l 0 = 0` 会引入默认值陷阱；此外其公式直接引用了 Lemma 4 中存在印刷错误（$G(\\psi^{\\lambda-t})$ 指数笔误且 $A_t^{(s,\\lambda)},B_t^{(s,\\lambda)}$ 实际为半整数而非原文所称的整数）的记号，且 Mathlib v4.36.0 尚缺 Yang-Xia [Y-X10] 指标 2 高斯和的完整理论，故不予强行改写。"
+    },
+    {
+     "label": "Example 14",
+     "why": "印刷版在同一例中先设 $q=5, m=4, N=4(q-1)=16$，紧接着却写作“the set $\\mathcal{C}(r,q-1)$ in (\\ref{eqn-irrecode}) is a $[39,4,28]$ code”：两处记号冲突（$N=16$ 对应码长 $624/16=39$，而 $\\mathcal{C}(r,q-1)=\\mathcal{C}(625,4)$ 对应码长 $624/4=156$）。无论改为 $\\mathcal{C}(r,16)$ 还是按 $\\mathcal{C}(r,4)$ 与码长 $39$ 组合，均无法在不修补印刷笔误或制造自相矛盾读法的前提下无歧义形式化，故予跳过。"
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
+  },
+  "A3253": {
+   "id": "A3253",
+   "paper": "1005.1392",
+   "user": "lizaixi01",
+   "issue": 3253,
+   "at": "2026-12-13T12:52:14Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 1.1",
+     "why": "Boros-Furedi 定理（$\\ge (2/9-o(1))\\binom{n}{3}$ 个闭三角形共点）：论文第 2 节证明依赖未在 Mathlib 中形式化的集值 Brouwer 不动点定理（Lemma 2.3）与基本群 $\\pi_1(S^1)=\\mathbb{Z}$ 理论。"
+    },
+    {
+     "label": "Theorem 1.2",
+     "why": "Pach 选择定理（引用外部文献 [Pa]，正文无证明）：涉及高维彩色 Tverberg/Pach 几何选择常量 $c'_d$，Mathlib 尚无高维组合几何选择定理库。"
+    },
+    {
+     "label": "Theorem 1.3",
+     "why": "2 维有界度 $2/9-\\varepsilon$ 重叠 $3$-一致超图主定理：证明依赖外部 Ceder 六分线引理（Lemma 3.2）及负相关随机变量 Chernoff 界（Lemma 3.1）或无限族无四圈 Ramanujan 图存在性，均超出 Mathlib 现有库。"
+    },
+    {
+     "label": "Theorem 1.4",
+     "why": "高维有界度高重叠 $(d+1)$-一致超图主定理：证明依赖未证的 Pach 定理（Theorem 1.2）以及 Lemma 3.1 或高维 Ramanujan 扩张图族存在性。"
+    },
+    {
+     "label": "Theorem 1.5",
+     "why": "基于 $PGL_r(\\mathbb{F}_{p^m})$ 凯莱团超图的显式高重叠构造：依赖 [LSV05-exp] 的 Ramanujan 复形构造、$PGL_r(F)$ 的 Bruhat-Tits 建筑及 Hee Oh 定量 Kazhdan 性质 (T)，Mathlib 无相应建筑与表示论库。"
+    },
+    {
+     "label": "Theorem 1.6",
+     "why": "有界度超图重叠数上界 $c(H) \\le c(d)+\\varepsilon$：由 Theorem 9.1 推出，需超图随机双射 Doob 鞅 Azuma 不等式（Lemma 9.2）及极值重叠数极限 $c(d)$ 理论。"
+    },
+    {
+     "label": "Theorem 1.7",
+     "why": "有界度正则超图达到 $c(H) \\ge c(d)-\\varepsilon$：第 8 节证明依赖 Corollary 1.9（进而依赖火腿三明治定理）以及正文中未加证明的随机 $r$-正则 $(d+1)$-一致超图均匀分布性结论（第 930 行）。"
+    },
+    {
+     "label": "Theorem 1.8",
+     "why": "关于 $\\mathbb{R}^d$ 有限 Borel 测度的几何齐次划分定理：证明依赖无穷超图 Szemeredi 正则定理（Theorem 6.1，需 Sierpinski 非原子测度定理）与火腿三明治定理（Lemma 7.3，需 Borsuk-Ulam 定理），Mathlib 均缺失。"
+    },
+    {
+     "label": "Corollary 1.9",
+     "why": "Theorem 1.8 的离散等分推论：正文未单独给证明，依赖 Theorem 1.8 及其背后的非原子测度正则引理与 Borsuk-Ulam 拓扑工具。"
+    },
+    {
+     "label": "Proposition 2.1",
+     "why": "平面点集无暴露射线中心存在性命题：证明通过反证法依赖 Claim 2.2 与集值 Brouwer 不动点引理 Lemma 2.3（使用圆周基本群 $\\pi_1(S^1)=\\mathbb{Z}$），Mathlib 缺失相应代数拓扑库。"
+    },
+    {
+     "label": "Claim 2.2",
+     "why": "第 2 节反证法内部关于子集 $I \\subseteq D \\times S^1$ 的局部性质声明（依赖反证假设“每点均有暴露射线”及平面射线角区域几何构造），非独立全局命题且属拓扑证明中间步骤。"
+    },
+    {
+     "label": "Lemma 2.3",
+     "why": "圆盘 $D \\times S^1$ 上的集值 Brouwer 不动点引理：证明依赖纤维化空间与基本群同构 $\\pi_1(S^1)=\\mathbb{Z}$、$\\pi_1(J)=0$ 及同伦不变性，Mathlib 尚无圆周基本群与 Brouwer 不动点定理。"
+    },
+    {
+     "label": "Lemma 3.1",
+     "why": "随机等划分存在性引理：依赖负相关随机变量的 Chernoff 集中不等式（Mathlib 尚无负相关性与随机划分集中不等式库），且按第 210 行约定略去了 $b=\\delta^{-3}, r, t$ 的取整符号。"
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "Ceder 三线共点六等分引理（外部引用 [Ce]，正文无证明）：需要平面射影/拓扑三线共点连续划分定理，Mathlib 尚无该平面组合几何定理。"
+    },
+    {
+     "label": "Proposition 5.1",
+     "why": "关于非阿基米德局部域 $F$ 上 $PGL_r(F)$ 建筑有限商 $X=\\Gamma\\backslash G/K$ 面集 $X_I$ 的比例下界：Mathlib 缺失局部域 Bruhat-Tits 建筑、面型分解 $X_I$ 与 Hecke 算子谱理论。"
+    },
+    {
+     "label": "Lemma 5.2",
+     "why": "建筑商 $X_I$ 上平均算子 $T: \\ell^2(X_{\\{i\\}}) \\to \\ell^2(X_{I'})$ 的一步混合引理：依赖 Hee Oh 的定量 Kazhdan 性质 (T)（[hee-oh] Theorem 1.1）、$PGL_r(F)$ 酉表示论及有限域 Grassmann 计数，Mathlib 均无。"
+    },
+    {
+     "label": "Corollary 5.3",
+     "why": "建筑商 $|I|$-一致超图 $\\mathcal{X}_I$ 的重叠数正下界推论：依赖 Proposition 5.1 以及外部文献 [Pa] 的彩色 Pach 定理强化版。"
+    },
+    {
+     "label": "Lemma 5.4",
+     "why": "任意非阿基米德局部域上 $G_0 \\subset PGL_r(F)$ 中满足条件 (C) 的余紧格存在性引理：依赖 Borel-Harder 算术子群存在定理、函数域除环与数域酉群理论，Mathlib 均缺失。"
+    },
+    {
+     "label": "Theorem 6.1",
+     "why": "带非原子测度的无穷 $h$-一致超图 Szemeredi 正则定理：依赖 Sierpinski 非原子测度介值定理（Mathlib 的 MeasureTheory.NoAtoms 尚无该定理）及 Lemma 6.2–Corollary 6.6。"
+    },
+    {
+     "label": "Lemma 6.2",
+     "why": "非原子测度超图 $h$-等分稠密子超图引理：证明依赖 Sierpinski 非原子测度等分定理（Mathlib 尚无）及对 $t$ 份均分随机分组的概率期望论证。"
+    },
+    {
+     "label": "Lemma 6.4",
+     "why": "稠密非原子测度超图存在 $(\\gamma,\\delta)$-超正则 $h$-元组引理：依赖 Lemma 6.2（Sierpinski 定理）以及印刷版参数反写的 Lemma 6.3 的迭代密度递增。"
+    },
+    {
+     "label": "Lemma 6.5",
+     "why": "$(c,\\mu)$-结构超图可被至多 $L$ 个齐次 $h$-元组覆盖至密度 $1-\\varepsilon$：依赖 Lemma 6.4 的迭代删边构造，且涉及非原子测度乘积空间上的超图密度体系。"
+    },
+    {
+     "label": "Corollary 6.6",
+     "why": "由 Lemma 6.5 推出的公共加细划分（至多 $M=(h+1)^L$ 块）齐次密度下界推论，直接依赖未证 Lemma 6.5。"
+    },
+    {
+     "label": "Proposition 7.1",
+     "why": "$\\mathbb{R}^2$ 上有限 Borel 测度极角等分命题：印刷版存在未绑定变量笔误（$q \\in \\mathbb{R}^d$ 误代 $\\mathbb{R}^2$），且证明需非原子平面测度的极角连续等分构造。"
+    },
+    {
+     "label": "Lemma 7.2",
+     "why": "由 Radon 定理刻画点 $q$ 属于单纯形 $\\mathrm{conv}(V)$ 的超平面分离充要条件：正文“分离”未区分严格/弱分离且未显式写明一般位置条件（弱分离在退化边界外共线点如 $q=(2,0)$ 失效，严格分离在单纯形顶点处失效），存在定义与全局约定歧义。"
+    },
+    {
+     "label": "Lemma 7.3",
+     "why": "过定点 $q$ 的 $d-1$ 测度火腿三明治定理（引用 [Ma]，正文无证明）：需要 Borsuk-Ulam 对径映射定理，Mathlib 尚无 Borsuk-Ulam 定理。"
+    },
+    {
+     "label": "Lemma 7.4",
+     "why": "$\\mathbb{R}^d$ 上有限 Borel 测度构造齐次子集 $Y_i \\subseteq S_i$ 的引理：证明依赖对所有 $2^{d+1}-2$ 个非空真子集迭代应用未证的火腿三明治定理 Lemma 7.3 及 Lemma 7.2。"
+    },
+    {
+     "label": "Theorem 9.1",
+     "why": "寻找双射 $f: V(H) \\to P$ 使单纯形最大重叠率 $\\le c+\\varepsilon$ 的定理：证明依赖随机双射 Azuma 鞅不等式 Lemma 9.2（Mathlib 尚无超图双射暴露鞅集中工具）以及对一般位置点集超平面排布的联合界。"
+    },
+    {
+     "label": "Lemma 9.2",
+     "why": "随机双射下超边重合数 $m_f$ 集中不等式：依赖 Doob 暴露鞅与 Azuma-Hoeffding 不等式（Mathlib 尚无超图双射暴露鞅集中工具，且印刷版未排除 $\\Delta=0$ 的除零情形）。"
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
+  },
+  "A3252": {
+   "id": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "issue": 3252,
+   "at": "2026-12-13T12:52:50Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Lemma 8",
+     "why": "印刷版末尾写作“In addition, $|\\delta_3|=m$”，遗漏了分圆陪集符号 $C$（对比 Lemma 1 的 $|C_{\\delta_1}|=m$ 与 Lemma 3 的 $|C_{\\delta_2}|$，证明中亦明确为 $|C_{\\delta_3}|=m$）。按字面将集合基数符号 $|\\cdot|$ 施加于自然数 $\\delta_3$ 在类型上不良定义；静默补写 $C_{\\delta_3}$ 违反 as_printed，而改读为整数绝对值又偏离原文的基数语境，故不予强行改写。其正确版本（$|C_{\\delta_3}|=m$ 及第三大陪集首刻画）已作为内部引理 `lemma8_full` 在 `claims.lean` 中完整证明。"
+    },
+    {
+     "label": "Table 5 (Examples of tilde C_(q,m,delta_2) of Theorem 4)",
+     "why": "该表最后一列 Optimality（Optimal / Best known）依赖 Markus Grassl 维护的外部动态在线数据库 codetables.de，无法在 Lean 4 + Mathlib 中不删改结论而忠实形式化；且表中包含多处印刷笔误（第 1 行误印 $q=1$ 而非 $q=2$，第 5 行 $m=8, q=2$ 误印码长 $n=256$ 而非 $2^8-1=255$）。一般参数结论已完整形式化并证明于 claim_5（Theorem 4）。"
+    },
+    {
+     "label": "Table 6 (Examples of C_(q,m,delta_2) of Theorem 7)",
+     "why": "该表最后一列 Optimality（Yes / Optimal / Best known）依赖外部在线数据库 codetables.de 与文献 [Dingbk15] 的最优码表，无法在 Lean 4 + Mathlib 中忠实形式化。一般参数结论已完整形式化并证明于 claim_8（Theorem 7）。"
+    },
+    {
+     "label": "Table 11 (Examples of tilde C_(q,m,delta_3) of Theorem 9)",
+     "why": "该表最后一列 Optimality（Yes / Best known / No）依赖外部在线数据库 codetables.de，无法在 Lean 4 + Mathlib 中忠实形式化；另其第 6 行 $(q,m)=(3,3)$ 超出 Theorem 9 所假设的 $m \\ge 4$ 范围。一般参数与重量分布已形式化于 claim_9（Theorem 9）。"
+    },
+    {
+     "label": "Table 12 (Examples of C_(q,m,delta_3) of Theorem 11)",
+     "why": "该表最后一列 Optimality 依赖外部在线数据库 codetables.de 与 [Dingbk15]，无法在 Lean 4 + Mathlib 中忠实形式化；且包含印刷笔误（第 7 行 $q=3, m=4$ 误印码长 $n=81$ 而非 $3^4-1=80$；第 6 行 $m=3$ 超出 Theorem 11 的 $m \\ge 4$ 范围）。一般参数结论已形式化于 claim_11（Theorem 11）。"
+    },
+    {
+     "label": "Example 1",
+     "why": "仅给出 Theorem 9（Table 8）在具体数值 $(q,m)=(2,4)$ 下的有限特例 $[15,10,4]$ 及其重量枚举式，依规则不对已被一般定理覆盖的单个具体数值特例重复形式化；一般定理已形式化于 claim_9。"
+    },
+    {
+     "label": "Example 2",
+     "why": "仅给出 Theorem 9（Table 7）在具体数值 $(q,m)=(2,5)$ 下的有限特例 $[31,15,8]$ 及其重量枚举式，依规则不对已被一般定理覆盖的单个具体数值特例重复形式化；一般定理已形式化于 claim_9（其重 8 与重 24 码字亦在 claim_14 的反例证明中显式构造并验证）。"
+    },
+    {
+     "label": "Example 3",
+     "why": "仅给出 Theorem 9（Table 9）在具体数值 $(q,m)=(3,4)$ 下的有限特例 $[80,10,45]$ 及其重量枚举式，依规则不对已被一般定理覆盖的单个具体数值特例重复形式化；一般定理已形式化于 claim_9。"
+    },
+    {
+     "label": "Example 4",
+     "why": "仅给出 Theorem 9（Table 10）在具体数值 $(q,m)=(3,5)$ 下的有限特例 $[242,15,135]$ 及其重量枚举式，依规则不对已被一般定理覆盖的单个具体数值特例重复形式化；一般定理已形式化于 claim_9。"
+    },
+    {
+     "label": "Charpin's Conjecture (Section 2) & Conjecture after Theorem 12 (Section 4)",
+     "why": "两处均为文中明示的未解决公开猜想（Conjecture），并非作者宣称成立或给出证明的论文结论。"
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -261176,6 +261416,1609 @@
    "reports": [],
    "result": null,
    "open": "例外空间估计的证明完全以结构定理（Theorem 5.2）为前提，而后者依赖有限域上的 Freiman 逆定理（Theorem 6.2）以及基于 John 椭球定理的真广义等差数列覆盖（Lemma 6.3 / 9.3），这些加性组合与凸几何核心工具在 Mathlib v4.36.0 中尚未形式化。"
+  },
+  "A3254.claim_1": {
+   "id": "A3254.claim_1",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Lemma 1",
+   "original": "Let $\\P$ be a set of $m$ points in $\\FF^2$ and $\\L$ a set of $n$ lines in $\\FF^2$. Then $\\I(\\P,\\L)\\leq \\min\\left\\{m^{1/2}n+m, mn^{1/2}+n\\right\\}$.",
+   "plain": "对任意域 F、F^2 中任意有限点集 P（基数 m）与有限直线集 L（基数 n），点线关联数 I(P, L) = |{(q, l) in P x L : q in l}| 不超过 min{m^(1/2)*n + m, m*n^(1/2) + n}。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_2": {
+   "id": "A3254.claim_2",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Lemma 7",
+   "original": "Let $X$ and $Y$ be finite sets, and let $\\varphi:X\\to Z$ be a function, where $Y\\subset Z$. Then $|\\{(x,y)\\in X\\times Y: \\varphi(x)=y\\}| \\leq |Y|^{1/2} \\cdot |\\{(x,x')\\in X\\times X: \\varphi(x) = \\varphi(x')\\}|^{1/2}$.",
+   "plain": "对任意有限集 X、有限集 Y（Y 为集合 Z 的子集）及映射 phi : X -> Z，满足 phi(x) = y 的对 (x, y) in X x Y 的个数不超过 |Y|^(1/2) 乘以满足 phi(x) = phi(x') 的对 (x, x') in X x X 个数的平方根。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_3": {
+   "id": "A3254.claim_3",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Lemma 8",
+   "original": "The following holds for any constants $c_2>c_1>0$. Let $\\P$ be a set of $m$ points and $\\L$ a set of $n$ lines, such that between $c_1 K$ and $c_2 K$ lines of $\\L$ pass through each point in $\\P$. Assume $K\\geq 4n/(c_1m)$, $K\\geq 8/c_1$ and $K^3\\geq 2^6n^2/(c_1^3m)$. Then there are distinct points $p_1,q_1\\in\\P$ and a set $G \\subseteq \\P\\backslash\\overline{p_1q_1}$ of cardinality $|G|\\geq c_1^4 K^4m/(2^9n^2)$, such that $G$ is covered by at most $c_2K$ lines from $\\L$ through $p_1$, and by at most $c_2K$ lines from $\\L$ through $q_1$.",
+   "plain": "对任意域 F 和任意实常数 c_2 > c_1 > 0、实数 K，设 P 是 F^2 中 m 个点的非空有限集（因假设中以 m 作分母，隐含 m > 0，且由每点至少过 c_1*K >= 8 条直线自动推出 n > 0），L 是 n 条直线的有限集，P 中每个点都恰被 L 中介于 c_1*K 与 c_2*K 之间的直线穿过；假设 K >= 4n/(c_1*m)、K >= 8/c_1、K^3 >= 2^6*n^2/(c_1^3*m)。则存在相异两点 p_1, q_1 in P 与子集 G subseteq P \\ line(p_1, q_1)，满足 |G| >= c_1^4*K^4*m/(2^9*n^2)，且 G 可被 L 中不超过 c_2*K 条过 p_1 的直线覆盖，同时也可被 L 中不超过 c_2*K 条过 q_1 的直线覆盖。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_4": {
+   "id": "A3254.claim_4",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Corollary 11",
+   "original": "Let $A,B,C\\subset \\FF$ be finite sets, none of which equals $\\{0\\}$. If $\\FF$ has positive characteristic $p$, assume $|A||B||C|\\less p^2$. Then $|A+BC| \\more (|A||B||C|)^{1/2}$ and $|A(B+C)| \\more (|A||B||C|)^{1/2}$.",
+   "plain": "照印刷版形式化：按第 1.1 节渐近记号，对任意正特征界常数 C_0 > 0，存在绝对常数 c > 0，使得对任意域 F 及任意均不等于 {0} 的有限子集 A, B, C subseteq F（若 F 具正特征 p，则假设 |A||B||C| <= C_0 * p^2），均有 |A + B*C| >= c*(|A||B||C|)^(1/2) 且 |A*(B + C)| >= c*(|A||B||C|)^(1/2)。按印刷版该结论为假：当 B = {1}, C = {-1} 时，虽然 B, C 均不等于 {0}，但 B + C = {0}，导致在特征 0 域 Q 上取 A = {1,...,N} 时 A*(B+C) = {0} 基数恒为 1，无法被 c*N^(1/2) 下界控制（证明第 755-760 行仅排除 0 in A 并声称余下计算与第一部分对称，遗漏了 B + C = {0} 的退化情形）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_5": {
+   "id": "A3254.claim_5",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Theorem 3",
+   "original": "Let $\\P$ be a set of $m$ points in $\\FF^2$ and $\\L$ a set of $n$ lines in $\\FF^2$, with $m^{7/8} < n < m^{8/7}$. If $\\FF$ has positive characteristic $p$, assume $m^{-2}n^{13}\\less p^{15}$. Then $\\I(\\P,\\L)\\less m^{11/15}n^{11/15}$.",
+   "plain": "论文主定理之一：对任意正特征界常数 C_0 > 0，存在绝对常数 C > 0，使得对任意域 F 及 F^2 中任意 m 个点的有限集 P 与 n 条直线的有限集 L，若 m^(7/8) < n < m^(8/7)（且当 F 具正特征 p 时满足 m^(-2)*n^13 <= C_0*p^15），则点线关联数 I(P, L) <= C * m^(11/15) * n^(11/15)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明依赖定理 4（笛卡尔积上的点线关联界）并进而归约至 Rudnev 的三维点面关联定理（定理 6）；定理 6 的证明依赖 Guth-Katz / Kollar 在射影空间 P^3 中关于 d 次代数曲面、直纹面与 Bezout 定理的代数几何理论，Mathlib v4.36.0 尚未具备这些工具。已在小素域 F_p、特征 0 网格及 Elekes 构造上检验边界，未发现反例。"
+  },
+  "A3254.claim_6": {
+   "id": "A3254.claim_6",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Theorem 4",
+   "original": "Let $A, B\\subset \\FF$ be sets with $|A|=a$, $|B|=b$, $a\\leq b$ and $ab^2\\leq n^3$. Let $\\L$ be a finite set of lines of size $n$. If $\\FF$ has positive characteristic $p$, assume $a n \\less p^2$. Then $\\I(A\\times B,\\L) \\less a^{3/4}b^{1/2}n^{3/4} + n$.",
+   "plain": "论文主定理之一：对任意正特征界常数 C_0 > 0，存在绝对常数 C > 0，使得对任意域 F、有限集 A, B subseteq F（基数 a <= b）及 F^2 中 n 条直线的有限集 L，若 a*b^2 <= n^3（且当 F 具正特征 p 时满足 a*n <= C_0*p^2），则 I(A x B, L) <= C * (a^(3/4)*b^(1/2)*n^(3/4) + n)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文第 2 节通过仿射对偶与引理 7 将该定理归约至 Rudnev 的三维点面关联定理（定理 6）；而定理 6 依赖 Guth-Katz 多项式方法与 Kollar 关于 P^3 中代数曲面包含直线的代数几何定理（Mathlib v4.36.0 缺少三维射影簇次数、直纹面与 Bezout 定理），因此无法从零形式化证明。已在 Elekes 紧性构造（例 5）及小有限域笛卡尔积上核验，未发现反例。"
+  },
+  "A3254.claim_7": {
+   "id": "A3254.claim_7",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Corollary 9",
+   "original": "Let $A\\subset \\FF$ be a finite set. If $\\FF$ has positive characteristic $p$, then assume $|A|\\less p^{5/8}$. Then $\\max\\{|A+A|,|A\\cdot A|\\} \\more |A|^{6/5}$. Moreover, if one of $|A+A|, |A\\cdot A|$ is $O(|A|)$, then the other is $\\Omega(|A|^{3/2})$.",
+   "plain": "对任意正特征界常数 C_0 > 0：(1) 存在绝对常数 c > 0，使得对任意域 F 及有限子集 A subseteq F（若 F 具正特征 p，则 |A| <= C_0 * p^(5/8)），有 max{|A+A|, |A*A|} >= c * |A|^(6/5)；(2) 对任意 K > 0，存在常数 c > 0，使得在同样假设下若 |A+A| <= K*|A| 则 |A*A| >= c*|A|^(3/2)，若 |A*A| <= K*|A| 则 |A+A| >= c*|A|^(3/2)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文第 5.1 节通过 Elekes 构造与定理 4 推出该和积下界；实质依赖定理 4 及 Rudnev 三维点面关联定理（定理 6，需 Mathlib v4.36.0 缺失的 P^3 代数曲面与直纹面理论）。已检验空集、{0}、算术级数、几何级数及小素域子集，未发现反例。"
+  },
+  "A3254.claim_8": {
+   "id": "A3254.claim_8",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Corollary 10",
+   "original": "Let $A\\subset \\FF$ be a finite set. If $\\FF$ has positive characteristic $p$, then assume $|A|\\less p^{5/8}$. Then $|A\\cdot (A+1)| \\more |A|^{6/5}$.",
+   "plain": "对任意正特征界常数 C_0 > 0，存在绝对常数 c > 0，使得对任意域 F 及有限子集 A subseteq F（若 F 具正特征 p，则 |A| <= C_0 * p^(5/8)），有 |A * (A + 1)| >= c * |A|^(6/5)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文第 5.1 节利用定理 4 推出 |A*(A+1)| >= c*|A|^(6/5)，证明实质依赖定理 4 及 Rudnev 三维点面关联定理（定理 6，需 Mathlib v4.36.0 缺失的 P^3 代数几何理论）。已检验空集、{0}、{-1}、{0, -1} 及等差/等比数列，未发现反例。"
+  },
+  "A3254.claim_9": {
+   "id": "A3254.claim_9",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Corollary 12",
+   "original": "Consider the polynomial $f(x,y) = x^2+xy$, and finite sets $A,B\\subset \\FF$ with $A\\neq \\{0\\}$. If $\\FF$ has positive characteristic $p$, then assume $|A|^2|B|\\less p^2$. Then $|f(A,B)| \\more \\min\\{|A|^{1/2}|B|^{3/4}, |B|^2\\}$.",
+   "plain": "对任意正特征界常数 C_0 > 0，存在绝对常数 c > 0，使得对任意域 F 及有限子集 A, B subseteq F，满足 A != {0}（且若 F 具正特征 p 则 |A|^2 * |B| <= C_0 * p^2），多项式 f(x, y) = x^2 + x*y 的像集满足 |f(A, B)| >= c * min{|A|^(1/2) * |B|^(3/4), |B|^2}。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文第 5.2 节结合引理 7 与定理 4 推出该扩张多项式下界，证明实质依赖定理 4 及 Rudnev 三维点面关联定理（定理 6，需 Mathlib v4.36.0 缺失的 P^3 代数曲面与直纹面理论）。已检验 A = {1}、B = {0}、空集、含 0 与互反元素等情形，未发现反例。"
+  },
+  "A3254.claim_10": {
+   "id": "A3254.claim_10",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Corollary 13",
+   "original": "Let $\\P$ be a set of $m$ points in $\\FF^2$. If $\\FF$ has positive characteristic, assume $m\\less p^{15/11}$. If $-1$ is a square in $\\FF$, assume that $\\Delta(\\P) \\neq \\{0\\}$. Then there exists a point $q\\in \\P$ such that $|\\Delta_q(\\P)| \\more m^{8/15}$. In particular, we have $|\\Delta(\\P)| \\more m^{8/15}$.",
+   "plain": "对任意正特征界常数 C_0 > 0，存在常数 c > 0，使得对任意域 F 及 F^2 中任意非空有限点集 P（基数 m > 0，因结论断言存在 q in P 隐含 P 非空；若 F 具正特征 p 则 m <= C_0 * p^(15/11)；若 -1 在 F 中是平方元则 Delta(P) != {0}），存在点 q in P 使得 |Delta_q(P)| >= c * m^(8/15)，并且 |Delta(P)| >= c * m^(8/15)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文第 5.3 节通过垂直平分线族与定理 3（一般域上点线关联界）结合引理 7 推出该锚定距离与不同距离下界；证明实质依赖定理 3、定理 4 及 Rudnev 三维点面关联定理（定理 6，需 Mathlib v4.36.0 缺失的 P^3 代数曲面与直纹面理论）。已检验单点集、共线点集、各向同性直线及小素域情形（含特征 2），未发现反例。"
+  },
+  "A3254.claim_11": {
+   "id": "A3254.claim_11",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Corollary 14",
+   "original": "Let $\\P$ be a set of $m$ points in $\\FF^2$. If $\\FF$ has positive characteristic $p$, suppose that $m\\less p^{7/6}$. Then one of the following is true: $(i)$ $\\P$ has $\\Omega(m)$ points on a line; $(ii)$ $\\P$ determines $\\Omega(m^{8/7})$ lines.",
+   "plain": "对任意正特征界常数 C_0 > 0，存在常数 c > 0，使得对任意域 F 及 F^2 中任意有限点集 P（基数 m；若 F 具正特征 p 则 m <= C_0 * p^(7/6)），以下两条至少有一条成立：(i) 存在直线 l 使 |P cap l| >= c * m；(ii) 由 P 至少包含两点所确定的直线总数不少于 c * m^(8/7)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文第 5.4 节通过二进划分与定理 3 推出该任意域上的 Beck 定理，证明实质依赖定理 3、定理 4 及 Rudnev 三维点面关联定理（定理 6，需 Mathlib v4.36.0 缺失的 P^3 代数几何理论）。已检验空集、单点集、共线点集与网格点集，未发现反例。"
+  },
+  "A3254.claim_12": {
+   "id": "A3254.claim_12",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Example 5",
+   "original": "Let $a,c$ be integers. If $\\FF$ has positive characteric $p$, assume that $2ac<p$. We define a point set by $\\P=\\{(i,j): i =1,\\dots ,a, ~j =1,\\dots ,2ac \\}$ and a line set by $\\L =\\{y=sx+t: s=1,\\dots, c,~ t =1,\\dots, ac\\}$. Using the condition $2ac<p$, we have $|\\P| =2a^2c$ and $|\\L|=ac^2$. Every line in $\\L$ contains $a$ points of $\\P$, so $\\I(\\P,\\L)= a^2c^2$.",
+   "plain": "对任意域 F 与任意自然数 a, c（若 F 具正特征 p，则假设 2*a*c < p），定义 Elekes 点集 P = {(i, j) : 1 <= i <= a, 1 <= j <= 2*a*c} 与直线集 L = {y = s*x + t : 1 <= s <= c, 1 <= t <= a*c}，则 |P| = 2*a^2*c，|L| = a*c^2，L 中每条直线恰包含 P 中 a 个点，从而 I(P, L) = a^2*c^2。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_13": {
+   "id": "A3254.claim_13",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Equation (3)",
+   "original": "Since $\\L$ has no vertical lines, the affine dual $\\L^*:= \\{ (c,d)\\in \\FF^2 : y=cx+d\\in \\L\\}$ of $\\L$ is well-defined. Then we have $\\I(\\P,\\L) = |\\{ (x,y,s,t)\\in A\\times B\\times \\L^* : xs+t=y \\}|$. If we set $E := \\{(x,s,t,x',s',t')\\in (A\\times \\L^*)^2 : xs+t = x's'+t'\\}$, then Lemma 7 gives $\\I(A\\times B,\\L) = b^{1/2} |E|^{1/2}$.",
+   "plain": "照印刷版形式化第 2 节式 (3)（\\label{eq:csbound}）：在定理 4 及其第 2 节全部归约条件（|A|=a <= |B|=b, a*b^2 <= n^3, b^2 <= a*n, L 无铅垂线, 且至多 a^(1/2)*n^(1/2) 条直线共点或平行）下，原文将引理 7（Cauchy-Schwarz 不等式）给出的上界误印为等式 I(A x B, L) = b^(1/2) * |E|^(1/2)。按印刷版该等式为假，例如在 Q 上取 A = {0}, B = {0, 1}, L = {y = 0, y = x + 2, y = 2x + 3, y = 3x + 5} 时满足全部前提（含至多 2 条直线共点或平行），左端为 1 而右端为 sqrt(8)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "refute_claim_13",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_14": {
+   "id": "A3254.claim_14",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Section 2, Proof of Theorem 4, bullet 1",
+   "original": "We remove all vertical lines from $\\L$; they together contribute at most $ab$ incidences, and the assumption $ab^2\\leq n^3$ implies $ab\\leq a^{3/4}b^{1/2}n^{3/4}$.",
+   "plain": "对任意域 F、有限集 A, B subseteq F（基数 a, b）及有限直线集 L（基数 n），L 中全部铅垂线与 A x B 产生的关联总数不超过 a*b；并且若 a*b^2 <= n^3，则有 a*b <= a^(3/4) * b^(1/2) * n^(3/4)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_15": {
+   "id": "A3254.claim_15",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Section 2, Proof of Theorem 4, bullet 2",
+   "original": "Given that there are no vertical lines, we have the bound $\\I(A\\times B,\\L)\\leq an$, since each line from $\\L$ intersects each of the $a$ vertical lines covering $A\\times B$ at most once. If $b^2> an$, then we get $\\I(A\\times B,\\L)\\leq an\\leq a^{3/4}b^{1/2}n^{3/4}$.",
+   "plain": "对任意域 F、有限集 A, B subseteq F（基数 a, b）及不含铅垂线的有限直线集 L（基数 n），均有 I(A x B, L) <= a*n；若进一步有 b^2 > a*n，则 I(A x B, L) <= a*n <= a^(3/4) * b^(1/2) * n^(3/4)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_16": {
+   "id": "A3254.claim_16",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Section 2, Proof of Theorem 4 (lines 417-420)",
+   "original": "Define a point set and a plane set by $\\mathcal{R} := \\{(x,s',t')\\in A\\times \\L^*\\}$, $\\mathcal{S} := \\{x s + t = x' s'+ t':(x',s,t)\\in A\\times \\L^*\\}$. We have $|\\mathcal{R}| = |\\mathcal{S}| = an$ and $|E| = \\I(\\mathcal{R},\\mathcal{S})$.",
+   "plain": "对任意域 F、有限集 A subseteq F（基数 a）及对偶点集 L^* subseteq F^2（基数 n），定义三维点集 R = A x L^* 与三维平面集 S = {{(x, s', t') : x*s + t = x'*s' + t'} : (x', s, t) in A x L^*}，以及碰撞集 E = {((x, s, t), (x', s', t')) in (A x L^*)^2 : x*s + t = x'*s' + t'}，则 |R| = a*n、|S| = a*n 且 |E| = I(R, S)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_17": {
+   "id": "A3254.claim_17",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Section 4, Proof of Theorem 3, base case",
+   "original": "The base case of the induction is any $m$ such that $n^{4/11}< m < n^{7/8}$, for which Lemma 1 gives $\\I(\\P,\\L)\\leq mn^{1/2}+n \\leq 2 m^{11/15}n^{11/15}$.",
+   "plain": "对任意域 F、m 个点的有限点集 P subseteq F^2 与 n 条直线的有限直线集 L，若 n^(4/11) < m < n^(7/8)，则 I(P, L) <= m*n^(1/2) + n <= 2 * m^(11/15) * n^(11/15)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_18": {
+   "id": "A3254.claim_18",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Equation (7)",
+   "original": "Define $E := \\{(a,b,a',b')\\in A\\times B\\times A\\times B : f(a,b) = f(a',b')\\}$. By Lemma 7 (with $X = A\\times B$, $Y = f(A,B)$, $Z=\\FF$ and $\\varphi(a,b) = f(a,b)$) we get $|A||B| \\leq |f(A,B)|^{1/2}|E|^{1/2}$.",
+   "plain": "对任意域 F 与任意有限子集 A, B subseteq F，设 f(a, b) = a^2 + a*b，E = {((a, b), (a', b')) in (A x B)^2 : f(a, b) = f(a', b')}，则 |A| * |B| <= |f(A, B)|^(1/2) * |E|^(1/2)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_19": {
+   "id": "A3254.claim_19",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Section 5.1, Proof of Corollary 11 (lines 732-735)",
+   "original": "Define a point set and line set by $\\P:= C\\times (A+BC)$, $\\L := \\{y = a+bx: (a,b)\\in A\\times B\\}$. Each of the $|A||B|$ lines of $\\L$ contains exactly $|C|$ points of $\\P$, so there are $|A||B||C|$ incidences between $\\P$ and $\\L$.",
+   "plain": "对任意域 F 与任意有限子集 A, B, C subseteq F，定义点集 P = C x (A + B*C) 与直线集 L = {y = a + b*x : (a, b) in A x B}，则 |L| = |A|*|B|，L 中每条直线恰包含 P 中 |C| 个点，且 P 与 L 之间的关联数为 |A|*|B|*|C|。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_20": {
+   "id": "A3254.claim_20",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Section 5.1, Proof of Corollary 11 (lines 755-759)",
+   "original": "For the second inequality, we first remove $0$ from $A$ ... Then we define $\\P:= C\\times (A(B+C))$, $\\L := \\{y = a(b+x): (a,b)\\in A\\times B\\}$, noting that the lines are distinct because $0\\not\\in A$.",
+   "plain": "对任意域 F 与任意有限子集 A, B subseteq F，若 0 notin A，则直线集 L = {y = a*(b + x) : (a, b) in A x B} 中各对 (a, b) 对应的直线两两相异，从而 |L| = |A|*|B|。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3254.claim_21": {
+   "id": "A3254.claim_21",
+   "form": "A3254",
+   "paper": "1609.06284",
+   "user": "lizaixi01",
+   "label": "Section 5.3, Proof of Corollary 13 (lines 895-899)",
+   "original": "For every $q\\in \\P$, Lemma 7 (with $X=\\P\\backslash(\\lambda_q\\cup\\mu_q)$, $Y = \\Delta_q(\\P)\\backslash\\{0\\}$, $Z = \\FF\\backslash\\{0\\}$ and $\\varphi(r) = d(q,r)$) gives: $|\\{(r,s)\\in \\P^2: d(q,r) = d(q,s)\\neq 0\\}| \\geq \\frac{|\\{(r,\\delta)\\in \\P\\times \\Delta_q(\\P): d(q,r) = \\delta\\neq 0\\}|^2}{|\\Delta_q(\\P)|}$.",
+   "plain": "对任意域 F、有限点集 P subseteq F^2 及任意 q in P，有 |{(r, s) in P^2 : d(q, r) = d(q, s) != 0}| >= |{(r, delta) in P x Delta_q(P) : d(q, r) = delta != 0}|^2 / |Delta_q(P)|（因 q in P 蕴含 0 in Delta_q(P)，故分母 |Delta_q(P)| >= 1 恒正）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3254,
+    "at": "2026-12-13T12:50:53Z",
+    "module": "Audit.A3254",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_1": {
+   "id": "A3246.claim_1",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 1",
+   "original": "Let $\\chi$ be a nontrivial additive character of $\\gf(q)$ with $q$ odd, and let $f(x)=a_2x^2+a_1x+a_0\\in\\gf(q)[x]$ with $a_2\\neq 0$. Then $\\sum_{c\\in\\gf(q)}\\chi(f(c))=\\chi(a_0-a_1^2(4a_2)^{-1})\\eta(a_2)G(\\eta)$.",
+   "plain": "对任意奇素数幂 $q=p^s$、有限域 $\\mathrm{GF}(q)$ 上任意非平凡加性特征 $\\chi$ 及二次多项式 $f(x)=a_2x^2+a_1x+a_0$（$a_2\\neq 0$），有 $\\sum_{c\\in\\mathrm{GF}(q)}\\chi(f(c))=\\chi(a_0-a_1^2(4a_2)^{-1})\\eta(a_2)G(\\eta)$。按第 2.1 节记号约定，$G(\\eta)$ 表示典范加性特征下的高斯和 $G(\\eta,\\chi_1)$；印刷版漏写了与 $\\chi$ 的依赖（应为 $G(\\eta,\\chi)$），按印刷版在 $q=3,\\chi=\\chi_2,f(x)=x^2$ 时差一个负号而证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_2": {
+   "id": "A3246.claim_2",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 2",
+   "original": "Assume that $N\\neq2$ and there exists a positive integer $j$ such that $p^j \\equiv -1 \\pmod{N}$, and the $j$ is the least such. Let $q=p^{2j\\gamma}$ for some integer $\\gamma$. Then the Gaussian sums of order $N$ over $\\gf(q)$ are given by $G(\\psi)=(-1)^{\\gamma-1}\\sqrt{q}$ if $p=2$, and $(-1)^{\\gamma-1+\\frac{\\gamma(p^j+1)}{N}}\\sqrt{q}$ if $p\\geqslant 3$.",
+   "plain": "设 $p$ 为素数，$N>1$ 且 $N\\neq 2$，$j$ 为满足 $p^j\\equiv -1\\pmod{N}$ 的最小正整数，$q=p^{2j\\gamma}$（$\\gamma\\ge 1$），$\\psi$ 为 $\\mathrm{GF}(q)$ 上阶为 $N$ 的乘性特征，则半本原高斯和 $G(\\psi)$ 在 $p=2$ 时等于 $(-1)^{\\gamma-1}\\sqrt{q}$，在 $p\\ge 3$ 时等于 $(-1)^{\\gamma-1+\\gamma(p^j+1)/N}\\sqrt{q}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "半本原情形高斯和的求值（Stickelberger 定理，见文献 [BEW]）：$\\gamma=1$ 可由子域迹正交直接计算，但一般 $\\gamma\\ge 2$ 依赖 Hasse-Davenport 提升定理，Mathlib v4.36.0 尚无 Hasse-Davenport 定理。已在 $p=2,3,5,7,11$ 及 $N=3,4,6,10,12,\\gamma=1,2$ 数值检验均成立，无反例。"
+  },
+  "A3246.claim_3": {
+   "id": "A3246.claim_3",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 3",
+   "original": "Let notations be defined as in Lemma \\ref{lemma1-semi}. For $1\\leqslant i\\leqslant N-1$, the Gaussian sums $G(\\psi^i)$ are given by $G(\\psi^i)=(-1)^i\\sqrt{q}$ if $N$ is even, $p,\\gamma$ and $\\frac{p^j+1}{N}$ are odd; and $(-1)^{\\gamma-1}\\sqrt{q}$ otherwise.",
+   "plain": "沿用 Lemma 2 的记号，对任意 $1\\le i\\le N-1$，高斯和 $G(\\psi^i)$ 当 $N$ 为偶数且 $p,\\gamma,(p^j+1)/N$ 均为奇数时等于 $(-1)^i\\sqrt{q}$，其余情形等于 $(-1)^{\\gamma-1}\\sqrt{q}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "由 Stickelberger 定理与 Hasse-Davenport 提升定理推出（文献 [BEW]），Mathlib v4.36.0 缺乏 Hasse-Davenport 提升定理与 Stickelberger 理想分解，故一般 $\\gamma\\ge 2$ 暂无法直接形式化证明。已在 $(p,N,j,\\gamma)=(3,4,1,1),(3,4,1,2),(7,4,1,1),(5,6,1,1),(3,10,2,1)$ 等多组参数验证全部 $1\\le i\\le N-1$ 均成立。"
+  },
+  "A3246.claim_4": {
+   "id": "A3246.claim_4",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 4",
+   "original": "Let $N_1=l^\\lambda$ where $3\\neq l\\equiv 3\\pmod{4}$ is a prime and $\\lambda$ is a positive integer. Let $f=\\ord_{N_1}(p),\\ r=p^{fs}$ for some positive integer $s$, and $\\psi$ be a primitive multiplicative character of order $N_1$ over $\\gf(r)^*$. Assume that $f=\\frac{\\varphi(N_1)}{2}$, which means that $p$ generates the quadratic residues modulo $N_1$, then, for $1\\leqslant t\\leqslant \\lambda$, we have that $G(\\psi^{\\lambda-t})=(-1)^{s-1}\\cdot p^{\\frac{s(f-hl^{\\lambda-t})}{2}}\\cdot (\\frac{a+b\\sqrt{-l}}{2})^{sl^{\\lambda-t}}$, where $h$ is the ideal class number of $\\mathbb{Q}(\\sqrt{-l})$, the integers $a, b$ are given by $a^2+lb^2=4p^h$ and $a\\equiv -2p^{\\frac{l-1+2h}{4}}\\pmod{l}$.",
+   "plain": "设 $N_1=l^\\lambda$，其中 $l\\equiv 3\\pmod 4$ 为异于 $3$ 的素数，$\\lambda\\ge 1$，$f=\\mathrm{ord}_{N_1}(p)=\\varphi(N_1)/2$，$r=p^{fs}$，$\\psi$ 为 $\\mathrm{GF}(r)^*$ 上阶为 $N_1$ 的本原乘性特征，$h$ 为虚二次域 $\\mathbb{Q}(\\sqrt{-l})$ 的理想类数，整数 $a,b$ 满足 $a^2+lb^2=4p^h$ 与 $a\\equiv -2p^{(l-1+2h)/4}\\pmod l$，则对任意 $1\\le t\\le \\lambda$ 有印刷版等式 $G(\\psi^{\\lambda-t})=(-1)^{s-1}p^{s(f-hl^{\\lambda-t})/2}((a+b\\sqrt{-l})/2)^{sl^{\\lambda-t}}$。印刷版左端指数 $\\lambda-t$ 实为笔误（原文献应为 $l^{\\lambda-t}$）：取 $t=\\lambda$ 时左端为 $G(\\psi^0)=-1$（模长 $1$），而右端模长恒为 $p^{sf/2}=\\sqrt{r}>1$（与 $h$ 无关），由此在 $p=2,l=7,\\lambda=1,s=1,t=1$ 证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_5": {
+   "id": "A3246.claim_5",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 5",
+   "original": "Let $r-1=nN$ and let $q$ be a prime power. Then $\\sum_{u=0}^{N-1} (u,u+k)^{(N,r)} = n-1$ if $k=0$, and $n$ if $k\\neq 0$.",
+   "plain": "沿用第 2.2 节记号，设 $r=q^m$（$q=p^s$），$r-1=nN$ 且 $n>1,N>1$，$\\alpha$ 为 $\\mathrm{GF}(r)^*$ 的本原元，则对任意 $0\\le k<N$，分圆数之和 $\\sum_{u=0}^{N-1}(u,u+k)^{(N,r)}$ 在 $k=0$ 时等于 $n-1$，在 $k\\neq 0$ 时等于 $n$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_6": {
+   "id": "A3246.claim_6",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 6",
+   "original": "Let $e_1$ be a positive divisor of $r-1$ and let $i$ be any integer with $0\\le i<e_1$. We have the following multiset equality: $\\{xy: y\\in\\gf(q)^*, x\\in C_i^{(e_1,r)}\\} = \\frac{(q-1)\\gcd((r-1)/(q-1), e_1)}{e_1}*C_i^{(\\gcd((r-1)/(q-1),e_1),r)}$.",
+   "plain": "设 $e_1$ 为 $r-1$ 的正因子，$0\\le i<e_1$，记 $d=\\gcd((r-1)/(q-1), e_1)$，则多重集 $\\{xy : y\\in\\mathrm{GF}(q)^*, x\\in C_i^{(e_1,r)}\\}$ 等于将分圆陪集 $C_i^{(d,r)}$ 中每个元素重复 $(q-1)d/e_1$ 次得到的多重集。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_7": {
+   "id": "A3246.claim_7",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 7",
+   "original": "Let symbols be the same as before. Then we have (1) $\\sum_{i=0}^{N-1}\\eta_i=-1$; (2) $\\sum_{i=0}^{N-1}\\eta_i\\eta_{i+k}=r\\theta_k-n$ for all $k\\in\\{0,1,\\cdots,N-1\\}$, where $\\theta_k=1$ if $n$ is even and $k=0$, $1$ if $n$ is odd and $k=N/2$, and $0$ otherwise, and equivalently $\\theta_k=1$ if and only if $-1\\in C_k^{(N,r)}$.",
+   "plain": "设 $r-1=nN$（$n>1,N>1$），高斯周期 $\\eta_i=\\eta_i^{(N,r)}$ 满足：(1) $\\sum_{i=0}^{N-1}\\eta_i=-1$；(2) 对所有 $0\\le k<N$，按印刷版分段定义 $\\theta_k=1$（若 $n$ 偶且 $k=0$，或 $n$ 奇且 $2k=N$）否则为 $0$，有 $\\sum_{i=0}^{N-1}\\eta_i\\eta_{i+k}=r\\theta_k-n$，且声称 $\\theta_k=1\\iff -1\\in C_k^{(N,r)}$。在特征 $2$ 下（如 $r=16,n=5,N=3,k=0$），$n,N$ 均奇故分段式给出 $\\theta_0=0$，但 $-1=1\\in C_0^{(3,16)}$，分段式与等价宣称均不成立而证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_8": {
+   "id": "A3246.claim_8",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 8",
+   "original": "Let $N=3$. Let $c$ and $d$ be defined by $4r=c^2+27d^2$, $c\\equiv 1\\pmod{3}$, and, if $p\\equiv 1\\pmod{3}$, then $\\gcd(c,p)=1$. These restrictions determine $c$ uniquely, and $d$ up to sign. Then we have $\\psi_{(3,r)}(X)=X^3+X^2-\\frac{r-1}{3}X-\\frac{(c+3)r-1}{27}$.",
+   "plain": "设 $N=3\\mid(r-1)$，则存在唯一整数 $c$（以及仅差符号的整数 $d$）满足 $4r=c^2+27d^2$、$c\\equiv 1\\pmod 3$ 且当 $p\\equiv 1\\pmod 3$ 时 $\\gcd(c,p)=1$，并且三次周期多项式 $\\psi_{(3,r)}(X)=X^3+X^2-\\frac{r-1}{3}X-\\frac{(c+3)r-1}{27}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "三次高斯周期多项式公式（Myerson [Myer]）：需证明 $p\\equiv 1\\pmod 3$ 时三次 Jacobi 和 $J(\\psi,\\psi)=(c+3d\\sqrt{-3})/2$ 满足 $\\gcd(c,p)=1$（需 Stickelberger 定理对 $\\mathbb{Z}[\\omega]$ 中素理想分解的刻画），Mathlib v4.36.0 尚缺此部分。已在 $r=4,7,16,49,64,343$ 检验公式与唯一性均成立。"
+  },
+  "A3246.claim_9": {
+   "id": "A3246.claim_9",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 9",
+   "original": "Let $N=3$. We have the following results on the factorization of $\\psi_{(3,r)}(X)$. (a) If $p\\equiv 2\\pmod{3}$, then $ms$ is even, and $\\psi_{(3,r)}(X)=3^{-3}(3X+1+2\\sqrt{r})(3X+1-\\sqrt{r})^2$ if $sm/2$ even, $3^{-3}(3X+1-2\\sqrt{r})(3X+1+\\sqrt{r})^2$ if $sm/2$ odd. (b) If $p\\equiv 1\\pmod{3}$, and $sm\\not\\equiv 0\\pmod{3}$, then $\\psi_{(3,r)}(X)$ is irreducible over the rationals. (c) If $p\\equiv 1\\pmod{3}$, and $sm\\equiv 0\\pmod{3}$, then $\\psi_{(3,r)}(X)=\\frac{1}{27}(3X+1-c_1r^{1/3})(3X+1+\\frac{1}{2}(c_1+9d_1)r^{1/3})(3X+1+\\frac{1}{2}(c_1-9d_1)r^{1/3})$, where $4p^{sm/3}=c_1^2+27d_1^2$, $c_1\\equiv 1\\pmod{3}$ and $\\gcd(c_1,p)=1$.",
+   "plain": "设 $N=3\\mid(r-1)$，则三次周期多项式 $\\psi_{(3,r)}(X)$ 依 $p\\bmod 3$ 及 $sm\\bmod 3$ 具有 (a)(b)(c) 三种分解形态，其中 (b) 在 $\\mathbb{Q}[X]$ 上不可约，(c) 给出由 $4p^{sm/3}=c_1^2+27d_1^2$ 确定的三个一次因子。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "三次周期多项式的因式分解（Myerson [Myer]）：依赖 Lemma 8（三次 Jacobi 和与 Stickelberger 定理）及 Hasse-Davenport 提升定理（用于由 $p^{sm/3}$ 的参数 $c_1,d_1$ 推出 $p^{sm}$ 的参数 $c$），Mathlib v4.36.0 尚无相关定理。已在 $r=4,7,16,49,343,7^6$ 数值核验三种分支均成立。"
+  },
+  "A3246.claim_10": {
+   "id": "A3246.claim_10",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 10",
+   "original": "Let $N=4$. Let $u$ and $v$ be defined by $r=u^2+4v^2$, $u\\equiv 1\\pmod{4}$, and, if $p\\equiv 1\\pmod{4}$, then $\\gcd(u,p)=1$. These restrictions determine $u$ uniquely, and $v$ up to sign. If $n$ is even, then $\\psi_{(4,r)}(X)=X^4+X^3-\\frac{3r-3}{8}X^2+\\frac{(2u-3)r+1}{16}X+\\frac{r^2-(4u^2-8u+6)r+1}{256}$. If $n$ is odd, then $\\psi_{(4,r)}(X)=X^4+X^3+\\frac{r+3}{8}X^2+\\frac{(2u+1)r+1}{16}X+\\frac{9r^2-(4u^2-8u-2)r+1}{256}$.",
+   "plain": "设 $N=4\\mid(r-1)$，$n=(r-1)/4$，则存在唯一整数 $u$（及仅差符号的整数 $v$）满足 $r=u^2+4v^2$、$u\\equiv 1\\pmod 4$ 且当 $p\\equiv 1\\pmod 4$ 时 $\\gcd(u,p)=1$，并且四次周期多项式 $\\psi_{(4,r)}(X)$ 按 $n$ 的奇偶性分别由两式给出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "四次周期多项式公式（Myerson [Myer]）：证明需要四次高斯和与四次 Jacobi 和在 $\\mathbb{Z}[i]$ 中的精确求值及 Stickelberger 理想分解（特别用于 $\\gcd(u,p)=1$），Mathlib v4.36.0 尚缺此部分。已在 $r=5,9,25,625$ 等奇偶 $n$ 情形数值核验均成立。"
+  },
+  "A3246.claim_11": {
+   "id": "A3246.claim_11",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 11",
+   "original": "Let $N=4$. We have the following results on the factorization of $\\psi_{(4,r)}(X)$: (a) $p\\equiv 3\\pmod 4$; (b) $p\\equiv 1\\pmod 4$ and $sm$ odd; (c) $p\\equiv 1\\pmod 4$ and $sm\\equiv 2\\pmod 4$; (d) $p\\equiv 1\\pmod 4$ and $sm\\equiv 0\\pmod 4$.",
+   "plain": "设 $N=4\\mid(r-1)$，则四次周期多项式 $\\psi_{(4,r)}(X)$ 依 $p\\bmod 4$ 及 $sm\\bmod 4$ 具有 (a)(b)(c)(d) 四种分解形态，其中 (b) 在 $\\mathbb{Q}[X]$ 不可约，(c) 分解为两个在 $\\mathbb{Q}[X]$ 不可约的二次因子，(d) 分解为由 $p^{sm/2}=u_1^2+4v_1^2$ 给出的四个一次因子。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "四次周期多项式的因式分解（Myerson [Myer]）：依赖 Lemma 10 及四次高斯和的 Hasse-Davenport 提升定理，Mathlib v4.36.0 尚无相应定理。已在 $r=5,9,25,625$ 检验所有四条分支的代数恒等式与不可约性均成立。"
+  },
+  "A3246.claim_12": {
+   "id": "A3246.claim_12",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 12",
+   "original": "When $N=2$, the Gaussian periods are given by $\\eta_0^{(2,r)}=\\frac{-1+(-1)^{sm-1}r^{1/2}}{2}$ if $p\\equiv 1\\pmod 4$, and $\\frac{-1+(-1)^{sm-1}(\\sqrt{-1})^{sm}r^{1/2}}{2}$ if $p\\equiv 3\\pmod 4$, and $\\eta_1^{(2,r)}=-1-\\eta_0^{(2,r)}$.",
+   "plain": "当 $N=2\\mid(r-1)$ 时，二次高斯周期 $\\eta_0^{(2,r)}$ 按 $p\\bmod 4$ 分别等于 $\\frac{-1+(-1)^{sm-1}\\sqrt{r}}{2}$（$p\\equiv 1\\pmod 4$）或 $\\frac{-1+(-1)^{sm-1}i^{sm}\\sqrt{r}}{2}$（$p\\equiv 3\\pmod 4$），且 $\\eta_1^{(2,r)}=-1-\\eta_0^{(2,r)}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "由二次高斯和精确符号公式 $G(\\eta)=(-1)^{sm-1}i^{...}\\sqrt{r}$ 推出；Mathlib v4.36.0 虽有 $G(\\eta)^2=\\eta(-1)r$，但尚缺高斯对 $\\mathbb{F}_p$ 上二次高斯和符号的确定以及到 $\\mathbb{F}_{p^{sm}}$ 的 Hasse-Davenport 提升。已在 $r=3,5,7,9,25$ 验证均成立。"
+  },
+  "A3246.claim_13": {
+   "id": "A3246.claim_13",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Lemma 13",
+   "original": "Assume that $N>2$ and there exists a positive integer $j$ such that $p^j\\equiv -1\\pmod{N}$, and the $j$ is the least such. Let $r=p^{2j\\gamma}$ for some integer $\\gamma$. (a) If $\\gamma$, $p$ and $(p^j+1)/N$ are all odd, then $\\eta_{N/2}^{(N,r)}=\\frac{(N-1)\\sqrt{r}-1}{N}$ and $\\eta_k^{(N,r)}=-\\frac{\\sqrt{r}+1}{N}$ for $k\\neq N/2$. (b) In all other cases, $\\eta_0^{(N,r)}=\\frac{(-1)^{\\gamma+1}(N-1)\\sqrt{r}-1}{N}$ and $\\eta_k^{(N,r)}=\\frac{(-1)^\\gamma\\sqrt{r}-1}{N}$ for $k\\neq 0$.",
+   "plain": "设 $N>2$，$j$ 为满足 $p^j\\equiv -1\\pmod N$ 的最小正整数，$r=p^{2j\\gamma}$（$\\gamma\\ge 1$），则半本原情形的高斯周期 $\\eta_k^{(N,r)}$ 由 (a)(b) 两式给出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "由 Lemma 3（半本原高斯和）结合离散傅里叶变换公式 (6) 直接推出；卡在 Lemma 3 对一般 $\\gamma\\ge 2$ 所需的 Hasse-Davenport 提升定理在 Mathlib v4.36.0 中尚未形式化。已在 $(p,N,j,\\gamma)=(3,4,1,1),(2,3,1,1),(2,3,1,2),(7,4,1,1)$ 检验全部高斯周期均完全吻合。"
+  },
+  "A3246.claim_14": {
+   "id": "A3246.claim_14",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 14",
+   "original": "Let $N_1=\\gcd((r-1)/(q-1), N)$. Then, for all $i$ with $0\\le i\\le N_1-1$, we have (i) $\\eta_i^{(N_1,r)}\\in\\mathbb{Z}$; (ii) $N_1\\eta_i^{(N_1,r)}+1\\equiv 0\\pmod{q}$; and (iii) $|\\eta_i^{(N_1,r)}+\\frac{1}{N_1}|\\leqslant \\lfloor\\frac{(N_1-1)\\sqrt{r}}{N_1}\\rfloor$.",
+   "plain": "设 $N>1$ 整除 $r-1$，$N_1=\\gcd((r-1)/(q-1),N)$，则对所有 $0\\le i<N_1$：(i) $\\eta_i^{(N_1,r)}\\in\\mathbb{Z}$；(ii) $N_1\\eta_i^{(N_1,r)}+1\\equiv 0\\pmod q$；(iii) 按印刷版有 $|\\eta_i^{(N_1,r)}+1/N_1|\\le \\lfloor (N_1-1)\\sqrt{r}/N_1\\rfloor$。其中 (i)(ii) 及去掉外层取整的界均成立，但印刷版 (iii) 在右端对非整数加了向下取整，在 $q=3,m=2,r=9,N=2$（$N_1=2$）时 $|\\eta_i+1/2|=3/2>1=\\lfloor 3/2\\rfloor$ 而证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_14",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_15": {
+   "id": "A3246.claim_15",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 15",
+   "original": "Let $N_1=\\gcd((r-1)/(q-1), N)$. Then the Hamming weight of every codeword in the irreducible cyclic code of (\\ref{eqn-irrecode}) is divisible by $\\frac{q-1}{\\gcd(q-1, N/N_1)}$.",
+   "plain": "设 $N>1$ 整除 $r-1$，$N_1=\\gcd((r-1)/(q-1),N)$，则不可约循环码 $\\mathcal{C}(r,N)$ 中每个码字的汉明重量均可被 $(q-1)/\\gcd(q-1, N/N_1)$ 整除。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_16": {
+   "id": "A3246.claim_16",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 16",
+   "original": "Let $N$ be a positive divisor of $r-1$ such that $\\gcd((r-1)/(q-1), N)=1$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[(q^m-1)/N, m, (q-1)q^{m-1}/N]$ constant-weight code with the weight enumerator $1 + (r-1)x^{\\frac{(q-1)q^{m-1}}{N}}$.",
+   "plain": "设 $N$ 为 $r-1$ 的正因子且 $\\gcd((r-1)/(q-1),N)=1$，则 $\\mathcal{C}(r,N)$ 是 $[(q^m-1)/N, m, (q-1)q^{m-1}/N]$ 等重码，其重量枚举多项式为 $1+(r-1)x^{(q-1)q^{m-1}/N}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_17": {
+   "id": "A3246.claim_17",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 17",
+   "original": "Let $N$ be a positive divisor of $r-1$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[(q^m-1)/N, m]$ constant-weight code if and only if $\\gcd((r-1)/(q-1), N)=1$.",
+   "plain": "设 $N$ 为 $r-1$ 的正因子，则 $\\mathcal{C}(r,N)$ 是 $[(q^m-1)/N, m]$ 等重码当且仅当 $\\gcd((r-1)/(q-1),N)=1$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_18": {
+   "id": "A3246.claim_18",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 18",
+   "original": "Let $N$ be a positive divisor of $r-1$. If $\\gcd((r-1)/(q-1), N)=2$, then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[(q^m-1)/N, m, (q-1)(r-\\sqrt{r})/Nq]$ two-weight code with the weight enumerator $1 + \\frac{r-1}{2}x^{\\frac{(q-1)(r-\\sqrt{r})}{qN}} + \\frac{r-1}{2}x^{\\frac{(q-1)(r+\\sqrt{r})}{qN}}$.",
+   "plain": "设 $N$ 为 $r-1$ 的正因子，若 $\\gcd((r-1)/(q-1),N)=2$，则 $\\mathcal{C}(r,N)$ 是 $[(q^m-1)/N, m, (q-1)(r-\\sqrt{r})/(Nq)]$ 两重码，重量枚举多项式为 $1+\\frac{r-1}{2}x^{\\frac{(q-1)(r-\\sqrt{r})}{qN}}+\\frac{r-1}{2}x^{\\frac{(q-1)(r+\\sqrt{r})}{qN}}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_19": {
+   "id": "A3246.claim_19",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 19",
+   "original": "Let $N$ be a divisor of $r-1$. When $\\gcd((r-1)/(q-1), N)=3$ and $p\\equiv 1\\pmod{3}$, the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[(q^m-1)/N, m]$ code with the weight distribution $1 + \\frac{r-1}{3}x^{\\frac{(q-1)(r-c_1r^{1/3})}{Nq}} + \\frac{r-1}{3}x^{\\frac{(q-1)[r+\\frac{1}{2}(c_1+9d_1)r^{1/3}]}{Nq}} + \\frac{r-1}{3}x^{\\frac{(q-1)[r+\\frac{1}{2}(c_1-9d_1)r^{1/3}]}{Nq}}$, where $c_1$ and $d_1$ are uniquely given by $4q^{m/3}=c_1^2+27d_1^2$, $c_1\\equiv 1\\pmod{3}$ and $\\gcd(c_1,p)=1$.",
+   "plain": "设 $N>1$ 整除 $r-1$，$\\gcd((r-1)/(q-1),N)=3$ 且 $p\\equiv 1\\pmod 3$，则存在整数 $c_1,d_1$ 满足 $4q^{m/3}=c_1^2+27d_1^2$、$c_1\\equiv 1\\pmod 3$ 与 $\\gcd(c_1,p)=1$（注：原文写 $d_1$ 唯一，实为仅差正负号，重量分布对 $\\pm d_1$ 对称），使得 $\\mathcal{C}(r,N)$ 维数为 $m$ 且重量分布如上式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明依赖 Lemma 9(c)（三次高斯周期的显式求值），需要三次 Jacobi 和与 Hasse-Davenport 提升定理，Mathlib v4.36.0 尚无相关定理。已在 $q=7,m=3,N=6,18$（修正 Example 8 的笔误后）及 $q=49,m=3$ 检验重量分布完全吻合。"
+  },
+  "A3246.claim_20": {
+   "id": "A3246.claim_20",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 20",
+   "original": "Let $N$ be a divisor of $r-1$. Suppose that $\\gcd((r-1)/(q-1), N)=3$ and $p\\equiv 2\\pmod{3}$. If $sm\\equiv 0\\pmod{4}$, then $\\C(r,N)$ is a $[(r-1)/N, m, (q-1)(r-\\sqrt{r})/Nq]$ code with weight distribution $1+\\frac{2(r-1)}{3}x^{\\frac{(q-1)(r-\\sqrt{r})}{Nq}}+\\frac{r-1}{3}x^{\\frac{(q-1)(r+2\\sqrt{r})}{Nq}}$. If $sm\\equiv 2\\pmod{4}$, then $\\C(r,N)$ is a $[(r-1)/N, m, (q-1)(r-2\\sqrt{r})/Nq]$ code with weight distribution $1+\\frac{r-1}{3}x^{\\frac{(q-1)(r-2\\sqrt{r})}{Nq}}+\\frac{2(r-1)}{3}x^{\\frac{(q-1)(r+\\sqrt{r})}{Nq}}$.",
+   "plain": "设 $N>1$ 整除 $r-1$，$\\gcd((r-1)/(q-1),N)=3$ 且 $p\\equiv 2\\pmod 3$，按 $sm\\bmod 4$ 为 $0$ 或 $2$ 分别给出 $\\mathcal{C}(r,N)$ 的维数 $m$、最小距离与两重重量分布。印刷版遗漏了保证维数为 $m$ 的条件 $\\sqrt{r}>2$（即 $r>4$，对照 Theorem 24 的条件 $\\sqrt{r}+(-1)^\\gamma(N_1-1)>0$）：取 $q=2,m=2,r=4,N=3$ 时码长 $n=(4-1)/3=1$，维数至多为 $1<2=m$，由此证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_20",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_21": {
+   "id": "A3246.claim_21",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 21",
+   "original": "Let $N$ be a divisor of $r-1$. If $\\gcd((r-1)/(q-1), N)=4$ and $p\\equiv 1\\pmod{4}$, $\\C(r,N)$ is a $[(r-1)/N, m]$ code with the four-weight distribution in terms of $u_1,v_1$. If $\\gcd((r-1)/(q-1), N)=4$ and $p\\equiv 3\\pmod{4}$, $\\C(r,N)$ is a $[(r-1)/N, m]$ code over $\\gf(q)$ with the weight distribution $1+\\frac{3(r-1)}{4}x^{\\frac{(q-1)(r-\\sqrt{r})}{Nq}}+\\frac{r-1}{4}x^{\\frac{(q-1)(r+3\\sqrt{r})}{Nq}}$.",
+   "plain": "设 $N>1$ 整除 $r-1$ 且 $\\gcd((r-1)/(q-1),N)=4$，按 $p\\equiv 1\\pmod 4$ 与 $p\\equiv 3\\pmod 4$ 分别给出 $\\mathcal{C}(r,N)$ 的重量分布。印刷版 $p\\equiv 3\\pmod 4$ 分支遗漏了 $sm\\equiv 2\\pmod 4$ 的情形（仅写了 $sm\\equiv 0\\pmod 4$ 的公式）：取 $q=7,m=2,r=49,N=12$ 时 $n=4$，公式断言存在 $12$ 个重量为 $5>4$ 的码字（且与论文第 1088 行给出的正确重量分布 $1+12x^2+36x^4$ 矛盾），由此证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_21",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_22": {
+   "id": "A3246.claim_22",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 23",
+   "original": "Let $q=p^s$. Let $t$ be an odd prime and $\\ell$ be a positive integer. Assume that the multiplicative order of $q$ modulo $t^\\ell$ is $t^d$, where $0\\le d<\\ell$. Define $m=t^d$ and $N=(q^m-1)/t^j$ for any $j$ with $1\\le j\\le\\ell$. If $j\\le\\ell-d$, then $\\C(r,N)$ is a $[t^j, 1, t^j]$ constant-weight code with weight enumerator $1+(q-1)x^{t^j}$. If $j>\\ell-d$, then $\\C(r,N)$ is a $[t^j, t^{j-(\\ell-d)}]$ cyclic code with weight enumerator $\\sum_{w=0}^{t^{r-\\ell+d}} \\binom{t^{j-\\ell+d}}{w} x^{t^{\\ell-d}w}$.",
+   "plain": "设 $q=p^s$，$t$ 为奇素数，$\\ell\\ge 1$，$\\mathrm{ord}_{t^\\ell}(q)=t^d$（$0\\le d<\\ell$），$m=t^d$，$N=(q^m-1)/t^j$（$1\\le j\\le\\ell$），按 $j\\le\\ell-d$ 与 $j>\\ell-d$ 给出 $\\mathcal{C}(r,N)$ 的维数与重量枚举多项式。印刷版第二情形漏乘了因子 $(q-1)^w$（且求和上限误印为 $t^{r-\\ell+d}$）：取 $q=7,t=3,\\ell=2,d=1,j=2$ 时维数为 $3$ 故码字总数为 $7^3=343$，而印刷版多项式在 $x=1$ 处的值仅为 $2^3=8\\neq 343$，由此证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_22",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_23": {
+   "id": "A3246.claim_23",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 24",
+   "original": "Let $p$ be a prime and $sm$ be even. Let $N$ be a positive divisor of $r-1$ and $N_1=\\gcd((r-1)/(q-1), N)>2$. Assume there exists a positive integer $j$ such that $p^j\\equiv -1\\pmod{N_1}$, and the $j$ is the least such. Define $\\gamma=sm/2j$. (a) If $\\gamma,p,(p^j+1)/N_1$ are all odd, then $\\C(r,N)$ is a $[(q^m-1)/N, m]$ code with weight enumerator $1+\\frac{r-1}{N_1}x^{\\frac{(q-1)(r-(N_1-1)\\sqrt{r})}{qN}}+\\frac{(r-1)(N_1-1)}{N_1}x^{\\frac{(q-1)(r+\\sqrt{r})}{qN}}$, provided $N_1<\\sqrt{r}+1$. (b) In all other cases, $\\C(r,N)$ is a $[(q^m-1)/N, m]$ code with weight enumerator $1+\\frac{r-1}{N_1}x^{\\frac{(q-1)(r+(-1)^\\gamma(N_1-1)\\sqrt{r})}{qN}}+\\frac{(r-1)(N_1-1)}{N_1}x^{\\frac{(q-1)(r-(-1)^\\gamma\\sqrt{r})}{qN}}$, provided $\\sqrt{r}+(-1)^\\gamma(N_1-1)>0$.",
+   "plain": "设 $p$ 为素数，$sm$ 为偶数，$N$ 为 $r-1$ 的正因子，$N_1=\\gcd((r-1)/(q-1),N)>2$，$j$ 为满足 $p^j\\equiv -1\\pmod{N_1}$ 的最小正整数，$\\gamma=sm/(2j)$，则在保证维数为 $m$ 的附加条件下，半本原及相关情形的 $\\mathcal{C}(r,N)$ 具有 (a)(b) 给出的两重重量分布。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "由重量主公式 (10) 与 Lemma 13 直接推出；卡在 Lemma 13 对一般 $\\gamma\\ge 2$ 所需的 Hasse-Davenport 提升定理（Mathlib v4.36.0 尚无此定理）。已在 $(q,m,N)=(7,2,12),(4,3,3),(4,3,9),(4,6,3),(4,6,9)$ 等实例全面验证公式与附加条件均成立。"
+  },
+  "A3246.claim_24": {
+   "id": "A3246.claim_24",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Theorem 25",
+   "original": "Let $N$ be a positive divisor of $r-1$ and define $N_1=\\gcd((r-1)/(q-1), N)$. Let $m_0$ be the multiplicative order of $q$ modulo $n$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[(q^m-1)/N, m_0]$ cyclic code over $\\gf(q)$ in which the weight $w$ of every nonzero codeword satisfies $w_H(c(\\beta))\\ge (q-1)\\lceil\\frac{r-\\lfloor(N_1-1)\\sqrt{r}\\rfloor}{qN}\\rceil$ and $w_H(c(\\beta))\\le (q-1)\\lfloor\\frac{r+\\lfloor(N_1-1)\\sqrt{r}\\rfloor}{qN}\\rfloor$. In particular, if $N_1(N_1-1)<r$, then $m_0=m$.",
+   "plain": "设 $N$ 为 $r-1$ 的正因子，$N_1=\\gcd((r-1)/(q-1),N)$，$m_0=\\mathrm{ord}_n(q)$，则 $\\mathcal{C}(r,N)$ 维数为 $m_0$，每个非零码字的汉明重量满足印刷版上下界 $(q-1)\\lceil(r-\\lfloor(N_1-1)\\sqrt{r}\\rfloor)/(qN)\\rceil\\le w\\le (q-1)\\lfloor(r+\\lfloor(N_1-1)\\sqrt{r}\\rfloor)/(qN)\\rfloor$，且 $N_1(N_1-1)<r\\implies m_0=m$。印刷版将因子 $(q-1)$ 错提到取整号外面，而当 $(q-1)\\nmid w$ 时上下界均可能被违反：在 $q=3,m=3,N=2$（$n=13,N_1=1$，实为表 1 第 5 行参数）时下界为 $10$、上界为 $8$，对任意非零码字给出 $10\\le w\\le 8$ 的矛盾而证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_24",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_25": {
+   "id": "A3246.claim_25",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Example 2",
+   "original": "Let $q=3$, $m=4$, $N=2$. Then the irreducible cyclic code of (\\ref{eqn-irrecode}) over $\\gf(q)$ has length 40, dimension 4, and the following weight distribution: $1+40x^{24}+40x^{30}$. So by Theorem \\ref{thm-gaussianp}, 2 is a common divisor of all nonzero weights. Note that $\\gcd(24,30)=6$.",
+   "plain": "取 $q=3,m=4,N=2$，则 $\\mathbb{F}_3$ 上的不可约循环码 $\\mathcal{C}(81,2)$ 码长为 $40$、维数为 $4$、重量分布为 $1+40x^{24}+40x^{30}$，所有重量均被 $2$ 整除，且 $\\gcd(24,30)=6$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_26": {
+   "id": "A3246.claim_26",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Example 5",
+   "original": "Let $q=3$, $m=4$, and $N=q-1=2$. Then $\\gcd((r-1)/(q-1), N)=2$. All the conditions of Theorem \\ref{thm-2wt1} are satisfied. The set $\\C(r,2)$ is then a $[40, 4, 24]$ code over $\\gf(3)$ with the weight distribution $1+40x^{24}+40x^{30}$.",
+   "plain": "取 $q=3,m=4,N=2$，则 $\\mathcal{C}(81,2)$ 是 $\\mathbb{F}_3$ 上的 $[40,4,24]$ 码，重量分布为 $1+40x^{24}+40x^{30}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_27": {
+   "id": "A3246.claim_27",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Example 8",
+   "original": "Let $q=7$, $m=3$ and $N=3(q-1)=18$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[19, 3, 15]$ code with the weight distribution $1+114x^{15}+114x^{16}+114x^{27}$.",
+   "plain": "取 $q=7,m=3,N=18$，印刷版宣称 $\\mathcal{C}(343,18)$ 是 $[19,3,15]$ 码且重量分布为 $1+114x^{15}+114x^{16}+114x^{27}$。印刷版将第三重量 $54/3=18$ 误印为 $27$，超过了码长 $19$，因此 $x^{27}$ 系数必为 $0\\neq 114$ 而证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_27",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_28": {
+   "id": "A3246.claim_28",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Example 3",
+   "original": "Let $q=9$, $m=2$, and $N=q-1=8$. Then $\\gcd((r-1)/(q-1), N)=2$. All the conditions of Theorem \\ref{thm-2wt1} are satisfied. The set $\\C(r,8)$ is then a $[10, 2, 8]$ code over $\\gf(9)$ with the weight distribution $1+40x^{8} + 40x^{10}$.",
+   "plain": "取 $q=9,m=2,N=q-1=8$，则 $\\gcd((r-1)/(q-1),N)=\\gcd(10,8)=2$，满足 Theorem 18 的全部条件，不可约循环码 $\\mathcal{C}(81,8)$ 是 $\\mathbb{F}_9$ 上的 $[10,2,8]$ 码，重量分布为 $1+40x^8+40x^{10}$。由已证明的 Theorem 18（claim_18）直接推出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_29": {
+   "id": "A3246.claim_29",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Example 15",
+   "original": "Let $q=2$, $m=42$ and $N=7^2=49$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[89756051247, 42, 44877307904]$ code over $\\gf(2)$ with the weight distribution $1+x^{44877307904}+3x^{44877832192}+21x^{44877979648}+21x^{44878086144}+3x^{44878356480}$.",
+   "plain": "取 $q=2,m=42,N=49$，印刷版宣称 $\\mathcal{C}(2^{42},49)$ 维数为 $42$ 且重量分布为 $1+x^{44877307904}+3x^{44877832192}+21x^{44877979648}+21x^{44878086144}+3x^{44878356480}$。印刷版漏乘了每个分圆陪集的大小 $n=89756051247$，导致在 $x=1$ 处求值仅为 $50\\neq 2^{42}$ 而证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_29",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3246.claim_30": {
+   "id": "A3246.claim_30",
+   "form": "A3246",
+   "paper": "1108.3887",
+   "user": "lizaixi01",
+   "label": "Example 16",
+   "original": "Let $q=3$, $m=55$ and $N=11^2=121$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[1441729016604299000588186, 55, 961152677733830625644778]$ code over $\\gf(3)$ with the weight distribution $1+6x^{961152677733830625644778}+55x^{961152677735964537698190}+55x^{961152677736445713945528}+5x^{961152677738914357301436}$.",
+   "plain": "取 $q=3,m=55,N=121$，印刷版宣称 $\\mathcal{C}(3^{55},121)$ 维数为 $55$ 且重量分布系数为 $1,6,55,55,5$。印刷版漏乘了每个分圆陪集的大小 $n=1441729016604299000588186$，导致在 $x=1$ 处求值仅为 $122\\neq 3^{55}$ 而证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3246,
+    "at": "2026-12-13T12:51:29Z",
+    "module": "Audit.A3246",
+    "name": "refute_claim_30",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3253.claim_1": {
+   "id": "A3253.claim_1",
+   "form": "A3253",
+   "paper": "1005.1392",
+   "user": "lizaixi01",
+   "label": "Lemma 6.3",
+   "original": "Let $G=(V,E)$ be an $h$-uniform hypergraph and $\\mu$ a finite non-atomic measure on $V$. If a collection of $h$ measurable vertex subsets $(W_1,\\ldots,W_h)$ with $d(W_1,\\ldots,W_h) = c$ is not $(\\delta,\\gamma)$-superregular, then there are subsets $Z_i \\subseteq W_i$ for $1 \\leq i \\leq h$ such that $\\mu(Z_1)\\ldots\\mu(Z_h) \\geq \\frac{\\delta\\gamma}{2^h} \\mu(W_1)\\cdots\\mu(W_h)$ and $d(Z_1,\\ldots,Z_h) \\geq c+(c-2\\delta)\\frac{\\gamma}{1-\\gamma}$.",
+   "plain": "按印刷版形式化 Lemma 6.3：根据第 763 行定义，不交可测子集组 $(X_1,\\dots,X_h)$ 是 $(\\gamma,\\delta)$-superregular 指任意可测子集 $Y_i \\subseteq X_i$ 若满足 $\\prod \\mu(Y_i) \\ge \\gamma \\prod \\mu(X_i)$ 则 $d(Y_1,\\dots,Y_h) \\ge \\delta$。印刷版 Lemma 6.3 在前提中把参数次序写反成“不是 $(\\delta,\\gamma)$-superregular”（从而测度阈值为 $\\delta$、密度下界为 $\\gamma$），但结论仍要求 $d(Z_1,\\dots,Z_h) \\ge c + (c - 2\\delta)\\frac{\\gamma}{1-\\gamma}$。取 $h=2, V=\\mathbb{R}$ 上限制在 $[0,2]$ 的勒贝格测度，$W_1=[0,1), W_2=[1,2]$，边集为 $[0,1/2)\\times[1,2]$ 对应无序对（$c=1/2$），$\\delta=1/10, \\gamma=9/10$，则 $(W_1,W_2)$ 非 $(\\delta,\\gamma)$-superregular（取 $Y_i=W_i$ 得 $d=1/2<9/10$），但结论右侧高达 $3.2 > 1$，与边密度恒 $\\le 1$ 矛盾，故印刷版命题不成立。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3253,
+    "at": "2026-12-13T12:52:14Z",
+    "module": "Audit.A3253",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3253.claim_2": {
+   "id": "A3253.claim_2",
+   "form": "A3253",
+   "paper": "1005.1392",
+   "user": "lizaixi01",
+   "label": "Lemma 9.3",
+   "original": "Any set $P$ of $n$ points in $\\mathbb{R}^d$ determine at most $n^{d^2}$ regions, such that any two points in the same region are in the same collection of simplices with vertices in $P$.",
+   "plain": "按第 1 节第 210 行一般位置全局约定与引文 [Po]（Pólya 超平面划分开区域）形式化 Lemma 9.3：对任意正整数 $d, n \\ge 1$ 及 $\\mathbb{R}^d$ 中任意处于一般位置的 $n$ 点集 $P$，存在至多 $k \\le n^{d^2}$ 个区域覆盖由 $P$ 张成超平面排布的补集 $\\mathbb{R}^d \\setminus \\bigcup_{T \\in \\binom{P}{d}} \\mathrm{aff}(T)$，使得落在同一区域中的任意两点属于完全相同的由 $P$ 中 $(d+1)$ 元子集张成的闭单纯形集合。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3253,
+    "at": "2026-12-13T12:52:14Z",
+    "module": "Audit.A3253",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_1": {
+   "id": "A3252.claim_1",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Section 1 (coset equality claim, p. 3)",
+   "original": "Clearly, $\\mathcal{C}_{(q, m, \\delta)}$ and $\\mathcal{C}_{(q, m, \\delta')}$ are identical for two different $\\delta$ and $\\delta'$, as long as $\\delta$ and $\\delta'$ are from the same $q$-cyclotomic coset modulo $n$.",
+   "plain": "按第 1 节全局约定（$m > 1$，$n = q^m - 1$，$2 \\le \\delta, \\delta' < n$，$\\alpha$ 为 $\\mathbb{F}_{q^m}^*$ 生成元），若 $\\delta \\ne \\delta'$ 属于同一个模 $n$ 的 $q$-分圆陪集，则窄义本原 BCH 码 $\\mathcal{C}_{(q,m,\\delta)}$ 与 $\\mathcal{C}_{(q,m,\\delta')}$ 相等。按印刷版忠实形式化并已证伪：取 $q=2, m=3, n=7, \\delta=2, \\delta'=4 \\in C_2 = \\{2, 4, 1\\}$，由于生成多项式 $g_{(q,m,\\delta)}(x) = \\operatorname{lcm}(m_1, \\dots, m_{\\delta-1})$ 取的是 $1$ 到 $\\delta-1$ 的最小公倍式，$\\mathcal{C}_{(2,3,2)}$ 仅要求 $\\alpha^1$ 为根（码字 $x^3+x+1$ 属于其中），而 $\\mathcal{C}_{(2,3,4)}$ 还要求 $\\alpha^3$ 为根（$x^3+x+1$ 在 $\\alpha^3$ 处非零），故两码不相等。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_2": {
+   "id": "A3252.claim_2",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Lemma 1",
+   "original": "The largest $q$-cyclotomic coset leader modulo $n=q^m-1$ is $\\delta_1=(q-1)q^{m-1}-1.$ Furthermore, $|C_{\\delta_1}|=m.$",
+   "plain": "对任意素数幂 $q$ 与整数 $m > 1$，模 $n = q^m - 1$ 的最大 $q$-分圆陪集首为 $\\delta_1 = (q-1)q^{m-1} - 1$，且其陪集大小 $|C_{\\delta_1}| = m$。已完整证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_3": {
+   "id": "A3252.claim_3",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 2",
+   "original": "The code $\\tilde{\\mathcal{C}}_{(q, m, \\delta_1)}$ has papameters $[n,\\, m,\\, \\delta_1+1]$, and meets the Griesmer bound. The code $\\mathcal{C}_{(q, m, \\delta_1)}$ has papameters $[n,\\, m+1,\\, \\delta_1]$, and meets the Griesmer bound.",
+   "plain": "对任意有限域 $\\mathbb{F}_q$、$m$ 次扩域 $\\mathbb{F}_{q^m}$（$m > 1$）及 $n = q^m - 1$ 阶本原单位根 $\\alpha$，本原 BCH 码 $\\tilde{\\mathcal{C}}_{(q,m,\\delta_1)}$ 具有参数 $[n, m, \\delta_1+1]$ 且达到 Griesmer 界；窄义本原 BCH 码 $\\mathcal{C}_{(q,m,\\delta_1)}$ 具有参数 $[n, m+1, \\delta_1]$ 且达到 Griesmer 界。已完整证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_4": {
+   "id": "A3252.claim_4",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Lemma 3",
+   "original": "The second largest $q$-cyclotomic coset leader modulo $n$ is $\\delta_2=(q-1)q^{m-1}-1-q^{\\lfloor (m-1)/2\\rfloor}$. Furthermore, $|C_{\\delta_2}|= m$ if $m$ is odd, and $|C_{\\delta_2}| = m/2$ if $m$ is even.",
+   "plain": "对任意素数幂 $q$ 与整数 $m > 1$，模 $n = q^m - 1$ 的第二大 $q$-分圆陪集首为 $\\delta_2 = (q-1)q^{m-1} - 1 - q^{\\lfloor(m-1)/2\\rfloor}$，且当 $m$ 为奇数时 $|C_{\\delta_2}| = m$，当 $m$ 为偶数时 $|C_{\\delta_2}| = m/2$。已完整证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_5": {
+   "id": "A3252.claim_5",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 4",
+   "original": "The code $\\tilde{\\mathcal{C}}_{(q, m, \\delta_2)}$ has parameters $[n,\\, \\tilde{k},\\, \\tilde{d}]$, where $\\tilde{d} \\geq \\delta_2+1$ and $\\tilde{k}=2m$ for odd $m$, $\\tilde{k}=\\frac{3m}{2}$ for even $m$. When $q=2$ and $m$ is odd, $\\tilde{d} = \\delta_2+1$ and the weight distribution of the code is given in Table 1. When $q=2$ and $m$ is even, $\\tilde{d} = \\delta_2+1$ and the weight distribution of the code is given in Table 2. When $q$ is an odd prime, $\\tilde{d} = \\delta_2+1$ and $\\tilde{\\mathcal{C}}_{(q, m, \\delta_2)}$ is a three-weight code with the weight distribution of Table 3 for odd $m$ and Table 4 for even $m$.",
+   "plain": "在第 1 节全局定义条件（$m > 1$ 且设计距离满足 $2 \\le \\delta_2 < n$）下，本原 BCH 码 $\\tilde{\\mathcal{C}}_{(q,m,\\delta_2)}$ 的维数 $\\tilde{k}$ 在 $m$ 为奇数时为 $2m$、偶数时为 $3m/2$，最小距离 $\\tilde{d} \\ge \\delta_2 + 1$；且当 $q=2$ 或 $q$ 为奇素数时 $\\tilde{d} = \\delta_2 + 1$，其精确码重分布分别由 Table 1（$q=2$ 奇 $m$）、Table 2（$q=2$ 偶 $m$）、Table 3（奇素数 $q$ 奇 $m$）、Table 4（奇素数 $q$ 偶 $m$）给出。已完整证明（含全部四张重量分布表）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_6": {
+   "id": "A3252.claim_6",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 5",
+   "original": "Let $q$ be an odd prime, and let $m \\geq 4$. When $m$ is odd, all the codewords of $\\tilde{\\mathcal{C}}_{\\delta_2}$ with minimum weight $\\tilde{d}=\\delta_2+1$ are those $\\mathbf{c}_{(a,b)}$ such that $ab \\neq 0$ and $\\eta'(-a)\\eta(\\mathrm{Tr}(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 1 \\pmod{4}$, where $x_0$ is the unique solution of $a^{q^{(m+1)/2}}x^q+ax+b^{q^{(m+1)/2}}=0$; and $ab \\neq 0$ and $\\iota^{3m+1}\\eta'(-a)\\eta(\\mathrm{Tr}(a x_0^{1+q^{(m+1)/2}}))=1$ if $q \\equiv 3 \\pmod{4}$, where $x_0$ is the unique solution of $a^{q^{(m+1)/2}}x^q+ax+b^{q^{(m+1)/2}}=0$. When $m$ is even, all the codewords of $\\tilde{\\mathcal{C}}_{\\delta_2}$ with minimum weight $\\tilde{d}=\\delta_2+1$ are those $\\mathbf{c}_{(a,b)}$ such that $a^{q^{m/2}}+a \\neq 0$, $b \\neq 0$ and $\\mathrm{Tr}(ab^{1+q^{m/2}}/(a^{q^{m/2}}+a)^2) \\neq 0$.",
+   "plain": "对奇素数 $q$ 与 $m \\ge 4$，刻画迹表示码 $\\tilde{\\mathcal{C}}_{\\delta_2}$ 中所有达到最小重量 $\\delta_2 + 1$ 的码字 $\\mathbf{c}_{(a,b)}$（按第 3 节定义，$\\eta', \\eta$ 为二次特征，$\\iota = \\sqrt{-1}$）。按印刷版忠实形式化并已证伪：论文第 3 节证明中对复共轭高斯和 $\\overline{G(\\eta, \\chi_u)}$ 漏掉了 $\\overline{\\iota} = -\\iota = \\iota^3$ 的负号，致使 $q \\equiv 3 \\pmod 4$ 且 $m$ 为奇数时系数误写为 $\\iota^{3m+1}$（应为 $\\iota^{3m+3} = -\\iota^{3m+1}$）。取反例 $q=3, m=5, K=\\mathbb{F}_3[x]/(x^5+2x+1), a=1, b=1, x_0=1$，满足印刷条件（$3m+1=16$ 为 $4$ 的倍数，故无论 $\\iota$ 取 $\\pm i$ 均有 $\\iota^{16}=1$，且 $\\eta'(-1)\\eta(\\mathrm{Tr}(1)) = (-1)(-1) = 1$），但直接计算得 $\\mathrm{wt}(\\mathbf{c}_{(1,1)}) = 171 \\ne 153 = \\delta_2 + 1$（反而取到最大重量）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_7": {
+   "id": "A3252.claim_7",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 6",
+   "original": "The minimum distance $\\tilde{d}^\\perp$ of the dual of $\\tilde{\\mathcal{C}}_{(2, m, \\delta_2)}$ is equal to $5$ when $m \\geq 5$ is odd, and $3$ when $m \\geq 4$ is even.",
+   "plain": "二元本原 BCH 码 $\\tilde{\\mathcal{C}}_{(2, m, \\delta_2)}$ 的对偶码最小距离 $\\tilde{d}^\\perp$ 在 $m \\ge 5$ 为奇数时等于 $5$，在 $m \\ge 4$ 为偶数时等于 $3$。已完整证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_8": {
+   "id": "A3252.claim_8",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 7",
+   "original": "The code $\\mathcal{C}_{(q,\\, m,\\, \\delta_2)}$ has papameters $[n,\\, k,\\, d]$, where $d \\geq \\delta_2$ and $k = 2m+1$ for odd $m$, $k = \\frac{3m}{2}+1$ for even $m$. Furthermore, $d = \\delta_2$ if $q$ is a prime.",
+   "plain": "在第 1 节全局定义条件（$m > 1$ 且 $2 \\le \\delta_2 < n$）下，窄义本原 BCH 码 $\\mathcal{C}_{(q, m, \\delta_2)}$ 具有参数 $[n, k, d]$，其中 $d \\ge \\delta_2$，$k$ 在 $m$ 为奇数时为 $2m+1$、偶数时为 $3m/2+1$；并且当 $q$ 为素数时恰有 $d = \\delta_2$。已完整证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_9": {
+   "id": "A3252.claim_9",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 9",
+   "original": "Let $m \\geq 4$. The code $\\tilde{\\mathcal{C}}_{(q, m, \\delta_3)}$ has papameters $[n,\\, \\tilde{k},\\, \\tilde{d}]$, where $\\tilde{d} \\geq \\delta_3+1=(q-1)q^{m-1}-q^{\\lfloor (m+1)/2\\rfloor}$ and $\\tilde{k}=3m$ for odd $m$, $\\tilde{k}=\\frac{5m}{2}$ for even $m$. Furthermore, when $q=2$ and $m$ is odd, the binary code $\\tilde{\\mathcal{C}}_{(q, m, \\delta_3)}$ has minimum distance $\\tilde{d} = \\delta_3+1$ and its weight distribution is given in Table 7. When $q=2$ and $m$ is even, the binary code $\\tilde{\\mathcal{C}}_{(q, m, \\delta_3)}$ has minimum distance $\\tilde{d} = \\delta_3+1$ and its weight distribution is given in Table 8. When $q$ is an odd prime and $m \\geq 4$ is even, the code $\\tilde{\\mathcal{C}}_{(q, m, \\delta_3)}$ has minimum distance $\\tilde{d} = \\delta_3+1$ and its weight distribution is given in Table 9. When $q$ is an odd prime and $m \\geq 5$ is odd, the code $\\tilde{\\mathcal{C}}_{(q, m, \\delta_3)}$ has minimum distance $\\tilde{d} = \\delta_3+1$ and its weight distribution is given in Table 10.",
+   "plain": "对 $m \\ge 4$，本原 BCH 码 $\\tilde{\\mathcal{C}}_{(q,m,\\delta_3)}$ 的维数 $\\tilde{k}$ 在奇 $m$ 时为 $3m$、偶 $m$ 时为 $5m/2$，最小距离 $\\tilde{d} \\ge \\delta_3 + 1$；且当 $q=2$ 或 $q$ 为奇素数时 $\\tilde{d} = \\delta_3 + 1$，重量分布由 Table 7（$q=2$ 奇 $m$）、Table 8（$q=2$ 偶 $m$）、Table 9（奇素数 $q$ 偶 $m \\ge 4$）、Table 10（奇素数 $q$ 奇 $m \\ge 5$）给出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "维数与 BCH 下界部分可由 Lemma 1、3、8 推出，但四张重量分布表（Tables 7–10）的完整证明在论文中全部外引自 Kasami (1969)、Zeng-Li-Hu (2008)、Zeng-Hu-Jiang-Yue-Cao (2010) 及 Zhou-Ding (2014) 关于三项二次型/非二元 Kasami 码的指数和与多阶 Pless 幂矩分类理论，论文未给自包含证明。已通过 Python 数值检验 Tables 7–10 在 $q \\in \\{2,3,5,7\\}$、$m \\in \\{4,5,6,7,8,9\\}$ 下的全部频数均为非负整数、总和精确等于 $q^{\\tilde{k}}$，且与原文 Examples 1–4 逐项吻合，未发现反例。"
+  },
+  "A3252.claim_10": {
+   "id": "A3252.claim_10",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 10",
+   "original": "The minimum distance $\\tilde{d}^\\perp$ of the dual of $\\tilde{\\mathcal{C}}_{(2, m, \\delta_3)}$ is equal to $7$ when $m \\geq 5$ is odd, and $5$ when $m \\geq 6$ is even.",
+   "plain": "二元本原 BCH 码 $\\tilde{\\mathcal{C}}_{(2, m, \\delta_3)}$ 的对偶码最小距离 $\\tilde{d}^\\perp$ 在 $m \\ge 5$ 为奇数时等于 $7$，在 $m \\ge 6$ 为偶数时等于 $5$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "原文直接引用 Kasami (1969) 且未给证明。证明需建立 $\\tilde{\\mathcal{C}}_{(2,m,\\delta_3)}^\\perp$（定义集含 $1, 1+2^h, 1+2^{h+1}$）无重 $1,2,3,4$（偶 $m$）或 $1..6$（奇 $m$）码字，并在一般 $m$ 上构造重 $5$（偶 $m \\ge 6$）与重 $7$（奇 $m \\ge 5$）对偶码字（涉及 $\\mathbb{F}_{2^m}$ 上高次方程组解的存在性及 Kasami 码对偶的精细分析）。已对 $m=5,6$ 核验对偶距离确为 $7$ 与 $5$，未发现反例。"
+  },
+  "A3252.claim_11": {
+   "id": "A3252.claim_11",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 11",
+   "original": "Let $m \\geq 4$. The code $\\mathcal{C}_{(q,\\, m,\\, \\delta_3)}$ has papameters $[n,\\, k,\\, \\delta_3]$, where where $d = \\delta_3=(q-1)q^{m-1}-1-q^{\\lfloor (m+1)/2\\rfloor}$ and $k=3m+1$ for odd $m$, $k=\\frac{5m}{2}+1$ for even $m$.",
+   "plain": "对 $m \\ge 4$，窄义本原 BCH 码 $\\mathcal{C}_{(q, m, \\delta_3)}$ 具有参数 $[n, k, \\delta_3]$，其中 $k$ 在奇 $m$ 时为 $3m+1$、偶 $m$ 时为 $5m/2+1$，最小距离恰为 $d = \\delta_3$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "维数 $k$ 与下界 $d \\ge \\delta_3$ 可由 Lemma 1、3、8 及 BCH 界得出，但证明等号 $d = \\delta_3$（对一般素数幂 $q$ 与所有 $m \\ge 4$）在论文中被省略（原文称可推广 Kasami 1969 与 Zeng 等 2008/2010 的复杂二次型指数和证明，细节略去）。该上界需对一般素数幂 $q$ 构造达到精确重量 $\\delta_3$ 的三项迹加常数码字，当前尚未在 Lean 中完成一般构造。已核验 $(q,m) \\in \\{(2,4),(2,5),(3,4),(3,5)\\}$ 与 Table 12，均满足 $d = \\delta_3$，未发现反例。"
+  },
+  "A3252.claim_12": {
+   "id": "A3252.claim_12",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 12",
+   "original": "Let $q>2$. The codes $\\tilde{\\mathcal{C}}_{(q,\\, 3,\\, q^3-q^2-q-2)}$ and $\\mathcal{C}_{(q,\\, 3,\\, q^3-q^2-q-2)}$ have parameters $[q^3-1,\\, 7,\\, \\tilde{d} \\geq q^3-q^2-q-1]$ and $[q^3-1,\\, 8,\\, d \\geq q^3-q^2-q-2]$, respectively.",
+   "plain": "对任意素数幂 $q > 2$，$m = 3$ 时的本原 BCH 码 $\\tilde{\\mathcal{C}}_{(q, 3, q^3-q^2-q-2)}$ 与窄义本原 BCH 码 $\\mathcal{C}_{(q, 3, q^3-q^2-q-2)}$ 分别具有参数 $[q^3-1, 7, \\tilde{d} \\ge q^3-q^2-q-1]$ 与 $[q^3-1, 8, d \\ge q^3-q^2-q-2]$。已完整证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3252.claim_13": {
+   "id": "A3252.claim_13",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Theorem 13",
+   "original": "The minimum distance $d^\\perp$ of the dual of $\\mathcal{C}_{(2, m, \\delta_3)}$ is equal to $8$ when $m \\geq 5$ is odd, and $6$ when $m \\geq 6$ is even.",
+   "plain": "二元窄义本原 BCH 码 $\\mathcal{C}_{(2, m, \\delta_3)}$ 的对偶码最小距离 $d^\\perp$ 在 $m \\ge 5$ 为奇数时等于 $8$，在 $m \\ge 6$ 为偶数时等于 $6$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "原文从 Theorem 10（`claim_10`）推出 $\\mathcal{C}_{(2,m,\\delta_3)}^\\perp$ 为 $\\tilde{\\mathcal{C}}_{(2,m,\\delta_3)}^\\perp$ 的偶重子码从而得下界 $d^\\perp \\ge 8$（奇 $m \\ge 5$）与 $d^\\perp \\ge 6$（偶 $m \\ge 6$），但既依赖尚未证明的 `claim_10`，还需对一般 $m$ 构造确切重量为 $8$ 与 $6$ 的偶重对偶码字（文中未显式给出构造）。已对 $m=5,6$ 核验对偶最小距离确为 $8$ 与 $6$，未发现反例。"
+  },
+  "A3252.claim_14": {
+   "id": "A3252.claim_14",
+   "form": "A3252",
+   "paper": "1603.07007",
+   "user": "lizaixi01",
+   "label": "Section 5 (secret sharing inequality Eq. 12, p. 17)",
+   "original": "In order to have such secret sharing scheme with interesting access structures, we need a linear code $\\mathcal{C}$ over $\\mathrm{GF}(q)$ such that $w_{min}/w_{max} > (q-1)/q$, where $w_{max}$ and $w_{min}$ denote the maximum and minimum nonzero weight in $\\mathcal{C}$, respectively. The codes $\\tilde{\\mathcal{C}}_{(q,\\, m,\\, \\delta_2)}$ and $\\tilde{\\mathcal{C}}_{(q,\\, m,\\, \\delta_3)}$ satisfy the inequality in (12) when $m \\geq 5$.",
+   "plain": "第 5 节（式 (12)）宣称当 $m \\ge 5$ 时，本原 BCH 码 $\\tilde{\\mathcal{C}}_{(q, m, \\delta_2)}$ 与 $\\tilde{\\mathcal{C}}_{(q, m, \\delta_3)}$ 均满足秘密共享不等式 $w_{\\min}/w_{\\max} > (q-1)/q$。按印刷版忠实形式化并已证伪：取 $q=2, m=5$，$\\delta_3 = 7$，在 $\\mathbb{F}_{32} = \\mathbb{F}_2[x]/(x^5+x^2+1)$ 上直接构造出 $\\tilde{\\mathcal{C}}_{(2,5,7)}$ 中的重 $8$ 码字与重 $24$ 码字（亦与论文自身 Example 2 所列重量分布 $w_{\\min}=8, w_{\\max}=24$ 一致），从而 $w_{\\min}/w_{\\max} \\le 8/24 = 1/3 < 1/2 = (2-1)/2$，严格违反式 (12)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3252,
+    "at": "2026-12-13T12:52:50Z",
+    "module": "Audit.A3252",
+    "name": "refute_claim_14",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
