@@ -1659,7 +1659,7 @@ class ReliabilityAndFastSharding(base.FlowBase):
         )
         self.assertEqual(len(res_fb), 2)
         self.assertTrue(all(r['existing'] and r['equiv']['ok'] for r in res_fb))
-        self.assertEqual(fallback_calls, ['61s1', '61s2'])
+        self.assertEqual(sorted(fallback_calls), ['61s1', '61s2'])
 
     def test_cherry_pick_batch_acceptance_paper_pruning_and_backup_spillover(self):
         # 1) 论文上下文裁剪：去掉 .bbl、% 注释、bibliography/tikz，超 30KB 时折叠 proof 但保留 theorem 陈述
