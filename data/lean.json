@@ -51585,6 +51585,59 @@
     "effort": "xhigh"
    },
    "package": true
+  },
+  "A3258": {
+   "id": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "issue": 3258,
+   "at": "2026-12-13T12:54:13Z",
+   "version": "v4",
+   "skipped": [
+    {
+     "label": "Theorem 1",
+     "why": "Theorem 1 asserts the algorithmic decidability of the primitive positive definability problem Expr_pp(Gamma) for finite relational signature reducts Gamma of finitely bounded ordered homogeneous Ramsey structures Delta. Formalizing this statement faithfully requires a standard computability/Primcodable encoding for arbitrary finite relational signatures and tuples of quantifier-free FirstOrder.Language.Formula inputs together with primitive-positive formula fragments, which Mathlib v4.36.0 lacks; moreover its proof depends on Theorem 4 (Bodirsky-Nesetril preservation theorem) and Theorem 12 (Kechris-Pestov-Todorcevic theorem), neither of which is in Mathlib."
+    },
+    {
+     "label": "Theorem 2",
+     "why": "Theorem 2 asserts the algorithmic decidability of the existential and existential positive definability problems Expr_ex(Gamma) and Expr_ep(Gamma) under the same hypotheses as Theorem 1. Mathlib v4.36.0 lacks a Primcodable/computability interface for decision problems over FirstOrder.Language.Formula fragments (existential and existential-positive formulas), and the proof relies on Theorem 4 (Los-Tarski and Homomorphism Preservation) and Theorem 12 (KPT), which are not in Mathlib."
+    },
+    {
+     "label": "Proposition 3",
+     "why": "Proposition 3 asserts the existence of an ordered homogeneous Ramsey directed graph Delta whose Expr_pp(Delta) and Expr_ep(Delta) problems are undecidable. Aside from lacking the computability formalization of Expr_pp/Expr_ep over FirstOrder.Language.Formula, Mathlib v4.36.0 lacks Fraisse limit existence (explicitly marked TODO in Mathlib.ModelTheory.Fraisse), Henson's 2^omega antichain of finite tournaments, and the Nesetril-Rodl Partite Lemma."
+    },
+    {
+     "label": "Theorem 4",
+     "why": "Theorem 4 is a cited external preservation theorem (combining Ryll-Nardzewski, Los-Tarski, the Homomorphism Preservation Theorem, and Bodirsky-Nesetril 2006) stated without proof in this paper. Mathlib v4.36.0 lacks formal APIs for primitive-positive and existential-positive first-order formula fragments as well as all four preservation theorems."
+    },
+    {
+     "label": "Theorem 12",
+     "why": "Theorem 12 is the cited external theorem of Kechris, Pestov, and Todorcevic (2005) characterizing the Ramsey property of an ordered homogeneous structure by extreme amenability of its automorphism group (stated without proof in this paper). Mathlib v4.36.0 lacks the pointwise-convergence topological group structure on FirstOrder.Language.Equiv and the KPT equivalence."
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
+  },
+  "A3245": {
+   "id": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "issue": 3245,
+   "at": "2026-12-13T12:54:23Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "gpt-6.3-astra",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -265885,6 +265938,1427 @@
      "harness": "antigravity",
      "harness_version": "unknown",
      "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_1": {
+   "id": "A3258.claim_1",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Lemma 13",
+   "original": "Let $G$ be an extremely amenable group, and let $H$ be an open subgroup of $G$. Then $H$ is extremely amenable.",
+   "plain": "设 $G$ 为拓扑群，$H$ 为 $G$ 的开子群（带子空间拓扑）。若 $G$ 是极顺从的（extremely amenable，即 $G$ 在任意非空紧 Hausdorff 空间上的连续作用都有不动点；按拓扑动力学的标准约定，紧流空间为非空），则 $H$ 也是极顺从的。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_2": {
+   "id": "A3258.claim_2",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Lemma 19",
+   "original": "Let $\\Xi_1,\\ldots,\\Xi_m$ be ordered and Ramsey, and set $\\Xi:=\\Xi_1\\times\\cdots\\times\\Xi_m$. Let moreover a number $k\\geq 1$, an $n$-tuple $(a^1,\\ldots,a^n) \\in\\Xi$, and finite $F_i\\subseteq\\Xi_i$ be given. Then there exist finite $S_i\\subseteq\\Xi_i$ with the property that whenever the $n$-tuples in $S:=S_1\\times\\cdots\\times S_m$ of type $\\operatorname{tp}(a^1,\\ldots,a^n)$ are colored with $k$ colors, then there is a copy of $F:=F_1\\times\\cdots\\times F_m$ in $S$ on which the coloring is constant.",
+   "plain": "有序 Ramsey 乘积引理（Ordered Ramsey Product Lemma）：设 $m\\ge 1$，$\\Xi_1,\\dots,\\Xi_m$ 是有序且具有 Ramsey 性质的关系结构（即每个结构中存在一个二元关系符号解释为全序，且其有限诱导子结构龄满足 Ramsey 划分性质）。对任意 $k\\ge 1$、任意 $n$-元组 $(a^1,\\dots,a^n)\\in \\prod_{i=1}^m \\Xi_i$ 以及有限子结构 $F_i\\subseteq \\Xi_i$，存在有限子结构 $S_i\\subseteq \\Xi_i$，使得对 $S=\\prod_i S_i$ 中所有与 $(a^1,\\dots,a^n)$ 同型（即每个分量具有相同一阶型）的 $n$-元组的任意 $k$-染色，都存在 $F=\\prod_i F_i$ 在 $S$ 中的一个同构副本 $F'=\\prod_i F'_i$，使该染色在 $F'$ 上为常值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_3": {
+   "id": "A3258.claim_3",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Lemma 23",
+   "original": "Let $\\Theta$ be a structure, $m \\geq 1$, and let $R\\subseteq \\Theta^n$ be a relation which intersects precisely $m$ $n$-orbits of $\\Theta$. If a function $f \\colon \\Theta^p \\to \\Theta$ violates $R$, then $f$ generates over $\\Theta$ a function of arity $m$ which violates $R$, too.",
+   "plain": "设 $\\Theta$ 为任意一阶结构，$m\\ge 1$，$p\\ge 1$，$R\\subseteq \\Theta^n$ 为恰好与 $\\Theta$ 的 $m$ 个 $n$-轨道（在 $\\operatorname{Aut}(\\Theta)$ 作用下的轨道）相交的关系。若 $p$ 元运算 $f:\\Theta^p\\to\\Theta$ 破坏 $R$（即不保持 $R$），则 $f$ 在 $\\Theta$ 上生成（即属于包含 $\\{f\\}\\cup\\operatorname{Aut}(\\Theta)$ 的最小局部闭克隆）一个同样破坏 $R$ 的 $m$ 元运算 $g:\\Theta^m\\to\\Theta$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_4": {
+   "id": "A3258.claim_4",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Proposition 26",
+   "original": "Let $\\Theta$ be any relational structure for which $o^\\Theta(2)$ is finite. Then every minimal closed clone above $\\operatorname{End}(\\Theta)$ is generated by a function of arity at most $2\\cdot o^\\Theta(2)-1$ together with $\\operatorname{End}(\\Theta)$.",
+   "plain": "设 $\\Theta$ 为任意关系结构，其 $2$-轨道数 $o^\\Theta(2)$（依第 4.4 节本命题前后的记号与证明，$o^\\Theta(2)$ 指 $\\operatorname{Aut}(\\Theta)$ 作用在 $\\Theta^2$ 上的轨道数）有限。则每一个在 $\\operatorname{End}(\\Theta)$（作为局部闭克隆，即由 $\\operatorname{End}(\\Theta)$ 生成的局部闭克隆）之上的极小局部闭克隆，都可以由 $\\operatorname{End}(\\Theta)$ 与单个元数不超过 $2\\cdot o^\\Theta(2)-1$ 的运算共同生成。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_5": {
+   "id": "A3258.claim_5",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Lemma 8",
+   "original": "Let $\\Xi$ be ordered Ramsey, let $\\Omega$ be $\\omega$-categorical, and let $f \\colon \\Xi\\To \\Omega$ be a function. Then for all finite substructures $F\\subseteq \\Xi$ there is a copy of $F$ in $\\Xi$ on which $f$ is canonical.",
+   "plain": "设 $\\Xi$ 为有序 Ramsey 关系结构，$\\Omega$ 为 $\\omega$-范畴结构（其完全一阶理论在同构意义下有唯一可数模型），$f : \\Xi \\to \\Omega$ 为任意函数。则对 $\\Xi$ 的每个有限诱导子结构 $F \\subseteq \\Xi$，均存在 $F$ 在 $\\Xi$ 中的同构副本 $F'$，使得 $f$ 在 $F'$ 上是典范的（canonical，即保持所有正长度元组的一阶型等价性）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明需对 $F$ 中各长度元组按 $f(a)$ 在 $\\Omega$ 中的一阶型染色并迭代使用 $\\Xi$ 的有序 Ramsey 性质；为保证颜色数有限，关键步骤依赖 Ryll-Nardzewski 定理（$\\omega$-范畴推出对每个 $n\\ge 1$ 仅有有限个 $n$-型），而 Mathlib v4.36.0 尚无省略型定理与 Ryll-Nardzewski 定理。该引理为经典真命题，小有限结构与 $(\\mathbb{Q},<)$ 检验无反例。"
+  },
+  "A3258.claim_6": {
+   "id": "A3258.claim_6",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Proposition 10",
+   "original": "Let $\\Delta$ be ordered homogeneous Ramsey, and let $c_1,\\ldots,c_n\\in \\Delta$. Then $(\\Delta,c_1,\\ldots,c_n)$ is ordered homogeneous Ramsey as well.",
+   "plain": "设 $\\Delta$ 为有序、齐性且具有 Ramsey 性质的关系结构，$c_1,\\dots,c_n \\in \\Delta$ 为有限个常数。则以这 $n$ 个常数符号扩张得到的结构 $(\\Delta, c_1, \\dots, c_n)$ 仍然是有序、齐性且具有 Ramsey 性质的。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "有序性直接继承，齐性已在 claim_18 证毕，且其拓扑动力学核心步骤（极顺从群的开子群仍极顺从）已在 claim_1 与 claim_19 证毕；唯独将有序齐性结构的 Ramsey 性质与其自同构群极顺从性等价起来的外部定理 Theorem 12（Kechris-Pestov-Todorcevic 2005）尚未在 Mathlib 中形式化，故标为 open；对 $(\\mathbb{Q},<)$ 加常数等标准例检验无反例。"
+  },
+  "A3258.claim_7": {
+   "id": "A3258.claim_7",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Lemma 14",
+   "original": "Let $\\Delta$ be ordered homogeneous Ramsey with finite relational signature, $f \\colon \\Delta \\To \\Delta$, and let $c_1,\\ldots,c_n\\in \\Delta$. Then $f$ generates over $\\Delta$ a function which agrees with $f$ on $\\{c_1,\\ldots,c_n\\}$ and which is canonical as a function from $(\\Delta,c_1,\\ldots,c_n)$ to $\\Delta$.",
+   "plain": "设 $\\Delta$ 为可数（按全文第 1 节与证明第 509 行的可数穷竭约定）有限关系语言下的有序齐性 Ramsey 结构，$f : \\Delta \\to \\Delta$，$c_1,\\dots,c_n \\in \\Delta$。则 $f$ 在 $\\Delta$ 上生成（即属于包含 $\\{f\\}\\cup \\operatorname{Aut}(\\Delta)$ 的最小局部闭变换幺半群）一个函数 $g : \\Delta \\to \\Delta$，满足对每个 $i$ 有 $g(c_i) = f(c_i)$，且 $g$ 作为从 $(\\Delta, c_1,\\dots,c_n)$ 到 $\\Delta$ 的映射是典范的。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明依赖 Proposition 10（claim_6，即常数扩张保持 Ramsey 性质，依赖 KPT 定理）、Lemma 8（claim_5，依赖 Ryll-Nardzewski 定理）以及有限关系语言齐性结构的量词消去与型空间有限性；因依赖上述尚未封闭证明的 claim_5 与 claim_6，标为 open；在 $(\\mathbb{Q},<)$ 上检验无反例。"
+  },
+  "A3258.claim_8": {
+   "id": "A3258.claim_8",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Lemma 16",
+   "original": "Let $\\Theta$ be a structure with a finite relational signature which is a reduct of an ordered homogeneous Ramsey structure $\\Delta$ in a finite relational signature, and let $\\N$ be a minimal closed monoid above $\\End(\\Theta)$. Then there exist constants $c_1,\\ldots,c_{n(\\Theta)}\\in \\Delta$ and a function $f$ which is canonical as a function from $(\\Delta,c_1,\\ldots,c_{n(\\Theta)})$ to $\\Delta$ such that $\\N$ is generated by $\\End(\\Theta)$ and $f$.",
+   "plain": "设 $\\Theta$ 为有限关系语言下的结构，它是可数有限关系语言有序齐性 Ramsey 结构 $\\Delta$ 的约化（reduct），且 $\\mathcal{N}$ 是 $\\operatorname{End}(\\Theta)$ 之上的极小局部闭幺半群。则存在常数 $c_1,\\dots,c_{n(\\Theta)} \\in \\Delta$（其中 $n(\\Theta)$ 为 $\\Theta$ 关系元数上确界）及从 $(\\Delta, c_1,\\dots,c_{n(\\Theta)})$ 到 $\\Delta$ 的典范函数 $f$，使得 $\\mathcal{N}$ 由 $\\operatorname{End}(\\Theta)$ 与 $f$ 共同生成。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明先任取 $g \\in \\mathcal{N} \\setminus \\operatorname{End}(\\Theta)$ 找到其破坏某关系的元组 $(c_1,\\dots,c_{n(\\Theta)})$，再直接调用 Lemma 14（claim_7）将 $g$ 典范化并结合极小性（claim_20）完成；因直接依赖尚未封闭证明的 claim_7，标为 open；无反例。"
+  },
+  "A3258.claim_9": {
+   "id": "A3258.claim_9",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Proposition 17",
+   "original": "Let $\\Theta$ be a finite relational signature reduct of an ordered homogeneous finite relational signature Ramsey structure $\\Delta$. Then there are finitely many minimal closed monoids above $\\End(\\Theta)$, and every closed monoid containing $\\End(\\Theta)$ contains a minimal one.",
+   "plain": "设 $\\Theta$ 为可数有限关系语言有序齐性 Ramsey 结构 $\\Delta$ 的有限关系语言约化。则 $\\operatorname{End}(\\Theta)$ 之上仅有有限多个极小局部闭幺半群，并且每一个真包含 $\\operatorname{End}(\\Theta)$ 的局部闭幺半群（按第 4.4 节 Definition 15 语境，'containing' 指真包含 $\\operatorname{End}(\\Theta) \\subsetneq \\mathcal{M}$）都包含至少一个极小局部闭幺半群。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明直接依赖 Lemma 14（claim_7）、Lemma 16（claim_8）以及有限关系语言齐性结构的量词消去与有限型数界 $j \\cdot s^r$；因依赖尚未封闭证明的 claim_7 与 claim_8，标为 open；对 $(\\mathbb{Q},<)$ 及其约化检验极小闭幺半群均有限且满足包含性，无反例。"
+  },
+  "A3258.claim_10": {
+   "id": "A3258.claim_10",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Lemma 21",
+   "original": "Let $\\Delta$ be ordered homogeneous Ramsey with finite relational signature, and let $f \\colon \\Delta^m\\To \\Delta$. Let moreover finite tuples $c_1=(c_1^1,\\ldots,c_1^{n_1}),\\ldots,c_m=(c_m^1,\\ldots,c_m^{n_m})$ of constants in $\\Delta$ be given. Then $f$ generates over $\\Delta$ an $m$-ary operation $g$ on $\\Delta$ which is canonical as a function from $(\\Delta,c_1)\\mult\\cdots\\mult(\\Delta,c_m)$ to $\\Delta$ and which agrees with $f$ on all tuples $(c_1^{j_1},\\ldots,c_m^{j_m})$.",
+   "plain": "设 $\\Delta$ 为可数有限关系语言有序齐性 Ramsey 结构，$m \\ge 1$，$f : \\Delta^m \\to \\Delta$，给定有限常数元组 $c_1,\\dots,c_m$（长度分别为 $n_1,\\dots,n_m$）。则 $f$ 在 $\\Delta$ 上生成（属于包含 $\\{f\\}\\cup \\operatorname{Aut}(\\Delta)$ 的最小局部闭克隆）一个 $m$ 元运算 $g : \\Delta^m \\to \\Delta$，它在乘积结构 $(\\Delta,c_1)\\times\\cdots\\times(\\Delta,c_m) \\to \\Delta$ 上是典范的，且在所有元组 $(c_1^{j_1},\\dots,c_m^{j_m})$ 上与 $f$ 取值相同。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明将已证毕的有序 Ramsey 乘积引理 Lemma 19（claim_2）与 Proposition 10（claim_6，常数扩张保持 Ramsey 性质）及 Lemma 14 的可数穷竭典范化构造相结合；因依赖尚未封闭证明的 claim_6（KPT 定理）及量词消去/有限型数，标为 open；无反例。"
+  },
+  "A3258.claim_11": {
+   "id": "A3258.claim_11",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Proposition 24",
+   "original": "Let $\\Theta$ be a finite relational signature reduct of an ordered homogeneous Ramsey structure $\\Delta$ with finite relational signature. Then there are finitely many minimal closed clones above $\\Pol(\\Theta)$, and every closed clone containing $\\Pol(\\Theta)$ contains a minimal one.",
+   "plain": "设 $\\Theta$ 为可数有限关系语言有序齐性 Ramsey 结构 $\\Delta$ 的有限关系语言约化。则 $\\operatorname{Pol}(\\Theta)$ 之上仅有有限多个极小局部闭克隆，并且每一个真包含 $\\operatorname{Pol}(\\Theta)$ 的局部闭克隆（按 Definition 22 语境指真包含）都包含至少一个极小局部闭克隆。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明结合已证毕的降元引理 Lemma 23（claim_3）与高元带常数典范化引理 Lemma 21（claim_10）及有限型空间计数；因直接依赖尚未封闭证明的 claim_10，标为 open；无反例。"
+  },
+  "A3258.claim_12": {
+   "id": "A3258.claim_12",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 3, line 284",
+   "original": "Clearly, when $\\Theta$ is a reduct of a structure $\\Delta$, then $\\Aut(\\Theta)\\supseteq\\Aut(\\Delta)$.",
+   "plain": "若关系结构 $\\Theta$ 是同域结构 $\\Delta$ 的约化（所有关系在 $\\Delta$ 中一阶可定义），则 $\\operatorname{Aut}(\\Delta) \\subseteq \\operatorname{Aut}(\\Theta)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_13": {
+   "id": "A3258.claim_13",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 3, line 288",
+   "original": "Observe that a permutation $\\alpha$ acting on the domain of a structure $\\Theta$ is an automorphism iff both $\\alpha$ and its inverse preserve all relations of $\\Theta$.",
+   "plain": "对任意关系结构 $\\Theta$ 及其论域上的置换 $\\alpha$，$\\alpha$ 是 $\\Theta$ 的自同构当且仅当 $\\alpha$ 与 $\\alpha^{-1}$ 均保持 $\\Theta$ 的所有关系。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_14": {
+   "id": "A3258.claim_14",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.1, line 322",
+   "original": "every canonical function from $\\Xi$ to $\\Omega$ does define a function from $S^{\\Xi}$ to $S^{\\Omega}$ [which respects the sorts, i.e., $n$-types are sent to $n$-types].",
+   "plain": "任意从结构 $\\Xi$ 到 $\\Omega$ 的典范函数 $f$ 都诱导一个保类（将 $n$-型映为 $n$-型）的型映射 $\\sigma : S^{\\Xi} \\to S^{\\Omega}$，满足对所有 $n\\ge 1$ 及 $n$-元组 $a$ 有 $\\operatorname{tp}^{\\Omega}(f(a)) = \\sigma_n(\\operatorname{tp}^{\\Xi}(a))$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_15": {
+   "id": "A3258.claim_15",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.2, line 373 (End monoid)",
+   "original": "The set $\\End(\\Delta)$ of endomorphisms of a structure $\\Delta$ forms a transformation monoid, i.e., it is closed under composition $f\\circ g$ and contains the identity function $\\id$. Moreover, it is closed (also called locally closed or local) in the topological sense.",
+   "plain": "任意结构 $\\Delta$ 的自同态集 $\\operatorname{End}(\\Delta)$ 包含恒等映射、对复合封闭，且在离散乘积拓扑下局部闭，因此是一个局部闭变换幺半群。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_16": {
+   "id": "A3258.claim_16",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.2, line 373 (monoid preservation)",
+   "original": "This implies that if a set $\\F$ of functions from $D$ to $D$ preserves a set of given relations, then so does the smallest closed monoid containing $\\F$.",
+   "plain": "若函数族 $\\mathcal{F} \\subseteq D^D$ 中的每个映射都保持给定关系 $R \\subseteq D^r$，则包含 $\\mathcal{F}$ 的最小局部闭变换幺半群中的每个映射也保持 $R$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_17": {
+   "id": "A3258.claim_17",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.2, lines 385-388",
+   "original": "Note that every operation $f \\colon D \\To D$ generates an operation $g$ over $\\Delta$ that is canonical as a function from $\\Delta$ to $\\Delta$, namely the identity operation.",
+   "plain": "对任意结构 $\\Delta$ 与函数 $f : \\Delta \\to \\Delta$，恒等映射 $\\operatorname{id}$ 既属于 $f$ 在 $\\Delta$ 上生成的局部闭幺半群，又是从 $\\Delta$ 到 $\\Delta$ 的典范函数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_18": {
+   "id": "A3258.claim_18",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.3, line 407",
+   "original": "We remark that it is easy to see that the expansion of any homogeneous structure by finitely many constants is again homogeneous.",
+   "plain": "将任意齐性关系结构 $\\Delta$ 用有限个常数 $c_1,\\dots,c_n \\in \\Delta$ 扩张后，所得结构 $(\\Delta, c_1,\\dots,c_n)$ 仍然是齐性的。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_19": {
+   "id": "A3258.claim_19",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.3, line 420",
+   "original": "Note that the automorphism group of $(\\Delta,c_1,\\ldots,c_n)$ is an open subgroup of $\\Aut(\\Delta)$.",
+   "plain": "在论域取离散拓扑所诱导的逐点收敛拓扑下，固定有限个常数 $c_1,\\dots,c_n \\in \\Delta$ 的自同构子群 $\\operatorname{Aut}(\\Delta, c_1,\\dots,c_n)$ 是 $\\operatorname{Aut}(\\Delta)$ 的开子群。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_20": {
+   "id": "A3258.claim_20",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.4, line 528",
+   "original": "Clearly, every minimal monoid above $\\M$ is generated by a single function together with $\\M$.",
+   "plain": "若局部闭幺半群 $\\mathcal{N}$ 是 $\\mathcal{M}$ 之上的极小闭幺半群，则存在 $f \\notin \\mathcal{M}$ 使得 $\\mathcal{N}$ 由 $\\mathcal{M} \\cup \\{f\\}$ 生成。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_21": {
+   "id": "A3258.claim_21",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.5, line 583",
+   "original": "Denote the set of all polymorphisms of $\\Delta$ by $\\Pol(\\Delta)$. Irrespectively of the structure $\\Delta$, this set contains all finitary projections and is closed under composition. ... In addition, the clone $\\Pol(\\Delta)$ is a closed subset ... This means that if a set $\\F$ of finitary functions on a domain $D$ preserves a set of given relations, then so does the smallest closed clone containing $\\F$.",
+   "plain": "对任意结构 $\\Delta$，多态克隆 $\\operatorname{Pol}(\\Delta)$ 是局部闭克隆；且若有限元运算族 $\\mathcal{F}$ 保持某关系 $R$，则包含 $\\mathcal{F}$ 的最小局部闭克隆中的所有运算也都保持 $R$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_22": {
+   "id": "A3258.claim_22",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.5, line 602",
+   "original": "Every minimal closed clone above $\\C$ is generated by $\\C$ plus a single function $f$ outside $\\C$.",
+   "plain": "若局部闭克隆 $\\mathcal{D}$ 是 $\\mathcal{C}$ 之上的极小闭克隆，则存在某个正元数运算 $f \\notin \\mathcal{C}$ 使得 $\\mathcal{D}$ 由 $\\mathcal{C}$ 与 $f$ 共同生成。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3258.claim_23": {
+   "id": "A3258.claim_23",
+   "form": "A3258",
+   "paper": "1012.2381",
+   "user": "lizaixi01",
+   "label": "Section 4.5, line 640",
+   "original": "Observe that in Proposition 26, if $\\Theta$ is a reduct of a structure $\\Delta$, we can also write $2\\cdot o^\\Delta(2)-1$ for the arity bound if we wish to have a bound which is independent of $\\Theta$, since $\\Delta$ has at least as many $2$-orbits as $\\Theta$.",
+   "plain": "若关系结构 $\\Theta$ 是 $\\Delta$ 的约化且 $\\Delta$ 仅有有限个 $2$-轨道，则 $\\Theta$ 也仅有有限个 $2$-轨道且 $o^\\Theta(2) \\le o^\\Delta(2)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3258,
+    "at": "2026-12-13T12:54:13Z",
+    "module": "Audit.A3258",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3245.claim_1": {
+   "id": "A3245.claim_1",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Section 2, dimension and subspace metric",
+   "original": "$\\dim(X+Y)=\\dim X+\\dim Y-\\dim(X\\cap Y)$; $\\dist(X,Y):=\\dim(X+Y)-\\dim(X\\cap Y)=\\dim X+\\dim Y-2\\dim(X\\cap Y)$.",
+   "plain": "任意有限域 L 和正整数 m，L^m 维数是 m。对所有子空间证明和与交的维数关系及两种距离表达式，并核对非负、零距离当且仅当相同、对称和三角不等式。和是子模格的上确界，非负由自然数类型给出。d_compat 证明减法无截断。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_2": {
+   "id": "A3245.claim_2",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Definition 2.1, elementary abelian group and cardinality",
+   "original": "$\\C$ is a vector space over $\\F_2$ under $\\boxsum$, with scalar multiplication $0\\cdot X=0$ and $1\\cdot X=X$. In particular the cardinality of a linear subspace code is a power of $2$.",
+   "plain": "用有限交换群 A 单射编号子空间，word 的像就是码。零元对应零子空间，x+x=0，平移保持距离。这等价于在码字集合上给定原文的加法，不要求它是子空间的和，也不限定码为固定基构造。任意这样的码的加法都来自二元向量空间结构，大小正好是 2 的维数次幂。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_3": {
+   "id": "A3245.claim_3",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equation (1)",
+   "original": "$\\dim(X\\boxsum Y)=\\dist(X,Y)\\qquad (X,Y\\in\\C)$.",
+   "plain": "在任意有限域、任意正维数下，码中两个元素的群和所对应的子空间维数等于两个子空间的距离。将二者同时平移第二个码字即得。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_4": {
+   "id": "A3245.claim_4",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equation (2)",
+   "original": "$\\langle\\mathbf 1_X,\\mathbf 1_Y\\rangle=|X\\cap Y|=2^{\\dim(X\\cap Y)}$.",
+   "plain": "任意二元子空间的元素个数是 2 的维数次幂。两指示向量在全部环境向量上逐项相乘求和得到交的基数，并包括自内积公式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_5": {
+   "id": "A3245.claim_5",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equations (3) and (4)",
+   "original": "$u_X=2^{-\\dim X/2}\\mathbf 1_X$, $\\langle u_X,u_Y\\rangle=2^{-(\\dim X+\\dim Y)/2}\\,2^{\\dim(X\\cap Y)}=2^{-\\dist(X,Y)/2}$.",
+   "plain": "weight k 表示 (√2)^k 的倒数，故奇维的半次幂也精确保留。验证单位化、缩放内积和按子空间距离取权的全部等式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_6": {
+   "id": "A3245.claim_6",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equations (5) and (6), Gram matrix",
+   "original": "$M=(2^{-\\dist(X,Y)/2})_{X,Y\\in\\C}$, $M_{X,Y}=2^{-\\dist(X,Y)/2}=2^{-\\dim(X\\boxsum Y)/2}$.",
+   "plain": "任意二元线性子空间码的 M 是单位化指示向量列矩阵的共轭转置乘自身，半正定，非奇异等价于列线性无关，也等价于正定。对角元为 1，逐项的距离式等于群和维数式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_7": {
+   "id": "A3245.claim_7",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Proposition 3.1",
+   "original": "If the Gram matrix $M$ of (5) is nonsingular, then $|\\C|\\le 2^n$.",
+   "plain": "对每个二元线性子空间码，若 M 可逆，则码字个数至多是 2^n。由列无关消去非零归一化因子后，用实函数空间的维数作上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_8": {
+   "id": "A3245.claim_8",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Definition 3.2, character values",
+   "original": "$\\chi(g)^2=\\chi(g+g)=\\chi(0)=1$, so $\\chi(g)\\in\\{+1,-1\\}$.",
+   "plain": "取复值加法特征标 AddChar，对任意有限交换群满足每个 g 都有 g+g=0，证明取值平方为 1 且为 ±1，实部 cv 恢复原复数。此处用作者公式中的指数整除 2 的条件。例 3.7 对阶数的字面断言另作检查。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_9": {
+   "id": "A3245.claim_9",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Lemma 3.3",
+   "original": "$|\\widehat G|=|G|$; $\\sum_{g\\in G}\\chi(g)\\psi(g)=|G|$ if $\\chi=\\psi$, and $0$ otherwise. The character vectors form an orthogonal basis of $\\mathbb R^G$.",
+   "plain": "对任意有限初等阿贝尔 2 群，特征标个数等于群阶。逐对计算无共轭的实内积，同一特征标时为群阶，不同时为零。这族向量构成实函数空间的基。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_10": {
+   "id": "A3245.claim_10",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Proposition 3.4 and equation (7)",
+   "original": "$\\mu_\\chi=\\sum_{Z\\in\\C}2^{-\\dim Z/2}\\chi(Z)$; $M\\chi=\\mu_\\chi\\chi$. $M$ is nonsingular if and only if $\\mu_\\chi\\ne 0$ for every character $\\chi$.",
+   "plain": "所有特征标给出非零特征向量，特征值为式 (7) 的全群求和，向量构成基。M 可逆当且仅当没有零特征值，平凡特征标的特征值严格为正。证明用群平移换元和特征标基展开。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_11": {
+   "id": "A3245.claim_11",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Lemma 3.5 and equation (8)",
+   "original": "If $M$ is singular, then there is a nontrivial character $\\chi$ of $(\\C,\\boxsum)$ with $\\sum_{X\\in\\C}\\chi(X)\\,2^{-\\dim X/2}\\,\\mathbf 1_X=0$ in $\\mathbb R^{V}$.",
+   "plain": "若 Gram 矩阵奇异，则存在非平凡特征标使单位化指示向量的带符号线性组合是整个零向量。用式 (7) 和列矩阵与其 Gram 矩阵的核相同来落实范数平方论证，范数等式也独立给出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_12": {
+   "id": "A3245.claim_12",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equation (9), separation over the rationals",
+   "original": "$2^{-\\dim X/2}\\in\\mathbb Q$ for even $\\dim X$, and $2^{-\\dim X/2}=2^{-(\\dim X+1)/2}\\sqrt2$ for odd $\\dim X$.",
+   "plain": "对任意自然数 k 给出权重的精确有理数或有理数乘 √2 表达，各自只在能整除时用自然数除法。再证任意两个有理系数的和式 a+b√2 为零时两项系数分别为零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_13": {
+   "id": "A3245.claim_13",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equations (10) and (11)",
+   "original": "$\\sum_{X\\in\\C,\\ v\\in X}\\chi(X)\\,2^{-\\dim X/2}=0$ implies $\\sum_{X\\in\\C,\\ v\\in X,\\ \\dim X\\ {\\rm even}}\\chi(X)\\,2^{-\\dim X/2}=0$.",
+   "plain": "对每个码、特征标和坐标 v，无条件给出线性组合该坐标的公式及有理部分，即只计含 v 的偶维码字的和。若该坐标为零，有理部分也为零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_14": {
+   "id": "A3245.claim_14",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equations (12), (13) and (14)",
+   "original": "$1+\\sum_{X\\ne0,\\ \\dim X\\ {\\rm even}}\\chi(X)\\,2^{-\\dim X/2}=0$; $\\sum_{X\\ne0,\\ \\dim X\\ {\\rm even}}(2^{\\dim X}-1)\\chi(X)\\,2^{-\\dim X/2}=0$; $1+\\sum_{X\\ne0,\\ \\dim X\\ {\\rm even}}\\chi(X)\\,2^{\\dim X/2}=0$.",
+   "plain": "分开算 v=0、所有非零 v、再合并算总和。ep 恰为非零偶维码字。对任意特征标先证明三项恒等式和总和是 1 加偶整数，再由式 (8) 的假设推出原文三条零等式。由此导出的矛盾用于主定理。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_15": {
+   "id": "A3245.claim_15",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Theorem 3.6, nonsingularity and positive definiteness",
+   "original": "No nontrivial character satisfies (8), equivalently $\\mu_\\chi\\ne0$ for every character $\\chi$. Since $M$ is nonsingular, it is positive definite.",
+   "plain": "对每个二元线性子空间码，任意特征标都不会导致零关系，所有特征值非零，Gram 矩阵可逆且正定。归一化和未归一化指示向量各自线性无关。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_16": {
+   "id": "A3245.claim_16",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Theorem 1.1, Conjecture 2.2 and Theorem 3.6",
+   "original": "Every binary linear subspace code $\\C\\subseteq\\PP_2(n)$ satisfies $|\\C|\\le 2^n$.",
+   "plain": "三处为同一命题。对所有正整数 n 和所有二元线性子空间码，码字数至多 2^n。没有加全空间是码字、交封闭、等距或一维码字数等条件。证明依次用 Gram 矩阵、特征标、有理部分分离、奇偶矛盾和命题 3.1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_17": {
+   "id": "A3245.claim_17",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Equality case following Theorem 3.6",
+   "original": "$|\\C|=2^n\\iff\\{2^{-\\dim X/2}\\mathbf1_X:X\\in\\C\\}\\text{ is a basis of }\\mathbb R^V\\iff\\{\\mathbf1_X:X\\in\\C\\}\\text{ is a basis of }\\mathbb R^V$.",
+   "plain": "取等分别等价于单位化指示向量形成实函数空间的一组基、原始指示向量形成一组基。FormsBasis 要求存在取值恰为该族的基。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_18": {
+   "id": "A3245.claim_18",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Fixed basis construction after Theorem 3.6",
+   "original": "For a basis $\\{e_1,\\dots,e_n\\}$ of $\\F_2^n$, the spans of all its subsets, with the symmetric difference of index sets as linear addition, form a linear subspace code of size $2^n$.",
+   "plain": "对任意基，所有指标子集与二元向量通过 bits 双射，群加法给出对称差。每个子集的码字是对应基向量的张成空间。此码有 2^n 个码字，包含全空间和每一条坐标线。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_19": {
+   "id": "A3245.claim_19",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Example 3.7, the seven planes",
+   "original": "$H_f=\\ker f$, $\\dim H_f=2$. Distinct nonzero $f,g$ give a surjection $v\\mapsto(f(v),g(v))$, $\\dim(H_f\\cap H_g)=1$, $\\dist(H_f,H_g)=2$.",
+   "plain": "三维二元空间的七个非零线性泛函的核恰好一一给出全部二维子空间。两个不同的非零泛函线性无关，二者组成的映射到二元域的二次笛卡尔积是满射，核的交维数为 1，距离为 2。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_20": {
+   "id": "A3245.claim_20",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Example 3.7, equality without a fixed basis",
+   "original": "$\\C_0=\\{0\\}\\cup\\{H_f:f\\in V^*\\setminus\\{0\\}\\}$; $0\\boxsum H_f=H_f$, $H_f\\boxsum H_g=H_{f+g}$ for $f\\ne g$. $|\\C_0|=8=2^3$.",
+   "plain": "将对偶空间的零元送到零子空间，其余泛函送到自己的核，码上运算由这一双射搬运。包括零字在内的任意不同码字距离为 2，平移保距。达到上界但没有一维码字，不含全空间，因而不来自固定基。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_21": {
+   "id": "A3245.claim_21",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Example 3.7, element orders (as printed)",
+   "original": "$(\\C_0,\\boxsum)$ is an elementary abelian $2$-group of order $8$, with identity $0$ and every element of order two.",
+   "plain": "单独检查末句中 every element of order two 的字面全称断言。通过文中的加法双射在三维对偶群上取零元，阶为 1。这里指出的是字面上缺少非零限制，群的阶及初等阿贝尔性质和论文主结论均不受影响。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "refute_claim_21",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_22": {
+   "id": "A3245.claim_22",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Example 3.7, transport of addition and the elementary abelian 2-group",
+   "original": "The map $V^{*}\\to\\C_0$ given by $0\\mapsto 0$ and $f\\mapsto H_f$ is a bijection carrying addition of functionals to $\\boxsum$, so $(\\C_0,\\boxsum)$ is an elementary abelian $2$-group of order $8$, with identity $0$.",
+   "plain": "按正文定义 (i)、(ii) 验证第一部分。将三维对偶空间的加法经指定双射搬到实际码字集合，证明双射保加法、码有八个元素、零子空间为单位元，运算交换并结合，每个码字和自身相加都得零。末尾关于阶恰等于二的另一断言独立放在 claim_21 中，保留其全称范围。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_23": {
+   "id": "A3245.claim_23",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Introduction and Example 3.7, Basu's equality case",
+   "original": "For $n\\ge2$, equality occurs only for the Fano-plane code in dimension three. $\\C_0$ is the unique equidistant linear code of size $2^3$ in $\\PP_2(3)$.",
+   "plain": "按本文把码看作子空间集合的约定，唯一性指码字集相同。对所有 n≥2，二元等距码达到 2^n 必须 n=3 且距离为 2。三维时其像必等于例 3.7 的零子空间加全部二维子空间。文中仅引用这一结论，这里从指示向量基和交数双计数推导。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_24": {
+   "id": "A3245.claim_24",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Introduction and after Example 3.7, Pai–Rajan characterization",
+   "original": "Under the additional hypothesis that the full space is a codeword, ... a code meeting the bound must be derived from a fixed basis.",
+   "plain": "证明任一全空间码字 t 使每个 x 与 x+t 对应互补子空间，维数相加为环境维数。在此假设和取等条件下，构造一组基及从二元向量群到码字群的加法同构，各子集的像恰为对应张成空间。文中引用该结论，此处用互补分解得到同时适配所有码字的基。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_25": {
+   "id": "A3245.claim_25",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Sections 1, 2 and 4, non-binary fields",
+   "original": "For every prime power $q>2$, some $\\PP_q(n)$ contains an equidistant linear subspace code with more than $2^n$ codewords.",
+   "plain": "对所有元素数大于 2 的有限域，存在正维数及等距线性子空间码，大小严格大于 2^n。本文引用 Basu 的存在性结论，证明用共同含一条直线的二维空间族提供统一见证。命题的维数保留存在量词。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_26": {
+   "id": "A3245.claim_26",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Section 4, characterization of the field",
+   "original": "The bound $|\\C|\\le 2^n$ holds universally precisely over the binary field.",
+   "plain": "对任意有限域，所有正维数、所有线性子空间码满足界，当且仅当域的基数是 2。用域同构将任意二元域的码搬到 ZMod 2，反向用上一项的存在性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_27": {
+   "id": "A3245.claim_27",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Section 3, general Gram matrix fact before (5)",
+   "original": "The Gram matrix of a finite family of vectors in a real inner-product space ... is positive semidefinite, and it is nonsingular if and only if the vectors are linearly independent.",
+   "plain": "任意实内积空间任意有限向量族的 Gram 矩阵半正定，可逆当且仅当向量族线性无关。不限于本文的指示向量。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_27",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_28": {
+   "id": "A3245.claim_28",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Proposition 3.4 and Lemma 3.5, spectrum and norm calculation",
+   "original": "$\\operatorname{spec}(M)=\\{\\mu_\\chi\\}$; $\\|w\\|^2=\\mu_\\chi\\sum_{X\\in\\C}\\chi(X)^2$.",
+   "plain": "验证实谱作为集合完全等于全体特征值的像，且对每个特征标，所给线性组合的自身点积等于特征值乘特征标取值平方和。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_29": {
+   "id": "A3245.claim_29",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Section 3, quadratic basis after (9)",
+   "original": "$\\{1,\\sqrt2\\}$ is a $\\mathbb Q$-basis of $\\mathbb Q(\\sqrt2)$.",
+   "plain": "以实数中生成的中间域表示 Q(√2)。一个实数属于这个域，当且仅当它有唯一的有理数对 (a,b) 表示成 a+b√2。同时证明了张成与线性无关。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_30": {
+   "id": "A3245.claim_30",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Introduction, equidistant codes attain the largest normalized minimum distance",
+   "original": "Basu studied equidistant linear subspace codes, which attain the largest normalized minimum distance in his sense.",
+   "plain": "按引用的 Basu（arXiv:2107.10820，第 2 页）定义，归一化最小距离为不同码字间的最小距离除以最大码字维数的两倍。只对至少两个码字定义。任意有限域任意正维数的等距线性子空间码，都具有这个可达值集合的最大元素。数值界以及逆向刻画仅用于辅助证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_30",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
+  },
+  "A3245.claim_31": {
+   "id": "A3245.claim_31",
+   "form": "A3245",
+   "paper": "2609.33719",
+   "user": "tianhao2316-beep",
+   "label": "Introduction, complementary dimension layers",
+   "original": "This translation map therefore pairs complementary dimension layers.",
+   "plain": "若 t 是全空间码字，对每个 0≤k≤n，平移 x↦x+t 在 k 维层和 n−k 维层之间给出双射，包括两层相同或都空的情形。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3245,
+    "at": "2026-12-13T12:54:23Z",
+    "module": "Audit.A3245",
+    "name": "prove_claim_31",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
     }
    }
   }
