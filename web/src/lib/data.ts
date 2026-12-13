@@ -38,7 +38,11 @@ async function parseLean(blob: Blob, signal: AbortSignal) {
     return await new Promise<LeanData | null>((resolve, reject) => {
       parser.onmessage = e => resolve(e.data)
       parser.onerror = parser.onmessageerror = reject
-      abort = () => resolve(null)
+      abort = () => {
+        parser.terminate()
+        worker = undefined
+        resolve(null)
+      }
       signal.addEventListener('abort', abort, { once: true })
       parser.postMessage(blob)
     })
@@ -52,9 +56,8 @@ async function parseLean(blob: Blob, signal: AbortSignal) {
   }
 }
 
-export async function loadData<K extends DataName>(name: K, signal: AbortSignal): Promise<DataMap[K] | null> {
+async function readData<K extends DataName>(name: K, signal: AbortSignal, source?: string): Promise<DataMap[K] | null> {
   try {
-    const source = snapshot?.[dataPath(name)]
     const res = await readContent(dataUrl(name), { cache: 'no-store', signal })
     if (!res.ok || signal.aborted) return null
     const parsed = name === 'lean' && typeof Worker !== 'undefined'
@@ -72,6 +75,51 @@ export async function loadData<K extends DataName>(name: K, signal: AbortSignal)
   } catch {
     return null
   }
+}
+
+// Multiple panels can request the same release in one render. Keep one worker
+// per source, but let each panel unsubscribe without cancelling its neighbours.
+type LeanReader = (value: LeanData | null) => void
+const pendingLean = new Map<string, { controller: AbortController; readers: Set<LeanReader> }>()
+
+function startLean(source: string) {
+  const job = { controller: new AbortController(), readers: new Set<LeanReader>() }
+  pendingLean.set(source, job)
+  void readData('lean', job.controller.signal, source).then(value => {
+    if (pendingLean.get(source) !== job) return
+    pendingLean.delete(source)
+    for (const finish of job.readers) finish(value)
+  })
+  return job
+}
+
+function sharedLean(source: string, signal: AbortSignal): Promise<LeanData | null> {
+  if (signal.aborted) return Promise.resolve(null)
+  const cached = snapshotData('lean') as LeanData | null
+  if (cached) return Promise.resolve(cached)
+  const job = pendingLean.get(source) ?? startLean(source)
+  return new Promise(resolve => {
+    const finish: LeanReader = value => {
+      signal.removeEventListener('abort', cancel)
+      resolve(value)
+    }
+    const cancel = () => {
+      job.readers.delete(finish)
+      if (!job.readers.size) {
+        pendingLean.delete(source)
+        job.controller.abort()
+      }
+      resolve(null)
+    }
+    job.readers.add(finish)
+    signal.addEventListener('abort', cancel, { once: true })
+  })
+}
+
+export function loadData<K extends DataName>(name: K, signal: AbortSignal): Promise<DataMap[K] | null> {
+  const source = snapshot?.[dataPath(name)]
+  if (name === 'lean' && source) return sharedLean(source, signal) as Promise<DataMap[K] | null>
+  return readData(name, signal, source)
 }
 
 export function cachedData<K extends DataName>(name: K): DataMap[K] | undefined {

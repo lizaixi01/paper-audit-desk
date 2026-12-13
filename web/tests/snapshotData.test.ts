@@ -67,6 +67,36 @@ it('terminates a pending parser when the view unmounts', async () => {
   expect(snapshotData('lean')).toBeNull()
 })
 
+it('shares a single parser across panels and keeps it alive for remaining readers', async () => {
+  files[path] = '{"forms":{"shared":{}}}'
+  const first = new AbortController()
+  const { sent, terminate } = mockParser(() => first.abort())
+  const leaving = loadData('lean', first.signal)
+  const second = loadData('lean', new AbortController().signal)
+  const third = loadData('lean', new AbortController().signal)
+  expect(await leaving).toBeNull()
+  const result = await second
+  expect(result).toEqual({ forms: { shared: {} } })
+  expect(await third).toBe(result)
+  expect(snapshotData('lean')).toBe(result)
+  expect(sent).toHaveBeenCalledOnce()
+  expect(terminate).toHaveBeenCalledOnce()
+})
+
+it('allows an immediate retry after the last reader leaves', async () => {
+  files[path] = '{"forms":{"retry":{}}}'
+  const { sent } = mockParser()
+  const first = new AbortController()
+  const second = new AbortController()
+  const cancelled = [loadData('lean', first.signal), loadData('lean', second.signal)]
+  first.abort()
+  second.abort()
+  const retry = loadData('lean', new AbortController().signal)
+  expect(await Promise.all(cancelled)).toEqual([null, null])
+  expect(await retry).toEqual({ forms: { retry: {} } })
+  expect(sent).toHaveBeenCalledOnce()
+})
+
 it('discards an old release and can read the next one without a worker', async () => {
   files[path] = '{"claims":{"old":{}}}'
   mockParser(() => { files[path] = '{"claims":{"new":{}}}' })
