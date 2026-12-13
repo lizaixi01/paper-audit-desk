@@ -51638,6 +51638,172 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A3250": {
+   "id": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "issue": 3250,
+   "at": "2026-12-13T12:54:34Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "No numbered Theorem/Lemma/Proposition/Corollary environments in the paper",
+     "why": "This mathematical-physics survey contains zero numbered Theorem, Lemma, Proposition, or Corollary environments; all cleanly statable combinatorial/integral identities and printed Watson/hypergeometric/4D errors are formalized in claims 1-18, and remaining equation groups are accounted for below."
+    },
+    {
+     "label": "Appendix A, Eqs. (52)-(53) (Appell symmetric square ODE reduction)",
+     "why": "Cited 1880 background ODE result recalled informally without specifying the domain (in Section 1.3 Eq. (19) the paper applies it to meromorphic Fuchsian ODEs with singular points such as x = 0, 1, 9, not global functions on R), base field (R vs C), or regularity class (C^1/C^3 vs analytic/meromorphic); formalizing it in Lean requires adding unstated global domain and differentiability hypotheses that alter the printed statement, and Mathlib v4.36.0 lacks meromorphic Fuchsian ODE solution-space theory."
+    },
+    {
+     "label": "Eqs. (1)-(2), (8), (13), (34), (36), (40), (42) (LGF and generating function definitions)",
+     "why": "These equations are definitions of lattice Green functions P(l;z), P(0;z), return-number expansions a_n, and multinomial generating functions Z_d(x^2), rather than mathematical propositions to be proved or refuted."
+    },
+    {
+     "label": "Eqs. (3)-(5), (12), Section 1.2 elliptic-integral LGF evaluations, and Section 4 Joyce R(xi) relations",
+     "why": "Cannot be stated faithfully in Lean 4 + Mathlib v4.36.0: Mathlib lacks complete elliptic integrals K(k) and their analytic continuation, and line 58 prints K(k)=(pi/2)*2F1(1/2,1/2;1;k) (parameter convention) while Eqs. (3)-(5) and (12) use modulus k, making K(k) ambiguous without fixing conventions."
+    },
+    {
+     "label": "Eq. (35), lines 471-473, lines 615-618, Section 3 constant-term formulas",
+     "why": "Eq. (35) uses undefined extraction notation [(2dz)^{2n}]P_d(0;z) (the concrete d=3,5 identities are formalized in claim_14 and claim_17); line 471 prints an ill-typed 2F1 with 3 upper parameters; lines 615-618 and Section 3 constant-term formulas rely on Laurent polynomial constant-term extraction operators CT not present in Mathlib v4.36.0."
+    },
+    {
+     "label": "Eqs. (18)-(20), (22)-(23), (31)-(33), (54)-(58), Section 2.1-2.5 Calabi-Yau ODEs and Appendix A-B",
+     "why": "Cannot be stated faithfully in Lean 4 + Mathlib v4.36.0: Mathlib lacks Heun functions, Fuchsian ODE theory (indicial equations, MUM, monodromy), Calabi-Yau mirror maps, Yukawa couplings, instanton numbers, Picard-Fuchs operators, and Yifan-Yang Wronskians; Eq. (33) has unbound n vs d."
+    },
+    {
+     "label": "Eqs. (24)-(30) (Ramanujan-type 1/pi series) and Section 1.1 s.c. Watson integral (lines 123, 128)",
+     "why": "Cited background evaluations from [R09, R14, BB87, Z07, GZ77, BZ92] rather than paper proofs; Eq. (30) states an informal template with unspecified algebraic numbers and Fuchsian ODEs, and the remaining series/s.c. integral depend on modular forms and Mahler measure absent from Mathlib."
+    },
+    {
+     "label": "Eqs. (38), (41), (46) (Modified Bessel function I_0, K_0 integral identities)",
+     "why": "Cannot be stated faithfully in Lean 4 + Mathlib v4.36.0: Mathlib lacks definitions and integral theory for the modified Bessel functions I_0(z) and K_0(z) and Bessel function J_0(z)."
+    },
+    {
+     "label": "Eqs. (43)-(45) and line 622 (Abel transform and printed improper integrals)",
+     "why": "Eq. (43) prints upper integration limits infinity instead of pi (divergent integral; Bochner integral in Lean returns junk value 0), and line 622 likewise prints int_0^infty cos^{2n}(x) dx; Eqs. (44)-(45) depend on Eq. (43) and unspecified domain of analyticity for Z_d and P_d."
+    },
+    {
+     "label": "Eqs. (48)-(51) and Section 3.1 (Mahler measure, elliptic curve L-functions, Rogers 3F2 identities)",
+     "why": "Cannot be stated faithfully in Lean 4 + Mathlib v4.36.0: Mathlib lacks multivariate logarithmic Mahler measure contour integrals on T^3, elliptic curve L-functions L(E,s) of conductor 15, and generalized hypergeometric 3F2/5F4 analytic transformation theory."
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
+  },
+  "A3264": {
+   "id": "A3264",
+   "paper": "1307.3965",
+   "user": "lizaixi01",
+   "issue": 3264,
+   "at": "2026-12-13T12:54:45Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Theorem 1.6",
+     "why": "双曲 Ax-Lindemann-Weierstraß 猜想涉及 Hermitian 对称域及其 Harish-Chandra 有界对称域实现 D ⊂ C^N、伴随半单实 Lie 群中的算术格 Γ、算术簇 S = Γ\\D 的 Baily-Borel 拟射影复代数簇结构、解析不可约分支以及弱特殊（全测地）子簇；Mathlib v4.36.0 缺少这些复几何与算术簇对象。"
+    },
+    {
+     "label": "Corollary 1.8",
+     "why": "关于 A_6^n 的 André-Oort 猜想需要主极化阿贝尔簇模空间 A_g、Shimura 簇、特殊点与特殊子簇的定义；Mathlib v4.36.0 缺少这些对象。"
+    },
+    {
+     "label": "Theorem 1.9",
+     "why": "涉及算术格 Γ 在 Hermitian 对称域 X 上作用的半代数基本集 F，以及一致化映射 π|_F : F → S 在 o-极小结构 R_{an,exp} 中的可定义性；Mathlib v4.36.0 没有 o-极小结构 R_{an,exp}、可定义流形、Hermitian 对称域和算术簇的定义。"
+    },
+    {
+     "label": "Theorem 1.11",
+     "why": "涉及 Hermitian 对称域 X 中的正维不可约代数子簇 Y、算术格 Γ、半代数基本集 F 及计数函数 N_Y(T) 的多项式下界；Mathlib v4.36.0 缺少 Hermitian 对称域的代数子簇、算术格与基本集的定义。"
+    },
+    {
+     "label": "Theorem 1.13",
+     "why": "涉及算术簇 S 的代数子簇 V、π^{-1}(V) 的极大不可约代数子簇 Y 及其在半单 Q-代数群 G(R) 中的稳定子 Θ_Y 与 G(Z)∩Θ_Y 的 Zariski 闭包单位连通分支 H_Y 的非紧性；Mathlib v4.36.0 缺少线性代数群、算术簇和 Hermitian 对称域上的代数子簇定义。"
+    },
+    {
+     "label": "Theorem 3.1",
+     "why": "Borel 定理涉及半单 Q-代数群 G、极小 Q-抛物子群 P、极大分裂环面 A、正单根 Δ、Siegel 集 Σ_{t,Ω} 及算术格 Γ 的基本集；Mathlib v4.36.0 缺少线性代数群、抛物子群、根系与 Siegel 集理论。"
+    },
+    {
+     "label": "Proposition 3.2",
+     "why": "涉及有界对称域的 Harish-Chandra 实现、有理边界分支 F、Piatetskii-Shapiro 第三类 Siegel 域坐标 j : D_F ≃ U(F)_C × C^l × F、环面紧化中的单纯锥 σ 与自伴凸锥 C(F) 对 Siegel 集的覆盖；Mathlib v4.36.0 缺少有界对称域边界分支与环面紧化理论。"
+    },
+    {
+     "label": "Theorem 4.1",
+     "why": "断言一致化映射在 Siegel 集 Σ 上的限制 π|_Σ : Σ → S 在 o-极小结构 R_{an,exp} 中可定义；Mathlib v4.36.0 缺少 Siegel 集、算术簇 S 与 o-极小结构 R_{an,exp}。"
+    },
+    {
+     "label": "Lemma 4.2",
+     "why": "断言 Piatetskii-Shapiro 规范同构 j : D_F ≃ U(F)_C × C^l × F 是半代数的（证明依赖 Wolf-Korányi 部分 Cayley 变换与有界对称域结构）；Mathlib v4.36.0 缺少有界对称域、边界分支 D_F 与半代数映射的定义。"
+    },
+    {
+     "label": "Lemma 5.4",
+     "why": "不等式 log ||g||_∞ ≤ d(g·x_0, x_0) 涉及半单实 Lie 群 G(R) 在 Hermitian 对称域 X = G(R)/K_∞ 上的 G(R)-不变 Kähler 度量 g_X 所诱导的黎曼测地距离 d；Mathlib v4.36.0 缺少黎曼流形、Kähler 度量及对称空间上的测地距离。"
+    },
+    {
+     "label": "Lemma 5.5",
+     "why": "对基本域 F = J·Σ_{t_0,Ω} 中任意 u ∈ γF 比较高度 H(γ) 与下降到 X = G(R)/K_∞ 上的 K_∞-不变范数 ||u||_∞；Mathlib v4.36.0 缺少半单 Q-代数群的算术子群 G(Z)、Siegel 集及基本域 F 的定义。"
+    },
+    {
+     "label": "Sublemma 5.6",
+     "why": "对算术子群元素 γ ∈ G(Z) 与 Siegel 集环面分量 a ∈ A_{t_0} 比较 ||γ||_∞ ≤ B·||γ·a||_∞^n，语句显式依赖半单 Q-代数群 G(Z)、极小 Q-抛物子群 P、极大分裂环面 A、正单根 Δ 与 Siegel 集参数 Ω, t_0；Mathlib v4.36.0 缺少线性代数群、抛物子群与 Siegel 集的定义，直接改写为一般 GL_n(Z) 与对角阵会改变原文对象与量词范围。"
+    },
+    {
+     "label": "Theorem 5.7",
+     "why": "Hwang-To 定理给出有界对称域 D 中复解析曲线 C 在测地圆球 B(x_0, R) 内按 Kähler 度量计算的黎曼面积 Vol_C 的指数下界；Mathlib v4.36.0 缺少复解析曲线、Kähler 度量、测地圆球与黎曼面积。"
+    },
+    {
+     "label": "Lemma 5.8",
+     "why": "给出有界对称域 D 中 d 次代数曲线 C 与 Siegel 集 Σ 及基本域 F 交集的黎曼面积上界 A_0 d 与 A d；Mathlib v4.36.0 缺少有界对称域中的代数曲线次数、黎曼面积、Siegel 集与基本域。"
+    },
+    {
+     "label": "Theorem 6.2",
+     "why": "Pila-Wilkie（及 Pila 强形式）计数定理涉及 o-极小结构中的可定义集 Z ⊂ R^m、代数部分 Z^{alg} 以及半代数块（semi-algebraic blocks）的定义；Mathlib v4.36.0 没有 o-极小结构、可定义集与半代数块理论。"
+    },
+    {
+     "label": "Corollary 6.3",
+     "why": "Pila-Wilkie 定理在 End(E_R) 中 o-极小可定义集 Z 与高度函数 H 上的推论，依赖 o-极小结构、Z^{alg} 与半代数块；Mathlib v4.36.0 缺少这些定义。"
+    },
+    {
+     "label": "Proposition 6.4",
+     "why": "刻画集合 Σ(Y) = {g ∈ G(R) : dim(gY ∩ π^{-1}V ∩ F) = dim Y} 的可定义性、极大代数子集性质及与 Σ'(Y) 在 G(Z) 上的相等关系；Mathlib v4.36.0 缺少 R_{an,exp} 可定义集、算术簇、一致化映射与 Hermitian 对称域的代数子簇。"
+    },
+    {
+     "label": "Theorem 7.1",
+     "why": "涉及伴随半单 Q-代数群 G = G_1 × … × G_r 的 Q-单因子分解所诱导的 Hermitian 对称域分解 X = X_1 × … × X_r，以及 π^{-1}(V) 含 Y 的解析不可约分支 V~ 的乘积分解；Mathlib v4.36.0 缺少 Q-代数群分解、Hermitian 对称域与解析不可约分支。"
+    },
+    {
+     "label": "Proposition 7.2",
+     "why": "断言 Theorem 7.1 蕴含主定理 Theorem 1.6，证明依赖特殊点、Hodge 泛型点、Mumford-Tate 群与弱特殊子簇；Mathlib v4.36.0 缺少这些对象，两条定理本身均无法形式化。"
+    },
+    {
+     "label": "Lemma 7.3",
+     "why": "断言 Y 的稳定子中极大连通 Q-代数子群的有理点群 H_Y(Q) 稳定解析不可约分支 V~（证明用到 Hecke 对应 T_h(V) 与 Zariski 稠密性）；Mathlib v4.36.0 缺少代数群稳定子、Hecke 对应与复解析不可约分支。"
+    },
+    {
+     "label": "Lemma B.1",
+     "why": "刻画 Hermitian 对称域实现 X_real 中代数子集等价于闭复解析子簇且半代数；Mathlib v4.36.0 缺少 Hermitian 对称域实现、复拟射影簇、闭复解析子簇与半代数集的定义。"
+    },
+    {
+     "label": "Corollary B.2",
+     "why": "断言 Hermitian 对称域实现之间的态射 φ : X_1 → X_2 保持代数子集；Mathlib v4.36.0 缺少 Hermitian 对称域实现、实现态射与代数子集的定义。"
+    },
+    {
+     "label": "Lemma B.3",
+     "why": "涉及 Hermitian 对称域实现 X_real ⊂ C^n 中的复解析子簇 Z、半代数子集 W ⊂ Z 以及不可约复代数子簇 Y ⊂ C^n；Mathlib v4.36.0 缺少 Hermitian 对称域实现、复解析子簇与半代数集的定义（另注：印刷版未假设 W 连通/不可约或 Z 不可约，取可约 Z 与跨分支两点集 W 时不存在不可约 Y 满足 W ⊂ Y ∩ X ⊂ Z）。"
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -267359,6 +267525,538 @@
      "harness": "codex",
      "harness_version": "unknown",
      "effort": "unknown"
+    }
+   }
+  },
+  "A3250.claim_1": {
+   "id": "A3250.claim_1",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (9) (Section 1, honeycomb lattice a_{2n} binomial identity)",
+   "original": "For the honeycomb lattice, $a_{2n} = \\sum_{j+k+l=n} \\left(\\frac{n!}{j!k!l!}\\right)^2 = \\sum_{j=0}^n \\binom{n}{j}^2 \\binom{2j}{j}$.",
+   "plain": "对任意自然数 n，三项式系数平方和 ∑_{j+k+l=n} (n! / (j! k! l!))² 等于 ∑_{j=0}^n C(n, j)² C(2j, j)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_2": {
+   "id": "A3250.claim_2",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (10) (Section 1, square lattice a_{2n} binomial identity)",
+   "original": "For the square lattice, $a_{2n} = \\binom{2n}{n} \\sum_{j+k=n} \\left(\\frac{n!}{j!k!}\\right)^2 = \\binom{2n}{n}^2$.",
+   "plain": "对任意自然数 n，C(2n, n) · ∑_{j+k=n} (n! / (j! k!))² 等于 C(2n, n)²。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_3": {
+   "id": "A3250.claim_3",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (14) (Section 1.2, 3D diamond lattice a_{2n}^{(d)} binomial identity)",
+   "original": "For the diamond lattice, $a_{2n}^{(d)} = \\sum_{j+k+l+m=n} \\left(\\frac{n!}{j!k!l!m!}\\right)^2 = \\sum_{j=0}^n \\binom{n}{j}^2 \\binom{2j}{j} \\binom{2n-2j}{n-j}$.",
+   "plain": "对任意自然数 n，四项式系数平方和 ∑_{j+k+l+m=n} (n! / (j! k! l! m!))² 等于 ∑_{j=0}^n C(n, j)² C(2j, j) C(2n - 2j, n - j)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_4": {
+   "id": "A3250.claim_4",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Section 2.2, multinomial square-sum recurrence (line 475)",
+   "original": "However in [GP93] I give the recurrence $S_n^{(d)} = \\sum_{m=0}^n \\binom{n}{m}^2 S_m^{(d-1)}$, where $S_n^{(d)} = \\sum_{k_1+k_2+\\ldots+k_d=n} \\left(\\frac{n!}{k_1!k_2!\\ldots k_d!}\\right)^2$.",
+   "plain": "对任意维数 d ≥ 2 与任意自然数 n，d 元多项式系数平方和 S_n^{(d)} = ∑_{k_1+...+k_d=n} (n! / (k_1!...k_d!))² 满足递推式 S_n^{(d)} = ∑_{m=0}^n C(n, m)² S_m^{(d-1)}。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_5": {
+   "id": "A3250.claim_5",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (39) (Section 2.3, 5D multinomial double-sum identity)",
+   "original": "$a_n = \\sum_{k_1+k_2+\\ldots+k_5=n} \\left(\\frac{n!}{k_1!k_2!\\ldots k_5!}\\right)^2 = \\sum_{k_1=0}^n \\sum_{k_2=0}^{n-k_1} \\left(\\frac{n!}{k_1!k_2!(n-k_1-k_2)!}\\right)^2 \\binom{2k_1}{k_1} \\binom{2k_2}{k_2}$.",
+   "plain": "对任意自然数 n，五元多项式系数平方和 ∑_{k_1+...+k_5=n} (n! / (k_1!...k_5!))² 等于双重和 ∑_{k_1=0}^n ∑_{k_2=0}^{n-k_1} (n! / (k_1! k_2! (n-k_1-k_2)!))² C(2k_1, k_1) C(2k_2, k_2)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_6": {
+   "id": "A3250.claim_6",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Section 2.4, Wallis integral identity (line 570)",
+   "original": "$\\frac{2}{\\pi} \\int_0^1 \\frac{t^{2n}}{\\sqrt{1-t^2}} dt = \\frac{1}{4^n} \\binom{2n}{n}$.",
+   "plain": "对任意自然数 n，(2 / π) ∫_0^1 t^{2n} / √(1 - t²) dt 等于 (1 / 4^n) C(2n, n)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_7": {
+   "id": "A3250.claim_7",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (21) (Section 1.3, 3D b.c.c. LGF hypergeometric formula)",
+   "original": "For the body-centred cubic lattice one has $P(\\vec{0};z) = \\frac{1}{\\pi^3} \\int_0^\\pi \\int_0^\\pi \\int_0^\\pi \\frac{dk_1 dk_2 dk_3}{1 - z(\\cos k_1 \\cos k_2 \\cos k_3)}$ (Section 1.2). For the b.c.c. lattice the reduction to a second order ODE results in the simpler solution in terms of the hypergeometric function, $P_{bcc}(z)=[{}_2F_1(1/4,-1/4;1;z^2)]^2$ (Eq. 21).",
+   "plain": "对任意满足 |z| < 1 的实数 z，三维体心立方晶格格林函数 P_{bcc}(z) = (1/π³) ∫_0^π ∫_0^π ∫_0^π (1 - z cos k₁ cos k₂ cos k₃)⁻¹ dk₁ dk₂ dk₃ 等于超几何级数 [{}_2F_1(1/4, -1/4; 1; z²)]²。印刷版将第二个参数 1/4 误印为 -1/4，导致该等式不成立（例如 z = 1/2 时左端 ≥ 1，而右端因所有高阶项为负而满足 < (63/64)² < 1）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "refute_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_8": {
+   "id": "A3250.claim_8",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Section 1.1, 3D b.c.c. Watson integral (line 124)",
+   "original": "$P(\\vec{0};1)_{bcc} = \\frac{1}{(2\\pi)^3} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2 dk_3}{1 - \\cos k_1 \\cos k_2 \\cos k_3} = \\frac{1}{2^{14/3}\\pi^4}[\\Gamma(1/4)]^4$.",
+   "plain": "三维体心立方晶格 Watson 积分 (1/(2π)³) ∫_{-π}^π ∫_{-π}^π ∫_{-π}^π (1 - cos k₁ cos k₂ cos k₃)⁻¹ dk₁ dk₂ dk₃ 等于 (1 / (2^{14/3} π⁴)) Γ(1/4)⁴。按印刷版系数 1/(2^{14/3} π⁴)（应为 1/(4π³)），右端约 0.0698 < 16/81 < 1，而左端可积且 ≥ 1，故印刷版等式不成立。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_9": {
+   "id": "A3250.claim_9",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Section 1.1, 3D f.c.c. Watson integral (line 125)",
+   "original": "$P(\\vec{0};1)_{fcc} = \\frac{1}{(2\\pi)^3} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2 dk_3}{1 - \\frac{1}{3}(\\cos k_1 \\cos k_2 + \\cos k_2 \\cos k_3 + \\cos k_1 \\cos k_3)} = \\frac{9}{4\\pi^3}[\\Gamma(1/3)]^6$.",
+   "plain": "三维面心立方晶格 Watson 积分 (1/(2π)³) ∫_{-π}^π ∫_{-π}^π ∫_{-π}^π (1 - (1/3)(cos k₁ cos k₂ + cos k₂ cos k₃ + cos k₁ cos k₃))⁻¹ dk₁ dk₂ dk₃ 等于 (9 / (4 π³)) Γ(1/3)⁶。印刷版遗漏了因子 1/(2^{14/3} π) 等常数导致右端约 26.82 > 17.5，而左端可积且 ≤ 16，故印刷版等式不成立。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_10": {
+   "id": "A3250.claim_10",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Section 1.1, 3D diamond Watson integral (line 122)",
+   "original": "$P(\\vec{0};1)_{diamond} = \\frac{1}{(2\\pi)^3} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2 dk_3}{1 - \\frac{1}{4}(1 + \\cos k_1 \\cos k_2 + \\cos k_2 \\cos k_3 + \\cos k_1 \\cos k_3)} = \\frac{3}{\\pi^3}[\\Gamma(1/3)]^6$.",
+   "plain": "三维金刚石晶格 Watson 积分 (1/(2π)³) ∫_{-π}^π ∫_{-π}^π ∫_{-π}^π (1 - (1/4)(1 + cos k₁ cos k₂ + cos k₂ cos k₃ + cos k₁ cos k₃))⁻¹ dk₁ dk₂ dk₃ 等于 (3 / π³) Γ(1/3)⁶。印刷版右端约 35.76 > 23.3，而左端等于 (4/3) P(0;1)_{fcc} ≤ 64/3 < 21.4，故印刷版等式不成立。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_11": {
+   "id": "A3250.claim_11",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (6)",
+   "original": "$4\\pi^2 P(\\vec{0};z)_{square} = \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - \\frac{z}{2}(\\cos k_1 + \\cos k_2)} = \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - z(\\cos k_1 \\cos k_2)}$.",
+   "plain": "对任意满足 |z| < 1 的实数 z，二维正方晶格两种等价结构函数给出的格林函数二重积分相等：∫_{-π}^π ∫_{-π}^π (1 - (z/2)(cos k₁ + cos k₂))⁻¹ dk₂ dk₁ = ∫_{-π}^π ∫_{-π}^π (1 - z cos k₁ cos k₂)⁻¹ dk₂ dk₁。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_12": {
+   "id": "A3250.claim_12",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (7)",
+   "original": "$P(\\vec{0};z)_{honey} = \\frac{1}{(2\\pi)^2} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - \\frac{z^2}{3}(1 + \\frac{2}{3}[\\cos k_1 + \\cos k_2 + \\cos(k_1+k_2)])} = \\frac{1}{(2\\pi)^2} \\int_{-\\pi}^{\\pi} \\int_{-\\pi}^{\\pi} \\frac{dk_1 dk_2}{1 - \\frac{z^2}{9}(1 + 4\\cos^2 k_1 + 4\\cos k_1 \\cos k_2)}$.",
+   "plain": "对任意满足 |z| < 1 的实数 z，二维蜂窝晶格由对偶三角晶格与直接结构函数给出的两个格林函数积分表达式相等：(1/(2π)²) ∫_{-π}^π ∫_{-π}^π (1 - (z²/3)(1 + (2/3)(cos k₁ + cos k₂ + cos(k₁+k₂))))⁻¹ dk₂ dk₁ = (1/(2π)²) ∫_{-π}^π ∫_{-π}^π (1 - (z²/9)(1 + 4 cos² k₁ + 4 cos k₁ cos k₂))⁻¹ dk₂ dk₁。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_13": {
+   "id": "A3250.claim_13",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (11)",
+   "original": "For the triangular lattice, $a_n = \\sum_{j=0}^n \\binom{n}{j} (-3)^{n-j} b_j$, where $b_j = a_{2j}(\\text{honeycomb})$.",
+   "plain": "对任意自然数 n，二维三角晶格 n 步返回原点计数 a_n = (1/(2π)²) ∫_{-π}^π ∫_{-π}^π (2(cos k₁ + cos k₂ + cos(k₁+k₂)))ⁿ dk₂ dk₁ 等于 ∑_{j=0}^n C(n, j) (-3)^{n-j} b_j，其中 b_j = a_{2j}(honeycomb) = ∑_{r=0}^j C(j, r)² C(2r, r)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_14": {
+   "id": "A3250.claim_14",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (15)",
+   "original": "For the simple cubic lattice, $a_{2n}^{(sc)} = \\binom{2n}{n} \\sum_{j+k+l=n} \\left(\\frac{n!}{j!k!l!}\\right)^2 = \\binom{2n}{n} \\sum_{j=0}^n \\binom{n}{j}^2 \\binom{2j}{j}$.",
+   "plain": "对任意自然数 n，三维简单立方晶格 2n 步返回原点计数 a_{2n}^{(sc)} = (1/(2π)³) ∫_{-π}^π ∫_{-π}^π ∫_{-π}^π (2(cos k₁ + cos k₂ + cos k₃))^{2n} dk₃ dk₂ dk₁ 等于 C(2n, n) ∑_{j+k+l=n} (n!/(j!k!l!))²，且等于 C(2n, n) ∑_{j=0}^n C(n, j)² C(2j, j)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_15": {
+   "id": "A3250.claim_15",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (16)",
+   "original": "For the body-centred cubic lattice, $a_{2n}^{(bcc)} = \\binom{2n}{n}^3$.",
+   "plain": "对任意自然数 n，三维体心立方晶格 2n 步返回原点计数 a_{2n}^{(bcc)} = (1/(2π)³) ∫_{-π}^π ∫_{-π}^π ∫_{-π}^π (8 cos k₁ cos k₂ cos k₃)^{2n} dk₃ dk₂ dk₁ 等于 C(2n, n)³。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_16": {
+   "id": "A3250.claim_16",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (17)",
+   "original": "For the face-centred cubic lattice, $a_n^{(fcc)} = \\sum_{j=0}^n \\binom{n}{j} (-4)^{n-j} b_j$, where $b_j = a_{2j}^{(d)}$ given in Eq. (14).",
+   "plain": "对任意自然数 n，三维面心立方晶格 n 步返回原点计数 a_n^{(fcc)} = (1/(2π)³) ∫_{-π}^π ∫_{-π}^π ∫_{-π}^π (4(cos k₁ cos k₂ + cos k₂ cos k₃ + cos k₁ cos k₃))ⁿ dk₃ dk₂ dk₁ 等于 ∑_{j=0}^n C(n, j) (-4)^{n-j} b_j，其中 b_j = a_{2j}^{(d)} = ∑_{r=0}^j C(j, r)² C(2r, r) C(2j - 2r, j - r)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_17": {
+   "id": "A3250.claim_17",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (37)",
+   "original": "$a_n^{(5)} = \\binom{2n}{n} \\sum_{k_1 + \\ldots + k_5 = n} \\left(\\frac{n!}{k_1! k_2! \\ldots k_5!}\\right)^2 = \\binom{2n}{n} \\sum_{k_1=0}^n \\sum_{k_2=0}^{n-k_1} \\left(\\frac{n!}{k_1! k_2! (n-k_1-k_2)!}\\right)^2 \\binom{2k_1}{k_1} \\binom{2k_2}{k_2}$.",
+   "plain": "对任意自然数 n，五维超立方晶格 2n 步返回原点计数 a_n^{(5)} = (1/(2π)⁵) ∫_{-π}^π ⋯ ∫_{-π}^π (2 ∑_{i=1}^5 cos k_i)^{2n} dk₅⋯dk₁ 等于 C(2n, n) ∑_{k₁+⋯+k₅=n} (n!/(k₁!⋯k₅!))²，且等于 C(2n, n) ∑_{k₁=0}^n ∑_{k₂=0}^{n-k₁} (n!/(k₁!k₂!(n-k₁-k₂)!))² C(2k₁, k₁) C(2k₂, k₂)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3250.claim_18": {
+   "id": "A3250.claim_18",
+   "form": "A3250",
+   "paper": "1004.1435",
+   "user": "lizaixi01",
+   "label": "Eq. (47)",
+   "original": "$P(\\vec{0};z) = \\frac{1}{\\pi^4} \\int_0^\\pi \\cdots \\int_0^\\pi \\frac{dk_1 dk_2 dk_3 dk_4}{1 - z(\\cos k_1 \\cos k_2 \\cos k_3 \\cos k_4 + \\sin k_1 \\sin k_2 \\sin k_3 \\sin k_4)} = \\sum_{n=0}^\\infty a_n z^{2n}$, with $a_n = \\binom{2n}{n} \\sum_{j=0}^n \\binom{n}{j}^2 \\binom{2j}{j} \\binom{2n-2j}{n-j}$.",
+   "plain": "按印刷版形式化 Section 2.6 式 (47)：对任意满足 |z| < 1 的实数 z，四重积分 (1/π⁴) ∫_0^π ⋯ ∫_0^π (1 - z(cos k₁ cos k₂ cos k₃ cos k₄ + sin k₁ sin k₂ sin k₃ sin k₄))⁻¹ dk₄⋯dk₁ 等于级数 ∑_{n=0}^∞ a_n z^{2n}，其中 a_n = C(2n, n) ∑_{j=0}^n C(n, j)² C(2j, j) C(2n-2j, n-j)。印刷版有两处实质性错误：(1) 积分域 [0, π]⁴ 上 sin k_i ≥ 0 导致 z¹ 项系数为 (2/π)⁴ ≠ 0；(2) 右端遗漏了标度因子 8^{-2n} = 64^{-n}。在两侧均绝对收敛的 z = 1/9 处，左端 ≤ 9/8，而右端前四项和即达 602657/531441 > 9/8，故印刷版等式不成立。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3250,
+    "at": "2026-12-13T12:54:34Z",
+    "module": "Audit.A3250",
+    "name": "refute_claim_18",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3264.claim_1": {
+   "id": "A3264.claim_1",
+   "form": "A3264",
+   "paper": "1307.3965",
+   "user": "lizaixi01",
+   "label": "Lemma 5.3",
+   "original": "There exist a positive number $C$ such that $$\\forall \\varphi \\in \\End E_\\ZZ, \\;\\; \\frac{1}{C} \\cdot H_\\class(\\varphi) \\leq H(\\varphi) \\leq C \\cdot H_\\class(\\varphi).$$",
+   "plain": "按原文印刷版陈述：设 $n>0$ 为有限维 $\\QQ$-向量空间 $E$ 的维数，$E_\\RR$ 上配有欧几里得范数 $\\|\\cdot\\|_\\infty$（记作实内积空间 $V$），$b=(e_1,\\dots,e_n)$ 为格 $E_\\ZZ$ 的基（$\\End E_\\ZZ$ 对应 $M_n(\\ZZ)$）。原文 Definition 5.1 定义 $H(\\varphi)=\\max(1,\\|\\varphi\\|_\\infty)$，并在 Lemma 5.3 前紧接写明对 $\\varphi\\in\\End E_\\ZZ$ 有 $H_\\class(\\varphi)=|\\varphi|_\\infty=\\max_{i,j}|\\varphi_{ij}|$。Lemma 5.3 声称存在 $C>0$ 使对所有 $\\varphi\\in\\End E_\\ZZ$ 有 $(1/C)\\cdot H_\\class(\\varphi)\\le H(\\varphi)\\le C\\cdot H_\\class(\\varphi)$。按印刷版该陈述为假（已反驳）：取 $\\varphi=0$ 时 $H_\\class(0)=|0|_\\infty=0$ 而 $H(0)=\\max(1,0)=1$，与 $H(0)\\le C\\cdot H_\\class(0)=0$ 矛盾。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 3264,
+    "at": "2026-12-13T12:54:45Z",
+    "module": "Audit.A3264",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
     }
    }
   }
