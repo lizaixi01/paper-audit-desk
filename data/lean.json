@@ -45225,6 +45225,94 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A3228": {
+   "id": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "issue": 3228,
+   "at": "2026-12-13T12:40:59Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 1.3",
+     "why": "未形式化固定信号的伯努利采样恢复事件及关于 N 的渐近量词；需明确 O(N^{-M}) 的常数和起始 N 对 M、τ 的依赖，并把 α(M) 的存在性及允许范围量化。"
+    },
+    {
+     "label": "Corollary 1.4",
+     "why": "未形式化周期差分的 TV 极小化问题及均值约束 ∑f(t)=f̂(0)；还需继承 Theorem 1.3 的 α(M) 和 O(N^{-M}) 常数及起始 N 的量化，才能准确表达唯一恢复概率。"
+    },
+    {
+     "label": "Theorem 1.5",
+     "why": "未形式化 ZMod n×ZMod n 上的二维 DFT、伯努利采样与二维 l1 恢复事件；N=n² 不能用一维 ZMod N 代替，α(M) 以及 O(N^{-M}) 常数和起始 n 仍需量化。"
+    },
+    {
+     "label": "Corollary 3.2",
+     "why": "未定义随 |T|、τN 同时趋于无穷的参数族及其滤子上的概率极限；需明确 τ 的允许变化和 γ 的依赖，并保留支撑约束 |T|≤τN/log(τN) 及证明所用 eq:n-small，才能表达一致渐近结论。"
+    },
+    {
+     "label": "Corollary 3.4",
+     "why": "n=(M+1)log N 未必为整数，需指定取整及其对显式概率界的影响；还需补全 eq:goodE、α 的范围、1−ε_M>0 和 |Ω|>0 等继承条件，并形式化随机算子的可逆事件。"
+    },
+    {
+     "label": "Lemma 3.5",
+     "why": "尚未形式定义扩展算子 Hι*、X_m(t₀)=(Hι*)^m sgn(f) 及相应复随机变量的高阶矩；需明确 t₀∉T、|T|>0、正整数 k、m 及 n=km，第二个矩界还需保留 eq:n-small 等适用条件。"
+    },
+    {
+     "label": "Lemma 3.6",
+     "why": "尚未形式定义截断 Neumann 多项式 P₀、Q₀ 和事件 A_t、B_M；需补明 t 的适用范围、1−ε_M>0 及整数截断 n 的选择，并明确证明中 n=2^J−1 的限制如何覆盖所述一般 n。"
+    },
+    {
+     "label": "Lemma 3.7",
+     "why": "尚未形式定义余项算子 R、P₁ 及公共事件 A；需量化 O(N^{-M}) 的常数及起始 N，并明确 0<α<1、正整数 n、1−α^n>0 和 |Ω|>0，才能解释分母并证明余项范数与概率界。"
+    }
+   ],
+   "agent": {
+    "model": "gpt-6.1-sol",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "ANTIGRAVITY_AGENT",
+    "harness_confidence": "medium"
+   },
+   "package": true
+  },
+  "A3229": {
+   "id": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "issue": 3229,
+   "at": "2026-12-13T12:41:37Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Lemma 6",
+     "why": "印刷陈述是 n→∞ 的渐近纲式而非有限命题：假设 p≫1/n 与 (condition) 的两条 ≫/≪ 不等式、结论 |Y|∼pn 与 h(Z,b)≲pd·C(α,r) 中参数 (H,p,b,d,α) 全部随 n 变（§7 给出随 n 的选取），任何有限 n 编码都必须先把参数选择函数化并定量化 o(1) 速率，从而改变量化结构，无法逐字编码。其有限核心步已单独立条并证明：claim_16（截断计数界，Lemma 6 证明中 E(h)≤dp·C(α,r) 的计数部分）、claim_15（子图独立数单调性）；随机选取 X 后以高概率同时满足三条性质的论证（Lemma 3、Markov 与并集界）无现成 Mathlib 链。"
+    },
+    {
+     "label": "Section 3.1 blowup of a Steiner system (unnumbered)",
+     "why": "未编号构造展示：印刷的 B_e 由 {v_1,...,v_r} 与「恰 r 个 V_i」与 S_n 为 (r+1)-graph（边应有 r+1 元）及 α(H)=rα(S_n) 的参数互不一致，疑下标整体差一笔误；且核心输入 α(S_n)≤a_r(n log n)^{1/r} 是外部引用 [PR,RS] 的 Steiner 系统存在性结果。逐字编码需先裁定差一读法并引入外部定理，故点名 skipped，不以改版凑数。"
+    },
+    {
+     "label": "Section 3.2 random hypergraphs (unnumbered)",
+     "why": "未编号展示：结论为 with high probability / ≲ 的渐近纲式（期望代码数、Chernoff 均匀界、首矩 E<1 后转 α(H)≲...），且文字称 complete r-uniform hypergraph 选边却得 (r+1)-graph，r 与 r+1 用法不一致；依赖 Lemma 3 第 2 部分（其印刷常数已在 claim_4 被证伪）的均匀高概率形式。整体是渐近存在性纲式，无法逐字编码为有限命题。"
+    },
+    {
+     "label": "Introduction tightness paragraph and c_r display (unnumbered)",
+     "why": "引言 L114-119 的「Theorem 1 is close to best possible」段为未编号陈述，其内容即 §3 两个未编号构造（已分别 skipped）；其中显示公式 c_r=(r!/(r(3r-1)2^r log(1-2^{-r})))^{1/r} 印刷缺负号：log(1-2^{-r})<0 使括号内为负数，与 §7 式 (cr) 的 c_r^r=r!/[-r(3r-1)2^r log(1-2^{-r})] 矛盾，照印刷版在 Real.rpow 下落入负底数约定值，无法构成自洽命题；(cr) 式已在 claim_1 的 plain 中注明读法。"
+    },
+    {
+     "label": "Section 4 sketch proof (unnumbered outline)",
+     "why": "未编号轮廓：仅对 r=2、d=1 给出 Step 1-4 的略证（随机集、随机权、min(j,log n) 等参数均为该特例的选取），无编号结论；其各步的一般版本已包含在 Lemma 5（claim_6 与 claim_10-claim_13）与 Lemma 6 的 skipped 说明/claim_16 中，不再以特例命题重复立条。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "max"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -237969,6 +238057,807 @@
      "harness": "unknown",
      "harness_version": "unknown",
      "effort": "unknown"
+    }
+   }
+  },
+  "A3228.claim_1": {
+   "id": "A3228.claim_1",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.7",
+   "original": "\\begin{lemma}\n\\label{convex}\n  Let $f$ be a convex function on $[0,1]$, say.\n  Consider the problem\n  \\begin{equation}\n    \\label{eq:max-convex}\n    f^* = \\max \\sum_{j = 1}^k f(x_j), \\quad \\text{subject to } x_j \\ge 0 \n\\text{ and } \\sum_{j = 1}^k x_j = 1.  \n  \\end{equation}\n  Then the maximum value $f^*$ is obtained by allocating one $x_j$ to\n  1 and all the others to 0, i.e. $f^* = (k-1) f(0) + f(1)$.\n\\end{lemma}",
+   "plain": "对所有正整数 k、闭区间 [0,1] 上的实凸函数 f 和非负且和为 1 的 k 个实数，函数值之和不超过 (k−1)f(0)+f(1)。同时明确存在一个顶点分配达到该值：一个坐标为 1，其余为 0。k 转换到实数后再减 1；无自然数截断歧义。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_2": {
+   "id": "A3228.claim_2",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Corollary 4.8",
+   "original": "\\begin{corollary}\n  Suppose that $f = \\log F$ is a convex function on\n  $[0,1]$, say, and consider\n\\begin{equation}\n    \\label{eq:max-convex2}\nF^* = \\max \\prod_{j = 1}^k F(x_j), \n\\quad \\text{subject to } x_j \\ge 0 \\text{ and } \\sum_{j = 1}^k x_j = 1.  \n  \\end{equation}\n  Then the maximum value $F^*$ is obtained by allocating one $x_j$ to\n  1 and all the others to 0, i.e. $F^* = (F(0))^{k-1} F(1)$.\n\\end{corollary}",
+   "plain": "对所有正整数 k 和 [0,1] 上严格正值函数 F，若 log F 凸，则对所有非负且和为 1 的分配，乘积不超过 F(0)^(k−1)F(1)，并有顶点分配达到该值。正值前提是论文实对数的自然定义域，非额外强化结论。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_3": {
+   "id": "A3228.claim_3",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.1",
+   "original": "\\begin{lemma}[Inclusion-Exclusion principle for equivalence classes]  \n  Let $A$ and $G$ be non-empty finite sets.  For any equivalence class\n  $\\sim \\in {\\cal P}(A)$ on $\\bomega\\in G^{|A|}$, we have\n\\begin{equation}\\label{inclusion}\n \\sum_{\\bomega \\in \\Omega(\\sim)} f(\\bomega) = \n\\sum_{\\sim_1 \\in {\\cal P}: \\sim_1 \\leq \\sim}\n(-1)^{|A/\\sim| - |A/\\sim_1|} \n\\left(\\prod_{A' \\in A/\\sim_1} (|A'/\\sim|-1)!\\right) \n\\sum_{\\bomega \\in \\Omega_{\\leq}(\\sim_1)} f(\\bomega).\n\\end{equation}\n\\end{lemma}",
+   "plain": "A、G 为任意非空有限类型。blocks r 是 r 的非空等价类构成的有限集；numClasses 是其基数。isCoarser r1 r2 明确定义为 r2 相关蕴含 r1 相关，与 Mathlib Setoid 的序相反。omegaExact r 要求值相等当且仅当 r 相关；omegaLe r 只要求 r 相关蕴含值相等。numSubClasses B r 为 B 内包含的 r 类数。忠实保留原文容斥系数、阶乘及复数求和。已附 prove_claim_3：先按商集约化到离散等价关系，再对有限离散域作归纳，证明一般容斥公式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_4": {
+   "id": "A3228.claim_4",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.2",
+   "original": "\\begin{lemma}\\label{poly}\nFor any $n \\geq 1$ and $0 \\leq \\tau < 1/2$, we have the identity\n\\begin{equation}\\label{tau-ident}\n\\sum_{k=1}^n (k-1)! S(n,k) (-1)^{n-k} \\tau^k = \\sum_{k=1}^\\infty (-1)^{n-k} \\frac{\\tau^k k^{n-1}}{(1-\\tau)^k}.\n\\end{equation}\nNote that the condition $0 \\leq \\tau < 1/2$ ensures that the right-hand side is convergent.\n\\end{lemma}",
+   "plain": "Stirling 第二类数采用 Mathlib Nat.stirlingSecond，递推为 S(n+1,k+1)=(k+1)S(n,k+1)+S(n,k)。F_poly 是原文从 1 至 n 的有限和。无限和以 k+1 为正指标，符号用 (−1)^(n+k+1)，与整数指数 n−(k+1) 同奇偶，避免自然数减法截断。对任意 n≥1、0≤τ<1/2，同时断言绝对可求和和恒等式。已附 prove_claim_4：使用 Mathlib 的幂乘几何级数 HasSum 公式，由 Stirling 递推证明有限和恒等式，再通过 u=−τ/(1−τ) 转换得到可求和性及原式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_5": {
+   "id": "A3228.claim_5",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.3",
+   "original": "\\begin{lemma}\\label{fn-bound}  \n  Let $n \\geq 1$ and $0 \\leq \\tau < 1/2$.  If $\\frac{\\tau}{1-\\tau}\n  \\leq e^{1-n}$, then we have $|F_n(\\tau)| \\leq \\frac{\\tau}{1-\\tau}$.\n  If instead $\\frac{\\tau}{1-\\tau} > e^{1-n}$, then\n  $$\n  |F_n(\\tau)| \\leq \\exp( (n-1) (\\log(n-1) - \\log \\log\n  \\frac{1-\\tau}{\\tau} - 1) ).\n$$\n\\end{lemma}",
+   "plain": "对任意 n≥1、0≤τ<1/2，按 u=τ/(1−τ) 是否不超过 exp(1−n) 分两种情况界定 |F_poly n τ|。第二种情况自动保证 τ>0、n≥2，以及内层对数 log((1−τ)/τ)>0；没有使用 log 0 的默认值。已附 prove_claim_5：由 prove_claim_4 转为交错级数，证明正项序列的比值递减及单峰交错和界。第一分支用 log 2≤1 得到全程递减；第二分支用 log y≤y−1 得到指数上界，无需导数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_6": {
+   "id": "A3228.claim_6",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.4",
+   "original": "\\begin{lemma}\n\\label{teo:combinatorics}\n\\begin{equation}\\label{combinatorics}\n%\\sum_{\\bomega \\in \\ZZ_N^{2n}} \\tau^{|A/\\sim_\\bomega|} f(\\bomega)\n\\sum_{\\sim\\in{\\cal P}(A)} \\tau^{|A/\\sim|}\n\\sum_{\\bomega\\in\\Omega(\\sim)} f(\\bomega)\n=  \\sum_{\\sim_1 \\in {\\cal P}(A)} \\left[ \n\\sum_{\\bomega \\in \\Omega_{\\leq}(\\sim_1)} f(\\bomega) \\right]\n \\prod_{A' \\in A/\\sim_1} F_{|A'|}(\\tau).\n\\end{equation}\n\\end{lemma}",
+   "plain": "忠实保留第 1930–1939 行 combinatorics 的分块因子 F_|B|(τ)，没有修正其符号。n≥1、N≥1、0<τ<1/2；N 的 NeZero 实例仅用于有限 ZMod，和 N≥1 相容。反例 n=1,N=2,τ=1/4,f恒为1：左边5/8，右边−1/8。第1953行在符号指数中把每个粗块贡献的1误作块大小，造成二点块 F_2=−τ+τ² 与正确系数 τ−τ² 符号相反。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_7": {
+   "id": "A3228.claim_7",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.5",
+   "original": "\\begin{lemma}\n\\label{expected1}\nFor every equivalence class $A' \\in A/\\sim$, let \n\\mbox{$t_{A'} := \\sum_{a \\in A'} (t_a - t_{a+1})$}. Then\n\\begin{equation}\n  \\label{eq:expected3}\n\\E[\\tr(H_0^{2n})]   =   \\sum_{\\sim \\in {\\cal P}(A)} \\,\\, \n\\sum_{t \\in T^{2n}: \\, t_j \\neq t_{j+1} \\text{ and }  t_{A'} = 0\n\\text{ for all } A'} N^{|A/\\sim|} \\prod_{A' \\in A/\\sim} F_{|A'|}(\\tau).\n\\end{equation}\n\\end{lemma}",
+   "plain": "DFT 定义为不归一化的负指数 ∑ f(t)exp(−2πikt/N)。H0_mat 以 T 的子类型为矩阵指标，对角为0，非对角为负的正指数频率和。E_bernoulli 直接枚举所有频率子集，权重为 τ^|Ω|(1−τ)^(N−|Ω|)。validTuples 要求所有坐标在 T，相邻循环坐标不同，且每块的差之和在 ZMod N 中为0。原式第2000–2004行沿用了错误分块系数；N=2（素数）、n=1、τ=1/4、T全集时，左右分别3/4和−3/4。Lean 反驳只需证明左边非负而右边等于−3/4：H0 的共轭对称性使平方迹实部非负，伯努利权重非负。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "refute_claim_7",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_8": {
+   "id": "A3228.claim_8",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.6",
+   "original": "\\begin{lemma}\n \\label{Pnk}\n  The numbers $P(n,k)$ obey \n  \\begin{equation}\n    \\label{eq:Pnk}\n    P(n,k) \\le \\lambda^{n} \\, (n-1) \\ldots (n - 2k + 1), \n\\quad \\forall \\lambda \\ge \\phi := \\frac{1 + \\sqrt{5}}{2}.  \n  \\end{equation}\n\\end{lemma}",
+   "plain": "P_no_singletons 是 Fin n 上恰有 k 个等价类且每个类至少2点的所有 Setoid 的精确计数，不用原文错误递推来定义。对任意1≤k、2k≤n和 L≥黄金比率，原式右边保留 L^n 乘 k 个奇数因子 n−1−2j；该定义域保证自然数减法不截断有效因子。第2037行 recurrence2 第一项漏了因子 k；第2071行归纳还出现错位指标。n=40,k=2 时精确数为2^39−41，超过印刷上界。已附 refute_claim_8：先对所有 n≥4 证明 2^(n−1)−n−1≤P_no_singletons n 2，再于 n=40、k=2 以有理数界控制黄金比率的40次幂，得到严格反例。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_9": {
+   "id": "A3228.claim_9",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 4.9",
+   "original": "\\begin{lemma}\n\\label{fdiscreteconvex}\n   For each $k \\le n-1$, $f$ obeys \n$$\nf(k+1) - f(k) \\ge f(k) - f(k-1). \n$$\n\\end{lemma}",
+   "plain": "G_u 完整保留 eq:G 的两个分支。f_conv 完整保留 eq:fk 的 N、|T|、奇数连乘及 G 因子；在1≤|T|≤N、n≥3、2≤k≤n−1、0<τ<1/2内断言离散凸性。取 N=577,|T|=1,n=3,k=2,τ=1/1001，则 u=1/1000 且 log u≤−5，所需三个 G 均为 u，二阶差为负。第2229行将2m±1错误地变成m±1，不能推出所需凸性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_10": {
+   "id": "A3228.claim_10",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Theorem 3.3",
+   "original": "\\begin{theorem}\n\\label{super-useful}\nAssume that $\\tau \\le .44$, say, and suppose that $T$ obeys\n\\eqref{eq:goodE}. Then \\eqref{eq:n-small} holds for any $n \\ge 4$, and\ntherefore\n  \\begin{equation}\n    \\label{eq:useful}\n\\P( \\|H_0^n\\|_F \\ge \\alpha^n \\cdot |\\tau N|^n) \\le 2 (\\alpha/\\gamma)^2 \\, \ne^{-n} \\, |\\tau N|.\n  \\end{equation}\n\\end{theorem}",
+   "plain": "完整保留 Theorem 3.3 的两个结论：eq:n-small 与 Frobenius 范数尾概率界。c_tau=e log((1−τ)/τ)，a_n、gamma_sq、eq_goodE 全部按原式定义；eq_goodE 有一个正的 αM≤α，使实数阈值落在 [|T|,|T|+1)。Frobenius 范数为平方范数和的平方根，尾概率按伯努利权重枚举事件。反例 N=1000,T为0至10的嵌入集合,n=4,τ=.44,α=αM=.99，满足 eq_goodE 而 eq:n-small 不成立，因此无需计算巨大频率子集空间。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_11": {
+   "id": "A3228.claim_11",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 2.1",
+   "original": "\\begin{lemma}\\label{duality}  \n  Let $\\Omega \\subset \\ZZ_N$.  For a vector $f\\in\\C^N$, define the\n  'sign' vector $\\sgn(f)$ by $\\sgn(f)(t) := f(t)/|f(t)|$ when $t \\in\n  \\supp(f)$ and $\\sgn(f) = 0$ otherwise.  Suppose there exists a\n  vector $P$ whose Fourier transform $\\hat P$ is supported in $\\Omega$\n  such that\n  $$ P(t) = \\sgn(f)(t) \\hbox{ for all } t \\in \\supp(f) $$\n  and\n  $$\n  |P(t)| < 1 \\hbox{ for all } t \\not \\in \\supp(f).  $$\n  \\begin{itemize}\n  \\item Then if ${\\cal F}_{\\supp(f) \\to \\Omega}$ is injective, the\n    minimizer $f^\\sharp$ to the problem $(P_1)$ \\eqref{g-l1} is unique\n    and is equal to $f$.\n  \\item Conversely, if $f$ is the unique minimizer of $(P_1)$, then\n    there exists a vector $P$ with the above properties.\n\\end{itemize}\n\\end{lemma}",
+   "plain": "完整陈述 Lemma 2.1 的充分条件与逆向结论。supp 为非零坐标的有限集；sgn_vec=f/‖f‖（零坐标值为0）；l1_norm 是坐标复数范数之和。受限 DFT 先把 T 上信号零延拓再限制频率。严格证书 P 的 DFT 在 Ω 外为0，支撑内等于符号，支撑外范数严格小于1。唯一最小化同时包括最小值和取等唯一性。复值反例 N=4,Ω={1,2,3},f=(1,−1,i,0) 唯一最小但不具严格证书。第964–968行扰动超平面的论证不能由唯一性推出，不能把严格不等号改成非严格来掩盖错误。已附 refute_claim_11：显式计算四点 DFT，将所有可行扰动化为常量；利用复数范数的实部、虚部严格不等式证明最小值及唯一性，再反证严格对偶证书存在。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "refute_claim_11",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_12": {
+   "id": "A3228.claim_12",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Theorem 3.1",
+   "original": "\\begin{theorem}\n\\label{moment-bound}\nPut $H_0 = \\iota^* H$ for short, where $H$ is the operator defined by\n\\eqref{T-def}. Set $c_\\tau := e \\log((1-\\tau)/\\tau)$ and let\n$$\na_n = (2n-1)^{2n} \\, c_\\tau^{-(2n-1)}\\, N \\, |T|^{2n}, \\quad b_n =\n\\frac{(2n)!}{n! \\, 2^n} \\, \\left(\\frac{\\tau}{1-\\tau}\\right)^n \\, N^n\n\\, |T|^{n+1}.\n$$\nThen\n  \\begin{equation}\n    \\label{eq:moment-bound}\n\\E[\\tr(H_0^{2n})] \\le n \\, \\left(\\frac{1+\\sqrt{5}}{2}\\right)^{2n} \\, \n\\max(a_n, b_n).\n\\end{equation}\n\\end{theorem}",
+   "plain": "对全部 N≥1、T⊆ZMod N（可为空）、n≥1、0<τ<1/2，保留 Theorem 3.1 的完整矩上界。左边是 H0^(2n) 迹的伯努利期望实部。右边 nφ^(2n) max(a_n,b_n)，a_n 与 b_n 的阶乘、各幂次和 c_tau=e log((1−τ)/τ) 与原文一致，c_tau>0。T可为空但无任何除以 |T|，并非空集下确界陷阱。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "Theorem 3.1 尚无 Lean 证明或反例。原文证明链依赖 Lemmas 4.4、4.5、4.6、4.9，但其分块系数恒等式、无单点分拆计数上界及离散凸性已有内核验证的反例，因此该链不能证明所述矩上界。既有小规模网格搜索报告未发现 Theorem 3.1 的反例；缺少完整网格和运行记录，不能将这一数值观察作为普遍有效性的证据。仍需独立有效的矩估计或满足全部定义域条件的反例。"
+  },
+  "A3228.claim_13": {
+   "id": "A3228.claim_13",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Lemma 1.2",
+   "original": "\\begin{lemma}\\label{unc}(\\cite{tao:uncertainty}, Corollary 1.4)  \n    Let $N$ be a prime integer and $\\supf, \\Omega$ be subsets of\n    $\\ZZ_N$. Put $\\ell_2(\\supf)$ (resp.~$\\ell_2(\\Omega)$) to be the\n    space of signals that are zero outside of $\\supf$\n    (resp.~$\\Omega$).  The restricted Fourier transform ${\\cal\n      F}_{\\supf\\to\\Omega}: \\ell_2(\\supf)\\to \\ell_2(\\Omega)$ is defined\n    as\n    \\[\n    {\\cal F}_{\\supf\\to\\Omega} f := \\hat f|_\\Omega \n    \\hbox{ for all } f\\in \\ell_2(\\supf),\n    \\]\n    If $|\\supf| = |\\Omega|$, then ${\\cal F}_{\\supf\\to\\Omega}$ is a\n    bijection; as a consequence, we thus see that ${\\cal F}_{\\supf\\to\n      \\Omega}$ is injective for $|\\supf| \\leq |\\Omega|$ and surjective for\n    $|\\supf| \\geq |\\Omega|$.  \n    Clearly, the same claims hold if the\n    Fourier transform ${\\cal F}$ is replaced by the inverse Fourier\n    transform ${\\cal F}^{-1}$.\n  \\end{lemma}",
+   "plain": "对任意素数 N 及 ZMod N 的有限子集 T、Ω，将 T 上的复信号零延拓后取 Ω 上的 Fourier 系数。当 |T|=|Ω| 时受限 DFT 为双射，|T|≤|Ω| 时为单射，|Ω|≤|T| 时为满射。带 1/N 归一化、正指数的逆 DFT 同样满足这三项结论；包括空集情形。 已附 prove_claim_13：通过整系数交错多项式商的全 1 点取值公式与素数分圆障碍证明 Chebotarëv 定理，再推出受限 DFT 和 IDFT 的双射、单射与满射结论。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3228.claim_14": {
+   "id": "A3228.claim_14",
+   "form": "A3228",
+   "paper": "math/0409186",
+   "user": "gengmj",
+   "label": "Theorem 1.1",
+   "original": "\\begin{theorem}\\label{abstract-recover}  \n  Suppose that the signal length $N$ is a prime integer. Let $\\Omega$ be\n  a subset of $\\{0, \\ldots, N-1\\}$, and let $f$ be a vector supported\n  on $\\supf$ such that\n\\begin{equation}\\label{supp-omega}\n|\\supf| \\leq \\frac{1}{2} |\\Omega|.\n\\end{equation}\nThen $f$ can be reconstructed uniquely from $\\Omega$ and $\\hat\nf|_\\Omega$.  Conversely, if $\\Omega$ is not the set of all $N$\nfrequencies, then there exist distinct vectors $f, g$ such that\n$|\\supp(f)|, |\\supp(g)| \\leq \\frac{1}{2}|\\Omega|+1$ and such that\n$\\hat f|_\\Omega = \\hat g|_\\Omega$.\n\\end{theorem}",
+   "plain": "对任意素数 N 和频率集 Ω，若 f、g 的支撑大小各自满足 2|supp|≤|Ω|，且在 Ω 上 DFT 相同，则 f=g。反之，若 Ω 不为全频率集，则存在不同的 f、g，在 Ω 上 DFT 相同，且分别满足 2|supp|≤|Ω|+2。这是原文半整数界的精确整数表达。逆向构造的两个不交支撑取自 ZMod N，而非 Ω。 已附 prove_claim_14，由 audit_claim14_of_claim13 prove_claim_13 给出无条件证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3228,
+    "at": "2026-12-13T12:40:59Z",
+    "module": "Audit.A3228",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   }
+  },
+  "A3229.claim_1": {
+   "id": "A3229.claim_1",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Theorem 1",
+   "original": "Fix $r \\ge 2$. There exists $c_r > 0$ such that if $H$ is an $(r + 1)$-graph on $n$ vertices with maximum $r$-degree $d < n/(\\log n)^{3r^2}$, then $\\alpha(H) \\geq c_r \\Bigl(\\frac{n}{d}\\log \\frac{n}{d}\\Bigr)^{1/r}$ where $c_r > 0$ and $c_r \\sim r/e$ as $r \\rightarrow \\infty$.",
+   "plain": "编码：c 为随 r 变的正数列（存在性对每个 r），c_r~r/e 读作 c_k/(k/e)→1；d 读作实际最大 r 阶代码数 rDegMax（论文 wording 为 with maximum r-degree d；摘要另有 0<d，故加 0<d 以避开 n/d 的除零约定）；(r+1)-graph 按定义边基数均为 r+1；log 为自然对数；α 为 hyperAlpha（独立集最大基数）；幂为实数 rpow。式 (cr) 的 c_r^r 公式在证明内使用，未单独立条。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "卡点：证明需 §7 的参数选取 (first)(second)(third) 三个渐近不等式、Lemma 6 的随机子集纲式（已单列 skipped）与 Lemma 5 的条件期望计数拼装，及 c_r~r/e 由 (cr) 与 Stirling 渐近 ((r+1)!)^{1/r}~r/e 的推导，均未形式化；Mathlib 无随机选取 whp 链。已试方向：退化情形 E 为空时实际最大代码数 d=0 被 0<d 排除，无有限反例迹象；有限单调性步已证（claim_15）。"
+  },
+  "A3229.claim_2": {
+   "id": "A3229.claim_2",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Theorem 2",
+   "original": "Let $H$ be an $r$-graph on $n$ vertices with independent neighborhoods. Then for some constant $c$, $\\alpha(H) \\geq c(n\\log n)^{1/r}$. In particular, $R(T_r,K_t^{(r)}) = O\\Bigl(\\frac{t^r}{\\log t}\\Bigr)$.",
+   "plain": "读法：r≥2 为论文全局约定（Theorem 1 首句 Fix r≥2；r=1 时 1-一致独立邻域条件退化且结论假，故补 2≤r 并在此注明）；独立邻域按印刷定义：每个 (r-1) 元集 R 的 {e\\R} 并集是独立集（indepNbhd）；常数 c 先于一切 n,H 存在；Ramsey 部分：T_r 按 §1 定义的红子图（互不交 R、S，|R|=r、|S|=r-1，边 R 与 S∪{x}(x∈R) 为红），K_t^{(r)} 为全蓝 t 元集，R(T_r,K_t^{(r)}) 以 sInf（合格 N 集合）编码（集合非空为 Ramsey 定理事实，空集时 sInf=0 的约定在此注明），O(...) 为 t→∞ 的 IsBigO（r 固定）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "卡点：§8 证明仅一段：(r-1)-阶代码数≥t 时邻接顶点集独立且基数=t 的有限步已证（claim_14），但否则情形对 Theorem 1 的应用、以及由 α 下界得到 Ramsey 界的短计算（short computation，原文未写）均未形式化；且需 R 有限性与单调性才能把 α 界转成 O 界。已试：r=2 时与 AKS 三角无关图结果一致，无反例迹象。"
+  },
+  "A3229.claim_3": {
+   "id": "A3229.claim_3",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Lemma 3 (1)",
+   "original": "Let $U$ be a sum of independent random variables $U_1,U_2,\\dots,U_n$ such that $E(U) = \\mu$ and $U_i \\leq E(U_i) + b$ for all $i$. Let $V$ be the variance of $U$. Then for any $\\lambda>0$: 1. $P(U \\geq \\mu+ \\lambda) \\leq e^{-\\frac{\\lambda^2}{2V+ b\\lambda}}$.",
+   "plain": "编码：任意概率空间与相互独立（iIndepFun）、可积的 U_i；印刷的 μ 即期望总和；上界假设 U_i≤E(U_i)+b 按几乎处处成立读（∀ᵐ）；V 为总和的方差（ProbabilityTheory.variance）；尾概率为测度，右端以 ENNReal.ofReal 截断。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "卡点：Mathlib 没有 Bernstein 不等式（只有 Bernstein 多项式），独立和的 mgf 次指数界证明链缺失，无法在 Lean 内拼装；编码本身已给出。注：本引理第 2 部分的常数已被证伪（claim_4），第 1 部分的指数形式本身未发现反例。"
+  },
+  "A3229.claim_4": {
+   "id": "A3229.claim_4",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Lemma 3 (2)",
+   "original": "2. If $U \\sim \\mbox{binomial}(n,p)$, then $P(|U - \\mu| \\geq \\varepsilon \\mu) \\leq 2e^{-\\frac{\\varepsilon^2 \\mu}{2}}$.",
+   "plain": "读法：ε 在印刷引理中未量词化，按对一切 ε>0 编码；μ=np；binomial 分布按其显式权重和编码（binomProb 的有限和，尾集 |j-μ|≥εμ）。照印刷版常数 ε²μ/2 证伪：取 n=4000、p=1/20、ε=2（μ=200），单项 j=600 的概率已超过右端 2e^{-400}（由 Nat.pow_le_choose 下界、Stirling 上界估计 600!、以及 e>2.7 得到，见 refute_claim_4）。另注：精确有理尾概率在 ε=1、n=2000、p=1/10 时亦超过右端（数值核对），说明常数对 ε≤1 亦不成立；疑正确形式为 ε²μ/3（ε≤1）或 ε²μ/(2+ε)，此处照印刷版不改。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_5": {
+   "id": "A3229.claim_5",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Lemma 4",
+   "original": "Let $k,b$ be positive integers and $q \\in (0,1]$, and define $S := \\sum_{j = 0}^k {k \\choose j} q^j(1-q)^{k-j} \\min\\{j,b\\}$. Then as $k \\rightarrow \\infty$, $S \\sim \\min\\{qk,b\\}$.",
+   "plain": "读法：as k→∞ 按 b、q 固定、k→∞ 解读；S~min{qk,b} 编码为比值 Tendsto 到 1（最终 min=qk 或 b 的分母非零由趋限保证）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "卡点：论文证明一行：由 Lemma 3 第 2 部分得 Y~qk 的高概率结论——但该常数形式已被 claim_4 证伪，弱化版 Chernoff/Chebyshev 仍可给 Y/qk→1，Lean 内对显式二项和的方差-Chebyshev 估计未完成；余下 b−S→0 的估计亦未拼装。已证有限步：概率总和与均值恒等式（claim_8、claim_9）、S≤min{qk,b}（claim_7）。已核 q=1 与固定 b 的退化情形，无反例。"
+  },
+  "A3229.claim_6": {
+   "id": "A3229.claim_6",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Lemma 5",
+   "original": "Let $H$ be a linear triangle-free $(r + 1)$-graph with $m$ vertices, and let $Z$ be a uniformly randomly chosen independent set in $H$, and $b \\in \\mathbb R^+$. Then as $b \\rightarrow \\infty$, $E(h(Z,b)) + e^b E(|Z|) \\gtrsim \\frac{bm}{-2^r\\log(1 - 2^{-r})}$.",
+   "plain": "编码：ω_Z(v,b)=min(b, #{r 元集 s⊆Z: insert v s 为边})（omegaCount），hFun 为补集求和；期望为独立集族 indepFam 上的有限平均；≳ 读作对一切 ε∈(0,1) 最终 (1-ε)*bm/(-2^r log(1-2^{-r}))≤ 左端（右端为正时与 liminf 比值≥1 等价）；线性与三角无关逐字编码为边交条件。已 prove：照印刷量词（H 固定、b→∞），e^b·平均基数一项单独主导——平均基数≥n/2^n（单点集在族中、族大小≤2^n）、e^b≥b²/4、平均 h 项非负，取阈值即得。论文证明实际给出更强的逐点条件期望下界（§7 在 m≈pn→∞ 时使用），该加强版未在本条声称。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_7": {
+   "id": "A3229.claim_7",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: S ≤ min{qk,b} (Lemma 4 proof)",
+   "original": "Proof step：Lemma 4 证明中使用 E[min{Y,b}]≤min{qk,b}（由 min{Y,b}≤Y 且 ≤b 取期望）。",
+   "plain": "编码为 sSum 的有限和不等式，已证：逐项 min≤j 与 min≤b、概率非负、总和为 1、均值为 qk（claim_8、claim_9）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_8": {
+   "id": "A3229.claim_8",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: binomial mean identity (Lemma 4 proof)",
+   "original": "Proof step：∑_{j=0}^k j·C(k,j)q^j(1-q)^{k-j}=qk（二项均值）。",
+   "plain": "编码为对一切 k 与实数 q 的有限和恒等式，已证：j≥1 项用 (j+1)C(k+1,j+1)=(k+1)C(k,j) 平移求和。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_9": {
+   "id": "A3229.claim_9",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: binomial probabilities sum to one (Lemma 4 proof)",
+   "original": "Proof step：∑_{j=0}^k C(k,j)q^j(1-q)^{k-j}=1。",
+   "plain": "编码为对一切 k 与实数 q 的有限和恒等式，已证：add_pow 展开 (q+(1-q))^k=1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_10": {
+   "id": "A3229.claim_10",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: W decomposition (Lemma 5 proof)",
+   "original": "Proof step：W := ∑_{v}W_v = e^b|Z| + h(Z,b)（Lemma 5 证明开头，W_v 在 v∈Z 时为 e^b、否则为 ω_Z(v,b)）。",
+   "plain": "编码为有限集 V 与子集 Z 上的求和分解，已证：按 v∈Z 与否拆分、过滤集识别。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_11": {
+   "id": "A3229.claim_11",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: -log(1-x) > x",
+   "original": "Proof step：-log(1-x)>x（0<x<1）（Lemma 5 证明中使用的不等式）。",
+   "plain": "编码为对一切 0<x<1 的实数不等式，已证：1-x<e^{-x} 取对数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_12": {
+   "id": "A3229.claim_12",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: case e^b q^k > 2b (Lemma 5 proof)",
+   "original": "Proof step：情形 e^b q^k>2b 时，至多得 e^b q^k/(1+q^k)>b>b/(-2^r log q)，其中 q=1-2^{-r}（Lemma 5 证明）。",
+   "plain": "编码为对一切 r≥1、b>0、k 的实数不等式（q 按 1-(2^r)⁻¹ 内联），已证：-log q>2^{-r} 给分母>1，q^k≤1 给分母≤2。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_13": {
+   "id": "A3229.claim_13",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: case e^b q^k ≤ 2b log bound (Lemma 5 proof)",
+   "original": "Proof step：e^b q^k≤2b 推出 k>(log 2b-b)/log q（Lemma 5 证明中由取对数得到的一步）。",
+   "plain": "编码为对一切 b>0、0<q<1、k 的不等式，已证：两边取对数后除以负的 log q。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_14": {
+   "id": "A3229.claim_14",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: neighbours cardinality (Theorem 2 proof)",
+   "original": "Proof step：Theorem 2 证明第一步：与 r 元集（代码数 t）相邻的顶点集恰有 t 个顶点——每个含 R 的边贡献恰一个新顶点（r-1 阶代码数计数）。",
+   "plain": "编码：对固定的 (r-1) 元集 R，全部含 R 的边之差 e\\R 的并的基数等于含 R 的边数，已证：每边差恰为单点集且两两不交（由 R⊆e 时 e=R∪(e\\R)）。结合 indepNbhd 定义即得该邻接集独立且基数=t。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_15": {
+   "id": "A3229.claim_15",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: independence number monotone in edges",
+   "original": "Proof step：删边不减小独立数（Lemma 6 与 §7 中在 H[Y] 中工作、再回到 H 的单调性）。",
+   "plain": "编码为 F⊆E 时 hyperAlpha E≤hyperAlpha F，已证：独立集族包含关系与 Finset.sup 单调。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   }
+  },
+  "A3229.claim_16": {
+   "id": "A3229.claim_16",
+   "form": "A3229",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Proof step: omega counting bound (Lemma 6 proof)",
+   "original": "Proof step：∑_{v∉Z}ω_Z(v) 的计数上界：每个 r 元子集 s⊆Z 至多在 d 条边中，合计至多 d·C(|Z|,r)（Lemma 6 证明中 E(h(Z,b))≤dp·C(α,r) 的有限核心，期望线性已在原文并入）。",
+   "plain": "编码为有限计数不等式（omegaCount 按 insert v s∈E 计数），已证：双重求和交换后每项用单射 v↦insert v s  bounded 最大代码数 d。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3229,
+    "at": "2026-12-13T12:41:37Z",
+    "module": "Audit.A3229",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
     }
    }
   }
