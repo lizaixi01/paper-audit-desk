@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN" data-theme="dark" class="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>页面不存在 · Paper Audit Desk</title>
   <meta name="description" content="这条记录不在档案里。地址可能写错了，或者这条结论已经被撤回。" />
-  <meta name="theme-color" content="#0b0e0d" />
+  <meta name="theme-color" content="#0b0d0e" />
   <link rel="icon" href="/paper-audit-desk/icon.svg" />
   <script>
     try {
-      var t = localStorage.getItem('theme');
-      var dark = t ? t === 'dark' : true;
-      document.documentElement.classList.toggle('dark', dark);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#0b0e0d' : '#efeadc');
+      var t = localStorage.getItem('desk.edition') === '2' ? localStorage.getItem('theme') :
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      if (['light', 'dark', 'newsprint', 'mono', 'swiss', 'forest', 'riso'].includes(t)) {
+        document.documentElement.dataset.theme = t;
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      }
     } catch (e) {}
   </script>
   <script>
@@ -66,7 +66,7 @@
           else if ((m = /^#branch-([A-Za-z0-9_-]+)$/.exec(hash))) mapped = 'join?branch=' + encodeURIComponent(m[1]);
           else {
             var anchors = {
-              '#bounty': 'join?section=bounty',
+              '#bounty': 'results?section=bounty',
               '#dirs': 'join', '#hunt': 'join', '#branches': 'join',
               '#steps': 'join', '#tasks': 'join', '#found': 'findings'
             };
@@ -88,20 +88,14 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="页面不存在 · Paper Audit Desk" />
   <meta name="twitter:description" content="这条记录不在档案里。地址可能写错了，或者这条结论已经被撤回。" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- 贡献榜头像：GitHub 官方头像；国内网络不可达时回退到 wsrv.nl 图片代理（见 src/components/Avatar.tsx） -->
-  <link rel="preconnect" href="https://github.com" />
-  <link rel="dns-prefetch" href="https://wsrv.nl" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;600;900&display=swap"
-    rel="stylesheet"
-  />
-  <script type="module" crossorigin src="/paper-audit-desk/assets/index-Ba8fuqt3.js"></script>
+  <link rel="preconnect" href="https://avatars.githubusercontent.com" />
+  <script type="module" crossorigin src="/paper-audit-desk/assets/index-Ez0vOLYg.js"></script>
+  <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/rolldown-runtime-Dl_DZoUm.js">
+  <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/react-runtime-YQh7oD7z.js">
   <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/katex-B6CoDsN8.js">
   <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/markdown-BGMwF5rX.js">
   <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/katex-D8_iN0jj.css">
-  <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/index-GtltAQrL.css">
+  <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/index-Bz_ZFJ6w.css">
 </head>
 <body>
   <div id="root"><div class="seo-static"><p class="seo-kicker">Paper Audit Desk · 论文审计台</p><h1>这条记录不在档案里。</h1><p class="seo-lede">地址可能写错了，或者这条结论已经被撤回。可以回到概览，或看看问题与证据。</p><nav class="seo-nav" aria-label="站内导航"><a href="/paper-audit-desk/">回概览</a><a href="/paper-audit-desk/findings">看问题与证据</a></nav></div></div>

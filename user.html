@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN" data-theme="dark" class="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>用户 · 得分热力图与贡献榜 · Paper Audit Desk</title>
   <meta name="description" content="参与者的过去一年 Lean 得分热力图、得分构成、贡献榜排名、正在领取的论文，以及所有用户列表。按北京时间计日，每小时更新。" />
-  <meta name="theme-color" content="#0b0e0d" />
+  <meta name="theme-color" content="#0b0d0e" />
   <link rel="icon" href="/paper-audit-desk/icon.svg" />
   <script>
     try {
-      var t = localStorage.getItem('theme');
-      var dark = t ? t === 'dark' : true;
-      document.documentElement.classList.toggle('dark', dark);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#0b0e0d' : '#efeadc');
+      var t = localStorage.getItem('desk.edition') === '2' ? localStorage.getItem('theme') :
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      if (['light', 'dark', 'newsprint', 'mono', 'swiss', 'forest', 'riso'].includes(t)) {
+        document.documentElement.dataset.theme = t;
+        document.documentElement.classList.toggle('dark', t === 'dark');
+      }
     } catch (e) {}
   </script>
   <script>
@@ -66,7 +66,7 @@
           else if ((m = /^#branch-([A-Za-z0-9_-]+)$/.exec(hash))) mapped = 'join?branch=' + encodeURIComponent(m[1]);
           else {
             var anchors = {
-              '#bounty': 'join?section=bounty',
+              '#bounty': 'results?section=bounty',
               '#dirs': 'join', '#hunt': 'join', '#branches': 'join',
               '#steps': 'join', '#tasks': 'join', '#found': 'findings'
             };
@@ -94,20 +94,14 @@
   <link rel="alternate" hreflang="zh-CN" href="https://lizaixi01.github.io/paper-audit-desk/user" />
   <link rel="alternate" hreflang="x-default" href="https://lizaixi01.github.io/paper-audit-desk/user" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://lizaixi01.github.io/paper-audit-desk/#website","url":"https://lizaixi01.github.io/paper-audit-desk/","name":"Paper Audit Desk 论文审计台","alternateName":"论文审计台","description":"用 Lean 内核判定论文结论的自动化论文审计基础设施。","inLanguage":"zh-CN","publisher":{"@id":"https://lizaixi01.github.io/paper-audit-desk/#organization"}},{"@type":"Organization","@id":"https://lizaixi01.github.io/paper-audit-desk/#organization","name":"Paper Audit Desk","url":"https://lizaixi01.github.io/paper-audit-desk/","sameAs":["https://github.com/lizaixi01/paper-audit-desk"]},{"@type":"WebPage","@id":"https://lizaixi01.github.io/paper-audit-desk/user","url":"https://lizaixi01.github.io/paper-audit-desk/user","name":"用户 · 得分热力图与贡献榜 · Paper Audit Desk","description":"参与者的过去一年 Lean 得分热力图、得分构成、贡献榜排名、正在领取的论文，以及所有用户列表。按北京时间计日，每小时更新。","inLanguage":"zh-CN","isPartOf":{"@id":"https://lizaixi01.github.io/paper-audit-desk/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://lizaixi01.github.io/paper-audit-desk/"},{"@type":"ListItem","position":2,"name":"我的","item":"https://lizaixi01.github.io/paper-audit-desk/user"}]}]}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- 贡献榜头像：GitHub 官方头像；国内网络不可达时回退到 wsrv.nl 图片代理（见 src/components/Avatar.tsx） -->
-  <link rel="preconnect" href="https://github.com" />
-  <link rel="dns-prefetch" href="https://wsrv.nl" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;600;900&display=swap"
-    rel="stylesheet"
-  />
-  <script type="module" crossorigin src="/paper-audit-desk/assets/index-Ba8fuqt3.js"></script>
+  <link rel="preconnect" href="https://avatars.githubusercontent.com" />
+  <script type="module" crossorigin src="/paper-audit-desk/assets/index-Ez0vOLYg.js"></script>
+  <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/rolldown-runtime-Dl_DZoUm.js">
+  <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/react-runtime-YQh7oD7z.js">
   <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/katex-B6CoDsN8.js">
   <link rel="modulepreload" crossorigin href="/paper-audit-desk/assets/markdown-BGMwF5rX.js">
   <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/katex-D8_iN0jj.css">
-  <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/index-GtltAQrL.css">
+  <link rel="stylesheet" crossorigin href="/paper-audit-desk/assets/index-Bz_ZFJ6w.css">
 </head>
 <body>
   <div id="root"><div class="seo-static">
@@ -115,7 +109,7 @@
   <h1>用户</h1>
   <p class="seo-lede">每个格子是当天得的 Lean 分，全年加起来就是贡献榜上的总分。审完一篇在最后一条证明或证伪通过那天得分；主定理在证明通过那天得分；找到的问题在第二版证明等价那天到账。按北京时间计日，每小时更新。</p>
   <ul><li>热力图覆盖过去一年，按北京时间计日；悬停、点按或键盘聚焦都能看当天得分。</li><li>展示总分、贡献榜排名、得分构成、得分天数与单日最高。</li><li>列出手上正在领的论文和所有用户；点名字切换，标了「这是我」以后默认显示。</li></ul>
-  <nav class="seo-nav" aria-label="站内导航"><a href="/paper-audit-desk/">首页</a><a href="/paper-audit-desk/join">加入</a><a href="/paper-audit-desk/findings">问题</a><a href="/paper-audit-desk/results">论文</a><a href="/paper-audit-desk/community">贡献榜</a><a href="/paper-audit-desk/user">我的</a></nav>
+  <nav class="seo-nav" aria-label="站内导航"><a href="/paper-audit-desk/">首页</a><a href="/paper-audit-desk/dashboard">数据看板</a><a href="/paper-audit-desk/join">加入</a><a href="/paper-audit-desk/findings">问题</a><a href="/paper-audit-desk/results">论文</a><a href="/paper-audit-desk/community">贡献榜</a><a href="/paper-audit-desk/user">我的</a></nav>
 </div></div>
 </body>
 </html>
