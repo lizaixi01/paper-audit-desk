@@ -12,11 +12,11 @@
 
 模型走 OpenAI 兼容的 chat/completions 接口：
 - 判断类主模型（review / judge / differ / main / cover / appeal / misformal / screen）：优先 Step（若可用），
-  无 Step 或 402 时用百炼强模型（STRONG_MODEL，默认 qwen3.7-max，复用 BACKUP_API_KEY）；
+  无 Step 或 402 时用百炼强模型（STRONG_MODEL，默认 qwen4-max，复用 BACKUP_API_KEY）；
 - 免费池（OpenRouter FREE_API_KEY、OpenCode OPENCODE_API_KEY、Meta Model API META_API_KEY）：轮询分摊，
   用于第二票交叉判断（judge / differ / confirmed misformal 严格要求两家不同模型，绝不回退到同家族）与先试活；
 - 试错类保底（second / equiv / hunt / recompute，结果由 Lean 内核或 Python 沙箱核对）：百炼轻量模型（BACKUP_MODEL，默认 qwen3.8-flash）。
-- 可选第二家强模型（PEER_API_KEY / PEER_BASE_URL / PEER_MODEL，默认百炼 glm-5.4）：独立于 Qwen 家族，免费池停服后可无缝顶上第二票。
+- 可选第二家强模型（PEER_MODEL=glm-5.4 可直接复用 BACKUP_API_KEY，或单独配 PEER_API_KEY）：独立于 Qwen 家族，免费池限流/停服后可无缝顶上第二票。
 Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、环境里没有密钥）运行。
 """
 import copy, gzip, io, json, os, re, shlex, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.request
@@ -43,14 +43,14 @@ LANES = ('all', 'fast', 'slow')   # 巡检车道，见 sweep
 PROVIDERS = dict(
     # Step（已用尽时整轮跳过；没配 STEP_API_KEY 或本轮检测到 402/额度已满就直接跳过，不反复撞墙）
     step=('STEP_API_KEY', 'STEP_BASE_URL', 'https://api.stepfun.com/v1', 'STEP_MODEL', 'step-5'),
-    # 主判断模型（百炼旗舰 qwen3.7-max，1M 上下文、实测 126KB 论文 high effort ~64s）：
+    # 主判断模型（百炼旗舰 qwen4-max，10/30 元/M，实测 126KB 论文 88-111s）：
     # 用于 review / judge / differ / main / cover / appeal / misformal / screen；可用 STRONG_MODEL 换百炼其他强模型
-    strong=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'STRONG_MODEL', 'qwen3.7-max'),
+    strong=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'STRONG_MODEL', 'qwen4-max'),
     # 免费池（多渠道轮询 + 限流/出错即时切换）：没配对应密钥的直接跳过
     free=('FREE_API_KEY', 'FREE_BASE_URL', 'https://openrouter.ai/api/v1', 'FREE_MODEL', 'meta/muse-ember-1.1:free'),
     opencode=('OPENCODE_API_KEY', 'OPENCODE_BASE_URL', 'https://opencode.ai/zen/v1', 'OPENCODE_MODEL', 'muse-ember-1.1-free'),
     meta=('META_API_KEY', 'META_BASE_URL', 'https://api.meta.ai/v1', 'META_MODEL', 'muse-ember-1.1'),
-    # 可选第二家强模型（配了 PEER_API_KEY 才启用，默认百炼上的 glm-5.4，与 Qwen 不同开发方）
+    # 可选第二家强模型：配了 PEER_API_KEY，或配了 PEER_MODEL 且有 BACKUP_API_KEY（复用百炼 Key，如 glm-5.4，与 Qwen 不同开发方）时启用
     peer=('PEER_API_KEY', 'PEER_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'PEER_MODEL', 'glm-5.4'),
     # 试错类轻量模型（百炼 qwen3.8-flash）：只留给 chain() 里有 Lean 内核或 Python 沙箱核对的试错活和 JSON 格式修复
     backup=('BACKUP_API_KEY', 'BACKUP_BASE_URL', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'BACKUP_MODEL', 'qwen3.8-flash'),
@@ -99,8 +99,19 @@ def reset_providers():
         _STEP_OK = False
 
 
+def _provider_auth(provider):
+    key_env, base_env, base_default, model_env, _ = PROVIDERS[provider]
+    api_key = os.environ.get(key_env)
+    base_url = os.environ.get(base_env) or base_default
+    # peer 在没单独配 PEER_API_KEY 时，只要显式指定了 PEER_MODEL（如百炼上的 glm-5.4）就可复用 BACKUP_API_KEY
+    if not api_key and provider == 'peer' and os.environ.get(model_env) and os.environ.get('BACKUP_API_KEY'):
+        api_key = os.environ['BACKUP_API_KEY']
+        base_url = os.environ.get(base_env) or os.environ.get('BACKUP_BASE_URL') or base_default
+    return api_key, base_url
+
+
 def configured(provider):
-    return bool(os.environ.get(PROVIDERS[provider][0]))
+    return bool(_provider_auth(provider)[0])
 
 
 def provider_model(provider):
@@ -118,6 +129,7 @@ def model_family(provider, model=None):
         ('deepseek', ('deepseek',)),
         ('zai', ('glm',)),
         ('moonshot', ('kimi',)),
+        ('minimax', ('minimax',)),
         ('openai', ('gpt', 'o3', 'o4')),
         ('anthropic', ('claude',)),
         ('google', ('gemini', 'gemma')),
@@ -140,9 +152,10 @@ def _free_rotation():
 
 
 def call(provider, prompt, effort='high'):
-    key, base, base_default, model, model_default = PROVIDERS[provider]
-    url = (os.environ.get(base) or base_default).rstrip('/') + '/chat/completions'
-    headers = {'Authorization': 'Bearer ' + os.environ[key], 'Content-Type': 'application/json', 'User-Agent': 'paper-audit-desk'}
+    _, _, _, model, model_default = PROVIDERS[provider]
+    api_key, base_url = _provider_auth(provider)
+    url = base_url.rstrip('/') + '/chat/completions'
+    headers = {'Authorization': 'Bearer ' + (api_key or ''), 'Content-Type': 'application/json', 'User-Agent': 'paper-audit-desk'}
     fast_fail = bool(getattr(_TLS, 'fast_fail', False))
     timeout = int(getattr(_TLS, 'timeout', 0) or PROFILES['judge']['timeout'])
     tries = 2 if fast_fail else 3

@@ -1062,7 +1062,7 @@ class ReliabilityAndFastSharding(base.FlowBase):
                     '{"fact": "按论文引理 2，在 n=4 时，n^2 应小于 10，实际是 16。"}\n```')
 
         env = {'STEP_API_KEY': '', 'BACKUP_API_KEY': 'b', 'FREE_API_KEY': 'f',
-               'OPENCODE_API_KEY': '', 'META_API_KEY': '', 'PEER_API_KEY': ''}
+               'OPENCODE_API_KEY': '', 'META_API_KEY': '', 'PEER_API_KEY': '', 'PEER_MODEL': ''}
         out_defer = Path(self.tmp.name) / 'defer'
         with mock.patch.object(ai_desk, 'call', fake_call_only_bailian), mock.patch.dict(os.environ, env):
             res = ai_desk.sweep(out_defer, fetch=lambda url: PAPER, run=lambda code: (0, 'CONFIRMED\n'),
@@ -1098,7 +1098,7 @@ class ReliabilityAndFastSharding(base.FlowBase):
         j = self.claim('A10.claim_2')['judge']
         self.assertTrue(j['passed'] and j['agree'])
         self.assertEqual([(r['provider'], r['model']) for r in j['reasons']],
-                         [('strong', 'qwen3.7-max'), ('free', 'meta/muse-ember-1.1:free')])
+                         [('strong', 'qwen4-max'), ('free', 'meta/muse-ember-1.1:free')])
         self.assertEqual(calls_seen[:2], [('strong', 'high'), ('free', 'high')])
         self.assertEqual(calls_seen[2][1], 'low')   # recompute 用 trial 档低 effort
         usage = ci.load('ai_usage.json', [])[-1]
@@ -1125,7 +1125,7 @@ class ReliabilityAndFastSharding(base.FlowBase):
 
         # 只有百炼、没有第二家模型：differ 不判，记 deferred，不扣 ai_differ tries
         env_one = {'STEP_API_KEY': '', 'BACKUP_API_KEY': 'b', 'FREE_API_KEY': '',
-                   'OPENCODE_API_KEY': '', 'META_API_KEY': '', 'PEER_API_KEY': ''}
+                   'OPENCODE_API_KEY': '', 'META_API_KEY': '', 'PEER_API_KEY': '', 'PEER_MODEL': ''}
         seen = []
 
         def fake_call(provider, prompt, effort='high'):
@@ -1151,7 +1151,41 @@ class ReliabilityAndFastSharding(base.FlowBase):
         self.assertEqual(seen, ['strong', 'free'])
         verdicts = self.claim('A10.claim_2')['differ']['verdicts']
         self.assertEqual([(v['provider'], v['model']) for v in verdicts],
-                         [('strong', 'qwen3.7-max'), ('free', 'meta/muse-ember-1.1:free')])
+                         [('strong', 'qwen4-max'), ('free', 'meta/muse-ember-1.1:free')])
+
+    def test_peer_reuses_bailian_key_only_across_different_families(self):
+        self._confirmed_claim()
+        seen = []
+
+        def fake_call(provider, prompt, effort='high'):
+            seen.append(provider)
+            if 'MISPRINT' in prompt or 'misprint' in prompt[:600]:
+                return '```json\n{"severity": "substantive", "reason": "Wrong bound."}\n```'
+            return ('```python\nprint("CONFIRMED")\n```\n```json\n'
+                    '{"fact": "按论文引理 2，在 n=4 时，n^2 应小于 10，实际是 16。"}\n```')
+
+        # 同家族（PEER_MODEL=qwen3.7-max，同为 alibaba）必须被拒绝，不能自投
+        env_same = {'STEP_API_KEY': '', 'BACKUP_API_KEY': 'b', 'FREE_API_KEY': '',
+                    'OPENCODE_API_KEY': '', 'META_API_KEY': '', 'PEER_API_KEY': '', 'PEER_MODEL': 'qwen3.7-max'}
+        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, env_same):
+            res_same = ai_desk.sweep(None, fetch=lambda url: PAPER, run=lambda code: (0, 'CONFIRMED\n'),
+                                     latest=lambda pid: 'v2', workers=1, lane='fast')
+        self.assertEqual(seen, ['strong'])
+        self.assertIn('缺少第二家独立模型渠道', res_same['results'][0]['error'])
+
+        # 异家族（PEER_MODEL=glm-5.4，zai vs alibaba）复用 BACKUP_API_KEY 无缝顶上第二票
+        seen.clear()
+        env_diff = {**env_same, 'PEER_MODEL': 'glm-5.4'}
+        out = Path(self.tmp.name) / 'peer_ok'
+        with mock.patch.object(ai_desk, 'call', fake_call), mock.patch.dict(os.environ, env_diff):
+            ai_desk.sweep(out, fetch=lambda url: PAPER, run=lambda code: (0, 'CONFIRMED\n'),
+                          latest=lambda pid: 'v2', workers=1, lane='fast')
+        with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
+            lean_desk.ai_record(out)
+        self.assertEqual(seen[:2], ['strong', 'peer'])
+        j = self.claim('A10.claim_2')['judge']
+        self.assertEqual([(r['provider'], r['model']) for r in j['reasons']],
+                         [('strong', 'qwen4-max'), ('peer', 'glm-5.4')])
 
     def test_step_skipped_when_usage_exhausted(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
