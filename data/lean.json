@@ -45102,7 +45102,21 @@
     "harness_signal": "ANTIGRAVITY_AGENT",
     "harness_confidence": "medium"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1",
+     "Theorem 2",
+     "Lemma 3",
+     "Lemma C.1"
+    ],
+    "missing": [],
+    "main": "Theorem 1",
+    "at": "2026-12-13T12:50:03Z"
+   }
   },
   "A3222": {
    "id": "A3222",
@@ -51207,6 +51221,55 @@
     {
      "label": "Conjecture 2",
      "why": "原文 Section 7 明确将 Conjecture 2 作为尚未证明的公开猜想（关于 m_k(G)/m_{k-1}(G) 由 H_{d,n} 最大化）提出，并非论文证明的结论。"
+    }
+   ],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
+  },
+  "A3243": {
+   "id": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "issue": 3243,
+   "at": "2026-12-13T12:49:30Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Conjecture 1.1",
+     "why": "该条目是论文明确标注为 Conjecture 的开放猜想（$P_n = (1+o(1))n^2 2^{1-n}$），并非论文宣称已证明的数学结论。"
+    },
+    {
+     "label": "Theorem 5.2",
+     "why": "Printed Theorem 5.2 has multiple statement-level ambiguities/defects in condition (iii) (L801-806): the integer numerator variable $p$ collides with the ambient prime field order $|F| = p$, the fraction $(p/q)v_1$ divides by $q$ in $F$ without requiring $|F| \\nmid q$, and the bound $|p|, |q| \\le n^{o(n)}$ omits both a threshold $n \\ge N$ and the quantifier dependence of $o(n)$ on $\\varepsilon_0, \\varepsilon_1$ (unlike Lemmas 4.1 and 4.2)."
+    },
+    {
+     "label": "Theorem 6.1",
+     "why": "Printed Theorem 6.1 (L951-955) relies on conflicting/missing progression definitions across sections: Def. 5.1 only defines GAPs in the finite field $F$ with open intervals $(-M_j/2, M_j/2)$ and non-zero steps $a, v_j$, whereas Sec. 9 (L1582) defines $a + [0, N] \\cdot v$ in an abelian group $G$, leaving 'proper arithmetic progression $P$ of rank $r$' in $\\mathbb{Z}$ unspecified; moreover it omits both $A \\neq \\emptyset$ (falsifying $|A|/|P| \\ge \\delta$ for $\\delta > 0$) and $\\delta > 0$ (making $\\delta = 0$ vacuous)."
+    },
+    {
+     "label": "Theorem 6.2",
+     "why": "Printed Theorem 6.2 (L967-971) relies on the same conflicting GAP definitions across sections (Def. 5.1 open $(-M_j/2, M_j/2)$ with non-zero $v_j$ vs. Sec. 9 L1582 closed $[0, N]$), omits 'proper' while $|P|$ is ambiguous between set cardinality and nominal box volume, omits $\\delta > 0$, and states an informal threshold 'if $|F|$ is sufficiently large depending on $|A|$' without specifying dependence on $C$ (note L977 requires $|F| \\ge \\exp(C|A|)$, which depends on $C$ as well)."
+    },
+    {
+     "label": "Lemma 6.3",
+     "why": "Printed Lemma 6.3 (L987-992) is a literal restatement of Lemma 9.3 (L1617) and suffers from the exact same statement-level conflicting definitions across sections: Def. 5.1 uses open $(-M_j/2, M_j/2)$ with non-zero $v_j$, Sec. 9 (L1582) uses $a + [0, N] \\cdot v$, L1632 uses closed $[-N/2, N/2] \\cdot v$, and $|P|$ is ambiguous between image cardinality (false for $r = 1$ in $\\mathbb{Z}/2\\mathbb{Z}$) and nominal box volume."
+    },
+    {
+     "label": "Lemma 7.4",
+     "why": "Printed Lemma 7.4 is ill-typed: it writes 'Let A subseteq F denote the Bohr set A := |{x in F : ||x||_Lambda <= 1/100}|', equating a subset A subseteq F with a cardinality |{...}| before taking |A| and |A+A|, so it cannot be stated faithfully in Lean without silently correcting the misprint."
+    },
+    {
+     "label": "Lemma 9.2",
+     "why": "Printed Lemma 9.2 (L1585-1593) has statement-level omissions and undefined notation: L1585 explicitly defines 'convex symmetric body' as 'a bounded open convex symmetric subset of $\\mathbb{R}^d$', omitting non-emptiness ($B = \\emptyset$ falsifies $0 \\in (-N, N) \\cdot w \\subseteq B \\cap \\Gamma$), and Sec. 9 (L1576-1583) defines only the closed discrete box $[M, N]$ without defining the open discrete box $(-N, N)$ used in L1591."
+    },
+    {
+     "label": "Lemma 9.3",
+     "why": "Printed Lemma 9.3 has conflicting definitions across sections: Def. 5.1 uses open (-M_j/2, M_j/2) with nonzero v_j, Sec. 9 (L1582) uses a+[0,N]v, L1632 uses closed [-N/2,N/2]v, and |P| is ambiguous between image cardinality (false for d=1 in Z/2Z) and nominal box volume."
     }
    ],
    "agent": {
@@ -240395,11 +240458,35 @@
    "label": "Theorem 1",
    "original": "\\begin{thm}\\label{thm:main}\nThere exist constants $c_1$ and $c_2$ so that given the sampling probability $q=L/N$ and the number of steps $T$, for any $\\eps < c_1 q^2T$,  Algorithm~\\ref{alg:privsgd} is $(\\eps,\\delta)$-differentially private for any $\\delta>0$ if we choose \n\\begin{align*}\n\\sigma \\geq c_2\\frac{q \\sqrt{T \\log(1/\\delta)}}{\\eps}\\,.\n\\end{align*}\n\\end{thm}",
    "plain": "存在两个统一正常数，使所有合法维度、步数、批量大小、可测梯度、正裁切阈值与正学习率的 Algorithm 1 满足给定隐私保证。以固定公开容量 N 的 Option 数据槽表示增删邻接；空槽不贡献梯度，抽样概率固定为 L/N。每步独立伯努利抽样，逐坐标独立高斯噪声方差 sigma²C²，按 1/L 缩放并更新，输出最终参数。采用 0<ε、0<δ<1 等标准良定义前提。原文邻接是增加或删除一条记录，不能直接把两个普通实记录的替换称作原文邻接。 已由 refute_claim_1 严格证伪：取 N=2、L=p=C=1、q=1/2、δ=1/2、恒定学习率与 g(θ,x)=−x，使用 (some 1,some 0) 与 (none,some 0) 的严格增删邻接。对任意正 c₁、c₂ 选择足够大的有限 T，使 Tσ²=16c₂²log(2)/c₁²；事件 v₀≥T/4 在前一输入上概率大于 3/4，而 DP 右侧严格小于 5/8。证明从 auditRun 和 auditTape 导出有限高斯和分布与伯努利和的 Chebyshev 界，仅依赖标准三公理。",
-   "status": "pending",
-   "reviews": [],
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3221,
+     "verdict": "ok",
+     "note": "Paper: \"There exist constants $c_1$ and $c_2$ so that given the sampling probability $q=L/N$ and the number of steps $T$, for any $\\eps < c_1 q^2T$, Algorithm~\\ref{alg:privsgd} is $(\\eps,\\delta)$-differentially private for any $\\delta>0$ if we choose $\\sigma \\geq c_2\\frac{q \\sqrt{T \\log(1/\\delta)}}{\\eps}$.\" The strict ε-bound, the non-strict σ-bound, the constants and the algorithm (Bernoulli-q lots, clip by max(1,‖g‖/C), noise variance σ²C², 1/L averaging, η_t descent) all match the printed Algorithm 1. The only extra hypothesis is δ<1; the excluded range δ≥1 is vacuous since any probability measure satisfies M d s ≤ e^ε M d' s + δ there, so nothing of the printed statement is lost. Measurability of g and positivity of η,C are the implicit technical conditions of the algorithm; no division by zero (L,N,C,e ≥ positive) and log(1/δ)>0 on the stated range.",
+     "readback": "There are positive constants c₁,c₂ such that for every record type D, all naturals N,L,T,p with 1≤L≤N, T≥1, p≥1, every sampling probability q equal to L/N, every clipping threshold C>0, every strictly positive learning-rate sequence η, every initial parameter vector θ and every per-example gradient map g that is measurable in the parameters, and for all reals ε,δ,σ with 0<ε<c₁q²T, 0<δ<1 and σ ≥ c₂·q·√(T·log(1/δ))/ε, the T-step SGD that at each step draws each of the N records independently with probability q, clips each gradient to ℓ₂ norm C, adds N(0,σ²C²I) noise, divides by L and steps with rate η_t, is (ε,δ)-differentially private (all measurable output sets, add/remove-one-record adjacency).",
+     "at": "2026-12-13T12:50:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "gengmj",
+    "issue": 3221,
+    "at": "2026-12-13T12:50:03Z",
+    "module": "Audit.A3221",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "gengmj",
@@ -240415,7 +240502,9 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   }
+   },
+   "frozen_at": "2026-12-13T12:50:03Z",
+   "severity": "实质性"
   },
   "A3221.claim_2": {
    "id": "A3221.claim_2",
@@ -240425,11 +240514,35 @@
    "label": "Theorem 2",
    "original": "\\begin{thm}\\label{thm:property}\nLet $\\alpha_\\M(\\lambda)$ defined as above. Then\n\n\\begin{enumerate}\n\\item\\label{thm:partone} \\textbf{[Composability]}\nSuppose that a mechanism $\\M$ consists of a sequence of adaptive mechanisms $\\M_1, \\ldots, \\M_k$ where $\\M_i\\colon \\prod_{j=1}^{i-1}\\Range_j\\times \\Domain \\to\\Range_i$. Then, for any $\\lambda$\n\\[\\alpha_\\M(\\lambda) \\leq \\sum_{i=1}^k \\alpha_{\\M_i}(\\lambda)\\,.\\]\n\n\\item\\label{thm:parttwo} \\textbf{[Tail bound]}\nFor any $\\eps>0$, the mechanism $\\M$ is $(\\eps, \\delta)$-differentially private for\n\\[\\delta=\\min_{\\lambda} \\exp(\\alpha_\\M(\\lambda) -\\lambda \\eps)\\,.\\]\n\\end{enumerate}\n\\end{thm}",
    "plain": "对所有有限输出类型及严格正概率分布建模。任意有限深度自适应协议以递归概率核表达，后续核可依赖全部此前公开输出，各层统一对数矩上界可累加，矩阶 t 可为任意实数。尾界对所有数据库、辅助输入和合法有向邻接同时成立：对所有正矩阶的统一对数矩上界 A，机制满足 δ=inf_{t>0} exp(A(t)-tε) 的差分隐私。取精确最大矩即为原文记号。没有把输出大小、轮数或机制族固定为具体实例。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3221,
+     "verdict": "ok",
+     "note": "Paper: \"Suppose that a mechanism $\\M$ consists of a sequence of adaptive mechanisms ... Then, for any $\\lambda$ $\\alpha_\\M(\\lambda) \\leq \\sum_{i=1}^k \\alpha_{\\M_i}(\\lambda)$\" and \"For any $\\eps>0$, the mechanism $\\M$ is $(\\eps, \\delta)$-differentially private for $\\delta=\\min_{\\lambda} \\exp(\\alpha_\\M(\\lambda) -\\lambda \\eps)$.\" The protocol tree makes step i depend on the previous outputs (adaptive), the per-step bounds are uniform over aux/neighbours exactly as in α_M(λ)=max, and t ranges over all reals in part (i). In part (ii) the infimum is over t>0 of a nonempty set bounded below by 0, so no sInf ∅ junk; using an upper bound A for α only enlarges δ, and taking A = α recovers the printed min-form. Modelling outcomes as finite positive-mass laws matches the paper's definition of privacy loss via Pr[M(aux,d)=o].",
+     "readback": "Two statements conjoined: (i) for any adaptive protocol built from finitely-supported strictly positive laws, any list of per-step bounds a₁,…,a_k and any real t, if at every node the log-moment α(P,Q;t) of that step is ≤ the corresponding a_i (uniformly over all previous outcomes), then the log-moment of the joint (bound) distribution of the whole protocol at t is ≤ the sum of the list; (ii) for any family of laws M(aux,d) indexed by auxiliary input and database, any adjacency relation and any bound function A, if α(M(aux,d),M(aux,d');t) ≤ A(t) for every t>0 and all adjacent d,d' and all aux, then for every ε>0 and all such aux,d,d' the pair is (ε,δ)-DP with δ = inf{exp(A(t)−tε) : t>0}.",
+     "at": "2026-12-13T12:50:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3221,
+    "at": "2026-12-13T12:50:03Z",
+    "module": "Audit.A3221",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -240445,7 +240558,8 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   }
+   },
+   "frozen_at": "2026-12-13T12:50:03Z"
   },
   "A3221.claim_3": {
    "id": "A3221.claim_3",
@@ -240455,11 +240569,35 @@
    "label": "Lemma 3",
    "original": "\\begin{lem}\n\\label{lem:sampled_gaussian_mgf}\nSuppose that $f\\colon D \\rightarrow \\R^p$ with $\\|f(\\cdot)\\|_2 \\leq 1$. Let $\\sigma \\geq 1$ and let $J$ be a sample from $[n]$ where each $i \\in [n]$ is chosen independently with probability $q < \\frac{1}{16\\sigma}$. Then for any positive integer $\\lambda \\leq \\sigma^2\\ln \\frac{1}{q\\sigma}$, the mechanism $\\M(d) = \\sum_{i \\in J}f(d_i) + \\calN(0,\\sigma^2 \\Id)$ satisfies  %$(\\alpha, \\lambda)$-logmgf bounded for any positive integer $\\lambda \\leq \\sigma/4q$, where\n\\begin{align*}\n\\alpha_{\\M}(\\lambda) &\\leq \\frac{q^2\\lambda(\\lambda+1)}{(1-q)\\sigma^2} + O(q^3\\lambda^3/\\sigma^3).\n  \\end{align*}\n\\end{lem}",
    "plain": "存在统一正常数 K，对任意记录域、维度、数据槽数及逐记录欧氏范数不超过 1 的函数，sigma≥1、0<q<1/(16sigma)、正整数 lambda≤sigma²log(1/(q sigma)) 时，伯努利子采样求和加独立高斯噪声机制的所有有向增删邻接对，其对数矩上界为 q²lambda(lambda+1)/((1-q)sigma²)+Kq³lambda³/sigma³。使用 Radon–Nikodym 密度和非负扩张实积分表达指数化矩界。已由 prove_claim_3 严格证明：双向二项逐点上界经可积控制函数积分，分离零、一、二阶并调用统一高阶余项求和界；高维高斯密度提出后以一维投影处理正范数位移，零范数位移单独处理；邻接位配对、混合幂商积分不等式及公共平移消去将结论接入实际机制。证明仅依赖标准三公理。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3221,
+     "verdict": "ok",
+     "note": "Paper: \"Let $\\sigma \\geq 1$ and let $J$ be a sample from $[n]$ where each $i \\in [n]$ is chosen independently with probability $q < \\frac{1}{16\\sigma}$. Then for any positive integer $\\lambda \\leq \\sigma^2\\ln \\frac{1}{q\\sigma}$, the mechanism $\\M(d) = \\sum_{i \\in J}f(d_i) + \\calN(0,\\sigma^2 \\Id)$ satisfies $\\alpha_{\\M}(\\lambda) \\leq \\frac{q^2\\lambda(\\lambda+1)}{(1-q)\\sigma^2} + O(q^3\\lambda^3/\\sigma^3)$.\" All three numeric conditions, the ‖f‖₂≤1 hypothesis, the noise variance σ² (no C here) and both terms of the bound are reproduced exactly, with the big-O rendered as one uniform constant K quantified first. Since adjacency is stated in both orientations and d,d' are universally quantified, both E₁ and E₂ of the proof are covered; the hypotheses are satisfiable (σ=1, q=1/32, l=1) and 1−q, qσ, σ³ are all nonzero.",
+     "readback": "There is a constant K>0 such that for every type D, every N and p≥1, every f : D → ℝ^p with ‖f(x)‖₂ ≤ 1 for all x, every σ ≥ 1 and sampling probability q with 0<q<1/(16σ), every positive integer l with l ≤ σ²·ln(1/(qσ)), and every pair of databases d,d' differing by adding/removing one record, the sampled-Gaussian law M(d)=Σ_{i∈J}f(d_i)+N(0,σ²I) is absolutely continuous w.r.t. M(d') and E_{M(d)}[(dM(d)/dM(d'))^l] ≤ exp(q²l(l+1)/((1−q)σ²) + K q³l³/σ³), i.e. α(l) is at most that exponent.",
+     "at": "2026-12-13T12:50:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3221,
+    "at": "2026-12-13T12:50:03Z",
+    "module": "Audit.A3221",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -240475,7 +240613,8 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   }
+   },
+   "frozen_at": "2026-12-13T12:50:03Z"
   },
   "A3221.claim_4": {
    "id": "A3221.claim_4",
@@ -240485,11 +240624,35 @@
    "label": "Lemma C.1",
    "original": "\\begin{lem_appendix}\n  \\label{lem:pure_dp_to_logmgf}\n  Let $\\M$ be $\\eps$-differentially private. Then for any $\\lambda > 0$, $\\M$ satisfies\n\\begin{align*}\n\\alpha_{\\lambda} \\leq \\lambda\\eps(e^{\\eps}-1) + \\lambda^2\\eps^2e^{2\\eps}/2.\n\\end{align*}\n  \\end{lem_appendix}",
    "plain": "在任意有限输出类型和共同严格正支撑上，双向纯 ε-DP（ε≥0）推出所有 λ>0 的隐私损失对数矩不超过 λε(exp ε-1)+λ²ε²exp(2ε)/2。先证反向 KL 非负及 KL 上界，再应用 Mathlib 的 Hoeffding 引理。任意机制的最大矩界由对所有合法有向邻接对应用本命题得到。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3221,
+     "verdict": "ok",
+     "note": "Paper: \"Let $\\M$ be $\\eps$-differentially private. Then for any $\\lambda > 0$, $\\M$ satisfies $\\alpha_{\\lambda} \\leq \\lambda\\eps(e^{\\eps}-1) + \\lambda^2\\eps^2e^{2\\eps}/2$.\" The right-hand side is term-for-term the printed one (including the e^{2ε} factor and the /2), and λ>0 is strict as printed. Requiring the DP inequality in both directions is exactly what the paper's definition gives for the symmetric notion of adjacency (the proof uses |Z| ≤ ε), so it is not an extra restriction; P=Q, ε=0 shows the hypothesis is satisfiable and all masses are positive so no log 0 or division by 0 occurs.",
+     "readback": "For any finite outcome type and any two strictly positive probability laws P,Q, and any ε ≥ 0 such that P(S) ≤ e^ε Q(S) and Q(S) ≤ e^ε P(S) for every subset S (pure ε-DP in both directions), every real t>0 satisfies α(P,Q;t) = log Σ_r P(r)(P(r)/Q(r))^t ≤ t·ε·(e^ε−1) + t²·ε²·e^{2ε}/2.",
+     "at": "2026-12-13T12:50:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "gengmj",
+    "issue": 3221,
+    "at": "2026-12-13T12:50:03Z",
+    "module": "Audit.A3221",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.1-sol",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "ANTIGRAVITY_AGENT",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "gengmj",
@@ -240505,7 +240668,8 @@
      "harness_signal": "ANTIGRAVITY_AGENT",
      "harness_confidence": "medium"
     }
-   }
+   },
+   "frozen_at": "2026-12-13T12:50:03Z"
   },
   "A3221.claim_5": {
    "id": "A3221.claim_5",
@@ -240515,12 +240679,22 @@
    "label": "Theorem D.1",
    "original": "\\begin{thm_appendix}[Gupta et al.~\\cite{GuptaLMRT10}]\n\\label{thm:hyperparameters}\nLet $M$ be an $\\eps$ -differentially private mechanism\nsuch that for a query function $q$ with sensitivity 1,\nand a parameter $Q$, it holds that $\\Pr_{r \\sim M(d)}[q(d, r) \\geq Q] \\geq p$ for\nsome $p \\in (0, 1)$. Then for any $\\delta  > 0$ and any $\\eps' \\in\n(0,\\frac 1 2)$, there is a mechanism $M'$ which satisfies the following\nproperties:\n\\begin{itemize}\n\\item $\\Pr_{r \\sim M'(d)}\\left[q(d, r) \\geq Q - \\frac{4}{\\eps'}\\log\n(\\frac{1}{\\eps'\\delta p})\\right] \\geq 1 - \\delta$.\n\\item $M'$ makes $(\\frac{1}{\\eps'\\delta p})^2 \\log\n(\\frac{1}{\\eps'\\delta p})$ calls to $M$.\n\\item $M'$ is $(\\eps + 8 \\eps')$-differentially private.\n\\end{itemize}\n\\end{thm_appendix}",
    "plain": "对任意可测输出空间、对称邻接、纯 ε-DP 机制和敏感度 1 的可测评分，若每个数据库的成功概率至少 p∈(0,1)，则任意 0<δ<1、0<ε′<1/2 下存在搜索机制，成功阈值损失为 (4/ε′)log(1/(ε′δp))，成功概率至少 1−δ，隐私为 ε+8ε′。搜索机制由原机制的独立调用及独立高斯随机种子构成，数据库依赖只通过原机制输出及评分函数输入。调用次数采用 Nat.ceil 向上取整读法：m = Nat.ceil ((1/(ε′δp))² log(1/(ε′δp)))。原文的实数调用次数在此按整数预算解释，避免要求自然数与一般实数表达式精确相等。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3221,
+     "verdict": "ok",
+     "note": "Paper: \"Then for any $\\delta  > 0$ and any $\\eps' \\in (0,\\frac 1 2)$, there is a mechanism $M'$ ... $M'$ makes $(\\frac{1}{\\eps'\\delta p})^2 \\log (\\frac{1}{\\eps'\\delta p})$ calls to $M$ ... $M'$ is $(\\eps + 8 \\eps')$-differentially private.\" The threshold Q−(4/ε')log(1/(ε'δp)), the success probability 1−δ, the call count (integer ceiling of the printed real count) and the privacy cost ε+8ε' are all as printed — notably the translator did not silently upgrade to the stronger max(ε,8ε') mentioned in the following remark. Realising M' as m i.i.d. calls to M plus internal randomness and measurable post-processing is a faithful reading of \"makes that many calls to M\"; δ<1 only drops the vacuous regime (for δ≥1 the accuracy bound is trivial and a constant run works), and ε'δp<1/2 keeps log(1/(ε'δp))>0 so no junk values arise. This theorem is the paper's restatement of Theorem 10.2 of Gupta et al., i.e. a result quoted from another paper, so it is not counted among the paper's own numbered res",
+     "readback": "For any symmetric adjacency relation, any family of probability measures M(d), any measurable query score(d,r) of sensitivity 1 in the database, any ε ≥ 0 with M pure ε-DP, any threshold Q and p∈(0,1) such that Pr_{M(d)}[score(d,·) ≥ Q] ≥ p for every d, and any δ∈(0,1), ε'∈(0,1/2), there exist a natural m equal to ⌈(1/(ε'δp))²·log(1/(ε'δp))⌉ and a measurable post-processing rule run such that the mechanism drawing m i.i.d. samples from M(d) plus one standard Gaussian and applying run(score(d)) satisfies Pr[score(d,·) ≥ Q − (4/ε')log(1/(ε'δp))] ≥ 1−δ for every d and is (ε+8ε')-differentially private (δ=0).",
+     "at": "2026-12-13T12:50:03Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
-   "open": "该结果引自 Gupta 等 Theorem 10.2。尚缺独立的随机停止及指数机制采样器形式化；当前采用 Nat.ceil 整数调用预算，仍需证明相应成功率及隐私保证。"
+   "open": "该结果引自 Gupta 等 Theorem 10.2。尚缺独立的随机停止及指数机制采样器形式化；当前采用 Nat.ceil 整数调用预算，仍需证明相应成功率及隐私保证。",
+   "frozen_at": "2026-12-13T12:50:03Z"
   },
   "A3222.claim_1": {
    "id": "A3222.claim_1",
@@ -260718,6 +260892,290 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A3243.claim_1": {
+   "id": "A3243.claim_1",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Theorem 1.2",
+   "original": "\\begin{theorem}\\label{main}\n$$ P_n \\le  (\\frac{3}{4} + o(1))^n.$$\n\\end{theorem}",
+   "plain": "设 $n$ 为正整数，$M_n$ 为各项独立均匀取 $\\pm 1$ 的 $n \\times n$ 随机伯努利矩阵，$P_n = \\mathbb{P}(\\det(M_n)=0)$ 为其奇异概率。定理断言 $P_n \\le (3/4 + o(1))^n$，即对任意 $\\varepsilon > 0$，存在 $N$ 使得对一切 $n \\ge N$ 均有 $P_n \\le (3/4 + \\varepsilon)^n$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "主定理的完整证明依赖有限域上的 Freiman 逆定理（Theorem 6.2）、真广义等差数列覆盖引理（Lemma 6.3，进而依赖离散 John 定理）、KKS 的大组合维数估计（Lemma 2.4，引自外部文献 [kks] Section 3.1）以及向超平面约化（引自 [TV1] Lemma 5.1），这些核心工具在 Mathlib v4.36.0 中均尚未形式化；此外该定理为经典已证真命题（实际渐近为 $(1/2+o(1))^n$，已对小维数 $n=1,2,3,4$ 验算 $P_n$ 分别为 $0, 1/2, 3/8, 11/32$，不存在反例）。"
+  },
+  "A3243.claim_2": {
+   "id": "A3243.claim_2",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 2.3",
+   "original": "\\begin{lemma}[Small combinatorial dimension estimate]\\label{kks-small}\\cite{kks} Let $0 < \\alpha < 1$ be arbitrary.  Then\n$$\n\\sum_{d_\\pm \\in D: 2^{d_\\pm-n} \\leq \\alpha^n} \\sum_{V \\in \\Gr(d_\\pm)} \\P( A_V )\n\\leq n\\alpha^n.$$\n\\end{lemma}",
+   "plain": "对任意正整数 $n \\ge 1$、素数 $p > n^{n/2}$（取有限域 $F = \\mathbb{Z}/p\\mathbb{Z}$）以及任意 $0 < \\alpha < 1$，记 $D = \\{k/n : n \\le k \\le n^2\\}$，$\\mathrm{Gr}(d_\\pm)$ 为满足 $2^{d_\\pm - 1/n} < |V \\cap \\{-1,1\\}^n| \\le 2^{d_\\pm}$ 的非平凡超平面（即维数为 $n-1$ 且由 $V \\cap \\{-1,1\\}^n$ 张成的子空间）之集，$A_V$ 为独立均匀随机向量 $X_1,\\dots,X_n \\in \\{-1,1\\}^n$ 张成 $V$ 的事件。则所有满足 $2^{d_\\pm - n} \\le \\alpha^n$ 的 $d_\\pm \\in D$ 与 $V \\in \\mathrm{Gr}(d_\\pm)$ 上的 $\\mathbb{P}(A_V)$ 之和不超过 $n \\alpha^n$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_3": {
+   "id": "A3243.claim_3",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 4.1",
+   "original": "\\begin{lemma}[Unexceptional space estimate]\\label{unex-estimate} We have\n\\begin{equation}\\label{unexceptional-est}\n\\sum_{V \\in \\Gr(d_\\pm): V \\hbox{ unexceptional}} \\P(A_V)\n\\leq\n 2^{o(n)} 2^n \\eps_1^{\\eps_0 n/100}.\n\\end{equation}\nwhere the decay rate in the $o(n)$ term can depend on $\\ep_0, \\ep_1$.\n\\end{lemma}",
+   "plain": "沿用 Proposition 2.5 与第 4 节记号：对任意 $0 < \\varepsilon_0 < 25$（使 $\\mu = 1/4 - \\varepsilon_0/100 > 0$）、任意 $\\varepsilon_1 > 0$ 及任意 $\\delta > 0$，存在仅依赖 $\\varepsilon_0, \\varepsilon_1, \\delta$ 的 $N$，使得对任意 $n \\ge N$、素数 $p > n^{n/2}$、以及满足 $(3/4 + 2\\varepsilon_0)^n < 2^{d_\\pm - n} < 100/\\sqrt{n}$ 的 $d_\\pm \\in D$，所有非例外超平面 $V \\in \\mathrm{Gr}(d_\\pm)$（即满足 $\\mathbb{P}(X \\in V) < \\varepsilon_1 \\mathbb{P}(Y \\in V)$）上的 $\\mathbb{P}(A_V)$ 之和不超过 $2^{\\delta n} 2^n \\varepsilon_1^{\\varepsilon_0 n / 100}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_4": {
+   "id": "A3243.claim_4",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 4.3",
+   "original": "\\begin{lemma}[Weighted Odlyzko lemma]\\label{Y-odd}\\cite{kks}  Let $0 \\leq d \\leq n$. If $W$ is any $d$-dimensional subspace of $F^n$, then\n$$ \\P( Y \\in W ) \\leq (1-\\mu)^{n - d}.$$\n\\end{lemma}",
+   "plain": "沿用第 4 节设定（$F = \\mathbb{Z}/p\\mathbb{Z}$ 为素数阶有限域，$p > n^{n/2}$，$\\mu = 1/4 - \\varepsilon_0/100 \\in (0, 1/4)$，$Y = (\\eta_1^{(\\mu)}, \\dots, \\eta_n^{(\\mu)})$ 各分量独立以概率 $1-\\mu$ 取 $0$、各以概率 $\\mu/2$ 取 $\\pm 1$）。对任意 $0 \\le d \\le n$ 及任意 $d$ 维子空间 $W \\le F^n$，有 $\\mathbb{P}(Y \\in W) \\le (1 - \\mu)^{n - d}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_5": {
+   "id": "A3243.claim_5",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 4.4",
+   "original": "\\begin{lemma} Let $V \\in \\Gr(d_\\pm)$ be unexceptional, and let $B_{V,m}$ denote the event\nthat $Y_1,\\ldots,Y_m$ are linearly independent and lie in $V$.  Then\n$$ \\P( B_{V,m} ) \\geq 2^{-o(n)} (2^{d_\\pm - n} / \\eps_1)^m.$$\n\\end{lemma}",
+   "plain": "沿用第 4 节记号（$0 < \\varepsilon_0 < 25$，$\\mu = 1/4 - \\varepsilon_0/100$，$\\varepsilon_1 > 0$，$m = \\lfloor \\varepsilon_0 n / 100 + 1/2 \\rfloor$ 为最接近 $\\varepsilon_0 n / 100$ 的整数，$Y_1,\\dots,Y_m$ 为 $Y$ 的独立同分布样本，$B_{V,m}$ 为 $Y_1,\\dots,Y_m$ 线性无关且均落在 $V$ 中的事件）。对任意 $\\delta > 0$，存在仅依赖 $\\varepsilon_0, \\varepsilon_1, \\delta$ 的 $N$，使得对任意 $n \\ge N$、素数 $p > n^{n/2}$、满足 $(3/4 + 2\\varepsilon_0)^n < 2^{d_\\pm - n} < 100/\\sqrt{n}$ 的 $d_\\pm \\in D$ 及任意非例外超平面 $V \\in \\mathrm{Gr}(d_\\pm)$，有 $\\mathbb{P}(B_{V,m}) \\ge 2^{-\\delta n} (2^{d_\\pm - n} / \\varepsilon_1)^m$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_6": {
+   "id": "A3243.claim_6",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 6.4",
+   "original": "\\begin{lemma}[Sum set estimates]\\label{Ruzsa} Let $A$ be a symmetric finite subset of an\nabelian group $G$ such that $|4A| \\le C|A|$ for some $C \\geq 1$. Then for any $k \\ge\n4$\n$$|kA| \\le \\binom{ {C +k-3} }{ {k-2}} C|A|. $$\n\\end{lemma}",
+   "plain": "设 $A$ 是阿贝尔群 $G$ 中的对称有限子集（即 $-A = A$），且存在实数 $C \\ge 1$ 使得 $|4A| \\le C|A|$（其中 $lA$ 为 $A$ 的 $l$ 重迭代和集）。则对任意整数 $k \\ge 4$，有 $|kA| \\le \\binom{C + k - 3}{k - 2} C |A|$（此处对一般实数 $C \\ge 1$ 采用广义二项式系数 $\\binom{x}{m} = \\frac{1}{m!} \\prod_{i=0}^{m-1} (x - i)$，当 $C$ 为整数时与普通组合数完全一致）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_7": {
+   "id": "A3243.claim_7",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 7.1",
+   "original": "\\begin{lemma}\\label{comparison} For all $\\xi \\in F$, we have $f(\\xi) \\leq g(\\xi)^{1/4\\mu}$.\n\\end{lemma}",
+   "plain": "沿用第 2 节全局设定（素数阶有限域 $F = \\mathbb{Z}/p\\mathbb{Z}$ 满足 $p > n^{n/2}$）与第 4、7 节记号（$a_1,\\dots,a_n \\in F$，$0 < \\mu < 1/4$）。按公式 (7.1) 定义 $f(\\xi) = \\prod_{j=1}^n (\\frac{1}{2} + \\frac{1}{2} \\cos(2\\pi a_j \\xi / p))^{1/2}$ 与 $g(\\xi) = \\prod_{j=1}^n ((1-\\mu) + \\mu \\cos(2\\pi a_j \\xi / p))$。则对所有 $\\xi \\in F$，均有 $f(\\xi) \\le g(\\xi)^{1/(4\\mu)}$（注：原文指数写作 $1/4\\mu$，由上下文及证明第 1111、1115 行明确指 $1/(4\\mu)$）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_8": {
+   "id": "A3243.claim_8",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 7.2",
+   "original": "\\begin{lemma}\\label{lambda-bounds}  There is a constant $C$\ndepending on $\\ep_0, \\ep_1, \\ep_2$ such that\n\\begin{equation}\\label{lambda-b}\nC^{-1} 2^{-(n-d_\\pm)} |F| \\leq |\\Lambda| \\leq C 2^{-(n-d_\\pm)} |F|\n\\end{equation}\n Furthermore, for every integer $k \\ge 4$\n\\begin{equation}\\label{k-bound}\n |k\\Lambda| \\leq { \\binom{C +k-3}{k-2}} C 2^{-(n-d_\\pm)}\n |F|.\n \\end{equation}\n\\end{lemma}",
+   "plain": "沿用第 7 节设定：对任意 $0 < \\varepsilon_0 < 25$（$\\mu = 1/4 - \\varepsilon_0/100$）与 $\\varepsilon_1 > 0$，当 $\\varepsilon_2 > 0$ 相对 $\\varepsilon_0, \\varepsilon_1$ 充分小时，存在正整数常数 $C \\ge 1$（仅依赖 $\\varepsilon_0, \\varepsilon_1, \\varepsilon_2$），使得对任意 $n \\ge 1$、素数 $p > n^{n/2}$、$d_\\pm \\in D$ 以及由 $a_1,\\dots,a_n \\in F$ 定义的例外超平面 $V \\in \\mathrm{Gr}(d_\\pm)$（即 $V = \\{x \\in F^n : \\sum_j x_j a_j = 0\\}$ 且 $\\mathbb{P}(X \\in V) \\ge \\varepsilon_1 \\mathbb{P}(Y \\in V)$），谱集 $\\Lambda = \\{\\xi \\in F : f(\\xi) \\ge \\varepsilon_2\\}$ 满足 $C^{-1} 2^{-(n - d_\\pm)} |F| \\le |\\Lambda| \\le C 2^{-(n - d_\\pm)} |F|$，且对所有 $k \\ge 4$ 有 $|k\\Lambda| \\le \\binom{C + k - 3}{k - 2} C 2^{-(n - d_\\pm)} |F|$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_9": {
+   "id": "A3243.claim_9",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 9.1",
+   "original": "\\begin{lemma}\\label{wbasis}\nLet $\\Gamma$ be a lattice of full rank in $\\R^d$ (i.e. a discrete additive subgroup of $\\R^d$ with $d$ linearly independent generators).  Then there exists linearly independent vectors $w_1, \\ldots, w_d \\in \\Gamma$\nwhich generate $\\Gamma$, and such that\n\\begin{equation}\\label{w-magic}\n|w_1| \\ldots |w_d| \\leq (Cd)^{Cd} {\\rm mes}(\\R^d/\\Gamma)\n\\end{equation}\nwhere ${\\rm mes}(\\R^d/\\Gamma)$ is the volume of a fundamental domain of $\\Gamma$ and $C > 0$ is an absolute constant.\n\\end{lemma}",
+   "plain": "存在绝对常数 $C > 0$（证明中取 $C = 2$），使得对任意维数 $d$ 与 $\\mathbb{R}^d$ 中任意满秩离散格 $\\Gamma$，均存在线性无关的生成元（格基）$w_1, \\dots, w_d \\in \\Gamma$ 满足 $\\mathrm{span}_{\\mathbb{Z}}\\{w_1,\\dots,w_d\\} = \\Gamma$ 且欧氏范数乘积 $|w_1| \\cdots |w_d| \\le (Cd)^{Cd} \\operatorname{covol}(\\Gamma)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "lizaixi01",
+    "issue": 3243,
+    "at": "2026-12-13T12:49:30Z",
+    "module": "Audit.A3243",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A3243.claim_10": {
+   "id": "A3243.claim_10",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 2.4",
+   "original": "\\begin{lemma}[Large combinatorial dimension estimate]\\label{kks-large}\\cite{kks}  We have\n$$\n\\sum_{d_\\pm \\in D: 2^{d_\\pm-n} \\geq 100 /\\sqrt{n} } \\,\\,\\,\\,\n\\sum_{V \\in \\Gr(d_\\pm)} \\P( A_V ) \\leq (1 + o(1))n^2\n2^{-n}.$$\n\\end{lemma}",
+   "plain": "沿用第 2 节记号：对任意 $\\varepsilon > 0$，存在 $N$ 使得对所有 $n \\ge N$ 及素数 $p > n^{n/2}$，所有满足 $2^{d_\\pm - n} \\ge 100/\\sqrt{n}$ 的 $d_\\pm \\in D$ 与 $V \\in \\mathrm{Gr}(d_\\pm)$ 上的 $\\mathbb{P}(A_V)$ 之和不超过 $(1 + \\varepsilon) n^2 2^{-n}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "大组合维数估计直接引自外部文献 [kks] Section 3.1，其证明核心依赖 Erdős Littlewood-Offord 不等式及对稀疏整数向量的整系数线性相关计数估计，这两项组合概率工具在 Mathlib v4.36.0 中均尚未形式化。"
+  },
+  "A3243.claim_11": {
+   "id": "A3243.claim_11",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Proposition 2.5",
+   "original": "\\begin{proposition}[Medium combinatorial dimension estimate]\\label{medium-dim}  Let $0 < \\ep_0 \\ll 1$,\nand let $d_\\pm \\in D$ be such that $(\\frac{3}{4} + 2\\ep_0)^n < 2^{d_\\pm-n} < \\frac{100}{\\sqrt{n}}$. Then we have\n$$\\sum_{V \\in \\Gr(d_\\pm)} \\P( A_V ) \\leq o(1)^n,$$\nwhere the rate of decay in the $o(1)$ quantity depends on $\\ep_0$ (but not on $d_\\pm$).\n\\end{proposition}",
+   "plain": "存在绝对上界 $\\varepsilon_{0,\\max} > 0$，使得对任意 $0 < \\varepsilon_0 < \\varepsilon_{0,\\max}$ 及任意 $\\delta > 0$，存在仅依赖 $\\varepsilon_0, \\delta$ 的 $N$，使得对所有 $n \\ge N$、素数 $p > n^{n/2}$ 及满足 $(3/4 + 2\\varepsilon_0)^n < 2^{d_\\pm - n} < 100/\\sqrt{n}$ 的 $d_\\pm \\in D$，均有 $\\sum_{V \\in \\mathrm{Gr}(d_\\pm)} \\mathbb{P}(A_V) \\le \\delta^n$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "中组合维数估计由非例外空间估计（Lemma 4.1，已证）与例外空间估计（Lemma 4.2）合并得到，而后者依赖结构定理（Theorem 5.2）、有限域 Freiman 逆定理（Theorem 6.2）及离散 John 定理（Lemma 9.2），这些加性组合核心定理在 Mathlib v4.36.0 中尚未形式化。"
+  },
+  "A3243.claim_12": {
+   "id": "A3243.claim_12",
+   "form": "A3243",
+   "paper": "math/0501313",
+   "user": "lizaixi01",
+   "label": "Lemma 4.2",
+   "original": "\\begin{lemma}[Exceptional space estimate]\\label{ex-estimate} We have\n$$\n\\sum_{V \\in \\Gr(d_\\pm): V \\hbox{ exceptional}} \\P(A_V)\n\\leq n^{- \\frac{n}{2} + o(n)}\n$$\nwhere the decay rate in the $o(n)$ term can depend on $\\ep_0, \\ep_1$.\n\\end{lemma}",
+   "plain": "沿用第 4 节设定：对任意 $0 < \\varepsilon_0 < 25$（$\\mu = 1/4 - \\varepsilon_0/100$）、任意 $\\varepsilon_1 > 0$ 及任意 $\\delta > 0$，存在仅依赖 $\\varepsilon_0, \\varepsilon_1, \\delta$ 的 $N$，使得对所有 $n \\ge N$、素数 $p > n^{n/2}$ 及满足 $(3/4 + 2\\varepsilon_0)^n < 2^{d_\\pm - n} < 100/\\sqrt{n}$ 的 $d_\\pm \\in D$，所有例外超平面 $V \\in \\mathrm{Gr}(d_\\pm)$ 上的 $\\mathbb{P}(A_V)$ 之和不超过 $n^{-n/2 + \\delta n}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "例外空间估计的证明完全以结构定理（Theorem 5.2）为前提，而后者依赖有限域上的 Freiman 逆定理（Theorem 6.2）以及基于 John 椭球定理的真广义等差数列覆盖（Lemma 6.3 / 9.3），这些加性组合与凸几何核心工具在 Mathlib v4.36.0 中尚未形式化。"
   }
  }
 }
