@@ -6,19 +6,25 @@ import LeanWorker from './lean.worker?worker&inline'
 const memo = new Map<DataName, unknown>()
 const decoded = new Map<DataName, { source: string; value: unknown }>()
 
-// Unchanged JSON is parsed at most once, even when several routes use it.
+export const dataPath = (name: DataName) => 'data/' + name + '.json'
+
+// Keep the small embedded datasets immediately available. Uncached proofs
+// and external parts go through loadData after render, even on file: URLs.
 export function snapshotData(name: DataName): unknown {
-  const source = bundledText(snapshot?.['data/' + name + '.json'])
+  const source = snapshot?.[dataPath(name)]
   if (!source) return null
   const saved = decoded.get(name)
   if (saved?.source === source) return saved.value
-  const value: unknown = JSON.parse(source)
+  if (name === 'lean') return null
+  const text = bundledText(source)
+  if (!text) return null
+  const value: unknown = JSON.parse(text)
   decoded.set(name, { source, value })
   return value
 }
 
 export const dataUrl = (name: DataName): string =>
-  `${import.meta.env.BASE_URL}data/${name}.json`
+  import.meta.env.BASE_URL + dataPath(name)
 
 // A proof catalogue can exceed 18 MB. Let the browser share its Blob with a
 // worker so JSON decoding doesn't block an incoming route or the next click.
@@ -48,13 +54,20 @@ async function parseLean(blob: Blob, signal: AbortSignal) {
 
 export async function loadData<K extends DataName>(name: K, signal: AbortSignal): Promise<DataMap[K] | null> {
   try {
+    const source = snapshot?.[dataPath(name)]
     const res = await readContent(dataUrl(name), { cache: 'no-store', signal })
     if (!res.ok || signal.aborted) return null
     const parsed = name === 'lean' && typeof Worker !== 'undefined'
       ? await parseLean(await res.blob(), signal)
       : await res.json()
     if (signal.aborted || parsed == null) return null
-    memo.set(name, parsed)
+    if (snapshot) {
+      // The live export can switch releases while this worker is running.
+      if (!source || snapshot[dataPath(name)] !== source) return null
+      decoded.set(name, { source, value: parsed })
+    } else {
+      memo.set(name, parsed)
+    }
     return parsed
   } catch {
     return null
