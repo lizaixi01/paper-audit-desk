@@ -466,7 +466,7 @@ class OneShot(base.FlowBase):
     def test_old_milder_split_is_rejudged_once(self):
         """以前两次不一致、直接按较轻记的：重新定性一次（带第三票），公示时间、版本和重算不变，定性变了说一声。"""
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
-        self.sweep(Model(review={'claim_2': REVIEW_OK}, severity=('substantive', 'misprint', 'misprint')))
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}, severity=('substantive', 'misprint', 'misprint')))
         s = lean_desk.state()                                    # 改成以前的记法：不一致、按较轻记、没有第三票
         c = s['claims']['A10.claim_2']
         c['judge']['reasons'] = c['judge']['reasons'][:2]
