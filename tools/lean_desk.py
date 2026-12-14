@@ -1168,7 +1168,7 @@ def revive_stale(s, limit=3):
 
     # 4. judge（已确认未定性未核对）：早期未记 judge_error 或临时报错直接清零，否则给 1 次抢救机会
     for c in claims:
-        if confirmed(c, s) and not c.get('judge') and not c.get('checked') and c.get('judge_tries', 0) >= limit:
+        if confirmed(c, s) and not c.get('judge') and c.get('judge_tries', 0) >= limit:
             err = c.get('judge_error')
             if not err or transient(err):
                 c['judge_tries'] = 0
@@ -1199,7 +1199,7 @@ def _ai_backlog(s):
     )
     judge = sum(
         1 for c in claims
-        if confirmed(c, s) and not c.get('judge') and not c.get('checked')
+        if confirmed(c, s) and not c.get('judge')
         and (c.get('judge_tries', 0) < 3 or transient(c.get('judge_error')))
     ) + len(rejudge_todo(s))
     active_sec = active_second_claims(s)
@@ -1436,7 +1436,7 @@ def findings(s, old):
         if not ci.published(c, s['claims']):
             continue
         sev, j = c.get('severity', '实质性'), c.get('judge') or {}
-        at = (c.get('checked') or {}).get('at') or j.get('publish_at', '')
+        at = ci.published_at(c)
         prev = best.get(c['paper'])
         if prev and (SEVERITY_RANK.get(prev['sev'], 0), prev['at']) >= (SEVERITY_RANK.get(sev, 0), at):
             continue   # 重的优先，同一定性取最新的；以前新的笔误会顶掉旧的实质性

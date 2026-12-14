@@ -909,9 +909,30 @@ def _reusable_reviews(s, fid, claims):
     return reused, reused_cov
 
 
-def review(fid, out, fetch=None, ask=None, s=None):
+def _attached_refutes(fid):
+    """返回 Audit.<fid>.lean 中附带了 refute_claim_k 的命题名集合（用于对高争议率的反驳类陈述加跑跨家族双审）。"""
+    p = lean_check.module_path(f'Audit.{fid}')
+    if not p.exists():
+        return set()
+    try:
+        return {cname for k, cname in lean_check.attached(p.read_text(encoding='utf-8')) if k == 'refute'}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def _has_cross_family_peer(exclude):
+    """当前环境是否配置了与 exclude 不同渠道且不同模型家族的评审模型。"""
+    ex_p = (exclude or {}).get('provider')
+    ex_m = (exclude or {}).get('model')
+    ex_fam = model_family(ex_p, ex_m) if ex_p else None
+    raw = [p for p in FREE_PROVIDERS if configured(p)] + [p for p in ('peer', 'step', 'strong') if configured(p)]
+    return any(p != ex_p and (not ex_fam or model_family(p) != ex_fam) for p in raw)
+
+
+def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
     """审核一份形式化的全部待审命题；同作者重交时自动复用未改动已过审命题的审核结论，
-    其余超过 REVIEW_CHUNK 条时拆成多批并行审再合并，避免长论文单次调用拖慢快车道。"""
+    其余超过 REVIEW_CHUNK 条时拆成多批并行审再合并，避免长论文单次调用拖慢快车道。
+    对附带 refute_claim_k 且初审判 ok 的命题，在配置了跨家族模型时追加第二家盲审（任一家判 problem 即按 problem 拦截）。"""
     s = s or lean_desk.state()
     f = s['forms'].get(fid)
     claims = sorted((c for c in s['claims'].values() if c['form'] == fid and c['status'] == 'pending'), key=lambda c: c['id'])
@@ -938,8 +959,8 @@ def review(fid, out, fetch=None, ask=None, s=None):
 
     def review_chunk(sub):
         who = ask or review_llm
-        reply = ask_json(who, review_prompt(f, sub, fetch, s=s))
-        return sub, reply
+        reply, meta = ask_json_meta(who, review_prompt(f, sub, fetch, s=s))
+        return sub, reply, meta
 
     if len(chunks) > 1 and ask is None:
         with ThreadPoolExecutor(min(len(chunks), 12)) as ex:
@@ -947,7 +968,8 @@ def review(fid, out, fetch=None, ask=None, s=None):
     else:
         batches = [review_chunk(sub) for sub in chunks]
 
-    for sub, reply in batches:
+    first_meta = {}
+    for sub, reply, meta in batches:
         if 'coverage' not in res:
             cov = reply.get('coverage') if isinstance(reply.get('coverage'), dict) else {}
             results = [str(x)[:80] for x in cov.get('results') or [] if str(x).strip()][:300]
@@ -960,6 +982,46 @@ def review(fid, out, fetch=None, ask=None, s=None):
             if isinstance(r, dict):
                 res['reviews'][n] = dict(verdict=r.get('verdict'), checklist=r.get('checklist') or {},
                                          readback=str(r.get('readback') or '')[:1000], note=str(r.get('note') or '')[:1000])
+                first_meta[n] = meta
+    # 反驳类提交翻译争议率显著高于证明类（实证 ~2–3×）：对附带 refute_claim_k 且初审判 ok 的命题，
+    # 追加跨家族第二家独立盲审（只看原文和纯陈述，不看初审结论）；任一家判 problem 即拦截。
+    refute_names = _attached_refutes(fid)
+    refute_ok = [c for c in remaining
+                 if c['id'].split('.')[1] in refute_names
+                 and (res['reviews'].get(c['id'].split('.')[1]) or {}).get('verdict') == 'ok']
+    if refute_ok and (peer_ask is not None or ask is None):
+        ref_chunks = [refute_ok[i:i + chunk_size] for i in range(0, len(refute_ok), chunk_size)]
+        for sub in ref_chunks:
+            ex = first_meta.get(sub[0]['id'].split('.')[1])
+            if peer_ask is None and not _has_cross_family_peer(ex):
+                continue
+            who2 = peer_ask if peer_ask is not None else (lambda p, e=ex: second_opinion(p, e, profile='review'))
+            try:
+                reply2, meta2 = ask_json_meta(who2, review_prompt(f, sub, fetch, s=s))
+            except Exception:  # noqa: BLE001
+                # 第二家临时不可用（如 429/超时）时不单票放行反驳：从本轮结果撤回，留待下轮补双审
+                for c in sub:
+                    res['reviews'].pop(c['id'].split('.')[1], None)
+                continue
+            for c in sub:
+                n = c['id'].split('.')[1]
+                r2 = (reply2.get('claims') or {}).get(n)
+                if not isinstance(r2, dict):
+                    res['reviews'].pop(n, None)
+                    continue
+                if r2.get('verdict') != 'ok':
+                    note2 = str(r2.get('note') or '').strip()
+                    res['reviews'][n] = dict(
+                        verdict='problem',
+                        checklist=r2.get('checklist') or {},
+                        readback=str(r2.get('readback') or '')[:1000],
+                        note=f'[双审复核未通过] {note2}'[:1000],
+                        second_provider=meta2.get('provider', ''),
+                        second_model=meta2.get('model', ''),
+                    )
+                else:
+                    res['reviews'][n]['second_provider'] = meta2.get('provider', '')
+                    res['reviews'][n]['second_model'] = meta2.get('model', '')
     if 'coverage' not in res and reused_cov:
         res['coverage'] = reused_cov
     return write(out, res)
@@ -991,15 +1053,20 @@ from the paper's own text, and quote the paper's own text in "original"):
 """
 
 EQUIV_PROMPT = """Two people formalised the same result of a paper independently in Lean 4 (Mathlib, Lean v4.36.0).
-Prove they are equivalent. Both modules are already compiled; write a Lean file that starts with
+Prove they are STRUCTURALLY equivalent (witness-preserving, non-vacuous). Both modules are already compiled; write a Lean file that starts with
 `import Mathlib`, `import {ma}`, `import {mb}` and proves
 
 theorem solution : {goal} := by
   ...
 
+CRITICAL NON-VACUOUSNESS RULES (enforced by the Lean kernel checker):
+- NEVER prove equivalence vacuously by proving both sides false (`iff_of_false`, `False.elim`, `exfalso`, `absurd`, `simp` collapsing both sides to `False ↔ False`) or both sides true (`iff_of_true`, ignoring the premise).
+- NEVER reference any `prove_claim_*` or `refute_claim_*` theorem from `{ma}`.
+- Preserve witnesses / input correspondence: for quantified statements `∀ i, P i` vs `∀ j, Q j`, prove pointwise equivalence along the natural input correspondence from the paper (`P i ↔ Q (f i)`) rather than swapping inputs or changing cases.
+- If the two statements have mismatched hypotheses/bounds or fail on different inputs, do NOT fake equivalence via falsity — the kernel checker will reject vacuous proofs so they properly go to `differ`.
+
 Forbidden anywhere, comments included: double quotes, sorry, admit, axiom, native_decide, bv_decide, namespace, section,
 `#` commands, attributes other than @[simp], the words Lean, IO, Meta. Reply with one ```lean block only.
-If they are genuinely not equivalent, still reply with your best attempt; the kernel decides.
 
 ===== {ma} =====
 {a}
@@ -1285,7 +1352,12 @@ def parse_batch_lean(text, n):
 
 
 EQUIV_BATCH_PROMPT = """Two people formalised {n} results of the same paper independently in Lean 4 (Mathlib, Lean v4.36.0).
-Prove each pair equivalent. All Audit modules are already compiled.
+Prove each pair STRUCTURALLY equivalent (witness-preserving, non-vacuous). All Audit modules are already compiled.
+CRITICAL NON-VACUOUSNESS RULES (enforced by the Lean kernel checker):
+- NEVER prove equivalence vacuously by proving both sides false (`iff_of_false`, `False.elim`, `exfalso`, `absurd`, `simp` to `False ↔ False`) or both sides true (`iff_of_true`, ignoring the premise).
+- NEVER reference any `prove_claim_*` or `refute_claim_*` theorem from any Audit module.
+- Preserve witnesses / input correspondence: map quantified inputs directly (`P i ↔ Q (f i)`) according to the paper's conventions.
+
 Output {n} SEPARATE, self-contained Lean files, labeled `item_1` through `item_{n}` in fenced blocks:
 ```lean item_1
 import Mathlib
@@ -1389,7 +1461,9 @@ def _reusable_equiv(s, c, new_sid):
                 sub_raw = re.sub(rf'\bAudit\.{re.escape(of["id"])}\.{re.escape(old_name)}\b', f'Audit.{c["form"]}.{new_name}', sub_raw)
                 sub_raw = re.sub(rf'\bAudit\.{re.escape(of["id"])}\b', f'Audit.{c["form"]}', sub_raw)
                 sub_raw = re.sub(rf'\bAudit\.{re.escape(old_sid)}\b', f'Audit.{new_sid}', sub_raw)
-                if not lean_check.guard(sec_raw) and not lean_check.guard(sub_raw, allowed_audit):
+                if (not lean_check.guard(sec_raw) and not lean_check.guard(sub_raw, allowed_audit)
+                        and not lean_check.equiv_guard_problems(sub_raw)
+                        and not re.search(r'\b(?:iff_of_false|iff_of_true)\b', sub_raw)):
                     sc = s['claims'].get(f'{old_sid}.claim_1') or {}
                     return sec_raw, str(sc.get('original') or ''), sub_raw
     return None
@@ -2356,7 +2430,7 @@ def todo(s):
     hunts = _cap_hunts(s, [c for c in claims if c['status'] == 'frozen' and not c.get('result') and not c.get('attached')
                            and c.get('user') != lean_desk.AI_USER and c['form'] not in sup and not (c.get('ai_hunt') or {}).get('holds')
                            and _retryable(c.get('ai_hunt'), HUNT_TRIES)])
-    judges = [c for c in claims if lean_desk.confirmed(c, s) and not c.get('judge') and not c.get('checked')
+    judges = [c for c in claims if lean_desk.confirmed(c, s) and not c.get('judge')
               and (c.get('judge_tries', 0) < TRIES or lean_desk.transient(c.get('judge_error')))]
     judges += lean_desk.rejudge_todo(s, TRIES)   # 两档时代定的实质性问题，按三档重新定性一次
     appeals = [c for c in claims if (c.get('appeal') or {}).get('status') == 'open' and _retryable(c.get('appeal'))]

@@ -460,6 +460,33 @@ class Overview(unittest.TestCase):
             self.assertTrue(ci.published(claims['b'], claims))
             self.assertFalse(ci.published(claims['e'], claims))
 
+    def test_equivalent_rejects_disputed_and_pending_partners(self):
+        """等价搭档必须是有效状态（second/frozen/proved/refuted），不能用 disputed / pending / retired 凑数。"""
+        for bad_status in ('disputed', 'pending', 'retired'):
+            claims = {
+                'a': dict(id='a', user='alice', status='refuted', equiv=[dict(other='b')]),
+                'b': dict(id='b', user='bob', status=bad_status),
+            }
+            self.assertFalse(ci.equivalent(claims['a'], claims), bad_status)
+        for good_status in ('second', 'frozen', 'proved', 'refuted'):
+            claims = {
+                'a': dict(id='a', user='alice', status='refuted', equiv=[dict(other='b')]),
+                'b': dict(id='b', user='bob', status=good_status),
+            }
+            self.assertTrue(ci.equivalent(claims['a'], claims), good_status)
+
+    def test_findings_clamps_legacy_future_publish_at_to_judge_at(self):
+        """取消 7 天公示期后，旧数据残留的未来 publish_at 应回落到 judge.at，避免展示厅显示未来日期。"""
+        claims = {
+            'a': dict(id='a', paper='p1', user='u', status='refuted', severity='笔误', label='Thm 1',
+                      result=dict(issue=1),
+                      judge=dict(passed=True, at='2026-12-12T08:00:00Z', publish_at='2026-12-19T08:00:00Z')),
+        }
+        with mock.patch.object(ci, 'lean_confirmed', return_value=True):
+            f = lean_desk.findings(dict(claims=claims), [])
+        self.assertEqual(len(f), 1)
+        self.assertEqual(f[0]['at'], '2026-12-12T08:00:00Z')
+
 
 class Guard(unittest.TestCase):
     def test_guard_blocks_cheats_and_allows_plain_math(self):
@@ -472,6 +499,36 @@ class Guard(unittest.TestCase):
             self.assertTrue(any(why in p for p in lean_check.guard('import Mathlib\n' + bad)), bad)
         self.assertTrue(lean_check.guard('import Lean\n'))
         self.assertEqual(lean_check.guard('import Mathlib\nimport Audit.A3\n', allowed_audit={'Audit.A3'}), [])
+
+    def test_equiv_guard_blocks_refute_and_prove_claim_leaks_and_injects_meta_check(self):
+        """等价目标禁止引用原模块 prove_claim_k / refute_claim_k，且在查询脚本里注入内核级非空洞检查。"""
+        leaked = 'import Mathlib\nimport Audit.A1\nimport Audit.A1s1\ntheorem solution : Audit.A1.claim_1 ↔ Audit.A1s1.claim_1 := by\n  exact iff_of_false Audit.A1.refute_claim_1 sorry\n'
+        r = lean_check.check_solution('1s1', 'Audit.A1.claim_1 ↔ Audit.A1s1.claim_1', leaked, ['Audit.A1', 'Audit.A1s1'])
+        self.assertFalse(r['ok'])
+        self.assertTrue(any('refute_claim_1' in e for e in r['errors']))
+
+        leaked_batch = lean_check.check_solutions_batch([
+            ('1s1', 'Audit.A1.claim_1 ↔ Audit.A1s1.claim_1',
+             'import Mathlib\nimport Audit.A1\nimport Audit.A1s1\ntheorem solution : Audit.A1.claim_1 ↔ Audit.A1s1.claim_1 := by\n  have := Audit.A1.prove_claim_1\n  exact Iff.rfl\n',
+             ['Audit.A1', 'Audit.A1s1']),
+        ])
+        self.assertFalse(leaked_batch['ok'])
+        self.assertTrue(any('prove_claim_1' in e for e in leaked_batch['errors']))
+
+        captured = []
+
+        def fake_compile(module, source, queries, build=True):
+            captured.append((source, '\n'.join(queries)))
+            return True, [], f"'{module}.solution' depends on axioms: [propext]", False
+
+        clean = 'import Mathlib.Data.Int.Basic\nimport Audit.A1\nimport Audit.A1s1\ntheorem solution : Audit.A1.claim_1 ↔ Audit.A1s1.claim_1 := Iff.rfl\n'
+        with mock.patch.object(lean_check, '_lsp_enabled', return_value=False), \
+             mock.patch.object(lean_check, 'compile_and_query', side_effect=fake_compile):
+            ok_r = lean_check.check_solution('1s1', 'Audit.A1.claim_1 ↔ Audit.A1s1.claim_1', clean, ['Audit.A1', 'Audit.A1s1'])
+        self.assertTrue(ok_r['ok'])
+        self.assertTrue(captured[0][0].startswith('import Lean\n'))
+        self.assertIn('_DeskEquivCheck.checkNonVacuousEquiv `Sub.S1s1 `Sub.S1s1.solution', captured[0][1])
+        self.assertNotIn('import Lean', ok_r['source'])   # 落盘的 Sub 模块不含 import Lean
 
     def test_wrap_raises_heartbeats_without_shifting_lines_and_unwraps_clean(self):
         import ai_desk

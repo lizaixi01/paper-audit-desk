@@ -2111,3 +2111,74 @@ class ReviewReplyExplainsStatus(unittest.TestCase):
         self.assertNotIn('- proved：', text)              # 图例只列这次出现的状态
         self.assertIn('appeal', text)                     # 有 disputed 才提示复审
         self.assertNotIn('论文错了', ci.STATUS_ZH['refuted'])   # 没确认前不能说论文错了
+
+
+class RefutationDualReviewAndEquivSafety(unittest.TestCase):
+    """附带 refute_claim_k 且初审判 ok 的命题要经跨家族二审把关；且 _reusable_equiv 拒绝复用含 iff_of_false 的旧等价。"""
+
+    def test_attached_refutation_requires_second_opinion_and_blocks_on_disagreement(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            audit_dir = root / 'Audit'
+            audit_dir.mkdir()
+            (audit_dir / 'A10.lean').write_text(
+                'import Mathlib\nnamespace Audit.A10\n'
+                'def claim_1 : Prop := ∀ n : Nat, n = 0\n'
+                'theorem refute_claim_1 : ¬ claim_1 := fun h => by have := h 1; omega\n'
+                'def claim_2 : Prop := True\n'
+                'theorem prove_claim_2 : claim_2 := trivial\n'
+                'end Audit.A10\n', encoding='utf-8')
+            s = dict(
+                forms={'A10': dict(id='A10', paper='2501.00001', version='v1', user='alice', issue=10, skipped=[])},
+                claims={
+                    'A10.claim_1': dict(id='A10.claim_1', form='A10', paper='2501.00001', label='Theorem 1', user='alice', status='pending', reviews=[]),
+                    'A10.claim_2': dict(id='A10.claim_2', form='A10', paper='2501.00001', label='Lemma 2', user='alice', status='pending', reviews=[]),
+                },
+            )
+            ok_item = {'verdict': 'ok', 'checklist': {k: True for k in lean_desk.CHECKLIST},
+                       'readback': '对每个自然数 n 有 n = 0。', 'note': 'ok'}
+            first_reply = json.dumps({'claims': {'claim_1': ok_item, 'claim_2': ok_item},
+                                      'coverage': {'results': ['Theorem 1', 'Lemma 2'], 'missing': [], 'main': 'Theorem 1'}})
+            second_calls = []
+
+            def peer_ask(prompt):
+                second_calls.append(prompt)
+                # 二审只复核附带 refute_claim_1 的 claim_1，不浪费算力在 prove_claim_2 上
+                self.assertIn('claim_1', prompt)
+                self.assertNotIn('Cover every claim: claim_1, claim_2', prompt)
+                return json.dumps({'claims': {'claim_1': {
+                    'verdict': 'problem',
+                    'checklist': {**{k: True for k in lean_desk.CHECKLIST}, 'hypotheses': False},
+                    'readback': '对每个自然数 n 有 n = 0。',
+                    'note': '漏掉了原文假设 n = 0',
+                }}})
+
+            with mock.patch.object(lean_check, 'LEAN', root):
+                out = ai_desk.review('A10', None, fetch=lambda url: PAPER,
+                                     ask=lambda p: first_reply, s=s, peer_ask=peer_ask)
+            self.assertEqual(len(second_calls), 1)
+            self.assertEqual(out['reviews']['claim_1']['verdict'], 'problem')
+            self.assertIn('双审复核未通过', out['reviews']['claim_1']['note'])
+            self.assertEqual(out['reviews']['claim_2']['verdict'], 'ok')
+
+    def test_equiv_prompts_forbid_vacuous_proofs_and_require_witness_preservation(self):
+        for prompt in (ai_desk.EQUIV_PROMPT, ai_desk.EQUIV_BATCH_PROMPT):
+            self.assertIn('iff_of_false', prompt)
+            self.assertIn('refute_claim_', prompt)
+            self.assertIn('witness', prompt.lower())
+
+    def test_legacy_checked_claim_without_judge_is_queued_for_recompute_backfill(self):
+        s = dict(
+            forms={'A1': dict(id='A1', paper='2501.00001', version='v1', user='alice', issue=1),
+                   'A2': dict(id='A2', paper='2501.00001', version='v1', user='bob', issue=2)},
+            claims={
+                'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='2501.00001', label='Thm 1', user='alice',
+                                   status='refuted', severity='实质性', checked=dict(user='m', at='2026-12-11T00:00:00Z'),
+                                   equiv=[dict(other='A2.claim_1', user='m', issue=3)], reviews=[]),
+                'A2.claim_1': dict(id='A2.claim_1', form='A2', paper='2501.00001', label='Thm 1', user='bob',
+                                   status='frozen', reviews=[]),
+            },
+        )
+        _, _, judges, _, _, _ = ai_desk.todo(s)
+        self.assertEqual([c['id'] for c in judges], ['A1.claim_1'])
