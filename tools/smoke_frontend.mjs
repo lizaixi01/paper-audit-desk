@@ -1386,6 +1386,18 @@ async function suiteResults() {
     typed === firstId && searched.ids.includes(firstId) && searched.total >= 1 && searched.rows <= 20,
     { typed, total: searched.total, ids: searched.ids.slice(0, 3) });
 
+  // 只有参与者提交、未收录到 papers.json 的论文，其显示标题来自 tasks.json。
+  const sample = expected.peerTitles.find(t => !searched.ids.includes(t.id));
+  if (sample) {
+    await evaluate(searchFill('#archive input[type=search]', sample.title));
+    const byTitle = await waitFor('旧流程档案按参与者论文标题过滤', async () => {
+      const s = await evaluate(RESULTS_STATE);
+      return s.rows === 0 || s.ids.includes(sample.id) ? s : null;
+    }, 10000);
+    check('旧流程档案可按任务池提供的标题找到参与者论文', byTitle.ids.includes(sample.id),
+      { expected: sample.id, ids: byTitle.ids });
+  }
+
   await evaluate(searchFill('#archive input[type=search]', ''));
   const cleared = await waitFor('清空搜索', async () => {
     const s = await evaluate(RESULTS_STATE);
@@ -2126,9 +2138,10 @@ async function suiteJoin() {
   };
   const bad = await recMsg('not-an-id');
   const inPool = await recMsg(expected.firstTaskId);
-  check('推荐表单即时校验：乱填提示看不出编号，待领池里的论文提示已在待领池，两种都不能提交',
+  check('推荐表单即时校验：乱填提示看不出编号，已入池的论文提示查询当前任务，两种都不能提交',
     bad.msg.includes('看不出 arXiv 编号') && bad.disabled === true
-      && inPool.msg.includes('已经在待领池里') && inPool.disabled === true,
+      && inPool.msg.includes('已经在论文池里') && inPool.msg.includes('tasks --search')
+      && !inPool.msg.includes('可以直接领取') && inPool.disabled === true,
     { bad, inPool, id: expected.firstTaskId });
   await evaluate(searchFill('#recommend form input', ''));
 
@@ -3030,7 +3043,8 @@ function buildExpected() {
   const isOpenTask = id => { const c = claims[id]; return !c || c.status === 'check' || (c.status === 'done' && (c.leads || []).length > 0); };
   const poolStateOf = t => {
     if (auditedSet.has(t.id)) return 'audited';
-    if (claims[t.id] && claims[t.id].status === 'claimed') return 'doing';
+    if (claims[t.id]?.status === 'claimed') return 'doing';
+    if (overview.owned_unreviewed?.[t.id]) return 'other';   // 已有归属：不可领，也不算在做
     const skipped = Array.isArray(t.skip_reports) ? t.skip_reports.length > 0 : isTrue(t.skip_reports);
     if (isOpenTask(t.id) && !skipped) return 'open';
     return 'other';
@@ -3225,6 +3239,7 @@ function buildExpected() {
     leanPages: Math.ceil(leanForms.length / 20),
     homeTotal: tasks.length,
     resultsTotal: papers.length + peerOnly.size,
+    peerTitles: tasks.filter(t => peerOnly.has(t.id) && t.title?.trim() && !/[\r\n]/.test(t.title)),
     leadGroups: leadPapers.size,
     findings: findings.length,
     directions: directions.length,

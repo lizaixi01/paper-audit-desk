@@ -1,5 +1,5 @@
 """审核规则的单元测试：python3 -m unittest tools/test_ci.py"""
-import json, os, sys, tempfile, unittest
+import io, json, os, sys, tempfile, unittest
 from unittest import mock
 from pathlib import Path
 
@@ -124,6 +124,20 @@ class Rules(unittest.TestCase):
         self.assertEqual(q[0]['lean']['names'], ['A1.claim_1', 'A2.claim_1'])
 
 
+class Output(unittest.TestCase):
+    def test_say_reconfigures_legacy_stdout_for_math_symbols(self):
+        # Windows often starts Python with a code-page encoded stdout.  A real
+        # TextIOWrapper makes sure this exercises the same reconfigure() path.
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding='ascii')
+        with tempfile.TemporaryDirectory() as root:
+            with mock.patch.object(ci, 'ROOT', Path(root)), mock.patch.object(sys, 'stdout', stream):
+                ci.say('Lean 反例：¬ claim_1')
+                stream.flush()
+        self.assertIn('¬ claim_1', raw.getvalue().decode('utf-8'))
+        stream.detach()
+
+
 class LeadsReopen(unittest.TestCase):
     """Python 时期审完、但历史线索还没人形式化的论文重新开放领取；线索被形式化后自动关上。"""
     def setUp(self):
@@ -213,7 +227,10 @@ class Add(unittest.TestCase):
         self.assertTrue((ci.ROOT / 'comment.quiet').exists())
 
     def test_rejections_carry_reason(self):
-        self.assertIn('"reason": "duplicate"', self.add('add 2501.00001'))
+        duplicate = self.add('add 2501.00001')
+        self.assertIn('"reason": "duplicate"', duplicate)
+        self.assertNotIn('可以直接领取', duplicate)
+        self.assertIn('python3 desk.py tasks --search 2501.00001 --json', duplicate)
         self.assertIn('"reason": "audited"', self.add('add 2501.00002'))
         with mock.patch.object(ci, 'in_deepmind', return_value=True):
             self.assertIn('"reason": "deepmind"', self.add('add 2501.00003'))

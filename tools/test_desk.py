@@ -141,6 +141,27 @@ class Status(unittest.TestCase):
                 self.assertEqual((code, r['text'], r['errors']), (1, '见 [说明][ref]', ['a[i][j] 和 [x] [y]']))
 
 
+class Login(unittest.TestCase):
+    def test_missing_gh_is_reported_without_shell_command(self):
+        with mock.patch.object(desk.shutil, 'which', return_value=None), \
+                mock.patch.object(desk.subprocess, 'run') as run:
+            with self.assertRaises(SystemExit) as error:
+                desk.login()
+        self.assertIn('没有找到 gh', str(error.exception))
+        run.assert_not_called()
+
+
+class Checker(unittest.TestCase):
+    def test_checker_uses_portable_lake_detection(self):
+        with tempfile.TemporaryDirectory() as root:
+            with mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': root}), \
+                    mock.patch.object(desk, 'fetch', return_value='VALUE = 1\n'), \
+                    mock.patch.object(desk.shutil, 'which', return_value=None) as which:
+                mod, can_compile, why = desk.checker()
+        self.assertEqual((mod.VALUE, can_compile, why), (1, False, '没有在本仓库的 clone 里运行'))
+        which.assert_called_once_with('lake')
+
+
 class Submit(unittest.TestCase):
     def run_main(self, *argv):
         calls = []
@@ -530,6 +551,91 @@ class Free(unittest.TestCase):
                          (1, '1607.00133', 'ai', 34.8))
 
 
+class Discovery(unittest.TestCase):
+    def setUp(self):
+        self.tasks = [dict(id='2501.00001', topic='ai', citations=500),
+                      dict(id='2501.00002', topic='ai', citations=100)]
+        self.forms = {'A1': dict(paper='2501.00001', user='other', issue=1),
+                      'A2': dict(paper='2501.00002', user='other', issue=2,
+                                 coverage=dict(results=['Lemma 1'], missing=['Lemma 1']))}
+        frozen = dict(id='A1.claim_1', paper='2501.00001', form='A1', user='other', status='frozen')
+        self.data = {'tasks.json': self.tasks, 'claims.json': {},
+                     'lean.json': dict(forms=self.forms, claims={'A1.claim_1': frozen})}
+        self.gh = self.enterContext(mock.patch.object(desk, 'gh', return_value='https://example.org/issues/1'))
+        self.enterContext(mock.patch.multiple(desk, get=self.data.__getitem__, me=lambda: 'me', JSON=True,
+                                              self_update=lambda: None, AGENT={}, detect_agent=lambda **kw: {'model': 'unknown'}))
+
+    def command(self, *args, code=0):
+        buf = io.StringIO()
+        with mock.patch.object(sys, 'argv', ['desk.py', *args, '--json']), redirect_stdout(buf):
+            try:
+                desk.main()
+            except SystemExit as e:
+                self.assertEqual(e.code, code)
+            else:
+                self.assertEqual(code, 0)
+        return json.loads(buf.getvalue())
+
+    def test_topic_ignores_relays_even_when_they_rank_first(self):
+        self.tasks.extend([dict(id='2501.00003', topic='ai', citations=1),
+                           dict(id='2501.00004', topic='ai', citations=2),
+                           dict(id='2501.00005', topic='nt', citations=800)])
+        r = self.command('claim', '--topic', 'ai')
+        self.assertEqual(r['paper'], '2501.00004')
+        self.assertEqual(self.gh.call_args.args, ('--title', 'claim 2501.00004'))
+
+    def test_relay_only_topic_never_creates_issue(self):
+        r = self.command('claim', '--topic', 'ai', code=1)
+        self.gh.assert_not_called()
+        self.assertEqual(r['status'], 'rejected')
+        self.assertEqual(r['next'], 'python3 desk.py tasks --topic ai --json')
+
+    def test_new_tasks_and_mixed_relay_keep_their_actions(self):
+        self.forms['A1']['coverage'] = self.forms['A2']['coverage']
+        self.tasks.append(dict(id='math/0207208', topic='ai', title='Third paper'))
+        r = self.command('tasks', '--search', 'math/0207208v1')
+        self.assertEqual(r['next'], 'python3 desk.py claim math/0207208 --wait --json')
+        self.assertEqual(r['tasks'][0]['next'], r['next'])
+        self.assertEqual(self.command('tasks', '--search', 'THIRD')['total'], 1)
+        row = self.command('tasks', '--search', '2501.00001')['tasks'][0]
+        self.assertEqual((row['missing'], row['open_claims']), (['Lemma 1'], ['A1.claim_1']))
+        self.assertNotIn('desk.py claim ', row['next'])
+        self.gh.assert_not_called()
+
+    def test_duplicate_and_relay_hints(self):
+        r = self.command('add', '2501.00001v2', code=1)
+        self.assertEqual(r['reason'], 'duplicate')
+        self.assertEqual(r['next'], 'python3 desk.py tasks --search 2501.00001 --json')
+        r = self.command('tasks', '--search', '2501.00001')
+        self.assertEqual(r['total'], 1)
+        self.assertIn('prove A1.claim_1', r['tasks'][0]['next'])
+        r = self.command('tasks', '--topic', 'ai')
+        self.assertNotIn('desk.py claim ', r['next'])
+        self.assertEqual(r['tasks'][1]['missing'], ['Lemma 1'])
+        self.assertEqual(r['tasks'][1]['next'], 'python3 desk.py prompt tasks')
+        self.tasks.append(dict(id='2501.00003', topic='ai', title='Comment on 2501.00001'))
+        self.data['lean.json']['claims'].clear()
+        self.assertEqual(self.command('tasks', '--search', '2501.00001')['total'], 0)
+        self.gh.assert_not_called()
+
+    def test_exact_search_explains_why_not_listed(self):
+        self.tasks.extend([dict(id='2501.00007', topic='ai'), dict(id='2501.00008', topic='ai', skip_reports=[{}]),
+                           dict(id='2501.00009', topic='ai')])
+        self.data['claims.json']['2501.00007'] = dict(status='claimed', user='bob')
+        self.data['claims.json']['2501.00009'] = dict(status='done')
+        self.data['lean.json']['claims'].clear()   # 2501.00001 有归属、没有命题过审、没有 open 命题
+        reason = lambda pid: self.command('tasks', '--search', pid)
+        self.assertEqual(reason('2501.00007')['reason'], 'claimed')
+        r = reason('2501.00001')
+        self.assertEqual((r['total'], r['reason']), (0, 'owned_no_relay'))
+        self.assertIn('已有归属', r['message'])
+        r = reason('2501.00008')
+        self.assertEqual((r['reason'], r['next']), ('skipped', 'python3 desk.py tasks --search 2501.00008 --all --json'))
+        self.assertEqual(reason('2501.00009')['reason'], 'audited')
+        self.assertNotIn('reason', self.command('tasks', '--search', '2501.00008', '--all'))
+        self.gh.assert_not_called()
+
+
 class Mine(unittest.TestCase):
     def test_says_what_to_do_next(self):
         cl = lambda cid, status, **kw: dict(id=cid, form='A1', paper='1', label=cid, status=status, user='Me', **kw)
@@ -786,6 +892,14 @@ class WaitForReview(unittest.TestCase):
         self.assertEqual((code, r['status'], r['review'], r['next']), (3, 'pending', 'pending', 'python3 desk.py status 42 --wait --json'))
 
 
+class ArxivId(unittest.TestCase):
+    def test_pdf_urls_with_query_or_uppercase_suffix(self):
+        self.assertEqual(desk.arxiv_id('https://arxiv.org/pdf/2501.01234.PDF?download=1'), '2501.01234')
+        self.assertEqual(desk.arxiv_id('arXiv:math/0207208v2#page=1'), 'math/0207208')
+        self.assertEqual(desk.arxiv_id('https://ARXIV.ORG/pdf/math.NT/0207208V3.pdf'), 'math/0207208')
+        self.assertEqual(desk.arxiv_id('HEP-TH/9212084v1'), 'hep-th/9212084')
+
+
 if __name__ == '__main__':
     unittest.main()
 
@@ -828,6 +942,27 @@ class StatusMeaning(unittest.TestCase):
         import ci
         for k, v in ci.STATUS_ZH.items():
             self.assertEqual(desk.CLAIM_STATUS.get(k), v, k)
+
+    def test_mine_separates_early_honors_from_leaderboard_points(self):
+        import ci
+        credits = [dict(user='Me', kind='audit', source='desk', points=20),
+                   dict(user='Me', kind='main', points=30),
+                   dict(user='Me', kind='prove', source='AI4math', points=8),
+                   dict(user='other', kind='formalise', source='AI4math', points=5)]
+        data = {'lean.json': {}, 'claims.json': {}, 'lean_credits.json': credits, 'ai_usage.json': []}
+        board = {row['user'].lower(): row for row in ci.board([], credits=credits)}
+        for user in ('me', 'other'):
+            buf = io.StringIO()
+            with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
+                desk.mine(user)
+            row = json.loads(buf.getvalue())
+            self.assertEqual(row['points'], board[user]['points'])
+            self.assertEqual(row['early_points'], board[user]['early_points'])
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', False), redirect_stdout(buf):
+            desk.mine('me')
+        self.assertIn('@me：50 分', buf.getvalue())
+        self.assertIn('早期贡献 8 分', buf.getvalue())
 
     def test_mine_rows_carry_meaning(self):
         data = {'claims.json': {}, 'lean_credits.json': [], 'ai_usage.json': [],
