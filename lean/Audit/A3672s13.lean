@@ -27,13 +27,16 @@ def claim_1 : Prop :=
   ∀ (m n : ℕ), 0 < m → m ≤ n →
     ∀ (A : Fin m → Fin n → ℝ) (α : ℝ),
       IsMaximumEntry m n A α →
-      matrixNorm1 m n A ≥ (n : ℝ) * α →
+      matrixNorm1 m n A < (n : ℝ) * α →
       ∀ s : SingularValues m n,
         (∑ i : Fin n, s.val i ^ 2) = matrixTrace m n A →
-        matrixEnergy s ≤
-          matrixNorm1 m n A / Real.sqrt ((m : ℝ) * n) +
-            Real.sqrt (((m : ℝ) - 1) *
-              (α * matrixNorm1 m n A -
-                matrixNorm1 m n A ^ 2 / ((m : ℝ) * n)))
+        matrixEnergy s ≤ Real.sqrt ((m : ℝ) * matrixTrace m n A) ∧
+          Real.sqrt ((m : ℝ) * matrixTrace m n A) ≤
+            Real.sqrt ((m : ℝ) * α * matrixNorm1 m n A) ∧
+          Real.sqrt ((m : ℝ) * α * matrixNorm1 m n A) ≤
+            Real.sqrt ((m : ℝ) * (n : ℝ)) * α ∧
+          Real.sqrt ((m : ℝ) * (n : ℝ)) * α ≤
+            α * ((m : ℝ) + Real.sqrt (m : ℝ)) *
+              Real.sqrt (n : ℝ) / 2
 
 end Audit.A3672s13
