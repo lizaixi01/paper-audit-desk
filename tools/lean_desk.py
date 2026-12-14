@@ -1624,6 +1624,15 @@ def audited_papers(s):
     return out
 
 
+def substantive_settled(c):
+    """计分用：这条 Lean 确认的问题已经定性为实质性——维护者亲自定的或亲自核对过（/checked），或自动关卡判实质性且通过。
+    还没定性（没有 judge）、关卡没过、或定为笔误 / 轻微的，都只算基础档，免得先给高分再扣回。"""
+    if c.get('severity', '实质性') != '实质性':
+        return False
+    return (c.get('severity_by') == 'maintainer' or bool(c.get('checked'))
+            or bool((c.get('judge') or {}).get('passed')))
+
+
 def credits(s, mult=lambda paper: 1):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS（统一积分，按篇给分），每次全量重算。
     mult(paper) 是知名度倍数（ci.fame）。审计台 AI（desk-ai）不计分。"""
@@ -1680,9 +1689,10 @@ def credits(s, mult=lambda paper: 1):
         if not confirmed(c, s):
             continue
         r = c.get('result') or {}
-        substantive = c.get('severity', '实质性') == '实质性'
+        # 先记基础档、定性后只升不降：Lean 确认时先按笔误那档（problem_misprint）给；自动关卡判为实质性且通过
+        # （或维护者亲自定为实质性）才补到「找到问题」那档。以前没定性就按默认的实质性给 30，定性成笔误后又扣回 5，分数会掉。
         # 一篇论文只算一次「找到错」：有实质性的就不再算笔误；轻微问题（不影响主定理）按笔误那档算
-        kind = 'problem' if substantive else 'problem_misprint'
+        kind = 'problem' if substantive_settled(c) else 'problem_misprint'
         award(kind, c, round(P[kind] * m), r)
     # 同一篇论文找到实质性问题后，笔误不再另算
     found = {(r['user'].lower(), r['paper']) for r in once_rows.values() if r['kind'] == 'problem'}
@@ -1703,7 +1713,7 @@ PROGRESS_KINDS = {
     'misformal_suspected': (3, 'todo', 'AI 认为 Lean 写法和原文意思不一样，要重写'),
     'proved_wait': (3, 'wait', '已经证明成立，等独立的第二版核对后计分'),
     'refuted_wait': (3, 'wait', '找到了反例，等独立的第二版核对'),
-    'confirmed_wait': (3, 'wait', '第二版核对通过，等最后的自动检查'),
+    'confirmed_wait': (3, 'wait', '第二版核对通过，已先记基础分，等最后的自动检查定性'),
     'reported': (3, 'wait', '有人提了异议，等 AI 复核'),
     'proved': (4, 'good', '证明成立'),
     'published': (4, 'problem', 'Lean 确认的实质性问题，已公示（尚未人工核实）'),
