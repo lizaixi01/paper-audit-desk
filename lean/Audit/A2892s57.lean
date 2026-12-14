@@ -1,33 +1,22 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2892s57
 
-def M24Class := Fin 26
-
-def class5A : M24Class := ⟨8, by norm_num⟩
-def class15A : M24Class := ⟨19, by norm_num⟩
-def class15B : M24Class := ⟨20, by norm_num⟩
-
-def section3_5A : Set M24Class :=
-  {class5A, class15A, class15B}
-
-def IsWeightTwoModularForm (c : M24Class) (g : PowerSeries ℤ) : Prop :=
-  True
-
-def SeriesCongruence (m : ℕ) (g h : PowerSeries ℤ) : Prop :=
-  ∀ n : ℕ, g.coeff n % m = h.coeff n % m
-
-def IntegerCongruence (m : ℕ) (a b : ℤ) : Prop :=
-  a % m = b % m
+inductive Cls3548
+  | C5A
+  | C15A
+  | C15B
+deriving DecidableEq
 
 def claim_1 : Prop :=
-  ∀ (H : ℕ → M24Class → ℤ) (f : M24Class → PowerSeries ℤ),
-    (∀ c : M24Class, IsWeightTwoModularForm c (f c)) →
-      section3_5A = {class5A, class15A, class15B} ∧
-      (∀ n : ℕ, H n class15A = H n class15B) ∧
-      (∀ n : ℕ, IntegerCongruence 5 (H n class5A) (H n class15A)) ∧
-      SeriesCongruence 3 (f class5A) (4 • f class15A)
+  ∀ (H : ℕ → Cls3548 → ℤ) (f : Cls3548 → ℕ → ℤ) (R : Type) [CommRing R],
+    (∀ n, H n Cls3548.C15A = H n Cls3548.C15B) ∧
+    (∀ n, H n Cls3548.C5A ≡ H n Cls3548.C15A [ZMOD 5]) ∧
+    (∀ l, f Cls3548.C5A l ≡ 4 * f Cls3548.C15A l [ZMOD 3]) ∧
+    (∀ l, f Cls3548.C15A l = f Cls3548.C15B l) ∧
+    (∀ (n : ℕ) (a b : R),
+      ∃ r : R, ((b : R) * (H n Cls3548.C5A : R) + (a - b : R) * (H n Cls3548.C15A : R) + (-a : R) * (H n Cls3548.C15B : R)) = 3 * r)
 
 end Audit.A2892s57

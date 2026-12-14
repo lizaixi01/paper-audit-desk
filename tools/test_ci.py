@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ci  # noqa: E402
+import desk  # noqa: E402
 os.environ['DESK_NO_ARXIV'] = '1'   # 测试不连 arXiv
 
 
@@ -31,6 +32,18 @@ class Rules(unittest.TestCase):
         self.assertTrue(ci.same('Theorems 3.1 and 3.2', 'Theorem 3.2'))
         self.assertFalse(ci.same('Theorem 5.2 Case 1', 'Theorem 1'))
         self.assertFalse(ci.same('Lemma 2', 'Theorem 2'))
+
+    def test_label_subitem_lists_and_ranges(self):
+        # 列举、区间写法的每个子项都要认，不能只认第一个。
+        for a, b in [('Theorem 1 (i)-(iii)', 'Theorem 1(ii)'), ('Theorem 1(i),(ii)', 'Theorem 1(ii)'),
+                     ('Theorem 1 (i-iii)', 'Theorem 1(ii)'), ('Theorem 1(a) and 3', 'Theorem 3'),
+                     ('Theorem 1.2 (1)', 'Theorem 1.2 (a)')]:   # 数字对字母：风格不同只按编号比
+            self.assertTrue(ci.same(a, b), (a, b))
+            self.assertEqual(ci.same(a, b), desk._same_label(a, b), (a, b))
+        for a, b in [('Theorem 1(i),(ii)', 'Theorem 1(iii)'), ('Lemma 2.4 (ii)', 'Lemma 2.4 (iii)'),
+                     ('Theorem 2(1), r=3', 'Theorem 1'), ('Theorem 4 (2)', 'Theorem 2'), ('Theorem 2.1', 'Theorem 2.10')]:
+            self.assertFalse(ci.same(a, b), (a, b))   # 后两条：子项编号不能当成主编号，主定理分不再误发
+            self.assertEqual(ci.same(a, b), desk._same_label(a, b), (a, b))
 
     def test_milder_severity_wins(self):
         self.assertEqual(ci.milder('实质性', '轻微'), '轻微')
@@ -382,3 +395,15 @@ class QualityGate(unittest.TestCase):
         n, bad = ci.quality(dict(claims=claims, forms={}), 'w')
         self.assertEqual((n, bad), (12, 6))       # big 占 5 + p2 占 1 + ok 占 6；6/12 未超过一半
         self.assertIsNone(ci.quality_gate(dict(claims=claims, forms={}), 'w', 'new'))
+
+    def test_unsolved_statement_cap_blocks_spam_not_normal_flow(self):
+        forms = {f'A{i}': dict(id=f'A{i}', paper=f'p{i}', user='w', package=True) for i in range(10)}
+        claims = {f'A{i}.claim_1': dict(id=f'A{i}.claim_1', form=f'A{i}', paper=f'p{i}', user='w', status='frozen', reviews=[])
+                  for i in range(10)}
+        lean = dict(forms=forms, claims=claims)
+        msg = ci.quality_gate(lean, 'w', 'new')
+        self.assertIsNotNone(msg)
+        self.assertIn('solve ', msg)
+        # 其中一篇交了证明后降到 9 篇（< 10），立刻放行
+        lean['claims']['A0.claim_1']['status'] = 'proved'
+        self.assertIsNone(ci.quality_gate(lean, 'w', 'new'))

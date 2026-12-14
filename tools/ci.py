@@ -28,7 +28,7 @@ LEASE_HOURS = 24
 MAX_CLAIMS = 50
 # 质量闸门：最近 QUALITY_WINDOW 条被审计台 AI 审过的命题里，判 problem 的超过一半（且至少审过 QUALITY_MIN 条），
 # 同时只能有 LOW_QUALITY_CAP 篇「还没有命题过审」的论文（领取中的也算），先改好重交再领新的
-QUALITY_WINDOW, QUALITY_MIN, LOW_QUALITY_CAP, QUALITY_PER_PAPER = 30, 10, 5, 5
+QUALITY_WINDOW, QUALITY_MIN, LOW_QUALITY_CAP, QUALITY_PER_PAPER, MAX_UNSOLVED_PAPERS = 30, 10, 5, 5, 10
 MAX_AUDITORS = 3
 CROSS_CHECK_OPEN = False   # Python 审计 2026-12-10 停收，交叉复核也做不了了
 POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
@@ -143,7 +143,10 @@ def coverage(f):
     if not res:
         return 0.0, []
     missing = [m for m in cov.get('missing') or [] if is_core_result(m) and any(same(m, r) for r in res)]
-    return max(0.0, (len(res) - len(missing)) / len(res)), missing
+    # 清点按 results 计数。同一结论缺多个子项时只扣一次，明细仍逐项返回。
+    unique = set(res)
+    gaps = sum(any(same(r, m) for m in missing) for r in unique)
+    return (len(unique) - gaps) / len(unique), missing
 
 
 def owner_cover(lean, pid):
@@ -202,20 +205,91 @@ def norm(label):
     return re.sub(r'\s+', ' ', str(label or '')).strip().lower()
 
 
+ROMAN = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100, 'd': 500, 'm': 1000}
+
+
+def _sub_item(tok):
+    """子项编号归一：数字 ('n', 3)；罗马数字 ('r', 3)；单个字母 ('a', 3)。单字母 i、v、x 按罗马数字算。"""
+    tok = tok.strip()
+    if tok.isdigit():
+        return ('n', int(tok))
+    if re.fullmatch(r'[ivxlcdm]+', tok) and (len(tok) > 1 or tok in 'ivx'):
+        vals = [ROMAN[ch] for ch in tok]
+        return ('r', sum(-v if i + 1 < len(vals) and v < vals[i + 1] else v for i, v in enumerate(vals)))
+    if re.fullmatch(r'[a-z]', tok):
+        return ('a', ord(tok) - 96)
+    return None
+
+
+def _sub_range(a, b):
+    if not a or not b or a[0] != b[0] or not 0 < b[1] - a[1] <= 50:
+        return {x for x in (a, b) if x}
+    return {(a[0], v) for v in range(a[1], b[1] + 1)}
+
+
+def _subitems(rest):
+    """编号后面紧跟的全部子项：(i)、(i),(ii)、(i)-(iii)、(i, ii)、(i-iii) 都收进来。返回 (子项集合或 None, 用掉的字符数)。"""
+    items, pos, dash = set(), 0, False
+    while True:
+        m = re.match(r'\s*[(（]\s*([0-9a-z]+(?:\s*(?:,|，|-|–|—|and|or|to)\s*[0-9a-z]+)*)\s*[)）]', rest[pos:])
+        if not m:
+            break
+        toks = re.split(r'\s*(,|，|-|–|—|and|or|to)\s*', m[1])
+        vals, seps = [_sub_item(t) for t in toks[::2]], toks[1::2]
+        if None in vals:
+            break
+        first = vals[0]
+        if dash and items and last:
+            items |= _sub_range(last, first)
+        items.add(first)
+        for sep, prev, nxt in zip(seps, vals, vals[1:]):
+            items |= _sub_range(prev, nxt) if sep in '-–—to' else {nxt}
+        last, pos = vals[-1], pos + m.end()
+        sep = re.match(r'\s*(,|，|&|-|–|—|and|or|to)\s*(?=[(（])', rest[pos:])
+        if not sep:
+            break
+        dash = sep[1] in '-–—to'
+        pos += sep.end()
+    return (frozenset(items) or None), pos
+
+
+def _sub_match(p, q):
+    """双方都指明子项时须有交集；子项写法风格不同（数字对字母）时只按编号比。"""
+    if not p or not q:
+        return True
+    if not {s for s, _ in p} & {s for s, _ in q}:
+        return True
+    return bool(p & q)
+
+
 def atoms(label):
     """标签里的「Theorem 5.2」「Lemma 4」这类编号，用来匹配两个人写法不同的同一条结论。"""
-    out, kind = set(), None
-    for tok in re.findall(r'[A-Za-z]+|\d+(?:\.\d+)*', str(label or '')):
-        if tok[0].isalpha():
-            t = tok.lower()
-            kind = KINDS.get(t, KINDS.get(t.rstrip('s'))) or (None if t not in ('and', 'or') else kind)
+    label = str(label or '').lower()
+    out, kind, end = set(), None, None
+    for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
+        tok = match.group()
+        if end is not None and match.start() < end:   # 已被子项 (a)、(ii) 用掉
+            continue
+        if tok.isalpha():
+            if tok not in ('and', 'or'):
+                kind, end = KINDS.get(tok) or KINDS.get(tok.rstrip('s')), None
         elif kind:
-            out.add(f'{kind} {tok}')
+            # 已取到编号后只接收并列编号，不能把 Theorem 2(1) 的子项 1 当成 Theorem 1。
+            if end is not None and not re.fullmatch(r'\s*(?:[,，&/–—-]|,?\s*(?:and|or))\s*', label[end:match.start()]):
+                kind = None
+                continue
+            part, used = _subitems(label[match.end():])
+            out.add(((kind, tok), part))
+            end = match.end() + used
     return out
 
 
 def same(a, b):
-    return norm(a) == norm(b) or bool(atoms(a) & atoms(b))
+    if norm(a) == norm(b):
+        return True
+    # 整条与子项可以对应，双方都指明子项时须一致。
+    left, right = atoms(a), atoms(b)
+    return any(x == y and _sub_match(p, q) for x, p in left for y, q in right)
 
 
 def milder(a, b):
@@ -665,8 +739,36 @@ def unresolved_papers(lean, user, leases=None):
     return (have - alive) | (leased - alive)
 
 
+def unsolved_statement_papers(lean, user):
+    """user 已过审（有 frozen 命题）但整篇还没交过任何 prove/refute、且存在未标 open/stuck 命题的新论文（package=True）。
+    只统计新流程提交的 package 形式化，不追溯历史旧数据；防脚本只批量交 0 证明空壳刷审稿算力，
+    正常两步法（先审陈述再 solve）同时只跑几篇，不会碰到上限。"""
+    u, forms, frozen_unmarked, solved = user.lower(), lean.get('forms') or {}, {}, set()
+    for k, c in (lean.get('claims') or {}).items():
+        if (c.get('user') or '').lower() != u:
+            continue
+        fid = c.get('form') or k.split('.')[0]
+        if not (forms.get(fid) or {}).get('package'):
+            continue
+        p = c.get('paper')
+        if c.get('status') in ('proved', 'refuted') or c.get('result'):
+            solved.add(p)
+        elif c.get('status') == 'frozen' and not str(c.get('open') or '').strip():
+            frozen_unmarked.setdefault(p, fid)
+    return {p: fid for p, fid in frozen_unmarked.items() if p not in solved}
+
+
 def quality_gate(lean, user, pid, leases=None):
-    """质量闸门：最近判 problem 过半时，「还没有命题过审」的论文到 LOW_QUALITY_CAP 篇就不能再领新的（改自己的不受限）。返回拒绝原因或 None。"""
+    """质量闸门 + 未求解陈述上限：
+    1) 最近判 problem 过半时，「还没有命题过审」的论文到 LOW_QUALITY_CAP 篇就不能再领新的；
+    2) 已冻结但一条证明/反例都没交（且未标 open）的论文达到 MAX_UNSOLVED_PAPERS 篇时，先用 solve 补证明/反例再领新论文。
+    改自己已有的论文不受限。返回拒绝原因或 None。"""
+    unsolved = {p: fid for p, fid in unsolved_statement_papers(lean, user).items() if p != pid}
+    if len(unsolved) >= MAX_UNSOLVED_PAPERS:
+        sample_p, sample_f = sorted(unsolved.items())[0]
+        return (f'你名下已有 {len(unsolved)} 篇已冻结、但还没有交过任何证明或反例的论文（上限 {MAX_UNSOLVED_PAPERS} 篇）：'
+                f'{", ".join(sorted(unsolved)[:10])}。请先对其中几篇运行 '
+                f'python3 desk.py solve {sample_f} proofs.lean --wait --json（或用 stuck 标明证不出），再开新论文。')
     n, bad = quality(lean, user)
     if n < QUALITY_MIN or bad * 2 <= n:
         return None

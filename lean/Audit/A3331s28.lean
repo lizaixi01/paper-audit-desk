@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3331s28
 
 noncomputable def hankelIntegrand (lam : ℝ) (s z : ℂ) : ℂ :=
