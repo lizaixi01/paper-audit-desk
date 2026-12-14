@@ -1555,7 +1555,7 @@ def stages(s):
 def overview(s, old):
     """首页读数（data/overview.json）：首页不加载 1.6MB 的 lean.json，这里先算好。口径和 web/src/lib/stats.ts 一致：
     audited 是至少一条人写的命题审核通过（冻结、证明成立、证伪）的论文；confirmed 是能进展示厅的（ci.published）论文；
-    found 是找到问题的论文（Lean 证伪且第二版等价、没人异议、定性是实质性，和积分里的「找到问题」同一口径），
+    found 是找到问题的论文（Lean 证伪且第二版等价、没人异议、定性是实质性，含还在等自动关卡的；积分不同：等关卡期间只记基础分，见 substantive_settled），
     stage 取这篇走得最远的一条：published 已公示（过了自动关卡就公示，没有公示期）> pending 等自动关卡；misprints 是只有笔误或轻微问题的篇数。
     审计台 AI 的第二版不算命题。open_tasks 由 ci.sync_counts 维护，原样保留。内容没变就不改 updated，免得每次同步都多一次提交。"""
     human = [c for c in s['claims'].values() if c.get('status') != 'second']
@@ -1627,7 +1627,7 @@ def audited_papers(s):
 def substantive_settled(c):
     """计分用：这条 Lean 确认的问题已经定性为实质性——维护者亲自定的或亲自核对过（/checked），或自动关卡判实质性且通过。
     还没定性（没有 judge）、关卡没过、或定为笔误 / 轻微的，都只算基础档，免得先给高分再扣回。"""
-    if c.get('severity', '实质性') != '实质性':
+    if c.get('severity', '实质性') != '实质性' or needs_rejudge(c):   # 两档时代的实质性要按三档重判，判完再补
         return False
     return (c.get('severity_by') == 'maintainer' or bool(c.get('checked'))
             or bool((c.get('judge') or {}).get('passed')))

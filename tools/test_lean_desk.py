@@ -420,8 +420,10 @@ class ProblemPointsOnlyRise(unittest.TestCase):
         for name, claim in steps:
             with self.subTest(name):
                 self.assertEqual(self.points(**claim), [('problem_misprint', 50)])
-        sub = dict(severity='实质性', judge=dict(severity='实质性', passed=True))
+        sub = dict(severity='实质性', judge=dict(severity='实质性', passed=True, scale=3))
         self.assertEqual(self.points(**sub), [('problem', 300)])
+        # 两档时代判的实质性还要按三档重判：判完之前不补到 30，免得重判成笔误又扣回
+        self.assertEqual(self.points(severity='实质性', judge=dict(severity='实质性', passed=True)), [('problem_misprint', 50)])
         self.assertEqual(self.points(checked=dict(user='m')), [('problem', 300)])           # 维护者 /checked 过
         self.assertEqual(self.points(severity='实质性', severity_by='maintainer'), [('problem', 300)])
         self.assertEqual(self.points(severity='笔误', severity_by='maintainer', checked=dict(user='m')), [('problem_misprint', 50)])
