@@ -458,7 +458,12 @@ def norm_id(pid):
 
 
 def paper_id(text):
-    m = re.search(rf'\b({ARXIV_ID})\b', text)
+    """从 issue 标题取 arXiv 编号，允许版本号和 PDF 链接后缀。"""
+    # 标题通常只有裸编号，但网页表单和手工 issue 也会粘贴
+    # ``.../abs/2501.01234v2``、``...pdf?download=1``。\b 会把编号
+    # 后面的 v2 视为同一个单词的一部分，导致这些写法完全匹配不到。
+    m = re.search(rf'(?<![\w.])({ARXIV_ID})(?:v\d+)?(?:\.pdf)?(?:[?#][^\s]*)?(?!\w)', text,
+                  flags=re.I)
     return norm_id(m.group(1)) if m else None
 
 
