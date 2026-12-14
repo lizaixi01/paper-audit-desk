@@ -495,9 +495,8 @@ def todo(argv, user=None):
     print('\n其余时候：python3 desk.py tasks 领一篇新论文。')
 
 
-def mine(user):
-    """我的领取、形式化和命题：现在什么状态、下一步做什么。--json 给 Agent。"""
-    lean, leases = get('lean.json'), get('claims.json')
+def mine_rows(lean, leases, user):
+    """mine 的判定（纯函数）：返回 (todo, waiting, done) 三组行。网页进度（lean_desk.user_progress）也用这一份。"""
     claims, forms = lean.get('claims', {}), lean.get('forms', {})
     u = user.lower()
     todo_items, waiting, done = [], [], []
@@ -601,6 +600,13 @@ def mine(user):
             done.append(row)
     for r in todo_items + waiting + done:
         r['meaning'] = CLAIM_STATUS.get(r['status'], '')
+    return todo_items, waiting, done
+
+
+def mine(user):
+    """我的领取、形式化和命题：现在什么状态、下一步做什么。--json 给 Agent。"""
+    u = user.lower()
+    todo_items, waiting, done = mine_rows(get('lean.json'), get('claims.json'), user)
     # 和 ci.board 一致：AI4math 导入的早期贡献单列，不计入榜单总分。
     points = early_points = 0
     for credit in get('lean_credits.json'):

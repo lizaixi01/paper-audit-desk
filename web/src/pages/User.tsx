@@ -27,6 +27,7 @@ import ErrorBar from '../components/ErrorBar'
 import Heatmap, { type HeatmapHandle } from '../components/Heatmap'
 import PioneerBadge, { pioneerNo } from '../components/PioneerBadge'
 import MathText from '../components/MathText'
+import MyProgress from '../components/MyProgress'
 import { REPO } from '../lib/site'
 import type { LeaderboardEntry } from '../lib/types'
 import '../styles/people-chapters.css'
@@ -55,7 +56,7 @@ const stamp = (iso: string): number => {
  */
 export default function User() {
   const { data, loading, error, retry } = useData(
-    ['activity', 'leaderboard', 'tasks', 'claims', 'directions', 'badges', 'lean_credits'],
+    ['activity', 'leaderboard', 'tasks', 'claims', 'directions', 'badges', 'lean_credits', 'progress'],
     ['activity'],
   )
   const [params, setParams] = useSearchParams()
@@ -195,7 +196,7 @@ export default function User() {
 
       <PageHero
         title="用户"
-        lede="查看得分和在审论文。得分按北京时间计日。"
+        lede="查看每篇论文的进度、得分和在领的论文。得分按北京时间计日。"
         actions={<Link to="/community" className="link-quiet">查看贡献榜</Link>}
       />
 
@@ -271,6 +272,14 @@ export default function User() {
                   </details>
                 ) : <p className="mt-4 text-sm leading-6 text-dim">还没有 Lean 得分：形式化要审核冻结之后才算分。</p>}
               </section>
+            )}
+
+            {current && (
+              <Section id="progress" title={isMe ? '我的进度' : '进度'}
+                hint={<span>每条结论走到了哪一步；数据随机器人同步更新</span>}>
+                {loading && !data.progress ? <Skeleton rows={3} height={56} />
+                  : <MyProgress key={current.user} data={data.progress} user={current.user} isMe={isMe} />}
+              </Section>
             )}
 
             {current && heat && (
