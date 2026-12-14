@@ -26,6 +26,11 @@ OPENALEX = json.dumps({'results': [
 
 
 class VenueTest(unittest.TestCase):
+    def test_arxiv_id_accepts_versioned_links_with_suffixes(self):
+        self.assertEqual(venue.arxiv_id('https://arxiv.org/abs/2501.01234v2?download=1'), '2501.01234')
+        self.assertEqual(venue.arxiv_id('https://ARXIV.ORG/pdf/math/0207208v3.PDF#page=2'), 'math/0207208')
+        self.assertEqual(venue.arxiv_id('https://doi.org/10.48550/arXiv.2501.01234v2'), '2501.01234')
+
     def test_parse_arxiv(self):
         got = venue.parse_arxiv(ARXIV)
         self.assertEqual(got['1312.6260'], {'venue': 'Information and Computation 255(1) (2017):126-146', 'doi': '10.1016/j.ic.2017.06.001', 'accepted': False, 'short': None, 'year': 2017})
