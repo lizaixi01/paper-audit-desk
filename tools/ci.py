@@ -205,12 +205,71 @@ def norm(label):
     return re.sub(r'\s+', ' ', str(label or '')).strip().lower()
 
 
+ROMAN = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100, 'd': 500, 'm': 1000}
+
+
+def _sub_item(tok):
+    """子项编号归一：数字 ('n', 3)；罗马数字 ('r', 3)；单个字母 ('a', 3)。单字母 i、v、x 按罗马数字算。"""
+    tok = tok.strip()
+    if tok.isdigit():
+        return ('n', int(tok))
+    if re.fullmatch(r'[ivxlcdm]+', tok) and (len(tok) > 1 or tok in 'ivx'):
+        vals = [ROMAN[ch] for ch in tok]
+        return ('r', sum(-v if i + 1 < len(vals) and v < vals[i + 1] else v for i, v in enumerate(vals)))
+    if re.fullmatch(r'[a-z]', tok):
+        return ('a', ord(tok) - 96)
+    return None
+
+
+def _sub_range(a, b):
+    if not a or not b or a[0] != b[0] or not 0 < b[1] - a[1] <= 50:
+        return {x for x in (a, b) if x}
+    return {(a[0], v) for v in range(a[1], b[1] + 1)}
+
+
+def _subitems(rest):
+    """编号后面紧跟的全部子项：(i)、(i),(ii)、(i)-(iii)、(i, ii)、(i-iii) 都收进来。返回 (子项集合或 None, 用掉的字符数)。"""
+    items, pos, dash = set(), 0, False
+    while True:
+        m = re.match(r'\s*[(（]\s*([0-9a-z]+(?:\s*(?:,|，|-|–|—|and|or|to)\s*[0-9a-z]+)*)\s*[)）]', rest[pos:])
+        if not m:
+            break
+        toks = re.split(r'\s*(,|，|-|–|—|and|or|to)\s*', m[1])
+        vals, seps = [_sub_item(t) for t in toks[::2]], toks[1::2]
+        if None in vals:
+            break
+        first = vals[0]
+        if dash and items and last:
+            items |= _sub_range(last, first)
+        items.add(first)
+        for sep, prev, nxt in zip(seps, vals, vals[1:]):
+            items |= _sub_range(prev, nxt) if sep in '-–—to' else {nxt}
+        last, pos = vals[-1], pos + m.end()
+        sep = re.match(r'\s*(,|，|&|-|–|—|and|or|to)\s*(?=[(（])', rest[pos:])
+        if not sep:
+            break
+        dash = sep[1] in '-–—to'
+        pos += sep.end()
+    return (frozenset(items) or None), pos
+
+
+def _sub_match(p, q):
+    """双方都指明子项时须有交集；子项写法风格不同（数字对字母）时只按编号比。"""
+    if not p or not q:
+        return True
+    if not {s for s, _ in p} & {s for s, _ in q}:
+        return True
+    return bool(p & q)
+
+
 def atoms(label):
     """标签里的「Theorem 5.2」「Lemma 4」这类编号，用来匹配两个人写法不同的同一条结论。"""
     label = str(label or '').lower()
     out, kind, end = set(), None, None
     for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
         tok = match.group()
+        if end is not None and match.start() < end:   # 已被子项 (a)、(ii) 用掉
+            continue
         if tok.isalpha():
             if tok not in ('and', 'or'):
                 kind, end = KINDS.get(tok) or KINDS.get(tok.rstrip('s')), None
@@ -219,9 +278,9 @@ def atoms(label):
             if end is not None and not re.fullmatch(r'\s*(?:[,，&/–—-]|,?\s*(?:and|or))\s*', label[end:match.start()]):
                 kind = None
                 continue
-            part = re.match(r'\s*[(（]\s*(\d+|[a-z]|[ivxlcdm]+)\s*[)）]', label[match.end():])
-            out.add(((kind, tok), part[1] if part else None))
-            end = match.end()
+            part, used = _subitems(label[match.end():])
+            out.add(((kind, tok), part))
+            end = match.end() + used
     return out
 
 
@@ -230,7 +289,7 @@ def same(a, b):
         return True
     # 整条与子项可以对应，双方都指明子项时须一致。
     left, right = atoms(a), atoms(b)
-    return any(x == y and (not p or not q or p == q) for x, p in left for y, q in right)
+    return any(x == y and _sub_match(p, q) for x, p in left for y, q in right)
 
 
 def milder(a, b):
