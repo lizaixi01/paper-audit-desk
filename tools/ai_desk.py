@@ -76,7 +76,7 @@ PROVIDER_CONCURRENCY = dict(
     meta=4,
     step=4,
 )
-# 只有 HTTP 402 或明确的余额不足/欠费文案才整轮熔断；429 一律先按状态码走冷却，哪怕文案带 quota 字样也不熔断
+# 只有 HTTP 402 或明确的余额不足/欠费文案才整轮熔断；429 先按状态码走冷却，哪怕文案带 quota 字样也不熔断（花费上限除外，见 SPEND_CAP_BODY）
 BILLING_BODY = re.compile(
     r'insufficient.{0,20}(balance|funds|credit)|arrearage|account.{0,20}(overdue|suspended|debt)|'
     r'budget.{0,20}(exhausted|exceeded)|余额不足|欠费',
@@ -249,7 +249,7 @@ def call(provider, prompt, effort='high'):
                 continue
             snippet = ' '.join(body.split())[:300]
             err = RuntimeError(f'HTTP {e.code} {provider}: {snippet}')
-            # 先按状态码判断：429 一律只冷却不熔断（即使限流文案里带 quota / exhausted 字样）
+            # 先按状态码判断：429 只冷却不熔断（即使限流文案里带 quota / exhausted 字样）；花费上限 / 预算用完除外，整轮熔断
             if e.code == 429 and SPEND_CAP_BODY.search(body):
                 with CALLS_LOCK:
                     DEAD.add(provider)
@@ -2552,6 +2552,7 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         if isinstance(u_used, (int, float)) and isinstance(u_total, (int, float)) and u_used >= u_total:
             with CALLS_LOCK:
                 DEAD.add('step')
+                AUTH_ERRORS['step'] = f'额度用完（账单 {u_used}/{u_total}）'
     s = copy.deepcopy(lean_desk.state())
     results, timings = [], []
     budget_hit = [False]
