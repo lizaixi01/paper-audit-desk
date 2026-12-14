@@ -423,6 +423,27 @@ class Mine(unittest.TestCase):
 
 
 class Coverage(unittest.TestCase):
+    def test_numbered_labels_match_server_for_coverage_and_relay(self):
+        import ci
+        owner = dict(paper='p', user='me', issue=1,
+                     coverage=dict(results=['Proposition 2.2', 'Lemma 2.4', 'Theorem 3'],
+                                   missing=['Prop. 2.2(3)', 'Lemma 2.4 (ii)']))
+        lean = dict(forms={'A1': owner})
+        self.assertEqual(desk.coverage(owner), ci.coverage(owner))
+        self.assertEqual(desk.open_missing(lean, 'p'), ['Proposition 2.2', 'Lemma 2.4'])
+        lean['forms']['A2'] = dict(paper='p', user='other', issue=2, coverage=dict(results=['Lem. 2.4']))
+        self.assertEqual(desk.open_missing(lean, 'p'), ci.open_missing(lean, 'p'))
+        self.assertEqual(desk.open_missing(lean, 'p'), ['Proposition 2.2'])
+
+    def test_label_aliases_keep_the_kind_and_number(self):
+        import ci
+        self.assertEqual(desk.KINDS, ci.KINDS)
+        for a, b in [('Thm. 2.3', 'Theorem 2.3(4)'), ('Cor. 3', 'Corollary 3'),
+                     ('Lemmas 3 and 4', 'Lem. 4'), ('Lemma 2', 'Theorem 2'),
+                     ('Theorem 2.3', 'Theorem 2.30'), ('  Main   Result ', 'main result')]:
+            with self.subTest(a=a, b=b):
+                self.assertEqual(desk._same_label(a, b), ci.same(a, b))
+
     def test_mine_and_todo_open_gaps_immediately_and_ignore_non_core(self):
         cov = lambda at: dict(results=['Theorem 1', 'Lemma 2', 'Lemma 3', 'Example 4'],
                               missing=['Lemma 3', 'Example 4'], at=at)

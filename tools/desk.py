@@ -109,11 +109,15 @@ def owner(lean, pid):
 
 
 COVER_DAYS = 0        # 和 tools/ci.py 一致：未覆盖的四类主结论在清点后立即开放给其他人接力
-CORE_TOKENS = {'theorem', 'thm', 'lemma', 'lem', 'proposition', 'prop', 'corollary', 'cor'}
-NON_CORE_TOKENS = {
-    'example', 'ex', 'definition', 'def', 'conjecture', 'remark', 'table', 'figure', 'algorithm',
-    'construction', 'claim', 'observation', 'equation', 'eq', 'eqs', 'fact', 'property', 'reduction',
-    'section', 'appendix', 'sublemma', 'scholium', 'notation', 'assumption', 'hypothesis',
+# 单文件运行，结论类别和简称与 ci.KINDS 保持一致。
+KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
+         'prop': 'proposition', 'corollary': 'corollary', 'cor': 'corollary', 'example': 'example', 'ex': 'example',
+         'definition': 'definition', 'def': 'definition', 'conjecture': 'conjecture', 'remark': 'remark',
+         'table': 'table', 'figure': 'figure', 'algorithm': 'algorithm', 'construction': 'construction',
+         'claim': 'claim', 'observation': 'observation', 'equation': 'equation', 'eq': 'equation', 'eqs': 'equation'}
+CORE_TOKENS = {k for k, v in KINDS.items() if v in ('theorem', 'lemma', 'proposition', 'corollary')}
+NON_CORE_TOKENS = (set(KINDS) - CORE_TOKENS) | {
+    'fact', 'property', 'reduction', 'section', 'appendix', 'sublemma', 'scholium', 'notation', 'assumption', 'hypothesis',
 }
 
 
@@ -131,10 +135,22 @@ def core_results(labels):
     return [r for r in (labels or []) if is_core_result(r)]
 
 
+def _label_atoms(label):
+    """和 ci.atoms 一样按类别和编号匹配，例如 Lem. 2.4 与 Lemma 2.4 (ii)。"""
+    out, kind = set(), None
+    for tok in re.findall(r'[A-Za-z]+|\d+(?:\.\d+)*', label):
+        if tok[0].isalpha():
+            if tok not in ('and', 'or'):
+                kind = KINDS.get(tok) or KINDS.get(tok.rstrip('s'))
+        elif kind:
+            out.add((kind, tok))
+    return out
+
+
 def _same_label(a, b):
     ka = re.sub(r'\s+', ' ', str(a or '')).strip().lower()
     kb = re.sub(r'\s+', ' ', str(b or '')).strip().lower()
-    return bool(ka) and ka == kb
+    return bool(ka) and (ka == kb or bool(_label_atoms(ka) & _label_atoms(kb)))
 
 
 def coverage(f):
