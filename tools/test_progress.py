@@ -58,6 +58,14 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual((first['todo'], first['wait'], first['done']), (2, 1, 0))
         self.assertEqual(first['stages'], [0, 2, 1, 0, 0])
 
+    def test_superseded_disputes_are_left_out(self):
+        s = dict(forms={'A1': dict(id='A1', paper='p', user='bob', issue=1), 'A2': dict(id='A2', paper='p', user='bob', issue=2)},
+                 claims={'A1.claim_1': claim('A1.claim_1', 'p', 'A1', 'bob', 'disputed'),
+                         'A2.claim_1': claim('A2.claim_1', 'p', 'A2', 'bob', 'pending')})
+        me = lean_desk.user_progress(s, {}, {}, [])['users']['bob']
+        self.assertEqual([r['id'] for p in me['papers'] for r in p['rows']], ['A2.claim_1'])
+        self.assertEqual((me['todo'], me['wait'], me['done']), (0, 1, 0))
+
     def test_every_kind_is_explained(self):
         for k, (stage, tone, say) in lean_desk.PROGRESS_KINDS.items():
             self.assertIn(tone, ('todo', 'wait', 'good', 'problem', 'neutral'), k)

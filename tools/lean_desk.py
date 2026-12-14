@@ -1659,7 +1659,7 @@ PROGRESS_KINDS = {
     'confirmed': (4, 'neutral', '找到反例，但没进公示（新版论文已改正，或没过自动检查）'),
     'done': (4, 'neutral', '已结束'),
 }
-PROGRESS_SKIP = ('retired', 'second')   # 作废的（被新版本替换）和审计台 AI 的第二版不算进个人进度
+PROGRESS_SKIP = ('retired', 'second', 'superseded')   # 作废的、被自己新版取代的旧版打回、审计台 AI 的第二版不算进个人进度
 
 
 def progress_kind(row, bucket):

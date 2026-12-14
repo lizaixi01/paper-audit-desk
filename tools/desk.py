@@ -539,6 +539,11 @@ def mine_rows(lean, leases, user):
                 row.update(status='appealing', issue=c['appeal'].get('issue'), next='python3 desk.py mine --json')
                 waiting.append(row)
                 continue
+            if c.get('form') in forms and form is not latest.get(c['paper']):
+                # 这篇论文后来又交过新版：旧版的打回已经由新版处理，不再算待办（新版缺主结论时另有 incomplete 提示）
+                row.update(status='superseded', message=f'已由你后来交的新版取代，不用再改；新版状态见本清单里 {c["paper"]} 的其他条目')
+                done.append(row)
+                continue
             row['next'] = f'python3 desk.py prompt {c["paper"]} --json'
             row['message'] = ('照 why 改好后重新 formalise。' +
                               ('' if c.get('appeal') else f'确信判错了可运行 python3 desk.py appeal {c["id"]} --wait --json'))
@@ -703,6 +708,7 @@ CLAIM_STATUS = {
     # 下面这些只出现在 mine 里
     'claimed': '论文领到了，等你交形式化',
     'incomplete': '形式化还缺几条结论没写',
+    'superseded': '旧版里审核没通过的命题，你后来重交了这篇论文，已由新版取代，不用再改',
     'appealing': '复审申请已受理，等审计台 AI 回复',
     'stuck': '你记过证不出，等审计台 AI 找反例',
     'misformal_suspected': '两家模型都认为原来的 Lean 写法和原文不符，照 why 改好后重新 formalise；有异议可用 misformal 说明',

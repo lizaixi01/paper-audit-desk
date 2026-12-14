@@ -672,6 +672,20 @@ class Mine(unittest.TestCase):
         # 过了自动关卡就是已公示，publish_at 在未来也不再等公示期
         self.assertIn(('A1.claim_3', 'published'), [(x.get('claim'), x['status']) for x in r['done']])
 
+    def test_disputed_in_resubmitted_form_is_superseded(self):
+        forms = {'A1': dict(id='A1', paper='p', user='Me', issue=1), 'A2': dict(id='A2', paper='p', user='Me', issue=2)}
+        claims = {'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='p', user='me', status='disputed',
+                                     reviews=[dict(verdict='problem', note='旧版漏了前提')]),
+                  'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='p', user='me', status='disputed',
+                                     appeal=dict(status='open', issue=7)),
+                  'A2.claim_1': dict(id='A2.claim_1', form='A2', paper='p', user='me', status='disputed',
+                                     reviews=[dict(verdict='problem', note='新版还是漏了')])}
+        todo, waiting, done = desk.mine_rows(dict(forms=forms, claims=claims), {}, 'me')
+        self.assertEqual([x['claim'] for x in todo], ['A2.claim_1'])            # 只有最新一版的打回要处理
+        self.assertEqual([(x['claim'], x['status']) for x in done], [('A1.claim_1', 'superseded')])
+        self.assertEqual([(x['claim'], x['status']) for x in waiting], [('A1.claim_2', 'appealing')])   # 复审中的照旧等结果
+        self.assertTrue(done[0]['meaning'])
+
     def test_package_proofs_wait_for_independent_equivalence(self):
         forms = {f'A{i}': dict(id=f'A{i}', paper=paper, user='Me', issue=i, package=i > 1)
                  for i, paper in enumerate(['legacy', 'p', 'p', 'q'], 1)}
