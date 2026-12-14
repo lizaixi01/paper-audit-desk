@@ -47,6 +47,8 @@ class VenueTest(unittest.TestCase):
         self.assertEqual(venue.clean_doi('10.1103/A, 10.1103/B'), '10.1103/A')
         self.assertIsNone(venue.clean_doi('10.1002/essoar.123'))
         self.assertIsNone(venue.clean_doi('10.31219/osf.io/x'))
+        self.assertIsNone(venue.clean_doi('10.1101/2020.01.01.123456'))  # bioRxiv
+        self.assertEqual(venue.clean_doi('10.1101/gr.123.111'), '10.1101/gr.123.111')  # Genome Research 是期刊
         self.assertEqual(venue.clean_doi('10.1002/(SICI)1097-0118(199601)21:1<1::AID-JGT1>3.0.CO;2-#'),
                          '10.1002/(SICI)1097-0118(199601)21:1<1::AID-JGT1>3.0.CO;2-#')
 
@@ -85,6 +87,7 @@ class VenueTest(unittest.TestCase):
         self.assertTrue(venue.due(dict(p, preprint=True, venue_checked='2026-11-01'), today, False))
         self.assertFalse(venue.due(dict(p, preprint=True, venue_checked='2026-12-01'), today, False))
         self.assertFalse(venue.due(dict(p, preprint=False, venue_checked='2025-01-01'), today, False))
+        self.assertTrue(venue.due(dict(p, preprint=False, venue='DOI 10.1/x', venue_checked='2026-12-14'), today, False))  # 旧格式重查
         self.assertTrue(venue.due(dict(p, preprint=False, venue_checked='2026-12-01'), today, True))
 
     def test_apply_sets_and_clears_venue(self):

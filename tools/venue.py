@@ -31,8 +31,8 @@ NOT_PUBLISHED = re.compile(r'submit|under review|in review|preparation|in progre
 ACCEPTED = re.compile(r'to appear|accepted|forthcoming|in press', re.I)
 # 预印本库、数据仓储的 DOI：arXiv、Research Square、Zenodo、SSRN、bioRxiv/medRxiv、TechRxiv、Preprints.org、
 # OSF 系（PsyArXiv、SocArXiv、EarthArXiv、engrXiv）、ChemRxiv、Authorea、ResearchGate、figshare、Qeios、Jxiv、ESSOAr（Wiley 前缀下）
-PREPRINT_DOI = re.compile(r'^10\.(48550|21203|5281|2139|1101|36227|20944|31219|31234|31235|31223|31224|26434|22541|13140|6084|32388|51094)/'
-                          r'|^10\.1002/essoar\.', re.I)
+PREPRINT_DOI = re.compile(r'^10\.(48550|21203|5281|2139|36227|20944|31219|31234|31235|31223|31224|26434|22541|13140|6084|32388|51094)/'
+                          r'|^10\.1101/\d|^10\.1002/essoar\.', re.I)  # 10.1101 下只有 bioRxiv/medRxiv 是预印本（斜杠后是日期）
 ARXIV_ID = re.compile(r'^(\d{4}\.\d{4,5}|[a-z][a-z.-]*(\.[A-Z]{2})?/\d{7})$')
 ATOM = '{http://www.w3.org/2005/Atom}'
 ARXIV_NS = '{http://arxiv.org/schemas/atom}'
@@ -194,6 +194,8 @@ def due(row, today, everything):
     if row.get('venue_tried') == today.isoformat():
         return False
     if everything or not row.get('venue_checked'):
+        return True
+    if str(row.get('venue') or '').startswith('DOI '):  # 第一版把只有 DOI 的存成「DOI xxx」当发表处，重查一遍换成 doi 字段
         return True
     return row.get('preprint') is True and row['venue_checked'] <= (today - timedelta(days=RECHECK_DAYS)).isoformat()
 
