@@ -194,13 +194,18 @@ export default function User() {
     <div data-user-page>
       {error && <div className="wrap pt-6"><ErrorBar onRetry={retry} /></div>}
 
-      <PageHero
-        title="用户"
-        lede="查看每篇论文的进度、得分和在领的论文。得分按北京时间计日。"
-        actions={<Link to="/community" className="link-quiet">查看贡献榜</Link>}
-      />
+      {/* 选中了人（或正在加载已选的人）就不要大页头，个人卡片直接顶到最上面；h1 留给读屏。 */}
+      {current || (loading && (params.get('u') || me)) ? (
+        <h1 className="sr-only">用户{name ? ' · @' + name : ''}</h1>
+      ) : (
+        <PageHero
+          title="用户"
+          lede="查看每篇论文的进度、得分和在领的论文。得分按北京时间计日。"
+          actions={<Link to="/community" className="link-quiet">查看贡献榜</Link>}
+        />
+      )}
 
-      <div className="wrap">
+      <div className={current ? 'wrap pt-4 md:pt-8' : 'wrap'}>
         {loading && !data.activity ? (
           <div className="pt-10 md:pt-16"><Skeleton rows={3} height={76} /></div>
         ) : (
