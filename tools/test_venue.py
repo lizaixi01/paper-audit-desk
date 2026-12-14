@@ -86,6 +86,12 @@ class VenueTest(unittest.TestCase):
         self.assertIsNone(venue.name_year('Journal of Number Theory'))  # 不猜年份
         self.assertIsNone(venue.short_name('Journal of Number Theory (2)'))
         self.assertEqual(venue.short_name('Neural Information Processing Systems', ['NeurIPS', 'Neural Inf Process Syst', 'NIPS']), 'NeurIPS')
+        self.assertIsNone(venue.short_name('Algorithmica', ['ALGORITHMICA']))
+        self.assertIsNone(venue.short_name('Some Proceedings (IEEE)'))
+        self.assertEqual(venue.name_year('Adv. Math. 300 (2016) 1-30; Erratum (2018)'), 2016)
+        # 别名只配给它自己那个发表处
+        self.assertIsNone(venue.parse_s2({'venue': '', 'journal': {'name': 'SIAM J. Comput.'},
+                                          'publicationVenue': {'name': 'Symposium on Theory of Computing', 'alternate_names': ['STOC']}})['short'])
 
     def test_crossref_year_and_short(self):
         body = json.dumps({'message': {'items': [
@@ -93,6 +99,10 @@ class VenueTest(unittest.TestCase):
              'short-container-title': ['J. Amer. Math. Soc.']},
             {'DOI': '10.2140/ant', 'issued': {'date-parts': [[2015, 11]]}, 'short-container-title': ['Algebra &amp; Number Theory']}]}})
         cr = venue.parse_crossref(body)
+        self.assertEqual(venue.parse_crossref(json.dumps({'message': {'items': [{'DOI': '10.1/z', 'issued': {'date-parts': [[]]}}]}})),
+                         {'10.1/z': {'year': None, 'short': None}})  # 日期格式不对不崩
+        self.assertEqual(venue.parse_crossref(json.dumps({'message': {'DOI': '10.1/a,b', 'issued': {'date-parts': [[1999]]}}})),
+                         {'10.1/a,b': {'year': 1999, 'short': None}})  # 单条 works/{doi}
         self.assertEqual(cr['10.1090/x'], {'year': 2012, 'short': 'J. Amer. Math. Soc.'})  # 纸本年份优先
         self.assertEqual(cr['10.2140/ant']['short'], 'Algebra & Number Theory')
         results = {'p': venue.decide('p', {'p': venue.pub('Journal of the American Mathematical Society (2010)', '10.1090/X')}),
@@ -127,6 +137,26 @@ class VenueTest(unittest.TestCase):
                                    'doi': '10.1090/x', 'accepted': True, 'venue_short': 'J. AMS', 'venue_year': 2012})
         self.assertEqual(rows[2], {'id': 'c', 'venue_tried': '2026-12-14'})
         self.assertEqual(rows[3], {'id': 'd'})
+
+    def test_crossref_failure_retried_next_day(self):
+        rows = [{'id': '2101.00001'}, {'id': '2101.00002'}]
+        res = {'2101.00001': dict(venue='J', preprint=False, doi='10.1/a', v=1), '2101.00002': dict(venue='J', preprint=False, doi=None, v=venue.VENUE_V)}
+        venue.apply(rows, res, set(), date(2026, 12, 14))
+        self.assertEqual((rows[0]['venue_v'], rows[0]['venue_tried']), (1, '2026-12-14'))
+        self.assertNotIn('venue_tried', rows[1])
+        self.assertFalse(venue.due(rows[0], date(2026, 12, 14), False))  # 当天不再查
+        self.assertTrue(venue.due(rows[0], date(2026, 12, 15), False))   # 第二天补
+        self.assertFalse(venue.due(rows[1], date(2026, 12, 15), False))
+
+    def test_from_crossref_sends_comma_dois_alone(self):
+        from unittest import mock
+        with mock.patch.object(venue, 'get', return_value=None) as g, mock.patch.object(venue.time, 'sleep'):
+            venue.from_crossref(['10.1/a', '10.1/b,c'])
+        urls = [c.args[0] for c in g.call_args_list]
+        self.assertEqual(len(urls), 2)
+        self.assertIn('doi%3A10.1%2Fa', urls[0])
+        self.assertNotIn('10.1%2Fb%2Cc', urls[0])
+        self.assertTrue(urls[1].endswith('/works/10.1%2Fb%2Cc'))
 
     def test_fetch_then_apply_round_trip(self):
         import tempfile

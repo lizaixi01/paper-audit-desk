@@ -15,14 +15,16 @@ export interface PubInfo {
 
 /**
  * 发表处的显示文字。列表里用简称 + 年份（「CVPR 2021」「J. Amer. Math. Soc. 2012」），没有简称用全称；
- * full（论文详情）用全称，再补简称和年份。名称里已经有这个年份就不重复。
+ * full（论文详情）用全称，再补简称和年份。名称里已经写了任何年份就不再补。
  */
 export function venueText(info: PubInfo, full = false): string {
   const venue = typeof info.venue === 'string' ? info.venue.trim() : ''
   const short = typeof info.venue_short === 'string' ? info.venue_short.trim() : ''
   const year = typeof info.venue_year === 'number' || typeof info.venue_year === 'string' ? String(info.venue_year).trim() : ''
   const base = full ? venue + (short && !venue.includes(short) ? '（' + short + '）' : '') : short || venue
-  return year && !base.includes(year) ? base + (full ? '，' : ' ') + year : base
+  // 名称里已经写了年份（journal_ref 的「(2016)」、会议名的「2021 …」）就不再补，免得出现两个年份
+  if (!year || /\b(19|20)\d\d\b/.test(base)) return base
+  return base + (full ? '，' : ' ') + year
 }
 
 /** DOI 里可能有 # < > ; 等字符（老的 Wiley SICI DOI），逐段编码，保留 / 分隔。 */

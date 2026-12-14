@@ -23,5 +23,10 @@ describe('venueText', () => {
     expect(venueText({ venue: 'Journal of the American Mathematical Society', venue_short: 'J. Amer. Math. Soc.', venue_year: 2012 }, true))
       .toBe('Journal of the American Mathematical Society（J. Amer. Math. Soc.），2012')
     expect(venueText({ venue: 'Algebra Number Theory 9 (2015) 2167-2196', venue_year: 2015 })).toBe('Algebra Number Theory 9 (2015) 2167-2196')
+    // 名称里的年份和 Crossref 年份不同时，不拼出两个年份
+    expect(venueText({ venue: 'Journal of the American Mathematical Society (2010)', venue_short: 'J. Amer. Math. Soc.', venue_year: 2012 }, true))
+      .toBe('Journal of the American Mathematical Society (2010)（J. Amer. Math. Soc.）')
+    expect(venueText({ venue: 'To appear in Foo (2024)', venue_year: 2025 })).toBe('To appear in Foo (2024)')
+    expect(venueText({ venue: 'X (2010)', venue_short: 'X', venue_year: 2012 })).toBe('X 2012')
   })
 })

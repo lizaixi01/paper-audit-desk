@@ -71,21 +71,28 @@ def clean_doi(doi):
 
 
 SHORT = re.compile(r'^[A-Z][A-Za-z0-9&+-]{1,11}$')
+PUBLISHERS = {'IEEE', 'ACM', 'SIAM', 'AMS', 'EMS', 'LMS', 'AIP', 'APS', 'IOP', 'MDPI', 'USENIX', 'AAAS'}
+
+
+def acronym(a):
+    """像缩写的名字：至少两个大写字母；全大写的不超过 6 个字母（排除 ALGORITHMICA 这种整词大写）；不是出版商名。"""
+    return (bool(SHORT.match(a or '')) and sum(c.isupper() for c in a) >= 2 and a.upper() not in PUBLISHERS
+            and not (a.isupper() and len(a) > 6))
 
 
 def short_name(venue, aliases=()):
     """简称：名称末尾括号里的缩写（「… (CVPR)」），否则别名里最长的缩写式名字（至少两个大写字母，如 AAAI、NeurIPS）。"""
     m = re.search(r'\(([A-Z][A-Za-z0-9&+-]{1,11})\)\s*$', venue or '')
-    if m and sum(c.isupper() for c in m.group(1)) >= 2:
+    if m and acronym(m.group(1)):
         return m.group(1)
-    codes = sorted((a for a in aliases or () if SHORT.match(a or '') and sum(c.isupper() for c in a) >= 2), key=len, reverse=True)  # 最长的：NeurIPS 不取旧名 NIPS
+    codes = sorted((a for a in aliases or () if acronym(a)), key=len, reverse=True)  # 最长的：NeurIPS 不取旧名 NIPS
     return codes[0] if codes else None
 
 
 def name_year(venue):
     """名称里写明的年份：journal_ref 的「(2017)」，或会议名开头的「2021 IEEE/CVF …」。"""
     m = re.findall(r'\(((?:19|20)\d\d)\)', venue or '') or re.findall(r'^((?:19|20)\d\d)\b', venue or '')
-    return int(m[-1]) if m else None
+    return int(m[0]) if m else None  # 取第一个：「(2016) …; Erratum (2018)」是 2016
 
 
 def pub(venue=None, doi=None, accepted=False, aliases=()):
@@ -140,7 +147,7 @@ def parse_s2(row):
     names = [' '.join((n or '').split()) for n in (row.get('venue'), (row.get('journal') or {}).get('name'), pv.get('name'))]
     venue = next((n[:160] for n in names if n and not NOT_VENUE.search(n)), None)
     pv_name = ' '.join((pv.get('name') or '').split())
-    aliases = (pv.get('alternate_names') or []) if pv_name and not NOT_VENUE.search(pv_name) else []  # publicationVenue 认的就是这篇的发表处
+    aliases = (pv.get('alternate_names') or []) if venue and pv_name[:160] == venue else []  # 别名只配给它自己那个发表处
     return pub(venue, (row.get('externalIds') or {}).get('DOI'), aliases=aliases)
 
 
@@ -216,29 +223,45 @@ def decide(pid, *sources):
     return None
 
 
+def crossref_year(w):
+    """纸本出版年，没有就取最早登记的出版年；格式不对就当没有。"""
+    for k in ('published-print', 'issued'):
+        try:
+            y = (w.get(k) or {}).get('date-parts')[0][0]
+        except (TypeError, IndexError, AttributeError):
+            continue
+        if isinstance(y, int):
+            return y
+    return None
+
+
 def parse_crossref(body):
-    """Crossref works 返回 → {doi 小写: dict(year, short)}。年份取纸本出版年，没有就取最早登记的出版年。"""
+    """Crossref 返回（批量 works 列表或单条 works/{doi}）→ {doi 小写: dict(year, short)}。"""
+    msg = json.loads(body).get('message') or {}
     out = {}
-    for w in json.loads(body).get('message', {}).get('items') or []:
-        parts = [((w.get(k) or {}).get('date-parts') or [[None]])[0][0] for k in ('published-print', 'issued')]
-        year = next((y for y in parts if isinstance(y, int)), None)
-        short = next((html.unescape(t) for t in w.get('short-container-title') or [] if t), None)
-        out[(w.get('DOI') or '').lower()] = dict(year=year, short=short)
+    for w in msg.get('items') if 'items' in msg else [msg]:
+        if not isinstance(w, dict) or not w.get('DOI'):
+            continue
+        short = next((html.unescape(t) for t in w.get('short-container-title') or [] if isinstance(t, str) and t), None)
+        out[w['DOI'].lower()] = dict(year=crossref_year(w), short=short)
     return out
 
 
 def from_crossref(dois):
-    """按 DOI 批量查 Crossref（DOI 的登记处），补正式出版年份和期刊简称。取不到的就不补。"""
-    out = {}
-    for i in range(0, len(dois), 40):
-        chunk = dois[i:i + 40]
-        q = {'filter': ','.join('doi:' + d for d in chunk), 'rows': 100,
-             'select': 'DOI,issued,published-print,short-container-title'}
-        body = get('https://api.crossref.org/works?' + urllib.parse.urlencode(q))
+    """按 DOI 批量查 Crossref（DOI 的登记处），补正式出版年份和期刊简称。取不到的就不补。
+    带逗号的 DOI 会把批量 filter 拆坏（整批 400），单独查。"""
+    out, plain = {}, [d for d in dois if ',' not in d]
+    urls = ['https://api.crossref.org/works?' + urllib.parse.urlencode(
+                {'filter': ','.join('doi:' + d for d in plain[i:i + 40]), 'rows': 100,
+                 'select': 'DOI,issued,published-print,short-container-title'})
+            for i in range(0, len(plain), 40)]
+    urls += ['https://api.crossref.org/works/' + urllib.parse.quote(d, safe='') for d in dois if ',' in d]
+    for url in urls:
+        body = get(url)
         if body:
             try:
                 out.update(parse_crossref(body))
-            except ValueError as e:
+            except (ValueError, TypeError, AttributeError) as e:
                 print('Crossref 返回解析失败：', e, file=sys.stderr)
         time.sleep(1)
     return out
@@ -281,8 +304,11 @@ def apply(rows, results, tried, today):
                 r['venue_tried'] = today.isoformat()
                 n += 1
             continue
-        r['preprint'], r['venue_checked'], r['venue_v'] = got['preprint'], today.isoformat(), VENUE_V
-        r.pop('venue_tried', None)
+        r['preprint'], r['venue_checked'], r['venue_v'] = got['preprint'], today.isoformat(), got.get('v', VENUE_V)
+        if r['venue_v'] < VENUE_V:
+            r['venue_tried'] = today.isoformat()  # 当天不再查
+        else:
+            r.pop('venue_tried', None)
         for k, field in FIELDS:
             if got.get(k):
                 r[field] = got[k]
@@ -305,6 +331,8 @@ def fetch(today, everything):
     results = {pid: d for pid in todo if (d := decide(pid, oa, s2, ax))}
     cr = from_crossref(sorted({r['doi'] for r in results.values() if r.get('doi')}))
     enrich(results, cr)
+    for r in results.values():  # 有 DOI 但 Crossref 没答上的，记旧版本号：明天再查一次补年份
+        r['v'] = VENUE_V if not r.get('doi') or r['doi'].lower() in cr else 1
     stats = dict(asked=len(todo), arxiv=len(ax), openalex=len(oa), s2=len(s2), crossref=len(cr),
                  preprint=sum(1 for v in results.values() if v['preprint']), published=sum(1 for v in results.values() if not v['preprint']))
     return dict(results=results, tried=[x for x in todo if x not in results], stats=stats)
