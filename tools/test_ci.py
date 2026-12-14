@@ -1,10 +1,11 @@
 """审核规则的单元测试：python3 -m unittest tools/test_ci.py"""
-import json, os, sys, tempfile, unittest
+import io, json, os, sys, tempfile, unittest
 from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ci  # noqa: E402
+import desk  # noqa: E402
 os.environ['DESK_NO_ARXIV'] = '1'   # 测试不连 arXiv
 
 
@@ -31,6 +32,18 @@ class Rules(unittest.TestCase):
         self.assertTrue(ci.same('Theorems 3.1 and 3.2', 'Theorem 3.2'))
         self.assertFalse(ci.same('Theorem 5.2 Case 1', 'Theorem 1'))
         self.assertFalse(ci.same('Lemma 2', 'Theorem 2'))
+
+    def test_label_subitem_lists_and_ranges(self):
+        # 列举、区间写法的每个子项都要认，不能只认第一个。
+        for a, b in [('Theorem 1 (i)-(iii)', 'Theorem 1(ii)'), ('Theorem 1(i),(ii)', 'Theorem 1(ii)'),
+                     ('Theorem 1 (i-iii)', 'Theorem 1(ii)'), ('Theorem 1(a) and 3', 'Theorem 3'),
+                     ('Theorem 1.2 (1)', 'Theorem 1.2 (a)')]:   # 数字对字母：风格不同只按编号比
+            self.assertTrue(ci.same(a, b), (a, b))
+            self.assertEqual(ci.same(a, b), desk._same_label(a, b), (a, b))
+        for a, b in [('Theorem 1(i),(ii)', 'Theorem 1(iii)'), ('Lemma 2.4 (ii)', 'Lemma 2.4 (iii)'),
+                     ('Theorem 2(1), r=3', 'Theorem 1'), ('Theorem 4 (2)', 'Theorem 2'), ('Theorem 2.1', 'Theorem 2.10')]:
+            self.assertFalse(ci.same(a, b), (a, b))   # 后两条：子项编号不能当成主编号，主定理分不再误发
+            self.assertEqual(ci.same(a, b), desk._same_label(a, b), (a, b))
 
     def test_milder_severity_wins(self):
         self.assertEqual(ci.milder('实质性', '轻微'), '轻微')
@@ -111,6 +124,20 @@ class Rules(unittest.TestCase):
         self.assertEqual(q[0]['lean']['names'], ['A1.claim_1', 'A2.claim_1'])
 
 
+class Output(unittest.TestCase):
+    def test_say_reconfigures_legacy_stdout_for_math_symbols(self):
+        # Windows often starts Python with a code-page encoded stdout.  A real
+        # TextIOWrapper makes sure this exercises the same reconfigure() path.
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding='ascii')
+        with tempfile.TemporaryDirectory() as root:
+            with mock.patch.object(ci, 'ROOT', Path(root)), mock.patch.object(sys, 'stdout', stream):
+                ci.say('Lean 反例：¬ claim_1')
+                stream.flush()
+        self.assertIn('¬ claim_1', raw.getvalue().decode('utf-8'))
+        stream.detach()
+
+
 class LeadsReopen(unittest.TestCase):
     """Python 时期审完、但历史线索还没人形式化的论文重新开放领取；线索被形式化后自动关上。"""
     def setUp(self):
@@ -141,6 +168,7 @@ class LeadsReopen(unittest.TestCase):
         msg = self.claim('claim 2501.00001')
         self.assertIn('Theorem 1（参与者标注：实质性）', msg)
         self.assertIn('desk.py formalise 2501.00001', msg)
+        self.assertIn('"next": "python3 desk.py prompt 2501.00001 --json"', msg)
         self.assertNotIn('submit', msg)
         c = ci.load('claims.json', {})['2501.00001']
         self.assertEqual((c['status'], c['user'], c['lead_for']), ('claimed', 'x', [dict(label='Theorem 1', severity='实质性')]))
@@ -199,7 +227,10 @@ class Add(unittest.TestCase):
         self.assertTrue((ci.ROOT / 'comment.quiet').exists())
 
     def test_rejections_carry_reason(self):
-        self.assertIn('"reason": "duplicate"', self.add('add 2501.00001'))
+        duplicate = self.add('add 2501.00001')
+        self.assertIn('"reason": "duplicate"', duplicate)
+        self.assertNotIn('可以直接领取', duplicate)
+        self.assertIn('python3 desk.py tasks --search 2501.00001 --json', duplicate)
         self.assertIn('"reason": "audited"', self.add('add 2501.00002'))
         with mock.patch.object(ci, 'in_deepmind', return_value=True):
             self.assertIn('"reason": "deepmind"', self.add('add 2501.00003'))

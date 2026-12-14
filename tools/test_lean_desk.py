@@ -112,7 +112,7 @@ class Flow(FlowBase):
         s = lean_desk.state()
         self.assertFalse(lean_desk.confirmed(self.claim('A10.claim_2'), s))
         # 全篇已覆盖且无待接力 open 命题：别人不能再形式化，也不能交等价证明
-        self.assertIn('已经由 @alice', self.act('formalise 2501.00001', FORM, 'erin', 19))
+        self.assertIn('已经由 `alice`', self.act('formalise 2501.00001', FORM, 'erin', 19))
         self.assertIn('由审计台 AI 做', self.act('equiv A10.claim_2 A10.claim_1', '```lean\nimport Mathlib\n```', 'frank', 21))
         # 审计台 AI 盲写第二版并证明等价 → Lean 确认
         s = lean_desk.state()
@@ -395,6 +395,23 @@ class Flow(FlowBase):
 
 
 class Overview(unittest.TestCase):
+    def test_owned_unreviewed_exclude_skips_second_versions_and_reviewed_papers(self):
+        forms = dict(A1=dict(paper='pending', user='alice', issue=1),
+                     A2=dict(paper='pending', user='bob', issue=2),
+                     A3=dict(paper='skip', user='alice', all_skipped=True),
+                     A4=dict(paper='second', user='bob', second_of='A1.claim_1'),
+                     A5=dict(paper='ai', user='desk-ai'),
+                     A6=dict(paper='reviewed', user='alice'),
+                     A7=dict(paper='disputed', user='bob'))
+        claims = {p: dict(paper=p, status=s) for p, s in
+                  [('pending', 'pending'), ('reviewed', 'frozen'), ('disputed', 'disputed')]}
+        ov = lean_desk.overview(dict(forms=forms, claims=claims), {})
+        self.assertEqual(ov['audited'], ['reviewed'])
+        self.assertEqual(ov['owned_unreviewed'], {'pending': 'alice', 'disputed': 'bob'})
+        claims['pending']['status'] = 'frozen'
+        self.assertEqual(lean_desk.overview(dict(forms=forms, claims=claims), ov)['owned_unreviewed'],
+                         {'disputed': 'bob'})
+
     """首页读数：口径和 web/src/lib/stats.ts 一致；内容不变就不改 updated。"""
     def test_counts_reviewed_and_published_only(self):
         claims = {
@@ -798,7 +815,7 @@ class Notify(unittest.TestCase):
         self.assertEqual(len(notes), 1)
         issue, text = notes[0]
         self.assertEqual(issue, 10)
-        self.assertIn('@wang', text)
+        self.assertNotIn('@', text)   # 不 @ 人：@ 会发邮件，参与者靠 mine 看待办
         self.assertIn('A1.claim_1', text)
         self.assertNotIn('A1.claim_2', text)          # 审计台 AI 的审核已经评论过
         self.assertEqual(lean_desk.notify(s), [])     # 同一次判定只通知一次

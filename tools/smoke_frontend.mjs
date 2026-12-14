@@ -731,6 +731,15 @@ const USER_STATE = `(() => {
   })) : [];
   const partsLine = profile ? Array.from(profile.querySelectorAll('p')).map(p => flat(p.textContent)).find(t => t.startsWith('得分构成') || t.startsWith('还没有 Lean 得分')) || '' : '';
   const doing = Array.from(document.querySelectorAll('#doing [data-doing-row]'));
+  const prog = document.querySelector('#progress [data-my-progress]');
+  const progress = {
+    section: !!document.getElementById('progress'),
+    user: prog ? prog.getAttribute('data-my-progress') || '' : '',
+    text: flat(document.getElementById('progress')?.textContent).slice(0, 400),
+    tiles: prog ? Array.from(prog.querySelectorAll('.mp-tile-value')).map(el => flat(el.textContent)) : [],
+    stations: prog ? Array.from(prog.querySelectorAll('.mp-pipeline .mp-node')).map(el => flat(el.textContent)) : [],
+    papers: prog ? Array.from(prog.querySelectorAll('[data-progress-paper]')).map(el => el.getAttribute('data-progress-paper')) : [],
+  };
   const dialog = document.querySelector('dialog.dialog-panel[open]');
   const dialogNav = dialog ? dialog.querySelector('[role="navigation"]') : null;
   return {
@@ -751,6 +760,7 @@ const USER_STATE = `(() => {
     peopleEmpty: !!Array.from(document.querySelectorAll('#people p')).find(p => flat(p.textContent).includes('没有匹配的用户')),
     readouts,
     partsLine,
+    progress,
     hasHeatSection: !!document.getElementById('heat'),
     heatHeader: flat(document.querySelector('#heat-title')?.closest('section')?.firstElementChild?.textContent),
     heat: heat ? {
@@ -1385,6 +1395,18 @@ async function suiteResults() {
   check('搜索框接受输入并按编号过滤',
     typed === firstId && searched.ids.includes(firstId) && searched.total >= 1 && searched.rows <= 20,
     { typed, total: searched.total, ids: searched.ids.slice(0, 3) });
+
+  // 只有参与者提交、未收录到 papers.json 的论文，其显示标题来自 tasks.json。
+  const sample = expected.peerTitles.find(t => !searched.ids.includes(t.id));
+  if (sample) {
+    await evaluate(searchFill('#archive input[type=search]', sample.title));
+    const byTitle = await waitFor('旧流程档案按参与者论文标题过滤', async () => {
+      const s = await evaluate(RESULTS_STATE);
+      return s.rows === 0 || s.ids.includes(sample.id) ? s : null;
+    }, 10000);
+    check('旧流程档案可按任务池提供的标题找到参与者论文', byTitle.ids.includes(sample.id),
+      { expected: sample.id, ids: byTitle.ids });
+  }
 
   await evaluate(searchFill('#archive input[type=search]', ''));
   const cleared = await waitFor('清空搜索', async () => {
@@ -2126,9 +2148,10 @@ async function suiteJoin() {
   };
   const bad = await recMsg('not-an-id');
   const inPool = await recMsg(expected.firstTaskId);
-  check('推荐表单即时校验：乱填提示看不出编号，待领池里的论文提示已在待领池，两种都不能提交',
+  check('推荐表单即时校验：乱填提示看不出编号，已入池的论文提示查询当前任务，两种都不能提交',
     bad.msg.includes('看不出 arXiv 编号') && bad.disabled === true
-      && inPool.msg.includes('已经在待领池里') && inPool.disabled === true,
+      && inPool.msg.includes('已经在论文池里') && inPool.msg.includes('tasks --search')
+      && !inPool.msg.includes('可以直接领取') && inPool.disabled === true,
     { bad, inPool, id: expected.firstTaskId });
   await evaluate(searchFill('#recommend form input', ''));
 
@@ -2436,6 +2459,32 @@ async function suiteUser() {
         && selected.partsLine.replace('得分构成：', '').split('·').filter(s => s.trim()).length === expected.userPartCount
       : selected.partsLine.startsWith('还没有 Lean 得分'),
     { line: selected.partsLine.slice(0, 200), expectedParts: expected.userPartCount });
+  {
+    // 「我的进度」只显示 data/progress.json：三块条数、五站条数、论文顺序都直接等于 JSON（不在这里重推规则）。
+    const prog = existsSync(join(ROOT, 'data', 'progress.json')) ? readData('progress') : null;
+    const mine = prog && prog.users ? prog.users[expected.userName.toLowerCase()] : null;
+    const p = await waitFor('用户页「进度」区块渲染', async () => {
+      const s = (await evaluate(USER_STATE)).progress;
+      return s.section && (s.user || s.text.includes('还没有交过论文') || s.text.includes('进度数据还在生成')) ? s : null;
+    }, 10000);
+    if (!prog) {
+      check('没有 data/progress.json 时「进度」区块提示数据还在生成', p.text.includes('进度数据还在生成'), p);
+    } else if (!mine) {
+      check('progress.json 里没有这个人时「进度」区块说还没交过论文', p.text.includes('还没有交过论文'), p);
+    } else {
+      const fmt = n => Number(n).toLocaleString('en-US');
+      const stations = prog.stages.map((_, i) => i === 0 ? mine.claimed : mine.papers.reduce((n, x) => n + (x.stages[i] || 0), 0));
+      check('「进度」三块读数 = progress.json 的 todo / wait / done',
+        p.user.toLowerCase() === expected.userName.toLowerCase()
+          && p.tiles.join('|') === [mine.todo, mine.wait, mine.done].map(fmt).join('|'),
+        { tiles: p.tiles, expected: [mine.todo, mine.wait, mine.done] });
+      check('「进度」五站：第 1 站 = 领了没交的篇数，其余 = 各篇 stages 之和',
+        p.stations.join('|') === stations.map(fmt).join('|'), { stations: p.stations, expected: stations });
+      check('「进度」论文列表按 progress.json 顺序，先显示前 10 篇',
+        p.papers.join('|') === mine.papers.slice(0, 10).map(x => x.paper).join('|'),
+        { shown: p.papers, expected: mine.papers.slice(0, 10).map(x => x.paper) });
+    }
+  }
 
   check('热力图是 53 周窗口的格子（≥ 360 格）',
     selected.heat !== null && selected.heat.cells === heat.cells && selected.heat.cells >= 360,
@@ -3030,7 +3079,8 @@ function buildExpected() {
   const isOpenTask = id => { const c = claims[id]; return !c || c.status === 'check' || (c.status === 'done' && (c.leads || []).length > 0); };
   const poolStateOf = t => {
     if (auditedSet.has(t.id)) return 'audited';
-    if (claims[t.id] && claims[t.id].status === 'claimed') return 'doing';
+    if (claims[t.id]?.status === 'claimed') return 'doing';
+    if (overview.owned_unreviewed?.[t.id]) return 'other';   // 已有归属：不可领，也不算在做
     const skipped = Array.isArray(t.skip_reports) ? t.skip_reports.length > 0 : isTrue(t.skip_reports);
     if (isOpenTask(t.id) && !skipped) return 'open';
     return 'other';
@@ -3225,6 +3275,7 @@ function buildExpected() {
     leanPages: Math.ceil(leanForms.length / 20),
     homeTotal: tasks.length,
     resultsTotal: papers.length + peerOnly.size,
+    peerTitles: tasks.filter(t => peerOnly.has(t.id) && t.title?.trim() && !/[\r\n]/.test(t.title)),
     leadGroups: leadPapers.size,
     findings: findings.length,
     directions: directions.length,

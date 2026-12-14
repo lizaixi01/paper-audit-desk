@@ -4,28 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s17
 
-structure CodeData where
+structure HammingCode where
+  q : Nat
+  m : Nat
+  r : Nat
+  N : Nat
   length : Nat
   dimension : Nat
-  nonzeroWeights : List Nat
-  minimumDistance : Real
-  distribution : List (Real × Nat)
+  minimumDistance : ℝ
+  weightEnumerator : ℝ → ℝ
 
-def IsConstantWeight (C : CodeData) : Prop :=
-  ∃ w : Nat, 0 < w ∧ ∀ x ∈ C.nonzeroWeights, x = w
+def C (q m r N : Nat) : HammingCode where
+  q := q
+  m := m
+  r := r
+  N := N
+  length := (q ^ m - 1) / N
+  dimension := m
+  minimumDistance := 0
+  weightEnumerator := fun _ => 0
+
+def IsConstantWeightCode (c : HammingCode) : Prop :=
+  ∃ w : ℝ,
+    c.length = (c.q ^ c.m - 1) / c.N ∧
+    c.dimension = c.m ∧
+    c.minimumDistance = w ∧
+    c.weightEnumerator 0 = 1 ∧
+    c.weightEnumerator w = c.r - 1 ∧
+    ∀ i : ℝ, i ≠ w → c.weightEnumerator i = 0
 
 def claim_1 : Prop :=
-  ∀ p s m q r N : Nat,
+  ∀ p s m N : Nat,
     p.Prime →
     0 < s →
     0 < m →
-    q = p ^ s →
-    r = q ^ m →
-    1 < N →
-    N ∣ r - 1 →
-    ∀ C : CodeData,
-      C.length = (q ^ m - 1) / N →
-      C.dimension = m →
-      (IsConstantWeight C ↔ Nat.gcd ((r - 1) / (q - 1)) N = 1)
+    0 < N →
+    N ∣ p ^ s ^ m - 1 →
+    let q := p ^ s
+    let r := q ^ m
+    gcd ((r - 1) / (q - 1)) N = 1 ↔
+      IsConstantWeightCode (C q m r N)
 
 end Audit.A3443s17

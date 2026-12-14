@@ -6,6 +6,8 @@ export interface Overview {
   updated?: string
   /** 已审论文：至少一条人写的 Lean 命题审核通过。 */
   audited?: string[]
+  /** 已有正式归属，但还没有命题通过审核。旧版概览无此字段。 */
+  owned_unreviewed?: Record<string, string>
   /** 审核通过的人写命题条数。 */
   statements?: Num
   /** Lean 确认有问题、能进展示厅的论文。 */
@@ -371,6 +373,39 @@ export interface Proposal {
   decided_at?: string
 }
 
+/** data/progress.json：每个参与者的论文和命题走到哪一步（tools/lean_desk.py user_progress 写，判定和 desk.py mine 同一份）。前端只显示，不自己推导。 */
+export type ProgressTone = 'todo' | 'wait' | 'good' | 'problem' | 'minor' | 'neutral'
+export interface ProgressKind { stage: number; tone: ProgressTone; say: string }
+export interface ProgressRow { id: string; k: string; label?: string; why?: string; since?: string }
+export interface ProgressPaper {
+  paper: string
+  title: string
+  rows: ProgressRow[]
+  missing?: string[]
+  /** 领了还没交：领取时间 */
+  claimed?: string
+  /** 这篇要不要你的 AI 动手（有待办、缺主结论没写、或领了还没交） */
+  act: boolean
+  stages: number[]
+  todo: number
+  wait: number
+  done: number
+}
+export interface ProgressUser {
+  user: string; points: number; todo: number; wait: number; done: number
+  /** 要你的 AI 动手的论文篇数 */
+  act_papers: number
+  /** 领了还没交的篇数 */
+  claimed: number
+  papers: ProgressPaper[]
+}
+export interface ProgressData {
+  schema: number
+  stages: string[]
+  kinds: Record<string, ProgressKind>
+  users: Record<string, ProgressUser>
+}
+
 export interface DataMap {
   activity: ActivityData
   overview: Overview
@@ -388,6 +423,7 @@ export interface DataMap {
   lean_credits: LeanCredit[]
   agents: AgentsData
   ai_usage: AiUsageRow[]
+  progress: ProgressData
 }
 
 export type DataName = keyof DataMap

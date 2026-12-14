@@ -110,7 +110,25 @@ def say(text, quiet=False):
     (ROOT / 'comment.quiet').unlink(missing_ok=True)
     if quiet:
         (ROOT / 'comment.quiet').write_text('', encoding='utf-8')
-    print(text)
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        # Windows consoles may start with a legacy code page (for example GBK).
+        # Replies contain mathematical symbols that those encodings cannot print.
+        # Switch the stream to UTF-8 when possible, while keeping redirected and
+        # test streams that do not implement reconfigure() usable.
+        out = sys.stdout
+        reconfigure = getattr(out, 'reconfigure', None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding='utf-8', errors='strict')
+                print(text)
+                return
+            except (UnicodeEncodeError, OSError, ValueError):
+                pass
+        encoding = getattr(out, 'encoding', None) or 'utf-8'
+        safe = text.encode(encoding, errors='backslashreplace').decode(encoding)
+        print(safe)
 
 
 def now():
@@ -125,10 +143,14 @@ def later(days):
     return (datetime.now(timezone.utc) + timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+def ownership_form(f):
+    return not f.get('all_skipped') and not f.get('second_of') and f.get('user') != 'desk-ai'
+
+
 def paper_owner(lean, pid):
     """论文归第一个交了形式化（写出了命题）的参与者：之后只有他能再交形式化。全部跳过的、审计台 AI 的第二版不算。"""
     forms = [f for f in (lean.get('forms') or {}).values()
-             if f.get('paper') == pid and not f.get('all_skipped') and not f.get('second_of') and f.get('user') != 'desk-ai']
+             if f.get('paper') == pid and ownership_form(f)]
     return min(forms, key=lambda f: f.get('issue') or 0)['user'] if forms else None
 
 
@@ -143,7 +165,10 @@ def coverage(f):
     if not res:
         return 0.0, []
     missing = [m for m in cov.get('missing') or [] if is_core_result(m) and any(same(m, r) for r in res)]
-    return max(0.0, (len(res) - len(missing)) / len(res)), missing
+    # 清点按 results 计数。同一结论缺多个子项时只扣一次，明细仍逐项返回。
+    unique = set(res)
+    gaps = sum(any(same(r, m) for m in missing) for r in unique)
+    return (len(unique) - gaps) / len(unique), missing
 
 
 def owner_cover(lean, pid):
@@ -202,20 +227,91 @@ def norm(label):
     return re.sub(r'\s+', ' ', str(label or '')).strip().lower()
 
 
+ROMAN = {'i': 1, 'v': 5, 'x': 10, 'l': 50, 'c': 100, 'd': 500, 'm': 1000}
+
+
+def _sub_item(tok):
+    """子项编号归一：数字 ('n', 3)；罗马数字 ('r', 3)；单个字母 ('a', 3)。单字母 i、v、x 按罗马数字算。"""
+    tok = tok.strip()
+    if tok.isdigit():
+        return ('n', int(tok))
+    if re.fullmatch(r'[ivxlcdm]+', tok) and (len(tok) > 1 or tok in 'ivx'):
+        vals = [ROMAN[ch] for ch in tok]
+        return ('r', sum(-v if i + 1 < len(vals) and v < vals[i + 1] else v for i, v in enumerate(vals)))
+    if re.fullmatch(r'[a-z]', tok):
+        return ('a', ord(tok) - 96)
+    return None
+
+
+def _sub_range(a, b):
+    if not a or not b or a[0] != b[0] or not 0 < b[1] - a[1] <= 50:
+        return {x for x in (a, b) if x}
+    return {(a[0], v) for v in range(a[1], b[1] + 1)}
+
+
+def _subitems(rest):
+    """编号后面紧跟的全部子项：(i)、(i),(ii)、(i)-(iii)、(i, ii)、(i-iii) 都收进来。返回 (子项集合或 None, 用掉的字符数)。"""
+    items, pos, dash = set(), 0, False
+    while True:
+        m = re.match(r'\s*[(（]\s*([0-9a-z]+(?:\s*(?:,|，|-|–|—|and|or|to)\s*[0-9a-z]+)*)\s*[)）]', rest[pos:])
+        if not m:
+            break
+        toks = re.split(r'\s*(,|，|-|–|—|and|or|to)\s*', m[1])
+        vals, seps = [_sub_item(t) for t in toks[::2]], toks[1::2]
+        if None in vals:
+            break
+        first = vals[0]
+        if dash and items and last:
+            items |= _sub_range(last, first)
+        items.add(first)
+        for sep, prev, nxt in zip(seps, vals, vals[1:]):
+            items |= _sub_range(prev, nxt) if sep in '-–—to' else {nxt}
+        last, pos = vals[-1], pos + m.end()
+        sep = re.match(r'\s*(,|，|&|-|–|—|and|or|to)\s*(?=[(（])', rest[pos:])
+        if not sep:
+            break
+        dash = sep[1] in '-–—to'
+        pos += sep.end()
+    return (frozenset(items) or None), pos
+
+
+def _sub_match(p, q):
+    """双方都指明子项时须有交集；子项写法风格不同（数字对字母）时只按编号比。"""
+    if not p or not q:
+        return True
+    if not {s for s, _ in p} & {s for s, _ in q}:
+        return True
+    return bool(p & q)
+
+
 def atoms(label):
     """标签里的「Theorem 5.2」「Lemma 4」这类编号，用来匹配两个人写法不同的同一条结论。"""
-    out, kind = set(), None
-    for tok in re.findall(r'[A-Za-z]+|\d+(?:\.\d+)*', str(label or '')):
-        if tok[0].isalpha():
-            t = tok.lower()
-            kind = KINDS.get(t, KINDS.get(t.rstrip('s'))) or (None if t not in ('and', 'or') else kind)
+    label = str(label or '').lower()
+    out, kind, end = set(), None, None
+    for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
+        tok = match.group()
+        if end is not None and match.start() < end:   # 已被子项 (a)、(ii) 用掉
+            continue
+        if tok.isalpha():
+            if tok not in ('and', 'or'):
+                kind, end = KINDS.get(tok) or KINDS.get(tok.rstrip('s')), None
         elif kind:
-            out.add(f'{kind} {tok}')
+            # 已取到编号后只接收并列编号，不能把 Theorem 2(1) 的子项 1 当成 Theorem 1。
+            if end is not None and not re.fullmatch(r'\s*(?:[,，&/–—-]|,?\s*(?:and|or))\s*', label[end:match.start()]):
+                kind = None
+                continue
+            part, used = _subitems(label[match.end():])
+            out.add(((kind, tok), part))
+            end = match.end() + used
     return out
 
 
 def same(a, b):
-    return norm(a) == norm(b) or bool(atoms(a) & atoms(b))
+    if norm(a) == norm(b):
+        return True
+    # 整条与子项可以对应，双方都指明子项时须一致。
+    left, right = atoms(a), atoms(b)
+    return any(x == y and _sub_match(p, q) for x, p in left for y, q in right)
 
 
 def milder(a, b):
@@ -468,12 +564,13 @@ ARXIV_ID = r'(?:\d{4}\.\d{4,5}|[a-z][a-z-]*(?:\.[A-Z]{2})?/\d{7})'
 
 def norm_id(pid):
     """去掉版本号和旧编号里的子类：math.CO/0207208v2 → math/0207208。"""
-    pid = re.sub(r'v\d+$', '', str(pid).strip())
-    return re.sub(r'^([a-z-]+)\.[A-Z]{2}/', r'\1/', pid)
+    pid = re.sub(r'v\d+$', '', str(pid).strip().lower())
+    return re.sub(r'^([a-z-]+)\.[a-z]{2}/', r'\1/', pid)
 
 
 def paper_id(text):
-    m = re.search(rf'\b({ARXIV_ID})\b', text)
+    # 版本号和编号之间没有单词边界；.pdf、查询参数和片段前则有。
+    m = re.search(rf'\b({ARXIV_ID})(?:v\d+)?\b', text, re.I)
     return norm_id(m.group(1)) if m else None
 
 
@@ -584,7 +681,9 @@ def add():
     if sum(p.get('user', '').lower() == it['user'].lower() and p.get('at', '')[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
         return rej(f'你今天（UTC）已经推荐了 {MAX_ADDS_PER_DAY} 篇，明天再推荐。', 'limit')
     if any(t['id'] == pid for t in load('tasks.json', [])):
-        return rej(f'`{pid}` 已经在待领池里了，谢谢！可以直接领取它。', 'duplicate')
+        check = f'python3 desk.py tasks --search {pid} --json'
+        return say(add_tag(f'`{pid}` 已在论文池。用 `{check}` 查看当前可领取或可接力的任务。',
+                           'rejected', paper=pid, reason='duplicate', next=check))
     if any(p['id'] == pid and p.get('status') == 'pending' for p in props):
         return rej(f'`{pid}` 已经有人推荐，正在等审计台 AI 判断。', 'duplicate')
     if any(p['id'] == pid for p in load('papers.json', [])) or any(s['paper'] == pid for s in load('submissions.json', [])):
@@ -734,13 +833,13 @@ def claim():
     if owner and owner.lower() != it['user'].lower() and not open_missing(lean, pid):
         oc = open_claims(lean, pid)
         if oc:
-            return say(tag(f'`{pid}` 的全部主结论已由 @{owner} 等人形式化，但还有 {len(oc)} 条待接力的 open 命题'
+            return say(tag(f'`{pid}` 的全部主结论已由 `{owner}` 等人形式化，但还有 {len(oc)} 条待接力的 open 命题'
                            f'（例如 `{oc[0]["id"]}`）。不用重新 claim 或 formalise，直接交证明或反例即可。',
                            'rejected', paper=pid, open_claims=[x['id'] for x in oc[:20]],
                            next=f'python3 desk.py prove {oc[0]["id"]} solution.lean --wait --json'))
-        return say(tag(f'`{pid}` 已经由 @{owner} 形式化了，请换一篇。', 'rejected', paper=pid))
+        return say(tag(f'`{pid}` 已经由 `{owner}` 形式化了，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'claimed' and c['user'] != it['user']:
-        return say(tag(f'`{pid}` 已经被 @{c["user"]} 领取，请换一篇。', 'rejected', paper=pid))
+        return say(tag(f'`{pid}` 已经被 `{c["user"]}` 领取，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'done' and not c.get('leads'):
         return say(tag(f'`{pid}` 已经审完，请换一篇。', 'rejected', paper=pid))
     if c and c['status'] == 'check' and it['user'] in c.get('auditors', []):
@@ -763,6 +862,11 @@ def claim():
     if leads:
         claims[pid]['lead_for'] = leads
     save('claims.json', claims)
+    try:   # 网页「我的进度」：新领的论文马上出现（失败不影响领取，下次 sync 会补上）
+        import lean_desk
+        lean_desk.save_progress(lean)
+    except Exception as e:  # noqa: BLE001
+        print(f'progress.json 没写成：{e!r}', file=sys.stderr)
     labels = [f"{x['label']}（参与者标注：{x['severity']}）" for x in leads] + [l for l in check if not any(same(l, x['label']) for x in leads)]
     extra = ''
     if labels:
@@ -775,7 +879,8 @@ def claim():
         f'论文：https://arxiv.org/abs/{pid}{version or ""}' + (f'（照这一版 {version} 形式化，版本由审计台记下，meta.json 不用写）' if version else '') + f'\n\n{extra}'
         f'做法：`python3 desk.py prompt {pid}` 拿 Lean 形式化提示词，写好后 '
         f'`python3 desk.py formalise {pid} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。', 'ok', paper=pid, until=until, version=version,
-            next=f'python3 desk.py prompt {pid}，形式化后 python3 desk.py formalise {pid} meta.json claims.lean --wait'), quiet=True)
+            next=f'python3 desk.py prompt {pid} --json',
+            message=f'形式化后运行 python3 desk.py formalise {pid} meta.json claims.lean --wait --json'), quiet=True)
 
 
 MAX_ATTACHED = 5_000_000
