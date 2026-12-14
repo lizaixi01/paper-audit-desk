@@ -487,6 +487,22 @@ class OneShot(base.FlowBase):
         self.assertTrue(any('由笔误改为**实质性**' in n['text'] and '按较轻的记' in n['text'] for n in notes))
         self.assertEqual(lean_desk.rejudge_todo(lean_desk.state()), [])   # 只重判一次
 
+    def test_rejudge_result_is_dropped_if_claim_was_retired_meanwhile(self):
+        """补判结果在路上时这条被作废：写回时按最新状态再查，不改定性、不发评论、不扣次数。"""
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}, severity=('substantive', 'misprint', 'misprint')))
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        c['judge']['reasons'] = c['judge']['reasons'][:2]
+        c['judge'].pop('tiebreak')
+        self.assertEqual([x['id'] for x in lean_desk.rejudge_todo(s)], ['A10.claim_2'])
+        before = (c['severity'], dict(c['judge']), c.get(lean_desk.rejudge_key(c), 0))
+        c['status'] = 'retired'                                   # 取票期间被 misformal 作废
+        notes = lean_desk.apply_rejudge(s, c, dict(kind='judge', claim=c['id'], rejudge=True, severity='实质性',
+                                                    agree=True, reasons=[]), 1)
+        self.assertEqual(notes, [])
+        self.assertEqual((c['severity'], c['judge'], c.get(lean_desk.rejudge_key(c), 0)), before)
+
     def test_unknown_severity_answer_is_misprint(self):
         self.assertEqual([ai_desk.severity_of(x) for x in ('Substantive', 'minor', 'misprint', '', None, 'major')],
                          ['实质性', '轻微', '笔误', '笔误', '笔误', '笔误'])
