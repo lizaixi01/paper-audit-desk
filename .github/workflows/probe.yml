@@ -16,14 +16,18 @@ jobs:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           OPENCODE_BASE_URL: ${{ vars.OPENCODE_BASE_URL }}
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
+          STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
+          STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
+          STEP_MODEL: ${{ vars.STEP_MODEL }}
         run: |
           python3 - <<'PY'
           import json, os, sys, time, urllib.request
           sys.path.insert(0, 'tools')
           import ai_desk as a
-          for p in ('peer', 'opencode'):
+          print('== step usage:', a.usage())
+          for p in ('peer', 'opencode', 'step'):
               key, base = a._provider_auth(p)
-              print(f'== {p}: base={base} model={a.provider_model(p)} key_set={bool(key)} same_key_as_other={key == a._provider_auth("opencode" if p == "peer" else "peer")[0]}')
+              print(f'== {p}: base={base} model={a.provider_model(p)} key_set={bool(key)} same_key_as_peer={p != 'peer' and key == a._provider_auth('peer')[0]}')
               try:
                   req = urllib.request.Request(base.rstrip('/') + '/models', headers={'Authorization': 'Bearer ' + key})
                   ids = [m.get('id') for m in json.load(urllib.request.urlopen(req, timeout=30)).get('data', [])]
