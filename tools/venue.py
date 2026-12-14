@@ -58,14 +58,10 @@ def get(url, tries=4):
 
 def arxiv_id(url):
     """从 arXiv 链接或 arXiv 的 DOI（10.48550/arXiv.<编号>）里取不带版本号的编号。"""
-    text = str(url or '').strip()
-    m = (re.search(r'arxiv\.org/(?:abs|pdf)/([^?#\s]+)', text, re.I)
-         or re.search(r'10\.48550/arxiv\.([^?#\s]+)', text, re.I))
-    if not m:
-        return None
-    pid = m.group(1).rstrip('/')
-    pid = re.sub(r'\.pdf$', '', pid, flags=re.I)
-    return re.sub(r'v\d+$', '', pid, flags=re.I)
+    # 查询参数和片段里也可能带有其他论文的链接，只查它们之前的部分。
+    path = re.split(r'[?#]', (url or '').strip(), maxsplit=1)[0].rstrip('/')
+    m = re.search(r'(?:arxiv\.org/(?:abs|pdf)/|10\.48550/arxiv\.)(\S+?)(?:v\d+)?(?:\.pdf)?$', path, re.I)
+    return m.group(1) if m else None
 
 
 def clean_doi(doi):
