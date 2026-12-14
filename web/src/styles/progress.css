@@ -29,9 +29,18 @@
 .my-progress .mp-bar > [data-tone="wait"] {
   background: repeating-linear-gradient(135deg, var(--mp-wait) 0 6px, color-mix(in srgb, var(--mp-wait) 60%, var(--bg)) 6px 12px);
 }
+/* 「在等结果」的斜纹一直往前走：表示审计台 AI 正在处理，不是卡住。减少动态效果时不动。 */
+.my-progress .mp-bar > [data-tone="wait"] { background-size: 16.97px 16.97px; }
 @media (prefers-reduced-motion: no-preference) {
   .mp-bar > span { transition: flex-grow .5s ease; }
+  .my-progress .mp-bar > [data-tone="wait"] { animation: mp-run 1.2s linear infinite; }
+  .my-progress .mp-chip[data-tone="wait"]::before {
+    content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .4em; border-radius: 50%;
+    background: var(--primary); vertical-align: .08em; animation: mp-pulse 1.4s ease-in-out infinite;
+  }
 }
+@keyframes mp-run { to { background-position: 16.97px 0; } }
+@keyframes mp-pulse { 50% { opacity: .25; } }
 
 .mp-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: .875rem; color: var(--ink-2); }
 .mp-legend li { display: inline-flex; align-items: center; }
