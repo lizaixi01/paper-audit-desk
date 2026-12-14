@@ -1,0 +1,44 @@
+name: gemini-probe
+# 临时诊断：peer / opencode 两个 Gemini 渠道为什么全失败。查完即删，不合并。
+on: pull_request
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - env:
+          PEER_API_KEY: ${{ secrets.PEER_API_KEY }}
+          PEER_BASE_URL: ${{ vars.PEER_BASE_URL }}
+          PEER_MODEL: ${{ vars.PEER_MODEL }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENCODE_BASE_URL: ${{ vars.OPENCODE_BASE_URL }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.request
+          sys.path.insert(0, 'tools')
+          import ai_desk as a
+          for p in ('peer', 'opencode'):
+              key, base = a._provider_auth(p)
+              print(f'== {p}: base={base} model={a.provider_model(p)} key_set={bool(key)} same_key_as_other={key == a._provider_auth("opencode" if p == "peer" else "peer")[0]}')
+              try:
+                  req = urllib.request.Request(base.rstrip('/') + '/models', headers={'Authorization': 'Bearer ' + key})
+                  ids = [m.get('id') for m in json.load(urllib.request.urlopen(req, timeout=30)).get('data', [])]
+                  print('  models with gemini:', [i for i in ids if 'gemini' in (i or '')][:40])
+              except Exception as e:
+                  print('  /models error:', str(e)[:300], getattr(e, 'read', lambda: b'')()[:300])
+              for name, prompt, prof in (('small', 'Reply with the single word OK.', 'trial'),
+                                         ('equiv-size', 'Reply with OK. ' + 'x ' * 60000, 'equiv')):
+                  a._TLS.timeout = a.PROFILES[prof]['timeout']
+                  a._TLS.fast_fail = True
+                  t = time.time()
+                  try:
+                      out = a.call(p, prompt, a.PROFILES[prof]['effort'])
+                      print(f'  {name}: OK in {time.time()-t:.1f}s ->', repr(out[:60]))
+                  except Exception as e:
+                      print(f'  {name}: FAIL in {time.time()-t:.1f}s ->', type(e).__name__, str(e)[:400])
+              print('  DEAD', a.DEAD, 'NO_EFFORT', a.NO_EFFORT, 'AUTH', a.AUTH_ERRORS)
+          PY
