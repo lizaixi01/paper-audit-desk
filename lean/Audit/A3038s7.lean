@@ -1,36 +1,45 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3038s7
 
-noncomputable def Fsum (D : ℝ) : ℝ :=
-  ∑ p ∈ (Finset.range (⌊D⌋₊ + 1)).filter Nat.Prime, (1 / (p : ℝ))
+noncomputable def B_1 : ℝ := Real.eulerMascheroniConstant
 
-noncomputable def SrND (N D : ℝ) (r : ℕ) : Finset ℕ :=
-  (Finset.range ⌈N⌉₊).filter (fun n : ℕ => 0 < n ∧ (n : ℝ) < N ∧ Squarefree n ∧
-    n.primeFactors.card = r ∧ ∀ p ∈ n.primeFactors, ¬ ((p : ℝ) < D))
+noncomputable def F (x : ℝ) : ℝ :=
+  ∑ p ∈ Finset.filter Nat.Prime (Finset.range (Nat.floor x + 1)), (1 : ℝ) / (p : ℝ)
 
-noncomputable def SrkND (N D B₁ : ℝ) (r k : ℕ) : Finset ℕ :=
-  (SrND N D r).filter (fun n : ℕ =>
-    (n.primeFactors.filter (fun p : ℕ =>
-      (p : ℝ) < Real.exp (Real.sqrt (Real.log N * Real.exp (Fsum D - B₁))))).card = k)
+noncomputable def u_val (N D : ℝ) : ℝ :=
+  Real.log N / Real.exp (F D - B_1)
 
-noncomputable def BadUnion (N D B₁ : ℝ) (r : ℕ) : Finset ℕ :=
-  ((Finset.range (r + 1)).filter
-    (fun k : ℕ => |(r : ℝ) - 0.5 * (k : ℝ)| > Real.rpow (r : ℝ) (2 / 3 : ℝ))).biUnion
-    (fun k : ℕ => SrkND N D B₁ r k)
+noncomputable def S_r (N D : ℝ) (r : ℕ) : Finset ℕ :=
+  Finset.filter (fun n =>
+    Squarefree n ∧
+    (n : ℝ) < N ∧
+    n > 0 ∧
+    (Nat.primeFactorsList n).length = r ∧
+    ∀ p ∈ Nat.primeFactorsList n, (p : ℝ) > D)
+    (Finset.range (Nat.floor N + 1))
+
+noncomputable def N_1 (N D : ℝ) : ℝ :=
+  Real.exp (Real.sqrt (Real.log N * Real.exp (F D - B_1)))
+
+noncomputable def S_r_k (N D : ℝ) (r k : ℕ) : Finset ℕ :=
+  Finset.filter (fun n =>
+    ((Nat.primeFactorsList n).filter (fun p => (p : ℝ) < N_1 N D)).length = k)
+    (S_r N D r)
 
 def claim_1 : Prop :=
-  ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, 0 ≤ C ∧
-    ∀ (N D B₁ : ℝ) (r : ℕ),
-      Real.log (Real.log N) > (1 + ε) * Real.log (Real.log D) →
-      0 < (1 + ε) * Real.log (Real.log D) →
-      0 < r →
-      (1 : ℝ) ≤ ε * (r : ℝ) →
-      ε * (r : ℝ) ≤ Real.log (Real.log N / Real.exp (Fsum D - B₁)) →
-      Real.log (Real.log N / Real.exp (Fsum D - B₁)) ≤ ε⁻¹ * (r : ℝ) →
-      ((BadUnion N D B₁ r).card : ℝ) / ((SrND N D r).card : ℝ) ≤
-        C * Real.exp (-c * Real.rpow (Real.log (Real.log N)) (1 / 3 : ℝ))
+  ∀ (ε : ℝ), 1 > ε ∧ ε > 0 →
+    ∃ (c C N₀ : ℝ), c > 0 ∧ C > 0 ∧
+      ∀ (N D : ℝ) (r : ℕ),
+        N ≥ N₀ →
+        Real.log (Real.log N) > (1 + ε) * Real.log (Real.log D) ∧ Real.log (Real.log D) > 0 →
+        (1 : ℝ) ≤ ε * (r : ℝ) ∧ ε * (r : ℝ) ≤ Real.log (u_val N D) ∧ Real.log (u_val N D) ≤ ε⁻¹ * (r : ℝ) →
+        let bad_union := Finset.biUnion
+          (Finset.filter (fun (k : ℕ) => |(r : ℝ) - 0.5 * (k : ℝ)| > (r : ℝ) ^ (2 / 3 : ℝ)) (Finset.range (r + 1)))
+          (fun k => S_r_k N D r k)
+        ((bad_union.card : ℝ) / ((S_r N D r).card : ℝ)) ≤
+          C * Real.exp (-c * (Real.log (Real.log N)) ^ (1 / 3 : ℝ))
 
 end Audit.A3038s7

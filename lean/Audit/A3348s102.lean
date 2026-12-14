@@ -1,46 +1,29 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s102
 
-def solFinset4 {F : Type*} [DecidableEq F] [Fintype F] [AddCommMonoid F]
-    (D : Finset F) (k : ℕ) (b : F) : Finset (Fin k → F) :=
-  Finset.univ.filter (fun f : Fin k → F =>
-    (∀ i, f i ∈ D) ∧ (∀ i j, f i = f j → i = j) ∧ (∑ i, f i) = b)
-
-def countM4 {F : Type*} [DecidableEq F] [Fintype F] [AddCommMonoid F]
+def countN2 {F : Type*} [DecidableEq F] [AddCommMonoid F]
     (D : Finset F) (k : ℕ) (b : F) : ℕ :=
-  (solFinset4 D k b).card
+  ((D.powersetCard k).filter (fun s => (∑ x ∈ s, x) = b)).card
 
-def fallingInt (x : ℤ) (k : ℕ) : ℤ :=
-  ∏ i ∈ Finset.range k, (x - (i : ℤ))
+def fallingRat (x : ℚ) (k : ℕ) : ℚ :=
+  ∏ i ∈ Finset.range k, (x - (i : ℚ))
 
-def dVal {F : Type*} [Field F] [Fintype F] [DecidableEq F] (k : ℕ) : ℤ :=
-  (countM4 (Finset.univ.erase (0 : F)) k (1 : F) : ℤ) -
-    (countM4 (Finset.univ.erase (0 : F)) k (0 : F) : ℤ)
+def binomRat (x : ℚ) (k : ℕ) : ℚ :=
+  fallingRat x k / (k.factorial : ℚ)
 
-def vInt {F : Type*} [Zero F] [DecidableEq F] (q : ℕ) (b : F) : ℤ :=
-  if b = 0 then (q : ℤ) - 1 else -1
+def vRat {F : Type*} [Zero F] [DecidableEq F] (q : ℕ) (b : F) : ℚ :=
+  if b = 0 then (q : ℚ) - 1 else -1
 
 def claim_1 : Prop :=
   ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (p : ℕ),
     Nat.Prime p → CharP F p →
-    ∀ (k : ℕ) (b : F),
-      (¬ p ∣ k →
-        dVal (F := F) k + (k : ℤ) * dVal (F := F) (k - 1) = 0 ∧
-        (Fintype.card F : ℤ) * (countM4 Finset.univ k b : ℤ) =
-          fallingInt (Fintype.card F : ℤ) k -
-            vInt (Fintype.card F) b *
-              (dVal (F := F) k + (k : ℤ) * dVal (F := F) (k - 1))) ∧
-      (p ∣ k →
-        dVal (F := F) k + (k : ℤ) * dVal (F := F) (k - 1) =
-          (Fintype.card F : ℤ) * dVal (F := F) (k - 1) ∧
-        (countM4 Finset.univ k b : ℤ) =
-          (Fintype.card F : ℤ) *
-            (countM4 (Finset.univ.erase (0 : F)) (k - 1) b : ℤ) ∧
-        (countM4 Finset.univ k b : ℤ) =
-          fallingInt ((Fintype.card F : ℤ) - 1) (k - 1) -
-            vInt (Fintype.card F) b * dVal (F := F) (k - 1))
+    ∀ (k : ℕ) (b : F), 1 ≤ k → k ≤ Fintype.card F - 1 →
+      (countN2 (Finset.univ.erase (0 : F)) k b : ℚ) =
+        (1 / (Fintype.card F : ℚ)) * binomRat ((Fintype.card F : ℚ) - 1) k +
+        (-1 : ℚ) ^ (k + k / p) * (vRat (Fintype.card F) b / (Fintype.card F : ℚ)) *
+          binomRat ((Fintype.card F : ℚ) / (p : ℚ) - 1) (k / p)
 
 end Audit.A3348s102

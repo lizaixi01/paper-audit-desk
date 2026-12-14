@@ -4,35 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3543s12
 
-structure UnitaryRing where
-  Carrier : Type
-  zero : Carrier
-  one : Carrier
-  add : Carrier → Carrier → Carrier
-  mul : Carrier → Carrier → Carrier
+structure UnitRing where
+  carrier : Type
+  add : carrier → carrier → carrier
+  mul : carrier → carrier → carrier
+  zero : carrier
+  one : carrier
 
-structure ModuleCategory (A : UnitaryRing) where
-  Carrier : Type
+structure TTFClass (A : UnitRing) where
+  underlying : Set A.carrier
+  torsionFree : Prop
+  products : Prop
+  coproducts : Prop
+  extensions : Prop
+  subobjects : Prop
+  quotients : Prop
 
-structure RecollementEquivalenceClasses (A : UnitaryRing) where
-  Carrier : Type
-  Equivalent : Carrier → Carrier → Prop
+structure TTFTriple (A : UnitRing) where
+  left : TTFClass A
+  middle : TTFClass A
+  right : TTFClass A
 
-structure TTFTriple (A : UnitaryRing) where
-  Carrier : Type
-  IsStrong : Prop
-  IsTTF : Prop
+structure IdempotentIdeal (A : UnitRing) where
+  underlying : Set A.carrier
+  isIdeal : Prop
+  idempotent : Prop
 
-structure IdempotentIdeal (A : UnitaryRing) where
-  Carrier : Type
-  IsIdempotent : Prop
+structure Recollement (A : UnitRing) where
+  identity : Nat
+
+def Recollements (A : UnitRing) : Set (Recollement A) := Set.univ
+def TTFTriples (A : UnitRing) : Set (TTFTriple A) := Set.univ
+def IdempotentIdeals (A : UnitRing) : Set (IdempotentIdeal A) := Set.univ
+
+def Bijection {X Y : Sort _} (f : X → Y) : Prop := Function.Bijective f
 
 def claim_1 : Prop :=
-  ∀ A : UnitaryRing,
-    ∃ R : RecollementEquivalenceClasses A,
-      ∃ T : TTFTriple A,
-        ∃ I : IdempotentIdeal A,
-          ∃ f : R.Carrier → T.Carrier, Function.Bijective f ∧
-          ∃ g : T.Carrier → I.Carrier, Function.Bijective g
+  ∀ A : UnitRing,
+    (∃ f : Recollements A → TTFTriples A, Bijection f) ∧
+    (∃ g : Recollements A → IdempotentIdeals A, Bijection g) ∧
+    (∃ h : TTFTriples A → IdempotentIdeals A, Bijection h)
 
 end Audit.A3543s12

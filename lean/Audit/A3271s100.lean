@@ -1,23 +1,41 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3271s100
 
-noncomputable def pd {n : ℕ} (g : (Fin n → ℝ) → ℝ) (i : Fin n) (y : Fin n → ℝ) : ℝ :=
-  deriv (fun t => g (Function.update y i t)) (y i)
-def LineAbsCont {n : ℕ} (g : (Fin n → ℝ) → ℝ) : Prop :=
-  ∀ i : Fin n, ∀ᵐ base ∂MeasureTheory.volume, ∀ a b : ℝ, a ≤ b → ∀ ε : ℝ, 0 < ε →
-    ∃ δ : ℝ, 0 < δ ∧ ∀ (ι : Type) [Fintype ι] (l r : ι → ℝ),
-      (∀ k, a ≤ l k ∧ l k ≤ r k ∧ r k ≤ b) → (∀ k, r k - l k < δ) →
-      (∀ k₁ k₂, k₁ ≠ k₂ → Disjoint (Set.Ioo (l k₁) (r k₁)) (Set.Ioo (l k₂) (r k₂))) →
-      ∑ k, |(fun t => g (Function.update base i t)) (r k) -
-        (fun t => g (Function.update base i t)) (l k)| < ε
-noncomputable def AlmostDiff {n : ℕ} (g : (Fin n → ℝ) → ℝ) : Prop :=
-  LineAbsCont g ∧ ∀ i : Fin n, MeasureTheory.LocallyIntegrable (fun y => pd g i y) MeasureTheory.volume
+noncomputable def axisLine (n : ℕ) (g : (Fin n → ℝ) → ℝ) (i : Fin n) (y : Fin n → ℝ) :
+    ℝ → ℝ := fun t => g (Function.update y i t)
+
+def absContOn (f : ℝ → ℝ) (s : Set ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+    ∀ (N : ℕ) (a b : Fin N → ℝ),
+      (∀ k, a k ≤ b k) →
+      (∀ k, Set.Ioo (a k) (b k) ⊆ s) →
+      (∀ k l, k ≠ l → Disjoint (Set.Ioo (a k) (b k)) (Set.Ioo (a l) (b l))) →
+      (∑ k, (b k - a k)) < δ → (∑ k, |f (b k) - f (a k)|) < ε
+
+noncomputable def partialAlong (n : ℕ) (g : (Fin n → ℝ) → ℝ) (i : Fin n)
+    (y : Fin n → ℝ) : ℝ := deriv (axisLine n g i y) (y i)
+
+def almostDifferentiable (n : ℕ) (g : (Fin n → ℝ) → ℝ) : Prop :=
+  (∀ i : Fin n, ∀ᵐ y ∂(MeasureTheory.volume : MeasureTheory.Measure (Fin n → ℝ)),
+      ∀ a b : ℝ, a ≤ b → absContOn (axisLine n g i y) (Set.Icc a b)) ∧
+  (∀ i : Fin n, ∀ᵐ y ∂(MeasureTheory.volume : MeasureTheory.Measure (Fin n → ℝ)),
+      DifferentiableAt ℝ (axisLine n g i y) (y i)) ∧
+  (∀ i : Fin n,
+      MeasureTheory.LocallyIntegrable (partialAlong n g i) MeasureTheory.volume)
+
+def weaklyDifferentiable (n : ℕ) (g : (Fin n → ℝ) → ℝ) : Prop :=
+  ∃ h : Fin n → (Fin n → ℝ) → ℝ,
+    MeasureTheory.LocallyIntegrable g MeasureTheory.volume ∧
+    (∀ i : Fin n, MeasureTheory.LocallyIntegrable (h i) MeasureTheory.volume) ∧
+    ∀ (i : Fin n) (φ : (Fin n → ℝ) → ℝ), ContDiff ℝ ⊤ φ → HasCompactSupport φ →
+      (∫ y, g y * (fderiv ℝ φ y (Pi.single i (1 : ℝ))) ∂MeasureTheory.volume)
+        = - ∫ y, h i y * φ y ∂MeasureTheory.volume
+
 def claim_1 : Prop :=
   ∀ (n : ℕ) (g : (Fin n → ℝ) → ℝ),
-    AlmostDiff g ↔
-      (LineAbsCont g ∧ ∀ i : Fin n, MeasureTheory.LocallyIntegrable (fun y => pd g i y) MeasureTheory.volume)
+    almostDifferentiable n g ↔ weaklyDifferentiable n g
 
 end Audit.A3271s100

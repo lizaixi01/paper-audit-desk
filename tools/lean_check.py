@@ -74,7 +74,12 @@ def guard_detailed(src, allowed_audit=()) -> list[dict]:
     too_large = len(src.encode('utf-8')) > MAX_BYTES
     src = src.replace('\r\n', '\n')
     lines = src.split('\n')
-    imports, body_line = _import_header(lines)
+    header = lines.copy()
+    if src.startswith('\ufeff'):
+        header[0] = header[0][1:]
+    imports, body_line = _import_header(header)
+    if src.startswith('\ufeff'):
+        imports = [(i, col + (i == 0), m) for i, col, m in imports]
     starts = [0] + [m.end() for m in re.finditer('\n', src)]
     body_start = starts[body_line] if body_line < len(starts) else len(src)
     body = src[body_start:]
@@ -88,7 +93,7 @@ def guard_detailed(src, allowed_audit=()) -> list[dict]:
             i = bisect_right(starts, pos) - 1
             line, col = i + 1, pos - starts[i] + 1
             if i not in snippets:
-                snippets[i] = lines[i].strip()[:80]
+                snippets[i] = (lines[i].lstrip('\ufeff') if i == 0 else lines[i]).strip()[:80]
             snippet = snippets[i]
         problems.append(dict(rule=rule, message=message, line=line, col=col, snippet=snippet))
 
@@ -98,13 +103,17 @@ def guard_detailed(src, allowed_audit=()) -> list[dict]:
 
     if too_large:
         add('max_bytes', '文件超过 2 MiB')
+    if src.startswith('\ufeff'):
+        add('bom', '文件开头含 UTF-8 BOM，请改存为 UTF-8 无 BOM 后再提交', 0)
     for m in CONTROL.finditer(src):
+        if m.start() == 0 and m.group() == '\ufeff':
+            continue
         add('control', '含控制字符或不可见字符', m.start())
     if not imports:
         add('missing_import', '开头至少要有一行 import Mathlib')
     for i, col, m in imports:
         if not (m == 'Mathlib' or m.startswith('Mathlib.') or m in allowed_audit):
-            add('import', f'不允许 import {m}（只能 Mathlib 和本题给出的 Audit 模块）', starts[i] + col)
+            add('import', f'不允许 import {m}（只能 Mathlib 和本题给出的 Audit 模块；私有或本地辅助库请将所需引理内联到提交文件中）', starts[i] + col)
     for token, name in FORBIDDEN:
         scan('forbidden', f'禁止使用 {name}', re.escape(token))
     for word in FORBIDDEN_WORDS:
@@ -224,6 +233,51 @@ _NAMED_DECL_RE = re.compile(
 _CLAIM_DEF_RE = re.compile(
     r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*def\s+(claim_\d+)\b'
 )
+
+
+_DEF_DECL_RE = re.compile(r'^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*(?:def|abbrev)\b')
+_LOG_DENOM_RE = re.compile(r'/\s*\(?\s*Real\.log\b|Real\.log\b[^\n)]*\)\s*⁻¹')
+atom = r'[^()\n]+'
+for _ in range(4):
+    atom = rf'(?:[^()\n]|\({atom}\))*'
+log_arg = rf'Real\.log\s+(?:\({atom}\)|[\w.]+)\s*'
+_LOG_GUARD_RE = re.compile(rf'{log_arg}≠\s*0|0\s*<\s*Real\.log\b|{log_arg}>\s*0')
+_TPROD_RE = re.compile(r"∏'|\btprod\b")
+
+
+def preflight_warnings(src) -> list[str]:
+    """仅提示定义中的默认值风险，不参与判定。"""
+    src = src.replace('\r\n', '\n')
+    lines = _without_comments(src).split('\n')
+    starts = [i for i, line in enumerate(lines) if _TOP_DECL_RE.match(line)]
+    warnings = []
+    for start, end in zip(starts, starts[1:] + [len(lines)]):
+        if not _DEF_DECL_RE.match(lines[start]):
+            continue
+        block = '\n'.join(lines[start:end])
+
+        def warn(message, hit):
+            line = start + block.count('\n', 0, hit.start())
+            warnings.append(f'{message}（第 {line + 1} 行：{lines[line].strip()[:80]}）')
+
+        names = re.findall(r"(?<![\w'])([A-Za-z_][\w']*)\s*:\s*(?:ℕ|Nat)(?!\w)", block)   # 只从词首匹配，避免长标识符上的平方级回溯
+        for binder in re.finditer(r"\(\s*([A-Za-z_][\w'\s]*)\s*:\s*(?:ℕ|Nat)\s*\)", block):
+            names.extend(binder[1].split())
+        for v in dict.fromkeys(names):
+            word = rf"(?<![\w']){re.escape(v)}(?![\w'])"
+            hit = re.search(rf'\^\s*\(\s*{word}\s*-\s*[1-9]\d*\s*\)', block)
+            positive = rf'(?:0\s*<\s*{word}|{word}\s*>\s*0|1\s*≤\s*{word}|{word}\s*≥\s*1|{word}\s*≠\s*0|0\s*≠\s*{word}|\b(?:Pos|NeZero)\s+{word})'
+            if hit and not re.search(positive, block):
+                warn(f'自然数减法作幂次（如 ^ ({v} - ...)）在 {v} = 0 时会截断为 ^ 0 = 1；若原文意为负幂请改用整数幂 zpow（如 ^ (({v} : ℤ) - 1)），或补全 1 ≤ {v} 前提', hit)
+        hit = _LOG_DENOM_RE.search(block)
+        guards = _LOG_GUARD_RE.finditer(block)
+        guarded = any(not re.search(r'/\s*\(?\s*$', block[:g.start()]) for g in guards)
+        if hit and not guarded:
+            warn('分母中出现 Real.log，请核对参数区间内是否存在使对数为 0 的内点（如 log 1 = 0 会触发 Lean 的 x / 0 = 0 默认值陷阱）', hit)
+        hit = _TPROD_RE.search(block)
+        if hit and not re.search(r'\bMultipliable\b', block):
+            warn("命题中出现无穷乘积 ∏' / tprod 但未见 Multipliable 条件：不可乘族在 Lean 中会静默返回默认值 1，请核对是否需显式收敛前提", hit)
+    return list(dict.fromkeys(warnings))
 
 
 def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=False):
@@ -723,7 +777,7 @@ ATTACHED = re.compile(r'(?m)^\s*theorem\s+(refute|prove)_(claim_\d+)\b')
 # 只判定直接写出的目标；更复杂的等价形式交给 Lean 内核。
 _DIRECT_ATTACHED = re.compile(
     r'(?m)^\s*theorem\s+(?P<kind>refute|prove)_(?P<claim>claim_\d+)\s*:\s*'
-    r'(?P<negation>¬|Not\b)?\s*(?:(?P=claim)|\(\s*(?P=claim)\s*\))\s*:='
+    r'(?P<negation>¬|Not\b)?\s*(?:(?:Audit\.A\d+\.)?(?P=claim)|\(\s*(?:Audit\.A\d+\.)?(?P=claim)\s*\))\s*:='
 )
 
 
@@ -732,26 +786,43 @@ def attached(src):
     return [('refute' if k == 'refute' else 'prove', c) for k, c in ATTACHED.findall(src)]
 
 
-OPEN_SHARE = 3       # open 的命题最多占全部的 1/OPEN_SHARE
+OPEN_SHARE = 3       # 全篇审计分（20×倍数）要求没证完的不超过 1/OPEN_SHARE；不再作为提交硬门槛
 OPEN_MIN = 15        # open 要写清楚卡在哪一步，至少这么多字
 
 
 def package_problems(meta, src):
-    """审计包：每条命题要么在 Lean 里附 prove_claim_k / refute_claim_k，要么在 JSON 里写 open（证不出也找不到反例时卡在哪一步）；
-    open 的不超过全部命题的 1/OPEN_SHARE。全部跳过（claims 为空）的不查。CI 和 desk.py lean-check 都用这一份。"""
+    """提交前本地检查：支持「先交纯陈述过审、冻结后再用 solve A<n> 批量补证明/反例」，也支持直接在 formalise 里附 prove_/refute_。
+    - 如果给某条显式写了 open，须至少 OPEN_MIN 字写清卡点；不写 open 也没附证明/反例则允许（先审陈述再证）。
+    - 附带的 prove_claim_k / refute_claim_k 目标极性写反时直接报错。
+    CI 和 desk.py lean-check 都用这一份。"""
     claims = [c for c in meta.get('claims') or [] if isinstance(c, dict)]
     if not claims:
         return []
     done = {c for _, c in attached(src)}
-    left = [c for c in claims if c.get('name') not in done]
     p = []
-    bare = [str(c.get('name')) for c in left if len(str(c.get('open') or '').strip()) < OPEN_MIN]
-    if bare:
-        p.append(f'这些命题既没附 prove_/refute_，也没在 JSON 里写 open（至少 {OPEN_MIN} 字，写清楚证明卡在哪一步、'
-                 f'反例试过哪些）：{"、".join(bare[:20])}。每条都要给出证明、反例，或者写明 open')
-    if OPEN_SHARE * len(left) > len(claims):
-        p.append(f'没附证明或反例的命题有 {len(left)} 条，超过全部 {len(claims)} 条的 1/{OPEN_SHARE}：'
-                 f'多证几条成立、或多找几条反例再交（最多 {len(claims) // OPEN_SHARE} 条可以 open）')
+    short_open = [str(c.get('name')) for c in claims
+                  if c.get('name') not in done and c.get('open') is not None
+                  and 0 < len(str(c.get('open') or '').strip()) < OPEN_MIN]
+    if short_open:
+        p.append(f'这些命题写了 open 但太简略（至少 {OPEN_MIN} 字，写清楚证明卡在哪一步、反例试过哪些；'
+                 f'如果打算先审陈述再写证明，删掉 open 字段即可）：{"、".join(short_open[:20])}')
+    for m in _DIRECT_ATTACHED.finditer(_without_comments(src)):
+        kind, claim, negation = m.group('kind', 'claim', 'negation')
+        if kind == 'prove' and negation:
+            p.append(f'prove_{claim} 写成了否定类型 ¬ {claim}，若为反例请改名为 refute_{claim}')
+        elif kind == 'refute' and not negation:
+            p.append(f'refute_{claim} 写成了正向类型 {claim}，若为证明请改名为 prove_{claim}，若为反例请写 ¬ {claim}')
+    return p
+
+
+def batch_solution_problems(src):
+    """批量补交证明/反例（solve A<n>）的文本级预检：至少有一条 prove_claim_k / refute_claim_k，无重名，极性未写反。"""
+    extra = attached(src)
+    p = []
+    if not extra:
+        p.append('文件里没有找到 theorem prove_claim_k 或 theorem refute_claim_k（例如 theorem prove_claim_1 : Audit.A10.claim_1 := …）')
+    if len({c for _, c in extra}) != len(extra):
+        p.append('每条命题在同一个文件里最多附一个 prove_claim_k 或 refute_claim_k')
     for m in _DIRECT_ATTACHED.finditer(_without_comments(src)):
         kind, claim, negation = m.group('kind', 'claim', 'negation')
         if kind == 'prove' and negation:
@@ -872,6 +943,53 @@ def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None
     if bad:
         return dict(ok=False, fault=False, module=module, errors=[f'用到了不允许的公理：{", ".join(bad)}'])
     return dict(ok=True, fault=False, module=module, errors=[], axioms=used, source=wrap(module, imports, body))
+
+
+def check_batch_solution(n, fid, src):
+    """批量证明/证伪（solve A<n>）：一个 Lean 文件里放多条 theorem prove_claim_k / theorem refute_claim_k，
+    一次编译核对全部目标类型（Audit.A<n>.claim_k 或 ¬ Audit.A<n>.claim_k）与标准公理。"""
+    module = f'Sub.S{n}'
+    audit_mod = f'Audit.{fid}'
+    problems = guard(src, allowed_audit={audit_mod}) + batch_solution_problems(src)
+    if problems:
+        return dict(ok=False, fault=False, module=module, errors=problems)
+    extra = attached(src)
+    imports, body = split_imports(src)
+    imports = list(dict.fromkeys(imports + [audit_mod]))
+    queries, goals = [], []
+    for kind, c in extra:
+        goal = f'¬ {audit_mod}.{c}' if kind == 'refute' else f'{audit_mod}.{c}'
+        goals.append(goal)
+        queries += [f'example : {goal} := {module}.{kind}_{c}', f'#print axioms {module}.{kind}_{c}']
+    wrapped = wrap(module, imports, body)
+    names = [f'{k}_{c}' for k, c in extra]
+
+    def verify_axioms(out):
+        axioms = _axioms(out)
+        bad = {nm: sorted(set(axioms.get(f'{module}.{nm}', ['?'])) - ALLOWED_AXIOMS) for nm in names}
+        bad = {nm: a for nm, a in bad.items() if a}
+        if bad:
+            return dict(ok=False, fault=False, module=module,
+                        errors=[f'{nm} 用到了不允许的公理：{", ".join(a)}' for nm, a in bad.items()])
+        return dict(ok=True, fault=False, module=module, errors=[], solved=[[k, c] for k, c in extra], source=wrapped)
+
+    if _lsp_enabled() and all(m == 'Mathlib' or m == audit_mod for m in imports):
+        ref_txt = body + '\n' + '\n'.join(goals)
+        inlined = _inline_audit_blocks([audit_mod], extra_refs=ref_txt,
+                                       target_by_mod={audit_mod: {c for _, c in extra}}, proof_body=body)
+        if inlined is not None:
+            lsp_body = f'{inlined}\n\nnamespace {module}\n\n{body.strip()}\n\nend {module}\n\n' + '\n'.join(queries) + '\n'
+            min_line = LSP_HEADER.count('\n') + inlined.count('\n') + 2
+            lsp_res = _lsp_check_body(lsp_body, min_err_line=min_line)
+            if lsp_res is not None:
+                ok, errors, out, slow = lsp_res
+                return verify_axioms(out) if ok else dict(ok=False, fault=slow, module=module, errors=errors)
+    if _lsp_enabled():
+        _ensure_oleans([audit_mod])
+    ok, errors, out, slow = compile_and_query(module, wrapped, queries, build=False)
+    if not ok:
+        return dict(ok=False, fault=slow, module=module, errors=errors)
+    return verify_axioms(out)
 
 
 def check_solutions_batch(items):

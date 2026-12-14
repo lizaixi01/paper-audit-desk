@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3336s96
 
 def RipsComplex {Γ : Type*} [PseudoMetricSpace Γ] (d : ℝ) (S : Set Γ) :

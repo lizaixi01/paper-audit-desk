@@ -1,10 +1,11 @@
 """审核规则的单元测试：python3 -m unittest tools/test_ci.py"""
-import json, os, sys, tempfile, unittest
+import io, json, os, sys, tempfile, unittest
 from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ci  # noqa: E402
+import desk  # noqa: E402
 os.environ['DESK_NO_ARXIV'] = '1'   # 测试不连 arXiv
 
 
@@ -31,6 +32,18 @@ class Rules(unittest.TestCase):
         self.assertTrue(ci.same('Theorems 3.1 and 3.2', 'Theorem 3.2'))
         self.assertFalse(ci.same('Theorem 5.2 Case 1', 'Theorem 1'))
         self.assertFalse(ci.same('Lemma 2', 'Theorem 2'))
+
+    def test_label_subitem_lists_and_ranges(self):
+        # 列举、区间写法的每个子项都要认，不能只认第一个。
+        for a, b in [('Theorem 1 (i)-(iii)', 'Theorem 1(ii)'), ('Theorem 1(i),(ii)', 'Theorem 1(ii)'),
+                     ('Theorem 1 (i-iii)', 'Theorem 1(ii)'), ('Theorem 1(a) and 3', 'Theorem 3'),
+                     ('Theorem 1.2 (1)', 'Theorem 1.2 (a)')]:   # 数字对字母：风格不同只按编号比
+            self.assertTrue(ci.same(a, b), (a, b))
+            self.assertEqual(ci.same(a, b), desk._same_label(a, b), (a, b))
+        for a, b in [('Theorem 1(i),(ii)', 'Theorem 1(iii)'), ('Lemma 2.4 (ii)', 'Lemma 2.4 (iii)'),
+                     ('Theorem 2(1), r=3', 'Theorem 1'), ('Theorem 4 (2)', 'Theorem 2'), ('Theorem 2.1', 'Theorem 2.10')]:
+            self.assertFalse(ci.same(a, b), (a, b))   # 后两条：子项编号不能当成主编号，主定理分不再误发
+            self.assertEqual(ci.same(a, b), desk._same_label(a, b), (a, b))
 
     def test_milder_severity_wins(self):
         self.assertEqual(ci.milder('实质性', '轻微'), '轻微')
@@ -111,6 +124,20 @@ class Rules(unittest.TestCase):
         self.assertEqual(q[0]['lean']['names'], ['A1.claim_1', 'A2.claim_1'])
 
 
+class Output(unittest.TestCase):
+    def test_say_reconfigures_legacy_stdout_for_math_symbols(self):
+        # Windows often starts Python with a code-page encoded stdout.  A real
+        # TextIOWrapper makes sure this exercises the same reconfigure() path.
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding='ascii')
+        with tempfile.TemporaryDirectory() as root:
+            with mock.patch.object(ci, 'ROOT', Path(root)), mock.patch.object(sys, 'stdout', stream):
+                ci.say('Lean 反例：¬ claim_1')
+                stream.flush()
+        self.assertIn('¬ claim_1', raw.getvalue().decode('utf-8'))
+        stream.detach()
+
+
 class LeadsReopen(unittest.TestCase):
     """Python 时期审完、但历史线索还没人形式化的论文重新开放领取；线索被形式化后自动关上。"""
     def setUp(self):
@@ -141,6 +168,7 @@ class LeadsReopen(unittest.TestCase):
         msg = self.claim('claim 2501.00001')
         self.assertIn('Theorem 1（参与者标注：实质性）', msg)
         self.assertIn('desk.py formalise 2501.00001', msg)
+        self.assertIn('"next": "python3 desk.py prompt 2501.00001 --json"', msg)
         self.assertNotIn('submit', msg)
         c = ci.load('claims.json', {})['2501.00001']
         self.assertEqual((c['status'], c['user'], c['lead_for']), ('claimed', 'x', [dict(label='Theorem 1', severity='实质性')]))
@@ -199,7 +227,10 @@ class Add(unittest.TestCase):
         self.assertTrue((ci.ROOT / 'comment.quiet').exists())
 
     def test_rejections_carry_reason(self):
-        self.assertIn('"reason": "duplicate"', self.add('add 2501.00001'))
+        duplicate = self.add('add 2501.00001')
+        self.assertIn('"reason": "duplicate"', duplicate)
+        self.assertNotIn('可以直接领取', duplicate)
+        self.assertIn('python3 desk.py tasks --search 2501.00001 --json', duplicate)
         self.assertIn('"reason": "audited"', self.add('add 2501.00002'))
         with mock.patch.object(ci, 'in_deepmind', return_value=True):
             self.assertIn('"reason": "deepmind"', self.add('add 2501.00003'))
@@ -350,3 +381,47 @@ class QualityGate(unittest.TestCase):
         stuck = ci.unresolved_papers(fixed, 'w')
         self.assertEqual(len(stuck), 0)
         self.assertIsNone(ci.quality_gate(fixed, 'w', 'new'))          # 没过审的论文不到 5 篇：照常
+
+    def test_coverage_ignores_non_core_results(self):
+        f = dict(coverage=dict(
+            results=['Theorem 1', 'Main Theorem 2', 'Lemma 3', 'Proposition 4', 'Corollary 5',
+                     'Example 6', 'Remark 7', 'Fact 8', 'Claim 9', 'Eq. (10)', 'PR1', 'Reduction 2', 'Example after Theorem 1'],
+            missing=['Corollary 5', 'Example 6', 'Remark 7', 'Fact 8', 'Claim 9', 'Eq. (10)', 'PR1', 'Reduction 2', 'Example after Theorem 1'],
+        ))
+        frac, miss = ci.coverage(f)
+        self.assertEqual(miss, ['Corollary 5'])
+        self.assertAlmostEqual(frac, 4 / 5)
+
+    def test_quality_excludes_collateral_intended_and_caps_per_paper(self):
+        claims = {}
+        # 同一篇大论文的 20 条 problem，最多只占窗口 QUALITY_PER_PAPER（5）条
+        for i in range(20):
+            claims[f'A1.claim_{i}'] = dict(user='w', paper='big', label=f'Lemma {i}', status='disputed',
+                                           reviews=[dict(user='desk-ai', verdict='problem', note='写错了', at=f't{i:03d}')])
+        # 历史连坐（本身没问题）和 (intended) 命题不计入质量闸门
+        claims['A2.claim_1'] = dict(user='w', paper='p2', label='Theorem 1', status='disputed',
+                                    reviews=[dict(user='desk-ai', verdict='problem', note='覆盖不全，整份退回（漏了 Lemma 2）', at='u1')])
+        claims['A2.claim_2'] = dict(user='w', paper='p2', label='Theorem 1 (intended)', status='disputed',
+                                    reviews=[dict(user='desk-ai', verdict='problem', note='没有按印刷版写', at='u2')])
+        # 连坐但标注了「这条本身也有问题」的照算
+        claims['A2.claim_3'] = dict(user='w', paper='p2', label='Lemma 2', status='disputed',
+                                    reviews=[dict(user='desk-ai', verdict='problem', note='覆盖不全，整份退回（漏了 Lemma 3）；这条本身也有问题：少了条件', at='u3')])
+        # 另外 6 篇正常过审的论文
+        for i in range(6):
+            claims[f'A{10 + i}.claim_1'] = dict(user='w', paper=f'ok{i}', label='Theorem 1', status='frozen',
+                                                reviews=[dict(user='desk-ai', verdict='ok', note='', at=f'v{i}')])
+        n, bad = ci.quality(dict(claims=claims, forms={}), 'w')
+        self.assertEqual((n, bad), (12, 6))       # big 占 5 + p2 占 1 + ok 占 6；6/12 未超过一半
+        self.assertIsNone(ci.quality_gate(dict(claims=claims, forms={}), 'w', 'new'))
+
+    def test_unsolved_statement_cap_blocks_spam_not_normal_flow(self):
+        forms = {f'A{i}': dict(id=f'A{i}', paper=f'p{i}', user='w', package=True) for i in range(10)}
+        claims = {f'A{i}.claim_1': dict(id=f'A{i}.claim_1', form=f'A{i}', paper=f'p{i}', user='w', status='frozen', reviews=[])
+                  for i in range(10)}
+        lean = dict(forms=forms, claims=claims)
+        msg = ci.quality_gate(lean, 'w', 'new')
+        self.assertIsNotNone(msg)
+        self.assertIn('solve ', msg)
+        # 其中一篇交了证明后降到 9 篇（< 10），立刻放行
+        lean['claims']['A0.claim_1']['status'] = 'proved'
+        self.assertIsNone(ci.quality_gate(lean, 'w', 'new'))

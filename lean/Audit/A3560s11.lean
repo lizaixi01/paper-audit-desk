@@ -4,19 +4,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s11
 
-structure GraphPotential where
-  V : Type
-  [fintypeV : Fintype V]
-  [decV : DecidableEq V]
-  DivG : Type
-  is_q_reduced : V → DivG → Prop
-  linear_system_q : V → DivG → Set DivG
-  b_q : V → DivG → ℚ
-
+def Divisor (V : Type) := V → ℤ
+def IsQReduced {V : Type} (outdeg : Set V → V → ℤ) (q : V) (D : Divisor V) : Prop :=
+  (∀ v : V, v ≠ q → 0 ≤ D v) ∧ ∀ A : Set V, A.Nonempty → (∀ v : V, v ∈ A → v ≠ q) → ∃ v : V, v ∈ A ∧ D v < outdeg A v
+def InAbsQ {V : Type} (Laplacian : Divisor V → Divisor V) (q : V) (D E : Divisor V) : Prop :=
+  (∀ v : V, v ≠ q → 0 ≤ E v) ∧ ∃ f : Divisor V, ∀ v : V, E v - D v = Laplacian f v
 def claim_1 : Prop :=
-  ∀ (G : GraphPotential) (q : G.V) (D : G.DivG),
-    G.is_q_reduced q D ↔
-      (D ∈ G.linear_system_q q D ∧
-        ∀ D' ∈ G.linear_system_q q D, D' ≠ D → G.b_q q D < G.b_q q D')
+  ∀ (V : Type) [Fintype V] [DecidableEq V]
+    (outdeg : Set V → V → ℤ)
+    (Laplacian : Divisor V → Divisor V)
+    (b : Divisor V → ℚ)
+    (q : V) (D : Divisor V),
+    IsQReduced outdeg q D ↔
+      InAbsQ Laplacian q D D ∧ ∀ D' : Divisor V, InAbsQ Laplacian q D D' → D' ≠ D → b D < b D'
 
 end Audit.A3560s11

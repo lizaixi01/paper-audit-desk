@@ -1,30 +1,23 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s84
 
-def HammingDist {n : ℕ} {F : Type*} [DecidableEq F] (u v : Fin n → F) : ℕ :=
-  (Finset.univ.filter (fun i => u i ≠ v i)).card
+def HasDegreeWord (p k : ℕ) [Fact p.Prime] (u : {x : ZMod p // x ≠ 0} → ZMod p) : Prop :=
+  ∃! P : Polynomial (ZMod p),
+    P.natDegree ≤ p - 1 - 1 ∧ P.natDegree = k ∧
+      ∀ x : {x : ZMod p // x ≠ 0}, Polynomial.eval x.val P = u x
 
-def IsCodeword {p n : ℕ} (k : ℕ) (x v : Fin n → ZMod p) : Prop :=
-  ∃ f : Polynomial (ZMod p), f.natDegree ≤ k - 1 ∧
-    ∀ i : Fin n, Polynomial.eval (x i) f = v i
-
-def HasDegreeWord {p n : ℕ} (k : ℕ) (x u : Fin n → ZMod p) : Prop :=
-  ∃ f : Polynomial (ZMod p), f.natDegree = k ∧
-    ∀ i : Fin n, Polynomial.eval (x i) f = u i
-
-def IsDeepHole {p n : ℕ} (k : ℕ) (x u : Fin n → ZMod p) : Prop :=
-  (∀ v : Fin n → ZMod p, IsCodeword k x v →
-    n - k ≤ HammingDist u v) ∧
-  ∃ v : Fin n → ZMod p, IsCodeword k x v ∧ HammingDist u v = n - k
+def IsDeepHoleWord (p k : ℕ) [Fact p.Prime] (u : {x : ZMod p // x ≠ 0} → ZMod p) : Prop :=
+  (∃ Q : Polynomial (ZMod p), Q.natDegree ≤ k - 1 ∧
+    (Finset.univ.filter (fun x => u x ≠ Polynomial.eval x.val Q)).card = p - 1 - k) ∧
+  ∀ Q : Polynomial (ZMod p), Q.natDegree ≤ k - 1 →
+    p - 1 - k ≤ (Finset.univ.filter (fun x => u x ≠ Polynomial.eval x.val Q)).card
 
 def claim_1 : Prop :=
-  ∀ k : ℕ, ∃ B : ℕ, ∀ p : ℕ, Nat.Prime p → B < p → 1 ≤ k → k ≤ p - 1 →
-    ∀ x : Fin (p - 1) → ZMod p, Function.Injective x →
-      (∀ a : ZMod p, a ≠ 0 → ∃ i : Fin (p - 1), x i = a) →
-      ∀ u : Fin (p - 1) → ZMod p,
-        (HasDegreeWord k x u ↔ IsDeepHole k x u)
+  ∀ k : ℕ, 1 ≤ k → ∃ B : ℕ, ∀ (p : ℕ) [Fact p.Prime], B ≤ p → k ≤ p - 1 →
+    ∀ u : {x : ZMod p // x ≠ 0} → ZMod p,
+      HasDegreeWord p k u ↔ IsDeepHoleWord p k u
 
 end Audit.A3348s84
