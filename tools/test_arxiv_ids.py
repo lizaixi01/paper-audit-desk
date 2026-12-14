@@ -22,6 +22,10 @@ class ArxivIds(unittest.TestCase):
     def test_paper_id_accepts_versioned_pdf_links(self):
         self.assertEqual(ci.paper_id('add https://arxiv.org/abs/2501.01234v2?download=1'), '2501.01234')
         self.assertEqual(ci.paper_id('add https://arxiv.org/pdf/math/0207208v3.pdf#page=2'), 'math/0207208')
+        self.assertEqual(ci.paper_id('claim https://arxiv.org/pdf/math.nt/0207208v3.PDF'), 'math/0207208')
+        self.assertEqual(ci.paper_id('claim HEP-TH/9212084V2'), 'hep-th/9212084')
+        self.assertIsNone(ci.paper_id('add 2501.01234v2extra'))
+        self.assertIsNone(ci.paper_id('add 2501.012345'))
 
     def test_norm_id(self):
         self.assertEqual(ci.norm_id('math.CO/0207208v2'), 'math/0207208')

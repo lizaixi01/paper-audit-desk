@@ -453,17 +453,13 @@ ARXIV_ID = r'(?:\d{4}\.\d{4,5}|[a-z][a-z-]*(?:\.[A-Z]{2})?/\d{7})'
 
 def norm_id(pid):
     """去掉版本号和旧编号里的子类：math.CO/0207208v2 → math/0207208。"""
-    pid = re.sub(r'v\d+$', '', str(pid).strip())
-    return re.sub(r'^([a-z-]+)\.[A-Z]{2}/', r'\1/', pid)
+    pid = re.sub(r'v\d+$', '', str(pid).strip().lower())
+    return re.sub(r'^([a-z-]+)\.[a-z]{2}/', r'\1/', pid)
 
 
 def paper_id(text):
-    """从 issue 标题取 arXiv 编号，允许版本号和 PDF 链接后缀。"""
-    # 标题通常只有裸编号，但网页表单和手工 issue 也会粘贴
-    # ``.../abs/2501.01234v2``、``...pdf?download=1``。\b 会把编号
-    # 后面的 v2 视为同一个单词的一部分，导致这些写法完全匹配不到。
-    m = re.search(rf'(?<![\w.])({ARXIV_ID})(?:v\d+)?(?:\.pdf)?(?:[?#][^\s]*)?(?!\w)', text,
-                  flags=re.I)
+    # 版本号和编号之间没有单词边界；.pdf、查询参数和片段前则有。
+    m = re.search(rf'\b({ARXIV_ID})(?:v\d+)?\b', text, re.I)
     return norm_id(m.group(1)) if m else None
 
 
