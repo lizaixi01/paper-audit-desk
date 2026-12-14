@@ -1111,7 +1111,7 @@ def checker():
     spec = importlib.util.spec_from_file_location('desk_lean_check', path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    has_lake = subprocess.run(['sh', '-c', 'command -v lake'], capture_output=True).returncode == 0
+    has_lake = shutil.which('lake') is not None
     return mod, full and has_lake, ('' if full else '没有在本仓库的 clone 里运行') or ('' if has_lake else '没有装 Lean（找不到 lake）')
 
 
