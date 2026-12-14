@@ -651,7 +651,9 @@ def add_status(r, wait, end):
 def arxiv_id(ref):
     """arXiv 编号的各种写法 → 不带版本号的编号：2501.01234、arXiv:2501.01234v2、https://arxiv.org/abs/…、/pdf/….pdf、math/0207208。"""
     x = re.sub(r'^(?:https?://)?(?:www\.)?arxiv\.org/(?:abs|pdf)/', '', ref.strip(), flags=re.I)
-    x = re.sub(r'^arxiv:\s*', '', x, flags=re.I).removesuffix('.pdf').strip('/')
+    x = re.split(r'[?#]', x, maxsplit=1)[0]
+    x = re.sub(r'^arxiv:\s*', '', x, flags=re.I)
+    x = re.sub(r'\.pdf$', '', x, flags=re.I).strip('/')
     x = re.sub(r'v\d+$', '', x)
     return x if re.fullmatch(r'\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7}', x) else None
 

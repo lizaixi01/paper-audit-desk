@@ -85,6 +85,12 @@ class Status(unittest.TestCase):
         self.assertEqual(self.check(out)[1]['status'], 'rejected')
 
 
+class ArxivId(unittest.TestCase):
+    def test_pdf_urls_with_query_or_uppercase_suffix(self):
+        self.assertEqual(desk.arxiv_id('https://arxiv.org/pdf/2501.01234.PDF?download=1'), '2501.01234')
+        self.assertEqual(desk.arxiv_id('arXiv:math/0207208v2#page=1'), 'math/0207208')
+
+
 class Submit(unittest.TestCase):
     def run_main(self, *argv):
         calls = []
