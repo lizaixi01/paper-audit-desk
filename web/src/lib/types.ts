@@ -37,6 +37,10 @@ export interface Task {
   topic?: string
   citations?: Num
   citations_checked?: Bool
+  /** 后端 tools/venue.py 查的：true = OpenAlex、Semantic Scholar、arXiv 都没查到正式发表版本。没查过时没有这个字段。 */
+  preprint?: Bool
+  /** 发表处（期刊/会议名）；纯预印本没有。 */
+  venue?: string
   cls?: string
   why?: string
   source?: string
@@ -73,6 +77,10 @@ export interface Paper {
   topic?: string
   citations_checked?: Bool
   citations?: Num
+  /** 后端 tools/venue.py 查的：true = OpenAlex、Semantic Scholar、arXiv 都没查到正式发表版本。没查过时没有这个字段。 */
+  preprint?: Bool
+  /** 发表处（期刊/会议名）；纯预印本没有。 */
+  venue?: string
 }
 
 export interface SubmissionClaim {

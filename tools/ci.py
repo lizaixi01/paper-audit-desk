@@ -872,6 +872,11 @@ def expire():
         citations.main()
     except Exception as e:  # noqa: BLE001
         print('补引用数失败：', e)
+    try:  # 同样顺手标出纯预印本（没查过的、和 30 天前查过仍是预印本的）
+        import venue
+        venue.main()
+    except Exception as e:  # noqa: BLE001
+        print('查发表情况失败：', e)
     refresh()  # 过期的交叉复核领取会重新开放；赏金倍数随引用数更新
     import lean_desk  # Lean 分随规则和引用数变化，每小时全量重算一次
     lean_desk.sync(lean_desk.state())
