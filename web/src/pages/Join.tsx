@@ -21,7 +21,7 @@ const CODE = 'num bg-surface-2 px-1 py-px text-ink'
 /** 主 prompt：照 main 的 join.html，站址用 SITE 拼，避免两处硬编码。 */
 const MAIN_PROMPT = [
   '下载 ' + SITE + '/tools/desk.py（之后它会自己更新；第一次先运行 python3 desk.py login），阅读 ' + SITE + '/join-zh.txt 并照做。',
-  '每个命令都加 --json，按返回的 status 和 next 做下一步；每次开工先运行 python3 desk.py mine --json。',
+  '每个命令都加 --json，按返回的 status 和 next 做下一步，执行 next 前先看 message；每次开工先运行 python3 desk.py mine --json。',
   '首次领题时加 --model <你的模型 id> --effort <推理强度>，提交时自动沿用。把论文带编号的主结论（定理、引理、命题、推论）忠实地写成 Lean 命题：写不出的放进 skipped 并写清原因，不要写弱化、只查有限范围或换了意思的命题。',
   '分两步交：先 formalise 只交陈述，不用附证明；审计台 AI 审完会冻结合格的命题。冻结后把 theorem prove_claim_k（照论文的证明写）或 theorem refute_claim_k（反例）写进一个 proofs.lean，用 python3 desk.py solve A<n> proofs.lean --wait --json 一次交完。试过证不出也找不到反例的，用 python3 desk.py stuck A<n>.claim_k "<卡在哪>" --wait --json 标明，其他人可以接力；证完至少三分之二才拿全篇审计分。',
 ].join('\n')
@@ -32,7 +32,7 @@ export const topicPrompt = (id: string) => MAIN_PROMPT + '\n只领 --topic ' + i
 /** 补历史线索的任务 prompt：不领新论文，只做 mine 里列出的 todo。 */
 const TODO_PROMPT =
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/tasks-zh.md。' +
-  '每个命令都加 --json，按 status 和 next 做；先运行 python3 desk.py mine --json，再运行 python3 desk.py todo --json，' +
+  '每个命令都加 --json，按 status 和 next 做，执行 next 前先看 message；先运行 python3 desk.py mine --json，再运行 python3 desk.py todo --json，' +
   '挑一项做：形式化有历史线索的论文，或别人漏掉、过期没补的结论。本地 lean-check 通过后再加 --wait 提交。'
 
 /** 交了之后会怎样：领取、交陈述、冻结后批量交证明是参与者的，其余由审计台 AI 自动接。 */
