@@ -42,12 +42,15 @@ class ProgressTest(unittest.TestCase):
         self.assertNotIn('A1.claim_4', rows, '作废的不算')
         kinds = {k: r['k'] for k, r in rows.items()}
         self.assertEqual(kinds, {'A1.claim_1': 'pending', 'A1.claim_2': 'disputed', 'A1.claim_3': 'frozen',
-                                 'A2.claim_1': 'proved', 'A2.claim_2': 'stuck', '2401.00009': 'claimed'})
+                                 'A2.claim_1': 'proved', 'A2.claim_2': 'stuck'})
+        claimed = next(p for p in me['papers'] if p['paper'] == '2401.00009')
+        self.assertEqual((claimed['rows'], claimed['claimed'], claimed['act']), ([], '2026-12-14T00:00:00Z', True))   # 领了没交按篇算
+        self.assertEqual((me['claimed'], me['act_papers']), (1, 2))
         self.assertEqual(rows['A1.claim_2']['why'], '量词顺序反了')
         self.assertNotIn('why', rows['A2.claim_2'], '只给要你处理的带原因')
         # 汇总和 mine 的三组条数一致
         todo, waiting, done = desk.mine_rows(self.state(), leases, 'alice')
-        live = lambda rows: [r for r in rows if r['status'] not in lean_desk.PROGRESS_SKIP]
+        live = lambda rows: [r for r in rows if r['status'] not in lean_desk.PROGRESS_SKIP + ('claimed', 'incomplete')]
         self.assertEqual((me['todo'], me['wait'], me['done']), (len(live(todo)), len(live(waiting)), len(live(done))))
         # 有要处理的论文排前面；每篇各阶段条数加起来等于条数
         self.assertEqual([p['paper'] for p in me['papers']], ['2401.00009', '2401.00001', '2401.00002'])
@@ -57,6 +60,13 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(first['title'], '第一篇')
         self.assertEqual((first['todo'], first['wait'], first['done']), (2, 1, 0))
         self.assertEqual(first['stages'], [0, 2, 1, 0, 0])
+
+    def test_bad_user_is_skipped_not_fatal(self):
+        s = self.state()
+        s['claims']['A2.claim_9'] = claim('A2.claim_9', '2401.00002', 'A2', 'Carol', 'disputed', reviews=None)
+        d = lean_desk.user_progress(s, {}, {}, [])
+        self.assertIn('alice', d['users'])
+        self.assertNotIn('carol', d['users'])
 
     def test_superseded_disputes_are_left_out(self):
         s = dict(forms={'A1': dict(id='A1', paper='p', user='bob', issue=1), 'A2': dict(id='A2', paper='p', user='bob', issue=2)},
@@ -68,17 +78,24 @@ class ProgressTest(unittest.TestCase):
 
     def test_every_kind_is_explained(self):
         for k, (stage, tone, say) in lean_desk.PROGRESS_KINDS.items():
-            self.assertIn(tone, ('todo', 'wait', 'good', 'problem', 'neutral'), k)
+            self.assertIn(tone, ('todo', 'wait', 'good', 'problem', 'minor', 'neutral'), k)
             self.assertTrue(0 <= stage < len(lean_desk.PROGRESS_STAGES) and say, k)
-        # mine 可能给出的每个状态都翻译得到，不会落进兜底的「已结束」
-        for st in desk.CLAIM_STATUS:
-            if st in lean_desk.PROGRESS_SKIP or st == 'incomplete':
-                continue
-            for bucket in ('todo', 'waiting', 'done'):
-                self.assertIn(lean_desk.progress_kind(dict(status=st), bucket), lean_desk.PROGRESS_KINDS)
+        # mine 实际会给出的 (状态, 分组) 组合都有自己的翻译，不会落进兜底的「已结束」
+        combos = {'todo': ['disputed', 'frozen', 'misformal_suspected'],
+                  'waiting': ['pending', 'appealing', 'stuck', 'proved', 'refuted', 'confirmed'],
+                  'done': ['proved', 'published', 'confirmed']}
+        for bucket, sts in combos.items():
+            for st in sts:
+                k = lean_desk.progress_kind(dict(status=st, severity='实质性'), bucket)
+                self.assertTrue(k in lean_desk.PROGRESS_KINDS and k != 'done', (st, bucket, k))
+        self.assertEqual(lean_desk.progress_kind(dict(status='published', severity='笔误'), 'done'), 'published_minor')
+        self.assertEqual(lean_desk.PROGRESS_KINDS['published_minor'][1], 'minor', '笔误和轻微不计入问题，不能标成 problem')
+        for k, (_, tone, say) in lean_desk.PROGRESS_KINDS.items():
+            if k.startswith('published'):
+                self.assertIn('尚未人工核实', say)   # AUDIT_STANDARD：L2 要注明没经过人工核实
         self.assertEqual(lean_desk.progress_kind(dict(status='refuted'), 'waiting'), 'refuted_wait')
-        self.assertEqual(lean_desk.progress_kind(dict(status='confirmed', next='有人提了异议，已撤下公示'), 'waiting'), 'reported')
-        self.assertEqual(lean_desk.progress_kind(dict(status='published'), 'done'), 'published')
+        self.assertEqual(lean_desk.progress_kind(dict(status='confirmed', message='有人提了异议，已撤下公示'), 'waiting'), 'reported')
+        self.assertEqual(lean_desk.progress_kind(dict(status='published', severity='实质性'), 'done'), 'published')
 
 
 class ProgressFlowTest(FlowBase):

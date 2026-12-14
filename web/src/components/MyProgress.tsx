@@ -12,12 +12,13 @@ import '../styles/progress.css'
 
 const TONES: { tone: ProgressTone; label: string }[] = [
   { tone: 'good', label: '证明成立' },
-  { tone: 'problem', label: '发现论文问题' },
+  { tone: 'problem', label: '确认实质性问题' },
+  { tone: 'minor', label: '只是笔误或轻微' },
   { tone: 'neutral', label: '已结束，无结论' },
   { tone: 'wait', label: '在等结果' },
   { tone: 'todo', label: '要你处理' },
 ]
-const DONE: ProgressTone[] = ['good', 'problem', 'neutral']
+const DONE: ProgressTone[] = ['good', 'problem', 'minor', 'neutral']
 type Filter = 'all' | 'todo' | 'wait' | 'done'
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: '全部' },
@@ -28,7 +29,7 @@ const FILTERS: { key: Filter; label: string }[] = [
 const STEP = 10
 
 function toneCounts(data: ProgressData, rows: ProgressRow[]) {
-  const out: Record<ProgressTone, number> = { good: 0, problem: 0, neutral: 0, wait: 0, todo: 0 }
+  const out: Record<ProgressTone, number> = { good: 0, problem: 0, minor: 0, neutral: 0, wait: 0, todo: 0 }
   for (const r of rows) {
     const k = data.kinds[r.k]
     if (k) out[k.tone]++
@@ -37,13 +38,13 @@ function toneCounts(data: ProgressData, rows: ProgressRow[]) {
 }
 
 function paperFilter(p: ProgressPaper): Exclude<Filter, 'all'> {
-  if (p.todo || p.missing?.length) return 'todo'
+  if (p.act) return 'todo'
   return p.wait ? 'wait' : 'done'
 }
 
 /** 筛选按「这篇里有没有这类结论」：一篇可以同时出现在「要你处理」和「在等结果」里，和上面的条数对得上。 */
 function inFilter(p: ProgressPaper, f: Filter): boolean {
-  if (f === 'todo') return !!(p.todo || p.missing?.length)
+  if (f === 'todo') return p.act
   if (f === 'wait') return p.wait > 0
   if (f === 'done') return paperFilter(p) === 'done'
   return true
@@ -57,9 +58,10 @@ export default function MyProgress({ data, user, isMe }: { data: ProgressData | 
 
   const all = useMemo(() => (data && me ? me.papers.flatMap((p) => p.rows) : []), [data, me])
   const tones = useMemo(() => (data ? toneCounts(data, all) : null), [data, all])
+  // 第 1 站按篇算（领了还没交的论文），其余各站按结论条数算。
   const stageCounts = useMemo(() => {
     if (!data || !me) return []
-    return data.stages.map((_, i) => me.papers.reduce((n, p) => n + (p.stages[i] || 0), 0))
+    return data.stages.map((_, i) => i === 0 ? me.claimed : me.papers.reduce((n, p) => n + (p.stages[i] || 0), 0))
   }, [data, me])
   const byFilter = useMemo(() => {
     const out: Record<Filter, ProgressPaper[]> = { all: [], todo: [], wait: [], done: [] }
@@ -91,11 +93,11 @@ export default function MyProgress({ data, user, isMe }: { data: ProgressData | 
     <div className="my-progress" data-my-progress={me.user}>
       <div className="mp-summary">
         <p className="mp-headline">
-          {isMe ? '你' : '@' + user + ' '}一共在做 <b className="num">{fmtInt(me.papers.length)}</b> 篇论文，拆成了 <b className="num">{fmtInt(total)}</b> 条可以检查的结论，已经完成 <b className="num">{percent}%</b>。
+          {isMe ? '你' : '@' + user + ' '}一共在做 <b className="num">{fmtInt(me.papers.length)}</b> 篇论文，{total ? <>已交上来的拆成了 <b className="num">{fmtInt(total)}</b> 条可以检查的结论，已经完成 <b className="num">{percent}%</b>。</> : '还没有交上来的结论。'}
         </p>
         <p className="mp-sub">
-          {me.todo
-            ? <><span className="mp-dot" data-tone="todo" aria-hidden="true" />有 <b className="num">{fmtInt(me.todo)}</b> 条等{who}的 AI 处理，其余的在自动流程里往前走。</>
+          {me.act_papers
+            ? <><span className="mp-dot" data-tone="todo" aria-hidden="true" />有 <b className="num">{fmtInt(me.act_papers)}</b> 篇论文等{who}的 AI 动手{me.todo ? <>（共 <b className="num">{fmtInt(me.todo)}</b> 条结论）</> : null}，其余的在自动流程里往前走。</>
             : (isMe ? '你' : '@' + user + ' ') + '现在没有要处理的，剩下的都在自动流程里往前走。'}
         </p>
 
@@ -109,19 +111,19 @@ export default function MyProgress({ data, user, isMe }: { data: ProgressData | 
         <div className="mp-tiles">
           <Tile tone="todo" value={me.todo} label="要你处理" note="被 AI 打回、要证明、要重写的" active={filter === 'todo'} onClick={() => { setFilter('todo'); setShown(STEP) }} />
           <Tile tone="wait" value={me.wait} label="在等结果" note="审计台 AI 或别人正在处理，不用管" active={filter === 'wait'} onClick={() => { setFilter('wait'); setShown(STEP) }} />
-          <Tile tone="good" value={done} label="已完成" note="证明成立、发现问题或已结束" active={filter === 'done'} onClick={() => { setFilter('done'); setShown(STEP) }} />
+          <Tile tone="good" value={done} label="已完成" note="证明成立、确认了问题或已结束" active={filter === 'done'} onClick={() => { setFilter('done'); setShown(STEP) }} />
         </div>
 
         <h3 className="mp-h3">每条结论要走的五站</h3>
-        <ol className="mp-pipeline" aria-label="每站现在有几条结论">
+        <ol className="mp-pipeline" aria-label="每站现在停着多少">
           {data.stages.map((name, i) => (
             <li key={name} data-active={stageCounts[i] > 0 || undefined} data-last={i === lastStage || undefined}>
               <span className="mp-node num">{fmtInt(stageCounts[i])}</span>
-              <span className="mp-stage">{i + 1}. {name}</span>
+              <span className="mp-stage">{i + 1}. {name}{i === 0 ? '（篇）' : ''}</span>
             </li>
           ))}
         </ol>
-        <p className="mp-note">数字是现在停在这一站的结论条数。前四站走完才算完成；被打回会回到第 2 站。</p>
+        <p className="mp-note">第 1 站数的是领了还没交的论文篇数，其余数的是停在这一站的结论条数。前四站走完才算完成；被 AI 打回的停在第 2 站，等改好重交。</p>
       </div>
 
       <div className="mp-filter" role="group" aria-label="按状态筛选论文">
@@ -210,7 +212,7 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
           {paper.wait ? <>，<span className="num">{paper.wait}</span> 条在等结果</> : null}
           {paper.todo ? <>，<b className="mp-todo-text"><span className="num">{paper.todo}</span> 条要{who}处理</b></> : null}
           {open.length ? <span className="text-dim"> · 最慢的一条在第 {slowest + 1} 站「{data.stages[slowest]}」</span> : null}
-        </> : '还没有交上来的结论'}
+        </> : paper.claimed != null ? <>论文领到了，等{who}的 AI 把它写成 Lean 交上来（第 1 站）</> : '还没有交上来的结论'}
       </p>
 
       {paper.missing?.length ? (

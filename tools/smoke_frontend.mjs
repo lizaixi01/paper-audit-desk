@@ -2473,12 +2473,12 @@ async function suiteUser() {
       check('progress.json 里没有这个人时「进度」区块说还没交过论文', p.text.includes('还没有交过论文'), p);
     } else {
       const fmt = n => Number(n).toLocaleString('en-US');
-      const stations = prog.stages.map((_, i) => mine.papers.reduce((n, x) => n + (x.stages[i] || 0), 0));
+      const stations = prog.stages.map((_, i) => i === 0 ? mine.claimed : mine.papers.reduce((n, x) => n + (x.stages[i] || 0), 0));
       check('「进度」三块读数 = progress.json 的 todo / wait / done',
         p.user.toLowerCase() === expected.userName.toLowerCase()
           && p.tiles.join('|') === [mine.todo, mine.wait, mine.done].map(fmt).join('|'),
         { tiles: p.tiles, expected: [mine.todo, mine.wait, mine.done] });
-      check('「进度」五站条数 = 各篇 stages 之和',
+      check('「进度」五站：第 1 站 = 领了没交的篇数，其余 = 各篇 stages 之和',
         p.stations.join('|') === stations.map(fmt).join('|'), { stations: p.stations, expected: stations });
       check('「进度」论文列表按 progress.json 顺序，先显示前 10 篇',
         p.papers.join('|') === mine.papers.slice(0, 10).map(x => x.paper).join('|'),

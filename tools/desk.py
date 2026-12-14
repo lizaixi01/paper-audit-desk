@@ -526,6 +526,15 @@ def mine_rows(lean, leases, user):
                                next=f'python3 desk.py prompt {pid} --json',
                                message=f'补全 {"、".join(still[:10])} 后重新 formalise，写不出的在 skipped 写明原因。'
                                        '已过审的命题照常有效，未覆盖结论也已向所有人开放接力。'))
+    labels = {}   # 每份形式化写了哪些结论
+    for c in claims.values():
+        labels.setdefault(c.get('form'), []).append(c.get('label'))
+
+    def redone(c):
+        new = latest.get(c['paper']) or {}
+        done_labels = labels.get(new.get('id'), []) + [x.get('label') for x in new.get('skipped') or [] if isinstance(x, dict)]
+        return any(_same_label(c.get('label'), x) for x in done_labels)
+
     for c in sorted(claims.values(), key=lambda c: c['id']):
         if c.get('user', '').lower() != u:
             continue
@@ -539,9 +548,9 @@ def mine_rows(lean, leases, user):
                 row.update(status='appealing', issue=c['appeal'].get('issue'), next='python3 desk.py mine --json')
                 waiting.append(row)
                 continue
-            if c.get('form') in forms and form is not latest.get(c['paper']):
-                # 这篇论文后来又交过新版：旧版的打回已经由新版处理，不再算待办（新版缺主结论时另有 incomplete 提示）
-                row.update(status='superseded', message=f'已由你后来交的新版取代，不用再改；新版状态见本清单里 {c["paper"]} 的其他条目')
+            if c.get('form') in forms and form is not latest.get(c['paper']) and redone(c):
+                # 这篇论文后来又交过新版，新版重写了这条或在 skipped 里说明了：旧版的打回不再算待办
+                row.update(status='superseded', message=f'新版已重写这条，不用再改；新版状态见本清单里 {c["paper"]} 的其他条目')
                 done.append(row)
                 continue
             row['next'] = f'python3 desk.py prompt {c["paper"]} --json'
@@ -708,7 +717,7 @@ CLAIM_STATUS = {
     # 下面这些只出现在 mine 里
     'claimed': '论文领到了，等你交形式化',
     'incomplete': '形式化还缺几条结论没写',
-    'superseded': '旧版里审核没通过的命题，你后来重交了这篇论文，已由新版取代，不用再改',
+    'superseded': '旧版里审核没通过的命题，你后来重交的新版已经重写了这条（或在 skipped 里说明了），不用再改',
     'appealing': '复审申请已受理，等审计台 AI 回复',
     'stuck': '你记过证不出，等审计台 AI 找反例',
     'misformal_suspected': '两家模型都认为原来的 Lean 写法和原文不符，照 why 改好后重新 formalise；有异议可用 misformal 说明',
