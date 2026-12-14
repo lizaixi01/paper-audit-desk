@@ -4,24 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s7
 
-def crossAdj {d : Nat} : (Fin d ⊕ Fin d) -> (Fin d ⊕ Fin d) -> Bool
-  | Sum.inl _, Sum.inr _ => true
-  | Sum.inr _, Sum.inl _ => true
-  | _, _ => false
-
+open Classical in
+noncomputable def KddGraph (d : ℕ) : SimpleGraph (Fin d ⊕ Fin d) :=
+  SimpleGraph.fromRel (fun p q => (∃ a b, p = Sum.inl a ∧ q = Sum.inr b) ∨ (∃ a b, p = Sum.inr b ∧ q = Sum.inl a))
+def IsRegularDeg {V : Type*} [Fintype V] (G : SimpleGraph V) (d : ℕ) : Prop :=
+  ∀ v : V, Nat.card (G.neighborSet v) = d
+def IsBipartiteGraph {V : Type*} (G : SimpleGraph V) : Prop :=
+  ∃ c : V → Bool, ∀ u v : V, G.Adj u v → c u ≠ c v
+open Classical in
+noncomputable def homCount {V W : Type*} (G : SimpleGraph V) (Hrel : W → W → Prop) : ℕ :=
+  Nat.card {f : V → W // ∀ u v : V, G.Adj u v → Hrel (f u) (f v)}
 def claim_1 : Prop :=
-  ∀ (V W : Type) [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
-    (AdjG : V -> V -> Prop) (AdjH : W -> W -> Prop)
-    [∀ a b, Decidable (AdjG a b)] [∀ a b, Decidable (AdjH a b)]
-    (d : Nat),
-    (∀ a b, AdjG a b -> AdjG b a) ->
-    (∀ a, ¬ AdjG a a) ->
-    (∀ a b, AdjH a b -> AdjH b a) ->
-    (∀ v, Fintype.card {w // AdjG v w} = d) ->
-    (∃ c : V -> Bool, ∀ a b, AdjG a b -> c a ≠ c b) ->
-    (Fintype.card {f : V -> W // ∀ u v, AdjG u v -> AdjH (f u) (f v)} : Real)
-    ≤ (Fintype.card {f : (Fin d ⊕ Fin d) -> W //
-        ∀ u v, crossAdj u v = true -> AdjH (f u) (f v)} : Real)
-      ^ ((Fintype.card V : Real) / (2 * (d : Real)))
+  ∀ (N d : ℕ) (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (W : Type*) (Hrel : W → W → Prop),
+    Fintype.card V = N → IsRegularDeg G d → IsBipartiteGraph G →
+    (homCount G Hrel : ℝ) ≤
+      (homCount (KddGraph d) Hrel : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ)))
 
 end Audit.A3613s7

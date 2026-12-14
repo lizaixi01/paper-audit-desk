@@ -4,24 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3646s1
 
-def T (s : ℕ) : ℕ :=
-  (Finset.univ.filter (fun t : Fin s → Fin s → Bool =>
-    (∀ a b : Fin s, t a a = false) ∧ (∀ a b : Fin s, a ≠ b → (t a b = true) ≠ (t b a = true))
-  )).sup (fun t =>
-    (Finset.univ.filter (fun abc : Fin s × Fin s × Fin s =>
-      abc.1 ≠ abc.2.1 ∧ abc.2.1 ≠ abc.2.2 ∧ abc.1 ≠ abc.2.2 ∧
-      t abc.1 abc.2.1 = true ∧ t abc.2.1 abc.2.2 = true ∧ t abc.2.2 abc.1 = true
-    )).card)
+def triCount (s : Nat) (col : Fin s → Fin s → Bool) : Nat :=
+  ∑ a : Fin s, ∑ b : Fin s, ∑ c : Fin s,
+    if a < b ∧ b < c ∧ col a b = true ∧ col b c = true ∧ col a c = false then 1 else 0
 
-def F_2 (s : ℕ) : ℕ :=
-  (Finset.univ.filter (fun c : Fin s → Fin s → Bool =>
-    (∀ a b : Fin s, c a b = c b a) ∧ (∀ a : Fin s, c a a = true)
-  )).sup (fun c =>
-    (Finset.univ.filter (fun abc : Fin s × Fin s × Fin s =>
-      abc.1 < abc.2.1 ∧ abc.2.1 < abc.2.2 ∧
-      c abc.1 abc.2.1 = true ∧ c abc.2.1 abc.2.2 = true ∧ c abc.1 abc.2.2 = false
-    )).card)
+def tourneyCount (s : Nat) (o : Fin s → Fin s → Bool) : Nat :=
+  ∑ a : Fin s, ∑ b : Fin s, ∑ c : Fin s,
+    if a < b ∧ b < c ∧ ((o a b = true ∧ o b c = true ∧ o c a = true) ∨ (o a c = true ∧ o c b = true ∧ o b a = true)) then 1 else 0
 
-def claim_1 : Prop := ∀ s : ℕ, 0 < s → F_2 s = T s
+def F2fun (s : Nat) : Nat :=
+  Finset.univ.sup (fun col => triCount s col)
+
+def Tfun (s : Nat) : Nat :=
+  Finset.univ.sup (fun o => if ∀ a b : Fin s, a ≠ b → o a b ≠ o b a then tourneyCount s o else 0)
+
+def claim_1 : Prop :=
+  ∀ s : Nat, 0 < s → F2fun s = Tfun s
 
 end Audit.A3646s1

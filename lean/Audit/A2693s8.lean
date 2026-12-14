@@ -4,15 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2693s8
 
-def Gstar10Edge (x y : Fin 10 → Fin 4) : Prop :=
-  (∃ i : Fin 10,
-    ((x i = 0 ∧ y i = 2) ∨ (x i = 2 ∧ y i = 0) ∨
-      (x i = 1 ∧ y i = 3) ∨ (x i = 3 ∧ y i = 1))) ∧
-    (∑ i : Fin 10, if x i = y i then 0 else 1) = 2
+def GAdj (n : ℕ) (u v : Fin n → Fin 4) : Prop :=
+  ∃ i : Fin n, Nat.dist (u i) (v i) = 2
+
+def DiffersInTwo (n : ℕ) (u v : Fin n → Fin 4) : Prop :=
+  ∃ i j : Fin n,
+    i ≠ j ∧
+    u i ≠ v i ∧
+    u j ≠ v j ∧
+    ∀ k : Fin n, k ≠ i → k ≠ j → u k = v k
+
+def GStarAdj (n : ℕ) (u v : Fin n → Fin 4) : Prop :=
+  GAdj n u v ∧ DiffersInTwo n u v
+
+def IsClique {α : Type} (R : α → α → Prop) (S : Set α) : Prop :=
+  ∀ ⦃a b⦄, a ∈ S → b ∈ S → a ≠ b → R a b
 
 def claim_1 : Prop :=
-  ∃ S : Finset (Fin 10 → Fin 4),
-    S.card = 2 ^ 10 ∧
-      ∀ x ∈ S, ∀ y ∈ S, x ≠ y → Gstar10Edge x y
+  ∃ S : Set (Fin 10 → Fin 4),
+    Set.ncard S = 2 ^ 10 ∧ IsClique (GStarAdj 10) S
 
 end Audit.A2693s8

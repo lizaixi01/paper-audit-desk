@@ -4,12 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3648s2
 
-def linComb {J : Type} [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (T : Finset J) (c : J → ℝ) : Fin p → ℝ := fun i => ∑ j ∈ T, c j * v j i
-def normSq {p : ℕ} (x : Fin p → ℝ) : ℝ := ∑ i, x i ^ 2
-def coeffSq {J : Type} [DecidableEq J] (T : Finset J) (c : J → ℝ) : ℝ := ∑ j ∈ T, c j ^ 2
-def innProd {p : ℕ} (x y : Fin p → ℝ) : ℝ := ∑ i, x i * y i
-noncomputable def deltaC {J : Type} [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (S : ℕ) : ℝ := sInf {d : ℝ | ∀ T : Finset J, ∀ c : J → ℝ, T.card ≤ S → (1 - d) * coeffSq T c ≤ normSq (linComb v T c) ∧ normSq (linComb v T c) ≤ (1 + d) * coeffSq T c}
-noncomputable def thetaC {J : Type} [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (S S' : ℕ) : ℝ := sInf {t : ℝ | ∀ T T' : Finset J, ∀ c c' : J → ℝ, Disjoint T T' → T.card ≤ S → T'.card ≤ S' → |innProd (linComb v T c) (linComb v T' c')| ≤ t * Real.sqrt (coeffSq T c) * Real.sqrt (coeffSq T' c')}
-def claim_1 : Prop := ∀ {J : Type} [Fintype J] [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (S : ℕ), 1 ≤ S → deltaC v (2 * S) < 1 → ∀ T : Finset J, ∀ c : J → ℝ, T.card ≤ S → ∀ T' : Finset J, ∀ c' : J → ℝ, T'.card ≤ S → linComb v T' c' = linComb v T c → T' = T ∧ ∀ j ∈ T, c' j = c j
+def FT {p m : ℕ} (v : Fin m → Fin p → ℝ) (T : Finset (Fin m)) (c : Fin m → ℝ) : Fin p → ℝ :=
+  fun i => ∑ j ∈ T, c j * v j i
+
+def RIPBound {p m : ℕ} (v : Fin m → Fin p → ℝ) (K : ℕ) (r : ℝ) : Prop :=
+  ∀ T : Finset (Fin m), T.card ≤ K →
+    ∀ c : Fin m → ℝ,
+      (1 - r) * (∑ j ∈ T, (c j) ^ 2) ≤ ∑ i, (FT v T c i) ^ 2 ∧
+      (∑ i, (FT v T c i) ^ 2) ≤ (1 + r) * (∑ j ∈ T, (c j) ^ 2)
+
+def claim_1 : Prop :=
+  ∀ (p m S : ℕ) (v : Fin m → Fin p → ℝ) (δ : ℕ → ℝ),
+    1 ≤ S →
+    2 * S ≤ m →
+    (∀ K : ℕ, ∀ r : ℝ, RIPBound v K r → δ K ≤ r) →
+    RIPBound v (2 * S) (δ (2 * S)) →
+    δ (2 * S) < 1 →
+    ∀ (T : Finset (Fin m)) (c : Fin m → ℝ),
+      T.card ≤ S →
+      ∀ (T' : Finset (Fin m)) (c' : Fin m → ℝ),
+        T'.card ≤ S →
+        FT v T c = FT v T' c' →
+        T = T' ∧ ∀ j ∈ T, c j = c' j
 
 end Audit.A3648s2
