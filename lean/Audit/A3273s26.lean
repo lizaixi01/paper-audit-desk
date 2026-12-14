@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3273s26
 
 noncomputable def densB (r n : ℕ) (G : Finset (Finset (Fin n))) : ℝ :=
