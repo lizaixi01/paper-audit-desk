@@ -4,20 +4,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3562s8
 
-def ksumset {G : Type} [AddCommGroup G] (A : Set G) (k : ℕ) : Set G :=
-  {x | ∃ f : Fin k → G, ( ∀ i, f i ∈ A) ∧ ∑ i, f i = x}
+def sumSet {alpha : Type*} [DecidableEq alpha] [Add alpha] (A B : Finset alpha) : Finset alpha := (A ×ˢ B).image (fun p => p.1 + p.2)
+def iterSum {alpha : Type*} [DecidableEq alpha] [Add alpha] [Zero alpha] (A : Finset alpha) : Nat -> Finset alpha
+  | 0 => {0}
+  | k + 1 => sumSet (iterSum A k) A
 def claim_1 : Prop :=
-  ∀ (eps0 eps1 eps2 : ℝ), 0 < eps0 → 0 < eps1 → 0 < eps2 →
-    ∃ C : ℕ, 1 ≤ C ∧
-    ∀ (n : ℕ) (F : Type) [Field F] [Fintype F] (dpm : ℝ)
-      (Lambda : Finset F),
-      (C : ℝ)⁻¹ * (2 : ℝ) ^ (-((n : ℝ) - dpm)) * (Fintype.card F : ℝ) ≤
-        (Lambda.card : ℝ) ∧
-      (Lambda.card : ℝ) ≤
-        (C : ℝ) * (2 : ℝ) ^ (-((n : ℝ) - dpm)) * (Fintype.card F : ℝ) ∧
-      ∀ k : ℕ, 4 ≤ k →
-        ((ksumset (Lambda : Set F) k).ncard : ℝ) ≤
-          (Nat.choose (C + k - 3) (k - 2) : ℝ) * (C : ℝ) *
-            (2 : ℝ) ^ (-((n : ℝ) - dpm)) * (Fintype.card F : ℝ)
+  ∀ n : Nat, ∀ e0 e1 e2 : Real, 0 < e0 -> e0 < 1 -> 0 < e1 -> e1 < e0 -> 0 < e2 -> e2 < e1 ->
+    ∃ C : Nat, 0 < C ∧
+      ∀ p : Nat, Fact p.Prime -> (p : Real) > (n : Real) ^ ((n : Real) / 2) ->
+        ∀ dpm : Real, 1 ≤ dpm -> dpm ≤ (n : Real) ->
+          ∀ Lambda : Finset (ZMod p), Lambda.Nonempty ->
+            (C : Real)⁻¹ * (2 : Real) ^ (-((n : Real) - dpm)) * (p : Real) ≤ (Lambda.card : Real) ∧
+            (Lambda.card : Real) ≤ (C : Real) * (2 : Real) ^ (-((n : Real) - dpm)) * (p : Real) ∧
+            ∀ k : Nat, 4 ≤ k ->
+              ((iterSum Lambda k).card : Real) ≤ ((Nat.choose (C + k - 3) (k - 2) : Nat) : Real) * (C : Real) * (2 : Real) ^ (-((n : Real) - dpm)) * (p : Real)
 
 end Audit.A3562s8
