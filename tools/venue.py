@@ -61,7 +61,10 @@ def arxiv_id(url):
     # 查询参数和片段里也可能带有其他论文的链接，只查它们之前的部分。
     path = re.split(r'[?#]', (url or '').strip(), maxsplit=1)[0].rstrip('/')
     m = re.search(r'(?:arxiv\.org/(?:abs|pdf)/|10\.48550/arxiv\.)(\S+?)(?:v\d+)?(?:\.pdf)?$', path, re.I)
-    return m.group(1) if m else None
+    if not m:
+        return None
+    # 和 desk.arxiv_id、ci.norm_id 同一口径：小写、去旧编号里的子类。
+    return re.sub(r'^([a-z-]+)\.[a-z]{2}/', r'\1/', m.group(1).lower())
 
 
 def clean_doi(doi):

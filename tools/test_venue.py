@@ -31,6 +31,7 @@ class VenueTest(unittest.TestCase):
         self.assertEqual(venue.arxiv_id('https://ARXIV.ORG/pdf/math/0207208v3.PDF#page=2'), 'math/0207208')
         self.assertEqual(venue.arxiv_id('https://doi.org/10.48550/arXiv.2501.01234v2?ref=abc'), '2501.01234')
         self.assertIsNone(venue.arxiv_id('https://example.org/?ref=https://arxiv.org/abs/2501.01234'))
+        self.assertEqual(venue.arxiv_id('https://arxiv.org/abs/math.NT/0207208v1'), 'math/0207208')
 
     def test_parse_arxiv(self):
         got = venue.parse_arxiv(ARXIV)
