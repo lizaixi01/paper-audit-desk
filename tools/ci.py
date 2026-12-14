@@ -143,7 +143,10 @@ def coverage(f):
     if not res:
         return 0.0, []
     missing = [m for m in cov.get('missing') or [] if is_core_result(m) and any(same(m, r) for r in res)]
-    return max(0.0, (len(res) - len(missing)) / len(res)), missing
+    # 清点按 results 计数。同一结论缺多个子项时只扣一次，明细仍逐项返回。
+    unique = set(res)
+    gaps = sum(any(same(r, m) for m in missing) for r in unique)
+    return (len(unique) - gaps) / len(unique), missing
 
 
 def owner_cover(lean, pid):
@@ -204,18 +207,30 @@ def norm(label):
 
 def atoms(label):
     """标签里的「Theorem 5.2」「Lemma 4」这类编号，用来匹配两个人写法不同的同一条结论。"""
-    out, kind = set(), None
-    for tok in re.findall(r'[A-Za-z]+|\d+(?:\.\d+)*', str(label or '')):
-        if tok[0].isalpha():
-            t = tok.lower()
-            kind = KINDS.get(t, KINDS.get(t.rstrip('s'))) or (None if t not in ('and', 'or') else kind)
+    label = str(label or '').lower()
+    out, kind, end = set(), None, None
+    for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
+        tok = match.group()
+        if tok.isalpha():
+            if tok not in ('and', 'or'):
+                kind, end = KINDS.get(tok) or KINDS.get(tok.rstrip('s')), None
         elif kind:
-            out.add(f'{kind} {tok}')
+            # 已取到编号后只接收并列编号，不能把 Theorem 2(1) 的子项 1 当成 Theorem 1。
+            if end is not None and not re.fullmatch(r'\s*(?:[,，&/–—-]|,?\s*(?:and|or))\s*', label[end:match.start()]):
+                kind = None
+                continue
+            part = re.match(r'\s*[(（]\s*(\d+|[a-z]|[ivxlcdm]+)\s*[)）]', label[match.end():])
+            out.add(((kind, tok), part[1] if part else None))
+            end = match.end()
     return out
 
 
 def same(a, b):
-    return norm(a) == norm(b) or bool(atoms(a) & atoms(b))
+    if norm(a) == norm(b):
+        return True
+    # 整条与子项可以对应，双方都指明子项时须一致。
+    left, right = atoms(a), atoms(b)
+    return any(x == y and (not p or not q or p == q) for x, p in left for y, q in right)
 
 
 def milder(a, b):

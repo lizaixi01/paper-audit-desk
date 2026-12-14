@@ -137,20 +137,34 @@ def core_results(labels):
 
 def _label_atoms(label):
     """和 ci.atoms 一样按类别和编号匹配，例如 Lem. 2.4 与 Lemma 2.4 (ii)。"""
-    out, kind = set(), None
-    for tok in re.findall(r'[A-Za-z]+|\d+(?:\.\d+)*', label):
-        if tok[0].isalpha():
+    out, kind, end = set(), None, None
+    for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
+        tok = match.group()
+        if tok.isalpha():
             if tok not in ('and', 'or'):
-                kind = KINDS.get(tok) or KINDS.get(tok.rstrip('s'))
+                kind, end = KINDS.get(tok) or KINDS.get(tok.rstrip('s')), None
         elif kind:
-            out.add((kind, tok))
+            # 已取到编号后只接收并列编号，不能把 Theorem 2(1) 的子项 1 当成 Theorem 1。
+            if end is not None and not re.fullmatch(r'\s*(?:[,，&/–—-]|,?\s*(?:and|or))\s*', label[end:match.start()]):
+                kind = None
+                continue
+            part = re.match(r'\s*[(（]\s*(\d+|[a-z]|[ivxlcdm]+)\s*[)）]', label[match.end():])
+            out.add(((kind, tok), part[1] if part else None))
+            end = match.end()
     return out
 
 
+def _norm_label(label):
+    return re.sub(r'\s+', ' ', str(label or '')).strip().lower()
+
+
 def _same_label(a, b):
-    ka = re.sub(r'\s+', ' ', str(a or '')).strip().lower()
-    kb = re.sub(r'\s+', ' ', str(b or '')).strip().lower()
-    return bool(ka) and (ka == kb or bool(_label_atoms(ka) & _label_atoms(kb)))
+    ka, kb = _norm_label(a), _norm_label(b)
+    if ka == kb:
+        return bool(ka)
+    # 整条与子项可以对应，双方都指明子项时须一致。
+    left, right = _label_atoms(ka), _label_atoms(kb)
+    return any(x == y and (not p or not q or p == q) for x, p in left for y, q in right)
 
 
 def coverage(f):
@@ -160,7 +174,10 @@ def coverage(f):
     if not res:
         return 0.0, []
     missing = [m for m in (cov.get('missing') or []) if is_core_result(m) and any(_same_label(m, r) for r in res)]
-    return max(0.0, (len(res) - len(missing)) / len(res)), missing
+    # 清点按 results 计数。同一结论缺多个子项时只扣一次，明细仍逐项返回。
+    unique = set(res)
+    gaps = sum(any(_same_label(r, m) for m in missing) for r in unique)
+    return (len(unique) - gaps) / len(unique), missing
 
 
 def open_missing(lean, pid):
@@ -335,7 +352,8 @@ def todo(argv, user=None):
         if (c.get('user') or '').lower() == user:
             continue
         m_lbl = paper_main.get(c.get('paper') or '', '')
-        is_main = bool(m_lbl and _same_label(m_lbl, c.get('label')))
+        # 仅引用主定理的例子也含相同编号，主定理标记仍要求完整标签相同。
+        is_main = bool(m_lbl and _norm_label(m_lbl) == _norm_label(c.get('label')))
         open_list.append(dict(claim=c['id'], paper=c['paper'], label=c.get('label'), author=c.get('user'),
                               is_main=is_main, why=str(c.get('open') or '')[:200],
                               next=f'python3 desk.py prove {c["id"]} solution.lean --wait --json（找到反例则用 refute）'))

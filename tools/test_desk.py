@@ -423,6 +423,48 @@ class Mine(unittest.TestCase):
 
 
 class Coverage(unittest.TestCase):
+    def test_subitem_is_not_another_result_number(self):
+        import ci
+        for same in (desk._same_label, ci.same):
+            with self.subTest(module=same.__module__):
+                self.assertFalse(same('Theorem 1', 'Theorem 2(1), r=3'))
+                self.assertFalse(same('Theorem 1', 'Thm. 2 （1）'))
+                self.assertFalse(same('Theorem 3', 'Thm. 2(1) and (3)'))
+                self.assertTrue(same('Theorem 2', 'Thm. 2 (1)'))
+                self.assertTrue(same('Theorem 4', 'Theorems 2, 3 and 4'))
+                self.assertTrue(same('Equation 1', 'Eq. (1)'))
+        f = dict(paper='p', user='me', coverage=dict(results=['Theorem 1', 'Theorem 2'], missing=['Theorem 2(1)']))
+        for api in (desk, ci):
+            self.assertEqual(api.open_missing(dict(forms={'A1': f}), 'p'), ['Theorem 2'])
+
+    def test_todo_does_not_promote_subitems_or_references_to_main(self):
+        forms = {'A1': dict(paper='p', user='me', coverage=dict(main='Theorem 1'))}
+        labels = ['Theorem 2(1)', 'Sharpness example following Theorem 1', 'THEOREM  1']
+        claims = {str(i): dict(id=str(i), paper='p', user='me', status='frozen', label=label)
+                  for i, label in enumerate(labels)}
+        data = {'lean.json': dict(forms=forms, claims=claims), 'lean_queue.json': []}
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', data.get), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
+            desk.todo([], user='other')
+        rows = json.loads(buf.getvalue())['open_claims']
+        self.assertEqual([r['label'] for r in rows if r['is_main']], ['THEOREM  1'])
+
+    def test_distinct_subitems_and_multiple_missing_parts_of_one_result(self):
+        import ci
+        split = dict(paper='p', user='me', coverage=dict(
+            results=['Lemma 2.5(a)', 'Lemma 2.5(b)'], missing=['Lem. 2.5 (b)']))
+        whole = dict(coverage=dict(results=['Lemma 2.3', 'Lemma 2.4'],
+                                   missing=['Lemma 2.4 (ii)', 'Lemma 2.4 (iii)']))
+        for api in (desk, ci):
+            self.assertEqual(api.open_missing(dict(forms={'A1': split}), 'p'), ['Lemma 2.5(b)'])
+            self.assertEqual(api.coverage(whole), (0.5, whole['coverage']['missing']))
+            repeated = dict(coverage=dict(results=['Lemma 1', 'Lemma 2', 'Lemma 2'], missing=['Lemma 2']))
+            self.assertEqual(api.coverage(repeated), (0.5, ['Lemma 2']))
+        for same in (desk._same_label, ci.same):
+            self.assertFalse(same('Theorem 1.1(i)', 'Thm. 1.1 (ii)'))
+            self.assertFalse(same('Proposition 4.2(1)', 'Proposition 4.2(2)'))
+            self.assertTrue(same('Proposition 4.2', 'Prop. 4.2(2)'))
+
     def test_numbered_labels_match_server_for_coverage_and_relay(self):
         import ci
         owner = dict(paper='p', user='me', issue=1,
