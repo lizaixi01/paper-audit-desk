@@ -5,7 +5,9 @@
   加 --all 全部重查。默认查：没查过的、30 天前查过仍是预印本的（之后可能发表）。每次最多 LIMIT 篇，没试过的优先。
 写进 data/tasks.json、data/papers.json 的字段：
   venue          发表处（期刊/会议名，或 arXiv 上作者填的 journal_ref）；预印本、或只查到 DOI 时没有这个字段
-  doi            正式发表版本的 DOI（不含 https://doi.org/），前端链过去；查不到时没有这个字段
+  doi            正式发表版本的 DOI（不含 https://doi.org/），前端链过去；和 venue 取自同一个来源；查不到时没有这个字段
+  accepted       True = arXiv 上作者写的是「To appear / Accepted / Forthcoming / In press」，前端标「已录用」而不是「已发表」
+  只查到非预印本 DOI、没有发表处名称时：preprint=False、只有 doi，前端只标「查到 DOI」，不说「已发表」。
   preprint       True = 三个来源都没查到正式发表版本（前端标「未查到发表版本」）；False = 查到了
   venue_checked  查出结论的日期 YYYY-MM-DD
   venue_tried    最近一次没查出结论的日期；当天不再查，免得同一批失败的每轮重试
@@ -26,8 +28,11 @@ PUBLISHED_TYPES = {'journal', 'conference', 'book series', 'ebook platform'}
 NOT_VENUE = re.compile(r'arxiv|ssrn|social science research network|research ?square|researchgate|preprint|zenodo|'
                        r'\bcorr\b|eprint|e-print|colloquium comput|\beccc\b|biorxiv|medrxiv|techrxiv|optimization online', re.I)
 NOT_PUBLISHED = re.compile(r'submit|under review|in review|preparation|in progress|draft|preprint', re.I)
-# 预印本库的 DOI 前缀：arXiv、Research Square、Zenodo、SSRN、bioRxiv/medRxiv、TechRxiv、Preprints.org
-PREPRINT_DOI = re.compile(r'^10\.(48550|21203|5281|2139|1101|36227|20944)/', re.I)
+ACCEPTED = re.compile(r'to appear|accepted|forthcoming|in press', re.I)
+# 预印本库、数据仓储的 DOI：arXiv、Research Square、Zenodo、SSRN、bioRxiv/medRxiv、TechRxiv、Preprints.org、
+# OSF 系（PsyArXiv、SocArXiv、EarthArXiv、engrXiv）、ChemRxiv、Authorea、ResearchGate、figshare、Qeios、Jxiv、ESSOAr（Wiley 前缀下）
+PREPRINT_DOI = re.compile(r'^10\.(48550|21203|5281|2139|1101|36227|20944|31219|31234|31235|31223|31224|26434|22541|13140|6084|32388|51094)/'
+                          r'|^10\.1002/essoar\.', re.I)
 ARXIV_ID = re.compile(r'^(\d{4}\.\d{4,5}|[a-z][a-z.-]*(\.[A-Z]{2})?/\d{7})$')
 ATOM = '{http://www.w3.org/2005/Atom}'
 ARXIV_NS = '{http://arxiv.org/schemas/atom}'
@@ -55,14 +60,15 @@ def arxiv_id(url):
 
 def clean_doi(doi):
     """去掉 https://doi.org/ 前缀；预印本库的 DOI 不算发表版本，返回 None。"""
-    doi = re.sub(r'^(https?://(dx\.)?doi\.org/|doi:)', '', (doi or '').strip(), flags=re.I)
+    doi = ((doi or '').split() or [''])[0].rstrip('.,;')  # 作者自填的可能一次写了好几个，只取第一个
+    doi = re.sub(r'^(https?://(dx\.)?doi\.org/|doi:)', '', doi, flags=re.I)
     return doi if doi.startswith('10.') and not PREPRINT_DOI.match(doi) else None
 
 
-def pub(venue=None, doi=None):
+def pub(venue=None, doi=None, accepted=False):
     """一个来源查到的发表版本；两样都没有就是「没查到发表」，返回 None。"""
     doi = clean_doi(doi)
-    return dict(venue=venue, doi=doi) if venue or doi else None
+    return dict(venue=venue, doi=doi, accepted=bool(venue and accepted)) if venue or doi else None
 
 
 def journal_ref_venue(ref):
@@ -82,7 +88,7 @@ def parse_arxiv(xml):
             continue
         ref = journal_ref_venue(e.findtext(ARXIV_NS + 'journal_ref'))
         doi = (e.findtext(ARXIV_NS + 'doi') or '').strip()
-        out[pid] = pub(ref, doi)
+        out[pid] = pub(ref, doi, accepted=bool(ref and ACCEPTED.search(ref)))
     return out
 
 
@@ -167,14 +173,18 @@ def from_openalex(ids):
 
 
 def decide(pid, *sources):
-    """几个来源合起来 → (venue, preprint, doi)；没法下结论返回 None。排在前面的来源，发表处名称和 DOI 优先用。"""
+    """几个来源合起来 → (venue, preprint, doi, accepted)；没法下结论返回 None。
+    发表处和 DOI 必须取自同一个来源，免得名字是会议版、链接却是期刊版：先找两样都有的，再找只有发表处的（不带 DOI），
+    都没有才用只查到 DOI 的（前端只标「查到 DOI」）。来源按传入顺序优先。"""
     found = [s[pid] for s in sources if s.get(pid)]
+    named = [f for f in found if f['venue']]
+    if named:
+        best = next((f for f in named if f['doi']), named[0])
+        return best['venue'], False, best['doi'], best.get('accepted', False)
     if found:
-        return (next((f['venue'] for f in found if f['venue']), None),
-                False,
-                next((f['doi'] for f in found if f['doi']), None))
+        return None, False, found[0]['doi'], False
     if all(pid in s for s in sources):
-        return None, True, None
+        return None, True, None, False
     return None
 
 
@@ -189,7 +199,7 @@ def due(row, today, everything):
 
 
 def apply(rows, results, tried, today):
-    """results: {编号: [venue, preprint, doi]}；tried: 查了但没结论的编号。返回改了几条。"""
+    """results: {编号: [venue, preprint, doi, accepted]}；tried: 查了但没结论的编号。返回改了几条。"""
     n = 0
     for r in rows:
         got = results.get(r['id'])
@@ -198,10 +208,10 @@ def apply(rows, results, tried, today):
                 r['venue_tried'] = today.isoformat()
                 n += 1
             continue
-        venue, pre, doi = (list(got) + [None])[:3]
+        venue, pre, doi, accepted = (list(got) + [None, None])[:4]
         r['preprint'], r['venue_checked'] = pre, today.isoformat()
         r.pop('venue_tried', None)
-        for k, v in (('venue', venue), ('doi', doi)):
+        for k, v in (('venue', venue), ('doi', doi), ('accepted', True if accepted else None)):
             if v:
                 r[k] = v
             else:

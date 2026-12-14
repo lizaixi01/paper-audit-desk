@@ -90,7 +90,7 @@ export default function PaperDrawer({
             </div>
             <h3 className="display mt-2 text-2xl">
               <PaperLink id={id} title={title} marker />
-              <PubMark info={paper?.preprint != null ? paper : task} />
+              <PubMark info={paper?.preprint != null ? paper : task} full />
             </h3>
             {task?.why && <p className="mt-2 text-sm leading-7 text-dim"><MathText text={task.why} /></p>}
             {paper && (

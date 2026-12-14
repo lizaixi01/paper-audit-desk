@@ -43,6 +43,8 @@ export interface Task {
   venue?: string
   /** 正式发表版本的 DOI（不带 https://doi.org/）；没查到时没有。 */
   doi?: string
+  /** true = arXiv 上作者写的是 To appear / Accepted 等，前端标「已录用」。 */
+  accepted?: Bool
   cls?: string
   why?: string
   source?: string
@@ -85,6 +87,8 @@ export interface Paper {
   venue?: string
   /** 正式发表版本的 DOI（不带 https://doi.org/）；没查到时没有。 */
   doi?: string
+  /** true = arXiv 上作者写的是 To appear / Accepted 等，前端标「已录用」。 */
+  accepted?: Bool
 }
 
 export interface SubmissionClaim {
