@@ -9,6 +9,8 @@ describe('arxivId', () => {
     }
     expect(arxivId('math/0207208v1')).toBe('math/0207208')
     expect(arxivId('arXiv:math/0207208v2#page=1')).toBe('math/0207208')
+    expect(arxivId('https://ARXIV.ORG/pdf/math.NT/0207208V3.pdf')).toBe('math/0207208')
+    expect(arxivId('HEP-TH/9212084v1')).toBe('hep-th/9212084')
     expect(arxivId('hello')).toBeNull()
   })
 })

@@ -796,8 +796,10 @@ def arxiv_id(ref):
     x = re.split(r'[?#]', x, maxsplit=1)[0]
     x = re.sub(r'^arxiv:\s*', '', x, flags=re.I)
     x = re.sub(r'\.pdf$', '', x, flags=re.I).strip('/')
-    x = re.sub(r'v\d+$', '', x)
-    return x if re.fullmatch(r'\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7}', x) else None
+    # 和 ci.norm_id 同一口径：小写、去版本号、去旧编号里的子类（math.NT/0207208 → math/0207208）。
+    x = re.sub(r'v\d+$', '', x.lower())
+    x = re.sub(r'^([a-z-]+)\.[a-z]{2}/', r'\1/', x)
+    return x if re.fullmatch(r'\d{4}\.\d{4,5}|[a-z-]+/\d{7}', x) else None
 
 
 def add(argv, wait):
