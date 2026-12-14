@@ -549,7 +549,7 @@ def redo_second(s, c, write):
 def redo_unclear(s, write=False):
     """以前判成「说不清」就停住、第二版没重写过的：按现在的规则删掉第二版重写一次（不用再问模型）。"""
     notes = []
-    for c in list(s['claims'].values()):
+    for c in active_second_claims(s):   # 被新版覆盖的旧提交不会再写第二版：不动，免得删了却不重写
         d = c.get('differ') or {}
         sid = second_id(c['id'])
         if d.get('outcome') != 'unclear' or c.get('second_redone') or c.get('equiv') or sid not in s['forms']:
@@ -832,7 +832,7 @@ def apply_ai(s, v, write=False):
             c['severity'] = j['severity']
         ver = j.get('version') or {}
         if j['passed']:
-            msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' + ('' if j.get('agree') else '（前两次判断不一致，第三次看过两边理由后再判，三票取中间那档）') +
+            msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' + ('' if j.get('agree') else '（前两次判断不一致，第三家模型看过两边理由后再判，三票取中间那档）') +
                    f'；arXiv 最新版 {ver.get("latest")} 没有改这条；按论文定义写的 Python 重算确认了反例。'
                    f'已公示，进了问题页。有异议请开 `misformal {c["id"]}`，这条会先撤下，等审计台 AI 复核。')
         elif ver.get('corrected_in'):
@@ -850,6 +850,11 @@ SEVERITY_NOTE = {'笔误': '作者本意成立，只是写错了符号、下标�
                  '实质性': '主定理本身或它的证明所依赖的结论不成立'}
 
 
+def rejudge_key(c):
+    """重新定性用哪个次数字段：两档改三档用 rejudge_tries，按较轻记的补判用 split_tries（两件事各有完整的重试次数）。"""
+    return 'rejudge_tries' if ((c.get('judge') or {}).get('scale') or 2) < 3 and c.get('severity', '实质性') == '实质性' else 'split_tries'
+
+
 def needs_rejudge(c):
     """要重新定性的（只重判定性，版本和重算沿用原结果）。维护者亲自定性过的不动。
     - 三档定性（2026-12-14）上线前按两档判成实质性的；
@@ -865,13 +870,14 @@ def needs_rejudge(c):
 def rejudge_todo(s, tries=3):
     return [c for c in s['claims'].values()
             if needs_rejudge(c) and confirmed(c, s)
-            and (c.get('rejudge_tries', 0) < tries or transient(c.get('rejudge_error')))]
+            and (c.get(rejudge_key(c), 0) < tries or transient(c.get('rejudge_error')))]
 
 
 def apply_rejudge(c, v, n):
     """记下重新定性的结果。原来两档的定性留在 judge.two_level 里，原来按较轻记的留在 judge.milder_split 里；
     定性变了就在证伪 issue 里说一声。公示时间不变。"""
-    c['rejudge_tries'] = c.get('rejudge_tries', 0) + n
+    key = rejudge_key(c)
+    c[key] = c.get(key, 0) + n
     j = c['judge']
     if v.get('error'):
         c['rejudge_error'] = str(v['error'])[:300]
@@ -892,7 +898,7 @@ def apply_rejudge(c, v, n):
             '重新定性（之前两次判断不一致，直接按较轻的记了）')
     return [(c['result']['issue'],
              f'`{c["id"]}` {head}：由{old}改为**{c["severity"]}**（{SEVERITY_NOTE[c["severity"]]}）'
-             + ('' if j['agree'] else '，这次两次判断又不一致，第三次看过两边理由、对照原文再判，三票取中间那档') + '。'
+             + ('' if j['agree'] else '，这次两次判断又不一致，第三家模型看过两边理由、对照原文再判，三票取中间那档') + '。'
              + ('积分按笔误那档算。' if c['severity'] == '轻微' else '') +
              f'觉得判错了，可以开 `[异议] ` issue。')]
 

@@ -405,14 +405,15 @@ def repair_llm(prompt):
 
 def second_opinion(prompt, exclude=None, effort=None, profile='judge'):
     """交叉判断的第二票（judge / differ / confirmed misformal）：严格排除第一票用过的渠道和同家族模型。
+    exclude 也可以是几票的列表（定性的第三票：前两票的渠道和家族都排除）。
     没有第二家可用时直接抛可重试故障，绝不退回同模型自己跟自己投票。"""
-    ex_p = (exclude or {}).get('provider')
-    ex_m = (exclude or {}).get('model')
-    ex_fam = model_family(ex_p, ex_m) if ex_p else None
+    exs = [e for e in (exclude if isinstance(exclude, list) else [exclude]) if (e or {}).get('provider')]
+    ex_ps = {e['provider'] for e in exs}
+    ex_fams = {model_family(e['provider'], e.get('model')) for e in exs}
     raw = _free_rotation() + [p for p in ('peer', 'step', 'strong') if configured(p)]
-    cands = [p for p in raw if p != ex_p and (not ex_fam or model_family(p) != ex_fam)]
-    who = f'{ex_p}/{ex_m or provider_model(ex_p)}' if ex_p else '?'
-    msg = f'缺少第二家独立模型渠道（第一票用了 {who}），留到下一轮重试'
+    cands = [p for p in raw if p not in ex_ps and model_family(p) not in ex_fams]
+    who = '、'.join(f'{e["provider"]}/{e["model"]}' if e.get('model') else e['provider'] for e in exs) or '?'
+    msg = f'缺少第二家独立模型渠道（前面的票用了 {who}），留到下一轮重试'
     if not cands:
         raise RuntimeError(msg)
     try:
@@ -2216,7 +2217,9 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     agree = votes[0]['severity'] == votes[1]['severity']
     severity = votes[0]['severity']
     if not agree:   # 两次不一致：第三次看过两边的理由、对照原文再判，三票取中间那档（以前按较轻的记，推导错了的也记成了笔误）
-        r, meta = ask_json_meta(ask or llm, TIEBREAK_PROMPT.format(
+        # 第三票换一家：前两票的渠道和同家族模型都排除，免得第一票的模型看着自己的理由再投一次、等于它说了算
+        third = ask or (lambda p: second_opinion(p, [{k: v.get(k) for k in ('provider', 'model')} for v in votes]))
+        r, meta = ask_json_meta(third, TIEBREAK_PROMPT.format(
             a=SEVERITY_EN[votes[0]['severity']], ra=votes[0]['reason'],
             b=SEVERITY_EN[votes[1]['severity']], rb=votes[1]['reason'], **args))
         votes.append(dict(severity=severity_of(r.get('severity')), reason=str(r.get('reason', ''))[:800],

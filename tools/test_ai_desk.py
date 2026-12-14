@@ -571,6 +571,36 @@ class OneShot(base.FlowBase):
         self.assertTrue(any('已删掉第二版' in n['text'] for n in notes))
         self.assertEqual(lean_desk.redo_unclear(lean_desk.state()), [])   # 只重写一次
 
+    def test_old_unclear_differ_of_superseded_claim_is_left_alone(self):
+        """被新版覆盖的旧提交不会再排第二版：说不清的记录和第二版都不动，免得删了却永远不重写。"""
+        no = self._stuck()
+        self.sweep(Model(), check_sol=no)
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        c.pop('second_redone')
+        c['differ'] = dict(outcome='unclear', verdicts=[], at='x')
+        s['forms']['A10s2'] = dict(id='A10s2', second_of='A10.claim_2')
+        with mock.patch.object(lean_desk, 'active_second_claims', return_value=[]):
+            self.assertEqual(lean_desk.redo_unclear(s), [])
+        self.assertEqual(c['differ']['outcome'], 'unclear')
+        self.assertIn('A10s2', s['forms'])
+
+    def test_third_severity_vote_excludes_both_earlier_families(self):
+        fam = {'zen': 'meta', 'or': 'alibaba', 'peer': 'zai', 'step': 'stepfun', 'strong': 'alibaba'}
+        got = []
+        with mock.patch.object(ai_desk, '_free_rotation', return_value=['zen', 'or']), \
+                mock.patch.object(ai_desk, 'configured', side_effect=lambda p: p in ('peer', 'step', 'strong')), \
+                mock.patch.object(ai_desk, 'model_family', side_effect=lambda p, m=None: fam.get(p, p)), \
+                mock.patch.object(ai_desk, '_call_order', side_effect=lambda order, prompt, **kw: got.append(order) or 'x'):
+            ai_desk.second_opinion('p', [dict(provider='step', model='step-5'), dict(provider='zen', model='muse')])
+            ai_desk.second_opinion('p', dict(provider='step', model='step-5'))   # 单票照旧
+        self.assertEqual(got, [['or', 'peer', 'strong'], ['zen', 'or', 'peer', 'strong']])
+        with mock.patch.object(ai_desk, '_free_rotation', return_value=['zen']), \
+                mock.patch.object(ai_desk, 'configured', side_effect=lambda p: p == 'step'), \
+                mock.patch.object(ai_desk, 'model_family', side_effect=lambda p, m=None: fam.get(p, p)):
+            with self.assertRaisesRegex(RuntimeError, '缺少第二家独立模型渠道'):   # 没有第三家：留到下一轮，不退回同家
+                ai_desk.second_opinion('p', [dict(provider='step'), dict(provider='zen')])
+
     def test_differ_original_misread_notifies_formaliser(self):
         no = self._stuck()
         d = dict(equivalent=False, matches_paper='second', difference='原文 n < 3，原形式化写成了所有 n', why='')
