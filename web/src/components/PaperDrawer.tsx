@@ -92,7 +92,7 @@ export default function PaperDrawer({
               <PaperLink id={id} title={title} marker />
               <PreprintMark preprint={paper?.preprint ?? task?.preprint} />
             </h3>
-            {(paper?.venue || task?.venue) && <p className="mt-1 text-xs text-dim">已发表于 <MathText text={str(paper?.venue || task?.venue)} inline /></p>}
+            {(paper?.venue || task?.venue) && <p className="mt-1 text-xs text-dim">发表信息：<MathText text={str(paper?.venue || task?.venue)} inline /></p>}
             {task?.why && <p className="mt-2 text-sm leading-7 text-dim"><MathText text={task.why} /></p>}
             {paper && (
               <p className="mt-2 text-xs text-dim">
