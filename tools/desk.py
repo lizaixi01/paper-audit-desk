@@ -46,7 +46,7 @@
       推荐一篇没人审过的论文。机器人查重、查分类后进待审区，审计台 AI 读摘要判断能不能用 Lean 审计，能才进待领池。
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
       每人每天最多推荐 100 篇。"""
-import difflib, importlib.util, json, os, re, subprocess, sys, tempfile, time, urllib.request
+import difflib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 REPO = os.environ.get('PAPER_DESK_REPO', 'lizaixi01/paper-audit-desk')
@@ -133,7 +133,7 @@ def open_missing(lean, pid):
 
 def login():
     """第一次用：装好 gh 后登录。gh 会打印一个设备码和网址，人在浏览器里输入设备码、点授权，之后全交给 Agent。"""
-    if subprocess.run(['sh', '-c', 'command -v gh'], capture_output=True).returncode:
+    if shutil.which('gh') is None:
         sys.exit('没有找到 gh（GitHub 命令行）。安装：macOS `brew install gh`；Windows `winget install GitHub.cli`；'
                  'Ubuntu `sudo apt install gh`；其他见 https://cli.github.com 。装好后再运行 python3 desk.py login')
     who = me()

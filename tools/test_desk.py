@@ -85,6 +85,16 @@ class Status(unittest.TestCase):
         self.assertEqual(self.check(out)[1]['status'], 'rejected')
 
 
+class Login(unittest.TestCase):
+    def test_missing_gh_is_reported_without_shell_command(self):
+        with mock.patch.object(desk.shutil, 'which', return_value=None), \
+                mock.patch.object(desk.subprocess, 'run') as run:
+            with self.assertRaises(SystemExit) as error:
+                desk.login()
+        self.assertIn('没有找到 gh', str(error.exception))
+        run.assert_not_called()
+
+
 class Submit(unittest.TestCase):
     def run_main(self, *argv):
         calls = []
