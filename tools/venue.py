@@ -7,6 +7,10 @@
   venue          发表处（期刊/会议名，或 arXiv 上作者填的 journal_ref）；预印本、或只查到 DOI 时没有这个字段
   doi            正式发表版本的 DOI（不含 https://doi.org/），前端链过去；和 venue 取自同一个来源；查不到时没有这个字段
   accepted       True = arXiv 上作者写的是「To appear / Accepted / Forthcoming / In press」，前端标「已录用」而不是「已发表」
+  venue_short    发表处简称（CVPR、AAAI、J. Amer. Math. Soc.），列表里显示；取不到时没有
+  venue_year     正式发表的年份。只用可靠来源：DOI 在 Crossref 登记的出版年 > 名称里的年份（「2021 IEEE/CVF …」、journal_ref 的「(2017)」）。
+                 不用 OpenAlex / S2 给的年份，它们常是 arXiv 首发年份。取不到时没有
+  venue_v        字段格式版本；低于 VENUE_V 的已发表记录会重查一遍，补上新字段
   只查到非预印本 DOI、没有发表处名称时：preprint=False、只有 doi，前端只标「查到 DOI」，不说「已发表」。
   preprint       True = 三个来源都没查到正式发表版本（前端标「未查到发表版本」）；False = 查到了
   venue_checked  查出结论的日期 YYYY-MM-DD
@@ -14,7 +18,7 @@
 来源：OpenAlex（合并后的出版位置，source.type 为期刊/会议/丛书）、Semantic Scholar（venue、journal，含 DBLP 的会议信息）、
 arXiv API（作者自填的 journal_ref、doi）。OpenAlex 常把会议版存成另一条，所以要 S2 补会议。
 任一来源查到发表就算已发表；三边都查成功且都没有，才标纯预印本（宁可漏标，不误标）。取不到的不写，下次再查。只用标准库。"""
-import json, os, re, sys, time, urllib.parse, urllib.request
+import html, json, os, re, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from pathlib import Path
@@ -22,6 +26,7 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parents[1] / 'data'
 UA = {'User-Agent': 'paper-audit-desk-venue/1.0'}
 RECHECK_DAYS = 30
+VENUE_V = 2  # 2：加了 doi、accepted、venue_short、venue_year
 LIMIT = 300  # 每次最多查这么多篇（几分钟内查完）；剩下的下次接着查
 PUBLISHED_TYPES = {'journal', 'conference', 'book series', 'ebook platform'}
 # 这些是预印本库或「还没发表」的说法，不算发表处
@@ -65,10 +70,31 @@ def clean_doi(doi):
     return doi if doi.startswith('10.') and not PREPRINT_DOI.match(doi) else None
 
 
-def pub(venue=None, doi=None, accepted=False):
+SHORT = re.compile(r'^[A-Z][A-Za-z0-9&+-]{1,11}$')
+
+
+def short_name(venue, aliases=()):
+    """简称：名称末尾括号里的缩写（「… (CVPR)」），否则别名里最长的缩写式名字（至少两个大写字母，如 AAAI、NeurIPS）。"""
+    m = re.search(r'\(([A-Z][A-Za-z0-9&+-]{1,11})\)\s*$', venue or '')
+    if m and sum(c.isupper() for c in m.group(1)) >= 2:
+        return m.group(1)
+    codes = sorted((a for a in aliases or () if SHORT.match(a or '') and sum(c.isupper() for c in a) >= 2), key=len, reverse=True)  # 最长的：NeurIPS 不取旧名 NIPS
+    return codes[0] if codes else None
+
+
+def name_year(venue):
+    """名称里写明的年份：journal_ref 的「(2017)」，或会议名开头的「2021 IEEE/CVF …」。"""
+    m = re.findall(r'\(((?:19|20)\d\d)\)', venue or '') or re.findall(r'^((?:19|20)\d\d)\b', venue or '')
+    return int(m[-1]) if m else None
+
+
+def pub(venue=None, doi=None, accepted=False, aliases=()):
     """一个来源查到的发表版本；两样都没有就是「没查到发表」，返回 None。"""
     doi = clean_doi(doi)
-    return dict(venue=venue, doi=doi, accepted=bool(venue and accepted)) if venue or doi else None
+    if not (venue or doi):
+        return None
+    return dict(venue=venue, doi=doi, accepted=bool(venue and accepted),
+                short=short_name(venue, aliases) if venue else None, year=name_year(venue))
 
 
 def journal_ref_venue(ref):
@@ -113,7 +139,9 @@ def parse_s2(row):
     pv = row.get('publicationVenue') or {}
     names = [' '.join((n or '').split()) for n in (row.get('venue'), (row.get('journal') or {}).get('name'), pv.get('name'))]
     venue = next((n[:160] for n in names if n and not NOT_VENUE.search(n)), None)
-    return pub(venue, (row.get('externalIds') or {}).get('DOI'))
+    pv_name = ' '.join((pv.get('name') or '').split())
+    aliases = (pv.get('alternate_names') or []) if pv_name and not NOT_VENUE.search(pv_name) else []  # publicationVenue 认的就是这篇的发表处
+    return pub(venue, (row.get('externalIds') or {}).get('DOI'), aliases=aliases)
 
 
 def from_s2(ids, tries=5):
@@ -173,19 +201,59 @@ def from_openalex(ids):
 
 
 def decide(pid, *sources):
-    """几个来源合起来 → (venue, preprint, doi, accepted)；没法下结论返回 None。
-    发表处和 DOI 必须取自同一个来源，免得名字是会议版、链接却是期刊版：先找两样都有的，再找只有发表处的（不带 DOI），
+    """几个来源合起来 → dict(venue, preprint, doi, accepted, short, year)；没法下结论返回 None。
+    发表处、DOI、简称、年份都取自同一个来源，免得名字是会议版、链接却是期刊版：先找发表处和 DOI 都有的，再找只有发表处的（不带 DOI），
     都没有才用只查到 DOI 的（前端只标「查到 DOI」）。来源按传入顺序优先。"""
     found = [s[pid] for s in sources if s.get(pid)]
     named = [f for f in found if f['venue']]
     if named:
         best = next((f for f in named if f['doi']), named[0])
-        return best['venue'], False, best['doi'], best.get('accepted', False)
+        return dict(best, preprint=False)
     if found:
-        return None, False, found[0]['doi'], False
+        return dict(venue=None, preprint=False, doi=found[0]['doi'], accepted=False, short=None, year=None)
     if all(pid in s for s in sources):
-        return None, True, None, False
+        return dict(venue=None, preprint=True, doi=None, accepted=False, short=None, year=None)
     return None
+
+
+def parse_crossref(body):
+    """Crossref works 返回 → {doi 小写: dict(year, short)}。年份取纸本出版年，没有就取最早登记的出版年。"""
+    out = {}
+    for w in json.loads(body).get('message', {}).get('items') or []:
+        parts = [((w.get(k) or {}).get('date-parts') or [[None]])[0][0] for k in ('published-print', 'issued')]
+        year = next((y for y in parts if isinstance(y, int)), None)
+        short = next((html.unescape(t) for t in w.get('short-container-title') or [] if t), None)
+        out[(w.get('DOI') or '').lower()] = dict(year=year, short=short)
+    return out
+
+
+def from_crossref(dois):
+    """按 DOI 批量查 Crossref（DOI 的登记处），补正式出版年份和期刊简称。取不到的就不补。"""
+    out = {}
+    for i in range(0, len(dois), 40):
+        chunk = dois[i:i + 40]
+        q = {'filter': ','.join('doi:' + d for d in chunk), 'rows': 100,
+             'select': 'DOI,issued,published-print,short-container-title'}
+        body = get('https://api.crossref.org/works?' + urllib.parse.urlencode(q))
+        if body:
+            try:
+                out.update(parse_crossref(body))
+            except ValueError as e:
+                print('Crossref 返回解析失败：', e, file=sys.stderr)
+        time.sleep(1)
+    return out
+
+
+def enrich(results, cr):
+    """用 Crossref 的结果补年份（优先于名称里的年份）和简称（名称里没有缩写时才用）。原地改 results。"""
+    for r in results.values():
+        got = cr.get((r.get('doi') or '').lower())
+        if not got:
+            continue
+        if got['year']:
+            r['year'] = got['year']
+        if not r.get('short') and got['short'] and r.get('venue') and len(got['short']) < len(r['venue']):
+            r['short'] = got['short']
 
 
 def due(row, today, everything):
@@ -195,13 +263,16 @@ def due(row, today, everything):
         return False
     if everything or not row.get('venue_checked'):
         return True
-    if str(row.get('venue') or '').startswith('DOI '):  # 第一版把只有 DOI 的存成「DOI xxx」当发表处，重查一遍换成 doi 字段
+    if row.get('preprint') is False and (row.get('venue_v') or 1) < VENUE_V:  # 旧格式的已发表记录重查一遍，补新字段
         return True
     return row.get('preprint') is True and row['venue_checked'] <= (today - timedelta(days=RECHECK_DAYS)).isoformat()
 
 
+FIELDS = (('venue', 'venue'), ('doi', 'doi'), ('accepted', 'accepted'), ('short', 'venue_short'), ('year', 'venue_year'))
+
+
 def apply(rows, results, tried, today):
-    """results: {编号: [venue, preprint, doi, accepted]}；tried: 查了但没结论的编号。返回改了几条。"""
+    """results: {编号: decide() 的 dict}；tried: 查了但没结论的编号。返回改了几条。"""
     n = 0
     for r in rows:
         got = results.get(r['id'])
@@ -210,14 +281,13 @@ def apply(rows, results, tried, today):
                 r['venue_tried'] = today.isoformat()
                 n += 1
             continue
-        venue, pre, doi, accepted = (list(got) + [None, None])[:4]
-        r['preprint'], r['venue_checked'] = pre, today.isoformat()
+        r['preprint'], r['venue_checked'], r['venue_v'] = got['preprint'], today.isoformat(), VENUE_V
         r.pop('venue_tried', None)
-        for k, v in (('venue', venue), ('doi', doi), ('accepted', True if accepted else None)):
-            if v:
-                r[k] = v
+        for k, field in FIELDS:
+            if got.get(k):
+                r[field] = got[k]
             else:
-                r.pop(k, None)
+                r.pop(field, None)
         n += 1
     return n
 
@@ -232,9 +302,11 @@ def fetch(today, everything):
     if not todo:
         return dict(results={}, tried=[], stats=dict(asked=0))
     ax, oa, s2 = from_arxiv(todo), from_openalex(todo), from_s2(todo)
-    results = {pid: list(d) for pid in todo if (d := decide(pid, oa, s2, ax))}
-    stats = dict(asked=len(todo), arxiv=len(ax), openalex=len(oa), s2=len(s2),
-                 preprint=sum(1 for v in results.values() if v[1]), published=sum(1 for v in results.values() if not v[1]))
+    results = {pid: d for pid in todo if (d := decide(pid, oa, s2, ax))}
+    cr = from_crossref(sorted({r['doi'] for r in results.values() if r.get('doi')}))
+    enrich(results, cr)
+    stats = dict(asked=len(todo), arxiv=len(ax), openalex=len(oa), s2=len(s2), crossref=len(cr),
+                 preprint=sum(1 for v in results.values() if v['preprint']), published=sum(1 for v in results.values() if not v['preprint']))
     return dict(results=results, tried=[x for x in todo if x not in results], stats=stats)
 
 
