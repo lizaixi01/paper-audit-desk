@@ -15,9 +15,14 @@ export const term = (v: unknown): string =>
 
 /** 论文编号可直接从 arXiv 的摘要或 PDF 地址粘贴，版本号不参与匹配。 */
 export function paperQuery(input: string) {
-  const value = term(input)
-  const match = /^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/)?(\d{4}\.\d{4,5}|[a-z.-]+\/\d{7})(?:v\d+)?(?:\.pdf)?\/?(?:[?#].*)?$/.exec(value)
-  return match?.[1] ?? value
+  const value = input.trim().replace(/^@/, '')
+  const match = /^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/)?(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(?:v\d+)?(?:\.pdf)?\/?(?:[?#].*)?$/i.exec(value)
+  if (match) {
+    // 仓库把旧式子分类编号统一存成 math/0207208。保留这种归一化，
+    // 这样粘贴 math.NT/0207208 的旧链接也能命中同一篇论文。
+    return match[1].toLowerCase().replace(/^([a-z-]+)\.[a-z]{2}\//, '$1/')
+  }
+  return term(input)
 }
 
 export const fmtDate = (iso?: string | null): string => {
