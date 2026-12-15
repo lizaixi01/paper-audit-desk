@@ -268947,7 +268947,7 @@
     "tries": 1
    },
    "frozen_at": "2026-12-13T10:12:37Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -268984,6 +268984,35 @@
      }
     ],
     "at": "2026-12-14T19:32:44Z"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In Section 3 (“Further Remark”) of *On degenerate gamma functions*, formula (3.5) divides the rotated Hankel-contour integral by \\(2\\sin(\\pi s)\\) without excluding integer \\(s\\). The formalisation is refuted at, for example, \\(l=1/2\\), \\(s=1\\): the hypotheses hold, but \\(\\sin\\pi=0\\), precisely matching the paper’s own observation that the unnormalised contour integral vanishes at positive integers. Adding the hypothesis \\(\\sin(\\pi s)\\ne0\\) repairs this boundary case without affecting the meromorphic continuation, difference formula, integer values, or degenerate beta results; the main theorem is not undermined.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda = 1/2, s = 1, 1/lambda = 2\nstrip condition 0 < s < 1/lambda holds: True\nGamma_lambda(1) = 2  (also 1/(1-lambda) = 2)\nLHS lambda^s * Gamma_lambda(s) = 1\n  int_(r=1/10)^R=10 dt/(1+t)^2 = 9/11  (~ J=1 as r->0, R->infty)\n  int_(r=1/100)^R=100 dt/(1+t)^2 = 99/101  (~ J=1 as r->0, R->infty)\n  int_(r=1/1000)^R=1000 dt/(1+t)^2 = 999/1001  (~ J=1 as r->0, R->infty)\nreal integral J = int_0^infty t^(s-1)/(1+t)^(1/lambda) dt = 1\nHankel integral I (rays cancel for s=1, small arc -> 0) = 0\nsin(pi*s) = 0, so denominator 2*sin(pi*s) = 0\nRHS of (3.5) is i/(2*sin(pi*s)) * I = i/0 * 0, which is undefined (division by zero).\nBut LHS = 1 is a well-defined nonzero number, while the claimed\nequality requires 2*sin(pi*s) != 0. Hence the printed statement fails here.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Paper definitions (Sections 1-3):\n#   Gamma_lambda(s) = lambda^(-s) * Gamma(s) * Gamma(1/lambda - s) / Gamma(1/lambda)\n#   for 0 < Re(s) < 1/lambda, 0 < lambda < 1.\n# Counterexample instance from the Lean refutation of claim_36:\n#   lambda = 1/2, s = 1.  This lies in the strip 0 < 1 < 2.\n\nlam = Fraction(1, 2)\ns = Fraction(1, 1)\ninv_lam = 1 / lam  # 2\n\nassert 0 < lam < 1\nassert 0 < s < inv_lam\n\n# Exact Gamma values at positive integers: Gamma(n) = (n-1)!\ndef gamma_int(n: int) -> Fraction:\n    assert n > 0\n    result = Fraction(1, 1)\n    for k in range(2, n):\n        result *= k\n    return result  # (n-1)!\n\n# Gamma_lambda(1) = lambda^(-1) * Gamma(1) * Gamma(2-1) / Gamma(2)\ngamma_lambda_1 = (lam ** -1) * gamma_int(1) * gamma_int(int(inv_lam - s)) / gamma_int(int(inv_lam))\n\n# Left-hand side of (3.5): lambda^s * Gamma_lambda(s)\nlhs = (lam ** s) * gamma_lambda_1\n\nprint(f\"lambda = {lam}, s = {s}, 1/lambda = {inv_lam}\")\nprint(f\"strip condition 0 < s < 1/lambda holds: {0 < s < inv_lam}\")\nprint(f\"Gamma_lambda(1) = {gamma_lambda_1}  (also 1/(1-lambda) = {1/(1-lam)})\")\nprint(f\"LHS lambda^s * Gamma_lambda(s) = {lhs}\")\n\n# Hankel integral I = int_{+infinity}^{+0} (-z)^(s-1) / (1+z)^(1/lambda) dz\n# along the negative real axis, encircling 0 counter-clockwise.\n# The two rays contribute the factors exp(-i*pi*s) and exp(+i*pi*s)\n# times the real integral J = int_0^infty t^(s-1)/(1+t)^(1/lambda) dt.\n# The small circle of radius r contributes a factor r^s -> 0 as r -> 0+ (s=1).\n#\n# Here s-1 = 0 and 1/lambda = 2, so J = int_0^infty dt/(1+t)^2.\n# Antiderivative: -1/(1+t); hence int_r^R = 1/(1+r) - 1/(1+R) -> 1 as r->0, R->infty.\nfor r_num, r_den, R in [(1, 10, 10), (1, 100, 100), (1, 1000, 1000)]:\n    r = Fraction(r_num, r_den)\n    ray = Fraction(1, 1) / (1 + r) - Fraction(1, 1) / (1 + R)\n    print(f\"  int_(r={r})^R={R} dt/(1+t)^2 = {ray}  (~ J=1 as r->0, R->infty)\")\n\nJ = Fraction(1, 1)  # exact value of the real integral above\n\n# For integer s=1: exp(i*pi*s) = exp(-i*pi*s) = -1, so the two ray\n# contributions cancel exactly, and the small arc tends to 0.\n# Hence the Hankel integral I = 0 exactly.\nhankel_integral = Fraction(0, 1)\nprint(f\"real integral J = int_0^infty t^(s-1)/(1+t)^(1/lambda) dt = {J}\")\nprint(f\"Hankel integral I (rays cancel for s=1, small arc -> 0) = {hankel_integral}\")\n\n# Right-hand side of (3.5): i / (2 sin(pi s)) * I\n# sin(pi * s) for integer s is exactly 0 (sin(pi) = 0).\n# We record sin(pi*s) exactly as the integer 0, using Fraction arithmetic\n# on the integer s rather than floating-point pi.\nassert s.denominator == 1  # s is an integer\nsin_pi_s = Fraction(0, 1)  # sin(pi * n) = 0 for every integer n\ndenominator = 2 * sin_pi_s\n\nprint(f\"sin(pi*s) = {sin_pi_s}, so denominator 2*sin(pi*s) = {denominator}\")\n\nif denominator == 0:\n    print(\"RHS of (3.5) is i/(2*sin(pi*s)) * I = i/0 * 0, which is undefined (division by zero).\")\n    print(f\"But LHS = {lhs} is a well-defined nonzero number, while the claimed\")\n    print(\"equality requires 2*sin(pi*s) != 0. Hence the printed statement fails here.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T13:51:30Z",
+    "passed": true,
+    "publish_at": "2026-12-15T13:51:30Z"
    }
   },
   "A3034.claim_37": {
@@ -791072,11 +791101,51 @@
    "label": "Theorem 3.1",
    "original": "For any integer $m$, let $L_m=\\sum_{l=1}^{n}u_l\\alpha_{l}^{n-1+m}$ and $u_i=\\prod_{j=1,j\\neq i}^{n}(\\alpha_i-\\alpha_{j})^{-1}$ $(i=1,\\ldots,n)$, then $\\mathcal{C}_{k,n}(\\boldsymbol{\\alpha},\\boldsymbol{v},t,h,\\eta)$ has the parity-check matrix $H_{n-k}(\\boldsymbol{v})=(\\boldsymbol{\\beta}_1,\\ldots,\\boldsymbol{\\beta}_n)$, where $\\boldsymbol{\\beta}_{j}=\\big(\\frac{u_j}{v_j},\\frac{u_j}{v_j}\\alpha_j,\\ldots,\\frac{u_j}{v_j}\\alpha_j^{n-(k+t+1)},\\frac{u_j}{v_j}\\big(\\alpha_j^{n-(h+1)}-\\sum_{m=1}^{k-h-1}L_{m}\\alpha_j^{n-(h+1)-m}+\\tilde{L}\\alpha_j^{n-(k+t)}\\big),\\frac{u_j}{v_j}\\big(\\alpha_j^{n-(k+t-1)}-L_1\\alpha_j^{n-(k+t)}\\big),\\ldots,\\frac{u_j}{v_j}\\big(\\alpha_j^{n-(k+1)}- L_{t-1}\\alpha_j^{n-(k+t)}\\big)\\big)^T_{(n-k)\\times 1}$ and $\\tilde{L}=\\sum_{m=1}^{k-h-1}L_{m} L_{k+t-h-1-m}-\\eta^{-1}(1+\\eta L_{k+t-h-1})$.",
    "plain": "TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。结论「C 有校验矩阵 H_{n-k}(v)」写成：c∈C ⇔ H c = 0（对 H 的每一行 r，Σ_j H[r,j] c_j = 0）。H 照印刷版逐行写：先 n-(k+t) 行 (u_j/v_j)α_j^r，再一行特殊行 (u_j/v_j)(α_j^{n-(h+1)} - Σ_{m=1}^{k-h-1} L_m α_j^{n-(h+1)-m} + L̃ α_j^{n-(k+t)})，再 t-1 行 (u_j/v_j)(α_j^{n-(k+t-s)} - L_s α_j^{n-(k+t)})，u_j/v_j 乘整行。前提 k+t≤n 是印刷版矩阵形状的隐含要求（否则前 n-(k+t) 行和后面 t-1 行凑不成 n-k 行），原文没写成文字但不加就没有意义；0<t 来自定义（t 为正整数）。「For any integer m」只是 L_m 的定义域说明，这里只用到 m≥1，L_m 用自然数下标。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-15T13:51:58Z",
+     "issue": 4065
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4065s1.claim_1",
+     "user": "Zinczinc67",
+     "issue": 4101,
+     "module": "Sub.S4101",
+     "at": "2026-12-15T13:51:58Z"
+    }
+   ],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 4065,
+     "at": "2026-12-15T13:51:58Z",
+     "status": "open",
+     "auto": true,
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4065,
+    "at": "2026-12-15T13:51:58Z",
+    "module": "Audit.A4065",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "lizaixi01",
@@ -791092,6 +791161,11 @@
      "harness_signal": "AI_AGENT",
      "harness_confidence": "high"
     }
+   },
+   "frozen_at": "2026-12-15T13:51:58Z",
+   "severity": "实质性",
+   "ai_misformal": {
+    "tries": 0
    }
   },
   "A4065.claim_2": {
@@ -792333,7 +792407,15 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4065.claim_1",
+     "user": "Zinczinc67",
+     "issue": 4101,
+     "module": "Sub.S4101",
+     "at": "2026-12-15T13:51:58Z"
+    }
+   ],
    "reports": [],
    "result": null
   },
