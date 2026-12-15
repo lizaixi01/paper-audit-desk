@@ -272534,7 +272534,20 @@
     }
    ],
    "equiv": [],
-   "reports": [],
+   "reports": [
+    {
+     "user": "tianhao2316-beep",
+     "issue": 4174,
+     "at": "2026-12-15T15:26:06Z",
+     "status": "open",
+     "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "harness_version": "unknown",
+      "effort": "max"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -319391,7 +319404,20 @@
     }
    ],
    "equiv": [],
-   "reports": [],
+   "reports": [
+    {
+     "user": "tianhao2316-beep",
+     "issue": 4175,
+     "at": "2026-12-15T15:26:21Z",
+     "status": "open",
+     "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "harness_version": "unknown",
+      "effort": "max"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -417981,7 +418007,20 @@
     }
    ],
    "equiv": [],
-   "reports": [],
+   "reports": [
+    {
+     "user": "tianhao2316-beep",
+     "issue": 4177,
+     "at": "2026-12-15T15:26:48Z",
+     "status": "open",
+     "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "harness_version": "unknown",
+      "effort": "max"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -422696,7 +422735,20 @@
     }
    ],
    "equiv": [],
-   "reports": [],
+   "reports": [
+    {
+     "user": "tianhao2316-beep",
+     "issue": 4178,
+     "at": "2026-12-15T15:26:34Z",
+     "status": "open",
+     "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "harness_version": "unknown",
+      "effort": "max"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -814068,7 +814120,7 @@
     }
    },
    "frozen_at": "2026-12-15T11:13:43Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -814079,8 +814131,37 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 25 (the appendix bound labeled cor:lb) fails at the empty boundary case: I = J = ∅ is a valid elimination, but 0 ≤ |J|−1 is false. The intended conclusion holds after requiring I (equivalently, the eliminated set in the supporting argument) to be nonempty, a condition satisfied by the paper's application in the proof of thm:gpc. The main Theorem 5 and the paper's structural and locality results are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_5, k = 1\nc_0 = [2]  c_1 = [3]  (all entries nonzero, so every 1x1 matched minor is a bijection)\nvectors in general position (graphGP): True\nmu = [0, 0]  hence J = Supp(mu) = []\nc = sum_j mu_j c_j = [0]  Supp(c) = []\nunion_{j in J} Gamma(j) = []\nI = union Gamma(j) \\ Supp(c) = []\n|I| = 0\n|J| - 1 = -1\nPrinted inequality |I| <= |J| - 1 is: False\nEmpty-set case: J is empty, c = 0, I is empty, but |J|-1 = -1 < 0 = |I|.\nCONFIRMED\n",
+     "script": "from itertools import combinations, product\n\n# Field F_5 with integer representatives 0..4; arithmetic is exact mod 5.\np = 5\ndef add(a, b): return (a + b) % p\ndef mul(a, b): return (a * b) % p\n\n# Paper's setting (Section \"Beyond Worst-Case Distance\", Corollary cor:lb):\n# vectors c_j in F_q^k in general position, supports Gamma(j)=Supp(c_j),\n# c = sum_{j in J} mu_j c_j with all mu_j != 0,\n# I = (union_{j in J} Gamma(j)) \\ Supp(c).\n# Claim: if I is eliminated then |I| <= |J| - 1.\n#\n# Counterexample instance (empty J):\n#   q = 5, k = 1, index set for j is {0,1},\n#   c_0 = [2], c_1 = [3] in F_5^1.\n#   J = {}, mu = (0,0), c = 0, I = {}.\n\nk = 1\nidx = [0, 1]\nC = {0: [2], 1: [3]}          # C[j][i], i in Fin k\n\ndef nz_vec(v):\n    return {i for i, x in enumerate(v) if x % p != 0}\n\ndef nz_left(mu):               # support of a function on idx\n    return {j for j in idx if mu[j] % p != 0}\n\ndef combine(mu):\n    out = [0] * k\n    for j in idx:\n        for i in range(k):\n            out[i] = add(out[i], mul(mu[j], C[j][i]))\n    return out\n\ndef unionN(J):\n    s = set()\n    for j in J:\n        s |= nz_vec(C[j])\n    return s\n\ndef subsets(s):\n    s = sorted(s)\n    for r in range(len(s) + 1):\n        for t in combinations(s, r):\n            yield set(t)\n\ndef has_match(I, J):\n    # injective f: I -> J with C[f(i)][i] != 0, by brute force\n    I = sorted(I)\n    for vals in product(sorted(J), repeat=len(I)):\n        if len(set(vals)) != len(vals):\n            continue\n        if all(C[vals[t]][I[t]] % p != 0 for t in range(len(I))):\n            return True\n    return False\n\ndef perfect(I, J):\n    return has_match(I, J) and len(I) == len(J)\n\ndef submat_mulvec_bijective(I, J):\n    # (submat_{I,J} * v)_i = sum_{j in J} C[j][i] * v_j ; brute force over F_5^J\n    I = sorted(I); J = sorted(J)\n    images = set()\n    for v in product(range(p), repeat=len(J)):\n        w = []\n        for i in I:\n            acc = 0\n            for t, j in enumerate(J):\n                acc = add(acc, mul(C[j][i], v[t]))\n            w.append(acc)\n        images.add(tuple(w))\n    return len(images) == p ** len(I)\n\nrows = [0]\ngraph_gp = True\nfor I in subsets(set(rows)):\n    for J in subsets(set(idx)):\n        if perfect(I, J) and not submat_mulvec_bijective(I, J):\n            graph_gp = False\n\nmu = {0: 0, 1: 0}\nJ = nz_left(mu)\nc = combine(mu)\nI = unionN(J) - nz_vec(c)\n\nprint(\"Field: F_5, k =\", k)\nprint(\"c_0 =\", C[0], \" c_1 =\", C[1], \" (all entries nonzero, so every 1x1 matched minor is a bijection)\")\nprint(\"vectors in general position (graphGP):\", graph_gp)\nprint(\"mu =\", [mu[j] for j in idx], \" hence J = Supp(mu) =\", sorted(J))\nprint(\"c = sum_j mu_j c_j =\", c, \" Supp(c) =\", sorted(nz_vec(c)))\nprint(\"union_{j in J} Gamma(j) =\", sorted(unionN(J)))\nprint(\"I = union Gamma(j) \\\\ Supp(c) =\", sorted(I))\nprint(f\"|I| = {len(I)}\")\nprint(f\"|J| - 1 = {len(J) - 1}\")\nprint(\"Printed inequality |I| <= |J| - 1 is:\", len(I) <= len(J) - 1)\nprint(\"Empty-set case: J is empty, c = 0, I is empty, but |J|-1 = -1 < 0 = |I|.\")\nif graph_gp and len(I) > len(J) - 1:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T15:22:55Z",
+    "passed": true,
+    "publish_at": "2026-12-15T15:22:55Z"
    }
   },
   "A3858.claim_27": {
@@ -829654,7 +829735,7 @@
     }
    },
    "frozen_at": "2026-12-15T11:13:43Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -829662,12 +829743,41 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The §4 statement following Lemma 12 (Claim 21) says that the modified map sends K to itself; the formalisation refutes this, while the paper’s own argument and later application give φ′(K)=H, as recorded in Claim 22 and used to prove the extremal characterization. This is a single-family-label slip on the right-hand side, not a failure of the Hilton–Milner theorem or its proof. The main theorem is unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=7, r=3, C=[2, 3, 4]\n|K| = 13\n|phi'(K)| = 13\nphi'(K) == K ? False\nelements in phi'(K) but not in K: [[1, 4, 5], [1, 4, 6], [1, 4, 7]]\nelements in K but not in phi'(K): [[2, 3, 5], [2, 3, 6], [2, 3, 7]]\nwitness A=[2, 3, 5] in K, kappa(A)=3, phi'(A)=[1, 4, 6], |phi'(A) cap [3]|=1 < 2, so phi'(A) not in K\nphi'(K) != K, so the printed statement phi'(K)=K fails on this instance.\nCONFIRMED\n",
+     "script": "from itertools import combinations\n\n# Paper definitions (Section 4, Hilton-Milner, and Section 3 for phi):\n# [n] = {1,...,n}, r = 3, n = 7\n# C = [2, r+1] = {2,3,4}\n# K = {F in binom([n],3) : |F cap [3]| >= 2}\n# kappa_F = maximum k with |F cap [2k]| = k   ([2k] = {1,...,2k})\n# phi(F) = F if 1 in F, otherwise F triangle [2*kappa_F]\n# phi'(C) = C, phi'(F) = phi(F) for F != C\n# Printed claim: phi'(K) = K\n\nn = 7\nr = 3\nground = set(range(1, n + 1))\ninitial = lambda m: set(range(1, m + 1))\n\nK = {frozenset(A) for A in combinations(sorted(ground), r)\n     if len(set(A) & initial(3)) >= 2}\n\nC = frozenset(initial(r + 1) - {1})  # {2,3,4}\n\ndef kappa(A):\n    candidates = [k for k in range(n + 1)\n                  if len(set(A) & initial(2 * k)) == k]\n    return max(candidates)\n\ndef phi(A):\n    A = frozenset(A)\n    if 1 in A:\n        return A\n    k = kappa(A)\n    return frozenset(set(A) ^ initial(2 * k))\n\ndef phi_prime(A):\n    A = frozenset(A)\n    if A == C:\n        return A\n    return phi(A)\n\nimage = {phi_prime(A) for A in K}\n\nprint(f\"n={n}, r={r}, C={sorted(C)}\")\nprint(f\"|K| = {len(K)}\")\nprint(f\"|phi'(K)| = {len(image)}\")\nprint(f\"phi'(K) == K ? {image == K}\")\n\ndiff_in_image_not_K = sorted(image - K, key=lambda s: sorted(s))\ndiff_in_K_not_image = sorted(K - image, key=lambda s: sorted(s))\nprint(f\"elements in phi'(K) but not in K: {[sorted(s) for s in diff_in_image_not_K]}\")\nprint(f\"elements in K but not in phi'(K): {[sorted(s) for s in diff_in_K_not_image]}\")\n\n# Explicit witness\nfor A in sorted(K, key=lambda s: sorted(s)):\n    B = phi_prime(A)\n    if B not in K:\n        print(f\"witness A={sorted(A)} in K, kappa(A)={kappa(A)}, \"\n              f\"phi'(A)={sorted(B)}, |phi'(A) cap [3]|={len(set(B) & initial(3))} < 2, so phi'(A) not in K\")\n        break\n\nif image != K:\n    print(\"phi'(K) != K, so the printed statement phi'(K)=K fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T15:22:55Z",
+    "passed": true,
+    "publish_at": "2026-12-15T15:22:55Z"
    }
   },
   "A3918.claim_22": {
