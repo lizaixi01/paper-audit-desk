@@ -720733,7 +720733,7 @@
     }
    },
    "frozen_at": "2026-12-15T11:13:43Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -720741,10 +720741,39 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 15’s displayed recovery formula repeats Tr(ωu) where the second coefficient must use Tr(ω̄u): for u=ω the printed left-hand side is 1, whereas the corrected formula returns ω. This is a single-symbol error in an elementary GF(4) trace identity whose proof is omitted; it does not affect Theorems 1 and 2, the paper’s main reduction, or the constructions and bounds that depend on that reduction.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "GF(4) elements are pairs (a,b) for a + b*omega over F2.\nTake u = omega = (0, 1).\nomega*u = (1, 1) = omega_bar, so Tr(omega*u) = 1.\nPrinted left-hand side: omega*Tr(omega*u) + omega_bar*Tr(omega*u) = (1, 0) = 1.\nRight-hand side u = (0, 1) = omega.\nThese are unequal: (1, 0) != (0, 1).\nThe variant with Tr(omega_bar*u) in the second term gives (0, 1) = omega.\nCONFIRMED\n",
+     "script": "# Independent exact check over GF(4), following the paper's definitions.\n# An element is written a + b*omega, represented by the pair (a, b) over F2.\n# omega^2 = omega + 1, conjugation is x -> x^2, and Tr(x) = x + conjugate(x),\n# which here is the second coordinate b (in characteristic 2).\n\ndef add(x, y):\n    return ((x[0] + y[0]) % 2, (x[1] + y[1]) % 2)\n\ndef mul(x, y):\n    # (a+b*omega)(c+d*omega) = ac + bd + (ad+bc+bd)*omega, using omega^2=omega+1\n    return ((x[0]*y[0] + x[1]*y[1]) % 2,\n            (x[0]*y[1] + x[1]*y[0] + x[1]*y[1]) % 2)\n\ndef trace(x):\n    # x + conj(x) = (b, 0); identified with the bit b in F2\n    return x[1] % 2\n\ndef scalar(bit, x):\n    return (x[0]*bit % 2, x[1]*bit % 2)\n\ndef show(x):\n    names = {(0, 0): \"0\", (1, 0): \"1\", (0, 1): \"omega\", (1, 1): \"omega_bar\"}\n    return names[x]\n\none = (1, 0)\nomega = (0, 1)\nomega_bar = (1, 1)  # conjugate of omega, i.e. omega^2 = 1 + omega\n\n# Counterexample instance used in the Lean refutation: u = omega.\nu = omega\n\n# Printed formula: omega * Tr(omega*u) + omega_bar * Tr(omega*u)\n# Both traces use the same argument omega*u, as printed.\nprod_omega_u = mul(omega, u)\nt_printed = trace(prod_omega_u)\nlhs_printed = add(scalar(t_printed, omega), scalar(t_printed, omega_bar))\n\n# For comparison, the corrected second trace would use Tr(omega_bar*u).\nt_corrected = trace(mul(omega_bar, u))\nlhs_corrected = add(scalar(trace(mul(omega, u)), omega),\n                     scalar(t_corrected, omega_bar))\n\nprint(\"GF(4) elements are pairs (a,b) for a + b*omega over F2.\")\nprint(\"Take u = omega = \" + str(u) + \".\")\nprint(\"omega*u = \" + str(prod_omega_u) + \" = \" + show(prod_omega_u) + \", so Tr(omega*u) = \" + str(t_printed) + \".\")\nprint(\"Printed left-hand side: omega*Tr(omega*u) + omega_bar*Tr(omega*u) = \" + str(lhs_printed) + \" = \" + show(lhs_printed) + \".\")\nprint(\"Right-hand side u = \" + str(u) + \" = \" + show(u) + \".\")\nprint(\"These are unequal: \" + str(lhs_printed) + \" != \" + str(u) + \".\")\nvariant = \"The variant with Tr(omega_bar*u) in the second term gives \"\nvariant = variant + str(lhs_corrected) + \" = \" + show(lhs_corrected) + \".\"\nprint(variant)\n\nif lhs_printed != u:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T17:30:07Z",
+    "passed": true,
+    "publish_at": "2026-12-15T17:30:07Z"
+   }
   },
   "A3807.claim_66": {
    "id": "A3807.claim_66",
