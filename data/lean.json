@@ -98139,6 +98139,43 @@
     "harness_confidence": "high"
    },
    "package": true
+  },
+  "A4060": {
+   "id": "A4060",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "issue": 4060,
+   "at": "2026-12-15T13:02:05Z",
+   "version": "v3",
+   "skipped": [
+    {
+     "label": "Theorem (thm:corr-samp, existence of correlation sampling strategy)",
+     "why": "结论断言存在一个 correlated sampling strategy（共享随机性下 Alice/Bob 函数 f,g）使误差 eps(delta) <= 2delta/(1+delta)。这些对象——correlated sampling strategy、error function eps、TV 距离下的输出约定——都是论文自定义的协议/概率对象，Mathlib 没有 correlated sampling strategy、其误差函数或共享随机性下联合输出分布的定义，无法在 Lean 中忠实陈述该存在性结论。"
+    },
+    {
+     "label": "Theorem (Main Result, thm:main, lower bound on eps)",
+     "why": "结论：对所有 delta,gamma∈(0,1)、足够大的 n，任意 size-n 的 correlated sampling strategy 都满足 eps(delta) >= 2delta/(1+delta) - gamma。依赖 correlated sampling strategy、误差函数 eps 与'足够大 n'的量词，Mathlib 无这些自定义对象，无法忠实写出。"
+    },
+    {
+     "label": "Lemma (le:prod_opt, optimal constrained agreement error)",
+     "why": "结论：对 D_p（每个元素独立以概率 p 进入 A、B 的乘积分布）下的任意 constrained agreement strategy (f,g)，err_{D_p}(f,g) >= 2(1-p)/(2-p)。依赖 constrained agreement strategy、乘积分布 D_p 与 err 的定义，这些是论文自定义对象，Mathlib 无对应定义，无法忠实写出。"
+    },
+    {
+     "label": "Theorem (thm:rivest, strategy for intersection size one)",
+     "why": "结论：对所有 a,b>=1 存在一个 G^{a+b-1}_{a,b,1}-restricted correlated sampling strategy，误差至多 1 - 1/max{a,b}。依赖 G^n_{a,b,l}-restricted strategy、误差概率等论文自定义对象（限制于给定集合族的策略类），Mathlib 无对应定义与存在性结论，无法忠实写出。"
+    },
+    {
+     "label": "Theorem (thm:opt_large_inter, optimal for large intersection)",
+     "why": "结论：对 a=b>=1、l=a-1、n>=a+1，任意 G^n_{a,b,l}-restricted 策略误差至少 1 - l/(a+b-l)。同样依赖论文自定义的 restricted correlated sampling strategy 类与其误差定义，Mathlib 无对应对象，无法忠实写出。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -782464,6 +782501,34 @@
      "effort": "medium",
      "harness_signal": "AI_AGENT",
      "harness_confidence": "high"
+    }
+   }
+  },
+  "A4060.claim_1": {
+   "id": "A4060.claim_1",
+   "form": "A4060",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "label": "Lemma (P. Hall's marriage theorem, th:hall)",
+   "original": "Fix a bipartite graph G on vertex sets L and R (with |L| <= |R|). There exists a matching that entirely covers L if and only if for every subset S ⊆ L, we have |S| <= |N_G(S)|, where N_G(S) denotes the set of neighbors in G of vertices in S.",
+   "plain": "Hall 婚配定理。二分图的本质就是两类有限顶点集 L、R 之间的邻接关系 r : L → R → Prop；论文说的 matching that entirely covers L 就是存在一个单射 f : L → R 且每个 l 与 f(l) 相邻（把 L 单射地匹配进 R、每点由一条边覆盖）；N_G(S) 就是 S 中某点的邻点集，即 {b:R | ∃ l∈S, r l b}。论文明确假设 |L|≤|R|，本版把 Fintype.card L ≤ Fintype.card R 作为前提写进命题。命题为该覆盖匹配存在当且仅当每个有限子集 S⊆L 的邻点数 ≥ |S|。用 Mathlib 关系版 Hall 定理 Fintype.all_card_le_filter_rel_iff_exists_injective 表达这一 iff。上一版用 ∃ M, L⊆M.verts ∧ M.IsMatching 表达'覆盖 L 的匹配'被审计台指出子图可含无边孤立点导致平凡化；再上一版漏掉 |L|≤|R|；本版改用单射边匹配并补回基数假设，消除歧义且忠实论文。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 4060,
+    "at": "2026-12-15T13:02:05Z",
+    "module": "Audit.A4060",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
     }
    }
   }
