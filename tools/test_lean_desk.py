@@ -297,7 +297,7 @@ class Flow(FlowBase):
         self.assertIn('"pool": "removed"', msg)
         self.assertEqual(list(self.pool()), ['2501.00002'])
         self.assertEqual(ci.load('overview.json', {})['open_tasks'], 1)
-        self.assertEqual(ci.load('directions.json', [])[0]['open'], 1)
+        self.assertEqual(next(d for d in ci.load('directions.json', []) if d['id'] == 'nt')['open'], 1)
         self.assertEqual(lean_desk.credits(lean_desk.state()), [])   # 不计分
 
     def test_maintainer_can_confirm_all_skipped(self):
@@ -482,6 +482,18 @@ class Overview(unittest.TestCase):
             with mock.patch.object(ci, 'lean_confirmed', return_value=True):
                 f = lean_desk.findings(dict(claims={k: claims[k] for k in order}), [])
             self.assertEqual([(x['ref'], x['sev']) for x in f], [('a', '实质性')])
+
+    def test_findings_carry_model_note_for_physics_papers(self):
+        """物理/工程论文进展示厅时带上 Lean 不核对的建模假设（AUDIT_STANDARD 第 1 节），前端据此标「物理模型未核」。"""
+        claims = {'a': dict(id='a', paper='doi:10.5277/oa160312', user='u', status='refuted', severity='实质性', label='A',
+                            result=dict(issue=1), checked=dict(at='2026-01-01T00:00:00Z')),
+                  'b': dict(id='b', paper='2501.00001', user='u', status='refuted', severity='实质性', label='B',
+                            result=dict(issue=2), checked=dict(at='2026-01-02T00:00:00Z'))}
+        fields = {'doi:10.5277/oa160312': dict(doi='10.5277/oa160312', pdf='https://x/a.pdf', model='几何光学近似')}
+        with mock.patch.object(ci, 'lean_confirmed', return_value=True), mock.patch.object(ci, 'paper_fields', return_value=fields):
+            f = {x['paper']: x for x in lean_desk.findings(dict(claims=claims), [])}
+        self.assertEqual((f['doi:10.5277/oa160312']['model'], f['doi:10.5277/oa160312']['doi']), ('几何光学近似', '10.5277/oa160312'))
+        self.assertNotIn('model', f['2501.00001'])
 
     def test_pending_substantive_keeps_paper_out_of_misprint_section(self):
         """同一篇还有等关卡的实质性问题：首页「复核中」里已经列了，问题页不能再算「只有笔误」（否则两处不一致）。"""
@@ -1521,3 +1533,43 @@ class PeerFreeze(FlowBase):
         self.assertIn('公示前', msg())
         s['claims']['A10.claim_2']['reports'].append(dict(user='carol', issue=99, at=ci.now(), status='open'))
         self.assertIn('异议', msg())
+
+
+class DoiPapers(unittest.TestCase):
+    """没有 arXiv 版本、以 DOI 收录的论文（docs/DOI_PAPERS.md）。"""
+    BODY = '```json\n{"claims": [{"name": "claim_1", "label": "Eq. 3", "original": "η = 1 - ε²"}], "skipped": []}\n```'
+
+    def test_form_meta_accepts_published_version(self):
+        with mock.patch.object(ci, 'paper_version', return_value=ci.PUBLISHED):
+            d = lean_desk.form_meta(self.BODY, 'u', 'doi:10.3390/photonics13010070')
+        self.assertEqual(d['version'], 'published')
+        with mock.patch.object(ci, 'paper_version', return_value='v3'):   # 参与者自己写的 vN 不算
+            self.assertEqual(lean_desk.form_meta(self.BODY, 'u', 'doi:10.3390/photonics13010070')['version'], 'published')
+        with mock.patch.object(ci, 'paper_version', return_value=ci.PUBLISHED), self.assertRaises(ValueError):
+            lean_desk.form_meta(self.BODY, 'u', '2501.00001')   # arXiv 论文仍要 vN
+
+    def test_overview_marks_physics_found_as_pilot(self):
+        """物理与工程试点：问题页照常列，首页的「找到问题」不算（overview.found 带 pilot，前端跳过）。"""
+        s = dict(forms={}, claims={}, models={'doi:10.1/a': '近轴近似'})
+        with mock.patch.object(lean_desk, 'stages', return_value={'doi:10.1/a': 'published', '2501.00001': 'pending'}):
+            ov = lean_desk.overview(s, {})
+        self.assertEqual(ov['found'], [dict(paper='2501.00001', stage='pending'), dict(paper='doi:10.1/a', stage='published', pilot=True)])
+        self.assertEqual(ov['stages'], dict(published=0, pending=1, early=0, total=1))   # 首页总数不算试点
+        self.assertEqual(ov['problems'], ['2501.00001', 'doi:10.1/a'])   # 问题页、方向行照常算
+
+    def test_duty_text_gives_model_not_lean(self):
+        """派第二版：附上筛选时记下的建模假设（文字，不是原版的 Lean），两人从同一套假设出发。"""
+        s = dict(forms={'A1': dict(version='published')}, models={'doi:10.1/a': '近轴近似；Kolmogorov 谱'})
+        got = [dict(id='A1.claim_1', form='A1', paper='doi:10.1/a', label='Eq. 3'),
+               dict(id='A2.claim_1', form='A1', paper='2501.00001', label='Thm 1')]
+        with mock.patch.object(ci, 'pdf_of', return_value='https://x.org/a.pdf'):
+            text = lean_desk.duty_text(s, got)
+        first, second = [l for l in text.splitlines() if l.startswith('- ')]
+        self.assertIn('近轴近似；Kolmogorov 谱', first)
+        self.assertIn('不算结论', first)
+        self.assertNotIn('建模假设', second)
+
+    def test_model_note_follows_confirmed(self):
+        s = dict(models={'doi:10.5277/oa160312': '几何光学近似'})
+        self.assertIn('物理模型未核', lean_desk.model_note(s, 'doi:10.5277/oa160312'))
+        self.assertEqual(lean_desk.model_note(s, '2501.00001'), '')

@@ -188,7 +188,7 @@ class LeadsReopen(unittest.TestCase):
         self.assertEqual(ci.topic_of('Deep Learning with Differential Privacy'), 'ai')
         self.assertEqual(ci.topic_of('Optimal Auction Design'), 'econ')
         self.assertEqual(ci.topic_of('Elementary gates for quantum computation'), 'code')
-        self.assertEqual(ci.topic_of('Boolean functions with low differential uniformity'), 'seq')
+        self.assertEqual(ci.topic_of('Boolean functions with low differential uniformity'), 'code')   # 序列并进编码
         self.assertEqual(ci.topic_of('Ramsey numbers of cycles'), 'graph')
         self.assertEqual(ci.topic_of('Small gaps between primes'), 'nt')
         self.assertEqual(ci.topic_of('Fast algorithms for communication complexity'), 'alg')
@@ -235,13 +235,71 @@ class Add(unittest.TestCase):
         with mock.patch.object(ci, 'in_deepmind', return_value=True):
             self.assertIn('"reason": "deepmind"', self.add('add 2501.00003'))
         self.assertIn('"reason": "bad_id"', self.add('add something'))
-        with mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Image classifier', field='cs.CV', year=2025)):
-            self.assertIn('"reason": "category"', self.add('add 2501.00004'))
         with mock.patch.object(ci, 'arxiv_meta', return_value=None):
             self.assertIn('"reason": "not_found"', self.add('add 2501.00005'))
         with mock.patch.object(ci, 'arxiv_meta', side_effect=RuntimeError('arXiv 暂时连不上（503）')):
             self.assertIn('"status": "fault"', self.add('add 2501.00006'))
         self.assertEqual(ci.load('proposals.json', []), [])
+
+    def test_any_arxiv_category_goes_to_screening(self):
+        """不按 arXiv 主分类拦（docs/DOI_PAPERS.md）：由审计台 AI 判断主结论是不是数学命题。"""
+        with mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Beam propagation', field='physics.optics', year=2025)):
+            msg = self.add('add 2501.00004')
+        self.assertIn('"status": "ok"', msg)
+        self.assertEqual(ci.load('proposals.json', [])[0]['topic'], 'phys')   # 先按分类归物理与工程，AI 筛选时再定
+
+    def doi(self, title, meta, pdf=('https://example.org/a.pdf', 'abc')):
+        if meta is not None:
+            meta = dict(dict(doi=ci.paper_id(title), source='journal', type='article'), **meta)
+        with mock.patch.object(ci, 'doi_meta', return_value=meta), mock.patch.object(ci, 'open_pdf', return_value=pdf):
+            return self.add(title)
+
+    def test_doi_uses_canonical_form_and_rejects_self_posted(self):
+        """防刷（docs/DOI_PAPERS.md）：同一 DOI 换写法不算新论文；预印本库、数据仓储的 DOI 谁都能上传，不收。"""
+        meta = dict(title='Cassegrain antenna efficiency', year=2016, field='Physics', abstract='', arxiv=None, pdfs=['u'])
+        self.doi('add 10.5277/oa160312', meta)
+        self.assertIn('正在等审计台 AI', self.doi('add 10.5277/oa160312/', dict(meta, doi='doi:10.5277/oa160312')))
+        for doi, extra in (('10.5281/zenodo.123', {}), ('10.1364/opticaopen.1', dict(source='repository')),
+                           ('10.9999/x.1', dict(type='preprint'))):
+            self.assertIn('"reason": "not_published"', self.doi('add ' + doi, dict(meta, title='Other ' + doi, **extra)))
+
+    def test_same_title_under_another_id_is_a_duplicate(self):
+        ci.save('tasks.json', [dict(id='2501.00001', topic='nt', title='Ramsey numbers of cycles versus general graphs')])
+        meta = dict(title='Ramsey Numbers of Cycles versus General Graphs.', year=2024, field='Mathematics', abstract='',
+                    arxiv=None, pdfs=['u'])
+        self.assertIn('已经以 `2501.00001` 收录过了', self.doi('add 10.1000/ramsey', meta))
+        with mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Cyclic codes', field='cs.IT', year=2025,
+                                                                    doi='doi:10.5277/oa160312')):
+            ci.save('tasks.json', [dict(id='doi:10.5277/oa160312', topic='nt')])
+            self.assertIn('"reason": "duplicate"', self.add('add 2501.00008'))   # arXiv 上写的正式版 DOI 已收录
+
+    def test_doi_paper_with_open_pdf(self):
+        meta = dict(title='Cassegrain antenna', year=2016, field='Physics and Astronomy', abstract='We derive …',
+                    arxiv=None, pdfs=['https://example.org/a.pdf'])
+        msg = self.doi('add https://doi.org/10.5277/OA160312', meta)
+        self.assertIn('"paper": "doi:10.5277/oa160312"', msg)
+        p = ci.load('proposals.json', [])[0]
+        self.assertEqual((p['id'], p['doi'], p['pdf'], p['pdf_sha256'], p['version']),
+                         ('doi:10.5277/oa160312', '10.5277/oa160312', 'https://example.org/a.pdf', 'abc', 'published'))
+        self.assertIn('正在等审计台 AI', self.doi('add doi:10.5277/oa160312', meta))   # 大小写、前缀不同也算同一篇
+
+    def test_doi_paper_without_open_pdf_or_unknown(self):
+        meta = dict(title='Paywalled', year=2020, field='Engineering', abstract='', arxiv=None, pdfs=[])
+        self.assertIn('"reason": "no_fulltext"', self.doi('add 10.1364/oe.388832', meta, pdf=None))
+        self.assertIn('"reason": "not_found"', self.doi('add 10.1364/oe.000000', None))
+        with mock.patch.object(ci, 'doi_meta', side_effect=RuntimeError('OpenAlex 暂时连不上（503）')):
+            self.assertIn('"status": "fault"', self.add('add 10.1364/oe.388832'))
+        self.assertEqual(ci.load('proposals.json', []), [])
+
+    def test_doi_with_arxiv_version_uses_arxiv_id(self):
+        meta = dict(title='Codes', year=2025, field='Mathematics', abstract='', arxiv='2501.00001', pdfs=[])
+        self.assertIn('"reason": "duplicate"', self.doi('add 10.1000/codes', meta))   # 2501.00001 已在论文池
+        meta['arxiv'] = '2501.00007'
+        msg = self.doi('add 10.1000/codes2', meta)
+        self.assertIn('按 arXiv 编号 `2501.00007` 登记', msg)
+        p = ci.load('proposals.json', [])[0]
+        self.assertEqual(p['id'], '2501.00007')
+        self.assertNotIn('pdf', p)
 
     def test_pending_proposal_is_a_duplicate_and_daily_limit(self):
         self.add('add 2501.00009')
@@ -425,3 +483,83 @@ class QualityGate(unittest.TestCase):
         # 其中一篇交了证明后降到 9 篇（< 10），立刻放行
         lean['claims']['A0.claim_1']['status'] = 'proved'
         self.assertIsNone(ci.quality_gate(lean, 'w', 'new'))
+
+
+class Directions(unittest.TestCase):
+    """方向表（ci.DIRECTIONS）：「序列与密码函数」并进编码、逻辑并进算法、新增物理与工程（docs/DOI_PAPERS.md「方向」）。"""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        p = mock.patch.object(ci, 'DATA', Path(self.tmp.name))
+        p.start(); self.addCleanup(p.stop)
+
+    def test_canon_topic(self):
+        self.assertEqual(ci.canon_topic('seq'), 'code')
+        self.assertEqual(ci.canon_topic('phys'), 'phys')
+        self.assertEqual(ci.canon_topic('nonsense'), 'other')
+        self.assertEqual(ci.canon_topic(None), 'other')
+
+    def test_migrate_and_sync(self):
+        ci.save('tasks.json', [dict(id='a', topic='seq'), dict(id='b', topic='code'), dict(id='c', topic='other', field='math.LO'),
+                               dict(id='d', topic='other', field='math.PR')])
+        ci.save('papers.json', [dict(id='e', topic='seq'), dict(id='f')])
+        ci.save('directions.json', [dict(id='code', name='编码与量子信息', open=1, audited=25, issues=1, pending=5),
+                                    dict(id='seq', name='序列与密码函数', open=1, audited=15, issues=3, pending=4)])
+        self.assertEqual(ci.migrate_topics(), 3)
+        self.assertEqual([t['topic'] for t in ci.load('tasks.json', [])], ['code', 'code', 'alg', 'other'])
+        self.assertEqual(ci.load('papers.json', []), [dict(id='e', topic='code'), dict(id='f')])
+        self.assertEqual(ci.migrate_topics(), 0)   # 改过一次之后什么也不做
+        ci.sync_counts(ci.load('tasks.json', []))
+        dirs = {d['id']: d for d in ci.load('directions.json', [])}
+        self.assertEqual(list(dirs), [d['id'] for d in ci.DIRECTIONS])
+        self.assertNotIn('seq', dirs)
+        self.assertEqual((dirs['code']['name'], dirs['code']['open'], dirs['code']['audited'], dirs['code']['issues']),
+                         ('编码、密码与信息论', 2, 40, 4))
+        self.assertEqual((dirs['alg']['open'], dirs['phys']['open'], dirs['other']['open']), (1, 0, 1))
+
+    def test_sync_counts_without_directions_file_writes_nothing(self):
+        ci.sync_counts([dict(id='a', topic='nt')])
+        self.assertEqual(ci.load('directions.json', None), None)
+
+
+class DoiIds(unittest.TestCase):
+    def test_parse_and_normalise(self):
+        self.assertEqual(ci.paper_id('add https://doi.org/10.3390/Photonics13010070'), 'doi:10.3390/photonics13010070')
+        self.assertEqual(ci.paper_id('add （见 10.1364/oe.388832）.'.replace('（', '(').replace('）', ')')), 'doi:10.1364/oe.388832')
+        self.assertEqual(ci.paper_id('claim doi:10.48550/arXiv.2501.01234'), '2501.01234')
+        self.assertEqual(ci.paper_id('claim 2501.01234v2'), '2501.01234')
+        self.assertEqual(ci.paper_id('formalise 10.1364/oe.27.004176'), 'doi:10.1364/oe.27.004176')   # 不被当成 arXiv 编号
+        self.assertEqual(ci.norm_id('doi:10.5277/OA160312'), 'doi:10.5277/oa160312')
+
+    def test_urls_and_versions(self):
+        self.assertEqual(ci.paper_url('doi:10.5277/oa160312', 'published'), 'https://doi.org/10.5277/oa160312')
+        self.assertEqual(ci.paper_url('2501.01234', 'v2'), 'https://arxiv.org/abs/2501.01234v2')
+        self.assertEqual(ci.latest_version('doi:10.5277/oa160312'), ci.PUBLISHED)
+        self.assertFalse(ci.in_deepmind('doi:10.5277/oa160312'))
+
+    def test_doi_meta_reads_openalex(self):
+        work = dict(title='Solar  concentrator', publication_year=2016, primary_topic=dict(field=dict(display_name='Energy')),
+                    abstract_inverted_index={'We': [0], 'derive': [1], 'it': [2]},
+                    best_oa_location=dict(is_oa=True, pdf_url='https://x.org/a.pdf', landing_page_url='https://x.org/a'),
+                    locations=[dict(is_oa=True, pdf_url='https://x.org/a.pdf'), dict(is_oa=True, landing_page_url='https://arxiv.org/abs/2501.01234v1')])
+        with mock.patch.object(ci, '_get', return_value=(200, json.dumps(work))):
+            m = ci.doi_meta('doi:10.5277/oa160312')
+        self.assertEqual((m['title'], m['year'], m['field'], m['abstract'], m['arxiv'], m['pdfs']),
+                         ('Solar concentrator', 2016, 'Energy', 'We derive it', '2501.01234', ['https://x.org/a.pdf']))
+        plain = dict(work, doi='https://doi.org/10.5277/OA160312', locations=[], best_oa_location=None,
+                     primary_location=dict(source=dict(type='journal')))
+        answers = {'openalex': (200, json.dumps(plain)), 's2': (200, json.dumps(dict(externalIds=dict(ArXiv='2501.01234'))))}
+        with mock.patch.object(ci, '_get', side_effect=lambda url: answers['s2' if 'semanticscholar' in url else 'openalex']):
+            m = ci.doi_meta('doi:10.5277/oa160312/')
+        self.assertEqual((m['arxiv'], m['doi'], m['source']), ('2501.01234', 'doi:10.5277/oa160312', 'journal'))   # S2 兜底、规范 DOI
+        with mock.patch.object(ci, '_get', return_value=(404, '')):
+            self.assertIsNone(ci.doi_meta('doi:10.5277/none'))
+        with mock.patch.object(ci, '_get', return_value=(503, '')):
+            self.assertRaises(RuntimeError, ci.doi_meta, 'doi:10.5277/oa160312')
+
+    def test_open_pdf_needs_real_pdf(self):
+        got = {'https://a/html': (200, b'<html>'), 'https://b/pdf': (200, b'%PDF-1.7 ...')}
+        url, sha = ci.open_pdf(['https://a/html', 'https://b/pdf'], get=lambda u: got[u])
+        self.assertEqual(url, 'https://b/pdf')
+        self.assertEqual(len(sha), 64)
+        self.assertIsNone(ci.open_pdf(['https://a/html'], get=lambda u: got[u]))

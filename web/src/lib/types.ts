@@ -14,7 +14,8 @@ export interface Overview {
   confirmed?: string[]
   confirmed_claims?: Num
   /** 找到问题的论文（不含笔误）和它走到哪一步：published 已公示、pending 等自动关卡（旧数据可能有 publishing，按已公示算）。 */
-  found?: Array<{ paper: string; stage: 'published' | 'pending' | string }>
+  /** pilot：物理与工程试点的论文，问题页照常列出，首页「找到问题」不算（docs/DOI_PAPERS.md）。 */
+  found?: Array<{ paper: string; stage: 'published' | 'pending' | string; pilot?: boolean }>
   /** 只有笔误或轻微问题（不影响主定理）的论文篇数。 */
   misprints?: Num
   open_tasks?: Num
@@ -63,6 +64,10 @@ export interface Task {
   why?: string
   source?: string
   added_by?: string
+  /** DOI 论文（编号 doi:…）：收录时核对过的公开全文 PDF。 */
+  pdf?: string
+  /** 物理/工程论文：Lean 不核对的建模假设（审计台 AI 收录时写）。 */
+  model?: string
   skip_reports?: Bool | Array<{ user?: string; issue?: Num; form?: string }>
   /** 醒目标签：知名作者或里程碑论文，只用于提示，不影响排序。 */
   spotlight?: string
@@ -160,6 +165,10 @@ export interface Finding {
   ref?: string
   issue?: Num
   version?: string
+  /** 物理/工程论文：Lean 不核对的建模假设（审计台 AI 收录时写）。有就标「数学推导已确认，物理模型未核」（AUDIT_STANDARD 第 1 节）。 */
+  model?: string
+  /** 没有 arXiv 版本、以 DOI 收录的论文的 DOI（docs/DOI_PAPERS.md）。 */
+  doi?: string
 }
 
 export interface LeanQueueItem {
@@ -282,6 +291,8 @@ export interface LeanView {
 export interface LeanData {
   forms?: Record<string, LeanForm>
   claims?: Record<string, LeanClaim>
+  /** 物理/工程论文：{论文编号: Lean 不核对的建模假设}。这些论文的「确认」只到数学推导（AUDIT_STANDARD 第 1 节）。 */
+  models?: Record<string, string>
 }
 
 /** data/lean_detail.json：展开、搜索时才用的文字（tools/web_data.py），键和 lean 一致。 */

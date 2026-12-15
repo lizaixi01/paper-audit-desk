@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { relTime, str } from '../lib/format'
-import { arxivUrl, issueUrl, userPath } from '../lib/site'
-import { arxivId, checkPaper, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
+import { paperUrl, issueUrl, userPath } from '../lib/site'
+import { paperRef, checkPaper, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
 import CopyButton from './CopyButton'
 import Tag from './Tag'
 import ErrorBar from './ErrorBar'
@@ -11,13 +11,13 @@ import Skeleton from './Skeleton'
 
 /** 推荐之后会怎样：第 1 步机器人当场做，第 2 步审计台 AI，通常一小时内。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '机器人查一遍', text: '编号对不对、是不是已经在待领池或审过、DeepMind 有没有形式化过、arXiv 主分类是不是数学或理论计算机。不合格的当场回复原因。' },
-  { title: '审计台 AI 判断', text: '读摘要，判断主要结论能不能忠实地写成 Lean 命题，列出要用的 Mathlib 定义，并在 Mathlib 源码里逐个核对。通常一小时内回复在 issue 里。' },
+  { title: '机器人查一遍', text: '编号对不对、是不是已经在待领池或审过、DeepMind 有没有形式化过；没有 arXiv 版本的用 DOI，还要能下载到公开免费的全文 PDF。不合格的当场回复原因。' },
+  { title: '审计台 AI 判断', text: '读摘要，判断主要结论是不是严格推导出的数学结果、能不能忠实地写成 Lean 命题（物理、工程论文也可以，会注明 Lean 不核对的建模假设），列出要用的 Mathlib 定义，并在 Mathlib 源码里逐个核对。通常一小时内回复在 issue 里。' },
   { title: '进待领池', text: '能审计的放进待领池，网站上显示 AI 写的「要形式化的结论」和你的推荐理由。' },
 ]
 
 const CHECK_TEXT: Record<string, string> = {
-  bad: '看不出 arXiv 编号：写成 2501.01234，或粘贴 arXiv 链接。',
+  bad: '看不出 arXiv 编号或 DOI：写成 2501.01234、10.3390/photonics13010070，或粘贴 arXiv、doi.org 链接。',
   task: '这篇已经在论文池里了。请用 desk.py tasks --search 加上论文编号，查看可领取或可接力的任务。',
   audited: '这篇已经审过，结果在「论文」页。',
   pending: '这篇已经有人推荐，正在等审计台 AI 判断。',
@@ -38,7 +38,7 @@ export default function RecommendSection() {
   const recent = useMemo(() => [...proposals].reverse().slice(0, 10), [proposals])
   const ready = check.kind === 'ok' || check.kind === 'rejected'
 
-  const paperId = arxivId(ref)
+  const paperId = paperRef(ref)
   const issue = ready && paperId ? new URL(recommendIssueUrl(paperId, note)) : null
 
   return (
@@ -49,7 +49,7 @@ export default function RecommendSection() {
       </div>
       {error && <ErrorBar onRetry={retry} />}
       <p className="max-w-3xl text-base leading-7 text-dim">
-        知道哪篇数学、理论计算机论文值得查，可以推荐进待领池。审计台 AI 会先判断它的结论能不能写成 Lean，
+        知道哪篇论文的数学结论值得查，可以推荐进待领池。没有 arXiv 版本的论文用 DOI，要有公开免费的全文。审计台 AI 会先判断它的结论能不能写成 Lean，
         <b className="font-semibold text-ink">能写才收</b>，通常一小时内回复。
       </p>
       <div className="recommend-grid mt-6">
@@ -62,12 +62,12 @@ export default function RecommendSection() {
             }}
           >
             <label className="block">
-              <span className="mb-2 block text-sm text-dim">arXiv 编号或链接</span>
+              <span className="mb-2 block text-sm text-dim">arXiv 编号、DOI 或链接</span>
               <input
                 className={FIELD + ' num'}
                 value={ref}
                 onChange={(e) => setRef(e.target.value)}
-                placeholder="2501.01234 或 arXiv 链接"
+                placeholder="2501.01234、10.3390/… 或链接"
                 autoComplete="off"
                 spellCheck={false}
                 aria-describedby="check-msg"
@@ -80,7 +80,7 @@ export default function RecommendSection() {
                 <span className="text-dim">正在读待领池…</span>
               ) : check.kind === 'ok' ? (
                 <span className="text-mineral">
-                  <a className="link-quiet" href={arxivUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
+                  <a className="link-quiet" href={paperUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
                   还没人审过，可以推荐。
                 </span>
               ) : check.kind === 'rejected' ? (
@@ -89,7 +89,7 @@ export default function RecommendSection() {
                 </span>
               ) : check.kind !== 'empty' ? (
                 <span className="text-vermilion">{CHECK_TEXT[check.kind]}</span>
-              ) : <span className="text-dim">支持 arXiv 摘要页和 PDF 链接，自动去掉版本号。</span>}
+              ) : <span className="text-dim">支持 arXiv 摘要页、PDF 链接和 doi.org 链接，自动去掉版本号。</span>}
             </p>
 
             <label className="block">
@@ -142,7 +142,7 @@ export default function RecommendSection() {
               <div>
                 <span>Issue 标题</span>
                 {issue ? <code>{issue.searchParams.get('title')}</code> :
-                  <p>{paperId ? 'arXiv ' + paperId + ' 已有记录，暂不生成推荐。' : '填写有效编号后自动生成'}</p>}
+                  <p>{paperId ? paperId + ' 已有记录，暂不生成推荐。' : '填写有效编号后自动生成'}</p>}
               </div>
               <div>
                 <span>正文</span>
@@ -163,7 +163,7 @@ export default function RecommendSection() {
                   <li key={p.id + i} className="grid gap-2 py-4 md:grid-cols-[9rem_1fr_auto] md:items-baseline md:gap-6">
                     <Tag tag={st} className="justify-self-start" />
                     <div className="min-w-0">
-                      <a className="link-quiet text-base text-ink" href={arxivUrl(p.id)} target="_blank" rel="noreferrer">
+                      <a className="link-quiet text-base text-ink" href={paperUrl(p.id)} target="_blank" rel="noreferrer">
                         <span className="num text-dim">{p.id}</span> {str(p.title)}
                       </a>
                       {(p.claim || p.why) && (

@@ -3,7 +3,7 @@ import PreviewList from '../components/PreviewList'
 import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { paperQuery, str } from '../lib/format'
+import { paperQuery, str, topicId } from '../lib/format'
 import ReviewRing, { StageReturn } from '../components/ReviewRing'
 import PageHero from '../components/PageHero'
 import Tag from '../components/Tag'
@@ -16,7 +16,7 @@ import ErrorBar from '../components/ErrorBar'
 import MathText from '../components/MathText'
 import PaperLink from '../components/PaperLink'
 import PubMark, { type PubInfo } from '../components/PubMark'
-import { AUDIT_STANDARD, SITE, arxivUrl, disputeUrl, issueUrl } from '../lib/site'
+import { AUDIT_STANDARD, SITE, isDoi, paperUrl, disputeUrl, issueUrl } from '../lib/site'
 import '../styles/record-chapters.css'
 
 const scriptBase = import.meta.env.MODE === 'snapshot' ? SITE + '/' : import.meta.env.BASE_URL
@@ -38,7 +38,7 @@ export default function Findings() {
     ['findings', 'lean_queue'],
   )
   const [params, setParams] = useSearchParams()
-  const scope = params.get('topic') || ''
+  const scope = topicId(params.get('topic'))
   const stage = params.get('stage')
   const [misprintOpen, setMisprintOpen] = useVisitState<boolean | null>('misprints', null)
   const direction = data.directions?.find(d => d.id === scope)
@@ -106,6 +106,7 @@ export default function Findings() {
         issue: f.issue,
         label: '',
         users: [] as string[],
+        model: str(f.model),
       })),
       ...queue
         .filter((x) => x.lean?.status === 'lean_confirmed' && published.has(x.paper) && !known.has(x.paper))
@@ -123,6 +124,7 @@ export default function Findings() {
           issue: undefined,
           label: str(x.label),
           users: x.users || [],
+          model: '',
         })),
     ]
 
@@ -140,7 +142,7 @@ export default function Findings() {
     const ours = confirmed.filter((f) => published.has(f.paper))
     const misprints = confirmed.filter((f) => minorSet.has(f.paper))
     const reviewing = (sec?.reviewing || []).map((paper) => ({ paper: String(paper) }))
-    const topics = new Map((data.tasks || []).map(t => [t.id, t.topic]))
+    const topics = new Map((data.tasks || []).map(t => [t.id, topicId(t.topic)]))
     const inScope = ({ paper }: { paper: string }) =>
       outside ? !topics.has(paper) : !direction || topics.get(paper) === direction.id
     return {
@@ -190,6 +192,7 @@ export default function Findings() {
                       </span>
                       <Tag tag={f.misprint ? { label: f.sev, tone: 'neutral' } :
                         f.kind === 'finding' && f.source !== 'desk' ? { label: '早期结果', tone: 'neutral' } : { label: 'Lean 确认', tone: 'vermilion' }} />
+                      {f.model && <Tag tag={{ label: '物理模型未核 · 试点', tone: 'neutral' }} />}
                     </summary>
                     {/* Keep the text searchable. Typeset each proof only on first open. */}
                     {openMap[f.paper] === undefined ? <span>{f.label} {f.text}</span> : (
@@ -201,7 +204,10 @@ export default function Findings() {
                           <p className="mb-2 text-sm leading-7 text-dim">线索结论：<MathText text={f.label} /></p>
                         )}
                         <p className="text-[15px] leading-7"><MathText text={f.text} /></p>
-                        <EvidenceStrip checks={f.checks} />
+                        {f.model && (
+                          <p className="mb-2 text-sm leading-7 text-dim">数学推导已确认，物理模型未核：Lean 只核对在论文写明的模型下的推导，不核对这些建模假设是否符合实际——<MathText text={f.model} />。物理与工程方向在试点，这类论文找到的问题不计入首页的问题数。</p>
+                        )}
+                        <EvidenceStrip checks={f.checks} doi={isDoi(f.paper)} />
                         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                           {f.kind === 'finding' ? (
                             f.source === 'desk'
@@ -212,7 +218,7 @@ export default function Findings() {
                           )}
                           {f.script && <a className="link-quiet" href={`${scriptBase}scripts/${encodeURIComponent(f.script)}`} target="_blank" rel="noreferrer">验算脚本</a>}
                           {f.issue && <a className="link-quiet" href={issueUrl(f.issue)} target="_blank" rel="noreferrer">证伪 #{f.issue}</a>}
-                          <a className="link-quiet" href={arxivUrl(f.paper)} target="_blank" rel="noreferrer">论文原文</a>
+                          <a className="link-quiet" href={paperUrl(f.paper)} target="_blank" rel="noreferrer">论文原文</a>
                           <Link className="link-quiet" state={{ fromList: '问题与证据' }} to={`/results?paper=${encodeURIComponent(f.paper)}`}>查看命题</Link>
                         </div>
                       </div>
@@ -362,7 +368,7 @@ export default function Findings() {
                           })}
                         </ul>
                         <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                          <a className="link-quiet" href={arxivUrl(g.paper)} target="_blank" rel="noreferrer">论文原文</a>
+                          <a className="link-quiet" href={paperUrl(g.paper)} target="_blank" rel="noreferrer">论文原文</a>
                           <Link className="link-quiet" state={{ fromList: '问题与证据' }} to={`/results?paper=${encodeURIComponent(g.paper)}`}>详情 →</Link>
                           <Link className="link-quiet" to="/join">用 Lean 形式化 →</Link>
                         </div>

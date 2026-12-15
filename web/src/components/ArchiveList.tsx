@@ -9,7 +9,7 @@ import Tag from './Tag'
 import Skeleton from './Skeleton'
 import ErrorBar from './ErrorBar'
 import PaperDrawer from './PaperDrawer'
-import { arxivUrl } from '../lib/site'
+import { paperUrl } from '../lib/site'
 
 const FILTERS = [
   ['all', '全部'],
@@ -146,7 +146,7 @@ export default function ArchiveList({ showList = true }: { showList?: boolean })
                     id={r.id}
                     title={title}
                     cites={r.cites}
-                    titleHref={arxivUrl(r.id)}
+                    titleHref={paperUrl(r.id)}
                     tail={<Tag tag={tagOf(r)} />}
                     onClick={() => open(r.id)}
                     className="cursor-pointer"

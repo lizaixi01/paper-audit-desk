@@ -90,10 +90,14 @@ describe('bountyTail 赏金与状态标记', () => {
 })
 
 describe('directionName', () => {
-  const dirs: Direction[] = [{ id: 'seq', name: '序列与密码函数' }]
+  const dirs: Direction[] = [{ id: 'code', name: '编码、密码与信息论' }]
 
   it('按 topic 取方向名', () => {
-    expect(directionName(dirs, 'seq')).toBe('序列与密码函数')
+    expect(directionName(dirs, 'code')).toBe('编码、密码与信息论')
+  })
+
+  it('旧编号 seq 并进了编码', () => {
+    expect(directionName(dirs, 'seq')).toBe('编码、密码与信息论')
   })
 
   it('找不到时返回空串', () => {

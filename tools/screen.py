@@ -9,7 +9,7 @@
   3. 按主分类过滤：留 KEEP 里的数学、离散与理论计算机、AI 理论、经济博弈、量子信息与控制等有严格数学定理的分类，纯实验/工程/观测物理等一律不要
   4. 排除 Google DeepMind formal-papers 已形式化的（用 harvest.py 的查法，需要已登录的 gh；--no-deepmind 跳过）
   （可选 --check-tex：再核对 arXiv 有 LaTeX 源码，过滤掉只有 PDF 没法由审计台 AI 审核的论文）
-方向（topic）按主分类定，不再按标题关键词猜；只有 cs.IT / math.IT / cs.CR / eess.SP 再按标题细分子方向。
+方向（topic）按主分类定，不再按标题关键词猜；只有 cs.IT / math.IT / cs.CR / eess.SP 再看标题，讲码和序列的归编码。
 
 输出 screened.jsonl：每行是原候选加一个 screen 字段 {keep, reason, primary, cats, year, abstract}，最后打印各原因的计数。
 这一步不改 data/ 里的任何文件；通过的论文还要再判断「能不能形式化」、抽样试做，才分批并进待领池。"""
@@ -30,13 +30,13 @@ KEEP = {
     'cs.GT': 'econ', 'econ.TH': 'econ', 'q-fin.MF': 'econ', 'q-fin.PR': 'econ',
     'math.OC': 'econ', 'cs.SY': 'econ', 'eess.SY': 'econ',
     'quant-ph': 'code', 'cs.IT': 'code', 'math.IT': 'code',
-    'cs.CR': 'seq',
+    'cs.CR': 'code',
     'math.CO': 'graph', 'cs.DM': 'graph',
     'math.NT': 'nt', 'math.AC': 'nt', 'math.RA': 'nt', 'math.GR': 'nt',
     'math.AG': 'nt', 'math.RT': 'nt', 'math.KT': 'nt', 'cs.SC': 'nt',
     'cs.CC': 'alg', 'cs.DS': 'alg', 'cs.CG': 'alg', 'cs.FL': 'alg',
     'cs.LO': 'alg', 'cs.PL': 'alg', 'cs.DC': 'alg', 'cs.NI': 'alg', 'cs.AR': 'alg',
-    'math.LO': 'other', 'math.PR': 'other', 'math.CA': 'other', 'math.FA': 'other', 'math.MG': 'other',
+    'math.LO': 'alg', 'math.PR': 'other', 'math.CA': 'other', 'math.FA': 'other', 'math.MG': 'other',
     'math.GN': 'other', 'math.GT': 'other', 'math.AT': 'other', 'math.CT': 'other', 'math.DS': 'other',
     'math.CV': 'other', 'math.AP': 'other', 'math.SP': 'other', 'math.OA': 'other', 'math.DG': 'other',
     'math.QA': 'other', 'math.SG': 'other', 'math.ST': 'other', 'math.GM': 'other', 'math.NA': 'other',
@@ -52,11 +52,20 @@ def base(pid):
     return re.sub(r'^([a-z-]+)\.[A-Z]{2}/', r'\1/', pid)
 
 
+# 结论多半建立在物理/工程模型上的分类和 OpenAlex 学科：推荐进来的归「物理与工程」（试点，只收推荐的，批量侦察不收：不在 KEEP 里）
+PHYS_PREFIX = ('physics.', 'cond-mat', 'astro-ph', 'nlin.', 'gr-qc', 'hep-', 'nucl-')
+PHYS_FIELDS = {'Physics and Astronomy', 'Engineering', 'Materials Science', 'Energy', 'Earth and Planetary Sciences', 'Chemistry'}
+
+
 def topic(primary, title):
+    """方向（ci.DIRECTIONS）：按主分类定；信息论、密码学、信号处理里讲码和序列的归编码。DOI 论文的 primary 是 OpenAlex 学科。
+    认不出的返回 None（调用方归兜底，审计台 AI 筛选时再选一个）。"""
     t = KEEP.get(primary)
     low = (title or '').lower()
-    if primary in ('cs.IT', 'math.IT', 'cs.CR', 'eess.SP'):   # 信息论、密码学、信号处理按标题细分子方向
-        return 'seq' if re.search(SEQ, low) and not re.search(CODE, low) else 'code' if re.search(CODE, low) else t
+    if primary in ('cs.IT', 'math.IT', 'cs.CR', 'eess.SP'):
+        return 'code' if re.search(SEQ, low) or re.search(CODE, low) else t
+    if not t and (str(primary or '').startswith(PHYS_PREFIX) or primary in PHYS_FIELDS):
+        return 'phys'
     return t
 
 

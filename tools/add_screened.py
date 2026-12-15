@@ -24,7 +24,7 @@ import screen  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MATHLIB = ROOT / 'lean' / '.lake' / 'packages' / 'mathlib' / 'Mathlib'
-PRIORITY = ['ai', 'econ', 'graph', 'code', 'seq', 'nt', 'alg', 'other']   # 优先 AI 理论与博弈经济，再按 Mathlib 覆盖从好到差
+PRIORITY = ['ai', 'econ', 'graph', 'code', 'nt', 'alg', 'other']   # 优先 AI 理论与博弈经济，再按 Mathlib 覆盖从好到差
 TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?₀-₉]*(?:\.[A-Za-z_][A-Za-z0-9_'!?₀-₉]*)*")
 DECL = re.compile(r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|partial|unsafe)\s+)*'
                   r'(?:def|abbrev|structure|class|inductive|theorem|lemma|instance|opaque|axiom)\s+([^\s:({\[]+)')
@@ -119,6 +119,8 @@ def check(j, screened, have, names):
         return False, '没通过第一道筛选'
     if pid in have:
         return False, '审计台已有'
+    if r['screen'].get('topic') == 'phys' or str(j.get('model') or '').strip():
+        return False, '物理与工程试点只收推荐的'   # docs/DOI_PAPERS.md：试点期间不批量收
     if j.get('formalisable') is not True:
         return False, '判断为写不出'
     ml = j.get('mathlib')

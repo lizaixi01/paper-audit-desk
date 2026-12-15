@@ -1,6 +1,6 @@
 # 把论文的结论写成 Lean 命题（交给 AI 的提示词）
 
-你要把一篇 arXiv 数学论文里的结论**忠实地**写成 Lean 4 命题，交到审计台。完整规则见 https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md 。
+你要把一篇论文（多数在 arXiv 上，少数没有 arXiv 版本、以 DOI 收录）里的结论**忠实地**写成 Lean 4 命题，交到审计台。完整规则见 https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md 。
 
 **直线流程（先审陈述再证，不白费证明算力）**：
 1. **先只写陈述**：把论文里带编号的四类主结论（**Theorem、Lemma、Proposition、Corollary**；不算 Example、Remark、Observation、Fact、局部 Claim、公式编号或附录说明）写成 `def claim_k : Prop`，写不出的放进 `skipped` 写明为什么 Lean 写不了。**不用先写难题证明**（特别简单的也可以顺手附 `prove_claim_k` / `refute_claim_k`）。
@@ -32,7 +32,7 @@
 
 ## 要做的事
 
-1. 读领取回复里给的那一版论文（领取时审计台记下的 arXiv 最新版，版本由审计台记录，meta.json 不用写）。
+1. 读领取回复里给的那一版论文（领取时审计台记下的 arXiv 最新版，版本由审计台记录，meta.json 不用写）DOI 论文读领取回复里给的公开 PDF（出版版）。物理、工程论文只写论文里的数学推导：物理模型（近似、方程、参数）原样写成定义或前提，不要替论文补假设，也不要把仿真曲线或论文里仿真、实验、查表得到的数（「效率提高到 87.3%」）写成命题，这类命题一算就成立，什么都没审；只写推导出来的公式和关系。派给你写第二版的物理论文，派活回复里附了建模假设，照它写。
 2. 列出论文的全部结论（定理、引理、命题、推论）。每条写一个 `def claim_k : Prop := …`，再给它一个结论（见第 4 步）。
    - 写不出的（Mathlib 缺少关键定义等），放进 JSON 的 `skipped`，点名是哪一条并写明为什么 Lean 写不了。不要用一个弱化、只查特例或换了意思的命题去凑数。
    - **覆盖率只算带编号的四类主结论（Theorem / Lemma / Proposition / Corollary）**，每条尽量写进 `claims` 或在 `skipped` 写明原因。漏掉不会整份退回，翻译合格的命题照常冻结，未覆盖的主结论开放给其他人接力；覆盖全部主结论且证完至少 2/3 可拿全篇审计分。

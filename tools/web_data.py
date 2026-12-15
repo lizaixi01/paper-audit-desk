@@ -60,6 +60,8 @@ def slim_lean(lean: dict) -> dict:
     return {
         'forms': {k: {a: b for a, b in f.items() if a != TEXT_FORM} for k, f in lean.get('forms', {}).items()},
         'claims': {k: slim_claim(c) for k, c in lean.get('claims', {}).items()},
+        # 物理/工程论文的建模假设：页面说「Lean 确认」时要标「物理模型未核」（AUDIT_STANDARD 第 1 节），很小，原样保留
+        **({'models': lean['models']} if lean.get('models') else {}),
     }
 
 

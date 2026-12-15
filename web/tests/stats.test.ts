@@ -117,6 +117,7 @@ describe('stats 口径', () => {
     expect(overviewSets(old).problems.size).toBe(0)
   })
 
+
   it('参与者：有分的人加正在领题的人，0 分不算', () => {
     const board = [{ user: 'alice', points: 10 }, { user: 'carol', points: 0 }, { user: 'BOB', points: 3 }]
     expect(participants(board, claims)).toBe(2)

@@ -87,7 +87,7 @@ class AddScreened(unittest.TestCase):
         self.assertEqual(t['spotlight'], '姚期智')
         self.assertEqual(t['lean_ready']['mathlib'], ['SimpleGraph.chromaticNumber'])
         self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
-        self.assertEqual(ci.load('directions.json', [])[0]['open'], 2)
+        self.assertEqual(next(d for d in ci.load('directions.json', []) if d['id'] == 'graph')['open'], 2)
         s = json.loads((self.root / 'add_report.json').read_text(encoding='utf-8'))['summary']
         self.assertEqual((s['passed'], s['added'], s['left_for_next_batch']), (3, 1, 2))   # 旧编号 math/0207208 也收
         r = s['reasons']
@@ -110,3 +110,13 @@ class AddScreened(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PhysPilot(unittest.TestCase):
+    def test_batch_skips_physics(self):
+        """物理与工程试点只收推荐的：批量收录挡掉物理方向和写了建模假设的判断（docs/DOI_PAPERS.md）。"""
+        j = dict(arxiv='2501.00001', formalisable=True, mathlib=['Nat'], claim='c', why='w')
+        row = lambda t: {'2501.00001': dict(arxiv='2501.00001', screen=dict(keep=True, topic=t))}
+        self.assertEqual(add_screened.check(j, row('phys'), set(), {'Nat'}), (False, '物理与工程试点只收推荐的'))
+        self.assertEqual(add_screened.check(dict(j, model='近轴近似'), row('other'), set(), {'Nat'})[1], '物理与工程试点只收推荐的')
+        self.assertEqual(add_screened.check(j, row('nt'), set(), {'Nat'}), (True, '通过'))

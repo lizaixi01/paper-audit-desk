@@ -15,7 +15,7 @@ import MathText from './MathText'
 import PaperLink from './PaperLink'
 import { str } from '../lib/format'
 import { isLeanDone } from '../lib/desk'
-import { arxivUrl, issueUrl, newIssueUrl, userPath } from '../lib/site'
+import { paperSource, paperUrl, issueUrl, newIssueUrl, userPath } from '../lib/site'
 import {
   filterLeanEntries,
   type LeanFilter,
@@ -253,7 +253,7 @@ function LeanFormRow({ entry, byClaim, filter, stats, hasEvidence }: LeanFormRow
   // 提交编号是这份形式化在 GitHub 上的提交与讨论；论文号、标题都在 arXiv 原文打开。
   // 三处都 stopPropagation：它们是 <summary> 里的链接，不能被当成「展开/收起」。
   const issueLabel = 'GitHub issue #' + entry.issue + '：这份形式化的提交与讨论'
-  const paperLabel = '在 arXiv 打开 ' + entry.paper
+  const paperLabel = '在 ' + paperSource(entry.paper) + ' 打开 ' + entry.paper
   const allProved = !!stats && stats.total > 0 && stats.proved === stats.total
   const inlineSeal = allProved && filter !== 'frozen'
     ? <SealBadge variant="mineral" label="Lean 证毕" inline />
@@ -284,7 +284,7 @@ function LeanFormRow({ entry, byClaim, filter, stats, hasEvidence }: LeanFormRow
           )}
           <a
             className="num text-xs text-dim hover:text-ink hover:underline"
-            href={arxivUrl(entry.paper)}
+            href={paperUrl(entry.paper)}
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
@@ -407,7 +407,7 @@ function ClaimBody({ entry, byClaim, filter, stats, hasEvidence }: LeanFormRowPr
             {notice.label}
           </a>
         ))}
-        <a className="link-quiet" href={arxivUrl(entry.paper)} target="_blank" rel="noreferrer">论文 ↗</a>
+        <a className="link-quiet" href={paperUrl(entry.paper)} target="_blank" rel="noreferrer">论文 ↗</a>
       </div>
     </div>
   )

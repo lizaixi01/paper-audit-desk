@@ -1,5 +1,5 @@
 import type { Claim, LeaderboardEntry, LeanClaim, LeanData, Overview, Task } from './types'
-import { bool, num, str, term } from './format'
+import { bool, num, str, term, topicId } from './format'
 import { isLeanDone, isOpen } from './desk'
 
 /**
@@ -102,7 +102,7 @@ export function poolStats(tasks: Task[], claims: Record<string, Claim>, sets: Pa
   const { audited, ownedUnreviewed, problems: bad } = sets
   const all: PoolStats = { ...zero(), byTopic: {}, doingUsers: {} }
   for (const task of tasks) {
-    const topic = str(task.topic)
+    const topic = topicId(str(task.topic))
     const row = (all.byTopic[topic] ||= zero())
     const state = poolState(task, claims, audited, ownedUnreviewed)
     for (const r of [all, row]) {

@@ -73,6 +73,9 @@ jobs:
           if [ -n "$mods" ]; then
             cd lean && sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider lake build $mods
           fi
+      - name: pdftotext（DOI 论文的原文是 PDF，docs/DOI_PAPERS.md）
+        continue-on-error: true
+        run: command -v pdftotext || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
       - name: sweep
         env:
           STEP_API_KEY: ${{ secrets.STEP_API_KEY }}

@@ -1,5 +1,5 @@
 import type { Claim, Direction, Task } from './types'
-import { auditWorth, bountyOf, isLandmark, num, str } from './format'
+import { auditWorth, bountyOf, isLandmark, num, str, topicId } from './format'
 import type { Tag } from './desk'
 import { poolState } from './stats'
 
@@ -28,7 +28,7 @@ export function bountyTail(claim: Claim | undefined, citations: number, landmark
 
 /** 按 task.topic 从 directions 取方向名；找不到时返回空串，调用方自行省略。 */
 export function directionName(directions: Direction[], topic?: string): string {
-  const hit = directions.find((d) => d.id === topic)
+  const hit = directions.find((d) => d.id === topicId(topic))
   return str(hit?.name)
 }
 

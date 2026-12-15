@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUpRight, ChevronDown } from 'lucide-react'
 import { useData } from '../lib/useData'
-import { fmtInt, num, relTime, str, term } from '../lib/format'
+import { fmtInt, num, relTime, str, term, topicId } from '../lib/format'
 import {
   cnToday,
   filterPeople,
@@ -109,7 +109,7 @@ export default function User() {
     const topics = new Map<string, string>()
     for (const task of data.tasks || []) {
       titles.set(task.id, str(task.title))
-      topics.set(task.id, str(task.topic))
+      topics.set(task.id, topicId(str(task.topic)))
     }
     const dirNames = new Map((data.directions || []).map((d) => [d.id, str(d.name)]))
     return Object.entries(data.claims || {})

@@ -97,6 +97,22 @@ class Helpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             ai_desk.paper_source('2501.00001', 'v2', lambda url: b'%PDF-1.5 ...')
 
+    def test_doi_paper_source_reads_registered_pdf(self):
+        """DOI 论文（docs/DOI_PAPERS.md）读登记时核对过的公开 PDF，转成文字。"""
+        got = []
+        with mock.patch.object(ci, 'pdf_of', return_value='https://x.org/a.pdf'), \
+                mock.patch.object(ai_desk, 'pdf_text', side_effect=lambda data: 'TEXT:' + data[:5].decode()):
+            text = ai_desk.paper_source('doi:10.5277/oa160312', 'published', lambda url: got.append(url) or b'%PDF-1.7')
+        self.assertEqual((got, text), (['https://x.org/a.pdf'], 'TEXT:%PDF-'))
+        with mock.patch.object(ci, 'pdf_of', return_value=''), self.assertRaises(ValueError):
+            ai_desk.paper_source('doi:10.5277/oa160312', 'published', lambda url: b'')
+
+    def test_pdf_text_needs_pdf_and_tool(self):
+        with self.assertRaises(ValueError):
+            ai_desk.pdf_text(b'<html>')
+        with mock.patch.object(ai_desk.shutil, 'which', return_value=None), self.assertRaises(ValueError):
+            ai_desk.pdf_text(b'%PDF-1.7')
+
     def test_json_with_latex_and_repair(self):
         self.assertEqual(ai_desk.json_block('```json\n{"note": "$\\frac{1}{2} \\le n$"}\n```')['note'], '$\\frac{1}{2} \\le n$')
         calls = []
@@ -1184,6 +1200,88 @@ class Screen(unittest.TestCase):
         self.assertEqual(notes[0][0], 9)
         self.assertIn('"kind": "ai-add", "status": "ok"', notes[0][1])
         self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
+
+    def test_doi_paper_keeps_pdf_and_model_note(self):
+        """物理/工程的 DOI 论文：PDF 地址和 AI 写的建模假设跟着进待领池，回复里说明只核对数学推导。"""
+        ci.save('proposals.json', [dict(id='doi:10.5277/oa160312', title='Cassegrain reflector', year=2016, field='Energy',
+                                        topic='other', abstract='We derive the efficiency.', user='u', issue=11,
+                                        at='2026-12-15T00:00:00Z', status='pending', doi='10.5277/oa160312',
+                                        pdf='https://x.org/a.pdf', pdf_sha256='abc', version='published')])
+        prompts = []
+        ask = lambda prompt: prompts.append(prompt) or ('```json\n' + json.dumps(dict(
+            formalisable=True, mathlib=['Real.sqrt'], claim='效率公式', why='初等实分析', model='几何光学近似') , ensure_ascii=False) + '\n```')
+        r = ai_desk.screen(ci.load('proposals.json', [])[0], ask, names={'Real.sqrt'})
+        self.assertIn('DOI 10.5277/oa160312', prompts[0])
+        self.assertEqual((r['ok'], r['model']), (True, '几何光学近似'))
+        st = {}
+        notes = lean_desk.apply_ai(st, r, write=True)
+        self.assertEqual(st['models'], {'doi:10.5277/oa160312': '几何光学近似'})   # 前端从 lean.json 读
+        t = ci.load('tasks.json', [])[0]
+        self.assertEqual((t['id'], t['pdf'], t['model'], t['doi']),
+                         ('doi:10.5277/oa160312', 'https://x.org/a.pdf', '几何光学近似', '10.5277/oa160312'))
+        self.assertIn('不核对建模假设', notes[0][1])
+        self.assertEqual(ci.pdf_of('doi:10.5277/oa160312'), 'https://x.org/a.pdf')
+        ci.save('tasks.json', [])
+        self.assertEqual(ci.pdf_of('doi:10.5277/oa160312'), 'https://x.org/a.pdf')   # 移出待领池后从待审区找
+
+    def test_doi_physics_paper_goes_to_phys_direction(self):
+        """写了建模假设的归物理与工程（不管 AI 选了哪个方向）；提示词里列出 8 个方向、说清仿真数字不算结论。"""
+        ci.save('proposals.json', [dict(id='doi:10.5277/oa160312', title='Cassegrain reflector', field='Energy', topic='phys',
+                                        user='u', issue=11, at='2026-12-15T00:00:00Z', status='pending')])
+        prompts = []
+        ask = lambda prompt: prompts.append(prompt) or ('```json\n' + json.dumps(dict(
+            formalisable=True, mathlib=['Real.sqrt'], claim='c', why='w', model='几何光学近似', topic='other')) + '\n```')
+        r = ai_desk.screen(ci.load('proposals.json', [])[0], ask, names={'Real.sqrt'})
+        self.assertIn('phys（物理与工程）', prompts[0])
+        self.assertIn('不算结论', prompts[0])
+        lean_desk.apply_ai({}, r, write=True)
+        self.assertEqual(ci.load('tasks.json', [])[0]['topic'], 'phys')
+
+    def test_doi_math_paper_uses_ai_topic(self):
+        """没有建模假设的 DOI 论文：用 AI 选的方向；AI 乱写或选 phys 的归兜底；arXiv 分类认得出的不改。"""
+        def run(pid, topic, ai_topic):
+            ci.save('proposals.json', [dict(id=pid, title='t', topic=topic, user='u', issue=12, at='2026-12-15T00:00:00Z',
+                                            status='pending')])
+            r = ai_desk.screen(ci.load('proposals.json', [])[0],
+                               self.answer(formalisable=True, mathlib=['Nat.Prime'], claim='c', why='w', topic=ai_topic),
+                               names={'Nat.Prime'})
+            lean_desk.apply_ai({}, r, write=True)
+            return next(t['topic'] for t in ci.load('tasks.json', []) if t['id'] == pid)
+        self.assertEqual(run('doi:10.1/a', 'other', 'nt'), 'nt')
+        self.assertEqual(run('doi:10.1/b', 'other', 'phys'), 'other')   # 没写建模假设就不算物理
+        self.assertEqual(run('doi:10.1/c', 'other', 'nonsense'), 'other')
+        self.assertEqual(run('2501.00010', 'graph', 'nt'), 'graph')
+        self.assertEqual(run('2501.00011', 'phys', 'code'), 'code')   # 物理分类但纯数学结论
+
+    def test_phys_pilot_cap(self):
+        """物理与工程试点：待领池里已有 PHYS_PILOT 篇时不再收，也不记建模假设；腾出名额后可以重新推荐。"""
+        ci.save('tasks.json', [dict(id=f'doi:10.1/{i}', topic='phys') for i in range(ci.PHYS_PILOT)])
+        ci.save('proposals.json', [dict(id='doi:10.1/new', title='t', topic='phys', user='u', issue=13,
+                                        at='2026-12-15T00:00:00Z', status='pending')])
+        r = ai_desk.screen(ci.load('proposals.json', [])[0],
+                           self.answer(formalisable=True, mathlib=['Real.sqrt'], claim='c', why='w', model='m'), names={'Real.sqrt'})
+        st = {}
+        notes = lean_desk.apply_ai(st, r, write=True)
+        q = ci.load('proposals.json', [])[0]
+        self.assertEqual(q['status'], 'rejected')
+        self.assertIn('试点', q['why'])
+        self.assertNotIn('models', st)
+        self.assertEqual(len(ci.load('tasks.json', [])), ci.PHYS_PILOT)
+        self.assertIn('"status": "rejected"', notes[0][1])
+        self.assertIn('"reason": "pilot_full"', notes[0][1])   # Agent 分得出是名额满了，不是写不出
+        # 审完的物理论文还留在 tasks.json，但不再占名额：重新推荐就能收
+        ci.save('overview.json', dict(open_tasks=ci.PHYS_PILOT, audited=['doi:10.1/0']))
+        ci.save('proposals.json', [dict(id='doi:10.1/new', title='t', topic='phys', user='u', issue=14,
+                                        at='2026-12-15T01:00:00Z', status='pending')])
+        lean_desk.apply_ai(st, r, write=True)
+        self.assertEqual(ci.load('proposals.json', [])[0]['status'], 'accepted')
+        self.assertEqual(st['models'], {'doi:10.1/new': 'm'})
+
+    def test_model_hint_for_second_and_review(self):
+        s = dict(models={'doi:10.1/a': '近轴近似'})
+        self.assertIn('近轴近似', ai_desk.model_hint(s, 'doi:10.1/a'))
+        self.assertEqual(ai_desk.model_hint(s, '2501.00001'), '')
+        self.assertEqual(ai_desk.model_hint(None, 'doi:10.1/a'), '')
 
     def test_made_up_mathlib_name_is_rejected(self):
         r = ai_desk.screen(ci.load('proposals.json', [])[0],

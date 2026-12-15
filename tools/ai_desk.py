@@ -21,7 +21,7 @@
   撞了花费上限的 Google AI Studio（原来单独配 PEER_API_KEY 接在 peer 上），以及和 peer 同一个模型的 peer_alt。
 Lean 和 Python 都用 LEAN_SANDBOX 前缀（单独的系统用户、断网、环境里没有密钥）运行。
 """
-import copy, gzip, io, json, os, random, re, shlex, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
+import copy, gzip, io, json, os, random, re, shlex, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
@@ -540,7 +540,8 @@ _PAPER_META_LOCK = threading.Lock()
 
 
 def paper_source(pid, version, fetch=None):
-    """形式化依据的那个 arXiv 版本的 LaTeX 源文件（e-print：tar.gz 或单个 .gz）。拿不到 LaTeX 时报错。"""
+    """形式化依据的那个版本的原文。arXiv 论文是那一版的 LaTeX 源文件（e-print：tar.gz 或单个 .gz），arXiv 只有 PDF 时
+    退而用 PDF 转出的文字；DOI 论文（docs/DOI_PAPERS.md）是登记时核对过的公开 PDF 转出的文字。都拿不到时报错。"""
     if fetch is None:
         key = (pid, version)
         if key in _PAPER_CACHE:
@@ -559,13 +560,18 @@ def paper_source(pid, version, fetch=None):
 def _fetch_paper_source(pid, version, fetch):
     fetch = fetch or (lambda url: urllib.request.urlopen(
         urllib.request.Request(url, headers={'User-Agent': 'paper-audit-desk'}), timeout=120).read())
+    if ci.is_doi(pid):
+        url = ci.pdf_of(pid)
+        if not url:
+            raise ValueError(f'{pid} 没有登记公开 PDF')
+        return pdf_text(fetch(url))
     data = fetch(f'https://arxiv.org/e-print/{pid}{version}')
     try:
         data = gzip.decompress(data)
     except OSError:
         pass
     if data[:4] == b'%PDF':
-        raise ValueError('arXiv 只有 PDF，没有 LaTeX 源文件')
+        return pdf_text(data)
     try:
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
             parts = []
@@ -578,6 +584,30 @@ def _fetch_paper_source(pid, version, fetch):
     if '\\' not in text:
         raise ValueError('源文件里没有 LaTeX')
     return text[:SOURCE_LIMIT]
+
+
+def pdf_text(data):
+    """PDF 转文字（poppler 的 pdftotext，保留版面）。PDF 是网上下载的，解析放进沙箱（LEAN_SANDBOX 前缀：单独的系统用户、
+    断网、环境里没有密钥），和 run_python 一样。不是 PDF、转不出文字时报错；没装 pdftotext 是机器故障（不占重试次数）。"""
+    if data[:5] != b'%PDF-':
+        raise ValueError('下载到的不是 PDF')
+    if not shutil.which('pdftotext'):
+        raise ValueError('没装 pdftotext（poppler-utils），读不了 PDF 原文')
+    prefix = shlex.split(os.environ.get('LEAN_SANDBOX', ''))
+    d = tempfile.mkdtemp(prefix='pdf-')
+    try:
+        os.chmod(d, 0o755)
+        src = Path(d) / 'paper.pdf'
+        src.write_bytes(data)
+        os.chmod(src, 0o644)
+        r = subprocess.run(prefix + ['timeout', '300', 'pdftotext', '-layout', '-enc', 'UTF-8', str(src), '-'],
+                           capture_output=True, timeout=330, cwd=d)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    text = r.stdout.decode('utf-8', 'replace')
+    if r.returncode != 0 or len(text.strip()) < 2000:
+        raise ValueError('PDF 转不出文字（可能是扫描版）')
+    return '%%%%% file: paper.pdf (pdftotext)\n' + text[:SOURCE_LIMIT]
 
 
 _TEX_ENV_DROP = re.compile(r'\\begin\{(thebibliography|tikzpicture|pgfpicture)\*?\}.*?\\end\{\1\*?\}', re.S)
@@ -689,7 +719,13 @@ Labels the translator gave: {labels}
 def review_prompt(f, claims, fetch=None, prefix='', s=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
-    everything = sorted((c for c in (s or lean_desk.state())['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
+    st = s or lean_desk.state()
+    everything = sorted((c for c in st['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
+    m = str((st.get('models') or {}).get(f['paper']) or '').strip()
+    if m:   # 物理/工程论文（docs/DOI_PAPERS.md）：仿真、实验、查表得到的数写成命题，一算就「成立」，其实什么都没审
+        prefix += (f'This paper rests on a physical model ({m}); Lean checks only the mathematics. A claim that merely restates a '
+                   'number the paper obtained from simulation, experiment or tables is not a faithful formalisation of a result: '
+                   'mark it unfaithful and say so in the note. Only derived formulas and relations count.\n\n')
     return prefix + REVIEW_PROMPT.format(
         all_labels='; '.join(str(c['label']) for c in everything) or 'none',
         skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
@@ -1143,8 +1179,16 @@ Result to formalise: {label} of arXiv {pid}{version}. The LaTeX source has no pr
 here is how someone else quoted it (use this ONLY to locate the result; it may contain their own corrections, so formalise
 from the paper's own text, and quote the paper's own text in "original"):
 <<<{locator}>>>
-{feedback}
+{model}{feedback}
 """
+
+def model_hint(s, pid):
+    """物理/工程论文写第二版时附上的建模假设（筛选时记下的文字，不是原版的 Lean），让两版从同一套假设出发、证得出等价。"""
+    m = str(((s or {}).get('models') or {}).get(pid) or '').strip()
+    return (f'This result rests on a physical model. Use exactly these modelling assumptions (recorded when the paper was '
+            f'accepted; they are not the other formalisation): {m}\nDo not encode numbers that the paper obtains from '
+            f'simulation, experiment or tables as the claim; formalise the derived formula or relation.\n') if m else ''
+
 
 EQUIV_PROMPT = """Two people formalised the same result of a paper independently in Lean 4 (Mathlib, Lean v4.36.0).
 Prove they are STRUCTURALLY equivalent (non-vacuous). Both modules are already compiled; write a Lean file that starts with
@@ -1911,6 +1955,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             paper_full = _prune_paper(raw_paper, drop_proofs=False)
             v = retry_chain(asks, lambda fb: SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
                                                                    locator=str(c.get('original') or '')[:1500], feedback=fb,
+                                                                   model=model_hint(s, c["paper"]),
                                                                    paper=paper_full if fb else paper_fast),
                             check_second, attempts=attempts)
         res = dict(kind='second', claim=cid, ok=bool(v.get('ok')), attempts=v.get('attempts'), errors=v.get('errors') or [])
@@ -2503,7 +2548,7 @@ def usage():
 # ---- 推荐的论文能不能审计 ----
 SCREEN_PROMPT = """你在为论文审计台判断一篇别人推荐的论文能不能用 Lean 审计。只做判断，不写 Lean。
 
-论文：arXiv {id}《{title}》，主分类 {field}
+论文：{src}《{title}》，{field}
 摘要：
 {abstract}
 
@@ -2517,13 +2562,17 @@ SCREEN_PROMPT = """你在为论文审计台判断一篇别人推荐的论文能�
 3. 不依赖 Mathlib 缺失的大块前置理论（如概形与上同调、模形式、朗兰兹纲领、Sobolev 空间与流体 PDE、随机微分方程、无限维流形、量子群等）。
 以下一律判 false：
 - 实验、刷榜、新模型架构、经验规律、综述（survey）、立场报告、软件工具或数值仿真论文（哪怕挂在 cs.LG / cs.AI / econ / quant-ph 分类下）；
-- 实证经济/金融回归、物理/器件/电路实测论文；
+- 实证经济/金融回归、实验测量报告；
+- 物理、工程、器件论文看主要结论本身：在写明的物理模型下严格推导出的数学结果（公式、界、最优性、存在性）才可能判 true；结论只是仿真曲线、数值优化结果或测量数据的判 false；
 - 核心概念要先搭几百行前置理论才写得清；或摘要看不出具体已证明的数学结论。
 
 只回一个 ```json 代码块：
-{{"formalisable": true, "mathlib": ["Nat.Prime", "ZMod"], "claim": "一句话：要形式化的主要结论（中文）", "why": "一句话理由；false 时写清缺什么"}}
+{{"formalisable": true, "mathlib": ["Nat.Prime", "ZMod"], "claim": "一句话：要形式化的主要结论（中文）", "why": "一句话理由；false 时写清缺什么", "model": "", "topic": "nt"}}
 - mathlib：写命题要用到的 Mathlib 里真实存在的完整名字，true 时 1 到 20 个。每个名字都会在 Mathlib 源码里核对，一个查不到就判不合格，不确定的不要写。
-- claim 和 why 会公开显示在网站上。
+- model：主要结论建立在物理或工程模型上时（光的传播、湍流、器件方程、电路模型……），用一句中文写出 Lean 不会核对的建模假设，例如「近轴近似下的菲涅耳衍射积分；Kolmogorov 湍流谱」。这类论文即使被 Lean 证明或证伪，也只算数学推导已确认、物理模型未核。纯数学论文写空字符串。
+- claim 只写推导出来的公式、等式、不等式或关系；论文里的数值结果（「效率提高到 87.3%」这类仿真、实验或查表得到的数）不算结论，不要写进 claim。
+- topic：按主要结论的数学对象从下面选一个编号：{topics}。写了 model 的一律选 phys。
+- claim、why 和 model 会公开显示在网站上。
 """
 MATHLIB_NAMES = None
 
@@ -2538,18 +2587,24 @@ def mathlib_names():
 
 
 def screen(p, ask=None, names=None):
-    """待审区里的一篇推荐：判断能不能审计。返回 ok（能进待领池）、claim、why、mathlib、missing（Mathlib 里查不到的名字）。"""
+    """待审区里的一篇推荐：判断能不能审计。返回 ok（能进待领池）、claim、why、mathlib、model（物理建模假设）、topic（AI 选的方向）。"""
     ask = ask or llm
-    v = ask_json(ask, SCREEN_PROMPT.format(id=p['id'], title=p.get('title', ''), field=p.get('field', ''),
+    src = f'DOI {p["id"][4:]}（没有 arXiv 版本）' if ci.is_doi(p['id']) else f'arXiv {p["id"]}'
+    field = (f'领域 {p.get("field")}' if ci.is_doi(p['id']) else f'主分类 {p.get("field")}') if p.get('field') else '领域未知'
+    topics = '；'.join(f'{d["id"]}（{d["name"]}）' for d in ci.DIRECTIONS)
+    v = ask_json(ask, SCREEN_PROMPT.format(src=src, title=p.get('title', ''), field=field, topics=topics,
                                            abstract=p.get('abstract') or '（没有摘要）', note=p.get('note') or '（没写）'))
     ml = [str(x).strip() for x in v.get('mathlib') or [] if str(x).strip()][:20]
     names = mathlib_names() if names is None else names
     missing = [x for x in ml if names is not None and x not in names]
     claim, why = str(v.get('claim') or '').strip()[:300], str(v.get('why') or '').strip()[:300]
+    model = str(v.get('model') or '').strip()[:300]
     ok = v.get('formalisable') is True and bool(ml) and bool(claim) and not missing
     if missing:
         why = 'Mathlib 里查不到：' + '、'.join(missing[:5]) + (f'。{why}' if why else '')
-    return dict(kind='screen', paper=p['id'], ok=ok, claim=claim if ok else '', why=why, mathlib=ml)
+    tp = str(v.get('topic') or '').strip()
+    return dict(kind='screen', paper=p['id'], ok=ok, claim=claim if ok else '', why=why, mathlib=ml, model=model if ok else '',
+                topic=tp if tp in ci.TOPIC_IDS else '')
 
 
 # ---- 巡检 ----

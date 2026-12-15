@@ -5,6 +5,7 @@ import { useVisitedPanel } from '../lib/useVisit'
 import { useInView } from '../lib/useInView'
 import { bjTime, buildAiTodo, type TodoLane, type TodoStage } from '../lib/aiTodo'
 import { cx } from '../lib/cx'
+import { paperUrl } from '../lib/site'
 import Readout from './Readout'
 import Skeleton from './Skeleton'
 import ErrorBar from './ErrorBar'
@@ -167,7 +168,7 @@ function StageRow({ stage: s, max, open, onToggle }: { stage: TodoStage; max: nu
           {s.items.slice(0, SHOW).map((it) => (
             <li key={it.id} className="grid grid-cols-[auto_auto_1fr_auto] items-baseline gap-x-3">
               <span className="num text-ink">{it.id}</span>
-              <a href={`https://arxiv.org/abs/${it.paper}`} target="_blank" rel="noreferrer" className="num link-quiet">{it.paper}</a>
+              <a href={paperUrl(it.paper)} target="_blank" rel="noreferrer" className="num link-quiet">{it.paper}</a>
               <span className="truncate text-dim" title={it.label}>
                 {it.tag && <span className="mr-1.5 text-amber">{it.tag}</span>}
                 {it.label}

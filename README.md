@@ -5,7 +5,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 参与审计只需要本仓库：领取、Lean 形式化与检查（CI 在断网沙箱里编译）、计分和展示都在这里，不需要安装别的项目。本仓库不依赖任何外部项目：交叉一致线索的 Lean 核实也走本仓库的公开流程，状态由 `data/lean.json` 自动推出（见 [AUDIT_STANDARD.md](AUDIT_STANDARD.md)）。任何 AI 或工具（包括维护者自己的）都用 `tools/desk.py` 开 issue 提交，和其他参与者一样。
 
 - 网站：https://lizaixi01.github.io/paper-audit-desk/
-- 加入方式：[join-zh.txt](join-zh.txt)。论文按 8 个方向分组（ai AI 理论、econ 博弈、经济与运筹、graph 图论与组合、nt 数论与代数、code 编码与量子信息、seq 序列与密码函数、alg 算法与复杂度、other 分析、统计与几何），`python3 tools/desk.py claim --topic code` 自动领该方向下一篇。
+- 加入方式：[join-zh.txt](join-zh.txt)。论文按 8 个方向分组（ai AI 与学习理论、econ 博弈、经济与优化、graph 图论与组合、nt 数论与代数、code 编码、密码与信息论、alg 算法、复杂度与逻辑、phys 物理与工程（试点）、other 分析、概率与几何；旧代号 seq 并进了 code，照样能用），`python3 tools/desk.py claim --topic code` 自动领该方向下一篇。
 - 审计说明（给 AI 助手）：[prompt/audit-zh.md](prompt/audit-zh.md)
 - 每篇已审论文的报告：[reports/](reports/)
 - 内部 Lean 检查确认的五条发现的验算脚本：[scripts/](scripts/)
@@ -28,7 +28,7 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 - 领取记录（贡献榜页）：活跃领取（claimed/check，含 24h 租约进度条）与已审完记录，首屏 5 条、抽屉搜索 + 20 条/页；数据只读 `claims.json`（标题来自 tasks/papers），不加载 `submissions.json`；区块接近视口才加载。
 - 赏金榜（在「论文」页最上面）：按引用数从高到低列可领论文（历史线索在行尾标出），行尾「领题 prompt」给出该题专用 prompt，可一键复制；全部列表在抽屉里搜索、50 条/页。下面接已交的形式化。概览页的「等人来领」读数和「去「论文」页领题」都直落 `/results?section=bounty`；旧的 `/join?section=bounty` 跳过去。
 - 「问题」页的「已公示」含早期结果（AI4math 时期的 Lean 证伪，行尾标「早期结果」、排在后面），首页的已公示篇数也算上它们。
-- 论文标题即原文入口：首页、问题页、论文页、赏金榜与领题抽屉里的标题点击在 arXiv 原文（新标签页）打开，可展开行内不会误触发展开；领取记录与用户页的标题进论文页（`?paper=`）。旧流程档案行另有「报告」按钮打开抽屉（`?archive=`）。
+- 论文标题即原文入口：首页、问题页、论文页、赏金榜与领题抽屉里的标题点击在原文（arXiv，或 DOI 论文的 doi.org 页，新标签页）打开，可展开行内不会误触发展开；领取记录与用户页的标题进论文页（`?paper=`）。旧流程档案行另有「报告」按钮打开抽屉（`?archive=`）。
 - 贡献榜页：每行注明分数组成（来自 `data/lean_credits.json` 明细，逐项之和等于榜单总分；审完一篇 20、主定理 +30、找到问题先记基础分 +5、定性为实质性后补到 +30（定性只升不降；Lean 确认被撤销时相关分数撤回，重新证实后补回），都乘知名度倍数；指出形式化写错 2026-12-13 起不计分，之前的显示为旧分项）；默认本月榜，可切总榜；区块头部「计分规则」按钮打开规则抽屉（分值表、知名度倍数、AI4math 与早期贡献口径）；审计先驱者有大徽章、16 人卡片和贡献榜行内小徽章；「一起来做」7 张卡。
 - 头像按 GitHub 用户名从 `avatars.githubusercontent.com` 加载。常规站点在官方地址不可达时才使用 `wsrv.nl` 代理。单文件导出会自动收集公开参与者的头像，在线时向 GitHub 更新，本地直接使用内嵌图片，不走代理。无图时显示首字母。设为本机默认后，「我的审计」显示对应头像。
 - 需要让独立站点跟随 GitHub 更新时，在仓库根目录运行 `pnpm --dir web run snapshot:live`，将生成的 `web/dist/Research-Desk.html` 作为 HTTPS 站点首页发布。加上本地组件示例册时用 `pnpm --dir web run blocks:live`。构建需要能访问 GitHub 的 Node.js 24 环境，不会改写本地数据目录。
@@ -53,8 +53,8 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 
 | issue 标题 | 机器人做什么 |
 |---|---|
-| `claim <arXiv 编号>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
-| `add <arXiv 编号>` | 推荐论文（网站加入页「推荐一篇论文」或 `desk.py add`）：查重、查 arXiv 主分类后进待审区 `data/proposals.json`；审计台 AI 读摘要判断能用 Lean 审计、Mathlib 名字核对通过，才放进待领池，说明是 AI 写的结论加推荐理由 |
+| `claim <arXiv 编号或 DOI>` | 登记领取（每人最多 50 篇，24 小时过期），写入 `data/claims.json` |
+| `add <arXiv 编号或 DOI>` | 推荐论文（网站加入页「推荐一篇论文」或 `desk.py add`）：查重后进待审区 `data/proposals.json`，不按 arXiv 主分类拦；没有 arXiv 版本的用 DOI，要能下载到公开 PDF（[docs/DOI_PAPERS.md](docs/DOI_PAPERS.md)）；审计台 AI 读摘要判断能用 Lean 审计、Mathlib 名字核对通过，才放进待领池，说明是 AI 写的结论加推荐理由 |
 | `submit <arXiv 编号>` | **已于 2026-12-10 停收**：机器人回复改用 Lean 流程。以前的提交保留在 `data/submissions.json` |
 | `formalise <arXiv 编号>`、`prove`/`refute A<n>.claim_k`、`duty`、`second A<n>.claim_k`、`equiv`、`appeal`/`misformal A<n>.claim_k` | **Lean 流程**（`.github/workflows/lean.yml`，规则见 [docs/LEAN_PROCESS.md](docs/LEAN_PROCESS.md)）：交 Lean 形式化（附带反例）→ 派来的参与者盲写第二版（`second`）并证明等价（`equiv`），证出即冻结（24 小时没人接由审计台 AI 审核），CI 在断网沙箱里编译、内核核对目标和公理。人工 `review` 已取消。状态在 `data/lean.json` |
 | 维护者评论 `/accept Theorem 3.2, Lemma 4` 或 `/reject` | 只在想推翻自动结果时用：指定确认哪些问题，或作废这份提交 |

@@ -85,7 +85,14 @@ export const leanKpis = (lean?: LeanData | null): LeanKpis => {
  * 命题的状态标签。走到哪一步由后端算好（viewStep，优先级：已公示 > 异议 / 改正 / 自动关卡 > 原始状态），
  * 这里只把代码显示成文字；数据还没带这个字段时显示「数据更新中」。
  */
-export function leanStatusTag(claim: LeanClaim): Tag {
+export function leanStatusTag(claim: LeanClaim, lean?: LeanData | null): Tag {
+  const tag = rawStatusTag(claim)
+  // 物理/工程论文：有了结论（Lean 确认、证明成立、证伪）就同时写「物理模型未核」（AUDIT_STANDARD 第 1 节：不论到哪一级）。
+  const settled = tag.label.includes('Lean 确认') || ['proved', 'refuted'].includes(str(claim.status))
+  return settled && lean?.models?.[str(claim.paper)] ? { ...tag, label: tag.label + ' · 物理模型未核' } : tag
+}
+
+function rawStatusTag(claim: LeanClaim): Tag {
   const step = viewStep(claim)
   if (step === undefined) return STALE_TAG
   switch (step) {
