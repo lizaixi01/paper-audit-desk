@@ -3338,7 +3338,9 @@ function buildExpected() {
   const leanClaims = Object.values(lean.claims || {});
   // Lean 确认有问题（已公示）：读后端写在每条命题上的 view.public（tools/ci.py claim_view），不在这里重推规则。
   const leanDone = leanClaims.filter(c => c && c.view && c.view.public === true).length;
-  const leanNoView = leanClaims.filter(c => !(c && c.view && typeof c.view.step === 'string' && 'public' in c.view)).length;
+  // 只要求这里读的 public：页面标签读的 step 由发布时现算的 lean_index 带（tools/web_data.py），不靠 lean.json 里存的那份，
+  // 所以不要求 lean.json 已经有 step（否则引入 step 的 PR 自己的 CI 会因为线上数据还没写 step 而永远红）。
+  const leanNoView = leanClaims.filter(c => !(c && c.view && typeof c.view === 'object' && 'public' in c.view)).length;
   if (leanNoView) throw new Error('data/lean.json 有 ' + leanNoView + ' 条命题没有 view（旧格式）：等后端保存一次再测');
 
   // ── 贡献榜 / 用户页（新结构）────────────────────────────────
