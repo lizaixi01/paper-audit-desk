@@ -2786,7 +2786,7 @@ async function suiteRevisit() {
     await goUrl('about:blank');
     await goUrl(appUrl + 'results?q=' + encodeURIComponent('zzqx-no-such-title'));
     const searchFail = await waitFor('按标题搜：标题没取到的提示', async () => evaluate(
-      "(() => { const f = document.querySelector('#lean .lean-search-pending'); return f ? { text: f.textContent.trim(), retry: Array.from(f.querySelectorAll('button')).some(b => b.textContent.includes('重试')), nomatch: /没有匹配的 Lean 命题/.test(document.querySelector('#lean')?.textContent || '') } : null })()"), NAV_TIMEOUT);
+      "(() => { const f = document.querySelector('#lean .lean-search-pending'); return f && /没取到/.test(f.textContent) ? { text: f.textContent.trim(), retry: Array.from(f.querySelectorAll('button')).some(b => b.textContent.includes('重试')), nomatch: /没有匹配的 Lean 命题/.test(document.querySelector('#lean')?.textContent || '') } : null })()"), NAV_TIMEOUT);
     check('lean_detail 没取到时按标题搜：提示标题没取到、可重试，不误报「没有匹配」',
       /没取到/.test(searchFail.text) && searchFail.retry && !searchFail.nomatch, searchFail);
   } finally {
