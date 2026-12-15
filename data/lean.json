@@ -791125,6 +791125,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-15T13:51:58Z",
      "issue": 4065
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-15T13:56:45Z",
+     "issue": 4065
     }
    ],
    "equiv": [
@@ -791141,9 +791149,14 @@
      "user": "desk-ai",
      "issue": 4065,
      "at": "2026-12-15T13:51:58Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-15T13:56:45Z",
+      "note": "The printed TGRS-code definition says, \"Let t, h, k and n be positive integers,\" but the Lean statement only requires 0<t and h<k, thereby admitting h=0 even though the printed code definition excludes it. Also, Theorem 3.1 itself states no hypothesis k+t≤n, whereas Lean imposes this additional rest；The paper states that under its conventions, including 0≤h<k≤q, η∈F_q^*, distinct α_i and nonzero v_i, the code 'has the parity-check matrix H_{n-k}(v)=(β_1,…,β_n)' with the displayed β_j and L̃. The Lean uW, Lsum, generator, and pcmEntry reproduce those indices and formulas, including the special r"
+     }
     }
    ],
    "result": {
@@ -791181,7 +791194,42 @@
    "frozen_at": "2026-12-15T13:51:58Z",
    "severity": "实质性",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Theorem 3.1 is one of the paper’s advertised main results, namely the general parity-check matrix for TGRS codes. Its faithful formalisation is refuted by an explicit counterexample over F_7 with n=6, k=4 and t=h=1, where a generator-matrix codeword fails the displayed parity-check equations. The other formalised statements also refute the paper’s self-duality criterion and later construction theorems, so this is not a local symbol or indexing slip; the main claims are affected.",
+      "provider": "step",
+      "model": "step-5"
+     },
+     {
+      "severity": "实质性",
+      "reason": "Theorem 3.1 claims the displayed parity-check matrix for arbitrary $h,t,k$, but in ${\\mathbb F}_7$ with $n=6,k=4,t=1,h=1$, $\\alpha=(0,1,2,3,4,5)$, $v_i=1$, $\\eta=1$, the codeword from $x^3$ violates the special parity row; the proof's column transformations do not justify the printed special row, which is merely restated. Section 4's Theorem t1, the paper's sufficient-and-necessary self-duality criterion (main result (2), with the parity matrix as (1) in the abstract/conclusions), explicitly uses this $H_{n-k}$ form to define $f_i$ and derive its conditions, so the main theorem's proof is affected. Restricting to $n=2k$, $h+t=k$ would abandon Theorem 3.1's claimed generality, and no evident single index/symbol correction repairs it.",
+      "provider": "free",
+      "model": "meta/muse-ember-1.1:free"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field F_7, n=6, k=4, t=1, h=1, eta=1\nalpha = [0, 1, 2, 3, 4, 5]\nv = [1, 1, 1, 1, 1, 1]\nu = [6, 5, 4, 3, 2, 1]\nL_1, L_2, L_3 = 1 0 0\nL_tilde = 6\ncodeword c = G*e_3 = [0, 1, 1, 6, 1, 6]\nparity-check row inner products H*c = [0, 6]\nTheorem 3.1 claims H is a parity-check matrix, so in particular (H*c)_1 should be 0; it is 6\nCONFIRMED\n",
+     "script": "# Counterexample check for Theorem 3.1 (paper Section 3), arXiv:2111.11901v2\n# Field: F_7.  n=6, k=4, t=1, h=1, eta=1, alpha=(0,1,2,3,4,5), v=(1,...,1).\n# All arithmetic is exact integer arithmetic modulo 7.\n\np = 7\nn, k, t, h, eta = 6, 4, 1, 1, 1\nalpha = [i % p for i in range(n)]\nv = [1] * n\n\ndef mod(x):\n    return x % p\n\ndef inv(x):\n    x %= p\n    assert x != 0\n    return pow(x, p - 2, p)\n\ndef power(a, e):\n    # 0^0 is taken as 1 in the polynomial formulas; here e>=0.\n    # Python's pow(0,0,p) is not used directly.\n    if a % p == 0 and e == 0:\n        return 1\n    return pow(a % p, e, p)\n\n# u_i = prod_{j != i} (alpha_i - alpha_j)^{-1}\nu = []\nfor i in range(n):\n    prod = 1\n    for j in range(n):\n        if j != i:\n            prod = prod * inv(alpha[i] - alpha[j]) % p\n    u.append(prod)\n\n# L_m = sum_l u_l * alpha_l^{n-1+m}\ndef L(m):\n    return sum(u[l] * power(alpha[l], n - 1 + m) for l in range(n)) % p\n\n# \\tilde L = sum_{m=1}^{k-h-1} L_m L_{k+t-h-1-m} - eta^{-1}(1+eta L_{k+t-h-1})\nLtil_sum = sum(L(m) * L(k + t - h - 1 - m) for m in range(1, k - h - 1 + 1)) % p\nLtil = (Ltil_sum - inv(eta) * (1 + eta * L(k + t - h - 1))) % p\n\n# Generator matrix G of C_{k,n}(alpha,v,t,h,eta):\n# G[i][j] = v_i * (alpha_i^j + [j==h] * eta * alpha_i^{k-1+t}), 0<=j<k.\ndef gen_entry(i, j):\n    return v[i] * (power(alpha[i], j) + (eta * power(alpha[i], k - 1 + t) if j == h else 0)) % p\n\n# Codeword c = G * e_3  (message vector a with a_3=1, others 0), as in the Lean instance.\na_vec = [0, 0, 0, 1]\nc = [sum(gen_entry(i, j) * a_vec[j] for j in range(k)) % p for i in range(n)]\n\n# Parity-check entry from Theorem 3.1, row r (0-based), column j.\n# e = n-(k+t); rows r<e: alpha^r;\n# row r=e: alpha^{n-(h+1)} - sum_{m=1}^{k-h-1} L_m alpha^{n-(h+1)-m} + Ltil*alpha^e;\n# rows r>e: alpha^{n-(k+t-(r-e))} - L_{r-e} alpha^e.\ne = n - (k + t)\ndef pcm_entry(r, j):\n    aj = alpha[j]\n    if r < e:\n        inner = power(aj, r)\n    elif r == e:\n        inner = (power(aj, n - (h + 1))\n                 - sum(L(m) * power(aj, n - (h + 1) - m)\n                       for m in range(1, k - h - 1 + 1))\n                 + Ltil * power(aj, e)) % p\n    else:\n        inner = (power(aj, n - (k + t - (r - e))) - L(r - e) * power(aj, e)) % p\n    return (u[j] * inv(v[j]) % p) * inner % p\n\nrows = n - k\ndots = [sum(pcm_entry(r, j) * c[j] for j in range(n)) % p for r in range(rows)]\n\nprint(\"Field F_7, n=6, k=4, t=1, h=1, eta=1\")\nprint(\"alpha =\", alpha)\nprint(\"v =\", v)\nprint(\"u =\", u)\nprint(\"L_1, L_2, L_3 =\", L(1), L(2), L(3))\nprint(\"L_tilde =\", Ltil)\nprint(\"codeword c = G*e_3 =\", c)\nprint(\"parity-check row inner products H*c =\", dots)\nprint(\"Theorem 3.1 claims H is a parity-check matrix, so in particular (H*c)_1 should be 0; it is\", dots[1])\n\nif dots[1] != 0:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T13:56:45Z",
+    "passed": true,
+    "publish_at": "2026-12-15T13:56:45Z"
    }
   },
   "A4065.claim_2": {
