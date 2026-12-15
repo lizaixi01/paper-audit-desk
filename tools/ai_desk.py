@@ -1093,7 +1093,7 @@ theorem solution : {goal} := by
 
 CRITICAL NON-VACUOUSNESS RULES (enforced by the Lean kernel checker):
 - NEVER prove equivalence vacuously by proving both sides false (`iff_of_false`, `False.elim`, `exfalso`, `absurd`, `simp` collapsing both sides to `False ↔ False`) or both sides true (`iff_of_true`, ignoring the premise).
-- NEVER reference any `prove_claim_*` or `refute_claim_*` theorem from `{ma}`.
+- NEVER reference any `prove_claim_*` or `refute_claim_*` theorem from `{ma}` or `{mb}` (a proof that one side is true or false makes the equivalence vacuous).
 - Preserve witnesses / input correspondence: for quantified statements `∀ i, P i` vs `∀ j, Q j`, prove pointwise equivalence along the natural input correspondence from the paper (`P i ↔ Q (f i)`) rather than swapping inputs or changing cases.
 - If the two statements have mismatched hypotheses/bounds or fail on different inputs, do NOT fake equivalence via falsity — the kernel checker will reject vacuous proofs so they properly go to `differ`.
 
