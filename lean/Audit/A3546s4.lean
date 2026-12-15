@@ -5,18 +5,21 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3546s4
 
 def claim_1 : Prop :=
-  ∀ (ℓ N : ℕ), 1 ≤ ℓ → ℓ ≤ N →
-  ∀ (ξ ξ' b b' η η' ζ : ℕ → ℝ),
-    (∀ (k : ℕ), ℓ ≤ k → k ≤ N → 0 < ξ k) →
-    (∀ (k : ℕ), ℓ ≤ k → k ≤ N → 0 < ξ' k) →
-    (∀ (k : ℕ), ℓ ≤ k → k ≤ N → 0 < b k) →
-    (∀ (k : ℕ), ℓ < k → k ≤ N → η k = ξ k / ξ (k - 1)) →
-    (∀ (k : ℕ), ℓ < k → k ≤ N → η' k = ξ' k / ξ' (k - 1)) →
-    (∀ (k : ℕ), ℓ ≤ k → k ≤ N → ζ k = ξ' k / ξ k) →
-    ζ ℓ = b ℓ ∧
-    ∀ (k : ℕ), ℓ < k → k ≤ N →
-      η' k = b k * (1 + η k / ζ (k - 1)) ∧
-      ζ k = b k * (1 + ζ (k - 1) / η k) ∧
-      b' k = ((ζ (k - 1))⁻¹ + (η k)⁻¹)⁻¹
+  ∀ (N l : ℕ), 1 ≤ N → 1 ≤ l → l ≤ N →
+    ∃ (xi xip b bp eta etap zeta : ℕ → ℝ),
+      (∀ k, l ≤ k → k ≤ N → 0 < xi k) ∧
+      (∀ k, l ≤ k → k ≤ N → 0 < xip k) ∧
+      (∀ k, l ≤ k → k ≤ N → 0 < b k) ∧
+      (∀ k, l ≤ k → k ≤ N → 0 < eta k) ∧
+      (∀ k, l ≤ k → k ≤ N → 0 < etap k) ∧
+      (∀ k, l ≤ k → k ≤ N → 0 < zeta k) ∧
+      zeta l = b l ∧
+      (∀ k, l < k → k ≤ N →
+        eta k = xi k / xi (k - 1) ∧
+        etap k = xip k / xip (k - 1) ∧
+        zeta k = xip k / xi k ∧
+        etap k = b k * (1 + eta k / zeta (k - 1)) ∧
+        zeta k = b k * (1 + zeta (k - 1) / eta k) ∧
+        bp k = (1 / zeta (k - 1) + 1 / eta k)⁻¹)
 
 end Audit.A3546s4

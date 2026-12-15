@@ -4,73 +4,72 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s10
 
-abbrev GF4 := ZMod 2 × ZMod 2
+def addGF4 (x y : ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 :=
+  (x.1 + y.1, x.2 + y.2)
 
-def gfMul (x y : GF4) : GF4 :=
-  (x.1 * y.1 + x.2 * y.2, x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
+def mulGF4 (x y : ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 :=
+  if x = (0, 0) then (0, 0)
+  else if x = (1, 0) then y
+  else if x = (0, 1) then
+    if y = (0, 0) then (0, 0)
+    else if y = (1, 0) then (0, 1)
+    else if y = (0, 1) then (1, 1)
+    else (1, 0)
+  else
+    if y = (0, 0) then (0, 0)
+    else if y = (1, 0) then (1, 1)
+    else if y = (0, 1) then (1, 0)
+    else (0, 1)
 
-def gfConj (x : GF4) : GF4 := gfMul x x
+def conjGF4 (x : ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 :=
+  mulGF4 x x
 
-def gfOne : GF4 := (1, 0)
+def traceGF4 (x : ZMod 2 × ZMod 2) : ZMod 2 :=
+  (addGF4 x (conjGF4 x)).1
 
-def gfOmega : GF4 := (1, 1)
+def wtGF4 {n : Nat} (v : Fin n → ZMod 2 × ZMod 2) : Nat :=
+  (Finset.univ.filter (fun i => v i ≠ (0, 0))).card
 
-def binToGF4 (a : ZMod 2) : GF4 := (a, 0)
+def traceInner {n : Nat} (u v : Fin n → ZMod 2 × ZMod 2) : ZMod 2 :=
+  ∑ j : Fin n, traceGF4 (mulGF4 (u j) (conjGF4 (v j)))
 
-def wt {n : ℕ} (v : Fin n → GF4) : ℕ :=
-  (Finset.univ.filter fun i => v i ≠ 0).card
+def vecAddGF4 {n : Nat} (a b : Fin n → ZMod 2 × ZMod 2) : Fin n → ZMod 2 × ZMod 2 :=
+  fun i => addGF4 (a i) (b i)
 
-def wtBin {n : ℕ} (v : Fin n → ZMod 2) : ℕ :=
-  (Finset.univ.filter fun i => v i ≠ 0).card
+def AdditiveClosed {n : Nat} (C : Set (Fin n → ZMod 2 × ZMod 2)) : Prop :=
+  (fun _ => (0, 0)) ∈ C ∧ ∀ a ∈ C, ∀ b ∈ C, vecAddGF4 a b ∈ C
 
-def traceStar {n : ℕ} (u v : Fin n → GF4) : GF4 :=
-  ∑ j, (gfMul (u j) (gfConj (v j)) + gfMul (gfConj (u j)) (v j))
+def SelfOrthogonal {n : Nat} (C : Set (Fin n → ZMod 2 × ZMod 2)) : Prop :=
+  ∀ u ∈ C, ∀ v ∈ C, traceInner u v = 0
 
-def IsBinarySimplexCode (m : ℕ)
-    (S : Submodule (ZMod 2) (Fin (2 ^ m - 1) → ZMod 2)) : Prop :=
-  Module.finrank (ZMod 2) S = m ∧
-    (∀ u ∈ S, u ≠ 0 → 2 ^ (m - 1) ≤ wtBin u) ∧
-    ∃ u ∈ S, u ≠ 0 ∧ wtBin u = 2 ^ (m - 1)
+def dualAddCode {n : Nat} (C : Set (Fin n → ZMod 2 × ZMod 2)) : Set (Fin n → ZMod 2 × ZMod 2) :=
+  { u | ∀ v ∈ C, traceInner u v = 0 }
 
-def IsFixedPointFreeAutomorphism (m : ℕ)
-    (S : Submodule (ZMod 2) (Fin (2 ^ m - 1) → ZMod 2))
-    (f : S ≃ₗ[ZMod 2] S) : Prop :=
-  ∀ u : S, u ≠ 0 → f u ≠ u
+def simplexCode (m : Nat) : Set (Fin (2^m - 1) → ZMod 2) :=
+  { v | ∃ c : Fin m → ZMod 2, ∀ i : Fin (2^m - 1),
+    v i = ∑ j : Fin m, c j * (if Nat.testBit (i.val + 1) j.val then 1 else 0) }
 
-def simplexGeneratorVector (m : ℕ)
-    (S : Submodule (ZMod 2) (Fin (2 ^ m - 1) → ZMod 2))
-    (f : S ≃ₗ[ZMod 2] S) (u : S) :
-    Fin (2 ^ m) → GF4 :=
-  fun i =>
-    if h : i.val < 2 ^ m - 1 then
-      binToGF4 ((u : Fin (2 ^ m - 1) → ZMod 2) ⟨i.val, h⟩) +
-        gfMul gfOmega
-          (binToGF4 (((f u : S) : Fin (2 ^ m - 1) → ZMod 2) ⟨i.val, h⟩))
-    else 0
+def embedBin {n : Nat} (v : Fin n → ZMod 2) : Fin n → ZMod 2 × ZMod 2 :=
+  fun i => (v i, 0)
 
-noncomputable def simplexCodeG (m : ℕ)
-    (S : Submodule (ZMod 2) (Fin (2 ^ m - 1) → ZMod 2))
-    (f : S ≃ₗ[ZMod 2] S) :
-    AddSubgroup (Fin (2 ^ m) → GF4) :=
-  AddSubgroup.closure
-    ({v | ∃ u : S, v = simplexGeneratorVector m S f u} ∪
-      {fun _ => gfOne, fun _ => gfOmega})
+def appendZeroGF4 (m : Nat) (v : Fin (2^m - 1) → ZMod 2 × ZMod 2) : Fin (2^m) → ZMod 2 × ZMod 2 :=
+  fun i => if h : i.val < 2^m - 1 then v ⟨i.val, h⟩ else (0, 0)
 
-def YieldsQuantumCode (m : ℕ)
-    (C : AddSubgroup (Fin (2 ^ m) → GF4)) : Prop :=
-  ∃ Q : Submodule ℂ (Fin (2 ^ (2 ^ m)) → ℂ),
-    Module.finrank ℂ Q = 2 ^ (2 ^ m - m - 2) ∧
-      ∀ u : Fin (2 ^ m) → GF4,
-        (∀ v ∈ C, traceStar u v = 0) → u ∉ C → 3 ≤ wt u
+def genSetP5 (m : Nat) (f : (Fin (2^m - 1) → ZMod 2) → (Fin (2^m - 1) → ZMod 2)) : Set (Fin (2^m) → ZMod 2 × ZMod 2) :=
+  { v | ∃ u ∈ simplexCode m, v = appendZeroGF4 m (vecAddGF4 (embedBin u) (fun i => mulGF4 (0, 1) (embedBin (f u) i))) } ∪ { fun _ => (1, 0) } ∪ { fun _ => (0, 1) }
 
 def claim_1 : Prop :=
-  ∀ (m : ℕ)
-    (S : Submodule (ZMod 2) (Fin (2 ^ m - 1) → ZMod 2))
-    (f : S ≃ₗ[ZMod 2] S),
-    IsBinarySimplexCode m S →
-    gfMul gfOmega gfOmega = gfOmega + gfOne →
-    IsFixedPointFreeAutomorphism m S f →
-    Nat.card (simplexCodeG m S f) = 2 ^ (m + 2) ∧
-      YieldsQuantumCode m (simplexCodeG m S f)
+  ∀ m : Nat, ∀ f : (Fin (2^m - 1) → ZMod 2) → (Fin (2^m - 1) → ZMod 2),
+    (∀ u ∈ simplexCode m, f u ∈ simplexCode m) →
+    (∀ u ∈ simplexCode m, ∀ v ∈ simplexCode m, f (fun i => u i + v i) = fun i => f u i + f v i) →
+    (∀ u ∈ simplexCode m, ∃ v ∈ simplexCode m, f v = u) →
+    (∀ u ∈ simplexCode m, f u = u → u = fun _ => 0) →
+    ∃ C : Set (Fin (2^m) → ZMod 2 × ZMod 2),
+      AdditiveClosed C ∧
+      SelfOrthogonal C ∧
+      C.ncard = 2^(m + 2) ∧
+      genSetP5 m f ⊆ C ∧
+      (∀ D : Set (Fin (2^m) → ZMod 2 × ZMod 2), genSetP5 m f ⊆ D → AdditiveClosed D → ∀ v ∈ C, v ∈ D) ∧
+      (∀ v ∈ dualAddCode C, v ∉ C → 2 < wtGF4 v)
 
 end Audit.A3807s10

@@ -4,16 +4,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s19
 
-def has_two_low_degree {n : ℕ} (deg : Fin n → ℕ) (d : ℕ) : Prop :=
-  ∃ (S : Finset (Fin n)), S.card = 2 ∧
-    (∀ v ∈ S, deg v = d) ∧
-    (∀ v ∉ S, deg v = d + 1)
+open Classical in
+noncomputable def graphMu {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
+  sSup (spectrum ℝ (G.adjMatrix ℝ))
 
+open Classical in
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (hn : n ≥ 4) (deg : Fin n → ℕ) (m : ℕ) (μ : ℝ),
-  has_two_low_degree deg (n - 2) →
-  (∑ v : Fin n, (deg v : ℕ)) = 2 * m →
-  (2 * m = n ^ 2 - n - 2) →
-  μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 + 2 * (n : ℝ) - 7)) / 2
+  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V),
+    4 ≤ Fintype.card V →
+    (Finset.univ.filter (fun v : V => G.degree v = Fintype.card V - 1)).card
+      = Fintype.card V - 2 →
+    (Finset.univ.filter (fun v : V => G.degree v = Fintype.card V - 2)).card = 2 →
+    graphMu G
+      - 2 * (G.edgeFinset.card : ℝ) / (Fintype.card V : ℝ)
+      > 1 / (2 * (G.edgeFinset.card : ℝ) + 2 * (Fintype.card V : ℝ))
 
 end Audit.A3835s19

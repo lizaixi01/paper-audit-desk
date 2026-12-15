@@ -4,32 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3782s8
 
-def evalT {F : Type} [Field F] {k : ℕ} (a : Fin k → F) (h t : ℕ) (η x : F) : F :=
-  (∑ i, a i * x ^ i.val) + η * (∑ i, if i.val = h then a i else 0) * x ^ (k - 1 + t)
+noncomputable def hammWeight {F : Type*} [Field F] {n : ℕ} (c : Fin n → F) : ℕ :=
+  (Function.support c).ncard
 
-def TGRS {F : Type} [Field F] {n k : ℕ} (α v : Fin n → F) (t h : ℕ) (η : F) : Set (Fin n → F) :=
-  {w | ∃ a : Fin k → F, ∀ i, w i = v i * evalT a h t η (α i)}
+def codeMDS (F : Type*) [Field F] (n k : ℕ) (C : Submodule F (Fin n → F)) : Prop :=
+  ∃ d : ℕ, d = n + 1 - k ∧
+    (∀ c ∈ C, c = 0 ∨ d ≤ hammWeight c) ∧
+    ∃ c ∈ C, c ≠ 0 ∧ hammWeight c = d
 
-def Orth {F : Type} [Field F] {n : ℕ} (C : Set (Fin n → F)) : Set (Fin n → F) :=
-  {w | ∀ c ∈ C, ∑ i, w i * c i = 0}
+def codeSelfDual (F : Type*) [Field F] {n : ℕ} (C : Submodule F (Fin n → F)) : Prop :=
+  ∀ c : Fin n → F, (c ∈ C ↔ ∀ x ∈ C, (∑ i : Fin n, c i * x i) = 0)
 
-def SelfDual {F : Type} [Field F] {n : ℕ} (C : Set (Fin n → F)) : Prop :=
-  C = Orth C
-
-def IsMDS {F : Type} [Field F] {n k : ℕ} (C : Set (Fin n → F)) : Prop :=
-  ∀ c ∈ C, c ≠ 0 → n + 1 - k ≤ Nat.card {i // c i ≠ 0}
+noncomputable def tgrsCode (F : Type*) [Field F] (n k t h : ℕ) (α v : Fin n → F) (η : F) :
+    Submodule F (Fin n → F) :=
+  Submodule.span F
+    { w | ∃ a : ℕ → F,
+        w = fun j => v j * ((∑ i ∈ Finset.range k, a i * (α j) ^ i) +
+          η * a h * (α j) ^ (k - 1 + t)) }
 
 def claim_1 : Prop :=
-  ∀ (s m t : ℕ) (F : Type) [Field F] [Fintype F],
-    0 < s → 0 < m → 0 < t → s ∣ m → t ≤ 2 ^ (s - 1) - 2 →
-    Nat.card F = 2 ^ m →
-    ∀ (S : Subfield F), Nat.card S = 2 ^ s →
-    ∀ (α : Fin (2 ^ s) → F), Function.Injective α →
-      (∀ x : F, x ∈ S ↔ ∃ i, α i = x) →
-      ∀ (η : F), η ≠ 0 → η ∉ S →
-      ∀ (v : Fin (2 ^ s) → F),
-        (∀ i, v i = ∑ j ∈ Finset.univ.erase i, ((α i - α j) ^ (2 ^ (m - 1)))⁻¹) →
-        SelfDual (TGRS (k := 2 ^ (s - 1)) α v t (2 ^ (s - 1) - t) η) ∧
-        IsMDS (n := 2 ^ s) (k := 2 ^ (s - 1)) (TGRS (k := 2 ^ (s - 1)) α v t (2 ^ (s - 1) - t) η)
+  ∀ (F : Type*) [Field F]
+    (t s m : ℕ)
+    (ht : 0 < t) (hs : 0 < s) (hm : 0 < m)
+    (hdiv : s ∣ m)
+    (hbound : t ≤ 2 ^ (s - 1) - 2)
+    (hcard : Nat.card F = 2 ^ m)
+    (S : Subfield F)
+    (hScard : Nat.card S = 2 ^ s)
+    (η : F)
+    (hη : η ≠ 0)
+    (hηnot : η ∉ S)
+    (α : Fin (2 ^ s) → F)
+    (hαsub : ∀ i, α i ∈ S)
+    (hαenum : ∀ x : F, x ∈ S → ∃ i, α i = x)
+    (hαdistinct : ∀ i j : Fin (2 ^ s), i ≠ j → α i ≠ α j)
+    (v : Fin (2 ^ s) → F)
+    (hvdef : ∀ i : Fin (2 ^ s),
+      v i = ∑ j ∈ Finset.univ.erase i, ((α i - α j)⁻¹) ^ (2 ^ (m - 1))),
+    codeSelfDual F (tgrsCode F (2 ^ s) (2 ^ (s - 1)) t (2 ^ (s - 1) - t) α v η) ∧
+      codeMDS F (2 ^ s) (2 ^ (s - 1))
+        (tgrsCode F (2 ^ s) (2 ^ (s - 1)) t (2 ^ (s - 1) - t) α v η)
 
 end Audit.A3782s8

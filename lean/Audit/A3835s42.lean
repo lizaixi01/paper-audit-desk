@@ -5,15 +5,17 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3835s42
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (k l : ℕ) (V : Finset ℕ)
-  (Γ : ℕ → Finset ℕ) (d : ℕ → ℕ) (e : Finset ℕ → Finset ℕ → ℕ),
-  n ≥ 1 →
-  (∀ u ∈ V, u ∈ V →
-    let A := Γ u
-    let B := V \ (Γ u ∪ {u})
-    (A.sum (fun v => d v - k - 1)) = (V.card - d u - 1) * l) →
-  (∀ u v : ℕ, u ∈ V → v ∈ V → u ≠ v →
-    ((u ∈ Γ v) → (Γ u ∩ Γ v).card = k) ∧
-    ((u ∉ Γ v) → (Γ u ∩ Γ v).card = l))
+  ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ)
+    (μ : ℝ) (x : Fin n → ℝ) (k l : ℕ),
+    0 < n →
+    A.IsSymm →
+    A.mulVec x = μ • x →
+    (∀ i, 0 < x i) →
+    let C : Matrix (Fin n) (Fin n) ℝ :=
+      A ^ 2 - (↑(k + 1 - l) : ℝ) • A - (↑((n - 1) * l) : ℝ) • 1
+    let lam : ℝ := μ ^ 2 - (↑(k + 1 - l) : ℝ) * μ - ↑((n - 1) * l)
+    (∀ i, (C.mulVec (fun _ => 1)) i ≤ 0) →
+    dotProduct x (C.mulVec (fun _ => 1)) ≤ 0 →
+    C.mulVec x = lam • x ∧ lam ≤ 0
 
 end Audit.A3835s42

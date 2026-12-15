@@ -4,27 +4,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s20
 
-def has_two_high_degree {n : ℕ} (deg : Fin n → ℕ) (d : ℕ) : Prop :=
-  ∃ (S : Finset (Fin n)), S.card = 2 ∧
-    (∀ v ∈ S, deg v = d) ∧
-    (∀ v ∉ S, deg v = d - 1)
+noncomputable def adjacencySpectralRadius {V : Type*} [Fintype V]
+    (A : Matrix V V ℝ) : ℝ :=
+  sSup {x : ℝ | ∃ v : V → ℝ, v ≠ 0 ∧
+    x = (dotProduct v (A.mulVec v)) / (dotProduct v v)}
+
+noncomputable def graphSpectralRadius {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  adjacencySpectralRadius (G.adjMatrix ℝ)
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (hn : n ≥ 4) (deg : Fin n → ℕ) (m : ℕ) (μ : ℝ) (k : ℕ),
-  has_two_high_degree deg (n - 1) →
-  (∑ v : Fin n, (deg v : ℕ)) = 2 * m →
-  Even n →
-  n = 2 * k →
-  μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9)) / 2 →
-  2 * m = n ^ 2 - 2 * n + 2 →
-  (μ - 2 * (m : ℝ) / (n : ℝ)) =
-    (Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9) - ((n : ℝ) - 1 + 4 / (n : ℝ))) / 2 ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) =
-    (4 * (n : ℝ) - 8) / ((n : ℝ) ^ 2 * (Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9) + ((n : ℝ) - 1 + 4 / (n : ℝ)))) ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) >
-    (4 * (n : ℝ) - 8) / ((n : ℝ) ^ 2 * ((n : ℝ) + 1 + ((n : ℝ) - 1 + 4 / (n : ℝ)))) ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) = (2 * (n : ℝ) - 4) / ((n : ℝ) * ((n : ℝ) ^ 2 + 2)) ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) ≥ 1 / ((n : ℝ) ^ 2 + 2) ∧
-  1 / ((n : ℝ) ^ 2 + 2) = 1 / (2 * (m : ℝ) + 2 * (n : ℝ))
+  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+    let n : ℕ := Fintype.card V
+    let m : ℕ := G.edgeFinset.card
+    4 ≤ n →
+    (Finset.univ.filter (fun v => G.degree v = n - 2)).card = n - 2 →
+    (Finset.univ.filter (fun v => G.degree v = n - 1)).card = 2 →
+    graphSpectralRadius G - 2 * (m : ℝ) / (n : ℝ) >
+      1 / (2 * (m : ℝ) + 2 * (n : ℝ))
 
 end Audit.A3835s20

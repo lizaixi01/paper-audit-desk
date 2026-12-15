@@ -4,23 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3461s6
 
-def IsDomSet {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ v, v ∉ S → ∃ u, u ∈ S ∧ G.Adj u v
+def IsDominatingSet {V : Type*} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v : V, v ∉ S → ∃ w ∈ S, G.Adj v w
 
-def IsTotalDomSet {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ v, ∃ u, u ∈ S ∧ G.Adj u v
+def IsTotalDominatingSet {V : Type*} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v : V, ∃ w ∈ S, G.Adj v w
 
-def IsBip {V : Type} (G : SimpleGraph V) : Prop :=
-  ∃ c : V → Bool, ∀ ⦃u v : V⦄, G.Adj u v → c u ≠ c v
+noncomputable def dominationNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
+  sInf {n : ℕ | ∃ S : Finset V, S.card = n ∧ IsDominatingSet G S}
 
-noncomputable def gammaN {V : Type} (G : SimpleGraph V) : ℕ :=
-  sInf {k | ∃ S : Finset V, IsDomSet G S ∧ S.card = k}
-
-noncomputable def gammaTN {V : Type} (G : SimpleGraph V) : ℕ :=
-  sInf {k | ∃ S : Finset V, IsTotalDomSet G S ∧ S.card = k}
+noncomputable def totalDominationNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
+  sInf {n : ℕ | ∃ S : Finset V, S.card = n ∧ IsTotalDominatingSet G S}
 
 def claim_1 : Prop :=
-  ∀ (V : Type) (G : SimpleGraph V),
-    IsBip G → gammaTN (G.boxProd (⊤ : SimpleGraph (Fin 2))) = 2 * gammaN G
+  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    G.IsBipartite →
+      totalDominationNumber (G.boxProd (⊤ : SimpleGraph (Fin 2))) = 2 * dominationNumber G
 
 end Audit.A3461s6

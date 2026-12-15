@@ -1,19 +1,16 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3308s18
 
-noncomputable def claim_1 : Prop :=
-  ∀ (m n : ℕ) (alpha : Fin m → ℝ) (beta : Fin n → ℝ)
-    (lambda : Fin m → Fin n → ℝ)
-    (alpha_pos : ∀ i, 0 < alpha i)
-    (beta_pos : ∀ j, 0 < beta j)
-    (lambda_pos : ∀ i j, 0 < lambda i j)
-    (alpha_eq : ∀ i, alpha i = ∑ j, lambda i j)
-    (beta_eq : ∀ j, beta j = ∑ i, lambda i j),
-    (∏ i, Real.rpow (alpha i) (alpha i)) *
-      (∏ j, Real.rpow (beta j) (beta j)) /
-      (∏ i, ∏ j, Real.rpow (lambda i j) (lambda i j)) ^ 2 > 1
+def claim_1 : Prop :=
+  ∀ (m n : ℕ) (_hm : 0 < m) (_hn : 0 < n) (lam : ℕ → ℕ → ℝ),
+    (∀ i ∈ Finset.Icc 1 m, ∀ j ∈ Finset.Icc 1 n, 0 < lam i j) →
+    ∀ l : ℕ,
+      ((∏ i ∈ Finset.Icc 1 m, (∏ j ∈ Finset.Icc 1 n, (∑ k ∈ Finset.Icc 1 n, lam i k) ^ (lam i j)) / (∏ j ∈ Finset.Icc 1 n, (lam i j) ^ (lam i j))) *
+        (∏ j ∈ Finset.Icc 1 n, (∏ i ∈ Finset.Icc 1 m, (∑ k ∈ Finset.Icc 1 m, lam k j) ^ (lam j l)) / (∏ i ∈ Finset.Icc 1 m, (lam i j) ^ (lam i j)))) =
+      ((∏ i ∈ Finset.Icc 1 m, ∏ j ∈ Finset.Icc 1 n, ((∑ k ∈ Finset.Icc 1 n, lam i k) / (lam i j)) ^ (lam i j)) *
+        (∏ j ∈ Finset.Icc 1 n, ∏ i ∈ Finset.Icc 1 m, ((∑ k ∈ Finset.Icc 1 m, lam k j) / (lam i j)) ^ (lam j l)))
 
 end Audit.A3308s18

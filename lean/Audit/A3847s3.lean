@@ -4,23 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3847s3
 
-open MeasureTheory
-noncomputable def hMape3 {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) : Set (((Fin d → ℝ) × ℝ) → ℝ) :=
-  {h | ∃ g ∈ G, ∀ z, h z = |g z.1 - z.2| / |z.2|}
-noncomputable def hMae3 {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) : Set (((Fin d → ℝ) × ℝ) → ℝ) :=
-  {h | ∃ g ∈ G, ∀ z, h z = |g z.1 - z.2|}
-noncomputable def supNormYL3 {d : ℕ} (YL : ℝ) : (((Fin d → ℝ) × ℝ) → ℝ) → (((Fin d → ℝ) × ℝ) → ℝ) → ℝ :=
-  fun f₁ f₂ => ⨆ x, ⨆ y : {y : ℝ // YL ≤ |y|}, |f₁ (x, y.1) - f₂ (x, y.1)|
-noncomputable def supNorm3 {d : ℕ} : (((Fin d → ℝ) × ℝ) → ℝ) → (((Fin d → ℝ) × ℝ) → ℝ) → ℝ :=
-  fun f₁ f₂ => ⨆ x, ⨆ y, |f₁ (x, y) - f₂ (x, y)|
-noncomputable def coverNumber3 {α : Type} (F : Set (α → ℝ)) (κ : (α → ℝ) → (α → ℝ) → ℝ) (ε : ℝ) : ℕ∞ :=
-  sInf {n : ℕ∞ | ∃ p : ℕ, (p : ℕ∞) = n ∧ ∃ fs : Fin p → (α → ℝ), (∀ i, fs i ∈ F) ∧ ∀ f ∈ F, ∃ i, κ f (fs i) < ε}
-noncomputable def claim_1 : Prop :=
-  ∀ (d : ℕ) (G : Set ((Fin d → ℝ) → ℝ)),
+noncomputable def lMAPE (p y : ℝ) : ℝ := |p - y| / |y|
+
+noncomputable def lMAE (p y : ℝ) : ℝ := |p - y|
+
+def modelClass (d : ℕ) (G : Set ((Fin d → ℝ) → ℝ)) (l : ℝ → ℝ → ℝ) :
+    Set (((Fin d → ℝ) × ℝ) → ℝ) :=
+  {h | ∃ g ∈ G, h = fun z => l (g z.1) z.2}
+
+noncomputable def dissSup {α : Type*} (f g : α → ℝ) : ℝ :=
+  sSup (Set.range fun z => |f z - g z|)
+
+noncomputable def dissSupRes {α : Type*} (P : α → Prop) (f g : α → ℝ) : ℝ :=
+  sSup {v : ℝ | ∃ z, P z ∧ v = |f z - g z|}
+
+noncomputable def coveringNum {α : Type*} (F : Set α) (κ : α → α → ℝ) (ε : ℝ) : ℕ∞ :=
+  sInf {p : ℕ∞ | ∃ s : Finset α, (s : Set α) ⊆ F ∧ (s.card : ℕ∞) = p ∧
+    ∀ f ∈ F, ∃ g ∈ s, κ f g < ε}
+
+def claim_1 : Prop :=
+  ∀ (d : ℕ) (G : Set ((Fin d → ℝ) → ℝ)) (Y_L ε : ℝ),
     (∀ g ∈ G, Measurable g) →
-    (∃ B : ℝ, ∀ g ∈ G, ∀ x, |g x| ≤ B) →
-    ∀ YL : ℝ, 0 < YL →
-    ∀ ε : ℝ, 0 < ε →
-      coverNumber3 (hMape3 G) (supNormYL3 YL) ε ≤ coverNumber3 (hMae3 G) supNorm3 (ε * YL)
+    (∃ M : ℝ, ∀ g ∈ G, ∀ x, |g x| ≤ M) →
+    0 < Y_L →
+    0 < ε →
+    coveringNum (modelClass d G lMAPE)
+      (dissSupRes (fun z : (Fin d → ℝ) × ℝ => Y_L ≤ |z.2|)) ε ≤
+    coveringNum (modelClass d G lMAE) dissSup (ε * Y_L)
 
 end Audit.A3847s3

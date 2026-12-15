@@ -4,18 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s13
 
-noncomputable def Kdd (d : ℕ) : SimpleGraph (Fin d ⊕ Fin d) :=
-  SimpleGraph.fromRel (fun a b => ∃ i j, a = Sum.inl i ∧ b = Sum.inr j)
+open Classical in
+noncomputable def indepSetCount {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) : ℕ :=
+  (Finset.univ.powerset.filter
+    (fun s : Finset V => ∀ a ∈ s, ∀ b ∈ s, ¬ G.Adj a b)).card
 
-noncomputable def indCount {V : Type*} (G : SimpleGraph V) : ℕ :=
-  Nat.card {s : Finset V // ∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b}
+noncomputable def completeBipartiteKdd (d : ℕ) : SimpleGraph (Bool × Fin d) :=
+  SimpleGraph.fromRel (fun x y => x.1 ≠ y.1)
 
+open Classical in
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (N d : ℕ),
-    Fintype.card V = N →
-    (∀ v : V, Nat.card (G.neighborSet v) = d) →
-    (indCount G : ℝ) ≤ (indCount (Kdd d) : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ))) ∧
-    (indCount (Kdd d) : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ))) =
+  ∀ (N d : ℕ) (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    Fintype.card V = N → 0 < d → G.IsRegularOfDegree d →
+    (indepSetCount G : ℝ) ≤
+      (indepSetCount (completeBipartiteKdd d) : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ))) ∧
+    (indepSetCount (completeBipartiteKdd d) : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ))) =
       ((2 : ℝ) ^ (d + 1) - 1) ^ ((N : ℝ) / (2 * (d : ℝ)))
 
 end Audit.A3613s13

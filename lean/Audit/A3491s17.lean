@@ -4,37 +4,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s17
 
-noncomputable def indR {G : Type} [DecidableEq G] (B : Finset G) : G → ℝ :=
-  fun x => if x ∈ B then 1 else 0
+noncomputable def tripleCount {G : Type} [AddCommGroup G] (A₁ A₂ A₃ : Set G) : ℕ :=
+  {t : G × G × G | t.1 ∈ A₁ ∧ t.2.1 ∈ A₂ ∧ t.2.2 ∈ A₃ ∧ t.1 + t.2.1 = t.2.2}.ncard
 
-noncomputable def Lfun (δ : ℝ) : ℝ :=
-  2 + (⌈Real.log (1 / δ)⌉₊ : ℝ)
+def translateSet {G : Type} [AddCommGroup G] (A : Set G) (x : G) : Set G :=
+  {y : G | y + x ∈ A}
 
-def isBohr {G : Type} [AddCommGroup G] [Fintype G] (S : Finset G) : Prop :=
-  ∃ Γ : Finset (AddChar G ℂ), S = Finset.univ.filter (fun x => ∀ γ ∈ Γ, γ x = 1)
+noncomputable def levelAlpha (a : ℝ) : ℝ :=
+  2 + ⌈Real.log (1 / a)⌉
 
-noncomputable def innerConvR {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]
-    (A₁ A₂ A₃ : Finset G) : ℝ :=
-  ∑ x, (∑ y, indR A₁ y * indR A₂ (x - y)) * indR A₃ x
-
-def claim_1 : Prop :=
-  ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G] (q n : ℕ)
-    (rk : Finset G → ℕ),
-    (∃ p k : ℕ, Nat.Prime p ∧ q = p ^ k ∧ Odd q) →
-    Fintype.card G = q ^ n →
-    (∀ S : Finset G, isBohr S → (S.card : ℝ) * (q : ℝ) ^ (rk S) = (Fintype.card G : ℝ)) →
-    ∀ (B A₁ A₂ A₃ : Finset G) (α₁ α₂ α₃ α : ℝ),
-      isBohr B →
-      A₁ ⊆ B → A₂ ⊆ B → A₃ ⊆ B →
-      α₁ = (A₁.card : ℝ) / (B.card : ℝ) →
-      α₂ = (A₂.card : ℝ) / (B.card : ℝ) →
-      α₃ = (A₃.card : ℝ) / (B.card : ℝ) →
-      α = min α₁ (min α₂ α₃) →
-      (∃ C : ℝ, 0 < C ∧ C * (α₁ * α₂ * α₃ * (B.card : ℝ) ^ 2) ≤ innerConvR A₁ A₂ A₃) ∨
-      (∃ B' : Finset G, isBohr B' ∧ B' ⊆ B ∧
-        (∃ C : ℝ, 0 ≤ C ∧ (rk B' : ℝ) ≤ (rk B : ℝ) + C * (Lfun α * α⁻¹)) ∧
-        ∃ x : G, ∃ c : ℝ, 0 < c ∧
-          (((A₂.image (fun y => y - x)) ∩ B').card ≥ (1 + c) * α₂ * (B'.card : ℝ) ∨
-           ((A₃.image (fun y => y - x)) ∩ B').card ≥ (1 + c) * α₃ * (B'.card : ℝ)))
+noncomputable def claim_1 : Prop :=
+  ∀ (G : Type) [AddCommGroup G] [Fintype G]
+    (Bohr : Set G → Prop) (rk : Set G → ℕ)
+    (B : Set G) (hBohr : Bohr B)
+    (A₁ A₂ A₃ : Set G)
+    (hA₁ : A₁ ⊆ B) (hA₂ : A₂ ⊆ B) (hA₃ : A₃ ⊆ B)
+    (hB : B.Nonempty) (hA₁ne : A₁.Nonempty) (hA₂ne : A₂.Nonempty) (hA₃ne : A₃.Nonempty),
+    let alpha₁ : ℝ := (A₁.ncard : ℝ) / (B.ncard : ℝ)
+    let alpha₂ : ℝ := (A₂.ncard : ℝ) / (B.ncard : ℝ)
+    let alpha₃ : ℝ := (A₃.ncard : ℝ) / (B.ncard : ℝ)
+    let alpha : ℝ := min alpha₁ (min alpha₂ alpha₃)
+    (∃ K : ℝ, 0 < K ∧
+      (tripleCount A₁ A₂ A₃ : ℝ) ≥ K * alpha₁ * alpha₂ * alpha₃ * (B.ncard : ℝ) ^ 2) ∨
+    (∃ (B' : Set G) (C epsilon : ℝ),
+      Bohr B' ∧ B' ⊆ B ∧ 0 ≤ C ∧ 0 < epsilon ∧
+      (rk B' : ℝ) ≤ (rk B : ℝ) + C * levelAlpha alpha / alpha ∧
+      ∃ x : G,
+        (((translateSet A₂ x ∩ B').ncard : ℝ) ≥ (1 + epsilon) * alpha₂ * (B'.ncard : ℝ)) ∨
+        (((translateSet A₃ x ∩ B').ncard : ℝ) ≥ (1 + epsilon) * alpha₃ * (B'.ncard : ℝ)))
 
 end Audit.A3491s17

@@ -5,15 +5,16 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3835s41
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (k l : ℕ) (V : Finset ℕ)
-  (Γ : ℕ → Finset ℕ) (d : ℕ → ℕ) (e : Finset ℕ → Finset ℕ → ℕ),
-  n ≥ 1 →
-  (∀ u ∈ V, u ∈ V →
-    let A := Γ u
-    let B := V \ (Γ u ∪ {u})
-    (A.sum (fun v => d v - k - 1)) = (V.card - d u - 1) * l) →
-  (∀ u v : ℕ, u ∈ V → v ∈ V → u ≠ v →
-    ((u ∈ Γ v) → (Γ u ∩ Γ v).card = k) ∧
-    ((u ∉ Γ v) → (Γ u ∩ Γ v).card = l))
+  ∀ (n : ℕ) (k l : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+      (μ : ℝ) (x : Fin n → ℝ),
+    k ≤ l →
+    x ≠ 0 →
+    (G.adjMatrix ℝ).mulVec x = μ • x →
+    let A : Matrix (Fin n) (Fin n) ℝ := G.adjMatrix ℝ
+    let C : Matrix (Fin n) (Fin n) ℝ :=
+      A ^ 2 - ((k : ℝ) + 1 - (l : ℝ)) • A -
+        (((n : ℝ) - 1) * (l : ℝ)) • (1 : Matrix (Fin n) (Fin n) ℝ)
+    C.mulVec x =
+      (μ ^ 2 - ((k : ℝ) + 1 - (l : ℝ)) * μ - ((n : ℝ) - 1) * (l : ℝ)) • x
 
 end Audit.A3835s41

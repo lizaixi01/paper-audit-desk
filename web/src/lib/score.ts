@@ -40,7 +40,7 @@ export interface ScoreRule {
 }
 
 export const SCORE_RULES: readonly ScoreRule[] = [
-  { label: '审完一篇论文（大家合起来覆盖全部结论，三分之二以上证明或证伪；按覆盖条数分）', points: '20 × 倍数', unit: '篇' },
+  { label: '审完一篇论文（大家合起来覆盖全部主结论，写成命题的三分之二以上证明或证伪；按证完的条数占全部主结论的比例，分给写出这些命题的人；跳过的不给分，同一条只归最先证完的那一份）', points: '20 × 倍数', unit: '篇' },
   { label: '证出论文的主定理', points: '+30 × 倍数', unit: '篇' },
   { label: '找到论文的问题（Lean 确认，自动关卡定性为实质性；从基础分补到这一档）', points: '+30 × 倍数', unit: '篇' },
   { label: '找到问题的基础分（Lean 确认后先记；定性为笔误或轻微问题就停在这一档；定性只升不降，Lean 确认被撤销时撤回）', points: '+5 × 倍数', unit: '篇' },

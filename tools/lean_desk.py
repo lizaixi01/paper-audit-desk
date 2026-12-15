@@ -152,6 +152,9 @@ def lean_text(body, user, fetch=None):
         if g.group(1).lower() != (user or '').lower():
             raise ValueError('Gist 要放在你自己的账号下')
         meta = json.loads(fetch(f'https://api.github.com/gists/{g.group(2)}'))
+        owner = ((meta.get('owner') or {}).get('login') or '').lower()
+        if owner and owner != (user or '').lower():   # 路径里写自己的名字不算：Gist 得真是本人的
+            raise ValueError('Gist 要放在你自己的账号下')
         files = [f for f in meta.get('files', {}).values() if f.get('filename', '').endswith('.lean')]
         if files:
             f = files[0]
@@ -182,6 +185,9 @@ def form_meta(body, user, pid=None):
     for c in claims:
         if not c.get('label') or not c.get('original'):
             raise ValueError(f'{c.get("name")} 缺少 label（论文里的编号）或 original（原文）')
+    too_long = lean_check.meta_size_problems(d)   # 和 desk.py lean-check 用同一份上限
+    if too_long:
+        raise ValueError('；'.join(too_long[:10]))
     if pid:
         d['version'] = ci.paper_version(pid, user, d.get('version'))
         if ci.is_doi(pid):
@@ -199,9 +205,19 @@ def submission_src(kind, it):
     return lean_text(it['body'], it['user'])
 
 
+def submission_meta_text(kind, it):
+    """formalise 的 meta.json 原文（内联、附件或 Gist）；别的类型空串。"""
+    return ci.submission_text(it['body'], it['user']) if kind == 'formalise' else ''
+
+
 def digest(body, src):
     """检查时和记录时各算一次：issue 正文或 Gist 在两步之间被改过，就不记录。"""
     return hashlib.sha256((body + '\0' + src).encode('utf-8')).hexdigest()
+
+
+def meta_digest(meta):
+    """meta.json 原文的哈希，单独记一个字段。换行先统一：Gist 走 API 保留 CRLF，限流时走 git 读会变成 LF。"""
+    return hashlib.sha256(meta.replace('\r\n', '\n').encode('utf-8')).hexdigest()
 
 
 def goal_of(kind, groups):
@@ -303,9 +319,10 @@ def check(out):
     it = ci.issue()
     kind, groups = parse_title(it['title'])
     res = dict(kind=kind, ok=False, fault=False, errors=[])
-    src = None
+    src, meta_raw = None, ''
     try:
         src = submission_src(kind, it)
+        meta_raw = submission_meta_text(kind, it)
         s = state()
         problem = precheck(kind, groups, it['user'], s, src=src)
         if problem:
@@ -334,6 +351,7 @@ def check(out):
     res.pop('source', None)  # 正文由记录 job 自己从 issue 重新取，不信任这里的产物
     if src is not None:
         res['sha256'] = digest(it['body'], src)
+        res['meta_sha256'] = meta_digest(meta_raw)
     (out / 'verdict.json').write_text(json.dumps(res, ensure_ascii=False), encoding='utf-8')
 
 
@@ -353,12 +371,19 @@ def record(out):
             reply(f'没有通过 Lean 检查：\n\n{why}\n\n改好后重新开一个 issue。', 'rejected' if v.get('rejected') else 'fail',
                   errors=v.get('errors') or [])
         return
-    src = submission_src(kind, it)
+    try:
+        src = submission_src(kind, it)
+        meta_raw = submission_meta_text(kind, it)
+    except ValueError as e:   # 检查时还能读出来，之后被改坏了
+        reply(f'Lean 检查通过，但提交在检查之后读不出来了（可能被改过）：{e}', 'rejected', errors=[str(e)[:500]])
+        return
     problem = precheck(kind, groups, it['user'], s, src=src)
     if problem:
         reply(f'Lean 检查通过，但没有记录：{problem}', 'rejected', errors=[problem])
         return
-    if digest(it['body'], src) != v.get('sha256'):
+    # record 在最新 main 上跑，check 用触发时的代码：旧代码写的 verdict 没有 meta_sha256，只比正文和 Lean，免得上线时误拒排队中的提交
+    if (digest(it['body'], src) != v.get('sha256')
+            or ('meta_sha256' in v and v['meta_sha256'] != meta_digest(meta_raw))):
         reply('issue 正文或 Gist 在检查之后被改过，没有记录。请重新开一个 issue。', 'rejected', errors=['正文在检查之后被改过'])
         return
     imports, body = lean_check.split_imports(src)
@@ -842,7 +867,7 @@ def record_second(it, cid, imports, body, agent, s):
     b = f'{sid}.claim_1'
     s['claims'][b] = dict(id=b, form=sid, paper=c['paper'], user=it['user'], label=c['label'], original='', plain='',
                           status='second', reviews=[], equiv=[], reports=[], result=None)
-    for k in ('ai_equiv', 'ai_differ'):
+    for k in ('ai_equiv', 'ai_differ', 'second_hint'):
         c.pop(k, None)
     duties = ci.load(DUTIES, {})
     if duties.pop(cid, None) is not None:
@@ -1021,7 +1046,7 @@ def revoke_equiv(s, module, why):
             continue
         c['equiv'] = [e for e in c['equiv'] if equiv_module(e) != module]
         c.setdefault('vacuous_equiv', []).extend(dict(e, why=str(why)[:300], revoked_at=now) for e in gone)
-        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone', 'second_redos', 'equiv_rescued'):   # 以前的重写、补证是在空洞等价规则下发生的，作废后重新算
+        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone', 'second_redos', 'equiv_rescued', 'second_hint'):   # 以前的重写、补证是在空洞等价规则下发生的，作废后重新算
             c.pop(k, None)
         f = s['forms'].get(c['form']) or {}
         if f.get('user') == AI_USER:
@@ -1120,7 +1145,7 @@ def redo_second(s, c, write):
             path.unlink()
     s['forms'].pop(sid, None)
     s['claims'].pop(f'{sid}.claim_1', None)
-    for k in ('ai_equiv', 'ai_differ', 'differ'):
+    for k in ('ai_equiv', 'ai_differ', 'differ', 'second_hint'):   # second_hint 说的是更早那一版，apply_differ 会写上这一版的
         c.pop(k, None)
     c['ai_second'] = dict(tries=0, escalate=True)
     c['second_redos'] = second_redos(c) + 1
@@ -1236,6 +1261,8 @@ def apply_differ(s, c, v, n, write):
     if outcome == 'unclear':
         # 第二版读错了、意见不一、说其实等价：先补证或重写（最多 SECOND_REDOS 次），都用完了才停住等人看
         step = unclear_next(s, c, vs, write)
+        if step == 'redo' and v.get('second_hint'):   # 重写时告诉模型上一份哪里和原文不符（只对照原文得出，不含原版的 Lean）
+            c['second_hint'] = str(v['second_hint'])[:4000]
         if step:
             notes.append(progress(issue, c['id'], unclear_text(s, c, step, why, gist)))
             return notes
@@ -1361,7 +1388,7 @@ def apply_ai(s, v, write=False):
             cover = ('' if not core_n else
                      f'\n\n覆盖率：论文 {core_n} 条主结论（定理/引理/命题/推论），覆盖 {frac:.0%}' +
                      (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。合格的命题已照常冻结；'
-                      f'覆盖全部主结论且证完至少 2/3 可拿全篇审计分，未覆盖结论已向所有人开放接力。'
+                      f'覆盖全部主结论、且写成命题的证完至少 2/3 才给审计分（按证完的条数给，跳过的不给），未覆盖结论已向所有人开放接力。'
                       if missing else '，全部覆盖。'))
             frozen_ids = [cid for cid, st in result.items() if st == 'frozen']
             next_cmd = f'python3 desk.py solve {f["id"]} proofs.lean --wait --json' if frozen_ids else 'python3 desk.py mine --json'
@@ -1399,7 +1426,7 @@ def apply_ai(s, v, write=False):
         if missing:   # 全覆盖的不打扰；缺的才通知
             notes.append((f['issue'], f'审计台 AI 补清点了 `{f["id"]}` 的覆盖率（早期形式化审核时没有清点，'
                           f'统一积分要覆盖全部主结论才算审完一篇）：论文 {core_n} 条主结论，覆盖 {frac:.0%}。'
-                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n审完一篇 = 20 × 知名度倍数，要覆盖全部主结论。'
+                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n审完一篇最多 20 × 知名度倍数，要覆盖全部主结论，按证完的条数给（跳过的不给）。'
                           f'你可以补交一份包含这些结论的形式化，未覆盖结论也已向所有人开放接力。' +
                           result_tag('ai-cover', 'ok', id=f['id'], coverage=round(frac, 3), missing=missing,
                                      next='python3 desk.py mine --json', message='补全后重新 formalise（或在 skipped 写明原因）')))
@@ -2379,10 +2406,22 @@ def overview(s, old, found_list=None, queue=None):
     return dict(updated=stamp, **new)
 
 
+def done_at(c, s):
+    """这条证完、开始计分的时间。要等第二版等价的证明从等价证出那天算，不按交证明那天：
+    免得先交、后生效的证明把别人已经拿到的分抢回去。2026-12 早期的等价记录没有时间，只能按交证明那天。"""
+    at = (c.get('result') or {}).get('at') or ''
+    if c['status'] == 'proved' and needs_second(c, s):
+        ts = [e.get('at') or '' for e in c.get('equiv') or [] if ci.equivalent(dict(c, equiv=[e]), s['claims'])]
+        at = max(at, min(ts, default=''))
+    return at
+
+
 def audited_papers(s):
-    """审完的论文：所有人（审计台 AI 除外）的形式化合起来覆盖了论文全部结论（审计台 AI 清点，写不出的在 skipped 写明原因也算），
-    这些形式化里没证完的（含待审、被判 problem 的）不超过三分之一，其余都已证明（过了第二版等价）或证伪。
-    返回 {论文: {'shares': {用户: (份额, 他覆盖最多的那份形式化)}}}；份额按各人覆盖的结论条数，合计为 1。"""
+    """审完的论文：所有人（审计台 AI 除外）的形式化合起来覆盖了论文全部主结论（审计台 AI 清点，写不出的在 skipped 写明原因也算覆盖），
+    这些形式化里没证完的命题（含待审、被判 problem 的）不超过三分之一，其余都已证明（过了第二版等价）或证伪。
+    返回 {论文: {'shares': {用户: (份额, 他证完最多的那份形式化)}}}。份额 = 归他的证完条数 ÷ 论文主结论总条数：
+    只写进 skipped 的谁都不算，所以合计可以小于 1；同一条有几份形式化都证完的，只归最先证完的那份的作者，后来重复交的不分。
+    别人接力证明的也归形式化的作者（接力的人拿主定理、找到问题的 80%，见 credits）。"""
     by_paper = {}
     alive = {}
     for c in s['claims'].values():
@@ -2393,29 +2432,42 @@ def audited_papers(s):
             continue
         if f['id'] in alive or f.get('all_skipped'):
             by_paper.setdefault(f['paper'], []).append(f)
+    done = lambda c: c['status'] == 'refuted' or proof_counts(c, s)
     out = {}
     for paper, forms in by_paper.items():
         ref = max((ci.core_results(f['coverage']['results']) for f in forms), key=len)   # 清点出四类主结论最多的那次为准
         if not ref:
             continue
-        def covers(f):
-            frac, missing = ci.coverage(f)
-            got = [r for r in ci.core_results(f['coverage']['results']) if not any(ci.same(r, x) for x in missing)]
-            return {r for r in ref if any(ci.same(r, x) for x in got)}
-        cov = {f['id']: covers(f) for f in forms}
-        if set().union(*cov.values()) != set(ref):
-            continue
-        mine = [c for f in forms for c in alive.get(f['id'], [])]
-        done = [c for c in mine if c['status'] == 'refuted' or proof_counts(c, s)]
-        if not done or 3 * (len(mine) - len(done)) > len(mine):
-            continue
-        per_user = {}   # 用户 → (他覆盖的结论集合, 覆盖最多的那份形式化)
+        ref = list(dict.fromkeys(ref))
+        covered, first = set(), {}   # first：结论 → (证完时间, issue, 形式化)，取最早的
         for f in forms:
-            u = f['user']
-            got, best = per_user.get(u.lower(), (set(), f))
-            per_user[u.lower()] = (got | cov[f['id']], f if len(cov[f['id']]) >= len(cov[best['id']]) else best)
-        total = sum(len(g) for g, _ in per_user.values())
-        out[paper] = dict(shares={best['user']: (len(g) / total, best) for g, best in per_user.values() if g})
+            _, missing = ci.coverage(f)
+            got = [r for r in ci.core_results(f['coverage']['results']) if not any(ci.same(r, x) for x in missing)]
+            skips = [k.get('label') for k in f.get('skipped') or [] if isinstance(k, dict)]
+            for r in ref:
+                if not any(ci.same(r, x) for x in got):
+                    continue
+                covered.add(r)
+                mine = alive.get(f['id'], [])
+                cs = [c for c in mine if done(c) and ci.states_result(r, c.get('label'))]
+                # 整条或其中一部分写在 skipped 里、或分成几小条写还有没证完的：算覆盖，不算证完
+                rest = skips + [c.get('label') for c in mine if not done(c)]
+                if cs and not any(ci.leaves_open(r, x) for x in rest):
+                    at = max(done_at(c, s) for c in cs)
+                    key = (at, f.get('issue') or 0, f['id'])
+                    first[r] = min(first.get(r, key), key)
+        claims = [c for f in forms for c in alive.get(f['id'], [])]
+        if covered != set(ref) or not first or 3 * sum(not done(c) for c in claims) > len(claims):
+            continue
+        per_user = {}   # 用户 → {形式化: 归他的证完条数}
+        for _, _, fid in first.values():
+            n = per_user.setdefault(s['forms'][fid]['user'].lower(), {})
+            n[fid] = n.get(fid, 0) + 1
+        shares = {}
+        for n in per_user.values():
+            best = s['forms'][max(n, key=n.get)]
+            shares[best['user']] = (sum(n.values()) / len(ref), best)
+        out[paper] = dict(shares=shares)
     return out
 
 
@@ -2441,7 +2493,7 @@ def credits(s, mult=lambda paper: 1):
         if key not in best or row['points'] > best[key]['points']:
             best[key] = row
     once_rows = {}
-    # 审完一篇论文：大家的形式化合起来覆盖了论文全部结论，20 × 倍数按各人覆盖的结论条数分（一个人写全就全拿）
+    # 审完一篇论文：大家的形式化合起来覆盖了论文全部主结论，20 × 倍数按各人证完的条数占全部主结论的比例给（一个人全证完就全拿）
     for paper, a in audited_papers(s).items():
         m = mult(paper)
         for user, (share, f) in a['shares'].items():

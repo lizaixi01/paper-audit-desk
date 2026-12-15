@@ -4,23 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s13
 
-def lapV {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Int) (v : V) : Int :=
-  ∑ w, (c v w : Int) * (f v - f w)
-def degV {V : Type} [Fintype V] (c : V -> V -> Nat) (v : V) : Int :=
-  ∑ w, (c v w : Int)
-def matVec {V : Type} [Fintype V] (M : V -> V -> Rat) (x : V -> Rat) : V -> Rat :=
-  fun v => ∑ w, M v w * x w
-def intVec {V : Type} (D : V -> Int) : V -> Rat :=
-  fun v => (D v : Rat)
-def floorVec {V : Type} (x : V -> Rat) : V -> Rat :=
-  fun v => ((⌊x v⌋ : Int) : Rat)
+open Matrix
+
+variable {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+
+def laplacian (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℤ :=
+  fun i j =>
+    if i = j then (G.degree i : ℤ)
+    else if G.Adj i j then -1 else 0
+
+def graphDegree (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
+  G.degree v
+
+def rationalLaplacian (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℚ :=
+  (laplacian G).map (Int.castRingHom ℚ)
+
+def generalizedInverseCondition
+    (G : SimpleGraph V) [DecidableRel G.Adj] (q : V)
+    (L : Matrix V V ℚ) : Prop :=
+  rationalLaplacian G * L =
+    1 - (fun i _ => if i = q then 1 else 0)
+
+def stepOne (G : SimpleGraph V) [DecidableRel G.Adj] (q : V)
+    (D : V → ℤ) (L : Matrix V V ℚ) : V → ℤ :=
+  fun v => D v - ∑ w, laplacian G v w *
+    ⌊∑ u, L w u * (D u : ℚ)⌋
+
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (Q L : V -> V -> Rat)
-    (q : V) (D Dp : V -> Int),
-    (∀ u w, c u w = c w u) ->
-    (∀ v, c v v = 0) ->
-    (∀ A : Finset V, A.Nonempty -> A ≠ Finset.univ -> ∃ v ∈ A, ∃ w, w ∉ A ∧ 0 < c v w) ->
-    (∀ v, (Dp v : Rat) = intVec D v - matVec Q (floorVec (matVec L (intVec D))) v) ->
-    ∀ v, v ≠ q -> |Dp v| < degV c v
+  ∀ (V : Type*) [Fintype V] [DecidableEq V] [Nonempty V]
+    (G : SimpleGraph V) [DecidableRel G.Adj],
+    G.Connected →
+    ∀ (q : V) (D : V → ℤ) (L : Matrix V V ℚ),
+      generalizedInverseCondition G q L →
+      ∀ (E : V → ℤ), E = stepOne G q D L →
+        ∀ v, v ≠ q → |E v| < (graphDegree G v : ℤ)
 
 end Audit.A3560s13

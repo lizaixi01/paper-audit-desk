@@ -4,74 +4,57 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3629s1
 
-def ConnQ {ι : Type} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
-  ∀ i j : ι, Relation.ReflTransGen (fun a b : ι => Q a b < 0) i j
+noncomputable def interiorNodes {ι : Type*} [Fintype ι] [DecidableEq ι] (α : Finset ι) : Finset ι :=
+  Finset.univ \ α
 
-def IsLoopyLaplacian {ι : Type} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
-  ∃ A : Matrix ι ι ℝ,
-    A.IsSymm ∧ Q.IsSymm ∧ (∀ i j : ι, 0 ≤ A i j) ∧ ConnQ Q ∧
-    (∀ i j : ι, i ≠ j → Q i j = - A i j) ∧
-    (∀ i : ι, Q i i = ∑ j : ι, A i j)
+def subM {ι : Type*} (M : Matrix ι ι ℝ) (s t : Finset ι) : Matrix ↥s ↥t ℝ :=
+  M.submatrix Subtype.val Subtype.val
 
-def IsSymmetricIrreducibleLoopyLaplacian {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  Q.IsSymm ∧ ConnQ Q ∧ IsLoopyLaplacian Q
+noncomputable def kronRed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (Q : Matrix ι ι ℝ) (α : Finset ι) : Matrix ↥α ↥α ℝ :=
+  subM Q α α -
+    subM Q α (interiorNodes α) * (subM Q (interiorNodes α) (interiorNodes α))⁻¹ *
+      subM Q (interiorNodes α) α
 
-def IsStrictlyLoopyLaplacian {ι : Type} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
-  IsLoopyLaplacian Q ∧ ∃ i : ι, 0 < ∑ j : ι, Q i j
+noncomputable def qac {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (Q : Matrix ι ι ℝ) (α : Finset ι) : Matrix ↥α ↥(interiorNodes α) ℝ :=
+  -(subM Q α (interiorNodes α) * (subM Q (interiorNodes α) (interiorNodes α))⁻¹)
 
-def IsLoopLessLaplacian {ι : Type} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
-  IsLoopyLaplacian Q ∧ ∀ i : ι, ∑ j : ι, Q i j = 0
+noncomputable def adjOf {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (Q : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+  fun i j => if i = j then ∑ k, Q i k else -Q i j
 
-def blockAA {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix {x : Fin n // x ∈ α} {x : Fin n // x ∈ α} ℝ :=
-  Q.submatrix Subtype.val Subtype.val
+noncomputable def lapOf {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (Q : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+  Q - Matrix.diagonal (fun i => ∑ j, Q i j)
 
-def blockAB {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix {x : Fin n // x ∈ α} {x : Fin n // x ∉ α} ℝ :=
-  Q.submatrix Subtype.val Subtype.val
+def IsSymmLoopyLap {ι : Type*} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
+  Q.IsSymm ∧ (∀ i j, i ≠ j → Q i j ≤ 0) ∧ (∀ i, 0 ≤ ∑ j, Q i j)
 
-def blockBA {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix {x : Fin n // x ∉ α} {x : Fin n // x ∈ α} ℝ :=
-  Q.submatrix Subtype.val Subtype.val
+def IsIrredMat {ι : Type*} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
+  ∀ i j, Relation.ReflTransGen (fun a b => a ≠ b ∧ 0 < adjOf Q a b) i j
 
-def blockBB {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix {x : Fin n // x ∉ α} {x : Fin n // x ∉ α} ℝ :=
-  Q.submatrix Subtype.val Subtype.val
+def IsSymmStrictlyLoopyLap {ι : Type*} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
+  IsSymmLoopyLap Q ∧ ∃ i, 0 < ∑ j, Q i j
 
-noncomputable def QredDef {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix {x : Fin n // x ∈ α} {x : Fin n // x ∈ α} ℝ :=
-  blockAA Q α - blockAB Q α * (blockBB Q α)⁻¹ * blockBA Q α
-
-noncomputable def QacDef {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix {x : Fin n // x ∈ α} {x : Fin n // x ∉ α} ℝ :=
-  - blockAB Q α * (blockBB Q α)⁻¹
-
-noncomputable def LacDef {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix {x : Fin n // x ∈ α} {x : Fin n // x ∉ α} ℝ :=
-  - blockAB L α * (blockBB L α)⁻¹
-
-def InteriorConnected {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) : Prop :=
-  ∀ i j : Fin n, i ∉ α → j ∉ α →
-    Relation.ReflTransGen (fun a b : Fin n => a ∉ α ∧ b ∉ α ∧ Q a b < 0) i j
-
-def BoundaryAdjacentInterior {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) : Prop :=
-  ∀ i : Fin n, i ∈ α → ∃ j : Fin n, j ∉ α ∧ Q i j < 0
+def IsSymmLooplessLap {ι : Type*} [Fintype ι] [DecidableEq ι] (Q : Matrix ι ι ℝ) : Prop :=
+  IsSymmLoopyLap Q ∧ ∀ i, ∑ j, Q i j = 0
 
 def claim_1 : Prop :=
   ∀ (n : ℕ) (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)),
+    IsSymmLoopyLap Q →
+    IsIrredMat Q →
     α ⊂ Finset.univ →
     2 ≤ α.card →
-    IsSymmetricIrreducibleLoopyLaplacian Q →
-    (IsUnit (blockBB Q α).det ∧
-    ((IsLoopyLaplacian Q → IsLoopyLaplacian (QredDef Q α)) ∧
-     (IsStrictlyLoopyLaplacian Q → IsStrictlyLoopyLaplacian (QredDef Q α)) ∧
-     (IsLoopLessLaplacian Q → IsLoopLessLaplacian (QredDef Q α))) ∧
-    ((∀ i : {x : Fin n // x ∈ α}, ∀ j : {x : Fin n // x ∉ α}, 0 ≤ QacDef Q α i j) ∧
-     (InteriorConnected Q α → BoundaryAdjacentInterior Q α →
-      ∀ i : {x : Fin n // x ∈ α}, ∀ j : {x : Fin n // x ∉ α}, 0 < QacDef Q α i j) ∧
-     (IsLoopLessLaplacian Q →
-      QacDef Q α = LacDef Q α ∧
-      ∀ j : {x : Fin n // x ∉ α},
-        ∑ i : {x : Fin n // x ∈ α}, QacDef Q α i j = 1)))
+    IsUnit (subM Q (interiorNodes α) (interiorNodes α)) ∧
+      (IsSymmLoopyLap Q → IsSymmLoopyLap (kronRed Q α)) ∧
+      (IsSymmStrictlyLoopyLap Q → IsSymmStrictlyLoopyLap (kronRed Q α)) ∧
+      (IsSymmLooplessLap Q → IsSymmLooplessLap (kronRed Q α)) ∧
+      (∀ i j, 0 ≤ qac Q α i j) ∧
+      ((IsIrredMat (subM Q (interiorNodes α) (interiorNodes α)) ∧
+          ∀ i ∈ α, ∃ j ∈ interiorNodes α, Q i j < 0) →
+        ∀ i j, 0 < qac Q α i j) ∧
+      (IsSymmLooplessLap Q →
+        qac Q α = qac (lapOf Q) α ∧ ∀ j, ∑ i, qac Q α i j = 1)
 
 end Audit.A3629s1

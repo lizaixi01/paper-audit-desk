@@ -4,17 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3562s9
 
-def GeneratesLattice {d : ℕ} (Γ : AddSubgroup (Fin d → ℝ)) (w : Fin d → (Fin d → ℝ)) : Prop :=
-  (∀ i, w i ∈ Γ) ∧ ∀ x : Fin d → ℝ, x ∈ Γ → x ∈ Submodule.span ℤ (Set.range w)
+open scoped BigOperators
 
-noncomputable def LatticeVolume {d : ℕ} (Γ : AddSubgroup (Fin d → ℝ)) : ℝ :=
-  sInf {x : ℝ | ∃ w : Fin d → (Fin d → ℝ), LinearIndependent ℝ w ∧ GeneratesLattice Γ w ∧ x = |Matrix.det (Matrix.of fun i j => w j i)|}
+def IsFundamentalDomain {d : ℕ}
+    (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d)))
+    (D : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+  MeasurableSet D ∧
+    ∀ x : EuclideanSpace ℝ (Fin d), ∃! γ : Γ, x - γ.1 ∈ D
+
+noncomputable def LatticeCovolume {d : ℕ}
+    (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))) : ℝ :=
+  sInf {v : ℝ | ∃ D : Set (EuclideanSpace ℝ (Fin d)),
+    IsFundamentalDomain Γ D ∧ v = (MeasureTheory.volume D).toReal}
+
+def IsFullRank {d : ℕ} (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))) : Prop :=
+  DiscreteTopology Γ ∧
+    ∃ w : Fin d → Γ,
+      LinearIndependent ℝ (fun i => (w i : EuclideanSpace ℝ (Fin d)))
+
+def GeneratesLattice {d : ℕ} (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d)))
+    (w : Fin d → Γ) : Prop :=
+  ∀ x ∈ Γ, x ∈ closure (Submodule.span ℤ
+    (Set.range (fun i => (w i : EuclideanSpace ℝ (Fin d))) : Set (EuclideanSpace ℝ (Fin d))))
 
 def claim_1 : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ (d : ℕ) (Γ : AddSubgroup (Fin d → ℝ)),
-    DiscreteTopology Γ →
-    (∃ w : Fin d → (Fin d → ℝ), LinearIndependent ℝ w ∧ GeneratesLattice Γ w) →
-    ∃ w : Fin d → (Fin d → ℝ), LinearIndependent ℝ w ∧ GeneratesLattice Γ w ∧
-      (∏ i, ‖w i‖) ≤ Real.rpow (C * (d : ℝ)) (C * (d : ℝ)) * LatticeVolume Γ
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (d : ℕ) (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))),
+      IsFullRank Γ →
+      ∃ w : Fin d → Γ,
+        LinearIndependent ℝ (fun i => (w i : EuclideanSpace ℝ (Fin d))) ∧
+        GeneratesLattice Γ w ∧
+        (∏ i : Fin d, ‖(w i : EuclideanSpace ℝ (Fin d))‖) ≤
+          (C * (d : ℝ)) ^ (C * (d : ℝ)) * LatticeCovolume Γ
 
 end Audit.A3562s9

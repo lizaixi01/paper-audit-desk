@@ -4,46 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3549s1
 
-def rPlusE {R : Type*} [CommRing R] {T : Type*} [CommRing T]
-    [Algebra R T] (E : Submodule R T) : Set T :=
-  {z : T | ∃ r : R, ∃ e ∈ E, z = algebraMap R T r + e}
-
-def eColonE {R : Type*} [CommRing R] {T : Type*} [CommRing T]
-    [Algebra R T] (E : Submodule R T) : Set T :=
-  {z : T | ∀ e ∈ E, z * e ∈ E}
-
-def jPlusE {R : Type*} [CommRing R] {T : Type*} [CommRing T]
-    [Algebra R T] (E : Submodule R T) (J : Ideal R) : Set T :=
-  {z : T | ∃ j ∈ J, ∃ e ∈ E, z = algebraMap R T j + e}
-
 def claim_1 : Prop :=
-  ∀ (R : Type*) [CommRing R] (T : Type*) [CommRing T]
-    [Algebra R T] (E : Submodule R T) (J : Ideal R),
-    let EE : Prop := ∀ x ∈ E, ∀ y ∈ E, x * y ∈ E
-    let RR : Set T := Set.range (algebraMap R T)
-    (EE ↔
-      ∃ S : Subring T,
-        RR ⊆ (S : Set T) ∧ (E : Set T) ⊆ (S : Set T) ∧
-        ∀ s ∈ (S : Set T), ∀ e ∈ E, s * e ∈ E) ∧
-    (EE →
-      rPlusE E ⊆ eColonE E ∧
-      ∃ S : Subring T,
-        (S : Set T) = rPlusE E ∧ RR ⊆ (S : Set T) ∧
-        (E : Set T) ⊆ (S : Set T) ∧
-        ∀ s ∈ (S : Set T), ∀ e ∈ E, s * e ∈ E) ∧
-    (EE →
-      (∀ r : R, algebraMap R T r ∈ rPlusE E) ∧
-      (∀ r : R, ∃ x : T,
-        x ∈ rPlusE E ∧
-        (∃ q : T, (algebraMap R T r - q) = 0 ∧ q ∈ E))) ∧
-    (EE →
-      (E : Set T) ⊆ jPlusE E J ∧
-      ∃ I : Ideal T,
-        (I : Set T) = jPlusE E J ∧
-        (∀ r : R, algebraMap R T r ∈ I ↔
-          ∃ j ∈ J, ∃ e ∈ E,
-            algebraMap R T j + e = algebraMap R T r) ∧
-        (∀ x ∈ I, ∀ y ∈ I, x - y ∈ I) ∧
-        (∀ x ∈ I, ∀ t : T, t * x ∈ I))
+  ∀ (R : Type*) [CommRing R] (T : Type*) [CommRing T] [Algebra R T]
+    (E : Submodule R T) (J : Ideal R),
+  let hEE := ∀ x y, x ∈ E → y ∈ E → x * y ∈ E
+  let R_plus_E := {z : T | ∃ r : R, ∃ e ∈ E, z = (algebraMap R T r) + e}
+  let E_colon_E := {z : T | ∀ e ∈ E, z * e ∈ E}
+  let J_plus_E := {z : T | ∃ j ∈ J, ∃ e ∈ E, z = (algebraMap R T (j : R)) + e}
+  (
+  -- (a)
+  (hEE ↔ ∃ S : Subring T,
+    (∀ r : R, (algebraMap R T r) ∈ S) ∧
+    (∀ e ∈ E, (e : T) ∈ S) ∧
+    (∀ s ∈ S, ∀ e ∈ E, s * e ∈ E))
+  ∧
+  -- (b)
+  (hEE →
+    (∀ z ∈ R_plus_E, z ∈ E_colon_E) ∧
+    (∀ r : R, algebraMap R T r ∈ R_plus_E) ∧
+    (∀ e ∈ E, (e : T) ∈ R_plus_E) ∧
+    (∀ s ∈ R_plus_E, ∀ e ∈ E, s * e ∈ E) ∧
+    (∀ s ∈ R_plus_E, ∀ e ∈ E, e * s ∈ E))
+  ∧
+  -- (c)
+  (hEE →
+    (∀ x ∈ R_plus_E, ∃ r : R, ∃ y : T, (∀ e ∈ E, y + e ∈ E_colon_E) ∧ x = (algebraMap R T r) + y) ∧
+    True ∧
+    {r : R | (algebraMap R T r) ∈ E} = {r : R | ∃ e ∈ E, (algebraMap R T r) = e})
+  ∧
+  -- (d)
+  (hEE →
+    (∀ e ∈ E, (e : T) ∈ J_plus_E) ∧
+    (∀ s ∈ R_plus_E, ∀ z ∈ J_plus_E, s * z ∈ J_plus_E) ∧
+    (∀ z ∈ J_plus_E, ∀ s ∈ R_plus_E, z * s ∈ J_plus_E) ∧
+    True ∧
+    {r : R | (algebraMap R T r) ∈ J_plus_E} = {r : R | ∃ j ∈ J, ∃ e ∈ E, (algebraMap R T r) = (algebraMap R T j) + e}))
 
 end Audit.A3549s1

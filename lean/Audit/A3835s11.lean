@@ -4,31 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s11
 
-structure Graph where
-  vertex : Type
-  adj : vertex → vertex → Prop
-  degree : vertex → Nat
-  degreeCount : Nat → Nat
-  edgeCount : Nat
-  cliqueNumber : Nat
-  spectralRadius : ℝ
-
-def degreeG (G : Graph) (v : G.vertex) : Nat := G.degree v
-
 def claim_1 : Prop :=
-  ∀ (G : Graph) (n m k δ : Nat),
-    6 ≤ n →
-    3 ≤ k →
-    3 ≤ n - k →
-    2 * m = δ * n + k →
-    δ * n + k ≤ (n - 2) * n + (n - 3) →
-    m + n > 0 →
-    (3 : ℝ) - 9 / n ≤
-        ((n - k : ℝ) * k) / n ∧
-      ((n - k : ℝ) * k) / n ≤
-        2 - (2 : ℝ) * n / (m + n) + n / (4 * (m + n) ^ 2) ∧
-      2 - (2 : ℝ) * n / (m + n) + n / (4 * (m + n) ^ 2) ≤
-        2 - (4 : ℝ) * n / (n ^ 2 + n - 3) +
-          n / (n ^ 2 + n - 3) ^ 2
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
+    Nonempty V →
+    G.maxDegree - G.minDegree = 1 →
+    let n := (Fintype.card V : ℚ)
+    let δ := (G.minDegree : ℚ)
+    let Δ := (G.maxDegree : ℚ)
+    let k := ((Finset.univ.filter (fun v => (G.degree v : ℚ) = Δ)).card : ℚ)
+    let m := (G.edgeFinset.card : ℚ)
+    (2 * m / n = δ + k / n) ∧
+      ((1 / n) * ∑ v : V, ((G.degree v : ℚ) - 2 * m / n) ^ 2 = k * (n - k) / n ^ 2)
 
 end Audit.A3835s11

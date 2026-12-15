@@ -4,36 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s65
 
-def GF4elem : Type := Fin 4
+def GF4 := ZMod 2 × ZMod 2
 
-def gf4Zero : GF4elem := ⟨0, by decide⟩
-def gf4One : GF4elem := ⟨1, by decide⟩
-def gf4Omega : GF4elem := ⟨2, by decide⟩
-def gf4OmegaBar : GF4elem := ⟨3, by decide⟩
+def gf4_mul (x y : GF4) : GF4 :=
+  (x.1 * y.1 + x.2 * y.2,
+   x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
 
-def gf4Mul (x y : GF4elem) : GF4elem :=
-  ⟨(x.1 * y.1) % 4, by omega⟩
+def gf4_conj (x : GF4) : GF4 :=
+  (x.1 + x.2, x.2)
 
-def gf4Add (x y : GF4elem) : GF4elem :=
-  ⟨(x.1 + y.1) % 4, by omega⟩
+def gf4_trace (x : GF4) : GF4 :=
+  (x.1 + (gf4_conj x).1, 0)
 
-def gf4Trace (x : GF4elem) : GF4elem :=
-  x
+def gf4_omega : GF4 :=
+  (0, 1)
 
-def GF4Vector (n : ℕ) := Fin n → GF4elem
+def gf4_omega_squared : GF4 :=
+  gf4_mul gf4_omega gf4_omega
 
-def gf4VectorAdd (n : ℕ) (u v : GF4Vector n) : GF4Vector n :=
-  fun i => gf4Add (u i) (v i)
+def gf4Vector_add {n : ℕ} (x y : Fin n → GF4) : Fin n → GF4 :=
+  fun i =>
+    ((x i).1 + (y i).1,
+     (x i).2 + (y i).2)
 
-def gf4VectorScale (n : ℕ) (a : GF4elem) (u : GF4Vector n) : GF4Vector n :=
-  fun i => gf4Mul a (u i)
+def gf4Vector_mul {n : ℕ} (x y : Fin n → GF4) : Fin n → GF4 :=
+  fun i => gf4_mul (x i) (y i)
+
+def gf4_trace_vector {n : ℕ} (x : Fin n → GF4) : Fin n → GF4 :=
+  fun i => gf4_trace (x i)
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (u : GF4Vector n),
-    gf4VectorAdd n
-      (gf4VectorScale n gf4Omega
-        (fun i => gf4Trace (gf4Mul gf4Omega (u i))))
-      (gf4VectorScale n gf4OmegaBar
-        (fun i => gf4Trace (gf4Mul gf4OmegaBar (u i)))) = u
+  ∀ (n : ℕ) (u : Fin n → GF4),
+    gf4Vector_add
+      (gf4Vector_mul (fun _ => gf4_omega)
+        (gf4_trace_vector
+          (gf4Vector_mul (fun _ => gf4_omega) u)))
+      (gf4Vector_mul (fun _ => gf4_omega_squared)
+        (gf4_trace_vector
+          (gf4Vector_mul (fun _ => gf4_omega) u))) = u
 
 end Audit.A3807s65

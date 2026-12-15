@@ -4,21 +4,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3528s7
 
-structure TwoFoldDistanceRegularCover where
-  n : ℕ
-  c : ℕ
+structure DRG (N : ℕ) where
   delta : ℤ
-  delta_eq : delta = (n : ℤ) - 2 * (c : ℤ) - 2
-  coversCompleteGraph : Prop
-  distanceRegular : Prop
-  twoFold : Prop
-  perfectStateTransferAt : ℝ → Prop
+  twoFoldDistanceRegularCover : Prop
+  pstAt : ℝ → Prop
 
 def claim_1 : Prop :=
-  ∀ X : TwoFoldDistanceRegularCover,
-    (X.delta = -2 →
-      X.perfectStateTransferAt (Real.pi / Real.sqrt (X.n : ℝ))) ∧
-    (X.delta = 2 →
-      (X.n % 8 = 0 ↔ X.perfectStateTransferAt (Real.pi / 2)))
+  (∀ N : ℕ, ∀ X : DRG N,
+    X.twoFoldDistanceRegularCover → X.delta = -2 →
+      X.pstAt (Real.pi / Real.sqrt (N : ℝ))) ∧
+  (∀ N : ℕ, ∀ X : DRG N,
+    X.twoFoldDistanceRegularCover → X.delta = 2 →
+      ((∃ t : ℝ, X.pstAt t) ↔ 8 ∣ N) ∧
+      ((∃ t : ℝ, X.pstAt t) → X.pstAt (Real.pi / 2)))
 
 end Audit.A3528s7

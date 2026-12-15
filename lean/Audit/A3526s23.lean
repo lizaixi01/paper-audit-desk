@@ -4,42 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s23
 
-/-- [n] := {1, ..., n} -/
-def vertexSet (n : ℕ) : Finset ℕ := Finset.Icc 1 n
+noncomputable def fractionalMatchingSize {n : ℕ}
+    (F : Finset (Finset (Fin n))) : ℝ :=
+  sSup {r : ℝ | ∃ w : Finset (Fin n) → ℝ,
+    (∀ e ∈ F, 0 ≤ w e ∧ w e ≤ 1) ∧
+    (∀ i : Fin n, ∑ e ∈ F.filter (fun e => i ∈ e), w e ≤ 1) ∧
+    (∑ e ∈ F, w e) ≥ r}
 
-/-- F ⊂ [n choose k] -/
-def isKFamily (F : Finset (Finset ℕ)) (n k : ℕ) : Prop :=
-  ∀ A ∈ F, A ⊆ vertexSet n ∧ A.card = k
+noncomputable def minDegree {n d : ℕ}
+    (F : Finset (Finset (Fin n))) : ℕ :=
+  sInf {r : ℕ | ∃ S : Finset (Fin n), S.card = d ∧
+    r = (F.filter (fun e => S ⊆ e)).card}
 
-/-- A collection is a matching (pairwise disjoint sets) -/
-def isMatching (M : Finset (Finset ℕ)) : Prop :=
-  ∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint (A : Set ℕ) (B : Set ℕ)
+noncomputable def mStar (n k d s : ℕ) : ℝ :=
+  sSup {r : ℝ | ∃ F : Finset (Finset (Fin n)),
+    (∀ e ∈ F, e.card = k) ∧
+    fractionalMatchingSize F < (s : ℝ) + 1 ∧
+    r = (minDegree (d := d) F : ℝ)}
 
-/-- ν(F) < s+1 means no (s+1)-matching -/
-def matchingNumLt (F : Finset (Finset ℕ)) (s : ℕ) : Prop :=
-  ¬ ∃ M : Finset (Finset ℕ), M ⊆ F ∧ M.card = s + 1 ∧ isMatching M
+noncomputable def cStar (k d : ℕ) (x : ℝ) : ℝ :=
+  Filter.limsup (fun n : ℕ =>
+    mStar n k d (Nat.floor (x * n)) /
+      (Nat.choose (n - d) (k - d) : ℝ)) Filter.atTop
 
-/-- Fractional matching number ν*(F) ≤ ν(F) in general; we use the condition ν*(F) < s+1
-    approximated by: every matching in F has size ≤ s (we use ν for the integral version). -/
-def fracMatchLt (F : Finset (Finset ℕ)) (s : ℕ) : Prop :=
-  matchingNumLt F s
-
-/-- δ_d(F) ≥ t means every d-subset of [n] is contained in at least t members of F -/
-def minDdegGe (F : Finset (Finset ℕ)) (n d t : ℕ) : Prop :=
-  ∀ S : Finset ℕ, S ⊆ vertexSet n → S.card = d →
-    (F.filter (fun A => S ⊆ A)).card ≥ t
-
-/-- m_d^*(n,k,s) = max{δ_d(F) : F ⊂ [n choose k], ν*(F) < s+1}.
-    The statement involves the asymptotic quantity
-    c_x^* = limsup_{n→∞} m_d^*(n,k,xn) / binom(n-d, k-d).
-    We formalize monotonicity and continuity of this function of x on [0, 1/k). -/
 def claim_1 : Prop :=
   ∀ k d : ℕ, 1 ≤ d → d ≤ k - 1 →
-  ∀ x₁ x₂ : ℝ, 0 ≤ x₁ → x₁ ≤ x₂ → x₂ < 1 / k →
-  (∀ C : ℝ, C < x₂ → ∃ N₀ : ℕ, ∀ n ≥ N₀, ∀ y x : ℕ,
-    (y : ℝ) / n = x₁ → (x : ℝ) / n = x₂ →
-    (∀ F : Finset (Finset ℕ), isKFamily F n k → fracMatchLt F x →
-      minDdegGe F n d 0)) ∧
-  True
+    MonotoneOn (cStar k d) (Set.Ico 0 (1 / (k : ℝ))) ∧
+    ContinuousOn (cStar k d) (Set.Ico 0 (1 / (k : ℝ)))
 
 end Audit.A3526s23

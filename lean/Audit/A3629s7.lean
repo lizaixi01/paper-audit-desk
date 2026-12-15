@@ -4,51 +4,76 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3629s7
 
-noncomputable def adjOf {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (i j : Fin m) : ℝ :=
-  if i = j then ∑ t, M i t else - M i j
-def embB {n k : ℕ} (h : k ≤ n) (i : Fin k) : Fin n :=
-  ⟨i.val, lt_of_lt_of_le i.isLt h⟩
-def embI {n k : ℕ} (h : k ≤ n) (i : Fin (n - k)) : Fin n :=
-  ⟨k + i.val, by have hi := i.isLt; omega⟩
-noncomputable def subBB {n k : ℕ} (h : k ≤ n) (Q : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin k) (Fin k) ℝ :=
-  fun i j => Q (embB h i) (embB h j)
-noncomputable def subBI {n k : ℕ} (h : k ≤ n) (Q : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin k) (Fin (n - k)) ℝ :=
-  fun i j => Q (embB h i) (embI h j)
-noncomputable def subIB {n k : ℕ} (h : k ≤ n) (Q : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin (n - k)) (Fin k) ℝ :=
-  fun i j => Q (embI h i) (embB h j)
-noncomputable def subII {n k : ℕ} (h : k ≤ n) (Q : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin (n - k)) (Fin (n - k)) ℝ :=
-  fun i j => Q (embI h i) (embI h j)
-noncomputable def schurOf {n k : ℕ} (h : k ≤ n) (Q : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin k) (Fin k) ℝ :=
-  subBB h Q - subBI h Q * (subII h Q)⁻¹ * subIB h Q
-noncomputable def lOf {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
-  Q - Matrix.diagonal (fun i => ∑ j, Q i j)
-noncomputable def isIrred {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
-  ∀ i j : Fin m, Relation.ReflTransGen (fun a b : Fin m => a ≠ b ∧ 0 < adjOf M a b) i j
-noncomputable def isLoopy {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
-  M.transpose = M ∧ (∀ i j : Fin m, i ≠ j → M i j ≤ 0) ∧ (∀ i : Fin m, 0 ≤ ∑ j, M i j) ∧ isIrred M
-noncomputable def reachWithin {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (allowed : Fin m → Prop) (i j : Fin m) : Prop :=
-  Relation.ReflTransGen (fun a b : Fin m => a ≠ b ∧ 0 < adjOf M a b ∧ allowed a ∧ allowed b) i j
+def embAlpha {n m : ℕ} (h : m ≤ n) : Fin m → Fin n :=
+  fun i => ⟨i.val, Nat.lt_of_lt_of_le i.isLt h⟩
+
+def embInterior {n m : ℕ} (h : m ≤ n) : Fin (n - m) → Fin n :=
+  fun j => ⟨m + j.val, by have hj := j.isLt; omega⟩
+
+noncomputable def schurAlpha {n m : ℕ} (h : m ≤ n) (M : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin m) (Fin m) ℝ :=
+  M.submatrix (embAlpha h) (embAlpha h)
+    - M.submatrix (embAlpha h) (embInterior h)
+      * (M.submatrix (embInterior h) (embInterior h))⁻¹
+      * M.submatrix (embInterior h) (embAlpha h)
+
+noncomputable def accompanyingAlpha {n m : ℕ} (h : m ≤ n) (M : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin m) (Fin (n - m)) ℝ :=
+  - M.submatrix (embAlpha h) (embInterior h)
+    * (M.submatrix (embInterior h) (embInterior h))⁻¹
+
+def reducedAdjacency {m : ℕ} (R : Matrix (Fin m) (Fin m) ℝ) :
+    Matrix (Fin m) (Fin m) ℝ :=
+  Matrix.of fun i j => if i = j then ∑ k, R i k else - R i j
+
+def irreducibleMat {k : ℕ} (M : Matrix (Fin k) (Fin k) ℝ) : Prop :=
+  ∀ i j, Relation.ReflTransGen (fun a b => a ≠ b ∧ M a b ≠ 0) i j
+
+def interiorConnected {n m : ℕ} (h : m ≤ n) (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  ∀ a b : Fin (n - m),
+    Relation.ReflTransGen
+      (fun x y => x ≠ y ∧ A (embInterior h x) (embInterior h y) ≠ 0) a b
+
+def positiveMat {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) : Prop :=
+  ∀ i j, 0 < M i j
+
 def claim_1 : Prop :=
-  ∀ (n k : ℕ) (hkn : k ≤ n), 2 ≤ k → k < n →
-    ∀ (Q : Matrix (Fin n) (Fin n) ℝ), isLoopy Q →
-      let Qred : Matrix (Fin k) (Fin k) ℝ := schurOf hkn Q
-      let L : Matrix (Fin n) (Fin n) ℝ := lOf Q
-      let Δ : Fin n → ℝ := fun i => ∑ j, Q i j
-      let Qac : Matrix (Fin k) (Fin (n - k)) ℝ := - subBI hkn Q * (subII hkn Q)⁻¹
-      let Lac : Matrix (Fin k) (Fin (n - k)) ℝ := - subBI hkn L * (subII hkn L)⁻¹
-      let S : Matrix (Fin k) (Fin k) ℝ :=
-        Lac * (1 + Matrix.diagonal (fun i : Fin (n - k) => Δ (embI hkn i)) * (subII hkn L)⁻¹)⁻¹ * Matrix.diagonal (fun i : Fin (n - k) => Δ (embI hkn i)) * Lac.transpose
-      (isIrred Q → isIrred Qred) ∧
-      (∀ i j : Fin k, Qred i j ≤ subBB hkn Q i j ∧ adjOf Q (embB hkn i) (embB hkn j) ≤ adjOf Qred i j) ∧
-      ((∀ i : Fin n, Δ i = adjOf Q i i ∧ 0 ≤ Δ i) ∧
-        Q = L + Matrix.diagonal Δ ∧
-        Qred = schurOf hkn L + Matrix.diagonal (fun i : Fin k => Δ (embB hkn i)) + S ∧
-        S.transpose = S ∧ (∀ i j : Fin k, 0 ≤ S i j) ∧
-        (∀ i : Fin k, adjOf Qred i i = Δ (embB hkn i) + ∑ j : Fin (n - k), Qac i j * Δ (embI hkn j))) ∧
-      (((∀ a b : Fin n, k ≤ a.val → k ≤ b.val →
-          reachWithin Q (fun x : Fin n => k ≤ x.val) a b) ∧
-        (∀ i : Fin k, ∃ j : Fin (n - k), 0 < adjOf Q (embB hkn i) (embI hkn j)) ∧
-        (∃ j : Fin (n - k), 0 < Δ (embI hkn j))) →
-        (∀ i j : Fin k, 0 < S i j) ∧ (∀ i j, 0 < Qac i j))
+  ∀ (n m : ℕ) (hmn : m ≤ n) (hm2 : 2 ≤ m) (hlt : m < n)
+    (Q A L : Matrix (Fin n) (Fin n) ℝ),
+    A.IsSymm →
+    (∀ i j, 0 ≤ A i j) →
+    (∀ i, 0 ≤ A i i) →
+    L = Matrix.diagonal (fun i => ∑ j, A i j) - A →
+    Q = L + Matrix.diagonal (fun i => A i i) →
+    Q.IsSymm →
+    irreducibleMat Q →
+    (irreducibleMat (schurAlpha hmn Q))
+    ∧
+    ((∀ i j : Fin m, schurAlpha hmn Q i j ≤ Q (embAlpha hmn i) (embAlpha hmn j))
+      ∧ (∀ i j : Fin m,
+          reducedAdjacency (schurAlpha hmn Q) i j ≥ A (embAlpha hmn i) (embAlpha hmn j)))
+    ∧
+    (∃ S : Matrix (Fin m) (Fin m) ℝ,
+      S = accompanyingAlpha hmn L
+        * (1 + Matrix.diagonal (fun j => A (embInterior hmn j) (embInterior hmn j))
+          * (L.submatrix (embInterior hmn) (embInterior hmn))⁻¹)⁻¹
+        * Matrix.diagonal (fun j => A (embInterior hmn j) (embInterior hmn j))
+        * (accompanyingAlpha hmn L).transpose
+      ∧ S.IsSymm
+      ∧ (∀ i j, 0 ≤ S i j)
+      ∧ schurAlpha hmn Q
+          = schurAlpha hmn L
+            + Matrix.diagonal (fun i => A (embAlpha hmn i) (embAlpha hmn i)) + S
+      ∧ (∀ i : Fin m,
+          reducedAdjacency (schurAlpha hmn Q) i i
+            = A (embAlpha hmn i) (embAlpha hmn i)
+              + ∑ j : Fin (n - m),
+                  accompanyingAlpha hmn Q i j
+                    * A (embInterior hmn j) (embInterior hmn j))
+      ∧ (interiorConnected hmn A
+          → (∀ i : Fin m, ∃ j : Fin (n - m),
+              A (embAlpha hmn i) (embInterior hmn j) ≠ 0)
+          → (∃ j : Fin (n - m), 0 < A (embInterior hmn j) (embInterior hmn j))
+          → positiveMat S ∧ positiveMat (accompanyingAlpha hmn Q)))
 
 end Audit.A3629s7

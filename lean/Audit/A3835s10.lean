@@ -4,31 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s10
 
-structure Graph where
-  vertex : Type
-  adj : vertex → vertex → Prop
-  degree : vertex → Nat
-  degreeCount : Nat → Nat
-  edgeCount : Nat
-  cliqueNumber : Nat
-  spectralRadius : ℝ
+noncomputable def adjMatrixReal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℝ :=
+  Matrix.of (fun i j => if G.Adj i j then 1 else 0)
 
-def degreeG (G : Graph) (v : G.vertex) : Nat := G.degree v
+noncomputable def adjacencyEigenvaluesReal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Set ℝ :=
+  {x | ∃ v : V → ℝ, v ≠ 0 ∧ (adjMatrixReal G).mulVec v = x • v}
+
+noncomputable def spectralRadiusReal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  sSup (adjacencyEigenvaluesReal G)
 
 def claim_1 : Prop :=
-  ∀ (G : Graph) (n m k δ : Nat),
-    6 ≤ n →
-    3 ≤ k →
-    3 ≤ n - k →
-    2 * m = δ * n + k →
-    δ * n + k ≤ (n - 2) * n + (n - 3) →
-    m + n > 0 →
-    (3 : ℝ) - 9 / n ≤
-        ((n - k : ℝ) * k) / n ∧
-      ((n - k : ℝ) * k) / n ≤
-        2 - (2 : ℝ) * n / (m + n) + n / (4 * (m + n) ^ 2) ∧
-      2 - (2 : ℝ) * n / (m + n) + n / (4 * (m + n) ^ 2) ≤
-        2 - (4 : ℝ) * n / (n ^ 2 + n - 3) +
-          n / (n ^ 2 + n - 3) ^ 2
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    4 ≤ n →
+    (∃ u v : Fin n, G.degree u ≠ G.degree v) →
+    2 ≤ G.maxDegree - G.minDegree →
+    let m : ℝ := (G.edgeFinset.card : ℝ)
+    let μ : ℝ := spectralRadiusReal G
+    (∑ u : Fin n, ((G.degree u : ℝ) - 2 * m / (n : ℝ)) ^ 2) ≥ 2 ∧
+    2 > 2 * m / (m + (n : ℝ)) + (n : ℝ) / (4 * (m + (n : ℝ)) ^ 2) ∧
+    μ ≥ Real.sqrt ((1 / (n : ℝ)) * ∑ u : Fin n, (G.degree u : ℝ) ^ 2) ∧
+    Real.sqrt ((1 / (n : ℝ)) * ∑ u : Fin n, (G.degree u : ℝ) ^ 2)
+      = Real.sqrt ((1 / (n : ℝ)) * (∑ u : Fin n, ((G.degree u : ℝ) - 2 * m / (n : ℝ)) ^ 2)
+        + 4 * m ^ 2 / (n : ℝ) ^ 2) ∧
+    Real.sqrt ((1 / (n : ℝ)) * (∑ u : Fin n, ((G.degree u : ℝ) - 2 * m / (n : ℝ)) ^ 2)
+      + 4 * m ^ 2 / (n : ℝ) ^ 2) > 2 * m / (n : ℝ) + 1 / (2 * m + 2 * (n : ℝ))
 
 end Audit.A3835s10

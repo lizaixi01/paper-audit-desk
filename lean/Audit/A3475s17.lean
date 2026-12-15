@@ -4,24 +4,44 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3475s17
 
-def cDeltaLe {K : Type} [Field K] [Fintype K] [DecidableEq K]
-    (F : K → K) (c : K) (bound : Nat) : Prop :=
-  ∀ a b : K, (Finset.univ.filter (fun x : K => F (x + a) - c * F x = b)).card ≤ bound
+def isPCN {L : Type} [Field L] (F : L → L) (c : L) : Prop :=
+  ∀ a : L, Function.Injective fun x => F (x + a) - c * F x
+
+def isAPCN {L : Type} [Field L] (F : L → L) (c : L) : Prop :=
+  ∀ (a b : L), Set.ncard {x : L | F (x + a) - c * F x = b} ≤ 2
+
+def setJ {K L : Type} [Field K] [Field L] [Fintype K] : Set L :=
+  Set.range fun x : L => x ^ (Fintype.card K) - x
+
+def permutesJ {K L : Type} [Field K] [Field L] [Fintype K] [Algebra K L]
+    (φ : L →ₗ[K] L) : Prop :=
+  Set.MapsTo (fun y => φ y) (setJ (K := K) (L := L)) (setJ (K := K) (L := L)) ∧
+  Set.InjOn (fun y => φ y) (setJ (K := K) (L := L)) ∧
+  Set.SurjOn (fun y => φ y) (setJ (K := K) (L := L)) (setJ (K := K) (L := L))
+
+def kerInterTrivial {K L : Type} [Field K] [Field L] [Algebra K L]
+    (φ : L →ₗ[K] L) : Prop :=
+  ∀ x : L, (∃ k : K, algebraMap K L k = x) → φ x = 0 → x = 0
+
+def twoToOneOver {K L : Type} [Field K] [Field L] [Algebra K L]
+    (φ : L →ₗ[K] L) : Prop :=
+  ∀ b : L, Set.ncard {x : K | φ (algebraMap K L x) = b} = 0 ∨
+    Set.ncard {x : K | φ (algebraMap K L x) = b} = 2
+
 def claim_1 : Prop :=
-  ∀ (p m n : Nat) (Ks Kn : Type) [Field Ks] [Field Kn] [Fintype Ks] [Fintype Kn]
-      [DecidableEq Ks] [DecidableEq Kn] [Algebra Ks Kn],
-    Nat.Prime p → Fintype.card Ks = p ^ m → Fintype.card Kn = (Fintype.card Ks) ^ n →
-    ∀ (u : Ks) (c : Ks) (phi : Kn → Kn) (g : Polynomial Kn)
-        (t : Nat) (d : Nat → Nat),
-      u ≠ 0 → c ≠ 1 →
-      (∀ i : Nat, i < t → 1 ≤ d i ∧ d i ≤ Fintype.card Ks - 1 ∧ d i ∣ Fintype.card Ks - 1) →
-      let J : Set Kn := Set.range (fun x : Kn => x ^ (Fintype.card Ks) - x)
-      let F : Kn → Kn := fun x : Kn => algebraMap Ks Kn u * phi x +
-        ∑ i ∈ Finset.range t, (Polynomial.eval (x ^ (Fintype.card Ks) - x) g) ^ ((Fintype.card Kn - 1) / d i)
-      ((cDeltaLe F (algebraMap Ks Kn c) 1) ↔
-        ({x : Kn | phi x = 0 ∧ ∃ y : Ks, algebraMap Ks Kn y = x} = {0} ∧ Set.BijOn phi J J)) ∧
-      (Fintype.card Ks = 2 ^ m → Set.BijOn phi J J →
-        (∀ y : Ks, (Finset.univ.filter (fun x : Ks => phi (algebraMap Ks Kn x) = algebraMap Ks Kn y)).card = 2) →
-        cDeltaLe F (algebraMap Ks Kn c) 2)
+  ∀ (p : ℕ), Nat.Prime p →
+  ∀ (m n t : ℕ), 0 < m → 0 < n →
+  ∀ (K L : Type) [Field K] [Field L] [Fintype K] [Fintype L] [Algebra K L],
+  Fintype.card K = p ^ m → Fintype.card L = (p ^ m) ^ n →
+  ∀ (u c : K), u ≠ 0 → c ≠ 1 →
+  ∀ (φ : L →ₗ[K] L) (g : Polynomial L) (d : Fin t → ℕ),
+  (∀ i : Fin t, 1 ≤ d i ∧ d i ≤ Fintype.card K - 1 ∧ d i ∣ Fintype.card K - 1) →
+  let F : L → L := fun x => algebraMap K L u * φ x +
+    ∑ i : Fin t, (Polynomial.eval (x ^ (Fintype.card K) - x) g) ^
+      ((Fintype.card L - 1) / d i);
+  (isPCN F (algebraMap K L c) ↔
+    kerInterTrivial φ ∧ permutesJ φ) ∧
+  ((∃ mm : ℕ, Fintype.card K = 2 ^ mm) → twoToOneOver φ → permutesJ φ →
+    isAPCN F (algebraMap K L c))
 
 end Audit.A3475s17

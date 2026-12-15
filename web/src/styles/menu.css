@@ -215,3 +215,44 @@ html:has(.quick-menu[open]) { overflow:hidden; scrollbar-gutter:auto; }
   from { opacity:0; transform:translateY(12px); }
 }
 @keyframes menu-close-in { from { transform:rotate(-55deg) scale(.6); opacity:.35; } }
+
+/* 顶栏「公告栏」：排在主导航「首页」左边。底色和描边都比顶栏深一档，浅色下才看得出是按钮。 */
+.desk-band .bulletin-trigger {
+  display:inline-flex; align-items:center; gap:6px; flex:none; height:34px; padding:0 12px;
+  margin:0 4px 0 auto; border-radius:8px; white-space:nowrap; font-size:14px; font-weight:560;
+  color:var(--ink); background:color-mix(in srgb,var(--primary) 9%,var(--surface));
+  border:1.5px solid color-mix(in srgb,var(--primary) 70%,var(--surface));
+}
+.desk-band .bulletin-trigger svg { color:var(--primary); flex:none; }
+.desk-band .bulletin-trigger:hover { border-color:var(--primary); background:color-mix(in srgb,var(--primary) 16%,var(--surface)); }
+.desk-band .bulletin-trigger:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.desk-band .bulletin-trigger ~ .desk-nav { margin-left:0; }
+@media (max-width:900px) {
+  .desk-band .bulletin-trigger { width:36px; padding:0; justify-content:center; }
+  .desk-band .bulletin-trigger span { display:none; }
+}
+@media (max-width:640px) {
+  /* 看着 32px，::after 把可点区域撑到 44px 高。 */
+  .desk-band .bulletin-trigger { position:relative; width:32px; height:32px; margin-right:3px; }
+  .desk-band .bulletin-trigger::after { content:""; position:absolute; inset:-7.5px -4px; }
+  .desk-band .bulletin-trigger ~ .library-trigger { margin-left:0; }
+}
+/* 顶栏多了一个按钮，窄屏给站名让位：手机先收间距和字号，英文站名折两行，最窄时只留印。 */
+@media (max-width:430px) {
+  .desk-band .global-bar { padding-inline:12px; gap:0; }
+  .desk-band .global-bar .desk-tools { gap:0; }
+  .desk-band .global-bar .menu-trigger { margin-left:0; }
+  html[data-lang=en] .desk-band .global-bar .desk-wordmark { font-size:.9375rem; line-height:1.1; }
+  html[data-lang=en] .desk-band .pad-wordmark-name { white-space:normal; width:min-content; min-width:5.2em; }
+}
+@media (max-width:400px) {
+  .desk-band .global-bar .desk-wordmark { font-size:1rem; gap:4px; }
+}
+@media (max-width:350px) {
+  .desk-band .pad-wordmark-name { font-size:0; }
+}
+@media (min-width:641px) and (max-width:860px) {
+  html[data-lang=en] .desk-band .pad-wordmark-name { font-size:0; }
+  html[data-lang=en] .desk-band .nav-link { font-size:.875rem; }
+  html[data-lang=en] .desk-band .desk-nav { gap:clamp(5px,1vw,14px); }
+}

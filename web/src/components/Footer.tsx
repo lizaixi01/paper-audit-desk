@@ -32,7 +32,7 @@ function FooterGroup({ id, title, open, toggle, children }: {
   )
 }
 
-export default function Footer({ show, openBulletin }: { show: OpenLibrary; openBulletin: () => void }) {
+export default function Footer({ show }: { show: OpenLibrary }) {
   const { pathname } = useLocation()
   const lang = useLang()
   const t = useT()
@@ -70,7 +70,6 @@ export default function Footer({ show, openBulletin }: { show: OpenLibrary; open
             <Link to="/results?section=bounty">{t('赏金榜', 'Bounties')}</Link>
             <Link to="/join?section=recommend">{t('推荐论文', 'Recommended')}</Link>
             <Link to="/community">{t('贡献榜', 'Leaderboard')}</Link>
-            <button type="button" data-open-bulletin onClick={openBulletin}>{t('公告栏', 'Bulletin')}</button>
           </>)}
           {group('resources', t('项目资源', 'Resources'), <>
             {[[AUDIT_STANDARD, t('审计标准', 'Audit standard')], [LEAN_PROCESS, t('流程说明', 'Process')],

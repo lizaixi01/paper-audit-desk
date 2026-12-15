@@ -4,24 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3921s68
 
-def nextVal (L : List Int) : Int :=
-  - ∑ k ∈ Finset.range L.length, (Nat.choose (3 * L.length) (3 * k) : Int) * L.getD k 0
-def buildList : Nat → List Int
-  | 0 => [1]
-  | (n + 1) => let L := buildList n; L ++ [nextVal L]
-def Aval (n : Nat) : Int := (buildList n).getD n 0
-noncomputable def Wleh (n : Nat) : ℂ := if 3 ∣ n then (Aval (n / 3) : ℂ) else 0
-noncomputable def om : ℂ := (-1 + Complex.sqrt (-3)) / 2
+noncomputable def lehmerEulerW : ℕ → ℚ :=
+  fun n => Nat.strongRecOn n fun n ih =>
+    if n = 0 then 1
+    else if 3 ∣ n then
+      -∑ k ∈ (Finset.range (n / 3)).attach,
+        (Nat.choose n (3 * k.val) : ℚ) *
+          ih (3 * k.val) (by
+            have hk : k.val < n / 3 := Finset.mem_range.mp k.property
+            omega)
+    else 0
+
 def claim_1 : Prop :=
-  ∀ (n α : Nat), 0 < α → Wleh n =
-    ∑ k ∈ Finset.range (n + 1), (-1 / 3 : ℂ) ^ k *
-      (Nat.choose (α + n) (n - k) : ℂ) *
-      (Nat.choose (α + k - 1) k : ℂ) *
-      ∑ i1 ∈ Finset.range (k + 1),
-        ∑ i2 ∈ Finset.range (k + 1 - i1),
-          ((Nat.factorial k : ℂ) /
-            ((Nat.factorial i1 : ℂ) * (Nat.factorial i2 : ℂ) *
-              (Nat.factorial (k - i1 - i2) : ℂ))) *
-          ((i1 : ℂ) + (i2 : ℂ) * om + ((k - i1 - i2 : Nat) : ℂ) * om ^ 2) ^ n
+  ∀ ω : ℂ, ω = (-1 + Complex.I * (Real.sqrt 3 : ℂ)) / 2 →
+    ∀ (α n : ℕ), 0 < α →
+      (lehmerEulerW n : ℂ) =
+        ∑ k ∈ Finset.range (n + 1),
+          (-1 / 3 : ℂ) ^ k * (Nat.choose (α + n) (n - k) : ℂ) *
+            (Nat.choose (α + k - 1) k : ℂ) *
+              ∑ p ∈ Finset.range (k + 1),
+                ∑ q ∈ Finset.range (k + 1 - p),
+                  (Nat.factorial k : ℂ) /
+                      ((Nat.factorial p : ℂ) * (Nat.factorial q : ℂ) *
+                        (Nat.factorial (k - p - q) : ℂ)) *
+                    ((p : ℂ) + (q : ℂ) * ω + ((k - p - q : ℕ) : ℂ) * ω ^ 2) ^ n
 
 end Audit.A3921s68

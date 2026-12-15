@@ -4,17 +4,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3549s7
 
+def amalgamatedDuplication
+    (R S : Type*) [CommRing R] [CommRing S]
+    (f : R →+* S) (E : Ideal S) : Subring (R × S) :=
+  Subring.closure {p : R × S | ∃ e ∈ E, p.2 = f p.1 + e}
+
 def claim_1 : Prop :=
-  ∀ (R S D : Type) [CommRing R] [CommRing S] [CommRing D] [Algebra R S],
-    let T := Localization (nonZeroDivisors R)
-    ∀ (E : Submodule R T) (φ : S →+* T) (u : D →+* R × S),
-      Function.Injective φ →
-      Function.Injective u →
-      (∀ z : T, (∃ s : S, φ s = z) ↔ ∃ (r : R) (e : T), e ∈ E ∧ z = algebraMap R T r + e) →
-      φ ∘ algebraMap R S = algebraMap R T →
-      (∀ (r : R) (s : S) (e : T), e ∈ E → φ s = algebraMap R T r + e → ∃ d : D, u d = (r, s)) →
-      (∀ e f : T, e ∈ E → f ∈ E → e * f ∈ E) →
-      ((IsNoetherianRing R ∧ IsNoetherianRing S) ↔ IsNoetherianRing (R × S)) ∧
-      (IsNoetherianRing (R × S) ↔ IsNoetherianRing D)
+  ∀ (R S : Type*) [CommRing R] [CommRing S]
+    (f : R →+* S) (E : Ideal S),
+    Function.Injective f →
+    (∀ s : S, s ∈ E ∨ ∃ (r : R) (e : E), s = f r + (e : S)) →
+    (((IsNoetherianRing R ∧ IsNoetherianRing S) ↔ IsNoetherianRing (R × S)) ∧
+      (IsNoetherianRing (R × S) ↔
+        IsNoetherianRing (amalgamatedDuplication R S f E)))
 
 end Audit.A3549s7

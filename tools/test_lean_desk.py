@@ -197,6 +197,31 @@ class Flow(FlowBase):
         self.assertEqual(got, [('alice', 'audit', 20), ('alice', 'main', 6), ('alice', 'problem', 6),
                                ('bob', 'main', 24), ('bob', 'problem', 24)])
 
+    def test_gist_meta_change_after_check_is_rejected(self):
+        """Gist 里的 meta.json 也进 digest：检查之后只改 meta、不改正文和 Lean，record 也要拒收。"""
+        gid = '0123456789abcdef0123'
+        url = f'https://api.github.com/gists/{gid}'
+        meta = {'version': 'v2', 'claims': [{'name': 'claim_1', 'label': 'Theorem 1', 'original': 'x'}]}
+        changed = {'version': 'v2', 'claims': [{'name': 'claim_1', 'label': 'Theorem 1', 'original': 'x'},
+                                               {'name': 'claim_2', 'label': 'Lemma 2', 'original': 'y'}]}
+        gist = lambda d: json.dumps({'owner': {'login': 'alice'},
+                                     'files': {'meta.json': {'filename': 'meta.json', 'content': json.dumps(d), 'truncated': False}}})
+        body = (f'https://gist.github.com/alice/{gid}\n\n```lean\nimport Mathlib\n\n'
+                'def claim_1 : Prop := ∀ n : ℕ, 1 < n → ∃ p, Nat.Prime p ∧ p ∣ n\n```')
+        ci._FETCHED.clear()
+        ci._FETCHED[url] = gist(meta)
+        try:
+            env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=body, ISSUE_USER='alice',
+                       ISSUE_NUMBER='10', COMMENT='')
+            with mock.patch.dict(os.environ, env):
+                lean_desk.check(self.out)
+                ci._FETCHED[url] = gist(changed)   # 检查之后、记录之前改 Gist 里的 meta
+                lean_desk.record(self.out)
+            self.assertNotIn('A10', lean_desk.state()['forms'])
+            self.assertIn('被改过', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
+        finally:
+            ci._FETCHED.clear()
+
     def test_ok_review_needs_own_readback_and_as_printed(self):
         form = FORM.replace('"original": "Every n > 1 has a prime factor."}',
                             '"original": "Every n > 1 has a prime factor.", "plain": "每个大于 1 的自然数都有素因子。"}')
@@ -220,7 +245,7 @@ class Flow(FlowBase):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1', coverage=dict(results=['Theorem 1'], missing=[]))}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='retired', equiv=[],
                                reviews=[dict(user='r', issue=5, verdict='ok')], reports=[dict(user='m', issue=6, status='accepted')]),
-            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', status='proved', equiv=[],
+            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', label='Theorem 1', status='proved', equiv=[],
                                reviews=[dict(user='r', issue=5, verdict='ok'), dict(user='q', issue=7, verdict='ok')],
                                reports=[], result=dict(user='p', issue=8))})
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
@@ -251,6 +276,112 @@ class Flow(FlowBase):
         s['claims']['A1.claim_2']['status'] = 'frozen'
         s['claims']['A1.claim_1']['status'] = 'frozen'
         self.assertEqual(lean_desk.audited_papers(s), {})                 # 没证完的超过三分之一
+
+    def audit_state(self, forms):
+        """forms：[(形式化, 用户, issue, {结论: (状态, 证完时间)}, 缺的结论)]；没写也不缺的就是写进了 skipped。"""
+        res = [f'Theorem {i}' for i in range(1, 11)]
+        s = dict(forms={}, claims={})
+        for fid, user, issue, claims, missing in forms:
+            s['forms'][fid] = dict(id=fid, user=user, issue=issue, paper='1', coverage=dict(results=res, missing=missing))
+            for n, (label, (status, at)) in enumerate(claims.items(), 1):
+                cid = f'{fid}.claim_{n}'
+                s['claims'][cid] = dict(id=cid, form=fid, paper='1', user=user, label=label, status=status, equiv=[], reviews=[],
+                                        reports=[], result=dict(kind='prove', user=user, issue=issue, at=at) if at else None)
+        return s
+
+    def shares(self, s):
+        return {u: round(x, 3) for u, (x, _) in (lean_desk.audited_papers(s).get('1') or {}).get('shares', {}).items()}
+
+    def test_skipped_results_earn_nothing(self):
+        """只证 1 条、其余 9 条写进 skipped：算审完，但只给 1/10。"""
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.1})
+        self.assertEqual([r['points'] for r in lean_desk.credits(s, lambda p: 10) if r['kind'] == 'audit'], [20])
+
+    def test_late_copy_of_covered_results_takes_no_share(self):
+        """a 证完 9 条，b 补最后 1 条时把其余 9 条也写进 skipped，或原样重写重证一遍：a 的份额都不变。"""
+        nine = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(1, 10)}
+        last = {'Theorem 10': ('proved', '2026-12-05')}
+        a = ('A1', 'a', 1, nine, ['Theorem 10'])
+        self.assertEqual(self.shares(self.audit_state([a, ('A2', 'b', 2, last, [])])), {'a': 0.9, 'b': 0.1})
+        copy = {**{k: ('proved', '2026-12-05') for k in nine}, **last}
+        self.assertEqual(self.shares(self.audit_state([a, ('A2', 'b', 2, copy, [])])), {'a': 0.9, 'b': 0.1})
+
+    def test_result_goes_to_whoever_finished_first(self):
+        """a 先写但还没证，b 后写先证完：归 b；a 之后再证完也不抢回，b 的分不会掉。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        b = ('A2', 'b', 2, {'Theorem 1': ('proved', '2026-12-03')}, [f'Theorem {i}' for i in range(2, 11)])
+        for mine in (('frozen', ''), ('proved', '2026-12-09')):
+            self.assertEqual(self.shares(self.audit_state([('A1', 'a', 1, {'Theorem 1': mine, **rest}, []), b])), {'a': 0.9, 'b': 0.1})
+
+    def test_split_parts_and_proof_steps(self):
+        """一条分几小条写的要全证完才算；「Proof step of Theorem …」只是证明里的一步，不算证完那条定理。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(3, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1 (i)': ('proved', '2026-12-01'), 'Theorem 1 (ii)': ('frozen', ''),
+                                             'Proof step of Theorem 2: kernel': ('proved', '2026-12-01'), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.8})
+
+    def test_label_must_name_the_result_itself(self):
+        for label in ('Theorem 1', 'theorem 1 (Iso)', 'Thm. 1', 'Theorem 1 (ii)', 'Main Theorem 1', 'Theorem 1: bound', 'Theorem 1 for all n', 'PDF p. 8, Theorem 1, thm:mixed', 'pp. 3–4, Theorem 1'):
+            self.assertTrue(ci.states_result('Theorem 1', label), label)
+        for label in ('Proof step of Theorem 1', 'Theorem 1 proof, Case 1', 'PDF p. 5, proof of Theorem 1', 'Key step of Theorem 1',
+                      'Special case of Theorem 1', 'Theorem 1, special case n = 2', 'Lemma 7, used in Theorem 1', 'Theorem 1.1',
+                      'Theorem 2, Theorem 1', 'Lemma 1', 'Example after Theorem 1', 'Lemma (lem:x)', ''):
+            self.assertFalse(ci.states_result('Theorem 1', label), label)
+        self.assertTrue(ci.states_result('Lemma B.0.2', 'Lemma B.0.2 (Foo)'))
+        self.assertTrue(ci.states_result('Corollary (after Theorem 20)', 'Corollary (after Theorem 20)'))
+        self.assertFalse(ci.states_result('Corollary (after Theorem 20)', 'Theorem 20'))
+        self.assertFalse(ci.states_result('Theorem 1 (i)', 'Theorem 1 (ii)'))
+        self.assertTrue(ci.states_result('Theorem III.3', 'Theorem III.3 (Foo)'))
+        self.assertFalse(ci.states_result('Theorem III.3', 'Theorem III.4 (Foo)'))
+        self.assertFalse(ci.states_result('Theorem 4-1', 'Theorem 4-2 (Foo)'))
+
+    def test_result_also_listed_as_skipped_is_not_done(self):
+        """只证了 Theorem 1 的 (i)，把 (ii) 写进 skipped：不算证完 Theorem 1。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1 (i)': ('proved', '2026-12-01'), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 1.0})
+        s['forms']['A1']['skipped'] = [dict(label='Theorem 1 (ii)', why='x')]
+        self.assertEqual(self.shares(s), {'a': 0.9})
+        for label, share in (('Theorem 1, general case n ≥ 3', 0.9), ('Remaining cases of Theorem 1', 0.9), ('Part of Theorem 1', 0.9),
+                             ('Proof step of Theorem 1', 1.0), ('Remark after Theorem 1', 1.0), ('Corollary 5 of Theorem 1', 1.0)):
+            s['forms']['A1']['skipped'] = [dict(label=label, why='x')]
+            self.assertEqual(self.shares(s), {'a': share}, label)
+
+    def test_leaves_open_reads_lists_and_ranges(self):
+        res = [f'Theorem {i}' for i in range(1, 13)]
+        for label, want in {
+                'Theorem 1, Theorem 2 and Theorem 3, general n': {1, 2, 3}, 'Theorem 1 for n ≥ 3; Theorems 2–3': {1, 2, 3},
+                'Theorem 1–10, general n': set(range(1, 11)), 'Theorem 1-10, general n': set(range(1, 11)),
+                'Theorems 1 to 4': {1, 2, 3, 4}, 'Theorems 1, 2, and 5': {1, 2, 5}, 'Theorem 1, n = 2, 3': {1},
+                'Theorem 1 for n≥3 (using compactness)': {1}, 'Theorem 1, remaining cases, see Table 2': {1},
+                'Theorem 1 (ii), using Lemma 3': {1}, 'Corollary 5 of Theorem 1': set(), 'Theorem 2, as in Theorem 4': {2},
+                'Remark after Theorem 1': set(), 'Theorem 1 proof, step 2': set(), 'Theorem 1 (i), (ii)': {1}, '': set()}.items():
+            self.assertEqual({i for i, r in enumerate(res, 1) if ci.leaves_open(r, label)}, want, label)
+        self.assertTrue(ci.leaves_open('Theorem 4-1', 'Theorem 4-1, general case'))
+        self.assertFalse(ci.leaves_open('Theorem 4-2', 'Theorem 4-1, general case'))
+        self.assertTrue(ci.leaves_open('Lemma 2.3', 'Lemmas 2.1–2.4'))
+        self.assertTrue(ci.leaves_open('Theorem 4.2', 'Lemma 3.1, Theorem 4.2 and Corollary 4.3; Lemma 4.1 equations (4.2)'))
+        self.assertTrue(ci.leaves_open('Lemma 4.1', 'Lemma 3.1, Theorem 4.2 and Corollary 4.3; Lemma 4.1 equations (4.2)'))
+
+    def test_unproved_case_keeps_result_open(self):
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01'), 'Theorem 1, otherwise case': ('frozen', ''), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.9})
+
+    def test_late_equivalence_does_not_take_back_points(self):
+        """a 先交证明、等价后证出；b 中间先证完并计了分：归 b，不被抢回。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01'), **rest}, []),
+                              ('A2', 'b', 2, {'Theorem 1': ('proved', '2026-12-03')}, [f'Theorem {i}' for i in range(2, 11)])])
+        late = s['claims']['A1.claim_1']
+        with mock.patch.object(lean_desk, 'needs_second', lambda c, _s: c is late):
+            self.assertEqual(self.shares(s), {'a': 0.9, 'b': 0.1})
+            s['claims']['A1s1.claim_1'] = dict(late, id='A1s1.claim_1', form='A1s1', user='d', status='second', result=None)
+            s['forms']['A1s1'] = dict(id='A1s1', user='d', paper='1', second_of=late['id'])
+            late['equiv'] = [dict(other='A1s1.claim_1', at='2026-12-09')]
+            self.assertTrue(lean_desk.proof_counts(late, s))
+            self.assertEqual(self.shares(s), {'a': 0.9, 'b': 0.1})
 
     def test_uncounted_coverage_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
@@ -663,6 +794,15 @@ class Guard(unittest.TestCase):
             self.assertTrue(any(why in p for p in lean_check.guard('import Mathlib\n' + bad)), bad)
         self.assertTrue(lean_check.guard('import Lean\n'))
         self.assertEqual(lean_check.guard('import Mathlib\nimport Audit.A3\n', allowed_audit={'Audit.A3'}), [])
+
+    def test_guard_blocks_sorry_ax_notation_variants_and_zero_set_option(self):
+        for bad, why in [('def x := sorryAx', 'sorry'), ('elab_rules : term', '元编程'), ('macro_rules x', '元编程'),
+                         ('infixl:60 x y', 'infixl'), ('infixr:60 x y', 'infixr'),
+                         ('theorem t : True := by\n  set_option maxHeartbeats 0 in trivial', '不能是 0'),
+                         ('theorem t : True := by\n  set_option maxRecDepth 0 in trivial', '不能是 0')]:
+            self.assertTrue(any(why in p for p in lean_check.guard('import Mathlib\n' + bad)), bad)
+        ok = 'import Mathlib\ntheorem t (n : ℕ) : n ≤ n := by\n  set_option maxHeartbeats 400000 in simp\n'
+        self.assertEqual(lean_check.guard(ok), [])
 
     def test_equiv_guard_blocks_refute_and_prove_claim_leaks_and_injects_meta_check(self):
         """等价目标禁止引用原模块 prove_claim_k / refute_claim_k，且在查询脚本里注入内核级非空洞检查。"""
@@ -1630,3 +1770,53 @@ class DoiPapers(unittest.TestCase):
         s = dict(models={'doi:10.5277/oa160312': '几何光学近似'})
         self.assertIn('物理模型未核', lean_desk.model_note(s, 'doi:10.5277/oa160312'))
         self.assertEqual(lean_desk.model_note(s, '2501.00001'), '')
+
+
+class MetaCaps(unittest.TestCase):
+    """meta.json 字段长度上限：免得超长 label / skipped 塞进数据和提示词。"""
+
+    @staticmethod
+    def body(claims=None, skipped=None):
+        return '```json\n' + json.dumps({'claims': claims or [], 'skipped': skipped or []}) + '\n```'
+
+    def test_label_and_skipped_lengths_are_capped(self):
+        claim = lambda label: [{'name': 'claim_1', 'label': label, 'original': 'x'}]
+        self.assertEqual(lean_desk.form_meta(self.body(claim('T' * lean_check.MAX_LABEL_CHARS)), 'u')['claims'][0]['label'],
+                         'T' * lean_check.MAX_LABEL_CHARS)
+        with self.assertRaisesRegex(ValueError, 'label 太长'):
+            lean_desk.form_meta(self.body(claim('T' * (lean_check.MAX_LABEL_CHARS + 1))), 'u')
+        many = [{'label': 'L', 'why': 'w'} for _ in range(lean_check.MAX_SKIPPED_ITEMS + 1)]
+        with self.assertRaisesRegex(ValueError, 'skipped 最多'):
+            lean_desk.form_meta(self.body(skipped=many), 'u')
+        with self.assertRaisesRegex(ValueError, 'why 太长'):
+            lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * (lean_check.MAX_SKIPPED_WHY + 1)}]), 'u')
+        self.assertTrue(lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * lean_check.MAX_SKIPPED_WHY}]), 'u')['skipped'])
+
+    def test_existing_longest_label_still_fits(self):
+        """线上最长的 label 是 228 字（A1674 的 skipped），上限要放得下。"""
+        self.assertTrue(lean_desk.form_meta(self.body(skipped=[{'label': 'L' * 228, 'why': 'w'}]), 'u')['skipped'])
+
+
+class Digest(FlowBase):
+    def record_after(self, edit):
+        env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=FORM, ISSUE_USER='alice', ISSUE_NUMBER='10', COMMENT='')
+        with mock.patch.dict(os.environ, env):
+            lean_desk.check(self.out)
+            f = Path(self.out) / 'verdict.json'
+            v = json.loads(f.read_text(encoding='utf-8'))
+            self.assertTrue(v['ok'], v)
+            edit(v)
+            f.write_text(json.dumps(v), encoding='utf-8')
+            lean_desk.record(self.out)
+        return 'A10' in lean_desk.state()['forms']
+
+    def test_verdict_from_old_code_is_still_recorded(self):
+        """上线那一刻排队中的 formalise：verdict 是旧代码写的，没有 meta_sha256，照样记录。"""
+        self.assertTrue(self.record_after(lambda v: v.pop('meta_sha256')))
+
+    def test_meta_hash_mismatch_is_rejected(self):
+        self.assertFalse(self.record_after(lambda v: v.update(meta_sha256='0' * 64)))
+
+    def test_meta_hash_ignores_line_endings(self):
+        self.assertEqual(lean_desk.meta_digest('{\r\n}'), lean_desk.meta_digest('{\n}'))
+        self.assertNotEqual(lean_desk.meta_digest('{}'), lean_desk.meta_digest('{"a":1}'))

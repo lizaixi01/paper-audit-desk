@@ -4,16 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s47
 
+noncomputable def graphSpectralRadius {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  sSup (spectrum ℝ (G.adjMatrix ℝ))
+
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (k l : ℕ) (V : Finset ℕ)
-  (Γ : ℕ → Finset ℕ) (d : ℕ → ℕ) (e : Finset ℕ → Finset ℕ → ℕ),
-  n ≥ 1 →
-  (∀ u ∈ V, u ∈ V →
-    let A := Γ u
-    let B := V \ (Γ u ∪ {u})
-    (A.sum (fun v => d v - k - 1)) = (V.card - d u - 1) * l) →
-  (∀ u v : ℕ, u ∈ V → v ∈ V → u ≠ v →
-    ((u ∈ Γ v) → (Γ u ∩ Γ v).card = k) ∧
-    ((u ∉ Γ v) → (Γ u ∩ Γ v).card = l))
+  ∀ (n k l Δ : ℕ) (V : Type) [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj],
+    k ≤ l →
+    Fintype.card V = n →
+    G.maxDegree = Δ →
+    (∀ u v : V, G.Adj u v → Nat.card (G.commonNeighbors u v) ≤ k) →
+    (∀ u v : V, u ≠ v → Nat.card (G.commonNeighbors u v) ≤ l) →
+    G.Connected →
+    graphSpectralRadius G =
+      min (Δ : ℝ)
+        (((k : ℝ) - (l : ℝ) + 1 +
+          Real.sqrt (((k : ℝ) - (l : ℝ) + 1) ^ 2 + 4 * (l : ℝ) * ((n : ℝ) - 1))) / 2) →
+    graphSpectralRadius G =
+      ((k : ℝ) - (l : ℝ) + 1 +
+        Real.sqrt (((k : ℝ) - (l : ℝ) + 1) ^ 2 + 4 * (l : ℝ) * ((n : ℝ) - 1))) / 2 →
+    ((k : ℝ) - (l : ℝ) + 1 +
+      Real.sqrt (((k : ℝ) - (l : ℝ) + 1) ^ 2 + 4 * (l : ℝ) * ((n : ℝ) - 1))) / 2 < (Δ : ℝ) →
+    (Δ : ℝ) ^ 2 - (Δ : ℝ) * ((k : ℝ) - (l : ℝ) + 1) > (l : ℝ) * ((n : ℝ) - 1) ∧
+    (graphSpectralRadius G) ^ 2 - ((k : ℝ) + 1 - (l : ℝ)) * graphSpectralRadius G -
+      ((n : ℝ) - 1) * (l : ℝ) = 0
 
 end Audit.A3835s47

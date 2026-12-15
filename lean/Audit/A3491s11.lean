@@ -4,20 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s11
 
-def bohrSet {G C : Type*} (ev : C → G → ℂ) (Γ : Finset C) (ρ : C → ℝ) : Set G :=
-  {x | ∀ γ ∈ Γ, ‖ev γ x - 1‖ < ρ γ}
+def BohrSet {N : ℕ} (Γ : Finset (AddChar (ZMod N) ℂ))
+    (ρ : AddChar (ZMod N) ℂ → ℝ) : Set (ZMod N) :=
+  {x | ∀ γ ∈ Γ, ‖γ x - 1‖ < ρ γ}
 
-def IsRegular {G C : Type*} (ev : C → G → ℂ) (Γ : Finset C) (ρ : C → ℝ) : Prop :=
-  ∀ κ : ℝ, |κ| ≤ (2 : ℝ) ^ (-6 : ℤ) * (Γ.card : ℝ)⁻¹ →
-    |((bohrSet ev Γ (fun γ => ρ γ * (1 + κ))).ncard : ℝ) - ((bohrSet ev Γ ρ).ncard : ℝ)| ≤
-      (2 : ℝ) ^ (6 : ℤ) * (Γ.card : ℝ) * |κ| * ((bohrSet ev Γ ρ).ncard : ℝ)
+def shrinkBohr {N : ℕ} (Γ : Finset (AddChar (ZMod N) ℂ))
+    (ρ : AddChar (ZMod N) ℂ → ℝ) (lam : ℝ) : Set (ZMod N) :=
+  BohrSet Γ (fun γ => lam * ρ γ)
+
+def Regular {N : ℕ} (Γ : Finset (AddChar (ZMod N) ℂ))
+    (ρ : AddChar (ZMod N) ℂ → ℝ) : Prop :=
+  ∀ κ : ℝ, |κ| ≤ ((2 : ℝ) ^ (-6 : ℤ)) * (Γ.card : ℝ)⁻¹ →
+    |((BohrSet Γ (fun γ => (1 + κ) * ρ γ)).ncard : ℝ) -
+      (BohrSet Γ ρ).ncard| ≤
+      ((2 : ℝ) ^ (6 : ℤ)) * (Γ.card : ℝ) * |κ| * (BohrSet Γ ρ).ncard
 
 def claim_1 : Prop :=
-  ∀ (N : ℕ), Nat.Prime N →
-    ∀ (C : Type), ∀ (ev : C → ZMod N → ℂ),
-      ∀ (Γ : Finset C), ∀ (ρ : C → ℝ),
-        (∀ γ, 0 ≤ ρ γ ∧ ρ γ ≤ 2) →
-          ∃ lam : ℝ, (1 / 2 ≤ lam ∧ lam ≤ 1) ∧
-            IsRegular ev Γ (fun γ => lam * ρ γ)
+  ∀ {N : ℕ} (Γ : Finset (AddChar (ZMod N) ℂ))
+    (ρ : AddChar (ZMod N) ℂ → ℝ),
+    (∀ γ, ρ γ ∈ Set.Icc (0 : ℝ) 2) →
+    ∃ lam : ℝ, lam ∈ Set.Icc (1 / 2 : ℝ) 1 ∧
+      Regular Γ (fun γ => lam * ρ γ)
 
 end Audit.A3491s11

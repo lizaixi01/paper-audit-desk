@@ -4,35 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3540s8
 
-noncomputable def dotR {d : Nat} (c w : Fin d → ℝ) : ℝ := ∑ i, c i * w i
-noncomputable def zStarR {d : Nat} (S : Set (Fin d → ℝ)) (c : Fin d → ℝ) : ℝ := ⨅ w ∈ S, dotR c w
-noncomputable def wStarSetR {d : Nat} (S : Set (Fin d → ℝ)) (c : Fin d → ℝ) : Set (Fin d → ℝ) := {w | w ∈ S ∧ ∀ u ∈ S, dotR c w ≤ dotR c u}
-noncomputable def suppR {d : Nat} (S : Set (Fin d → ℝ)) (c : Fin d → ℝ) : ℝ := ⨆ w ∈ S, dotR c w
-noncomputable def ellSR {d : Nat} (S : Set (Fin d → ℝ)) (wstar : (Fin d → ℝ) → (Fin d → ℝ)) (hat c : Fin d → ℝ) : ℝ :=
-  suppR S (fun i => c i - 2 * hat i) + 2 * dotR hat (wstar c) - zStarR S c
-noncomputable def claim_1 : Prop :=
-  ∀ {d p m n : Nat} (A : Fin m → Fin d → ℝ) (b : Fin m → ℝ)
-    (S : Set (Fin d → ℝ)) (wstar : (Fin d → ℝ) → (Fin d → ℝ))
-    (x : Fin n → (Fin p → ℝ)) (c : Fin n → (Fin d → ℝ))
-    (lam : ℝ) (Omega : (Fin d → Fin p → ℝ) → ℝ),
-    0 < n → 0 ≤ lam →
-    S = {w | ∀ k : Fin m, b k ≤ ∑ i : Fin d, A k i * w i} →
+def dot {d : ℕ} (u v : Fin d → ℝ) : ℝ := ∑ j, u j * v j
+
+noncomputable def support {d : ℕ} (S : Set (Fin d → ℝ)) (c : Fin d → ℝ) : ℝ :=
+  sSup ((fun w => dot c w) '' S)
+
+noncomputable def spoPlus {d : ℕ} (S : Set (Fin d → ℝ)) (oracle : (Fin d → ℝ) → Fin d → ℝ)
+    (z : (Fin d → ℝ) → ℝ) (prediction cost : Fin d → ℝ) : ℝ :=
+  support S (cost - 2 • prediction) + 2 * dot prediction (oracle cost) - z cost
+
+def outer {d p : ℕ} (w : Fin d → ℝ) (x : Fin p → ℝ) : Matrix (Fin d) (Fin p) ℝ :=
+  fun j k => w j * x k
+
+def traceInner {d p : ℕ} (U V : Matrix (Fin d) (Fin p) ℝ) : ℝ :=
+  ∑ j, ∑ k, U j k * V j k
+
+def claim_1 : Prop :=
+  ∀ (d p m n : ℕ) (S : Set (Fin d → ℝ))
+    (A : Matrix (Fin m) (Fin d) ℝ) (b : Fin m → ℝ)
+    (oracle : (Fin d → ℝ) → Fin d → ℝ)
+    (z : (Fin d → ℝ) → ℝ)
+    (x : Fin n → Fin p → ℝ) (c : Fin n → Fin d → ℝ)
+    (Omega : Matrix (Fin d) (Fin p) ℝ → ℝ) (lambda : ℝ),
     S.Nonempty → IsCompact S → Convex ℝ S →
-    (∀ cc : Fin d → ℝ, wstar cc ∈ wStarSetR S cc) →
-    let Bx : (Fin d → Fin p → ℝ) → Fin n → (Fin d → ℝ) :=
-      fun B i j => ∑ t : Fin p, B j t * x i t
-    let lhs : (Fin d → Fin p → ℝ) → ℝ :=
-      fun B => (n : ℝ)⁻¹ * (∑ i : Fin n, ellSR S wstar (Bx B i) (c i)) + lam * Omega B
-    let rhs : (Fin d → Fin p → ℝ) → (Fin n → Fin m → ℝ) → ℝ :=
-      fun B pp => (n : ℝ)⁻¹ * (∑ i : Fin n,
-        (-(∑ k : Fin m, b k * pp i k)
-         + 2 * (∑ a : Fin d, ∑ t : Fin p, wstar (c i) a * x i t * B a t)
-         - zStarR S (c i))) + lam * Omega B
-    let feas : (Fin d → Fin p → ℝ) → (Fin n → Fin m → ℝ) → Prop :=
-      fun B pp => (∀ i : Fin n, ∀ a : Fin d,
-        (∑ k : Fin m, A k a * pp i k) = 2 * Bx B i a - c i a) ∧
-        (∀ i : Fin n, ∀ k : Fin m, 0 ≤ pp i k)
-    (⨅ B : Fin d → Fin p → ℝ, lhs B) =
-      ⨅ B : Fin d → Fin p → ℝ, ⨅ pp : Fin n → Fin m → ℝ, ⨅ _ : feas B pp, rhs B pp
+    S = {w | ∀ j, b j ≤ dot (fun k => A j k) w} →
+    (∀ v, oracle v ∈ S ∧ dot v (oracle v) = z v) →
+    ∀ B : Matrix (Fin d) (Fin p) ℝ,
+      ((1 / (n : ℝ)) * ∑ i, spoPlus S oracle z (B.mulVec (x i)) (c i)) + lambda * Omega B =
+      sInf {r : ℝ | ∃ q : Fin n → Fin m → ℝ,
+        (∀ i, 0 ≤ q i) ∧
+        (∀ i j, dot (fun k => A k j) (q i) =
+          2 * (B.mulVec (x i)) j - c i j) ∧
+        r = (1 / (n : ℝ)) * ∑ i,
+          (-dot b (q i) + 2 * traceInner (outer (oracle (c i)) (x i)) B - z (c i)) +
+          lambda * Omega B}
 
 end Audit.A3540s8

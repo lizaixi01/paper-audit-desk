@@ -4,24 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3485s4
 
-def isDirichletMod (n : ℕ) (χ : ℤ → ℂ) : Prop :=
-  (∀ a : ℤ, ¬ Nat.Coprime a.natAbs n → χ a = 0) ∧
-  (∀ a b : ℤ, a ≡ b [ZMOD (n : ℤ)] → χ a = χ b) ∧
-  (∀ a b : ℤ, χ (a * b) = χ a * χ b)
-def isPrimitiveMod (n d : ℕ) (χ : ℤ → ℂ) : Prop :=
-  isDirichletMod n χ ∧ d = n
-def charSum (n e : ℕ) (s : ℤ) (χ : ℤ → ℂ) : ℂ :=
-  ∑ a ∈ Finset.filter (fun a : ℕ => (a : ℤ) ≡ s [ZMOD (e : ℤ)])
-    (Finset.Icc 1 n), χ (a : ℤ)
+def residueSum (n : ℕ) (f : ℤ → ℂ) (e : ℕ) (s : ℤ) : ℂ :=
+  ∑ a ∈ Finset.Icc (1 : ℤ) (n : ℤ), if a % (e : ℤ) = s % (e : ℤ) then f a else 0
+
+def PrimitiveMod (d : ℕ) (χ : ℤ → ℂ) : Prop :=
+  ∀ e : ℕ, e ∣ d → e < d → ∀ s : ℤ,
+    residueSum d χ e s = 0
+
+def DirichletMod (n : ℕ) (χ : ℤ → ℂ) : Prop :=
+  (∀ a b : ℤ, a % (n : ℤ) = b % (n : ℤ) → χ a = χ b) ∧
+  (∀ a : ℤ, ¬ Nat.Coprime a.natAbs n → χ a = 0)
+
 def claim_1 : Prop :=
-  ∀ (n d e : ℕ) (χ χstar : ℤ → ℂ) (s : ℤ),
-    0 < n → 0 < e → d ∣ n → e ∣ n → isDirichletMod n χ →
-    isPrimitiveMod d d χstar →
-    (∀ a : ℤ, χ a =
-      if Nat.Coprime a.natAbs n then χstar a else 0) →
-    charSum n e s χ =
+  ∀ (n d e : ℕ) (χ χs : ℤ → ℂ) (s : ℤ),
+    DirichletMod n χ →
+    d ∣ n →
+    0 < d →
+    PrimitiveMod d χs →
+    (∀ a : ℤ, Nat.Coprime a.natAbs n → χ a = χs a) →
+    e ∣ n →
+    residueSum n χ e s =
       if d ∣ e ∧ Nat.Coprime s.natAbs e then
-        ((Nat.totient n : ℂ) / (Nat.totient e : ℂ)) * χstar s
+        (Nat.totient n : ℂ) / (Nat.totient e : ℂ) * χs s
       else 0
 
 end Audit.A3485s4

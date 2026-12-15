@@ -4,20 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3269s84
 
-def HasDegreeWord (p k : ℕ) [Fact p.Prime] (u : {x : ZMod p // x ≠ 0} → ZMod p) : Prop :=
-  ∃! P : Polynomial (ZMod p),
-    P.natDegree ≤ p - 1 - 1 ∧ P.natDegree = k ∧
-      ∀ x : {x : ZMod p // x ≠ 0}, Polynomial.eval x.val P = u x
+open Finset Polynomial
 
-def IsDeepHoleWord (p k : ℕ) [Fact p.Prime] (u : {x : ZMod p // x ≠ 0} → ZMod p) : Prop :=
-  (∃ Q : Polynomial (ZMod p), Q.natDegree ≤ k - 1 ∧
-    (Finset.univ.filter (fun x => u x ≠ Polynomial.eval x.val Q)).card = p - 1 - k) ∧
-  ∀ Q : Polynomial (ZMod p), Q.natDegree ≤ k - 1 →
-    p - 1 - k ≤ (Finset.univ.filter (fun x => u x ≠ Polynomial.eval x.val Q)).card
+noncomputable def evalWord (p : ℕ) (f : Polynomial (ZMod p)) : ZMod p → ZMod p :=
+  fun x => f.eval x
+
+noncomputable def wordDeg (p : ℕ) (u : ZMod p → ZMod p) : ℕ :=
+  sInf {d : ℕ | ∃ f : Polynomial (ZMod p), f.natDegree ≤ d ∧
+    ∀ x : ZMod p, x ≠ 0 → f.eval x = u x}
+
+noncomputable def hamDist {p : ℕ} [Fact p.Prime]
+    (u v : ZMod p → ZMod p) : ℕ :=
+  (Finset.univ.filter (fun x : ZMod p => x ≠ 0 ∧ u x ≠ v x)).card
+
+noncomputable def codeDist {p : ℕ} [Fact p.Prime]
+    (u : ZMod p → ZMod p) (k : ℕ) : ℕ :=
+  sInf {d : ℕ | ∃ f : Polynomial (ZMod p), f.natDegree < k ∧
+    hamDist u (evalWord p f) = d}
 
 def claim_1 : Prop :=
-  ∀ k : ℕ, 1 ≤ k → ∃ B : ℕ, ∀ (p : ℕ) [Fact p.Prime], B ≤ p → k ≤ p - 1 →
-    ∀ u : {x : ZMod p // x ≠ 0} → ZMod p,
-      HasDegreeWord p k u ↔ IsDeepHoleWord p k u
+  ∃ c : ℕ → ℕ, ∀ (p : ℕ) (hp : p.Prime) (k : ℕ), 1 ≤ k → k < p → c k ≤ p →
+    letI : Fact p.Prime := ⟨hp⟩
+    ∀ u : ZMod p → ZMod p, wordDeg p u = k ↔ codeDist u k = p - 1 - k
 
 end Audit.A3269s84

@@ -4,29 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3847s5
 
-def mapeLe (p y t : ℝ) : Prop :=
-  (y = 0 ∧ p ≠ y) ∨ (y = 0 ∧ p = y ∧ t ≤ 1) ∨ (y ≠ 0 ∧ t ≤ |p - y| / |y|)
+noncomputable def mapeIndicator (p y t : ℝ) : Bool :=
+  if y = 0 then decide (p = 0 ∧ t ≤ 1) else decide (t ≤ |p - y| / |y|)
 
-def maeLe (p y t : ℝ) : Prop :=
-  t ≤ |p - y|
+noncomputable def maeIndicator (p y t : ℝ) : Bool :=
+  decide (t ≤ |p - y|)
 
-def hPlusMAPE {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) : Set (((Fin d → ℝ) × ℝ × ℝ) → ℝ) :=
-  {h | ∃ g ∈ G, ∀ z, (mapeLe (g z.1) z.2.1 z.2.2 ∧ h z = 1) ∨ (¬ mapeLe (g z.1) z.2.1 z.2.2 ∧ h z = 0)}
+noncomputable def mapeClass {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) :
+    Set ((Fin d → ℝ) × ℝ × ℝ → Bool) :=
+  {h | ∃ g ∈ G, ∀ x y t, h (x, y, t) = mapeIndicator (g x) y t}
 
-def hPlusMAE {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) : Set (((Fin d → ℝ) × ℝ × ℝ) → ℝ) :=
-  {h | ∃ g ∈ G, ∀ z, (maeLe (g z.1) z.2.1 z.2.2 ∧ h z = 1) ∨ (¬ maeLe (g z.1) z.2.1 z.2.2 ∧ h z = 0)}
+noncomputable def maeClass {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) :
+    Set ((Fin d → ℝ) × ℝ × ℝ → Bool) :=
+  {h | ∃ g ∈ G, ∀ x y t, h (x, y, t) = maeIndicator (g x) y t}
 
-noncomputable def traceCard {X : Type*} (F : Set (X → ℝ)) (m : ℕ) (z : Fin m → X) : ℕ∞ :=
-  (Nat.card {θ : Fin m → ℝ // ∃ f ∈ F, ∀ i, θ i = f (z i)} : ℕ∞)
+noncomputable def shatters {α : Type*} (F : Set (α → Bool)) (n : ℕ) : Prop :=
+  ∃ points : Fin n → α,
+    ∀ θ : Fin n → Bool, ∃ f ∈ F, ∀ i, f (points i) = θ i
 
-noncomputable def shatterCoeff {X : Type*} (F : Set (X → ℝ)) (m : ℕ) : ℕ∞ :=
-  ⨆ z : Fin m → X, traceCard F m z
+noncomputable def vcDim {α : Type*} (F : Set (α → Bool)) : ENat :=
+  sSup {v | ∃ n : ℕ, v = n ∧ shatters F n}
 
-noncomputable def vcDim {X : Type*} (F : Set (X → ℝ)) : ℕ∞ :=
-  sSup {n : ℕ∞ | ∃ m : ℕ, 0 < m ∧ n = (m : ℕ∞) ∧ shatterCoeff F m = ((2 ^ m : ℕ) : ℕ∞)}
-
-def claim_1 : Prop :=
-  ∀ (d : ℕ) (G : Set ((Fin d → ℝ) → ℝ)), (∀ g ∈ G, Measurable g) →
-    vcDim (hPlusMAPE G) ≤ vcDim (hPlusMAE G)
+noncomputable def claim_1 : Prop :=
+  ∀ (d : ℕ) (G : Set ((Fin d → ℝ) → ℝ)),
+    vcDim (mapeClass G) ≤ vcDim (maeClass G)
 
 end Audit.A3847s5

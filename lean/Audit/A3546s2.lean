@@ -4,17 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3546s2
 
-def Yspace (N : ℕ) : Type := { y : Fin N → ℝ // ∀ i, 0 < y i }
-def Tspace (N : ℕ) : Type := { z : Fin N → Fin N → ℝ // ∀ k l, 0 < z k l }
-def Op (A B : Type) : Type := (B → ℝ) → (A → ℝ)
-def compOp {A B C : Type} (f : Op A B) (g : Op B C) : Op A C := fun h => f (g h)
+def YN (N : ℕ) : Type :=
+  { y : Fin N → ℝ // ∀ i, 0 < y i }
+
+def TN (N : ℕ) : Type :=
+  { z : (k : Fin N) → { v : Fin (k + 1) → ℝ // ∀ i, 0 < v i } // True }
+
+def Kernel (S T : Type) : Type :=
+  S → T → Prop
+
 def claim_1 : Prop :=
-  ∀ (N n : ℕ), 1 ≤ N → 1 ≤ n →
-  ∀ (θhat : ℕ → ℝ) (θc : Fin N → ℝ),
-  (∀ (m : ℕ) (j : Fin N), 0 < θhat m + θc j) →
-  ∀ (Pker : Op (Yspace N) (Yspace N))
-    (Kker : Op (Yspace N) (Tspace N))
-    (Piker : Op (Tspace N) (Tspace N)),
-    compOp Pker Kker = compOp Kker Piker
+  ∀ (N : ℕ), 1 ≤ N →
+    ∀ (gamma : ℕ → Fin N → ℝ),
+      ∀ (hatTheta : ℕ → ℝ) (theta : Fin N → ℝ),
+        ∀ (P : (n : ℕ) → Kernel (YN N) (YN N))
+          (Pi : (n : ℕ) → Kernel (TN N) (YN N))
+          (K : Kernel (YN N) (TN N)),
+          (∀ (m : ℕ) (i : Fin N), 1 ≤ m →
+            gamma m i = hatTheta m + theta i ∧ 0 < gamma m i) →
+            ∀ (n : ℕ), 1 ≤ n →
+              ∀ (y : YN N) (z : TN N),
+                (∃ y' : YN N, P n y y' ∧ K y' z) ↔
+                (∃ z' : TN N, K y z' ∧ Pi n z' y)
 
 end Audit.A3546s2

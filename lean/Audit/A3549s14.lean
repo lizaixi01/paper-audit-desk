@@ -4,55 +4,105 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3549s14
 
+def joinSet (R : Type) [CommRing R] (I : Ideal R) : Set (R × R) :=
+  Set.range (fun p : R × ↥I => (p.1, p.1 + (p.2 : R)))
+
+def joinRing (R : Type) [CommRing R] (I : Ideal R) : Subring (R × R) :=
+  Subring.closure (joinSet R I)
+
+def joinFst (R : Type) [CommRing R] (I : Ideal R) :
+    ↥(joinRing R I) →+* R :=
+  (RingHom.fst R R).comp (joinRing R I).subtype
+
+def joinSnd (R : Type) [CommRing R] (I : Ideal R) :
+    ↥(joinRing R I) →+* R :=
+  (RingHom.snd R R).comp (joinRing R I).subtype
+
+def diagHom (R : Type) [CommRing R] : R →+* R × R :=
+  RingHom.prod (RingHom.id R) (RingHom.id R)
+
+def calJ1 (R : Type) [CommRing R] (I J : Ideal R) : Ideal ↥(joinRing R I) :=
+  Ideal.comap (joinFst R I) J
+
+def calJ2 (R : Type) [CommRing R] (I J : Ideal R) : Ideal ↥(joinRing R I) :=
+  Ideal.comap (joinSnd R I) J
+
+def calJ0 (R : Type) [CommRing R] (I J : Ideal R) : Ideal ↥(joinRing R I) :=
+  Ideal.span {x : ↥(joinRing R I) | ∃ j ∈ J, (x : R × R) = (j, j)}
+
+def calJ (R : Type) [CommRing R] (I J : Ideal R) : Ideal ↥(joinRing R I) :=
+  calJ1 R I J ⊓ calJ2 R I J
+
+def frakO1 (R : Type) [CommRing R] (I : Ideal R) : Ideal ↥(joinRing R I) :=
+  Ideal.comap (joinFst R I) ⊥
+
+def idealProd (R : Type) [CommRing R] (J K : Ideal R) : Ideal (R × R) :=
+  Ideal.comap (RingHom.fst R R) J ⊓ Ideal.comap (RingHom.snd R R) K
+
+def liesOver (R : Type) [CommRing R] (I : Ideal R) (P : Ideal R)
+    (Q : Ideal ↥(joinRing R I)) : Prop :=
+  Ideal.comap (diagHom R) (Ideal.map (joinRing R I).subtype Q) = P
+
+def resFieldIso (A : Type) [CommRing A] (B : Type) [CommRing B]
+    (P : Ideal A) (Q : Ideal B) : Prop :=
+  ∀ [hP : P.IsPrime] [hQ : Q.IsPrime],
+    Nonempty (P.ResidueField ≃+* Q.ResidueField)
+
+def resFieldIso3 (A : Type) [CommRing A] (B : Type) [CommRing B]
+    (C : Type) [CommRing C] (P : Ideal A) (Q : Ideal B) (Q' : Ideal C) : Prop :=
+  ∀ [hP : P.IsPrime] [hQ : Q.IsPrime] [hQ' : Q'.IsPrime],
+    Nonempty (P.ResidueField ≃+* Q.ResidueField) ∧
+      Nonempty (P.ResidueField ≃+* Q'.ResidueField)
+
+def locIso (A : Type) [CommRing A] (B : Type) [CommRing B]
+    (P : Ideal A) (Q : Ideal B) : Prop :=
+  ∀ [hP : P.IsPrime] [hQ : Q.IsPrime],
+    Nonempty (Localization.AtPrime P ≃+* Localization.AtPrime Q)
+
+def quotientIso (A : Type) [CommRing A] (B : Type) [CommRing B]
+    (P : Ideal A) (Q : Ideal B) : Prop :=
+  Nonempty ((A ⧸ P) ≃+* (B ⧸ Q))
+
+def localRingWithMax (A : Type) [CommRing A] (M : Ideal A) : Prop :=
+  M.IsMaximal ∧ ∀ J : Ideal A, J.IsMaximal → J = M
+
 def claim_1 : Prop :=
-  ∀ (R : Type*) [CommRing R] (I : Ideal R),
-  I ≠ ⊤ → I ≠ ⊥ →
-  let RI : Set (R × R) := {p | p.1 - p.2 ∈ I}
-  let P1 := fun (P : Ideal R) => {p ∈ RI | p.1 ∈ P}
-  let P2 := fun (P : Ideal R) => {p ∈ RI | p.2 ∈ P}
-  let P0 := fun (P : Ideal R) => {p ∈ RI | p.1 ∈ P ∧ p.2 - p.1 ∈ P * I}
-  let Pc := fun (P : Ideal R) => P1 P ∩ P2 P
-  let O1 : Set (R × R) := {p ∈ RI | p.1 = 0}
-  let O2 : Set (R × R) := {p ∈ RI | p.2 = 0}
-  let isPrimeRI := fun (Q : Set (R × R)) =>
-    Q ⊆ RI ∧ (∀ p ∈ Q, ∀ q ∈ Q, p + q ∈ Q) ∧
-    (0, 0) ∈ Q ∧ (∀ p ∈ Q, -p ∈ Q) ∧
-    (∀ a ∈ RI, ∀ p ∈ Q, a * p ∈ Q ∧ p * a ∈ Q) ∧
-    (∀ a ∈ RI, ∀ b ∈ RI, a * b ∈ Q → a ∈ Q ∨ b ∈ Q) ∧
-    Q ≠ RI
-  let isMaxRI := fun (Q : Set (R × R)) =>
-    Q ⊆ RI ∧ (∀ p ∈ Q, ∀ q ∈ Q, p + q ∈ Q) ∧
-    (0, 0) ∈ Q ∧ (∀ p ∈ Q, -p ∈ Q) ∧
-    (∀ a ∈ RI, ∀ p ∈ Q, a * p ∈ Q ∧ p * a ∈ Q) ∧
-    (∀ Q' : Set (R × R), Q' ⊆ RI →
-      (∀ p ∈ Q', ∀ q ∈ Q', p + q ∈ Q') → (0, 0) ∈ Q' →
-      (∀ p ∈ Q', -p ∈ Q') →
-      (∀ a ∈ RI, ∀ p ∈ Q', a * p ∈ Q' ∧ p * a ∈ Q') →
-      (Q ⊆ Q') → (Q' = Q ∨ Q' = RI))
-  let lyingOver := fun (Q : Set (R × R)) (P : Ideal R) =>
-    Q ⊆ RI ∧ (∀ r : R, (r, r) ∈ Q ↔ r ∈ P)
-  let sqrtRI := fun (Q : Set (R × R)) =>
-    {p ∈ RI | ∃ (n : ℕ) (hn : 0 < n), ∀ (k : ℕ), k < n → ∃ (a : Set (R × R)),
-      a ⊆ Q ∧ p^n = (0,0) ∨ p^n ∈ Q}
-  (∀ (P : Ideal R), P.IsPrime →
-    isPrimeRI (P1 P) ∧ isPrimeRI (P2 P) ∧
-    (∀ Q : Set (R × R), isPrimeRI Q → lyingOver Q P →
-      (Q = P1 P ∨ Q = P2 P)) ∧
-    (P ≤ I →
-      P1 P = P2 P ∧ P1 P = Pc P ∧
-      Pc P = {p ∈ RI | ∀ (n : ℕ) (hn : 0 < n), p^n ∈ P0 P → p^n ∈ Pc P} ∧
-      Pc P = P1 P) ∧
-    (¬ P ≤ I →
-      P1 P ≠ P2 P ∧
-      Pc P = {p ∈ RI | ∃ (n : ℕ), p^n ∈ P0 P}) ∧
-    (P.IsMaximal → isMaxRI (P1 P) ∧ isMaxRI (P2 P)) ∧
-    (∀ r : R, r * r = 0 → r = 0 ↔
-      ∀ p ∈ RI, p * p = (0, 0) → p = (0, 0))) ∧
-  (∀ Q : Set (R × R), isPrimeRI Q →
-    ((O1 ⊆ Q) →
-      ∃ (P : Ideal R), P.IsPrime ∧ Q = P1 P ∧
-        (P ≤ I → Q = P2 P) ∧ (¬ P ≤ I → P1 P ≠ P2 P)) ∧
-    ((¬ O1 ⊆ Q) →
-      ∃ (P : Ideal R), P.IsPrime ∧ ¬ P ≤ I ∧ Q = P2 P))
+  ∀ (R : Type) [CommRing R] (I : Ideal R), I ≠ ⊥ → I ≠ ⊤ →
+    (∀ (P : Ideal R) [hP : P.IsPrime],
+      ((calJ1 R I P).IsPrime ∧ (calJ2 R I P).IsPrime ∧
+        ∀ Q : Ideal ↥(joinRing R I), Q.IsPrime → liesOver R I P Q →
+          Q = calJ1 R I P ∨ Q = calJ2 R I P) ∧
+      (I ≤ P → calJ1 R I P = calJ2 R I P ∧ calJ1 R I P = calJ R I P ∧
+        calJ1 R I P = Ideal.radical (calJ0 R I P) ∧
+        resFieldIso R ↥(joinRing R I) P (calJ R I P)) ∧
+      (¬ I ≤ P → calJ1 R I P ≠ calJ2 R I P ∧
+        calJ R I P = Ideal.radical (calJ0 R I P) ∧
+        resFieldIso3 R ↥(joinRing R I) ↥(joinRing R I) P (calJ1 R I P) (calJ2 R I P)) ∧
+      (P.IsMaximal → (calJ1 R I P).IsMaximal ∧ (calJ2 R I P).IsMaximal) ∧
+      (∀ M : Ideal R, localRingWithMax R M →
+        localRingWithMax ↥(joinRing R I) (calJ R I M) ∧
+          calJ R I M = Ideal.radical (calJ0 R I M) ∧ calJ R I M = calJ1 R I M) ∧
+      ((∀ x : R, x ^ 2 = 0 → x = 0) ↔
+        ∀ x : ↥(joinRing R I), x ^ 2 = 0 → x = 0)) ∧
+    (∀ Q : Ideal ↥(joinRing R I), Q.IsPrime →
+      (¬ frakO1 R I ≤ Q →
+        ∃ P : Ideal R, P.IsPrime ∧
+          Ideal.comap (diagHom R) (Ideal.map (joinRing R I).subtype Q) = P ∧
+          ¬ I ≤ P ∧
+          ∃ Q' : Ideal (R × R), Q'.IsPrime ∧ Q' = idealProd R ⊤ P ∧
+            Ideal.comap (joinRing R I).subtype Q' = Q ∧
+            (∀ Q'' : Ideal (R × R), Q''.IsPrime →
+              Ideal.comap (joinRing R I).subtype Q'' = Q → Q'' = Q') ∧
+            Q = calJ2 R I P ∧ calJ1 R I P ≠ calJ2 R I P ∧
+            locIso ↥(joinRing R I) (R × R) Q Q' ∧
+            locIso (R × R) R Q' P ∧
+            resFieldIso ↥(joinRing R I) R Q P) ∧
+      (frakO1 R I ≤ Q →
+        ∃ P : Ideal R, P.IsPrime ∧ Q = calJ1 R I P ∧
+          (∀ P' : Ideal R, Q = Ideal.comap (joinFst R I) P' ↔ P' = P) ∧
+          (I ≤ P → Q = calJ1 R I P ∧ Q = calJ2 R I P) ∧
+          (¬ I ≤ P → Q = calJ1 R I P ∧ calJ1 R I P ≠ calJ2 R I P) ∧
+          quotientIso ↥(joinRing R I) R Q P ∧
+          resFieldIso ↥(joinRing R I) R Q P))
 
 end Audit.A3549s14

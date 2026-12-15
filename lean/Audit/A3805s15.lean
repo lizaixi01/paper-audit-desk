@@ -4,23 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3805s15
 
-open scoped Classical
+noncomputable def powerFactor (lambda degree : ℝ) : ℝ :=
+  Real.rpow (degree * lambda + 1) (1 / degree)
 
-noncomputable def V_set {V : Type*} [Fintype V] (G : SimpleGraph V) (w : V) (k : ℕ) : Finset V :=
-  Finset.univ.filter (fun v => G.dist w v = k)
-
-noncomputable def f_deg {V : Type*} [Fintype V] (G : SimpleGraph V) (w v : V) : ℕ :=
-  ((G.neighborFinset v).filter (fun u => G.dist w u ≠ 1)).card
+noncomputable def powerFactorPlus (lambda degree : ℝ) : ℝ :=
+  Real.rpow ((degree + 1) * lambda + 1) (1 / (degree + 1))
 
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V), G.Connected →
-    ∀ w : V, (∀ v : V, G.degree v ≤ G.degree w) →
-      ∀ lam : ℝ, 0 < lam →
-        (∏ v ∈ V_set G w 1, ((G.degree v : ℝ) * lam + 1) ^ (1 / (G.degree v : ℝ)))
-          + lam * (∏ v ∈ V_set G w 2,
-              ((((f_deg G w v : ℝ) + 1) * lam + 1) ^ (1 / ((f_deg G w v : ℝ) + 1)))
-                / ((((G.degree v : ℝ) + 1) * lam + 1) ^ (1 / ((G.degree v : ℝ) + 1))))
-          ≥ (((G.degree w : ℝ) + 1) * lam + 1) ^ (1 / ((G.degree w : ℝ) + 1))
-            * (∏ v ∈ V_set G w 1, ((G.degree v : ℝ) * lam + 1) ^ (1 / (G.degree v : ℝ)))
+  ∀ (d f : ℕ → ℕ) (V1 V2 : Finset ℕ) (lambda : ℝ) (delta : ℕ),
+    0 < lambda →
+    1 ≤ delta →
+    (∀ v ∈ V1, 1 ≤ d v) →
+    (∀ v ∈ V2, 1 ≤ d v) →
+    (∀ v ∈ V1, d v ≤ delta) →
+    (∀ v ∈ V2, f v ≤ d v) →
+    V1.card = delta →
+    (∏ v ∈ V1, powerFactor lambda (d v : ℝ)) +
+        lambda * (∏ v ∈ V2,
+          powerFactorPlus lambda (f v : ℝ) /
+            powerFactorPlus lambda (d v : ℝ)) ≥
+      powerFactorPlus lambda (delta : ℝ) *
+        (∏ v ∈ V1, powerFactor lambda (d v : ℝ))
 
 end Audit.A3805s15

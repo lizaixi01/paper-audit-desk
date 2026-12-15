@@ -47,7 +47,7 @@ function Who({ user, close }: { user: string; close: () => void }) {
 
 /**
  * 公告栏弹窗：进站自动弹一次（每次访问一次；勾了「不再提醒」就不再自动弹），
- * 页脚的「公告栏」可以随时再打开（forced）。
+ * 顶栏的「公告栏」可以随时再打开（forced）。
  * 数据只在要弹的时候才请求；三块都没内容时不自动弹。
  */
 export default function Bulletin({ forced, onClosed }: { forced: boolean; onClosed: () => void }) {
@@ -84,7 +84,7 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
     if (open || !ready) return
     touched.current = false
     if (forced) {
-      // 数据还没到就点了页脚：这也算这次访问弹过了，关掉后不再自动弹一遍。
+      // 数据还没到就点了顶栏按钮：这也算这次访问弹过了，关掉后不再自动弹一遍。
       if (due) markBulletinSeen(session())
       setDue(false)
       setMute(bulletinMuted(local()))

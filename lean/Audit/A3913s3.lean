@@ -4,29 +4,38 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3913s3
 
-def flipSet (n : ℕ) (w : Fin n → Bool) (S : Finset (Fin n)) : Fin n → Bool :=
-  fun i => if i ∈ S then !w i else w i
+def flipBits {n : ℕ} (H S : Finset (Fin n)) : Finset (Fin n) := (H \ S) ∪ (S \ H)
 
-def sensitivityAt (n : ℕ) (f : (Fin n → Bool) → Bool) (w : Fin n → Bool) : ℕ :=
-  (Finset.univ.filter fun i => f w ≠ f (flipSet n w {i})).card
+def sensOn {n : ℕ} (f : Finset (Fin n) → Bool) (H : Finset (Fin n)) : ℕ :=
+  (Finset.univ.filter (fun i : Fin n => f H ≠ f (flipBits H {i}))).card
 
-def blockSensitivityAt (n : ℕ) (f : (Fin n → Bool) → Bool) (w : Fin n → Bool) : ℕ :=
-  ((Finset.powerset (Finset.powerset (Finset.univ : Finset (Fin n)))).filter (fun blocks : Finset (Finset (Fin n)) =>
-    (∀ B ∈ blocks, B.Nonempty) ∧
-    (∀ B₁ ∈ blocks, ∀ B₂ ∈ blocks, B₁ ≠ B₂ → Disjoint B₁ B₂) ∧
-    (∀ B ∈ blocks, f w ≠ f (flipSet n w B))
-  )).sup (fun blocks => blocks.card)
+def sens {n : ℕ} (f : Finset (Fin n) → Bool) : ℕ :=
+  Finset.univ.sup (sensOn f)
 
-def sensitivity (n : ℕ) (f : (Fin n → Bool) → Bool) : ℕ :=
-  (Finset.univ : Finset (Fin n → Bool)).sup (fun w => sensitivityAt n f w)
+def bsOn {n : ℕ} (f : Finset (Fin n) → Bool) (H : Finset (Fin n)) : ℕ :=
+  ((Finset.univ : Finset (Finset (Fin n))).powerset.filter
+    (fun 𝓑 => (∀ B ∈ 𝓑, f H ≠ f (flipBits H B)) ∧
+      (∀ B₁ ∈ 𝓑, ∀ B₂ ∈ 𝓑, B₁ ≠ B₂ → Disjoint B₁ B₂))).sup Finset.card
 
-def blockSensitivity (n : ℕ) (f : (Fin n → Bool) → Bool) : ℕ :=
-  (Finset.univ : Finset (Fin n → Bool)).sup (fun w => blockSensitivityAt n f w)
+def bs {n : ℕ} (f : Finset (Fin n) → Bool) : ℕ :=
+  Finset.univ.sup (bsOn f)
 
-def claim_1 : Prop :=
-  ∀ n : ℕ, (∃ m : ℕ, n = m^2 ∧ Even m) →
-    ∃ f : (Fin n → Bool) → Bool,
-      2 * blockSensitivity n f = sensitivity n f ^ 2 ∧
-      sensitivity n f ^ 2 = n
+def Δ (n m i : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun x => (i - 1) * m + 1 ≤ x.val + 1 ∧ x.val + 1 ≤ i * m)
+
+def pairSet (n j : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun x => x.val + 1 = 2 * j - 1 ∨ x.val + 1 = 2 * j)
+
+noncomputable def g (n m i : ℕ) (H : Finset (Fin n)) : Bool :=
+  @Decidable.decide _ (Classical.propDecidable
+    (∃ j : ℕ, (∃ x ∈ Δ n m i, x.val + 1 = 2 * j) ∧ H ∩ Δ n m i = pairSet n j))
+
+noncomputable def claim_1 : Prop :=
+  ∀ n : ℕ, Even n → ∀ m : ℕ, n = m ^ 2 →
+    ∃ f : Finset (Fin n) → Bool,
+      2 * bs f = (sens f) ^ 2 ∧ (sens f) ^ 2 = n ∧
+      ∀ H : Finset (Fin n),
+        f H = @Decidable.decide _ (Classical.propDecidable
+          (∀ i ∈ Finset.Icc 1 m, g n m i H = true))
 
 end Audit.A3913s3

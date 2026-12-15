@@ -4,37 +4,38 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3478s1
 
-noncomputable def intervalSet (x ω : ℝ) : Finset ℕ :=
-  Finset.filter (fun n : ℕ => x / ω < (n : ℝ) ∧ (n : ℝ) ≤ x) (Finset.range (⌊x⌋₊ + 1))
+noncomputable def ivl (x w : ℝ) : Finset ℕ :=
+  (Finset.range (Nat.floor x + 1)).filter
+    (fun n ↦ 0 < n ∧ x / w < (n : ℝ) ∧ (n : ℝ) ≤ x)
 
-noncomputable def denomSum (x ω : ℝ) : ℝ :=
-  ∑ n ∈ intervalSet x ω, (1 : ℝ) / (n : ℝ)
+noncomputable def prob (x w : ℝ) (s : ℕ → Bool) : ℝ :=
+  (∑ n ∈ ivl x w, if s n = true then (1 : ℝ) / (n : ℝ) else 0) /
+    ∑ n ∈ ivl x w, (1 : ℝ) / (n : ℝ)
 
-noncomputable def probInter (x ω : ℝ) (q : ℕ) (r : ℤ) (E : ℤ → Bool) : ℝ :=
-  (∑ n ∈ intervalSet x ω, if E (n : ℤ) ∧ (n : ℤ) % (q : ℤ) = r % (q : ℤ) then (1 : ℝ) / (n : ℝ) else 0) / denomSum x ω
-
-noncomputable def probShifted (x ω : ℝ) (q : ℕ) (r : ℤ) (E : ℤ → Bool) : ℝ :=
-  (∑ n ∈ intervalSet x ω, if E ((q : ℤ) * (n : ℤ) + r) then (1 : ℝ) / (n : ℝ) else 0) / denomSum x ω
-
-noncomputable def expectInter (x ω : ℝ) (q : ℕ) (r : ℤ) (Xv : ℤ → ℂ) : ℂ :=
-  (∑ n ∈ intervalSet x ω, if (n : ℤ) % (q : ℤ) = r % (q : ℤ) then Xv (n : ℤ) / (n : ℂ) else 0) / (denomSum x ω : ℂ)
-
-noncomputable def expectShifted (x ω : ℝ) (q : ℕ) (r : ℤ) (Xv : ℤ → ℂ) : ℂ :=
-  (∑ n ∈ intervalSet x ω, Xv ((q : ℤ) * (n : ℤ) + r) / (n : ℂ)) / (denomSum x ω : ℂ)
+noncomputable def expct (x w : ℝ) (X : ℤ → ℂ) : ℂ :=
+  (∑ n ∈ ivl x w, X (n : ℤ) / (n : ℝ)) /
+    ∑ n ∈ ivl x w, (1 : ℝ) / (n : ℝ)
 
 def claim_1 : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ C : ℝ, 0 ≤ C →
-    ∃ A0 : ℝ, ∀ (x ω A : ℝ) (Hplus q : ℕ) (r : ℤ) (E : ℤ → Bool) (Xv : ℤ → ℂ),
-      A0 ≤ A →
-      (Hplus : ℝ) ≤ A →
-      A ≤ ω →
-      ω ≤ x →
-      0 < q →
-      q ≤ Hplus →
-      |(r : ℝ)| ≤ (Hplus : ℝ) →
-      denomSum x ω ≠ 0 →
-      (∀ z : ℤ, ‖Xv z‖ ≤ C) →
-      |probInter x ω q r E - (1 : ℝ) / (q : ℝ) * probShifted x ω q r E| ≤ ε ∧
-      ‖expectInter x ω q r Xv - (1 : ℂ) / (q : ℂ) * expectShifted x ω q r Xv‖ ≤ ε
+  ∀ (x w : ℝ → ℝ) (Hplus : ℝ),
+    (∀ A : ℝ, 1 ≤ A → 2 ≤ x A ∧ A ≤ w A ∧ w A ≤ x A / Real.log (x A)) →
+    ∀ q : ℕ, 0 < q → (q : ℝ) ≤ Hplus →
+    ∀ r : ℤ, |(r : ℝ)| ≤ Hplus →
+    (∀ P : ℕ → Bool,
+        Filter.Tendsto
+          (fun A : ℝ =>
+            |prob (x A) (w A)
+                (fun n ↦ P n && decide (r ≡ (n : ℤ) [ZMOD q]))
+              - (1 : ℝ) / (q : ℝ) *
+                prob (x A) (w A) (fun n ↦ P (Int.toNat ((q : ℤ) * (n : ℤ) + r)))|)
+          Filter.atTop (nhds 0)) ∧
+    ∀ X : ℤ → ℂ, (∀ n : ℤ, ‖X n‖ ≤ 1) →
+      Filter.Tendsto
+        (fun A : ℝ =>
+          ‖expct (x A) (w A)
+              (fun n : ℤ => X n * if r ≡ n [ZMOD q] then 1 else 0)
+            - (1 : ℝ) / (q : ℝ) *
+              expct (x A) (w A) (fun n : ℤ => X ((q : ℤ) * n + r))‖)
+        Filter.atTop (nhds 0)
 
 end Audit.A3478s1

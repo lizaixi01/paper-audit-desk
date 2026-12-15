@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'data' / 'lean.json'
 NAMES = {'index': 'lean_index.json', 'detail': 'lean_detail.json', 'list': 'lean_list.json'}
 
-# 命题顶层：论文原文摘录，网页不显示。
-DROP_CLAIM = {'original'}
+# 命题顶层：论文原文摘录、给重写第二版的提示，网页不显示。
+DROP_CLAIM = {'original', 'second_hint'}
 # 命题里各条记录（reviews、judge、result、differ、ai_equiv 等）的长文本：
 # 审核意见、复述、逐条判词、重算脚本、Agent 自报信息、报错、定性理由。
 DROP = {'note', 'readback', 'verdicts', 'recompute', 'agent', 'errors', 'reasons', 'two_level'}

@@ -4,19 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s8
 
-def sizeN {V : Type} [Fintype V] [LinearOrder V]
-    (Adj : V → V → Prop) [DecidableRel Adj] : ℕ :=
-  (Finset.univ.filter fun p : V × V => Adj p.1 p.2 ∧ p.1 < p.2).card
+noncomputable def spectralRadius {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
+  letI : DecidableRel G.Adj := Classical.decRel _
+  sSup {x : ℝ | ∃ v : V → ℝ, v ≠ 0 ∧ Matrix.mulVec (G.adjMatrix ℝ) v = x • v}
 
-noncomputable def specRad {V : Type} [Fintype V] [DecidableEq V]
-    (Adj : V → V → Prop) [DecidableRel Adj] : ℝ :=
-  let A : Matrix V V ℝ := Matrix.of fun u v => if Adj u v then (1 : ℝ) else 0
-  if h : Matrix.IsHermitian A then ⨆ i, h.eigenvalues i else 0
+noncomputable def graphSize {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
+  letI : DecidableRel G.Adj := Classical.decRel _
+  G.edgeFinset.card
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (Adj : Fin n → Fin n → Prop) [DecidableRel Adj],
-  (∀ u v : Fin n, Adj u v → Adj v u) →
-  (∀ v : Fin n, ¬ Adj v v) →
-  2 * (sizeN Adj : ℝ) / (n : ℝ) ≤ specRad Adj
+  ∀ {V : Type*} [Fintype V] (G : SimpleGraph V),
+    2 * (graphSize G : ℝ) / (Fintype.card V : ℝ) ≤ spectralRadius G
 
 end Audit.A3835s8

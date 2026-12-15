@@ -4,15 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s6
 
-noncomputable def specRad {V : Type} [Fintype V] [DecidableEq V]
-    (Adj : V → V → Prop) [DecidableRel Adj] : ℝ :=
-  let A : Matrix V V ℝ := Matrix.of fun u v => if Adj u v then (1 : ℝ) else 0
-  if h : Matrix.IsHermitian A then ⨆ i, h.eigenvalues i else 0
+def adjacencyM (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if G.Adj i j then (1 : ℝ) else 0
+
+noncomputable def mu (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : ℝ :=
+  sSup {x : ℝ | (Matrix.charpoly (adjacencyM n G)).eval x = 0}
+
+def isRPartite (n : ℕ) (G : SimpleGraph (Fin n)) (r : ℕ) : Prop :=
+  ∃ f : Fin n → Fin r, ∀ u v : Fin n, G.Adj u v → f u ≠ f v
+
+def isTuran (n : ℕ) (G : SimpleGraph (Fin n)) (r : ℕ) : Prop :=
+  ∃ f : Fin n → Fin r,
+    (∀ u v : Fin n, G.Adj u v → f u ≠ f v) ∧
+    (∀ u v : Fin n, f u ≠ f v → G.Adj u v) ∧
+    (∀ i j : Fin r,
+      abs ((Fintype.card {v : Fin n // f v = i} : ℤ) -
+           (Fintype.card {v : Fin n // f v = j} : ℤ)) ≤ 1)
 
 def claim_1 : Prop :=
-  ∀ (n r : ℕ) (Adj Tadj : Fin n → Fin n → Prop) [DecidableRel Adj] [DecidableRel Tadj],
-  (∀ u v : Fin n, Tadj u v ↔ u ≠ v ∧ (u : ℕ) % r ≠ (v : ℕ) % r) →
-  (∃ f : Fin n → ℕ, (∀ v : Fin n, f v < r) ∧ ∀ u v : Fin n, Adj u v → f u ≠ f v) →
-  specRad Adj < specRad Tadj ∨ Adj = Tadj
+  ∀ (n r : ℕ), n > 0 → r > 0 →
+  ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    isRPartite n G r →
+    (¬ isTuran n G r) →
+    ∀ (T : SimpleGraph (Fin n)) [DecidableRel T.Adj],
+      isTuran n T r → mu n G < mu n T
 
 end Audit.A3835s6

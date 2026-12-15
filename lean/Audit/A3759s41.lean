@@ -4,28 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3759s41
 
-def suppFinset {n : ℕ} {F : Type*} [Field F] [DecidableEq F] (v : Fin n → F) : Finset (Fin n) :=
-  Finset.univ.filter fun i => v i ≠ 0
+open scoped Classical
 
-def isKCore {n : ℕ} {F : Type*} [Field F] [DecidableEq F] (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  ∀ v ∈ L, ¬ suppFinset v ⊆ S
+noncomputable def Supp {K : Type} [Field K] {n : ℕ} (v : Fin n → K) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => v i ≠ 0)
 
-def isGenMatrix {n m : ℕ} {F : Type*} [Field F] (G : Matrix (Fin m) (Fin n) F) (M : Submodule F (Fin n → F)) : Prop :=
-  LinearIndependent F (fun i => G i) ∧ Submodule.span F (Set.range fun i => G i) = M
+def dotLin {K : Type} [Field K] {n : ℕ} (v : Fin n → K) : (Fin n → K) →ₗ[K] K :=
+  ∑ i, (v i) • (LinearMap.proj i : (Fin n → K) →ₗ[K] K)
 
-def columnsIndependent {n m : ℕ} {F : Type*} [Field F] (G : Matrix (Fin m) (Fin n) F) (T : Finset (Fin n)) : Prop :=
-  LinearIndependent F (fun i : T => fun r => G r i.1)
+def orth {K : Type} [Field K] {n : ℕ} (L : Submodule K (Fin n → K)) : Submodule K (Fin n → K) :=
+  ⨅ v : L, LinearMap.ker (dotLin (v : Fin n → K))
 
-def isInfoSet {n m : ℕ} {F : Type*} [Field F] (G : Matrix (Fin m) (Fin n) F) (T : Finset (Fin n)) : Prop :=
-  T.card = m ∧ columnsIndependent G T
+def kCore {K : Type} [Field K] {n : ℕ} (L : Submodule K (Fin n → K)) (S : Finset (Fin n)) : Prop :=
+  ∀ v ∈ L, ¬ (Supp v ⊆ S)
+
+def col {K : Type} [Field K] {m n : ℕ} (G : Matrix (Fin m) (Fin n) K) (i : Fin n) : Fin m → K :=
+  fun r => G r i
+
+def isGenMat {K : Type} [Field K] {n : ℕ} (L : Submodule K (Fin n → K))
+    (G : Matrix (Fin (n - Module.finrank K L)) (Fin n) K) : Prop :=
+  LinearIndependent K (fun r => G r) ∧ Submodule.span K (Set.range G) = orth L
 
 def claim_1 : Prop :=
-  ∀ {n : ℕ} {F : Type*} [Field F] [DecidableEq F] (L M : Submodule F (Fin n → F)),
-    (∀ v, v ∈ M ↔ ∀ u ∈ L, ∑ i, u i * v i = 0) →
-    ∀ {m k : ℕ} (G : Matrix (Fin m) (Fin n) F), m = Module.finrank F M → isGenMatrix G M →
-    ∀ S : Finset (Fin n), S.card = k →
-      (isKCore L S ↔ ∃ T : Finset (Fin n), isInfoSet G T ∧ S ⊆ T) ∧
-      ((∃ T : Finset (Fin n), isInfoSet G T ∧ S ⊆ T) ↔ columnsIndependent G S) ∧
-      (isKCore L S ↔ columnsIndependent G S)
+  ∀ (K : Type) [Field K] (n k : ℕ) (L : Submodule K (Fin n → K)) (S : Finset (Fin n)),
+    S.card = k →
+    ∀ G : Matrix (Fin (n - Module.finrank K L)) (Fin n) K,
+      isGenMat L G →
+        (kCore L S ↔
+          ∃ T : Finset (Fin n),
+            S ⊆ T ∧
+              T.card = n - Module.finrank K L ∧
+              LinearIndependent K (fun i : T => col G (i : Fin n))) ∧
+        (kCore L S ↔ LinearIndependent K (fun i : S => col G (i : Fin n)))
 
 end Audit.A3759s41

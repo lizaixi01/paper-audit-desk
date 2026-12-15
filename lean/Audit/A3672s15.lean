@@ -4,39 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3672s15
 
-def matrixTrace (m n : ℕ) (A : Fin m → Fin n → ℝ) : ℝ :=
-  ∑ i : Fin m, ∑ j : Fin n, A i j ^ 2
+noncomputable def gramHermitian {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    Matrix.IsHermitian (A * Matrix.transpose A) := by
+  ext i j
+  simp [Matrix.mul_apply, mul_comm]
 
-def matrixNorm1 (m n : ℕ) (A : Fin m → Fin n → ℝ) : ℝ :=
-  ∑ i : Fin m, ∑ j : Fin n, |A i j|
+noncomputable def energyMat {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+  ∑ i : Fin m, Real.sqrt ((gramHermitian A).eigenvalues i)
 
-def IsMaximumEntry (m n : ℕ) (A : Fin m → Fin n → ℝ) (α : ℝ) : Prop :=
-  (∀ i : Fin m, ∀ j : Fin n, A i j ≤ α) ∧
-    ∃ i : Fin m, ∃ j : Fin n, A i j = α
-
-structure SingularValues (m n : ℕ) where
-  val : Fin n → ℝ
-  nonnegative : ∀ i, 0 ≤ val i
-  descending : ∀ i j : Fin n, i ≤ j → val j ≤ val i
-  zeroTail : ∀ i : Fin n, m ≤ i.val → val i = 0
-
-def matrixEnergy {m n : ℕ} (s : SingularValues m n) : ℝ :=
-  ∑ i : Fin n, s.val i
+noncomputable def entryNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+  ∑ i : Fin m, ∑ j : Fin n, A i j
 
 def claim_1 : Prop :=
-  ∀ (m n : ℕ), 0 < m → m ≤ n →
-    ∀ (A : Fin m → Fin n → ℝ) (α : ℝ),
-      IsMaximumEntry m n A α →
-      matrixNorm1 m n A < (n : ℝ) * α →
-      ∀ s : SingularValues m n,
-        (∑ i : Fin n, s.val i ^ 2) = matrixTrace m n A →
-        matrixEnergy s ≤ Real.sqrt ((m : ℝ) * matrixTrace m n A) ∧
-          Real.sqrt ((m : ℝ) * matrixTrace m n A) ≤
-            Real.sqrt ((m : ℝ) * α * matrixNorm1 m n A) ∧
-          Real.sqrt ((m : ℝ) * α * matrixNorm1 m n A) ≤
-            Real.sqrt ((m : ℝ) * (n : ℝ)) * α ∧
-          Real.sqrt ((m : ℝ) * (n : ℝ)) * α ≤
-            α * ((m : ℝ) + Real.sqrt (m : ℝ)) *
-              Real.sqrt (n : ℝ) / 2
+  ∀ (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n)
+    (A : Matrix (Fin m) (Fin n) ℝ) (α : ℝ),
+    (∀ i : Fin m, ∀ j : Fin n, 0 ≤ A i j) →
+    (∀ i : Fin m, ∀ j : Fin n, A i j ≤ α) →
+    (∃ i : Fin m, ∃ j : Fin n, A i j = α) →
+    entryNorm A < (n : ℝ) * α →
+    energyMat A ≤ Real.sqrt ((m : ℝ) * (A * Matrix.transpose A).trace) ∧
+    Real.sqrt ((m : ℝ) * (A * Matrix.transpose A).trace) ≤
+      Real.sqrt ((m : ℝ) * α * entryNorm A) ∧
+    Real.sqrt ((m : ℝ) * α * entryNorm A) ≤
+      Real.sqrt ((m : ℝ) * (n : ℝ)) * α ∧
+    Real.sqrt ((m : ℝ) * (n : ℝ)) * α ≤
+      α * (((m : ℝ) + Real.sqrt (m : ℝ)) * Real.sqrt (n : ℝ)) / 2
 
 end Audit.A3672s15

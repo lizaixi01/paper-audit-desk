@@ -4,23 +4,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3701s15
 
-open scoped Classical
-
-noncomputable def V_set {V : Type*} [Fintype V] (G : SimpleGraph V) (w : V) (k : ℕ) : Finset V :=
-  Finset.univ.filter (fun v => G.dist w v = k)
-
-noncomputable def f_deg {V : Type*} [Fintype V] (G : SimpleGraph V) (w v : V) : ℕ :=
-  ((G.neighborFinset v).filter (fun u => G.dist w u ≠ 1)).card
-
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V), G.Connected →
-    ∀ w : V, (∀ v : V, G.degree v ≤ G.degree w) →
-      ∀ lam : ℝ, 0 < lam →
-        (∏ v ∈ V_set G w 1, ((G.degree v : ℝ) * lam + 1) ^ (1 / (G.degree v : ℝ)))
-          + lam * (∏ v ∈ V_set G w 2,
-              ((((f_deg G w v : ℝ) + 1) * lam + 1) ^ (1 / ((f_deg G w v : ℝ) + 1)))
-                / ((((G.degree v : ℝ) + 1) * lam + 1) ^ (1 / ((G.degree v : ℝ) + 1))))
-          ≥ (((G.degree w : ℝ) + 1) * lam + 1) ^ (1 / ((G.degree w : ℝ) + 1))
-            * (∏ v ∈ V_set G w 1, ((G.degree v : ℝ) * lam + 1) ^ (1 / (G.degree v : ℝ)))
+  ∀ (V1 V2 : Finset ℕ) (d f : ℕ → ℕ) (Δ : ℕ) (lam : ℝ),
+    0 < lam →
+    0 < Δ →
+    V1.card = Δ →
+    (∀ v ∈ V1, 0 < d v) →
+    (∀ v ∈ V2, 0 < d v) →
+    (∀ v ∈ V2, f v ≤ d v) →
+    (∏ v ∈ V1, ((d v : ℝ) * lam + 1) ^ ((1 : ℝ) / (d v : ℝ))) +
+      lam * (∏ v ∈ V2,
+        ((((f v + 1 : ℕ) : ℝ) * lam + 1) ^ ((1 : ℝ) / ((f v + 1 : ℕ) : ℝ))) /
+        ((((d v + 1 : ℕ) : ℝ) * lam + 1) ^ ((1 : ℝ) / ((d v + 1 : ℕ) : ℝ)))) ≥
+      (((Δ + 1 : ℕ) : ℝ) * lam + 1) ^ ((1 : ℝ) / ((Δ + 1 : ℕ) : ℝ)) *
+        (∏ v ∈ V1, ((d v : ℝ) * lam + 1) ^ ((1 : ℝ) / (d v : ℝ)))
 
 end Audit.A3701s15

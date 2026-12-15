@@ -4,17 +4,14 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3837s50
 
-open scoped Classical
+noncomputable def Vk {V : Type} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
+  {v : V | G.dist w v = k}
 
-noncomputable def V_set {V : Type*} [Fintype V] (G : SimpleGraph V) (w : V) (k : ℕ) : Finset V :=
-  Finset.univ.filter (fun v => G.dist w v = k)
-
-def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V), G.Connected →
-    ∀ w : V, (∀ v : V, G.degree v ≤ G.degree w) →
-      ∀ k : ℕ, 1 ≤ k →
-        ∀ v ∈ V_set G w k,
-          (∀ u : V, G.Adj v u → u ∈ V_set G w (k - 1))
-            ↔ (∀ u ∈ G.neighborFinset v, u ∈ V_set G w (k - 1))
+noncomputable def claim_1 : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+    G.Connected → G.Colorable 2 →
+    ∀ (w : V), (∀ v : V, G.degree v ≤ G.degree w) →
+    ∀ (k : ℕ), 1 ≤ k →
+      Vk G w k = {v : V | G.neighborSet v ⊆ Vk G w (k - 1)}
 
 end Audit.A3837s50

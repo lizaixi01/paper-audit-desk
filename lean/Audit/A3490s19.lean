@@ -4,63 +4,66 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3490s19
 
-open Finset
+noncomputable def eChar : ZMod 3 → ℂ :=
+  fun z => if z = 0 then 1 else if z = 1 then (-1 / 2 + (Real.sqrt 3 / 2) * Complex.I) else (-1 / 2 - (Real.sqrt 3 / 2) * Complex.I)
 
-noncomputable def eFun : ZMod 3 → ℂ := fun z => if z = 0 then 1 else if z = 1 then (-1 / 2 : ℂ) + (↑(Real.sqrt 3) : ℂ) / 2 * Complex.I else (-1 / 2 : ℂ) - (↑(Real.sqrt 3) : ℂ) / 2 * Complex.I
+def dot3 {N : ℕ} (a x : Fin N → ZMod 3) : ZMod 3 :=
+  ∑ i, a i * x i
 
-noncomputable def hatA (N : ℕ) (A : Finset (Fin N → ZMod 3)) (x : Fin N → ZMod 3) : ℂ :=
-  ((3 : ℂ) ^ N)⁻¹ * ∑ a ∈ A, eFun (∑ i, a i * x i)
+noncomputable def fourierHat {N : ℕ} (A : Finset (Fin N → ZMod 3)) (x : Fin N → ZMod 3) : ℂ :=
+  ((3 : ℂ) ^ N)⁻¹ * ∑ a ∈ A, eChar (dot3 a x)
 
-def IsCapSet (N : ℕ) (A : Finset (Fin N → ZMod 3)) : Prop :=
-  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + b + c = 0 → a = b ∨ b = c ∨ a = c
+noncomputable def densityOf {N : ℕ} (A : Finset (Fin N → ZMod 3)) : ℝ :=
+  (A.card : ℝ) / ((3 : ℝ) ^ N)
 
-noncomputable def NoStrongIncrements (N : ℕ) (A : Finset (Fin N → ZMod 3)) : Prop :=
-  ∀ V : Submodule (ZMod 3) (Fin N → ZMod 3),
-    let d : ℕ := Module.finrank (ZMod 3) ((Fin N → ZMod 3) ⧸ V)
+def isCapSet {N : ℕ} (A : Finset (Fin N → ZMod 3)) : Prop :=
+  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a ≠ b → a ≠ c → b ≠ c → a + b + c ≠ 0
+
+noncomputable def isLargeCapSet {N : ℕ} (ε : ℝ) (A : Finset (Fin N → ZMod 3)) : Prop :=
+  isCapSet A ∧ ((3 : ℝ) ^ N) / ((N : ℝ).rpow (1 + ε)) < (A.card : ℝ)
+
+noncomputable def hasNoStrongIncrements {N : ℕ} (A : Finset (Fin N → ZMod 3)) : Prop :=
+  ∀ V : Subspace (ZMod 3) (Fin N → ZMod 3), ∀ d : ℕ,
+    d = N - Module.finrank (ZMod 3) V →
     (d : ℝ) ≤ (N : ℝ) / 2 →
-    ((Nat.card {x : Fin N → ZMod 3 // x ∈ A ∧ x ∈ V} : ℝ) / (Nat.card V : ℝ)) ≤
-      (A.card : ℝ) / (3 : ℝ) ^ N + 20 * (d : ℝ) * ((A.card : ℝ) / (3 : ℝ) ^ N) / (N : ℝ)
+    ((@Finset.filter _ (fun a => a ∈ V) (fun a => Classical.propDecidable _) A).card : ℝ) / ((3 : ℝ) ^ Module.finrank (ZMod 3) V) ≤
+      densityOf A + (20 : ℝ) * (d : ℝ) * densityOf A / (N : ℝ)
 
-def IsSymmetric (N : ℕ) (Δ : Finset (Fin N → ZMod 3)) : Prop :=
-  ∀ x ∈ Δ, -x ∈ Δ
+noncomputable def spectrumOf {N : ℕ} (c : ℝ) (A : Finset (Fin N → ZMod 3)) : Finset (Fin N → ZMod 3) :=
+  @Finset.filter _ (fun x => x ≠ 0 ∧ c * (densityOf A) ^ 2 ≤ ‖fourierHat A x‖) (fun x => Classical.propDecidable _) Finset.univ
 
-def E4 (N : ℕ) (Δ : Finset (Fin N → ZMod 3)) : ℕ :=
-  ((Δ ×ˢ Δ ×ˢ Δ ×ˢ Δ).filter (fun t => t.1 + t.2.1 = t.2.2.1 + t.2.2.2)).card
+def isSymmetric {N : ℕ} (S : Finset (Fin N → ZMod 3)) : Prop :=
+  ∀ x ∈ S, -x ∈ S
 
-def E8 (N : ℕ) (Δ : Finset (Fin N → ZMod 3)) : ℕ :=
-  ((Δ ×ˢ Δ ×ˢ Δ ×ˢ Δ ×ˢ Δ ×ˢ Δ ×ˢ Δ ×ˢ Δ).filter
-    (fun t => t.1 + t.2.1 + t.2.2.1 + t.2.2.2.1 =
-      t.2.2.2.2.1 + t.2.2.2.2.2.1 + t.2.2.2.2.2.2.1 + t.2.2.2.2.2.2.2)).card
+noncomputable def additiveQuadruples {N : ℕ} (S : Finset (Fin N → ZMod 3)) : ℝ :=
+  ((Finset.univ.filter (fun q : Fin 4 → (Fin N → ZMod 3) => q 0 + q 1 = q 2 + q 3 ∧ ∀ i, q i ∈ S)).card : ℝ)
 
-def QuadCount (N : ℕ) (Δ : Finset (Fin N → ZMod 3)) (a : Fin N → ZMod 3) : ℕ :=
-  ((Δ ×ˢ Δ ×ˢ Δ ×ˢ
-    ((Finset.univ : Finset (Fin 4 → ZMod 3)).filter (fun s => ∀ i, s i = 1 ∨ s i = -1))).filter
-    (fun t =>
-      (t.2.2.2 0) • a + (t.2.2.2 1) • t.1 =
-        (t.2.2.2 2) • t.2.1 + (t.2.2.2 3) • t.2.2.1)).card
+noncomputable def additiveOctuples {N : ℕ} (S : Finset (Fin N → ZMod 3)) : ℝ :=
+  ((Finset.univ.filter (fun q : Fin 8 → (Fin N → ZMod 3) => q 0 + q 1 + q 2 + q 3 = q 4 + q 5 + q 6 + q 7 ∧ ∀ i, q i ∈ S)).card : ℝ)
 
-noncomputable def RobustAdditivelyNonSmoothing (N : ℕ) (Δ : Finset (Fin N → ZMod 3)) (δ : ℝ) : Prop :=
-  IsSymmetric N Δ ∧
-  (∃ C : ℝ, 0 < C ∧ (N : ℝ) ^ (3 : ℝ) ≤ C * (Δ.card : ℝ)) ∧
-  (∃ C : ℝ, 0 < C ∧ (Δ.card : ℝ) ≤ C * (N : ℝ) ^ (3 + δ : ℝ)) ∧
-  (∃ c : ℝ, 0 < c ∧ ∀ Δ' : Finset (Fin N → ZMod 3), Δ' ⊆ Δ → IsSymmetric N Δ' →
-    3 / 5 * (Δ.card : ℝ) ≤ (Δ'.card : ℝ) →
-    c * (N : ℝ) ^ (7 - δ : ℝ) ≤ (E4 N Δ' : ℝ)) ∧
-  (∃ C : ℝ, 0 < C ∧ (E8 N Δ : ℝ) ≤ C * (N : ℝ) ^ (15 + δ : ℝ)) ∧
-  ∀ a ∈ Δ, (QuadCount N Δ a : ℝ) ≤ (N : ℝ) ^ (4 + δ : ℝ)
+noncomputable def signedQuadrupleCount {N : ℕ} (S : Finset (Fin N → ZMod 3)) (a : Fin N → ZMod 3) : ℝ :=
+  ((Finset.univ.filter (fun q : (Fin 3 → (Fin N → ZMod 3)) × (Fin 4 → Bool) =>
+    (∀ i, q.1 i ∈ S) ∧
+    ((if q.2 0 then a else -a) + (if q.2 1 then q.1 0 else -q.1 0) =
+      (if q.2 2 then q.1 1 else -q.1 1) + (if q.2 3 then q.1 2 else -q.1 2)))).card : ℝ)
 
-noncomputable def claim_1 : Prop :=
-  ∀ (N : ℕ), 0 < N →
-  ∀ (ε : ℝ), 0 < ε →
-  ∀ (A : Finset (Fin N → ZMod 3)),
-    IsCapSet N A →
-    (3 : ℝ) ^ N / (N : ℝ) ^ (1 + ε : ℝ) < (A.card : ℝ) →
-    NoStrongIncrements N A →
-    ∀ (Δ : Finset (Fin N → ZMod 3)) (c : ℝ), 0 < c →
-    (∀ x : Fin N → ZMod 3, x ∈ Δ ↔ x ≠ 0 ∧
-      c * ((A.card : ℝ) / (3 : ℝ) ^ N) ^ 2 ≤ ‖hatA N A x‖) →
-    ∃ Δ' : Finset (Fin N → ZMod 3), Δ' ⊆ Δ ∧
-      ∃ δ : ℝ, 0 ≤ δ ∧ (∃ C : ℝ, 0 ≤ C ∧ δ ≤ C * ε) ∧
-        RobustAdditivelyNonSmoothing N Δ' δ
+noncomputable def isRobustNonSmoothing {N : ℕ} (δ : ℝ) (S : Finset (Fin N → ZMod 3)) : Prop :=
+  isSymmetric S ∧
+  ∃ C : ℝ, 1 ≤ C ∧
+    ((N : ℝ).rpow 3 ≤ C * (S.card : ℝ)) ∧
+    ((S.card : ℝ) ≤ C * ((N : ℝ).rpow (3 + δ))) ∧
+    (∀ S' : Finset (Fin N → ZMod 3), S' ⊆ S → isSymmetric S' →
+      (3 : ℝ) / 5 * (S.card : ℝ) ≤ (S'.card : ℝ) →
+      C⁻¹ * ((N : ℝ).rpow (7 - δ)) ≤ additiveQuadruples S') ∧
+    (additiveOctuples S ≤ C * ((N : ℝ).rpow (15 + δ))) ∧
+    (∀ a ∈ S, signedQuadrupleCount S a ≤ C * ((N : ℝ).rpow (4 + δ)))
+
+def claim_1 : Prop :=
+  ∀ (N : ℕ) (ε c : ℝ) (A : Finset (Fin N → ZMod 3)),
+    0 < N → 0 < ε → 0 < c →
+    isLargeCapSet ε A →
+    hasNoStrongIncrements A →
+    ∃ Δ' : Finset (Fin N → ZMod 3), Δ' ⊆ spectrumOf c A ∧
+      ∃ K : ℝ, 0 ≤ K ∧ isRobustNonSmoothing (K * ε) Δ'
 
 end Audit.A3490s19

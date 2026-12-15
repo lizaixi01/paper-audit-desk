@@ -4,17 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3672s21
 
-noncomputable def claim_1 : Prop :=
-  ∀ (Ω : Type) [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
-    [MeasureTheory.IsProbabilityMeasure P]
-    (Sig1 Sig2 : ℕ → Ω → ℝ) (σ : ℝ), 2 * σ = 1 →
-    ∃ e1 e2 : ℕ → ℝ,
-      Filter.Tendsto e1 Filter.atTop (nhds 0) ∧
-      Filter.Tendsto e2 Filter.atTop (nhds 0) ∧
-      Filter.Tendsto
-        (fun n => P {ω | Sig1 n ω = (1 / 2 + e1 n) * (n : ℝ) ∧
-          Sig2 n ω < (2 * σ + e2 n) * Real.sqrt (n : ℝ) ∧
-          Sig2 n ω < (1 + e2 n) * Real.sqrt (n : ℝ)})
-        Filter.atTop (nhds 1)
+open MeasureTheory Filter Topology
+
+def FürediKomlósModel (Ω : Type*) [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (σ₁ σ₂ : ℕ → Ω → ℝ) : Prop :=
+  (∀ ε : ℝ, 0 < ε →
+    Tendsto (fun n : ℕ =>
+      μ {ω | |σ₁ n ω / (n : ℝ) - (1 / 2 : ℝ)| < ε})
+      atTop (nhds 1)) ∧
+  (∀ ε : ℝ, 0 < ε →
+    Tendsto (fun n : ℕ =>
+      μ {ω | σ₂ n ω < (1 + ε) * Real.sqrt (n : ℝ)})
+      atTop (nhds 1))
+
+def claim_1 : Prop :=
+  ∀ (Ω : Type*) (_ : MeasurableSpace Ω)
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (σ₁ σ₂ : ℕ → Ω → ℝ),
+    FürediKomlósModel Ω μ σ₁ σ₂
 
 end Audit.A3672s21

@@ -4,28 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3461s18
 
-def cycle_adj (p q : ℕ) : Prop :=
-  (p = 0 ∧ (q = 1 ∨ q = 2)) ∨
-  (p = 1 ∧ (q = 0 ∨ q = 3)) ∨
-  (p = 2 ∧ (q = 0 ∨ q = 4)) ∨
-  (p = 3 ∧ (q = 1 ∨ q = 4)) ∨
-  (p = 4 ∧ (q = 2 ∨ q = 3))
+noncomputable def dominationNumber {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) : ℕ :=
+  sInf {n : ℕ | ∃ S : Finset V,
+    (∀ v, v ∈ S ∨ ∃ w ∈ S, G.Adj v w) ∧ S.card = n}
 
-def G_k_adj (k : ℕ) (a b : Fin (5 * k)) : Prop :=
-  (a.val / 5 = b.val / 5 ∧ cycle_adj (a.val % 5) (b.val % 5)) ∨
-  ((a.val % 5 = 0 ∧ b.val % 5 = 1 ∧ b.val = a.val + 1) ∨
-   (b.val % 5 = 0 ∧ a.val % 5 = 1 ∧ a.val = b.val + 1))
+def cycleAdj (a b : Fin 5) : Prop :=
+  a.val + 1 = b.val ∨ b.val + 1 = a.val ∨
+    (a.val = 4 ∧ b.val = 0) ∨ (a.val = 0 ∧ b.val = 4)
 
-def dominatingSet (k : ℕ) (S : Set (Fin (5 * k))) : Prop :=
-  ∀ v : Fin (5 * k),
-    v ∈ S ∨ ∃ u ∈ S, G_k_adj k v u
+def cycleOrder (r : Fin 5) : Fin 5 :=
+  ⟨if r.val = 0 then 0 else if r.val = 1 then 1 else
+    if r.val = 2 then 3 else if r.val = 3 then 4 else 2, by
+      split_ifs <;> omega⟩
 
-noncomputable def dominationNumber (k : ℕ) : ℕ :=
-  sInf {n : ℕ |
-    ∃ S : Finset (Fin (5 * k)),
-      dominatingSet k S ∧ S.card = n}
+def gkRelation (k : ℕ) (a b : Fin k × Fin 5) : Prop :=
+  (a.1 = b.1 ∧ cycleAdj (cycleOrder a.2) (cycleOrder b.2)) ∨
+  ∃ j : Fin k, j.val + 1 < k ∧
+    ((a.1.val = j.val ∧ a.2.val = 4 ∧
+      b.1.val = j.val + 1 ∧ b.2.val = 0) ∨
+     (b.1.val = j.val ∧ b.2.val = 4 ∧
+      a.1.val = j.val + 1 ∧ a.2.val = 0))
+
+def gk (k : ℕ) : SimpleGraph (Fin k × Fin 5) :=
+  SimpleGraph.fromRel (gkRelation k)
 
 def claim_1 : Prop :=
-  ∀ k : ℕ, 2 ≤ k → dominationNumber k = 2 * k
+  ∀ k : ℕ, 2 ≤ k → dominationNumber (gk k) = 2 * k
 
 end Audit.A3461s18

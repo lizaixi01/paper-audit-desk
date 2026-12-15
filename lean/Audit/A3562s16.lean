@@ -4,31 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3562s16
 
-open scoped BigOperators
-def isGAP {G : Type} [AddCommGroup G] (r : ℕ) (P : Finset G) : Prop :=
+def IsGAP {G : Type*} [AddCommGroup G] (P : Set G) (r : ℕ) : Prop :=
   ∃ (a : G) (v : Fin r → G) (M : Fin r → ℤ),
-    (∀ i, 0 ≤ M i) ∧
-    (P : Set G) = { x | ∃ m : Fin r → ℤ,
-      (∀ i, -(M i : ℝ) / 2 < (m i : ℝ) ∧ (m i : ℝ) < (M i : ℝ) / 2) ∧
-      x = a + ∑ i, (m i) • v i }
-def isProperGAP {G : Type} [AddCommGroup G] (r : ℕ) (P : Finset G) : Prop :=
+    (∀ i, v i ≠ 0) ∧
+    P = {x | ∃ m : Fin r → ℤ,
+      (∀ i, -(M i) < 2 * m i ∧ 2 * m i < M i) ∧
+      x = a + ∑ i, m i • v i}
+
+def IsProperGAP {G : Type*} [AddCommGroup G] (P : Set G) (r : ℕ) : Prop :=
   ∃ (a : G) (v : Fin r → G) (M : Fin r → ℤ),
-    (∀ i, 0 ≤ M i) ∧
-    (P : Set G) = { x | ∃ m : Fin r → ℤ,
-      (∀ i, -(M i : ℝ) / 2 < (m i : ℝ) ∧ (m i : ℝ) < (M i : ℝ) / 2) ∧
-      x = a + ∑ i, (m i) • v i } ∧
-    (∀ m m' : Fin r → ℤ,
-      (∀ i, -(M i : ℝ) / 2 < (m i : ℝ) ∧ (m i : ℝ) < (M i : ℝ) / 2) →
-      (∀ i, -(M i : ℝ) / 2 < (m' i : ℝ) ∧ (m' i : ℝ) < (M i : ℝ) / 2) →
-      (∑ i, (m i) • v i) = (∑ i, (m' i) • v i) → m = m')
+    (∀ i, v i ≠ 0) ∧
+    P = {x | ∃ m : Fin r → ℤ,
+      (∀ i, -(M i) < 2 * m i ∧ 2 * m i < M i) ∧
+      x = a + ∑ i, m i • v i} ∧
+    Function.Injective (fun m : Fin r → ℤ => ∑ i, m i • v i)
+
 def claim_1 : Prop :=
-  ∃ C : ℝ, 0 < C ∧
-    ∀ (r : ℕ) (G : Type) [AddCommGroup G] (P : Finset G),
-      isGAP r P →
+  ∃ C : ℕ,
+    ∀ (G : Type*) [AddCommGroup G] (r : ℕ) (P : Set G),
+      IsGAP P r →
       (∀ x : G, x ≠ 0 →
-        (r : ℝ) ^ (C * (r : ℝ) ^ 3) * (P.card : ℝ) ≤ (addOrderOf x : ℝ)) →
-      ∃ (Q : Finset G) (r' : ℕ),
-        r' ≤ r ∧ isProperGAP r' Q ∧ P ⊆ Q ∧
-        (Q.card : ℝ) ≤ (r : ℝ) ^ (C * (r : ℝ) ^ 3) * (P.card : ℝ)
+        r ^ (C * r ^ 3) * P.ncard ≤ addOrderOf x) →
+      ∃ (Q : Set G) (s : ℕ),
+        s ≤ r ∧ IsProperGAP Q s ∧
+        P ⊆ Q ∧
+        Q.ncard ≤ r ^ (C * r ^ 3) * P.ncard
 
 end Audit.A3562s16

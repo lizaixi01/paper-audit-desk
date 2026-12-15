@@ -4,28 +4,50 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s4
 
-def lapV {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Int) (v : V) : Int :=
-  ∑ w, (c v w : Int) * (f v - f w)
-def lapDiv {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Int) : V -> Int :=
-  fun v => lapV c f v
-def outdegInt {V : Type} [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (A : Finset V) (v : V) : Int :=
-  ∑ w ∈ Finset.univ.filter (fun w => w ∉ A), (c v w : Int)
-def cutSize {V : Type} [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (A : Finset V) : Int :=
-  ∑ v ∈ A, outdegInt c A v
-def charFun {V : Type} [DecidableEq V] (A : Finset V) : V -> Int :=
-  fun v => if v ∈ A then 1 else 0
-def degDiv {V : Type} [Fintype V] (D : V -> Int) : Int :=
+/-- The Laplacian operator acting on integer-valued functions. -/
+def lap (V : Type) [Fintype V] (e : V → V → ℕ) (f : V → ℤ) : V → ℤ :=
+  fun v => ∑ w, (e v w : ℤ) * (f v - f w)
+
+/-- Degree of a divisor. -/
+def degDiv {V : Type} [Fintype V] (D : V → ℤ) : ℤ :=
   ∑ v, D v
+
+/-- The Laplacian matrix. -/
+def lapMatrix {V : Type} [Fintype V] [DecidableEq V] (e : V → V → ℕ) : Matrix V V ℚ :=
+  Matrix.of fun v w =>
+    if v = w then (∑ u, (e v u : ℚ)) else -(e v w : ℚ)
+
+/-- The energy pairing with respect to a generalized inverse `L` of the Laplacian matrix. -/
+def pair {V : Type} [Fintype V] [DecidableEq V] (L : Matrix V V ℚ) (D1 D2 : V → ℤ) : ℚ :=
+  ∑ v, ∑ w, (D1 v : ℚ) * L v w * (D2 w)
+
+/-- The q-energy of a divisor. -/
+def qEnergy {V : Type} [Fintype V] [DecidableEq V] (L : Matrix V V ℚ) (q : V) (D : V → ℤ) : ℚ :=
+  pair L (fun v => D v - if v = q then degDiv D else 0)
+        (fun v => D v - if v = q then degDiv D else 0)
+
+/-- Characteristic function of a finite set of vertices. -/
+def chi {V : Type} [DecidableEq V] (A : Finset V) : V → ℤ :=
+  fun v => if v ∈ A then 1 else 0
+
+/-- Size of the (A, complement of A)-cut. -/
+def cutSize {V : Type} [Fintype V] [DecidableEq V] (e : V → V → ℕ) (A : Finset V) : ℤ :=
+  ∑ v ∈ A, ∑ w, if w ∈ A then 0 else (e v w : ℤ)
+
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (Eqf : (V -> Int) -> Rat) (q : V),
-    (∀ u w, c u w = c w u) ->
-    (∀ v, c v v = 0) ->
-    (∀ A : Finset V, A.Nonempty -> A ≠ Finset.univ -> ∃ v ∈ A, ∃ w, w ∉ A ∧ 0 < c v w) ->
-    ((∀ D E f, (∀ v, E v = D v + lapV c f v) ->
-      Eqf E = Eqf D + (∑ v, (((D v + E v) * f v : Int) : Rat)) - 2 * (degDiv E : Rat) * (f q : Rat)) ∧
-     (∀ D E (A : Finset V), (∀ v, v ∈ A -> v ≠ q) ->
-      (∀ v, E v = D v - lapV c (charFun A) v) ->
-      Eqf E = Eqf D - (∑ v ∈ A, (((D v + E v) : Int) : Rat)) ∧
-      ((∀ v ∈ A, 0 ≤ E v) -> Eqf E ≤ Eqf D - (cutSize c A : Rat))))
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (e : V → V → ℕ),
+    (∀ v, e v v = 0) →
+    (∀ v w, e v w = e w v) →
+    ∀ L : Matrix V V ℚ, lapMatrix e * L * lapMatrix e = lapMatrix e →
+    ∀ (q : V) (D : V → ℤ),
+      -- part (a)
+      (∀ (E : V → ℤ) (f : V → ℤ), E = D + lap V e f →
+        qEnergy L q E =
+          qEnergy L q D + ∑ v, ((D v + E v : ℤ) : ℚ) * f v - 2 * (degDiv E : ℚ) * f q) ∧
+      -- part (b)
+      (∀ (E : V → ℤ) (A : Finset V), q ∉ A → E = D - lap V e (chi A) →
+        qEnergy L q E = qEnergy L q D - ∑ v ∈ A, ((D v + E v : ℤ) : ℚ) ∧
+        ((∀ v ∈ A, 0 ≤ E v) →
+          qEnergy L q E ≤ qEnergy L q D - (cutSize e A : ℚ)))
 
 end Audit.A3560s4

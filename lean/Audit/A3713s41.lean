@@ -4,28 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3713s41
 
-def suppFinset {n : ℕ} {F : Type*} [Field F] [DecidableEq F] (v : Fin n → F) : Finset (Fin n) :=
-  Finset.univ.filter fun i => v i ≠ 0
+def Supp {F : Type} [Field F] {n : ℕ} [DecidableEq F] (v : Fin n → F) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => v i ≠ 0)
 
-def isKCore {n : ℕ} {F : Type*} [Field F] [DecidableEq F] (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  ∀ v ∈ L, ¬ suppFinset v ⊆ S
+def dualOf {F : Type} [Field F] {n : ℕ} (L : Submodule F (Fin n → F)) :
+    Submodule F (Fin n → F) :=
+  Submodule.span F {w : Fin n → F | ∀ v ∈ L, ∑ i, w i * v i = 0}
 
-def isGenMatrix {n m : ℕ} {F : Type*} [Field F] (G : Matrix (Fin m) (Fin n) F) (M : Submodule F (Fin n → F)) : Prop :=
-  LinearIndependent F (fun i => G i) ∧ Submodule.span F (Set.range fun i => G i) = M
+def IsKCore {F : Type} [Field F] {n : ℕ} [DecidableEq F]
+    (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
+  ∀ v ∈ L, ¬ (Supp v ⊆ S)
 
-def columnsIndependent {n m : ℕ} {F : Type*} [Field F] (G : Matrix (Fin m) (Fin n) F) (T : Finset (Fin n)) : Prop :=
-  LinearIndependent F (fun i : T => fun r => G r i.1)
+def IsInfoSet {F : Type} [Field F] {n : ℕ}
+    (K : Submodule F (Fin n → F)) (I : Finset (Fin n)) : Prop :=
+  I.card = Module.finrank F K ∧ ∀ v ∈ K, (∀ i ∈ I, v i = 0) → v = 0
 
-def isInfoSet {n m : ℕ} {F : Type*} [Field F] (G : Matrix (Fin m) (Fin n) F) (T : Finset (Fin n)) : Prop :=
-  T.card = m ∧ columnsIndependent G T
+def GenMatColumnsIndep {F : Type} [Field F] {n : ℕ}
+    (K : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
+  LinearIndependent F
+    (fun (j : S) =>
+      (fun (t : Fin (Module.finrank F K)) => (Module.finBasis F K t : Fin n → F) j))
 
 def claim_1 : Prop :=
-  ∀ {n : ℕ} {F : Type*} [Field F] [DecidableEq F] (L M : Submodule F (Fin n → F)),
-    (∀ v, v ∈ M ↔ ∀ u ∈ L, ∑ i, u i * v i = 0) →
-    ∀ {m k : ℕ} (G : Matrix (Fin m) (Fin n) F), m = Module.finrank F M → isGenMatrix G M →
-    ∀ S : Finset (Fin n), S.card = k →
-      (isKCore L S ↔ ∃ T : Finset (Fin n), isInfoSet G T ∧ S ⊆ T) ∧
-      ((∃ T : Finset (Fin n), isInfoSet G T ∧ S ⊆ T) ↔ columnsIndependent G S) ∧
-      (isKCore L S ↔ columnsIndependent G S)
+  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F],
+    ∀ (n k : ℕ) (L : Submodule F (Fin n → F)) (S : Finset (Fin n)),
+      S.card = k →
+      (IsKCore L S ↔ ∃ I : Finset (Fin n), IsInfoSet (dualOf L) I ∧ S ⊆ I) ∧
+      (IsKCore L S ↔ GenMatColumnsIndep (dualOf L) S)
 
 end Audit.A3713s41

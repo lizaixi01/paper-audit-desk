@@ -4,22 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3672s18
 
+def HasRandomGraphModel (n : ℕ) (Ω : Type) [MeasurableSpace Ω] : Prop :=
+  ∃ (μ : MeasureTheory.Measure Ω) (a : ℕ → ℕ → Ω → ℝ),
+    MeasureTheory.IsProbabilityMeasure μ ∧
+    (∀ i j, Measurable (a i j)) ∧
+    (∀ ω i, a i i ω = 0) ∧
+    (∀ ω i j, a i j ω = a j i ω) ∧
+    ProbabilityTheory.iIndepFun
+      (fun p : {p : ℕ × ℕ // 1 ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ n} => a p.1.1 p.1.2) μ ∧
+    ∀ i j, 1 ≤ i → i < j → j ≤ n →
+      (∫ ω, a i j ω ∂μ = 1 / 2) ∧
+      ProbabilityTheory.variance (fun ω => (a i j ω) ^ 2) μ = 1 / 4 ∧
+      ∀ k : ℕ, 1 ≤ k → ∫ ω, (a i j ω) ^ (2 * k) ∂μ = (1 / 4 : ℝ) ^ k
+
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (Ω : Type) [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-      [MeasureTheory.IsProbabilityMeasure μ]
-      (a : Ω → Fin n → Fin n → ℝ),
-    (∀ ω i j, a ω i j = a ω j i) →
-    (∀ ω i, a ω i i = 0) →
-    (∀ i j k l, i < j → k < l → (i, j) ≠ (k, l) →
-      ProbabilityTheory.IndepFun (fun ω => a ω i j) (fun ω => a ω k l) μ) →
-    (∀ i j, i < j →
-      MeasureTheory.integral μ (fun ω => a ω i j) = 1 / 2) →
-    (∀ i j, i < j →
-      MeasureTheory.integral μ
-        (fun ω => (a ω i j ^ 2 -
-          MeasureTheory.integral μ (fun ω' => a ω' i j ^ 2)) ^ 2) = 1 / 4) →
-    (∀ i j k, i < j → 1 ≤ k →
-      MeasureTheory.integral μ (fun ω => (a ω i j) ^ (2 * k)) = (1 / 4) ^ k) →
-    True
+  ∀ n : ℕ, ∃ Ω : Type, ∃ inst : MeasurableSpace Ω, @HasRandomGraphModel n Ω inst
 
 end Audit.A3672s18

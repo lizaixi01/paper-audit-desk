@@ -4,34 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s12
 
-noncomputable def normTwo {H : Type} [Fintype H] (ω : H → ℝ) : ℝ :=
-  Real.sqrt (∑ x : H, ω x ^ 2)
+open Finset
 
-def energyTwo {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
-    (ω : H → ℝ) (Γ : Finset H) (m : ℕ) : ℝ :=
+open Classical in
+noncomputable def energyE (H : Type) [AddCommGroup H] [Fintype H] (m : ℕ)
+    (ω : H → ℝ) (Γ : Finset H) : ℝ :=
   ∑ γ : Fin m → H, ∑ γ' : Fin m → H,
-    (∏ i : Fin m, ω (γ i)) * (∏ i : Fin m, ω (γ' i)) *
-      (if (∑ i : Fin m, γ i) - (∑ i : Fin m, γ' i) ∈ Γ then (1 : ℝ) else 0)
+    (∏ i, ω (γ i)) * (∏ j, ω (γ' j)) *
+      (if ((∑ i, γ i) - (∑ j, γ' j)) ∈ Γ then 1 else 0)
 
-def energySharp {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
-    (ω : H → ℝ) (Γ : Finset H) (t₁ t₂ : ℕ) : ℝ :=
-  ∑ Δ₁ ∈ Finset.univ.filter (fun Δ : Finset H => Δ.card = t₁),
-    ∑ Δ₂ ∈ Finset.univ.filter (fun Δ : Finset H => Δ.card = t₂),
-      if Disjoint Δ₁ Δ₂ then
-        (∏ γ ∈ Δ₁ ∪ Δ₂, ω γ) *
-          (if (∑ γ ∈ Δ₁, γ) - (∑ γ ∈ Δ₂, γ) ∈ Γ then (1 : ℝ) else 0)
+open Classical in
+noncomputable def energySharp (H : Type) [AddCommGroup H] [Fintype H] (t1 t2 : ℕ)
+    (ω : H → ℝ) (Γ : Finset H) : ℝ :=
+  if t1 = 0 ∧ t2 = 0 then 1 else
+  ∑ Δ1 ∈ (univ : Finset H).powersetCard t1,
+    ∑ Δ2 ∈ (univ : Finset H).powersetCard t2,
+      if Disjoint Δ1 Δ2 then
+        (∏ γ ∈ (Δ1 ∪ Δ2), ω γ) *
+          (if ((∑ γ ∈ Δ1, γ) - (∑ γ' ∈ Δ2, γ')) ∈ Γ then 1 else 0)
       else 0
 
-def claim_1 : Prop :=
-  ∀ (G : Type) [AddCommGroup G] [Fintype G],
-    ∀ (H : Type) [AddCommGroup H] [Fintype H] [DecidableEq H],
-      ∀ (Γ : Finset H) (ω : H → ℝ), (∀ x : H, 0 ≤ ω x) →
-        ∀ m : ℕ, 2 ≤ m →
-          energyTwo ω Γ m ≤
-            (2 : ℝ) ^ (4 * m) * (Nat.factorial m : ℝ) ^ 2 * normTwo ω ^ (2 * m) *
-              ∑ t₁ ∈ Finset.range (m + 1), ∑ t₂ ∈ Finset.range (m + 1),
-                normTwo ω ^ (-((t₁ + t₂ : ℕ) : ℤ)) /
-                  Real.sqrt ((Nat.factorial (m - t₁) * Nat.factorial (m - t₂) : ℕ) : ℝ) *
-                  ⨆ lam : H, energySharp ω (Γ.image (fun γ => γ + lam)) t₁ t₂
+noncomputable def l2norm (H : Type) [Fintype H] (ω : H → ℝ) : ℝ :=
+  Real.sqrt (∑ γ, (ω γ) ^ 2)
+
+open Classical in
+noncomputable def claim_1 : Prop :=
+  ∀ (H : Type) [AddCommGroup H] [Fintype H],
+    ∀ (Γ : Finset H) (ω : H → ℝ), (∀ γ, 0 ≤ ω γ) →
+    ∀ m : ℕ, 2 ≤ m →
+      energyE H m ω Γ ≤
+        (2 : ℝ) ^ (4 * m) * ((m.factorial : ℝ)) ^ 2 * (l2norm H ω) ^ (2 * m) *
+          ∑ t1 ∈ range (m + 1), ∑ t2 ∈ range (m + 1),
+            (l2norm H ω) ^ (-(t1 : ℝ) - (t2 : ℝ)) /
+              Real.sqrt (((m - t1).factorial : ℝ) * ((m - t2).factorial : ℝ)) *
+              (⨆ l : H, energySharp H t1 t2 ω (Γ.image (· + l)))
 
 end Audit.A3491s12

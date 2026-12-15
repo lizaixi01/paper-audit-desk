@@ -4,63 +4,49 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3629s5
 
-noncomputable def lamNat {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (r : ℕ) : ℝ :=
-  if h : M.IsHermitian ∧ 1 ≤ r ∧ r ≤ m then
-    h.1.eigenvalues ⟨m - r, by omega⟩
-  else
-    0
+noncomputable def sortedEigenvalue {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (r : Fin m) : ℝ :=
+  if h : M.IsHermitian then h.eigenvalues r else 0
 
-noncomputable def fmax {k : ℕ} (f : Fin k → ℝ) : ℝ :=
-  if h : 0 < k then
-    (Finset.univ.image f).max' ⟨f ⟨0, h⟩, Finset.mem_image.mpr ⟨⟨0, h⟩, Finset.mem_univ _, rfl⟩⟩
-  else
-    0
+def loopyLaplacian {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
+  M.IsSymm ∧ (∀ i j : Fin m, i ≠ j → M i j ≤ 0) ∧ (∀ i : Fin m, 0 ≤ ∑ j : Fin m, M i j)
 
-noncomputable def fmin {k : ℕ} (f : Fin k → ℝ) : ℝ :=
-  if h : 0 < k then
-    (Finset.univ.image f).min' ⟨f ⟨0, h⟩, Finset.mem_image.mpr ⟨⟨0, h⟩, Finset.mem_univ _, rfl⟩⟩
-  else
-    0
+def lapIrreducible {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
+  ∀ s : Finset (Fin m), s.Nonempty → s ≠ Finset.univ →
+    ∃ i ∈ s, ∃ j : Fin m, j ∉ s ∧ M i j ≠ 0
 
-def loopyOf {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j => if i = j then ∑ t : Fin n, A i t else - A i j
+def adjOf {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
+  fun i j => if i = j then ∑ k : Fin m, Q i k else - Q i j
 
-def looplessOf {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j => if i = j then ∑ t : Fin n, (if t = i then 0 else A i t) else - A i j
+def looplessOf {m : ℕ} (Q : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
+  fun i j => if i = j then ∑ k : Fin m, (if i = k then 0 else - Q i k) else - Q i j
 
-def adjOfLoopy {k : ℕ} (Q : Matrix (Fin k) (Fin k) ℝ) : Matrix (Fin k) (Fin k) ℝ :=
-  Matrix.of fun i j => if i = j then ∑ t : Fin k, Q i t else - Q i j
+def interiorIdx {n k : ℕ} (h : k ≤ n) (i : Fin (n - k)) : Fin n :=
+  ⟨k + i.val, by have := i.isLt; omega⟩
 
-noncomputable def schurOf {k m : ℕ} (Q : Matrix (Fin (k + m)) (Fin (k + m)) ℝ) : Matrix (Fin k) (Fin k) ℝ :=
-  Q.submatrix (Fin.castAdd m) (Fin.castAdd m)
-    - (Q.submatrix (Fin.castAdd m) (Fin.natAdd k))
-      * (Q.submatrix (Fin.natAdd k) (Fin.natAdd k))⁻¹
-      * (Q.submatrix (Fin.natAdd k) (Fin.castAdd m))
-
-def irreducibleAdj {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∀ i j : Fin n, Relation.ReflTransGen (fun a b : Fin n => a ≠ b ∧ A a b ≠ 0) i j
+noncomputable def schurComplement {n k : ℕ} (h : k ≤ n) (Q : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  Q.submatrix (Fin.castLE h) (Fin.castLE h)
+    - Q.submatrix (Fin.castLE h) (interiorIdx h)
+      * (Q.submatrix (interiorIdx h) (interiorIdx h))⁻¹
+      * Q.submatrix (interiorIdx h) (Fin.castLE h)
 
 def claim_1 : Prop :=
-  ∀ (k m : ℕ), 2 ≤ k → 0 < m →
-    ∀ (A Q : Matrix (Fin (k + m)) (Fin (k + m)) ℝ),
-      A.IsSymm →
-      (∀ i j : Fin (k + m), 0 ≤ A i j) →
-      Q = loopyOf A →
-      irreducibleAdj A →
-      IsUnit (Q.submatrix (Fin.natAdd k) (Fin.natAdd k)).det →
-      let L : Matrix (Fin (k + m)) (Fin (k + m)) ℝ := looplessOf A
-      let Qred : Matrix (Fin k) (Fin k) ℝ := schurOf Q
-      let Ared : Matrix (Fin k) (Fin k) ℝ := adjOfLoopy Qred
-      let Lred : Matrix (Fin k) (Fin k) ℝ := looplessOf Ared
-      let Qaa : Matrix (Fin k) (Fin k) ℝ := Q.submatrix (Fin.castAdd m) (Fin.castAdd m)
-      (∀ r : ℕ, 1 ≤ r → r ≤ k →
-        lamNat Q r ≤ lamNat Qred r ∧ lamNat Qred r ≤ lamNat Qaa r ∧ lamNat Qaa r ≤ lamNat Q (r + m))
-      ∧
-      (∀ r : ℕ, 1 ≤ r → r ≤ k →
-        (lamNat L r + fmin (fun i : Fin (k + m) => A i i)
-          ≤ lamNat Lred r + fmax (fun i : Fin k => Ared i i))
-        ∧
-        (lamNat Lred r + fmin (fun i : Fin k => Ared i i)
-          ≤ lamNat L (r + m) + fmax (fun i : Fin (k + m) => A i i)))
+  ∀ (n k : ℕ) (Q : Matrix (Fin n) (Fin n) ℝ) (_h2 : 2 ≤ k) (hk : k < n),
+    loopyLaplacian Q → lapIrreducible Q →
+    let Qred := schurComplement (Nat.le_of_lt hk) Q
+    let Ared := adjOf Qred
+    let Lred := looplessOf Qred
+    let L := looplessOf Q
+    let A := adjOf Q
+    let Qaa := Q.submatrix (Fin.castLE (Nat.le_of_lt hk)) (Fin.castLE (Nat.le_of_lt hk))
+    (∀ r : Fin k,
+      sortedEigenvalue Q ⟨r.val, by have := r.isLt; omega⟩ ≤ sortedEigenvalue Qred r ∧
+      sortedEigenvalue Qred r ≤ sortedEigenvalue Qaa r ∧
+      sortedEigenvalue Qaa r ≤ sortedEigenvalue Q ⟨r.val + n - k, by have := r.isLt; omega⟩)
+    ∧ (∀ r : Fin k,
+      sortedEigenvalue L ⟨r.val, by have := r.isLt; omega⟩ + ⨅ i : Fin n, A i i
+        ≤ sortedEigenvalue Lred r + ⨆ i : Fin k, Ared i i
+      ∧ sortedEigenvalue Lred r + ⨅ i : Fin k, Ared i i
+        ≤ sortedEigenvalue L ⟨r.val + n - k, by have := r.isLt; omega⟩ + ⨆ i : Fin n, A i i)
 
 end Audit.A3629s5

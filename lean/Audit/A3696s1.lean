@@ -4,12 +4,42 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3696s1
 
-def linComb {J : Type} [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (T : Finset J) (c : J → ℝ) : Fin p → ℝ := fun i => ∑ j ∈ T, c j * v j i
-def normSq {p : ℕ} (x : Fin p → ℝ) : ℝ := ∑ i, x i ^ 2
-def coeffSq {J : Type} [DecidableEq J] (T : Finset J) (c : J → ℝ) : ℝ := ∑ j ∈ T, c j ^ 2
-def innProd {p : ℕ} (x y : Fin p → ℝ) : ℝ := ∑ i, x i * y i
-noncomputable def deltaC {J : Type} [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (S : ℕ) : ℝ := sInf {d : ℝ | ∀ T : Finset J, ∀ c : J → ℝ, T.card ≤ S → (1 - d) * coeffSq T c ≤ normSq (linComb v T c) ∧ normSq (linComb v T c) ≤ (1 + d) * coeffSq T c}
-noncomputable def thetaC {J : Type} [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (S S' : ℕ) : ℝ := sInf {t : ℝ | ∀ T T' : Finset J, ∀ c c' : J → ℝ, Disjoint T T' → T.card ≤ S → T'.card ≤ S' → |innProd (linComb v T c) (linComb v T' c')| ≤ t * Real.sqrt (coeffSq T c) * Real.sqrt (coeffSq T' c')}
-def claim_1 : Prop := ∀ {J : Type} [Fintype J] [DecidableEq J] {p : ℕ} (v : J → Fin p → ℝ) (S S' : ℕ), thetaC v S S' ≤ deltaC v (S + S') ∧ deltaC v (S + S') ≤ thetaC v S S' + max (deltaC v S) (deltaC v S')
+noncomputable def coeffNorm {J : Type} [Fintype J] (c : J → ℝ) (T : Finset J) : ℝ :=
+  Real.sqrt (∑ j ∈ T, c j * c j)
+
+noncomputable def combination {J : Type} {p : ℕ} [Fintype J]
+    (F : J → Fin p → ℝ) (c : J → ℝ) (T : Finset J) : Fin p → ℝ :=
+  fun i => ∑ j ∈ T, c j * F j i
+
+noncomputable def combinationInner {J : Type} {p : ℕ} [Fintype J]
+    (F : J → Fin p → ℝ) (c c' : J → ℝ) (T T' : Finset J) : ℝ :=
+  ∑ i, combination F c T i * combination F c' T' i
+
+def RestrictedIsometryBounds {J : Type} {p : ℕ} [Fintype J]
+    (F : J → Fin p → ℝ) (δ : ℕ → ℝ) : Prop :=
+  ∀ S : ℕ, 1 ≤ S → S ≤ Fintype.card J →
+    ∀ T : Finset J, T.card ≤ S →
+      ∀ c : J → ℝ,
+        (1 - δ S) * (∑ j ∈ T, c j * c j) ≤
+          ∑ i, combination F c T i * combination F c T i ∧
+        ∑ i, combination F c T i * combination F c T i ≤
+          (1 + δ S) * (∑ j ∈ T, c j * c j)
+
+def RestrictedOrthogonalityBounds {J : Type} {p : ℕ} [Fintype J]
+    (F : J → Fin p → ℝ) (θ : ℕ → ℕ → ℝ) : Prop :=
+  ∀ S S' : ℕ, S + S' ≤ Fintype.card J →
+    ∀ T T' : Finset J, Disjoint T T' → T.card ≤ S → T'.card ≤ S' →
+      ∀ c c' : J → ℝ,
+        |combinationInner F c c' T T'| ≤
+          θ S S' * coeffNorm c T * coeffNorm c' T'
+
+def claim_1 : Prop :=
+  ∀ (J : Type) (p : ℕ) [Fintype J]
+    (F : J → Fin p → ℝ) (δ : ℕ → ℝ) (θ : ℕ → ℕ → ℝ),
+    RestrictedIsometryBounds F δ →
+    RestrictedOrthogonalityBounds F θ →
+    ∀ S S' : ℕ, S + S' ≤ Fintype.card J →
+      θ S S' ≤ δ (S + S') ∧
+        δ (S + S') ≤ θ S S' + max (δ S) (δ S')
 
 end Audit.A3696s1

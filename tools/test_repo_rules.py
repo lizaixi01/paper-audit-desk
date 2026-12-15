@@ -202,8 +202,9 @@ class Workflows(unittest.TestCase):
         self.assertIn('guard_pr.py', read(ROOT / '.github/workflows/pr.yml'))
 
     def test_worktree_leaves_bot_paths_alone(self):
-        """盲测里 6 次有 5 次，Agent 为了在页面上看到新字段，用 Python 直接重写了 data/。deny 规则只拦 Edit，这里在本地就报。"""
-        out = subprocess.run(['git', 'status', '--porcelain', '--', *guard_pr.BOT_PATHS], cwd=ROOT, capture_output=True, text=True)
+        """盲测里 6 次有 5 次，Agent 为了在页面上看到新字段，用 Python 直接重写了 data/。deny 规则只拦 Edit，这里在本地就报。
+        只看没暂存的改动：合并 main 时暂存区里本来就有机器人的数据；提交进 PR 的由 guard_pr.py 在 CI 里拦。"""
+        out = subprocess.run(['git', 'ls-files', '-m', '-o', '--exclude-standard', '--', *guard_pr.BOT_PATHS], cwd=ROOT, capture_output=True, text=True)
         if out.returncode:
             self.skipTest('不在 git 仓库里')
         self.assertEqual(out.stdout.splitlines()[:10], [],

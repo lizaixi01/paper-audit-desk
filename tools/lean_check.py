@@ -36,12 +36,14 @@ FORBIDDEN = [
     ('$(', '反引用'), ('%[', '%['), ('register_', 'register_'), ('declare_', 'declare_'), ('lcProof', 'lcProof'),
     ('lcUnreachable', 'lcUnreachable'), ('binder_predicate', 'binder_predicate'), ('unif_hint', 'unif_hint'),
     ('add_decl_doc', 'add_decl_doc'), ('unseal', 'unseal'), ('compile_inductive', 'compile_inductive'),
-    ('irreducible_def', 'irreducible_def'),
+    ('irreducible_def', 'irreducible_def'), ('sorryAx', 'sorry'), ('elab_rules', '元编程'),
+    ('macro_rules', '元编程'), ('infixl', 'notation'), ('infixr', 'notation'),
 ]
 FORBIDDEN_WORDS = ['Lean', 'System', 'IO', 'Elab', 'Meta', 'Lake', 'FS', 'Process', 'EIO', 'elab', 'macro', 'syntax',
                    'attribute', 'axiom', 'opaque', 'unsafe', 'partial', 'sorry', 'admit', 'infix', 'prefix', 'postfix',
                    'namespace', 'section', 'end', 'export', 'import']
-SET_OPTION = re.compile(r'set_option\s+(maxRecDepth|maxHeartbeats|synthInstance\.maxSize|synthInstance\.maxHeartbeats)\s+\d+\s+in\b')
+SET_OPTION = re.compile(r'set_option\s+(maxRecDepth|maxHeartbeats|synthInstance\.maxSize|synthInstance\.maxHeartbeats)\s+[1-9]\d*\s+in\b')
+SET_OPTION_ZERO = re.compile(r'set_option\s+(?:maxRecDepth|maxHeartbeats|synthInstance\.maxSize|synthInstance\.maxHeartbeats)\s+0+\s+in\b')
 ATTRIBUTE = re.compile(r'@\[(local\s+)?simp\]')
 IMPORT = re.compile(r'^import\s+(\S+)\s*$')
 CONTROL = re.compile(r'[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‏‪-‮⁠-⁤⁦-⁩﻿]')
@@ -120,7 +122,9 @@ def guard_detailed(src, allowed_audit=()) -> list[dict]:
         scan('forbidden_word', f'禁止使用 {word}', rf'(?<![\w.]){re.escape(word)}(?![\w])')
     scan('hash_command', '禁止使用 #命令（#eval、#print 等）', r'#[A-Za-z_]{3,}')
     for m in re.finditer(r'set_option\b', body):
-        if not SET_OPTION.match(body, m.start()):
+        if SET_OPTION_ZERO.match(body, m.start()):
+            add('set_option', 'set_option 的数字不能是 0（maxHeartbeats 0 等于取消上限），请写正整数', body_start + m.start())
+        elif not SET_OPTION.match(body, m.start()):
             add('set_option', 'set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in',
                 body_start + m.start())
     for m in re.finditer(r'@\[', body):
@@ -786,8 +790,32 @@ def attached(src):
     return [('refute' if k == 'refute' else 'prove', c) for k, c in ATTACHED.findall(src)]
 
 
-OPEN_SHARE = 3       # 全篇审计分（20×倍数）要求没证完的不超过 1/OPEN_SHARE；不再作为提交硬门槛
+OPEN_SHARE = 3       # 审计分要求没证完的不超过 1/OPEN_SHARE（给多少按证完的条数，见 lean_desk.audited_papers）；不再作为提交硬门槛
 OPEN_MIN = 15        # open 要写清楚卡在哪一步，至少这么多字
+
+
+MAX_LABEL_CHARS = 300      # label 是论文里的编号（如 "Theorem 2.1"）；限长免得把提示词撑爆
+MAX_SKIPPED_ITEMS = 200    # 一份形式化里跳过的条数
+MAX_SKIPPED_WHY = 2000     # 每条跳过原因的字数
+
+
+def meta_size_problems(meta):
+    """meta.json 里 label / skipped 的长度上限。CI（lean_desk.form_meta）和 desk.py lean-check 都用这一份。"""
+    claims = [c for c in meta.get('claims') or [] if isinstance(c, dict)]
+    skipped = meta.get('skipped') if isinstance(meta.get('skipped'), list) else []
+    p = []
+    if len(skipped) > MAX_SKIPPED_ITEMS:
+        p.append(f'skipped 最多 {MAX_SKIPPED_ITEMS} 条，现在有 {len(skipped)} 条：只列论文里带编号的主结论')
+    for where, x in ([(str(c.get('name')), c) for c in claims]
+                     + [(f'skipped 第 {i} 条', k) for i, k in enumerate(skipped, 1) if isinstance(k, dict)]):
+        n = len(str(x.get('label') or ''))
+        if n > MAX_LABEL_CHARS:
+            p.append(f'{where} 的 label 太长（{n} 字，最多 {MAX_LABEL_CHARS} 字）：只写论文里的编号，如 Theorem 2.1；几条结论要分开列')
+    for i, k in enumerate(skipped, 1):
+        n = len(str(k.get('why') or '')) if isinstance(k, dict) else 0
+        if n > MAX_SKIPPED_WHY:
+            p.append(f'skipped 第 {i} 条的 why 太长（{n} 字，最多 {MAX_SKIPPED_WHY} 字）：只留写不出的关键原因')
+    return p
 
 
 def package_problems(meta, src):
