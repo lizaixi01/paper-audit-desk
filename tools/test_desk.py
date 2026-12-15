@@ -1229,6 +1229,17 @@ class StatusMeaning(unittest.TestCase):
         for k, v in ci.STATUS_ZH.items():
             self.assertEqual(desk.CLAIM_STATUS.get(k), v, k)
 
+    def test_mine_lists_merged_pr_credit_separately(self):
+        credits = [dict(source='github', kind='merged_pr', ref='#25', merged_at='2026-12-15T15:00:00Z',
+                        user='Me', points=10), dict(user='me', kind='peer', points=30)]
+        data = {'lean.json': {}, 'claims.json': {}, 'lean_credits.json': credits, 'ai_usage.json': []}
+        with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), \
+                redirect_stdout(io.StringIO()) as buf:
+            desk.mine('me')
+        row = json.loads(buf.getvalue())
+        self.assertEqual((row['points'], row['pr_points']), (40, 10))
+        self.assertEqual(row['merged_prs'][0]['url'], f'https://github.com/{desk.REPO}/pull/25')
+
     def test_mine_separates_early_honors_from_leaderboard_points(self):
         import ci
         credits = [dict(user='Me', kind='audit', source='desk', points=20),

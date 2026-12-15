@@ -21,7 +21,7 @@ const credits: LeanCredit[] = [
 
 describe('score rules', () => {
   it('lists the unified rules first and keeps the historical kinds', () => {
-    expect(SCORE_KINDS.slice(0, 6).map((k) => k.kind)).toEqual(['audit', 'main', 'problem', 'problem_misprint', 'peer', 'correct'])
+    expect(SCORE_KINDS.slice(0, 7).map((k) => k.kind)).toEqual(['audit', 'main', 'problem', 'problem_misprint', 'peer', 'merged_pr', 'correct'])
     expect(SCORE_KINDS.find((k) => k.kind === 'peer')).toMatchObject({ label: '复核', unit: '篇', base: 10 })
     expect(SCORE_KINDS.find((k) => k.kind === 'problem')).toMatchObject({ label: '找到问题', unit: '篇', base: 30 })
     expect(SCORE_KINDS.find((k) => k.kind === 'audit')).toMatchObject({ label: '审完一篇', unit: '篇', base: 20 })
@@ -32,9 +32,13 @@ describe('score rules', () => {
     }
   })
 
-  it('publishes five per-paper rules, all times the fame multiplier', () => {
-    expect(SCORE_RULES).toHaveLength(5)
-    expect(SCORE_RULES.map((r) => r.points)).toEqual(['20 × 倍数', '+30 × 倍数', '+30 × 倍数', '+5 × 倍数', '+10 × 倍数'])
+  it('keeps the fixed PR award separate from the five per-paper multipliers', () => {
+    expect(SCORE_RULES.map((r) => r.points)).toEqual(['20 × 倍数', '+30 × 倍数', '+30 × 倍数', '+5 × 倍数', '+10 × 倍数', '+10'])
+    const pr = { user: 'alice', source: 'github', kind: 'merged_pr', count: 1, points: 10 }
+    const c = compositionFor([...credits, pr], 'Alice')
+    expect(c.total).toBe(compositionFor(credits, 'alice').total + 10)
+    expect(c.parts).toContainEqual({ kind: 'merged_pr', label: '合并 PR', count: 1, points: 10, unit: '份' })
+    expect(compositionFor(null, 'alice', {}, 2)).toMatchObject({ total: 20, estimated: true })
   })
 
   it('keeps FAME_EXAMPLES consistent with bountyOf up to 50', () => {

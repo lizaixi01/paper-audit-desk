@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""重算每个人每天得了多少 Lean 分，写 data/activity.json（用户页热力图用）。
+"""重算每个人每天的贡献分，写 data/activity.json（用户页热力图用）。
 
-直接用贡献榜的计分明细 data/lean_credits.json，只给每一行找到「哪天得的」，所以全年加起来就等于贡献榜上的 Lean 分，
+直接用贡献榜的计分明细 data/lean_credits.json，只给每一行找到「哪天得的」，所以全年加起来就等于贡献榜上的总分，
 规则（审核作废不得分、赏金倍数、笔误十分之一……）完全一致。Python 时期的线索分不算。
 
 每一行的日期（北京时间）：
@@ -12,7 +12,7 @@
 - prove、refute、refute_misprint（ref=命题）：证明或证伪通过那天
 - second、second_misprint（ref=命题）：第二版和它证明等价那天（问题被确认的那天）
 - correct（ref=命题）：misformal 报告的日期
-- 只算按审计台流程得的分（source=desk）：AI4math 导入的早期记录不计分，也不进热力图，所有人一视同仁
+- merged_pr（source=github）：PR 合并的日期，AI4math 导入的早期记录不计分，也不进热力图
 找不到日期的行记在 FALLBACK_DAY，不丢分。
 
 用法：python3 tools/activity.py        # 需要 GH_TOKEN 或 GITHUB_TOKEN（查等价证明 issue 的日期）
@@ -74,6 +74,7 @@ def aggregate(issues, lean, credits):
 
 
     users = {}
+    names = {r['user'].lower(): r['user'] for r in credits if r.get('user') and r.get('source') != 'github'}
 
     def add(user, d, pts):
         if user and pts:
@@ -83,6 +84,9 @@ def aggregate(issues, lean, credits):
 
     for cr in credits:
         u, kind, ref, pts = cr.get('user'), cr.get('kind'), str(cr.get('ref') or ''), cr.get('points') or 0
+        if cr.get('source') == 'github' and kind == 'merged_pr':
+            add(names.setdefault(u.lower(), u), day(cr['merged_at']), pts)
+            continue
         if cr.get('source', 'desk') != 'desk':   # AI4math 导入的早期记录：不计分，不进热力图
             continue
         c = claims.get(ref) or {}
