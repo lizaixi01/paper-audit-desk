@@ -419443,7 +419443,7 @@
     }
    },
    "frozen_at": "2026-12-13T14:49:57Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -419451,13 +419451,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
     "tries": 3,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 3(2), the paper's binomial Chernoff bound, is false as stated: for n = 4000, p = 1/20 and ε = 2, its mean is 200 and the right-hand side is 2e⁻⁴⁰⁰, yet the left-hand side is at least the positive binomial mass at 600. Restricting to small relative deviations or weakening the exponent repairs this auxiliary estimate, and the paper's uses in Section 2 require only qualitative high-probability conclusions. Theorem 1 is not affected: its proof can use the standard corrected Chernoff bounds without changing the claimed scope.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=4000, p=1/20, epsilon=2, mu=np=200\nCondition |j-mu| >= epsilon*mu=400 for integer j gives j>=600 (and j<=-200, impossible).\nLHS = (integer numerator with bit_length 16878) / 20^4000\nSingle term j=600 is <= LHS: True.\nSingle term j=600 is > 2*(10/27)^400: True.\nTherefore LHS > 2*(10/27)^400 > 2*exp(-400), violating LHS <= 2*exp(-400).\nCONFIRMED\n",
+     "script": "import sys\nsys.set_int_max_str_digits(1000000)\n\nfrom fractions import Fraction\nfrom math import comb, factorial\n\n# Instance from the Lean refutation: n=4000, p=1/20, epsilon=2.\nn = 4000\np = Fraction(1, 20)\nepsilon = Fraction(2, 1)\n\nmu = n * p                      # 200\nthreshold = epsilon * mu        # 400\nlow_j = int(mu - threshold)     # -200; no j below this exists\nhigh_j = int(mu + threshold)    # 600; |j-mu| >= epsilon*mu\n\nprint(f\"n={n}, p={p}, epsilon={epsilon}, mu=np={mu}\")\nprint(f\"Condition |j-mu| >= epsilon*mu={threshold} for integer j gives j>={high_j} (and j<={low_j}, impossible).\")\n\n# Exact LHS = sum_{j>=600} C(n,j) (1/20)^j (19/20)^(n-j)\n#           = (sum_{j>=600} C(n,j) 19^(n-j)) / 20^n\nnumerator = 0\nc = comb(n, high_j)\npow19 = 19 ** (n - high_j)\nterm600_numerator = c * pow19\nfor j in range(high_j, n + 1):\n    numerator += c * pow19\n    if j < n:\n        c = c * (n - j) // (j + 1)\n        pow19 //= 19\n\nlhs = Fraction(numerator, 20 ** n)\nterm600 = Fraction(term600_numerator, 20 ** n)\n\n# Rigorous rational upper bound for 2*exp(-400):\n# e_lower = sum_{k<13} 1/k! < e, and e_lower > 27/10,\n# so exp(-400) = (1/e)^400 < (10/27)^400.\ne_lower = sum(Fraction(1, factorial(k)) for k in range(13))\nassert e_lower > Fraction(27, 10)\nrhs_upper = 2 * Fraction(10, 27) ** 400\n\n# Avoid converting huge integers to decimal strings.\nprint(f\"LHS = (integer numerator with bit_length {numerator.bit_length()}) / 20^{n}\")\nprint(f\"Single term j=600 is <= LHS: {term600 <= lhs}.\")\nprint(f\"Single term j=600 is > 2*(10/27)^400: {term600 > rhs_upper}.\")\nprint(\"Therefore LHS > 2*(10/27)^400 > 2*exp(-400), violating LHS <= 2*exp(-400).\")\n\nif lhs > rhs_upper:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T18:02:06Z",
+    "passed": true,
+    "publish_at": "2026-12-15T18:02:06Z"
    }
   },
   "A3330.claim_5": {
@@ -714911,6 +714940,19 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 0,
+   "judge_error": "HTTP Error 429: Too Many Requests",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 25 fails in the degenerate case I = J = ∅: the formalisation exhibits a generalized-pyramid example with this elimination, for which 0 + 1 ≤ 0 is false. The intended bound is recovered by requiring J.Nonempty, and the paper’s use of this result in Theorem thm:gpc concerns a nonempty eliminated set, so the locality tradeoff remains intact. This is a boundary-case defect in a supporting corollary; the main redundancy bound, Theorem 5, is unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "key": "Audit.A3806.refute_claim_26"
    }
   },
   "A3806.claim_27": {
