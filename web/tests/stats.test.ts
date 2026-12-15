@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { paperTag, statusTag } from '../src/lib/desk'
 import { matrixGroups } from '../src/lib/matrix'
 import { bountyEntries } from '../src/lib/bounty'
-import { auditedPapers, confirmedPapers, earlyPapers, overviewSets, participants, poolStats, problemStages, reviewedClaims } from '../src/lib/stats'
+import { auditedPapers, confirmedPapers, overviewSets, participants, poolStats, problemStages, reviewedClaims } from '../src/lib/stats'
+import type { Overview } from '../src/lib/types'
 import type { Claim, LeanClaim, LeanData, Task } from '../src/lib/types'
 
 const task = (id: string, topic = 'nt', extra: Partial<Task> = {}): Task => ({ id, topic, title: id, ...extra })
@@ -18,6 +19,7 @@ const lean: LeanData = {
     b: lc('b', 'p1', 'refuted', {
       equiv: [{ other: 's' }],
       judge: { passed: true, publish_at: '2000-01-01T00:00:00Z' },
+      view: { equiv: true, confirmed: true, public: true, step: 'done' },
     } as Partial<LeanClaim>),
     s: lc('s', 'p1', 'second', { user: 'desk-ai' }),
     c: lc('c', 'p2', 'pending'),
@@ -34,10 +36,12 @@ const claims: Record<string, Claim> = {
 
 const tasks = [task('p1'), task('p2'), task('p3', 'graph'), task('p4'), task('p5'), task('p6'), task('p7', 'graph', { skip_reports: true })]
 
-// 首页读的 overview.json：p1 已公示，p6 等关卡；p9 是早期结果（不在审计池里）
-const ov = { audited: ['p1'], found: [{ paper: 'p1', stage: 'published' }, { paper: 'p6', stage: 'pending' }], misprints: 2 }
-const early = earlyPapers([{ paper: 'p9', source: 'ai4math' }, { paper: 'p1', source: 'desk' }] as never)
-const sets = overviewSets(ov, early)
+// 首页读的 overview.json：p1 已公示，p6 等关卡；p9 是早期结果（不在审计池里）。stages / problems 是后端算好的。
+const ov: Overview = {
+  audited: ['p1'], found: [{ paper: 'p1', stage: 'published' }, { paper: 'p6', stage: 'pending' }], misprints: 2,
+  schema: 2, stages: { published: 2, pending: 1, early: 1, total: 3 }, problems: ['p1', 'p6', 'p9'],
+}
+const sets = overviewSets(ov)
 
 describe('stats 口径', () => {
   it('交完形式化释放领取后仍有归属，不进入可领取分组和赏金榜', () => {
@@ -75,12 +79,13 @@ describe('stats 口径', () => {
     expect(bountyEntries(rows, {}).map(entry => entry.id)).toEqual(['b'])
   })
 
-  it('确认有问题只看过没过关卡，没有公示期', () => {
+  it('确认有问题只读后端算好的进展（step 是 done），不看别的字段', () => {
     expect([...confirmedPapers(lean)]).toEqual(['p1'])
-    const future = { ...lean, claims: { ...lean.claims, b: { ...lean.claims!.b, judge: { passed: true, publish_at: '2999-01-01T00:00:00Z' } } } }
-    expect([...confirmedPapers(future as LeanData)]).toEqual(['p1'])
-    const failed = { ...lean, claims: { ...lean.claims, b: { ...lean.claims!.b, judge: { passed: false } } } }
-    expect(confirmedPapers(failed as LeanData).size).toBe(0)
+    const withdrawn = { ...lean, claims: { ...lean.claims, b: { ...lean.claims!.b, view: { equiv: true, confirmed: true, public: false, step: 'reported' } } } }
+    expect(confirmedPapers(withdrawn as LeanData).size).toBe(0)
+    // 旧数据没有 view：即使 judge.passed 也不算，等后端写了再显示
+    const stale = { ...lean, claims: { ...lean.claims, b: { ...lean.claims!.b, view: undefined } } }
+    expect(confirmedPapers(stale as LeanData).size).toBe(0)
   })
 
   it('审计池四种状态互斥，加起来等于总数', () => {
@@ -98,13 +103,18 @@ describe('stats 口径', () => {
     expect(bountyEntries(tasks, claims, auditedPapers(lean)).map((r) => r.id).sort()).toEqual(['p3', 'p5', 'p6'])
   })
 
-  it('找到问题按阶段分，早期结果算进已公示', () => {
-    expect(early).toEqual(['p9'])
-    expect(problemStages(ov, early)).toEqual({ published: 2, pending: 1, early: 1, total: 3 })
-    // 旧数据里的 publishing（以前的公示期）算已公示
-    const old = { ...ov, found: [...ov.found, { paper: 'p7', stage: 'publishing' }] }
-    expect(problemStages(old, early)).toEqual({ published: 3, pending: 1, early: 1, total: 4 })
-    expect(problemStages(ov, ['p1'])).toMatchObject({ early: 0, total: 2 })   // 早期结果已在 found 里不重复算
+  it('找到问题的阶段数原样读后端的 stages，不从 found 重推', () => {
+    expect(problemStages(ov)).toEqual({ published: 2, pending: 1, early: 1, total: 3 })
+    // found 和 stages 对不上时以 stages 为准（规则在后端）
+    expect(problemStages({ ...ov, found: [] })).toEqual({ published: 2, pending: 1, early: 1, total: 3 })
+    expect([...overviewSets(ov).problems].sort()).toEqual(['p1', 'p6', 'p9'])
+  })
+
+  it('旧格式数据（没有 stages / problems）不猜：阶段数未知，问题论文为空', () => {
+    const old: Overview = { audited: ['p1'], found: ov.found }
+    expect(problemStages(old)).toBeUndefined()
+    expect(problemStages(null)).toBeUndefined()
+    expect(overviewSets(old).problems.size).toBe(0)
   })
 
   it('参与者：有分的人加正在领题的人，0 分不算', () => {

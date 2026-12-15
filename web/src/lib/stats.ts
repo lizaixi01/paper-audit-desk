@@ -1,4 +1,4 @@
-import type { Claim, Finding, LeaderboardEntry, LeanClaim, LeanData, Overview, Task } from './types'
+import type { Claim, LeaderboardEntry, LeanClaim, LeanData, Overview, Task } from './types'
 import { bool, num, str, term } from './format'
 import { isLeanDone, isOpen } from './desk'
 
@@ -13,8 +13,8 @@ import { isLeanDone, isOpen } from './desk'
  *   按走到哪一步分已公示 / 等 AI 复核（过了自动关卡就公示，没有公示期）；早期结果（AI4math，findings.json 里 source 不是 desk）算进已公示，early 单独给出它的篇数。
  * - 确认有问题（Lean 页 KPI）：isLeanDone，即上面「已公示」那一档。
  * 审计台 AI 写的第二版（status=second）只用来证等价，不算命题。
- * 首页和加入页不加载 lean.json：同一口径由 tools/lean_desk.py overview() 算好写进 overview.json，
- * 用 overviewSets 读。
+ * 「找到问题」「确认有问题」的判定和阶段数只在后端算（tools/ci.py claim_view、tools/lean_desk.py overview()），
+ * 写进 lean.json 的 claim.view 和 overview.json 的 stages / problems；这里只读，读不到就当数据还没更新，不拿旧字段重推。
  */
 
 export type PoolState = 'audited' | 'doing' | 'open' | 'other'
@@ -34,7 +34,7 @@ export const auditedPapers = (lean?: LeanData | null): Set<string> =>
 
 /** Lean 确认有问题的命题。 */
 export const confirmedClaims = (lean?: LeanData | null): LeanClaim[] =>
-  humanClaims(lean).filter((c) => isLeanDone(c, lean))
+  humanClaims(lean).filter(isLeanDone)
 
 export const confirmedPapers = (lean?: LeanData | null): Set<string> =>
   new Set(confirmedClaims(lean).map((c) => c.paper))
@@ -42,7 +42,7 @@ export const confirmedPapers = (lean?: LeanData | null): Set<string> =>
 export interface PaperSets {
   audited: Set<string>
   ownedUnreviewed: Map<string, string>
-  /** 找到问题的论文：本台流程 found（各阶段）加早期结果。 */
+  /** 找到问题的论文：本台流程 found（各阶段）加早期结果，读 overview.problems。 */
   problems: Set<string>
 }
 
@@ -54,23 +54,17 @@ export interface ProblemStages {
   total: number
 }
 
-/** 早期结果：findings.json 里不是本台流程产生的论文。 */
-export const earlyPapers = (findings?: Finding[] | null): string[] =>
-  [...new Set((findings || []).filter((f) => str(f.source) !== 'desk').map((f) => f.paper))]
-
-export const overviewSets = (ov?: Overview | null, early: string[] = []): PaperSets => ({
+export const overviewSets = (ov?: Overview | null): PaperSets => ({
   audited: new Set((ov?.audited || []).map(String)),
   ownedUnreviewed: new Map(Object.entries(ov?.owned_unreviewed || {})),
-  problems: new Set([...(ov?.found || []).map((f) => String(f.paper)), ...early]),
+  problems: new Set((ov?.problems || []).map(String)),
 })
 
-/** 找到问题的论文按阶段数；早期结果已在 found 里的不重复算。旧数据里的 publishing（以前的公示期）也算已公示。 */
-export function problemStages(ov?: Overview | null, early: string[] = []): ProblemStages {
-  const found = ov?.found || []
-  const seen = new Set(found.map((f) => String(f.paper)))
-  const pending = found.filter((f) => f.stage === 'pending').length
-  const e = early.filter((p) => !seen.has(p)).length
-  return { published: found.length - pending + e, pending, early: e, total: found.length + e }
+/** 找到问题的论文按阶段的篇数：后端 overview.stages 原样读出。数据还是旧格式（没有 stages）时返回 undefined，页面显示「数据更新中」。 */
+export function problemStages(ov?: Overview | null): ProblemStages | undefined {
+  const s = ov?.stages
+  if (!s) return undefined
+  return { published: num(s.published), pending: num(s.pending), early: num(s.early), total: num(s.total) }
 }
 
 export function poolState(task: Task, claims: Record<string, Claim>, audited: Set<string>,

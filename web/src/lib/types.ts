@@ -18,6 +18,14 @@ export interface Overview {
   /** 只有笔误或轻微问题（不影响主定理）的论文篇数。 */
   misprints?: Num
   open_tasks?: Num
+  /** 数据版本：2 起带 stages / problems。 */
+  schema?: Num
+  /** 问题论文按阶段的篇数，后端算好，页面直接显示：published 已公示（含早期结果）、pending 等自动关卡、early 早期结果、total。 */
+  stages?: { published?: Num; pending?: Num; early?: Num; total?: Num }
+  /** 有问题的论文：found 加早期结果。 */
+  problems?: string[]
+  /** 问题页四块各列哪些论文（按显示顺序），后端分好：已公示、早期结果、只有笔误或轻微问题、复核中。 */
+  sections?: { published?: string[]; early?: string[]; misprints?: string[]; reviewing?: string[] }
 }
 
 export interface Direction {
@@ -250,13 +258,25 @@ export interface LeanClaim {
   severity?: string
   checked?: { user?: string; at?: string }
   /**
-   * 后端算好的「Lean 确认」进展（data/lean_index.json，tools/web_data.py claim_view，判定和问题页同一口径）：
-   * '' 还不是 Lean 确认；done 已公示；gate_review / reported / corrected / gate_failed / gate_wait 确认了但没公示的原因。
-   * 没有这个字段（读的是完整 lean.json）时页面按记录自己算。
+   * 后端算好的判定，页面只读、不自己推导。两种形状：
+   * - 列表索引 lean_index.json：一个代码（见 lib/desk.ts viewStep）。
+   * - lean.json / lean_list.json：一个对象（tools/ci.py claim_view），代码在 step 里。
+   * 旧数据没有这个字段。
    */
-  view?: string
-  /** view === 'corrected' 时：论文在哪个版本改正了 */
+  view?: string | LeanView
+  /** 进展是 corrected 时：论文在哪个版本改正了（只有列表索引带；别处读 judge.version.corrected_in） */
   corrected_in?: string
+}
+
+export interface LeanView {
+  /** 另一人独立写的版本和它证出了等价（不看这条是证明还是证伪）。 */
+  equiv?: boolean
+  /** Lean 证伪，且另一人独立写的第二版与它证明等价。 */
+  confirmed?: boolean
+  /** 已公示：确认 + 过了自动关卡（或维护者核对过）+ 没有开着的异议。 */
+  public?: boolean
+  /** 「Lean 确认」走到哪一步的代码，取值见 lib/desk.ts viewStep。 */
+  step?: string
 }
 
 export interface LeanData {

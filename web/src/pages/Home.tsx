@@ -8,7 +8,7 @@ import { useProgressOverview } from '../lib/useProgressOverview'
 import UpdateTime from '../components/UpdateTime'
 import { num } from '../lib/format'
 import { legacyDashboard } from '../lib/router'
-import { earlyPapers, problemStages } from '../lib/stats'
+import { problemStages } from '../lib/stats'
 import { useData } from '../lib/useData'
 import '../styles/home-summary.css'
 
@@ -31,10 +31,11 @@ export default function Home() {
 
 function ProgressSummary() {
   const showLibrary = useOutletContext<OpenLibrary>()
-  const { data, loading, error, retry } = useData(['overview', 'findings'], ['overview', 'findings'])
+  const { data, loading, error, retry } = useData(['overview'], ['overview'])
   const { overview, sync } = useProgressOverview(data.overview)
-  const published = problemStages(overview, earlyPapers(data.findings)).published
-  const value = (count: number) => overview && data.findings ? <ProgressCount target={count} /> : '—'
+  // 后端算好的阶段数；数据还是旧格式时没有，显示「—」（数据更新中），不自己从别的字段推。
+  const published = problemStages(overview)?.published
+  const value = (count?: number) => overview && count !== undefined ? <ProgressCount target={count} /> : '—'
   return (
     <section id="progress" className="home-summary" tabIndex={-1} aria-labelledby="progress-title" aria-busy={loading}>
       <div className="summary-heading">
@@ -52,7 +53,7 @@ function ProgressSummary() {
             <span>已审核的 Lean 命题</span>
           </Link>
           <Link to="/findings?stage=published">
-            <strong>{value(published)}</strong>
+            <strong title={overview && published === undefined ? '数据更新中' : undefined}>{value(published)}</strong>
             <span>已公示问题论文</span>
           </Link>
         </div>

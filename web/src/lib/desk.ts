@@ -1,6 +1,6 @@
-import type { Claim, LeanClaim, LeanData, Task } from './types'
+import type { Claim, LeanClaim, Task } from './types'
 import { poolState } from './stats'
-import { bool, str } from './format'
+import { str } from './format'
 
 export const isDoing = (claims: Record<string, Claim>, id: string): boolean => {
   const s = claims[id]?.status
@@ -48,39 +48,25 @@ export function paperTag(task: Task | undefined, claims: Record<string, Claim>, 
 export const own = (a?: { user?: string }, b?: { user?: string }): boolean =>
   str(a?.user).toLowerCase() === str(b?.user).toLowerCase()
 
-/** 等价搭档要算数，对方那条必须已过审或是独立第二版（和 tools/ci.py 的 VALID_PARTNER_STATUSES 同口径）。 */
-export const VALID_PARTNER_STATUSES: ReadonlySet<string> = new Set(['second', 'frozen', 'proved', 'refuted'])
-
-export function isConfirmedClaim(c: LeanClaim, lean?: LeanData | null): boolean {
-  // 后端算好的（data/lean_index.json，见 LeanClaim.view）：非空就是 Lean 确认。
-  if (c.view !== undefined) return !!c.view
-  if (c.status !== 'refuted') return false
-  const claims = lean?.claims || {}
-  return (c.equiv || []).some((e) => {
-    const other = claims[e.other]
-    return other && VALID_PARTNER_STATUSES.has(str(other.status)) && !own(other, c)
-  })
-}
-
-/** 有人对这条确认提出异议（status=open）：公示暂停，不算确认。 */
-export const hasOpenReport = (c: LeanClaim): boolean =>
-  (c.reports || []).some((r) => str(r.status) === 'open')
-
-/** 开着的只有公示前的自动写法复核（没人提异议）。 */
-export const onlyGateReview = (c: LeanClaim): boolean =>
-  hasOpenReport(c) && (c.reports || []).every((r) => str(r.status) !== 'open' || !!r.auto)
-
 /**
- * Lean 确认有问题：Lean 证伪 + 独立第二版证明等价 + 没有异议，
- * 并且已通过重算核对（旧记录用 checked）或自动关卡（judge.passed）。过了关卡就公示，没有公示期。
+ * 这条命题在「Lean 确认」上走到哪一步，后端算好的代码（tools/ci.py claim_view 的 step）：
+ * '' 还不是 Lean 确认；done 已公示；gate_review / reported / corrected / gate_failed / gate_wait 是确认了但没公示的原因。
+ * 列表索引 lean_index.json 里 view 直接就是这个代码；lean.json / lean_list.json 里 view 是一个对象，代码在 view.step。
+ * 这里只读，不自己推导：数据没带这个字段（旧格式）返回 undefined，页面显示「数据更新中」。
  */
-export function isLeanDone(c: LeanClaim, lean?: LeanData | null): boolean {
-  if (c.view !== undefined) return c.view === 'done'
-  if (!isConfirmedClaim(c, lean) || hasOpenReport(c)) return false
-  if (c.checked) return true
-  return bool(c.judge?.passed)
+export function viewStep(c: LeanClaim): string | undefined {
+  const v = c.view
+  if (typeof v === 'string') return v
+  return typeof v?.step === 'string' ? v.step : undefined
 }
 
+/** Lean 确认有问题（已公示）。 */
+export const isLeanDone = (c: LeanClaim): boolean => viewStep(c) === 'done'
+
+/** 数据还是旧格式（后端还没写 view）时显示这个，不拿旧字段猜。 */
+export const STALE_TAG: Tag = { label: '数据更新中', tone: 'neutral' }
+
+/** 命题原始状态的显示文字（不是 Lean 确认时用）。 */
 export const LEAN_STATUS: Record<string, Tag> = {
   pending: { label: '待复核', tone: 'neutral' },
   disputed: { label: '有争议', tone: 'amber' },

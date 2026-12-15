@@ -2060,12 +2060,18 @@ def arxiv_latest(pid):
 
 # ---- 判定与计分 ----
 def save_state(s):
-    """保存 lean.json。保存前给每条命题重算 view（ci.claim_view：是否确认、是否公示、状态标签）。
+    """保存 lean.json。保存前给每条命题重算 view（ci.claim_view：有没有独立等价、是否确认、是否公示、走到哪一步）。
     一条命题的 view 取决于搭档那条的状态，所以每次全部重算；页面和冒烟测试只读 view，不自己推导。"""
+    stamp_views(s)
+    ci.save(STATE, s)
+
+
+def stamp_views(s):
+    """给内存里的每条命题重算 view。保存前调；内存里的状态刚改过、还没保存就要用 view 的地方（user_progress 调 desk.py）也先调一次。"""
     claims = s.get('claims') or {}
     for c in claims.values():
         c['view'] = ci.claim_view(c, claims)
-    ci.save(STATE, s)
+    return s
 
 
 def confirmed(c, s):
@@ -2452,6 +2458,7 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
     """data/progress.json：每个参与者的论文和命题走到哪一步。网页「我的审计」只读这份，不自己推导。
     duties：没交的复核（load_duties），进每人的 duties 列表和命题的「谁负责」（owners）。"""
     duties = duties or {}
+    stamp_views(s)   # 下面调的 desk.mine_rows / duty_rows 只读 view；s 可能刚改过还没保存，或是旧数据
     users = {}
     for x in [*s.get('claims', {}).values(), *s.get('forms', {}).values(), *duties.values(),
               *(c for c in leases.values() if c.get('status') == 'claimed')]:

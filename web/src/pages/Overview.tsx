@@ -7,8 +7,8 @@ import SubmissionPulse from '../components/SubmissionPulse'
 import { Panel } from '../components/Panel'
 import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { fmtInt, isMinorSev, num, str } from '../lib/format'
-import { earlyPapers, overviewSets, participants, poolStats, problemStages, type PoolCounts } from '../lib/stats'
+import { fmtInt, num, str } from '../lib/format'
+import { overviewSets, participants, poolStats, problemStages, type PoolCounts } from '../lib/stats'
 import type { Direction, Finding, Task } from '../lib/types'
 import { matrixGroups, states } from '../lib/matrix'
 import type { OpenLibrary } from '../components/Library'
@@ -52,14 +52,16 @@ export default function Dashboard() {
     const claims = data.claims || {}
     const dirs = data.directions || []
     const ov = data.overview
-    // 展示厅只放本台流程确认的；早期结果计入公示总数，在问题页标明来源
-    const findings = (data.findings || []).filter((f) => str(f.source) === 'desk' && !isMinorSev(f.sev))
+    // 展示厅只放本台流程已公示的实质性问题：名单读后端分好的 overview.sections.published，不自己按来源和定性判断
+    const shown = new Set((ov?.sections?.published || []).map(String))
+    const findings = (data.findings || []).filter((f) => shown.has(f.paper))
 
     const titles: Record<string, string> = {}
     ;[...tasks, ...(data.papers || [])].forEach((p) => { titles[p.id] = str(p.title) })
 
-    const early = earlyPapers(data.findings)
-    const sets = overviewSets(ov, early)
+    // 早期结果的名单读后端分好的 overview.sections.early，不自己从 findings 的来源判断
+    const early = (ov?.sections?.early || []).map(String)
+    const sets = overviewSets(ov)
     const pool = poolStats(tasks, claims, sets)
     const dirRows = dirs.map((d) => ({ d, counts: pool.byTopic[d.id], doing: pool.doingUsers[d.id] || [] }))
 
@@ -74,7 +76,7 @@ export default function Dashboard() {
       tasks,
       matrix: matrixGroups(tasks, claims, sets.audited, dirs, sets.ownedUnreviewed),
       statements: num(ov?.statements),
-      stages: problemStages(ov, early),
+      stages: problemStages(ov),
       misprints: num(ov?.misprints),
       pioneers: (data.badges || []).filter((b) => b.badge === 'pioneer').length,
       participants: participants(data.leaderboard || [], claims),
@@ -117,7 +119,7 @@ export default function Dashboard() {
               <h1 id="overview" tabIndex={-1}>数据看板</h1>
               <Link className="published-link" to="/findings?stage=published">
                 <CircleCheck size={15} aria-hidden="true" />
-                {stages.published ? '已公示 ' + fmtInt(stages.published) + ' 篇' : '查看问题与证据'}
+                {stages?.published ? '已公示 ' + fmtInt(stages.published) + ' 篇' : '查看问题与证据'}
                 <ChevronRight size={14} aria-hidden="true" />
               </Link>
             </div>
@@ -128,7 +130,7 @@ export default function Dashboard() {
               action={{ name: '查看已审论文', target: () => showLibrary('audited') }} />
             <Readout count={statements} label="Lean 命题"
               action={{ name: '查看 Lean 命题', target: '/results' }} />
-            <Readout count={stages.total} label="问题论文"
+            <Readout count={stages?.total} value="—" label="问题论文"
               action={{ name: '查看问题与证据', target: '/findings' }} tone="vermilion" />
             <Readout count={todo} label="可领取论文"
               action={{ name: '浏览可领取论文', target: () => showLibrary('open') }} tone="mineral" />
@@ -163,7 +165,11 @@ export default function Dashboard() {
                   {loading ? <div className="matrix-plot skeleton" /> : <p className="text-dim">暂无审计池数据</p>}
                 </div>
               )}
-              <IssueTracker stages={stages} misprints={misprints} />
+              {stages ? <IssueTracker stages={stages} misprints={misprints} /> : (
+                <section className="stage-link" aria-label="全站问题">
+                  <p className="text-dim">{loading ? '' : '数据更新中'}</p>
+                </section>
+              )}
             </div>
           </section>
           <div className="dashboard-row">

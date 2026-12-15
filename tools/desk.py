@@ -184,7 +184,19 @@ def owner(lean, pid):
     return min(forms, key=lambda f: f.get('issue') or 0)['user'] if forms else None
 
 
-VALID_PARTNER_STATUSES = frozenset({'second', 'frozen', 'proved', 'refuted'})   # 和 tools/ci.py 同口径：等价搭档要算数的状态
+def view(c):
+    """一条命题的判定，后端算好写在 lean.json 里（tools/ci.py claim_view）：equiv 有别人独立写的版本和它证出等价，
+    confirmed 是 Lean 确认，public 已公示。这里只读，不自己推。读到的数据没带这些字段（线上刚升级的几分钟内，
+    或者断网后退回了本机旧的 data/）就退出，退出码 2（不是你的问题），不给可能错的状态。"""
+    v = c.get('view')
+    if not isinstance(v, dict) or 'equiv' not in v or 'public' not in v:
+        msg = ('读到的数据还没有判定结果（线上数据正在更新，或者没连上网、用了本机旧的 data/）。不是你的问题，也不扣分：'
+               '检查网络，过几分钟再运行同一条命令。')
+        out(dict(status='fault', message=msg, next='python3 desk.py mine --json'), msg)
+        sys.exit(EXIT['fault'])
+    return v
+
+
 COVER_DAYS = 0        # 和 tools/ci.py 一致：未覆盖的四类主结论在清点后立即开放给其他人接力
 # 单文件运行，结论类别和简称与 ci.KINDS 保持一致。
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
@@ -675,8 +687,7 @@ def mine_rows(lean, leases, user):
             # 作废的等价谁来重证：清仓批次由审计台 AI 重证，之后交的等参与者重交 equiv（同 lean_desk.revoke_equiv）
             redo_equiv = ('等审计台 AI 重新证明两版等价' if (form.get('at') or '~') < PEER_CUTOFF
                           else '等第二版的作者或其他人重新交 equiv（不能是空洞的）')
-            conf = any((claims.get(e['other']) or {}).get('status') in VALID_PARTNER_STATUSES
-                       and claims[e['other']].get('user', '').lower() != u for e in c.get('equiv', []))
+            conf = bool(view(c).get('equiv'))   # 有别人独立写的版本和它证出了等价
             reports = [r for r in c.get('reports', []) if r.get('status') == 'open']
             d = c.get('differ') or {}
             if st == 'proved' and conf:
@@ -714,7 +725,7 @@ def mine_rows(lean, leases, user):
             elif reports:
                 row.update(status='confirmed', message='有人提了异议，已撤下公示，等审计台 AI 复核')
                 waiting.append(row)
-            elif c.get('checked') or j.get('passed'):
+            elif view(c).get('public'):
                 row.update(status='published', severity=c.get('severity'))
                 done.append(row)
             elif j:
@@ -760,9 +771,7 @@ def duty_rows(lean, duties, user):
             continue
         if any(e.get('other') == orig['id'] for e in b.get('equiv') or []):
             continue
-        if any((claims.get(e.get('other')) or {}).get('status') in VALID_PARTNER_STATUSES
-               and str((claims.get(e.get('other')) or {}).get('user', '')).lower() != str(orig.get('user', '')).lower()
-               for e in orig.get('equiv') or []):
+        if view(orig).get('equiv'):
             continue   # 原版已经和别人的版本证出等价了，这份第二版不用再证
         rows.append(dict(claim=b['id'], paper=f.get('paper'), status='peer_equiv', of=orig['id'],
                          next=f'python3 desk.py equiv {orig["id"]} {b["id"]} equiv.lean --wait --json',

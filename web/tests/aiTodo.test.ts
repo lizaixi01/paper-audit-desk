@@ -29,8 +29,8 @@ const lean = {
     'A4.claim_3': { id: 'A4.claim_3', form: 'A4', paper: '2401.00004', user: 'dave', status: 'frozen', reviews: [], ai_hunt: { tries: 1, holds: false } },
     'A4.claim_4': { id: 'A4.claim_4', form: 'A4', paper: '2401.00004', user: 'dave', status: 'frozen', reviews: [], ai_hunt: { tries: 3, holds: false } },
     // A4.claim_2：证伪 + 他人独立第二版等价 → 已确认，等定性
-    'A4.claim_2': { id: 'A4.claim_2', form: 'A4', paper: '2401.00004', user: 'dave', status: 'refuted', reviews: [], equiv: [{ other: 'A1s1.claim_1' }] },
-    'A1s1.claim_1': { id: 'A1s1.claim_1', form: 'A1s1', paper: '2401.00001', user: 'desk-ai', status: 'refuted', reviews: [], equiv: [{ other: 'A4.claim_2' }], checked: { user: 'x' } },
+    'A4.claim_2': { id: 'A4.claim_2', form: 'A4', paper: '2401.00004', user: 'dave', status: 'refuted', reviews: [], equiv: [{ other: 'A1s1.claim_1' }], view: { equiv: true, confirmed: true } },
+    'A1s1.claim_1': { id: 'A1s1.claim_1', form: 'A1s1', paper: '2401.00001', user: 'desk-ai', status: 'refuted', reviews: [], equiv: [{ other: 'A4.claim_2' }], checked: { user: 'x' }, view: { equiv: true, confirmed: true } },
   },
 } as unknown as LeanData
 
@@ -257,19 +257,19 @@ describe('peer second mode (交一份审一份)', () => {
     expect(at(Date.parse('2026-12-19T11:00:00Z'))).toEqual(['A1.claim_1'])
   })
 
-  it('does not count an equivalence whose partner is disputed (same rule as ci.equivalent)', () => {
+  it('reads view.equiv from the backend instead of judging the partner itself', () => {
     const now = Date.parse('2026-12-15T12:00:00Z')
-    const mk = (status: string) => ({
+    const mk = (equiv: boolean) => ({
       forms: { A1: { id: 'A1', paper: '1', user: 'alice' }, A1s1: { id: 'A1s1', paper: '1', user: 'desk-ai', second_of: 'A1.claim_1' }, A9: { id: 'A9', paper: '1', user: 'bob' } },
       claims: {
-        'A1.claim_1': { id: 'A1.claim_1', form: 'A1', paper: '1', user: 'alice', status: 'refuted', equiv: [{ other: 'A9.claim_1' }], ai_equiv: { tries: 3 } },
+        'A1.claim_1': { id: 'A1.claim_1', form: 'A1', paper: '1', user: 'alice', status: 'refuted', equiv: [{ other: 'A9.claim_1' }], ai_equiv: { tries: 3 }, view: { equiv, confirmed: equiv } },
         'A1s1.claim_1': { id: 'A1s1.claim_1', form: 'A1s1', paper: '1', user: 'desk-ai', status: 'second', equiv: [] },
-        'A9.claim_1': { id: 'A9.claim_1', form: 'A9', paper: '1', user: 'bob', status, equiv: [{ other: 'A1.claim_1' }] },
+        'A9.claim_1': { id: 'A9.claim_1', form: 'A9', paper: '1', user: 'bob', status: equiv ? 'frozen' : 'disputed', equiv: [{ other: 'A1.claim_1' }] },
       },
     }) as unknown as LeanData
     const ids = (d: LeanData) => buildAiTodo(d, [], null, { now }).stages.find((s) => s.key === 'second')!.items.map((i) => i.id)
-    expect(ids(mk('frozen'))).toEqual([])               // 搭档有效：已经等价，不用再做
-    expect(ids(mk('disputed'))).toEqual(['A1.claim_1']) // 搭档有争议：不算等价，还要判
+    expect(ids(mk(true))).toEqual([])                // 后端说已有独立等价：不用再做
+    expect(ids(mk(false))).toEqual(['A1.claim_1'])   // 后端说不算（比如搭档有争议）：还要判，哪怕 equiv 列表不空
   })
 })
 

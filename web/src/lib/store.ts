@@ -12,7 +12,8 @@
 // 只存公开数据，不存账号信息。离线快照模式另有自己的存储，不走这里。
 
 /** 本机快照的数据格式版本：只在旧文件的格式会让新前端出错时加一。 */
-export const FORMAT = 1
+// 2：命题带 view、overview 带 stages / problems（后端算好的判定）。旧快照没有这些字段，新前端会把确认数、问题论文数显示成 0。
+export const FORMAT = 2
 
 const DB = 'paper-audit-desk-data'
 const GROUPS = 'groups'
