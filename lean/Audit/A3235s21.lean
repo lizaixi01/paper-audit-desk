@@ -2,7 +2,7 @@ import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-namespace Audit.A3235s46
+namespace Audit.A3235s21
 
 def claim_1 : Prop :=
   ∀ (m n : ℕ) (_hm : 0 < m) (_hn : 0 < n) (lam : ℕ → ℕ → ℝ),
@@ -13,4 +13,4 @@ def claim_1 : Prop :=
       ((∏ i ∈ Finset.Icc 1 m, ∏ j ∈ Finset.Icc 1 n, ((∑ k ∈ Finset.Icc 1 n, lam i k) / (lam i j)) ^ (lam i j)) *
         (∏ j ∈ Finset.Icc 1 n, ∏ i ∈ Finset.Icc 1 m, ((∑ k ∈ Finset.Icc 1 m, lam k j) / (lam i j)) ^ (lam j l)))
 
-end Audit.A3235s46
+end Audit.A3235s21
