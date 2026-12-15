@@ -1462,6 +1462,25 @@ class ReliabilityAndFastSharding(base.FlowBase):
         self.assertEqual(ai_desk.fail_reason(RuntimeError('HTTP 503 peer: busy')), 'HTTP 5xx 服务器出错')
         self.assertEqual(ai_desk.fail_reason(TimeoutError('The read operation timed out')), '超时')
         self.assertEqual(ai_desk.fail_reason(ValueError('空回复')), '空回复')
+        self.assertEqual(ai_desk.fail_reason(TimeoutError('timed out'), 'trial'), '超时（trial）')   # 看得出哪种活超时
+        self.assertEqual(ai_desk.fail_reason(TimeoutError('已到本轮时长上限（TimeoutError）'), 'trial'), '本轮到点截断')
+
+    def test_trial_chain_skips_glm(self):
+        """试错类活（90 秒超时）不派给 glm：推理模型想得久，线上 2/5 超时。"""
+        ai_desk.reset_providers()
+        seen = []
+
+        def fake_order(order, prompt, **kw):
+            seen.append(list(order))
+            raise RuntimeError('HTTP 500 x: boom')
+
+        env = {'BACKUP_API_KEY': 'b', 'FREE_API_KEY': 'f', 'STEP_API_KEY': 's', 'DESK_AI_TRIAL_PAID_FIRST': '1'}
+        with mock.patch.dict(os.environ, env), mock.patch.object(ai_desk, '_call_order', fake_order):
+            for ask in ai_desk.chain(None):
+                with self.assertRaises(RuntimeError):
+                    ask('p')
+        self.assertTrue(seen)
+        self.assertTrue(all('peer' not in o for o in seen))
 
     def _confirmed_claim(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
