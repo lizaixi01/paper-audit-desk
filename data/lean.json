@@ -98372,6 +98372,22 @@
     "effort": "high"
    },
    "package": true
+  },
+  "A4063s1": {
+   "id": "A4063s1",
+   "paper": "1505.03373",
+   "user": "tianhao2316-beep",
+   "issue": 4076,
+   "at": "2026-12-15T13:21:13Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A4063.claim_1",
+   "agent": {
+    "model": "gpt-6.3-astra",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "max"
+   }
   }
  },
  "claims": {
@@ -226974,14 +226990,16 @@
    },
    "frozen_at": "2026-12-13T09:19:41Z",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "errors": [
      "failed to synthesize instance of type class\n  Semiring R\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Unknown identifier `detPoly`",
      "Unknown identifier `detPoly`",
      "Unknown identifier `detPoly`",
      "Unknown identifier `detPoly`"
-    ]
+    ],
+    "revived": 1,
+    "escalate": true
    },
    "second_redone": "2026-12-15T04:10:39Z"
   },
@@ -321812,13 +321830,42 @@
     }
    },
    "frozen_at": "2026-12-13T13:32:46Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (3.2) prints a strict inequality, but equality occurs in the allowed case m = n = 1, where both sides equal 2/(e^x - 1). The authors' own proof derives two non-strict inequalities and concludes the non-strict inequality stated in Theorem 3.1, so the intended repair is simply '>' to '≥'. Theorem 4.1 relies only on Theorem 3.1's non-strict bound and is not affected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: m=1, n=1, mu_11=1, x=1  (so nu_1=tau_1=mu_11=1)\nh arguments: rows=[Fraction(1, 1)], cols=[Fraction(1, 1)], cells=[[Fraction(1, 1)]]\nLHS = 2 * h(1) = 1.163953413738653\nRHS = 2 * h(1) = 1.163953413738653\nLHS - RHS = 0 * h(1) = 0 exactly; strict '>' fails (equality holds).\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the printed strict inequality (3.2) in\narXiv:1911.05883v1, Section 3, following the paper's definitions.\n\nPaper definitions:\n  h(t) = 1 / (e^t - 1)   for t > 0\n  nu_i = sum_j mu_ij      (row sums)\n  tau_j = sum_i mu_ij     (column sums)\n\nPrinted strict claim:\n  sum_i h(x/nu_i) + sum_j h(x/tau_j)\n      > 2 * sum_i sum_j h(x/mu_ij)\n\nCounterexample instance (as in the Lean refutation of claim_4):\n  m = n = 1, mu_11 = 1, x = 1.\n\nThen nu_1 = tau_1 = mu_11 = 1, so every argument of h is x/1 = 1.\nBoth sides are therefore the same exact multiple of the single\nvalue h(1) = 1/(e-1):  LHS = 2*h(1), RHS = 2*h(1).  Their difference\nis exactly 0, not > 0.  The equality is decided with exact rational\ncoefficients of h(1); floating point is used only for display.\n\"\"\"\n\nfrom fractions import Fraction\nimport math\n\n\ndef main() -> None:\n    # Instance data as exact rationals.\n    m = 1\n    n = 1\n    mu = [[Fraction(1)]]          # mu_11 = 1\n    x = Fraction(1)               # x = 1 > 0\n\n    # Row sums nu_i and column sums tau_j (paper's definitions).\n    nu = [sum(mu[i][j] for j in range(n)) for i in range(m)]       # [1]\n    tau = [sum(mu[i][j] for i in range(m)) for j in range(n)]      # [1]\n\n    # All h-arguments: x/nu_i, x/tau_j, x/mu_ij, as exact fractions.\n    row_args = [x / nu[i] for i in range(m)]                       # [1]\n    col_args = [x / tau[j] for j in range(n)]                      # [1]\n    cell_args = [[x / mu[i][j] for j in range(n)] for i in range(m)]  # [[1]]\n\n    # Exact coefficients of the common value h(1):\n    # LHS = (number of row terms + number of column terms) * h(1)\n    lhs_coeff = Fraction(len(row_args) + len(col_args))            # 2\n    # RHS = 2 * (number of cell terms) * h(1)\n    rhs_coeff = Fraction(2 * sum(len(r) for r in cell_args))       # 2\n\n    diff_coeff = lhs_coeff - rhs_coeff                             # 0 exactly\n\n    # Numerical display only (not used for the decision).\n    h1_float = 1.0 / (math.exp(1.0) - 1.0)\n    lhs_float = float(lhs_coeff) * h1_float\n    rhs_float = float(rhs_coeff) * h1_float\n\n    print(\"Instance: m=1, n=1, mu_11=1, x=1  (so nu_1=tau_1=mu_11=1)\")\n    print(f\"h arguments: rows={row_args}, cols={col_args}, cells={cell_args}\")\n    print(f\"LHS = {lhs_coeff} * h(1) = {lhs_float!r}\")\n    print(f\"RHS = {rhs_coeff} * h(1) = {rhs_float!r}\")\n    print(f\"LHS - RHS = {diff_coeff} * h(1) = 0 exactly; strict '>' fails (equality holds).\")\n\n    if diff_coeff == 0 and not (lhs_coeff > rhs_coeff):\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-15T13:16:56Z",
+    "passed": true,
+    "publish_at": "2026-12-15T13:16:56Z"
    }
   },
   "A3235.claim_5": {
@@ -328839,14 +328886,16 @@
    },
    "frozen_at": "2026-12-13T13:32:46Z",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "errors": [
      "failed to synthesize instance of type class\n  DecidablePred fun s => ∀ u ∈ s, ∀ v ∈ s, ¬(u ≠ v ∧ G.Adj u v)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd : ℕ\n⊢ Std.Symm fun x y =>\n    match x, y with\n    | Sum.inl val, Sum.inr val_1 => True\n    | Sum.inr val, Sum.inl val_1 => True\n    | x, x_1 => False",
      "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd : ℕ\n⊢ Std.Irrefl fun x y =>\n    match x, y with\n    | Sum.inl val, Sum.inr val_1 => True\n    | Sum.inr val, Sum.inl val_1 => True\n    | x, x_1 => False",
      "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd k : ℕ\n⊢ Std.Symm fun x y =>\n    x.1 = y.1 ∧\n      match x.2, y.2 with\n      | Sum.inl val, Sum.inr val_1 => True\n      | Sum.inr val, Sum.inl val_1 => True\n      | x, x_1 => False",
      "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd k : ℕ\n⊢ Std.Irrefl fun x y =>\n    x.1 = y.1 ∧\n      match x.2, y.2 with\n      | Sum.inl val, Sum.inr val_1 => True\n      | Sum.inr val, Sum.inl val_1 => True\n      | x, x_1 => False"
-    ]
+    ],
+    "revived": 1,
+    "escalate": true
    },
    "second_redone": "2026-12-15T05:53:02Z"
   },
@@ -721431,13 +721480,15 @@
    },
    "frozen_at": "2026-12-15T03:12:20Z",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "errors": [
      "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.decidableEq', which is 'noncomputable'",
      "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'MeasureTheory.lintegral', which is 'noncomputable'",
      "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'tsum', which is 'noncomputable'",
      "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'tsum', which is 'noncomputable'"
-    ]
+    ],
+    "revived": 1,
+    "escalate": true
    },
    "second_redone": "2026-12-15T05:53:02Z"
   },
@@ -733529,13 +733580,42 @@
     }
    },
    "frozen_at": "2026-12-15T11:13:43Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "ai_equiv": {
     "tries": 3,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In equation (17), the second line should contain Γ(s)Γ(1/λ−s)/(1/λ−s−1), whereas the printed numerator multiplies by (1/λ−s−1). This is a symbol slip in an intermediate derivation: the following line and Theorem 2 give the correct difference formula Γλ(s+1)=sΓλ(s)/(1−λ(s+1)), so the paper’s main theorem and contributions are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda = 1/4, s = 1, 1/lambda = 4, 1/lambda-s-1 = 2\nLHS Gamma_lambda(s+1) = lambda^(-s-1)*Gamma(s+1)*Gamma(1/lambda-s-1)/Gamma(1/lambda)\n  = 16 * 1 * 1 / 6 = 8/3\nRHS printed second line = [s*lambda^(-s)/(lambda*(1/lambda-s-1))] * Gamma(s)*(1/lambda-s-1)*Gamma(1/lambda-s)/Gamma(1/lambda)\n  = 8 * (1 * 2 * 2 / 6) = 16/3\nratio RHS/LHS = 2  (= the spuriously repeated factor 1/lambda-s-1 = 2)\nLHS = 8/3, RHS = 16/3, equal: False\nThe printed second line fails on this instance: it is LHS multiplied by 2, not LHS itself.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Paper's definitions (arXiv:2003.00398v1, Section 2, eq. (16)-(17)):\n#   Gamma_lambda(s) = lambda^{-s} * Gamma(s) * Gamma(1/lambda - s) / Gamma(1/lambda)\n# Printed second line of (17) / (2.4):\n#   Gamma_lambda(s+1) = [s*lambda^{-s} / (lambda*(1/lambda-s-1))]\n#                       * Gamma(s)*(1/lambda-s-1)*Gamma(1/lambda-s)/Gamma(1/lambda)\n#\n# Counterexample instance from the Lean refutation: lambda = 1/4, s = 1.\n# Then 1/lambda = 4, and every Gamma argument below is a positive integer,\n# so Gamma(n) = (n-1)! exactly, with no floating point involved.\n\nlam = Fraction(1, 4)   # lambda\ns = Fraction(1, 1)     # s\ninv_lam = 1 / lam      # 1/lambda = 4\n\ndef gamma_nat(n: Fraction) -> Fraction:\n    \"\"\"Gamma at a positive integer n, exactly: (n-1)!.\"\"\"\n    assert n.denominator == 1 and n > 0, f\"not a positive integer: {n}\"\n    return Fraction(math.factorial(int(n) - 1), 1)\n\ndef pow_frac(base: Fraction, exp: Fraction) -> Fraction:\n    \"\"\"Exact integer power for base>0, integer exponent.\"\"\"\n    assert exp.denominator == 1, f\"exponent not integer: {exp}\"\n    e = int(exp)\n    if e >= 0:\n        return base ** e\n    else:\n        return Fraction(1, 1) / (base ** (-e))\n\n# Domain checks, following the paper / formalisation:\n# 0 < lambda < 1, s and 1/lambda-s avoid 0,-1,-2,...,\n# and s != 1/lambda - 1 (so the printed denominator is nonzero).\nassert Fraction(0, 1) < lam < Fraction(1, 1)\nargs = [s, inv_lam - s, s + 1, inv_lam - (s + 1)]\nfor a in args:\n    assert a > 0  # in particular a is not 0,-1,-2,...\nassert s != inv_lam - 1\nextra = inv_lam - s - 1\nassert extra != 0\nprint(f\"lambda = {lam}, s = {s}, 1/lambda = {inv_lam}, 1/lambda-s-1 = {extra}\")\n\n# Left-hand side: Gamma_lambda(s+1) by the definition (16).\nlhs = pow_frac(lam, -(s + 1)) * gamma_nat(s + 1) * gamma_nat(inv_lam - (s + 1)) / gamma_nat(inv_lam)\nprint(f\"LHS Gamma_lambda(s+1) = lambda^(-s-1)*Gamma(s+1)*Gamma(1/lambda-s-1)/Gamma(1/lambda)\")\nprint(f\"  = {pow_frac(lam, -(s+1))} * {gamma_nat(s+1)} * {gamma_nat(inv_lam-(s+1))} / {gamma_nat(inv_lam)} = {lhs}\")\n\n# Right-hand side: printed second line (middleLine).\nprefactor = (s * pow_frac(lam, -s)) / (lam * extra)\ncore = gamma_nat(s) * extra * gamma_nat(inv_lam - s) / gamma_nat(inv_lam)\nrhs = prefactor * core\nprint(f\"RHS printed second line = [s*lambda^(-s)/(lambda*(1/lambda-s-1))] \"\n      f\"* Gamma(s)*(1/lambda-s-1)*Gamma(1/lambda-s)/Gamma(1/lambda)\")\nprint(f\"  = {prefactor} * ({gamma_nat(s)} * {extra} * {gamma_nat(inv_lam-s)} / {gamma_nat(inv_lam)}) = {rhs}\")\n\nprint(f\"ratio RHS/LHS = {rhs / lhs}  (= the spuriously repeated factor 1/lambda-s-1 = {extra})\")\nprint(f\"LHS = {lhs}, RHS = {rhs}, equal: {lhs == rhs}\")\n\nif lhs != rhs:\n    print(\"The printed second line fails on this instance: it is LHS multiplied by \"\n          f\"{extra}, not LHS itself.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T13:16:56Z",
+    "passed": true,
+    "publish_at": "2026-12-15T13:16:56Z"
    }
   },
   "A3917.claim_8": {
@@ -788858,6 +788938,20 @@
      "effort": "high"
     }
    }
+  },
+  "A4063s1.claim_1": {
+   "id": "A4063s1.claim_1",
+   "form": "A4063s1",
+   "paper": "1505.03373",
+   "user": "tianhao2316-beep",
+   "label": "Proposition 3.1",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
   }
  }
 }
