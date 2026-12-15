@@ -531,14 +531,14 @@ def tasks(argv):
                 if miss:
                     row['missing'] = miss[:20]
                     row['next'] = 'python3 desk.py prompt tasks --json'
-                    row['message'] = f'只补 missing 里的结论，写好后 python3 desk.py formalise {t["id"]} meta.json claims.lean --wait --json'
+                    row['message'] = f'只补 missing 里的结论，写好后 python3 desk.py formalise {shlex.quote(t["id"])} meta.json claims.lean --wait --json'
                 if oc:
                     row['open_claims'] = [x['id'] for x in oc[:20]]
                     if not miss:
                         row['next'] = f'python3 desk.py prove {oc[0]["id"]} solution.lean --wait --json'
                         row['message'] = '先写好 solution.lean，找到反例则把 prove 换成 refute。'
             else:
-                row['next'] = f'python3 desk.py claim {t["id"]} --wait --json'
+                row['next'] = f'python3 desk.py claim {shlex.quote(t["id"])} --wait --json'
             items.append(row)
         data = dict(status='ok', total=len(rows), next='', tasks=items)
         if len(rows) == 1 and items:   # --limit 1 不能替 Agent 在多篇里做决定
@@ -591,7 +591,7 @@ def todo(argv, user=None):
             for pid in sorted({f.get('paper') for f in forms.values() if f.get('paper')}) if (miss := open_missing(lean, pid))
             and (owner(lean, pid) or '').lower() != user]
     leads = [dict(paper=x['paper'], severity=x.get('severity'), label=x.get('label'),
-                  next=f'python3 desk.py claim {x["paper"]} --wait --json')
+                  next=f'python3 desk.py claim {shlex.quote(x["paper"])} --wait --json')
              for x in get('lean_queue.json') if (x.get('lean') or {}).get('status') == 'queued' and (not sev or x.get('severity') == sev)
              and not owner(lean, x['paper'])]
     if JSON:
@@ -1011,7 +1011,7 @@ def print_status(r):
     hint = r.get('next')
     if not hint and r['status'] == 'pending':
         r['next'] = f'python3 desk.py status {r["issue"]} --wait --json'
-    elif hint and not re.fullmatch(r"python3 desk\.py(?: (?:[a-zA-Z0-9_./:-]+|'[^'\\]*'))+ --json", hint):   # 单引号里是 DOI（可能带括号）
+    elif hint and not re.fullmatch(r"python3 desk\.py(?: (?:[a-zA-Z0-9_./:@%+=,-]+|'[^'\\]*'))+ --json", hint):   # 单引号里是 DOI（可能带括号）
         r['message'] = hint + (f' {r["message"]}' if r.get('message') else '')
         if r.get('kind') == 'claim' and r['status'] == 'ok' and (pid := paper_ref(r.get('paper') or '')):
             r['next'] = f'python3 desk.py prompt {shlex.quote(pid)} --json'
@@ -1450,8 +1450,8 @@ def pair_problems(meta, src):
         miss = [k for k in ('label', 'original') if not str(c.get(k) or '').strip()]
         if miss:
             p.append(f'{c.get("name")} 缺 {"、".join(miss)}')
-    if meta.get('version') and not str(meta['version']).startswith('v'):
-        p.append('version 要写成 vN（也可以不写：审计台按领取时记下的 arXiv 最新版）')
+    if meta.get('version') and not str(meta['version']).startswith('v') and meta['version'] != 'published':
+        p.append('version 要写成 vN（也可以不写：审计台按领取时记下的 arXiv 最新版；DOI 论文是 published）')
     return p
 
 

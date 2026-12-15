@@ -1181,11 +1181,7 @@ def apply_ai(s, v, write=False):
     kind, notes = v.get('kind'), []
     n = 0 if transient(v.get('error')) else 1   # 这次算不算一次重试
     if kind == 'screen':
-        if write and v.get('ok') and v.get('model'):
-            # 物理/工程论文：Lean 不核对的建模假设记在 lean.json 的 models 里，命题、论文页的「确认」旁边都要标出来
-            # （AUDIT_STANDARD 第 1 节）。论文移出待领池后也还在。
-            s.setdefault('models', {})[v['paper']] = str(v['model'])[:300]
-        return apply_screen(v, n) if write else notes
+        return apply_screen(v, n, s) if write else notes
     if kind == 'equiv_audit':
         return apply_equiv_audit(s, v)
     if kind == 'review':
@@ -1532,7 +1528,7 @@ def notify(s):
     return notes
 
 
-def apply_screen(v, n=1):
+def apply_screen(v, n=1, s=None):
     """审计台 AI 对一篇推荐的判断（ai_desk.screen）：能审计就放进待领池最前面，不能就记下原因；两种都回复推荐的 issue。
     待领池的说明是 AI 写的要形式化的结论，后面接推荐理由。摘要判完就删。返回 [(issue 号, 回复)]。"""
     props = ci.load('proposals.json', [])
@@ -1551,6 +1547,8 @@ def apply_screen(v, n=1):
                  mathlib=v.get('mathlib') or [])
         if v.get('ok') and v.get('model'):   # 物理/工程论文：Lean 不核对的建模假设（docs/DOI_PAPERS.md）
             p['model'] = str(v['model'])[:300]
+            if s is not None:   # 也记进 lean.json 的 models：命题、论文页说「确认」时都要标出来（AUDIT_STANDARD 第 1 节），移出待领池后也在
+                s.setdefault('models', {})[p['id']] = p['model']
     p.update(decided_at=ci.now())
     p.pop('abstract', None), p.pop('error', None)
     tasks = ci.load('tasks.json', [])
