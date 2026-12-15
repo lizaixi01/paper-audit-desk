@@ -2781,6 +2781,13 @@ async function suiteRevisit() {
       "(() => { const f = document.querySelector('#lean details[open] .lean-text-failed'); return f ? { text: f.textContent.trim(), retry: !!f.querySelector('button'), rows: document.querySelectorAll('#lean details').length } : null })()"), NAV_TIMEOUT);
     check('lean_detail 没取到：列表照常显示，展开处提示文字没取到并可重试',
       textFail.rows > 0 && /没取到/.test(textFail.text) && textFail.retry, textFail);
+    // 这时按标题搜（标题只在 lean_detail 里）：不能说「没有匹配」，要说标题没取到并给重试。
+    await goUrl('about:blank');
+    await goUrl(appUrl + 'results?q=' + encodeURIComponent('zzqx-no-such-title'));
+    const searchFail = await waitFor('按标题搜：标题没取到的提示', async () => evaluate(
+      "(() => { const f = document.querySelector('#lean .lean-search-pending'); return f ? { text: f.textContent.trim(), retry: Array.from(f.querySelectorAll('button')).some(b => b.textContent.includes('重试')), nomatch: /没有匹配的 Lean 命题/.test(document.querySelector('#lean')?.textContent || '') } : null })()"), NAV_TIMEOUT);
+    check('lean_detail 没取到时按标题搜：提示标题没取到、可重试，不误报「没有匹配」',
+      /没取到/.test(searchFail.text) && searchFail.retry && !searchFail.nomatch, searchFail);
   } finally {
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
   }

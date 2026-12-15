@@ -179,6 +179,17 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
               {emptyPaper}
               <button type="button" onClick={() => update({ filter: '', paper: '', q: '' })}>清除筛选</button>
             </div>
+          ) : entries.length && q && (textPending || textRetry) ? (
+            // 命题标题和白话说明在 lean_detail.json（后台晚到）：没到之前按标题搜不到，不能说「没有匹配」。
+            <div className="no-match lean-search-pending" role="status">
+              {textPending ? <p>命题标题和白话说明还在加载，加载完再搜一遍…</p> : (
+                <p>
+                  命题标题和白话说明没取到，现在只能按编号、论文号、提交者搜。{' '}
+                  <button type="button" className="link-quiet" onClick={textRetry}>重试</button>
+                </p>
+              )}
+              <button type="button" onClick={() => update({ filter: '', paper: '', q: '' })}>清除筛选</button>
+            </div>
           ) : entries.length
             ? <NoMatch message="没有匹配的 Lean 命题，请更换关键词或清除筛选。" reset={() => update({ filter: '', paper: '', q: '' })} />
             : <p className="p-6 text-sm text-dim">还没有 Lean 命题。去<Link className="link-quiet" to="/join">加入页</Link>提交第一份形式化。</p>)}
