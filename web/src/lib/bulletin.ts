@@ -171,7 +171,7 @@ export function problemRows(overview: Overview | null | undefined, findings: rea
   const rows = [
     ...found.map((f) => row(String(f.paper), f.stage === 'pending' ? 'pending' : 'published')),
     // 早期结果的论文由后端列出（overview.sections.early），前端不再自己推。
-    ...(overview?.sections?.early || []).map(String).filter((p) => !seen.has(p)).map((p) => row(p, 'early')),
+    ...[...new Set((overview?.sections?.early || []).map(String))].filter((p) => !seen.has(p)).map((p) => row(p, 'early')),
   ]
   rows.sort((a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage] || b.at.localeCompare(a.at) || a.paper.localeCompare(b.paper))
   return rows.map(({ at: _at, ...r }) => r)

@@ -462,7 +462,7 @@ const ROUTE_STATE = `(() => ({
   hash: location.hash,
   h1: (document.querySelector('main h1')?.textContent || '').replace(/\\s+/g, ' ').trim(),
   active: (document.querySelector('nav[aria-label="主导航"] a[aria-current="page"]')?.textContent || '').trim(),
-  meCurrent: document.querySelector('header a[aria-label="我的"]')?.getAttribute('aria-current') || '',
+  meCurrent: document.querySelector('header a[aria-label="用户"]')?.getAttribute('aria-current') || '',
   title: document.title,
 }))()`;
 
@@ -1030,7 +1030,7 @@ async function suiteRoutes() {
   await waitFor('论文路由加载（客户端换页）', async () => (await evaluate(READY_LEAN_PAGE)) === true, NAV_TIMEOUT);
   check('导航进论文页时折叠行不提前排版所有命题',
     await evaluate("!document.querySelector('#lean details .claim-body')"))
-  const navState = await evaluate("(() => { const me = document.querySelector('header a[aria-label=\"我的\"]'); return { routeEnter: !!document.querySelector('main .route-enter'), navLinks: Array.from(document.querySelectorAll('nav[aria-label=\"主导航\"] .nav-link')).map(a => a.textContent.trim()), navHrefs: Array.from(document.querySelectorAll('nav[aria-label=\"主导航\"] .nav-link')).map(a => a.getAttribute('href')), me: me ? { href: me.getAttribute('href'), inNav: !!me.closest('nav'), current: me.getAttribute('aria-current') || '' } : null, active: (document.querySelector('nav[aria-label=\"主导航\"] a[aria-current=\"page\"]')?.textContent || '').trim(), title: document.title }; })()");
+  const navState = await evaluate("(() => { const me = document.querySelector('header a[aria-label=\"用户\"]'); return { routeEnter: !!document.querySelector('main .route-enter'), navLinks: Array.from(document.querySelectorAll('nav[aria-label=\"主导航\"] .nav-link')).map(a => a.textContent.trim()), navHrefs: Array.from(document.querySelectorAll('nav[aria-label=\"主导航\"] .nav-link')).map(a => a.getAttribute('href')), me: me ? { href: me.getAttribute('href'), inNav: !!me.closest('nav'), current: me.getAttribute('aria-current') || '' } : null, active: (document.querySelector('nav[aria-label=\"主导航\"] a[aria-current=\"page\"]')?.textContent || '').trim(), title: document.title }; })()");
   check('从导航点进论文页后主内容启用 .route-enter 进入动画（首屏不播见主题套件）',
     navClicked === true && navState.routeEnter === true, { clicked: navClicked, routeEnter: navState.routeEnter });
   const chapter = await evaluate(`({
@@ -3224,6 +3224,34 @@ async function suiteMobile() {
         };
       })()`);
       check(width + 'px 导航不溢出，顶栏没有目录按钮', nav.noOverflow && nav.contents === 0, nav);
+      // 页脚三组：宽屏全部铺开、标题不是按钮；手机默认收起（链接不可见、不可聚焦），点标题行展开。
+      const FOOTER_STATE = `(() => {
+        const cols = Array.from(document.querySelectorAll('.journal-footer .footer-col'));
+        const shown = el => el.offsetWidth > 0 && getComputedStyle(el).visibility === 'visible';
+        return cols.map(c => ({
+          button: !!c.querySelector('.footer-row'),
+          expanded: c.querySelector('.footer-row')?.getAttribute('aria-expanded') || '',
+          links: c.querySelectorAll('.footer-fold :is(a,button)').length,
+          visible: Array.from(c.querySelectorAll('.footer-fold :is(a,button)')).filter(shown).length,
+        }));
+      })()`;
+      if (mobile) await evaluate("document.querySelector('.menu-heading button')?.click()");
+      const foot = await evaluate(FOOTER_STATE);
+      if (mobile) {
+        check(width + 'px 页脚三组默认收成折叠行，链接都不可见',
+          foot.length === 3 && foot.every(c => c.button && c.expanded === 'false' && c.links > 0 && c.visible === 0), foot);
+        await evaluate("document.querySelectorAll('.journal-footer .footer-row')[1].click()");
+        await sleep(450);
+        const opened = await evaluate(FOOTER_STATE);
+        check(width + 'px 点页脚第二组标题行后只展开这一组',
+          opened[1]?.expanded === 'true' && opened[1].visible === opened[1].links
+            && opened[0].visible === 0 && opened[2].visible === 0, opened);
+        await evaluate("document.querySelectorAll('.journal-footer .footer-row')[1].click()");
+        await evaluate("document.querySelector('.menu-trigger').click()");
+      } else {
+        check(width + 'px 页脚三组链接全部可见，标题不是按钮',
+          foot.length === 3 && foot.every(c => !c.button && c.links > 0 && c.visible === c.links), foot);
+      }
       if (mobile) {
         check(width + 'px 显示全屏菜单和底部操作', nav.full && nav.groups === 6, nav);
         await evaluate("document.querySelector('#menu-findings').click()");
@@ -3280,7 +3308,10 @@ function bulletinExpected() {
   const early = new Set(((overview.sections || {}).early || []).map(String).filter(p => !seen.has(p)));
   const pending = found.filter(f => f.stage === 'pending').length;
   const published = found.length - pending + early.size;
-  return { hunters, week, published, pending, early: early.size, any: hunters.length > 0 || !!week || published > 0 };
+  // 和后端 stages 对账：公告栏、首页「已公示问题论文」、看板必须是同一个数。
+  const stages = overview.stages || {};
+  const backend = { published: Number(stages.published), pending: Number(stages.pending), early: Number(stages.early) };
+  return { hunters, week, published, pending, early: early.size, backend, any: hunters.length > 0 || !!week || published > 0 };
 }
 
 const BULLETIN_STATE = `(() => {
@@ -3348,6 +3379,10 @@ async function suiteBulletin() {
     check('得分王：' + (want.week ? want.week.label + '前几名的分数' : '没人得分时不显示') + '与 activity 现算一致',
       want.week ? first.weekTitle === want.week.label + '得分王' && same(first.week, want.week.rows) : first.weekTitle === '',
       { title: first.weekTitle, page: first.week, want: want.week });
+    check('公告栏实质性问题篇数和后端 overview.stages 对得上（首页、看板读的是同一组数）',
+      !Number.isFinite(want.backend.published)
+        || (want.published === want.backend.published && want.pending === want.backend.pending && want.early === want.backend.early),
+      { bulletin: { published: want.published, pending: want.pending, early: want.early }, backend: want.backend });
     check('实质性问题：只数已公示的（' + want.published + ' 篇），等 AI 复核的只在末行报篇数，并注明未经人工核实',
       want.published
         ? first.problemTitle === '发现实质性问题 ' + want.published + ' 篇' && first.problemRows === Math.min(4, want.published)

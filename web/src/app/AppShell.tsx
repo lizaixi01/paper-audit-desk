@@ -77,7 +77,7 @@ export default function AppShell() {
               title={theme === 'dark' ? t('切换到亮色', 'Light mode') : t('切换到深色', 'Dark mode')} aria-pressed={theme === 'dark'}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <NavLink to="/user" className="user-tool" aria-label={t('我的', 'Me')} title={t('个人得分和正在领的论文', 'Your score and claimed papers')}>
+            <NavLink to="/user" className="user-tool" aria-label={t('用户', 'User')} title={t('个人得分和正在领的论文', 'Your score and claimed papers')}>
               {me ? <Avatar user={me} size={24} /> : <UserRound size={16} />}
               <span>{t('用户', 'User')}</span>
             </NavLink>

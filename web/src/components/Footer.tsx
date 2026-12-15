@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import GroupBadge from './GroupBadge'
@@ -10,14 +10,23 @@ import BrandMark from './BrandMark'
 import type { OpenLibrary } from './Library'
 import { useLang, useT } from '../lib/i18n'
 
-// 手机上三组链接收成和菜单一样的折叠行（标题 + ＋），宽屏照常三列铺开。
+// 手机上三组链接收成和菜单一样的折叠行（标题 + ＋），宽屏照常三列铺开、标题就是普通标题。
+const narrow = window.matchMedia('(max-width: 640px)')
+const onNarrow = (notify: () => void) => {
+  narrow.addEventListener('change', notify)
+  return () => narrow.removeEventListener('change', notify)
+}
+
 function FooterGroup({ id, title, open, toggle, children }: {
   id: string; title: string; open: boolean; toggle: (id: string) => void; children: ReactNode
 }) {
+  const fold = useSyncExternalStore(onNarrow, () => narrow.matches, () => false)
   return (
-    <nav aria-label={title} className="footer-col" data-open={open || undefined}>
-      <h2><button type="button" className="footer-row" aria-expanded={open} aria-controls={'footer-' + id}
-        onClick={() => toggle(open ? '' : id)}>{title}<span className="menu-plus" aria-hidden="true" /></button></h2>
+    <nav aria-label={title} className="footer-col" data-open={fold && open ? '' : undefined}>
+      {fold ? (
+        <h2><button type="button" className="footer-row" aria-expanded={open} aria-controls={'footer-' + id}
+          onClick={() => toggle(open ? '' : id)}>{title}<span className="menu-plus" aria-hidden="true" /></button></h2>
+      ) : <h2>{title}</h2>}
       <div className="footer-fold" id={'footer-' + id}><div>{children}</div></div>
     </nav>
   )
