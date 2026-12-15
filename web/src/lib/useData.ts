@@ -116,8 +116,10 @@ export function useData<T extends readonly DataName[]>(
       fromNetwork = true
       setState(s => ({ ...s, data: { ...s.data, ...got } }))
     }).then(async (next) => {
-      // 取到几份存几份（中途离开页面也存），没取到的沿用本机上次的版本（见 store.ts）。
-      saveGroup(key, list, list.filter(n => next[n] != null))
+      // 非 late 的文件互相依赖算数字，必须这次全取到才存；late 的（页面本来就单独显示、可以晚到）
+      // 没取到时沿用本机上次存的版本（中途离开页面、大文件断线也不丢掉已取到的那批）。见 store.ts。
+      const got = list.filter(n => next[n] != null)
+      if (list.every(n => next[n] != null || lateRef.current.includes(n))) saveGroup(key, list, got)
       await stored   // 本机旧数据先落地（读取本身限时），免得它在最终结果之后才到
       if (controller.signal.aborted) return
       const missing = list.some((n) => next[n] == null)

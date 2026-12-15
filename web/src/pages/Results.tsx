@@ -25,8 +25,11 @@ import '../styles/record-chapters.css'
 export default function Results() {
   const { data, loading, error, stale, retry } = useData(['lean', 'tasks', 'papers', 'findings', 'overview', 'claims', 'directions', 'owners'], ['lean', 'tasks', 'claims', 'overview'], ['lean'])
   // 白话说明和跳过理由拆在 lean_text.json（约 2MB）：等列表的 lean 到了再取，不和它抢带宽；
-  // 到之前列表照常显示，展开时提示文字还在加载。
-  const text = useData(data.lean ? ['lean_text'] : [])
+  // 到之前列表照常显示，展开时提示文字还在加载，没取到给重试。
+  // 读的是完整 lean.json（lean_list 还没发布时的退回、离线快照）时文字本来就在，不取。
+  const needText = useMemo(() => !!data.lean && !Object.values(data.lean.claims || {}).some(c => c.plain)
+    && !Object.values(data.lean.forms || {}).some(f => f.skipped), [data.lean])
+  const text = useData(needText ? ['lean_text'] : [], ['lean_text'])
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -107,7 +110,8 @@ export default function Results() {
         <h2 className="display mb-6 text-2xl md:text-3xl" id="lean-title">已提交的 Lean 命题</h2>
         <LeanPropositions
           lean={lean}
-          textPending={!!data.lean && text.loading && !text.data.lean_text}
+          textPending={needText && text.loading && !text.data.lean_text}
+          textRetry={needText && !text.loading && !text.data.lean_text ? text.retry : undefined}
           owners={data.owners}
           published={published}
           titles={titles}

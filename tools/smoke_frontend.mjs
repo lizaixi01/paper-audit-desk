@@ -1743,7 +1743,7 @@ async function suiteLean() {
 
   const expandFirst = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d) return null; d.querySelector('summary').click(); return { open: d.open }; })()");
   const firstLean = await waitFor('Lean 第一份表单展开', async () => {
-    const s = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d || !d.open || d.querySelector('.lean-text-pending')) return null; const nums = Array.from(d.querySelectorAll('.num')).map(n => (n.textContent || '').trim()); const claims = d.querySelectorAll('ul.space-y-3 > li').length; const h4 = d.querySelector('h4'); const skipped = h4 ? d.querySelectorAll('h4 + ul > li').length : (claims ? 0 : d.querySelectorAll('ul > li').length); const file = d.querySelector('a[href*=\"/blob/main/lean/Audit/\"]'); const href = file ? file.getAttribute('href') : ''; const marker = '/lean/Audit/'; const i = href.indexOf(marker); const tail = i >= 0 ? href.slice(i + marker.length) : ''; return { claims, skipped, claimIds: Array.from(d.querySelectorAll('ul.space-y-3 > li')).map(li => (li.querySelector('.num')?.textContent || '').trim()).filter(Boolean), h4: h4 ? (h4.textContent || '').trim() : '', file: href, fileId: tail.endsWith('.lean') ? tail.slice(0, -5) : tail, label: nums[0] || '', paper: nums[1] || '' }; })()");
+    const s = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d || !d.open || d.querySelector('.lean-text-pending')) return null; const nums = Array.from(d.querySelectorAll('.num')).map(n => (n.textContent || '').trim()); const claims = d.querySelectorAll('ul.space-y-3 > li').length; const h4 = d.querySelector('h4'); const skipped = h4 ? d.querySelectorAll('h4 + ul > li').length : (claims ? 0 : d.querySelectorAll('ul > li').length); const plain = d.querySelectorAll('.claim-plain').length; const file = d.querySelector('a[href*=\"/blob/main/lean/Audit/\"]'); const href = file ? file.getAttribute('href') : ''; const marker = '/lean/Audit/'; const i = href.indexOf(marker); const tail = i >= 0 ? href.slice(i + marker.length) : ''; return { claims, skipped, plain, claimIds: Array.from(d.querySelectorAll('ul.space-y-3 > li')).map(li => (li.querySelector('.num')?.textContent || '').trim()).filter(Boolean), h4: h4 ? (h4.textContent || '').trim() : '', file: href, fileId: tail.endsWith('.lean') ? tail.slice(0, -5) : tail, label: nums[0] || '', paper: nums[1] || '' }; })()");
     return s && (s.claims > 0 || s.skipped > 0) ? s : null;
   }, 30000);   // 跳过的结论在 lean_text.json 里，后台取到才显示
   // 行内三处链接：行首编号 → 这份形式化的 GitHub issue；论文号与标题 → arXiv 原文（新标签页）。
@@ -1806,10 +1806,11 @@ async function suiteLean() {
   check('展开 Lean 第一份表单的 claims / 跳过条数与 data 一致',
     !!expandFirst && firstLean.claims === expected.leanFirstClaims
       && firstLean.skipped === expected.leanFirstSkipped
+      && firstLean.plain === expected.leanFirstPlain
       && (expected.leanFirstAllSkipped
         ? firstLean.h4 === ''                      // 全部跳过：正文只有跳过列表，没有「跳过的结论」小标题
         : expected.leanFirstSkipped > 0 ? firstLean.h4.includes('跳过的结论') : firstLean.h4 === ''),
-    { claims: firstLean && firstLean.claims, expectedClaims: expected.leanFirstClaims, skipped: firstLean && firstLean.skipped, expectedSkipped: expected.leanFirstSkipped, h4: firstLean && firstLean.h4 });
+    { claims: firstLean && firstLean.claims, expectedClaims: expected.leanFirstClaims, skipped: firstLean && firstLean.skipped, expectedSkipped: expected.leanFirstSkipped, plain: firstLean && firstLean.plain, expectedPlain: expected.leanFirstPlain, h4: firstLean && firstLean.h4 });
   // 编号、论文、Lean 文件、展开后的 claims 必须指向同一份形式化；只对文件链接做断言时，
   // 行首编号被换成 issue 号（#2241）这种错位就漏过去了。
   check('Lean 行首编号 = 该行论文 = Lean 文件 = claims 前缀（四者同一份形式化）',
@@ -2743,9 +2744,11 @@ async function suiteRevisit() {
     await goPath('results', READY_LEAN_PAGE, '断网回访论文页（看展开）');
     await evaluate("(() => { const d = document.querySelector('#lean details'); if (d && !d.open) d.querySelector('summary').click(); return true })()");
     const offlineText = await waitFor('断网回访：展开第一份有文字', async () => evaluate(
-      "(() => { const d = document.querySelector('#lean details'); if (!d || !d.open || d.querySelector('.lean-text-pending')) return null; return { plain: d.querySelectorAll('ul.space-y-3 > li > p').length, skipped: d.querySelectorAll('h4 + ul > li, .claim-body > ul > li').length } })()"), 20000);
-    check('断网回访：论文页展开第一份，白话说明 / 跳过的结论用本机存的文字显示（不停在「还在加载」）',
-      !!offlineText, offlineText);
+      "(() => { const d = document.querySelector('#lean details'); if (!d || !d.open || d.querySelector('.lean-text-pending')) return null; const claims = d.querySelectorAll('ul.space-y-3 > li').length; const h4 = d.querySelector('h4'); return { plain: d.querySelectorAll('.claim-plain').length, skipped: h4 ? d.querySelectorAll('h4 + ul > li').length : (claims ? 0 : d.querySelectorAll('ul > li').length), failed: !!d.querySelector('.lean-text-failed') } })()"), 20000);
+    // 条数从 data/lean.json 现算：第一份没有任何文字时 0 = 0 也成立，但不会把「文字没取到」当通过。
+    check('断网回访：论文页展开第一份，白话说明 / 跳过的结论条数和数据一致（用本机存的文字）',
+      !!offlineText && !offlineText.failed && offlineText.plain === expected.leanFirstPlain && offlineText.skipped === expected.leanFirstSkipped,
+      { ...offlineText, expectedPlain: expected.leanFirstPlain, expectedSkipped: expected.leanFirstSkipped });
     // 数据格式版本不同的快照不能用（旧格式数据碰到新代码可能白屏）：改掉版本号后断网回访，应直接报加载失败。
     const marked = await evaluate(`new Promise((resolve) => {
       const req = indexedDB.open('paper-audit-desk-data');
@@ -2769,6 +2772,15 @@ async function suiteRevisit() {
     const plain = await waitFor('别的格式版本的快照被丢弃', async () => evaluate(
       "(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : null })()"), NAV_TIMEOUT);
     check('断网回访：别的数据格式版本存的快照不用，直接报加载失败', marked > 0 && !/存在本机/.test(plain) && /数据加载失败/.test(plain), { marked, plain });
+    // 只有 lean_text.json 取不到（大文件断线），本机也没有能用的：列表照常显示，展开处说文字没取到并给重试。
+    await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/lean_text.json'] });
+    await goUrl('about:blank');
+    await goPath('results', READY_LEAN_PAGE, '只断 lean_text 进论文页');
+    await evaluate("(() => { const d = document.querySelector('#lean details'); if (d && !d.open) d.querySelector('summary').click(); return true })()");
+    const textFail = await waitFor('lean_text 没取到的提示', async () => evaluate(
+      "(() => { const f = document.querySelector('#lean details[open] .lean-text-failed'); return f ? { text: f.textContent.trim(), retry: !!f.querySelector('button'), rows: document.querySelectorAll('#lean details').length } : null })()"), NAV_TIMEOUT);
+    check('lean_text 没取到：列表照常显示，展开处提示文字没取到并可重试',
+      textFail.rows > 0 && /没取到/.test(textFail.text) && textFail.retry, textFail);
   } finally {
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
   }
@@ -3351,6 +3363,7 @@ function buildExpected() {
       title: titles[form.paper] || '',
       allSkipped: isTrue(form.all_skipped),
       skipped: (form.skipped || []).length,
+      plain: list.filter(c => c.plain).length,
       claims: list.map(c => ({ id: String(c.id), label: String(c.label || ''), status: String(c.status) })),
     };
   });
@@ -3426,6 +3439,7 @@ function buildExpected() {
     archivePaper,
     leanFirstClaims: leanFirst.allSkipped ? 0 : leanFirst.claims.length,
     leanFirstSkipped: leanFirst.skipped || 0,
+    leanFirstPlain: leanFirst.allSkipped ? 0 : leanFirst.plain || 0,
     leanFirstAllSkipped: !!leanFirst.allSkipped,
     leanSearch,
     leanFamily,

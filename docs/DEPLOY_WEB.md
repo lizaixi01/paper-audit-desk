@@ -144,5 +144,5 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 - `gh-pages` 同时有 `deploy-web` 和 `sync-pages` 在写；两边都带 fetch + 重试 5 次的循环，冲突时后到的一次会重算再推。
 - `deploy-web` 只监听 `web/**`：改 `data/`、`reports/` 不会重建前端；改 `web/` 也不会等数据。
 - GitHub Pages 对 HTML 有约 10 分钟缓存：数据经 `sync-pages` 后最迟 10 分钟生效。数据 `fetch` 带 `no-cache`：每次向服务器核对，没变时回 304 不重新下载。
-- 回访秒开（`web/src/lib/store.ts`）：每组数据（一次 `useData` 要的几个文件）取到后，原始文件存进访客浏览器的 IndexedDB（库 `paper-audit-desk-data`）；只取到一部分（断线、中途离开页面）也存取到的那几份，没取到的沿用上次存的版本。下次打开同一组、会话内还没有数据时，先显示这组旧数据，网络到了再替换；断网时继续显示，并提示「下面是某时存在本机的数据」和重试。快照**不随前端发版作废**（线上数据本来就和前端分开发布，前端本来就要能读旧一点的数据）；只有数据格式改得让旧文件会把新代码弄坏时，才把 `store.ts` 的 `FORMAT` 加一，旧快照整批丢掉。读取限时 1.5 秒。
+- 回访秒开（`web/src/lib/store.ts`）：每组数据（一次 `useData` 要的几个文件）取到后，原始文件存进访客浏览器的 IndexedDB（库 `paper-audit-desk-data`）；互相依赖算数字的文件必须同一次取齐才存，只有可以晚到的大文件（`useData` 的 `late`，如论文页的 lean）没取到时沿用上次存的版本，其余照存新的（断线、中途离开页面也不白下）。下次打开同一组、会话内还没有数据时，先显示这组旧数据，网络到了再替换；断网时继续显示，并提示「下面是某时存在本机的数据」和重试。快照**不随前端发版作废**（线上数据本来就和前端分开发布，前端本来就要能读旧一点的数据）；只有数据格式改得让旧文件会把新代码弄坏时，才把 `store.ts` 的 `FORMAT` 加一，旧快照整批丢掉。读取限时 1.5 秒。
 - `pr.yml` 的 frontend job 用 Node 24 + pnpm 跑 `install`、单测、`build` 和 `node tools/smoke_frontend.mjs`；`python` job 保留 `py_compile` 与单元测试（`check_site.py` 已随旧站移除）。
