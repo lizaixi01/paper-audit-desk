@@ -3047,11 +3047,11 @@ function buildExpected() {
   const leanCredits = readData('lean_credits');
 
   const known = new Set(papers.map(p => p.id));
-  // 深链 / 旧地址测试用的论文：在旧流程档案里、还没有 Lean、报告超过 500 字、标题带公式（抽屉有 KaTeX 断言）。
+  // 深链 / 旧地址测试用的论文：在旧流程档案里、还没有 Lean、报告原文超过 1000 字（抽屉断言渲染后正文 > 500）、标题带公式（抽屉有 KaTeX 断言）。
   const leanPaperSet = new Set(Object.values(lean.forms || {}).map(f => f.paper));
   const reportLen = id => { const f = join(ROOT, 'reports', id + '.md'); return existsSync(f) ? readFileSync(f, 'utf8').length : 0; };
   const archivePaper = (papers.find(p => !String(p.id).includes('/') && !leanPaperSet.has(p.id)
-    && String(p.title || '').includes('$') && reportLen(p.id) > 500) || {}).id || '';
+    && String(p.title || '').includes('$') && reportLen(p.id) > 1000) || {}).id || '';
   if (!archivePaper) throw new Error('数据里找不到「旧档案里、还没有 Lean、报告和标题公式都有」的论文，深链测试没法挑样本');
   const peerOnly = new Set(
     submissions
