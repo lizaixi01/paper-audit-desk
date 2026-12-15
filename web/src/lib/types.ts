@@ -249,6 +249,14 @@ export interface LeanClaim {
   result?: LeanResult | null
   severity?: string
   checked?: { user?: string; at?: string }
+  /**
+   * 后端算好的「Lean 确认」进展（data/lean_index.json，tools/web_data.py claim_view，判定和问题页同一口径）：
+   * '' 还不是 Lean 确认；done 已公示；gate_review / reported / corrected / gate_failed / gate_wait 确认了但没公示的原因。
+   * 没有这个字段（读的是完整 lean.json）时页面按记录自己算。
+   */
+  view?: string
+  /** view === 'corrected' 时：论文在哪个版本改正了 */
+  corrected_in?: string
 }
 
 export interface LeanData {
@@ -256,12 +264,12 @@ export interface LeanData {
   claims?: Record<string, LeanClaim>
 }
 
-/** data/lean_text.json：从网页版 lean 里拆出去的展示文字（tools/web_data.py），键和 lean 一致。 */
-export interface LeanText {
+/** data/lean_detail.json：展开、搜索时才用的文字（tools/web_data.py），键和 lean 一致。 */
+export interface LeanDetail {
   /** 形式化编号 → 跳过的结论及理由（LeanForm.skipped） */
   forms?: Record<string, LeanFormSkipped[]>
-  /** 命题编号 → 白话说明（LeanClaim.plain） */
-  claims?: Record<string, string>
+  /** 命题编号 → 标题和白话说明 */
+  claims?: Record<string, { label?: string; plain?: string }>
 }
 
 export interface LeaderboardEntry {
@@ -446,7 +454,9 @@ export interface DataMap {
   findings: Finding[]
   lean_queue: LeanQueueItem[]
   lean: LeanData
-  lean_text: LeanText
+  /** data/lean_index.json，读入时还原成 lean.json 的形状（lib/lean.ts leanFromIndex） */
+  lean_index: LeanData
+  lean_detail: LeanDetail
   leaderboard: LeaderboardEntry[]
   badges: Badge[]
   lean_credits: LeanCredit[]

@@ -8,11 +8,13 @@ import {
   leanFormNotices,
   leanFormTag,
   leanKpis,
-  withLeanText,
+  withLeanDetail,
+  leanFromIndex,
   leanStatusTag,
   searchLeanEntries,
 } from '../src/lib/lean'
 import type { LeanClaim, LeanData, LeanForm } from '../src/lib/types'
+import { isLeanDone } from '../src/lib/desk'
 
 const form = (id: string, paper: string, issue: number, extra: Partial<LeanForm> = {}): LeanForm => ({
   id,
@@ -232,24 +234,59 @@ describe('lean issue notices', () => {
   })
 })
 
-describe('withLeanText', () => {
+describe('withLeanDetail', () => {
   const lean = {
     forms: { A1: { id: 'A1', paper: 'p' }, A2: { id: 'A2', paper: 'q', skipped: [{ label: 'own', why: 'kept' }] } },
-    claims: { 'A1.claim_1': { id: 'A1.claim_1', form: 'A1', paper: 'p', label: 'Thm 1' }, 'A1.claim_2': { id: 'A1.claim_2', form: 'A1', paper: 'p', plain: 'already' } },
+    claims: {
+      'A1.claim_1': { id: 'A1.claim_1', form: 'A1', paper: 'p', status: 'frozen' },
+      'A1.claim_2': { id: 'A1.claim_2', form: 'A1', paper: 'p', label: 'Own', plain: 'already' },
+    },
   }
-  it('returns the list as is until the text arrives', () => {
-    expect(withLeanText(lean, null)).toBe(lean)
-    expect(withLeanText(null, { claims: {} })).toBeNull()
+  it('returns the list as is until the detail arrives', () => {
+    expect(withLeanDetail(lean, null)).toBe(lean)
+    expect(withLeanDetail(null, { claims: {} })).toBeNull()
   })
-  it('puts plain text and skipped results back without touching what the data already has', () => {
-    const out = withLeanText(lean, {
-      claims: { 'A1.claim_1': '白话', 'A1.claim_2': 'other' },
+  it('puts labels, plain text and skipped results back without touching what the data already has', () => {
+    const out = withLeanDetail(lean, {
+      claims: { 'A1.claim_1': { label: 'Thm 1', plain: '白话' }, 'A1.claim_2': { label: 'x', plain: 'other' } },
       forms: { A1: [{ label: 'Lemma 2', why: '不成立' }], A2: [{ label: 'x', why: 'y' }] },
     })!
-    expect(out.claims!['A1.claim_1']).toEqual({ id: 'A1.claim_1', form: 'A1', paper: 'p', label: 'Thm 1', plain: '白话' })
+    expect(out.claims!['A1.claim_1']).toEqual({ id: 'A1.claim_1', form: 'A1', paper: 'p', status: 'frozen', label: 'Thm 1', plain: '白话' })
     expect(out.claims!['A1.claim_2']).toBe(lean.claims['A1.claim_2'])
     expect(out.forms!.A1.skipped).toEqual([{ label: 'Lemma 2', why: '不成立' }])
     expect(out.forms!.A2).toBe(lean.forms.A2)
-    expect(lean.claims['A1.claim_1']).not.toHaveProperty('plain')
+    expect(lean.claims['A1.claim_1']).not.toHaveProperty('label')
+  })
+})
+
+describe('leanFromIndex', () => {
+  const index = {
+    forms: {
+      A1: { paper: '2501.00001', user: 'u', version: 'v2', issue: 9, claims: [['claim_1', 'frozen'], ['claim_2', 'refuted', 'done'], ['claim_3', 'refuted', 'corrected', 'v4']] },
+      A2: { paper: '2501.00002', user: 'w', all_skipped: true, claims: [] },
+    },
+  }
+  const lean = leanFromIndex(index)!
+
+  it('restores the lean.json shape with ids, papers and the backend view', () => {
+    expect(lean.forms!.A1).toEqual({ id: 'A1', paper: '2501.00001', user: 'u', version: 'v2', issue: 9 })
+    expect(lean.forms!.A2.all_skipped).toBe(true)
+    expect(lean.claims!['A1.claim_1']).toEqual({ id: 'A1.claim_1', form: 'A1', paper: '2501.00001', user: 'u', status: 'frozen', view: '' })
+    expect(lean.claims!['A1.claim_3'].corrected_in).toBe('v4')
+  })
+
+  it('uses the backend view for tags, done and the KPI instead of recomputing', () => {
+    expect(isLeanDone(lean.claims!['A1.claim_2'], lean)).toBe(true)
+    expect(isLeanDone(lean.claims!['A1.claim_1'], lean)).toBe(false)
+    expect(leanStatusTag(lean.claims!['A1.claim_2'], lean).label).toBe('Lean 确认有问题')
+    expect(leanStatusTag(lean.claims!['A1.claim_3'], lean).label).toBe('已在 v4 改正')
+    expect(leanStatusTag(lean.claims!['A1.claim_1'], lean).label).toBe('已冻结 · 可证明或证伪')
+    expect(leanKpis(lean)).toEqual({ forms: 1, frozen: 1, proved: 0, done: 1 })
+  })
+
+  it('passes data that already has the lean.json shape through', () => {
+    const full = { forms: {}, claims: {} }
+    expect(leanFromIndex(full)).toBe(full)
+    expect(leanFromIndex(null)).toBeNull()
   })
 })

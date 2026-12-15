@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { str } from '../lib/format'
-import { withLeanText } from '../lib/lean'
+import { withLeanDetail } from '../lib/lean'
 import { LEAN_PROCESS } from '../lib/site'
 import PageHero from '../components/PageHero'
 import UpdateTime from '../components/UpdateTime'
@@ -23,13 +23,14 @@ import '../styles/record-chapters.css'
  * 这篇没有 Lean 时给一个按钮打开旧档案里的报告（?archive=编号）。
  */
 export default function Results() {
-  const { data, loading, error, stale, retry } = useData(['lean', 'tasks', 'papers', 'findings', 'overview', 'claims', 'directions', 'owners'], ['lean', 'tasks', 'claims', 'overview'], ['lean'])
-  // 白话说明和跳过理由拆在 lean_text.json（约 2MB）：等列表的 lean 到了再取，不和它抢带宽；
-  // 到之前列表照常显示，展开时提示文字还在加载，没取到给重试。
-  // 读的是完整 lean.json（lean_list 还没发布时的退回、离线快照）时文字本来就在，不取。
-  const needText = useMemo(() => !!data.lean && !Object.values(data.lean.claims || {}).some(c => c.plain)
-    && !Object.values(data.lean.forms || {}).some(f => f.skipped), [data.lean])
-  const text = useData(needText ? ['lean_text'] : [], ['lean_text'])
+  // 列表读 lean_index.json（约 45KB，状态由后端算好）：放 late，不等赏金榜的 tasks 等文件，自己到了就显示。
+  const { data, loading, error, stale, retry } = useData(['lean_index', 'tasks', 'papers', 'findings', 'overview', 'claims', 'directions', 'owners'], ['lean_index', 'tasks', 'claims', 'overview'], ['lean_index'])
+  // 命题标题、白话说明和跳过的结论在 lean_detail.json（约 2MB）：等列表到了再取，不和它抢带宽；
+  // 到之前列表、筛选、状态标签照常显示，展开时提示文字还在加载，没取到给重试。
+  // 读的是完整 lean.json（离线快照、退回）时文字本来就在，不取。
+  const needDetail = useMemo(() => !!data.lean_index && !Object.values(data.lean_index.claims || {}).some(c => c.plain)
+    && !Object.values(data.lean_index.forms || {}).some(f => f.skipped), [data.lean_index])
+  const detail = useData(needDetail ? ['lean_detail'] : [], ['lean_detail'])
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -45,11 +46,11 @@ export default function Results() {
   }, [data.tasks, data.papers])
 
   const hasLean = useMemo(
-    () => !paper || Object.values(data.lean?.forms || {}).some((f) => f.paper === paper),
-    [data.lean, paper],
+    () => !paper || Object.values(data.lean_index?.forms || {}).some((f) => f.paper === paper),
+    [data.lean_index, paper],
   )
   const inArchive = !!paper && (data.papers || []).some((p) => p.id === paper)
-  const lean = useMemo(() => withLeanText(data.lean, text.data.lean_text), [data.lean, text.data.lean_text])
+  const lean = useMemo(() => withLeanDetail(data.lean_index, detail.data.lean_detail), [data.lean_index, detail.data.lean_detail])
   const tasks = useMemo(() => data.tasks ?? [], [data.tasks])
   const claims = useMemo(() => data.claims ?? {}, [data.claims])
   const dirs = useMemo(() => data.directions ?? [], [data.directions])
@@ -110,13 +111,13 @@ export default function Results() {
         <h2 className="display mb-6 text-2xl md:text-3xl" id="lean-title">已提交的 Lean 命题</h2>
         <LeanPropositions
           lean={lean}
-          textPending={needText && text.loading && !text.data.lean_text}
-          textRetry={needText && !text.loading && !text.data.lean_text ? text.retry : undefined}
+          textPending={needDetail && detail.loading && !detail.data.lean_detail}
+          textRetry={needDetail && !detail.loading && !detail.data.lean_detail ? detail.retry : undefined}
           owners={data.owners}
           published={published}
           titles={titles}
-          loading={loading && !data.lean}
-          emptyPaper={paper && !loading && data.lean && !hasLean && titles[paper] && (
+          loading={loading && !data.lean_index}
+          emptyPaper={paper && !loading && data.lean_index && !hasLean && titles[paper] && (
             <div>
               <PaperLink id={paper} title={titles[paper]} marker />
               <p role="status">{paper} 还没有人写成 Lean。</p>

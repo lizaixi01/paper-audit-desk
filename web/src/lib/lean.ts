@@ -1,4 +1,4 @@
-import type { LeanClaim, LeanData, LeanForm, LeanText } from './types'
+import type { LeanClaim, LeanData, LeanDetail, LeanForm } from './types'
 import { bool, num, paperQuery, str, term } from './format'
 import { hasOpenReport, isConfirmedClaim, isLeanDone, LEAN_STATUS, onlyGateReview, type Tag } from './desk'
 import { REPO } from './site'
@@ -14,20 +14,55 @@ export interface LeanKpis {
   done: number
 }
 
+/** data/lean_index.json 的原样（tools/web_data.py lean_index）。 */
+interface LeanIndexForm {
+  paper?: string
+  user?: string
+  version?: string
+  issue?: number
+  all_skipped?: boolean
+  /** [编号后缀, status, view?, corrected_in?] */
+  claims?: string[][]
+}
+
 /**
- * 网页读的 lean_list.json 不带白话说明和跳过理由（拆在 lean_text.json，后台晚到）。
- * 文字到了就合回去，得到和 lean.json 一样形状的数据；没到、或读的本来就是完整 lean.json 时原样返回。
+ * 把 lean_index.json 还原成 lean.json 的形状：命题编号 = 形式化编号 + '.' + 后缀，paper 取所属形式化的，
+ * view 是后端算好的 Lean 确认进展（没有就是 ''）。已经是 lean.json 形状（退回读 lean_list.json / lean.json）的原样返回。
  */
-export function withLeanText(lean?: LeanData | null, text?: LeanText | null): LeanData | null | undefined {
-  if (!lean || !text) return lean
+export function leanFromIndex(raw: unknown): LeanData | null {
+  if (!raw || typeof raw !== 'object') return null
+  const data = raw as { forms?: Record<string, LeanIndexForm>; claims?: unknown }
+  if (data.claims) return raw as LeanData
+  const forms: Record<string, LeanForm> = {}
+  const claims: Record<string, LeanClaim> = {}
+  for (const [id, f] of Object.entries(data.forms || {})) {
+    const { claims: rows, ...rest } = f
+    forms[id] = { ...rest, id, paper: str(f.paper) } as LeanForm
+    for (const [suffix, status, view, correctedIn] of rows || []) {
+      const cid = id + '.' + suffix
+      const claim: LeanClaim = { id: cid, form: id, paper: str(f.paper), user: f.user, status, view: view || '' }
+      if (correctedIn) claim.corrected_in = correctedIn
+      claims[cid] = claim
+    }
+  }
+  return { forms, claims }
+}
+
+/**
+ * 列表数据（lean_index / lean_list）不带的展示文字在 lean_detail.json（后台晚到）：命题标题、白话说明、跳过的结论。
+ * 到了就合回去；没到、或读的本来就是完整 lean.json 时原样返回。已有的字段不覆盖。
+ */
+export function withLeanDetail(lean?: LeanData | null, detail?: LeanDetail | null): LeanData | null | undefined {
+  if (!lean || !detail) return lean
   const claims: Record<string, LeanClaim> = {}
   for (const [id, c] of Object.entries(lean.claims || {})) {
-    const plain = text.claims?.[id]
-    claims[id] = plain && !c.plain ? { ...c, plain } : c
+    const d = detail.claims?.[id]
+    claims[id] = d && ((d.label && !c.label) || (d.plain && !c.plain))
+      ? { ...c, label: c.label || d.label, plain: c.plain || d.plain } : c
   }
   const forms: Record<string, LeanForm> = {}
   for (const [id, f] of Object.entries(lean.forms || {})) {
-    const skipped = text.forms?.[id]
+    const skipped = detail.forms?.[id]
     forms[id] = skipped && !f.skipped ? { ...f, skipped } : f
   }
   return { ...lean, forms, claims }
@@ -51,16 +86,29 @@ export const leanKpis = (lean?: LeanData | null): LeanKpis => {
  * 证伪 + 第二版等价只是「Lean 确认」的前一步，自动关卡没过还不算确认。
  */
 export function leanStatusTag(claim: LeanClaim, lean?: LeanData | null): Tag {
-  if (isLeanDone(claim, lean)) return { label: 'Lean 确认有问题', tone: 'vermilion' }
-  if (isConfirmedClaim(claim, lean)) {
-    const judge = claim.judge
-    if (onlyGateReview(claim)) return { label: 'Lean 确认 · 公示前 AI 复核写法', tone: 'amber' }
-    if (hasOpenReport(claim)) return { label: 'Lean 确认 · 有异议，已撤下公示', tone: 'amber' }
-    if (judge?.version?.corrected_in) return { label: '已在 ' + str(judge.version.corrected_in) + ' 改正', tone: 'neutral' }
-    if (judge) return { label: 'Lean 确认 · 自动关卡没通过', tone: 'neutral' }
-    return { label: 'Lean 确认 · 等自动关卡', tone: 'amber' }
+  switch (leanView(claim, lean)) {
+    case 'done': return { label: 'Lean 确认有问题', tone: 'vermilion' }
+    case 'gate_review': return { label: 'Lean 确认 · 公示前 AI 复核写法', tone: 'amber' }
+    case 'reported': return { label: 'Lean 确认 · 有异议，已撤下公示', tone: 'amber' }
+    case 'corrected': return { label: '已在 ' + str(claim.corrected_in ?? claim.judge?.version?.corrected_in) + ' 改正', tone: 'neutral' }
+    case 'gate_failed': return { label: 'Lean 确认 · 自动关卡没通过', tone: 'neutral' }
+    case 'gate_wait': return { label: 'Lean 确认 · 等自动关卡', tone: 'amber' }
   }
   return LEAN_STATUS[str(claim.status)] || { label: str(claim.status), tone: 'neutral' }
+}
+
+/**
+ * 「Lean 确认」进展，取值同 tools/web_data.py claim_view：有后端算好的 view 就用它；
+ * 读的是完整 lean.json（离线快照、退回）时按记录算（规则和 ci.published 一致）。
+ */
+export function leanView(claim: LeanClaim, lean?: LeanData | null): string {
+  if (claim.view !== undefined) return claim.view
+  if (isLeanDone(claim, lean)) return 'done'
+  if (!isConfirmedClaim(claim, lean)) return ''
+  if (onlyGateReview(claim)) return 'gate_review'
+  if (hasOpenReport(claim)) return 'reported'
+  if (claim.judge?.version?.corrected_in) return 'corrected'
+  return claim.judge ? 'gate_failed' : 'gate_wait'
 }
 
 /** 表单右侧的汇总标签：跳过整篇，或「N 条 · @user」。 */

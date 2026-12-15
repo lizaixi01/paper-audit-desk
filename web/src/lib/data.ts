@@ -1,5 +1,6 @@
 import { bundledText, readContent, snapshot } from './content'
 import type { DataName, DataMap, LeanData } from './types'
+import { leanFromIndex } from './lean'
 import LeanWorker from './lean.worker?worker&inline'
 import { readGroup, writeGroup, type SavedFile } from './store'
 
@@ -8,11 +9,13 @@ import { readGroup, writeGroup, type SavedFile } from './store'
 const memo = new Map<DataName, unknown>()
 const decoded = new Map<DataName, { source: string; value: unknown }>()
 
-export const dataPath = (name: DataName) => 'data/' + name + '.json'
+// 离线快照只打包完整的 lean.json：论文页要的 lean_index 在快照里就读它（同一形状，页面按记录自己算）。
+export const dataPath = (name: DataName) => 'data/' + (snapshot && name === 'lean_index' ? 'lean' : name) + '.json'
 
 // Keep the small embedded datasets immediately available. Uncached proofs
 // and external parts go through loadData after render, even on file: URLs.
 export function snapshotData(name: DataName): unknown {
+  if (name === 'lean_index') return snapshotData('lean')
   const source = snapshot?.[dataPath(name)]
   if (!source) return null
   const saved = decoded.get(name)
@@ -28,18 +31,24 @@ export function snapshotData(name: DataName): unknown {
 export const dataUrl = (name: DataName): string =>
   import.meta.env.BASE_URL + dataPath(name)
 
-// 网页的 lean 读瘦身版 data/lean_list.json（tools/web_data.py 生成：删掉网页不读的长文本，
-// 白话说明和跳过理由另放 lean_text.json），压缩后约为 lean.json 的十分之一。
-// 还没生成时退回完整的 lean.json（自带文字）。离线快照仍按 lean.json 打包。
-const LEAN_LIST = 'data/lean_list.json'
+// 网页读的 lean 都是 tools/web_data.py 从 lean.json 派生的瘦身版：
+// - lean：看板读 data/lean_list.json（全部状态字段，压缩后约 0.9MB）；
+// - lean_index：论文页列表读 data/lean_index.json（约 45KB，状态由后端算好）。
+// 还没生成时依次退回下一份（lean_list → lean.json，都是同一形状、自带标题）。离线快照仍按 lean.json 打包。
+const FALLBACK: Partial<Record<DataName, string[]>> = {
+  lean: ['data/lean_list.json'],
+  lean_index: ['data/lean_index.json', 'data/lean_list.json'],
+}
 const NO_CACHE: RequestInit = { cache: 'no-cache' }
 
 async function fetchData(name: DataName, signal: AbortSignal) {
-  if (name === 'lean' && !snapshot) {
-    const slim = await readContent(import.meta.env.BASE_URL + LEAN_LIST, { ...NO_CACHE, signal })
-    if (slim.ok || signal.aborted) return slim
+  if (!snapshot) {
+    for (const path of FALLBACK[name] || []) {
+      const res = await readContent(import.meta.env.BASE_URL + path, { ...NO_CACHE, signal })
+      if (res.ok || signal.aborted) return res
+    }
   }
-  return readContent(dataUrl(name), { ...NO_CACHE, signal })
+  return readContent(import.meta.env.BASE_URL + (name === 'lean_index' ? 'data/lean.json' : dataPath(name)), { ...NO_CACHE, signal })
 }
 
 // A proof catalogue can exceed 18 MB. Let the browser share its Blob with a
@@ -136,8 +145,8 @@ function sharedLean(source: string, signal: AbortSignal): Promise<LeanData | nul
 
 export function loadData<K extends DataName>(name: K, signal: AbortSignal): Promise<DataMap[K] | null> {
   const source = snapshot?.[dataPath(name)]
-  if (name === 'lean' && source) return sharedLean(source, signal) as Promise<DataMap[K] | null>
-  // 离线快照没有打包的文件（如 lean_text，快照里的 lean.json 自带文字）不去网上取。
+  if ((name === 'lean' || name === 'lean_index') && source) return sharedLean(source, signal) as Promise<DataMap[K] | null>
+  // 离线快照没有打包的文件（如 lean_detail，快照里的 lean.json 自带文字）不去网上取。
   if (snapshot && !source) return Promise.resolve(null)
   return readData(name, signal, source)
 }
@@ -146,9 +155,10 @@ export function loadData<K extends DataName>(name: K, signal: AbortSignal): Prom
 const fetched = new Map<DataName, SavedFile>()
 
 async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promise<unknown> {
-  // lean / lean_text 各有几 MB：交给 worker 解析，不卡主线程。
-  if ((name === 'lean' || name === 'lean_text') && typeof Worker !== 'undefined') return parseLean(blob, signal)
-  return JSON.parse(await blob.text())
+  // 几 MB 的（lean、lean_detail，退回 lean_list 时的 lean_index）交给 worker 解析，不卡主线程。
+  const big = name === 'lean' || name === 'lean_detail' || blob.size > 1 << 20
+  const value = big && typeof Worker !== 'undefined' ? await parseLean(blob, signal) : JSON.parse(await blob.text())
+  return name === 'lean_index' ? leanFromIndex(value) : value
 }
 
 /** 存下这一组：got 是这次从网上取到的那几份，其余沿用本机上次存的（见 store.ts writeGroup）。 */

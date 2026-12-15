@@ -42,7 +42,7 @@ const densityKey = 'desk.lean.compact'
 
 /** 命题「谁负责」：后端 data/owners.json（lean_desk.claim_owners），没加载到就不显示。 */
 const OwnerCtx = createContext<OwnersData | null>(null)
-/** 白话说明和跳过理由（lean_text.json）的状态：还在后台加载，或没取到（带重试）。 */
+/** 命题标题、白话说明和跳过理由（lean_detail.json）的状态：还在后台加载，或没取到（带重试）。 */
 type TextState = { pending: boolean; retry?: () => void }
 const TextCtx = createContext<TextState>({ pending: false })
 
@@ -285,10 +285,10 @@ function ClaimBody({ entry, lean, byClaim, hasEvidence }: LeanFormRowProps) {
   const text = useContext(TextCtx)
   return (
     <div className="claim-body border-t border-line px-1 py-3">
-      {text.pending && <p className="lean-text-pending mb-2 text-xs text-dim" role="status">白话说明和跳过的结论还在加载…</p>}
+      {text.pending && <p className="lean-text-pending mb-2 text-xs text-dim" role="status">命题标题、白话说明和跳过的结论还在加载…</p>}
       {!text.pending && text.retry && (
         <p className="lean-text-failed mb-2 text-xs text-dim" role="status">
-          白话说明和跳过的结论没取到。{' '}
+          命题标题、白话说明和跳过的结论没取到。{' '}
           <button type="button" className="link-quiet" onClick={text.retry}>重试</button>
         </p>
       )}

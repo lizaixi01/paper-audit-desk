@@ -39,3 +39,26 @@ it('reads the slim lean_list.json and falls back to lean.json when it is missing
   expect(await loadData('lean', new AbortController().signal)).toEqual({ forms: {}, claims: {} })
   expect(urls.map(u => u.split('/').pop())).toEqual(['lean_list.json', 'lean.json'])
 })
+
+it('reads the small lean_index.json and restores the lean shape', async () => {
+  const urls: string[] = []
+  vi.stubGlobal('Worker', undefined)
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    urls.push(url)
+    return Response.json({ forms: { A1: { paper: 'p', user: 'u', claims: [['claim_1', 'refuted', 'done']] } } })
+  }))
+  const lean = await loadData('lean_index', new AbortController().signal)
+  expect(urls.map(u => u.split('/').pop())).toEqual(['lean_index.json'])
+  expect(lean?.claims?.['A1.claim_1']).toEqual({ id: 'A1.claim_1', form: 'A1', paper: 'p', user: 'u', status: 'refuted', view: 'done' })
+})
+
+it('falls back from lean_index.json to lean_list.json, then lean.json, before they are published', async () => {
+  const urls: string[] = []
+  vi.stubGlobal('Worker', undefined)
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    urls.push(url)
+    return url.endsWith('/lean.json') ? Response.json({ forms: {}, claims: { x: { id: 'x' } } }) : new Response('missing', { status: 404 })
+  }))
+  expect(await loadData('lean_index', new AbortController().signal)).toEqual({ forms: {}, claims: { x: { id: 'x' } } })
+  expect(urls.map(u => u.split('/').pop())).toEqual(['lean_index.json', 'lean_list.json', 'lean.json'])
+})
