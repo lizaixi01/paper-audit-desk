@@ -714926,7 +714926,7 @@
     }
    },
    "frozen_at": "2026-12-14T22:09:35Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -714934,18 +714934,21 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
     "tries": 2,
     "errors": []
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Unknown Error",
-   "judge_held": {
-    "votes": [
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
      {
       "severity": "轻微",
       "reason": "Corollary 25 fails in the degenerate case I = J = ∅: the formalisation exhibits a generalized-pyramid example with this elimination, for which 0 + 1 ≤ 0 is false. The intended bound is recovered by requiring J.Nonempty, and the paper’s use of this result in Theorem thm:gpc concerns a nonempty eliminated set, so the locality tradeoff remains intact. This is a boundary-case defect in a supporting corollary; the main redundancy bound, Theorem 5, is unaffected.",
@@ -714953,7 +714956,20 @@
       "model": "step-5"
      }
     ],
-    "key": "Audit.A3806.refute_claim_26"
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "general-position (graphGP) check over F_5: True\nJ = [], mu = {False: 0, True: 0}\nc = (0,), Supp(c) = [], union Gamma(J) = []\nI = union Gamma(J) minus Supp(c) = [], |I| = 0\nprinted bound: |I| <= |J|-1  i.e.  0 <= -1  -> False\ngeneral position holds: True; bound violated: True\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check Corollary 25 (p.16) of arXiv:1106.3625v1 on the empty-J instance.\n\nPaper definitions used:\n  - c = sum_{j in J} mu_j c_j  with mu_j != 0 for j in J\n  - I = (union_{j in J} Gamma(j)) minus Supp(c), Gamma(j)=Supp(c_j)\n  - Printed bound: if I is eliminated then |I| <= |J|-1\n  - c_j are in general position iff every square submatrix C_{I,J}\n    admitting a perfect matching (all entries on the matching nonzero)\n    is invertible.  This is the graphGP hypothesis in the formalisation.\n\nInstance (from the Lean refutation, claim_26 / toyParity):\n  Field F_5, k=1, iota={False,True}, c_False=[2], c_True=[3],\n  J = empty set, mu = 0, hence c = 0.\nExact integer arithmetic mod 5 is used; no floats.\n\"\"\"\nfrom itertools import combinations\n\nP = 5  # prime field ZMod 5\n\n# columns c_j as tuples over F_5, indexed by False/True\nC = {False: (2,), True: (3,)}\nK_DIM = 1\nIOTA = [False, True]\n\ndef det_mod(mat):\n    \"\"\"Determinant mod 5 for size 0 or 1 (the only cases here, |I|<=1).\"\"\"\n    n = len(mat)\n    if n == 0:\n        return 1\n    if n == 1:\n        return mat[0][0] % P\n    raise ValueError(\"not needed\")\n\ndef subsets(s):\n    out = []\n    for r in range(len(s) + 1):\n        for comb in combinations(s, r):\n            out.append(list(comb))\n    return out\n\ndef has_perfect_matching(I, J):\n    if len(I) != len(J):\n        return None\n    if len(I) == 0:\n        return {}\n    # k=1, so |I|=|J|=1 is the only nontrivial case\n    i = I[0]\n    for j in J:\n        if C[j][i] % P != 0:\n            return {i: j}\n    return None\n\ndef invertibility_holds():\n    coords = list(range(K_DIM))\n    for I in subsets(coords):\n        for J in subsets(IOTA):\n            m = has_perfect_matching(I, J)\n            if m is None:\n                continue\n            # submatrix C_{I,J}: rows I, cols J\n            mat = [[C[j][i] for j in J] for i in I]\n            if det_mod(mat) % P == 0:\n                return False, (I, J, mat)\n    return True, None\n\ndef main():\n    gp_ok, bad = invertibility_holds()\n    print(f\"general-position (graphGP) check over F_{P}: {gp_ok}\" + (\"\" if gp_ok else f\" failing at {bad}\"))\n\n    # Elimination instance: J empty, mu_j = 0 for all j (vacuously nonzero on J)\n    J = []\n    mu = {j: 0 for j in IOTA}\n    assert all(mu[j] != 0 for j in J)\n\n    # c = sum_j mu_j * c_j  (empty sum = zero vector)\n    c = [0] * K_DIM\n    for j in J:\n        for t in range(K_DIM):\n            c[t] = (c[t] + mu[j] * C[j][t]) % P\n    supp_c = {t for t in range(K_DIM) if c[t] % P != 0}\n\n    # Gamma(j) = Supp(c_j); union over J\n    union_gamma = set()\n    for j in J:\n        union_gamma |= {t for t in range(K_DIM) if C[j][t] % P != 0}\n\n    I = union_gamma - supp_c\n\n    lhs = len(I)          # |I|\n    rhs = len(J) - 1      # |J| - 1  (printed upper bound; -1 when J is empty)\n    print(f\"J = {sorted(J)}, mu = {mu}\")\n    print(f\"c = {tuple(c)}, Supp(c) = {sorted(supp_c)}, union Gamma(J) = {sorted(union_gamma)}\")\n    print(f\"I = union Gamma(J) minus Supp(c) = {sorted(I)}, |I| = {lhs}\")\n    print(f\"printed bound: |I| <= |J|-1  i.e.  {lhs} <= {rhs}  -> {lhs <= rhs}\")\n\n    fails = gp_ok and (lhs > rhs)\n    print(f\"general position holds: {gp_ok}; bound violated: {lhs > rhs}\")\n    print(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-15T18:07:09Z",
+    "passed": true,
+    "publish_at": "2026-12-15T18:07:09Z"
    }
   },
   "A3806.claim_27": {
