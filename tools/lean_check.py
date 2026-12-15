@@ -36,12 +36,14 @@ FORBIDDEN = [
     ('$(', '反引用'), ('%[', '%['), ('register_', 'register_'), ('declare_', 'declare_'), ('lcProof', 'lcProof'),
     ('lcUnreachable', 'lcUnreachable'), ('binder_predicate', 'binder_predicate'), ('unif_hint', 'unif_hint'),
     ('add_decl_doc', 'add_decl_doc'), ('unseal', 'unseal'), ('compile_inductive', 'compile_inductive'),
-    ('irreducible_def', 'irreducible_def'),
+    ('irreducible_def', 'irreducible_def'), ('sorryAx', 'sorry'), ('elab_rules', '元编程'),
+    ('macro_rules', '元编程'), ('infixl', 'notation'), ('infixr', 'notation'),
 ]
 FORBIDDEN_WORDS = ['Lean', 'System', 'IO', 'Elab', 'Meta', 'Lake', 'FS', 'Process', 'EIO', 'elab', 'macro', 'syntax',
                    'attribute', 'axiom', 'opaque', 'unsafe', 'partial', 'sorry', 'admit', 'infix', 'prefix', 'postfix',
                    'namespace', 'section', 'end', 'export', 'import']
-SET_OPTION = re.compile(r'set_option\s+(maxRecDepth|maxHeartbeats|synthInstance\.maxSize|synthInstance\.maxHeartbeats)\s+\d+\s+in\b')
+SET_OPTION = re.compile(r'set_option\s+(maxRecDepth|maxHeartbeats|synthInstance\.maxSize|synthInstance\.maxHeartbeats)\s+[1-9]\d*\s+in\b')
+SET_OPTION_ZERO = re.compile(r'set_option\s+(?:maxRecDepth|maxHeartbeats|synthInstance\.maxSize|synthInstance\.maxHeartbeats)\s+0+\s+in\b')
 ATTRIBUTE = re.compile(r'@\[(local\s+)?simp\]')
 IMPORT = re.compile(r'^import\s+(\S+)\s*$')
 CONTROL = re.compile(r'[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‏‪-‮⁠-⁤⁦-⁩﻿]')
@@ -120,7 +122,9 @@ def guard_detailed(src, allowed_audit=()) -> list[dict]:
         scan('forbidden_word', f'禁止使用 {word}', rf'(?<![\w.]){re.escape(word)}(?![\w])')
     scan('hash_command', '禁止使用 #命令（#eval、#print 等）', r'#[A-Za-z_]{3,}')
     for m in re.finditer(r'set_option\b', body):
-        if not SET_OPTION.match(body, m.start()):
+        if SET_OPTION_ZERO.match(body, m.start()):
+            add('set_option', 'set_option 的数字不能是 0（maxHeartbeats 0 等于取消上限），请写正整数', body_start + m.start())
+        elif not SET_OPTION.match(body, m.start()):
             add('set_option', 'set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in',
                 body_start + m.start())
     for m in re.finditer(r'@\[', body):

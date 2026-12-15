@@ -1238,6 +1238,9 @@ def submission_text(body, user, fetch=_fetch_text):
         if g.group(1).lower() != (user or '').lower():
             raise ValueError('Gist 要放在你自己的账号下')
         meta = json.loads(fetch(f'https://api.github.com/gists/{g.group(2)}'))
+        owner = ((meta.get('owner') or {}).get('login') or '').lower()
+        if owner and owner != (user or '').lower():   # 路径里写自己的名字不算：Gist 得真是本人的
+            raise ValueError('Gist 要放在你自己的账号下')
         files = [f for f in meta.get('files', {}).values() if f.get('filename', '').endswith('.json')]
         if not files:
             raise ValueError('Gist 里没有 .json 文件')

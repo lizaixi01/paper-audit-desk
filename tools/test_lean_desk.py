@@ -197,6 +197,31 @@ class Flow(FlowBase):
         self.assertEqual(got, [('alice', 'audit', 20), ('alice', 'main', 6), ('alice', 'problem', 6),
                                ('bob', 'main', 24), ('bob', 'problem', 24)])
 
+    def test_gist_meta_change_after_check_is_rejected(self):
+        """Gist 里的 meta.json 也进 digest：检查之后只改 meta、不改正文和 Lean，record 也要拒收。"""
+        gid = '0123456789abcdef0123'
+        url = f'https://api.github.com/gists/{gid}'
+        meta = {'version': 'v2', 'claims': [{'name': 'claim_1', 'label': 'Theorem 1', 'original': 'x'}]}
+        changed = {'version': 'v2', 'claims': [{'name': 'claim_1', 'label': 'Theorem 1', 'original': 'x'},
+                                               {'name': 'claim_2', 'label': 'Lemma 2', 'original': 'y'}]}
+        gist = lambda d: json.dumps({'owner': {'login': 'alice'},
+                                     'files': {'meta.json': {'filename': 'meta.json', 'content': json.dumps(d), 'truncated': False}}})
+        body = (f'https://gist.github.com/alice/{gid}\n\n```lean\nimport Mathlib\n\n'
+                'def claim_1 : Prop := ∀ n : ℕ, 1 < n → ∃ p, Nat.Prime p ∧ p ∣ n\n```')
+        ci._FETCHED.clear()
+        ci._FETCHED[url] = gist(meta)
+        try:
+            env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=body, ISSUE_USER='alice',
+                       ISSUE_NUMBER='10', COMMENT='')
+            with mock.patch.dict(os.environ, env):
+                lean_desk.check(self.out)
+                ci._FETCHED[url] = gist(changed)   # 检查之后、记录之前改 Gist 里的 meta
+                lean_desk.record(self.out)
+            self.assertNotIn('A10', lean_desk.state()['forms'])
+            self.assertIn('被改过', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
+        finally:
+            ci._FETCHED.clear()
+
     def test_ok_review_needs_own_readback_and_as_printed(self):
         form = FORM.replace('"original": "Every n > 1 has a prime factor."}',
                             '"original": "Every n > 1 has a prime factor.", "plain": "每个大于 1 的自然数都有素因子。"}')
@@ -663,6 +688,15 @@ class Guard(unittest.TestCase):
             self.assertTrue(any(why in p for p in lean_check.guard('import Mathlib\n' + bad)), bad)
         self.assertTrue(lean_check.guard('import Lean\n'))
         self.assertEqual(lean_check.guard('import Mathlib\nimport Audit.A3\n', allowed_audit={'Audit.A3'}), [])
+
+    def test_guard_blocks_sorry_ax_notation_variants_and_zero_set_option(self):
+        for bad, why in [('def x := sorryAx', 'sorry'), ('elab_rules : term', '元编程'), ('macro_rules x', '元编程'),
+                         ('infixl:60 x y', 'infixl'), ('infixr:60 x y', 'infixr'),
+                         ('theorem t : True := by\n  set_option maxHeartbeats 0 in trivial', '不能是 0'),
+                         ('theorem t : True := by\n  set_option maxRecDepth 0 in trivial', '不能是 0')]:
+            self.assertTrue(any(why in p for p in lean_check.guard('import Mathlib\n' + bad)), bad)
+        ok = 'import Mathlib\ntheorem t (n : ℕ) : n ≤ n := by\n  set_option maxHeartbeats 400000 in simp\n'
+        self.assertEqual(lean_check.guard(ok), [])
 
     def test_equiv_guard_blocks_refute_and_prove_claim_leaks_and_injects_meta_check(self):
         """等价目标禁止引用原模块 prove_claim_k / refute_claim_k，且在查询脚本里注入内核级非空洞检查。"""
@@ -1575,3 +1609,24 @@ class DoiPapers(unittest.TestCase):
         s = dict(models={'doi:10.5277/oa160312': '几何光学近似'})
         self.assertIn('物理模型未核', lean_desk.model_note(s, 'doi:10.5277/oa160312'))
         self.assertEqual(lean_desk.model_note(s, '2501.00001'), '')
+
+
+class MetaCaps(unittest.TestCase):
+    """meta.json 字段长度上限：免得超长 label / skipped 塞进数据和提示词。"""
+
+    @staticmethod
+    def body(claims=None, skipped=None):
+        return '```json\n' + json.dumps({'claims': claims or [], 'skipped': skipped or []}) + '\n```'
+
+    def test_label_and_skipped_lengths_are_capped(self):
+        claim = lambda label: [{'name': 'claim_1', 'label': label, 'original': 'x'}]
+        self.assertEqual(lean_desk.form_meta(self.body(claim('T' * lean_desk.MAX_LABEL_CHARS)), 'u')['claims'][0]['label'],
+                         'T' * lean_desk.MAX_LABEL_CHARS)
+        with self.assertRaisesRegex(ValueError, 'label 太长'):
+            lean_desk.form_meta(self.body(claim('T' * (lean_desk.MAX_LABEL_CHARS + 1))), 'u')
+        many = [{'label': 'L', 'why': 'w'} for _ in range(lean_desk.MAX_SKIPPED_ITEMS + 1)]
+        with self.assertRaisesRegex(ValueError, 'skipped 最多'):
+            lean_desk.form_meta(self.body(skipped=many), 'u')
+        with self.assertRaisesRegex(ValueError, 'why 太长'):
+            lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * (lean_desk.MAX_SKIPPED_WHY + 1)}]), 'u')
+        self.assertTrue(lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * lean_desk.MAX_SKIPPED_WHY}]), 'u')['skipped'])
