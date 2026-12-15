@@ -144,4 +144,5 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 - `gh-pages` 同时有 `deploy-web` 和 `sync-pages` 在写；两边都带 fetch + 重试 5 次的循环，冲突时后到的一次会重算再推。
 - `deploy-web` 只监听 `web/**`：改 `data/`、`reports/` 不会重建前端；改 `web/` 也不会等数据。
 - GitHub Pages 对 HTML 有约 10 分钟缓存：数据经 `sync-pages` 后最迟 10 分钟生效。数据 `fetch` 带 `no-cache`：每次向服务器核对，没变时回 304 不重新下载。
+- 回访秒开（`web/src/lib/store.ts`）：每组数据（一次 `useData` 要的几个文件）完整取到后，原始文件存进访客浏览器的 IndexedDB（库 `paper-audit-desk-data`）。下次打开同一组、会话内还没有数据时，先显示这组旧数据，网络到了再替换；断网时继续显示，并提示「下面是某时存在本机的数据」和重试。快照绑定前端构建（`vite.config.ts` 的 `__DESK_BUILD__`），前端一发版旧快照全部作废，所以后端改数据格式只要前端跟着发版就不会碰上旧数据；读取限时 1.5 秒。
 - `pr.yml` 的 frontend job 用 Node 24 + pnpm 跑 `install`、单测、`build` 和 `node tools/smoke_frontend.mjs`；`python` job 保留 `py_compile` 与单元测试（`check_site.py` 已随旧站移除）。

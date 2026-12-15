@@ -1,6 +1,7 @@
 import { bundledText, readContent, snapshot } from './content'
 import type { DataName, DataMap, LeanData } from './types'
 import LeanWorker from './lean.worker?worker&inline'
+import { readGroup, writeGroup, type SavedFile } from './store'
 
 /** 运行时数据缓存：只缓存解析后的对象。数据每次用 cache: 'no-cache' 向服务器核对，
  *  没变时服务器回 304、不重新下载；变了才取新的。 */
@@ -74,9 +75,10 @@ async function readData<K extends DataName>(name: K, signal: AbortSignal, source
   try {
     const res = await fetchData(name, signal)
     if (!res.ok || signal.aborted) return null
-    const parsed = name === 'lean' && typeof Worker !== 'undefined'
-      ? await parseLean(await res.blob(), signal)
-      : await res.json()
+    // 服务器给的版本标记：本机存的是同一版本就不重写（见 store.ts）。
+    const tag = res.headers.get('etag') || res.headers.get('last-modified') || ''
+    const blob = await res.blob()
+    const parsed = await parseBlob(name, blob, signal)
     if (signal.aborted || parsed == null) return null
     if (snapshot) {
       // The live export can switch releases while this worker is running.
@@ -84,8 +86,9 @@ async function readData<K extends DataName>(name: K, signal: AbortSignal, source
       decoded.set(name, { source, value: parsed })
     } else {
       memo.set(name, parsed)
+      fetched.set(name, { blob, tag })
     }
-    return parsed
+    return parsed as DataMap[K]
   } catch {
     return null
   }
@@ -134,6 +137,50 @@ export function loadData<K extends DataName>(name: K, signal: AbortSignal): Prom
   const source = snapshot?.[dataPath(name)]
   if (name === 'lean' && source) return sharedLean(source, signal) as Promise<DataMap[K] | null>
   return readData(name, signal, source)
+}
+
+// 回访秒开（见 store.ts）：本次会话从网上取到的每份原始文件，整组取齐后由 useData 存进本机。
+const fetched = new Map<DataName, SavedFile>()
+
+async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promise<unknown> {
+  // lean 有十几 MB：交给 worker 解析，不卡主线程。
+  if (name === 'lean' && typeof Worker !== 'undefined') return parseLean(blob, signal)
+  return JSON.parse(await blob.text())
+}
+
+/** 存下这一组刚从网上取到的原始文件（必须每份都在本次会话取到过）。 */
+export function saveGroup(key: string, names: readonly DataName[]): void {
+  const files: Record<string, SavedFile> = {}
+  for (const n of names) {
+    const f = fetched.get(n)
+    if (!f) return
+    files[n] = f
+  }
+  void writeGroup(key, files)
+}
+
+// 同一组被几个组件同时要（如看板上两个面板都要 lean）时，只读、只解析一次。
+const reading = new Map<string, Promise<{ savedAt: string; data: Record<string, unknown> } | null>>()
+
+/** 读本机存的整组旧数据并解析；任何一份缺失或解析失败都返回 null（宁可不用，不交半份）。 */
+export function savedGroup(key: string, names: readonly DataName[]) {
+  let job = reading.get(key)
+  if (!job) {
+    job = (async () => {
+      const group = await readGroup(key, names)
+      if (!group) return null
+      try {
+        const signal = new AbortController().signal
+        const values = await Promise.all(names.map(n => parseBlob(n, group.files[n].blob, signal)))
+        if (values.some(v => v == null)) return null
+        return { savedAt: group.savedAt, data: Object.fromEntries(names.map((n, i) => [n, values[i]])) }
+      } catch {
+        return null
+      }
+    })().finally(() => reading.delete(key))
+    reading.set(key, job)
+  }
+  return job
 }
 
 export function cachedData<K extends DataName>(name: K): DataMap[K] | undefined {

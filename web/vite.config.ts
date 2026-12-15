@@ -71,6 +71,8 @@ function staticContent(): Plugin {
 
 export default defineConfig({
   base: BASE,
+  // 每次构建一个版本号：本机存的旧数据快照只给同一构建用（见 src/lib/store.ts）。
+  define: { __DESK_BUILD__: JSON.stringify(new Date().toISOString()) },
   plugins: [react(), tailwindcss(), staticContent()],
   build: {
     outDir: 'dist',

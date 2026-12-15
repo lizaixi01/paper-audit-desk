@@ -2714,6 +2714,58 @@ async function suiteTheme() {
   check('切回深色主题并持久化', back.theme === 'dark' && back.hasDark === true && back.stored === 'dark', back);
 }
 
+// 回访秒开：前面的套件已经正常打开过这些页面，数据存进了本机 IndexedDB。
+// 这里屏蔽所有 /data/ 请求、开全新文档再进页面：页面要靠本机存的整组数据照常显示，
+// 同时提示「网络没连上，下面是某时存在本机的数据」并给重试。
+const BLOCK_EXTERNAL = [
+  'https://fonts.googleapis.com/*',
+  'https://fonts.gstatic.com/*',
+  'https://github.com/*',
+  'https://avatars.githubusercontent.com/*',
+];
+async function suiteRevisit() {
+  await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/*'] });
+  try {
+    const READY_RANK = at('community') + " && document.querySelectorAll('#rank a[href^=\"" + BASE + "user?u=\"]').length > 0";
+    for (const [path, ready, name] of [
+      ['results', READY_LEAN_PAGE, '论文页（赏金榜 + Lean 列表）'],
+      ['community', READY_RANK, '贡献榜'],
+    ]) {
+      await goUrl('about:blank');
+      await goPath(path, ready, '断网回访 ' + name + ' 就绪');
+      const note = await waitFor('断网回访 ' + name + ' 出提示', async () => evaluate(
+        "(() => { const a = document.querySelector('main [role=alert]'); return a && /存在本机的数据/.test(a.textContent) ? { text: a.textContent.trim(), retry: !!a.querySelector('button') } : null })()"), NAV_TIMEOUT);
+      check('断网回访：' + name + ' 用本机存的数据显示，并提示是哪时的数据、可重试',
+        /网络没连上，下面是 \d\d-\d\d \d\d:\d\d 存在本机的数据/.test(note.text) && note.retry, note);
+    }
+    // 别的前端版本存下的快照不能用（旧格式数据碰到新代码可能白屏）：改掉版本号后断网回访，应直接报加载失败。
+    const marked = await evaluate(`new Promise((resolve) => {
+      const req = indexedDB.open('paper-audit-desk-data');
+      req.onsuccess = () => {
+        const tx = req.result.transaction('groups', 'readwrite');
+        const store = tx.objectStore('groups');
+        let n = 0;
+        tx.oncomplete = () => resolve(n);
+        store.openCursor().onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (!cursor) return;
+          cursor.update({ ...cursor.value, build: 'older-build' });
+          n++;
+          cursor.continue();
+        };
+      };
+      req.onerror = () => resolve(-1);
+    })`);
+    await goUrl('about:blank');
+    await goUrl(appUrl + 'community');
+    const plain = await waitFor('别的版本的快照被丢弃', async () => evaluate(
+      "(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : null })()"), NAV_TIMEOUT);
+    check('断网回访：别的前端版本存的快照不用，直接报加载失败', marked > 0 && !/存在本机/.test(plain) && /数据加载失败/.test(plain), { marked, plain });
+  } finally {
+    await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
+  }
+}
+
 async function suiteHeader() {
   await goPath('', READY_HOME, '页头测试进入首页');
   const d = await evaluate(HEADER_STATE);
@@ -3493,14 +3545,7 @@ async function main() {
     await cdp.send('Runtime.enable');
     await cdp.send('Network.enable');
     // 外网字体/GitHub 头像只影响观感，阻断后让断言与首屏更稳定。
-    await cdp.send('Network.setBlockedURLs', {
-      urls: [
-        'https://fonts.googleapis.com/*',
-        'https://fonts.gstatic.com/*',
-        'https://github.com/*',
-        'https://avatars.githubusercontent.com/*',
-      ],
-    });
+    await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
 
     await runSuite('路由', suiteRoutes);
     await runSuite('首页和数据看板', suiteHome);
@@ -3511,6 +3556,7 @@ async function main() {
     await runSuite('join', suiteJoin);
     await runSuite('community', suiteCommunity);
     await runSuite('用户页', suiteUser);
+    await runSuite('断网回访', suiteRevisit);
     await runSuite('主题', suiteTheme);
     await runSuite('页头', suiteHeader);
     await runSuite('动效降级', suiteReducedMotion);
