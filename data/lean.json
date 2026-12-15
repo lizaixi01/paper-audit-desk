@@ -889139,6 +889139,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-15T15:05:34Z",
      "issue": 4068
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-15T15:10:37Z",
+     "issue": 4068
     }
    ],
    "equiv": [
@@ -889155,9 +889163,14 @@
      "user": "desk-ai",
      "issue": 4068,
      "at": "2026-12-15T15:05:34Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-15T15:10:37Z",
+      "note": "The paper says: “The bound from Theorem 2 is sharp for integer u, as witnessed by the example A := {A : [2,u] ⊂ A} ∪ {A : 1 ∈ A, [2,u] ∩ A ≠ ∅}.” The Lean witness uses exactly these two conditions, with [2,u] represented by Icc 2 u and integer u represented by a natural number constrained to be at l；The paper says: 'The bound from Theorem~2 is sharp for integer $u$, as witnessed by the example $\\mathcal A:=\\{A\\in {[n]\\choose k}:[2,u]\\subset A\\}\\cup\\{A\\in{[n]\\choose k}: 1\\in A, [2,u]\\cap A\\ne \\emptyset\\}$', under $n>2k>0$ and $3\\le u\\le k$. The Lean witness family, the strict bound $2k<n$, the i"
+     }
     }
    ],
    "result": {
@@ -889191,13 +889204,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-15T15:05:34Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section 3, the sharpness example for Theorem thm1 uses the integer block [2,u], whereas the surrounding sharpness formulas require the block [2,u+1]. The formalisation faithfully exposes this off-by-one slip: the same family with u replaced by u+1 satisfies the claimed diversity and cardinality identities, as the accompanying proof of the existential statement confirms. This is a correction to the example’s endpoint/index, not a failure of Theorem thm1 or the paper’s other main results.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=9, k=4, u=4, [2,u]=[2, 3, 4]\n|A| = 51\ndegrees = {1: 46, 2: 26, 3: 26, 4: 26, 5: 16, 6: 16, 7: 16, 8: 16, 9: 16}\nmax degree = 46, diversity = |A|-maxdeg = 5\nuniform k-family: True, intersecting: True\nC(n-u-1,n-k-1) = C(4,4) = 1, diversity >= bound: True\nprinted equality LHS: |A| + C(n-u-1,k-1) = 51 + 4 = 55\nprinted equality RHS: C(n-1,k-1) + C(n-u-1,n-k-1) = 56 + 1 = 57\nbound RHS value C(n-1,k-1)+C(n-u-1,n-k-1)-C(n-u-1,k-1) = 53 != |A| = 51\nThe printed sharpness equality fails on this instance.\nCONFIRMED\n",
+     "script": "from itertools import combinations\nfrom math import comb\n\n# Instance from the formalised refutation of claim_11\nn, k, u = 9, 4, 4\n\nuniverse = set(range(1, n + 1))\nmiddle = set(range(2, u + 1))          # [2, u] = {2,3,4}\n\n# Paper's example:\n# A = {A in [n] choose k : [2,u] subset A}\n#     union {A in [n] choose k : 1 in A and [2,u] intersect A != empty}\nfamily = []\nfor A_tuple in combinations(sorted(universe), k):\n    A = set(A_tuple)\n    if middle.issubset(A) or (1 in A and len(A & middle) > 0):\n        family.append(A)\n\ncard_A = len(family)\n\n# degrees and diversity gamma = |A| - max_i deg(i)\ndegrees = {i: sum(1 for A in family if i in A) for i in universe}\nmax_deg = max(degrees.values())\ndiversity = card_A - max_deg\n\n# Check uniformity and intersecting property\nuniform = all(len(A) == k and A.issubset(universe) for A in family)\nintersecting = all(len(A & B) > 0 for A in family for B in family)\n\n# Printed sharpness equality in claim_11 form:\n# |A| + C(n-u-1, k-1) = C(n-1, k-1) + C(n-u-1, n-k-1)\nlhs = card_A + comb(n - u - 1, k - 1)\nrhs = comb(n - 1, k - 1) + comb(n - u - 1, n - k - 1)\n\n# Diversity lower-bound quantity C(n-u-1, n-k-1)\ndiv_bound = comb(n - u - 1, n - k - 1)\n\nprint(f\"n={n}, k={k}, u={u}, [2,u]={sorted(middle)}\")\nprint(f\"|A| = {card_A}\")\nprint(f\"degrees = {degrees}\")\nprint(f\"max degree = {max_deg}, diversity = |A|-maxdeg = {diversity}\")\nprint(f\"uniform k-family: {uniform}, intersecting: {intersecting}\")\nprint(f\"C(n-u-1,n-k-1) = C({n-u-1},{n-k-1}) = {div_bound}, diversity >= bound: {diversity >= div_bound}\")\nprint(f\"printed equality LHS: |A| + C(n-u-1,k-1) = {card_A} + {comb(n-u-1,k-1)} = {lhs}\")\nprint(f\"printed equality RHS: C(n-1,k-1) + C(n-u-1,n-k-1) = {comb(n-1,k-1)} + {div_bound} = {rhs}\")\nprint(f\"bound RHS value C(n-1,k-1)+C(n-u-1,n-k-1)-C(n-u-1,k-1) = {rhs-comb(n-u-1,k-1)} != |A| = {card_A}\")\n\nfails = uniform and intersecting and (diversity >= div_bound) and (lhs != rhs)\nprint(\"The printed sharpness equality fails on this instance.\" if fails else \"No failure found.\")\nprint(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T15:10:37Z",
+    "passed": true,
+    "publish_at": "2026-12-15T15:10:37Z"
    }
   },
   "A4068.claim_12": {
@@ -892441,11 +892483,40 @@
    "label": "Lemma 7 (theorem:mlp): 1-layer perceptrons are not sufficient",
    "original": "There exist finite multisets X1 != X2 so that for any linear mapping W, sum_{x in X1} ReLU(W x) = sum_{x in X2} ReLU(W x).",
    "plain": "存在两个不同的有限多重集 X1≠X2（取 X1={e,e}, X2={2e}），使得对任意无偏置线性映射 W 与任意输出维数，逐坐标 ReLU 后求和相等：Σ ReLU(Wx) 在 X1 与 X2 上相同。证明用 ReLU(2a)=2ReLU(a)（正齐次性）与 W 的线性性。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-15T15:15:46Z",
+     "issue": 4128
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4128s1.claim_1",
+     "user": "tianhao2316-beep",
+     "issue": 4166,
+     "module": "Sub.S4166",
+     "at": "2026-12-15T15:15:46Z"
+    }
+   ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 4128,
+    "at": "2026-12-15T15:15:46Z",
+    "module": "Audit.A4128",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "hunyuan-t1",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Zinczinc67",
@@ -892461,11 +892532,12 @@
     }
    },
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-15T15:15:46Z"
   },
   "A4118s1.claim_1": {
    "id": "A4118s1.claim_1",
@@ -894785,11 +894857,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4128.claim_1",
+     "user": "tianhao2316-beep",
+     "issue": 4166,
+     "module": "Sub.S4166",
+     "at": "2026-12-15T15:15:46Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
