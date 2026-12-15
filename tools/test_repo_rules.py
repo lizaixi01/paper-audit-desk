@@ -1,5 +1,5 @@
 """仓库规矩：原来写在 AGENTS.md / CLAUDE.md / reviewer.md 里、能机器检查的，都在这里查。报错信息就是规则说明。"""
-import ast, io, json, re, sys, unittest
+import ast, io, json, re, subprocess, sys, unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
@@ -200,6 +200,20 @@ class Workflows(unittest.TestCase):
         self.assertEqual(guard_pr.problems('fix(x): y', files), ['data/lean.json', 'lean/Audit/A1.lean'])
         self.assertEqual(guard_pr.problems('data: 改引用数', files), [])
         self.assertIn('guard_pr.py', read(ROOT / '.github/workflows/pr.yml'))
+
+    def test_worktree_leaves_bot_paths_alone(self):
+        """盲测里 6 次有 5 次，Agent 为了在页面上看到新字段，用 Python 直接重写了 data/。deny 规则只拦 Edit，这里在本地就报。"""
+        out = subprocess.run(['git', 'status', '--porcelain', '--', *guard_pr.BOT_PATHS], cwd=ROOT, capture_output=True, text=True)
+        if out.returncode:
+            self.skipTest('不在 git 仓库里')
+        self.assertEqual(out.stdout.splitlines()[:10], [],
+                         '工作区改了机器人推的文件：用 git checkout -- data lean/Audit lean/Sub 还原；要看新字段的效果，在仓库外的副本里生成')
+
+    def test_root_instructions_stay_small(self):
+        """2026-12-16 盲测：12KB 指令没比 0.7KB 好出 2 分，花费约两倍。新规矩先写成测试；真要加字，先删别的。"""
+        files = [ROOT / 'AGENTS.md', ROOT / 'CLAUDE.md', *(ROOT / '.claude').rglob('*.md'), *(ROOT / '.cursor').rglob('*.md*')]
+        size = sum(len(p.read_bytes()) for p in files if p.is_file())
+        self.assertLessEqual(size, 1500, f'给 Agent 的常驻指令共 {size} 字节，超过 1500')
 
 
 if __name__ == '__main__':
