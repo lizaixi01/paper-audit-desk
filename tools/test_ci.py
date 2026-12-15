@@ -213,6 +213,17 @@ class Add(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_sync_counts_keeps_audited_pool_in_step_with_tasks(self):
+        """池子变了（论文移出、推荐加进来）只走 sync_counts：首页的池内已审要跟着变，不然首页和看板对不上。"""
+        ci.save('overview.json', dict(open_tasks=1, audited=['2501.00001', '2501.00002'], audited_pool=1))
+        ci.sync_counts([dict(id='2501.00001', topic='nt'), dict(id='2501.00002', topic='nt')])
+        self.assertEqual(ci.load('overview.json', {})['audited_pool'], 2)
+        ci.sync_counts([])
+        self.assertEqual(ci.load('overview.json', {})['audited_pool'], 0)
+        ci.save('overview.json', dict(open_tasks=1))   # 旧概览没有 audited：不凭空写字段
+        ci.sync_counts([dict(id='2501.00001', topic='nt')])
+        self.assertNotIn('audited_pool', ci.load('overview.json', {}))
+
     def add(self, title, user='u', body='表 2 可疑'):
         with mock.patch.dict(os.environ, ISSUE_TITLE=title, ISSUE_USER=user, ISSUE_BODY=body, ISSUE_NUMBER='9'):
             ci.add()

@@ -698,6 +698,8 @@ def sync_counts(tasks):
     ov = load('overview.json', {})
     if ov:
         ov['open_tasks'] = len(tasks)
+        if 'audited' in ov:   # 池子变了（移出、推荐加进来），首页的池内已审跟着变，和 lean_desk.overview() 同一口径
+            ov['audited_pool'] = len(set(map(str, ov['audited'])) & {str(t['id']) for t in tasks})
         save('overview.json', ov)
     dirs = load('directions.json', [])
     for d in dirs:
