@@ -36,6 +36,19 @@ const DIR_COUNT = (() => {
     return 8;
   }
 })();
+/** 「还没有 Lean、但在旧流程档案里」的论文：从数据里挑（标题带公式、档案报告最长的那篇，抽屉要测 KaTeX），
+ *  不写死编号——以前写死的 2210.12249 有人交了 Lean，冒烟就挂了。 */
+const NO_LEAN_PAPER = (() => {
+  try {
+    const read = name => JSON.parse(readFileSync(join(ROOT, 'data', name + '.json'), 'utf8'));
+    const withLean = new Set(Object.values(read('lean').forms || {}).map(f => String(f.paper)));
+    const pick = read('papers').filter(p => String(p.title || '').includes('$') && !withLean.has(String(p.id)))
+      .sort((a, b) => (Number(b.statements) || 0) - (Number(a.statements) || 0) || String(a.id).localeCompare(String(b.id)))[0];
+    return pick ? String(pick.id) : '';
+  } catch (e) {
+    return '';
+  }
+})();
 const seoTitle = path => (SEO.routes.find(route => route.path === path) || SEO.routes[0]).title;
 /** 正式路径（首页为空串）：pathname / search 都要对，且地址栏里不能有 #。 */
 const at = (path, search = '') =>
@@ -425,7 +438,7 @@ const READY_ARCHIVE = "location.pathname === " + JSON.stringify(BASE + 'results'
 const READY_FINDINGS = at('findings') + " && document.querySelectorAll('details[id^=\"paper-\"]').length > 0 && (() => { const h = " + HISTORY_DETAILS_JS + "; return !!h && h.querySelectorAll('details').length > 0; })()";
 const READY_COMMUNITY = at('community') + " && document.querySelectorAll('#rank a[href^=\"" + BASE + "user?u=\"]').length > 0 && document.querySelectorAll('#pioneers a[href^=\"https://github.com/\"]').length > 0 && document.querySelectorAll('#help article').length === 7 && !!document.getElementById('claims') && document.querySelectorAll('#rank [data-score-breakdown]').length >= 5";
 const READY_USER = at('user') + " && !!document.querySelector('[data-user-page]') && document.querySelectorAll('#people button[data-user]').length > 0";
-const READY_DEEP = at('results', '?paper=2210.12249') + " && Array.from(document.querySelectorAll('main button')).some(b => b.textContent.includes('看它在旧流程档案里的报告'))";
+const READY_DEEP = at('results', '?paper=' + NO_LEAN_PAPER) + " && Array.from(document.querySelectorAll('main button')).some(b => b.textContent.includes('看它在旧流程档案里的报告'))";
 const READY_FINDINGS_DEEP = at('findings', '?paper=2210.12249') + " && (() => { const el = document.getElementById('paper-2210.12249'); return !!el && el.open === true; })()";
 
 const ROUTES = [
@@ -1484,11 +1497,11 @@ async function suiteDeepLink() {
 
   // ?paper=<没有 Lean、在旧档案里的论文>：提示「还没有人写成 Lean」+ 按钮打开旧档案报告抽屉（档案仍折叠）。
   await goPath('findings', READY_FINDINGS, '深链测试前切到 findings');
-  await goPath('results?paper=2210.12249', READY_DEEP, '论文页 ?paper 深链（无 Lean）');
+  await goPath('results?paper=' + NO_LEAN_PAPER, READY_DEEP, '论文页 ?paper 深链（无 Lean）');
   const noLean = await evaluate(NO_LEAN_STATE);
-  check('?paper=2210.12249（没有 Lean）显示「还没有人写成 Lean」和「看它在旧流程档案里的报告 →」按钮，Lean 列表为空',
-    noLean.button === true && noLean.notice.includes('2210.12249') && noLean.notice.includes('还没有人写成 Lean')
-      && noLean.query === '2210.12249' && noLean.rows === 0 && noLean.empty === true && noLean.archiveOpen === false,
+  check('?paper=' + NO_LEAN_PAPER + '（没有 Lean）显示「还没有人写成 Lean」和「看它在旧流程档案里的报告 →」按钮，Lean 列表为空',
+    noLean.button === true && noLean.notice.includes(NO_LEAN_PAPER) && noLean.notice.includes('还没有人写成 Lean')
+      && noLean.query === NO_LEAN_PAPER && noLean.rows === 0 && noLean.empty === true && noLean.archiveOpen === false,
     noLean);
   const clicked = await evaluate(CLICK_ARCHIVE_REPORT);
   const report = await waitFor('旧档案报告抽屉加载', async () => {
@@ -1496,8 +1509,8 @@ async function suiteDeepLink() {
     return s.open && s.reportLen > 500 ? s : null;
   }, 30000);
   check('点「看它在旧流程档案里的报告 →」打开报告抽屉，URL 带 archive 参数且档案仍折叠',
-    clicked === true && report.open && report.text.includes('2210.12249')
-      && report.path === RESULTS_PATH && report.search === '?paper=2210.12249&archive=2210.12249' && report.hash === ''
+    clicked === true && report.open && report.text.includes(NO_LEAN_PAPER)
+      && report.path === RESULTS_PATH && report.search === '?paper=' + NO_LEAN_PAPER + '&archive=' + NO_LEAN_PAPER && report.hash === ''
       && (await evaluate("!!document.querySelector('details#archive[open]')")) === false,
     { path: report.path, search: report.search, hash: report.hash, text: report.text.slice(0, 180) });
   check('旧档案报告抽屉内审计报告已渲染', report.reportLen > 500, { reportLen: report.reportLen, title: report.title });
@@ -1505,21 +1518,21 @@ async function suiteDeepLink() {
   await evaluate(CLOSE_DRAWER);
   const closedBack = await waitFor('旧档案报告抽屉关闭', async () => {
     const s = await evaluate(DRAWER_STATE);
-    return !s.open && s.path === RESULTS_PATH && s.search === '?paper=2210.12249' && s.hash === '' ? s : null;
+    return !s.open && s.path === RESULTS_PATH && s.search === '?paper=' + NO_LEAN_PAPER && s.hash === '' ? s : null;
   }, DRAWER_CLOSE_TIMEOUT);
   check('关闭旧档案报告抽屉后只清除 archive 参数（保留 ?paper）',
-    closedBack.path === RESULTS_PATH && closedBack.search === '?paper=2210.12249' && closedBack.hash === '',
+    closedBack.path === RESULTS_PATH && closedBack.search === '?paper=' + NO_LEAN_PAPER && closedBack.hash === '',
     { path: closedBack.path, search: closedBack.search, hash: closedBack.hash });
 
   // ?archive=<编号> 直接深链：档案折叠着也打开报告抽屉。
   await goPath('findings', READY_FINDINGS, '?archive 深链前切到 findings');
-  await goPath('results?archive=2210.12249', "!!document.querySelector('dialog.dialog-panel[open]')", '论文页 ?archive 深链');
+  await goPath('results?archive=' + NO_LEAN_PAPER, "!!document.querySelector('dialog.dialog-panel[open]')", '论文页 ?archive 深链');
   const direct = await waitFor('?archive 深链报告加载', async () => {
     const s = await evaluate(DRAWER_STATE);
     return s.open && s.reportLen > 500 ? s : null;
   }, 30000);
   check('?archive 深链在档案折叠时直接打开报告抽屉',
-    direct.open && direct.text.includes('2210.12249') && (await evaluate("!!document.querySelector('details#archive[open]')")) === false,
+    direct.open && direct.text.includes(NO_LEAN_PAPER) && (await evaluate("!!document.querySelector('details#archive[open]')")) === false,
     direct.text.slice(0, 180));
   await evaluate(CLOSE_DRAWER);
   const closed = await waitFor('?archive 深链抽屉关闭', async () => {
@@ -2763,14 +2776,14 @@ async function suiteReducedMotion() {
 
 async function suiteLegacy() {
   // 旧 results.html?paper=… 迁移到 /results?paper=…：这篇没有 Lean，页面给出「看它在旧流程档案里的报告 →」按钮，点开是旧报告抽屉。
-  await goUrl(appUrl + 'results.html?paper=2210.12249');
+  await goUrl(appUrl + 'results.html?paper=' + NO_LEAN_PAPER);
   const legacyResults = await waitFor('旧 results.html 迁移', async () => {
     const s = await evaluate("(() => ({ path: location.pathname, search: location.search, hash: location.hash, button: Array.from(document.querySelectorAll('main button')).some(b => b.textContent.includes('看它在旧流程档案里的报告')), query: document.querySelector('#lean input[type=search]')?.value ?? null }))()");
-    return s.path === RESULTS_PATH && s.search === '?paper=2210.12249' && s.hash === '' && s.button ? s : null;
+    return s.path === RESULTS_PATH && s.search === '?paper=' + NO_LEAN_PAPER && s.hash === '' && s.button ? s : null;
   }, 20000);
   check('旧 results.html?paper=… 迁移到 /results?paper=…（地址不带 #，Lean 搜索框带上论文号，出现旧档案报告按钮）',
-    legacyResults.path === RESULTS_PATH && legacyResults.search === '?paper=2210.12249' && legacyResults.hash === ''
-      && legacyResults.query === '2210.12249' && legacyResults.button === true,
+    legacyResults.path === RESULTS_PATH && legacyResults.search === '?paper=' + NO_LEAN_PAPER && legacyResults.hash === ''
+      && legacyResults.query === NO_LEAN_PAPER && legacyResults.button === true,
     legacyResults);
   const legacyClicked = await evaluate(CLICK_ARCHIVE_REPORT);
   const legacyReport = await waitFor('旧 results.html 抽屉报告', async () => {
@@ -2778,7 +2791,7 @@ async function suiteLegacy() {
     return s.open && s.reportLen > 500 ? s : null;
   }, 30000);
   check('旧 results.html 迁移后点按钮打开旧档案报告抽屉且报告正常',
-    legacyClicked === true && legacyReport.reportLen > 500 && legacyReport.text.includes('2210.12249'),
+    legacyClicked === true && legacyReport.reportLen > 500 && legacyReport.text.includes(NO_LEAN_PAPER),
     { reportLen: legacyReport.reportLen, path: legacyReport.path, search: legacyReport.search });
   await evaluate(CLOSE_DRAWER);
   await waitFor('旧 results.html 抽屉关闭', async () => !(await evaluate(DRAWER_STATE)).open, DRAWER_CLOSE_TIMEOUT);
@@ -2826,14 +2839,14 @@ async function suiteLegacy() {
     legacyUser);
 
   // 旧 HashRouter 地址（#/…）：入口脚本在 React 挂载前 replaceState 成正式路径，地址栏不留 #。
-  await goUrl(appUrl + '#/results?paper=2210.12249');
+  await goUrl(appUrl + '#/results?paper=' + NO_LEAN_PAPER);
   const legacyHashResults = await waitFor('旧 #/results?paper= 迁移', async () => {
     const s = await evaluate("(() => ({ path: location.pathname, search: location.search, hash: location.hash, query: document.querySelector('#lean input[type=search]')?.value ?? null }))()");
-    return s.path === RESULTS_PATH && s.search === '?paper=2210.12249' && s.hash === '' && s.query === '2210.12249' ? s : null;
+    return s.path === RESULTS_PATH && s.search === '?paper=' + NO_LEAN_PAPER && s.hash === '' && s.query === NO_LEAN_PAPER ? s : null;
   }, 20000);
   check('旧 #/results?paper=… 迁移到 /results?paper=…（地址栏不带 #）',
-    legacyHashResults.path === RESULTS_PATH && legacyHashResults.search === '?paper=2210.12249'
-      && legacyHashResults.hash === '' && legacyHashResults.query === '2210.12249',
+    legacyHashResults.path === RESULTS_PATH && legacyHashResults.search === '?paper=' + NO_LEAN_PAPER
+      && legacyHashResults.hash === '' && legacyHashResults.query === NO_LEAN_PAPER,
     legacyHashResults);
 
   await goUrl(appUrl + '#/user?u=' + encodeURIComponent(expected.userName));
@@ -3250,7 +3263,7 @@ function buildExpected() {
 
   return {
     // 看板读数顺序：已审 / 写成 Lean / 找到问题 / 等人来领 / 参与者 / 先驱者。
-    readouts: [fmt(pool.audited), fmt(overview.statements), fmt(stages.total), fmt(pool.open), fmt(activeUsers.size), fmt(pioneersCount)],
+    readouts: [fmt(auditedSet.size), fmt(overview.statements), fmt(stages.total), fmt(pool.open), fmt(activeUsers.size), fmt(pioneersCount)],
     auditedListed: (overview.audited || []).length,
     participants: activeUsers.size,
     pioneersCount,

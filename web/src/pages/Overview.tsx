@@ -82,7 +82,9 @@ export default function Dashboard() {
   }, [data])
 
   const { dirs, findings, titles, dirRows, pool, statements, stages, misprints, pioneers, participants: people } = view
-  const { audited: done, open: todo } = pool
+  const { open: todo } = pool
+  // 已审论文和首页同一口径：后端 overview.audited（含不在待领池里的论文）；下面的审计池图只分池内论文
+  const done = data.overview?.audited?.length ?? pool.audited
   const [sort, setSort] = useState<'default' | 'high' | 'low'>('default')
   const focus = dirs.find(d => d.id === params.get('direction'))
   const displayed = useMemo(() => {
