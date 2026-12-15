@@ -43,7 +43,7 @@ def llm_equiv(s, cid):
     c = s['claims'].get(cid)
     return LLM_EQUIV or bool(c and lean_desk.legacy(s, c))
 AI_HUNT = not lean_desk.PEER_SECOND
-LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=24)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
+LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=60)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
 # proved：second 的名额里至少留几件给证明成立的命题（最多留一半）。证伪的排在前面，2026-12-12 时审计包里 46 条证明一条都没轮到
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译最多同时 LEAN_JOBS 个（lean_check）
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
