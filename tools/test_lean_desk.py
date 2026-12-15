@@ -801,7 +801,8 @@ class Notify(unittest.TestCase):
         self.assertEqual(len(lean_desk.notify(s)), 1)  # 新的判定再通知
 
 
-SECOND = '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n ^ 2 < 10\n```'
+SECOND = '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ m : ℕ, m * m < 10\n```'
+COPIED = '```lean\nimport Mathlib\n\n-- 照抄\ndef claim_1 : Prop :=\n  ∀ n : ℕ, n ^ 2 < 10\n```'
 PROOF = '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
 
 
@@ -826,6 +827,7 @@ class PeerSecond(FlowBase):
         # 只收派给你的
         self.assertIn('没有派给你', self.act('second A10.claim_2', SECOND, 'carol', 22))
         self.assertIn('def claim_1', self.act('second A10.claim_2', '```lean\nimport Mathlib\n```', 'bob', 23))
+        self.assertIn('一模一样', self.act('second A10.claim_2', COPIED, 'bob', 23))
         msg = self.act('second A10.claim_2', SECOND, 'bob', 24)
         self.assertIn('A10s2.claim_1', msg)
         self.assertIn('equiv A10.claim_2 A10s2.claim_1', msg)
@@ -886,3 +888,34 @@ class PeerSecond(FlowBase):
         self.assertEqual(ai_desk.todo(s)[5], [])   # 宽限期内不裁判
         s['forms']['A10s2']['at'] = '2026-01-01T00:00:00Z'
         self.assertEqual([c['id'] for c in ai_desk.todo(s)[5]], ['A10.claim_2'])
+
+    def test_equiv_between_same_persons_versions_is_refused_and_does_not_block(self):
+        self.refuted()
+        self.act('formalise 2501.00001', FORM, 'alice', 20)   # alice 重交一份新版
+        self.assertIn('同一个人', self.act('equiv A20.claim_2 A10.claim_2', PROOF, 'mallory', 21))
+        self.assertIn('A10.claim_2', self.act('duty', '', 'bob', 22, cmd='duty'))
+
+    def test_misformal_reporter_and_lease_holder_cannot_review(self):
+        self.refuted()
+        s = lean_desk.state()
+        s['claims']['A10.claim_1']['reports'].append(dict(user='rita', status='rejected'))
+        ci.save(lean_desk.STATE, s)
+        ci.save('claims.json', {'2501.00001': dict(status='claimed', user='lena', at=ci.now(), issue=3)})
+        self.assertIn('没有能派给你的复核', self.act('duty', '', 'rita', 20, cmd='duty'))
+        self.assertIn('没有能派给你的复核', self.act('duty', '', 'lena', 21, cmd='duty'))
+
+    def test_unclear_ai_second_is_reassigned_and_overwritten(self):
+        self.refuted()
+        s = lean_desk.state()
+        s['forms']['A10s2'] = dict(id='A10s2', paper='2501.00001', user=lean_desk.AI_USER, issue=10, version='v2', skipped=[],
+                                   second_of='A10.claim_2', at='2026-01-01T00:00:00Z')
+        s['claims']['A10s2.claim_1'] = dict(id='A10s2.claim_1', form='A10s2', paper='2501.00001', user=lean_desk.AI_USER,
+                                            label='Lemma 2', original='', plain='', status='second', reviews=[], equiv=[],
+                                            reports=[], result=None)
+        s['claims']['A10.claim_2'].update(differ=dict(outcome='unclear'), second_redone='2026-01-02T00:00:00Z')
+        ci.save(lean_desk.STATE, s)
+        self.assertIn('A10.claim_2', self.act('duty', '', 'bob', 20, cmd='duty'))
+        self.assertIn('A10s2.claim_1', self.act('second A10.claim_2', SECOND, 'bob', 21))
+        s = lean_desk.state()
+        self.assertEqual(s['forms']['A10s2']['user'], 'bob')
+        self.assertNotIn('differ', s['claims']['A10.claim_2'])

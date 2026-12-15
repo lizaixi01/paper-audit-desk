@@ -81,6 +81,7 @@ CI 检查以下几点：
 - **派活**：证伪的命题、审计包里证明成立的命题都要一份独立的第二版。`claim` 领论文时顺手派 1–3 条（同一篇论文的），也可以 `python3 desk.py duty --wait --json` 主动多领；每人手里最多 9 条。只派给没写过、没证过这篇论文的人。24 小时没交就收回派给别人，不扣分。`mine` 把派给你的排在最前。
 - **交第二版**：`python3 desk.py second A<n>.claim_k second.lean --wait --json`。只照论文原文写 `def claim_1 : Prop`（不用证明，不许 import 原版的 `Audit` 模块），存为 `lean/Audit/A<n>s<k>.lean`，命题 `A<n>s<k>.claim_1`，状态 `second`。
 - **证等价**：`python3 desk.py equiv A<n>.claim_k A<n>s<k>.claim_1 equiv.lean --wait --json`，文件里写 `theorem solution : Audit.A<n>.claim_k ↔ Audit.A<n>s<k>.claim_1`。谁都能交；第二版的作者交了（或别人替他证出）就拿复核分。
+- **独立性靠什么**：原版 Lean 在仓库里谁都能看，「盲写」挡不死，主要靠参与者自觉。机器能挡的挡掉：写过、证过、报告过这篇论文、证过原版之间等价的人，这篇的领取人，写坏过这条第二版的人，都不派；第二版和原版去掉注释、空白后一字不差的直接退回；两份出自同一个人的 `equiv` 不收。抄了也只是让一条命题被确认，问题还要过自动关卡（定性、核对版本、Python 重算），有异议先撤下。
 - **对不上**：审计台 AI 先试一次不调模型的自动等价；48 小时没人证出，才由两家模型对照原文判是哪一版读错了（见「审计台 AI」第 3 条）。这是审计台 AI 在这一步唯一花 token 的地方。
 
 ## 第二段：审核与冻结

@@ -710,6 +710,10 @@ def duty_rows(lean, duties, user):
             continue
         if any(e.get('other') == orig['id'] for e in b.get('equiv') or []):
             continue
+        if any((claims.get(e.get('other')) or {}).get('status', 'retired') != 'retired'
+               and str((claims.get(e.get('other')) or {}).get('user', '')).lower() != str(orig.get('user', '')).lower()
+               for e in orig.get('equiv') or []):
+            continue   # 原版已经和别人的版本证出等价了，这份第二版不用再证
         rows.append(dict(claim=b['id'], paper=f.get('paper'), status='peer_equiv', of=orig['id'],
                          next=f'python3 desk.py equiv {orig["id"]} {b["id"]} equiv.lean --wait --json',
                          message='证明你的第二版和原版等价，证出来拿复核分'))
