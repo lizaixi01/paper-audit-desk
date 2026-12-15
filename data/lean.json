@@ -94839,6 +94839,35 @@
     "harness_claimed": "workbuddy"
    },
    "package": true
+  },
+  "A4248": {
+   "id": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "issue": 4248,
+   "at": "2026-12-15T19:19:04Z",
+   "version": "v3",
+   "skipped": [
+    {
+     "label": "§3.1 均匀分布下余度最高阶项的定性陈述",
+     "why": "原文没有定义 ‘sufficiently uniformly distributed’，也没有明确 ‘dominates’ 指逐项最大、同阶还是渐近大于。该节和作者后续在线算法均给出可用的定量充分条件，但采用任一个都会更换原印命题的输入类和结论强度。线性超图的有定义版本已另行形式化。"
+    },
+    {
+     "label": "Lemma 10.4",
+     "why": "原陈述只引入 C，却用 i_H(G) 写触发条件。原版与作者存档都没有把 G 绑定为 C。选用独立图 G 或以 C 替代 G 会改变命题的对象；此外原文允许 n=1，要求两部具有精确正比例大小且 f 的定义域为开区间，证明使用的整倍数条件在这一边界没有说明。保留印版证据，并把 G=C 时的数学判断另记。"
+    },
+    {
+     "label": "§12 单趟修改的具体算法与在线性",
+     "why": "原文说明改为绝对阈值、单趟更新和一个指纹，却只给出阈值应蕴含的余度下界，没有给出各阶段的实际阈值和同步更新条件。后续论文中的另一个算法可供对照。直接填入它会确定原版后记没有写明的复现对象。明确交叉引用的 Theorem 3.7 的推广单独写入 Lean。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -853882,6 +853911,2320 @@
    "reports": [],
    "result": null,
    "open": "需核对阈值及选取主干的继承条件，完成坐标正规化及纤维与三条不交直线的对应。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_1": {
+   "id": "A4248.claim_1",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "引言 K_{d,d} 并图的独立集精确计数",
+   "original": "to all graphs by Zhao~\\cite{Z}. There are at most\n$(2^{d+1}-1)^{n/2d}=2^{n/2+O(n/d)}$ independent sets in a $d$-regular graph\nof order$~n$ (that is, having $n$ vertices), and this number is attained by\n$n/2d$ disjoint copies of $K_{d,d}$.",
+   "plain": "固定每部大小 d 和分量数 m，在 m 个 K_{d,d} 的并图中精确计算 (2^(d+1)−1)^m 个独立集，包含空集。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_2": {
+   "id": "A4248.claim_2",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "引言 加入 1-因子的正则图与极大独立集",
+   "original": "Another immediate candidate for $\\C$ is the collection of {\\em maximal}\nindependent sets, but this too can be large; for example, if $d$ is even,\nadding a $1$-factor into the vertex classes of each $K_{d,d}$ of the graph\n$(n/2d)K_{d,d}$ produces a $(d+1)$-regular graph with at least $2^{n/4}$\nmaximal independent sets. (The maximum number of maximal independent sets",
+   "plain": "以 d=2k 表示正偶数度，构造两部各自加入完美匹配的 m 个完全二部图；逐顶点度为 d+1，极大独立集数至少为 2^(n/4)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_3": {
+   "id": "A4248.claim_3",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.1",
+   "original": "\\begin{thm}\\label{thm:chil}\n  Let $r\\in\\mathbb N$ be fixed. Let $G$ be a simple $r$-graph with\n  average degree~$d$. Then, as $d\\to\\infty$,\n$$\n\\chi_l(G)\\,\\ge\\,\\,(1+o(1))\\,\\frac{1}{(r-1)^2}\n\\log_rd\n$$\nholds. Moreover, if $G$ is regular then\n$$\n\\chi_l(G)\\,\\ge\\,\\,(1+o(1))\\,\\frac{1}{r-1}\\log_rd\\,.\n$$\n\\end{thm}",
+   "plain": "固定 r≥2，保留一般简单超图和正则简单超图各自的对数系数，用对每个正误差一致成立的平均度阈值表示印版下界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需把前缀容器与不兼容列表的概率构造结合，并核验两套关于 d 的一致阈值。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_4": {
+   "id": "A4248.claim_4",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.3",
+   "original": "\\begin{thm}\\label{thm:ffree_cover}\nLet $H$ be an $\\ell$-graph with $e(H)\\ge2$ and let $\\epsilon>0$.\nFor some $c>0$ and for every $N \\ge c$, there exists a collection\n$\\C$ of $\\ell$-graphs on vertex set~$[N]$ such that\n\\begin{itemize}\n \\item[(a)]\n   for every $H$-free $\\ell$-graph $I$ on vertex set $[N]$, there exists\n   $C\\in\\C$ with $I\\subset C$,\n \\item[(b)]\n   for every $\\ell$-graph $C \\in \\mathcal{C}$,\n   the number of copies of $H$ in $C$ is at most $\\epsilon N^{ v(H)}$,\n   and $e(C) \\le (\\pi(H)+\\epsilon) {N \\choose \\ell}$,\n \\item[(c)]\n   $\\log |\\mathcal{C}| \\leq c N^{\\ell-1/m(H)} \\log N$,\n \\item[(d)]\n   moreover, for every $I$ in (a), there exists\n   $T=(T_1,\\ldots,T_s)$ where $T_i \\subset I$, $s\\le c$ and\n   $\\sum_ie(T_i) \\le c N^{\\ell-1/m(H)}$, such that $C=C(T)$.\n\\end{itemize}\n\\end{thm}",
+   "plain": "固定至少两条边的 H 与 ε，保留同一常数 c、所有大 N、H-free 覆盖、拷贝数和 Turán 边数上界，以及由 T 的子图指纹确定容器的要求。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需将 H 拷贝超图的余度估计与小参数版本的迭代覆盖联结，再核验指纹与拷贝数界。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_5": {
+   "id": "A4248.claim_5",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.2 H-free 与 G(N,H) 的独立集对应",
+   "original": "than what can be obtained by a direct use of~(c) (effectively it removes\nthe $\\log N$), and we retain~(d) for this reason.\n\nThe existence of the collection~$\\C$ follows straightforwardly from the\nresults in~\\S\\ref{sec:containers}, as shown in~\\S\\ref{sec:hfree}, by\napplying them to the $e(H)$-graph $G=G(N,H)$, whose $n=\\binom{N}{\\ell}$\nvertices are the $\\ell$-sets in~$[N]$, and whose edges are subsets of\n$V(G)$ spanning a copy of~$H$ in~$[N]$. The subsets of $V(G)$ are then\n$\\ell$-graphs with vertex set~$[N]$, and independent sets in $G$ correspond\nto $H$-free $\\ell$-graphs. The $\\ell$-graphs in $\\C$ are simply the\ncontainers for the independent sets of $G$ supplied by our main container\ntheorem (more precisely, Corollary~\\ref{cor:sparse_container}). In order to",
+   "plain": "G(N,H) 的顶点是 [N] 的 ℓ-子集，超边是 H 的单射拷贝的边集；逐个 I 比对 H-free 与独立的双向等价。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_6": {
+   "id": "A4248.claim_6",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.3 极值图子图数给出的有限下界",
+   "original": "How many $H$-free $\\ell$-graphs are there altogether on vertex set~$[N]$?\nChoosing any maximum $H$-free graph and taking all its subgraphs supplies\nat least $2^{(\\pi(H)+o(1)) {N \\choose \\ell}}$ $H$-free graphs. But each",
+   "plain": "在极值族非空的定义域里，对最大 H-free 图的每个子图计数，保留 2^ex 的有限下界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_7": {
+   "id": "A4248.claim_7",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.3 容器数与最大边数给出的有限上界",
+   "original": "at least $2^{(\\pi(H)+o(1)) {N \\choose \\ell}}$ $H$-free graphs. But each\n$H$-free graph is a subgraph of a member of the collection~$\\C$ given by\nTheorem~\\ref{thm:ffree_cover}, so the total number of $H$-free graphs is at\nmost $|\\C|2^{\\,\\max_{C\\in\\C} e(C)}$. Now, $\\max_{C\\in\\C}e(C) \\le",
+   "plain": "从任意覆盖 H-free 图族的容器族出发，计数至 |C|·2^(最大容器边数)，允许容器重叠。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_8": {
+   "id": "A4248.claim_8",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Corollary 2.4",
+   "original": "\\begin{cor}\\label{cor:ffree_count}\n  Let $H$ be an $\\ell$-graph. The number of $H$-free\n  $\\ell$-graphs on vertex set $[N]$ is $2^{(\\pi(H)+o(1)) {N \\choose \\ell}}$.\n\\end{cor}",
+   "plain": "对有定义的 Turán 密度，使用 N 趋于无穷的误差函数，保留指数 (π(H)+o(1))·二项式系数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需合并有限计数上下界、Turán 密度的极限及容器数对二项式规模的一致小 o。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_9": {
+   "id": "A4248.claim_9",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Corollary 2.5",
+   "original": "\\begin{cor}\\label{cor:C4}\nThe number of $C_4$-free graphs on vertex set $[N]$ is at most\n$2^{(300+o(1))N^{3/2}}$.\n\\end{cor}",
+   "plain": "明确 H 为四环，对其在固定 N 个标号顶点上的禁止子图计数保留常数 300 和趋零误差。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需在四环拷贝超图的多级迭代中核验导致常数 300 的定量估计。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_10": {
+   "id": "A4248.claim_10",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.6",
+   "original": "\\begin{thm}\\label{thm:ind_ffree_cover}\nLet $H$ be an $\\ell$-graph and let $\\epsilon>0$. For some $c>0$ and for $N$\nsufficiently large, there exists a collection $\\C$ of 2-coloured\n$\\ell$-multigraphs on vertex set~$[N]$ such that\n\\begin{itemize}\n \\item[(a)]\n   for every $\\ell$-graph $I$ on vertex set $[N]$ with no induced copy of $H$\n   there exists $C\\in\\C$ with $I\\subset C$,\n \\item[(b)]\n   for every $C \\in \\mathcal{C}$, the number of copies of $H$ in $C$ is\n   at most $\\epsilon N^{ v(H)}$, \n \\item[(c)]\n   $\\log |\\mathcal{C}| \\leq c N^{\\ell-(v(H)-\\ell)/\\left({v(H)\\choose\n         \\ell}-1\\right)} \\log N$. \n\\end{itemize}\n\\end{thm}",
+   "plain": "对诱导 H-free 的红蓝模板覆盖，保留拷贝数上界及精确指数。分母为二项式系数减一，按紧接原文的 1/m(K) 解释采用其有定义的范围。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需证明诱导彩色拷贝超图的余度界与全体容器的尺度，把其应用于有定义的密度区间。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_11": {
+   "id": "A4248.claim_11",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.4 完全超图的最大密度",
+   "original": "Note that $(v(H)-\\ell)/({v(H)\\choose \\ell}-1) = 1/m(K)$ where $K$ is the\ncomplete $\\ell$-graph of order~$v(H)$. The form of this theorem is, to an\nextent, reminiscent of Theorem~\\ref{thm:ffree_cover}, and it arises from",
+   "plain": "逐个清点完全 ℓ-图的非平凡子图，比较其边数与最大支撑点数。在 1≤ℓ<h 时核对 1/m(K) 恰等于 (h−ℓ)/(h 选 ℓ−1)，其中减一在二项式系数之外。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_12": {
+   "id": "A4248.claim_12",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.4 无诱导四点路径的图数",
+   "original": "red-blue colouring of~$K$. However the value $m(K)$ is not invariably\noptimal: for\nexample, when $\\ell=2$, $v(H)=4$ and $H$ is an induced path of length\nthree, then the number of induced $H$-free graphs (sometimes known as {\\em\n  cographs}) is only $N^{O(N)}$, so these graphs themselves comprise a\nsmaller collection of containers than that offered by the theorem.",
+   "plain": "H 是四点三边的路径。统计固定 N 个标号点的所有无诱导 H 的二均匀图，展开 N^O(N) 为存在固定正 C 和阈值，使图数不超过 N^(CN)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需形式化无诱导四点路径与余树分解之间的等价，以及余树形状和标号的计数上界。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_13": {
+   "id": "A4248.claim_13",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.4 全配色模板下的包含概率",
+   "original": "$J$, with vertex set $[N]$ and having red and blue edge sets $J_R$ and\n$J_B$, let\n\\[\n H_p(J) = -|J_R\\setminus J_B| \\log_2 p - |J_B\\setminus J_R| \\log_2 (1-p).\n\\]\nThe point of this definition is that, if $J_R \\cup J_B = [N]^{(\\ell)}$, then\nthe probability that $G^{(\\ell)}(N,p)$ is a subgraph of $J$ is",
+   "plain": "全配色模板每条边至少有一种颜色可选。仅红与仅蓝位置按独立概率相乘，双颜色位置自由，保持以 2 为底的 H_p 权重。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_14": {
+   "id": "A4248.claim_14",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.4 配色极值量的平均单调性",
+   "original": "$2^{-H_p(J)}$.  Let\n\\[\n \\mbox{hex}_p(H,N) = \\min\\{\\, H_p(J) : J_R \\cup J_B = [N]^{(\\ell)}, H\n \\not\\subset J\\, \\}\\,.\n\\]\nThen we put $h_p(H) = \\lim_{N\\to\\infty} \\mbox{hex}_p(H,N) {N \\choose\n  \\ell}^{-1}$ (this limit exists, since an averaging argument shows\n$(N-\\ell)\\mbox{hex}_p(H,N)\\ge N\\mbox{hex}_p(H,N-1)$).",
+   "plain": "对有定义的全配色极值量，逐个删除顶点并保留每条 ℓ-边出现在 N−ℓ 个限制中的重数，核对 (N−ℓ)hex(N)≥N hex(N−1)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_15": {
+   "id": "A4248.claim_15",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.4 归一化配色极值量的极限",
+   "original": "Then we put $h_p(H) = \\lim_{N\\to\\infty} \\mbox{hex}_p(H,N) {N \\choose\n  \\ell}^{-1}$ (this limit exists, since an averaging argument shows\n$(N-\\ell)\\mbox{hex}_p(H,N)\\ge N\\mbox{hex}_p(H,N-1)$).",
+   "plain": "固定 H 和 0<p<1，把 hex_p(H,N) 除以二项式系数后核对 N 趋于无穷的归一化极限 h_p(H)；索引平移 ℓ 保留所有分母为正的项。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_16": {
+   "id": "A4248.claim_16",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.7",
+   "original": "\\begin{thm}\\label{thm:ind_ffree_measure}\nLet $0<p<1$ be constant and let $H$ be an $\\ell$-graph. Then\n\\[\n\\mathbb{P}(G^{(\\ell)}(N,p) \\mbox{ is induced-$H$-free}) =\n2^{-(h_p(H)+o(1)){N\\choose \\ell}}.\n\\]\n\\end{thm}",
+   "plain": "固定 0<p<1 及 H，Bernoulli 概率逐边独立；h_p 由全配色极值量归一化，保留原渐近指数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需将有少量彩色拷贝的模板熵界与容器覆盖推广到随 N 增长的统一概率指数。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_17": {
+   "id": "A4248.claim_17",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.5 解自由子集数的下界",
+   "original": "For a general system, every subset of a\nsolution-free set is itself solution-free, so there are at least\n$2^{\\rm{ex}(F,A,b)}$ solution-free sets. For a single equation (the case\n$k=1$), it was shown by Green~\\cite{G} that there are at most",
+   "plain": "按原文允许解向量的坐标重复；在有限候选域的极大解自由集合上取所有子集并计数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_18": {
+   "id": "A4248.claim_18",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.10（1）",
+   "original": "\\begin{thm}\\label{thm:eqn_countnoX}\nThere is a function $f:\\mathbb{N}\\to\\mathbb{R}$ with $f(n)=o(n)$ such that\nif $F$ is a finite field and $(F,A,b)$ is a $k \\times r$ linear system with\n$A$ abundant, then the number of solution-free subsets of $F$ is at most\n$2^{\\rm{ex}(F,A,b)+f(|F|)}$.\n\nLikewise, for each fixed integer matrix $A$, there is a function\n$g:\\mathbb{N}\\to\\mathbb{R}$ with $g(n)=o(n)$ such that if $([N],A,b)$ is a\n$k \\times r$ linear system with $A$ abundant, then the number of\nsolution-free subsets of $[N]$ is at most $2^{\\rm{ex}([N],A,b)+g(N)}$.\n\\end{thm}",
+   "plain": "有限域分支中同一 f 在有限域、系统维数及右端项之前量化，照印保留 f(n)=o(n)；满秩和去任意两列后满秩均写出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需核验跨有限域及维数的统一误差；作者后续定理使用固定维数及超饱和条件。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_19": {
+   "id": "A4248.claim_19",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.10（2）",
+   "original": "\\begin{thm}\\label{thm:eqn_countnoX}\nThere is a function $f:\\mathbb{N}\\to\\mathbb{R}$ with $f(n)=o(n)$ such that\nif $F$ is a finite field and $(F,A,b)$ is a $k \\times r$ linear system with\n$A$ abundant, then the number of solution-free subsets of $F$ is at most\n$2^{\\rm{ex}(F,A,b)+f(|F|)}$.\n\nLikewise, for each fixed integer matrix $A$, there is a function\n$g:\\mathbb{N}\\to\\mathbb{R}$ with $g(n)=o(n)$ such that if $([N],A,b)$ is a\n$k \\times r$ linear system with $A$ abundant, then the number of\nsolution-free subsets of $[N]$ is at most $2^{\\rm{ex}([N],A,b)+g(N)}$.\n\\end{thm}",
+   "plain": "整数区间分支的 g 依赖固定整数矩阵。解要求坐标为 [N] 的整数。矩阵行秩按整数矩阵的特征零域约定处理，并保留右端项的统一性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需按固定整数矩阵控制区间边界、重复坐标及右端向量上的移除估计。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_20": {
+   "id": "A4248.claim_20",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.5 求和自由集合数的渐近示例",
+   "original": "For example, take $A = (1, 1, -1)$ and $b = (0)$.\nTheorem~\\ref{thm:eqn_countnoX} says that the number of sum-free subsets of\n$[N]$ is $2^{N/2+o(N)}$, giving a new proof of the weak form of the\nCameron-Erd\\H{o}s conjecture, proved independently by Alon~\\cite{A3}, by\nCalkin~\\cite{C} and by Erd\\H{o}s and Granville\n(unpublished). Interestingly, whilst our container method for 2-graphs is\nclosely related to arguments of Sapozhenko in~\\cite{Sap3}, our derivation\nof the weak Cameron-Erd\\H{o}s conjecture is via 3-uniform hypergraphs and",
+   "plain": "矩阵 (1,1,−1)，右端项 0，直接禁止整数区间中任何 x+y=z，计数的指数为 N/2+o(N)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需由在线容器给出计数上界，并核验区间内最大求和自由集合同时覆盖重复坐标。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_21": {
+   "id": "A4248.claim_21",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.5 Sidon 集的初等大小上界",
+   "original": "$\\{w,x\\}\\ne\\{y,z\\}$.\nIt is easy to see that a Sidon set has size at most $\\lceil\\sqrt{2n}\\rceil$,\nsince each of the $|S|(|S|-1)/2$ values $x-y$, where $x,y \\in S$ and $y<x$,\nare distinct and lie in $\\{1,\\ldots,n-1\\}$. Erd\\H{o}s and Tur\\'an~\\cite{ET}",
+   "plain": "对 [n] 中任意 Sidon 集，允许求和项重复，正差唯一且落于 [1,n−1]，按印版保留向上取整上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_22": {
+   "id": "A4248.claim_22",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.5 Sidon 集数的初等上下界（1）",
+   "original": "It is natural to ask, as Cameron and Erd\\H{o}s did~\\cite{CE}, how many\nSidon sets there are, and the answer clearly lies between\n$2^{(1+o(1))\\sqrt{n}}$ and $2^{O(\\sqrt n\\log n)}$. Neither of these bounds,\nit turns out, is tight.",
+   "plain": "保留粗略下界 2^((1+o(1))√n) 的下界方向。由素域二次扩张构造大小 p 的区间 Sidon 集，再用趋近 √n 的素数与全体子集计数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_23": {
+   "id": "A4248.claim_23",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.5 Sidon 集数的初等上下界（2）",
+   "original": "It is natural to ask, as Cameron and Erd\\H{o}s did~\\cite{CE}, how many\nSidon sets there are, and the answer clearly lies between\n$2^{(1+o(1))\\sqrt{n}}$ and $2^{O(\\sqrt n\\log n)}$. Neither of these bounds,\nit turns out, is tight.",
+   "plain": "把 2^O(√n log n) 写为存在固定正常数与阈值的指数上界，按原 Sidon 定义统计所有子集。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_24": {
+   "id": "A4248.claim_24",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.11",
+   "original": "\\begin{thm}\\label{thm:sidon}\nThere are between $2^{(1.16+o(1))\\sqrt{n}}$ and $2^{(55+o(1))\\sqrt{n}}$\nSidon subsets of~$[n]$.\n\\end{thm}",
+   "plain": "保留 Sidon 集总数的两个指数常数 1.16 和 55，各自的误差随 n 趋零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚未形式化 1.16 的构造下界及 55 的多轮计数上界，前文初等上下界已经分列。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_25": {
+   "id": "A4248.claim_25",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§2.6 随机图中照印的精确边数示例",
+   "original": "For example, consider a random $\\ell$-graph $G^{(\\ell)}(N,p)$, as defined\nin~\\S\\ref{subsec:ihfree}.\nEvidently there are $H$-free subgraphs of $G^{(\\ell)}(N,p)$ with $p\\,{\\rm\n  ex}(N,H)$ edges, but are there significantly larger $H$-free subgraphs?",
+   "plain": "保留引言所写恰为 p·ex(N,H) 条边的读法。取 p=1−1/(2ex)，即使 p≥1/2 且 N 任意大，精确目标仍为半整数。固定极值图的随机限制具有这一期望，另列为解释。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "refute_claim_25",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_26": {
+   "id": "A4248.claim_26",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.12",
+   "original": "\\begin{thm}\\label{thm:ffree_sparse}\nLet $H$ be an $\\ell$-graph and let $0<\\gamma<1$.\nFor some $c>0$, for $N$ sufficiently large and for $p \\ge cN^{-1/m(H)}$,\nthe following event holds with probability greater than \n$1-\\exp\\{-\\gamma^3 p {N \\choose \\ell} / 512 \\}$:\n$$\n\\mbox{every $H$-free subgraph of $G^{(\\ell)}(N,p)$ has at most \n$(\\pi(H) + \\gamma) p{N \\choose \\ell}$ edges.}\n$$\n\\end{thm}",
+   "plain": "固定 H、γ 与概率阈值的正常数及 N 阈值，逐项保留 Turán 密度、严格大于的概率下界和指数中的 γ³/512。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需把适用于稀疏 Bernoulli 样本的 Lemma 10.3 和 H-free 容器界联结。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_27": {
+   "id": "A4248.claim_27",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 2.13",
+   "original": "\\begin{thm}[Conlon and Gowers~\\cite{CG},\n  Schacht~\\cite{Sch}]\\label{thm:szem_sparse}\nLet $\\ell\\ge3$ and $\\epsilon>0$. There exists a constant $c>0$ such that\nfor $p\\ge cN^{-1/(\\ell-1)}$, if $X \\subset [N]$ is a random\nsubset chosen with probability $p$, then with probability tending to $1$ as\n$N \\to \\infty$, any subset of $X$ of size $\\epsilon|X|$ contains an arithmetic\nprogression of length $\\ell$.\n\\end{thm}",
+   "plain": "保留固定长度 ℓ≥3、阈值 cN^(−1/(ℓ−1))、原文等比例子集条件和概率趋于一，等差数列的公差为正。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需形式化引用的稀疏 Szemerédi 定理，并核验所有参数取值下的统一概率量词。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_28": {
+   "id": "A4248.claim_28",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.1 余度函数是 1/τ 的正系数多项式",
+   "original": "$\\delta(G,\\tau)$ increases to infinity as $\\tau$ decreases to zero. One of\nthe conditions of the main theorem, Theorem~\\ref{thm:cover}, and of most of\nthe other theorems, is an upper bound on $\\delta(G,\\tau)$, which clearly is\nequivalent to a lower bound on~$\\tau$. \n\nIt is helpful to have some feel for what values $\\tau$ might take, and here\nare some observations intended to indicate what happens. A typical\napplication will involve making $\\delta(G,\\tau)$ less than some\nconstant, never larger than $1/r!$, so let us see what this implies",
+   "plain": "正边数且 r≥2 时，以 1/τ 为变量展开严格正系数，各项指数 1 至 r−1；另核验随着 τ 减小严格上升且趋于无穷。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_28",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_29": {
+   "id": "A4248.claim_29",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.1 普通图的二阶余度上界",
+   "original": "First of all, consider the simplest case, that of an ordinary graph, when\n$r=2$.  Then $d^{(2)}(v)=0$ or~$1$, so\n$\\delta_2\\tau nd\\le n$, that is, $\\delta_2\\le 1/\\tau d$. Hence\n$\\delta(G,\\tau)=\\delta_2\\le 1/\\tau d$. Thus $\\delta(G,\\tau)$ is small\nprovided $\\tau$ is larger than $1/d$.",
+   "plain": "普通图无重复边；二阶局部最大度为 0 或 1，δ(G,τ)=δ₂≤1/(τd)，保留 d>0 的定义域。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_30": {
+   "id": "A4248.claim_30",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.1 无孤立点时的余度下界（1）",
+   "original": "For general~$r$, observe that, unless $G$ has isolated vertices,\n$d^{(j)}(v)\\ge1$ holds for all~$v$, and so $\\delta_j\\ge \\tau^{1-j}/d$. The\nlargest of these bounds is $\\delta_r\\ge \\tau^{1-r}/d$ ($\\tau$ is invariably\nless than one) and so, for fixed~$r$ and large~$d$, it will always be that\nfor $\\delta(G,\\tau)$ to be small we must choose $\\tau$ at least as large\nas~$d^{-1/(r-1)}$.",
+   "plain": "无孤立点、正 τ，逐阶验证 δ_j≥τ^(1−j)/d，同时保留原文 j 的上下界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_30",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_31": {
+   "id": "A4248.claim_31",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.1 无孤立点时的余度下界（2）",
+   "original": "For general~$r$, observe that, unless $G$ has isolated vertices,\n$d^{(j)}(v)\\ge1$ holds for all~$v$, and so $\\delta_j\\ge \\tau^{1-j}/d$. The\nlargest of these bounds is $\\delta_r\\ge \\tau^{1-r}/d$ ($\\tau$ is invariably\nless than one) and so, for fixed~$r$ and large~$d$, it will always be that\nfor $\\delta(G,\\tau)$ to be small we must choose $\\tau$ at least as large\nas~$d^{-1/(r-1)}$.",
+   "plain": "对无孤立点超图，把正文‘余度足够小’用其上文更弱的 δ≤1 明示，核验 τ≥d^(−1/(r−1))。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_31",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_32": {
+   "id": "A4248.claim_32",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.1 线性超图的余度上界与最大项（1）",
+   "original": "In a simple hypergraph, $d(\\sigma)\\le 1$ holds whenever $|\\sigma|\\ge2$, and\nso $\\delta_j\\le \\tau^{1-j}/d$. In this case the largest of the $\\delta_j$'s\nis $\\delta_r$, and we can make $\\delta(G,\\tau)$ small by choosing $\\tau$\njust a little larger than $d^{-1/(r-1)}$. In fact, for any hypergraph whose",
+   "plain": "按原文简单即线性，所有至少两点的集合最多落于一条边；保留逐阶余度上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_32",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_33": {
+   "id": "A4248.claim_33",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.1 线性超图的余度上界与最大项（2）",
+   "original": "In a simple hypergraph, $d(\\sigma)\\le 1$ holds whenever $|\\sigma|\\ge2$, and\nso $\\delta_j\\le \\tau^{1-j}/d$. In this case the largest of the $\\delta_j$'s\nis $\\delta_r$, and we can make $\\delta(G,\\tau)$ small by choosing $\\tau$\njust a little larger than $d^{-1/(r-1)}$. In fact, for any hypergraph whose",
+   "plain": "线性超图且 0<τ≤1 时逐阶比较余度；对孤立点的局部最大度保留为零，δ_r 为最大项。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_34": {
+   "id": "A4248.claim_34",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.2 完全二部图的容器大小示例",
+   "original": "\\subsection{Degree measure}\\label{subsec:mu}\n\nWe mentioned in the introduction that the containers must not be too\nlarge. For some applications it suffices that $|C|\\le (1-c)|G|$ for some\nconstant~$c$. This is achievable for regular hypergraphs but it clearly is\nunattainable in general; for example, if $G=K_{d,n-d}$ (which, for\nlarge~$n$, has average degree close to~$2d$) then some container must have\nsize at least $n-d$. Other applications require that the number of edges\ninside a container, that is, $e(G[C])$, is small. This is always",
+   "plain": "以两部分 d 与 n−d 具体建模完全二部图。保留容器集团中存在至少 n−d 顶点的容器，和固定 d 时平均度趋于 2d。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_34",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_35": {
+   "id": "A4248.claim_35",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.2 度测度归一化及正则图的均匀性",
+   "original": "\\begin{defn}\\label{def:mu}\nLet $G$ be an $r$-graph of order~$n$ and average degree~$d$. Let $S\\subset\nV(G)$. The {\\em degree measure} $\\mu(S)$ of $S$ is defined by\n$$\n\\mu(S)\\,=\\,\\frac{1}{nd}\\,\\sum_{u\\in S}d(u)\\,.\n$$\n\\end{defn}\n\nThus $\\mu$ is a probability measure on $V(G)$. Note that if $G$ is regular\nthen $\\mu(S)=|S|/n$, which is the {\\em uniform} measure of~$S$. Thus a",
+   "plain": "在 nd>0 的定义域里总度测度为一。正则时对每个 S 给出 μ(S)=|S|/n。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_35",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_36": {
+   "id": "A4248.claim_36",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.2 式 (1) 诱导边数上界",
+   "original": "The dependence of $e(G[S])$ on $\\mu(S)$ is much more straightforward,\nby reason of the following inequality, in which $G$ is an $r$-graph\nof order $n$ and average degree~$d$:\n\\begin{equation}\ne(G[S])\\le (1/r)\\sum_{v\\in  S}d(v)=(1/r)\\mu(S)nd = \\mu(S)e(G)\\,.\n\\label{eqn:mutoe}\n\\end{equation}\nHence a bound on $\\mu(S)$ at once gives a bound on $e(G[S])$.",
+   "plain": "式 (1) 的每个不等号与等号顺序建模，保留边重数、均匀度 r 和平均度的归一化。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_36",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_37": {
+   "id": "A4248.claim_37",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.2 独立集度测度与正则图大小界（1）",
+   "original": "too large. In a regular $r$-graph it is easily shown that $|I|\\le (1-1/r)n$\nfor every independent set~$I$. However, for general $r$-graphs the ratio\n$|I|/n$ can be arbitrarily close to one. An important feature of degree\nmeasure is that the bound $\\mu(I)\\le 1-1/r$ holds for all independent sets\nin all $r$-graphs (see inequality~(\\ref{eqn:mubig}) and the\nremark following it). So we might hope that every $r$-graph has containers\nwith $\\mu(C)$ bounded away from one, and this is exactly how things turn",
+   "plain": "任意正边数 r-图里，独立集无法含有任何完整边，从总度测度得到 μ(I)≤1−1/r。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_37",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_38": {
+   "id": "A4248.claim_38",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.2 独立集度测度与正则图大小界（2）",
+   "original": "too large. In a regular $r$-graph it is easily shown that $|I|\\le (1-1/r)n$\nfor every independent set~$I$. However, for general $r$-graphs the ratio\n$|I|/n$ can be arbitrarily close to one. An important feature of degree\nmeasure is that the bound $\\mu(I)\\le 1-1/r$ holds for all independent sets\nin all $r$-graphs (see inequality~(\\ref{eqn:mubig}) and the\nremark following it). So we might hope that every $r$-graph has containers\nwith $\\mu(C)$ bounded away from one, and this is exactly how things turn",
+   "plain": "保留该段先行给出的正则 r-图独立集大小界 |I|≤(1−1/r)n，与随后适用于非正则图的度测度界分项对应。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_38",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_39": {
+   "id": "A4248.claim_39",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.4",
+   "original": "\\begin{thm}\\label{thm:cover}\n  Let $G$ be an $r$-graph with vertex\n  set~$[n]$. Let\n  $\\tau,\\zeta>0$ satisfy $\\delta(G,\\tau)\\le\\zeta$. Then there\n  is a function $C:\\mathcal{P}([n])^r\\to\\mathcal{P}([n])$, such that, for every\n  independent set $I\\subset[n]$ there exists\n  $T=(T_{r-1},\\ldots,T_0)\\in\\mathcal{P}(I)^r$ with\n \\begin{itemize}\n \\item[(a)] $I \\subset C(T)$,\n \\item[(b)] $\\mu(T_0), \\ldots, \\mu(T_{r-1}) \\le 2\\tau/\\zeta$, \n \\item[(c)] $|T_0|,\\ldots,|T_{r-1}|\\le 2\\tau n/\\zeta^2$,  and\n \\item[(d)] $\\mu(C(T)) \\le 1 - 1/r! + 4\\zeta+2r\\tau/\\zeta$.\n \\end{itemize}\n Moreover if $G$ is simple then\n $C(T)\\cap[w]=C(T\\cap[w])\\cap[w]$ for all $T\\in\\mathcal{P}([n])^r$ and\n $w\\in[n]$.\n\n In fact, the above is true for all sets $I\\subset[n]$\n for which either $G[I]$ is $\\lfloor\\tau^{r-1} \\zeta e(G)/n\\rfloor$-degenerate\n or $e(G[I])\\le 2r \\tau^re(G)/ \\zeta$.\n\\end{thm}",
+   "plain": "保留原主定理全部包含关系、每个指纹的两个上界、带阶乘的容器度测度、两类稀疏输入与简单图在线截断条件。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_39",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_40": {
+   "id": "A4248.claim_40",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Corollary 3.6",
+   "original": "\\begin{cor}\\label{cor:sparse_container}\n  Let $G$ be an $r$-graph on vertex set $[n]$. Let\n  $0<\\epsilon, \\tau<1/2$. Suppose that $\\tau$ satisfies $\\delta(G,\\tau) \\le\n  \\epsilon/12r!$. Then there exists a constant\n  $c=c(r)$, and a function $C:\\mathcal{P}([n])^s\\to \\mathcal{P}[n]$ where\n  $s\\le c\\log(1/\\epsilon)$, with the following properties.\n  Let $\\mathcal{T}=\\{(T_1,\\ldots,T_s)\\in \\mathcal{P}([n])^s: |T_i|\\le\n  c\\tau n, 1\\le i\\le s\\}$, and let $\\C =\\{C(T):T\\in\\mathcal{T}\\}$. Then\n\\begin{itemize}\n \\item[(a)] for every independent set $I$ there exists\n  $T=(T_1,\\ldots,T_s)\\in\\mathcal{T}\\cap\\mathcal{P}(I)^s$ with $I \\subset C(T)\n  \\in \\C$,\n \\item[(b)] $e(G[C]) \\le \\epsilon e(G)$ for all $C \\in \\C$,\n \\item[(c)] $\\log|\\C| \\le c \\log(1/\\epsilon) n \\tau \\log(1/\\tau)$.\n\\end{itemize}\n\nMoreover, (a) holds for all sets $I\\subset[n]$ for which either $G[I]$ is \n$\\lfloor\\epsilon\\tau^{r-1} e(G)/12r!n\\rfloor$-degenerate or\n$e(G[I])\\le 24 \\epsilon r!r\\tau^r e(G)$.\n\\end{cor}",
+   "plain": "保留常数 c 只依赖 r、指纹族与像族、容器边数和对数规模界。照印包含两类稀疏输入，反例使用 K₄₀₁ 和 ε=τ=1/4。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "refute_claim_40",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_41": {
+   "id": "A4248.claim_41",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.5 式 (2) 诱导边数下界",
+   "original": "Given $S\\subset V(G)$, write $\\overline S$ for $V(G)-S$ and $e(\\overline\nS,S)$ for the number of edges meeting both $\\overline S$ and~$S$. The sum\n$\\sum_{v\\in S}d(v)$ counts edges inside $G[S]$ $r$ times each, together with\nedges meeting both $\\overline S$ and~$S$ at most $r-1$ times each. Hence\n$$\n\\sum_{v\\in S}d(v)-re(G[S])\\,\\le\\,(r-1) e(\\overline S, S)\\,\\le\\,\n(r-1)\\sum_{v\\notin S}d(v)=(r-1)\\mu(\\overline S)nd\n$$\nor, in other words, $\\mu(S)-re(G[S])/nd\\le (r-1)\\mu(\\overline S)$. Now\n$\\mu(\\overline S)=1-\\mu(S)$ and so we have\n\\begin{equation}\\label{eqn:mubig}\ne(G[S])\\,\\ge\\,(\\mu(S)-1+{1\\over r})\\,nd\\,.\n\\end{equation}",
+   "plain": "式 (2) 使用每条非完整边至多贡献 r−1 次入射；保持 (μ(S)−1+1/r)·nd 的精确下界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_41",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_42": {
+   "id": "A4248.claim_42",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.5 稀疏容器的度测度与正则图大小界",
+   "original": "In particular, as mentioned in~\\S\\ref{subsec:mu}, if $I$ is independent\nthen $\\mu(I)\\le 1-1/r$. Moreover if $e(G[C])\\le \\eps e(G)=\\eps nd/r$, as in\nCorollary~\\ref{cor:sparse_container}, then $\\mu(C)\\le 1-1/r+\\eps/r$. Now\nif $G$ is regular, then degree and uniform measures coincide; therefore in\nthis case Corollary~\\ref{cor:sparse_container} supplies containers with\n$|C|\\le (1-1/r+\\eps/r)n$.",
+   "plain": "假设边数至多 ε·e(G)，保留 μ(C)≤1−1/r+ε/r 及在正则条件下的对应基数界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_43": {
+   "id": "A4248.claim_43",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.7",
+   "original": "\\begin{thm}\\label{thm:uniform}\n  Let $G$ be a simple $r$-graph on vertex set $[n]$, for\n  which the degree sequence is decreasing. Let $0<\\zeta\\le 1/12r!$.\n  Suppose that $\\delta(G,\\tau)\\le \\zeta$, that $\\tau\\le\\zeta^2/r$, and\n  that $k\\in[n]$ satisfies $\\mu([k])\\le \\zeta/2r!$. Let $t\\in\\mathbb{N}$.\n\n  Then there exists a collection $\\C\\subset\\mathcal{P}[n]$ and a map\n  $g:\\C^t\\to[k,n]$, with the following properties:\n \\begin{itemize}\n \\item[(a)] for all independent sets $I$ there is some $C\\in\\C$ with\n   $I\\subset C$,\n \\item[(b)] for all $v\\in[n]$\n$$\n\\log\\left|\\{\\,(C_1\\cap[v],\\ldots,C_t\\cap[v])\\,:\\,g(C_1,\\ldots,C_t)=v\\,\n\\}\\right|\\,\\le\\, r\\zeta^{-2} vt\\tau\\log(1/\\tau),\n$$\n \\item[(c)] and for all $(C_1,\\ldots,C_t)\\in{\\C}^t$\n$$\n\\frac{1}{t}\\sum_{i=1}^t|C_i\\cap[v]|\\,\\le\\,(1-\\frac{1}{r!}+8\\zeta)v\\,,\n$$\nwhere $v=g(C_1,\\ldots,C_t)$.\n \\end{itemize}\n\n Moreover, (a) holds for all sets $I\\subset[n]$ for which either $G[I]$ is\n $\\lfloor\\tau^{r-1}\\zeta e(G)/n\\rfloor$-degenerate\n or $e(G[I])\\le 2 r\\tau^re(G)/ \\zeta$.\n\\end{thm}",
+   "plain": "在正度、简单图、降序度、τ 和 ζ 的限制下，保留 [k,n] 前缀选择映射、各前缀限制族的指数计数与平均大小，并带原两类扩展输入。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需从带正 λ 的前缀引理得到统一选择函数，以及用在线性完成各限制族的计数。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_44": {
+   "id": "A4248.claim_44",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§3.6 度测度的 1−1/r 障碍",
+   "original": "It is easy to produce examples of $G$ and $I$ with $\\mu(I)= 1-1/r$, and so\nthe best bound on $\\mu(C)$ that one could hope for in general is $\\mu(C)\\le\n1-1/r$. The bound in Theorem~\\ref{thm:cover} is, essentially, $\\mu(C)\\le",
+   "plain": "采用一条大小 r 的完整超边，选其中 r−1 个点作为独立集，度测度等于 1−1/r；任何覆盖容器都有同一必要下界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_44",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_45": {
+   "id": "A4248.claim_45",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.8",
+   "original": "\\begin{thm}\\label{thm:optimality}\nLet $G$ be an $r$-graph of average degree~$d$ and vertex set~$[n]$. Let\n$\\C\\subset {\\mathcal P}[n]$ be such that, for every independent set $I$ of\n$G$ there is some $C\\in\\C$ with $I\\subset C$. Suppose that $|C|\\le (1-c)n$\nfor all $C\\in\\C$. Then there is a positive constant\n$\\gamma=\\gamma(r,c)$ such that the following hold.\n\\begin{itemize}\n\\item[(i)] $|\\C|\\ge e^{\\gamma nt}$, where $t=d^{-1/(r-1)}$;\n\\item[(ii)] if $\\C$ is internally generated (see above) and $\\C=\\{C(T):\n  T\\in\\mathcal{T}\\}$, then $|T|\\ge \\gamma tn$ for some $T\\in\\mathcal{T}$,\n  and $|\\mathcal{T}|\\ge e^{\\gamma nt\\log (1/t)}$, where $t=d^{-1/(r-1)}$;\n\\item[(iii)] if $G$ is vertex and edge transitive, and $\\delta(G,\\tau)\\ge1$,\n  then (i) and (ii) hold with $t=\\tau$.\n\\end{itemize}\n\\end{thm}",
+   "plain": "γ 只依赖 r,c。保留一般覆盖与内部生成的各项下界，以及顶点和边传递且 δ≥1 时改用 τ 的条件。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需随机集合的偏差估计、内部生成指纹的低概率范围和传递超图的各阶余度换算。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_46": {
+   "id": "A4248.claim_46",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§4.1 二均匀例的实际容器构造（1）",
+   "original": "rule is specified in terms of the current state of this auxiliary\nstructure. The structure will be updated only when a vertex is in $T_1$ and\npasses the rule, so both modes of the algorithm have the information to\nupdate the structure properly.\n\nTo be more specific, here is the membership rule we use for $r=2$: the\nrequirement is of course to produce small sets~$T_1$ and not too large\nsets~$C_1$. Let $G$ be a $2$-graph with vertex set~$[n]$ and average\ndegree~$d$. Let~$\\zeta>0$. The algorithm uses an auxiliary set $\\Gamma_1\n\\subset [n]$, which is initally empty. For $v=1,\\ldots,n$, consider\n\\[\nF(v) = \\{w \\in [v+1,n] : \\{v,w\\} \\in E(G) \\mbox{ and } w \\not\\in \\Gamma_1 \\}.\n\\]\nWe take the following as the membership rule: that $|F(v)|\\ge \\zeta d(v)$.  In\naddition to checking the rule, if $v\\in T_1$ then the algorithm adds $F(v)$\nto~$\\Gamma_1$. Both modes of the algorithm know whether $v\\in T_1$: prune\nmode because it is constructing~$T_1$, and build mode because it is\ngiven~$T_1$. Hence both modes construct the same $\\Gamma_1$ and both are\nusing the same rule. \n\nNote that, as the algorithm proceeds, $\\Gamma_1$ is just the set of\nvertices which have an earlier neighbour in~$T_1$, because $F(v)$ is\nprecisely those vertices $w$ for which $v$ is an earlier neighbour but no\nother vertex yet in $T_1$~is.\n\nWe now use, for the first time, the fact that $I$ is independent. Because\nthe vertices in $\\Gamma_1$ are neighbours of those in~$T_1\\subset I$, we\nknow $I\\cap \\Gamma_1=\\emptyset$. We also know that $I\\subset C_1\\cup T_1$,\nthe set output by build mode. So our final container is $C(T_1)=(C_1\\cup\nT_1)-\\Gamma_1$. The notation $C(T_1)$ means that $C(T_1)$ can be\nconstructed just from~$T_1$.\n\nThe function $C:\\mathcal{P}[n] \\to \\mathcal{P}[n]$ satisfies the main points of\nTheorem~\\ref{thm:cover} for $r=2$. Recall from~\\S\\ref{subsec:codeg} that\n$\\delta(G,\\tau)\\le 1/\\tau d$ for a 2-graph, so take $\\tau=1/\\zeta d$. The\nset $T_0$ is not needed so take $T_0=\\emptyset$. We know $I\\subset C(T_1)$,\nwhich is assertion~(a) of the theorem. Now we check the measures of $T_1$\nand of $C(T_1)$.\n\nWhenever a vertex $v$ is added to~$T_1$, the rule is satisfied, so\n$\\Gamma_1$ increases by at least $\\zeta d(v)$. But $|\\Gamma_1|\\le n$, so $\n\\zeta \\mu(T_1) = (1/nd) \\sum_{v \\in T_1} \\zeta d(v) \\le (1/n\nd)|\\Gamma_1|\\le 1/d $. Therefore $\\mu(T_1)\\le 1/\\zeta d$, which gives\nTheorem~\\ref{thm:cover}(b) comfortably.\n\nWrite $C^*=C_1-\\Gamma_1$. Every $w$, with $vw\\in E(C^*)$ for some $v<w$, lies in\n$F(v)$ by definition of $C_1$. (Note here that $\\Gamma_1$ grows during the\nprocedure so, at the time $F(v)$ was defined, $\\Gamma_1$ might have been\nsmaller than it is at the end, or in other words there might have been\n$u\\in F(v)$ when the rule was tested, such that $u$ ends up in\n$\\Gamma_1$ and not in~$C^*$. But this only helps.) Since $v\\in C_1$, $v$\nfailed the rule, so $|F(v)|< \\zeta d(v)$. Therefore $ e(G[C^*]) \\le\n\\sum_{v\\in C^*} \\zeta d(v) \\le \\zeta nd $.  On the other hand,\n$e(G[C^*])\\ge (\\mu(C^*)-1/2)nd$ by inequality~(\\ref{eqn:mubig}). Thus\n$\\mu(C^*) \\le 1/2 + \\zeta$. Finally, $C(T_1) = (C_1\\cup\nT_1)-\\Gamma_1\\subset C^*\\cup T_1$ and so $ \\mu(C) \\le \\mu(C^*)+\\mu(T_1)\\le\n1/2 + \\zeta + 1/\\zeta d $, giving Theorem~\\ref{thm:cover}(d).",
+   "plain": "实现 §4.1 二均匀示例的实际按序剪枝和重放，判据为 |F(v)|≥ζd(v)，最后扣除 Γ₁；独立集被原示例容器覆盖。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_46",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_47": {
+   "id": "A4248.claim_47",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§4.1 二均匀例的实际容器构造（2）",
+   "original": "rule is specified in terms of the current state of this auxiliary\nstructure. The structure will be updated only when a vertex is in $T_1$ and\npasses the rule, so both modes of the algorithm have the information to\nupdate the structure properly.\n\nTo be more specific, here is the membership rule we use for $r=2$: the\nrequirement is of course to produce small sets~$T_1$ and not too large\nsets~$C_1$. Let $G$ be a $2$-graph with vertex set~$[n]$ and average\ndegree~$d$. Let~$\\zeta>0$. The algorithm uses an auxiliary set $\\Gamma_1\n\\subset [n]$, which is initally empty. For $v=1,\\ldots,n$, consider\n\\[\nF(v) = \\{w \\in [v+1,n] : \\{v,w\\} \\in E(G) \\mbox{ and } w \\not\\in \\Gamma_1 \\}.\n\\]\nWe take the following as the membership rule: that $|F(v)|\\ge \\zeta d(v)$.  In\naddition to checking the rule, if $v\\in T_1$ then the algorithm adds $F(v)$\nto~$\\Gamma_1$. Both modes of the algorithm know whether $v\\in T_1$: prune\nmode because it is constructing~$T_1$, and build mode because it is\ngiven~$T_1$. Hence both modes construct the same $\\Gamma_1$ and both are\nusing the same rule. \n\nNote that, as the algorithm proceeds, $\\Gamma_1$ is just the set of\nvertices which have an earlier neighbour in~$T_1$, because $F(v)$ is\nprecisely those vertices $w$ for which $v$ is an earlier neighbour but no\nother vertex yet in $T_1$~is.\n\nWe now use, for the first time, the fact that $I$ is independent. Because\nthe vertices in $\\Gamma_1$ are neighbours of those in~$T_1\\subset I$, we\nknow $I\\cap \\Gamma_1=\\emptyset$. We also know that $I\\subset C_1\\cup T_1$,\nthe set output by build mode. So our final container is $C(T_1)=(C_1\\cup\nT_1)-\\Gamma_1$. The notation $C(T_1)$ means that $C(T_1)$ can be\nconstructed just from~$T_1$.\n\nThe function $C:\\mathcal{P}[n] \\to \\mathcal{P}[n]$ satisfies the main points of\nTheorem~\\ref{thm:cover} for $r=2$. Recall from~\\S\\ref{subsec:codeg} that\n$\\delta(G,\\tau)\\le 1/\\tau d$ for a 2-graph, so take $\\tau=1/\\zeta d$. The\nset $T_0$ is not needed so take $T_0=\\emptyset$. We know $I\\subset C(T_1)$,\nwhich is assertion~(a) of the theorem. Now we check the measures of $T_1$\nand of $C(T_1)$.\n\nWhenever a vertex $v$ is added to~$T_1$, the rule is satisfied, so\n$\\Gamma_1$ increases by at least $\\zeta d(v)$. But $|\\Gamma_1|\\le n$, so $\n\\zeta \\mu(T_1) = (1/nd) \\sum_{v \\in T_1} \\zeta d(v) \\le (1/n\nd)|\\Gamma_1|\\le 1/d $. Therefore $\\mu(T_1)\\le 1/\\zeta d$, which gives\nTheorem~\\ref{thm:cover}(b) comfortably.\n\nWrite $C^*=C_1-\\Gamma_1$. Every $w$, with $vw\\in E(C^*)$ for some $v<w$, lies in\n$F(v)$ by definition of $C_1$. (Note here that $\\Gamma_1$ grows during the\nprocedure so, at the time $F(v)$ was defined, $\\Gamma_1$ might have been\nsmaller than it is at the end, or in other words there might have been\n$u\\in F(v)$ when the rule was tested, such that $u$ ends up in\n$\\Gamma_1$ and not in~$C^*$. But this only helps.) Since $v\\in C_1$, $v$\nfailed the rule, so $|F(v)|< \\zeta d(v)$. Therefore $ e(G[C^*]) \\le\n\\sum_{v\\in C^*} \\zeta d(v) \\le \\zeta nd $.  On the other hand,\n$e(G[C^*])\\ge (\\mu(C^*)-1/2)nd$ by inequality~(\\ref{eqn:mubig}). Thus\n$\\mu(C^*) \\le 1/2 + \\zeta$. Finally, $C(T_1) = (C_1\\cup\nT_1)-\\Gamma_1\\subset C^*\\cup T_1$ and so $ \\mu(C) \\le \\mu(C^*)+\\mu(T_1)\\le\n1/2 + \\zeta + 1/\\zeta d $, giving Theorem~\\ref{thm:cover}(d).",
+   "plain": "二均匀示例使用其独立于一般算法的单次剪枝，从 Γ₁ 的候选增量验证 μ(T₁)≤1/(ζd)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_47",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_48": {
+   "id": "A4248.claim_48",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§4.1 二均匀例的实际容器构造（3）",
+   "original": "rule is specified in terms of the current state of this auxiliary\nstructure. The structure will be updated only when a vertex is in $T_1$ and\npasses the rule, so both modes of the algorithm have the information to\nupdate the structure properly.\n\nTo be more specific, here is the membership rule we use for $r=2$: the\nrequirement is of course to produce small sets~$T_1$ and not too large\nsets~$C_1$. Let $G$ be a $2$-graph with vertex set~$[n]$ and average\ndegree~$d$. Let~$\\zeta>0$. The algorithm uses an auxiliary set $\\Gamma_1\n\\subset [n]$, which is initally empty. For $v=1,\\ldots,n$, consider\n\\[\nF(v) = \\{w \\in [v+1,n] : \\{v,w\\} \\in E(G) \\mbox{ and } w \\not\\in \\Gamma_1 \\}.\n\\]\nWe take the following as the membership rule: that $|F(v)|\\ge \\zeta d(v)$.  In\naddition to checking the rule, if $v\\in T_1$ then the algorithm adds $F(v)$\nto~$\\Gamma_1$. Both modes of the algorithm know whether $v\\in T_1$: prune\nmode because it is constructing~$T_1$, and build mode because it is\ngiven~$T_1$. Hence both modes construct the same $\\Gamma_1$ and both are\nusing the same rule. \n\nNote that, as the algorithm proceeds, $\\Gamma_1$ is just the set of\nvertices which have an earlier neighbour in~$T_1$, because $F(v)$ is\nprecisely those vertices $w$ for which $v$ is an earlier neighbour but no\nother vertex yet in $T_1$~is.\n\nWe now use, for the first time, the fact that $I$ is independent. Because\nthe vertices in $\\Gamma_1$ are neighbours of those in~$T_1\\subset I$, we\nknow $I\\cap \\Gamma_1=\\emptyset$. We also know that $I\\subset C_1\\cup T_1$,\nthe set output by build mode. So our final container is $C(T_1)=(C_1\\cup\nT_1)-\\Gamma_1$. The notation $C(T_1)$ means that $C(T_1)$ can be\nconstructed just from~$T_1$.\n\nThe function $C:\\mathcal{P}[n] \\to \\mathcal{P}[n]$ satisfies the main points of\nTheorem~\\ref{thm:cover} for $r=2$. Recall from~\\S\\ref{subsec:codeg} that\n$\\delta(G,\\tau)\\le 1/\\tau d$ for a 2-graph, so take $\\tau=1/\\zeta d$. The\nset $T_0$ is not needed so take $T_0=\\emptyset$. We know $I\\subset C(T_1)$,\nwhich is assertion~(a) of the theorem. Now we check the measures of $T_1$\nand of $C(T_1)$.\n\nWhenever a vertex $v$ is added to~$T_1$, the rule is satisfied, so\n$\\Gamma_1$ increases by at least $\\zeta d(v)$. But $|\\Gamma_1|\\le n$, so $\n\\zeta \\mu(T_1) = (1/nd) \\sum_{v \\in T_1} \\zeta d(v) \\le (1/n\nd)|\\Gamma_1|\\le 1/d $. Therefore $\\mu(T_1)\\le 1/\\zeta d$, which gives\nTheorem~\\ref{thm:cover}(b) comfortably.\n\nWrite $C^*=C_1-\\Gamma_1$. Every $w$, with $vw\\in E(C^*)$ for some $v<w$, lies in\n$F(v)$ by definition of $C_1$. (Note here that $\\Gamma_1$ grows during the\nprocedure so, at the time $F(v)$ was defined, $\\Gamma_1$ might have been\nsmaller than it is at the end, or in other words there might have been\n$u\\in F(v)$ when the rule was tested, such that $u$ ends up in\n$\\Gamma_1$ and not in~$C^*$. But this only helps.) Since $v\\in C_1$, $v$\nfailed the rule, so $|F(v)|< \\zeta d(v)$. Therefore $ e(G[C^*]) \\le\n\\sum_{v\\in C^*} \\zeta d(v) \\le \\zeta nd $.  On the other hand,\n$e(G[C^*])\\ge (\\mu(C^*)-1/2)nd$ by inequality~(\\ref{eqn:mubig}). Thus\n$\\mu(C^*) \\le 1/2 + \\zeta$. Finally, $C(T_1) = (C_1\\cup\nT_1)-\\Gamma_1\\subset C^*\\cup T_1$ and so $ \\mu(C) \\le \\mu(C^*)+\\mu(T_1)\\le\n1/2 + \\zeta + 1/\\zeta d $, giving Theorem~\\ref{thm:cover}(d).",
+   "plain": "保留真实二均匀算法的 C₁、Γ₁ 和 C(T₁)=(C₁∪T₁)−Γ₁，验证 μ(C(T₁))≤1/2+ζ+1/(ζd)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_48",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_49": {
+   "id": "A4248.claim_49",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§4.1 增加最低点度门槛后的容器",
+   "original": "We have not completely proved Theorem~\\ref{thm:cover} for $r=2$, since we\nhave not shown condition~(c): indeed, at present the bound on the degree\nmeasure of~$T_1$ does not imply a bound on~$|T_1|$, since this requires a\nlower bound on the degrees of the vertices of the graph. One way round this\nis to amend the membership rule so as to allow $v\\in T_1$ only if $d(v)\\ge\\zeta\nd$. It can be shown that this increases $\\mu(C(T_1))$ by only~$\\zeta$, and\nall vertices in $T_1$ now have degree at least~$\\zeta d$, so $|T_1|\\zeta d\n\\le \\sum_{v\\in T_1}d(v)=\\mu(T_1)nd$. Condition~(c) then follows from~(b).",
+   "plain": "门槛 d(v)≥ζd 同时约束剪枝与构建，低度顶点保留到最后扣除 Γ₁。将新增的容器测度以 ζ 控制，并由已核对的指纹度测度得到 |T₁|≤n/(ζ²d)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_49",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_50": {
+   "id": "A4248.claim_50",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§4.2 独立集与最终阻挡单点的互斥",
+   "original": "option for a container arises if $I$ is independent. We noted earlier that,\nin this case, if $\\{u_0\\}\\in E(P_1)$ then $u_0\\notin I$. In particular, if\n$I$ is independent and $\\{u_0\\}\\in\\Gamma_1$ then $u_0\\notin I$, because\n$u_0$ is a vertex whose degree in~$P_1$ has risen above some (non-negative)\nthreshold so $\\{u_0\\}\\in E(P_1)$. Abusing notation slightly, we write\n$I\\subset[n]-\\Gamma_1$.  Therefore each of $C_s\\cup T_s$, $1\\le s\\le r-1$,\nand $[n]-\\Gamma_1$ is a container for $I$; our aim is to ensure that at\nleast one of these is a good container, meaning that its size is not close",
+   "plain": "按一般算法剪枝得到 P₁ 与 Γ₁。对 I 内每个顶点 v，证明其单点既不在 E(P₁) 也不在 Γ₁。允许辅助图带重边。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_50",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_51": {
+   "id": "A4248.claim_51",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 4.3",
+   "original": "\\begin{lem}\\label{lem:container}\nIf $T=T(G,I,\\tau,\\zeta)$ then $I \\subset C(G,T,\\tau,\\zeta)$.\n\\end{lem}",
+   "plain": "按 Definition 4.1 的剪枝取 T，并按 Definition 4.2 重放，证明任意 I⊆C(T)，保留不需要独立的范围。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_51",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_52": {
+   "id": "A4248.claim_52",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 4.4",
+   "original": "\\begin{lem}\\label{lem:online}\n  Let $G$ be a simple $r$-graph on vertex set $[n]$ and let\n  $T\\in\\mathcal{P}([n])^r$. Then, for each $w\\in\n  [n]$, $C(G,T,\\tau,\\zeta)\\cap [w]=C(G,T\\cap[w],\\tau,\\zeta)\\cap[w]$ holds.\n\\end{lem}",
+   "plain": "简单 r-图，任意 r 元组 T 和任意前缀 w。用原算法定义证明截断前后容器的相同前缀，并允许剪枝中出现的辅助重边。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_53": {
+   "id": "A4248.claim_53",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 5.1",
+   "original": "\\begin{lem}\\label{lem:asj}\n  For $2\\le s\\le r$ and $2\\le j\\le s$, let $a_s^{(j)}$ be given by the\n  equations $a_r^{(j)}=\\delta_j$ and $a_s^{(j)}=2^sa_{s+1}^{(j)} +\n  a_{s+1}^{(j+1)}$ for $s<r$, where $\\delta_j$ was defined in\n  Definition~\\ref{defn:delta}. Then $a_s^{(2)} \\le\n  4^{2-s}\\delta(G,\\tau)$ holds for $s\\ge2$.\n\\end{lem}",
+   "plain": "保留印出的递推 a、原始余度函数和 4 的幂系数，对所给 s 逐项核验。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_53",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_54": {
+   "id": "A4248.claim_54",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 5.2",
+   "original": "\\begin{lem}\\label{lem:maxdeg}\n  Let $G$ be an $r$-graph on vertex set $[n]$ with average degree~$d$. Let\n  $P_r=G$ and let $P_{r-1},\\ldots,P_1$ be the multigraphs constructed by\n  some run of the algorithm, either in build mode or in prune mode. Then\n$$\n\\sum_{u\\in U}d_s(u)\\,\\le\\,(\\mu(U)+4^{1-s}\\delta(G,\\tau))\\, \\tau^{r-s}\\,nd\n$$\nholds for all subsets $U\\subset[n]$ and for $1\\le s\\le r$.\n\\end{lem}",
+   "plain": "保留任一剪枝或构建模式、任一 s∈[r] 与顶点子集 U，验证各实际辅助图的总度及 4^(1−s) 误差项。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_54",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_55": {
+   "id": "A4248.claim_55",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 5.3",
+   "original": "\\begin{lem}\\label{lem:muTs}\nLet $I\\subset[n]$ and $T=T(G,I,\\tau,\\zeta)=(T_{r-1},\\ldots,T_1,T_0)$. Then\n$\\mu(T_s)\\le (\\tau/\\zeta)(1+\\delta(G,\\tau))$ for $1\\le s\\le r-1$.\n\\end{lem}",
+   "plain": "对实际剪枝 T_s、每个 1≤s≤r−1 保留 τ/ζ 乘 (1+δ) 的度测度上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_55",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_56": {
+   "id": "A4248.claim_56",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 5.4",
+   "original": "\\begin{lem}\\label{lem:muT0}\n  Let $G$ be an $r$-graph on vertex set $[n]$ with average\n  degree~$d$. Let $I\\subset[n]$ and\n  $T=T(G,I,\\tau,\\zeta)=(T_{r-1},\\ldots,T_1,T_0)$. If $e(G[I])\\le bn$ where \n  $b\\le2\\tau^rd/ \\zeta$, then $\\mu(T_0)\\le 2\\tau/\\zeta$. If $G[I]$\n  is $b$-degenerate where $b\\le \\zeta\\tau^{r-1}d /r $,  then $\\mu(T_0)\\le\n  (\\tau/\\zeta)(1+\\delta(G,\\tau))$.\n\\end{lem}",
+   "plain": "对实际剪枝的 T₀，逐项保留边数情形和 b-退化情形、b 的阈值及各自的度测度常数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_56",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_57": {
+   "id": "A4248.claim_57",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 5.5",
+   "original": "\\begin{lem}\\label{lem:mucont} Let\n  $T=(T_{r-1},\\ldots,T_0)\\in\\mathcal{P}([n])^r$. Then \n$$\n\\mu(C(G,T,\\tau,\\zeta))\\,\\le\\, 1 - \\frac{1}{r!} + \\frac{15}{4}\\zeta +\n\\frac{1}{4}\\delta(G,\\tau)+ \\sum_{s=0}^{r-1}\\mu(T_s)\\,.\n$$\n\\end{lem}",
+   "plain": "保留任意指纹元组 T、原构建算法及 15ζ/4、δ/4 和全体指纹度测度之和，完成原分层计数与递推的证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_57",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_58": {
+   "id": "A4248.claim_58",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§5.4 余度函数在无穷远处趋于零",
+   "original": "will usually be $T=T(G,I,\\tau,\\zeta)$ and $C(T)=C(G,T,\\tau,\\zeta)$.\n\n\\begin{proof}[Proof of Theorem~\\ref{thm:cover}]\n  Notice that the theorem is trivial if $\\zeta\\ge1/4r!$, since in that case\n  the function $C(T)=[n]$ works, with $T=(\\emptyset,\\ldots,\\emptyset)$\n  representing all~$I$. Recall too from~\\S\\ref{subsec:codeg} that\n  $\\delta(G,\\tau)\\to0$ as $\\tau\\to\\infty$. Hence the condition\n  $\\delta(G,\\tau)\\le\\zeta$ is satisfiable by making $\\tau$ large enough,\n  although if $\\tau\\ge\\zeta/2r$ the theorem is similarly trivial.",
+   "plain": "固定图 G 和均匀度 r，让正实参数 τ 趋于无穷，逐阶余度项的 τ^(1−j) 都趋于零，保留空边集时余度定义为零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_58",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_59": {
+   "id": "A4248.claim_59",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 6.1",
+   "original": "\\begin{lem}\\label{lem:entropy}\nThere are at most $\\exp\\{s\\theta n(1+\\log(1/\\theta))\\}$ $s$-tuples\nof subsets $T_1,\\ldots,T_s\\subset[n]$ with $|T_1|+\\ldots+|T_s|\\le s\\theta\nn$, where $0\\le\\theta \\le 1$.\n\\end{lem}",
+   "plain": "计数总大小至多 sθn 的全部 s 元组，保留 θ=0 与 θ=1 两端及 exp{sθn(1+log(1/θ))}。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_59",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_60": {
+   "id": "A4248.claim_60",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 6.2",
+   "original": "\\begin{thm}\\label{thm:coveroff}\n  Let $G$ be an $r$-graph on vertex set $[n]$.\n  Suppose that $\\delta(G,\\tau)\\le 1/12r!$, where $0<\\tau<1/2$. Then\n  there exists a collection $\\C\\subset\\mathcal{P}[n]$ such that\n \\begin{itemize}\n \\item[(a)] for every independent set $I$ there exists\n   $T=(T_{r-1},\\ldots,T_0) \\in \\mathcal{P}(I)^r$ with $I\\subset\n   C(T)\\in\\C$ and $|T_i| \\le 288r!^2\\tau n$,\n \\item[(b)] $\\log|\\C|\\le 288r!^2rn\\tau\\log(1/\\tau)$, and\n \\item[(c)] $e(G[C]) \\le (1 - 1/2r!)e(G)$ for all $C\\in\\C$.\n \\end{itemize}\n\nMoreover, (a) holds for all sets $I\\subset[n]$ for which either $G[I]$ is\n$\\lfloor\\tau^{r-1}e(G)/12r!n\\rfloor$-degenerate or $e(G[I])\\le\n24r!r\\tau^re(G)$.\n\\end{thm}",
+   "plain": "保留印版 0<τ<1/2、δ 阈值和全部三条结论及两类扩展输入。K₄₀₁ 上 τ=1/4、I 为全体时扩展收录与边数收缩不相容。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "refute_claim_60",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_61": {
+   "id": "A4248.claim_61",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 6.3",
+   "original": "\\begin{thm}\\label{thm:iteration}\n  Let $G$ be an $r$-graph on vertex set $[n]$. Let $e_0 \\le e(G)$. Suppose\n  that, for each $U \\subset [n]$ with $e(G[U]) \\ge e_0$, the function\n  $\\tau(U)$ satisfies $\\tau(U)<1/2$ and $\\delta(G[U],\\tau(U)) \\le 1/12r!$.\n  For $e_0\\le m\\le e(G)$ define\n\\begin{align*}\n f(m) &= \\max\\{\\, - |U| \\tau(U) \\log \\tau(U) : U \\subset [n],\\, e(G[U]) \\ge\n m \\} \\\\ \n\\tau^* &= \\max\\{\\, \\tau(U) : U \\subset [n],\\, e(G[U]) \\ge e_0 \\}\n\\end{align*}\nLet $k= \\log(e_0/e(G))/\\log(1-1/2r!)$.\nThen there exists a collection $\\C \\subset \\mathcal{P}[n]$ such that\n\\begin{itemize}\n \\item[(a)] for every independent set $I$ there exists\n   $T=(T_1,\\ldots,T_s) \\in \\mathcal{P}(I)^s$ with $I \\subset C(T) \\in \\C$,\n   $|T_i| \\le 288r!^2\\tau^* n$ and $s \\le (k+1)r$,\n \\item[(b)] $e(G[C]) \\le e_0$ for all $C \\in \\C$,\n \\item[(c)] $\\log|\\C| \\le 288r!^2r \\sum_{0\\le i< k} f( e_0 / (1-1/2r!)^i )$.\n\\end{itemize}\n\nMoreover, (a) holds for all $I\\subset[n]$ for which either $G[I]$ is\n$\\lfloor\\tau(U)^{r-1}e(G[U])/12r!|U|\\rfloor$-degenerate or $e(G[I])\\le\n24r!r\\tau(U)^re(G[U])$, for all $U\\subset[n]$ with $e(G[U])\\ge e_0$.\n\\end{thm}",
+   "plain": "保留逐个诱导子图的 τ(U)、f(m) 最大值、τ*、实数 k、迭代次数和两类稀疏条件。在 K₄₀₁ 上取 e₀=40100、τ(U)=1/4 给出印版反例。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "refute_claim_61",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_62": {
+   "id": "A4248.claim_62",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 7.1",
+   "original": "\\begin{lem}\\label{lem:lemmoid}\nLet $\\mu:[n]\\to\\mathbb R$ be a measure with $\\mu(1)\\ge\\mu(2)\\ge\n\\cdots \\ge \\mu(n)$, and let $S\\subset[n]$ be a multiset. Let $W=\\{v:|S\\cap\n[v]|\\ge\\alpha v\\}$. Then\n$$\n\\alpha\\,\\mu(W)\\,\\le\\,\\mu(S)\n$$\nholds for all $\\alpha\\ge0$.\n\\end{lem}",
+   "plain": "对降序非负测度和任意顶点重数写出前缀计数，保留 α=0 的边界以及 α μ(W)≤μ(S)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_62",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_63": {
+   "id": "A4248.claim_63",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 7.2",
+   "original": "\\begin{lem}\\label{lem:g}\n  Let $\\mu$ be a probability measure on $[n]$ with $\\mu(1)\\ge\\mu(2)\\ge\n\\cdots \\ge \\mu(n)\\ge0$.\n  Let $T_1,\\ldots,T_s,C_1,\\ldots,C_t$ be subsets of $[n]$, with\n  $\\mu(T_i)\\le \\lambda$ for $1\\le i\\le s$ and $\\mu(C_j)\\le 1-c-\\eta$ for\n  $1\\le j\\le t$, where $c,\\eta>0$. Suppose moreover that $k\\in[n]$ and\n  $\\mu([k])\\le \\eta c$. Then there exists $v\\in[k, n]$ with\n$$\n\\frac{1}{s}\\sum_{i=1}^s|T_i\\cap [v]|< \\frac{\\lambda}{\\eta}v\\mbox{\\qquad and\n  \\qquad} \\frac{1}{t}\\sum_{i=1}^t |C_i\\cap[v]| < (1-c)v\\,.\n$$\n\\end{lem}",
+   "plain": "保留印版未限制 λ>0 的实数范围和两个严格不等式，使用四点均匀测度和空 T、C 在 λ=0 处证伪。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "refute_claim_63",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_64": {
+   "id": "A4248.claim_64",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 8.1",
+   "original": "\\begin{lem}\\label{lem:uncompatible_lists}\n  Let $0<\\epsilon, c<1$. Then there exists\n  $k_0=k_0(\\epsilon,c)$, such that the following property holds for all\n  $k>k_0$.\n\n  Let $\\ell = \\lfloor (1-\\epsilon) \\log k / \\log (1/c) \\rfloor$\n  and let $t = \\lfloor 2\\ell^2/c\\rfloor$. Let $n>k$ and let $\\C \\subset\n  \\mathcal{P}[n]$. Suppose that there is a map $g:{\\C}^t\\to[k,n]$, such\n  that\n$$\n\\frac{1}{t}\\sum_{i=1}^t|C_i\\cap[v]|\\,\\le\\,(1-c)v \\leqno{\\quad(a)}\n$$\nholds for every $(C_1,\\ldots,C_t)\\in{\\C}^t$, where\n$v=g(C_1,\\ldots,C_t)$.  Suppose moreover that\n$$\n\\left|\\{\\,(C_1\\cap[v],\\ldots,C_t\\cap[v])\\,:\\,g(C_1,\\ldots,C_t)=v\\,\n\\}\\right|\\,\\le\\,e^{vt/k}\\leqno{\\quad(b)}\n$$\nholds for all $v\\in[n]$.\nThen there is a collection of lists $\\{ L_u : u \\in [n] \\}$, each of size\n$|L_u| =\\ell$, which is $\\C$-incompatible.\n\\end{lem}",
+   "plain": "保留 ε,c 的取值、ℓ,t 的向下取整、映射 g 的值域、每个前缀的平均大小及精确计数上界，按正文兼容性定义写结论。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需证明无放回随机颜色列表的失败概率，并合并所有被映射选中的前缀计数。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_65": {
+   "id": "A4248.claim_65",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§8 正则情形的余度条件与列表染色下界",
+   "original": "Observe that, since the proof uses Corollary~\\ref{cor:sparse_container}\ninstead of Theorem~\\ref{thm:uniform} for regular graphs, it is not\nnecessary to impose the condition of simplicity in the regular case. The\nproof in fact works provided $d^{(j)}(v)\\le d^{(r-j)/(r-1)+o(1)}$ as\n$d\\to\\infty$ for every $v\\in V(G)$ and every $2\\le j\\le r$ (recall\nDefinition~\\ref{defn:delta}), since $\\tau$ can then be chosen to ensure\n$\\delta(G,\\tau)\\le\\zeta$, and the bound on $d^{(2)}$ implies a bound on the\nmaximum degree which in turn bounds $\\mu([k])$. This implies a theorem of\nAlon and Kostochka~\\cite{AK2} in the case of regular hypergraphs.",
+   "plain": "将固定 r 的统一 o(1) 余度上界展开为对每个误差水平可选正容差和大度阈值，仍保留正则非多重 r-图的列表染色下界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需在余度的统一小 o 条件下完成 τ 的选择与不兼容列表概率估计。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_66": {
+   "id": "A4248.claim_66",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§8 完全多部超图的列表染色上界",
+   "original": "$K(r,m)$ be the complete $r$-partite $r$-graph with $m$ vertices in each\nclass. Suppose that lists of size $\\ell$ are given to the\nvertices. Randomly choose, for each colour in the palette, a vertex class\non which that colour is forbidden to be used; then the expected number of\nvertices with no available colour is $rmr^{-\\ell}$ which is less than one\nif $\\ell> 1+\\log_r m$, and so $\\chi_l\\le2+\\log_r m$ (see Haxell and\nVerstra\\\"ete~\\cite{HV}). This graph is $d$-regular where $d=m^{r-1}$ so\n$\\chi_l\\le2+(1/(r-1))\\log_r d$. Note that",
+   "plain": "完全 r 部超图任意有限颜色表；用每种颜色禁止一部的实际构造验证列表染色数至多 2+log_r m。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_66",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_67": {
+   "id": "A4248.claim_67",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§8 完全多部超图的次数和各阶余度",
+   "original": "Verstra\\\"ete~\\cite{HV}). This graph is $d$-regular where $d=m^{r-1}$ so\n$\\chi_l\\le2+(1/(r-1))\\log_r d$. Note that\n$d^{(j)}(v)=m^{r-j}=d^{(r-j)/(r-1)}$.",
+   "plain": "完全 r 部超图每部 m 个点，边恰好选每部各一点。保留 d=m^(r−1)，每个顶点逐阶最大余度为 m^(r−j)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_67",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_68": {
+   "id": "A4248.claim_68",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§8 简单正则子超图的存在性与列表染色示例（1）",
+   "original": "It is not hard to construct an $m$-regular simple subgraph $G$ of $K(r,m)$,\nand so (putting $d=m$) we have simple $d$-regular $r$-graphs with\n$\\chi_l\\le2+\\log_r d$. Quite possibly $\\chi_l\\le2+(1/(r-1))\\log_r",
+   "plain": "明确区分原句对给定 K(r,m) 的逐参数读法和随后给出无界度数族的用途。取 r=17、m=2，每一部两个顶点各度为 2，故子图恰有 4 条边。每部零号顶点的坐标子集若相同，两条边将在两部相交，违反简单性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "refute_claim_68",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_69": {
+   "id": "A4248.claim_69",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§8 简单正则子超图的存在性与列表染色示例（2）",
+   "original": "It is not hard to construct an $m$-regular simple subgraph $G$ of $K(r,m)$,\nand so (putting $d=m$) we have simple $d$-regular $r$-graphs with\n$\\chi_l\\le2+\\log_r d$. Quite possibly $\\chi_l\\le2+(1/(r-1))\\log_r",
+   "plain": "按段落用于给出固定 r、无界正则度的实例，以任意大素数 m 构造线性 m-正则子超图，并继承完全多部超图的列表上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4248,
+    "at": "2026-12-15T19:19:04Z",
+    "module": "Audit.A4248",
+    "name": "prove_claim_69",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_70": {
+   "id": "A4248.claim_70",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 8.2",
+   "original": "\\begin{thm}\n  \\label{thm:list_colour_planar}\n  Let $G$ be a graph with average degree~$d$. Then, for each $u\\in V(G)$\n  there is a list $L_u$ of $(1+o(1))\\log_2d$ colours, such that it is not\n  possible to choose a colour $c(u)\\in L_u$ with the vertices of each\n  colour spanning a planar graph.\n\\end{thm}",
+   "plain": "大平均度普通图，列表大小与 log₂d 的比值趋于一；任意列表选择失败于至少一个颜色类的平面性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需形式化平面图的退化性估计并同前缀容器和列表选择引理联结。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_71": {
+   "id": "A4248.claim_71",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 9.2",
+   "original": "\\begin{thm}\\label{thm:ffree_cover_heavy}\nLet $H$ be an $\\ell$-graph with $e(H)\\ge2$ and let $\\epsilon>0$.\nThere exists $c>0$ such that the following is true.\nLet $N \\ge c$.\nLet $\\widetilde{G} \\subset G(N,H)$ with $e(\\widetilde{G}) \\ge \\eps N^{v(H)}$.\nLet~$q$ satisfy $N^{-1/m(H)} \\le q \\le 1/c$.\nThen there exists a collection\n$\\C$ of $\\ell$-graphs on vertex set~$[N]$ such that\n\\begin{itemize}\n \\item[(a)]\n   for every $\\ell$-graph $I \\subset [N]^{(\\ell)}$ with\n   $e(\\widetilde{G}[I]) < q^{e(H)} N^{v(H)}$, there exists\n   $C\\in\\C$ with $I\\subset C$,\n \\item[(b)]\n   every $C \\in \\mathcal{C}$ satisfies\n   $e(\\widetilde{G}[C]) \\le \\epsilon N^{ v(H)}$, and\n   moreover if $\\widetilde{G} = G(N,H)$ then\n   $e(C) \\le (\\pi(H)+\\epsilon) {N \\choose \\ell}$,\n \\item[(c)]\n   $\\log |\\mathcal{C}| \\leq c q N^\\ell \\log N$.\n \\item[(d)]\n   moreover, for every $I$ in (a), there exists\n   $T=(T_1,\\ldots,T_s)$ where $T_i \\subset I$, $s\\le c$ and\n   $\\sum_ie(T_i) \\le c q N^\\ell$, such that $C=C(T)$,\n\\end{itemize}\n\\end{thm}",
+   "plain": "保留拷贝超图的任意稠密子超图、q 的上下界、I 的严格拷贝数阈值、稀疏容器和指纹条件。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需组合余度估计、迭代容器、超饱和以及 q 和 c 的统一范围。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_72": {
+   "id": "A4248.claim_72",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 9.3",
+   "original": "\\begin{lem}\\label{lem:ffree_delta}\n Let $H$ be an $\\ell$-graph with $r=e(H)\\ge2$ and let $\\gamma\\le1$.\n Let $N$ be sufficiently large.\n Let $\\widetilde{G} \\subset G(N,H)$ with $e(\\widetilde{G}) = \\alpha N^{v(H)}$\n for some $\\alpha>0$. Then\n\\[\n \\delta\\big(\\widetilde{G},\\gamma^{-1}N^{-1/m(H)}\\big) \\le\n 2^{r^2}v(H)!\\gamma/\\alpha. \n\\]\n\\end{lem}",
+   "plain": "保留 N 充分大、任一子超图的精确边数 αN^v、τ=γ⁻¹N^(−1/m(H)) 及常数 2^(r²)·v(H)!·γ/α。正 γ 源自余度函数的正 τ 定义域。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需把每个指定顶点覆盖的嵌入计数化为按 m(H) 的逐阶余度界。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_73": {
+   "id": "A4248.claim_73",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Proposition 9.4",
+   "original": "\\begin{prop}[Erd\\H{o}s and Simonovits~\\cite{ES}]\\label{prop:supersaturation}\nLet $H$ be an $\\ell$-graph and let $\\epsilon > 0$. There exists $N_0$ and\n$\\eta > 0$ such that if $C$ is an $\\ell$-graph on $N \\ge N_0$ vertices\ncontaining at most $\\eta N^{v(H)}$ copies of $H$ then\n$e(C) \\le (\\pi(H) + \\epsilon){N \\choose \\ell}$.\n\\end{prop}",
+   "plain": "保留任意 H、ε，分别存在 N₀ 和正常数 η，针对全部足够大顶点数和满足拷贝数阈值的图给出 Turán 边数上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需通过有限抽样形式化超饱和定理以及对所有足够大 N 的统一常数。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_74": {
+   "id": "A4248.claim_74",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 9.5",
+   "original": "\\begin{lem}[Supersaturation for induced $\\ell$-graphs]\n\\label{lem:ind_supersaturation}\n  Let $H$ be an $\\ell$-graph and let $0<\\epsilon,p<1$. There exists $N_0$\n  and $\\eta > 0$ such that if $C$ is an entire 2-coloured\n  $\\ell$-multigraph on $N \\ge N_0$ vertices containing at most $\\eta\n  N^{v(H)}$ copies of $H$ then $H_p(C) \\ge (h_p(H) - \\epsilon){N \\choose\n    \\ell}$.\n\\end{lem}",
+   "plain": "保留 p 和 ε 的开区间、全配色模板、拷贝数门槛和归一化熵的下界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需对固定规模的全部限制作双重计数，控制包含诱导彩色拷贝的子集比例。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_75": {
+   "id": "A4248.claim_75",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 10.1",
+   "original": "\\begin{thm}\\label{thm:klr_conj}\nLet $H$ be a $2$-graph with $\\pi(H) > 0$ and let $0<\\gamma<1$.\nThere exist constants $\\epsilon,c>0$ such that for $N$ sufficiently large and\nfor $p \\ge cN^{-1/m(H)}$,\nthe following is true. Let $E_0$ be the event that there\nexists an $H$-free subgraph $I\\subset G(N,p)$ with\n$e(I)\\ge(1-\\frac{1}{\\chi(H)-1}-\\epsilon)p{N\\choose2}$ which cannot be made\n$(\\chi(H)-1)$-partite by removing at most $\\gamma p{N\\choose2}$ edges. Then\n$\n \\mathbb{P}(E_0) \\le \\exp\\{-\\epsilon^2 p {N \\choose 2} \\}.\n$\n\\end{thm}",
+   "plain": "保留 π(H)>0、所有适用 p、近极值 H-free 子图、据 χ(H) 的分部和删除边数条件，以及坏事件的指数概率。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需形式化稳定性定理和稀疏随机图样本中的指数偏差界。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_76": {
+   "id": "A4248.claim_76",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 10.2",
+   "original": "\\begin{thm}\\label{thm:klr3}\n  Let $H$ be a graph and let $\\alpha>0$. There exists $c>0$, such\n  that for~$n$ sufficiently large and $M \\ge cn^{2-1/m(H)}$, if\n  $G=G(n,M,H)$ is chosen at random, then\n$$\n  \\mathbb{P}\\left(\\mbox{ $G$ is }(H\\,,\\,{1\\over c}\\,,\\,{M\\over\n    n^2})\\mbox{-regular \\ and \\ }\n    i_H(G)\\le {1\\over c}\\,n^{v(H)}\\left(M\\over n^2\\right)^{e(H)} \\right) \\le\n  \\alpha^M.\n$$\n\\end{thm}",
+   "plain": "按 H 的跨部边对给出每对恰 M 条边的均匀样本空间，保留稀疏正则性及典型拷贝数的阈值与 α^M 的概率上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需形式化超几何抽样偏差、正则跨部计数与有少量拷贝的容器论证。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_77": {
+   "id": "A4248.claim_77",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 10.3",
+   "original": "\\begin{lem}\\label{lem:sparse}\n  Given $0<\\nu<1$ and $s\\ge1$, there is a constant $\\phi=\\phi(\\nu,s)$ such\n  that the following holds.  Let $L$ be a set, $|L|=n$, and let\n  $\\mathcal{I} \\subset \\mathcal{P}(L)$.  Let $t\\ge1$, let $\\phi t/n \\le p \\le1$\n  and let $\\nu n/2\\le d \\le n$.  Suppose for each $I\\in\\mathcal{I}$ there\n  exists both $T_I=(T_1,\\ldots,T_{s'})\\in\\mathcal{P}(I)^{s'}$ and\n  $D=D(T_I)\\subset L$, where $s' \\le s$, $\\sum_i|T_i| \\le t$ and $|D(T_I)|\n  \\le d$.  Let $X\\subset L$ be a random subset where each element is chosen\n  independently with probability $p$. Then\n\\begin{equation}\\label{eqn:sparse}\n\\mathbb{P}\\left( |D(T_I) \\cap X|>(1+\\nu)pd\\mbox{ for some }\n  I \\subset X,\\, I \\in \\mathcal{I} \\right)\n  \\le \\exp\\{ -\\nu^2 pd/32 \\}.\n\\end{equation}\n\\end{lem}",
+   "plain": "Bernoulli 随机子集，指纹和 D 使用同一个确定函数。保留 s、t、p、d、ν 的条件及严格超出阈值事件的概率上界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "尚需证明有界指纹的加权计数和条件 Bernoulli 尾界，再核对指数常数。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4248.claim_78": {
+   "id": "A4248.claim_78",
+   "form": "A4248",
+   "paper": "1204.6595",
+   "user": "wanghaoyu-hue",
+   "label": "§12 Theorem 3.7 的非简单超图推广",
+   "original": "larger containers.  Finally, the single pass approach yields the online\nproperty immediately for all hypergraphs, not just simple ones; in\nparticular Theorem~\\ref{thm:uniform} holds for all $r$-graphs, giving more\ngeneral colouring results.  We hope to describe the modified algorithm",
+   "plain": "第 12 节明指 Theorem 3.7 对所有 r-图成立。照该交叉引用保留定理的降序度、前缀、常数和两类稀疏集合条件，删除简单性条件。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "后记陈述了放宽简单性的结果，尚需对保留的常数以及同一映射的前缀计数与覆盖给出证明。",
    "view": {
     "equiv": false,
     "confirmed": false,
