@@ -62,7 +62,7 @@ export default function AppShell() {
           <Link to="/" className="desk-wordmark" onClick={() => window.scrollTo(0, 0)}>
             <BrandMark className="desk-mark" />
             {lang === 'en' ? <span className="pad-wordmark-name">Paper Audit Desk</span> : <>
-              <span className="pad-wordmark-name">论文审计台</span><span className="pad-wordmark-sub" aria-hidden="true">PAPER AUDIT DESK</span>
+              <span className="pad-wordmark-name">论文审计台</span>
             </>}
           </Link>
           <QuickMenu show={show} />
@@ -79,7 +79,7 @@ export default function AppShell() {
             </button>
             <NavLink to="/user" className="user-tool" aria-label={t('我的', 'Me')} title={t('个人得分和正在领的论文', 'Your score and claimed papers')}>
               {me ? <Avatar user={me} size={24} /> : <UserRound size={16} />}
-              <span>{t('我的审计', 'My audits')}</span>
+              <span>{t('用户', 'User')}</span>
             </NavLink>
           </div>
         </div>

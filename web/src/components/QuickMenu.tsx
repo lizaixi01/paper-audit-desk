@@ -219,7 +219,7 @@ function MobileNav(props: Props) {
               </MenuGroup>
             ))}
             <NavLink to="/user" onClick={() => home('/user')}>
-              {t('我的审计', 'My audits')}{me && <Avatar user={me} size={30} />}
+              {t('用户', 'User')}{me && <Avatar user={me} size={30} />}
             </NavLink>
           </nav>
           <div className="menu-actions">

@@ -2618,7 +2618,7 @@ async function suiteUser() {
     meClicked === true && meState.stored === expected.userName,
     { stored: meState.stored, expected: expected.userName });
   const defaultAvatar = await evaluate("document.querySelector('.user-tool [title^=\"@\"]')?.title");
-  check('「我的审计」立即显示已选用户的头像或同名占位', defaultAvatar === '@' + expected.userName, defaultAvatar);
+  check('「用户」入口立即显示已选用户的头像或同名占位', defaultAvatar === '@' + expected.userName, defaultAvatar);
   check('点过之后说明变成「这是你，打开「用户」默认显示」',
     meState.text.includes('这是你'), meState.text.slice(0, 120));
 

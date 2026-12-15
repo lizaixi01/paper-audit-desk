@@ -5,7 +5,7 @@ const entries = [
   { to: '/results', title: '查看 Lean 命题', terms: '论文 记录 证明 results' },
   { to: '/results?section=bounty', title: '赏金榜', terms: '领题 可领取 赏金 bounty' },
   { to: '/community', title: '贡献榜', terms: '总榜 排名 月榜 计分 积分 community' },
-  { to: '/user', title: '我的审计记录', terms: '用户 个人 参与者 得分 贡献 热力图 user' },
+  { to: '/user', title: '用户主页', terms: '用户 个人 参与者 得分 贡献 热力图 user' },
   { to: '/join?section=recommend', title: '推荐论文', terms: '提名 推荐 论文 recommend' },
   { to: '/community#pioneers', title: '审计先驱者', terms: '荣誉 先驱 勋章' },
   { to: '/dashboard', title: '数据看板', terms: '概览 统计 dashboard' },

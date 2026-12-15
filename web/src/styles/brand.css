@@ -76,3 +76,34 @@ html .audit-method .method-art {
   --art-accent: var(--primary);
 }
 html .method-scene > svg { color: var(--ink); }
+
+/* 页脚三组：宽屏是三列，标题按钮不可见差异；手机收成和菜单一样的折叠行（标题 + ＋）。 */
+.footer-grid .footer-row { all: unset; display: block; font: inherit; color: inherit; }
+.footer-grid .footer-row .menu-plus { display: none; }
+.footer-fold > div { display: grid; align-content: start; justify-items: start; gap: 5px; }
+.footer-grid nav.footer-col { display: block; }
+@media (max-width: 640px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 0; }
+  .footer-summary { margin-bottom: 18px; }
+  .footer-grid nav.footer-col { border-bottom: 1px solid var(--line); }
+  .footer-grid nav.footer-col:first-of-type { border-top: 1px solid var(--line); }
+  .footer-grid .footer-col h2 { margin: 0; width: 100%; max-width: none; display: block; }
+  .footer-grid .footer-row {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    min-height: 3.6rem; font-size: 1.0625rem; font-weight: 450; color: var(--ink-2); cursor: pointer;
+  }
+  .footer-grid .footer-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .footer-grid .footer-row .menu-plus { display: grid; }
+  .footer-grid .footer-row[aria-expanded=true] { color: var(--ink); }
+  .footer-grid .footer-row[aria-expanded=true] .menu-plus::after { transform: rotate(0); }
+  .footer-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+  .footer-fold > div { overflow: hidden; min-height: 0; gap: 0; }
+  .footer-col[data-open] .footer-fold { grid-template-rows: 1fr; visibility: visible; }
+  .footer-col[data-open] .footer-fold > div { padding-bottom: 12px; }
+  .footer-grid .footer-fold :is(a,button) { min-height: 2.6rem; font-size: .9375rem; }
+  .desk-shell .footer-grid nav a svg { display: inline; }
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-fold { transition: grid-template-rows .3s var(--turn-ease, ease), visibility .3s; }
+    .footer-grid .footer-row .menu-plus::after { transition: transform .275s var(--turn-ease, ease); }
+  }
+}
