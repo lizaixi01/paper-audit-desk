@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Crown, Megaphone, X } from 'lucide-react'
+import { ArrowRight, Crown, X } from 'lucide-react'
 import Avatar from './Avatar'
+import BrandMark from './BrandMark'
+import { useLang, useT } from '../lib/i18n'
 import MathText from './MathText'
 import Tag from './Tag'
 import { useData } from '../lib/useData'
@@ -10,7 +12,7 @@ import { fmtInt } from '../lib/format'
 import { burst } from '../lib/burst'
 import { userPath } from '../lib/site'
 import {
-  bulletinDue, bulletinMuted, hunters, markBulletinSeen, problemRows, setBulletinMuted, weeklyTop,
+  KIND_SHORT_EN, bulletinDue, bulletinMuted, hunters, markBulletinSeen, problemRows, setBulletinMuted, weeklyTop,
   type ProblemRow,
 } from '../lib/bulletin'
 import type { Tag as TagType } from '../lib/desk'
@@ -24,10 +26,16 @@ const STAGE_TAG: Record<Exclude<ProblemRow['stage'], 'pending'>, TagType> = {
   published: { label: 'Lean 确认', tone: 'vermilion' },
   early: { label: '早期结果', tone: 'neutral' },
 }
+const STAGE_TAG_EN: typeof STAGE_TAG = {
+  published: { label: 'Lean-confirmed', tone: 'vermilion' },
+  early: { label: 'Early result', tone: 'neutral' },
+}
 
 /** 烟花在面板落地的那一刻放（和 bulletin.css 的 --impact 对齐）。 */
 const IMPACT_MS = 290
-const FX_COLORS = ['--vermilion', '--amber', '--mineral', '--signal']
+// 品牌四色里的三色：朱砂红、矿物绿、旧纸米白（松墨黑是底色，撒出去看不见）。
+const FX_COLORS = ['--vermilion', '--mineral']
+const FX_EXTRA = ['#efeadc', '#e05a47', '#efeadc']
 
 const local = (): Storage | undefined => { try { return window.localStorage } catch { return undefined } }
 const session = (): Storage | undefined => { try { return window.sessionStorage } catch { return undefined } }
@@ -51,6 +59,8 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
   const [mute, setMute] = useState(false)
   // 只有用户自己动过复选框才写回存储：别的标签页勾的「不再提醒」不能被这里一次普通关闭抹掉。
   const touched = useRef(false)
+  const lang = useLang()
+  const t = useT()
   const want = due || forced || open
   const { data, loading, error } = useData(want ? NAMES : [], want ? NAMES : [])
 
@@ -103,7 +113,7 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
     if (!open || !canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const root = document.documentElement
     const style = getComputedStyle(root)
-    const colors = [...FX_COLORS.map((name) => style.getPropertyValue(name).trim()).filter(Boolean), '#ffffff', '#ffd54a']
+    const colors = [...FX_COLORS.map((name) => style.getPropertyValue(name).trim()).filter(Boolean), ...FX_EXTRA]
     let stop = () => {}
     root.classList.add('bulletin-quake')
     const fire = window.setTimeout(() => { stop = burst(canvas, colors) }, IMPACT_MS)
@@ -126,6 +136,13 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
   if (!open) return null
   const { week } = view
   const more = view.problems.length - PROBLEM_LIMIT
+  const stageTag = lang === 'en' ? STAGE_TAG_EN : STAGE_TAG
+  const kindName = (kind: string) => lang === 'en' ? KIND_SHORT_EN[kind] ?? kind : kind
+  const moreText = lang === 'en'
+    ? [more > 0 && more + ' more published', view.pending > 0 && view.pending + ' more awaiting AI review']
+      .filter(Boolean).join(', ') || 'All the evidence is on the findings page'
+    : [more > 0 && '还有 ' + more + ' 篇已公示', view.pending > 0 && '另有 ' + view.pending + ' 篇等 AI 复核定性']
+      .filter(Boolean).join('，') || '证据都在问题页'
   return (
     <dialog
       ref={dialogRef}
@@ -139,21 +156,22 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
         <i className="bulletin-flash" />
         <i className="bulletin-ring" /><i className="bulletin-ring" /><i className="bulletin-ring" />
       </div>
+      <div className="bulletin-seal" aria-hidden="true"><BrandMark /></div>
       <div className="bulletin-frame">
       <div className="bulletin-panel">
         <header className="bulletin-head">
-          <span className="bulletin-stamp"><Megaphone size={15} aria-hidden="true" />号外</span>
-          <h2 id="bulletin-title">审计台公告栏</h2>
-          <button type="button" className="bulletin-x" onClick={close} aria-label="关闭公告栏"><X size={18} /></button>
+          <span className="bulletin-stamp">{t<ReactNode>('号外', <><b>⊢</b> EXTRA</>)}</span>
+          <h2 id="bulletin-title">{t('审计台公告栏', 'Desk Bulletin')}</h2>
+          <button type="button" className="bulletin-x" onClick={close} aria-label={t('关闭公告栏', 'Close bulletin')}><X size={18} /></button>
         </header>
 
         <div className="bulletin-body scroll-thin">
-          {empty && <p className="bulletin-note">暂时没有新公告。</p>}
+          {empty && <p className="bulletin-note">{t('暂时没有新公告。', 'Nothing new right now.')}</p>}
 
           {view.hunters.length > 0 && (
             <section data-bulletin="hunters" aria-labelledby="bulletin-hunters">
-              <h3 id="bulletin-hunters">赏金猎人</h3>
-              <p className="bulletin-note">在知名作者、里程碑论文上拿到分的人，按分数排。</p>
+              <h3 id="bulletin-hunters">{t('赏金猎人', 'Bounty hunters')}</h3>
+              <p className="bulletin-note">{t('在知名作者、里程碑论文上拿到分的人，按分数排。', 'People who scored on papers by well-known authors or landmark papers, by points.')}</p>
               <ol className="bulletin-list">
                 {view.hunters.map((h) => (
                   <li key={h.user + h.paper} className="bulletin-row">
@@ -167,10 +185,10 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
                         <MathText text={h.title || h.paper} inline />
                       </Link>
                       <span className="bulletin-sub">
-                        {h.kinds.join(' · ')}{h.citations > 0 && <> · 引用 {fmtInt(h.citations)}</>}
+                        {h.kinds.map(kindName).join(' · ')}{h.citations > 0 && <> · {t('引用', 'cited')} {fmtInt(h.citations)}</>}
                       </span>
                     </div>
-                    <span className="bulletin-score num">+{fmtInt(h.points)}<small>分</small></span>
+                    <span className="bulletin-score num">+{fmtInt(h.points)}<small>{t('分', 'pts')}</small></span>
                   </li>
                 ))}
               </ol>
@@ -179,17 +197,19 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
 
           {week && (
             <section data-bulletin="week" aria-labelledby="bulletin-week">
-              <h3 id="bulletin-week">{week.label}得分王</h3>
+              <h3 id="bulletin-week">{lang === 'en' ? 'Top scorers ' + (week.label === '本周' ? 'this week' : 'last week') : week.label + '得分王'}</h3>
               <p className="bulletin-note">
-                {md(week.from)} 至 {md(week.to)}，北京时间，周一起算。
+                {lang === 'en'
+                  ? <>{md(week.from)} to {md(week.to)}, Beijing time, weeks start on Monday.</>
+                  : <>{md(week.from)} 至 {md(week.to)}，北京时间，周一起算。</>}
               </p>
               <ol className="bulletin-podium">
                 {week.rows.map((r, i) => (
                   <li key={r.user} data-rank={i + 1}>
-                    <span className="bulletin-rank num">{i === 0 ? <Crown size={16} aria-label="第 1 名" /> : i + 1}</span>
+                    <span className="bulletin-rank num">{i === 0 ? <Crown size={16} aria-label={t('第 1 名', 'No. 1')} /> : i + 1}</span>
                     <Avatar user={r.user} size={i === 0 ? 34 : 26} />
                     <Who user={r.user} close={close} />
-                    <span className="bulletin-score num">{fmtInt(r.points)}<small>分</small></span>
+                    <span className="bulletin-score num">{fmtInt(r.points)}<small>{t('分', 'pts')}</small></span>
                   </li>
                 ))}
               </ol>
@@ -198,10 +218,15 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
 
           {view.problems.length > 0 && (
             <section data-bulletin="problems" aria-labelledby="bulletin-problems">
-              <h3 id="bulletin-problems">发现实质性问题 <span className="num">{view.problems.length}</span> 篇</h3>
+              <h3 id="bulletin-problems">{lang === 'en'
+                ? <>Substantive problems in <span className="num">{view.problems.length}</span> papers</>
+                : <>发现实质性问题 <span className="num">{view.problems.length}</span> 篇</>}</h3>
               <p className="bulletin-note">
-                已公示的 Lean 确认（L2），未经人工核实，尚未联系作者。
-                {view.early > 0 && <>含早期结果 {view.early} 篇：内部流水线的 Lean 证伪，没走本台两版等价。</>}
+                {t('已公示的 Lean 确认（L2），未经人工核实，尚未联系作者。',
+                  'Published and Lean-confirmed (L2): not verified by a human, authors not yet contacted. ')}
+                {view.early > 0 && (lang === 'en'
+                  ? <>Includes {view.early} early results: Lean refutations from an internal pipeline that did not go through the desk’s two-version equivalence check.</>
+                  : <>含早期结果 {view.early} 篇：内部流水线的 Lean 证伪，没走本台两版等价。</>)}
               </p>
               <ol className="bulletin-list">
                 {view.problems.slice(0, PROBLEM_LIMIT).map((p) => (
@@ -217,13 +242,12 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
                           : p.paper}
                       </span>
                     </div>
-                    <Tag tag={STAGE_TAG[p.stage === 'early' ? 'early' : 'published']} className="bulletin-tag" />
+                    <Tag tag={stageTag[p.stage === 'early' ? 'early' : 'published']} className="bulletin-tag" />
                   </li>
                 ))}
               </ol>
               <Link to="/findings" onClick={close} className="bulletin-more">
-                {[more > 0 && '还有 ' + more + ' 篇已公示', view.pending > 0 && '另有 ' + view.pending + ' 篇等 AI 复核定性']
-                  .filter(Boolean).join('，') || '证据都在问题页'}，去看全部 <ArrowRight size={14} />
+                {moreText}{t('，去看全部', ' · see all')} <ArrowRight size={14} />
               </Link>
             </section>
           )}
@@ -232,9 +256,9 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
         <footer className="bulletin-foot">
           <label className="bulletin-mute">
             <input type="checkbox" checked={mute} onChange={(event) => { touched.current = true; setMute(event.target.checked) }} />
-            不再提醒
+            {t('不再提醒', 'Don’t show again')}
           </label>
-          <button type="button" className="bulletin-ok" onClick={close}>知道了</button>
+          <button type="button" className="bulletin-ok" onClick={close}>{t('知道了', 'Got it')}</button>
         </footer>
       </div>
       </div>

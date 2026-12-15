@@ -78,7 +78,7 @@ export function burst(canvas: HTMLCanvasElement, colors: readonly string[]): () 
         x, y, px: x, py: y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: shot.kind === 'confetti' ? 6 + Math.random() * 8 : 1.5 + Math.random() * 2.5,
+        size: shot.kind === 'confetti' ? 5 + Math.random() * 6 : 1.5 + Math.random() * 2.5,
         rot: Math.random() * Math.PI * 2,
         spin: (Math.random() - .5) * .5,
         color: colors[(Math.random() * colors.length) | 0],
@@ -123,7 +123,8 @@ export function burst(canvas: HTMLCanvasElement, colors: readonly string[]): () 
         // 纸片绕自己的轴翻转：高度按余弦压扁。
         ctx.scale(1, Math.cos(p.age * .19 + p.rot))
         ctx.fillStyle = p.color
-        ctx.fillRect(-p.size / 2, -p.size * .3, p.size, p.size * .6)
+        // 纸片是小方块：Q.E.D. 的 ■。
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size)
         ctx.restore()
       } else {
         ctx.globalCompositeOperation = 'lighter'

@@ -1,17 +1,17 @@
 import { useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-// 品牌色锁定为深色松墨黑与浅色旧纸米白双模；首屏由 index.html 在加载样式之前选好主题。
+// 品牌色只用 logo 的朱砂红和米白：默认浅色米白，深色是朱砂调深的底；首屏由 index.html 在加载样式之前选好主题。
 export const themes = [
-  ['dark', '深色 · 松墨黑', 'Pine Ink'],
-  ['light', '浅色 · 旧纸米白', 'Old Paper'],
+  ['light', '浅色 · 印泥米白', 'Seal Paper'],
+  ['dark', '深色 · 朱砂深底', 'Cinnabar Night'],
 ] as const
 
 export type Theme = typeof themes[number][0]
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() =>
-    document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
   )
 
   useLayoutEffect(() => {
@@ -22,7 +22,7 @@ export function useTheme() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', band)
     try {
       localStorage.setItem('theme', theme)
-      localStorage.setItem('desk.edition', '2')
+      localStorage.setItem('desk.edition', '3')
       localStorage.setItem('desk.day', 'light')
     } catch { /* 禁用存储也可以切换主题 */ }
   }, [theme])

@@ -13,10 +13,13 @@ import QuickMenu, { NAV } from '../components/QuickMenu'
 import ScrollProgress from '../components/ScrollProgress'
 import Bulletin from '../components/Bulletin'
 import { applySeo } from '../lib/seo'
+import { setLang, useLang, useT } from '../lib/i18n'
 
 export default function AppShell() {
   const me = useDefaultUser()
   const { theme, toggle } = useTheme()
+  const lang = useLang()
+  const t = useT()
   const location = useLocation()
   const [library, setLibrary] = useState<{ scope: LibraryScope; topic?: string } | null>(null)
   const show: OpenLibrary = (scope, topic) => setLibrary({ scope, topic })
@@ -52,23 +55,31 @@ export default function AppShell() {
           main?.focus({ preventScroll: true })
         }}
       >
-        跳到主内容
+        {t('跳到主内容', 'Skip to content')}
       </a>
       <header className="desk-band sticky top-0 z-40">
         <div className="wrap global-bar">
           <Link to="/" className="desk-wordmark" onClick={() => window.scrollTo(0, 0)}>
-            <BrandMark className="desk-mark" />论文审计台<span className="pad-wordmark-sub" aria-hidden="true">PAPER AUDIT DESK</span>
+            <BrandMark className="desk-mark" />
+            {lang === 'en' ? <span className="pad-wordmark-name">Paper Audit Desk</span> : <>
+              <span className="pad-wordmark-name">论文审计台</span><span className="pad-wordmark-sub" aria-hidden="true">PAPER AUDIT DESK</span>
+            </>}
           </Link>
           <QuickMenu show={show} />
           <LibraryTrigger show={show} />
           <div className="desk-tools">
-            <button type="button" className="tool-btn theme-toggle" onClick={toggle} aria-label={theme === 'dark' ? '切换到亮色' : '切换到深色'}
-              title={theme === 'dark' ? '切换到亮色' : '切换到深色'} aria-pressed={theme === 'dark'}>
+            <button type="button" className="tool-btn lang-toggle" onClick={() => setLang(lang === 'en' ? 'zh' : 'en')}
+              lang={lang === 'en' ? 'zh-CN' : 'en'}
+              aria-label={lang === 'en' ? '切换到中文' : 'Switch to English'} title={lang === 'en' ? '切换到中文' : 'Switch to English'}>
+              <span data-on={lang === 'zh' || undefined}>中</span><span data-on={lang === 'en' || undefined}>EN</span>
+            </button>
+            <button type="button" className="tool-btn theme-toggle" onClick={toggle} aria-label={theme === 'dark' ? t('切换到亮色', 'Light mode') : t('切换到深色', 'Dark mode')}
+              title={theme === 'dark' ? t('切换到亮色', 'Light mode') : t('切换到深色', 'Dark mode')} aria-pressed={theme === 'dark'}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <NavLink to="/user" className="user-tool" aria-label="我的" title="个人得分和正在领的论文">
+            <NavLink to="/user" className="user-tool" aria-label={t('我的', 'Me')} title={t('个人得分和正在领的论文', 'Your score and claimed papers')}>
               {me ? <Avatar user={me} size={24} /> : <UserRound size={16} />}
-              <span>我的审计</span>
+              <span>{t('我的审计', 'My audits')}</span>
             </NavLink>
           </div>
         </div>

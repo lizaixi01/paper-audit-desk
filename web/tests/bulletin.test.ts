@@ -3,7 +3,6 @@ import {
   BULLETIN_OFF, BULLETIN_SEEN, bulletinDue, bulletinMuted, hunters, markBulletinSeen, problemRows,
   setBulletinMuted, weeklyTop,
 } from '../src/lib/bulletin'
-import { problemStages, earlyPapers } from '../src/lib/stats'
 import type { ActivityData, Finding, LeanCredit, Overview, Task } from '../src/lib/types'
 
 const tasks: Task[] = [
@@ -96,6 +95,9 @@ describe('weeklyTop 得分王', () => {
 describe('problemRows 实质性问题', () => {
   const overview: Overview = {
     found: [{ paper: 'p-pending', stage: 'pending' }, { paper: 'p-old', stage: 'published' }, { paper: 'p-new', stage: 'publishing' }],
+    // 后端算好的：早期结果论文和各阶段篇数。
+    sections: { early: ['p-early'] },
+    stages: { published: 3, pending: 1, early: 1, total: 4 },
   }
   const findings: Finding[] = [
     { paper: 'p-old', sev: '笔误', title: 'Example 1', source: 'desk', at: '2026-12-10T00:00:00Z' },
@@ -117,9 +119,9 @@ describe('problemRows 实质性问题', () => {
   const pool: Task[] = [{ id: 'p-old', title: '旧论文' }, { id: 'p-new', title: '新论文' }, { id: 'p-pending', title: '待复核论文' }]
   const rows = problemRows(overview, findings, credits, pool)
 
-  it('和 problemStages 是同一批论文：found 加早期结果，不含只有笔误的', () => {
+  it('和后端 stages.total 是同一批论文：found 加 sections.early，不含只有笔误的', () => {
     expect(rows.map((r) => r.paper).sort()).toEqual(['p-early', 'p-new', 'p-old', 'p-pending'])
-    expect(rows).toHaveLength(problemStages(overview, earlyPapers(findings)).total)
+    expect(rows).toHaveLength(Number(overview.stages?.total))
   })
 
   it('已公示（新的在前，旧的 publishing 也算）→ 等 AI 复核 → 早期结果', () => {

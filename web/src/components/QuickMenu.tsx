@@ -10,14 +10,16 @@ import Avatar from './Avatar'
 import { useDefaultUser } from '../lib/useDefaultUser'
 import GroupBadge from './GroupBadge'
 import type { OpenLibrary } from './Library'
+import { useT } from '../lib/i18n'
 
+// 顶栏和手机菜单用同一套名字：同一个入口不能一处叫「看板」、一处叫「数据看板」。
 export const NAV = [
-  { to: '/', id: 'platform', label: '首页', title: '平台介绍' },
-  { to: '/dashboard', id: 'dashboard', label: '看板', title: '数据看板' },
-  { to: '/join', id: 'join', label: '加入', title: '参与审计' },
-  { to: '/findings', id: 'findings', label: '问题', title: '问题与证据' },
-  { to: '/results', id: 'papers', label: '论文', title: '论文库' },
-  { to: '/community', id: 'community', label: '贡献榜', title: '社区贡献' },
+  { to: '/', id: 'platform', label: '首页', en: 'Home' },
+  { to: '/dashboard', id: 'dashboard', label: '看板', en: 'Dashboard' },
+  { to: '/join', id: 'join', label: '加入', en: 'Join' },
+  { to: '/findings', id: 'findings', label: '问题', en: 'Findings' },
+  { to: '/results', id: 'papers', label: '论文', en: 'Papers' },
+  { to: '/community', id: 'community', label: '贡献榜', en: 'Leaderboard' },
 ] as const
 
 type Section = typeof NAV[number]
@@ -34,6 +36,7 @@ function MenuLinks({ section, active, show, close }: Props & { section: Section;
   const { data } = useData(active && section.id === 'findings' ? ['overview'] : [])
   const stages = problemStages(data.overview)
   const { pathname, search, hash } = useLocation()
+  const t = useT()
 
   function page(to: string, label: ReactNode, anchor?: string, count?: number) {
     const here = to === pathname + search + hash
@@ -64,63 +67,63 @@ function MenuLinks({ section, active, show, close }: Props & { section: Section;
     case 'platform': return (
       <>
         <div>
-          <h3>了解平台</h3>
-          {page('/', '首页')}
-          {external(LEAN_PROCESS, '审计流程')}
-          {external(AUDIT_STANDARD, '审计标准')}
+          <h3>{t('了解平台', 'About')}</h3>
+          {page('/', t('首页', 'Home'))}
+          {external(LEAN_PROCESS, t('审计流程', 'Audit process'))}
+          {external(AUDIT_STANDARD, t('审计标准', 'Audit standard'))}
         </div>
         <div>
-          <h3>项目资源</h3>
-          {external(GITHUB, 'GitHub 仓库')}
-          {external(SITE + '/join-zh.txt', '参与说明')}
+          <h3>{t('项目资源', 'Resources')}</h3>
+          {external(GITHUB, t('GitHub 仓库', 'GitHub repository'))}
+          {external(SITE + '/join-zh.txt', t('参与说明', 'How to join (Chinese)'))}
         </div>
       </>
     )
     case 'dashboard': return (
       <div>
-        {page('/dashboard', '审计概览', 'overview')}
-        {page('/dashboard?section=pool', '论文分布', 'pool')}
-        {page('/dashboard?section=directions', '方向进度', 'directions')}
-        {page('/dashboard?section=trend', '提交趋势', 'trend')}
-        {page('/dashboard?section=desk-ai', 'AI 待办', 'desk-ai')}
+        {page('/dashboard', t('审计概览', 'Overview'), 'overview')}
+        {page('/dashboard?section=pool', t('论文分布', 'Paper pool'), 'pool')}
+        {page('/dashboard?section=directions', t('方向进度', 'By direction'), 'directions')}
+        {page('/dashboard?section=trend', t('提交趋势', 'Submission trend'), 'trend')}
+        {page('/dashboard?section=desk-ai', t('AI 待办', 'AI queue'), 'desk-ai')}
       </div>
     )
     case 'join': return (
       <div>
-        {page('/join', '加入指南')}
-        {library('open', '可领取论文')}
-        {page('/join?section=recommend', '推荐论文', 'recommend')}
+        {page('/join', t('加入指南', 'Getting started'))}
+        {library('open', t('可领取论文', 'Open papers'))}
+        {page('/join?section=recommend', t('推荐论文', 'Recommended'), 'recommend')}
       </div>
     )
     case 'findings': return (
       <div>
-        {page('/findings', '全部问题', undefined, stages?.total)}
-        {page('/findings?stage=published', '已公示', 'lean-confirmed-title', stages?.published)}
-        {page('/findings?stage=reviewing', '复核中', 'reviewing', stages?.pending)}
-        {page('/findings?stage=misprints', '只有笔误或轻微问题', 'misprints')}
+        {page('/findings', t('全部问题', 'All findings'), undefined, stages?.total)}
+        {page('/findings?stage=published', t('已公示', 'Published'), 'lean-confirmed-title', stages?.published)}
+        {page('/findings?stage=reviewing', t('复核中', 'Under review'), 'reviewing', stages?.pending)}
+        {page('/findings?stage=misprints', t('只有笔误或轻微问题', 'Typos and minor issues only'), 'misprints')}
       </div>
     )
     case 'papers': return (
       <>
         <div>
-          <h3>查阅论文</h3>
-          {page('/results?section=bounty', '赏金榜', 'bounty')}
-          {page('/results?section=lean', '已提交的论文', 'lean')}
-          {library('all', '审计池论文')}
-          {library('saved', '我的收藏')}
+          <h3>{t('查阅论文', 'Browse papers')}</h3>
+          {page('/results?section=bounty', t('赏金榜', 'Bounties'), 'bounty')}
+          {page('/results?section=lean', t('已提交的论文', 'Submitted papers'), 'lean')}
+          {library('all', t('审计池论文', 'Audit pool'))}
+          {library('saved', t('我的收藏', 'Saved'))}
         </div>
         <div>
-          <h3>Lean 命题</h3>
-          {page('/results?filter=proved', '已证明')}
-          {page('/results?filter=frozen', '待证明')}
-          {page('/results?filter=done', '问题已公示')}
+          <h3>{t('Lean 命题', 'Lean statements')}</h3>
+          {page('/results?filter=proved', t('已证明', 'Proved'))}
+          {page('/results?filter=frozen', t('待证明', 'Awaiting proof'))}
+          {page('/results?filter=done', t('问题已公示', 'Finding published'))}
         </div>
       </>
     )
     case 'community': return (
       <div>
-        {page('/community', '贡献榜')}
-        {page('/community#pioneers', '审计先驱者', 'pioneers')}
+        {page('/community', t('贡献榜', 'Leaderboard'))}
+        {page('/community#pioneers', t('审计先驱者', 'Pioneers'), 'pioneers')}
         <GroupBadge />
       </div>
     )
@@ -131,13 +134,14 @@ function MenuLinks({ section, active, show, close }: Props & { section: Section;
 function DesktopNav() {
   const { pathname } = useLocation()
   const rail = useSelectionRail(pathname)
+  const t = useT()
   return (
-    <nav className="desk-nav" ref={rail} aria-label="主导航">
+    <nav className="desk-nav" ref={rail} aria-label={t('主导航', 'Main')}>
       {NAV.map(item => (
         <div key={item.id} className="nav-slot" data-rail-current={pathname === item.to ? '' : undefined}>
           <NavLink to={item.to} end className="nav-link" onClick={() => {
             if (pathname === item.to) window.scrollTo({ top: 0 })
-          }}>{item.label}</NavLink>
+          }}>{t(item.label, item.en)}</NavLink>
         </div>
       ))}
     </nav>
@@ -167,6 +171,7 @@ function MobileNav(props: Props) {
   const drawer = useRef<HTMLDialogElement>(null)
   const list = useRef<HTMLElement>(null)
   const [selected, toggle] = useState('')
+  const t = useT()
   const close = () => drawer.current?.close()
   useEffect(() => { close() }, [location.key])
 
@@ -199,27 +204,27 @@ function MobileNav(props: Props) {
 
   return (
     <>
-      <button title="快捷菜单" className="tool-btn menu-trigger" type="button" onClick={openMenu}
-        aria-label="打开快捷菜单" aria-haspopup="dialog" aria-controls="desk-menu"><Menu size={21} /></button>
-      <dialog className="quick-menu" id="desk-menu" aria-label="快捷菜单" ref={drawer}>
+      <button title={t('快捷菜单', 'Menu')} className="tool-btn menu-trigger" type="button" onClick={openMenu}
+        aria-label={t('打开快捷菜单', 'Open menu')} aria-haspopup="dialog" aria-controls="desk-menu"><Menu size={21} /></button>
+      <dialog className="quick-menu" id="desk-menu" aria-label={t('快捷菜单', 'Menu')} ref={drawer}>
         <div className="menu-sheet">
           <div className="menu-heading">
-            <Link to="/" onClick={() => home('/')}><BrandMark />论文审计台</Link>
-            <button type="button" aria-label="关闭快捷菜单" onClick={close}><X size={22} strokeWidth={1.55} /></button>
+            <Link to="/" onClick={() => home('/')}><BrandMark /><span className="pad-wordmark-name">{t('论文审计台', 'Paper Audit Desk')}</span></Link>
+            <button type="button" aria-label={t('关闭快捷菜单', 'Close menu')} onClick={close}><X size={22} strokeWidth={1.55} /></button>
           </div>
-          <nav className="menu-index" aria-label="主导航" ref={list}>
+          <nav className="menu-index" aria-label={t('主导航', 'Main')} ref={list}>
             {NAV.map(item => (
-              <MenuGroup key={item.id} selected={selected} toggle={toggle} id={item.id} label={item.title}>
+              <MenuGroup key={item.id} selected={selected} toggle={toggle} id={item.id} label={t(item.label, item.en)}>
                 <MenuLinks {...props} section={item} active={selected === item.id} close={close} />
               </MenuGroup>
             ))}
             <NavLink to="/user" onClick={() => home('/user')}>
-              我的审计{me && <Avatar user={me} size={30} />}
+              {t('我的审计', 'My audits')}{me && <Avatar user={me} size={30} />}
             </NavLink>
           </nav>
           <div className="menu-actions">
-            <button type="button" aria-haspopup="dialog" onClick={() => { close(); props.show('all') }}>查找论文</button>
-            <Link to="/join" onClick={() => home('/join')}>带 AI 加入</Link>
+            <button type="button" aria-haspopup="dialog" onClick={() => { close(); props.show('all') }}>{t('查找论文', 'Find papers')}</button>
+            <Link to="/join" onClick={() => home('/join')}>{t('带 AI 加入', 'Join with AI')}</Link>
           </div>
         </div>
       </dialog>

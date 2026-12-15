@@ -3274,9 +3274,10 @@ function bulletinExpected() {
     if (rows.length) { week = { label, rows }; break; }
   }
 
-  const found = readData('overview').found || [];
+  const overview = readData('overview');
+  const found = overview.found || [];
   const seen = new Set(found.map(f => f.paper));
-  const early = new Set(readData('findings').filter(f => f.source !== 'desk' && !seen.has(f.paper)).map(f => f.paper));
+  const early = new Set(((overview.sections || {}).early || []).map(String).filter(p => !seen.has(p)));
   const pending = found.filter(f => f.stage === 'pending').length;
   const published = found.length - pending + early.size;
   return { hunters, week, published, pending, early: early.size, any: hunters.length > 0 || !!week || published > 0 };

@@ -2,13 +2,12 @@ import type { ActivityData, Finding, LeanCredit, Overview, Task } from './types'
 import { DAY, cnToday, mondayIndex, ymd } from './activity'
 import { num, str, term } from './format'
 import { AI_USER } from './owners'
-import { earlyPapers } from './stats'
 
 /**
  * 公告栏弹窗的三块内容，全部从已有数据推出来，不新增口径：
  * - 赏金猎人：lean_credits 里本台流程（source=desk）的得分，只看带醒目标签（tasks.spotlight：知名作者、里程碑）的论文。
  * - 得分王：activity.json 按天的得分，按北京时间自然周（周一起）合计，和用户页热力图、贡献榜本月榜同一份数据。
- * - 实质性问题：overview.found 加早期结果，和 stats.problemStages 的 total 是同一批论文。
+ * - 实质性问题：overview.found 加 overview.sections.early（都是后端算的），和 stats.problemStages 的 total 是同一批论文。
  */
 
 /**
@@ -22,6 +21,14 @@ const KIND_SHORT: Record<string, string> = {
   problem_misprint: '笔误、轻微或待定性（基础分）',
 }
 const KIND_ORDER = Object.keys(KIND_SHORT)
+
+/** 弹窗切到英文时的短名（键是 KIND_SHORT 的中文短名）。 */
+export const KIND_SHORT_EN: Record<string, string> = {
+  审完一篇: 'audited the paper',
+  证出主定理: 'proved the main theorem',
+  找到问题: 'found a problem',
+  '笔误、轻微或待定性（基础分）': 'typo, minor or unclassified (base points)',
+}
 
 export interface Hunter {
   user: string
@@ -163,7 +170,8 @@ export function problemRows(overview: Overview | null | undefined, findings: rea
   const seen = new Set(found.map((f) => String(f.paper)))
   const rows = [
     ...found.map((f) => row(String(f.paper), f.stage === 'pending' ? 'pending' : 'published')),
-    ...earlyPapers(findings as Finding[] | null | undefined).filter((p) => !seen.has(p)).map((p) => row(p, 'early')),
+    // 早期结果的论文由后端列出（overview.sections.early），前端不再自己推。
+    ...(overview?.sections?.early || []).map(String).filter((p) => !seen.has(p)).map((p) => row(p, 'early')),
   ]
   rows.sort((a, b) => STAGE_ORDER[a.stage] - STAGE_ORDER[b.stage] || b.at.localeCompare(a.at) || a.paper.localeCompare(b.paper))
   return rows.map(({ at: _at, ...r }) => r)

@@ -14,7 +14,7 @@ function padSymbol(label: string): 'open' | 'turnstile' | 'qed' | 'refute' | 'pl
   if (label.includes('已冻结')) return 'open'
   if (label.includes('可领取') || label.includes('核实中') || label.includes('排队') || label.includes('在做')) return 'turnstile'
   if (label.includes('证明成立') || label === '已证明' || label === '已审完') return 'qed'
-  if (label.includes('Lean 确认') || label.includes('Lean 证伪') || label.includes('发现反例')) return 'refute'
+  if (label.includes('Lean 确认') || label.includes('Lean-confirmed') || label.includes('Lean 证伪') || label.includes('发现反例')) return 'refute'
   return 'plain'
 }
 
