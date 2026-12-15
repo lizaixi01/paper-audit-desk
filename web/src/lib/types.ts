@@ -218,6 +218,8 @@ export interface LeanReport {
   issue?: Num
   at?: string
   status?: string
+  /** 公示前审计台 AI 自动开的写法复核（靠复核冻结的证伪），不是有人提异议。 */
+  auto?: boolean
 }
 
 /** 审计台 AI 的自动关卡：版本核对、Python 重算、定性，通过后当场公示（publish_at 是公示时间）。 */
@@ -377,6 +379,11 @@ export interface Proposal {
 export type ProgressTone = 'todo' | 'wait' | 'good' | 'problem' | 'minor' | 'neutral'
 export interface ProgressKind { stage: number; tone: ProgressTone; say: string }
 export interface ProgressRow { id: string; k: string; label?: string; why?: string; since?: string }
+/** 派给这个人的复核（k=duty，还没交第二版）和交了第二版、等他证等价的（k=peer_equiv）。和 desk.py mine 的同一份。 */
+export interface ProgressDuty {
+  id: string; k: 'duty' | 'peer_equiv' | string; paper: string; title: string; next: string; say: string
+  label?: string; since?: string; until?: string; of?: string
+}
 export interface ProgressPaper {
   paper: string
   title: string
@@ -398,6 +405,8 @@ export interface ProgressUser {
   /** 领了还没交的篇数 */
   claimed: number
   papers: ProgressPaper[]
+  /** 交一份审一份：手里的复核。旧数据没有。 */
+  duties?: ProgressDuty[]
 }
 export interface ProgressData {
   schema: number
@@ -405,6 +414,17 @@ export interface ProgressData {
   kinds: Record<string, ProgressKind>
   users: Record<string, ProgressUser>
 }
+
+/** data/owners.json（tools/lean_desk.py claim_owners）：每条没走完的命题现在等谁。前端只翻译，不自己推导。 */
+export interface OwnersData {
+  schema: number
+  /** [用户名（'' 是还没人接，desk-ai 是审计台 AI）, says 的代码] */
+  owners: Record<string, [string, string]>
+  says: Record<string, string>
+}
+
+/** data/duties.json（tools/lean_desk.py DUTIES）：派出去、还没交的复核，按命题编号。租期 DUTY_HOURS 小时，过期的机器人每小时收回。 */
+export type DutiesData = Record<string, { user: string; at: string; issue?: number; paper?: string }>
 
 export interface DataMap {
   activity: ActivityData
@@ -424,6 +444,8 @@ export interface DataMap {
   agents: AgentsData
   ai_usage: AiUsageRow[]
   progress: ProgressData
+  owners: OwnersData
+  duties: DutiesData
 }
 
 export type DataName = keyof DataMap

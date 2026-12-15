@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3304s4
 
 noncomputable def lubellMass (m : ℕ) {n : ℕ} (Fam : Finset (Finset (Fin n))) : ℝ :=

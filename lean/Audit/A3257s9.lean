@@ -4,27 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3257s9
 
-def prefixSums (α : List ℕ) : List ℕ :=
-  (α.inits.map List.sum).drop 1
-
-def Des (α : List ℕ) : Finset ℕ :=
-  (prefixSums α).dropLast.toFinset
-
-def listsUpTo : ℕ → ℕ → Finset (List ℕ)
-  | 0, _ => {[]}
-  | k + 1, m => {[]} ∪ (Finset.range (m + 1)).biUnion fun a => (listsUpTo k m).image fun t => a :: t
-
-def compsFinset (n : ℕ) : Finset (List ℕ) :=
-  (listsUpTo n n).filter fun β => β.sum = n ∧ ∀ a ∈ β, 0 < a
-
-def armDP (β : List ℕ) : List ℕ :=
-  β.flatMap List.range
-
-def doff (α β : List ℕ) : ℕ :=
-  ∑ i ∈ Finset.range β.sum, if (armDP β).getD i (β.sum + 1) = 0 then α.length - 1 - (prefixSums α).countP (fun s => decide (s < i + 1)) else 0
-
+def desList (α : List ℕ) : List ℕ :=
+  ((α.scanl (fun a b => a + b) 0).tail).dropLast
+def IsComp (n : ℕ) (α : List ℕ) : Prop :=
+  (∀ x ∈ α, 0 < x) ∧ α.sum = n
+def CompLE (α β : List ℕ) : Prop :=
+  ∀ x ∈ desList β, x ∈ desList α
 def claim_1 : Prop :=
-  ∀ (Bsym Csym : List ℕ → Polynomial ℚ) (n : ℕ), 0 ≤ n → ∀ α : List ℕ, (∀ a ∈ α, 0 < a) → α.sum = n →
-    Bsym α = ∑ β ∈ Finset.filter (fun β => Des α ⊆ Des β) (compsFinset n), Polynomial.X ^ doff α β * Csym β
+  ∀ (Sym : Type) [Ring Sym] (q : Sym)
+    (B C : Sym → List ℕ → Sym)
+    (doff : List ℕ → List ℕ → ℕ)
+    (n : ℕ), 0 ≤ n →
+      ∀ (α : List ℕ), IsComp n α →
+        ∀ (S : Finset (List ℕ)),
+          (∀ β, β ∈ S ↔ IsComp n β ∧ CompLE β α) →
+            B q α = ∑ β ∈ S, q ^ (doff α β) * C q β
 
 end Audit.A3257s9

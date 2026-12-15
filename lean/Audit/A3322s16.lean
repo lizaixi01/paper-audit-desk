@@ -1,13 +1,53 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3322s16
 
-noncomputable def edgeDist {V : Type*} (G : SimpleGraph V) (e : V × V) (v : V) : ℕ := min (G.dist e.1 v) (G.dist e.2 v)
-noncomputable def IsEdgeMetricGenerator {V : Type*} (G : SimpleGraph V) (S : Finset V) : Prop := ∀ e f : {p : V × V // G.Adj p.1 p.2}, e ≠ f → ∃ s ∈ S, edgeDist G e.1 s ≠ edgeDist G f.1 s
-noncomputable def edimVal {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ := sInf {k | ∃ S : Finset V, S.card = k ∧ IsEdgeMetricGenerator G S}
-noncomputable def Satisfiable {n : ℕ} (C : Finset (Finset (Fin n × Bool))) : Prop := ∃ assign : Fin n → Bool, ∀ c ∈ C, ∃ lit ∈ c, assign lit.1 = lit.2
-noncomputable def claim_1 : Prop := ∀ (n m r : ℕ) (C : Finset (Finset (Fin n × Bool))) {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V), G.Connected → C.card = m → (∀ c ∈ C, c.card = 3) → r = 2 * m + n → edimVal G = r → Satisfiable C
+structure ClauseLit where
+  v : Nat
+  pos : Bool
+
+structure Clause where
+  lits : List ClauseLit
+
+structure Formula3SAT where
+  clauses : List Clause
+  nVars : Nat
+
+structure GraphG where
+  adj : Nat → Nat → Prop
+  dist : Nat → Nat → Nat
+  edgeList : List (Nat × Nat)
+
+def edgeDist (G : GraphG) (v : Nat) (e : Nat × Nat) : Nat :=
+  min (G.dist v e.1) (G.dist v e.2)
+
+def IsEdgeMetricGenerator (G : GraphG) (S : Finset Nat) : Prop :=
+  ∀ e₁ e₂ : Nat × Nat,
+    e₁ ∈ G.edgeList →
+    e₂ ∈ G.edgeList →
+    e₁ ≠ e₂ →
+    ∃ v ∈ S, edgeDist G v e₁ ≠ edgeDist G v e₂
+
+def edimEq (G : GraphG) (r : Nat) : Prop :=
+  (∃ S : Finset Nat, IsEdgeMetricGenerator G S ∧ S.card = r) ∧
+    (∀ S : Finset Nat, IsEdgeMetricGenerator G S → r ≤ S.card)
+
+def Satisfiable (F : Formula3SAT) : Prop :=
+  ∃ assignment : Nat → Bool,
+    ∀ cl ∈ F.clauses,
+      ∃ lit ∈ cl.lits,
+        assignment lit.v = lit.pos
+
+structure ReductionData where
+  formula : Formula3SAT
+  graph : GraphG
+  r : Nat
+
+def claim_1 : Prop :=
+  ∀ D : ReductionData,
+    edimEq D.graph D.r →
+      Satisfiable D.formula
 
 end Audit.A3322s16

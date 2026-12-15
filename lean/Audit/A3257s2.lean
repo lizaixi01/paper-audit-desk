@@ -4,6 +4,10 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3257s2
 
-def claim_1 : Prop := ∀ (R : Type) [Ring R] (q : R) (Bop : ℤ → R) (m n : ℤ), Bop m * Bop n - q * Bop (m + 1) * Bop (n - 1) = q * Bop n * Bop m - Bop (n - 1) * Bop (m + 1) ∧ Bop m * Bop (m + 1) = q * Bop (m + 1) * Bop m
+/-- Corollary 3.4: The B-operator commutation relation. -/
+def claim_1 : Prop :=
+  ∀ (Op : Type*) [Ring Op] (q : Op) (B : ℤ → Op),
+    (∀ m n : ℤ, q * B m * B n - B (m + 1) * B (n - 1) = q * B n * B m - B (n - 1) * B (m + 1)) ∧
+    (∀ m : ℤ, B m * B (m + 1) = q * B (m + 1) * B m)
 
 end Audit.A3257s2

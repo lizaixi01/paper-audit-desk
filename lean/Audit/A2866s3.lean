@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2866s3
 
 noncomputable def nbrSet {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Finset V :=

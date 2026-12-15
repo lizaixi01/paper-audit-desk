@@ -1,19 +1,27 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s35
 
-def Ncnt {F : Type*} [Field F] [Fintype F] [DecidableEq F] (D : Finset F) (k : ℕ) (b : F) : ℕ :=
-  ((D.powersetCard k).filter (fun s => (∑ x ∈ s, x) = b)).card
-def binomQ (x : ℚ) (k : ℕ) : ℚ :=
-  (∏ i ∈ Finset.range k, (x - (i : ℚ))) / (Nat.factorial k : ℚ)
+noncomputable def fallingReal (x : ℝ) (k : ℕ) : ℝ :=
+  ∏ i ∈ Finset.range k, (x - (i : ℝ))
+
+noncomputable def genChooseReal (x : ℝ) (k : ℕ) : ℝ :=
+  fallingReal x k / (k.factorial : ℝ)
+
+def subsetSumCount (K : Type*) [Field K] [Fintype K] [DecidableEq K] (D : Finset K) (k : ℕ) (b : K) : ℕ :=
+  ((D.powersetCard k).filter (fun s => ∑ x ∈ s, x = b)).card
+
 def claim_1 : Prop :=
-  ∀ (F : Type*) [Field F] [Fintype F] [DecidableEq F] (p : ℕ) [CharP F p] [Fact p.Prime]
-    (k : ℕ) (b : F), 2 < Fintype.card F → k % p = p - 1 → (∃ r : ℕ, b = (r : F)) →
-    (Ncnt (Finset.univ \ {0, 1}) k b : ℚ) =
-      (1 / (Fintype.card F : ℚ)) * (Nat.choose (Fintype.card F - 2) k : ℚ) +
-        (-1 : ℚ) ^ (k + k / p) * (((Fintype.card F : ℚ) - (p : ℚ)) / (Fintype.card F : ℚ)) *
-          binomQ ((Fintype.card F : ℚ) / (p : ℚ) - 2) (k / p)
+  ∀ (p : ℕ), p.Prime →
+  ∀ (K : Type*) [Field K] [Fintype K] [DecidableEq K] [CharP K p],
+  ∀ (k : ℕ) (b : K),
+    k % p = p - 1 →
+    (∃ n : ℕ, b = (n : K)) →
+    ((subsetSumCount K (Finset.univ \ {0, 1}) k b : ℕ) : ℝ) =
+      (1 / (Fintype.card K : ℝ)) * genChooseReal ((Fintype.card K : ℝ) - 2) k +
+      (-1 : ℝ) ^ (k + k / p) * (((Fintype.card K : ℝ) - (p : ℝ)) / (Fintype.card K : ℝ)) *
+        genChooseReal ((Fintype.card K : ℝ) / (p : ℝ) - 2) (k / p)
 
 end Audit.A3348s35

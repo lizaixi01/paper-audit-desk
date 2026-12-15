@@ -4,17 +4,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3818s15
 
+def pauliBasisVecXX : Fin 4 → ZMod 2 := ![0, 0, 1, 1]
+
+def pauliBasisVecXZ : Fin 4 → ZMod 2 := ![0, 1, 1, 0]
+
+def pauliBasisVecZX : Fin 4 → ZMod 2 := ![1, 0, 0, 1]
+
+def pauliBasisVecZZ : Fin 4 → ZMod 2 := ![1, 1, 0, 0]
+
+def orderedPauliBasisCode0 : Fin 4 → (Fin 4 → ZMod 2) :=
+  ![pauliBasisVecXX, pauliBasisVecXZ, pauliBasisVecZX, pauliBasisVecZZ]
+
 def claim_1 : Prop :=
-  let XX : Fin 4 → ZMod 2 := ![1, 0, 1, 0]
-  let XZ : Fin 4 → ZMod 2 := ![1, 0, 0, 1]
-  let ZX : Fin 4 → ZMod 2 := ![0, 1, 1, 0]
-  let ZZ : Fin 4 → ZMod 2 := ![0, 1, 0, 1]
-  let v : Fin 4 → (Fin 4 → ZMod 2) :=
-    fun i =>
-      if i = ⟨0, by omega⟩ then XX
-      else if i = ⟨1, by omega⟩ then XZ
-      else if i = ⟨2, by omega⟩ then ZX
-      else ZZ
-  LinearIndependent (R := ZMod 2) (fun x : Fin 4 => v x)
+  LinearIndependent (ZMod 2) orderedPauliBasisCode0 ∧
+    Submodule.span (ZMod 2) (Set.range orderedPauliBasisCode0) = ⊤
 
 end Audit.A3818s15

@@ -4,7 +4,13 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3825s17
 
-def fidSq {n : ℕ} (sq : Matrix (Fin n) (Fin n) ℂ → Matrix (Fin n) (Fin n) ℂ) (ρ σ : Matrix (Fin n) (Fin n) ℂ) : ℂ := (Matrix.trace (sq ρ * σ * sq ρ)) ^ 2
-def claim_1 : Prop := ∀ (n : ℕ) (sq : Matrix (Fin n) (Fin n) ℂ → Matrix (Fin n) (Fin n) ℂ) (ρ σ : Matrix (Fin n) (Fin n) ℂ), (∀ x : Matrix (Fin n) (Fin n) ℂ, sq x * sq x = x) → fidSq sq ρ σ = (Matrix.trace (sq ρ * σ * sq ρ)) ^ 2
+def claim_1 : Prop :=
+  ∀ (n : Type*) [Fintype n] [DecidableEq n]
+    (ρ σ : Matrix n n ℝ),
+    ρ.PosSemidef → σ.PosSemidef →
+    ρ.trace = 1 → σ.trace = 1 →
+    ∃ (sqrtρ : Matrix n n ℝ),
+      sqrtρ * sqrtρ = ρ ∧ sqrtρ.PosSemidef ∧
+      (sqrtρ * σ * sqrtρ).trace ^ 2 ≤ 1
 
 end Audit.A3825s17

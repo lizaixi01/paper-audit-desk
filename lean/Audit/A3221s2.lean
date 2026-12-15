@@ -1,22 +1,35 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3221s2
 
-noncomputable def alphaOf {Aux D O : Type} [Fintype O] (adj : D → D → Prop) (P : Aux → D → O → ℝ) (lam : ℝ) : ℝ :=
-  ⨆ aux, ⨆ d, ⨆ d', ⨆ _ : adj d d', Real.log (∑ o, P aux d o * Real.exp (lam * Real.log (P aux d o / P aux d' o)))
-noncomputable def IsMech {Aux D O : Type} [Fintype O] (P : Aux → D → O → ℝ) : Prop :=
-  ∀ aux d, (∀ o, 0 ≤ P aux d o) ∧ ∑ o, P aux d o = 1
-noncomputable def IsDP {Aux D O : Type} [Fintype O] (adj : D → D → Prop) (P : Aux → D → O → ℝ) (eps delta : ℝ) : Prop :=
-  ∀ aux d d', adj d d' → ∀ S : Finset O, (∑ o ∈ S, P aux d o) ≤ Real.exp eps * (∑ o ∈ S, P aux d' o) + delta
+noncomputable def IsDP {Domain Range : Type} (Adj : Domain → Domain → Prop)
+    (Pr : Domain → Set Range → ℝ) (eps delta : ℝ) : Prop :=
+  ∀ d d' : Domain, Adj d d' → ∀ S : Set Range,
+    Pr d S ≤ Real.exp eps * Pr d' S + delta
+
+noncomputable def AlphaIsMax {Aux Domain : Type}
+    (mom : Aux → Domain → Domain → ℝ → ℝ) (alpha : ℝ → ℝ) : Prop :=
+  ∀ lam : ℝ, IsLeast {y : ℝ | ∀ aux : Aux, ∀ d d' : Domain, mom aux d d' lam ≤ y}
+    (alpha lam)
+
 noncomputable def claim_1 : Prop :=
-  ∀ (Aux D O : Type) [Fintype O] (adj : D → D → Prop) (P : Aux → D → O → ℝ),
-    IsMech P →
-    ((∀ (k : ℕ) (Mseq : ∀ i : Fin k, (Fin k → O) → D → O → ℝ) (Mcomp : Unit → D → (Fin k → O) → ℝ),
-        (∀ i, IsMech (Mseq i)) →
-        (∀ d o, Mcomp () d o = ∏ i, Mseq i o d (o i)) →
-        ∀ lam : ℝ, alphaOf adj Mcomp lam ≤ ∑ i, alphaOf adj (Mseq i) lam) ∧
-     (∀ eps : ℝ, 0 < eps → IsDP adj P eps (⨅ lam : ℝ, Real.exp (alphaOf adj P lam - lam * eps))))
+  ∀ {Domain Aux : Type} {Adj : Domain → Domain → Prop}
+    {RangeSeq : ℕ → Type}
+    {ProdRange : Type}
+    {MechSeq : ∀ i : ℕ, (((j : ℕ) → j < i → RangeSeq j) × Domain) → RangeSeq i}
+    {PrComposite : Domain → Set ProdRange → ℝ}
+    {PrSeq : ∀ i : ℕ, (((j : ℕ) → j < i → RangeSeq j) × Domain) → Set (RangeSeq i) → ℝ}
+    {momComposite : Aux → Domain → Domain → ℝ → ℝ}
+    {momSeq : ∀ i : ℕ, (((j : ℕ) → j < i → RangeSeq j)) → Domain → Domain → ℝ → ℝ}
+    {alphaM : ℝ → ℝ} {alphaSeq : ℕ → ℝ → ℝ} {k : ℕ},
+    AlphaIsMax momComposite alphaM →
+    (∀ i : ℕ, AlphaIsMax (momSeq i) (alphaSeq i)) →
+    ((∀ lam : ℝ, ∀ eps : ℝ, 0 < eps →
+      IsDP Adj PrComposite eps (⨅ lam' : ℝ, Real.exp (alphaM lam' - lam' * eps))) →
+    (∀ lam : ℝ, alphaM lam ≤ ∑ i ∈ Finset.range k, alphaSeq i lam) ∧
+    (∀ eps : ℝ, 0 < eps →
+      IsDP Adj PrComposite eps (⨅ lam : ℝ, Real.exp (alphaM lam - lam * eps))))
 
 end Audit.A3221s2

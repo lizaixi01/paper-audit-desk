@@ -1,22 +1,13 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2883s2
 
-def fallingFactorial (n : ℤ) : ℕ → ℤ
-  | 0 => 1
-  | k + 1 => n * fallingFactorial n k
+def binom : ℤ → ℤ → ℤ := fun n k =>
+  if h : k < 0 then 0
+  else (Finset.range (Int.toNat k)).prod (fun i => n - (i : ℤ)) / (Nat.factorial (Int.toNat k) : ℤ)
 
-def paperBinomial (n k : ℤ) : ℚ :=
-  if 0 ≤ k then
-    (fallingFactorial n k.toNat : ℚ) / (Nat.factorial k.toNat : ℚ)
-  else
-    0
-
-def claim_1 : Prop :=
-  ∀ n k : ℤ,
-    paperBinomial n k =
-      paperBinomial (n - 1) k + paperBinomial (n - 1) (k - 1)
+def claim_1 : Prop := ∀ n k : ℤ, binom n k = binom (n - 1) k + binom (n - 1) (k - 1)
 
 end Audit.A2883s2

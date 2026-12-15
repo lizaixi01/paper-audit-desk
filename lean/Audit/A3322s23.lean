@@ -1,28 +1,21 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3322s23
 
-def hammingDistance (n : ℕ) (x y : Fin n → Bool) : ℕ :=
-  Fintype.card {i : Fin n // x i ≠ y i}
-
-def toggle (n : ℕ) (x : Fin n → Bool) (i : Fin n) : Fin n → Bool :=
-  Function.update x i (!x i)
-
-def QEdge (n : ℕ) : Type :=
-  {e : (Fin n → Bool) × Fin n // e.1 e.2 = false}
-
-def edgeDistance (n : ℕ) (e : QEdge n) (v : Fin n → Bool) : ℕ :=
-  min (hammingDistance n e.val.1 v)
-      (hammingDistance n (toggle n e.val.1 e.val.2) v)
-
-def edgeMetricGenerator (n : ℕ) (S : Finset (Fin n → Bool)) : Prop :=
-  ∀ e₁ e₂ : QEdge n, e₁ ≠ e₂ →
-    ∃ s ∈ S, edgeDistance n e₁ s ≠ edgeDistance n e₂ s
-
+noncomputable def distEdgeFn {V : Type*} (G : SimpleGraph V) (v : V) (e : V × V) : Nat :=
+  min (G.dist v e.1) (G.dist v e.2)
+def IsEdgeGenFn {V : Type*} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ e f : V × V, G.Adj e.1 e.2 → G.Adj f.1 f.2 → e ≠ f →
+    ¬ (e.1 = f.2 ∧ e.2 = f.1) →
+    ∃ s ∈ S, distEdgeFn G s e ≠ distEdgeFn G s f
+noncomputable def edimFn {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Nat := by
+  classical
+  exact if h : ∃ k, ∃ S : Finset V, S.card = k ∧ IsEdgeGenFn G S then Nat.find h else 0
+def hypercubeFn (n : Nat) : SimpleGraph (Fin n → Bool) :=
+  SimpleGraph.fromRel (fun a b => ∃ i, a i ≠ b i ∧ ∀ j, j ≠ i → a j = b j)
 def claim_1 : Prop :=
-  ∀ n : ℕ, 0 < n →
-    ∃ S : Finset (Fin n → Bool), S.card ≤ n ∧ edgeMetricGenerator n S
+  ∀ n : Nat, 1 ≤ n → edimFn (hypercubeFn n) ≤ n
 
 end Audit.A3322s23

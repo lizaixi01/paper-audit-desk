@@ -7,6 +7,16 @@ import { VALID_PARTNER_STATUSES } from './desk'
  */
 const AI_USER = 'desk-ai'
 const TRIES = 3 // 同一件事最多跨几轮巡检重试
+/** 交一份审一份（与 tools/lean_desk.py 的 PEER_SECOND 一致）：第二版由参与者交，AI 不再写第二版、找反例，只做不调模型的自动等价和裁判。 */
+export const PEER_SECOND = true
+/** 冻结也交给复核（lean_desk.PEER_FREEZE）：待审命题等参与者写第二版、证等价；24 小时没人接才轮到 AI 审核。 */
+export const PEER_FREEZE = true
+/** 一次性清仓（lean_desk.PEER_CUTOFF）：交一份审一份上线前交的形式化照老办法全由审计台 AI 做——待审的立刻审核，
+ * 证伪和审计包证明缺第二版的由 AI 盲写、证等价；不派人。已经派出去的复核照旧、AI 不抢。 */
+export const PEER_CUTOFF = '2026-12-15T06:49:57Z'
+const REVIEW_FALLBACK_HOURS = 24 // lean_desk.REVIEW_FALLBACK_HOURS
+const DUTY_HOURS = 24 // lean_desk.DUTY_HOURS：复核租期
+const PEER_GRACE_HOURS = 48 // 参与者的第二版交上来后，留给大家证等价的时间；过了才裁判（lean_desk.PEER_GRACE_HOURS）
 const HUNT_TRIES = 3 // 找反例：没做完的最多试三轮；AI 判断成立的不再试
 const HUNT_PER_PAPER = 5 // 与 ai_desk._cap_hunts 一致，已用掉的名额也算在内
 /** 没有巡检记录时的默认每轮配额，和 ai_desk.py 的 LIMITS 一致。 */
@@ -80,6 +90,13 @@ export interface AiTodoModel {
 
 const tries = (x: Rec | undefined, k = 'tries') => Number((x || {})[k] || 0)
 const lower = (v: unknown) => String(v || '').toLowerCase()
+
+function equivalent(c: Rec, claims: Record<string, Rec>): boolean {
+  return (c.equiv || []).some((e: Rec) => {
+    const d = claims[e.other]
+    return d && d.status !== 'retired' && lower(d.user) !== lower(c.user)
+  })
+}
 
 function confirmed(c: Rec, claims: Record<string, Rec>): boolean {
   if (c.status !== 'refuted') return false
@@ -160,6 +177,8 @@ export function buildAiTodo(
   lean: LeanData | null | undefined,
   usage?: AiUsageRow[] | null,
   proposals?: Proposal[] | null,
+  { peerSecond = PEER_SECOND, peerFreeze = PEER_FREEZE && peerSecond, now = Date.now(), duties = null, cutoff = PEER_CUTOFF }:
+    { peerSecond?: boolean; peerFreeze?: boolean; now?: number; duties?: Record<string, { at?: string }> | null; cutoff?: string } = {},
 ): AiTodoModel {
   const claims = (lean?.claims || {}) as Record<string, Rec>
   const forms = (lean?.forms || {}) as Record<string, Rec>
@@ -174,9 +193,24 @@ export function buildAiTodo(
 
   // ---- 快车道：等着回复的人在等的活 ----
   // 审核：有待审命题、AI 还没审过的形式化
-  const reviewAll = fs.filter((f) => human(f)
-    && (byForm.get(f.id) || []).some((c) => c.status === 'pending')
-    && !(byForm.get(f.id) || []).some((c) => (c.reviews || []).some((r: Rec) => r.user === AI_USER)))
+  // 交一份审一份（lean_desk.review_due_forms）：只有交上来超过 24 小时、还有待审命题没人交第二版、
+  // 也没有派出去还在租期里的复核的，才轮到 AI 兜底审核
+  const hoursSince = (at: unknown) => { const t0 = Date.parse(String(at || '')); return Number.isFinite(t0) ? (now - t0) / 3600e3 : Infinity }
+  const leased = (cid: string) => !!duties?.[cid] && hoursSince(duties[cid].at) < DUTY_HOURS
+  // 清仓批次（lean_desk.legacy）：形式化在截止时间之前交
+  const legacy = (c: Rec) => { const at = String((forms[c.form] || {}).at || ''); return !!at && at < cutoff }
+  const blindSecond = (c: Rec) => (forms[secondId(c.id)] || {}).second_of === c.id
+  const unreviewed = (c: Rec) => c.status === 'pending' && !(c.reviews || []).some((r: Rec) => r.user === AI_USER)
+  // AI 审核按整份形式化审：这份里有人在写或刚交第二版（不到 24 小时）时整份先不审
+  const inReview = (c: Rec) => leased(c.id) || (blindSecond(c) && hoursSince(forms[secondId(c.id)].at) < REVIEW_FALLBACK_HOURS)
+  const dueClaim = (f: Rec, c: Rec) => (legacy(c) && !blindSecond(c)) || (hoursSince(f.at) >= REVIEW_FALLBACK_HOURS
+    && (!forms[secondId(c.id)] || hoursSince(forms[secondId(c.id)].at) >= REVIEW_FALLBACK_HOURS))
+  const reviewAll = fs.filter((f: Rec): boolean => {
+    if (!human(f)) return false
+    const open = (byForm.get(f.id) || []).filter(unreviewed)
+    if (!peerFreeze) return open.length > 0
+    return !open.some(inReview) && open.some((c) => dueClaim(f, c))
+  })
   const review = reviewAll.filter((f) => tries(f.ai_review) < TRIES)
   // 申诉和审核共用 review 配额，排在审核后面（todo() 的 forms + appeals）
   const appealAll = cs.filter((c) => (c.appeal || {}).status === 'open')
@@ -241,8 +275,16 @@ export function buildAiTodo(
 
   // 第二版与等价：证伪的命题，和审计包里干净最新版上证明成立的命题，还差独立第二版等价的；证伪的先做
   const needsSecond = (c: Rec) => c.status === 'refuted' || (c.status === 'proved' && !!(forms[c.form] || {}).package)
+    || (peerFreeze && c.status === 'pending' && human(c) && !(forms[c.form] || {}).second_of && !superseded.has(c.form)
+      && (!legacy(c) || (forms[secondId(c.id)] || {}).second_of === c.id))
+  // 待审命题只认和派来的盲写第二版证出的等价（lean_desk.blind_equivalent）
+  const blindEquivalent = (c: Rec) => {
+    const b = claims[secondId(c.id) + '.claim_1']
+    return !!b && (forms[secondId(c.id)] || {}).second_of === c.id && b.status !== 'retired' && lower(b.user) !== lower(c.user)
+      && (c.equiv || []).some((e: Rec) => e.other === b.id)
+  }
   const activeSecond = (c: Rec) => {
-    if (!needsSecond(c) || (c.equiv || []).length) return false
+    if (!needsSecond(c) || (c.status === 'pending' ? blindEquivalent(c) : equivalent(c, claims))) return false
     if (c.status === 'proved') return !superseded.has(c.form) && !dirty.has(c.form)
     if (c.status === 'refuted' && superseded.has(c.form)) {
       const f = forms[c.form] || {}
@@ -250,11 +292,18 @@ export function buildAiTodo(
     }
     return true
   }
-  const secondAll = cs.filter(activeSecond)
+  // 交一份审一份：没有第二版的等参与者交，不算 AI 待办；清仓批次由 AI 写（派出去还在租期里的除外）
+  const secondAll = cs.filter(activeSecond).filter((c) => !peerSecond || !!forms[secondId(c.id)] || (legacy(c) && !leased(c.id)))
   const second = secondAll.filter((c) => (forms[secondId(c.id)] ? tries(c.ai_equiv) : tries(c.ai_second)) < TRIES)
+  const graceOver = (c: Rec) => {
+    const f = forms[secondId(c.id)] || {}
+    if (!peerSecond || lower(f.user) === AI_USER) return true
+    const t0 = Date.parse(String(f.at || ''))
+    return !Number.isFinite(t0) || now - t0 >= PEER_GRACE_HOURS * 3600e3
+  }
   // 两版哪里不同：等价试满还没证出的，两家模型对照原文判断是哪一版读错了（differ()）。是第二版的后续，并进第二版这一类
   const differAll = secondAll.filter((c) => !c.differ
-    && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES)
+    && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES && graceOver(c))
   const differ = differAll.filter((c) => tries(c.ai_differ) < TRIES)
 
   const issueOf = (x: Rec) => Number(x.issue || (x.result || {}).issue || forms[x.form]?.issue || 0)
@@ -312,7 +361,9 @@ export function buildAiTodo(
   }
 
   const reviewStage: TodoStage = {
-    ...stage('fast', 'review', '审核新提交', '大家交的形式化：逐条对照原文，冻结或标为有争议；提交者申诉的命题换一家模型再看一次',
+    ...stage('fast', 'review', '审核新提交', peerFreeze
+      ? '交上来 24 小时还没人复核的形式化（12-15 交一份审一份上线前交的一次性清仓，不等）：AI 逐条对照原文，冻结或标为有争议；提交者申诉的命题换一家模型再看一次'
+      : '大家交的形式化：逐条对照原文，冻结或标为有争议；提交者申诉的命题换一家模型再看一次',
       [...newest(review.map(fromForm)), ...newest(appeal.map((c) => fromClaim(c, '申诉')))],
       reviewAll.length + appealAll.length, limits.review, true),
     ...(appealAll.length ? { sub: { label: '复审申诉', count: appeal.length } } : {}),
@@ -322,7 +373,9 @@ export function buildAiTodo(
   const secondCap = effectivePerRound('slow', 'second', limits.second)
   const differCap = effectivePerRound('slow', 'differ', limits.differ)
   const secondStage: TodoStage = {
-    ...stage('slow', 'second', '第二版与等价', '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价；等价试满没证出的，两家模型对照原文判断哪一版读错了',
+    ...stage('slow', 'second', '第二版与等价', peerSecond
+      ? '第二版由参与者交（交一份审一份）：AI 先试一次不调模型的自动等价；参与者的第二版 48 小时没人证出、或 AI 以前写的第二版证不出的，两家模型对照原文判断哪一版读错了。12-15 上线前交的一次性清仓：AI 盲写第二版、调模型证等价'
+      : '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价；等价试满没证出的，两家模型对照原文判断哪一版读错了',
       [...secondItems, ...differItems], secondAll.length, limits.second, true),
     rounds: Math.max(roundsOf(secondItems.length, secondCap), roundsOf(differItems.length, differCap)),
     ...(differAll.length ? { sub: { label: '两版不同、判谁读错', count: differItems.length, limit: differCap } } : {}),
@@ -338,8 +391,8 @@ export function buildAiTodo(
     stage('slow', 'cover', '补清点覆盖率', '早期的形式化，补清点论文里哪些结论没编码', cover.map(fromForm), coverAll.length, limits.cover),
     stage('slow', 'main', '补标主定理', '清点过的形式化，补标哪条是论文的主定理（算分要用）',
       main.map((f) => ({ ...fromForm(f), label: `${((f.coverage || {}).results || []).length} 条结论` })), mainAll.length, limits.main),
-    { ...stage('slow', 'hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map((c) => fromClaim(c)), hunt.length + huntExhausted, limits.hunt),
-      holds: huntHolds.length },
+    ...(peerSecond ? [] : [{ ...stage('slow', 'hunt', '冻结命题找反例', '已冻结、还没人证明或证伪的命题，AI 试着证伪', hunt.map((c) => fromClaim(c)), hunt.length + huntExhausted, limits.hunt),
+      holds: huntHolds.length }]),
     secondStage,
   ]
 

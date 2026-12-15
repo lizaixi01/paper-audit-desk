@@ -55,9 +55,10 @@ const stamp = (iso: string): number => {
  * 选人只改 ?u= 并用 replaceState 替换历史，返回键不会把人一个个退回去。
  */
 export default function User() {
-  const { data, loading, error, retry } = useData(
+  const { data, loading, error, stale, retry } = useData(
     ['activity', 'leaderboard', 'tasks', 'claims', 'directions', 'badges', 'lean_credits', 'progress'],
     ['activity'],
+    ['progress'],   // 1.6MB，「我的进度」有自己的骨架屏，其余先显示
   )
   const [params, setParams] = useSearchParams()
   const me = useDefaultUser()
@@ -192,7 +193,7 @@ export default function User() {
 
   return (
     <div data-user-page>
-      {error && <div className="wrap pt-6"><ErrorBar onRetry={retry} /></div>}
+      {error && <div className="wrap pt-6"><ErrorBar onRetry={retry} savedAt={stale} /></div>}
 
       {/* 选中了人（或正在加载已选的人）就不要大页头，个人卡片直接顶到最上面；h1 留给读屏。 */}
       {current || (loading && (params.get('u') || me)) ? (
@@ -275,7 +276,7 @@ export default function User() {
                     <summary>得分构成</summary>
                     <p><span className="sr-only">得分构成：</span>{partsText}</p>
                   </details>
-                ) : <p className="mt-4 text-sm leading-6 text-dim">还没有 Lean 得分：形式化要审核冻结之后才算分。</p>}
+                ) : <p className="mt-4 text-sm leading-6 text-dim">还没有 Lean 得分：形式化要冻结之后才算分。</p>}
               </section>
             )}
 

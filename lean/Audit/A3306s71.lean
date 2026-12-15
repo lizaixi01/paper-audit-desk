@@ -1,13 +1,21 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s71
 
-noncomputable def innerSum (r k n : ℕ) (ζ : ℂ) : ℂ :=
-  ∑ i : Fin r → Fin (k + 1), if ∑ j, (i j).1 = k then ((Nat.factorial k : ℂ) / ∏ j, (Nat.factorial (i j).1 : ℂ)) * (∑ j, ζ ^ j.1 * ((i j).1 : ℂ)) ^ n else 0
-noncomputable def claim_1 : Prop :=
-  ∀ (r α n : ℕ) (ζ : ℂ) (W : ℕ → ℕ → ℕ → ℂ), 0 < r → 0 < α → IsPrimitiveRoot ζ r →
-    W r α n = ∑ k ∈ Finset.range (n + 1), (-1 / (r : ℂ)) ^ k * (Nat.choose (α + k - 1) k : ℂ) * innerSum r k n ζ * ∑ l ∈ Finset.range (n - k + 1), (Nat.choose (α + k + l - 1) l : ℂ)
+noncomputable def Wgen (r n α : ℕ) (ζ : ℂ) : ℂ :=
+  iteratedDeriv n (fun t : ℂ => ((r : ℂ) / ∑ j ∈ Finset.range r, Complex.exp ((ζ ^ j) * t)) ^ α) 0
+
+def claim_1 : Prop :=
+  ∀ r α n : ℕ, ∀ ζ : ℂ, 0 < r → 0 < α → IsPrimitiveRoot ζ r →
+    Wgen r n α ζ =
+      ∑ k ∈ Finset.range (n + 1),
+        ((-1 : ℂ) / (r : ℂ)) ^ k *
+        (((α + k - 1).choose k : ℕ) : ℂ) *
+        (∑ i ∈ Finset.univ.filter (fun i : Fin r → Fin (k + 1) => ∑ j : Fin r, (i j).val = k),
+          ((Nat.factorial k : ℂ) / ∏ j : Fin r, (Nat.factorial (i j).val : ℂ)) *
+          (∑ j : Fin r, (ζ ^ (j : ℕ)) * ((i j).val : ℂ)) ^ n) *
+        (∑ l ∈ Finset.range (n - k + 1), (((α + k + l - 1).choose l : ℕ) : ℂ))
 
 end Audit.A3306s71

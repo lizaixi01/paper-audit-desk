@@ -5,9 +5,10 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3257s1
 
 def claim_1 : Prop :=
-  ∀ (A : Type*) [Ring A] (Cop : ℤ → A) (q qinv : A)
-    (hq : q * qinv = 1) (hq' : qinv * q = 1),
-    (∀ m n : ℤ, q * Cop m * Cop n - Cop (m + 1) * Cop (n - 1) = Cop n * Cop m - q * Cop (n - 1) * Cop (m + 1)) ∧
-    (∀ m : ℤ, Cop m * Cop (m + 1) = qinv * Cop (m + 1) * Cop m)
+  ∀ (R : Type) [Field R] [Algebra ℚ R] (q : R), q ≠ 0 →
+    ∀ (Cop : ℤ → R) (m n : ℤ),
+      (q * Cop m * Cop n - Cop (m + 1) * Cop (n - 1) =
+        Cop n * Cop m - q * Cop (n - 1) * Cop (m + 1)) ∧
+      (Cop m * Cop (m + 1) = (1 / q) * Cop (m + 1) * Cop m)
 
 end Audit.A3257s1

@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3138s14
 
 def evalModP {D : ℕ} (P : MvPolynomial (Fin D) ℤ) (p : ℕ)

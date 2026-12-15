@@ -1,26 +1,30 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3307s62
 
-noncomputable def besNorm (Phi : Nat → Finset Nat) (f : Nat → ℂ) : ℝ :=
-  Real.sqrt (Filter.limsup (fun N => ((Phi N).card : ℝ)⁻¹ * ∑ n ∈ Phi N, ‖f n‖ ^ 2) Filter.atTop)
-def folnerSeq (Phi : Nat → Finset Nat) : Prop :=
-  (∀ N, (Phi N).Nonempty) ∧ ∀ m : Nat, Filter.Tendsto (fun N => (((Phi N).image (fun n => n + m) \ Phi N).card + (Phi N \ (Phi N).image (fun n => n + m)).card : ℝ) / ((Phi N).card : ℝ)) Filter.atTop (nhds 0)
-def seminormFinite (Phi : Nat → Finset Nat) (f : Nat → ℂ) : Prop :=
-  ∃ C : ℝ, ∀ N, ((Phi N).card : ℝ)⁻¹ * ∑ n ∈ Phi N, ‖f n‖ ^ 2 ≤ C
-def trigPoly (a : Nat → ℂ) : Prop :=
-  ∃ (J : Nat) (c : Nat → ℂ) (theta : Nat → ℝ), (∀ j, j < J → 0 ≤ theta j ∧ theta j < 1) ∧
-    ∀ n, a n = ∑ j ∈ Finset.range J, c j * Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * (theta j : ℂ))
-def besicovitch (Phi : Nat → Finset Nat) (f : Nat → ℂ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ a : Nat → ℂ, trigPoly a ∧ besNorm Phi (fun n => f n - a n) < ε
-def besPerp (Phi : Nat → Finset Nat) (h : Nat → ℂ) : Prop :=
-  seminormFinite Phi h ∧ ∀ theta : ℝ, 0 ≤ theta → theta < 1 →
-    Filter.Tendsto (fun N => ((Phi N).card : ℂ)⁻¹ * ∑ n ∈ Phi N, h n * Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * (theta : ℂ))) Filter.atTop (nhds 0)
+noncomputable def AvgSq (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
+  (1 / (Φ N).card) * ∑ n ∈ Φ N, ‖f n‖ ^ 2
+noncomputable def BesNorm (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
+  Real.sqrt (Filter.limsup (AvgSq Φ f) Filter.atTop)
+noncomputable def InnerAvg (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ) (N : ℕ) : ℂ :=
+  (1 / ((Φ N).card : ℂ)) * ∑ n ∈ Φ N, f n * star (h n)
+def BesFinite (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
+  BddAbove (Set.range (AvgSq Φ f))
+def IsFolner (Φ : ℕ → Finset ℕ) : Prop :=
+  (∀ N, (Φ N).Nonempty) ∧ ∀ m : ℕ, Filter.Tendsto (fun N => (((Φ N).image (fun x => x + m) \ Φ N) ∪ (Φ N \ (Φ N).image (fun x => x + m))).card / (Φ N).card) Filter.atTop (nhds 0)
+noncomputable def ExpTerm (θ : ℝ) (n : ℕ) : ℂ :=
+  Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) * (θ : ℂ))
+def TrigPoly (a : ℕ → ℂ) : Prop :=
+  ∃ (J : ℕ) (c : ℕ → ℂ) (θ : ℕ → ℝ), (∀ j, j < J → 0 ≤ θ j ∧ θ j < 1) ∧ ∀ n : ℕ, a n = ∑ j ∈ Finset.range J, c j * ExpTerm (θ j) n
+def BesAP (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ a : ℕ → ℂ, TrigPoly a ∧ BesNorm Φ (fun n => f n - a n) < ε
+noncomputable def OrthAvg (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (θ : ℝ) (N : ℕ) : ℂ :=
+  (1 / ((Φ N).card : ℂ)) * ∑ n ∈ Φ N, f n * ExpTerm θ n
+def BesOrth (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
+  BesFinite Φ f ∧ ∀ θ : ℝ, 0 ≤ θ → θ < 1 → Filter.Tendsto (OrthAvg Φ f θ) Filter.atTop (nhds 0)
 def claim_1 : Prop :=
-  ∀ (Phi : Nat → Finset Nat) (f h : Nat → ℂ), folnerSeq Phi → besicovitch Phi f → besPerp Phi h →
-    (∃ c : ℂ, Filter.Tendsto (fun N => ((Phi N).card : ℂ)⁻¹ * ∑ n ∈ Phi N, f n * star (h n)) Filter.atTop (nhds c)) ∧
-    ∀ c : ℂ, Filter.Tendsto (fun N => ((Phi N).card : ℂ)⁻¹ * ∑ n ∈ Phi N, f n * star (h n)) Filter.atTop (nhds c) → c = 0
+  ∀ (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ), IsFolner Φ → BesAP Φ f → BesOrth Φ h → Filter.Tendsto (InnerAvg Φ f h) Filter.atTop (nhds 0)
 
 end Audit.A3307s62

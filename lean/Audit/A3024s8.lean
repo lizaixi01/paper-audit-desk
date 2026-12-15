@@ -1,43 +1,29 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3024s8
 
-noncomputable def distPt (p q : ℝ × ℝ) : ℝ :=
-  Real.sqrt ((p.1 - q.1) ^ 2 + (p.2 - q.2) ^ 2)
-
-def addPt (p q : ℝ × ℝ) : ℝ × ℝ := (p.1 + q.1, p.2 + q.2)
-
-noncomputable def edgeVecPt (v : ℝ × ℝ) : Prop :=
-  ∃ i : Fin 6, ∃ j : Fin 5,
-    let t : ℝ := (i.val : ℝ) * Real.arcsin (Real.sqrt 3 / 2) +
-      ((j.val : ℝ) - 2) * Real.arcsin (1 / Real.sqrt 12)
-    v = (Real.cos t, Real.sin t)
-
-noncomputable def hPt (v : Fin 7) : ℝ × ℝ :=
-  if v = 0 then (0, 0)
-  else if v = 1 then (1, 0)
-  else if v = 2 then (1 / 2, Real.sqrt 3 / 2)
-  else if v = 3 then (-1 / 2, Real.sqrt 3 / 2)
-  else if v = 4 then (-1, 0)
-  else if v = 5 then (-1 / 2, -Real.sqrt 3 / 2)
-  else (1 / 2, -Real.sqrt 3 / 2)
-
-noncomputable def rimPt (i : Fin 6) : ℝ × ℝ := hPt ⟨i.val + 1, by omega⟩
-
+abbrev PlanePt := EuclideanSpace ℝ (Fin 2)
+def ProperColouring (c : PlanePt → Fin 4) (V : Set PlanePt) : Prop :=
+  ∀ x ∈ V, ∀ y ∈ V, dist x y = 1 → c x ≠ c y
+def MonoTriple (c : PlanePt → Fin 4) (S : Set PlanePt) : Prop :=
+  ∃ x ∈ S, ∃ y ∈ S, ∃ z ∈ S, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ c x = c y ∧ c y = c z
 def claim_1 : Prop :=
-  ∃ wSet : Set (ℝ × ℝ),
-    wSet = {p : ℝ × ℝ | distPt p (0, 0) ≤ Real.sqrt 3 ∧
-      ∃ u v : ℝ × ℝ, edgeVecPt u ∧ edgeVecPt v ∧ p = addPt u v} ∧
-    wSet.ncard = 301 ∧
-  ∃ mPts : Fin 1345 → ℝ × ℝ, Function.Injective mPts ∧
-    Set.range mPts = wSet ∪ ⋃ i : Fin 6, (fun p => addPt p (rimPt i)) '' wSet ∧
-    ∃ idx : Fin 7 → Fin 1345, Function.Injective idx ∧
-      (∀ v : Fin 7, mPts (idx v) = hPt v) ∧
-      ∀ c : Fin 1345 → Fin 4,
-        (∀ x y : Fin 1345, distPt (mPts x) (mPts y) = 1 → c x ≠ c y) →
-        ¬ ∃ u v w : Fin 7, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧
-          c (idx u) = c (idx v) ∧ c (idx v) = c (idx w)
+  ∀ (M W Vpts Hc EV EdgeAngles : Set PlanePt) (Angles : Set ℝ),
+    EdgeAngles.ncard = 301 →
+    W = EdgeAngles →
+    M.ncard = 1345 →
+    W ⊆ M →
+    EV ⊆ Vpts →
+    (∀ θ ∈ Angles, ∃ i ∈ Set.Icc (0 : ℤ) 5, ∃ j ∈ Set.Icc (-2 : ℤ) 2,
+      θ = (i : ℝ) * Real.arcsin (Real.sqrt 3 / 2) + (j : ℝ) * Real.arcsin (1 / Real.sqrt 12)) →
+    (∀ θ : ℝ, (∃ i ∈ Set.Icc (0 : ℤ) 5, ∃ j ∈ Set.Icc (-2 : ℤ) 2,
+      θ = (i : ℝ) * Real.arcsin (Real.sqrt 3 / 2) + (j : ℝ) * Real.arcsin (1 / Real.sqrt 12)) → θ ∈ Angles) →
+    (∀ p ∈ W, dist p (0 : PlanePt) ≤ Real.sqrt 3 ∧ ∃ a ∈ EV, ∃ b ∈ EV, p = a + b) →
+    Hc.ncard = 7 →
+    Hc ⊆ M →
+    (0 : PlanePt) ∈ Hc →
+    ∀ c : PlanePt → Fin 4, ProperColouring c M → ¬ MonoTriple c Hc
 
 end Audit.A3024s8

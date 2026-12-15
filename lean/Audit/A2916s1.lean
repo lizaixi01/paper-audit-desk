@@ -1,27 +1,51 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2916s1
 
-def degFin {n : ℕ} (E : Finset (Finset (Fin n))) (i : Fin n) : ℕ :=
-  (E.filter fun e => i ∈ e).card
-def isCoredVertexFin {n : ℕ} (E : Finset (Finset (Fin n))) (i : Fin n) : Prop :=
-  degFin E i = 1
-def isKUniformFin {n : ℕ} (k : ℕ) (E : Finset (Finset (Fin n))) : Prop :=
-  ∀ e ∈ E, e.card = k
-def isCoredHypergraphFin {n : ℕ} (E : Finset (Finset (Fin n))) : Prop :=
-  ∀ e ∈ E, ∃ i ∈ e, degFin E i = 1
-def lapActionFin (k : ℕ) {n : ℕ} (E : Finset (Finset (Fin n))) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
-  (degFin E i : ℝ) * (x i) ^ (k - 1) - ∑ e ∈ E.filter (fun e => i ∈ e), ∏ s ∈ e.erase i, x s
-def HEigenpairFin (k : ℕ) {n : ℕ} (E : Finset (Finset (Fin n))) (lam : ℝ) (x : Fin n → ℝ) : Prop :=
-  x ≠ 0 ∧ ∀ i, lam * (x i) ^ (k - 1) = lapActionFin k E x i
+def degree (n : ℕ) (E : Finset (Finset (Fin n))) (i : Fin n) : ℕ :=
+  (E.filter (fun e => i ∈ e)).card
+
+def isCoredVertex (n : ℕ) (E : Finset (Finset (Fin n))) (i : Fin n) : Prop :=
+  degree n E i = 1
+
+def isCoredHypergraph (n : ℕ) (E : Finset (Finset (Fin n))) : Prop :=
+  ∀ e, e ∈ E → ∃ i, i ∈ e ∧ isCoredVertex n E i
+
+def laplacianAction (k n : ℕ) (E : Finset (Finset (Fin n)))
+    (x : Fin n → ℝ) : Fin n → ℝ :=
+  fun i =>
+    (degree n E i : ℝ) * x i ^ (k - 1) -
+      E.sum (fun e =>
+        if i ∈ e then
+          Finset.prod (e.erase i) (fun j => x j)
+        else
+          0)
+
+def laplacianHEigenvector (k n : ℕ) (E : Finset (Finset (Fin n)))
+    (x : Fin n → ℝ) (mu : ℝ) : Prop :=
+  x ≠ 0 ∧ ∀ i : Fin n,
+    mu * x i ^ (k - 1) = laplacianAction k n E x i
+
 def claim_1 : Prop :=
-  ∀ (n k : ℕ) (E : Finset (Finset (Fin n))) (lam : ℝ) (x : Fin n → ℝ),
-    3 ≤ k → k ≤ n → E.Nonempty → isKUniformFin k E → isCoredHypergraphFin E →
-    HEigenpairFin k E lam x → lam ≠ 1 →
-    ∀ (i j : Fin n) (e : Finset (Fin n)), e ∈ E → i ∈ e → j ∈ e →
-      isCoredVertexFin E i → isCoredVertexFin E j →
-      |x i| = |x j| ∧ (Odd k → x i = x j)
+  ∀ (k n : ℕ) (E : Finset (Finset (Fin n))),
+    k ≥ 3 →
+    n ≥ k →
+    E ≠ ∅ →
+    (∀ e, e ∈ E → e.card = k) →
+    isCoredHypergraph n E →
+    ∀ (x : Fin n → ℝ) (mu : ℝ),
+      laplacianHEigenvector k n E x mu →
+      mu ≠ 1 →
+      ∀ (e : Finset (Fin n)),
+        e ∈ E →
+        ∀ (i j : Fin n),
+          i ∈ e →
+          j ∈ e →
+          i ≠ j →
+          isCoredVertex n E i →
+          isCoredVertex n E j →
+          |x i| = |x j| ∧ (Odd k → x i = x j)
 
 end Audit.A2916s1

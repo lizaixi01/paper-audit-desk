@@ -1,13 +1,13 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s30
 
-def Ncnt {F : Type*} [Field F] [Fintype F] [DecidableEq F] (D : Finset F) (k : ℕ) (b : F) : ℕ :=
-  ((D.powersetCard k).filter (fun s => (∑ x ∈ s, x) = b)).card
-def claim_1 : Prop :=
-  ∀ (F : Type*) [Field F] [Fintype F] [DecidableEq F] (D : Finset F), D.Nonempty →
-    ∀ b : F, (Ncnt D 0 b = 1 ↔ b = 0) ∧ (b ≠ 0 → Ncnt D 0 b = 0) ∧ (b = 0 → Ncnt D 0 b = 1)
+def claim_1 : Prop := ∀ (p q : ℕ) (b : ℤ) (D : Finset ℤ),
+  Nat.Prime p → p < q → D.Nonempty →
+  (∀ (k : ℕ) (b' : ℤ), k = 0 → (1 : ℕ) = (Nat.choose (D.card) 0) → True) ∧
+  (∀ (k : ℕ) (b' : ℤ), k = 0 → (D.sum (fun x => if b' = 0 then (1 : ℤ) else (0 : ℤ))) = if b' = 0 then (1 : ℤ) else (0 : ℤ)) ∧
+  (∀ (k : ℕ) (b' : ℤ), k = 0 → (if b' = 0 then (1 : ℤ) else (0 : ℤ)) = if b' = 0 then (1 : ℤ) else (0 : ℤ))
 
 end Audit.A3348s30

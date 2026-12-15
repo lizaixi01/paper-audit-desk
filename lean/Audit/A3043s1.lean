@@ -1,18 +1,31 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3043s1
 
-def hilbertSchmidtOp (T : (MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ)) →L[ℂ] (MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ))) : Prop :=
-  ∀ b : ℕ → MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ), Orthonormal ℂ b → Summable fun n => ‖T (b n)‖ ^ 2
+open MeasureTheory
 
-noncomputable def fgApply (f g ψ : MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ)) : ℝ → ℂ :=
-  fun x => f x * ∫ z : ℝ, (∫ y : ℝ, g y * Complex.exp (2 * Real.pi * Complex.I * (z - x) * y)) * ψ z
+def IsHilbertSchmidtKernelOp (T : Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ)) : Prop :=
+  ∃ K : ℝ → ℝ → ℂ,
+    MemLp (fun p : ℝ × ℝ => K p.1 p.2) 2 (volume.prod volume) ∧
+    ∀ u : Lp ℂ 2 (volume : Measure ℝ),
+      ⇑(T u) =ᵐ[volume] fun x => ∫ y, K x y * ⇑u y
 
 def claim_1 : Prop :=
-  ∀ f g : MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ),
-    ∃ T : (MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ)) →L[ℂ] (MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ)),
-      hilbertSchmidtOp T ∧ ∀ ψ : MeasureTheory.Lp ℂ 2 (MeasureTheory.volume : MeasureTheory.Measure ℝ), ⇑(T ψ) =ᵐ[MeasureTheory.volume] fgApply f g ψ
+  ∀ f g : ℝ → ℂ,
+    MemLp f 2 volume →
+    MemLp g 2 volume →
+    ∃ hg : ℝ → ℂ,
+      MemLp hg 2 volume ∧
+      (∀ φ : SchwartzMap ℝ ℂ,
+        ∫ x, hg x * φ x =
+          ∫ t, g t * ∫ x,
+            Complex.exp (2 * Real.pi * Complex.I * ((x * t : ℝ) : ℂ)) * φ x) ∧
+      ∃ T : Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ),
+        IsHilbertSchmidtKernelOp T ∧
+        ∀ u : Lp ℂ 2 (volume : Measure ℝ),
+          ⇑(T u) =ᵐ[volume] fun x =>
+            ∫ y, (f x * hg (x - y)) * ⇑u y
 
 end Audit.A3043s1

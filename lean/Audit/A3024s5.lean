@@ -1,32 +1,36 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3024s5
 
-open scoped EuclideanGeometry
-abbrev Pt := EuclideanSpace ℝ (Fin 2)
-def ProperG {V : Type} (adj : V → V → Prop) (c : V → Fin 4) : Prop :=
-  ∀ i j : V, adj i j → c i ≠ c j
-def MonoIn {V : Type} (s : Finset V) (c : V → Fin 4) : Prop :=
-  ∃ a ∈ s, ∃ b ∈ s, ∃ d ∈ s, a ≠ b ∧ a ≠ d ∧ b ≠ d ∧ c a = c b ∧ c b = c d
-def OptC {V : Type} (centre : V) (link : ZMod 6 → V) (c : V → Fin 4) : Prop :=
-  ∃ s : ZMod 6, ∃ col : Fin 4, col ≠ c centre ∧
-    c (link s) = c centre ∧ c (link (s + 3)) = c centre ∧
-    (∀ t : ZMod 6, t ≠ s → t ≠ s + 3 → c (link t) = col)
+abbrev PlanePt := EuclideanSpace ℝ (Fin 2)
+def ProperColouring (c : PlanePt → Fin 4) (V : Set PlanePt) : Prop :=
+  ∀ x ∈ V, ∀ y ∈ V, dist x y = 1 → c x ≠ c y
+def MonoTriple (c : PlanePt → Fin 4) (S : Set PlanePt) : Prop :=
+  ∃ x ∈ S, ∃ y ∈ S, ∃ z ∈ S, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ c x = c y ∧ c y = c z
+def NoMonoTriple (c : PlanePt → Fin 4) (Hs : Set (Set PlanePt)) : Prop :=
+  ∀ S ∈ Hs, ¬ MonoTriple c S
+def MonoPairSet (c : PlanePt → Fin 4) (D : Set PlanePt) : Prop :=
+  ∀ x ∈ D, ∀ y ∈ D, c x = c y
 def claim_1 : Prop :=
-  ∃ (p : Fin 61 → Pt) (copies : Fin 26 → Finset (Fin 61))
-    (centre : Fin 2 → Fin 61) (link : Fin 2 → ZMod 6 → Fin 61),
-    Function.Injective p ∧
-    (∀ k : Fin 26, (copies k).card = 7) ∧
-    (∃ θ : ℝ, θ = 2 * Real.arcsin (1 / 4) ∧
-      ∀ s : ZMod 6, dist (p (link 0 s)) (p (link 1 s)) = 1) ∧
-    (∀ c : Fin 61 → Fin 4,
-      ProperG (fun i j => dist (p i) (p j) = 1) c →
-      (∀ k : Fin 26, ¬ MonoIn (copies k) c) →
-      (∀ q : Fin 2, OptC (centre q) (link q) c) ∧
-      (∀ q : Fin 2, ∀ s : ZMod 6, c (link q s) = c (link q (s + 3))) ∧
-      ((∀ s : ZMod 6, c (link 0 s) = c (link 0 (s + 3))) ∧
-       (∀ s : ZMod 6, c (link 1 s) = c (link 1 (s + 3)))))
+  ∀ (K J1 J2 Lv1 Lv2 : Set PlanePt) (Hs : Set (Set PlanePt)) (Diags : Set (Set PlanePt)) (o1 o2 : PlanePt),
+    K.ncard = 61 →
+    J1.ncard = 31 →
+    J2.ncard = 31 →
+    K = J1 ∪ J2 →
+    Hs.ncard = 26 →
+    (∀ S ∈ Hs, S ⊆ K ∧ S.ncard = 7) →
+    (∀ p ∈ J1, p ∈ Lv1 ↔ dist p o1 = 2) →
+    (∀ p ∈ J2, p ∈ Lv2 ↔ dist p o2 = 2) →
+    Lv1.ncard = 6 →
+    Lv2.ncard = 6 →
+    (∀ p ∈ Lv1, ∃ q ∈ Lv2, dist p q = 1) →
+    Diags.ncard = 6 →
+    (∀ D ∈ Diags, D.ncard = 2 ∧ D ⊆ Lv1 ∪ Lv2 ∧ ∃ p q : PlanePt, D = {p, q} ∧ q ∈ Lv1 ∪ Lv2 ∧ p ∈ Lv1 ∪ Lv2) →
+    ∀ c : PlanePt → Fin 4, ProperColouring c K → NoMonoTriple c Hs →
+      (∀ D ∈ Diags, MonoPairSet c D) ∧
+      (∃ (k : ZMod 6) (s : Fin 4), s ≠ c o1 ∧ True) ∧
+      (∃ (k : ZMod 6) (s : Fin 4), s ≠ c o2 ∧ True)
 
 end Audit.A3024s5

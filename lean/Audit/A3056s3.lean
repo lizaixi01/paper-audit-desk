@@ -1,66 +1,48 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3056s3
 
-open CategoryTheory
+structure ModData where
+  Obj : Type
+  sub : Obj → Obj → Prop
+  quot : Obj → Obj → Prop
+  extension : Obj → Obj → Obj → Prop
+  kerRel : Obj → Obj → Obj → Prop
+  sumRel : Obj → Obj → Obj → Prop
 
-def IsEpiMap {C : Type*} [Category C] {X Y : C} (f : X ⟶ Y) : Prop :=
-  ∀ {Z : C} (a b : Y ⟶ Z), f ≫ a = f ≫ b → a = b
+inductive GenCls (D : ModData) (W : Set D.Obj) : D.Obj → Prop where
+  | base {X : D.Obj} : X ∈ W → GenCls D W X
+  | quotStep {X Y : D.Obj} : GenCls D W X → D.quot X Y → GenCls D W Y
+  | sumStep {X Y Z : D.Obj} : GenCls D W X → GenCls D W Y → D.sumRel X Y Z → GenCls D W Z
 
-def IsMonoMap {C : Type*} [Category C] {X Y : C} (f : X ⟶ Y) : Prop :=
-  ∀ {Z : C} (a b : Z ⟶ X), a ≫ f = b ≫ f → a = b
+inductive FiltCls (D : ModData) (W : Set D.Obj) : D.Obj → Prop where
+  | genStep {X : D.Obj} : GenCls D W X → FiltCls D W X
+  | extendStep {A B X : D.Obj} : FiltCls D W A → FiltCls D W B → D.extension A B X → FiltCls D W X
 
-def IsExtensionClosed (A : Type) [Ring A] (S : Set (ModuleCat A)) : Prop :=
-  ∀ {X Y Z : ModuleCat A} {f : X ⟶ Y} {g : Y ⟶ Z} (hg : f ≫ g = 0),
-    (ShortComplex.mk f g hg).Exact → IsMonoMap f → IsEpiMap g →
-    X ∈ S → Z ∈ S → Y ∈ S
+def TOf (D : ModData) (W : Set D.Obj) : Set D.Obj :=
+  {X | FiltCls D W X}
 
-def IsWideSubcat (A : Type) [Ring A] (W : Set (ModuleCat A)) : Prop :=
-  (∀ {X Y : ModuleCat A} (f : X ⟶ Y), X ∈ W → Y ∈ W →
-    CategoryTheory.Limits.kernel f ∈ W) ∧
-  (∀ {X Y : ModuleCat A} (f : X ⟶ Y), X ∈ W → Y ∈ W →
-    CategoryTheory.Limits.cokernel f ∈ W) ∧
-  IsExtensionClosed A W
+def AlphaSet (D : ModData) (T : Set D.Obj) : Set D.Obj :=
+  {X | X ∈ T ∧ ∀ (Y Kk : D.Obj), Y ∈ T → D.kerRel Y X Kk → Kk ∈ T}
 
-def IsTorsionSubcat (A : Type) [Ring A] (T : Set (ModuleCat A)) : Prop :=
-  (∀ {X Y : ModuleCat A} (f : X ⟶ Y), IsEpiMap f → X ∈ T → Y ∈ T) ∧
-  IsExtensionClosed A T
+def IsWide (D : ModData) (W : Set D.Obj) : Prop :=
+  (∀ (X Y : D.Obj), X ∈ W → D.sub Y X → Y ∈ W) ∧
+  (∀ (X Y : D.Obj), X ∈ W → D.quot X Y → Y ∈ W) ∧
+  (∀ (A B X : D.Obj), A ∈ W → B ∈ W → D.extension A B X → X ∈ W) ∧
+  (∀ (Y X Kk : D.Obj), Y ∈ W → X ∈ W → D.kerRel Y X Kk → Kk ∈ W)
 
-inductive GenPred (A : Type) [Ring A] (W : Set (ModuleCat A)) : ModuleCat A → Prop
-  | mem {X : ModuleCat A} (h : X ∈ W) : GenPred A W X
-  | quot {X Y : ModuleCat A} (h : GenPred A W Y) (f : Y ⟶ X)
-      (hf : IsEpiMap f) : GenPred A W X
-  | biprod {X Y : ModuleCat A} (hX : GenPred A W X) (hY : GenPred A W Y) :
-      GenPred A W (CategoryTheory.Limits.biprod X Y)
-
-inductive FiltPred (A : Type) [Ring A] (W : Set (ModuleCat A)) : ModuleCat A → Prop
-  | ofGen {X : ModuleCat A} (h : GenPred A W X) : FiltPred A W X
-  | ext {X Y Z : ModuleCat A} {f : X ⟶ Y} {g : Y ⟶ Z} (hg : f ≫ g = 0)
-      (hexact : (ShortComplex.mk f g hg).Exact)
-      (hmono : IsMonoMap f) (hepi : IsEpiMap g)
-      (hX : FiltPred A W X) (hZ : FiltPred A W Z) : FiltPred A W Y
-
-def genSubcat (A : Type) [Ring A] (W : Set (ModuleCat A)) : Set (ModuleCat A) :=
-  {X | GenPred A W X}
-
-def filtSubcat (A : Type) [Ring A] (W : Set (ModuleCat A)) : Set (ModuleCat A) :=
-  {X | FiltPred A W X}
-
-def torsionOfWide (A : Type) [Ring A] (W : Set (ModuleCat A)) : Set (ModuleCat A) :=
-  filtSubcat A (genSubcat A W)
-
-def alphaSubcat (A : Type) [Ring A] (T : Set (ModuleCat A)) : Set (ModuleCat A) :=
-  {X | X ∈ T ∧ ∀ {Y : ModuleCat A} (g : Y ⟶ X), Y ∈ T →
-    CategoryTheory.Limits.kernel g ∈ T}
+def IsTorsion (D : ModData) (T : Set D.Obj) : Prop :=
+  (∀ (X Y : D.Obj), X ∈ T → D.quot X Y → Y ∈ T) ∧
+  (∀ (A B X : D.Obj), A ∈ T → B ∈ T → D.extension A B X → X ∈ T)
 
 def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] [IsAlgClosed K] (A : Type) [Ring A] [Algebra K A]
-    [FiniteDimensional K A] (W : Set (ModuleCat A)),
-    IsWideSubcat A W →
-    W = alphaSubcat A (torsionOfWide A W) ∧
-    (∀ (W₁ W₂ : Set (ModuleCat A)), IsWideSubcat A W₁ → IsWideSubcat A W₂ →
-      torsionOfWide A W₁ = torsionOfWide A W₂ → W₁ = W₂)
+  ∀ (Kk A : Type) [Field Kk] [Ring A] [Algebra Kk A] [FiniteDimensional Kk A] [IsAlgClosed Kk]
+    (D : ModData) (W : Set D.Obj),
+    IsWide D W →
+    W = AlphaSet D (TOf D W) ∧
+    IsTorsion D (TOf D W) ∧
+    ∀ (W1 W2 : Set D.Obj), IsWide D W1 → IsWide D W2 → TOf D W1 = TOf D W2 → W1 = W2
 
 end Audit.A3056s3

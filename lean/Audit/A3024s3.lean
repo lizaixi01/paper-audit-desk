@@ -1,25 +1,37 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3024s3
 
-def ProperG {V : Type} (adj : V → V → Prop) (c : V → Fin 4) : Prop :=
-  ∀ i j : V, adj i j → c i ≠ c j
-def MonoIn {V : Type} (s : Finset V) (c : V → Fin 4) : Prop :=
-  ∃ a ∈ s, ∃ b ∈ s, ∃ d ∈ s, a ≠ b ∧ a ≠ d ∧ b ≠ d ∧ c a = c b ∧ c b = c d
-def EssEqIgn {V : Type} (black : Finset V) (c d : V → Fin 4) : Prop :=
-  ∃ e : Equiv.Perm V, ∃ σ : Equiv.Perm (Fin 4),
-    ∀ v : V, v ∉ black → d (e v) = σ (c v)
+abbrev PlanePt := EuclideanSpace ℝ (Fin 2)
+def ProperColouring (c : PlanePt → Fin 4) (V : Set PlanePt) : Prop :=
+  ∀ x ∈ V, ∀ y ∈ V, dist x y = 1 → c x ≠ c y
+def MonoTriple (c : PlanePt → Fin 4) (S : Set PlanePt) : Prop :=
+  ∃ x ∈ S, ∃ y ∈ S, ∃ z ∈ S, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ c x = c y ∧ c y = c z
+def NoMonoTriple (c : PlanePt → Fin 4) (Hs : Set (Set PlanePt)) : Prop :=
+  ∀ S ∈ Hs, ¬ MonoTriple c S
+def EquivOutsideBlack (c d : PlanePt → Fin 4) (Black : Set PlanePt) : Prop :=
+  ∃ e : Fin 4 ≃ Fin 4, ∀ x, x ∉ Black → d x = e (c x)
 def claim_1 : Prop :=
-  ∃ (adj : Fin 31 → Fin 31 → Prop) (copies : Fin 13 → Finset (Fin 31))
-    (black : Finset (Fin 31)) (rep : Fin 6 → (Fin 31 → Fin 4)),
-    (∀ k : Fin 13, (copies k).card = 7) ∧
-    (∀ i : Fin 6, ProperG adj (rep i)) ∧
-    (∀ i : Fin 6, ∀ k : Fin 13, ¬ MonoIn (copies k) (rep i)) ∧
-    (∀ c : Fin 31 → Fin 4, ProperG adj c →
-      (∀ k : Fin 13, ¬ MonoIn (copies k) c) →
-      ∃ i : Fin 6, EssEqIgn black c (rep i)) ∧
-    (∀ i j : Fin 6, i ≠ j → ¬ EssEqIgn black (rep i) (rep j))
+  ∀ (J : Set PlanePt) (Hs : Set (Set PlanePt)) (Black : Set PlanePt),
+    J.ncard = 31 →
+    Hs.ncard = 13 →
+    Black ⊆ J →
+    (∀ S ∈ Hs, S ⊆ J ∧ S.ncard = 7) →
+    ∃ c1 c2 c3 c4 c5 c6 : PlanePt → Fin 4,
+      (∀ c ∈ ({c1, c2, c3, c4, c5, c6} : Set (PlanePt → Fin 4)), ProperColouring c J ∧ NoMonoTriple c Hs) ∧
+      ¬ EquivOutsideBlack c1 c2 Black ∧ ¬ EquivOutsideBlack c1 c3 Black ∧
+      ¬ EquivOutsideBlack c1 c4 Black ∧ ¬ EquivOutsideBlack c1 c5 Black ∧
+      ¬ EquivOutsideBlack c1 c6 Black ∧ ¬ EquivOutsideBlack c2 c3 Black ∧
+      ¬ EquivOutsideBlack c2 c4 Black ∧ ¬ EquivOutsideBlack c2 c5 Black ∧
+      ¬ EquivOutsideBlack c2 c6 Black ∧ ¬ EquivOutsideBlack c3 c4 Black ∧
+      ¬ EquivOutsideBlack c3 c5 Black ∧ ¬ EquivOutsideBlack c3 c6 Black ∧
+      ¬ EquivOutsideBlack c4 c5 Black ∧ ¬ EquivOutsideBlack c4 c6 Black ∧
+      ¬ EquivOutsideBlack c5 c6 Black ∧
+      ∀ c : PlanePt → Fin 4, ProperColouring c J → NoMonoTriple c Hs →
+        EquivOutsideBlack c c1 Black ∨ EquivOutsideBlack c c2 Black ∨
+        EquivOutsideBlack c c3 Black ∨ EquivOutsideBlack c c4 Black ∨
+        EquivOutsideBlack c c5 Black ∨ EquivOutsideBlack c c6 Black
 
 end Audit.A3024s3

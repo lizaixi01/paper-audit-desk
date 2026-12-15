@@ -4,31 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3825s8
 
-noncomputable def mutualInfo (dI dO : ℕ) (N : Fin dI → Fin dO → ℝ) (q : Fin dI → ℝ) : ℝ :=
-  ∑ x : Fin dI, ∑ y : Fin dO,
-    q x * N x y * Real.logb 2 ((N x y) / (∑ x' : Fin dI, q x' * N x' y))
+def IsProbDist {A : Type} [Fintype A] (q : A → ℝ) : Prop :=
+  (∀ a, 0 ≤ q a) ∧ ∑ a, q a = 1
 
-def claim_1 : Prop :=
-  ∀ (dI dO : ℕ), 0 < dI → 0 < dO →
-  ∀ (N : Fin dI → Fin dO → ℝ) (q : Fin dI → ℝ),
-    (∀ x y, 0 ≤ N x y) →
-    (∀ x, ∑ y, N x y = 1) →
-    (∀ x, 0 ≤ q x) →
-    (∑ x, q x = 1) →
-    ∃ (K : ℕ → ℕ)
-      (f : ∀ n, Fin (K n) → (Fin n → Fin dI) → (Fin n → Fin dO))
-      (c : ∀ n, Fin (K n) → (Fin n → Fin dI) → ℕ),
-      (∀ n, 0 < K n) ∧
-      (∀ n (x : Fin n → Fin dI) (y : Fin n → Fin dO),
-        ((Finset.univ.filter (fun ω => f n ω x = y)).card : ℝ) / (K n : ℝ)
-          = ∏ i, N (x i) (y i)) ∧
-      (∀ ε : ℝ, 0 < ε →
-        Filter.Tendsto
-          (fun n : ℕ =>
-            ∑ ω : Fin (K n), ∑ x : Fin n → Fin dI,
-              if (n : ℝ) * (mutualInfo dI dO N q + ε) < (c n ω x : ℝ) then
-                (1 / (K n : ℝ)) * ∏ i, q (x i)
-              else 0)
-          Filter.atTop (nhds 0))
+def IsDMC {A B : Type} [Fintype A] [Fintype B] (N : A → B → ℝ) : Prop :=
+  (∀ x y, 0 ≤ N x y) ∧ ∀ x, ∑ y, N x y = 1
+
+noncomputable def mutInfo {A B : Type} [Fintype A] [Fintype B] (N : A → B → ℝ) (q : A → ℝ) : ℝ :=
+  ∑ x, ∑ y, q x * N x y * Real.logb 2 (N x y / (∑ x', q x' * N x' y))
+
+def chanPow {A B : Type} (N : A → B → ℝ) (n : ℕ) (x : Fin n → A) (y : Fin n → B) : ℝ :=
+  ∏ i, N (x i) (y i)
+
+def sourcePow {A : Type} (q : A → ℝ) (n : ℕ) (x : Fin n → A) : ℝ :=
+  ∏ i, q (x i)
+
+noncomputable def claim_1 : Prop :=
+  ∀ (A B : Type) [Fintype A] [Fintype B] (N : A → B → ℝ), IsDMC N →
+    ∀ (q : A → ℝ), IsProbDist q →
+      ∃ P : ∀ n : ℕ, (Fin n → A) → (Fin n → B) → ℕ → ℝ,
+        (∀ n x y m, 0 ≤ P n x y m) ∧
+        (∀ n x y, ∑' (m : ℕ), P n x y m = sourcePow q n x * chanPow N n x y) ∧
+        ∀ ε : ℝ, 0 < ε →
+          Filter.Tendsto
+            (fun n : ℕ => ∑ x, ∑ y, ∑' (m : ℕ), if (n : ℝ) * (mutInfo N q + ε) < (m : ℝ) then P n x y m else 0)
+            Filter.atTop (nhds 0)
 
 end Audit.A3825s8

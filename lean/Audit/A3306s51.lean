@@ -1,10 +1,24 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s51
 
-def compSum (k n : ℕ) : ℚ := ∑ i ∈ (Fintype.piFinset (fun _ : Fin k => Finset.range (n + 1))).filter (fun i => (∑ j, i j) = n ∧ ∀ j, 1 ≤ i j), ∏ j, (1 / (Nat.factorial (3 * i j) : ℚ))
-def claim_1 : Prop := ∀ (W : ℕ → ℚ) (n : ℕ), 1 ≤ n → W (3 * n) = (Nat.factorial (3 * n) : ℚ) * ∑ k ∈ Finset.Icc 1 n, (-1 : ℚ) ^ k * compSum k n
+noncomputable def lehmerEulerSeries : PowerSeries ℚ :=
+  PowerSeries.mk fun n => if 3 ∣ n then ((Nat.factorial n : ℚ))⁻¹ else 0
+
+noncomputable def lehmerEuler : ℕ → ℚ :=
+  fun n => (Nat.factorial n : ℚ) * PowerSeries.coeff n (lehmerEulerSeries⁻¹)
+
+def compositionSum (n k : ℕ) : ℚ :=
+  ∑ f ∈ Finset.filter (fun f => ∑ i : Fin k, f i = n)
+      (Fintype.piFinset fun _ : Fin k => Finset.Icc 1 n),
+    ∏ i : Fin k, ((Nat.factorial (3 * f i) : ℚ))⁻¹
+
+def claim_1 : Prop :=
+  ∀ n : ℕ, 1 ≤ n →
+    lehmerEuler (3 * n) =
+      (Nat.factorial (3 * n) : ℚ) *
+        ∑ k ∈ Finset.Icc 1 n, (-1 : ℚ) ^ k * compositionSum n k
 
 end Audit.A3306s51

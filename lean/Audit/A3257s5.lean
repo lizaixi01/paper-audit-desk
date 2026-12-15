@@ -4,7 +4,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3257s5
 
-def CompOf (a : List ℕ) (n : ℕ) : Prop := (∀ x ∈ a, 0 < x) ∧ a.sum = n
-def claim_1 : Prop := ∀ (n : ℕ) (q : ℚ) (e : ℕ → ℚ) (Cfun : List ℕ → ℚ) (S : Finset (List ℕ)), (∀ a, a ∈ S ↔ CompOf a n) → e n = ∑ a ∈ S, Cfun a
+def listsLE : Nat → Nat → List (List Nat)
+  | _, 0 => [[]]
+  | bound, len + 1 => (List.range bound).flatMap fun v => (listsLE bound len).map (v :: ·)
+
+def compFinset (n : Nat) : Finset (List Nat) :=
+  ((listsLE (n + 1) n).filter fun l => l.sum = n ∧ ∀ x ∈ l, 0 < x).toFinset
+
+def claim_1 : Prop :=
+  ∀ (S : Type) [AddCommMonoid S] (e : Nat → S) (C : List Nat → S) (n : Nat),
+    e n = ∑ α ∈ compFinset n, C α
 
 end Audit.A3257s5

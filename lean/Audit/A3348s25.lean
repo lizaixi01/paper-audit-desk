@@ -1,14 +1,17 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s25
 
-noncomputable def fallR : ℝ → ℕ → ℝ := fun x k => ∏ i ∈ Finset.range k, (x - (i : ℝ))
-noncomputable def binomR : ℝ → ℕ → ℝ := fun x k => fallR x k / ((Nat.factorial k : ℕ) : ℝ)
-noncomputable def binomRZ : ℝ → ℤ → ℝ := fun x j => if 0 ≤ j then binomR x j.toNat else 0
+noncomputable def fallingFactorial (x : ℝ) (k : ℕ) : ℝ :=
+  ∏ i ∈ Finset.range k, (x - (i : ℝ))
+noncomputable def genBinom (x : ℝ) (k : ℕ) : ℝ :=
+  fallingFactorial x k / (k.factorial : ℝ)
 def claim_1 : Prop :=
-  ∀ (r : ℝ) (k m : ℤ),
-    (∑ j ∈ Finset.Icc k m, (-1 : ℝ) ^ j * binomRZ r j) = (-1 : ℝ) ^ m * binomRZ (r - 1) m
+  ∀ (k m : ℤ) (r : ℝ), 0 ≤ m →
+    (∑ j ∈ Finset.filter (fun j : ℤ => 0 ≤ j) (Finset.Icc 0 m),
+      (-1 : ℝ) ^ j.toNat * genBinom r j.toNat) =
+    (-1 : ℝ) ^ m.toNat * genBinom (r - 1) m.toNat
 
 end Audit.A3348s25

@@ -1,31 +1,30 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3234s8
 
-open Classical
-noncomputable def Ppoly {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (lam : ℝ) : ℝ :=
-  ∑ I ∈ Finset.univ.filter (fun I : Finset V => ∀ a ∈ I, ∀ b ∈ I, a ≠ b → ¬ G.Adj a b), lam ^ I.card
-noncomputable def ProbIndepSup {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (lam : ℝ) (S : Finset V) : ℝ :=
-  (∑ I ∈ Finset.univ.filter (fun I : Finset V => ∀ a ∈ I, ∀ b ∈ I, a ≠ b → ¬ G.Adj a b),
-    if S ⊆ I then lam ^ I.card else 0) / Ppoly G lam
-noncomputable def ProbUncovSup {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (lam : ℝ) (S : Finset V) : ℝ :=
-  (∑ I ∈ Finset.univ.filter (fun I : Finset V => ∀ a ∈ I, ∀ b ∈ I, a ≠ b → ¬ G.Adj a b),
-    if ∀ u ∈ S, ∀ w ∈ I, ¬ G.Adj u w then lam ^ I.card else 0) / Ppoly G lam
-def claim_1 : Prop :=
-  ∀ (n r : ℕ) (G : SimpleGraph (Fin n)) (c : Fin n → Bool),
-    (∀ ⦃u v : Fin n⦄, G.Adj u v → c u ≠ c v) → 2 ≤ r →
-    ∀ (u : Fin r → Fin n), (∀ i : Fin r, c (u i) = true) →
-    ∀ lam : ℝ,
-      (∏ i : Fin r, ProbIndepSup G lam {u i}) ≤
-        ProbIndepSup G lam (Finset.univ.image u) ∧
-      (∏ i : Fin r, ProbUncovSup G lam {u i}) ≤
-        ProbUncovSup G lam (Finset.univ.image u) ∧
-      (0 < lam ∧ ∃ i j : Fin r, i ≠ j ∧ G.Reachable (u i) (u j) →
-        (∏ i : Fin r, ProbIndepSup G lam {u i}) <
-          ProbIndepSup G lam (Finset.univ.image u) ∧
-        (∏ i : Fin r, ProbUncovSup G lam {u i}) <
-          ProbUncovSup G lam (Finset.univ.image u))
+noncomputable def indPred {V : Type*} (G : SimpleGraph V) (I : Finset V) : Prop :=
+  ∀ u ∈ I, ∀ v ∈ I, u ≠ v → ¬ G.Adj u v
+noncomputable def indPoly {V : Type*} [Fintype V] (G : SimpleGraph V) (lam : ℝ) : ℝ :=
+  letI : DecidablePred (fun I : Finset V => indPred G I) := Classical.decPred _
+  ∑ I ∈ Finset.univ.filter (fun I : Finset V => indPred G I), lam ^ I.card
+noncomputable def probSubset {V : Type*} [Fintype V] (G : SimpleGraph V) (lam : ℝ) (S : Set V) : ℝ :=
+  letI : DecidablePred (fun I : Finset V => indPred G I ∧ ∀ x ∈ S, x ∈ I) := Classical.decPred _
+  (∑ I ∈ Finset.univ.filter (fun I : Finset V => indPred G I ∧ ∀ x ∈ S, x ∈ I), lam ^ I.card) / indPoly G lam
+noncomputable def probUncoveredSubset {V : Type*} [Fintype V] (G : SimpleGraph V) (lam : ℝ) (S : Set V) : ℝ :=
+  letI : DecidablePred (fun I : Finset V => indPred G I ∧ ∀ x ∈ S, ∀ w ∈ I, ¬ G.Adj x w) := Classical.decPred _
+  (∑ I ∈ Finset.univ.filter (fun I : Finset V => indPred G I ∧ ∀ x ∈ S, ∀ w ∈ I, ¬ G.Adj x w), lam ^ I.card) / indPoly G lam
+noncomputable def claim_1 : Prop :=
+  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V) (E O : Set V) (r : ℕ) (u : Fin r → V) (lam : ℝ),
+    2 ≤ r →
+    (∀ x : V, (x ∈ E ∧ x ∉ O) ∨ (x ∈ O ∧ x ∉ E)) →
+    (∀ a b : V, G.Adj a b → ((a ∈ E ∧ b ∈ O) ∨ (a ∈ O ∧ b ∈ E))) →
+    (∀ i : Fin r, u i ∈ E) →
+    (∏ i : Fin r, probSubset G lam {u i} ≤ probSubset G lam (Set.range u)) ∧
+    (∏ i : Fin r, probUncoveredSubset G lam {u i} ≤ probUncoveredSubset G lam (Set.range u)) ∧
+    ((0 < lam ∧ ∃ i j : Fin r, i ≠ j ∧ G.Reachable (u i) (u j)) →
+      (∏ i : Fin r, probSubset G lam {u i} < probSubset G lam (Set.range u)) ∧
+      (∏ i : Fin r, probUncoveredSubset G lam {u i} < probUncoveredSubset G lam (Set.range u)))
 
 end Audit.A3234s8

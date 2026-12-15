@@ -1,23 +1,25 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3038s3
 
 def claim_1 : Prop :=
-  ∀ (d : ℕ) (δ : ℝ) (n : ℕ) (r : ℕ) (E : Type) (X : Fin d → Set E)
-    (Y : Set (Fin d → E)),
-    2 ≤ d →
-    0 < δ →
-    δ < (2 : ℝ) ^ (-((d : ℤ) + 1)) →
-    0 < n →
-    0 < r →
-    (∀ i : Fin d, (X i).Finite ∧ n ≤ Nat.card (X i)) →
-    Y ⊆ Set.pi Set.univ X →
-    δ * (Nat.card (Set.pi Set.univ X) : ℝ) ≤ (Nat.card Y : ℝ) →
-    (r : ℝ) ≤ (Real.log (n : ℝ) / (5 * Real.log δ⁻¹)) ^ ((1 : ℝ) / ((d : ℝ) - 1)) →
-    ∃ Z : Fin d → Set E,
-      (∀ i : Fin d, Z i ⊆ X i ∧ (Z i).Finite ∧ Nat.card (Z i) = r) ∧
-      Set.pi Set.univ Z ⊆ Y
+  ∀ (d : ℕ) (hd : 2 ≤ d) (δ : ℝ) (hδ₀ : 0 < δ)
+    (hδ₁ : δ < 1 / (2 : ℝ) ^ ((d : ℝ) + 1))
+    (X : Fin d → Type)
+    (hXfin : ∀ i, Fintype (X i))
+    (n : ℕ) (hn : 0 < n)
+    (hXcard : ∀ i, n ≤ Fintype.card (X i))
+    (Y : Set (∀ i : Fin d, X i))
+    (hYfin : Set.Finite Y)
+    (hYcard : (δ : ℝ) * ((Fintype.card (∀ i : Fin d, X i)) : ℝ) ≤
+      ((hYfin.toFinset.card : ℕ) : ℝ))
+    (r : ℕ) (hr : 0 < r)
+    (hrb : (r : ℝ) ≤ ((Real.log (n : ℝ)) / (5 * Real.log (1 / δ))) ^
+      (1 / ((d : ℝ) - 1))),
+    ∃ (Z : ∀ i : Fin d, Finset (X i)),
+      (∀ i, (Z i).card = r) ∧
+      (∀ x : ∀ i : Fin d, X i, (∀ i, x i ∈ Z i) → x ∈ Y)
 
 end Audit.A3038s3

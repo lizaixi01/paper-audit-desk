@@ -1,50 +1,38 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3024s2
 
-def Vtx := Option (ZMod 6)
+noncomputable def hPoint : Fin 7 → ℂ :=
+  ![0, 1, (1 / 2 : ℂ) + (↑(Real.sqrt 3) / 2) * Complex.I,
+    (-1 / 2 : ℂ) + (↑(Real.sqrt 3) / 2) * Complex.I, -1,
+    (-1 / 2 : ℂ) - (↑(Real.sqrt 3) / 2) * Complex.I,
+    (1 / 2 : ℂ) - (↑(Real.sqrt 3) / 2) * Complex.I]
 
-def adjH : Vtx → Vtx → Prop
-  | none, some _ => True
-  | some _, none => True
-  | some i, some j => j = i + 1 ∨ i = j + 1
-  | none, none => False
+def IsProperColouring (c : Fin 7 → Fin 4) : Prop :=
+  ∀ i j : Fin 7, ‖hPoint i - hPoint j‖ = 1 → c i ≠ c j
 
-def properH (c : Vtx → Fin 4) : Prop :=
-  ∀ u v : Vtx, adjH u v → c u ≠ c v
+def HasMonochromaticTriple (c : Fin 7 → Fin 4) : Prop :=
+  ∃ i j k : Fin 7, i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ c i = c j ∧ c j = c k
 
-def tripleH (c : Vtx → Fin 4) : Prop :=
-  ∃ u v w : Vtx, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ c u = c v ∧ c v = c w
-
-def equivH (c d : Vtx → Fin 4) : Prop :=
-  ∃ a b : ZMod 6, (a = 1 ∨ a = -1) ∧ ∃ p : Fin 4 → Fin 4,
-    Function.Bijective p ∧ d none = p (c none) ∧
-    ∀ i : ZMod 6, d (some i) = p (c (some (a * i + b)))
-
-noncomputable def repA : Vtx → Fin 4
-  | none => 0
-  | some i => if i = 0 then 1 else if i = 1 then 2 else if i = 2 then 1 else if i = 3 then 2 else if i = 4 then 1 else 2
-
-noncomputable def repB : Vtx → Fin 4
-  | none => 0
-  | some i => if i = 0 then 1 else if i = 1 then 2 else if i = 2 then 1 else if i = 3 then 3 else if i = 4 then 1 else 2
-
-noncomputable def repC : Vtx → Fin 4
-  | none => 0
-  | some i => if i = 0 then 1 else if i = 1 then 2 else if i = 2 then 3 else if i = 3 then 1 else if i = 4 then 2 else 3
-
-noncomputable def repD : Vtx → Fin 4
-  | none => 0
-  | some i => if i = 0 then 1 else if i = 1 then 2 else if i = 2 then 3 else if i = 3 then 1 else if i = 4 then 3 else 2
+def EssentiallyEqual (c d : Fin 7 → Fin 4) : Prop :=
+  ∃ σ : Equiv.Perm (Fin 7), ∃ φ : Equiv.Perm (Fin 4),
+    σ 0 = 0 ∧
+    (∀ i j : Fin 7, ‖hPoint (σ i) - hPoint (σ j)‖ = ‖hPoint i - hPoint j‖) ∧
+    ∀ i : Fin 7, d i = φ (c (σ i))
 
 def claim_1 : Prop :=
-  properH repA ∧ properH repB ∧ properH repC ∧ properH repD ∧
-  tripleH repA ∧ tripleH repB ∧ ¬ tripleH repC ∧ ¬ tripleH repD ∧
-  ¬ equivH repA repB ∧ ¬ equivH repA repC ∧ ¬ equivH repA repD ∧
-  ¬ equivH repB repC ∧ ¬ equivH repB repD ∧ ¬ equivH repC repD ∧
-  ∀ c : Vtx → Fin 4, properH c →
-    equivH c repA ∨ equivH c repB ∨ equivH c repC ∨ equivH c repD
+  ∃ c1 c2 c3 c4 : Fin 7 → Fin 4,
+    IsProperColouring c1 ∧ IsProperColouring c2 ∧
+    IsProperColouring c3 ∧ IsProperColouring c4 ∧
+    HasMonochromaticTriple c1 ∧ HasMonochromaticTriple c2 ∧
+    ¬ HasMonochromaticTriple c3 ∧ ¬ HasMonochromaticTriple c4 ∧
+    ¬ EssentiallyEqual c1 c2 ∧ ¬ EssentiallyEqual c1 c3 ∧
+    ¬ EssentiallyEqual c1 c4 ∧ ¬ EssentiallyEqual c2 c3 ∧
+    ¬ EssentiallyEqual c2 c4 ∧ ¬ EssentiallyEqual c3 c4 ∧
+    ∀ c : Fin 7 → Fin 4, IsProperColouring c →
+      EssentiallyEqual c c1 ∨ EssentiallyEqual c c2 ∨
+      EssentiallyEqual c c3 ∨ EssentiallyEqual c c4
 
 end Audit.A3024s2

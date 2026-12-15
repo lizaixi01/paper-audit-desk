@@ -1,42 +1,33 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3075s7
 
-def evalQ {K : Type} [Field K] (q n : Nat) (f : Fin n → K) (x : K) : K :=
-  ∑ i, f i * x ^ (q ^ i.val)
+def univSupp (q n : ℕ) {F : Type} [Field F] (C : Set (Polynomial F)) : Set ℕ :=
+  {i | i < n ∧ ∃ f ∈ C, ∃ a : ℕ → F, f = ∑ j ∈ Finset.range n, Polynomial.C (a j) * Polynomial.X ^ (q ^ j) ∧ a i ≠ 0}
 
-def monomialCoeff {K : Type} [Zero K] {n : Nat} (hn : 0 < n) (a : K) : Fin n → K :=
-  fun j => if j.val = 0 then a else 0
+def indepSupp (q n : ℕ) {F : Type} [Field F] (C : Set (Polynomial F)) (B : Finset ℕ) : Prop :=
+  (∀ i ∈ B, i < n) ∧
+  ∃ h : ℕ → F → F,
+    (∀ i ∈ B, Function.Bijective (h i)) ∧
+    ∀ a : F, (∑ i ∈ B, Polynomial.C (h i a) * Polynomial.X ^ (q ^ i)) ∈ C
 
-def univSupport {K : Type} [Zero K] {n : Nat} (C : Set (Fin n → K)) : Set (Fin n) :=
-  {i | ∃ f ∈ C, f i ≠ 0}
-
-def indepSupport {K : Type} [Zero K] {n : Nat} (B : Finset (Fin n)) (C : Set (Fin n → K)) : Prop :=
-  ∃ h : Fin n → K → K, (∀ i, Function.Bijective (h i)) ∧ ∀ a : K,
-    (fun j => if j ∈ B then h j a else 0) ∈ C
-
-def supportPow {n : Nat} (A : Set (Fin n)) (B : Finset (Fin n)) : Set (Fin n) :=
-  {k | ∃! p : Fin n × Fin n, p.1 ∈ A ∧ p.2 ∈ B ∧ k.val % n = (p.1.val + p.2.val) % n}
-
-def equivByTau {K : Type} [Field K] (q n : Nat) (C1 C2 : Set (Fin n → K))
-    (τ : (Fin n → K) → (Fin n → K)) : Prop :=
-  ∃ L1 L2 : Fin n → K, ∃ ρ : K ≃+* K,
-    Function.Bijective (evalQ q n L1) ∧ Function.Bijective (evalQ q n L2) ∧
-    (∀ f x, evalQ q n (τ f) x =
-      evalQ q n L1 (evalQ q n (fun i => ρ (f i)) (evalQ q n L2 x))) ∧
-    τ '' C1 = C2
+def powAB (n : ℕ) (A : Set ℕ) (B : Finset ℕ) : Set ℕ :=
+  {k | k < n ∧ ∃! p : ℕ × ℕ, p.1 ∈ A ∧ p.2 ∈ B ∧ (p.1 + p.2) % n = k % n}
 
 def claim_1 : Prop :=
-  ∀ (q n : Nat) (K : Type) [Field K] [Fintype K] (hn : 0 < n),
-    (∃ p m : Nat, Nat.Prime p ∧ 0 < m ∧ q = p ^ m) →
-    Fintype.card K = q ^ n →
-    ∀ C1 C2 : Set (Fin n → K), ∀ τ : (Fin n → K) → (Fin n → K),
-      equivByTau q n C1 C2 τ →
-      ∀ B : Finset (Fin n), indepSupport B C1 →
-        supportPow
-          (univSupport ((fun a => τ (monomialCoeff hn a)) '' Set.univ)) B ⊆
-          univSupport C2
+  ∀ (q n : ℕ) (F : Type) [Field F] [Fintype F],
+    (∃ p r : ℕ, Nat.Prime p ∧ 0 < r ∧ q = p ^ r) →
+    0 < n →
+    Fintype.card F = q ^ n →
+    ∀ (C1 C2 : Set (Polynomial F)) (τ : Polynomial F → Polynomial F),
+      (∀ f ∈ C1, ∃ a : ℕ → F, f = ∑ j ∈ Finset.range n, Polynomial.C (a j) * Polynomial.X ^ (q ^ j)) →
+      (∀ f ∈ C2, ∃ a : ℕ → F, f = ∑ j ∈ Finset.range n, Polynomial.C (a j) * Polynomial.X ^ (q ^ j)) →
+      Function.Bijective τ →
+      τ '' C1 = C2 →
+      ∀ (A : Set ℕ),
+        A = univSupp q n (τ '' {f | ∃ a : F, f = Polynomial.C a * Polynomial.X}) →
+        ∀ B : Finset ℕ, indepSupp q n C1 B → powAB n A B ⊆ univSupp q n C2
 
 end Audit.A3075s7

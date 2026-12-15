@@ -1,26 +1,13 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3069s7
 
-noncomputable def diamPowC (X : Type*) [MetricSpace X] (s : ℝ) (E : Set X) : ENNReal :=
-  if E = ∅ then 0 else ENNReal.ofReal ((Metric.diam E) ^ s)
-
-noncomputable def hausdorffPrefC (X : Type*) [MetricSpace X] (s ε : ℝ) : ENNReal :=
-  sInf {t : ENNReal | ∃ E : ℕ → Set X, (⋃ n, E n) = Set.univ ∧ (∀ n, Metric.diam (E n) < ε) ∧ ∑' n, diamPowC X s (E n) = t}
-
-def claim_1 : Prop :=
-  ∀ (X : Type*) [MetricSpace X] [CompactSpace X],
-    ∀ (s δ : ℝ), 0 ≤ s → 0 < δ →
-    ∀ (N : ℕ), 0 < N →
-    ∀ (a : Fin N → ℕ), (∀ n, 0 < a n) →
-    ∀ (m : ℕ), 0 < m →
-    ∀ (r : Fin N → ℝ), (∀ n, 0 ≤ r n) → (∀ n, r n < δ) →
-    ∀ (x : Fin N → X),
-      (Set.univ : Set X) =
-        {y | m ≤ ∑ n, Set.indicator (Metric.ball (x n) (r n)) (fun _ => a n) y} →
-      hausdorffPrefC X s (6 * δ) ≤
-        ENNReal.ofReal ((m : ℝ)⁻¹ * (6 : ℝ) ^ s * ∑ n, (a n : ℝ) * (r n) ^ s)
+noncomputable def hausdorffContent (X : Type) [MetricSpace X] [CompactSpace X] (s δ : ℝ) : ℝ :=
+  ⨅ E : ℕ → Set X, ⨅ _ : (⋃ n, E n) = Set.univ, ⨅ _ : ∀ n, Metric.diam (E n) < δ, ∑' n, (Metric.diam (E n)) ^ s
+def claim_1 : Prop := by
+  classical
+  exact ∀ (X : Type) [MetricSpace X] [CompactSpace X] (s δ : ℝ) (N : ℕ) (a : Fin N → ℕ) (r : Fin N → ℝ) (pt : Fin N → X) (m : ℕ), 0 ≤ s → 0 < δ → 0 < m → (∀ i, 0 < a i) → (∀ i, 0 < r i) → (∀ i, r i < δ) → (∀ x : X, (m : ℝ) ≤ ∑ i : Fin N, (a i : ℝ) * (if x ∈ Metric.ball (pt i) (r i) then 1 else 0)) → hausdorffContent X s (6 * δ) ≤ (m : ℝ)⁻¹ * 6 ^ s * ∑ i : Fin N, (a i : ℝ) * (r i) ^ s
 
 end Audit.A3069s7

@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s89
 
 def coeffMat (p : ℕ) (k : ℕ) (i0 : Fin k) : Matrix (Fin k) (Fin k) (ZMod p) :=

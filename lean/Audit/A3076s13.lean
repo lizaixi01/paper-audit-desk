@@ -1,105 +1,56 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3076s13
 
-open Finset
-
+open Classical
 structure BHyp where
-  V : Finset ℕ
-  E : Finset (Finset ℕ)
-  B : Finset (Finset ℕ × Finset ℕ)
-
-structure GraphN where
-  V : Finset ℕ
-  E : Finset (Finset ℕ)
-
-def frameGraph (M : BHyp) : GraphN where
-  V := M.V
-  E := M.E.filter (fun K => K.card = 2)
-
-def indFun (S : Finset ℕ) : Finset ℕ → ℝ :=
-  fun T => if T = S then 1 else 0
-
-def tFun (A B : Finset ℕ) : Finset ℕ → ℝ :=
-  indFun (A ∪ B) - indFun A - indFun B + indFun (A ∩ B)
-
-def degIn (edges : Finset (Finset ℕ)) (X : Finset ℕ) (v : ℕ) : ℕ :=
-  (edges.filter (fun e => e ⊆ X ∧ v ∈ e)).card
-
-def hFun (edges : Finset (Finset ℕ)) (X : Finset ℕ) : Finset ℕ → ℝ :=
-  - indFun X + ∑ e ∈ edges.filter (fun e => e ⊆ X), indFun e
-    - ∑ v ∈ X, ((degIn edges X v : ℝ) - 1) • indFun {v}
-
-def WBset (M : BHyp) : Set (Finset ℕ → ℝ) :=
-  {x | ∃ p ∈ M.B, tFun p.1 p.2 = x}
-
-def Qgens (V : Finset ℕ) : Set (Finset ℕ → ℝ) :=
-  {x | (∃ A ⊆ V, ∃ B ⊆ V, tFun A B = x) ∨ (∃ A ⊆ V, indFun A = x)}
-
-def InCone (V : Finset ℕ) (y : Finset ℕ → ℝ) : Prop :=
-  ∃ s : Finset (Finset ℕ → ℝ), ∃ w : (Finset ℕ → ℝ) → ℝ,
-    (∀ g ∈ s, g ∈ Qgens V) ∧ (∀ g ∈ s, 0 ≤ w g) ∧
-    (∑ g ∈ s, w g • g) = y
-
-def InQ (V : Finset ℕ) (y : Finset ℕ → ℝ) : Prop :=
-  ∃ c : ℝ, ∃ z : Finset ℕ → ℝ, InCone V z ∧ y = c • indFun ∅ + z
-
-def ThickBHyp (M : BHyp) : Prop :=
-  ∃ w : Finset ℕ → ℝ, ∃ q : Finset ℕ → ℝ,
-    w ∈ Submodule.span ℝ (WBset M) ∧ InQ M.V q ∧
-    w + q = hFun (frameGraph M).E M.V
-
-def IsThickGraph (G : GraphN) : Prop :=
-  ∃ M : BHyp, frameGraph M = G ∧ ThickBHyp M
-
-def spansForest (M : BHyp) (X : Finset ℕ) : Prop :=
-  ∀ S : Finset ℕ, S ⊆ X → S.Nonempty →
-    ((frameGraph M).E.filter (fun e => e ⊆ S)).card < S.card
-
-def subBHyp (M : BHyp) (L : Finset ℕ) : BHyp where
-  V := L
-  E := M.E.filter (fun K => K ⊆ L)
-  B := M.B.filter (fun p => p.1 ⊆ L ∧ p.2 ⊆ L)
-
-def trivialBHyp : BHyp where
-  V := {1, 2}
-  E := {{1, 2}}
-  B := ∅
-
-def IsGluingStar (M₁ M₂ M' : BHyp) (F : Finset ℕ)
-    (φ₁ φ₂ τ₁ τ₂ : ℕ → ℕ) : Prop :=
-  Set.InjOn φ₁ ↑F ∧ Set.InjOn φ₂ ↑F ∧
-  Set.InjOn τ₁ ↑M₁.V ∧ Set.InjOn τ₂ ↑M₂.V ∧
-  (∀ v₁ ∈ M₁.V, ∀ v₂ ∈ M₂.V,
-    τ₁ v₁ = τ₂ v₂ ↔ ∃ f ∈ F, φ₁ f = v₁ ∧ φ₂ f = v₂) ∧
-  M'.V = M₁.V.image τ₁ ∪ M₂.V.image τ₂ ∧
-  M'.E = (M₁.E.image (fun K => K.image τ₁) ∪
-      M₂.E.image (fun K => K.image τ₂)) ∪
-    ((M₁.E ×ˢ M₂.E).filter
-      (fun p => F.image φ₁ ⊆ p.1 ∧ F.image φ₂ ⊆ p.2)).image
-      (fun p => p.1.image τ₁ ∪ p.2.image τ₂) ∧
-  M'.B = (M₁.B.image (fun p => (p.1.image τ₁, p.2.image τ₂)) ∪
-      M₂.B.image (fun p => (p.1.image τ₁, p.2.image τ₂))) ∪
-    ((M₁.E ×ˢ M₂.E).filter
-      (fun p => F.image φ₁ ⊆ p.1 ∧ F.image φ₂ ⊆ p.2)).image
-      (fun p => (p.1.image τ₁, p.2.image τ₂))
-
-def IsR (M M' : BHyp) (L X : Finset ℕ) : Prop :=
-  ∃ τ₁ τ₂ : ℕ → ℕ,
-    IsGluingStar M (subBHyp M L) M' X id id τ₁ τ₂
-
+  V : Type
+  e : Set (Set V)
+  b : Set (Set V × Set V)
+noncomputable def ind {V : Type} (S : Set V) : Set V → ℝ := fun T => if T = S then 1 else 0
+noncomputable def tFun {V : Type} (A B : Set V) : Set V → ℝ := ind (A ∪ B) - ind A - ind B + ind (A ∩ B)
+def InQ {V : Type} (q : Set V → ℝ) : Prop :=
+  ∃ a : ℝ, ∃ s : Finset (Set V → ℝ), ∃ c : (Set V → ℝ) → ℝ,
+    q = a • ind (∅ : Set V) + ∑ v ∈ s, c v • v ∧ (∀ v ∈ s, 0 ≤ c v) ∧
+    ∀ v ∈ s, (∃ A : Set V, v = ind A) ∨ (∃ A B : Set V, v = tFun A B)
+noncomputable def hTop {V : Type} [Fintype V] (H : SimpleGraph V) : Set V → ℝ :=
+  -ind Set.univ + ∑ e ∈ H.edgeFinset, ind e -
+    ∑ v ∈ Finset.univ, ((Nat.card {u // H.Adj v u} : ℝ) - 1) • ind ({v} : Set V)
+noncomputable def frameGraph (M : BHyp) : SimpleGraph M.V where
+  Adj a b := a ≠ b ∧ ({a, b} : Set M.V) ∈ M.e
+  symm := ⟨by
+    intro a b h
+    refine ⟨fun hh => h.1 hh.symm, ?_⟩
+    rw [Set.pair_comm]
+    exact h.2⟩
+  loopless := ⟨by
+    intro a h
+    exact h.1 rfl⟩
+def ThickBh (M : BHyp) [Fintype M.V] : Prop :=
+  ∃ w ∈ Submodule.span ℝ {v | ∃ A B, (A, B) ∈ M.b ∧ v = tFun A B},
+    ∃ q, InQ q ∧ hTop (frameGraph M) = w + q
+def IsForest {V : Type} (G : SimpleGraph V) : Prop := ∀ v : V, ∀ c : G.Walk v v, ¬ c.IsCycle
+def IsRStep {M N : BHyp} {L X : Set M.V} : Prop :=
+  ∃ τ1 : M.V → N.V, ∃ τ2 : L → N.V, Function.Injective τ1 ∧ Function.Injective τ2 ∧
+    (∀ a b, τ1 a = τ2 b ↔ ∃ x : X, a = x.val ∧ b.val = x.val) ∧
+    (∀ v, (∃ a, τ1 a = v) ∨ (∃ b, τ2 b = v)) ∧
+    N.e = {K | ∃ K0 ∈ M.e, τ1 '' K0 = K} ∪ {K | ∃ K0 ∈ M.e, K0 ⊆ L ∧ τ2 '' {b : L | b.val ∈ K0} = K} ∪
+      {K | ∃ K1 ∈ M.e, ∃ K2 ∈ M.e, K2 ⊆ L ∧ X ⊆ K1 ∧ X ⊆ K2 ∧ K = τ1 '' K1 ∪ τ2 '' {b : L | b.val ∈ K2}} ∧
+    N.b = {p | ∃ p0 ∈ M.b, τ1 '' p0.1 = p.1 ∧ τ1 '' p0.2 = p.2} ∪
+      {p | ∃ p0 ∈ M.b, p0.1 ⊆ L ∧ p0.2 ⊆ L ∧ τ2 '' {b : L | b.val ∈ p0.1} = p.1 ∧ τ2 '' {b : L | b.val ∈ p0.2} = p.2} ∪
+      {p | ∃ K1 ∈ M.e, ∃ K2 ∈ M.e, K2 ⊆ L ∧ X ⊆ K1 ∧ X ⊆ K2 ∧ p = (τ1 '' K1, τ2 '' {b : L | b.val ∈ K2})}
 inductive InC : BHyp → Prop where
-  | base : InC trivialBHyp
-  | step : ∀ {M M' : BHyp}, InC M →
-      (∃ L X : Finset ℕ, L ∈ M.E ∧ X ⊆ L ∧ spansForest M X ∧
-        IsR M M' L X) → InC M'
-
-def InR (G : GraphN) : Prop :=
-  ∃ M : BHyp, InC M ∧ frameGraph M = G
-
-def claim_1 : Prop :=
-  ∀ G : GraphN, InR G → IsThickGraph G
+  | trivial : InC ⟨Fin 2, {{0, 1}}, ∅⟩
+  | step {M N : BHyp} {L X : Set M.V} (hM : InC M) (hL : L ∈ M.e) (hX : X ⊆ L)
+      (hs : IsRStep (M := M) (N := N) (L := L) (X := X))
+      (hforest : IsForest ((frameGraph M).induce X)) : InC N
+def FrameIso (M : BHyp) {V : Type} (G : SimpleGraph V) : Prop :=
+  ∃ e : M.V ≃ V, ∀ a b, G.Adj (e a) (e b) ↔ a ≠ b ∧ ({a, b} : Set M.V) ∈ M.e
+noncomputable def claim_1 : Prop :=
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
+    (∃ M : BHyp, [Fintype M.V] → InC M ∧ FrameIso M G) →
+    ∃ M : BHyp, [Fintype M.V] → FrameIso M G ∧ ThickBh M
 
 end Audit.A3076s13

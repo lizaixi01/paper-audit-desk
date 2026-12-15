@@ -1,32 +1,41 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2948s2
 
-open scoped Pointwise
-def Ball (G : Type*) [Group G] (S : Set G) (R : ℝ) : Set G :=
-  {g | ∃ n : ℕ, ∃ l : List G, l.length = n ∧ (n : ℝ) ≤ R ∧ (∀ a ∈ l, a ∈ S) ∧ l.prod = g}
-def GenPair (G : Type*) [Group G] (S : Set G) : Prop :=
-  S.Finite ∧ S.Nonempty ∧ (∀ s ∈ S, s⁻¹ ∈ S) ∧
-    ∀ g : G, ∃ n : ℕ, ∃ l : List G, l.length = n ∧ (∀ a ∈ l, a ∈ S) ∧ l.prod = g
-def GenPairSub (G : Type*) [Group G] (H : Subgroup G) (S' : Set G) : Prop :=
-  S' ⊆ H ∧ S'.Finite ∧ S'.Nonempty ∧ (∀ s ∈ S', s⁻¹ ∈ S') ∧
-    ∀ g ∈ H, ∃ n : ℕ, ∃ l : List G, l.length = n ∧ (∀ a ∈ l, a ∈ S') ∧ l.prod = g
-def GrowthPair (G : Type*) [Group G] (S : Set G) (R₀ d : ℝ) : Prop :=
-  GenPair G S ∧ ((Ball G S R₀).ncard : ℝ) ≤ R₀ ^ d
-def GrowthSub (G : Type*) [Group G] (H : Subgroup G) (S' : Set G) (R₀ d : ℝ) : Prop :=
-  GenPairSub G H S' ∧ ((Ball G S' R₀).ncard : ℝ) ≤ R₀ ^ d
-def KRSub (G : Type*) [Group G] (S : Set G) (H : Subgroup G) (S' : Set G) (K R : ℝ) : Prop :=
-  GenPairSub G H S' ∧ S' ⊆ Ball G S R ∧
-    Ball G S (K + 1) ⊆ Ball G S K * Ball G S' K
+def setPow {G : Type*} [Monoid G] (S : Set G) : ℕ → Set G
+  | 0 => {1}
+  | n + 1 => {g | ∃ h ∈ setPow S n, ∃ s ∈ S, g = h * s}
+
+def Ball {G : Type*} [Group G] (S : Set G) (R : ℝ) : Set G :=
+  {g | ∃ n : ℕ, (n : ℝ) ≤ R ∧ g ∈ setPow S n}
+
+def setMul {G : Type*} [Group G] (A B : Set G) : Set G :=
+  {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
+
+def IsFinGenGroup {G : Type*} [Group G] (S : Set G) : Prop :=
+  S.Finite ∧ S.Nonempty ∧ (∀ s ∈ S, s⁻¹ ∈ S) ∧ Subgroup.closure S = ⊤
+
+def IsGrowthGroup {G : Type*} [Group G] (S : Set G) (R₀ d : ℝ) : Prop :=
+  IsFinGenGroup S ∧ ((Ball S R₀).ncard : ℝ) ≤ R₀ ^ d
+
+def IsQSubgroup {G : Type*} [Group G] (S G' S' : Set G) (K R : ℝ) : Prop :=
+  ∃ (H : Subgroup G), (H : Set G) = G' ∧
+  IsFinGenGroup S' ∧ S' ⊆ Ball S R ∧
+  Ball S (K + 1) ⊆ setMul (Ball S K) (Ball S' K)
+
 def claim_1 : Prop :=
-  ∀ (G : Type*) [Group G] (S : Set G) (d κ R₀ : ℝ),
-    1 ≤ d → 0 < κ → κ < 1 → 100 ^ (1 / κ) ≤ R₀ → GrowthPair G S R₀ d →
-      ∃ (G' : Subgroup G) (S' : Set G),
-        KRSub G S G' S' (R₀ ^ κ) (R₀ ^ κ) ∧
-        (∃ C Q : ℝ, 0 ≤ C ∧ 1 ≤ Q ∧ (S'.ncard : ℝ) ≤ C * Q ^ (d / κ)) ∧
-        GrowthSub G G' S' (R₀ ^ (1 - κ)) (d / (1 - κ)) ∧
-        (G' : Set G) * Ball G S (R₀ ^ κ) = Set.univ
+  ∀ {G : Type*} [Group G] (S : Set G) (d κ R₀ : ℝ),
+    1 ≤ d → 0 < κ → κ < 1 → R₀ ≥ 100 ^ (1 / κ) →
+    IsFinGenGroup S →
+    IsGrowthGroup S R₀ d →
+    ∃ (G' S' : Set G) (C : ℝ),
+      0 < C ∧
+      IsQSubgroup S G' S' (R₀ ^ κ) (R₀ ^ κ) ∧
+      (S' : Set G).ncard ≤ ⌈C ^ (d / κ)⌉₊ ∧
+      IsGrowthGroup S' (R₀ ^ (1 - κ)) (d / (1 - κ)) ∧
+      (G' : Set G) ∪ (Ball S (R₀ ^ κ)) = Set.univ ∧
+      ∀ g : G, g ∈ setMul (G' : Set G) (Ball S (R₀ ^ κ))
 
 end Audit.A2948s2

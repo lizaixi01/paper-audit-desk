@@ -1,16 +1,18 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2883s15
 
-noncomputable def nondetRank {n m : ℕ} (M : Matrix (Fin n) (Fin m) Bool) : ℕ :=
-  sInf {r : ℕ | ∃ A : Matrix (Fin n) (Fin m) ℝ, Matrix.rank A = r ∧ ∀ i j, (M i j = false → A i j = 0) ∧ (M i j = true → A i j ≠ 0)}
-
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (M : Matrix (Fin n) (Fin m) Bool),
-    nondetRank M = sInf {r : ℕ | ∃ A : Matrix (Fin n) (Fin m) ℝ, Matrix.rank A = r ∧ ∀ i j, (M i j = false → A i j = 0) ∧ (M i j = true → A i j ≠ 0)} ∧
-    (nondetRank M ∈ {r : ℕ | ∃ A : Matrix (Fin n) (Fin m) ℝ, Matrix.rank A = r ∧ ∀ i j, (M i j = false → A i j = 0) ∧ (M i j = true → A i j ≠ 0)} ∧
-     ∀ r : ℕ, r ∈ {r : ℕ | ∃ A : Matrix (Fin n) (Fin m) ℝ, Matrix.rank A = r ∧ ∀ i j, (M i j = false → A i j = 0) ∧ (M i j = true → A i j ≠ 0)} → nondetRank M ≤ r)
+  ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) Bool),
+    ∃ (k : ℕ) (A : Matrix (Fin n) (Fin n) ℝ),
+      (∀ i j, M i j = false → A i j = 0) ∧
+      (∀ i j, M i j = true → A i j ≠ 0) ∧
+      Matrix.rank A = k ∧
+      ∀ (A' : Matrix (Fin n) (Fin n) ℝ),
+        (∀ i j, M i j = false → A' i j = 0) →
+        (∀ i j, M i j = true → A' i j ≠ 0) →
+        k ≤ Matrix.rank A'
 
 end Audit.A2883s15

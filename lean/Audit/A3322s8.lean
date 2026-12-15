@@ -1,62 +1,46 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3322s8
 
-abbrev Vert (a b c : ℕ) : Type :=
-  Fin 2 ⊕ Fin a ⊕ Fin a ⊕ Fin b ⊕ Fin c
+def famRel (a b c x y : ℕ) : Prop :=
+  (x = 0 ∧ 1 ≤ y ∧ y ≤ 2 * a) ∨
+  (Odd x ∧ y = x + 1 ∧ x ≤ 2 * a) ∨
+  (x = 2 * a + 1 ∧ 2 * a + 2 ≤ y ∧ y ≤ 2 * a + 1 + b) ∨
+  (c = 0 ∧ x = 0 ∧ y = 2 * a + 1) ∨
+  (1 ≤ c ∧ x = 0 ∧ y = 2 * a + b + 2) ∨
+  (∃ i, 2 * a + b + 2 ≤ i ∧ i + 1 ≤ 2 * a + b + c + 1 ∧ x = i ∧ y = i + 1) ∨
+  (1 ≤ c ∧ x = 2 * a + b + c + 1 ∧ y = 2 * a + 1)
 
-def ctr1 (a b c : ℕ) : Vert a b c :=
-  Sum.inl 0
+def familyGraph (a b c : ℕ) : SimpleGraph (Fin (2 * a + b + c + 2)) :=
+  SimpleGraph.fromRel (fun x y => famRel a b c x.val y.val)
 
-def ctr2 (a b c : ℕ) : Vert a b c :=
-  Sum.inl 1
-
-def pairL {a b c : ℕ} (i : Fin a) : Vert a b c :=
-  Sum.inr (Sum.inl i)
-
-def pairR {a b c : ℕ} (i : Fin a) : Vert a b c :=
-  Sum.inr (Sum.inr (Sum.inl i))
-
-def starLeaf {a b c : ℕ} (j : Fin b) : Vert a b c :=
-  Sum.inr (Sum.inr (Sum.inr (Sum.inl j)))
-
-def pathVert {a b c : ℕ} (k : Fin c) : Vert a b c :=
-  Sum.inr (Sum.inr (Sum.inr (Sum.inr k)))
-
-def relG (a b c : ℕ) : Vert a b c → Vert a b c → Prop :=
-  fun x y =>
-    (x = ctr1 a b c ∧ ∃ i : Fin a, y = pairL i ∨ y = pairR i) ∨
-    (∃ i : Fin a, x = pairL i ∧ y = pairR i) ∨
-    (x = ctr2 a b c ∧ ∃ j : Fin b, y = starLeaf j) ∨
-    (∃ i j : Fin c, x = pathVert i ∧ y = pathVert j ∧ j.val = i.val + 1) ∨
-    (x = ctr1 a b c ∧ ∃ k : Fin c, k.val = 0 ∧ y = pathVert k) ∨
-    (x = ctr2 a b c ∧ ∃ k : Fin c, k.val + 1 = c ∧ y = pathVert k) ∨
-    (c = 0 ∧ x = ctr1 a b c ∧ y = ctr2 a b c)
-
-noncomputable def Gabc (a b c : ℕ) : SimpleGraph (Vert a b c) :=
-  SimpleGraph.fromRel (relG a b c)
-
-noncomputable def edgeDist {V : Type} (G : SimpleGraph V) (s : V) (e : Sym2 V) : ℕ :=
-  let p := Quot.out e
-  min (G.dist s p.1) (G.dist s p.2)
-
-def isMetricGenerator {V : Type} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
+def IsMetricGenerator {V : Type} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
   ∀ x y : V, x ≠ y → ∃ s ∈ S, G.dist s x ≠ G.dist s y
 
-def isEdgeMetricGenerator {V : Type} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ e₁ e₂ : Sym2 V, e₁ ∈ G.edgeSet → e₂ ∈ G.edgeSet → e₁ ≠ e₂ →
-    ∃ s ∈ S, edgeDist G s e₁ ≠ edgeDist G s e₂
+def EdgeOf {V : Type} [DecidableEq V] (G : SimpleGraph V) : Type :=
+  {s : Finset V // ∃ u w : V, u ≠ w ∧ G.Adj u w ∧ s = {u, w}}
 
-noncomputable def dimG {V : Type} [DecidableEq V] (G : SimpleGraph V) : ℕ :=
-  sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ isMetricGenerator G S}
+noncomputable def edgeDist {V : Type} [DecidableEq V] (G : SimpleGraph V) (v : V) (e : EdgeOf G) : ℕ :=
+  (e.1.image (fun u => G.dist v u)).min'
+    (by
+      obtain ⟨u, w, -, -, hs⟩ := e.2
+      rw [hs]
+      exact ⟨G.dist v u, Finset.mem_image.mpr ⟨u, Finset.mem_insert_self u {w}, rfl⟩⟩)
 
-noncomputable def edimG {V : Type} [DecidableEq V] (G : SimpleGraph V) : ℕ :=
-  sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ isEdgeMetricGenerator G S}
+def IsEdgeMetricGenerator {V : Type} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ e₁ e₂ : EdgeOf G, e₁ ≠ e₂ → ∃ s ∈ S, edgeDist G s e₁ ≠ edgeDist G s e₂
+
+noncomputable def metricDim {V : Type} [DecidableEq V] (G : SimpleGraph V) : ℕ :=
+  sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ IsMetricGenerator G S}
+
+noncomputable def edgeMetricDim {V : Type} [DecidableEq V] (G : SimpleGraph V) : ℕ :=
+  sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ IsEdgeMetricGenerator G S}
 
 def claim_1 : Prop :=
-  ∀ a b c : ℕ, 1 ≤ a → 2 ≤ b →
-    dimG (Gabc a b c) = a + b - 1 ∧ edimG (Gabc a b c) = 2 * a + b - 2
+  ∀ a b c : ℕ, 1 ≤ a → 2 ≤ b → (familyGraph a b c).Connected →
+    metricDim (familyGraph a b c) = a + b - 1 ∧
+    edgeMetricDim (familyGraph a b c) = 2 * a + b - 2
 
 end Audit.A3322s8

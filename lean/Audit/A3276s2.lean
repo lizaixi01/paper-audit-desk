@@ -4,28 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3276s2
 
-structure GraphRep where
-  vert : Type
-  graph : SimpleGraph vert
+def FamGraph := Σ m : Nat, SimpleGraph (Fin m)
 
-def closedNbhd {V : Type} (G : SimpleGraph V) (S : Set V) : Set V :=
-  S ∪ ⋃ v ∈ S, G.neighborSet v
+def IsFIsolating {V : Type} [DecidableEq V] (G : SimpleGraph V) (Fam : Set FamGraph) (S : Finset V) : Prop :=
+  ∀ F ∈ Fam, ¬ ∃ f : Fin F.1 → V, Function.Injective f ∧ (∀ a, f a ∉ S ∧ ∀ u ∈ S, ¬ G.Adj u (f a)) ∧ ∀ a b, F.2.Adj a b → G.Adj (f a) (f b)
 
-def domSet {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=
-  ∀ v, v ∉ S → ∃ u ∈ S, G.Adj v u
+def IsDominating {V : Type} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v : V, v ∉ S → ∃ u ∈ S, G.Adj u v
 
-def isolatingSet {V : Type} (G : SimpleGraph V) (Fam : Set GraphRep) (S : Set V) : Prop :=
-  ∀ H ∈ Fam, ¬ ∃ f : H.vert → ↥((closedNbhd G S)ᶜ),
-    Function.Injective f ∧ ∀ a b, H.graph.Adj a b → G.Adj (f a).1 (f b).1
+noncomputable def iotaVal {V : Type} [DecidableEq V] (G : SimpleGraph V) (Fam : Set FamGraph) : Nat :=
+  sInf {m : Nat | ∃ S : Finset V, IsFIsolating G Fam S ∧ S.card = m}
 
-noncomputable def gammaNumber {V : Type} (G : SimpleGraph V) : Nat :=
-  sInf {k : Nat | ∃ S : Set V, domSet G S ∧ Nat.card ↥S = k}
-
-noncomputable def iotaNumber {V : Type} (G : SimpleGraph V) (Fam : Set GraphRep) : Nat :=
-  sInf {k : Nat | ∃ S : Set V, isolatingSet G Fam S ∧ Nat.card ↥S = k}
+noncomputable def gammaVal {V : Type} [DecidableEq V] (G : SimpleGraph V) : Nat :=
+  sInf {m : Nat | ∃ S : Finset V, IsDominating G S ∧ S.card = m}
 
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (n : Nat),
-    Fintype.card V = n → ∀ Fam : Set GraphRep, iotaNumber G Fam ≤ gammaNumber G
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (n : Nat) (Fam : Set FamGraph),
+    Fintype.card V = n → iotaVal G Fam ≤ gammaVal G
 
 end Audit.A3276s2
