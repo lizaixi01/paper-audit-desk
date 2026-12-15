@@ -107,7 +107,7 @@ export async function readGroup(key: string, names: readonly string[]): Promise<
  * 存一组数据：files 是这次从网上取到的（可能只是 names 的一部分），没取到的沿用上次存的版本。
  * 拼起来仍缺文件（第一次来就断了一份）就不存这一组。和已存的完全一样只更新时间。失败（配额满等）就算了。
  */
-export async function writeGroup(key: string, names: readonly string[], files: Record<string, SavedFile>): Promise<void> {
+export async function writeGroup(key: string, names: readonly string[], files: Record<string, SavedFile>, dataAt?: string): Promise<void> {
   const db = await open()
   if (!db) return
   try {
@@ -119,7 +119,9 @@ export async function writeGroup(key: string, names: readonly string[], files: R
     const now = new Date().toISOString()
     const merged = mergeRefs(old, names, Object.fromEntries(Object.entries(files).map(([n, f]) => [n, f.tag])), now)
     if (!merged) return
-    const { refs, savedAt } = merged
+    const { refs } = merged
+    // 存的里有页面内嵌的数据：时间记它的生成时间（更早），回访提示「存在本机的数据」时不说成更新。
+    const savedAt = dataAt && dataAt < merged.savedAt ? dataAt : merged.savedAt
     const complete = names.every(n => files[n])
     if (old?.format === FORMAT && names.every(n => old.refs[n] === refs[n])
       && Object.keys(old.refs).length === names.length) {

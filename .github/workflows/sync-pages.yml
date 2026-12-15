@@ -56,8 +56,8 @@ jobs:
             # icon.svg 属于前端产物（web/public/icon.svg ⇐ dist），不在数据同步范围内。
             # 网页读的瘦身 lean：lean_index（论文页列表）、lean_detail（展开才看的文字）、lean_list（看板），lean.json 原样保留给 desk.py。
             python3 tools/web_data.py "$pages/data"
-            # 首屏数据写进各页面 HTML（数据没变的页面不改）。
-            python3 tools/inline_data.py "$pages"
+            # 首屏数据写进各页面 HTML（数据没变的页面不常改）。只是加速：失败不挡数据同步。
+            python3 tools/inline_data.py "$pages" || echo "::warning::inline_data 失败，页面不带内嵌数据"
             for file in join-zh.txt; do
               rm -f "${pages:?}/$file"
               if [ -f "$file" ]; then cp -a "$file" "$pages/$file"; fi

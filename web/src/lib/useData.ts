@@ -109,8 +109,10 @@ export function useData<T extends readonly DataName[]>(
     }) : Promise.resolve()
     // 非 late 的文件到齐后一起交（互相依赖算数字，不能半份先交）；late 的各自到了再交。
     // loading 仍表示「还有没到的」，error 等全部结束后再判定必需的是否缺。
-    // 刚内嵌在页面里的新数据（见 data.ts readInline）直接用，不重复下载。
-    loadInGroups(list, lateRef.current, n => takeFreshInline(n) ? Promise.resolve(cachedData(n) ?? null) : loadData(n, controller.signal), (part) => {
+    // 刚发布的内嵌数据（见 data.ts readInline）：非 late 的整组都有才不下载，免得一组里新旧混用算数字。
+    const inlineGroup = list.filter(n => !lateRef.current.includes(n)).every(n => takeFreshInline(n))
+    const load = (n: DataName) => inlineGroup && takeFreshInline(n) ? Promise.resolve(cachedData(n) ?? null) : loadData(n, controller.signal)
+    loadInGroups(list, lateRef.current, load, (part) => {
       if (controller.signal.aborted) return
       const got = Object.fromEntries(Object.entries(part).filter(([, v]) => v != null))
       if (!Object.keys(got).length) return

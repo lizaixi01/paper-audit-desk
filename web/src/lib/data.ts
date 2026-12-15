@@ -156,9 +156,10 @@ export function loadData<K extends DataName>(name: K, signal: AbortSignal): Prom
 const fetched = new Map<DataName, SavedFile>()
 
 // 首屏内嵌数据（tools/inline_data.py 发布时写进页面 HTML 的 <script id="desk-data">）：
-// 第一次打开不用等 JS 再发一轮请求。生成时间在 INLINE_USE 内才用（Service Worker 缓存的旧页面里
-// 的旧数据不用，交给本机 IndexedDB 和联网）；在 INLINE_FRESH 内的不再重复下载。
-const INLINE_USE = 30 * 60_000
+// 第一次打开不用等 JS 再发一轮请求。data-at 是发布时间（数据没变也至少每 30 分钟更新一次），
+// 在 INLINE_USE 内才用（Service Worker 缓存的旧页面里的旧数据不用，交给本机 IndexedDB 和联网）；
+// 在 INLINE_FRESH 内、且一组非 late 的都有时，这一组不再重复下载（useData.ts）。
+const INLINE_USE = 60 * 60_000
 const INLINE_FRESH = 10 * 60_000
 const inline = new Map<DataName, { at: string; raw: unknown }>()
 
@@ -179,10 +180,14 @@ export function readInline(el: { textContent: string | null; dataset: { at?: str
     // 内嵌数据坏了：当作没有，照常联网
   }
 }
-if (typeof document !== 'undefined') readInline(document.getElementById('desk-data'))
+if (typeof document !== 'undefined') {
+  const el = document.getElementById('desk-data')
+  readInline(el)
+  if (typeof el?.remove === 'function') el.remove()   // 几 MB 的字符串，读完就放掉
+}
 
-/** 这份数据还是刚内嵌的新数据（生成不到 INLINE_FRESH）：直接用，不再下载。和 GitHub Pages 对数据的
- *  max-age=600 同一个意思：10 分钟内浏览器本来也不会向服务器核对。过了就照常联网。 */
+/** 这份数据还是刚发布的内嵌数据（不到 INLINE_FRESH）。代价：这段时间里重进页面、点重试都不再向服务器核对，
+ *  数据最多旧 10 分钟加 GitHub Pages 的发布延迟。 */
 export function takeFreshInline(name: DataName, now = Date.now()): boolean {
   const hit = inline.get(name)
   return !!hit && now - Date.parse(hit.at) < INLINE_FRESH
@@ -200,14 +205,19 @@ async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promi
 /** 存下这一组：got 是这次从网上取到的那几份，其余沿用本机上次存的（见 store.ts writeGroup）。 */
 export function saveGroup(key: string, names: readonly DataName[], got: readonly DataName[]): void {
   const files: Record<string, SavedFile> = {}
+  let dataAt: string | undefined
   for (const n of got) {
     const f = fetched.get(n)
     const hit = inline.get(n)
     if (f) files[n] = f
     // 用的是内嵌数据：把它原样存进本机，下次（Service Worker 缓存的页面里数据已旧）也能秒开。
-    else if (hit) files[n] = { blob: new Blob([JSON.stringify(hit.raw)], { type: 'application/json' }), tag: 'inline-' + hit.at }
+    else if (hit) {
+      files[n] = { blob: new Blob([JSON.stringify(hit.raw)], { type: 'application/json' }), tag: 'inline-' + hit.at }
+      const at = new Date(hit.at).toISOString()
+      if (!dataAt || at < dataAt) dataAt = at
+    }
   }
-  if (Object.keys(files).length) void writeGroup(key, names, files)
+  if (Object.keys(files).length) void writeGroup(key, names, files, dataAt)
 }
 
 // 同一组被几个组件同时要（如看板上两个面板都要 lean）时，只读、只解析一次。

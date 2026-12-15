@@ -22,7 +22,7 @@ describe('readInline', () => {
   })
 
   it('ignores embedded data that is too old (a page cached by the service worker) or broken', () => {
-    readInline(el({ agents: { x: 1 } }), now + 31 * 60_000)
+    readInline(el({ agents: { x: 1 } }), now + 61 * 60_000)
     expect(cachedData('agents')).toBeUndefined()
     readInline({ textContent: '{oops', dataset: { at } }, now)
     readInline(el({ leaderboard: [] }), now + 15 * 60_000)

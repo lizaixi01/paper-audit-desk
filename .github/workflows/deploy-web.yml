@@ -90,7 +90,7 @@ jobs:
             find "$pages" -maxdepth 1 -name '*.html' -delete
             cp -a web/dist/. "$pages"/
             # 首屏数据写进各页面 HTML（tools/inline_data.py，数据取 gh-pages 上现有的 data/）。
-            python3 tools/inline_data.py "$pages"
+            python3 tools/inline_data.py "$pages" || echo "::warning::inline_data 失败，页面不带内嵌数据"
 
             git -C "$pages" add -A
             if git -C "$pages" diff --cached --quiet; then

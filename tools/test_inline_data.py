@@ -18,7 +18,11 @@ class InlineDataTest(unittest.TestCase):
         self.assertEqual(json.loads(m.group(2)), {'findings': [{'t': '</script><b>x'}]})
         self.assertTrue(once.endswith('</body></html>'))
         # 数据没变：原样保留（连同时间）；变了：换掉旧的一份，不叠加
-        self.assertEqual(inline_data.inject(once, body, '2026-12-16T00:00:00Z'), once)
+        self.assertEqual(inline_data.inject(once, body, '2026-12-15T00:20:00Z'), once)
+        # 数据没变但时间到了 30 分钟：只更新时间（前端只用 1 小时内的内嵌数据）
+        later = inline_data.inject(once, body, '2026-12-15T00:31:00Z')
+        self.assertIn('data-at="2026-12-15T00:31:00Z"', later)
+        self.assertEqual(later.count('id="desk-data"'), 1)
         twice = inline_data.inject(once, inline_data._dump({'findings': []}), '2026-12-16T00:00:00Z')
         self.assertEqual(twice.count('id="desk-data"'), 1)
         self.assertIn('data-at="2026-12-16T00:00:00Z"', twice)
@@ -40,6 +44,18 @@ class InlineDataTest(unittest.TestCase):
             self.assertEqual(inline_data.main([str(site)]), 0)
             got = (site / 'index.html').read_text(encoding='utf-8')
             self.assertIn('{"overview":{"a":1}}', got)   # findings.json 不存在：不写，不报错
+
+    def test_failures_never_block_the_sync(self):
+        self.assertEqual(inline_data.inject('<p>没有 body</p>', '{}', '2026-12-15T00:00:00Z'), '<p>没有 body</p>')
+        with tempfile.TemporaryDirectory() as d:
+            site = Path(d)
+            (site / 'data').mkdir()
+            (site / 'results.html').write_text('<body></body>', encoding='utf-8')
+            (site / 'data' / 'tasks.json').write_text('{oops', encoding='utf-8')   # 坏 JSON
+            self.assertEqual(inline_data.main([str(site)]), 0)   # 只警告
+            (site / 'data' / 'tasks.json').write_text('[]', encoding='utf-8')
+            self.assertEqual(inline_data.main([str(site)]), 0)   # 没有 lean.json：lean_index 不写
+            self.assertNotIn('lean_index', (site / 'results.html').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

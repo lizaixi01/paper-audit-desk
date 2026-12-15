@@ -149,14 +149,14 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 
 ## 首屏内嵌数据（第一次打开少等一轮）
 
-`tools/inline_data.py` 在发布时（`sync-pages` 每次同步数据后、`deploy-web` 复制完前端后）把每页首屏要的 `data/*.json` 写进该页 HTML 的 `<script type="application/json" id="desk-data" data-at="生成时间">`。每页写哪些见 `web/route-data.json`（改页面的 `useData` 时一起改）；`lean_index` 用 `tools/web_data.py` 现算。数据没变的页面不改文件。
+`tools/inline_data.py` 在发布时（`sync-pages` 每次同步数据后、`deploy-web` 复制完前端后）把每页首屏要的 `data/*.json` 写进该页 HTML 的 `<script type="application/json" id="desk-data" data-at="发布时间">`。每页写哪些见 `web/route-data.json`（改页面的 `useData` 时一起改）；`lean_index` 用 `tools/web_data.py` 现算。数据没变且 `data-at` 不到 30 分钟的页面不改文件；到了只更新时间。它只是加速：出错只打警告，不挡数据同步。
 
 前端（`web/src/lib/data.ts` 的 `readInline`）：
-- 生成时间在 30 分钟内才用；更旧的（Service Worker 缓存的旧页面里的）不用，照常走本机 IndexedDB 和联网。
-- 生成 10 分钟内直接用、不再重复下载（和 GitHub Pages 对数据的 `max-age=600` 一致）；10–30 分钟的先显示，同时照常向服务器核对。
-- 用过的内嵌数据也存进本机（回访秒开），联网没取到时提示里的时间是它的生成时间。
+- `data-at` 在 1 小时内才用；更旧的（Service Worker 缓存的旧页面里的）不用，照常走本机 IndexedDB 和联网。读完就从页面上删掉这段。
+- 一组（一次 `useData`）里非 late 的数据都是内嵌的、且 `data-at` 在 10 分钟内，这一组就不再下载；否则整组照常联网，免得一组里新旧混用算数字。代价：这 10 分钟里重进页面、点重试不向服务器核对，数据最多旧 10 分钟加 GitHub Pages 的发布延迟（原来每次都核对）。
+- 用过的内嵌数据也存进本机（回访秒开），存下的时间记成它的 `data-at`，断网提示不会说成更新。
 
-代价：带数据的页面 HTML 压缩后 300–400KB（主要是 `tasks.json`），首页约 35KB；这些字节原来也要下，只是现在和页面一起到。
+代价：带数据的页面 HTML 压缩后 300–400KB（主要是 `tasks.json`），首页约 35KB。原来这些数据在各页之间靠浏览器 HTTP 缓存共用，现在每次整页打开都随 HTML 再下一遍；gh-pages 每次数据变化也多提交几份带数据的 HTML。
 
 ## Service Worker（回访秒开网页本身）
 
