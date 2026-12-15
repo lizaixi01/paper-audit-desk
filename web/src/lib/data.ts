@@ -201,6 +201,13 @@ export const inlineAt = (name: DataName): string => inline.get(name)?.at || ''
 /** 页面上这份数据还是内嵌的瘦身版（缺首屏用不上的字段，要用时单独 loadData 取完整的）。 */
 export const inlinePartial = (name: DataName): boolean => !!inline.get(name)?.partial
 
+/** 一篇论文在完整 tasks.json 里的 why：已有完整的就直接查，还是内嵌瘦身版就下载一次（之后都直接查）。 */
+export async function taskWhy(id: string, signal: AbortSignal): Promise<string> {
+  const all = inlinePartial('tasks') ? await loadData('tasks', signal) : cachedData('tasks')
+  const why = all?.find(t => t.id === id)?.why
+  return typeof why === 'string' ? why : ''
+}
+
 async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promise<unknown> {
   // 几 MB 的（lean、lean_detail，退回 lean_list 时的 lean_index）交给 worker 解析，不卡主线程。
   const big = name === 'lean' || name === 'lean_detail' || blob.size > 1 << 20
@@ -210,6 +217,8 @@ async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promi
 
 /** 存下这一组：got 是这次从网上取到的那几份，其余沿用本机上次存的（见 store.ts writeGroup）。 */
 export function saveGroup(key: string, names: readonly DataName[], got: readonly DataName[]): void {
+  // 组里有内嵌瘦身版、又没从网上取到完整的：整组不存（否则会拿本机上次的旧文件补上，新旧混存）。
+  if (names.some(n => inline.get(n)?.partial && !fetched.has(n))) return
   const files: Record<string, SavedFile> = {}
   let dataAt: string | undefined
   for (const n of got) {
@@ -217,8 +226,7 @@ export function saveGroup(key: string, names: readonly DataName[], got: readonly
     const hit = inline.get(n)
     if (f) files[n] = f
     // 用的是内嵌数据：把它原样存进本机，下次（Service Worker 缓存的页面里数据已旧）也能秒开。
-    // 瘦身版不存进本机（存了下次会当完整的用）；这一组缺它就不存，下次照常联网。
-    else if (hit && !hit.partial) {
+    else if (hit) {
       files[n] = { blob: new Blob([JSON.stringify(hit.raw)], { type: 'application/json' }), tag: 'inline-' + hit.at }
       const at = new Date(hit.at).toISOString()
       if (!dataAt || at < dataAt) dataAt = at

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cachedData, inlineAt, inlinePartial, loadData, readInline, takeFreshInline } from '../src/lib/data'
+import { cachedData, inlineAt, inlinePartial, loadData, readInline, takeFreshInline, taskWhy } from '../src/lib/data'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -40,3 +40,19 @@ describe('partial inline data', () => {
     expect(cachedData('$partial' as never)).toBeUndefined()
   })
 })
+
+describe('taskWhy', () => {
+  it('downloads the full tasks once, then answers every later paper from it', async () => {
+    const at = new Date().toISOString().slice(0, 19) + 'Z'
+    readInline({ textContent: JSON.stringify({ $partial: ['tasks'], tasks: [{ id: 'A' }, { id: 'B' }] }), dataset: { at } })
+    const fetch = vi.fn(async () => Response.json([{ id: 'A', why: '甲' }, { id: 'B', why: '乙' }]))
+    vi.stubGlobal('fetch', fetch)
+    const signal = new AbortController().signal
+    expect(await taskWhy('A', signal)).toBe('甲')
+    expect(await taskWhy('B', signal)).toBe('乙')   // 第二篇也有（不再因为不是瘦身版就不查）
+    expect(await taskWhy('C', signal)).toBe('')
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(inlinePartial('tasks')).toBe(false)
+  })
+})
+

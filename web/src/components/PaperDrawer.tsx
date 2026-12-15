@@ -1,5 +1,5 @@
 import { readContent } from '../lib/content'
-import { inlinePartial, loadData } from '../lib/data'
+import { taskWhy } from '../lib/data'
 import { useFileVersion } from '../lib/live'
 import { useEffect, useMemo, useState } from 'react'
 import { ExternalLink, FileText } from 'lucide-react'
@@ -44,10 +44,10 @@ export default function PaperDrawer({
   // 页面内嵌的 tasks 去掉了 why（首屏用不上，见 tools/inline_data.py）：打开抽屉时还没换成完整的就单独取一次。
   const [fullWhy, setFullWhy] = useState<{ id: string; why: string } | null>(null)
   useEffect(() => {
-    if (!id || !task || task.why != null || !inlinePartial('tasks')) return
+    if (!id || !task || task.why != null) return
     const ctrl = new AbortController()
-    loadData('tasks', ctrl.signal)
-      .then((all) => { if (!ctrl.signal.aborted) setFullWhy({ id, why: str(all?.find((t) => t.id === id)?.why) }) })
+    taskWhy(id, ctrl.signal)
+      .then((why) => { if (!ctrl.signal.aborted) setFullWhy({ id, why }) })
       .catch(() => {})
     return () => ctrl.abort()
   }, [id, task])
