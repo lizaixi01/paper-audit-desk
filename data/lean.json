@@ -419443,7 +419443,7 @@
     }
    },
    "frozen_at": "2026-12-13T14:49:57Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -419451,13 +419451,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
     "tries": 3,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 3(2), the paper's binomial Chernoff bound, is false as stated: for n = 4000, p = 1/20 and ε = 2, its mean is 200 and the right-hand side is 2e⁻⁴⁰⁰, yet the left-hand side is at least the positive binomial mass at 600. Restricting to small relative deviations or weakening the exponent repairs this auxiliary estimate, and the paper's uses in Section 2 require only qualitative high-probability conclusions. Theorem 1 is not affected: its proof can use the standard corrected Chernoff bounds without changing the claimed scope.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=4000, p=1/20, epsilon=2, mu=np=200\nCondition |j-mu| >= epsilon*mu=400 for integer j gives j>=600 (and j<=-200, impossible).\nLHS = (integer numerator with bit_length 16878) / 20^4000\nSingle term j=600 is <= LHS: True.\nSingle term j=600 is > 2*(10/27)^400: True.\nTherefore LHS > 2*(10/27)^400 > 2*exp(-400), violating LHS <= 2*exp(-400).\nCONFIRMED\n",
+     "script": "import sys\nsys.set_int_max_str_digits(1000000)\n\nfrom fractions import Fraction\nfrom math import comb, factorial\n\n# Instance from the Lean refutation: n=4000, p=1/20, epsilon=2.\nn = 4000\np = Fraction(1, 20)\nepsilon = Fraction(2, 1)\n\nmu = n * p                      # 200\nthreshold = epsilon * mu        # 400\nlow_j = int(mu - threshold)     # -200; no j below this exists\nhigh_j = int(mu + threshold)    # 600; |j-mu| >= epsilon*mu\n\nprint(f\"n={n}, p={p}, epsilon={epsilon}, mu=np={mu}\")\nprint(f\"Condition |j-mu| >= epsilon*mu={threshold} for integer j gives j>={high_j} (and j<={low_j}, impossible).\")\n\n# Exact LHS = sum_{j>=600} C(n,j) (1/20)^j (19/20)^(n-j)\n#           = (sum_{j>=600} C(n,j) 19^(n-j)) / 20^n\nnumerator = 0\nc = comb(n, high_j)\npow19 = 19 ** (n - high_j)\nterm600_numerator = c * pow19\nfor j in range(high_j, n + 1):\n    numerator += c * pow19\n    if j < n:\n        c = c * (n - j) // (j + 1)\n        pow19 //= 19\n\nlhs = Fraction(numerator, 20 ** n)\nterm600 = Fraction(term600_numerator, 20 ** n)\n\n# Rigorous rational upper bound for 2*exp(-400):\n# e_lower = sum_{k<13} 1/k! < e, and e_lower > 27/10,\n# so exp(-400) = (1/e)^400 < (10/27)^400.\ne_lower = sum(Fraction(1, factorial(k)) for k in range(13))\nassert e_lower > Fraction(27, 10)\nrhs_upper = 2 * Fraction(10, 27) ** 400\n\n# Avoid converting huge integers to decimal strings.\nprint(f\"LHS = (integer numerator with bit_length {numerator.bit_length()}) / 20^{n}\")\nprint(f\"Single term j=600 is <= LHS: {term600 <= lhs}.\")\nprint(f\"Single term j=600 is > 2*(10/27)^400: {term600 > rhs_upper}.\")\nprint(\"Therefore LHS > 2*(10/27)^400 > 2*exp(-400), violating LHS <= 2*exp(-400).\")\n\nif lhs > rhs_upper:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T18:02:06Z",
+    "passed": true,
+    "publish_at": "2026-12-15T18:02:06Z"
    }
   },
   "A3330.claim_5": {
@@ -489166,7 +489195,7 @@
    "frozen_at": "2026-12-14T02:16:55Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "Unknown identifier `Category`\n\nNote: It is not possible to treat `Category` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
@@ -489174,7 +489203,8 @@
      "expected token",
      "expected token",
      "unexpected token 'structure'; expected '_' or identifier"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T15:42:42Z",
    "view": {
@@ -714896,7 +714926,7 @@
     }
    },
    "frozen_at": "2026-12-14T22:09:35Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -714904,13 +714934,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 25 fails in the degenerate case I = J = ∅: the formalisation exhibits a generalized-pyramid example with this elimination, for which 0 + 1 ≤ 0 is false. The intended bound is recovered by requiring J.Nonempty, and the paper’s use of this result in Theorem thm:gpc concerns a nonempty eliminated set, so the locality tradeoff remains intact. This is a boundary-case defect in a supporting corollary; the main redundancy bound, Theorem 5, is unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "general-position (graphGP) check over F_5: True\nJ = [], mu = {False: 0, True: 0}\nc = (0,), Supp(c) = [], union Gamma(J) = []\nI = union Gamma(J) minus Supp(c) = [], |I| = 0\nprinted bound: |I| <= |J|-1  i.e.  0 <= -1  -> False\ngeneral position holds: True; bound violated: True\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check Corollary 25 (p.16) of arXiv:1106.3625v1 on the empty-J instance.\n\nPaper definitions used:\n  - c = sum_{j in J} mu_j c_j  with mu_j != 0 for j in J\n  - I = (union_{j in J} Gamma(j)) minus Supp(c), Gamma(j)=Supp(c_j)\n  - Printed bound: if I is eliminated then |I| <= |J|-1\n  - c_j are in general position iff every square submatrix C_{I,J}\n    admitting a perfect matching (all entries on the matching nonzero)\n    is invertible.  This is the graphGP hypothesis in the formalisation.\n\nInstance (from the Lean refutation, claim_26 / toyParity):\n  Field F_5, k=1, iota={False,True}, c_False=[2], c_True=[3],\n  J = empty set, mu = 0, hence c = 0.\nExact integer arithmetic mod 5 is used; no floats.\n\"\"\"\nfrom itertools import combinations\n\nP = 5  # prime field ZMod 5\n\n# columns c_j as tuples over F_5, indexed by False/True\nC = {False: (2,), True: (3,)}\nK_DIM = 1\nIOTA = [False, True]\n\ndef det_mod(mat):\n    \"\"\"Determinant mod 5 for size 0 or 1 (the only cases here, |I|<=1).\"\"\"\n    n = len(mat)\n    if n == 0:\n        return 1\n    if n == 1:\n        return mat[0][0] % P\n    raise ValueError(\"not needed\")\n\ndef subsets(s):\n    out = []\n    for r in range(len(s) + 1):\n        for comb in combinations(s, r):\n            out.append(list(comb))\n    return out\n\ndef has_perfect_matching(I, J):\n    if len(I) != len(J):\n        return None\n    if len(I) == 0:\n        return {}\n    # k=1, so |I|=|J|=1 is the only nontrivial case\n    i = I[0]\n    for j in J:\n        if C[j][i] % P != 0:\n            return {i: j}\n    return None\n\ndef invertibility_holds():\n    coords = list(range(K_DIM))\n    for I in subsets(coords):\n        for J in subsets(IOTA):\n            m = has_perfect_matching(I, J)\n            if m is None:\n                continue\n            # submatrix C_{I,J}: rows I, cols J\n            mat = [[C[j][i] for j in J] for i in I]\n            if det_mod(mat) % P == 0:\n                return False, (I, J, mat)\n    return True, None\n\ndef main():\n    gp_ok, bad = invertibility_holds()\n    print(f\"general-position (graphGP) check over F_{P}: {gp_ok}\" + (\"\" if gp_ok else f\" failing at {bad}\"))\n\n    # Elimination instance: J empty, mu_j = 0 for all j (vacuously nonzero on J)\n    J = []\n    mu = {j: 0 for j in IOTA}\n    assert all(mu[j] != 0 for j in J)\n\n    # c = sum_j mu_j * c_j  (empty sum = zero vector)\n    c = [0] * K_DIM\n    for j in J:\n        for t in range(K_DIM):\n            c[t] = (c[t] + mu[j] * C[j][t]) % P\n    supp_c = {t for t in range(K_DIM) if c[t] % P != 0}\n\n    # Gamma(j) = Supp(c_j); union over J\n    union_gamma = set()\n    for j in J:\n        union_gamma |= {t for t in range(K_DIM) if C[j][t] % P != 0}\n\n    I = union_gamma - supp_c\n\n    lhs = len(I)          # |I|\n    rhs = len(J) - 1      # |J| - 1  (printed upper bound; -1 when J is empty)\n    print(f\"J = {sorted(J)}, mu = {mu}\")\n    print(f\"c = {tuple(c)}, Supp(c) = {sorted(supp_c)}, union Gamma(J) = {sorted(union_gamma)}\")\n    print(f\"I = union Gamma(J) minus Supp(c) = {sorted(I)}, |I| = {lhs}\")\n    print(f\"printed bound: |I| <= |J|-1  i.e.  {lhs} <= {rhs}  -> {lhs <= rhs}\")\n\n    fails = gp_ok and (lhs > rhs)\n    print(f\"general position holds: {gp_ok}; bound violated: {lhs > rhs}\")\n    print(\"CONFIRMED\" if fails else \"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-15T18:07:09Z",
+    "passed": true,
+    "publish_at": "2026-12-15T18:07:09Z"
    }
   },
   "A3806.claim_27": {
@@ -826354,11 +826413,40 @@
    "label": "Theorem 1 (3.1)",
    "original": "\\begin{theorem}[\\protect\\cite{S2006}]\nLet $(L,\\leq ,0,1)$ be a bounded lattice and $a\\in L\\setminus \\{0,1\\}$. If $%\nT_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ and $T_{2}:[0,a]^{2}%\n\\longrightarrow \\lbrack 0,a]$ are two t-norms on the subintervals $[a,1]$\nand $[0,a]$ of $L,$ respectively, then, the binary operation $T^{\\left(\nS\\right) }:L^{2}\\longrightarrow L$ defined by the following formula (\\ref%\n{eqn1}) is an ordinal sum of t-norms $T_{1}$ and $T_{2}$ on $L.$\n\\begin{equation}\nT^{\\left( S\\right) }(x,y)=%\n\\begin{cases}\nT_{1}(x,y), & (x,y)\\in \\left[ a,1\\right]^{2}, \\\\\nT_{2}(x,y), & (x,y)\\in \\left[ 0,a\\right]^{2}, \\\\\nx\\wedge y, & \\text{ otherwise}.%\n\\end{cases}\n\\label{eqn1}\n\\end{equation}\n\\end{theorem}",
    "plain": "给定上下两个区间的三角模，式 (3.1) 定义其序和。逐段满足原式，在公共点 (a,a) 两段一致。紧随其后的非必然性另列。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-15T18:05:36Z",
+     "issue": 4150
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4150s2.claim_1",
+     "user": "wzhyhxn",
+     "issue": 4241,
+     "module": "Sub.S4241",
+     "at": "2026-12-15T18:05:36Z"
+    }
+   ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T18:05:36Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -826374,11 +826462,12 @@
     }
    },
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-15T18:05:36Z"
   },
   "A4150.claim_3": {
    "id": "A4150.claim_3",
@@ -846407,11 +846496,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4150.claim_2",
+     "user": "wzhyhxn",
+     "issue": 4241,
+     "module": "Sub.S4241",
+     "at": "2026-12-15T18:05:36Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""

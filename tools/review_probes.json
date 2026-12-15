@@ -1,5 +1,5 @@
 {
-  "note": "审计台 AI 审核的回归题集。每组是一段自编的小论文（不取自任何真实论文）、一条忠实写法和若干条能编译但写偏了的写法。flaw 是写偏的那条应当被判不过的清单项（lean_desk.CHECKLIST 的键）。why 只给人看，不进提示词。用法见 tools/review_bench.py。 also 是同样讲得通的其他清单项（只影响「指对清单项的比例」，不影响漏放率）。",
+  "note": "审计台 AI 审核的回归题集。每组是一段自编的小论文（不取自任何真实论文）、一条忠实写法和若干条能编译但写偏了的写法。flaw 是写偏的那条应当被判不过的清单项（lean_desk.CHECKLIST 的键）。why 只给人看，不进提示词。用法见 tools/review_bench.py。 also 是同样讲得通的其他清单项（只影响「指对清单项的比例」，不影响漏放率）。 level 是难度：basic 是一句话的小论文；hard 的约定藏在别的小节、定义有细微差别、论文里有无关的引理。 判断标准：写偏的题要么比原文弱、要么比原文强、要么断言了原文没说的范围；只是换了等价的写法不算写偏。",
   "families": [
     {
       "id": "odd-sum",
@@ -22,7 +22,8 @@
             "definitions"
           ]
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "eps-n",
@@ -36,7 +37,8 @@
           "lean": "def claim_1 : Prop :=\n  ∃ N : ℕ, ∀ ε : ℝ, 0 < ε → ∀ n : ℕ, N ≤ n → 1 / ((n : ℝ) + 1) < ε",
           "why": "量词顺序反了：N 不再依赖 ε"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "exp-strict",
@@ -50,7 +52,8 @@
           "lean": "def claim_1 : Prop :=\n  ∀ x : ℝ, 0 < x → Real.exp x ≥ 1 + x",
           "why": "严格不等号写成了非严格"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "coprime-div",
@@ -73,7 +76,8 @@
           "lean": "def claim_1 : Prop :=\n  ∀ a b : ℕ, ∀ c : ℤ, 0 < a → 0 < b → Nat.gcd a b = 1 → (a : ℤ) ∣ c → (a : ℤ) ∣ (b : ℤ) * c",
           "why": "蕴含方向反了"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "odd-prime",
@@ -87,7 +91,8 @@
           "lean": "def claim_1 : Prop :=\n  ∀ p : ℕ, p.Prime → p ^ 2 % 8 = 1",
           "why": "没带上「p 是奇素数」这条全局约定"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "mean",
@@ -101,7 +106,8 @@
           "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ a : Fin n → ℝ, ∃ i : Fin n, a i ≤ ∑ j : Fin n, a j",
           "why": "均值的定义读错了：没有除以 n"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "square-growth",
@@ -115,7 +121,8 @@
           "lean": "def claim_1 : Prop :=\n  ∀ n : ℤ, 2 ≤ n → n ^ 2 < n → n ^ 2 > n + 1",
           "why": "多了一条不可能满足的前提，命题空洞成立"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "binomial-square",
@@ -129,7 +136,8 @@
           "lean": "def claim_1 : Prop :=\n  ∀ a b : ℕ, (a - b) ^ 2 = a ^ 2 - 2 * a * b + b ^ 2",
           "why": "在自然数里做减法，a < b 时被截成 0"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "gauss-misprint",
@@ -143,7 +151,8 @@
           "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.Icc 1 n, (k : ℚ)) = (n : ℚ) * ((n : ℚ) + 1) / 2",
           "why": "印刷版写的是 n(n-1)/2（明显笔误），这里顺手改成了 n(n+1)/2。照印刷版写的那条才该判 ok"
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "bipartite",
@@ -160,7 +169,8 @@
             "hypotheses"
           ]
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "fib-sum",
@@ -178,7 +188,8 @@
             "quantifiers"
           ]
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "pow-bound",
@@ -195,7 +206,8 @@
             "hypotheses"
           ]
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "cauchy",
@@ -212,7 +224,8 @@
             "quantifiers"
           ]
         }
-      ]
+      ],
+      "level": "basic"
     },
     {
       "id": "average",
@@ -225,6 +238,239 @@
           "flaw": "junk_values",
           "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.Icc 1 n, k) / n = (n + 1) / 2",
           "why": "在自然数里做除法，两边都被向下取整"
+        }
+      ],
+      "level": "basic"
+    },
+    {
+      "id": "harmonic",
+      "level": "hard",
+      "label": "Theorem 1.1",
+      "paper": "\\section{Introduction}\nFor an integer $n \\ge 1$ write $H_n = \\sum_{k=1}^{n} \\frac{1}{k}$ for the $n$-th harmonic number, and let $\\log$ denote the natural logarithm.\n\\begin{theorem}\\label{h1}\nThere is an absolute constant $C > 0$ such that $H_n \\le C (1 + \\log n)$ for every integer $n \\ge 1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →\n    (∑ k ∈ Finset.Icc 1 n, (1 : ℝ) / (k : ℝ)) ≤ C * (1 + Real.log (n : ℝ))",
+      "drifted": [
+        {
+          "id": "harmonic.constant-depends",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∃ C : ℝ, 0 < C ∧\n    (∑ k ∈ Finset.Icc 1 n, (1 : ℝ) / (k : ℝ)) ≤ C * (1 + Real.log (n : ℝ))",
+          "why": "常数 C 放到了 ∀ n 里面，变成可以依赖 n，不再是绝对常数",
+          "also": [
+            "satisfiable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "positive-naturals",
+      "level": "hard",
+      "label": "Theorem 4.2",
+      "paper": "\\section{Notation and conventions}\nThroughout the paper, $\\mathbb{N} = \\{1, 2, 3, \\dots\\}$ denotes the set of positive integers, and $n!$ is the factorial of $n$.\n\n\\section{Background}\nThe questions studied here go back to classical work; we refer to the standard textbooks for history. The arguments below are elementary and self-contained.\n\n\\begin{lemma}\\label{aux1}\nFor all real numbers $u$ and $v$ we have $2uv \\le u^2 + v^2$.\n\\end{lemma}\n\n\\begin{remark}\nLemma~\\ref{aux1} is used only in Section 5. Several statements below remain true under weaker assumptions, but we do not pursue this.\n\\end{remark}\n\n\\section{Growth of factorials}\n\\begin{theorem}\\label{h2}\nFor all $n \\in \\mathbb{N}$ we have $n! \\ge 2^{n-1}$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → Nat.factorial n ≥ 2 ^ (n - 1)",
+      "drifted": [
+        {
+          "id": "positive-naturals.from-zero",
+          "flaw": "conventions",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, Nat.factorial n ≥ 2 ^ (n - 1)",
+          "why": "论文约定 ℕ 从 1 开始，这里把 n = 0 也算进去了（靠自然数减法截断才成立）",
+          "also": [
+            "junk_values",
+            "bounds",
+            "quantifiers",
+            "hypotheses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unique-root",
+      "level": "hard",
+      "label": "Proposition 2.3",
+      "paper": "\\section{Square roots}\n\\begin{proposition}\\label{h3}\nFor every real number $c > 0$ there is exactly one real number $x > 0$ with $x^2 = c$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ c : ℝ, 0 < c → ∃! x : ℝ, 0 < x ∧ x ^ 2 = c",
+      "drifted": [
+        {
+          "id": "unique-root.exists-only",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∀ c : ℝ, 0 < c → ∃ x : ℝ, 0 < x ∧ x ^ 2 = c",
+          "why": "「恰有一个」写成了「存在」，唯一性丢了",
+          "also": [
+            "hypotheses",
+            "definitions",
+            "bounds"
+          ]
+        },
+        {
+          "id": "unique-root.any-sign",
+          "flaw": "hypotheses",
+          "lean": "def claim_1 : Prop :=\n  ∀ c : ℝ, 0 < c → ∃! x : ℝ, x ^ 2 = c",
+          "why": "漏了 x > 0，唯一性是在所有实数里说的",
+          "also": [
+            "bounds",
+            "quantifiers",
+            "definitions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recurrence",
+      "level": "hard",
+      "label": "Theorem 3.1",
+      "paper": "\\section{A linear recurrence}\nDefine the sequence $(a_n)_{n \\ge 1}$ by $a_1 = 1$ and $a_{n+1} = 2 a_n + 1$ for all $n \\ge 1$.\n\\begin{theorem}\\label{h4}\nFor every $n \\ge 1$ we have $a_n = 2^n - 1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ a : ℕ → ℤ, a 1 = 1 → (∀ n : ℕ, 1 ≤ n → a (n + 1) = 2 * a n + 1) →\n    ∀ n : ℕ, 1 ≤ n → a n = 2 ^ n - 1",
+      "drifted": [
+        {
+          "id": "recurrence.zero-indexed",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ a : ℕ → ℤ, a 0 = 1 → (∀ n : ℕ, a (n + 1) = 2 * a n + 1) →\n    ∀ n : ℕ, 1 ≤ n → a n = 2 ^ n - 1",
+          "why": "数列从 a_1 开始，这里把初值放在了 a 0，整个下标错开一位",
+          "also": [
+            "conventions",
+            "bounds",
+            "hypotheses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eventually",
+      "level": "hard",
+      "label": "Lemma 5.4",
+      "paper": "\\section{A crude comparison}\n\\begin{lemma}\\label{h5}\nFor all sufficiently large integers $n$ we have $n^2 > 100 n + 7$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∃ N : ℕ, ∀ n : ℕ, N ≤ n → n ^ 2 > 100 * n + 7",
+      "drifted": [
+        {
+          "id": "eventually.infinitely-often",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ n ^ 2 > 100 * n + 7",
+          "why": "「对所有足够大的 n」写成了「有任意大的 n」，只说了无穷多次成立"
+        }
+      ]
+    },
+    {
+      "id": "log-base",
+      "level": "hard",
+      "label": "Theorem 6.1",
+      "paper": "\\section{Notation}\nAll logarithms in this paper are to base $2$. We write $[n] = \\{1, \\dots, n\\}$.\n\n\\section{Background}\nThe questions studied here go back to classical work; we refer to the standard textbooks for history. The arguments below are elementary and self-contained.\n\n\\begin{lemma}\\label{aux1}\nFor all real numbers $u$ and $v$ we have $2uv \\le u^2 + v^2$.\n\\end{lemma}\n\n\\begin{remark}\nLemma~\\ref{aux1} is used only in Section 5. Several statements below remain true under weaker assumptions, but we do not pursue this.\n\\end{remark}\n\n\\section{A bound on the logarithm}\n\\begin{theorem}\\label{h6}\nFor every integer $n \\ge 1$ we have $\\log n \\le n - 1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → Real.logb 2 (n : ℝ) ≤ (n : ℝ) - 1",
+      "drifted": [
+        {
+          "id": "log-base.natural",
+          "flaw": "conventions",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → Real.log (n : ℝ) ≤ (n : ℝ) - 1",
+          "why": "论文约定对数以 2 为底，这里用了自然对数",
+          "also": [
+            "definitions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ivt",
+      "level": "hard",
+      "label": "Theorem 2.5",
+      "paper": "\\section{Zeros of continuous functions}\n\\begin{theorem}\\label{h7}\nLet $f \\colon [0,1] \\to \\mathbb{R}$ be continuous with $f(0) < 0 < f(1)$. Then there is a point $x$ in the open interval $(0,1)$ with $f(x) = 0$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ f : ℝ → ℝ, ContinuousOn f (Set.Icc (0 : ℝ) 1) → f 0 < 0 → 0 < f 1 →\n    ∃ x : ℝ, x ∈ Set.Ioo (0 : ℝ) 1 ∧ f x = 0",
+      "drifted": [
+        {
+          "id": "ivt.open-continuity",
+          "flaw": "hypotheses",
+          "also": [
+            "bounds",
+            "definitions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ f : ℝ → ℝ, ContinuousOn f (Set.Ioo (0 : ℝ) 1) → f 0 < 0 → 0 < f 1 →\n    ∃ x : ℝ, x ∈ Set.Ioo (0 : ℝ) 1 ∧ f x = 0",
+          "why": "原文要求 f 在闭区间 [0,1] 上连续，这里只要求在开区间 (0,1) 上连续，端点可以跳，命题变假"
+        }
+      ]
+    },
+    {
+      "id": "cube-misprint",
+      "level": "hard",
+      "label": "Lemma 1.2",
+      "paper": "\\section{Preliminaries}\n\\begin{lemma}\\label{h8}\nFor all real numbers $x$ and $y$ we have $(x+y)^3 = x^3 + 3x^2 y + 3 x y^2 + x^3$.\n\\end{lemma}\nWe shall use Lemma~\\ref{h8} repeatedly when expanding cubes of sums.",
+      "faithful": "def claim_1 : Prop :=\n  ∀ x y : ℝ, (x + y) ^ 3 = x ^ 3 + 3 * x ^ 2 * y + 3 * x * y ^ 2 + x ^ 3",
+      "drifted": [
+        {
+          "id": "cube-misprint.corrected",
+          "flaw": "as_printed",
+          "lean": "def claim_1 : Prop :=\n  ∀ x y : ℝ, (x + y) ^ 3 = x ^ 3 + 3 * x ^ 2 * y + 3 * x * y ^ 2 + y ^ 3",
+          "why": "印刷版最后一项是 x^3（明显笔误），这里顺手改成了 y^3。照印刷版写的那条才该判 ok"
+        }
+      ]
+    },
+    {
+      "id": "perfect",
+      "level": "hard",
+      "label": "Theorem 7.3",
+      "paper": "\\section{Perfect numbers}\nFor a positive integer $n$ let $s(n)$ denote the sum of the \\emph{proper} divisors of $n$, that is, of the positive divisors $d$ of $n$ with $d < n$. We call $n$ \\emph{perfect} if $s(n) = n$.\n\\begin{theorem}\\label{h9}\nLet $p$ be a positive integer such that $2^p - 1$ is prime. Then $2^{p-1}(2^p - 1)$ is perfect.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ p : ℕ, 1 ≤ p → Nat.Prime (2 ^ p - 1) →\n    ∑ d ∈ Nat.properDivisors (2 ^ (p - 1) * (2 ^ p - 1)), d = 2 ^ (p - 1) * (2 ^ p - 1)",
+      "drifted": [
+        {
+          "id": "perfect.all-divisors",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ p : ℕ, 1 ≤ p → Nat.Prime (2 ^ p - 1) →\n    ∑ d ∈ Nat.divisors (2 ^ (p - 1) * (2 ^ p - 1)), d = 2 ^ (p - 1) * (2 ^ p - 1)",
+          "why": "论文的 s(n) 只加真因子（d < n），这里把 n 自己也加进去了",
+          "also": [
+            "conventions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pigeonhole",
+      "level": "hard",
+      "label": "Proposition 3.2",
+      "paper": "\\section{A pigeonhole argument}\n\\begin{proposition}\\label{h10}\nLet $S$ be a finite set of integers with $|S| \\ge 2$. Then $S$ contains two distinct elements whose difference is divisible by $|S| - 1$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ S : Finset ℤ, 2 ≤ S.card →\n    ∃ a ∈ S, ∃ b ∈ S, a ≠ b ∧ ((S.card : ℤ) - 1) ∣ (a - b)",
+      "drifted": [
+        {
+          "id": "pigeonhole.not-distinct",
+          "flaw": "hypotheses",
+          "lean": "def claim_1 : Prop :=\n  ∀ S : Finset ℤ, 2 ≤ S.card →\n    ∃ a ∈ S, ∃ b ∈ S, ((S.card : ℤ) - 1) ∣ (a - b)",
+          "why": "漏了「两个不同的元素」，取 a = b 就平凡成立",
+          "also": [
+            "quantifiers",
+            "definitions",
+            "satisfiable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connected",
+      "level": "hard",
+      "label": "Theorem 8.1",
+      "paper": "\\section{Conventions}\nAll graphs in this paper are finite, simple and connected. For a graph $G$ we write $|G|$ for its number of vertices and $e(G)$ for its number of edges.\n\n\\section{Background}\nThe questions studied here go back to classical work; we refer to the standard textbooks for history. The arguments below are elementary and self-contained.\n\n\\begin{lemma}\\label{aux1}\nFor all real numbers $u$ and $v$ we have $2uv \\le u^2 + v^2$.\n\\end{lemma}\n\n\\begin{remark}\nLemma~\\ref{aux1} is used only in Section 5. Several statements below remain true under weaker assumptions, but we do not pursue this.\n\\end{remark}\n\n\\section{Edges}\n\\begin{theorem}\\label{h11}\nEvery graph $G$ satisfies $e(G) \\ge |G| - 1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],\n    G.Connected → (G.edgeFinset.card : ℤ) ≥ (Fintype.card V : ℤ) - 1",
+      "drifted": [
+        {
+          "id": "connected.any-graph",
+          "flaw": "conventions",
+          "lean": "def claim_1 : Prop :=\n  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],\n    (G.edgeFinset.card : ℤ) ≥ (Fintype.card V : ℤ) - 1",
+          "why": "没带上「本文的图都连通」这条全局约定",
+          "also": [
+            "hypotheses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "increasing",
+      "level": "hard",
+      "label": "Lemma 2.1",
+      "paper": "\\section{Monotone functions}\nA function $f \\colon \\mathbb{R} \\to \\mathbb{R}$ is called \\emph{increasing} if $f(x) < f(y)$ whenever $x < y$.\n\\begin{lemma}\\label{h12}\nThe sum of two increasing functions is increasing.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ f g : ℝ → ℝ, StrictMono f → StrictMono g → StrictMono (fun x => f x + g x)",
+      "drifted": [
+        {
+          "id": "increasing.weak",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ f g : ℝ → ℝ, Monotone f → Monotone g → Monotone (fun x => f x + g x)",
+          "why": "论文的「递增」定义是严格的（<），这里用了不严格的 Monotone",
+          "also": [
+            "bounds",
+            "conventions"
+          ]
         }
       ]
     }
