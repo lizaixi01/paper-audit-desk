@@ -12,6 +12,11 @@ on:
       repeat:
         description: 每条题问几次
         default: '3'
+      level:
+        description: 只跑这个难度（留空 = 全部）
+        type: choice
+        options: ['', basic, hard]
+        default: ''
 
 permissions: { contents: read }
 
@@ -43,9 +48,10 @@ jobs:
           STRONG_MODEL: ${{ vars.STRONG_MODEL }}
           PROVIDER: ${{ inputs.provider }}
           REPEAT: ${{ inputs.repeat }}
+          LEVEL: ${{ inputs.level }}
         run: |
           set +e
-          python3 tools/review_bench.py --repeat "$REPEAT" ${PROVIDER:+--provider "$PROVIDER"} --out bench.json | tee bench.txt
+          python3 tools/review_bench.py --repeat "$REPEAT" ${PROVIDER:+--provider "$PROVIDER"} ${LEVEL:+--level "$LEVEL"} --out bench.json | tee bench.txt
           code=${PIPESTATUS[0]}
           { echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $code

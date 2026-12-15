@@ -62,6 +62,7 @@ class Probes(unittest.TestCase):
         text = '\n'.join(review_bench.problems(bad))
         self.assertIn('flaw 和 also 要是清单项', text)
         self.assertIn('不要写注释', text)
+        self.assertIn('level 要是', '\n'.join(review_bench.problems([dict(self.probes[1], level='x')])))
         self.assertIn('没有对应的写偏题', text)
 
     def test_prompt_is_the_production_prompt_and_leaks_no_answer(self):
@@ -190,6 +191,29 @@ class Scoring(unittest.TestCase):
         self.assertEqual((d['probes'], d['repeat'], d['drifted_runs'], d['missed']), (1, 5, 5, 1))
         self.assertEqual(d['missed_ids'], {'eps-n.swapped': '1/5'})
         self.assertEqual(d['miss_rate'], 0.2)
+
+    def test_hard_probes_are_scored_apart_from_basic_ones(self):
+        hard = [p for p in self.probes if p['level'] == 'hard']
+        self.assertTrue(hard and len(hard) < len(self.probes))
+        hard_lean = {p['lean'].strip() for p in hard}
+
+        def misses_hard_only(prompt):   # 基础题全对，难题一律放行
+            if prompt.split('===== Lean file (comments removed) =====\n', 1)[1].strip() in hard_lean:
+                return reply('ok')
+            return oracle(self.probes)(prompt)
+        code, out = run(['--json'], ask=misses_hard_only)
+        d = json.loads(out)
+        self.assertEqual((d['by_level']['basic']['miss_rate'], d['by_level']['hard']['miss_rate']), (0, 1))
+        self.assertEqual(d['by_level']['hard']['drifted_judged'], sum(p['expect'] == 'problem' for p in hard))
+        self.assertEqual(d['by_level']['hard']['false_alarm_rate'], 0)
+        code, out = run([], ask=misses_hard_only)
+        self.assertIn('hard：漏放', out)
+
+    def test_level_filter(self):
+        code, out = run(['--list', '--json', '--level', 'hard'])
+        rows = json.loads(out)['probes']
+        self.assertTrue(rows)
+        self.assertEqual({r['level'] for r in rows}, {'hard'})
 
     def test_records_which_model_answered(self):
         def ask(prompt):
