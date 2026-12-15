@@ -2794,6 +2794,45 @@ async function suiteRevisit() {
   }
 }
 
+// 回访秒开（网页本身）：service worker（web/scripts/sw-template.js）装好后，整个浏览器断网，
+// 页面 HTML 和 JS/CSS 从它的缓存出来，数据从 IndexedDB 出来，页面照常显示并提示是本机的旧数据。
+async function suiteServiceWorker() {
+  const READY_RANK = at('community') + " && document.querySelectorAll('#rank a[href^=\"" + BASE + "user?u=\"]').length > 0";
+  // 前一个套件把本机数据快照的格式号改掉了：先联网各开一次，重新存好。
+  await goUrl('about:blank');
+  await goPath('community', READY_RANK, 'SW：联网打开贡献榜');
+  await goUrl('about:blank');
+  await goPath('results', READY_LEAN_PAGE, 'SW：联网打开论文页');
+  const sw = await waitFor('service worker 装好并接管页面', async () => evaluate(`(async () => {
+    const r = await navigator.serviceWorker.getRegistration();
+    const keys = await caches.keys();
+    const ours = keys.filter(k => k.startsWith('pad-app-'));
+    if (!r || !r.active || !navigator.serviceWorker.controller || !ours.length) return null;
+    const cache = await caches.open(ours[ours.length - 1]);
+    const pages = (await cache.keys()).map(q => new URL(q.url).pathname).filter(p => p.endsWith('.html'));
+    return { scope: r.scope, state: r.active.state, caches: keys, pages };
+  })()`), NAV_TIMEOUT);
+  check('service worker 已注册、接管页面，只有本站这一版的缓存，预缓存了各页面',
+    sw.state === 'activated' && sw.scope.endsWith(BASE) && sw.caches.every(k => k.startsWith('pad-app-'))
+      && ['index.html', 'results.html', 'community.html'].every(f => sw.pages.some(p => p.endsWith('/' + f))), sw);
+
+  await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  try {
+    for (const [path, ready, name] of [
+      ['results', READY_LEAN_PAGE, '论文页'],
+      ['community', READY_RANK, '贡献榜'],
+    ]) {
+      await goUrl('about:blank');
+      await goPath(path, ready, '整个断网打开 ' + name);
+      const note = await waitFor('整个断网 ' + name + ' 出提示', async () => evaluate(
+        "(() => { const a = document.querySelector('main [role=alert]'); return a && /存在本机的数据/.test(a.textContent) ? a.textContent.trim() : null })()"), NAV_TIMEOUT);
+      check('整个断网（页面和数据都不联网）：' + name + ' 由 service worker 和本机数据打开，并提示是本机的数据', !!note, note);
+    }
+  } finally {
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  }
+}
+
 async function suiteHeader() {
   await goPath('', READY_HOME, '页头测试进入首页');
   const d = await evaluate(HEADER_STATE);
@@ -3587,6 +3626,7 @@ async function main() {
     await runSuite('community', suiteCommunity);
     await runSuite('用户页', suiteUser);
     await runSuite('断网回访', suiteRevisit);
+    await runSuite('service worker', suiteServiceWorker);
     await runSuite('主题', suiteTheme);
     await runSuite('页头', suiteHeader);
     await runSuite('动效降级', suiteReducedMotion);

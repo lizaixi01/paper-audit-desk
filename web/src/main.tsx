@@ -20,8 +20,10 @@ import './styles/menu.css'
 import './styles/vermilion-identity.css'
 import App from './app/App'
 import { startUpdates } from './lib/live'
+import { setupServiceWorker } from './lib/sw'
 
 startUpdates()
+setupServiceWorker()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

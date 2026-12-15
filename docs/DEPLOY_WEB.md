@@ -15,7 +15,7 @@ Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把
   `pnpm --dir web install --frozen-lockfile` → `pnpm --dir web build`（最后一步是 `prerender`）→ 用 `web/dist` 覆盖 `gh-pages` 的页面与 `assets/`。
   `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`.nojekyll` 复制过去，并用 `tools/web_data.py` 生成 `data/lean_index.json`、`lean_detail.json`、`lean_list.json`，第一版就有数据和报告（单独下载的 `desk.py` 的 `lean-check` 从网站取它）；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
   之后每次发布先删掉 `gh-pages` 根目录的所有 `*.html`，再整体复制 `web/dist`：6 份正式路由页、`lean.html`/`recommend.html` 两个跳转页、`404.html`、`sitemap.xml`、`robots.txt` 一起更新，不会残留上一版路由页；`data/` 等其余内容**保留**，旧静态站的 `site.css`、`site-core.js`、`page-*.js`、`vendor/` 继续清理。
-  `web/dist/sw.js`（`web/public/sw.js` 的自毁式 service worker，旧访客靠它清缓存并退出旧壳）必须存在，缺失时发布直接失败。
+  `web/dist/sw.js`（`web/scripts/sw.mjs` 构建时生成，见下文「Service Worker」）必须存在，缺失时发布直接失败。
   push 被别的 job 抢先时自动重试 5 次。
 - **`sync-pages.yml`**：`desk`、`lean` 机器人跑完后（`workflow_run`）、每 10 分钟、手动触发。
   把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py` 整体替换到 `gh-pages`，**不运行 Vite**，不动页面、`assets/` 与 `icon.svg`（图标属于前端产物）。
@@ -146,3 +146,18 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 - GitHub Pages 对 HTML 有约 10 分钟缓存：数据经 `sync-pages` 后最迟 10 分钟生效。数据 `fetch` 带 `no-cache`：每次向服务器核对，没变时回 304 不重新下载。
 - 回访秒开（`web/src/lib/store.ts`）：每组数据（一次 `useData` 要的几个文件）取到后，原始文件存进访客浏览器的 IndexedDB（库 `paper-audit-desk-data`）；互相依赖算数字的文件必须同一次取齐才存，只有可以晚到的大文件（`useData` 的 `late`，如论文页的 lean）没取到时沿用上次存的版本，其余照存新的（断线、中途离开页面也不白下）。下次打开同一组、会话内还没有数据时，先显示这组旧数据，网络到了再替换；断网时继续显示，并提示「下面是某时存在本机的数据」和重试。快照**不随前端发版作废**（线上数据本来就和前端分开发布，前端本来就要能读旧一点的数据）；只有数据格式改得让旧文件会把新代码弄坏时，才把 `store.ts` 的 `FORMAT` 加一，旧快照整批丢掉。读取限时 1.5 秒。
 - `pr.yml` 的 frontend job 用 Node 24 + pnpm 跑 `install`、单测、`build` 和 `node tools/smoke_frontend.mjs`；`python` job 保留 `py_compile` 与单元测试（`check_site.py` 已随旧站移除）。
+
+## Service Worker（回访秒开网页本身）
+
+`web/scripts/sw.mjs` 在 `pnpm build` 最后一步生成 `dist/sw.js`（模板 `web/scripts/sw-template.js`），网页在生产环境注册它（`web/src/lib/sw.ts`；开发服务器、离线快照不注册）。
+
+- 只管网页本身：各正式路由的 HTML 和 `assets/` 下的文件。`data/`、`reports/` 等一律不碰，回访的旧数据由 IndexedDB 负责（上文「回访秒开」）。
+- 按版本整体安装：install 时取齐这一版的页面和全部 JS/CSS，并核对每个页面引用的 `assets/` 都在缓存里，缺一个就安装失败，浏览器继续用上一版或直接联网。
+- 打开页面先用缓存（不等服务器），同时在后台取最新页面：同一版的写回缓存；发现服务器已是新一版就让浏览器更新 `sw.js`，新版装好后**下次打开**生效。所以发版后访客要多打开一次才看到新版。
+- `assets/` 缓存优先（文件名带哈希）；字体等按需取到再进缓存。只保留最近两版缓存，切版时还开着的旧页面仍取得到旧文件（发版会删掉服务器上的旧 assets）。
+- 激活时删掉旧站留下的 `desk-*` 缓存（2026-12 以前旧壳的清理逻辑保留在这里）。
+
+**急刹车**：service worker 出问题（页面打不开、卡在旧版）时，把 `web/sw.json` 的 `enabled` 改成 `false` 发版。发布的 `sw.js` 换成 `web/scripts/sw-off.js`：访客下次打开时清掉本站缓存、注销 service worker 并刷新页面；网页也不再注册。修好后改回 `true` 再发版。
+
+本地验证过：装好后整个浏览器断网，论文页、贡献榜照常打开（冒烟 `service worker` 套件）；发新版后第一次打开仍是旧版、第二次是新版；急刹车发版后打开一次即注销并清空缓存。
+
