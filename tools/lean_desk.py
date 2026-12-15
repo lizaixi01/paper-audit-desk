@@ -1226,10 +1226,13 @@ def apply_ai(s, v, write=False):
         c['judge_tries'] = c.get('judge_tries', 0) + n
         if v.get('error'):
             c['judge_error'] = str(v['error'])[:300]
+            if v.get('first') and not c.get('judge'):
+                c['judge_first'] = v['first']   # 第一票判了实质性、第二家没请到：存下来，下一轮只补第二票
             return notes
         if not confirmed(c, s) or c.get('judge'):
             return notes
         c.pop('judge_error', None)
+        c.pop('judge_first', None)
         j = {k: v.get(k) for k in ('severity', 'agree', 'tiebreak', 'single', 'reasons', 'scale', 'version', 'recompute', 'fact')}
         j['at'] = ci.now()
         j['passed'] = bool((j.get('recompute') or {}).get('ok') and (j.get('version') or {}).get('ok'))
@@ -1241,9 +1244,10 @@ def apply_ai(s, v, write=False):
         ver = j.get('version') or {}
         if j['passed']:
             msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' +
-                   ('（第一次判断就不是实质性，按较轻的记，没再请第二家）' if j.get('single') else '' if j.get('agree') else '（前两次判断不一致，第三家模型看过两边理由后再判，三票取中间那档）') +
+                   ('（第一次判断不是实质性，直接采用，没再请另一家模型）' if j.get('single') else '' if j.get('agree') else '（前两次判断不一致，第三家模型看过两边理由后再判，三票取中间那档）') +
                    f'；arXiv 最新版 {ver.get("latest")} 没有改这条；按论文定义写的 Python 重算确认了反例。'
-                   f'已公示，进了问题页。有异议请开 `misformal {c["id"]}`，这条会先撤下，等审计台 AI 复核。')
+                   f'已公示，进了问题页。觉得形式化写错了请开 `misformal {c["id"]}`，这条会先撤下，等审计台 AI 复核；'
+                   f'觉得定性判错了，可以开 `[异议] ` issue。')
         elif ver.get('corrected_in'):
             msg = f'`{c["id"]}` 在 arXiv {ver["corrected_in"]} 里已经改了，记为「已在 {ver["corrected_in"]} 改正」，不进展示厅。'
         else:
