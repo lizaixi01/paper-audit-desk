@@ -1081,9 +1081,10 @@ def truthOfSide (nsPrefix : Name) (aTy bTy : Expr) (roots : List Expr) : MetaM (
     let ty ← try inferType sub catch _ => continue
     let isPf ← try isProp ty catch _ => pure false
     if !isPf then continue
-    let c ← norm (coreProp (← norm ty))
-    if c == a || c == b then return some ty
-    if (← withReducible (isDefEqGuarded c a)) || (← withReducible (isDefEqGuarded c b)) then return some ty
+    let t ← norm ty
+    for c in [t, ← norm (coreProp t)] do
+      if c == a || c == b then return some ty
+      if (← withReducible (isDefEqGuarded c a)) || (← withReducible (isDefEqGuarded c b)) then return some ty
   return none
 
 def checkNonVacuousEquiv (nsPrefix : Name) (solName : Name) : MetaM Unit := do
@@ -1120,43 +1121,56 @@ def checkNonVacuousEquiv (nsPrefix : Name) (solName : Name) : MetaM Unit := do
 end _DeskEquivCheck"""
 
 
-def audit_equivs(modules):
+EQUIV_AUDIT_DONE = 'DESK_EQUIV_AUDIT_DONE'
+VACUOUS_ERRORS = ('空洞等价', '等价证明禁止引用')
+
+
+def audit_equivs(modules, build_seconds=600, check_seconds=600):
     """已经记下的等价证明（lean/Sub 里的模块）按现在的非空洞规则再查一遍。
-    返回 {模块: 空洞的理由，或 None 表示查过没问题}；没查成的（文件不在、编译失败、超时、环境坏了）不出现在结果里，下轮再查。"""
-    out, todo = {}, []
+    返回 (结论, 没查成的)：结论是 {模块: 空洞的理由，或 None 表示查过没问题}；没查成的（文件不在、编译失败、
+    检查超时或崩溃、报了和空洞无关的错）放进第二项，由调用方记一次尝试、往后排，绝不当成「空洞」或「没问题」。"""
+    out, todo, unsure = {}, [], []
     for m in dict.fromkeys(modules):
         path = module_path(m)
         if not path.exists():
+            unsure.append(m)
             continue
         if probs := equiv_guard_problems(path.read_text(encoding='utf-8')):
             out[m] = probs[0]
         else:
             todo.append(m)
     if not todo:
-        return out
-    _run(['lake', 'build', *todo], BUILD_SECONDS)
+        return out, unsure
+    _run(['lake', 'build', *todo], build_seconds)
     built = [m for m in todo if (LEAN / '.lake/build/lib/lean' / (m.replace('.', '/') + '.olean')).exists()]
+    unsure += [m for m in todo if m not in built]
     if not built:
-        return out
+        return out, unsure
     text = 'import Mathlib\n' + ''.join(f'import {m}\n' for m in built) + '\n' + _EQUIV_META_PRELUDE + '\n\n'
     marks = {}
     for m in built:
         marks[text.count('\n') + 1] = m
-        text += f'run_meta _DeskEquivCheck.checkNonVacuousEquiv `{m} `{m}.solution\n'
+        text += (f'set_option maxHeartbeats {MAX_HEARTBEATS} in '
+                 f'run_meta _DeskEquivCheck.checkNonVacuousEquiv `{m} `{m}.solution\n')
+    text += f'run_meta Lean.logInfo "{EQUIV_AUDIT_DONE}"\n'   # 跑到最后才有这一行：没有就是中途崩了
     check = LEAN / '.check' / 'equiv_audit.lean'
     check.parent.mkdir(parents=True, exist_ok=True)
     check.write_text(text, encoding='utf-8')
-    code, log, slow = _run(['lake', 'env', 'lean', str(check.relative_to(LEAN))], CHECK_SECONDS)
-    if slow or any(e in log for e in ENV_ERRORS):
-        return out
+    code, log, slow = _run(['lake', 'env', 'lean', str(check.relative_to(LEAN))], check_seconds)
     errs = {}
     for mm in re.finditer(r'(?m)^[^\n]*?:(\d+):\d+: error:? ?(.*)$', log):
-        errs.setdefault(int(mm.group(1)), mm.group(2).strip() or 'error')
-    if any(line not in marks for line in errs):   # 不是检查行报的错（导入失败之类）：这轮不下结论
-        return out
+        errs.setdefault(int(mm.group(1)), mm.group(2).strip())
+    if slow or EQUIV_AUDIT_DONE not in log or any(e in log for e in ENV_ERRORS) or any(line not in marks for line in errs):
+        return out, unsure + built          # 超时、崩溃、环境坏了、导入出错：这一批都不下结论
     for line, m in marks.items():
-        out[m] = errs.get(line)
-    return out
+        e = errs.get(line)
+        if e is None:
+            out[m] = None
+        elif e.startswith(VACUOUS_ERRORS):
+            out[m] = e
+        else:
+            unsure.append(m)                # 心跳超时、递归太深之类：不是空洞的证据
+    return out, unsure
 
 
 def _equiv_meta_queries(targets):

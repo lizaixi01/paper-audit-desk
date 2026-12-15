@@ -31,7 +31,7 @@ import lean_desk  # noqa: E402
 SOURCE_LIMIT = 600_000      # 论文源文件最多给这么多字符
 ATTEMPTS = 3                # 盲写第二版、证等价、写重算脚本各最多试几次（报错会交给下一次）
 TRIES = 3                   # 同一件事最多跨几轮巡检重试
-LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
+LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=12)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
 # proved：second 的名额里至少留几件给证明成立的命题（最多留一半）。证伪的排在前面，2026-12-12 时审计包里 46 条证明一条都没轮到
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译最多同时 LEAN_JOBS 个（lean_check）
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
@@ -1085,13 +1085,14 @@ from the paper's own text, and quote the paper's own text in "original"):
 """
 
 EQUIV_PROMPT = """Two people formalised the same result of a paper independently in Lean 4 (Mathlib, Lean v4.36.0).
-Prove they are STRUCTURALLY equivalent (witness-preserving, non-vacuous). Both modules are already compiled; write a Lean file that starts with
+Prove they are STRUCTURALLY equivalent (non-vacuous). Both modules are already compiled; write a Lean file that starts with
 `import Mathlib`, `import {ma}`, `import {mb}` and proves
 
 theorem solution : {goal} := by
   ...
 
-CRITICAL NON-VACUOUSNESS RULES (enforced by the Lean kernel checker):
+CRITICAL NON-VACUOUSNESS RULES (enforced by a Lean checker that reads your proof term):
+- No closed sub-proof may settle either side on its own (e.g. `have hA : ¬ A := ...`, or `simp` turning one side into `True`/`False`): every step must relate the two statements.
 - NEVER prove equivalence vacuously by proving both sides false (`iff_of_false`, `False.elim`, `exfalso`, `absurd`, `simp` collapsing both sides to `False ↔ False`) or both sides true (`iff_of_true`, ignoring the premise).
 - NEVER reference any `prove_claim_*` or `refute_claim_*` theorem from `{ma}` or `{mb}` (a proof that one side is true or false makes the equivalence vacuous).
 - Preserve witnesses / input correspondence: for quantified statements `∀ i, P i` vs `∀ j, Q j`, prove pointwise equivalence along the natural input correspondence from the paper (`P i ↔ Q (f i)`) rather than swapping inputs or changing cases.
@@ -1384,8 +1385,9 @@ def parse_batch_lean(text, n):
 
 
 EQUIV_BATCH_PROMPT = """Two people formalised {n} results of the same paper independently in Lean 4 (Mathlib, Lean v4.36.0).
-Prove each pair STRUCTURALLY equivalent (witness-preserving, non-vacuous). All Audit modules are already compiled.
-CRITICAL NON-VACUOUSNESS RULES (enforced by the Lean kernel checker):
+Prove each pair STRUCTURALLY equivalent (non-vacuous). All Audit modules are already compiled.
+CRITICAL NON-VACUOUSNESS RULES (enforced by a Lean checker that reads your proof term):
+- No closed sub-proof may settle either side on its own (e.g. `have hA : ¬ A := ...`, or `simp` turning one side into `True`/`False`): every step must relate the two statements.
 - NEVER prove equivalence vacuously by proving both sides false (`iff_of_false`, `False.elim`, `exfalso`, `absurd`, `simp` to `False ↔ False`) or both sides true (`iff_of_true`, ignoring the premise).
 - NEVER reference any `prove_claim_*` or `refute_claim_*` theorem from any Audit module.
 - Preserve witnesses / input correspondence: map quantified inputs directly (`P i ↔ Q (f i)`) according to the paper's conventions.
@@ -2599,7 +2601,8 @@ def plan(lane='slow', limits=None, max_shards=None, s=None):
         counts.update(cover=len(covers[:limits['cover']]), main=len(main_todo(s)[:limits['main']]),
                       hunt=0 if len(seconds) >= hunt_pause else len(hunts[:limits['hunt']]),
                       second=len(pick_seconds(seconds, limits)),
-                      differ=len(differs[:limits['differ']]))
+                      differ=len(differs[:limits['differ']]),
+                      equiv_audit=len(lean_desk.unvetted_equivs(s)[:limits['equiv_audit']]))
     total = sum(counts.values())
     if lane == 'fast':
         cap = max(1, int(max_shards or os.environ.get('DESK_AI_FAST_SHARDS') or FAST_SHARDS_MAX))
@@ -2612,13 +2615,13 @@ def plan(lane='slow', limits=None, max_shards=None, s=None):
     return dict(lane=lane, total=total, shards=shards, matrix=list(range(shards)) or [0], counts=counts)
 
 
-EQUIV_AUDIT = 12   # 每轮补查多少份旧等价证明（DESK_AI_LIMITS 里 equiv_audit 可改）
-
-
 def equiv_audit(s, limit):
-    """用 Lean 检查器重查还没按非空洞规则查过的旧等价证明；结果在 lean_desk.apply_equiv_audit 里记。"""
+    """用 Lean 检查器重查还没按非空洞规则查过的旧等价证明（每轮 LIMITS['equiv_audit'] 份）；结果在 lean_desk.apply_equiv_audit 里记。"""
     mods = lean_desk.unvetted_equivs(s)[:limit]
-    return dict(kind='equiv_audit', results=lean_check.audit_equivs(mods)) if mods else []
+    if not mods:
+        return []
+    results, unsure = lean_check.audit_equivs(mods)
+    return dict(kind='equiv_audit', results=results, unsure=unsure)
 
 
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
@@ -2789,8 +2792,6 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         hunt_pause = int(os.environ.get('DESK_AI_HUNT_PAUSE') or HUNT_PAUSE)
         use_batch_second = ask is None and check is None
         use_batch_equiv = ask is None and check_sol is None
-        if shard == 0 and check_sol is None:   # 旧等价证明按非空洞规则补查（只在第 0 片做，免得几片查同一批）
-            batch([(equiv_audit, s, limits.get('equiv_audit', EQUIV_AUDIT))], 'equiv_audit')
 
         def prefetch_papers(sec_chunks):
             if fetch is not None:
@@ -2880,6 +2881,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 _, seconds, *_ = todo(s)
                 batch(make_second_jobs(group_seconds(s, pick_seconds(seconds, limits))), 'second')
                 batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]], 'differ')   # 等价试满的：两版哪里不同、谁读错了原文
+    if slow and shard == 0 and check_sol is None:   # 旧等价证明按非空洞规则补查：放在慢车道最后用剩下的时间，只在第 0 片做
+        batch([(equiv_audit, s, limits['equiv_audit'])], 'equiv_audit')
     if lane == 'all':   # 本轮新确认的，用剩下的额度；分车道跑时由快车道下一轮做（慢车道每轮结束都会叫它）
         batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')
 

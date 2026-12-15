@@ -566,9 +566,9 @@ def add_ai_equiv(s, c, sid, e, write, last):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(lean_check.wrap(f'Sub.S{sid[1:]}', list(dict.fromkeys(imports + mods)), body), encoding='utf-8')
         now = ci.now()
-        # nv：这份等价证明已按非空洞规则查过（证明时 check_solution 就跑了 Lean 检查器）
-        c['equiv'].append(dict(other=b, user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}', at=now, nv=True))
-        s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}', at=now, nv=True))
+        # 不在这里记 nv：合并前就在跑的巡检用的还是旧检查器，统一交给慢车道补查（新的证明一般很快查过）
+        c['equiv'].append(dict(other=b, user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}', at=now))
+        s['claims'][b]['equiv'].append(dict(other=c['id'], user=AI_USER, issue=f['issue'], module=f'Sub.S{sid[1:]}', at=now))
         notes.append(progress(c['result']['issue'], c['id'], f'审计台 AI 没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`，并证明了两版等价'
                               f'（内核核对）。' + ('这条的证明现在生效（算进「审完一篇」，是主定理的另加分）。' if c['status'] == 'proved'
                                                  else '这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。')))
@@ -585,8 +585,9 @@ def unvetted_equivs(s):
     rows = {}
     for c in s['claims'].values():
         for e in c.get('equiv', []):
-            if e.get('module') and not e.get('nv'):
-                rank = (0 if c['status'] == 'refuted' else 1, -(e.get('issue') or 0))
+            if e.get('module') and not e.get('nv') and e.get('nv_tries', 0) < 5:   # 试了 5 轮都查不成的放弃（保持原状），不再占位
+                # 查不成的（编译不过、超时）往后排，免得每轮都卡在同一批
+                rank = (e.get('nv_tries', 0), 0 if c['status'] == 'refuted' else 1, -(e.get('issue') or 0))
                 rows[e['module']] = min(rows.get(e['module'], rank), rank)
     return sorted(rows, key=lambda m: (rows[m], m))
 
@@ -601,7 +602,7 @@ def revoke_equiv(s, module, why):
             continue
         c['equiv'] = [e for e in c['equiv'] if e.get('module') != module]
         c.setdefault('vacuous_equiv', []).extend(dict(e, why=str(why)[:300], revoked_at=now) for e in gone)
-        for k in ('ai_equiv', 'ai_differ', 'differ'):
+        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone'):   # 以前的「重写过一次」是在空洞等价规则下发生的，作废后重新算
             c.pop(k, None)
         f = s['forms'].get(c['form']) or {}
         if f.get('second_of') or f.get('user') == AI_USER:
@@ -626,8 +627,13 @@ def vet_equivs_static(s):
 
 
 def apply_equiv_audit(s, v):
-    """慢车道用 Lean 检查器重查旧等价证明的结果：空洞的作废，查过没问题的记 nv，不再重查。"""
+    """慢车道用 Lean 检查器重查旧等价证明的结果：空洞的作废，查过没问题的记 nv，不再重查；没查成的记一次尝试，往后排。"""
     notes = []
+    for m in v.get('unsure') or []:
+        for c in s['claims'].values():
+            for e in c.get('equiv', []):
+                if e.get('module') == m:
+                    e['nv_tries'] = e.get('nv_tries', 0) + 1
     for m, why in (v.get('results') or {}).items():
         if why:
             notes += revoke_equiv(s, m, why)

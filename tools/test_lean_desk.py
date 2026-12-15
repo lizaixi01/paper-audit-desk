@@ -910,23 +910,40 @@ class VacuousEquiv(unittest.TestCase):
         self.assertEqual(len(notes), 1)
 
     def test_audit_equivs_maps_errors_to_modules_and_skips_when_inconclusive(self):
-        for m in ('S10s1', 'S10s2'):
+        for m in ('S10s1', 'S10s2', 'S10s3'):
             (self.root / f'Sub/{m}.lean').write_text('theorem solution : A ↔ B := x\n', encoding='utf-8')
             olean = self.root / '.lake/build/lib/lean/Sub' / f'{m}.olean'
             olean.parent.mkdir(parents=True, exist_ok=True)
             olean.write_text('')
+        mods = ['Sub.S10s1', 'Sub.S10s2', 'Sub.S10s3']
 
-        def fake_run(args, seconds):
-            if args[:2] == ['lake', 'build']:
-                return 0, '', False
-            text = (self.root / args[-1]).read_text(encoding='utf-8').splitlines()
-            line = next(i for i, l in enumerate(text, 1) if '`Sub.S10s1 ' in l)
-            return 1, f'.check/equiv_audit.lean:{line}:0: error: 空洞等价（正向未用到前提）\n', False
-        with mock.patch.object(lean_check, '_run', fake_run):
-            r = lean_check.audit_equivs(['Sub.S10s1', 'Sub.S10s2'])
-        self.assertEqual(r, {'Sub.S10s1': '空洞等价（正向未用到前提）', 'Sub.S10s2': None})
-        with mock.patch.object(lean_check, '_run', lambda a, t: (1, 'x.lean:1:0: error: unknown module\n', False)):
-            self.assertEqual(lean_check.audit_equivs(['Sub.S10s1', 'Sub.S10s2']), {})   # 导入失败：不下结论
+        def fake(errors, done=True):
+            def run(args, seconds):
+                if args[:2] == ['lake', 'build']:
+                    return 0, '', False
+                text = (self.root / args[-1]).read_text(encoding='utf-8').splitlines()
+                at = lambda m: next(i for i, l in enumerate(text, 1) if f'`{m} ' in l)
+                log = ''.join(f'.check/equiv_audit.lean:{at(m)}:0: error: {e}\n' for m, e in errors.items())
+                return (1 if errors else 0), log + ('DESK_EQUIV_AUDIT_DONE\n' if done else ''), False
+            return run
+        with mock.patch.object(lean_check, '_run', fake({'Sub.S10s1': '空洞等价（正向未用到前提）',
+                                                          'Sub.S10s3': '(deterministic) timeout at whnf, maximum number of heartbeats'})):
+            r = lean_check.audit_equivs(mods)
+        self.assertEqual(r, ({'Sub.S10s1': '空洞等价（正向未用到前提）', 'Sub.S10s2': None}, ['Sub.S10s3']))   # 心跳超时不算空洞
+        with mock.patch.object(lean_check, '_run', fake({}, done=False)):          # 中途崩了：一个都不当成没问题
+            self.assertEqual(lean_check.audit_equivs(mods), ({}, mods))
+        with mock.patch.object(lean_check, '_run', lambda a, t: (1, 'x.lean:1:0: error: unknown module\nDESK_EQUIV_AUDIT_DONE\n', False)):
+            self.assertEqual(lean_check.audit_equivs(mods), ({}, mods))           # 导入失败：不下结论
+
+    def test_unsure_modules_move_back_and_are_given_up_after_five(self):
+        for _ in range(5):
+            self.assertEqual(lean_desk.unvetted_equivs(self.s)[0], 'Sub.S10s1')
+            lean_desk.apply_ai(self.s, dict(kind='equiv_audit', results={}, unsure=['Sub.S10s1']))
+            self.assertEqual(lean_desk.unvetted_equivs(self.s)[0], 'Sub.S10s2')
+            self.s['claims']['A10.claim_2']['equiv'][0]['nv_tries'] = self.s['claims']['A10.claim_1']['equiv'][0]['nv_tries']
+            self.s['claims']['A10s2.claim_1']['equiv'][0]['nv_tries'] = self.s['claims']['A10.claim_1']['equiv'][0]['nv_tries']
+        self.assertEqual(lean_desk.unvetted_equivs(self.s), [])
+        self.assertTrue(ci.equivalent(self.s['claims']['A10.claim_1'], self.s['claims']))   # 放弃补查的保持原状
 
 
 class JudgeChecked(unittest.TestCase):

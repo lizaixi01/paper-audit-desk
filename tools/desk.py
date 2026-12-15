@@ -633,7 +633,9 @@ def mine_rows(lean, leases, user):
                               f'python3 desk.py stuck {c["id"]} "<卡在哪、缺哪条定理>" --wait --json，之后不再列进待办')
             todo_items.append(row)
         elif st == 'pending':
-            row['message'] = '等审计台 AI 审核（一般一小时内）'
+            dfr = (form.get('ai_review') or {}).get('deferred') or {}
+            row['message'] = ('附了反例，等另一家模型独立双审（' + str(dfr.get('why') or '')[:120] + '）'
+                              if c['id'] in (dfr.get('claims') or []) else '等审计台 AI 审核（一般一小时内）')
             waiting.append(row)
         elif st == 'refuted' or (st == 'proved' and form.get('package') and form is latest.get(c['paper'])):
             j = c.get('judge') or {}
@@ -652,10 +654,15 @@ def mine_rows(lean, leases, user):
                 todo_items.append(row)
             elif st == 'proved':
                 # Lean 证明通过后，审计包还要有独立等价才能计分（lean_desk.proof_counts）。
-                row['why'] = ('两版差异还没有定论，等人核对' if d else
+                row['why'] = ('之前的两版等价证明是空洞的，已作废，等审计台 AI 重新证明等价' if c.get('vacuous_equiv') and not d else
+                              '两版差异还没有定论，等人核对' if d else
                               '同一份形式化还有争议命题，第二版暂缓' if c['form'] in disputed else
                               '还没有有效的独立第二版等价证明，暂未计分')
                 row['next'] = 'python3 desk.py mine --json'
+                waiting.append(row)
+            elif not conf and c.get('vacuous_equiv') and not d:
+                row['message'] = ('之前的两版等价证明是空洞的（' + str(c['vacuous_equiv'][-1].get('why') or '')[:120] +
+                                  '），已作废，暂时不是 Lean 确认、不计分；等审计台 AI 重新证明两版等价')
                 waiting.append(row)
             elif not conf:
                 row['message'] = (('两版证不出等价，第二版重写过一次还是证不出，等人来看' if c.get('second_redone') else
