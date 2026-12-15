@@ -9,10 +9,12 @@ const STEPS: Array<[keyof FindingChecks, string]> = [
   ['author', '联系作者'],
 ]
 
-export default function EvidenceStrip({ checks, className = '' }: { checks?: FindingChecks; className?: string }) {
+/** doi：DOI 论文以出版版为准，没有「arXiv 最新版」可核对（docs/DOI_PAPERS.md）。 */
+export default function EvidenceStrip({ checks, className = '', doi = false }: { checks?: FindingChecks; className?: string; doi?: boolean }) {
   return (
     <ul className={'evidence-steps ' + className} aria-label="核实进度">
-      {STEPS.map(([key, label]) => {
+      {STEPS.map(([key, step]) => {
+        const label = key === 'version' && doi ? '以出版版为准' : step
         const on = bool(checks?.[key])
         const unknown = checks?.[key] == null
         const status = unknown ? '暂无记录' : on ? '已完成' : '未完成'

@@ -97,6 +97,22 @@ class Helpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             ai_desk.paper_source('2501.00001', 'v2', lambda url: b'%PDF-1.5 ...')
 
+    def test_doi_paper_source_reads_registered_pdf(self):
+        """DOI 论文（docs/DOI_PAPERS.md）读登记时核对过的公开 PDF，转成文字。"""
+        got = []
+        with mock.patch.object(ci, 'pdf_of', return_value='https://x.org/a.pdf'), \
+                mock.patch.object(ai_desk, 'pdf_text', side_effect=lambda data: 'TEXT:' + data[:5].decode()):
+            text = ai_desk.paper_source('doi:10.5277/oa160312', 'published', lambda url: got.append(url) or b'%PDF-1.7')
+        self.assertEqual((got, text), (['https://x.org/a.pdf'], 'TEXT:%PDF-'))
+        with mock.patch.object(ci, 'pdf_of', return_value=''), self.assertRaises(ValueError):
+            ai_desk.paper_source('doi:10.5277/oa160312', 'published', lambda url: b'')
+
+    def test_pdf_text_needs_pdf_and_tool(self):
+        with self.assertRaises(ValueError):
+            ai_desk.pdf_text(b'<html>')
+        with mock.patch.object(ai_desk.shutil, 'which', return_value=None), self.assertRaises(ValueError):
+            ai_desk.pdf_text(b'%PDF-1.7')
+
     def test_json_with_latex_and_repair(self):
         self.assertEqual(ai_desk.json_block('```json\n{"note": "$\\frac{1}{2} \\le n$"}\n```')['note'], '$\\frac{1}{2} \\le n$')
         calls = []
@@ -1184,6 +1200,27 @@ class Screen(unittest.TestCase):
         self.assertEqual(notes[0][0], 9)
         self.assertIn('"kind": "ai-add", "status": "ok"', notes[0][1])
         self.assertEqual(ci.load('overview.json', {})['open_tasks'], 2)
+
+    def test_doi_paper_keeps_pdf_and_model_note(self):
+        """物理/工程的 DOI 论文：PDF 地址和 AI 写的建模假设跟着进待领池，回复里说明只核对数学推导。"""
+        ci.save('proposals.json', [dict(id='doi:10.5277/oa160312', title='Cassegrain reflector', year=2016, field='Energy',
+                                        topic='other', abstract='We derive the efficiency.', user='u', issue=11,
+                                        at='2026-12-15T00:00:00Z', status='pending', doi='10.5277/oa160312',
+                                        pdf='https://x.org/a.pdf', pdf_sha256='abc', version='published')])
+        prompts = []
+        ask = lambda prompt: prompts.append(prompt) or ('```json\n' + json.dumps(dict(
+            formalisable=True, mathlib=['Real.sqrt'], claim='效率公式', why='初等实分析', model='几何光学近似') , ensure_ascii=False) + '\n```')
+        r = ai_desk.screen(ci.load('proposals.json', [])[0], ask, names={'Real.sqrt'})
+        self.assertIn('DOI 10.5277/oa160312', prompts[0])
+        self.assertEqual((r['ok'], r['model']), (True, '几何光学近似'))
+        notes = lean_desk.apply_ai({}, r, write=True)
+        t = ci.load('tasks.json', [])[0]
+        self.assertEqual((t['id'], t['pdf'], t['model'], t['doi']),
+                         ('doi:10.5277/oa160312', 'https://x.org/a.pdf', '几何光学近似', '10.5277/oa160312'))
+        self.assertIn('不核对建模假设', notes[0][1])
+        self.assertEqual(ci.pdf_of('doi:10.5277/oa160312'), 'https://x.org/a.pdf')
+        ci.save('tasks.json', [])
+        self.assertEqual(ci.pdf_of('doi:10.5277/oa160312'), 'https://x.org/a.pdf')   # 移出待领池后从待审区找
 
     def test_made_up_mathlib_name_is_rejected(self):
         r = ai_desk.screen(ci.load('proposals.json', [])[0],

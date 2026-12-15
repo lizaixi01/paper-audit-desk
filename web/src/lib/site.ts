@@ -20,9 +20,18 @@ export const disputeUrl = (): string =>
 export const issueUrl = (issue: number | string): string =>
   `https://github.com/${REPO}/issues/${encodeURIComponent(String(issue))}`
 
-/** arXiv 的编号可能带斜杠（旧式 math/0301343）：只编码各段，斜杠要保留，否则链接会变成 math%2F0301343。 */
-export const arxivUrl = (id: string): string =>
-  `https://arxiv.org/abs/${id.split('/').map(encodeURIComponent).join('/')}`
+/** 论文编号是 DOI（doi:10.xxxx/…，没有 arXiv 版本的论文，docs/DOI_PAPERS.md）。 */
+export const isDoi = (id: string): boolean => id.startsWith('doi:')
+
+/** 原文链接：arXiv 论文链到 abs 页，DOI 论文链到 doi.org。
+ *  编号可能带斜杠（旧式 math/0301343、DOI）：只编码各段，斜杠要保留，否则链接会变成 math%2F0301343。 */
+export const paperUrl = (id: string): string => {
+  const path = (x: string) => x.split('/').map(encodeURIComponent).join('/')
+  return isDoi(id) ? `https://doi.org/${path(id.slice(4))}` : `https://arxiv.org/abs/${path(id)}`
+}
+
+/** 原文在哪：「arXiv」或「出版方」（DOI 论文）。 */
+export const paperSource = (id: string): string => (isDoi(id) ? '出版方' : 'arXiv')
 
 /** 站内个人页：贡献榜、领取记录、赏金榜的名字都指向这里。 */
 export const userPath = (user: string): string => '/user?u=' + encodeURIComponent(user)
@@ -33,7 +42,7 @@ export const claimPrompt = (id: string, title: string, citations: number, dirNam
   return [
     '请把这篇论文的结论写成 Lean 命题交给论文审计台：先交陈述，冻结后再批量交证明或反例。',
     '论文：' + id + ' 《' + (title || '（标题待补）') + '》',
-    '原文：https://arxiv.org/abs/' + id,
+    '原文：' + paperUrl(id),
     meta,
     '',
     '请按 ' + SITE + '/join-zh.txt 的说明做，避免和别人撞车：',

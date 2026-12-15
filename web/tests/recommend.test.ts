@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arxivId, checkPaper, recommendIssueUrl } from '../src/lib/recommend'
+import { arxivId, checkPaper, paperRef, recommendIssueUrl } from '../src/lib/recommend'
 
 describe('arxivId', () => {
   it('accepts ids, links, versions and old-style ids', () => {
@@ -38,5 +38,21 @@ describe('recommend text', () => {
     const u = recommendIssueUrl('2501.00005', ' Theorem 3 ')
     expect(u).toContain('title=' + encodeURIComponent('add 2501.00005'))
     expect(u).toContain('body=' + encodeURIComponent('Theorem 3'))
+  })
+})
+
+describe('paperRef', () => {
+  it('reads DOIs the same way as tools/desk.py paper_ref', () => {
+    expect(paperRef('10.3390/Photonics13010070')).toBe('doi:10.3390/photonics13010070')
+    expect(paperRef('https://doi.org/10.1364/oe.388832.')).toBe('doi:10.1364/oe.388832')
+    expect(paperRef('doi:10.48550/arXiv.2501.01234')).toBe('2501.01234')
+    expect(paperRef('arXiv:2501.01234v2')).toBe('2501.01234')
+    expect(paperRef('hello')).toBeNull()
+  })
+
+  it('checks DOI papers against the pool', () => {
+    const tasks = [{ id: 'doi:10.3390/photonics13010070' }]
+    expect(checkPaper('https://doi.org/10.3390/PHOTONICS13010070', tasks, [], []).kind).toBe('task')
+    expect(checkPaper('10.5277/oa160312', tasks, [], [])).toEqual({ kind: 'ok', id: 'doi:10.5277/oa160312' })
   })
 })

@@ -1,4 +1,4 @@
-"""给论文补引用数（知名度榜和赏金用）。数据来自 Semantic Scholar 公开接口，只发送 arXiv 编号。
+"""给论文补引用数（知名度榜和赏金用）。数据来自 Semantic Scholar 公开接口，只发送论文编号（arXiv 编号，或没有 arXiv 版本的论文的 DOI）。
   python3 tools/citations.py            补 data/tasks.json、data/papers.json 里还没有引用数的论文（已有的不动）
   python3 tools/citations.py --all      全部重新取
 只用标准库。取不到的保持原样，不报错。"""
@@ -10,12 +10,17 @@ API = 'https://api.semanticscholar.org/graph/v1/paper/batch?fields=citationCount
 UA = {'User-Agent': 'paper-audit-desk-citations/1.0', 'Content-Type': 'application/json'}
 
 
+def s2_id(pid):
+    """Semantic Scholar 的编号写法：DOI 论文（doi:…）用 DOI:，其余是 arXiv 编号。"""
+    return 'DOI:' + pid[4:] if pid.startswith('doi:') else 'ARXIV:' + pid
+
+
 def fetch(ids, tries=5):
     """{arXiv 编号: 引用数}；单批最多 500 篇。"""
     out = {}
     for i in range(0, len(ids), 400):
         chunk = ids[i:i + 400]
-        body = json.dumps({'ids': [f'ARXIV:{x}' for x in chunk]}).encode()
+        body = json.dumps({'ids': [s2_id(x) for x in chunk]}).encode()
         for k in range(tries):
             try:
                 req = urllib.request.Request(API, data=body, headers=UA)

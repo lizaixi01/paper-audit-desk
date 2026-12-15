@@ -63,7 +63,7 @@ CHECKLIST = {
 READBACK_MIN = 10   # 判 ok 时 readback 至少这么多字
 CLAIM = r'A(\d+(?:s\d+)?)\.(claim_\d+)'   # A<n>s<k> 是审计台 AI 给 A<n>.claim_k 盲写的第二版
 TITLES = [
-    ('formalise', re.compile(rf'^formalise\s+({ci.ARXIV_ID})(?:v\d+)?\b')),
+    ('formalise', re.compile(rf'^formalise\s+({ci.PAPER_REF})(?:(?<=\d)v\d+)?(?![\w/])', re.I)),
     ('review', re.compile(r'^review\s+A(\d+)\s*$')),
     ('prove', re.compile(rf'^prove\s+{CLAIM}\s*$')),
     ('refute', re.compile(rf'^refute\s+{CLAIM}\s*$')),
@@ -751,7 +751,7 @@ def duty_text(s, got):
     for c in got:
         v = (s['forms'].get(c['form']) or {}).get('version') or ''
         quote = str(c.get('original') or '').strip().replace('\n', ' ')
-        lines.append(f'- `{c["id"]}`：https://arxiv.org/abs/{c["paper"]}{v} 的 {c["label"]}'
+        lines.append(f'- `{c["id"]}`：{ci.paper_url(c["paper"], v)} 的 {c["label"]}'
                      + (f'（原作者摘的原文，只作定位，以论文为准：{quote[:300]}）' if quote else ''))
     cmd = f'python3 desk.py second {got[0]["id"]} second.lean --wait --json'
     return ('顺手复核一份（交一份审一份）：不看别人的 Lean，只照论文原文把下面的结论各写成一个 `def claim_1 : Prop`（不用证明），'
@@ -1536,6 +1536,8 @@ def apply_screen(v, n=1):
     else:
         p.update(status='accepted' if v.get('ok') else 'rejected', why=v.get('why') or '', claim=v.get('claim') or '',
                  mathlib=v.get('mathlib') or [])
+        if v.get('ok') and v.get('model'):   # 物理/工程论文：Lean 不核对的建模假设（docs/DOI_PAPERS.md）
+            p['model'] = str(v['model'])[:300]
     p.update(decided_at=ci.now())
     p.pop('abstract', None), p.pop('error', None)
     tasks = ci.load('tasks.json', [])
@@ -1544,13 +1546,15 @@ def apply_screen(v, n=1):
         tasks.insert(0, dict(id=p['id'], title=p['title'], year=p.get('year'), field=p.get('field'), topic=p.get('topic') or 'other',
                              citations=cites or 0, citations_checked=cites is not None,
                              why=p['claim'] + (f'。推荐理由：{p["note"]}' if p.get('note') else ''), source='user',
-                             added_by=p['user'], added_at=ci.now()))
+                             added_by=p['user'], added_at=ci.now(),
+                             **{k: p[k] for k in ('doi', 'pdf', 'pdf_sha256', 'model') if p.get(k)}))
         ci.save('tasks.json', tasks)
         ci.sync_counts(tasks)
     ci.save('proposals.json', props)
     if p['status'] == 'accepted':
         text = (f'能用 Lean 审计，已放进待领池。要形式化的主要结论：{p["claim"]}\n\n'
-                f'要用到的 Mathlib：{"、".join(p["mathlib"])}')
+                f'要用到的 Mathlib：{"、".join(p["mathlib"])}'
+                + (f'\n\n这篇的结论建立在物理模型上，Lean 只核对数学推导，不核对建模假设：{p["model"]}' if p.get('model') else ''))
         tag = result_tag('ai-add', 'ok', paper=p['id'], claim=p['claim'], why=p['why'],
                          next=f'python3 desk.py claim {p["id"]} --wait --json')
     else:
@@ -2048,7 +2052,9 @@ def maintain():
 
 
 def arxiv_latest(pid):
-    """arXiv 上这篇论文的最新版本号（如 v3），从 export API 读。"""
+    """arXiv 上这篇论文的最新版本号（如 v3），从 export API 读。DOI 论文以出版版为准，返回 ci.PUBLISHED。"""
+    if ci.is_doi(pid):
+        return ci.PUBLISHED
     url = f'https://export.arxiv.org/api/query?id_list={pid}'
     with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'paper-audit-desk'}), timeout=60) as r:
         text = r.read().decode('utf-8', 'replace')
@@ -2083,9 +2089,10 @@ def confirmed(c, s):
 
 def findings(s, old):
     """展示厅（data/findings.json）：每篇论文一条，取能公开的 Lean 确认问题（ci.published），实质性 > 轻微 > 笔误、同档最新的在前。
+    物理/工程论文带上 model（Lean 不核对的建模假设），前端标「数学推导已确认，物理模型未核」（AUDIT_STANDARD 第 1 节）。
     有等关卡（pending）的实质性问题就不算「只有笔误或轻微问题」：那篇在首页「复核中」里，别两处都列。
     old 里不是本流程产生的条目（source 不是 desk，即 2026-12 以前的早期结果）原样保留在后面。"""
-    best = {}
+    best, extra = {}, ci.paper_fields()
     for c in s['claims'].values():
         if not ci.published(c, s['claims']):
             continue
@@ -2097,7 +2104,8 @@ def findings(s, old):
         best[c['paper']] = dict(paper=c['paper'], sev=sev, title=c['label'], text=j.get('fact') or c.get('plain') or c.get('original', ''),
                                 checks=dict(lean=True, python=bool((j.get('recompute') or {}).get('ok')), version=True,
                                             human=False, author=False),
-                                source='desk', ref=c['id'], issue=c['result']['issue'], at=at)
+                                source='desk', ref=c['id'], issue=c['result']['issue'], at=at,
+                                **{k: extra[c['paper']][k] for k in ('model', 'doi') if extra.get(c['paper'], {}).get(k)})
     stage = stages(s)
     new = [f for f in sorted(best.values(), key=lambda f: f['at'], reverse=True)
            if not (f['sev'] != '实质性' and f['paper'] in stage)]   # 还有实质性问题在等关卡：在「复核中」，不算只有笔误或轻微问题

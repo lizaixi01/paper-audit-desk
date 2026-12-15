@@ -7,7 +7,7 @@ import PaperLink from './PaperLink'
 import PubMark from './PubMark'
 import Tag from './Tag'
 import { bountyOf, fmtInt, isLandmark, num, str } from '../lib/format'
-import { arxivUrl, claimPrompt } from '../lib/site'
+import { paperSource, paperUrl, claimPrompt } from '../lib/site'
 import { bountyTail, directionName } from '../lib/bounty'
 import type { Claim, Direction, Task } from '../lib/types'
 
@@ -73,8 +73,8 @@ export default function ClaimDrawer({
               将指令交给会用 Lean 的 AI。它会用你的 GitHub 账号领题，并提交命题和证明或反例。
             </p>
             <div className="claim-actions">
-              <a href={arxivUrl(id)} target="_blank" rel="noreferrer">
-                arXiv 原文 <ExternalLink size={13} />
+              <a href={paperUrl(id)} target="_blank" rel="noreferrer">
+                {paperSource(id)} 原文 <ExternalLink size={13} />
               </a>
               <Link to="/join">参与说明</Link>
             </div>

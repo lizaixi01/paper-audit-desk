@@ -12,7 +12,7 @@ import { renderMarkdown } from '../lib/markdown'
 import { num, str } from '../lib/format'
 import { paperTag } from '../lib/desk'
 import { overviewSets } from '../lib/stats'
-import { arxivUrl, issueUrl as issuePage } from '../lib/site'
+import { paperSource, paperUrl, issueUrl as issuePage } from '../lib/site'
 import type { Claim, Overview, Paper, Submission, Task } from '../lib/types'
 
 export interface PaperDrawerData {
@@ -106,8 +106,8 @@ export default function PaperDrawer({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <a className="inline-flex items-center gap-1 border border-line px-3 py-2 text-sm" href={arxivUrl(id)} target="_blank" rel="noreferrer">
-              arXiv 原文 <ExternalLink size={13} />
+            <a className="inline-flex items-center gap-1 border border-line px-3 py-2 text-sm" href={paperUrl(id)} target="_blank" rel="noreferrer">
+              {paperSource(id)} 原文 <ExternalLink size={13} />
             </a>
             {paper && (
               <Link className="inline-flex items-center gap-1 border border-line px-3 py-2 text-sm" to="/join">去加入页形式化</Link>

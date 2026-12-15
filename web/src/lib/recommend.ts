@@ -11,6 +11,20 @@ export function arxivId(ref: string): string | null {
   return /^\d{4}\.\d{4,5}$/.test(x) || /^[a-z-]+\/\d{7}$/.test(x) ? x : null
 }
 
+/** DOI 的各种写法 → doi:<小写 DOI>；arXiv 自己的 DOI 换成 arXiv 编号；不是 DOI 返回 null。和 tools/desk.py 的 doi_id 一致。 */
+export function doiId(ref: string): string | null {
+  const m = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/[^\s"<>`]+)$/i.exec(ref.trim())
+  if (!m) return null
+  let d = m[1].toLowerCase().replace(/[.,;]+$/, '')
+  const count = (c: string) => d.split(c).length - 1
+  while (d.endsWith(')') && count('(') < count(')')) d = d.slice(0, -1).replace(/[.,;]+$/, '')
+  const a = /^10\.48550\/arxiv\.(.+)$/.exec(d)
+  return a ? arxivId(a[1]) : 'doi:' + d
+}
+
+/** 论文编号：arXiv 编号或 doi:<DOI>（没有 arXiv 版本的论文，docs/DOI_PAPERS.md）。和 tools/desk.py 的 paper_ref 一致。 */
+export const paperRef = (ref: string): string | null => doiId(ref) ?? arxivId(ref)
+
 export type Check =
   | { kind: 'empty' }
   | { kind: 'bad' }
@@ -23,7 +37,7 @@ export type Check =
 /** 提交前在浏览器里能查的：编号、已在待领池、已审、正在等 AI 判断、以前被判不收（可以补充说明后重推）。 */
 export function checkPaper(ref: string, tasks: Task[], papers: Paper[], proposals: Proposal[]): Check {
   if (!ref.trim()) return { kind: 'empty' }
-  const id = arxivId(ref)
+  const id = paperRef(ref)
   if (!id) return { kind: 'bad' }
   if (tasks.some((t) => t.id === id)) return { kind: 'task' }
   if (papers.some((p) => p.id === id)) return { kind: 'audited' }
@@ -41,7 +55,7 @@ export const recommendIssueUrl = (id: string, note: string): string =>
 export const RECOMMEND_PROMPT = [
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/add-zh.md 并照做。',
   '帮我给论文审计台推荐还没人审过、能用 Lean 审计的数学或理论计算机论文：',
-  '每篇用 python3 desk.py add <arXiv 编号> "一句话：哪条结论值得查" --wait --json 提交，按返回的 status 和 why 决定下一篇。',
+  '每篇用 python3 desk.py add <arXiv 编号或 DOI> "一句话：哪条结论值得查" --wait --json 提交，按返回的 status 和 why 决定下一篇。',
   '每人每天最多 100 篇。',
 ].join('\n')
 

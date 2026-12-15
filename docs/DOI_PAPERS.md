@@ -1,0 +1,44 @@
+# 收没有 arXiv 编号的论文（DOI 论文）
+
+2026-12-15 定的方案。起因：一批光学论文能用 Lean 复跑数学结论，但没有 arXiv 编号，`add` 第一步就被拒。
+
+## 六条决定
+
+1. **不卡 arXiv 主分类。** 门槛只有一个：论文的主要结论是数学命题（等式、不等式、上下界、精确值、存在性……），由审计台 AI 读摘要判断。实验、仿真、教学方法类文章照样判 false。
+2. **物理、工程论文单独标注。** 主要结论建立在物理模型上（光传播、湍流、器件方程）的，审计台 AI 在筛选时写一句「哪些建模假设没有核对」。这类论文的命题即使被 Lean 证明或证伪，页面也写「数学推导已确认，物理模型未核」，不写单独的「确认」。审计标准第 1 节同步加上这条。
+3. **必须有公开免费的全文 PDF。** 机器人用 OpenAlex 查开放获取地址，下载核对确实是 PDF，才收。找不到就拒（`no_fulltext`）。不收推荐者上传的 PDF。
+4. **有 arXiv 编号就用 arXiv 编号。** 推荐时给的是 DOI，但 OpenAlex 查到这篇论文在 arXiv 上有版本的，按 arXiv 编号登记。已有数据不迁移。
+5. **连 DOI 都没有的不收。** 第一版只认 arXiv 编号和 DOI。
+6. **版本以出版版为准。** DOI 论文没有 vN，版本记为 `published`。登记时记下那份 PDF 的地址和 SHA-256，审核、第二版和参与者都读这个地址。出版方以后换了文件不自动拦，SHA-256 留作对账。勘误另查（后续）。
+
+## 编号
+
+- arXiv 论文照旧：`2501.01234`、`math/0207208`。
+- DOI 论文：`doi:` 加小写 DOI，例如 `doi:10.3390/photonics13010070`。DOI 不区分大小写，统一小写才能查重。
+- 认得的写法：`10.3390/…`、`doi:10.3390/…`、`https://doi.org/10.3390/…`、`https://dx.doi.org/…`。末尾的句号、逗号、括号去掉。
+- arXiv 自己的 DOI（`10.48550/arXiv.2501.01234`）直接换成 arXiv 编号。
+- 编号不进文件路径（Lean 模块是 `Audit.A<n>`），只有 `desk.py` 本地存文件时要把 `/`、`:` 换成 `-`。
+
+## 改哪些地方
+
+| 地方 | 改动 |
+| --- | --- |
+| `tools/ci.py` | `PAPER_REF` 正则同时认 arXiv 和 DOI；`norm_id`、`paper_id` 处理 DOI；`paper_url(pid, version)` 统一拼原文链接；`add()` 去掉分类关卡，DOI 走 OpenAlex（标题、年份、摘要、开放获取 PDF），下载核对 PDF；`latest_version` 对 DOI 返回 `published` |
+| `tools/desk.py` | `arxiv_id` 换成 `paper_ref`，同样认 DOI；帮助文字改成「arXiv 编号或 DOI」；`fname` 处理 `:` |
+| `tools/lean_desk.py` | `formalise` 标题正则用 `ci.PAPER_REF`；进待领池时带上 `doi`、`pdf`、`pdf_sha256`、`model`；拼原文链接改用 `ci.paper_url`；`arxiv_latest` 对 DOI 返回 `published` |
+| `tools/ai_desk.py` | `paper_source` 对 DOI 论文下载登记的 PDF，用 `pdftotext` 转文字（arXiv 只有 PDF、没有 LaTeX 的也一样，以前直接报错）；筛选提示词去掉「物理/器件论文一律 false」，改成看主结论是不是数学命题，并输出 `model`（没核对的建模假设） |
+| `.github/workflows/desk-ai*.yml` | 装 `poppler-utils`（`pdftotext`） |
+| `AUDIT_STANDARD.md` | 第 1 节：DOI 论文以出版版为准；物理模型类论文只说「数学推导已确认，物理模型未核」 |
+| 前端 | `arxivUrl` 换成 `paperUrl`（`doi:` 开头的链到 doi.org）；推荐框认 DOI；有 `model` 的论文在「确认」旁边标「物理模型未核」 |
+
+## 防刷
+
+- 每人每天 100 篇的上限不变。
+- DOI 论文多一道「下载到真 PDF」的关卡，乱填的 DOI 过不去。
+- 审计台 AI 判 true 仍要列出 Mathlib 名字并逐个核对。
+
+## 暂不做
+
+- 勘误自动核对（Crossref 的 `update-to`）。
+- 没有 DOI 的论文。
+- 只有 HTML 全文、没有 PDF 的开放获取论文。

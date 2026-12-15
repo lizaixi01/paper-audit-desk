@@ -28,6 +28,7 @@ describe('term', () => {
 describe('paperQuery', () => {
   it('normalizes old-style arXiv subcategory ids before searching', () => {
     expect(paperQuery('math.NT/0207208')).toBe('math/0207208')
+    expect(paperQuery('https://doi.org/10.3390/Photonics13010070')).toBe('doi:10.3390/photonics13010070')
     expect(paperQuery('https://ARXIV.ORG/pdf/math.NT/0207208v3.PDF#page=2')).toBe('math/0207208')
     expect(paperQuery('arXiv:hep-th/9212084v1')).toBe('hep-th/9212084')
     expect(paperQuery('math.NT/notes')).toBe('math.nt/notes')

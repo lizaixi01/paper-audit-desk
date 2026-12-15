@@ -63,6 +63,10 @@ export interface Task {
   why?: string
   source?: string
   added_by?: string
+  /** DOI 论文（编号 doi:…）：收录时核对过的公开全文 PDF。 */
+  pdf?: string
+  /** 物理/工程论文：Lean 不核对的建模假设（审计台 AI 收录时写）。 */
+  model?: string
   skip_reports?: Bool | Array<{ user?: string; issue?: Num; form?: string }>
   /** 醒目标签：知名作者或里程碑论文，只用于提示，不影响排序。 */
   spotlight?: string
@@ -160,6 +164,10 @@ export interface Finding {
   ref?: string
   issue?: Num
   version?: string
+  /** 物理/工程论文：Lean 不核对的建模假设（审计台 AI 收录时写）。有就标「数学推导已确认，物理模型未核」（AUDIT_STANDARD 第 1 节）。 */
+  model?: string
+  /** 没有 arXiv 版本、以 DOI 收录的论文的 DOI（docs/DOI_PAPERS.md）。 */
+  doi?: string
 }
 
 export interface LeanQueueItem {

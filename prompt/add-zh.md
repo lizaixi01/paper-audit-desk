@@ -5,12 +5,12 @@
 ## 怎么推荐
 
 ```
-python3 desk.py add <arXiv 编号或链接> "一句话：哪条结论值得查" --wait --json
+python3 desk.py add <arXiv 编号、DOI 或链接> "一句话：哪条结论值得查" --wait --json
 ```
 
-- 机器人当场检查：编号、是否已在待领池或审过、Google DeepMind formal-papers 是否已形式化、arXiv 主分类是不是数学或离散、理论计算机。不合格返回 `status: rejected` 和 `reason`（`duplicate` / `audited` / `deepmind` / `category` / `not_found` / `bad_id` / `limit`）。
+- 机器人当场检查：编号、是否已在待领池或审过、Google DeepMind formal-papers 是否已形式化；没有 arXiv 版本的论文用 DOI，还要能下载到公开免费的全文 PDF。不按 arXiv 主分类拦，物理、工程论文也可以推荐，只要主要结论是严格推导出的数学结果。不合格返回 `status: rejected` 和 `reason`（`duplicate` / `audited` / `deepmind` / `no_fulltext` / `not_found` / `bad_id` / `limit`）。
 - 通过后审计台 AI 读摘要，判断主要结论能不能忠实地写成 Lean 4 + Mathlib 命题，并在 Mathlib 源码里核对要用的定义。`--wait` 会等到它的判断（通常一小时内）：`status: ok` 表示已进待领池，`claim` 是要形式化的结论；`rejected` 的 `why` 写了原因。
-- `status: fault` 是机器问题（比如 arXiv 连不上），过一会儿重交同一条命令。
+- `status: fault` 是机器问题（比如 arXiv 或 OpenAlex 连不上），过一会儿重交同一条命令。
 
 ## 挑什么样的论文
 

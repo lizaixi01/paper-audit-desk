@@ -13,9 +13,11 @@ export const str = (v: unknown): string => (v == null ? '' : String(v))
 export const term = (v: unknown): string =>
   str(v).trim().toLowerCase().replace(/^@/, '')
 
-/** 论文编号可直接从 arXiv 的摘要或 PDF 地址粘贴，版本号不参与匹配。 */
+/** 论文编号可直接从 arXiv 的摘要或 PDF 地址粘贴，版本号不参与匹配。DOI（10.xxxx/… 或 doi.org 链接）换成 doi:<小写 DOI>。 */
 export function paperQuery(input: string) {
   const value = term(input)
+  const doi = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/\S+)$/.exec(value)
+  if (doi) return 'doi:' + doi[1].replace(/[.,;]+$/, '')
   const match = /^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/)?(\d{4}\.\d{4,5}|[a-z.-]+\/\d{7})(?:v\d+)?(?:\.pdf)?\/?(?:[?#].*)?$/.exec(value)
   // 和 ci.norm_id 一样，去掉旧编号里的子类（math.NT/0207208 → math/0207208）。
   return match?.[1].replace(/^([a-z-]+)\.[a-z]{2}\//, '$1/') ?? value

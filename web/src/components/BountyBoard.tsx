@@ -10,7 +10,7 @@ import Pagination from './Pagination'
 import Skeleton from './Skeleton'
 import { fmtInt, term } from '../lib/format'
 import { bountyEntries, type BountyEntry } from '../lib/bounty'
-import { arxivUrl } from '../lib/site'
+import { paperUrl } from '../lib/site'
 import type { Claim, Direction, Task } from '../lib/types'
 
 const PAGE_SIZE = 50
@@ -153,7 +153,7 @@ function BountyLedgerRow({
       className={className}
       id={entry.id}
       title={entry.title}
-      titleHref={arxivUrl(entry.id)}
+      titleHref={paperUrl(entry.id)}
       cites={entry.citations}
       tail={
         <>

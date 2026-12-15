@@ -483,6 +483,18 @@ class Overview(unittest.TestCase):
                 f = lean_desk.findings(dict(claims={k: claims[k] for k in order}), [])
             self.assertEqual([(x['ref'], x['sev']) for x in f], [('a', '实质性')])
 
+    def test_findings_carry_model_note_for_physics_papers(self):
+        """物理/工程论文进展示厅时带上 Lean 不核对的建模假设（AUDIT_STANDARD 第 1 节），前端据此标「物理模型未核」。"""
+        claims = {'a': dict(id='a', paper='doi:10.5277/oa160312', user='u', status='refuted', severity='实质性', label='A',
+                            result=dict(issue=1), checked=dict(at='2026-01-01T00:00:00Z')),
+                  'b': dict(id='b', paper='2501.00001', user='u', status='refuted', severity='实质性', label='B',
+                            result=dict(issue=2), checked=dict(at='2026-01-02T00:00:00Z'))}
+        fields = {'doi:10.5277/oa160312': dict(doi='10.5277/oa160312', pdf='https://x/a.pdf', model='几何光学近似')}
+        with mock.patch.object(ci, 'lean_confirmed', return_value=True), mock.patch.object(ci, 'paper_fields', return_value=fields):
+            f = {x['paper']: x for x in lean_desk.findings(dict(claims=claims), [])}
+        self.assertEqual((f['doi:10.5277/oa160312']['model'], f['doi:10.5277/oa160312']['doi']), ('几何光学近似', '10.5277/oa160312'))
+        self.assertNotIn('model', f['2501.00001'])
+
     def test_pending_substantive_keeps_paper_out_of_misprint_section(self):
         """同一篇还有等关卡的实质性问题：首页「复核中」里已经列了，问题页不能再算「只有笔误」（否则两处不一致）。"""
         claims = {

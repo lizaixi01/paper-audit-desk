@@ -46,7 +46,7 @@ export default function PaperDeck({ tasks, available, claims, directions }: Prop
           <span>{paper.year}</span>
         </div>
         <h3><PaperLink id={paper.id} title={paper.title} marker /></h3>
-        <div className="deck-id">arXiv {paper.id}</div>
+        <div className="deck-id">{paper.id.startsWith('doi:') ? 'DOI ' + paper.id.slice(4) : 'arXiv ' + paper.id}</div>
       </article>
     )
   }
