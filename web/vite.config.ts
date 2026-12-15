@@ -77,12 +77,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    // 报告和 KaTeX 让入口包保持小，页面按路由懒加载
+    // 首屏要的 JS 合成一个文件（国内每个请求都要等 GitHub 好几秒，文件越多越容易碰上最慢的那个）；
+    // 报告的 Markdown 渲染只在打开论文抽屉时才下（PaperDrawer 动态 import）。
     rollupOptions: {
       output: {
         manualChunks(id: string) {
-          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime'
-          if (id.includes('node_modules/katex')) return 'katex'
           if (id.includes('node_modules/marked') || id.includes('node_modules/dompurify')) return 'markdown'
           return undefined
         },

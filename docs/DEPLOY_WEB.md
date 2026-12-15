@@ -156,7 +156,9 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 - 一组（一次 `useData`）里非 late 的数据都是内嵌的、且 `data-at` 在 10 分钟内，这一组就不再下载；否则整组照常联网，免得一组里新旧混用算数字。代价：这 10 分钟里重进页面、点重试不向服务器核对，数据最多旧 10 分钟加 GitHub Pages 的发布延迟（原来每次都核对）。
 - 用过的内嵌数据也存进本机（回访秒开），存下的时间记成它的 `data-at`，断网提示不会说成更新。
 
-代价：带数据的页面 HTML 压缩后 300–400KB（主要是 `tasks.json`），首页约 35KB。原来这些数据在各页之间靠浏览器 HTTP 缓存共用，现在每次整页打开都随 HTML 再下一遍；gh-pages 每次数据变化也多提交几份带数据的 HTML。
+- `tasks.json` 内嵌的是瘦身版：去掉首屏用不上的 `why`、`lean_ready`（`inline_data.py` 的 `PARTIAL`，标在 `$partial` 里）。瘦身版不存进本机；论文抽屉要 `why` 时单独取完整的 `tasks.json`。页面以后要用这些字段，要一起改 `PARTIAL`。
+
+代价：带数据的页面 HTML 压缩后 140–230KB，首页约 33KB。原来这些数据在各页之间靠浏览器 HTTP 缓存共用，现在每次整页打开都随 HTML 再下一遍；gh-pages 每次数据变化也多提交几份带数据的 HTML。
 
 ## Service Worker（回访秒开网页本身）
 
@@ -176,3 +178,8 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 **急刹车**：service worker 出问题（页面打不开、卡在旧版）时，把 `web/sw.json` 的 `enabled` 改成 `false` 发版。发布的 `sw.js` 换成 `web/scripts/sw-off.js`：访客下次打开时清掉本站缓存、注销 service worker 并刷新一次页面（只在真清掉了缓存时刷新，不会来回刷）；网页也不再注册。修好后改回 `true` 再发版。
 
 本地验证过：装好后整个浏览器断网，论文页、贡献榜照常打开（冒烟 `service worker` 套件）；发新版后第一次打开仍是旧版、第二次是新版；急刹车发版后打开一次即注销并清空缓存。
+
+## 首屏 JS/CSS 只有两个文件
+
+国内访问 GitHub Pages，每个请求都要先等 1–5 秒，而且时快时慢；页面要等所有 JS 到齐才能显示，文件越多越容易碰上一个特别慢的。所以 `web/vite.config.ts` 不再把 React、KaTeX 拆成单独的块，首屏只有 `index-*.js` 和 `index-*.css`。报告的 Markdown 渲染（marked + DOMPurify）在打开论文抽屉时才下载。
+

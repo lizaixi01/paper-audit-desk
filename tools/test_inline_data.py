@@ -45,6 +45,13 @@ class InlineDataTest(unittest.TestCase):
             got = (site / 'index.html').read_text(encoding='utf-8')
             self.assertIn('{"overview":{"a":1}}', got)   # findings.json 不存在：不写，不报错
 
+    def test_tasks_are_slimmed_and_marked_partial(self):
+        with tempfile.TemporaryDirectory() as d:
+            data = Path(d)
+            (data / 'tasks.json').write_text(json.dumps([{'id': 'a', 'title': 't', 'why': 'long', 'lean_ready': {'x': 1}}]), encoding='utf-8')
+            got = json.loads(inline_data.payload(['tasks', 'overview'], data, {}))
+            self.assertEqual(got, {'$partial': ['tasks'], 'tasks': [{'id': 'a', 'title': 't'}]})
+
     def test_failures_never_block_the_sync(self):
         self.assertEqual(inline_data.inject('<p>没有 body</p>', '{}', '2026-12-15T00:00:00Z'), '<p>没有 body</p>')
         with tempfile.TemporaryDirectory() as d:

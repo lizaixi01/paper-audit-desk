@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 ROUTE_DATA = ROOT / 'web' / 'route-data.json'
 SEO = ROOT / 'web' / 'seo-routes.json'
 REFRESH = timedelta(minutes=30)
+# 内嵌时去掉的、首屏用不上的大字段（tasks.json 的 why 和 lean_ready 占它四成）。前端拿到的是瘦身版，
+# 标在 $partial 里：不存进本机，用到时（论文抽屉里的 why）单独取完整的。改页面用到这些字段时要一起改这里。
+PARTIAL = {'tasks': ('why', 'lean_ready')}
 BLOCK = re.compile(r'\n?<script type="application/json" id="desk-data"[^>]*>.*?</script>', re.S)
 
 
@@ -43,8 +46,14 @@ def payload(names: list[str], data: Path, cache: dict) -> str:
             else:
                 f = data / (name + '.json')
                 cache[name] = json.loads(f.read_text(encoding='utf-8')) if f.exists() else None
-        if cache[name] is not None:
-            out[name] = cache[name]
+        value = cache[name]
+        if value is None:
+            continue
+        drop = PARTIAL.get(name)
+        if drop and isinstance(value, list):
+            value = [{k: v for k, v in item.items() if k not in drop} if isinstance(item, dict) else item for item in value]
+            out.setdefault('$partial', []).append(name)
+        out[name] = value
     return _dump(out)
 
 

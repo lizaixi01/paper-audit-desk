@@ -2864,6 +2864,27 @@ async function suiteInline() {
       const bar = await evaluate("(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : '' })()");
       check('只靠页面内嵌的数据（/data/ 全部屏蔽）：' + name + ' 完整显示、不报加载失败', !/加载失败|网络没连上/.test(bar), bar);
     }
+    // 内嵌的 tasks 是瘦身版（去掉 why）：联网后打开旧档案报告抽屉，why 要单独取回来显示，报告照常渲染。
+    await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
+    // 挑一篇有 why（不含公式）、在旧档案里（只有它们能打开抽屉）、有报告、还没人写成 Lean 的论文；
+    // 从数据推。2026-12 的数据里这样的论文一篇都没有，退回 expected.archivePaper 只查报告。
+    const leanPapers = new Set(Object.values(JSON.parse(readFileSync(join(ROOT, 'data', 'lean.json'), 'utf8')).forms || {}).map(f => f.paper));
+    const okWhy = t => typeof t?.why === 'string' && t.why.trim().length >= 20 && !t.why.includes('$');
+    const tasksAll = JSON.parse(readFileSync(join(ROOT, 'data', 'tasks.json'), 'utf8'));
+    const archive = new Set(JSON.parse(readFileSync(join(ROOT, 'data', 'papers.json'), 'utf8')).map(x => x.id));
+    const pick = tasksAll.find(t => okWhy(t) && archive.has(t.id) && !String(t.id).includes('/') && !leanPapers.has(t.id) && existsSync(join(ROOT, 'reports', t.id + '.md')));
+    const ap = pick ? pick.id : expected.archivePaper;
+    const why = pick ? pick.why.replace(/\s+/g, ' ').trim().slice(0, 20) : '';
+    await goUrl('about:blank');
+    await goPath('results?paper=' + ap, readyDeep(ap), '内嵌数据下打开旧档案论文');
+    await evaluate(CLICK_ARCHIVE_REPORT);
+    const drawer = await waitFor('瘦身版 tasks 下的报告抽屉', async () => {
+      const st = await evaluate(DRAWER_STATE);
+      return st.open && st.reportLen > 0 && (!why || st.text.includes(why)) ? st : null;
+    }, NAV_TIMEOUT);
+    check('内嵌的瘦身版 tasks：抽屉里 why ' + (why ? '单独取回并显示' : '（这篇没有可比的 why，只查报告）') + '，报告（按需加载的 Markdown）照常渲染',
+      drawer.reportLen > 0 && (!why || drawer.text.includes(why)), { why, reportLen: drawer.reportLen });
+    await evaluate(CLOSE_DRAWER);
   } finally {
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
     for (const [f, html] of Object.entries(backup)) writeFileSync(join(DIST_DIR, f), html);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cachedData, inlineAt, loadData, readInline, takeFreshInline } from '../src/lib/data'
+import { cachedData, inlineAt, inlinePartial, loadData, readInline, takeFreshInline } from '../src/lib/data'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -28,5 +28,15 @@ describe('readInline', () => {
     readInline(el({ leaderboard: [] }), now + 15 * 60_000)
     expect(cachedData('leaderboard')).toEqual([])
     expect(takeFreshInline('leaderboard', now + 15 * 60_000)).toBe(false)   // 10 分钟以上：先用，但仍要向服务器核对
+  })
+})
+
+describe('partial inline data', () => {
+  it('shows a slimmed copy but never counts it as complete', () => {
+    const at = '2026-12-15T12:00:00Z'
+    readInline({ textContent: JSON.stringify({ $partial: ['tasks'], tasks: [{ id: 'a', title: 't' }] }), dataset: { at } }, Date.parse(at))
+    expect(cachedData('tasks')).toEqual([{ id: 'a', title: 't' }])
+    expect(inlinePartial('tasks')).toBe(true)
+    expect(cachedData('$partial' as never)).toBeUndefined()
   })
 })
