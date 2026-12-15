@@ -508603,7 +508603,7 @@
     }
    },
    "frozen_at": "2026-12-14T03:38:28Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -508615,10 +508615,39 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "equiv_rescued": "2026-12-15T15:42:42Z"
+   "equiv_rescued": "2026-12-15T15:42:42Z",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The appendix’s Lemma ‘spread_common_losses’ falsely claims \\(S_{\\ell_1}(m)\\le\\sqrt{5m}\\) for all \\(m\\ge1\\): at \\(m=3\\), the formalisation proves \\(\\operatorname{spread}(\\mathrm{absLoss},3)\\ge4>\\sqrt{15}\\). This is a small-case failure of an auxiliary spread estimate, not evidence that the intended asymptotic bound is wrong. The main theorem (Theorem 3.3) assumes an arbitrary concave spread bound as a hypothesis, and its absolute- and squared-loss corollaries can be established independently by the sequence lower bounds formalised here, so the main contributions survive.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "m = 3\nT=0: A=[], B=[], l1(A,B)=0 < 3 : True\nT=1: A=[0], B=['1'], l1(A,B)=1 < 3 : True\nT=2: A=[0, 1], B=['1', '1'], l1(A,B)=1 < 3 : True\nT=3: A=[0, 1, 2], B=['1', '1', '1'], l1(A,B)=2 < 3 : True\nEvery T<4 fails, so S_l1(3) >= 4\nPrinted bound squared: (sqrt(5m))^2 = 5m = 15\n15 < 4^2 = 16, so sqrt(5m) = sqrt(15) < 4 (sqrt approx 3.872983)\nIf S_l1(m) <= sqrt(5m) held, the integer S_l1(m) would be <= 3,\ncontradicting S_l1(3) >= 4.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Paper definition (Lemma 3.1 / spread definition):\n# S_l(m) = min { T : for all strictly increasing integer A of length T\n#                and all non-increasing real B of length T, l(A,B) >= m }\n# l1(A,B) = sum_i |a_i - b_i|\n# Printed claim: S_{l1}(m) <= sqrt(5*m)\n\ndef abs_loss(A, B):\n    return sum(abs(Fraction(a) - b) for a, b in zip(A, B))\n\ndef is_strictly_increasing_int(A):\n    return all(A[i] < A[j] for i in range(len(A)) for j in range(len(A)) if i < j)\n\ndef is_nonincreasing(B):\n    return all(B[j] <= B[i] for i in range(len(B)) for j in range(len(B)) if i <= j)\n\nm = 3\n\n# Counterexample instances for every T < 4, from the Lean refutation:\n# A_i = i, B_i = 1 for all i (constant, hence non-increasing).\n# For each T < 4 we exhibit A,B with l1(A,B) < m, so no such T can be the\n# minimum in the spread definition; therefore S_{l1}(3) >= 4.\nprint(f\"m = {m}\")\nall_counterexamples = True\nfor T in range(4):\n    A = list(range(T))\n    B = [Fraction(1) for _ in range(T)]\n    assert is_strictly_increasing_int(A)\n    assert is_nonincreasing(B)\n    loss = abs_loss(A, B)\n    print(f\"T={T}: A={A}, B={[str(b) for b in B]}, l1(A,B)={loss} < {m} : {loss < m}\")\n    all_counterexamples = all_counterexamples and (loss < m)\n\nspread_at_least = 4  # since T=0,1,2,3 all fail\nrhs_squared = 5 * m  # 15\nprint(f\"Every T<4 fails, so S_l1({m}) >= {spread_at_least}\")\nprint(f\"Printed bound squared: (sqrt(5m))^2 = 5m = {rhs_squared}\")\nprint(f\"{rhs_squared} < {spread_at_least}^2 = {spread_at_least**2}, \"\n      f\"so sqrt(5m) = sqrt({rhs_squared}) < {spread_at_least} (sqrt approx {math.sqrt(rhs_squared):.6f})\")\nprint(\"If S_l1(m) <= sqrt(5m) held, the integer S_l1(m) would be <= 3,\")\nprint(\"contradicting S_l1(3) >= 4.\")\nif all_counterexamples and rhs_squared < spread_at_least**2:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T17:03:49Z",
+    "passed": true,
+    "publish_at": "2026-12-15T17:03:49Z"
+   }
   },
   "A3492.claim_6": {
    "id": "A3492.claim_6",
@@ -595816,7 +595845,7 @@
     }
    },
    "frozen_at": "2026-12-14T09:48:23Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -595828,10 +595857,39 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "equiv_rescued": "2026-12-15T15:47:02Z"
+   "equiv_rescued": "2026-12-15T15:47:02Z",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The page 7 assertion that arbitrary square matrices give simultaneously diagonalizable Kronecker sums is false: the formalisation uses a nonzero nilpotent Jordan block, which cannot be diagonalised. Adding the hypothesis that both matrices are diagonalisable repairs the statement, as the paper's Kronecker-product proof requires. This side assertion does not affect Theorem 3.1, whose signed-graph adjacency matrices are real symmetric and therefore diagonalisable, so the main NEPS spectral results and contributions survive unchanged.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "A =\n  [0, 1]\n  [0, 0]\nB =\n  [0]\nM1 = kronecker(A, I_1) =\n  [0, 1]\n  [0, 0]\nM2 = kronecker(I_2, B) =\n  [0, 0]\n  [0, 0]\nM1^2 =\n  [0, 0]\n  [0, 0]\nM1 is nonzero, M1^2 = 0, and M2 = 0.\nAny conjugate diagonal D of M1 would satisfy D^2 = 0, hence D = 0,\nforcing M1 = 0, contradicting M1[0][1] = 1.\nSo the claimed simultaneous diagonalisation does not exist here.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\ndef mat(rows):\n    return [[Fraction(x) for x in row] for row in rows]\n\ndef zeros(n):\n    return [[Fraction(0)] * n for _ in range(n)]\n\ndef identity(n):\n    return [[Fraction(1) if i == j else Fraction(0) for j in range(n)]\n            for i in range(n)]\n\ndef mul(A, B):\n    n, k, m = len(A), len(B), len(B[0])\n    C = zeros(n)\n    for i in range(n):\n        for j in range(m):\n            s = Fraction(0)\n            for t in range(k):\n                s += A[i][t] * B[t][j]\n            C[i][j] = s\n    return C\n\ndef kron(A, B):\n    rows = []\n    for row in A:\n        for brow in B:\n            rows.append([a * b for a in row for b in brow])\n    return rows\n\ndef show(name, M):\n    print(name)\n    for row in M:\n        print(\"  [\" + \", \".join(str(x) for x in row) + \"]\")\n\n# Counterexample from the formalisation refutation:\n# V = Fin 2, E = Fin 1, A = rdJ, B = 0.\nA = mat([[0, 1],\n         [0, 0]])\nB = mat([[0]])\nI_V = identity(2)\nI_E = identity(1)\n\nM1 = kron(A, I_E)   # A (x) I_n in the paper's notation\nM2 = kron(I_V, B)   # I_m (x) B, here the zero matrix\n\nshow(\"A =\", A)\nshow(\"B =\", B)\nshow(\"M1 = kronecker(A, I_1) =\", M1)\nshow(\"M2 = kronecker(I_2, B) =\", M2)\n\nM1_sq = mul(M1, M1)\nshow(\"M1^2 =\", M1_sq)\n\n# Exact checks used in the proof that M1 is not diagonalisable at all.\nassert M1 != zeros(2), \"M1 must be nonzero\"\nassert M1[0][1] == 1\nassert M1_sq == zeros(2), \"M1 must satisfy M1^2 = 0\"\nassert M2 == zeros(2)\n\n# Proof checked by the premises above:\n# Suppose invertible U, W satisfied U*M1*W = D = diagonal(z).\n# Then D^2 = U*M1*W*U*M1*W = U*M1^2*W = 0, using W*U = 1.\n# A diagonal matrix with D^2 = 0 has every diagonal entry 0, so D = 0.\n# Hence M1 = W*D*U = 0, contradicting M1[0][1] = 1.\n# Thus no single pair (U, W) can diagonalise M1, and a fortiori\n# no pair simultaneously diagonalises M1 and M2.\nprint(\"M1 is nonzero, M1^2 = 0, and M2 = 0.\")\nprint(\"Any conjugate diagonal D of M1 would satisfy D^2 = 0, hence D = 0,\")\nprint(\"forcing M1 = 0, contradicting M1[0][1] = 1.\")\nprint(\"So the claimed simultaneous diagonalisation does not exist here.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节 Lemma 1 后的论述，在 A=[[0,1],[0,0]]、B=[0] 时，A⊗I_1 应可与 I_2⊗B 被同一对可逆矩阵对角化，实际 A⊗I_1≠0 且 (A⊗I_1)^2=0。",
+    "at": "2026-12-15T17:03:49Z",
+    "passed": true,
+    "publish_at": "2026-12-15T17:03:49Z"
+   }
   },
   "A3636.claim_51": {
    "id": "A3636.claim_51",
@@ -780805,13 +780863,55 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redone": "2026-12-15T15:19:45Z",
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "实质性",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "Corollary 2.6’s symmetry failure is an indexing slip: complementation gives N(k,b,F_q^*)=N(q-1-k,-b,F_q^*), and scaling handles nonzero -b, but this does not match the formalised q-2 indexing. However, Theorem 1.1 itself fails within its stated scope: for q=9, p=3, |D|=q-2, k=1 and b=0, its general bound gives at most 2/3 while |N(1,0,D)-binom(7,1)/9|=56/9. Moreover, the improved estimate depends on Lemma 4.4’s false log-concavity/unimodality assertion for the subsampled binomial sequence, so the main theorem and a proof dependency are affected.",
+      "provider": "step",
+      "model": "step-5"
+     },
+     {
+      "severity": "轻微",
+      "reason": "Corollary 2.7's asserted symmetry for N(k,b,F_q^*) with 1<=k<=q-1 is false as printed: the complement pairing is k <-> q-1-k including k=0, and e.g. for q=5,b=0, N(1,0,F_5^*)=0 but N(4,0,F_5^*)=1, despite the proof invoking sum_{F_q^*}a=0. This is a side corollary: Theorem 1.1 is proved in Section 4 from Theorems 1.2/1.3 and Lemmas 4.1-4.4, not from Corollary 2.7, whose later uses in Corollary 2.8 and Corollary 5.2 only need interior k. Including 0 (and q>2) repairs the symmetry without affecting Theorem 1.1.",
+      "provider": "free",
+      "model": "meta/muse-ember-1.1:free"
+     },
+     {
+      "severity": "实质性",
+      "reason": "Reviewer B is right that Corollary 2.7 itself is a side result whose symmetry is repaired by including k=0 (complementation via sum_{F_q^*}a=0 pairs k with q-1-k), and Theorem 1.1 is proved independently in Section 4. However, checking Reviewer A's central claim against the paper confirms it: by the paper's own Theorem 1.3 formula, for q=9, p=3, D=F_9\\{0,1} (n=q-2), k=1, b=0 one gets N(1,0,D)=0, so the deviation is 7/9, exceeding Theorem 1.1's bound (q-p)/q*C(1,0)*C(q/p-1,0)=6/9 (A's 56/9 figure is a slip, but the failure is real and Lean-verified at theoremScopeS). Indeed the failure holds for the infinite family q=p^m (odd p, m>=2), k=1, n=q-2, b=0, since the deviation (q-2)/q always exceeds (q-p)/q; the cause is that Lemma 4.3/(4.5) bounds only qS-R in one direction while the theorem ne",
+      "provider": "peer",
+      "model": "glm-5.4",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_5 = ZMod 5, D = F_5^* = [1, 2, 3, 4], b = 0\nN(1,0,F_5^*) = 0  subsets summing to 0 mod 5: []\nN(2,0,F_5^*) = 2  subsets summing to 0 mod 5: [(1, 4), (2, 3)]\nN(3,0,F_5^*) = 0  subsets summing to 0 mod 5: []\nN(4,0,F_5^*) = 1  subsets summing to 0 mod 5: [(1, 2, 3, 4)]\nSymmetry at i=0, n=3: a_0 = N(1,0,F_5^*) = 0 must equal a_3 = N(4,0,F_5^*) = 1\nLeft side = 0, right side = 1, equal: False\nThe required equality fails: the unique 4-element subset [(1, 2, 3, 4)] of F_5^* sums to 10 = 0 mod 5, so N(4,0,F_5^*)=1, whereas no 1-element subset of F_5^* sums to 0 mod 5, so N(1,0,F_5^*)=0.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check the symmetry claim for N(k,b,F_q^*) on the instance\nF = ZMod 5, b = 0, used in the Lean refutation of claim_98.\n\nPaper definitions:\n  N(k,b,D) = #{k-element subsets of D whose elements sum to b}\n  F_5^* = {1,2,3,4} with addition modulo 5.\n  The sequence considered in Corollary 2.6 is\n  N(1,b,F_q^*), ..., N(q-1,b,F_q^*), i.e. for q=5: k=1,2,3,4.\n  In the formalised symmetry test this is indexed by i=k-1=0,1,2,3,\n  with length parameter n = q-2 = 3, requiring a_i = a_{n-i}.\n  For i=0 this requires N(1,0,F_5^*) = N(4,0,F_5^*).\nAll computations are exact integer enumerations.\n\"\"\"\nfrom itertools import combinations\nfrom fractions import Fraction  # exact arithmetic available; counts are integers\n\ndef N(k, b, D, mod):\n    \"\"\"Number of k-subsets of D summing to b modulo mod.\"\"\"\n    count = 0\n    subsets = []\n    for s in combinations(D, k):\n        if sum(s) % mod == b:\n            count += 1\n            subsets.append(s)\n    return count, subsets\n\ndef main():\n    q = 5\n    mod = 5\n    b = 0\n    D_star = [x for x in range(q) if x % mod != 0]  # F_5^* = {1,2,3,4}\n\n    values = {}\n    details = {}\n    for k in range(1, q):  # k = 1,2,3,4\n        c, subs = N(k, b, D_star, mod)\n        values[k] = c\n        details[k] = subs\n\n    print(f\"Field: F_{q} = ZMod {q}, D = F_{q}^* = {D_star}, b = {b}\")\n    for k in range(1, q):\n        print(f\"N({k},{b},F_{q}^*) = {values[k]}  subsets summing to {b} mod {q}: {details[k]}\")\n\n    # Symmetry test at i=0 in the indexed sequence a_i = N(i+1,b,F_q^*),\n    # n = q-2 = 3: requires a_0 = a_3, i.e. N(1,b,F_q^*) = N(4,b,F_q^*).\n    n = q - 2\n    i = 0\n    left = values[i + 1]          # N(1,0,F_5^*)\n    right = values[n - i + 1]     # N(4,0,F_5^*)\n    print(f\"Symmetry at i={i}, n={n}: a_{i} = N({i+1},{b},F_5^*) = {left} must equal \"\n          f\"a_{n-i} = N({n-i+1},{b},F_5^*) = {right}\")\n    print(f\"Left side = {left}, right side = {right}, equal: {left == right}\")\n    print(\"The required equality fails: the unique 4-element subset \"\n          f\"{details[4]} of F_5^* sums to {sum(details[4][0])} = 0 mod 5, so N(4,0,F_5^*)=1, \"\n          \"whereas no 1-element subset of F_5^* sums to 0 mod 5, so N(1,0,F_5^*)=0.\")\n\n    if left != right:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nmain()"
+    },
+    "fact": "",
+    "at": "2026-12-15T17:03:49Z",
+    "passed": true,
+    "publish_at": "2026-12-15T17:03:49Z"
    }
   },
   "A3922.claim_99": {
