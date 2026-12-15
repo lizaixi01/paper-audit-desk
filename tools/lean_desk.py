@@ -159,6 +159,12 @@ def lean_text(body, user, fetch=None):
     raise ValueError('提交里没有 ```lean 代码块，也没有 .lean.txt / .lean.json 附件或 Gist')
 
 
+def model_note(s, pid):
+    """物理/工程论文说到「Lean 确认」时跟在后面的话（AUDIT_STANDARD 第 1 节）；其余论文是空串。"""
+    m = (s.get('models') or {}).get(pid)
+    return f'（这篇建立在物理模型上：数学推导已确认，物理模型未核。Lean 不核对的建模假设：{m}）' if m else ''
+
+
 def form_meta(body, user, pid=None):
     """提交的 meta.json。给了 pid 就由论文池定版本（ci.paper_version：领取时记下的 arXiv 最新版），参与者不用填。"""
     d = json.loads(ci.submission_text(body, user))
@@ -178,7 +184,9 @@ def form_meta(body, user, pid=None):
             raise ValueError(f'{c.get("name")} 缺少 label（论文里的编号）或 original（原文）')
     if pid:
         d['version'] = ci.paper_version(pid, user, d.get('version'))
-        if not re.fullmatch(r'v\d+', str(d.get('version') or '')):
+        if ci.is_doi(pid):
+            d['version'] = ci.PUBLISHED   # DOI 论文以出版版为准（docs/DOI_PAPERS.md），不收参与者写的 vN
+        elif not re.fullmatch(r'v\d+', str(d.get('version') or '')):
             raise ValueError('查不到这篇论文在 arXiv 上的版本（网络问题）。过一会儿重交，或在 JSON 里写 "version": "vN"（arXiv 最新版）')
     d['claims'], d['skipped'] = claims, skipped
     return d
@@ -430,7 +438,7 @@ def record(out):
             if kind == 'refute':
                 c['severity'] = '实质性'
                 reply(f'Lean 证伪通过：`{ids[0]}`（{c["label"]}）不成立，内核核对了 `solution : {goal}`，只用标准公理。\n\n'
-                       + ('这条已经有独立的第二版并证明等价，是 **Lean 确认**。接着自动定性、核对版本、重算反例，通过后公示（进问题页）。'
+                       + (f'这条已经有独立的第二版并证明等价，是 **Lean 确认**{model_note(s, c["paper"])}。接着自动定性、核对版本、重算反例，通过后公示（进问题页）。'
                           if confirmed(c, s) else
                           '要记为 **Lean 确认**，还要一份独立的第二版并证明两版等价：会派给另一位参与者，不看这份 Lean、只按原文盲写第二版，'
                           '再证明等价，结果回复在这里。之后自动定性、核对版本、重算反例，通过后公示（进问题页）。')
@@ -751,7 +759,8 @@ def duty_text(s, got):
     for c in got:
         v = (s['forms'].get(c['form']) or {}).get('version') or ''
         quote = str(c.get('original') or '').strip().replace('\n', ' ')
-        lines.append(f'- `{c["id"]}`：{ci.paper_url(c["paper"], v)} 的 {c["label"]}'
+        pdf = f'（没有 arXiv 版本，原文 PDF：{ci.pdf_of(c["paper"])}）' if ci.is_doi(c['paper']) else ''
+        lines.append(f'- `{c["id"]}`：{ci.paper_url(c["paper"], v)}{pdf} 的 {c["label"]}'
                      + (f'（原作者摘的原文，只作定位，以论文为准：{quote[:300]}）' if quote else ''))
     cmd = f'python3 desk.py second {got[0]["id"]} second.lean --wait --json'
     return ('顺手复核一份（交一份审一份）：不看别人的 Lean，只照论文原文把下面的结论各写成一个 `def claim_1 : Prop`（不用证明），'
@@ -927,7 +936,7 @@ def add_ai_equiv(s, c, sid, e, write, last):
                               f'{who}没看 `{c["id"]}` 的 Lean，按原文盲写了第二版 `{b}`；两版等价已证明（不调模型的自动证明，内核核对）。'
                               + (f'这条现在冻结（{c["status"]}）。' if froze else
                                  '这条的证明现在生效（算进「审完一篇」，是主定理的另加分）。' if c['status'] == 'proved'
-                                 else '这条现在是 Lean 确认，接着自动定性、核对版本、重算反例。')))
+                                 else f'这条现在是 Lean 确认{model_note(s, c["paper"])}，接着自动定性、核对版本、重算反例。')))
     elif last and PEER_SECOND and not legacy(s, c) and (s['forms'].get(sid) or {}).get('user', '').lower() != AI_USER:
         notes.append(progress((c.get('result') or {}).get('issue') or f['issue'], c['id'], f'不调模型的自动等价没证出 `{c["id"]}` 和第二版 `{b}` 等价。'
                               f'等第二版的作者或其他人交 `equiv {c["id"]} {b}`；{PEER_GRACE_HOURS} 小时内没人证出，'
@@ -1151,7 +1160,7 @@ TRANSIENT = re.compile(r'HTTP (402|408|429|5\d\d)|HTTP Error (402|408|429|5\d\d)
                        r'urlopen error|timed out|[Tt]imeout|Remote end closed|'
                        r'Connection (reset|refused|aborted)|IncompleteRead|空回复|'
                        r'已到本轮时长上限|下轮再证等价|'
-                       r'缺少第二家独立模型渠道|没有可用的模型渠道')
+                       r'缺少第二家独立模型渠道|没有可用的模型渠道|没装 pdftotext')
 
 
 def transient(err):
@@ -1172,6 +1181,10 @@ def apply_ai(s, v, write=False):
     kind, notes = v.get('kind'), []
     n = 0 if transient(v.get('error')) else 1   # 这次算不算一次重试
     if kind == 'screen':
+        if write and v.get('ok') and v.get('model'):
+            # 物理/工程论文：Lean 不核对的建模假设记在 lean.json 的 models 里，命题、论文页的「确认」旁边都要标出来
+            # （AUDIT_STANDARD 第 1 节）。论文移出待领池后也还在。
+            s.setdefault('models', {})[v['paper']] = str(v['model'])[:300]
         return apply_screen(v, n) if write else notes
     if kind == 'equiv_audit':
         return apply_equiv_audit(s, v)
@@ -1556,7 +1569,7 @@ def apply_screen(v, n=1):
                 f'要用到的 Mathlib：{"、".join(p["mathlib"])}'
                 + (f'\n\n这篇的结论建立在物理模型上，Lean 只核对数学推导，不核对建模假设：{p["model"]}' if p.get('model') else ''))
         tag = result_tag('ai-add', 'ok', paper=p['id'], claim=p['claim'], why=p['why'],
-                         next=f'python3 desk.py claim {p["id"]} --wait --json')
+                         next=f'python3 desk.py claim {ci.sh(p["id"])} --wait --json')
     else:
         text = f'暂时不收进待领池：{p["why"] or "判断为写不出忠实的 Lean 命题"}。觉得判错了，可以补充说明后重新推荐。'
         tag = result_tag('ai-add', 'rejected', paper=p['id'], why=p['why'], next='')
@@ -2022,7 +2035,7 @@ def maintain():
         msg = f'维护者核对了原文，`{cid}` 的写法没问题。接着走自动关卡（定性、核对版本、重算），通过后公示。'
     elif cmd == '/checked' and c['status'] == 'refuted' and confirmed(c, s):
         c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now(), version='manual')
-        msg = (f'维护者核对了 arXiv 最新版（和已发表版本的勘误），这条没有改正。`{cid}` 记为 **Lean 确认**，进入展示厅。'
+        msg = (f'维护者核对了最新版（和已发表版本的勘误），这条没有改正。`{cid}` 记为 **Lean 确认**{model_note(s, c["paper"])}，进入展示厅。'
                f'仍需人工核实（L3）和联系作者（L4）。')
     elif cmd in ('/misprint', '/minor', '/substantive') and c['status'] == 'refuted':
         c['severity'] = {'/misprint': '笔误', '/minor': '轻微', '/substantive': '实质性'}[cmd]
@@ -2036,7 +2049,9 @@ def maintain():
                 latest, msg = None, msg + f'\n\n查 arXiv 最新版没成功（{str(e)[:200]}），核对后请评论 /checked。'
             if latest == have:
                 c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now(), version=latest)
-                msg += (f'\n\n机器人核对了 arXiv：最新版就是形式化依据的 {have}。记为 **Lean 确认**，进入展示厅。'
+                msg += ((f'\n\n这篇没有 arXiv 版本，以出版版为准（勘误由人工查）。' if have == ci.PUBLISHED else
+                         f'\n\n机器人核对了 arXiv：最新版就是形式化依据的 {have}。')
+                        + f'记为 **Lean 确认**{model_note(s, c["paper"])}，进入展示厅。'
                         f'仍需人工核实（L3）和联系作者（L4）。')
             elif latest:
                 msg += (f'\n\narXiv 已有新版本 {latest}（形式化依据的是 {have}）。请维护者看新版是否改了这条：'
@@ -2105,7 +2120,8 @@ def findings(s, old):
                                 checks=dict(lean=True, python=bool((j.get('recompute') or {}).get('ok')), version=True,
                                             human=False, author=False),
                                 source='desk', ref=c['id'], issue=c['result']['issue'], at=at,
-                                **{k: extra[c['paper']][k] for k in ('model', 'doi') if extra.get(c['paper'], {}).get(k)})
+                                **{k: v for k, v in dict(extra.get(c['paper'], {}), **({'model': s['models'][c['paper']]} if c['paper'] in s.get('models', {}) else {})).items()
+                                   if k in ('model', 'doi') and v})
     stage = stages(s)
     new = [f for f in sorted(best.values(), key=lambda f: f['at'], reverse=True)
            if not (f['sev'] != '实质性' and f['paper'] in stage)]   # 还有实质性问题在等关卡：在「复核中」，不算只有笔误或轻微问题
@@ -2528,6 +2544,8 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
             p['done'] = len(tones) - p['todo'] - p['wait']
             p['rows'].sort(key=lambda r: (('todo', 'wait').index(PROGRESS_KINDS[r['k']][1])
                                           if PROGRESS_KINDS[r['k']][1] in ('todo', 'wait') else 2, PROGRESS_KINDS[r['k']][0], r['id']))
+            if (s.get('models') or {}).get(p['paper']):   # 物理/工程论文：「确认」只到数学推导（AUDIT_STANDARD 第 1 节）
+                p['model'] = s['models'][p['paper']]
             plist.append(p)
         if not plist and not mine_duties:
             continue

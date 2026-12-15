@@ -166,7 +166,7 @@ export default function PoolReader({ title, groups, statuses, topics, tasks, per
             </div>
             <p role="status">
               <span>{total ? '第 ' + fmtInt(offset + 1) + (rows.length > 1 ? '–' + fmtInt(offset + rows.length) : '') + ' 篇，共 ' + fmtInt(total) + ' 篇' : '共 0 篇'}</span>
-              <span>{temporary ? '浏览器存储不可用，收藏仅本次有效' : savedOnly ? '收藏仅保存在当前浏览器' : '点标题打开 arXiv 原文 ↗'}</span>
+              <span>{temporary ? '浏览器存储不可用，收藏仅本次有效' : savedOnly ? '收藏仅保存在当前浏览器' : '点标题打开原文 ↗'}</span>
             </p>
           </>}
         </div>
@@ -186,14 +186,14 @@ export default function PoolReader({ title, groups, statuses, topics, tasks, per
         {compact && total > 0 && (
           <div className="command-meta" role="status">
             <h3>{savedOnly ? '我的收藏' : '审计池论文'} · {fmtInt(total)} 篇</h3>
-            <span>{temporary ? '本次收藏仅在当前会话有效' : '点标题打开 arXiv ↗'}</span>
+            <span>{temporary ? '本次收藏仅在当前会话有效' : '点标题打开原文 ↗'}</span>
           </div>
         )}
         {!total && !commands.length && (
           <div className="reader-empty">
             {savedOnly && !savedCount ? <Bookmark size={30} /> : <SearchX size={30} />}
             <strong>{savedOnly && !savedCount ? '还没有收藏' : '没有匹配的论文'}</strong>
-            <span>{savedOnly && !savedCount ? '点论文旁的书签，下次就能在这里找到它。' : '试试更短的标题，或粘贴 arXiv 编号。'}</span>
+            <span>{savedOnly && !savedCount ? '点论文旁的书签，下次就能在这里找到它。' : '试试更短的标题，或粘贴 arXiv 编号、DOI。'}</span>
             <button type="button" className="reader-reset" onClick={() => {
               if (savedOnly) setSavedOnly(false)
               else {

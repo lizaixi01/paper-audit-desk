@@ -20,6 +20,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+
+// 论文原文链接：arXiv 论文链到 abs 页，没有 arXiv 版本、以 DOI 收录的论文（doi:…）链到 doi.org（和 web/src/lib/site.ts paperUrl 一致）。
+const paperHref = (id) => {
+  const path = (x) => x.split('/').map(encodeURIComponent).join('/');
+  return String(id).startsWith('doi:') ? 'https://doi.org/' + path(String(id).slice(4)) : 'https://arxiv.org/abs/' + path(String(id));
+};
+const isPaperHref = (h) => /^https:\/\/(arxiv\.org\/abs|doi\.org)\//.test(h || '');
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB_DIR = join(ROOT, 'web');
 const DIST_DIR = join(WEB_DIR, 'dist');
@@ -505,8 +513,8 @@ const DASHBOARD_STATE = `(() => {
     previewFindings: confirmed.length,
     previewIds: confirmed.map(a => (a.querySelector('.num')?.textContent || '').trim()),
     previewLinks: confirmed.filter(a => { const l = a.querySelector('a[href^="${FINDINGS_PATH}?paper="]'); return !!l && l.getAttribute('href') === '${FINDINGS_PATH}?paper=' + encodeURIComponent((a.querySelector('.num')?.textContent || '').trim()) && l.textContent.includes('证据与详情'); }).length,
-    confirmedTitleLinks: document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"]').length,
-    confirmedTitleOk: Array.from(document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"]')).every(a => a.getAttribute('target') === '_blank' && a.getAttribute('rel') === 'noreferrer' && (a.textContent || '').includes('↗')),
+    confirmedTitleLinks: document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]').length,
+    confirmedTitleOk: Array.from(document.querySelectorAll('#confirmed h3 a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]')).every(a => a.getAttribute('target') === '_blank' && a.getAttribute('rel') === 'noreferrer' && (a.textContent || '').includes('↗')),
     bounty: !!document.getElementById('bounty'),
     joinBountyLink: !!document.querySelector('a[href="${RESULTS_BOUNTY_PATH}"]'),
     sectionOrder,
@@ -573,7 +581,7 @@ const DRAWER_STATE = `(() => {
     open: !!d,
     text: d ? d.textContent.replace(/\\s+/g, ' ').trim().slice(0, 4000) : '',
     title: d ? (d.querySelector('h2')?.textContent || '').trim() : '',
-    titleLink: (() => { const a = d ? d.querySelector('h3 a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗') } : null; })(),
+    titleLink: (() => { const a = d ? d.querySelector('h3 a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗') } : null; })(),
     reportLen: d && d.querySelector('.prose-desk') ? d.querySelector('.prose-desk').textContent.length : 0,
     katex: d ? d.querySelectorAll('.katex').length : 0,
     path: location.pathname,
@@ -875,11 +883,11 @@ const CLICK_FILTER = label => `(() => {
 
 const CLICK_FIRST_RESULT = "(() => { const row = document.querySelector('#archive .ledger'); if (!row) return false; row.click(); return true; })()";
 
-const BOUNTY_TITLE_STATE = `(() => { const row = document.querySelector('#bounty .ledger:not(.ledger-spot)'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
+const BOUNTY_TITLE_STATE = `(() => { const row = document.querySelector('#bounty .ledger:not(.ledger-spot)'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
 
-const RESULTS_TITLE_STATE = `(() => { const row = document.querySelector('#archive .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
+const RESULTS_TITLE_STATE = `(() => { const row = document.querySelector('#archive .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') } : null; })()`;
 
-const CLICK_RESULTS_TITLE = `(() => { const row = document.querySelector('#archive .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"]') : null; if (!a) return null; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { dialog: !!document.querySelector('dialog.dialog-panel[open]'), hash: location.hash }; })()`;
+const CLICK_RESULTS_TITLE = `(() => { const row = document.querySelector('#archive .ledger'); const a = row ? row.querySelector('a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; if (!a) return null; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { dialog: !!document.querySelector('dialog.dialog-panel[open]'), hash: location.hash }; })()`;
 
 const CLICK_RESULTS_REPORT = "(() => { const row = document.querySelector('#archive .ledger'); const btn = row ? row.querySelector('button[aria-haspopup=\"dialog\"]') : null; if (!btn) return false; btn.click(); return true; })()";
 
@@ -898,15 +906,15 @@ const CLIPBOARD_MOCK = "(() => { Object.defineProperty(navigator, 'clipboard', {
 
 const EXPAND_HISTORY = `(() => { const d = ${HISTORY_DETAILS_JS}; if (!d) return false; if (!d.open) { const s = d.querySelector(':scope > summary'); if (!s) return false; s.click(); } return true; })()`;
 
-const CONFIRMED_TITLE_STATE = `(() => { const d = document.querySelector('details[id^="paper-"]'); const a = d ? d.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗'), open: d.open } : null; })()`;
+const CONFIRMED_TITLE_STATE = `(() => { const d = document.querySelector('details[id^="paper-"]'); const a = d ? d.querySelector('summary a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗'), open: d.open } : null; })()`;
 
-const CLICK_CONFIRMED_TITLE = `(() => { const d = document.querySelector('details[id^="paper-"]'); const a = d ? d.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; if (!a) return null; const before = d.open; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { before, after: d.open }; })()`;
+const CLICK_CONFIRMED_TITLE = `(() => { const d = document.querySelector('details[id^="paper-"]'); const a = d ? d.querySelector('summary a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; if (!a) return null; const before = d.open; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { before, after: d.open }; })()`;
 
 const TOGGLE_CONFIRMED = `(() => { const d = document.querySelector('details[id^="paper-"]'); if (!d) return null; d.querySelector('summary').click(); return { open: d.open }; })()`;
 
-const HISTORY_TITLE_STATE = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); const a = g ? g.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗'), open: g.open } : null; })()`;
+const HISTORY_TITLE_STATE = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); const a = g ? g.querySelector('summary a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), marker: (a.textContent || '').includes('↗'), open: g.open } : null; })()`;
 
-const CLICK_HISTORY_TITLE = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); const a = g ? g.querySelector('summary a[href^="https://arxiv.org/abs/"]') : null; if (!a) return null; const before = g.open; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { before, after: g.open }; })()`;
+const CLICK_HISTORY_TITLE = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); const a = g ? g.querySelector('summary a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]') : null; if (!a) return null; const before = g.open; const block = (e) => e.preventDefault(); document.addEventListener('click', block, { capture: true, once: true }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return { before, after: g.open }; })()`;
 
 const TOGGLE_HISTORY_GROUP = `(() => { const h = ${HISTORY_DETAILS_JS}; if (!h) return null; const g = h.querySelector('details'); if (!g) return null; g.querySelector('summary').click(); return { open: g.open }; })()`;
 
@@ -936,7 +944,7 @@ const CLAIM_DRAWER_STATE = `(() => {
     state: d.getAttribute('data-state'),
     label: d.getAttribute('aria-label') || '',
     title: (d.querySelector('h2')?.textContent || '').trim(),
-    titleLink: (() => { const a = d.querySelector('h3 a[href^="https://arxiv.org/abs/"]'); return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), marker: (a.textContent || '').includes('↗') } : null; })(),
+    titleLink: (() => { const a = d.querySelector('h3 a[href^="https://arxiv.org/abs/"], a[href^="https://doi.org/"]'); return a ? { href: a.getAttribute('href'), target: a.getAttribute('target'), marker: (a.textContent || '').includes('↗') } : null; })(),
     prompt: prompt ? prompt.textContent : '',
     hasCopy: !!copy,
   };
@@ -1353,7 +1361,7 @@ async function suiteResults() {
 
   const titleInfo = await evaluate(RESULTS_TITLE_STATE);
   check('旧流程档案行标题是 arXiv 链接（target=_blank、rel=noreferrer）',
-    !!titleInfo && titleInfo.href.startsWith('https://arxiv.org/abs/') && titleInfo.target === '_blank' && titleInfo.rel === 'noreferrer',
+    !!titleInfo && isPaperHref(titleInfo.href) && titleInfo.target === '_blank' && titleInfo.rel === 'noreferrer',
     titleInfo);
   const titleClicked = await evaluate(CLICK_RESULTS_TITLE);
   check('点旧流程档案行标题不打开抽屉（只跳 arXiv）',
@@ -1430,7 +1438,7 @@ async function suiteResults() {
     opened.path === RESULTS_PATH && opened.search === '?archive=' + firstId && opened.hash === '',
     { path: opened.path, search: opened.search, hash: opened.hash });
   check('论文抽屉标题是 arXiv 链接（target=_blank，带 ↗）',
-    !!opened.titleLink && opened.titleLink.href.startsWith('https://arxiv.org/abs/')
+    !!opened.titleLink && isPaperHref(opened.titleLink.href)
       && opened.titleLink.target === '_blank' && opened.titleLink.rel === 'noreferrer' && opened.titleLink.marker === true,
     opened.titleLink);
 
@@ -1599,7 +1607,7 @@ async function suiteFindings() {
 
   const confirmedTitle = await evaluate(CONFIRMED_TITLE_STATE);
   check('findings 确认条目标题是 arXiv 链接（target=_blank、rel=noreferrer、带 ↗）',
-    !!confirmedTitle && confirmedTitle.href.startsWith('https://arxiv.org/abs/')
+    !!confirmedTitle && isPaperHref(confirmedTitle.href)
       && confirmedTitle.target === '_blank' && confirmedTitle.rel === 'noreferrer' && confirmedTitle.marker === true,
     confirmedTitle);
   const confirmedTitleClick = await evaluate(CLICK_CONFIRMED_TITLE);
@@ -1633,7 +1641,7 @@ async function suiteFindings() {
 
   const historyTitle = await evaluate(HISTORY_TITLE_STATE);
   check('findings 历史线索组标题是 arXiv 链接（target=_blank、rel=noreferrer、带 ↗）',
-    !!historyTitle && historyTitle.href.startsWith('https://arxiv.org/abs/')
+    !!historyTitle && isPaperHref(historyTitle.href)
       && historyTitle.target === '_blank' && historyTitle.rel === 'noreferrer' && historyTitle.marker === true,
     historyTitle);
   const historyTitleClick = await evaluate(CLICK_HISTORY_TITLE);
@@ -1769,11 +1777,11 @@ async function suiteLean() {
       && rowLinks.id.target === '_blank' && rowLinks.id.rel === 'noreferrer',
     rowLinks && rowLinks.id);
   check('Lean 第二列论文号是 arXiv 链接（target=_blank / rel=noreferrer）',
-    !!rowLinks && !!rowLinks.paper && rowLinks.paper.href === 'https://arxiv.org/abs/' + expected.leanFirstPaper
+    !!rowLinks && !!rowLinks.paper && rowLinks.paper.href === paperHref(expected.leanFirstPaper)
       && rowLinks.paper.target === '_blank' && rowLinks.paper.rel === 'noreferrer',
     rowLinks && rowLinks.paper);
   check('Lean 标题是 arXiv 链接（target=_blank / rel=noreferrer；密集行不加 ↗）',
-    !!rowLinks && !!rowLinks.title && rowLinks.title.href === 'https://arxiv.org/abs/' + expected.leanFirstPaper
+    !!rowLinks && !!rowLinks.title && rowLinks.title.href === paperHref(expected.leanFirstPaper)
       && rowLinks.title.target === '_blank' && rowLinks.title.rel === 'noreferrer'
       && rowLinks.title.text.slice(-1) !== '↗',
     rowLinks && rowLinks.title);
@@ -2009,7 +2017,7 @@ async function suiteJoin() {
   check('论文页赏金榜 5 行且每行有「领题 prompt」按钮', bp.rows === 5 && bp.claimRows === 5, bp);
   const bountyTitle = await evaluate(BOUNTY_TITLE_STATE);
   check('赏金榜行标题是 arXiv 链接（target=_blank、rel=noreferrer）',
-    !!bountyTitle && bountyTitle.href.startsWith('https://arxiv.org/abs/')
+    !!bountyTitle && isPaperHref(bountyTitle.href)
       && bountyTitle.target === '_blank' && bountyTitle.rel === 'noreferrer',
     bountyTitle);
   const trigger = await evaluate(FOCUS_AND_CLICK_FIRST_BOUNTY);
@@ -2029,7 +2037,7 @@ async function suiteJoin() {
     !!claimId && claim.prompt.includes('python3 desk.py claim ' + claimId),
     { id: claimId, promptHead: claim.prompt.slice(0, 260) });
   check('领题抽屉标题是 arXiv 链接（target=_blank，带 ↗）',
-    !!claim.titleLink && claim.titleLink.href.startsWith('https://arxiv.org/abs/')
+    !!claim.titleLink && isPaperHref(claim.titleLink.href)
       && claim.titleLink.target === '_blank' && claim.titleLink.marker === true,
     claim.titleLink);
 

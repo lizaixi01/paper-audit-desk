@@ -274,6 +274,7 @@ function FindingRow({ finding, title }: { finding: Finding; title: string }) {
           <span className="num">{finding.paper}</span>
           {finding.title && <span>{finding.title}</span>}
           <SealBadge variant="vermilion" label="证伪 · L2" />
+          {finding.model && <span title={'Lean 不核对的建模假设：' + finding.model}>数学推导已确认，物理模型未核</span>}
         </div>
       </div>
       <Link className="link-quiet" to={`/findings?paper=${encodeURIComponent(finding.paper)}`}>

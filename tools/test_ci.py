@@ -249,8 +249,29 @@ class Add(unittest.TestCase):
         self.assertEqual(ci.load('proposals.json', [])[0]['topic'], 'other')
 
     def doi(self, title, meta, pdf=('https://example.org/a.pdf', 'abc')):
+        if meta is not None:
+            meta = dict(dict(doi=ci.paper_id(title), source='journal', type='article'), **meta)
         with mock.patch.object(ci, 'doi_meta', return_value=meta), mock.patch.object(ci, 'open_pdf', return_value=pdf):
             return self.add(title)
+
+    def test_doi_uses_canonical_form_and_rejects_self_posted(self):
+        """防刷（docs/DOI_PAPERS.md）：同一 DOI 换写法不算新论文；预印本库、数据仓储的 DOI 谁都能上传，不收。"""
+        meta = dict(title='Cassegrain antenna efficiency', year=2016, field='Physics', abstract='', arxiv=None, pdfs=['u'])
+        self.doi('add 10.5277/oa160312', meta)
+        self.assertIn('正在等审计台 AI', self.doi('add 10.5277/oa160312/', dict(meta, doi='doi:10.5277/oa160312')))
+        for doi, extra in (('10.5281/zenodo.123', {}), ('10.1364/opticaopen.1', dict(source='repository')),
+                           ('10.9999/x.1', dict(type='preprint'))):
+            self.assertIn('"reason": "not_published"', self.doi('add ' + doi, dict(meta, title='Other ' + doi, **extra)))
+
+    def test_same_title_under_another_id_is_a_duplicate(self):
+        ci.save('tasks.json', [dict(id='2501.00001', topic='nt', title='Ramsey numbers of cycles versus general graphs')])
+        meta = dict(title='Ramsey Numbers of Cycles versus General Graphs.', year=2024, field='Mathematics', abstract='',
+                    arxiv=None, pdfs=['u'])
+        self.assertIn('已经以 `2501.00001` 收录过了', self.doi('add 10.1000/ramsey', meta))
+        with mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Cyclic codes', field='cs.IT', year=2025,
+                                                                    doi='doi:10.5277/oa160312')):
+            ci.save('tasks.json', [dict(id='doi:10.5277/oa160312', topic='nt')])
+            self.assertIn('"reason": "duplicate"', self.add('add 2501.00008'))   # arXiv 上写的正式版 DOI 已收录
 
     def test_doi_paper_with_open_pdf(self):
         meta = dict(title='Cassegrain antenna', year=2016, field='Physics and Astronomy', abstract='We derive …',
@@ -488,6 +509,12 @@ class DoiIds(unittest.TestCase):
             m = ci.doi_meta('doi:10.5277/oa160312')
         self.assertEqual((m['title'], m['year'], m['field'], m['abstract'], m['arxiv'], m['pdfs']),
                          ('Solar concentrator', 2016, 'Energy', 'We derive it', '2501.01234', ['https://x.org/a.pdf']))
+        plain = dict(work, doi='https://doi.org/10.5277/OA160312', locations=[], best_oa_location=None,
+                     primary_location=dict(source=dict(type='journal')))
+        answers = {'openalex': (200, json.dumps(plain)), 's2': (200, json.dumps(dict(externalIds=dict(ArXiv='2501.01234'))))}
+        with mock.patch.object(ci, '_get', side_effect=lambda url: answers['s2' if 'semanticscholar' in url else 'openalex']):
+            m = ci.doi_meta('doi:10.5277/oa160312/')
+        self.assertEqual((m['arxiv'], m['doi'], m['source']), ('2501.01234', 'doi:10.5277/oa160312', 'journal'))   # S2 兜底、规范 DOI
         with mock.patch.object(ci, '_get', return_value=(404, '')):
             self.assertIsNone(ci.doi_meta('doi:10.5277/none'))
         with mock.patch.object(ci, '_get', return_value=(503, '')):

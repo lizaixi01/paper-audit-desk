@@ -290,6 +290,8 @@ export interface LeanView {
 export interface LeanData {
   forms?: Record<string, LeanForm>
   claims?: Record<string, LeanClaim>
+  /** 物理/工程论文：{论文编号: Lean 不核对的建模假设}。这些论文的「确认」只到数学推导（AUDIT_STANDARD 第 1 节）。 */
+  models?: Record<string, string>
 }
 
 /** data/lean_detail.json：展开、搜索时才用的文字（tools/web_data.py），键和 lean 一致。 */

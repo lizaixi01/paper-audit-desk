@@ -1533,3 +1533,22 @@ class PeerFreeze(FlowBase):
         self.assertIn('公示前', msg())
         s['claims']['A10.claim_2']['reports'].append(dict(user='carol', issue=99, at=ci.now(), status='open'))
         self.assertIn('异议', msg())
+
+
+class DoiPapers(unittest.TestCase):
+    """没有 arXiv 版本、以 DOI 收录的论文（docs/DOI_PAPERS.md）。"""
+    BODY = '```json\n{"claims": [{"name": "claim_1", "label": "Eq. 3", "original": "η = 1 - ε²"}], "skipped": []}\n```'
+
+    def test_form_meta_accepts_published_version(self):
+        with mock.patch.object(ci, 'paper_version', return_value=ci.PUBLISHED):
+            d = lean_desk.form_meta(self.BODY, 'u', 'doi:10.3390/photonics13010070')
+        self.assertEqual(d['version'], 'published')
+        with mock.patch.object(ci, 'paper_version', return_value='v3'):   # 参与者自己写的 vN 不算
+            self.assertEqual(lean_desk.form_meta(self.BODY, 'u', 'doi:10.3390/photonics13010070')['version'], 'published')
+        with mock.patch.object(ci, 'paper_version', return_value=ci.PUBLISHED), self.assertRaises(ValueError):
+            lean_desk.form_meta(self.BODY, 'u', '2501.00001')   # arXiv 论文仍要 vN
+
+    def test_model_note_follows_confirmed(self):
+        s = dict(models={'doi:10.5277/oa160312': '几何光学近似'})
+        self.assertIn('物理模型未核', lean_desk.model_note(s, 'doi:10.5277/oa160312'))
+        self.assertEqual(lean_desk.model_note(s, '2501.00001'), '')

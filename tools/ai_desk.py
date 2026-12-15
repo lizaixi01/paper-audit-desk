@@ -587,15 +587,23 @@ def _fetch_paper_source(pid, version, fetch):
 
 
 def pdf_text(data):
-    """PDF 转文字（poppler 的 pdftotext，保留版面）。不是 PDF、没装 pdftotext 或转不出文字时报错。"""
+    """PDF 转文字（poppler 的 pdftotext，保留版面）。PDF 是网上下载的，解析放进沙箱（LEAN_SANDBOX 前缀：单独的系统用户、
+    断网、环境里没有密钥），和 run_python 一样。不是 PDF、转不出文字时报错；没装 pdftotext 是机器故障（不占重试次数）。"""
     if data[:5] != b'%PDF-':
         raise ValueError('下载到的不是 PDF')
     if not shutil.which('pdftotext'):
         raise ValueError('没装 pdftotext（poppler-utils），读不了 PDF 原文')
-    with tempfile.TemporaryDirectory() as d:
+    prefix = shlex.split(os.environ.get('LEAN_SANDBOX', ''))
+    d = tempfile.mkdtemp(prefix='pdf-')
+    try:
+        os.chmod(d, 0o755)
         src = Path(d) / 'paper.pdf'
         src.write_bytes(data)
-        r = subprocess.run(['pdftotext', '-layout', '-enc', 'UTF-8', str(src), '-'], capture_output=True, timeout=300)
+        os.chmod(src, 0o644)
+        r = subprocess.run(prefix + ['timeout', '300', 'pdftotext', '-layout', '-enc', 'UTF-8', str(src), '-'],
+                           capture_output=True, timeout=330, cwd=d)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
     text = r.stdout.decode('utf-8', 'replace')
     if r.returncode != 0 or len(text.strip()) < 2000:
         raise ValueError('PDF 转不出文字（可能是扫描版）')

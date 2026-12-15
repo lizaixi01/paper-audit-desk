@@ -18,7 +18,7 @@
   Lean 分的倍数见 fame（√引用数 ÷ 3，1～50，里程碑论文保底 20）；BOUNTY 只用于旧的线索分（权重 0）。
   推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
 所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
-import ast, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import ast, json, os, re, shlex, subprocess, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -587,7 +587,7 @@ def board(subs, tasks=(), credits=None):
 # arXiv 编号：2007 年 4 月以后是 1807.06376；以前是 math/0207208（可能带子类，如 math.CO/0207208，子类不算编号的一部分）
 ARXIV_ID = r'(?:\d{4}\.\d{4,5}|[a-z][a-z-]*(?:\.[A-Z]{2})?/\d{7})'
 # 没有 arXiv 编号的论文用 DOI（docs/DOI_PAPERS.md）：编号写成 doi: 加小写 DOI，如 doi:10.3390/photonics13010070
-DOI_ID = r'10\.\d{4,9}/[^\s"<>`]+'
+DOI_ID = r"10\.\d{4,9}/[^\s\"'<>`\\]+"   # 不收引号、反斜杠：编号要能安全放进命令
 # 标题里的论文编号（claim / formalise 等）：arXiv 编号，或 DOI（可带 doi: 前缀或 https://doi.org/）
 PAPER_REF = rf'(?:(?:https?://(?:dx\.)?doi\.org/|doi:\s*)?{DOI_ID}|{ARXIV_ID})'
 
@@ -597,13 +597,18 @@ def _doi(ref):
     m = re.fullmatch(rf'(?:https?://(?:dx\.)?doi\.org/|doi:\s*)?({DOI_ID})', str(ref).strip(), re.I)
     if not m:
         return None
-    d = m.group(1).lower().rstrip('.,;')
+    d = m.group(1).lower().rstrip('.,;/')
     while d.endswith(')') and d.count('(') < d.count(')'):   # 句子里的「（见 10.x/y）」：去掉不成对的右括号
         d = d[:-1].rstrip('.,;')
     a = re.fullmatch(r'10\.48550/arxiv\.(.+)', d)
     if a:
         return norm_id(a.group(1))
     return 'doi:' + d
+
+
+def sh(pid):
+    """论文编号放进给 Agent 的命令里：DOI 可能带括号、分号（10.1016/0022-247x(65)90049-1），要加引号。arXiv 编号原样。"""
+    return shlex.quote(str(pid))
 
 
 def is_doi(pid):
@@ -697,11 +702,14 @@ def arxiv_meta(pid):
     cat = (re.search(r'arxiv:primary_category[^>]*term="([^"]+)"', e) or [None, ''])[1]
     year = (re.search(r'<published>(\d{4})', e) or [None, None])[1]
     abstract = re.sub(r'\s+', ' ', (re.search(r'<summary>(.*?)</summary>', e, re.S) or [None, ''])[1]).strip()
-    return dict(title=title, field=cat, year=int(year) if year else None, abstract=abstract) if title else None
+    doi = (re.search(r'<arxiv:doi[^>]*>\s*([^<\s]+)\s*</arxiv:doi>', e) or [None, None])[1]   # 作者在 arXiv 上填的正式版 DOI
+    return dict(title=title, field=cat, year=int(year) if year else None, abstract=abstract,
+                doi=norm_id(doi) if doi and _doi(doi) else None) if title else None
 
 
-OPENALEX_WORK = ('https://api.openalex.org/works/doi:{doi}?select=title,publication_year,type,primary_topic,'
-                 'abstract_inverted_index,best_oa_location,locations')
+OPENALEX_WORK = ('https://api.openalex.org/works/doi:{doi}?select=doi,title,publication_year,type,primary_topic,'
+                 'abstract_inverted_index,primary_location,best_oa_location,locations')
+S2_DOI = 'https://api.semanticscholar.org/graph/v1/paper/DOI:{doi}?fields=externalIds'
 PDF_MAX = 60_000_000
 
 
@@ -739,9 +747,19 @@ def doi_meta(pid):
     arxiv = next((a for x in locs for a in [paper_id(str(x.get('landing_page_url') or '') + ' ' + str(x.get('pdf_url') or ''))]
                   if a and 'arxiv.org' in str(x.get('landing_page_url') or '') + str(x.get('pdf_url') or '') and not is_doi(a)), None)
     pdfs = list(dict.fromkeys(str(x['pdf_url']) for x in locs if x.get('pdf_url') and x.get('is_oa', True)))
+    if not arxiv:   # OpenAlex 常把预印本存成另一条：用 Semantic Scholar 的 externalIds 兜底
+        c2, t2 = _get(S2_DOI.format(doi=urllib.parse.quote(pid[4:], safe='/')))
+        try:
+            a2 = (json.loads(t2).get('externalIds') or {}).get('ArXiv') if c2 == 200 else None
+        except ValueError:
+            a2 = None
+        arxiv = norm_id(a2) if a2 and not _doi(a2) else None
     field = (((w.get('primary_topic') or {}).get('field') or {}).get('display_name')) or ''
+    doi = _doi(str(w.get('doi') or ''))   # OpenAlex 的规范 DOI：同一篇的不同写法查重时算同一个
+    source = (((w.get('primary_location') or {}).get('source') or {}).get('type')) or ''
     return dict(title=title, year=w.get('publication_year'), field=field, abstract=' '.join(word for _, word in words),
-                arxiv=arxiv, pdfs=pdfs, type=w.get('type') or '')
+                arxiv=arxiv, pdfs=pdfs, type=w.get('type') or '', source=source,
+                doi=doi if doi and is_doi(doi) else pid)
 
 
 PAPER_FIELDS = ('doi', 'pdf', 'pdf_sha256', 'model')
@@ -764,6 +782,19 @@ def pdf_of(pid):
     if not is_doi(pid):
         return ''
     return paper_fields().get(pid, {}).get('pdf', '')
+
+
+def self_posted(meta):
+    """不经出版方审稿、自己上传就能拿到 DOI 的：预印本库、数据仓储（Zenodo、figshare、OSF、Research Square……）。
+    这类不收（docs/DOI_PAPERS.md「防刷」）：Agent 能当场自造一篇「论文」再自己领、自己证。"""
+    import venue   # noqa: PLC0415  预印本库的 DOI 前缀表在那里
+    return bool(venue.PREPRINT_DOI.match(meta['doi'][4:])) or meta.get('source') == 'repository' \
+        or meta.get('type') in ('preprint', 'dataset', 'posted-content', 'other')
+
+
+def norm_title(t):
+    """查重用的标题：小写，只留字母和数字（arXiv 版和期刊版的标点、大小写、LaTeX 常不同）。"""
+    return re.sub(r'[\W_]+', '', str(t or '').lower())
 
 
 def open_pdf(urls, get=None):
@@ -831,7 +862,7 @@ def add():
     def seen(pid):
         """查重：已在待领池、待审区、已审过的，返回要回复的话；没有返回 None。"""
         if any(t['id'] == pid for t in load('tasks.json', [])):
-            check = f'python3 desk.py tasks --search {pid} --json'
+            check = f'python3 desk.py tasks --search {sh(pid)} --json'
             return add_tag(f'`{pid}` 已在论文池。用 `{check}` 查看当前可领取或可接力的任务。',
                            'rejected', paper=pid, reason='duplicate', next=check)
         if any(p['id'] == pid and p.get('status') == 'pending' for p in props):
@@ -850,10 +881,17 @@ def add():
             return say(add_tag(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid))
         if not meta:
             return say(add_tag(f'OpenAlex 上查不到 DOI `{pid[4:]}`，请检查编号。', 'rejected', paper=pid, reason='not_found'))
+        if meta['doi'] != pid:   # 换成 OpenAlex 的规范写法再查一次重
+            pid = meta['doi']
+            if (msg := seen(pid)):
+                return say(msg)
         if meta.get('arxiv'):   # 有 arXiv 版本的按 arXiv 编号登记
             pid = meta['arxiv']
             if (msg := seen(pid)):
                 return say(msg)
+        elif self_posted(meta):
+            return say(add_tag(f'`{pid[4:]}` 是预印本库或数据仓储的 DOI（不经出版方审稿，谁都能上传），不收。'
+                               '论文有 arXiv 版本的请用 arXiv 编号推荐。', 'rejected', paper=pid, reason='not_published'))
         else:
             pdf = open_pdf(meta['pdfs'])
             if not pdf:
@@ -870,12 +908,20 @@ def add():
         if in_deepmind(pid):
             return say(add_tag(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！',
                                'rejected', paper=pid, reason='deepmind'))
+        if meta.get('doi') and (msg := seen(meta['doi'])):   # 同一篇已经按 DOI 收录过
+            return say(msg)
+    same = norm_title(meta['title'])
+    for name, reason in (('tasks.json', 'duplicate'), ('proposals.json', 'duplicate'), ('papers.json', 'audited')):
+        hit = next((t['id'] for t in load(name, []) if t.get('id') != pid and len(same) >= 20 and norm_title(t.get('title')) == same
+                    and (name != 'proposals.json' or t.get('status') in ('pending', 'accepted'))), None)
+        if hit:   # 同一篇换了编号（arXiv 版和期刊版）
+            return say(add_tag(f'标题相同的论文已经以 `{hit}` 收录过了，按同一篇处理，不重复收。', 'rejected', paper=pid, reason=reason))
     props.append(dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'],
                       topic=screen.topic(meta['field'], meta['title']) or 'other', abstract=(meta.get('abstract') or '')[:3000],
                       note=re.sub(r'\s+', ' ', it['body'] or '').strip()[:500],
                       user=it['user'], issue=int(it['number']), at=now(), status='pending', **extra))
     save('proposals.json', props)
-    moved = f'这篇论文在 arXiv 上有版本，按 arXiv 编号 `{pid}` 登记。\n\n' if pid != asked else ''
+    moved = f'这篇论文在 arXiv 上有版本，按 arXiv 编号 `{pid}` 登记。\n\n' if is_doi(asked) and not is_doi(pid) else ''
     say(add_tag(f'{moved}已收到推荐：{meta["title"]}\n\n'
                 '审计台 AI 会读摘要，判断它的主要结论能不能忠实地写成 Lean 命题，通常一小时内在这里回复。'
                 '能写才放进待领池。',
@@ -1061,11 +1107,11 @@ def claim():
     say(tag(f'已领取 `{pid}`，有效期 {LEASE_HOURS} 小时（到 {until[:16]} UTC）。'
         f'领取期间只有你能形式化这篇；交了形式化之后，这篇一直归你。\n\n'
         f'论文：{paper_url(pid, version)}' + ((f'（照出版版形式化，原文 PDF：{pdf_of(pid)}）' if version == PUBLISHED else f'（照这一版 {version} 形式化，版本由审计台记下，meta.json 不用写）') if version else '') + f'\n\n{extra}'
-        f'做法：`python3 desk.py prompt {pid}` 拿 Lean 形式化提示词，写好后 '
-        f'`python3 desk.py formalise {pid} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。' + duty_note,
+        f'做法：`python3 desk.py prompt {sh(pid)}` 拿 Lean 形式化提示词，写好后 '
+        f'`python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait` 提交（规则见 docs/LEAN_PROCESS.md）。' + duty_note,
             'ok', paper=pid, until=until, version=version, duties=duty_ids,
-            next=f'python3 desk.py prompt {pid} --json',
-            message=f'形式化后运行 python3 desk.py formalise {pid} meta.json claims.lean --wait --json'), quiet=True)
+            next=f'python3 desk.py prompt {sh(pid)} --json',
+            message=f'形式化后运行 python3 desk.py formalise {sh(pid)} meta.json claims.lean --wait --json'), quiet=True)
 
 
 MAX_ATTACHED = 5_000_000

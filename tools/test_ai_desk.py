@@ -1213,7 +1213,9 @@ class Screen(unittest.TestCase):
         r = ai_desk.screen(ci.load('proposals.json', [])[0], ask, names={'Real.sqrt'})
         self.assertIn('DOI 10.5277/oa160312', prompts[0])
         self.assertEqual((r['ok'], r['model']), (True, '几何光学近似'))
-        notes = lean_desk.apply_ai({}, r, write=True)
+        st = {}
+        notes = lean_desk.apply_ai(st, r, write=True)
+        self.assertEqual(st['models'], {'doi:10.5277/oa160312': '几何光学近似'})   # 前端从 lean.json 读
         t = ci.load('tasks.json', [])[0]
         self.assertEqual((t['id'], t['pdf'], t['model'], t['doi']),
                          ('doi:10.5277/oa160312', 'https://x.org/a.pdf', '几何光学近似', '10.5277/oa160312'))

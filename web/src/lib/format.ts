@@ -13,11 +13,32 @@ export const str = (v: unknown): string => (v == null ? '' : String(v))
 export const term = (v: unknown): string =>
   str(v).trim().toLowerCase().replace(/^@/, '')
 
-/** 论文编号可直接从 arXiv 的摘要或 PDF 地址粘贴，版本号不参与匹配。DOI（10.xxxx/… 或 doi.org 链接）换成 doi:<小写 DOI>。 */
+/** arXiv 编号的各种写法 → 不带版本号的编号；看不出就返回 null。和 tools/desk.py 的 arxiv_id 一致。 */
+export function arxivId(ref: string): string | null {
+  let x = ref.trim().replace(/^(?:https?:\/\/)?(?:www\.)?arxiv\.org\/(?:abs|pdf)\//i, '')
+  x = x.split(/[?#]/, 1)[0]
+  x = x.replace(/^arxiv:\s*/i, '').replace(/\.pdf$/i, '').replace(/^\/+|\/+$/g, '')
+  // 和 tools/ci.py norm_id 同一口径：小写、去版本号、去旧编号里的子类（math.NT/0207208 → math/0207208）。
+  x = x.toLowerCase().replace(/v\d+$/, '').replace(/^([a-z-]+)\.[a-z]{2}\//, '$1/')
+  return /^\d{4}\.\d{4,5}$/.test(x) || /^[a-z-]+\/\d{7}$/.test(x) ? x : null
+}
+
+/** DOI 的各种写法 → doi:<小写 DOI>；arXiv 自己的 DOI 换成 arXiv 编号；不是 DOI 返回 null。和 tools/desk.py 的 doi_id 一致。 */
+export function doiId(ref: string): string | null {
+  const m = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/[^\s"'<>`\\]+)$/i.exec(ref.trim())
+  if (!m) return null
+  let d = m[1].toLowerCase().replace(/[.,;/]+$/, '')
+  const count = (c: string) => d.split(c).length - 1
+  while (d.endsWith(')') && count('(') < count(')')) d = d.slice(0, -1).replace(/[.,;]+$/, '')
+  const a = /^10\.48550\/arxiv\.(.+)$/.exec(d)
+  return a ? arxivId(a[1]) : 'doi:' + d
+}
+
+/** 论文编号可直接从 arXiv 的摘要或 PDF 地址粘贴，版本号不参与匹配。DOI 和推荐框同一口径（doiId）。 */
 export function paperQuery(input: string) {
   const value = term(input)
-  const doi = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/\S+)$/.exec(value)
-  if (doi) return 'doi:' + doi[1].replace(/[.,;]+$/, '')
+  const doi = doiId(value)
+  if (doi) return doi
   const match = /^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/)?(\d{4}\.\d{4,5}|[a-z.-]+\/\d{7})(?:v\d+)?(?:\.pdf)?\/?(?:[?#].*)?$/.exec(value)
   // 和 ci.norm_id 一样，去掉旧编号里的子类（math.NT/0207208 → math/0207208）。
   return match?.[1].replace(/^([a-z-]+)\.[a-z]{2}\//, '$1/') ?? value

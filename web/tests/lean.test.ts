@@ -90,6 +90,12 @@ describe('leanStatusTag', () => {
     expect(leanStatusTag(claim('X.claim_1', 'X', 'weird', { view: '' }))).toEqual({ label: 'weird', tone: 'neutral' })
   })
 
+  it('adds 物理模型未核 for papers with a model note (AUDIT_STANDARD 第 1 节)', () => {
+    const c = lean.claims!['A1.claim_4']
+    const withModel = { ...lean, models: { [c.paper]: '几何光学近似' } }
+    expect(leanStatusTag(c, withModel)).toEqual({ label: 'Lean 确认有问题 · 物理模型未核', tone: 'vermilion' })
+  })
+
   it('says the data is updating when the backend has not written a step yet', () => {
     expect(leanStatusTag(lean.claims!['A1.claim_1'])).toEqual({ label: '数据更新中', tone: 'neutral' })
     // view 是对象但没有 step（后端第一步写的旧形状）：同样不猜

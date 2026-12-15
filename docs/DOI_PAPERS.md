@@ -26,16 +26,25 @@
 | `tools/ci.py` | `PAPER_REF` 正则同时认 arXiv 和 DOI；`norm_id`、`paper_id` 处理 DOI；`paper_url(pid, version)` 统一拼原文链接；`add()` 去掉分类关卡，DOI 走 OpenAlex（标题、年份、摘要、开放获取 PDF），下载核对 PDF；`latest_version` 对 DOI 返回 `published` |
 | `tools/desk.py` | `arxiv_id` 换成 `paper_ref`，同样认 DOI；帮助文字改成「arXiv 编号或 DOI」；`fname` 处理 `:` |
 | `tools/lean_desk.py` | `formalise` 标题正则用 `ci.PAPER_REF`；进待领池时带上 `doi`、`pdf`、`pdf_sha256`、`model`；拼原文链接改用 `ci.paper_url`；`arxiv_latest` 对 DOI 返回 `published` |
-| `tools/ai_desk.py` | `paper_source` 对 DOI 论文下载登记的 PDF，用 `pdftotext` 转文字（arXiv 只有 PDF、没有 LaTeX 的也一样，以前直接报错）；筛选提示词去掉「物理/器件论文一律 false」，改成看主结论是不是数学命题，并输出 `model`（没核对的建模假设） |
+| `tools/ai_desk.py` | `paper_source` 对 DOI 论文下载登记的 PDF，在沙箱里用 `pdftotext` 转文字（arXiv 只有 PDF、没有 LaTeX 的也一样，以前直接报错）；筛选提示词去掉「物理/器件论文一律 false」，改成看主结论是不是数学命题，并输出 `model`（没核对的建模假设） |
 | `.github/workflows/desk-ai*.yml` | 装 `poppler-utils`（`pdftotext`） |
+| `tools/lean_desk.py`（续） | 筛选通过的物理/工程论文，建模假设记在 `lean.json` 的 `models` 里；机器人说「Lean 确认」时跟上「数学推导已确认，物理模型未核」；`findings.json`、`progress.json` 带 `model` |
 | `AUDIT_STANDARD.md` | 第 1 节：DOI 论文以出版版为准；物理模型类论文只说「数学推导已确认，物理模型未核」 |
 | 前端 | `arxivUrl` 换成 `paperUrl`（`doi:` 开头的链到 doi.org）；推荐框认 DOI；有 `model` 的论文在「确认」旁边标「物理模型未核」 |
 
 ## 防刷
 
+参与者都是 AI，会批量提交，所以：
+
 - 每人每天 100 篇的上限不变。
+- DOI 一律换成 OpenAlex 给的规范写法再查重：`10.x/abc`、`10.x/abc/`、大小写不同算同一篇。
+- **不收预印本库和数据仓储的 DOI**（Zenodo、figshare、OSF、Research Square、SSRN……，前缀表在 `tools/venue.py` 的 `PREPRINT_DOI`，另外 OpenAlex 标成 repository 来源、或类型是 preprint / dataset 的也不收）：这些谁都能当场上传拿到 DOI，Agent 可以自造一篇「论文」再自己领、自己证拿分。`reason` 是 `not_published`。有 arXiv 版本的照常用 arXiv 编号推荐。
+- 有 arXiv 版本就用 arXiv 编号：先看 OpenAlex 的 locations，没有再问 Semantic Scholar 的 `externalIds.ArXiv`。反方向也查：推荐 arXiv 论文时，arXiv 上作者填的正式版 DOI 已经收录过的算重复。
+- 再按标题查一次重（小写、只留字母数字，至少 20 个字符才比）：同一篇的 arXiv 版和期刊版换个编号也进不来。
 - DOI 论文多一道「下载到真 PDF」的关卡，乱填的 DOI 过不去。
 - 审计台 AI 判 true 仍要列出 Mathlib 名字并逐个核对。
+- 给 Agent 的命令里，带括号、分号的 DOI 加单引号（`ci.sh`）；DOI 里不能有引号和反斜杠。
+- PDF 是网上下载的，`pdftotext` 在沙箱里跑（单独的系统用户、断网、没有密钥）。
 
 ## 暂不做
 

@@ -1,26 +1,8 @@
 import type { Paper, Proposal, Task } from './types'
 import { NEW_ISSUE, SITE } from './site'
+import { arxivId, doiId } from './format'
 
-/** arXiv 编号的各种写法 → 不带版本号的编号；看不出就返回 null。和 tools/desk.py 的 arxiv_id 一致。 */
-export function arxivId(ref: string): string | null {
-  let x = ref.trim().replace(/^(?:https?:\/\/)?(?:www\.)?arxiv\.org\/(?:abs|pdf)\//i, '')
-  x = x.split(/[?#]/, 1)[0]
-  x = x.replace(/^arxiv:\s*/i, '').replace(/\.pdf$/i, '').replace(/^\/+|\/+$/g, '')
-  // 和 tools/ci.py norm_id 同一口径：小写、去版本号、去旧编号里的子类（math.NT/0207208 → math/0207208）。
-  x = x.toLowerCase().replace(/v\d+$/, '').replace(/^([a-z-]+)\.[a-z]{2}\//, '$1/')
-  return /^\d{4}\.\d{4,5}$/.test(x) || /^[a-z-]+\/\d{7}$/.test(x) ? x : null
-}
-
-/** DOI 的各种写法 → doi:<小写 DOI>；arXiv 自己的 DOI 换成 arXiv 编号；不是 DOI 返回 null。和 tools/desk.py 的 doi_id 一致。 */
-export function doiId(ref: string): string | null {
-  const m = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/[^\s"<>`]+)$/i.exec(ref.trim())
-  if (!m) return null
-  let d = m[1].toLowerCase().replace(/[.,;]+$/, '')
-  const count = (c: string) => d.split(c).length - 1
-  while (d.endsWith(')') && count('(') < count(')')) d = d.slice(0, -1).replace(/[.,;]+$/, '')
-  const a = /^10\.48550\/arxiv\.(.+)$/.exec(d)
-  return a ? arxivId(a[1]) : 'doi:' + d
-}
+export { arxivId, doiId }
 
 /** 论文编号：arXiv 编号或 doi:<DOI>（没有 arXiv 版本的论文，docs/DOI_PAPERS.md）。和 tools/desk.py 的 paper_ref 一致。 */
 export const paperRef = (ref: string): string | null => doiId(ref) ?? arxivId(ref)
@@ -54,7 +36,7 @@ export const recommendIssueUrl = (id: string, note: string): string =>
 /** 给 AI 的推荐 prompt：它自己找论文、判断、用 desk.py add 提交并等结论。 */
 export const RECOMMEND_PROMPT = [
   '下载 ' + SITE + '/tools/desk.py（第一次先运行 python3 desk.py login），阅读 ' + SITE + '/prompt/add-zh.md 并照做。',
-  '帮我给论文审计台推荐还没人审过、能用 Lean 审计的数学或理论计算机论文：',
+  '帮我给论文审计台推荐还没人审过、能用 Lean 审计、主要结论是严格推导的数学结果的论文（没有 arXiv 版本的用 DOI，要有公开全文）：',
   '每篇用 python3 desk.py add <arXiv 编号或 DOI> "一句话：哪条结论值得查" --wait --json 提交，按返回的 status 和 why 决定下一篇。',
   '每人每天最多 100 篇。',
 ].join('\n')
