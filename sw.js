@@ -11,9 +11,9 @@
 // - /assets/ 缓存优先（文件名带哈希，内容不会变）；缓存里没有的（如字体）取到后补进缓存。
 // - 只保留最近两版的缓存：刚切到新版时，还开着的旧页面按需加载的旧文件仍取得到。
 // - 急刹车见 web/sw.json。
-const VERSION = "2026-12-15T14:40:11.876Z"
+const VERSION = "2026-12-15T15:04:54.803Z"
 const PAGES = {"":"index.html","dashboard":"dashboard.html","join":"join.html","findings":"findings.html","results":"results.html","community":"community.html","user":"user.html"}        // { 路径（相对站点根，首页为 ''）: 页面文件 }
-const PRECACHE = ["assets/index-B5PmfKGu.js","assets/index-BXVPovrj.css","assets/katex-B6CoDsN8.js","assets/katex-D8_iN0jj.css","assets/markdown-BGMwF5rX.js","assets/react-runtime-YQh7oD7z.js","assets/rolldown-runtime-Dl_DZoUm.js","icon.svg"]  // 相对站点根的文件列表（JS/CSS 等，不含页面）
+const PRECACHE = ["assets/index-C6K-aTKO.js","assets/index-CEXVGj1-.css","assets/katex-B6CoDsN8.js","assets/katex-D8_iN0jj.css","assets/markdown-BGMwF5rX.js","assets/react-runtime-YQh7oD7z.js","assets/rolldown-runtime-Dl_DZoUm.js","icon.svg"]  // 相对站点根的文件列表（JS/CSS 等，不含页面）
 const PREFIX = 'pad-app-'
 const CACHE = PREFIX + VERSION
 const BASE = new URL('./', self.location.href).pathname   // 例如 /paper-audit-desk/
