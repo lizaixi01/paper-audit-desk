@@ -3,7 +3,7 @@ import PreviewList from '../components/PreviewList'
 import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { isMinorSev, paperQuery, str } from '../lib/format'
+import { paperQuery, str } from '../lib/format'
 import ReviewRing, { StageReturn } from '../components/ReviewRing'
 import PageHero from '../components/PageHero'
 import Tag from '../components/Tag'
@@ -85,8 +85,11 @@ export default function Findings() {
     const findings = data.findings || []
     const queue = data.lean_queue || []
     const known = new Set(findings.map((f) => f.paper))
-    // A queue confirmation can precede the public review decision.
-    const awaitingReview = new Set(data.overview?.found?.filter(f => f.stage === 'pending').map(f => f.paper))
+    // 每块列哪些论文由后端分好（overview.sections，tools/lean_desk.py sections()），这里只照着摆，不自己判断。
+    // 数据还是旧格式（没有 sections）时四块都空，页面提示「数据更新中」。
+    const sec = data.overview?.sections
+    const inSec = (key: 'published' | 'early' | 'misprints' | 'reviewing') => new Set((sec?.[key] || []).map(String))
+    const published = inSec('published'), earlySet = inSec('early'), minorSet = inSec('misprints')
 
     const confirmed = [
       ...findings.map((f) => ({
@@ -97,7 +100,7 @@ export default function Findings() {
         checks: f.checks,
         script: f.script,
         source: f.source,
-        misprint: f.source === 'desk' && isMinorSev(f.sev),
+        misprint: minorSet.has(f.paper),
         sev: str(f.sev),
         ref: f.ref,
         issue: f.issue,
@@ -105,7 +108,7 @@ export default function Findings() {
         users: [] as string[],
       })),
       ...queue
-        .filter((x) => x.lean?.status === 'lean_confirmed' && !known.has(x.paper) && !awaitingReview.has(x.paper))
+        .filter((x) => x.lean?.status === 'lean_confirmed' && published.has(x.paper) && !known.has(x.paper))
         .map((x) => ({
           kind: 'lean' as const,
           paper: x.paper,
@@ -133,25 +136,21 @@ export default function Findings() {
     })
     const groups = [...byPaper.values()].sort((a, b) => b.items.length - a.items.length || a.paper.localeCompare(b.paper))
     // 早期结果（AI4math 内部流水线，没走本台两版等价）同样公示，保留来源标签
-    const early = confirmed.filter((f) => f.kind === 'finding' && f.source !== 'desk')
-    const ours = confirmed.filter((f) => !f.misprint && !early.includes(f))
-    // 已公示笔误或轻微问题的论文可能另有实质性问题待复核，优先展示复核进度。
-    const found = new Set(data.overview?.found?.map(f => f.paper))
-    const misprints = confirmed.filter(f => f.misprint && !found.has(f.paper))
-    // 只有 pending 仍在复核，旧记录的 publishing 已公示。
-    const shown = new Set([...ours, ...early, ...misprints].map(f => f.paper))
-    const reviewing = (data.overview?.found || []).filter((f) => f.stage === 'pending' && !shown.has(f.paper))
+    const early = confirmed.filter((f) => earlySet.has(f.paper))
+    const ours = confirmed.filter((f) => published.has(f.paper))
+    const misprints = confirmed.filter((f) => minorSet.has(f.paper))
+    const reviewing = (sec?.reviewing || []).map((paper) => ({ paper: String(paper) }))
     const topics = new Map((data.tasks || []).map(t => [t.id, t.topic]))
     const inScope = ({ paper }: { paper: string }) =>
       outside ? !topics.has(paper) : !direction || topics.get(paper) === direction.id
     return {
       titles, ours: ours.filter(inScope), early: early.filter(inScope), reviewing: reviewing.filter(inScope),
       misprints: misprints.filter(inScope),
-      groups, pubs,
+      groups, pubs, stale: !!data.overview && !sec,
     }
   }, [data, direction, outside])
 
-  const { titles, ours, early, reviewing, misprints, groups, pubs } = view
+  const { titles, ours, early, reviewing, misprints, groups, pubs, stale: staleData } = view
 
   const stages = [
     { id: 'lean-confirmed-title', name: '已公示', count: ours.length + early.length },
@@ -270,7 +269,7 @@ export default function Findings() {
             {loading && !data.findings ? <Skeleton rows={4} height={56} /> : ours.length + early.length ? (
               renderList([...ours, ...early])
             ) : (
-              <p className="text-sm text-dim py-5">{direction || outside ? '当前范围没有已公示的问题。' : '还没有经 Lean 确认的问题。'}</p>
+              <p className="text-sm text-dim py-5">{staleData ? '数据更新中，稍后刷新。' : direction || outside ? '当前范围没有已公示的问题。' : '还没有经 Lean 确认的问题。'}</p>
             )}
           </div>
           {reviewing.length > 0 && (

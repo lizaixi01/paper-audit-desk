@@ -7,6 +7,16 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import desk  # noqa: E402
+import ci  # noqa: E402
+
+
+def stamp(lean):
+    """像后端保存 lean.json 时那样给每条命题写上 view（desk.py 只读它，不自己推）。"""
+    for c in lean.get('claims', {}).values():
+        c.setdefault('user', '')
+        c['view'] = ci.claim_view(c, lean['claims'])
+    return lean
+
 
 REAL_HAS_SCOPE = desk.has_scope
 REAL_TIDY = desk.tidy
@@ -827,7 +837,7 @@ class Mine(unittest.TestCase):
         duties = {'A1.claim_2': dict(user='Me', at=desk.now(), paper='1'),
                   'A9.claim_1': dict(user='me', at='2026-01-01T00:00:00Z', paper='9'),
                   'A8.claim_1': dict(user='other', at=desk.now(), paper='8')}
-        data = {'lean.json': dict(claims=claims, forms=forms), 'claims.json': {}, 'lean_credits.json': [], 'duties.json': duties}
+        data = {'lean.json': stamp(dict(claims=claims, forms=forms)), 'claims.json': {}, 'lean_credits.json': [], 'duties.json': duties}
         buf = io.StringIO()
         with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), \
                 mock.patch.object(desk, 'has_scope', return_value=None), redirect_stdout(buf):
@@ -844,8 +854,22 @@ class Mine(unittest.TestCase):
                   'A1s2.claim_1': dict(id='A1s2.claim_1', form='A1s2', paper='1', status='second', user='desk-ai', equiv=[])}
         forms = {'A1': dict(paper='1', user='x', issue=1), 'A1s2': dict(id='A1s2', paper='1', user='desk-ai', second_of='A1.claim_2')}
         duties = {'A1.claim_2': dict(user='me', at=desk.now(), paper='1')}
-        rows = desk.duty_rows(dict(claims=claims, forms=forms), duties, 'me')
+        rows = desk.duty_rows(stamp(dict(claims=claims, forms=forms)), duties, 'me')
         self.assertEqual([(r['claim'], r['status']) for r in rows], [('A1.claim_2', 'duty')])
+
+    def test_old_data_without_view_exits_as_fault_not_a_guess(self):
+        """线上数据还没带 view：退出码 2（过会儿重试），不拿旧字段猜状态。"""
+        claims = {'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='p', user='me', status='refuted', equiv=[dict(other='x')])}
+        lean = dict(forms={'A1': dict(id='A1', paper='p', user='me')}, claims=claims)
+        for view in (None, dict(confirmed=True, tag=dict(label='x'))):   # 没有 view，或 view 不全（缺 equiv / public）
+            claims['A1.claim_1']['view'] = view
+            buf = io.StringIO()
+            with self.assertRaises(SystemExit) as e, mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
+                desk.mine_rows(lean, {}, 'me')
+            self.assertEqual(e.exception.code, desk.EXIT['fault'])
+            r = json.loads(buf.getvalue())   # --json 时也是一个带 status / next 的 JSON（AGENTS.md 第 2 条）
+            self.assertEqual((r['status'], r['next']), ('fault', 'python3 desk.py mine --json'))
+            self.assertIn('过几分钟', r['message'])
 
     def test_says_what_to_do_next(self):
         cl = lambda cid, status, **kw: dict(id=cid, form='A1', paper='1', label=cid, status=status, user='Me', **kw)
@@ -858,7 +882,7 @@ class Mine(unittest.TestCase):
             'A1.claim_4': cl('A1.claim_4', 'pending'),
             'A1.claim_5': cl('A1.claim_5', 'frozen', open='缺 Mathlib 的 Weil 界'),
         }
-        data = {'lean.json': dict(claims=claims, forms={'A1': dict(paper='1', user='Me', issue=1)}),
+        data = {'lean.json': stamp(dict(claims=claims, forms={'A1': dict(paper='1', user='Me', issue=1)})),
                 'claims.json': {'2': dict(status='claimed', user='me', at='2026-12-11T00:00:00Z')},
                 'lean_credits.json': [dict(user='me', points=5), dict(user='x', points=9)]}
         buf = io.StringIO()
@@ -890,7 +914,7 @@ class Mine(unittest.TestCase):
                                      result=dict(issue=3), vacuous_equiv=[dict(other='A1s1.claim_1', module='Sub.S1s1', why='空洞等价：iff_of_false')]),
                   'A1s1.claim_1': dict(id='A1s1.claim_1', form='A1s1', paper='p', user='desk-ai', status='second', equiv=[]),
                   'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='p', user='me', status='pending', label='T2')}
-        todo, waiting, done = desk.mine_rows(dict(forms=forms, claims=claims), {}, 'me')
+        todo, waiting, done = desk.mine_rows(stamp(dict(forms=forms, claims=claims)), {}, 'me')
         msg = {x['claim']: x.get('message') for x in waiting}
         self.assertIn('空洞', msg['A1.claim_1'])
         self.assertIn('iff_of_false', msg['A1.claim_1'])
@@ -907,7 +931,7 @@ class Mine(unittest.TestCase):
                                      appeal=dict(status='open', issue=7)),
                   'A2.claim_1': dict(id='A2.claim_1', form='A2', paper='p', user='me', status='disputed', label='Theorem 1',
                                      reviews=[dict(verdict='problem', note='新版还是漏了')])}
-        todo, waiting, done = desk.mine_rows(dict(forms=forms, claims=claims), {}, 'me')
+        todo, waiting, done = desk.mine_rows(stamp(dict(forms=forms, claims=claims)), {}, 'me')
         # 新版重写了的（Theorem 1）或 skipped 里说明了的（Lemma 4）不用再改；新版没碰的（Lemma 9）照样是待办
         self.assertEqual([x['claim'] for x in todo], ['A1.claim_3', 'A2.claim_1'])
         self.assertEqual([(x['claim'], x['status']) for x in done], [('A1.claim_1', 'superseded'), ('A1.claim_4', 'superseded')])
@@ -936,7 +960,7 @@ class Mine(unittest.TestCase):
         claims['A4.claim_2'] = dict(id='A4.claim_2', form='A4', paper='q', user='me', status='disputed',
                                     appeal=dict(status='open', issue=99))
         data = {'claims.json': {}, 'lean_credits.json': [], 'ai_usage.json': [],
-                'lean.json': dict(forms=forms, claims=claims)}
+                'lean.json': stamp(dict(forms=forms, claims=claims))}
         buf = io.StringIO()
         with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
             desk.mine('me')

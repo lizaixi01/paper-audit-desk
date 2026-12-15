@@ -1,5 +1,4 @@
 import type { AiUsageRow, LeanData, Proposal } from './types'
-import { VALID_PARTNER_STATUSES } from './desk'
 
 /**
  * 审计台 AI 现在排着的活，照搬 tools/ai_desk.py 的 todo()、misformal_todo()、main_todo() 和 sweep() 的两条车道：那边改了规则，这里要一起改。
@@ -91,20 +90,9 @@ export interface AiTodoModel {
 const tries = (x: Rec | undefined, k = 'tries') => Number((x || {})[k] || 0)
 const lower = (v: unknown) => String(v || '').toLowerCase()
 
-function equivalent(c: Rec, claims: Record<string, Rec>): boolean {
-  return (c.equiv || []).some((e: Rec) => {
-    const d = claims[e.other]
-    return d && VALID_PARTNER_STATUSES.has(String(d.status)) && lower(d.user) !== lower(c.user)
-  })
-}
-
-function confirmed(c: Rec, claims: Record<string, Rec>): boolean {
-  if (c.status !== 'refuted') return false
-  return (c.equiv || []).some((e: Rec) => {
-    const d = claims[e.other]
-    return d && VALID_PARTNER_STATUSES.has(String(d.status)) && lower(d.user) !== lower(c.user)
-  })
-}
+// 「有没有独立的等价版本」「算不算 Lean 确认」由后端算好写在 claim.view（tools/ci.py claim_view），这里只读。
+const equivalent = (c: Rec): boolean => c.view?.equiv === true
+const confirmed = (c: Rec): boolean => c.view?.confirmed === true
 
 const secondId = (cid: string) => {
   const [fid, name] = cid.split('.')
@@ -217,7 +205,7 @@ export function buildAiTodo(
   const appeal = appealAll.filter((c) => tries(c.appeal) < TRIES)
 
   // 定性：已确认、还没过自动关卡的（先证伪的先做，oldest_first）
-  const judgeAll = cs.filter((c) => confirmed(c, claims) && !c.judge)   // 维护者核对过的也要定性（和 ai_desk.todo 同口径）
+  const judgeAll = cs.filter((c) => confirmed(c) && !c.judge)   // 维护者核对过的也要定性（和 ai_desk.todo 同口径）
   const judge = judgeAll.filter((c) => Number(c.judge_tries || 0) < TRIES)
     .sort((a, b) => String((a.result || {}).at || '').localeCompare(String((b.result || {}).at || '')) || String(a.id).localeCompare(String(b.id)))
 
@@ -284,7 +272,7 @@ export function buildAiTodo(
       && (c.equiv || []).some((e: Rec) => e.other === b.id)
   }
   const activeSecond = (c: Rec) => {
-    if (!needsSecond(c) || (c.status === 'pending' ? blindEquivalent(c) : equivalent(c, claims))) return false
+    if (!needsSecond(c) || (c.status === 'pending' ? blindEquivalent(c) : equivalent(c))) return false
     if (c.status === 'proved') return !superseded.has(c.form) && !dirty.has(c.form)
     if (c.status === 'refuted' && superseded.has(c.form)) {
       const f = forms[c.form] || {}

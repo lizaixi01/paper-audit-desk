@@ -1582,7 +1582,7 @@ async function suiteFindings() {
         && sections.published.every(x => !misExpected.includes(x.paper))
         && misExpected.length === expected.misprints),
     sections && { open: sections.misprintOpen, count: sections.misprintCount, rows: sections.misprints, expected: misExpected, overviewMisprints: expected.misprints });
-  check('findings「复核中」列 overview.found 里未公示的论文，链到 /results?paper=…，标签为等 AI 复核',
+  check('findings「复核中」列 overview.sections.reviewing 里的论文，链到 /results?paper=…，标签为等 AI 复核',
     !!sections && (expected.reviewing.length === 0
       ? sections.reviewingHead === ''
       : sections.reviewingHead === '复核中 ' + expected.reviewing.length + ' 篇'
@@ -3275,20 +3275,20 @@ function buildExpected() {
   const isTrue = v => v === true || v === 'True' || v === 'true' || v === 1 || v === '1';
   const boardTop = leaderboard.filter(b => Number(b.points) > 0).length;
 
-  // ── 首页 / 加入页统计：照搬 web/src/lib/stats.ts（overviewSets / problemStages / poolState / participants）──
-  // 早期结果：findings.json 里 source 不是 desk 的论文。
-  const early = [...new Set(findings.filter(f => String(f.source == null ? '' : f.source) !== 'desk').map(f => f.paper))];
+  // ── 首页 / 加入页统计 ──
+  // 问题论文的阶段数和名单由后端算好写在 overview.json（tools/lean_desk.py overview()：stages / problems）。
+  // 这里只读字段，核对「页面显示的 = JSON 里写的」，不照搬规则重推。字段缺了说明数据还是旧格式，直接报错。
   const found = overview.found || [];
   const auditedSet = new Set((overview.audited || []).map(String));
-  const problemSet = new Set([...found.map(f => String(f.paper)), ...early]);
-  const foundSeen = new Set(found.map(f => String(f.paper)));
-  const stageCount = name => found.filter(f => f.stage === name).length;
-  const earlyExtra = early.filter(p => !foundSeen.has(p)).length;
+  if (!overview.stages || !Array.isArray(overview.problems)) {
+    throw new Error('data/overview.json 没有 stages / problems（旧格式）：等机器人同步一次数据后拉最新 main 再测');
+  }
+  const problemSet = new Set(overview.problems.map(String));
   const stages = {
-    published: found.length - stageCount('pending') + earlyExtra,   // 早期结果、旧数据里的 publishing 都算进已公示
-    pending: stageCount('pending'),
-    early: earlyExtra,
-    total: found.length + earlyExtra,
+    published: Number(overview.stages.published),
+    pending: Number(overview.stages.pending),
+    early: Number(overview.stages.early),
+    total: Number(overview.stages.total),
   };
   // desk.ts isOpen：没人领、在 check、或 done 但还有线索。
   const isOpenTask = id => { const c = claims[id]; return !c || c.status === 'check' || (c.status === 'done' && (c.leads || []).length > 0); };
@@ -3321,42 +3321,25 @@ function buildExpected() {
   const activeUsers = new Set();
   leaderboard.forEach(b => { if (b.user && Number(b.points) > 0) activeUsers.add(term(b.user)); });
   Object.values(claims).forEach(c => { if (c && c.user && c.status === 'claimed') activeUsers.add(term(c.user)); });
-  // 问题页三块：已公示（desk findings + lean_queue 里 lean_confirmed 且不在 findings 的）/ 复核中 / 早期结果。
+  // 问题页四块各列哪些论文：后端分好写在 overview.sections（tools/lean_desk.py sections()），这里只读，不重推规则。
+  // 页面一条展示厅记录或一条队列线索一行，所以按「在不在那一块里」从 findings / lean_queue 里挑出行。
+  if (!overview.sections) throw new Error('data/overview.json 没有 sections（旧格式）：等机器人同步一次数据后拉最新 main 再测');
+  const section = key => new Set((overview.sections[key] || []).map(String));
+  const secPublished = section('published'), secEarly = section('early'), secMisprints = section('misprints');
   const findingPapers = new Set(findings.map(f => f.paper));
-  // The queue can carry a confirmed counterexample ahead of public review.
-  const awaitingReview = new Set(found.filter(f => f.stage === 'pending').map(f => f.paper));
-  const queueConfirmed = leanQueue.filter(x => !awaitingReview.has(x.paper) && x.lean && x.lean.status === 'lean_confirmed' && !findingPapers.has(x.paper)).map(x => x.paper);
-  // 只有笔误或轻微问题的（desk 来源、sev 是笔误或轻微）不算「找到问题」，问题页单列「只有笔误或轻微问题」
-  const isDeskMisprint = f => String(f.source == null ? '' : f.source) === 'desk' && ['笔误', '轻微'].includes(String(f.sev || ''));
-  const deskFindings = findings.filter(f => String(f.source == null ? '' : f.source) === 'desk' && !isDeskMisprint(f)).map(f => f.paper);
-  // 另有实质性问题在等 AI 复核的（overview.found 里）不算「只有笔误」，和首页 misprints 同一口径，放进「复核中」
-  const foundPapers = new Set(found.map(f => String(f.paper)));
-  const misprintFindings = findings.filter(f => isDeskMisprint(f) && !foundPapers.has(String(f.paper))).map(f => f.paper);
-  const earlyFindings = findings.filter(f => String(f.source == null ? '' : f.source) !== 'desk').map(f => f.paper);
-  const shown = new Set([...deskFindings, ...misprintFindings, ...earlyFindings, ...queueConfirmed]);
-  const reviewing = found.filter(f => f.stage === 'pending' && !shown.has(f.paper)).map(f => ({ paper: String(f.paper), stage: f.stage }));
+  const deskFindings = findings.filter(f => secPublished.has(String(f.paper))).map(f => f.paper);
+  const queueConfirmed = leanQueue.filter(x => x.lean && x.lean.status === 'lean_confirmed' && secPublished.has(String(x.paper)) && !findingPapers.has(x.paper)).map(x => x.paper);
+  const misprintFindings = findings.filter(f => secMisprints.has(String(f.paper))).map(f => f.paper);
+  const earlyFindings = findings.filter(f => secEarly.has(String(f.paper))).map(f => f.paper);
+  const reviewing = (overview.sections.reviewing || []).map(paper => ({ paper: String(paper), stage: 'pending' }));
 
   // Lean 命题读数与 Overview 的 leanKpis / leanFormEntries 口径一致。
   const leanForms = Object.values(lean.forms || {});
   const leanClaims = Object.values(lean.claims || {});
-  const sameUser = (a, b) => term(a && a.user) === term(b && b.user);
-  const confirmedLean = c => {
-    if (!c || c.status !== 'refuted') return false;
-    const all = lean.claims || {};
-    return (c.equiv || []).some(e => {
-      const other = all[e.other];
-      return other && ['second', 'frozen', 'proved', 'refuted'].includes(other.status) && !sameUser(other, c);   // ci.VALID_PARTNER_STATUSES
-    });
-  };
-  // 与 web/src/lib/desk.ts 的 isLeanDone 同口径：证伪 + 他人第二版等价（非作废）+ 没有未处理的异议，
-  // 且已重算核对，或自动关卡通过（过了关卡就公示，没有公示期）。
-  const hasOpenReport = c => ((c && c.reports) || []).some(r => String((r && r.status) || '') === 'open');
-  const leanDone = leanClaims.filter(c => {
-    if (!confirmedLean(c) || hasOpenReport(c)) return false;
-    if (c.checked) return true;
-    const judge = c && c.judge;
-    return isTrue(judge && judge.passed);
-  }).length;
+  // Lean 确认有问题（已公示）：读后端写在每条命题上的 view.public（tools/ci.py claim_view），不在这里重推规则。
+  const leanDone = leanClaims.filter(c => c && c.view && c.view.public === true).length;
+  const leanNoView = leanClaims.filter(c => !(c && c.view && typeof c.view.step === 'string' && 'public' in c.view)).length;
+  if (leanNoView) throw new Error('data/lean.json 有 ' + leanNoView + ' 条命题没有 view（旧格式）：等后端保存一次再测');
 
   // ── 贡献榜 / 用户页（新结构）────────────────────────────────
   // 榜单序：points > 0，保持 data 顺序（页面 rank = 该序 +1）；@user 现在是站内链接。

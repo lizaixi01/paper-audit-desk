@@ -103,7 +103,7 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
     }
     return map
   }, [lean])
-  const filtered = useMemo(() => filterLeanEntries(entries, filter, lean), [entries, filter, lean])
+  const filtered = useMemo(() => filterLeanEntries(entries, filter), [entries, filter])
   const hits = useMemo(() => {
     const matches = searchLeanEntries(filtered, query)
     return sort === 'oldest' ? [...matches].sort((a, b) => a.issue - b.issue) : matches
@@ -184,9 +184,9 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
             </div>
           )}
           {pageRows.map(entry => (
-            <LeanFormRow key={entry.id} entry={entry} lean={lean} byClaim={byClaim} filter={filter}
+            <LeanFormRow key={entry.id} entry={entry} byClaim={byClaim} filter={filter}
               stats={formStats.get(entry.id)}
-              hasEvidence={published.has(entry.paper) && entry.claims.some(c => isLeanDone(c, lean))} />
+              hasEvidence={published.has(entry.paper) && entry.claims.some(isLeanDone)} />
           ))}
           {!pageRows.length && (emptyPaper ? (
             <div className="no-match paper-pending">
@@ -240,14 +240,13 @@ type FormStats = { total: number; proved: number; frozen: number }
 
 type LeanFormRowProps = {
   entry: LeanFormEntry
-  lean?: LeanData | null
   byClaim: boolean
   filter: LeanFilter
   stats?: FormStats
   hasEvidence: boolean
 }
 
-function LeanFormRow({ entry, lean, byClaim, filter, stats, hasEvidence }: LeanFormRowProps) {
+function LeanFormRow({ entry, byClaim, filter, stats, hasEvidence }: LeanFormRowProps) {
   // null means never opened. Keep the typeset body through the collapse
   // animation, but don't build every formula and action during navigation.
   const [expanded, setExpanded] = useVisitState<boolean | null>('form:' + entry.id, null)
@@ -311,13 +310,13 @@ function LeanFormRow({ entry, lean, byClaim, filter, stats, hasEvidence }: LeanF
           {!byClaim && entry.form.skipped?.map(s => [s.label, s.why].join(' ')).join(' ')}
         </span>
       ) : (
-        <ClaimBody entry={entry} lean={lean} byClaim={byClaim} filter={filter} stats={stats} hasEvidence={hasEvidence} />
+        <ClaimBody entry={entry} byClaim={byClaim} filter={filter} stats={stats} hasEvidence={hasEvidence} />
       )}
     </details>
   )
 }
 
-function ClaimBody({ entry, lean, byClaim, filter, stats, hasEvidence }: LeanFormRowProps) {
+function ClaimBody({ entry, byClaim, filter, stats, hasEvidence }: LeanFormRowProps) {
   const skipped = byClaim ? [] : entry.form.skipped || []
   const notices = leanFormNotices(entry.form, entry.allSkipped)
   const text = useContext(TextCtx)
@@ -377,7 +376,7 @@ function ClaimBody({ entry, lean, byClaim, filter, stats, hasEvidence }: LeanFor
           {entry.claims.length ? (
             <ul className="space-y-3">
               {entry.claims.map((claim) => (
-                <ClaimRow key={claim.id} claim={claim} lean={lean} />
+                <ClaimRow key={claim.id} claim={claim} />
               ))}
             </ul>
           ) : (
@@ -414,7 +413,7 @@ function ClaimBody({ entry, lean, byClaim, filter, stats, hasEvidence }: LeanFor
   )
 }
 
-function ClaimRow({ claim, lean }: { claim: LeanClaim; lean?: LeanData | null }) {
+function ClaimRow({ claim }: { claim: LeanClaim }) {
   const owner = claimOwner(useContext(OwnerCtx), claim.id)
   return (
     <li className="border-b border-line pb-3 last:border-0 last:pb-0">
@@ -423,7 +422,7 @@ function ClaimRow({ claim, lean }: { claim: LeanClaim; lean?: LeanData | null })
         <span className="min-w-0 flex-1 text-sm leading-6 text-ink">
           <MathText text={str(claim.label)} />
         </span>
-        <Tag tag={leanStatusTag(claim, lean)} className="shrink-0" />
+        <Tag tag={leanStatusTag(claim)} className="shrink-0" />
       </div>
       {owner && <OwnerLine owner={owner} />}
       {claim.plain && (

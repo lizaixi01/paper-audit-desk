@@ -64,20 +64,9 @@ def slim_lean(lean: dict) -> dict:
 
 
 def claim_view(c: dict, claims: dict) -> str | None:
-    """这条命题在「Lean 确认」上走到哪一步；还不是 Lean 确认（证伪 + 独立第二版等价）时返回 None，页面按 status 显示。
-    done 能公示（ci.published，和问题页、首页同一口径）；其余是确认了但还没公示的原因。
-    前端 web/src/lib/lean.ts 的 VIEW_TAGS 按这里的取值显示文案。"""
-    if ci.published(c, claims):
-        return 'done'
-    if not ci.lean_confirmed(c, claims):
-        return None
-    open_reports = [r for r in c.get('reports') or [] if r.get('status') == 'open']
-    if open_reports:
-        return 'gate_review' if all(r.get('auto') for r in open_reports) else 'reported'
-    judge = c.get('judge')
-    if judge and (judge.get('version') or {}).get('corrected_in'):
-        return 'corrected'
-    return 'gate_failed' if judge else 'gate_wait'
+    """这条命题在「Lean 确认」上走到哪一步的代码；还不是 Lean 确认（证伪 + 独立第二版等价）时返回 None，页面按 status 显示。
+    规则只在 tools/ci.py claim_view（取它的 step，取值见那里），这里不另写一份。每次发布现算，不依赖 lean.json 里存的 view。"""
+    return ci.claim_view(c, claims)['step'] or None
 
 
 FORM_INDEX = ('paper', 'user', 'version', 'issue', 'all_skipped')

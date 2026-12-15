@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { AUDIT_STANDARD, GITHUB, LEAN_PROCESS, SITE } from '../lib/site'
 import { useSelectionRail } from '../lib/useSelectionRail'
-import { earlyPapers, problemStages } from '../lib/stats'
+import { problemStages } from '../lib/stats'
 import { useData } from '../lib/useData'
 import BrandMark from './BrandMark'
 import Avatar from './Avatar'
@@ -31,8 +31,8 @@ function subscribe(notify: () => void) {
 
 // Both layouts use the same destinations, counters and active state.
 function MenuLinks({ section, active, show, close }: Props & { section: Section; active: boolean; close: () => void }) {
-  const { data } = useData(active && section.id === 'findings' ? ['overview', 'findings'] : [])
-  const stages = data.overview && data.findings ? problemStages(data.overview, earlyPapers(data.findings)) : undefined
+  const { data } = useData(active && section.id === 'findings' ? ['overview'] : [])
+  const stages = problemStages(data.overview)
   const { pathname, search, hash } = useLocation()
 
   function page(to: string, label: ReactNode, anchor?: string, count?: number) {

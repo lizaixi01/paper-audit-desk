@@ -52,6 +52,7 @@ function sample(): LeanData {
       'A1.claim_4': claim('A1.claim_4', 'A1', 'refuted', {
         checked: { user: 'carol' },
         equiv: [{ other: 'A2.claim_1' }],
+        view: { equiv: true, confirmed: true, public: true, step: 'done' },
       }),
     },
   }
@@ -69,56 +70,42 @@ describe('leanKpis', () => {
 
 describe('leanStatusTag', () => {
   const lean = sample()
+  // lean.json / lean_list.json 的形状：view 是对象，代码在 step
+  const at = (step: string, extra: Partial<LeanClaim> = {}) =>
+    claim('X.claim_1', 'X', 'refuted', { view: { equiv: true, confirmed: step !== '', public: step === 'done', step }, ...extra })
 
-  it('puts Lean 确认 before the double-proof label', () => {
-    expect(leanStatusTag(lean.claims!['A1.claim_4'], lean)).toEqual({ label: 'Lean 确认有问题', tone: 'vermilion' })
+  it('turns the step the backend wrote into a label, whatever the other fields say', () => {
+    expect(leanStatusTag(lean.claims!['A1.claim_4'])).toEqual({ label: 'Lean 确认有问题', tone: 'vermilion' })
+    // 规则只在后端：这里不看 equiv / judge / reports，只读 step。judge.passed 也不会让它变成已公示
+    expect(leanStatusTag(at('gate_wait', { judge: { passed: true } }))).toEqual({ label: 'Lean 确认 · 等自动关卡', tone: 'amber' })
+    expect(leanStatusTag(at('gate_review'))).toEqual({ label: 'Lean 确认 · 公示前 AI 复核写法', tone: 'amber' })
+    expect(leanStatusTag(at('reported'))).toEqual({ label: 'Lean 确认 · 有异议，已撤下公示', tone: 'amber' })
+    expect(leanStatusTag(at('gate_failed'))).toEqual({ label: 'Lean 确认 · 自动关卡没通过', tone: 'neutral' })
+    expect(leanStatusTag(at('corrected', { judge: { version: { corrected_in: 'v4' } } }))).toEqual({ label: '已在 v4 改正', tone: 'neutral' })
   })
 
-  it('walks the judge gate: waiting > done, no publicity wait', () => {
-    const refuted = { ...lean.claims!['A1.claim_4'], checked: undefined }
-    expect(leanStatusTag(refuted, lean)).toEqual({ label: 'Lean 确认 · 等自动关卡', tone: 'amber' })
-
-    // 过了关卡就公示，旧数据里 publish_at 在未来的也一样
-    const oldPublishing = { ...refuted, judge: { passed: true, publish_at: '2099-01-01T00:00:00Z' } }
-    expect(leanStatusTag(oldPublishing, lean)).toEqual({ label: 'Lean 确认有问题', tone: 'vermilion' })
-
-    const published = { ...refuted, judge: { passed: true, publish_at: '2020-01-01T00:00:00Z' } }
-    expect(leanStatusTag(published, lean)).toEqual({ label: 'Lean 确认有问题', tone: 'vermilion' })
+  it('shows the plain status when the step is empty (not a Lean confirmation)', () => {
+    expect(leanStatusTag(at(''))).toEqual({ label: 'Lean 证伪 · 待第二版等价', tone: 'amber' })
+    expect(leanStatusTag(claim('X.claim_1', 'X', 'second', { view: '' }))).toEqual({ label: '审计台 AI 第二版 · 只用来证等价', tone: 'neutral' })
+    expect(leanStatusTag(claim('X.claim_1', 'X', 'weird', { view: '' }))).toEqual({ label: 'weird', tone: 'neutral' })
   })
 
-  it('pauses a published confirmation when someone objects', () => {
-    const disputed = {
-      ...lean.claims!['A1.claim_4'],
-      checked: undefined,
-      judge: { passed: true, publish_at: '2020-01-01T00:00:00Z' },
-      reports: [{ status: 'open', issue: 1641 }],
-    }
-    expect(leanStatusTag(disputed, lean)).toEqual({ label: 'Lean 确认 · 有异议，已撤下公示', tone: 'amber' })
-    expect(leanKpis(lean).done).toBe(1)
-  })
-
-  it('reports a corrected version or a failed gate', () => {
-    const refuted = { ...lean.claims!['A1.claim_4'], checked: undefined }
-    expect(leanStatusTag({ ...refuted, judge: { version: { corrected_in: 'v4' } } }, lean)).toEqual({
-      label: '已在 v4 改正',
-      tone: 'neutral',
-    })
-    expect(leanStatusTag({ ...refuted, judge: { recompute: { ok: false } } }, lean)).toEqual({
-      label: 'Lean 确认 · 自动关卡没通过',
+  it('says the data is updating when the backend has not written a step yet', () => {
+    expect(leanStatusTag(lean.claims!['A1.claim_1'])).toEqual({ label: '数据更新中', tone: 'neutral' })
+    // view 是对象但没有 step（后端第一步写的旧形状）：同样不猜
+    expect(leanStatusTag(claim('X.claim_1', 'X', 'refuted', { view: { confirmed: true, public: true } }))).toEqual({
+      label: '数据更新中',
       tone: 'neutral',
     })
   })
 
-  it('falls back to the shared status tags', () => {
-    expect(leanStatusTag(lean.claims!['A1.claim_1'], lean)).toEqual({
-      label: '已冻结 · 可证明或证伪',
-      tone: 'amber',
-    })
-    expect(leanStatusTag(claim('X.claim_1', 'X', 'second'), lean)).toEqual({
-      label: '审计台 AI 第二版 · 只用来证等价',
-      tone: 'neutral',
-    })
-    expect(leanStatusTag(claim('X.claim_1', 'X', 'weird'), lean)).toEqual({ label: 'weird', tone: 'neutral' })
+  it('counts done from the step only', () => {
+    const data = sample()
+    data.claims!['A1.claim_4'].view = { equiv: true, confirmed: true, public: false, step: 'reported' }
+    expect(leanKpis(data).done).toBe(0)
+    // 旧数据没有 view：不拿 checked / judge 猜
+    delete data.claims!['A1.claim_4'].view
+    expect(leanKpis(data).done).toBe(0)
   })
 })
 
@@ -168,18 +155,18 @@ describe('按首页读数筛选命题', () => {
   data.forms!.A2.user = 'desk-ai'
   const entries = leanFormEntries(data)
   it('参与者提交排除第二版和整篇跳过', () => {
-    expect(filterLeanEntries(entries, 'forms', data).map(e => e.id)).toEqual(['A1'])
-    expect(filterLeanEntries(entries, 'all', data)).toBe(entries)
+    expect(filterLeanEntries(entries, 'forms').map(e => e.id)).toEqual(['A1'])
+    expect(filterLeanEntries(entries, 'all')).toBe(entries)
   })
   it.each(['proved', 'frozen', 'done'] as const)('%s 的条数和顶部读数一致，不混入同份提交的其他命题', key => {
-    const rows = filterLeanEntries(entries, key, data)
+    const rows = filterLeanEntries(entries, key)
     expect(rows.flatMap(row => row.claims)).toHaveLength(leanKpis(data)[key])
     expect(rows[0].tag.label).toContain(rows[0].claims.length + ' 条')
     expect(rows[0].claims.every(c => c.status === (key === 'done' ? 'refuted' : key))).toBe(true)
     expect(entries[0].claims).toHaveLength(5)
   })
   it('筛选后可检索用户和命题编号', () => {
-    const rows = filterLeanEntries(entries, 'frozen', data)
+    const rows = filterLeanEntries(entries, 'frozen')
     expect(searchLeanEntries(rows, '@ALICE')).toHaveLength(1)
     expect(searchLeanEntries(rows, 'A1.claim_2')).toHaveLength(1)
     expect(searchLeanEntries(rows, 'A1.claim_3')).toHaveLength(0)
@@ -276,11 +263,11 @@ describe('leanFromIndex', () => {
   })
 
   it('uses the backend view for tags, done and the KPI instead of recomputing', () => {
-    expect(isLeanDone(lean.claims!['A1.claim_2'], lean)).toBe(true)
-    expect(isLeanDone(lean.claims!['A1.claim_1'], lean)).toBe(false)
-    expect(leanStatusTag(lean.claims!['A1.claim_2'], lean).label).toBe('Lean 确认有问题')
-    expect(leanStatusTag(lean.claims!['A1.claim_3'], lean).label).toBe('已在 v4 改正')
-    expect(leanStatusTag(lean.claims!['A1.claim_1'], lean).label).toBe('已冻结 · 可证明或证伪')
+    expect(isLeanDone(lean.claims!['A1.claim_2'])).toBe(true)
+    expect(isLeanDone(lean.claims!['A1.claim_1'])).toBe(false)
+    expect(leanStatusTag(lean.claims!['A1.claim_2']).label).toBe('Lean 确认有问题')
+    expect(leanStatusTag(lean.claims!['A1.claim_3']).label).toBe('已在 v4 改正')
+    expect(leanStatusTag(lean.claims!['A1.claim_1']).label).toBe('已冻结 · 可证明或证伪')
     expect(leanKpis(lean)).toEqual({ forms: 1, frozen: 1, proved: 0, done: 1 })
   })
 

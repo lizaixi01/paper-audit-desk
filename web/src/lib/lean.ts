@@ -1,6 +1,6 @@
 import type { LeanClaim, LeanData, LeanDetail, LeanForm } from './types'
 import { bool, num, paperQuery, str, term } from './format'
-import { hasOpenReport, isConfirmedClaim, isLeanDone, LEAN_STATUS, onlyGateReview, type Tag } from './desk'
+import { isLeanDone, LEAN_STATUS, STALE_TAG, viewStep, type Tag } from './desk'
 import { REPO } from './site'
 
 export interface LeanKpis {
@@ -10,7 +10,7 @@ export interface LeanKpis {
   frozen: number
   /** Lean 证明成立的命题数。 */
   proved: number
-  /** 双人等价、已重算核对，被记为 Lean 确认有问题的命题数。 */
+  /** Lean 确认有问题、已公示的命题数（后端 view.public）。 */
   done: number
 }
 
@@ -77,16 +77,18 @@ export const leanKpis = (lean?: LeanData | null): LeanKpis => {
     forms: forms.filter(participantForm).length,
     frozen: claims.filter((c) => str(c.status) === 'frozen').length,
     proved: claims.filter((c) => str(c.status) === 'proved').length,
-    done: claims.filter((c) => isLeanDone(c, lean)).length,
+    done: claims.filter(isLeanDone).length,
   }
 }
 
 /**
- * 状态标签优先级：Lean 确认（过了自动关卡即公示）> 异议/改正/自动关卡 > 原始状态。
- * 证伪 + 第二版等价只是「Lean 确认」的前一步，自动关卡没过还不算确认。
+ * 命题的状态标签。走到哪一步由后端算好（viewStep，优先级：已公示 > 异议 / 改正 / 自动关卡 > 原始状态），
+ * 这里只把代码显示成文字；数据还没带这个字段时显示「数据更新中」。
  */
-export function leanStatusTag(claim: LeanClaim, lean?: LeanData | null): Tag {
-  switch (leanView(claim, lean)) {
+export function leanStatusTag(claim: LeanClaim): Tag {
+  const step = viewStep(claim)
+  if (step === undefined) return STALE_TAG
+  switch (step) {
     case 'done': return { label: 'Lean 确认有问题', tone: 'vermilion' }
     case 'gate_review': return { label: 'Lean 确认 · 公示前 AI 复核写法', tone: 'amber' }
     case 'reported': return { label: 'Lean 确认 · 有异议，已撤下公示', tone: 'amber' }
@@ -95,20 +97,6 @@ export function leanStatusTag(claim: LeanClaim, lean?: LeanData | null): Tag {
     case 'gate_wait': return { label: 'Lean 确认 · 等自动关卡', tone: 'amber' }
   }
   return LEAN_STATUS[str(claim.status)] || { label: str(claim.status), tone: 'neutral' }
-}
-
-/**
- * 「Lean 确认」进展，取值同 tools/web_data.py claim_view：有后端算好的 view 就用它；
- * 读的是完整 lean.json（离线快照、退回）时按记录算（规则和 ci.published 一致）。
- */
-export function leanView(claim: LeanClaim, lean?: LeanData | null): string {
-  if (claim.view !== undefined) return claim.view
-  if (isLeanDone(claim, lean)) return 'done'
-  if (!isConfirmedClaim(claim, lean)) return ''
-  if (onlyGateReview(claim)) return 'gate_review'
-  if (hasOpenReport(claim)) return 'reported'
-  if (claim.judge?.version?.corrected_in) return 'corrected'
-  return claim.judge ? 'gate_failed' : 'gate_wait'
 }
 
 /** 表单右侧的汇总标签：跳过整篇，或「N 条 · @user」。 */
@@ -174,11 +162,11 @@ export function leanFormEntries(lean?: LeanData | null, titles: Record<string, s
 export type LeanFilter = 'all' | keyof LeanKpis
 
 /** 按命题筛选时，只列出匹配的命题，保留原表单用于跳转。 */
-export function filterLeanEntries(entries: LeanFormEntry[], filter: LeanFilter, lean?: LeanData | null) {
+export function filterLeanEntries(entries: LeanFormEntry[], filter: LeanFilter) {
   if (filter === 'all') return entries
   if (filter === 'forms') return entries.filter(e => participantForm(e.form))
   return entries.flatMap(entry => {
-    const claims = entry.claims.filter(c => filter === 'done' ? isLeanDone(c, lean) : c.status === filter)
+    const claims = entry.claims.filter(c => filter === 'done' ? isLeanDone(c) : c.status === filter)
     return claims.length ? [{ ...entry, claims, tag: leanFormTag(false, claims.length, entry.user) }] : []
   })
 }
