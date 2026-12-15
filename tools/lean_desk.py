@@ -793,7 +793,7 @@ def record_second(it, cid, imports, body, agent, s):
     c, sid, n = s['claims'][cid], second_id(cid), it['number']
     if sid in s['forms']:   # 覆盖审计台 AI 以前写的、判不出的第二版（replaceable_second）
         s['claims'].pop(f'{sid}.claim_1', None)
-        for k in ('differ', 'second_redone'):   # 参与者的版本重新算：判不出时还能再派一个人写一次
+        for k in ('differ', 'second_redone', 'second_redos', 'equiv_rescued'):   # 参与者的版本重新算：判不出时还能接着补证、重写
             c.pop(k, None)
     lean_check.module_path(f'Audit.{sid}').parent.mkdir(parents=True, exist_ok=True)
     lean_check.module_path(f'Audit.{sid}').write_text(lean_check.wrap(f'Audit.{sid}', imports, body), encoding='utf-8')
@@ -982,7 +982,7 @@ def revoke_equiv(s, module, why):
             continue
         c['equiv'] = [e for e in c['equiv'] if equiv_module(e) != module]
         c.setdefault('vacuous_equiv', []).extend(dict(e, why=str(why)[:300], revoked_at=now) for e in gone)
-        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone'):   # 以前的「重写过一次」是在空洞等价规则下发生的，作废后重新算
+        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone', 'second_redos', 'equiv_rescued'):   # 以前的重写、补证是在空洞等价规则下发生的，作废后重新算
             c.pop(k, None)
         f = s['forms'].get(c['form']) or {}
         if f.get('user') == AI_USER:
@@ -1049,8 +1049,28 @@ def apply_equiv_audit(s, v):
     return notes
 
 
+SECOND_REDOS = 3     # 两版证不出等价、两家模型也判不出原版错：第二版最多重写几次（以前只重写一次，12-15 停住了 1300 多条没人看）
+REDO_PER_RUN = 100   # 存量里停住的，每次记录最多复活几条（每条一段 issue 正文进度，免得一次改上千个 issue 撞限流）
+
+
+def second_redos(c):
+    """第二版已经重写过几次。以前只记 second_redone（只重写一次），有它就算一次。"""
+    return int(c.get('second_redos') or (1 if c.get('second_redone') else 0))
+
+
+def differ_kind(vs):
+    """两家模型对照原文的判断归类：equivalent（都说其实等价）、original（都说原版读错）、second（都说第二版读错）、split（意见不一）。"""
+    if len(vs) >= 2 and all(x.get('equivalent') for x in vs):
+        return 'equivalent'
+    says = {x.get('matches') for x in vs}
+    if len(vs) >= 2 and not any(x.get('equivalent') for x in vs) and len(says) == 1:
+        return {'second': 'original', 'first': 'second'}.get(says.pop(), 'split')
+    return 'split'
+
+
 def redo_second(s, c, write):
-    """删掉第二版，重新盲写一次（每条只重写一次，记在 second_redone）。交一份审一份时重新派给另一个参与者。"""
+    """删掉第二版，重新盲写（每条最多 SECOND_REDOS 次，记在 second_redos）。重写用强模型（escalate）：
+    第一版是快速模型写的，读错了再用同一档模型写多半还是错。交一份审一份时重新派给另一个参与者。"""
     sid = second_id(c['id'])
     author = (s['forms'].get(sid) or {}).get('user')
     if author and author.lower() != AI_USER:   # 写坏过的人不再派同一条
@@ -1063,29 +1083,65 @@ def redo_second(s, c, write):
     s['claims'].pop(f'{sid}.claim_1', None)
     for k in ('ai_equiv', 'ai_differ', 'differ'):
         c.pop(k, None)
-    c['ai_second'] = dict(tries=0)
+    c['ai_second'] = dict(tries=0, escalate=True)
+    c['second_redos'] = second_redos(c) + 1
     c['second_redone'] = ci.now()
 
 
-def redo_unclear(s, write=False):
-    """以前判成「说不清」就停住、第二版没重写过的：按现在的规则删掉第二版重写一次（不用再问模型）。"""
-    notes = []
-    for c in active_second_claims(s):   # 被新版覆盖的旧提交不会再写第二版：不动，免得删了却不重写
-        d = c.get('differ') or {}
-        sid = second_id(c['id'])
-        if d.get('outcome') != 'unclear' or c.get('second_redone') or second_done(s, c) or sid not in s['forms']:
-            continue
-        issue = (c.get('result') or {}).get('issue') or s['forms'][c['form']].get('issue')
+def unclear_next(s, c, vs, write):
+    """两版证不出等价、两家模型也没一致地说原版读错时，下一步做什么（不再问模型）：
+    - 两家都说其实等价、还没补证过的：换强模型再证等价（只补一次；交一份审一份以后交的不调模型，跳过）；
+    - 否则第二版没重写满 SECOND_REDOS 次：删掉重写；
+    - 都用完了：返回 None，停住等人看。返回 'equiv' / 'redo' / None。"""
+    if differ_kind(vs) == 'equivalent' and not c.get('equiv_rescued') and (not PEER_SECOND or legacy(s, c)):
+        for k in ('ai_differ', 'differ'):
+            c.pop(k, None)
+        c['ai_equiv'] = dict(tries=1)   # tries >= 1：ai_desk 直接走强模型证等价（equiv_chain retry_round>=1）
+        c['equiv_rescued'] = ci.now()
+        return 'equiv'
+    if second_redos(c) < SECOND_REDOS:
         redo_second(s, c, write)
-        notes.append(progress(issue, c['id'], f'审计台 AI 写的第二版 `{sid}.claim_1` 和 `{c["id"]}` 一直证不出等价，两家模型对照原文也没有一致地指出是哪一版读错了。'
-                                             '已删掉第二版，' + ('会重新派给一位参与者盲写。' if PEER_SECOND and not legacy(s, c)
-                                                               else '之后的巡检会重新盲写一次。')))
+        return 'redo'
+    return None
+
+
+def unclear_text(s, c, step, why, gist=''):
+    """unclear_next 之后写进 issue 正文的进度。"""
+    b = f'{second_id(c["id"])}.claim_1'
+    head = f'第二版 `{b}` 和 `{c["id"]}` 一直证不出等价。两家模型分别对照原文，{why}' + (f'（{gist[:400]}）' if gist else '') + '。'
+    if step == 'equiv':
+        return head + '之后的巡检换强模型再证一次等价。'
+    n = second_redos(c)
+    return head + f'已删掉第二版（第 {n} 次重写，最多 {SECOND_REDOS} 次），' + (
+        '会重新派给另一个人盲写。' if PEER_SECOND and not legacy(s, c) else '之后的巡检用强模型重新盲写。')
+
+
+DIFFER_WHY = {'equivalent': '都认为两版其实说的是同一件事，但 Lean 证不出等价', 'second': '都认为是第二版读错了原文',
+              'original': '都认为是原来的形式化读错了原文', 'split': '没有一致地指出是哪一版读错了'}
+
+
+def redo_unclear(s, write=False, limit=REDO_PER_RUN):
+    """以前判成「说不清」停住的（包括重写过一次就停的旧规则）：按现在的规则接着补证或重写（不用再问模型）。
+    每次最多 limit 条，证伪的先做。"""
+    notes = []
+    xs = [c for c in active_second_claims(s)   # 被新版覆盖的旧提交不会再写第二版：不动，免得删了却不重写
+          if (c.get('differ') or {}).get('outcome') == 'unclear' and not second_done(s, c) and second_id(c['id']) in s['forms']]
+    xs.sort(key=lambda c: (c['status'] != 'refuted', c['id']))
+    for c in xs:
+        if len(notes) >= limit:
+            break
+        vs = (c.get('differ') or {}).get('verdicts') or []
+        why = DIFFER_WHY[differ_kind(vs)]
+        issue = (c.get('result') or {}).get('issue') or s['forms'][c['form']].get('issue')
+        step = unclear_next(s, c, vs, write)
+        if step:
+            notes.append(progress(issue, c['id'], unclear_text(s, c, step, why)))
     return notes
 
 
 def apply_differ(s, c, v, n, write):
     """等价试满后两家模型对照原文的判断（ai_desk.differ）。两次都说原来的形式化读错了：记下来、通知提交者，这条不会被确认；
-    其他（第二版读错了、意见不一、说其实等价）删掉第二版重写一次（只重写一次）；重写过还是说不清，才留给人看。"""
+    其他（第二版读错了、意见不一、说其实等价）交给 unclear_next：补证等价或重写第二版，用完次数还是说不清，才留给人看。"""
     notes, sid = [], second_id(c['id'])
     info = c.setdefault('ai_differ', dict(tries=0))
     info['tries'] += n
@@ -1095,20 +1151,17 @@ def apply_differ(s, c, v, n, write):
     if second_done(s, c) or c.get('differ') or sid not in s['forms']:
         return notes
     vs = v.get('verdicts') or []
-    agree = len(vs) >= 2 and not any(x.get('equivalent') for x in vs)
-    says = {x.get('matches') for x in vs}
     gist = '；'.join(dict.fromkeys(str(x.get('difference') or x.get('why') or '')[:300] for x in vs if x.get('difference') or x.get('why')))
-    why = ('都认为两版其实说的是同一件事，但 Lean 证不出等价' if len(vs) >= 2 and all(x.get('equivalent') for x in vs) else
-           '都认为是第二版读错了原文' if agree and says == {'first'} else '没有一致地指出是哪一版读错了')
+    kind = differ_kind(vs)
+    why = DIFFER_WHY[kind]
     b, issue = f'{sid}.claim_1', (c.get('result') or {}).get('issue') or s['forms'][c['form']].get('issue')
-    outcome = 'original' if agree and says == {'second'} else 'unclear'
-    if outcome == 'unclear' and not c.get('second_redone'):
-        # 第二版读错了、意见不一、说不清：都先重写一次第二版（以前只有两家都说第二版错才重写，说不清的一直停着没人看）
-        redo_second(s, c, write)
-        notes.append(progress(issue, c['id'], f'第二版 `{b}` 和 `{c["id"]}` 一直证不出等价。两家模型分别对照原文，{why}'
-                                             + (f'（{gist[:400]}）' if gist else '') + '。已删掉第二版，'
-                                             + ('会重新派给另一个人盲写。' if PEER_SECOND and not legacy(s, c) else '之后的巡检会重新盲写一次。')))
-        return notes
+    outcome = 'original' if kind == 'original' else 'unclear'
+    if outcome == 'unclear':
+        # 第二版读错了、意见不一、说其实等价：先补证或重写（最多 SECOND_REDOS 次），都用完了才停住等人看
+        step = unclear_next(s, c, vs, write)
+        if step:
+            notes.append(progress(issue, c['id'], unclear_text(s, c, step, why, gist)))
+            return notes
     c['differ'] = dict(outcome=outcome, verdicts=vs, at=ci.now())
     if outcome == 'original' and c['status'] == 'pending':   # PR2：冻结前就发现原版读错了，退回给形式化者改
         c['status'] = 'disputed'
@@ -1128,7 +1181,7 @@ def apply_differ(s, c, v, n, write):
                       result_tag('ai-differ', 'original', claims={c['id']: c['status']}, why={c['id']: gist[:500]},
                                  next='python3 desk.py mine --json', message='照 why 改好后重新 formalise')))
     else:
-        notes.append(progress(issue, c['id'], f'`{c["id"]}` 和重写过的第二版 `{b}` 还是证不出等价。两家模型对照原文，{why}'
+        notes.append(progress(issue, c['id'], f'`{c["id"]}` 和第二版 `{b}` 还是证不出等价（第二版重写过 {second_redos(c)} 次）。两家模型对照原文，{why}'
                                              + (f'（{gist[:400]}）' if gist else '') + '。这条停在「未确认」，等人来看。'))
     return notes
 

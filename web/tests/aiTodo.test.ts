@@ -140,6 +140,30 @@ describe('buildAiTodo', () => {
     expect(stage.gaveUp).toBe(1)
   })
 
+  it('queues unclear comparisons for a rewrite until the cap, and does not count concluded ones as given up', () => {
+    const extra = structuredClone(lean) as unknown as { forms: Record<string, object>; claims: Record<string, Record<string, unknown>> }
+    const unclear = { outcome: 'unclear', verdicts: [{ equivalent: false, matches: 'first' }, { equivalent: false, matches: 'first' }] }
+    // A1.claim_1：说不清、第二版只重写过一次 → 还能重写，算待办
+    Object.assign(extra.claims['A1.claim_1'], { ai_equiv: { tries: 3 }, differ: unclear, second_redone: 'x' })
+    const run = () => buildAiTodo(extra as unknown as LeanData, usage, undefined, { peerSecond: false }).stages.find((s) => s.key === 'second')!
+    let stage = run()
+    expect(stage.items.map((i) => [i.id, i.tag])).toEqual([['A5.claim_1', undefined], ['A1.claim_1', '重写第二版']])
+    expect(stage.gaveUp).toBe(0)
+    // 重写满 3 次 → 停住，算试满没做完
+    extra.claims['A1.claim_1'].second_redos = 3
+    stage = run()
+    expect(stage.items.map((i) => i.id)).toEqual(['A5.claim_1'])
+    expect(stage.gaveUp).toBe(1)
+    // 两家都说其实等价、还没补证过 → 先补证等价，算待办
+    extra.claims['A1.claim_1'].differ = { outcome: 'unclear', verdicts: [{ equivalent: true }, { equivalent: true }] }
+    expect(run().items.map((i) => i.id)).toEqual(['A5.claim_1', 'A1.claim_1'])
+    // 两家都判原版读错：有结论了，不算试满没做完
+    extra.claims['A1.claim_1'].differ = { outcome: 'original', verdicts: [] }
+    stage = run()
+    expect(stage.items.map((i) => i.id)).toEqual(['A5.claim_1'])
+    expect(stage.gaveUp).toBe(0)
+  })
+
   it('queues misformalisation reports oldest first', () => {
     const extra = structuredClone(lean) as unknown as { claims: Record<string, Record<string, unknown>> }
     extra.claims['A1.claim_2'].reports = [{ issue: 40, status: 'open' }]

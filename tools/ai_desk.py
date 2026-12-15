@@ -1526,13 +1526,18 @@ def _reusable_second(s, c):
     pid, ver, lbl = c.get('paper'), f.get('version'), c.get('label')
     if not pid or not lbl:
         return None
+    redo = lean_desk.second_redos(c) > 0
     for sf in sorted(s['forms'].values(), key=lambda x: x.get('at') or '', reverse=True):
         if sf.get('user') != lean_desk.AI_USER or not sf.get('second_of'):
             continue
         if sf.get('paper') != pid or sf.get('version') != ver:
             continue
         orig_c = s['claims'].get(sf['second_of']) or {}
-        if (orig_c.get('differ') or {}).get('outcome') == 'second':
+        # 证不出等价的（判过两版不同、或等价试满了还没证出）不复用：以前判的是 outcome == 'second'，这个值从来没写过，等于没挡。
+        # 正在重写的命题只复用证出过等价的第二版，免得删掉坏的第二版又原样拿回同篇另一份同样读错的
+        if orig_c.get('differ') or ((orig_c.get('ai_equiv') or {}).get('tries', 0) >= TRIES and not lean_desk.second_done(s, orig_c)):
+            continue
+        if redo and not lean_desk.second_done(s, orig_c):
             continue
         sc = s['claims'].get(f"{sf['id']}.claim_1") or {}
         if not ci.same(sc.get('label', ''), lbl):
@@ -1578,7 +1583,7 @@ def _reusable_equiv(s, c, new_sid):
         for oc in s['claims'].values():
             if oc['form'] != of['id'] or not oc.get('equiv'):
                 continue
-            if (oc.get('differ') or {}).get('outcome') == 'second':
+            if oc.get('differ'):
                 continue
             if not ci.same(oc.get('label', ''), lbl):
                 continue
