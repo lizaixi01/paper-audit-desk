@@ -99,6 +99,10 @@ describe('leanStatusTag', () => {
     })
   })
 
+  it('does not fall back to the plain status for a step this version does not know', () => {
+    expect(leanStatusTag(at('some_new_step'))).toEqual({ label: '数据更新中', tone: 'neutral' })
+  })
+
   it('counts done from the step only', () => {
     const data = sample()
     data.claims!['A1.claim_4'].view = { equiv: true, confirmed: true, public: false, step: 'reported' }

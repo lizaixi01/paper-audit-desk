@@ -96,6 +96,8 @@ export function leanStatusTag(claim: LeanClaim): Tag {
     case 'gate_failed': return { label: 'Lean 确认 · 自动关卡没通过', tone: 'neutral' }
     case 'gate_wait': return { label: 'Lean 确认 · 等自动关卡', tone: 'amber' }
   }
+  // 后端以后新加的代码、这一版前端还不认识（回访的旧页面可能还缓存着）：不退回原始状态，免得把已确认的显示成没确认
+  if (step) return STALE_TAG
   return LEAN_STATUS[str(claim.status)] || { label: str(claim.status), tone: 'neutral' }
 }
 

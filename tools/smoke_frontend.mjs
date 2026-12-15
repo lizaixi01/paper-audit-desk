@@ -3405,7 +3405,11 @@ function buildExpected() {
   const todayPoints = Number(me.days[ymd(today)] || 0);
 
   // 「得分构成」条数：lean_credits 里该用户（排除 AI4math 时期）有分的动作种类。
-  const SCORE_KIND_IDS = ['problem', 'prove', 'formalise', 'problem_misprint', 'peer', 'refute', 'second', 'review', 'equiv', 'correct', 'refute_misprint', 'second_misprint'];
+  // 种类清单直接从网页的 web/src/lib/score.ts（SCORE_KINDS）读，不在这里另抄一份：抄的清单加了新种类（如 audit、main）会漏。
+  const scoreSrc = readFileSync(join(ROOT, 'web', 'src', 'lib', 'score.ts'), 'utf8');
+  const kindsBlock = (scoreSrc.match(/SCORE_KINDS[^=]*=\s*\[([\s\S]*?)\n\]/) || [])[1] || '';
+  const SCORE_KIND_IDS = [...kindsBlock.matchAll(/kind:\s*'([^']+)'/g)].map(m => m[1]);
+  if (!SCORE_KIND_IDS.length) throw new Error('没从 web/src/lib/score.ts 读到 SCORE_KINDS 的种类清单');
   const creditKinds = new Set();
   for (const credit of leanCredits) {
     if (term(credit.user) !== term(me.user)) continue;

@@ -2060,7 +2060,7 @@ def arxiv_latest(pid):
 
 # ---- 判定与计分 ----
 def save_state(s):
-    """保存 lean.json。保存前给每条命题重算 view（ci.claim_view：是否确认、是否公示、状态标签）。
+    """保存 lean.json。保存前给每条命题重算 view（ci.claim_view：有没有独立等价、是否确认、是否公示、走到哪一步）。
     一条命题的 view 取决于搭档那条的状态，所以每次全部重算；页面和冒烟测试只读 view，不自己推导。"""
     stamp_views(s)
     ci.save(STATE, s)
