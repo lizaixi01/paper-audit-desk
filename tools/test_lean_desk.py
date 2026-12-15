@@ -970,7 +970,8 @@ class PeerFreeze(FlowBase):
         notes = lean_desk.apply_misformal(s, s['claims']['A10.claim_2'], dict(reviews=[ok, ok]))
         self.assertEqual(notes, [])
         self.assertTrue(lean_desk.ai_reviewed_ok(s['claims']['A10.claim_2']))
-        self.assertEqual(lean_desk.open_gate_reviews(s), 0)   # 不重复开
+        self.assertEqual(lean_desk.open_gate_reviews(s), [])   # 不重复开
+        self.assertEqual(sum(1 for r in s['claims']['A10.claim_2']['reports'] if r.get('auto')), 1)
         rows = {(r['user'], r['kind']) for r in lean_desk.credits(s)}
         self.assertIn(('bob', 'peer'), rows)
 
@@ -1006,3 +1007,71 @@ class PeerFreeze(FlowBase):
         notes = lean_desk.apply_differ(s, c, v, 1, write=False)
         self.assertEqual(c['status'], 'disputed')
         self.assertTrue(any('disputed' in n[1] for n in notes))
+
+    def _peer_refuted(self):
+        self.act('formalise 2501.00001', ONE_SHOT_FORM, 'alice', 10)
+        self.act('duty', '', 'bob', 11, cmd='duty')
+        self.act('second A10.claim_2', SECOND, 'bob', 13)
+        self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 15)
+
+    def test_gate_without_verdict_escalates_once_then_maintainer_passes_it(self):
+        self._peer_refuted()
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        self.assertFalse(any(r['kind'].startswith('problem') for r in lean_desk.credits(s)))   # 复核过了再给分
+        split = [dict(verdict='problem', checklist=dict(OK, as_printed=False), readback='x', note='a'), dict(verdict='unclear')]
+        for _ in range(3):
+            lean_desk.apply_misformal(s, c, dict(reviews=split))
+        notes = lean_desk.open_gate_reviews(s)
+        self.assertEqual(len(notes), 1)
+        self.assertIn('/faithful A10.claim_2', notes[0][1])
+        self.assertEqual(lean_desk.open_gate_reviews(s), [])   # 只请一次
+        ci.save(lean_desk.STATE, s)
+        self.act('formalise 2501.00001', '', 'boss', 10, cmd='maintain', comment='/faithful A10.claim_2')
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        self.assertTrue(lean_desk.ai_reviewed_ok(c))
+        self.assertFalse(any(r['status'] == 'open' for r in c['reports']))
+        self.assertTrue(any(r['kind'].startswith('problem') for r in lean_desk.credits(s)))
+
+    def test_human_report_is_accepted_before_the_auto_one(self):
+        self._peer_refuted()
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        c['reports'].append(dict(user='carol', issue=99, at=ci.now(), status='open'))
+        bad = dict(verdict='problem', checklist=dict(OK, as_printed=False), readback='x', note='原文是 n^2 < 100')
+        lean_desk.apply_misformal(s, c, dict(reviews=[bad, bad]))
+        self.assertEqual({r['user']: r['status'] for r in c['reports']}, {'carol': 'accepted', lean_desk.AI_USER: 'duplicate'})
+
+    def test_equiv_with_another_submission_does_not_freeze(self):
+        """只认派来的盲写第二版：小号原样抄一份交 formalise 再证等价，不能绕过复核冻结。"""
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        s = lean_desk.state()   # 小号的接力形式化：直接造一份同篇的提交，原样抄 claim_1
+        s['forms']['A11'] = dict(s['forms']['A10'], id='A11', user='mallory', issue=11)
+        s['claims']['A11.claim_1'] = dict(s['claims']['A10.claim_1'], id='A11.claim_1', form='A11', user='mallory', equiv=[], reviews=[])
+        ci.save(lean_desk.STATE, s)
+        self.act('equiv A10.claim_1 A11.claim_1', PROOF, 'mallory', 12)
+        self.assertEqual(len(self.claim('A10.claim_1')['equiv']), 1)   # 等价本身记下了
+        self.assertEqual(self.claim('A10.claim_1')['status'], 'pending')
+        self.assertEqual(self.claim('A11.claim_1')['status'], 'pending')
+
+    def test_pending_with_second_is_auto_equived_refereed_and_eventually_reviewed(self):
+        import ai_desk
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.act('duty', '', 'bob', 11, cmd='duty')
+        self.act('second A10.claim_1', SECOND_1, 'bob', 12)
+        s = lean_desk.state()
+        _, seconds, _, _, _, differs = ai_desk.todo(s)
+        self.assertIn('A10.claim_1', [c['id'] for c in seconds])          # 自动等价会试
+        s['claims']['A10.claim_1']['ai_equiv'] = dict(tries=9)
+        s['forms']['A10s1']['at'] = '2026-01-01T00:00:00Z'
+        _, _, _, _, _, differs = ai_desk.todo(s)
+        self.assertIn('A10.claim_1', [c['id'] for c in differs])           # 宽限期过了交裁判
+        s['forms']['A10']['at'] = '2026-01-01T00:00:00Z'
+        self.assertIn('A10', lean_desk.review_due_forms(s))                 # 第二版也超过 72 小时：AI 兜底审核
+
+    def test_superseded_pending_form_is_not_handed_out(self):
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.act('formalise 2501.00001', FORM, 'alice', 11)
+        s = lean_desk.state()
+        self.assertEqual({c['form'] for c in lean_desk.duty_pool(s, {})}, {'A11'})

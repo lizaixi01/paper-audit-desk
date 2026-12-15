@@ -192,7 +192,8 @@ export function buildAiTodo(
   const hoursSince = (at: unknown) => { const t0 = Date.parse(String(at || '')); return Number.isFinite(t0) ? (now - t0) / 3600e3 : Infinity }
   const reviewAll = fs.filter((f) => human(f)
     && (byForm.get(f.id) || []).some((c) => c.status === 'pending' && !(c.reviews || []).some((r: Rec) => r.user === AI_USER)
-      && (!peerFreeze || (!forms[secondId(c.id)] && hoursSince(f.at) >= REVIEW_FALLBACK_HOURS))))
+      && (!peerFreeze || (hoursSince(f.at) >= REVIEW_FALLBACK_HOURS
+        && (!forms[secondId(c.id)] || hoursSince(forms[secondId(c.id)].at) >= REVIEW_FALLBACK_HOURS)))))
   const review = reviewAll.filter((f) => tries(f.ai_review) < TRIES)
   // 申诉和审核共用 review 配额，排在审核后面（todo() 的 forms + appeals）
   const appealAll = cs.filter((c) => (c.appeal || {}).status === 'open')
