@@ -3167,7 +3167,7 @@ function bulletinExpected() {
   const early = new Set(readData('findings').filter(f => f.source !== 'desk' && !seen.has(f.paper)).map(f => f.paper));
   const pending = found.filter(f => f.stage === 'pending').length;
   const published = found.length - pending + early.size;
-  return { hunters, week, published, pending, any: hunters.length > 0 || !!week || published > 0 };
+  return { hunters, week, published, pending, early: early.size, any: hunters.length > 0 || !!week || published > 0 };
 }
 
 const BULLETIN_STATE = `(() => {
@@ -3188,6 +3188,8 @@ const BULLETIN_STATE = `(() => {
     problemRows: section('problems')?.querySelectorAll('li').length || 0,
     problemText: flat(section('problems')),
     checked: !!d?.querySelector('.bulletin-mute input')?.checked,
+    fx: d ? getComputedStyle(d.querySelector('.bulletin-fx')).display + '/' + getComputedStyle(d.querySelector('.bulletin-canvas')).display : '',
+    quake: document.documentElement.classList.contains('bulletin-quake'),
     off: localStorage.getItem('desk.bulletin.off'),
     seen: sessionStorage.getItem('desk.bulletin.seen'),
     box: panel ? { left: Math.round(panel.left), right: Math.round(panel.right), top: Math.round(panel.top), bottom: Math.round(panel.bottom) } : null,
@@ -3237,6 +3239,7 @@ async function suiteBulletin() {
       want.published
         ? first.problemTitle === '发现实质性问题 ' + want.published + ' 篇' && first.problemRows === Math.min(4, want.published)
           && first.problemText.includes('未经人工核实') && first.problemText.includes('尚未联系作者')
+          && (want.early ? first.problemText.includes('含早期结果 ' + want.early + ' 篇') && first.problemText.includes('没走本台两版等价') : !first.problemText.includes('含早期结果'))
           && (want.pending ? first.problemText.includes('另有 ' + want.pending + ' 篇等 AI 复核定性') : !first.problemText.includes('等 AI 复核'))
         : first.problemTitle === '',
       { title: first.problemTitle, rows: first.problemRows, tail: first.problemText.slice(-60) });
@@ -3270,6 +3273,18 @@ async function suiteBulletin() {
       return s.mounted ? null : s;
     }, 5000);
     check('取消勾选再关闭会恢复提醒', unmuted.off === null, unmuted);
+
+    check('默认有动效：特效层在，落地时整页震一下', manual.fx === 'block/block' && manual.quake === true, { fx: manual.fx, quake: manual.quake });
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    try {
+      await evaluate("document.querySelector('footer [data-open-bulletin]').click()");
+      const calm = await opened('减少动效下打开公告栏');
+      check('开了「减少动效」：不放烟花、不闪、不震', calm.fx === 'none/none' && calm.quake === false, { fx: calm.fx, quake: calm.quake });
+      await evaluate("document.querySelector('dialog.bulletin .bulletin-ok').click()");
+      await waitFor('减少动效下关闭', async () => !(await evaluate(BULLETIN_STATE)).mounted, 5000);
+    } finally {
+      await cdp.send('Emulation.setEmulatedMedia', { media: '', features: [] });
+    }
 
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
     try {

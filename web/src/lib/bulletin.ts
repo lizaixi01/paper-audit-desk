@@ -19,7 +19,7 @@ const KIND_SHORT: Record<string, string> = {
   audit: '审完一篇',
   main: '证出主定理',
   problem: '找到问题',
-  problem_misprint: '问题基础分',
+  problem_misprint: '笔误、轻微或待定性（基础分）',
 }
 const KIND_ORDER = Object.keys(KIND_SHORT)
 
@@ -109,7 +109,7 @@ export interface ProblemRow {
   stage: 'published' | 'pending' | 'early'
   /** 实质性那条结论的名字（Theorem 5.2 之类）；没有时为空串。 */
   label: string
-  /** 拿到这篇「找到问题」分的人；还在等复核的只有基础分，就列拿基础分的人。 */
+  /** 找到这条实质性结论的人（按 lean_credits 的 ref 对上的）；对不上时为空，页面只显示论文号。 */
   users: string[]
 }
 
@@ -129,17 +129,25 @@ export function problemRows(overview: Overview | null | undefined, findings: rea
     const sub = str(f.sev) === '实质性'
     if (!old || (sub && str(old.sev) !== '实质性')) best.set(f.paper, f)
   }
-  const usersOf = (paper: string): string[] => {
-    for (const kinds of [['problem'], ['refute'], ['problem_misprint']]) {
-      const users: string[] = []
-      for (const c of credits || []) {
-        if (str(c.paper) !== paper || !kinds.includes(term(c.kind)) || num(c.points) <= 0) continue
-        if (!c.user || term(c.user) === AI_USER || users.some((u) => term(u) === term(c.user))) continue
-        users.push(c.user)
-      }
-      if (users.length) return users
+  // 学术信用：只认对得上这条结论的那笔分，对不上就不列人。
+  // - 本台流程：lean_credits 里 kind=problem 且 ref 和这条结论相同的；接力找到反例时后端按 80/20 分给
+  //   找到的人和原形式化者（tools/lean_desk.py），这里只列分最高的，也就是找到的人。
+  // - 早期结果：AI4math 流水线的 refute 分，按论文对。
+  // 同一篇上别的命题的笔误基础分（problem_misprint）不算。
+  const usersOf = (paper: string, finding?: Finding): string[] => {
+    if (!finding || str(finding.sev) !== '实质性') return []
+    const early = str(finding.source) !== 'desk'
+    const hits = (credits || []).filter((c) => str(c.paper) === paper && num(c.points) > 0 && !!c.user
+      && term(c.user) !== AI_USER
+      && (early ? term(c.kind) === 'refute' && term(c.source) === 'ai4math'
+        : term(c.kind) === 'problem' && !!finding.ref && str(c.ref) === str(finding.ref)))
+    const top = Math.max(0, ...hits.map((c) => num(c.points)))
+    const users: string[] = []
+    for (const c of hits) {
+      if (!early && num(c.points) < top) continue
+      if (!users.some((u) => term(u) === term(c.user))) users.push(c.user)
     }
-    return []
+    return users
   }
   const row = (paper: string, stage: ProblemRow['stage']): ProblemRow & { at: string } => {
     const f = best.get(paper)
@@ -147,7 +155,7 @@ export function problemRows(overview: Overview | null | undefined, findings: rea
       paper, stage,
       title: str(f?.paper_title || titles.get(paper)),
       label: f && str(f.sev) === '实质性' ? str(f.title) : '',
-      users: usersOf(paper),
+      users: usersOf(paper, f),
       at: str(f?.at),
     }
   }
@@ -176,9 +184,14 @@ const read = (store: Store | undefined, key: string): string => {
 
 export const bulletinMuted = (local?: Store): boolean => read(local, BULLETIN_OFF) === '1'
 
-/** 进站要不要自动弹：没勾「不再提醒」，且这次访问还没弹过。存储被禁用时照常弹。 */
+/** 存储能不能用：禁用时「不再提醒」记不住，带烟花反复弹太打扰，所以干脆不自动弹。 */
+const usable = (store: Store | undefined): boolean => {
+  try { store?.getItem(BULLETIN_OFF); return !!store } catch { return false }
+}
+
+/** 进站要不要自动弹：没勾「不再提醒」，且这次访问还没弹过。存储被禁用时不自动弹（页脚仍能打开）。 */
 export const bulletinDue = (local?: Store, session?: Store): boolean =>
-  !bulletinMuted(local) && read(session, BULLETIN_SEEN) !== '1'
+  usable(local) && usable(session) && !bulletinMuted(local) && read(session, BULLETIN_SEEN) !== '1'
 
 export function markBulletinSeen(session?: Store): void {
   try { session?.setItem(BULLETIN_SEEN, '1') } catch { /* 存储不可用：这次访问可能再弹一次 */ }
