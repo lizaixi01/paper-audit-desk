@@ -310,6 +310,8 @@ export interface LeaderboardEntry {
   points?: Num
   clue_points?: Num
   lean_points?: Num
+  pr_points?: Num
+  merged_prs?: Num
   /** Lean 流程上线前用内部流水线记的分：只作荣誉记录，不计入 points。 */
   early_points?: Num
   reviewed?: Num
@@ -320,12 +322,13 @@ export interface LeaderboardEntry {
   sev?: Record<string, Num>
 }
 
-/** data/lean_credits.json：按 user × paper × kind 记录的 Lean 计分明细。 */
+/** data/lean_credits.json：论文审计分和合并 PR 分的明细。 */
 export interface LeanCredit {
   user: string
   paper?: string
-  /** 这笔分对应的命题（A1634.claim_8）或形式化编号；AI4math 的历史分没有。 */
+  /** 这笔分对应的命题（A1634.claim_8）、形式化编号或 PR 编号。 */
   ref?: string
+  merged_at?: string
   source?: string
   kind?: string
   count?: Num
@@ -373,7 +376,7 @@ export interface AgentsData {
   no_harness?: { points?: Num; users?: Num }
 }
 
-/** data/activity.json：每个用户按北京时间日期记录当天得的 Lean 分。 */
+/** data/activity.json：每个用户按北京时间日期记录当天得的贡献分。 */
 export interface ActivityData {
   updated?: string
   users?: Record<string, Record<string, Num>>

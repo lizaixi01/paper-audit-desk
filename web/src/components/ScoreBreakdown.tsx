@@ -37,7 +37,7 @@ export default function ScoreBreakdown({
         {estimated && (
           <span
             className="border border-line bg-surface-2 px-1.5 text-[11px] leading-5 text-dim"
-            title="Lean 计分明细缺失，按件数 × 基础分值折算，仅供参考"
+            title="计分明细缺失，按件数 × 基础分值折算，仅供参考"
           >
             按件折算
           </span>

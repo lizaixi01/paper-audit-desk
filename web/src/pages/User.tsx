@@ -97,7 +97,7 @@ export default function User() {
   const pioneer = useMemo(() => (name ? badgeByUser.get(term(name)) : undefined), [name, badgeByUser])
   const heat = useMemo(() => (current ? heatCells(current.days, cnToday()) : null), [current])
   const composition = useMemo(
-    () => (name ? compositionFor(data.lean_credits, name, entry?.lean) : null),
+    () => (name ? compositionFor(data.lean_credits, name, entry?.lean, entry?.merged_prs) : null),
     [name, data.lean_credits, entry],
   )
 

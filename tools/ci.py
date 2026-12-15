@@ -631,7 +631,7 @@ def lean_queue(subs, lean=None):
 
 
 def board(subs, tasks=(), credits=None):
-    """贡献榜。总分只算 Lean 分（data/lean_credits.json）。
+    """贡献榜。总分为 Lean 分和合并 PR 分之和（data/lean_credits.json）。
     Python 时期（2026-12-10 停收）的线索分照旧算出来放在 clue_points，只作荣誉记录，权重 0；那段工作的回报是「审计先驱者」徽章。
     Lean 流程上线前用内部流水线（AI4math）记的分（source=AI4math）也一样：明细保留，放在 early_points，只作「早期贡献」记录，
     不进总分。一视同仁：那些论文想拿分，要按现在的流程重新走一遍。"""
@@ -668,6 +668,15 @@ def board(subs, tasks=(), credits=None):
             b = new(t['added_by'])
             b['clue_points'] += RECOMMEND_POINTS
             b['recommended'] += 1
+    names = {user.lower(): user for user in agg}
+    for c in credits:
+        if not isinstance(c, dict) or c.get('source') != 'github' or c.get('kind') != 'merged_pr' or not c.get('user'):
+            continue
+        b = new(names.setdefault(c['user'].lower(), c['user']))
+        pts = int(c['points'])
+        b['points'] += pts
+        b['pr_points'] = b.get('pr_points', 0) + pts
+        b['merged_prs'] = b.get('merged_prs', 0) + 1
     return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
 
 
@@ -1479,6 +1488,12 @@ def expire():
         citations.main()
     except Exception as e:  # noqa: BLE001
         print('补引用数失败：', e)
+    if os.environ.get('GITHUB_REPOSITORY') and os.environ.get('GITHUB_EVENT_NAME') in ('schedule', 'workflow_dispatch'):
+        try:
+            import pr_credits
+            pr_credits.sync()
+        except Exception as e:  # GitHub 暂不可用不应阻塞清理和审计分重算
+            print('补记合并 PR 失败：', e)
     refresh()  # 过期的交叉复核领取会重新开放；赏金倍数随引用数更新
     import lean_desk  # Lean 分随规则和引用数变化，每小时全量重算一次；顺带自动复活存量旧账（有上限不死循环）
     st = lean_desk.state()

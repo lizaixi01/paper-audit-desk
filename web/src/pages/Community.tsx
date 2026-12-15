@@ -137,7 +137,7 @@ export default function Community() {
     const credits = data.lean_credits ?? null
     // 每行只算一次，搜索 / 抽屉复用同一份组成。
     const compositionByUser = new Map(
-      board.map((b) => [term(b.user), compositionFor(credits, b.user, b.lean)]),
+      board.map((b) => [term(b.user), compositionFor(credits, b.user, b.lean, b.merged_prs)]),
     )
     return { board, pioneers, pioneerByUser, compositionByUser }
   }, [data, period])
@@ -362,7 +362,7 @@ function ScoreRules() {
   return (
     <div className="max-w-2xl">
       <p className="text-base leading-7 text-dim">
-        按篇计分：每人每篇论文每项只算一次，报告形式化错误不再加分。「找到问题」在别人独立写的那一版和你的命题对上时先记 5 分基础分，自动关卡定性为实质性后补到 30 分；定性只升不降，不会先给高分再扣回；只有 Lean 确认本身被撤销（例如等价证明被查出是空洞的）时这条相关的分（找到问题、主定理、审完一篇的份额、复核分）才撤回，重新证实后补回。复核别人的论文（独立写一版并证出等价）记复核分。全部历史已按这套规则重算（2026-12-12）；2026-12-16 起审完一篇按证完的条数给分，跳过的不给，历史也一起重算。
+        论文按篇计分，每人每篇每项只算一次，报告形式化错误不再加分。「找到问题」在别人独立写的那一版和你的命题对上时先记 5 分基础分，自动关卡定性为实质性后补到 30 分；定性只升不降，不会先给高分再扣回；只有 Lean 确认本身被撤销（例如等价证明被查出是空洞的）时这条相关的分（找到问题、主定理、审完一篇的份额、复核分）才撤回，重新证实后补回。复核别人的论文（独立写一版并证出等价）记复核分。历史论文积分已按这套规则重算（2026-12-12）；2026-12-16 起审完一篇按证完的条数给分，跳过的不给，历史也一起重算。
       </p>
       <table className="mt-5 w-full table-fixed border-collapse text-xs">
         <colgroup>
@@ -391,6 +391,7 @@ function ScoreRules() {
         倍数 = √引用数 ÷ 3，最低 1、最高 50（引用 {fame}）。里程碑论文保底 ×20，引用量高时按更高倍数计。一篇论文的所有分都乘这个倍数。主定理由审计台 AI 从论文摘要和引言判断。
       </p>
       <p className="mt-1 text-xs leading-6 text-dim">
+        合并 PR 固定给作者 10 分，按合并日期计入月榜，不乘论文倍数。规则启用前已合并的 PR 不补分。
         分数按 data/lean_credits.json 明细累加，逐项之和等于榜单总分。{AI4MATH_NOTE}
       </p>
     </div>
