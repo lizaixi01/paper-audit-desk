@@ -1057,6 +1057,24 @@ class PeerFreeze(FlowBase):
             self.act('second A10.claim_1', SECOND_1, 'bob', 12)
             self.assertIn('A10s1', lean_desk.state()['forms'])      # 第二版照收
 
+    def test_backlog_form_waits_while_a_reviewer_is_still_writing(self):
+        """清仓批次：复核人交了 claim_1 的第二版、claim_2 还在他手里：AI 不审整份（会把 claim_2 一起冻结）；
+        claim_1 照旧试等价。租期过了才清仓审核。"""
+        import ai_desk
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.act('duty', '', 'bob', 11, cmd='duty')
+        with mock.patch.object(lean_desk, 'PEER_CUTOFF', '2999-01-01T00:00:00Z'):
+            self.act('second A10.claim_1', SECOND_1, 'bob', 12)
+            s = lean_desk.state()
+            duties = lean_desk.load_duties(s)
+            self.assertEqual(sorted(duties), ['A10.claim_2'])
+            self.assertNotIn('A10', lean_desk.review_due_forms(s))
+            self.assertIn('A10.claim_1', [c['id'] for c in ai_desk.todo(s)[1]])   # 交上来的第二版照旧试等价
+            self.assertIn('A10', lean_desk.review_due_forms(s, {}, hold=False))
+            self.assertNotIn('A10', lean_desk.review_due_forms(s, {}))         # 租期过了，但第二版刚交、等证等价
+            s['forms']['A10s1']['at'] = '2026-01-01T00:00:00Z'
+            self.assertIn('A10', lean_desk.review_due_forms(s, {}))            # 租期过了、第二版也放了 24 小时：清仓审核
+
     def test_cutoff_mirrors_agree(self):
         import desk
         here = Path(__file__).resolve().parent   # FlowBase 把 lean_desk.PEER_CUTOFF 挪走了：对源文件里写的值
@@ -1147,7 +1165,10 @@ class PeerFreeze(FlowBase):
         _, _, _, _, _, differs = ai_desk.todo(s)
         self.assertIn('A10.claim_1', [c['id'] for c in differs])           # 宽限期过了交裁判
         s['forms']['A10']['at'] = '2026-01-01T00:00:00Z'
-        self.assertIn('A10', lean_desk.review_due_forms(s))                 # 第二版也超过 24 小时：AI 兜底审核
+        self.assertNotIn('A10', lean_desk.review_due_forms(s))              # bob 手里还有 claim_2：整份先不审
+        self.assertIn('A10', lean_desk.review_due_forms(s, {}))             # 租期过了：第二版也超过 24 小时，AI 兜底审核
+        self.assertIn('A10', lean_desk.review_due_forms(s, hold=False))     # 到时间了：不再派人
+        self.assertEqual(lean_desk.duty_pool(s, {}), [])
 
     def test_superseded_pending_form_is_not_handed_out(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)

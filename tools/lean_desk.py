@@ -592,7 +592,9 @@ def needs_second(c, s):
         return True
     if c['status'] == 'pending':   # PR2：冻结前就要第二版，证出等价才冻结；作者交了新版的旧版不要
         return (PEER_FREEZE and (c.get('user') or '').lower() != AI_USER and not (s['forms'].get(c['form']) or {}).get('second_of')
-                and c['form'] not in _superseded_cached(s) and not legacy(s, c))   # 清仓批次照老办法由 AI 审核冻结
+                and c['form'] not in _superseded_cached(s)
+                # 清仓批次照老办法由 AI 审核冻结；清仓前派出去、已经交上盲写第二版的，照旧试等价（证出就冻结）
+                and (not legacy(s, c) or (s['forms'].get(second_id(c['id'])) or {}).get('second_of') == c['id']))
     return c['status'] == 'proved' and bool((s['forms'].get(c['form']) or {}).get('package'))
 
 
@@ -709,7 +711,7 @@ def copied_original(c, src):
 
 def duty_pool(s, duties):
     """等人盲写第二版的命题：证伪的先派（要它才能确认问题），同类里先证出来的先派。"""
-    late = review_due_forms(s, duties) if PEER_FREEZE else set()
+    late = review_due_forms(s, duties, hold=False) if PEER_FREEZE else set()
     # 已经到了兜底时间的形式化，待审命题不再派人：派出去就又得多等一个租期，而且容易被 AI 审完、白写
     xs = [c for c in active_second_claims(s) if (second_id(c['id']) not in s['forms'] or replaceable_second(s, c))
           and c['id'] not in duties and not (c['status'] == 'pending' and c['form'] in late)
@@ -867,25 +869,35 @@ def open_gate_reviews(s):
     return notes
 
 
-def review_due_forms(s, duties=None):
+def review_due_forms(s, duties=None, hold=True):
     """PR2：要审计台 AI 兜底审核的形式化：有待审命题交上来超过 REVIEW_FALLBACK_HOURS 小时还没冻结，
     没有派出去、还在租期里的复核（有人在写就不抢，否则他写好的第二版交不上、白做），
     且没有第二版，或第二版交上来也超过 REVIEW_FALLBACK_HOURS 小时（证不出等价、裁判判不出，不能一直卡着）。
-    最长等 REVIEW_FALLBACK_HOURS + DUTY_HOURS：过期的形式化不再派人（duty_pool），租期一到就轮到 AI。"""
+    最长等 REVIEW_FALLBACK_HOURS + DUTY_HOURS：过期的形式化不再派人（duty_pool），租期一到就轮到 AI。
+    AI 审核按整份形式化审：这份里还有人在写或刚交第二版时整份先不审（hold=False 返回不管这条、已经到时间的，
+    duty_pool 用它停止再派，免得一直有人在写、AI 永远轮不到）。"""
     due = pending_review_forms(s)
     if not PEER_FREEZE:
         return due
     if duties is None:
         duties = load_duties(s)
-    late = set()
+    late, busy = set(), set()
     for c in s['claims'].values():
-        sec = s['forms'].get(second_id(c['id']))
-        if c['form'] not in due or c['status'] != 'pending' or c['id'] in duties:
+        if c['form'] not in due or c['status'] != 'pending':
             continue
-        if legacy(s, c) or (_hours_since((s['forms'].get(c['form']) or {}).get('at')) >= REVIEW_FALLBACK_HOURS
-                            and (not sec or _hours_since(sec.get('at')) >= REVIEW_FALLBACK_HOURS)):   # 清仓批次立刻审
+        sec = s['forms'].get(second_id(c['id'])) or {}
+        blind = sec.get('second_of') == c['id']
+        fresh = blind and _hours_since(sec.get('at')) < REVIEW_FALLBACK_HOURS
+        if c['id'] in duties or fresh:
+            # 有人在写第二版、或刚交上第二版等证等价：AI 审核是按整份形式化审的，会把这份里的命题一起冻结，
+            # 所以这份形式化整份先不审（最多等一个租期 / REVIEW_FALLBACK_HOURS）
+            busy.add(c['form'])
+            continue
+        if (legacy(s, c) and not blind) or (   # 清仓批次（没人交第二版的）立刻审
+                _hours_since((s['forms'].get(c['form']) or {}).get('at')) >= REVIEW_FALLBACK_HOURS
+                and (not sec or _hours_since(sec.get('at')) >= REVIEW_FALLBACK_HOURS)):
             late.add(c['form'])
-    return late
+    return late - busy if hold else late
 
 
 def progress(issue, cid, text):
@@ -2164,6 +2176,7 @@ OWNER_SAYS = {   # 命题「谁负责」的说明（progress.json 里只存代�
     'differ': '两版证不出等价，审计台 AI 对照原文判是哪一版读错',
     'auto_equiv': '审计台 AI 写的第二版，在试自动证明两版等价',
     'fallback': '24 小时没人复核，审计台 AI 兜底审核写法',
+    'held': '已到 AI 审核的时间，等这份形式化里正在写的复核交完再审',
     'clear_review': '交一份审一份上线前交的（一次性清仓），审计台 AI 直接审核写法',
     'clear_second': '交一份审一份上线前交的（一次性清仓），审计台 AI 盲写第二版、证明等价',
     'fix': '按意见改好重交，或申诉一次',
@@ -2182,7 +2195,8 @@ def claim_owner(s, c, duties, ctx=None):
     没人会处理的（旧版、裁判判完停住的）返回 None。和真实排程同一套条件：
     ctx = dict(active=active_second_claims 的编号, due=review_due_forms)，由 claim_owners 一次算好传进来。"""
     if ctx is None:
-        ctx = dict(active={x['id'] for x in active_second_claims(s)}, due=review_due_forms(s, duties))
+        ctx = dict(active={x['id'] for x in active_second_claims(s)}, due=review_due_forms(s, duties),
+                   overdue=review_due_forms(s, duties, hold=False))
     st, cid, author = c.get('status'), c['id'], c.get('user') or ''
     if st in (None, 'retired', 'second') or author.lower() == AI_USER or c['form'] in _superseded_cached(s):
         return None
@@ -2209,6 +2223,9 @@ def claim_owner(s, c, duties, ctx=None):
     if st == 'pending':
         if c['form'] in ctx['due'] and not duties.get(cid):
             return AI_USER, 'clear_review' if legacy(s, c) else 'fallback'
+        sec_c = s['forms'].get(second_id(cid)) or {}
+        if c['form'] in ctx.get('overdue', ()) and not duties.get(cid) and sec_c.get('second_of') != cid:
+            return AI_USER, 'held'   # 到时间了，不再派人；等同一份里正在写的复核交完
         return review('review')
     if st == 'disputed':
         return author, 'fix'
@@ -2229,7 +2246,8 @@ def claim_owner(s, c, duties, ctx=None):
 
 def claim_owners(s, duties):
     """data/owners.json：每条没走完的命题现在等谁。单独一份（几千条），命题页不用为它下载整份 progress.json。"""
-    ctx = dict(active={x['id'] for x in active_second_claims(s)}, due=review_due_forms(s, duties))
+    ctx = dict(active={x['id'] for x in active_second_claims(s)}, due=review_due_forms(s, duties),
+               overdue=review_due_forms(s, duties, hold=False))
     owners = {}
     for c in s.get('claims', {}).values():
         try:

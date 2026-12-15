@@ -198,10 +198,18 @@ export function buildAiTodo(
   const leased = (cid: string) => !!duties?.[cid] && hoursSince(duties[cid].at) < DUTY_HOURS
   // 清仓批次（lean_desk.legacy）：形式化在截止时间之前交
   const legacy = (c: Rec) => { const at = String((forms[c.form] || {}).at || ''); return !!at && at < cutoff }
-  const reviewAll = fs.filter((f) => human(f)
-    && (byForm.get(f.id) || []).some((c) => c.status === 'pending' && !(c.reviews || []).some((r: Rec) => r.user === AI_USER)
-      && (!peerFreeze || (!leased(c.id) && (legacy(c) || (hoursSince(f.at) >= REVIEW_FALLBACK_HOURS
-        && (!forms[secondId(c.id)] || hoursSince(forms[secondId(c.id)].at) >= REVIEW_FALLBACK_HOURS)))))))
+  const blindSecond = (c: Rec) => (forms[secondId(c.id)] || {}).second_of === c.id
+  const unreviewed = (c: Rec) => c.status === 'pending' && !(c.reviews || []).some((r: Rec) => r.user === AI_USER)
+  // AI 审核按整份形式化审：这份里有人在写或刚交第二版（不到 24 小时）时整份先不审
+  const inReview = (c: Rec) => leased(c.id) || (blindSecond(c) && hoursSince(forms[secondId(c.id)].at) < REVIEW_FALLBACK_HOURS)
+  const dueClaim = (f: Rec, c: Rec) => (legacy(c) && !blindSecond(c)) || (hoursSince(f.at) >= REVIEW_FALLBACK_HOURS
+    && (!forms[secondId(c.id)] || hoursSince(forms[secondId(c.id)].at) >= REVIEW_FALLBACK_HOURS))
+  const reviewAll = fs.filter((f: Rec): boolean => {
+    if (!human(f)) return false
+    const open = (byForm.get(f.id) || []).filter(unreviewed)
+    if (!peerFreeze) return open.length > 0
+    return !open.some(inReview) && open.some((c) => dueClaim(f, c))
+  })
   const review = reviewAll.filter((f) => tries(f.ai_review) < TRIES)
   // 申诉和审核共用 review 配额，排在审核后面（todo() 的 forms + appeals）
   const appealAll = cs.filter((c) => (c.appeal || {}).status === 'open')
@@ -266,7 +274,8 @@ export function buildAiTodo(
 
   // 第二版与等价：证伪的命题，和审计包里干净最新版上证明成立的命题，还差独立第二版等价的；证伪的先做
   const needsSecond = (c: Rec) => c.status === 'refuted' || (c.status === 'proved' && !!(forms[c.form] || {}).package)
-    || (peerFreeze && c.status === 'pending' && human(c) && !(forms[c.form] || {}).second_of && !superseded.has(c.form) && !legacy(c))
+    || (peerFreeze && c.status === 'pending' && human(c) && !(forms[c.form] || {}).second_of && !superseded.has(c.form)
+      && (!legacy(c) || (forms[secondId(c.id)] || {}).second_of === c.id))
   // 待审命题只认和派来的盲写第二版证出的等价（lean_desk.blind_equivalent）
   const blindEquivalent = (c: Rec) => {
     const b = claims[secondId(c.id) + '.claim_1']
