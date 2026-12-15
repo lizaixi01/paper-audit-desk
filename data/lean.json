@@ -98275,6 +98275,35 @@
     "harness_confidence": "high"
    },
    "package": true
+  },
+  "A4064": {
+   "id": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "issue": 4064,
+   "at": "2026-12-15T13:04:53Z",
+   "version": "v3",
+   "skipped": [
+    {
+     "label": "Theorem (theorem:gd_exact), gradient descent case",
+     "why": "论文对梯度下降情形的步长只说 an appropriate (constant) setting of the stepsize，且收敛步数 N 的界含未定多项式 poly(C(K0)/(mu sigma_min(Q)), ||A||, ||B||, ||R||, 1/sigma_min(R))，论文未给出该多项式的次数、系数或存在性刻画。照印刷版写出只能把 poly(·) 写成存在量化的未指明常数，会引入论文没有的意思或弱化命题，故跳过。"
+    },
+    {
+     "label": "Theorem (theorem:gd_approx)",
+     "why": "该定理是 model-free 抽样算法的全局收敛界：结论是 with high probability（概率大于 1-exp(-d)），且算法 1 的参数 m、iter、1/r 均以未定多项式 poly(·) 给出。忠实形式化需要概率空间、均匀球面采样 U_i、经验估计 C_hat 与 Sigma_hat 的完整算法语义及其概率界，论文对这些只给了描述性记号而未给出可直接形式化的严格定义；照印刷版写出必然弱化或改写原意，故跳过。"
+    },
+    {
+     "label": "Lemma (lem:main:nonconvex)",
+     "why": "论文断言存在 d>=3 的 LQR 问题使 C 不是 convex、quasi-convex、star-convex，但 C 只在稳定策略上有有限值，论文未对这种部分定义域上的 convex/quasi-convex/star-convex 给出严格定义（反例的形状是两个有限成本策略的中点成本无穷）。照印刷版写出需自行引入论文没有的凸性定义，避免改变原意，故跳过。"
+    }
+   ],
+   "agent": {
+    "model": "hunyuan-t1",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -784989,6 +785018,104 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A4064.claim_1": {
+   "id": "A4064.claim_1",
+   "form": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "label": "Lemma (lemma:smoothness:maintext)",
+   "original": "(Almost smoothness) C(K') - C(K) = -2 Tr(Sigma_{K'} (K-K')^T E_K) + Tr(Sigma_{K'} (K-K')^T (R + B^T P_K B) (K-K'))",
+   "plain": "对每个状态维数 d、输入维数 k、动力学 A(d×d)、输入矩阵 B(d×k)、代价矩阵 Q(d×d 半正定)、R(k×k 半正定)与初始二阶矩矩阵 S0(=E[x0 x0^T]，半正定)：对任意策略 K、K'（Lean 里 K' 写作 K'），若两者都使 C 有限（lqrStable：论文中 C(K) 有限对应闭环 A-BK 稳定，用 Lyapunov 级数 P_K=Σ_t (F^T)^t(Q+K^T R K)F^t 与 Σ_K=Σ_t F^t S0 (F^T)^t 的可和性表达），则 C(K')-C(K)（用 Tr(P_K S0) 表达，因 E[x^T P x]=Tr(P E[x x^T])）等于 -2Tr(Σ_{K'}(K-K')^T E_K)+Tr(Σ_{K'}(K-K')^T(R+B^T P_K B)(K-K'))，其中 E_K=((R+B^T P_K B)K-B^T P_K A)（论文定义的 E_K）。P_K、Σ_K 用上述收敛级数定义，其可和性假设即论文的有限成本假设。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A4064.claim_2": {
+   "id": "A4064.claim_2",
+   "form": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "label": "Lemma (lem:gaussnewton:main)",
+   "original": "Suppose that K' = K - eta (R + B^T P_K B)^{-1} grad C(K) Sigma_K^{-1}. If eta <= 1, then C(K') - C(K*) <= (1 - eta mu / ||Sigma_{K*}||) (C(K) - C(K*))",
+   "plain": "对每个 LQR 数据（同 claim_1 的量化）与策略 K、最优策略 K*（lqrOpt：K* 自身成本有限且成本在所有有限成本策略上最小）与步长 eta：若 eta<=1、K 成本有限、Sigma_K 的最小奇异值为正，且 K' = K - eta (R+B^T P_K B)^{-1} gradC(K) Sigma_K^{-1}，则 C(K')-C(K*) <= (1-eta*mu/||Sigma_{K*}||)(C(K)-C(K*))，其中 mu=sigma_min(S0)（论文 Notation 里的 mu=sigma_min(E[x0 x0^T])），||.|| 为谱范数（Mathlib L2 算子范数），sigma_min 用 smin 表达（smin M=sqrt(lambda_min(M^T M))，lambda_min 用 Rayleigh 商下确界定义，即最小奇异值）。更新式中的 gradC(K) 采用论文 Lemma (lem:gradexpression) 给出的显式表达式 gradC(K)=2E_K Sigma_K（即本文件 lqrGrad）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A4064.claim_3": {
+   "id": "A4064.claim_3",
+   "form": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "label": "Lemma (lemma:domination:maintext)",
+   "original": "(Gradient domination) Let K* be an optimal policy. Suppose K has finite cost and sigma_min(Sigma_K) > 0. It holds that C(K) - C(K*) <= (||Sigma_{K*}|| / (sigma_min(Sigma_K)^2 sigma_min(R))) ||grad C(K)||_F^2",
+   "plain": "对每个 LQR 数据与策略 K、最优策略 K*：若 K 成本有限且 Sigma_K 的最小奇异值为正，则 C(K)-C(K*) <= (||Sigma_{K*}||/(sigma_min(Sigma_K)^2 * sigma_min(R))) * ||gradC(K)||_F^2，其中 Frobenius 范数平方写为 Tr(G^T G)（G=gradC(K)=2E_K Sigma_K，与论文 Lemma gradexpression 一致），谱范数与最小奇异值同 claim_2 的表达。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A4064.claim_4": {
+   "id": "A4064.claim_4",
+   "form": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "label": "Corollary (stationary point characterization)",
+   "original": "(Stationary point characterization) If grad C(K) = 0, then either K is an optimal policy or Sigma_K is rank deficient.",
+   "plain": "对每个 LQR 数据、最优策略 K* 与策略 K：若 K 成本有限且 gradC(K)=0（gradC(K)=2E_K Sigma_K 按论文 Lemma gradexpression），则 K 是最优策略（lqrOpt K，含成本有限与最小性）或 Sigma_K 秩亏（Matrix.rank (Sigma_K) < d）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A4064.claim_5": {
+   "id": "A4064.claim_5",
+   "form": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "label": "Corollary (cor:gradientdom:main)",
+   "original": "(Gradient Domination) Suppose E_{x0~D} x0 x0^T is full rank. Then C(K) - C(K*) <= lambda <grad C(K), grad C(K)> where lambda = ||Sigma_{K*}|| / (sigma_min(Sigma_0)^2 sigma_min(R)) is a problem dependent constant (and <.,.> denotes the trace inner product)",
+   "plain": "对每个 LQR 数据：若 S0=E[x0 x0^T] 满秩（用 sigma_min(S0)>0 表达），则对任意策略 K 与最优策略 K*（K 成本有限），C(K)-C(K*) <= lambda * <gradC(K), gradC(K)>，其中 lambda=||Sigma_{K*}||/(sigma_min(S0)^2 * sigma_min(R))，迹内积 <X,X>=Tr(X^T X)（等于 Frobenius 范数平方）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A4064.claim_6": {
+   "id": "A4064.claim_6",
+   "form": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "label": "Theorem (theorem:gd_exact), Gauss-Newton case and natural policy gradient case",
+   "original": "(Global Convergence of Gradient Methods) Suppose C(K_0) is finite and mu > 0. Gauss-Newton case: for stepsize eta = 1 and N >= ||Sigma_{K*}||/mu log((C(K_0)-C(K*))/eps), the Gauss-Newton algorithm enjoys C(K_N) - C(K*) <= eps. Natural policy gradient case: for stepsize eta = 1/(||R|| + ||B||^2 C(K_0)/mu) and N >= ||Sigma_{K*}||/mu (||R||/sigma_min(R) + ||B||^2 C(K_0)/(mu sigma_min(R))) log((C(K_0)-C(K*))/eps), natural policy gradient descent enjoys C(K_N) - C(K*) <= eps",
+   "plain": "对每个 LQR 数据、初始策略 K0 与最优策略 K*：若 C(K0) 有限（lqrStable）、mu=sigma_min(S0)>0、eps>0，则两个迭代序列（由 lqrSeq 递归定义，K_{n+1}=U(K_n)）都满足论文的界：Gauss-Newton 情形更新 K_{n+1}=K_n-(R+B^T P_{K_n} B)^{-1} gradC(K_n) Sigma_{K_n}^{-1}（论文 eq:exact_gn，eta=1），对任意 N >= ||Sigma_{K*}||/mu * log((C(K0)-C(K*))/eps) 有 C(K_N)-C(K*)<=eps；自然策略梯度情形更新 K_{n+1}=K_n-eta*gradC(K_n) Sigma_{K_n}^{-1}（论文 eq:exact_ngd），步长 eta=1/(||R||+||B||^2 C(K0)/mu)（lqrEtaNPG），对任意 N >= ||Sigma_{K*}||/mu * (||R||/sigma_min(R)+||B||^2 C(K0)/(mu sigma_min(R))) * log((C(K0)-C(K*))/eps) 有 C(K_N)-C(K*)<=eps。gradC 采用论文 Lemma gradexpression 的显式表达式 2E_K Sigma_K；迭代序列用原始递归定义，不稳定处的 P_K、Sigma_K 取级数的平凡值，但不影响陈述（论文假设 C(K0) 有限时归纳可证每步稳定）。只形式化 Gauss-Newton 与自然策略梯度两个情形；梯度下降情形因论文只给出 poly(·) 未定多项式而放入 skipped。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
+  },
+  "A4064.claim_7": {
+   "id": "A4064.claim_7",
+   "form": "A4064",
+   "paper": "1801.05039",
+   "user": "jingyi0818",
+   "label": "Lemma (lem:gradexpression)",
+   "original": "(Policy Gradient Expression) The policy gradient is: grad C(K) = 2 ((R + B^T P_K B) K - B^T P_K A) Sigma_K",
+   "plain": "对每个 LQR 数据与成本有限的策略 K：成本函数 C(K)=Tr(P_K S0)（P_K 为 Lyapunov 级数）在 K 处沿任意增量 DK 的 Fréchet 导数等于 2*Tr(E_K Sigma_K DK^T)（即方向导数 dC[K][DK]=<2E_K Sigma_K, DK>_F，Frobenius 内积），写成小 o 形式：C(K+DK)-C(K)-2Tr(E_K Sigma_K DK^T)=o(||DK||)，||.|| 为 Frobenius 范数（open scoped Matrix.Norms.Frobenius）。这正是论文 gradC(K)=2E_K Sigma_K 的严格含义（梯度矩阵在 Frobenius 内积意义下的 Fréchet 导数）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null
   }
  }
 }
