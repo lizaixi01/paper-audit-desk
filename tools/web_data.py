@@ -1,4 +1,4 @@
-"""给网页用的瘦身数据：从 data/lean.json 派生三份文件，lean.json 原样保留（desk.py、ci.py 直接读它）。
+"""给网页用的瘦身数据：从 data/lean.json 派生三份文件（另有一份公告栏的），lean.json 原样保留（desk.py、ci.py 直接读它）。
 
 - lean_index.json：论文页列表要的最小数据（约 40KB 压缩后）：每份形式化的编号、论文、提交者、版本、issue，
   每条命题的状态，以及后端算好的「Lean 确认」进展（view，见 claim_view，判定用 ci.py 同一套函数）。
@@ -6,21 +6,24 @@
 - lean_detail.json：展开、搜索时才用的文字：命题标题（label）、白话说明（plain）、跳过的结论（skipped）。
   约 2MB，论文页等列表出来后在后台取。
 - lean_list.json：看板（审计台 AI 待办、提交节奏）要的全部状态字段，删掉网页不读的长文本和上面的展示文字。
+- bulletin.json：公告栏弹窗要的那点数据（十几 KB），从 tasks、lean_credits、findings、activity、overview 里
+  只挑用得上的行和字段，形状不变；怎么算仍在 web/src/lib/bulletin.ts。发布时也写进每个页面（tools/inline_data.py），点开不用等。
 
-  python3 tools/web_data.py <输出目录>   # 写上面三份（发布 gh-pages 时用）
-  python3 tools/web_data.py - index       # lean_index 写到标准输出（本地 vite dev/preview 用；detail、list 同理）
+  python3 tools/web_data.py <输出目录>   # 写上面四份（发布 gh-pages 时用）
+  python3 tools/web_data.py - index       # lean_index 写到标准输出（本地 vite dev/preview 用；detail、list、bulletin 同理）
 
 删掉的都是网页从来不显示、也不参与判定的长文本。前端要用其中某个字段时，先从 DROP 里拿掉。
 """
 import json
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import ci
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'data' / 'lean.json'
-NAMES = {'index': 'lean_index.json', 'detail': 'lean_detail.json', 'list': 'lean_list.json'}
+NAMES = {'index': 'lean_index.json', 'detail': 'lean_detail.json', 'list': 'lean_list.json', 'bulletin': 'bulletin.json'}
 
 # 命题顶层：论文原文摘录、给重写第二版的提示，网页不显示。
 DROP_CLAIM = {'original', 'second_hint'}
@@ -112,18 +115,72 @@ def lean_detail(lean: dict) -> dict:
     }
 
 
+BULLETIN_FROM = ('overview', 'tasks', 'lean_credits', 'findings', 'activity')
+BULLETIN_DAYS = 21   # 得分王只看本周和上周（北京时间，周一起），多留几天余量
+
+
+def _pick(row: dict, keys: tuple) -> dict:
+    return {k: row[k] for k in keys if row.get(k) not in (None, '')}
+
+
+def bulletin(data: Path) -> dict:
+    """bulletin.json：公告栏要的行和字段。只做筛选，不算分、不判定。"""
+    def load(name, empty):
+        return json.loads((data / (name + '.json')).read_text(encoding='utf-8')) or empty
+
+    overview = load('overview', {})
+    tasks = load('tasks', [])
+    credits = load('lean_credits', [])
+    early = (overview.get('sections') or {}).get('early') or []
+    problems = {str(f.get('paper')) for f in overview.get('found') or []} | {str(p) for p in early}
+    tagged = {t.get('id') for t in tasks if str(t.get('spotlight') or '').strip()}
+    scored = {str(c.get('paper')) for c in credits} & tagged
+    users = load('activity', {}).get('users') or {}
+    latest = max((day for days in users.values() for day in days or {}), default='')
+    since = (date.fromisoformat(latest) - timedelta(days=BULLETIN_DAYS)).isoformat() if latest else ''
+    recent = {u: {d: v for d, v in (days or {}).items() if d >= since} for u, days in users.items()}
+    return {
+        'overview': {'found': overview.get('found') or [], 'sections': {'early': early}},
+        'tasks': [_pick(t, ('id', 'title', 'spotlight', 'citations')) for t in tasks if t.get('id') in scored | problems],
+        'lean_credits': [_pick(c, ('user', 'paper', 'kind', 'points', 'source', 'ref')) for c in credits
+                         if str(c.get('paper')) in scored | problems],
+        'findings': [_pick(f, ('paper', 'paper_title', 'sev', 'title', 'source', 'ref', 'at')) for f in load('findings', [])
+                     if str(f.get('paper')) in problems],
+        'activity': {'users': {u: days for u, days in recent.items() if days}},
+    }
+
+
+def bulletin_or_none(data: Path) -> dict | None:
+    """公告栏只是展示：来源不齐就不生成（不拿半份充数），数据坏了只打警告，都不挡整站的数据同步。"""
+    if not all((data / (n + '.json')).exists() for n in BULLETIN_FROM):
+        return None
+    try:
+        return bulletin(data)
+    except Exception as error:
+        print(f'::warning::bulletin.json 没生成：{error!r}', file=sys.stderr)
+        return None
+
+
 def _dump(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
 
 def render(source: Path | None = None) -> dict[str, str]:
-    lean = json.loads((source or SOURCE).read_text(encoding='utf-8'))
-    return {'index': _dump(lean_index(lean)), 'detail': _dump(lean_detail(lean)), 'list': _dump(slim_lean(lean))}
+    source = source or SOURCE
+    lean = json.loads(source.read_text(encoding='utf-8'))
+    out = {'index': _dump(lean_index(lean)), 'detail': _dump(lean_detail(lean)), 'list': _dump(slim_lean(lean))}
+    board = bulletin_or_none(source.parent)
+    if board is not None:
+        out['bulletin'] = _dump(board)
+    return out
 
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ['-'] and len(argv) == 2 and argv[1] in NAMES:
-        sys.stdout.write(render()[argv[1]])
+        text = render().get(argv[1])
+        if text is None:
+            return 1
+        sys.stdout.write(text)
         return 0
     if len(argv) != 1 or argv[0] == '-':
         print(__doc__, file=sys.stderr)

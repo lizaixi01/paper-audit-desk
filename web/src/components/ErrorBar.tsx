@@ -1,5 +1,5 @@
 // 本机时间「12-15 17:05」：只用来告诉访客旧数据有多旧。
-const fmtTime = (iso: string): string => {
+export const fmtTime = (iso: string): string => {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return '之前'
   const p = (n: number) => String(n).padStart(2, '0')

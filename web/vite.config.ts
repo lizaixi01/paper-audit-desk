@@ -20,14 +20,16 @@ const TYPES: Record<string, string> = {
   '.py': 'text/plain; charset=utf-8',
 }
 
-// data/lean_index.json、lean_detail.json、lean_list.json 在发布时由 tools/web_data.py 生成（见 sync-pages.yml），仓库里没有。
-// 本地按 data/lean.json 的修改时间现生成并缓存；python3 不可用时回 404，前端退回 lean.json。
-const DERIVED: Record<string, string> = { 'data/lean_index.json': 'index', 'data/lean_detail.json': 'detail', 'data/lean_list.json': 'list' }
+// data/lean_index.json、lean_detail.json、lean_list.json 和 data/bulletin.json 在发布时由 tools/web_data.py 生成（见 sync-pages.yml），仓库里没有。
+// 本地按来源文件的修改时间现生成并缓存；python3 不可用时回 404，前端退回 lean.json。
+const DERIVED: Record<string, string> = { 'data/lean_index.json': 'index', 'data/lean_detail.json': 'detail', 'data/lean_list.json': 'list', 'data/bulletin.json': 'bulletin' }
+const BULLETIN_FROM = ['overview', 'tasks', 'lean_credits', 'findings', 'activity']
 const derived = new Map<string, { mtime: number; body: Buffer }>()
 function derivedBody(kind: string): Buffer | null {
   const source = join(ROOT, 'data', 'lean.json')
   if (!existsSync(source)) return null
-  const mtime = statSync(source).mtimeMs
+  const from = kind === 'bulletin' ? BULLETIN_FROM.map((n) => join(ROOT, 'data', n + '.json')).filter(existsSync) : [source]
+  const mtime = Math.max(0, ...from.map((f) => statSync(f).mtimeMs))
   const hit = derived.get(kind)
   if (hit?.mtime === mtime) return hit.body
   try {

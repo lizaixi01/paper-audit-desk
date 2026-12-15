@@ -7,6 +7,9 @@ import { useLang, useT } from '../lib/i18n'
 import MathText from './MathText'
 import Tag from './Tag'
 import { useData } from '../lib/useData'
+import { cachedData } from '../lib/data'
+import type { BulletinData, DataName } from '../lib/types'
+import { fmtTime } from './ErrorBar'
 import { snapshot } from '../lib/content'
 import { fmtInt } from '../lib/format'
 import { burst } from '../lib/burst'
@@ -18,7 +21,9 @@ import {
 import type { Tag as TagType } from '../lib/desk'
 import '../styles/bulletin.css'
 
-const NAMES = ['lean_credits', 'tasks', 'activity', 'overview', 'findings'] as const
+// 公告栏只读 data/bulletin.json（十几 KB，发布时也写进了每个页面），不为几行字去下整份论文表。
+// 离线快照里没有这份派生文件，从打包的原文件拼。
+const NAMES: readonly DataName[] = snapshot ? ['lean_credits', 'tasks', 'activity', 'overview', 'findings'] : ['bulletin']
 const PROBLEM_LIMIT = 4
 
 /** 和问题页的叫法一致：已公示的是 Lean 确认（L2）；早期结果（AI4math）保留来源标签。 */
@@ -45,10 +50,19 @@ function Who({ user, close }: { user: string; close: () => void }) {
   return <Link to={userPath(user)} onClick={close} className="bulletin-who">@{user}</Link>
 }
 
+function Waiting({ rows }: { rows: number }) {
+  return (
+    <section className="bulletin-wait" aria-hidden="true">
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="skeleton" />)}
+    </section>
+  )
+}
+
 /**
  * 公告栏弹窗：进站自动弹一次（每次访问一次；勾了「不再提醒」就不再自动弹），
  * 顶栏的「公告栏」可以随时再打开（forced）。
- * 数据只在要弹的时候才请求；三块都没内容时不自动弹。
+ * 数据进站就备好（平时就在页面里），点开当场有内容。自动弹用页面里带的数据就行（最多旧 1 小时，随后自动换新），三块都没内容就不弹；
+ * 用户自己点的立刻弹出，万一数据还没到就先占位，不能让人点了没反应。
  */
 export default function Bulletin({ forced, onClosed }: { forced: boolean; onClosed: () => void }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null)
@@ -61,40 +75,47 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
   const touched = useRef(false)
   const lang = useLang()
   const t = useT()
-  const want = due || forced || open
-  const { data, loading, error } = useData(want ? NAMES : [], want ? NAMES : [])
+  const want = !snapshot || forced || open
+  const { data: loaded, loading, error, stale, retry } = useData(want ? NAMES : [], want ? NAMES : [])
+  // 切换那一帧 useData 还没给出时，先用这次会话里已有的。
+  const data: Partial<BulletinData> | null = snapshot
+    ? (want && NAMES.every((n) => loaded[n] != null) ? loaded as Partial<BulletinData> : null)
+    : loaded.bulletin ?? cachedData('bulletin') ?? null
+  const failed = error && !loading
+  const waiting = !data && !failed
 
   const view = useMemo(() => {
-    const problems = problemRows(data.overview, data.findings, data.lean_credits, data.tasks)
+    const problems = problemRows(data?.overview, data?.findings, data?.lean_credits, data?.tasks)
     return {
-      hunters: hunters(data.lean_credits, data.tasks),
-      week: weeklyTop(data.activity),
+      hunters: hunters(data?.lean_credits, data?.tasks),
+      week: weeklyTop(data?.activity),
       // 还在等审计台 AI 定性的不能叫「实质性」：这里只列已公示的（和 problemStages().published 同一批），其余只报篇数。
-      // overview 没取到时篇数会少算（只剩早期结果），这一块整个不显示。
-      problems: data.overview ? problems.filter((p) => p.stage !== 'pending') : [],
+      problems: problems.filter((p) => p.stage !== 'pending'),
       early: problems.filter((p) => p.stage === 'early').length,
       pending: problems.filter((p) => p.stage === 'pending').length,
     }
-  }, [data.lean_credits, data.tasks, data.activity, data.overview, data.findings])
+  }, [data?.lean_credits, data?.tasks, data?.activity, data?.overview, data?.findings])
   const empty = !view.hunters.length && !view.week && !view.problems.length
-  // useData 刚换上这组文件名的那一帧 loading 还是 false：要么五份都到了，要么确实有取不到的，才算有结果。
-  const ready = want && !loading && (error || NAMES.every((n) => data[n] != null))
+  // 自动弹要有数据；还在取时先等着。
+  const ready = !loading && (error || NAMES.every((n) => loaded[n] != null))
 
   useEffect(() => {
-    if (open || !ready) return
+    if (open) return
     touched.current = false
     if (forced) {
-      // 数据还没到就点了顶栏按钮：这也算这次访问弹过了，关掉后不再自动弹一遍。
+      // 自动弹之前就点了顶栏按钮：这也算这次访问弹过了，关掉后不再自动弹一遍。
       if (due) markBulletinSeen(session())
       setDue(false)
       setMute(bulletinMuted(local()))
       setOpen(true)
       return
     }
-    if (!due) return
+    // 页面里带的那份没内容、随后联网取到了，还可以弹。
+    if (!due || !ready || (empty && !error)) return
     setDue(false)
     // 有数据没取到、或深链直接打开了抽屉时不自动弹；这次不算弹过，下次进站再弹。
-    if (error || empty || document.querySelector('dialog[open]')) return
+    // 深链要开报告抽屉（?archive=）时也不弹：抽屉的数据可能比公告晚到，会叠在一起。
+    if (error || document.querySelector('dialog[open]') || new URLSearchParams(window.location.search).has('archive')) return
     markBulletinSeen(session())
     setMute(false)
     setOpen(true)
@@ -166,8 +187,22 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
         </header>
 
         <div className="bulletin-body scroll-thin">
-          {empty && <p className="bulletin-note">{t('暂时没有新公告。', 'Nothing new right now.')}</p>}
+          <p className="sr-only" role="status">{waiting ? t('正在加载公告', 'Loading the bulletin') : ''}</p>
+          {failed && (
+            <p className="bulletin-note bulletin-failed" role="alert">
+              {!data ? t('公告没取到，请检查网络。', 'The bulletin did not load. Check your connection.')
+                : stale ? t('网络没连上，下面是 ' + fmtTime(stale) + ' 的数据，可能不是最新。', 'You seem to be offline. This is from ' + fmtTime(stale) + ' and may be out of date.')
+                  : t('网络没连上，下面的可能不是最新。', 'You seem to be offline. This may be out of date.')}
+              <button type="button" onClick={() => {
+                // 重试时这个按钮会消失，先把焦点交给「知道了」。
+                dialogRef.current?.querySelector<HTMLElement>('.bulletin-ok')?.focus({ preventScroll: true })
+                retry()
+              }}>{t('重试', 'Retry')}</button>
+            </p>
+          )}
+          {data && empty && <p className="bulletin-note">{t('暂时没有新公告。', 'Nothing new right now.')}</p>}
 
+          {waiting && <Waiting rows={6} />}
           {view.hunters.length > 0 && (
             <section data-bulletin="hunters" aria-labelledby="bulletin-hunters">
               <h3 id="bulletin-hunters">{t('赏金猎人', 'Bounty hunters')}</h3>
