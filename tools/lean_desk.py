@@ -152,6 +152,9 @@ def lean_text(body, user, fetch=None):
         if g.group(1).lower() != (user or '').lower():
             raise ValueError('Gist 要放在你自己的账号下')
         meta = json.loads(fetch(f'https://api.github.com/gists/{g.group(2)}'))
+        owner = ((meta.get('owner') or {}).get('login') or '').lower()
+        if owner and owner != (user or '').lower():   # 路径里写自己的名字不算：Gist 得真是本人的
+            raise ValueError('Gist 要放在你自己的账号下')
         files = [f for f in meta.get('files', {}).values() if f.get('filename', '').endswith('.lean')]
         if files:
             f = files[0]
@@ -182,6 +185,9 @@ def form_meta(body, user, pid=None):
     for c in claims:
         if not c.get('label') or not c.get('original'):
             raise ValueError(f'{c.get("name")} 缺少 label（论文里的编号）或 original（原文）')
+    too_long = lean_check.meta_size_problems(d)   # 和 desk.py lean-check 用同一份上限
+    if too_long:
+        raise ValueError('；'.join(too_long[:10]))
     if pid:
         d['version'] = ci.paper_version(pid, user, d.get('version'))
         if ci.is_doi(pid):
@@ -199,9 +205,19 @@ def submission_src(kind, it):
     return lean_text(it['body'], it['user'])
 
 
+def submission_meta_text(kind, it):
+    """formalise 的 meta.json 原文（内联、附件或 Gist）；别的类型空串。"""
+    return ci.submission_text(it['body'], it['user']) if kind == 'formalise' else ''
+
+
 def digest(body, src):
     """检查时和记录时各算一次：issue 正文或 Gist 在两步之间被改过，就不记录。"""
     return hashlib.sha256((body + '\0' + src).encode('utf-8')).hexdigest()
+
+
+def meta_digest(meta):
+    """meta.json 原文的哈希，单独记一个字段。换行先统一：Gist 走 API 保留 CRLF，限流时走 git 读会变成 LF。"""
+    return hashlib.sha256(meta.replace('\r\n', '\n').encode('utf-8')).hexdigest()
 
 
 def goal_of(kind, groups):
@@ -303,9 +319,10 @@ def check(out):
     it = ci.issue()
     kind, groups = parse_title(it['title'])
     res = dict(kind=kind, ok=False, fault=False, errors=[])
-    src = None
+    src, meta_raw = None, ''
     try:
         src = submission_src(kind, it)
+        meta_raw = submission_meta_text(kind, it)
         s = state()
         problem = precheck(kind, groups, it['user'], s, src=src)
         if problem:
@@ -334,6 +351,7 @@ def check(out):
     res.pop('source', None)  # 正文由记录 job 自己从 issue 重新取，不信任这里的产物
     if src is not None:
         res['sha256'] = digest(it['body'], src)
+        res['meta_sha256'] = meta_digest(meta_raw)
     (out / 'verdict.json').write_text(json.dumps(res, ensure_ascii=False), encoding='utf-8')
 
 
@@ -353,12 +371,19 @@ def record(out):
             reply(f'没有通过 Lean 检查：\n\n{why}\n\n改好后重新开一个 issue。', 'rejected' if v.get('rejected') else 'fail',
                   errors=v.get('errors') or [])
         return
-    src = submission_src(kind, it)
+    try:
+        src = submission_src(kind, it)
+        meta_raw = submission_meta_text(kind, it)
+    except ValueError as e:   # 检查时还能读出来，之后被改坏了
+        reply(f'Lean 检查通过，但提交在检查之后读不出来了（可能被改过）：{e}', 'rejected', errors=[str(e)[:500]])
+        return
     problem = precheck(kind, groups, it['user'], s, src=src)
     if problem:
         reply(f'Lean 检查通过，但没有记录：{problem}', 'rejected', errors=[problem])
         return
-    if digest(it['body'], src) != v.get('sha256'):
+    # record 在最新 main 上跑，check 用触发时的代码：旧代码写的 verdict 没有 meta_sha256，只比正文和 Lean，免得上线时误拒排队中的提交
+    if (digest(it['body'], src) != v.get('sha256')
+            or ('meta_sha256' in v and v['meta_sha256'] != meta_digest(meta_raw))):
         reply('issue 正文或 Gist 在检查之后被改过，没有记录。请重新开一个 issue。', 'rejected', errors=['正文在检查之后被改过'])
         return
     imports, body = lean_check.split_imports(src)

@@ -544,6 +544,26 @@ class LeanCheckWithoutLean(unittest.TestCase):
                 self.assertEqual((code, r['ok']), (0, True))
                 self.assertEqual('warnings' in r, body != 'True')
 
+    def test_meta_length_limits_checked_locally(self):
+        """label / skipped 超长在本地就报，和 CI 用同一份上限，报错说清哪条超了。"""
+        lc = __import__('lean_check')
+        with tempfile.TemporaryDirectory() as t:
+            src, meta = Path(t, 'c.lean'), Path(t, 'm.json')
+            src.write_text('import Mathlib\n\ndef claim_1 : Prop := True\n', encoding='utf-8')
+            def check(label='T1', skipped=()):
+                meta.write_text(json.dumps(dict(claims=[dict(name='claim_1', label=label, original='x')], skipped=list(skipped))),
+                                encoding='utf-8')
+                return self.run_check('formalise', str(meta), str(src))
+            code, r = check('T' * lc.MAX_LABEL_CHARS, [dict(label='L', why='w' * lc.MAX_SKIPPED_WHY)] * lc.MAX_SKIPPED_ITEMS)
+            self.assertEqual((code, r['ok']), (0, True))
+            for args, why in ((('T' * (lc.MAX_LABEL_CHARS + 1),), 'claim_1 的 label 太长'),
+                              (('T1', [dict(label='L' * (lc.MAX_LABEL_CHARS + 1), why='w')]), 'skipped 第 1 条 的 label 太长'),
+                              (('T1', [dict(label='L', why='w' * (lc.MAX_SKIPPED_WHY + 1))]), '的 why 太长'),
+                              (('T1', [dict(label='L', why='w')] * (lc.MAX_SKIPPED_ITEMS + 1)), 'skipped 最多')):
+                code, r = check(*args)
+                self.assertEqual(code, 1)
+                self.assertTrue(any(why in e for e in r['errors']), r['errors'])
+
     def test_package_checked_before_submitting(self):
         """陈述先行与 solve 本地检查：不附证明可过；写了过短 open 会报错；solve 缺 prove_/refute_ 会报错。"""
         with tempfile.TemporaryDirectory() as t:

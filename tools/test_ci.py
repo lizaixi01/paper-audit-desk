@@ -383,6 +383,28 @@ class FetchText(unittest.TestCase):
         self.assertTrue(all(auth is None for _, auth in seen))    # 不带 token（GITHUB_TOKEN 读不了 Gist）
         ci._FETCHED.clear()
 
+    def test_gist_must_really_belong_to_user(self):
+        """正文里的 Gist 链接路径写了本人的名字不算：API 返回的 owner 得真是本人。"""
+        body = 'https://gist.github.com/alice/0123456789abcdef0123'
+        api = 'https://api.github.com/gists/0123456789abcdef0123'
+        def fetch(url):
+            self.assertEqual(url, api)
+            return json.dumps({'owner': {'login': 'mallory'},
+                               'files': {'m.json': {'filename': 'm.json', 'content': '{}', 'truncated': False}}})
+        with self.assertRaisesRegex(ValueError, '自己的账号'):
+            ci.submission_text(body, 'alice', fetch)
+
+    def test_lean_gist_must_really_belong_to_user(self):
+        import lean_desk
+        body = 'https://gist.github.com/alice/0123456789abcdef0123'
+        api = 'https://api.github.com/gists/0123456789abcdef0123'
+        def fetch(url):
+            self.assertEqual(url, api)
+            return json.dumps({'owner': {'login': 'mallory'},
+                               'files': {'c.lean': {'filename': 'c.lean', 'content': 'import Mathlib', 'truncated': False}}})
+        with self.assertRaisesRegex(ValueError, '自己的账号'):
+            lean_desk.lean_text(body, 'alice', fetch)
+
 
 class TwoTrack(unittest.TestCase):
     def test_board_adds_lean_credits_and_keeps_tracks_apart(self):
