@@ -322,7 +322,7 @@ class Flow(FlowBase):
         self.assertEqual(self.shares(s), {'a': 0.8})
 
     def test_label_must_name_the_result_itself(self):
-        for label in ('Theorem 1', 'theorem 1 (Iso)', 'Thm. 1', 'Theorem 1 (ii)', 'Main Theorem 1', 'Theorem 1: bound', 'Theorem 1 for all n'):
+        for label in ('Theorem 1', 'theorem 1 (Iso)', 'Thm. 1', 'Theorem 1 (ii)', 'Main Theorem 1', 'Theorem 1: bound', 'Theorem 1 for all n', 'PDF p. 8, Theorem 1, thm:mixed', 'pp. 3–4, Theorem 1'):
             self.assertTrue(ci.states_result('Theorem 1', label), label)
         for label in ('Proof step of Theorem 1', 'Theorem 1 proof, Case 1', 'PDF p. 5, proof of Theorem 1', 'Key step of Theorem 1',
                       'Special case of Theorem 1', 'Theorem 1, special case n = 2', 'Lemma 7, used in Theorem 1', 'Theorem 1.1',
@@ -332,6 +332,9 @@ class Flow(FlowBase):
         self.assertTrue(ci.states_result('Corollary (after Theorem 20)', 'Corollary (after Theorem 20)'))
         self.assertFalse(ci.states_result('Corollary (after Theorem 20)', 'Theorem 20'))
         self.assertFalse(ci.states_result('Theorem 1 (i)', 'Theorem 1 (ii)'))
+        self.assertTrue(ci.states_result('Theorem III.3', 'Theorem III.3 (Foo)'))
+        self.assertFalse(ci.states_result('Theorem III.3', 'Theorem III.4 (Foo)'))
+        self.assertFalse(ci.states_result('Theorem 4-1', 'Theorem 4-2 (Foo)'))
 
     def test_result_also_listed_as_skipped_is_not_done(self):
         """只证了 Theorem 1 的 (i)，把 (ii) 写进 skipped：不算证完 Theorem 1。"""
@@ -339,6 +342,15 @@ class Flow(FlowBase):
         s = self.audit_state([('A1', 'a', 1, {'Theorem 1 (i)': ('proved', '2026-12-01'), **rest}, [])])
         self.assertEqual(self.shares(s), {'a': 1.0})
         s['forms']['A1']['skipped'] = [dict(label='Theorem 1 (ii)', why='x')]
+        self.assertEqual(self.shares(s), {'a': 0.9})
+        for label, share in (('Theorem 1, general case n ≥ 3', 0.9), ('Remaining cases of Theorem 1', 0.9), ('Part of Theorem 1', 0.9),
+                             ('Proof step of Theorem 1', 1.0), ('Remark after Theorem 1', 1.0), ('Corollary 5 of Theorem 1', 1.0)):
+            s['forms']['A1']['skipped'] = [dict(label=label, why='x')]
+            self.assertEqual(self.shares(s), {'a': share}, label)
+
+    def test_unproved_case_keeps_result_open(self):
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01'), 'Theorem 1, otherwise case': ('frozen', ''), **rest}, [])])
         self.assertEqual(self.shares(s), {'a': 0.9})
 
     def test_late_equivalence_does_not_take_back_points(self):

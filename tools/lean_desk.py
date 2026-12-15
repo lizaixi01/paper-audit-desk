@@ -2406,7 +2406,7 @@ def overview(s, old, found_list=None, queue=None):
 
 def done_at(c, s):
     """这条证完、开始计分的时间。要等第二版等价的证明从等价证出那天算，不按交证明那天：
-    免得先交、后生效的证明把别人已经拿到的分抢回去。"""
+    免得先交、后生效的证明把别人已经拿到的分抢回去。2026-12 早期的等价记录没有时间，只能按交证明那天。"""
     at = (c.get('result') or {}).get('at') or ''
     if c['status'] == 'proved' and needs_second(c, s):
         ts = [e.get('at') or '' for e in c.get('equiv') or [] if ci.equivalent(dict(c, equiv=[e]), s['claims'])]
@@ -2446,10 +2446,11 @@ def audited_papers(s):
                 if not any(ci.same(r, x) for x in got):
                     continue
                 covered.add(r)
-                cs = [c for c in alive.get(f['id'], []) if ci.states_result(r, c.get('label'))]
-                if not cs or any(ci.states_result(r, x) for x in skips):   # 整条或其中几小条写在 skipped 里：算覆盖，不算证完
-                    continue
-                if all(done(c) for c in cs):   # 分成几小条写的，全部证完才算
+                mine = alive.get(f['id'], [])
+                cs = [c for c in mine if done(c) and ci.states_result(r, c.get('label'))]
+                # 整条或其中一部分写在 skipped 里、或分成几小条写还有没证完的：算覆盖，不算证完
+                rest = skips + [c.get('label') for c in mine if not done(c)]
+                if cs and not any(ci.leaves_open(r, x) for x in rest):
                     at = max(done_at(c, s) for c in cs)
                     key = (at, f.get('issue') or 0, f['id'])
                     first[r] = min(first.get(r, key), key)

@@ -319,9 +319,15 @@ def same(a, b):
 PARTIAL = re.compile(r'\b(?:proofs?|steps?|cases?|consequences?|part of|towards?)\b', re.I)
 
 
+# 纯证明步骤和旁注：没做完也不挡它提到的那条主结论
+ASIDE = re.compile(r'\b(?:proofs?|steps?|remarks?|examples?|tables?|figures?|after|used|using)\b', re.I)
+PAGE = re.compile(r'^\W*(?:pdf\s+)?pp?\.\s*\d+(?:\s*[-–—]\s*\d+)?\s*[,，:：;·]\s*', re.I)
+
+
 def _head(label):
     """标签打头的那条主结论：(类型, 编号, 子项)。认 Theorem 2.1、Lemma B.0.2、Theorem A；没有编号的返回 None。"""
-    m = re.match(r"\W*(?:main\s+)?([a-z]+)\.?\s*((?:[a-z]\.?)?\d+(?:\.\d+)*|[a-z](?![a-z]))(['’*]*)", str(label or '').lower())
+    label = PAGE.sub('', str(label or ''))   # 「PDF p. 8, Theorem 4.1」先去掉页码
+    m = re.match(r"\W*(?:main\s+)?([a-z]+)\.?\s*([ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:[.-]\d+)*|[a-z](?![a-z]))(['’*]*)", str(label or '').lower())
     if not m or KINDS.get(m[1]) not in CORE_KINDS:
         return None
     return KINDS[m[1]], m[2] + m[3].replace('’', "'"), _subitems(str(label).lower()[m.end():])[0]
@@ -334,6 +340,17 @@ def states_result(result, label):
         return is_core_result(label)
     a, b = _head(result), _head(label)
     return bool(a and b and a[:2] == b[:2] and _sub_match(a[2], b[2]) and not PARTIAL.search(str(label)))
+
+
+def leaves_open(result, label):
+    """没证完的命题或 skipped 里的一条（标签 label），是不是这条主结论的全部或一部分：是的话这条主结论不算证完。
+    和 states_result 相反，这里宁可多算：「Theorem 1, general case」「Remaining cases of Theorem 1」都算。"""
+    if norm(result) == norm(label):
+        return True
+    if ASIDE.search(str(label or '')):
+        return False
+    a, b = _head(result), _head(label)
+    return (bool(a and a[:2] == b[:2] and _sub_match(a[2], b[2])) if b else same(result, label))
 
 
 def milder(a, b):
