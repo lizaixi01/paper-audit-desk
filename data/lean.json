@@ -392019,7 +392019,7 @@
     }
    },
    "frozen_at": "2026-12-13T13:56:49Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -392027,12 +392027,41 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Corollary 2.7 invokes the identity that both the sum over F_q and the sum over F_q^* vanish. This fails in the boundary case F_2, where the full-field sum is 1 while the nonzero sum is 0, contradicting the stated equality. Adding q>2 repairs the argument, and the paper's later applications assume stronger conditions such as q>5, so Theorem 1.1 and the main contributions are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "F = ZMod 2, elements = [0, 1]\nF^* elements = [1]\nsum_{a in F} a   = 0+1 = 1 (in F_2)\nsum_{a in F^*} a = 1   = 1 (in F_2)\nprinted equality sum_full = sum_nz : True\nprinted claim sum_nz = 0         : False\nHence the conjunction '(sum_full = sum_nz) and (sum_nz = 0)' fails: sum_nz = 1 != 0 in F_2.\nCONFIRMED\n",
+     "script": "# Counterexample to sum_{a in F_q} a = sum_{a in F_q*} a = 0\n# Instance from the Lean refutation of claim_14: F = ZMod 2 = F_2.\n# Elements of F_2 are represented by integers 0, 1 with addition mod 2.\n\ndef add_mod2(x, y):\n    return (x + y) % 2\n\ndef sum_mod2(elements):\n    s = 0\n    for a in elements:\n        s = add_mod2(s, a)\n    return s\n\nF2 = [0, 1]          # elements of F_2\nF2_star = [a for a in F2 if a != 0]  # F_2^* = {1}\n\nsum_full = sum_mod2(F2)\nsum_nz = sum_mod2(F2_star)\n\nprint(f\"F = ZMod 2, elements = {F2}\")\nprint(f\"F^* elements = {F2_star}\")\nprint(f\"sum_{{a in F}} a   = 0+1 = {sum_full} (in F_2)\")\nprint(f\"sum_{{a in F^*}} a = 1   = {sum_nz} (in F_2)\")\nprint(f\"printed equality sum_full = sum_nz : {sum_full == sum_nz}\")\nprint(f\"printed claim sum_nz = 0         : {sum_nz == 0}\")\nprint(\"Hence the conjunction '(sum_full = sum_nz) and (sum_nz = 0)' fails: \"\n      \"sum_nz = 1 != 0 in F_2.\")\n\nif not (sum_full == sum_nz and sum_nz == 0):\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T14:54:09Z",
+    "passed": true,
+    "publish_at": "2026-12-15T14:54:09Z"
    }
   },
   "A3269.claim_15": {
