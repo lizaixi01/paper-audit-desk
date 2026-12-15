@@ -425,7 +425,7 @@ const READY_PAPERS_BASE = "document.querySelectorAll('#lean [aria-label=\"Lean �
 const READY_LEAN_PAGE = at('results') + " && " + READY_PAPERS_BASE + " && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5";
 const READY_BOUNTY = at('results', '?section=bounty') + " && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && !!document.getElementById('lean')";
 const READY_JOIN = at('join') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 3 && document.querySelectorAll('#flow ol > li').length === 4 && !document.getElementById('bounty') && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details.instruction-sheet pre').length === 2 && document.querySelectorAll('main details.instruction-sheet[open] pre').length === (matchMedia('(max-width: 760px)').matches ? 0 : 1) && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
-const READY_JOIN_BRANCH = at('join', '?branch=seq') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && !!document.getElementById('branch-seq')";
+const READY_JOIN_BRANCH = at('join', '?branch=seq') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && !!document.getElementById('branch-code')";
 // 推荐论文并进加入页 section#recommend：表单 + 折叠的「推荐之后会怎样」三步 + 最近的推荐。
 const READY_RECOMMEND = at('join', '?section=recommend') + " && !!document.querySelector('#recommend form input') && !!document.querySelector('#recommend form textarea') && document.querySelectorAll('#recommend details ol > li').length === 3 && Array.from(document.querySelectorAll('#recommend h3')).some(h => h.textContent.trim() === '最近的推荐')";
 const READY_RESULTS = READY_LEAN_PAGE;
@@ -1557,7 +1557,7 @@ async function suiteFindings() {
     if (!sec) return null;
     const h3s = Array.from(sec.querySelectorAll('h3'));
     const block = name => { const h = h3s.find(x => flat(x.textContent).indexOf(name) === 0); return h ? h.parentElement : null; };
-    const papersIn = el => el ? Array.from(el.querySelectorAll('details[id^="paper-"]')).map(d => ({ paper: d.id.slice(6), tag: flat(d.querySelector('summary')?.lastElementChild?.textContent) })) : [];
+    const papersIn = el => el ? Array.from(el.querySelectorAll('details[id^="paper-"]')).map(d => ({ paper: d.id.slice(6), tag: flat(d.querySelector('summary')?.children[2]?.textContent) })) : [];
     const reviewing = block('复核中');
     const mis = document.getElementById('misprint-title')?.closest('details');
     return {
@@ -2097,7 +2097,7 @@ async function suiteJoin() {
   await goPath('join?branch=seq', READY_JOIN_BRANCH, 'join ?branch 深链');
   const scrolled = await waitFor('join ?branch 滚动到方向列', async () => {
     const s = await evaluate(`(() => {
-      const el = document.getElementById('branch-seq');
+      const el = document.getElementById('branch-code');   // 旧编号 seq 并进了编码（web/src/lib/format.ts topicId）
       if (!el) return null;
       const r = el.getBoundingClientRect();
       const rail = el.parentElement.getBoundingClientRect();
@@ -2107,7 +2107,7 @@ async function suiteJoin() {
     })()`);
     return s && s.scrollY > 0 && s.visible && s.selected && s.top >= -2 && s.top <= 140 ? s : null;
   }, 10000);
-  check('join ?branch=seq 滚动到 #branch-seq 方向列',
+  check('join ?branch=seq（旧编号）滚动到 #branch-code 方向列',
     scrolled.path === JOIN_PATH && scrolled.search === '?branch=seq' && scrolled.hash === '' && scrolled.visible && scrolled.selected && scrolled.top >= -2 && scrolled.top <= 140,
     scrolled);
 
@@ -3312,7 +3312,8 @@ function buildExpected() {
   const pool = zero();
   const byTopic = {};
   tasks.forEach(t => {
-    const topic = String(t.topic == null ? '' : t.topic);
+    const raw = String(t.topic == null ? '' : t.topic);
+    const topic = raw === 'seq' ? 'code' : raw;   // 旧编号 seq 并进了编码（web/src/lib/format.ts topicId，tools/ci.py TOPIC_ALIAS）
     const row = (byTopic[topic] = byTopic[topic] || zero());
     const state = poolStateOf(t);
     for (const r of [pool, row]) {

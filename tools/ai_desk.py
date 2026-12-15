@@ -719,7 +719,13 @@ Labels the translator gave: {labels}
 def review_prompt(f, claims, fetch=None, prefix='', s=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
-    everything = sorted((c for c in (s or lean_desk.state())['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
+    st = s or lean_desk.state()
+    everything = sorted((c for c in st['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
+    m = str((st.get('models') or {}).get(f['paper']) or '').strip()
+    if m:   # 物理/工程论文（docs/DOI_PAPERS.md）：仿真、实验、查表得到的数写成命题，一算就「成立」，其实什么都没审
+        prefix += (f'This paper rests on a physical model ({m}); Lean checks only the mathematics. A claim that merely restates a '
+                   'number the paper obtained from simulation, experiment or tables is not a faithful formalisation of a result: '
+                   'mark it unfaithful and say so in the note. Only derived formulas and relations count.\n\n')
     return prefix + REVIEW_PROMPT.format(
         all_labels='; '.join(str(c['label']) for c in everything) or 'none',
         skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
@@ -1173,8 +1179,16 @@ Result to formalise: {label} of arXiv {pid}{version}. The LaTeX source has no pr
 here is how someone else quoted it (use this ONLY to locate the result; it may contain their own corrections, so formalise
 from the paper's own text, and quote the paper's own text in "original"):
 <<<{locator}>>>
-{feedback}
+{model}{feedback}
 """
+
+def model_hint(s, pid):
+    """物理/工程论文写第二版时附上的建模假设（筛选时记下的文字，不是原版的 Lean），让两版从同一套假设出发、证得出等价。"""
+    m = str(((s or {}).get('models') or {}).get(pid) or '').strip()
+    return (f'This result rests on a physical model. Use exactly these modelling assumptions (recorded when the paper was '
+            f'accepted; they are not the other formalisation): {m}\nDo not encode numbers that the paper obtains from '
+            f'simulation, experiment or tables as the claim; formalise the derived formula or relation.\n') if m else ''
+
 
 EQUIV_PROMPT = """Two people formalised the same result of a paper independently in Lean 4 (Mathlib, Lean v4.36.0).
 Prove they are STRUCTURALLY equivalent (non-vacuous). Both modules are already compiled; write a Lean file that starts with
@@ -1941,6 +1955,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             paper_full = _prune_paper(raw_paper, drop_proofs=False)
             v = retry_chain(asks, lambda fb: SECOND_PROMPT.format(label=c['label'], pid=c['paper'], version=f['version'],
                                                                    locator=str(c.get('original') or '')[:1500], feedback=fb,
+                                                                   model=model_hint(s, c["paper"]),
                                                                    paper=paper_full if fb else paper_fast),
                             check_second, attempts=attempts)
         res = dict(kind='second', claim=cid, ok=bool(v.get('ok')), attempts=v.get('attempts'), errors=v.get('errors') or [])
@@ -2552,9 +2567,11 @@ SCREEN_PROMPT = """你在为论文审计台判断一篇别人推荐的论文能�
 - 核心概念要先搭几百行前置理论才写得清；或摘要看不出具体已证明的数学结论。
 
 只回一个 ```json 代码块：
-{{"formalisable": true, "mathlib": ["Nat.Prime", "ZMod"], "claim": "一句话：要形式化的主要结论（中文）", "why": "一句话理由；false 时写清缺什么", "model": ""}}
+{{"formalisable": true, "mathlib": ["Nat.Prime", "ZMod"], "claim": "一句话：要形式化的主要结论（中文）", "why": "一句话理由；false 时写清缺什么", "model": "", "topic": "nt"}}
 - mathlib：写命题要用到的 Mathlib 里真实存在的完整名字，true 时 1 到 20 个。每个名字都会在 Mathlib 源码里核对，一个查不到就判不合格，不确定的不要写。
 - model：主要结论建立在物理或工程模型上时（光的传播、湍流、器件方程、电路模型……），用一句中文写出 Lean 不会核对的建模假设，例如「近轴近似下的菲涅耳衍射积分；Kolmogorov 湍流谱」。这类论文即使被 Lean 证明或证伪，也只算数学推导已确认、物理模型未核。纯数学论文写空字符串。
+- claim 只写推导出来的公式、等式、不等式或关系；论文里的数值结果（「效率提高到 87.3%」这类仿真、实验或查表得到的数）不算结论，不要写进 claim。
+- topic：按主要结论的数学对象从下面选一个编号：{topics}。写了 model 的一律选 phys。
 - claim、why 和 model 会公开显示在网站上。
 """
 MATHLIB_NAMES = None
@@ -2570,11 +2587,12 @@ def mathlib_names():
 
 
 def screen(p, ask=None, names=None):
-    """待审区里的一篇推荐：判断能不能审计。返回 ok（能进待领池）、claim、why、mathlib、missing（Mathlib 里查不到的名字）。"""
+    """待审区里的一篇推荐：判断能不能审计。返回 ok（能进待领池）、claim、why、mathlib、model（物理建模假设）、topic（AI 选的方向）。"""
     ask = ask or llm
     src = f'DOI {p["id"][4:]}（没有 arXiv 版本）' if ci.is_doi(p['id']) else f'arXiv {p["id"]}'
     field = (f'领域 {p.get("field")}' if ci.is_doi(p['id']) else f'主分类 {p.get("field")}') if p.get('field') else '领域未知'
-    v = ask_json(ask, SCREEN_PROMPT.format(src=src, title=p.get('title', ''), field=field,
+    topics = '；'.join(f'{d["id"]}（{d["name"]}）' for d in ci.DIRECTIONS)
+    v = ask_json(ask, SCREEN_PROMPT.format(src=src, title=p.get('title', ''), field=field, topics=topics,
                                            abstract=p.get('abstract') or '（没有摘要）', note=p.get('note') or '（没写）'))
     ml = [str(x).strip() for x in v.get('mathlib') or [] if str(x).strip()][:20]
     names = mathlib_names() if names is None else names
@@ -2584,7 +2602,9 @@ def screen(p, ask=None, names=None):
     ok = v.get('formalisable') is True and bool(ml) and bool(claim) and not missing
     if missing:
         why = 'Mathlib 里查不到：' + '、'.join(missing[:5]) + (f'。{why}' if why else '')
-    return dict(kind='screen', paper=p['id'], ok=ok, claim=claim if ok else '', why=why, mathlib=ml, model=model if ok else '')
+    tp = str(v.get('topic') or '').strip()
+    return dict(kind='screen', paper=p['id'], ok=ok, claim=claim if ok else '', why=why, mathlib=ml, model=model if ok else '',
+                topic=tp if tp in ci.TOPIC_IDS else '')
 
 
 # ---- 巡检 ----

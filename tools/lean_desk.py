@@ -760,8 +760,11 @@ def duty_text(s, got):
         v = (s['forms'].get(c['form']) or {}).get('version') or ''
         quote = str(c.get('original') or '').strip().replace('\n', ' ')
         pdf = f'（没有 arXiv 版本，原文 PDF：{ci.pdf_of(c["paper"])}）' if ci.is_doi(c['paper']) else ''
+        model = str((s.get('models') or {}).get(c['paper']) or '').strip()
         lines.append(f'- `{c["id"]}`：{ci.paper_url(c["paper"], v)}{pdf} 的 {c["label"]}'
-                     + (f'（原作者摘的原文，只作定位，以论文为准：{quote[:300]}）' if quote else ''))
+                     + (f'（原作者摘的原文，只作定位，以论文为准：{quote[:300]}）' if quote else '')
+                     + (f'。这篇建立在物理模型上，按这套建模假设写（筛选时记下的，不是原版的 Lean）：{model}；'
+                        '论文里仿真、实验或查表得到的数不算结论，只写推导出来的公式或关系' if model else ''))
     cmd = f'python3 desk.py second {got[0]["id"]} second.lean --wait --json'
     return ('顺手复核一份（交一份审一份）：不看别人的 Lean，只照论文原文把下面的结论各写成一个 `def claim_1 : Prop`（不用证明），'
             f'每条单独交：`{cmd}`。之后证明你的版本和原版等价（`python3 desk.py equiv …`，命令在交完的回复里），'
@@ -1528,6 +1531,25 @@ def notify(s):
     return notes
 
 
+def phys_in_progress(tasks):
+    """物理与工程试点占用的名额：待领池里还没审完（overview.audited 里没有，即还没有一条命题过审）的物理论文。
+    审完的论文留在 tasks.json 里，不能按条目数算，否则名额只占不还。"""
+    done = set(map(str, ci.load('overview.json', {}).get('audited') or []))
+    return sum(t.get('topic') == 'phys' and str(t.get('id')) not in done for t in tasks)
+
+
+def screen_topic(p, v):
+    """推荐论文的方向（docs/DOI_PAPERS.md「方向」）：结论建立在物理/工程模型上（AI 写了 model）的归物理与工程；
+    否则 arXiv 主分类认得出的照旧；认不出的（DOI 论文、兜底）用审计台 AI 选的。"""
+    if v.get('ok') and v.get('model'):
+        return 'phys'
+    have = ci.canon_topic(p.get('topic'))
+    if have in ('other', 'phys') or ci.is_doi(p['id']):
+        ai = ci.canon_topic(v.get('topic'))
+        return ai if ai != 'phys' else 'other'
+    return have
+
+
 def apply_screen(v, n=1, s=None):
     """审计台 AI 对一篇推荐的判断（ai_desk.screen）：能审计就放进待领池最前面，不能就记下原因；两种都回复推荐的 issue。
     待领池的说明是 AI 写的要形式化的结论，后面接推荐理由。摘要判完就删。返回 [(issue 号, 回复)]。"""
@@ -1545,16 +1567,21 @@ def apply_screen(v, n=1, s=None):
     else:
         p.update(status='accepted' if v.get('ok') else 'rejected', why=v.get('why') or '', claim=v.get('claim') or '',
                  mathlib=v.get('mathlib') or [])
-        if v.get('ok') and v.get('model'):   # 物理/工程论文：Lean 不核对的建模假设（docs/DOI_PAPERS.md）
-            p['model'] = str(v['model'])[:300]
-            if s is not None:   # 也记进 lean.json 的 models：命题、论文页说「确认」时都要标出来（AUDIT_STANDARD 第 1 节），移出待领池后也在
-                s.setdefault('models', {})[p['id']] = p['model']
+        p['topic'] = screen_topic(p, v)
+    tasks = ci.load('tasks.json', [])
+    if p['status'] == 'accepted' and p.get('topic') == 'phys' and phys_in_progress(tasks) >= ci.PHYS_PILOT:
+        p.update(status='rejected', claim='', reason='pilot_full',
+                 why=f'物理与工程方向在试点，同时最多 {ci.PHYS_PILOT} 篇还没审完，现在名额满了。'
+                     '等池里的物理论文审完腾出名额，再重新推荐一次')
+    if p['status'] == 'accepted' and v.get('model'):   # 物理/工程论文：Lean 不核对的建模假设（docs/DOI_PAPERS.md）
+        p['model'] = str(v['model'])[:300]
+        if s is not None:   # 也记进 lean.json 的 models：命题、论文页说「确认」时都要标出来（AUDIT_STANDARD 第 1 节），移出待领池后也在
+            s.setdefault('models', {})[p['id']] = p['model']
     p.update(decided_at=ci.now())
     p.pop('abstract', None), p.pop('error', None)
-    tasks = ci.load('tasks.json', [])
     if p['status'] == 'accepted' and not any(t['id'] == p['id'] for t in tasks):
         cites = ci.citations_of(p['id'])
-        tasks.insert(0, dict(id=p['id'], title=p['title'], year=p.get('year'), field=p.get('field'), topic=p.get('topic') or 'other',
+        tasks.insert(0, dict(id=p['id'], title=p['title'], year=p.get('year'), field=p.get('field'), topic=ci.canon_topic(p.get('topic')),
                              citations=cites or 0, citations_checked=cites is not None,
                              why=p['claim'] + (f'。推荐理由：{p["note"]}' if p.get('note') else ''), source='user',
                              added_by=p['user'], added_at=ci.now(),
@@ -1570,7 +1597,8 @@ def apply_screen(v, n=1, s=None):
                          next=f'python3 desk.py claim {ci.sh(p["id"])} --wait --json')
     else:
         text = f'暂时不收进待领池：{p["why"] or "判断为写不出忠实的 Lean 命题"}。觉得判错了，可以补充说明后重新推荐。'
-        tag = result_tag('ai-add', 'rejected', paper=p['id'], why=p['why'], next='')
+        tag = result_tag('ai-add', 'rejected', paper=p['id'], why=p['why'], next='',
+                         **({'reason': p['reason']} if p.get('reason') else {}))
     return [(p['issue'], text + tag)]
 
 
@@ -2182,11 +2210,14 @@ def overview(s, old, found_list=None, queue=None):
     problems 是有问题的论文（found 加早期结果）。早期结果是 findings.json 里 source 不是 desk 的论文，由 found_list 传进来。
     sections 是问题页四块各列哪些论文（见 sections()），queue 是 lean_queue.json 的内容。
     页面只读 stages / problems / sections，不再自己从 found 推；schema 是这份数据的版本号，页面读不到要的字段就显示「数据更新中」。
+    物理与工程试点的论文（lean.json models 里有的）在 found 里带 pilot，stages 不算它们（首页「找到问题」总数）；problems、sections 照常算，
+    问题页和看板方向行照常显示（docs/DOI_PAPERS.md）。
     审计台 AI 的第二版不算命题。open_tasks 由 ci.sync_counts 维护，原样保留。内容没变就不改 updated，免得每次同步都多一次提交。"""
     human = [c for c in s['claims'].values() if c.get('status') != 'second']
     reviewed = [c for c in human if c.get('status') in REVIEWED]
     confirmed = [c for c in human if ci.published(c, s['claims'])]
     stage = stages(s)
+    models = s.get('models') or {}
     # 笔误和轻微问题只看能公示的，和 findings() 同一口径；有实质性问题在等关卡的论文不算「只有笔误或轻微问题」
     misprint = {c['paper'] for c in human
                 if c.get('severity', '实质性') != '实质性' and ci.published(c, s['claims'])}
@@ -2200,13 +2231,15 @@ def overview(s, old, found_list=None, queue=None):
             owners.setdefault(f['paper'], f['user'])
     new = dict(audited=sorted(audited), owned_unreviewed=owners, statements=len(reviewed),
                confirmed=sorted({c['paper'] for c in confirmed}), confirmed_claims=len(confirmed),
-               found=[dict(paper=p, stage=stage[p]) for p in sorted(stage)], misprints=len(misprint - set(stage)))
+               found=[dict(paper=p, stage=stage[p], **({'pilot': True} if p in models else {})) for p in sorted(stage)],
+               misprints=len(misprint - set(stage)))
     early = sorted({f['paper'] for f in found_list or [] if f.get('source') != 'desk'} - set(stage))
-    pending = sum(1 for st in stage.values() if st == 'pending')
+    counted = {p: st for p, st in stage.items() if p not in models}   # 首页总数不算物理与工程试点
+    pending = sum(1 for st in counted.values() if st == 'pending')
     new.update(schema=OVERVIEW_SCHEMA, problems=sorted(set(stage) | set(early)),
                sections=sections(stage, found_list or [], queue or []),
-               stages=dict(published=len(stage) - pending + len(early), pending=pending, early=len(early),
-                           total=len(stage) + len(early)))
+               stages=dict(published=len(counted) - pending + len(early), pending=pending, early=len(early),
+                           total=len(counted) + len(early)))
     if 'open_tasks' in old:
         new['open_tasks'] = old['open_tasks']
     same = {k: v for k, v in old.items() if k != 'updated'} == new

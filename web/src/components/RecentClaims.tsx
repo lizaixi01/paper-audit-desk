@@ -2,7 +2,7 @@ import { useReturning, useVisitState } from '../lib/useVisit'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { fmtInt, relTime } from '../lib/format'
+import { fmtInt, relTime, topicId } from '../lib/format'
 import { useInView } from '../lib/useInView'
 import Section from './Section'
 import Avatar from './Avatar'
@@ -90,11 +90,11 @@ function RecentClaimsBody() {
     const topics = new Map<string, string>()
     for (const t of data.tasks || []) {
       if (t.title) titles.set(t.id, t.title)
-      if (t.topic) topics.set(t.id, t.topic)
+      if (t.topic) topics.set(t.id, topicId(t.topic))
     }
     for (const p of data.papers || []) {
       if (p.title) titles.set(p.id, p.title)
-      if (p.topic) topics.set(p.id, p.topic)
+      if (p.topic) topics.set(p.id, topicId(p.topic))
     }
     const dirNames = new Map((data.directions || []).map((d) => [d.id, d.name || '']))
     const now = Date.now()

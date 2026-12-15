@@ -1,4 +1,5 @@
 import { useReturning, useVisitState } from '../lib/useVisit'
+import { topicId } from '../lib/format'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
@@ -153,7 +154,7 @@ export default function Join() {
   const { data, loading, error, stale, retry } = useData(['directions', 'tasks', 'claims', 'overview'], ['directions', 'tasks', 'claims', 'overview'])
   const [params] = useSearchParams()
   const returning = useReturning()
-  const branch = params.get('branch') || ''
+  const branch = topicId(params.get('branch'))
   const [choice, setChoice] = useVisitState('join-direction', { branch, id: branch })
   const selectTopic = (id: string) => setChoice({ branch, id })
   const section = params.get('section') || ''

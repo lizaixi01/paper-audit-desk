@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowRight, Award, Bookmark, CirclePlus, CornerDownLeft, FileSearch,
   House, LayoutDashboard, LibraryBig, Medal, SearchX, Send, SlidersHorizontal, Trophy, UserRound,
 } from 'lucide-react'
-import { fmtInt } from '../lib/format'
+import { fmtInt, topicId } from '../lib/format'
 import { Link } from 'react-router-dom'
 import SearchInput from './SearchInput'
 import { searchPool, states, type MatrixGroup } from '../lib/matrix'
@@ -228,7 +228,7 @@ export default function PoolReader({ title, groups, statuses, topics, tasks, per
                   <Bookmark size={18} />
                 </button>
                 {status === states.audited && <Link className="reader-link" to={'/results?paper=' + encodeURIComponent(task.id)}>查看命题 →</Link>}
-                {status === states.open && task.topic && topicByIndex[index] !== '未归类' && <Link className="reader-link" to={'/join?branch=' + encodeURIComponent(task.topic)}>去领题 →</Link>}
+                {status === states.open && task.topic && topicByIndex[index] !== '未归类' && <Link className="reader-link" to={'/join?branch=' + encodeURIComponent(topicId(task.topic))}>去领题 →</Link>}
               </li>
             )
           })}

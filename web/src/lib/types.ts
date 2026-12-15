@@ -14,7 +14,8 @@ export interface Overview {
   confirmed?: string[]
   confirmed_claims?: Num
   /** 找到问题的论文（不含笔误）和它走到哪一步：published 已公示、pending 等自动关卡（旧数据可能有 publishing，按已公示算）。 */
-  found?: Array<{ paper: string; stage: 'published' | 'pending' | string }>
+  /** pilot：物理与工程试点的论文，问题页照常列出，首页「找到问题」不算（docs/DOI_PAPERS.md）。 */
+  found?: Array<{ paper: string; stage: 'published' | 'pending' | string; pilot?: boolean }>
   /** 只有笔误或轻微问题（不影响主定理）的论文篇数。 */
   misprints?: Num
   open_tasks?: Num

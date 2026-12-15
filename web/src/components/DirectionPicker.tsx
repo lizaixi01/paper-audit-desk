@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Binary, BrainCircuit, ChartNoAxesCombined, Check, ChevronDown, FileCode2, Layers, Network, Sigma, SquareFunction, Workflow } from 'lucide-react'
+import { Binary, BrainCircuit, ChartNoAxesCombined, Check, ChevronDown, FileCode2, Layers, Network, Sigma, SquareFunction, Waves, Workflow } from 'lucide-react'
 import { fmtInt } from '../lib/format'
 import type { PoolStats } from '../lib/stats'
 import type { Direction } from '../lib/types'
@@ -7,7 +7,7 @@ import Drawer from './Drawer'
 
 const icons: Record<string, typeof Binary> = {
   '': Layers, ai: BrainCircuit, econ: ChartNoAxesCombined, seq: Binary, code: FileCode2,
-  graph: Network, nt: SquareFunction, alg: Workflow, other: Sigma,
+  graph: Network, nt: SquareFunction, alg: Workflow, phys: Waves, other: Sigma,
 }
 
 export const topicSymbol = (id: string) => icons[id] ?? Sigma

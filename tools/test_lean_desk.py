@@ -297,7 +297,7 @@ class Flow(FlowBase):
         self.assertIn('"pool": "removed"', msg)
         self.assertEqual(list(self.pool()), ['2501.00002'])
         self.assertEqual(ci.load('overview.json', {})['open_tasks'], 1)
-        self.assertEqual(ci.load('directions.json', [])[0]['open'], 1)
+        self.assertEqual(next(d for d in ci.load('directions.json', []) if d['id'] == 'nt')['open'], 1)
         self.assertEqual(lean_desk.credits(lean_desk.state()), [])   # 不计分
 
     def test_maintainer_can_confirm_all_skipped(self):
@@ -1547,6 +1547,25 @@ class DoiPapers(unittest.TestCase):
             self.assertEqual(lean_desk.form_meta(self.BODY, 'u', 'doi:10.3390/photonics13010070')['version'], 'published')
         with mock.patch.object(ci, 'paper_version', return_value=ci.PUBLISHED), self.assertRaises(ValueError):
             lean_desk.form_meta(self.BODY, 'u', '2501.00001')   # arXiv 论文仍要 vN
+
+    def test_overview_marks_physics_found_as_pilot(self):
+        """物理与工程试点：问题页照常列，首页的「找到问题」不算（overview.found 带 pilot，前端跳过）。"""
+        s = dict(forms={}, claims={}, models={'doi:10.1/a': '近轴近似'})
+        with mock.patch.object(lean_desk, 'stages', return_value={'doi:10.1/a': 'published', '2501.00001': 'pending'}):
+            found = lean_desk.overview(s, {})['found']
+        self.assertEqual(found, [dict(paper='2501.00001', stage='pending'), dict(paper='doi:10.1/a', stage='published', pilot=True)])
+
+    def test_duty_text_gives_model_not_lean(self):
+        """派第二版：附上筛选时记下的建模假设（文字，不是原版的 Lean），两人从同一套假设出发。"""
+        s = dict(forms={'A1': dict(version='published')}, models={'doi:10.1/a': '近轴近似；Kolmogorov 谱'})
+        got = [dict(id='A1.claim_1', form='A1', paper='doi:10.1/a', label='Eq. 3'),
+               dict(id='A2.claim_1', form='A1', paper='2501.00001', label='Thm 1')]
+        with mock.patch.object(ci, 'pdf_of', return_value='https://x.org/a.pdf'):
+            text = lean_desk.duty_text(s, got)
+        first, second = [l for l in text.splitlines() if l.startswith('- ')]
+        self.assertIn('近轴近似；Kolmogorov 谱', first)
+        self.assertIn('不算结论', first)
+        self.assertNotIn('建模假设', second)
 
     def test_model_note_follows_confirmed(self):
         s = dict(models={'doi:10.5277/oa160312': '几何光学近似'})

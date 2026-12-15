@@ -37,8 +37,13 @@ class Screen(unittest.TestCase):
     def test_topic_by_category_not_title_keywords(self):
         self.assertEqual(screen.topic('math.CO', 'Mastering rings'), 'graph')   # 不再因为 ring 归到数论
         self.assertEqual(screen.topic('cs.IT', 'LCD codes over finite fields'), 'code')
-        self.assertEqual(screen.topic('cs.IT', 'Boolean functions with low differential uniformity'), 'seq')
-        self.assertEqual(screen.topic('cs.CR', 'Differential cryptanalysis of block ciphers'), 'seq')
+        self.assertEqual(screen.topic('cs.IT', 'Boolean functions with low differential uniformity'), 'code')   # 序列并进编码
+        self.assertEqual(screen.topic('cs.CR', 'Differential cryptanalysis of block ciphers'), 'code')
+        self.assertEqual(screen.topic('math.LO', 'A model-theoretic dichotomy'), 'alg')   # 逻辑并进算法
+        self.assertEqual(screen.topic('physics.optics', 'Vortex beams in turbulence'), 'phys')
+        self.assertEqual(screen.topic('Physics and Astronomy', 'Vortex beams in turbulence'), 'phys')   # DOI 论文：OpenAlex 学科
+        self.assertIsNone(screen.topic('Mathematics', 'On a sum of divisors'))   # 认不出：调用方归兜底，AI 再选
+        self.assertEqual(screen.decide('1705.00770', dict(primary='physics.optics', cats=[], title='', year=2020), set(), set())[0], False)
         self.assertEqual(screen.topic('cs.CR', 'Locally repairable codes for distributed storage'), 'code')
         self.assertEqual(screen.topic('cs.LG', 'On the Convergence of Adam and Beyond'), 'ai')
         self.assertEqual(screen.topic('stat.ML', 'Deep Learning with Differential Privacy'), 'ai')
@@ -57,7 +62,7 @@ class Screen(unittest.TestCase):
         self.assertEqual(screen.topic('cs.AR', 'Formal verification of pipelined arithmetic circuits'), 'alg')
         self.assertEqual(screen.topic('eess.SP', 'Compressed sensing and sparse signal recovery'), 'other')
         self.assertEqual(screen.topic('eess.SP', 'Polar codes for wireless fading channels'), 'code')
-        self.assertEqual(screen.topic('eess.SP', 'Complementary sequences with low ambiguity'), 'seq')
+        self.assertEqual(screen.topic('eess.SP', 'Complementary sequences with low ambiguity'), 'code')
         self.assertEqual(screen.topic('eess.SP', 'Differential codes with complementary correlation'), 'code')
         self.assertEqual(screen.topic('math.NA', 'Robust Uncertainty Principles'), 'other')
         self.assertIsNone(screen.topic('cs.CV', 'anything'))

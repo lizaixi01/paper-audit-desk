@@ -7,7 +7,7 @@ import SubmissionPulse from '../components/SubmissionPulse'
 import { Panel } from '../components/Panel'
 import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
-import { fmtInt, num, str } from '../lib/format'
+import { fmtInt, num, str, topicId } from '../lib/format'
 import { overviewSets, participants, poolStats, problemStages, type PoolCounts } from '../lib/stats'
 import type { Direction, Finding, Task } from '../lib/types'
 import { matrixGroups, states } from '../lib/matrix'
@@ -91,7 +91,7 @@ export default function Dashboard() {
   const focus = dirs.find(d => d.id === params.get('direction'))
   const displayed = useMemo(() => {
     if (!focus) return view
-    const tasks = view.tasks.filter(t => t.topic === focus.id)
+    const tasks = view.tasks.filter(t => topicId(t.topic) === focus.id)
     return { tasks, matrix: matrixGroups(tasks, data.claims || {}, view.sets.audited, [focus], view.sets.ownedUnreviewed) }
   }, [focus, view, data.claims])
   const [directionList, captureOrder] = useRowMotion(':scope > .direction-row', sort + metric)
@@ -103,7 +103,7 @@ export default function Dashboard() {
   const selected = dirs.find(d => d.id === params.get('pool'))
   const branch = useMemo(() => {
     if (!selected) return null
-    const tasks = view.tasks.filter(t => t.topic === selected.id)
+    const tasks = view.tasks.filter(t => topicId(t.topic) === selected.id)
     return { tasks, matrix: matrixGroups(tasks, data.claims || {}, view.sets.audited, [selected], view.sets.ownedUnreviewed) }
   }, [selected, view, data.claims])
   const state = params.get('state') === 'audited' ? 'audited' : 'open'

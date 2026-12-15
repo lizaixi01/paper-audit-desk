@@ -101,3 +101,10 @@ export const leadRank = (claim?: Claim): number => {
 
 export const pct = (n: number, total: number, digits = 1): string =>
   total > 0 ? ((100 * n) / total).toFixed(digits) + '%' : '0%'
+
+/** 方向编号的规范写法，和 tools/ci.py 的 TOPIC_ALIAS 一致：「序列与密码函数」并进了编码，旧链接 ?branch=seq、旧数据照样能用。 */
+const TOPIC_ALIAS: Record<string, string> = { seq: 'code' }
+export const topicId = (t?: string | null): string => {
+  const s = String(t ?? '')
+  return TOPIC_ALIAS[s] ?? s
+}

@@ -825,13 +825,56 @@ def citations_of(pid):
         return None
 
 
+# 方向（docs/DOI_PAPERS.md「方向」）：按主结论的数学对象分，只有「物理与工程」按应用分（结论建立在物理/工程模型上的论文）。
+# data/directions.json 由 sync_counts 按这张表重写；改名、并方向只改这里，旧编号写进 TOPIC_ALIAS，数据由 expire 自动迁移。
+DIRECTIONS = [
+    dict(id='ai', name='AI 与学习理论', desc='差分隐私、优化收敛、泛化界、RL、表达力与对齐', color='#c2410c'),
+    dict(id='econ', name='博弈、经济与优化', desc='博弈论、拍卖机制、匹配、在线优化与控制论', color='#0f766e'),
+    dict(id='graph', name='图论与组合', desc='图、设计、拉姆齐与极值组合、排列', color='#2e7d4f'),
+    dict(id='nt', name='数论与代数', desc='素数、多项式、有限域、矩阵与群', color='#a86b00'),
+    dict(id='code', name='编码、密码与信息论', desc='纠错码、量子码、序列与布尔函数、密码与香农信息论', color='#1f6f8b'),
+    dict(id='alg', name='算法、复杂度与逻辑', desc='算法正确性、复杂度下界、可计算性与数理逻辑', color='#6b4fa0'),
+    dict(id='phys', name='物理与工程', desc='光学、信号、控制与电路里的数学推导；物理模型未核，试点中', color='#b3261e'),
+    dict(id='other', name='分析、概率与几何', desc='分析不等式、概率统计、动力系统、几何拓扑与其他数学', color='#5f6b64'),
+]
+TOPIC_IDS = {d['id'] for d in DIRECTIONS}
+TOPIC_ALIAS = {'seq': 'code'}   # 2026-12 「序列与密码函数」并进编码；旧链接、脚本里的 --topic seq 照样能用
+FIELD_TOPIC = {'math.LO': 'alg'}   # 逻辑并进算法：旧数据里按主分类分到兜底的，迁移时改过去
+PHYS_PILOT = 20   # 物理与工程试点：待领池里同时最多这么多篇，只收推荐的（docs/DOI_PAPERS.md）
+
+
+def canon_topic(t):
+    """方向编号的规范写法：旧编号换成新的，不认识的归兜底。"""
+    t = TOPIC_ALIAS.get(t or '', t or '')
+    return t if t in TOPIC_IDS else 'other'
+
+
+def migrate_topics():
+    """把 tasks.json、papers.json 里的旧方向编号改成新的（expire 每小时跑，改过一次之后什么也不做）。返回改了几条。"""
+    n = 0
+    for name in ('tasks.json', 'papers.json'):
+        rows, hit = load(name, []), 0
+        for r in rows:
+            if not isinstance(r, dict) or 'topic' not in r:
+                continue
+            t = canon_topic(r['topic'])
+            if t == 'other' and FIELD_TOPIC.get(r.get('field')):
+                t = FIELD_TOPIC[r['field']]
+            if t != r['topic']:
+                r['topic'], hit = t, hit + 1
+        if hit:
+            save(name, rows)
+            n += hit
+    return n
+
+
 TOPICS = [('ai', r'neural|machine learning|deep learning|reinforcement learning|differential privacy|federated|generalization bound|bandit|transformer|alignment'),
           ('econ', r'auction|mechanism design|game theory|\bgames?\b|equilibri|fair division|envy-free|optimal control|convex optimi|primal-?dual|online optimi|control system'),
-          ('seq', r'sequence|boolean|bent|nonlinear|differential|apn|cipher|crypt|correlation|walsh|s-box|zcz|complementary|ambiguity|spectrum'),
-          ('code', r'\bcodes?\b|coding|mds|reed|cyclic|self-dual|lcd|hull|decod|weight distribution|locally repairable|lrc|quantum|stabilizer|qubit'),
+          ('code', r'\bcodes?\b|coding|mds|reed|cyclic|self-dual|lcd|hull|decod|weight distribution|locally repairable|lrc|quantum|stabilizer|qubit'
+                   r'|sequence|boolean|bent|nonlinear|differential|apn|cipher|crypt|correlation|walsh|s-box|zcz|complementary|ambiguity|spectrum|entropy'),
           ('graph', r'graph|design|combinator|matroid|hypergraph|ramsey|zarankiewicz|latin|tree|coloring|colouring|permutation|partition|extremal|set system|intersecting'),
           ('nt', r'prime|polynomial|finite field|number|modular|group|ring|algebra|elliptic|character|gauss|quadratic|equation|matri|integer|inequalit|identity|sum'),
-          ('alg', r'algorithm|complexity|np-|approximation|scheduling|data structure|communication complexity|protocol|automat|language|computab')]
+          ('alg', r'algorithm|complexity|np-|approximation|scheduling|data structure|communication complexity|protocol|automat|language|computab|logic|decidab')]
 
 
 def topic_of(title):
@@ -929,15 +972,24 @@ def add():
 
 
 def sync_counts(tasks):
+    """重算待领数：overview 的 open_tasks，directions.json 按 DIRECTIONS 重写（方向表改了这里自动跟上，旧编号的计数并进新方向）。
+    先把 tasks/papers 里的旧编号改掉（migrate_topics），免得 directions.json 已经没有旧方向、论文还挂在旧编号上。
+    调用方都是先存了 tasks.json 再调这里，手上的 tasks 不再写回，旧编号按 canon_topic 计数。"""
+    migrate_topics()
     ov = load('overview.json', {})
     if ov:
         ov['open_tasks'] = len(tasks)
         save('overview.json', ov)
-    dirs = load('directions.json', [])
-    for d in dirs:
-        d['open'] = sum(t.get('topic') == d['id'] for t in tasks)
-    if dirs:
-        save('directions.json', dirs)
+    old = {d.get('id'): d for d in load('directions.json', []) if isinstance(d, dict)}
+    if not old:
+        return
+    dirs = []
+    for d in DIRECTIONS:
+        ids = [d['id'], *[a for a, b in TOPIC_ALIAS.items() if b == d['id']]]
+        row = dict(d, **{k: sum(int(old.get(i, {}).get(k) or 0) for i in ids) for k in ('audited', 'issues', 'pending')})
+        row['open'] = sum(canon_topic(t.get('topic')) == d['id'] for t in tasks)
+        dirs.append(row)
+    save('directions.json', dirs)
 
 
 def tag(text, status, **extra):
@@ -1328,6 +1380,7 @@ def expire():
         del claims[k]
     gone += release_formalised(claims, load('lean.json', {}))  # 兜底：交了形式化但当时没释放的
     save('claims.json', claims)
+    sync_counts(load('tasks.json', []))   # 方向表改过时，旧编号的论文改归新方向，directions.json 跟着重写
     import lean_desk
     if os.path.exists(os.path.join(DATA, lean_desk.DUTIES)):   # 过期、已经交了的复核收回，再派给别人
         save(lean_desk.DUTIES, lean_desk.load_duties(lean_desk.state()))

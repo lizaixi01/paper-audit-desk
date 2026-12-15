@@ -11,7 +11,7 @@
   python3 tools/desk.py claim <arXiv 编号或 DOI> [--wait] [--model …]  领取一篇（独占；交了形式化之后这篇一直归你）。--wait 等机器人登记，打印到期时间；
                                                                带 --model 就记在本机，之后的提交自动沿用
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇，跳过已有归属的接力任务
-  方向：ai AI 理论 · econ 博弈、经济与运筹 · graph 图论与组合 · nt 数论与代数 · code 编码与量子信息 · seq 序列与密码函数 · alg 算法与复杂度 · other 分析、统计与几何
+  方向：ai AI 与学习理论 · econ 博弈、经济与优化 · graph 图论与组合 · nt 数论与代数 · code 编码、密码与信息论 · alg 算法、复杂度与逻辑 · phys 物理与工程（试点） · other 分析、概率与几何
   python3 tools/desk.py prompt <arXiv 编号或 DOI>                    打印完整的 Lean 形式化提示词（流程、规则、格式都在里面）
   python3 tools/desk.py todo [--severity 实质性] [--limit 20]   现在最缺人的 Lean 任务：等第二版、等证伪、等审核、等形式化的历史线索
   python3 tools/desk.py prompt tasks                          打印处理这些任务的提示词（给 AI 助手）
@@ -506,7 +506,7 @@ def why_not_listed(pid, claims, lean, show_all=False):
 def tasks(argv):
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     q = argv[argv.index('--search') + 1] if '--search' in argv else ''
-    tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
+    tp = topic_id(argv[argv.index('--topic') + 1]) if '--topic' in argv else ''
     claims, lean = get('claims.json'), get('lean.json')
     pid = paper_ref(q) if q else None
 
@@ -516,7 +516,7 @@ def tasks(argv):
         return q.lower() in ((t.get('title') or '') + (t.get('field') or '')).lower()
 
     rows = [t for t in free(claims, me(), '--all' in argv, lean=lean)
-            if matches(t) and (not tp or t.get('topic') == tp)]
+            if matches(t) and (not tp or topic_id(t.get('topic')) == tp)]
     if JSON:
         items = []
         for t in rows[:limit]:
@@ -1108,6 +1108,13 @@ def doi_id(ref):
     return arxiv_id(a.group(1)) if a else 'doi:' + d
 
 
+TOPIC_ALIAS = {'seq': 'code'}   # 和 tools/ci.py 一致：「序列与密码函数」并进了编码，旧的 --topic seq 照样能用
+
+
+def topic_id(t):
+    return TOPIC_ALIAS.get(t, t)
+
+
 def paper_ref(ref):
     """论文编号：arXiv 编号或 doi:<DOI>（没有 arXiv 编号的论文，docs/DOI_PAPERS.md）；都看不出返回 None。"""
     return doi_id(ref) or arxiv_id(ref)
@@ -1572,7 +1579,7 @@ def main():
         claims, lean = get('claims.json'), get('lean.json')
         if pid == '--topic':
             need(len(a) == 3, 'claim --topic <方向>')
-            rows = [t['id'] for t in free(claims, me(), lean=lean, include_relay=False) if t.get('topic') == a[2]]
+            rows = [t['id'] for t in free(claims, me(), lean=lean, include_relay=False) if topic_id(t.get('topic')) == topic_id(a[2])]
             if not rows:
                 topic = f' --topic {a[2]}' if re.fullmatch(r'[a-z0-9_-]+', a[2]) else ''
                 check = f'python3 desk.py tasks{topic} --json'

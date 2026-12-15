@@ -188,7 +188,7 @@ class LeadsReopen(unittest.TestCase):
         self.assertEqual(ci.topic_of('Deep Learning with Differential Privacy'), 'ai')
         self.assertEqual(ci.topic_of('Optimal Auction Design'), 'econ')
         self.assertEqual(ci.topic_of('Elementary gates for quantum computation'), 'code')
-        self.assertEqual(ci.topic_of('Boolean functions with low differential uniformity'), 'seq')
+        self.assertEqual(ci.topic_of('Boolean functions with low differential uniformity'), 'code')   # 序列并进编码
         self.assertEqual(ci.topic_of('Ramsey numbers of cycles'), 'graph')
         self.assertEqual(ci.topic_of('Small gaps between primes'), 'nt')
         self.assertEqual(ci.topic_of('Fast algorithms for communication complexity'), 'alg')
@@ -246,7 +246,7 @@ class Add(unittest.TestCase):
         with mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Beam propagation', field='physics.optics', year=2025)):
             msg = self.add('add 2501.00004')
         self.assertIn('"status": "ok"', msg)
-        self.assertEqual(ci.load('proposals.json', [])[0]['topic'], 'other')
+        self.assertEqual(ci.load('proposals.json', [])[0]['topic'], 'phys')   # 先按分类归物理与工程，AI 筛选时再定
 
     def doi(self, title, meta, pdf=('https://example.org/a.pdf', 'abc')):
         if meta is not None:
@@ -483,6 +483,43 @@ class QualityGate(unittest.TestCase):
         # 其中一篇交了证明后降到 9 篇（< 10），立刻放行
         lean['claims']['A0.claim_1']['status'] = 'proved'
         self.assertIsNone(ci.quality_gate(lean, 'w', 'new'))
+
+
+class Directions(unittest.TestCase):
+    """方向表（ci.DIRECTIONS）：「序列与密码函数」并进编码、逻辑并进算法、新增物理与工程（docs/DOI_PAPERS.md「方向」）。"""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        p = mock.patch.object(ci, 'DATA', Path(self.tmp.name))
+        p.start(); self.addCleanup(p.stop)
+
+    def test_canon_topic(self):
+        self.assertEqual(ci.canon_topic('seq'), 'code')
+        self.assertEqual(ci.canon_topic('phys'), 'phys')
+        self.assertEqual(ci.canon_topic('nonsense'), 'other')
+        self.assertEqual(ci.canon_topic(None), 'other')
+
+    def test_migrate_and_sync(self):
+        ci.save('tasks.json', [dict(id='a', topic='seq'), dict(id='b', topic='code'), dict(id='c', topic='other', field='math.LO'),
+                               dict(id='d', topic='other', field='math.PR')])
+        ci.save('papers.json', [dict(id='e', topic='seq'), dict(id='f')])
+        ci.save('directions.json', [dict(id='code', name='编码与量子信息', open=1, audited=25, issues=1, pending=5),
+                                    dict(id='seq', name='序列与密码函数', open=1, audited=15, issues=3, pending=4)])
+        self.assertEqual(ci.migrate_topics(), 3)
+        self.assertEqual([t['topic'] for t in ci.load('tasks.json', [])], ['code', 'code', 'alg', 'other'])
+        self.assertEqual(ci.load('papers.json', []), [dict(id='e', topic='code'), dict(id='f')])
+        self.assertEqual(ci.migrate_topics(), 0)   # 改过一次之后什么也不做
+        ci.sync_counts(ci.load('tasks.json', []))
+        dirs = {d['id']: d for d in ci.load('directions.json', [])}
+        self.assertEqual(list(dirs), [d['id'] for d in ci.DIRECTIONS])
+        self.assertNotIn('seq', dirs)
+        self.assertEqual((dirs['code']['name'], dirs['code']['open'], dirs['code']['audited'], dirs['code']['issues']),
+                         ('编码、密码与信息论', 2, 40, 4))
+        self.assertEqual((dirs['alg']['open'], dirs['phys']['open'], dirs['other']['open']), (1, 0, 1))
+
+    def test_sync_counts_without_directions_file_writes_nothing(self):
+        ci.sync_counts([dict(id='a', topic='nt')])
+        self.assertEqual(ci.load('directions.json', None), None)
 
 
 class DoiIds(unittest.TestCase):

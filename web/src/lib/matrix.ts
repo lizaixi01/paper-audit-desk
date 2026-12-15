@@ -1,6 +1,6 @@
 import type { Claim, Direction, Task } from './types'
 import { poolState, type PoolState } from './stats'
-import { num, paperQuery } from './format'
+import { num, paperQuery, topicId } from './format'
 
 export const modes = { all: '全部', status: '状态', topic: '方向', year: '年份' }
 export type Mode = keyof typeof modes
@@ -60,7 +60,7 @@ export function matrixGroups(tasks: Task[], claims: Record<string, Claim>, audit
   return {
     all: status,
     status,
-    topic: groups([...names.values()], task => names.get(task.topic || '') || '未归类'),
+    topic: groups([...names.values()], task => names.get(topicId(task.topic)) || '未归类'),
     year: groups(years, task => yearLabel(num(task.year))),
   }
 }

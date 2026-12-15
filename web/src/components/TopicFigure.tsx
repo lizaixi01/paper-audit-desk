@@ -113,6 +113,19 @@ function lock() {
   </>
 }
 
+// 物理与工程：透镜把平行光会聚到焦点，推导是数学，透镜（物理模型）照旧画在纸上。
+function lens() {
+  return <>
+    <ellipse cx="76" cy="109" rx="52" ry="7" fill={tint} stroke="none"/>
+    <path d="M8 62h134" strokeDasharray="2 5"/>
+    <path fill={paper} d="M70 22q14 40 0 80q-14-40 0-80Z"/>
+    <path fill={tint} stroke="none" d="M70 30q9 32 0 64q-9-32 0-64Z"/>
+    {[36,50,74,88].map(y => <path key={y} d={`M10 ${y}H66L118 62`} fill="none"/>)}
+    <circle className="chip-led" cx="118" cy="62" r="6" fill={accent}/>
+    <path d="M70 102v6M60 108h20"/>
+  </>
+}
+
 function sort() {
   return <>
     <path fill={tint} stroke="none" d="M5 106h124l16-10H25Z"/>
@@ -145,7 +158,7 @@ function drafting() {
 
 const scenes: Record<string, () => React.ReactNode> = {
   ai: chip, econ: strategy, graph: routes, nt: calculator,
-  code: quantum, seq: lock, alg: sort, other: drafting,
+  code: quantum, seq: lock, alg: sort, phys: lens, other: drafting,
 }
 
 export default memo(function TopicFigure({ id }: { id: string }) {
