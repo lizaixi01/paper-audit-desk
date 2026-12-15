@@ -660152,7 +660152,7 @@
     }
    },
    "frozen_at": "2026-12-14T16:39:05Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -660160,10 +660160,39 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "second_redos": 3
+   "second_redos": 3,
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The Section 2 sentence should refer to I_k, not V_k: I_k was just defined as the vertices in V_k whose neighborhood is contained in V_{k-1}, whereas V_k is the distance layer and need not have that property. The same erroneous substitution is refuted by the path-on-4-vertices example in the formalisation. Section 4 subsequently defines and uses I_k correctly, and Theorem 1.2 is unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Graph: path 0-1-2-3\ndegrees: {0: 1, 1: 2, 2: 2, 3: 1}\nconnected: True\nbipartition L (odd) = [1, 3]  R (even) = [0, 2]  w in L: True  w maximum degree: True\nk = 0\nV_k = [1]\nLHS V_{k+1} = [0, 2]\nvertices i with N(i) subset of V_k: [0]\n  N(0) = [1], subset of V_k? True\n  N(1) = [0, 2], subset of V_k? False\n  N(2) = [1, 3], subset of V_k? False\n  N(3) = [2], subset of V_k? False\nThe vertex 2 lies in V_1, but N(2)={1,3} is not contained in V_0={1}, since 3 is not in V_0.\nLeft side = [0, 2], right side = [0], equal? False\nCONFIRMED\n",
+     "script": "from collections import deque\nfrom fractions import Fraction\n\n# Path graph P4: vertices 0-1-2-3, from the Lean refutation of claim_50.\nV = [0, 1, 2, 3]\nedges = [(0, 1), (1, 2), (2, 3)]\n\nadj = {v: set() for v in V}\nfor a, b in edges:\n    adj[a].add(b)\n    adj[b].add(a)\n\ndef degrees():\n    return {v: len(adj[v]) for v in V}\n\ndef distances(w):\n    dist = {w: 0}\n    q = deque([w])\n    while q:\n        u = q.popleft()\n        for nb in adj[u]:\n            if nb not in dist:\n                dist[nb] = dist[u] + 1\n                q.append(nb)\n    return dist\n\ndef is_connected():\n    return len(distances(V[0])) == len(V)\n\nw = 1\nk = 0\ndist = distances(w)\ndeg = degrees()\n\n# Bipartition, as in the paper's setup: L odd vertices, R even vertices.\nL = {v for v in V if v % 2 == 1}\nR = {v for v in V if v % 2 == 0}\n\n# Shells V_k = {v : dist(w, v) = k}\ndef shell(j):\n    return {v for v in V if dist[v] == j}\n\nV_kplus1 = shell(k + 1)\nV_k = shell(k)\n\n# Right-hand side in the printed/formalised statement for this k:\n# { i : N(i) included in V_k }\nrhs = {i for i in V if adj[i] <= V_k}\n\nprint(\"Graph: path 0-1-2-3\")\nprint(\"degrees:\", deg)\nprint(\"connected:\", is_connected())\nprint(\"bipartition L (odd) =\", sorted(L), \" R (even) =\", sorted(R),\n      \" w in L:\", w in L,\n      \" w maximum degree:\", deg[w] == max(deg.values()))\nprint(\"k =\", k)\nprint(\"V_k =\", sorted(V_k))\nprint(\"LHS V_{k+1} =\", sorted(V_kplus1))\nprint(\"vertices i with N(i) subset of V_k:\", sorted(rhs))\nfor i in V:\n    print(f\"  N({i}) = {sorted(adj[i])}, subset of V_k? {adj[i] <= V_k}\")\nprint(\"The vertex 2 lies in V_1, but N(2)={1,3} is not contained in V_0={1}, \"\n      \"since 3 is not in V_0.\")\nprint(f\"Left side = {sorted(V_kplus1)}, right side = {sorted(rhs)}, equal? {V_kplus1 == rhs}\")\nprint(\"CONFIRMED\" if V_kplus1 != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T18:33:11Z",
+    "passed": true,
+    "publish_at": "2026-12-15T18:33:11Z"
+   }
   },
   "A3757.claim_51": {
    "id": "A3757.claim_51",
@@ -763771,22 +763800,51 @@
     }
    },
    "frozen_at": "2026-12-15T11:13:43Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redone": "2026-12-15T14:17:31Z",
    "ai_equiv": {
     "tries": 3,
     "errors": []
    },
-   "equiv_rescued": "2026-12-15T17:24:31Z"
+   "equiv_rescued": "2026-12-15T17:24:31Z",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In (2.9), second line as printed, the factor m^{-1/λ} has been moved inside the m-fold product, incorrectly producing m^{-m/λ}. The first line of (2.9), its derivation from (2.8), and the subsequent factored-product formula show that m^{-1/λ} is intended as a single outer factor; the Lean proof of de_shift establishes the corrected limit. This is therefore a symbol-placement slip, and the paper’s main results—including Theorem 2.5, the meromorphic continuation, difference formula, integer values, and product representations—are unaffected once the factor is restored.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "lambda = 1/2, z = 1, 1/lambda = 2, 1/lambda - z = 1\nGamma(1) = 1, Gamma(2) = 1\nBy (2.16): Gamma_lambda(1) = (1/2)^(-1)*Gamma(1)*Gamma(1)/Gamma(2) = 2\nBy (2.19): Gamma_lambda(1) = 1/(1-lambda) = 2\nLHS 1/Gamma_lambda(z) = 1/2\nPrinted RHS coefficient lambda^z z (1/lambda-z) Gamma(1/lambda) = 1/2\nExact approximants A_m = coef * prod_{n=1}^m m^{-2}(1+1/n)^2 = (1/2)(m+1)^2/m^{2m}:\n  m= 1: A_m = 2  (~2)\n  m= 2: A_m = 9/32  (~0.28125)\n  m= 3: A_m = 8/729  (~0.0109739)\n  m= 4: A_m = 25/131072  (~0.000190735)\n  m= 5: A_m = 18/9765625  (~1.8432e-06)\n  m= 6: A_m = 49/4353564672  (~1.12551e-08)\n  m= 7: A_m = 32/678223072849  (~4.71821e-11)\n  m= 8: A_m = 81/562949953421312  (~1.43885e-13)\n  m= 9: A_m = 50/150094635296999121  (~3.33123e-16)\n  m=10: A_m = 121/200000000000000000000  (~6.05e-19)\nBound verified: for m>=2, 0 <= A_m <= 1/m (since (m+1)^2 <= 2*m^{2m-1}); hence A_m -> 0.\nThus printed RHS = coefficient * lim A_m = (1/2)*0 = 0, whereas LHS = 1/2.\nThe two sides differ on this instance: 1/2 != 0.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Counterexample instance from the Lean refutation of claim_19:\n#   lambda = 1/2, z = 1.\n# Paper definitions used (arXiv:2003.00398v1, Sec. 2):\n#   (2.16) Gamma_lambda(s) = lambda^{-s} Gamma(s) Gamma(1/lambda-s)/Gamma(1/lambda)\n#   (2.19) Gamma_lambda(1) = 1/(1-lambda)\n#   (1.1-1) Gamma(n) = (n-1)!\n# Printed (2.22), second line:\n#   1/Gamma_lambda(z) =\n#     lambda^z z (1/lambda-z) Gamma(1/lambda)\n#     * lim_{m->infty} prod_{n=1}^m [ m^{-1/lambda}\n#         (1+z/n)(1+(1/lambda-z)/n) ]\n\nlam = Fraction(1, 2)\nz = Fraction(1, 1)\ninv_lam = 1 / lam\nother = inv_lam - z\nassert 0 < lam < 1\nassert inv_lam == 2 and other == 1\n\n# Ordinary gamma values at positive integers, exactly: Gamma(1)=0!=1, Gamma(2)=1!=1.\ngamma_1 = Fraction(math.factorial(0), 1)   # Gamma(1)\ngamma_2 = Fraction(math.factorial(1), 1)   # Gamma(2) = Gamma(1/lambda)\n\n# LHS by (2.16): Gamma_{1/2}(1)\n#   = (1/2)^{-1} * Gamma(1)*Gamma(1)/Gamma(2) = 2.\ngamma_lam_z = (lam ** (-1)) * gamma_1 * gamma_1 / gamma_2\nlhs = 1 / gamma_lam_z\n# Cross-check by (2.19): Gamma_lambda(1) = 1/(1-lambda) = 2.\nlhs_by_219 = 1 - lam\nassert gamma_lam_z == 2 and lhs == Fraction(1, 2) == lhs_by_219\n\n# Coefficient on the printed RHS:\n#   lambda^z * z * (1/lambda-z) * Gamma(1/lambda)\ncoef = (lam ** 1) * z * other * gamma_2\nassert coef == Fraction(1, 2)\n\ndef approx_term(m):\n    \"\"\"Exact m-th approximant on the printed RHS (before the limit).\"\"\"\n    assert m >= 1\n    # m^{-1/lambda} = m^{-2}, exactly as a Fraction (power of an integer).\n    factor_outside = Fraction(1, m ** 2)\n    prod = Fraction(1, 1)\n    for n in range(1, m + 1):\n        prod *= factor_outside * (1 + z / n) * (1 + other / n)\n    return coef * prod\n\ndef closed_form(m):\n    \"\"\"Telescoping check: prod_{n=1}^m (1+1/n) = m+1, hence for z=other=1\n       A_m = (1/2) * m^{-2m} * (m+1)^2 exactly.\"\"\"\n    telescoped = Fraction(1, 1)\n    for n in range(1, m + 1):\n        telescoped *= 1 + Fraction(1, n)\n    assert telescoped == m + 1\n    return Fraction(1, 2) * Fraction((m + 1) ** 2, m ** (2 * m))\n\nprint(\"lambda = 1/2, z = 1, 1/lambda = 2, 1/lambda - z = 1\")\nprint(f\"Gamma(1) = {gamma_1}, Gamma(2) = {gamma_2}\")\nprint(f\"By (2.16): Gamma_lambda(1) = (1/2)^(-1)*Gamma(1)*Gamma(1)/Gamma(2) = {gamma_lam_z}\")\nprint(f\"By (2.19): Gamma_lambda(1) = 1/(1-lambda) = {gamma_lam_z}\")\nprint(f\"LHS 1/Gamma_lambda(z) = {lhs}\")\nprint(f\"Printed RHS coefficient lambda^z z (1/lambda-z) Gamma(1/lambda) = {coef}\")\nprint(\"Exact approximants A_m = coef * prod_{n=1}^m m^{-2}(1+1/n)^2 = (1/2)(m+1)^2/m^{2m}:\")\nfor m in range(1, 11):\n    a = approx_term(m)\n    assert a == closed_form(m)\n    print(f\"  m={m:2d}: A_m = {a}  (~{float(a):.6g})\")\n\n# Rigorous bound showing A_m -> 0, hence the printed RHS limit is 0, not 1/2.\n# For m >= 2: m+1 <= 2m, so (m+1)^2 <= 4m^2 <= 2m^3 <= 2*m^{2m-1}\n# (the last step since m^{2m-1} = m^3 * m^{2m-4} >= m^3).\n# Therefore A_m = (1/2)(m+1)^2/m^{2m} <= 1/m for all m>=2, so A_m -> 0.\nfor m in range(2, 50):\n    assert (m + 1) ** 2 <= 2 * m ** (2 * m - 1)\n    assert closed_form(m) <= Fraction(1, m)\n    assert closed_form(m) >= 0\nprint(\"Bound verified: for m>=2, 0 <= A_m <= 1/m (since (m+1)^2 <= 2*m^{2m-1}); hence A_m -> 0.\")\nprint(\"Thus printed RHS = coefficient * lim A_m = (1/2)*0 = 0, whereas LHS = 1/2.\")\nprint(\"The two sides differ on this instance: 1/2 != 0.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T18:33:11Z",
+    "passed": true,
+    "publish_at": "2026-12-15T18:33:11Z"
+   }
   },
   "A3917.claim_20": {
    "id": "A3917.claim_20",
