@@ -4,25 +4,34 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3461s7
 
-noncomputable def totalDom {V : Type*} (G : SimpleGraph V) : ℕ :=
-  sInf {n : ℕ | ∃ S : Finset V, (∀ v : V, ∃ u : V, u ∈ S ∧ G.Adj u v) ∧ S.card = n}
-noncomputable def pairedDom {V : Type*} (G : SimpleGraph V) : ℕ :=
-  sInf {n : ℕ | ∃ S : Finset V,
-    (∀ v : V, ∃ u : V, u ∈ S ∧ G.Adj u v) ∧
-    (∃ f : V → V, ∀ v : V, v ∈ S → f v ∈ S ∧ G.Adj v (f v) ∧ f (f v) = v) ∧
-    S.card = n}
-noncomputable def totalRestrainedDom {V : Type*} (G : SimpleGraph V) : ℕ :=
-  sInf {n : ℕ | ∃ S : Finset V,
-    (∀ v : V, ∃ u : V, u ∈ S ∧ G.Adj u v) ∧
-    (∀ v : V, v ∉ S → ∃ u : V, u ∉ S ∧ G.Adj u v) ∧
-    S.card = n}
-def prismGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V × Fin 2) :=
-  SimpleGraph.fromRel fun p q =>
-    (p.2 = q.2 ∧ G.Adj p.1 q.1) ∨ (p.1 = q.1 ∧ p.2 ≠ q.2)
+def prismGraph {V : Type} (G : SimpleGraph V) : SimpleGraph (V × Bool) :=
+  SimpleGraph.fromRel fun p q => (p.1 = q.1 ∧ p.2 ≠ q.2) ∨ (p.2 = q.2 ∧ G.Adj p.1 q.1)
+
+def IsTotalDom {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v : V, ∃ u ∈ S, G.Adj v u
+
+def HasPerfectMatchingOn {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∃ f : V → V, ∀ x ∈ S, f x ∈ S ∧ G.Adj x (f x) ∧ x ≠ f x ∧ f (f x) = x
+
+def IsPairedDom {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  IsTotalDom G S ∧ HasPerfectMatchingOn G S
+
+def IsTotalRestrainedDom {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  IsTotalDom G S ∧ ∀ v : V, v ∉ S → ∃ u : V, u ∉ S ∧ G.Adj v u
+
+noncomputable def totalDomNum {V : Type} (G : SimpleGraph V) : ℕ :=
+  sInf {n : ℕ | ∃ S : Finset V, IsTotalDom G S ∧ S.card = n}
+
+noncomputable def pairedDomNum {V : Type} (G : SimpleGraph V) : ℕ :=
+  sInf {n : ℕ | ∃ S : Finset V, IsPairedDom G S ∧ S.card = n}
+
+noncomputable def totalRestrainedDomNum {V : Type} (G : SimpleGraph V) : ℕ :=
+  sInf {n : ℕ | ∃ S : Finset V, IsTotalRestrainedDom G S ∧ S.card = n}
+
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V),
-    G.IsBipartite →
-    totalDom (prismGraph G) = pairedDom (prismGraph G) ∧
-    totalDom (prismGraph G) = totalRestrainedDom (prismGraph G)
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
+    G.Colorable 2 →
+      totalDomNum (prismGraph G) = pairedDomNum (prismGraph G) ∧
+        pairedDomNum (prismGraph G) = totalRestrainedDomNum (prismGraph G)
 
 end Audit.A3461s7

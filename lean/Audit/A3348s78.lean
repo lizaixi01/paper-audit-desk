@@ -1,25 +1,23 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s78
 
-def evalDist {F : Type} [Field F] [DecidableEq F] (D : Finset F) (p v : Polynomial F) : Nat :=
-  (D.filter fun x => Polynomial.eval x p ≠ Polynomial.eval x v).card
+def zeroCountIn (F : Type) [Field F] [DecidableEq F] (D : Finset F) (p : Polynomial F) : ℕ :=
+  (D.filter fun x => Polynomial.eval x p = 0).card
 
-def isDeepHole {F : Type} [Field F] [DecidableEq F] (n k : Nat) (D : Finset F) (p : Polynomial F) : Prop :=
-  (∀ v : Polynomial F, v.natDegree ≤ k - 1 → n - k ≤ evalDist D p v) ∧
-  (∃ v : Polynomial F, v.natDegree ≤ k - 1 ∧ evalDist D p v = n - k)
+def isDeepHolePolynomial (F : Type) [Field F] [DecidableEq F] (D : Finset F) (k : ℕ) (p : Polynomial F) : Prop :=
+  (∀ v : Polynomial F, v.natDegree < k →
+    D.card - k ≤ D.card - zeroCountIn F D (p - v)) ∧
+  (∃ v : Polynomial F, v.natDegree < k ∧
+    D.card - zeroCountIn F D (p - v) = D.card - k)
 
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Finite F] [DecidableEq F] (n k : Nat) (D : Finset F),
-    D.card = n →
-    0 < n →
-    1 ≤ k →
-    k ≤ n →
-    k < n →
-    (∀ p : Polynomial F, p.natDegree = k → isDeepHole n k D p) ∧
-    Nat.card { p : Polynomial F // p.natDegree = k } =
-      (Nat.card F - 1) * (Nat.card F) ^ k
+  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (D : Finset F) (k : ℕ),
+    1 ≤ k → k ≤ D.card →
+    Nat.card {p : Polynomial F // p.natDegree = k ∧ p.natDegree < D.card ∧
+      isDeepHolePolynomial F D k p} =
+    (Fintype.card F - 1) * (Fintype.card F) ^ k
 
 end Audit.A3348s78

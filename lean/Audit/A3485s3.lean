@@ -4,18 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3485s3
 
-def isDirichletMod (n : ℕ) (χ : ℤ → ℂ) : Prop :=
-  (∀ a : ℤ, ¬ Nat.Coprime a.natAbs n → χ a = 0) ∧
-  (∀ a b : ℤ, a ≡ b [ZMOD (n : ℤ)] → χ a = χ b) ∧
-  (∀ a b : ℤ, χ (a * b) = χ a * χ b)
-def isPrimitiveMod (n d : ℕ) (χ : ℤ → ℂ) : Prop :=
-  isDirichletMod n χ ∧ d = n
-def charSum (n e : ℕ) (s : ℤ) (χ : ℤ → ℂ) : ℂ :=
-  ∑ a ∈ Finset.filter (fun a : ℕ => (a : ℤ) ≡ s [ZMOD (e : ℤ)])
-    (Finset.Icc 1 n), χ (a : ℤ)
+def PrimitiveMod (n : ℕ) (χ : MulChar (ZMod n) ℂ) : Prop :=
+  ∀ e : ℕ, e ∣ n → e < n →
+    ¬ ∃ ψ : MulChar (ZMod e) ℂ, ∀ a : ℕ,
+      χ (a : ZMod n) = if Nat.Coprime a n then ψ (a : ZMod e) else 0
+
 def claim_1 : Prop :=
-  ∀ (n d e : ℕ) (χ : ℤ → ℂ) (s : ℤ),
-    0 < n → 0 < e → isPrimitiveMod n d χ → e ∣ n → e < n →
-    charSum n e s χ = 0
+  ∀ (n : ℕ), 0 < n →
+  ∀ (χ : MulChar (ZMod n) ℂ), PrimitiveMod n χ →
+  ∀ (e : ℕ), e ∣ n → e < n →
+  ∀ (s : ℤ),
+    ∑ a ∈ Finset.filter (fun a : ℕ => (a : ℤ) % (e : ℤ) = s % (e : ℤ)) (Finset.Icc 1 n),
+      χ (a : ZMod n) = 0
 
 end Audit.A3485s3

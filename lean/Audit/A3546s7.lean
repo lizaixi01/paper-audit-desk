@@ -4,16 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3546s7
 
-open MeasureTheory
-noncomputable def yMeasure (N : ℕ) : Measure (Fin N → ℝ) :=
-  volume.withDensity (fun y => ∏ i, ENNReal.ofReal (y i)⁻¹)
+noncomputable def prodMeasure (N : ℕ) : MeasureTheory.Measure (Fin N → ℝ) :=
+  MeasureTheory.Measure.pi fun _ => ((MeasureTheory.volume.restrict (Set.Ioi 0)).withDensity fun x : ℝ => ENNReal.ofReal x⁻¹)
 def claim_1 : Prop :=
-  ∀ (N : ℕ) (θhat θ : ℕ → ℝ),
-    (∀ i j : ℕ, 1 ≤ i → 1 ≤ j →
-      0 < θhat i + θ j ∧ θ j - θhat i < 0 ∧ 0 < θhat i) →
-    ∀ (Ψ : (ℕ → ℝ) → (Fin N → ℝ) → ℂ)
-      (μdens : ℕ → (Fin N → ℝ) → (Fin N → ℝ) → ℂ),
-      ∀ (y0 : Fin N → ℝ) (n : ℕ), 1 ≤ n →
-        MemLp (fun y => μdens n y0 y / Ψ θ y * ∏ i, (y i : ℂ)) 2 (yMeasure N)
+  ∀ (N : ℕ), 1 ≤ N →
+  ∀ (thetar thetac : ℕ → ℝ),
+  ∀ (Psi : (ℕ → ℝ) → (Fin N → ℝ) → ℝ),
+  ∀ (mu_dens : (Fin N → ℝ) → (Fin N → ℝ) → ℝ),
+  ∀ (y0 : Fin N → ℝ), (∀ i, 0 < y0 i) →
+  ∀ (n : ℕ), 1 ≤ n →
+  (∀ i j, 0 < thetar i + thetac j) →
+  (∀ i j, thetac j - thetar i < 0 ∧ 0 < thetar i) →
+  MeasureTheory.MemLp (fun y => mu_dens y0 y / Psi thetac y * ∏ i : Fin N, y i) 2 (prodMeasure N)
 
 end Audit.A3546s7

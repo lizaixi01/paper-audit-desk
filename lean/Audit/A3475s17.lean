@@ -4,51 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3475s17
 
-open Classical
-
-def cDerivative {F : Type*} [AddGroup F] [Mul F] (c : F) (a : F) (G : F → F) (x : F) : F :=
-  G (x + a) - c * G x
-
-def isPcN {F : Type*} [AddCommGroup F] [Mul F] (c : F) (G : F → F) : Prop :=
-  ∀ a : F, Function.Bijective (cDerivative c a G)
-
-def cDiffUniformityLE {F : Type*} [AddCommGroup F] [Mul F] [Fintype F]
-    (c : F) (G : F → F) (δ : ℕ) : Prop :=
-  ∀ a b : F, (Finset.filter (fun x => cDerivative c a G x = b) Finset.univ).card ≤ δ
-
-def isAPcN {F : Type*} [AddCommGroup F] [Mul F] [Fintype F]
-    (c : F) (G : F → F) : Prop :=
-  cDiffUniformityLE c G 2 ∧ ¬ cDiffUniformityLE c G 1
-
-def isTwoToOneOn {α β : Type*} [Fintype α] (f : α → β) (s : Finset α) : Prop :=
-  ∀ y ∈ s.image f, (Finset.filter (fun x => x ∈ s ∧ f x = y) Finset.univ).card = 2
-
+def cDeltaLe {K : Type} [Field K] [Fintype K] [DecidableEq K]
+    (F : K → K) (c : K) (bound : Nat) : Prop :=
+  ∀ a b : K, (Finset.univ.filter (fun x : K => F (x + a) - c * F x = b)).card ≤ bound
 def claim_1 : Prop :=
-  ∀ (p : ℕ) [Fact (Nat.Prime p)] (m n : ℕ) [NeZero m] [NeZero n]
-    (Fq Fqn : Type*) [Field Fq] [Field Fqn] [Fintype Fq] [Fintype Fqn]
-    [Algebra Fq Fqn]
-    (hFq : Fintype.card Fq = p ^ m)
-    (hFqn : Fintype.card Fqn = (p ^ m) ^ n)
-    (u : Fq) (hu : u ≠ 0)
-    (c : Fq) (hc : c ≠ 1)
-    (ϕ : Fqn →ₗ[Fq] Fqn)
-    (g : Polynomial Fqn)
-    (t : ℕ) (d : Fin t → ℕ)
-    (hd_div : ∀ i, d i ∣ (p ^ m - 1))
-    (hd_range : ∀ i, 1 ≤ d i ∧ d i ≤ p ^ m - 1),
-    let q := p ^ m
-    let u_Fqn := algebraMap Fq Fqn u
-    let c_Fqn := algebraMap Fq Fqn c
-    let J : Finset Fqn := Finset.image (fun x : Fqn => x ^ q - x) Finset.univ
-    let F : Fqn → Fqn := fun x =>
-      u_Fqn * ϕ x + ∑ i : Fin t, (g.eval (x ^ q - x)) ^ ((q ^ n - 1) / d i)
-    let Fq_sub : Finset Fqn := Finset.image (algebraMap Fq Fqn) Finset.univ
-    ((isPcN c_Fqn F ↔
-        (Finset.filter (fun x => ϕ x = 0) Fq_sub = {0}) ∧
-        (∀ y ∈ J, ∃! x ∈ J, ϕ x = y)) ∧
-     (q = 2 ^ m →
-      isTwoToOneOn (fun x : Fq => (ϕ (algebraMap Fq Fqn x))) Finset.univ →
-      (∀ y ∈ J, ∃! x ∈ J, ϕ x = y) →
-      isAPcN c_Fqn F))
+  ∀ (p m n : Nat) (Ks Kn : Type) [Field Ks] [Field Kn] [Fintype Ks] [Fintype Kn]
+      [DecidableEq Ks] [DecidableEq Kn] [Algebra Ks Kn],
+    Nat.Prime p → Fintype.card Ks = p ^ m → Fintype.card Kn = (Fintype.card Ks) ^ n →
+    ∀ (u : Ks) (c : Ks) (phi : Kn → Kn) (g : Polynomial Kn)
+        (t : Nat) (d : Nat → Nat),
+      u ≠ 0 → c ≠ 1 →
+      (∀ i : Nat, i < t → 1 ≤ d i ∧ d i ≤ Fintype.card Ks - 1 ∧ d i ∣ Fintype.card Ks - 1) →
+      let J : Set Kn := Set.range (fun x : Kn => x ^ (Fintype.card Ks) - x)
+      let F : Kn → Kn := fun x : Kn => algebraMap Ks Kn u * phi x +
+        ∑ i ∈ Finset.range t, (Polynomial.eval (x ^ (Fintype.card Ks) - x) g) ^ ((Fintype.card Kn - 1) / d i)
+      ((cDeltaLe F (algebraMap Ks Kn c) 1) ↔
+        ({x : Kn | phi x = 0 ∧ ∃ y : Ks, algebraMap Ks Kn y = x} = {0} ∧ Set.BijOn phi J J)) ∧
+      (Fintype.card Ks = 2 ^ m → Set.BijOn phi J J →
+        (∀ y : Ks, (Finset.univ.filter (fun x : Ks => phi (algebraMap Ks Kn x) = algebraMap Ks Kn y)).card = 2) →
+        cDeltaLe F (algebraMap Ks Kn c) 2)
 
 end Audit.A3475s17

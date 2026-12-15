@@ -4,25 +4,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3475s15
 
-def trMap (p m n : ℕ) (K : Type*) [Field K] (x : K) : K :=
-  ∑ i ∈ Finset.range n, x ^ ((p ^ m) ^ i)
-def polyFun (p m n : ℕ) (K : Type*) [Field K] (u : K) (φ : K → K) (g : Polynomial K) (x : K) : K :=
-  u * φ x + g.eval (trMap p m n K x)
-def IsPcN (p m n : ℕ) (K : Type*) [Field K] (u c : K) (φ : K → K) (g : Polynomial K) : Prop :=
-  ∀ a x y : K, polyFun p m n K u φ g (x + a) - c * polyFun p m n K u φ g x =
-    polyFun p m n K u φ g (y + a) - c * polyFun p m n K u φ g y → x = y
+def cDeltaLe {K : Type} [Field K] [Fintype K] [DecidableEq K]
+    (F : K → K) (c : K) (bound : Nat) : Prop :=
+  ∀ a b : K, (Finset.univ.filter (fun x : K => F (x + a) - c * F x = b)).card ≤ bound
 def claim_1 : Prop :=
-  ∀ (p m n : ℕ), Nat.Prime p → 0 < m → 0 < n → p ∣ n →
-  ∀ (K : Type*) [Field K] [Fintype K] [CharP K p],
-  Fintype.card K = (p ^ m) ^ n →
-  ∀ (u c : K), u ^ (p ^ m) = u → u ≠ 0 → c ^ (p ^ m) = c → c ≠ 1 →
-  ∀ (φ : K → K),
-  (∀ x y : K, φ (x + y) = φ x + φ y) →
-  (∀ (a x : K), a ^ (p ^ m) = a → φ (a * x) = a * φ x) →
-  (∃ φp : Polynomial K, (∀ i : ℕ, (φp.coeff i) ^ (p ^ m) = φp.coeff i) ∧ ∀ x : K, φ x = φp.eval x) →
-  (φ 1) ^ (p ^ m) = φ 1 → φ 1 ≠ 0 →
-  ∀ (g : Polynomial K),
-  (∀ x : K, x ^ (p ^ m) = x → (g.eval x) ^ (p ^ m) = g.eval x) →
-  (IsPcN p m n K u c φ g ↔ ∀ x : K, φ x = 0 → trMap p m n K x = 0 → x = 0)
+  ∀ (p m n : Nat) (Ks Kn : Type) [Field Ks] [Field Kn] [Fintype Ks] [Fintype Kn]
+      [DecidableEq Ks] [DecidableEq Kn] [Algebra Ks Kn],
+    Nat.Prime p → Fintype.card Ks = p ^ m → Fintype.card Kn = (Fintype.card Ks) ^ n →
+    p ∣ n →
+    ∀ (u : Ks) (c : Ks) (phi : Kn → Kn) (g : Polynomial Kn) (Tr : Kn → Ks),
+      u ≠ 0 → c ≠ 1 → phi 1 ≠ 0 →
+      (∀ z : Ks, ∃ w : Ks, Polynomial.eval (algebraMap Ks Kn z) g = algebraMap Ks Kn w) →
+      ((cDeltaLe (fun x : Kn => algebraMap Ks Kn u * phi x +
+          Polynomial.eval (algebraMap Ks Kn (Tr x)) g) (algebraMap Ks Kn c) 1) ↔
+        ({x : Kn | phi x = 0 ∧ Tr x = 0} = {0}))
 
 end Audit.A3475s15

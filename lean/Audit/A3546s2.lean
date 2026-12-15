@@ -4,30 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3546s2
 
-open scoped BigOperators
-
-def geometricShapeSpace (N : Nat) : Type := Fin N → ℝ
-
-def geometricPatternSpace (N : Nat) : Type := Fin N → Fin N → ℝ
-
-inductive GeometricRSKState (N : Nat) where
-| shape : geometricShapeSpace N → GeometricRSKState N
-| pattern : geometricPatternSpace N → GeometricRSKState N
-
-structure IntertwiningOperators (N : Nat) where
-  positive : (Fin N → ℝ) → (GeometricRSKState N → GeometricRSKState N)
-  kernel : (Fin N → ℝ) → (GeometricRSKState N → GeometricRSKState N)
-  transition : (Fin N → ℝ) → (GeometricRSKState N → GeometricRSKState N)
-
+def Yspace (N : ℕ) : Type := { y : Fin N → ℝ // ∀ i, 0 < y i }
+def Tspace (N : ℕ) : Type := { z : Fin N → Fin N → ℝ // ∀ k l, 0 < z k l }
+def Op (A B : Type) : Type := (B → ℝ) → (A → ℝ)
+def compOp {A B C : Type} (f : Op A B) (g : Op B C) : Op A C := fun h => f (g h)
 def claim_1 : Prop :=
-  ∀ (N : Nat) (hN : 0 < N)
-    (gamma : Nat → Nat → ℝ) (theta : Nat → ℝ)
-    (hatTheta : Nat → ℝ)
-    (operators : IntertwiningOperators N),
-    (∀ i j : Nat, gamma i j = hatTheta i + theta j) ∧
-    (∀ i j : Nat, 0 < gamma i j) ∧
-    ∀ n : Nat, n ≥ 1 →
-      operators.positive n =
-        Function.comp (operators.kernel n) (operators.transition n)
+  ∀ (N n : ℕ), 1 ≤ N → 1 ≤ n →
+  ∀ (θhat : ℕ → ℝ) (θc : Fin N → ℝ),
+  (∀ (m : ℕ) (j : Fin N), 0 < θhat m + θc j) →
+  ∀ (Pker : Op (Yspace N) (Yspace N))
+    (Kker : Op (Yspace N) (Tspace N))
+    (Piker : Op (Tspace N) (Tspace N)),
+    compOp Pker Kker = compOp Kker Piker
 
 end Audit.A3546s2

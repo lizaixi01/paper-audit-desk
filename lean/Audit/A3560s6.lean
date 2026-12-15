@@ -4,39 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s6
 
-def lapOp (V : Type) [Fintype V] (w : V → V → ℕ) (f : V → ℚ) : V → ℚ :=
-  fun v => ∑ u, (w v u : ℚ) * (f v - f u)
-
-def degInt (V : Type) [Fintype V] (D : V → ℤ) : ℤ :=
-  ∑ v, D v
-
-def bqOf (V : Type) [Fintype V] [DecidableEq V]
-    (pairing : (V → ℚ) → (V → ℚ) → ℚ) (q : V) (D : V → ℤ) : ℚ :=
-  pairing
-    (fun v => 1 - (if v = q then (Fintype.card V : ℚ) else 0))
-    (fun v => (D v : ℚ) - (if v = q then ((degInt V D : ℤ) : ℚ) else 0))
-
+def lapR {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Rat) (v : V) : Rat :=
+  ∑ w, (c v w : Rat) * (f v - f w)
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (w : V → V → ℕ),
-    (∀ a b, w a b = w b a) →
-    (∀ a, w a a = 0) →
-    (∀ a b, Relation.ReflTransGen (fun x y => 0 < w x y) a b) →
-    ∀ (j : V → V → V → ℚ) (pairing : (V → ℚ) → (V → ℚ) → ℚ) (q : V) (gq : V → ℚ),
-      lapOp V w gq =
-        (fun v => 1 - (if v = q then (Fintype.card V : ℚ) else 0)) →
-      gq q = 0 →
-      (∀ g', lapOp V w g' =
-        (fun v => 1 - (if v = q then (Fintype.card V : ℚ) else 0)) →
-        g' q = 0 → g' = gq) →
-      (∀ p, lapOp V w (j q p) =
-        (fun v => (if v = p then (1 : ℚ) else 0) - (if v = q then (1 : ℚ) else 0)) ∧
-        j q p q = 0 ∧
-        (∀ f, lapOp V w f =
-          (fun v => (if v = p then (1 : ℚ) else 0) - (if v = q then (1 : ℚ) else 0)) →
-          f q = 0 → f = j q p)) →
-      ((∀ v, gq v = ∑ p, j q p v) ∧
-       (∀ D : V → ℤ, bqOf V pairing q D = ∑ v, gq v * (D v : ℚ) ∧
-          bqOf V pairing q D = ∑ v, ∑ p, j q p v * (D v : ℚ)) ∧
-       (∀ D : V → ℤ, (∀ v, v ≠ q → 0 ≤ D v) → 0 ≤ bqOf V pairing q D))
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (q : V)
+    (gq : V -> Rat) (j : V -> V -> Rat) (bq : (V -> Int) -> Rat),
+    (∀ u w, c u w = c w u) ->
+    (∀ v, c v v = 0) ->
+    (∀ A : Finset V, A.Nonempty -> A ≠ Finset.univ -> ∃ v ∈ A, ∃ w, w ∉ A ∧ 0 < c v w) ->
+    (∀ v, lapR c gq v = 1 - (if v = q then (Fintype.card V : Rat) else 0)) ->
+    gq q = 0 ->
+    (∀ g : V -> Rat, (∀ v, lapR c g v = 1 - (if v = q then (Fintype.card V : Rat) else 0)) ->
+      g q = 0 -> g = gq) ->
+    ((∀ v, gq v = ∑ p, j p v) ∧
+     (∀ D : V -> Int, bq D = (∑ v, gq v * (D v : Rat)) ∧
+       bq D = (∑ v, ∑ p, j p v * (D v : Rat)) ∧
+       ((∀ v, v ≠ q -> 0 ≤ D v) -> 0 ≤ bq D)))
 
 end Audit.A3560s6

@@ -4,22 +4,35 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s13
 
-noncomputable def E2mFun {H : Type*} [Fintype H] [DecidableEq H] [AddCommGroup H] (ω : H → ℝ) (Γ : Finset H) (m : ℕ) : ℝ :=
-  ∑ u : Fin m → H, ∑ v : Fin m → H,
-    (∏ i : Fin m, ω (u i)) * (∏ i : Fin m, ω (v i)) *
-      (if ((∑ i : Fin m, u i) - (∑ i : Fin m, v i)) ∈ Γ then (1 : ℝ) else 0)
-noncomputable def L1Norm {H : Type*} [Fintype H] (ω : H → ℝ) : ℝ :=
-  ∑ γ : H, ω γ
-noncomputable def L2Norm {H : Type*} [Fintype H] (ω : H → ℝ) : ℝ :=
-  Real.sqrt (∑ γ : H, (ω γ) ^ 2)
-noncomputable def CoveredR {H : Type*} [AddCommGroup H] (Γ S : Finset H) (d : ℝ) : Prop :=
-  ∃ Λ : Finset H, (Λ.card : ℝ) ≤ d ∧ ∀ s ∈ S, ∃ g1 ∈ Γ, ∃ g2 ∈ Γ, ∃ e : H → ℤ,
-    (∀ x : H, x ∈ Λ → e x = -1 ∨ e x = 0 ∨ e x = 1) ∧ s = g1 - g2 + ∑ x ∈ Λ, e x • x
-noncomputable def claim_1 : Prop :=
-  ∀ {H : Type*} [Fintype H] [DecidableEq H] [AddCommGroup H] (Γ : Finset H) (ω : H → ℝ) (m d n : ℕ),
-    (∀ γ : H, 0 ≤ ω γ) → (∀ γ ∈ Γ, -γ ∈ Γ) → 2 ≤ m → n ≤ d → 2 ≤ n →
-    (m : ℝ) ≤ (d : ℝ) / 4 → L2Norm ω ≤ Real.sqrt (m : ℝ) * ((d : ℝ))⁻¹ * L1Norm ω →
-    (∃ Δ : Finset H, (∑ γ ∈ Δ, ω γ) ≥ ((n : ℝ) / (d : ℝ)) * L1Norm ω ∧ CoveredR Γ Δ (2 * (d : ℝ))) ∨
-    E2mFun ω Γ m ≤ (2 : ℝ) ^ (13 * m + 6 * n) * (m : ℝ) ^ (2 * m) * (((d : ℝ)) ^ (2 * m))⁻¹ * (L1Norm ω) ^ (2 * m)
+def span3 {Gh : Type} [AddCommGroup Gh] (Λ : Finset Gh) : Set Gh :=
+  {y | ∃ ε : Gh → ℤ, (∀ x, ε x = -1 ∨ ε x = 0 ∨ ε x = 1) ∧
+    (∀ x, x ∉ Λ → ε x = 0) ∧ y = ∑ x ∈ Λ, ε x • x}
+
+def coveredBy {Gh : Type} [AddCommGroup Gh] (S : Set Gh) (Γ : Set Gh) (d : ℕ) : Prop :=
+  ∃ Λ : Finset Gh, Λ.card ≤ d ∧ ∀ s ∈ S, ∃ g ∈ Γ, ∃ g' ∈ Γ, ∃ y ∈ span3 Λ, s = g - g' + y
+
+noncomputable def energyFun {Gh : Type} [AddCommGroup Gh] [Fintype Gh] (ω : Gh → ℝ) (Γ : Set Gh) (m : ℕ) : ℝ :=
+  ∑ γ : Fin m → Gh, ∑ γ' : Fin m → Gh,
+    (∏ i, ω (γ i)) * (∏ i, ω (γ' i)) *
+      Set.indicator Γ (fun _ => (1 : ℝ)) ((∑ i, γ i) - (∑ i, γ' i))
+
+def normOneFun {Gh : Type} [Fintype Gh] (ω : Gh → ℝ) : ℝ :=
+  ∑ γ, ω γ
+
+noncomputable def normTwoFun {Gh : Type} [Fintype Gh] (ω : Gh → ℝ) : ℝ :=
+  Real.sqrt (∑ γ, (ω γ) ^ 2)
+
+def claim_1 : Prop :=
+  ∀ (Gh : Type) [AddCommGroup Gh] [Fintype Gh] (Γ : Set Gh),
+    (∀ γ ∈ Γ, -γ ∈ Γ) →
+    ∀ (ω : Gh → ℝ), (∀ γ, 0 ≤ ω γ) →
+    ∀ (m d n : ℕ), 2 ≤ m → 2 ≤ n → n ≤ d →
+      (m : ℝ) ≤ (d : ℝ) / 4 →
+      normTwoFun ω ≤ (m : ℝ) ^ (1 / 2 : ℝ) * (d : ℝ)⁻¹ * normOneFun ω →
+      (∃ Δ : Finset Gh, ((n : ℝ) / (d : ℝ)) * normOneFun ω ≤ ∑ γ ∈ Δ, ω γ ∧
+        coveredBy (↑Δ) Γ (2 * d)) ∨
+      energyFun ω Γ m ≤
+        (2 : ℝ) ^ (13 * m + 6 * n) * (m : ℝ) ^ (2 * m) * (d : ℝ) ^ (-((2 * m : ℕ) : ℤ)) *
+          (normOneFun ω) ^ (2 * m)
 
 end Audit.A3491s13

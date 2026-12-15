@@ -4,26 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s4
 
-def outdeg {V : Type*} [Fintype V] [DecidableEq V] (e : V → V → ℕ) (A : Finset V) (v : V) : ℕ :=
-  ∑ w ∈ Finset.univ \ A, e v w
-def lapInt {V : Type*} [Fintype V] [DecidableEq V] (e : V → V → ℕ) (f : V → ℤ) : V → ℤ :=
-  fun v => ∑ w, (e v w : ℤ) * (f v - f w)
-def chiInt {V : Type*} [DecidableEq V] (A : Finset V) : V → ℤ :=
+def lapV {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Int) (v : V) : Int :=
+  ∑ w, (c v w : Int) * (f v - f w)
+def lapDiv {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Int) : V -> Int :=
+  fun v => lapV c f v
+def outdegInt {V : Type} [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (A : Finset V) (v : V) : Int :=
+  ∑ w ∈ Finset.univ.filter (fun w => w ∉ A), (c v w : Int)
+def cutSize {V : Type} [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (A : Finset V) : Int :=
+  ∑ v ∈ A, outdegInt c A v
+def charFun {V : Type} [DecidableEq V] (A : Finset V) : V -> Int :=
   fun v => if v ∈ A then 1 else 0
-def GraphHyp {V : Type*} (e : V → V → ℕ) : Prop :=
-  (∀ v, e v v = 0) ∧ (∀ a b, e a b = e b a) ∧
-    ∀ a b, Relation.ReflTransGen (fun x y => e x y ≠ 0) a b
+def degDiv {V : Type} [Fintype V] (D : V -> Int) : Int :=
+  ∑ v, D v
 def claim_1 : Prop :=
-  ∀ {V : Type*} [Fintype V] [DecidableEq V] (e : V → V → ℕ),
-    GraphHyp e → ∀ (Eq : (V → ℤ) → ℚ) (q : V) (D E : V → ℤ) (f : V → ℤ),
-      (E = D + lapInt e f →
-        Eq E = Eq D + (∑ v, ((D + E) v : ℚ) * (f v : ℚ)) -
-          2 * ((∑ v, E v : ℤ) : ℚ) * (f q : ℚ)) ∧
-      ∀ A : Finset V, (∀ v ∈ A, v ≠ q) →
-        (E = D - lapInt e (chiInt A) →
-          Eq E = Eq D - ∑ v ∈ A, ((D + E) v : ℚ)) ∧
-        ((E = D - lapInt e (chiInt A) ∧ (∀ v ∈ A, 0 ≤ E v)) →
-          Eq E ≤ Eq D -
-            ((∑ v ∈ A, outdeg e A v : ℕ) : ℚ))
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (Eqf : (V -> Int) -> Rat) (q : V),
+    (∀ u w, c u w = c w u) ->
+    (∀ v, c v v = 0) ->
+    (∀ A : Finset V, A.Nonempty -> A ≠ Finset.univ -> ∃ v ∈ A, ∃ w, w ∉ A ∧ 0 < c v w) ->
+    ((∀ D E f, (∀ v, E v = D v + lapV c f v) ->
+      Eqf E = Eqf D + (∑ v, (((D v + E v) * f v : Int) : Rat)) - 2 * (degDiv E : Rat) * (f q : Rat)) ∧
+     (∀ D E (A : Finset V), (∀ v, v ∈ A -> v ≠ q) ->
+      (∀ v, E v = D v - lapV c (charFun A) v) ->
+      Eqf E = Eqf D - (∑ v ∈ A, (((D v + E v) : Int) : Rat)) ∧
+      ((∀ v ∈ A, 0 ≤ E v) -> Eqf E ≤ Eqf D - (cutSize c A : Rat))))
 
 end Audit.A3560s4

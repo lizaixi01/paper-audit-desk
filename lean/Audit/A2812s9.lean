@@ -1,33 +1,31 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2812s9
 
-noncomputable def denum (k : ℕ) (a : ℕ → ℕ) (n : ℕ) : ℕ :=
-  Nat.card {x : Fin k → ℕ // ∑ i : Fin k, x i * a (i.val + 1) = n}
+noncomputable def denumerant (k : ℕ) (a : ℕ → ℕ) (n : ℕ) : ℕ :=
+  Nat.card {x : Fin k → ℕ // ∑ i, x i * a (i.val + 1) = n}
 
-noncomputable def sp6 (k p : ℕ) (a : ℕ → ℕ) : ℚ :=
-  ∑' (n : {n : ℕ // denum k a n ≤ p}), ((n.val : ℚ) ^ 6)
-
-def isPApery (k p : ℕ) (a : ℕ → ℕ) (m : ℕ → ℕ) : Prop :=
-  ∀ i : ℕ, i < a 1 →
-    m i % a 1 = i ∧
-    p < denum k a (m i) ∧
-    (((m i : ℤ) - (a 1 : ℤ) < 0) ∨ denum k a (m i - a 1) ≤ p)
+noncomputable def powerSumSix (k p : ℕ) (a : ℕ → ℕ) : ℚ :=
+  ∑' n : ℕ, if denumerant k a n ≤ p then (n : ℚ) ^ 6 else 0
 
 def claim_1 : Prop :=
   ∀ (k p : ℕ) (a m : ℕ → ℕ),
     2 ≤ k →
-    (∀ i : ℕ, 1 ≤ i → i ≤ k → 0 < a i) →
-    (Finset.Icc 1 k).gcd a = 1 →
-    (∀ i : ℕ, 1 ≤ i → i ≤ k → a 1 ≤ a i) →
-    isPApery k p a m →
-    sp6 k p a =
-      1 / (7 * (a 1 : ℚ)) * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 7)
-      - 1 / 2 * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 6)
-      + (a 1 : ℚ) / 2 * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 5)
-      - (a 1 : ℚ) ^ 3 / 6 * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 3)
-      + (a 1 : ℚ) ^ 5 / 42 * ∑ i ∈ Finset.Icc 1 (a 1 - 1), (m i : ℚ)
+    0 ≤ p →
+    (∀ i, i < k → 0 < a (i + 1)) →
+    (∀ d, (∀ i, i < k → d ∣ a (i + 1)) → d = 0 ∨ d = 1) →
+    (∀ i, i < k → a 1 ≤ a (i + 1)) →
+    (∀ i, i < a 1 →
+      m i % a 1 = i % a 1 ∧
+      p < denumerant k a (m i) ∧
+      (∀ n, m i = n + a 1 → denumerant k a n ≤ p)) →
+    powerSumSix k p a =
+      (1 / (7 * (a 1 : ℚ))) * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 7) -
+      (1 / 2) * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 6) +
+      ((a 1 : ℚ) / 2) * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 5) -
+      ((a 1 : ℚ) ^ 3 / 6) * ∑ i ∈ Finset.Icc 1 (a 1 - 1), ((m i : ℚ) ^ 3) +
+      ((a 1 : ℚ) ^ 5 / 42) * ∑ i ∈ Finset.Icc 1 (a 1 - 1), (m i : ℚ)
 
 end Audit.A2812s9

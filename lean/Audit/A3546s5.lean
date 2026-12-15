@@ -4,38 +4,46 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3546s5
 
-open MeasureTheory
-noncomputable def invGammaLaw (a : ℝ) : Measure ℝ :=
-  volume.withDensity (fun x => ENNReal.ofReal (if 0 < x then (Real.Gamma a)⁻¹ * Real.rpow x (-a - 1) * Real.exp (-(x⁻¹)) else 0))
-def IsInvGamma {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → ℝ) (a : ℝ) : Prop :=
-  μ.map X = invGammaLaw a
-def Indep2 {Ω A B : Type} [MeasurableSpace Ω] [MeasurableSpace A] [MeasurableSpace B]
-    (μ : Measure Ω) (X : Ω → A) (Y : Ω → B) : Prop :=
-  μ.map (fun ω => ((X ω), (Y ω))) = (μ.map X).prod (μ.map Y)
-def Indep3 {Ω A B C : Type} [MeasurableSpace Ω] [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpace C]
-    (μ : Measure Ω) (X : Ω → A) (Y : Ω → B) (Z : Ω → C) : Prop :=
-  μ.map (fun ω => (((X ω), (Y ω)), (Z ω))) = ((μ.map X).prod (μ.map Y)).prod (μ.map Z)
+noncomputable def invGamma (θ : ℝ) : MeasureTheory.Measure ℝ :=
+  MeasureTheory.volume.withDensity
+    (fun x => ENNReal.ofReal (if 0 < x then (Real.Gamma θ)⁻¹ * x ^ (-θ - 1) * Real.exp (-(x⁻¹)) else 0))
+
 def claim_1 : Prop :=
-  ∀ (ℓ N : ℕ), 1 ≤ ℓ → ℓ < N →
-    ∀ (α β : ℕ → ℝ),
-      (∀ k : ℕ, ℓ < k → k ≤ N → 0 < α k) →
-      (∀ k : ℕ, ℓ ≤ k → k ≤ N → 0 < β k) →
-      (∀ k : ℕ, ℓ < k → k ≤ N → β k = β ℓ + α k) →
-      ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω),
-        ∀ (η b η' b' ζ : Ω → ℕ → ℝ),
-          (∀ ω : Ω, ∀ k : ℕ, ℓ < k → k ≤ N → 0 < η ω k) →
-          (∀ ω : Ω, ∀ k : ℕ, ℓ ≤ k → k ≤ N → 0 < b ω k) →
-          (∀ ω : Ω, ζ ω ℓ = b ω ℓ) →
-          (∀ ω : Ω, ∀ k : ℕ, ℓ < k → k ≤ N →
-            η' ω k = b ω k * (1 + η ω k / ζ ω (k - 1)) ∧
-            ζ ω k = b ω k * (1 + ζ ω (k - 1) / η ω k) ∧
-            b' ω k = (ζ ω (k - 1))⁻¹ + (η ω k)⁻¹) →
-          Indep2 μ η b →
-          (∀ k : ℕ, ℓ < k → k ≤ N → IsInvGamma μ (fun ω => η ω k) (α k)) →
-          (∀ k : ℕ, ℓ ≤ k → k ≤ N → IsInvGamma μ (fun ω => b ω k) (β k)) →
-          Indep3 μ η' b' (fun ω => ζ ω N) ∧
-          (∀ k : ℕ, ℓ < k → k ≤ N → IsInvGamma μ (fun ω => η' ω k) (α k)) ∧
-          (∀ k : ℕ, ℓ < k → k ≤ N → IsInvGamma μ (fun ω => b' ω k) (β k)) ∧
-          IsInvGamma μ (fun ω => ζ ω N) (β ℓ)
+  ∀ (N ℓ : ℕ) (Ω : Type) [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+    [MeasureTheory.IsProbabilityMeasure μ] (α β : ℕ → ℝ)
+    (η b η' b' ζ : ℕ → Ω → ℝ),
+    1 ≤ ℓ → ℓ < N →
+    (∀ k, ℓ < k → k ≤ N → 0 < α k) →
+    (∀ k, ℓ ≤ k → k ≤ N → 0 < β k) →
+    (∀ k, ℓ < k → k ≤ N → β k = β ℓ + α k) →
+    (∀ k, Measurable (η k)) →
+    (∀ k, Measurable (b k)) →
+    (∀ k, Measurable (η' k)) →
+    (∀ k, Measurable (b' k)) →
+    (∀ k, Measurable (ζ k)) →
+    (∀ ω, ∀ k, ℓ < k → k ≤ N → 0 < η k ω) →
+    (∀ ω, ∀ k, ℓ ≤ k → k ≤ N → 0 < b k ω) →
+    (∀ ω, ∀ k, ℓ < k → k ≤ N → 0 < η' k ω) →
+    (∀ ω, ∀ k, ℓ < k → k ≤ N → 0 < b' k ω) →
+    (∀ ω, ∀ k, ℓ ≤ k → k ≤ N → 0 < ζ k ω) →
+    (∀ ω, ζ ℓ ω = b ℓ ω) →
+    (∀ ω, ∀ k, ℓ < k → k ≤ N → ζ k ω = b k ω * (1 + ζ (k - 1) ω / η k ω)) →
+    (∀ ω, ∀ k, ℓ < k → k ≤ N → η' k ω = b k ω * (1 + η k ω / ζ (k - 1) ω)) →
+    (∀ ω, ∀ k, ℓ < k → k ≤ N → b' k ω = ((ζ (k - 1) ω)⁻¹ + (η k ω)⁻¹)⁻¹) →
+    ProbabilityTheory.iIndepFun
+      (Sum.elim
+        (fun k : {k : ℕ // ℓ < k ∧ k ≤ N} => η k.1)
+        (fun k : {k : ℕ // ℓ ≤ k ∧ k ≤ N} => b k.1)) μ →
+    (∀ k, ℓ < k → k ≤ N → MeasureTheory.Measure.map (η k) μ = invGamma (α k)) →
+    (∀ k, ℓ ≤ k → k ≤ N → MeasureTheory.Measure.map (b k) μ = invGamma (β k)) →
+    ProbabilityTheory.iIndepFun
+      (Sum.elim
+        (Sum.elim
+          (fun k : {k : ℕ // ℓ < k ∧ k ≤ N} => η' k.1)
+          (fun k : {k : ℕ // ℓ < k ∧ k ≤ N} => b' k.1))
+        (fun _ : Unit => ζ N)) μ ∧
+    (∀ k, ℓ < k → k ≤ N → MeasureTheory.Measure.map (η' k) μ = invGamma (α k)) ∧
+    (∀ k, ℓ < k → k ≤ N → MeasureTheory.Measure.map (b' k) μ = invGamma (β k)) ∧
+    MeasureTheory.Measure.map (ζ N) μ = invGamma (β ℓ)
 
 end Audit.A3546s5

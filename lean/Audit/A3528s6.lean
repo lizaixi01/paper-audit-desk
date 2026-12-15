@@ -4,13 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3528s6
 
+structure CoverOfCompleteGraph where
+  vertexCount : Nat
+  completeGraphOrder : Nat
+  coverParameter : Nat
+  commonNeighbourParameter : Nat
+  delta : ℤ
+  transferMatrix : ℝ → Fin vertexCount → Fin vertexCount → ℂ
+
+def perfectStateTransferOccurs (X : CoverOfCompleteGraph) : Prop :=
+  ∃ (t : ℝ) (u v : Fin X.vertexCount) (z : ℂ),
+    ∀ i j : Fin X.vertexCount,
+      X.transferMatrix t i j = z * (if i = v then (if j = u then 1 else 0) else (if j = v then 1 else 0))
+
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (c : ℕ)
-    (is_distance_regular_cover_Kn : ℕ → ℕ → ℕ → SimpleGraph (Fin (2 * n)) → Prop)
-    (delta_param : ℕ → ℕ → ℕ → ℤ)
-    (admits_pst : SimpleGraph (Fin (2 * n)) → Prop)
-    (X : SimpleGraph (Fin (2 * n))),
-    is_distance_regular_cover_Kn n 2 c X ∧ delta_param n 2 c = 0 →
-    ¬ admits_pst X
+  ∀ X : CoverOfCompleteGraph,
+    X.delta = 0 →
+    ¬ perfectStateTransferOccurs X
 
 end Audit.A3528s6

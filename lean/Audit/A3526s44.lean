@@ -4,10 +4,11 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s44
 
-noncomputable def hasPacking : Finset (Finset ℕ) → ℕ → Prop := fun ℱ t => ∃ ℳ : Finset (Finset ℕ), ℳ ⊆ ℱ ∧ (∀ A ∈ ℳ, ∀ B ∈ ℳ, A ≠ B → Disjoint A B) ∧ ℳ.card = t
-noncomputable def nuVal : Finset (Finset ℕ) → ℕ := fun ℱ => sSup {t : ℕ | hasPacking ℱ t}
-def kSets : ℕ → ℕ → Finset (Finset ℕ) := fun m k => (Finset.Icc 1 m).powersetCard k
-noncomputable def nuStarVal : ℕ → Finset (Finset ℕ) → ℝ := fun n ℱ => sSup {y : ℝ | ∃ w : Finset ℕ → ℝ, (∀ F ∈ ℱ, 0 ≤ w F ∧ w F ≤ 1) ∧ (∀ F ∉ ℱ, w F = 0) ∧ (∀ i ∈ Finset.Icc 1 n, ∑ F ∈ ℱ.filter (fun F => i ∈ F), w F ≤ 1) ∧ y = ∑ F ∈ ℱ, w F}
-def claim_1 : Prop := ∀ n k : ℕ, ∀ ℱ : Finset (Finset ℕ), ℱ ⊆ kSets n k → (nuVal ℱ : ℝ) ≤ nuStarVal n ℱ
+noncomputable def matchingNumber (n : ℕ) (F : Finset (Finset (Fin n))) : ℕ :=
+  sSup {t : ℕ | ∃ M : Finset (Finset (Fin n)), M ⊆ F ∧ (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B) ∧ M.card = t}
+noncomputable def fractionalMatchingNumber (n : ℕ) (F : Finset (Finset (Fin n))) : ℝ :=
+  sSup {r : ℝ | ∃ w : Finset (Fin n) → ℝ, (∀ A ∈ F, 0 ≤ w A ∧ w A ≤ 1) ∧ (∀ A ∉ F, w A = 0) ∧ (∀ i : Fin n, ∑ A ∈ F.filter (fun A => i ∈ A), w A ≤ 1) ∧ r = ∑ A ∈ F, w A}
+noncomputable def claim_1 : Prop :=
+  ∀ n k s : ℕ, 0 < n ∧ 0 < k ∧ 0 < s ∧ n ≥ k * (s + 1) → ∀ F : Finset (Finset (Fin n)), (∀ A ∈ F, A.card = k) → (matchingNumber n F : ℝ) ≤ fractionalMatchingNumber n F
 
 end Audit.A3526s44

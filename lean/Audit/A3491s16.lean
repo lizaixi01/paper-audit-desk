@@ -4,48 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s16
 
-noncomputable def Lfun (δ : ℝ) : ℝ := 2 + (⌈Real.log (1 / δ)⌉ : ℝ)
+noncomputable def Lfun (δ : ℝ) : ℝ :=
+  2 + (⌈Real.log δ⁻¹⌉ : ℝ)
 
-noncomputable def indR {G : Type*} [DecidableEq G] (A : Finset G) (x : G) : ℝ := if x ∈ A then 1 else 0
+def finsetSum {G : Type*} [AddCommGroup G] [DecidableEq G] (s t : Finset G) : Finset G :=
+  (s ×ˢ t).image (fun p => p.1 + p.2)
 
-noncomputable def addSets {G : Type*} [AddCommGroup G] [DecidableEq G] (A B : Finset G) : Finset G := (A ×ˢ B).image (fun p => p.1 + p.2)
+def convCount {G : Type*} [AddCommGroup G] [DecidableEq G] (A1 A2 A3 : Finset G) : ℕ :=
+  (((A1 ×ˢ A2) ×ˢ A3).filter (fun p => p.1.1 + p.1.2 = p.2)).card
 
-noncomputable def dilTwo {G : Type*} [AddCommGroup G] [DecidableEq G] (A : Finset G) : Finset G := A.image (fun x => 2 • x)
-
-noncomputable def convInner {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G] (A₁ A₂ A₃ : Finset G) : ℝ := ∑ x : G, (∑ y : G, indR A₁ y * indR A₂ (x - y)) * indR A₃ x
-
-noncomputable def hasControl {G : Type*} [AddCommGroup G] (B : Finset G) (Γ : Finset (AddChar G ℂ)) (ε : ℝ) : Prop := ∀ x ∈ B, ∀ γ ∈ Γ, ‖(1 : ℂ) - γ x‖ ≤ ε
-
-noncomputable def isSymmetric {G : Type*} [AddCommGroup G] (B : Finset G) : Prop := ∀ x ∈ B, -x ∈ B
-
-noncomputable def pickSet {G : Type*} (i : ℕ) (A₂ A₃ : Finset G) : Finset G := if i = 2 then A₂ else A₃
-
-noncomputable def pickReal (i : ℕ) (α₂ α₃ : ℝ) : ℝ := if i = 2 then α₂ else α₃
-
-noncomputable def translateSet {G : Type*} [AddCommGroup G] [DecidableEq G] (A : Finset G) (x : G) : Finset G := A.image (fun a => a - x)
+def translatedInterCard {G : Type*} [AddCommGroup G] [DecidableEq G] (A Bpp : Finset G) (x : G) : ℕ :=
+  ((A.image (fun a => a - x)) ∩ Bpp).card
 
 noncomputable def claim_1 : Prop :=
-  ∀ (G : Type*) [AddCommGroup G] [Fintype G] [DecidableEq G],
-    ∀ (B' B A₁ A₂ A₃ : Finset G) (α₁ α₂ α₃ : ℝ),
-      B' ⊆ B →
-      A₁ ⊆ B' →
-      A₂ ⊆ B →
-      A₃ ⊆ B →
-      α₁ = (A₁.card : ℝ) / (B'.card : ℝ) →
-      α₂ = (A₂.card : ℝ) / (B.card : ℝ) →
-      α₃ = (A₃.card : ℝ) / (B.card : ℝ) →
-      let α : ℝ := (2 : ℝ)⁻¹ * min ((2 : ℝ)⁻¹ ^ 5) (min α₁ (min α₂ α₃));
-      ((addSets B' B) \ B).card ≤ (2 : ℝ)⁻¹ ^ 2 * α * (B.card : ℝ) →
-      convInner A₁ A₂ A₃ ≥ (2 : ℝ)⁻¹ ^ 2 * α₁ * α₂ * α₃ * (B.card : ℝ) * (B'.card : ℝ) ∨
-      ∃ Λ : Finset (AddChar G ℂ),
-        let d : ℕ := Λ.card;
-        (d : ℝ) ≤ (2 : ℝ) ^ 19 * Lfun α * α⁻¹ ∧
-        ∀ B'' : Finset G,
-          isSymmetric B'' →
-          hasControl B'' Λ (((4 : ℝ) * (d : ℝ))⁻¹) →
-          ((addSets (dilTwo B'') B) \ B).card ≤ (2 : ℝ)⁻¹ ^ 19 * α * (B.card : ℝ) →
-          ((addSets B'' B') \ B').card ≤ (2 : ℝ)⁻¹ ^ 4 * Real.exp (-(2 : ℝ) ^ 5 * (Lfun α) ^ 2) * (B'.card : ℝ) →
-          ∃ x : G, ∃ i ∈ ({2, 3} : Finset ℕ),
-            ((translateSet (pickSet i A₂ A₃) x) ∩ B'').card ≥ (1 + (2 : ℝ)⁻¹ ^ 18) * pickReal i α₂ α₃ * (B''.card : ℝ)
+  ∀ (G H : Type*) [AddCommGroup G] [AddCommGroup H] [Fintype G] [DecidableEq G] [DecidableEq H]
+    (χ : H → G → ℂ) (B Bv A1 A2 A3 : Finset G) (α1 α2 α3 : ℝ),
+    Bv ⊆ B →
+    A1 ⊆ Bv →
+    A2 ⊆ B →
+    A3 ⊆ B →
+    α1 = (A1.card : ℝ) / (Bv.card : ℝ) →
+    α2 = (A2.card : ℝ) / (B.card : ℝ) →
+    α3 = (A3.card : ℝ) / (B.card : ℝ) →
+    let α : ℝ := (2 : ℝ)⁻¹ * min (((2 : ℝ) ^ 5)⁻¹) (min α1 (min α2 α3));
+    ((finsetSum Bv B \ B).card : ℝ) ≤ ((2 : ℝ) ^ 2)⁻¹ * α * (B.card : ℝ) →
+    ((convCount A1 A2 A3 : ℝ) ≥ ((2 : ℝ) ^ 2)⁻¹ * α1 * α2 * α3 * (B.card : ℝ) * (Bv.card : ℝ) ∨
+      ∃ Λ : Finset H,
+        (Λ.card : ℝ) ≤ (2 : ℝ) ^ 19 * Lfun α * α⁻¹ ∧
+        ∀ Bpp : Finset G,
+          (∀ x : G, x ∈ Bpp ↔ -x ∈ Bpp) →
+          (∀ x : G, x ∈ Bpp → ∀ γ : H, γ ∈ Λ → ‖(1 : ℂ) - χ γ x‖ ≤ (4 * (Λ.card : ℝ))⁻¹) →
+          ((finsetSum (finsetSum Bpp Bpp) B \ B).card : ℝ) ≤ ((2 : ℝ) ^ 19)⁻¹ * α * (B.card : ℝ) →
+          ((finsetSum Bpp Bv \ Bv).card : ℝ) ≤ ((2 : ℝ) ^ 4)⁻¹ * Real.exp (-((2 : ℝ) ^ 5 * (Lfun α) ^ 2)) * (Bv.card : ℝ) →
+          ∃ x : G,
+            ((translatedInterCard A2 Bpp x : ℝ) ≥ (1 + ((2 : ℝ) ^ 18)⁻¹) * α2 * (Bpp.card : ℝ) ∨
+              (translatedInterCard A3 Bpp x : ℝ) ≥ (1 + ((2 : ℝ) ^ 18)⁻¹) * α3 * (Bpp.card : ℝ)))
 
 end Audit.A3491s16

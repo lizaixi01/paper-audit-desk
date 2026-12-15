@@ -1,19 +1,19 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s59
 
-def ASeq (q p k c j : ℕ) : ℝ :=
-  (Nat.choose (k + c - 2 - j) (c - 2) : ℝ) * (Nat.choose (q / p - 1) (j / p) : ℝ)
-def RCSeq (q p k c : ℕ) : ℝ :=
-  -∑ j ∈ Finset.range (k + 1), (-1 : ℝ) ^ (j / p) * ASeq q p k c j
+def Aseq (k c j : ℕ) : ℝ :=
+  (Nat.choose (k + c - 2 - j) (c - 2) : ℝ)
+def Bseq (p q j : ℕ) : ℝ :=
+  (Nat.choose (q / p - 1) (j / p) : ℝ)
+def LogConcaveAt (a : ℕ → ℝ) (j : ℕ) : Prop :=
+  a (j - 1) * a (j + 1) ≤ (a j) ^ 2
 def claim_1 : Prop :=
-  ∀ (q p k c : ℕ),
-    0 < p → p ≤ q → 2 ≤ c →
-    RCSeq q p k c =
-      -∑ r ∈ Finset.range p,
-        ∑ i ∈ Finset.range (k / p + 1),
-          (if i * p + r ≤ k then (-1 : ℝ) ^ i * ASeq q p k c (i * p + r) else 0)
+  ∀ (p q k c j : ℕ), Nat.Prime p → p ∣ q → 1 ≤ j →
+    LogConcaveAt (fun t => Aseq k c t) j ∧
+    LogConcaveAt (fun t => Bseq p q t) j ∧
+    LogConcaveAt (fun t => Aseq k c t * Bseq p q t) j
 
 end Audit.A3348s59

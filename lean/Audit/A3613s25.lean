@@ -4,24 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s25
 
-open scoped Classical
-
-noncomputable def indepSetsOf (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Finset (Finset V) :=
-  Finset.univ.powerset.filter (fun I => ∀ u ∈ I, ∀ v ∈ I, ¬ G.Adj u v)
-
-noncomputable def numIndep (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) : ℕ :=
-  (indepSetsOf V G).card
-
-noncomputable def edgeBound (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) : ℝ :=
-  ∑ e ∈ G.edgeFinset, Sym2.lift ⟨fun u v =>
-    ((2 : ℝ) ^ G.degree u + (2 : ℝ) ^ G.degree v - 1) ^
-      (1 / ((G.degree u : ℝ) * (G.degree v : ℝ))),
-    fun u v => by ring⟩ e
-
+noncomputable def indSets {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Finset (Finset V) := by
+  classical
+  exact Finset.univ.filter (fun s => ∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b)
+noncomputable def iNum {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : ℝ :=
+  (indSets G).card
+noncomputable def edgeBoundRHS {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : ℝ := by
+  classical
+  exact ∏ e ∈ G.edgeFinset,
+    (((2 : ℝ) ^ (G.degree e.out.1) + (2 : ℝ) ^ (G.degree e.out.2) - 1) ^
+      ((1 : ℝ) / ((G.degree e.out.1 : ℝ) * (G.degree e.out.2 : ℝ))))
+def edgeBound {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Prop :=
+  iNum G ≤ edgeBoundRHS G
+def noIsolated {V : Type*} (G : SimpleGraph V) : Prop :=
+  ∀ v : V, ∃ u : V, G.Adj v u
 def claim_1 : Prop :=
-  (∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
-    (∀ v : V, G.degree v ≠ 0) → G.Colorable 2 → (numIndep V G : ℝ) ≤ edgeBound V G) →
-  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
-    (∀ v : V, G.degree v ≠ 0) → (numIndep V G : ℝ) ≤ edgeBound V G
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    noIsolated G →
+    (∀ (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W),
+      noIsolated H → H.Colorable 2 → edgeBound H) →
+    edgeBound G
 
 end Audit.A3613s25

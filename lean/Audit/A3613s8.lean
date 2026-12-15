@@ -4,13 +4,13 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s8
 
-def HomType {V W : Type*} (adjG : V → V → Prop) (adjH : W → W → Prop) : Type _ :=
-  {f : V → W // ∀ u v, adjG u v → adjH (f u) (f v)}
-def LoopAdj : Bool → Bool → Prop :=
-  fun a b => a = false ∨ b = false
+def HAdj (a b : Fin 2) : Prop :=
+  a ≠ b ∨ (a = 0 ∧ b = 0)
+
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
-    ∃ e : HomType G.Adj LoopAdj ≃ {I : Set V // ∀ u ∈ I, ∀ v ∈ I, ¬ G.Adj u v},
-      ∀ f, (e f).1 = {v | f.1 v = true}
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
+    Nonempty
+      ({ f : V → Fin 2 // ∀ u v : V, G.Adj u v → HAdj (f u) (f v) } ≃
+        { S : Finset V // ∀ u ∈ S, ∀ v ∈ S, ¬ G.Adj u v })
 
 end Audit.A3613s8

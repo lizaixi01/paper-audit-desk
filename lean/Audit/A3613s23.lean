@@ -4,18 +4,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s23
 
-def cntVal {α : Type} [Fintype α] (f : α → Fin 3) (i : Fin 3) : ℕ :=
-  Fintype.card {x // f x = i}
+def HomR {α β : Type*} (R : α → α → Prop) (S : β → β → Prop) :=
+  { f : α → β // ∀ a b, R a b → S (f a) (f b) }
+def Wt {α : Type*} [Fintype α] {β : Type*} (lam : β → ℝ) (f : α → β) : ℝ :=
+  ∏ v, lam (f v)
 def claim_1 : Prop :=
-  ∀ ℓ : ℕ, 5 ≤ ℓ →
-    ∃ f : {φ : (Fin (2 * ℓ) × Fin 3) → Fin 3 //
-        ∀ u v : Fin (2 * ℓ) × Fin 3, u.1 = v.1 ∧ u.2 ≠ v.2 → φ u ≠ φ v} →
-      {ψ : (Fin ℓ × Fin 3 × Fin 2) → Fin 3 //
-        ∀ u v : Fin ℓ × Fin 3 × Fin 2,
-          u.1 = v.1 ∧ u.2.1 ≠ v.2.1 ∧ u.2.2 ≠ v.2.2 → ψ u ≠ ψ v},
-      Function.Injective f ∧
-      ∀ φ : {φ : (Fin (2 * ℓ) × Fin 3) → Fin 3 //
-          ∀ u v : Fin (2 * ℓ) × Fin 3, u.1 = v.1 ∧ u.2 ≠ v.2 → φ u ≠ φ v},
-        ∀ i : Fin 3, cntVal (f φ).1 i = cntVal φ.1 i
+  ∀ (ell : ℕ), 5 ≤ ell → ∀ (lam : Fin 3 → ℝ),
+    ∃ φ : HomR (fun a b : Fin (2 * ell) × Fin 3 => a.1 = b.1 ∧ a.2 ≠ b.2) (fun a b : Fin 3 => a ≠ b) →
+        HomR (fun a b : (Fin ell × Fin 3) × Bool => a.2 ≠ b.2 ∧ a.1.1 = b.1.1 ∧ a.1.2 ≠ b.1.2) (fun a b : Fin 3 => a ≠ b),
+      Function.Injective φ ∧
+      ∀ f, Wt lam (φ f).1 = Wt lam f.1
 
 end Audit.A3613s23

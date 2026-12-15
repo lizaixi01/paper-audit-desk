@@ -4,26 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s3
 
-def kSets (m k : ℕ) : Finset (Finset ℕ) :=
-  Finset.powersetCard k (Finset.Icc 1 m)
+def Precedes (A B : Finset ℕ) : Prop :=
+  A ≠ B ∧ A.card = B.card ∧ ∀ i : ℕ, i < A.card →
+    (A.sort (· ≤ ·)).getD i 0 ≤ (B.sort (· ≤ ·)).getD i 0
 
-def elemAt (A : Finset ℕ) (i : ℕ) : ℕ :=
-  (A.sort (· ≤ ·)).getD i 0
+def IsInitial (Fam : Finset (Finset ℕ)) (m k : ℕ) : Prop :=
+  ∀ G ∈ (Finset.Icc 1 m).powersetCard k, ∀ F ∈ Fam, Precedes G F → G ∈ Fam
 
-def precedes (A B : Finset ℕ) : Prop :=
-  A.card = B.card ∧ A ≠ B ∧ ∀ i : ℕ, i < A.card → elemAt A i ≤ elemAt B i
-
-def isInitial (m k : ℕ) (ff : Finset (Finset ℕ)) : Prop :=
-  ∀ F ∈ ff, ∀ G ∈ kSets m k, precedes G F → G ∈ ff
-
-def nu (ff : Finset (Finset ℕ)) : ℕ :=
-  (ff.powerset.filter (fun B => ∀ F ∈ B, ∀ G ∈ B, F ≠ G → Disjoint F G)).sup
-    (fun B => B.card)
+def matchingNumber (F : Finset (Finset ℕ)) : ℕ :=
+  ((F.powerset.filter (fun M => ∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B)).image Finset.card).sup id
 
 def claim_1 : Prop :=
-  ∀ m k : ℕ,
-    ∀ ffTilde : Finset (Finset ℕ), ffTilde ⊆ kSets m k →
-      ∃ ff : Finset (Finset ℕ), ff ⊆ kSets m k ∧ isInitial m k ff ∧
-        ff.card = ffTilde.card ∧ nu ff ≤ nu ffTilde
+  ∀ m k : ℕ, 0 < m → 0 < k →
+    ∀ Ftilde : Finset (Finset ℕ), Ftilde ⊆ (Finset.Icc 1 m).powersetCard k →
+      ∃ F : Finset (Finset ℕ), F ⊆ (Finset.Icc 1 m).powersetCard k ∧
+        F.card = Ftilde.card ∧ matchingNumber F ≤ matchingNumber Ftilde ∧ IsInitial F m k
 
 end Audit.A3526s3

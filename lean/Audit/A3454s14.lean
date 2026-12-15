@@ -4,30 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3454s14
 
-def wt {F : Type} [Field F] [DecidableEq F] {n : ℕ} (v : Fin n → F) : ℕ :=
-  (Finset.univ.filter (fun i => v i ≠ 0)).card
-
-def hasParams {F : Type} [Field F] [DecidableEq F] {n : ℕ}
-    (C : Submodule F (Fin n → F)) (k d : ℕ) : Prop :=
-  Module.finrank F C = k ∧
-  (∀ v ∈ C, v ≠ 0 → d ≤ wt v) ∧
-  (k = 0 ∨ ∃ v ∈ C, v ≠ 0 ∧ wt v = d)
-
-def isMDS {F : Type} [Field F] [DecidableEq F] {n : ℕ}
-    (C : Submodule F (Fin n → F)) (k : ℕ) : Prop :=
-  ∀ v ∈ C, v ≠ 0 → n + 1 ≤ wt v + k
-
-def isEuclidLCD {F : Type} [Field F] {n : ℕ}
-    (C : Submodule F (Fin n → F)) : Prop :=
+def hamWeight {ι : Type*} {F : Type*} [Zero F] [DecidableEq F] [Fintype ι] (v : ι → F) : ℕ :=
+  (Finset.univ.filter fun i => v i ≠ 0).card
+def isEuclLCD {ι : Type*} {F : Type*} [Field F] [Fintype ι] (C : Submodule F (ι → F)) : Prop :=
   ∀ v ∈ C, (∀ c ∈ C, ∑ i, v i * c i = 0) → v = 0
-
+def existsLCDMDS {F : Type*} [Field F] [Fintype F] [DecidableEq F] (n k d : ℕ) : Prop :=
+  ∃ C : Submodule F (Fin n → F), Module.finrank F C = k ∧
+    (∀ v ∈ C, v ≠ 0 → d ≤ hamWeight v) ∧ isEuclLCD C
 def claim_1 : Prop :=
-  ∀ (p q m₀ : ℕ) (F : Type) [Field F] [Fintype F] [DecidableEq F],
-    p.Prime → 0 < m₀ → q = p ^ m₀ → 3 < q → Fintype.card F = q →
-    ∀ (k n : ℕ), k ≤ n →
-      (n ≤ q + 1 ∨
-        ((∃ m, 0 < m ∧ q = 2 ^ m) ∧ n = q + 2 ∧ (k = 3 ∨ k = q - 1))) →
-      ∃ C : Submodule F (Fin n → F),
-        hasParams C k (n + 1 - k) ∧ isMDS C k ∧ isEuclidLCD C
+  ∀ (p m : ℕ), Nat.Prime p → 0 < m → 3 < p ^ m →
+  ∀ F : Type*, ∀ (_ : Field F) (_ : Fintype F) (_ : DecidableEq F),
+    Fintype.card F = p ^ m →
+  ∀ k n : ℤ, 0 ≤ k → k ≤ n →
+    (n ≤ (p ^ m : ℤ) ∨
+      (∃ mm : ℕ, 0 < mm ∧ (p ^ m : ℤ) = 2 ^ mm ∧ n = (p ^ m : ℤ) + 2 ∧
+        (k = 3 ∨ k = (p ^ m : ℤ) - 1))) →
+    ∃ kk nn : ℕ, (kk : ℤ) = k ∧ (nn : ℤ) = n ∧
+      existsLCDMDS (F := F) nn kk (nn + 1 - kk)
 
 end Audit.A3454s14

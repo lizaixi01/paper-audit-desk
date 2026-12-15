@@ -4,26 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s38
 
-abbrev q_val : ℕ := 4
-abbrev m_val : ℕ := 3
-abbrev r_val : ℕ := 64
-abbrev N_val : ℕ := 9
-abbrev n_val : ℕ := 7
+def wt {F : Type*} [Zero F] [DecidableEq F] {n : ℕ} (v : Fin n → F) : ℕ :=
+  (Finset.univ.filter fun i => v i ≠ 0).card
 
-abbrev A0 : ℕ := 1
-abbrev A4 : ℕ := 21
-abbrev A6 : ℕ := 42
+def cnt {F : Type*} [Zero F] [DecidableEq F] {n : ℕ} (C : Finset (Fin n → F)) (i : ℕ) : ℕ :=
+  (C.filter fun v => wt v = i).card
+
+def codeSet {K F : Type*} [Field K] [Field F] [Fintype K] [DecidableEq F]
+    (tr : K → F) (a : K) (N n : ℕ) : Finset (Fin n → F) :=
+  Finset.univ.image fun β i => tr (β * a ^ (N * i.val))
 
 def claim_1 : Prop :=
-  r_val = q_val ^ m_val ∧
-  N_val = 3 * (q_val - 1) ∧
-  n_val = (r_val - 1) / N_val ∧
-  q_val = 2 ^ 2 ∧
-  r_val = 2 ^ 6 ∧
-  A0 + A4 + A6 = r_val ∧
-  A4 + A6 = r_val - 1 ∧
-  (∀ i : ℕ, i ≠ 0 ∧ i ≠ 4 ∧ i ≠ 6 ∧ i ≤ n_val →
-    (if i = 0 then A0 else if i = 4 then A4 else if i = 6 then A6 else 0) = 0 ∨
-    i > n_val)
+  Nat.Prime 2 ∧ (4 : ℕ) = 2 ^ 2 ∧ (64 : ℕ) = 4 ^ 3 ∧ 9 = 3 * (4 - 1) ∧
+  9 ∣ 63 ∧ 7 * 9 = 63 ∧
+  ∀ (K F : Type) [Field K] [Field F] [Fintype K] [Fintype F]
+      [DecidableEq K] [DecidableEq F] (tr : K → F) (α : Kˣ),
+    Fintype.card F = 4 → Fintype.card K = 64 → orderOf α = 63 →
+    Function.Surjective tr → (∀ x y : K, tr (x + y) = tr x + tr y) →
+    let C := codeSet tr (α : K) 9 7
+    C.card = 4 ^ 3 ∧ cnt C 0 = 1 ∧ cnt C 4 = 21 ∧ cnt C 6 = 42 ∧
+    (∀ i : ℕ, i ≠ 0 → i ≠ 4 → i ≠ 6 → cnt C i = 0) ∧
+    (∀ v : Fin 7 → F, v ∈ C → v ≠ 0 → 4 ≤ wt v) ∧
+    (∃ v : Fin 7 → F, v ∈ C ∧ wt v = 4)
 
 end Audit.A3443s38

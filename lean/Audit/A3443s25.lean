@@ -4,34 +4,46 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s25
 
-structure CodeData where
+structure IrreducibleCyclicCode where
+  p : Nat
+  s : Nat
+  m : Nat
+  q : Nat
+  r : Nat
+  N : Nat
+  n : Nat
+  m0 : Nat
   length : Nat
   dimension : Nat
+  weightEnumerator : Polynomial Nat
   nonzeroWeights : List Nat
-  minimumDistance : Real
-  distribution : List (Real × Nat)
-
-def WeightEnumerator (C : CodeData) : List (Real × Nat) :=
-  C.distribution
+  pPrime : Nat.Prime p
+  sPositive : 0 < s
+  mPositive : 0 < m
+  qDefinition : q = p ^ s
+  rDefinition : r = q ^ m
+  nPositive : 1 < N
+  nDivides : (r - 1) % N = 0
+  nDefinition : n = (r - 1) / N
+  lengthDefinition : length = n
+  m0DividesM : m0 ∣ m
+  dimensionDefinition : dimension = m0
 
 def claim_1 : Prop :=
-  ∀ p s m q r N : Nat,
-    p.Prime →
-    0 < s →
-    0 < m →
-    q = p ^ s →
-    r = q ^ m →
-    1 < N →
-    N ∣ r - 1 →
-    q = 3 →
-    m = 4 →
-    N = 2 →
-    ∃ C : CodeData,
-      C.length = 40 ∧
-      C.dimension = 4 ∧
-      WeightEnumerator C =
-        [((1 : Real), 1), ((24 : Real), 40), ((30 : Real), 40)] ∧
-      ∀ w ∈ C.nonzeroWeights, 2 ∣ w ∧
-      Nat.gcd 24 30 = 6
+  ∃ C : IrreducibleCyclicCode,
+    C.p = 3 ∧
+    C.s = 1 ∧
+    C.m = 4 ∧
+    C.q = 3 ∧
+    C.r = 81 ∧
+    C.N = 2 ∧
+    C.n = 40 ∧
+    C.m0 = 4 ∧
+    C.length = 40 ∧
+    C.dimension = 4 ∧
+    C.weightEnumerator = 1 + 40 * Polynomial.X ^ 24 + 40 * Polynomial.X ^ 30 ∧
+    C.nonzeroWeights = [24, 30] ∧
+    (∀ w ∈ C.nonzeroWeights, 2 ∣ w) ∧
+    Nat.gcd 24 30 = 6
 
 end Audit.A3443s25

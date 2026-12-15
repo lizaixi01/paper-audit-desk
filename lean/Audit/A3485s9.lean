@@ -5,12 +5,9 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3485s9
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (χ : ℤ → ℂ) (d : ℕ),
-    0 < n →
-    d ∣ n →
-    (∃ χs : ℤ → ℂ, ∀ a : ℤ, χ a = if Nat.Coprime a.natAbs n then χs a else 0) →
-    (∑ a ∈ Finset.Icc 1 n, (Nat.gcd (a - 1) n : ℂ) * χ (a : ℤ))
-      =
-    (Nat.totient n : ℂ) * ((Nat.divisors (n / d)).card : ℂ)
+  ∀ (n d : ℕ) (χ : DirichletCharacter ℂ n),
+    0 < n → d ∣ n → χ.conductor = d →
+    ∑ a ∈ Finset.Icc 1 n, (Nat.gcd (a - 1) n : ℂ) * χ a =
+      (Nat.totient n : ℂ) * ∑ e ∈ Nat.divisors (n / d), (1 : ℂ)
 
 end Audit.A3485s9

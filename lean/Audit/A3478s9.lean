@@ -4,37 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3478s9
 
-open Classical
-noncomputable def primeFinset5 (x : ℝ) : Finset ℕ :=
-  Finset.filter Nat.Prime (Finset.range (Nat.floor x + 1))
+noncomputable def intervalFinset5 (x w : ℝ) : Finset ℕ :=
+  (Finset.range (Nat.ceil x + 1)).filter (fun n => x / w < (n : ℝ) ∧ (n : ℝ) ≤ x ∧ 0 < n)
+noncomputable def gInt5 (g : ℕ → ℂ) (z : ℤ) : ℂ :=
+  if 0 ≤ z then g z.toNat else 0
+noncomputable def multFun5 (g : ℕ → ℂ) : Prop :=
+  ∀ m n : ℕ, m ≠ 0 → n ≠ 0 → Nat.Coprime m n → g (m * n) = g m * g n
+noncomputable def nonpret5 (g1 : ℕ → ℂ) (A x : ℝ) : Prop :=
+  ∀ (chi : ℕ → ℂ) (q : ℕ), q ≤ Nat.ceil A →
+    (∀ m n : ℕ, m ≠ 0 → n ≠ 0 → Nat.Coprime m n → chi (m * n) = chi m * chi n) →
+    (∀ n : ℕ, chi (n + q) = chi n) →
+    ∀ t : ℝ, |t| ≤ A * x →
+      A ≤ ∑ p ∈ (Finset.range (Nat.ceil x + 1)).filter Nat.Prime,
+        (1 - (g1 p * starRingEnd ℂ (chi p) *
+          Complex.exp (-(t : ℂ) * Complex.I * Real.log (p : ℝ))).re) / (p : ℝ)
+noncomputable def bound5 (a1 a2 : ℕ) (b1 b2 : ℤ) (eps x w : ℝ) (g1 g2 : ℕ → ℂ) : Prop :=
+  ‖∑ n ∈ intervalFinset5 x w,
+      gInt5 g1 ((a1 : ℤ) * (n : ℤ) + b1) * gInt5 g2 ((a2 : ℤ) * (n : ℤ) + b2) / (n : ℂ)‖ ≤
+    eps * Real.log w
+noncomputable def unitCase5 (a1 a2 : ℕ) (b1 b2 : ℤ) (eps : ℝ) : Prop :=
+  ∃ A0 : ℝ, ∀ A x w : ℝ, A0 ≤ A → w ≤ x → A ≤ w →
+    ∀ g1 g2 : ℕ → ℂ, multFun5 g1 → multFun5 g2 →
+      (∀ n : ℕ, ‖g1 n‖ = 1) → (∀ n : ℕ, ‖g2 n‖ = 1) →
+      nonpret5 g1 A x → bound5 a1 a2 b1 b2 eps x w g1 g2
+noncomputable def generalCase5 (a1 a2 : ℕ) (b1 b2 : ℤ) (eps : ℝ) : Prop :=
+  ∃ A0 : ℝ, ∀ A x w : ℝ, A0 ≤ A → w ≤ x → A ≤ w →
+    ∀ g1 g2 : ℕ → ℂ, multFun5 g1 → multFun5 g2 →
+      (∀ n : ℕ, ‖g1 n‖ ≤ 1) → (∀ n : ℕ, ‖g2 n‖ ≤ 1) →
+      nonpret5 g1 A x → bound5 a1 a2 b1 b2 eps x w g1 g2
 noncomputable def claim_1 : Prop :=
-  ∀ (a1 a2 : ℕ) (b1 b2 : ℤ), (a1 : ℤ) * b2 - (a2 : ℤ) * b1 ≠ 0 →
-  ∀ ε : ℝ, 0 < ε → ∃ A0 : ℝ, ∀ A : ℝ, A0 ≤ A →
-  ∀ x ω : ℝ, 0 < ω → ω ≤ x → A ≤ ω →
-  ∀ g1 g2 : ℕ → ℂ,
-    (∀ m n : ℕ, m ≠ 0 → n ≠ 0 → g1 (m * n) = g1 m * g1 n) →
-    (∀ m n : ℕ, m ≠ 0 → n ≠ 0 → g2 (m * n) = g2 m * g2 n) →
-    (∀ n : ℕ, ‖g1 n‖ ≤ 1) → (∀ n : ℕ, ‖g2 n‖ ≤ 1) →
-    (∀ (q : ℕ) (χ : DirichletCharacter ℤ q), (q : ℝ) ≤ A →
-      ∀ t : ℝ, |t| ≤ A * x → A ≤
-        ∑ p ∈ primeFinset5 x,
-          (1 - (g1 p * starRingEnd ℂ (χ (p : ℤ)) *
-            Complex.exp (-Complex.I * t * Complex.log (p : ℂ))).re) / (p : ℝ)) →
-    (∀ g1' : ℕ → ℂ,
-      (∀ m n : ℕ, m ≠ 0 → n ≠ 0 → g1' (m * n) = g1' m * g1' n) →
-      (∀ n : ℕ, ‖g1' n‖ = 1) →
-      (∀ (q : ℕ) (χ : DirichletCharacter ℤ q), (q : ℝ) ≤ A →
-        ∀ t : ℝ, |t| ≤ A * x → A ≤
-          ∑ p ∈ primeFinset5 x,
-            (1 - (g1' p * starRingEnd ℂ (χ (p : ℤ)) *
-              Complex.exp (-Complex.I * t * Complex.log (p : ℂ))).re) / (p : ℝ)) →
-      ‖∑ n ∈ Finset.filter (fun n : ℕ => x / ω < (n : ℝ) ∧ (n : ℝ) ≤ x)
-          (Finset.range (Nat.floor x + 1)),
-          g1' ((a1 * n : ℤ) + b1).toNat * g2 ((a2 * n : ℤ) + b2).toNat / (n : ℂ)‖ ≤
-        ε * Real.log ω) →
-    ‖∑ n ∈ Finset.filter (fun n : ℕ => x / ω < (n : ℝ) ∧ (n : ℝ) ≤ x)
-        (Finset.range (Nat.floor x + 1)),
-        g1 ((a1 * n : ℤ) + b1).toNat * g2 ((a2 * n : ℤ) + b2).toNat / (n : ℂ)‖ ≤
-      ε * Real.log ω
+  ∀ (a1 a2 : ℕ) (b1 b2 : ℤ) (eps : ℝ),
+    0 < eps → (a1 : ℤ) * b2 - (a2 : ℤ) * b1 ≠ 0 →
+    unitCase5 a1 a2 b1 b2 eps → generalCase5 a1 a2 b1 b2 eps
 
 end Audit.A3478s9

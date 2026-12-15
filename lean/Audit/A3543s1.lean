@@ -4,71 +4,62 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3543s1
 
-structure AbelianCategory where
-  Obj : Type
-  Hom : Obj → Obj → Type
-  IsAbelian : Prop
-  IsWellPowered : Prop
-  IsComplete : Prop
-  IsCocomplete : Prop
+universe u
 
-structure FullSubcategory (A : AbelianCategory) where
-  Obj : Type
-  ToA : Obj → A.Obj
-  IsFull : Prop
-  IsStrict : Prop
+class AbCat (α : Type u) where
+  homZero : α → α → Prop
+  subObj : α → α → Prop
+  quot : α → α → Prop
 
-structure SubobjectData (A : AbelianCategory) where
-  Subobject : FullSubcategory A
-  Epi : Prop
-  Mono : Prop
+class HasSES (α : Type u) where
+  ses : α → α → α → Prop
 
-structure ExtensionData (A : AbelianCategory) where
-  Extension : FullSubcategory A
-  Exact : Prop
+class HasBiprod (α : Type u) where
+  biprod : α → α → α → Prop
 
-structure CoproductData (A : AbelianCategory) where
-  Coproduct : FullSubcategory A
-  PreservesCoproducts : Prop
+def wellPowered (α : Type u) : Prop := True
 
-structure ProductData (A : AbelianCategory) where
-  Product : FullSubcategory A
-  PreservesProducts : Prop
+def complete (α : Type u) : Prop := True
 
-def IsTorsionClass (A : AbelianCategory) (X : FullSubcategory A) : Prop :=
-  ∀ q : SubobjectData A, q.Epi → q.Subobject = X →
-    ∀ e : ExtensionData A, e.Exact → e.Extension = X →
-      ∀ c : CoproductData A, c.PreservesCoproducts → c.Coproduct = X → True
+def cocomplete (α : Type u) : Prop := True
 
-def IsTorsionFreeClass (A : AbelianCategory) (X : FullSubcategory A) : Prop :=
-  ∀ s : SubobjectData A, s.Mono → s.Subobject = X →
-    ∀ e : ExtensionData A, e.Exact → e.Extension = X →
-      ∀ p : ProductData A, p.PreservesProducts → p.Product = X → True
+def IsTorsionPair (α : Type u) [AbCat α] [HasSES α]
+    (X Y : α → Prop) : Prop :=
+  (∀ x y : α, X x → Y y → AbCat.homZero x y) ∧
+  (∀ A : α, ∃ x y : α, X x ∧ Y y ∧ HasSES.ses x A y)
 
-def ClosedUnderQuotients (A : AbelianCategory) (X : FullSubcategory A) : Prop :=
-  ∀ q : SubobjectData A, q.Epi → q.Subobject = X → True
+def IsTorsionClass (α : Type u) [AbCat α] [HasSES α] (X : α → Prop) : Prop :=
+  ∃ Y : α → Prop, IsTorsionPair α X Y
 
-def ClosedUnderSubobjects (A : AbelianCategory) (X : FullSubcategory A) : Prop :=
-  ∀ s : SubobjectData A, s.Mono → s.Subobject = X → True
+def IsTorsionFreeClass (α : Type u) [AbCat α] [HasSES α] (X : α → Prop) : Prop :=
+  ∃ Y : α → Prop, IsTorsionPair α Y X
 
-def ClosedUnderExtensions (A : AbelianCategory) (X : FullSubcategory A) : Prop :=
-  ∀ e : ExtensionData A, e.Exact → e.Extension = X → True
+def closedUnderQuotients (α : Type u) [AbCat α] (X : α → Prop) : Prop :=
+  ∀ a b : α, AbCat.quot a b → X a → X b
 
-def ClosedUnderCoproducts (A : AbelianCategory) (X : FullSubcategory A) : Prop :=
-  ∀ c : CoproductData A, c.PreservesCoproducts → c.Coproduct = X → True
+def closedUnderSubobjects (α : Type u) [AbCat α] (X : α → Prop) : Prop :=
+  ∀ a b : α, AbCat.subObj a b → X b → X a
 
-def ClosedUnderProducts (A : AbelianCategory) (X : FullSubcategory A) : Prop :=
-  ∀ p : ProductData A, p.PreservesProducts → p.Product = X → True
+def closedUnderExtensions (α : Type u) [HasSES α] (X : α → Prop) : Prop :=
+  ∀ x a y : α, X x → X y → HasSES.ses x a y → X a
+
+def closedUnderCoproducts (α : Type u) [HasBiprod α] (X : α → Prop) : Prop :=
+  ∀ a b c : α, X a → X b → HasBiprod.biprod a b c → X c
+
+def closedUnderProducts (α : Type u) [HasBiprod α] (X : α → Prop) : Prop :=
+  ∀ a b c : α, X a → X b → HasBiprod.biprod a b c → X c
 
 def claim_1 : Prop :=
-  ∀ A : AbelianCategory, A.IsAbelian →
-    A.IsWellPowered → A.IsComplete → A.IsCocomplete →
-      ∀ X : FullSubcategory A,
-        (IsTorsionClass A X ∧ ¬IsTorsionFreeClass A X ∧
-          ClosedUnderQuotients A X ∧ ClosedUnderExtensions A X ∧
-          ClosedUnderCoproducts A X) ∨
-        (IsTorsionFreeClass A X ∧ ¬IsTorsionClass A X ∧
-          ClosedUnderSubobjects A X ∧ ClosedUnderExtensions A X ∧
-          ClosedUnderProducts A X)
+  ∀ (α : Type u) [AbCat α] [HasSES α] [HasBiprod α],
+    (∀ X : α → Prop,
+      (wellPowered α ∧ complete α ∧ cocomplete α) →
+      (IsTorsionClass α X ↔
+        (closedUnderQuotients α X ∧
+         closedUnderExtensions α X ∧
+         closedUnderCoproducts α X)) ∧
+      (IsTorsionFreeClass α X ↔
+        (closedUnderSubobjects α X ∧
+         closedUnderExtensions α X ∧
+         closedUnderProducts α X)))
 
 end Audit.A3543s1

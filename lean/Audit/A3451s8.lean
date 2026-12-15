@@ -4,130 +4,91 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3451s8
 
-open CategoryTheory
+structure RMC where
+  Obj : Type
+  Hom : Obj → Obj → Type
+  idd : ∀ X : Obj, Hom X X
+  comp : ∀ {X Y Z : Obj}, Hom Y Z → Hom X Y → Hom X Z
+  tens : Obj → Obj → Obj
+  tensHom : ∀ {X Y X' Y' : Obj}, Hom X X' → Hom Y Y' → Hom (tens X Y) (tens X' Y')
+  unit : Obj
+  gamma : ∀ L M N : Obj, Hom (tens L (tens M N)) (tens (tens L M) N)
+  eta : ∀ M : Obj, Hom M (tens unit M)
+  eps : ∀ M : Obj, Hom (tens M unit) M
+  comp_id : ∀ {X Y : Obj} (f : Hom X Y), comp (idd Y) f = f ∧ comp f (idd X) = f
+  comp_assoc : ∀ {W X Y Z : Obj} (f : Hom Y Z) (g : Hom X Y) (h : Hom W X), comp (comp f g) h = comp f (comp g h)
+  tens_id : ∀ X Y : Obj, tensHom (idd X) (idd Y) = idd (tens X Y)
+  tens_comp : ∀ {X Y X' Y' X'' Y'' : Obj} (f : Hom X' X'') (g : Hom X X') (f' : Hom Y' Y'') (g' : Hom Y Y'), tensHom (comp f g) (comp f' g') = comp (tensHom f f') (tensHom g g')
+  gamma_nat : ∀ {L M N L' M' N' : Obj} (a : Hom L L') (b : Hom M M') (c : Hom N N'), comp (tensHom (tensHom a b) c) (gamma L M N) = comp (gamma L' M' N') (tensHom a (tensHom b c))
+  eta_nat : ∀ {M N : Obj} (f : Hom M N), comp (tensHom (idd unit) f) (eta M) = comp (eta N) f
+  eps_nat : ∀ {M N : Obj} (f : Hom M N), comp f (eps M) = comp (eps N) (tensHom f (idd unit))
+  smc1 : ∀ K L M N : Obj, comp (comp (tensHom (gamma K L M) (idd N)) (gamma K (tens L M) N)) (tensHom (idd K) (gamma L M N)) = comp (gamma (tens K L) M N) (gamma K L (tens M N))
+  smc2 : ∀ M N : Obj, comp (gamma unit M N) (eta (tens M N)) = tensHom (eta M) (idd N)
+  smc3 : ∀ M N : Obj, comp (eps (tens M N)) (gamma M N unit) = tensHom (idd M) (eps N)
+  smc4 : ∀ M N : Obj, comp (comp (tensHom (eps M) (idd N)) (gamma M unit N)) (tensHom (idd M) (eta N)) = idd (tens M N)
+  smc5 : comp (eps unit) (eta unit) = idd unit
 
-universe u v
+def deltaOf (C : RMC) (M : C.Obj) : C.Hom (C.tens M C.unit) (C.tens (C.tens M C.unit) C.unit) :=
+  C.comp (C.gamma M C.unit C.unit) (C.tensHom (C.idd M) (C.eta C.unit))
 
-structure RightMonoidalCat (C : Type u) [Category.{v, u} C] where
-  tensor : C × C ⥤ C
-  unit : C
-  gamma : ∀ L M N : C, tensor.obj (L, tensor.obj (M, N)) ⟶ tensor.obj (tensor.obj (L, M), N)
-  eta : ∀ M : C, M ⟶ tensor.obj (unit, M)
-  eps : ∀ M : C, tensor.obj (M, unit) ⟶ M
-  gamma_nat : ∀ {L L' M M' N N' : C} (f : L ⟶ L') (g : M ⟶ M') (h : N ⟶ N'),
-    tensor.map (f, tensor.map (g, h)) ≫ gamma L' M' N' =
-      gamma L M N ≫ tensor.map (tensor.map (f, g), h)
-  eta_nat : ∀ {M M' : C} (f : M ⟶ M'),
-    eta M ≫ tensor.map (𝟙 unit, f) = f ≫ eta M'
-  eps_nat : ∀ {M M' : C} (f : M ⟶ M'),
-    tensor.map (f, 𝟙 unit) ≫ eps M' = eps M ≫ f
-  smc1 : ∀ K L M N : C,
-    tensor.map (𝟙 K, gamma L M N) ≫ gamma K (tensor.obj (L, M)) N ≫
-        tensor.map (gamma K L M, 𝟙 N) =
-      gamma K L (tensor.obj (M, N)) ≫ gamma (tensor.obj (K, L)) M N
-  smc2 : ∀ M N : C,
-    eta (tensor.obj (M, N)) ≫ gamma unit M N = tensor.map (eta M, 𝟙 N)
-  smc3 : ∀ M N : C,
-    gamma M N unit ≫ eps (tensor.obj (M, N)) = tensor.map (𝟙 M, eps N)
-  smc4 : ∀ M N : C,
-    tensor.map (𝟙 M, eta N) ≫ gamma M unit N ≫ tensor.map (eps M, 𝟙 N) =
-      𝟙 (tensor.obj (M, N))
-  smc5 : eta unit ≫ eps unit = 𝟙 unit
+def muOf (C : RMC) (M : C.Obj) : C.Hom (C.tens C.unit (C.tens C.unit M)) (C.tens C.unit M) :=
+  C.comp (C.tensHom (C.eps C.unit) (C.idd M)) (C.gamma C.unit C.unit M)
 
-def smpObj {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) (X Y : C) : C :=
-  S.tensor.obj (X, Y)
+structure QComod (C : RMC) where
+  obj : C.Obj
+  coact : C.Hom obj (C.tens obj C.unit)
+  coact1 : C.comp (C.tensHom coact (C.idd C.unit)) coact = C.comp (deltaOf C obj) coact
+  coact2 : C.comp (C.eps obj) coact = C.idd obj
 
-def smpMap {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) {X X' Y Y' : C}
-    (f : X ⟶ X') (g : Y ⟶ Y') : smpObj S X Y ⟶ smpObj S X' Y' :=
-  S.tensor.map (f, g)
+structure TMod (C : RMC) where
+  obj : C.Obj
+  act : C.Hom (C.tens C.unit obj) obj
+  act1 : C.comp act (C.tensHom (C.idd C.unit) act) = C.comp act (muOf C obj)
+  act2 : C.comp act (C.eta obj) = C.idd obj
 
-def muOf {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) (M : C) :
-    smpObj S S.unit (smpObj S S.unit M) ⟶ smpObj S S.unit M :=
-  S.gamma S.unit S.unit M ≫ smpMap S (S.eps S.unit) (𝟙 M)
+structure EObj (C : RMC) where
+  obj : C.Obj
+  lam : C.Hom C.unit C.unit → C.Hom obj obj
 
-def deltaOf {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) (M : C) :
-    smpObj S M S.unit ⟶ smpObj S (smpObj S M S.unit) S.unit :=
-  smpMap S (𝟙 M) (S.eta S.unit) ≫ S.gamma M S.unit S.unit
+def HomQ (C : RMC) (L N : QComod C) : Type :=
+  { t : C.Hom L.obj N.obj // C.comp N.coact t = C.comp (C.tensHom t (C.idd C.unit)) L.coact }
 
-structure QComodule {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) where
-  obj : C
-  coact : obj ⟶ smpObj S obj S.unit
-  coact_comp : coact ≫ smpMap S coact (𝟙 S.unit) = coact ≫ deltaOf S obj
-  coact_eps : coact ≫ S.eps obj = 𝟙 obj
+def HomT (C : RMC) (M N : TMod C) : Type :=
+  { t : C.Hom M.obj N.obj // C.comp t M.act = C.comp N.act (C.tensHom (C.idd C.unit) t) }
 
-structure TModule {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) where
-  obj : C
-  act : smpObj S S.unit obj ⟶ obj
-  act_comp : smpMap S (𝟙 S.unit) act ≫ act = muOf S obj ≫ act
-  act_eta : S.eta obj ≫ act = 𝟙 obj
+def HomE (C : RMC) (L N : EObj C) : Type :=
+  C.Hom L.obj N.obj
 
-def IsLeftEObj {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) (X : C)
-    (lam : (S.unit ⟶ S.unit) → (X ⟶ X)) : Prop :=
-  lam (𝟙 S.unit) = 𝟙 X ∧ ∀ r s : S.unit ⟶ S.unit, lam (r ≫ s) = lam r ≫ lam s
+def lamComod (C : RMC) (L : QComod C) (r : C.Hom C.unit C.unit) : C.Hom L.obj L.obj :=
+  C.comp (C.eps L.obj) (C.comp (C.tensHom (C.idd L.obj) r) L.coact)
 
-def lamOfComodule {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C)
-    (L : QComodule.{u, v} S) (r : S.unit ⟶ S.unit) : L.obj ⟶ L.obj :=
-  L.coact ≫ smpMap S (𝟙 L.obj) r ≫ S.eps L.obj
+def lamMod (C : RMC) (N : TMod C) (r : C.Hom C.unit C.unit) : C.Hom N.obj N.obj :=
+  C.comp N.act (C.comp (C.tensHom r (C.idd N.obj)) (C.eta N.obj))
 
-def lamOfModule {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C)
-    (N : TModule.{u, v} S) (r : S.unit ⟶ S.unit) : N.obj ⟶ N.obj :=
-  S.eta N.obj ≫ smpMap S r (𝟙 N.obj) ≫ N.act
+def FzObj (C : RMC) (L : QComod C) : EObj C where
+  obj := L.obj
+  lam := lamComod C L
 
-def ComoduleHomPred {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C)
-    (A B : QComodule.{u, v} S) (t : A.obj ⟶ B.obj) : Prop :=
-  t ≫ B.coact = A.coact ≫ smpMap S t (𝟙 S.unit)
+def FqObj (C : RMC) (N : TMod C) : EObj C where
+  obj := N.obj
+  lam := lamMod C N
 
-def ModuleHomPred {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C)
-    (A B : TModule.{u, v} S) (t : A.obj ⟶ B.obj) : Prop :=
-  smpMap S (𝟙 S.unit) t ≫ B.act = A.act ≫ t
+def FzHom (C : RMC) {L N : QComod C} (t : HomQ C L N) : HomE C (FzObj C L) (FzObj C N) :=
+  t.val
 
-def BareEObj {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C) : Type (max u v) :=
-  Σ X : C, (S.unit ⟶ S.unit) → (X ⟶ X)
+def FqHom (C : RMC) {M N : TMod C} (t : HomT C M N) : HomE C (FqObj C M) (FqObj C N) :=
+  t.val
 
 def claim_1 : Prop :=
-  ∀ {C : Type u} [Category.{v, u} C] (S : RightMonoidalCat.{u, v} C)
-    (L : QComodule.{u, v} S) (N : TModule.{u, v} S),
-    IsLeftEObj S L.obj (lamOfComodule S L) ∧
-    IsLeftEObj S N.obj (lamOfModule S N) ∧
-    (∀ (A B : QComodule.{u, v} S) (t : A.obj ⟶ B.obj),
-      ComoduleHomPred S A B t →
-      ∀ r : S.unit ⟶ S.unit,
-        lamOfComodule S A r ≫ t = t ≫ lamOfComodule S B r) ∧
-    (∀ (A B : TModule.{u, v} S) (t : A.obj ⟶ B.obj),
-      ModuleHomPred S A B t →
-      ∀ r : S.unit ⟶ S.unit,
-        lamOfModule S A r ≫ t = t ≫ lamOfModule S B r) ∧
-    (∃ FzObj : QComodule.{u, v} S → BareEObj.{u, v} S,
-      (∀ A : QComodule.{u, v} S, FzObj A = ⟨A.obj, lamOfComodule S A⟩) ∧
-      ∃ FzMap : ∀ (A B : QComodule.{u, v} S),
-          {t : A.obj ⟶ B.obj // ComoduleHomPred S A B t} → (A.obj ⟶ B.obj),
-        (∀ (A B : QComodule.{u, v} S)
-          (u1 u2 : {t : A.obj ⟶ B.obj // ComoduleHomPred S A B t}),
-          FzMap A B u1 = FzMap A B u2 → u1 = u2) ∧
-        (∀ (A B : QComodule.{u, v} S)
-          (u1 : {t : A.obj ⟶ B.obj // ComoduleHomPred S A B t}), FzMap A B u1 = u1.1) ∧
-        (∀ (A : QComodule.{u, v} S)
-          (h : ComoduleHomPred S A A (𝟙 A.obj)),
-          FzMap A A ⟨𝟙 A.obj, h⟩ = 𝟙 A.obj) ∧
-        (∀ (A B D : QComodule.{u, v} S) (t : A.obj ⟶ B.obj) (uu : B.obj ⟶ D.obj)
-          (ht : ComoduleHomPred S A B t) (hu : ComoduleHomPred S B D uu)
-          (htu : ComoduleHomPred S A D (t ≫ uu)),
-          FzMap A D ⟨t ≫ uu, htu⟩ = FzMap A B ⟨t, ht⟩ ≫ FzMap B D ⟨uu, hu⟩)) ∧
-    (∃ FqObj : TModule.{u, v} S → BareEObj.{u, v} S,
-      (∀ A : TModule.{u, v} S, FqObj A = ⟨A.obj, lamOfModule S A⟩) ∧
-      ∃ FqMap : ∀ (A B : TModule.{u, v} S),
-          {t : A.obj ⟶ B.obj // ModuleHomPred S A B t} → (A.obj ⟶ B.obj),
-        (∀ (A B : TModule.{u, v} S)
-          (u1 u2 : {t : A.obj ⟶ B.obj // ModuleHomPred S A B t}),
-          FqMap A B u1 = FqMap A B u2 → u1 = u2) ∧
-        (∀ (A B : TModule.{u, v} S)
-          (u1 : {t : A.obj ⟶ B.obj // ModuleHomPred S A B t}), FqMap A B u1 = u1.1) ∧
-        (∀ (A : TModule.{u, v} S)
-          (h : ModuleHomPred S A A (𝟙 A.obj)),
-          FqMap A A ⟨𝟙 A.obj, h⟩ = 𝟙 A.obj) ∧
-        (∀ (A B D : TModule.{u, v} S) (t : A.obj ⟶ B.obj) (uu : B.obj ⟶ D.obj)
-          (ht : ModuleHomPred S A B t) (hu : ModuleHomPred S B D uu)
-          (htu : ModuleHomPred S A D (t ≫ uu)),
-          FqMap A D ⟨t ≫ uu, htu⟩ = FqMap A B ⟨t, ht⟩ ≫ FqMap B D ⟨uu, hu⟩))
+  ∀ (C : RMC) (L : QComod C) (N : TMod C),
+    (lamComod C L (C.idd C.unit) = C.idd L.obj ∧ ∀ r s : C.Hom C.unit C.unit, lamComod C L (C.comp r s) = C.comp (lamComod C L r) (lamComod C L s)) ∧
+    (lamMod C N (C.idd C.unit) = C.idd N.obj ∧ ∀ r s : C.Hom C.unit C.unit, lamMod C N (C.comp r s) = C.comp (lamMod C N r) (lamMod C N s)) ∧
+    (∀ {L' N' : QComod C} (t : HomQ C L' N') (r : C.Hom C.unit C.unit), C.comp t.val (lamComod C L' r) = C.comp (lamComod C N' r) t.val) ∧
+    (∀ {M' N' : TMod C} (t : HomT C M' N') (r : C.Hom C.unit C.unit), C.comp t.val (lamMod C M' r) = C.comp (lamMod C N' r) t.val) ∧
+    ((FzObj C L).obj = L.obj ∧ (FzObj C L).lam = lamComod C L ∧ (FqObj C N).obj = N.obj ∧ (FqObj C N).lam = lamMod C N) ∧
+    (∀ {L' N' : QComod C} (t : HomQ C L' N'), FzHom C t = t.val) ∧
+    (∀ {M' N' : TMod C} (t : HomT C M' N'), FqHom C t = t.val) ∧
+    (∀ {L' N' : QComod C} (a b : HomQ C L' N'), FzHom C a = FzHom C b → a = b) ∧
+    (∀ {M' N' : TMod C} (a b : HomT C M' N'), FqHom C a = FqHom C b → a = b)
 
 end Audit.A3451s8

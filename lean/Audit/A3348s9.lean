@@ -1,35 +1,29 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s9
 
-def fallingQ (x : ℚ) (k : ℕ) : ℚ :=
+def countN2 {F : Type*} [DecidableEq F] [AddCommMonoid F]
+    (D : Finset F) (k : ℕ) (b : F) : ℕ :=
+  ((D.powersetCard k).filter (fun s => (∑ x ∈ s, x) = b)).card
+
+def fallingRat (x : ℚ) (k : ℕ) : ℚ :=
   ∏ i ∈ Finset.range k, (x - (i : ℚ))
 
-def gchooseQ (x : ℚ) (k : ℕ) : ℚ :=
-  fallingQ x k / (Nat.factorial k : ℚ)
+def binomRat (x : ℚ) (k : ℕ) : ℚ :=
+  fallingRat x k / (k.factorial : ℚ)
 
-def vfun {F : Type} [Zero F] [DecidableEq F] (q : ℕ) (b : F) : ℚ :=
+def vRat {F : Type*} [Zero F] [DecidableEq F] (q : ℕ) (b : F) : ℚ :=
   if b = 0 then (q : ℚ) - 1 else -1
 
-def dfun (p q k : ℕ) : ℚ :=
-  - ((-1 : ℚ) ^ (k + k / p)) * (Nat.factorial k : ℚ) *
-    gchooseQ ((q : ℚ) / (p : ℚ) - 1) (k / p)
-
-def Mfun {F : Type} [DecidableEq F] [Fintype F] [AddCommMonoid F]
-    (D : Finset F) (k : ℕ) (b : F) : ℕ :=
-  (Finset.univ.filter (fun x : Fin k → F =>
-    Function.Injective x ∧ (∀ i, x i ∈ D) ∧ ∑ i, x i = b)).card
-
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (p q : ℕ),
-    p.Prime → CharP F p → q = Fintype.card F →
-    ∀ (k : ℕ) (b : F), 1 ≤ k → k ≤ q - 1 →
-      (Mfun (Finset.univ.filter (fun x : F => x ≠ 0)) k b : ℚ) =
-        (fallingQ ((q : ℚ) - 1) k - vfun q b * dfun p q k) / (q : ℚ) ∧
-      (Mfun Finset.univ k b : ℚ) =
-        (fallingQ (q : ℚ) k -
-          vfun q b * (dfun p q k + (k : ℚ) * dfun p q (k - 1))) / (q : ℚ)
+  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (p : ℕ),
+    Nat.Prime p → CharP F p →
+    ∀ (k : ℕ) (b : F), 1 ≤ k → k ≤ Fintype.card F - 1 →
+      (countN2 (Finset.univ.erase (0 : F)) k b : ℚ) =
+        (1 / (Fintype.card F : ℚ)) * binomRat ((Fintype.card F : ℚ) - 1) k +
+        (-1 : ℚ) ^ (k + k / p) * (vRat (Fintype.card F) b / (Fintype.card F : ℚ)) *
+          binomRat ((Fintype.card F : ℚ) / (p : ℚ) - 1) (k / p)
 
 end Audit.A3348s9

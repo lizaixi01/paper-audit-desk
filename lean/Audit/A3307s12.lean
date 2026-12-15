@@ -1,23 +1,22 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3307s12
 
-noncomputable def IsFolner2 (Φ : ℕ → Finset ℕ) : Prop :=
-  (∀ N, (Φ N).Nonempty) ∧ ∀ m : ℕ, Filter.Tendsto (fun N => (((Φ N).image (fun x => x + m) \ Φ N ∪ (Φ N \ (Φ N).image (fun x => x + m))).card : ℝ) / ((Φ N).card : ℝ)) Filter.atTop (nhds 0)
-noncomputable def AvgSq2 (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
-  (∑ n ∈ Φ N, ‖f n‖ ^ 2) / ((Φ N).card : ℝ)
-noncomputable def BesNorm2 (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
-  Real.sqrt (Filter.limsup (AvgSq2 Φ f) Filter.atTop)
-noncomputable def InL2_2 (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
-  ∃ B : ℝ, ∀ N, AvgSq2 Φ f N ≤ B
-noncomputable def Cauchy2 (Φ : ℕ → Finset ℕ) (f : ℕ → ℕ → ℂ) : Prop :=
-  ∀ ε : ℝ, ε > 0 → ∃ N₀ : ℕ, ∀ j k : ℕ, j ≥ N₀ → k ≥ N₀ → BesNorm2 Φ (fun n => f k n - f j n) ≤ ε
-noncomputable def claim_1 : Prop :=
-  ∀ (Φ : ℕ → Finset ℕ), IsFolner2 Φ → (∀ N, Φ N ⊆ Φ (N + 1)) →
-    ∀ (f : ℕ → ℕ → ℂ), (∀ j, InL2_2 Φ (f j)) → Cauchy2 Φ f →
-    ∃ g : ℕ → ℂ, InL2_2 Φ g ∧
-      Filter.Tendsto (fun j => BesNorm2 Φ (fun n => g n - f j n)) Filter.atTop (nhds 0)
+noncomputable def avgSq1 (Phi : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
+  ((Phi N).card : ℝ)⁻¹ * ∑ n ∈ Phi N, ‖f n‖ ^ 2
+noncomputable def besNormSq1 (Phi : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
+  Filter.limsup (fun N => avgSq1 Phi f N) Filter.atTop
+noncomputable def besNorm1 (Phi : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
+  Real.sqrt (besNormSq1 Phi f)
+def IsFolner1 (Phi : ℕ → Finset ℕ) : Prop :=
+  (∀ N : ℕ, (Phi N).Nonempty) ∧ ∀ m : ℕ, Filter.Tendsto (fun N => ((((Phi N).image (fun x => x + m) \ Phi N) ∪ (Phi N \ (Phi N).image (fun x => x + m))).card : ℝ) / ((Phi N).card : ℝ)) Filter.atTop (nhds 0)
+def InL21 (Phi : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
+  ∃ C : ℝ, ∀ N : ℕ, avgSq1 Phi f N ≤ C
+def Cauchy1 (Phi : ℕ → Finset ℕ) (seq : ℕ → ℕ → ℂ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ j : ℕ, ∀ k : ℕ, N0 ≤ j → N0 ≤ k → besNorm1 Phi (fun n => seq k n - seq j n) ≤ ε
+def claim_1 : Prop :=
+  ∀ Phi : ℕ → Finset ℕ, IsFolner1 Phi → (∀ N : ℕ, Phi N ⊆ Phi (N + 1)) → ∀ seq : ℕ → ℕ → ℂ, (∀ j : ℕ, InL21 Phi (seq j)) → Cauchy1 Phi seq → ∃ f : ℕ → ℂ, InL21 Phi f ∧ Filter.Tendsto (fun j => besNorm1 Phi (fun n => f n - seq j n)) Filter.atTop (nhds 0)
 
 end Audit.A3307s12

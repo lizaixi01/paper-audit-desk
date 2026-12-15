@@ -4,28 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3543s2
 
-def IsTTFTripleMod (A : Type) [Ring A]
-    (X Y Z : Set (ModuleCat.{0} A)) : Prop :=
-  (∀ x ∈ X, ∀ y ∈ Y, ∀ f : x ⟶ y, f = 0) ∧
-  (∀ y ∈ Y, ∀ z ∈ Z, ∀ f : y ⟶ z, f = 0) ∧
-  (∀ M : ModuleCat.{0} A,
-    ∃ x ∈ X, ∃ y ∈ Y, ∃ s : CategoryTheory.ShortComplex (ModuleCat.{0} A),
-      s.X₁ = x ∧ s.X₂ = M ∧ s.X₃ = y ∧ s.Exact ∧
-      CategoryTheory.Mono s.f ∧ CategoryTheory.Epi s.g) ∧
-  (∀ N : ModuleCat.{0} A,
-    ∃ y ∈ Y, ∃ z ∈ Z, ∃ s : CategoryTheory.ShortComplex (ModuleCat.{0} A),
-      s.X₁ = y ∧ s.X₂ = N ∧ s.X₃ = z ∧ s.Exact ∧
-      CategoryTheory.Mono s.f ∧ CategoryTheory.Epi s.g)
+open CategoryTheory
 
-def TTFTriplesMod (A : Type) [Ring A] : Type 1 :=
-  { t : Set (ModuleCat.{0} A) × Set (ModuleCat.{0} A) × Set (ModuleCat.{0} A) //
-    IsTTFTripleMod A t.1 t.2.1 t.2.2 }
+def IsTorsionPair21 {C : Type 1} [CategoryTheory.Category.{0, 1} C] [Abelian.{0, 1} C]
+    (X Y : C → Prop) : Prop :=
+  (∀ (X0 Y0 : C) (hX : X X0) (hY : Y Y0) (f : X0 ⟶ Y0), f = 0) ∧
+  ∀ A : C, ∃ (X0 Y0 : C) (hX : X X0) (hY : Y Y0) (i : X0 ⟶ A) (p : A ⟶ Y0) (h : i ≫ p = 0),
+    ShortComplex.ShortExact (ShortComplex.mk i p h)
 
-def IdempotentIdeals (A : Type) [Ring A] : Type :=
-  { I : Ideal A // I * I = I }
+def IsTTFTriple21 (A : Type) [Ring A]
+    (t : (ModuleCat.{0} A → Prop) × (ModuleCat.{0} A → Prop) × (ModuleCat.{0} A → Prop)) : Prop :=
+  IsTorsionPair21 t.1 t.2.1 ∧ IsTorsionPair21 t.2.1 t.2.2
 
 def claim_1 : Prop :=
   ∀ (A : Type) [Ring A],
-    Nonempty (TTFTriplesMod A ≃ IdempotentIdeals A)
+    Nonempty ({ t : (ModuleCat.{0} A → Prop) × (ModuleCat.{0} A → Prop) ×
+        (ModuleCat.{0} A → Prop) // IsTTFTriple21 A t } ≃
+      { I : Ideal A // I * I = I })
 
 end Audit.A3543s2
