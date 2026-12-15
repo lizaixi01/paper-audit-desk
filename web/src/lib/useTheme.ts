@@ -1,10 +1,10 @@
 import { useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-// 品牌色只用 logo 的朱砂红和米白：默认浅色米白，深色是朱砂调深的底；首屏由 index.html 在加载样式之前选好主题。
+// 品牌色只用 logo 的朱砂红和米白：默认浅色（米白底、原印），深色是暖墨黑底、反转印；首屏由 index.html 在加载样式之前选好主题。
 export const themes = [
   ['light', '浅色 · 印泥米白', 'Seal Paper'],
-  ['dark', '深色 · 朱砂深底', 'Cinnabar Night'],
+  ['dark', '深色 · 暖墨黑', 'Warm Ink'],
 ] as const
 
 export type Theme = typeof themes[number][0]
