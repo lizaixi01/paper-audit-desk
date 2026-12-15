@@ -14,7 +14,7 @@
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
 // 环境变量：CHROME_PATH 指定浏览器可执行文件（Windows 默认找 Chrome/Edge，Ubuntu 默认找 google-chrome）。
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -2794,6 +2794,82 @@ async function suiteRevisit() {
   }
 }
 
+// 回访秒开（网页本身）：service worker（web/scripts/sw-template.js）装好后，整个浏览器断网，
+// 页面 HTML 和 JS/CSS 从它的缓存出来，数据从 IndexedDB 出来，页面照常显示并提示是本机的旧数据。
+async function suiteServiceWorker() {
+  const READY_RANK = at('community') + " && document.querySelectorAll('#rank a[href^=\"" + BASE + "user?u=\"]').length > 0";
+  // 前一个套件把本机数据快照的格式号改掉了：先联网各开一次，重新存好。
+  await goUrl('about:blank');
+  await goPath('community', READY_RANK, 'SW：联网打开贡献榜');
+  await goUrl('about:blank');
+  await goPath('results', READY_LEAN_PAGE, 'SW：联网打开论文页');
+  const sw = await waitFor('service worker 装好并接管页面', async () => evaluate(`(async () => {
+    const r = await navigator.serviceWorker.getRegistration();
+    const keys = await caches.keys();
+    const ours = keys.filter(k => k.startsWith('pad-app-'));
+    if (!r || !r.active || !navigator.serviceWorker.controller || !ours.length) return null;
+    const cache = await caches.open(ours[ours.length - 1]);
+    const pages = (await cache.keys()).map(q => new URL(q.url).pathname).filter(p => p.endsWith('.html'));
+    return { scope: r.scope, state: r.active.state, caches: keys, pages };
+  })()`), NAV_TIMEOUT);
+  check('service worker 已注册、接管页面，只有本站这一版的缓存，打开过的页面已存下',
+    sw.state === 'activated' && sw.scope.endsWith(BASE) && sw.caches.every(k => k.startsWith('pad-app-'))
+      && ['results.html', 'community.html'].every(f => sw.pages.some(p => p.endsWith('/' + f))), sw);
+
+  await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  try {
+    for (const [path, ready, name] of [
+      ['results', READY_LEAN_PAGE, '论文页'],
+      ['community', READY_RANK, '贡献榜'],
+    ]) {
+      await goUrl('about:blank');
+      await goPath(path, ready, '整个断网打开 ' + name);
+      const note = await waitFor('整个断网 ' + name + ' 出提示', async () => evaluate(
+        "(() => { const a = document.querySelector('main [role=alert]'); return a && /存在本机的数据/.test(a.textContent) ? a.textContent.trim() : null })()"), NAV_TIMEOUT);
+      check('整个断网（页面和数据都不联网）：' + name + ' 由 service worker 和本机数据打开，并提示是本机的数据', !!note, note);
+    }
+  } finally {
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  }
+}
+
+// 首屏内嵌数据（tools/inline_data.py）：把数据写进 web/dist 的页面 HTML（套件结束还原），
+// 清掉 service worker 和本机数据、屏蔽所有 /data/ 请求后逐页打开：每页只靠内嵌数据就要完整显示、不报错，
+// 也就是 web/route-data.json 覆盖了各页首屏要的数据。
+async function suiteInline() {
+  const pages = readdirSync(DIST_DIR).filter(f => f.endsWith('.html'));
+  const backup = Object.fromEntries(pages.map(f => [f, readFileSync(join(DIST_DIR, f), 'utf8')]));
+  try {
+    const run = spawnSync('python3', [join(ROOT, 'tools', 'inline_data.py'), DIST_DIR, '--data', join(ROOT, 'data')], { encoding: 'utf8' });
+    check('tools/inline_data.py 把首屏数据写进页面', run.status === 0 && /内嵌/.test(run.stdout), { status: run.status, out: (run.stdout + run.stderr).slice(-400) });
+    await goUrl(appUrl + 'results');
+    await evaluate(`(async () => {
+      for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      for (const k of await caches.keys()) await caches.delete(k);
+      await new Promise(resolve => { const q = indexedDB.deleteDatabase('paper-audit-desk-data'); q.onsuccess = q.onerror = q.onblocked = () => resolve(true); });
+      return true;
+    })()`);
+    await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/*'] });
+    for (const [path, ready, name] of [
+      ['', READY_HOME, '首页'],
+      ['dashboard', READY_DASHBOARD, '看板'],
+      ['results', READY_LEAN_PAGE, '论文页'],
+      ['community', READY_COMMUNITY, '贡献榜'],
+      ['user', READY_USER, '用户页'],
+      ['findings', READY_FINDINGS, '问题页'],
+      ['join', READY_JOIN, '加入页'],
+    ]) {
+      await goUrl('about:blank');
+      await goPath(path, ready, '只靠内嵌数据打开' + name);
+      const bar = await evaluate("(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : '' })()");
+      check('只靠页面内嵌的数据（/data/ 全部屏蔽）：' + name + ' 完整显示、不报加载失败', !/加载失败|网络没连上/.test(bar), bar);
+    }
+  } finally {
+    await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
+    for (const [f, html] of Object.entries(backup)) writeFileSync(join(DIST_DIR, f), html);
+  }
+}
+
 async function suiteHeader() {
   await goPath('', READY_HOME, '页头测试进入首页');
   const d = await evaluate(HEADER_STATE);
@@ -3587,12 +3663,14 @@ async function main() {
     await runSuite('community', suiteCommunity);
     await runSuite('用户页', suiteUser);
     await runSuite('断网回访', suiteRevisit);
+    await runSuite('service worker', suiteServiceWorker);
     await runSuite('主题', suiteTheme);
     await runSuite('页头', suiteHeader);
     await runSuite('动效降级', suiteReducedMotion);
     await runSuite('旧地址', suiteLegacy);
     await runSuite('静态产物', suiteStatic);
     await runSuite('390px', suiteMobile);
+    await runSuite('首屏内嵌数据', suiteInline);
   } catch (e) {
     setupOk = false;
     console.error('\n测试初始化失败：' + (e && e.message ? e.message : String(e)));

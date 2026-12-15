@@ -44,9 +44,10 @@ jobs:
       - name: publish to gh-pages
         run: |
           set -euo pipefail
-          # 旧访客的旧 service worker 会拉这个文件，靠它清缓存并注销旧壳；它由 web/public/sw.js 提供。
+          # sw.js 由 web/scripts/sw.mjs 在构建时生成：平时是本站的 service worker（回访秒开），
+          # web/sw.json 急刹车时是自毁版。旧站访客的旧 service worker 也会拉这个文件。
           test -f web/dist/sw.js || {
-            echo "web/dist/sw.js 不存在：web/public/sw.js 应被 Vite 复制到 dist 根（旧访客靠它退出旧壳）" >&2
+            echo "web/dist/sw.js 不存在：pnpm build 最后一步 scripts/sw.mjs 应生成它" >&2
             exit 1
           }
           git config user.name desk-bot
@@ -88,6 +89,8 @@ jobs:
             rm -rf "$pages/assets"
             find "$pages" -maxdepth 1 -name '*.html' -delete
             cp -a web/dist/. "$pages"/
+            # 首屏数据写进各页面 HTML（tools/inline_data.py，数据取 gh-pages 上现有的 data/）。
+            python3 tools/inline_data.py "$pages" || echo "::warning::inline_data 失败，页面不带内嵌数据"
 
             git -C "$pages" add -A
             if git -C "$pages" diff --cached --quiet; then

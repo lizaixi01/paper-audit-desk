@@ -97,6 +97,7 @@ async function readData<K extends DataName>(name: K, signal: AbortSignal, source
     } else {
       memo.set(name, parsed)
       fetched.set(name, { blob, tag })
+      inline.delete(name)
     }
     return parsed as DataMap[K]
   } catch {
@@ -154,6 +155,46 @@ export function loadData<K extends DataName>(name: K, signal: AbortSignal): Prom
 // 回访秒开（见 store.ts）：本次会话从网上取到的每份原始文件，整组取齐后由 useData 存进本机。
 const fetched = new Map<DataName, SavedFile>()
 
+// 首屏内嵌数据（tools/inline_data.py 发布时写进页面 HTML 的 <script id="desk-data">）：
+// 第一次打开不用等 JS 再发一轮请求。data-at 是发布时间（数据没变也至少每 30 分钟更新一次），
+// 在 INLINE_USE 内才用（Service Worker 缓存的旧页面里的旧数据不用，交给本机 IndexedDB 和联网）；
+// 在 INLINE_FRESH 内、且一组非 late 的都有时，这一组不再重复下载（useData.ts）。
+const INLINE_USE = 60 * 60_000
+const INLINE_FRESH = 10 * 60_000
+const inline = new Map<DataName, { at: string; raw: unknown }>()
+
+export function readInline(el: { textContent: string | null; dataset: { at?: string } } | null, now = Date.now()): void {
+  if (snapshot || !el) return
+  const at = el.dataset.at || ''
+  const age = now - Date.parse(at)
+  if (!(age >= -INLINE_FRESH && age < INLINE_USE)) return
+  try {
+    const all = JSON.parse(el.textContent || '{}') as Record<string, unknown>
+    for (const [name, raw] of Object.entries(all) as [DataName, unknown][]) {
+      const value = name === 'lean_index' ? leanFromIndex(raw) : raw
+      if (value == null || memo.has(name)) continue
+      memo.set(name, value)
+      inline.set(name, { at, raw })
+    }
+  } catch {
+    // 内嵌数据坏了：当作没有，照常联网
+  }
+}
+if (typeof document !== 'undefined') {
+  const el = document.getElementById('desk-data')
+  readInline(el)
+  if (typeof el?.remove === 'function') el.remove()   // 几 MB 的字符串，读完就放掉
+}
+
+/** 这份数据还是刚发布的内嵌数据（不到 INLINE_FRESH）。代价：这段时间里重进页面、点重试都不再向服务器核对，
+ *  数据最多旧 10 分钟加 GitHub Pages 的发布延迟。 */
+export function takeFreshInline(name: DataName, now = Date.now()): boolean {
+  const hit = inline.get(name)
+  return !!hit && now - Date.parse(hit.at) < INLINE_FRESH
+}
+
+export const inlineAt = (name: DataName): string => inline.get(name)?.at || ''
+
 async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promise<unknown> {
   // 几 MB 的（lean、lean_detail，退回 lean_list 时的 lean_index）交给 worker 解析，不卡主线程。
   const big = name === 'lean' || name === 'lean_detail' || blob.size > 1 << 20
@@ -164,11 +205,19 @@ async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promi
 /** 存下这一组：got 是这次从网上取到的那几份，其余沿用本机上次存的（见 store.ts writeGroup）。 */
 export function saveGroup(key: string, names: readonly DataName[], got: readonly DataName[]): void {
   const files: Record<string, SavedFile> = {}
+  let dataAt: string | undefined
   for (const n of got) {
     const f = fetched.get(n)
+    const hit = inline.get(n)
     if (f) files[n] = f
+    // 用的是内嵌数据：把它原样存进本机，下次（Service Worker 缓存的页面里数据已旧）也能秒开。
+    else if (hit) {
+      files[n] = { blob: new Blob([JSON.stringify(hit.raw)], { type: 'application/json' }), tag: 'inline-' + hit.at }
+      const at = new Date(hit.at).toISOString()
+      if (!dataAt || at < dataAt) dataAt = at
+    }
   }
-  if (Object.keys(files).length) void writeGroup(key, names, files)
+  if (Object.keys(files).length) void writeGroup(key, names, files, dataAt)
 }
 
 // 同一组被几个组件同时要（如看板上两个面板都要 lean）时，只读、只解析一次。

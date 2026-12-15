@@ -6,9 +6,12 @@ self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     try {
-      const keys = await caches.keys()
-      await Promise.all(keys.filter((k) => k.startsWith('desk-')).map((k) => caches.delete(k)))
+      const keys = (await caches.keys()).filter((k) => k.startsWith('desk-') || k.startsWith('pad-app-'))
+      await Promise.all(keys.map((k) => caches.delete(k)))
       await self.registration.unregister()
+      // 只在真清掉了缓存时刷新页面：刷新后拿到的若仍是（HTTP/CDN 缓存里）会再注册的旧页面，
+      // 第二轮已经没有缓存可删，就不再刷新，不会来回刷。
+      if (!keys.length) return
       const clients = await self.clients.matchAll({ type: 'window' })
       for (const client of clients) client.navigate(client.url)
     } catch {

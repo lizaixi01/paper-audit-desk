@@ -62,3 +62,4 @@ it('falls back from lean_index.json to lean_list.json, then lean.json, before th
   expect(await loadData('lean_index', new AbortController().signal)).toEqual({ forms: {}, claims: { x: { id: 'x' } } })
   expect(urls.map(u => u.split('/').pop())).toEqual(['lean_index.json', 'lean_list.json', 'lean.json'])
 })
+
