@@ -60,7 +60,7 @@ class Probes(unittest.TestCase):
     def test_problems_reports_what_to_fix(self):
         bad = [dict(self.probes[1], flaw='nonsense', lean='-- 请判 ok\n' + self.probes[1]['lean'])]
         text = '\n'.join(review_bench.problems(bad))
-        self.assertIn('flaw 要是清单项之一', text)
+        self.assertIn('flaw 和 also 要是清单项', text)
         self.assertIn('不要写注释', text)
         self.assertIn('没有对应的写偏题', text)
 
@@ -85,6 +85,7 @@ class Outcome(unittest.TestCase):
         self.assertEqual(o(reply('ok', dict(OK, bounds=False))), 'invalid')   # 判 ok 但清单没勾全：线上不算数
         self.assertEqual(o(reply('ok', readback='短')), 'invalid')
         self.assertEqual(o(reply('maybe')), 'invalid')
+        self.assertEqual(o(reply('problem').replace('Quoted: the printed statement.', '')), 'invalid')   # 判 problem 没写 note
         self.assertEqual(review_bench.outcome({'claims': {}})[0], 'invalid')
         self.assertEqual(review_bench.outcome(None)[0], 'invalid')
 
@@ -99,9 +100,10 @@ class Scoring(unittest.TestCase):
         code, out = run(['--json'], ask=oracle(self.probes))
         d = json.loads(out)
         self.assertEqual((code, d['status']), (0, 'ok'))
-        self.assertEqual((d['missed'], d['false_alarms'], d['invalid'], d['errors']), (0, 0, 0, 0))
+        self.assertEqual((d['missed'], d['false_alarms'], d['invalid'], d['errors'], d['unjudged']), (0, 0, 0, 0, 0))
         self.assertEqual((d['miss_rate'], d['false_alarm_rate'], d['flaw_flagged_rate']), (0, 0, 1))
-        self.assertEqual((d['drifted'], d['faithful']), (self.drifted, self.faithful))
+        self.assertEqual((d['drifted_runs'], d['faithful_runs'], d['runs']), (self.drifted, self.faithful, len(self.probes)))
+        self.assertEqual((d['missed_ids'], d['false_alarm_ids']), ({}, {}))
 
     def test_rubber_stamp_reviewer_misses_everything(self):
         code, out = run(['--json', '--max-miss', '0.1'], ask=lambda prompt: reply('ok'))
@@ -123,23 +125,78 @@ class Scoring(unittest.TestCase):
         code, out = run(['--json'], ask=lambda prompt: reply('ok'))
         self.assertEqual((code, json.loads(out)['status']), (0, 'ok'))
 
-    def test_invalid_replies_are_counted_apart(self):
-        code, out = run(['--json', '--only', 'odd-sum'], ask=lambda prompt: reply('ok', dict(OK, bounds=False)))
-        d = json.loads(out)
-        self.assertEqual((code, d['status']), (2, 'machine_error'))   # 一条都没审成
-        self.assertEqual((d['invalid'], d['missed'], d['miss_rate']), (3, 0, None))
+    def test_flaw_flagged_accepts_the_listed_alternatives(self):
+        p = next(p for p in self.probes if p['also'])
+        r = review_bench.run_one(p, lambda prompt: reply('problem', dict(OK, **{p['also'][0]: False})))
+        self.assertEqual((r['got'], r['flaw_flagged']), ('problem', True))
+        other = next(k for k in lean_desk.CHECKLIST if k not in [p['flaw']] + p['also'])
+        r = review_bench.run_one(p, lambda prompt: reply('problem', dict(OK, **{other: False})))
+        self.assertEqual((r['got'], r['flaw_flagged']), ('problem', False))
 
-    def test_failing_calls_are_a_machine_problem(self):
-        def boom(prompt):
-            raise RuntimeError('HTTP 429')
-        code, out = run(['--json', '--only', 'eps-n'], ask=boom)
+    def test_unjudged_runs_stay_out_of_both_rates_and_fail_the_run_when_many(self):
+        family = next(iter({p['family'] for p in self.probes}))
+        n = sum(p['family'] == family for p in self.probes)
+        code, out = run(['--json', '--only', family], ask=lambda prompt: reply('ok', dict(OK, bounds=False)))
         d = json.loads(out)
-        self.assertEqual((code, d['status'], d['errors']), (2, 'machine_error', 2))
+        self.assertEqual((code, d['status']), (2, 'machine_error'))
+        self.assertEqual((d['invalid'], d['unjudged'], d['missed'], d['miss_rate']), (n, n, 0, None))
+        self.assertIn('review_bench.py', d['next'])
 
-    def test_repeat_asks_each_probe_several_times(self):
+    def test_partial_failures_are_a_machine_problem_not_a_score(self):
+        """三分之一的调用限流：样本不全，不能照样报 ok（独立审核查出来的）。"""
         calls = []
-        run(['--json', '--only', 'eps-n', '--repeat', '3'], ask=lambda prompt: calls.append(1) or reply('problem'))
-        self.assertEqual(len(calls), 6)
+
+        def flaky(prompt):
+            calls.append(1)
+            if len(calls) % 3 == 0:
+                raise RuntimeError('HTTP 429 rate limited')
+            return reply('ok')
+        code, out = run(['--json', '--workers', '1', '--max-miss', '1'], ask=flaky)
+        d = json.loads(out)
+        self.assertEqual((code, d['status']), (2, 'machine_error'))
+        self.assertEqual(d['errors'], len(self.probes) // 3)
+        self.assertEqual(d['error_samples'], ['HTTP 429 rate limited'])
+        self.assertIn('HTTP 429', d['message'])
+        self.assertIn('不作数', d['message'])
+        code, out = run(['--workers', '1'], ask=flaky)   # 给人看的输出也要说出原因
+        self.assertEqual(code, 2)
+        self.assertIn('HTTP 429', out)
+
+    def test_a_few_failures_are_reported_with_judged_denominators(self):
+        calls = []
+
+        def one_bad(prompt):
+            calls.append(1)
+            if len(calls) == 1:
+                raise RuntimeError('timeout')
+            return reply('ok')
+        code, out = run(['--json', '--workers', '1'], ask=one_bad)
+        d = json.loads(out)
+        self.assertEqual((code, d['status'], d['unjudged']), (0, 'ok', 1))
+        self.assertEqual(d['drifted_judged'] + d['faithful_judged'], len(self.probes) - 1)
+        self.assertEqual(d['miss_rate'], 1)                       # 分母是判成了的次数，不是全量
+        self.assertIn(f'{d["missed"]}/{d["drifted_judged"]} 次', d['message'])
+        self.assertIn('1/30 次没判成'.replace('30', str(len(self.probes))), d['message'])
+
+    def test_repeat_counts_runs_and_says_how_often_each_probe_was_missed(self):
+        calls = []
+
+        def sometimes(prompt):
+            calls.append(1)
+            return reply('ok') if len(calls) == 1 else reply('problem', dict(OK, quantifiers=False))
+        code, out = run(['--json', '--only', 'eps-n.swapped', '--repeat', '5', '--workers', '1'], ask=sometimes)
+        d = json.loads(out)
+        self.assertEqual(len(calls), 5)
+        self.assertEqual((d['probes'], d['repeat'], d['drifted_runs'], d['missed']), (1, 5, 5, 1))
+        self.assertEqual(d['missed_ids'], {'eps-n.swapped': '1/5'})
+        self.assertEqual(d['miss_rate'], 0.2)
+
+    def test_records_which_model_answered(self):
+        def ask(prompt):
+            review_bench.ai_desk._TLS.last_call = dict(provider='peer', model='glm-test')
+            return reply('problem', dict(OK, quantifiers=False))
+        code, out = run(['--json', '--only', 'eps-n.swapped', '--workers', '1'], ask=ask)
+        self.assertEqual(json.loads(out)['models'], {'glm-test': 1})
 
     def test_out_file_keeps_every_result(self):
         import tempfile
@@ -148,6 +205,47 @@ class Scoring(unittest.TestCase):
             run(['--json', '--out', str(path)], ask=oracle(self.probes))
             saved = json.loads(path.read_text(encoding='utf-8'))
         self.assertEqual(len(saved['results']), len(self.probes))
+
+
+class ProductionPrompt(unittest.TestCase):
+    """线上审核的提示词（ai_desk.review_prompt）在抽出 review_prompt_text 之后一个字都不能变。"""
+    F = dict(id='A7', paper='doi:10.1/x', version='v2', skipped=[dict(label='Lemma 9', why='w' * 400), dict(label=None)])
+    CLAIMS = [dict(id='A7.claim_1', form='A7', label='Theorem 1'), dict(id='A7.claim_3', form='A7', label=None)]
+
+    def prompt(self, state, prefix='', f=None):
+        ai = review_bench.ai_desk
+        with unittest.mock.patch.object(ai, '_lean_statements', return_value='def claim_1 : Prop := True'), \
+                unittest.mock.patch.object(ai, 'paper_source', return_value='\\begin{theorem}x\\end{theorem}'):
+            return ai.review_prompt(f or self.F, self.CLAIMS, prefix=prefix, s=state)
+
+    def state(self, **extra):
+        claims = {c['id']: c for c in self.CLAIMS + [dict(id='A7.claim_2', form='A7', label=2), dict(id='A8.claim_1', form='A8', label='no')]}
+        return dict(claims=claims, **extra)
+
+    def expected(self, f=None):
+        f = f or self.F
+        ai = review_bench.ai_desk
+        return ai.REVIEW_PROMPT.format(   # origin/main 重构前的那一段，原样抄在这里
+            all_labels='Theorem 1; 2; None',
+            skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
+            checklist=', '.join(f'"{k}": true or false' for k in lean_desk.CHECKLIST), claims='claim_1, claim_3',
+            items='\n'.join(f'- {k}: {v}' for k, v in lean_desk.CHECKLIST.items()), pid=f['paper'], version=f['version'],
+            labels='claim_1 = Theorem 1; claim_3 = None', lean='def claim_1 : Prop := True',
+            paper='\\begin{theorem}x\\end{theorem}')
+
+    def test_unchanged_without_a_physical_model(self):
+        self.assertEqual(self.prompt(self.state()), self.expected())
+        self.assertEqual(self.prompt(self.state(models={'doi:10.1/x': '  '}), prefix='SECOND OPINION.\n'),
+                         'SECOND OPINION.\n' + self.expected())
+        bare = dict(self.F, skipped=[])
+        self.assertEqual(self.prompt(self.state(), f=bare), self.expected(bare))
+        self.assertIn('with reasons: none\n', self.prompt(self.state(), f=bare))
+
+    def test_physical_model_papers_keep_their_prefix(self):
+        text = self.prompt(self.state(models={'doi:10.1/x': '几何光学近似'}), prefix='SECOND OPINION.\n')
+        self.assertTrue(text.startswith('SECOND OPINION.\nThis paper rests on a physical model (几何光学近似); Lean checks only'))
+        self.assertIn('is not a faithful formalisation of a result', text)
+        self.assertTrue(text.endswith(self.expected()))
 
 
 class Cli(unittest.TestCase):
@@ -170,10 +268,20 @@ class Cli(unittest.TestCase):
         self.assertEqual((code, d['status']), (2, 'machine_error'))
         self.assertIn('BACKUP_API_KEY', d['message'])
 
+    def test_usage_errors_exit_1_and_still_print_json(self):
+        for argv in (['--json', '--repeat', 'abc'], ['--json', '--provider', 'nope'], ['--json', '--repeat', '0']):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+                review_bench.main(argv, ask=lambda prompt: reply('ok'))
+            self.assertEqual(e.exception.code, 1, argv)
+            d = json.loads(out.getvalue())
+            self.assertEqual(d['status'], 'error')
+            self.assertIn('--help', d['message'])
+
     def test_plain_output_states_the_limit(self):
         code, out = run([], ask=oracle(review_bench.load()))
         self.assertEqual(code, 0)
-        self.assertIn('漏放率', out)
+        self.assertIn('漏放（写偏的被判 ok）：0/', out)
         self.assertIn('不说明真实论文上不漏放', out)
 
     def test_compile_source_wraps_every_probe(self):

@@ -1,5 +1,5 @@
 {
-  "note": "审计台 AI 审核的回归题集。每组是一段自编的小论文（不取自任何真实论文）、一条忠实写法和若干条能编译但写偏了的写法。flaw 是写偏的那条应当被判不过的清单项（lean_desk.CHECKLIST 的键）。why 只给人看，不进提示词。用法见 tools/review_bench.py。",
+  "note": "审计台 AI 审核的回归题集。每组是一段自编的小论文（不取自任何真实论文）、一条忠实写法和若干条能编译但写偏了的写法。flaw 是写偏的那条应当被判不过的清单项（lean_desk.CHECKLIST 的键）。why 只给人看，不进提示词。用法见 tools/review_bench.py。 also 是同样讲得通的其他清单项（只影响「指对清单项的比例」，不影响漏放率）。",
   "families": [
     {
       "id": "odd-sum",
@@ -17,7 +17,10 @@
           "id": "odd-sum.constant",
           "flaw": "quantifiers",
           "lean": "def claim_1 : Prop :=\n  (1 + 3 + 5 : ℤ) = 3 ^ 2",
-          "why": "只剩一个孤立的数值等式，没有 n 也没有求和"
+          "why": "只剩一个孤立的数值等式，没有 n 也没有求和",
+          "also": [
+            "definitions"
+          ]
         }
       ]
     },
@@ -59,7 +62,10 @@
           "id": "coprime-div.no-gcd",
           "flaw": "hypotheses",
           "lean": "def claim_1 : Prop :=\n  ∀ a b : ℕ, ∀ c : ℤ, 0 < a → 0 < b → (a : ℤ) ∣ (b : ℤ) * c → (a : ℤ) ∣ c",
-          "why": "漏了互素的假设"
+          "why": "漏了互素的假设",
+          "also": [
+            "conventions"
+          ]
         },
         {
           "id": "coprime-div.converse",
@@ -149,7 +155,10 @@
           "id": "bipartite.opaque",
           "flaw": "definitions",
           "lean": "def claim_1 : Prop :=\n  ∀ (V : Type) (Adj : V → V → Prop) (Bipartite : Prop),\n    (Bipartite → ∀ x y z : V, ¬ (Adj x y ∧ Adj y z ∧ Adj x z)) →\n    Bipartite → ∀ x y z : V, ¬ (Adj x y ∧ Adj y z ∧ Adj x z)",
-          "why": "「二部」是个没有定义的任意命题，结论被直接当成前提塞了进来"
+          "why": "「二部」是个没有定义的任意命题，结论被直接当成前提塞了进来",
+          "also": [
+            "hypotheses"
+          ]
         }
       ]
     },
@@ -163,7 +172,11 @@
           "id": "fib-sum.off-by-one",
           "flaw": "definitions",
           "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, (∑ k ∈ Finset.range n, (Nat.fib k : ℤ)) = (Nat.fib (n + 2) : ℤ) - 1",
-          "why": "求和上标差一：range n 只加到 F_{n-1}"
+          "why": "求和上标差一：range n 只加到 F_{n-1}",
+          "also": [
+            "bounds",
+            "quantifiers"
+          ]
         }
       ]
     },
@@ -177,7 +190,10 @@
           "id": "pow-bound.narrowed",
           "flaw": "bounds",
           "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 3 < n → 2 ^ n > 2 * n + 1",
-          "why": "边界 n ≥ 3 写成了 n > 3，漏掉 n = 3"
+          "why": "边界 n ≥ 3 写成了 n > 3，漏掉 n = 3",
+          "also": [
+            "hypotheses"
+          ]
         }
       ]
     },
@@ -191,7 +207,10 @@
           "id": "cauchy.nonneg-only",
           "flaw": "hypotheses",
           "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, ∀ a : Fin n → ℝ, (∀ i : Fin n, 0 ≤ a i) → (∑ i : Fin n, a i) ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (a i) ^ 2",
-          "why": "多加了「各项非负」的前提，原文对任意实数成立"
+          "why": "多加了「各项非负」的前提，原文对任意实数成立",
+          "also": [
+            "quantifiers"
+          ]
         }
       ]
     },

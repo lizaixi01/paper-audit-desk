@@ -729,7 +729,13 @@ def review_prompt_text(pid, version, paper, lean, names, labels, all_labels=(), 
 def review_prompt(f, claims, fetch=None, prefix='', s=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
-    everything = sorted((c for c in (s or lean_desk.state())['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
+    st = s or lean_desk.state()
+    everything = sorted((c for c in st['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
+    m = str((st.get('models') or {}).get(f['paper']) or '').strip()
+    if m:   # 物理/工程论文（docs/DOI_PAPERS.md）：仿真、实验、查表得到的数写成命题，一算就「成立」，其实什么都没审
+        prefix += (f'This paper rests on a physical model ({m}); Lean checks only the mathematics. A claim that merely restates a '
+                   'number the paper obtained from simulation, experiment or tables is not a faithful formalisation of a result: '
+                   'mark it unfaithful and say so in the note. Only derived formulas and relations count.\n\n')
     return review_prompt_text(
         f['paper'], f['version'],
         # 审写法要看陈述、定义和正文里的常设条件（「本节总假设 p 是奇素数」），不看证明：只折叠证明，正文叙述全留
