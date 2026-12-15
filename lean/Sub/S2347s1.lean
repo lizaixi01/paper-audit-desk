@@ -3,28 +3,27 @@ import Audit.A2347
 import Audit.A2347s1
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2347s1
 
 theorem solution : Audit.A2347.claim_1 ↔ Audit.A2347s1.claim_1 := by
   constructor
-  · intro h
-    exfalso
-    exact Audit.A2347.refute_claim_1 h
-  · intro h
-    exfalso
-    have v := (h 1 1 0).1
-    have he : Finset.Icc (1 : ℕ) 0 = ∅ := by
-      ext x
-      constructor
-      · intro hx
-        exfalso
-        simp only [Finset.mem_Icc] at hx
-        have hx1 := hx.1
-        have hx2 := hx.2
-        omega
-      · intro hx
-        simp at hx
-    simp [he] at v
+  · intro h lam k n
+    have h10 : (1 : ℝ) = 0 := by
+      have h01 := (h lam k 0).1
+      simpa only [Audit.A2347.printedFirst, Finset.range_zero, Finset.sum_empty, pow_zero, one_zpow, Nat.cast_zero, zero_add, div_one, mul_zero] using h01
+    have hall : ∀ x y : ℝ, x = y := by
+      intro x y
+      rw [← mul_one x, ← mul_one y, h10, mul_zero, mul_zero]
+    exact ⟨hall _ _, hall _ _⟩
+  · intro h lam k n
+    have hI : Finset.Icc (1 : ℕ) 0 = ∅ := by decide
+    have h10 : (1 : ℝ) = 0 := by
+      have h01 := (h lam k 0).1
+      simpa only [hI, Finset.sum_empty, pow_zero, one_zpow, Nat.cast_zero, zero_add, div_one, mul_zero] using h01
+    have hall : ∀ x y : ℝ, x = y := by
+      intro x y
+      rw [← mul_one x, ← mul_one y, h10, mul_zero, mul_zero]
+    exact ⟨hall _ _, hall _ _⟩
 
 end Sub.S2347s1

@@ -1,8 +1,8 @@
 import Mathlib
 
 set_option autoImplicit false
-
-namespace Audit.A2526s1
+set_option maxHeartbeats 1000000
+namespace Audit.A2517s1
 
 def stir2 : ℕ → ℕ → ℕ
   | 0, 0 => 1
@@ -26,4 +26,4 @@ def claim_1 : Prop :=
     lam ^ n / ((n : ℝ) + 1) ^ k =
       (1 / ((n : ℝ) + 1)) * ∑ m ∈ Finset.range n, ((m : ℝ) + 1) * daeheeHat lam k m * (stir2 (n + 1) (m + 1) : ℝ)
 
-end Audit.A2526s1
+end Audit.A2517s1

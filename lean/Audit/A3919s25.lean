@@ -2,7 +2,7 @@ import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-namespace Audit.A3235s42
+namespace Audit.A3919s25
 
 noncomputable def fRatio (m n : ℕ) (lam : Fin m → Fin n → ℝ) (alpha : Fin m → ℝ) (beta : Fin n → ℝ) (rho : ℝ) (t : ℝ) : ℝ :=
   ((∏ i : Fin m, Real.Gamma (1 + alpha i * t)) * (∏ j : Fin n, Real.Gamma (1 + beta j * t))) / ((∏ i : Fin m, ∏ j : Fin n, Real.Gamma (1 + lam i j * t)) ^ rho)
@@ -18,4 +18,4 @@ def claim_1 : Prop :=
   (∀ j : Fin n, beta j = ∑ i : Fin m, lam i j) →
   BernsteinOnPos (fun t : ℝ => deriv (fun s : ℝ => Real.log (fRatio m n lam alpha beta rho s)) t)
 
-end Audit.A3235s42
+end Audit.A3919s25
