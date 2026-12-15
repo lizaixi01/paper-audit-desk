@@ -4,23 +4,34 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3489s19
 
-def Ck (N : ℕ) (s : ℕ → ℤ) (k : ℕ) : ℤ :=
+def correlation (s : ℤ → ℤ) (N k : ℕ) : ℤ :=
   ∑ i ∈ Finset.Icc 1 (N - k), s i * s (i + k)
-def energy (N : ℕ) (s : ℕ → ℤ) : ℤ :=
-  ∑ k ∈ Finset.Icc 1 (N - 1), (Ck N s k) ^ 2
-def compSeq (s : ℕ → ℤ) : ℕ → ℤ := fun i => -s i
-def revSeq (N : ℕ) (s : ℕ → ℤ) : ℕ → ℤ := fun i => s (N + 1 - i)
-def altSeq (s : ℕ → ℤ) : ℕ → ℤ := fun i => if Even i then -s i else s i
+
+def energy (s : ℤ → ℤ) (N : ℕ) : ℤ :=
+  ∑ k ∈ Finset.Icc 1 (N - 1), (correlation s N k) ^ 2
+
+def reversed (s : ℤ → ℤ) (N : ℕ) (i : ℤ) : ℤ :=
+  s (N + 1 - i)
+
+def complemented (s : ℤ → ℤ) (i : ℤ) : ℤ :=
+  -s i
+
+def alternateComplemented (s : ℤ → ℤ) (i : ℤ) : ℤ :=
+  if i % 2 = 1 then -s i else s i
+
 def claim_1 : Prop :=
-  ∀ (N k : ℕ) (s : ℕ → ℤ),
-    1 ≤ k → k < N →
-    (∀ i : ℕ, 1 ≤ i → i ≤ N → s i = 1 ∨ s i = -1) →
-    Ck N (compSeq s) k = Ck N s k ∧
-    Ck N (revSeq N s) k = Ck N s k ∧
-    (Even k → Ck N (altSeq s) k = Ck N s k) ∧
-    (Odd k → Ck N (altSeq s) k = -Ck N s k) ∧
-    energy N (compSeq s) = energy N s ∧
-    energy N (revSeq N s) = energy N s ∧
-    energy N (altSeq s) = energy N s
+  ∀ (N : ℕ) (s : ℤ → ℤ),
+    0 < N →
+    (∀ i ∈ Finset.Icc 1 N, s i = 1 ∨ s i = -1) →
+    (∀ k : ℕ,
+      correlation (reversed s N) N k = correlation s N k) ∧
+    (∀ k : ℕ,
+      correlation (complemented s) N k = correlation s N k) ∧
+    (∀ k : ℕ,
+      correlation (alternateComplemented s) N k =
+        if k % 2 = 0 then correlation s N k else -correlation s N k) ∧
+    energy (reversed s N) N = energy s N ∧
+    energy (complemented s) N = energy s N ∧
+    energy (alternateComplemented s) N = energy s N
 
 end Audit.A3489s19

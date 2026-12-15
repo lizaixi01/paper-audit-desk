@@ -4,12 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3489s7
 
-abbrev Fxd (N m i : ℕ) : Prop := i ≤ m ∨ N - m < i
-def Corr (N k : ℕ) (t : ℕ → ℤ) : ℤ := ∑ i ∈ Finset.Ico 1 (N + 1 - k), t i * t (i + k)
-def CkFix (N m k : ℕ) (s : ℕ → ℤ) : ℤ := ∑ i ∈ Finset.Ico 1 (N + 1 - k), if Fxd N m i ∧ Fxd N m (i + k) then s i * s (i + k) else 0
-def FkCount (N m k : ℕ) : ℕ := ((Finset.Ico 1 (N + 1 - k)).filter (fun i => ¬(Fxd N m i ∧ Fxd N m (i + k)))).card
-def Bk (N k : ℕ) : ℤ := ((N - k) % 2 : ℤ)
-def FreeComp (N m : ℕ) (s t : ℕ → ℤ) : Prop := (∀ i, 1 ≤ i → i ≤ N → t i = 1 ∨ t i = -1) ∧ (∀ i, 1 ≤ i → i ≤ N → Fxd N m i → t i = s i)
-def claim_1 : Prop := ∀ N m k : ℕ, ∀ s : ℕ → ℤ, (∀ i, 1 ≤ i → i ≤ N → s i = 1 ∨ s i = -1) → 1 ≤ k → k < N → (∀ t, FreeComp N m s t → max (Bk N k) (|CkFix N m k s| - (FkCount N m k : ℤ)) ≤ |Corr N k t|) ∧ (∃ mk : ℕ, (∀ t, FreeComp N m s t → mk ≤ (Corr N k t).natAbs) ∧ (∃ t, FreeComp N m s t ∧ mk = (Corr N k t).natAbs) ∧ max (Bk N k) (|CkFix N m k s| - (FkCount N m k : ℤ)) ≤ (mk : ℤ)) ∧ (k ≥ N - m → CkFix N m k s = Corr N k s)
+def spinC (N : ℕ) (s : ℕ → ℤ) (k : ℕ) : ℤ :=
+  ∑ i ∈ Finset.Ico 1 (N - k + 1), s i * s (i + k)
+def FreeSeq (N m : ℕ) (s : ℕ → ℤ) : Type :=
+  { t : ℕ → ℤ //
+      (∀ i : ℕ, i ≤ m ∨ N - m < i → t i = s i) ∧
+      (∀ i : ℕ, 1 ≤ i → i ≤ N → t i = 1 ∨ t i = -1) }
+def fixedC (N m : ℕ) (s : ℕ → ℤ) (k : ℕ) : ℤ :=
+  ∑ i ∈ Finset.Ico 1 (N - k + 1),
+    if (i ≤ m ∨ N - m < i) ∧ (i + k ≤ m ∨ N - m < i + k) then s i * s (i + k) else 0
+def fkInt (N m k : ℕ) : ℤ :=
+  ((N : ℤ) - k) - 2 * max ((m : ℤ) - k) 0 - max ((k : ℤ) - N + 2 * m) 0
+def bkInt (N k : ℕ) : ℤ :=
+  (((N - k) % 2 : ℕ) : ℤ)
+def claim_1 : Prop :=
+  ∀ N m : ℕ, ∀ s : ℕ → ℤ, ∀ k : ℕ,
+    2 * m ≤ N →
+    (∀ i : ℕ, 1 ≤ i → i ≤ N → s i = 1 ∨ s i = -1) →
+    max (bkInt N k) (|fixedC N m s k| - fkInt N m k) ≤
+      ⨅ t : FreeSeq N m s, |spinC N t.1 k| ∧
+    (N - m ≤ k → fixedC N m s k = spinC N s k)
 
 end Audit.A3489s7

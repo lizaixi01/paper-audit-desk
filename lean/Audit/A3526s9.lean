@@ -4,50 +4,35 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s9
 
-def PrecedesShift (A B : Finset ℕ) : Prop :=
-  A.card = B.card ∧ A ≠ B ∧
-    List.Forall₂ (· ≤ ·) (A.sort (· ≤ ·)) (B.sort (· ≤ ·))
+def Precedes (k : ℕ) (H F : Finset ℕ) : Prop :=
+  ∃ f g : Fin k → ℕ, StrictMono f ∧ StrictMono g ∧ (∀ i, f i ≤ g i) ∧
+    Finset.image f Finset.univ = H ∧ Finset.image g Finset.univ = F ∧ H ≠ F
 
-def InitialFamily (G : Finset (Finset ℕ)) (k m : ℕ) : Prop :=
-  ∀ A B : Finset ℕ, A.card = k → B.card = k →
-    A ⊆ Finset.Icc 1 m → B ⊆ Finset.Icc 1 m →
-    PrecedesShift A B → B ∈ G → A ∈ G
+def IsInitial (m k : ℕ) (G : Set (Finset ℕ)) : Prop :=
+  ∀ F ∈ G, ∀ H : Finset ℕ, H.card = k → (∀ x ∈ H, x ∈ Finset.range m) →
+    Precedes k H F → H ∈ G
 
-def MatchingAtMost (Fam : Finset (Finset ℕ)) (s : ℕ) : Prop :=
-  ∀ r : ℕ, s < r → ∀ F : Fin r → Finset ℕ,
-    (∀ i : Fin r, F i ∈ Fam) →
-    ∃ i j : Fin r, i ≠ j ∧ ¬ Disjoint (F i) (F j)
+def MatchingLe (A : Set (Finset ℕ)) (s : ℕ) : Prop :=
+  ∀ M : Finset (Finset ℕ), ↑M ⊆ A →
+    (∀ X ∈ M, ∀ Y ∈ M, X ≠ Y → Disjoint X Y) → M.card ≤ s
 
-def Shadow (G : Finset (Finset ℕ)) (k m : ℕ) : Finset (Finset ℕ) :=
-  (Finset.powersetCard (k - 1) (Finset.Icc 1 m)).filter
-    (fun H => ∃ F ∈ G, H ⊆ F)
+def ImmediateShadow (G : Set (Finset ℕ)) : Set (Finset ℕ) :=
+  {H | ∃ F ∈ G, H ⊂ F ∧ H.card + 1 = F.card}
 
-def IndexF (s k : ℕ) (F : Finset ℕ) : ℕ :=
-  Nat.findGreatest
-    (fun i => 1 ≤ i ∧ i < k ∧
-      i + 1 ≤ (F ∩ Finset.Icc 1 (i * (s + 1) - 1)).card) k
+def TailEq (s k : ℕ) (F T : Finset ℕ) : Prop :=
+  ∃ i, 1 ≤ i ∧ i < k ∧ T = F \ Finset.range (i * (s + 1) - 1) ∧
+    ((F ∩ Finset.range (i * (s + 1) - 1)).card ≥ i + 1) ∧
+    (∀ j, i < j → j < k → ¬ ((F ∩ Finset.range (j * (s + 1) - 1)).card ≥ j + 1))
 
-def TailF (s k : ℕ) (F : Finset ℕ) : Finset ℕ :=
-  F \ Finset.Icc 1 (IndexF s k F * (s + 1) - 1)
-
-def GPlus (G : Finset (Finset ℕ)) (s k : ℕ) (T : Finset ℕ) :
-    Finset (Finset ℕ) :=
-  G.filter (fun F => TailF s k F = T)
-
-def ResShadow (G : Finset (Finset ℕ)) (k m s : ℕ) :
-    Finset (Finset ℕ) :=
-  (Shadow G k m).filter
-    (fun H => ∃ F ∈ G, TailF s k F ⊆ H ∧ H ⊆ F)
+def ResPlus (G : Set (Finset ℕ)) (s k : ℕ) (T : Finset ℕ) : Set (Finset ℕ) :=
+  {H | ∃ F, F ∈ G ∧ TailEq s k F T ∧ T ⊆ H ∧ H ⊂ F ∧ H.card + 1 = F.card}
 
 def claim_1 : Prop :=
-  ∀ m k s : ℕ, ∀ G : Finset (Finset ℕ),
-    0 < k → 0 < s →
-    (∀ F ∈ G, F.card = k ∧ F ⊆ Finset.Icc 1 m) →
-    InitialFamily G k m →
-    MatchingAtMost (Shadow G k m) s →
-    ∀ T T' : Finset ℕ,
-      T ⊆ Finset.Icc 1 m → T' ⊆ Finset.Icc 1 m → T ≠ T' →
-      ResShadow (GPlus G s k T) k m s ∩
-        ResShadow (GPlus G s k T') k m s = ∅
+  ∀ m k s : ℕ, ∀ G : Set (Finset ℕ),
+    IsInitial m k G →
+    (∀ F ∈ G, F.card = k ∧ (∀ x ∈ F, x ∈ Finset.range m)) →
+    MatchingLe (ImmediateShadow G) s →
+    ∀ T T' : Finset ℕ, T ⊆ Finset.range m → T' ⊆ Finset.range m → T ≠ T' →
+      ResPlus G s k T ∩ ResPlus G s k T' = ∅
 
 end Audit.A3526s9

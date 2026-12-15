@@ -1,37 +1,41 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3024s6
 
-noncomputable def distPt (p q : ℝ × ℝ) : ℝ :=
-  Real.sqrt ((p.1 - q.1) ^ 2 + (p.2 - q.2) ^ 2)
+def monoTriple (H : Finset (EuclideanSpace ℝ (Fin 2))) (c : EuclideanSpace ℝ (Fin 2) → Fin 4) : Prop :=
+  ∃ x ∈ H, ∃ y ∈ H, ∃ z ∈ H, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ c x = c y ∧ c y = c z
 
-noncomputable def rotAroundPt (a : ℝ × ℝ) (t : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
-  (a.1 + Real.cos t * (p.1 - a.1) - Real.sin t * (p.2 - a.2),
-   a.2 + Real.sin t * (p.1 - a.1) + Real.cos t * (p.2 - a.2))
+def isFourColouring (V : Finset (EuclideanSpace ℝ (Fin 2))) (c : EuclideanSpace ℝ (Fin 2) → Fin 4) : Prop :=
+  ∀ x ∈ V, ∀ y ∈ V, dist x y = 1 → c x ≠ c y
 
-noncomputable def hPt (v : Fin 7) : ℝ × ℝ :=
-  if v = 0 then (0, 0)
-  else if v = 1 then (1, 0)
-  else if v = 2 then (1 / 2, Real.sqrt 3 / 2)
-  else if v = 3 then (-1 / 2, Real.sqrt 3 / 2)
-  else if v = 4 then (-1, 0)
-  else if v = 5 then (-1 / 2, -Real.sqrt 3 / 2)
-  else (1 / 2, -Real.sqrt 3 / 2)
+def isHCopy (H : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  H.card = 7 ∧ ∃ o ∈ H, ∀ p ∈ H, p ≠ o → dist p o = 1
 
 def claim_1 : Prop :=
-  ∃ pts : Fin 121 → ℝ × ℝ, Function.Injective pts ∧
-  ∃ copies : Fin 52 → Fin 7 → Fin 121,
-    (∀ k : Fin 52, Function.Injective (copies k)) ∧
-    (∀ k : Fin 52, ∀ u v : Fin 7,
-      distPt (pts (copies k u)) (pts (copies k v)) = distPt (hPt u) (hPt v)) ∧
-    ∃ a b b' : Fin 121,
-      pts b' = rotAroundPt (pts a) (2 * Real.arcsin (1 / 8)) (pts b) ∧
-      distPt (pts b) (pts b') = 1 ∧
-      ∀ c : Fin 121 → Fin 4,
-        (∀ x y : Fin 121, distPt (pts x) (pts y) = 1 → c x ≠ c y) →
-        ∃ k : Fin 52, ∃ u v w : Fin 7, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧
-          c (copies k u) = c (copies k v) ∧ c (copies k v) = c (copies k w)
+  ∀ (V K1 K2 : Finset (EuclideanSpace ℝ (Fin 2)))
+    (Hcopies Hc1 Hc2 : Finset (Finset (EuclideanSpace ℝ (Fin 2))))
+    (A B B' : EuclideanSpace ℝ (Fin 2))
+    (c : EuclideanSpace ℝ (Fin 2) → Fin 4),
+    V.card = 121 →
+    K1.card = 61 →
+    K2.card = 61 →
+    V = K1 ∪ K2 →
+    Hcopies.card = 52 →
+    Hc1.card = 26 →
+    Hc2.card = 26 →
+    Hcopies = Hc1 ∪ Hc2 →
+    (∀ H ∈ Hcopies, isHCopy H ∧ H ⊆ V) →
+    (∀ H ∈ Hc1, H ⊆ K1) →
+    (∀ H ∈ Hc2, H ⊆ K2) →
+    A ∈ K1 →
+    B ∈ K1 →
+    B' ∈ K2 →
+    dist A B = 4 →
+    dist A B' = 4 →
+    dist B B' = 1 →
+    isFourColouring V c →
+    ∃ H ∈ Hcopies, monoTriple H c
 
 end Audit.A3024s6

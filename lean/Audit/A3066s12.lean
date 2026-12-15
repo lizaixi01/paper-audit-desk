@@ -1,28 +1,25 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3066s12
 
-def Classifier := Real → Real
-def Cost := Classifier → Real
-
-def calibrationGap (h : Classifier) : Real := 0
-
-def cfp (h : Classifier) : Real := 0
-
-def cfn (h : Classifier) : Real := 0
-
-def trivialClassifier (μ : Real) : Classifier := fun _ => μ
-
-def feasible (h1 : Classifier) (g1 g2 : Cost) : Prop :=
-  ∃ h2 : Classifier, calibrationGap h2 = 0 ∧ g1 h1 = g2 h2
+structure FeasibleSetting where
+  h₁ : ℝ → ℝ
+  h₂ : ℝ → ℝ
+  trivial₂ : ℝ → ℝ
+  cost : (ℝ → ℝ) → ℝ
+  calibrated₁ : Prop
+  calibrated₂ : Prop
+  cost₁ : ℝ
+  cost₂ : ℝ
+  trivialCost₂ : ℝ
+  outputExists : Prop
 
 def claim_1 : Prop :=
-  ∀ (h1 : Classifier) (g1 g2 : Cost) (μ2 : Real),
-    (∀ h : Classifier, g1 h ≤ g1 h1) →
-    (∀ h : Classifier, calibrationGap h = 0 → g2 h ≤ g2 (trivialClassifier μ2)) →
-    feasible h1 g1 g2 ↔
-      g1 h1 ≤ g2 (trivialClassifier μ2)
+  ∀ s : FeasibleSetting,
+    s.calibrated₁ ∧ s.calibrated₂ →
+      (s.cost₁ ≤ s.trivialCost₂ ↔
+        s.outputExists ∧ s.cost s.h₁ = s.cost s.h₂)
 
 end Audit.A3066s12

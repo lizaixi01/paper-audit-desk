@@ -1,30 +1,33 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3075s9
 
-def NormPow {K : Type*} [Field K] (q s n : ℕ) (η : K) : K :=
-  η ^ (∑ i ∈ Finset.range n, (q ^ s) ^ i)
+def Code (F : Type) : Type := Set (F → F)
 
-def Hcode {K : Type*} [Field K] (q n k s h : ℕ) (η : K) : Set (K → K) :=
-  {f | ∃ a : ℕ → K, ∀ x : K, f x = (∑ i ∈ Finset.range k, a i * x ^ (q ^ (s * i))) + η * (a 0) ^ (q ^ h) * x ^ (q ^ (s * k))}
-
-def EquivalentCodes {K : Type*} [Field K] (A B : Set (K → K)) : Prop :=
-  ∃ L₁ L₂ : K → K, Function.Bijective L₁ ∧ Function.Bijective L₂ ∧ B = (fun f => L₁ ∘ f ∘ L₂) '' A
+def Equivalent (F : Type) (C D : Code F) : Prop :=
+  ∃ L₁ L₂ : F → F, ∃ rho : F ≃ F,
+    D = {fun x => L₁ (rho (L₂ x)) | x : F} ∩ C
 
 def claim_1 : Prop :=
-  ∀ (q n k s t g h : ℕ) (K : Type*) [Field K] [Fintype K],
-    0 < q → 0 < n → 0 < k → 0 < s → 0 < t → 0 < g → 0 < h →
-    (∃ p e : ℕ, p.Prime ∧ e ≠ 0 ∧ q = p ^ e) →
-    Fintype.card K = q ^ n →
-    Nat.gcd n s = 1 → Nat.gcd n t = 1 →
-    ∀ η θ : K,
-      NormPow q s n η ≠ (-1 : K) ^ (n * k) →
-      NormPow q t n θ ≠ (-1 : K) ^ (n * k) →
-      s % n ≠ t % n → (s + t) % n ≠ 0 →
-      ((η = 0 ∧ θ = 0 ∧ 1 < k ∧ k < n - 1) → ¬ EquivalentCodes (Hcode q n k s g η) (Hcode q n k t h θ)) ∧
-      ((η = 0 ∧ θ ≠ 0 ∧ 2 < k ∧ k < n - 2) → ¬ EquivalentCodes (Hcode q n k s g η) (Hcode q n k t h θ)) ∧
-      ((η ≠ 0 ∧ θ ≠ 0 ∧ 2 < k ∧ k < n - 2) → ¬ EquivalentCodes (Hcode q n k s g η) (Hcode q n k t h θ))
+  ∀ (q : ℕ) (F : Type) [Field F] [Fintype F],
+    Fintype.card F = q →
+    (∃ p : ℕ, p.Prime ∧ ∃ e : ℕ, q = p ^ e) →
+    ∀ (n k s t g h : ℕ) (η θ : F)
+      (norm : ℕ → ℕ → F → F)
+      (H : ℕ → ℕ → ℕ → ℕ → F → Code F),
+      Nat.gcd n s = 1 →
+      Nat.gcd n t = 1 →
+      norm (s * n) s η ≠ (-1 : F) ^ (n * k) →
+      norm (t * n) t θ ≠ (-1 : F) ^ (n * k) →
+      s ≠ t % n →
+      s ≠ n - t % n →
+      ((η = 0 ∧ θ = 0 ∧ 1 < k ∧ k < n - 1) →
+        ¬ Equivalent F (H n k s g η) (H n k t h θ)) ∧
+      ((η = 0 ∧ θ ≠ 0 ∧ 2 < k ∧ k < n - 2) →
+        ¬ Equivalent F (H n k s g η) (H n k t h θ)) ∧
+      ((η ≠ 0 ∧ θ ≠ 0 ∧ 2 < k ∧ k < n - 2) →
+        ¬ Equivalent F (H n k s g η) (H n k t h θ))
 
 end Audit.A3075s9

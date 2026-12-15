@@ -5,17 +5,16 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3549s7
 
 def claim_1 : Prop :=
-  ∀ (R T A B : Type) [CommRing R] [CommRing T] [CommRing A] [CommRing B] [Algebra R T]
-    (hT : IsLocalization (nonZeroDivisors R) T)
-    (E : Submodule R T)
-    (hMul : ∀ e f : T, e ∈ E → f ∈ E → e * f ∈ E)
-    (φ : A →+* T) (ψ : R →+* A)
-    (hφinj : Function.Injective φ) (hψinj : Function.Injective ψ)
-    (hψφ : ∀ r : R, φ (ψ r) = algebraMap R T r)
-    (hA : ∀ a : A, ∃ (r : R) (e : E), φ a = algebraMap R T r + e.val)
-    (eMap : B →+* R × A) (heinj : Function.Injective eMap)
-    (himage : ∀ p : R × A, (∃ b : B, eMap b = p) ↔ ∃ (r : R) (a : A), (∃ e : E, φ a = algebraMap R T r + e.val) ∧ p = (r, a)),
-    ((IsNoetherianRing R ∧ IsNoetherianRing A) ↔ IsNoetherianRing (R × A)) ∧
-    (IsNoetherianRing (R × A) ↔ IsNoetherianRing B)
+  ∀ (R S D : Type) [CommRing R] [CommRing S] [CommRing D] [Algebra R S],
+    let T := Localization (nonZeroDivisors R)
+    ∀ (E : Submodule R T) (φ : S →+* T) (u : D →+* R × S),
+      Function.Injective φ →
+      Function.Injective u →
+      (∀ z : T, (∃ s : S, φ s = z) ↔ ∃ (r : R) (e : T), e ∈ E ∧ z = algebraMap R T r + e) →
+      φ ∘ algebraMap R S = algebraMap R T →
+      (∀ (r : R) (s : S) (e : T), e ∈ E → φ s = algebraMap R T r + e → ∃ d : D, u d = (r, s)) →
+      (∀ e f : T, e ∈ E → f ∈ E → e * f ∈ E) →
+      ((IsNoetherianRing R ∧ IsNoetherianRing S) ↔ IsNoetherianRing (R × S)) ∧
+      (IsNoetherianRing (R × S) ↔ IsNoetherianRing D)
 
 end Audit.A3549s7

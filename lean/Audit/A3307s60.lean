@@ -1,20 +1,46 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3307s60
 
-noncomputable def besNorm (Phi : Nat → Finset Nat) (f : Nat → ℂ) : ℝ :=
-  Real.sqrt (Filter.limsup (fun N => ((Phi N).card : ℝ)⁻¹ * ∑ n ∈ Phi N, ‖f n‖ ^ 2) Filter.atTop)
-def folnerSeq (Phi : Nat → Finset Nat) : Prop :=
-  (∀ N, (Phi N).Nonempty) ∧ ∀ m : Nat, Filter.Tendsto (fun N => (((Phi N).image (fun n => n + m) \ Phi N).card + (Phi N \ (Phi N).image (fun n => n + m)).card : ℝ) / ((Phi N).card : ℝ)) Filter.atTop (nhds 0)
-def seminormFinite (Phi : Nat → Finset Nat) (f : Nat → ℂ) : Prop :=
-  ∃ C : ℝ, ∀ N, ((Phi N).card : ℝ)⁻¹ * ∑ n ∈ Phi N, ‖f n‖ ^ 2 ≤ C
-def isSubseq (Psi Phi : Nat → Finset Nat) : Prop :=
-  ∃ sigma : Nat → Nat, StrictMono sigma ∧ ∀ N, Psi N = Phi (sigma N)
+def PaperSymmetricDifference (s t : Finset Nat) : Finset Nat :=
+  (s \ t) ∪ (t \ s)
+
+def PaperSetShift (s : Finset Nat) (m : Nat) : Finset Nat :=
+  s.image (fun n => n + m)
+
+def PaperLimit (u : Nat → ℝ) (x : ℝ) : Prop :=
+  ∀ ε, 0 < ε → ∃ N, ∀ n, N ≤ n → |u n - x| < ε
+
+def PaperFolner (Phi : Nat → Finset Nat) : Prop :=
+  (∀ N, (Phi N).Nonempty) ∧
+  ∀ m, PaperLimit
+    (fun N =>
+      ((PaperSymmetricDifference (PaperSetShift (Phi N) m) (Phi N)).card : ℝ) /
+        (Phi N).card)
+    0
+
+def PaperSubsequence (Phi Psi : Nat → Finset Nat) : Prop :=
+  ∃ h : Nat → Nat, StrictMono h ∧ ∀ n, Psi n = Phi (h n)
+
+noncomputable def PaperLimsup (u : Nat → ℝ) : ℝ :=
+  sSup {x : ℝ | ∃ N, ∀ n, N ≤ n → u n ≤ x}
+
+noncomputable def PaperSeminorm (Phi : Nat → Finset Nat) (f : Nat → ℂ) : ℝ :=
+  Real.sqrt
+    (PaperLimsup
+      (fun N =>
+        (∑ n ∈ Phi N, ‖f n‖ ^ 2) / (Phi N).card))
+
 def claim_1 : Prop :=
-  ∀ (Phi : Nat → Finset Nat) (f : Nat → ℂ), folnerSeq Phi → seminormFinite Phi f →
-    ∃ Psi : Nat → Finset Nat, isSubseq Psi Phi ∧ folnerSeq Psi ∧
-      ∀ Xi : Nat → Finset Nat, isSubseq Xi Psi → besNorm Xi f = besNorm Phi f
+  ∀ (Phi : Nat → Finset Nat) (f : Nat → ℂ),
+    PaperFolner Phi →
+    (∃ M : ℝ, PaperSeminorm Phi f ≤ M) →
+    ∃ Psi : Nat → Finset Nat,
+      PaperSubsequence Phi Psi ∧
+      ∀ Xi : Nat → Finset Nat,
+        PaperSubsequence Psi Xi →
+        PaperSeminorm Xi f = PaperSeminorm Phi f
 
 end Audit.A3307s60

@@ -4,39 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3424s3
 
-def IsPrimePower (q : Nat) : Prop :=
-  ∃ p e : Nat, Nat.Prime p ∧ p ^ e = q
+structure CodeData where
+  len : ℕ
+  dim : ℕ
+  dist : ℕ
 
-structure LinearCode where
-  length : Nat
-  dimension : Nat
-  distance : Nat
+def tildeCcode (q m : ℕ) : CodeData :=
+  { len := q ^ m - 1, dim := 0, dist := 0 }
 
-def NarrowSensePrimitiveBCHCode (q m δ : Nat) : LinearCode where
-  length := q ^ m - 1
-  dimension := 0
-  distance := 0
+def Ccode (q m : ℕ) : CodeData :=
+  { len := q ^ m - 1, dim := 0, dist := 0 }
 
-def PrimitiveBCHCode (q m δ : Nat) : LinearCode where
-  length := q ^ m - 1
-  dimension := 0
-  distance := 0
+def griesmerSum (q d k : ℕ) : ℕ :=
+  (Finset.range k).sum fun i => (d + q ^ i - 1) / q ^ i
 
-def HasParameters (C : LinearCode) (n k d : Nat) : Prop :=
-  C.length = n ∧ C.dimension = k ∧ C.distance = d
-
-def GriesmerBound (q n k d : Nat) : Prop :=
-  (∑ i ∈ Finset.range k, Nat.ceil (d / q ^ i)) ≤ n
+def MeetsGriesmer (q n k d : ℕ) : Prop :=
+  griesmerSum q d k = n
 
 def claim_1 : Prop :=
-  ∀ q m : Nat,
-    IsPrimePower q →
-    1 < m →
-    let n := q ^ m - 1
-    let δ1 := (q - 1) * q ^ (m - 1) - 1
-    HasParameters (PrimitiveBCHCode q m δ1) n m (δ1 + 1) ∧
-      GriesmerBound q n m (δ1 + 1) ∧
-      HasParameters (NarrowSensePrimitiveBCHCode q m δ1) n (m + 1) δ1 ∧
-      GriesmerBound q n (m + 1) δ1
+  ∀ p q m e : ℕ, Nat.Prime p → q = p ^ e → 1 < m →
+    (tildeCcode q m).len = q ^ m - 1 ∧
+    (tildeCcode q m).dim = m ∧
+    (tildeCcode q m).dist = ((q - 1) * q ^ (m - 1) - 1) + 1 ∧
+    MeetsGriesmer q (q ^ m - 1) m (((q - 1) * q ^ (m - 1) - 1) + 1) ∧
+    (Ccode q m).len = q ^ m - 1 ∧
+    (Ccode q m).dim = m + 1 ∧
+    (Ccode q m).dist = (q - 1) * q ^ (m - 1) - 1 ∧
+    MeetsGriesmer q (q ^ m - 1) (m + 1) ((q - 1) * q ^ (m - 1) - 1)
 
 end Audit.A3424s3

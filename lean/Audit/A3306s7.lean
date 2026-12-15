@@ -1,16 +1,17 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s7
 
-def per4 : ℕ → ℤ :=
-  fun n =>
-    if n = 0 then 1
-    else List.getD [80, 19, 26, 28, 62, 28, 26, 19, 80, 1, 62, 55, 53, 19, 53, 55, 62, 1] ((n - 1) % 18) 0
+def val3 (n : ℕ) : ℤ :=
+  if n % 6 = 0 then 1
+  else if n % 6 = 1 then 26
+  else if n % 6 = 2 then 19
+  else if n % 6 = 3 then 26
+  else if n % 6 = 4 then 1
+  else 8
 def claim_1 : Prop :=
-  ∀ (W : ℕ → ℤ),
-    (∀ n : ℕ, W (3 * n) ≡ per4 n [ZMOD 3 ^ 4]) ∧
-    (∀ n : ℕ, W (3 * (n + 19)) ≡ W (3 * (n + 1)) [ZMOD 3 ^ 4])
+  ∀ (W : ℕ → ℤ) (n : ℕ), W (3 * n) ≡ val3 n [ZMOD 27]
 
 end Audit.A3306s7

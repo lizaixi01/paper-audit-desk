@@ -1,57 +1,58 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3140s14
 
-noncomputable def trFun (p m : ℕ) [Fact p.Prime] (x : GaloisField p m) : ZMod p :=
-  Algebra.trace (ZMod p) (GaloisField p m) x
+def weightOf (p : ℕ) (ι : Type*) [Fintype ι] (f : ι → ZMod p) : ℕ :=
+  (Finset.univ.filter (fun i => f i ≠ 0)).card
 
-def DQ (p m : ℕ) [Fact p.Prime] (Q : GaloisField p m → ZMod p) : Set (GaloisField p m) :=
-  {x | x ≠ 0 ∧ Q x = 0}
+def DQ {p : ℕ} {K : Type*} [Field K] [Fintype K] [DecidableEq K]
+    (H : K → ZMod p) : Finset K :=
+  Finset.univ.filter (fun x => x ≠ 0 ∧ H x = 0)
 
-noncomputable def codeSet (p m : ℕ) [Fact p.Prime] (Q : GaloisField p m → ZMod p) :
-    Set (↥(DQ p m Q) → ZMod p) :=
-  {c | ∃ b : GaloisField p m, ∀ d : ↥(DQ p m Q), c d = trFun p m (b * d.1)}
+noncomputable def codeOf {p : ℕ} {K : Type*} [Field K] [Algebra (ZMod p) K] [Fintype K]
+    [DecidableEq K] (H : K → ZMod p) (b : K) : DQ H → ZMod p :=
+  fun d => Algebra.trace (ZMod p) K (b * d.1)
 
-noncomputable def wtFun (p m : ℕ) [Fact p.Prime] (Q : GaloisField p m → ZMod p)
-    (c : ↥(DQ p m Q) → ZMod p) : ℕ :=
-  Nat.card {d : ↥(DQ p m Q) // c d ≠ 0}
+noncomputable def codeSet {p : ℕ} {K : Type*} [Field K] [Algebra (ZMod p) K] [Fintype K]
+    [DecidableEq K] (H : K → ZMod p) : Finset (DQ H → ZMod p) :=
+  Finset.univ.image (codeOf H)
 
-noncomputable def aWeight (p m : ℕ) [Fact p.Prime] (Q : GaloisField p m → ZMod p) (w : ℕ) : ℕ :=
-  Nat.card {c : ↥(DQ p m Q) → ZMod p // c ∈ codeSet p m Q ∧ wtFun p m Q c = w}
+noncomputable def Aof {p : ℕ} {K : Type*} [Field K] [Algebra (ZMod p) K] [Fintype K]
+    [DecidableEq K] (H : K → ZMod p) (w : ℕ) : ℕ :=
+  ((codeSet H).filter (fun c => weightOf p (DQ H) c = w)).card
 
-noncomputable def uOf (p ℓ : ℕ) [Fact p.Prime] (bseq : ℕ → GaloisField p (2 * ℓ + 1)) (i : ℕ) :
-    GaloisField p (2 * ℓ + 1) :=
-  if i = 0 then (((p + 1) / 2 : ℕ) : GaloisField p (2 * ℓ + 1))
-  else bseq (2 * i % (2 * ℓ + 1))
+noncomputable def numNonzeroWeights {p : ℕ} {K : Type*} [Field K] [Algebra (ZMod p) K]
+    [Fintype K] [DecidableEq K] (H : K → ZMod p) : ℕ :=
+  (((codeSet H).image (weightOf p (DQ H))).filter (fun w => w ≠ 0)).card
 
 def claim_1 : Prop :=
-  ∀ (p ℓ s : ℕ) [Fact p.Prime], p.Prime → Odd p → 1 ≤ ℓ → 1 ≤ s → s ≤ 2 * ℓ →
-    Nat.Coprime s (2 * ℓ + 1) →
-    ∀ (bseq : ℕ → GaloisField p (2 * ℓ + 1)) (H Q : GaloisField p (2 * ℓ + 1) → ZMod p),
+  ∀ (p : ℕ) (K : Type*) [Field K] [Algebra (ZMod p) K] [Fintype K]
+      [DecidableEq K],
+    Nat.Prime p → Odd p →
+    ∀ (ℓ s : ℕ) (bseq : ℕ → ZMod p) (u : ℕ → K) (H : K → ZMod p),
+      Fintype.card K = p ^ (2 * ℓ + 1) →
+      1 ≤ s → s ≤ 2 * ℓ → Nat.Coprime s (2 * ℓ + 1) →
       bseq 0 = 1 →
-      (∀ i : ℕ, i ≤ 2 * ℓ → bseq ((i * s) % (2 * ℓ + 1)) = (-1 : GaloisField p (2 * ℓ + 1)) ^ i) →
+      (∀ i : ℕ, bseq ((i * s) % (2 * ℓ + 1)) = (-1) ^ i) →
       (∀ i : ℕ, 1 ≤ i → i ≤ ℓ → bseq i = bseq (2 * ℓ + 1 - i)) →
-      (∀ x : GaloisField p (2 * ℓ + 1),
-        H x = trFun p (2 * ℓ + 1)
-          (∑ i ∈ Finset.range (ℓ + 1), uOf p ℓ bseq i * x ^ ((p ^ (2 * i) + 1) / 2))) →
-      (∀ x : GaloisField p (2 * ℓ + 1), Q x = H (x ^ 2)) →
-      Nat.card ↥(DQ p (2 * ℓ + 1) Q) = p ^ (2 * ℓ + 1 - 1) - 1 ∧
-      Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (codeSet p (2 * ℓ + 1) Q)) =
-        2 * ℓ + 1 ∧
-      Nat.card {w : ℕ // aWeight p (2 * ℓ + 1) Q w ≠ 0 ∧ w ≠ 0} = 3 ∧
-      aWeight p (2 * ℓ + 1) Q 0 = 1 ∧
-      aWeight p (2 * ℓ + 1) Q ((p - 1) * (p ^ (2 * ℓ + 1 - 2) - p ^ ((2 * ℓ + 1 - 3) / 2))) =
-        ((p - 1) / 2) * (p ^ (2 * ℓ + 1 - 1) + p ^ ((2 * ℓ + 1 - 1) / 2)) ∧
-      aWeight p (2 * ℓ + 1) Q ((p - 1) * p ^ (2 * ℓ + 1 - 2)) =
-        p ^ (2 * ℓ + 1 - 1) - 1 ∧
-      aWeight p (2 * ℓ + 1) Q ((p - 1) * (p ^ (2 * ℓ + 1 - 2) + p ^ ((2 * ℓ + 1 - 3) / 2))) =
-        ((p - 1) / 2) * (p ^ (2 * ℓ + 1 - 1) - p ^ ((2 * ℓ + 1 - 1) / 2)) ∧
-      (∀ w : ℕ, w ≠ 0 →
-        w ≠ (p - 1) * (p ^ (2 * ℓ + 1 - 2) - p ^ ((2 * ℓ + 1 - 3) / 2)) →
-        w ≠ (p - 1) * p ^ (2 * ℓ + 1 - 2) →
-        w ≠ (p - 1) * (p ^ (2 * ℓ + 1 - 2) + p ^ ((2 * ℓ + 1 - 3) / 2)) →
-        aWeight p (2 * ℓ + 1) Q w = 0)
+      (2 : K) * u 0 = algebraMap (ZMod p) K (bseq 0) →
+      u 0 = algebraMap (ZMod p) K (((p + 1) / 2 : ℕ) : ZMod p) →
+      (∀ i : ℕ, 1 ≤ i → i ≤ ℓ → u i = algebraMap (ZMod p) K (bseq (2 * i))) →
+      (∀ x : K, H x = Algebra.trace (ZMod p) K
+        (∑ i ∈ Finset.range (ℓ + 1), u i * x ^ ((p ^ (2 * i) + 1) / 2))) →
+      (DQ (fun x => H (x ^ 2))).card = p ^ (2 * ℓ) - 1 ∧
+      (codeSet (fun x => H (x ^ 2))).card = p ^ (2 * ℓ + 1) ∧
+      numNonzeroWeights (fun x => H (x ^ 2)) = 3 ∧
+      Aof (fun x => H (x ^ 2)) 0 = 1 ∧
+      Aof (fun x => H (x ^ 2))
+          ((p - 1) * (p ^ (2 * ℓ - 1) - p ^ (ℓ - 1))) =
+        ((p - 1) / 2) * (p ^ (2 * ℓ) + p ^ ℓ) ∧
+      Aof (fun x => H (x ^ 2)) ((p - 1) * p ^ (2 * ℓ - 1)) =
+        p ^ (2 * ℓ) - 1 ∧
+      Aof (fun x => H (x ^ 2))
+          ((p - 1) * (p ^ (2 * ℓ - 1) + p ^ (ℓ - 1))) =
+        ((p - 1) / 2) * (p ^ (2 * ℓ) - p ^ ℓ)
 
 end Audit.A3140s14

@@ -4,25 +4,34 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s12
 
-noncomputable def E2mFun {H : Type*} [Fintype H] [DecidableEq H] [AddCommGroup H] (ω : H → ℝ) (Γ : Finset H) (m : ℕ) : ℝ :=
-  ∑ u : Fin m → H, ∑ v : Fin m → H,
-    (∏ i : Fin m, ω (u i)) * (∏ i : Fin m, ω (v i)) *
-      (if ((∑ i : Fin m, u i) - (∑ i : Fin m, v i)) ∈ Γ then (1 : ℝ) else 0)
-noncomputable def EsharpFun {H : Type*} [Fintype H] [DecidableEq H] [AddCommGroup H] (ω : H → ℝ) (Γ : Finset H) (t1 t2 : ℕ) : ℝ :=
-  ∑ Δ1 ∈ Finset.powersetCard t1 (Finset.univ : Finset H),
-    ∑ Δ2 ∈ Finset.powersetCard t2 (Finset.univ : Finset H),
-      if Disjoint Δ1 Δ2 then
-        (∏ γ ∈ Δ1 ∪ Δ2, ω γ) * (if ((∑ γ ∈ Δ1, γ) - (∑ γ ∈ Δ2, γ)) ∈ Γ then (1 : ℝ) else 0)
+noncomputable def normTwo {H : Type} [Fintype H] (ω : H → ℝ) : ℝ :=
+  Real.sqrt (∑ x : H, ω x ^ 2)
+
+def energyTwo {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (ω : H → ℝ) (Γ : Finset H) (m : ℕ) : ℝ :=
+  ∑ γ : Fin m → H, ∑ γ' : Fin m → H,
+    (∏ i : Fin m, ω (γ i)) * (∏ i : Fin m, ω (γ' i)) *
+      (if (∑ i : Fin m, γ i) - (∑ i : Fin m, γ' i) ∈ Γ then (1 : ℝ) else 0)
+
+def energySharp {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (ω : H → ℝ) (Γ : Finset H) (t₁ t₂ : ℕ) : ℝ :=
+  ∑ Δ₁ ∈ Finset.univ.filter (fun Δ : Finset H => Δ.card = t₁),
+    ∑ Δ₂ ∈ Finset.univ.filter (fun Δ : Finset H => Δ.card = t₂),
+      if Disjoint Δ₁ Δ₂ then
+        (∏ γ ∈ Δ₁ ∪ Δ₂, ω γ) *
+          (if (∑ γ ∈ Δ₁, γ) - (∑ γ ∈ Δ₂, γ) ∈ Γ then (1 : ℝ) else 0)
       else 0
-noncomputable def L2Norm {H : Type*} [Fintype H] (ω : H → ℝ) : ℝ :=
-  Real.sqrt (∑ γ : H, (ω γ) ^ 2)
-noncomputable def claim_1 : Prop :=
-  ∀ {H : Type*} [Fintype H] [DecidableEq H] [AddCommGroup H] (Γ : Finset H) (ω : H → ℝ) (m : ℕ),
-    (∀ γ : H, 0 ≤ ω γ) → 2 ≤ m →
-    E2mFun ω Γ m ≤ (2 : ℝ) ^ (4 * m) * ((Nat.factorial m : ℝ)) ^ 2 * (L2Norm ω) ^ (2 * m) *
-      ∑ t1 ∈ Finset.range (m + 1), ∑ t2 ∈ Finset.range (m + 1),
-        ((L2Norm ω) ^ (t1 + t2))⁻¹ /
-          Real.sqrt (((Nat.factorial (m - t1) : ℝ)) * ((Nat.factorial (m - t2) : ℝ))) *
-          ⨆ lam : H, EsharpFun ω (Γ.image (fun γ => γ + lam)) t1 t2
+
+def claim_1 : Prop :=
+  ∀ (G : Type) [AddCommGroup G] [Fintype G],
+    ∀ (H : Type) [AddCommGroup H] [Fintype H] [DecidableEq H],
+      ∀ (Γ : Finset H) (ω : H → ℝ), (∀ x : H, 0 ≤ ω x) →
+        ∀ m : ℕ, 2 ≤ m →
+          energyTwo ω Γ m ≤
+            (2 : ℝ) ^ (4 * m) * (Nat.factorial m : ℝ) ^ 2 * normTwo ω ^ (2 * m) *
+              ∑ t₁ ∈ Finset.range (m + 1), ∑ t₂ ∈ Finset.range (m + 1),
+                normTwo ω ^ (-((t₁ + t₂ : ℕ) : ℤ)) /
+                  Real.sqrt ((Nat.factorial (m - t₁) * Nat.factorial (m - t₂) : ℕ) : ℝ) *
+                  ⨆ lam : H, energySharp ω (Γ.image (fun γ => γ + lam)) t₁ t₂
 
 end Audit.A3491s12

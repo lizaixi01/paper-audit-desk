@@ -1,20 +1,22 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s72
 
-noncomputable def hamDist {F : Type} [DecidableEq F] {n : ℕ} (u v : Fin n → F) : ℕ :=
-  (Finset.univ.filter fun i => u i ≠ v i).card
-def isCodeWord {F : Type} [Field F] {n : ℕ} (x : Fin n → F) (k : ℕ) (v : Fin n → F) : Prop :=
-  ∃ f : Polynomial F, f.natDegree ≤ k - 1 ∧ ∀ i, Polynomial.eval (x i) f = v i
+noncomputable def distRS {F : Type*} [Field F] [DecidableEq F] (P : Polynomial F) (k : ℕ) (D : Finset F) : ℕ :=
+  sInf {m | ∃ v : Polynomial F, v.natDegree ≤ k - 1 ∧ m = (D.filter fun x => Polynomial.eval x P ≠ Polynomial.eval x v).card}
+
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (n k : ℕ) (x : Fin n → F),
-    Function.Injective x → 0 < n → 1 ≤ k → k ≤ n →
-    ∀ (u : Fin n → F) (U : Polynomial F),
-      (∀ i, Polynomial.eval (x i) U = u i) → U.natDegree ≤ n - 1 →
-      k ≤ U.natDegree → U.natDegree ≤ n - 1 →
-      U.natDegree ≤ k - 1 → isCodeWord x k u ∧
-      (∃ v : Fin n → F, isCodeWord x k v ∧ hamDist u v = 0)
+  ∀ (F : Type*) [Field F] [DecidableEq F] [Fintype F] (p q n k : ℕ) (D : Finset F) (P : Polynomial F),
+    CharP F p →
+    p.Prime →
+    q = Fintype.card F →
+    n = D.card →
+    0 < n →
+    1 ≤ k →
+    k ≤ n →
+    ((P.natDegree ≤ k - 1 → distRS P k D = 0) ∧
+     (k ≤ P.natDegree → P.natDegree ≤ n - 1 → n - P.natDegree ≤ distRS P k D ∧ distRS P k D ≤ n - k))
 
 end Audit.A3348s72

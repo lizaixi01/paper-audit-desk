@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3254s14
 
 def incidenceCount {α β : Type*}
@@ -18,9 +18,13 @@ def claim_1 : Prop :=
     (a b n : Nat),
     A.card = a ∧ B.card = b ∧ a ≤ b ∧
     a * b ^ 2 ≤ n ^ 3 ∧ L.card = n →
-    incidenceCount (A.product B) (L.filter vertical) rel ≤ a * b ∧
-    (a * b : ℝ) ≤
-      (a : ℝ) ^ (3 / 4 : ℝ) * (b : ℝ) ^ (1 / 2 : ℝ) *
-      (n : ℝ) ^ (3 / 4 : ℝ)
+    ∀ p ∈ A.product B, ∀ l ∈ L, vertical l → rel p l →
+      incidenceCount (A.product B) L rel ≤ a * n →
+    ∀ p ∈ A.product B, ∀ l ∈ L, vertical l → rel p l →
+      b ^ 2 > a * n →
+      incidenceCount (A.product B) L rel ≤ a * n ∧
+      (a * n : ℝ) ≤
+        (a : ℝ) ^ (3 / 4 : ℝ) * (b : ℝ) ^ (1 / 2 : ℝ) *
+        (n : ℝ) ^ (3 / 4 : ℝ)
 
 end Audit.A3254s14

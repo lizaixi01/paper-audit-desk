@@ -4,30 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s8
 
-def sortedVals {m : ℕ} (A : Finset (Fin m)) : List ℕ :=
-  (A.sort (· ≤ ·)).map Fin.val
-def Precedes {m : ℕ} (A B : Finset (Fin m)) : Prop :=
-  A.card = B.card ∧ A ≠ B ∧ List.Forall₂ (· ≤ ·) (sortedVals A) (sortedVals B)
-def IsInitial {m : ℕ} (k : ℕ) (G : Finset (Finset (Fin m))) : Prop :=
-  ∀ A ∈ ((Finset.univ : Finset (Fin m)).powersetCard k), ∀ F ∈ G, Precedes A F → A ∈ G
-noncomputable def matchingNumber {m : ℕ} (Fam : Finset (Finset (Fin m))) : ℕ :=
-  sSup {t : ℕ | ∃ sub ∈ Fam.powerset, sub.card = t ∧ ∀ A ∈ sub, ∀ B ∈ sub, A ≠ B → Disjoint A B}
-def shadowFam {m : ℕ} (k : ℕ) (G : Finset (Finset (Fin m))) : Finset (Finset (Fin m)) :=
-  ((Finset.univ : Finset (Fin m)).powersetCard (k - 1)).filter (fun H => ∃ F ∈ G, H ⊆ F)
-def famGi {m : ℕ} (k s i : ℕ) (G : Finset (Finset (Fin m))) : Finset (Finset (Fin m)) :=
-  G.filter (fun F => (i + 1 ≤ (F.filter (fun x => x.val < i * (s + 1) - 1)).card) ∧ ∀ j ∈ Finset.range k, i < j → ¬ (j + 1 ≤ (F.filter (fun x => x.val < j * (s + 1) - 1)).card))
-def tailSet {m : ℕ} (s i : ℕ) (F : Finset (Fin m)) : Finset (Fin m) :=
-  F.filter (fun x => ¬ x.val < i * (s + 1) - 1)
-def resShadow {m : ℕ} (k s i : ℕ) (G : Finset (Finset (Fin m))) : Finset (Finset (Fin m)) :=
-  (shadowFam k (famGi k s i G)).filter (fun H => ∃ F ∈ famGi k s i G, tailSet s i F ⊆ H ∧ H ⊆ F)
+def Icc_set (n : ℕ) : Finset ℕ := Finset.Icc 1 n
+
+def initial (G : Finset (Finset ℕ)) : Prop :=
+  ∀ F ∈ G, ∀ F' : Finset ℕ, F'.card = F.card → F' ≠ F →
+    (∀ i : ℕ, i < F.card → (F'.sort (· ≤ ·)).getD i 0 ≤ (F.sort (· ≤ ·)).getD i 0) → F' ∈ G
+
+def matchingNumber (G : Finset (Finset ℕ)) : ℕ :=
+  Finset.sup (Finset.powerset G) (fun M => if (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B) then M.card else 0)
+
+def shadow (G : Finset (Finset ℕ)) (k : ℕ) : Finset (Finset ℕ) :=
+  G.biUnion (fun F => (Finset.powerset F).filter (fun H => H.card = k - 1))
+
+def validIs (F : Finset ℕ) (s k : ℕ) : Finset ℕ :=
+  (Finset.Icc 1 (k - 1)).filter (fun i => (F ∩ Icc_set (i * (s + 1) - 1)).card ≥ i + 1)
+
+def iF (F : Finset ℕ) (s k : ℕ) : ℕ := (validIs F s k).sup id
+
+def tail (F : Finset ℕ) (s k : ℕ) : Finset ℕ := F \ Icc_set (iF F s k * (s + 1) - 1)
+
+def resShadow (G : Finset (Finset ℕ)) (s k : ℕ) : Finset (Finset ℕ) :=
+  (shadow G k).filter (fun H => ∃ F ∈ G, tail F s k ⊆ H ∧ H ⊆ F)
+
+def subFamily (G : Finset (Finset ℕ)) (s k i : ℕ) : Finset (Finset ℕ) :=
+  G.filter (fun F => iF F s k = i)
+
 def claim_1 : Prop :=
-  ∀ m k s : ℕ, ∀ G : Finset (Finset (Fin m)),
-    G ⊆ ((Finset.univ : Finset (Fin m)).powersetCard k) →
-    IsInitial k G →
-    matchingNumber (shadowFam k G) ≤ s →
-    (∀ i : ℕ, 1 ≤ i → i ≤ k - 1 →
-      ((i + 1 : ℝ) / ((i : ℝ) * (s : ℝ))) * ((famGi k s i G).card : ℝ) ≤ ((resShadow k s i G).card : ℝ)) ∧
-    (∀ i j : ℕ, 1 ≤ i → i ≤ k - 1 → 1 ≤ j → j ≤ k - 1 → i ≠ j →
-      Disjoint (resShadow k s i G) (resShadow k s j G))
+  ∀ (m k s : ℕ), ∀ (G : Finset (Finset ℕ)),
+    (∀ F ∈ G, F ⊆ Icc_set m) →
+    (∀ F ∈ G, F.card = k) →
+    initial G →
+    matchingNumber (shadow G k) ≤ s →
+    ∀ i : ℕ, 1 ≤ i → i ≤ k - 1 →
+      (s * i : ℕ) * (resShadow (subFamily G s k i) s k).card ≥ (i + 1) * (subFamily G s k i).card ∧
+      ∀ j : ℕ, 1 ≤ j → j ≤ k - 1 → i ≠ j →
+        Disjoint (resShadow (subFamily G s k i) s k) (resShadow (subFamily G s k j) s k)
 
 end Audit.A3526s8

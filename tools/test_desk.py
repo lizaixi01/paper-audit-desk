@@ -8,6 +8,16 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).parent))
 import desk  # noqa: E402
 
+REAL_HAS_SCOPE = desk.has_scope
+REAL_TIDY = desk.tidy
+
+
+def setUpModule():
+    """测试不连 GitHub：查 token 权限一律当已授权，要测它的用例自己换回 REAL_HAS_SCOPE。"""
+    for p in (mock.patch.object(desk, 'has_scope', return_value=True), mock.patch.object(desk, 'tidy', return_value=0)):
+        p.start()
+        unittest.addModuleCleanup(p.stop)
+
 
 def comments(*rows):
     return json.dumps([dict(user=dict(login=u), body=b, html_url=f'https://x/{i}') for i, (u, b) in enumerate(rows)])
@@ -149,6 +159,165 @@ class Login(unittest.TestCase):
                 desk.login()
         self.assertIn('没有找到 gh', str(error.exception))
         run.assert_not_called()
+
+
+    def gh_auth(self, scopes, refresh_code=0, json_mode=True, header=True):
+        calls = []
+
+        def run(args, **kw):
+            calls.append(args)
+            if args[:3] == ['gh', 'api', 'user']:
+                return subprocess.CompletedProcess(args, 0, 'me\n', '')
+            if args[:4] == ['gh', 'api', '-i', 'user']:
+                head = f'X-Oauth-Scopes: {scopes}\n' if header else ''
+                return subprocess.CompletedProcess(args, 0, f'HTTP/2.0 200 OK\n{head}\n{{}}', '')
+            return subprocess.CompletedProcess(args, refresh_code, '', '')
+        buf = io.StringIO()
+        with mock.patch.object(desk.shutil, 'which', return_value='/bin/gh'), \
+                mock.patch.object(desk.subprocess, 'run', run), redirect_stdout(buf), \
+                mock.patch.object(desk, 'has_scope', REAL_HAS_SCOPE), \
+                mock.patch.object(desk, 'JSON', json_mode), mock.patch('sys.stderr', io.StringIO()):
+            desk.login()
+        text = buf.getvalue()
+        return (json.loads(text) if json_mode else text), [a for a in calls if a[:2] == ['gh', 'auth']]
+
+    def test_logged_in_with_notifications_scope_asks_nothing(self):
+        r, auth = self.gh_auth('gist, notifications, repo')
+        self.assertEqual((r['status'], auth, 'warning' in r), ('ok', [], False))
+
+    def test_json_login_never_blocks_and_warns_when_scope_missing(self):
+        """Agent 新会话常先跑 login --json：已登录就不能卡在等人授权。"""
+        r, auth = self.gh_auth('gist, repo')
+        self.assertEqual((r['status'], auth), ('ok', []))
+        self.assertIn('notifications', r['warning'])
+
+    def test_person_login_adds_notifications_scope(self):
+        text, auth = self.gh_auth('gist, repo', json_mode=False)
+        self.assertEqual(auth[0][:3], ['gh', 'auth', 'refresh'])
+        self.assertIn('notifications', auth[0][-1])
+        self.assertIn('不再发邮件', text)
+
+    def test_failed_refresh_or_unknown_scopes_still_logged_in(self):
+        text, _ = self.gh_auth('repo', refresh_code=1, json_mode=False)
+        self.assertIn('没能补授权', text)
+        text, auth = self.gh_auth('', json_mode=False, header=False)   # GH_TOKEN 细粒度 token：查不出权限，照旧
+        self.assertEqual(auth, [])
+        self.assertIn('已登录', text)
+
+
+class Mute(unittest.TestCase):
+    """开了 issue 就设为忽略：机器人回复、关 issue 都不再给提交者发邮件。"""
+
+    def fake(self, mutation_out=('{}', '', 0)):
+        calls = []
+        node = lambda i, title, sub='SUBSCRIBED', thread='SUBSCRIBED_TO_THREAD': dict(
+            id=i, title=title, viewerSubscription=sub, viewerThreadSubscriptionStatus=thread)
+        found = dict(data=dict(repository=dict(issue=node('NEW', 'formalise 2501.00001')),
+                               search=dict(nodes=[node('NEW', 'formalise 2501.00001'), node('OLD1', 'claim 2501.00002'),
+                                                  node('OLD2', 'stuck A1.claim_1', sub='IGNORED'),
+                                                  node('OLD3', 'appeal A1.claim_2', sub='UNSUBSCRIBED', thread='IGNORING_THREAD'),
+                                                  node('TALK', '[异议] A1.claim_1 判错了'), {}])))
+
+        def run(args, **kw):
+            calls.append(args)
+            if 'mutation' in args[-1]:
+                out, err, code = mutation_out
+                return subprocess.CompletedProcess(args, code, out, err)
+            return subprocess.CompletedProcess(args, 0, json.dumps(found), '')
+        return run, calls
+
+    def test_new_and_old_subscribed_issues_ignored_in_one_call(self):
+        run, calls = self.fake()
+        self.assertEqual(desk.mute('https://github.com/o/r/issues/42', run=run), 2)
+        self.assertIn('n=42', calls[0])
+        self.assertEqual(len(calls), 2)
+        m = calls[1][-1]
+        self.assertEqual([m.count(f'"{x}"') for x in ('NEW', 'OLD1', 'OLD2', 'OLD3', 'TALK')], [1, 1, 0, 0, 0])
+        self.assertIn('state:IGNORED', m)
+
+    def test_missing_scope_hints_and_never_fails(self):
+        run, _ = self.fake(('{"errors":[{"type":"INSUFFICIENT_SCOPES"}]}', "requires one of: ['notifications']", 1))
+        err = io.StringIO()
+        with mock.patch('sys.stderr', err):
+            self.assertEqual(desk.mute('https://github.com/o/r/issues/42', run=run), 0)
+        self.assertIn('desk.py login', err.getvalue())
+
+    def test_nothing_to_do_or_gh_broken(self):
+        calls = []
+        done = json.dumps(dict(data=dict(repository=dict(issue=dict(id='X', title='solve A1', viewerSubscription='IGNORED')),
+                                         search=dict(nodes=[]))))
+        self.assertEqual(desk.mute('u/issues/1', run=lambda a, **k: calls.append(a) or subprocess.CompletedProcess(a, 0, done, '')), 0)
+        self.assertEqual(len(calls), 1)   # 都已忽略：不发改订阅的请求
+        self.assertEqual(desk.mute('u/issues/1', run=lambda a, **k: subprocess.CompletedProcess(a, 1, 'not json', 'boom')), 0)
+
+    def test_at_most_a_batch_per_call(self):
+        nodes = [dict(id=f'I{i}', title=f'claim 2501.{i:05d}', viewerSubscription='SUBSCRIBED') for i in range(100)]
+        page = json.dumps(dict(data=dict(repository=dict(issue=None), search=dict(nodes=nodes))))
+        calls = []
+        run = lambda a, **k: calls.append(a) or subprocess.CompletedProcess(a, 0, page if len(calls) == 1 else '{}', '')
+        self.assertEqual(desk.mute('', run=run), desk.MUTE_BATCH)
+        self.assertEqual(calls[1][-1].count('updateSubscription'), desk.MUTE_BATCH)
+
+    def test_creating_an_issue_mutes_it(self):
+        with mock.patch.object(desk.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, 'https://github.com/o/r/issues/7\n', '')), \
+                mock.patch.object(desk, 'mute') as mute, redirect_stdout(io.StringIO()):
+            desk.gh('--title', 'formalise 2501.00001', body='x')
+        mute.assert_called_once_with('https://github.com/o/r/issues/7')
+
+
+class Tidy(unittest.TestCase):
+    """机器人不关成功的 issue（关 issue 会给提交者发邮件），只打 done 标签；desk.py 用提交者自己的账号关。"""
+
+    def fake(self, nodes, code=0):
+        calls = []
+        page = json.dumps(dict(data=dict(search=dict(nodes=nodes))))
+
+        def run(args, **kw):
+            calls.append(args)
+            return subprocess.CompletedProcess(args, code if 'mutation' in args[-1] else 0, page, '')
+        return run, calls
+
+    def test_closes_own_open_done_issues_in_one_call(self):
+        node = lambda i, state='OPEN', labels=('done',): dict(id=i, state=state, labels=dict(nodes=[dict(name=x) for x in labels]))
+        run, calls = self.fake([node('A'), node('B'), node('C', state='CLOSED'), node('D', labels=()), node('A'), {}])
+        self.assertEqual(REAL_TIDY(run=run), 2)
+        self.assertEqual(len(calls), 2)
+        self.assertIn('is:open author:@me label:done', ' '.join(calls[0]))
+        m = calls[1][-1]
+        self.assertEqual([m.count(f'"{x}"') for x in 'ABCD'], [1, 1, 0, 0])
+        self.assertIn('closeIssue', m)
+
+    def test_nothing_open_or_gh_broken_never_fails(self):
+        run, calls = self.fake([])
+        self.assertEqual(REAL_TIDY(run=run), 0)
+        self.assertEqual(len(calls), 1)   # 没有要关的：不发关 issue 的请求
+        run, _ = self.fake([dict(id='A', state='OPEN', labels=dict(nodes=[dict(name='done')]))], code=1)
+        self.assertEqual(REAL_TIDY(run=run), 0)
+        self.assertEqual(REAL_TIDY(run=lambda a, **k: subprocess.CompletedProcess(a, 1, 'not json', 'boom')), 0)
+
+    def test_at_most_a_batch_per_call(self):
+        nodes = [dict(id=f'I{i}', state='OPEN', labels=dict(nodes=[dict(name='done')])) for i in range(100)]
+        run, calls = self.fake(nodes)
+        self.assertEqual(REAL_TIDY(run=run), desk.TIDY_BATCH)
+        self.assertEqual(calls[1][-1].count('closeIssue'), desk.TIDY_BATCH)
+
+    def test_runs_after_creating_an_issue_and_after_a_final_status(self):
+        with mock.patch.object(desk.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, 'https://github.com/o/r/issues/7\n', '')), \
+                mock.patch.object(desk, 'mute'), mock.patch.object(desk, 'tidy') as tidy, redirect_stdout(io.StringIO()):
+            desk.gh('--title', 'solve A1', body='x')
+        tidy.assert_called_once_with()
+        for st, calls in (('ok', 1), ('pending', 0)):
+            with mock.patch.object(desk, 'poll_result', return_value=dict(status=st, kind='solve')), \
+                    mock.patch.object(desk, 'tidy') as tidy, redirect_stdout(io.StringIO()):
+                desk.status('7')
+            self.assertEqual(tidy.call_count, calls, st)
+
+    def test_bot_labels_quiet_results_instead_of_closing(self):
+        action = (Path(__file__).parents[1] / '.github/actions/commit-and-reply/action.yml').read_text(encoding='utf-8')
+        main = action.split('# 兜底')[0]
+        self.assertIn('--add-label done', main)
+        self.assertRegex(main, r'if \[ -n "\$quiet" \]; then')
+        self.assertIn('then quiet=1', main)
 
 
 class Checker(unittest.TestCase):
@@ -637,6 +806,47 @@ class Discovery(unittest.TestCase):
 
 
 class Mine(unittest.TestCase):
+    def test_warns_when_bot_replies_would_still_email(self):
+        data = {'lean.json': dict(claims={}, forms={}), 'claims.json': {}, 'lean_credits.json': []}
+        for scope, warned in ((False, True), (True, False), (None, False)):
+            buf = io.StringIO()
+            with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), \
+                    mock.patch.object(desk, 'has_scope', return_value=scope), redirect_stdout(buf):
+                desk.mine('me')
+            r = json.loads(buf.getvalue())
+            self.assertEqual('warning' in r, warned)
+            self.assertEqual(r['status'], 'ok')
+
+    def test_duty_comes_first_then_equiv_of_own_second(self):
+        """交一份审一份：派给我的复核排在最前；交了第二版还没证等价的，提示交 equiv。过期的、别人的不列。"""
+        claims = {'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', label='Lemma 2', status='refuted', user='x'),
+                  'A3.claim_1': dict(id='A3.claim_1', form='A3', paper='3', label='Thm 1', status='refuted', user='y'),
+                  'A3s1.claim_1': dict(id='A3s1.claim_1', form='A3s1', paper='3', status='second', user='me', equiv=[])}
+        forms = {'A1': dict(paper='1', user='x', issue=1), 'A3': dict(paper='3', user='y', issue=3),
+                 'A3s1': dict(id='A3s1', paper='3', user='me', issue=5, second_of='A3.claim_1')}
+        duties = {'A1.claim_2': dict(user='Me', at=desk.now(), paper='1'),
+                  'A9.claim_1': dict(user='me', at='2026-01-01T00:00:00Z', paper='9'),
+                  'A8.claim_1': dict(user='other', at=desk.now(), paper='8')}
+        data = {'lean.json': dict(claims=claims, forms=forms), 'claims.json': {}, 'lean_credits.json': [], 'duties.json': duties}
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', lambda name: data[name]), mock.patch.object(desk, 'JSON', True), \
+                mock.patch.object(desk, 'has_scope', return_value=None), redirect_stdout(buf):
+            desk.mine('me')
+        r = json.loads(buf.getvalue())
+        self.assertEqual([(x['claim'], x['status']) for x in r['todo']], [('A1.claim_2', 'duty'), ('A3s1.claim_1', 'peer_equiv')])
+        self.assertEqual(r['next'], 'python3 desk.py second A1.claim_2 second.lean --wait --json')
+        self.assertEqual(r['todo'][1]['next'], 'python3 desk.py equiv A3.claim_1 A3s1.claim_1 equiv.lean --wait --json')
+
+    def test_duty_on_claim_with_old_ai_second_is_still_listed(self):
+        """审计台 AI 以前写的、判不出的旧第二版会派人重写：复核要列出来，不能因为第二版文件在就藏起来。"""
+        claims = {'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', label='Lemma 2', status='refuted', user='x',
+                                     differ=dict(outcome='unclear')),
+                  'A1s2.claim_1': dict(id='A1s2.claim_1', form='A1s2', paper='1', status='second', user='desk-ai', equiv=[])}
+        forms = {'A1': dict(paper='1', user='x', issue=1), 'A1s2': dict(id='A1s2', paper='1', user='desk-ai', second_of='A1.claim_2')}
+        duties = {'A1.claim_2': dict(user='me', at=desk.now(), paper='1')}
+        rows = desk.duty_rows(dict(claims=claims, forms=forms), duties, 'me')
+        self.assertEqual([(r['claim'], r['status']) for r in rows], [('A1.claim_2', 'duty')])
+
     def test_says_what_to_do_next(self):
         cl = lambda cid, status, **kw: dict(id=cid, form='A1', paper='1', label=cid, status=status, user='Me', **kw)
         claims = {
@@ -845,7 +1055,7 @@ class Pair(unittest.TestCase):
 
 class WaitForReview(unittest.TestCase):
     def test_status_wait_resumes_review_after_submitting_without_wait(self):
-        for kind, followup in [('formalise', 'ai-review'), ('appeal', 'ai-appeal')]:
+        for kind, followup in [('appeal', 'ai-appeal')]:   # formalise 不再等 AI 审核：冻结要等参与者复核
             with self.subTest(kind=kind):
                 first = dict(kind=kind, status='ok', claims=['A42.claim_1'])
                 final = dict(kind=followup, status='ok', claims={'A42.claim_1': 'frozen'})

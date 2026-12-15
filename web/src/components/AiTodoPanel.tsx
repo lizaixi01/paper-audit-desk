@@ -25,9 +25,10 @@ export default function AiTodoPanel({ ready = true }: { ready?: boolean }) {
 }
 
 function AiTodoBody() {
-  const { data, loading, error, retry } = useData(['lean', 'ai_usage', 'proposals'], ['lean'])
+  const { data, loading, error, retry } = useData(['lean', 'ai_usage', 'proposals', 'duties'], ['lean'])
   const lean = data.lean
-  const m = useMemo(() => buildAiTodo(lean, data.ai_usage, data.proposals), [lean, data.ai_usage, data.proposals])
+  const m = useMemo(() => buildAiTodo(lean, data.ai_usage, data.proposals, { duties: data.duties }),
+    [lean, data.ai_usage, data.proposals, data.duties])
   const [open, setOpen] = useState<string | null>(null)
 
   if (loading && !lean) return <Skeleton rows={4} height={56} />
@@ -47,7 +48,7 @@ function AiTodoBody() {
           data-ai-auth-errors
           className="break-words border-l-2 border-vermilion bg-surface-2 px-[16px] py-[12px] text-xs leading-5 text-ink"
         >
-          <p className="font-medium text-vermilion">模型密钥异常（401 / 403，请维护者更新对应 GitHub Secret）</p>
+          <p className="font-medium text-vermilion">模型渠道不可用（密钥失效或额度用完，请维护者更新对应 GitHub Secret 或充值）</p>
           <ul className="mt-1 grid gap-0.5 text-dim">
             {m.authErrors.map((e) => (
               <li key={e.provider}>

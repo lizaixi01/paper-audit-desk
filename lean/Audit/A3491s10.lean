@@ -4,20 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s10
 
-def indR {G : Type*} [DecidableEq G] (S : Finset G) (x : G) : ℝ := if x ∈ S then 1 else 0
-def hatC {G H : Type*} [Fintype G] [AddCommGroup H] (pair : H → G → ℂ) (f : G → ℂ) (γ : H) : ℂ := ∑ x, f x * pair γ x
-def addFinset {G : Type*} [AddCommGroup G] [DecidableEq G] (S T : Finset G) : Finset G := (S ×ˢ T).image (fun p => p.1 + p.2)
-def convF {G : Type*} [Fintype G] [AddCommGroup G] [DecidableEq G] (f : G → ℝ) (B' : Finset G) (x : G) : ℝ := ∑ y, f y * indR B' (x - y)
+def convSup {G : Type*} [AddCommGroup G] [DecidableEq G] [Fintype G]
+    (f : G → ℝ) (B B' : Finset G) : ℝ :=
+  Finset.sup' Finset.univ ⟨0, Finset.mem_univ 0⟩ fun x =>
+    |∑ y : G, (if y ∈ B then f y else (0 : ℝ)) * (if x - y ∈ B' then (1 : ℝ) else 0)|
+
+def threeSum {G : Type*} [AddCommGroup G] [DecidableEq G] [Fintype G]
+    (B B' : Finset G) : Finset G :=
+  Finset.univ.filter fun x => ∃ a ∈ B', ∃ b ∈ B', ∃ c ∈ B, a + b + c = x
+
 def claim_1 : Prop :=
-  ∀ (G H : Type*) [Fintype G] [AddCommGroup G] [DecidableEq G] [Fintype H] [AddCommGroup H] [DecidableEq H]
-    (pair : H → G → ℂ) (B B' : Finset G) (Γ : Finset H) (f : G → ℝ) (α ν : ℝ),
-    (∀ x, 0 ≤ f x ∧ f x ≤ 1) →
-    α = (∑ x, ‖f x‖) / (B.card : ℝ) →
-    0 < B.card →
-    (∑ γ ∈ Γ, ‖hatC pair (fun x => ((f x - α * indR B x : ℝ) : ℂ)) γ‖ ^ 2 ≥ ν * α * (∑ x, ‖f x‖) * (Fintype.card G : ℝ)) →
+  ∀ (G Â : Type*) [AddCommGroup G] [AddCommGroup Â] [DecidableEq G]
+    [DecidableEq Â] [Fintype G] [Fintype Â]
+    (χ : Â → G → ℂ) (B B' : Finset G) (Γ : Finset Â) (f : G → ℝ) (ν : ℝ),
+    let α : ℝ := (∑ x ∈ B, |f x|) / (B.card : ℝ)
+    let N : ℝ := (Fintype.card G : ℝ)
+    (∀ x ∈ B, 0 ≤ f x ∧ f x ≤ 1) →
+    (∑ γ ∈ Γ, ‖∑ x : G,
+      (((if x ∈ B then f x - α else (0 : ℝ)) : ℝ) : ℂ) * χ γ x‖ ^ 2 ≥
+        ν * α * (∑ x ∈ B, |f x|) * N) →
     (∀ x ∈ B', -x ∈ B') →
-    (∀ γ ∈ Γ, (1 / 2 : ℝ) * (B.card : ℝ) ≤ ‖hatC pair (fun x => ((indR B' x : ℝ) : ℂ)) γ‖) →
-    (((addFinset (addFinset B' B') B) \ B).card : ℝ) ≤ (1 / 16 : ℝ) * ν * α * (B.card : ℝ) →
-    (1 + (1 / 8 : ℝ) * ν) * α * (B'.card : ℝ) ≤ ⨆ x : G, ‖convF f B' x‖
+    (∀ γ ∈ Γ,
+      ‖∑ x : G, ((if x ∈ B' then (1 : ℂ) else 0) * χ γ x)‖ ≥
+        (B.card : ℝ) / 2) →
+    (((threeSum B B') \ B).card : ℝ) ≤ ν * α * (B.card : ℝ) / 16 →
+    convSup f B B' ≥ (1 + ν / 8) * α * (B'.card : ℝ)
 
 end Audit.A3491s10

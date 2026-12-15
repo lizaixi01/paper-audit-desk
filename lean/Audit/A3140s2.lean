@@ -1,11 +1,15 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3140s2
 
-noncomputable def omegaChar (p : ℕ) (a : ZMod p) : ℂ := Complex.exp (2 * Real.pi * Complex.I * (a.val : ℂ) / (p : ℂ))
-def IsQuadFormK {p m : ℕ} {K : Type*} [Field K] [Algebra (ZMod p) K] (Q : K → ZMod p) : Prop := ∃ e : K ≃ₗ[ZMod p] (Fin m → ZMod p), ∃ a : Fin m → Fin m → ZMod p, ∀ x, Q x = ∑ i, ∑ j, if i ≤ j then a i j * (e x) i * (e x) j else 0
-def claim_1 : Prop := ∀ (p m : ℕ) [Fact p.Prime] [NeZero p] (K : Type*) [Field K] [Fintype K] [DecidableEq K] [Algebra (ZMod p) K] [Module.Finite (ZMod p) K] [Module.Free (ZMod p) K] (Q : K → ZMod p), Fintype.card K = p ^ m → IsQuadFormK (p := p) (m := m) Q → (Finset.univ.filter (fun y => ∀ x, Q (x + y) - Q x - Q y = 0)).card = p ^ (m - m) → ∀ lam : K, ‖∑ x : K, omegaChar p (Q x - Algebra.trace (ZMod p) K (lam * x))‖ = Real.sqrt ((p : ℝ) ^ m)
+noncomputable def claim_1 : Prop :=
+∀ (p m : ℕ) [Fact p.Prime], Odd p → 0 < m →
+∀ (K : Type) [Field K] [Fintype K] [Algebra (ZMod p) K] [Module.Free (ZMod p) K],
+Nat.card K = p ^ m → Module.finrank (ZMod p) K = m →
+∀ (Q : K → ZMod p),
+Nat.card {y : K // ∀ x, Q (x + y) - Q x - Q y = 0} = p ^ (m - m) →
+∀ lam : K, ‖∑ x : K, (Complex.exp (2 * Real.pi * Complex.I / p)) ^ (Q x - Algebra.trace (ZMod p) K (lam * x)).val‖ = (p : ℝ) ^ (m / 2)
 
 end Audit.A3140s2

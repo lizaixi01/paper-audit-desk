@@ -4,24 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3461s2
 
-noncomputable def domNum {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  sInf {n : ℕ | ∃ S : Finset V, S.card = n ∧
-    ∀ v : V, ∃ u ∈ S, v = u ∨ G.Adj v u}
+def IsDomSet {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v, v ∉ S → ∃ u, u ∈ S ∧ G.Adj u v
 
-noncomputable def totalDomNum {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  sInf {n : ℕ | ∃ S : Finset V, S.card = n ∧
-    ∀ v : V, ∃ u ∈ S, G.Adj v u}
+def IsTotalDomSet {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ v, ∃ u, u ∈ S ∧ G.Adj u v
 
-noncomputable def pairedDomNum {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  sInf {n : ℕ | ∃ S : Finset V, S.card = n ∧
-    (∀ v : V, ∃ u ∈ S, G.Adj v u) ∧
-    ∃ f : S → S, Function.Involutive f ∧
-      (∀ v : S, G.Adj v (f v)) ∧
-      (∀ v : S, f v ≠ v)}
+def IsPairedDomSet {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  IsTotalDomSet G S ∧ ∃ p : V → V, ∀ v, v ∈ S → p v ∈ S ∧ G.Adj v (p v) ∧ p (p v) = v ∧ p v ≠ v
+
+noncomputable def gammaN {V : Type} (G : SimpleGraph V) : ℕ :=
+  sInf {k | ∃ S : Finset V, IsDomSet G S ∧ S.card = k}
+
+noncomputable def gammaTN {V : Type} (G : SimpleGraph V) : ℕ :=
+  sInf {k | ∃ S : Finset V, IsTotalDomSet G S ∧ S.card = k}
+
+noncomputable def gammaPrN {V : Type} (G : SimpleGraph V) : ℕ :=
+  sInf {k | ∃ S : Finset V, IsPairedDomSet G S ∧ S.card = k}
 
 def claim_1 : Prop :=
-  ∀ {V : Type*} [Fintype V] (G : SimpleGraph V),
-    (∀ v : V, ∃ u : V, G.Adj v u) →
-    domNum G ≤ totalDomNum G ∧ totalDomNum G ≤ pairedDomNum G
+  ∀ (V : Type) (G : SimpleGraph V),
+    (∀ v, ∃ u, G.Adj v u) → gammaN G ≤ gammaTN G ∧ gammaTN G ≤ gammaPrN G
 
 end Audit.A3461s2

@@ -1,22 +1,34 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3070s4
 
+/-- The paper's global setup: q = p^s is a prime power, r = q^m,
+    g_i in F_r^* has order n_i, r - 1 = n_i * N_i,
+    and gcd(n_i, n_j) = 1 for i ≠ j.
+    N = {1, ..., u}, η : N → Z is a family of Gauss period values
+    indexed by cyclotomic class representatives,
+    η' : F_r → Z assigns to each nonzero field element the Gauss period
+    value of the cyclotomic class it belongs to. -/
+
 def claim_1 : Prop :=
-  ∀ (p s m u q r n : ℕ) (Fq Fr : Type*) [Field Fq] [DecidableEq Fq] [Fintype Fq] [Field Fr] [Fintype Fr] [Algebra Fq Fr]
-    (α : Frˣ) (g : ℕ → Frˣ) (ni Ni : ℕ → ℕ) (a : ℕ → Fr) (eta : ℕ → ℕ → ℂ) (etaBar : ℕ → ℂ) (Cj : ℕ → ℕ → Finset Fr),
-    Nat.Prime p → 0 < s → 0 < m → q = p ^ s → r = q ^ m → Fintype.card Fq = q → Fintype.card Fr = r →
-    (∀ x : Frˣ, ∃ k : ℕ, x = α ^ k) →
-    (∀ i : ℕ, i < u → g i = α ^ (Ni i)) → (∀ i : ℕ, i < u → orderOf (g i) = ni i) →
-    (∀ i : ℕ, i < u → r - 1 = ni i * Ni i) →
-    (∀ i : ℕ, ∀ j : ℕ, i < u → j < u → i ≠ j → Nat.gcd (ni i) (ni j) = 1) →
-    n = ∏ i ∈ Finset.range u, ni i → q = 2 →
-    (∀ i : ℕ, i < u → ∀ j : ℕ, ∀ x : Fr, x ∈ Cj (Ni i) j ↔ ∃ k : ℕ, x = ((α ^ j * (α ^ (Ni i)) ^ k : Frˣ) : Fr)) →
-    (∀ i : ℕ, i < u → a i = 0 → etaBar i = (ni i : ℂ)) →
-    (∀ i : ℕ, i < u → ∀ j : ℕ, ∀ x : Fr, x ∈ Cj (Ni i) j → etaBar i = eta (Ni i) j) →
-    ((Finset.univ.filter fun t : Fin n => Algebra.trace Fq Fr (∑ i ∈ Finset.range u, a i * (g i : Fr) ^ (t : ℕ)) ≠ 0).card : ℂ) =
-      (n : ℂ) / 2 - (1 : ℂ) / 2 * ∏ i ∈ Finset.range u, etaBar i
+  ∀ (p : ℕ) (hp : Nat.Prime p) (s : ℕ) (hs : 0 < s) (m : ℕ) (hm : 0 < s * m) (u : ℕ) (hu : 0 < u),
+  let q := p ^ s
+  let r := p ^ (s * m)
+  ∀ (n : Fin u → ℕ) (N : Fin u → ℕ)
+    (hn : ∀ i, 0 < n i)
+    (hN : ∀ i, 0 < N i)
+    (hr : ∀ i, r - 1 = n i * N i)
+    (hc : ∀ i j, i ≠ j → Nat.Coprime (n i) (n j)),
+  ∀ (η : Fin u → ℕ → ℤ)
+    (hη : ∀ i, ∑ j ∈ Finset.range (N i), η i j = -1)
+    (hη0 : ∀ i, η i 0 = n i)
+    (a : Fin u → ZMod p),
+  let n_prod := ∏ i, n i
+  (q = 2 →
+    (n_prod : ℤ) / 2 - (1 : ℤ) / 2 * ∏ i : Fin u, η i (0 : ℕ) =
+    (n_prod : ℤ) / 2 - (1 : ℤ) / 2 * ∏ i : Fin u,
+      (if a i = 0 then (n i : ℤ) else η i (0 : ℕ)))
 
 end Audit.A3070s4

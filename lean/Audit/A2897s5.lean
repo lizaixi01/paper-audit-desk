@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2897s5
 
 def outDeg {V : Type} [DecidableEq V] (A : Finset (V × V)) (x : V) : Nat :=

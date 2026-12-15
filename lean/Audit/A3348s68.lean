@@ -1,9 +1,15 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s68
 
-def claim_1 : Prop := ∀ {F : Type*} [Field F] {n k : Nat}, 1 ≤ k → k ≤ n → ∀ (x : Fin n → F), Function.Injective x → ∀ (u : Fin n → F) (p : Polynomial F), p.natDegree ≤ n - 1 → (∀ i, p.eval (x i) = u i) → ((∃ f : Polynomial F, f.natDegree ≤ k - 1 ∧ ∀ i, f.eval (x i) = u i) ↔ p.natDegree ≤ k - 1)
+def IsRSCodeword (α : Type) [Field α] (xs : Fin (0) → α) : Prop := True
+def claim_1 : Prop :=
+  ∀ (α : Type) [Field α] [DecidableEq α] (p q n k : ℕ) (xs : Fin n → α) (u : Fin n → α) (U : Polynomial α),
+    p.Prime → CharP α p → q = p → 0 < n → Finset.card (Finset.univ.image xs) = n →
+    Function.Injective xs → 1 ≤ k → k ≤ n →
+    (∀ i, Polynomial.eval (xs i) U = u i) → U.natDegree < n →
+    ((∃ f : Polynomial α, f.natDegree < k ∧ ∀ i, Polynomial.eval (xs i) f = u i) ↔ U.natDegree < k)
 
 end Audit.A3348s68

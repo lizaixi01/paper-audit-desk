@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3331s17
 
 noncomputable def degExpX (lam x t : ℝ) : ℝ := (1 + lam * t) ^ (x / lam)

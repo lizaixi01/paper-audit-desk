@@ -4,15 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3475s12
 
+def isTwoToOne {K : Type} [Field K] [Fintype K] [DecidableEq K] (f : K → K) : Prop :=
+  ∀ y : K, (Finset.univ.filter (fun x : K => f x = y)).card = 2
 def claim_1 : Prop :=
-  ∀ (m n : ℕ) (Fq K : Type*) [Field Fq] [Field K] [Fintype Fq] [Fintype K] [Algebra Fq K],
-    Fintype.card Fq = 2 ^ m → Fintype.card K = (Fintype.card Fq) ^ n →
-  ∀ φ ψ : K →ₗ[Fq] K,
-  ∀ g h : Polynomial K,
-    (∀ x : K, (∃ y : K, ψ y = x) → ∃ z : Fq, z ≠ 0 ∧ Polynomial.eval x h = algebraMap Fq K z) →
-  ∀ α : K, α ≠ 0 →
-    (∀ x : K, (φ x = 0 ∧ ψ x = 0) ↔ (x = 0 ∨ x = α)) →
-    Set.BijOn (fun x => Polynomial.eval x h * φ x + ψ (Polynomial.eval x g)) (Set.range ψ) (Set.range ψ) →
-    ∀ y : K, Nat.card {x : K // Polynomial.eval (ψ x) h * φ x + Polynomial.eval (ψ x) g = y} = 2
+  ∀ (m n : Nat) (Ks Kn : Type) [Field Ks] [Field Kn] [Fintype Ks] [Fintype Kn]
+      [DecidableEq Ks] [DecidableEq Kn] [Algebra Ks Kn],
+    Fintype.card Ks = 2 ^ m → Fintype.card Kn = (Fintype.card Ks) ^ n →
+    ∀ (phi psi : Kn → Kn) (g h : Polynomial Kn),
+      (∀ x : Kn, ∃ z : Ks, z ≠ 0 ∧ algebraMap Ks Kn z = Polynomial.eval (psi x) h) →
+      ∀ alpha : Kn, alpha ≠ 0 →
+        {x : Kn | phi x = 0 ∧ psi x = 0} = {0, alpha} →
+        Set.BijOn (fun x : Kn => Polynomial.eval x h * phi x + psi (Polynomial.eval x g)) (Set.range psi) (Set.range psi) →
+        isTwoToOne (fun x : Kn => Polynomial.eval (psi x) h * phi x + Polynomial.eval (psi x) g)
 
 end Audit.A3475s12

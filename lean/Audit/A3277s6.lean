@@ -1,23 +1,49 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3277s6
 
-def digInt (M : ℤ) (i : ℕ) (a : ℤ) : ℤ := (a / M ^ i) % M
+def digit (M n a : Nat) (i : Fin n) : Nat :=
+  (a / M ^ i.val) % M
 
-def setA1 (n : ℕ) (M : ℤ) : Set ℤ := {a | 0 ≤ a ∧ a < M ^ n ∧ ∀ i : ℕ, i < n → digInt M i a = 0 ∨ digInt M i a = 1 ∨ digInt M i a = 3}
+def allowedA (M n : Nat) : Finset Nat :=
+  (Finset.range (M ^ n)).filter fun a =>
+    ∀ i : Fin n, digit M n a i ∈ ({0, 1, 3} : Finset Nat)
 
-def setB1 (n : ℕ) (M : ℤ) : Set ℤ := {a | 0 ≤ a ∧ a < M ^ n ∧ ∀ i : ℕ, i < n → digInt M i a = 0 ∨ digInt M i a = 1 ∨ digInt M i a = 3}
+def allowedB (M n : Nat) : Finset Nat :=
+  allowedA M n
 
-def setC1 (n : ℕ) (M : ℤ) : Set ℤ := {c | 0 ≤ c ∧ c < M ^ n ∧ ∀ i : ℕ, i < n → digInt M i c = 1 ∨ digInt M i c = 3 ∨ digInt M i c = 4}
+def allowedC (M n : Nat) : Finset Nat :=
+  (Finset.range (M ^ n)).filter fun c =>
+    ∀ i : Fin n, digit M n c i ∈ ({1, 3, 4} : Finset Nat)
 
-def setG1 (n : ℕ) (M : ℤ) : Set (ℤ × ℤ) := {p | p.1 ∈ setA1 n M ∧ p.2 ∈ setB1 n M ∧ ∀ i : ℕ, i < n → digInt M i p.1 ≠ digInt M i p.2}
+def constructedG (M n : Nat) : Finset (Nat × Nat) :=
+  ((allowedA M n).product (allowedB M n)).filter fun p =>
+    ∀ i : Fin n, digit M n p.1 i ≠ digit M n p.2 i
 
-def sumSet1 (n : ℕ) (M : ℤ) : Set ℤ := {x | ∃ p ∈ setG1 n M, p.1 + p.2 = x}
+def sumSet (M n : Nat) : Finset Nat :=
+  (constructedG M n).image fun p => p.1 + p.2
 
-def diffSet1 (n : ℕ) (M : ℤ) : Set ℤ := {x | ∃ p ∈ setG1 n M, p.1 - p.2 = x}
+def differences (M n : Nat) : Finset Int :=
+  (constructedG M n).image fun p => (p.1 : Int) - p.2
 
-def claim_1 : Prop := ∀ n : ℕ, ∀ M : ℤ, 7 ≤ M → setA1 n M = setB1 n M ∧ Set.ncard (setA1 n M) = 3 ^ n ∧ Set.ncard (setB1 n M) = 3 ^ n ∧ Set.ncard (setC1 n M) = 3 ^ n ∧ Set.ncard (sumSet1 n M) ≤ 3 ^ n ∧ Set.ncard (diffSet1 n M) = Set.ncard (setG1 n M) ∧ Set.ncard (setG1 n M) = 6 ^ n ∧ Set.ncard (diffSet1 n M) = 6 ^ n ∧ (3 ^ n : ℝ) ^ (Real.log 6 / Real.log 3) = (6 ^ n : ℝ)
+def claim_1 : Prop :=
+  ∀ n M : Nat, 0 < n → 7 ≤ M →
+    let A := allowedA M n
+    let B := allowedB M n
+    let C := sumSet M n
+    let G := constructedG M n
+    let N := 3 ^ n
+    A = B ∧
+    A.card ≤ N ∧
+    B.card ≤ N ∧
+    C.card ≤ N ∧
+    A.card = N ∧
+    B.card = N ∧
+    C.card = N ∧
+    C = allowedC M n ∧
+    G.card = 6 ^ n ∧
+    (differences M n).card = 6 ^ n
 
 end Audit.A3277s6

@@ -4,38 +4,46 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3549s1
 
-variable {R : Type} [CommRing R] {E : Set R} {J : Ideal R}
+def rPlusE {R : Type*} [CommRing R] {T : Type*} [CommRing T]
+    [Algebra R T] (E : Submodule R T) : Set T :=
+  {z : T | ∃ r : R, ∃ e ∈ E, z = algebraMap R T r + e}
 
-def RPlusE (E : Set R) : Set R := E
+def eColonE {R : Type*} [CommRing R] {T : Type*} [CommRing T]
+    [Algebra R T] (E : Submodule R T) : Set T :=
+  {z : T | ∀ e ∈ E, z * e ∈ E}
 
-def EE (E : Set R) : Prop := ∀ ⦃x y : R⦄, x ∈ E → y ∈ E → x * y ∈ E
-
-def Claim1a (E : Set R) : Prop :=
-  EE E → ∃ S : Set R,
-    (∀ r : R, r ∈ S) ∧ (∀ e : R, e ∈ E → e ∈ S) ∧
-      (∀ x : R, x ∈ S → ∀ e : R, e ∈ E → x * e ∈ E) ∧
-      (∀ x y : R, x ∈ S → y ∈ S → x * y ∈ S)
-
-def Claim1b (E : Set R) : Prop :=
-  EE E → (∀ r : R, r ∈ RPlusE E) ∧
-    (∀ x y : R, x ∈ RPlusE E → y ∈ RPlusE E → x * y ∈ RPlusE E) ∧
-    (∀ e : R, e ∈ E → e ∈ RPlusE E) ∧
-    (∀ x : R, x ∈ RPlusE E → ∀ e : R, e ∈ E → x * e ∈ E)
-
-def Claim1c (E : Set R) : Prop :=
-  EE E → (∀ r : R, r + 0 ∈ RPlusE E) ∧
-    (∀ r s : R, r + s ∈ RPlusE E) ∧
-    (∀ x : R, x ∈ RPlusE E → x ∈ E → x ∈ E) ∧
-    (∀ r : R, r ∈ E → r ∈ RPlusE E)
-
-def Claim1d (E : Set R) (J : Ideal R) : Prop :=
-  EE E →
-    (∀ j : R, j ∈ J → ∀ e : R, e ∈ E → j + e ∈ RPlusE E) ∧
-    (∀ x : R, x ∈ RPlusE E → ∀ j : R, j ∈ J → x * (j + 0) ∈ RPlusE E) ∧
-    (∀ r : R, r ∈ J → r ∈ RPlusE E) ∧
-    (∀ r : R, r ∈ RPlusE E → r ∈ E → r ∈ J)
+def jPlusE {R : Type*} [CommRing R] {T : Type*} [CommRing T]
+    [Algebra R T] (E : Submodule R T) (J : Ideal R) : Set T :=
+  {z : T | ∃ j ∈ J, ∃ e ∈ E, z = algebraMap R T j + e}
 
 def claim_1 : Prop :=
-  ∀ (E : Set R) (J : Ideal R), Claim1a E ∧ Claim1b E ∧ Claim1c E ∧ Claim1d E J
+  ∀ (R : Type*) [CommRing R] (T : Type*) [CommRing T]
+    [Algebra R T] (E : Submodule R T) (J : Ideal R),
+    let EE : Prop := ∀ x ∈ E, ∀ y ∈ E, x * y ∈ E
+    let RR : Set T := Set.range (algebraMap R T)
+    (EE ↔
+      ∃ S : Subring T,
+        RR ⊆ (S : Set T) ∧ (E : Set T) ⊆ (S : Set T) ∧
+        ∀ s ∈ (S : Set T), ∀ e ∈ E, s * e ∈ E) ∧
+    (EE →
+      rPlusE E ⊆ eColonE E ∧
+      ∃ S : Subring T,
+        (S : Set T) = rPlusE E ∧ RR ⊆ (S : Set T) ∧
+        (E : Set T) ⊆ (S : Set T) ∧
+        ∀ s ∈ (S : Set T), ∀ e ∈ E, s * e ∈ E) ∧
+    (EE →
+      (∀ r : R, algebraMap R T r ∈ rPlusE E) ∧
+      (∀ r : R, ∃ x : T,
+        x ∈ rPlusE E ∧
+        (∃ q : T, (algebraMap R T r - q) = 0 ∧ q ∈ E))) ∧
+    (EE →
+      (E : Set T) ⊆ jPlusE E J ∧
+      ∃ I : Ideal T,
+        (I : Set T) = jPlusE E J ∧
+        (∀ r : R, algebraMap R T r ∈ I ↔
+          ∃ j ∈ J, ∃ e ∈ E,
+            algebraMap R T j + e = algebraMap R T r) ∧
+        (∀ x ∈ I, ∀ y ∈ I, x - y ∈ I) ∧
+        (∀ x ∈ I, ∀ t : T, t * x ∈ I))
 
 end Audit.A3549s1

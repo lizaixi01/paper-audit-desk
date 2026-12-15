@@ -4,19 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3522s11
 
-def CX {n : ℕ} (G : SimpleGraph (Fin n)) (X Y : Finset (Fin n)) : Set (Fin n) :=
-  {v | v ∉ X ∧ (∀ a, a ∈ Y → G.Adj v a) ∧ (∀ b, b ∈ X → b ∉ Y → ¬ G.Adj v b)}
+def ip {W : Type} [NormedAddCommGroup W] [InnerProductSpace ℝ W] (x y : W) : ℝ :=
+  @inner ℝ W _ x y
+
+def Cset {V : Type} (G : SimpleGraph V) (X A : Set V) : Set V :=
+  {w | w ∉ X ∧ (∀ a ∈ A, G.Adj w a) ∧ (∀ x ∈ X, x ∉ A → ¬ G.Adj w x)}
+
 def claim_1 : Prop :=
-  ∀ α : ℝ, 0 < α → α < 1 →
-    ∃ M₁ M₂ : ℕ, 0 < M₁ ∧ 0 < M₂ ∧
-      ∀ (n d : ℕ) (v : Fin n → EuclideanSpace ℝ (Fin d)) (G : SimpleGraph (Fin n)),
+  ∀ a : ℝ, 0 < a → a < 1 →
+    ∃ M1 M2 : ℕ, 0 < M1 ∧ 0 < M2 ∧
+      ∀ (V : Type) [Fintype V] (W : Type) [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+        (v : V → W) (G : SimpleGraph V),
         (∀ i, ‖v i‖ = 1) →
-        (∀ i j, i ≠ j → @inner ℝ (EuclideanSpace ℝ (Fin d)) _ (v i) (v j) = α ∨ @inner ℝ (EuclideanSpace ℝ (Fin d)) _ (v i) (v j) = -α) →
-        (∀ i j, G.Adj i j ↔ @inner ℝ (EuclideanSpace ℝ (Fin d)) _ (v i) (v j) = -α) →
-        ∀ X : Finset (Fin n),
-          (∀ a ∈ X, ∀ b ∈ X, a ≠ b → ¬ G.Adj a b) →
-          M₁ ≤ X.card →
-          (∀ x ∈ CX G X ∅, Nat.card {w // w ∈ CX G X ∅ ∧ G.Adj x w} ≤ Nat.ceil (((1 - α) / (2 * α)) ^ 2)) ∧
-          (∀ Y : Finset (Fin n), Y ⊆ X → Y.Nonempty → Y ≠ X → Nat.card ↥(CX G X Y) ≤ M₂)
+        (∀ i j, i ≠ j → ip (v i) (v j) = a ∨ ip (v i) (v j) = -a) →
+        (∀ i j, G.Adj i j ↔ ip (v i) (v j) = -a) →
+        ∀ X : Set V,
+          (∀ x ∈ X, ∀ y ∈ X, x ≠ y → ¬ G.Adj x y) →
+          M1 ≤ X.ncard →
+          (∀ w ∈ Cset G X ∅,
+            Set.ncard {y | y ∈ Cset G X ∅ ∧ G.Adj w y} ≤ Nat.ceil (((1 - a) / (2 * a)) ^ 2)) ∧
+          (∀ Y : Set V, Y.Nonempty → Y ⊂ X → (Cset G X Y).ncard ≤ M2)
 
 end Audit.A3522s11

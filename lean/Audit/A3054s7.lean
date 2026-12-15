@@ -1,44 +1,46 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3054s7
 
-def IsTournament {V : Type} (R : V → V → Prop) : Prop :=
-  (∀ a : V, ¬ R a a) ∧ (∀ a b : V, a ≠ b → (R a b ↔ ¬ R b a))
+def IsTournament (V : Type) (E : V → V → Prop) : Prop :=
+  (∀ v : V, ¬ E v v) ∧
+    ∀ u v : V, u ≠ v → (E u v ∧ ¬ E v u) ∨ (E v u ∧ ¬ E u v)
 
-def HasInducedIso {VH VG : Type} (H : VH → VH → Prop) (G : VG → VG → Prop) : Prop :=
-  ∃ f : VH → VG, Function.Injective f ∧ ∀ a b : VH, H a b ↔ G (f a) (f b)
+def IsTransitiveOn (V : Type) (E : V → V → Prop) (X : Finset V) : Prop :=
+  ∀ u ∈ X, ∀ v ∈ X, ∀ w ∈ X, E u v → E v w → E u w
 
-def SFreeTournament {VS VT : Type} (S : VS → VS → Prop) (T : VT → VT → Prop) : Prop :=
-  ¬ HasInducedIso S T
+noncomputable def TournamentAlpha (V : Type) (E : V → V → Prop) : ℕ :=
+  sSup {n : ℕ | ∃ X : Finset V, IsTransitiveOn V E X ∧ X.card = n}
 
-def IsTransitiveSet {V : Type} (R : V → V → Prop) (s : Set V) : Prop :=
-  ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, R a b → R b c → R a c
+def TournamentFree (VS : Type) (ES : VS → VS → Prop) (VT : Type) (ET : VT → VT → Prop) : Prop :=
+  ∀ f : VS → VT, Function.Injective f → ¬ (∀ a b : VS, ES a b ↔ ET (f a) (f b))
 
-def HasErdosHajnalPropertyTournament {VS : Type} [Fintype VS] (S : VS → VS → Prop) : Prop :=
-  ∃ δ : ℝ, 0 < δ ∧
-    ∀ (VT : Type) [Fintype VT] (T : VT → VT → Prop), IsTournament T → SFreeTournament S T →
-      ∃ s : Set VT, IsTransitiveSet T s ∧ (s.ncard : ℝ) ≥ (Fintype.card VT : ℝ) ^ δ
+def HasErdosHajnalProperty (V : Type) (E : V → V → Prop) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ ∀ (VT : Type) [Fintype VT] (ET : VT → VT → Prop),
+    IsTournament VT ET → TournamentFree V E VT ET →
+      (TournamentAlpha VT ET : ℝ) ≥ (Fintype.card VT : ℝ) ^ δ
 
-def SubstAdj {X Y : Type} (R1 : X → X → Prop) (R2 : Y → Y → Prop) (v : X) :
-    ({x // x ≠ v} ⊕ Y) → ({x // x ≠ v} ⊕ Y) → Prop
-  | Sum.inl x, Sum.inl y => R1 x.1 y.1
-  | Sum.inl x, Sum.inr _ => R1 x.1 v
-  | Sum.inr _, Sum.inl y => R1 v y.1
-  | Sum.inr x, Sum.inr y => R2 x y
-
-def ObtainedBySubstitutionTournament {V X Y : Type} [Fintype X] [Fintype Y]
-    (S : V → V → Prop) (S1 : X → X → Prop) (S2 : Y → Y → Prop) : Prop :=
-  2 ≤ Fintype.card X ∧ 2 ≤ Fintype.card Y ∧
-    ∃ v : X, ∃ e : V ≃ ({x // x ≠ v} ⊕ Y),
-      ∀ a b : V, S a b ↔ SubstAdj S1 S2 v (e a) (e b)
+def ObtainedBySubstitution (V1 : Type) (E1 : V1 → V1 → Prop) (V2 : Type) (E2 : V2 → V2 → Prop)
+    (VS : Type) (ES : VS → VS → Prop) : Prop :=
+  ∃ v : V1, ∃ e : VS ≃ ({x : V1 // x ≠ v} ⊕ V2),
+    (∀ (x y : {x : V1 // x ≠ v}) (a b : VS), e a = Sum.inl x → e b = Sum.inl y →
+      (ES a b ↔ E1 x.1 y.1)) ∧
+    (∀ (x y : V2) (a b : VS), e a = Sum.inr x → e b = Sum.inr y →
+      (ES a b ↔ E2 x y)) ∧
+    (∀ (x : {x : V1 // x ≠ v}) (y : V2) (a b : VS), e a = Sum.inl x → e b = Sum.inr y →
+      (ES a b ↔ E1 x.1 v)) ∧
+    (∀ (x : V2) (y : {x : V1 // x ≠ v}) (a b : VS), e a = Sum.inr x → e b = Sum.inl y →
+      (ES a b ↔ E1 v y.1))
 
 def claim_1 : Prop :=
-  ∀ (V1 : Type) [Fintype V1] (S1 : V1 → V1 → Prop), IsTournament S1 →
-    ∀ (V2 : Type) [Fintype V2] (S2 : V2 → V2 → Prop), IsTournament S2 →
-      HasErdosHajnalPropertyTournament S1 → HasErdosHajnalPropertyTournament S2 →
-      ∀ (V : Type) [Fintype V] (S : V → V → Prop), IsTournament S →
-        ObtainedBySubstitutionTournament S S1 S2 → HasErdosHajnalPropertyTournament S
+  ∀ (V1 V2 VS : Type) [Fintype V1] [Fintype V2] [Fintype VS]
+    (E1 : V1 → V1 → Prop) (E2 : V2 → V2 → Prop) (ES : VS → VS → Prop),
+    IsTournament V1 E1 → IsTournament V2 E2 → IsTournament VS ES →
+    2 ≤ Fintype.card V1 → 2 ≤ Fintype.card V2 →
+    HasErdosHajnalProperty V1 E1 → HasErdosHajnalProperty V2 E2 →
+    ObtainedBySubstitution V1 E1 V2 E2 VS ES →
+    HasErdosHajnalProperty VS ES
 
 end Audit.A3054s7

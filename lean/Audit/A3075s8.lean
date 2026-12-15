@@ -1,24 +1,25 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3075s8
 
-def evalQ {K : Type} [Field K] (q n : Nat) (f : Fin n → K) (x : K) : K :=
-  ∑ i, f i * x ^ (q ^ i.val)
+def IsQPolynomial (F : Type) [Field F] (q : ℕ) (f : F → F) : Prop :=
+  ∃ m : ℕ, ∃ a : Fin m → F, ∀ x : F, f x = ∑ i : Fin m, a i * x ^ (q ^ i.val)
 
 def claim_1 : Prop :=
-  ∀ (q n : Nat) (K : Type) [Field K] [Fintype K],
-    0 < n →
-    (∃ p m : Nat, Nat.Prime p ∧ 0 < m ∧ q = p ^ m) →
-    Fintype.card K = q ^ n →
-    ∀ L1 L2 : Fin n → K, ∀ ρ : K ≃+* K,
-      Function.Bijective (evalQ q n L1) →
-      Function.Bijective (evalQ q n L2) →
-      ((fun b : K => fun x : K => b * x) '' Set.univ =
-        (fun a : K => fun x : K => evalQ q n L1 (ρ a * evalQ q n L2 x)) '' Set.univ) →
-      ∃ r : Int, ∃ c d : K, c ≠ 0 ∧ d ≠ 0 ∧
-        (∀ i : Fin n, L1 i = if i.val = (r % (n : Int)).toNat then c else 0) ∧
-        (∀ i : Fin n, L2 i = if i.val = (((n : Int) - r) % (n : Int)).toNat then d else 0)
+  ∀ (F : Type) [Field F] [Fintype F] (q n : ℕ),
+    n > 0 →
+    Fintype.card F = q ^ n →
+    ∀ (L₁ L₂ : F → F) (ρ : F ≃+* F),
+      IsQPolynomial F q L₁ →
+      IsQPolynomial F q L₂ →
+      Function.Bijective L₁ →
+      Function.Bijective L₂ →
+      ({f : F → F | ∃ b : F, ∀ x : F, f x = b * x} : Set (F → F)) =
+      ({f : F → F | ∃ a : F, ∀ x : F, f x = L₁ (ρ a * L₂ x)} : Set (F → F)) →
+      ∃ (c d : F) (r : ℕ), c ≠ 0 ∧ d ≠ 0 ∧ r < n ∧
+        (∀ x : F, L₁ x = c * x ^ (q ^ r)) ∧
+        (∀ x : F, L₂ x = d * x ^ (q ^ (n - r)))
 
 end Audit.A3075s8

@@ -4,25 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3307s31
 
-noncomputable def avgSqNat (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
+noncomputable def PhiSeq : ℕ → Finset ℕ :=
+  fun N => Finset.Ico (2 ^ N) (2 ^ N + N)
+
+noncomputable def fFun : ℕ → ℂ :=
+  fun n => ∑ k ∈ Finset.range (n + 1), (if n = 2 ^ k then ((Real.sqrt (k : ℝ) : ℂ)) else 0)
+
+noncomputable def avgSq (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
   (∑ n ∈ Φ N, ‖f n‖ ^ 2) / (Φ N).card
-noncomputable def besNormNat (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
-  Real.sqrt (Filter.limsup (avgSqNat Φ f) Filter.atTop)
-noncomputable def inL2Nat (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∀ N, avgSqNat Φ f N ≤ C
-noncomputable def exPhi (N : ℕ) : Finset ℕ :=
-  Finset.Ico (2 ^ N) (2 ^ N + N)
-noncomputable def exf (n : ℕ) : ℂ :=
-  @ite ℂ (∃ k : ℕ, n = 2 ^ k) (Classical.propDecidable _)
-    ((Real.sqrt (Nat.log 2 n) : ℝ) : ℂ) 0
-noncomputable def truncf (k : ℕ) (n : ℕ) : ℂ :=
-  @ite ℂ (‖exf n‖ ≤ (k : ℝ)) (Classical.propDecidable _) (exf n) 0
-noncomputable def claim_1 : Prop :=
-  inL2Nat exPhi exf ∧
-  (∀ N : ℕ, 0 < N → avgSqNat exPhi exf N = 1) ∧
-  (¬ ∃ g : ℕ → ℕ → ℂ, (∀ j : ℕ, ∃ C : ℝ, ∀ n : ℕ, ‖g j n‖ ≤ C) ∧
-    Filter.Tendsto (fun j => besNormNat exPhi (fun n => exf n - g j n))
-      Filter.atTop (nhds 0)) ∧
-  Filter.Tendsto (fun k => besNormNat exPhi (truncf k)) Filter.atTop (nhds 0)
+
+noncomputable def besSeminorm (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
+  Real.sqrt (Filter.limsup (fun N => avgSq Φ f N) Filter.atTop)
+
+noncomputable def truncFun (k : ℕ) : ℕ → ℂ :=
+  fun n => if ‖fFun n‖ ≤ (k : ℝ) then fFun n else 0
+
+def claim_1 : Prop :=
+  (∀ N : ℕ, 1 ≤ N → avgSq PhiSeq fFun N = 1) ∧
+  besSeminorm PhiSeq fFun = 1 ∧
+  (¬ ∃ g : ℕ → ℕ → ℂ,
+    (∀ k : ℕ, ∃ M : ℝ, ∀ n : ℕ, ‖g k n‖ ≤ M) ∧
+    Filter.Tendsto (fun k => besSeminorm PhiSeq (fun n => fFun n - g k n)) Filter.atTop (nhds 0)) ∧
+  Filter.Tendsto (fun k => besSeminorm PhiSeq (truncFun k)) Filter.atTop (nhds 0)
 
 end Audit.A3307s31

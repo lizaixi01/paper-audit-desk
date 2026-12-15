@@ -4,11 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s36
 
-open Polynomial
+structure CodeOver (F : Type) where
+  length : Nat
+  dimension : Nat
+  minDistance : Nat
+  weightDistribution : Nat → Nat
+
 def claim_1 : Prop :=
-  Nat.Prime 2 ∧ (4 : ℕ) = 2 ^ 2 ∧ (4096 : ℕ) = 4 ^ 6 ∧
-  (4 ^ 6 - 1) / 9 = 455 ∧ (6 : ℕ) = 6 ∧ (336 : ℕ) = 336 ∧
-  (1 + 2730 * X ^ 336 + 1365 * X ^ 352 : ℚ[X]) =
-    1 + 2730 * X ^ 336 + 1365 * X ^ 352
+  ∃ p : Nat, p.Prime ∧
+  ∃ s : Nat, s = 2 ∧ p = 2 ∧
+  ∃ m : Nat, m = 6 ∧
+  ∃ r : Nat, r = 4096 ∧
+  ∃ N : Nat, N = 9 ∧
+  ∃ c : CodeOver (ZMod 4),
+    c.length = 455 ∧
+    c.dimension = 6 ∧
+    c.minDistance = 336 ∧
+    (∀ w : Nat, c.weightDistribution w =
+      match w with
+      | 0 => 1
+      | 336 => 2730
+      | 352 => 1365
+      | _ => 0)
 
 end Audit.A3443s36

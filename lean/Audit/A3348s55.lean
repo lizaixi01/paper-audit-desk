@@ -1,22 +1,19 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s55
 
-def FirstSeq (k c j : ℕ) : ℝ :=
+def Aseq (k c j : ℕ) : ℝ :=
   (Nat.choose (k + c - 2 - j) (c - 2) : ℝ)
-def SecondSeq (q p j : ℕ) : ℝ :=
+def Bseq (p q j : ℕ) : ℝ :=
   (Nat.choose (q / p - 1) (j / p) : ℝ)
-def ProductSeq (q p k c j : ℕ) : ℝ :=
-  FirstSeq k c j * SecondSeq q p j
-def LogConcaveOn (f : ℕ → ℝ) (k : ℕ) : Prop :=
-  ∀ i, 0 < i → i < k → f (i - 1) * f (i + 1) ≤ (f i) ^ 2
+def LogConcaveAt (a : ℕ → ℝ) (j : ℕ) : Prop :=
+  a (j - 1) * a (j + 1) ≤ (a j) ^ 2
 def claim_1 : Prop :=
-  ∀ (q p k c : ℕ),
-    0 < p → p ≤ q → 2 ≤ c →
-    LogConcaveOn (fun j => FirstSeq k c j) k ∧
-    LogConcaveOn (fun j => SecondSeq q p j) k ∧
-    LogConcaveOn (fun j => ProductSeq q p k c j) k
+  ∀ (p q k c j : ℕ), Nat.Prime p → p ∣ q → 1 ≤ j →
+    LogConcaveAt (fun t => Aseq k c t) j ∧
+    LogConcaveAt (fun t => Bseq p q t) j ∧
+    LogConcaveAt (fun t => Aseq k c t * Bseq p q t) j
 
 end Audit.A3348s55

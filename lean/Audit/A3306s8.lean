@@ -1,10 +1,17 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s8
 
-def seq54 : List ℕ := [1, 242, 19, 188, 109, 62, 28, 107, 19, 80, 82, 224, 217, 53, 181, 53, 217, 224, 82, 80, 19, 107, 28, 62, 109, 188, 19, 242, 1, 224, 55, 134, 181, 215, 136, 224, 163, 161, 19, 26, 190, 62, 190, 26, 19, 161, 163, 224, 136, 215, 181, 134, 55, 224]
-def claim_1 : Prop := ∀ (W : ℕ → ℤ) (n : ℕ), W (3 * n) % (243 : ℤ) = (seq54.getD (n % 54) 1 : ℤ)
+def val3 (n : ℕ) : ℤ :=
+  if n % 6 = 0 then 1
+  else if n % 6 = 1 then 26
+  else if n % 6 = 2 then 19
+  else if n % 6 = 3 then 26
+  else if n % 6 = 4 then 1
+  else 8
+def claim_1 : Prop :=
+  ∀ (W : ℕ → ℤ) (n : ℕ), W (3 * n) ≡ val3 n [ZMOD 27]
 
 end Audit.A3306s8

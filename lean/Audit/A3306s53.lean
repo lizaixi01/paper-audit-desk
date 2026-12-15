@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s53
 
 def compSumGe (k n m : ℕ) : ℚ := ∑ i ∈ (Fintype.piFinset (fun _ : Fin k => Finset.range (n + 1))).filter (fun i => (∑ j, i j) = n ∧ ∀ j, m ≤ i j), ∏ j, (1 / (Nat.factorial (3 * i j) : ℚ))

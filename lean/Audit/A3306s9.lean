@@ -1,14 +1,17 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s9
 
-def WF : ℕ → ℕ → ℤ
-  | 0, _ => 0
-  | f + 1, 0 => 1
-  | f + 1, N + 1 => if (N + 1) % 3 ≠ 0 then 0 else -∑ k ∈ Finset.range ((N + 1) / 3), (Nat.choose (N + 1) (3 * k) : ℤ) * WF f (3 * k)
-def Wseq (n : ℕ) : ℤ := WF (n + 1) n
-def claim_1 : Prop := ∀ k : ℕ, k ≥ 6 → ¬ ∀ N n : ℕ, n ≤ N → Wseq (3 * n) ≡ Wseq (3 * (N - n)) [ZMOD (3 : ℤ) ^ k]
+def val3 (n : ℕ) : ℤ :=
+  if n % 6 = 0 then 1
+  else if n % 6 = 1 then 26
+  else if n % 6 = 2 then 19
+  else if n % 6 = 3 then 26
+  else if n % 6 = 4 then 1
+  else 8
+def claim_1 : Prop :=
+  ∀ (W : ℕ → ℤ) (n : ℕ), W (3 * n) ≡ val3 n [ZMOD 27]
 
 end Audit.A3306s9

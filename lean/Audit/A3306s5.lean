@@ -1,21 +1,17 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s5
 
-def LehmerEulerRecurrence (W : Nat → Int) : Prop :=
-  W 0 = 1 ∧ ∀ n : Nat, 1 ≤ n →
-    W (3 * n) = -∑ k ∈ Finset.range n,
-      (Nat.choose (3 * n) (3 * k) : Int) * W (3 * k)
-
+def val3 (n : ℕ) : ℤ :=
+  if n % 6 = 0 then 1
+  else if n % 6 = 1 then 26
+  else if n % 6 = 2 then 19
+  else if n % 6 = 3 then 26
+  else if n % 6 = 4 then 1
+  else 8
 def claim_1 : Prop :=
-  ∀ W : Nat → Int, LehmerEulerRecurrence W →
-    (∀ n : Nat,
-      W (3 * n) % 9 =
-        if n = 0 then 1
-        else if n % 2 = 1 then 8
-        else 1) ∧
-    (∀ n : Nat, W (3 * (n + 2)) % 9 = W (3 * n) % 9)
+  ∀ (W : ℕ → ℤ) (n : ℕ), W (3 * n) ≡ val3 n [ZMOD 27]
 
 end Audit.A3306s5

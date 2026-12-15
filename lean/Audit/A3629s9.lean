@@ -4,27 +4,63 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3629s9
 
-noncomputable def claim_1 : Prop :=
-  ∀ (m p : ℕ) (_hm : 2 ≤ m) (_hp : 1 ≤ p),
-    ∀ (A Q : Matrix (Fin m ⊕ Fin p) (Fin m ⊕ Fin p) ℝ),
-      (Matrix.transpose A = A ∧ Matrix.transpose Q = Q ∧ (∀ i j, 0 ≤ A i j) ∧
-        (∀ s : Finset (Fin m ⊕ Fin p), s.Nonempty → s ≠ Finset.univ → ∃ i ∈ s, ∃ j ∉ s, A i j ≠ 0) ∧
-        (∀ i j, i ≠ j → Q i j = -A i j) ∧ (∀ i, Q i i = ∑ j, A i j)) →
-      ∀ (Qred : Matrix (Fin m) (Fin m) ℝ) (QintInv : Matrix (Fin p) (Fin p) ℝ),
-        QintInv * Matrix.submatrix Q Sum.inr Sum.inr = 1 →
-        Qred = Matrix.submatrix Q Sum.inl Sum.inl - Matrix.submatrix Q Sum.inl Sum.inr * QintInv * Matrix.submatrix Q Sum.inr Sum.inl →
-        ∀ (Qhat : Matrix ((Fin m ⊕ Fin p) ⊕ Unit) ((Fin m ⊕ Fin p) ⊕ Unit) ℝ),
-          Qhat = Matrix.fromBlocks Q (Matrix.of fun i _ => -A i i) (Matrix.of fun _ i => -A i i) (Matrix.of fun _ _ => ∑ i, A i i) →
-          ∀ (L : Matrix (Fin m ⊕ Fin p) (Fin m ⊕ Fin p) ℝ),
-            L = Q - Matrix.diagonal (fun i => A i i) →
-            ∀ (Qpinv Qredpinv Qhatpinv Lpinv Qinv : Matrix (Fin m ⊕ Fin p) (Fin m ⊕ Fin p) ℝ),
-              ∀ (Qredpinv' : Matrix (Fin m) (Fin m) ℝ) (Qhatpinv' : Matrix ((Fin m ⊕ Fin p) ⊕ Unit) ((Fin m ⊕ Fin p) ⊕ Unit) ℝ),
-                Qinv * Q = 1 →
-                ∀ (R Rbar : Matrix (Fin m ⊕ Fin p) (Fin m ⊕ Fin p) ℝ),
-                  (∀ a b, R a b = ∑ x, (((fun y => if y = a then (1 : ℝ) else 0) x - (fun y => if y = b then (1 : ℝ) else 0) x) * (∑ y, Qpinv x y * (((fun z => if z = a then (1 : ℝ) else 0) y - (fun z => if z = b then (1 : ℝ) else 0) y))))) →
-                  (∀ a b, Rbar a b = ∑ x, (((fun y => if y = a then (1 : ℝ) else 0) x - (fun y => if y = b then (1 : ℝ) else 0) x) * (∑ y, Lpinv x y * (((fun z => if z = a then (1 : ℝ) else 0) y - (fun z => if z = b then (1 : ℝ) else 0) y))))) →
-                  ((∀ i j : Fin m, R (Sum.inl i) (Sum.inl j) = (∑ x, (((fun y => if y = Sum.inl i then (1 : ℝ) else 0) x - (fun y => if y = Sum.inl j then (1 : ℝ) else 0) x) * (∑ y, Qpinv x y * (((fun z => if z = Sum.inl i then (1 : ℝ) else 0) y - (fun z => if z = Sum.inl j then (1 : ℝ) else 0) y))))) ∧ R (Sum.inl i) (Sum.inl j) = (∑ x, (((fun y => if y = i then (1 : ℝ) else 0) x - (fun y => if y = j then (1 : ℝ) else 0) x) * (∑ y, Qredpinv' x y * (((fun z => if z = i then (1 : ℝ) else 0) y - (fun z => if z = j then (1 : ℝ) else 0) y)))))) ∧
-                   ((∃ i, 0 < A i i) → ∀ a b, R a b = (∑ x, (((fun y => if y = a then (1 : ℝ) else 0) x - (fun y => if y = b then (1 : ℝ) else 0) x) * (∑ y, Qinv x y * (((fun z => if z = a then (1 : ℝ) else 0) y - (fun z => if z = b then (1 : ℝ) else 0) y))))) ∧ R a b = (∑ x, (((fun y => if y = Sum.inl a then (1 : ℝ) else 0) x - (fun y => if y = Sum.inl b then (1 : ℝ) else 0) x) * (∑ y, Qhatpinv' x y * (((fun z => if z = Sum.inl a then (1 : ℝ) else 0) y - (fun z => if z = Sum.inl b then (1 : ℝ) else 0) y)))))) ∧
-                   ((∃ i, 0 < A i i) → ∀ a b, R a b ≤ Rbar a b))
+def quadForm {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι ℝ) (i j : ι) : ℝ :=
+  ∑ a, ∑ b, (((if a = i then (1 : ℝ) else 0) - (if a = j then (1 : ℝ) else 0)) * M a b * ((if b = i then (1 : ℝ) else 0) - (if b = j then (1 : ℝ) else 0)))
+
+def lapL {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.diagonal (fun i => ∑ j, A i j) - A
+
+def loopyQ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  lapL A + Matrix.diagonal (fun i => A i i)
+
+def augQ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Option (Fin n)) (Option (Fin n)) ℝ :=
+  fun i j => match i, j with
+    | some x, some y => loopyQ A x y
+    | some x, none => - A x x
+    | none, some y => - A y y
+    | none, none => ∑ k, A k k
+
+noncomputable def kronRed {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
+    Matrix α α ℝ :=
+  Q.submatrix Subtype.val Subtype.val
+    - (Q.submatrix Subtype.val (fun x : {x : Fin n // x ∉ α} => x.val))
+      * (Q.submatrix (fun x : {x : Fin n // x ∉ α} => x.val) (fun x : {x : Fin n // x ∉ α} => x.val))⁻¹
+      * (Q.submatrix (fun x : {x : Fin n // x ∉ α} => x.val) Subtype.val)
+
+def IsPinverse {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M P : Matrix ι ι ℝ) : Prop :=
+  M * P * M = M ∧ P * M * P = P ∧ Matrix.transpose (M * P) = M * P ∧ Matrix.transpose (P * M) = P * M
+
+def ConnectedAdj {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  ∀ i j, Relation.ReflTransGen (fun x y => x ≠ y ∧ 0 < A x y) i j
+
+def claim_1 : Prop :=
+  ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n))
+    (Qdag : Matrix (Fin n) (Fin n) ℝ)
+    (QredDag : Matrix α α ℝ)
+    (QhatDag : Matrix (Option (Fin n)) (Option (Fin n)) ℝ)
+    (Ldag : Matrix (Fin n) (Fin n) ℝ),
+    Matrix.transpose A = A →
+    (∀ i j, 0 ≤ A i j) →
+    ConnectedAdj A →
+    α ⊂ Finset.univ →
+    2 ≤ α.card →
+    (∀ i : Fin n, i ∈ α ↔ i.val < α.card) →
+    IsPinverse (loopyQ A) Qdag →
+    IsPinverse (kronRed (loopyQ A) α) QredDag →
+    IsPinverse (augQ A) QhatDag →
+    IsPinverse (lapL A) Ldag →
+    ((∀ i j : α,
+        quadForm Qdag i.val j.val =
+          quadForm QredDag i j)
+      ∧
+      ((∃ i, 0 < A i i) →
+        (∀ i j,
+          quadForm (loopyQ A)⁻¹ i j =
+            quadForm QhatDag (some i) (some j))
+        ∧
+        (∀ i j, quadForm Qdag i j ≤ quadForm Ldag i j)))
 
 end Audit.A3629s9

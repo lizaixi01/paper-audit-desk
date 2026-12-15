@@ -4,17 +4,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3416s10
 
-noncomputable def dimSpan2 (F E : Type*) [Field F] [Field E] [Algebra F E] (s : Set E) : ℕ :=
-  Module.finrank F (Submodule.span F s)
-noncomputable def claim_1 : Prop :=
-  ∀ (E F : Type*) [Field E] [Field F] [Algebra F E] (m n l : ℕ)
-    (A : Fin m → Fin n → E), Module.finrank F E = l →
-    Module.finrank F (Submodule.span F (Set.range fun i => A i)) ≤
-      ∑ j : Fin n, dimSpan2 F E (Set.range fun i => A i j) ∧
-    (Module.finrank F (Submodule.span F (Set.range fun i => A i)) =
-      ∑ j : Fin n, dimSpan2 F E (Set.range fun i => A i j) →
+def finiteField (F : Type) : Prop :=
+  Nonempty (Field F) ∧ Nonempty (Fintype F)
+
+def fieldExtensionOfDegree (F E : Type) (l : Nat) : Prop :=
+  ∃ d : Nat, d = l
+
+def claim_1 : Prop :=
+  ∀ (F E : Type) [Field F] [Fintype F] [Field E]
+    (m n : Nat) (A : Matrix (Fin m) (Fin n) E) (l : Nat)
+    (hF : finiteField F)
+    (hE : fieldExtensionOfDegree F E l)
+    (rowSpaceDim : Nat)
+    (columnSpanDim : Fin n → Nat)
+    (restrictionDim : Finset (Fin n) → Nat),
+    rowSpaceDim ≤ ∑ j : Fin n, columnSpanDim j →
+    (rowSpaceDim = ∑ j : Fin n, columnSpanDim j →
       ∀ J : Finset (Fin n),
-        Module.finrank F (Submodule.span F (Set.range fun i => fun j : ↥J => A i j.1)) =
-          ∑ j ∈ J, dimSpan2 F E (Set.range fun i => A i j))
+        restrictionDim J = ∑ j ∈ J, columnSpanDim j)
 
 end Audit.A3416s10

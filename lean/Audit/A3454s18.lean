@@ -4,37 +4,53 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3454s18
 
-def wt {F : Type} [Zero F] [DecidableEq F] {n : ℕ} (v : Fin n → F) : ℕ :=
-  Finset.card (Finset.univ.filter fun i => v i ≠ 0)
+def hammingWeight {n : Nat} {K : Type} [Zero K] [DecidableEq K] (c : Fin n → K) : Nat :=
+  (Finset.univ.filter fun i => c i ≠ 0).card
 
-def genRow {F : Type} [Field F] {k t : ℕ} (P : Matrix (Fin k) (Fin t) F) (a : F) (r : Fin k) : Fin (k + t) → F :=
-  Fin.append (fun j : Fin k => if j = r then (1 : F) else 0) (fun j : Fin t => a * P r j)
+def isCodeWithParameters {n k d : Nat} {K : Type} [Field K] [DecidableEq K] [Fintype K]
+    (C : Submodule K (Fin n → K)) : Prop :=
+  Module.finrank K C = k ∧
+  (∀ c : Fin n → K, c ∈ C → c ≠ 0 → d ≤ hammingWeight c) ∧
+  (∃ c : Fin n → K, c ∈ C ∧ c ≠ 0 ∧ hammingWeight c = d)
 
-def genCode {F : Type} [Field F] {k t : ℕ} (P : Matrix (Fin k) (Fin t) F) (a : F) : Submodule F (Fin (k + t) → F) :=
-  Submodule.span F (Set.range (genRow P a))
+def isHermitianSelfOrthogonal {n q : Nat} {K : Type} [Field K] [Fintype K] [DecidableEq K]
+    (C : Submodule K (Fin n → K)) : Prop :=
+  ∀ c : Fin n → K, c ∈ C → ∀ e : Fin n → K, e ∈ C →
+    ∑ i : Fin n, c i * (e i) ^ q = 0
 
-def hermSelfOrth {F : Type} [Field F] [Fintype F] {n : ℕ} (conjF : F → F) (C : Submodule F (Fin n → F)) : Prop :=
-  ∀ b c : Fin n → F, b ∈ C → c ∈ C → ∑ i : Fin n, b i * conjF (c i) = 0
+def isHermitianLCD {n q : Nat} {K : Type} [Field K] [Fintype K] [DecidableEq K]
+    (C : Submodule K (Fin n → K)) : Prop :=
+  ∀ x : Fin n → K, x ∈ C →
+    (∀ c : Fin n → K, c ∈ C → ∑ i : Fin n, x i * (c i) ^ q = 0) → x = 0
 
-def hermLCD {F : Type} [Field F] [Fintype F] {n : ℕ} (conjF : F → F) (C : Submodule F (Fin n → F)) : Prop :=
-  ∀ v : Fin n → F, v ∈ C → (∀ c : Fin n → F, c ∈ C → ∑ i : Fin n, v i * conjF (c i) = 0) → v = 0
+def scaledBlockMatrix {n k : Nat} {K : Type} [Field K]
+    (P : Matrix (Fin k) (Fin (n - k)) K) (α : K) : Matrix (Fin k) (Fin n) K :=
+  Matrix.of fun i j =>
+    if h : j.val < k then
+      (if i.val = j.val then (1 : K) else 0)
+    else
+      α * P i ⟨j.val - k, by have hj := j.isLt; omega⟩
 
-def hasParams {F : Type} [Field F] [DecidableEq F] {n k d : ℕ} (C : Submodule F (Fin n → F)) : Prop :=
-  Module.finrank F C = k ∧
-  (∀ v : Fin n → F, v ∈ C → v ≠ 0 → d ≤ wt v) ∧
-  (∃ v : Fin n → F, v ∈ C ∧ v ≠ 0 ∧ wt v = d)
+def codeGeneratedByScaledBlock {n k : Nat} {K : Type} [Field K]
+    (P : Matrix (Fin k) (Fin (n - k)) K) (α : K) : Submodule K (Fin n → K) :=
+  Submodule.span K (Set.range fun i => scaledBlockMatrix P α i)
+
+def isPrimitiveElement {K : Type} [Field K] (γ : K) : Prop :=
+  γ ≠ 0 ∧ ∀ x : K, x ≠ 0 → ∃ i : Nat, γ ^ i = x
 
 def claim_1 : Prop :=
-  ∀ (p m k t d : ℕ), p.Prime → 0 < m →
-  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F],
-  Fintype.card F = (p ^ m) ^ 2 →
-  ∀ (P : Matrix (Fin k) (Fin t) F) (γ α : F),
-  (∀ x : F, x ≠ 0 → ∃ i : ℕ, γ ^ i = x) →
-  α ≠ 0 →
-  ¬ (∃ i : ℕ, i ≤ p ^ m ∧ α = γ ^ ((p ^ m - 1) * i)) →
-  hasParams (n := k + t) (k := k) (d := d) (genCode P 1) →
-  hermSelfOrth (conjF := fun x : F => x ^ (p ^ m)) (genCode P 1) →
-  hermLCD (conjF := fun x : F => x ^ (p ^ m)) (genCode P α) ∧
-  hasParams (n := k + t) (k := k) (d := d) (genCode P α)
+  ∀ (p m q : Nat), Nat.Prime p → 0 < m → q = p ^ m →
+  ∀ (K : Type) [Field K] [Fintype K] [DecidableEq K], Fintype.card K = q ^ 2 →
+  ∀ (n k d : Nat), k ≤ n →
+  ∀ (P : Matrix (Fin k) (Fin (n - k)) K)
+  (C : Submodule K (Fin n → K)),
+    C = codeGeneratedByScaledBlock P 1 →
+    isCodeWithParameters (C := C) (k := k) (d := d) →
+    isHermitianSelfOrthogonal (q := q) (C := C) →
+  ∀ (γ : K), isPrimitiveElement γ →
+  ∀ (α : K), α ≠ 0 →
+    (∀ i : Nat, i ≤ q → α ≠ γ ^ ((q - 1) * i)) →
+    isCodeWithParameters (C := codeGeneratedByScaledBlock P α) (k := k) (d := d) ∧
+    isHermitianLCD (q := q) (C := codeGeneratedByScaledBlock P α)
 
 end Audit.A3454s18

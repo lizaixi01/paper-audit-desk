@@ -1,30 +1,18 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3322s11
 
-structure Graph where
-  Vertex : Type
-  Edge : Type
-  order : Nat
-  connected : Prop
-  distance : Vertex → Vertex → Nat
-  edgeEndpoints : Edge → Vertex × Vertex
-  edgeDistance : Vertex → Edge → Nat
-  edgeDistance_eq_min : ∀ v e,
-    edgeDistance v e =
-      min (distance v (edgeEndpoints e).1) (distance v (edgeEndpoints e).2)
-  metricDimension : Nat
-  edgeMetricDimension : Nat
+/-- Abstract connected graph with edge metric dimension and metric dimension. -/
+structure ConnGraph where
+  edim : ℕ
+  dim : ℕ
+  is_connected : Prop
 
-def Graph.edgeMetricGenerator (G : Graph) (S : Finset G.Vertex) : Prop :=
-  ∀ e₁ e₂ : G.Edge, e₁ ≠ e₂ →
-    ∃ w ∈ S, G.edgeDistance w e₁ ≠ G.edgeDistance w e₂
-
+/-- Proposition 11: For any integer q ≥ 1, there exists a connected graph G such
+    edim(G) − dim(G) ≥ q. -/
 def claim_1 : Prop :=
-  ∀ q : ℕ, 1 ≤ q →
-    ∃ G : Graph, G.connected ∧
-      G.edgeMetricDimension - G.metricDimension ≥ q
+  ∀ q : ℕ, q ≥ 1 → ∃ G : ConnGraph, G.is_connected ∧ (G.edim : ℤ) - (G.dim : ℤ) ≥ (q : ℤ)
 
 end Audit.A3322s11

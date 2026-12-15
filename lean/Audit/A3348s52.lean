@@ -1,19 +1,20 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s52
 
-def fallingFactorial (x : ℝ) (k : ℕ) : ℝ :=
-  (Finset.range k).prod (fun i => x - (i : ℝ))
-
+open Finset
+def Ncount {F : Type} [Field F] [Fintype F] [DecidableEq F] (k : ℕ) (b : F) (D : Finset F) : ℕ :=
+  ((Finset.powersetCard k D).filter (fun s => ∑ x ∈ s, x = b)).card
+def Ddel {F : Type} [Field F] [Fintype F] [DecidableEq F] (a : ℕ → F) (c : ℕ) : Finset F :=
+  Finset.univ \ (Finset.image a (Finset.range c))
 def claim_1 : Prop :=
-  ∀ (p : ℕ) [Fact (Nat.Prime p)] (n k : ℕ) (D : Finset (ZMod p)),
-    1 ≤ k → k ≤ n → D.card = n → n ≤ p - 2 →
-    ∀ b : ZMod p,
-      let Nk := (D.powerset.filter (fun s => s.card = k ∧ s.sum id = b)).card
-      |(Nk : ℝ) - (1 : ℝ) / (p : ℝ) * (Nat.choose n k : ℝ)
-        + ((-1 : ℝ) ^ k) / (p : ℝ) * (Nat.choose (k + p - n - 1) (p - n - 1) : ℝ)|
-        ≤ (Nat.choose (k + p - n - 2) (p - n - 2) : ℝ)
+  ∀ (p q c k : ℕ) (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F p],
+    Nat.Prime p → p ∣ q → Fintype.card F = q → 3 ≤ c →
+    ∀ (a : ℕ → F) (b : F), Function.Injective a → a 0 = 0 → a 1 = 1 →
+      (Ncount k b (Ddel a c) : ℤ) =
+        (Ncount k b (Ddel a (c - 1)) : ℤ) -
+          (Ncount (k - 1) (b - a (c - 1)) (Ddel a (c - 1)) : ℤ)
 
 end Audit.A3348s52

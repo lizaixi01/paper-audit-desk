@@ -4,41 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3422s21
 
-def FOp (D : Type) := Σ n : Nat, (Fin n → D) → D
+def preservesOp {D : Type*} {k n : Nat} (f : (Fin n -> D) -> D)
+    (R : Set (Fin k -> D)) : Prop :=
+  ∀ rows : Fin n -> (Fin k -> D), (∀ i, rows i ∈ R) ->
+    (fun j => f (fun i => rows i j)) ∈ R
 
-def Rel (D : Type) := Σ m : Nat, (Fin m → D) → Prop
+def polClone {D : Type*} (ΔR : ∀ k : Nat, Set (Fin k -> D)) :
+    ∀ n : Nat, Set ((Fin n -> D) -> D) :=
+  fun n => {f | ∀ k : Nat, preservesOp f (ΔR k)}
 
-def PreservesOp {D : Type} (f : FOp D) (R : Rel D) : Prop :=
-  ∀ rows : Fin f.1 → (Fin R.1 → D), (∀ i, R.2 (rows i)) →
-    R.2 (fun j => f.2 (fun i => rows i j))
+def isClosedClone {D : Type*} (C : ∀ n : Nat, Set ((Fin n -> D) -> D)) : Prop :=
+  (∀ (n : Nat) (i : Fin n), (fun x : Fin n -> D => x i) ∈ C n) ∧
+  (∀ (m n : Nat) (f : (Fin m -> D) -> D), f ∈ C m ->
+    ∀ g : Fin m -> ((Fin n -> D) -> D), (∀ i, g i ∈ C n) ->
+      (fun x : Fin n -> D => f (fun i => g i x)) ∈ C n) ∧
+  (∀ (n : Nat) (g : (Fin n -> D) -> D),
+    (∀ X : Set (Fin n -> D), X.Finite -> ∃ h ∈ C n, ∀ x ∈ X, h x = g x) ->
+      g ∈ C n)
 
-def IsClone {D : Type} (C : Set (FOp D)) : Prop :=
-  (∀ (n : Nat) (i : Fin n), (⟨n, fun x => x i⟩ : FOp D) ∈ C) ∧
-  (∀ (n m : Nat) (f : (Fin n → D) → D) (g : Fin n → (Fin m → D) → D),
-    (⟨n, f⟩ : FOp D) ∈ C → (∀ i, (⟨m, g i⟩ : FOp D) ∈ C) →
-    (⟨m, fun x => f (fun i => g i x)⟩ : FOp D) ∈ C)
-
-def IsClosedClone {D : Type} (C : Set (FOp D)) : Prop :=
-  IsClone C ∧
-  (∀ f : FOp D,
-    (∀ s : Finset (Fin f.1 → D), ∃ g ∈ C, ∃ h : g.1 = f.1,
-      ∀ x ∈ s, g.2 (fun j => x (Fin.cast h j)) = f.2 x) → f ∈ C)
-
-def PolSet {D : Type} (ℛ : Set (Rel D)) : Set (FOp D) :=
-  {f | ∀ R ∈ ℛ, PreservesOp f R}
-
-def SmallestClosedCloneContaining {D : Type} (F : Set (FOp D)) : Set (FOp D) :=
-  ⋂₀ {C : Set (FOp D) | IsClosedClone C ∧ F ⊆ C}
+def smallestClosedClone {D : Type*} (F : ∀ n : Nat, Set ((Fin n -> D) -> D)) :
+    ∀ n : Nat, Set ((Fin n -> D) -> D) :=
+  fun n => {f | ∀ S : ∀ k : Nat, Set ((Fin k -> D) -> D),
+    (∀ k : Nat, F k ⊆ S k) -> isClosedClone S -> f ∈ S n}
 
 def claim_1 : Prop :=
-  ∀ (D : Type) (ℛ : Set (Rel D)),
-    (∀ (n : Nat) (i : Fin n), (⟨n, fun x => x i⟩ : FOp D) ∈ PolSet ℛ) ∧
-    (∀ (n m : Nat) (f : (Fin n → D) → D) (g : Fin n → (Fin m → D) → D),
-      (⟨n, f⟩ : FOp D) ∈ PolSet ℛ → (∀ i, (⟨m, g i⟩ : FOp D) ∈ PolSet ℛ) →
-      (⟨m, fun x => f (fun i => g i x)⟩ : FOp D) ∈ PolSet ℛ) ∧
-    IsClosedClone (PolSet ℛ) ∧
-    (∀ (F : Set (FOp D)) (S : Set (Rel D)),
-      (∀ f ∈ F, ∀ R ∈ S, PreservesOp f R) →
-      ∀ g ∈ SmallestClosedCloneContaining F, ∀ R ∈ S, PreservesOp g R)
+  ∀ (D : Type*) (ΔR : ∀ k : Nat, Set (Fin k -> D))
+    (R : ∀ k : Nat, Set (Fin k -> D))
+    (F : ∀ n : Nat, Set ((Fin n -> D) -> D)),
+    (∀ (n : Nat) (f : (Fin n -> D) -> D), f ∈ F n ->
+      ∀ k : Nat, preservesOp f (R k)) ->
+    (∀ (n : Nat) (i : Fin n), (fun x : Fin n -> D => x i) ∈ polClone ΔR n) ∧
+    (∀ (m n : Nat) (f : (Fin m -> D) -> D), f ∈ polClone ΔR m ->
+      ∀ g : Fin m -> ((Fin n -> D) -> D), (∀ i, g i ∈ polClone ΔR n) ->
+        (fun x : Fin n -> D => f (fun i => g i x)) ∈ polClone ΔR n) ∧
+    isClosedClone (polClone ΔR) ∧
+    (∀ (n : Nat) (f : (Fin n -> D) -> D), f ∈ smallestClosedClone F n ->
+      ∀ k : Nat, preservesOp f (R k))
 
 end Audit.A3422s21

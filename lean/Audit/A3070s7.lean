@@ -1,50 +1,27 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3070s7
 
-structure WeightDistribution where
-  zeroFrequency : ℚ
-  n2Frequency : ℚ
-  singleWeight : Nat → ℂ
-  singleFrequency : Nat → ℚ
-  jointWeight : Nat → Nat → ℂ
-  jointFrequency : Nat → Nat → ℚ
-
 noncomputable def claim_1 : Prop :=
-  ∀ (q m r n2 N0 N2 d2 p s : Nat)
-    (eta : Nat → Nat → Nat → ℂ),
-    Nat.Prime p ∧ 1 ≤ s ∧ q = p ^ s ∧
-    1 ≤ m ∧ r = q ^ m ∧
-    1 ≤ n2 ∧ 1 ≤ N2 ∧
-    r - 1 = n2 * N2 ∧
-    N0 = (r - 1) / (q - 1) ∧
-    d2 = Nat.gcd N0 N2 ∧
-    1 ≤ d2 ∧
-    Nat.gcd 1 n2 = 1 →
-    ∀ (A B : Type)
-      (trace : A → Nat)
-      (codeword : A → B → Nat),
-      (∀ (a1 a2 : A) (b : B),
-        trace a1 = trace a2 → codeword a1 b = codeword a2 b) →
-      ∃ D : WeightDistribution,
-        D.zeroFrequency = 1 ∧
-        D.n2Frequency = (q - 1 : ℚ) ∧
-        (∀ j : Nat, j < d2 →
-          D.singleWeight j =
-            ((q : ℂ) - 1) * n2 / q -
-              ((q : ℂ) - 1) * d2 / (q * N2) * eta d2 r j ∧
-          D.singleFrequency j = (r - 1 : ℚ) / d2) ∧
-        (∀ (j l : Nat),
-          j < N2 ∧ l < N2 / d2 →
-          D.jointWeight j l =
-            ((q : ℂ) - 1) * n2 / q -
-              (1 / q) *
-                Finset.sum (Finset.range (N2 / d2))
-                  (fun i =>
-                    eta N2 r (N0 * i + j) * eta (N2 / d2) q (i + l)) ∧
-          D.jointFrequency j l =
-            (d2 : ℚ) * (q - 1) * (r - 1) / (N2 ^ 2))
+  ∀ (p q m s r n₂ N₂ N₀ d₂ : ℕ) (η : ℕ → ℕ → ℂ)
+      (Fr Fq : Type) [Field Fr] [Field Fq] (Tr : Fr → Fq) (c : Fr → Fr → Fr),
+    p.Prime → 0 < s → q = p ^ s → 0 < m → r = q ^ m →
+    r - 1 = 1 * (r - 1) → r - 1 = n₂ * N₂ → Nat.gcd 1 n₂ = 1 →
+    (q - 1) ∣ (r - 1) → N₀ = (r - 1) / (q - 1) →
+    d₂ = Nat.gcd N₀ N₂ → d₂ ∣ N₀ * N₂ →
+    (∀ a₁ a₂ b : Fr, Tr a₁ = Tr a₂ → c a₁ b = c a₂ b) →
+    ∃ table : List (ℂ × ℚ),
+      ((0 : ℂ), (1 : ℚ)) ∈ table ∧
+      ((n₂ : ℂ), ((q : ℚ) - 1)) ∈ table ∧
+      (∀ j : ℕ, j < d₂ →
+        (((q : ℂ) - 1) * n₂ / q - ((q : ℂ) - 1) * d₂ / (q * N₂) * η d₂ j,
+          ((r : ℚ) - 1) / d₂) ∈ table) ∧
+      (∀ j l : ℕ, j < N₂ → l < N₂ / d₂ →
+        (((q : ℂ) - 1) * n₂ / q -
+            (1 / q) * (∑ i ∈ Finset.range (N₂ / d₂),
+              η N₂ (N₀ * i + j) * η (N₂ / d₂) (i + l)),
+          (d₂ * ((q : ℚ) - 1) * (r - 1)) / N₂ ^ 2) ∈ table)
 
 end Audit.A3070s7

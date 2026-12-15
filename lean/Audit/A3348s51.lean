@@ -1,22 +1,18 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s51
 
-def Ncnt {F : Type*} [DecidableEq F] [AddCommMonoid F] (k : ℕ) (b : F) (D : Finset F) : ℕ :=
-  ((D.powersetCard k).filter (fun s => (∑ x ∈ s, x) = b)).card
+open Finset
+def Ncount {F : Type} [Field F] [Fintype F] [DecidableEq F] (k : ℕ) (b : F) (D : Finset F) : ℕ :=
+  ((Finset.powersetCard k D).filter (fun s => ∑ x ∈ s, x = b)).card
 def claim_1 : Prop :=
-  ∀ {F : Type*} [Field F] [Fintype F] [DecidableEq F] (p k c : ℕ)
-    (a : Fin c → F) (b : F),
-    Nat.Prime p → CharP F p → Fintype.card F = p → 3 ≤ c → c ≤ p →
-    Function.Injective a →
-    (0 : F) ∈ Finset.univ.image a → (1 : F) ∈ Finset.univ.image a →
-    let D : Finset F := Finset.univ \ Finset.univ.image a
-    ∃ M : ℝ, 0 ≤ M ∧ M ≤ (Nat.choose (k + c - 2) k : ℝ) ∧
-      (Ncnt k b D : ℝ) =
-        (((Nat.choose (p - c) k : ℝ) -
-          (-1 : ℝ) ^ k * (Nat.choose (k + c - 1) k : ℝ)) / (p : ℝ)) +
-          (-1 : ℝ) ^ k * M
+  ∀ (p q n k : ℕ) (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F p],
+    Nat.Prime p → p ∣ q → p < q → Fintype.card F = q →
+    ∀ (D : Finset F) (b : F), D.card = n → 1 ≤ k → k ≤ n → n ≤ q - 2 →
+    |(Ncount k b D : ℝ) - (1 / (q : ℝ)) * (Nat.choose n k : ℝ)| ≤
+      ((q : ℝ) - (p : ℝ)) / (q : ℝ) * (Nat.choose (k + q - n - 2) (q - n - 2) : ℝ) *
+        (Nat.choose (q / p - 1) (k / p) : ℝ)
 
 end Audit.A3348s51

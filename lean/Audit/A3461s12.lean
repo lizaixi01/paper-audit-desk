@@ -4,35 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3461s12
 
-noncomputable def nbr {α : Type*} [Fintype α] (r : α → α → Prop) (v : α) : Finset α :=
-  @Finset.filter α (fun u => r v u) (fun u => Classical.propDecidable (r v u)) Finset.univ
-
-noncomputable def tauNum {α : Type*} [Fintype α] [DecidableEq α]
-    (edges : Finset (Finset α)) : Nat :=
-  sInf {n | ∃ T : Finset α, T.card = n ∧ ∀ e ∈ edges, ∃ x ∈ T, x ∈ e}
-
-noncomputable def totalNumRel {α : Type*} [Fintype α] [DecidableEq α]
-    (r : α → α → Prop) : Nat :=
-  tauNum (Finset.univ.image (nbr r))
-
-def prismRel {α : Type*} (G : SimpleGraph α) : (α × Fin 2) → (α × Fin 2) → Prop :=
-  fun p q => (p.1 = q.1 ∧ p.2 ≠ q.2) ∨ (p.2 = q.2 ∧ G.Adj p.1 q.1)
-
-noncomputable def hxEdges {α : Type*} [Fintype α] [DecidableEq α]
-    (G : SimpleGraph α) (Y : Finset (α × Fin 2)) : Finset (Finset (α × Fin 2)) :=
-  Y.image (nbr (prismRel G))
-
-def claim_1 : Prop :=
-  ∀ (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (G : SimpleGraph α),
-    G.Connected →
-    2 ≤ Fintype.card α →
-    (∃ c : α → Bool, ∀ u v, G.Adj u v → c u ≠ c v) →
-    ∀ X Y : Finset (α × Fin 2),
-      X ∪ Y = Finset.univ →
-      Disjoint X Y →
-      X.Nonempty →
-      Y.Nonempty →
-      (∀ p q, prismRel G p q → (p ∈ X ∧ q ∈ Y) ∨ (p ∈ Y ∧ q ∈ X)) →
-      totalNumRel (prismRel G) = 2 * tauNum (hxEdges G Y)
+noncomputable def IsTotalDominating {α : Type} (Adj : α → α → Prop) (S : Set α) : Prop :=
+  ∀ v : α, ∃ u : α, u ∈ S ∧ Adj u v
+noncomputable def gammaTotalDom {α : Type} (Adj : α → α → Prop) : ℕ :=
+  sInf {k : ℕ | ∃ S : Set α, IsTotalDominating Adj S ∧ S.ncard = k}
+noncomputable def prismAdj {V : Type} (Adj : V → V → Prop) (p q : V × Bool) : Prop :=
+  (p.1 = q.1 ∧ p.2 ≠ q.2) ∨ (p.2 = q.2 ∧ Adj p.1 q.1)
+noncomputable def prismColor {V : Type} (c : V → Bool) (p : V × Bool) : Bool :=
+  c p.1 != p.2
+noncomputable def tauHX {V : Type} (Adj : V → V → Prop) (c : V → Bool) : ℕ :=
+  sInf {k : ℕ | ∃ S : Set (V × Bool),
+    (∀ p : V × Bool, p ∈ S → prismColor c p = false) ∧
+    (∀ w : V × Bool, prismColor c w = true → ∃ t : V × Bool, t ∈ S ∧ prismAdj Adj w t) ∧
+    S.ncard = k}
+noncomputable def claim_1 : Prop :=
+  ∀ (V : Type) [DecidableEq V] (Adj : V → V → Prop) (c : V → Bool),
+    (∀ u v : V, Adj u v → Adj v u) →
+    (∀ u : V, ¬ Adj u u) →
+    (∀ u v : V, Adj u v → c u ≠ c v) →
+    (∀ u v : V, Relation.ReflTransGen Adj u v) →
+    2 ≤ Nat.card V →
+    gammaTotalDom (prismAdj Adj) = 2 * tauHX Adj c
 
 end Audit.A3461s12

@@ -1,17 +1,27 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3348s70
 
+noncomputable def hamDist {F : Type} [DecidableEq F] {n : ℕ} (u v : Fin n → F) : ℕ :=
+  (Finset.univ.filter fun i => u i ≠ v i).card
+noncomputable def agreeCount {F : Type} [DecidableEq F] {n : ℕ} (u v : Fin n → F) : ℕ :=
+  (Finset.univ.filter fun i => u i = v i).card
+noncomputable def zeroCount {F : Type} [Field F] [DecidableEq F] {n : ℕ}
+    (x : Fin n → F) (P : Polynomial F) : ℕ :=
+  (Finset.univ.filter fun i => Polynomial.eval (x i) P = 0).card
+def isCodeWord {F : Type} [Field F] {n : ℕ} (x : Fin n → F) (k : ℕ) (v : Fin n → F) : Prop :=
+  ∃ f : Polynomial F, f.natDegree ≤ k - 1 ∧ ∀ i, Polynomial.eval (x i) f = v i
 def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] [DecidableEq K] (n k : ℕ) (D : Finset K)
-    (hD : D.card = n) (hkn : 1 ≤ k) (hk : k ≤ n),
-  ∀ (u_poly v_poly : Polynomial K) (hv : v_poly.natDegree < k),
-  let u : D → K := fun ⟨x, _⟩ => u_poly.eval x
-  let v : D → K := fun ⟨x, _⟩ => v_poly.eval x
-  let d_uv : ℕ := (D.filter (fun x => u_poly.eval x ≠ v_poly.eval x)).card
-  let N_D : ℕ := (D.filter (fun x => (u_poly - v_poly).eval x = 0)).card
-  d_uv = n - N_D
+  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (n k : ℕ) (x : Fin n → F),
+    Function.Injective x → 0 < n → 1 ≤ k → k ≤ n →
+    ∀ (u : Fin n → F) (U : Polynomial F),
+      (∀ i, Polynomial.eval (x i) U = u i) → U.natDegree ≤ n - 1 →
+      (∀ vf : Polynomial F, vf.natDegree ≤ k - 1 →
+        hamDist u (fun i => Polynomial.eval (x i) vf) = n - zeroCount x (U - vf)) ∧
+      (∃ v0 : Fin n → F, isCodeWord x k v0 ∧
+        (∀ v : Fin n → F, isCodeWord x k v → agreeCount u v ≤ agreeCount u v0) ∧
+        hamDist u v0 = n - agreeCount u v0)
 
 end Audit.A3348s70

@@ -4,21 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s2
 
-def outdeg {V : Type*} [Fintype V] [DecidableEq V] (e : V → V → ℕ) (A : Finset V) (v : V) : ℕ :=
-  ∑ w ∈ Finset.univ \ A, e v w
-def lap_v {V : Type*} [Fintype V] [DecidableEq V] (e : V → V → ℕ) (f : V → ℤ) (v : V) : ℤ :=
-  ∑ w, (e v w : ℤ) * (f v - f w)
-def GraphHyp {V : Type*} (e : V → V → ℕ) : Prop :=
-  (∀ v, e v v = 0) ∧ (∀ a b, e a b = e b a) ∧
-    ∀ a b, Relation.ReflTransGen (fun x y => e x y ≠ 0) a b
+def lapV {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Int) (v : V) : Int :=
+  ∑ w, (c v w : Int) * (f v - f w)
+def outdegInt {V : Type} [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (A : Finset V) (v : V) : Int :=
+  ∑ w ∈ Finset.univ.filter (fun w => w ∉ A), (c v w : Int)
+def amaxF {V : Type} [Fintype V] [DecidableEq V] (f : V -> Int) : Finset V :=
+  Finset.univ.filter (fun v => ∀ u, f u ≤ f v)
+def aminF {V : Type} [Fintype V] [DecidableEq V] (f : V -> Int) : Finset V :=
+  Finset.univ.filter (fun v => ∀ u, f v ≤ f u)
 def claim_1 : Prop :=
-  ∀ {V : Type*} [Fintype V] [DecidableEq V] (e : V → V → ℕ),
-    GraphHyp e → ∀ f : V → ℤ,
-      (∀ v, (∀ w, f w ≤ f v) →
-        lap_v e f v ≥
-          (outdeg e (Finset.univ.filter (fun w => ∀ u, f u ≤ f w)) v : ℤ)) ∧
-      (∀ v, (∀ w, f v ≤ f w) →
-        lap_v e f v ≤
-          -((outdeg e (Finset.univ.filter (fun w => ∀ u, f w ≤ f u)) v : ℤ)))
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (f : V -> Int),
+    (∀ u w, c u w = c w u) ->
+    (∀ v, c v v = 0) ->
+    (∀ A : Finset V, A.Nonempty -> A ≠ Finset.univ -> ∃ v ∈ A, ∃ w, w ∉ A ∧ 0 < c v w) ->
+    (∀ v ∈ amaxF f, outdegInt c (amaxF f) v ≤ lapV c f v) ∧
+    (∀ v ∈ aminF f, lapV c f v ≤ - outdegInt c (aminF f) v)
 
 end Audit.A3560s2

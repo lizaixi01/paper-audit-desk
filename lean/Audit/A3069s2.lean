@@ -1,23 +1,32 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3069s2
 
-noncomputable def finMI {X Y : Type} [Fintype X] [Fintype Y] (p : X → Y → ℝ) : ℝ :=
-  ∑ x, ∑ y, p x y * Real.logb 2 (p x y / ((∑ y', p x y') * (∑ x', p x' y)))
-noncomputable def genMI {Ω X Y : Type} [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
-    (P : MeasureTheory.Measure Ω) (U : Ω → X) (V : Ω → Y) : ℝ :=
-  ⨆ (n : ℕ) (a : Ω → Fin (n + 1)) (b : Ω → Fin (n + 1)) (_ : Measurable a) (_ : Measurable b),
-    finMI (fun i j => (P {ω | a ω = i ∧ b ω = j}).toReal)
+noncomputable def jointDist (m n : ℕ) : Type :=
+  {p : Fin m → Fin n → ℝ //
+    (∀ i j, 0 ≤ p i j) ∧ ∑ i : Fin m, ∑ j : Fin n, p i j = 1}
+
+noncomputable def margX {m n : ℕ} (p : jointDist m n) (i : Fin m) : ℝ :=
+  ∑ j : Fin n, p.1 i j
+
+noncomputable def margY {m n : ℕ} (p : jointDist m n) (j : Fin n) : ℝ :=
+  ∑ i : Fin m, p.1 i j
+
+noncomputable def mutualInformation {m n : ℕ} (p : jointDist m n) : ℝ :=
+  ∑ i : Fin m, ∑ j : Fin n,
+    if p.1 i j = 0 then 0 else
+      p.1 i j *
+          (Real.log (p.1 i j) - Real.log (margX p i) - Real.log (margY p j)) /
+            Real.log 2
+
 noncomputable def claim_1 : Prop :=
-  ∀ (Ω X Y : Type) [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
-    [Fintype X] [Fintype Y]
-    (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P]
-    (Xn : ℕ → Ω → X) (Yn : ℕ → Ω → Y) (U : Ω → X) (V : Ω → Y),
-    (∀ n, Measurable (Xn n)) → (∀ n, Measurable (Yn n)) → Measurable U → Measurable V →
-    (∀ x y, Filter.Tendsto (fun n => (P {ω | Xn n ω = x ∧ Yn n ω = y}).toReal) Filter.atTop
-      (nhds (P {ω | U ω = x ∧ V ω = y}).toReal)) →
-    Filter.Tendsto (fun n => genMI P (Xn n) (Yn n)) Filter.atTop (nhds (genMI P U V))
+  ∀ (m n : ℕ) (p : ℕ → jointDist m n) (q : jointDist m n),
+    (∀ i : Fin m, ∀ j : Fin n,
+      Filter.Tendsto (fun k => (p k).1 i j) Filter.atTop
+        (nhds (q.1 i j))) →
+    Filter.Tendsto (fun k => mutualInformation (p k)) Filter.atTop
+      (nhds (mutualInformation q))
 
 end Audit.A3069s2

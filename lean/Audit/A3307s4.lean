@@ -1,24 +1,25 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3307s4
 
-open Filter Topology
-def setSub (A : Set ℕ) (n : ℕ) : Set ℕ :=
-  {m : ℕ | m + n ∈ A}
-def ultraSub (A : Set ℕ) (p : Ultrafilter ℕ) : Set ℕ :=
-  {n : ℕ | setSub A n ∈ p}
-def ultraAddMem (p q : Ultrafilter ℕ) (A : Set ℕ) : Prop :=
-  ultraSub A q ∈ p
-def IsPrincipal (p : Ultrafilter ℕ) (n : ℕ) : Prop :=
-  ∀ A : Set ℕ, A ∈ p ↔ n ∈ A
-def IsNonprincipal (p : Ultrafilter ℕ) : Prop :=
-  ∀ n : ℕ, ¬ IsPrincipal p n
-def sumSet (B C : Set ℕ) : Set ℕ :=
-  {x : ℕ | ∃ b ∈ B, ∃ c ∈ C, b + c = x}
+def ultraSumNat (p q : Ultrafilter ℕ) (A : Set ℕ) : Prop :=
+  {n : ℕ | {m : ℕ | n + m ∈ A} ∈ q} ∈ p
+
+def nonPrincipal (p : Ultrafilter ℕ) : Prop :=
+  ∀ n : ℕ, p ≠ pure n
+
+def sumsetContains {G : Type*} [Add G] (B C A : Set G) : Prop :=
+  ∀ b ∈ B, ∀ c ∈ C, b + c ∈ A
+
+def infiniteSet (B : Set ℕ) : Prop :=
+  ¬ B.Finite
+
 def claim_1 : Prop :=
-  ∀ A : Set ℕ, (∃ p q : Ultrafilter ℕ, IsNonprincipal p ∧ IsNonprincipal q ∧ ultraAddMem p q A ∧ ultraAddMem q p A) ↔
-    ∃ B C : Set ℕ, B.Infinite ∧ C.Infinite ∧ sumSet B C ⊆ A
+  ∀ A : Set ℕ,
+  (∃ p q : Ultrafilter ℕ, nonPrincipal p ∧ nonPrincipal q ∧
+    ultraSumNat p q A ∧ ultraSumNat q p A) ↔
+  (∃ B C : Set ℕ, infiniteSet B ∧ infiniteSet C ∧ sumsetContains B C A)
 
 end Audit.A3307s4

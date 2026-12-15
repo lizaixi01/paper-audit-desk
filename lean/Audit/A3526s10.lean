@@ -4,19 +4,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s10
 
+def etaOf (m l t : ℕ) (G : Finset (Finset (Fin m))) (B : Fin t → Finset (Fin m)) : ℕ :=
+  (Finset.univ.filter fun i => B i ∈ G ∧ (B i).card = l).card
+def isMatchingFun (m l t : ℕ) (B : Fin t → Finset (Fin m)) : Prop :=
+  (∀ i, (B i).card = l) ∧ ∀ i j, i ≠ j → Disjoint (B i) (B j)
 def claim_1 : Prop :=
-  ∀ (m l t : ℕ) (hmlt : m ≥ t * l) (hl : 0 < l) (ht : 0 < t),
-  let all_lsets : Finset (Finset (Fin m)) :=
-    (Finset.univ : Finset (Finset (Fin m))).filter (λ A => A.card = l)
-  let matchings : Finset (Finset (Finset (Fin m))) :=
-    all_lsets.powerset.filter (λ B => B.card = t ∧
-      ∀ A ∈ B, ∀ C ∈ B, A ≠ C → Disjoint A C)
-  ∀ (G : Finset (Finset (Fin m))) (hG : ∀ A ∈ G, A.card = l),
-  let alpha : ℝ := (G.card : ℝ) / (Nat.choose m l : ℝ)
-  let eta (B : Finset (Finset (Fin m))) : ℕ := (B.filter (λ A => A ∈ G)).card
-  (matchings.sum (λ B => (eta B : ℝ))) / (matchings.card : ℝ) = alpha * t ∧
-  ∀ (β : ℝ) (hβ : 0 < β),
-  (matchings.filter (λ B => |(eta B : ℝ) - alpha * t| ≥ β * t)).card / (matchings.card : ℝ) ≤
-    2 * alpha * (1 - alpha) / (β^2 * t)
+  ∀ m l t : ℕ, t * l ≤ m →
+    ∀ G : Finset (Finset (Fin m)), G ⊆ Finset.univ.powersetCard l →
+    ∀ β : ℝ, 0 < β →
+    ∀ (Ω : Type) [Fintype Ω] [Nonempty Ω],
+    ∀ B : Ω → Fin t → Finset (Fin m), (∀ ω, isMatchingFun m l t (B ω)) →
+    ((∑ ω, (etaOf m l t G (B ω) : ℝ)) / (Fintype.card Ω : ℝ) =
+      ((G.card : ℝ) / (Nat.choose m l : ℝ)) * (t : ℝ)) ∧
+    (((Finset.univ.filter fun ω =>
+        β * (t : ℝ) ≤ |(etaOf m l t G (B ω) : ℝ) -
+          ((G.card : ℝ) / (Nat.choose m l : ℝ)) * (t : ℝ)|).card : ℝ) /
+      (Fintype.card Ω : ℝ) ≤
+      2 * ((G.card : ℝ) / (Nat.choose m l : ℝ)) *
+        (1 - (G.card : ℝ) / (Nat.choose m l : ℝ)) / (β ^ 2 * (t : ℝ)))
 
 end Audit.A3526s10

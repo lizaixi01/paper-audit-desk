@@ -1,14 +1,16 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3331s30
 
-def hankelIntegral (lambda : ℝ) (s : ℂ) : ℂ := 0
+noncomputable def hankelIntegral (lam : ℝ) (s : ℂ) : ℂ :=
+  (2 * (Real.pi : ℂ) * Complex.I / Complex.Gamma ((1 : ℂ) / (lam : ℂ))) *
+    (Complex.Gamma ((1 : ℂ) / (lam : ℂ) - s) / Complex.Gamma (1 - s))
 
 def claim_1 : Prop :=
-  ∀ (lambda : ℝ), 0 < lambda ∧ lambda < 1 →
-    ∀ (s : ℂ), (s = 1 ∨ s = 2 ∨ s = 3 ∨ (∃ n : ℕ, s = -(n : ℂ) + 1)) →
-      hankelIntegral lambda s = 0
+  ∀ (lam : ℝ), 0 < lam → lam < 1 →
+    ((∀ n : ℕ, n ≥ 1 → hankelIntegral lam (n : ℂ) = 0) ∧
+     (∀ n : ℕ, hankelIntegral lam (-(n : ℂ)) ≠ 0))
 
 end Audit.A3331s30

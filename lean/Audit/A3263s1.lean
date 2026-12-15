@@ -1,38 +1,71 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3263s1
 
-def IsLeftBrace {A : Type} [AddCommGroup A] (op : A → A → A) : Prop :=
-  (∀ a b c : A, op (op a b) c = op a (op b c)) ∧ (∀ a : A, op a 0 = a) ∧
-  (∀ a : A, op 0 a = a) ∧ (∀ a : A, ∃ b : A, op a b = 0 ∧ op b a = 0) ∧
-  (∀ a b c : A, op a (b + c) + a = op a b + op a c)
-def lamOp {A : Type} [AddCommGroup A] (op : A → A → A) (a b : A) : A := op a b - a
+def IsLeftBraceMul {B : Type*} [AddCommGroup B] (mul : B → B → B) : Prop :=
+  (∀ a b c, mul a (mul b c) = mul (mul a b) c) ∧
+  (∀ a, mul a 0 = a ∧ mul 0 a = a) ∧
+  (∀ a, ∃ b, mul a b = 0 ∧ mul b a = 0) ∧
+  (∀ a b c, mul a (b + c) + a = mul a b + mul a c)
+
+def IsAddAutFun {H : Type*} [AddCommGroup H] (f : H → H) : Prop :=
+  Function.Bijective f ∧ ∀ x y, f (x + y) = f x + f y
+
+def IsSigma {B H : Type*} [AddCommGroup B] [AddCommGroup H]
+    (mulB : B → B → B) (σ : B → H → H) : Prop :=
+  Function.Injective σ ∧
+  (∀ g, IsAddAutFun (σ g)) ∧
+  (∀ x, σ 0 x = x) ∧
+  (∀ g₁ g₂ x, σ (mulB g₁ g₂) x = σ g₁ (σ g₂ x))
+
 def claim_1 : Prop :=
-  ∀ (H B : Type) [AddCommGroup H] [AddCommGroup B] (opB : B → B → B), IsLeftBrace opB →
-  ∀ (σ : B → (H ≃+ H)) (h : H →+ B), Function.Injective σ → Function.Surjective h →
-  (∀ g1 g2 : B, ∀ m : H, σ (opB g1 g2) m = σ g1 (σ g2 m)) →
-  (∀ g : B, ∀ m : H, h (σ g m) = lamOp opB g (h m)) →
-  (IsLeftBrace (fun x y : H => x + σ (h x) y) ∧
-   (∀ x y : H, h (x + σ (h x) y) = opB (h x) (h y)) ∧
-   (∀ a : H, (∀ b : H, a + σ (h a) b = a + b) ↔ h a = 0) ∧
-   (∃ S : AddSubgroup H, (∀ a : H, a ∈ S ↔ h a = 0) ∧ ∃ e : (H ⧸ S) ≃ B,
-     (∀ x : H, e (QuotientAddGroup.mk x) = h x) ∧
-     (∀ x y : H, e (QuotientAddGroup.mk (x + y)) = e (QuotientAddGroup.mk x) + e (QuotientAddGroup.mk y)) ∧
-     (∀ x y : H, e (QuotientAddGroup.mk (x + σ (h x) y)) = opB (e (QuotientAddGroup.mk x)) (e (QuotientAddGroup.mk y)))) ∧
-   (∀ (σ' : B → (H ≃+ H)) (h' : H →+ B), Function.Injective σ' → Function.Surjective h' →
-     (∀ g1 g2 : B, ∀ m : H, σ' (opB g1 g2) m = σ' g1 (σ' g2 m)) →
-     (∀ g : B, ∀ m : H, h' (σ' g m) = lamOp opB g (h' m)) →
-     ((∃ e : H ≃ H, (∀ x y : H, e (x + y) = e x + e y) ∧
-       ∀ x y : H, e (x + σ (h x) y) = e x + σ' (h' (e x)) (e y)) ↔
-      ∃ F : H ≃+ H, ∀ m t : H, σ' (h' m) t = F.symm (σ (h (F m)) (F t))))) ∧
-  (∀ (G : Type) [AddCommGroup G] (opG : G → G → G), IsLeftBrace opG →
-   ∃ S : AddSubgroup G, (∀ a : G, a ∈ S ↔ ∀ b : G, opG a b = a + b) ∧
-   ∃ σ : (G ⧸ S) → (G ≃+ G), Function.Injective σ ∧
-   (∀ a : G, ∀ m : G, σ (QuotientAddGroup.mk a) m = lamOp opG a m) ∧
-   (∀ a b : G, ∀ m : G, σ (QuotientAddGroup.mk (opG a b)) m = lamOp opG a (lamOp opG b m)) ∧
-   ∃ h : G →+ (G ⧸ S), Function.Surjective h ∧ (∀ x : G, h x = QuotientAddGroup.mk x) ∧
-   ∀ a : G, ∀ m : G, h (σ (QuotientAddGroup.mk a) m) = QuotientAddGroup.mk (lamOp opG a m))
+  ∀ (H B : Type*) [AddCommGroup H] [AddCommGroup B]
+    (mulB : B → B → B), IsLeftBraceMul mulB →
+  ∀ (σ : B → H → H) (h : H →+ B),
+    IsSigma mulB σ → Function.Surjective h →
+    (∀ g m, h (σ g m) = mulB g (h m) - g) →
+  ∀ (mulH : H → H → H), mulH = (fun x y => x + σ (h x) y) →
+  (IsLeftBraceMul mulH ∧
+    (∀ x y, h (mulH x y) = mulB (h x) (h y)) ∧
+    (∀ a, (∀ b, mulH a b - a = b) ↔ h a = 0) ∧
+    (∃ e : (H ⧸ AddMonoidHom.ker h) → B,
+      Function.Bijective e ∧
+      (∀ x, e (QuotientAddGroup.mk x : H ⧸ AddMonoidHom.ker h) = h x) ∧
+      (∀ x y, e (QuotientAddGroup.mk (x + y) : H ⧸ AddMonoidHom.ker h) =
+        e (QuotientAddGroup.mk x : H ⧸ AddMonoidHom.ker h) +
+        e (QuotientAddGroup.mk y : H ⧸ AddMonoidHom.ker h)) ∧
+      (∀ x y, e (QuotientAddGroup.mk (mulH x y) : H ⧸ AddMonoidHom.ker h) =
+        mulB (e (QuotientAddGroup.mk x : H ⧸ AddMonoidHom.ker h))
+          (e (QuotientAddGroup.mk y : H ⧸ AddMonoidHom.ker h))))) ∧
+  (∀ (σ' : B → H → H) (h' : H →+ B),
+    IsSigma mulB σ' → Function.Surjective h' →
+    (∀ g m, h' (σ' g m) = mulB g (h' m) - g) →
+    ∀ (mulH' : H → H → H), mulH' = (fun x y => x + σ' (h' x) y) →
+    ((∃ (F : H → H) (Finv : H → H),
+        IsAddAutFun F ∧ IsAddAutFun Finv ∧
+        (∀ x, Finv (F x) = x ∧ F (Finv x) = x) ∧
+        (∀ x y, F (mulH x y) = mulH' (F x) (F y))) ↔
+     (∃ (F : H → H) (Finv : H → H),
+        IsAddAutFun F ∧ IsAddAutFun Finv ∧
+        (∀ x, Finv (F x) = x ∧ F (Finv x) = x) ∧
+        (∀ m x, σ' (h' m) x = Finv (σ (h (F m)) (F x)))))) ∧
+  (∀ (G : Type*) [AddCommGroup G] (mulG : G → G → G), IsLeftBraceMul mulG →
+    ∃ σq : (G ⧸ AddSubgroup.closure {a | ∀ b, mulG a b - a = b}) → G → G,
+      Function.Injective σq ∧
+      (∀ q, IsAddAutFun (σq q)) ∧
+      (∀ g x, σq (QuotientAddGroup.mk g) x = mulG g x - g) ∧
+      (∀ g₁ g₂ x, σq (QuotientAddGroup.mk (mulG g₁ g₂)) x =
+        σq (QuotientAddGroup.mk g₁) (σq (QuotientAddGroup.mk g₂) x)) ∧
+      Function.Surjective
+        (fun g : G => (QuotientAddGroup.mk g :
+          G ⧸ AddSubgroup.closure {a | ∀ b, mulG a b - a = b})) ∧
+      (∀ g m, (QuotientAddGroup.mk (σq (QuotientAddGroup.mk g) m) :
+          G ⧸ AddSubgroup.closure {a | ∀ b, mulG a b - a = b}) =
+        (QuotientAddGroup.mk (mulG g m) :
+          G ⧸ AddSubgroup.closure {a | ∀ b, mulG a b - a = b}) -
+        (QuotientAddGroup.mk m :
+          G ⧸ AddSubgroup.closure {a | ∀ b, mulG a b - a = b})))
 
 end Audit.A3263s1

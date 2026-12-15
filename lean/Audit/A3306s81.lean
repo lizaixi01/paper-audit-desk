@@ -1,17 +1,9 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3306s81
 
-def delta : Nat → ℂ → ℂ
-  | 0, x => 1
-  | k + 1, x =>
-      (x + 1) * (2 * x + 1) * delta k (x + 1) - x ^ 2 * delta k x
-
-def eulerNumber : Nat → ℤ := fun _ => 0
-
-def claim_1 : Prop :=
-  ∀ k : ℕ, eulerNumber (2 * k) = (-1) ^ k * delta 0 0
+def claim_1 : Prop := ∀ (E : ℕ → ℚ) (T : ℕ → ℕ → ℚ) (n : ℕ), E (2 * n) = ∑ j ∈ Finset.range (n + 1), ((-1 : ℚ) ^ j * (Nat.factorial (2 * j) : ℚ) / (2 : ℚ) ^ j) * T (2 * n) (2 * j)
 
 end Audit.A3306s81

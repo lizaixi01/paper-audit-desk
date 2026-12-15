@@ -4,52 +4,126 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3549s15
 
-def vhom {R : Type} [CommRing R] (I : Ideal R) : (R × R) →+* (R × (R ⧸ I)) :=
-  (RingHom.fst R R).prod ((Ideal.Quotient.mk I).comp (RingHom.snd R R))
-def uhom {R : Type} [CommRing R] (I : Ideal R) : R →+* (R × (R ⧸ I)) :=
-  (RingHom.id R).prod (Ideal.Quotient.mk I)
-def RJsub {R : Type} [CommRing R] (I : Ideal R) : Subring (R × R) :=
-  Subring.comap (vhom I) (RingHom.range (uhom I))
-abbrev RJ {R : Type} [CommRing R] (I : Ideal R) := ↥(RJsub I)
-def vp {R : Type} [CommRing R] (I : Ideal R) : RJ I →+* R :=
-  (RingHom.fst R R).comp (RJsub I).subtype
-def up {R : Type} [CommRing R] (I : Ideal R) : RJ I →+* R × R :=
-  (RJsub I).subtype
-def J1i {R : Type} [CommRing R] (I J : Ideal R) : Ideal (RJ I) :=
-  Ideal.comap (vp I) J
-def J2i {R : Type} [CommRing R] (I J : Ideal R) : Ideal (RJ I) :=
-  Ideal.comap ((RingHom.snd R R).comp (up I)) J
-def O1i {R : Type} [CommRing R] (I : Ideal R) : Ideal (RJ I) :=
-  RingHom.ker (vp I)
-def O2i {R : Type} [CommRing R] (I : Ideal R) : Ideal (RJ I) :=
-  RingHom.ker ((RingHom.snd R R).comp (up I))
-def Contracts {R : Type} [CommRing R] (I : Ideal R) (Q : Ideal (RJ I)) (P : Ideal R) : Prop :=
-  ∀ r : R, (∃ x : RJ I, (x : R × R) = (r, r) ∧ x ∈ Q) ↔ r ∈ P
+def AJsub (R : Type*) [CommRing R] (I : Ideal R) : Subring (R × R) where
+  carrier := {p | ∃ r : R, ∃ i : R, i ∈ I ∧ p = (r, r + i)}
+  mul_mem' := by
+    intro p q hp hq
+    obtain ⟨r, i, hi, rfl⟩ := hp
+    obtain ⟨s, j, hj, rfl⟩ := hq
+    refine ⟨r * s, r * j + s * i + i * j, ?_, ?_⟩
+    · exact add_mem (add_mem (Ideal.mul_mem_left I r hj) (Ideal.mul_mem_left I s hi))
+        (Ideal.mul_mem_left I i hj)
+    · ext <;> simp <;> ring
+  one_mem' := by
+    refine ⟨1, 0, I.zero_mem, ?_⟩
+    ext <;> simp
+  add_mem' := by
+    intro p q hp hq
+    obtain ⟨r, i, hi, rfl⟩ := hp
+    obtain ⟨s, j, hj, rfl⟩ := hq
+    refine ⟨r + s, i + j, add_mem hi hj, ?_⟩
+    ext <;> simp <;> ring
+  zero_mem' := by
+    refine ⟨0, 0, I.zero_mem, ?_⟩
+    ext <;> simp
+  neg_mem' := by
+    intro p hp
+    obtain ⟨r, i, hi, rfl⟩ := hp
+    refine ⟨-r, -i, neg_mem hi, ?_⟩
+    ext <;> simp <;> ring
+
+def incAJ (R : Type*) [CommRing R] (I : Ideal R) :
+    ↥(AJsub R I) →+* R × R :=
+  (AJsub R I).subtype
+
+def diagAJ (R : Type*) [CommRing R] (I : Ideal R) :
+    R →+* ↥(AJsub R I) :=
+  RingHom.codRestrict (RingHom.prod (RingHom.id R) (RingHom.id R)) (AJsub R I)
+    (by
+      intro r
+      refine ⟨r, 0, I.zero_mem, ?_⟩
+      simp)
+
+def specMap {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) :
+    PrimeSpectrum B → PrimeSpectrum A :=
+  fun p => ⟨Ideal.comap f p.asIdeal, inferInstance⟩
+
+def O1Z (R : Type*) [CommRing R] (I : Ideal R) : Ideal (R × R) :=
+  Ideal.comap (RingHom.snd R R) I
+
+def O2Z (R : Type*) [CommRing R] (I : Ideal R) : Ideal (R × R) :=
+  Ideal.comap (RingHom.fst R R) I
+
+def O1Y (R : Type*) [CommRing R] (I : Ideal R) : Ideal ↥(AJsub R I) :=
+  Ideal.comap (incAJ R I) (O1Z R I)
+
+def O2Y (R : Type*) [CommRing R] (I : Ideal R) : Ideal ↥(AJsub R I) :=
+  Ideal.comap (incAJ R I) (O2Z R I)
+
+def Pbar1 (R : Type*) [CommRing R] (P : Ideal R) : Ideal (R × R) :=
+  Ideal.comap (RingHom.fst R R) P
+
+def Pbar2 (R : Type*) [CommRing R] (P : Ideal R) : Ideal (R × R) :=
+  Ideal.comap (RingHom.snd R R) P
+
+def P1 (R : Type*) [CommRing R] (I : Ideal R) (P : Ideal R) :
+    Ideal ↥(AJsub R I) :=
+  Ideal.comap (incAJ R I) (Pbar1 R P)
+
+def P2 (R : Type*) [CommRing R] (I : Ideal R) (P : Ideal R) :
+    Ideal ↥(AJsub R I) :=
+  Ideal.comap (incAJ R I) (Pbar2 R P)
+
+instance (R : Type*) [CommRing R] (I : Ideal R) (P : Ideal R) [P.IsPrime] :
+    (P1 R I P).IsPrime := by
+  unfold P1 Pbar1
+  infer_instance
+
+instance (R : Type*) [CommRing R] (I : Ideal R) (P : Ideal R) [P.IsPrime] :
+    (P2 R I P).IsPrime := by
+  unfold P2 Pbar2
+  infer_instance
+
+instance (R : Type*) [CommRing R] (P : Ideal R) [P.IsPrime] :
+    (Pbar1 R P).IsPrime := by
+  unfold Pbar1
+  infer_instance
+
+instance (R : Type*) [CommRing R] (P : Ideal R) [P.IsPrime] :
+    (Pbar2 R P).IsPrime := by
+  unfold Pbar2
+  infer_instance
+
+def Vset {A : Type*} [CommRing A] (J : Ideal A) : Set (PrimeSpectrum A) :=
+  {p | J ≤ p.asIdeal}
+
 def claim_1 : Prop :=
-  ∀ (R : Type) [CommRing R] (I : Ideal R), I ≠ ⊤ → I ≠ ⊥ →
-    (Function.Surjective (PrimeSpectrum.comap (up I))) ∧
-    (Function.Surjective (PrimeSpectrum.comap (vp I))) ∧
-    Nonempty ({p : PrimeSpectrum (R × R) // ¬ Ideal.prod ⊥ I ≤ p.asIdeal} ≃ₜ
-      {p : PrimeSpectrum (RJ I) // ¬ O1i I ≤ p.asIdeal}) ∧
-    Nonempty ({p : PrimeSpectrum (R × R) // ¬ Ideal.prod I ⊥ ≤ p.asIdeal} ≃ₜ
-      {p : PrimeSpectrum (RJ I) // ¬ O2i I ≤ p.asIdeal}) ∧
-    Nonempty ({p : PrimeSpectrum (R × R) // ¬ Ideal.prod ⊥ I ≤ p.asIdeal} ≃ₜ
-      {p : PrimeSpectrum R // ¬ I ≤ p.asIdeal}) ∧
-    Nonempty ({p : PrimeSpectrum (R × R) // ¬ Ideal.prod I ⊥ ≤ p.asIdeal} ≃ₜ
-      {p : PrimeSpectrum R // ¬ I ≤ p.asIdeal}) ∧
+  ∀ (R : Type*) [CommRing R] (I : Ideal R), I ≠ ⊤ → I ≠ ⊥ →
+    Function.Surjective (specMap (incAJ R I)) ∧
+    Function.Surjective (specMap (diagAJ R I)) ∧
+    Nonempty ({z : PrimeSpectrum (R × R) // z ∉ Vset (O1Z R I)} ≃ₜ
+      {y : PrimeSpectrum ↥(AJsub R I) // y ∉ Vset (O1Y R I)}) ∧
+    Nonempty ({z : PrimeSpectrum (R × R) // z ∉ Vset (O2Z R I)} ≃ₜ
+      {y : PrimeSpectrum ↥(AJsub R I) // y ∉ Vset (O2Y R I)}) ∧
+    Nonempty ({z : PrimeSpectrum (R × R) // z ∉ Vset (O1Z R I)} ≃ₜ
+      {x : PrimeSpectrum R // x ∉ Vset I}) ∧
+    Nonempty ({z : PrimeSpectrum (R × R) // z ∉ Vset (O2Z R I)} ≃ₜ
+      {x : PrimeSpectrum R // x ∉ Vset I}) ∧
     (∀ (P : Ideal R) [P.IsPrime], ¬ I ≤ P →
-      J1i I P = Ideal.comap (up I) (Ideal.prod P ⊤) ∧
-      J2i I P = Ideal.comap (up I) (Ideal.prod ⊤ P) ∧
-      Nonempty ((Localization P.primeCompl) ≃+*
-        (Localization (Submonoid.comap (vp I) P.primeCompl))) ∧
-      Nonempty ((Localization (Submonoid.comap (vp I) P.primeCompl)) ≃+*
-        (Localization (Submonoid.comap ((RingHom.snd R R).comp (up I)) P.primeCompl)))) ∧
-    Nonempty ({p : PrimeSpectrum (RJ I) // O1i I ≤ p.asIdeal ∧ O2i I ≤ p.asIdeal} ≃ₜ
-      {p : PrimeSpectrum R // I ≤ p.asIdeal}) ∧
+      P1 R I P = Ideal.comap (incAJ R I) (Pbar1 R P) ∧
+      P2 R I P = Ideal.comap (incAJ R I) (Pbar2 R P) ∧
+      Nonempty (Localization.AtPrime P ≃+* Localization.AtPrime (P1 R I P)) ∧
+      Nonempty (Localization.AtPrime (P1 R I P) ≃+*
+        Localization.AtPrime (Pbar1 R P)) ∧
+      Nonempty (Localization.AtPrime P ≃+* Localization.AtPrime (P2 R I P)) ∧
+      Nonempty (Localization.AtPrime (P2 R I P) ≃+*
+        Localization.AtPrime (Pbar2 R P))) ∧
+    Nonempty ({y : PrimeSpectrum ↥(AJsub R I) //
+        y ∈ Vset (O1Y R I) ∧ y ∈ Vset (O2Y R I)} ≃ₜ
+      {x : PrimeSpectrum R // x ∈ Vset I}) ∧
     (∀ (P : Ideal R) [P.IsPrime], I ≤ P →
-      ∀ (Qc : Ideal (RJ I)) [Qc.IsPrime], Contracts I Qc P →
-      Qc = J1i I P ∧
-      Nonempty ((Localization Qc.primeCompl) ≃+*
-        RJ (Ideal.map (algebraMap R (Localization P.primeCompl)) I)))
+      Nonempty (Localization.AtPrime (P1 R I P) ≃+*
+        ↥(AJsub (Localization.AtPrime P)
+          (Ideal.map (algebraMap R (Localization.AtPrime P)) I))))
 
 end Audit.A3549s15
