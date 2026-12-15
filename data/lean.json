@@ -119985,7 +119985,7 @@
    "label": "§11.2, last displayed expression and subsequent inference",
    "original": "The displayed N−1≤96·320·35·10^96 log(200·35·10) is used to conclude N<10^103.",
    "plain": "该右端大于 10^103−1，单用该上界不足以推出最后结果。",
-   "status": "frozen",
+   "status": "refuted",
    "reviews": [
     {
      "user": "zhangsan706",
@@ -120006,7 +120006,20 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "qinruizhang001-hash",
+    "issue": 4124,
+    "at": "2026-12-15T14:23:56Z",
+    "module": "Sub.S4124",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "frozen_at": "2026-12-11T06:14:38Z",
    "ai_hunt": {
     "tries": 1,
@@ -120018,10 +120031,11 @@
     "confirmed": false,
     "public": false,
     "tag": {
-     "label": "已冻结 · 可证明或证伪",
+     "label": "Lean 证伪 · 待第二版等价",
      "tone": "amber"
     }
-   }
+   },
+   "severity": "实质性"
   },
   "A2004.claim_2": {
    "id": "A2004.claim_2",
@@ -383384,7 +383398,7 @@
     }
    },
    "frozen_at": "2026-12-13T13:32:46Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -383396,11 +383410,40 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
+    "public": true,
     "tag": {
-     "label": "Lean 确认 · 等自动关卡",
-     "tone": "amber"
+     "label": "Lean 确认有问题",
+     "tone": "vermilion"
     }
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false assertion occurs in the proof of the paper’s mod-27 congruence theorem, after Lucas’s theorem: the authors claim that the binomial congruences hold modulo every 3^l for sufficiently large n. The formalisation refutes this uniformly—taking k=0, b=1 and n≡1 (mod 3) gives a difference with exact 3-adic valuation 4, so no large-n threshold repairs the claim for l≥5. This is a side assertion in the proof: the main mod-27 congruence theorem, the recurrence, explicit formulas, determinant results and polynomial-sequence contributions survive, and the paper’s applications only need the valid mod-3 congruence.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Checking the claim mod 3^5 = 243 with k=0, b=1\nn    C(9n,3) mod 243    C(3n,1) mod 243    congruent?\n1    84                 3                  False\n4    93                 12                 False\n7    102                21                 False\n10   111                30                 False\n13   120                39                 False\n16   129                48                 False\nConcrete instance n=1 (shape n=3N+1): C(9,3)=84, C(3,1)=3, difference=81\nResidues mod 243: LHS=84, RHS=3; equality would require them to agree.\nFor every n==1 (mod 3), 2*(C(9n,3)-3n)=81*n^2*(3n-1) with n^2*(3n-1)==2 (mod 3), so the 3-adic valuation of the difference is exactly 4 < 5: the congruence mod 243 fails for arbitrarily large n, refuting the claim for l=5.\nCONFIRMED\n",
+     "script": "from math import comb\n\n# Printed claim (Theorem 9 proof, Congruence properties section):\n# for every l >= 1, for all sufficiently large n, and all k, b <= 2,\n#   C(9n, 9k+3b) == C(3n, 3k+b)  (mod 3^l).\n#\n# Refuting instance from the Lean formalisation:\n#   l = 5, b = 1, k = 0, and n = 3N+1 for an arbitrary alleged bound N.\n# Then the asserted congruence mod 3^5 = 243 is\n#   C(9n, 3) == C(3n, 1) = 3n  (mod 243).\n# We show it fails for every n == 1 (mod 3), hence for arbitrarily\n# large n, so no such N can work.\n\nL = 5\nMOD = 3 ** L  # 243\nk, b = 0, 1\n\ndef lhs_rhs(n):\n    lhs = comb(9 * n, 9 * k + 3 * b)   # C(9n,3)\n    rhs = comb(3 * n, 3 * k + b)       # C(3n,1)\n    return lhs, rhs\n\nprint(f\"Checking the claim mod 3^{L} = {MOD} with k={k}, b={b}\")\nprint(\"n    C(9n,3) mod 243    C(3n,1) mod 243    congruent?\")\nall_fail = True\nfor t in range(6):\n    n = 3 * t + 1          # n = 1,4,7,10,13,16 : arbitrarily large examples\n    lhs, rhs = lhs_rhs(n)\n    lm, rm = lhs % MOD, rhs % MOD\n    cong = (lm == rm)\n    all_fail = all_fail and (not cong)\n    print(f\"{n:<4} {lm:<18} {rm:<18} {cong}\")\n\n# Exact closed form for the difference, valid for every n:\n#   C(9n,3) - 3n = 81 * n^2 * (3n-1) / 2,   i.e.  2*(diff) = 81*n^2*(3n-1).\nfor t in range(20):\n    n = 3 * t + 1\n    lhs, rhs = lhs_rhs(n)\n    assert 2 * (lhs - rhs) == 81 * n * n * (3 * n - 1)\n    # n == 1 (mod 3)  =>  n^2*(3n-1) == 1*2 == 2 (mod 3),\n    # so v3(2*diff) = 4 exactly; division by 2 does not change v3.\n    # Hence v3(diff) = 4 < 5, i.e. 243 does NOT divide the difference.\n    assert (n * n * (3 * n - 1)) % 3 == 2\n    assert (lhs - rhs) % MOD != 0\n\nn = 1\nlhs, rhs = lhs_rhs(n)\nprint(f\"Concrete instance n=1 (shape n=3N+1): C(9,3)={lhs}, \"\n      f\"C(3,1)={rhs}, difference={lhs-rhs}\")\nprint(f\"Residues mod {MOD}: LHS={lhs % MOD}, RHS={rhs % MOD}; \"\n      f\"equality would require them to agree.\")\nprint(\"For every n==1 (mod 3), 2*(C(9n,3)-3n)=81*n^2*(3n-1) with \"\n      \"n^2*(3n-1)==2 (mod 3), so the 3-adic valuation of the \"\n      \"difference is exactly 4 < 5: the congruence mod 243 fails \"\n      \"for arbitrarily large n, refuting the claim for l=5.\")\nif all_fail:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T14:22:52Z",
+    "passed": true,
+    "publish_at": "2026-12-15T14:22:52Z"
    }
   },
   "A3244.claim_13": {
@@ -830325,7 +830368,7 @@
     }
    },
    "frozen_at": "2026-12-15T02:16:59Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -830337,11 +830380,53 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
+    "public": true,
     "tag": {
-     "label": "Lean 确认 · 等自动关卡",
-     "tone": "amber"
+     "label": "Lean 确认有问题",
+     "tone": "vermilion"
     }
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The counterexample satisfies the hypotheses of Theorem 1 (i) (NewLPNF): K=35, N=12, R=1, α=2 of order 12, and Zx=min(4,6)=4. Yet a=3, b=7, x=0, and y=4 give both f(x+a)-f(x)=7 and f(y+a)-f(y)=7 in Z_35, contradicting uniqueness. This is a central LPNF construction underlying the paper’s main LAZ sequence-set results, not a peripheral remark; repairing it by restricting α to the proof’s special π^R construction would shrink the theorem’s stated scope.",
+      "provider": "step",
+      "model": "step-5"
+     },
+     {
+      "severity": "轻微",
+      "reason": "Theorem \\ref{NewLPNF}(i) is false for an arbitrary order-$N$ $\\alpha$, e.g. $K=35$, $N=12$, $\\alpha=2$, $Z_x=4$, $a=3$, $b=7$; its proof implicitly uses the preceding lemma's special choice $\\alpha=\\pi^R$, not any order-$N$ element. Restricting to that $\\alpha$ repairs (i), and all downstream uses in Theorems \\ref{Newsset}, \\ref{Newssetap} and \\ref{NewLPNF2} need only existence of such an $\\alpha$, while the optimality corollaries use prime powers with $R=1$. Hence the paper's main LAZ constructions and asymptotic-optimality claims survive, so their main theorems are not affected.",
+      "provider": "free",
+      "model": "meta/muse-ember-1.1:free"
+     },
+     {
+      "severity": "笔误",
+      "reason": "The Lean counterexample (K=35, N=12, R=1, α=2 of order 12) does satisfy the printed hypothesis 'α is an element of order N' in Theorem 1(i), but the paper's own proof writes α^a ≡ π^{aR} (mod p_i) throughout the key equivalence chain, showing the intended hypothesis is the specific α=π^R constructed in the preceding lemma, not an arbitrary order-N element; with that α the statement is true. Since the downstream LAZ sequence-set theorems (Newsset, Newssetap, NewLPNF2) and the asymptotic-optimality results need only the existence of such an α (all the paper's examples use primitive roots), replacing the hypothesis phrase 'an element of order N' by 'α=π^R' is a slip-type repair that the authors' own proof reveals, so the paper supports Reviewer B's analysis of the error's location but the mil",
+      "provider": "peer",
+      "model": "glm-5.4",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "K=35, p=[5, 7], e=[1, 1], phi=[4, 6], E=lcm(phi)=12, N=12, R=1\nalpha=2 in Z_K^*, order=12; Zx=4, Zy=35\nf(x) for x=0..11: [1, 2, 4, 8, 16, 32, 29, 23, 11, 22, 9, 18]\na=3, b=7: f(0+3)-f(0) = 8-1 = 7 (mod 35)\na=3, b=7: f(4+3)-f(4) = 23-16 = 7 (mod 35)\nsolutions x in Z_12 to f(x+a)-f(x)=b: [0, 4, 8]\nTwo distinct solutions exist although -Zx<a<Zx, a!=0 and -Zy<b<Zy,\nso f is not the claimed <N,K,Zx,Zy>-LPNF on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check the Theorem 1(i) counterexample with K=35, N=12, alpha=2.\"\"\"\nfrom math import gcd\n\ndef lcm(a, b):\n    return a // gcd(a, b) * b\n\n# Parameters from the paper's Theorem 1(i) set-up:\n# K = product p_i^e_i, E = lcm(phi(p_i^e_i)) = N*R, f(x)=alpha^x in Z_K.\nps = [5, 7]\nes = [1, 1]\nK = 1\nfor p, e in zip(ps, es):\n    K *= p ** e\n\nphis = [p ** (e - 1) * (p - 1) for p, e in zip(ps, es)]\nE = 1\nfor v in phis:\n    E = lcm(E, v)\n\nN, R = 12, 1\nassert E == N * R, (E, N * R)\nassert K == 35 and phis == [4, 6] and E == 12\n\nalpha = 2\nassert gcd(alpha, K) == 1\n\n# Exact multiplicative order of alpha modulo K.\norder = None\nval = 1\nfor m in range(1, 10 * K + 1):\n    val = (val * alpha) % K\n    if val == 1:\n        order = m\n        break\nassert order == N, order\n\n# Z_x = min_i (p_i-1)/gcd(p_i-1,R), Z_y = K.\nZx = min((p - 1) // gcd(p - 1, R) for p in ps)\nZy = K\nassert Zx == 4 and Zy == 35\n\n# f : Z_N -> Z_K, f(x) = alpha^x, using representatives 0,...,N-1.\ndef f(x):\n    return pow(alpha, x % N, K)\n\n# Counterexample values: a=3, b=7, x=0, y=4.\na, b, x, y = 3, 7, 0, 4\nassert -Zx < a < Zx and a != 0\nassert -Zy < b < Zy\n\nleft_x = (f(x + a) - f(x)) % K\nleft_y = (f(y + a) - f(y)) % K\nb_mod = b % K\n\nprint(f\"K={K}, p={ps}, e={es}, phi={phis}, E=lcm(phi)={E}, N={N}, R={R}\")\nprint(f\"alpha={alpha} in Z_K^*, order={order}; Zx={Zx}, Zy={Zy}\")\nprint(f\"f(x) for x=0..{N-1}: {[f(i) for i in range(N)]}\")\nprint(f\"a={a}, b={b}: f({x}+{a})-f({x}) = {f(x+a)}-{f(x)} = {left_x} (mod {K})\")\nprint(f\"a={a}, b={b}: f({y}+{a})-f({y}) = {f(y+a)}-{f(y)} = {left_y} (mod {K})\")\n\nsolutions = [t for t in range(N) if (f(t + a) - f(t)) % K == b_mod]\nprint(f\"solutions x in Z_{N} to f(x+a)-f(x)=b: {solutions}\")\n\n# LPNF would require at most one solution, i.e. x=y must follow.\nfailed = (left_x == b_mod and left_y == b_mod and x != y)\nprint(\"Two distinct solutions exist although -Zx<a<Zx, a!=0 and -Zy<b<Zy,\")\nprint(\"so f is not the claimed <N,K,Zx,Zy>-LPNF on this instance.\")\n\nprint(\"CONFIRMED\" if failed else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T14:22:52Z",
+    "passed": true,
+    "publish_at": "2026-12-15T14:22:52Z"
    }
   },
   "A3830.claim_3": {
@@ -869009,7 +869094,7 @@
     }
    },
    "frozen_at": "2026-12-15T11:49:32Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -869020,11 +869105,40 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
+    "public": true,
     "tag": {
-     "label": "Lean 确认 · 等自动关卡",
-     "tone": "amber"
+     "label": "Lean 确认有问题",
+     "tone": "vermilion"
     }
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In Lemma 14 (preshiftH), case 4, the printed choice of W containing u makes the assertion W′∩U=∅ impossible: both W′ and U contain u. This is a defective step in the proof of a structural side lemma, not a failure of the lemma’s intended statement; the formalisation separately proves that statement via linkedH and prove_reading_16. The paper’s main EKR theorem and Hilton–Milner theorem, including their bounds and classifications, are therefore unaffected, though this particular argument requires repair rather than a symbol-only correction.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "sigma_{i,j}(F) == G : True\nF != G : True\nZ' = [2, 3, 5]  v = 3  u = 4  W = [1, 4, 6]\nZ' in F \\ G : True\ni in Z', j notin Z' : True True\nv in Z'\\{i} : True\nu in [n]\\(Z' union {j}) : True\nZ' cap X = [2, 3]  (so {i,v} premise check: {2, 3} )\nW in G : True  j in W : True  u in W : True\nW cap (X\\Z') = [4]  nonempty: True\nW cap (([n]\\{j,X})\\Z') = [6]  nonempty: True\nW cap Z' = []  disjoint: True\nU' = [2, 4, 5]\nU  = [1, 4, 5]\nW' = [2, 4, 6]\nW' cap U = [4]\nprinted claim 'W' cap U = empty' holds: False\nexact intersection size |W' cap U| = 1\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom itertools import combinations\n\n# Paper definitions (arXiv 1609.04714v3):\n# [n] = {1,...,n}; sets are r-subsets.\n# S_{i,j}(A) = A-i+j if i in A and j notin A, else A.\n# S'_{i,j}(A) = S_{i,j}(A) if S_{i,j}(A) notin F, else A; sigma_{i,j}(F)={S'_{i,j}(A)}.\n# Hilton family H_{n,r,z,X} = {X} union {B in C([n],r): z in B and B cap X != empty}.\n# In Lemma preshiftH case 4: i in X, j=z, G = H_{n,r,j,X}, G' = sigma_{i,j}^{-1}(G)\n# is represented here by swapping i and j in G, and sigma_{i,j}(G') = G is checked.\n\nn, r, i, j = 7, 3, 2, 1\nN = set(range(1, n + 1))\nX = {2, 3, 4}          # X = [2, r+1] = {2,3,4}, z = j = 1 not in X, i = 2 in X\nassert len(X) == r and j not in X and i in X and 2 * r < n\n\ndef hilton(n, r, z, X):\n    fam = {frozenset(X)}\n    for B in combinations(range(1, n + 1), r):\n        B = frozenset(B)\n        if z in B and B & X:\n            fam.add(B)\n    return fam\n\ndef swap_set(i, j, A):\n    out = set()\n    for x in A:\n        out.add(j if x == i else i if x == j else x)\n    return frozenset(out)\n\ndef swap_fam(i, j, F):\n    return {swap_set(i, j, A) for A in F}\n\ndef S(i, j, A):\n    A = set(A)\n    if i in A and j not in A:\n        A.remove(i); A.add(j)\n    return frozenset(A)\n\ndef sigma(i, j, F):\n    out = set()\n    for A in F:\n        SA = S(i, j, A)\n        out.add(A if SA in F else SA)\n    return out\n\nG = hilton(n, r, j, X)          # paper's G\nF = swap_fam(i, j, G)           # paper's G' in this instance\nprint(\"sigma_{i,j}(F) == G :\", sigma(i, j, F) == G)\nprint(\"F != G :\", F != G)\n# intersecting, r-uniform (checked exactly)\nassert all(len(A) == r and A <= N for A in F)\nassert all(A & B for A in F for B in F)\n\n# Instance from the refutation\nZp = frozenset({2, 3, 5})\nv, u = 3, 4\nW = frozenset({1, 4, 6})\n\nprint(\"Z' =\", sorted(Zp), \" v =\", v, \" u =\", u, \" W =\", sorted(W))\nprint(\"Z' in F \\\\ G :\", Zp in F and Zp not in G)\nprint(\"i in Z', j notin Z' :\", i in Zp, j not in Zp)\nprint(\"v in Z'\\\\{i} :\", v in (Zp - {i}))\nprint(\"u in [n]\\\\(Z' union {j}) :\", u in N - (set(Zp) | {j}))\nprint(\"Z' cap X =\", sorted(set(Zp) & X), \" (so {i,v} premise check:\", {i, v}, \")\")\nprint(\"W in G :\", W in G, \" j in W :\", j in W, \" u in W :\", u in W)\nprint(\"W cap (X\\\\Z') =\", sorted(set(W) & (X - set(Zp))), \" nonempty:\", bool(set(W) & (X - set(Zp))))\nrest = (N - {j} - X) - set(Zp)\nprint(\"W cap (([n]\\\\{j,X})\\\\Z') =\", sorted(set(W) & rest), \" nonempty:\", bool(set(W) & rest))\nprint(\"W cap Z' =\", sorted(set(W) & set(Zp)), \" disjoint:\", not (set(W) & set(Zp)))\n\n# Printed definitions in case 4\nUp = (set(Zp) - {v}) | {u}          # U' = Z' - {v} + {u}\nU = (Up - {i}) | {j}                # U  = U' - {i} + {j}\nWp = (set(W) - {j}) | {i}           # W' = W - {j} + {i}\n\nprint(\"U' =\", sorted(Up))\nprint(\"U  =\", sorted(U))\nprint(\"W' =\", sorted(Wp))\ninter = Wp & U\nprint(\"W' cap U =\", sorted(inter))\nprint(\"printed claim 'W' cap U = empty' holds:\", inter == set())\nprint(\"exact intersection size |W' cap U| =\", len(inter))\n\nprint(\"CONFIRMED\" if inter else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T14:22:52Z",
+    "passed": true,
+    "publish_at": "2026-12-15T14:22:52Z"
    }
   },
   "A3918.claim_40": {
