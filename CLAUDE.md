@@ -41,6 +41,7 @@ pnpm --dir web build && node tools/smoke_frontend.mjs  # 前端冒烟测试（�
 pnpm --dir web dev                                      # 本地开发服务器
 python3 -m unittest discover -s tools -p 'test_desk.py' # 只跑一个 Python 测试文件
 pnpm --dir web test tests/lean.test.ts                  # 只跑一个前端测试文件
+python3 tools/review_bench.py --list                    # 审核回归题集：列题；真跑要模型密钥，或在 Actions 手动触发 desk-ai-bench
 ```
 
 ## 验证时容易踩的坑

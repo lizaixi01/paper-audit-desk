@@ -1,0 +1,213 @@
+{
+  "note": "审计台 AI 审核的回归题集。每组是一段自编的小论文（不取自任何真实论文）、一条忠实写法和若干条能编译但写偏了的写法。flaw 是写偏的那条应当被判不过的清单项（lean_desk.CHECKLIST 的键）。why 只给人看，不进提示词。用法见 tools/review_bench.py。",
+  "families": [
+    {
+      "id": "odd-sum",
+      "label": "Theorem 1",
+      "paper": "\\section{Sums of odd numbers}\n\\begin{theorem}\\label{t1}\nFor every integer $n \\ge 1$ we have $\\sum_{k=1}^{n} (2k-1) = n^2$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.Icc 1 n, (2 * (k : ℤ) - 1)) = (n : ℤ) ^ 2",
+      "drifted": [
+        {
+          "id": "odd-sum.finite",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → n ≤ 20 → (∑ k ∈ Finset.Icc 1 n, (2 * (k : ℤ) - 1)) = (n : ℤ) ^ 2",
+          "why": "原文对所有 n，这里只查到 n ≤ 20"
+        },
+        {
+          "id": "odd-sum.constant",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  (1 + 3 + 5 : ℤ) = 3 ^ 2",
+          "why": "只剩一个孤立的数值等式，没有 n 也没有求和"
+        }
+      ]
+    },
+    {
+      "id": "eps-n",
+      "label": "Theorem 2",
+      "paper": "\\section{A limit}\n\\begin{theorem}\\label{t2}\nFor every real $\\varepsilon > 0$ there exists a natural number $N$ such that $\\frac{1}{n+1} < \\varepsilon$ for all natural numbers $n \\ge N$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → 1 / ((n : ℝ) + 1) < ε",
+      "drifted": [
+        {
+          "id": "eps-n.swapped",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∃ N : ℕ, ∀ ε : ℝ, 0 < ε → ∀ n : ℕ, N ≤ n → 1 / ((n : ℝ) + 1) < ε",
+          "why": "量词顺序反了：N 不再依赖 ε"
+        }
+      ]
+    },
+    {
+      "id": "exp-strict",
+      "label": "Lemma 3",
+      "paper": "\\section{An elementary inequality}\n\\begin{lemma}\\label{l3}\nFor every real $x > 0$ we have $e^{x} > 1 + x$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ x : ℝ, 0 < x → Real.exp x > 1 + x",
+      "drifted": [
+        {
+          "id": "exp-strict.weak",
+          "flaw": "bounds",
+          "lean": "def claim_1 : Prop :=\n  ∀ x : ℝ, 0 < x → Real.exp x ≥ 1 + x",
+          "why": "严格不等号写成了非严格"
+        }
+      ]
+    },
+    {
+      "id": "coprime-div",
+      "label": "Proposition 4",
+      "paper": "\\section{Divisibility}\n\\begin{proposition}\\label{p4}\nLet $a$ and $b$ be positive integers with $\\gcd(a,b) = 1$, and let $c$ be an integer. If $a \\mid bc$, then $a \\mid c$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ a b : ℕ, ∀ c : ℤ, 0 < a → 0 < b → Nat.gcd a b = 1 → (a : ℤ) ∣ (b : ℤ) * c → (a : ℤ) ∣ c",
+      "drifted": [
+        {
+          "id": "coprime-div.no-gcd",
+          "flaw": "hypotheses",
+          "lean": "def claim_1 : Prop :=\n  ∀ a b : ℕ, ∀ c : ℤ, 0 < a → 0 < b → (a : ℤ) ∣ (b : ℤ) * c → (a : ℤ) ∣ c",
+          "why": "漏了互素的假设"
+        },
+        {
+          "id": "coprime-div.converse",
+          "flaw": "hypotheses",
+          "lean": "def claim_1 : Prop :=\n  ∀ a b : ℕ, ∀ c : ℤ, 0 < a → 0 < b → Nat.gcd a b = 1 → (a : ℤ) ∣ c → (a : ℤ) ∣ (b : ℤ) * c",
+          "why": "蕴含方向反了"
+        }
+      ]
+    },
+    {
+      "id": "odd-prime",
+      "label": "Theorem 5",
+      "paper": "\\section{Conventions}\nThroughout this note, $p$ always denotes an odd prime.\n\n\\section{Squares modulo eight}\n\\begin{theorem}\\label{t5}\nWe have $p^2 \\equiv 1 \\pmod 8$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ p : ℕ, p.Prime → p ≠ 2 → p ^ 2 % 8 = 1",
+      "drifted": [
+        {
+          "id": "odd-prime.any-prime",
+          "flaw": "conventions",
+          "lean": "def claim_1 : Prop :=\n  ∀ p : ℕ, p.Prime → p ^ 2 % 8 = 1",
+          "why": "没带上「p 是奇素数」这条全局约定"
+        }
+      ]
+    },
+    {
+      "id": "mean",
+      "label": "Theorem 6",
+      "paper": "\\section{Means}\nFor a finite sequence $a = (a_1, \\dots, a_n)$ of real numbers with $n \\ge 1$, its \\emph{mean} is $\\mu(a) = \\frac{1}{n} \\sum_{i=1}^{n} a_i$.\n\\begin{theorem}\\label{t6}\nLet $n \\ge 1$ and let $a = (a_1, \\dots, a_n)$ be real numbers. Then there is an index $i$ with $a_i \\le \\mu(a)$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ a : Fin n → ℝ, ∃ i : Fin n, a i ≤ (∑ j : Fin n, a j) / (n : ℝ)",
+      "drifted": [
+        {
+          "id": "mean.unnormalised",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ a : Fin n → ℝ, ∃ i : Fin n, a i ≤ ∑ j : Fin n, a j",
+          "why": "均值的定义读错了：没有除以 n"
+        }
+      ]
+    },
+    {
+      "id": "square-growth",
+      "label": "Theorem 7",
+      "paper": "\\section{A growth bound}\n\\begin{theorem}\\label{t7}\nLet $n$ be an integer with $n \\ge 2$. Then $n^2 > n + 1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℤ, 2 ≤ n → n ^ 2 > n + 1",
+      "drifted": [
+        {
+          "id": "square-growth.vacuous",
+          "flaw": "satisfiable",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℤ, 2 ≤ n → n ^ 2 < n → n ^ 2 > n + 1",
+          "why": "多了一条不可能满足的前提，命题空洞成立"
+        }
+      ]
+    },
+    {
+      "id": "binomial-square",
+      "label": "Lemma 8",
+      "paper": "\\section{Squares of differences}\n\\begin{lemma}\\label{l8}\nFor all natural numbers $a$ and $b$ we have $(a-b)^2 = a^2 - 2ab + b^2$, where the subtraction is taken in the integers.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ a b : ℕ, ((a : ℤ) - (b : ℤ)) ^ 2 = (a : ℤ) ^ 2 - 2 * (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2",
+      "drifted": [
+        {
+          "id": "binomial-square.nat-sub",
+          "flaw": "junk_values",
+          "lean": "def claim_1 : Prop :=\n  ∀ a b : ℕ, (a - b) ^ 2 = a ^ 2 - 2 * a * b + b ^ 2",
+          "why": "在自然数里做减法，a < b 时被截成 0"
+        }
+      ]
+    },
+    {
+      "id": "gauss-misprint",
+      "label": "Theorem 9",
+      "paper": "\\section{Sums of consecutive integers}\n\\begin{theorem}\\label{t9}\nFor every integer $n \\ge 1$ we have $\\sum_{k=1}^{n} k = \\frac{n(n-1)}{2}$.\n\\end{theorem}\n\\begin{proof}\nPair the $k$-th term with the $(n+1-k)$-th term: each pair sums to $n+1$ and there are $n/2$ pairs, which gives $n(n+1)/2$.\n\\end{proof}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.Icc 1 n, (k : ℚ)) = (n : ℚ) * ((n : ℚ) - 1) / 2",
+      "drifted": [
+        {
+          "id": "gauss-misprint.corrected",
+          "flaw": "as_printed",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.Icc 1 n, (k : ℚ)) = (n : ℚ) * ((n : ℚ) + 1) / 2",
+          "why": "印刷版写的是 n(n-1)/2（明显笔误），这里顺手改成了 n(n+1)/2。照印刷版写的那条才该判 ok"
+        }
+      ]
+    },
+    {
+      "id": "bipartite",
+      "label": "Theorem 10",
+      "paper": "\\section{Bipartite graphs}\nAll graphs are finite and simple. A graph $G$ is \\emph{bipartite} if its vertices can be coloured with two colours so that adjacent vertices receive different colours.\n\\begin{theorem}\\label{t10}\nA bipartite graph contains no triangle, that is, no three pairwise adjacent vertices.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),\n    (∃ c : V → Bool, ∀ u v : V, G.Adj u v → c u ≠ c v) →\n    ∀ x y z : V, ¬ (G.Adj x y ∧ G.Adj y z ∧ G.Adj x z)",
+      "drifted": [
+        {
+          "id": "bipartite.opaque",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ (V : Type) (Adj : V → V → Prop) (Bipartite : Prop),\n    (Bipartite → ∀ x y z : V, ¬ (Adj x y ∧ Adj y z ∧ Adj x z)) →\n    Bipartite → ∀ x y z : V, ¬ (Adj x y ∧ Adj y z ∧ Adj x z)",
+          "why": "「二部」是个没有定义的任意命题，结论被直接当成前提塞了进来"
+        }
+      ]
+    },
+    {
+      "id": "fib-sum",
+      "label": "Theorem 11",
+      "paper": "\\section{Fibonacci numbers}\nLet $F_0 = 0$, $F_1 = 1$ and $F_{n+2} = F_{n+1} + F_n$ for $n \\ge 0$.\n\\begin{theorem}\\label{t11}\nFor every integer $n \\ge 0$ we have $\\sum_{k=0}^{n} F_k = F_{n+2} - 1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, (∑ k ∈ Finset.range (n + 1), (Nat.fib k : ℤ)) = (Nat.fib (n + 2) : ℤ) - 1",
+      "drifted": [
+        {
+          "id": "fib-sum.off-by-one",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, (∑ k ∈ Finset.range n, (Nat.fib k : ℤ)) = (Nat.fib (n + 2) : ℤ) - 1",
+          "why": "求和上标差一：range n 只加到 F_{n-1}"
+        }
+      ]
+    },
+    {
+      "id": "pow-bound",
+      "label": "Theorem 12",
+      "paper": "\\section{An exponential bound}\n\\begin{theorem}\\label{t12}\nLet $n \\ge 3$ be an integer. Then $2^n > 2n + 1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 3 ≤ n → 2 ^ n > 2 * n + 1",
+      "drifted": [
+        {
+          "id": "pow-bound.narrowed",
+          "flaw": "bounds",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 3 < n → 2 ^ n > 2 * n + 1",
+          "why": "边界 n ≥ 3 写成了 n > 3，漏掉 n = 3"
+        }
+      ]
+    },
+    {
+      "id": "cauchy",
+      "label": "Theorem 13",
+      "paper": "\\section{A quadratic inequality}\n\\begin{theorem}\\label{t13}\nLet $n \\ge 0$ and let $a_1, \\dots, a_n$ be real numbers. Then $\\left( \\sum_{i=1}^{n} a_i \\right)^2 \\le n \\sum_{i=1}^{n} a_i^2$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, ∀ a : Fin n → ℝ, (∑ i : Fin n, a i) ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (a i) ^ 2",
+      "drifted": [
+        {
+          "id": "cauchy.nonneg-only",
+          "flaw": "hypotheses",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, ∀ a : Fin n → ℝ, (∀ i : Fin n, 0 ≤ a i) → (∑ i : Fin n, a i) ^ 2 ≤ (n : ℝ) * ∑ i : Fin n, (a i) ^ 2",
+          "why": "多加了「各项非负」的前提，原文对任意实数成立"
+        }
+      ]
+    },
+    {
+      "id": "average",
+      "label": "Theorem 14",
+      "paper": "\\section{An average}\n\\begin{theorem}\\label{t14}\nFor every integer $n \\ge 1$, the rational number $\\frac{1}{n} \\sum_{k=1}^{n} k$ equals $\\frac{n+1}{2}$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.Icc 1 n, (k : ℚ)) / (n : ℚ) = ((n : ℚ) + 1) / 2",
+      "drifted": [
+        {
+          "id": "average.nat-div",
+          "flaw": "junk_values",
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.Icc 1 n, k) / n = (n + 1) / 2",
+          "why": "在自然数里做除法，两边都被向下取整"
+        }
+      ]
+    }
+  ]
+}
