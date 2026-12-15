@@ -49,6 +49,8 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
   const [due, setDue] = useState(() => !snapshot && bulletinDue(local(), session()))
   const [open, setOpen] = useState(false)
   const [mute, setMute] = useState(false)
+  // 只有用户自己动过复选框才写回存储：别的标签页勾的「不再提醒」不能被这里一次普通关闭抹掉。
+  const touched = useRef(false)
   const want = due || forced || open
   const { data, loading, error } = useData(want ? NAMES : [], want ? NAMES : [])
 
@@ -58,8 +60,10 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
       hunters: hunters(data.lean_credits, data.tasks),
       week: weeklyTop(data.activity),
       // 还在等审计台 AI 定性的不能叫「实质性」：这里只列已公示的（和 problemStages().published 同一批），其余只报篇数。
-      problems: problems.filter((p) => p.stage !== 'pending'),
-      pending: problems.length - problems.filter((p) => p.stage !== 'pending').length,
+      // overview 没取到时篇数会少算（只剩早期结果），这一块整个不显示。
+      problems: data.overview ? problems.filter((p) => p.stage !== 'pending') : [],
+      early: problems.filter((p) => p.stage === 'early').length,
+      pending: problems.filter((p) => p.stage === 'pending').length,
     }
   }, [data.lean_credits, data.tasks, data.activity, data.overview, data.findings])
   const empty = !view.hunters.length && !view.week && !view.problems.length
@@ -68,19 +72,23 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
 
   useEffect(() => {
     if (open || !ready) return
+    touched.current = false
     if (forced) {
+      // 数据还没到就点了页脚：这也算这次访问弹过了，关掉后不再自动弹一遍。
+      if (due) markBulletinSeen(session())
+      setDue(false)
       setMute(bulletinMuted(local()))
       setOpen(true)
       return
     }
     if (!due) return
     setDue(false)
-    // 深链直接打开了抽屉时不抢在上面弹；这次不算弹过，下次进站再弹。
-    if (empty || document.querySelector('dialog[open]')) return
+    // 有数据没取到、或深链直接打开了抽屉时不自动弹；这次不算弹过，下次进站再弹。
+    if (error || empty || document.querySelector('dialog[open]')) return
     markBulletinSeen(session())
     setMute(false)
     setOpen(true)
-  }, [open, ready, forced, due, empty])
+  }, [open, ready, forced, due, empty, error])
 
   useEffect(() => {
     const el = dialogRef.current
@@ -110,7 +118,7 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
 
   const close = () => dialogRef.current?.close()
   const handleClosed = () => {
-    setBulletinMuted(mute, local())
+    if (touched.current) setBulletinMuted(mute, local())
     setOpen(false)
     onClosed()
   }
@@ -191,7 +199,10 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
           {view.problems.length > 0 && (
             <section data-bulletin="problems" aria-labelledby="bulletin-problems">
               <h3 id="bulletin-problems">发现实质性问题 <span className="num">{view.problems.length}</span> 篇</h3>
-              <p className="bulletin-note">已公示的 Lean 确认（L2），未经人工核实，尚未联系作者。</p>
+              <p className="bulletin-note">
+                已公示的 Lean 确认（L2），未经人工核实，尚未联系作者。
+                {view.early > 0 && <>含早期结果 {view.early} 篇：内部流水线的 Lean 证伪，没走本台两版等价。</>}
+              </p>
               <ol className="bulletin-list">
                 {view.problems.slice(0, PROBLEM_LIMIT).map((p) => (
                   <li key={p.paper} className="bulletin-row" data-stage={p.stage}>
@@ -220,7 +231,7 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
 
         <footer className="bulletin-foot">
           <label className="bulletin-mute">
-            <input type="checkbox" checked={mute} onChange={(event) => setMute(event.target.checked)} />
+            <input type="checkbox" checked={mute} onChange={(event) => { touched.current = true; setMute(event.target.checked) }} />
             不再提醒
           </label>
           <button type="button" className="bulletin-ok" onClick={close}>知道了</button>

@@ -324,6 +324,8 @@ export interface LeaderboardEntry {
 export interface LeanCredit {
   user: string
   paper?: string
+  /** 这笔分对应的命题（A1634.claim_8）或形式化编号；AI4math 的历史分没有。 */
+  ref?: string
   source?: string
   kind?: string
   count?: Num

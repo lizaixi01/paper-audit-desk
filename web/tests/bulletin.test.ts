@@ -32,7 +32,7 @@ describe('hunters 赏金猎人', () => {
 
   it('基础分不写成「找到问题」', () => {
     const [row] = hunters([credit('bob', 'mile', 'problem_misprint', 218)], tasks)
-    expect(row.kinds).toEqual(['问题基础分'])
+    expect(row.kinds).toEqual(['笔误、轻微或待定性（基础分）'])
   })
 
   it('不算 AI4math 的历史分、审计台 AI、0 分，也不算复核和指出形式化写错', () => {
@@ -99,15 +99,20 @@ describe('problemRows 实质性问题', () => {
   }
   const findings: Finding[] = [
     { paper: 'p-old', sev: '笔误', title: 'Example 1', source: 'desk', at: '2026-12-10T00:00:00Z' },
-    { paper: 'p-old', sev: '实质性', title: 'Theorem 2', source: 'desk', at: '2026-12-11T00:00:00Z' },
-    { paper: 'p-new', sev: '实质性', title: 'Lemma 3', source: 'desk', at: '2026-12-12T00:00:00Z' },
+    { paper: 'p-old', sev: '实质性', title: 'Theorem 2', source: 'desk', ref: 'A1.claim_2', at: '2026-12-11T00:00:00Z' },
+    { paper: 'p-new', sev: '实质性', title: 'Lemma 3', source: 'desk', ref: 'A2.claim_3', at: '2026-12-12T00:00:00Z' },
     { paper: 'p-early', sev: '实质性', title: '主定理算错', paper_title: '早期论文', source: 'ai4math' },
     { paper: 'p-misprint', sev: '笔误', title: 'Fact 1', source: 'desk' },
   ]
-  const credits = [
-    credit('amy', 'p-old', 'problem', 30), credit('zed', 'p-old', 'problem_misprint', 5),
-    credit('bob', 'p-pending', 'problem_misprint', 14), credit('desk-ai', 'p-pending', 'problem_misprint', 1),
+  const credits: LeanCredit[] = [
+    { ...credit('amy', 'p-old', 'problem', 24), ref: 'A1.claim_2' },
+    { ...credit('fay', 'p-old', 'problem', 6), ref: 'A1.claim_2' }, // 原形式化者的 20%
+    { ...credit('zed', 'p-old', 'problem_misprint', 5), ref: 'A9.claim_1' },
+    { ...credit('zed', 'p-new', 'problem_misprint', 5), ref: 'A9.claim_7' },
+    { ...credit('kim', 'p-new', 'problem', 30), ref: 'A2.claim_99' }, // 同一篇的另一条命题
+    credit('bob', 'p-pending', 'problem_misprint', 14),
     credit('lee', 'p-early', 'refute', 20, 'AI4math'),
+    credit('eve', 'p-early', 'refute', 20),
   ]
   const pool: Task[] = [{ id: 'p-old', title: '旧论文' }, { id: 'p-new', title: '新论文' }, { id: 'p-pending', title: '待复核论文' }]
   const rows = problemRows(overview, findings, credits, pool)
@@ -130,11 +135,17 @@ describe('problemRows 实质性问题', () => {
     expect(rows.find((r) => r.paper === 'p-pending')?.label).toBe('')
   })
 
-  it('归属：有「找到问题」分的人优先，只有基础分时才列拿基础分的人，不列审计台 AI', () => {
+  it('归属：只认 ref 对得上这条结论的「找到问题」分，80/20 里只列找到的人', () => {
     expect(rows.find((r) => r.paper === 'p-old')?.users).toEqual(['amy'])
-    expect(rows.find((r) => r.paper === 'p-pending')?.users).toEqual(['bob'])
-    expect(rows.find((r) => r.paper === 'p-early')?.users).toEqual(['lee'])
+  })
+
+  it('归属：同一篇上别的命题的分（笔误基础分、另一条实质性）不算，对不上就不列人', () => {
     expect(rows.find((r) => r.paper === 'p-new')?.users).toEqual([])
+    expect(rows.find((r) => r.paper === 'p-pending')?.users).toEqual([])
+  })
+
+  it('归属：早期结果只认 AI4math 流水线的 refute 分', () => {
+    expect(rows.find((r) => r.paper === 'p-early')?.users).toEqual(['lee'])
   })
 
   it('没数据时是空数组', () => {
@@ -172,14 +183,15 @@ describe('不再提醒', () => {
     expect(bulletinDue(local, store())).toBe(true)
   })
 
-  it('存储被禁用时不报错，照常弹', () => {
+  it('存储被禁用时不报错，也不自动弹（记不住「不再提醒」）', () => {
     const broken = {
       getItem: () => { throw new Error('denied') },
       setItem: () => { throw new Error('denied') },
       removeItem: () => { throw new Error('denied') },
     }
-    expect(bulletinDue(broken, broken)).toBe(true)
+    expect(bulletinDue(broken, broken)).toBe(false)
     expect(() => { markBulletinSeen(broken); setBulletinMuted(true, broken) }).not.toThrow()
-    expect(bulletinDue(undefined, undefined)).toBe(true)
+    expect(bulletinDue(undefined, undefined)).toBe(false)
+    expect(bulletinDue(store(), broken)).toBe(false)
   })
 })
