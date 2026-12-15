@@ -98495,6 +98495,99 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A4081": {
+   "id": "A4081",
+   "paper": "0808.3760",
+   "user": "Zinczinc67",
+   "issue": 4081,
+   "at": "2026-12-15T13:26:52Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 1.1 (threecolour): r_3(n,n,n) ≥ 2^{n^{c log n}}",
+     "why": "忠实写出需要 k-均匀超图 Ramsey 数 r_3(n,n,n) 与实数指数 n^{c log n}；Mathlib 只有 Hales–Jewett 定理，没有超图 Ramsey 数定义。证明依赖第 4 章的 stepping-up 染色、四色合并为三色及增长分析，无法在本次审计中给出内核可检查的证明。"
+    },
+    {
+     "label": "Theorem 1.2 (upperbound): log r_3(s,n) ≤ ((s-3)/(s-2)!+o(1)) n^{s-2} log n",
+     "why": "需要同时定义 r_3(s,n)、实数 log 与渐进项 o(1) 及其「对固定 s、n 充分大」的量词；Mathlib 无超图 Ramsey 数，证明依赖第 2 章在线 Ramsey 博弈与 Lemma 2.2 的参数优化，无法完成内核证明。"
+    },
+    {
+     "label": "Theorem 1.3 (lowerbound): log r_3(s,n) ≥ c_1 s n log(n/s)",
+     "why": "需要 r_3(s,n) 的定义、两个存在性常数及概率构造中的高阶估计；Mathlib 无 k-均匀超图 Ramsey 数，亦无该随机染色证明所需的不等式框架。"
+    },
+    {
+     "label": "Theorem 2.1 (thmoffab): 在线博弈策略给出 r_3(s,n) ≤ (v+1)α^{-r}(1-α)^{r-m}",
+     "why": "前提本身要形式化 vertex on-line Ramsey game 中 builder 的策略（应对任意 painter 回答）与三元组诱导边染色的贪心构造；Mathlib 没有该博弈或 r_3 的定义，无法忠实写出前提，更无法完成证明。"
+    },
+    {
+     "label": "Lemma 2.2 (gamelemma): builder 用至多 C(s+n-2,s-1) 个顶点保证红 K_s 或蓝 K_n",
+     "why": "需要形式化博弈中策略空间及「对任意 painter 回应均成功」的全称量词；Mathlib 无此博弈论定义，论文的二进制串标号构造与边数计数也无法在本次审计内完成内核证明。"
+    },
+    {
+     "label": "Corollary 2.3: r_3(s,n) ≤ 2^{((s-3)/(s-2)!)(s+n)^{s-2} log_2(64n/s)}",
+     "why": "需要 r_3(s,n)、实数指数与 log_2、以及 Lemma 2.2 的显式参数；Mathlib 无超图 Ramsey 数与在线博弈定义，证明中的 α=r/m 优化与 (1-r/m)^{-m} 估计无法在本次审计内完成。"
+    },
+    {
+     "label": "Theorem 2.4: log_2 log_2 r_3(k,k) ≤ (2+o(1))k",
+     "why": "含双层对数与 o(1) 渐进项，需要超图 Ramsey 数及「k 充分大」的量词；Mathlib 无相应定义与渐进框架。"
+    },
+    {
+     "label": "Proposition 2.5: r(K_4^{(3)}\\e, K_n^{(3)}) ≤ (2en)^n",
+     "why": "需要非完全超图 Ramsey 数 r(H,G)、K_4^{(3)} 去一条边后的超图同构判定；Mathlib 无超图 Ramsey 数与超图同构框架，证明依赖第 2 章对红图星森林结构的分析及参数 α=1/(2n)。"
+    },
+    {
+     "label": "Theorem 3.1: r_3(s,n) > (r(s-1,n/4)-1)^{n/24}",
+     "why": "需要图 Ramsey 数 r(s-1,ℓ)、超图 Ramsey 数 r_3 与随机 r-染色构造；Mathlib 无超图 Ramsey 数，且原文 n/4 为实数除法（ℓ=n/4），在自然数中忠实表达需额外取整约定，证明中的期望估计亦无法完成。"
+    },
+    {
+     "label": "Theorem 4.1 (steppingup): r_3(n,n,n) > 2^{r(log_2 n, n-1)-1}",
+     "why": "需要 r_3(n,n,n) 与图 Ramsey 数 r(log_2 n,n-1) 的定义及二进制向量上的 stepping-up 染色构造（δ 函数、三种颜色合并）；Mathlib 无超图 Ramsey 数，无法忠实写出并证明。"
+    },
+    {
+     "label": "Conjecture 5.1: h_1^{(3)}(s)=g_1^{(3)}(s)+1",
+     "why": "这是论文引用的 Erdős–Hajnal 未证明猜想，不是本文确立的结论；且 h_1^{(3)}、g_1^{(3)} 均为论文自定义的极值函数，Mathlib 中没有相应定义与递归最大值理论。"
+    },
+    {
+     "label": "Conjecture 5.2: F_1(s)=g_1^{(3)}(s)",
+     "why": "这是论文引用的未证明猜想，不是本文确立的结论；F_1(s) 是对三色边染色计数取最大值的自定义函数，Mathlib 中无该定义。"
+    },
+    {
+     "label": "Proposition 5.3: s 为 3 的幂时 g_1^{(3)}(s)=h_1^{(3)}(s)-1=F_1(s)=T(s)=(1/4)C(s+1,3)",
+     "why": "该结论是论文自定义的四个极值函数的等式链：g_1^{(3)}(s)（论文定义的超图族 F 中 s 个顶点上的最大边数）、h_1^{(3)}(s)（使 f_3(N,s,t) 由 N 的多项式增长变为 (log N) 的幂增长的最小 t）、F_1(s)（三色完全图 [s] 上 (a,b) 色 I、(b,c) 色 II、(a,c) 色 III 的三元组最大数）、T(s)（s 点竞赛图的最大循环三角形数，见式 (eqtwo)）——这四个函数均为论文自定义，Mathlib 没有它们的任何定义；h_1^{(3)} 还依赖 f_3(N,s,t) 的渐近增长阈值。Mathlib 没有 3-均匀超图/超图 Ramsey 数等概念，无法在 Lean 4 中陈述这条等式链。"
+    },
+    {
+     "label": "Lemma 5.4: d(6x±i) 的六条递推式",
+     "why": "该引理给出 d(s)=g_1^{(3)}(s)-T(s) 在 6x-2,6x-1,…,6x+3 六类参数下的递推式。g_1^{(3)} 是论文自定义的超图族 F 的最大边数（按 g_1^{(3)}(s)=max_{a+b+c=s}(g_1^{(3)}(a)+g_1^{(3)}(b)+g_1^{(3)}(c)+abc) 递归定义），T(s) 由式 (eqtwo) 给出。Mathlib 没有 3-均匀超图、超图族 F 或 g_1^{(3)} 的定义，无法陈述这六条递推式。"
+    },
+    {
+     "label": "Proposition 5.5: d(s)=O(s log s)",
+     "why": "结论 d(s)=O(s log s) 中 d(s)=g_1^{(3)}(s)-T(s) 依赖论文自定义的超图族 F 与函数 g_1^{(3)}；Mathlib 没有这些定义，也没有 g_1^{(3)} 的三元递归最大值函数。因此无法在 Lean 4 中陈述该渐近估计。"
+    },
+    {
+     "label": "Proposition 6.1: G 二部则 r(H_G,K_n^{(3)})≤n^c；G 非二部则 ≥2^{c'n}",
+     "why": "需要自定义超图 H_G、非完全超图 Ramsey 数 r(H_G,K_n^{(3)})、Kővári–Sós–Turán 定理与 Turán 型独立数估计；Mathlib 无超图 Ramsey 数与这些极值引理，无法忠实写出并证明两个分支。"
+    },
+    {
+     "label": "Theorem 6.2 (highdensity): 存在 β>0 使 s>(log N)^β 且某一色 k-集超过 (1-η)C(s,k)",
+     "why": "结论是关于 r-染色 k-均匀超图的密度 Ramsey 结果：对 η>0 与正整数 r,k，存在 β=β(r,k,η)>0，使任意 N 元集的 k-元组 r-染色都有大小 s>(log N)^β 的子集，其中某色含超过 (1-η)C(s,k) 个 k-集。陈述需要论文自定义的 k-均匀超图 r-染色与 f_3/F^{(k)} 型极值概念（Mathlib 没有 k-均匀超图与超图 Ramsey 数）；证明还依赖 Theorem 6.3（thmF，blow-up 超图 K_ℓ^{(k)}(n) 的 Ramsey 数上界）及超图极值引理，Mathlib 亦无这些定义。"
+    },
+    {
+     "label": "Theorem 6.3 (thmF): r(K_ℓ^{(k)}(n);r) ≤ e^{c n^{ℓ}}",
+     "why": "需要 r-色超图 Ramsey 数 r(H;r) 与 blow-up K_ℓ^{(k)}(n) 的定义及超图极值引理（含 ε 范围条件）；Mathlib 无超图 Ramsey 数和该极值引理，无法忠实写出并证明。"
+    },
+    {
+     "label": "Question 6.4: 是否存在 |A|=|B|≥c(log N)^{1/2} 使跨 A,B 的三元组同色",
+     "why": "这是论文明确说明仍然开放的 Erdős 问题，不是本文确立的结论；忠实写出亦需 N 元集二染色与 log N 增长的完整框架，Mathlib 中无相应定义。"
+    }
+   ],
+   "agent": {
+    "model": "hunyuan-t1",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -789162,6 +789255,34 @@
    "equiv": [],
    "reports": [],
    "result": null
+  },
+  "A4081.claim_1": {
+   "id": "A4081.claim_1",
+   "form": "A4081",
+   "paper": "0808.3760",
+   "user": "Zinczinc67",
+   "label": "Lemma 5.6: F_2(s)=T(s)",
+   "original": "\\begin{lemma}\nFor all positive integers $s$, $F_2(s)=T(s)$. \n\\end{lemma}",
+   "plain": "对任意正整数 s，把完全图 [s] 的边用 I、II 两染色，令 F_2(s) 为满足 a<b<c 且边 (a,b)、(b,c) 为 I 色、(a,c) 为 II 色的三元组数目的最大值；令 T(s) 为 s 个顶点 tournament 中循环三角形数目的最大值。命题断言 F_2(s)=T(s)，其中论文给出 T(s)=(s+1)s(s-1)/24（s 奇数）与 T(s)=(s+2)s(s-2)/24（s 偶数）。Lean 中顶点取 Fin s，边色取 Bool，true 表示 I 色、false 表示 II 色，正整数条件写作 0<s。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 4081,
+    "at": "2026-12-15T13:26:52Z",
+    "module": "Audit.A4081",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "hunyuan-t1",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
   }
  }
 }
