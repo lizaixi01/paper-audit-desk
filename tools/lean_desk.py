@@ -243,7 +243,7 @@ def precheck(kind, groups, user, s, src=None):
             return f'没有 {cid} 这条原版命题'
         if second_id(cid) in s['forms'] and not replaceable_second(s, c):
             return f'{cid} 已经有第二版了（{second_id(cid)}.claim_1）'
-        if ci.equivalent(c, s['claims']) or not needs_second(c, s):
+        if second_done(s, c) or not needs_second(c, s):
             return f'{cid} 现在不需要第二版（{c["status"]}）'
         d = ci.load(DUTIES, {}).get(cid)   # 不用 load_duties：检查到记录之间刚好过期的，留 2 小时余量
         if not d or d['user'].lower() != user.lower() or _hours_since(d.get('at')) >= DUTY_HOURS + 2:
@@ -623,7 +623,7 @@ def load_duties(s=None):
             continue
         if s is not None:
             c = s['claims'].get(cid)
-            if not c or (second_id(cid) in s['forms'] and not replaceable_second(s, c)) or ci.equivalent(c, s['claims']) \
+            if not c or (second_id(cid) in s['forms'] and not replaceable_second(s, c)) or second_done(s, c) \
                     or not needs_second(c, s):
                 continue
         out[cid] = d
@@ -778,12 +778,24 @@ def record_second(it, cid, imports, body, agent, s):
           claims=[b], of=cid, next=cmd)
 
 
+def blind_equivalent(s, c):
+    """和派来的盲写第二版（A<n>s<k>.claim_1，second_of 指向这条、另一个人写的、没作废）证出了等价。
+    只认它：和同篇别的提交证等价不算，否则小号原样抄一份就能绕过复核冻结，或把命题挤出复核。"""
+    sid = second_id(c['id'])
+    b = s['claims'].get(f'{sid}.claim_1') or {}
+    return ((s['forms'].get(sid) or {}).get('second_of') == c['id'] and b.get('status') not in (None, 'retired')
+            and (b.get('user') or '').lower() != (c.get('user') or '').lower()
+            and any(e.get('other') == b['id'] for e in c.get('equiv') or []))
+
+
+def second_done(s, c):
+    """这条不用再做第二版/等价了：待审命题只认派来的盲写第二版；证明、证伪照旧（任何独立的等价都算）。"""
+    return blind_equivalent(s, c) if c['status'] == 'pending' else ci.equivalent(c, s['claims'])
+
+
 def freeze_on_equiv(s, c):
     """PR2：待审命题和别人独立写的版本证出等价，就冻结（附带的证明、证伪同时生效）。返回是否冻结了。"""
-    sid = second_id(c['id'])
-    blind = (s['forms'].get(sid) or {}).get('second_of') == c['id'] and any(e.get('other') == f'{sid}.claim_1' for e in c.get('equiv') or [])
-    # 只认派来的盲写第二版（A<n>s<k>）：和同篇别的提交证等价不算，否则小号原样抄一份就能绕过复核冻结
-    if PEER_FREEZE and c['status'] == 'pending' and blind and ci.equivalent(c, s['claims']):
+    if PEER_FREEZE and c['status'] == 'pending' and blind_equivalent(s, c):
         c.setdefault('reviews', []).append(dict(user=PEER_REVIEWER, verdict='ok', note='另一位参与者独立盲写的版本与它 Lean 证明等价',
                                                 at=ci.now(), issue=(s['forms'].get(c['form']) or {}).get('issue')))
         freeze(c)
@@ -910,7 +922,7 @@ def redo_unclear(s, write=False):
     for c in active_second_claims(s):   # 被新版覆盖的旧提交不会再写第二版：不动，免得删了却不重写
         d = c.get('differ') or {}
         sid = second_id(c['id'])
-        if d.get('outcome') != 'unclear' or c.get('second_redone') or ci.equivalent(c, s['claims']) or sid not in s['forms']:
+        if d.get('outcome') != 'unclear' or c.get('second_redone') or second_done(s, c) or sid not in s['forms']:
             continue
         issue = (c.get('result') or {}).get('issue') or s['forms'][c['form']].get('issue')
         redo_second(s, c, write)
@@ -928,7 +940,7 @@ def apply_differ(s, c, v, n, write):
     if v.get('error'):
         info['error'] = str(v['error'])[:300]
         return notes
-    if ci.equivalent(c, s['claims']) or c.get('differ') or sid not in s['forms']:
+    if second_done(s, c) or c.get('differ') or sid not in s['forms']:
         return notes
     vs = v.get('verdicts') or []
     agree = len(vs) >= 2 and not any(x.get('equivalent') for x in vs)
@@ -1113,7 +1125,7 @@ def apply_ai(s, v, write=False):
             if eq_n > 0 and not eq_obj.get('ok') and eq_obj.get('early_differ'):
                 info['tries'] = max(info['tries'], 3)   # 强模型轮次失败且结构明显不等价：提前进双模型 differ，省掉第 3 轮空转
             info['errors'] = eq_errs   # 留着给人看卡在哪
-            if v.get('error') or not needs_second(c, s) or sid not in s['forms'] or ci.equivalent(c, s['claims']):
+            if v.get('error') or not needs_second(c, s) or sid not in s['forms'] or second_done(s, c):
                 return notes
             notes += add_ai_equiv(s, c, sid, eq_obj, write, last=info['tries'] >= 3)
             return notes
@@ -1398,6 +1410,8 @@ def apply_misformal(s, c, v):
         return notes
     m = c.setdefault('ai_misformal', dict(tries=0))
     m['tries'] += 0 if transient(v.get('error')) else 1
+    if not v.get('error'):   # 这轮有结果：清掉上一轮的临时故障，免得重试和请维护者的判断一直以为还在故障
+        m.pop('error', None)
     # 公示前的自动报告排最后：同时有人报告时，采纳的是真人的报告
     opened = sorted((r for r in c['reports'] if r.get('status') == 'open'), key=lambda r: (bool(r.get('auto')), r['issue']))
     if v.get('error') or not opened or c['status'] == 'retired' or not reviews:
@@ -1508,7 +1522,7 @@ def active_second_claims(s):
                 latest_refuted.add((str(f.get('user') or '').lower(), f['paper'], str(c.get('label') or '').strip().lower()))
     out = []
     for c in s['claims'].values():
-        if not needs_second(c, s) or ci.equivalent(c, s['claims']):
+        if not needs_second(c, s) or second_done(s, c):
             continue
         if c['status'] == 'proved':
             if c['form'] in sup or c['form'] in dirty:

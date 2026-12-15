@@ -641,7 +641,7 @@ def mine_rows(lean, leases, user):
             j = c.get('judge') or {}
             conf = any((claims.get(e['other']) or {}).get('status') not in (None, 'retired')
                        and claims[e['other']].get('user', '').lower() != u for e in c.get('equiv', []))
-            reports = any(r.get('status') == 'open' for r in c.get('reports', []))
+            reports = [r for r in c.get('reports', []) if r.get('status') == 'open']
             d = c.get('differ') or {}
             if st == 'proved' and conf:
                 done.append(row)

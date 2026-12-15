@@ -259,8 +259,14 @@ export function buildAiTodo(
   // 第二版与等价：证伪的命题，和审计包里干净最新版上证明成立的命题，还差独立第二版等价的；证伪的先做
   const needsSecond = (c: Rec) => c.status === 'refuted' || (c.status === 'proved' && !!(forms[c.form] || {}).package)
     || (peerFreeze && c.status === 'pending' && human(c) && !(forms[c.form] || {}).second_of && !superseded.has(c.form))
+  // 待审命题只认和派来的盲写第二版证出的等价（lean_desk.blind_equivalent）
+  const blindEquivalent = (c: Rec) => {
+    const b = claims[secondId(c.id) + '.claim_1']
+    return !!b && (forms[secondId(c.id)] || {}).second_of === c.id && b.status !== 'retired' && lower(b.user) !== lower(c.user)
+      && (c.equiv || []).some((e: Rec) => e.other === b.id)
+  }
   const activeSecond = (c: Rec) => {
-    if (!needsSecond(c) || equivalent(c, claims)) return false
+    if (!needsSecond(c) || (c.status === 'pending' ? blindEquivalent(c) : equivalent(c, claims))) return false
     if (c.status === 'proved') return !superseded.has(c.form) && !dirty.has(c.form)
     if (c.status === 'refuted' && superseded.has(c.form)) {
       const f = forms[c.form] || {}

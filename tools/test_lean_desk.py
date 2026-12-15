@@ -1054,6 +1054,8 @@ class PeerFreeze(FlowBase):
         self.assertEqual(len(self.claim('A10.claim_1')['equiv']), 1)   # 等价本身记下了
         self.assertEqual(self.claim('A10.claim_1')['status'], 'pending')
         self.assertEqual(self.claim('A11.claim_1')['status'], 'pending')
+        s = lean_desk.state()   # 也挤不出复核：还在派活池里
+        self.assertIn('A10.claim_1', {c['id'] for c in lean_desk.duty_pool(s, {})})
 
     def test_pending_with_second_is_auto_equived_refereed_and_eventually_reviewed(self):
         import ai_desk
@@ -1075,3 +1077,16 @@ class PeerFreeze(FlowBase):
         self.act('formalise 2501.00001', FORM, 'alice', 11)
         s = lean_desk.state()
         self.assertEqual({c['form'] for c in lean_desk.duty_pool(s, {})}, {'A11'})
+
+    def test_mine_shows_gate_review_not_dispute(self):
+        """公示前的自动复核报告：mine 不崩、不说「有人提了异议」。有真人报告时照旧说异议。"""
+        import desk
+        self._peer_refuted()
+        s = lean_desk.state()
+        def msg():
+            rows = desk.mine_rows(s, {}, 'alice')
+            rows = [r for part in (rows if isinstance(rows, tuple) else (rows,)) for r in (part if isinstance(part, list) else [])]
+            return ' '.join(r.get('message', '') for r in rows if r.get('claim') == 'A10.claim_2')
+        self.assertIn('公示前', msg())
+        s['claims']['A10.claim_2']['reports'].append(dict(user='carol', issue=99, at=ci.now(), status='open'))
+        self.assertIn('异议', msg())
