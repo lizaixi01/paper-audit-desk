@@ -473,6 +473,27 @@ class OneShot(base.FlowBase):
         self.assertEqual(sum('MISPRINT' in p for p in model.prompts), 2)
         self.assertEqual((c['severity'], c['judge']['single'], c['judge']['agree']), ('实质性', False, True))
 
+    def test_votes_survive_a_later_failure_and_expire_with_the_refutation(self):
+        """两票都投完、版本核对出错：两票存下，下一轮不重投；换了反例，存的票作废。"""
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        model = Model(review={'claim_2': REVIEW_OK}, severity=('substantive', 'substantive'))
+
+        def bad_latest(pid):
+            raise RuntimeError('HTTP 429 arxiv: slow down')
+
+        self.sweep(model, latest=bad_latest)
+        c = self.claim('A10.claim_2')
+        self.assertIsNone(c.get('judge'))
+        self.assertEqual([v['severity'] for v in c['judge_held']['votes']], ['实质性', '实质性'])
+        s = lean_desk.state()
+        votes = []
+        with mock.patch.object(ai_desk, '_judge', lambda s, cid, v, **k: votes.append(list(v)) or {}):
+            ai_desk.judge(s, 'A10.claim_2')
+            self.assertEqual(len(votes[-1]), 2)                     # 接着投，不重抽
+            s['claims']['A10.claim_2']['result']['module'] = 'Audit.S99'
+            ai_desk.judge(s, 'A10.claim_2')
+            self.assertEqual(votes[-1], [])                         # 反例换了：旧票作废
+
     def test_minor_does_not_count_as_found_problem(self):
         """轻微（作者本意不成立，但不影响主定理）：不算「找到问题」，和笔误一样单列、按笔误那档计分。"""
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
@@ -1415,8 +1436,9 @@ class ReliabilityAndFastSharding(base.FlowBase):
         self.assertIsNone(self.claim('A10.claim_2').get('judge'))
         self.assertEqual(self.claim('A10.claim_2').get('judge_tries'), 0)
         # 第一票（strong 判实质性）存下来，下一轮只补第二票，不重抽第一票
-        self.assertEqual(self.claim('A10.claim_2')['judge_first'],
-                         dict(severity='实质性', reason='Wrong bound.', provider='strong', model='qwen4-max'))
+        self.assertEqual(self.claim('A10.claim_2')['judge_held'],
+                         dict(votes=[dict(severity='实质性', reason='Wrong bound.', provider='strong', model='qwen4-max')],
+                              key='Audit.A10.refute_claim_2'))
         usage = ci.load('ai_usage.json', [])[-1]
         self.assertEqual(usage['deferred'], {'judge': 1})
         self.assertEqual(usage['backlog']['judge'], 1)
@@ -1443,7 +1465,7 @@ class ReliabilityAndFastSharding(base.FlowBase):
                          [('strong', 'qwen4-max'), ('free', 'meta/muse-ember-1.1:free')])
         self.assertEqual(calls_seen[:1], [('free', 'high')])   # 第一票沿用上一轮存下的 strong，只补第二票
         self.assertEqual(calls_seen[1][1], 'low')   # recompute 用 trial 档低 effort
-        self.assertNotIn('judge_first', self.claim('A10.claim_2'))
+        self.assertNotIn('judge_held', self.claim('A10.claim_2'))
         usage = ci.load('ai_usage.json', [])[-1]
         self.assertNotIn('deferred', usage)
         self.assertEqual(usage['backlog']['judge'], 0)

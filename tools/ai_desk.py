@@ -2217,7 +2217,28 @@ def solution_source(c):
     return strip_comments(path.read_text(encoding='utf-8')) if path.exists() else ''
 
 
+def _held_key(c):
+    """存下的票对应哪一份反例：反例换了（撤下后别人重新证伪），旧票作废。"""
+    r = c.get('result') or {}
+    return f'{r.get("module", "")}.{r.get("name", "")}'
+
+
 def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
+    """自动关卡。已经投出的定性票（不含第三票）在后面任何一步出错时都交回去存着（judge_held），下一轮接着投，
+    不重抽：否则「判轻就定档、判重遇错就重来」会让结果越重试越轻。重新定性（已有 judge）不存。"""
+    c = s['claims'][cid]
+    held = c.get('judge_held') if not c.get('judge') else None
+    votes = list(held['votes']) if held and held.get('key') == _held_key(c) else []
+    try:
+        return _judge(s, cid, votes, fetch=fetch, ask=ask, run=run, latest=latest)
+    except Exception as e:  # noqa: BLE001
+        kept = [v for v in votes if not v.get('tiebreak')][:2]
+        if kept and not c.get('judge'):
+            return dict(kind='judge', claim=cid, error=str(e)[:300], held=dict(votes=kept, key=_held_key(c)))
+        raise
+
+
+def _judge(s, cid, votes, fetch=None, ask=None, run=None, latest=None):
     """Lean 确认的问题过自动关卡：定性（第一票判实质性才请另一家模型确认）、核对最新版、Python 重算、事实说明。"""
     other, run = ask or free_llm, run or run_python
     c = s['claims'][cid]
@@ -2229,22 +2250,15 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     proof = solution_source(c)
     main = (f.get('coverage') or {}).get('main') or 'not identified; decide from the abstract and introduction'
     args = dict(pid=c['paper'], version=f['version'], label=c['label'], lean=lean, proof=proof, paper=paper, main=main)
-    votes, exclude = [], None
-    held = c.get('judge_first') if not c.get('judge') else None
-    if held and held.get('severity') == '实质性':
-        # 上一轮第一票判了实质性、第二家没请到：沿用那一票，只补第二票。
-        # 不重抽第一票，否则「判轻就定档、判重就重来」会让结果越重试越轻
-        votes, exclude = [held], {k: held.get(k) for k in ('provider', 'model')}
+    # votes 里可能已经有上一轮存下的票（见 judge）：接着投，第二票照样排除第一票的渠道和家族
+    exclude = {k: votes[0].get(k) for k in ('provider', 'model')} if votes else None
     for idx, prompt in enumerate(SEVERITY_PROMPTS):
         if idx < len(votes):
+            if idx == 0 and votes[0]['severity'] != '实质性' and not c.get('judge'):
+                break
             continue
         who = ask if ask else (llm if idx == 0 else (lambda p, ex=exclude: second_opinion(p, ex)))
-        try:
-            r, meta = ask_json_meta(who, prompt.format(**args))
-        except Exception as e:  # noqa: BLE001
-            if votes:   # 第一票已经有了：交回去存着，下一轮只补第二票
-                return dict(kind='judge', claim=cid, error=str(e)[:300], first=votes[0])
-            raise
+        r, meta = ask_json_meta(who, prompt.format(**args))
         if idx == 0 and not ask:
             exclude = meta
         votes.append(dict(severity=severity_of(r.get('severity')),

@@ -1226,13 +1226,13 @@ def apply_ai(s, v, write=False):
         c['judge_tries'] = c.get('judge_tries', 0) + n
         if v.get('error'):
             c['judge_error'] = str(v['error'])[:300]
-            if v.get('first') and not c.get('judge'):
-                c['judge_first'] = v['first']   # 第一票判了实质性、第二家没请到：存下来，下一轮只补第二票
+            if v.get('held') and not c.get('judge'):
+                c['judge_held'] = v['held']   # 已经投出的定性票存下来，下一轮接着投，不重抽
             return notes
         if not confirmed(c, s) or c.get('judge'):
             return notes
         c.pop('judge_error', None)
-        c.pop('judge_first', None)
+        c.pop('judge_held', None)
         j = {k: v.get(k) for k in ('severity', 'agree', 'tiebreak', 'single', 'reasons', 'scale', 'version', 'recompute', 'fact')}
         j['at'] = ci.now()
         j['passed'] = bool((j.get('recompute') or {}).get('ok') and (j.get('version') or {}).get('ok'))
