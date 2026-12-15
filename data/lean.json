@@ -94447,6 +94447,63 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3538.claim_11"
+  },
+  "A4236": {
+   "id": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "issue": 4236,
+   "at": "2026-12-15T17:30:28Z",
+   "version": "published",
+   "skipped": [
+    {
+     "label": "Taylor accuracy (8)",
+     "why": "核对式(8)及第272页结论，近似号没有给邻域、余项界或精度标准。可以审计截断多项式的后续运算，把截断式与原函数处处相等则改变断言。"
+    },
+    {
+     "label": "Phase region before (12)",
+     "why": "文中依据[3,6]把长波侧与相位为负相联系，但没有给波长到失谐相位的标定函数、模周期选支与腔共振参考，单从强度模型不能唯一恢复该物理断言。"
+    },
+    {
+     "label": "Hysteresis after (16)",
+     "why": "正判别量导致实际输入输出滞回的语句没有给出动态稳定性、扫参方向与可达分支规则。把二次式实根当成两条稳定支会增加未验证的物理前提。"
+    },
+    {
+     "label": "Switch identification (19)–(21)",
+     "why": "核对实际开关阈值需要稳定性定义、可达强度条件和上扫下扫选根准则。式(19)至(21)的代数代入可验，直接定义其为器件的两个跳变点会预设物理结论。"
+    },
+    {
+     "label": "Fig. 1",
+     "why": "0.95 时报告相位区间 [−0.78π,−0.18π]，图未给阈值载流子密度标定、边界插值或采样误差，无法把图示正区间写成连续域精确符号判断。"
+    },
+    {
+     "label": "Fig. 2",
+     "why": "−0.22π 时报告归一化密度大于 0.88 的正区间，未给归一化分母和阈值的精度，亦无仿真动态稳定性数据，不能视为精确临界值。"
+    },
+    {
+     "label": "Fig. 3",
+     "why": "三种相位下上开关功率的趋势与偏差可忽略来自模拟图，缺少逐点数据和可忽略的容差；不能把视觉趋势改作严格单调定理。"
+    },
+    {
+     "label": "Fig. 4",
+     "why": "下开关功率仅报告与上开关功率趋势类似及吻合良好，缺少误差范数、容差和数值曲线数组，无法制定唯一可验的比较式。"
+    },
+    {
+     "label": "Fig. 5",
+     "why": "三相位下宽度随密度的数值曲线与近似比较无逐点误差范围，不能把图上采样改写为全区间严格序关系。"
+    },
+    {
+     "label": "Fig. 6",
+     "why": "四种密度下对初相位的宽度趋势涉及负失谐的符号或绝对值约定，图中没有用于复核的逐点仿真数据和误差标准。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -720733,7 +720790,7 @@
     }
    },
    "frozen_at": "2026-12-15T11:13:43Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -720741,10 +720798,39 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 15’s displayed recovery formula repeats Tr(ωu) where the second coefficient must use Tr(ω̄u): for u=ω the printed left-hand side is 1, whereas the corrected formula returns ω. This is a single-symbol error in an elementary GF(4) trace identity whose proof is omitted; it does not affect Theorems 1 and 2, the paper’s main reduction, or the constructions and bounds that depend on that reduction.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "GF(4) elements are pairs (a,b) for a + b*omega over F2.\nTake u = omega = (0, 1).\nomega*u = (1, 1) = omega_bar, so Tr(omega*u) = 1.\nPrinted left-hand side: omega*Tr(omega*u) + omega_bar*Tr(omega*u) = (1, 0) = 1.\nRight-hand side u = (0, 1) = omega.\nThese are unequal: (1, 0) != (0, 1).\nThe variant with Tr(omega_bar*u) in the second term gives (0, 1) = omega.\nCONFIRMED\n",
+     "script": "# Independent exact check over GF(4), following the paper's definitions.\n# An element is written a + b*omega, represented by the pair (a, b) over F2.\n# omega^2 = omega + 1, conjugation is x -> x^2, and Tr(x) = x + conjugate(x),\n# which here is the second coordinate b (in characteristic 2).\n\ndef add(x, y):\n    return ((x[0] + y[0]) % 2, (x[1] + y[1]) % 2)\n\ndef mul(x, y):\n    # (a+b*omega)(c+d*omega) = ac + bd + (ad+bc+bd)*omega, using omega^2=omega+1\n    return ((x[0]*y[0] + x[1]*y[1]) % 2,\n            (x[0]*y[1] + x[1]*y[0] + x[1]*y[1]) % 2)\n\ndef trace(x):\n    # x + conj(x) = (b, 0); identified with the bit b in F2\n    return x[1] % 2\n\ndef scalar(bit, x):\n    return (x[0]*bit % 2, x[1]*bit % 2)\n\ndef show(x):\n    names = {(0, 0): \"0\", (1, 0): \"1\", (0, 1): \"omega\", (1, 1): \"omega_bar\"}\n    return names[x]\n\none = (1, 0)\nomega = (0, 1)\nomega_bar = (1, 1)  # conjugate of omega, i.e. omega^2 = 1 + omega\n\n# Counterexample instance used in the Lean refutation: u = omega.\nu = omega\n\n# Printed formula: omega * Tr(omega*u) + omega_bar * Tr(omega*u)\n# Both traces use the same argument omega*u, as printed.\nprod_omega_u = mul(omega, u)\nt_printed = trace(prod_omega_u)\nlhs_printed = add(scalar(t_printed, omega), scalar(t_printed, omega_bar))\n\n# For comparison, the corrected second trace would use Tr(omega_bar*u).\nt_corrected = trace(mul(omega_bar, u))\nlhs_corrected = add(scalar(trace(mul(omega, u)), omega),\n                     scalar(t_corrected, omega_bar))\n\nprint(\"GF(4) elements are pairs (a,b) for a + b*omega over F2.\")\nprint(\"Take u = omega = \" + str(u) + \".\")\nprint(\"omega*u = \" + str(prod_omega_u) + \" = \" + show(prod_omega_u) + \", so Tr(omega*u) = \" + str(t_printed) + \".\")\nprint(\"Printed left-hand side: omega*Tr(omega*u) + omega_bar*Tr(omega*u) = \" + str(lhs_printed) + \" = \" + show(lhs_printed) + \".\")\nprint(\"Right-hand side u = \" + str(u) + \" = \" + show(u) + \".\")\nprint(\"These are unequal: \" + str(lhs_printed) + \" != \" + str(u) + \".\")\nvariant = \"The variant with Tr(omega_bar*u) in the second term gives \"\nvariant = variant + str(lhs_corrected) + \" = \" + show(lhs_corrected) + \".\"\nprint(variant)\n\nif lhs_printed != u:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T17:30:07Z",
+    "passed": true,
+    "publish_at": "2026-12-15T17:30:07Z"
+   }
   },
   "A3807.claim_66": {
    "id": "A3807.claim_66",
@@ -850398,6 +850484,660 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_1": {
+   "id": "A4236.claim_1",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 2 / p. 269, Two zero points",
+   "original": "the first-order derivative of the function I_{in}(I_{av}) should have two zero points",
+   "plain": "对同一条连续且内部可微的输入强度曲线，三个相异的腔内强度 a<b<c 若给出同一个输入值，则两个相邻开区间内各有一个导数零点。相邻区间分别应用 Rolle，导数值只在内部可微处使用。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_2": {
+   "id": "A4236.claim_2",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 2 / p. 269, Eq. (6)",
+   "original": "\\frac{I_{in}}{I_s}=\\frac{(1-\\sqrt{R_1R_2}e^{gL})^2+4\\sqrt{R_1R_2}e^{gL}\\sin^2\\phi}{(1-R_1)(e^{gL}-1)(1+R_2e^{gL})}gL\\frac{I_{av}}{I_s}",
+   "plain": "r,s 为两镜反射率，z=gL。对按 I_s 归一的腔内、输入、输出强度 x,y,w，式(1)(2)同时成立且各分母非零时，消去 w 得式(6)。G=exp(z)>0，1−s、光学分母和式(6)分母的非零条件全部明列。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_3": {
+   "id": "A4236.claim_3",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 2 / p. 269, Eq. (7)",
+   "original": "y=\\frac{\\ln(G)[(1-\\sqrt{R_1R_2}G)^2+4\\sqrt{R_1R_2}G\\sin^2\\phi]}{(1-R_1)(G-1)(1+R_2G)}x",
+   "plain": "对任意有效光学系数与归一化输入输出关系，式(6)将 gL 改写为 ln(G)，其中 G=exp(gL)，得到式(7)。正的指数增益使 ln(exp z)=z，根号内为两反射率之积。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_4": {
+   "id": "A4236.claim_4",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 2 / p. 269, Eq. (9)",
+   "original": "y'=T_1'x+T_1+T_2'\\sin^2\\phi\\,x+T_2(\\sin^2\\phi+\\sin(2\\phi)x\\phi')",
+   "plain": "对模型内的可微系数及相位，y=T₁x+T₂sin²φ·x 的一阶导为式(9)，保留 sin(2φ)xφ′。T₁、T₂ 和相位均由同一组腔参数定义。可微性明列，双角公式用于核对链式项。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_5": {
+   "id": "A4236.claim_5",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (10)",
+   "original": "y''=T_1''x+2T_1'+T_2''\\sin^2\\phi\\,x+T_2'(2\\sin^2\\phi+\\sin(2\\phi)x)+T_2[\\phi''\\sin(2\\phi)x+2(\\phi')^2\\cos(2\\phi)x+2\\phi'\\sin(2\\phi)]",
+   "plain": "对每组参数和正则点，用同一 T₁、T₂、φ 计算 y 的二阶导。照印保留 T₂′ 乘的括号，内含 sin(2φ)x，没有附加 φ′ 或系数 2。增益正，x≥0，系数分母非零，指数、对数及商在该点邻域光滑；不把任意试函数当作模型。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需在式(3)(4)和给定增益构成的同一模型中核实二阶导。任意函数的乘积规则测试不足以构成该模型的反例。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_6": {
+   "id": "A4236.claim_6",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (11)",
+   "original": "y'''=T_1'''x+3T_1''+T_2'''\\sin^2\\phi\\,x+T_2''(3\\sin^2\\phi+\\phi'\\sin(2\\phi)x+\\sin(2\\phi)x)+T_2'[\\phi''\\sin(2\\phi)x+2(\\phi')^2\\cos(2\\phi)x+2\\phi'(2\\sin(2\\phi)+\\cos(2\\phi)x)+\\sin(2\\phi)]\\times T_2[\\phi'''\\sin(2\\phi)x+3\\phi''\\sin(2\\phi)+6\\phi''\\phi'\\cos(2\\phi)x-4(\\phi')^3\\sin(2\\phi)x+6(\\phi')^2\\cos(2\\phi)]",
+   "plain": "同一腔模型在正则点的三阶导照印式(11)。保留 T₂′ 括号后与 T₂ 括号的乘法，以及 T₂″ 括号末项。指数增益正，x≥0 且分母非零，光滑函数在邻域内可三次求导。行尾乘号按印版读。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "式(11)的行尾乘法已保留。需要对同一增益、相位及两个有理对数系数三次求导，尚无模型内的完整证明或反例。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_7": {
+   "id": "A4236.claim_7",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Chain rules after (11)",
+   "original": "\\frac{dT_1}{dx}=\\frac{dT_1}{dG}\\frac{dG}{dx},\\quad\\frac{dT_2}{dx}=\\frac{dT_2}{dG}\\frac{dG}{dx}",
+   "plain": "在增益和两个系数函数可微时，T₁ 和 T₂ 沿 G(x) 的导数，各等于对 G 的导数乘 G′。两个导数均在 G(x) 而非 x 处计算，逐一使用复合函数链式法则。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_8": {
+   "id": "A4236.claim_8",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Gain derivative after (11)",
+   "original": "\\frac{dG}{dx}=-\\frac{\\Gamma g_0 L}{\\exp[(\\alpha-\\frac{\\Gamma g_0}{x+1})L](x+1)^2}",
+   "plain": "任意腔参数且 x+1 非零，式(3)给出的指数增益导数等于印版的负分式。用 exp(−z)=1/exp(z) 换成印出的指数分母，指数永不为零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_9": {
+   "id": "A4236.claim_9",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Phase derivative after (11)",
+   "original": "\\frac{d\\phi}{dx}=\\frac{g_0 L b}{2(x+1)^2}",
+   "plain": "任意腔参数且 x+1 非零，式(4)给出的相位导数为 g₀Lb/(2(x+1)²)。φ 的表达式没有 Γ，商的分母在检验点不为零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_10": {
+   "id": "A4236.claim_10",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (12)",
+   "original": "x_0=\\frac{-\\phi_0}{\\Gamma g_0 L b+2\\phi_0}",
+   "plain": "对正的增益、长度、线宽增强参数、0<Γ≤1 及负初相，若非负 x₀ 处相位为负、2x₀ 处相位为零且印刷分母非零，核对式(12)的 x₀ 是否成立。Γ=1/10、g₀=50000、L=1/2000、b=24/5、φ₀=−1 时 x₀=1/118 满足相位定义，而式(12)给 1/10。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "refute_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_11": {
+   "id": "A4236.claim_11",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (13)",
+   "original": "\\frac{dy}{dx}=\\frac{F_3}{2}x^2+(F_2-F_3 x_0)x+(\\frac{F_3}{2}x_0^2-F_2 x_0+F_1)",
+   "plain": "对任意实 Taylor 系数 d,a,b,c 与中心 h，式(8)的截断多项式在任意实 x 处导数为式(13)。系数分别为 F₀,F₁,F₂,F₃，保留二分之一和六分之一。不主张原超越函数等于截断式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_12": {
+   "id": "A4236.claim_12",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (14)",
+   "original": "\\frac{F_3}{2}x^2+(F_2-F_3 x_0)x+(\\frac{F_3}{2}x_0^2-F_2x_0+F_1)=0",
+   "plain": "式(8)多项式导数为零当且仅当式(14)的展开二次式为零，又等价于平移后二次式在 u=x−h 处为零。包括最高次系数退化时的代数等价，求根步骤另加 c≠0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_13": {
+   "id": "A4236.claim_13",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (15)",
+   "original": "\\Delta=F_2^2-F_1\\cdot F_3",
+   "plain": "作为一般二次方程的代数推断，检验任意实系数 c=F₃ 非零时式(14)的标准判别式是否等于式(15)的 b²−ac。取 a=3,b=2,c=1,h=4。标准判别式为 −2，照印为 1。没有断言这组系数来自实际器件。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "refute_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_14": {
+   "id": "A4236.claim_14",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Real roots after (15)",
+   "original": "Equation (14) would own two real roots when Δ is greater than 0.",
+   "plain": "在一般实二次式层面，按原文的充分方向核查 c≠0 且印刷 Δ>0 是否推出两个不同实根。a=3,b=2,c=1,h=4 时多项式为 (x−2)²/2+1，实根不存在。仅否定该代数蕴含。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "refute_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_15": {
+   "id": "A4236.claim_15",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (16)",
+   "original": "\\Delta=F_2^2-F_1\\cdot F_3>0",
+   "plain": "在式(8)的三次近似下，a,b,c 代表 F₁,F₂,F₃。若 c≠0 且 q 有相异实根 u、v，原印式(16)的必要条件 Δ>0 成立，且 2Δ=b²+c²(u−v)²/4。按工作台 #4228 核查必要性及附加恒等式，保留 Δ=b²−ac。两根相异且 c 非零使平方项严格为正。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_16": {
+   "id": "A4236.claim_16",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (17)",
+   "original": "x_1=\\frac{F_3 x_0-F_2+\\sqrt{\\Delta}}{F_3}",
+   "plain": "当三阶系数非零且照印 Δ>0，检验带加号的 x₁ 是否为式(14)实根。保持 F₃x₀−F₂+√Δ 除 F₃。取 (3,2,1,4)，候选 3 代入不为零，作为纯代数反例。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "refute_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_17": {
+   "id": "A4236.claim_17",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (18)",
+   "original": "x_2=\\frac{F_3 x_0-F_2-\\sqrt{\\Delta}}{F_3}",
+   "plain": "当三阶系数非零且照印 Δ>0，检验带减号的 x₂ 是否为式(14)实根。保持 F₃x₀−F₂−√Δ 除 F₃。取 (3,2,1,4)，候选 1 代入不为零，作为纯代数反例。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "refute_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_18": {
+   "id": "A4236.claim_18",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 3 / p. 270, Eq. (19)",
+   "original": "P_{up}=\\frac{\\ln(G_2)[(1-\\sqrt{R_1R_2}G_2)^2+4\\sqrt{R_1R_2}G_2\\sin^2\\phi_2]}{(1-R_1)(G_2-1)(1+R_2G_2)}x_2 I_s A_{in}",
+   "plain": "对正的饱和强度和光束面积，式(18)候选 x₂ 正则时，代入(7)并恢复功率单位即得(19)右边。保留减根、G₂、φ₂；仅验证候选点的代入公式，不证明其为物理上跳点。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_19": {
+   "id": "A4236.claim_19",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 4 / p. 271, Eq. (20)",
+   "original": "P_{down}=\\frac{\\ln(G_1)[(1-\\sqrt{R_1R_2}G_1)^2+4\\sqrt{R_1R_2}G_1\\sin^2\\phi_1]}{(1-R_1)(G_1-1)(1+R_2G_1)}x_1 I_s A_{in}",
+   "plain": "对正的饱和强度和光束面积，式(17)候选 x₁ 正则时，代入(7)并恢复功率单位即得(20)右边。保留加根、G₁、φ₁；仅验证代入公式，不证明其为物理下跳点。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4236.claim_20": {
+   "id": "A4236.claim_20",
+   "form": "A4236",
+   "paper": "doi:10.1007/s13320-016-0332-x",
+   "user": "wanghaoyu-hue",
+   "label": "PDF p. 4 / p. 271, Eq. (21)",
+   "original": "H=P_{up}-P_{down}",
+   "plain": "两候选正则且强度和面积为正时，由(19)(20)得(21)的有向功率差等于归一输入之差乘强度与面积。按先 x₂ 后 x₁ 的顺序相减，未引入绝对值或断言宽度严格为正。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4236,
+    "at": "2026-12-15T17:30:28Z",
+    "module": "Audit.A4236",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
