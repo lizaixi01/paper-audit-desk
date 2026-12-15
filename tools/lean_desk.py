@@ -580,14 +580,17 @@ def add_ai_equiv(s, c, sid, e, write, last):
     return notes
 
 
+EQUIV_AUDIT_TRIES = 5
+
+
 def unvetted_equivs(s):
     """还没按非空洞规则查过的等价证明模块（每个模块一次）：证伪的先查，新的先查。"""
     rows = {}
     for c in s['claims'].values():
         for e in c.get('equiv', []):
-            if e.get('module') and not e.get('nv') and e.get('nv_tries', 0) < 5:   # 试了 5 轮都查不成的放弃（保持原状），不再占位
-                # 查不成的（编译不过、超时）往后排，免得每轮都卡在同一批
-                rank = (e.get('nv_tries', 0), 0 if c['status'] == 'refuted' else 1, -(e.get('issue') or 0))
+            if e.get('module') and not e.get('nv'):
+                # 查不成的往后排；同样次数的按记下的时间，旧的先查（新证的等价证明时已过检查器，排在最后）
+                rank = (e.get('nv_tries', 0), e.get('at') or '', 0 if c['status'] == 'refuted' else 1)
                 rows[e['module']] = min(rows.get(e['module'], rank), rank)
     return sorted(rows, key=lambda m: (rows[m], m))
 
@@ -609,8 +612,11 @@ def revoke_equiv(s, module, why):
             continue
         issue = (c.get('result') or {}).get('issue') or f.get('issue')
         if issue:
-            notes.append(progress(issue, c['id'], f'审计台 AI 之前给 `{c["id"]}` 证的两版等价（`{module}`）是空洞的：'
-                                                  f'没有比较两版的意思，只是分别定出了两版的真假。按现在的规则这不算等价，'
+            head = (f'审计台 AI 之前给 `{c["id"]}` 证的两版等价（`{module}`）没能按现在的规则查完（{str(why)[:80]}），先不算数，'
+                    if str(why).startswith('补查') else
+                    f'审计台 AI 之前给 `{c["id"]}` 证的两版等价（`{module}`）是空洞的：'
+                    f'没有比较两版的意思，只是分别定出了两版的真假。按现在的规则这不算等价，')
+            notes.append(progress(issue, c['id'], head
                                                   + ('这条的证明暂时不计分' if c['status'] == 'proved' else '这条暂时不再是 Lean 确认（不进问题页，也不计分）')
                                                   + '，之后的巡检会重新证明两版等价。'))
     return notes
@@ -630,10 +636,13 @@ def apply_equiv_audit(s, v):
     """慢车道用 Lean 检查器重查旧等价证明的结果：空洞的作废，查过没问题的记 nv，不再重查；没查成的记一次尝试，往后排。"""
     notes = []
     for m in v.get('unsure') or []:
+        tries = 0
         for c in s['claims'].values():
             for e in c.get('equiv', []):
                 if e.get('module') == m:
-                    e['nv_tries'] = e.get('nv_tries', 0) + 1
+                    e['nv_tries'] = tries = e.get('nv_tries', 0) + 1
+        if tries >= EQUIV_AUDIT_TRIES:   # 一直查不成：没过检查器就不算 Lean 确认，作废后用新检查器重新证
+            notes += revoke_equiv(s, m, f'补查 {tries} 轮都没查成（编译或检查失败），按现在的规则重新证明')
     for m, why in (v.get('results') or {}).items():
         if why:
             notes += revoke_equiv(s, m, why)
@@ -775,6 +784,7 @@ def apply_ai(s, v, write=False):
         f.setdefault('ai_review', dict(tries=0))['tries'] += n
         if v.get('error'):
             f['ai_review']['error'] = v['error']
+            f['ai_review'].pop('deferred', None)   # 这轮没审成，上一轮「等双审」的说明已经过时
             return notes
         f['ai_review'].pop('error', None)
         if v.get('coverage') and not f.get('coverage'):

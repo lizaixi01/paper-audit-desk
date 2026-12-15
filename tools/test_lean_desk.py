@@ -935,15 +935,22 @@ class VacuousEquiv(unittest.TestCase):
         with mock.patch.object(lean_check, '_run', lambda a, t: (1, 'x.lean:1:0: error: unknown module\nDESK_EQUIV_AUDIT_DONE\n', False)):
             self.assertEqual(lean_check.audit_equivs(mods), ({}, mods))           # 导入失败：不下结论
 
-    def test_unsure_modules_move_back_and_are_given_up_after_five(self):
-        for _ in range(5):
-            self.assertEqual(lean_desk.unvetted_equivs(self.s)[0], 'Sub.S10s1')
-            lean_desk.apply_ai(self.s, dict(kind='equiv_audit', results={}, unsure=['Sub.S10s1']))
-            self.assertEqual(lean_desk.unvetted_equivs(self.s)[0], 'Sub.S10s2')
-            self.s['claims']['A10.claim_2']['equiv'][0]['nv_tries'] = self.s['claims']['A10.claim_1']['equiv'][0]['nv_tries']
-            self.s['claims']['A10s2.claim_1']['equiv'][0]['nv_tries'] = self.s['claims']['A10.claim_1']['equiv'][0]['nv_tries']
-        self.assertEqual(lean_desk.unvetted_equivs(self.s), [])
-        self.assertTrue(ci.equivalent(self.s['claims']['A10.claim_1'], self.s['claims']))   # 放弃补查的保持原状
+    def test_unsure_modules_move_back_then_get_reproved(self):
+        lean_desk.apply_ai(self.s, dict(kind='equiv_audit', results={}, unsure=['Sub.S10s1']))
+        self.assertEqual(lean_desk.unvetted_equivs(self.s), ['Sub.S10s2', 'Sub.S10s1'])     # 查不成的往后排
+        for _ in range(lean_desk.EQUIV_AUDIT_TRIES - 1):
+            notes = lean_desk.apply_ai(self.s, dict(kind='equiv_audit', results={}, unsure=['Sub.S10s1']))
+        c = self.s['claims']['A10.claim_1']
+        self.assertFalse(ci.equivalent(c, self.s['claims']))                                # 一直没过检查器：不算确认
+        self.assertNotIn('ai_equiv', c)                                                     # 回到等价队列重新证
+        self.assertIn('没能按现在的规则查完', notes[0][1])
+
+    def test_old_equivalences_are_audited_before_new_ones(self):
+        self.s['claims']['A10.claim_1']['equiv'][0]['at'] = '2026-12-15T00:00:00Z'
+        self.s['claims']['A10s1.claim_1']['equiv'][0]['at'] = '2026-12-15T00:00:00Z'
+        for k in ('A10.claim_2', 'A10s2.claim_1'):
+            self.s['claims'][k]['equiv'][0].pop('at')
+        self.assertEqual(lean_desk.unvetted_equivs(self.s), ['Sub.S10s2', 'Sub.S10s1'])
 
 
 class JudgeChecked(unittest.TestCase):

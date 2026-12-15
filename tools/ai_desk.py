@@ -2601,8 +2601,9 @@ def plan(lane='slow', limits=None, max_shards=None, s=None):
         counts.update(cover=len(covers[:limits['cover']]), main=len(main_todo(s)[:limits['main']]),
                       hunt=0 if len(seconds) >= hunt_pause else len(hunts[:limits['hunt']]),
                       second=len(pick_seconds(seconds, limits)),
-                      differ=len(differs[:limits['differ']]),
-                      equiv_audit=len(lean_desk.unvetted_equivs(s)[:limits['equiv_audit']]))
+                      differ=len(differs[:limits['differ']]))
+        counts['equiv_audit'] = len(lean_desk.unvetted_equivs(s)[:limits['equiv_audit']])
+    audit = counts.pop('equiv_audit', 0)   # 补查只在第 0 片做：不参与分片，只保证慢车道至少开一片
     total = sum(counts.values())
     if lane == 'fast':
         cap = max(1, int(max_shards or os.environ.get('DESK_AI_FAST_SHARDS') or FAST_SHARDS_MAX))
@@ -2610,17 +2611,20 @@ def plan(lane='slow', limits=None, max_shards=None, s=None):
     else:
         cap = max(1, int(max_shards or os.environ.get('DESK_AI_SHARDS') or SHARDS_MAX))
         per_shard = 6
-    shards = 0 if total == 0 else min(cap, max(1, (total + per_shard - 1) // per_shard))
+    shards = (1 if audit else 0) if total == 0 else min(cap, max(1, (total + per_shard - 1) // per_shard))
+    if audit:
+        counts['equiv_audit'] = audit
+        total += audit
     # GitHub Actions 的 matrix 不允许空数组：没活时给 [0]，由 job 上的 if: shards != '0' 跳过
     return dict(lane=lane, total=total, shards=shards, matrix=list(range(shards)) or [0], counts=counts)
 
 
-def equiv_audit(s, limit):
-    """用 Lean 检查器重查还没按非空洞规则查过的旧等价证明（每轮 LIMITS['equiv_audit'] 份）；结果在 lean_desk.apply_equiv_audit 里记。"""
-    mods = lean_desk.unvetted_equivs(s)[:limit]
-    if not mods:
-        return []
-    results, unsure = lean_check.audit_equivs(mods)
+EQUIV_AUDIT_SECONDS = 900   # 补查一轮的总时长上限（编译 + 检查 + 逐个重查），保证在 sweep 的 28 分钟硬超时前收尾
+
+
+def equiv_audit(mods):
+    """用 Lean 检查器重查还没按非空洞规则查过的旧等价证明；结果在 lean_desk.apply_equiv_audit 里记。"""
+    results, unsure = lean_check.audit_equivs(mods, total_seconds=EQUIV_AUDIT_SECONDS)
     return dict(kind='equiv_audit', results=results, unsure=unsure)
 
 
@@ -2792,6 +2796,12 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         hunt_pause = int(os.environ.get('DESK_AI_HUNT_PAUSE') or HUNT_PAUSE)
         use_batch_second = ask is None and check is None
         use_batch_equiv = ask is None and check_sol is None
+        audit_mods = lean_desk.unvetted_equivs(s)[:limits['equiv_audit']] if shard == 0 and check_sol is None else []
+        audit_box = []
+        # 旧等价证明按非空洞规则补查：开工就在后台线程跑（只编译、跑 Lean，不碰状态），和别的活并行，最后再记
+        audit_thread = threading.Thread(target=lambda: audit_box.append(equiv_audit(audit_mods)), daemon=True) if audit_mods else None
+        if audit_thread:
+            audit_thread.start()
 
         def prefetch_papers(sec_chunks):
             if fetch is not None:
@@ -2881,8 +2891,13 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 _, seconds, *_ = todo(s)
                 batch(make_second_jobs(group_seconds(s, pick_seconds(seconds, limits))), 'second')
                 batch([(differ, s, c['id'], fetch, ask) for c in todo(s)[5][:limits['differ']]], 'differ')   # 等价试满的：两版哪里不同、谁读错了原文
-    if slow and shard == 0 and check_sol is None:   # 旧等价证明按非空洞规则补查：放在慢车道最后用剩下的时间，只在第 0 片做
-        batch([(equiv_audit, s, limits['equiv_audit'])], 'equiv_audit')
+    if slow and audit_thread:
+        audit_thread.join(max(0, started + EQUIV_AUDIT_SECONDS + 60 - time.time()))
+        if audit_box:
+            results.append(audit_box[0])
+            lean_desk.apply_ai(s, audit_box[0])
+            snapshot()
+            print(f'[{tag}] equiv_audit: {len(audit_box[0]["results"])} 份有结论，{len(audit_box[0]["unsure"])} 份没查成', flush=True)
     if lane == 'all':   # 本轮新确认的，用剩下的额度；分车道跑时由快车道下一轮做（慢车道每轮结束都会叫它）
         batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')
 

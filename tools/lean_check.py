@@ -8,7 +8,7 @@
   python3 tools/lean_check.py formalise <n> <file>            检查形式化：每个 claim_k 是 Prop、不用额外公理
   python3 tools/lean_check.py solution <n> <goal> <file>      检查证明：theorem solution 的类型就是 goal
 """
-import atexit, json, os, queue, re, shlex, subprocess, sys, threading
+import atexit, json, os, queue, re, shlex, subprocess, sys, threading, time
 from bisect import bisect_right
 from pathlib import Path
 
@@ -1125,10 +1125,34 @@ EQUIV_AUDIT_DONE = 'DESK_EQUIV_AUDIT_DONE'
 VACUOUS_ERRORS = ('空洞等价', '等价证明禁止引用')
 
 
-def audit_equivs(modules, build_seconds=600, check_seconds=600):
-    """已经记下的等价证明（lean/Sub 里的模块）按现在的非空洞规则再查一遍。
+def _audit_run(built, seconds):
+    """对已编出 olean 的等价模块跑一次检查器。返回 {模块: 报错首行或 None}；整批没跑完（超时、崩溃、导入出错）返回 None。"""
+    text = 'import Mathlib\n' + ''.join(f'import {m}\n' for m in built) + '\n' + _EQUIV_META_PRELUDE + '\n\n'
+    marks = {}
+    for m in built:
+        marks[text.count('\n') + 1] = m
+        text += (f'set_option maxHeartbeats {MAX_HEARTBEATS} in '
+                 f'run_meta _DeskEquivCheck.checkNonVacuousEquiv `{m} `{m}.solution\n')
+    text += f'run_meta Lean.logInfo "{EQUIV_AUDIT_DONE}"\n'   # 跑到最后才有这一行：没有就是中途崩了
+    check = LEAN / '.check' / 'equiv_audit.lean'
+    check.parent.mkdir(parents=True, exist_ok=True)
+    check.write_text(text, encoding='utf-8')
+    code, log, slow = _run(['lake', 'env', 'lean', str(check.relative_to(LEAN))], max(30, int(seconds)))
+    errs = {}
+    for mm in re.finditer(r'(?m)^[^\n]*?:(\d+):\d+: error:? ?(.*)$', log):
+        errs.setdefault(int(mm.group(1)), mm.group(2).strip())
+    if slow or EQUIV_AUDIT_DONE not in log or any(e in log for e in ENV_ERRORS) or any(line not in marks for line in errs):
+        return None
+    return {m: errs.get(line) for line, m in marks.items()}
+
+
+def audit_equivs(modules, total_seconds=900):
+    """已经记下的等价证明（lean/Sub 里的模块）按现在的非空洞规则再查一遍，总时长不超过 total_seconds。
     返回 (结论, 没查成的)：结论是 {模块: 空洞的理由，或 None 表示查过没问题}；没查成的（文件不在、编译失败、
-    检查超时或崩溃、报了和空洞无关的错）放进第二项，由调用方记一次尝试、往后排，绝不当成「空洞」或「没问题」。"""
+    检查超时或崩溃、报了和空洞无关的错）放进第二项，由调用方记一次尝试，绝不当成「空洞」或「没问题」。
+    整批没跑完时逐个重查，免得一个坏模块拖累同批。"""
+    end = time.time() + total_seconds
+    left = lambda: end - time.time()
     out, todo, unsure = {}, [], []
     for m in dict.fromkeys(modules):
         path = module_path(m)
@@ -1141,29 +1165,19 @@ def audit_equivs(modules, build_seconds=600, check_seconds=600):
             todo.append(m)
     if not todo:
         return out, unsure
-    _run(['lake', 'build', *todo], build_seconds)
+    _run(['lake', 'build', *todo], max(30, int(left() * 0.5)))
     built = [m for m in todo if (LEAN / '.lake/build/lib/lean' / (m.replace('.', '/') + '.olean')).exists()]
     unsure += [m for m in todo if m not in built]
-    if not built:
-        return out, unsure
-    text = 'import Mathlib\n' + ''.join(f'import {m}\n' for m in built) + '\n' + _EQUIV_META_PRELUDE + '\n\n'
-    marks = {}
-    for m in built:
-        marks[text.count('\n') + 1] = m
-        text += (f'set_option maxHeartbeats {MAX_HEARTBEATS} in '
-                 f'run_meta _DeskEquivCheck.checkNonVacuousEquiv `{m} `{m}.solution\n')
-    text += f'run_meta Lean.logInfo "{EQUIV_AUDIT_DONE}"\n'   # 跑到最后才有这一行：没有就是中途崩了
-    check = LEAN / '.check' / 'equiv_audit.lean'
-    check.parent.mkdir(parents=True, exist_ok=True)
-    check.write_text(text, encoding='utf-8')
-    code, log, slow = _run(['lake', 'env', 'lean', str(check.relative_to(LEAN))], check_seconds)
-    errs = {}
-    for mm in re.finditer(r'(?m)^[^\n]*?:(\d+):\d+: error:? ?(.*)$', log):
-        errs.setdefault(int(mm.group(1)), mm.group(2).strip())
-    if slow or EQUIV_AUDIT_DONE not in log or any(e in log for e in ENV_ERRORS) or any(line not in marks for line in errs):
-        return out, unsure + built          # 超时、崩溃、环境坏了、导入出错：这一批都不下结论
-    for line, m in marks.items():
-        e = errs.get(line)
+    got = _audit_run(built, left() * 0.6) if built and left() > 60 else None
+    if got is None:
+        got = {}
+        for m in built:                     # 整批没跑完：逐个查，只给真出问题的那个记次数
+            r = _audit_run([m], min(120, left())) if left() > 40 else None
+            if r is None:
+                unsure.append(m)
+            else:
+                got.update(r)
+    for m, e in got.items():
         if e is None:
             out[m] = None
         elif e.startswith(VACUOUS_ERRORS):
