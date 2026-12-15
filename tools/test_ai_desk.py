@@ -168,6 +168,24 @@ class Helpers(unittest.TestCase):
         self.assertEqual(len(hits), 1)
         self.assertIn('dashscope', hits[0])
 
+    def test_focus_paper_keeps_the_claim_and_falls_back_to_full_text(self):
+        """长论文只给相关段落：开头、定义、和命题原文最像的定理；对不上命题原文就给精简后的全文。短论文不动。"""
+        filler = '\n'.join(f'Some narrative sentence number {i} about unrelated matters.' for i in range(1500))
+        target = '\\begin{theorem}For every prime modulus the sequence wobble satisfies the bound quixotic.\\end{theorem}'
+        other = '\\begin{lemma}Graphs with bounded degree are colourable.\\end{lemma}'
+        defin = '\\begin{definition}A wobble is a periodic sequence.\\end{definition}'
+        paper = '\\documentclass{article}\n' + filler + defin + filler + other + filler + target + filler
+        orig = 'For every prime modulus the sequence wobble satisfies the bound quixotic.'
+        out = ai_desk.focus_paper(paper, 'Theorem 3', orig, limit=20_000)
+        self.assertLess(len(out), len(paper) / 5)
+        self.assertIn('bound quixotic', out)
+        self.assertIn('A wobble is a periodic sequence', out)
+        self.assertIn('\\documentclass', out)
+        # 命题原文在论文里找不到：不截段
+        self.assertEqual(ai_desk.focus_paper(paper, 'Thm 9', 'Zebra lattice crystallography holds everywhere always.', limit=20_000),
+                         ai_desk._prune_paper(paper, drop_proofs=True))
+        self.assertEqual(ai_desk.focus_paper('\\short paper', 'x', orig), '\\short paper')
+
     def test_free_pool_round_robin_failover_and_chain_prefers_bailian(self):
         """免费池（只剩 OpenRouter）出错即时切下一个，挂了切百炼 glm、百炼强模型、再切 Step；chain 两档（免费池 → 百炼）不烧 Step。"""
         ai_desk.reset_providers()
@@ -452,6 +470,26 @@ class OneShot(base.FlowBase):
         self.sweep(model)
         self.assertFalse(any('Two reviewers classified' in p for p in model.prompts))
         self.assertFalse(self.claim('A10.claim_2')['judge']['tiebreak'])
+
+    def test_light_first_vote_stops_after_one_vote(self):
+        """第一票判笔误或轻微就停，不请第二家（省一半定性调用）；判实质性才要第二家确认。"""
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        model = Model(review={'claim_2': REVIEW_OK}, severity=('minor', 'substantive'))
+        _, notes = self.sweep(model)
+        c = self.claim('A10.claim_2')
+        self.assertEqual(sum('MISPRINT' in p for p in model.prompts), 1)
+        self.assertEqual((c['severity'], c['judge']['single'], c['judge']['agree']), ('轻微', True, True))
+        self.assertEqual(len(c['judge']['reasons']), 1)
+        self.assertTrue(any('没再请第二家' in n['text'] for n in notes))
+        self.assertFalse(lean_desk.needs_rejudge(c))   # 单票不算「两次不一致」，不会被拉去重判
+
+    def test_substantive_first_vote_gets_a_second_family(self):
+        self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
+        model = Model(review={'claim_2': REVIEW_OK}, severity=('substantive', 'substantive'))
+        self.sweep(model)
+        c = self.claim('A10.claim_2')
+        self.assertEqual(sum('MISPRINT' in p for p in model.prompts), 2)
+        self.assertEqual((c['severity'], c['judge']['single'], c['judge']['agree']), ('实质性', False, True))
 
     def test_minor_does_not_count_as_found_problem(self):
         """轻微（作者本意不成立，但不影响主定理）：不算「找到问题」，和笔误一样单列、按笔误那档计分。"""

@@ -541,6 +541,46 @@ def _prune_paper(text, drop_proofs=False):
     return out or text
 
 
+FOCUS_LIMIT = 40_000        # 单条命题的判断（复核写法、裁判、定性、重算）精简后还超过这么长，就只截相关段落
+FOCUS_HEAD = 8_000          # 截段时保留开头这么多（导言里的宏定义、摘要）
+FOCUS_DEFS = 15_000         # 截段时保留的定义、假设类环境总长
+FOCUS_MIN_OVERLAP = 0.4     # 最相关的定理环境至少要含命题原文这么大比例的词，才敢截段（否则给精简后的全文）
+_THM_ENV = re.compile(r'\\begin\{(theorem|lemma|proposition|corollary|claim|conjecture|thm|lem|prop|cor)\*?\}.*?\\end\{\1\*?\}', re.S | re.I)
+_DEF_ENV = re.compile(r'\\begin\{(definition|assumption|notation|hypothesis|defn|dfn|setting)\*?\}.*?\\end\{\1\*?\}', re.S | re.I)
+_WORD = re.compile(r'\\[A-Za-z]+|[A-Za-z]{4,}')
+
+
+def _words(text):
+    return {w.lower() for w in _WORD.findall(text or '')} - {'\\begin', '\\end', '\\label', '\\frac', '\\left', '\\right', 'then', 'that', 'with', 'there', 'where'}
+
+
+def focus_paper(text, label='', original='', drop_proofs=True, limit=FOCUS_LIMIT):
+    """只给和这一条命题相关的论文段落（省 token）：先按 _prune_paper 精简；还超过 limit，就留开头（宏定义、摘要）、
+    全部定义类环境，和与命题原文（original）重合最多的 3 个定理环境。只有最相关的那个环境确实含命题原文的大部分词时
+    才截段；对不上就给精简后的全文，宁可多花 token 也不让模型看不到要判的那条命题。"""
+    pruned = _prune_paper(text, drop_proofs=drop_proofs) if text else text
+    if not pruned or len(pruned) <= limit:
+        return pruned
+    want = _words(original) | _words(label)
+    if len(want) < 4:
+        return pruned
+    envs = [(len(want & _words(m.group(0))) / len(want), m.start(), m.group(0)) for m in _THM_ENV.finditer(pruned)]
+    envs.sort(key=lambda e: -e[0])
+    if not envs or envs[0][0] < FOCUS_MIN_OVERLAP:
+        return pruned
+    head = pruned[:FOCUS_HEAD]
+    defs, n = [], 0
+    for m in _DEF_ENV.finditer(pruned):
+        if m.start() < FOCUS_HEAD or n + len(m.group(0)) > FOCUS_DEFS:
+            continue
+        defs.append(m.group(0))
+        n += len(m.group(0))
+    picked = sorted((e for e in envs[:3] if e[1] >= FOCUS_HEAD and e[0] > 0), key=lambda e: e[1])
+    note = '% [excerpt: the paper is long, so only its preamble/abstract, its definitions and the results closest to the claim are shown]'
+    out = '\n\n'.join([head, note, *defs, *(e[2] for e in picked)])
+    return out[:limit * 2]
+
+
 def _lean_statements(module, target_claims=None):
     """读取 Audit.* 去注释后按目标命题传递依赖锥裁剪（去掉无关证明体与无关辅助定义，大型审计包可缩 30–3500×）。"""
     raw = strip_comments(lean_check.module_path(module).read_text(encoding='utf-8'))
@@ -638,7 +678,9 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
         checklist=', '.join(f'"{k}": true or false' for k in lean_desk.CHECKLIST), claims=', '.join(names),
         items='\n'.join(f'- {k}: {v}' for k, v in lean_desk.CHECKLIST.items()), pid=f['paper'], version=f['version'],
         labels='; '.join(f'{n} = {c["label"]}' for n, c in zip(names, claims)), lean=lean,
-        paper=_prune_paper(paper_source(f['paper'], f['version'], fetch)))
+        # 审写法只要陈述和定义：证明折叠掉（省 3–5 倍 token）；只审一条时再只截相关段落
+        paper=(focus_paper(paper_source(f['paper'], f['version'], fetch), claims[0].get('label', ''), claims[0].get('original', ''))
+               if len(claims) == 1 else _prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True)))
 
 
 COVER_PROMPT = """You count the results of an arXiv paper for a paper-audit desk. Someone formalised some results of this paper in
@@ -682,7 +724,7 @@ def cover(s, fid, fetch=None, ask=None):
     reply = ask_json(ask or llm, COVER_PROMPT.format(
         all_labels='; '.join(str(c['label']) for c in claims) or 'none',
         skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
-        lean=lean, pid=f['paper'], version=f['version'], paper=_prune_paper(paper_source(f['paper'], f['version'], fetch))))
+        lean=lean, pid=f['paper'], version=f['version'], paper=_prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True)))
     results = [str(x)[:80] for x in reply.get('results') or [] if str(x).strip()][:300]
     res = dict(kind='cover', form=fid)
     if results:
@@ -718,7 +760,7 @@ def main_theorem(s, fid, fetch=None, ask=None):
     f = s['forms'][fid]
     results = (f.get('coverage') or {}).get('results') or []
     reply = ask_json(ask or llm, MAIN_PROMPT.format(results='; '.join(results), pid=f['paper'], version=f['version'],
-                                                    paper=_prune_paper(paper_source(f['paper'], f['version'], fetch))))
+                                                    paper=_prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True)))
     return dict(kind='main', form=fid, main=main_of(results, reply.get('main')))
 
 
@@ -2055,7 +2097,8 @@ def differ(s, cid, fetch=None, ask=None):
     a = _lean_statements(ma, target_claims={cid.split('.')[1]})
     b = strip_comments(lean_check.module_path(mb).read_text(encoding='utf-8'))
     prompt = DIFFER_PROMPT.format(pid=c['paper'], version=f['version'], label=c['label'], ma=f'{ma}.{cid.split(".")[1]}',
-                                  mb=f'{mb}.claim_1', a=a, b=b, paper=_prune_paper(paper_source(c['paper'], f['version'], fetch)))
+                                  mb=f'{mb}.claim_1', a=a, b=b,
+                                  paper=focus_paper(paper_source(c['paper'], f['version'], fetch), c.get('label', ''), c.get('original', '')))
     verdicts, exclude = [], None
     for idx in range(2):
         who = ask if ask else (llm if idx == 0 else (lambda p, ex=exclude: second_opinion(p, ex)))
@@ -2220,8 +2263,9 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     other, run = ask or free_llm, run or run_python
     c = s['claims'][cid]
     f = s['forms'][c['form']]
-    paper = paper_source(c['paper'], f['version'], fetch)
-    lean = strip_comments(lean_check.module_path(f'Audit.{c["form"]}').read_text(encoding='utf-8'))
+    # 定性要看这条错误影不影响主定理：保留证明，但只截相关段落；Lean 只留这条命题用到的部分（以前给原文全文和整份 Lean）
+    paper = focus_paper(paper_source(c['paper'], f['version'], fetch), c.get('label', ''), c.get('original', ''), drop_proofs=False)
+    lean = _lean_statements(f'Audit.{c["form"]}', target_claims={cid.split('.')[1]})
     proof = solution_source(c)
     main = (f.get('coverage') or {}).get('main') or 'not identified; decide from the abstract and introduction'
     args = dict(pid=c['paper'], version=f['version'], label=c['label'], lean=lean, proof=proof, paper=paper, main=main)
@@ -2234,7 +2278,11 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
         votes.append(dict(severity=severity_of(r.get('severity')),
                           reason=str(r.get('reason', ''))[:800],
                           provider=meta.get('provider', ''), model=meta.get('model', '')))
-    agree = votes[0]['severity'] == votes[1]['severity']
+        if idx == 0 and votes[0]['severity'] != '实质性' and not c.get('judge'):
+            break   # 第一票判笔误或轻微就停：这两档积分一样、也不说论文主线错了，判轻不会冤枉论文；只有判实质性才要第二家确认。
+            #         重新定性（已经有定性的）不省：那是要改掉以前两家都同意的结果，照旧两票
+    single = len(votes) == 1
+    agree = single or votes[0]['severity'] == votes[1]['severity']
     severity = votes[0]['severity']
     if not agree:   # 两次不一致：第三次看过两边的理由、对照原文再判，三票取中间那档（以前按较轻的记，推导错了的也记成了笔误）
         # 第三票换一家：前两票的渠道和同家族模型都排除，免得第一票的模型看着自己的理由再投一次、等于它说了算
@@ -2246,14 +2294,16 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
                           provider=meta.get('provider', ''), model=meta.get('model', ''), tiebreak=True))
         severity = middle([v['severity'] for v in votes])
     if c.get('judge'):   # 重新定性（两档时代的实质性、以前不一致按较轻记的）：只重判定性，版本和重算沿用原来的结果
-        return dict(kind='judge', claim=cid, severity=severity, agree=agree, tiebreak=not agree, reasons=votes, scale=3, rejudge=True)
+        return dict(kind='judge', claim=cid, severity=severity, agree=agree, tiebreak=not agree, reasons=votes, scale=3, rejudge=True,
+                    single=single)
     # 版本
     newest = (latest or lean_desk.arxiv_latest)(c['paper'])
     version = dict(latest=newest, ok=newest == f['version'])
     if not version['ok']:
         r = ask_json(other, VERSION_PROMPT.format(latest=newest, pid=c['paper'], version=f['version'], label=c['label'],
                                                  original=str(c.get('original') or '')[:3000],
-                                                 paper=paper_source(c['paper'], newest, fetch)))
+                                                 paper=focus_paper(paper_source(c['paper'], newest, fetch), c.get('label', ''),
+                                                                   c.get('original', ''), drop_proofs=False)))
         version.update(ok=r.get('unchanged') is True, quote=str(r.get('quote', ''))[:1500])
         if not version['ok']:
             version['corrected_in'] = newest
@@ -2280,7 +2330,8 @@ def judge(s, cid, fetch=None, ask=None, run=None, latest=None):
     fact = got.get('fact', '')
     if len(fact) > 300 or any(w in fact for w in BANNED_WORDS):
         fact = ''
-    return dict(kind='judge', claim=cid, severity=severity, agree=agree, tiebreak=not agree, reasons=votes, scale=3, version=version,
+    return dict(kind='judge', claim=cid, severity=severity, agree=agree, tiebreak=not agree, reasons=votes, scale=3, single=single,
+                version=version,
                 recompute=dict(ok=bool(v.get('ok')), output=got.get('output', '')[-2000:], script=got.get('code', '')[:20000]),
                 fact=fact)
 

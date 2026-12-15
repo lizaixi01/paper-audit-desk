@@ -1230,7 +1230,7 @@ def apply_ai(s, v, write=False):
         if not confirmed(c, s) or c.get('judge'):
             return notes
         c.pop('judge_error', None)
-        j = {k: v.get(k) for k in ('severity', 'agree', 'tiebreak', 'reasons', 'scale', 'version', 'recompute', 'fact')}
+        j = {k: v.get(k) for k in ('severity', 'agree', 'tiebreak', 'single', 'reasons', 'scale', 'version', 'recompute', 'fact')}
         j['at'] = ci.now()
         j['passed'] = bool((j.get('recompute') or {}).get('ok') and (j.get('version') or {}).get('ok'))
         if j['passed']:
@@ -1240,7 +1240,8 @@ def apply_ai(s, v, write=False):
             c['severity'] = j['severity']
         ver = j.get('version') or {}
         if j['passed']:
-            msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' + ('' if j.get('agree') else '（前两次判断不一致，第三家模型看过两边理由后再判，三票取中间那档）') +
+            msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' +
+                   ('（第一次判断就不是实质性，按较轻的记，没再请第二家）' if j.get('single') else '' if j.get('agree') else '（前两次判断不一致，第三家模型看过两边理由后再判，三票取中间那档）') +
                    f'；arXiv 最新版 {ver.get("latest")} 没有改这条；按论文定义写的 Python 重算确认了反例。'
                    f'已公示，进了问题页。有异议请开 `misformal {c["id"]}`，这条会先撤下，等审计台 AI 复核。')
         elif ver.get('corrected_in'):
@@ -1299,7 +1300,8 @@ def apply_rejudge(s, c, v, n):
     two_level = (j.get('scale') or 2) < 3
     key = 'two_level' if two_level else 'milder_split'
     j[key] = {k: j.get(k) for k in ('severity', 'agree', 'reasons')}
-    j.update(severity=v['severity'], agree=bool(v.get('agree')), tiebreak=bool(v.get('tiebreak')), reasons=v.get('reasons'),
+    j.update(severity=v['severity'], agree=bool(v.get('agree')), tiebreak=bool(v.get('tiebreak')), single=bool(v.get('single')),
+             reasons=v.get('reasons'),
              scale=3, rejudged_at=ci.now())
     old = c.get('severity', '实质性')
     if c.get('severity_by') == 'maintainer' or v['severity'] == old:
