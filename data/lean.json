@@ -97960,6 +97960,31 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A4185": {
+   "id": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "issue": 4185,
+   "at": "2026-12-15T15:39:22Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Remark 4.2",
+     "why": "原文的最低度数结论只限定为 “for our purposes”，未给出替代映射必须保留的评价点关系、允许的退化映射及译码条件。若对文中前一句允许的所有 G 量化，G(X)=X 已给出一次映射。查阅第 2.3 节、引文的线性化多项式结论和期刊版同一备注后，仍无法唯一确定最低度数结论所需的合格映射集合。"
+    },
+    {
+     "label": "Remark 5.1",
+     "why": "原文让算法读取任意非负置信权重并按实数阈值的闭不等式输出，未指定如何表示或比较这些权重。核对所引 Koetter–Vardy 的可靠性矩阵与整数插值重数后，仍无法从本条确定任意实数及等号情形的计算模型。改用有理权重、实数比较预言机或有限近似会改变算法所处理的输入域或边界。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -887870,6 +887895,1176 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_1": {
+   "id": "A4185.claim_1",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§1.1 唯一译码的半径边界",
+   "original": "The goal in decoding is to find, given a noisy received word, the\nactual codeword that it could have possibly resulted from.  If we\ntarget correcting a fraction $\\p$ of errors ($\\p$ will be called the\nerror-correction radius or decoding radius), then this amounts to\nfinding codewords within (normalized Hamming) distance $\\p$ from the\nreceived word. We are guaranteed that there will be a unique such\ncodeword provided {\\em every} two distinct codewords differ on at\nleast a fraction $2\\p$ of positions, or in other words the\nrelative distance of the code is at least $2\\p$.  However, since the",
+   "plain": "对任意码集和归一化半径 ρ，若不同码字相距至少 2ρ，则每个以收到词为中心的闭球至多有一个码字。两比特码反驳等号情形。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_2": {
+   "id": "A4185.claim_2",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§1.2 折叠码字母表上界",
+   "original": "To get within $\\eps$ of capacity, the folded RS codes that we\nconstruct have alphabet size $n^{O(1/\\eps)}$ where $n$ is the block",
+   "plain": "对固定 0<R<1，所有充分小的正 ε 有任意大块长、可在多项式时间译码至 1−R−ε 的折叠码，存在与块长无关的指数常数 C/ε。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需核对摘要中较紧的字母表指数是否可由第 4 节的折叠与插值参数同时实现。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_3": {
+   "id": "A4185.claim_3",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§1.2 字母表规模下界",
+   "original": "$2^{O(\\eps^{-4} \\log (1/\\eps))}$.  A counting argument shows that\ncodes that can be list decoded efficiently to within $\\eps$ of the\ncapacity need to have an alphabet size of $2^{\\Omega(1/\\eps)}$, so the",
+   "plain": "对固定内部码率、充分小 ε，任意可多项式时间达到 1−R−ε 的无界码族，充分大块长的字母表大小至少为 2 的 c/ε 次幂。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需给出对所有此类码族成立的字母表规模计数下界及其渐近常数。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_4": {
+   "id": "A4185.claim_4",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§2.1 折叠保持码率",
+   "original": "Note that the folding operation does not change the rate $R$ of the\noriginal Reed-Solomon code. The relative distance of the folded RS",
+   "plain": "原 RS 码长为 Nm，折叠码长为 N、字母表为有限域的 m 次积，码字双射使两个按对数定义的码率相等。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_5": {
+   "id": "A4185.claim_5",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§2.1 Singleton 距离界",
+   "original": "original Reed-Solomon code. The relative distance of the folded RS\ncode also meets the Singleton bound and is at least $1-R$.",
+   "plain": "对所有允许的 m、k，折叠码最小块距离恰为 N−⌊k/m⌋。逐个不同的多项式给出下界，再给出达到下界的一对。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_6": {
+   "id": "A4185.claim_6",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§2.3 与 m 阶 PV 码的等同",
+   "original": "The basic idea in the PV\ncodes is to encode a polynomial $f$ by the evaluations of $s \\ge 2$\npolynomials $f_0=f,f_1,\\dots,f_{s-1}$ where $f_i(X) = f_{i-1}(X)^d\n\\mod E(X)$ for an appropriate power $d$ (and some irreducible polynomial $E(X)$) --- let us call $s$ the order\nof such a code. \nOur first main idea is to pick the irreducible polynomial $E(X)$ (and the\nparameter $d$) in such a \nmanner that every polynomial $f$ of degree at most $k$ satisfies the following\nidentity: $f(\\gamma X)=f(X)^d\\mod E(X)$, where $\\gamma$ is the generator\nof the underlying field.\nThus, a folded RS code with\nbundling using an $\\gamma$ as above is in fact exactly the PV code of\norder $s=m$ for the set of evaluation points\n$\\{1,\\gamma^m,\\gamma^{2m},\\dots,\\gamma^{(n/m-1)m}\\}$. \nThis is nice as it shows that\nPV codes can meet the Singleton bound (since folded RS codes do), but",
+   "plain": "对每个消息多项式、块编号 j 和分量 l，PV 递推多项式在 γ 的 jm 次幂取值等于折叠码的该分量，保留模扩域多项式递推。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_7": {
+   "id": "A4185.claim_7",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§2.3 二阶 PV 的内部位置重复次数",
+   "original": "Here comes our second main idea. Let us compare the folded RS code to a PV\ncode of order $2$ (instead of order $m$) for the set of evaluation\npoints $\\{1,\\gamma,\\dots\\gamma^{m-2},\\gamma^{m},\\dots,\\gamma^{n-m},\\dots,\n\\gamma_{n-2}\\}$. We find that in the PV encoding of\n$f$, for every $0\\le i\\le n/m-1$ and every $0< j<m-1$,  $f(\\gamma^{mi+j})$ \nappears exactly twice (once as $f(\\gamma^{mi+j})$ and another\ntime as $f_1(\\gamma^{-1} \\gamma^{mi+j})$), whereas it appears only once\nin the folded RS encoding. (See Figure~\\ref{fig:redux} for an example\nwhen $m=4$ and $s=2$.)",
+   "plain": "固定任一块和内部位置 0<l<m−1，二阶 PV 相邻对的位置索引中恰出现两次。折叠块的索引 l 只出现一次。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_8": {
+   "id": "A4185.claim_8",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Figure 4",
+   "original": "\\caption{The correspondence between a folded Reed-Solomon code (with $m=4$ and\n$x_i=\\gamma^i$)\nand the Parvaresh Vardy code (of order $s=2$)\nevaluated over $\\{1,\\gamma,\\gamma^2,\\gamma^{4},\\dots,\\gamma^{n-4},\\dots,\n\\gamma^{n-2}\\}$. \n%Recall that by the choice\n%of $\\a$, $x_{4i+j}=\\a^jx_{4i}$ for $0\\le i< n/4$ and $0<j\\le 3$;\n%$\\a^4=1$ and $f_1(X)=f(\\a X)$. \nThe \ncorrespondence for the first block in the folded RS codeword and the first\nthree blocks in the {\\rm PV} codeword is shown explicitly in the left corner\nof the figure.}\n\\label{fig:redux}",
+   "plain": "参数 m=4 时图中的一个折叠块对应三对相邻分量，次序为 (0,1)、(1,2)、(2,3)。图示第一块的公式也适用于每块。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_9": {
+   "id": "A4185.claim_9",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§2.3 二阶 PV 展开与码率比",
+   "original": "In other words, the PV and folded RS codes have the\nsame information, but the rate of the folded RS codes is bigger by a factor\nof $\\frac{2m-2}{m}=2-\\frac{2}{m}$.",
+   "plain": "同一信息的相邻对展开保留码字数。对合法 m，折叠码率等于展开码率乘以 2−2/m。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_10": {
+   "id": "A4185.claim_10",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§2.3 二阶 PV 的错误率转移",
+   "original": "Decoding the folded RS codes from a fraction $\\rho$ of errors\nreduces to correcting the same fraction $\\rho$ of errors for the PV\ncode. But the rate vs. error-correction radius trade-off is better for\nthe folded RS code since it has (for large enough $m$, almost) twice  \nthe rate of the PV code.",
+   "plain": "每个错误折叠块至多造成 m−1 个相邻对错误，原块长和展开块长也相差该因子，因此可沿用相同错误比例。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_11": {
+   "id": "A4185.claim_11",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 3.1",
+   "original": "\\begin{lemma}\n\\label{lem:1-k-k-mult}\nLet $\\{(\\a_i,y_{i1},y_{i2})\\}_{i=1}^{n_0}$ be an arbitrary set of $n_0$\ntriples from $\\F^3$.  Let $Q(X,Y_1,Y_2) \\in \\F[X,Y_1,Y_2]$ be a\nnonzero polynomial of $(1,k,k)$-weighted degree at most $D$ that has a\nzero of multiplicity $r$ at $(\\a_i,y_{i1},y_{i2})$ for every $i$, $1 \\le i \\le n _0$. Let $f(X),g(X)$ be polynomials of degree at most $k$ such that\nfor at least $t > D/r$ values of $i$, we have $f(\\a_i) =\ny_{i1}$ {\\em and} $g(\\a_i) = y_{i2}$.  Then, $Q(X,f(X),g(X)) \\equiv\n0$.\n\\end{lemma}",
+   "plain": "任意有限域、三元组集和权重度及重数边界满足时，两个度数至多 k 的多项式同时匹配至少 t 个三元组蕴含代入 Q 后恒零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_12": {
+   "id": "A4185.claim_12",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 3.2",
+   "original": "\\begin{lemma}\n\\label{lem:tri-interpolation}\nGiven an arbitrary set of $n_0$ triples\n$\\{(\\a_i,y_{i1},y_{i2})\\}_{i=1}^{n_0}$ from $\\F^3$ and an integer\nparameter $r \\ge 1$, there exists a nonzero polynomial $Q(X,Y_1,Y_2)$\nover $\\F$ of $(1,k,k)$-weighted degree at most $D$ such that\n$Q(X,Y_1,Y_2)$ has a zero of multiplicity $r$ at\n$(\\a_i,y_{i1},y_{i2})$ for all $i \\in \\{1,2\\dots,n_0\\}$, provided\n%\n\\begin{equation}\n\\label{eq:tri-deg-bound}\n\\frac{D^3}{6k^2} > n_0 {{r+2} \\choose 3} \\ . \n\\end{equation} \n%\nMoreover, we can find such a $Q(X,Y_1,Y_2)$ in time polynomial in\n$n_0,r$ by solving a system of homogeneous linear equations over $\\F$.\n\\end{lemma}",
+   "plain": "任意互异三元组输入及照印严格度数不等式下存在非零插值多项式。存在仅以三元组数和重数参数为多项式界的有限域运算过程。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "非零解的存在性已核验，尚需按印版参数核验齐次线性方程的统一运行时间。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_13": {
+   "id": "A4185.claim_13",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§3.2 相邻匹配对数",
+   "original": "Suppose $f(X)$ is a polynomial whose encoding agrees with $\\mv{z}$ on\nat least $t$ locations. Then, here is an obvious but important\nobservation:\n\\begin{quote} \nFor at least $t(m-1)$ values of $i$, $i\\in I$, {\\em both} the\nequalities $f(\\g^i) = y_i$ and $f(\\gamma^{i+1}) = y_{i+1}$ hold.\n\\end{quote}",
+   "plain": "至少 t 个完整块匹配时，在不跨块的索引集中至少 t(m−1) 个相邻对的两个坐标同时匹配。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_14": {
+   "id": "A4185.claim_14",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 3.3",
+   "original": "\\begin{lemma}\n\\label{lem:trivariate-main}\nLet $\\mv{z} \\in (\\F^m)^N$ and let $\\mv{y} \\in \\F^n$ be the unfolded\nversion of $\\mv{z}$.  Let $Q(X,Y_1,Y_2)$ be any nonzero polynomial\nover $\\F$ of $(1,k,k)$-weighted degree at $D$ that has a zero of\nmultiplicity $r$ at $(\\g^i,y_i,y_{i+1})$ for $i\\in I$. Let\n$t$ be an integer such that $t > \\frac{D}{(m-1) r}$.  Then every\npolynomial $f(X) \\in \\F[X]$ of degree at most $k$ whose encoding\naccording to $\\frs_{\\F,\\g,m,k}$ agrees with $\\mv{z}$ on at least $t$\nlocations satisfies $Q(X,f(X),f(\\g X)) \\equiv 0$.\n\\end{lemma}",
+   "plain": "照印的权重度、重数及严格匹配阈值下，对来自任一满足度界的多项式及其 γX 平移，代入全三元插值式得到零多项式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_15": {
+   "id": "A4185.claim_15",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.4",
+   "original": "\\begin{theorem}\n\\label{thm:trivariate-algo-perf}\nThe algorithm {\\sf Trivariate-FRS-decoder} successfully list decodes\nthe folded Reed-Solomon code $\\frs_{\\F,\\g,m,k}$ up to a number of\nerrors equal to $\\left( N - \\left\\lfloor N\n  \\sqrt[3]{\\left(\\frac{mk}{(m-1)n}\\right)^2 \\left(1+\\frac1r\\right)\n    \\left(1+\\frac2r\\right)} \\right\\rfloor - 2\\right)$.\n\\end{theorem}",
+   "plain": "任意收到词、有限域及允许参数，三元插值与根提取返回所有照印的 N−floor(...)−2 错误半径内的码字。返回集合以最后的距离过滤定义，并核验了阈值等价式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_16": {
+   "id": "A4185.claim_16",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 3.5",
+   "original": "\\begin{lemma}\n\\label{lem:key-algebra}\nLet $\\F$ be the field $\\F_q$ of size $q$, and let $\\g$ be a primitive element that generates its multiplicative group. Then we have the following two facts:\n\\begin{enumerate}\n\\item The polynomial $E(X) \\eqdef X^{q-1} - \\g$ is irreducible over $\\F$.\n\\item Every polynomial $f(X) \\in \\F[X]$ of degree less than $q-1$ satisfies $f(\\g X) = f(X)^q \\mod E(X)$. \n\\end{enumerate}\n\\end{lemma}",
+   "plain": "设 γ 生成有限域的乘法群。X^(q−1)−γ 不可约，且每个度数小于 q−1 的多项式满足模该式的 q 次幂同余。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_17": {
+   "id": "A4185.claim_17",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.6",
+   "original": "\\begin{theorem}\n\\label{thm:trf-soln}\nThere is a deterministic algorithm that on input a finite field $\\F$\nof size $q$, a primitive element $\\gamma$ of the field $\\F$, a nonzero\npolynomial $Q(X,Y_1,Y_2) \\in \\F[X,Y_1,Y_2]$ of degree less than $q$ in\n$Y_1$, and an integer parameter $k < q-1$, outputs a list of all\npolynomials $f(X)$ of degree at most $k$ satisfying the condition\n$Q(X,f(X),f(\\gamma X)) \\equiv 0$. The algorithm has runtime polynomial\nin $q$.\n%and the (total) degree of $Q(X,Y_1,Y_2)$.\n\\end{theorem}",
+   "plain": "Y₁ 度数严格小于 q 的非零三元 Q，任意整数 k<q−1，要求列出所有解且运行时间只对 q 多项式。反例令 Q 在整个指定解域代入恒零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "refute_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_18": {
+   "id": "A4185.claim_18",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.7",
+   "original": "\\begin{theorem}\n\\label{thm:final-trivariate}\nFor every $\\epsilon > 0$ and $R$, $0 < R < 1$, there is a family of\n$m$-folded Reed-Solomon codes for $m = O(1/\\eps)$ that have rate at\nleast $R$ and which can be list decoded up to a fraction $1 -\n(1+\\eps)R^{2/3}$ of errors in time polynomial in the block length and\n$1/\\eps$.\n\\end{theorem}",
+   "plain": "对固定内部码率，存在 ε 无关的折叠与时间常数。任意正 ε 的码族可在印出的三元错误率之下译码。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需构造同时满足指定折叠规模、块长无界、有限域参数和三元算法复杂度的整个族。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_19": {
+   "id": "A4185.claim_19",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§3.4 跨块相邻匹配对数",
+   "original": "\\begin{quote} \nFor at least $t'=n_0-e(m+1)$ values of $i$, $i\\in I$, {\\em both} the\nequalities $f(\\g^i) = y_i$ and $f(\\gamma^{i+1}) = y_{i+1}$ hold.\n\\end{quote}",
+   "plain": "包含跨越边界的全部相邻对在 e 个坏块时至少有 n−1−e(m+1) 对匹配。自然数截断只把空范围的负下界写成零。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_20": {
+   "id": "A4185.claim_20",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 3.8",
+   "original": "\\begin{theorem}\n\\label{thm:trivariate-algo-perf-justesen}\nThe version of algorithm {\\sf Trivariate-FRS-decoder} discussed above,\nsuccessfully list decodes the folded Reed-Solomon code\n$\\frs_{\\F,\\g,m,k}$ as long as the number of errors is less than\n$\\left\\lfloor\\left(\\frac{m}{m+1}\\right)N\\left(1-\\sqrt[3]{\\left(\\frac{k}{n}\\right)^2\\left(1+\\frac{1}{r}\\right)\\left(1+\\frac{2}{r}\\right)}\\right)\\right\\rfloor -1$.\n\\end{theorem}",
+   "plain": "跨块版本的完整译码流程在错误数严格小于印出的 floor(...)−1 时返回所有合格码字。独立读回定理严格不等式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_21": {
+   "id": "A4185.claim_21",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§3.4 两种译码界的交叉阈值",
+   "original": "\\subsubsection*{Comparison of the bounds}\nWe now make a comparison between the bounds $\\p_{\\low}^{(m,2)}$,\n$\\p_{\\high}^{(m,2)}$ and $\\p_{\\GS}$. We first note that\n$\\p_{\\low}^{(m,2)}(R)\\ge\\p_{\\high}^{(m,2)}(R)$ for every rate $R\\ge\n\\left(1-\\frac{1}{m}\\right)\\left(\\frac{1}{m+1-\\sqrt[3]{m(m-1)^2}}\\right)^{3/2}$. In\nparticular, $\\p_{\\low}^{(m,2)}(R)>\\p_{\\high}^{(m,2)}(R)$ for all rates\n$R\\ge 1-\\frac{1}{m}$. Let us now compare $\\p_{\\low}^{(m,2)}(R)$ and",
+   "plain": "任意 m≥2、内部码率，当 R 达印出的根式交叉点时跨块界至少等于块内界。若 R≥1−1/m 则严格优于块内界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_22": {
+   "id": "A4185.claim_22",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§3.4 m=4 的高码率比较",
+   "original": "In fact, it can be verified that for all rates $R\\ge 0.44$, $\\p_{\\low}^{(4,2)}>\n\\p_{\\GS}$.",
+   "plain": "任意 44/100≤R<1，四重折叠的跨块渐近译码界严格大于 Guruswami–Sudan 界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_23": {
+   "id": "A4185.claim_23",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Figure 5",
+   "original": "$1-R^{2/3}$, is also plotted.\n%The \n%converge of $\\max\\left(\\p_{\\low}^{(m,2)}(R),\\p_{\\high}^{(m,2)}(R)\\right)$ to \n%$1-R^{2/3}$ happens for large values of $m\\ge 25$.\n\\begin{figure}[h]\n\\begin{center}\n\\epsfysize=3in\n \\epsffile{compare.eps}\n  \\end{center}\n  \\caption{{\\rm Error-correction radius $\\max(\\p_{\\low}^{(m,2)}(R),\\p_{\\high}^{(m,2)}(R))$ for $m=4,5$. For comparison $\\p_{\\GS}(R)=1-\\sqrt{R}$ and the limit $1-R^{2/3}$ are also plotted. For $m=5$,\nthe performance of the trivariate interpolation algorithm strictly improves upon\nthat of $\\p_{\\GS}$ for all rates.}}\n  \\label{fig:compare}",
+   "plain": "图注具体断言 m=5 在所有内部码率严格超过 GS。译码界按两个算法渐近界的最大值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_24": {
+   "id": "A4185.claim_24",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Remark 3.1",
+   "original": "\\begin{remark}[Better bound on $(1,k,k)$-weighted degree]\n\\label{remark:triv-degree}\n  For small values of the parameter $r$, one should use a better\n  estimate for the degree bound $D$ than the bound\n  (\\ref{eq:tri-deg-bound}) based on the volume argument. The number of monomials $X^i Y_1^{j_1} Y_2^{j_2}$ whose $(1,k,k)$-weighted degree is at most $D$ is exactly equal to \n\\begin{equation}\n\\label{eq:triv-better-bound}\nk {{a+2} \\choose 3} + (D - a k + 1) {{a+2} \\choose 2}\n\\end{equation}\nwhere $a = \\left\\lfloor \\frac{D}{k} \\right\\rfloor$. This is often\nlarger than the $\\frac{D^3}{6 k^2}$ lower bound we used in\nLemma~\\ref{lem:tri-interpolation}, and certainly for any specific\nsetting of parameters $n,k,r$, the estimate (\\ref{eq:triv-better-bound})\nshould be used. A similar remark applies for the bound used in\nLemma~\\ref{lem:simple-ext} for $(s+1)$-variate interpolation. Since it\nmakes no difference for the asymptotics, we chose to stick with the\nsimpler expressions.",
+   "plain": "给定正 k 及度数 D，式 (4) 的精确单项式数为 k·C(a+2,3)+(D−ak+1)·C(a+2,2)，其中 a=⌊D/k⌋。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_25": {
+   "id": "A4185.claim_25",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 4.1",
+   "original": "\\begin{lemma}\n\\label{lem:simple-ext}\n\\begin{enumerate}\n\\item\nProvided $\\frac{D^{s+1}}{(s+1)! k^s} >  n_0 {{r+s} \\choose {s+1}}$, a nonzero polynomial $Q(X,Y_1,\\dots,Y_s)$ with the above stated properties exists and moreover can be found in time polynomial in $n$ and $r^s$.",
+   "plain": "第 (i) 项给定完整的 s 元折叠插值输入、重数和度界。原文的严格计数条件推出非零解，且仅以 n 与 r^s 为多项式时间界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "存在性已通过齐次线性空间维数验证，尚需证明所述统一计时界与所有输入输出编码。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_26": {
+   "id": "A4185.claim_26",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Lemma 4.1",
+   "original": "\\item Let $t$ be an integer such that $t > \\frac{D}{(m-s+1) r}$.  Then\nevery polynomial $f(X) \\in \\F[X]$ of degree at most $k$ whose encoding\naccording to $\\frs_{\\F,\\g,m,k}$ agrees with the received word $\\mv{z}$\non at least $t$ locations satisfies $Q(X,f(X),f(\\g X),\\dots,f(\\g^{s-1} X)) \\equiv 0$.\n\\end{enumerate}\n\\end{lemma}",
+   "plain": "第 (ii) 项对每个允许 r、m、s 及严格超过 D/((m−s+1)r) 的匹配阈值，按印版代入全部 s 个平移并得到零多项式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_27": {
+   "id": "A4185.claim_27",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 4.2",
+   "original": "\\begin{theorem}\n\\label{thm:s-variate-algo-perf}\nFor every integer $m \\ge 1$ and every $s$, $1 \\le s \\le m$, the\n$(s+1)$-variate FRS decoder successfully list decodes the $m$-folded\nReed-Solomon code $\\frs_{\\F,\\g,m,k}$ up to a radius $N-t$ as long as the agreement parameter $t$ satisfies\n\\begin{equation}\n\\label{eq:agr-lb-listdecoding}\nt \\ge \\sqrt[s+1]{\\left(N \\frac{k}{m-s+1}\\right)^s \\prod_{j=1}^s\\left(1+\\frac{j}{r}\\right)} + 2  \\ .\n\\end{equation}\nThe algorithm runs in $n^{O(s)}$ time and outputs a list of size at\nmost $|F|^s=n^{O(s)}$.\n\\end{theorem}",
+   "plain": "全部 m≥1、1≤s≤m，采用照印的 t 下界和插值根提取，输出至多 q^s 个候选，运行时间为 n^O(s)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需把插值算法、根数上界与参数化 Turing 机运行时间联结为一条定理。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_28": {
+   "id": "A4185.claim_28",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 4.3",
+   "original": "\\begin{theorem}\n\\label{thm:final-multivariate}\nFor every $0<\\delta \\le 1$, integer $s \\ge 1$ and $0 < R < 1$, there is\na family of $m$-folded Reed-Solomon codes for $m = O(s/\\delta)$ that \nhave rate at least $R$ and which can be list decoded up to a fraction\n$1 - (1+\\delta)R^{s/(s+1)}$ of errors in time $(Nm)^{O(s)}$\n and outputs a list of size at most\n$(Nm)^{O(s)}$ where $N$ is the block length of the code. The\nalphabet size of the code as a function of the block length $N$ is\n$(Nm)^{O(m)}$.\n\\end{theorem}",
+   "plain": "对内部码率、每个 δ 和 s，保持 m 的 O(s²/δ) 规模、给定幂次译码半径、运行时间、列表大小及依块长的字母表界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需核验构造所有参数化码族存在，并核查乘积分式界和三项渐近复杂度。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_29": {
+   "id": "A4185.claim_29",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 4.4",
+   "original": "\\begin{theorem}[Explicit capacity-approaching codes]\n\\label{thm:final-capacity}\nFor every $\\epsilon > 0$ and $0 < R < 1$, there is a family of folded\nReed-Solomon codes that have rate at least $R$ and which can be list\ndecoded up to a fraction $1 - R - \\eps$ of errors in time (and outputs\na list of size at most)\n$(N/\\eps^2)^{O(\\eps^{-1}\\log(1/R))}$ where $N$ is the block length of the code. The alphabet\nsize of the code as a function of the block length $N$ is\n$(N/\\eps^2)^{O(1/\\eps^2)}$.\n\\end{theorem}",
+   "plain": "对每个正 ε 和 0<R<1，存在显式折叠码族，保留 1−R−ε 半径以及印出的运行时间、列表大小和字母表幂次。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需同时构造成员编码与译码程序，并从前一条推导与 ε、R 相关的三项印版上界。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_30": {
+   "id": "A4185.claim_30",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Remark 4.1",
+   "original": "\\begin{remark}[Improvement to decoding radius for high rates]\n  As in Section~\\ref{sec:tri-prac}, it is possible to improve the\n  bound of (\\ref{eq:m-s-bound}) to\n\\[ \\max\\left(\\frac{m}{m+s-1}\\left(1-\\sqrt[s+1]{R^s\\prod_{j=1}^s\\left(1+\\frac{j}{s}\\right)}\\right),\n1 - \\sqrt[s+1]{\\left(\\frac{mR}{m-s+1}\\right)^s\\prod_{j=1}^s\\left(1+\\frac{j}{r}\\right) } \\right) \\ . \\]\nThe former bound is better for large rates.\n\\end{remark}",
+   "plain": "保留第一项乘积中的 j/s 和第二项的 j/r，最大值给候选译码界。印出第一项在高码率更好，取合法参数并证明任意接近 1 时仍反向。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "refute_claim_30",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_31": {
+   "id": "A4185.claim_31",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§5.1 单元素输入列表",
+   "original": "We remark that when $l=1$, $(\\zeta,1,\\cdot)$-list recovery is the\nsame as list decoding up to a $(1-\\zeta)$ fraction of errors.",
+   "plain": "给定非空字母表和有限码，输入列表至多一个元素时，列表恢复界等价于闭错误半径 1−ζ 的通常列表译码界。空输入集可补单元素。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_31",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_32": {
+   "id": "A4185.claim_32",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§5.1 式 (10) 列表恢复",
+   "original": "Theorem~\\ref{thm:final-capacity} can be generalized to list recover the\nfolded RS codes. Specifically, for a FRS code with parameters as in\nSection~\\ref{sec:capacity-codes}, for an arbitrary constant $l \\ge 1$, we can \n $(\\zeta,l)$-list recover\nin polynomial time provided\n\\begin{equation}\n\\label{eq:list-recover-cond}\n\\zeta N \\ge \n\\sqrt[s+1]{\\left(\\frac{k}{m-s+1}\\right)^s\\frac{nl}{m}\\prod_{j=1}^s\\left(1+\\frac{j}{r}\\right)} + 2  \\ .\n\\end{equation}\nwhere $N=n/m$.  We briefly justify this claim. The generalization of",
+   "plain": "固定正输入列表上限 ℓ，保留完整根式、熵无关的 +2 和允许相等的阈值。满足时在多项式时间列出合法码字。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需证明加入每个输入集合的插值约束后，统一程序在相同严格度界内输出全部合法成员。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_33": {
+   "id": "A4185.claim_33",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 5.1",
+   "original": "\\begin{theorem}\n\\label{thm:main-LR}\nFor every integer $l\\ge 1$, for all $R$, $0 < R < 1$ and $\\eps > 0$,\n  and for every prime $p$,\n  there is an \\emph{explicit} family of folded Reed-Solomon codes over\n  fields of characteristic $p$ that have rate at least $R$ and which\n  can be $(R+\\eps,l)$-list recovered in polynomial time.\nThe alphabet size of a code of block length $N$ in\n  the family is $(N/\\eps^2)^{O(\\eps^{-2} \\log{l}/(1-R) )}$.\n\\end{theorem}",
+   "plain": "对每个 ℓ≥1、每个素特征、全部允许码率和正 ε，保留显式性、恢复阈值、译码复杂度和字母表幂界。ℓ=1 时照印的 log ℓ 使上界恒为 1。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "refute_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_34": {
+   "id": "A4185.claim_34",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 5.2",
+   "original": "\\begin{theorem}\n\\label{thm:binary-ld-zyablov}\nFor all $0 < R,r < 1$ and all $\\eps > 0$, there is a polynomial time\nconstructible family of binary linear codes of rate at least $R\\cdot\nr$ which can be list decoded in polynomial time up to a fraction\n$(1-R) H^{-1}(1-r) - \\eps$ of errors.\n\\end{theorem}",
+   "plain": "两个内部码率及正 ε 下，显式二元线性码率至少为 Rr，在印出的 Zyablov 半径内可多项式译码。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需完成内码搜索、外码列表恢复与广义最小距离译码的参数和复杂度联结。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_35": {
+   "id": "A4185.claim_35",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Remark 5.2",
+   "original": "\\begin{remark}\n  In particular, decoding up to the Zyablov bound implies that we can\n  correct a fraction $(1/2-\\eps)$ of errors with rate $\\Omega(\\eps^3)$\n  for small $\\eps \\to 0$, which is better than the rate of\n  $\\Omega(\\eps^3/\\log (1/\\eps))$ achieved in \\cite{GP-focs06}.\n  However, our construction and decoding complexity are\n  $n^{O(\\eps^{-2}\\log(1/\\eps))}$ whereas these are at most $f(\\eps)\n  n^c$ for an absolute constant $c$ in \\cite{GP-focs06}.  Also, we\n  bound the list size needed in the worst-case by\n  $n^{O(\\eps^{-1}\\log(1/\\eps))}$, while the list size needed in the\n  construction in \\cite{GP-focs06} is $(1/\\eps)^{O(\\log \\log\n    (1/\\eps))}$.\n\\end{remark}",
+   "plain": "对充分小的正 ε，二元码在 1/2−ε 半径的码率有 cε³ 下界，保留构造与译码时间以及列表大小中的不同 ε 幂次。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需把二元熵函数的三次码率下界与本文的构造、译码和列表复杂度合并成完整结果。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_36": {
+   "id": "A4185.claim_36",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Theorem 5.3",
+   "original": "\\begin{theorem}\n\\label{thm:cap-const-alph}\nFor every $R$, $0 < R < 1$, every $\\eps > 0$, there is a polynomial\ntime constructible family of codes over an alphabet of size\n$2^{O(\\eps^{-4} \\log (1/\\eps))}$ that have rate at least $R$ and which\ncan be list decoded up to a fraction $(1-R-\\epsilon)$ of errors in\npolynomial time.\n\\end{theorem}",
+   "plain": "对每个内部码率和正 ε，存在字母表大小与码长无关的多项式构造码族。小 ε 的界为 2 的 Cε⁻⁴log(1/ε) 次幂。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需将扩张图、内外码与显式码族的算法复杂度结合，核验全部码率和误差范围。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_37": {
+   "id": "A4185.claim_37",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "Figure 6",
+   "original": "\\caption[Capacity Achieving Code over Small Alphabet]{The code $C^*$ used\nin the proof of Theorem~\\ref{thm:cap-const-alph}. We start with a codeword\n$\\angles{u_1,\\dots,u_{N_1}}$ in $C_{\\rm out}$. Then every symbol is encoded\nby $C_{\\rm in}$ to form a codeword in $C_{\\rm concat}$ (this intermediate codeword is\nmarked by the dotted box). The symbols in the codeword for $C_{\\rm concat}$ are\ndivided into chunks of $D$ symbols and then redistributed along the edges of\nan expander $G$ of degree $D$.\nIn the figure, we use $D=3$ for clarity. Also the distribution\nof three symbols $a$, $b$ and $c$ (that form a symbol in the final codeword\nin $C^*$) is shown.}\n\\label{fig:capacity-small}",
+   "plain": "按原图 D=3。若 a、b、c 是给定右顶点按图排列的三条入边，折叠出的一项就是这三个原分量按此顺序组成的符号。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_37",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_38": {
+   "id": "A4185.claim_38",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§5.3 扩张图重分布保持码率",
+   "original": "(\\Sigma^D)^N$ formally. The codewords in $C^*$ are in one-one\ncorrespondence with those of $C_{\\rm concat}$. Given a codeword $c \\in\nC_{\\rm concat}$, its $N D$ symbols (each belonging to $\\Sigma$) are\nplaced on the $N D$ edges of $G$, with the $D$ symbols in its $i$'th\nblock (belonging to $\\Sigma^D$, as defined above) being placed on the\n$D$ edges incident on the $i$'th vertex of $L$ (in some fixed order).\nThe codeword in $C^*$ corresponding to $c$ has as its $i$'th symbol\nthe collection of $D$ symbols (in some fixed order) on the $D$ edges\nincident on the $i$'th vertex of $R$. See Figure~\\ref{fig:capacity-small}\nfor a pictorial view of the construction.\n\n\nNote that the rate of $C^*$ is identical to that $C_{\\rm concat}$, and\nis thus at least $R$. Its alphabet size is $|\\Sigma|^D =",
+   "plain": "图的边端口可逆换位给出码字间双射，字母表和块长固定时，原串接码和重分布之后的码的对数码率一致。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_38",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4185.claim_39": {
+   "id": "A4185.claim_39",
+   "form": "A4185",
+   "paper": "cs/0511072",
+   "user": "wanghaoyu-hue",
+   "label": "§5.3 从小块到内码块的平均界",
+   "original": "$\\mv{c'}$ upon concatenation by $C_{\\rm in}$. By the expansion\nproperties of $G$, it follows that all but a $\\delta$ fraction of $N$\n$D$-long blocks of $\\mv{r'}$ have agreement at least $(R+6\\eps) D$ with the\ncorresponding blocks of $\\mv{c'}$. By an averaging argument, this\nimplies that at least a fraction $(1-\\sqrt{\\delta})$ of the $N_1$\nblocks of $\\mv{c'}$ that correspond to codewords of $C_{\\rm in}$\nencoding the $N_1$ symbols of $\\mv{c''}$, agree with at least a\nfraction $(1-\\sqrt{\\delta})(R+6\\eps)=(1-\\eps)(R+6\\eps) \\ge R+4\\eps$ of\nthe symbols of the corresponding block of $\\mv{r'}$.  As argued\nearlier, this in turn implies that the decoding algorithm ${\\cal A}$\nfor $C_{\\rm concat}$ when run on input $\\mv{r'}$ will output a",
+   "plain": "在原文 δ=ε² 的前提下，坏小块比例至多 δ，至少 1−ε 的内码块达到 R+4ε 的匹配比例。匹配按每个小块的实际比例定义。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 4185,
+    "at": "2026-12-15T15:39:22Z",
+    "module": "Audit.A4185",
+    "name": "prove_claim_39",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
