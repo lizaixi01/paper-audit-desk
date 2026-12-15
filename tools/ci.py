@@ -482,7 +482,7 @@ LEAN_STATUS_TAGS = {
 
 
 def claim_view(c, claims):
-    """一条命题给页面和 desk.py 读的判定结果，保存 lean.json 时写进 claim['view']（见 lean_desk.save_state）：
+    """一条命题给页面读的判定结果，保存 lean.json 时写进 claim['view']（见 lean_desk.save_state）：
     confirmed 是 lean_confirmed（证伪 + 另一人的第二版等价）；public 是 published（过了自动关卡、没有开着的异议，已公示）；
     tag 是状态标签，优先级：已公示 > 异议 / 改正 / 自动关卡 > 原始状态。
     规则只在这里和上面两个函数里，前端和冒烟测试只读这几个字段。"""
@@ -505,7 +505,7 @@ def claim_view(c, claims):
         else:
             tag = ('Lean 确认 · 等自动关卡', 'amber')
     else:
-        tag = LEAN_STATUS_TAGS.get(status, (status, 'neutral'))
+        tag = LEAN_STATUS_TAGS.get(status, (status or '状态未知', 'neutral'))   # 标签不能是空的：页面把空标签当成数据还没更新
     return dict(confirmed=conf, public=pub, tag=dict(label=tag[0], tone=tag[1]))
 
 
@@ -1163,7 +1163,7 @@ def expire():
     st = lean_desk.state()
     revived = lean_desk.revive_stale(st)
     if revived:
-        save(lean_desk.STATE, st)
+        lean_desk.save_state(st)
         print('revived', revived)
     lean_desk.sync(st)
     print('released', gone)

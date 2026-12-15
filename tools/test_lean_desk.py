@@ -537,6 +537,7 @@ class Overview(unittest.TestCase):
             'frozen': (dict(base, status='frozen'), False, False, '已冻结 · 可证明或证伪', 'amber'),
             'proved': (dict(base, status='proved'), False, False, 'Lean 证明成立', 'mineral'),
             'weird': (dict(base, status='weird'), False, False, 'weird', 'neutral'),
+            'blank': (dict(base, status=''), False, False, '状态未知', 'neutral'),
         }
         claims = dict({k: dict(v[0], id=k) for k, v in cases.items()}, s=s)
         for k, (_, conf, pub, label, tone) in cases.items():
@@ -568,6 +569,8 @@ class Overview(unittest.TestCase):
         """lean.json 只能经 save_state 写，否则会存下没有 view 或 view 过期的数据。"""
         src = Path(lean_desk.__file__).read_text(encoding='utf-8')
         self.assertEqual(len(re.findall(r'ci\.save\(STATE\b', src)), 1)
+        other = Path(ci.__file__).read_text(encoding='utf-8')   # ci.expire 复活旧账后也要保存
+        self.assertEqual(re.findall(r"save\((?:lean_desk\.STATE|'lean\.json')", other), [])
 
     def test_overview_stages_and_problems_include_early_results(self):
         """首页和看板直接读 stages / problems：早期结果算进已公示，已在 found 里的不重复算。"""
