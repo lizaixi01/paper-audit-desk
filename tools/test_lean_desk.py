@@ -446,6 +446,10 @@ class Overview(unittest.TestCase):
         claims['pending']['status'] = 'frozen'
         self.assertEqual(lean_desk.overview(dict(forms=forms, claims=claims), ov)['owned_unreviewed'],
                          {'disputed': 'bob'})
+        # 首页「已审论文」只数待领池里的（audited_pool），和看板、论文库同一口径；audited 仍是全部
+        self.assertNotIn('audited_pool', ov)   # 没给池子（旧调用）就不写这个字段
+        both = lean_desk.overview(dict(forms=forms, claims=claims), {}, pool=['pending'])
+        self.assertEqual((sorted(both['audited']), both['audited_pool']), (['pending', 'reviewed'], 1))
 
     """首页读数：口径和 web/src/lib/stats.ts 一致；内容不变就不改 updated。"""
     def test_counts_reviewed_and_published_only(self):

@@ -1552,7 +1552,7 @@ def stages(s):
     return stage
 
 
-def overview(s, old):
+def overview(s, old, pool=None):
     """首页读数（data/overview.json）：首页不加载 1.6MB 的 lean.json，这里先算好。口径和 web/src/lib/stats.ts 一致：
     audited 是至少一条人写的命题审核通过（冻结、证明成立、证伪）的论文；confirmed 是能进展示厅的（ci.published）论文；
     found 是找到问题的论文（Lean 证伪且第二版等价、没人异议、定性是实质性，含还在等自动关卡的；积分不同：等关卡期间只记基础分，见 substantive_settled），
@@ -1574,6 +1574,9 @@ def overview(s, old):
         if f.get('paper') and f['paper'] not in audited and ci.ownership_form(f):
             owners.setdefault(f['paper'], f['user'])
     new = dict(audited=sorted(audited), owned_unreviewed=owners, statements=len(reviewed),
+               # 首页「已审论文」用的数：只数待领池（tasks.json）里的，和看板读数、点开的论文库同一口径；
+               # audited 还含不在池里的旧档案论文（papers.json），别处排除归属要用全的
+               **({} if pool is None else dict(audited_pool=len(audited & set(pool)))),
                confirmed=sorted({c['paper'] for c in confirmed}), confirmed_claims=len(confirmed),
                found=[dict(paper=p, stage=stage[p]) for p in sorted(stage)], misprints=len(misprint - set(stage)))
     if 'open_tasks' in old:
@@ -1810,7 +1813,7 @@ def sync(s):
     ci.save('lean_credits.json', keep + rows)
     ci.save('agents.json', agents.board(keep + rows))
     ci.save('findings.json', findings(s, ci.load('findings.json', [])))
-    ci.save('overview.json', overview(s, ci.load('overview.json', {})))
+    ci.save('overview.json', overview(s, ci.load('overview.json', {}), [t['id'] for t in ci.load('tasks.json', [])]))
     queue = ci.lean_queue(ci.load('submissions.json', []), s)
     ci.save('lean_queue.json', queue)
     ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue))

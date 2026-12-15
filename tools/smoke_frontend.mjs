@@ -14,7 +14,7 @@
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
 // 环境变量：CHROME_PATH 指定浏览器可执行文件（Windows 默认找 Chrome/Edge，Ubuntu 默认找 google-chrome）。
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -36,18 +36,17 @@ const DIR_COUNT = (() => {
     return 8;
   }
 })();
-/** 「还没有 Lean、但在旧流程档案里」的论文：从数据里挑（标题带公式、档案报告最长的那篇，抽屉要测 KaTeX），
- *  不写死编号——以前写死的 2210.12249 有人交了 Lean，冒烟就挂了。 */
+/** 「还没有 Lean、但在旧流程档案里」的论文：从数据里挑——标题带公式（抽屉要测 KaTeX）、有超过 500 字节的旧档案报告、
+ *  按报告大小取最大的那篇。不写死编号：以前写死的 2210.12249 有人交了 Lean，冒烟就挂了。挑不到直接报错，别变成莫名其妙的超时。 */
 const NO_LEAN_PAPER = (() => {
-  try {
-    const read = name => JSON.parse(readFileSync(join(ROOT, 'data', name + '.json'), 'utf8'));
-    const withLean = new Set(Object.values(read('lean').forms || {}).map(f => String(f.paper)));
-    const pick = read('papers').filter(p => String(p.title || '').includes('$') && !withLean.has(String(p.id)))
-      .sort((a, b) => (Number(b.statements) || 0) - (Number(a.statements) || 0) || String(a.id).localeCompare(String(b.id)))[0];
-    return pick ? String(pick.id) : '';
-  } catch (e) {
-    return '';
-  }
+  const read = name => JSON.parse(readFileSync(join(ROOT, 'data', name + '.json'), 'utf8'));
+  const withLean = new Set(Object.values(read('lean').forms || {}).map(f => String(f.paper)));
+  const reportSize = id => { const f = join(ROOT, 'reports', id + '.md'); return existsSync(f) ? statSync(f).size : 0; };
+  const pick = read('papers').map(p => ({ id: String(p.id), title: String(p.title || ''), size: reportSize(String(p.id)) }))
+    .filter(p => p.title.includes('$') && p.size > 500 && !withLean.has(p.id))
+    .sort((a, b) => b.size - a.size || a.id.localeCompare(b.id))[0];
+  if (!pick) throw new Error('data 里找不到标题带 $、没有 Lean、有旧档案报告的论文，无 Lean 深链的用例没法跑');
+  return pick.id;
 })();
 const seoTitle = path => (SEO.routes.find(route => route.path === path) || SEO.routes[0]).title;
 /** 正式路径（首页为空串）：pathname / search 都要对，且地址栏里不能有 #。 */
@@ -1114,9 +1113,12 @@ async function suiteHome() {
       && cover.stops === 4 && cover.join === JOIN_PATH && cover.dashboard === BASE + 'dashboard'
       && cover.evidence === FINDINGS_PATH + '?stage=published' && cover.next && cover.below
       && cover.published === FINDINGS_PATH + '?stage=published' && cover.background === 'none', cover);
-  const summary = [expected.readouts[0], expected.readouts[1], Number(expected.stages.published).toLocaleString('en-US')];
+  // 首页「已审论文」读后端 overview.audited_pool（只数待领池里的，和看板、论文库同一口径）；旧数据没有这个字段时退回 audited 全部
+  const summary = [expected.homeAudited, expected.readouts[1], Number(expected.stages.published).toLocaleString('en-US')];
   check('首页只保留三项关键数字，统计明细移入看板',
     !cover.details && cover.counts.join('|') === summary.join('|'), { counts: cover.counts, summary });
+  if (expected.hasAuditedPool) check('首页「已审论文」和看板读数、论文库同一口径（后端 audited_pool = 池内已审）',
+    expected.homeAudited === expected.readouts[0], { home: expected.homeAudited, dashboard: expected.readouts[0] });
   for (const [button, slide] of [['last', '1'], ['first', '0']]) {
     await evaluate("document.querySelector('#method .art-controls button:" + button + "-of-type').click(); 1");
     await waitFor('切换复核图解', () => evaluate("document.querySelector('.method-scene svg').dataset.step === '" + slide + "'"));
@@ -2526,8 +2528,10 @@ async function suiteUser() {
   await evaluate("document.getElementById('heat')?.scrollIntoView({ block: 'center', behavior: 'auto' }); 1");
   await sleep(200);
   const cellClicked = await evaluate(CLICK_HEAT_TODAY);
+  // 固定等待不够稳（CI 和本机都偶发）：没出提示就再点一次，直到出现或超时
   const tipped = await waitFor('点热力图格子出现 .heat-tip', async () => {
     const s = await evaluate(USER_STATE);
+    if (!s.tip) await evaluate(CLICK_HEAT_TODAY);
     return s.tip ? s : null;
   }, 5000);
   check('点热力图格子显示 .heat-tip 提示',
@@ -3263,7 +3267,9 @@ function buildExpected() {
 
   return {
     // 看板读数顺序：已审 / 写成 Lean / 找到问题 / 等人来领 / 参与者 / 先驱者。
-    readouts: [fmt(auditedSet.size), fmt(overview.statements), fmt(stages.total), fmt(pool.open), fmt(activeUsers.size), fmt(pioneersCount)],
+    hasAuditedPool: overview.audited_pool != null,
+    homeAudited: fmt(overview.audited_pool != null ? Number(overview.audited_pool) : auditedSet.size),
+    readouts: [fmt(pool.audited), fmt(overview.statements), fmt(stages.total), fmt(pool.open), fmt(activeUsers.size), fmt(pioneersCount)],
     auditedListed: (overview.audited || []).length,
     participants: activeUsers.size,
     pioneersCount,

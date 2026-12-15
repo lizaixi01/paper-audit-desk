@@ -44,7 +44,7 @@ function ProgressSummary() {
       {error ? <ErrorBar onRetry={retry} /> : (
         <div className="summary-figures">
           <button type="button" aria-haspopup="dialog" onClick={() => showLibrary('audited')}>
-            <strong>{value(overview?.audited?.length ?? 0)}</strong>
+            <strong>{value(overview?.audited_pool != null ? num(overview.audited_pool) : overview?.audited?.length ?? 0)}</strong>
             <span>已审论文</span>
           </button>
           <Link to="/results?section=lean">
