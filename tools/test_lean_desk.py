@@ -542,10 +542,15 @@ class Overview(unittest.TestCase):
         claims = dict({k: dict(v[0], id=k) for k, v in cases.items()}, s=s)
         for k, (_, conf, pub, label, tone) in cases.items():
             view = ci.claim_view(claims[k], claims)
-            self.assertEqual(view, dict(confirmed=conf, public=pub, tag=dict(label=label, tone=tone)), k)
+            self.assertEqual({a: b for a, b in view.items() if a != 'equiv'},
+                             dict(confirmed=conf, public=pub, tag=dict(label=label, tone=tone)), k)
+            self.assertEqual(view['equiv'], ci.equivalent(claims[k], claims), k)
             self.assertEqual((view['confirmed'], view['public']),
                              (ci.lean_confirmed(claims[k], claims), ci.published(claims[k], claims)), k)
         self.assertEqual(ci.claim_view(s, claims)['tag'], dict(label='审计台 AI 第二版 · 只用来证等价', tone='neutral'))
+        # equiv 不看状态：证明成立的命题有独立等价也是 True（计分用），但不算 confirmed
+        self.assertEqual({k: ci.claim_view(claims['proved'], claims)[k] for k in ('equiv', 'confirmed')}, dict(equiv=True, confirmed=False))
+        self.assertFalse(ci.claim_view(claims['own'], claims)['equiv'])
 
     def test_save_state_writes_view_and_follows_the_partner(self):
         """每次保存都全部重算：搭档那条作废了，这条的 view 也跟着变（不会留着旧的「已公示」）。"""
@@ -557,12 +562,12 @@ class Overview(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ci, 'DATA', Path(tmp)):
             lean_desk.save_state(dict(forms={}, claims=claims))
             saved = json.loads((Path(tmp) / 'lean.json').read_text(encoding='utf-8'))['claims']
-            self.assertEqual(saved['a']['view'], dict(confirmed=True, public=True, tag=dict(label='Lean 确认有问题', tone='vermilion')))
+            self.assertEqual(saved['a']['view'], dict(equiv=True, confirmed=True, public=True, tag=dict(label='Lean 确认有问题', tone='vermilion')))
             self.assertEqual(saved['s']['view']['tag']['label'], '审计台 AI 第二版 · 只用来证等价')
             claims['s']['status'] = 'retired'
             lean_desk.save_state(dict(forms={}, claims=claims))
             saved = json.loads((Path(tmp) / 'lean.json').read_text(encoding='utf-8'))['claims']
-            self.assertEqual(saved['a']['view'], dict(confirmed=False, public=False,
+            self.assertEqual(saved['a']['view'], dict(equiv=False, confirmed=False, public=False,
                                                       tag=dict(label='Lean 证伪 · 待第二版等价', tone='amber')))
 
     def test_every_lean_json_write_goes_through_save_state(self):
@@ -589,6 +594,22 @@ class Overview(unittest.TestCase):
             self.assertEqual(ov['problems'], ['p1', 'p3', 'p9'])   # 只有笔误的 p4 不算
             self.assertEqual(lean_desk.overview(s, {})['stages'], dict(published=1, pending=1, early=0, total=2))
             self.assertEqual(lean_desk.overview(s, dict(ov, updated='keep'), lean_desk.findings(s, early))['updated'], 'keep')
+
+    def test_sections_place_each_paper_once(self):
+        """问题页四块：实质性的进已公示，笔误单列，早期结果单列；等关卡的只在别处都没列时进复核中。"""
+        found = [dict(paper='p1', source='desk', sev='实质性'), dict(paper='p2', source='desk', sev='笔误'),
+                 dict(paper='p3', source='desk', sev='轻微'), dict(paper='p9', source='ai4math')]
+        queue = [dict(paper='q1', lean=dict(status='lean_confirmed')), dict(paper='q1', lean=dict(status='lean_confirmed')),
+                 dict(paper='p1', lean=dict(status='lean_confirmed')),      # 展示厅已有
+                 dict(paper='w1', lean=dict(status='lean_confirmed')),      # 在等关卡
+                 dict(paper='q2', lean=dict(status='in_progress'))]
+        stage = dict(p1='published', w1='pending', p3='pending', w2='pending')
+        self.assertEqual(lean_desk.sections(stage, found, queue),
+                         dict(published=['p1', 'q1'], early=['p9'], misprints=['p2'], reviewing=['p3', 'w1', 'w2']))
+        with mock.patch.object(ci, 'lean_confirmed', return_value=True):
+            ov = lean_desk.overview(dict(claims={}), {}, found, queue)
+        # 没有命题在等关卡时：w1 不用等，p3 只是轻微问题
+        self.assertEqual(ov['sections'], dict(published=['p1', 'q1', 'w1'], early=['p9'], misprints=['p2', 'p3'], reviewing=[]))
 
     def test_equivalent_rejects_disputed_and_pending_partners(self):
         """等价搭档必须是有效状态（second/frozen/proved/refuted），不能用 disputed / pending / retired 凑数。"""

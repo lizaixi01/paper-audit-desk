@@ -2099,7 +2099,7 @@ def findings(s, old):
 
 
 REVIEWED = ('frozen', 'proved', 'refuted')
-OVERVIEW_SCHEMA = 2   # overview.json 的版本：2 起带 stages / problems（页面直接读，不再从 found 推）
+OVERVIEW_SCHEMA = 2   # overview.json 的版本：2 起带 stages / problems / sections（页面直接读，不再从 found 推）
 SEVERITY_RANK = {'笔误': 0, '轻微': 1, '实质性': 2}
 
 
@@ -2122,14 +2122,38 @@ def stages(s):
     return stage
 
 
-def overview(s, old, found_list=None):
+MINOR = ('笔误', '轻微')
+
+
+def sections(stage, found_list, queue):
+    """问题页的四块各列哪些论文（按显示顺序），页面照着摆，不自己分：
+    published 本台流程已公示的实质性问题（展示厅里的，加上旧线索队列里 Lean 已确认、展示厅还没收的）；
+    early 早期结果（来源不是 desk）；misprints 只有笔误或轻微问题的；reviewing 还在等自动关卡、别处都没列的。
+    stage 是 stages(s) 的结果。"""
+    known = {f['paper'] for f in found_list}
+    waiting = {p for p, st in stage.items() if st == 'pending'}
+    minor = lambda f: f.get('source') == 'desk' and f.get('sev') in MINOR   # noqa: E731
+    published = [f['paper'] for f in found_list if f.get('source') == 'desk' and not minor(f)]
+    for x in queue:   # 旧线索队列：Lean 已确认，但展示厅没有、也不在等关卡
+        p = x['paper']
+        if (x.get('lean') or {}).get('status') == 'lean_confirmed' and p not in known and p not in waiting and p not in published:
+            published.append(p)
+    early = [f['paper'] for f in found_list if f.get('source') != 'desk']
+    misprints = [f['paper'] for f in found_list if minor(f) and f['paper'] not in stage]
+    shown = set(published) | set(early) | set(misprints)
+    return dict(published=published, early=early, misprints=misprints,
+                reviewing=[p for p in sorted(waiting) if p not in shown])
+
+
+def overview(s, old, found_list=None, queue=None):
     """首页读数（data/overview.json）：首页不加载 1.6MB 的 lean.json，这里先算好。口径和 web/src/lib/stats.ts 一致：
     audited 是至少一条人写的命题审核通过（冻结、证明成立、证伪）的论文；confirmed 是能进展示厅的（ci.published）论文；
     found 是找到问题的论文（Lean 证伪且第二版等价、没人异议、定性是实质性，含还在等自动关卡的；积分不同：等关卡期间只记基础分，见 substantive_settled），
     stage 取这篇走得最远的一条：published 已公示（过了自动关卡就公示，没有公示期）> pending 等自动关卡；misprints 是只有笔误或轻微问题的篇数。
     stages 是首页和看板直接显示的四个数：published 已公示（含早期结果）、pending 等自动关卡、early 早期结果（不在 found 里的）、total；
     problems 是有问题的论文（found 加早期结果）。早期结果是 findings.json 里 source 不是 desk 的论文，由 found_list 传进来。
-    页面只读 stages / problems，不再自己从 found 推；schema 是这份数据的版本号，页面读不到要的字段就显示「数据更新中」。
+    sections 是问题页四块各列哪些论文（见 sections()），queue 是 lean_queue.json 的内容。
+    页面只读 stages / problems / sections，不再自己从 found 推；schema 是这份数据的版本号，页面读不到要的字段就显示「数据更新中」。
     审计台 AI 的第二版不算命题。open_tasks 由 ci.sync_counts 维护，原样保留。内容没变就不改 updated，免得每次同步都多一次提交。"""
     human = [c for c in s['claims'].values() if c.get('status') != 'second']
     reviewed = [c for c in human if c.get('status') in REVIEWED]
@@ -2152,6 +2176,7 @@ def overview(s, old, found_list=None):
     early = sorted({f['paper'] for f in found_list or [] if f.get('source') != 'desk'} - set(stage))
     pending = sum(1 for st in stage.values() if st == 'pending')
     new.update(schema=OVERVIEW_SCHEMA, problems=sorted(set(stage) | set(early)),
+               sections=sections(stage, found_list or [], queue or []),
                stages=dict(published=len(stage) - pending + len(early), pending=pending, early=len(early),
                            total=len(stage) + len(early)))
     if 'open_tasks' in old:
@@ -2513,8 +2538,8 @@ def sync(s):
     ci.save('agents.json', agents.board(keep + rows))
     found_list = findings(s, ci.load('findings.json', []))
     ci.save('findings.json', found_list)
-    ci.save('overview.json', overview(s, ci.load('overview.json', {}), found_list))
     queue = ci.lean_queue(ci.load('submissions.json', []), s)
+    ci.save('overview.json', overview(s, ci.load('overview.json', {}), found_list, queue))
     ci.save('lean_queue.json', queue)
     ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue))
     ci.save('leaderboard.json', ci.board(ci.load('submissions.json', []), ci.load('tasks.json', [])))
