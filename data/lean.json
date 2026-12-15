@@ -526137,7 +526137,7 @@
    "label": "Lemma 7 (theorem:mlp): 1-layer perceptrons are not sufficient",
    "original": "There exist finite multisets X1 != X2 so that for any linear mapping W, sum_{x in X1} ReLU(W x) = sum_{x in X2} ReLU(W x).",
    "plain": "存在两个不同的有限多重集 X1≠X2（取 X1={e,e}, X2={2e}），使得对任意无偏置线性映射 W 与任意输出维数，逐坐标 ReLU 后求和相等：Σ ReLU(Wx) 在 X1 与 X2 上相同。证明用 ReLU(2a)=2ReLU(a)（正齐次性）与 W 的线性性。",
-   "status": "disputed",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -526146,11 +526146,33 @@
      "note": "覆盖不全，整份退回（漏了 Lemma 5、Corollary 6、Corollary 8、Corollary 9）",
      "readback": "",
      "at": "2026-12-14T01:49:37Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 4113,
+     "verdict": "ok",
+     "appeal": true,
+     "note": "The paper states: \"There exist finite multisets $X_1 \\neq X_2$ so that for any linear mapping $W$, $ \\sum\\nolimits_{x \\in X_1} {\\rm ReLU} \\left( Wx \\right) = \\sum\\nolimits_{x \\in X_2} {\\rm ReLU} \\left( Wx \\right). $\" The Lean statement encodes the finite multisets with Mathlib multisets, componentwise ReLU with max(v_i,0), and any linear mapping by quantifying over all output dimensions and linear maps. No additional hypothesis or altered bound appears.",
+     "readback": "There exists a positive dimension n and distinct finite multisets X1 and X2 of vectors in R^n such that, for every output dimension m and every linear map W from R^n to R^m, the sums over X1 and X2 of the componentwise ReLU of W applied to each element are equal.",
+     "at": "2026-12-15T14:09:27Z"
     }
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 3438,
+    "at": "2026-12-15T14:09:27Z",
+    "module": "Audit.A3438",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "minimax-m4",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Zinczinc67",
@@ -526170,17 +526192,19 @@
     "user": "Zinczinc67",
     "issue": 4113,
     "at": "2026-12-15T14:05:25Z",
-    "status": "open"
+    "status": "upheld",
+    "tries": 1
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "tag": {
-     "label": "有争议",
-     "tone": "amber"
+     "label": "Lean 证明成立",
+     "tone": "mineral"
     }
-   }
+   },
+   "frozen_at": "2026-12-15T14:09:27Z"
   },
   "A3441.claim_1": {
    "id": "A3441.claim_1",
@@ -597840,6 +597864,15 @@
      "note": "覆盖不全，整份退回（漏了 Lemma 5、Corollary 6、Corollary 8、Corollary 9）",
      "readback": "",
      "at": "2026-12-14T06:22:35Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 4114,
+     "verdict": "problem",
+     "appeal": true,
+     "note": "The paper states: \"There exist finite multisets $X_1 \\neq X_2$ so that for any linear mapping $W$, $\\sum_{x \\in X_1} {\\rm ReLU} \\left( Wx \\right) = \\sum_{x \\in X_2} {\\rm ReLU} \\left( Wx \\right).$\" In context, x ranges over node feature vectors and W is an unspecified linear mapping on that feature space, while the Lean fixes the elements to scalars in R and restricts W to maps out of R; it also omits the paper's global countable-universe convention for node features. Thus the Lean restricts the feature dimension in a way the printed lemma does not.",
+     "readback": "The Lean proposition asserts that there exist distinct finite multisets X1 and X2 of real numbers such that, for every natural number m and every linear map W from the real numbers to m-dimensional real vectors, the pointwise ReLU sums over X1 and X2 are equal.",
+     "at": "2026-12-15T14:09:27Z"
     }
    ],
    "equiv": [],
@@ -597861,12 +597894,13 @@
      "harness_confidence": "high"
     }
    },
-   "notified": "2026-12-14T06:22:35Z",
+   "notified": "2026-12-15T14:09:27Z",
    "appeal": {
     "user": "Zinczinc67",
     "issue": 4114,
     "at": "2026-12-15T14:04:47Z",
-    "status": "open"
+    "status": "rejected",
+    "tries": 1
    },
    "view": {
     "equiv": false,
