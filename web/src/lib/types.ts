@@ -152,6 +152,8 @@ export interface Finding {
   ref?: string
   issue?: Num
   version?: string
+  /** 公示时间（ISO）；早期结果没有。 */
+  at?: string
 }
 
 export interface LeanQueueItem {

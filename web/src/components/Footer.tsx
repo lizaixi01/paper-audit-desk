@@ -8,7 +8,7 @@ import HomeSignature from './HomeSignature'
 import BrandMark from './BrandMark'
 import type { OpenLibrary } from './Library'
 
-export default function Footer({ show }: { show: OpenLibrary }) {
+export default function Footer({ show, openBulletin }: { show: OpenLibrary; openBulletin: () => void }) {
   const { pathname } = useLocation()
   const brand = <><BrandMark className="desk-mark" />论文审计台</>
   const [footer, visible] = useInView<HTMLElement>()
@@ -39,6 +39,7 @@ export default function Footer({ show }: { show: OpenLibrary }) {
             <Link to="/results?section=bounty">赏金榜</Link>
             <Link to="/join?section=recommend">推荐论文</Link>
             <Link to="/community">贡献榜</Link>
+            <button type="button" data-open-bulletin onClick={openBulletin}>公告栏</button>
           </nav>
           <nav aria-label="项目资源">
             <h2>项目资源</h2>

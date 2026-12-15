@@ -12,6 +12,7 @@ import Footer from '../components/Footer'
 import QuickMenu, { NAV } from '../components/QuickMenu'
 import ThemePanel from '../components/ThemePanel'
 import ScrollProgress from '../components/ScrollProgress'
+import Bulletin from '../components/Bulletin'
 import { applySeo } from '../lib/seo'
 
 export default function AppShell() {
@@ -21,6 +22,8 @@ export default function AppShell() {
   const [library, setLibrary] = useState<{ scope: LibraryScope; topic?: string } | null>(null)
   const show: OpenLibrary = (scope, topic) => setLibrary({ scope, topic })
   useEffect(() => { setLibrary(null) }, [location.key])
+  // 公告栏：进站自动弹由组件自己判断；页脚的「公告栏」随时可以再打开。
+  const [bulletin, setBulletin] = useState(false)
 
   // Only a change of chapter should replace the page. Search parameters,
   // table filters and drawers stay in place, including during history traversal.
@@ -80,7 +83,8 @@ export default function AppShell() {
           <NextChapter />
         </div>
       </main>
-      <Footer show={show} />
+      <Footer show={show} openBulletin={() => setBulletin(true)} />
+      <Bulletin forced={bulletin} onClosed={() => setBulletin(false)} />
       {library && <Library {...library} onClosed={() => setLibrary(null)} />}
     </div>
   )
