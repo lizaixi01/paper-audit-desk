@@ -794,6 +794,30 @@ OPEN_SHARE = 3       # 全篇审计分（20×倍数）要求没证完的不超�
 OPEN_MIN = 15        # open 要写清楚卡在哪一步，至少这么多字
 
 
+MAX_LABEL_CHARS = 300      # label 是论文里的编号（如 "Theorem 2.1"）；限长免得把提示词撑爆
+MAX_SKIPPED_ITEMS = 200    # 一份形式化里跳过的条数
+MAX_SKIPPED_WHY = 2000     # 每条跳过原因的字数
+
+
+def meta_size_problems(meta):
+    """meta.json 里 label / skipped 的长度上限。CI（lean_desk.form_meta）和 desk.py lean-check 都用这一份。"""
+    claims = [c for c in meta.get('claims') or [] if isinstance(c, dict)]
+    skipped = meta.get('skipped') if isinstance(meta.get('skipped'), list) else []
+    p = []
+    if len(skipped) > MAX_SKIPPED_ITEMS:
+        p.append(f'skipped 最多 {MAX_SKIPPED_ITEMS} 条，现在有 {len(skipped)} 条：只列论文里带编号的主结论')
+    for where, x in ([(str(c.get('name')), c) for c in claims]
+                     + [(f'skipped 第 {i} 条', k) for i, k in enumerate(skipped, 1) if isinstance(k, dict)]):
+        n = len(str(x.get('label') or ''))
+        if n > MAX_LABEL_CHARS:
+            p.append(f'{where} 的 label 太长（{n} 字，最多 {MAX_LABEL_CHARS} 字）：只写论文里的编号，如 Theorem 2.1；几条结论要分开列')
+    for i, k in enumerate(skipped, 1):
+        n = len(str(k.get('why') or '')) if isinstance(k, dict) else 0
+        if n > MAX_SKIPPED_WHY:
+            p.append(f'skipped 第 {i} 条的 why 太长（{n} 字，最多 {MAX_SKIPPED_WHY} 字）：只留写不出的关键原因')
+    return p
+
+
 def package_problems(meta, src):
     """提交前本地检查：支持「先交纯陈述过审、冻结后再用 solve A<n> 批量补证明/反例」，也支持直接在 formalise 里附 prove_/refute_。
     - 如果给某条显式写了 open，须至少 OPEN_MIN 字写清卡点；不写 open 也没附证明/反例则允许（先审陈述再证）。

@@ -168,11 +168,6 @@ def model_note(s, pid):
     return f'（这篇建立在物理模型上：数学推导已确认，物理模型未核。Lean 不核对的建模假设：{m}）' if m else ''
 
 
-MAX_LABEL_CHARS = 200      # label 是论文里的编号（如 "Theorem 2.1"）；限长免得把提示词撑爆
-MAX_SKIPPED_ITEMS = 200    # 一份形式化里跳过的条数
-MAX_SKIPPED_WHY = 2000     # 每条跳过原因的字数
-
-
 def form_meta(body, user, pid=None):
     """提交的 meta.json。给了 pid 就由论文池定版本（ci.paper_version：领取时记下的 arXiv 最新版），参与者不用填。"""
     d = json.loads(ci.submission_text(body, user))
@@ -181,23 +176,18 @@ def form_meta(body, user, pid=None):
         raise ValueError('JSON 里的 claims 和 skipped 都要是列表')
     if not claims and not skipped:
         raise ValueError('JSON 里要有 claims 列表；一条都写不出时，在 skipped 里逐条写明原因')
-    if len(skipped) > MAX_SKIPPED_ITEMS:
-        raise ValueError(f'skipped 最多 {MAX_SKIPPED_ITEMS} 条')
     for k in skipped:
         if not isinstance(k, dict) or not k.get('label') or not str(k.get('why', '')).strip():
             raise ValueError('skipped 里每条都要有 label（论文里的编号）和 why（写不出的原因）')
-        if len(str(k.get('label', ''))) > MAX_LABEL_CHARS:
-            raise ValueError(f'skipped 的 label 太长（最多 {MAX_LABEL_CHARS} 字）')
-        if len(str(k.get('why', ''))) > MAX_SKIPPED_WHY:
-            raise ValueError(f'skipped 的 why 太长（最多 {MAX_SKIPPED_WHY} 字）')
     names = [c.get('name') for c in claims]
     if any(not isinstance(n, str) or not re.fullmatch(r'claim_\d+', n) for n in names) or len(set(names)) != len(names):
         raise ValueError('每条要有不重复的 name：claim_1、claim_2 …')
     for c in claims:
         if not c.get('label') or not c.get('original'):
             raise ValueError(f'{c.get("name")} 缺少 label（论文里的编号）或 original（原文）')
-        if len(str(c.get('label', ''))) > MAX_LABEL_CHARS:
-            raise ValueError(f'{c.get("name")} 的 label 太长（最多 {MAX_LABEL_CHARS} 字）')
+    too_long = lean_check.meta_size_problems(d)   # 和 desk.py lean-check 用同一份上限
+    if too_long:
+        raise ValueError('；'.join(too_long[:10]))
     if pid:
         d['version'] = ci.paper_version(pid, user, d.get('version'))
         if ci.is_doi(pid):
@@ -220,9 +210,14 @@ def submission_meta_text(kind, it):
     return ci.submission_text(it['body'], it['user']) if kind == 'formalise' else ''
 
 
-def digest(body, src, meta=''):
-    """检查时和记录时各算一次：issue 正文或 Gist（含 meta.json）在两步之间被改过，就不记录。"""
-    return hashlib.sha256((body + '\0' + src + '\0' + (meta or '')).encode('utf-8')).hexdigest()
+def digest(body, src):
+    """检查时和记录时各算一次：issue 正文或 Gist 在两步之间被改过，就不记录。"""
+    return hashlib.sha256((body + '\0' + src).encode('utf-8')).hexdigest()
+
+
+def meta_digest(meta):
+    """meta.json 原文的哈希，单独记一个字段。换行先统一：Gist 走 API 保留 CRLF，限流时走 git 读会变成 LF。"""
+    return hashlib.sha256(meta.replace('\r\n', '\n').encode('utf-8')).hexdigest()
 
 
 def goal_of(kind, groups):
@@ -351,7 +346,8 @@ def check(out):
         res['errors'] = [str(e)[:500]]
     res.pop('source', None)  # 正文由记录 job 自己从 issue 重新取，不信任这里的产物
     if src is not None:
-        res['sha256'] = digest(it['body'], src, meta_raw)
+        res['sha256'] = digest(it['body'], src)
+        res['meta_sha256'] = meta_digest(meta_raw)
     (out / 'verdict.json').write_text(json.dumps(res, ensure_ascii=False), encoding='utf-8')
 
 
@@ -381,7 +377,9 @@ def record(out):
     if problem:
         reply(f'Lean 检查通过，但没有记录：{problem}', 'rejected', errors=[problem])
         return
-    if digest(it['body'], src, meta_raw) != v.get('sha256'):
+    # record 在最新 main 上跑，check 用触发时的代码：旧代码写的 verdict 没有 meta_sha256，只比正文和 Lean，免得上线时误拒排队中的提交
+    if (digest(it['body'], src) != v.get('sha256')
+            or ('meta_sha256' in v and v['meta_sha256'] != meta_digest(meta_raw))):
         reply('issue 正文或 Gist 在检查之后被改过，没有记录。请重新开一个 issue。', 'rejected', errors=['正文在检查之后被改过'])
         return
     imports, body = lean_check.split_imports(src)

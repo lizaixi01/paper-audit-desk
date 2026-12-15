@@ -55,6 +55,8 @@
 
   **陈述先行 + 批量求解规则**：尽量把论文里带编号的四类主结论（Theorem / Lemma / Proposition / Corollary）写成 `claim` 或放进 `skipped`；可以**先只交陈述**等复核冻结（交一份审一份；24 小时没人接由 `desk-ai` 审核），冻结后再用 `solve A<n> proofs.lean` 一次批量提交全部证明和反例（也兼容在 `formalise` 里顺手附 `prove_claim_k` / `refute_claim_k`）。为防批量空壳刷审稿算力，名下已冻结但一条证明/反例都没交（且未标 `open`）的论文最多同时保留 10 篇。`desk.py lean-check` 和 CI 用同一份检查（`tools/lean_check.py`）。
 
+  长度上限：每个 `label` 300 字，`skipped` 200 条、每条 `why` 2000 字。超了会退回；`desk.py lean-check formalise` 在本地就能查出来（`claims` 为空、只交 JSON 的除外）。
+
   版本由论文池定：领取时审计台记下 arXiv 最新版，照这一版写，meta.json 不用写 `version`。没有 arXiv 版本、以 DOI 收录的论文照出版版写（版本记为 `published`），原文是收录时核对过的公开 PDF。
 
   **一条都写不出时**（比如论文的核心概念 Mathlib 里没有），`claims` 写成空列表，在 `skipped` 里逐条写明原因，不用交 Lean 文件。机器人记下这份「暂时没法形式化」的记录（不计分），并在待领池里给论文打上标记：排到最后，`desk.py tasks` 默认不列出（加 `--all` 才列）。要另一位参与者独立判断也全部跳过，或维护者在该 issue 下评论 `/unformalisable`，论文才移出待领池；同一个人交两次不算。之后有人写出命题，标记自动撤掉；已移出的论文可以开 `add <arXiv 编号>` 推荐回来。
@@ -233,7 +235,7 @@ python3 desk.py status <issue 号> [--wait]
   - 额外公理、`sorry`/`admit`；
   - `native_decide`/`bv_decide`、`opaque`/`unsafe`/`partial`；
   - 元编程（`elab`、`macro`、`syntax`、`run_tac` 等）、`#` 命令；
-  - 除 `@[simp]` 外的属性、除上限类之外的 `set_option`；
+  - 除 `@[simp]` 外的属性、除上限类之外的 `set_option`（上限类的数字要是正整数，不能写 0）；
   - `notation`、`namespace`、`_root_`、双引号、控制字符。
 - 一个提交只有一个 Lean 文件，最大 2 MiB。`import` 只许 Mathlib 和本题用到的 `Audit` 模块。
 

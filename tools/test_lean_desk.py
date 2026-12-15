@@ -1620,13 +1620,42 @@ class MetaCaps(unittest.TestCase):
 
     def test_label_and_skipped_lengths_are_capped(self):
         claim = lambda label: [{'name': 'claim_1', 'label': label, 'original': 'x'}]
-        self.assertEqual(lean_desk.form_meta(self.body(claim('T' * lean_desk.MAX_LABEL_CHARS)), 'u')['claims'][0]['label'],
-                         'T' * lean_desk.MAX_LABEL_CHARS)
+        self.assertEqual(lean_desk.form_meta(self.body(claim('T' * lean_check.MAX_LABEL_CHARS)), 'u')['claims'][0]['label'],
+                         'T' * lean_check.MAX_LABEL_CHARS)
         with self.assertRaisesRegex(ValueError, 'label 太长'):
-            lean_desk.form_meta(self.body(claim('T' * (lean_desk.MAX_LABEL_CHARS + 1))), 'u')
-        many = [{'label': 'L', 'why': 'w'} for _ in range(lean_desk.MAX_SKIPPED_ITEMS + 1)]
+            lean_desk.form_meta(self.body(claim('T' * (lean_check.MAX_LABEL_CHARS + 1))), 'u')
+        many = [{'label': 'L', 'why': 'w'} for _ in range(lean_check.MAX_SKIPPED_ITEMS + 1)]
         with self.assertRaisesRegex(ValueError, 'skipped 最多'):
             lean_desk.form_meta(self.body(skipped=many), 'u')
         with self.assertRaisesRegex(ValueError, 'why 太长'):
-            lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * (lean_desk.MAX_SKIPPED_WHY + 1)}]), 'u')
-        self.assertTrue(lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * lean_desk.MAX_SKIPPED_WHY}]), 'u')['skipped'])
+            lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * (lean_check.MAX_SKIPPED_WHY + 1)}]), 'u')
+        self.assertTrue(lean_desk.form_meta(self.body(skipped=[{'label': 'L', 'why': 'w' * lean_check.MAX_SKIPPED_WHY}]), 'u')['skipped'])
+
+    def test_existing_longest_label_still_fits(self):
+        """线上最长的 label 是 228 字（A1674 的 skipped），上限要放得下。"""
+        self.assertTrue(lean_desk.form_meta(self.body(skipped=[{'label': 'L' * 228, 'why': 'w'}]), 'u')['skipped'])
+
+
+class Digest(FlowBase):
+    def record_after(self, edit):
+        env = dict(ISSUE_TITLE='formalise 2501.00001', ISSUE_BODY=FORM, ISSUE_USER='alice', ISSUE_NUMBER='10', COMMENT='')
+        with mock.patch.dict(os.environ, env):
+            lean_desk.check(self.out)
+            f = Path(self.out) / 'verdict.json'
+            v = json.loads(f.read_text(encoding='utf-8'))
+            self.assertTrue(v['ok'], v)
+            edit(v)
+            f.write_text(json.dumps(v), encoding='utf-8')
+            lean_desk.record(self.out)
+        return 'A10' in lean_desk.state()['forms']
+
+    def test_verdict_from_old_code_is_still_recorded(self):
+        """上线那一刻排队中的 formalise：verdict 是旧代码写的，没有 meta_sha256，照样记录。"""
+        self.assertTrue(self.record_after(lambda v: v.pop('meta_sha256')))
+
+    def test_meta_hash_mismatch_is_rejected(self):
+        self.assertFalse(self.record_after(lambda v: v.update(meta_sha256='0' * 64)))
+
+    def test_meta_hash_ignores_line_endings(self):
+        self.assertEqual(lean_desk.meta_digest('{\r\n}'), lean_desk.meta_digest('{\n}'))
+        self.assertNotEqual(lean_desk.meta_digest('{}'), lean_desk.meta_digest('{"a":1}'))
