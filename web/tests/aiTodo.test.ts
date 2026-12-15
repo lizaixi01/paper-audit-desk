@@ -58,18 +58,18 @@ describe('buildAiTodo', () => {
     expect(by.hunt.holds).toBe(1)
     expect(by.hunt.gaveUp).toBe(1)
     expect(by.second.items.map((x) => x.id)).toEqual(['A1.claim_1', 'A5.claim_1'])
-    expect(by.judge.items.map((x) => x.id)).toEqual(['A4.claim_2'])
+    expect(by.judge.items.map((x) => x.id).sort()).toEqual(['A1s1.claim_1', 'A4.claim_2'])   // 维护者核对过（checked）但没定性的也要定性
     expect(by.cover.items.map((x) => x.id)).toEqual(['A1'])
     expect(by.main.items.map((x) => x.id)).toEqual(['A5', 'A4'])
     expect(by.review.sub).toBeUndefined()
-    expect(m.total).toBe(9)
+    expect(m.total).toBe(10)
   })
 
   it('groups stages into the fast and slow lanes of the sweep', () => {
     expect(m.lanes.map((l) => l.key)).toEqual(['fast', 'slow'])
     expect(m.lanes[0].stages.map((s) => s.key)).toEqual(['review', 'judge', 'misformal', 'screen'])
     expect(m.lanes[1].stages.map((s) => s.key)).toEqual(['cover', 'main', 'hunt', 'second'])
-    expect(m.lanes[0].total).toBe(2)
+    expect(m.lanes[0].total).toBe(3)
     expect(m.lanes[1].total).toBe(7)
   })
 

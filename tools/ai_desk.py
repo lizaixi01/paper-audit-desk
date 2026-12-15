@@ -2603,6 +2603,15 @@ def plan(lane='slow', limits=None, max_shards=None, s=None):
     return dict(lane=lane, total=total, shards=shards, matrix=list(range(shards)) or [0], counts=counts)
 
 
+EQUIV_AUDIT = 12   # 每轮补查多少份旧等价证明（DESK_AI_LIMITS 里 equiv_audit 可改）
+
+
+def equiv_audit(s, limit):
+    """用 Lean 检查器重查还没按非空洞规则查过的旧等价证明；结果在 lean_desk.apply_equiv_audit 里记。"""
+    mods = lean_desk.unvetted_equivs(s)[:limit]
+    return dict(kind='equiv_audit', results=lean_check.audit_equivs(mods)) if mods else []
+
+
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
           shard=0, shards=1, budget=None):
     """巡检一轮：审核 → 积压的自动关卡 → 补清点覆盖率 → 找反例 → 第二版和等价 → 本轮新确认的自动关卡，
@@ -2770,6 +2779,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         hunt_pause = int(os.environ.get('DESK_AI_HUNT_PAUSE') or HUNT_PAUSE)
         use_batch_second = ask is None and check is None
         use_batch_equiv = ask is None and check_sol is None
+        if shard == 0 and check_sol is None:   # 旧等价证明按非空洞规则补查（只在第 0 片做，免得几片查同一批）
+            batch([(equiv_audit, s, limits.get('equiv_audit', EQUIV_AUDIT))], 'equiv_audit')
 
         def prefetch_papers(sec_chunks):
             if fetch is not None:

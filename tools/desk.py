@@ -153,6 +153,7 @@ def owner(lean, pid):
     return min(forms, key=lambda f: f.get('issue') or 0)['user'] if forms else None
 
 
+VALID_PARTNER_STATUSES = frozenset({'second', 'frozen', 'proved', 'refuted'})   # 和 tools/ci.py 同口径：等价搭档要算数的状态
 COVER_DAYS = 0        # 和 tools/ci.py 一致：未覆盖的四类主结论在清点后立即开放给其他人接力
 # 单文件运行，结论类别和简称与 ci.KINDS 保持一致。
 KINDS = {'theorem': 'theorem', 'thm': 'theorem', 'lemma': 'lemma', 'lem': 'lemma', 'proposition': 'proposition',
@@ -636,7 +637,7 @@ def mine_rows(lean, leases, user):
             waiting.append(row)
         elif st == 'refuted' or (st == 'proved' and form.get('package') and form is latest.get(c['paper'])):
             j = c.get('judge') or {}
-            conf = any((claims.get(e['other']) or {}).get('status') not in (None, 'retired')
+            conf = any((claims.get(e['other']) or {}).get('status') in VALID_PARTNER_STATUSES
                        and claims[e['other']].get('user', '').lower() != u for e in c.get('equiv', []))
             reports = any(r.get('status') == 'open' for r in c.get('reports', []))
             d = c.get('differ') or {}

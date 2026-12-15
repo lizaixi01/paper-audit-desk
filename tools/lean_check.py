@@ -884,7 +884,8 @@ def check_formalisation(n, src, claims):
                 attached=[[k, c] for k, c in extra])
 
 
-_LEAKED_ATTACHED = re.compile(r'\b(?:refute|prove)_claim_\d+\b')
+# 只认 Audit 模块里的附带证明（Audit.A<n>.refute_claim_k）：Sub 里自己起名 prove_claim_1 的辅助引理不算；没写全名的由 Lean 元程序按常量查
+_LEAKED_ATTACHED = re.compile(r'\bAudit\.[A-Za-z0-9_]+\.((?:refute|prove)_claim_\d+)\b')
 
 
 def is_equiv_goal(goal):
@@ -1117,6 +1118,45 @@ def checkNonVacuousEquiv (nsPrefix : Name) (solName : Name) : MetaM Unit := do
         throwError "空洞等价（{dirName}仅通过证伪前提导出 False 绕过目标结构：{reason}，疑似 iff_of_false）"
 
 end _DeskEquivCheck"""
+
+
+def audit_equivs(modules):
+    """已经记下的等价证明（lean/Sub 里的模块）按现在的非空洞规则再查一遍。
+    返回 {模块: 空洞的理由，或 None 表示查过没问题}；没查成的（文件不在、编译失败、超时、环境坏了）不出现在结果里，下轮再查。"""
+    out, todo = {}, []
+    for m in dict.fromkeys(modules):
+        path = module_path(m)
+        if not path.exists():
+            continue
+        if probs := equiv_guard_problems(path.read_text(encoding='utf-8')):
+            out[m] = probs[0]
+        else:
+            todo.append(m)
+    if not todo:
+        return out
+    _run(['lake', 'build', *todo], BUILD_SECONDS)
+    built = [m for m in todo if (LEAN / '.lake/build/lib/lean' / (m.replace('.', '/') + '.olean')).exists()]
+    if not built:
+        return out
+    text = 'import Mathlib\n' + ''.join(f'import {m}\n' for m in built) + '\n' + _EQUIV_META_PRELUDE + '\n\n'
+    marks = {}
+    for m in built:
+        marks[text.count('\n') + 1] = m
+        text += f'run_meta _DeskEquivCheck.checkNonVacuousEquiv `{m} `{m}.solution\n'
+    check = LEAN / '.check' / 'equiv_audit.lean'
+    check.parent.mkdir(parents=True, exist_ok=True)
+    check.write_text(text, encoding='utf-8')
+    code, log, slow = _run(['lake', 'env', 'lean', str(check.relative_to(LEAN))], CHECK_SECONDS)
+    if slow or any(e in log for e in ENV_ERRORS):
+        return out
+    errs = {}
+    for mm in re.finditer(r'(?m)^[^\n]*?:(\d+):\d+: error:? ?(.*)$', log):
+        errs.setdefault(int(mm.group(1)), mm.group(2).strip() or 'error')
+    if any(line not in marks for line in errs):   # 不是检查行报的错（导入失败之类）：这轮不下结论
+        return out
+    for line, m in marks.items():
+        out[m] = errs.get(line)
+    return out
 
 
 def _equiv_meta_queries(targets):

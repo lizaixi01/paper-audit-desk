@@ -1,4 +1,5 @@
 import type { AiUsageRow, LeanData, Proposal } from './types'
+import { VALID_PARTNER_STATUSES } from './desk'
 
 /**
  * 审计台 AI 现在排着的活，照搬 tools/ai_desk.py 的 todo()、misformal_todo()、main_todo() 和 sweep() 的两条车道：那边改了规则，这里要一起改。
@@ -84,7 +85,7 @@ function confirmed(c: Rec, claims: Record<string, Rec>): boolean {
   if (c.status !== 'refuted') return false
   return (c.equiv || []).some((e: Rec) => {
     const d = claims[e.other]
-    return d && d.status !== 'retired' && lower(d.user) !== lower(c.user)
+    return d && VALID_PARTNER_STATUSES.has(String(d.status)) && lower(d.user) !== lower(c.user)
   })
 }
 
@@ -182,7 +183,7 @@ export function buildAiTodo(
   const appeal = appealAll.filter((c) => tries(c.appeal) < TRIES)
 
   // 定性：已确认、还没过自动关卡的（先证伪的先做，oldest_first）
-  const judgeAll = cs.filter((c) => confirmed(c, claims) && !c.judge && !c.checked)
+  const judgeAll = cs.filter((c) => confirmed(c, claims) && !c.judge)   // 维护者核对过的也要定性（和 ai_desk.todo 同口径）
   const judge = judgeAll.filter((c) => Number(c.judge_tries || 0) < TRIES)
     .sort((a, b) => String((a.result || {}).at || '').localeCompare(String((b.result || {}).at || '')) || String(a.id).localeCompare(String(b.id)))
 

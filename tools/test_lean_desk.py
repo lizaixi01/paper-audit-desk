@@ -824,6 +824,94 @@ class RealLean(unittest.TestCase):
             self.assertEqual(marks[k] not in bad, ok, (k, out[:2000]))
 
 
+class VacuousEquiv(unittest.TestCase):
+    """旧等价证明按非空洞规则补查：借原反例的记录时立刻作废，Lean 查出空洞的作废，查过没问题的记 nv；作废后回到等价队列。"""
+
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.root = Path(self.td.name)
+        (self.root / 'Sub').mkdir()
+        self.p = mock.patch.object(lean_check, 'LEAN', self.root)
+        self.p.start()
+        e = lambda other, m: dict(other=other, user='desk-ai', issue=10, module=m, at='2026-12-01T00:00:00Z')
+        self.s = dict(
+            forms={'A10': dict(id='A10', user='alice', issue=10), 'A10s1': dict(id='A10s1', user='desk-ai', issue=10, second_of='A10.claim_1'),
+                   'A10s2': dict(id='A10s2', user='desk-ai', issue=10, second_of='A10.claim_2')},
+            claims={'A10.claim_1': dict(id='A10.claim_1', form='A10', user='alice', status='refuted', result=dict(issue=11),
+                                        equiv=[e('A10s1.claim_1', 'Sub.S10s1')], ai_equiv=dict(tries=1), ai_differ=dict(tries=0)),
+                    'A10s1.claim_1': dict(id='A10s1.claim_1', form='A10s1', user='desk-ai', status='second', equiv=[e('A10.claim_1', 'Sub.S10s1')]),
+                    'A10.claim_2': dict(id='A10.claim_2', form='A10', user='alice', status='refuted', result=dict(issue=12),
+                                        equiv=[e('A10s2.claim_1', 'Sub.S10s2')]),
+                    'A10s2.claim_1': dict(id='A10s2.claim_1', form='A10s2', user='desk-ai', status='second', equiv=[e('A10.claim_2', 'Sub.S10s2')])})
+
+    def tearDown(self):
+        self.p.stop()
+        self.td.cleanup()
+
+    def test_static_leak_is_revoked_on_record_and_requeued(self):
+        (self.root / 'Sub/S10s1.lean').write_text('theorem solution : A ↔ B := iff_of_false Audit.A10.refute_claim_1 h\n', encoding='utf-8')
+        (self.root / 'Sub/S10s2.lean').write_text('theorem solution : A ↔ B := ⟨fun h => h, fun h => h⟩\n', encoding='utf-8')
+        self.assertEqual(lean_desk.unvetted_equivs(self.s), ['Sub.S10s1', 'Sub.S10s2'])
+        notes = lean_desk.vet_equivs_static(self.s)
+        c, b = self.s['claims']['A10.claim_1'], self.s['claims']['A10s1.claim_1']
+        self.assertEqual((c['equiv'], b['equiv']), ([], []))
+        self.assertEqual(c['vacuous_equiv'][0]['module'], 'Sub.S10s1')
+        self.assertNotIn('ai_equiv', c)                                  # 重新排进等价队列
+        self.assertEqual([n[0] for n in notes], [11])                    # 只给原形式化写进度，第二版不写
+        self.assertIn('空洞', notes[0][1])
+        self.assertFalse(ci.equivalent(c, self.s['claims']))
+        self.assertTrue(ci.equivalent(self.s['claims']['A10.claim_2'], self.s['claims']))   # 没借反例的不动
+        self.assertEqual(lean_desk.unvetted_equivs(self.s), ['Sub.S10s2'])
+
+    def test_helper_named_like_attached_proof_is_not_a_leak(self):
+        self.assertEqual(lean_check.equiv_guard_problems('theorem prove_claim_1 : True := trivial\n'), [])
+        self.assertTrue(lean_check.equiv_guard_problems('exact Audit.A10.prove_claim_1'))
+
+    def test_lean_audit_result_revokes_or_marks_vetted(self):
+        notes = lean_desk.apply_ai(self.s, dict(kind='equiv_audit', results={'Sub.S10s1': '空洞等价：iff_of_false', 'Sub.S10s2': None}))
+        self.assertEqual(self.s['claims']['A10.claim_1']['equiv'], [])
+        self.assertTrue(all(e['nv'] for k in ('A10.claim_2', 'A10s2.claim_1') for e in self.s['claims'][k]['equiv']))
+        self.assertEqual(lean_desk.unvetted_equivs(self.s), [])
+        self.assertEqual(len(notes), 1)
+
+    def test_audit_equivs_maps_errors_to_modules_and_skips_when_inconclusive(self):
+        for m in ('S10s1', 'S10s2'):
+            (self.root / f'Sub/{m}.lean').write_text('theorem solution : A ↔ B := x\n', encoding='utf-8')
+            olean = self.root / '.lake/build/lib/lean/Sub' / f'{m}.olean'
+            olean.parent.mkdir(parents=True, exist_ok=True)
+            olean.write_text('')
+
+        def fake_run(args, seconds):
+            if args[:2] == ['lake', 'build']:
+                return 0, '', False
+            text = (self.root / args[-1]).read_text(encoding='utf-8').splitlines()
+            line = next(i for i, l in enumerate(text, 1) if '`Sub.S10s1 ' in l)
+            return 1, f'.check/equiv_audit.lean:{line}:0: error: 空洞等价（正向未用到前提）\n', False
+        with mock.patch.object(lean_check, '_run', fake_run):
+            r = lean_check.audit_equivs(['Sub.S10s1', 'Sub.S10s2'])
+        self.assertEqual(r, {'Sub.S10s1': '空洞等价（正向未用到前提）', 'Sub.S10s2': None})
+        with mock.patch.object(lean_check, '_run', lambda a, t: (1, 'x.lean:1:0: error: unknown module\n', False)):
+            self.assertEqual(lean_check.audit_equivs(['Sub.S10s1', 'Sub.S10s2']), {})   # 导入失败：不下结论
+
+
+class JudgeChecked(unittest.TestCase):
+    def test_judge_on_checked_claim_backfills_without_unpublishing_or_overriding(self):
+        s = dict(forms={'A1': dict(id='A1', user='a', issue=1), 'A1s1': dict(id='A1s1', user='desk-ai', issue=1, second_of='A1.claim_1')},
+                 claims={'A1.claim_1': dict(id='A1.claim_1', form='A1', user='a', status='refuted', result=dict(issue=2),
+                                            equiv=[dict(other='A1s1.claim_1', user='desk-ai')], checked=dict(user='m', at='2026-12-01T00:00:00Z'),
+                                            severity='实质性'),
+                         'A1s1.claim_1': dict(id='A1s1.claim_1', form='A1s1', user='desk-ai', status='second', equiv=[])})
+        v = dict(kind='judge', claim='A1.claim_1', severity='笔误', agree=True, recompute=dict(ok=False), version=dict(ok=True))
+        with mock.patch.object(lean_desk, 'confirmed', lambda c, s: True):
+            notes = lean_desk.apply_ai(s, v)
+        c = s['claims']['A1.claim_1']
+        self.assertEqual(c['severity'], '实质性')
+        self.assertEqual(c['judge']['severity'], '笔误')
+        self.assertNotIn('不进问题页', notes[0][1])
+        self.assertIn('公示状态不变', notes[0][1])
+        self.assertTrue(ci.published(c, s['claims']))
+
+
 if __name__ == '__main__':
     unittest.main()
 
