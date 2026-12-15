@@ -469,6 +469,47 @@ def lean_confirmed(c, claims):
     return c.get('status') == 'refuted' and equivalent(c, claims)
 
 
+# 命题原始状态的展示标签（不是 Lean 确认时用）。页面只显示这里算好的 view.tag，不自己再判断。
+LEAN_STATUS_TAGS = {
+    'pending': ('待复核', 'neutral'),
+    'disputed': ('有争议', 'amber'),
+    'frozen': ('已冻结 · 可证明或证伪', 'amber'),
+    'proved': ('Lean 证明成立', 'mineral'),
+    'refuted': ('Lean 证伪 · 待第二版等价', 'amber'),
+    'retired': ('已作废', 'neutral'),
+    'second': ('审计台 AI 第二版 · 只用来证等价', 'neutral'),
+}
+
+
+def claim_view(c, claims):
+    """一条命题给页面读的判定结果，保存 lean.json 时写进 claim['view']（见 lean_desk.save_state）：
+    equiv 是 equivalent（另一人独立写的版本和它证出了等价，证明成立的命题计分也看它）；confirmed 是 lean_confirmed（证伪 + equiv）；
+    public 是 published（过了自动关卡、没有开着的异议，已公示）；
+    tag 是状态标签，优先级：已公示 > 异议 / 改正 / 自动关卡 > 原始状态。
+    规则只在这里和上面几个函数里，前端、desk.py 和冒烟测试只读这几个字段。"""
+    conf, pub = lean_confirmed(c, claims), published(c, claims)
+    status = str(c.get('status') or '')
+    if pub:
+        tag = ('Lean 确认有问题', 'vermilion')
+    elif conf:
+        opened = [r for r in c.get('reports', []) if r.get('status') == 'open']
+        j = c.get('judge') or {}
+        fixed = (j.get('version') or {}).get('corrected_in')
+        if opened and all(r.get('auto') for r in opened):
+            tag = ('Lean 确认 · 公示前 AI 复核写法', 'amber')
+        elif opened:
+            tag = ('Lean 确认 · 有异议，已撤下公示', 'amber')
+        elif fixed:
+            tag = (f'已在 {fixed} 改正', 'neutral')
+        elif j:
+            tag = ('Lean 确认 · 自动关卡没通过', 'neutral')
+        else:
+            tag = ('Lean 确认 · 等自动关卡', 'amber')
+    else:
+        tag = LEAN_STATUS_TAGS.get(status, (status or '状态未知', 'neutral'))   # 标签不能是空的：页面把空标签当成数据还没更新
+    return dict(equiv=equivalent(c, claims), confirmed=conf, public=pub, tag=dict(label=tag[0], tone=tag[1]))
+
+
 def lean_status(lead, claims):
     """一条线索的 Lean 状态，由本仓库 Lean 流程的 data/lean.json 推出（同一论文、标签匹配的命题）：
     queued 还没人形式化 · in_progress 已形式化，未出结论 · lean_confirmed 证伪、独立第二版等价且维护者 /checked ·
@@ -1123,7 +1164,7 @@ def expire():
     st = lean_desk.state()
     revived = lean_desk.revive_stale(st)
     if revived:
-        save(lean_desk.STATE, st)
+        lean_desk.save_state(st)
         print('revived', revived)
     lean_desk.sync(st)
     print('released', gone)
