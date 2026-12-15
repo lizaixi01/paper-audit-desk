@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { cachedData, dataPath, loadData, saveGroup, savedGroup, snapshotData } from './data'
+import { cachedData, dataPath, inlineAt, loadData, saveGroup, savedGroup, snapshotData, takeFreshInline } from './data'
 import { snapshot } from './content'
 import { refresh, useFileVersion } from './live'
 import type { DataMap, DataName } from './types'
@@ -109,7 +109,8 @@ export function useData<T extends readonly DataName[]>(
     }) : Promise.resolve()
     // 非 late 的文件到齐后一起交（互相依赖算数字，不能半份先交）；late 的各自到了再交。
     // loading 仍表示「还有没到的」，error 等全部结束后再判定必需的是否缺。
-    loadInGroups(list, lateRef.current, n => loadData(n, controller.signal), (part) => {
+    // 刚内嵌在页面里的新数据（见 data.ts readInline）直接用，不重复下载。
+    loadInGroups(list, lateRef.current, n => takeFreshInline(n) ? Promise.resolve(cachedData(n) ?? null) : loadData(n, controller.signal), (part) => {
       if (controller.signal.aborted) return
       const got = Object.fromEntries(Object.entries(part).filter(([, v]) => v != null))
       if (!Object.keys(got).length) return
@@ -135,7 +136,9 @@ export function useData<T extends readonly DataName[]>(
         const data: Record<string, unknown> = {}
         const prev = s.data as Record<string, unknown>
         for (const n of list) data[n] = next[n] ?? prev[n] ?? null
-        return { data: data as Partial<Loaded<T>>, loading: false, error: failed, stale: '' }
+        // 网络没取到、页面上用的是内嵌在页面里的数据：提示是哪时的数据（和本机旧数据同一个提示）。
+        const stale = failed ? list.filter(n => next[n] == null).map(inlineAt).filter(Boolean).sort()[0] || '' : ''
+        return { data: data as Partial<Loaded<T>>, loading: false, error: failed, stale }
       })
     })
     return () => controller.abort()

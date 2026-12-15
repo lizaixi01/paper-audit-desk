@@ -2,16 +2,18 @@
 // 只管网页本身：页面 HTML 和 /assets/ 下带哈希的文件。数据（data/ 等）一律不碰，照常走网络，
 // 回访的旧数据由网页自己的 IndexedDB 缓存负责（web/src/lib/store.ts）。
 //
-// - 按版本整体安装：install 时把这一版的页面和 JS/CSS 全部取到、并核对每个页面引用的
+// - 按版本整体安装：install 时取齐这一版的全部 JS/CSS，再取正开着的页面，核对页面引用的
 //   /assets/ 文件都在缓存里才算装好；缺一个就安装失败，浏览器继续用上一版或直接联网。
-// - 页面先用缓存（秒开），同时在后台取最新的页面；同一版的新页面写回缓存，下次打开用。
-//   发现服务器上已是新一版，交给浏览器更新 sw.js：新版装好后下次打开生效。
+//   其余页面第一次打开时取到、核对是这一版后再存（页面里内嵌了首屏数据，几百 KB，不一次全下）。
+// - 页面缓存优先（秒开）。同一版里不在后台重取页面：页面里内嵌的数据旧了，网页自己会改用
+//   本机 IndexedDB 和联网取的数据（web/src/lib/data.ts）。新一版靠浏览器检查 sw.js 发现，
+//   新版装好后下次打开生效。
 // - /assets/ 缓存优先（文件名带哈希，内容不会变）；缓存里没有的（如字体）取到后补进缓存。
 // - 只保留最近两版的缓存：刚切到新版时，还开着的旧页面按需加载的旧文件仍取得到。
 // - 急刹车见 web/sw.json。
 const VERSION = __VERSION__
 const PAGES = __PAGES__        // { 路径（相对站点根，首页为 ''）: 页面文件 }
-const PRECACHE = __PRECACHE__  // 相对站点根的文件列表
+const PRECACHE = __PRECACHE__  // 相对站点根的文件列表（JS/CSS 等，不含页面）
 const PREFIX = 'pad-app-'
 const CACHE = PREFIX + VERSION
 const BASE = new URL('./', self.location.href).pathname   // 例如 /paper-audit-desk/
@@ -34,18 +36,24 @@ async function pageIsThisVersion(cache, html) {
   return true
 }
 
+// 取一个页面，确认它引用的 /assets/ 都是这一版（都在缓存里）再存；不是就不存。
+async function cachePage(cache, file) {
+  const res = await fetch(url(file), { cache: 'no-cache' })
+  if (!res.ok) return false
+  if (!(await pageIsThisVersion(cache, await res.clone().text()))) return false
+  await cache.put(url(file), res)
+  return true
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
-    // 页面要和这一版的 JS/CSS 对得上：先取 assets，再取页面并逐个核对引用。
-    const assets = PRECACHE.filter((f) => !f.endsWith('.html'))
-    await cache.addAll(assets.map((f) => url(f)))
-    for (const file of PRECACHE.filter((f) => f.endsWith('.html'))) {
-      const res = await fetch(url(file), { cache: 'no-cache' })
-      if (!res.ok) throw new Error('页面取不到：' + file)
-      const html = await res.clone().text()
-      if (!(await pageIsThisVersion(cache, html))) throw new Error('页面和这一版的文件对不上：' + file)
-      await cache.put(url(file), res)
+    await cache.addAll(PRECACHE.map((f) => url(f)))
+    // 正开着的页面一起存好，下次打开就不用等服务器；对不上这一版（服务器已经又发了新版）就安装失败。
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    const files = [...new Set(open.map((c) => pageFile(new URL(c.url).pathname)).filter(Boolean))]
+    for (const file of files) {
+      if (!(await cachePage(cache, file))) throw new Error('页面和这一版的文件对不上：' + file)
     }
     await self.skipWaiting()
   })().catch(async (error) => {
@@ -71,18 +79,6 @@ function pageFile(pathname) {
   return Object.prototype.hasOwnProperty.call(PAGES, rel) ? PAGES[rel] : null
 }
 
-async function refreshPage(file) {
-  try {
-    const res = await fetch(url(file), { cache: 'no-cache' })
-    if (!res.ok) return
-    const cache = await caches.open(CACHE)
-    if (await pageIsThisVersion(cache, await res.clone().text())) await cache.put(url(file), res)
-    else await self.registration.update()   // 服务器上已经是新一版：让浏览器去装新的 sw.js
-  } catch {
-    // 离线或网络断了：下次再说
-  }
-}
-
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET') return
@@ -94,9 +90,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE)
       const hit = await cache.match(url(file))
-      if (!hit) return fetch(req)
-      event.waitUntil(refreshPage(file))
-      return hit
+      if (hit) return hit
+      // 这一版还没存这个页面：联网取，对得上这一版就存下，下次打开用。
+      const res = await fetch(req)
+      if (res.ok && res.type === 'basic') {
+        const copy = res.clone()
+        event.waitUntil((async () => {
+          if (await pageIsThisVersion(cache, await copy.clone().text())) await cache.put(url(file), copy)
+        })().catch(() => {}))
+      }
+      return res
     })())
     return
   }

@@ -14,7 +14,7 @@
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
 // 环境变量：CHROME_PATH 指定浏览器可执行文件（Windows 默认找 Chrome/Edge，Ubuntu 默认找 google-chrome）。
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -2812,9 +2812,9 @@ async function suiteServiceWorker() {
     const pages = (await cache.keys()).map(q => new URL(q.url).pathname).filter(p => p.endsWith('.html'));
     return { scope: r.scope, state: r.active.state, caches: keys, pages };
   })()`), NAV_TIMEOUT);
-  check('service worker 已注册、接管页面，只有本站这一版的缓存，预缓存了各页面',
+  check('service worker 已注册、接管页面，只有本站这一版的缓存，打开过的页面已存下',
     sw.state === 'activated' && sw.scope.endsWith(BASE) && sw.caches.every(k => k.startsWith('pad-app-'))
-      && ['index.html', 'results.html', 'community.html'].every(f => sw.pages.some(p => p.endsWith('/' + f))), sw);
+      && ['results.html', 'community.html'].every(f => sw.pages.some(p => p.endsWith('/' + f))), sw);
 
   await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   try {
@@ -2830,6 +2830,43 @@ async function suiteServiceWorker() {
     }
   } finally {
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  }
+}
+
+// 首屏内嵌数据（tools/inline_data.py）：把数据写进 web/dist 的页面 HTML（套件结束还原），
+// 清掉 service worker 和本机数据、屏蔽所有 /data/ 请求后逐页打开：每页只靠内嵌数据就要完整显示、不报错，
+// 也就是 web/route-data.json 覆盖了各页首屏要的数据。
+async function suiteInline() {
+  const pages = readdirSync(DIST_DIR).filter(f => f.endsWith('.html'));
+  const backup = Object.fromEntries(pages.map(f => [f, readFileSync(join(DIST_DIR, f), 'utf8')]));
+  try {
+    const run = spawnSync('python3', [join(ROOT, 'tools', 'inline_data.py'), DIST_DIR, '--data', join(ROOT, 'data')], { encoding: 'utf8' });
+    check('tools/inline_data.py 把首屏数据写进页面', run.status === 0 && /内嵌/.test(run.stdout), { status: run.status, out: (run.stdout + run.stderr).slice(-400) });
+    await goUrl(appUrl + 'results');
+    await evaluate(`(async () => {
+      for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      for (const k of await caches.keys()) await caches.delete(k);
+      await new Promise(resolve => { const q = indexedDB.deleteDatabase('paper-audit-desk-data'); q.onsuccess = q.onerror = q.onblocked = () => resolve(true); });
+      return true;
+    })()`);
+    await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/*'] });
+    for (const [path, ready, name] of [
+      ['', READY_HOME, '首页'],
+      ['dashboard', READY_DASHBOARD, '看板'],
+      ['results', READY_LEAN_PAGE, '论文页'],
+      ['community', READY_COMMUNITY, '贡献榜'],
+      ['user', READY_USER, '用户页'],
+      ['findings', READY_FINDINGS, '问题页'],
+      ['join', READY_JOIN, '加入页'],
+    ]) {
+      await goUrl('about:blank');
+      await goPath(path, ready, '只靠内嵌数据打开' + name);
+      const bar = await evaluate("(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : '' })()");
+      check('只靠页面内嵌的数据（/data/ 全部屏蔽）：' + name + ' 完整显示、不报加载失败', !/加载失败|网络没连上/.test(bar), bar);
+    }
+  } finally {
+    await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
+    for (const [f, html] of Object.entries(backup)) writeFileSync(join(DIST_DIR, f), html);
   }
 }
 
@@ -3633,6 +3670,7 @@ async function main() {
     await runSuite('旧地址', suiteLegacy);
     await runSuite('静态产物', suiteStatic);
     await runSuite('390px', suiteMobile);
+    await runSuite('首屏内嵌数据', suiteInline);
   } catch (e) {
     setupOk = false;
     console.error('\n测试初始化失败：' + (e && e.message ? e.message : String(e)));

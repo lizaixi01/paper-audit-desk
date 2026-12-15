@@ -26,10 +26,10 @@ for (const route of seo.routes) {
   }
   pages[route.path] = file
 }
-// 预缓存：页面 + 入口要的 JS/CSS（index.html 引用的，和 assets/ 下全部 .js/.css）。
-// 字体、图片等按需取到后再进缓存，不在第一次访问时多下。
+// 预缓存：assets/ 下全部 .js/.css 和图标（页面里内嵌首屏数据，几百 KB 一个，不预缓存，
+// 由 service worker 在安装时存正开着的那页、其余第一次打开时存）。字体、图片等按需取到后再进缓存。
 const assets = readdirSync(join(DIST, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => 'assets/' + f)
-const precache = [...new Set([...Object.values(pages), ...assets, 'icon.svg'])].filter((f) => existsSync(join(DIST, f)))
+const precache = [...assets, 'icon.svg'].filter((f) => existsSync(join(DIST, f)))
 const version = new Date().toISOString()
 
 const body = readFileSync(join(WEB, 'scripts', 'sw-template.js'), 'utf8')
@@ -37,4 +37,4 @@ const body = readFileSync(join(WEB, 'scripts', 'sw-template.js'), 'utf8')
   .replace('__PAGES__', JSON.stringify(pages))
   .replace('__PRECACHE__', JSON.stringify(precache))
 writeFileSync(join(DIST, 'sw.js'), body)
-console.log('sw: ' + version + ' · 预缓存 ' + precache.length + ' 个文件（' + Object.keys(pages).length + ' 个页面）')
+console.log('sw: ' + version + ' · 预缓存 ' + precache.length + ' 个文件，' + Object.keys(pages).length + ' 个页面按需缓存')

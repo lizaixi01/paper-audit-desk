@@ -147,17 +147,32 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 - 回访秒开（`web/src/lib/store.ts`）：每组数据（一次 `useData` 要的几个文件）取到后，原始文件存进访客浏览器的 IndexedDB（库 `paper-audit-desk-data`）；互相依赖算数字的文件必须同一次取齐才存，只有可以晚到的大文件（`useData` 的 `late`，如论文页的 lean）没取到时沿用上次存的版本，其余照存新的（断线、中途离开页面也不白下）。下次打开同一组、会话内还没有数据时，先显示这组旧数据，网络到了再替换；断网时继续显示，并提示「下面是某时存在本机的数据」和重试。快照**不随前端发版作废**（线上数据本来就和前端分开发布，前端本来就要能读旧一点的数据）；只有数据格式改得让旧文件会把新代码弄坏时，才把 `store.ts` 的 `FORMAT` 加一，旧快照整批丢掉。读取限时 1.5 秒。
 - `pr.yml` 的 frontend job 用 Node 24 + pnpm 跑 `install`、单测、`build` 和 `node tools/smoke_frontend.mjs`；`python` job 保留 `py_compile` 与单元测试（`check_site.py` 已随旧站移除）。
 
+## 首屏内嵌数据（第一次打开少等一轮）
+
+`tools/inline_data.py` 在发布时（`sync-pages` 每次同步数据后、`deploy-web` 复制完前端后）把每页首屏要的 `data/*.json` 写进该页 HTML 的 `<script type="application/json" id="desk-data" data-at="生成时间">`。每页写哪些见 `web/route-data.json`（改页面的 `useData` 时一起改）；`lean_index` 用 `tools/web_data.py` 现算。数据没变的页面不改文件。
+
+前端（`web/src/lib/data.ts` 的 `readInline`）：
+- 生成时间在 30 分钟内才用；更旧的（Service Worker 缓存的旧页面里的）不用，照常走本机 IndexedDB 和联网。
+- 生成 10 分钟内直接用、不再重复下载（和 GitHub Pages 对数据的 `max-age=600` 一致）；10–30 分钟的先显示，同时照常向服务器核对。
+- 用过的内嵌数据也存进本机（回访秒开），联网没取到时提示里的时间是它的生成时间。
+
+代价：带数据的页面 HTML 压缩后 300–400KB（主要是 `tasks.json`），首页约 35KB；这些字节原来也要下，只是现在和页面一起到。
+
 ## Service Worker（回访秒开网页本身）
 
 `web/scripts/sw.mjs` 在 `pnpm build` 最后一步生成 `dist/sw.js`（模板 `web/scripts/sw-template.js`），网页在生产环境注册它（`web/src/lib/sw.ts`；开发服务器、离线快照不注册）。
 
-- 只管网页本身：各正式路由的 HTML 和 `assets/` 下的文件。`data/`、`reports/` 等一律不碰，回访的旧数据由 IndexedDB 负责（上文「回访秒开」）。
-- 按版本整体安装：install 时取齐这一版的页面和全部 JS/CSS，并核对每个页面引用的 `assets/` 都在缓存里，缺一个就安装失败，浏览器继续用上一版或直接联网。
-- 打开页面先用缓存（不等服务器），同时在后台取最新页面：同一版的写回缓存；发现服务器已是新一版就让浏览器更新 `sw.js`，新版装好后**下次打开**生效。所以发版后访客要多打开一次才看到新版。
+- 只管网页本身：各正式路由的 HTML 和 `assets/` 下的文件。`data/`、`reports/`、`tools/` 等一律不碰，回访的旧数据由 IndexedDB 负责（上文「回访秒开」）。
+- 按版本整体安装：install 时取齐这一版的全部 JS/CSS，再取正开着的页面，核对页面引用的 `assets/` 都在缓存里，缺一个就安装失败，浏览器继续用上一版或直接联网。其余页面第一次打开时取到、核对是这一版后再存（页面内嵌首屏数据，几百 KB 一个，不一次全下）。
+- 页面缓存优先。同一版里不在后台重取页面（省流量）；页面里内嵌的数据旧了，网页自己改用本机和联网的数据。新一版靠浏览器检查 `sw.js`（`updateViaCache: 'none'`）发现，装好后**下次打开**生效：发版后访客要多打开一次才看到新版。
 - `assets/` 缓存优先（文件名带哈希）；字体等按需取到再进缓存。只保留最近两版缓存，切版时还开着的旧页面仍取得到旧文件（发版会删掉服务器上的旧 assets）。
-- 激活时删掉旧站留下的 `desk-*` 缓存（2026-12 以前旧壳的清理逻辑保留在这里）。
+- 激活时删掉旧站留下的 `desk-*` 缓存。
+- 页面引用的 `assets/` 都要在预缓存里（现在只有 JS/CSS）：以后在 HTML 里加字体、图片的 preload，要一起加进 `scripts/sw.mjs` 的预缓存，否则每次都装不上（不坏页面，只是没有秒开）。
 
-**急刹车**：service worker 出问题（页面打不开、卡在旧版）时，把 `web/sw.json` 的 `enabled` 改成 `false` 发版。发布的 `sw.js` 换成 `web/scripts/sw-off.js`：访客下次打开时清掉本站缓存、注销 service worker 并刷新页面；网页也不再注册。修好后改回 `true` 再发版。
+**限制**：作用范围是 `/paper-audit-desk/`。Cloudflare 镜像（`*.pages.dev`）从站点根访问的 `/join`、`/results` 不在范围内，用不上秒开（照常联网，功能不受影响）。
+
+**兼容要求（重要）**：有了 Service Worker，隔几周回来的访客第一次打开跑的仍是几周前的前端 JS，读的却是当前的 `data/`（数据由 `sync-pages` 独立发布）。所以改 `data/*.json` 或 `tools/web_data.py` 输出格式时，要让**上一版前端也能读**（只加字段、不改含义）；做不到就在那次发版前先打开急刹车。反方向（新前端读旧一点的数据）原来就要保证。
+
+**急刹车**：service worker 出问题（页面打不开、卡在旧版）时，把 `web/sw.json` 的 `enabled` 改成 `false` 发版。发布的 `sw.js` 换成 `web/scripts/sw-off.js`：访客下次打开时清掉本站缓存、注销 service worker 并刷新一次页面（只在真清掉了缓存时刷新，不会来回刷）；网页也不再注册。修好后改回 `true` 再发版。
 
 本地验证过：装好后整个浏览器断网，论文页、贡献榜照常打开（冒烟 `service worker` 套件）；发新版后第一次打开仍是旧版、第二次是新版；急刹车发版后打开一次即注销并清空缓存。
-
