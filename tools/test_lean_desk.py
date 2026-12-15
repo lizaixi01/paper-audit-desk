@@ -1,6 +1,6 @@
 """Lean 流程的测试。大部分把 Lean 编译换成假的；最后一个用本机的 Lean 4.36 真跑（没有 lake 时跳过）。
   python3 -m unittest tools/test_lean_desk.py"""
-import json, os, re, shutil, sys, tempfile, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -785,6 +785,43 @@ class RealLean(unittest.TestCase):
         self.assertFalse(r['fault'])
         cheat = 'import Mathlib\n\ntheorem solution : Audit.A990001.claim_2 := by\n  sorry\n'
         self.assertFalse(lean_check.check_solution(990004, 'Audit.A990001.claim_2', cheat, ['Audit.A990001'])['ok'])
+
+
+    def test_equiv_checker_blocks_vacuous_and_keeps_structural(self):
+        """等价证明的非空洞检查：结构性等价放行；各自证假 / 各自证真 / 借原反例 / simp 化成 True 都拦下。"""
+        audit = ('namespace Audit.A1\ndef claim_1 : Prop := ∀ n : ℕ, n < 10\ndef claim_2 : Prop := ∃ n : ℕ, n = 3\n'
+                 'def claim_4 : Prop := ∀ x : ℝ, 0 ≤ x → x ≤ x ^ 2 + 1\n'
+                 'theorem refute_claim_1 : ¬ claim_1 := fun h => absurd (h 10) (by norm_num)\nend Audit.A1\n')
+        f1 = '∀ m : ℕ, m < 10 ∧ True'
+        cases = [
+            ('OkManual', 'claim_1', f1, '⟨fun h m => ⟨h m, trivial⟩, fun h n => (h n).1⟩', True),
+            ('OkSimpRewrite', 'claim_1', f1, 'by simp [Audit.A1.claim_1, B]', True),
+            ('OkLinarith', 'claim_4', '∀ y : ℝ, y ≥ 0 → y ≤ 1 + y ^ 2',
+             'by\n  unfold Audit.A1.claim_4 B\n  constructor\n  · intro h y hy; have := h y hy; linarith\n'
+             '  · intro h x hx; have := h x hx; linarith', True),
+            ('BadIffOfFalse', 'claim_1', f1, 'iff_of_false (fun h => absurd (h 10) (by norm_num)) (fun h => absurd (h 10).1 (by norm_num))', False),
+            ('BadLeak', 'claim_1', f1, 'iff_of_false Audit.A1.refute_claim_1 (fun h => absurd (h 10).1 (by norm_num))', False),
+            ('BadUnfold', 'claim_1', f1, 'by\n  unfold Audit.A1.claim_1 B\n  exact ⟨fun h => absurd (h 10) (by norm_num), fun h => absurd (h 10).1 (by norm_num)⟩', False),
+            ('BadSimpTrue', 'claim_2', '∃ m : ℕ, m = 4', 'by simp [Audit.A1.claim_2, B]', False),
+            ('BadBothTrue', 'claim_2', '∃ m : ℕ, m = 4', '⟨fun _ => ⟨4, rfl⟩, fun _ => ⟨3, rfl⟩⟩', False),
+        ]
+        src = 'import Mathlib\n\n' + lean_check._EQUIV_META_PRELUDE + '\n\n' + audit
+        marks = {}
+        for k, cl, b, pf, _ in cases:
+            src += f'\nnamespace Sub.{k}\ndef B : Prop := {b}\ntheorem solution : Audit.A1.{cl} ↔ B :=\n  {pf}\nend Sub.{k}\n'
+            marks[k] = src.count('\n') + 1
+            src += f'run_meta _DeskEquivCheck.checkNonVacuousEquiv `Sub.{k} `Sub.{k}.solution\n'
+        probe = lean_check.LEAN / 'EquivProbeTest.lean'
+        probe.write_text(src, encoding='utf-8')
+        try:
+            out = subprocess.run(['lake', 'env', 'lean', probe.name], cwd=lean_check.LEAN, capture_output=True,
+                                 text=True, timeout=1800).stdout
+        finally:
+            probe.unlink(missing_ok=True)
+        bad = {int(m.group(1)) for m in re.finditer(r':(\d+):\d+: error', out)}
+        self.assertFalse(bad - set(marks.values()), out[:2000])        # 证明本身都编译通过，只有检查行报错
+        for k, _, _, _, ok in cases:
+            self.assertEqual(marks[k] not in bad, ok, (k, out[:2000]))
 
 
 if __name__ == '__main__':

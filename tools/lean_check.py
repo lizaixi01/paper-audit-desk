@@ -945,19 +945,6 @@ def isClaimCollapseType (aTy bTy t : Expr) : Bool :=
     | some (lhs, rhs) => (isTarget lhs && isConstTF rhs) || (isConstTF lhs && isTarget rhs)
     | none => false
 
-partial def ofEqTrueCollapses (e : Expr) : Bool :=
-  let fn := e.getAppFn
-  let args := e.getAppArgs
-  if let .const nm _ := fn then
-    if nm == ``iff_self && args.size >= 1 then
-      args[0]! == mkConst ``False || args[0]! == mkConst ``True
-    else if nm == ``Eq.trans && args.size >= 5 then
-      ofEqTrueCollapses args[3]! || ofEqTrueCollapses args[4]!
-    else if nm == ``Eq.symm && args.size >= 4 then
-      ofEqTrueCollapses args[3]!
-    else false
-  else false
-
 partial def hasTruthCollapse (aTy bTy : Expr) (e : Expr) : Option String := Id.run do
   let fn := e.getAppFn
   let args := e.getAppArgs
@@ -974,9 +961,6 @@ partial def hasTruthCollapse (aTy bTy : Expr) (e : Expr) : Option String := Id.r
         return some "propext_to_bool"
       if (args[1]! == aTy || args[1]! == bTy) && (args[0]! == mkConst ``False || args[0]! == mkConst ``True) then
         return some "propext_to_bool"
-    if nm == ``of_eq_true && args.size >= 2 then
-      if ofEqTrueCollapses args[1]! then
-        return some "of_eq_true_iff_self_bool"
   match e with
   | .app f a => return hasTruthCollapse aTy bTy f <|> hasTruthCollapse aTy bTy a
   | .lam _ ty b _ =>
@@ -1051,6 +1035,56 @@ partial def isVacuousDir (env : Environment) (nsPrefix : Name) (premiseFVar : FV
             return none
     return none
 
+/-- 去掉「¬ X」「X = True/False」「X ↔ True/False」的外壳，剩下 X。 -/
+def coreProp (t : Expr) : Expr :=
+  let t := t.consumeMData
+  let isTF (x : Expr) := x.isConstOf ``True || x.isConstOf ``False
+  match t.not? with
+  | some x => x
+  | none =>
+    match t.eq? with
+    | some (_, l, r) => if isTF r then l else if isTF l then r else t
+    | none =>
+      match t.iff? with
+      | some (l, r) => if isTF r then l else if isTF l then r else t
+      | none => t
+
+/-- 证明项里所有不含自由变量、不含约束变量的子项（不进类型位置）。 -/
+partial def closedSubterms (e : Expr) : StateM (Std.HashSet Expr × Array Expr) Unit := do
+  let (seen, acc) ← get
+  if seen.contains e then return
+  let keep := !e.hasLooseBVars && !e.hasFVar && !e.hasMVar && (e.isApp || e.isConst || e.isLambda || e.isLet)
+  set (seen.insert e, if keep then acc.push e else acc)
+  match e with
+  | .app f a => do closedSubterms f; closedSubterms a
+  | .lam _ _ b _ => closedSubterms b
+  | .letE _ _ v b _ => do closedSubterms v; closedSubterms b
+  | .mdata _ b => closedSubterms b
+  | .proj _ _ b => closedSubterms b
+  | _ => pure ()
+
+/-- 证明里有没有一段不依赖前提、单独定出某一版真假的子证明（证了 A、¬A、A = True/False 等，B 同理）。
+    结构等价从来用不到这种片段；simp 把两版各自化成 True/False、have hA : ¬A 之类都会在这里现形。 -/
+def truthOfSide (nsPrefix : Name) (aTy bTy : Expr) (roots : List Expr) : MetaM (Option Expr) := do
+  let p : Name → Bool := fun n => nsPrefix.isPrefixOf n || Name.isPrefixOf `Audit n
+  let norm (x : Expr) : MetaM Expr := do return (← deltaExpand (← instantiateMVars x) p).headBeta.consumeMData
+  let a ← norm aTy
+  let b ← norm bTy
+  let mut st : Std.HashSet Expr × Array Expr := ({}, #[])
+  for r in roots do
+    st := ((closedSubterms r).run st).2
+  let mut n := 0
+  for sub in st.2 do
+    n := n + 1
+    if n > 20000 then break
+    let ty ← try inferType sub catch _ => continue
+    let isPf ← try isProp ty catch _ => pure false
+    if !isPf then continue
+    let c ← norm (coreProp (← norm ty))
+    if c == a || c == b then return some ty
+    if (← withReducible (isDefEqGuarded c a)) || (← withReducible (isDefEqGuarded c b)) then return some ty
+  return none
+
 def checkNonVacuousEquiv (nsPrefix : Name) (solName : Name) : MetaM Unit := do
   let env ← getEnv
   let allConsts := collectSubConsts env nsPrefix solName
@@ -1069,6 +1103,9 @@ def checkNonVacuousEquiv (nsPrefix : Name) (solName : Name) : MetaM Unit := do
       if let some val := val? ci then
         if let some why := hasTruthCollapse aTy bTy val then
           throwError "空洞等价：证明把目标命题直接坍缩为真值（{why}），请改为不依赖两版各自为真/为假的结构性等价证明"
+  let roots := toScan.filterMap fun nm => (env.find? nm).bind val?
+  if let some t ← truthOfSide nsPrefix aTy bTy roots then
+    throwError "空洞等价：证明里有一段不依赖前提、单独定出某一版真假的子证明（{t}），请改为两版之间的结构性等价证明"
   for (dirName, srcTy, proj) in [("正向 (A → B)", aTy, ``Iff.mp), ("反向 (B → A)", bTy, ``Iff.mpr)] do
     withLocalDeclD `h srcTy fun h => do
       let app := mkApp4 (mkConst proj) aTy bTy (mkConst solName) h
