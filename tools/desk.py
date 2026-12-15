@@ -49,7 +49,8 @@
       没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
   （Python 审计提交 submit/check 已于 2026-12-10 停收）
   python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--wait]
-      推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI，要有公开免费的全文 PDF。机器人查重后进待审区，
+      推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI。缺全文时先登记，返回 waiting_pdf 或 waiting_metadata，
+      系统自动补取，不必重交。取得可核验的公开 PDF 后才进待审区，
       审计台 AI 读摘要判断主要结论是不是能忠实写成 Lean 的数学命题，能才进待领池。
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
       每人每天最多推荐 100 篇。"""
@@ -792,11 +793,37 @@ def duty_rows(lean, duties, user):
     return rows
 
 
+DOI_WAIT = ('waiting_pdf', 'waiting_metadata')
+
+
+def doi_receipt(p):
+    """原推荐 issue 里的登记回执不会随定时补取更新。以同一 issue 的最新记录为准。"""
+    state, pid = p['status'], p['id']
+    r = dict(paper=pid, issue=p['issue'], screen=state, status='ok',
+             next=f'python3 desk.py status {p["issue"]} --json')
+    if state in DOI_WAIT:
+        r['message'] = 'DOI 已登记，系统会自动补取题录和全文，暂不可领取。无需重复推荐。'
+    elif state == 'pending':
+        r.update(status='pending', message='已经补齐原文，等待审计台 AI 判断。')
+    elif state == 'accepted':
+        r.update(screen='ok', claim=p.get('claim', ''), why=p.get('why', ''),
+                 message='已通过筛选，查看当前任务。', next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
+    else:
+        r.update(status='rejected', screen='rejected', why=p.get('why', ''), reason=p.get('reason', state),
+                 message=p.get('why') or '未通过筛选。', next='python3 desk.py mine --json')
+    return r
+
+
 def mine(user):
     """我的领取、形式化和命题：现在什么状态、下一步做什么。--json 给 Agent。"""
     u = user.lower()
     lean = get('lean.json')
     todo_items, waiting, done = mine_rows(lean, get('claims.json'), user)
+    for p in soft_get('proposals.json', []):
+        if p.get('requested_doi') and p.get('user', '').lower() == u:
+            row = doi_receipt(p)
+            row['status'] = p['status']
+            (waiting if p['status'] in (*DOI_WAIT, 'pending') else done).append(row)
     todo_items = duty_rows(lean, soft_get('duties.json', {}), user) + todo_items   # 派的复核排最前（交一份审一份）
     # 和 ci.board 一致：AI4math 导入的早期贡献单列，不计入榜单总分。
     points = early_points = 0
@@ -1049,6 +1076,13 @@ def status(ref, wait=False, timeout=3600, then=None):
     r = poll_result(n, wait, end)
     if r['status'] == 'pending':
         r['next'] = f'python3 desk.py status {n} --wait --json'
+    if r.get('kind') == 'add' and r.get('screen') in DOI_WAIT:
+        p = next((p for p in soft_get('proposals.json', []) if p.get('issue') == n and p.get('requested_doi')), None)
+        if p:
+            r.pop('text', None)
+            r.update(doi_receipt(p))
+            if p['status'] == 'pending':
+                return add_status(r, wait, end)
     if r.get('kind') == 'add' and r['status'] == 'ok' and r.get('screen') == 'pending':
         return add_status(r, wait, end)
     # 直接运行 status --wait 也要接着等，与提交时加 --wait 的行为一致。

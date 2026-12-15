@@ -1191,6 +1191,29 @@ if __name__ == '__main__':
 
 
 class Add(unittest.TestCase):
+    def test_doi_deferred_receipt_tracks_original_issue_in_mine_and_status(self):
+        p = dict(id='doi:10.5277/oa160312', requested_doi='doi:10.5277/oa160312', user='ME', issue=42,
+                 status='waiting_pdf')
+        data = {'lean.json': {}, 'claims.json': {}, 'lean_credits.json': [], 'proposals.json': [p]}
+        def status():
+            ack = dict(kind='add', issue=42, status='ok', screen='waiting_pdf', paper=p['id'])
+            with mock.patch.object(desk, 'result', return_value=ack), redirect_stdout(io.StringIO()) as buf:
+                code = desk.status('42', wait=True, timeout=0)
+            return code, json.loads(buf.getvalue())
+        with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True):
+            with redirect_stdout(io.StringIO()) as buf:
+                desk.mine('me')
+            row, = json.loads(buf.getvalue())['waiting']
+            self.assertEqual((row['status'], row['next']), ('waiting_pdf', 'python3 desk.py status 42 --json'))
+            code, r = status()
+            self.assertEqual((code, r['screen'], r['next']), (0, 'waiting_pdf', row['next']))
+            p.update(status='accepted', claim='A result')
+            code, r = status()
+            self.assertEqual((code, r['screen'], r['claim']), (0, 'ok', 'A result'))
+            p.update(status='rejected', why='重复')
+            code, r = status()
+            self.assertEqual((code, r['why']), (1, '重复'))
+
     def test_arxiv_id_forms(self):
         for x in ('2501.01234', 'arXiv:2501.01234v2', 'https://arxiv.org/abs/2501.01234', 'arxiv.org/pdf/2501.01234v3.pdf'):
             self.assertEqual(desk.arxiv_id(x), '2501.01234')

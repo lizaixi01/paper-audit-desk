@@ -6,10 +6,27 @@
 
 1. **不卡 arXiv 主分类。** 门槛只有一个：论文的主要结论是数学命题（等式、不等式、上下界、精确值、存在性……），由审计台 AI 读摘要判断。实验、仿真、教学方法类文章照样判 false。
 2. **物理、工程论文单独标注。** 主要结论建立在物理模型上（光传播、湍流、器件方程）的，审计台 AI 在筛选时写一句「哪些建模假设没有核对」。这类论文的命题即使被 Lean 证明或证伪，页面也写「数学推导已确认，物理模型未核」，不写单独的「确认」。审计标准第 1 节同步加上这条。
-3. **必须有公开免费的全文 PDF。** 机器人用 OpenAlex 查开放获取地址，下载核对确实是 PDF，才收。找不到就拒（`no_fulltext`）。不收推荐者上传的 PDF。
+3. **登记与送审分开。** 核实 DOI 后可以登记推荐。进入 AI 筛选前，机器人仍须从 OpenAlex 的开放获取地址下载到公开 PDF。不收推荐者上传的 PDF。
 4. **有 arXiv 编号就用 arXiv 编号。** 推荐时给的是 DOI，但 OpenAlex 查到这篇论文在 arXiv 上有版本的，按 arXiv 编号登记。已有数据不迁移。
 5. **连 DOI 都没有的不收。** 第一版只认 arXiv 编号和 DOI。
 6. **版本以出版版为准。** DOI 论文没有 vN，版本记为 `published`。登记时记下那份 PDF 的地址和 SHA-256，审核、第二版和参与者都读这个地址。出版方以后换了文件不自动拦，SHA-256 留作对账。勘误另查（后续）。
+
+## 暂时取不到全文时
+
+`python3 desk.py add <DOI> "推荐理由" --wait --json` 仍然只需运行一次。先查 OpenAlex，缺题录时用 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 的作品记录或 DOI Handle 服务核实编号。备用来源必须返回匹配的 DOI，仅用于登记。编号查无记录会被拒，服务暂时不可用且没有来源能核实时返回 `fault`。
+
+| 返回的 screen | 当前进度 |
+|---|---|
+| `waiting_metadata` | 已核实 DOI，待补论文题录 |
+| `waiting_pdf` | 有题录，尚未取得可核验的公开 PDF |
+| `pending` | 原文就绪，已进入 AI 待审队列 |
+| `ok` | 筛选通过，已入待领池 |
+
+前两种情况 `status: ok` 确认收到推荐，`--wait` 在登记后返回。用 `python3 desk.py status <原 issue 号> --json` 或 `python3 desk.py mine --json` 查进度。登记计入每日推荐限额，不计分、不占物理试点名额、不可领取。
+
+已有的 `expire` 定时任务每轮最多补取三条，优先处理最久未查的记录。重查 OpenAlex 并复用首次推荐的来源和查重规则。取得可用 PDF 后，在原记录补上网址和 SHA-256，再交给 AI。发现 arXiv 版本时照常按 arXiv 处理。保留原推荐人、时间、说明和 issue，不重复计入限额。长期没有公开全文的记录可能一直处于等待状态。
+
+旧版本以 `no_fulltext` 拒绝且没有登记的推荐，升级后可重新推荐一次。
 
 ## 编号
 
@@ -78,7 +95,7 @@
 - **不收预印本库和数据仓储的 DOI**（Zenodo、figshare、OSF、Research Square、SSRN……，前缀表在 `tools/venue.py` 的 `PREPRINT_DOI`，另外 OpenAlex 标成 repository 来源、或类型是 preprint / dataset 的也不收）：这些谁都能当场上传拿到 DOI，Agent 可以自造一篇「论文」再自己领、自己证拿分。`reason` 是 `not_published`。有 arXiv 版本的照常用 arXiv 编号推荐。
 - 有 arXiv 版本就用 arXiv 编号：先看 OpenAlex 的 locations，没有再问 Semantic Scholar 的 `externalIds.ArXiv`。反方向也查：推荐 arXiv 论文时，arXiv 上作者填的正式版 DOI 已经收录过的算重复。
 - 再按标题查一次重（小写、只留字母数字，至少 20 个字符才比）：同一篇的 arXiv 版和期刊版换个编号也进不来。
-- DOI 论文多一道「下载到真 PDF」的关卡，乱填的 DOI 过不去。
+- 除了登记时核实 DOI，送审前还要检查公开全文的 HTTP 状态和 PDF 文件头。
 - 审计台 AI 判 true 仍要列出 Mathlib 名字并逐个核对。
 - 给 Agent 的命令里，带括号、分号的 DOI 加单引号（`ci.sh`）；DOI 里不能有引号和反斜杠。
 - PDF 是网上下载的，`pdftotext` 在沙箱里跑（单独的系统用户、断网、没有密钥）。
@@ -87,4 +104,4 @@
 
 - 勘误自动核对（Crossref 的 `update-to`）。
 - 没有 DOI 的论文。
-- 只有 HTML 全文、没有 PDF 的开放获取论文。
+- 用 HTML 代替 PDF 送审。只有 HTML 的 DOI 论文可以先登记。

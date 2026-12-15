@@ -285,11 +285,69 @@ class Add(unittest.TestCase):
 
     def test_doi_paper_without_open_pdf_or_unknown(self):
         meta = dict(title='Paywalled', year=2020, field='Engineering', abstract='', arxiv=None, pdfs=[])
-        self.assertIn('"reason": "no_fulltext"', self.doi('add 10.1364/oe.388832', meta, pdf=None))
+        self.assertIn('"screen": "waiting_pdf"', self.doi('add 10.1364/oe.388832', meta, pdf=None))
+        self.assertIn('"reason": "duplicate"', self.doi('add https://doi.org/10.1364/OE.388832', meta))
+        p, = ci.load('proposals.json', [])
+        self.assertEqual((p['status'], p['issue'], p['note']), ('waiting_pdf', 9, '表 2 可疑'))
+        self.assertNotIn('pdf_sha256', p)
+        self.assertNotIn(p['id'], [t['id'] for t in ci.load('tasks.json', [])])
+        with mock.patch.object(ci, 'MAX_ADDS_PER_DAY', 1):
+            self.assertIn('"reason": "limit"', self.add('add 2501.00009'))
         self.assertIn('"reason": "not_found"', self.doi('add 10.1364/oe.000000', None))
         with mock.patch.object(ci, 'doi_meta', side_effect=RuntimeError('OpenAlex 暂时连不上（503）')):
-            self.assertIn('"status": "fault"', self.add('add 10.1364/oe.388832'))
-        self.assertEqual(ci.load('proposals.json', []), [])
+            self.assertIn('"status": "fault"', self.add('add 10.1364/oe.000000'))
+        self.assertEqual(ci.load('proposals.json', []), [p])
+
+    def test_retry_keeps_one_record_and_only_promotes_real_pdf(self):
+        import ai_desk
+        meta = dict(title='An optical system', doi='doi:10.5277/oa160312', field='Physics', year=2016,
+                    pdfs=['https://example.org/a.pdf'])
+        self.doi('add 10.5277/oa160312', meta, pdf=None)
+        before, = ci.load('proposals.json', [])
+        with mock.patch.object(ci, 'openalex_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', side_effect=[(403, b''), (200, b'<html>'), (200, b'%PDF-1.7')]) as get:
+            for _ in range(2):
+                ci.retry_dois()
+                self.assertEqual(ai_desk.screens(), [])
+            ci.retry_dois()
+            ci.retry_dois()
+        self.assertEqual(get.call_count, 3)
+        p, = ci.load('proposals.json', [])
+        self.assertEqual(ai_desk.screens(), [p])
+        self.assertEqual((p['status'], p['pdf'], len(p['pdf_sha256'])), ('pending', meta['pdfs'][0], 64))
+        for key in ('user', 'issue', 'at', 'note'):
+            self.assertEqual(p[key], before[key])
+
+    def test_retry_is_bounded_and_rechecks_sources(self):
+        self.doi('add 10.5277/oa160312', dict(title='Solar', year=2016, field='Physics', pdfs=[]), pdf=None)
+        self.doi('add 10.5277/oa140303', dict(title='Fiber', year=2014, field='Physics', pdfs=[]), pdf=None)
+        with mock.patch.object(ci, 'now', return_value='2035-01-01T00:00:00Z'), \
+                mock.patch.object(ci, 'openalex_meta', side_effect=[RuntimeError('offline'),
+                                  dict(doi='doi:10.5277/oa140303', type='preprint')]) as fetch:
+            ci.retry_dois(limit=1)
+            ci.retry_dois(limit=1)
+        self.assertEqual([c.args[0] for c in fetch.call_args_list], ['doi:10.5277/oa160312', 'doi:10.5277/oa140303'])
+        one, two = ci.load('proposals.json', [])
+        self.assertEqual((one['status'], two['reason']), ('waiting_pdf', 'not_published'))
+        with mock.patch.object(ci, 'openalex_meta', return_value=dict(doi=one['id'], arxiv='2501.00007')):
+            ci.retry_dois()
+        a = ci.load('proposals.json', [])[0]
+        self.assertEqual((a['id'], a['status']), ('2501.00007', 'pending'))
+        self.assertNotIn('version', a)
+        self.assertNotIn('doi', a)
+
+    def test_verified_doi_without_openalex(self):
+        ref = '10.5277/oa160312'
+        cr = dict(message=dict(DOI=ref.upper(), title=['Solar'], type='journal-article'))
+        handle = dict(responseCode=1, handle=ref)
+        with mock.patch.object(ci, '_get', side_effect=[(503, ''), (200, json.dumps(cr))]):
+            self.assertIn('"screen": "waiting_pdf"', self.add('add ' + ref))
+        ci.save('proposals.json', [])
+        with mock.patch.object(ci, '_get', side_effect=[(404, ''), (404, ''), (200, json.dumps(handle))]):
+            self.assertIn('"screen": "waiting_metadata"', self.add('add ' + ref))
+        with mock.patch.object(ci, '_get', side_effect=[(404, ''), (200, json.dumps(cr)), (200, json.dumps(handle))]):
+            self.assertIn('"status": "fault"', self.add('add 10.5277/different'))
+        self.assertEqual(len(ci.load('proposals.json', [])), 1)
 
     def test_doi_with_arxiv_version_uses_arxiv_id(self):
         meta = dict(title='Codes', year=2025, field='Mathematics', abstract='', arxiv='2501.00001', pdfs=[])
