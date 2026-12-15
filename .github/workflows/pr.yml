@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths-ignore: ['data/**', 'lean/Audit/**', 'lean/Sub/**']   # 机器人每次推数据不用重跑
 
-permissions: { contents: read }
+permissions: { contents: read, pull-requests: read }
 
 concurrency:
   group: pr-${{ github.event.pull_request.number || github.sha }}
@@ -22,6 +22,16 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: bot-owned paths (data/, lean/Audit/, lean/Sub/) need a "data:" title
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          title=$(gh api "$PR" --jq .title)
+          gh api --paginate "$PR/files" --jq '.[].filename' > "$RUNNER_TEMP/files.txt"
+          python tools/guard_pr.py "$title" < "$RUNNER_TEMP/files.txt"
       - name: compile
         run: python -m py_compile tools/*.py
       - name: unit tests (bot, desk CLI, Lean flow; the Lean compile test is skipped here)
