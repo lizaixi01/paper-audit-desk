@@ -348,6 +348,22 @@ class Flow(FlowBase):
             s['forms']['A1']['skipped'] = [dict(label=label, why='x')]
             self.assertEqual(self.shares(s), {'a': share}, label)
 
+    def test_leaves_open_reads_lists_and_ranges(self):
+        res = [f'Theorem {i}' for i in range(1, 13)]
+        for label, want in {
+                'Theorem 1, Theorem 2 and Theorem 3, general n': {1, 2, 3}, 'Theorem 1 for n ≥ 3; Theorems 2–3': {1, 2, 3},
+                'Theorem 1–10, general n': set(range(1, 11)), 'Theorem 1-10, general n': set(range(1, 11)),
+                'Theorems 1 to 4': {1, 2, 3, 4}, 'Theorems 1, 2, and 5': {1, 2, 5}, 'Theorem 1, n = 2, 3': {1},
+                'Theorem 1 for n≥3 (using compactness)': {1}, 'Theorem 1, remaining cases, see Table 2': {1},
+                'Theorem 1 (ii), using Lemma 3': {1}, 'Corollary 5 of Theorem 1': set(), 'Theorem 2, as in Theorem 4': {2},
+                'Remark after Theorem 1': set(), 'Theorem 1 proof, step 2': set(), 'Theorem 1 (i), (ii)': {1}, '': set()}.items():
+            self.assertEqual({i for i, r in enumerate(res, 1) if ci.leaves_open(r, label)}, want, label)
+        self.assertTrue(ci.leaves_open('Theorem 4-1', 'Theorem 4-1, general case'))
+        self.assertFalse(ci.leaves_open('Theorem 4-2', 'Theorem 4-1, general case'))
+        self.assertTrue(ci.leaves_open('Lemma 2.3', 'Lemmas 2.1–2.4'))
+        self.assertTrue(ci.leaves_open('Theorem 4.2', 'Lemma 3.1, Theorem 4.2 and Corollary 4.3; Lemma 4.1 equations (4.2)'))
+        self.assertTrue(ci.leaves_open('Lemma 4.1', 'Lemma 3.1, Theorem 4.2 and Corollary 4.3; Lemma 4.1 equations (4.2)'))
+
     def test_unproved_case_keeps_result_open(self):
         rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
         s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01'), 'Theorem 1, otherwise case': ('frozen', ''), **rest}, [])])

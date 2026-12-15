@@ -319,7 +319,7 @@ def same(a, b):
 PARTIAL = re.compile(r'\b(?:proofs?|steps?|cases?|consequences?|part of|towards?)\b', re.I)
 
 
-# 纯证明步骤和旁注：没做完也不挡它提到的那条主结论
+# 旁注：不以结论打头时，没做完也不挡它提到的那条主结论
 ASIDE = re.compile(r'\b(?:proofs?|steps?|remarks?|examples?|tables?|figures?|after|used|using)\b', re.I)
 PAGE = re.compile(r'^\W*(?:pdf\s+)?pp?\.\s*\d+(?:\s*[-–—]\s*\d+)?\s*[,，:：;·]\s*', re.I)
 
@@ -342,15 +342,64 @@ def states_result(result, label):
     return bool(a and b and a[:2] == b[:2] and _sub_match(a[2], b[2]) and not PARTIAL.search(str(label)))
 
 
+NUM = r"(?:[ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:\.\d+)*|[a-z](?![a-z]))['’*]*"
+ITEM = re.compile(rf'\s*(?:(?:main\s+)?([a-z]+)\.?\s*)?(?<![a-z])({NUM})')
+RANGE_END = re.compile(rf'\s*(?:[-–—~～]|to\b)\s*(?:[a-z]+\.?\s*)?({NUM})')
+PLURAL = {'theorems': 'theorem', 'thms': 'theorem', 'lemmas': 'lemma', 'lemmata': 'lemma', 'propositions': 'proposition',
+          'props': 'proposition', 'corollaries': 'corollary', 'cors': 'corollary'}
+
+
+def _between(lo, hi):
+    """编号范围 1–10、2.1–2.4 里的全部编号；看不懂的只认两头。"""
+    a, b = lo.rpartition('.'), hi.rpartition('.')
+    if a[0] == b[0] and a[2].isdigit() and b[2].isdigit() and 0 < int(b[2]) - int(a[2]) <= 200:
+        return {a[0] + a[1] + str(n) for n in range(int(a[2]), int(b[2]) + 1)}
+    return {lo, hi, f'{lo}-{hi}'}   # 「Theorem 4-1」也可能是一个编号
+
+
+def _listed(label):
+    """标签里并列点名的全部主结论：[(类型, 编号, 子项)]。认「Theorem 1, Theorem 2 and 3」「Theorems 1–10」；
+    「Corollary 5 of Theorem 1」「as in Theorem 24」这类引用不算点名。"""
+    text = re.sub(r'^\W+', '', PAGE.sub('', str(label or '')).lower())
+    starts, depth = [0], 0
+    for m in re.finditer(r'[(（]|[)）]|[,，;；/&、]|\b(?:and|or)\b', text):
+        if m[0] in '(（':
+            depth += 1
+        elif m[0] in ')）':
+            depth = max(0, depth - 1)
+        elif not depth:
+            starts.append(m.end())
+    out, kind, whole = [], None, False   # whole：前一项只写了编号，后面的光编号才接着算（「Theorem 1, n = 2, 3」的 3 不算）
+    for start, end in zip(starts, starts[1:] + [len(text)]):
+        part = text[start:end]
+        m = ITEM.match(part)
+        word = m and m[1]
+        if word:
+            kind = PLURAL.get(word) or (KINDS.get(word) if KINDS.get(word) in CORE_KINDS else None)
+        if not m or not kind or not (word or whole):
+            whole = whole and not re.sub(r'\W|\b(?:and|or)\b', '', part)   # 「, and」中间的空段不打断
+            continue
+        num, rest = m[2].replace('’', "'"), part[m.end():]
+        sub, used = _subitems(rest)
+        stop = RANGE_END.match(rest)
+        out += [(kind, n, sub) for n in (_between(num, stop[1]) if stop else {num})]
+        tail = rest[stop.end() if stop else used:]
+        whole = not re.sub(r'\W|\b(?:and|or)\b', '', tail)
+    return out
+
+
 def leaves_open(result, label):
     """没证完的命题或 skipped 里的一条（标签 label），是不是这条主结论的全部或一部分：是的话这条主结论不算证完。
-    和 states_result 相反，这里宁可多算：「Theorem 1, general case」「Remaining cases of Theorem 1」都算。"""
+    和 states_result 相反，这里宁可多算：「Theorem 1, general case」「Remaining cases of Theorem 1」「Theorems 1–10」都算。
+    只有纯证明步骤，和不以结论打头的旁注（Remark after Theorem 1）不算。"""
     if norm(result) == norm(label):
         return True
-    if ASIDE.search(str(label or '')):
+    if re.search(r'\b(?:proofs?|steps?)\b', str(label or ''), re.I):
         return False
-    a, b = _head(result), _head(label)
-    return (bool(a and a[:2] == b[:2] and _sub_match(a[2], b[2])) if b else same(result, label))
+    a, named = _head(result), _listed(label)
+    if a and named:
+        return any(a[:2] == x[:2] and _sub_match(a[2], x[2]) for x in named)
+    return not ASIDE.search(str(label or '')) and same(result, label)
 
 
 def milder(a, b):
