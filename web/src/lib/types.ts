@@ -169,6 +169,8 @@ export interface Finding {
   model?: string
   /** 没有 arXiv 版本、以 DOI 收录的论文的 DOI（docs/DOI_PAPERS.md）。 */
   doi?: string
+  /** 公示时间（ISO）；早期结果没有。 */
+  at?: string
 }
 
 export interface LeanQueueItem {

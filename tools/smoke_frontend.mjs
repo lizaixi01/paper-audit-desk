@@ -11,6 +11,7 @@
 //       findings 已公示（含早期结果）/复核中两块 + 历史线索 + 标题跳 arXiv + 搜索/分页/深链、
 //       community 分数组成/早期贡献荣誉行/计分规则抽屉 5 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
 //       用户页胶囊选人/?u= 深链/热力图/「这是我」持久化/正在领的论文 + 抽屉、
+//       公告栏弹窗（进站自动弹、三块内容按 data 现算、「不再提醒」、页脚再打开、390px 不溢出；其余套件先静音）、
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
 // 环境变量：CHROME_PATH 指定浏览器可执行文件（Windows 默认找 Chrome/Edge，Ubuntu 默认找 google-chrome）。
 import { spawn, spawnSync } from 'node:child_process';
@@ -65,6 +66,9 @@ let cdp = null;
 let userDataDir = '';
 let cleaned = false;
 let expected = null;
+// 公告栏进站就弹，会盖住别的套件要点的东西：除了公告栏套件，其余都先替用户勾上「不再提醒」。
+const MUTE_BULLETIN = "try { localStorage.setItem('desk.bulletin.off', '1') } catch (e) {}";
+let muteScript = '';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function sleepSync(ms) {
@@ -3239,6 +3243,162 @@ async function suiteMobile() {
   }
 }
 
+/* ── 公告栏弹窗 ─────────────────────────────────────────── */
+
+/** 和 web/src/lib/bulletin.ts 同一口径，从 data 现算（数据一天变几十次，不写死）。 */
+function bulletinExpected() {
+  const tasks = readData('tasks');
+  const credits = readData('lean_credits');
+  const low = v => String(v || '').trim().toLowerCase();
+  const tagged = new Set(tasks.filter(t => String(t.spotlight || '').trim()).map(t => t.id));
+  const KINDS = new Set(['audit', 'main', 'problem', 'problem_misprint']);
+  const sums = new Map();
+  for (const c of credits) {
+    if (!tagged.has(c.paper) || !(Number(c.points) > 0) || low(c.source) !== 'desk') continue;
+    if (!c.user || low(c.user) === 'desk-ai' || !KINDS.has(low(c.kind))) continue;
+    const key = low(c.user) + '\n' + c.paper;
+    sums.set(key, (sums.get(key) || 0) + Number(c.points));
+  }
+  const hunters = [...sums.values()].map(Math.round).sort((a, b) => b - a).slice(0, 4);
+
+  const t = new Date(Date.now() + 8 * 3_600_000);
+  const today = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+  const monday = today - ((new Date(today).getUTCDay() + 6) % 7) * 86_400_000;
+  const ymd = ms => new Date(ms).toISOString().slice(0, 10);
+  const users = readData('activity').users || {};
+  let week = null;
+  for (const [label, from, to] of [['本周', ymd(monday), ymd(today)], ['上周', ymd(monday - 7 * 86_400_000), ymd(monday - 86_400_000)]]) {
+    const rows = Object.entries(users).filter(([u]) => low(u) !== 'desk-ai')
+      .map(([, days]) => Math.round(Object.entries(days).reduce((s, [d, v]) => (d >= from && d <= to ? s + Math.max(0, Number(v) || 0) : s), 0)))
+      .filter(v => v > 0).sort((a, b) => b - a).slice(0, 3);
+    if (rows.length) { week = { label, rows }; break; }
+  }
+
+  const found = readData('overview').found || [];
+  const seen = new Set(found.map(f => f.paper));
+  const early = new Set(readData('findings').filter(f => f.source !== 'desk' && !seen.has(f.paper)).map(f => f.paper));
+  const pending = found.filter(f => f.stage === 'pending').length;
+  const published = found.length - pending + early.size;
+  return { hunters, week, published, pending, any: hunters.length > 0 || !!week || published > 0 };
+}
+
+const BULLETIN_STATE = `(() => {
+  const d = document.querySelector('dialog.bulletin');
+  const flat = el => (el?.textContent || '').replace(/\\s+/g, ' ').trim();
+  const score = el => Number(flat(el).replace(/[^0-9]/g, ''));
+  const section = name => d?.querySelector('[data-bulletin="' + name + '"]');
+  // 量 dialog 本体的布局框：里面的面板进场时有缩放动画，量它会量到动画中途的大小。
+  const panel = d?.getBoundingClientRect();
+  return {
+    open: !!d && d.open && d.matches(':modal'),
+    mounted: !!d,
+    hunters: Array.from(section('hunters')?.querySelectorAll('li .bulletin-score') || []).map(score),
+    hunterTags: Array.from(section('hunters')?.querySelectorAll('li') || []).every(li => !!flat(li.querySelector('.bulletin-tag'))),
+    weekTitle: flat(section('week')?.querySelector('h3')),
+    week: Array.from(section('week')?.querySelectorAll('li .bulletin-score') || []).map(score),
+    problemTitle: flat(section('problems')?.querySelector('h3')),
+    problemRows: section('problems')?.querySelectorAll('li').length || 0,
+    problemText: flat(section('problems')),
+    checked: !!d?.querySelector('.bulletin-mute input')?.checked,
+    off: localStorage.getItem('desk.bulletin.off'),
+    seen: sessionStorage.getItem('desk.bulletin.seen'),
+    box: panel ? { left: Math.round(panel.left), right: Math.round(panel.right), top: Math.round(panel.top), bottom: Math.round(panel.bottom) } : null,
+    vw: innerWidth, vh: innerHeight,
+    overflow: document.documentElement.scrollWidth - innerWidth,
+  };
+})()`;
+
+async function suiteBulletin() {
+  const want = bulletinExpected();
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const opened = label => waitFor(label, async () => {
+    const s = await evaluate(BULLETIN_STATE);
+    return s.open ? s : null;
+  }, NAV_TIMEOUT);
+  const settle = async () => {
+    await waitFor('首页就绪', () => evaluate(READY_HOME), NAV_TIMEOUT);
+    // 没弹的情形要等公告栏的五份数据都到了再下结论。
+    await sleep(1500);
+    return evaluate(BULLETIN_STATE);
+  };
+  const fresh = async () => {
+    await evaluate("sessionStorage.removeItem('desk.bulletin.seen')");
+    await cdp.send('Page.reload');
+  };
+
+  await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: muteScript });
+  try {
+    await goPath('', READY_HOME, '公告栏测试进入首页');
+    await evaluate("localStorage.removeItem('desk.bulletin.off'); sessionStorage.removeItem('desk.bulletin.seen')");
+    await cdp.send('Page.reload');
+
+    if (!want.any) {
+      const none = await settle();
+      check('三块都没内容时进站不弹公告栏', none.open === false, none);
+      return;
+    }
+
+    const first = await opened('进站自动弹出公告栏');
+    check('进站自动弹出公告栏（模态），并记下这次访问已弹过', first.open && first.seen === '1' && first.off === null && first.checked === false, first);
+    check('赏金猎人：行数和分数与 lean_credits × tasks.spotlight 现算一致，每行都有标签',
+      same(first.hunters, want.hunters) && first.hunterTags, { page: first.hunters, want: want.hunters, tags: first.hunterTags });
+    check('得分王：' + (want.week ? want.week.label + '前几名的分数' : '没人得分时不显示') + '与 activity 现算一致',
+      want.week ? first.weekTitle === want.week.label + '得分王' && same(first.week, want.week.rows) : first.weekTitle === '',
+      { title: first.weekTitle, page: first.week, want: want.week });
+    check('实质性问题：只数已公示的（' + want.published + ' 篇），等 AI 复核的只在末行报篇数，并注明未经人工核实',
+      want.published
+        ? first.problemTitle === '发现实质性问题 ' + want.published + ' 篇' && first.problemRows === Math.min(4, want.published)
+          && first.problemText.includes('未经人工核实') && first.problemText.includes('尚未联系作者')
+          && (want.pending ? first.problemText.includes('另有 ' + want.pending + ' 篇等 AI 复核定性') : !first.problemText.includes('等 AI 复核'))
+        : first.problemTitle === '',
+      { title: first.problemTitle, rows: first.problemRows, tail: first.problemText.slice(-60) });
+
+    await evaluate("document.querySelector('dialog.bulletin .bulletin-ok').click()");
+    await waitFor('点「知道了」关闭', async () => !(await evaluate(BULLETIN_STATE)).mounted, 5000);
+    await cdp.send('Page.reload');
+    const again = await settle();
+    check('没勾「不再提醒」：这次访问刷新后不再弹，也没写 localStorage', again.open === false && again.off === null && again.seen === '1', again);
+
+    await fresh();
+    const second = await opened('新的一次访问再弹');
+    check('新的一次访问（sessionStorage 清空）会再弹', second.open, second);
+    await evaluate("document.querySelector('dialog.bulletin .bulletin-mute input').click()");
+    await evaluate("document.querySelector('dialog.bulletin .bulletin-x').click()");
+    const muted = await waitFor('勾「不再提醒」后关闭', async () => {
+      const s = await evaluate(BULLETIN_STATE);
+      return s.mounted ? null : s;
+    }, 5000);
+    check('勾「不再提醒」关闭后写入 localStorage.desk.bulletin.off', muted.off === '1', muted);
+    await fresh();
+    const quiet = await settle();
+    check('勾过「不再提醒」：新的一次访问也不弹', quiet.open === false && quiet.seen === null, quiet);
+
+    await evaluate("document.querySelector('footer [data-open-bulletin]').click()");
+    const manual = await opened('页脚「公告栏」再打开');
+    check('页脚「公告栏」随时能再打开，复选框是勾着的', manual.open && manual.checked === true && same(manual.hunters, want.hunters), manual);
+    await evaluate("document.querySelector('dialog.bulletin .bulletin-mute input').click(); document.querySelector('dialog.bulletin .bulletin-ok').click()");
+    const unmuted = await waitFor('取消勾选后关闭', async () => {
+      const s = await evaluate(BULLETIN_STATE);
+      return s.mounted ? null : s;
+    }, 5000);
+    check('取消勾选再关闭会恢复提醒', unmuted.off === null, unmuted);
+
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+    try {
+      await fresh();
+      const phone = await opened('390px 进站弹出公告栏');
+      check('390px 宽公告栏不超出屏幕、无横向滚动',
+        !!phone.box && phone.box.left >= 0 && phone.box.right <= phone.vw && phone.box.top >= 0 && phone.box.bottom <= phone.vh && phone.overflow <= 1,
+        { box: phone.box, vw: phone.vw, vh: phone.vh, overflow: phone.overflow });
+    } finally {
+      await cdp.send('Emulation.clearDeviceMetricsOverride');
+    }
+  } finally {
+    muteScript = (await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: MUTE_BULLETIN })).identifier;
+    await evaluate("sessionStorage.removeItem('desk.bulletin.seen'); " + MUTE_BULLETIN);
+  }
+}
+
 /* ── 初始化数据期望值 ───────────────────────────────────── */
 
 function readData(name) {
@@ -3650,6 +3810,7 @@ async function main() {
     await cdp.send('Network.enable');
     // 外网字体/GitHub 头像只影响观感，阻断后让断言与首屏更稳定。
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
+    muteScript = (await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: MUTE_BULLETIN })).identifier;
 
     await runSuite('路由', suiteRoutes);
     await runSuite('首页和数据看板', suiteHome);
@@ -3664,6 +3825,7 @@ async function main() {
     await runSuite('service worker', suiteServiceWorker);
     await runSuite('主题', suiteTheme);
     await runSuite('页头', suiteHeader);
+    await runSuite('公告栏', suiteBulletin);
     await runSuite('动效降级', suiteReducedMotion);
     await runSuite('旧地址', suiteLegacy);
     await runSuite('静态产物', suiteStatic);
