@@ -790,7 +790,7 @@ def attached(src):
     return [('refute' if k == 'refute' else 'prove', c) for k, c in ATTACHED.findall(src)]
 
 
-OPEN_SHARE = 3       # 全篇审计分（20×倍数）要求没证完的不超过 1/OPEN_SHARE；不再作为提交硬门槛
+OPEN_SHARE = 3       # 审计分要求没证完的不超过 1/OPEN_SHARE（给多少按证完的条数，见 lean_desk.audited_papers）；不再作为提交硬门槛
 OPEN_MIN = 15        # open 要写清楚卡在哪一步，至少这么多字
 
 

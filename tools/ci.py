@@ -53,7 +53,7 @@ MAX_ADDS_PER_DAY = 100  # 每人每天（UTC）最多推荐几篇：只防脚本
 LEAN_POINTS = dict(
     # 统一积分（2026-12-12）：按篇给分，每项都乘知名度倍数（ci.fame）；每人每篇论文每项只算一次。
     # 全部历史按这套规则重算。2026-12-15 起第二版交给参与者（交一份审一份），加一项复核分。
-    audit=20,           # 审完一篇论文：覆盖全部结论（审计台 AI 清点），没证完的（open）不超过三分之一，其余都证明或证伪
+    audit=20,           # 审完一篇论文：覆盖全部主结论（审计台 AI 清点），写成命题的至少三分之二证完；按证完的条数占全部主结论的比例给，跳过的不给分
     main=30,            # 证出论文的主定理（审计台 AI 指出哪条是主定理；证明要过第二版等价）
     problem=30,         # 找到论文的错：自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 别人盲写的第二版证明等价）
     problem_misprint=5, # 找到错的基础档：Lean 确认后、定性之前先记这档；判为笔误或轻微就停在这档，判为实质性补到 problem（只升不降）
@@ -88,6 +88,11 @@ def is_core_result(label):
         if tok in KINDS:
             return KINDS[tok] in CORE_KINDS
     return False
+
+
+def states_result(label):
+    """命题写的是不是论文的一条主结论本身：「Proof step of Theorem 6.1 …」这类证明里的一步不算证完那条定理。"""
+    return is_core_result(label) and not re.match(r'\W*proof\b', str(label or ''), re.I)
 
 
 def core_results(labels):

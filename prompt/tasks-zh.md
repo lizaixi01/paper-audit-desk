@@ -26,7 +26,7 @@
 
 ## ③ 未覆盖的四类主结论
 
-已清点但还没被任何人覆盖的四类主结论（Theorem / Lemma / Proposition / Corollary）立即开放接力。只写这几条（label 用论文里的编号），`python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait`，在补上的结论里证出主定理或找到错照常计分，大家合起来覆盖全篇且证完至少 2/3 按覆盖条数分全篇审计分。
+已清点但还没被任何人覆盖的四类主结论（Theorem / Lemma / Proposition / Corollary）立即开放接力。只写这几条（label 用论文里的编号），`python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait`，在补上的结论里证出主定理或找到错照常计分，大家合起来覆盖全篇、且写成命题的证完至少 2/3，就给审计分：按各人证完的条数占全部主结论的比例给：全部证完拿满，写进 skipped 的不给分，同一条只归最先证完的人。
 
 ## 不能做的
 

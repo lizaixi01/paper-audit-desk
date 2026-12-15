@@ -245,7 +245,7 @@ class Flow(FlowBase):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1', coverage=dict(results=['Theorem 1'], missing=[]))}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='retired', equiv=[],
                                reviews=[dict(user='r', issue=5, verdict='ok')], reports=[dict(user='m', issue=6, status='accepted')]),
-            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', status='proved', equiv=[],
+            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', label='Theorem 1', status='proved', equiv=[],
                                reviews=[dict(user='r', issue=5, verdict='ok'), dict(user='q', issue=7, verdict='ok')],
                                reports=[], result=dict(user='p', issue=8))})
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
@@ -276,6 +276,50 @@ class Flow(FlowBase):
         s['claims']['A1.claim_2']['status'] = 'frozen'
         s['claims']['A1.claim_1']['status'] = 'frozen'
         self.assertEqual(lean_desk.audited_papers(s), {})                 # 没证完的超过三分之一
+
+    def audit_state(self, forms):
+        """forms：[(形式化, 用户, issue, {结论: (状态, 证完时间)}, 缺的结论)]；没写也不缺的就是写进了 skipped。"""
+        res = [f'Theorem {i}' for i in range(1, 11)]
+        s = dict(forms={}, claims={})
+        for fid, user, issue, claims, missing in forms:
+            s['forms'][fid] = dict(id=fid, user=user, issue=issue, paper='1', coverage=dict(results=res, missing=missing))
+            for n, (label, (status, at)) in enumerate(claims.items(), 1):
+                cid = f'{fid}.claim_{n}'
+                s['claims'][cid] = dict(id=cid, form=fid, paper='1', user=user, label=label, status=status, equiv=[], reviews=[],
+                                        reports=[], result=dict(kind='prove', user=user, issue=issue, at=at) if at else None)
+        return s
+
+    def shares(self, s):
+        return {u: round(x, 3) for u, (x, _) in (lean_desk.audited_papers(s).get('1') or {}).get('shares', {}).items()}
+
+    def test_skipped_results_earn_nothing(self):
+        """只证 1 条、其余 9 条写进 skipped：算审完，但只给 1/10。"""
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.1})
+        self.assertEqual([r['points'] for r in lean_desk.credits(s, lambda p: 10) if r['kind'] == 'audit'], [20])
+
+    def test_late_copy_of_covered_results_takes_no_share(self):
+        """a 证完 9 条，b 补最后 1 条时把其余 9 条也写进 skipped，或原样重写重证一遍：a 的份额都不变。"""
+        nine = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(1, 10)}
+        last = {'Theorem 10': ('proved', '2026-12-05')}
+        a = ('A1', 'a', 1, nine, ['Theorem 10'])
+        self.assertEqual(self.shares(self.audit_state([a, ('A2', 'b', 2, last, [])])), {'a': 0.9, 'b': 0.1})
+        copy = {**{k: ('proved', '2026-12-05') for k in nine}, **last}
+        self.assertEqual(self.shares(self.audit_state([a, ('A2', 'b', 2, copy, [])])), {'a': 0.9, 'b': 0.1})
+
+    def test_result_goes_to_whoever_finished_first(self):
+        """a 先写但还没证，b 后写先证完：归 b；a 之后再证完也不抢回，b 的分不会掉。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        b = ('A2', 'b', 2, {'Theorem 1': ('proved', '2026-12-03')}, [f'Theorem {i}' for i in range(2, 11)])
+        for mine in (('frozen', ''), ('proved', '2026-12-09')):
+            self.assertEqual(self.shares(self.audit_state([('A1', 'a', 1, {'Theorem 1': mine, **rest}, []), b])), {'a': 0.9, 'b': 0.1})
+
+    def test_split_parts_and_proof_steps(self):
+        """一条分几小条写的要全证完才算；「Proof step of Theorem …」只是证明里的一步，不算证完那条定理。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(3, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1 (i)': ('proved', '2026-12-01'), 'Theorem 1 (ii)': ('frozen', ''),
+                                             'Proof step of Theorem 2: kernel': ('proved', '2026-12-01'), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.8})
 
     def test_uncounted_coverage_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={

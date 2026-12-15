@@ -1199,7 +1199,7 @@ class OneShot(base.FlowBase):
         self.assertEqual(ci.open_missing(lean_desk.state(), '2501.00001'), ['Lemma 3', 'Theorem 4', 'Corollary 5'])
         self.act('formalise 2501.00001', base.FORM, 'alice', 12)
         self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}, coverage=dict(results=cov['results'], missing=[])))
-        self.assertEqual(pts('alice'), [20])                             # 补全后：审完一篇
+        self.assertEqual(pts('alice'), [8])                              # 补全后算审完；5 条主结论只证完 2 条（其余跳过）：20 × 2/5
         out = self.act('formalise 2501.00001', base.FORM, 'carol', 13)
         self.assertIn('已由 `alice`', out)
         self.assertIn('待接力的 open 命题', out)

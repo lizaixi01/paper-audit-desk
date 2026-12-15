@@ -263,7 +263,7 @@ class Flow(base.FlowBase):
         self.assertEqual(sorted(r['claim'] for r in res['results'] if r['kind'] == 'second'), ['A10.claim_1', 'A10.claim_2'])
         self.assertTrue(self.claim('A10.claim_1')['equiv'])
         rows = [(r['kind'], r['points']) for r in lean_desk.credits(lean_desk.state())]
-        self.assertIn(('audit', 20), rows)                                    # 等价通过：证完 2/3，审完一篇
+        self.assertIn(('audit', 13), rows)                                    # 等价通过：证完 2/3，算审完，给 20 × 2/3
         self.assertTrue(any('证明现在生效' in n['text'] for n in notes))
 
     def test_missing_result_still_freezes_valid_claims_and_allows_appeal(self):

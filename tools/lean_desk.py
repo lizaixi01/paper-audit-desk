@@ -1386,7 +1386,7 @@ def apply_ai(s, v, write=False):
             cover = ('' if not core_n else
                      f'\n\n覆盖率：论文 {core_n} 条主结论（定理/引理/命题/推论），覆盖 {frac:.0%}' +
                      (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。合格的命题已照常冻结；'
-                      f'覆盖全部主结论且证完至少 2/3 可拿全篇审计分，未覆盖结论已向所有人开放接力。'
+                      f'覆盖全部主结论、且写成命题的证完至少 2/3 才给审计分（按证完的条数给，跳过的不给），未覆盖结论已向所有人开放接力。'
                       if missing else '，全部覆盖。'))
             frozen_ids = [cid for cid, st in result.items() if st == 'frozen']
             next_cmd = f'python3 desk.py solve {f["id"]} proofs.lean --wait --json' if frozen_ids else 'python3 desk.py mine --json'
@@ -1424,7 +1424,7 @@ def apply_ai(s, v, write=False):
         if missing:   # 全覆盖的不打扰；缺的才通知
             notes.append((f['issue'], f'审计台 AI 补清点了 `{f["id"]}` 的覆盖率（早期形式化审核时没有清点，'
                           f'统一积分要覆盖全部主结论才算审完一篇）：论文 {core_n} 条主结论，覆盖 {frac:.0%}。'
-                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n审完一篇 = 20 × 知名度倍数，要覆盖全部主结论。'
+                          f'没有写、也没在 skipped 里写明原因的：{"、".join(missing[:30])}。\n\n审完一篇最多 20 × 知名度倍数，要覆盖全部主结论，按证完的条数给（跳过的不给）。'
                           f'你可以补交一份包含这些结论的形式化，未覆盖结论也已向所有人开放接力。' +
                           result_tag('ai-cover', 'ok', id=f['id'], coverage=round(frac, 3), missing=missing,
                                      next='python3 desk.py mine --json', message='补全后重新 formalise（或在 skipped 写明原因）')))
@@ -2405,9 +2405,10 @@ def overview(s, old, found_list=None, queue=None):
 
 
 def audited_papers(s):
-    """审完的论文：所有人（审计台 AI 除外）的形式化合起来覆盖了论文全部结论（审计台 AI 清点，写不出的在 skipped 写明原因也算），
-    这些形式化里没证完的（含待审、被判 problem 的）不超过三分之一，其余都已证明（过了第二版等价）或证伪。
-    返回 {论文: {'shares': {用户: (份额, 他覆盖最多的那份形式化)}}}；份额按各人覆盖的结论条数，合计为 1。"""
+    """审完的论文：所有人（审计台 AI 除外）的形式化合起来覆盖了论文全部主结论（审计台 AI 清点，写不出的在 skipped 写明原因也算覆盖），
+    这些形式化里没证完的命题（含待审、被判 problem 的）不超过三分之一，其余都已证明（过了第二版等价）或证伪。
+    返回 {论文: {'shares': {用户: (份额, 他证完最多的那份形式化)}}}。份额 = 归他的证完条数 ÷ 论文主结论总条数：
+    只写进 skipped 的谁都不算，所以合计可以小于 1；同一条几个人都证完的，只归最先证完的人，后来重复交的不分。"""
     by_paper = {}
     alive = {}
     for c in s['claims'].values():
@@ -2418,29 +2419,41 @@ def audited_papers(s):
             continue
         if f['id'] in alive or f.get('all_skipped'):
             by_paper.setdefault(f['paper'], []).append(f)
+    done = lambda c: c['status'] == 'refuted' or proof_counts(c, s)
     out = {}
     for paper, forms in by_paper.items():
         ref = max((ci.core_results(f['coverage']['results']) for f in forms), key=len)   # 清点出四类主结论最多的那次为准
         if not ref:
             continue
-        def covers(f):
-            frac, missing = ci.coverage(f)
-            got = [r for r in ci.core_results(f['coverage']['results']) if not any(ci.same(r, x) for x in missing)]
-            return {r for r in ref if any(ci.same(r, x) for x in got)}
-        cov = {f['id']: covers(f) for f in forms}
-        if set().union(*cov.values()) != set(ref):
-            continue
-        mine = [c for f in forms for c in alive.get(f['id'], [])]
-        done = [c for c in mine if c['status'] == 'refuted' or proof_counts(c, s)]
-        if not done or 3 * (len(mine) - len(done)) > len(mine):
-            continue
-        per_user = {}   # 用户 → (他覆盖的结论集合, 覆盖最多的那份形式化)
+        ref = list(dict.fromkeys(ref))
+        covered, first = set(), {}   # first：结论 → (证完时间, issue, 形式化)，取最早的
         for f in forms:
-            u = f['user']
-            got, best = per_user.get(u.lower(), (set(), f))
-            per_user[u.lower()] = (got | cov[f['id']], f if len(cov[f['id']]) >= len(cov[best['id']]) else best)
-        total = sum(len(g) for g, _ in per_user.values())
-        out[paper] = dict(shares={best['user']: (len(g) / total, best) for g, best in per_user.values() if g})
+            _, missing = ci.coverage(f)
+            got = [r for r in ci.core_results(f['coverage']['results']) if not any(ci.same(r, x) for x in missing)]
+            mine = [c for c in alive.get(f['id'], []) if ci.states_result(c.get('label'))]
+            for r in ref:
+                if not any(ci.same(r, x) for x in got):
+                    continue
+                covered.add(r)
+                cs = [c for c in mine if ci.same(r, c['label'])]
+                if not cs:   # 写在 skipped 里：算覆盖，不算证完
+                    continue
+                if all(done(c) for c in cs):   # 分成几小条写的，全部证完才算
+                    at = max((c.get('result') or {}).get('at') or '' for c in cs)
+                    key = (at, f.get('issue') or 0, f['id'])
+                    first[r] = min(first.get(r, key), key)
+        claims = [c for f in forms for c in alive.get(f['id'], [])]
+        if covered != set(ref) or not first or 3 * sum(not done(c) for c in claims) > len(claims):
+            continue
+        per_user = {}   # 用户 → {形式化: 归他的证完条数}
+        for _, _, fid in first.values():
+            n = per_user.setdefault(s['forms'][fid]['user'].lower(), {})
+            n[fid] = n.get(fid, 0) + 1
+        shares = {}
+        for n in per_user.values():
+            best = s['forms'][max(n, key=n.get)]
+            shares[best['user']] = (sum(n.values()) / len(ref), best)
+        out[paper] = dict(shares=shares)
     return out
 
 
@@ -2466,7 +2479,7 @@ def credits(s, mult=lambda paper: 1):
         if key not in best or row['points'] > best[key]['points']:
             best[key] = row
     once_rows = {}
-    # 审完一篇论文：大家的形式化合起来覆盖了论文全部结论，20 × 倍数按各人覆盖的结论条数分（一个人写全就全拿）
+    # 审完一篇论文：大家的形式化合起来覆盖了论文全部主结论，20 × 倍数按各人证完的条数占全部主结论的比例给（一个人全证完就全拿）
     for paper, a in audited_papers(s).items():
         m = mult(paper)
         for user, (share, f) in a['shares'].items():
