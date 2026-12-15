@@ -719,7 +719,8 @@ def duty_pool(s, duties):
     at = lambda c: (c.get('result') or {}).get('at') or (s['forms'].get(c['form']) or {}).get('at') or ''
     # 等冻结的从新交的派起：越新的离 AI 兜底越远，复核人时间越宽裕
     newest_first = lambda c: ''.join(chr(0x10FFFF - ord(ch)) for ch in at(c)) if c['status'] == 'pending' else at(c)
-    return sorted(xs, key=lambda c: (rank.get(c['status'], 2), newest_first(c), c['id']))
+    # 清仓批次（AI 以前写的、判不出的旧第二版，派人重写）排在新交的后面：先保证新交的陈述有人复核
+    return sorted(xs, key=lambda c: (legacy(s, c), rank.get(c['status'], 2), newest_first(c), c['id']))
 
 
 def assign_duties(s, duties, user, issue, k=DUTY_BATCH):
