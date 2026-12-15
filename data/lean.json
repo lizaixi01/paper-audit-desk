@@ -738956,7 +738956,7 @@
     }
    },
    "frozen_at": "2026-12-15T01:21:44Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -738964,15 +738964,18 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "second_hint": "- Lean quantifies C_E over all real numbers: ∀ S N k C_E : ℝ, ... log(...) ≤ C_E ∧ C_E ≤ log(...). The paper's C_E is not arbitrary; it is the specific entanglement-assisted capacity of the quantum Gaussian channel with parameters S (average input energy), N (noise), and k (attenuation/amplification), defined in §III.A by Eq. (Gaussian-CE) and discussed immediately before Eq. (r-0-bounds-bigk) (Eq. 80). Making C_E universally quantified strengthens/changes the statement, e.g. to C_E values far above the upper bound.\n- Lean assumes only 0 < N, whereas the printed upper bound in Eq. (r-0-bounds-bigk) (Eq. 80) has denominator N-1, $\\log(1+k^2(S+1)/(N-1))$ for k ≤ 1, in the paragraph deriving it by simulating the channel with a classical Gaussian channel of positive noise variance. The Lean statement therefore also covers 0 < N ≤ 1, where that printed denominator is non-positive and the paper's bound is not stated in that form; the hypothesis N > 1 from the printed expression is missing.",
-   "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
-   "judge_held": {
-    "votes": [
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
      {
       "severity": "笔误",
       "reason": "In §III.A, Eq.(80)'s attenuator lower bound is contradicted by the formalised counterexample k=1/2, N=4, S=24. However, the preceding coherent-state measurement argument explicitly gives received signal strength k²S and noise N+1 for k≤1, so the intended lower bound is log(1+k²S/(N+1)); Eq.(80)'s denominator N/k²+1 is a local algebraic misprint. This does not affect Theorem 1, and §III expressly declines to claim a proof of the capacity formula for continuous channels.",
@@ -738980,7 +738983,20 @@
       "model": "step-5"
      }
     ],
-    "key": "Audit.A3828.refute_claim_23"
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "k=1/2, N=4, S=24\noutput energy S' = k^2*S+N = 10\nD^2 = 625, D = 25; entropy-exchange arguments = 5, 19\nC_E = g(24)+g(10)-g(5)-g(19) = log2(R), with R < 41/17 exactly: True\nexact check: R < 41/17 is True\nprinted lower bound = log2(41/17) ~= 1.270089163368\nactual C_E = log2(R) ~= 1.263697910988\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Instance from the Lean refutation of the printed attenuator bounds:\n# k = 1/2, N = 4, S = 24, with k <= 1, N > 1, S >= 0.\nk = Fraction(1, 2)\nN = Fraction(4)\nS = Fraction(24)\n\nassert 0 < k <= 1\nassert 1 < N\nassert 0 <= S\n\n# For k <= 1, the output energy is S' = k^2*S + N.\ny = k * k * S + N\nassert y == 10\n\n# D = sqrt((S + S' + 1)^2 - 4*k^2*S*(S+1))\ndisc = (S + y + 1) ** 2 - 4 * k * k * S * (S + 1)\nassert disc == 625\nD = Fraction(25)\nassert D * D == disc\n\n# Entropy-exchange arguments in the printed Gaussian C_E formula:\n# ((D + S' - S - 1)/2, (D - S' + S - 1)/2) = (5, 19)\na1 = (D + y - S - 1) / 2\na2 = (D - y + S - 1) / 2\nassert a1 == 5 and a2 == 19\n\n# Thermal entropy g(n) = (n+1)*log2(n+1) - n*log2(n)\n#                     = log2((n+1)^(n+1) / n^n)   for integer n > 0.\n# Hence C_E = g(24) + g(10) - g(5) - g(19) = log2(R), exactly:\ndef thermal_log_argument(n: int) -> Fraction:\n    assert n > 0\n    return Fraction(n + 1, 1) ** (n + 1) / Fraction(n, 1) ** n\n\nR = (\n    thermal_log_argument(24) * thermal_log_argument(10)\n    / (thermal_log_argument(5) * thermal_log_argument(19))\n)\nassert R > 0\n\n# Printed lower bound for k <= 1:\n# log2(1 + S/(N/k^2 + 1)) <= C_E\nlower_arg = 1 + S / (N / (k * k) + 1)\nassert lower_arg == Fraction(41, 17)\n\n# Exact rational comparison (no floating point in the decision):\n# R < 41/17  implies  log2(R) < log2(41/17), i.e. C_E below the printed lower bound.\nviolates_lower = R < lower_arg\nprint(f\"k={k}, N={N}, S={S}\")\nprint(f\"output energy S' = k^2*S+N = {y}\")\nprint(f\"D^2 = {disc}, D = {D}; entropy-exchange arguments = {a1}, {a2}\")\nprint(f\"C_E = g(24)+g(10)-g(5)-g(19) = log2(R), with R < 41/17 exactly: {violates_lower}\")\nprint(f\"exact check: R < 41/17 is {R < lower_arg}\")\nprint(f\"printed lower bound = log2(41/17) ~= {math.log2(float(lower_arg)):.12f}\")\nprint(f\"actual C_E = log2(R) ~= {math.log2(float(R)):.12f}\")\nif violates_lower:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T19:33:05Z",
+    "passed": true,
+    "publish_at": "2026-12-15T19:33:05Z"
    }
   },
   "A3828.claim_24": {
