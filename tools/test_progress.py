@@ -1,6 +1,7 @@
 """网页「我的进度」(data/progress.json) 的测试：判定和 desk.py mine 同一份，这里只核对翻译和汇总。
   python3 -m unittest tools/test_progress.py"""
 import json, sys, unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -115,6 +116,11 @@ if __name__ == '__main__':
 
 class DutiesAndOwners(unittest.TestCase):
     """交一份审一份：派给我的复核进「我的进度」，命题列表能看到这条现在等谁。"""
+
+    def setUp(self):
+        p = mock.patch.object(lean_desk, 'PEER_CUTOFF', '2000-01-01T00:00:00Z')   # 往前拨的时间不落进清仓批次
+        p.start()
+        self.addCleanup(p.stop)
 
     def state(self):
         now = ci.now()
