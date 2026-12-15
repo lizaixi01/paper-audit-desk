@@ -607054,7 +607054,7 @@
    "label": "Proposition (prop:approx-asymptotics)",
    "original": "For all positive integers r, 1/(2r) < gamma - L_r < (r+2)/(2r(r+1)), where L_r = H_{r-1} - log(r), H_r the r-th harmonic number and gamma the Euler-Mascheroni constant.",
    "plain": "命题 prop:approx-asymptotics（附录）：对一切正整数 r，1/(2r) < γ − L_r < (r+2)/(2r(r+1))，其中 L_r = H_{r-1} − log r，H_n 是第 n 个调和数，γ 是欧拉常数。忠实写好一般量词（∀ r≥1），不代入特例。H_{r-1} 用 Mathlib 的 harmonic (r-1)（ℚ cast 到 ℝ，其定义 Σ_{k=1}^{n} 1/k 与论文一致），γ 用 Real.eulerMascheroniConstant。仅陈述，证明暂缓（论文用 Δ_k 面积估计，需实分析细节），待陈述冻结后另行 solve。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -607067,7 +607067,20 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 4109,
+    "at": "2026-12-15T14:03:04Z",
+    "module": "Sub.S4109",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "frozen_at": "2026-12-14T11:37:30Z",
    "open": "该命题是欧拉常数紧估计 1/(2r) < γ-(H_{r-1}-log r) < (r+2)/(2r(r+1))，等价于经典余项界 1/(2(r+1)) < H_r-log r-γ < 1/(2r)。证明需梯形法/Euler-Maclaurin 二阶余项对调和数作 1/(2r) 精度估计；Mathlib 仅有 log(n+1)<=H_n<=1+log n 粗界（Bounds.lean）及 eulerMascheroniSeq/Seq' 的 ~1/r 精度夹逼（EulerMascheroni.lean），没有欧拉常数余项的 1/(2r) 紧估计定理，也没有现成的 log(1+1/n) 二阶上下界组合可用。无法在合理规模内从零重建该二阶估计，也找不到反例（命题数值上成立）。",
    "stuck": {
