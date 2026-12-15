@@ -413,9 +413,14 @@ export interface ProgressData {
   stages: string[]
   kinds: Record<string, ProgressKind>
   users: Record<string, ProgressUser>
-  /** 每条没走完的命题现在等谁：[用户名（'' 是还没人接，desk-ai 是审计台 AI）, owner_says 的代码]。旧数据没有。 */
-  owners?: Record<string, [string, string]>
-  owner_says?: Record<string, string>
+}
+
+/** data/owners.json（tools/lean_desk.py claim_owners）：每条没走完的命题现在等谁。前端只翻译，不自己推导。 */
+export interface OwnersData {
+  schema: number
+  /** [用户名（'' 是还没人接，desk-ai 是审计台 AI）, says 的代码] */
+  owners: Record<string, [string, string]>
+  says: Record<string, string>
 }
 
 export interface DataMap {
@@ -436,6 +441,7 @@ export interface DataMap {
   agents: AgentsData
   ai_usage: AiUsageRow[]
   progress: ProgressData
+  owners: OwnersData
 }
 
 export type DataName = keyof DataMap

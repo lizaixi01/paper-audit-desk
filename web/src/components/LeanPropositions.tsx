@@ -27,7 +27,7 @@ import {
   searchLeanEntries,
   type LeanFormEntry,
 } from '../lib/lean'
-import type { LeanClaim, LeanData, LeanFormSkipped, ProgressData } from '../lib/types'
+import type { LeanClaim, LeanData, LeanFormSkipped, OwnersData } from '../lib/types'
 import { claimOwner, type ClaimOwner } from '../lib/owners'
 
 const PAGE_SIZE = 20
@@ -40,12 +40,12 @@ const filters = [
 ] as const
 const densityKey = 'desk.lean.compact'
 
-/** 命题「谁负责」：后端 progress.json 的 owners（lean_desk.claim_owner），没加载到就不显示。 */
-const OwnerCtx = createContext<Pick<ProgressData, 'owners' | 'owner_says'> | null>(null)
+/** 命题「谁负责」：后端 data/owners.json（lean_desk.claim_owners），没加载到就不显示。 */
+const OwnerCtx = createContext<OwnersData | null>(null)
 
 export default function LeanPropositions({ lean, titles, published, loading = false, emptyPaper, owners }: {
   emptyPaper?: React.ReactNode
-  owners?: Pick<ProgressData, 'owners' | 'owner_says'> | null
+  owners?: OwnersData | null
   lean?: LeanData | null
   titles: Record<string, string>
   published: ReadonlySet<string>

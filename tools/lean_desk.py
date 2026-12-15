@@ -2126,6 +2126,8 @@ OWNER_SAYS = {   # 命题「谁负责」的说明（progress.json 里只存代�
     'second': '等派人复核：照原文盲写第二版，证出等价才算独立核对',
     'equiv': '复核：证明自己的第二版和原版等价',
     'differ': '两版证不出等价，审计台 AI 对照原文判是哪一版读错',
+    'auto_equiv': '审计台 AI 写的第二版，在试自动证明两版等价',
+    'fallback': '72 小时没人复核，审计台 AI 兜底审核写法',
     'fix': '按意见改好重交，或申诉一次',
     'appeal': '申诉复审',
     'solve': '证明它成立，或找反例推翻它',
@@ -2137,29 +2139,39 @@ OWNER_SAYS = {   # 命题「谁负责」的说明（progress.json 里只存代�
 }
 
 
-def claim_owner(s, c, duties):
-    """这条命题现在等谁（网页命题列表的「谁负责」）：(用户名或 ''、OWNER_SAYS 的代码)。已经走完的、作废的返回 None。
-    和 desk.mine_rows / duty_rows 同一套判断：派了复核的是复核人；交了第二版没证等价的是第二版作者；
-    没人接的是 ''（等派人）；要形式化者动手的是形式化者；审计台 AI 在处理的是 desk-ai。"""
+def claim_owner(s, c, duties, ctx=None):
+    """这条命题现在等谁（网页命题列表的「谁负责」）：(用户名或 ''、OWNER_SAYS 的代码)。已经走完的、作废的、
+    没人会处理的（旧版、裁判判完停住的）返回 None。和真实排程同一套条件：
+    ctx = dict(active=active_second_claims 的编号, due=review_due_forms)，由 claim_owners 一次算好传进来。"""
+    if ctx is None:
+        ctx = dict(active={x['id'] for x in active_second_claims(s)}, due=review_due_forms(s))
     st, cid, author = c.get('status'), c['id'], c.get('user') or ''
     if st in (None, 'retired', 'second') or author.lower() == AI_USER or c['form'] in _superseded_cached(s):
         return None
     sec = s['forms'].get(second_id(cid)) or {}
     def review(waiting):
+        if cid not in ctx['active']:   # 排程不会派它（被新版覆盖、还带 disputed 的旧提交）：不说「等派人」
+            return None
         d = duties.get(cid)
         if d:
             return d['user'], 'duty'
-        if sec.get('second_of') == cid and not second_done(s, c) and not replaceable_second(s, c):
-            if sec.get('user', '').lower() == AI_USER or c.get('differ') or not _retryable_equiv_window(s, c):
-                return AI_USER, 'differ'
-            return sec.get('user') or '', 'equiv'
+        if sec.get('second_of') == cid and not replaceable_second(s, c):
+            if c.get('differ'):   # 裁判已经判完、停住了（原版读错不确认，或说不清等人看）
+                return None
+            if sec.get('user', '').lower() == AI_USER:
+                return AI_USER, 'auto_equiv'
+            if _retryable_equiv_window(s, c):
+                return sec.get('user') or '', 'equiv'
+            return AI_USER, 'differ'
         return '', waiting
+    if (c.get('appeal') or {}).get('status') == 'open':   # 先于 disputed：申诉中的命题状态还是 disputed
+        return AI_USER, 'appeal'
     if st == 'pending':
+        if c['form'] in ctx['due'] and not duties.get(cid):
+            return AI_USER, 'fallback'
         return review('review')
     if st == 'disputed':
         return author, 'fix'
-    if st == 'appealing' or (c.get('appeal') or {}).get('status') == 'open':
-        return AI_USER, 'appeal'
     if st == 'frozen':
         return ('', 'stuck') if c.get('stuck') else (author, 'solve')
     if st in ('proved', 'refuted') and needs_second(c, s) and not second_done(s, c):
@@ -2173,6 +2185,21 @@ def claim_owner(s, c, duties):
         if not c.get('judge') and not c.get('checked'):
             return AI_USER, 'judge'
     return None
+
+
+def claim_owners(s, duties):
+    """data/owners.json：每条没走完的命题现在等谁。单独一份（几千条），命题页不用为它下载整份 progress.json。"""
+    ctx = dict(active={x['id'] for x in active_second_claims(s)}, due=review_due_forms(s))
+    owners = {}
+    for c in s.get('claims', {}).values():
+        try:
+            o = claim_owner(s, c, duties, ctx)
+        except Exception as e:  # noqa: BLE001 一条坏记录不能拖垮整份
+            print(f'owners: 跳过 {c.get("id")}：{e!r}', file=sys.stderr)
+            continue
+        if o:
+            owners[c['id']] = [o[0], o[1]]   # [谁（'' 是还没人接）, OWNER_SAYS 的代码]
+    return dict(schema=1, owners=owners, says=OWNER_SAYS)
 
 
 def _retryable_equiv_window(s, c):
@@ -2256,18 +2283,8 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
         out[key] = dict(user=user, points=round(points.get(key, 0), 2), **tot,
                         act_papers=sum(p['act'] for p in plist), claimed=sum('claimed' in p for p in plist), papers=plist,
                         duties=mine_duties)
-    owners = {}
-    for c in s.get('claims', {}).values():
-        try:
-            o = claim_owner(s, c, duties)
-        except Exception as e:  # noqa: BLE001 一条坏记录不能拖垮整份进度
-            print(f'progress: 跳过 {c.get("id")} 的负责人：{e!r}', file=sys.stderr)
-            continue
-        if o:
-            owners[c['id']] = [o[0], o[1]]   # [谁（'' 是还没人接）, OWNER_SAYS 的代码]：省地方，一共几千条
     return dict(schema=1, stages=PROGRESS_STAGES,
-                kinds={k: dict(stage=a, tone=b, say=c) for k, (a, b, c) in PROGRESS_KINDS.items()}, users=out,
-                owners=owners, owner_says=OWNER_SAYS)
+                kinds={k: dict(stage=a, tone=b, say=c) for k, (a, b, c) in PROGRESS_KINDS.items()}, users=out)
 
 
 def sync(s):
@@ -2291,7 +2308,9 @@ def save_progress(s, credit_rows=None):
     """写 data/progress.json。sync 时写；领取论文（ci.claim）不走 sync，也单独调一次，新领的论文马上出现在进度里。"""
     titles = {t['id']: t.get('title') for t in ci.load('papers.json', []) + ci.load('tasks.json', []) if t.get('id')}
     credit_rows = ci.load('lean_credits.json', []) if credit_rows is None else credit_rows
-    ci.save('progress.json', user_progress(s, ci.load('claims.json', {}), titles, credit_rows, load_duties(s)))
+    duties = load_duties(s)
+    ci.save('progress.json', user_progress(s, ci.load('claims.json', {}), titles, credit_rows, duties))
+    ci.save('owners.json', claim_owners(s, duties))
 
 
 if __name__ == '__main__':

@@ -167,7 +167,7 @@ function Duties({ duties, who }: { duties: ProgressDuty[]; who: string }) {
     <section className="mp-duties" data-mp-duties={duties.length} aria-label="派给你的复核">
       <h3 className="mp-h3">派给{who}的复核 <span className="num text-dim">{duties.length}</span></h3>
       <p className="mp-note">
-        交一份审一份：{pending ? <>{who}领论文时被派了 <b className="num">{pending}</b> 条别人的结论，只照论文原文再写一版 Lean（不看原版），一天内交。</> : null}
+        交一份审一份：{pending ? <>{who}被派了 <b className="num">{pending}</b> 条别人的结论，只照论文原文再写一版 Lean（不看原版），一天内交。</> : null}
         交了第二版的，再证明它和原版等价，证出来就算复核完成、拿复核分。
       </p>
       <ul className="mp-duty-list">

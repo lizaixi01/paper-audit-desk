@@ -139,13 +139,31 @@ class DutiesAndOwners(unittest.TestCase):
         self.assertEqual(bob['duties'][0]['label'], 'Theorem 1')
         self.assertIn('second A1.claim_1', bob['duties'][0]['next'])
         self.assertEqual(bob['papers'], [])
-        o = d['owners']
+        o = lean_desk.claim_owners(s, duties)['owners']
         self.assertEqual(o['A1.claim_1'], ['Bob', 'duty'])
         self.assertEqual(o['A1.claim_2'], ['', 'review'])       # 还没派出去
-        self.assertIn('等派人', d['owner_says']['review'])
-        self.assertEqual(o['A1.claim_3'], ['Alice', 'solve'])       # 冻结了，等形式化者证明
+        self.assertIn('等派人', lean_desk.OWNER_SAYS['review'])
+        self.assertEqual(o['A1.claim_3'], ['Alice', 'solve'])   # 冻结了，等形式化者证明
         self.assertEqual(o['A2.claim_1'], ['Bob', 'equiv'])     # 交了第二版，等他证等价
-        s['forms']['A2s1']['at'] = '2026-01-01T00:00:00Z'      # 宽限期过了：轮到审计台 AI 裁判
-        self.assertEqual(lean_desk.user_progress(s, {}, {}, [], duties)['owners']['A2.claim_1'], ['desk-ai', 'differ'])
         self.assertNotIn('A2s1.claim_1', o)
         self.assertEqual(d['users']['alice']['duties'], [])
+        s['forms']['A2s1']['at'] = '2026-01-01T00:00:00Z'      # 宽限期过了：轮到审计台 AI 裁判
+        self.assertEqual(lean_desk.claim_owners(s, duties)['owners']['A2.claim_1'], ['desk-ai', 'differ'])
+        s['claims']['A2.claim_1']['differ'] = dict(outcome='unclear')   # 裁判判完停住：不说 AI 在判
+        self.assertNotIn('A2.claim_1', lean_desk.claim_owners(s, duties)['owners'])
+        s['forms']['A1']['at'] = '2026-01-01T00:00:00Z'        # 72 小时没人接：AI 兜底审核；已派出的照旧是复核人
+        o = lean_desk.claim_owners(s, duties)['owners']
+        self.assertEqual((o['A1.claim_1'], o['A1.claim_2']), (['Bob', 'duty'], ['desk-ai', 'fallback']))
+
+    def test_appeal_on_disputed_claim_is_desk_ai(self):
+        s, duties = self.state()
+        s['claims']['A1.claim_2'].update(status='disputed', appeal=dict(status='open', issue=7))
+        self.assertEqual(lean_desk.claim_owners(s, duties)['owners']['A1.claim_2'], ['desk-ai', 'appeal'])
+
+    def test_proved_claim_not_in_the_duty_pool_has_no_owner(self):
+        """排程不会派的（还带 disputed 的旧提交上证明成立的）不能显示「等派人」。"""
+        s, duties = self.state()
+        s['forms']['A1']['package'] = True
+        s['claims']['A1.claim_3']['status'] = 'proved'
+        s['claims']['A1.claim_2']['status'] = 'disputed'
+        self.assertNotIn('A1.claim_3', lean_desk.claim_owners(s, duties)['owners'])

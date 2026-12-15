@@ -2841,8 +2841,8 @@ async function suiteLegacy() {
     legacyUser);
 
   {
-    // 命题列表的「谁负责」只翻译 progress.json 的 owners（lean_desk.claim_owner）：挑一篇有负责人的论文，打开看第一条。
-    const prog = existsSync(join(ROOT, 'data', 'progress.json')) ? readData('progress') : null;
+    // 命题列表的「谁负责」只翻译 data/owners.json（lean_desk.claim_owners）：挑一篇有负责人的论文，打开那份形式化看。
+    const prog = existsSync(join(ROOT, 'data', 'owners.json')) ? readData('owners') : null;
     const lean = readData('lean');
     const owned = prog && prog.owners ? Object.keys(prog.owners).find(id => lean.claims[id]) : null;
     if (owned) {
@@ -2855,11 +2855,11 @@ async function suiteLegacy() {
         const s = await evaluate("(() => { const d = Array.from(document.querySelectorAll('#lean details')).find(x => (x.querySelector(':scope > summary')?.textContent || '').includes(" + JSON.stringify(form) + ")); if (d && !d.open) d.open = true; return Array.from(document.querySelectorAll('#lean [data-claim-owner]'), el => ({ code: el.getAttribute('data-claim-owner'), text: el.textContent.trim() })); })()");
         return s.length ? s : null;
       }, 20000);
-      check('命题列表「谁负责」：代码都来自 progress.json，文案是 owner_says 的说明，条数不超过这篇的 owners',
-        o.length <= ids.length && o.every(x => prog.owner_says[x.code] && x.text.startsWith('谁负责：') && x.text.includes(prog.owner_says[x.code])),
+      check('命题列表「谁负责」：代码都来自 owners.json，文案是 says 的说明，条数不超过这篇的 owners',
+        o.length <= ids.length && o.every(x => prog.says[x.code] && x.text.startsWith('谁负责：') && x.text.includes(prog.says[x.code])),
         { shown: o.slice(0, 3), owners: ids.length });
     } else {
-      check('progress.json 还没有 owners（旧数据）：命题列表不显示「谁负责」', true, null);
+      check('还没有 data/owners.json（机器人第一次写出之前）：命题列表不显示「谁负责」', true, null);
     }
   }
 
