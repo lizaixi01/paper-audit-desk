@@ -99028,6 +99028,27 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A4150": {
+   "id": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "issue": 4150,
+   "at": "2026-12-15T14:57:25Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "§5 sentence immediately after Theorem 5, p. 10",
+     "why": "原句把 T₂ 的自变量写成 ({a}∪Iₐ)×{a}。若 z∈Iₐ，则 z 与 a 不可比，(z,a) 不属于 T₂ 的定义域 [0,a]²，因而无法按该句给定运算写出函数值。定理 5 实际使用的 (z∧a,a) 已在第 7 项证明，边界不变性见第 18 项。"
+    }
+   ],
+   "agent": {
+    "model": "gpt-6.3-astra",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "max"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -370099,7 +370120,20 @@
     }
    ],
    "equiv": [],
-   "reports": [],
+   "reports": [
+    {
+     "user": "tianhao2316-beep",
+     "issue": 4151,
+     "at": "2026-12-15T14:58:49Z",
+     "status": "open",
+     "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "codex",
+      "harness_version": "unknown",
+      "effort": "max"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -889130,6 +889164,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-15T14:54:50Z",
      "issue": 4068
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-15T14:58:10Z",
+     "issue": 4068
     }
    ],
    "equiv": [
@@ -889146,9 +889188,14 @@
      "user": "desk-ai",
      "issue": 4068,
      "at": "2026-12-15T14:54:50Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-15T14:58:10Z",
+      "note": "The paper says: “It implies immediately that for any such cross-intersecting families either |A|≤binom(n−1,a−1), or |B|≤binom(n−1,b−1).” Theorem C states its hypotheses only as A⊆binom([n],a), B⊆binom([n],b), and cross-intersection, without imposing 0<a,b<n. The Lean proposition adds these four stri；The paper states, after Theorem C: 'We remark that it implies immediately that for any such cross-intersecting families either |\\mathcal A|\\le {n-1\\choose a-1}, or |\\mathcal B|\\le {n-1\\choose b-1}$.' The bounds 0<a<n and 0<b<n match the domain 0<k<n in the definition of \\mathcal L(k,m) invoked by Th"
+     }
     }
    ],
    "result": {
@@ -889182,13 +889229,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-15T14:54:50Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The remark following Theorem B (Kruskal–Katona) omits the necessary size restriction on the ground set: for n=3 and a=b=2, taking both families to be all three 2-subsets of [3] satisfies the printed hypotheses but violates both asserted bounds, since each family has size 3 while binom(2,1)=2. Adding the standard hypothesis n≥a+b repairs the remark, and the paper’s later application in Lemma lemdiv satisfies that hypothesis. The main Kruskal–Katona theorem and the paper’s principal EKR, Hilton–Milner, and diversity results are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=3, a=2, b=2\nF = [[1, 2], [1, 3], [2, 3]]\nG = [[1, 2], [1, 3], [2, 3]]\nuniformity: every member of F is a 2-subset of [3], and likewise for G\ncross-intersecting: True (checked all 9 pairs A in F, B in G; any two 2-subsets of a 3-set meet)\n|F| = 3,  C(n-1,a-1) = C(2,1) = 2\n|G| = 3,  C(n-1,b-1) = C(2,1) = 2\n|F| <= C(n-1,a-1) is False; |G| <= C(n-1,b-1) is False\nThe families are cross-intersecting, but neither bound holds: 3 > 2 and 3 > 2, so the printed disjunction fails on this instance.\nCONFIRMED\n",
+     "script": "from itertools import combinations\nfrom math import comb\n\n# Counterexample to the remark after the Kruskal--Katona theorem\n# in Section 2 of arXiv:1611.03129v2:\n# for cross-intersecting families A subset {[n] choose a},\n# B subset {[n] choose b}, it is claimed that\n#   |A| <= C(n-1, a-1)  OR  |B| <= C(n-1, b-1).\n#\n# Instance from the Lean refutation of claim_16:\n#   n = 3, a = b = 2,\n#   F = G = all 2-element subsets of [3] = {1,2,3}.\n\nn = 3\na = 2\nb = 2\n\nuniverse = list(range(1, n + 1))\n\n# Full layers {[n] choose a} and {[n] choose b}\nF = [frozenset(c) for c in combinations(universe, a)]\nG = [frozenset(c) for c in combinations(universe, b)]\n\nprint(f\"n={n}, a={a}, b={b}\")\nprint(f\"F = {[sorted(s) for s in F]}\")\nprint(f\"G = {[sorted(s) for s in G]}\")\n\n# Uniformity check\nassert all(len(s) == a and s <= set(universe) for s in F)\nassert all(len(s) == b and s <= set(universe) for s in G)\nprint(\"uniformity: every member of F is a 2-subset of [3], and likewise for G\")\n\n# Cross-intersecting check, exactly\ncross_ok = all(len(A & B) > 0 for A in F for B in G)\nprint(f\"cross-intersecting: {cross_ok} \"\n      f\"(checked all {len(F)*len(G)} pairs A in F, B in G; \"\n      f\"any two 2-subsets of a 3-set meet)\")\n\n# Both sides of the printed statement, exactly with integers\nbound_F = comb(n - 1, a - 1)\nbound_G = comb(n - 1, b - 1)\nprint(f\"|F| = {len(F)},  C(n-1,a-1) = C({n-1},{a-1}) = {bound_F}\")\nprint(f\"|G| = {len(G)},  C(n-1,b-1) = C({n-1},{b-1}) = {bound_G}\")\nprint(f\"|F| <= C(n-1,a-1) is {len(F) <= bound_F}; \"\n      f\"|G| <= C(n-1,b-1) is {len(G) <= bound_G}\")\n\nstatement_holds = cross_ok and (len(F) <= bound_F or len(G) <= bound_G)\n\nif cross_ok and not statement_holds:\n    print(\"The families are cross-intersecting, but neither bound holds: \"\n          f\"{len(F)} > {bound_F} and {len(G)} > {bound_G}, \"\n          \"so the printed disjunction fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed statement was not refuted on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T14:58:10Z",
+    "passed": true,
+    "publish_at": "2026-12-15T14:58:10Z"
    }
   },
   "A4068.claim_17": {
@@ -893808,6 +893884,652 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_1": {
+   "id": "A4150.claim_1",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "§2 Example 1 and the extremal t-norms",
+   "original": "Notice that $b$ is a neutral element for a t-norm $T:[a,b]^{2}%\n\\longrightarrow \\lbrack a,b]$ while $a$ is a zero element for $T,$ i.e., $%\nT(a,x)=a$ for all $x\\in \\lbrack a,b]$.\n\n\\begin{example}\n{\\rm The following binary operations are examples of t-norms on the subinterval $%\n[a,b]$ of a bounded lattice $L$. The \\textit{meet} (or \\textit{infimum}) t-norm $%\nT_{M} $ on $[a,b]$ and the \\textit{drastict product t-norm} $T_{D}$ on $[a,b]\n$ are defined by%\n\\begin{equation*}\nT_{M}:[a,b]^{2}\\longrightarrow \\lbrack a,b],\\text{ }T_{M}\\left( x,y\\right)\n=x\\wedge y,\n\\end{equation*}%\nand%\n\\begin{equation*}\nT_{D}:[a,b]^{2}\\longrightarrow \\lbrack a,b],\\text{ }T_{D}\\left( x,y\\right) =%\n\\begin{cases}\nx\\wedge y, & b\\in \\left\\{ x,y\\right\\},\\\\\na, & \\text{otherwise}.%\n\\end{cases}%\n\\end{equation*}\n}\n\\end{example}\n\nWe observe that $T_{M}$ and $T_{D}$, respectively, are the greatest and the\nleast smallest t-norms on the subinterval $[a,b]$.",
+   "plain": "在任意闭区间上，交与剧烈积都是三角模，且逐点给出最大值与最小值。区间下端点是任意三角模的零元。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_2": {
+   "id": "A4150.claim_2",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Theorem 1 (3.1)",
+   "original": "\\begin{theorem}[\\protect\\cite{S2006}]\nLet $(L,\\leq ,0,1)$ be a bounded lattice and $a\\in L\\setminus \\{0,1\\}$. If $%\nT_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ and $T_{2}:[0,a]^{2}%\n\\longrightarrow \\lbrack 0,a]$ are two t-norms on the subintervals $[a,1]$\nand $[0,a]$ of $L,$ respectively, then, the binary operation $T^{\\left(\nS\\right) }:L^{2}\\longrightarrow L$ defined by the following formula (\\ref%\n{eqn1}) is an ordinal sum of t-norms $T_{1}$ and $T_{2}$ on $L.$\n\\begin{equation}\nT^{\\left( S\\right) }(x,y)=%\n\\begin{cases}\nT_{1}(x,y), & (x,y)\\in \\left[ a,1\\right]^{2}, \\\\\nT_{2}(x,y), & (x,y)\\in \\left[ 0,a\\right]^{2}, \\\\\nx\\wedge y, & \\text{ otherwise}.%\n\\end{cases}\n\\label{eqn1}\n\\end{equation}\n\\end{theorem}",
+   "plain": "给定上下两个区间的三角模，式 (3.1) 定义其序和。逐段满足原式，在公共点 (a,a) 两段一致。紧随其后的非必然性另列。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_3": {
+   "id": "A4150.claim_3",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Theorem 2 (I)–(II)",
+   "original": "\\begin{theorem}[\\protect\\cite{S2006}]\nLet $(L,\\leq ,0,1)$ be a bounded lattice, $a\\in L\\setminus \\{0,1\\}$, $%\nT_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ and $T_{2}:[0,a]^{2}%\n\\longrightarrow \\lbrack 0,a]$ be two t-norms on the subintervals $[a,1]$ and\n$[0,a]$ of $L,$ respectively. Then the following statements are equivalent:\n\n\\begin{enumerate}\n[I)]\n\n\\item The ordinal sum $T:L^{2}\\longrightarrow L$ of $T_{1}$ and $T_{1}$ defined\nby the formula (\\ref{eqn1}) is a t-norm on $L$ .\n\n\\item For all $x\\in L$, it holds that\n\n\\begin{itemize}\n\\item[\\textrm{II-1)}] if $x$ is incomparable with $a$, then it is\nincomparable to all element in $[a,1)$,\n\n\\item[\\textrm{II-2)}] if $x$ is incomparable with $a$, then it is\nincomparable to all elements in $(0,a]$.\n\\end{itemize}\n\\end{enumerate}\n\\end{theorem}",
+   "plain": "按开头已给定的一对三角模检验等价。I 中下标重复，按其明确引用的式 (3.1) 取上段 T₁、下段 T₂。II 保留下半及上半两条不可比性条件。把 I 改为对所有运算对同时成立的另一读法由 universal_31 单独证明。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_4": {
+   "id": "A4150.claim_4",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Proposition 1",
+   "original": "\\begin{proposition}\n\\label{necessary-cond} Let $(L,\\leq ,0,1)$ be a bounded lattice, $a\\in\nL\\setminus \\{0,1\\}$, $T_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ and $%\nT_{2}:[0,a]^{2}\\longrightarrow \\lbrack 0,a]$ be two binary operations on the\nsubintervals $[a,1]$ and $[0,a]$ of $L,$ respectively. If the function $%\nT:L^{2}\\longrightarrow L$ defined by the formula (\\ref{*}) is increasing,\nthen $T_{1}(x_{1},y_{1})\\leq x_{1}\\wedge y_{1}$ and $%\nT_{2}(x_{2},y_{2})\\leq x_{2}\\wedge y_{2}$ for any $(x_{1},y_{1})\\in \\lbrack\na,1)^{2}$ and $(x_{2},y_{2})\\in \\lbrack 0,a)^{2}$ hold.\n\\end{proposition}",
+   "plain": "只假设两个区间运算封闭。若式 (3.2) 单调，则两运算分别在 [a,1) 和 [0,a) 上逐点不超过交。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_5": {
+   "id": "A4150.claim_5",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Lemma 1",
+   "original": "\\begin{lemma}\n\\label{incom-lemma} Let $(L,\\leq ,0,1)$ be a bounded lattice and $a\\in\nL\\setminus \\{0,1\\}.$ Then, there holds $x\\wedge a<a$ for any $x\\in I_{a}.$\n\\end{lemma}",
+   "plain": "若 x 与内点 a 不可比，则 x 与 a 的交严格小于 a。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_6": {
+   "id": "A4150.claim_6",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Theorem 4 (I)–(III)",
+   "original": "\\begin{theorem}\n\\label{Increasingness-Thm} Let $(L,\\leq ,0,1)$ be a bounded lattice and $%\na\\in L\\setminus \\{0,1\\}$. Assume that $T_{1}:[a,1]^{2}\\longrightarrow\n\\lbrack a,1]$ and $T_{2}:[0,a]^{2}\\longrightarrow \\lbrack 0,a]$ are two\ncommutative binary operations on the subintervals $[a,1]$ and $[0,a]$ of $L,$\nrespectively, where $T_{1}\\left( x,y\\right) \\leq x\\wedge y$ for all $x,y\\in %\n\\left[ a,1\\right] $ and $T_{2}\\left( x,y\\right) \\leq x\\wedge y$ for all $%\nx,y\\in \\left[ 0,a\\right] .$ Then the following statements are equivalent:\n\n\\begin{enumerate}\n[I)]\n\n\\item \\label{e-1.1} The binary operation $T:L^{2}\\longrightarrow L$ defined by\nthe formula (\\ref{*}) is increasing with respect to both variables on $L$.\n\n\\item \\label{e-2.1} The following hold:\n\n\\begin{itemize}\n\\item[\\textrm{II-1)}] $T_{1}$ and $T_{2}$ are increasing with respect to\nboth variables on the subintervals $[a,1)$ and $[0,a)$ of $L,$ respectively.\n\n\\item[\\textrm{II-2)}] $\\left\\{ x\\in L:\\text{ }x\\in I_{a}\\text{ and }%\nT_{2}(x\\wedge a,a)<x\\wedge a\\right\\} =\\emptyset .$\n\\end{itemize}\n\n\\item \\label{e-3.1} The following hold:\n\n\\begin{itemize}\n\\item[\\textrm{III-1)}] $T_{1}$ and $T_{2}$ are increasing with respect to\nboth variables on the subintervals $[a,1)$ and $[0,a)$ of $L,$ respectively.\n\n\\item[\\textrm{III-2)}] $I_{a}=\\emptyset $ or $T_{2}(z\\wedge a,a)=z\\wedge a$\nfor all $z\\in I_{a}$.\n\\end{itemize}\n\\end{enumerate}\n\\end{theorem}",
+   "plain": "两个区间上的交换运算逐点不超过交时，式 (3.2) 的单调性、两半开区间单调且严格下降点集为空、两半开区间单调且满足 III-2 三者等价。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_7": {
+   "id": "A4150.claim_7",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Theorem 5 (I)–(III) and Question 2",
+   "original": "\\begin{question}[\\protect\\cite{EY2020}]\n\\label{Q-2} {\\rm If the function $T$ given by the formula (\\ref{*}) does not need\nto be a t-norm on a bounded lattice $L$ when considering an associative,\ncommutative and monotone binary operation instead of at least one of the\nt-norms on the subintervals of $L$ in Theorem~\\ref{EY-Thm}, what kind of\nmodification is required?}\n\\end{question}\n\\begin{theorem}\n\\label{t-norm-Thm} Let $(L,\\leq ,0,1)$ be a bounded lattice, $a\\in\nL\\setminus \\{0,1\\}$, $T_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ and $%\nT_{2}:[0,a]^{2}\\longrightarrow \\lbrack 0,a]$ be two t-subnorms on the\nsubintervals $[a,1]$ and $[0,a]$ of $L,$ respectively. The following\nstatements are equivalent:\n\n\\begin{enumerate}\n[I)]\n\n\\item \\label{a} The binary operation $T:L^{2}\\longrightarrow L$ defined by the\nformula (\\ref{*}) is a t-norm on $L$.\n\n\\item \\label{b} $\\left\\{ x\\in L:\\text{ }x\\in I_{a}\\text{ and }T_{2}(x\\wedge\na,a)<x\\wedge a\\right\\} =\\emptyset .$\n\n\\item \\label{c} $I_{a}=\\emptyset $ or $T_{2}(z\\wedge a,a)=z\\wedge a$ for all\n$z\\in I_{a}$.\n\\end{enumerate}\n\\end{theorem}\nWe should note that Theorem~\\ref{t-norm-Thm} exactly answers Question~\\ref%\n{Q-2}. We can also observe from Theorem~\\ref{t-norm-Thm} that the ordinal",
+   "plain": "两个区间运算均为三角子模时，式 (3.2) 为三角模当且仅当不可比点无严格下降，等价于 Iₐ 为空或所有 z∧a 被 T₂(·,a) 固定。一般结合交换单调运算的判据另见 iff_operational32。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_8": {
+   "id": "A4150.claim_8",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Theorem 3 (3.2)",
+   "original": "\\begin{theorem}[\\protect\\cite{EY2020}]\n\\label{EY-Thm} Let $(L,\\leq ,0,1)$ be a bounded lattice and $a\\in L\\setminus\n\\{0,1\\}$. If $T_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ and $%\nT_{2}:[0,a]^{2}\\longrightarrow \\lbrack 0,a]$ are two t-norms on the\nsubintervals $[a,1]$ and $[0,a]$ of $L,$ respectively, then, the binary\noperation $T:L^{2}\\longrightarrow L$ defined by the following formula (\\ref%\n{*}) is a t-norm on $L.$\n\\begin{equation}\nT(x,y)=%\n\\begin{cases}\nT_{1}(x,y), & (x,y)\\in \\lbrack a,1)^{2}, \\\\\nT_{2}(x,y), & (x,y)\\in \\lbrack 0,a)^{2}, \\\\\nx\\wedge y, & (x,y)\\in \\lbrack 0,a)\\times \\lbrack a,1)\\\\\n& \\quad\\quad \\cup \\left(\\lbrack a,1)\\times \\lbrack 0,a)\\right) \\\\\n& \\quad\\quad \\cup \\left(L\\times \\{1\\}\\right)\\\\\n& \\quad\\quad \\cup \\left(\\{1\\}\\times L\\right), \\\\\nT_{2}(x\\wedge a,y\\wedge a), & \\text{otherwise}.%\n\\end{cases}\n\\label{*}\n\\end{equation}\n\\end{theorem}",
+   "plain": "上下区间均取三角模时，式 (3.2) 给出整格上的三角模，含不可比点的所有分支。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_9": {
+   "id": "A4150.claim_9",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Corollary 1 (5.1)",
+   "original": "Take in Theorem \\ref{EY-Thm} the binary operation $T_{2}:[0,a]^{2}%\n\\longrightarrow \\lbrack 0,a]$ defined by $T_{2}(x,y)=x\\wedge y$ for all $%\nx,y\\in \\lbrack 0,a].$ Then the ordinal sum operation with two summands given\nby the formula (\\ref{*}) reduces to the ordinal sum operation with one\nsummand introduced in \\cite{EKM2015}, which is given in the following\nCorollary \\ref{c1}.\n\n\\begin{corollary}[\\protect\\cite{EKM2015}]\n\\label{c1} Let $(L,\\leq ,0,1)$ be a bounded lattice and $a\\in L\\setminus\n\\{0,1\\}$. If $T_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ is a t-norm on $[a,1]$%\n, then the binary operation $T^{(1)}:L^{2}\\longrightarrow L$ defined by the\nformula (\\ref{T^1}) is a t-norm on $L$.\n\\begin{equation}\nT^{(1)}(x,y)=%\n\\begin{cases}\nx\\wedge y, & x=1\\text{ or }y=1, \\\\\nT_{1}(x,y), & (x,y)\\in \\lbrack a,1)^{2}, \\\\\nx\\wedge y\\wedge a, & \\text{otherwise}.%\n\\end{cases}\n\\label{T^1}\n\\end{equation}\n\\end{corollary}",
+   "plain": "下段取交，得到的单运算序和 (5.1) 为三角模。与 (3.2) 的逐点归约见 reduce51。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_10": {
+   "id": "A4150.claim_10",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Corollary 2 (5.2)",
+   "original": "Take in Theorem \\ref{EY-Thm} the binary operation $T_{2}:[0,a]^{2}%\n\\longrightarrow \\lbrack 0,a]$ defined by $T_{2}(x,y)=x\\wedge y$ for $a\\in\n\\left\\{ x,y\\right\\} $ and $T_{2}(x,y)=0$ for $x,y\\in \\left[ 0,a\\right[ ^{2}.$\nThen the ordinal sum operation with two summands given by the formula (\\ref%\n{*}) reduces to the ordinal sum operation with one summand introduced in\n\\cite{C2019}, which is given in the following Corollary \\ref{c2}.\n\n\\begin{corollary}[\\protect\\cite{C2019}]\n\\label{c2} Let $(L,\\leq ,0,1)$ be a bounded lattice and $a\\in L\\setminus\n\\{0,1\\}$. If $T_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ is a t-norm on $[a,1]$%\n, then the binary operation $T^{(2)}:L^{2}\\longrightarrow L$ defined by the\nformula (\\ref{T^2}) is a t-norm on $L$.\n\\begin{equation}\nT^{(2)}(x,y)=%\n\\begin{cases}\nx\\wedge y, & x=1\\text{ or }y=1, \\\\\n0, & (x,y)\\in \\lbrack 0,a)^{2}\\cup ([0,a)\\times I_{a}) \\\\\n&\\quad \\quad \\cup\n(I_{a}\\times \\lbrack 0,a))\\cup (I_{a}\\times I_{a}), \\\\\nT_{1}(x,y), & (x,y)\\in \\lbrack a,1)^{2}, \\\\\nx\\wedge y\\wedge a, & \\text{otherwise}.%\n\\end{cases}\n\\label{T^2}\n\\end{equation}\n\\end{corollary}",
+   "plain": "下段取剧烈积，得到的单运算序和 (5.2) 为三角模。与 (3.2) 的逐点归约见 reduce52。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_11": {
+   "id": "A4150.claim_11",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Question 1",
+   "original": "\\begin{question}[\\protect\\cite{EY2020}]\n\\label{Q-1} {\\rm Given a bounded lattice $(L,\\leq ,0,1)$ and $a\\in L\\setminus\n\\{0,1\\},$ if we take in Theorem \\ref{EY-Thm} an associative, commutative and\nmonotone binary operation instead of at least one of the t-norms $T_{1}$ and\n$T_{2}$ defined on the subintervals $[a,1]$ and $[0,a]$ of $L$,\nrespectively, does the function $T$ given by the formula (\\ref{*}) need to\nyield a t-norm on $L$?}\n\\end{question}",
+   "plain": "把至少一个区间三角模放宽成结合、交换、单调的区间运算，式 (3.2) 是否必为三角模。所给反例保留上段为三角模。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "refute_claim_11",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_12": {
+   "id": "A4150.claim_12",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Example 2",
+   "original": "\\begin{example}\n\\label{Exa-1} {\\rm Let $L=[0,1]$ and $a=\\frac{1}{2}$. Define $T_{1}:[\\frac{1}{2}%\n,1]^{2}\\longrightarrow \\lbrack \\frac{1}{2},1]$ and $T_{2}:[0,\\frac{1}{2}%\n]^{2}\\longrightarrow \\lbrack 0,\\frac{1}{2}]$ by $T_{1}(x,y)=x\\wedge y$ and $%\nT_{2}(x,y)=\\frac{1}{2}$ for all $x,y\\in \\lbrack 0,\\frac{1}{2}]$,\nrespectively. It is easy to observe that $T_{1}$ is a t-norm on $[\\frac{1}{2}%\n,1],$ and $T_{2}$ is an associative, commutative, and monotone binary\noperation on $[0,\\frac{1}{2}]$. It follows from Proposition~\\ref%\n{necessary-cond} that $T:[0,1]^{2}\\longrightarrow \\lbrack 0,1]$ given by the\nformula (\\ref{*}) is not increasing, i.e., $T$ is not a t-norm. Because, if\nwe take $x=\\frac{1}{4}\\leq y=\\frac{2}{3}$ and $z=\\frac{1}{4}$, we obtain $%\nT(x,z)=T(\\frac{1}{4},\\frac{1}{4})={T_{2}}(\\frac{1}{4},\\frac{1}{4})=\\frac{1}{2%\n}>\\frac{1}{4}=\\frac{2}{3}\\wedge \\frac{1}{4}=T(\\frac{2}{3},\\frac{1}{4}%\n)=T(y,z) $.}\n\\end{example}",
+   "plain": "实单位区间上取 a=1/2，上段取交、下段恒为 1/2。对 1/4≤2/3 固定第二输入 1/4，输出从 1/2 降到 1/4，故不单调。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_13": {
+   "id": "A4150.claim_13",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "§5 t-subnorms and the zero element",
+   "original": "\\begin{definition}[\\protect\\cite{E2020}]\n{\\rm Let $(L,\\leq ,0,1)$ be a bounded lattice and $[a,b]$ be a subinterval of $L$%\n. A binary operation $F:[a,b]^{2}\\longrightarrow \\lbrack a,b]$ is said to be\na \\textit{t-subnorm} on $[a,b]$ if it is commutative, associative,\nincreasing in both arguments and it satisfies the range condition $%\nF(x,y)\\leq x\\wedge y$ for all $x,y\\in L$.}\n\\end{definition}\n\nEvery t-norm is a t-subnorm. Nevertheless, the contrary of this argument\ndoes not need to true. For example, given the trivial t-subnorm defined by $%\nF(x,y)=0$ for all $x,y\\in L$, it is not a t-norm since there is no neutral\nelement of $F$. It should be pointed out that, like any t-norm, any\nt-subnorm $F$ on a bounded lattice $L$ has the zero element $0,$ i.e., $%\nF(0,x)=0$ for all $x\\in L$.",
+   "plain": "三角模必为三角子模，后者以区间下端点为零元。常底子模在非单点区间没有单位元，反向蕴含一般不成立。单点退化情形见 endpoint_example。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_14": {
+   "id": "A4150.claim_14",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Example 3, Figure 1 and Table 1",
+   "original": "In Theorem \\ref{t-norm-Thm}, for the ordinal sum operation $%\nT:L^{2}\\longrightarrow L$ of two t-subnorms $T_{1}:[a,1]^{2}\\longrightarrow \\lbrack\na,1]$ and $T_{2}:[0,a]^{2}\\longrightarrow \\lbrack 0,a],$ which is given by\nthe formula (\\ref{*}), generating a t-norm on a bounded lattice $L$, the\ncondition (\\ref{c}) cannot be omitted, in general. In the following, we\nprovide an example of a bounded lattice $L,$ and a t-subnorm $%\nT_{2}:[0,a]^{2}\\longrightarrow \\lbrack 0,a]$ violating the condition (\\ref{c}%\n) on which the ordinal sum $T$ defined by the formula (\\ref{*}) is not a\nt-norm on $L.$\n\n\\begin{example}\n\\label{Exa-3} {\\rm Given the bounded lattice $L_{1}$ with Hasse diagram shown in\nFig.~\\ref{Hasse-2}, it is clear that $I_{a}=\\{c\\},$ i.e., $I_{a}\\neq\n\\emptyset .$ If we consider the binary operations $T_{1}:[a,1]^{2}%\n\\longrightarrow \\lbrack a,1]$ and $T_{2}:[0,a]^{2}\\longrightarrow \\lbrack 0,a]$\ndefined by $T_{1}\\left( x,y\\right) =a$ for all $x,y\\in \\lbrack a,1]$ and $%\nT_{2}\\left( x,y\\right) =0$ for all $x,y\\in \\lbrack 0,a]$, then both $T_{1}$\nand $T_{2}$ are t-subnorms on $[a,1]$ and $[0,a]$, respectively. Notice that\nfrom $T_{2}(c\\wedge a,a)=0$ and $I_{a}\\neq \\emptyset ,$ the condition (\\ref%\n{c}) is violated. By applying the construction approach in the formula (\\ref%\n{*}), we obtain the ordinal sum operation $T:L_{1}\\times L_{1}\\longrightarrow\nL_{1}$ given in Table~\\ref{tab-b}. It is easily seen that $T$ is not\nincreasing on $L_{1}$ since $T(b,a)=b>0=T(c,a)$ for $b\\leq c$. Therefore, $T$\nis not a t-norm on $L_{1}$.\n\\begin{table}[h]\n\\caption{The ordinal sum $T$ in Example~\\protect\\ref{Exa-3}}\n\\label{tab-b}\\centering%\n\\begin{tabular}{|l|lllll|}\n\\hline\n$T$ & $0$ & $b$ & $a$ & $c$ & $1$ \\\\ \\hline\n$0$ & $0$ & $0$ & $0$ & $0$ & $0$ \\\\\n$b$ & $0$ & $0$ & $b$ & $0$ & $b$ \\\\\n$a$ & $0$ & $b$ & $a$ & $0$ & $a$ \\\\\n$c$ & $0$ & $0$ & $0$ & $0$ & $c$ \\\\\n$1$ & $0$ & $b$ & $a$ & $c$ & $1$ \\\\ \\hline\n\\end{tabular}%\n\\end{table}\n}\n\\end{example}",
+   "plain": "五点格按 0,b,a,c,1 编号。两段常值子模不满足不可比点条件。验证全表及 T(b,a)=b>T(c,a)=0，否定单调性和三角模性质。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_15": {
+   "id": "A4150.claim_15",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "Example 4, Figure 2 and Table 2",
+   "original": "\\begin{example}\n\\label{Exa-2} {\\rm Consider the bounded lattice $L_{2}$ with Hasse diagram shown\nin Fig.~\\ref{Hasse-1}. If we define the binary operations $%\nT_{1}:[a,1]^{2}\\longrightarrow \\lbrack a,1]$ and $T_{2}:[0,a]^{2}\\longrightarrow\n\\lbrack 0,a]$ by $T_{1}\\left( x,y\\right) =a$ for all $x,y\\in \\lbrack a,1]$\nand $T_{2}\\left( x,y\\right) =0$ for all $x,y\\in \\lbrack 0,a]$, then neither $%\nT_{1}$ nor $T_{2}$ is a t-norm on $[a,1]$ and $[0,a]$, respectively. $T_{1}$\nand $T_{2}$ are t-subnorms on $[a,1]$ and $[0,a]$, respectively, as well as $%\nT_{2}\\left( a,b\\wedge a\\right) =b\\wedge a=0$. That is, the condition (\\ref{c}%\n) is satisfied. By using the method in the fromula (\\ref{*}), we define the\nordinal sum operation $T:L_{2}\\times L_{2}\\longrightarrow L_{2}$ as in Table~\\ref%\n{tab-a}. In view of Theorem \\ref{t-norm-Thm}, we observe that $T$ is a\nt-norm on $L_{2}.$\n\\begin{table}[h]\n\\caption{The ordinal sum $T$ in Example~\\protect\\ref{Exa-2}}\n\\label{tab-a}\\centering\n\\begin{tabular}{|l|llll|}\n\\hline\n$T$ & $0$ & $a$ & $b$ & $1$ \\\\ \\hline\n$0$ & $0$ & $0$ & $0$ & $0$ \\\\\n$a$ & $0$ & $a$ & $0$ & $a$ \\\\\n$b$ & $0$ & $0$ & $0$ & $b$ \\\\\n$1$ & $0$ & $a$ & $b$ & $1$ \\\\ \\hline\n\\end{tabular}%\n\\end{table}\n}\n\\end{example}",
+   "plain": "四点菱形格按 0,a,b,1 编号。两段常值子模都不是三角模，仍满足固定点条件。验证全表及拼接后的三角模性质。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_16": {
+   "id": "A4150.claim_16",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "§4 first sentence following Theorem 4",
+   "original": "By Theorem~\\ref{Increasingness-Thm}, the increasingness of the binary\noperation $T:L^{2}\\longrightarrow L$ defined by the formula (\\ref{*}) is\nequivalent to the increasingness of the binary operations $T_{1}$ on $[a,1)$\nand $T_{2}$ on $[0,a)$ (excluding the right endpoint).",
+   "plain": "单独检验这一句的双向表述，保留定理 4 的交换性和交上界，仅要求两个半开区间单调，未再加 III-2。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "refute_claim_16",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_17": {
+   "id": "A4150.claim_17",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "§4 properties under (III-1) and (III-2)",
+   "original": "This meansthat the\nordinal sum of two commutative binary operations $T_{1}$ and $T_{2}$ given\nby the formula (\\ref{*}) satisfies the increasingness, commutativity, and\nneutrality properties, where $T_{1}:[a,1]^{2}\\longrightarrow \\lbrack\na,1],T_{1}\\left( x,y\\right) \\leq x\\wedge y$ and $T_{2}:[0,a]^{2}%\n\\longrightarrow \\lbrack 0,a],$ $T_{2}\\left( x,y\\right) \\leq x\\wedge y$ under\nthe assumptions (III-1) and (III-2). ",
+   "plain": "在交上界、交换性及 III-1 与 III-2 同时成立时，式 (3.2) 单调、交换且顶元为双侧单位元。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_18": {
+   "id": "A4150.claim_18",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "§4 and §5 boundary values",
+   "original": "the assumptions (III-1) and (III-2). This ordinal sum operation is not\ninterested in the values of $T_{1}$ and $T_{2}$ on the boundary $%\n(\\{a\\}\\times ([0,a]\\setminus \\{z\\wedge a:z\\in I_{a}\\}))\\cup (([0,a]\\setminus\n\\{z\\wedge a:z\\in I_{a}\\})\\times \\{a\\})$ and $(\\{1\\}\\times \\lbrack a,1])\\cup\n([a,1]\\times \\{1\\})$, respectively.\noperation $T_{1}$ is inefficiency. Such an ordinal sum $T$ of two t-subnorms\n$T_{1}$ and $T_{2}$ generates a t-norm on a bounded lattice $L$ under the\nassumption (\\ref{c}), whatever the values of $T_{2}$ and $T_{1}$ are on the\nboundary $(\\{a\\}\\times ([0,a]\\setminus \\{z\\wedge a:z\\in I_{a}\\}))\\cup\n(([0,a]\\setminus \\{z\\wedge a:z\\in I_{a}\\})\\times \\{a\\})$ and $(\\{1\\}\\times\n\\lbrack a,1])\\cup( \\lbrack a,a]\\times \\{1\\})$, respectively.",
+   "plain": "按各段实际定义域配对边界。只要上、下段在对应半开区间平方上一致，下段在 (z∧a,a) 及转置点也一致，替换其余边界值不改变式 (3.2) 的整个函数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4150.claim_19": {
+   "id": "A4150.claim_19",
+   "form": "A4150",
+   "paper": "2003.03013",
+   "user": "tianhao2316-beep",
+   "label": "§3 observation after Theorem 1",
+   "original": "According to Saminger \\cite{S2006}, however, the above ordinal sum of\nt-norms on the fixed subinterval is not always a t-norm. She introduced some\nconditions which the bounded lattice $L$ needs to fulfill such that the\nordinal sum method given by the formula (\\ref{eqn1}) produces a t-norm on $L$%\n.",
+   "plain": "存在有界格、内分割点和一对区间三角模，使式 (3.1) 不是全格上的三角模。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4150,
+    "at": "2026-12-15T14:57:25Z",
+    "module": "Audit.A4150",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
