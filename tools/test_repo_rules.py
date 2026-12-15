@@ -1,5 +1,5 @@
 """仓库规矩：原来写在 AGENTS.md / CLAUDE.md / reviewer.md 里、能机器检查的，都在这里查。报错信息就是规则说明。"""
-import ast, io, json, re, subprocess, sys, unittest
+import ast, io, json, re, subprocess, sys, tempfile, unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
@@ -17,7 +17,7 @@ TOOLS = [p for p in sorted((ROOT / 'tools').glob('*.py')) if not p.name.startswi
 WEB = sorted([*(ROOT / 'web/src').rglob('*.ts'), *(ROOT / 'web/src').rglob('*.tsx')])
 PROMPTS = [*sorted((ROOT / 'prompt').glob('*.md')), ROOT / 'join-zh.txt']
 DOCS = [ROOT / 'README.md', *(p for p in (ROOT / 'AGENTS.md', ROOT / 'CLAUDE.md', ROOT / 'AUDIT_STANDARD.md') if p.is_file()),
-        *sorted((ROOT / 'docs').glob('*.md')), *sorted((ROOT / '.claude').rglob('*.md'))]
+        *sorted((ROOT / 'docs').glob('*.md'))]
 
 
 def read(p):
@@ -69,7 +69,7 @@ class DeskCli(unittest.TestCase):
             if isinstance(n, ast.Compare) and ast.unparse(n.left) == 'a[0]' and isinstance(n.ops[0], (ast.Eq, ast.In)):
                 c = n.comparators[0]
                 used |= {x.value for x in ast.walk(c) if isinstance(x, ast.Constant)}
-        self.assertEqual(used - set(desk.RETIRED), set(desk.COMMANDS), '新命令要加进 desk.COMMANDS')
+        self.assertEqual(used - {'help', *desk.RETIRED}, set(desk.COMMANDS), '新命令要加进 desk.COMMANDS')
         for c in desk.COMMANDS:
             self.assertRegex(desk.__doc__, rf'desk\.py (?:\S+\|)*{c}\b', f'--help 里没有 {c}')
 
@@ -92,6 +92,30 @@ class DeskCli(unittest.TestCase):
                 self.assertEqual((code, r['status']), (1, 'error'))
                 self.assertTrue(r['errors'][0])
 
+    def test_unreadable_or_misshapen_files_are_usage_errors(self):
+        """文件有问题就说文件有问题（退出码 1），不能算成机器问题让 Agent 原样重试。"""
+        with tempfile.TemporaryDirectory() as t:
+            bad, meta, lean = Path(t, 'bad.lean'), Path(t, 'm.json'), Path(t, 'c.lean')
+            bad.write_bytes(b'\xff\xfe\x00'); lean.write_text('import Mathlib\n', encoding='utf-8')
+            b = str(bad)
+            cases = [('second', 'A1.claim_1', b), ('prove', 'A1.claim_1', b), ('refute', 'A1.claim_1', b), ('solve', 'A1', b),
+                     ('equiv', 'A1.claim_1', 'A2.claim_1', b), ('misformal', 'A1.claim_1', b)]
+            for argv in cases:
+                with self.subTest(argv=argv[0]):
+                    code, out = run_desk(*argv, '--json')
+                    self.assertEqual((code, json.loads(out)['status']), (1, 'error'))
+            for shape in ('["x"]', '5', '{"claims": ["x"]}', '{"claims": 5}', '不是 JSON'):
+                meta.write_text(shape, encoding='utf-8')
+                with self.subTest(meta=shape):
+                    code, out = run_desk('lean-check', 'formalise', str(meta), str(lean), '--json')
+                    self.assertEqual((code, json.loads(out)['status']), (1, 'error'))
+
+    def test_missing_gh_says_install_it(self):
+        with mock.patch.object(desk, 'mine', side_effect=FileNotFoundError(2, 'No such file or directory', 'gh')):
+            code, out = run_desk('mine', '--json')
+        self.assertEqual(code, 1)
+        self.assertIn('没有找到 gh', json.loads(out)['errors'][0])
+
     def test_unexpected_crash_is_a_fault_json(self):
         with mock.patch.object(desk, 'mine', side_effect=RuntimeError('boom')):
             code, out = run_desk('mine', '--json')
@@ -106,6 +130,7 @@ class DeskCli(unittest.TestCase):
 class Replies(unittest.TestCase):
     def test_mentions_are_neutralised_outside_code(self):
         self.assertEqual(ci.no_mentions('由 @alice 领取，见 a@b.com'), '由 `alice` 领取，见 a@b.com')
+        self.assertEqual(ci.no_mentions('由@alice领取了'), '由`alice`领取了')
         keep = '`@alice` ```lean\n@Nat.add x\n``` <!-- desk-result {"u": "@bob"} --> @[simp]'
         self.assertEqual(ci.no_mentions(keep), keep)
 
@@ -127,8 +152,8 @@ class Replies(unittest.TestCase):
 VERDICT = re.compile(r'(?:论文|作者)[^，。；、\n]{0,4}(?:错了|有错|搞错|出错|不可信)')
 NEGATED = re.compile(r'(?:不代表|不说|不写|不等于|不能说|别说|也不说)[^。；\n]{0,12}$')
 STALE = {   # 已取消的规则：文案里不能再当成现行规则写
-    r'(?<!没有)(?<!取消)(?<!没有 )\d* ?天?公示期': '公示期 2026-12-12 已取消：过了自动关卡当场公示',
-    r'人工审核': '审核由审计台 AI 做；真人看过的叫「人工核实」（L3）',
+    r'^(?!.*(?:没有|不再有|取消|不设)[^。\n]{0,12}公示期)(?!.*公示期[^。\n]{0,6}取消).*公示期': '公示期 2026-12-12 已取消：过了自动关卡当场公示',
+    r'(?<!不做)(?<!没有)(?<!取消)人工审核(?!已?取消)': '审核由审计台 AI 做；真人看过的叫「人工核实」（L3）',
     r'(?:提交|submit)[^。\n]{0,6}Python (?:脚本|审计结果)': 'Python 提交 2026-12-10 已停收',
 }
 
@@ -149,6 +174,12 @@ class Wording(unittest.TestCase):
         for f, i, s in shown_text():
             for m in VERDICT.finditer(s):
                 self.assertRegex(s[:m.start()], NEGATED, f'{f}:{i}「{m.group()}」：只写具体事实，不说论文或作者错了')
+
+    def test_stale_patterns_allow_saying_a_rule_is_gone(self):
+        for ok in ('没有公示期', '公示期已取消', '不再有公示期', '取消了 7 天公示期', '不做人工审核'):
+            self.assertFalse([p for p in STALE if re.search(p, ok)], ok)
+        for bad in ('公示期 7 天', '等 7 天公示期', '由人工审核'):
+            self.assertTrue([p for p in STALE if re.search(p, bad)], bad)
 
     def test_no_stale_rules(self):
         for f, i, s in shown_text():
@@ -212,8 +243,9 @@ class Workflows(unittest.TestCase):
 
     def test_root_instructions_stay_small(self):
         """2026-12-16 盲测：12KB 指令没比 0.7KB 好出 2 分，花费约两倍。新规矩先写成测试；真要加字，先删别的。"""
-        files = [ROOT / 'AGENTS.md', ROOT / 'CLAUDE.md', *(ROOT / '.claude').rglob('*.md'), *(ROOT / '.cursor').rglob('*.md*')]
-        size = sum(len(p.read_bytes()) for p in files if p.is_file())
+        names = subprocess.run(['git', 'ls-files', '--', 'AGENTS.md', 'CLAUDE.md', '.claude/*.md', '.cursor/*.md*', '.cursorrules'],
+                               cwd=ROOT, capture_output=True, text=True).stdout.split()   # 只算进了仓库的，不算 .claude/worktrees
+        size = sum(len((ROOT / n).read_bytes()) for n in names if (ROOT / n).is_file())
         self.assertLessEqual(size, 1500, f'给 Agent 的常驻指令共 {size} 字节，超过 1500')
 
 

@@ -104,7 +104,7 @@ def save(name, obj):
     (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
-MENTION = re.compile(r'(```.*?```|`[^`\n]*`|<!--.*?-->)|(?<![\w@/.])@([A-Za-z0-9][A-Za-z0-9-]{0,38})(?![\w@])', re.S)
+MENTION = re.compile(r'(```.*?```|`[^`\n]*`|<!--.*?-->)|(?<![A-Za-z0-9_@/.=])@([A-Za-z0-9][A-Za-z0-9-]{0,38})(?![A-Za-z0-9_@])', re.S)
 
 
 def no_mentions(text):

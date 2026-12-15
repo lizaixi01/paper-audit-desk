@@ -98,7 +98,7 @@ MUTE_BATCH = 20   # 一次最多改这么多：每个 mutation 占 GraphQL 限�
 
 def mute(url, run=None):
     """把刚开的 issue 和自己最近用 desk.py 开的 issue 设为「忽略」：机器人回复、关 issue 都不再发邮件给提交者。
-    参与者用 desk.py status / mine 读结果，不读邮件（AGENTS.md 第 1、10 条）；很多人交很多论文，每条回复一封邮件会刷爆邮箱。
+    参与者用 desk.py status / mine 读结果，不读邮件；很多人交很多论文，每条回复一封邮件会刷爆邮箱。
     只管 desk.py 开的（标题第一个词在 DESK_TITLES 里），异议、讨论帖这些要人看的照常通知。
     要 token 有 notifications 权限（desk.py login 会申请）。尽力而为：失败只在 stderr 提示，不影响提交。返回设好的个数。"""
     run = run or subprocess.run   # 调用时再取，测试 mock 得到
@@ -899,7 +899,7 @@ def flag(a, name, default, cast=str):
     if name not in a:
         return default
     i = a.index(name) + 1
-    need(i < len(a) and not a[i].startswith('-'), f'{name} 后面要跟一个值')
+    need(i < len(a) and not a[i].startswith('--'), f'{name} 后面要跟一个值')
     try:
         return cast(a[i])
     except ValueError:
@@ -920,6 +920,9 @@ def read_meta(text, path):
     except ValueError as e:
         sys.exit(f'{path} 不是合法的 JSON（{e}）：改好后先跑 python3 desk.py lean-check formalise <meta.json> <claims.lean> --json')
     need(isinstance(meta, dict), f'formalise：{path} 最外层要是一个对象 {{"claims": […], "skipped": […]}}')
+    claims = meta.get('claims') or []
+    need(isinstance(claims, list) and all(isinstance(c, dict) for c in claims),
+         f'formalise：{path} 里的 claims 要是对象列表，例如 [{{"name": "claim_1", "label": "Theorem 1", …}}]')
     return meta
 
 
@@ -1435,7 +1438,7 @@ def fname(pid):
 
 def read_arg(x):
     """参数是存在的文件就读文件，否则当作文字本身。"""
-    return Path(x).read_text(encoding='utf-8') if Path(x).is_file() else x
+    return read_file(x) if Path(x).is_file() else x
 
 
 def checker():
@@ -1578,7 +1581,7 @@ def main():
             AGENT[k] = a[i + 1]
             del a[i:i + 2]
     a = [x for x in a if x not in ('--wait', '--json')]
-    if not a:
+    if not a or a[0] == 'help':
         return out(dict(status='ok', help=__doc__), __doc__)
     if a[0] != 'login':
         self_update()
@@ -1653,27 +1656,27 @@ def main():
     elif a[0] == 'second':
         need(len(a) == 3 and CLAIM.match(a[1]) and 's' not in a[1].split('.')[0] and Path(a[2]).is_file(),
              'second A<n>.claim_k <second.lean>')
-        lean = Path(a[2]).read_text(encoding='utf-8')
+        lean = read_file(a[2])
         if not re.search(r'(?m)^\s*def\s+claim_1\b', lean):
             sys.exit('Lean 文件里要有 def claim_1 : Prop := …（照原文写这一条结论，不用证明，也不要 import 原版的 Audit 模块）')
         submit(f'second {a[1]}', f'```lean\n{lean.strip()}\n```\n', [(f'{a[1]}-second.lean', lean)], wait)
     elif a[0] == 'equiv':
         need(len(a) == 4 and CLAIM.match(a[1]) and CLAIM.match(a[2]) and Path(a[3]).is_file(),
              'equiv A<n>.claim_k A<m>.claim_j <proof.lean>')
-        lean = Path(a[3]).read_text(encoding='utf-8')
+        lean = read_file(a[3])
         if not re.search(r'(?m)^\s*theorem\s+solution\b', lean):
             sys.exit(f'Lean 文件里要有 theorem solution : Audit.{a[1]} ↔ Audit.{a[2]} := …')
         submit(f'equiv {a[1]} {a[2]}', f'```lean\n{lean.strip()}\n```\n', [(f'{a[1]}-equiv.lean', lean)], wait)
     elif a[0] == 'solve':
         need(len(a) == 3 and FORM_ID.match(a[1]) and Path(a[2]).is_file(), 'solve A<n> <proofs.lean>')
-        fid, lean = a[1], Path(a[2]).read_text(encoding='utf-8')
+        fid, lean = a[1], read_file(a[2])
         if not re.search(r'(?m)^\s*theorem\s+(?:prove|refute)_claim_\d+\b', lean):
             sys.exit(f'Lean 文件里要有 theorem prove_claim_k : Audit.{fid}.claim_k := … 或 theorem refute_claim_k : ¬ Audit.{fid}.claim_k := …')
         submit(f'solve {fid}', f'```lean\n{lean.strip()}\n```\n', [(f'{fid}-solve.lean', lean)], wait)
     elif a[0] in ('prove', 'refute'):
         ids = a[1:-1]
         need(len(ids) == 1 and all(CLAIM.match(i) for i in ids) and Path(a[-1]).is_file(), a[0] + ' A<n>.claim_k <proof.lean>')
-        lean = Path(a[-1]).read_text(encoding='utf-8')
+        lean = read_file(a[-1])
         if not re.search(r'(?m)^\s*theorem\s+solution\b', lean):
             sys.exit('Lean 文件里要有 theorem solution : <目标> := …（目标见 docs/LEAN_PROCESS.md「第三段」）')
         submit(f'{a[0]} {" ".join(ids)}', f'```lean\n{lean.strip()}\n```\n', [(f'{ids[0]}-{a[0]}.lean', lean)], wait)
@@ -1717,13 +1720,20 @@ def cli():
             print(json.dumps(dict(status='error', errors=[e.code]), ensure_ascii=False))
             return 1
         return e.code if isinstance(e.code, (int, str)) else 0
+    except FileNotFoundError as e:
+        if e.filename != 'gh':
+            raise
+        msg = '没有找到 gh（GitHub 命令行）。先装好（macOS `brew install gh`，Windows `winget install GitHub.cli`，其他见 https://cli.github.com ），再运行 python3 desk.py login'
+        print(json.dumps(dict(status='error', errors=[msg]), ensure_ascii=False) if JSON else msg)
+        return 1
     except Exception as e:   # noqa: BLE001  没料到的错按机器问题算（退出码 2）
         if not JSON:
             raise
         import traceback
         traceback.print_exc()
         print(json.dumps(dict(status='fault', errors=[f'desk.py 出错：{type(e).__name__}: {e}'],
-                              message='不是你的文件的问题，可以原样重试一次；还不行就把 stderr 贴到 issue 里。'), ensure_ascii=False))
+                              next='python3 desk.py mine --json',
+                              message='不要直接重交：issue 可能已经开出去了。先看 mine 里有没有这次提交，没有再重跑；还不行就把 stderr 贴到 issue 里。'), ensure_ascii=False))
         return EXIT['fault']
 
 
