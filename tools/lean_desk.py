@@ -2563,7 +2563,7 @@ def _retryable_equiv_window(s, c):
 
 
 def user_progress(s, leases, titles, credit_rows, duties=None):
-    """data/progress.json：每个参与者的论文和命题走到哪一步。网页「我的审计」只读这份，不自己推导。
+    """data/progress.json：每个参与者的论文和命题走到哪一步。网页「用户」页只读这份，不自己推导。
     duties：没交的复核（load_duties），进每人的 duties 列表和命题的「谁负责」（owners）。"""
     duties = duties or {}
     stamp_views(s)   # 下面调的 desk.mine_rows / duty_rows 只读 view；s 可能刚改过还没保存，或是旧数据

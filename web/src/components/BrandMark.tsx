@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../lib/i18n'
 
 /** 1:1 东方朱印矢量标识（PAD × ⊢ × ■）。 */
 export default function BrandMark({ className = '' }: { className?: string }) {
@@ -20,6 +21,7 @@ export default function BrandMark({ className = '' }: { className?: string }) {
 /** 首页封面交互式朱印：篆刻推演 + Q.E.D. ■ 跳动波纹 + 朱砂细环，点击可重播。 */
 export function HeroSeal() {
   const [playCount, setPlayCount] = useState(0)
+  const t = useT()
 
   const replay = () => setPlayCount((n) => n + 1)
 
@@ -29,8 +31,8 @@ export function HeroSeal() {
       data-replayed={playCount > 0 ? '1' : undefined}
       role="button"
       tabIndex={0}
-      title="点击重播开场落印动效"
-      aria-label="Paper Audit Desk 证明之印，点击重播动效"
+      title={t('点击重播开场落印动效', 'Click to replay the seal')}
+      aria-label={t('Paper Audit Desk 证明之印，点击重播动效', 'Paper Audit Desk seal of proof. Click to replay')}
       onClick={replay}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {

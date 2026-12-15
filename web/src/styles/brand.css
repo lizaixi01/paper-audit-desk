@@ -1,0 +1,107 @@
+/* 品牌规范补充：字标用衬线（Noto Serif SC），中英文切换键，页脚标语。 */
+
+/* 字标：中文「论文审计台」和英文「Paper Audit Desk」都用衬线，和规范里的深色页眉一致。 */
+.desk-wordmark .pad-wordmark-name, .menu-heading .pad-wordmark-name {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+html[data-lang="en"] .desk-wordmark .pad-wordmark-name { letter-spacing: -.01em; }
+
+/* 中 / EN：当前语言是实心朱砂小方块，另一个是灰字。 */
+.desk-band .lang-toggle {
+  gap: 2px;
+  min-width: 52px;
+  padding: 0 7px;
+  font: 600 12px/1 var(--mono);
+  letter-spacing: .02em;
+}
+.lang-toggle span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+  border-radius: 3px;
+  color: var(--dim);
+  transition: background-color .18s var(--ease-out, ease), color .18s var(--ease-out, ease);
+}
+.lang-toggle span:first-child { font-family: var(--serif); font-size: 12.5px; }
+.lang-toggle span[data-on] {
+  background: var(--vermilion);
+  color: var(--on-vermilion, #faf3eb);
+}
+
+/* 页脚标语：规范里字标下的那一行。 */
+.footer-summary .pad-tagline {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink-2, var(--ink));
+}
+html[data-lang="en"] .footer-summary .pad-tagline {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* 英文封面句子更长：字号收一点，避免三行以上。 */
+html[data-lang="en"] .overview #cover-title { font-size: clamp(2rem, 4.4vw, 3.6rem); line-height: 1.12; }
+
+/* ── 只用朱砂红 + 米白：把各处写死的绿、蓝灰、琥珀色收回到两色体系 ──
+   语义靠深浅和符号区分（■ 成立 / ⊥ 问题 / □ 待证），不再靠红绿。 */
+/* 加入页的提示词卡：原来是蓝黑底青绿字，改成暖墨底米白字、朱砂红标记。 */
+html .desk-shell .join-page .join-manuscript .instruction-sheet {
+  background: #1d1916; color: #faf3eb; border-color: #3b342d;
+  --dim: #a3988a; --primary: #f0705c; --ink: #faf3eb; --ink-2: #ddd3c5; --line: #faf3eb1a;
+}
+html .desk-shell .join-page .join-manuscript .prompt-line[data-topic] { color: #f0705c; }
+html .desk-shell .join-manuscript :focus-visible { outline-color: #f0705c; }
+.dark .audit-chart:is([data-mode=status],[data-mode=all]) {
+  --cell-0: #f0705c; --cell-1: #faf3eb; --cell-2: #6b6157; --cell-3: #3b342d;
+}
+#branches > li:is([data-topic=econ],[data-topic=seq]) {
+  --accent: color-mix(in srgb, var(--primary) 70%, var(--ink));
+}
+.dark .desk-tools { --tool-hover: var(--surface-2); }
+
+/* 首页复核图解：原来底色、纸边、阴影全是朱砂混色，一片粉。改成米白纸、墨线，只有勾和印是朱砂红。 */
+html .audit-method .method-art {
+  background: var(--surface-2);
+  --art-paper: var(--surface);
+  --art-edge: color-mix(in srgb, var(--ink) 16%, var(--bg));
+  --art-tint: color-mix(in srgb, var(--ink) 7%, var(--bg));
+  --art-accent: var(--primary);
+}
+html .method-scene > svg { color: var(--ink); }
+
+/* 页脚三组：宽屏是三列普通标题；手机收成和菜单一样的折叠行（标题按钮 + ＋，只在手机上渲染）。 */
+.footer-fold > div { display: grid; align-content: start; justify-items: start; gap: 5px; }
+.footer-grid nav.footer-col { display: block; }
+@media (max-width: 640px) {
+  .desk-shell .footer-grid { grid-template-columns: 1fr; gap: 0; }
+  .footer-summary { margin-bottom: 18px; }
+  .footer-grid nav.footer-col { border-bottom: 1px solid var(--line); }
+  .footer-grid nav.footer-col:first-of-type { border-top: 1px solid var(--line); }
+  .footer-grid .footer-col h2 { margin: 0; width: 100%; max-width: none; display: block; }
+  .desk-shell .footer-grid nav .footer-row, .desk-shell .footer-grid nav .footer-row:hover {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    min-height: 3.6rem; font-size: 1.0625rem; font-weight: 450; color: var(--ink-2); cursor: pointer;
+  }
+  .footer-grid .footer-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .footer-grid .footer-row .menu-plus { display: grid; }
+  .desk-shell .footer-grid nav .footer-row[aria-expanded=true] { color: var(--ink); }
+  .footer-grid .footer-row[aria-expanded=true] .menu-plus::after { transform: rotate(0); }
+  .footer-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+  .footer-fold > div { overflow: hidden; min-height: 0; gap: 0; }
+  .footer-col[data-open] .footer-fold { grid-template-rows: 1fr; visibility: visible; }
+  .footer-col[data-open] .footer-fold > div { padding-bottom: 12px; }
+  .footer-grid .footer-fold :is(a,button) { min-height: 2.6rem; font-size: .9375rem; }
+  .desk-shell .footer-grid nav a svg { display: inline; }
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-fold { transition: grid-template-rows .3s var(--turn-ease, ease), visibility .3s; }
+    .footer-grid .footer-row .menu-plus::after { transition: transform .275s var(--turn-ease, ease); }
+  }
+}
