@@ -2368,6 +2368,51 @@ class RefutationDualReviewAndEquivSafety(unittest.TestCase):
             self.assertIn('双审复核未通过', out['reviews']['claim_1']['note'])
             self.assertEqual(out['reviews']['claim_2']['verdict'], 'ok')
 
+    def _dual(self, peer_ask):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'Audit').mkdir()
+            (root / 'Audit' / 'A10.lean').write_text(
+                'import Mathlib\nnamespace Audit.A10\ndef claim_1 : Prop := ∀ n : Nat, n = 0\n'
+                'theorem refute_claim_1 : ¬ claim_1 := fun h => by have := h 1; omega\n'
+                'def claim_2 : Prop := True\ntheorem prove_claim_2 : claim_2 := trivial\nend Audit.A10\n', encoding='utf-8')
+            s = dict(forms={'A10': dict(id='A10', paper='2501.00001', version='v1', user='alice', issue=10, skipped=[])},
+                     claims={f'A10.claim_{k}': dict(id=f'A10.claim_{k}', form='A10', paper='2501.00001', label='T', user='alice',
+                                                    status='pending', reviews=[]) for k in (1, 2)})
+            ok = {'verdict': 'ok', 'checklist': {k: True for k in lean_desk.CHECKLIST}, 'readback': '对每个自然数 n 有 n = 0。', 'note': ''}
+            first = json.dumps({'claims': {'claim_1': ok, 'claim_2': ok},
+                                'coverage': {'results': ['T'], 'missing': [], 'main': 'T'}})
+            with mock.patch.object(lean_check, 'LEAN', root):
+                return ai_desk.review('A10', None, fetch=lambda url: PAPER, ask=lambda p: first, s=s, peer_ask=peer_ask), s
+
+    def test_second_reviewer_down_defers_without_single_vote_pass(self):
+        def down(prompt):
+            raise RuntimeError('HTTP 429 Too Many Requests')
+        out, _ = self._dual(down)
+        self.assertNotIn('claim_1', out['reviews'])                 # 附反例的不单票放行
+        self.assertEqual(out['reviews']['claim_2']['verdict'], 'ok')
+        self.assertEqual(out['deferred']['claims'], ['A10.claim_1'])
+        self.assertTrue(lean_desk.transient(out['deferred']['why']))
+
+    def test_malformed_second_review_is_deferred_not_problem(self):
+        for bad in ({'verdict': 'OK'}, {'verdict': None, 'note': ''}, {'note': 'x'},
+                    {'verdict': 'ok', 'checklist': {}, 'readback': '短'}):
+            out, _ = self._dual(lambda p, b=bad: json.dumps({'claims': {'claim_1': b}}))
+            self.assertNotIn('claim_1', out['reviews'], bad)
+            self.assertEqual(out['deferred']['claims'], ['A10.claim_1'], bad)
+
+    def test_deferred_only_round_does_not_use_a_try(self):
+        s = dict(forms={'A10': dict(id='A10', paper='2501.00001', version='v1', user='alice', issue=10, skipped=[],
+                                    ai_review=dict(tries=2))},
+                 claims={'A10.claim_1': dict(id='A10.claim_1', form='A10', paper='2501.00001', label='T', user='alice',
+                                             status='pending', reviews=[])})
+        v = dict(kind='review', form='A10', reviews={}, deferred=dict(claims=['A10.claim_1'], why='缺少第二家独立模型渠道'))
+        self.assertEqual(lean_desk.apply_ai(s, v), [])
+        self.assertEqual(s['forms']['A10']['ai_review']['tries'], 2)
+        self.assertEqual(s['claims']['A10.claim_1']['status'], 'pending')
+        self.assertIn('deferred', s['forms']['A10']['ai_review'])
+
     def test_equiv_prompts_forbid_vacuous_proofs_and_require_witness_preservation(self):
         for prompt in (ai_desk.EQUIV_PROMPT, ai_desk.EQUIV_BATCH_PROMPT):
             self.assertIn('iff_of_false', prompt)

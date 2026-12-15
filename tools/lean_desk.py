@@ -712,6 +712,14 @@ def apply_ai(s, v, write=False):
         if v.get('coverage') and not f.get('coverage'):
             f['coverage'] = dict(v['coverage'], at=ci.now())
         lines, touched, result = review_claims(s, f['id'], v.get('reviews') or {}, AI_USER, f['issue'])
+        if v.get('deferred'):
+            # 附反例的命题在等第二家双审：记下原因；这一轮什么都没记上就不算一次重试
+            f['ai_review']['deferred'] = v['deferred']
+            if not touched:
+                f['ai_review']['tries'] -= n
+                return notes
+        else:
+            f['ai_review'].pop('deferred', None)
         if touched:
             if f['id'] in pending_review_forms(s):
                 # 保留本轮有效的审核，只让剩余命题重试。不能提前发出让 --wait 结束的结论。

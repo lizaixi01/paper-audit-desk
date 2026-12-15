@@ -403,15 +403,20 @@ def repair_llm(prompt):
     return _call_order(order, prompt, profile='repair')
 
 
-def second_opinion(prompt, exclude=None, effort=None, profile='judge'):
-    """交叉判断的第二票（judge / differ / confirmed misformal）：严格排除第一票用过的渠道和同家族模型。
-    exclude 也可以是几票的列表（定性的第三票：前两票的渠道和家族都排除）。
-    没有第二家可用时直接抛可重试故障，绝不退回同模型自己跟自己投票。"""
+def _second_candidates(exclude):
+    """第二票能用的渠道：排除 exclude（一票或几票）用过的渠道和同家族模型。"""
     exs = [e for e in (exclude if isinstance(exclude, list) else [exclude]) if (e or {}).get('provider')]
     ex_ps = {e['provider'] for e in exs}
     ex_fams = {model_family(e['provider'], e.get('model')) for e in exs}
     raw = _free_rotation() + [p for p in ('peer', 'step', 'strong') if configured(p)]
-    cands = [p for p in raw if p not in ex_ps and model_family(p) not in ex_fams]
+    return exs, [p for p in raw if p not in ex_ps and model_family(p) not in ex_fams]
+
+
+def second_opinion(prompt, exclude=None, effort=None, profile='judge'):
+    """交叉判断的第二票（judge / differ / confirmed misformal）：严格排除第一票用过的渠道和同家族模型。
+    exclude 也可以是几票的列表（定性的第三票：前两票的渠道和家族都排除）。
+    没有第二家可用时直接抛可重试故障，绝不退回同模型自己跟自己投票。"""
+    exs, cands = _second_candidates(exclude)
     who = '、'.join(f'{e["provider"]}/{e["model"]}' if e.get('model') else e['provider'] for e in exs) or '?'
     msg = f'缺少第二家独立模型渠道（前面的票用了 {who}），留到下一轮重试'
     if not cands:
@@ -923,19 +928,24 @@ def _attached_refutes(fid):
         return set()
 
 
-def _has_cross_family_peer(exclude):
-    """当前环境是否配置了与 exclude 不同渠道且不同模型家族的评审模型。"""
-    ex_p = (exclude or {}).get('provider')
-    ex_m = (exclude or {}).get('model')
-    ex_fam = model_family(ex_p, ex_m) if ex_p else None
-    raw = [p for p in FREE_PROVIDERS if configured(p)] + [p for p in ('peer', 'step', 'strong') if configured(p)]
-    return any(p != ex_p and (not ex_fam or model_family(p) != ex_fam) for p in raw)
+def _second_review_valid(r2, c):
+    """第二家的审核按人工审核同一套规则校验（lean_desk.review_claims）：不合规的不算数，既不放行也不判 problem。"""
+    if not isinstance(r2, dict):
+        return False
+    verdict = r2.get('verdict')
+    if verdict == 'problem':
+        return bool(str(r2.get('note') or '').strip())
+    if verdict != 'ok' or any((r2.get('checklist') or {}).get(k) is not True for k in lean_desk.CHECKLIST):
+        return False
+    rb = r2.get('readback') if isinstance(r2.get('readback'), str) else ''
+    return len(rb.strip()) >= lean_desk.READBACK_MIN and lean_desk.squash(rb) != lean_desk.squash(c.get('plain'))
 
 
 def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
     """审核一份形式化的全部待审命题；同作者重交时自动复用未改动已过审命题的审核结论，
     其余超过 REVIEW_CHUNK 条时拆成多批并行审再合并，避免长论文单次调用拖慢快车道。
-    对附带 refute_claim_k 且初审判 ok 的命题，在配置了跨家族模型时追加第二家盲审（任一家判 problem 即按 problem 拦截）。"""
+    对附带 refute_claim_k 且初审判 ok 的命题，追加不同渠道、不同家族的第二家盲审（任一家判 problem 即按 problem 拦截）。
+    第二家不可用或回复不合规时这条不单票放行：撤回、记在 deferred 里，下一轮再审，不占重试次数。"""
     s = s or lean_desk.state()
     f = s['forms'].get(fid)
     claims = sorted((c for c in s['claims'].values() if c['form'] == fid and c['status'] == 'pending'), key=lambda c: c['id'])
@@ -993,38 +1003,48 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
                  if c['id'].split('.')[1] in refute_names
                  and (res['reviews'].get(c['id'].split('.')[1]) or {}).get('verdict') == 'ok']
     if refute_ok and (peer_ask is not None or ask is None):
+        deferred, why = [], []
+
+        def defer(cs, msg):
+            # 不单票放行反驳：这几条从本轮结果撤回，下一轮补双审；记成临时故障，不占重试次数
+            for c in cs:
+                res['reviews'].pop(c['id'].split('.')[1], None)
+                deferred.append(c['id'])
+            why.append(msg)
+
         ref_chunks = [refute_ok[i:i + chunk_size] for i in range(0, len(refute_ok), chunk_size)]
         for sub in ref_chunks:
-            ex = first_meta.get(sub[0]['id'].split('.')[1])
-            if peer_ask is None and not _has_cross_family_peer(ex):
+            # 同一批里各条的初审可能出自不同模型：全部排除
+            ex = list({(m.get('provider'), m.get('model')): m for c in sub
+                       if (m := first_meta.get(c['id'].split('.')[1]) or {}).get('provider')}.values())
+            if peer_ask is None and not _second_candidates(ex)[1]:
+                defer(sub, '缺少第二家独立模型渠道，附反例的命题等双审，留到下一轮重试')
                 continue
             who2 = peer_ask if peer_ask is not None else (lambda p, e=ex: second_opinion(p, e, profile='review'))
             try:
                 reply2, meta2 = ask_json_meta(who2, review_prompt(f, sub, fetch, s=s))
-            except Exception:  # noqa: BLE001
-                # 第二家临时不可用（如 429/超时）时不单票放行反驳：从本轮结果撤回，留待下轮补双审
-                for c in sub:
-                    res['reviews'].pop(c['id'].split('.')[1], None)
+            except Exception as e:  # noqa: BLE001
+                msg = str(e)[:300]
+                defer(sub, msg if lean_desk.transient(msg) else f'缺少第二家独立模型渠道：{msg}')
                 continue
+            bad = []
             for c in sub:
                 n = c['id'].split('.')[1]
                 r2 = (reply2.get('claims') or {}).get(n)
-                if not isinstance(r2, dict):
-                    res['reviews'].pop(n, None)
+                if not _second_review_valid(r2, c):
+                    bad.append(c)
                     continue
-                if r2.get('verdict') != 'ok':
-                    note2 = str(r2.get('note') or '').strip()
-                    res['reviews'][n] = dict(
-                        verdict='problem',
-                        checklist=r2.get('checklist') or {},
-                        readback=str(r2.get('readback') or '')[:1000],
-                        note=f'[双审复核未通过] {note2}'[:1000],
-                        second_provider=meta2.get('provider', ''),
-                        second_model=meta2.get('model', ''),
-                    )
+                tag = dict(second_provider=meta2.get('provider', ''), second_model=meta2.get('model', ''))
+                if r2['verdict'] == 'problem':
+                    res['reviews'][n] = dict(verdict='problem', checklist=r2.get('checklist') or {},
+                                             readback=str(r2.get('readback') or '')[:1000],
+                                             note=f'[双审复核未通过] {str(r2["note"]).strip()}'[:1000], **tag)
                 else:
-                    res['reviews'][n]['second_provider'] = meta2.get('provider', '')
-                    res['reviews'][n]['second_model'] = meta2.get('model', '')
+                    res['reviews'][n].update(tag)
+            if bad:
+                defer(bad, f'缺少第二家独立模型渠道：第二家（{meta2.get("provider", "?")}）的回复不合规，留到下一轮重试')
+        if deferred:
+            res['deferred'] = dict(claims=deferred, why='；'.join(dict.fromkeys(why))[:500])
     if 'coverage' not in res and reused_cov:
         res['coverage'] = reused_cov
     return write(out, res)
