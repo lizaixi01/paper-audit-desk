@@ -942,7 +942,7 @@ SECOND_1 = '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ m : ℕ, 2 ≤ 
 
 
 class PeerFreeze(FlowBase):
-    """PR2：陈述交上来整篇派给别人盲写，两版 Lean 证出等价就冻结；AI 只兜底（72 小时）和公示前复核证伪的命题。"""
+    """PR2：陈述交上来整篇派给别人盲写，两版 Lean 证出等价就冻结；AI 只兜底（24 小时）和公示前复核证伪的命题。"""
 
     def test_whole_paper_duty_then_equiv_freezes_and_refutation_gets_a_gate_review(self):
         import ai_desk
@@ -986,7 +986,7 @@ class PeerFreeze(FlowBase):
         self.assertEqual(s['claims']['A10.claim_2']['status'], 'retired')
         self.assertTrue(any('公示前' in n[1] for n in notes))
 
-    def test_ai_review_only_after_72h_without_a_second(self):
+    def test_ai_review_only_after_24h_without_a_second(self):
         import ai_desk
         self.act('formalise 2501.00001', FORM, 'alice', 10)
         s = lean_desk.state()
@@ -995,6 +995,16 @@ class PeerFreeze(FlowBase):
         s['forms']['A10s1'] = dict(id='A10s1', paper='2501.00001', user='bob', second_of='A10.claim_1', at=ci.now())
         s['forms']['A10s2'] = dict(id='A10s2', paper='2501.00001', user='bob', second_of='A10.claim_2', at=ci.now())
         self.assertEqual(ai_desk.todo(s)[0], [])   # 有人在复核就不兜底
+
+    def test_fallback_boundary_is_24_hours(self):
+        import datetime as dt
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        s = lean_desk.state()
+        ago = lambda h: (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        s['forms']['A10']['at'] = ago(23)
+        self.assertNotIn('A10', lean_desk.review_due_forms(s))
+        s['forms']['A10']['at'] = ago(25)
+        self.assertIn('A10', lean_desk.review_due_forms(s))
 
     def test_differ_on_pending_claim_sends_it_back_to_the_formaliser(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)
@@ -1070,7 +1080,7 @@ class PeerFreeze(FlowBase):
         _, _, _, _, _, differs = ai_desk.todo(s)
         self.assertIn('A10.claim_1', [c['id'] for c in differs])           # 宽限期过了交裁判
         s['forms']['A10']['at'] = '2026-01-01T00:00:00Z'
-        self.assertIn('A10', lean_desk.review_due_forms(s))                 # 第二版也超过 72 小时：AI 兜底审核
+        self.assertIn('A10', lean_desk.review_due_forms(s))                 # 第二版也超过 24 小时：AI 兜底审核
 
     def test_superseded_pending_form_is_not_handed_out(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)
