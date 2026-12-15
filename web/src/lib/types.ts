@@ -477,7 +477,11 @@ export interface OwnersData {
 /** data/duties.json（tools/lean_desk.py DUTIES）：派出去、还没交的复核，按命题编号。租期 DUTY_HOURS 小时，过期的机器人每小时收回。 */
 export type DutiesData = Record<string, { user: string; at: string; issue?: number; paper?: string }>
 
+/** data/bulletin.json：公告栏要的行和字段（tools/web_data.py bulletin），形状和各自的原文件一致。 */
+export type BulletinData = Pick<DataMap, 'overview' | 'tasks' | 'lean_credits' | 'findings' | 'activity'>
+
 export interface DataMap {
+  bulletin: BulletinData
   activity: ActivityData
   overview: Overview
   directions: Direction[]

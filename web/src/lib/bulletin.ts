@@ -197,7 +197,7 @@ const usable = (store: Store | undefined): boolean => {
   try { store?.getItem(BULLETIN_OFF); return !!store } catch { return false }
 }
 
-/** 进站要不要自动弹：没勾「不再提醒」，且这次访问还没弹过。存储被禁用时不自动弹（页脚仍能打开）。 */
+/** 进站要不要自动弹：没勾「不再提醒」，且这次访问还没弹过。存储被禁用时不自动弹（顶栏按钮仍能打开）。 */
 export const bulletinDue = (local?: Store, session?: Store): boolean =>
   usable(local) && usable(session) && !bulletinMuted(local) && read(session, BULLETIN_SEEN) !== '1'
 

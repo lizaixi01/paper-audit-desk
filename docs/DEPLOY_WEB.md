@@ -19,7 +19,7 @@ Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把
   push 被别的 job 抢先时自动重试 5 次。
 - **`sync-pages.yml`**：`desk`、`lean` 机器人跑完后（`workflow_run`）、每 10 分钟、手动触发。
   把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py` 整体替换到 `gh-pages`，**不运行 Vite**，不动页面、`assets/` 与 `icon.svg`（图标属于前端产物）。
-  同时用 `python3 tools/web_data.py` 从 `data/lean.json` 生成网页读的三份瘦身数据：`data/lean_index.json`（论文页列表：每份形式化的编号、论文、提交者，每条命题的状态和后端算好的「Lean 确认」进展，判定用 `ci.published` / `ci.lean_confirmed`，压缩后约 45KB）、`data/lean_detail.json`（命题标题、白话说明、跳过的结论，约 2MB，论文页等列表出来后在后台取）、`data/lean_list.json`（看板要的全部状态字段，约 0.9MB）；`lean.json`（压缩后约 9MB）原样保留给 `desk.py`。`main` 上没有这三份，本地 `vite dev/preview` 现场生成；前端取不到时依次退回 `lean_list.json`、`lean.json`。
+  同时用 `python3 tools/web_data.py` 从 `data/lean.json` 生成网页读的三份瘦身数据：`data/lean_index.json`（论文页列表：每份形式化的编号、论文、提交者，每条命题的状态和后端算好的「Lean 确认」进展，判定用 `ci.published` / `ci.lean_confirmed`，压缩后约 45KB）、`data/lean_detail.json`（命题标题、白话说明、跳过的结论，约 2MB，论文页等列表出来后在后台取）、`data/lean_list.json`（看板要的全部状态字段，约 0.9MB）；`lean.json`（压缩后约 9MB）原样保留给 `desk.py`。另从 `tasks`、`lean_credits`、`findings`、`activity`、`overview` 里挑出公告栏要的行和字段，生成 `data/bulletin.json`（十几 KB；出错只打警告）。`main` 上没有这几份，本地 `vite dev/preview` 现场生成；前端取不到时依次退回 `lean_list.json`、`lean.json`。
 - **`cn-mirror.yml`**：`deploy-web` 或 `sync-pages` 成功后、每 10 分钟、手动触发，把 `gh-pages` 内容增量同步到国内对象存储（见 [CN_MIRROR.md](CN_MIRROR.md)）。
 
 > **为什么不用 `on: push` 同步？** GitHub 用 `GITHUB_TOKEN` 推送的提交不会触发 `push` 工作流（防止递归）。
@@ -149,7 +149,7 @@ gh workflow run sync-pages.yml --ref main     # 再同步一次最新数据
 
 ## 首屏内嵌数据（第一次打开少等一轮）
 
-`tools/inline_data.py` 在发布时（`sync-pages` 每次同步数据后、`deploy-web` 复制完前端后）把每页首屏要的 `data/*.json` 写进该页 HTML 的 `<script type="application/json" id="desk-data" data-at="发布时间">`。每页写哪些见 `web/route-data.json`（改页面的 `useData` 时一起改）；`lean_index` 用 `tools/web_data.py` 现算。数据没变且 `data-at` 不到 30 分钟的页面不改文件；到了只更新时间。它只是加速：出错只打警告，不挡数据同步。
+`tools/inline_data.py` 在发布时（`sync-pages` 每次同步数据后、`deploy-web` 复制完前端后）把每页首屏要的 `data/*.json` 写进该页 HTML 的 `<script type="application/json" id="desk-data" data-at="发布时间">`。每页写哪些见 `web/route-data.json`（改页面的 `useData` 时一起改）；`lean_index`、`bulletin` 用 `tools/web_data.py` 现算；`bulletin`（公告栏）每页都带，点开当场有内容。数据没变且 `data-at` 不到 30 分钟的页面不改文件；到了只更新时间。它只是加速：出错只打警告，不挡数据同步。
 
 前端（`web/src/lib/data.ts` 的 `readInline`）：
 - `data-at` 在 1 小时内才用；更旧的（Service Worker 缓存的旧页面里的）不用，照常走本机 IndexedDB 和联网。读完就从页面上删掉这段。
