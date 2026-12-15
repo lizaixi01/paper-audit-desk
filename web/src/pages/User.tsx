@@ -58,6 +58,7 @@ export default function User() {
   const { data, loading, error, retry } = useData(
     ['activity', 'leaderboard', 'tasks', 'claims', 'directions', 'badges', 'lean_credits', 'progress'],
     ['activity'],
+    ['progress'],   // 1.6MB，「我的进度」有自己的骨架屏，其余先显示
   )
   const [params, setParams] = useSearchParams()
   const me = useDefaultUser()

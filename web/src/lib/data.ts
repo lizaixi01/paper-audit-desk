@@ -2,7 +2,8 @@ import { bundledText, readContent, snapshot } from './content'
 import type { DataName, DataMap, LeanData } from './types'
 import LeanWorker from './lean.worker?worker&inline'
 
-/** 运行时数据缓存：只缓存解析后的对象，数据仍然每次 cache: 'no-store' 取最新。 */
+/** 运行时数据缓存：只缓存解析后的对象。数据每次用 cache: 'no-cache' 向服务器核对，
+ *  没变时服务器回 304、不重新下载；变了才取新的。 */
 const memo = new Map<DataName, unknown>()
 const decoded = new Map<DataName, { source: string; value: unknown }>()
 
@@ -25,6 +26,19 @@ export function snapshotData(name: DataName): unknown {
 
 export const dataUrl = (name: DataName): string =>
   import.meta.env.BASE_URL + dataPath(name)
+
+// 网页的 lean 读瘦身版 data/lean_web.json（tools/web_data.py 生成，只删网页不读的长文本），
+// 体积约为 lean.json 的三分之一。还没生成时退回 lean.json。离线快照仍按 lean.json 打包。
+const LEAN_WEB = 'data/lean_web.json'
+const NO_CACHE: RequestInit = { cache: 'no-cache' }
+
+async function fetchData(name: DataName, signal: AbortSignal) {
+  if (name === 'lean' && !snapshot) {
+    const slim = await readContent(import.meta.env.BASE_URL + LEAN_WEB, { ...NO_CACHE, signal })
+    if (slim.ok || signal.aborted) return slim
+  }
+  return readContent(dataUrl(name), { ...NO_CACHE, signal })
+}
 
 // A proof catalogue can exceed 18 MB. Let the browser share its Blob with a
 // worker so JSON decoding doesn't block an incoming route or the next click.
@@ -58,7 +72,7 @@ async function parseLean(blob: Blob, signal: AbortSignal) {
 
 async function readData<K extends DataName>(name: K, signal: AbortSignal, source?: string): Promise<DataMap[K] | null> {
   try {
-    const res = await readContent(dataUrl(name), { cache: 'no-store', signal })
+    const res = await fetchData(name, signal)
     if (!res.ok || signal.aborted) return null
     const parsed = name === 'lean' && typeof Worker !== 'undefined'
       ? await parseLean(await res.blob(), signal)

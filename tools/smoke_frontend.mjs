@@ -1073,7 +1073,7 @@ async function suiteHome() {
   await waitFor('首页数据请求', async () => networkRequests.some(u => u.indexOf('/data/overview.json') >= 0), 15000);
   await sleep(300);
   const homeData = Array.from(new Set(networkRequests.filter(u => u.indexOf('/data/') >= 0).map(u => u.split('/data/')[1].replace('.json', ''))));
-  check('首页不请求 data/lean.json', homeData.indexOf('lean') < 0, homeData);
+  check('首页不请求 lean 数据（lean.json / lean_web.json）', !homeData.some(n => n === 'lean' || n === 'lean_web'), homeData);
 
   const cover = await evaluate(`(() => {
     const intro = document.querySelector('.audit-cover');
@@ -1326,9 +1326,10 @@ async function suiteResults() {
   const dataNames = () => Array.from(new Set(networkRequests.filter(u => u.indexOf('/data/') >= 0).map(u => u.split('/data/')[1].replace('.json', ''))));
   const before = await evaluate("(() => { const d = document.querySelector('details#archive'); return { open: d ? d.open : null, rows: document.querySelectorAll('#archive .ledger').length, search: !!document.querySelector('#archive input[type=search]'), summary: (d?.querySelector(':scope > summary')?.textContent || '').replace(/\\s+/g, ' ').trim() }; })()");
   const firstNames = dataNames();
-  check('论文页「旧流程档案」默认折叠且不挂载列表，首屏请求 lean.json、不请求 submissions.json',
+  // 网页读瘦身版 lean_web.json（tools/web_data.py），不再下载完整的 lean.json。
+  check('论文页「旧流程档案」默认折叠且不挂载列表，首屏请求 lean_web.json（不是 lean.json）、不请求 submissions.json',
     before.open === false && before.rows === 0 && before.search === false && before.summary.includes('旧流程档案')
-      && firstNames.includes('lean') && !firstNames.includes('submissions'),
+      && firstNames.includes('lean_web') && !firstNames.includes('lean') && !firstNames.includes('submissions'),
     { before, data: firstNames });
 
   const opened0 = await evaluate(OPEN_ARCHIVE);
@@ -3024,8 +3025,8 @@ async function suiteMobile() {
         await evaluate("document.querySelector('.menu-trigger').click()");
         await evaluate("document.querySelector('#menu-papers').click()");
         await waitFor('论文库菜单展开', async () => evaluate('!!document.querySelector("#menu-items-papers:not([inert]) .saved-trigger")'), NAV_TIMEOUT);
-        await sleep(450);
       }
+      await sleep(450);   // 等全屏菜单展开、顶栏下划线滑到当前页（过渡 .26s）
       const nav = await evaluate(`(() => {
         const box = selector => document.querySelector(selector)?.getBoundingClientRect();
         const dialog = box('.quick-menu[open]');
@@ -3039,6 +3040,15 @@ async function suiteMobile() {
           inRail: slots.every(a => a.offsetWidth && a.getBoundingClientRect().left >= rail.left - 1 && a.getBoundingClientRect().right <= rail.right + 1),
           oneLine: slots.every(a => a.getBoundingClientRect().height <= bar.height + 1 && a.getClientRects().length === 1),
           drops: document.querySelectorAll('header .nav-drop, header .nav-disclosure').length,
+          // 下划线（.desk-nav::before，1px 宽、按 --rail-width 横向拉伸）要和当前链接左右对齐。
+          underline: (() => {
+            const link = document.querySelector('.desk-nav .nav-link[aria-current=page]');
+            if (!link) return null;
+            const m = new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.desk-nav'), '::before').transform);
+            const r = link.getBoundingClientRect();
+            const left = rail.left + m.e, right = left + m.a;
+            return { dl: Math.round(left - r.left), dr: Math.round(right - r.right) };
+          })(),
           me: (document.querySelector('header .user-tool')?.offsetWidth || 0) > 0,
           contents: document.querySelectorAll('header .journal-contents').length,
           full: dialog?.width === innerWidth && dialog?.height === innerHeight && buttons.bottom <= innerHeight,
@@ -3055,6 +3065,8 @@ async function suiteMobile() {
       } else {
         check(width + 'px 顶栏六个链接和「我的」均可见、不换行、没有下拉',
           nav.primary === NAV_NAMES && nav.inRail && nav.oneLine && nav.drops === 0 && nav.me, nav);
+        check(width + 'px 当前页下划线和链接左右对齐（误差 ≤2px）',
+          !!nav.underline && Math.abs(nav.underline.dl) <= 2 && Math.abs(nav.underline.dr) <= 2, nav.underline);
       }
     }
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });

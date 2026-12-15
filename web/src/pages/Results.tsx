@@ -22,7 +22,7 @@ import '../styles/record-chapters.css'
  * 这篇没有 Lean 时给一个按钮打开旧档案里的报告（?archive=编号）。
  */
 export default function Results() {
-  const { data, loading, error, retry } = useData(['lean', 'tasks', 'papers', 'findings', 'overview', 'claims', 'directions', 'owners'], ['lean', 'tasks', 'claims', 'overview'])
+  const { data, loading, error, retry } = useData(['lean', 'tasks', 'papers', 'findings', 'overview', 'claims', 'directions', 'owners'], ['lean', 'tasks', 'claims', 'overview'], ['lean'])
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const { state } = useLocation()
