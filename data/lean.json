@@ -95437,6 +95437,23 @@
     "harness_claimed": "workbuddy"
    },
    "package": true
+  },
+  "A4253s1": {
+   "id": "A4253s1",
+   "paper": "1204.6530",
+   "user": "wzhyhxn",
+   "issue": 4258,
+   "at": "2026-12-15T20:42:54Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A4253.claim_1",
+   "agent": {
+    "model": "step-5",
+    "harness": "other",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_claimed": "workbuddy"
+   }
   }
  },
  "claims": {
@@ -346814,7 +346831,7 @@
    "frozen_at": "2026-12-13T13:32:46Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  AddCommMonoid (Hom X Y)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
@@ -346822,7 +346839,8 @@
      "Unknown constant `Module.smul`",
      "Unknown constant `Module.smul`",
      "Unknown constant `Module.smul`"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T15:38:59Z",
    "view": {
@@ -479219,12 +479237,13 @@
    "frozen_at": "2026-12-14T01:49:37Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "Application type mismatch: The argument\n  IsCyclic.exists_generator\nhas type\n  ∃ (g : (GFqm p a m)ˣ), ∀ (x : (GFqm p a m)ˣ), x ∈ Subgroup.zpowers g\nbut is expected to have type\n  ∃ (x : GFqm p a m), ?m.8 x\nin the application\n  Classical.choose ⋯",
      "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'AddMonoidAlgebra.instAddCommMonoid', which is 'noncomputable'"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T18:28:13Z",
    "view": {
@@ -490325,7 +490344,7 @@
    },
    "notified": "2026-12-14T02:16:55Z",
    "frozen_at": "2026-12-14T08:53:15Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -490333,11 +490352,40 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:42:42Z",
-   "second_redos": 3
+   "second_redos": 3,
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 4.3 (the colouring analogue of the products lemma) is genuinely false as stated: the formalised counterexample forces the polynomial degree needed for a uniform positive-part approximation to grow with the number r of functions, so d and M cannot depend on ε alone. However, every application has r fixed in advance, and multivariate polynomial approximation on [-2,2]^r repairs the lemma with constants depending on r as well as ε. Thus the main colouring transference theorem and the paper’s principal contributions survive; the density transference theorem is unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "epsilon=1/2 d=2 M=1 r=10 domain size=11\ntarget: 0 at 0, 2 at the 10 successor points\nnumber of signed-product generators (j<=2): 222\nmax_i sum_i |g_{i+1} - g_0| over generators = 4 <= 2^d = 4\nfor omega in M*conv(signed products): sum_i |omega_{i+1}-omega_0| <= 4\nbut sup-norm error e would give sum_i >= r*(2-2e), forcing e >= 4/5 (= 0.8)\nthe lemma requires e < epsilon = 1/2;  4/5 < 1/2 is False\nHence for d=2, M=1 (and by the same counting for any d,M with r=ceil(2|M|2^d)+2) no omega in the claimed set approximates ((max_i psi_i)_+) within 1/2 in sup norm.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\n# Lemma 4.3 (colourproducts): for epsilon=1/2 the claimed\n# d,M should work for every r and every finite domain.\n# We exhibit the Lean refutation's scheme for the concrete\n# parameters d=2, M=1, and verify every ingredient exactly.\n\neps = Fraction(1, 2)\nd = 2\nM = Fraction(1, 1)\n\n# r as in the refutation: ceil(2*|M|*2^d)+2\nval = 2 * abs(M) * (2 ** d)          # Fraction(8,1)\nceil_val = -((-val.numerator) // val.denominator)\nr = int(ceil_val) + 2                # 10\n\n# Domain X = {0,1,...,r}; vertices 1..r are i.succ for i=0..r-1.\n# phi_i(x) = 2 if x = i+1 else 0.  Psi = {phi_i}.\ndef phi(i, x):\n    return Fraction(2, 1) if x == i + 1 else Fraction(0, 1)\n\n# Target: ((max_i phi_i)_+)(0)=0, and =2 at every succ point.\ntarget = []\nfor x in range(r + 1):\n    m = max(phi(i, x) for i in range(r))\n    target.append(max(m, Fraction(0, 1)))\nassert target[0] == 0 and all(v == 2 for v in target[1:])\n\n# Enumerate all signed products +-phi_{i1}...phi_{ij}, j<=d,\n# including j=0 (the constant 1).  Each is a vector over Q.\ngenerators = []\n# j = 0\nfor s in (Fraction(1, 1), Fraction(-1, 1)):\n    generators.append(tuple(s for _ in range(r + 1)))\n# 1 <= j <= d\nfor j in range(1, d + 1):\n    for idx in product(range(r), repeat=j):\n        for s in (Fraction(1, 1), Fraction(-1, 1)):\n            vec = []\n            for x in range(r + 1):\n                p = Fraction(1, 1)\n                for i in idx:\n                    p *= phi(i, x)\n                vec.append(s * p)\n            generators.append(tuple(vec))\n\ndef variation(v):\n    # sum_i |v_{i+1} - v_0|\n    return sum(abs(v[x + 1] - v[0]) for x in range(r))\n\nbound = Fraction(2 ** d, 1)\nmax_var = max(variation(g) for g in generators)\nprint(f\"epsilon=1/2 d={d} M={M} r={r} domain size={r+1}\")\nprint(f\"target: 0 at 0, 2 at the {r} successor points\")\nprint(f\"number of signed-product generators (j<={d}): {len(generators)}\")\nprint(f\"max_i sum_i |g_{'{i+1}'} - g_0| over generators = {max_var} <= 2^d = {bound}\")\nassert max_var <= bound\n\n# The set {w : variation(w) <= 2^d} is convex (variation is a sum\n# of absolute values of linear forms), and it contains every\n# generator, hence it contains their convex hull.  Thus every\n# w in the hull, and omega = M*w with M=1, satisfies\n#     sum_i |omega_{i+1} - omega_0| <= |M|*2^d = {bound}.\n# If ||target-omega||_inf = e, then for each i,\n#     |omega_{i+1}-omega_0| >= |(target_{i+1}-omega_{i+1})-(target_0-omega_0)|\n#                            >= 2 - 2e  (triangle inequality, reversed),\n# so r*(2-2e) <= bound, i.e. e >= 1 - bound/(2r).\nlower = Fraction(1, 1) - bound / (2 * r)\nprint(f\"for omega in M*conv(signed products): sum_i |omega_{{i+1}}-omega_0| <= {abs(M)*bound}\")\nprint(f\"but sup-norm error e would give sum_i >= r*(2-2e), forcing e >= {lower} (= {float(lower)})\")\nprint(f\"the lemma requires e < epsilon = {eps};  {lower} < {eps} is False\")\nassert lower >= eps\nassert r > abs(M) * bound   # the counting gap: r=10 > 4\n\nprint(\"Hence for d=2, M=1 (and by the same counting for any d,M with \"\n      \"r=ceil(2|M|2^d)+2) no omega in the claimed set approximates \"\n      \"((max_i psi_i)_+) within 1/2 in sup norm.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T20:38:46Z",
+    "passed": true,
+    "publish_at": "2026-12-15T20:38:46Z"
+   }
   },
   "A3450.claim_11": {
    "id": "A3450.claim_11",
@@ -501051,12 +501099,13 @@
    "frozen_at": "2026-12-14T03:11:31Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  DecidablePred fun v => v ∈ C\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "unexpected token '['; expected ','"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T18:28:13Z",
    "view": {
@@ -513626,12 +513675,13 @@
    "frozen_at": "2026-12-14T03:38:28Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  HPow (Type u_1) ℕ ?m.4\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "invalid binder annotation, type is not a class instance\n  Module.rank q V = ↑n\n\nNote: Use the command `set_option checkBinderAnnotations false` to disable the check"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T17:55:40Z",
    "view": {
@@ -537639,14 +537689,15 @@
    },
    "frozen_at": "2026-12-14T05:28:24Z",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  Zero α✝\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'tsum', which is 'noncomputable'",
      "Unknown constant `Complex.abs`",
      "failed to synthesize instance of type class\n  OfNat Prop 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Prop\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T16:43:19Z",
    "view": {
@@ -553732,13 +553783,14 @@
    "frozen_at": "2026-12-14T06:50:04Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  RingHomClass (MvPolynomial V K →ₗ[MvPolynomial V K] MvPolynomial V K) (MvPolynomial V K) (MvPolynomial V K)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "failed to synthesize instance of type class\n  RingHomClass (MvPolynomial V K →ₗ[MvPolynomial V K] MvPolynomial V K) (MvPolynomial V K) (MvPolynomial V K)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Application type mismatch: The last\n  G\nargument has type\n  PaperGraph V\nof sort `Type u_3` but is expected to have type\n  ℕ\nof sort `Type` in the application\n  G.AllOtherVerticesLeaves G"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T18:28:13Z",
    "view": {
@@ -591873,7 +591925,7 @@
    },
    "frozen_at": "2026-12-14T08:53:15Z",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
@@ -591881,7 +591933,8 @@
      "Unknown identifier `n`",
      "Unknown identifier `n`",
      "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`."
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T16:53:30Z",
    "view": {
@@ -628588,7 +628641,7 @@
    },
    "frozen_at": "2026-12-14T12:04:30Z",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  Fintype ↑G.edgeSet\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
@@ -628596,7 +628649,8 @@
      "Unknown constant `Matrix.singularValues`",
      "Invalid field `admatrix`: The environment does not contain `SimpleGraph.admatrix`, so it is not possible to project the field `admatrix` from an expression\n  G\nof type `SimpleGraph (Fin n)`",
      "Function expected at\n  sv\nbut this term has type\n  ?m.230 n hn G\n\nNote: Expected a function because this term is being applied to the argument\n  i"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T16:53:30Z",
    "view": {
@@ -697469,7 +697523,7 @@
     }
    },
    "frozen_at": "2026-12-14T19:51:14Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -697477,14 +697531,43 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:48:59Z",
    "second_redos": 3,
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 7, the Johnson–Lindenstrauss lemma in Section 4, is false as printed because it permits arbitrarily large distortion parameters; the counterexample uses ε = 28, outside the small-error regime in which this lemma is normally stated and used. Restricting it to the intended regime, such as 0 < ε ≤ 1, gives the standard JL guarantee and suffices for the paper’s constant-factor resistance approximations. Theorem 1 is unaffected: its proof uses the projection-matrix and Rudelson–Vershynin lemmas, not Lemma 7, so the main spectral-sparsification theorem survives.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=4294967296, d=30, k=1, epsilon=28\nv0-v1 = (1, 1, 1, ...), 30 ones\n||v0-v1||^2 = 30\nlower bound (1-eps)*||v0-v1||^2 = -810\nupper bound (1+eps)*||v0-v1||^2 = 870\nall-plus Q: ||Q(v0-v1)||^2 = 900  (Q(v0-v1) = 30)\nall-plus Q satisfies the lemma's inequalities: False\nexact rational bounds: 0.693147 < ln 2 < 0.693147\n24*ln(n)/eps^2 <= 0.679001 <= k=1: True\n24*log2(n)/eps^2 = 48/49 = 0.979592 <= k=1: True\ntotal sign matrices = 1073741824\nsuccess probability <= 1073741823/1073741824 = 0.999999999069\nlemma claims success probability >= 4294967295/4294967296 = 0.999999999767\nclaimed bound exceeds the maximum possible: True\nall-plus Q is a counterexample: ||Q(v0-v1)||^2=900 > upper bound 870\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Counterexample instance from the Lean refutation:\n# n = 2^32 vectors in R^30, k = 1, epsilon = 28\n# v_0 = (1,1,...,1) (30 ones), v_i = 0 for i != 0\nn = 2**32\nd = 30\nk = 1\neps = Fraction(28, 1)\n\nv0 = [Fraction(1) for _ in range(d)]\nv1 = [Fraction(0) for _ in range(d)]\ndiff = [v0[j] - v1[j] for j in range(d)]\n\norig_sq = sum(x * x for x in diff)          # ||v0-v1||^2\nlower = (1 - eps) * orig_sq\nupper = (1 + eps) * orig_sq\n\n# One specific Q: the all-plus matrix, entries +1/sqrt(k) = +1\nq_signs = [[Fraction(1) for _ in range(d)] for _ in range(k)]\n# (Qv)_row = sum_j sign * v_j / sqrt(k); squared norm = (sum)^2 / k, exact in Fractions\nproj_sq = sum((sum(q_signs[r][j] * diff[j] for j in range(d))) ** 2 for r in range(k)) / k\n\nprint(f\"n={n}, d={d}, k={k}, epsilon={eps}\")\nprint(f\"v0-v1 = ({', '.join(str(x) for x in diff[:3])}, ...), 30 ones\")\nprint(f\"||v0-v1||^2 = {orig_sq}\")\nprint(f\"lower bound (1-eps)*||v0-v1||^2 = {lower}\")\nprint(f\"upper bound (1+eps)*||v0-v1||^2 = {upper}\")\nprint(f\"all-plus Q: ||Q(v0-v1)||^2 = {proj_sq}  (Q(v0-v1) = {sum(diff)})\")\nprint(f\"all-plus Q satisfies the lemma's inequalities: {lower <= proj_sq <= upper}\")\n\n# Hypothesis k >= 24 log n / eps^2, for both natural log and log2.\n# Rigorous exact bound for ln 2: ln2 = 2*atanh(1/3), geometric remainder bound.\nx = Fraction(1, 3)\npartial = Fraction(0)\nterms = 60\nfor m in range(terms):\n    partial += x ** (2 * m + 1) / (2 * m + 1)\nnext_term = x ** (2 * terms + 1) / (2 * terms + 1)\n# remainder <= next_term * (1 + x^2 + x^4 + ...) = next_term / (1-x^2)\nln2_upper = 2 * (partial + next_term / (1 - x * x))\nln2_lower = 2 * partial\nprint(f\"exact rational bounds: {float(ln2_lower):.6f} < ln 2 < {float(ln2_upper):.6f}\")\n\n# natural log: log(n) = 32 ln 2 <= 32*ln2_upper\nneed_nat = Fraction(24, 1) * 32 * ln2_upper / (eps * eps)\n# log2: log2(n) = 32 exactly\nneed_log2 = Fraction(24 * 32, 1) / (eps * eps)\nprint(f\"24*ln(n)/eps^2 <= {float(need_nat):.6f} <= k={k}: {need_nat <= k}\")\nprint(f\"24*log2(n)/eps^2 = {need_log2} = {float(need_log2):.6f} <= k={k}: {need_log2 <= k}\")\nassert need_nat <= k and need_log2 <= k\n\n# The all-plus Q is bad, so at most (total-1) of the total sign matrices are good.\ntotal = 2 ** (k * d)                     # 2^30 matrices\ngood_upper = Fraction(total - 1, total) # maximal possible success probability\nclaimed = 1 - Fraction(1, n)            # lemma claims at least 1 - 1/n\nprint(f\"total sign matrices = {total}\")\nprint(f\"success probability <= {good_upper} = {float(good_upper):.12f}\")\nprint(f\"lemma claims success probability >= {claimed} = {float(claimed):.12f}\")\nprint(f\"claimed bound exceeds the maximum possible: {claimed > good_upper}\")\nprint(f\"all-plus Q is a counterexample: ||Q(v0-v1)||^2={proj_sq} > upper bound {upper}\")\n\nassert proj_sq > upper\nassert good_upper < claimed\nassert need_nat <= k\n\nprint(\"CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T20:38:46Z",
+    "passed": true,
+    "publish_at": "2026-12-15T20:38:46Z"
    }
   },
   "A3790.claim_9": {
@@ -699048,7 +699131,7 @@
    "frozen_at": "2026-12-14T20:18:37Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  DecidablePred fun I => ∀ u ∈ I, ∀ v ∈ I, u ≠ v → ¬G.Adj u v\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
@@ -699056,7 +699139,8 @@
      "expected token",
      "failed to synthesize instance of type class\n  Fintype ↑(G.neighborSet u)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Invalid field `degreeFintype`: The environment does not contain `SimpleGraph.degreeFintype`, so it is not possible to project the field `degreeFintype` from an expression\n  G\nof type `SimpleGraph V`"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T17:55:40Z",
    "view": {
@@ -741058,11 +741142,12 @@
    "frozen_at": "2026-12-15T01:21:44Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "禁止使用 双引号（字符串）（第 4、5、42 行，首处第 4 行第 12 列：-- (paper: \"it may be defined mathematically as a completely positive,）"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T17:55:40Z",
    "view": {
@@ -741418,7 +741503,7 @@
    "frozen_at": "2026-12-15T01:21:44Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
+    "tries": 2,
     "escalate": true,
     "errors": [
      "failed to synthesize instance of type class\n  LE ℂ\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
@@ -741426,7 +741511,8 @@
      "failed to synthesize instance of type class\n  AddCommMonoid (DensityMatrix d)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Function expected at\n  N\nbut this term has type\n  quantum_channel d d_out\n\nNote: Expected a function because this term is being applied to the argument\n  ρ",
      "Function expected at\n  N\nbut this term has type\n  quantum_channel d d_out\n\nNote: Expected a function because this term is being applied to the argument\n  ρ"
-    ]
+    ],
+    "revived": 1
    },
    "second_redone": "2026-12-15T18:28:13Z",
    "view": {
@@ -865109,6 +865195,26 @@
    "original": "Let B⊂Z be a finite set of integers. Then for every ε∈(0,1) we have mes{α∈[0,1]: min_{m,n∈B,m≠n} ||mα−nα|| < ε/|B−B|} ≤ 2ε.",
    "plain": "最小值的存在性改写为存在 m,n 满足严格不等式；||·|| 为到最近整数的距离，测度为 Lebesgue 测度。",
    "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4253s1.claim_1": {
+   "id": "A4253s1.claim_1",
+   "form": "A4253s1",
+   "paper": "1204.6530",
+   "user": "wzhyhxn",
+   "label": "Theorem 1.1",
+   "original": "",
+   "plain": "",
+   "status": "second",
    "reviews": [],
    "equiv": [],
    "reports": [],
