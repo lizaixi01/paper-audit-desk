@@ -98588,6 +98588,51 @@
     "effort": "high"
    },
    "package": true
+  },
+  "A4082": {
+   "id": "A4082",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "issue": 4082,
+   "at": "2026-12-15T13:31:34Z",
+   "version": "v3",
+   "skipped": [
+    {
+     "label": "Theorem 1.2 (existence of strategy with error 2δ/(1+δ))",
+     "why": "该结论断言存在使用可数无限共享随机序列的相关采样策略（Kleinberg–Tardos–Holenstein），证明依赖 Ω×[0,1] 上的均匀测度、几乎必然终止与测度论构造。Mathlib 中缺少这篇论文意义下的策略存在性定理，且印刷版允许无限共享随机源，无法在有限有理值框架里忠实写出同样的全称存在结论；写成有限随机源版本会改变含义，故跳过。"
+    },
+    {
+     "label": "Fact 2.4 (Bernstein/Chernoff bound)",
+     "why": "对 i.i.d. Ber(p) 之和的指数集中不等式 Pr[|sum-np|≥τpn] ≤ 2e^{-pnτ²/3}。印刷版把它作为引用事实而非本文结论；Mathlib 的集中不等式与该具体常数形式不同，照抄常数无法给出证明，故跳过。"
+    },
+    {
+     "label": "Theorem 3.3 (Rivest strategy for |A∩B|=1)",
+     "why": "存在带 1-1/max(a,b) 误差的受限相关采样策略，证明用 Hall 婚配定理把 a-正则二部图分解为 a 个匹配，再对 a≠b 情形加哑元归约。Mathlib 没有该匹配分解的现成定理，且印刷版策略依赖共享均匀随机下标；忠实写出需要完整构造，超出本次可完成范围，故跳过。"
+    },
+    {
+     "label": "Conjecture 3.4 (Rivest conjecture)",
+     "why": "论文明确标注为猜想，未给出证明。把未证断言写成 claim 会把猜想冒充论文已确认结论，违反忠实原则；它也不是论文的定理，故在 skipped 中说明，不列入 claims。"
+    },
+    {
+     "label": "Theorem 3.5 (lower bound for a=b, ℓ=a-1)",
+     "why": "证明对 k=n-3、n-2、n-1 三种情形做有限计数。印刷版结论涉及受限策略在均匀随机 (A,B) 上的误差不小于 2/n；虽然可写出有限形式，但完整证明需要逐情形计数与平均化，Mathlib 没有可直接套用的相应定理，本次无法完成，故跳过而不写弱化版本。"
+    },
+    {
+     "label": "Lemma 3.6 (Hall's marriage theorem)",
+     "why": "论文引用 P. Hall 定理作为工具而非本文结论；Mathlib 的匹配理论表述与印刷版二部图邻接计数形式不同，改写会改变含义，故跳过。"
+    },
+    {
+     "label": "Remark (Kleinberg–Tardos rounding remark)",
+     "why": "第 3.2 节末尾关于 KT02 舍入过程与 Theorem 3.5 关系的评注，不是带编号的论文结论，且不给出可独立验证的命题，故跳过。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -789283,6 +789328,64 @@
      "effort": "high"
     }
    }
+  },
+  "A4082.claim_1": {
+   "id": "A4082.claim_1",
+   "form": "A4082",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "label": "Fact 2.3 (total variation of flat distributions)",
+   "original": "For flat distributions $P=\\mathcal{U}(A)$ and $Q=\\mathcal{U}(B)$ with $A,B\\subseteq\\Omega$, it holds that $d_{\\mathrm{TV}}(P,Q)=1-|A\\cap B|/\\max\\{|A|,|B|\\}$.",
+   "plain": "有限集 Omega=[n] 上，A、B 为非空子集，P、Q 分别在 A、B 上均匀分布。全变差距离等于 1 减去交集大小除以两者大小的较大者。忠实于印刷版：量词覆盖所有 n、所有非空 A 与 B；用有限有理值分布精确计算。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 4082,
+    "at": "2026-12-15T13:31:34Z",
+    "module": "Audit.A4082",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   }
+  },
+  "A4082.claim_2": {
+   "id": "A4082.claim_2",
+   "form": "A4082",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "label": "Lemma 2.2 (constrained agreement lower bound)",
+   "original": "For all p in [0,1], any constrained agreement strategy (f,g) for a finite set Omega and distribution D_p over 2^Omega x 2^Omega (each element independently included in A and B with probability p) has error err_{D_p}(f,g) >= 2(1-p)/(2-p).",
+   "plain": "完整写出印刷版 Lemma 2.2（不是证明中的几何级数中间步骤）。Omega=Fin n，D_p 是 2^Omega x 2^Omega 上每个元素在 A、B 中独立以概率 p 出现的乘积分布；策略 f,g 分别在非空 A、B 上满足 f(A)∈A、g(B)∈B；err_{D_p}(f,g)=1-Pr[f(A)=g(B)]，即空集对无法输出元素、按不一致计入误差，这与论文证明中 1-Σ_i Pr[f(A)=i]Pr[g(B)=i] 的表达式一致。量词覆盖 n、p∈[0,1]（含端点 p=0 与 p=1）及所有策略。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "本次先修正陈述（上一版只写了证明内部的有限几何级数估计，不是 Lemma 2.2 本身）。完整下界证明需先对任意选择函数证明 α_(i)=Pr[f(A)=i] 的前缀和受 1-(1-p)^k 控制，再对 α,β 用重排/优化论证得到 Σ α_iβ_i ≤ p/(2-p)，即 err ≥ 2(1-p)/(2-p)；证明留待 solve 阶段提交。"
+  },
+  "A4082.claim_3": {
+   "id": "A4082.claim_3",
+   "form": "A4082",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "label": "Theorem 1.3 (main result, lower bound on correlated sampling)",
+   "original": "For all delta,gamma in (0,1), for all sufficiently large n, any correlated sampling strategy for a set of size n with error eps:[0,1] -> [0,1] satisfies eps(delta) >= 2*delta/(1+delta) - gamma.",
+   "plain": "忠实写出定义 1.1 与 Theorem 1.3。有限集 Omega=Fin n，分布空间为真正的概率分布 Δ_Ω（P,Q:Fin n->R，逐点非负且总和为 1），不再对任意有理函数量化（旧版取 P=Q=0 使全变差为 0 而推出真空成立的问题已消除）。共享随机源允许任意概率空间 (R, MeasurableSpace R, μ)（IsProbabilityMeasure μ，R 可为无限），两侧 f,g 的第二个参数可测，正确性用 μ.real {r | f(P,r)=i}=P i 表示推前分布，误差用 μ.real {r | f(P,r)≠g(Q,r)}≤ε(δ) 表示。误差函数 ε:R->R 明确要求把 [0,1] 映入 [0,1]（旧版 ε:Q->Q 无界的问题已消除）。量词顺序照原文：∀δ,γ∈(0,1), ∃N, ∀n≥N, ∀策略, ε(δ)≥2δ/(1+δ)-γ。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "论文主结论；证明依赖 Fact 2.4 的 Bernstein/Chernoff 集中不等式与 Lemma 2.2 的平均化反证构造，当前未在 Lean 中证出，按 open 提交；未写成有限共享随机源的弱化版本。"
   }
  }
 }
