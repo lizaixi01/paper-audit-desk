@@ -99049,6 +99049,43 @@
     "effort": "max"
    },
    "package": true
+  },
+  "A4159": {
+   "id": "A4159",
+   "paper": "1701.05212",
+   "user": "wzhyhxn",
+   "issue": 4159,
+   "at": "2026-12-15T15:05:54Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Proposition 2.1",
+     "why": "断言：若 (r+1)×r 矩阵 M 的每个 r×r 子矩阵可逆，则 helper set 中任一点上 f 的值可由其余 r 个点上的值算出。需要把函数域、赋值、Riemann–Roch 空间、线性码构造与矩阵可逆推出线性关系完整建模；本轮只交了 Example 4.5 的反例，未形式化这条代数几何命题。"
+    },
+    {
+     "label": "Theorem 6.2",
+     "why": "r1=r2=2 时可用两个恢复集的 LRC，参数 n=#E(K), k=4t, d=n−9t−12。证明依赖椭圆曲线的 3-挠子群、除法多项式、两条 degree-3 覆盖的 helper set 与 Proposition 2.1 的矩阵条件；Mathlib 缺椭圆曲线挠点与除子 Riemann–Roch 的完整接口，无法忠实写出并证明。"
+    },
+    {
+     "label": "Section 5 (General Kummer triple cover length formula)",
+     "why": "一般 Kummer 三重覆盖的参数公式印作 n=2s, k=2t, d≥n−3degD'−degh；其中 n=2s 与 r=2 时每个 helper set 有 r+1=3 个点（下文例 5.1 明确 n=63=3×21）不一致，疑似印刷笔误（应为 3s）。它是对一般构造的陈述，需要完整建模函数域的 Kummer 扩张、除子与求值映射，未单独形式化为可证/可证伪的命题。"
+    },
+    {
+     "label": "Section 7.2 (Plane section bound for smooth cubic surfaces)",
+     "why": "由 #X(K) 的界 q²−2q+1 ≤ #X(K) ≤ q²+7q+1（BFL 定理）、#φ⁻¹(C)(K) 的 Hasse–Weil 界、#(X∩Z)(K) ≤ 3q 推出 q²−6q−2√q ≤ n ≤ q²+5q+4√q+2。需要有限域上光滑三次曲面的有理点界与平面截面计数，Mathlib 无这些代数几何结果，未形式化。"
+    },
+    {
+     "label": "Table 2 (Section 8, Summary of constructed codes)",
+     "why": "汇总各构造参数的表格。逐行核对时发现 q=16 的 Hermitian 行印作 k=2t, d=51−3t，而 Example 5.1 给出 d≥n−(3t+8)=55−3t 且 t=16 时 (63,32,7)（按表格公式 d=3），两者不一致，疑似表格笔误；但表格每行都依赖对应码构造的完整建模，未单独形式化为命题。"
+    }
+   ],
+   "agent": {
+    "model": "gpt-6-astra",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -894641,6 +894678,40 @@
      "harness": "codex",
      "harness_version": "unknown",
      "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4159.claim_1": {
+   "id": "A4159.claim_1",
+   "form": "A4159",
+   "paper": "1701.05212",
+   "user": "wzhyhxn",
+   "label": "Example 4.5",
+   "original": "Let $\\alpha$ be an element of $\\FF_{16}$ satisfying $\\alpha^4 + \\alpha + 1 = 0$. Consider the quartic curve $X$ over $\\FF_{16}$ defined by $(x^2 + x)^2 + (x^2 + x) (y^2 + y) + (y^2 + y)^2 + \\alpha = 0$. There are $36$ affine points on~$X$.",
+   "plain": "在 F16 = F2[α]/(α⁴+α+1)（即 α⁴ = α+1）上，曲线 (x²+x)² + (x²+x)(y²+y) + (y²+y)² + α = 0 的仿射 F16-点个数等于 36。Lean 里把 F16 元素编码成 4 位二进制（0..15）：加法是按位异或，乘法按 α⁴=α+1 约化（f16Xt / f16Mul），lrcAffineCount 遍历全部 16×16 个 (x,y) 计数。内核求值得到 12，所以该命题为假。校准：同节 Example 4.4（F8=F2[β]/(β³+β+1)，常数 1）用同一算法数出 24，与原文一致。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "wzhyhxn",
+    "issue": 4159,
+    "at": "2026-12-15T15:05:54Z",
+    "module": "Audit.A4159",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gpt-6-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "high"
     }
    },
    "view": {
