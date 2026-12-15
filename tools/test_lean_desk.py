@@ -514,6 +514,79 @@ class Overview(unittest.TestCase):
             self.assertTrue(ci.published(claims['b'], claims))
             self.assertFalse(ci.published(claims['e'], claims))
 
+    def test_claim_view_covers_every_tag(self):
+        """view 是页面唯一读的判定：confirmed / public 和 ci 里的两个函数一致，标签按优先级给。"""
+        s = dict(id='s', paper='p', user='desk-ai', status='second')
+        base = dict(paper='p', user='u', status='refuted', equiv=[dict(other='s')])
+        cases = {
+            'pub': (dict(base, judge=dict(passed=True)), True, True, 'Lean 确认有问题', 'vermilion'),
+            'checked': (dict(base, checked=dict(at='2026-01-01T00:00:00Z')), True, True, 'Lean 确认有问题', 'vermilion'),
+            'gate': (dict(base, judge=dict(passed=True), reports=[dict(status='open', auto=True)]),
+                     True, False, 'Lean 确认 · 公示前 AI 复核写法', 'amber'),
+            'objection': (dict(base, judge=dict(passed=True), reports=[dict(status='open', auto=True), dict(status='open')]),
+                          True, False, 'Lean 确认 · 有异议，已撤下公示', 'amber'),
+            'closed': (dict(base, judge=dict(passed=True), reports=[dict(status='rejected')]),
+                       True, True, 'Lean 确认有问题', 'vermilion'),
+            'fixed': (dict(base, judge=dict(passed=False, version=dict(corrected_in='v4'))),
+                      True, False, '已在 v4 改正', 'neutral'),
+            'failed': (dict(base, judge=dict(passed=False, recompute=dict(ok=False))),
+                       True, False, 'Lean 确认 · 自动关卡没通过', 'neutral'),
+            'waiting': (dict(base), True, False, 'Lean 确认 · 等自动关卡', 'amber'),
+            'alone': (dict(base, equiv=[]), False, False, 'Lean 证伪 · 待第二版等价', 'amber'),
+            'own': (dict(base, user='desk-ai'), False, False, 'Lean 证伪 · 待第二版等价', 'amber'),   # 自己和自己等价不算
+            'frozen': (dict(base, status='frozen'), False, False, '已冻结 · 可证明或证伪', 'amber'),
+            'proved': (dict(base, status='proved'), False, False, 'Lean 证明成立', 'mineral'),
+            'weird': (dict(base, status='weird'), False, False, 'weird', 'neutral'),
+        }
+        claims = dict({k: dict(v[0], id=k) for k, v in cases.items()}, s=s)
+        for k, (_, conf, pub, label, tone) in cases.items():
+            view = ci.claim_view(claims[k], claims)
+            self.assertEqual(view, dict(confirmed=conf, public=pub, tag=dict(label=label, tone=tone)), k)
+            self.assertEqual((view['confirmed'], view['public']),
+                             (ci.lean_confirmed(claims[k], claims), ci.published(claims[k], claims)), k)
+        self.assertEqual(ci.claim_view(s, claims)['tag'], dict(label='审计台 AI 第二版 · 只用来证等价', tone='neutral'))
+
+    def test_save_state_writes_view_and_follows_the_partner(self):
+        """每次保存都全部重算：搭档那条作废了，这条的 view 也跟着变（不会留着旧的「已公示」）。"""
+        claims = {
+            'a': dict(id='a', paper='p', user='u', status='refuted', equiv=[dict(other='s')], judge=dict(passed=True),
+                      view=dict(confirmed=False, public=False, tag=dict(label='旧的', tone='neutral'))),
+            's': dict(id='s', paper='p', user='desk-ai', status='second'),
+        }
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ci, 'DATA', Path(tmp)):
+            lean_desk.save_state(dict(forms={}, claims=claims))
+            saved = json.loads((Path(tmp) / 'lean.json').read_text(encoding='utf-8'))['claims']
+            self.assertEqual(saved['a']['view'], dict(confirmed=True, public=True, tag=dict(label='Lean 确认有问题', tone='vermilion')))
+            self.assertEqual(saved['s']['view']['tag']['label'], '审计台 AI 第二版 · 只用来证等价')
+            claims['s']['status'] = 'retired'
+            lean_desk.save_state(dict(forms={}, claims=claims))
+            saved = json.loads((Path(tmp) / 'lean.json').read_text(encoding='utf-8'))['claims']
+            self.assertEqual(saved['a']['view'], dict(confirmed=False, public=False,
+                                                      tag=dict(label='Lean 证伪 · 待第二版等价', tone='amber')))
+
+    def test_every_lean_json_write_goes_through_save_state(self):
+        """lean.json 只能经 save_state 写，否则会存下没有 view 或 view 过期的数据。"""
+        src = Path(lean_desk.__file__).read_text(encoding='utf-8')
+        self.assertEqual(len(re.findall(r'ci\.save\(STATE\b', src)), 1)
+
+    def test_overview_stages_and_problems_include_early_results(self):
+        """首页和看板直接读 stages / problems：早期结果算进已公示，已在 found 里的不重复算。"""
+        claims = {
+            'b': dict(id='b', paper='p1', user='u', status='refuted', label='B', result=dict(issue=1), judge=dict(passed=True)),
+            'f': dict(id='f', paper='p3', user='u', status='refuted', label='F', result=dict(issue=2)),
+            'm': dict(id='m', paper='p4', user='u', status='refuted', severity='笔误', label='M', result=dict(issue=3),
+                      judge=dict(passed=True)),
+        }
+        early = [dict(paper='p9', source='ai4math'), dict(paper='p1', source='ai4math'), dict(paper='p9', source='ai4math')]
+        with mock.patch.object(ci, 'lean_confirmed', return_value=True):
+            s = dict(claims=claims)
+            ov = lean_desk.overview(s, {}, lean_desk.findings(s, early))
+            self.assertEqual(ov['schema'], lean_desk.OVERVIEW_SCHEMA)
+            self.assertEqual(ov['stages'], dict(published=2, pending=1, early=1, total=3))
+            self.assertEqual(ov['problems'], ['p1', 'p3', 'p9'])   # 只有笔误的 p4 不算
+            self.assertEqual(lean_desk.overview(s, {})['stages'], dict(published=1, pending=1, early=0, total=2))
+            self.assertEqual(lean_desk.overview(s, dict(ov, updated='keep'), lean_desk.findings(s, early))['updated'], 'keep')
+
     def test_equivalent_rejects_disputed_and_pending_partners(self):
         """等价搭档必须是有效状态（second/frozen/proved/refuted），不能用 disputed / pending / retired 凑数。"""
         for bad_status in ('disputed', 'pending', 'retired'):

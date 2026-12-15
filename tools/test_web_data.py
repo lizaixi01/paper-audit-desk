@@ -37,6 +37,11 @@ class SlimTest(unittest.TestCase):
         for key in ('id', 'form', 'paper', 'user', 'label', 'status'):
             self.assertEqual(out[key], CLAIM[key])
 
+    def test_keeps_backend_view(self):
+        """lean_desk.save_state 算好的 view（是否确认、是否公示、状态标签）原样带给网页，网页只读它。"""
+        view = {'confirmed': True, 'public': False, 'tag': {'label': 'Lean 确认 · 等自动关卡', 'tone': 'amber'}}
+        self.assertEqual(web_data.slim_claim(dict(CLAIM, view=view))['view'], view)
+
     def test_does_not_touch_source(self):
         before = json.dumps(CLAIM, sort_keys=True)
         web_data.slim_claim(CLAIM)

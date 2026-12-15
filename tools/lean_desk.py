@@ -449,7 +449,7 @@ def record(out):
                   + (f'\n\n`{"`、`".join(froze)}` 现在冻结了（附带的证明、证伪同时生效）。' if froze else ''),
                   'ok', claims=ids, module=f'Sub.S{n}', independent=c['user'] != d['user'])
     open_gate_reviews(s)   # 只开报告；没结论要请维护者看的评论由巡检记录发
-    ci.save(STATE, s)
+    save_state(s)
     if kind == 'formalise':   # 交了就释放领取，不用等 24 小时过期
         leases = ci.load('claims.json', {})
         if ci.release_formalised(leases, s):
@@ -1834,7 +1834,7 @@ def ai_record(out):
     notes += redo_unclear(s, write=True)
     notes += notify(s)
     notes += open_gate_reviews(s)
-    ci.save(STATE, s)
+    save_state(s)
     if all_results:   # 每轮巡检的用量，给维护者算额度（data/ai_usage.json，最近 1000 轮）
         befores = [v['usage_before'] for v in batches if isinstance((v.get('usage_before') or {}).get('used'), (int, float))]
         afters = [v['usage_after'] for v in batches if isinstance((v.get('usage_after') or {}).get('used'), (int, float))]
@@ -1910,7 +1910,7 @@ def misformal():
         return reply('请写清楚形式化哪里和原文不一致（最好附一个很短的 Lean 证明或反例说明它变空洞或变义了）',
                      'rejected', errors=['说明太短'])
     c['reports'].append(dict(user=it['user'], issue=it['number'], at=ci.now(), status='open', agent=agents.agent_of(it['body'])))
-    ci.save(STATE, s)
+    save_state(s)
     reply(f'已记录对 `{cid}` 的形式化错误报告。审计台 AI 会独立复核（只看原文和 Lean），几分钟到一小时内回复在这里：'
           f'判不一致就作废这条命题、报告人加分；判一致就不采纳。', 'ok', claims=[cid])
 
@@ -1934,7 +1934,7 @@ def appeal():
     if why:
         return reply(why, 'rejected', errors=[why])
     c['appeal'] = dict(user=it['user'], issue=it['number'], at=ci.now(), status='open')
-    ci.save(STATE, s)
+    save_state(s)
     sync(s)
     reply(f'已收到 `{cid}` 的复审申请。审计台 AI 会换一种提示重新审核（只看原文和 Lean，不看你的理由），几分钟到一小时内回复在这里：'
           f'判 ok 就冻结，判 problem 就维持原判。', 'ok', claims=[cid])
@@ -1963,7 +1963,7 @@ def stuck():
         return reply(why, 'rejected', errors=[why])
     c['open'] = why_text[:2000]
     c['stuck'] = dict(user=it['user'], issue=it['number'], at=ci.now(), agent=agents.agent_of(it['body']))
-    ci.save(STATE, s)
+    save_state(s)
     reply(f'已记下 `{cid}` 证不出的原因。`mine` 不再把它列进待办；其他人可以继续接力证明或找反例，'
           f'你以后证出来或找到反例，照常 `prove` / `refute {cid}`。', 'ok', claims=[cid])
 
@@ -1982,7 +1982,7 @@ def maintain():
             return ci.say('用法：/freeze claim_k，只用于这份形式化里有争议（disputed）的命题')
         c['override'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now())
         freeze(c)
-        ci.save(STATE, s)
+        save_state(s)
         sync(s)
         return ci.say(f'维护者推翻了审核里的 problem，`{cid}` 已冻结。')
     if kind == 'formalise' and cmd == '/unformalisable':
@@ -2042,7 +2042,7 @@ def maintain():
     else:
         return ci.say('可用：/retire；公示前复核没结论时 /faithful；对已证伪的命题 /misprint、/minor、/substantive（证伪且有等价的第二版时，同时核对 arXiv 最新版）；'
                       '有新版本时 /checked；formalise issue 下 /unformalisable、/freeze claim_k')
-    ci.save(STATE, s)
+    save_state(s)
     sync(s)
     ci.say(msg)
 
@@ -2059,6 +2059,15 @@ def arxiv_latest(pid):
 
 
 # ---- 判定与计分 ----
+def save_state(s):
+    """保存 lean.json。保存前给每条命题重算 view（ci.claim_view：是否确认、是否公示、状态标签）。
+    一条命题的 view 取决于搭档那条的状态，所以每次全部重算；页面和冒烟测试只读 view，不自己推导。"""
+    claims = s.get('claims') or {}
+    for c in claims.values():
+        c['view'] = ci.claim_view(c, claims)
+    ci.save(STATE, s)
+
+
 def confirmed(c, s):
     """命题已冻结并被 Lean 证伪，且另一人独立写的形式化与它被证明等价（对方那条也没作废）。
     这是审计标准 L2 的第 1、2、3、5 项（第 5 项靠清单审核）；第 4、6 项由维护者做完后评论 /checked，才算 L2。
@@ -2090,6 +2099,7 @@ def findings(s, old):
 
 
 REVIEWED = ('frozen', 'proved', 'refuted')
+OVERVIEW_SCHEMA = 2   # overview.json 的版本：2 起带 stages / problems（页面直接读，不再从 found 推）
 SEVERITY_RANK = {'笔误': 0, '轻微': 1, '实质性': 2}
 
 
@@ -2112,11 +2122,14 @@ def stages(s):
     return stage
 
 
-def overview(s, old):
+def overview(s, old, found_list=None):
     """首页读数（data/overview.json）：首页不加载 1.6MB 的 lean.json，这里先算好。口径和 web/src/lib/stats.ts 一致：
     audited 是至少一条人写的命题审核通过（冻结、证明成立、证伪）的论文；confirmed 是能进展示厅的（ci.published）论文；
     found 是找到问题的论文（Lean 证伪且第二版等价、没人异议、定性是实质性，含还在等自动关卡的；积分不同：等关卡期间只记基础分，见 substantive_settled），
     stage 取这篇走得最远的一条：published 已公示（过了自动关卡就公示，没有公示期）> pending 等自动关卡；misprints 是只有笔误或轻微问题的篇数。
+    stages 是首页和看板直接显示的四个数：published 已公示（含早期结果）、pending 等自动关卡、early 早期结果（不在 found 里的）、total；
+    problems 是有问题的论文（found 加早期结果）。早期结果是 findings.json 里 source 不是 desk 的论文，由 found_list 传进来。
+    页面只读 stages / problems，不再自己从 found 推；schema 是这份数据的版本号，页面读不到要的字段就显示「数据更新中」。
     审计台 AI 的第二版不算命题。open_tasks 由 ci.sync_counts 维护，原样保留。内容没变就不改 updated，免得每次同步都多一次提交。"""
     human = [c for c in s['claims'].values() if c.get('status') != 'second']
     reviewed = [c for c in human if c.get('status') in REVIEWED]
@@ -2136,6 +2149,11 @@ def overview(s, old):
     new = dict(audited=sorted(audited), owned_unreviewed=owners, statements=len(reviewed),
                confirmed=sorted({c['paper'] for c in confirmed}), confirmed_claims=len(confirmed),
                found=[dict(paper=p, stage=stage[p]) for p in sorted(stage)], misprints=len(misprint - set(stage)))
+    early = sorted({f['paper'] for f in found_list or [] if f.get('source') != 'desk'} - set(stage))
+    pending = sum(1 for st in stage.values() if st == 'pending')
+    new.update(schema=OVERVIEW_SCHEMA, problems=sorted(set(stage) | set(early)),
+               stages=dict(published=len(stage) - pending + len(early), pending=pending, early=len(early),
+                           total=len(stage) + len(early)))
     if 'open_tasks' in old:
         new['open_tasks'] = old['open_tasks']
     same = {k: v for k, v in old.items() if k != 'updated'} == new
@@ -2493,8 +2511,9 @@ def sync(s):
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
     ci.save('agents.json', agents.board(keep + rows))
-    ci.save('findings.json', findings(s, ci.load('findings.json', [])))
-    ci.save('overview.json', overview(s, ci.load('overview.json', {})))
+    found_list = findings(s, ci.load('findings.json', []))
+    ci.save('findings.json', found_list)
+    ci.save('overview.json', overview(s, ci.load('overview.json', {}), found_list))
     queue = ci.lean_queue(ci.load('submissions.json', []), s)
     ci.save('lean_queue.json', queue)
     ci.save('claims.json', ci.mark_leads(ci.load('claims.json', {}), queue))
