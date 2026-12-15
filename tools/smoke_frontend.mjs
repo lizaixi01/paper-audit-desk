@@ -2515,10 +2515,18 @@ async function suiteUser() {
   await evaluate("document.getElementById('heat')?.scrollIntoView({ block: 'center', behavior: 'auto' }); 1");
   await sleep(200);
   const cellClicked = await evaluate(CLICK_HEAT_TODAY);
+  // 仍偶发被滚动收掉：没出提示就每秒重新滚进视口再点一次（先查有没有提示，有了就不再点，不会把它点掉）
+  let lastClick = Date.now();
   const tipped = await waitFor('点热力图格子出现 .heat-tip', async () => {
     const s = await evaluate(USER_STATE);
-    return s.tip ? s : null;
-  }, 5000);
+    if (s.tip) return s;
+    if (Date.now() - lastClick > 1000) {
+      await evaluate("document.getElementById('heat')?.scrollIntoView({ block: 'center', behavior: 'auto' }); 1");
+      await evaluate(CLICK_HEAT_TODAY);
+      lastClick = Date.now();
+    }
+    return null;
+  }, 8000);
   check('点热力图格子显示 .heat-tip 提示',
     cellClicked === true && tipped.tip.length > 0, tipped.tip);
   check('.heat-tip 文案含当天得分（「得 N 分」或「没有得分」）与北京日期',
