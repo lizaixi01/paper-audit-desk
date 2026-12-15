@@ -880036,11 +880036,49 @@
    "label": "Example 4.5",
    "original": "Let $\\alpha$ be an element of $\\FF_{16}$ satisfying $\\alpha^4 + \\alpha + 1 = 0$. Consider the quartic curve $X$ over $\\FF_{16}$ defined by $(x^2 + x)^2 + (x^2 + x) (y^2 + y) + (y^2 + y)^2 + \\alpha = 0$. There are $36$ affine points on~$X$.",
    "plain": "在 F16 = F2[α]/(α⁴+α+1)（即 α⁴ = α+1）上，曲线 (x²+x)² + (x²+x)(y²+y) + (y²+y)² + α = 0 的仿射 F16-点个数等于 36。Lean 里把 F16 元素编码成 4 位二进制（0..15）：加法是按位异或，乘法按 α⁴=α+1 约化（f16Xt / f16Mul），lrcAffineCount 遍历全部 16×16 个 (x,y) 计数。内核求值得到 12，所以该命题为假。校准：同节 Example 4.4（F8=F2[β]/(β³+β+1)，常数 1）用同一算法数出 24，与原文一致。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-15T15:43:25Z",
+     "issue": 4159
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4159s1.claim_1",
+     "user": "fei-ranran",
+     "issue": 4187,
+     "module": "Sub.S4187",
+     "at": "2026-12-15T15:43:25Z"
+    }
+   ],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 4159,
+     "at": "2026-12-15T15:43:25Z",
+     "status": "open",
+     "auto": true,
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "wzhyhxn",
+    "issue": 4159,
+    "at": "2026-12-15T15:43:25Z",
+    "module": "Audit.A4159",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gpt-6-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wzhyhxn",
@@ -880056,10 +880094,15 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_review"
+   },
+   "frozen_at": "2026-12-15T15:43:25Z",
+   "severity": "实质性",
+   "ai_misformal": {
+    "tries": 0
    }
   },
   "A4128s1.claim_1": {
@@ -882182,11 +882225,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4159.claim_1",
+     "user": "fei-ranran",
+     "issue": 4187,
+     "module": "Sub.S4187",
+     "at": "2026-12-15T15:43:25Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
