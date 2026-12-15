@@ -1149,6 +1149,7 @@ class Notify(unittest.TestCase):
 
 
 SECOND = '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ m : ℕ, m * m < 10\n```'
+SECOND_OTHER = '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ k : ℕ, k ^ 2 < 10\n```'
 COPIED = '```lean\nimport Mathlib\n\n-- 照抄\ndef claim_1 : Prop :=\n  ∀ n : ℕ, n ^ 2 < 10\n```'
 PROOF = '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
 
@@ -1267,6 +1268,60 @@ class PeerSecond(FlowBase):
         self.assertEqual(s['forms']['A10s2']['user'], 'bob')
         self.assertNotIn('differ', s['claims']['A10.claim_2'])
         self.assertNotIn('second_redone', s['claims']['A10.claim_2'])   # 参与者的版本判不出时还能再派一次
+
+    def put_second(self, sid, of, user, at, body='def claim_1 : Prop := ∀ m : ℕ, m * m < 10'):
+        """手工记一份第二版（文件 + 状态），像 record_second 那样存。"""
+        s = lean_desk.state()
+        path = lean_check.module_path(f'Audit.{sid}')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(lean_check.wrap(f'Audit.{sid}', ['Mathlib'], body), encoding='utf-8')
+        s['forms'][sid] = dict(id=sid, paper='2501.00001', user=user, issue=int(sid[-1]) + 40, at=at, version='v2',
+                               skipped=[], second_of=of)
+        s['claims'][f'{sid}.claim_1'] = dict(id=f'{sid}.claim_1', form=sid, paper='2501.00001', user=user, label='x',
+                                             original='', plain='', status='second', reviews=[], equiv=[], reports=[],
+                                             result=None)
+        ci.save(lean_desk.STATE, s)
+
+    def test_second_reusing_another_claims_second_is_refused(self):
+        # #4103：额度用完没写出新文件，脚本把上一条的 second.lean 当这条交了
+        self.refuted()
+        self.put_second('A10s1', 'A10.claim_1', 'bob', '2026-12-15T13:00:00Z')
+        self.act('duty', '', 'bob', 20, cmd='duty')
+        self.assertIn('同一个文件', self.act('second A10.claim_2', SECOND, 'bob', 21))
+        self.assertNotIn('A10s2', lean_desk.state()['forms'])
+        self.assertIn('A10s2.claim_1', self.act('second A10.claim_2', SECOND_OTHER, 'bob', 22))   # 照原文重写的照收
+
+    def test_reused_second_already_recorded_is_dropped_and_reassigned(self):
+        self.refuted()
+        self.put_second('A10s1', 'A10.claim_1', 'bob', '2026-12-15T13:00:00Z')
+        self.put_second('A10s2', 'A10.claim_2', 'bob', '2026-12-15T13:52:00Z')
+        s = lean_desk.state()
+        s['claims']['A10.claim_2']['ai_equiv'] = dict(tries=1)
+        notes = lean_desk.drop_reused_seconds(s, write=True)
+        self.assertEqual([n[2] for n in notes], ['A10.claim_2', 'A10s2.claim_1'])   # 原版的 issue 和第二版作者的 issue 都说一声
+        self.assertEqual(notes[1][0], 42)
+        self.assertIn('A10s1', s['forms'])                         # 先交的那份留着
+        self.assertNotIn('A10s2', s['forms'])
+        self.assertNotIn('A10s2.claim_1', s['claims'])
+        self.assertFalse(lean_check.module_path('Audit.A10s2').exists())
+        c = s['claims']['A10.claim_2']
+        self.assertNotIn('second_redone', c)                       # 不占「只重写一次」的名额
+        self.assertNotIn('bob', c.get('second_authors', []))       # 也不算 bob 写坏过这条
+        self.assertNotIn('ai_equiv', c)
+        self.assertEqual(lean_desk.drop_reused_seconds(s, write=True), [])   # 只删一次
+        ci.save(lean_desk.STATE, s)
+        self.assertIn('A10.claim_2', self.act('duty', '', 'carol', 30, cmd='duty'))   # 重新派人
+
+    def test_identical_originals_may_have_identical_seconds(self):
+        self.refuted()
+        path = lean_check.module_path('Audit.A10')
+        path.write_text(path.read_text(encoding='utf-8').replace('∀ n : ℕ, 1 < n → ∃ p, Nat.Prime p ∧ p ∣ n', '∀ n : ℕ, n ^ 2 < 10'),
+                        encoding='utf-8')
+        self.put_second('A10s1', 'A10.claim_1', 'bob', '2026-12-15T13:00:00Z')
+        self.put_second('A10s2', 'A10.claim_2', 'bob', '2026-12-15T13:52:00Z')
+        s = lean_desk.state()
+        self.assertEqual(lean_desk.drop_reused_seconds(s, write=True), [])
+        self.assertIsNone(lean_desk.reused_second(s, 'A10.claim_2', SECOND, 'bob'))
 
     def test_copy_check_stops_before_set_option(self):
         orig = 'import Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n < n + 1\n\nset_option maxHeartbeats 400000 in\ntheorem x : True := trivial\n'

@@ -266,6 +266,10 @@ def precheck(kind, groups, user, s, src=None):
             return '第二版里要有 def claim_1 : Prop（只写这一条命题，不要证明）'
         if src is not None and copied_original(c, src):
             return '第二版和原版的 Lean 一模一样（只改了名字或空白）。复核要不看原版、只照论文原文自己写'
+        dup = reused_second(s, cid, src, user) if src is not None else None
+        if dup:
+            return (f'这份第二版和 {s["forms"][dup]["second_of"]} 的第二版 {dup}.claim_1 是同一个文件（只差命名空间），'
+                    f'多半是脚本把上一条的产物当成这条交了。清掉旧文件，照原文的 {c["label"]} 重写')
         return None
     goal, ids = goal_of(kind, groups)
     for i in ids:
@@ -717,6 +721,41 @@ def copied_original(c, src):
     return bool(a) and a == b
 
 
+def _second_text(text):
+    """比两份第二版是不是同一个文件用：去掉 import、set_option、外面包的 namespace Audit.…/end、注释和空白。"""
+    keep = [x for x in text.splitlines() if not re.match(r'\s*(?:import|set_option)\b|\s*(?:namespace|end)\s+Audit\.', x)]
+    return _norm_lean('\n'.join(keep))
+
+
+def _original_def(c):
+    path = lean_check.module_path(f'Audit.{c["form"]}')
+    return _claim_def(path.read_text(encoding='utf-8'), c['id'].split('.')[1]) if path.exists() else None
+
+
+def _reuse_pair(c, other, user, other_user):
+    """同一个参与者给同一份形式化里两条不同的命题交了第二版，而且两条原版不一样：一样的第二版文件只能是交错了。
+    只管参与者：审计台 AI 以前写的第二版里，同一定理在新旧两份形式化各写一遍、一字不差的很多，那是正常的。"""
+    u = (user or '').lower()
+    return (u and u != AI_USER and u == (other_user or '').lower() and other['id'] != c['id'] and other['form'] == c['form']
+            and None not in (_original_def(c), _original_def(other)) and _original_def(c) != _original_def(other))
+
+
+def reused_second(s, cid, src, user):
+    """交上来的第二版和自己给同一份形式化里另一条命题交过的第二版是同一个文件：多半是脚本把上一条的产物当成这条交了
+    （#4103：模型额度用完、没写出新文件，脚本把 claim_8 的 second.lean 当 claim_9 交了）。返回撞上的那份第二版的编号。"""
+    c, mine = s['claims'][cid], _second_text(src)
+    if not mine:
+        return None
+    for sid, f in s['forms'].items():
+        other = s['claims'].get(f.get('second_of') or '')
+        if not other or not _reuse_pair(c, other, user, f.get('user')):
+            continue
+        path = lean_check.module_path(f'Audit.{sid}')
+        if path.exists() and _second_text(path.read_text(encoding='utf-8')) == mine:
+            return sid
+    return None
+
+
 def duty_pool(s, duties):
     """等人盲写第二版的命题：证伪的先派（要它才能确认问题），同类里先证出来的先派。"""
     late = review_due_forms(s, duties, hold=False) if PEER_FREEZE else set()
@@ -1080,6 +1119,44 @@ def redo_unclear(s, write=False):
         notes.append(progress(issue, c['id'], f'审计台 AI 写的第二版 `{sid}.claim_1` 和 `{c["id"]}` 一直证不出等价，两家模型对照原文也没有一致地指出是哪一版读错了。'
                                              '已删掉第二版，' + ('会重新派给一位参与者盲写。' if PEER_SECOND and not legacy(s, c)
                                                                else '之后的巡检会重新盲写一次。')))
+    return notes
+
+
+def drop_reused_seconds(s, write=False):
+    """已经记下的第二版里，和同一个人给同一份形式化里另一条命题更早交的第二版是同一个文件的（交的时候还没有
+    reused_second 这道检查）：删掉、重新派人盲写。不是谁读错了原文，不占「只重写一次」的名额；已经证出等价的不动。"""
+    notes, seen = [], {}
+    active = {c['id'] for c in active_second_claims(s)}   # 被新版覆盖、作废的旧提交删了也不会有人重写：不动
+    forms = sorted(((sid, f) for sid, f in s['forms'].items()
+                    if f.get('second_of') and (f.get('user') or '').lower() not in ('', AI_USER)),
+                   key=lambda kv: (kv[1].get('at') or '', kv[1].get('issue') or 0, kv[0]))
+    for sid, f in forms:
+        c = s['claims'].get(f['second_of'])
+        path = lean_check.module_path(f'Audit.{sid}')
+        if not c or not path.exists():
+            continue
+        text = _second_text(path.read_text(encoding='utf-8'))
+        key = ((f.get('user') or '').lower(), c['form'])
+        twin = next((o for o, t, u in seen.get(key, []) if t == text and _reuse_pair(c, o, f.get('user'), u)), None)
+        seen.setdefault(key, []).append((c, text, f.get('user')))
+        b = s['claims'].get(f'{sid}.claim_1') or {}
+        if not twin or not text or b.get('equiv') or second_done(s, c) or c['id'] not in active:
+            continue
+        had, authors = c.get('second_redone'), list(c.get('second_authors') or [])
+        redo_second(s, c, write)
+        # 不是谁读错了原文：不占「只重写一次」的名额，也不把作者记成「写坏过这条」
+        for k, v in (('second_redone', had), ('second_authors', authors)):
+            if v:
+                c[k] = v
+            else:
+                c.pop(k, None)
+        what = (f'第二版 `{sid}.claim_1`（issue #{f.get("issue")}）和同一个人给 `{twin["id"]}` 交的第二版是同一个文件，'
+                '多半是提交脚本把上一条的产物当成这条交了。已删掉，')
+        then = '会重新派人盲写。' if PEER_SECOND and not legacy(s, c) else '之后的巡检会重新盲写一次。'
+        issue = (c.get('result') or {}).get('issue') or (s['forms'].get(c['form']) or {}).get('issue')
+        notes.append(progress(issue, c['id'], what + then))
+        if f.get('issue') and f.get('issue') != issue:   # 第二版作者也要知道：mine 里那条等价会消失，交 equiv 会被退回
+            notes.append(progress(f['issue'], f'{sid}.claim_1', what + '这条不用再交 equiv；以后交第二版前先清掉上一条的旧文件。'))
     return notes
 
 
@@ -1875,6 +1952,7 @@ def ai_record(out):
         notes += apply_ai(s, r, write=True)
     notes += vet_equivs_static(s)
     notes += redo_unclear(s, write=True)
+    notes += drop_reused_seconds(s, write=True)
     notes += notify(s)
     notes += open_gate_reviews(s)
     save_state(s)
