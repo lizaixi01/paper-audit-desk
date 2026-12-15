@@ -98445,6 +98445,24 @@
     "effort": "max"
    },
    "package": true
+  },
+  "A4067": {
+   "id": "A4067",
+   "paper": "2107.11599",
+   "user": "lizaixi01",
+   "issue": 4067,
+   "at": "2026-12-15T13:13:18Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "claude-opus-5-5",
+    "harness": "claude-code",
+    "harness_version": "2.1.345",
+    "effort": "medium",
+    "harness_signal": "AI_AGENT",
+    "harness_confidence": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -785937,6 +785955,126 @@
      "harness": "codex",
      "harness_version": "unknown",
      "effort": "max"
+    }
+   }
+  },
+  "A4067.claim_6": {
+   "id": "A4067.claim_6",
+   "form": "A4067",
+   "paper": "2107.11599",
+   "user": "lizaixi01",
+   "label": "Corollary 1",
+   "original": "Suppose $({\\mathbf{a}},{\\mathbf{b}})$ is a binary $(L_1,Z_1)$-ZCP and $({\\mathbf{c}},{\\mathbf{d}})$ is a $q$-ary $(L_2,Z_2)$-ZCP, $N=L_1L_2$. Define $s_{i,g}=c_g-(\\overleftarrow{d}_g{+}c_g)(a_i\\oplus b_i)+\\frac{q}{2}a_i$, $t_{i,g}=d_g-({\\overleftarrow{d}_g{+}c_g})(a_i\\oplus b_i)+\\frac{q}{2}a_i$, (2) where $\\overleftarrow{\\mathbf{d}}=(d_{L_{2}-1},d_{L_{2}-2},\\cdots,d_{0})$, and $\\oplus$ is addition modulo $2$. Then, $(\\mathcal{s},\\mathcal{t})$ is a $q$-ary $((L_1,L_2),(Z_1,Z_2))$-ZCAP. In particular, If $L_1=Z_1$, $L_2=Z_2$, $(\\mathcal{s},\\mathcal{t})$ is a $q$-ary $(L_1,L_2)$-GCAP.",
+   "plain": "记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对照都认可这一读法）；q 奇时论文没有给出任何结论，不加这个条件等于替论文多说了话。二进制位 i_l 取 i=Σ i_l 2^{m-l}（i_1 为最高位），即 bit m i l = i / 2^(m-l) % 2。「π 是 {1,…,m} 的置换」写成 π : ℕ → ℕ 在 {1..m} 内取值且在 {1..m} 上单射（IsPermOn）。对所有正偶数 q：二元 a,b（ξ_2^a, ξ_2^b 是 (L1,Z1)-ZCP），q 元 c,d（ξ^c, ξ^d 是 (L2,Z2)-ZCP），s、t 按式 (2) 在 Z_q 中照印刷版计算：s_{i,g}=c_g−(←d_g+c_g)(a_i⊕b_i)+(q/2)a_i，t_{i,g}=d_g−(←d_g+c_g)(a_i⊕b_i)+(q/2)a_i，其中 ←d_g=d_{L2−1−g}，a_i⊕b_i 是 Z_2 里的和、a_i 取 0/1 值再放进 Z_q。结论：(ξ^s, ξ^t) 是 ((L1,L2),(Z1,Z2))-ZCAP；L1=Z1、L2=Z2 时是 (L1,L2)-GCAP（写成 Z 取 L 的 ZCAP）。N=L1L2 只是记号，不进命题。印刷版 t 的式子和由式 (1) 换算出的不一致（照 Theorem 1 应为 d_g+(q/2−←c_g−d_g)(a⊕b)+(q/2)a），这里照印刷版写，不改。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4067,
+    "at": "2026-12-15T13:13:18Z",
+    "module": "Audit.A4067",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A4067.claim_7": {
+   "id": "A4067.claim_7",
+   "form": "A4067",
+   "paper": "2107.11599",
+   "user": "lizaixi01",
+   "label": "Lemma 5",
+   "original": "Suppose $(\\mathbf{c},\\mathbf{d})$ is a $q$-ary GDJ of length $2^n$ and $(\\mathbf{a},\\mathbf{b})$ is a binary $(2^{m-1}+\\sum_{\\alpha=t'+1}^{m-1}d_{\\alpha}2^{\\alpha-1}+2^v,2^{t'-1}+2^v)$-ZCP, $v<t'<m$, $d_{\\alpha}\\in\\Z_2$. Define $a_i=\\sum_{k=1}^{t'-1}i_{\\pi_1(k)}i_{\\pi_1(k+1)}+\\sum_{k=1}^{m}p_ki_k+p_0$, $b_i=a_i+i_{{\\pi_1}(1)}$, $c_g=\\frac{q}{2}\\sum_{l=1}^{n-1}g_{{\\pi_2(l)}}g_{{\\pi_2(l+1)}}+\\sum_{l=1}^{n}v_lg_l+v_0$, $d_g=c_g+\\frac{q}{2}g_{\\pi_2(1)}$. Then we have $s_{g,i}=\\frac{q}{2}\\sum_{l=1}^{n-1}g_{{\\pi_2(l)}}g_{{\\pi_2(l+1)}}+\\sum_{l=1}^{n}v'_lg_l+\\frac{q}{2}g_{\\pi_2(n)}i_{\\pi_1(1)}+\\frac{q}{2}\\sum_{k=1}^{t'-1}i_{\\pi_1(k)}i_{\\pi_1(k+1)}+(\\frac{q}{2}n-2v_0-\\sum_{l=1}^{n}v_l)i_{\\pi_1(1)}+\\sum_{k=1}^{m}p'_ki_k+p'_0$, $t_{g,i}=s_{i,g}+\\frac{q}{2}g_{\\pi_2(1)}$, where $v'_l=(1-2i_{\\pi_1(1)})v_l$, $p'_k=\\frac{q}{2}p_k$, $p'_0=\\frac{q}{2}p_0$, $p_k\\in\\Z_2$, $v_l\\in\\Z_q$, $0\\le k<m$, $0\\le l<n$. Hence, $(\\mathcal{s},\\mathcal{t})$ is a $q$-ary $((2^n,2^{m-1}+\\sum_{\\alpha=t'+1}^{m-1}d_{\\alpha}2^{\\alpha-1}+2^v),(2^n,2^{t'-1}+2^v))$-ZCAP.",
+   "plain": "记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对照都认可这一读法）；q 奇时论文没有给出任何结论，不加这个条件等于替论文多说了话。二进制位 i_l 取 i=Σ i_l 2^{m-l}（i_1 为最高位），即 bit m i l = i / 2^(m-l) % 2。「π 是 {1,…,m} 的置换」写成 π : ℕ → ℕ 在 {1..m} 内取值且在 {1..m} 上单射（IsPermOn）。q 取正偶数，n≥1（π_2(1) 要存在），v<t'<m，π_1、π_2 分别是 {1..m}、{1..n} 的置换，p_k∈Z_2、v_l∈Z_q 对所有下标给出（v'_l、p'_k 的定义用于式中出现的每个下标；末尾「0≤k<m, 0≤l<n」按下标范围的笔误处理，不把 p'_m、v'_n 当成自由参数）。假设 (c,d) 是长 2^n 的 q 元 GDJ（即按 Lemma 1 构造的 GCP，写成 (2^n,2^n)-ZCP 假设，原文明写了这个前提），(a,b) 是二元 (L1,Z1)-ZCP，L1=2^{m-1}+Σ_{α=t'+1}^{m-1} d_α 2^{α-1}+2^v，Z1=2^{t'-1}+2^v，a,b,c,d 按给定式子（a,b 在 Z_2 中算）。s 是引理里显式写出的 s_{g,i}（辅助定义 sL5，g 按 n 位、i 按 m 位取二进制位，阵列 2^n 行 × L1 列），t 照印刷版写成 t_{g,i}=s_{i,g}+(q/2)g_{π_2(1)}，即把 s 的式子里两个位置对调后求值（印刷版这里下标顺序和别处相反，像笔误，按规则照印刷版写）。结论：(ξ^s, ξ^t) 是 ((2^n,L1),(2^n,Z1))-ZCAP。系数 v_l 和指数 v 同名，Lean 里系数记作 vv；d_α 和序列 d 同名，记作 dα。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4067,
+    "at": "2026-12-15T13:13:18Z",
+    "module": "Audit.A4067",
+    "name": "refute_claim_7",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A4067.claim_8": {
+   "id": "A4067.claim_8",
+   "form": "A4067",
+   "paper": "2107.11599",
+   "user": "lizaixi01",
+   "label": "Lemma 6",
+   "original": "Suppose $(\\mathbf{c},\\mathbf{d})$ is a $q$-ary GDJ of length $2^m$ and $(\\mathbf{a},\\mathbf{b})$ is a binary $(14,12)$-ZCP. Let $a_i=i_1+i_2+i_1i_2+i_1i_3+i_2i_4+i_1i_2i_4$, $b_i=i_2+i_4+i_1i_3+i_2i_3+i_3i_4+i_1i_4+i_1i_2i_3+i_1i_2i_4+i_1i_3i_4$, $c_g=\\frac{q}{2}\\sum_{l=1}^{m-1}g_{{\\pi(l)}}g_{{\\pi(l+1)}}+\\sum_{l=1}^{m}v_lg_l+v_0$, $d_g=c_g+\\frac{q}{2}g_{\\pi(1)}$, where $\\pi$ be a permutation of $\\{1,2,\\cdots,m\\}$, $v_l\\in\\Z_q$ and $0\\le l\\le m$. Then we have $s_{i,g}=\\frac{q}{2}\\sum_{l=1}^{m-1}g_{{\\pi(l)}}g_{{\\pi(l+1)}}+\\sum_{l=1}^{m}v_lg_l+v_0+\\frac{q}{2}(i_1+i_2+i_1i_2+i_1i_3+i_2i_4+i_1i_2i_4)+(\\frac{q}{2}g_{\\pi(m)}+\\frac{q}{2}m-2\\sum_{l=1}^{m}v_lg_l-\\sum_{l=1}^{m}v_l-2v_0)(i_1+i_4+i_1i_2+i_2i_3+i_2i_4+i_3i_4+i_1i_4+i_1i_2i_3+i_1i_3i_4)$, $t_{i,g}=s_{i,g}+\\frac{q}{2}g_{\\pi(1)}$, and the array pair $(\\mathcal{s},\\mathcal{t})$ is a q-ary $((14,2^m),(12,2^m))$-ZCAP.",
+   "plain": "记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对照都认可这一读法）；q 奇时论文没有给出任何结论，不加这个条件等于替论文多说了话。二进制位 i_l 取 i=Σ i_l 2^{m-l}（i_1 为最高位），即 bit m i l = i / 2^(m-l) % 2。「π 是 {1,…,m} 的置换」写成 π : ℕ → ℕ 在 {1..m} 内取值且在 {1..m} 上单射（IsPermOn）。q 取正偶数，m≥1（π(1)、π(m) 要存在），π 是 {1..m} 的置换，v_l∈Z_q。i∈{0..13} 用 4 位二进制，g 用 m 位。前提照原文顺序：(c,d) 是长 2^m 的 q 元 GDJ（写成 (2^m,2^m)-ZCP 假设），(a,b) 是二元 (14,12)-ZCP；a,b,c,d 按给定式子（a,b 在 Z_2 中算，c,d 在 Z_q 中算）。s_{i,g} 就是引理里显式写出的式子（辅助定义 fT2 i g，二元变量取 0/1 值放进 Z_q，整个式子包括最后一个括号都在 Z_q 中算），t_{i,g}=s_{i,g}+(q/2)g_{π(1)}；直接把这两个式子代进结论，不另设 s、t 变量。印刷版 Lemma 6 里 (q/2)g_{π(m)} 和 (q/2)m 的先后与 Theorem 2 相反，Z_q 中相等，共用 fT2。结论：(ξ^s, ξ^t) 是 ((14,2^m),(12,2^m))-ZCAP。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4067,
+    "at": "2026-12-15T13:13:18Z",
+    "module": "Audit.A4067",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A4067.claim_9": {
+   "id": "A4067.claim_9",
+   "form": "A4067",
+   "paper": "2107.11599",
+   "user": "lizaixi01",
+   "label": "Theorem 2",
+   "original": "Let $\\mathbf{x}=(x_1,x_2,x_3,x_4,y_{1},y_{2},\\cdots,y_{m})\\in\\Z_2^{4+m}$ and $\\pi$ be a permutation of $\\{1,2,\\cdots,m\\}$. The 2-D generalized Boolean function is given as $f=\\frac{q}{2}\\sum_{l=1}^{m-1}y_{{\\pi(l)}}y_{{\\pi(l+1)}}+\\sum_{l=1}^{m}v_ly_l+v_0+\\frac{q}{2}(x_1+x_2+x_1x_2+x_1x_3+x_2x_4+x_1x_2x_4)+(\\frac{q}{2}m+\\frac{q}{2}y_{\\pi(m)}-2\\sum_{l=1}^{m}v_ly_l-\\sum_{l=1}^{m}v_l-2v_0)(x_1+x_4+x_1x_2+x_2x_3+x_2x_4+x_3x_4+x_1x_4+x_1x_2x_3+x_1x_3x_4)$, where $v_l\\in\\Z_q$, $0\\le l\\le m$ and $1\\le k\\le 4$, the array pair $(\\mathcal{s},\\mathcal{t})=(\\mathcal{f},\\mathcal{f}+\\frac{q}{2}\\mathcal{y}_{\\pi(1)})$ is a q-ary $((L_1,L_2),(Z_1,Z_2))$-ZCAP, $N=L_1L_2=14\\cdot 2^{m}$, $Z_1Z_2=12\\cdot 2^{m}$, that is $\\mathrm{ZCZ}_{\\mathrm{ratio}}=\\frac{6}{7}$ and $L_2=Z_2$. Without loss of generality, set $L_1=14\\cdot 2^{n}$, $L_2=2^{m-n}$, $Z_1=12\\cdot 2^{n}$, $Z_2=2^{m-n}$, $0\\le n\\le m$. In particular, when $n=m$, the sequence pair $(\\mathbf{s},\\mathbf{t})$ is a q-ary $(14\\cdot 2^{m},12\\cdot 2^{m})$-ZCP.",
+   "plain": "记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对照都认可这一读法）；q 奇时论文没有给出任何结论，不加这个条件等于替论文多说了话。二进制位 i_l 取 i=Σ i_l 2^{m-l}（i_1 为最高位），即 bit m i l = i / 2^(m-l) % 2。「π 是 {1,…,m} 的置换」写成 π : ℕ → ℕ 在 {1..m} 内取值且在 {1..m} 上单射（IsPermOn）。q 取正偶数，m≥1，0≤n≤m，π 为 {1..m} 的置换，v_l∈Z_q。f 在 Z_q 中计算（辅助定义 fT2，x=(x_1..x_4) 取整数 i 的 4 位二进制，y=(y_1..y_m) 取整数 g 的 m 位二进制）。证明里写明长 14·2^m 的序列 S^N=(S_0||…||S_13)，第 j 项取 x 为 j div 2^m 的二进制、y 为 j mod 2^m 的二进制。读法：L1=14·2^n、L2=2^{m-n} 的阵列按行优先排这条序列，第 r 行第 c 列取第 j=r·2^{m-n}+c 项；n=0 时就是行为 x、列为 y 的 14×2^m 阵列（二维广义布尔函数的约定，截取前 14 行）。这种排法能逐项复现 Example 4（n=0）和 Example 5（n=1，28×2 阵列）的印刷数值。命题：对每个 0≤n≤m，(ξ^f, ξ^{f+(q/2)y_{π(1)}}) 是 ((14·2^n,2^{m-n}),(12·2^n,2^{m-n}))-ZCAP；并且 n=m 时这对长 14·2^m 的序列是 (14·2^m,12·2^m)-ZCP。N=L1L2=14·2^m、Z1Z2=12·2^m、ZCZ_ratio=6/7、L2=Z2 对这组尺寸自动成立，不另写成合取项；「1≤k≤4」在原文里没有用处，不进命题。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4067,
+    "at": "2026-12-15T13:13:18Z",
+    "module": "Audit.A4067",
+    "name": "refute_claim_9",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
     }
    }
   }
