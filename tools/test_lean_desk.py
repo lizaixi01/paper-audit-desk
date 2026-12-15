@@ -1552,8 +1552,10 @@ class DoiPapers(unittest.TestCase):
         """物理与工程试点：问题页照常列，首页的「找到问题」不算（overview.found 带 pilot，前端跳过）。"""
         s = dict(forms={}, claims={}, models={'doi:10.1/a': '近轴近似'})
         with mock.patch.object(lean_desk, 'stages', return_value={'doi:10.1/a': 'published', '2501.00001': 'pending'}):
-            found = lean_desk.overview(s, {})['found']
-        self.assertEqual(found, [dict(paper='2501.00001', stage='pending'), dict(paper='doi:10.1/a', stage='published', pilot=True)])
+            ov = lean_desk.overview(s, {})
+        self.assertEqual(ov['found'], [dict(paper='2501.00001', stage='pending'), dict(paper='doi:10.1/a', stage='published', pilot=True)])
+        self.assertEqual(ov['stages'], dict(published=0, pending=1, early=0, total=1))   # 首页总数不算试点
+        self.assertEqual(ov['problems'], ['2501.00001', 'doi:10.1/a'])   # 问题页、方向行照常算
 
     def test_duty_text_gives_model_not_lean(self):
         """派第二版：附上筛选时记下的建模假设（文字，不是原版的 Lean），两人从同一套假设出发。"""
