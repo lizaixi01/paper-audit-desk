@@ -745,6 +745,10 @@ def mine_rows(lean, leases, user):
             done.append(row)
     for r in todo_items + waiting + done:
         r['meaning'] = CLAIM_STATUS.get(r['status'], '')
+    models = lean.get('models') or {}
+    for row in todo_items + waiting + done:   # 物理/工程论文：结论只到数学推导，物理模型未核（AUDIT_STANDARD 第 1 节）
+        if models.get(row.get('paper')):
+            row['model'] = '数学推导已确认，物理模型未核。Lean 不核对的建模假设：' + models[row['paper']]
     return todo_items, waiting, done
 
 

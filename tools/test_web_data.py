@@ -114,3 +114,10 @@ class ViewTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Models(unittest.TestCase):
+    def test_list_keeps_physics_model_notes(self):
+        lean = dict(forms={}, claims={}, models={'doi:10.5277/oa160312': '几何光学近似'})
+        self.assertEqual(web_data.slim_lean(lean)['models'], {'doi:10.5277/oa160312': '几何光学近似'})
+        self.assertNotIn('models', web_data.slim_lean(dict(forms={}, claims={})))

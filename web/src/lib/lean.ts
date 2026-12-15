@@ -87,8 +87,9 @@ export const leanKpis = (lean?: LeanData | null): LeanKpis => {
  */
 export function leanStatusTag(claim: LeanClaim, lean?: LeanData | null): Tag {
   const tag = rawStatusTag(claim)
-  // 物理/工程论文：说到「确认」时同时写「物理模型未核」（AUDIT_STANDARD 第 1 节）。
-  return tag.label.includes('Lean 确认') && lean?.models?.[str(claim.paper)] ? { ...tag, label: tag.label + ' · 物理模型未核' } : tag
+  // 物理/工程论文：有了结论（Lean 确认、证明成立、证伪）就同时写「物理模型未核」（AUDIT_STANDARD 第 1 节：不论到哪一级）。
+  const settled = tag.label.includes('Lean 确认') || ['proved', 'refuted'].includes(str(claim.status))
+  return settled && lean?.models?.[str(claim.paper)] ? { ...tag, label: tag.label + ' · 物理模型未核' } : tag
 }
 
 function rawStatusTag(claim: LeanClaim): Tag {
