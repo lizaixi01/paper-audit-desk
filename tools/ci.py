@@ -104,9 +104,18 @@ def save(name, obj):
     (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
+MENTION = re.compile(r'(```.*?```|`[^`\n]*`|<!--.*?-->)|(?<![A-Za-z0-9_@/.=])@([A-Za-z0-9][A-Za-z0-9-]{0,38})(?![A-Za-z0-9_@])', re.S)
+
+
+def no_mentions(text):
+    """机器人发出去的话里不能 @ 人：@ 会给对方发邮件。`@名字` 换成反引号里的名字；代码、隐藏的 JSON 不动。"""
+    return MENTION.sub(lambda m: m.group(1) or f'`{m.group(2)}`', text)
+
+
 def say(text, quiet=False):
     """quiet=True 用于成功的结果：机器人把它追加到 issue 正文末尾，而不是发评论。
     改正文不发通知，大家就不会因为每次领取、提交成功都收到邮件；出错、被拒才发评论（会发邮件）。"""
+    text = no_mentions(text)
     (ROOT / 'comment.md').write_text(text, encoding='utf-8')
     (ROOT / 'comment.quiet').unlink(missing_ok=True)
     if quiet:

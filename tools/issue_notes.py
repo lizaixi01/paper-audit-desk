@@ -9,6 +9,9 @@
 import json, re, subprocess, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci import no_mentions  # noqa: E402
+
 PREFIX = '**审计台 AI**：'
 START, END = '<!-- desk-ai-progress -->', '<!-- /desk-ai-progress -->'
 HEAD = '**审计台 AI 进度**（第二版和等价，每条命题只留最新一条；这里更新不发通知）：'
@@ -51,7 +54,7 @@ def gh(*args, **kw):
 def send(notes, run=gh):
     """评论逐条发；进度按 issue 合并，每个 issue 一轮只改一次正文。返回 (评论数, 改正文的 issue 数)。"""
     comments, edits, quiet = 0, 0, {}
-    for n in notes:
+    for n in (dict(n, text=no_mentions(n['text'])) for n in notes):
         if n.get('key'):
             quiet.setdefault(n['issue'], []).append((n['key'], n['text']))
         else:

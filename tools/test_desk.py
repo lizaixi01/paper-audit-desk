@@ -431,7 +431,7 @@ class Submit(unittest.TestCase):
             self.assertIn('"effort": "xhigh"', body.read_text(encoding='utf-8'))
 
     def test_model_error_has_runnable_next(self):
-        """要 Agent 接着做事时给一条能直接跑的命令（AGENTS.md 第 2 条）。"""
+        """要 Agent 接着做事时给一条能直接跑的命令。"""
         proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
         cases = [(['desk.py', 'refute', 'A12.claim_3', proof, '--json'], 'unknown'),
                  (['desk.py', 'refute', 'A12.claim_3', proof, '--model', 'claude-opus-6', '--json'], 'claude-opus-6')]
@@ -887,7 +887,7 @@ class Mine(unittest.TestCase):
             with self.assertRaises(SystemExit) as e, mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
                 desk.mine_rows(lean, {}, 'me')
             self.assertEqual(e.exception.code, desk.EXIT['fault'])
-            r = json.loads(buf.getvalue())   # --json 时也是一个带 status / next 的 JSON（AGENTS.md 第 2 条）
+            r = json.loads(buf.getvalue())   # --json 时也是一个带 status / next 的 JSON
             self.assertEqual((r['status'], r['next']), ('fault', 'python3 desk.py mine --json'))
             self.assertIn('过几分钟', r['message'])
 
