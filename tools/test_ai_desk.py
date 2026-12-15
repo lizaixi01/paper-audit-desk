@@ -1652,11 +1652,14 @@ class ReliabilityAndFastSharding(base.FlowBase):
             ai_desk.sweep(out, fetch=lambda url: PAPER, workers=1, lane='fast')
         with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
             lean_desk.ai_record(out)
-        self.assertEqual(len(urls), 1)
-        self.assertIn('dashscope', urls[0])
+        # 两次调用：初审，加上附了反例（ONE_SHOT 的 refute_claim_2）的另一家模型双审；都走百炼，Step 一次都不碰
+        self.assertEqual(len(urls), 2)
+        self.assertTrue(all('dashscope' in u for u in urls), urls)
         usage = ci.load('ai_usage.json', [])[-1]
         self.assertNotIn('step_failed', usage['calls'])
+        self.assertNotIn('step', usage['calls'])
         self.assertEqual(usage['calls'].get('strong'), 1)
+        self.assertEqual(usage['calls'].get('peer'), 1)
 
     def test_review_chunks_large_formalisation(self):
         claims_meta = [dict(name=f'claim_{i}', label=f'Theorem {i}', original=f'stmt {i}') for i in range(1, 9)]
