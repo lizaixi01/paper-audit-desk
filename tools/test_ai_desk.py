@@ -2604,6 +2604,18 @@ class RefutationDualReviewAndEquivSafety(unittest.TestCase):
         self.assertEqual(s['claims']['A10.claim_1']['status'], 'pending')
         self.assertIn('deferred', s['forms']['A10']['ai_review'])
 
+    def test_peer_grace_restarts_when_the_equivalence_is_revoked(self):
+        # 参与者的第二版早就过了 48 小时；等价刚被作废：宽限从作废那一刻重新算，不马上交裁判
+        old = '2026-01-01T00:00:00Z'
+        s = dict(forms={'A1s1': dict(id='A1s1', user='bob', at=old, second_of='A1.claim_1')})
+        c = dict(id='A1.claim_1')
+        with mock.patch.object(ai_desk, 'LLM_EQUIV', False):
+            self.assertTrue(ai_desk.peer_grace_over(s, c))
+            c['vacuous_equiv'] = [dict(revoked_at=ci.now())]
+            self.assertFalse(ai_desk.peer_grace_over(s, c))
+            c['vacuous_equiv'] = [dict(revoked_at=old)]
+            self.assertTrue(ai_desk.peer_grace_over(s, c))
+
     def test_equiv_prompts_forbid_vacuous_proofs_and_require_witness_preservation(self):
         for prompt in (ai_desk.EQUIV_PROMPT, ai_desk.EQUIV_BATCH_PROMPT):
             self.assertIn('iff_of_false', prompt)

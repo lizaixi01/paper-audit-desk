@@ -900,6 +900,35 @@ class VacuousEquiv(unittest.TestCase):
         self.assertTrue(ci.equivalent(self.s['claims']['A10.claim_2'], self.s['claims']))   # 没借反例的不动
         self.assertEqual(lean_desk.unvetted_equivs(self.s), ['Sub.S10s2'])
 
+    def test_participant_equiv_without_module_is_audited_and_its_author_told(self):
+        # 参与者用 equiv 交的等价以前没记 module（证明在 Sub.S<issue>）：照样补查、作废，第二版作者收到通知
+        e = lambda other: dict(other=other, user='bob', issue=77, at='2026-12-15T09:00:00Z')
+        self.s['forms']['A10s3'] = dict(id='A10s3', user='bob', issue=70, second_of='A10.claim_3', at='2026-12-15T08:00:00Z')
+        self.s['forms']['A10']['at'] = '2026-12-15T07:00:00Z'   # 交一份审一份之后交的，不在清仓批次里
+        self.s['claims']['A10.claim_3'] = dict(id='A10.claim_3', form='A10', user='alice', status='refuted', result=dict(issue=13),
+                                               equiv=[e('A10s3.claim_1')])
+        self.s['claims']['A10s3.claim_1'] = dict(id='A10s3.claim_1', form='A10s3', user='bob', status='second', equiv=[e('A10.claim_3')])
+        (self.root / 'Sub/S77.lean').write_text('theorem solution : A ↔ B := iff_of_false Audit.A10.refute_claim_3 h\n', encoding='utf-8')
+        self.assertIn('Sub.S77', lean_desk.unvetted_equivs(self.s))
+        notes = {n[0]: n[1] for n in lean_desk.vet_equivs_static(self.s)}
+        c = self.s['claims']['A10.claim_3']
+        self.assertEqual((c['equiv'], self.s['claims']['A10s3.claim_1']['equiv']), ([], []))
+        self.assertTrue(c['vacuous_equiv'][0]['revoked_at'])
+        self.assertIn('之前有人给', notes[13])              # 原形式化：不是审计台 AI 证的
+        self.assertIn('重新交 `equiv`', notes[13])          # 不在清仓批次：等参与者重交，不说 AI 会重证
+        self.assertIn('复核分暂时撤回', notes[70])          # 第二版作者也知道
+        self.assertIn('equiv A10.claim_3 A10s3.claim_1', notes[70])
+        self.assertIn('A10s3', self.s['forms'])             # 第二版本身不删
+        self.assertNotIn('Sub.S77', lean_desk.unvetted_equivs(self.s))
+
+    def test_revoked_equiv_on_a_frozen_claim_keeps_it_frozen_and_says_so(self):
+        c = self.s['claims']['A10.claim_1']
+        c['status'] = 'frozen'
+        notes = lean_desk.revoke_equiv(self.s, 'Sub.S10s1', '空洞等价：iff_of_false')
+        self.assertEqual(c['status'], 'frozen')
+        self.assertIn('冻结不变', notes[0][1])
+        self.assertNotIn('裁判', notes[0][1])
+
     def test_helper_named_like_attached_proof_is_not_a_leak(self):
         self.assertEqual(lean_check.equiv_guard_problems('theorem prove_claim_1 : True := trivial\n'), [])
         self.assertTrue(lean_check.equiv_guard_problems('exact Audit.A10.prove_claim_1'))

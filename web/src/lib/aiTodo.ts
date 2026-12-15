@@ -94,7 +94,7 @@ const lower = (v: unknown) => String(v || '').toLowerCase()
 function equivalent(c: Rec, claims: Record<string, Rec>): boolean {
   return (c.equiv || []).some((e: Rec) => {
     const d = claims[e.other]
-    return d && d.status !== 'retired' && lower(d.user) !== lower(c.user)
+    return d && VALID_PARTNER_STATUSES.has(String(d.status)) && lower(d.user) !== lower(c.user)
   })
 }
 
@@ -298,7 +298,9 @@ export function buildAiTodo(
   const graceOver = (c: Rec) => {
     const f = forms[secondId(c.id)] || {}
     if (!peerSecond || lower(f.user) === AI_USER) return true
-    const t0 = Date.parse(String(f.at || ''))
+    // 等价被作废过的，从作废那一刻重新留时间（同 ai_desk.peer_grace_over）
+    const since = [String(f.at || ''), ...((c.vacuous_equiv || []) as Rec[]).map((v) => String(v.revoked_at || ''))].sort().pop() || ''
+    const t0 = Date.parse(since)
     return !Number.isFinite(t0) || now - t0 >= PEER_GRACE_HOURS * 3600e3
   }
   // 两版哪里不同：等价试满还没证出的，两家模型对照原文判断是哪一版读错了（differ()）。是第二版的后续，并进第二版这一类

@@ -2604,7 +2604,9 @@ def peer_grace_over(s, c):
     """参与者交的第二版：留 PEER_GRACE_HOURS 给大家证等价，过了还没证出才交审计台 AI 裁判。审计台 AI 以前写的第二版不用等。"""
     f = s['forms'].get(lean_desk.second_id(c['id'])) or {}
     if not LLM_EQUIV and (f.get('user') or '').lower() != lean_desk.AI_USER:
-        return lean_desk._hours_since(f.get('at')) >= lean_desk.PEER_GRACE_HOURS
+        # 等价被作废过的，从作废那一刻重新留时间（不然补查轮到时多半已过宽限，参与者没机会重交）
+        since = max([f.get('at') or ''] + [v.get('revoked_at') or '' for v in c.get('vacuous_equiv') or []])
+        return lean_desk._hours_since(since) >= lean_desk.PEER_GRACE_HOURS
     return True
 
 

@@ -441,8 +441,8 @@ def record(out):
         else:
             d = s['claims'][ids[1]]
             now = ci.now()
-            c['equiv'].append(dict(other=ids[1], user=it['user'], issue=n, at=now))
-            d['equiv'].append(dict(other=ids[0], user=it['user'], issue=n, at=now))
+            c['equiv'].append(dict(other=ids[1], user=it['user'], issue=n, module=f'Sub.S{n}', at=now))
+            d['equiv'].append(dict(other=ids[0], user=it['user'], issue=n, module=f'Sub.S{n}', at=now))
             froze = [x['id'] for x in (c, d) if freeze_on_equiv(s, x)]
             reply(f'等价证明通过：`{ids[0]}` ↔ `{ids[1]}`。' + ('两份形式化出自不同的人，算独立的双人形式化。'
                                                              if c['user'].lower() != d['user'].lower() else '但两份形式化是同一个人写的，不算独立。')
@@ -943,15 +943,20 @@ def add_ai_equiv(s, c, sid, e, write, last):
 EQUIV_AUDIT_TRIES = 5
 
 
+def equiv_module(e):
+    """一条等价记录的证明模块。参与者用 equiv 交的，以前没记 module：证明就在 Sub.S<issue 号>。"""
+    return e.get('module') or (f'Sub.S{e["issue"]}' if e.get('issue') else None)
+
+
 def unvetted_equivs(s):
     """还没按非空洞规则查过的等价证明模块（每个模块一次）：证伪的先查，新的先查。"""
     rows = {}
     for c in s['claims'].values():
         for e in c.get('equiv', []):
-            if e.get('module') and not e.get('nv'):
+            if equiv_module(e) and not e.get('nv'):
                 # 查不成的往后排；同样次数的按记下的时间，旧的先查（新证的等价证明时已过检查器，排在最后）
                 rank = (e.get('nv_tries', 0), e.get('at') or '', 0 if c['status'] == 'refuted' else 1)
-                rows[e['module']] = min(rows.get(e['module'], rank), rank)
+                rows[equiv_module(e)] = min(rows.get(equiv_module(e), rank), rank)
     return sorted(rows, key=lambda m: (rows[m], m))
 
 
@@ -960,15 +965,22 @@ def revoke_equiv(s, module, why):
     之后的巡检用原来的第二版重新证等价（证不出照常走对照判断）。返回给原形式化的进度。"""
     notes, now = [], ci.now()
     for c in s['claims'].values():
-        gone = [e for e in c.get('equiv', []) if e.get('module') == module]
+        gone = [e for e in c.get('equiv', []) if equiv_module(e) == module]
         if not gone:
             continue
-        c['equiv'] = [e for e in c['equiv'] if e.get('module') != module]
+        c['equiv'] = [e for e in c['equiv'] if equiv_module(e) != module]
         c.setdefault('vacuous_equiv', []).extend(dict(e, why=str(why)[:300], revoked_at=now) for e in gone)
         for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone'):   # 以前的「重写过一次」是在空洞等价规则下发生的，作废后重新算
             c.pop(k, None)
         f = s['forms'].get(c['form']) or {}
-        if f.get('second_of') or f.get('user') == AI_USER:
+        if f.get('user') == AI_USER:
+            continue
+        if f.get('second_of'):   # 参与者写的第二版：复核分跟着等价走，告诉作者一声（第二版本身没问题，不删）
+            if f.get('issue'):
+                notes.append(progress(f['issue'], c['id'], f'你的第二版 `{c["id"]}` 和 `{f["second_of"]}` 的等价证明（`{module}`）'
+                                      + ('没能按现在的规则查完' if str(why).startswith('补查') else '是空洞的（只分别定出了两版的真假，没有比较两版的意思）')
+                                      + f'，已作废，这条的复核分暂时撤回。第二版本身不受影响：重新交 `equiv {f["second_of"]} {c["id"]}`'
+                                      f'（不能引用 `prove_claim_k` / `refute_claim_k`，不能用 `iff_of_false` / `iff_of_true`），证出来分数补回。'))
             continue
         issue = (c.get('result') or {}).get('issue') or f.get('issue')
         if issue:
@@ -979,11 +991,15 @@ def revoke_equiv(s, module, why):
                     f'{who} `{c["id"]}` 证的两版等价（`{module}`）是空洞的：'
                     f'没有比较两版的意思，只是分别定出了两版的真假。按现在的规则这不算等价，')
             # 清仓批次（和交一份审一份以前一样）由审计台 AI 重证；之后交的等参与者重交 equiv，审计台 AI 只试不调模型的自动等价
+            if c['status'] == 'frozen':   # 已经冻结的不解冻，也不排第二版；证明或证伪之后照常要一份有效的等价
+                notes.append(progress(issue, c['id'], head + '这份等价不再算数。这条的冻结不变，照常可以 `solve`；'
+                                                      '证明或证伪之后，要有一份不空洞的等价才算数。'))
+                continue
             redo = ('之后的巡检会重新证明两版等价。' if not PEER_SECOND or legacy(s, c) else
-                    f'等第二版的作者或其他人重新交 `equiv`（不能是空洞的）；{PEER_GRACE_HOURS} 小时内没人证出，审计台 AI 会对照原文判是哪一版读错了。')
+                    f'等第二版的作者或其他人重新交 `equiv`（不能是空洞的）；从现在起 {PEER_GRACE_HOURS} 小时内没人证出，审计台 AI 会对照原文判是哪一版读错了。')
             notes.append(progress(issue, c['id'], head
                                                   + ('这条的证明暂时不计分' if c['status'] == 'proved' else
-                                                     '这条暂时不算复核通过' if c['status'] in ('pending', 'frozen') else
+                                                     '这条暂时不算复核通过' if c['status'] == 'pending' else
                                                      '这条暂时不再是 Lean 确认（不进问题页，也不计分）')
                                                   + '，' + redo))
     return notes
@@ -1006,7 +1022,7 @@ def apply_equiv_audit(s, v):
         tries = 0
         for c in s['claims'].values():
             for e in c.get('equiv', []):
-                if e.get('module') == m:
+                if equiv_module(e) == m:
                     e['nv_tries'] = tries = e.get('nv_tries', 0) + 1
         if tries >= EQUIV_AUDIT_TRIES:   # 一直查不成：没过检查器就不算 Lean 确认，作废后用新检查器重新证
             notes += revoke_equiv(s, m, f'补查 {tries} 轮都没查成（编译或检查失败），按现在的规则重新证明')
@@ -1016,7 +1032,7 @@ def apply_equiv_audit(s, v):
             continue
         for c in s['claims'].values():
             for e in c.get('equiv', []):
-                if e.get('module') == m:
+                if equiv_module(e) == m:
                     e['nv'] = True
     return notes
 

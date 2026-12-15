@@ -760,7 +760,7 @@ def duty_rows(lean, duties, user):
             continue
         if any(e.get('other') == orig['id'] for e in b.get('equiv') or []):
             continue
-        if any((claims.get(e.get('other')) or {}).get('status', 'retired') != 'retired'
+        if any((claims.get(e.get('other')) or {}).get('status') in VALID_PARTNER_STATUSES
                and str((claims.get(e.get('other')) or {}).get('user', '')).lower() != str(orig.get('user', '')).lower()
                for e in orig.get('equiv') or []):
             continue   # 原版已经和别人的版本证出等价了，这份第二版不用再证
