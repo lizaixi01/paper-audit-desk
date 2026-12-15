@@ -737775,7 +737775,20 @@
     "step": "gate_wait"
    },
    "second_redos": 3,
-   "second_hint": "- Lean quantifies C_E over all real numbers: ∀ S N k C_E : ℝ, ... log(...) ≤ C_E ∧ C_E ≤ log(...). The paper's C_E is not arbitrary; it is the specific entanglement-assisted capacity of the quantum Gaussian channel with parameters S (average input energy), N (noise), and k (attenuation/amplification), defined in §III.A by Eq. (Gaussian-CE) and discussed immediately before Eq. (r-0-bounds-bigk) (Eq. 80). Making C_E universally quantified strengthens/changes the statement, e.g. to C_E values far above the upper bound.\n- Lean assumes only 0 < N, whereas the printed upper bound in Eq. (r-0-bounds-bigk) (Eq. 80) has denominator N-1, $\\log(1+k^2(S+1)/(N-1))$ for k ≤ 1, in the paragraph deriving it by simulating the channel with a classical Gaussian channel of positive noise variance. The Lean statement therefore also covers 0 < N ≤ 1, where that printed denominator is non-positive and the paper's bound is not stated in that form; the hypothesis N > 1 from the printed expression is missing."
+   "second_hint": "- Lean quantifies C_E over all real numbers: ∀ S N k C_E : ℝ, ... log(...) ≤ C_E ∧ C_E ≤ log(...). The paper's C_E is not arbitrary; it is the specific entanglement-assisted capacity of the quantum Gaussian channel with parameters S (average input energy), N (noise), and k (attenuation/amplification), defined in §III.A by Eq. (Gaussian-CE) and discussed immediately before Eq. (r-0-bounds-bigk) (Eq. 80). Making C_E universally quantified strengthens/changes the statement, e.g. to C_E values far above the upper bound.\n- Lean assumes only 0 < N, whereas the printed upper bound in Eq. (r-0-bounds-bigk) (Eq. 80) has denominator N-1, $\\log(1+k^2(S+1)/(N-1))$ for k ≤ 1, in the paragraph deriving it by simulating the channel with a classical Gaussian channel of positive noise variance. The Lean statement therefore also covers 0 < N ≤ 1, where that printed denominator is non-positive and the paper's bound is not stated in that form; the hypothesis N > 1 from the printed expression is missing.",
+   "judge_tries": 0,
+   "judge_error": "HTTP Error 429: Unknown Error",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "笔误",
+      "reason": "In §III.A, Eq.(80)'s attenuator lower bound is contradicted by the formalised counterexample k=1/2, N=4, S=24. However, the preceding coherent-state measurement argument explicitly gives received signal strength k²S and noise N+1 for k≤1, so the intended lower bound is log(1+k²S/(N+1)); Eq.(80)'s denominator N/k²+1 is a local algebraic misprint. This does not affect Theorem 1, and §III expressly declines to claim a proof of the capacity formula for continuous channels.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "key": "Audit.A3828.refute_claim_23"
+   }
   },
   "A3828.claim_24": {
    "id": "A3828.claim_24",
