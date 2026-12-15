@@ -43,7 +43,7 @@ def llm_equiv(s, cid):
     c = s['claims'].get(cid)
     return LLM_EQUIV or bool(c and lean_desk.legacy(s, c))
 AI_HUNT = not lean_desk.PEER_SECOND
-LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=12)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
+LIMITS = dict(review=36, misformal=18, main=40, cover=40, hunt=32, second=160, proved=80, differ=24, judge=24, screen=40, equiv_audit=24)   # 每轮巡检最多做多少件（按多片并发放大，DESK_AI_LIMITS 可覆盖）
 # proved：second 的名额里至少留几件给证明成立的命题（最多留一半）。证伪的排在前面，2026-12-12 时审计包里 46 条证明一条都没轮到
 WORKERS = 4                 # 每类活同时做几件（DESK_AI_WORKERS 可改）；模型调用并发，Lean 编译最多同时 LEAN_JOBS 个（lean_check）
 HUNT_TRIES = 3              # 找反例：没做完的冻结命题最多试几轮（一轮里两个模型、每个最多 HUNT_ATTEMPTS 次）；AI 判断成立的不再试
@@ -2744,8 +2744,10 @@ EQUIV_AUDIT_SECONDS = 900   # 补查一轮的总时长上限（编译 + 检查 +
 
 def equiv_audit(mods):
     """用 Lean 检查器重查还没按非空洞规则查过的旧等价证明；结果在 lean_desk.apply_equiv_audit 里记。"""
+    t0 = time.time()
     results, unsure = lean_check.audit_equivs(mods, total_seconds=EQUIV_AUDIT_SECONDS)
-    return dict(kind='equiv_audit', results=results, unsure=unsure)
+    # seconds 只进日志：每轮份数（LIMITS['equiv_audit']）要照它调，快到 EQUIV_AUDIT_SECONDS 就别再加
+    return dict(kind='equiv_audit', results=results, unsure=unsure, seconds=round(time.time() - t0))
 
 
 def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, latest=None, limits=None, workers=None, lane='all',
@@ -3022,7 +3024,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             results.append(audit_box[0])
             lean_desk.apply_ai(s, audit_box[0])
             snapshot()
-            print(f'[{tag}] equiv_audit: {len(audit_box[0]["results"])} 份有结论，{len(audit_box[0]["unsure"])} 份没查成', flush=True)
+            print(f'[{tag}] equiv_audit: {len(audit_box[0]["results"])} 份有结论，{len(audit_box[0]["unsure"])} 份没查成，'
+                  f'用时 {audit_box[0].get("seconds", "?")} 秒（上限 {EQUIV_AUDIT_SECONDS} 秒）', flush=True)
     if lane == 'all':   # 本轮新确认的，用剩下的额度；分车道跑时由快车道下一轮做（慢车道每轮结束都会叫它）
         batch([(judge, s, c['id'], fetch, ask, run, latest) for c in todo(s)[2][:judges_left()]], 'judge')
 
