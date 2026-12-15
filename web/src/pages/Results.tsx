@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { str } from '../lib/format'
+import { withLeanText } from '../lib/lean'
 import { LEAN_PROCESS } from '../lib/site'
 import PageHero from '../components/PageHero'
 import UpdateTime from '../components/UpdateTime'
@@ -23,6 +24,9 @@ import '../styles/record-chapters.css'
  */
 export default function Results() {
   const { data, loading, error, stale, retry } = useData(['lean', 'tasks', 'papers', 'findings', 'overview', 'claims', 'directions', 'owners'], ['lean', 'tasks', 'claims', 'overview'], ['lean'])
+  // 白话说明和跳过理由拆在 lean_text.json（约 2MB）：等列表的 lean 到了再取，不和它抢带宽；
+  // 到之前列表照常显示，展开时提示文字还在加载。
+  const text = useData(data.lean ? ['lean_text'] : [])
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -42,7 +46,7 @@ export default function Results() {
     [data.lean, paper],
   )
   const inArchive = !!paper && (data.papers || []).some((p) => p.id === paper)
-  const { lean } = data
+  const lean = useMemo(() => withLeanText(data.lean, text.data.lean_text), [data.lean, text.data.lean_text])
   const tasks = useMemo(() => data.tasks ?? [], [data.tasks])
   const claims = useMemo(() => data.claims ?? {}, [data.claims])
   const dirs = useMemo(() => data.directions ?? [], [data.directions])
@@ -103,6 +107,7 @@ export default function Results() {
         <h2 className="display mb-6 text-2xl md:text-3xl" id="lean-title">已提交的 Lean 命题</h2>
         <LeanPropositions
           lean={lean}
+          textPending={!!data.lean && text.loading && !text.data.lean_text}
           owners={data.owners}
           published={published}
           titles={titles}

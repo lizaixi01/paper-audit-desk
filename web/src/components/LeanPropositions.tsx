@@ -42,8 +42,11 @@ const densityKey = 'desk.lean.compact'
 
 /** 命题「谁负责」：后端 data/owners.json（lean_desk.claim_owners），没加载到就不显示。 */
 const OwnerCtx = createContext<OwnersData | null>(null)
+/** 白话说明和跳过理由（lean_text.json）还在后台加载。 */
+const TextPendingCtx = createContext(false)
 
-export default function LeanPropositions({ lean, titles, published, loading = false, emptyPaper, owners }: {
+export default function LeanPropositions({ lean, titles, published, loading = false, emptyPaper, owners, textPending = false }: {
+  textPending?: boolean
   emptyPaper?: React.ReactNode
   owners?: OwnersData | null
   lean?: LeanData | null
@@ -100,6 +103,7 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
   if (loading && !lean) return <Skeleton rows={5} height={88} />
   return (
     <OwnerCtx.Provider value={owners ?? null}>
+    <TextPendingCtx.Provider value={textPending}>
     <section id="lean" aria-label="Lean 命题列表" data-density={compact ? 'compact' : 'comfortable'}>
       <button className="phone-filter" type="button" aria-haspopup="dialog" aria-expanded={choosing}
         onClick={() => setChoosing(true)}>
@@ -198,6 +202,7 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
         <p className="paper-option-note">按提交记录统计份数，按 Lean 命题统计条数。</p>
       </Drawer>
     </section>
+    </TextPendingCtx.Provider>
     </OwnerCtx.Provider>
   )
 }
@@ -273,8 +278,10 @@ function LeanFormRow({ entry, lean, byClaim, hasEvidence }: LeanFormRowProps) {
 function ClaimBody({ entry, lean, byClaim, hasEvidence }: LeanFormRowProps) {
   const skipped = byClaim ? [] : entry.form.skipped || []
   const notices = leanFormNotices(entry.form, entry.allSkipped)
+  const textPending = useContext(TextPendingCtx)
   return (
     <div className="claim-body border-t border-line px-1 py-3">
+      {textPending && <p className="lean-text-pending mb-2 text-xs text-dim" role="status">白话说明和跳过的结论还在加载…</p>}
       {hasEvidence && (
         <Link className="claim-evidence" to={'/findings?paper=' + encodeURIComponent(entry.paper)}>
           查看公示证据 <ArrowRight size={15} aria-hidden="true" />
