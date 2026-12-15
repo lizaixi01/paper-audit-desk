@@ -2,7 +2,7 @@ import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-namespace Audit.A3269s58
+namespace Audit.A3269s57
 
 def Aseq (k c j : ℕ) : ℝ :=
   (Nat.choose (k + c - 2 - j) (c - 2) : ℝ)
@@ -16,4 +16,4 @@ def claim_1 : Prop :=
     LogConcaveAt (fun t => Bseq p q t) j ∧
     LogConcaveAt (fun t => Aseq k c t * Bseq p q t) j
 
-end Audit.A3269s58
+end Audit.A3269s57

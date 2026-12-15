@@ -3,21 +3,28 @@ import Audit.A2214
 import Audit.A2214s1
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2214s1
 
 theorem solution : Audit.A2214.claim_1 ↔ Audit.A2214s1.claim_1 := by
-  have h1 : ¬ Audit.A2214.claim_1 := Audit.A2214.refute_claim_1
-  have h2 : ¬ Audit.A2214s1.claim_1 := by
-    intro hEq
-    have hEq2 : Audit.A2214s1.aperySet Audit.A2214s1.generated581112 5 = {0, 8, 11, 12, 16} := hEq
-    have hmem : (16 : ℤ) ∈ Audit.A2214s1.aperySet Audit.A2214s1.generated581112 5 := by
-      rw [hEq2]
-      simp
-    have hmem2 : (16 : ℤ) ∈ Audit.A2214s1.generated581112 ∧ (16 : ℤ) - 5 ∉ Audit.A2214s1.generated581112 := hmem
-    apply hmem2.2
-    show ∃ a b c d : ℕ, (16 : ℤ) - 5 = 5 * (a : ℤ) + 8 * (b : ℤ) + 11 * (c : ℤ) + 12 * (d : ℤ)
-    exact ⟨0, 0, 1, 0, by norm_num⟩
-  exact ⟨fun h => (h1 h).elim, fun h => (h2 h).elim⟩
+  constructor
+  · intro h
+    ext n
+    have hn := h n
+    simpa only [
+      Audit.A2214.aperyH, Audit.A2214.semigroupH,
+      Audit.A2214s1.aperySet, Audit.A2214s1.generated581112,
+      Set.mem_setOf_eq, List.mem_cons, List.not_mem_nil,
+      or_false, false_or, Set.mem_insert_iff, Set.mem_singleton_iff
+    ] using hn.symm
+  · intro h
+    intro n
+    have hn := Set.ext_iff.mp h n
+    simpa only [
+      Audit.A2214.aperyH, Audit.A2214.semigroupH,
+      Audit.A2214s1.aperySet, Audit.A2214s1.generated581112,
+      Set.mem_setOf_eq, List.mem_cons, List.not_mem_nil,
+      or_false, false_or, Set.mem_insert_iff, Set.mem_singleton_iff
+    ] using hn.symm
 
 end Sub.S2214s1
