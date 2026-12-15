@@ -1247,14 +1247,16 @@ class PeerSecond(FlowBase):
         s['claims']['A10s2.claim_1'] = dict(id='A10s2.claim_1', form='A10s2', paper='2501.00001', user=lean_desk.AI_USER,
                                             label='Lemma 2', original='', plain='', status='second', reviews=[], equiv=[],
                                             reports=[], result=None)
-        s['claims']['A10.claim_2'].update(differ=dict(outcome='unclear'), second_redone='2026-01-02T00:00:00Z')
+        s['claims']['A10.claim_2'].update(differ=dict(outcome='unclear'), second_redone='2026-01-02T00:00:00Z',
+                                          second_redos=lean_desk.SECOND_REDOS, equiv_rescued='2026-01-02T00:00:00Z')   # AI 重写满了才派人
         ci.save(lean_desk.STATE, s)
         self.assertIn('A10.claim_2', self.act('duty', '', 'bob', 20, cmd='duty'))
         self.assertIn('A10s2.claim_1', self.act('second A10.claim_2', SECOND, 'bob', 21))
         s = lean_desk.state()
         self.assertEqual(s['forms']['A10s2']['user'], 'bob')
         self.assertNotIn('differ', s['claims']['A10.claim_2'])
-        self.assertNotIn('second_redone', s['claims']['A10.claim_2'])   # 参与者的版本判不出时还能再派一次
+        for k in ('second_redone', 'second_redos', 'equiv_rescued'):     # 参与者的版本重新算：判不出时还能接着补证、重写
+            self.assertNotIn(k, s['claims']['A10.claim_2'])
 
     def test_copy_check_stops_before_set_option(self):
         orig = 'import Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n < n + 1\n\nset_option maxHeartbeats 400000 in\ntheorem x : True := trivial\n'

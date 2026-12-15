@@ -666,10 +666,11 @@ class OneShot(base.FlowBase):
         self.assertTrue(self.claim('A10.claim_2').get('second_redone'))
         self.assertNotIn('A10s2', lean_desk.state()['forms'])
         self.assertTrue(any('没有一致地指出' in n['text'] and '已删掉第二版' in n['text'] for n in notes))
-        for i in range(4):                                       # 重写的第二版也证不出等价
-            res, notes = self.sweep(Model(), check_sol=no)
-        self.assertEqual([r['kind'] for r in res['results']], ['second', 'differ'])
-        self.assertEqual(self.claim('A10.claim_2')['differ']['outcome'], 'unclear')   # 重写过还说不清：留给人
+        for k in range(lean_desk.SECOND_REDOS):                  # 重写的第二版也证不出等价：接着重写，直到上限
+            for i in range(4):
+                res, notes = self.sweep(Model(), check_sol=no)
+            self.assertEqual([r['kind'] for r in res['results']], ['second', 'differ'])
+        self.assertEqual(self.claim('A10.claim_2')['differ']['outcome'], 'unclear')   # 重写满了还说不清：留给人
         self.assertTrue(any('等人来看' in n['text'] for n in notes))
         self.assertEqual(self.claim('A10.claim_2')['ai_equiv']['errors'], ['unsolved goals'])   # 卡在哪留着
         self.assertEqual(self.claim('A10.claim_2')['ai_equiv']['tries'], 3)
@@ -703,7 +704,38 @@ class OneShot(base.FlowBase):
         self.assertTrue(c.get('second_redone'))
         self.assertNotIn('differ', c)
         self.assertTrue(any('已删掉第二版' in n['text'] for n in notes))
-        self.assertEqual(lean_desk.redo_unclear(lean_desk.state()), [])   # 只重写一次
+        self.assertEqual(lean_desk.redo_unclear(lean_desk.state()), [])   # 第二版删了、还没重写出来：不重复删
+
+    def test_parked_unclear_differ_is_revived_under_the_new_cap(self):
+        """旧规则下重写过一次就停住的（second_redone、differ=unclear、第二版还在）：按新上限接着重写，
+        两家都说其实等价的先补证等价；每次最多 limit 条，重写满了不动。"""
+        no = self._stuck()
+        self.sweep(Model(), check_sol=no)
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        wrong = [dict(equivalent=False, matches='first')] * 2
+        c.update(differ=dict(outcome='unclear', verdicts=wrong, at='x'), second_redone='x', ai_equiv=dict(tries=3))
+        c.pop('second_redos', None)
+        s['forms']['A10s2'] = dict(id='A10s2', second_of='A10.claim_2', user='desk-ai')
+        self.assertEqual(lean_desk.redo_unclear(s, limit=0), [])   # 名额用完：这次不动
+        self.assertIn('differ', c)
+        notes = lean_desk.redo_unclear(s)
+        self.assertEqual(len(notes), 1)
+        self.assertIn('第 2 次重写', notes[0][1])
+        self.assertEqual(c['second_redos'], 2)
+        self.assertNotIn('A10s2', s['forms'])
+        self.assertNotIn('differ', c)
+        # 两家都说其实等价：先补证，不删第二版
+        s['forms']['A10s2'] = dict(id='A10s2', second_of='A10.claim_2', user='desk-ai')
+        c.update(differ=dict(outcome='unclear', verdicts=[dict(equivalent=True)] * 2, at='x'), ai_equiv=dict(tries=3))
+        notes = lean_desk.redo_unclear(s)
+        self.assertIn('换强模型再证一次等价', notes[0][1])
+        self.assertEqual((c['ai_equiv'], c['second_redos']), (dict(tries=1), 2))
+        self.assertIn('A10s2', s['forms'])
+        # 重写满了、补证也用过：停住不动
+        c.update(differ=dict(outcome='unclear', verdicts=[dict(equivalent=True)] * 2, at='x'), second_redos=lean_desk.SECOND_REDOS)
+        self.assertEqual(lean_desk.redo_unclear(s), [])
+        self.assertIn('differ', c)
 
     def test_old_unclear_differ_of_superseded_claim_is_left_alone(self):
         """被新版覆盖的旧提交不会再排第二版：说不清的记录和第二版都不动，免得删了却永远不重写。"""
@@ -758,16 +790,46 @@ class OneShot(base.FlowBase):
         self.assertEqual([(r['kind'], r.get('existing')) for r in res['results']][:1], [('second', None)])
         self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
 
-    def test_differ_rewrites_second_only_once(self):
+    def test_differ_rewrites_second_up_to_the_cap(self):
+        """两家都说第二版读错：删掉重写（强模型），最多 SECOND_REDOS 次；用完了还证不出才停住留给人。"""
         no = self._stuck()
         d = dict(equivalent=False, matches_paper='first', difference='第二版漏了 n < 3', why='')
-        self.sweep(Model(differ=d), check_sol=no)               # 删掉重写
-        for i in range(3):                                       # 重写的第二版也证不出等价
-            self.sweep(Model(), check_sol=no)
-        res, _ = self.sweep(Model(differ=d), check_sol=no)
-        self.assertEqual([r['kind'] for r in res['results']], ['second', 'differ'])
-        self.assertEqual(self.claim('A10.claim_2')['differ']['outcome'], 'unclear')   # 不再删第二版，留给人
+        _, notes = self.sweep(Model(differ=d), check_sol=no)    # 第 1 次重写
+        for k in range(2, lean_desk.SECOND_REDOS + 2):
+            c = self.claim('A10.claim_2')
+            self.assertEqual(c['second_redos'], k - 1)
+            self.assertTrue(c['ai_second'].get('escalate'))      # 重写用强模型
+            self.assertNotIn('A10s2', lean_desk.state()['forms'])
+            self.assertTrue(any(f'第 {k - 1} 次重写' in n['text'] for n in notes))
+            for i in range(3):                                   # 重写的第二版也证不出等价
+                self.sweep(Model(), check_sol=no)
+            res, notes = self.sweep(Model(differ=d), check_sol=no)
+            self.assertEqual([r['kind'] for r in res['results']], ['second', 'differ'])
+        c = self.claim('A10.claim_2')
+        self.assertEqual(c['differ']['outcome'], 'unclear')      # 重写满了：不再删第二版，留给人
+        self.assertEqual(c['second_redos'], lean_desk.SECOND_REDOS)
         self.assertIn('A10s2', lean_desk.state()['forms'])
+        self.assertTrue(any('等人来看' in n['text'] for n in notes))
+        self.assertEqual(lean_desk.redo_unclear(lean_desk.state()), [])   # 存量复活也不再动它
+
+    def test_differ_says_equivalent_retries_equivalence_once_with_strong_models(self):
+        """两家都说两版其实等价、只是 Lean 没证出：先不重写，换强模型再证等价（只补一次）。"""
+        no = self._stuck()
+        same = dict(equivalent=True, matches_paper='both', difference='', why='说的是同一件事')
+        _, notes = self.sweep(Model(differ=same), check_sol=no)
+        c = self.claim('A10.claim_2')
+        self.assertTrue(c.get('equiv_rescued'))
+        self.assertEqual(c['ai_equiv'], dict(tries=1))
+        self.assertNotIn('differ', c)
+        self.assertIn('A10s2', lean_desk.state()['forms'])       # 第二版留着
+        self.assertTrue(any('换强模型再证一次等价' in n['text'] for n in notes))
+        res, _ = self.sweep(Model(), check_sol=no)               # 强模型补证第 1 轮
+        self.assertEqual([r.get('existing') for r in res['results']][:1], [True])
+        res, _ = self.sweep(Model(differ=same), check_sol=no)   # 第 2 轮也没证出，又说等价：补证用过了，这次删掉重写
+        self.assertEqual([r['kind'] for r in res['results']], ['second', 'differ'])
+        c = self.claim('A10.claim_2')
+        self.assertEqual(c.get('second_redos'), 1)
+        self.assertNotIn('A10s2', lean_desk.state()['forms'])
 
     def test_failed_second_version_retries_then_gives_up(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)

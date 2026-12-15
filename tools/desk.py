@@ -714,8 +714,12 @@ def mine_rows(lean, leases, user):
                 waiting.append(row)
             elif not conf:
                 sec = (forms.get(c['id'].split('.')[0] + 's' + c['id'].split('_')[-1]) or {})
-                row['message'] = (('两版证不出等价，第二版重写过一次还是证不出，等人来看' if c.get('second_redone') else
-                                   '两版证不出等价，模型也没判出是哪一版读错了，会重新派人写第二版') if d else
+                redos = int(c.get('second_redos') or (1 if c.get('second_redone') else 0))
+                vs = d.get('verdicts') or []
+                rescue = (len(vs) >= 2 and all(x.get('equivalent') for x in vs) and not c.get('equiv_rescued')
+                          and (form.get('at') or '~') < PEER_CUTOFF)   # 同 lean_desk.unclear_next：都说等价的先补证一次
+                row['message'] = ((f'两版证不出等价，第二版重写过 {redos} 次还是证不出，等人来看' if redos >= SECOND_REDOS and not rescue else
+                                   '两版证不出等价，模型也没判出是哪一版读错了，会接着补证等价或重写第二版') if d else
                                   '等另一位参与者的第二版和它证出等价' if sec else
                                   '等派来的参与者照原文盲写第二版（交一份审一份），之后证明等价')
                 waiting.append(row)
@@ -872,6 +876,7 @@ RESULT = re.compile(r'<!-- desk-result (\{.*?\}) -->', re.S)
 BODY_SEP = '\n\n---\n\n**审计台机器人**：'   # 和 .github/actions/commit-and-reply 追加到正文的分隔一致
 EXIT = {'ok': 0, 'fail': 1, 'rejected': 1, 'fault': 2, 'pending': 3, 'unknown': 4}
 PEER_CUTOFF = '2026-12-15T06:49:57Z'   # 同 lean_desk.PEER_CUTOFF：之前交的形式化一次性清仓，由审计台 AI 处理
+SECOND_REDOS = 3   # 同 lean_desk.SECOND_REDOS：两版证不出等价时第二版最多重写几次，用完才停住等人看
 
 # 状态码的白话：mine、status 的输出里放在 meaning。前 8 个和 tools/ci.py 的 STATUS_ZH 一致（机器人回复用那份）。
 CLAIM_STATUS = {
