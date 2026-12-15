@@ -98,7 +98,7 @@ MUTE_BATCH = 20   # 一次最多改这么多：每个 mutation 占 GraphQL 限�
 
 def mute(url, run=None):
     """把刚开的 issue 和自己最近用 desk.py 开的 issue 设为「忽略」：机器人回复、关 issue 都不再发邮件给提交者。
-    参与者用 desk.py status / mine 读结果，不读邮件（AGENTS.md 第 1、10 条）；很多人交很多论文，每条回复一封邮件会刷爆邮箱。
+    参与者用 desk.py status / mine 读结果，不读邮件；很多人交很多论文，每条回复一封邮件会刷爆邮箱。
     只管 desk.py 开的（标题第一个词在 DESK_TITLES 里），异议、讨论帖这些要人看的照常通知。
     要 token 有 notifications 权限（desk.py login 会申请）。尽力而为：失败只在 stderr 提示，不影响提交。返回设好的个数。"""
     run = run or subprocess.run   # 调用时再取，测试 mock 得到
@@ -504,9 +504,9 @@ def why_not_listed(pid, claims, lean, show_all=False):
 
 
 def tasks(argv):
-    limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
-    q = argv[argv.index('--search') + 1] if '--search' in argv else ''
-    tp = topic_id(argv[argv.index('--topic') + 1]) if '--topic' in argv else ''
+    limit = flag(argv, '--limit', 20, int)
+    q = flag(argv, '--search', '')
+    tp = topic_id(flag(argv, '--topic', ''))
     claims, lean = get('claims.json'), get('lean.json')
     pid = paper_ref(q) if q else None
 
@@ -563,8 +563,8 @@ def tasks(argv):
 def todo(argv, user=None):
     """不领新论文时能做的事（审核、第二版、等价由审计台 AI 做）：
     ① 还没人形式化的历史线索；② 待接力的冻结 open 命题（可直接 prove / refute）；③ 还没覆盖的四类主结论。"""
-    limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
-    sev = argv[argv.index('--severity') + 1] if '--severity' in argv else ''
+    limit = flag(argv, '--limit', 20, int)
+    sev = flag(argv, '--severity', '')
     user = (me() if user is None else user).lower()
     lean = get('lean.json')
     forms = lean.get('forms', {})
@@ -855,28 +855,6 @@ def latest_ai_auth_errors():
     return out_errs
 
 
-def check(path):
-    d = json.loads(Path(path).read_text(encoding='utf-8'))
-    ok = True
-    for c in d.get('claims', []):
-        if c.get('status') not in ('pass', 'fail', 'untestable'):
-            print('✗ status 只能是 pass/fail/untestable：', c.get('label')); ok = False; continue
-        if not c.get('script'):
-            print('·', c.get('label'), c['status'], '（无脚本）'); ok = ok and c['status'] != 'fail'; continue
-        with tempfile.TemporaryDirectory() as tmp:
-            Path(tmp, 'c.py').write_text(c['script'], encoding='utf-8')
-            try:
-                p = subprocess.run([sys.executable, '-I', 'c.py'], cwd=tmp, capture_output=True, text=True, timeout=120)
-                line = ([l for l in p.stdout.splitlines() if l.startswith('CHECK ')] or ['没有 CHECK 行'])[-1]
-            except subprocess.TimeoutExpired:
-                line = '超时'
-        agree = line.split()[1:2] == [c['status']]
-        ok = ok and agree
-        print('✓' if agree else '✗', c.get('label'), c['status'], '|', line[:160])
-    print('可以提交' if ok else '有问题，先修好再提交')
-    return ok
-
-
 CLAIM = re.compile(r'^A\d+(?:s\d+)?\.claim_\d+$')
 FORM_ID = re.compile(r'^A\d+$')
 FORM = re.compile(r'^A\d+$')
@@ -914,6 +892,38 @@ CLAIM_STATUS = {
 def need(ok, usage):
     if not ok:
         sys.exit('用法：python3 desk.py ' + usage)
+
+
+def flag(a, name, default, cast=str):
+    """取 --name 后面的值；没写值、类型不对都按用法错报，不抛 traceback。"""
+    if name not in a:
+        return default
+    i = a.index(name) + 1
+    need(i < len(a) and not a[i].startswith('--'), f'{name} 后面要跟一个值')
+    try:
+        return cast(a[i])
+    except ValueError:
+        need(False, f'{name} 后面要跟一个数字，收到的是「{a[i]}」')
+
+
+def read_file(path):
+    """读参与者给的文件；读不到就说清是哪个文件、怎么改。"""
+    try:
+        return Path(path).read_text(encoding='utf-8')
+    except (OSError, UnicodeDecodeError) as e:
+        sys.exit(f'读不了文件 {path}（{getattr(e, "strerror", None) or "不是 UTF-8 文本"}）：检查路径，文件要存成 UTF-8')
+
+
+def read_meta(text, path):
+    try:
+        meta = json.loads(text)
+    except ValueError as e:
+        sys.exit(f'{path} 不是合法的 JSON（{e}）：改好后先跑 python3 desk.py lean-check formalise <meta.json> <claims.lean> --json')
+    need(isinstance(meta, dict), f'formalise：{path} 最外层要是一个对象 {{"claims": […], "skipped": […]}}')
+    claims = meta.get('claims') or []
+    need(isinstance(claims, list) and all(isinstance(c, dict) for c in claims),
+         f'formalise：{path} 里的 claims 要是对象列表，例如 [{{"name": "claim_1", "label": "Theorem 1", …}}]')
+    return meta
 
 
 def fit(body, files, title):
@@ -1428,7 +1438,7 @@ def fname(pid):
 
 def read_arg(x):
     """参数是存在的文件就读文件，否则当作文字本身。"""
-    return Path(x).read_text(encoding='utf-8') if Path(x).is_file() else x
+    return read_file(x) if Path(x).is_file() else x
 
 
 def checker():
@@ -1476,25 +1486,25 @@ def lean_check(a):
     kind = a[0] if a else ''
     if kind == 'formalise':
         need(len(a) == 3, 'lean-check formalise <meta.json> <claims.lean>')
-        meta_raw = Path(a[1]).read_text(encoding='utf-8')
+        meta_raw = read_file(a[1])
         if meta_raw.startswith('\ufeff'):
             print(json.dumps(dict(ok=False, compiled=False, errors=[
                 f'{Path(a[1]).name} 开头含 UTF-8 BOM，请改存为 UTF-8 无 BOM 后再提交']), ensure_ascii=False, indent=1))
             sys.exit(1)
-        meta = json.loads(meta_raw)
-        src = Path(a[2]).read_text(encoding='utf-8')
+        meta = read_meta(meta_raw, a[1])
+        src = read_file(a[2])
         claims = [c.get('name') for c in meta.get('claims', [])]
         mods, goal = [], None
     elif kind == 'solve':
         need(len(a) == 3 and FORM_ID.match(a[1]), 'lean-check solve A<n> <proofs.lean>')
         fid = a[1]
-        src = Path(a[2]).read_text(encoding='utf-8')
+        src = read_file(a[2])
         mods, goal = [f'Audit.{fid}'], None
     elif kind in ('prove', 'refute', 'equiv'):
         ids = a[1:-1]
         need(len(ids) == (2 if kind == 'equiv' else 1) and all(CLAIM.match(i) for i in ids),
              f'lean-check {kind} ' + ('A<n>.claim_k A<m>.claim_j' if kind == 'equiv' else 'A<n>.claim_k') + ' <proof.lean>')
-        src = Path(a[-1]).read_text(encoding='utf-8')
+        src = read_file(a[-1])
         goal = (f'Audit.{ids[0]} ↔ Audit.{ids[1]}' if kind == 'equiv'
                 else f'¬ Audit.{ids[0]}' if kind == 'refute' else f'Audit.{ids[0]}')
         mods = sorted({'Audit.' + i.split('.')[0] for i in ids})
@@ -1548,6 +1558,11 @@ def lean_check(a):
     sys.exit(0 if r.get('ok') else 2 if r.get('fault') else 1)
 
 
+COMMANDS = ('login', 'mine', 'tasks', 'claim', 'prompt', 'todo', 'formalise', 'solve', 'duty', 'second', 'prove', 'refute',
+            'equiv', 'misformal', 'appeal', 'stuck', 'status', 'lean-check', 'add')
+RETIRED = ('submit', 'check', 'review')   # 停用的命令：不在 --help 里，跑了会说改用什么
+
+
 def main():
     global JSON
     a = sys.argv[1:]
@@ -1556,7 +1571,7 @@ def main():
     if '-h' in a or '--help' in a:
         return out(dict(status='ok', help=__doc__), __doc__)
     wait = '--wait' in a
-    timeout = int(a[a.index('--timeout') + 1]) if '--timeout' in a else 3600
+    timeout = flag(a, '--timeout', 3600, int)
     if '--timeout' in a:
         del a[a.index('--timeout'):a.index('--timeout') + 2]
     for k in ('model', 'harness', 'effort'):   # 自报的模型 / Harness / 推理强度，进模型榜
@@ -1566,7 +1581,7 @@ def main():
             AGENT[k] = a[i + 1]
             del a[i:i + 2]
     a = [x for x in a if x not in ('--wait', '--json')]
-    if not a:
+    if not a or a[0] == 'help':
         return out(dict(status='ok', help=__doc__), __doc__)
     if a[0] != 'login':
         self_update()
@@ -1618,18 +1633,16 @@ def main():
             sys.exit(status(url, wait=True, timeout=timeout))
         out(dict(status='pending', paper=pid, url=url, next=f'python3 desk.py status {url} --wait --json',
                  message='等待机器人确认是否领到。'), f'已提交领取 {pid}：{url}')
-    elif a[0] == 'check':
-        check(a[1])
     elif a[0] == 'formalise':
         need(len(a) in (3, 4), 'formalise <arXiv 编号或 DOI> <meta.json> [claims.lean]')
-        pid, meta = paper_ref(a[1]) or a[1], Path(a[2]).read_text(encoding='utf-8')
-        if not json.loads(meta).get('claims'):   # 全部跳过：只交 JSON
+        pid, meta = paper_ref(a[1]) or a[1], read_file(a[2])
+        if not read_meta(meta, a[2]).get('claims'):   # 全部跳过：只交 JSON
             need(len(a) == 3, '全部跳过（claims 为空）时不要带 Lean 文件')
             body = f'Lean 形式化（全部跳过）：{paper_url(pid)}\n\n```json\n{meta.strip()}\n```\n'
             submit(f'formalise {pid}', body, [(f'{fname(pid)}.json', meta)], wait)
         else:
             need(len(a) == 4, 'formalise <arXiv 编号或 DOI> <meta.json> <claims.lean>')
-            lean = Path(a[3]).read_text(encoding='utf-8')
+            lean = read_file(a[3])
             body = f'Lean 形式化：{paper_url(pid)}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
             submit(f'formalise {pid}', body, [(f'{fname(pid)}.json', meta), (f'{fname(pid)}.lean', lean)], wait)
     elif a[0] == 'review':
@@ -1643,27 +1656,27 @@ def main():
     elif a[0] == 'second':
         need(len(a) == 3 and CLAIM.match(a[1]) and 's' not in a[1].split('.')[0] and Path(a[2]).is_file(),
              'second A<n>.claim_k <second.lean>')
-        lean = Path(a[2]).read_text(encoding='utf-8')
+        lean = read_file(a[2])
         if not re.search(r'(?m)^\s*def\s+claim_1\b', lean):
             sys.exit('Lean 文件里要有 def claim_1 : Prop := …（照原文写这一条结论，不用证明，也不要 import 原版的 Audit 模块）')
         submit(f'second {a[1]}', f'```lean\n{lean.strip()}\n```\n', [(f'{a[1]}-second.lean', lean)], wait)
     elif a[0] == 'equiv':
         need(len(a) == 4 and CLAIM.match(a[1]) and CLAIM.match(a[2]) and Path(a[3]).is_file(),
              'equiv A<n>.claim_k A<m>.claim_j <proof.lean>')
-        lean = Path(a[3]).read_text(encoding='utf-8')
+        lean = read_file(a[3])
         if not re.search(r'(?m)^\s*theorem\s+solution\b', lean):
             sys.exit(f'Lean 文件里要有 theorem solution : Audit.{a[1]} ↔ Audit.{a[2]} := …')
         submit(f'equiv {a[1]} {a[2]}', f'```lean\n{lean.strip()}\n```\n', [(f'{a[1]}-equiv.lean', lean)], wait)
     elif a[0] == 'solve':
         need(len(a) == 3 and FORM_ID.match(a[1]) and Path(a[2]).is_file(), 'solve A<n> <proofs.lean>')
-        fid, lean = a[1], Path(a[2]).read_text(encoding='utf-8')
+        fid, lean = a[1], read_file(a[2])
         if not re.search(r'(?m)^\s*theorem\s+(?:prove|refute)_claim_\d+\b', lean):
             sys.exit(f'Lean 文件里要有 theorem prove_claim_k : Audit.{fid}.claim_k := … 或 theorem refute_claim_k : ¬ Audit.{fid}.claim_k := …')
         submit(f'solve {fid}', f'```lean\n{lean.strip()}\n```\n', [(f'{fid}-solve.lean', lean)], wait)
     elif a[0] in ('prove', 'refute'):
         ids = a[1:-1]
         need(len(ids) == 1 and all(CLAIM.match(i) for i in ids) and Path(a[-1]).is_file(), a[0] + ' A<n>.claim_k <proof.lean>')
-        lean = Path(a[-1]).read_text(encoding='utf-8')
+        lean = read_file(a[-1])
         if not re.search(r'(?m)^\s*theorem\s+solution\b', lean):
             sys.exit('Lean 文件里要有 theorem solution : <目标> := …（目标见 docs/LEAN_PROCESS.md「第三段」）')
         submit(f'{a[0]} {" ".join(ids)}', f'```lean\n{lean.strip()}\n```\n', [(f'{ids[0]}-{a[0]}.lean', lean)], wait)
@@ -1676,7 +1689,7 @@ def main():
         need(len(a) == 2 and CLAIM.match(a[1]), 'appeal A<n>.claim_k')
         submit(f'appeal {a[1]}', '申请审计台 AI 复审这条命题（复审只看原文和 Lean）。', [], wait, 'ai-appeal', max(timeout, 5400))
     elif a[0] == 'mine':
-        mine(a[a.index('--user') + 1] if '--user' in a else me())
+        mine(flag(a, '--user', '') or me())
     elif a[0] == 'login':
         login()
     elif a[0] == 'misformal':
@@ -1687,37 +1700,42 @@ def main():
         sys.exit(status(a[1], wait, timeout))
     elif a[0] == 'lean-check':
         lean_check(a[1:])
-    elif a[0] == 'submit':
+    elif a[0] in ('submit', 'check'):
         sys.exit('Python 审计提交已于 2026-12-10 停收，只收 Lean：用 python3 desk.py prompt <arXiv 编号> 看 Lean 提示词，'
-                 '形式化后开标题为 formalise <arXiv 编号> 的 issue。')
-        pid, path = a[1], a[2]
-        if not check(path):
-            sys.exit('本地复跑没通过，未提交')
-        d = json.loads(Path(path).read_text(encoding='utf-8'))
-        if d.get('paper') != pid:
-            sys.exit(f'result.json 里的 paper 是 {d.get("paper")}，与 {pid} 不符')
-        body = f'审计结果：{paper_url(pid)}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
-        if len(body) > 60000:
-            # issue 正文上限 65536 字：放进自己的 Gist（不公开列出），正文只留链接，机器人会去取
-            res = subprocess.run(['gh', 'gist', 'create', '--filename', f'{fname(pid)}.json', path], capture_output=True, text=True)
-            if res.returncode:
-                sys.exit(f'结果太大，自动放进 Gist 失败：{res.stderr.strip()}。'
-                         f'也可以在网页上开 submit {pid} 的 issue，把 {path} 拖进正文作附件')
-            url = res.stdout.strip().splitlines()[-1]
-            body = f'审计结果：{paper_url(pid)}\n\n结果较大，放在 Gist：{url}\n'
-            print('结果较大，已放进 Gist：', url)
-        gh('--title', f'submit {pid}', body=body)
+                 '形式化后用 python3 desk.py formalise 提交。')
     elif a[0] == 'add':
         add(a[1:], wait)
     else:
-        print(__doc__)
+        near = difflib.get_close_matches(a[0], COMMANDS, 1)
+        sys.exit(f'没有「{a[0]}」这个命令' + (f'，是不是 {near[0]}？' if near else '。') + '全部命令见 python3 desk.py --help')
+
+
+def cli():
+    """跑 main，返回退出码。--json 时不管成功、用法错还是崩了，stdout 都只有一个 JSON。"""
+    try:
+        main()
+        return 0
+    except SystemExit as e:
+        if JSON and isinstance(e.code, str):
+            print(json.dumps(dict(status='error', errors=[e.code]), ensure_ascii=False))
+            return 1
+        return e.code if isinstance(e.code, (int, str)) else 0
+    except FileNotFoundError as e:
+        if e.filename != 'gh':
+            raise
+        msg = '没有找到 gh（GitHub 命令行）。先装好（macOS `brew install gh`，Windows `winget install GitHub.cli`，其他见 https://cli.github.com ），再运行 python3 desk.py login'
+        print(json.dumps(dict(status='error', errors=[msg]), ensure_ascii=False) if JSON else msg)
+        return 1
+    except Exception as e:   # noqa: BLE001  没料到的错按机器问题算（退出码 2）
+        if not JSON:
+            raise
+        import traceback
+        traceback.print_exc()
+        print(json.dumps(dict(status='fault', errors=[f'desk.py 出错：{type(e).__name__}: {e}'],
+                              next='python3 desk.py mine --json',
+                              message='不要直接重交：issue 可能已经开出去了。先看 mine 里有没有这次提交，没有再重跑；还不行就把 stderr 贴到 issue 里。'), ensure_ascii=False))
+        return EXIT['fault']
 
 
 if __name__ == '__main__':
-    try:
-        main()
-    except SystemExit as e:   # 出错的提示：--json 时也给一个 JSON
-        if JSON and isinstance(e.code, str):
-            print(json.dumps(dict(status='error', errors=[e.code]), ensure_ascii=False))
-            sys.exit(1)
-        raise
+    sys.exit(cli())
