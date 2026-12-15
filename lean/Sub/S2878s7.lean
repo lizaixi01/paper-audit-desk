@@ -3,29 +3,44 @@ import Audit.A2878
 import Audit.A2878s7
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2878s7
 
 theorem solution : Audit.A2878.claim_7 ↔ Audit.A2878s7.claim_1 := by
-  have hLfalse : ¬ Audit.A2878.claim_7 := Audit.A2878.refute_claim_7
-  have hRfalse : ¬ Audit.A2878s7.claim_1 := by
-    intro h
-    have hcol : Nonempty ((⊥ : SimpleGraph (Fin 2)).Coloring (Fin 1)) := by
-      refine ⟨SimpleGraph.Coloring.mk (fun _ => (0 : Fin 1)) ?_⟩
-      intro a b hab
-      cases hab
-    have hchi : Audit.A2878s7.paperChi (⊥ : SimpleGraph (Fin 2)) ≤ 1 :=
-      Nat.sInf_le hcol
-    have hiff := h (Fin 2) (Fin 2) (SimpleGraph.completeGraph (Fin 2))
-      (⊥ : SimpleGraph (Fin 2)) 1
-    have hleftfalse : ¬ ∃ φ : Fin 2 → Fin 1,
-        ∀ ⦃a b : Fin 2⦄, (SimpleGraph.completeGraph (Fin 2)).Adj a b → φ a ≠ φ b := by
-      rintro ⟨φ, hφ⟩
-      have hadj : (SimpleGraph.completeGraph (Fin 2)).Adj 0 1 := by
-        show (0 : Fin 2) ≠ 1
-        decide
-      exact hφ hadj (Subsingleton.elim _ _)
-    exact hleftfalse (hiff.mpr hchi)
-  exact iff_of_false hLfalse hRfalse
+  have hleft : ∀ {α : Type} (F : SimpleGraph α) (s : ℕ),
+      Nonempty (F →g SimpleGraph.completeGraph (Fin s)) ↔
+      ∃ φ : α → Fin s, ∀ u v, F.Adj u v →
+        (⊤ : SimpleGraph (Fin s)).Adj (φ u) (φ v) := by
+    intro α F s
+    constructor
+    · rintro ⟨f⟩
+      refine ⟨f, ?_⟩
+      intro u v huv
+      have hf := f.map_rel' huv
+      exact hf
+    · rintro ⟨φ, hφ⟩
+      refine ⟨⟨φ, ?_⟩⟩
+      intro u v huv
+      have hφ' := hφ u v huv
+      exact hφ'
+  have hchrom : ∀ {W : Type} [Fintype W] (H : SimpleGraph W) (s : ℕ),
+      H.Colorable s ↔ s ≥ H.chromaticNumber := by
+    intro W _ H s
+    first
+      | exact SimpleGraph.colorable_iff_le_chromaticNumber
+      | exact SimpleGraph.colorable_iff_chromaticNumber_le
+      | exact SimpleGraph.colorable_iff_ge_chromaticNumber
+      | exact SimpleGraph.chromaticNumber_le_iff_colorable.symm
+      | exact SimpleGraph.le_chromaticNumber_iff_colorable.symm
+      | exact SimpleGraph.chromaticNumber_le_iff.symm
+  constructor
+  · intro h α β _ _ F H s
+    haveI : DecidableEq α := Classical.decEq α
+    haveI : DecidableEq β := Classical.decEq β
+    have hh := h (V := α) (W := β) F H s
+    exact (hleft F s).symm.trans (hh.trans (hchrom H s))
+  · intro h α β _ _ _ _ F H s
+    have hh := h α β F H s
+    exact (hleft F s).trans (hh.trans (hchrom H s).symm)
 
 end Sub.S2878s7
