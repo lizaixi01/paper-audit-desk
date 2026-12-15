@@ -251,3 +251,25 @@ describe('peer second mode (交一份审一份)', () => {
     expect(later.items.map((i) => [i.id, i.tag])).toEqual([['A1.claim_1', '判两版不同']])
   })
 })
+
+describe('peer freeze mode (冻结也交给复核)', () => {
+  it('reviews a form only after 72h without a participant second, and lists pending claims with a second for auto-equiv', () => {
+    const now = Date.parse('2026-12-15T12:00:00Z')
+    const lean = (formAt: string, withSecond: boolean) => ({
+      forms: {
+        A1: { id: 'A1', paper: '1', user: 'alice', at: formAt },
+        ...(withSecond ? { A1s1: { id: 'A1s1', paper: '1', user: 'bob', second_of: 'A1.claim_1', at: formAt } } : {}),
+      },
+      claims: {
+        'A1.claim_1': { id: 'A1.claim_1', form: 'A1', paper: '1', user: 'alice', status: 'pending', reviews: [], equiv: [] },
+        ...(withSecond ? { 'A1s1.claim_1': { id: 'A1s1.claim_1', form: 'A1s1', paper: '1', user: 'bob', status: 'second', equiv: [] } } : {}),
+      },
+    }) as unknown as LeanData
+    const review = (d: LeanData) => buildAiTodo(d, [], null, { now }).stages.find((s) => s.key === 'review')!
+    const second = (d: LeanData) => buildAiTodo(d, [], null, { now }).stages.find((s) => s.key === 'second')!
+    expect(review(lean('2026-12-15T00:00:00Z', false)).items).toEqual([])
+    expect(review(lean('2026-12-10T00:00:00Z', false)).items.map((i) => i.id)).toEqual(['A1'])
+    expect(review(lean('2026-12-10T00:00:00Z', true)).items).toEqual([])
+    expect(second(lean('2026-12-15T00:00:00Z', true)).items.map((i) => i.id)).toEqual(['A1.claim_1'])
+  })
+})

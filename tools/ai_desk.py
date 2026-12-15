@@ -2408,7 +2408,7 @@ def todo(s):
     claims = s['claims'].values()
     sup = lean_desk.superseded_forms(s)
     active_sec = lean_desk.active_second_claims(s)
-    pending = lean_desk.pending_review_forms(s)
+    pending = lean_desk.review_due_forms(s)
     forms = [f for f in s['forms'].values() if f.get('user') != lean_desk.AI_USER
              and _retryable(f.get('ai_review')) and f['id'] in pending]
     seconds = [c for c in active_sec if (

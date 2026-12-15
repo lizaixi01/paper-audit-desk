@@ -933,3 +933,76 @@ class PeerSecond(FlowBase):
         s = lean_desk.state()
         self.assertFalse(lean_desk.peer_eligible(s, s['claims']['A10.claim_1'], 'eve', {}))
         self.assertTrue(lean_desk.peer_eligible(s, s['claims']['A10.claim_1'], 'bob', {}))
+
+
+ONE_SHOT_FORM = FORM.replace('def claim_2 : Prop := ∀ n : ℕ, n ^ 2 < 10',
+                             'def claim_2 : Prop := ∀ n : ℕ, n ^ 2 < 10\n\n'
+                             'theorem refute_claim_2 : ¬ claim_2 := fun h => absurd (h 4) (by norm_num)')
+SECOND_1 = '```lean\nimport Mathlib\n\ndef claim_1 : Prop := ∀ m : ℕ, 2 ≤ m → ∃ q, q.Prime ∧ q ∣ m\n```'
+
+
+class PeerFreeze(FlowBase):
+    """PR2：陈述交上来整篇派给别人盲写，两版 Lean 证出等价就冻结；AI 只兜底（72 小时）和公示前复核证伪的命题。"""
+
+    def test_whole_paper_duty_then_equiv_freezes_and_refutation_gets_a_gate_review(self):
+        import ai_desk
+        self.act('formalise 2501.00001', ONE_SHOT_FORM, 'alice', 10)
+        self.assertIn('整篇派给另一位参与者', (Path(self.tmp.name) / 'comment.md').read_text(encoding='utf-8'))
+        s = lean_desk.state()
+        self.assertEqual(ai_desk.todo(s)[0], [])   # 刚交的不排 AI 审核
+        msg = self.act('duty', '', 'bob', 11, cmd='duty')
+        self.assertIn('A10.claim_1', msg)
+        self.assertIn('A10.claim_2', msg)          # 整篇派
+        self.act('second A10.claim_1', SECOND_1, 'bob', 12)
+        self.act('second A10.claim_2', SECOND, 'bob', 13)
+        self.assertEqual(self.claim('A10.claim_1')['status'], 'pending')
+        self.assertIn('现在冻结了', self.act('equiv A10.claim_1 A10s1.claim_1', PROOF, 'bob', 14))
+        self.assertEqual(self.claim('A10.claim_1')['status'], 'frozen')
+        self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 15)
+        c = self.claim('A10.claim_2')
+        self.assertEqual(c['status'], 'refuted')     # 附带的证伪随冻结生效
+        s = lean_desk.state()
+        self.assertTrue(lean_desk.confirmed(c, s))
+        self.assertEqual([(r['user'], r['status'], r.get('auto')) for r in c['reports']], [(lean_desk.AI_USER, 'open', True)])
+        self.assertEqual([x['id'] for x in ai_desk.misformal_todo(s)], ['A10.claim_2'])
+        # 两家都判一致：报告关掉，记一条 AI ok 审核，不发评论
+        ok = dict(verdict='ok', checklist=OK, readback='对所有自然数 n，n 的平方小于 10。', note='一致')
+        notes = lean_desk.apply_misformal(s, s['claims']['A10.claim_2'], dict(reviews=[ok, ok]))
+        self.assertEqual(notes, [])
+        self.assertTrue(lean_desk.ai_reviewed_ok(s['claims']['A10.claim_2']))
+        self.assertEqual(lean_desk.open_gate_reviews(s), 0)   # 不重复开
+        rows = {(r['user'], r['kind']) for r in lean_desk.credits(s)}
+        self.assertIn(('bob', 'peer'), rows)
+
+    def test_gate_review_retires_when_both_models_say_misformalised(self):
+        self.act('formalise 2501.00001', ONE_SHOT_FORM, 'alice', 10)
+        self.act('duty', '', 'bob', 11, cmd='duty')
+        self.act('second A10.claim_2', SECOND, 'bob', 13)
+        self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'bob', 15)
+        s = lean_desk.state()
+        bad = dict(verdict='problem', checklist=dict(OK, as_printed=False), readback='x', note='原文是 n^2 < 100')
+        notes = lean_desk.apply_misformal(s, s['claims']['A10.claim_2'], dict(reviews=[bad, bad]))
+        self.assertEqual(s['claims']['A10.claim_2']['status'], 'retired')
+        self.assertTrue(any('公示前' in n[1] for n in notes))
+
+    def test_ai_review_only_after_72h_without_a_second(self):
+        import ai_desk
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        s = lean_desk.state()
+        s['forms']['A10']['at'] = '2026-01-01T00:00:00Z'
+        self.assertEqual([f['id'] for f in ai_desk.todo(s)[0]], ['A10'])
+        s['forms']['A10s1'] = dict(id='A10s1', paper='2501.00001', user='bob', second_of='A10.claim_1', at=ci.now())
+        s['forms']['A10s2'] = dict(id='A10s2', paper='2501.00001', user='bob', second_of='A10.claim_2', at=ci.now())
+        self.assertEqual(ai_desk.todo(s)[0], [])   # 有人在复核就不兜底
+
+    def test_differ_on_pending_claim_sends_it_back_to_the_formaliser(self):
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.act('duty', '', 'bob', 11, cmd='duty')
+        self.act('second A10.claim_1', SECOND_1, 'bob', 12)
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_1']
+        v = dict(verdicts=[dict(equivalent=False, matches='second', difference='原文要求 n > 1'),
+                           dict(equivalent=False, matches='second', difference='漏了 n > 1')])
+        notes = lean_desk.apply_differ(s, c, v, 1, write=False)
+        self.assertEqual(c['status'], 'disputed')
+        self.assertTrue(any('disputed' in n[1] for n in notes))

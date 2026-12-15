@@ -72,7 +72,7 @@ export function isLeanDone(c: LeanClaim, lean?: LeanData | null): boolean {
 }
 
 export const LEAN_STATUS: Record<string, Tag> = {
-  pending: { label: '待审核', tone: 'neutral' },
+  pending: { label: '待复核', tone: 'neutral' },
   disputed: { label: '有争议', tone: 'amber' },
   frozen: { label: '已冻结 · 可证明或证伪', tone: 'amber' },
   proved: { label: 'Lean 证明成立', tone: 'mineral' },
