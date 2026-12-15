@@ -318159,7 +318159,7 @@
     }
    },
    "frozen_at": "2026-12-13T10:41:10Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -318171,10 +318171,39 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "equiv_rescued": "2026-12-15T15:31:18Z"
+   "equiv_rescued": "2026-12-15T15:31:18Z",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma D.3 is an appendix side result, and its stated arbitrary-commutative-ring formulation fails: over ZMod 4, P = 2X has total degree 1 and two of four inputs in the full box are roots, giving density 1/2 > 1/4. The proof uses field/domain facts such as the univariate root bound, so adding an integral-domain or field hypothesis repairs it. The paper's local-factor applications are over the fields F_p, so Theorem 1.3 and the main contributions are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "R = Z/4Z, D = 1, d = 1, P(x) = 2*x, A_1 = {0,1,2,3}, M = 4\nP != 0 (coeff of x is 2 mod 4), totalDegree = 1 <= d = 1\npoints x in A_1: [(0,), (1,), (2,), (3,)]\nP(x) values mod 4: [0, 2, 0, 2]\nzeroes of P: [(0,), (2,)], count = 2 out of 4\nLHS = E 1_{P(x)=0} = 2/4 = 1/2\nRHS = D*d/M = 1*1/4 = 1/4\nLHS <= RHS ? 1/2 <= 1/4 is False\nThe printed bound fails: 1/2 <= 1/4 is false.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\n# Instance from the Lean refutation, following the paper's definitions:\n# R = ZMod 4, D = 1, d = 1, P(x) = 2*x, A_1 = R, M = 4.\n# Lemma D.3 (Baby Nullstellensatz) in Appendix D asserts, for P != 0\n# of degree at most d,\n#   E_{x in A_1 x ... x A_D} 1_{P(x)=0} <= D*d/M.\n\nR = [0, 1, 2, 3]          # elements of Z/4Z, represented by residues mod 4\nD = 1\nd = 1\nM = Fraction(4, 1)\nA = [R]                   # A_1 = univ, |A_1| = 4 >= M\n\ndef add_mod(a, b):\n    return (a + b) % 4\n\ndef mul_mod(a, b):\n    return (a * b) % 4\n\ndef P_eval(x):\n    # P = C(2) * X  in (Z/4Z)[x], evaluated in Z/4Z\n    return mul_mod(2, x[0])\n\n# P is non-zero as a polynomial: coefficient of x^1 is 2 != 0 in Z/4Z.\ncoeff_x1 = 2 % 4\nassert coeff_x1 != 0\ntotal_degree = 1\nassert total_degree <= d\nassert all(len(a) >= M for a in A)\n\npoints = list(product(*A))\ntotal = len(points)\nzero_points = [x for x in points if P_eval(x) == 0]\nzero_count = len(zero_points)\n\nlhs = Fraction(zero_count, total)          # expectation in the lemma\nrhs = Fraction(D * d, 1) / M                # D*d/M\n\nprint(\"R = Z/4Z, D = 1, d = 1, P(x) = 2*x, A_1 = {0,1,2,3}, M = 4\")\nprint(f\"P != 0 (coeff of x is {coeff_x1} mod 4), totalDegree = {total_degree} <= d = {d}\")\nprint(f\"points x in A_1: {points}\")\nprint(f\"P(x) values mod 4: {[P_eval(x) for x in points]}\")\nprint(f\"zeroes of P: {zero_points}, count = {zero_count} out of {total}\")\nprint(f\"LHS = E 1_{{P(x)=0}} = {zero_count}/{total} = {lhs}\")\nprint(f\"RHS = D*d/M = {D}*{d}/{M} = {rhs}\")\nprint(f\"LHS <= RHS ? {lhs} <= {rhs} is {lhs <= rhs}\")\n\nif lhs <= rhs:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"The printed bound fails: 1/2 <= 1/4 is false.\")\n    print(\"CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T20:07:41Z",
+    "passed": true,
+    "publish_at": "2026-12-15T20:07:41Z"
+   }
   },
   "A3138.claim_13": {
    "id": "A3138.claim_13",
@@ -739741,7 +739770,7 @@
     }
    },
    "frozen_at": "2026-12-15T01:21:44Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -739749,14 +739778,43 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "second_hint": "- The Lean makes C_E an arbitrary, universally quantified real variable: it asserts that for every real C_E (with 1 ≤ k, 0 < S, k² < N) one has log(1 + k^2·S/(N+1)) ≤ C_E ≤ log(1 + (S+1)/(N/k^2−1)). This is a false claim (e.g., it fails for C_E = 0 and for C_E = 10^6) and is not what the paper says. In the paper (§III.A, Eq. (79), label r-0-bounds-littlek), C_E is a defined object: the entanglement-assisted classical capacity of the quantum Gaussian channel with amplification/attenuation parameter k, noise N and average input energy S — defined in general by Theorem 1 / Eq. (CE), and for Gaussia",
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In §III.A, Eq.(79) prints the amplifier lower-bound denominator as N+1, but the immediately preceding derivation says the measurement-induced classical noise is N+k² for k≥1; the consistent bound is log(1+k²S/(N+k²))≤C_E. Thus the printed Eq.(79) differs by a constant/symbol slip, as the authors' own protocol derivation shows. Theorem 1 and the paper's main contributions are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "k=3, N=14, S=4\noutput energy y = k^2*S+N+k^2-1 = 58\ndiscriminant inside sqrt = 3249 = 57^2, so D = 57\nentropy-exchange arguments: (55, 1); expected (55, 1)\nR = 2^C_E exactly as a Fraction with numerator bit-length 677 and denominator bit-length 675\nR approx = 3.216722\nC_E = log2(R) approx = 1.685591\nlower-bound argument 1+k^2*S/(N+1) = 17/5 = 3.4\nlower bound log2(17/5) approx = 1.765535\nexact Fraction comparison: R < 17/5 is True\nThe printed lower bound requires R >= 17/5, but exactly R < 17/5; hence C_E < log2(17/5), violating the printed inequality.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nimport math\n\n# Amplifier case (k >= 1) from Sec. III.A, Eq. (79):\n#   log2(1 + k^2 S/(N+1)) <= C_E\n#       <= log2(1 + (S+1)/(N/k^2 - 1))\n# with C_E from Eq. (Gaussian-CE) using g(x)=(x+1)log2(x+1)-x log2(x).\n\nk = Fraction(3)\nN = Fraction(14)\nS = Fraction(4)\n\nassert k >= 1 and k * k < N and S >= 0\n\n# Output energy S' = k^2 S + N + k^2 - 1  (k >= 1)\ny = k * k * S + N + k * k - 1\nprint(f\"k={k}, N={N}, S={S}\")\nprint(f\"output energy y = k^2*S+N+k^2-1 = {y}\")\n\n# Discriminant D = sqrt((S+y+1)^2 - 4 k^2 S (S+1)); check it is an exact integer.\ndisc = (S + y + 1) ** 2 - 4 * k * k * S * (S + 1)\nD_int = math.isqrt(disc.numerator // disc.denominator)\nassert disc.denominator == 1 and D_int * D_int == disc.numerator\nD = Fraction(D_int)\nprint(f\"discriminant inside sqrt = {disc} = {D}^2, so D = {D}\")\n\na1 = (D + y - S - 1) / 2\na2 = (D - y + S - 1) / 2\nprint(f\"entropy-exchange arguments: ({a1}, {a2}); expected (55, 1)\")\nassert a1 == 55 and a2 == 1\n\n# For positive integer n:\n#   g(n) = log2((n+1)^(n+1) / n^n)   exactly.\ndef A(n: int) -> Fraction:\n    return Fraction((n + 1) ** (n + 1), n ** n)\n\n# C_E = g(S)+g(y)-g(a1)-g(a2) = log2(R), with R computed exactly.\nR = A(4) * A(58) / (A(55) * A(1))\nprint(f\"R = 2^C_E exactly as a Fraction with numerator bit-length \"\n      f\"{R.numerator.bit_length()} and denominator bit-length {R.denominator.bit_length()}\")\nprint(f\"R approx = {float(R):.6f}\")\nprint(f\"C_E = log2(R) approx = {math.log2(float(R)):.6f}\")\n\n# Printed lower bound: log2(1 + k^2 S/(N+1))\nlower_arg = 1 + k * k * S / (N + 1)\nprint(f\"lower-bound argument 1+k^2*S/(N+1) = {lower_arg} = {float(lower_arg)}\")\nprint(f\"lower bound log2({lower_arg}) approx = {math.log2(float(lower_arg)):.6f}\")\n\n# log2 is strictly increasing on positive reals, so compare exact Fractions.\nlower_holds = lower_arg <= R\nprint(f\"exact Fraction comparison: R < {lower_arg} is {R < lower_arg}\")\nprint(\"The printed lower bound requires R >= 17/5, but exactly R < 17/5; \"\n      \"hence C_E < log2(17/5), violating the printed inequality.\")\n\nif not lower_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T20:07:41Z",
+    "passed": true,
+    "publish_at": "2026-12-15T20:07:41Z"
    }
   },
   "A3828.claim_23": {
