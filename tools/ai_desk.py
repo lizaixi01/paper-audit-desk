@@ -306,8 +306,10 @@ def call(provider, prompt, effort='high'):
                 raise err from None
             time.sleep(5 if fast_fail else 10 * (i + 1))
             i += 1
-        except Exception:  # noqa: BLE001  网络或临时故障：有备选就快切，最后兜底才多等一会儿
-            if i == tries - 1 or _past_deadline():
+        except Exception as e:  # noqa: BLE001  网络或临时故障：有备选就快切，最后兜底才多等一会儿
+            if _past_deadline():   # 请求超时是被本轮剩余时间截短的：记成到点截断，不算渠道慢
+                raise TimeoutError(f'已到本轮时长上限（{type(e).__name__}）') from None
+            if i == tries - 1:
                 raise
             time.sleep(5 if fast_fail else 10 * (i + 1))
             i += 1
@@ -360,7 +362,7 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
             with CALLS_LOCK:
                 CALLS[p + '_failed'] = CALLS.get(p + '_failed', 0) + 1
                 why = FAILS.setdefault(p, {})
-                k = fail_reason(e)
+                k = fail_reason(e, profile)
                 why[k] = why.get(k, 0) + 1
             return None, False
         finally:
@@ -410,15 +412,18 @@ def _call_order(order, prompt, effort=None, allow_cooled=True, profile='judge', 
     raise last_err or RuntimeError(empty_msg or f'没有可用的模型渠道（{", ".join(order)} 已熔断、冷却或并发已满）')
 
 
-def fail_reason(e):
-    """把一次失败归成几类（只记类别，不记接口返回的原文）：限流、超时、请求被拒（4xx 带状态码）、服务器出错、网络、空回复、其他。"""
+def fail_reason(e, profile=None):
+    """把一次失败归成几类（只记类别，不记接口返回的原文）：限流、超时（带活的种类，好看是哪种活的超时设短了）、
+    本轮到点截断、请求被拒（4xx 带状态码）、服务器出错、网络、空回复、其他。"""
     msg = str(e)
+    if '时长上限' in msg:
+        return '本轮到点截断'
     m = re.search(r'HTTP (?:Error )?(\d{3})', msg)
     if m:
         code = m.group(1)
         return 'HTTP 429 限流' if code == '429' else ('HTTP 5xx 服务器出错' if code.startswith('5') else f'HTTP {code}')
-    if isinstance(e, TimeoutError) or re.search(r'timed out|[Tt]imeout|时长上限', msg):
-        return '超时'
+    if isinstance(e, TimeoutError) or re.search(r'timed out|[Tt]imeout', msg):
+        return f'超时（{profile}）' if profile else '超时'
     if '空回复' in msg:
         return '空回复'
     if re.search(r'urlopen error|Connection|Remote end closed|IncompleteRead', msg):
@@ -1304,7 +1309,9 @@ def chain(ask):
     if ask:
         return [ask]
     free_avail = [p for p in FREE_PROVIDERS if configured(p)]
-    paid_avail = [p for p in ('backup', 'strong', 'peer', 'step') if configured(p)]
+    # 不放 glm（peer）：它是推理模型，低 effort 也想很久，试错类活 90 秒超时；2026-12-15 慢车道 glm 每 5 次有 2 次超时，
+    # 别的渠道约 1 次。glm 留给审核、等价、交叉判断这些超时长的活
+    paid_avail = [p for p in ('backup', 'strong', 'step') if configured(p)]
     paid_trial = _paid_trial_rotation()
     if os.environ.get('DESK_AI_TRIAL_PAID_FIRST') == '1' and 'backup' in paid_avail:
         # 慢车道高并发模式：优先百炼试错双模型主动分摊（429 冷却或满槽时瞬切），再回退免费池/Step
