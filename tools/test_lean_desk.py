@@ -1044,6 +1044,19 @@ class PeerFreeze(FlowBase):
             self.assertEqual(o['A10.claim_2'], ['desk-ai', 'clear_second'])
             self.assertEqual(lean_desk.claim_owners(s, duty)['owners']['A10.claim_2'], ['bob', 'duty'])
 
+    def test_duty_on_backlog_pending_claim_stays_valid(self):
+        """清仓前已经派出去的复核（待审命题）照旧有效：AI 不抢审，复核人交的第二版照收。不 mock load_duties。"""
+        self.act('formalise 2501.00001', FORM, 'alice', 10)
+        self.act('duty', '', 'bob', 11, cmd='duty')                 # 截止前（清仓前）派出去的
+        with mock.patch.object(lean_desk, 'PEER_CUTOFF', '2999-01-01T00:00:00Z'):
+            s = lean_desk.state()
+            duties = lean_desk.load_duties(s)
+            self.assertIn('A10.claim_1', duties)                     # 没被收回
+            self.assertNotIn('A10', lean_desk.review_due_forms(s))   # 有人在写：AI 不抢
+            self.assertEqual(lean_desk.claim_owners(s, duties)['owners']['A10.claim_1'], ['bob', 'duty'])
+            self.act('second A10.claim_1', SECOND_1, 'bob', 12)
+            self.assertIn('A10s1', lean_desk.state()['forms'])      # 第二版照收
+
     def test_cutoff_mirrors_agree(self):
         import desk
         here = Path(__file__).resolve().parent   # FlowBase 把 lean_desk.PEER_CUTOFF 挪走了：对源文件里写的值
