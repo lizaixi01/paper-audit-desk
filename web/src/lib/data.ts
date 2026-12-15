@@ -161,7 +161,7 @@ const fetched = new Map<DataName, SavedFile>()
 // 在 INLINE_FRESH 内、且一组非 late 的都有时，这一组不再重复下载（useData.ts）。
 const INLINE_USE = 60 * 60_000
 const INLINE_FRESH = 10 * 60_000
-const inline = new Map<DataName, { at: string; raw: unknown }>()
+const inline = new Map<DataName, { at: string; raw: unknown; partial: boolean }>()
 
 export function readInline(el: { textContent: string | null; dataset: { at?: string } } | null, now = Date.now()): void {
   if (snapshot || !el) return
@@ -170,11 +170,14 @@ export function readInline(el: { textContent: string | null; dataset: { at?: str
   if (!(age >= -INLINE_FRESH && age < INLINE_USE)) return
   try {
     const all = JSON.parse(el.textContent || '{}') as Record<string, unknown>
+    // $partial：为了首屏小，内嵌时去掉了首屏用不上的字段（见 tools/inline_data.py PARTIAL）
+    const partial = new Set(Array.isArray(all.$partial) ? all.$partial as string[] : [])
+    delete all.$partial
     for (const [name, raw] of Object.entries(all) as [DataName, unknown][]) {
       const value = name === 'lean_index' ? leanFromIndex(raw) : raw
       if (value == null || memo.has(name)) continue
       memo.set(name, value)
-      inline.set(name, { at, raw })
+      inline.set(name, { at, raw, partial: partial.has(name) })
     }
   } catch {
     // 内嵌数据坏了：当作没有，照常联网
@@ -195,6 +198,16 @@ export function takeFreshInline(name: DataName, now = Date.now()): boolean {
 
 export const inlineAt = (name: DataName): string => inline.get(name)?.at || ''
 
+/** 页面上这份数据还是内嵌的瘦身版（缺首屏用不上的字段，要用时单独 loadData 取完整的）。 */
+export const inlinePartial = (name: DataName): boolean => !!inline.get(name)?.partial
+
+/** 一篇论文在完整 tasks.json 里的 why：已有完整的就直接查，还是内嵌瘦身版就下载一次（之后都直接查）。 */
+export async function taskWhy(id: string, signal: AbortSignal): Promise<string> {
+  const all = inlinePartial('tasks') ? await loadData('tasks', signal) : cachedData('tasks')
+  const why = all?.find(t => t.id === id)?.why
+  return typeof why === 'string' ? why : ''
+}
+
 async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promise<unknown> {
   // 几 MB 的（lean、lean_detail，退回 lean_list 时的 lean_index）交给 worker 解析，不卡主线程。
   const big = name === 'lean' || name === 'lean_detail' || blob.size > 1 << 20
@@ -204,6 +217,8 @@ async function parseBlob(name: DataName, blob: Blob, signal: AbortSignal): Promi
 
 /** 存下这一组：got 是这次从网上取到的那几份，其余沿用本机上次存的（见 store.ts writeGroup）。 */
 export function saveGroup(key: string, names: readonly DataName[], got: readonly DataName[]): void {
+  // 组里有内嵌瘦身版、又没从网上取到完整的：整组不存（否则会拿本机上次的旧文件补上，新旧混存）。
+  if (names.some(n => inline.get(n)?.partial && !fetched.has(n))) return
   const files: Record<string, SavedFile> = {}
   let dataAt: string | undefined
   for (const n of got) {

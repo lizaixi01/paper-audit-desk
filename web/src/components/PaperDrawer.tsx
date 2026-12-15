@@ -1,4 +1,5 @@
 import { readContent } from '../lib/content'
+import { taskWhy } from '../lib/data'
 import { useFileVersion } from '../lib/live'
 import { useEffect, useMemo, useState } from 'react'
 import { ExternalLink, FileText } from 'lucide-react'
@@ -8,7 +9,6 @@ import Tag from './Tag'
 import MathText from './MathText'
 import PaperLink from './PaperLink'
 import PubMark from './PubMark'
-import { renderMarkdown } from '../lib/markdown'
 import { num, str } from '../lib/format'
 import { paperTag } from '../lib/desk'
 import { overviewSets } from '../lib/stats'
@@ -41,6 +41,17 @@ export default function PaperDrawer({
 }) {
   const paper = useMemo(() => (id ? data.papers.find((p) => p.id === id) : undefined), [id, data.papers])
   const task = useMemo(() => (id ? data.tasks.find((t) => t.id === id) : undefined), [id, data.tasks])
+  // 页面内嵌的 tasks 去掉了 why（首屏用不上，见 tools/inline_data.py）：打开抽屉时还没换成完整的就单独取一次。
+  const [fullWhy, setFullWhy] = useState<{ id: string; why: string } | null>(null)
+  useEffect(() => {
+    if (!id || !task || task.why != null) return
+    const ctrl = new AbortController()
+    taskWhy(id, ctrl.signal)
+      .then((why) => { if (!ctrl.signal.aborted) setFullWhy({ id, why }) })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [id, task])
+  const why = task?.why ?? (fullWhy?.id === id ? fullWhy.why : '')
   const subs = useMemo(
     () => (id ? data.submissions.filter((s) => s.paper === id).sort((a, b) => Date.parse(str(b.at)) - Date.parse(str(a.at))) : []),
     [id, data.submissions],
@@ -58,7 +69,11 @@ export default function PaperDrawer({
         if (!res.ok) return ''
         return await res.text()
       })
-      .then((md) => setReport({ loading: false, error: false, html: md ? renderMarkdown(md) : '' }))
+      // Markdown 渲染（marked + DOMPurify）只在打开抽屉时才下载
+      .then(async (md) => {
+        const html = md ? (await import('../lib/markdown')).renderMarkdown(md) : ''
+        if (!ctrl.signal.aborted) setReport({ loading: false, error: false, html })
+      })
       .catch((e) => {
         if ((e as Error).name === 'AbortError') return
         setReport({ loading: false, error: true, html: '' })
@@ -96,7 +111,7 @@ export default function PaperDrawer({
               <PaperLink id={id} title={title} marker />
               <PubMark info={paper?.preprint != null ? paper : task} full />
             </h3>
-            {task?.why && <p className="mt-2 text-sm leading-7 text-dim"><MathText text={task.why} /></p>}
+            {why && <p className="mt-2 text-sm leading-7 text-dim"><MathText text={why} /></p>}
             {paper && (
               <p className="mt-2 text-xs text-dim">
                 命题 {num(paper.statements)} 条 · Lean 证明 {num(paper.proved)} · 证伪 {num(paper.disproved)}
