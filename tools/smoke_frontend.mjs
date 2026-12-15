@@ -11,7 +11,7 @@
 //       findings 已公示（含早期结果）/复核中两块 + 历史线索 + 标题跳 arXiv + 搜索/分页/深链、
 //       community 分数组成/早期贡献荣誉行/计分规则抽屉 5 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
 //       用户页胶囊选人/?u= 深链/热力图/「这是我」持久化/正在领的论文 + 抽屉、
-//       公告栏弹窗（进站自动弹、三块内容按 data 现算、「不再提醒」、页脚再打开、390px 不溢出；其余套件先静音）、
+//       公告栏弹窗（进站自动弹、三块内容按 data 现算、「不再提醒」、顶栏再打开、390px 不溢出；其余套件先静音）、
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
 // 环境变量：CHROME_PATH 指定浏览器可执行文件（Windows 默认找 Chrome/Edge，Ubuntu 默认找 google-chrome）。
 import { spawn, spawnSync } from 'node:child_process';
@@ -3460,9 +3460,11 @@ async function suiteBulletin() {
     const quiet = await settle();
     check('勾过「不再提醒」：新的一次访问也不弹', quiet.open === false && quiet.seen === null, quiet);
 
-    await evaluate("document.querySelector('footer [data-open-bulletin]').click()");
-    const manual = await opened('页脚「公告栏」再打开');
-    check('页脚「公告栏」随时能再打开，复选框是勾着的', manual.open && manual.checked === true && same(manual.hunters, want.hunters), manual);
+    const entry = await evaluate("(() => { const b = document.querySelector('header [data-open-bulletin]'), home = document.querySelector('.desk-nav .nav-link'); return { left: !!b && !!home && b.getBoundingClientRect().right <= home.getBoundingClientRect().left, count: document.querySelectorAll('[data-open-bulletin]').length }; })()");
+    check('「公告栏」按钮在顶栏「首页」左边，全站只有这一个入口', entry.left && entry.count === 1, entry);
+    await evaluate("document.querySelector('header [data-open-bulletin]').click()");
+    const manual = await opened('顶栏「公告栏」再打开');
+    check('顶栏「公告栏」随时能再打开，复选框是勾着的', manual.open && manual.checked === true && same(manual.hunters, want.hunters), manual);
     await evaluate("document.querySelector('dialog.bulletin .bulletin-mute input').click(); document.querySelector('dialog.bulletin .bulletin-ok').click()");
     const unmuted = await waitFor('取消勾选后关闭', async () => {
       const s = await evaluate(BULLETIN_STATE);
@@ -3473,7 +3475,7 @@ async function suiteBulletin() {
     check('默认有动效：特效层在，落地时整页震一下', manual.fx === 'block/block' && manual.quake === true, { fx: manual.fx, quake: manual.quake });
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     try {
-      await evaluate("document.querySelector('footer [data-open-bulletin]').click()");
+      await evaluate("document.querySelector('header [data-open-bulletin]').click()");
       const calm = await opened('减少动效下打开公告栏');
       check('开了「减少动效」：不放烟花、不闪、不震', calm.fx === 'none/none' && calm.quake === false, { fx: calm.fx, quake: calm.quake });
       await evaluate("document.querySelector('dialog.bulletin .bulletin-ok').click()");

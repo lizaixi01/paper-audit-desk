@@ -3,7 +3,7 @@ import { useDefaultUser } from '../lib/useDefaultUser'
 import Avatar from '../components/Avatar'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Moon, Sun, UserRound } from 'lucide-react'
+import { Megaphone, Moon, Sun, UserRound } from 'lucide-react'
 import { useTheme } from '../lib/useTheme'
 import Library, { LibraryTrigger, type LibraryScope, type OpenLibrary } from '../components/Library'
 import BrandMark from '../components/BrandMark'
@@ -24,7 +24,7 @@ export default function AppShell() {
   const [library, setLibrary] = useState<{ scope: LibraryScope; topic?: string } | null>(null)
   const show: OpenLibrary = (scope, topic) => setLibrary({ scope, topic })
   useEffect(() => { setLibrary(null) }, [location.key])
-  // 公告栏：进站自动弹由组件自己判断；页脚的「公告栏」随时可以再打开。
+  // 公告栏：进站自动弹由组件自己判断；顶栏的「公告栏」随时可以再打开。
   const [bulletin, setBulletin] = useState(false)
 
   // Only a change of chapter should replace the page. Search parameters,
@@ -65,6 +65,10 @@ export default function AppShell() {
               <span className="pad-wordmark-name">论文审计台</span>
             </>}
           </Link>
+          <button type="button" className="bulletin-trigger" data-open-bulletin aria-haspopup="dialog"
+            onClick={() => setBulletin(true)} aria-label={t('公告栏', 'Bulletin')} title={t('公告栏', 'Bulletin')}>
+            <Megaphone size={16} aria-hidden="true" /><span>{t('公告栏', 'Bulletin')}</span>
+          </button>
           <QuickMenu show={show} />
           <LibraryTrigger show={show} />
           <div className="desk-tools">
@@ -92,7 +96,7 @@ export default function AppShell() {
           <NextChapter />
         </div>
       </main>
-      <Footer show={show} openBulletin={() => setBulletin(true)} />
+      <Footer show={show} />
       <Bulletin forced={bulletin} onClosed={() => setBulletin(false)} />
       {library && <Library {...library} onClosed={() => setLibrary(null)} />}
     </div>
