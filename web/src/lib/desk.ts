@@ -52,6 +52,8 @@ export const own = (a?: { user?: string }, b?: { user?: string }): boolean =>
 export const VALID_PARTNER_STATUSES: ReadonlySet<string> = new Set(['second', 'frozen', 'proved', 'refuted'])
 
 export function isConfirmedClaim(c: LeanClaim, lean?: LeanData | null): boolean {
+  // 后端算好的（data/lean_index.json，见 LeanClaim.view）：非空就是 Lean 确认。
+  if (c.view !== undefined) return !!c.view
   if (c.status !== 'refuted') return false
   const claims = lean?.claims || {}
   return (c.equiv || []).some((e) => {
@@ -73,6 +75,7 @@ export const onlyGateReview = (c: LeanClaim): boolean =>
  * 并且已通过重算核对（旧记录用 checked）或自动关卡（judge.passed）。过了关卡就公示，没有公示期。
  */
 export function isLeanDone(c: LeanClaim, lean?: LeanData | null): boolean {
+  if (c.view !== undefined) return c.view === 'done'
   if (!isConfirmedClaim(c, lean) || hasOpenReport(c)) return false
   if (c.checked) return true
   return bool(c.judge?.passed)

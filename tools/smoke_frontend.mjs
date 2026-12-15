@@ -413,7 +413,8 @@ const READY_HOME = at('') + " && document.querySelectorAll('.summary-figures .re
 const READY_DASHBOARD = at('dashboard') + " && document.querySelectorAll('aside[aria-label=\"审计池读数\"] .readout').length === 6 && document.querySelectorAll('#directions [role=\"progressbar\"]').length === " + DIR_COUNT + " && document.querySelectorAll('#confirmed article').length > 0 && !document.getElementById('lean') && !document.getElementById('bounty')";
 // 论文页（原 Lean 命题页 + 折叠的旧流程档案）：#lean 4 KPI + 20 份 + 分页，#archive 默认折叠且未挂载列表。
 const READY_PAPERS_BASE = "document.querySelectorAll('#lean [aria-label=\"Lean 命题读数\"] > div').length === 4 && document.querySelectorAll('#lean details').length === 20 && !!document.querySelector('#lean [role=\"navigation\"]') && !!document.querySelector('details#archive')";
-const READY_LEAN_PAGE = at('results') + " && " + READY_PAPERS_BASE;
+// Lean 列表（lean_index，late）不等赏金榜的 tasks 先显示：「论文页就绪」要两块都到了。
+const READY_LEAN_PAGE = at('results') + " && " + READY_PAPERS_BASE + " && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5";
 const READY_BOUNTY = at('results', '?section=bounty') + " && document.querySelectorAll('#bounty .ledger:not(.ledger-spot)').length === 5 && !!document.getElementById('lean')";
 const READY_JOIN = at('join') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim().startsWith('复制') && !b.closest('#branches')).length === 3 && document.querySelectorAll('#flow ol > li').length === 4 && !document.getElementById('bounty') && document.querySelectorAll('#ai-rules ul > li').length === 4 && document.querySelectorAll('main details.instruction-sheet pre').length === 2 && document.querySelectorAll('main details.instruction-sheet[open] pre').length === (matchMedia('(max-width: 760px)').matches ? 0 : 1) && !document.getElementById('hunt') && !document.getElementById('steps') && !document.querySelector('#branches article')";
 const READY_JOIN_BRANCH = at('join', '?branch=seq') + " && document.querySelectorAll('#branches > li[id^=\"branch-\"]').length === " + DIR_COUNT + " && !!document.getElementById('branch-seq')";
@@ -1073,7 +1074,7 @@ async function suiteHome() {
   await waitFor('首页数据请求', async () => networkRequests.some(u => u.indexOf('/data/overview.json') >= 0), 15000);
   await sleep(300);
   const homeData = Array.from(new Set(networkRequests.filter(u => u.indexOf('/data/') >= 0).map(u => u.split('/data/')[1].replace('.json', ''))));
-  check('首页不请求 lean 数据（lean.json / lean_list.json / lean_text.json）', !homeData.some(n => n === 'lean' || n === 'lean_list' || n === 'lean_text'), homeData);
+  check('首页不请求 lean 数据（lean.json / lean_index / lean_detail / lean_list）', !homeData.some(n => /^lean(_index|_detail|_list)?$/.test(n)), homeData);
 
   const cover = await evaluate(`(() => {
     const intro = document.querySelector('.audit-cover');
@@ -1326,10 +1327,10 @@ async function suiteResults() {
   const dataNames = () => Array.from(new Set(networkRequests.filter(u => u.indexOf('/data/') >= 0).map(u => u.split('/data/')[1].replace('.json', ''))));
   const before = await evaluate("(() => { const d = document.querySelector('details#archive'); return { open: d ? d.open : null, rows: document.querySelectorAll('#archive .ledger').length, search: !!document.querySelector('#archive input[type=search]'), summary: (d?.querySelector(':scope > summary')?.textContent || '').replace(/\\s+/g, ' ').trim() }; })()");
   const firstNames = dataNames();
-  // 网页读瘦身版 lean_list.json + 后台的 lean_text.json（tools/web_data.py），不再下载完整的 lean.json。
-  check('论文页「旧流程档案」默认折叠且不挂载列表，请求 lean_list.json（不是 lean.json）、不请求 submissions.json',
+  // 论文页列表读小索引 lean_index.json + 后台的 lean_detail.json（tools/web_data.py），不下载 lean_list / lean.json。
+  check('论文页「旧流程档案」默认折叠且不挂载列表，请求 lean_index.json（不是 lean_list / lean.json）、不请求 submissions.json',
     before.open === false && before.rows === 0 && before.search === false && before.summary.includes('旧流程档案')
-      && firstNames.includes('lean_list') && !firstNames.includes('lean') && !firstNames.includes('submissions'),
+      && firstNames.includes('lean_index') && !firstNames.includes('lean_list') && !firstNames.includes('lean') && !firstNames.includes('submissions'),
     { before, data: firstNames });
 
   const opened0 = await evaluate(OPEN_ARCHIVE);
@@ -1745,7 +1746,7 @@ async function suiteLean() {
   const firstLean = await waitFor('Lean 第一份表单展开', async () => {
     const s = await evaluate("(() => { const d = document.querySelector('#lean details'); if (!d || !d.open || d.querySelector('.lean-text-pending')) return null; const nums = Array.from(d.querySelectorAll('.num')).map(n => (n.textContent || '').trim()); const claims = d.querySelectorAll('ul.space-y-3 > li').length; const h4 = d.querySelector('h4'); const skipped = h4 ? d.querySelectorAll('h4 + ul > li').length : (claims ? 0 : d.querySelectorAll('ul > li').length); const plain = d.querySelectorAll('.claim-plain').length; const file = d.querySelector('a[href*=\"/blob/main/lean/Audit/\"]'); const href = file ? file.getAttribute('href') : ''; const marker = '/lean/Audit/'; const i = href.indexOf(marker); const tail = i >= 0 ? href.slice(i + marker.length) : ''; return { claims, skipped, plain, claimIds: Array.from(d.querySelectorAll('ul.space-y-3 > li')).map(li => (li.querySelector('.num')?.textContent || '').trim()).filter(Boolean), h4: h4 ? (h4.textContent || '').trim() : '', file: href, fileId: tail.endsWith('.lean') ? tail.slice(0, -5) : tail, label: nums[0] || '', paper: nums[1] || '' }; })()");
     return s && (s.claims > 0 || s.skipped > 0) ? s : null;
-  }, 30000);   // 跳过的结论在 lean_text.json 里，后台取到才显示
+  }, 30000);   // 标题、白话说明、跳过的结论在 lean_detail.json 里，后台取到才显示
   // 行内三处链接：行首编号 → 这份形式化的 GitHub issue；论文号与标题 → arXiv 原文（新标签页）。
   // .num 顺序仍是 编号 / 论文号 / 版本，所以用前两个 .num 定位行首编号与论文号。
   const rowLinks = await evaluate(`(() => {
@@ -2739,7 +2740,7 @@ async function suiteRevisit() {
       check('断网回访：' + name + ' 用本机存的数据显示，并提示是哪时的数据、可重试',
         /网络没连上，下面是 \d\d-\d\d \d\d:\d\d 存在本机的数据/.test(note.text) && note.retry, note);
     }
-    // 断网回访论文页：白话说明和跳过理由（lean_text.json）也从本机来，展开第一份不该停在「还在加载」。
+    // 断网回访论文页：标题、白话说明和跳过理由（lean_detail.json）也从本机来，展开第一份不该停在「还在加载」。
     await goUrl('about:blank');
     await goPath('results', READY_LEAN_PAGE, '断网回访论文页（看展开）');
     await evaluate("(() => { const d = document.querySelector('#lean details'); if (d && !d.open) d.querySelector('summary').click(); return true })()");
@@ -2772,15 +2773,22 @@ async function suiteRevisit() {
     const plain = await waitFor('别的格式版本的快照被丢弃', async () => evaluate(
       "(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : null })()"), NAV_TIMEOUT);
     check('断网回访：别的数据格式版本存的快照不用，直接报加载失败', marked > 0 && !/存在本机/.test(plain) && /数据加载失败/.test(plain), { marked, plain });
-    // 只有 lean_text.json 取不到（大文件断线），本机也没有能用的：列表照常显示，展开处说文字没取到并给重试。
-    await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/lean_text.json'] });
+    // 只有 lean_detail.json 取不到（大文件断线），本机也没有能用的：列表照常显示，展开处说文字没取到并给重试。
+    await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/lean_detail.json'] });
     await goUrl('about:blank');
-    await goPath('results', READY_LEAN_PAGE, '只断 lean_text 进论文页');
+    await goPath('results', READY_LEAN_PAGE, '只断 lean_detail 进论文页');
     await evaluate("(() => { const d = document.querySelector('#lean details'); if (d && !d.open) d.querySelector('summary').click(); return true })()");
-    const textFail = await waitFor('lean_text 没取到的提示', async () => evaluate(
+    const textFail = await waitFor('lean_detail 没取到的提示', async () => evaluate(
       "(() => { const f = document.querySelector('#lean details[open] .lean-text-failed'); return f ? { text: f.textContent.trim(), retry: !!f.querySelector('button'), rows: document.querySelectorAll('#lean details').length } : null })()"), NAV_TIMEOUT);
-    check('lean_text 没取到：列表照常显示，展开处提示文字没取到并可重试',
+    check('lean_detail 没取到：列表照常显示，展开处提示文字没取到并可重试',
       textFail.rows > 0 && /没取到/.test(textFail.text) && textFail.retry, textFail);
+    // 这时按标题搜（标题只在 lean_detail 里）：不能说「没有匹配」，要说标题没取到并给重试。
+    await goUrl('about:blank');
+    await goUrl(appUrl + 'results?q=' + encodeURIComponent('zzqx-no-such-title'));
+    const searchFail = await waitFor('按标题搜：标题没取到的提示', async () => evaluate(
+      "(() => { const f = document.querySelector('#lean .lean-search-pending'); return f && /没取到/.test(f.textContent) ? { text: f.textContent.trim(), retry: Array.from(f.querySelectorAll('button')).some(b => b.textContent.includes('重试')), nomatch: /没有匹配的 Lean 命题/.test(document.querySelector('#lean')?.textContent || '') } : null })()"), NAV_TIMEOUT);
+    check('lean_detail 没取到时按标题搜：提示标题没取到、可重试，不误报「没有匹配」',
+      /没取到/.test(searchFail.text) && searchFail.retry && !searchFail.nomatch, searchFail);
   } finally {
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
   }

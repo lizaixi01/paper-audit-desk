@@ -42,7 +42,7 @@ const densityKey = 'desk.lean.compact'
 
 /** 命题「谁负责」：后端 data/owners.json（lean_desk.claim_owners），没加载到就不显示。 */
 const OwnerCtx = createContext<OwnersData | null>(null)
-/** 白话说明和跳过理由（lean_text.json）的状态：还在后台加载，或没取到（带重试）。 */
+/** 命题标题、白话说明和跳过理由（lean_detail.json）的状态：还在后台加载，或没取到（带重试）。 */
 type TextState = { pending: boolean; retry?: () => void }
 const TextCtx = createContext<TextState>({ pending: false })
 
@@ -179,6 +179,17 @@ export default function LeanPropositions({ lean, titles, published, loading = fa
               {emptyPaper}
               <button type="button" onClick={() => update({ filter: '', paper: '', q: '' })}>清除筛选</button>
             </div>
+          ) : entries.length && q && (textPending || textRetry) ? (
+            // 命题标题和白话说明在 lean_detail.json（后台晚到）：没到之前按标题搜不到，不能说「没有匹配」。
+            <div className="no-match lean-search-pending" role="status">
+              {textPending ? <p>命题标题和白话说明还在加载，加载完再搜一遍…</p> : (
+                <p>
+                  命题标题和白话说明没取到，现在只能按编号、论文号、提交者搜。{' '}
+                  <button type="button" className="link-quiet" onClick={textRetry}>重试</button>
+                </p>
+              )}
+              <button type="button" onClick={() => update({ filter: '', paper: '', q: '' })}>清除筛选</button>
+            </div>
           ) : entries.length
             ? <NoMatch message="没有匹配的 Lean 命题，请更换关键词或清除筛选。" reset={() => update({ filter: '', paper: '', q: '' })} />
             : <p className="p-6 text-sm text-dim">还没有 Lean 命题。去<Link className="link-quiet" to="/join">加入页</Link>提交第一份形式化。</p>)}
@@ -285,10 +296,10 @@ function ClaimBody({ entry, lean, byClaim, hasEvidence }: LeanFormRowProps) {
   const text = useContext(TextCtx)
   return (
     <div className="claim-body border-t border-line px-1 py-3">
-      {text.pending && <p className="lean-text-pending mb-2 text-xs text-dim" role="status">白话说明和跳过的结论还在加载…</p>}
+      {text.pending && <p className="lean-text-pending mb-2 text-xs text-dim" role="status">命题标题、白话说明和跳过的结论还在加载…</p>}
       {!text.pending && text.retry && (
         <p className="lean-text-failed mb-2 text-xs text-dim" role="status">
-          白话说明和跳过的结论没取到。{' '}
+          命题标题、白话说明和跳过的结论没取到。{' '}
           <button type="button" className="link-quiet" onClick={text.retry}>重试</button>
         </p>
       )}

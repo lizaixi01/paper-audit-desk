@@ -13,13 +13,13 @@ Status: 2026-12-11 起，React 站点与数据分开发布；**2026-12-12 已把
 
 - **`deploy-web.yml`**：只在 `web/**` 合入 `main` 时跑（也可手动 `workflow_dispatch`）。
   `pnpm --dir web install --frozen-lockfile` → `pnpm --dir web build`（最后一步是 `prerender`）→ 用 `web/dist` 覆盖 `gh-pages` 的页面与 `assets/`。
-  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`.nojekyll` 复制过去，并用 `tools/web_data.py` 生成 `data/lean_list.json` 和 `data/lean_text.json`，第一版就有数据和报告（单独下载的 `desk.py` 的 `lean-check` 从网站取它）；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
+  `gh-pages` 不存在时用 orphan 分支创建，并把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py`、`.nojekyll` 复制过去，并用 `tools/web_data.py` 生成 `data/lean_index.json`、`lean_detail.json`、`lean_list.json`，第一版就有数据和报告（单独下载的 `desk.py` 的 `lean-check` 从网站取它）；`icon.svg` 由 `web/dist` 提供（`web/public/icon.svg`）。
   之后每次发布先删掉 `gh-pages` 根目录的所有 `*.html`，再整体复制 `web/dist`：6 份正式路由页、`lean.html`/`recommend.html` 两个跳转页、`404.html`、`sitemap.xml`、`robots.txt` 一起更新，不会残留上一版路由页；`data/` 等其余内容**保留**，旧静态站的 `site.css`、`site-core.js`、`page-*.js`、`vendor/` 继续清理。
   `web/dist/sw.js`（`web/public/sw.js` 的自毁式 service worker，旧访客靠它清缓存并退出旧壳）必须存在，缺失时发布直接失败。
   push 被别的 job 抢先时自动重试 5 次。
 - **`sync-pages.yml`**：`desk`、`lean` 机器人跑完后（`workflow_run`）、每 10 分钟、手动触发。
   把 `main` 的 `data/`、`reports/`、`badges/`、`scripts/`、`prompt/`、`join-zh.txt`、`tools/desk.py`、`tools/lean_check.py` 整体替换到 `gh-pages`，**不运行 Vite**，不动页面、`assets/` 与 `icon.svg`（图标属于前端产物）。
-  同时用 `python3 tools/web_data.py` 从 `data/lean.json` 生成网页读的两份瘦身数据：`data/lean_list.json`（列表和看板要的状态字段，删掉网页不读的长文本，压缩后约 0.9MB）和 `data/lean_text.json`（白话说明和跳过理由，约 2MB，论文页等列表出来后在后台取）；`lean.json`（压缩后约 9MB）原样保留给 `desk.py`。`main` 上没有这两份，本地 `vite dev/preview` 现场生成；前端取不到 `lean_list.json` 时退回 `lean.json`（自带文字）。
+  同时用 `python3 tools/web_data.py` 从 `data/lean.json` 生成网页读的三份瘦身数据：`data/lean_index.json`（论文页列表：每份形式化的编号、论文、提交者，每条命题的状态和后端算好的「Lean 确认」进展，判定用 `ci.published` / `ci.lean_confirmed`，压缩后约 45KB）、`data/lean_detail.json`（命题标题、白话说明、跳过的结论，约 2MB，论文页等列表出来后在后台取）、`data/lean_list.json`（看板要的全部状态字段，约 0.9MB）；`lean.json`（压缩后约 9MB）原样保留给 `desk.py`。`main` 上没有这三份，本地 `vite dev/preview` 现场生成；前端取不到时依次退回 `lean_list.json`、`lean.json`。
 - **`cn-mirror.yml`**：`deploy-web` 或 `sync-pages` 成功后、每 10 分钟、手动触发，把 `gh-pages` 内容增量同步到国内对象存储（见 [CN_MIRROR.md](CN_MIRROR.md)）。
 
 > **为什么不用 `on: push` 同步？** GitHub 用 `GITHUB_TOKEN` 推送的提交不会触发 `push` 工作流（防止递归）。

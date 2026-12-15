@@ -107,3 +107,16 @@ it('discards an old release and can read the next one without a worker', async (
   expect(await loadData('lean', signal)).toEqual({ claims: { new: {} } })
   expect(snapshotData('lean')).toEqual({ claims: { new: {} } })
 })
+
+it('serves lean_index from the bundled lean.json in a snapshot (no extra download)', async () => {
+  const { sent } = mockParser()
+  files[path] = '{"forms":{"A1":{"id":"A1"}},"claims":{}}'
+  const fetcher = vi.fn()
+  vi.stubGlobal('fetch', fetcher)
+  const result = await loadData('lean_index', new AbortController().signal)
+  expect(result).toEqual({ forms: { A1: { id: 'A1' } }, claims: {} })
+  expect(snapshotData('lean_index')).toBe(snapshotData('lean'))
+  expect(await loadData('lean_detail', new AbortController().signal)).toBeNull()
+  expect(fetcher).not.toHaveBeenCalled()
+  expect(sent).toHaveBeenCalledOnce()
+})
