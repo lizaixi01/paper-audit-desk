@@ -2799,10 +2799,37 @@ async function suiteRevisit() {
 async function suiteServiceWorker() {
   const READY_RANK = at('community') + " && document.querySelectorAll('#rank a[href^=\"" + BASE + "user?u=\"]').length > 0";
   // 前一个套件把本机数据快照的格式号改掉了：先联网各开一次，重新存好。
+  // 页面显示出来时本机数据可能还在写（CI 机器慢）：等本机各组存好、连着 1.5 秒不再变再走，否则断网时缺数据。
+  const SAVED_GROUPS = `(async () => new Promise(resolve => {
+    const q = indexedDB.open('paper-audit-desk-data');
+    q.onerror = () => resolve('');
+    q.onsuccess = () => {
+      const db = q.result;
+      if (!db.objectStoreNames.contains('groups')) { db.close(); return resolve(''); }
+      const tx = db.transaction('groups', 'readonly');
+      const keys = tx.objectStore('groups').getAllKeys();
+      const vals = tx.objectStore('groups').getAll();
+      tx.oncomplete = () => { db.close(); resolve(JSON.stringify(keys.result.map((k, i) => [k, vals.result[i].format, vals.result[i].savedAt]))); };
+      tx.onerror = () => { db.close(); resolve(''); };
+    };
+  }))()`;
+  const settle = async (label) => {
+    let last = '';
+    let same = 0;
+    await waitFor(label + ' 本机数据存好', async () => {
+      await new Promise(r => setTimeout(r, 500));
+      const now = await evaluate(SAVED_GROUPS);
+      same = now && now === last ? same + 1 : 0;
+      last = now;
+      return same >= 3 ? now : null;
+    }, NAV_TIMEOUT);
+  };
   await goUrl('about:blank');
   await goPath('community', READY_RANK, 'SW：联网打开贡献榜');
+  await settle('贡献榜');
   await goUrl('about:blank');
   await goPath('results', READY_LEAN_PAGE, 'SW：联网打开论文页');
+  await settle('论文页');
   const sw = await waitFor('service worker 装好并接管页面', async () => evaluate(`(async () => {
     const r = await navigator.serviceWorker.getRegistration();
     const keys = await caches.keys();
