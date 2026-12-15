@@ -367316,7 +367316,7 @@
     }
    },
    "frozen_at": "2026-12-13T13:32:46Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -367324,14 +367324,43 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:38:59Z",
    "second_redos": 3,
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Proposition 2.5 prints M(p) = ⟨x,y,z | x^p=y^p=z^p=1, [x,z]=[x,y]=1, [x,y]=z⟩, where the relation [x,y]=1 is repeated as [x,y]=z, forcing z=1 and collapsing the group to an abelian one (this is exactly what the Lean refutation exploits via m_printed_comm). The intended relation is clearly [y,z]=1, giving the extraspecial exponent-p group of order p^3, as the paper's own immediately following text confirms ('the former has exponent p, while the later has elements of order p^2', and the citation of Gorenstein Thm 5.4.4), and as every later use of M(p) as a non-abelian multiplicative group requires. This is a single-symbol slip in a quoted standard classification, so the main results — the brace lists of Theorems 3.1 and 3.2, which are given by explicit multiplication formulas — are unaffecte",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Heisenberg mod 3: order = 27\n  non-abelian witness: (1, 0, 0)*(0, 1, 0) = (1, 1, 1) != (1, 1, 0) = (0, 1, 0)*(1, 0, 0)\n  element orders present: [1, 3]; exponent = 3; every g^3 = 1: True\nPrinted M(3): [x,y]=1 and [x,y]=z force z=1; generators commute,\n  so M(3) is abelian (model Z/3xZ/3 abelian: True).\nM3(3) model Z/9 ⋊ Z/3 with X=(1,0), Y=(0,2):\n  X^9=1: True,  Y^3=1: True,  Y^-1 X Y = X^4: True (value (4, 0))\n  X^3 = (3, 0) != 1, order of X = 9\nHeisenberg is isomorphic to printed M(3)?  False\nHeisenberg is isomorphic to M3(3)?         False\nNon-abelian group of order 27 satisfying neither alternative contradicts the printed statement at p=3.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of Proposition 2.5 (p != 2 case) in arXiv:1407.5224v1.\n\nPrinted statement for odd prime p:\nevery non-abelian group of order p^3 is isomorphic to\n  M(p)  = <x,y,z | x^p=y^p=z^p=1, [x,z]=[x,y]=1, [x,y]=z>, or\n  M3(p) = <x,y   | x^(p^2)=y^p=1, y^(-1) x y = x^(1+p)>.\n\nCounterexample tested here: p = 3 and the Heisenberg group mod 3,\n    (x,y,z)*(x',y',z') = (x+x', y+y', z+z'+x*y')  over Z/3.\nIt has order 27 and is non-abelian, but has exponent 3.\n\nInvariants forced by the printed presentations:\n  * M(3): the relations include both [x,y]=1 and [x,y]=z, hence z=1;\n    the remaining generators x,y commute (and z=1 commutes with all),\n    so every group satisfying the printed M(3) relations is abelian.\n    The Heisenberg group below is non-abelian, so it is not M(3).\n  * M3(3): the concrete model Z/9 semidirect Z/3 below satisfies\n    X^9=1, Y^3=1, Y^(-1) X Y = X^4, and X^3 != 1.  Hence in the\n    presented group M3(3) the generator corresponding to X also\n    satisfies X^3 != 1 (otherwise its image in the model would).\n    So M3(3) is not of exponent 3, whereas the Heisenberg group is.\n    Hence they are not isomorphic.\n\nAll calculations are exact integer arithmetic mod 3 / mod 9.\n\"\"\"\n\nfrom itertools import product\n\n# ---------------------------------------------------------------- Heisenberg mod 3\ndef h_mul(a, b):\n    x, y, z = a\n    x2, y2, z2 = b\n    return ((x + x2) % 3, (y + y2) % 3, (z + z2 + x * y2) % 3)\n\nH = list(product(range(3), repeat=3))\none_H = (0, 0, 0)\n\ndef h_pow(a, n):\n    r = one_H\n    for _ in range(n):\n        r = h_mul(r, a)\n    return r\n\ndef h_order(a):\n    r = one_H\n    for n in range(1, 100):\n        r = h_mul(r, a)\n        if r == one_H:\n            return n\n    return None\n\nassert len(H) == 27\n# group axioms spot-checked exhaustively for associativity/identity/inverses\ndef h_inv(a):\n    x, y, z = a\n    return ((-x) % 3, (-y) % 3, (-z + x * y) % 3)\n\nfor a in H:\n    assert h_mul(one_H, a) == a and h_mul(a, one_H) == a\n    assert h_mul(h_inv(a), a) == one_H\n    for b in H:\n        for c in H:\n            assert h_mul(h_mul(a, b), c) == h_mul(a, h_mul(b, c))\n\na, b = (1, 0, 0), (0, 1, 0)\nab, ba = h_mul(a, b), h_mul(b, a)\nnonabelian = ab != ba\norders = sorted({h_order(g) for g in H})\nexponent_H = max(orders)\nall_cubes_one = all(h_pow(g, 3) == one_H for g in H)\n\nprint(f\"Heisenberg mod 3: order = {len(H)}\")\nprint(f\"  non-abelian witness: {a}*{b} = {ab} != {ba} = {b}*{a}\")\nprint(f\"  element orders present: {orders}; exponent = {exponent_H}; \"\n      f\"every g^3 = 1: {all_cubes_one}\")\n\n# ---------------------------------------------------------------- printed M(p)\n# Relations (p=3): x^3=y^3=z^3=1, [x,z]=1, [x,y]=1, [x,y]=z.\n# From [x,y]=1 and [x,y]=z we get z=1.  Then x,y,z pairwise commute,\n# so any group presented this way is abelian (generated by x,y of order | 3).\n# A concrete model satisfying the printed relations is Z/3 x Z/3 with z=1:\ndef c_mul(a, b):\n    return ((a[0] + b[0]) % 3, (a[1] + b[1]) % 3)\n\nMx, My, Mz = (1, 0), (0, 1), (0, 0)   # z-generator is forced to be trivial\ncomm_M = all(c_mul(u, v) == c_mul(v, u)\n             for u in product(range(3), repeat=2)\n             for v in product(range(3), repeat=2))\nprint(\"Printed M(3): [x,y]=1 and [x,y]=z force z=1; generators commute,\")\nprint(f\"  so M(3) is abelian (model Z/3xZ/3 abelian: {comm_M}).\")\n\n# ---------------------------------------------------------------- M3(3) model\n# Semidirect product Z/9 ⋊ Z/3: (a,b)*(a',b') = (a + (1+3*b)*a', b+b') mod (9,3),\n# where b is lifted 0..2.  This is a group (checked exhaustively below).\ndef s_mul(u, v):\n    a, b = u\n    a2, b2 = v\n    return ((a + (1 + 3 * b) * a2) % 9, (b + b2) % 3)\n\nS = list(product(range(9), range(3)))\none_S = (0, 0)\ndef s_pow(u, n):\n    r = one_S\n    for _ in range(n):\n        r = s_mul(r, u)\n    return r\ndef s_inv(u):\n    a, b = u\n    bneg = (-b) % 3\n    return ((-(1 + 3 * bneg) * a) % 9, bneg)\n\nfor u in S:\n    assert s_mul(one_S, u) == u and s_mul(u, one_S) == u\n    assert s_mul(s_inv(u), u) == one_S\n    for v in S:\n        for w in S:\n            assert s_mul(s_mul(u, v), w) == s_mul(u, s_mul(v, w))\n\nX, Y = (1, 0), (0, 2)   # Y has b=2, acting by 1+3*2 = 7\nrel1 = s_pow(X, 9) == one_S\nrel2 = s_pow(Y, 3) == one_S\nconj = s_mul(s_mul(s_inv(Y), X), Y)\nrel3 = conj == s_pow(X, 4)          # x^(1+p) with p=3\nx_cube_ne_one = s_pow(X, 3) != one_S\nx_order = next(n for n in range(1, 20) if s_pow(X, n) == one_S)\nprint(\"M3(3) model Z/9 ⋊ Z/3 with X=(1,0), Y=(0,2):\")\nprint(f\"  X^9=1: {rel1},  Y^3=1: {rel2},  Y^-1 X Y = X^4: {rel3} (value {conj})\")\nprint(f\"  X^3 = {s_pow(X,3)} != 1, order of X = {x_order}\")\nassert rel1 and rel2 and rel3 and x_cube_ne_one and x_order == 9\n\n# ---------------------------------------------------------------- conclusion\nfails_M = nonabelian and comm_M                     # H non-abelian, M(3) abelian\nfails_M3 = all_cubes_one and x_cube_ne_one          # H exponent 3, M3(3) not\nprint(f\"Heisenberg is isomorphic to printed M(3)?  {not fails_M}\")\nprint(f\"Heisenberg is isomorphic to M3(3)?         {not fails_M3}\")\nprint(\"Non-abelian group of order 27 satisfying neither alternative \"\n      \"contradicts the printed statement at p=3.\")\nprint(\"CONFIRMED\" if (fails_M and fails_M3) else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-15T22:48:23Z",
+    "passed": true,
+    "publish_at": "2026-12-15T22:48:23Z"
    }
   },
   "A3263.claim_4": {
