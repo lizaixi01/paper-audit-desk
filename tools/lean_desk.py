@@ -624,10 +624,12 @@ def peer_eligible(s, c, user, leases=None):
     for x in s['claims'].values():
         if x['paper'] != c['paper']:
             continue
-        is_second = lambda cl: bool((s['forms'].get((cl or {}).get('form')) or {}).get('second_of'))
-        # 原版之间证过等价的人看过原版；原版和第二版之间的等价是复核流程本身（第二版作者交的），不算
+        def own_second(cl, who):   # 第二版的作者给自己的第二版证等价，是复核流程本身，不算看过别人的
+            f = s['forms'].get((cl or {}).get('form')) or {}
+            return bool(f.get('second_of')) and (f.get('user') or '').lower() == (who or '').lower()
         seen = [(x.get('result') or {}).get('user')] + [r.get('user') for r in x.get('reports') or []] \
-            + [e.get('user') for e in x.get('equiv') or [] if not (is_second(x) or is_second(s['claims'].get(e.get('other'))))]
+            + [e.get('user') for e in x.get('equiv') or []
+               if not (own_second(x, e.get('user')) or own_second(s['claims'].get(e.get('other')), e.get('user')))]
         if u in [(v or '').lower() for v in seen]:
             return False
     return True
@@ -636,9 +638,10 @@ def peer_eligible(s, c, user, leases=None):
 def replaceable_second(s, c):
     """审计台 AI 以前写的第二版，重写过一次还是证不出等价、两家模型也判不出哪版错（differ=unclear）：
     交一份审一份以后换一位参与者再写一次，交上来覆盖 AI 那版。"""
-    f = s['forms'].get(second_id(c['id'])) or {}
+    sid = second_id(c['id'])
+    f, b = s['forms'].get(sid) or {}, s['claims'].get(f'{sid}.claim_1') or {}
     return (PEER_SECOND and (f.get('user') or '').lower() == AI_USER and (c.get('differ') or {}).get('outcome') == 'unclear'
-            and not ci.equivalent(c, s['claims']))
+            and not ci.equivalent(c, s['claims']) and not b.get('equiv'))   # 和别的命题证过等价的不动，免得 Sub 里的证明失效
 
 
 def _norm_lean(text):
@@ -649,7 +652,7 @@ def _norm_lean(text):
 
 def _claim_def(src, name):
     """取出 def <name> 到下一个顶层声明之前的文字。"""
-    m = re.search(rf'(?m)^\s*(?:noncomputable\s+)?def\s+{name}\b(.*?)(?=^\s*(?:noncomputable\s+)?(?:def|theorem|lemma|abbrev|structure|inductive|instance|end|namespace|section)\b|\Z)',
+    m = re.search(rf'(?m)^\s*(?:noncomputable\s+)?def\s+{name}\b(.*?)(?=^\s*(?:noncomputable\s+)?(?:def|theorem|lemma|abbrev|structure|inductive|instance|end|namespace|section|set_option|private|open|variable|example|attribute|#\w+)\b|\Z)',
                   src, re.S)
     return _norm_lean(m.group(1)) if m else None
 
@@ -723,7 +726,8 @@ def record_second(it, cid, imports, body, agent, s):
     c, sid, n = s['claims'][cid], second_id(cid), it['number']
     if sid in s['forms']:   # 覆盖审计台 AI 以前写的、判不出的第二版（replaceable_second）
         s['claims'].pop(f'{sid}.claim_1', None)
-        c.pop('differ', None)
+        for k in ('differ', 'second_redone'):   # 参与者的版本重新算：判不出时还能再派一个人写一次
+            c.pop(k, None)
     lean_check.module_path(f'Audit.{sid}').parent.mkdir(parents=True, exist_ok=True)
     lean_check.module_path(f'Audit.{sid}').write_text(lean_check.wrap(f'Audit.{sid}', imports, body), encoding='utf-8')
     f = s['forms'][c['form']]

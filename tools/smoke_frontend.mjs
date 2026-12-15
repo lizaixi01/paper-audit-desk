@@ -2309,7 +2309,7 @@ async function suiteCommunity() {
   const ruleRows = rules.cells.map(c => c.slice(0, 2).join(' '));
   check('计分规则 5 行：审完一篇 20 × 倍数 / 主定理 / 找到问题 / 笔误 / 复核（指出形式化写错已改为旧分项），含知名度倍数口径',
     ruleRows.length === 5 && !rules.text.includes('形式化写错') && ruleRows[0].endsWith('20 × 倍数') && rules.text.includes('主定理')
-      && rules.text.includes('复核') && ruleRows[4].endsWith('10 × 倍数')
+      && rules.text.includes('复核') && ruleRows[4].endsWith('+10 × 倍数')
       && rules.text.includes('√引用数 ÷ 3') && rules.text.includes('最高 50') && rules.text.includes('保底 ×20') && rules.text.includes('AI4math'),
     { rows: ruleRows, text: rules.text.slice(0, 260) });
 

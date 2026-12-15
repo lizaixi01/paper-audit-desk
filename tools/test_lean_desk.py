@@ -919,3 +919,17 @@ class PeerSecond(FlowBase):
         s = lean_desk.state()
         self.assertEqual(s['forms']['A10s2']['user'], 'bob')
         self.assertNotIn('differ', s['claims']['A10.claim_2'])
+        self.assertNotIn('second_redone', s['claims']['A10.claim_2'])   # 参与者的版本判不出时还能再派一次
+
+    def test_copy_check_stops_before_set_option(self):
+        orig = 'import Mathlib\n\ndef claim_1 : Prop := ∀ n : ℕ, n < n + 1\n\nset_option maxHeartbeats 400000 in\ntheorem x : True := trivial\n'
+        self.assertEqual(lean_desk._claim_def(orig, 'claim_1'), ': Prop := ∀ n : ℕ, n < n + 1')
+
+    def test_third_party_equiv_on_a_second_counts_as_seeing_the_original(self):
+        self.refuted()
+        self.act('duty', '', 'bob', 20, cmd='duty')
+        self.act('second A10.claim_2', SECOND, 'bob', 21)
+        self.act('equiv A10.claim_2 A10s2.claim_1', PROOF, 'eve', 22)   # eve 替 bob 证：她看过原版
+        s = lean_desk.state()
+        self.assertFalse(lean_desk.peer_eligible(s, s['claims']['A10.claim_1'], 'eve', {}))
+        self.assertTrue(lean_desk.peer_eligible(s, s['claims']['A10.claim_1'], 'bob', {}))

@@ -34,7 +34,7 @@ describe('score rules', () => {
 
   it('publishes five per-paper rules, all times the fame multiplier', () => {
     expect(SCORE_RULES).toHaveLength(5)
-    expect(SCORE_RULES.map((r) => r.points)).toEqual(['20 × 倍数', '+30 × 倍数', '+30 × 倍数', '+5 × 倍数', '10 × 倍数'])
+    expect(SCORE_RULES.map((r) => r.points)).toEqual(['20 × 倍数', '+30 × 倍数', '+30 × 倍数', '+5 × 倍数', '+10 × 倍数'])
   })
 
   it('keeps FAME_EXAMPLES consistent with bountyOf up to 50', () => {

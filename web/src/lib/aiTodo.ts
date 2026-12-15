@@ -265,7 +265,7 @@ export function buildAiTodo(
   const second = secondAll.filter((c) => (forms[secondId(c.id)] ? tries(c.ai_equiv) : tries(c.ai_second)) < TRIES)
   const graceOver = (c: Rec) => {
     const f = forms[secondId(c.id)] || {}
-    if (!peerSecond || f.user === AI_USER) return true
+    if (!peerSecond || lower(f.user) === AI_USER) return true
     const t0 = Date.parse(String(f.at || ''))
     return !Number.isFinite(t0) || now - t0 >= PEER_GRACE_HOURS * 3600e3
   }

@@ -659,10 +659,11 @@ def mine_rows(lean, leases, user):
                 row['next'] = 'python3 desk.py mine --json'
                 waiting.append(row)
             elif not conf:
+                sec = (forms.get(c['id'].split('.')[0] + 's' + c['id'].split('_')[-1]) or {})
                 row['message'] = (('两版证不出等价，第二版重写过一次还是证不出，等人来看' if c.get('second_redone') else
-                                   '两版证不出等价，模型也没判出是哪一版读错了，等审计台 AI 重写第二版或等人来看') if d else
-                                  '等审计台 AI 写第二版并证明等价' if (c.get('ai_second') or {}).get('tries', 0) < 3
-                                  else '审计台 AI 写不出第二版，等别人独立再写一份')
+                                   '两版证不出等价，模型也没判出是哪一版读错了，会重新派人写第二版') if d else
+                                  '等另一位参与者的第二版和它证出等价' if sec else
+                                  '等派来的参与者照原文盲写第二版（交一份审一份），之后证明等价')
                 waiting.append(row)
             elif reports:
                 row.update(status='confirmed', message='有人提了异议，已撤下公示，等审计台 AI 复核')
