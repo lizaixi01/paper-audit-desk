@@ -8,16 +8,16 @@
   python3 tools/desk.py mine [--user 名字]                      我的领取、形式化、命题现在的状态和下一步
   python3 tools/desk.py tasks [--topic 方向] [--limit 20] [--search 关键词] [--all]   列出可领取或可接力的论文，可按编号搜索
       --all 也列出有人全部跳过、标了“暂时没法形式化”的论文（标「跳过」，排在最后），供第二人独立判断
-  python3 tools/desk.py claim <arXiv 编号> [--wait] [--model …]  领取一篇（独占；交了形式化之后这篇一直归你）。--wait 等机器人登记，打印到期时间；
+  python3 tools/desk.py claim <arXiv 编号或 DOI> [--wait] [--model …]  领取一篇（独占；交了形式化之后这篇一直归你）。--wait 等机器人登记，打印到期时间；
                                                                带 --model 就记在本机，之后的提交自动沿用
   python3 tools/desk.py claim --topic <方向>                   在某个方向里自动领下一篇，跳过已有归属的接力任务
-  方向：ai AI 理论 · econ 博弈、经济与运筹 · graph 图论与组合 · nt 数论与代数 · code 编码与量子信息 · seq 序列与密码函数 · alg 算法与复杂度 · other 分析、统计与几何
-  python3 tools/desk.py prompt <arXiv 编号>                    打印完整的 Lean 形式化提示词（流程、规则、格式都在里面）
+  方向：ai AI 与学习理论 · econ 博弈、经济与优化 · graph 图论与组合 · nt 数论与代数 · code 编码、密码与信息论 · alg 算法、复杂度与逻辑 · phys 物理与工程（试点） · other 分析、概率与几何
+  python3 tools/desk.py prompt <arXiv 编号或 DOI>                    打印完整的 Lean 形式化提示词（流程、规则、格式都在里面）
   python3 tools/desk.py todo [--severity 实质性] [--limit 20]   现在最缺人的 Lean 任务：等第二版、等证伪、等审核、等形式化的历史线索
   python3 tools/desk.py prompt tasks                          打印处理这些任务的提示词（给 AI 助手）
-  python3 tools/desk.py formalise <arXiv 编号> <meta.json> <claims.lean>   交 Lean 形式化（可先只交陈述等复核冻结，也可顺手附证明/反例）；
+  python3 tools/desk.py formalise <arXiv 编号或 DOI> <meta.json> <claims.lean>   交 Lean 形式化（可先只交陈述等复核冻结，也可顺手附证明/反例）；
       --wait 等机器人登记（冻结要等另一位参与者复核，用 mine 看进度）
-  python3 tools/desk.py formalise <arXiv 编号> <meta.json>                全部写不出时（claims 为空、skipped 写明原因）只交 JSON
+  python3 tools/desk.py formalise <arXiv 编号或 DOI> <meta.json>                全部写不出时（claims 为空、skipped 写明原因）只交 JSON
   python3 tools/desk.py solve A<n> <proofs.lean>                 批量提交整份已冻结命题的证明和反例（文件里写 theorem prove_claim_k / refute_claim_k）
   python3 tools/desk.py duty                                     领一份复核（交一份审一份；领论文时也会顺手派一份）：别人论文里要第二版的命题
   python3 tools/desk.py second A<n>.claim_k <second.lean>        交派给你的复核：不看原版 Lean，只照原文写 def claim_1 : Prop（不用证明）
@@ -48,11 +48,12 @@
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
       没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
   （Python 审计提交 submit/check 已于 2026-12-10 停收）
-  python3 tools/desk.py add <arXiv 编号或链接> [为什么值得审] [--wait]
-      推荐一篇没人审过的论文。机器人查重、查分类后进待审区，审计台 AI 读摘要判断能不能用 Lean 审计，能才进待领池。
+  python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--wait]
+      推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI，要有公开免费的全文 PDF。机器人查重后进待审区，
+      审计台 AI 读摘要判断主要结论是不是能忠实写成 Lean 的数学命题，能才进待领池。
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
       每人每天最多推荐 100 篇。"""
-import difflib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
+import difflib, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 REPO = os.environ.get('PAPER_DESK_REPO', 'lizaixi01/paper-audit-desk')
@@ -415,7 +416,11 @@ def full_prompt(pid):
             '退出码 0 成功、1 没通过、2 机器问题可重交、3 还在等。\n\n')
     if pid in ('tasks', 'leads'):
         return head + fetch('prompt/tasks-zh.md')
-    return head + f'论文：https://arxiv.org/abs/{pid}\n\n' + fetch('prompt/lean-zh.md')
+    pid = paper_ref(pid) or pid
+    pdf = next((t.get('pdf') for t in get('tasks.json') or [] if t.get('id') == pid and t.get('pdf')), '') if pid.startswith('doi:') else ''
+    src = (f'论文：{paper_url(pid)}（没有 arXiv 版本，照出版版形式化；原文 PDF：{pdf}。'
+           '物理/工程论文只写论文里的数学推导，建模假设原样写成前提）\n\n') if pid.startswith('doi:') else f'论文：{paper_url(pid)}\n\n'
+    return head + src + fetch('prompt/lean-zh.md')
 
 
 def me():
@@ -492,7 +497,7 @@ def why_not_listed(pid, claims, lean, show_all=False):
                     next='python3 desk.py todo --json')
     if t.get('skip_reports') and not show_all:
         return dict(reason='skipped', message=f'{pid} 有人标了「暂时没法形式化」，默认不列出；加 --all 可以看到。',
-                    next=f'python3 desk.py tasks --search {pid} --all --json')
+                    next=f'python3 desk.py tasks --search {shlex.quote(pid)} --all --json')
     if c.get('status') == 'check':
         return dict(reason='audited', message=f'{pid} 在等交叉复核，你已经审过它。', next='python3 desk.py todo --json')
     return dict(reason='audited', message=f'{pid} 在旧流程里已审完，没有待形式化的历史线索。', next='python3 desk.py todo --json')
@@ -501,9 +506,9 @@ def why_not_listed(pid, claims, lean, show_all=False):
 def tasks(argv):
     limit = int(argv[argv.index('--limit') + 1]) if '--limit' in argv else 20
     q = argv[argv.index('--search') + 1] if '--search' in argv else ''
-    tp = argv[argv.index('--topic') + 1] if '--topic' in argv else ''
+    tp = topic_id(argv[argv.index('--topic') + 1]) if '--topic' in argv else ''
     claims, lean = get('claims.json'), get('lean.json')
-    pid = arxiv_id(q)
+    pid = paper_ref(q) if q else None
 
     def matches(t):
         if pid:  # 重复推荐引导到精确编号，不能误选标题提到该编号的另一篇。
@@ -511,7 +516,7 @@ def tasks(argv):
         return q.lower() in ((t.get('title') or '') + (t.get('field') or '')).lower()
 
     rows = [t for t in free(claims, me(), '--all' in argv, lean=lean)
-            if matches(t) and (not tp or t.get('topic') == tp)]
+            if matches(t) and (not tp or topic_id(t.get('topic')) == tp)]
     if JSON:
         items = []
         for t in rows[:limit]:
@@ -526,14 +531,14 @@ def tasks(argv):
                 if miss:
                     row['missing'] = miss[:20]
                     row['next'] = 'python3 desk.py prompt tasks --json'
-                    row['message'] = f'只补 missing 里的结论，写好后 python3 desk.py formalise {t["id"]} meta.json claims.lean --wait --json'
+                    row['message'] = f'只补 missing 里的结论，写好后 python3 desk.py formalise {shlex.quote(t["id"])} meta.json claims.lean --wait --json'
                 if oc:
                     row['open_claims'] = [x['id'] for x in oc[:20]]
                     if not miss:
                         row['next'] = f'python3 desk.py prove {oc[0]["id"]} solution.lean --wait --json'
                         row['message'] = '先写好 solution.lean，找到反例则把 prove 换成 refute。'
             else:
-                row['next'] = f'python3 desk.py claim {t["id"]} --wait --json'
+                row['next'] = f'python3 desk.py claim {shlex.quote(t["id"])} --wait --json'
             items.append(row)
         data = dict(status='ok', total=len(rows), next='', tasks=items)
         if len(rows) == 1 and items:   # --limit 1 不能替 Agent 在多篇里做决定
@@ -582,11 +587,11 @@ def todo(argv, user=None):
     open_list.sort(key=lambda x: (not x['is_main'], x['paper'], x['claim']))
     gaps = [dict(paper=pid, missing=miss, owner=owner(lean, pid),
                  next='python3 desk.py prompt tasks --json',
-                 message=f'只补 missing 里的结论，写好后运行 python3 desk.py formalise {pid} meta.json claims.lean --wait --json。找到错或证出主定理照常计分。')
+                 message=f'只补 missing 里的结论，写好后运行 python3 desk.py formalise {shlex.quote(pid)} meta.json claims.lean --wait --json。找到错或证出主定理照常计分。')
             for pid in sorted({f.get('paper') for f in forms.values() if f.get('paper')}) if (miss := open_missing(lean, pid))
             and (owner(lean, pid) or '').lower() != user]
     leads = [dict(paper=x['paper'], severity=x.get('severity'), label=x.get('label'),
-                  next=f'python3 desk.py claim {x["paper"]} --wait --json')
+                  next=f'python3 desk.py claim {shlex.quote(x["paper"])} --wait --json')
              for x in get('lean_queue.json') if (x.get('lean') or {}).get('status') == 'queued' and (not sev or x.get('severity') == sev)
              and not owner(lean, x['paper'])]
     if JSON:
@@ -612,8 +617,8 @@ def mine_rows(lean, leases, user):
     for pid, c in sorted(leases.items()):
         if c.get('status') == 'claimed' and c.get('user', '').lower() == u and not owner(lean, pid):
             todo_items.append(dict(paper=pid, status='claimed', since=c.get('at'),
-                                   next=f'python3 desk.py prompt {pid} --json',
-                                   message=f'写好后运行 python3 desk.py formalise {pid} meta.json claims.lean --wait --json'))
+                                   next=f'python3 desk.py prompt {shlex.quote(pid)} --json',
+                                   message=f'写好后运行 python3 desk.py formalise {shlex.quote(pid)} meta.json claims.lean --wait --json'))
     latest = {}  # 同一作者同一篇论文只给最新版的证明排第二版，和 lean_desk.active_second_claims 一致
     disputed = {c.get('form') for c in claims.values() if c.get('status') == 'disputed'}
     for f in sorted(forms.values(), key=lambda f: f.get('issue') or 0):
@@ -632,7 +637,7 @@ def mine_rows(lean, leases, user):
         if not still:
             continue
         todo_items.append(dict(paper=pid, form=f.get('id'), status='incomplete', coverage=round(frac, 3), missing=still,
-                               next=f'python3 desk.py prompt {pid} --json',
+                               next=f'python3 desk.py prompt {shlex.quote(pid)} --json',
                                message=f'补全 {"、".join(still[:10])} 后重新 formalise，写不出的在 skipped 写明原因。'
                                        '已过审的命题照常有效，未覆盖结论也已向所有人开放接力。'))
     labels = {}   # 每份形式化写了哪些结论
@@ -662,7 +667,7 @@ def mine_rows(lean, leases, user):
                 row.update(status='superseded', message=f'新版已重写这条，不用再改；新版状态见本清单里 {c["paper"]} 的其他条目')
                 done.append(row)
                 continue
-            row['next'] = f'python3 desk.py prompt {c["paper"]} --json'
+            row['next'] = f'python3 desk.py prompt {shlex.quote(c["paper"])} --json'
             row['message'] = ('照 why 改好后重新 formalise。' +
                               ('' if c.get('appeal') else f'确信判错了可运行 python3 desk.py appeal {c["id"]} --wait --json'))
             todo_items.append(row)
@@ -695,7 +700,7 @@ def mine_rows(lean, leases, user):
             elif not conf and d.get('outcome') == 'original':
                 why = '；'.join(str(x.get('difference') or x.get('why') or '')[:300] for x in d.get('verdicts') or [])
                 row.update(status='misformal_suspected', why=why[:500],
-                           next=f'python3 desk.py prompt {c["paper"]} --json',
+                           next=f'python3 desk.py prompt {shlex.quote(c["paper"])} --json',
                            message=('两家模型都认为这条形式化和原文不符。照 why 改好后重新 formalise；觉得判错了运行 '
                                     f'python3 desk.py misformal {c["id"]} "<为什么形式化没错>" --wait --json'))
                 todo_items.append(row)
@@ -740,6 +745,10 @@ def mine_rows(lean, leases, user):
             done.append(row)
     for r in todo_items + waiting + done:
         r['meaning'] = CLAIM_STATUS.get(r['status'], '')
+    models = lean.get('models') or {}
+    for row in todo_items + waiting + done:   # 物理/工程论文：结论只到数学推导，物理模型未核（AUDIT_STANDARD 第 1 节）
+        if models.get(row.get('paper')):
+            row['model'] = '数学推导已确认，物理模型未核。Lean 不核对的建模假设：' + models[row['paper']]
     return todo_items, waiting, done
 
 
@@ -1006,10 +1015,10 @@ def print_status(r):
     hint = r.get('next')
     if not hint and r['status'] == 'pending':
         r['next'] = f'python3 desk.py status {r["issue"]} --wait --json'
-    elif hint and not re.fullmatch(r'python3 desk\.py [a-zA-Z0-9_./ -]+ --json', hint):
+    elif hint and not re.fullmatch(r"python3 desk\.py(?: (?:[a-zA-Z0-9_./:@%+=,-]+|'[^'\\]*'))+ --json", hint):   # 单引号里是 DOI（可能带括号）
         r['message'] = hint + (f' {r["message"]}' if r.get('message') else '')
-        if r.get('kind') == 'claim' and r['status'] == 'ok' and (pid := arxiv_id(r.get('paper') or '')):
-            r['next'] = f'python3 desk.py prompt {pid} --json'
+        if r.get('kind') == 'claim' and r['status'] == 'ok' and (pid := paper_ref(r.get('paper') or '')):
+            r['next'] = f'python3 desk.py prompt {shlex.quote(pid)} --json'
         else:
             r['next'] = 'python3 desk.py mine --json'
     print(json.dumps(r, ensure_ascii=False))
@@ -1086,12 +1095,42 @@ def arxiv_id(ref):
     return x if re.fullmatch(r'\d{4}\.\d{4,5}|[a-z-]+/\d{7}', x) else None
 
 
+def doi_id(ref):
+    """DOI 的各种写法 → doi:<小写 DOI>（和 ci.norm_id 同一口径）：10.3390/…、doi:10.3390/…、https://doi.org/10.3390/…。
+    arXiv 自己的 DOI（10.48550/arXiv.…）换成 arXiv 编号。不是 DOI 返回 None。"""
+    m = re.fullmatch(r"(?:https?://(?:dx\.)?doi\.org/|doi:\s*)?(10\.\d{4,9}/[^\s\"'<>`\\]+)", ref.strip(), re.I)
+    if not m:
+        return None
+    d = m.group(1).lower().rstrip('.,;/')
+    while d.endswith(')') and d.count('(') < d.count(')'):
+        d = d[:-1].rstrip('.,;')
+    a = re.fullmatch(r'10\.48550/arxiv\.(.+)', d)
+    return arxiv_id(a.group(1)) if a else 'doi:' + d
+
+
+TOPIC_ALIAS = {'seq': 'code'}   # 和 tools/ci.py 一致：「序列与密码函数」并进了编码，旧的 --topic seq 照样能用
+
+
+def topic_id(t):
+    return TOPIC_ALIAS.get(t, t)
+
+
+def paper_ref(ref):
+    """论文编号：arXiv 编号或 doi:<DOI>（没有 arXiv 编号的论文，docs/DOI_PAPERS.md）；都看不出返回 None。"""
+    return doi_id(ref) or arxiv_id(ref)
+
+
+def paper_url(pid):
+    """原文链接：arXiv 论文链到 abs 页，DOI 论文链到 doi.org。"""
+    return 'https://doi.org/' + pid[4:] if pid.startswith('doi:') else f'https://arxiv.org/abs/{pid}'
+
+
 def add(argv, wait):
-    need(argv, 'add <arXiv 编号或链接> [为什么值得审]')
-    pid = arxiv_id(argv[0])
-    need(pid, f'看不出 arXiv 编号：{argv[0]}（写成 2501.01234 或 https://arxiv.org/abs/2501.01234）')
+    need(argv, 'add <arXiv 编号、DOI 或链接> [为什么值得审]')
+    pid = paper_ref(argv[0])
+    need(pid, f'看不出 arXiv 编号或 DOI：{argv[0]}（写成 2501.01234、https://arxiv.org/abs/2501.01234 或 10.3390/photonics13010070）')
     if any(t.get('id') == pid for t in get('tasks.json') or []):
-        check = f'python3 desk.py tasks --search {pid} --json'
+        check = f'python3 desk.py tasks --search {shlex.quote(pid)} --json'
         out(dict(status='rejected', paper=pid, reason='duplicate', next=check),
             f'{pid} 已在论文池。用 {check} 查看当前可领取或可接力的任务。')
         sys.exit(EXIT['rejected'])
@@ -1378,8 +1417,8 @@ def submit(title, body, files, wait, then=None, timeout=3600):
 
 
 def fname(pid):
-    """编号做文件名：旧编号 math/0207208 的斜杠换成短横线。"""
-    return pid.replace('/', '-')
+    """编号做文件名：旧编号 math/0207208、DOI 的斜杠和冒号换成短横线。"""
+    return re.sub(r'[/:\\<>|?*"]', '-', pid)
 
 
 def read_arg(x):
@@ -1422,8 +1461,8 @@ def pair_problems(meta, src):
         miss = [k for k in ('label', 'original') if not str(c.get(k) or '').strip()]
         if miss:
             p.append(f'{c.get("name")} 缺 {"、".join(miss)}')
-    if meta.get('version') and not str(meta['version']).startswith('v'):
-        p.append('version 要写成 vN（也可以不写：审计台按领取时记下的 arXiv 最新版）')
+    if meta.get('version') and not str(meta['version']).startswith('v') and meta['version'] != 'published':
+        p.append('version 要写成 vN（也可以不写：审计台按领取时记下的 arXiv 最新版；DOI 论文是 published）')
     return p
 
 
@@ -1530,17 +1569,17 @@ def main():
     elif a[0] == 'todo':
         todo(a[1:])
     elif a[0] == 'prompt':
-        need(len(a) == 2, 'prompt <arXiv 编号> | prompt tasks')
+        need(len(a) == 2, 'prompt <arXiv 编号或 DOI> | prompt tasks')
         prompt = fetch('prompt/tasks-zh.md') if a[1] in ('leads', 'tasks') else full_prompt(a[1])
         out(dict(status='ok', prompt=prompt), prompt)
     elif a[0] == 'claim':
         need(a[1:2] == ['--topic'] or (len(a) == 2 and not a[1].startswith('-')),
-             'claim <arXiv 编号> | claim --topic <方向>')
-        pid = a[1]
+             'claim <arXiv 编号或 DOI> | claim --topic <方向>')
+        pid = a[1] if a[1] == '--topic' else paper_ref(a[1]) or a[1]
         claims, lean = get('claims.json'), get('lean.json')
         if pid == '--topic':
             need(len(a) == 3, 'claim --topic <方向>')
-            rows = [t['id'] for t in free(claims, me(), lean=lean, include_relay=False) if t.get('topic') == a[2]]
+            rows = [t['id'] for t in free(claims, me(), lean=lean, include_relay=False) if topic_id(t.get('topic')) == topic_id(a[2])]
             if not rows:
                 topic = f' --topic {a[2]}' if re.fullmatch(r'[a-z0-9_-]+', a[2]) else ''
                 check = f'python3 desk.py tasks{topic} --json'
@@ -1568,7 +1607,7 @@ def main():
                       file=sys.stderr)
         elif not agent.get('model') and not remembered(agent.get('harness', '')):
             print('提示：领取时加 --model <你的模型 id>，之后的提交会自动沿用，不用每次报。', file=sys.stderr)
-        url = gh('--title', f'claim {pid}', body=f'领取 https://arxiv.org/abs/{pid} 进行审计。' + agent_tag(agent))
+        url = gh('--title', f'claim {pid}', body=f'领取 {paper_url(pid)} 进行审计。' + agent_tag(agent))
         if wait:
             sys.exit(status(url, wait=True, timeout=timeout))
         out(dict(status='pending', paper=pid, url=url, next=f'python3 desk.py status {url} --wait --json',
@@ -1576,16 +1615,16 @@ def main():
     elif a[0] == 'check':
         check(a[1])
     elif a[0] == 'formalise':
-        need(len(a) in (3, 4), 'formalise <arXiv 编号> <meta.json> [claims.lean]')
-        pid, meta = a[1], Path(a[2]).read_text(encoding='utf-8')
+        need(len(a) in (3, 4), 'formalise <arXiv 编号或 DOI> <meta.json> [claims.lean]')
+        pid, meta = paper_ref(a[1]) or a[1], Path(a[2]).read_text(encoding='utf-8')
         if not json.loads(meta).get('claims'):   # 全部跳过：只交 JSON
             need(len(a) == 3, '全部跳过（claims 为空）时不要带 Lean 文件')
-            body = f'Lean 形式化（全部跳过）：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n'
+            body = f'Lean 形式化（全部跳过）：{paper_url(pid)}\n\n```json\n{meta.strip()}\n```\n'
             submit(f'formalise {pid}', body, [(f'{fname(pid)}.json', meta)], wait)
         else:
-            need(len(a) == 4, 'formalise <arXiv 编号> <meta.json> <claims.lean>')
+            need(len(a) == 4, 'formalise <arXiv 编号或 DOI> <meta.json> <claims.lean>')
             lean = Path(a[3]).read_text(encoding='utf-8')
-            body = f'Lean 形式化：https://arxiv.org/abs/{pid}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
+            body = f'Lean 形式化：{paper_url(pid)}\n\n```json\n{meta.strip()}\n```\n```lean\n{lean.strip()}\n```\n'
             submit(f'formalise {pid}', body, [(f'{fname(pid)}.json', meta), (f'{fname(pid)}.lean', lean)], wait)
     elif a[0] == 'review':
         msg = ('审核由审计台 AI 做。想复核别人的论文，用 python3 desk.py duty --json 领一份（照原文盲写第二版）。'
@@ -1651,7 +1690,7 @@ def main():
         d = json.loads(Path(path).read_text(encoding='utf-8'))
         if d.get('paper') != pid:
             sys.exit(f'result.json 里的 paper 是 {d.get("paper")}，与 {pid} 不符')
-        body = f'审计结果：https://arxiv.org/abs/{pid}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
+        body = f'审计结果：{paper_url(pid)}\n\n```json\n{json.dumps(d, ensure_ascii=False, indent=1)}\n```\n'
         if len(body) > 60000:
             # issue 正文上限 65536 字：放进自己的 Gist（不公开列出），正文只留链接，机器人会去取
             res = subprocess.run(['gh', 'gist', 'create', '--filename', f'{fname(pid)}.json', path], capture_output=True, text=True)
@@ -1659,7 +1698,7 @@ def main():
                 sys.exit(f'结果太大，自动放进 Gist 失败：{res.stderr.strip()}。'
                          f'也可以在网页上开 submit {pid} 的 issue，把 {path} 拖进正文作附件')
             url = res.stdout.strip().splitlines()[-1]
-            body = f'审计结果：https://arxiv.org/abs/{pid}\n\n结果较大，放在 Gist：{url}\n'
+            body = f'审计结果：{paper_url(pid)}\n\n结果较大，放在 Gist：{url}\n'
             print('结果较大，已放进 Gist：', url)
         gh('--title', f'submit {pid}', body=body)
     elif a[0] == 'add':

@@ -828579,7 +828579,7 @@
    "label": "Lemma 13 proof, case 4 as printed",
    "original": "Suppose that $\\mathcal G'\\neq\\mathcal G$. Then there is some set $Z\\in\\mathcal G'\\setminus\\mathcal G$, which means that $i\\in Z$ and $j\\not\\in Z$. Let $X=\\{j,k,l\\}$ and $X'=\\{i,k,l\\}$. Because $\\{X,X'\\}\\subset\\mathcal G$, we know that $Z\\neq X'$; without loss of generality, since $Z\\setminus\\{i\\}\\cup\\{j\\}\\in\\mathcal G$, $Z=\\{i,k,y\\}$ for some $y\\in Y$. Now consider any set $W=\\{j,l,w\\}$ for $w\\in Y\\setminus\\{y\\}$. Because $W\\in\\mathcal G$ and $W\\cap Z=\\emptyset$, we must have that $W\\not\\in\\mathcal G'$ and consequently that $W'=\\{i,l,w\\}\\in\\mathcal G'$. Similarly, consider any set $V=\\{j,k,v\\}$ for $v\\in Y\\setminus\\{w\\}$. Because $V\\in\\mathcal G$ and $V\\cap W=\\emptyset$, we must have that $V\\not\\in\\mathcal G'$ and consequently that $V'=\\{i,k,v\\}\\in\\mathcal G'$. Hence $\\mathcal G=\\{X'\\}\\cup \\{G\\in\\binom{[n]}{3}: |G\\cap X'|=2\\}$, and thus $\\mathcal G'\\cong\\mathcal K$.",
    "plain": "在 i 为外点、j 属于三点核心、原像不同的情形检查纸面的两条不交断言和末行 G 的等式。n=7，j=1、k=2、l=3、i=4，原像是交换 4、1 后的 K。取 y=5、w=6、v=7，V、W 都含 j，原式不成立。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -828596,12 +828596,16 @@
      "user": "tianhao2316-beep",
      "issue": 4154,
      "at": "2026-12-15T14:59:32Z",
-     "status": "open",
+     "status": "accepted",
      "agent": {
       "model": "gpt-6.3-astra",
       "harness": "codex",
       "harness_version": "unknown",
       "effort": "max"
+     },
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-15T15:04:42Z"
      }
     }
    ],
@@ -828676,6 +828680,14 @@
      }
     ],
     "at": "2026-12-15T14:49:43Z"
+   },
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-15T15:04:42Z",
+    "note": "The paper says only that 'there is some set $Z\\in\\mathcal{G}'\\setminus\\mathcal{G}$' with '$Z=\\{i,k,y\\}$ for some $y\\in Y$', whereas the Lean requires this for every y outside X and also adds j<i, which Case 4 (i in Y, j in X) does not state. The printed conclusion is 'Hence $\\mathcal{G}'=\\{X'\\}\\cup "
    }
   },
   "A3918.claim_37": {
@@ -889036,11 +889048,49 @@
    "label": "Example following Theorem 2",
    "original": "The bound from Theorem \\ref{thm1} is sharp for integer $u$, as witnessed by the example  $\\mathcal A:=\\{A\\in {[n]\\choose k}:[2,u]\\subset A\\}\\cup\\{A\\in{[n]\\choose k}: 1\\in A, [2,u]\\cap A\\ne \\emptyset\\}.$",
    "plain": "将印出的 [2,u] 原样代入，断言此族见证定理 2 的等号。n=9，k=u=4 时大小只有 51，目标为 53。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-15T15:05:34Z",
+     "issue": 4068
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4068s11.claim_1",
+     "user": "Zinczinc67",
+     "issue": 4157,
+     "module": "Sub.S4157",
+     "at": "2026-12-15T15:05:34Z"
+    }
+   ],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 4068,
+     "at": "2026-12-15T15:05:34Z",
+     "status": "open",
+     "auto": true,
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "tianhao2316-beep",
+    "issue": 4068,
+    "at": "2026-12-15T15:05:34Z",
+    "module": "Audit.A4068",
+    "name": "refute_claim_11",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -889056,10 +889106,15 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_review"
+   },
+   "frozen_at": "2026-12-15T15:05:34Z",
+   "severity": "实质性",
+   "ai_misformal": {
+    "tries": 0
    }
   },
   "A4068.claim_12": {
@@ -892455,11 +892510,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4068.claim_11",
+     "user": "Zinczinc67",
+     "issue": 4157,
+     "module": "Sub.S4157",
+     "at": "2026-12-15T15:05:34Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
