@@ -98406,6 +98406,24 @@
     "effort": "high"
    },
    "package": true
+  },
+  "A4065": {
+   "id": "A4065",
+   "paper": "2111.11901",
+   "user": "lizaixi01",
+   "issue": 4065,
+   "at": "2026-12-15T13:08:36Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "claude-opus-5-5",
+    "harness": "claude-code",
+    "harness_version": "2.1.345",
+    "effort": "medium",
+    "harness_signal": "AI_AGENT",
+    "harness_confidence": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -785272,6 +785290,156 @@
      "harness": "unknown",
      "harness_version": "unknown",
      "effort": "high"
+    }
+   }
+  },
+  "A4065.claim_1": {
+   "id": "A4065.claim_1",
+   "form": "A4065",
+   "paper": "2111.11901",
+   "user": "lizaixi01",
+   "label": "Theorem 3.1",
+   "original": "For any integer $m$, let $L_m=\\sum_{l=1}^{n}u_l\\alpha_{l}^{n-1+m}$ and $u_i=\\prod_{j=1,j\\neq i}^{n}(\\alpha_i-\\alpha_{j})^{-1}$ $(i=1,\\ldots,n)$, then $\\mathcal{C}_{k,n}(\\boldsymbol{\\alpha},\\boldsymbol{v},t,h,\\eta)$ has the parity-check matrix $H_{n-k}(\\boldsymbol{v})=(\\boldsymbol{\\beta}_1,\\ldots,\\boldsymbol{\\beta}_n)$, where $\\boldsymbol{\\beta}_{j}=\\big(\\frac{u_j}{v_j},\\frac{u_j}{v_j}\\alpha_j,\\ldots,\\frac{u_j}{v_j}\\alpha_j^{n-(k+t+1)},\\frac{u_j}{v_j}\\big(\\alpha_j^{n-(h+1)}-\\sum_{m=1}^{k-h-1}L_{m}\\alpha_j^{n-(h+1)-m}+\\tilde{L}\\alpha_j^{n-(k+t)}\\big),\\frac{u_j}{v_j}\\big(\\alpha_j^{n-(k+t-1)}-L_1\\alpha_j^{n-(k+t)}\\big),\\ldots,\\frac{u_j}{v_j}\\big(\\alpha_j^{n-(k+1)}- L_{t-1}\\alpha_j^{n-(k+t)}\\big)\\big)^T_{(n-k)\\times 1}$ and $\\tilde{L}=\\sum_{m=1}^{k-h-1}L_{m} L_{k+t-h-1-m}-\\eta^{-1}(1+\\eta L_{k+t-h-1})$.",
+   "plain": "TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。结论「C 有校验矩阵 H_{n-k}(v)」写成：c∈C ⇔ H c = 0（对 H 的每一行 r，Σ_j H[r,j] c_j = 0）。H 照印刷版逐行写：先 n-(k+t) 行 (u_j/v_j)α_j^r，再一行特殊行 (u_j/v_j)(α_j^{n-(h+1)} - Σ_{m=1}^{k-h-1} L_m α_j^{n-(h+1)-m} + L̃ α_j^{n-(k+t)})，再 t-1 行 (u_j/v_j)(α_j^{n-(k+t-s)} - L_s α_j^{n-(k+t)})，u_j/v_j 乘整行。前提 k+t≤n 是印刷版矩阵形状的隐含要求（否则前 n-(k+t) 行和后面 t-1 行凑不成 n-k 行），原文没写成文字但不加就没有意义；0<t 来自定义（t 为正整数）。「For any integer m」只是 L_m 的定义域说明，这里只用到 m≥1，L_m 用自然数下标。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4065,
+    "at": "2026-12-15T13:08:36Z",
+    "module": "Audit.A4065",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A4065.claim_2": {
+   "id": "A4065.claim_2",
+   "form": "A4065",
+   "paper": "2111.11901",
+   "user": "lizaixi01",
+   "label": "Theorem 4.1",
+   "original": "Let $n$, $k$, $t$ and $h$ be non-negative integers with $n=2k$, $k\\ge 4$, $t\\ge 1$ and $ k-1+t\\le n$. For $\\eta\\in\\mathbb{F}_q^{*}$, $\\mathcal{C}_{k,n}(\\boldsymbol{\\alpha},\\boldsymbol{v},t,h,\\eta)$ is self-dual if the following three conditions hold. (1) $h+t=k$; (2) there exists some $\\lambda\\in \\mathbb{F}_q^{*}$ such that $\\frac{v_{i}^2}{u_i}=\\lambda$ $( 1\\le i \\le n)$; (3) $\\sigma_{n-m}=0~(m=1,\\ldots,t-1)$ and $2-\\eta \\sigma _{n-(2t-1)}=0$. Conversely, if $h\\ge t$ and $\\mathcal{C}_{k,n}(\\boldsymbol{\\alpha},\\boldsymbol{v},t,h,\\eta)$ is self-dual, then $(1)$-$(3)$ hold.",
+   "plain": "TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。前提 n=2k、k≥4、t≥1、k-1+t≤n 照印刷版。充分性：(1) h+t=k，(2) 存在 λ≠0 使 v_i²/u_i=λ 对所有 i，(3) σ_{n-m}=0（m=1..t-1）且 2-ησ_{n-(2t-1)}=0，三条同时成立则 C 自对偶。必要性只在 h≥t 时断言：h≥t 且 C 自对偶 ⇒ (1)–(3)。u_i、σ_i 照原文定义。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4065,
+    "at": "2026-12-15T13:08:36Z",
+    "module": "Audit.A4065",
+    "name": "refute_claim_2",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A4065.claim_3": {
+   "id": "A4065.claim_3",
+   "form": "A4065",
+   "paper": "2111.11901",
+   "user": "lizaixi01",
+   "label": "Theorem 4.2",
+   "original": "Let $t$, $k$, $s$ and $m$ be positive integers with $s\\mid m$ and $t\\le 2^{s-1}-2$. Let $\\mathbb{F}_{2^{s}}=\\{\\alpha_1,\\ldots,\\alpha_{2^{s}}\\}$ be the subfield of $\\mathbb{F}_{2^{m}}$ and $\\eta\\in\\mathbb{F}_{2^m}^{*}$. If $\\boldsymbol{\\alpha}=(\\alpha_1,\\ldots,\\alpha_{2^{s}})$ and $\\boldsymbol{v}=(v_1,\\ldots,v_{2^{s}})$ with $v_i=\\sum_{j=1,j\\neq i}^{2^{s}}(\\alpha_i-\\alpha_j)^{-2^{m-1}}$ $(i=1,\\ldots,2^{s})$, then $\\mathcal{C}_{2^{s-1},2^s}(\\boldsymbol{\\alpha},\\boldsymbol{v},t,2^{s-1}-t,\\eta)$ is a self-dual $m$-MDS code with $m\\le t$.",
+   "plain": "TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。F 有 2^m 个元素，K 是其中 2^s 个元素的子域，α 是 K 的一个枚举（单射、像恰为 K），η≠0；t,k,s,m 为正整数，s|m，t≤2^{s-1}-2（k 原文列出但没用到，照写）。v_i 照印刷版写成求和 Σ_{j≠i}(α_i-α_j)^{-2^{m-1}}，即 ((α_i-α_j)^{2^{m-1}})^{-1} 求和（证明里用的是 v_i²=u_i，像是把 ∏ 印成了 Σ；按印刷版照写，不改）。结论「self-dual m-MDS code with m≤t」里的 m 是 Singleton 亏量的通用记号（同 Lemma 2.3、Theorem 4.4/4.5 的同一句式），不是前面 F_{2^m} 的指数，所以写成：存在 m'≤t，使码自对偶且是 m'-MDS（S(C)=S(C^⊥)=m'）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4065,
+    "at": "2026-12-15T13:08:36Z",
+    "module": "Audit.A4065",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A4065.claim_4": {
+   "id": "A4065.claim_4",
+   "form": "A4065",
+   "paper": "2111.11901",
+   "user": "lizaixi01",
+   "label": "Corollary 4.1",
+   "original": "By taking $\\eta\\in\\mathbb{F}_{2^m}^{*}\\backslash\\mathbb{F}_{2^s}$ in Theorem 4.2, then $\\mathcal{C}_{2^{s-1},2^s}(\\boldsymbol{\\alpha},\\boldsymbol{v},t,2^{s-1}-t,\\eta)$ is a self-dual MDS code.",
+   "plain": "TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。Theorem 4.2 的全部前提（同 claim_3，v_i 同样照印刷版的求和写），再加 η∉F_{2^s}（η 不在子域 K 里）。结论：码自对偶且是 MDS 码（定义 2.1 的 0-MDS：S(C)=S(C^⊥)=0）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4065,
+    "at": "2026-12-15T13:08:36Z",
+    "module": "Audit.A4065",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   }
+  },
+  "A4065.claim_5": {
+   "id": "A4065.claim_5",
+   "form": "A4065",
+   "paper": "2111.11901",
+   "user": "lizaixi01",
+   "label": "Theorem 4.6",
+   "original": "Let $p$ be an odd prime, $t$, $s$ and $m$ be positive integers with $s\\mid \\frac{m}{2}$, $\\beta\\in\\mathbb{F}_{p^m}^{*}\\backslash\\mathbb{F}_{p^s}$ and $\\eta=-2\\beta^{-1}$. Denote $\\{\\alpha_1,\\ldots,\\alpha_{p^{s}-1}\\}=\\{\\beta+a|a\\in\\mathbb{F}_{p^{s}}^{*}\\}$, then $\\mathcal{C}_{\\frac{p^s-1}{2},p^s-1}(\\boldsymbol{\\alpha},\\boldsymbol{v},1,\\frac{p^s-1}{2}-1,\\eta)$ is self-dual, where $\\boldsymbol{\\alpha}=(\\alpha_1,\\ldots,\\alpha_{p^{s}-1})$ and $\\boldsymbol{v}=(v_1,\\ldots,v_{p^{s}-1})$ with $v_i^2=\\alpha_i^{-1}$ $(i=1,\\ldots,p^{s})$.",
+   "plain": "TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。p 奇素数，t,s,m 正整数（t 原文列出但没用到，照写）。「s | m/2」读作 m/2 是整数且被 s 整除，写成 2|m 和 s|(m/2) 两条（等价于 2s|m）。F 有 p^m 个元素，K 是 p^s 元子域，β≠0 且 β∉K，η=-2β^{-1}；α 是 {β+a : a∈K, a≠0} 的一个枚举（长度 p^s-1，单射、像恰为该集合）。v_i²=α_i^{-1}：原文写 i=1,…,p^s，但向量只有 p^s-1 个分量，第 p^s 个不存在，所以条件就是对全部分量 i 成立（与逐字写 i≤p^s 再要求下标存在是同一个命题）。结论：C_{(p^s-1)/2, p^s-1}(α,v,1,(p^s-1)/2-1,η) 自对偶。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "lizaixi01",
+    "issue": 4065,
+    "at": "2026-12-15T13:08:36Z",
+    "module": "Audit.A4065",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "claude-opus-5-5",
+     "harness": "claude-code",
+     "harness_version": "2.1.345",
+     "effort": "medium",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
     }
    }
   }
