@@ -716,6 +716,16 @@ Labels the translator gave: {labels}
 '''
 
 
+def review_prompt_text(pid, version, paper, lean, names, labels, all_labels=(), skipped='none', prefix=''):
+    """拼审核提示词。和状态、网络无关：巡检（review_prompt）和回归题集（review_bench.py）共用这一份，
+    改提示词时回归题集测到的就是线上那一份。"""
+    return prefix + REVIEW_PROMPT.format(
+        all_labels='; '.join(str(x) for x in all_labels) or 'none', skipped=skipped or 'none',
+        checklist=', '.join(f'"{k}": true or false' for k in lean_desk.CHECKLIST), claims=', '.join(names),
+        items='\n'.join(f'- {k}: {v}' for k, v in lean_desk.CHECKLIST.items()), pid=pid, version=version,
+        labels='; '.join(f'{n} = {label}' for n, label in zip(names, labels)), lean=lean, paper=paper)
+
+
 def review_prompt(f, claims, fetch=None, prefix='', s=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
@@ -726,14 +736,13 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
         prefix += (f'This paper rests on a physical model ({m}); Lean checks only the mathematics. A claim that merely restates a '
                    'number the paper obtained from simulation, experiment or tables is not a faithful formalisation of a result: '
                    'mark it unfaithful and say so in the note. Only derived formulas and relations count.\n\n')
-    return prefix + REVIEW_PROMPT.format(
-        all_labels='; '.join(str(c['label']) for c in everything) or 'none',
-        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
-        checklist=', '.join(f'"{k}": true or false' for k in lean_desk.CHECKLIST), claims=', '.join(names),
-        items='\n'.join(f'- {k}: {v}' for k, v in lean_desk.CHECKLIST.items()), pid=f['paper'], version=f['version'],
-        labels='; '.join(f'{n} = {c["label"]}' for n, c in zip(names, claims)), lean=lean,
+    return review_prompt_text(
+        f['paper'], f['version'],
         # 审写法要看陈述、定义和正文里的常设条件（「本节总假设 p 是奇素数」），不看证明：只折叠证明，正文叙述全留
-        paper=_prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True))
+        _prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True),
+        lean, names, [c['label'] for c in claims], all_labels=[c['label'] for c in everything],
+        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []),
+        prefix=prefix)
 
 
 COVER_PROMPT = """You count the results of an arXiv paper for a paper-audit desk. Someone formalised some results of this paper in

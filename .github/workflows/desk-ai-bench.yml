@@ -1,0 +1,54 @@
+name: desk-ai-bench
+# 审计台 AI 审核的回归题集（tools/review_bench.py）：换模型、改审核提示词之后手动跑一次，看漏放率和误杀率。
+# 只读：不改 data/，不开 issue，不编译 Lean。只能手动触发。
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: 只用这个渠道（留空 = 线上审核的那条模型链）
+        type: choice
+        options: ['', strong, peer, step, free, backup]
+        default: ''
+      repeat:
+        description: 每条题问几次
+        default: '3'
+
+permissions: { contents: read }
+
+concurrency:
+  group: desk-ai-bench
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: bench
+        env:
+          STEP_API_KEY: ${{ secrets.STEP_API_KEY }}
+          STEP_BASE_URL: ${{ vars.STEP_BASE_URL }}
+          STEP_MODEL: ${{ vars.STEP_MODEL }}
+          FREE_API_KEY: ${{ secrets.FREE_API_KEY }}
+          FREE_BASE_URL: ${{ vars.FREE_BASE_URL }}
+          FREE_MODEL: ${{ vars.FREE_MODEL }}
+          PEER_MODEL: ${{ vars.PEER_MODEL }}
+          BACKUP_API_KEY: ${{ secrets.BACKUP_API_KEY }}
+          BACKUP_BASE_URL: ${{ vars.BACKUP_BASE_URL }}
+          BACKUP_MODEL: ${{ vars.BACKUP_MODEL }}
+          STRONG_MODEL: ${{ vars.STRONG_MODEL }}
+          PROVIDER: ${{ inputs.provider }}
+          REPEAT: ${{ inputs.repeat }}
+        run: |
+          set +e
+          python3 tools/review_bench.py --repeat "$REPEAT" ${PROVIDER:+--provider "$PROVIDER"} --out bench.json | tee bench.txt
+          code=${PIPESTATUS[0]}
+          { echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: review-bench, path: bench.json, if-no-files-found: ignore }
