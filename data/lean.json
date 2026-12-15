@@ -98426,6 +98426,43 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3858.claim_1"
+  },
+  "A4118": {
+   "id": "A4118",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "issue": 4118,
+   "at": "2026-12-15T14:17:51Z",
+   "version": "v3",
+   "skipped": [
+    {
+     "label": "Theorem (thm:corr-samp, existence of correlation sampling strategy)",
+     "why": "结论断言存在一个 correlated sampling strategy（共享随机性下 Alice/Bob 函数 f,g）使误差 eps(delta) <= 2delta/(1+delta)。这些对象——correlated sampling strategy、error function eps、TV 距离下的输出约定——都是论文自定义的协议/概率对象，Mathlib 没有 correlated sampling strategy、其误差函数或共享随机性下联合输出分布的定义，无法在 Lean 中忠实陈述该存在性结论。"
+    },
+    {
+     "label": "Theorem (Main Result, thm:main, lower bound on eps)",
+     "why": "结论：对所有 delta,gamma∈(0,1)、足够大的 n，任意 size-n 的 correlated sampling strategy 都满足 eps(delta) >= 2delta/(1+delta) - gamma。依赖 correlated sampling strategy、误差函数 eps 与'足够大 n'的量词，Mathlib 无这些自定义对象，无法忠实写出。"
+    },
+    {
+     "label": "Lemma (le:prod_opt, optimal constrained agreement error)",
+     "why": "结论：对 D_p（每个元素独立以概率 p 进入 A、B 的乘积分布）下的任意 constrained agreement strategy (f,g)，err_{D_p}(f,g) >= 2(1-p)/(2-p)。依赖 constrained agreement strategy、乘积分布 D_p 与 err 的定义，这些是论文自定义对象，Mathlib 无对应定义，无法忠实写出。"
+    },
+    {
+     "label": "Theorem (thm:rivest, strategy for intersection size one)",
+     "why": "结论：对所有 a,b>=1 存在一个 G^{a+b-1}_{a,b,1}-restricted correlated sampling strategy，误差至多 1 - 1/max{a,b}。依赖 G^n_{a,b,l}-restricted strategy、误差概率等论文自定义对象（限制于给定集合族的策略类），Mathlib 无对应定义与存在性结论，无法忠实写出。"
+    },
+    {
+     "label": "Theorem (thm:opt_large_inter, optimal for large intersection)",
+     "why": "结论：对 a=b>=1、l=a-1、n>=a+1，任意 G^n_{a,b,l}-restricted 策略误差至少 1 - l/(a+b-l)。同样依赖论文自定义的 restricted correlated sampling strategy 类与其误差定义，Mathlib 无对应对象，无法忠实写出。"
+    }
+   ],
+   "agent": {
+    "model": "hunyuan-t1",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -937611,6 +937648,29 @@
     "public": false,
     "tag": {
      "label": "审计台 AI 第二版 · 只用来证等价",
+     "tone": "neutral"
+    }
+   }
+  },
+  "A4118.claim_1": {
+   "id": "A4118.claim_1",
+   "form": "A4118",
+   "paper": "1612.01041",
+   "user": "Zinczinc67",
+   "label": "Lemma (P. Hall's marriage theorem, th:hall)",
+   "original": "Fix a bipartite graph G on vertex sets L and R (with |L| ≤ |R|). There exists a matching that entirely covers L if and only if for every subset S ⊆ L, we have that |S| ≤ |N_G(S)|, where N_G(S) denotes the set of neighbors in G of vertices in S.",
+   "plain": "有限顶点类 L、R 与二元关系 r（二分图的邻接关系），并保留印刷条件 |L| ≤ |R|。存在单射 f : L → R 使每个 l 与 f l 相邻，当且仅当对 L 的每个有限子集 S，其邻点集 {b : R | ∃ l ∈ S, r l b} 的基数不小于 |S|。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "tag": {
+     "label": "待复核",
      "tone": "neutral"
     }
    }
