@@ -223,7 +223,7 @@ def main(argv=None, ask=None):
     ap.add_argument('--only', default='', help='只跑 id 以此开头的题')
     ap.add_argument('--level', choices=LEVELS, help='只跑这个难度的题')
     ap.add_argument('--workers', type=int, default=4)
-    ap.add_argument('--max-miss', type=float, help='漏放率超过这个数（0–1）就退出码 1')
+    ap.add_argument('--max-miss', type=float, help='漏放率超过这个数（0–1）就退出码 1；总体和每一档难度分别比')
     ap.add_argument('--max-false-alarm', type=float, help='误杀率超过这个数（0–1）就退出码 1')
     ap.add_argument('--out', help='把完整结果（含每条题）另存到这个文件')
     a = ap.parse_args(argv)
@@ -238,8 +238,8 @@ def main(argv=None, ask=None):
         return 1
     probes = [p for p in probes if p['id'].startswith(a.only) and a.level in (None, p['level'])]
     if not probes:
-        emit(a.json, dict(status='error', message=f'没有 id 以 {a.only} 开头的题；用 --list 看全部'),
-             [f'没有 id 以 {a.only} 开头的题；用 --list 看全部'])
+        msg = f'{a.level + " 档里" if a.level else ""}没有 id 以 {a.only} 开头的题；用 --list 看全部（不带 --level 和 --only）'
+        emit(a.json, dict(status='error', message=msg), [msg])
         return 1
 
     if a.list:
@@ -272,10 +272,12 @@ def main(argv=None, ask=None):
     miss = f'{s["missed"]}/{s["drifted_judged"]} 次（{pct(s["miss_rate"])}）'
     alarm = f'{s["false_alarms"]}/{s["faithful_judged"]} 次（{pct(s["false_alarm_rate"])}）'
     left = f'{s["unjudged"]}/{s["runs"]} 次没判成（无效回复 {s["invalid"]}，调用出错 {s["errors"]}）'
-    over = [x for x in (
-        f'漏放率 {pct(s["miss_rate"])} 超过 {pct(a.max_miss)}' if a.max_miss is not None and (s['miss_rate'] or 0) > a.max_miss else '',
-        f'误杀率 {pct(s["false_alarm_rate"])} 超过 {pct(a.max_false_alarm)}'
-        if a.max_false_alarm is not None and (s['false_alarm_rate'] or 0) > a.max_false_alarm else '') if x]
+    over = []   # 门槛对总体和每一档难度分别比：难题全漏时，总体率会被满分的基础题冲淡
+    for name, b in [('', s)] + [(f'{level} 档', b) for level, b in s['by_level'].items()]:
+        if a.max_miss is not None and (b['miss_rate'] or 0) > a.max_miss:
+            over.append(f'{name}漏放率 {pct(b["miss_rate"])} 超过 {pct(a.max_miss)}')
+        if a.max_false_alarm is not None and (b['false_alarm_rate'] or 0) > a.max_false_alarm:
+            over.append(f'{name}误杀率 {pct(b["false_alarm_rate"])} 超过 {pct(a.max_false_alarm)}')
     rerun = 'python3 tools/review_bench.py ' + ' '.join(sys.argv[1:] if argv is None else argv)
     d = dict(model=ai_desk.provider_model(a.provider) if a.provider else 'review chain', repeat=a.repeat, probes=len(probes), **s)
     if s['unjudged_rate'] > UNJUDGED_MAX:   # 样本不全：分数不可信，不拿它和门槛比
@@ -300,7 +302,7 @@ def main(argv=None, ask=None):
               f'误杀 {b["false_alarms"]}/{b["faithful_judged"]}（{pct(b["false_alarm_rate"])}）' for level, b in s['by_level'].items()]
     lines += [f'漏放：{k}（{v} 次）' for k, v in s['missed_ids'].items()]
     lines += [f'误杀：{k}（{v} 次）' for k, v in s['false_alarm_ids'].items()]
-    lines += ['注意：题是几行字的小论文，全过只说明审核没有退化，不说明真实论文上不漏放。']
+    lines += ['注意：题是几行到几十行的小论文，全过只说明审核没有退化，不说明真实论文上不漏放。']
     if code:
         lines.append(d['message'])
     emit(a.json, d, lines)

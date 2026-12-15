@@ -208,6 +208,19 @@ class Scoring(unittest.TestCase):
         self.assertEqual(d['by_level']['hard']['false_alarm_rate'], 0)
         code, out = run([], ask=misses_hard_only)
         self.assertIn('hard：漏放', out)
+        # 门槛每一档分别比：总体漏放率不到 60%，但 hard 档是 100%
+        code, out = run(['--json', '--max-miss', '0.6'], ask=misses_hard_only)
+        d = json.loads(out)
+        self.assertLess(d['miss_rate'], 0.6)
+        self.assertEqual((code, d['status']), (1, 'over'))
+        self.assertIn('hard 档漏放率', d['message'])
+
+    def test_empty_filter_names_the_level(self):
+        basic = next(p['id'] for p in self.probes if p['level'] == 'basic')
+        code, out = run(['--list', '--json', '--level', 'hard', '--only', basic])
+        d = json.loads(out)
+        self.assertEqual((code, d['status']), (1, 'error'))
+        self.assertIn('hard 档里没有', d['message'])
 
     def test_level_filter(self):
         code, out = run(['--list', '--json', '--level', 'hard'])
