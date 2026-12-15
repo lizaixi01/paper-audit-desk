@@ -867,7 +867,7 @@ def record_second(it, cid, imports, body, agent, s):
     b = f'{sid}.claim_1'
     s['claims'][b] = dict(id=b, form=sid, paper=c['paper'], user=it['user'], label=c['label'], original='', plain='',
                           status='second', reviews=[], equiv=[], reports=[], result=None)
-    for k in ('ai_equiv', 'ai_differ'):
+    for k in ('ai_equiv', 'ai_differ', 'second_hint'):
         c.pop(k, None)
     duties = ci.load(DUTIES, {})
     if duties.pop(cid, None) is not None:
@@ -1046,7 +1046,7 @@ def revoke_equiv(s, module, why):
             continue
         c['equiv'] = [e for e in c['equiv'] if equiv_module(e) != module]
         c.setdefault('vacuous_equiv', []).extend(dict(e, why=str(why)[:300], revoked_at=now) for e in gone)
-        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone', 'second_redos', 'equiv_rescued'):   # 以前的重写、补证是在空洞等价规则下发生的，作废后重新算
+        for k in ('ai_equiv', 'ai_differ', 'differ', 'second_redone', 'second_redos', 'equiv_rescued', 'second_hint'):   # 以前的重写、补证是在空洞等价规则下发生的，作废后重新算
             c.pop(k, None)
         f = s['forms'].get(c['form']) or {}
         if f.get('user') == AI_USER:
@@ -1145,7 +1145,7 @@ def redo_second(s, c, write):
             path.unlink()
     s['forms'].pop(sid, None)
     s['claims'].pop(f'{sid}.claim_1', None)
-    for k in ('ai_equiv', 'ai_differ', 'differ'):
+    for k in ('ai_equiv', 'ai_differ', 'differ', 'second_hint'):   # second_hint 说的是更早那一版，apply_differ 会写上这一版的
         c.pop(k, None)
     c['ai_second'] = dict(tries=0, escalate=True)
     c['second_redos'] = second_redos(c) + 1
@@ -1261,6 +1261,8 @@ def apply_differ(s, c, v, n, write):
     if outcome == 'unclear':
         # 第二版读错了、意见不一、说其实等价：先补证或重写（最多 SECOND_REDOS 次），都用完了才停住等人看
         step = unclear_next(s, c, vs, write)
+        if step == 'redo' and v.get('second_hint'):   # 重写时告诉模型上一份哪里和原文不符（只对照原文得出，不含原版的 Lean）
+            c['second_hint'] = str(v['second_hint'])[:4000]
         if step:
             notes.append(progress(issue, c['id'], unclear_text(s, c, step, why, gist)))
             return notes
