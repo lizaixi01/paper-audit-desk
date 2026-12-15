@@ -2404,11 +2404,22 @@ def overview(s, old, found_list=None, queue=None):
     return dict(updated=stamp, **new)
 
 
+def done_at(c, s):
+    """这条证完、开始计分的时间。要等第二版等价的证明从等价证出那天算，不按交证明那天：
+    免得先交、后生效的证明把别人已经拿到的分抢回去。"""
+    at = (c.get('result') or {}).get('at') or ''
+    if c['status'] == 'proved' and needs_second(c, s):
+        ts = [e.get('at') or '' for e in c.get('equiv') or [] if ci.equivalent(dict(c, equiv=[e]), s['claims'])]
+        at = max(at, min(ts, default=''))
+    return at
+
+
 def audited_papers(s):
     """审完的论文：所有人（审计台 AI 除外）的形式化合起来覆盖了论文全部主结论（审计台 AI 清点，写不出的在 skipped 写明原因也算覆盖），
     这些形式化里没证完的命题（含待审、被判 problem 的）不超过三分之一，其余都已证明（过了第二版等价）或证伪。
     返回 {论文: {'shares': {用户: (份额, 他证完最多的那份形式化)}}}。份额 = 归他的证完条数 ÷ 论文主结论总条数：
-    只写进 skipped 的谁都不算，所以合计可以小于 1；同一条几个人都证完的，只归最先证完的人，后来重复交的不分。"""
+    只写进 skipped 的谁都不算，所以合计可以小于 1；同一条有几份形式化都证完的，只归最先证完的那份的作者，后来重复交的不分。
+    别人接力证明的也归形式化的作者（接力的人拿主定理、找到问题的 80%，见 credits）。"""
     by_paper = {}
     alive = {}
     for c in s['claims'].values():
@@ -2430,16 +2441,16 @@ def audited_papers(s):
         for f in forms:
             _, missing = ci.coverage(f)
             got = [r for r in ci.core_results(f['coverage']['results']) if not any(ci.same(r, x) for x in missing)]
-            mine = [c for c in alive.get(f['id'], []) if ci.states_result(c.get('label'))]
+            skips = [k.get('label') for k in f.get('skipped') or [] if isinstance(k, dict)]
             for r in ref:
                 if not any(ci.same(r, x) for x in got):
                     continue
                 covered.add(r)
-                cs = [c for c in mine if ci.same(r, c['label'])]
-                if not cs:   # 写在 skipped 里：算覆盖，不算证完
+                cs = [c for c in alive.get(f['id'], []) if ci.states_result(r, c.get('label'))]
+                if not cs or any(ci.states_result(r, x) for x in skips):   # 整条或其中几小条写在 skipped 里：算覆盖，不算证完
                     continue
                 if all(done(c) for c in cs):   # 分成几小条写的，全部证完才算
-                    at = max((c.get('result') or {}).get('at') or '' for c in cs)
+                    at = max(done_at(c, s) for c in cs)
                     key = (at, f.get('issue') or 0, f['id'])
                     first[r] = min(first.get(r, key), key)
         claims = [c for f in forms for c in alive.get(f['id'], [])]

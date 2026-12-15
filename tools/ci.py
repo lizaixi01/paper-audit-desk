@@ -90,11 +90,6 @@ def is_core_result(label):
     return False
 
 
-def states_result(label):
-    """命题写的是不是论文的一条主结论本身：「Proof step of Theorem 6.1 …」这类证明里的一步不算证完那条定理。"""
-    return is_core_result(label) and not re.match(r'\W*proof\b', str(label or ''), re.I)
-
-
 def core_results(labels):
     """从清点结果里只保留四类主结论。"""
     return [r for r in (labels or []) if is_core_result(r)]
@@ -318,6 +313,27 @@ def same(a, b):
     # 整条与子项可以对应，双方都指明子项时须一致。
     left, right = atoms(a), atoms(b)
     return any(x == y and _sub_match(p, q) for x, p in left for y, q in right)
+
+
+# 标签里有这些词的，写的是证明里的一步、特例或引用，不是那条主结论本身
+PARTIAL = re.compile(r'\b(?:proofs?|steps?|cases?|consequences?|part of|towards?)\b', re.I)
+
+
+def _head(label):
+    """标签打头的那条主结论：(类型, 编号, 子项)。认 Theorem 2.1、Lemma B.0.2、Theorem A；没有编号的返回 None。"""
+    m = re.match(r"\W*(?:main\s+)?([a-z]+)\.?\s*((?:[a-z]\.?)?\d+(?:\.\d+)*|[a-z](?![a-z]))(['’*]*)", str(label or '').lower())
+    if not m or KINDS.get(m[1]) not in CORE_KINDS:
+        return None
+    return KINDS[m[1]], m[2] + m[3].replace('’', "'"), _subitems(str(label).lower()[m.end():])[0]
+
+
+def states_result(result, label):
+    """命题（标签 label）写的是不是清点出的这条主结论本身，计「审完一篇」用。比 same() 严：只看标签打头的那个编号，
+    「Theorem 1 proof, step 2」「Lemma 7, used in Theorem 1」都不算证完 Theorem 1；一条命题最多对上一个编号。"""
+    if norm(result) == norm(label):
+        return is_core_result(label)
+    a, b = _head(result), _head(label)
+    return bool(a and b and a[:2] == b[:2] and _sub_match(a[2], b[2]) and not PARTIAL.search(str(label)))
 
 
 def milder(a, b):

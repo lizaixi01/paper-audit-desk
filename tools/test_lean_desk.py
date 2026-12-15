@@ -321,6 +321,40 @@ class Flow(FlowBase):
                                              'Proof step of Theorem 2: kernel': ('proved', '2026-12-01'), **rest}, [])])
         self.assertEqual(self.shares(s), {'a': 0.8})
 
+    def test_label_must_name_the_result_itself(self):
+        for label in ('Theorem 1', 'theorem 1 (Iso)', 'Thm. 1', 'Theorem 1 (ii)', 'Main Theorem 1', 'Theorem 1: bound', 'Theorem 1 for all n'):
+            self.assertTrue(ci.states_result('Theorem 1', label), label)
+        for label in ('Proof step of Theorem 1', 'Theorem 1 proof, Case 1', 'PDF p. 5, proof of Theorem 1', 'Key step of Theorem 1',
+                      'Special case of Theorem 1', 'Theorem 1, special case n = 2', 'Lemma 7, used in Theorem 1', 'Theorem 1.1',
+                      'Theorem 2, Theorem 1', 'Lemma 1', 'Example after Theorem 1', 'Lemma (lem:x)', ''):
+            self.assertFalse(ci.states_result('Theorem 1', label), label)
+        self.assertTrue(ci.states_result('Lemma B.0.2', 'Lemma B.0.2 (Foo)'))
+        self.assertTrue(ci.states_result('Corollary (after Theorem 20)', 'Corollary (after Theorem 20)'))
+        self.assertFalse(ci.states_result('Corollary (after Theorem 20)', 'Theorem 20'))
+        self.assertFalse(ci.states_result('Theorem 1 (i)', 'Theorem 1 (ii)'))
+
+    def test_result_also_listed_as_skipped_is_not_done(self):
+        """只证了 Theorem 1 的 (i)，把 (ii) 写进 skipped：不算证完 Theorem 1。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1 (i)': ('proved', '2026-12-01'), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 1.0})
+        s['forms']['A1']['skipped'] = [dict(label='Theorem 1 (ii)', why='x')]
+        self.assertEqual(self.shares(s), {'a': 0.9})
+
+    def test_late_equivalence_does_not_take_back_points(self):
+        """a 先交证明、等价后证出；b 中间先证完并计了分：归 b，不被抢回。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01'), **rest}, []),
+                              ('A2', 'b', 2, {'Theorem 1': ('proved', '2026-12-03')}, [f'Theorem {i}' for i in range(2, 11)])])
+        late = s['claims']['A1.claim_1']
+        with mock.patch.object(lean_desk, 'needs_second', lambda c, _s: c is late):
+            self.assertEqual(self.shares(s), {'a': 0.9, 'b': 0.1})
+            s['claims']['A1s1.claim_1'] = dict(late, id='A1s1.claim_1', form='A1s1', user='d', status='second', result=None)
+            s['forms']['A1s1'] = dict(id='A1s1', user='d', paper='1', second_of=late['id'])
+            late['equiv'] = [dict(other='A1s1.claim_1', at='2026-12-09')]
+            self.assertTrue(lean_desk.proof_counts(late, s))
+            self.assertEqual(self.shares(s), {'a': 0.9, 'b': 0.1})
+
     def test_uncounted_coverage_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='frozen', equiv=[], reviews=[], reports=[])})
