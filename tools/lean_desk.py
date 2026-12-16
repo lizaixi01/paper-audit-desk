@@ -1572,6 +1572,8 @@ def apply_ai(s, v, write=False):
         return notes + apply_misformal(s, c, v, write)
     if kind == 'differ':
         return notes + apply_differ(s, c, v, n, write)
+    if kind == 'judge' and (v.get('recompute_only') or (v.get('error') and needs_recompute_retry(c))):
+        return notes + apply_recompute_retry(s, c, v, n)
     if kind == 'judge' and (v.get('rejudge') or (v.get('error') and c.get('judge'))):
         return notes + apply_rejudge(s, c, v, n)
     if kind == 'judge':
@@ -1642,6 +1644,52 @@ def rejudge_todo(s, tries=3):
     return [c for c in s['claims'].values()
             if needs_rejudge(c) and confirmed(c, s) and (c.get('judge') or {}).get('passed')
             and (c.get(rejudge_key(c), 0) < tries or transient(c.get('rejudge_error')))]
+
+
+def needs_recompute_retry(c):
+    """自动关卡已定性且版本核对通过，但 Python 重算没确认反例、尚未公示的条目（需要补跑重算，不再永久卡死）。"""
+    j = c.get('judge') or {}
+    if not j or j.get('passed') or c.get('checked'):
+        return False
+    ver = j.get('version') or {}
+    rec = j.get('recompute') or {}
+    return bool(ver.get('ok') and not ver.get('corrected_in') and not rec.get('ok'))
+
+
+def recompute_todo(s, tries=3):
+    """自动关卡重算失败的已确认条目：最多重试 tries 轮（临时故障不计上限），保留原定性与版本核对结论。"""
+    return [c for c in s['claims'].values()
+            if needs_recompute_retry(c) and confirmed(c, s)
+            and (c.get('recompute_tries', 0) < tries or transient(c.get('recompute_error')))]
+
+
+def apply_recompute_retry(s, c, v, n):
+    """记下自动关卡 Python 重算重试结果；通过则立刻补置 passed / publish_at 并公示进问题页。"""
+    if not v.get('error') and (c['status'] == 'retired' or not confirmed(c, s)):
+        return []
+    c['recompute_tries'] = c.get('recompute_tries', 0) + n
+    if v.get('error'):
+        c['recompute_error'] = str(v['error'])[:300]
+        return []
+    if not needs_recompute_retry(c):
+        return []
+    c.pop('recompute_error', None)
+    j = c['judge']
+    rec = v.get('recompute')
+    if isinstance(rec, dict):
+        j['recompute'] = rec
+    if v.get('fact'):
+        j['fact'] = v['fact']
+    if (j.get('recompute') or {}).get('ok'):
+        j['passed'] = True
+        j['publish_at'] = ci.now()
+        ver = j.get('version') or {}
+        sev = c.get('severity') or j.get('severity') or '未定性'
+        return [(c['result']['issue'],
+                 f'`{c["id"]}` 重算重试通过了自动关卡：定性为{sev}；arXiv 最新版 {ver.get("latest")} 没有改这条；'
+                 f'按论文定义写的 Python 重算确认了反例。已公示，进了问题页。觉得形式化写错了请开 `misformal {c["id"]}`，'
+                 f'这条会先撤下，等审计台 AI 复核；觉得定性判错了，可以开 `[异议] ` issue。')]
+    return []
 
 
 def apply_rejudge(s, c, v, n):
@@ -1957,11 +2005,17 @@ def pending_review_forms(s):
             and not any(r['user'] == AI_USER for r in c.get('reviews', ()))}
 
 
-def revive_stale(s, limit=3):
+_INPUT_LENGTH_ERR = re.compile(
+    r'Range of input length|context_length|maximum context length|input length should be', re.I
+)
+
+
+def revive_stale(s, limit=3, mcp_enabled=None):
     """自动复活存量里「试满没做完」的旧账（在 ci.expire 里自动跑，有上限绝不死循环）：
     1. 因临时故障/本轮时长上限/已退场 Step 报错/早期未记 judge_error 误扣满次数的：清零 tries 立即重跑；
-    2. 在旧版/轻量模型下真实试满 3 次的 review / second / hunt / judge：自动给 1 次强模型抢救机会
-       （revived=1, escalate=True），由 ai_desk 自动升级强模型再试一次；equiv 真实失败不强行复活，照常进 differ。
+    2. 因超长输入（如含百万字节数据表的 A2581）撞 400 长度上限而试满的 review：折叠数据表修复上线后清零重跑一次（revived=2）；
+    3. 在旧版/轻量模型下真实试满 3 次的 review / second / hunt / judge：自动给 1 次强模型抢救机会（revived=1, escalate=True）；
+    4. 启用 MaxLean MCP 后（MAXLEAN_ENABLED=1），给旧版已试满（revived=1）的存量 second 额外 1 次带 autopilot + Mathlib 索引检索的抢救机会（revived=2，严控不循环）。
     返回 {类别: 复活条数}（只含非零项）。"""
     counts = {}
     forms = s.get('forms') or {}
@@ -1969,11 +2023,13 @@ def revive_stale(s, limit=3):
     pending = review_due_forms(s)
     sup = superseded_forms(s)
     active_sec = active_second_claims(s)
+    if mcp_enabled is None:
+        mcp_enabled = os.environ.get('MAXLEAN_ENABLED', '').strip().lower() in ('1', 'true', 'yes') or bool(os.environ.get('MAXLEAN_API_KEY', '').strip())
 
     def _bump(kind):
         counts[kind] = counts.get(kind, 0) + 1
 
-    def _revive_rec(rec, kind, allow_escalate=True):
+    def _revive_rec(rec, kind, allow_escalate=True, allow_input_len=False, allow_mcp_gen2=False):
         if not rec or rec.get('tries', 0) < limit:
             return
         if transient(rec.get('error')) or transient_errors(rec.get('errors')):
@@ -1982,9 +2038,22 @@ def revive_stale(s, limit=3):
             rec.pop('errors', None)
             _bump(kind)
             return
-        if allow_escalate and not rec.get('revived'):
+        rev = int(rec.get('revived') or 0)
+        if allow_input_len and rev < 2 and _INPUT_LENGTH_ERR.search(str(rec.get('error') or '')):
+            rec['tries'] = 0
+            rec['revived'] = 2
+            rec.pop('error', None)
+            _bump(kind)
+            return
+        if allow_escalate and rev < 1:
             rec['tries'] = max(0, limit - 1)
             rec['revived'] = 1
+            rec['escalate'] = True
+            _bump(kind)
+            return
+        if allow_mcp_gen2 and mcp_enabled and rev == 1:
+            rec['tries'] = max(0, limit - 1)
+            rec['revived'] = 2
             rec['escalate'] = True
             _bump(kind)
 
@@ -1993,14 +2062,14 @@ def revive_stale(s, limit=3):
         if f.get('user') == AI_USER:
             continue
         if f['id'] in pending:
-            _revive_rec(f.get('ai_review'), 'review', allow_escalate=True)
+            _revive_rec(f.get('ai_review'), 'review', allow_escalate=True, allow_input_len=True)
 
     # 2. second 与 equiv（有效第二版队列）
     for c in active_sec:
         sid = second_id(c['id'])
         if sid not in forms:
             if not PEER_SECOND or legacy(s, c):   # 交一份审一份：第二版由参与者交，不复活 AI 写第二版（清仓批次除外）
-                _revive_rec(c.get('ai_second'), 'second', allow_escalate=True)
+                _revive_rec(c.get('ai_second'), 'second', allow_escalate=True, allow_mcp_gen2=True)
         else:
             # equiv 只复活误扣满次数的临时/时长上限项；真实证不出的保留进 differ
             _revive_rec(c.get('ai_equiv'), 'equiv', allow_escalate=False)
@@ -2043,7 +2112,7 @@ def _ai_backlog(s):
         1 for c in claims
         if confirmed(c, s) and not c.get('judge')
         and (c.get('judge_tries', 0) < 3 or transient(c.get('judge_error')))
-    ) + len(rejudge_todo(s))
+    ) + len(rejudge_todo(s)) + len(recompute_todo(s))
     active_sec = active_second_claims(s)
     second = sum(
         1 for c in active_sec

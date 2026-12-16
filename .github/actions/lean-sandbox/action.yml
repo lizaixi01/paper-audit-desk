@@ -9,6 +9,8 @@ inputs:
   build_audit: { required: false, default: 'true' }
   # 是否恢复 lean-audit 缓存（默认 true）；常驻 Lean LSP 模式下内联源码校验不需要 .olean，设为 false 每片再省 ~21 秒
   restore_audit: { required: false, default: 'true' }
+  # 仅 build_audit=true（lean-cache.yml）使用：单次编译时间预算（秒），到点立刻停并保存 partial 缓存，避免 60 分钟超时什么都存不上
+  audit_budget_seconds: { required: false, default: '2400' }
 runs:
   using: composite
   steps:
@@ -54,11 +56,14 @@ runs:
         path: lean/.lake/build
         key: lean-audit-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}-${{ hashFiles('lean/Audit/**') }}
         restore-keys: lean-audit-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}-
-    - name: Mathlib cache and frozen formalisations (network on, before the sandbox)
+    - id: build
+      name: Mathlib cache and frozen formalisations (network on, before the sandbox)
       if: ${{ inputs.lean == 'true' }}
       shell: bash
       working-directory: lean
-      env: { ELAN_HOME: /opt/elan }
+      env:
+        ELAN_HOME: /opt/elan
+        AUDIT_BUDGET_SECONDS: ${{ inputs.audit_budget_seconds }}
       run: |
         export PATH=/opt/elan/bin:$PATH
         # 务必在断网前确保 lean-toolchain 对应的 Lean 已就绪（packages 缓存命中且 build_audit=false 时容易漏下工具链）
@@ -74,7 +79,76 @@ runs:
           lake exe cache get
         fi
         if [ "${{ inputs.build_audit }}" = "true" ]; then
-          lake build Audit    # 已冻结的形式化先编译好（仅 lean-cache.yml 需要全量编）
+          python3 - <<'PY'
+        import os, re, subprocess, sys, time
+        from pathlib import Path
+
+        budget = max(300, int(os.environ.get('AUDIT_BUDGET_SECONDS') or '2400'))
+        t0 = time.time()
+        audit_dir = Path('Audit')
+        olean_dir = Path('.lake/build/lib/lean/Audit')
+
+        def count_oleans():
+            return sum(1 for _ in olean_dir.glob('*.olean')) if olean_dir.is_dir() else 0
+
+        def issue_num(p):
+            m = re.search(r'(\d+)', p.stem)
+            return (int(m.group(1)) if m else -1, p.stem)
+
+        before = count_oleans()
+        lean_files = sorted(audit_dir.glob('*.lean'), key=issue_num, reverse=True)
+        missing = [f'Audit.{p.stem}' for p in lean_files if not (olean_dir / f'{p.stem}.olean').exists()]
+        print(f'[lean-cache] total={len(lean_files)}, cached_oleans={before}, missing={len(missing)}, budget={budget}s', flush=True)
+
+        batch_size = 40
+        complete = False
+        timed_out = False
+        built_ok = 0
+        failed_batches = 0
+
+        for i in range(0, len(missing), batch_size):
+            rem = budget - (time.time() - t0)
+            if rem < 45:
+                timed_out = True
+                print(f'[lean-cache] reached budget after {int(time.time() - t0)}s ({i}/{len(missing)} queued), stopping to save partial cache', flush=True)
+                break
+            batch = missing[i:i + batch_size]
+            bt = min(600, max(60, int(rem)))
+            try:
+                r = subprocess.run(['lake', 'build', *batch], timeout=bt)
+                if r.returncode == 0:
+                    built_ok += len(batch)
+                else:
+                    failed_batches += 1
+                    print(f'[lean-cache] batch {i // batch_size + 1} exited {r.returncode}, continuing', flush=True)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                print(f'[lean-cache] batch {i // batch_size + 1} hit {bt}s timeout, stopping to save partial cache', flush=True)
+                break
+
+        if not timed_out:
+            rem = budget - (time.time() - t0)
+            if rem >= 60:
+                try:
+                    r = subprocess.run(['lake', 'build', 'Audit'], timeout=int(rem))
+                    complete = (r.returncode == 0)
+                except subprocess.TimeoutExpired:
+                    timed_out = True
+                    print('[lean-cache] final `lake build Audit` hit budget, saving partial cache', flush=True)
+            else:
+                timed_out = True
+
+        after = count_oleans()
+        progress = (after > before) or (built_ok > 0)
+        print(f'[lean-cache] done in {int(time.time() - t0)}s: oleans {before} -> {after}, complete={complete}, progress={progress}', flush=True)
+        gh_out = os.environ.get('GITHUB_OUTPUT')
+        if gh_out:
+            with open(gh_out, 'a', encoding='utf-8') as f:
+                f.write(f"audit_complete={'true' if complete else 'false'}\n")
+                f.write(f"audit_progress={'true' if progress else 'false'}\n")
+        if not complete and not progress and failed_batches > 0 and not timed_out:
+            sys.exit(1)
+        PY
         fi
     - if: ${{ inputs.cache-only == 'true' && steps.elan.outputs.cache-hit != 'true' }}
       uses: actions/cache/save@v4
@@ -86,11 +160,16 @@ runs:
       with:
         path: lean/.lake/packages
         key: lean-packages-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}
-    - if: ${{ inputs.cache-only == 'true' && steps.audit.outputs.cache-hit != 'true' }}
+    - if: ${{ inputs.cache-only == 'true' && inputs.build_audit == 'true' && steps.audit.outputs.cache-hit != 'true' && steps.build.outputs.audit_complete == 'true' }}
       uses: actions/cache/save@v4
       with:
         path: lean/.lake/build
         key: lean-audit-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}-${{ hashFiles('lean/Audit/**') }}
+    - if: ${{ inputs.cache-only == 'true' && inputs.build_audit == 'true' && steps.audit.outputs.cache-hit != 'true' && steps.build.outputs.audit_complete != 'true' && steps.build.outputs.audit_progress == 'true' }}
+      uses: actions/cache/save@v4
+      with:
+        path: lean/.lake/build
+        key: lean-audit-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
     - name: sandbox user, no network
       if: ${{ inputs.cache-only != 'true' }}
       shell: bash
