@@ -1,3 +1,4 @@
+import { backlogPoints, drainRate, type Drain } from './aiProgress'
 import type { AiUsageRow, LeanData, Proposal } from './types'
 
 /**
@@ -84,6 +85,11 @@ export interface AiTodoModel {
   cost: number | null
   remaining: number | null
   lastRound: string | null
+  /** 第二版与等价的净清空速度（近 6 小时的积压快照）；记录不够时为 null。 */
+  drain: Drain | null
+  /** 第二版这一类现在排队的：按已经重写过几次分（0–3），和其中清仓批次的件数。 */
+  rewrites: number[]
+  legacy: number
   /** 各车道最近一轮出现的渠道不可用（密钥失效或额度用完）；恢复后新一轮无报错即自动消失。 */
   authErrors: AiAuthError[]
 }
@@ -308,6 +314,9 @@ export function buildAiTodo(
   const concluded = secondAll.filter((c) => (c.differ || {}).outcome === 'original').length
   const inGrace = secondAll.filter((c) => !c.differ && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES && !graceOver(c)).length
 
+  const queued = [...second, ...redo, ...differ]
+  const rewrites = Array.from({ length: SECOND_REDOS + 1 }, (_, n) => queued.filter((c) => Math.min(redos(c), SECOND_REDOS) === n).length)
+
   const issueOf = (x: Rec) => Number(x.issue || (x.result || {}).issue || forms[x.form]?.issue || 0)
   const fromForm = (f: Rec): TodoItem => ({
     id: f.id, paper: String(f.paper || ''), user: String(f.user || ''), issue: issueOf(f),
@@ -436,6 +445,9 @@ export function buildAiTodo(
     cost,
     remaining: bill ? Math.max(0, (bill.total as number) - (bill.used as number)) : null,
     lastRound: last?.at || null,
+    drain: drainRate(backlogPoints(rows)),
+    rewrites,
+    legacy: queued.filter(legacy).length,
     authErrors,
   }
 }

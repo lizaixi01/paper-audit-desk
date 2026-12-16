@@ -1327,6 +1327,19 @@ async function suiteHome() {
       && ai.lanes.every(l => l.rows.length + (l.idle ? 1 : 0) > 0)
       && ai.lanes.reduce((a, l) => a + l.total, 0) === ai.total,
     ai);
+  // 积压走势：柱子数不超过所选时段，读数 = 最近一次积压快照（data/ai_usage.json）。GitHub 接口在测试里被拦，运行状态只要求不空着。
+  await waitFor('看板 AI 积压走势画出来', async () => (await evaluate("document.querySelectorAll('#desk-ai .ai-trend-bars > div').length")) > 0, 10000).catch(() => {});
+  const trend = await evaluate(`(() => {
+    const box = document.querySelector('#desk-ai [data-ai-progress]');
+    return { bars: box?.querySelectorAll('.ai-trend-bars > div').length || 0,
+      total: Number((box?.querySelector('[data-ai-trend-read] strong')?.textContent || '').replace(/[^0-9]/g, '')),
+      live: (box?.querySelector('[data-ai-live]')?.textContent || '').trim() };
+  })()`);
+  const snap = JSON.parse(readFileSync(join(ROOT, 'data', 'ai_usage.json'), 'utf8'))
+    .filter(r => typeof r.backlog?.second === 'number' && typeof r.backlog?.equiv === 'number')
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).pop();
+  check('看板 AI 积压走势有图，读数 = 最近一次积压快照；此刻运行情况有说明',
+    !snap || (trend.bars > 0 && trend.bars <= 24 && trend.total === snap.backlog.second + snap.backlog.equiv && trend.live.length > 0), trend);
 }
 
 async function suiteResults() {
@@ -2736,6 +2749,7 @@ const BLOCK_EXTERNAL = [
   'https://fonts.gstatic.com/*',
   'https://github.com/*',
   'https://avatars.githubusercontent.com/*',
+  'https://api.github.com/repos/*/actions/*',
 ];
 async function suiteRevisit() {
   await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/*'] });

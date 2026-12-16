@@ -188,6 +188,15 @@ describe('buildAiTodo', () => {
     expect(p.limit).toBe(30)
   })
 
+  it('splits the second-version queue by rewrites, adding up to the stage', () => {
+    const c = (n: number, more: object) => [`A4.claim_${n}`, { id: `A4.claim_${n}`, form: 'A4', paper: 'p', user: 'x', label: 'T' + n, status: 'refuted', reviews: [], equiv: [], result: { issue: n }, ...more }]
+    const r = buildAiTodo({ forms: { A4: { id: 'A4', paper: 'p', user: 'x', issue: 1, at: '2026-12-14T00:00:00Z', coverage: { results: [1], main: 'T1' } } },
+      claims: Object.fromEntries([c(1, {}), c(2, { second_redone: '2026-12-15' }), c(3, { second_redos: 3 }), c(4, { second_redos: 3 })]) } as unknown as LeanData)
+    expect(r.rewrites).toEqual([1, 1, 0, 2])
+    expect(r.legacy).toBe(4)
+    expect(r.stages.find((x) => x.key === 'second')?.items).toHaveLength(4)
+  })
+
   it('copes with no data', () => {
     const e = buildAiTodo(null, null, null, { peerSecond: false })
     expect(e.total).toBe(0)
