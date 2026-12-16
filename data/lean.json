@@ -99725,6 +99725,24 @@
     "effort": "max"
    },
    "package": true
+  },
+  "A4399": {
+   "id": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "issue": 4399,
+   "at": "2026-12-16T05:48:29Z",
+   "version": "v3",
+   "skipped": [],
+   "agent": {
+    "model": "deepseek-v4.1-flash",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -918987,6 +919005,326 @@
      "effort": "max"
     }
    },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_1": {
+   "id": "A4399.claim_1",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 1",
+   "original": "x_t(p*) \\le x^*_t for all t, and under Assumption 2.1 (general position), x^*_t and x_t(p*) differs for no more than m values of t.",
+   "plain": "对任意线性在线LP实例，取任意原始最优解x*和对偶最优价p*及对偶最优y*：正价阈值规则阈值分配x_t(p*)=1{π_t>a_t·p*}逐坐标不超过x*_t；若每个价格p下满足a_t·p=π_t的列至多m个，则x*与阈值分配不同的坐标至多m个。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_2": {
+   "id": "A4399.claim_2",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 2",
+   "original": "The primal solution constructed using the sample dual price is a feasible solution to the linear program (primaloffline) with high probability. More precisely, with probability 1−ε, Σ_t a_it x_t(p̂) ≤ b_i for all i, given B ≥ 6m log(n/ε)/ε^3.",
+   "plain": "m,n正，s=εn为整数且0<ε<1，n≥s；π≥0且各a_it∈[0,1]；所有预算b_i≥6m log(n/ε)/ε³。对均匀随机排列，至少1−ε比例的排列满足：对该样本前s个物品的容量(1−ε)(s/n)b的任意对偶最优价p，对全体n个物品按阈值π>a·p分配后每行总消耗≤b_i。（样本最优价可能不唯一，结论对每个样本最优价均成立。）",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_3": {
+   "id": "A4399.claim_3",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 3",
+   "original": "The primal solution constructed using the sample dual price is a near-optimal solution to the linear program (primaloffline) with high probability. More precisely, with probability 1−ε, Σ_{t∈N} π_t x_t(p̂) ≥ (1−3ε)OPT given B ≥ 6m log(n/ε)/ε³.",
+   "plain": "参数、输入和预算前提同Lemma 2。对均匀随机排列，至少1−ε比例的排列满足：用样本对偶最优价的全体阈值分配所得目标≥(1−3ε)·OPT（OPT为原线性规划松弛的最优值）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_4": {
+   "id": "A4399.claim_4",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 4",
+   "original": "Let OPT(S) denote the optimal value of the linear program (primalsample) over sample S, and OPT(N) denote the optimal value of the offline linear program (primaloffline) over N. Then, Ex[OPT(S)] ≤ ε OPT(N).",
+   "plain": "参数同Lemma 2的s=εn随机样本；样本LP以样本前s项、容量(1−ε)(s/n)b为目标，期望样本最优值≤ε·全体实例最优值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_5": {
+   "id": "A4399.claim_5",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Proposition 1",
+   "original": "For any ε>0, the one-time learning algorithm is 1−6ε competitive for the online linear program (model1) in the random permutation model, for all inputs such that B=min_i b_i ≥ 6m log(n/ε)/ε^3.",
+   "plain": "对m,n正、0<ε<1、s=εn整数及上述≥1−ε样本最优价与一次性阈值在线规则，期望在线目标≥(1−6ε)·OPT。常数6和预算条件按印刷版原样保留。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_6": {
+   "id": "A4399.claim_6",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 5",
+   "original": "For any ε>0, with probability 1−ε: Σ_{t=ℓ+1}^{2ℓ} a_{it} x_t(p̂^{ℓ}) ≤ (ℓ/n)b_i for all i and ℓ∈L given B=min_i b_i ≥ 10m log(n/ε)/ε².",
+   "plain": "ε=2^{-E}为二进倒数、s=εn整数、L={2^r s:r<E}；m,n正、E>0、输入合法、预算≥10m log(n/ε)/ε²。均匀随机排列下至少1−ε概率：对每个阶段长度ℓ=2^r s(r<E)及该ℓ历史样本动态LP的每个对偶最优价p，把阈值分配放在接下来的ℓ个到达位置所得第i行消耗≤(ℓ/n)b_i。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_7": {
+   "id": "A4399.claim_7",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 6",
+   "original": "With probability at least 1−ε, for all ℓ∈L: Σ_{t=1}^{2ℓ} π_t x_t(p̂^ℓ) ≥ (1−2h_ℓ−ε)OPT_{2ℓ}((2ℓ/n)b) given B=min_i b_i ≥ 10m log(n/ε)/ε².",
+   "plain": "参数同Lemma 5，hℓ=ε√(n/ℓ)。均匀随机排列下至少1−ε概率：对每ℓ∈L及任意动态样本对偶最优价p，把该阈值分配用于前2ℓ项所得总目标≥(1−2hℓ−ε)乘以全实例前2ℓ项、容量按(2ℓ/n)b缩放的离线LP最优值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_8": {
+   "id": "A4399.claim_8",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 7",
+   "original": "For any ℓ, Ex[OPT_ℓ((ℓ/n)b)] ≤ (ℓ/n) OPT.",
+   "plain": "对任意m,n,ℓ,Nat参数ℓ≤n，输入合法且各预算非负：ρ=ℓ/n，均匀随机抽取的ℓ项按容量ρ b的样本LP最优值的期望≤ρ·全体OPT。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_9": {
+   "id": "A4399.claim_9",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 8",
+   "original": "Let x* and p* be the optimal primal and dual solutions to (convexoffline) respectively. Then x*_t and x_t(p*) differs for at most m values of t.",
+   "plain": "对一般凸在线LP（每期在单纯形选分配），若x*为任意最优原始解、(p*,q*)任意最优对偶解，且存在一个按正最大边际收益 argmax_j(f_tj−g_tj·p*)、收益非正则选零的阈值编码c(p*)，则与印刷版声称不同：编码与某个最优解至多m处不同并非对任意最优解自动成立；这里加入明确的非退化条件：每个价格p下，有正收益且最大收益在至少两个不同j并列的期数至多m。在此条件下任意最优x*与该阈值编码不同的期数≤m。（本命题加入的非退化条件是为了排除最优解并列歧义，不是原文措辞；请复核此读法。）",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_10": {
+   "id": "A4399.claim_10",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 9",
+   "original": "Define p and q to be distinct if and only if x_t(p) ≠ x_t(q) for some t. Then, there are at most n^m k^{2m} distinct price vectors.",
+   "plain": "对任意m,n,k>0及合法系数（f≥0，g∈[0,1]），任何由所有p∈R_+^m按最大正收益阈值编码产生的非负价格向量集合S，只要两两不同编码至少在某t不同，则|S|≤n^m·k^{2m}。对应原文“至多n^m k^{2m}个不同价格向量”。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_11": {
+   "id": "A4399.claim_11",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 10",
+   "original": "Let u_1,u_2,...u_r be random samples without replacement from reals {c_1,...,c_R}. Then for every δ>0, P(|Σ_i u_i−r c̄|≥δ) ≤ 2 exp(−δ²/(2rσ_R²+δΔ_R)), where Δ_R=max c_i−min c_i, c̄=R^{-1}Σc_i and σ_R²=R^{-1}Σ(c_i−c̄)².",
+   "plain": "从R个实数中无放回均匀取r个（0<r≤R）。均值、方差、极差按R归一化；偏差绝对值≥δ的概率满足印刷版Bernstein型尾界。用概率分母C(R,r)计数明确展开。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_12": {
+   "id": "A4399.claim_12",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Theorem 1",
+   "original": "For any ε>0, our online algorithm is 1−O(ε) competitive for the online linear program (model1) in the random permutation model, for all inputs such that B=min_i b_i ≥ Ω(m log(n/ε)/ε²).",
+   "plain": "存在绝对常数C,c>0：对所有m,n>0、0<ε<1、s=εn整数，合法输入π≥0,a∈[0,1]且各b_i≥cm log(n/ε)/ε²，对均匀随机排列应用动态学习算法DLA（前s期不选；在每次历史长度ℓ=2^r s<n时求样本LP容量的对偶最优价，接下来至ℓ耗尽时按阈值接受，若会破坏任何预算则拒），DLA实际期望总收益≥(1−Cε)·离线OPT。显式量化所有学习价格选择和在线输出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_13": {
+   "id": "A4399.claim_13",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Theorem 2",
+   "original": "For any algorithm for the online linear programming problem (model1) in the random permutation model, there exists an instance such that its competitive ratio is less than 1−Ω(ε) when B=min_i b_i ≤ log(m)/ε². Or equivalently, no algorithm can achieve a competitive ratio better than 1−Ω(√(log m/B)).",
+   "plain": "存在绝对常数c>0及ε0∈(0,1]：对任意确定性因果在线策略（每期输出[0,1]，历史决定只依赖已揭示前缀，任意前缀满足预算≤b），及任意0<ε<ε0，存在m≥2,n>0、合法输入π≥0,a∈[0,1]、严格正预算b，且存在某行b_i≤log m/ε²，使该策略在均匀随机排列下的期望收益≤(1−cε)·OPT。即不存在对所有这些实例保证高于1−cε的策略；主不等式是定理的第一种定量表述，第二种√(log m/B)为文中等价重述。注意：Lean结构只显式刻画确定性因果策略，没有显式随机化或分布鲁棒性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_14": {
+   "id": "A4399.claim_14",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Theorem 3",
+   "original": "For any ε>0, our algorithm is 1−O(ε) competitive for the general online linear programming problem (multidimensionalonline) in the random permutation model, for all inputs such that B=min_i b_i ≥ Ω(m log(nk/ε)/ε²).",
+   "plain": "存在绝对常数C,c>0：对所有m,n,k>0、0<ε<1、s=εn整数，f_tj≥0,g_itj∈[0,1]且各b_i≥cm log(nk/ε)/ε²，用DLA的一般凸版本（每阶段用历史前ℓ项、动态容量(1−ε√(n/ℓ))(ℓ/n)b求对偶最优价；每项在单纯形角点中取正最大边际收益的e_r，若无正收益取零；若加入会超任一预算则取零），任意这种价格和决策选择的期望目标≥(1−Cε)·离线凸LP最优值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_15": {
+   "id": "A4399.claim_15",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Corollary 1",
+   "original": "In the online linear programming problem (model1) and (multidimensionalonline), if the largest entry of constraint coefficients does not equal to 1, then both Theorem 1 and Theorem 3 still hold with conditions replaced by b_i/ā_i ≥ Ω(m log(nk/ε)/ε²), ∀i, where ā_i=max_j|a_ij| or ā_i=max_j||g_ij||_∞.",
+   "plain": "两项合取：线性模型所有系数不等于1（在[0,1]内即最大<1）、一般模型g所有分量不等于1时，分别对非零约束行定义ā_i为行最大绝对系数，把统一预算下界换成每行归一化预算b_i/ā_i各自的Ω下界（线性log(n/ε)，凸log(nk/ε)），结论仍分别存在C,c>0使DLA保证期望≥(1−Cε)OPT。零系数行不受归一化条件约束（原式0分母未定义，这里只对非零行；属明确采用的边界读法）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4399.claim_16": {
+   "id": "A4399.claim_16",
+   "form": "A4399",
+   "paper": "0911.2974",
+   "user": "fat-old-eight",
+   "label": "Lemma 11",
+   "original": "Consider 2k random variables Y_j, j=1,…,2k that take value 0/1 independently with equal probability. Let r≤k. Then with constant probability Y_1,…,Y_r take value such that Σ_{j=1}^{2k}Y_j can be greater or less than its expected value k by √k/2 with equal constant probability. P(|Σ_{j=1}^{2k}Y_j−k|≥⌈√k/2⌉ | Y_1,…,Y_r) ≥ c for some constant 0<c<1.",
+   "plain": "存在绝对常数c∈(0,1)：对每个k>0、0≤r≤k以及前r位Y_1,…,Y_r的每种给定取值，在其余2k−r个独立公平0/1位均匀补全的条件下，事件|Σ_{j=1}^{2k}Y_j−k|≥√k/2的条件概率≥c。由于总和为整数，实阈值√k/2与原文向上取整⌈√k/2⌉等价。原文写some constant，这里按对所有k,r及前缀一致的正下界读；若原文只声称存在正概率的前缀满足条件概率下界，这是更强读法。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
    "view": {
     "equiv": false,
     "confirmed": false,
