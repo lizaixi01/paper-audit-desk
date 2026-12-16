@@ -197,6 +197,16 @@ describe('buildAiTodo', () => {
     expect(r.stages.find((x) => x.key === 'second')?.items).toHaveLength(4)
   })
 
+  it('turns the net drain into rounds so time, rounds and cost agree', () => {
+    const u = (t: string, second: number): AiUsageRow => ({ at: `2026-12-16T${t}:00Z`, lane: 'slow', seconds: 1800, cost: 2, done: { second: 50 }, backlog: { second, equiv: 0 } })
+    const r = buildAiTodo({ forms: { A4: { id: 'A4', paper: 'p', user: 'x', issue: 1, at: '2026-12-14T00:00:00Z', coverage: { results: [1], main: 'T1' } } },
+      claims: Object.fromEntries([1, 2, 3].map((n) => [`A4.claim_${n}`, { id: `A4.claim_${n}`, form: 'A4', paper: 'p', user: 'x', label: 'T' + n, status: 'refuted', reviews: [], equiv: [], result: { issue: n } }])) } as unknown as LeanData,
+    [u('00:00', 7), u('04:00', 3)], undefined, { now: Date.parse('2026-12-16T04:10:00Z') })
+    expect(r.drain?.perHour).toBe(1)
+    expect(r.stages.find((x) => x.key === 'second')?.rounds).toBe(6)   // 3 件 ÷ 每小时 1 件 = 3 小时，每轮半小时
+    expect(r.cost).toBe(12)
+  })
+
   it('copes with no data', () => {
     const e = buildAiTodo(null, null, null, { peerSecond: false })
     expect(e.total).toBe(0)

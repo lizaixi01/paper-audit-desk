@@ -24,14 +24,19 @@ describe('backlog trend', () => {
 
 describe('drain rate', () => {
   it('uses the net change over the window, not the work done', () => {
-    const d = drainRate(backlogPoints([row('00:00', 999, 999), row('02:00', 100, 200), row('08:00', 60, 120)]))
+    const d = drainRate(backlogPoints([row('00:00', 999, 999), row('02:00', 100, 200), row('08:00', 60, 120)]), at('08:30'))
     expect(d).toEqual({ perHour: 20, span: 6, hoursLeft: 9 })
   })
   it('gives no finish time while the backlog grows, is empty or has too little history', () => {
-    expect(drainRate(backlogPoints([row('00:00', 10, 0), row('02:00', 30, 0)]))).toEqual({ perHour: -10, span: 2, hoursLeft: null })
-    expect(drainRate(backlogPoints([row('00:00', 10, 0), row('02:00', 0, 0)]))?.hoursLeft).toBeNull()
-    expect(drainRate(backlogPoints([row('00:00', 10, 0), row('00:30', 5, 0)]))).toBeNull()
-    expect(drainRate([])).toBeNull()
+    expect(drainRate(backlogPoints([row('00:00', 10, 0), row('02:00', 30, 0)]), at('02:00'))).toEqual({ perHour: -10, span: 2, hoursLeft: null })
+    expect(drainRate(backlogPoints([row('00:00', 10, 0), row('02:00', 0, 0)]), at('02:00'))?.hoursLeft).toBeNull()
+    expect(drainRate(backlogPoints([row('00:00', 10, 0), row('00:30', 5, 0)]), at('00:30'))).toBeNull()
+    expect(drainRate([], at('00:00'))).toBeNull()
+  })
+  it('gives no speed once the snapshots are stale', () => {
+    const p = backlogPoints([row('00:00', 100, 0), row('04:00', 60, 0)])
+    expect(drainRate(p, at('05:00'))?.perHour).toBe(10)
+    expect(drainRate(p, at('06:30'))).toBeNull()
   })
   it('compares the last two slow rounds', () => {
     expect(lastRound([row('00:00', 100, 200), row('01:00', 1, 1, { lane: 'fast' }), row('02:00', 90, 190, { done: { second: 300, differ: 50 } })]))

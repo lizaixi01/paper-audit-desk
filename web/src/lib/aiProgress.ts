@@ -35,18 +35,24 @@ export function backlogBins(points: BacklogPoint[], hours: number, now: number):
 }
 
 export interface Drain {
-  /** 平均每小时净减少几件；负数是在变多。 */
+  /** 平均每小时有几件离开队列（做成的和试满停住的都算），已扣掉新进来的；负数是在变多。 */
   perHour: number
   /** 实际用来算的时间跨度（小时）。 */
   span: number
-  /** 按这个速度清完还要几小时；没在减少时为 null。 */
+  /** 按这个速度队列排空还要几小时；没在减少时为 null。 */
   hoursLeft: number | null
 }
 
-/** 最近 window 小时的净清空速度：含新进来的和重写后重新排队的，所以比「每轮做了几件」慢得多。 */
-export function drainRate(points: BacklogPoint[], window = 6): Drain | null {
+/** 快照隔这么久没更新就不再推算速度：多半是巡检停了，旧速度不能当现在的。 */
+export const STALE_HOURS = 2
+
+/**
+ * 最近 window 小时队列净减少的速度。快照只记排队数，分不出减少的是做成了还是试满停住，
+ * 所以页面只能说「离开队列」，不能说「做完」。
+ */
+export function drainRate(points: BacklogPoint[], now: number, window = 6): Drain | null {
   const last = points[points.length - 1]
-  if (!last) return null
+  if (!last || now - last.at > STALE_HOURS * HOUR) return null
   const left = last.write + last.equiv
   const first = points.find((p) => last.at - p.at <= window * HOUR)!
   const span = (last.at - first.at) / HOUR

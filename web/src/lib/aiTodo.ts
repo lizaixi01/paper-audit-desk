@@ -85,7 +85,7 @@ export interface AiTodoModel {
   cost: number | null
   remaining: number | null
   lastRound: string | null
-  /** 第二版与等价的净清空速度（近 6 小时的积压快照）；记录不够时为 null。 */
+  /** 第二版与等价的队列净减少速度（近 6 小时的积压快照，含试满停住的）；记录不够或太旧时为 null。 */
   drain: Drain | null
   /** 第二版这一类现在排队的：按已经重写过几次分（0–3），和其中清仓批次的件数。 */
   rewrites: number[]
@@ -384,12 +384,16 @@ export function buildAiTodo(
   const redoItems = refutedFirst(redo, '重写第二版')
   const secondCap = effectivePerRound('slow', 'second', limits.second)
   const differCap = effectivePerRound('slow', 'differ', limits.differ)
+  // 重试、重写会再排队，「每轮做几件」远大于净减少：有近期快照时，这一类的轮数（和跟着算的花费）按净减速度折算
+  const drain = drainRate(backlogPoints(rows), now)
+  const slowMinutes = avg(laneRows('slow').filter((r) => typeof r.seconds === 'number').map((r) => (r.seconds as number) / 60))
+  const drainRounds = (n: number) => (n && drain && drain.perHour > 0 && slowMinutes ? Math.ceil((n / drain.perHour) * 60 / slowMinutes) : 0)
   const secondStage: TodoStage = {
     ...stage('slow', 'second', '第二版与等价', peerSecond
       ? '第二版由参与者交（交一份审一份）：AI 先试一次不调模型的自动等价；参与者的第二版 48 小时没人证出、或 AI 以前写的第二版证不出的，两家模型对照原文判断哪一版读错了；不是原版读错的，第二版重新派人写（最多 3 次）。12-15 上线前交的一次性清仓：AI 盲写第二版、调模型证等价，证不出的第二版用强模型重写（最多 3 次）'
       : '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价；等价试满没证出的，两家模型对照原文判断哪一版读错了；不是原版读错的，第二版用强模型重写（最多 3 次）',
       [...secondItems, ...redoItems, ...differItems], secondAll.length - concluded - inGrace, limits.second, true),
-    rounds: Math.max(roundsOf(secondItems.length + redoItems.length, secondCap), roundsOf(differItems.length, differCap)),
+    rounds: Math.max(drainRounds(secondItems.length + redoItems.length + differItems.length), roundsOf(secondItems.length + redoItems.length, secondCap), roundsOf(differItems.length, differCap)),
     ...(differAll.length ? { sub: { label: '两版不同、判谁读错', count: differItems.length, limit: differCap } } : {}),
   }
 
@@ -445,7 +449,7 @@ export function buildAiTodo(
     cost,
     remaining: bill ? Math.max(0, (bill.total as number) - (bill.used as number)) : null,
     lastRound: last?.at || null,
-    drain: drainRate(backlogPoints(rows)),
+    drain,
     rewrites,
     legacy: queued.filter(legacy).length,
     authErrors,

@@ -81,7 +81,8 @@ function AiTodoBody() {
         />
       </div>
 
-      <AiProgress usage={data.ai_usage} rewrites={m.rewrites} legacy={m.legacy} />
+      <AiProgress usage={data.ai_usage} rewrites={m.rewrites} legacy={m.legacy}
+        gaveUp={m.stages.find((s) => s.key === 'second')?.gaveUp || 0} />
 
       <div className="grid gap-[21px]">
         {m.lanes.map((lane) => (
@@ -90,7 +91,7 @@ function AiTodoBody() {
       </div>
 
       <p className="text-xs leading-5 text-dim">
-        两组任务并行处理，审核与反馈的用时按近期巡检记录和每轮配额算；Lean 编译的按近 6 小时实际净减少的件数算，重试和重写会再排队，所以比按轮数算的长。达到重试上限的任务交由人工处理。
+        两组任务并行处理，审核与反馈的用时按近期巡检记录和每轮配额算；Lean 编译的按近 6 小时队列净减少的件数算，其中包括试满次数停住、没做成的。达到重试上限的任务交由人工处理。
         {m.lastRound && <> 最近一轮巡检 <span className="num text-ink">{bjTime(m.lastRound)}</span>（北京时间）。</>}
       </p>
     </div>
@@ -107,7 +108,7 @@ function laneHint(l: TodoLane): string {
   return l.label + ' · ' + l.total.toLocaleString('en-US') + ' 件，约 ' + l.rounds + ' 轮'
 }
 
-// 第二版与等价会重试、重写后再排队，「每轮做几件」远大于净减少；有积压快照时按净减速度估。
+// 第二版与等价会重试、重写后再排队，「每轮做几件」远大于净减少；有近期积压快照时按队列净减少的速度估。
 function slowTime(l: TodoLane, d: Drain | null): string {
   if (!l.total || !d) return laneTime(l)
   return d.perHour > 0 ? '约 ' + hoursText(l.total / d.perHour) : '没在减少'
@@ -115,7 +116,7 @@ function slowTime(l: TodoLane, d: Drain | null): string {
 
 function slowHint(l: TodoLane, d: Drain | null): string {
   if (!l.total || !d) return laneHint(l)
-  return l.label + ' · ' + fmtInt(l.total) + ' 件，每小时净' + (d.perHour > 0 ? '减 ' : '增 ') + fmtInt(Math.round(Math.abs(d.perHour))) + ' 件'
+  return l.label + ' · ' + fmtInt(l.total) + ' 件，队列每小时净' + (d.perHour >= 0 ? '减 ' : '增 ') + fmtInt(Math.round(Math.abs(d.perHour))) + ' 件（含试满停住的）'
 }
 
 function LaneBlock({ lane, max, open, onToggle }: { lane: TodoLane; max: number; open: string | null; onToggle: (k: string) => void }) {

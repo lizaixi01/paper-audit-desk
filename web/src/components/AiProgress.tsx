@@ -16,6 +16,8 @@ interface Props {
   rewrites: number[]
   /** 其中清仓批次有几件。 */
   legacy: number
+  /** 试满次数停住、没做成的。 */
+  gaveUp: number
 }
 
 /** 第二版与等价的积压：此刻跑到哪、最近的走势、为什么清得慢。 */
@@ -28,19 +30,20 @@ export default function AiProgress(props: Props) {
   )
 }
 
-function Trend({ usage, rewrites, legacy }: Props) {
+function Trend({ usage, rewrites, legacy, gaveUp }: Props) {
   const [hours, setHours] = useState<24 | 72>(24)
   const [chosen, setChosen] = useState<number | null>(null)
   const points = useMemo(() => backlogPoints(usage), [usage])
   const bins = useMemo(() => backlogBins(points, hours, Date.now()), [points, hours])
-  const drain = useMemo(() => drainRate(points), [points])
+  const drain = useMemo(() => drainRate(points, Date.now()), [points])
   const round = useMemo(() => lastRound(usage), [usage])
   if (!bins.length) return null
 
   const peak = Math.max(1, ...bins.map((b) => b.total))
   const index = Math.min(chosen ?? bins.length - 1, bins.length - 1)
   const bin = bins[index]
-  const when = index === bins.length - 1 ? '现在这一小时' : bjTime(bin.at)
+  const snapAt = points[points.length - 1].at
+  const when = index === bins.length - 1 ? bjTime(snapAt) + ' 记录' : bjTime(bin.at) + (bin.fresh ? '' : '（没有新记录，沿用之前的）')
   const queued = rewrites.reduce((a, b) => a + b, 0)
 
   return (
@@ -63,7 +66,7 @@ function Trend({ usage, rewrites, legacy }: Props) {
         <div className="ai-trend-plot">
           <div className="ai-trend-bars" aria-hidden="true">
             {bins.map((b, i) => (
-              <div key={b.at} data-selected={i === index || undefined}>
+              <div key={b.at} data-selected={(chosen != null && i === index) || undefined}>
                 <span data-part="equiv" style={{ height: (b.equiv / peak) * 100 + '%' }} />
                 <span data-part="write" style={{ height: (b.write / peak) * 100 + '%' }} />
               </div>
@@ -79,18 +82,21 @@ function Trend({ usage, rewrites, legacy }: Props) {
               setChosen(Math.min(bins.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * bins.length))))
             }} />
         </div>
-        <p className="ai-trend-axis"><span>{bjTime(bins[0].at)}</span><span>最高 {fmtInt(peak)} 件</span><span>现在</span></p>
-        <p className="ai-trend-note">每轮结束时记一次；只算等写和等证的，不含等着判两版谁读错的。</p>
+        <p className="ai-trend-axis"><span>{bjTime(bins[0].at)}</span><span>最高 {fmtInt(peak)} 件</span><span>{bjTime(bins[bins.length - 1].at)}</span></p>
+        <p className="ai-trend-note">每轮结束时记一次；只算等写和等证的，不含等着判两版谁读错的，所以和排队总数略有差别。</p>
       </div>
 
       <div className="ai-why">
-        <h3>清得有多快</h3>
+        <h3>队列减得有多快</h3>
         <p>
-          {!drain ? '记录还不够一小时，算不出速度。'
-            : bins[bins.length - 1].total === 0 ? '已清空。'
-              : drain.perHour > 0 ? <>近 {Math.round(drain.span)} 小时平均每小时净减 <b>{fmtInt(Math.round(drain.perHour))}</b> 件。</>
-                : <>近 {Math.round(drain.span)} 小时没有减少，平均每小时多 <b>{fmtInt(Math.round(-drain.perHour))}</b> 件。</>}
-          {round && <> 上一轮（{bjTime(round.at)}）处理了 {fmtInt(round.done)} 件，积压{round.net === 0 ? '没变' : signed(round.net)}：没做成的会重试，证不出等价的会重写后再排队。</>}
+          {!drain ? `最近没有足够的新记录，算不出速度（最后一次 ${bjTime(snapAt)}）。`
+            : bins[bins.length - 1].total === 0 ? '队列已空。'
+              : drain.perHour > 0 ? <>近 {Math.round(drain.span)} 小时平均每小时净减 <b>{fmtInt(Math.round(drain.perHour))}</b> 件，做成的和试满停住的都算在内。</>
+                : <>近 {Math.round(drain.span)} 小时没有减少{drain.perHour < 0 && <>，平均每小时多 <b>{fmtInt(Math.round(-drain.perHour))}</b> 件</>}。</>}
+          {round && <> 上一轮（{bjTime(round.at)}）处理了 {fmtInt(round.done)} 件，积压{round.net === 0 ? '没变' : signed(round.net)}。没做成的会重试，证不出等价的最多重写 3 次，用完就停住。</>}
+        </p>
+        <p data-ai-gave-up>
+          试满停住、没做成的现在有 <b>{fmtInt(gaveUp)}</b> 件，不在排队数里。
         </p>
         {queued > 0 && <>
           <h3>排队的是哪些</h3>
@@ -116,12 +122,12 @@ function LiveStrip() {
   const minutes = round.started ? Math.max(0, Math.round((at - Date.parse(round.started)) / 60000)) : 0
   const text = round.phase === 'idle' ? (round.queued ? '下一轮在排队' : '现在没有在跑')
     : round.phase === 'plan' ? '新一轮正在准备'
-      : round.phase === 'record' ? '这一轮做完了，正在记录结果'
-        : `正在跑：${round.shards.length} 组里做完 ${done} 组，已跑 ${minutes} 分钟`
+      : round.phase === 'record' ? '这一轮各组都已结束，正在记录结果'
+        : `正在跑：${round.shards.length} 组里 ${done} 组已结束，已跑 ${minutes} 分钟`
   return (
     <div className="ai-live" data-ai-live={round.phase}>
       <i className="ai-live-dot" aria-hidden="true" />
-      <strong>{text}</strong>
+      <strong>Lean 编译 · {text}</strong>
       {round.shards.length > 0 && (
         <span className="ai-live-shards" aria-hidden="true">{round.shards.map((s, i) => <i key={i} data-state={s} />)}</span>
       )}
