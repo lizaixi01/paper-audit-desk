@@ -141,6 +141,13 @@ CI 判定：
 
 凡是要投第二票的判断（定性、对照、已确认命题的错误复核），第二票一律换渠道、换模型家族；没有第二家可用就不判，留到下一轮。它写的 Lean 和 Python 在断网、没有密钥的用户下运行；论文和 Lean 都只当数据，Lean 注释先删掉。它的结论按和参与者提交一样的规则校验后才记录。
 
+**MaxLean Cloud MCP 加速（可选）**：设置仓库变量 `MAXLEAN_ENABLED=1`（如需令牌认证再配密钥 `MAXLEAN_API_KEY`，端点默认公网网关，可用 `MAXLEAN_MCP_URL` 覆盖）后，`tools/maxlean_mcp.py` 接入 MaxLean Cloud MCP（Lean 4.36.0 + Mathlib 46 万+ 索引）辅助审计台 AI：
+- 慢车道 `equiv`（含参与者提交的第二版）：先跑零 LLM `lean_try(mode="solve")` 直接闭合等价证明，再用持久化会话执行 `autopilot` / `repair` / `lean_search` 修复 LLM 试错报错；
+- 慢车道 `second`：编译失败时用 `autopilot` 自动修补机械错误（如缺失 `noncomputable` / `open`），并用 `lean_search` 把 Lean 4.36.0 精确签名喂回下一次重试，通过后仍须经本机沙箱与原文一致性检查（`fidelity`）；
+- 慢车道 `hunt`：先用 `unfold` + `lean_try(mode="disprove")` 快速探测反例并尝试零 LLM 闭合证伪；
+- 快车道 `review` / `screen`：在 `review` 中附带 `audit_ci_lint` 静检提示，在不装本地 Mathlib 的快车道 `screen` 里用批量 `api_card` 核对 Mathlib 名称；
+- 所有 MaxLean 产出或修复的 Lean 代码，默认仍必须通过本机文本守卫、`equiv_guard_problems`、非空洞等价内核校验与 `outsider` 沙箱编译；如显式设置 `LEAN_BACKEND=maxlean`，则改用云端 `lean_verify(mode="certify")`（含同一份 `checkNonVacuousEquiv` 与标准公理校验）并免装本地 Lean。
+
 ## 自动关卡（代替维护者）
 
 Lean 确认的问题，进展示厅之前还要过四道自动关卡，任何一道没过就不公开：

@@ -81,6 +81,12 @@ jobs:
           DESK_AI_PROVIDER_CONCURRENCY: ${{ vars.DESK_AI_PROVIDER_CONCURRENCY }}  # 单片每渠道并发闸门
           DESK_AI_BUDGET: ${{ vars.DESK_AI_BUDGET }}         # 单片总时长上限（秒），快车道默认 900（15 分钟）
           DESK_AI_REVIEW_CHUNK: ${{ vars.DESK_AI_REVIEW_CHUNK }}
+          MAXLEAN_API_KEY: ${{ secrets.MAXLEAN_API_KEY }}    # MaxLean Cloud MCP（可选：配了密钥或 MAXLEAN_ENABLED=1 启用 audit_ci_lint 与快车道 Mathlib 索引核对）
+          MAXLEAN_MCP_URL: ${{ vars.MAXLEAN_MCP_URL }}
+          MAXLEAN_USER: ${{ vars.MAXLEAN_USER }}
+          MAXLEAN_ENABLED: ${{ vars.MAXLEAN_ENABLED }}
+          MAXLEAN_CONCURRENCY: ${{ vars.MAXLEAN_CONCURRENCY }}
+          MAXLEAN_RPM: ${{ vars.MAXLEAN_RPM }}
           LEAN_SANDBOX: sudo -u outsider env PATH=/usr/bin:/bin HOME=/home/outsider
         run: python3 tools/ai_desk.py sweep out fast "${{ matrix.shard }}/${{ needs.plan.outputs.shards }}"
         # sweep 内置 15 分钟总时长上限，到点不再开新活；25 分钟硬超时兜底，已做完的照常交给 record 合并记录
@@ -120,6 +126,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/commit-and-reply
+        env:
+          MAXLEAN_ENABLED: ${{ vars.MAXLEAN_ENABLED }}
         with: { run: 'python3 tools/ci.py expire && (python3 tools/activity.py || true)', message: 'expire stale claims, refresh review state and activity', app-id: '${{ vars.DESK_APP_ID }}', app-key: '${{ secrets.DESK_APP_KEY }}' }
       # 自续跑 + 互为看门狗：GitHub 定时任务常丢 10–18 小时，本轮结束后若有剩余待办立刻续跑下一轮，同时巡查并唤醒空闲的慢车道（已有 pending 时跳过，绝不顶掉队列）
       - name: chain next round and watch slow lane
