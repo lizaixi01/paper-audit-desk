@@ -49,7 +49,7 @@ const HARNESS_NAMES: Record<string, string> = {
   unknown: '未报',
 }
 
-const EFFORT_ORDER = ['max', 'xhigh', 'high', 'medium', 'low', 'minimal', 'unknown']
+const EFFORT_ORDER = ['persistent', 'max', 'xhigh', 'high', 'medium', 'low', 'minimal', 'unknown']
 
 export const harnessName = (h?: string): string => HARNESS_NAMES[str(h)] ?? str(h)
 const modelName = (m?: string): string => (str(m) === 'unknown' ? '未报' : str(m))
