@@ -30334,10 +30334,10 @@
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
    "points": 1509,
-   "todo": 42,
-   "wait": 1243,
+   "todo": 49,
+   "wait": 1236,
    "done": 2323,
-   "act_papers": 5,
+   "act_papers": 6,
    "claimed": 2,
    "papers": [
     {
@@ -30410,6 +30410,12 @@
        "why": "The printed Theorem 3 states “For any non-negative integer n, we have W_{3n}∈Z and W_{3n}≡(−1)^n (mod 9)”, followed by an omitted proof. The supplied source contains neither the odd/even binomial-sum formulas nor their divisibility conclusion, so their exact printed form cannot be verified."
       },
       {
+       "id": "A4014.claim_63",
+       "k": "disputed",
+       "label": "§5, specialization following (5)",
+       "why": "The printed specialization says: “When α=1, the generalized Lehmer-Euler numbers W_{r,n} are reduced as” the displayed general-r finite-sum formula. The Lean claim instead compares the original r=3 sequence W with highL 1 1 n, which uses r=1 and reduces to the coefficients of e^(-t), so it does not "
+      },
+      {
        "id": "A4014.claim_86",
        "k": "disputed",
        "label": "Theorem 4 proof, final complex values for 3n",
@@ -30425,11 +30431,6 @@
        "id": "A4014.claim_13",
        "k": "pending",
        "label": "Theorem 4, first display as printed"
-      },
-      {
-       "id": "A4014.claim_63",
-       "k": "pending",
-       "label": "§5, specialization following (5)"
       },
       {
        "id": "A4014.claim_68",
@@ -32095,8 +32096,8 @@
       88,
       211
      ],
-     "todo": 10,
-     "wait": 91,
+     "todo": 11,
+     "wait": 90,
      "done": 211,
      "act": true
     },
@@ -32263,6 +32264,24 @@
        "why": "The supplied paper has no Theorem 16; its last numbered theorem is Theorem 14. The actual distance-four existence result is Theorem 8, stated with q≥r+2, so the stronger-looking translator label and page reference do not reproduce the numbering of the provided printed source."
       },
       {
+       "id": "A4016.claim_24",
+       "k": "disputed",
+       "label": "Theorem 22, using the indices of Definition 19, pp. 14–15",
+       "why": "The printed equivalence is: “C is a generalized pyramid code iff c₁,…,cₕ are in general position with supports matching G.” However, Definition 19 prints the general-position quantifiers as “I ⊆ [h] and J ⊆ [k]” for a k-by-h matrix; the Lean instead takes I from the k rows and J from the h columns, "
+      },
+      {
+       "id": "A4016.claim_25",
+       "k": "disputed",
+       "label": "Theorem 24 with the numerical labels of Definition 19, pp. 14–15",
+       "why": "The paper states: “The set I can be eliminated … only if |Γ_J(I′)| > |I′| for every I′ ⊆ I,” under the hypothesis that the vectors are “in general position.” The elimination and strict inequality are translated correctly, but the general-position hypothesis is the Lean definition with the printed ro"
+      },
+      {
+       "id": "A4016.claim_26",
+       "k": "disputed",
+       "label": "Corollary 25, p. 16",
+       "why": "The corollary prints: “If the set I can be eliminated …, then |I| ≤ |J|-1,” and the Lean correctly rewrites this as |I|+1 ≤ |J|. Its general-position hypothesis nevertheless uses the corrected row/column orientation rather than Definition 19's printed “I ⊆ [h] and J ⊆ [k]” for the k-by-h matrix."
+      },
+      {
        "id": "A4016.claim_31",
        "k": "disputed",
        "label": "Theorem 28, printed subset range and indices in Definition 19, pp. 14, 17",
@@ -32374,21 +32393,6 @@
        "id": "A4016.claim_1",
        "k": "pending",
        "label": "Fact 1, equation (4), p. 4"
-      },
-      {
-       "id": "A4016.claim_24",
-       "k": "pending",
-       "label": "Theorem 22, using the indices of Definition 19, pp. 14–15"
-      },
-      {
-       "id": "A4016.claim_25",
-       "k": "pending",
-       "label": "Theorem 24 with the numerical labels of Definition 19, pp. 14–15"
-      },
-      {
-       "id": "A4016.claim_26",
-       "k": "pending",
-       "label": "Corollary 25, p. 16"
       },
       {
        "id": "A4016.claim_41",
@@ -35678,9 +35682,311 @@
       100,
       441
      ],
-     "todo": 23,
-     "wait": 108,
+     "todo": 26,
+     "wait": 105,
      "done": 441,
+     "act": true
+    },
+    {
+     "paper": "1008.0521",
+     "title": "Sensitivity versus block sensitivity of Boolean functions",
+     "rows": [
+      {
+       "id": "A4018.claim_3",
+       "k": "disputed",
+       "label": "Theorem 1, proof only, displayed conjunction defining f",
+       "why": "The paper says “g_i(H) = 1 exactly if H ∩ Δ_i = {2j-1, 2j} for some j such that 2j ∈ Δ_i,” meaning that exactly one pair is entirely true and all other bits in the interval are false. Lean's `fits` instead requires exactly one true bit in every pair. For example, with m = 2, the row `(true,false)` i"
+      },
+      {
+       "id": "A4018.claim_5",
+       "k": "disputed",
+       "label": "Section 2, Theorem 2 construction and equality",
+       "why": "The printed theorem concerns n = (2k+1)², s(f) = 2k+1, and bs(f) = (2k+1)(k+1), and its proof defines a good section by “x_{2i-1} = x_{2i} = 1 for some 1 ≤ i ≤ k and all other x_j's are 0” or by the final bit alone being 1. Lean's `anyRow` instead accepts a section with exactly one true bit in every"
+      },
+      {
+       "id": "A4018.claim_6",
+       "k": "disputed",
+       "label": "Section 2, maximal family count",
+       "why": "The counting inequalities faithfully reflect “u ≤ 2k+1,” “the total size of all blocks is at most u + 2v,” and “u + 2v ≤ (2k+1)².” However, the proposition explicitly instantiates them with `anyRow m`, which is not the paper's good-section construction, so the surrounding definition is not faithful "
+      },
+      {
+       "id": "A4018.claim_12",
+       "k": "pending",
+       "label": "Section 3.1, reordering a given function"
+      },
+      {
+       "id": "A4018.claim_15",
+       "k": "pending",
+       "label": "Section 3.2, displayed output indices"
+      },
+      {
+       "id": "A4018.claim_18",
+       "k": "pending",
+       "label": "Section 3.2, global sensitivity constraint using the displayed output indices"
+      },
+      {
+       "id": "A2940.claim_12",
+       "k": "refuted_wait",
+       "label": "Section 3.1, reordering a given function"
+      },
+      {
+       "id": "A2940.claim_15",
+       "k": "refuted_wait",
+       "label": "Section 3.2, displayed output indices"
+      },
+      {
+       "id": "A2940.claim_8",
+       "k": "refuted_wait",
+       "label": "Table 1 (unqualified caption)"
+      },
+      {
+       "id": "A3913.claim_12",
+       "k": "refuted_wait",
+       "label": "Section 3.1, reordering a given function"
+      },
+      {
+       "id": "A3913.claim_15",
+       "k": "refuted_wait",
+       "label": "Section 3.2, displayed output indices"
+      },
+      {
+       "id": "A3913.claim_3",
+       "k": "refuted_wait",
+       "label": "Theorem 1, proof only, displayed conjunction defining f"
+      },
+      {
+       "id": "A4018.claim_1",
+       "k": "proved_wait",
+       "label": "Theorem 1 (Rubinstein)"
+      },
+      {
+       "id": "A4018.claim_10",
+       "k": "proved_wait",
+       "label": "Section 3.1, input translation"
+      },
+      {
+       "id": "A4018.claim_11",
+       "k": "proved_wait",
+       "label": "Section 3.1, normalization"
+      },
+      {
+       "id": "A4018.claim_13",
+       "k": "proved_wait",
+       "label": "Section 3.1, satisfiability over functions"
+      },
+      {
+       "id": "A4018.claim_14",
+       "k": "proved_wait",
+       "label": "Section 3.2, unary dynamic program"
+      },
+      {
+       "id": "A4018.claim_17",
+       "k": "proved_wait",
+       "label": "Section 3.2, local sensitivity constraint"
+      },
+      {
+       "id": "A4018.claim_19",
+       "k": "proved_wait",
+       "label": "Section 3, function count"
+      },
+      {
+       "id": "A4018.claim_2",
+       "k": "proved_wait",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A4018.claim_20",
+       "k": "proved_wait",
+       "label": "Section 2, one-bit changes in the construction"
+      },
+      {
+       "id": "A4018.claim_7",
+       "k": "proved_wait",
+       "label": "Section 3.3, experimental bound"
+      },
+      {
+       "id": "A4018.claim_8",
+       "k": "proved_wait",
+       "label": "Table 1, all permissible triples with block sensitivity strictly larger than sensitivity"
+      },
+      {
+       "id": "A2940.claim_1",
+       "k": "proved",
+       "label": "Theorem 1 (Rubinstein)"
+      },
+      {
+       "id": "A2940.claim_10",
+       "k": "proved",
+       "label": "Section 3.1, input translation"
+      },
+      {
+       "id": "A2940.claim_11",
+       "k": "proved",
+       "label": "Section 3.1, normalization"
+      },
+      {
+       "id": "A2940.claim_13",
+       "k": "proved",
+       "label": "Section 3.1, satisfiability over functions"
+      },
+      {
+       "id": "A2940.claim_14",
+       "k": "proved",
+       "label": "Section 3.2, unary dynamic program"
+      },
+      {
+       "id": "A2940.claim_17",
+       "k": "proved",
+       "label": "Section 3.2, local sensitivity constraint"
+      },
+      {
+       "id": "A2940.claim_18",
+       "k": "proved",
+       "label": "Section 3.2, global sensitivity constraint"
+      },
+      {
+       "id": "A2940.claim_19",
+       "k": "proved",
+       "label": "Section 3, function count"
+      },
+      {
+       "id": "A2940.claim_2",
+       "k": "proved",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A2940.claim_20",
+       "k": "proved",
+       "label": "Section 2, one-bit changes in the construction"
+      },
+      {
+       "id": "A2940.claim_3",
+       "k": "published_minor",
+       "label": "Theorem 1 (Rubinstein, displayed construction)"
+      },
+      {
+       "id": "A2940.claim_5",
+       "k": "proved",
+       "label": "Section 2, Theorem 2 construction and equality"
+      },
+      {
+       "id": "A2940.claim_6",
+       "k": "proved",
+       "label": "Section 2, maximal family count"
+      },
+      {
+       "id": "A2940.claim_7",
+       "k": "proved",
+       "label": "Section 3.3, experimental bound"
+      },
+      {
+       "id": "A3913.claim_1",
+       "k": "proved",
+       "label": "Theorem 1 (Rubinstein)"
+      },
+      {
+       "id": "A3913.claim_10",
+       "k": "proved",
+       "label": "Section 3.1, input translation"
+      },
+      {
+       "id": "A3913.claim_11",
+       "k": "proved",
+       "label": "Section 3.1, normalization"
+      },
+      {
+       "id": "A3913.claim_13",
+       "k": "proved",
+       "label": "Section 3.1, satisfiability over functions"
+      },
+      {
+       "id": "A3913.claim_14",
+       "k": "proved",
+       "label": "Section 3.2, unary dynamic program"
+      },
+      {
+       "id": "A3913.claim_17",
+       "k": "proved",
+       "label": "Section 3.2, local sensitivity constraint"
+      },
+      {
+       "id": "A3913.claim_19",
+       "k": "proved",
+       "label": "Section 3, function count"
+      },
+      {
+       "id": "A3913.claim_2",
+       "k": "proved",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3913.claim_20",
+       "k": "proved",
+       "label": "Section 2, one-bit changes in the construction"
+      },
+      {
+       "id": "A3913.claim_5",
+       "k": "proved",
+       "label": "Section 2, Theorem 2 construction and equality"
+      },
+      {
+       "id": "A3913.claim_6",
+       "k": "proved",
+       "label": "Section 2, maximal family count"
+      },
+      {
+       "id": "A3913.claim_7",
+       "k": "proved",
+       "label": "Section 3.3, experimental bound"
+      }
+     ],
+     "history": [
+      {
+       "id": "A2940.claim_16",
+       "label": "Section 3.2, last row (intended)",
+       "why": "The paper states: \"The set of $a_i$'s is exactly the last row of the matrix: $a_i = c_{i,n}$.\" The Lean instead uses c n (i.val+1), fixing the printed transposed indices to express the intended last row. This correction, even though mathematically intended, does not follow the printed text as required.",
+       "replacement": "A4018",
+       "matched": false
+      },
+      {
+       "id": "A2940.claim_4",
+       "label": "Theorem 1 (Rubinstein, displayed construction) (intended)",
+       "why": "The paper states: 'We define $f$ to be join of all such $g_i$: $f(H) = g_1(H) \\wedge \\ldots \\wedge g_{\\sqrt{n}}(H)$.' The Lean instead defines f by anyRow, i.e. existential/disjunctive over rows, not the printed conjunction over all rows. Thus claim_4 silently corrects the printed/and-versus-join construction to its intended form rather than saying what the printed paper says, so definitions and as_printed fail although the numerical equalities match.",
+       "replacement": "A4018",
+       "matched": true
+      },
+      {
+       "id": "A2940.claim_9",
+       "label": "Table 1 (strict separation) (intended)",
+       "why": "The printed caption reads: \"All permissable $(n, s, bs)$ triples for $n \\leq 12$\". The Lean's right-hand side adds the extra conjunct \"s < d\" and interprets \"permissable\" as a strict-separation achievable triple, which is not stated in the caption or surrounding text. This silently adopts an intended/corrected reading rather than the printed equivalence to achievability alone, so it is not faithful as printed.",
+       "replacement": "A4018",
+       "matched": true
+      },
+      {
+       "id": "A3913.claim_18",
+       "label": "Section 3.2, global sensitivity constraint",
+       "why": "The conjunction part matches \"We constructed the constraint $s(f) \\leq s$ as a conjunction of constraints of the form $s(f, w) \\leq s$, where $w$ ranged over all $2^n$ inputs\", and matrixRules matches the stated base conditions and recurrence. But the output link is written as (a i = true ↔ c n (i.val+1)), i.e. a_i = c_{n,i}, whereas the paper prints \"The set of $a_i$'s is exactly the last row of the matrix: $a_i = c_{i,n}$.\" The Lean silently repairs that misprint here (and is thereby inconsist",
+       "replacement": "A4018",
+       "matched": false
+      },
+      {
+       "id": "A3913.claim_8",
+       "label": "Table 1 (unqualified caption)",
+       "why": "The caption reads only \"All permissable $(n, s, bs)$ triples for $n \\leq 12$\"; the twenty rows and their thresholds are transcribed correctly, but the Lean turns 'permissable' into an unrestricted existence biconditional. The table plainly tabulates only nontrivial separations (every row has bs > s, and for each (n,s) the achievable bs above s): e.g. f = x_1 gives (1,1,1) and parity gives (4,4,4) and (12,2,2), all realizable yet absent from the table, so the ← direction of the Lean iff is false.",
+       "replacement": "A4018",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      6,
+      0,
+      17,
+      26
+     ],
+     "todo": 3,
+     "wait": 20,
+     "done": 26,
      "act": true
     },
     {
@@ -48726,305 +49032,6 @@
      "act": false
     },
     {
-     "paper": "1008.0521",
-     "title": "Sensitivity versus block sensitivity of Boolean functions",
-     "rows": [
-      {
-       "id": "A4018.claim_1",
-       "k": "pending",
-       "label": "Theorem 1 (Rubinstein)"
-      },
-      {
-       "id": "A4018.claim_10",
-       "k": "pending",
-       "label": "Section 3.1, input translation"
-      },
-      {
-       "id": "A4018.claim_11",
-       "k": "pending",
-       "label": "Section 3.1, normalization"
-      },
-      {
-       "id": "A4018.claim_12",
-       "k": "pending",
-       "label": "Section 3.1, reordering a given function"
-      },
-      {
-       "id": "A4018.claim_13",
-       "k": "pending",
-       "label": "Section 3.1, satisfiability over functions"
-      },
-      {
-       "id": "A4018.claim_14",
-       "k": "pending",
-       "label": "Section 3.2, unary dynamic program"
-      },
-      {
-       "id": "A4018.claim_15",
-       "k": "pending",
-       "label": "Section 3.2, displayed output indices"
-      },
-      {
-       "id": "A4018.claim_17",
-       "k": "pending",
-       "label": "Section 3.2, local sensitivity constraint"
-      },
-      {
-       "id": "A4018.claim_18",
-       "k": "pending",
-       "label": "Section 3.2, global sensitivity constraint using the displayed output indices"
-      },
-      {
-       "id": "A4018.claim_19",
-       "k": "pending",
-       "label": "Section 3, function count"
-      },
-      {
-       "id": "A4018.claim_2",
-       "k": "pending",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A4018.claim_20",
-       "k": "pending",
-       "label": "Section 2, one-bit changes in the construction"
-      },
-      {
-       "id": "A4018.claim_3",
-       "k": "pending",
-       "label": "Theorem 1, proof only, displayed conjunction defining f"
-      },
-      {
-       "id": "A4018.claim_5",
-       "k": "pending",
-       "label": "Section 2, Theorem 2 construction and equality"
-      },
-      {
-       "id": "A4018.claim_6",
-       "k": "pending",
-       "label": "Section 2, maximal family count"
-      },
-      {
-       "id": "A4018.claim_7",
-       "k": "pending",
-       "label": "Section 3.3, experimental bound"
-      },
-      {
-       "id": "A4018.claim_8",
-       "k": "pending",
-       "label": "Table 1, all permissible triples with block sensitivity strictly larger than sensitivity"
-      },
-      {
-       "id": "A2940.claim_12",
-       "k": "refuted_wait",
-       "label": "Section 3.1, reordering a given function"
-      },
-      {
-       "id": "A2940.claim_15",
-       "k": "refuted_wait",
-       "label": "Section 3.2, displayed output indices"
-      },
-      {
-       "id": "A2940.claim_8",
-       "k": "refuted_wait",
-       "label": "Table 1 (unqualified caption)"
-      },
-      {
-       "id": "A3913.claim_12",
-       "k": "refuted_wait",
-       "label": "Section 3.1, reordering a given function"
-      },
-      {
-       "id": "A3913.claim_15",
-       "k": "refuted_wait",
-       "label": "Section 3.2, displayed output indices"
-      },
-      {
-       "id": "A3913.claim_3",
-       "k": "refuted_wait",
-       "label": "Theorem 1, proof only, displayed conjunction defining f"
-      },
-      {
-       "id": "A2940.claim_1",
-       "k": "proved",
-       "label": "Theorem 1 (Rubinstein)"
-      },
-      {
-       "id": "A2940.claim_10",
-       "k": "proved",
-       "label": "Section 3.1, input translation"
-      },
-      {
-       "id": "A2940.claim_11",
-       "k": "proved",
-       "label": "Section 3.1, normalization"
-      },
-      {
-       "id": "A2940.claim_13",
-       "k": "proved",
-       "label": "Section 3.1, satisfiability over functions"
-      },
-      {
-       "id": "A2940.claim_14",
-       "k": "proved",
-       "label": "Section 3.2, unary dynamic program"
-      },
-      {
-       "id": "A2940.claim_17",
-       "k": "proved",
-       "label": "Section 3.2, local sensitivity constraint"
-      },
-      {
-       "id": "A2940.claim_18",
-       "k": "proved",
-       "label": "Section 3.2, global sensitivity constraint"
-      },
-      {
-       "id": "A2940.claim_19",
-       "k": "proved",
-       "label": "Section 3, function count"
-      },
-      {
-       "id": "A2940.claim_2",
-       "k": "proved",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A2940.claim_20",
-       "k": "proved",
-       "label": "Section 2, one-bit changes in the construction"
-      },
-      {
-       "id": "A2940.claim_3",
-       "k": "published_minor",
-       "label": "Theorem 1 (Rubinstein, displayed construction)"
-      },
-      {
-       "id": "A2940.claim_5",
-       "k": "proved",
-       "label": "Section 2, Theorem 2 construction and equality"
-      },
-      {
-       "id": "A2940.claim_6",
-       "k": "proved",
-       "label": "Section 2, maximal family count"
-      },
-      {
-       "id": "A2940.claim_7",
-       "k": "proved",
-       "label": "Section 3.3, experimental bound"
-      },
-      {
-       "id": "A3913.claim_1",
-       "k": "proved",
-       "label": "Theorem 1 (Rubinstein)"
-      },
-      {
-       "id": "A3913.claim_10",
-       "k": "proved",
-       "label": "Section 3.1, input translation"
-      },
-      {
-       "id": "A3913.claim_11",
-       "k": "proved",
-       "label": "Section 3.1, normalization"
-      },
-      {
-       "id": "A3913.claim_13",
-       "k": "proved",
-       "label": "Section 3.1, satisfiability over functions"
-      },
-      {
-       "id": "A3913.claim_14",
-       "k": "proved",
-       "label": "Section 3.2, unary dynamic program"
-      },
-      {
-       "id": "A3913.claim_17",
-       "k": "proved",
-       "label": "Section 3.2, local sensitivity constraint"
-      },
-      {
-       "id": "A3913.claim_19",
-       "k": "proved",
-       "label": "Section 3, function count"
-      },
-      {
-       "id": "A3913.claim_2",
-       "k": "proved",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3913.claim_20",
-       "k": "proved",
-       "label": "Section 2, one-bit changes in the construction"
-      },
-      {
-       "id": "A3913.claim_5",
-       "k": "proved",
-       "label": "Section 2, Theorem 2 construction and equality"
-      },
-      {
-       "id": "A3913.claim_6",
-       "k": "proved",
-       "label": "Section 2, maximal family count"
-      },
-      {
-       "id": "A3913.claim_7",
-       "k": "proved",
-       "label": "Section 3.3, experimental bound"
-      }
-     ],
-     "history": [
-      {
-       "id": "A2940.claim_16",
-       "label": "Section 3.2, last row (intended)",
-       "why": "The paper states: \"The set of $a_i$'s is exactly the last row of the matrix: $a_i = c_{i,n}$.\" The Lean instead uses c n (i.val+1), fixing the printed transposed indices to express the intended last row. This correction, even though mathematically intended, does not follow the printed text as required.",
-       "replacement": "A4018",
-       "matched": false
-      },
-      {
-       "id": "A2940.claim_4",
-       "label": "Theorem 1 (Rubinstein, displayed construction) (intended)",
-       "why": "The paper states: 'We define $f$ to be join of all such $g_i$: $f(H) = g_1(H) \\wedge \\ldots \\wedge g_{\\sqrt{n}}(H)$.' The Lean instead defines f by anyRow, i.e. existential/disjunctive over rows, not the printed conjunction over all rows. Thus claim_4 silently corrects the printed/and-versus-join construction to its intended form rather than saying what the printed paper says, so definitions and as_printed fail although the numerical equalities match.",
-       "replacement": "A4018",
-       "matched": true
-      },
-      {
-       "id": "A2940.claim_9",
-       "label": "Table 1 (strict separation) (intended)",
-       "why": "The printed caption reads: \"All permissable $(n, s, bs)$ triples for $n \\leq 12$\". The Lean's right-hand side adds the extra conjunct \"s < d\" and interprets \"permissable\" as a strict-separation achievable triple, which is not stated in the caption or surrounding text. This silently adopts an intended/corrected reading rather than the printed equivalence to achievability alone, so it is not faithful as printed.",
-       "replacement": "A4018",
-       "matched": true
-      },
-      {
-       "id": "A3913.claim_18",
-       "label": "Section 3.2, global sensitivity constraint",
-       "why": "The conjunction part matches \"We constructed the constraint $s(f) \\leq s$ as a conjunction of constraints of the form $s(f, w) \\leq s$, where $w$ ranged over all $2^n$ inputs\", and matrixRules matches the stated base conditions and recurrence. But the output link is written as (a i = true ↔ c n (i.val+1)), i.e. a_i = c_{n,i}, whereas the paper prints \"The set of $a_i$'s is exactly the last row of the matrix: $a_i = c_{i,n}$.\" The Lean silently repairs that misprint here (and is thereby inconsist",
-       "replacement": "A4018",
-       "matched": false
-      },
-      {
-       "id": "A3913.claim_8",
-       "label": "Table 1 (unqualified caption)",
-       "why": "The caption reads only \"All permissable $(n, s, bs)$ triples for $n \\leq 12$\"; the twenty rows and their thresholds are transcribed correctly, but the Lean turns 'permissable' into an unrestricted existence biconditional. The table plainly tabulates only nontrivial separations (every row has bs > s, and for each (n,s) the achievable bs above s): e.g. f = x_1 gives (1,1,1) and parity gives (4,4,4) and (12,2,2), all realizable yet absent from the table, so the ← direction of the Lean iff is false.",
-       "replacement": "A4018",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      17,
-      0,
-      6,
-      26
-     ],
-     "todo": 0,
-     "wait": 23,
-     "done": 26,
-     "act": false
-    },
-    {
      "paper": "0909.3354",
      "title": "The Number of Independent Sets in a Regular Graph",
      "rows": [
@@ -51789,7 +51796,7 @@
    "points": 1684,
    "todo": 350,
    "wait": 1991,
-   "done": 1254,
+   "done": 1299,
    "act_papers": 240,
    "claimed": 0,
    "papers": [
@@ -59897,7 +59904,7 @@
       },
       {
        "id": "A2004.claim_1",
-       "k": "confirmed",
+       "k": "published_minor",
        "label": "§11.2, last displayed expression and subsequent inference"
       }
      ],
@@ -79387,6 +79394,231 @@
        "id": "A3651.claim_93",
        "k": "proved",
        "label": "Cross-products, Lasso downdate and Stagewise cost · p.39 · aos183_xiv.tex lines 2942-2959 · algorith"
+      },
+      {
+       "id": "A4017.claim_10",
+       "k": "proved",
+       "label": "Lemma 6 · p.27 · aos183_xiv.tex lines 1941-1951"
+      },
+      {
+       "id": "A4017.claim_11",
+       "k": "proved",
+       "label": "Lemma 7 · p.28 · aos183_xiv.tex lines 1985-1998"
+      },
+      {
+       "id": "A4017.claim_13",
+       "k": "proved",
+       "label": "Lemma 9 · p.30 · aos183_xiv.tex lines 2238-2255"
+      },
+      {
+       "id": "A4017.claim_14",
+       "k": "proved",
+       "label": "Lemma 10 · p.31 · aos183_xiv.tex lines 2356-2375 · Eq. (5.37), arbitrary direction with defined quot"
+      },
+      {
+       "id": "A4017.claim_15",
+       "k": "proved",
+       "label": "Lemma 11 · p.34 · aos183_xiv.tex lines 2555-2559"
+      },
+      {
+       "id": "A4017.claim_16",
+       "k": "proved",
+       "label": "Lemma 12 · p.36 · aos183_xiv.tex lines 2741-2746"
+      },
+      {
+       "id": "A4017.claim_19",
+       "k": "proved",
+       "label": "Lemma 15 · p.44 · aos183_xiv.tex lines 3288-3310"
+      },
+      {
+       "id": "A4017.claim_22",
+       "k": "proved",
+       "label": "Table 1 · p.3 · aos183_xiv.tex lines 240-283"
+      },
+      {
+       "id": "A4017.claim_28",
+       "k": "proved",
+       "label": "Equation (2.1) · p.7 · aos183_xiv.tex lines 487-495"
+      },
+      {
+       "id": "A4017.claim_29",
+       "k": "proved",
+       "label": "Equation (2.7), signed equiangular vector · p.7 · aos183_xiv.tex lines 533-564"
+      },
+      {
+       "id": "A4017.claim_33",
+       "k": "proved",
+       "label": "Equation (2.18), correlations and active signs · p.9 · aos183_xiv.tex lines 662-676"
+      },
+      {
+       "id": "A4017.claim_34",
+       "k": "proved",
+       "label": "Equations (2.19)–(2.21) · p.10 · aos183_xiv.tex lines 689-713"
+      },
+      {
+       "id": "A4017.claim_36",
+       "k": "proved",
+       "label": "Equations (3.3)–(3.5), coefficient crossing · p.11 · aos183_xiv.tex lines 777-804"
+      },
+      {
+       "id": "A4017.claim_40",
+       "k": "proved",
+       "label": "Equation (3.7), alternating choice · p.12 · aos183_xiv.tex lines 858-868"
+      },
+      {
+       "id": "A4017.claim_41",
+       "k": "proved",
+       "label": "Two predictors, idealized Stagewise coincidence · p.13 · aos183_xiv.tex lines 870-876"
+      },
+      {
+       "id": "A4017.claim_42",
+       "k": "proved",
+       "label": "Equation (3.10), frequencies and update · p.13 · aos183_xiv.tex lines 878-899"
+      },
+      {
+       "id": "A4017.claim_43",
+       "k": "proved",
+       "label": "Negative weights and the positive cone · p.13 · aos183_xiv.tex lines 901-917"
+      },
+      {
+       "id": "A4017.claim_47",
+       "k": "proved",
+       "label": "Equation (3.17), pe at zero and at the mean · p.15 · aos183_xiv.tex lines 1026-1034"
+      },
+      {
+       "id": "A4017.claim_5",
+       "k": "proved",
+       "label": "Lemma 1 · p.22 · aos183_xiv.tex lines 1457-1472"
+      },
+      {
+       "id": "A4017.claim_51",
+       "k": "proved",
+       "label": "Positive Stagewise monotonicity · p.16 · aos183_xiv.tex lines 1108-1111"
+      },
+      {
+       "id": "A4017.claim_56",
+       "k": "proved",
+       "label": "Risk decomposition (4.2)–(4.3) · p.17 · aos183_xiv.tex lines 1184-1205"
+      },
+      {
+       "id": "A4017.claim_57",
+       "k": "proved",
+       "label": "Unbiased risk estimate (4.4)–(4.5) · p.18 · aos183_xiv.tex lines 1206-1219"
+      },
+      {
+       "id": "A4017.claim_58",
+       "k": "proved",
+       "label": "Degrees of freedom of a linear estimator · p.18 · aos183_xiv.tex lines 1219-1222"
+      },
+      {
+       "id": "A4017.claim_63",
+       "k": "proved",
+       "label": "Positive cone condition versus orthogonality · p.20 · aos183_xiv.tex lines 1346-1348"
+      },
+      {
+       "id": "A4017.claim_68",
+       "k": "proved",
+       "label": "Trace of the local matrix · p.21 · aos183_xiv.tex lines 1413-1416"
+      },
+      {
+       "id": "A4017.claim_70",
+       "k": "proved",
+       "label": "Lasso convexity, uniqueness and continuity · p.27 · aos183_xiv.tex lines 1963-1970"
+      },
+      {
+       "id": "A4017.claim_71",
+       "k": "proved",
+       "label": "Maximum correlation along a Lasso face · p.29 · aos183_xiv.tex lines 2137-2159"
+      },
+      {
+       "id": "A4017.claim_75",
+       "k": "proved",
+       "label": "Constraint 1 · p.33 · aos183_xiv.tex lines 2440-2450"
+      },
+      {
+       "id": "A4017.claim_76",
+       "k": "proved",
+       "label": "Constraint 2 · p.33 · aos183_xiv.tex lines 2452-2464"
+      },
+      {
+       "id": "A4017.claim_77",
+       "k": "proved",
+       "label": "Constraint 3 · p.33 · aos183_xiv.tex lines 2466-2473"
+      },
+      {
+       "id": "A4017.claim_78",
+       "k": "proved",
+       "label": "Constraint 4 · p.33 · aos183_xiv.tex lines 2475-2481"
+      },
+      {
+       "id": "A4017.claim_79",
+       "k": "proved",
+       "label": "Simultaneous additions and active-set selection · p.33 · aos183_xiv.tex lines 2516-2529"
+      },
+      {
+       "id": "A4017.claim_8",
+       "k": "proved",
+       "label": "Lemma 4 · p.25 · aos183_xiv.tex lines 1750-1760"
+      },
+      {
+       "id": "A4017.claim_80",
+       "k": "proved",
+       "label": "Constraint I · p.34 · aos183_xiv.tex lines 2588-2599"
+      },
+      {
+       "id": "A4017.claim_81",
+       "k": "proved",
+       "label": "Constraint II and equal decline rates · p.35 · aos183_xiv.tex lines 2608-2638"
+      },
+      {
+       "id": "A4017.claim_82",
+       "k": "proved",
+       "label": "Constraint III · p.35 · aos183_xiv.tex lines 2640-2656"
+      },
+      {
+       "id": "A4017.claim_83",
+       "k": "proved",
+       "label": "Largest support and strict inequality · p.35 · aos183_xiv.tex lines 2658-2667"
+      },
+      {
+       "id": "A4017.claim_85",
+       "k": "proved",
+       "label": "Projections (6.9)–(6.10) · p.36 · aos183_xiv.tex lines 2695-2717"
+      },
+      {
+       "id": "A4017.claim_86",
+       "k": "proved",
+       "label": "Figure 9, nearest face and normalized equiangular vector · p.36 · aos183_xiv.tex lines 2718-2739"
+      },
+      {
+       "id": "A4017.claim_88",
+       "k": "proved",
+       "label": "Equation (6.19) and optimal squared-error decrease · p.38 · aos183_xiv.tex lines 2881-2894"
+      },
+      {
+       "id": "A4017.claim_89",
+       "k": "proved",
+       "label": "Equation (6.20) · p.39 · aos183_xiv.tex lines 2894-2901"
+      },
+      {
+       "id": "A4017.claim_9",
+       "k": "proved",
+       "label": "Lemma 5 · p.27 · aos183_xiv.tex lines 1846-1862"
+      },
+      {
+       "id": "A4017.claim_90",
+       "k": "proved",
+       "label": "Equation (6.21) · p.39 · aos183_xiv.tex lines 2902-2907 · §6.3, generic unit direction just before c"
+      },
+      {
+       "id": "A4017.claim_92",
+       "k": "proved",
+       "label": "LARS computational order · p.39 · aos183_xiv.tex lines 2926-2941"
+      },
+      {
+       "id": "A4017.claim_93",
+       "k": "proved",
+       "label": "Cross-products, Lasso downdate and Stagewise cost · p.39 · aos183_xiv.tex lines 2942-2959 · algorith"
       }
      ],
      "history": [
@@ -80175,13 +80407,6 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_10",
-       "label": "Lemma 6 · p.27 · aos183_xiv.tex lines 1941-1951",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_100",
        "label": "Remark A.1 · p.46 · aos183_xiv.tex lines 3462-3474 · weak differentiability with a.e. representative",
        "why": "",
@@ -80191,14 +80416,7 @@
       {
        "id": "A4017.claim_102",
        "label": "Centered design row rank in the wide case · PDF p.40 §7",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_11",
-       "label": "Lemma 7 · p.28 · aos183_xiv.tex lines 1985-1998",
-       "why": "",
+       "why": "Section 7 says that in the wide case LARS “terminates at the saturated least squares fit after n−1 variables have entered the active set,” and explains that “the columns of X have been mean centered, and hence it has row-rank n−1.” The Lean hypothesis retains only centering and unit length but concludes full spanning of the centered subspace, silently adding the maximal-rank/saturation condition; duplicated centered unit columns give a satisfiable counterexample.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80210,37 +80428,9 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_13",
-       "label": "Lemma 9 · p.30 · aos183_xiv.tex lines 2238-2255",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_14",
-       "label": "Lemma 10 · p.31 · aos183_xiv.tex lines 2356-2375 · Eq. (5.37), arbitrary direction with defined quot",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_15",
-       "label": "Lemma 11 · p.34 · aos183_xiv.tex lines 2555-2559",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_16",
-       "label": "Lemma 12 · p.36 · aos183_xiv.tex lines 2741-2746",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_17",
        "label": "Lemma 13 · p.42 · aos183_xiv.tex lines 3112-3117",
-       "why": "",
+       "why": "The printed sentence says: “For each k, 0 ≤ k ≤ m, there is an open set G_k of full measure on which A_k(y) and A_{k+1}(y) are locally fixed and differ by 1.” At k=m this is not satisfiable for the Lean track semantics: there is no next variable-selection stage, so lsrEntry at m+1 returns the final active set and the required symmetric-difference cardinality cannot be 1. The Lean retains the printed boundary rather than silently correcting it to k<m.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80248,13 +80438,6 @@
        "id": "A4017.claim_18",
        "label": "Lemma 14 · p.43 · aos183_xiv.tex lines 3192-3203",
        "why": "还需由本引理明列的假设推出最小比值在邻域中唯一及步长与估计的 Lipschitz 控制。",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_19",
-       "label": "Lemma 15 · p.44 · aos183_xiv.tex lines 3288-3310",
-       "why": "",
        "replacement": "A4061",
        "matched": true
       },
@@ -80280,13 +80463,6 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_22",
-       "label": "Table 1 · p.3 · aos183_xiv.tex lines 240-283",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_23",
        "label": "Figure 1 (left), Lasso at t=1000 and OLS endpoint · p.4 · aos183_xiv.tex lines 329-345",
        "why": "表一已验证。仍缺完整数据上 t=1000 的四个非零坐标及 t=3460.00 的最优性证书。",
@@ -80303,21 +80479,7 @@
       {
        "id": "A4017.claim_27",
        "label": "Support after k steps · p.6 · aos183_xiv.tex lines 483-486",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_28",
-       "label": "Equation (2.1) · p.7 · aos183_xiv.tex lines 487-495",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_29",
-       "label": "Equation (2.7), signed equiangular vector · p.7 · aos183_xiv.tex lines 533-564",
-       "why": "",
+       "why": "The printed sentence says: “LARS builds up estimates … in successive steps, each step adding one covariate to the model, so that after \\(k\\) steps just \\(k\\) of the \\(\\widehat\\beta_j\\)'s are nonzero.” Lean instead evaluates both conclusions at index \\(k+1\\), so it states the support-size assertion after \\(k+1\\) steps rather than after \\(k\\) steps.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80331,35 +80493,21 @@
       {
        "id": "A4017.claim_30",
        "label": "Equations (2.15)–(2.16) · p.8 · aos183_xiv.tex lines 626-640",
-       "why": "",
+       "why": "The paper prints “\\(c_j(\\gamma)=\\widehat c_j-\\gamma a_j\\)” and, for \\(j\\in\\mathcal A\\), “\\(\\vert c_j(\\gamma)\\vert=\\widehat C-\\gamma A_{\\mathcal A}\\)” in the discussion for \\(\\gamma>0\\). Lean silently adds the restriction \\(g\\le C/a\\) to the second identity; without that restriction the signed calculation yields \\(|C-ga|\\), so the added bound changes the printed proposition rather than merely making an existing hypothesis explicit.",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_31",
        "label": "First joining time in (2.13) · p.8 · aos183_xiv.tex lines 639-651",
-       "why": "",
+       "why": "The paper says that γ is “the smallest positive value of γ such that some new index ̂j joins the active set,” and that “̂j is the minimizing index.” The final Lean conjunct strengthens this to uniqueness: for every inactive j meeting at the chosen time, it asserts that no other inactive index can also attain the new maximum, although the printed presentation of (2.13) permits simultaneous minimizers unless a one-at-a-time hypothesis is added.",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_32",
        "label": "Figure 3, diabetes LARS path and entry order · p.9 · aos183_xiv.tex lines 607-623",
-       "why": "尚缺对十列全部进入次序、十步长度和三种曲线路径不相等的精确证书。",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_33",
-       "label": "Equation (2.18), correlations and active signs · p.9 · aos183_xiv.tex lines 662-676",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_34",
-       "label": "Equations (2.19)–(2.21) · p.10 · aos183_xiv.tex lines 689-713",
-       "why": "",
+       "why": "The caption states that the variables enter “in order 3, 9, 4, 7, …, 1,” and the text says the coefficient tracks are “nearly but not exactly the same as either the Lasso or Stagewise tracks.” The Lean statement captures the entry order and mere nonidentity of the paths, but nonidentity does not express the printed “nearly”/“slightly different” comparison; no closeness or tolerance is formalized.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80371,23 +80519,16 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_36",
-       "label": "Equations (3.3)–(3.5), coefficient crossing · p.11 · aos183_xiv.tex lines 777-804",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_37",
        "label": "Sign violation beyond a first drop · p.12 · aos183_xiv.tex lines 805-812",
-       "why": "",
+       "why": "The paper says: “If ˜γ is less than γ̂ … then β_j(γ) cannot be a Lasso solution for γ > ˜γ since the sign restriction (3.1) must be violated: β_˜j(γ) has changed sign while c_˜j(γ) has not.” It identifies one minimizing covariate x_˜j, whereas the Lean claim requires the sign violation for every coordinate tied at the first zero, an additional assertion not printed.",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_38",
        "label": "Monotone active set, single changes and jitter · p.12 · aos183_xiv.tex lines 836-842",
-       "why": "已证普通步的集合包含。仍需证明任意小的居中响应扰动可以同时消除各次进入与退出并列。",
+       "why": "The paper states: “‘One at a time’ means that the increases and decreases never involve more than a single index j. This is the usual case for quantitative data and can always be realized by adding a little jitter to the y values.” The formalized rqSingle also requires the active set minus the nonzero support to have cardinality one at the final OLS state, where both are the full set under full rank; hence its jitter existence conjunct is vacuous rather than the printed perturbation claim.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80402,34 +80543,6 @@
        "id": "A4017.claim_4",
        "label": "Theorem 4 · p.20 · aos183_xiv.tex lines 1354-1358",
        "why": "已核验正锥的实例和部分几何引理，尚未完成正锥下的绝对连续性和期望积分论证。",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_40",
-       "label": "Equation (3.7), alternating choice · p.12 · aos183_xiv.tex lines 858-868",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_41",
-       "label": "Two predictors, idealized Stagewise coincidence · p.13 · aos183_xiv.tex lines 870-876",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_42",
-       "label": "Equation (3.10), frequencies and update · p.13 · aos183_xiv.tex lines 878-899",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_43",
-       "label": "Negative weights and the positive cone · p.13 · aos183_xiv.tex lines 901-917",
-       "why": "",
        "replacement": "A4061",
        "matched": true
       },
@@ -80455,72 +80568,30 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_47",
-       "label": "Equation (3.17), pe at zero and at the mean · p.15 · aos183_xiv.tex lines 1026-1034",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_49",
        "label": "Positive Lasso, (3.18)–(3.19) · p.16 · aos183_xiv.tex lines 1080-1104",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_5",
-       "label": "Lemma 1 · p.22 · aos183_xiv.tex lines 1457-1472",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_51",
-       "label": "Positive Stagewise monotonicity · p.16 · aos183_xiv.tex lines 1108-1111",
-       "why": "",
+       "why": "The printed passage says: “Constraint (1.5) can be strengthened to … T(β̂) ≤ t and all β̂_j ≥ 0,” and then specifies the changes to active-set selection, signs and (2.13); these are actually equations (3.15)–(3.16), not (3.18)–(3.19). The Lean statement additionally requires rrPlusPost, including exactly one zero-coefficient maximal-correlation index at every step, a one-at-a-time-style restriction absent from this passage. It also strengthens the informal algorithm description into an existence",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_52",
        "label": "LARS–OLS hybrid, equation (3.20) · p.16 · aos183_xiv.tex lines 1113-1131",
-       "why": "",
+       "why": "The paper states the hybrid identity immediately after “After k steps the LARS algorithm has identified a set A_k,” without restricting k to be less than m; the displayed identity is numbered (3.17), not (3.20). The Lean proposition adds k < m, excluding the final full-model step even though its convention γ̂_m = γ̄_m makes ρ=1 and the displayed identity remains well-defined there.",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_54",
        "label": "Main effects first, diabetes interaction example · p.17 · aos183_xiv.tex lines 1141-1149",
-       "why": "六对交互列已定义，尚缺原设计前四步选择和重启动后完整合法轨迹的精确证书。",
+       "why": "The paper says: “having obtained A₄ = {3, 9, 4, 7} for the diabetes study,” and then says to replace y by “y − μ̂₄.” The Lean statement instead requires P.A 3 = {2,8,3,6} (zero-based {3,9,4,7}) while subtracting the fit at P.b 4, mixing the paper’s four-step active-set index with a different residual index. This off-by-one mismatch changes the stated example.",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_55",
        "label": "Backward Lasso and direction recovery · p.17 · aos183_xiv.tex lines 1151-1174",
-       "why": "逆向检查全部事件须排除更早的零点和新列并列，尚未证明逆向序列逐段与正向一致。",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_56",
-       "label": "Risk decomposition (4.2)–(4.3) · p.17 · aos183_xiv.tex lines 1184-1205",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_57",
-       "label": "Unbiased risk estimate (4.4)–(4.5) · p.18 · aos183_xiv.tex lines 1206-1219",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_58",
-       "label": "Degrees of freedom of a linear estimator · p.18 · aos183_xiv.tex lines 1219-1222",
-       "why": "",
+       "why": "The paper says: “Assuming that all the coordinates of β̄_m are nonzero, their signs must agree with the signs s_j that the current correlations had during the final LARS step. This allows us to calculate the last equiangular direction.” The backward-navigation paragraph does not impose the additional lsrOneAtTime hypothesis that the Lean proposition requires for the entire run, so the formal statement covers only a restricted subclass of the printed situation.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80534,21 +80605,14 @@
       {
        "id": "A4017.claim_61",
        "label": "Approximate risk rule (4.10) · p.19 · aos183_xiv.tex lines 1291-1303",
-       "why": "",
+       "why": "The printed rule is approximate: “we can estimate the risk of a k-step LARS estimator … by” the displayed expression, introduced from “If (4.9) can be believed.” The first equality therefore turns an approximation into an exact identity. More seriously, the second conjunct asserts equality for an arbitrary covariance-based df, whereas the paper's explanation is that a k-preselected-predictor OLS estimator has df = k; the stronger Lean assertion does not follow from the quoted text.",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_62",
        "label": "Figure 7, two empirical Cp minima · p.19 · aos183_xiv.tex lines 1305-1323",
-       "why": "保留印刷第 7、16 步。复算在二次设计给出第 15 步，尚缺比较全部步骤的精确证书，未据此证伪。",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_63",
-       "label": "Positive cone condition versus orthogonality · p.20 · aos183_xiv.tex lines 1346-1348",
-       "why": "",
+       "why": "The paper's Figure 7 caption says the “m = 10 model has smallest Cp at k = 7” and the “m = 64 model has smallest Cp at k = 16,” so the intended step indices are read correctly. However, the encoded first diabetes row does not match Table 1: the third seven-digit archive chunk is 0048598, yielding 4.8598, instead of 0004900, which would yield the printed 4.9. Thus the concrete data underlying both purported empirical minima are not the printed data, and the exact minima cannot be accepted as a fo",
        "replacement": "A4061",
        "matched": true
       },
@@ -80574,13 +80638,6 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_68",
-       "label": "Trace of the local matrix · p.21 · aos183_xiv.tex lines 1413-1416",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_7",
        "label": "Lemma 3 · p.25 · aos183_xiv.tex lines 1705-1708 · §4.3, prop:regularity",
        "why": "尚未完成该正锥条件下完整算法估计连续性和坐标绝对连续性的 Lean 证明。",
@@ -80588,23 +80645,9 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_70",
-       "label": "Lasso convexity, uniqueness and continuity · p.27 · aos183_xiv.tex lines 1963-1970",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_71",
-       "label": "Maximum correlation along a Lasso face · p.29 · aos183_xiv.tex lines 2137-2159",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_72",
        "label": "Figure 8, twelve knots and tangent at 1000 · p.30 · aos183_xiv.tex lines 2257-2270",
-       "why": "尚未核实十二个结点与全部区间的精确轨迹、样条拼接及 t=1000 的切线。",
+       "why": "The paper's Figure 7 caption says: “points indicate the 12 modified LARS steps of Figure 1,” and its text specifies “the arrowed point … at t = 1000.” The Lean spline predicate only requires the existence of some finite knot sequence, not that this sequence has exactly 12 knots, so the advertised twelve-knot content is not formalized; also the source labels this figure Figure 7, not Figure 8.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80618,119 +80661,7 @@
       {
        "id": "A4017.claim_74",
        "label": "Equation (5.43), lower bound and equality · p.32 · aos183_xiv.tex lines 2406-2424",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_75",
-       "label": "Constraint 1 · p.33 · aos183_xiv.tex lines 2440-2450",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_76",
-       "label": "Constraint 2 · p.33 · aos183_xiv.tex lines 2452-2464",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_77",
-       "label": "Constraint 3 · p.33 · aos183_xiv.tex lines 2466-2473",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_78",
-       "label": "Constraint 4 · p.33 · aos183_xiv.tex lines 2475-2481",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_79",
-       "label": "Simultaneous additions and active-set selection · p.33 · aos183_xiv.tex lines 2516-2529",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_8",
-       "label": "Lemma 4 · p.25 · aos183_xiv.tex lines 1750-1760",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_80",
-       "label": "Constraint I · p.34 · aos183_xiv.tex lines 2588-2599",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_81",
-       "label": "Constraint II and equal decline rates · p.35 · aos183_xiv.tex lines 2608-2638",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_82",
-       "label": "Constraint III · p.35 · aos183_xiv.tex lines 2640-2656",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_83",
-       "label": "Largest support and strict inequality · p.35 · aos183_xiv.tex lines 2658-2667",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_85",
-       "label": "Projections (6.9)–(6.10) · p.36 · aos183_xiv.tex lines 2695-2717",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_86",
-       "label": "Figure 9, nearest face and normalized equiangular vector · p.36 · aos183_xiv.tex lines 2718-2739",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_88",
-       "label": "Equation (6.19) and optimal squared-error decrease · p.38 · aos183_xiv.tex lines 2881-2894",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_89",
-       "label": "Equation (6.20) · p.39 · aos183_xiv.tex lines 2894-2901",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_9",
-       "label": "Lemma 5 · p.27 · aos183_xiv.tex lines 1846-1862",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_90",
-       "label": "Equation (6.21) · p.39 · aos183_xiv.tex lines 2902-2907 · §6.3, generic unit direction just before c",
-       "why": "",
+       "why": "The printed bound is “ΔS ≥ -2Ĉ·ΔT + A_A²·(ΔT)²,” with equality for the equiangular direction, and the Lean captures that part. However, the final Lean condition compares 2K with 2||X(d/L)|| after normalization by L, whereas the printed comparison concerns the unnormalized second derivative S̈(0) and even prints the anomalous minimum “2 A_A”; this changes the asserted curvature inequality rather than merely transcribing the printed formula.",
        "replacement": "A4061",
        "matched": true
       },
@@ -80742,37 +80673,23 @@
        "matched": true
       },
       {
-       "id": "A4017.claim_92",
-       "label": "LARS computational order · p.39 · aos183_xiv.tex lines 2926-2941",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
-       "id": "A4017.claim_93",
-       "label": "Cross-products, Lasso downdate and Stagewise cost · p.39 · aos183_xiv.tex lines 2942-2959 · algorith",
-       "why": "",
-       "replacement": "A4061",
-       "matched": true
-      },
-      {
        "id": "A4017.claim_94",
        "label": "Saturation of the three wide LARS paths",
-       "why": "需核验三种宽设计路径的终止、饱和投影和曾进入的活动列数。",
+       "why": "The paper says LARS “terminates at the saturated least squares fit after n−1 variables have entered the active set,” but its next Lasso remark says the “number of different variables ever to have entered the model during the entire sequence can be—and typically is—greater than n−1.” The Lean conclusion bounds the union of all active sets over the entire path to equal n−1 for every mode, including Lasso and Stagewise, which is not the printed saturation statement. Moreover, lsrWide does not inclu",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_95",
        "label": "Lasso nonzero bound in the wide case · p.40 · aos183_xiv.tex lines 2972-2976",
-       "why": "需核验宽设计实际路径的 Lasso 最优性和最终解的非零系数上界。",
+       "why": "The printed statement is that “a Lasso fit can have no more than n−1 (mean centered) variables with nonzero coefficients,” in a discussion expressly saying that the centered design “has row-rank n−1.” The Lean hypothesis lsrWide supplies only centering and unit length, not that row-rank property. For example, in R³ three identical centered unit columns with response equal to their common column admit a Lasso run ending with all three coefficients nonzero, exceeding n−1=2.",
        "replacement": "A4061",
        "matched": true
       },
       {
        "id": "A4017.claim_99",
        "label": "Multiple points and discontinuity · p.45 · aos183_xiv.tex lines 3343-3354",
-       "why": "需验证多重进入零测、局部双重进入反例以及正锥下的连续性。",
+       "why": "The paper defines a multiple point as one where “two or more variables enter at the same time” and says that “the positive cone condition prevents such discontinuities.” The Lean positive-cone conclusion applies only to lsrDouble, which requires exactly two distinct new indices, so it omits multiple points of multiplicity three or higher. The almost-everywhere nonmultiplicity clause and the existential double-point discontinuity do match the printed discussion, but the universal prevention state",
        "replacement": "A4061",
        "matched": true
       },
@@ -81391,11 +81308,11 @@
       87,
       0,
       21,
-      127
+      172
      ],
      "todo": 0,
      "wait": 108,
-     "done": 127,
+     "done": 172,
      "act": false
     },
     {
