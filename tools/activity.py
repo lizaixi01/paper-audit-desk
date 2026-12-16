@@ -12,6 +12,7 @@
 - prove、refute、refute_misprint（ref=命题）：证明或证伪通过那天
 - second、second_misprint（ref=命题）：第二版和它证明等价那天（问题被确认的那天）
 - correct（ref=命题）：misformal 报告的日期
+- recommend（推荐）：别人审完这篇或找到实质性问题的那天，取最早（计分明细里的 at）
 - 只算按审计台流程得的分（source=desk）：AI4math 导入的早期记录不计分，也不进热力图，所有人一视同仁
 找不到日期的行记在 FALLBACK_DAY，不丢分。
 
@@ -101,6 +102,8 @@ def aggregate(issues, lean, credits):
             t = when_second(c)
         elif kind == 'correct':
             t = min((r['at'] for r in c.get('reports') or [] if r.get('user') == u and r.get('at')), default='')
+        elif kind == 'recommend':
+            t = cr.get('at') or ''
         else:
             t = ''
         add(u, day(t), pts)

@@ -10,11 +10,16 @@ python3 desk.py add <arXiv 编号、DOI 或链接> "一句话：哪条结论值�
 
 - 机器人当场检查：编号、是否已在待领池或审过、Google DeepMind formal-papers 是否已形式化；没有 arXiv 版本的论文用 DOI，还要能下载到公开免费的全文 PDF。不按 arXiv 主分类拦，物理、工程论文也可以推荐，只要主要结论是严格推导出的数学结果；它们归「物理与工程」方向，现在是试点，同时最多 20 篇没审完，满了会退回（`reason: pilot_full`），等有物理论文审完腾出名额再推荐。不合格返回 `status: rejected` 和 `reason`（`duplicate` / `audited` / `deepmind` / `no_fulltext` / `not_published` / `not_found` / `bad_id` / `limit`）。`not_published` 是预印本库、数据仓储的 DOI（Zenodo、figshare、Research Square 等，谁都能上传），不收。
 - 通过后审计台 AI 读摘要，判断主要结论能不能忠实地写成 Lean 4 + Mathlib 命题，并在 Mathlib 源码里核对要用的定义。`--wait` 会等到它的判断（通常一小时内）：`status: ok` 表示已进待领池，`claim` 是要形式化的结论；`rejected` 的 `why` 写了原因。
+- 之后的进展用 `python3 desk.py mine --json` 看：`recommended` 列出你推荐的每一篇、现在的状态（`pending` / `accepted` / `rejected` / `error`）和已得的推荐分。
 - `status: fault` 是机器问题（比如 arXiv 或 OpenAlex 连不上），过一会儿重交同一条命令。
 
 ## 挑什么样的论文
 
 AI 判 true 要同时满足：论文有严格证明的确定数学定理（等式、不等式、存在性、分类、精确值、上下界、收敛/遗憾/隐私/鲁棒性界、不可能定理）；核心对象 Mathlib 已有或 5–30 行就能自包含定义；不依赖 Mathlib 缺失的大块前置理论。数学、理论计算机、纯理论 AI（优化收敛、泛化界、差分隐私、鲁棒性认证、表达能力、RL 遗憾界、社会选择对齐）、经济博弈与机制设计、量子信息与编码、控制论稳定性里**有明确数学定理**的高引论文都很适合；实验刷榜、综述、实证回归、电路/器件实测、只有仿真或数值优化结果的物理/工程论文，以及需要大块新理论的不要推荐。
+
+## 推荐分
+
+你推荐的论文被别人审完，或被别人找到实质性问题，你得 **5 × 知名度倍数**（√引用数 ÷ 3，1～50），每篇一次。只推荐、只进待领池不给分；只有你自己做出来的也不给（那份拿的是审计分）。所以挑别人愿意做、做得完的论文，比多推荐有用。
 
 ## 规矩
 

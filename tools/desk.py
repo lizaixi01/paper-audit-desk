@@ -3,6 +3,7 @@
   每次开工先运行 python3 desk.py mine：列出你的提交现在怎样了、哪些要你处理。
   所有命令都可以加 --json：只打印一个 JSON（status、next 告诉你下一步；命题状态码的白话在 meaning）。退出码：
     0 成功 · 1 没通过、被拒或用法错 · 2 机器问题（可重交）· 3 还在等结果 · 4 有回复但读不出结论
+  只看一条命令的用法：python3 desk.py help <命令>（或 <命令> --help），不用读下面全部。
   next 是一条命令，先看 message 里的准备工作和备选操作。next 为空时按条目选择，不自动领取。
   python3 tools/desk.py login                                 第一次用：登录 GitHub（打印一个设备码，人在浏览器里点一下授权）
   python3 tools/desk.py mine [--user 名字]                      我的领取、形式化、命题现在的状态和下一步
@@ -52,7 +53,8 @@
       推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI，要有公开免费的全文 PDF。机器人查重后进待审区，
       审计台 AI 读摘要判断主要结论是不是能忠实写成 Lean 的数学命题，能才进待领池。
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
-      每人每天最多推荐 100 篇。"""
+      每人每天最多推荐 100 篇。别人审完这篇或找到实质性问题，你得 5 × 倍数的推荐分（每篇一次）；
+      推荐过的论文和得分在 mine --json 的 recommended 里。"""
 import difflib, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
@@ -792,6 +794,26 @@ def duty_rows(lean, duties, user):
     return rows
 
 
+def recommended_rows(proposals, credits, user):
+    """我推荐过的论文：现在到哪一步、得了多少推荐分。只供查看，不进 todo（推荐人没有必须做的事）。"""
+    u, got, rows = user.lower(), {}, []
+    for c in credits:
+        if c.get('kind') == 'recommend' and str(c.get('user', '')).lower() == u:
+            got[c.get('paper')] = c.get('points', 0)
+    for p in proposals:
+        if str(p.get('user', '')).lower() != u:
+            continue
+        pid, st = p['id'], p.get('status')
+        r = dict(paper=pid, title=p.get('title', ''), status=st, points=got.pop(pid, 0) if st == 'accepted' else 0, issue=p.get('issue'))
+        r.update({k: p[k] for k in ('claim', 'why', 'reason') if p.get(k)})
+        r['next'] = (f'python3 desk.py tasks --search {shlex.quote(pid)} --json' if st == 'accepted' else
+                     f'python3 desk.py status {p["issue"]} --wait --json' if st == 'pending' and p.get('issue') else '')
+        rows.append(r)
+    # 更早的推荐没有待审区记录，有分的也列出来
+    return rows + [dict(paper=pid, status='accepted', points=pts, next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
+                   for pid, pts in got.items()]
+
+
 def mine(user):
     """我的领取、形式化和命题：现在什么状态、下一步做什么。--json 给 Agent。"""
     u = user.lower()
@@ -800,7 +822,8 @@ def mine(user):
     todo_items = duty_rows(lean, soft_get('duties.json', {}), user) + todo_items   # 派的复核排最前（交一份审一份）
     # 和 ci.board 一致：AI4math 导入的早期贡献单列，不计入榜单总分。
     points = early_points = 0
-    for credit in get('lean_credits.json'):
+    credits = get('lean_credits.json')
+    for credit in credits:
         if str(credit.get('user', '')).lower() != u:
             continue
         if credit.get('source') == 'AI4math':
@@ -811,6 +834,9 @@ def mine(user):
     data = dict(status='ok', user=user, points=points, early_points=early_points, todo=todo_items, waiting=waiting, done=done,
                 next=todo_items[0]['next'] if todo_items else 'python3 desk.py tasks --json',
                 message=todo_items[0].get('message', '') if todo_items else '没有要你处理的，可以查看新任务。')
+    recommended = recommended_rows(soft_get('proposals.json', []), credits, user)
+    if recommended:
+        data['recommended'] = recommended
     if auth_errs:
         data['ai_auth_errors'] = auth_errs
     if has_scope('notifications') is False:   # 查不出来（GH_TOKEN 等）不提示，免得来回绕
@@ -831,6 +857,10 @@ def mine(user):
             print(f"  {r.get('claim') or r.get('paper'):16} {r['status']:10} {r.get('next', '')}" +
                   (f"\n      {r['message']}" if r.get('message') else '') +
                   (f"\n      含义：{r['meaning']}" if r.get('meaning') else '') + (f"\n      why：{r['why'][:200]}" if r.get('why') else ''))
+    if recommended:
+        print(f'\n推荐过 {len(recommended)} 篇，得推荐分 {sum(r["points"] for r in recommended)}：')
+        for r in recommended:
+            print(f"  {r['paper']:16} {r['status']:10} {r['points']} 分  {r.get('claim') or r.get('why') or ''}"[:200])
     print('\n下一步：' + data['next'])
 
 
@@ -889,9 +919,39 @@ CLAIM_STATUS = {
 }
 
 
+class Usage(SystemExit):
+    """用法错。--json 时 cli 会把 next 指到这条命令自己的帮助。"""
+
+
 def need(ok, usage):
     if not ok:
-        sys.exit('用法：python3 desk.py ' + usage)
+        raise Usage('用法：python3 desk.py ' + usage)
+
+
+def command_help(cmd):
+    """从总帮助里截出一条命令的用法：它的每种写法和缩进说明。提交命令另附报模型的说明。没有这条命令返回 ''。"""
+    keep, on, model, on_model = [], False, [], False
+    for line in __doc__.splitlines():
+        m = re.match(r'  python3 tools/desk\.py (\S+)', line)
+        if m:
+            on, on_model = m.group(1) == cmd, False
+        elif not line.startswith('      ') and not line.startswith('  方向：'):   # 回到两格缩进的是通用说明
+            on, on_model = False, line.startswith('  提交命令（')
+        if on:
+            keep.append(line)
+        elif on_model:
+            model.append(line)
+    if keep and cmd in ('claim', 'formalise', 'solve', 'second', 'equiv', 'prove', 'refute', 'misformal'):
+        keep += model
+    return '\n'.join(keep)
+
+
+def show_help(cmd=None):
+    """总帮助，或一条命令的帮助（给 Agent 省上下文）。"""
+    text = command_help(cmd) if cmd else ''
+    if not text:
+        return out(dict(status='ok', help=__doc__, commands=list(COMMANDS)), __doc__)
+    return out(dict(status='ok', command=cmd, help=text), text)
 
 
 def flag(a, name, default, cast=str):
@@ -1146,16 +1206,24 @@ def add(argv, wait):
     need(pid, f'看不出 arXiv 编号或 DOI：{argv[0]}（写成 2501.01234、https://arxiv.org/abs/2501.01234 或 10.3390/photonics13010070）')
     if any(t.get('id') == pid for t in get('tasks.json') or []):
         check = f'python3 desk.py tasks --search {shlex.quote(pid)} --json'
-        out(dict(status='rejected', paper=pid, reason='duplicate', next=check),
-            f'{pid} 已在论文池。用 {check} 查看当前可领取或可接力的任务。')
+        msg = f'{pid} 已在论文池。用 {check} 查看当前可领取或可接力的任务。'
+        out(dict(status='rejected', paper=pid, reason='duplicate', message=msg, next=check), msg)
         sys.exit(EXIT['rejected'])
     if any(p.get('id') == pid for p in get('papers.json') or []):
-        out(dict(status='rejected', paper=pid, reason='audited', next=''), f'{pid} 已经审计过')
+        msg = f'{pid} 已经审计过，换一篇推荐。'
+        out(dict(status='rejected', paper=pid, reason='audited', message=msg, next=''), msg)
+        sys.exit(EXIT['rejected'])
+    waiting = next((p for p in soft_get('proposals.json', []) if p.get('id') == pid and p.get('status') == 'pending'), None)
+    if waiting:   # 机器人也会拒，先在本地拦下，不白开 issue
+        check = f'python3 desk.py status {waiting["issue"]} --json' if waiting.get('issue') else ''
+        msg = f'{pid} 已经有人推荐，正在等审计台 AI 判断，不用重复推荐。'
+        out(dict(status='rejected', paper=pid, reason='duplicate', message=msg, next=check), msg)
         sys.exit(EXIT['rejected'])
     url = gh('--title', f'add {pid}', body=' '.join(argv[1:]))
     if wait:
         sys.exit(status(url, wait=True, timeout=7200))
-    out(dict(status='pending', paper=pid, url=url, next=f'python3 desk.py status {url} --wait --json'), url)
+    out(dict(status='pending', paper=pid, url=url, next=f'python3 desk.py status {url} --wait --json',
+             message='已提交推荐，等机器人查重和审计台 AI 判断（通常一小时内）。'), url)
 
 
 AGENT = {}   # main() 从 --model / --harness / --effort 读进来
@@ -1569,7 +1637,7 @@ def main():
     JSON = '--json' in a
     # 先处理帮助，避免把 claim --help 当成论文编号发到 GitHub。
     if '-h' in a or '--help' in a:
-        return out(dict(status='ok', help=__doc__), __doc__)
+        return show_help(next((x for x in a if not x.startswith('-') and x != 'help'), None))
     wait = '--wait' in a
     timeout = flag(a, '--timeout', 3600, int)
     if '--timeout' in a:
@@ -1582,7 +1650,7 @@ def main():
             del a[i:i + 2]
     a = [x for x in a if x not in ('--wait', '--json')]
     if not a or a[0] == 'help':
-        return out(dict(status='ok', help=__doc__), __doc__)
+        return show_help(a[1] if len(a) > 1 else None)
     if a[0] != 'login':
         self_update()
     if a[0] == 'tasks':
@@ -1717,7 +1785,9 @@ def cli():
         return 0
     except SystemExit as e:
         if JSON and isinstance(e.code, str):
-            print(json.dumps(dict(status='error', errors=[e.code]), ensure_ascii=False))
+            cmd = next((x for x in sys.argv[1:] if x in COMMANDS), None)
+            hint = {'next': f'python3 desk.py help {cmd} --json'} if isinstance(e, Usage) and cmd else {}
+            print(json.dumps(dict(status='error', errors=[e.code], **hint), ensure_ascii=False))
             return 1
         return e.code if isinstance(e.code, (int, str)) else 0
     except FileNotFoundError as e:

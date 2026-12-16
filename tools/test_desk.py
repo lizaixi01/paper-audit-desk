@@ -78,9 +78,24 @@ class CommandLine(unittest.TestCase):
                 desk.main()
                 update.assert_not_called()
                 if '--json' in args:
-                    self.assertEqual(json.loads(buf.getvalue()), dict(status='ok', help=desk.__doc__))
+                    text = json.loads(buf.getvalue())['help']
                 else:
-                    self.assertEqual(buf.getvalue().strip(), desk.__doc__.strip())
+                    text = buf.getvalue()
+                cmd = args[0] if not args[0].startswith('-') else None
+                self.assertEqual(text.strip(), (desk.command_help(cmd) if cmd else desk.__doc__).strip())
+
+    def test_every_command_has_its_own_help(self):
+        for cmd in desk.COMMANDS:
+            text = desk.command_help(cmd)
+            self.assertTrue(text.startswith(f'  python3 tools/desk.py {cmd}'), cmd)
+            self.assertLess(len(text), len(desk.__doc__) / 3, cmd)
+        self.assertEqual(desk.command_help('nope'), '')
+
+    def test_usage_error_points_to_command_help(self):
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'self_update'), mock.patch.object(sys, 'argv', ['desk.py', 'add', '--json']), redirect_stdout(buf):
+            self.assertEqual(desk.cli(), 1)
+        self.assertEqual(json.loads(buf.getvalue())['next'], 'python3 desk.py help add --json')
 
     def test_invalid_claim_arguments_do_not_open_issue(self):
         for args in ([], ['--topci', 'ai'], ['--bad'], ['2501.00001', '--waite'], ['2501.00001', '--model']):
@@ -1219,6 +1234,26 @@ class Add(unittest.TestCase):
                 self.assertRaises(SystemExit) as e:
             desk.add(['https://arxiv.org/abs/2501.00001v2'], wait=False)
         self.assertEqual((e.exception.code, calls), (1, []))
+
+    def test_pending_proposal_does_not_open_issue(self):
+        data = {'tasks.json': [], 'papers.json': [], 'proposals.json': [dict(id='2501.00001', status='pending', issue=7)]}
+        calls, buf = [], io.StringIO()
+        with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), \
+                mock.patch.object(desk.subprocess, 'run', fake_run('', calls)), redirect_stdout(buf), \
+                self.assertRaises(SystemExit) as e:
+            desk.add(['2501.00001'], wait=False)
+        r = json.loads(buf.getvalue())
+        self.assertEqual((e.exception.code, calls, r['reason'], r['next']), (1, [], 'duplicate', 'python3 desk.py status 7 --json'))
+
+    def test_recommended_rows_show_state_and_points(self):
+        props = [dict(id='1', user='Me', status='accepted', claim='c', issue=1), dict(id='2', user='me', status='pending', issue=2),
+                 dict(id='3', user='me', status='rejected', why='w', issue=3), dict(id='4', user='x', status='accepted', issue=4)]
+        credits = [dict(user='me', kind='recommend', paper='1', points=24), dict(user='me', kind='audit', paper='1', points=9),
+                   dict(user='me', kind='recommend', paper='old', points=5)]
+        rows = desk.recommended_rows(props, credits, 'me')
+        self.assertEqual([(r['paper'], r['status'], r['points']) for r in rows],
+                         [('1', 'accepted', 24), ('2', 'pending', 0), ('3', 'rejected', 0), ('old', 'accepted', 5)])
+        self.assertEqual(rows[1]['next'], 'python3 desk.py status 2 --wait --json')
 
 
 class StatusMeaning(unittest.TestCase):

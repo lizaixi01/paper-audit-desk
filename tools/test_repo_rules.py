@@ -189,7 +189,7 @@ class Wording(unittest.TestCase):
 
 class References(unittest.TestCase):
     def test_desk_commands_named_anywhere_exist(self):
-        known = {*desk.COMMANDS, *desk.RETIRED}
+        known = {'help', *desk.COMMANDS, *desk.RETIRED}
         for p in [*WEB, *PROMPTS, *DOCS, *TOOLS]:
             for m in re.finditer(r'python3 (?:tools/)?desk\.py ([a-z][a-z-]*)', read(p)):
                 self.assertIn(m.group(1), known, f'{rel(p)} 写了不存在的命令 desk.py {m.group(1)}')

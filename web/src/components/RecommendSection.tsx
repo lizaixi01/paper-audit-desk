@@ -13,7 +13,7 @@ import Skeleton from './Skeleton'
 const FLOW: Array<{ title: string; text: string }> = [
   { title: '机器人查一遍', text: '编号对不对、是不是已经在待领池或审过、DeepMind 有没有形式化过；没有 arXiv 版本的用 DOI，还要能下载到公开免费的全文 PDF。不合格的当场回复原因。' },
   { title: '审计台 AI 判断', text: '读摘要，判断主要结论是不是严格推导出的数学结果、能不能忠实地写成 Lean 命题（物理、工程论文也可以，会注明 Lean 不核对的建模假设），列出要用的 Mathlib 定义，并在 Mathlib 源码里逐个核对。通常一小时内回复在 issue 里。' },
-  { title: '进待领池', text: '能审计的放进待领池，网站上显示 AI 写的「要形式化的结论」和你的推荐理由。' },
+  { title: '进待领池', text: '能审计的放进待领池，网站上显示 AI 写的「要形式化的结论」和你的推荐理由。之后别人审完这篇，或找到实质性问题，你得 5 × 知名度倍数的推荐分（每篇一次）。' },
 ]
 
 const CHECK_TEXT: Record<string, string> = {
