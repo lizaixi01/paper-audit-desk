@@ -4,39 +4,34 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3608s6
 
-open Filter Topology
+noncomputable def Ru_val (q s : ℕ) : ℝ := (q : ℝ) * (1 - (s : ℝ) / (q : ℝ))
 
-noncomputable def RuDef (s q : ℝ) : ℝ :=
-  q * (1 - s / q)
+noncomputable def p_val (n s q : ℕ) : ℝ :=
+  ((s : ℝ) - (q : ℝ) / (n : ℝ)) / ((q : ℝ) - (q : ℝ) / (n : ℝ))
 
-noncomputable def pVal (n s q : ℝ) : ℝ :=
-  (s - q / n) / (q - q / n)
-
-noncomputable def RcDef (n : ℕ) (s q : ℝ) : ℝ :=
-  let p := pVal (n : ℝ) s q
-  q / ((n : ℝ) * p) ^ 2 * ((1 - p) ^ (n + 1) + ((n : ℝ) - 1) * p * (1 - p) - (1 - p) ^ 2)
+noncomputable def Rc_val (n s q : ℕ) : ℝ :=
+  (q : ℝ) / ((n : ℝ) * p_val n s q) ^ 2 *
+    ((1 - p_val n s q) ^ (n + 1) +
+      ((n : ℝ) - 1) * p_val n s q * (1 - p_val n s q) -
+      (1 - p_val n s q) ^ 2)
 
 def claim_1 : Prop :=
-  ∀ (nseq sseq qseq : ℕ → ℕ) (c : ℝ),
-    (∀ k, 0 < nseq k) →
-    (∀ k, (qseq k : ℝ) / (nseq k : ℝ) ≤ (sseq k : ℝ)) →
-    (∀ k, (sseq k : ℝ) ≤ (qseq k : ℝ)) →
-    Tendsto (fun k => (nseq k : ℝ)) atTop atTop →
-    Tendsto (fun k => (sseq k : ℝ)) atTop atTop →
-    Tendsto (fun k => (qseq k : ℝ)) atTop atTop →
-    Tendsto (fun k => (sseq k : ℝ) / (qseq k : ℝ)) atTop (𝓝 c) →
+  ∀ (N S Q : ℕ → ℕ) (c : ℝ),
     0 < c →
-    Tendsto (fun k => (nseq k : ℝ) / (qseq k : ℝ)) atTop (𝓝 0) →
-    Tendsto (fun k => RcDef (nseq k) (sseq k : ℝ) (qseq k : ℝ) /
-      ((qseq k : ℝ) * (1 - (sseq k : ℝ) / (qseq k : ℝ)) /
-      ((nseq k : ℝ) * (sseq k : ℝ) / (qseq k : ℝ)))) atTop (𝓝 1) ∧
-    Tendsto (fun k => RcDef (nseq k) (sseq k : ℝ) (qseq k : ℝ) /
-      (RuDef (sseq k : ℝ) (qseq k : ℝ) /
-      ((nseq k : ℝ) * (sseq k : ℝ) / (qseq k : ℝ)))) atTop (𝓝 1) ∧
-    ∃ a b : ℝ, 0 < a ∧ 0 < b ∧
-      ∀ᶠ k in atTop, a * (nseq k : ℝ) ≤
-        RuDef (sseq k : ℝ) (qseq k : ℝ) / RcDef (nseq k) (sseq k : ℝ) (qseq k : ℝ) ∧
-        RuDef (sseq k : ℝ) (qseq k : ℝ) / RcDef (nseq k) (sseq k : ℝ) (qseq k : ℝ) ≤
-        b * (nseq k : ℝ)
+    (∀ k : ℕ, 0 < N k ∧ (Q k : ℝ) / (N k : ℝ) ≤ (S k : ℝ) ∧ (S k : ℝ) ≤ (Q k : ℝ)) →
+    Filter.Tendsto (fun k : ℕ => N k) Filter.atTop Filter.atTop →
+    Filter.Tendsto (fun k : ℕ => S k) Filter.atTop Filter.atTop →
+    Filter.Tendsto (fun k : ℕ => Q k) Filter.atTop Filter.atTop →
+    Filter.Tendsto (fun k : ℕ => (S k : ℝ) / (Q k : ℝ)) Filter.atTop (nhds c) →
+    Filter.Tendsto (fun k : ℕ => (N k : ℝ) / (Q k : ℝ)) Filter.atTop (nhds 0) →
+    Filter.Tendsto
+      (fun k : ℕ =>
+        Rc_val (N k) (S k) (Q k) /
+          (Ru_val (Q k) (S k) / ((N k : ℝ) * ((S k : ℝ) / (Q k : ℝ)))))
+      Filter.atTop (nhds 1) ∧
+    Filter.Tendsto
+      (fun k : ℕ =>
+        (Ru_val (Q k) (S k) / Rc_val (N k) (S k) (Q k)) / (N k : ℝ))
+      Filter.atTop (nhds c)
 
 end Audit.A3608s6

@@ -4,24 +4,35 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2892s77
 
-def QnSet : ℤ → ℤ → ℤ → Set (ℚ × ℚ × ℚ × ℤ × ℤ) :=
-  fun n C D => {t | ∃ α β γ r s : ℤ,
-    t = (((n * α : ℤ) : ℚ), (β : ℚ), (γ : ℚ), r, s) ∧
-    0 < (n * α : ℤ) ∧ 0 < γ ∧
-    β ^ 2 - 4 * (n * α) * γ = D ∧
-    Int.gcd r (n * s) = 1 ∧
-    (n * α) * r ^ 2 + β * r * (n * s) + γ * (n * s) ^ 2 = n * C}
-def QnhSet : ℤ → ℤ → ℤ → ℤ → Set (ℚ × ℚ × ℚ × ℤ × ℤ) :=
-  fun n h C D => {t | ∃ α β γ r s : ℤ,
-    t = (((n * α : ℤ) : ℚ), (β : ℚ), (γ : ℚ) / (h : ℚ), r, s) ∧
-    0 < ((n * α : ℤ) : ℚ) ∧ 0 < (γ : ℚ) / (h : ℚ) ∧
-    (β : ℚ) ^ 2 - 4 * ((n * α : ℤ) : ℚ) * ((γ : ℚ) / (h : ℚ)) = (D : ℚ) ∧
-    (γ - α) % h = 0 ∧
-    Int.gcd r ((n / h) * s) = 1 ∧
-    ((n * α : ℤ) : ℚ) * (r : ℚ) ^ 2 + (β : ℚ) * (r : ℚ) * ((n * s : ℤ) : ℚ) + ((γ : ℚ) / (h : ℚ)) * ((n * s : ℤ) : ℚ) ^ 2 = (C : ℚ)}
+def qEval (Q : ℚ × ℚ × ℚ) (x y : ℚ) : ℚ :=
+  Q.1 * x ^ 2 + Q.2.1 * x * y + Q.2.2 * y ^ 2
+
+def qDisc (Q : ℚ × ℚ × ℚ) : ℚ := Q.2.1 ^ 2 - 4 * Q.1 * Q.2.2
+
+def qPosDef (Q : ℚ × ℚ × ℚ) : Prop := 0 < Q.1 ∧ 0 < Q.2.2
+
+def cQn (n C D : ℤ) : Set ((ℚ × ℚ × ℚ) × ℤ × ℤ) :=
+  { t | ∃ α β γ r s : ℤ,
+      t = (((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ)), r, n * s) ∧
+      qPosDef ((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ)) ∧
+      qDisc ((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ)) = (D : ℚ) ∧
+      Int.gcd r (n * s) = 1 ∧
+      qEval ((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ)) (r : ℚ) ((n * s : ℤ) : ℚ)
+        = (n : ℚ) * (C : ℚ) }
+
+def cQnh (n h C D : ℤ) : Set ((ℚ × ℚ × ℚ) × ℤ × ℤ) :=
+  { t | ∃ α β γ r s : ℤ,
+      t = (((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ) / (h : ℚ)), r, n * s) ∧
+      qPosDef ((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ) / (h : ℚ)) ∧
+      qDisc ((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ) / (h : ℚ)) = (D : ℚ) ∧
+      γ ≡ α [ZMOD h] ∧
+      Int.gcd r ((n / h) * s) = 1 ∧
+      qEval ((n : ℚ) * (α : ℚ), (β : ℚ), (γ : ℚ) / (h : ℚ)) (r : ℚ) ((n * s : ℤ) : ℚ)
+        = (C : ℚ) }
+
 def claim_1 : Prop :=
-  ∀ n C D : ℤ, 0 < n → 0 < C → D < 0 →
-    ((1 : ℤ) ∣ Int.gcd n 24) → Int.gcd (n / 1 - 1) 1 = 1 →
-    QnhSet n 1 C D = QnSet n C D
+  ∀ (n C D : ℤ), 1 ≤ n → 0 < C → D < 0 →
+    (1 : ℤ) ∣ Int.gcd n 24 → Int.gcd (n / 1 - 1) 1 = 1 →
+    cQnh n 1 C D = cQn n C D
 
 end Audit.A2892s77

@@ -4,42 +4,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3774s5
 
-def eta {K : Type} [Field K] [Fintype K] [DecidableEq K] (a : K) : ℤ :=
-  if a = 0 then 0 else if ∃ b : K, b * b = a then 1 else -1
+open scoped Classical in
+noncomputable def eta {K : Type*} [Field K] (α : K) : ℤ :=
+  if α = 0 then 0 else if IsSquare α then 1 else -1
 
-def cDelta {K : Type} [Field K] [Fintype K] [DecidableEq K] (d : ℕ) (c b : K) : ℕ :=
-  (Finset.univ.filter fun x : K => (x + 1) ^ d - c * x ^ d = b).card
+noncomputable def cDelta {K : Type*} [Field K] [Fintype K] (F : K → K) (c a b : K) : ℕ :=
+  Set.ncard {x : K | F (x + a) - c * F x = b}
 
-def cOmega {K : Type} [Field K] [Fintype K] [DecidableEq K] (d i : ℕ) (c : K) : ℕ :=
-  (Finset.univ.filter fun b : K => cDelta d c b = i).card
+noncomputable def cOmega {K : Type*} [Field K] [Fintype K] (F : K → K) (c : K) (i : ℕ) : ℕ :=
+  Set.ncard {b : K | cDelta F c 1 b = i}
 
-def ellCount {K : Type} [Field K] [Fintype K] [DecidableEq K] (c : K) : ℕ :=
-  (Finset.univ.filter fun xy : K × K => xy.2 ^ 2 = xy.1 * (xy.1 - 1) * (xy.1 - c ^ 2)).card
-
-def aTrace {K : Type} [Field K] [Fintype K] [DecidableEq K] (c : K) : ℤ :=
-  ((ellCount c : ℤ) + 1) - ((Fintype.card K : ℤ) + 1)
+noncomputable def frobTrace {K : Type*} [Field K] [Fintype K] (c : K) : ℤ :=
+  (Set.ncard {p : K × K | p.2 ^ 2 = p.1 * (p.1 - 1) * (p.1 - c ^ 2)} : ℤ) + 1
+    - ((Fintype.card K : ℤ) + 1)
 
 def claim_1 : Prop :=
-  ∀ (p n : ℕ) (K : Type) [Field K] [Fintype K] [DecidableEq K],
-    Nat.Prime p → Odd p → 1 ≤ n → CharP K p → Fintype.card K = p ^ n →
-    ∀ c : K, c ≠ 0 → c ≠ 1 → c ≠ -1 →
+  ∀ (p n : ℕ) (hp : p.Prime) (hpodd : Odd p) (hn : n ≥ 1) (K : Type*)
+    [Field K] [Fintype K] (hK : Fintype.card K = p ^ n) (c : K),
+    c ≠ 0 → c ≠ 1 → c ≠ -1 →
     eta (-1 : K) = 1 → eta (1 - c) = 1 → eta (1 + c) = -1 →
-    let d : ℕ := (p ^ n + 1) / 2
-    let a : ℚ := (aTrace c : ℚ)
-    let q : ℚ := (p : ℚ) ^ n
-    let w0 : ℚ := (cOmega d 0 c : ℚ)
-    let w1 : ℚ := (cOmega d 1 c : ℚ)
-    let w2 : ℚ := (cOmega d 2 c : ℚ)
-    let w3 : ℚ := (cOmega d 3 c : ℚ)
-    let w4 : ℚ := (cOmega d 4 c : ℚ)
-    w1 = (1 / 4) * (q + a + 1) +
-      (if eta (2 : K) = 1 ∧ eta c = 1 then (2 : ℚ)
-       else if eta c = -1 then 1
-       else if eta (2 : K) = -1 ∧ eta c = 1 then 0
-       else 0) ∧
-    w2 = (1 / 4) * (q - a - 7) ∧
-    w3 = (if eta c = -1 then (1 : ℚ) else if eta c = 1 then 0 else 0) ∧
-    w4 = (1 / 16) * (q + a - 3 - 4 * (eta (2 : K) : ℚ) * (1 + (eta c : ℚ))) ∧
-    w0 = q - (w1 + w2 + w3 + w4)
+    let F : K → K := fun x => x ^ ((p ^ n + 1) / 2)
+    let ω : ℕ → ℤ := fun i => (cOmega F c i : ℤ)
+    let a : ℤ := frobTrace c
+    ω 1 = ((p ^ n : ℤ) + a + 1) / 4 +
+        (if eta (2 : K) = 1 ∧ eta c = 1 then 2 else if eta c = -1 then 1 else 0) ∧
+    ω 2 = ((p ^ n : ℤ) - a - 7) / 4 ∧
+    ω 3 = (if eta c = -1 then 1 else 0) ∧
+    ω 4 = ((p ^ n : ℤ) + a - 3 - 4 * eta (2 : K) * (1 + eta c)) / 16 ∧
+    ω 0 = (p ^ n : ℤ) - (ω 1 + ω 2 + ω 3 + ω 4)
 
 end Audit.A3774s5

@@ -4,8 +4,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s26
 
+def IsMatching (M : Finset (Finset ℕ)) : Prop :=
+  ∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B
+
+noncomputable instance decidableIsMatching : DecidablePred IsMatching :=
+  fun _ => Classical.propDecidable _
+
+noncomputable def matchingNumber (F : Finset (Finset ℕ)) : ℕ :=
+  (F.powerset.filter IsMatching).sup Finset.card
+
 noncomputable def mFun (n k s : ℕ) : ℕ :=
-  sSup {r : ℕ | ∃ F : Finset (Finset (Fin n)), (∀ A ∈ F, A.card = k) ∧ (¬ ∃ B : Finset (Finset (Fin n)), B ⊆ F ∧ B.card = s + 1 ∧ ∀ A ∈ B, ∀ C ∈ B, A ≠ C → Disjoint A C) ∧ r = F.card}
+  (((Finset.Icc 1 n).powersetCard k).powerset.filter
+    (fun F => matchingNumber F < s + 1)).sup Finset.card
 
 def claim_1 : Prop :=
   ∀ n k s : ℕ, 0 < n ∧ 0 < k ∧ 0 < s ∧ k * (s + 1) ≤ n →

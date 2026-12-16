@@ -4,30 +4,44 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3424s1
 
-noncomputable def cosetSize (q n i : ℕ) : ℕ :=
-  sInf {ℓ : ℕ | 0 < ℓ ∧ (q ^ ℓ * i) % n = i % n}
+def primePower (q : Nat) : Prop :=
+  ∃ p k : Nat, Nat.Prime p ∧ 0 < k ∧ q = p ^ k
 
-def cyclotomicCoset (q n i : ℕ) : Set ℕ :=
-  {j : ℕ | ∃ k : ℕ, k < cosetSize q n i ∧ j % n = (q ^ k * i) % n}
+def qCyclotomicCoset (q n i : Nat) : Set Nat :=
+  {j | ∃ r : Nat, j = (i * q ^ r) % n}
 
-noncomputable def bchCode {K : Type} {F : Type} [Field K] [Field F] [Algebra K F]
-    (α : F) (n δ : ℕ) : Submodule K (Polynomial K) := by
-  classical
-  exact Submodule.span K
-    {f : Polynomial K | f.natDegree < n ∧
-      ∀ i : ℕ, 1 ≤ i → i < δ →
-        Polynomial.eval₂ (algebraMap K F) (α ^ i) f = 0}
+structure BCHData (q m : Nat) (F : Type) where
+  fieldF : Field F
+  fintypeF : Fintype F
+  minimalPolynomial : Nat → Polynomial F
+  minimalPolynomialMonic : ∀ i : Nat, (minimalPolynomial i).Monic
+  cosetEquality :
+    ∀ i j : Nat,
+      qCyclotomicCoset q (q ^ m - 1) i = qCyclotomicCoset q (q ^ m - 1) j →
+        minimalPolynomial i = minimalPolynomial j
+
+def primitiveBCHCode (F : Type) [Field F] [Fintype F]
+    (q m : Nat) (minimalPolynomial : Nat → Polynomial F) (d : Nat) :
+    Set (Polynomial F) :=
+  {p : Polynomial F |
+    p % (Polynomial.X ^ (q ^ m - 1) - 1) = 0 ∧
+      ∀ i : Nat, i < d →
+        ∃ z : Polynomial F, p = z * minimalPolynomial i}
 
 def claim_1 : Prop :=
-  ∀ (p q : ℕ) (r : ℕ), Nat.Prime p → 1 ≤ r → q = p ^ r →
-    ∀ m : ℕ, 1 < m →
-      ∀ (K : Type) (F : Type) [Field K] [Field F] [Algebra K F] [Fintype K] [Fintype F],
-        Fintype.card K = q → Fintype.card F = q ^ m →
-          ∀ α : F, IsPrimitiveRoot α (q ^ m - 1) →
-            ∀ δ δ' : ℕ, 2 ≤ δ → δ < q ^ m - 1 →
-              2 ≤ δ' → δ' < q ^ m - 1 → δ ≠ δ' →
-              δ ∈ cyclotomicCoset q (q ^ m - 1) δ' →
-              bchCode (K := K) (F := F) α (q ^ m - 1) δ =
-                bchCode (K := K) (F := F) α (q ^ m - 1) δ'
+  ∀ (q m : Nat) (F : Type) (data : BCHData q m F),
+    primePower q →
+    1 < m →
+    ∀ (d d' : Nat),
+      2 ≤ d →
+      d < q ^ m - 1 →
+      2 ≤ d' →
+      d' < q ^ m - 1 →
+      qCyclotomicCoset q (q ^ m - 1) d =
+        qCyclotomicCoset q (q ^ m - 1) d' →
+      letI : Field F := data.fieldF
+      letI : Fintype F := data.fintypeF
+      primitiveBCHCode F q m data.minimalPolynomial d =
+        primitiveBCHCode F q m data.minimalPolynomial d'
 
 end Audit.A3424s1

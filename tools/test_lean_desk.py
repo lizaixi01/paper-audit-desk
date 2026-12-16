@@ -245,7 +245,7 @@ class Flow(FlowBase):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1', coverage=dict(results=['Theorem 1'], missing=[]))}, claims={
             'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='1', user='a', status='retired', equiv=[],
                                reviews=[dict(user='r', issue=5, verdict='ok')], reports=[dict(user='m', issue=6, status='accepted')]),
-            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', status='proved', equiv=[],
+            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='1', user='a', label='Theorem 1', status='proved', equiv=[],
                                reviews=[dict(user='r', issue=5, verdict='ok'), dict(user='q', issue=7, verdict='ok')],
                                reports=[], result=dict(user='p', issue=8))})
         got = sorted((r['user'], r['kind'], r['points']) for r in lean_desk.credits(s))
@@ -276,6 +276,135 @@ class Flow(FlowBase):
         s['claims']['A1.claim_2']['status'] = 'frozen'
         s['claims']['A1.claim_1']['status'] = 'frozen'
         self.assertEqual(lean_desk.audited_papers(s), {})                 # 没证完的超过三分之一
+
+    def audit_state(self, forms):
+        """forms：[(形式化, 用户, issue, {结论: (状态, 证完时间)}, 缺的结论)]；没写也不缺的就是写进了 skipped。"""
+        res = [f'Theorem {i}' for i in range(1, 11)]
+        s = dict(forms={}, claims={})
+        for fid, user, issue, claims, missing in forms:
+            s['forms'][fid] = dict(id=fid, user=user, issue=issue, paper='1', coverage=dict(results=res, missing=missing))
+            for n, (label, (status, at)) in enumerate(claims.items(), 1):
+                cid = f'{fid}.claim_{n}'
+                s['claims'][cid] = dict(id=cid, form=fid, paper='1', user=user, label=label, status=status, equiv=[], reviews=[],
+                                        reports=[], result=dict(kind='prove', user=user, issue=issue, at=at) if at else None)
+        return s
+
+    def shares(self, s):
+        return {u: round(x, 3) for u, (x, _) in (lean_desk.audited_papers(s).get('1') or {}).get('shares', {}).items()}
+
+    def test_recommender_scores_when_someone_else_finishes(self):
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])
+        rec = lambda who, m=1: [(r['user'], r['points'], r['at']) for r in lean_desk.credits(s, lambda p: m, {'1': who}) if r['kind'] == 'recommend']
+        self.assertEqual(rec('r'), [('r', ci.LEAN_POINTS['recommend'], '2026-12-01')])
+        self.assertEqual(rec('r', 10), [('r', 50, '2026-12-01')])
+        self.assertEqual(rec('A'), [])                                   # 只有推荐人自己审完：不另给
+        self.assertFalse([r for r in lean_desk.credits(s) if r['kind'] == 'recommend'])   # 没人推荐
+        s['claims']['A1.claim_1'].update(status='frozen', result=None)
+        self.assertEqual(rec('r'), [])                                   # 还没审完：不给
+
+    def test_recommender_scores_once_for_problem_and_audit(self):
+        s = dict(claims={'A1.claim_1': dict(form='A1', status='refuted', result=dict(at='2026-12-03')),
+                         'A2.claim_1': dict(form='A2', status='proved', result=dict(at='2026-12-05'))})
+        rows = [dict(user='a', kind='problem', paper='1', ref='A1.claim_1'), dict(user='b', kind='audit', paper='1', ref='A2'),
+                dict(user='a', kind='problem_misprint', paper='2', ref='A1.claim_1'), dict(user='a', kind='peer', paper='2', ref='A1.claim_1')]
+        got = lean_desk.recommend_rows(s, rows, {'1': 'r', '2': 'r'}, lambda p: 1)
+        self.assertEqual([(r['paper'], r['ref'], r['at']) for r in got], [('1', 'A1.claim_1', '2026-12-03')])   # 取最早；笔误、复核不算
+
+    def test_recommenders_skip_scouts_and_rejected(self):
+        ci.save('tasks.json', [dict(id='1', source='user', added_by='u'), dict(id='2', source='screened', added_by='scout')])
+        ci.save('proposals.json', [dict(id='3', status='accepted', user='v'), dict(id='4', status='rejected', user='w')])
+        self.assertEqual(lean_desk.recommenders(), {'1': 'u', '3': 'v'})
+
+    def test_skipped_results_earn_nothing(self):
+        """只证 1 条、其余 9 条写进 skipped：算审完，但只给 1/10。"""
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.1})
+        self.assertEqual([r['points'] for r in lean_desk.credits(s, lambda p: 10) if r['kind'] == 'audit'], [20])
+
+    def test_late_copy_of_covered_results_takes_no_share(self):
+        """a 证完 9 条，b 补最后 1 条时把其余 9 条也写进 skipped，或原样重写重证一遍：a 的份额都不变。"""
+        nine = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(1, 10)}
+        last = {'Theorem 10': ('proved', '2026-12-05')}
+        a = ('A1', 'a', 1, nine, ['Theorem 10'])
+        self.assertEqual(self.shares(self.audit_state([a, ('A2', 'b', 2, last, [])])), {'a': 0.9, 'b': 0.1})
+        copy = {**{k: ('proved', '2026-12-05') for k in nine}, **last}
+        self.assertEqual(self.shares(self.audit_state([a, ('A2', 'b', 2, copy, [])])), {'a': 0.9, 'b': 0.1})
+
+    def test_result_goes_to_whoever_finished_first(self):
+        """a 先写但还没证，b 后写先证完：归 b；a 之后再证完也不抢回，b 的分不会掉。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        b = ('A2', 'b', 2, {'Theorem 1': ('proved', '2026-12-03')}, [f'Theorem {i}' for i in range(2, 11)])
+        for mine in (('frozen', ''), ('proved', '2026-12-09')):
+            self.assertEqual(self.shares(self.audit_state([('A1', 'a', 1, {'Theorem 1': mine, **rest}, []), b])), {'a': 0.9, 'b': 0.1})
+
+    def test_split_parts_and_proof_steps(self):
+        """一条分几小条写的要全证完才算；「Proof step of Theorem …」只是证明里的一步，不算证完那条定理。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(3, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1 (i)': ('proved', '2026-12-01'), 'Theorem 1 (ii)': ('frozen', ''),
+                                             'Proof step of Theorem 2: kernel': ('proved', '2026-12-01'), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.8})
+
+    def test_label_must_name_the_result_itself(self):
+        for label in ('Theorem 1', 'theorem 1 (Iso)', 'Thm. 1', 'Theorem 1 (ii)', 'Main Theorem 1', 'Theorem 1: bound', 'Theorem 1 for all n', 'PDF p. 8, Theorem 1, thm:mixed', 'pp. 3–4, Theorem 1'):
+            self.assertTrue(ci.states_result('Theorem 1', label), label)
+        for label in ('Proof step of Theorem 1', 'Theorem 1 proof, Case 1', 'PDF p. 5, proof of Theorem 1', 'Key step of Theorem 1',
+                      'Special case of Theorem 1', 'Theorem 1, special case n = 2', 'Lemma 7, used in Theorem 1', 'Theorem 1.1',
+                      'Theorem 2, Theorem 1', 'Lemma 1', 'Example after Theorem 1', 'Lemma (lem:x)', ''):
+            self.assertFalse(ci.states_result('Theorem 1', label), label)
+        self.assertTrue(ci.states_result('Lemma B.0.2', 'Lemma B.0.2 (Foo)'))
+        self.assertTrue(ci.states_result('Corollary (after Theorem 20)', 'Corollary (after Theorem 20)'))
+        self.assertFalse(ci.states_result('Corollary (after Theorem 20)', 'Theorem 20'))
+        self.assertFalse(ci.states_result('Theorem 1 (i)', 'Theorem 1 (ii)'))
+        self.assertTrue(ci.states_result('Theorem III.3', 'Theorem III.3 (Foo)'))
+        self.assertFalse(ci.states_result('Theorem III.3', 'Theorem III.4 (Foo)'))
+        self.assertFalse(ci.states_result('Theorem 4-1', 'Theorem 4-2 (Foo)'))
+
+    def test_result_also_listed_as_skipped_is_not_done(self):
+        """只证了 Theorem 1 的 (i)，把 (ii) 写进 skipped：不算证完 Theorem 1。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1 (i)': ('proved', '2026-12-01'), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 1.0})
+        s['forms']['A1']['skipped'] = [dict(label='Theorem 1 (ii)', why='x')]
+        self.assertEqual(self.shares(s), {'a': 0.9})
+        for label, share in (('Theorem 1, general case n ≥ 3', 0.9), ('Remaining cases of Theorem 1', 0.9), ('Part of Theorem 1', 0.9),
+                             ('Proof step of Theorem 1', 1.0), ('Remark after Theorem 1', 1.0), ('Corollary 5 of Theorem 1', 1.0)):
+            s['forms']['A1']['skipped'] = [dict(label=label, why='x')]
+            self.assertEqual(self.shares(s), {'a': share}, label)
+
+    def test_leaves_open_reads_lists_and_ranges(self):
+        res = [f'Theorem {i}' for i in range(1, 13)]
+        for label, want in {
+                'Theorem 1, Theorem 2 and Theorem 3, general n': {1, 2, 3}, 'Theorem 1 for n ≥ 3; Theorems 2–3': {1, 2, 3},
+                'Theorem 1–10, general n': set(range(1, 11)), 'Theorem 1-10, general n': set(range(1, 11)),
+                'Theorems 1 to 4': {1, 2, 3, 4}, 'Theorems 1, 2, and 5': {1, 2, 5}, 'Theorem 1, n = 2, 3': {1},
+                'Theorem 1 for n≥3 (using compactness)': {1}, 'Theorem 1, remaining cases, see Table 2': {1},
+                'Theorem 1 (ii), using Lemma 3': {1}, 'Corollary 5 of Theorem 1': set(), 'Theorem 2, as in Theorem 4': {2},
+                'Remark after Theorem 1': set(), 'Theorem 1 proof, step 2': set(), 'Theorem 1 (i), (ii)': {1}, '': set()}.items():
+            self.assertEqual({i for i, r in enumerate(res, 1) if ci.leaves_open(r, label)}, want, label)
+        self.assertTrue(ci.leaves_open('Theorem 4-1', 'Theorem 4-1, general case'))
+        self.assertFalse(ci.leaves_open('Theorem 4-2', 'Theorem 4-1, general case'))
+        self.assertTrue(ci.leaves_open('Lemma 2.3', 'Lemmas 2.1–2.4'))
+        self.assertTrue(ci.leaves_open('Theorem 4.2', 'Lemma 3.1, Theorem 4.2 and Corollary 4.3; Lemma 4.1 equations (4.2)'))
+        self.assertTrue(ci.leaves_open('Lemma 4.1', 'Lemma 3.1, Theorem 4.2 and Corollary 4.3; Lemma 4.1 equations (4.2)'))
+
+    def test_unproved_case_keeps_result_open(self):
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01'), 'Theorem 1, otherwise case': ('frozen', ''), **rest}, [])])
+        self.assertEqual(self.shares(s), {'a': 0.9})
+
+    def test_late_equivalence_does_not_take_back_points(self):
+        """a 先交证明、等价后证出；b 中间先证完并计了分：归 b，不被抢回。"""
+        rest = {f'Theorem {i}': ('proved', '2026-12-01') for i in range(2, 11)}
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01'), **rest}, []),
+                              ('A2', 'b', 2, {'Theorem 1': ('proved', '2026-12-03')}, [f'Theorem {i}' for i in range(2, 11)])])
+        late = s['claims']['A1.claim_1']
+        with mock.patch.object(lean_desk, 'needs_second', lambda c, _s: c is late):
+            self.assertEqual(self.shares(s), {'a': 0.9, 'b': 0.1})
+            s['claims']['A1s1.claim_1'] = dict(late, id='A1s1.claim_1', form='A1s1', user='d', status='second', result=None)
+            s['forms']['A1s1'] = dict(id='A1s1', user='d', paper='1', second_of=late['id'])
+            late['equiv'] = [dict(other='A1s1.claim_1', at='2026-12-09')]
+            self.assertTrue(lean_desk.proof_counts(late, s))
+            self.assertEqual(self.shares(s), {'a': 0.9, 'b': 0.1})
 
     def test_uncounted_coverage_scores_nothing(self):
         s = dict(forms={'A1': dict(id='A1', user='a', paper='1')}, claims={
@@ -1342,6 +1471,7 @@ class PeerSecond(FlowBase):
         self.assertFalse(lean_check.module_path('Audit.A10s2').exists())
         c = s['claims']['A10.claim_2']
         self.assertNotIn('second_redone', c)                       # 不占「只重写一次」的名额
+        self.assertEqual(lean_desk.second_redos(c), 0)
         self.assertNotIn('bob', c.get('second_authors', []))       # 也不算 bob 写坏过这条
         self.assertNotIn('ai_equiv', c)
         self.assertEqual(lean_desk.drop_reused_seconds(s, write=True), [])   # 只删一次

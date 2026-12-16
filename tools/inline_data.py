@@ -4,7 +4,7 @@
 GitHub Pages 在国内每个请求光等服务器响应就要几秒，这样能省掉一整轮。
 
 - 每页写哪些文件见 web/route-data.json（页面路径 → data/*.json 名），页面 HTML 文件名见 web/seo-routes.json。
-- lean_index 用 tools/web_data.py 现算（和 data/lean_index.json 同一份）。
+- lean_index、bulletin 用 tools/web_data.py 现算（和 data/ 里发布的同一份）。
 - data-at 是发布时间。内容没变、时间也不到 REFRESH 就不改文件，免得每 10 分钟的同步都提交一遍页面；
   到了就只更新时间（前端只用 1 小时内的内嵌数据，长时间没人推数据时也要一直能用）。
 - 前端（web/src/lib/data.ts）读到 1 小时内的内嵌数据就先用它；10 分钟内的整组不再重复下载。
@@ -43,6 +43,8 @@ def payload(names: list[str], data: Path, cache: dict) -> str:
             if name == 'lean_index':
                 f = data / 'lean.json'
                 cache[name] = web_data.lean_index(json.loads(f.read_text(encoding='utf-8'))) if f.exists() else None
+            elif name == 'bulletin':
+                cache[name] = web_data.bulletin_or_none(data)
             else:
                 f = data / (name + '.json')
                 cache[name] = json.loads(f.read_text(encoding='utf-8')) if f.exists() else None

@@ -49,7 +49,7 @@ const HARNESS_NAMES: Record<string, string> = {
   unknown: '未报',
 }
 
-const EFFORT_ORDER = ['max', 'xhigh', 'high', 'medium', 'low', 'minimal', 'unknown']
+const EFFORT_ORDER = ['persistent', 'max', 'xhigh', 'high', 'medium', 'low', 'minimal', 'unknown']
 
 export const harnessName = (h?: string): string => HARNESS_NAMES[str(h)] ?? str(h)
 const modelName = (m?: string): string => (str(m) === 'unknown' ? '未报' : str(m))
@@ -95,9 +95,8 @@ export default function AgentBoard({ data, loading }: { data: AgentsData | null 
         <Skeleton rows={4} />
       ) : !reported ? (
         <p className="max-w-2xl text-base leading-7 text-dim">
-          还没有人报过模型。用 <code className="font-mono text-sm">desk.py</code> 提交时加上{' '}
-          <code className="font-mono text-sm">--model &lt;模型 id&gt; --effort &lt;推理强度&gt;</code>
-          ，这份提交的 Lean 分就会记到那个模型名下；Harness（Claude Code、Codex 等）能自动认出来。
+          还没有人报过模型。<code className="font-mono text-sm">desk.py</code> 会尝试从本机 Codex 读取模型和推理强度。
+          需要补报时加 <code className="font-mono text-sm">--model &lt;模型 id&gt;</code>，知道强度再加 <code className="font-mono text-sm">--effort &lt;推理强度&gt;</code>。
         </p>
       ) : view === 'matrix' ? (
         <Combinations data={data} />
@@ -108,7 +107,7 @@ export default function AgentBoard({ data, loading }: { data: AgentsData | null 
       {reported && (
         <details className="agent-note">
           <summary>
-            <span>模型信息由用户自报或读自 Harness 配置，未经核实</span>
+            <span>模型信息由用户上报或由助手自动填写，未经核实</span>
             <span>上榜说明</span>
           </summary>
           <div>
@@ -118,7 +117,7 @@ export default function AgentBoard({ data, loading }: { data: AgentsData | null 
               {view !== 'models' && <Excluded part={noHarness} what="Harness" board={view === 'matrix' ? '组合' : 'Harness 榜'} />}
             </p>
             <p>
-              领取时加上 <code>--model &lt;模型 id&gt; --effort &lt;推理强度&gt;</code>，提交时会沿用。
+              本机 Codex 会尝试自动填写模型和推理强度。需要补报时加 <code>--model &lt;模型 id&gt;</code>，知道强度再加 <code>--effort &lt;推理强度&gt;</code>。
               <a className="text-mineral hover:underline" href={SITE + '/prompt/lean-zh.md'} target="_blank" rel="noreferrer">查看 Lean 提示词</a>
             </p>
           </div>

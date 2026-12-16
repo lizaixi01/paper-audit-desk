@@ -4,77 +4,89 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3787s9
 
-noncomputable def zroot (q : ℕ) : ℂ :=
+noncomputable def xi (q : ℕ) : ℂ :=
   Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (q : ℂ))
 
-noncomputable def zcorr2 (A : ℤ → ℤ → ℂ) (L1 L2 : ℕ) (u1 u2 : ℤ) : ℂ :=
-  ∑ i ∈ Finset.range L1, ∑ g ∈ Finset.range L2,
-    A ((i : ℤ) + u1) ((g : ℤ) + u2) * (starRingEnd ℂ) (A (i : ℤ) (g : ℤ))
+noncomputable def zseq (q L : ℕ) (a : ℕ → ZMod q) : ℕ → ℂ :=
+  fun i => xi q ^ (a i).val
 
-def IsZCAP2 (C D : ℤ → ℤ → ℂ) (L1 L2 Z1 Z2 : ℕ) : Prop :=
-  zcorr2 C L1 L2 0 0 + zcorr2 D L1 L2 0 0 = 2 * (L1 : ℂ) * (L2 : ℂ) ∧
-  ∀ u1 u2 : ℤ, |u1| < (Z1 : ℤ) → |u2| < (Z2 : ℤ) → (u1, u2) ≠ (0, 0) →
-    zcorr2 C L1 L2 u1 u2 + zcorr2 D L1 L2 u1 u2 = 0
+noncomputable def zarray (q L₁ L₂ : ℕ) (c : ℕ → ℕ → ZMod q) : ℕ → ℕ → ℂ :=
+  fun i g => xi q ^ (c i g).val
 
-noncomputable def zcorr1 (A : ℤ → ℂ) (L : ℕ) (u : ℤ) : ℂ :=
-  ∑ i ∈ Finset.range L, A ((i : ℤ) + u) * (starRingEnd ℂ) (A (i : ℤ))
+def accf1 (L : ℕ) (A B : ℕ → ℂ) (u : ℤ) : ℂ :=
+  if 0 ≤ u ∧ u < (L : ℤ) then
+    ∑ i ∈ Finset.range (L - u.toNat), A (i + u.toNat) * starRingEnd ℂ (B i)
+  else if -(L : ℤ) < u ∧ u < 0 then
+    ∑ i ∈ Finset.range (L - (-u).toNat), A i * starRingEnd ℂ (B (i + (-u).toNat))
+  else 0
 
-def IsZCP1 (A B : ℤ → ℂ) (L Z : ℕ) : Prop :=
-  zcorr1 A L 0 + zcorr1 B L 0 = 2 * (L : ℂ) ∧
-  ∀ u : ℤ, |u| < (Z : ℤ) → u ≠ 0 → zcorr1 A L u + zcorr1 B L u = 0
+def aacf1 (L : ℕ) (A : ℕ → ℂ) (u : ℤ) : ℂ := accf1 L A A u
 
-def zbit (k l : ℕ) : ℕ := k / 2 ^ l % 2
+def IsZCP (L Z : ℕ) (A B : ℕ → ℂ) : Prop :=
+  Z ≤ L ∧
+  (∀ u : ℤ, -((Z : ℤ)) < u ∧ u < (Z : ℤ) →
+    aacf1 L A u + aacf1 L B u = if u = 0 then (2 * (L : ℂ)) else 0)
 
-def yperm (m : ℕ) (π : Equiv.Perm (Fin m)) (y : ℕ → ZMod 2) : ℕ → ZMod 2 :=
-  fun l => if h : l - 1 < m then y ((π ⟨l - 1, h⟩).val + 1) else 0
+def accf2 (L₁ L₂ : ℕ) (C D : ℕ → ℕ → ℂ) (u₁ u₂ : ℤ) : ℂ :=
+  if 0 ≤ u₁ ∧ u₁ < (L₁ : ℤ) ∧ 0 ≤ u₂ ∧ u₂ < (L₂ : ℤ) then
+    ∑ i ∈ Finset.range (L₁ - u₁.toNat), ∑ g ∈ Finset.range (L₂ - u₂.toNat),
+      D (i + u₁.toNat) (g + u₂.toNat) * starRingEnd ℂ (D i g)
+  else if 0 ≤ u₁ ∧ u₁ < (L₁ : ℤ) ∧ -(L₂ : ℤ) < u₂ ∧ u₂ < 0 then
+    ∑ i ∈ Finset.range (L₁ - u₁.toNat), ∑ g ∈ Finset.range (L₂ - (-u₂).toNat),
+      D (i + u₁.toNat) g * starRingEnd ℂ (D i (g + (-u₂).toNat))
+  else if -(L₁ : ℤ) < u₁ ∧ u₁ < 0 ∧ 0 ≤ u₂ ∧ u₂ < (L₂ : ℤ) then
+    ∑ i ∈ Finset.range (L₁ - (-u₁).toNat), ∑ g ∈ Finset.range (L₂ - u₂.toNat),
+      D i (g + u₂.toNat) * starRingEnd ℂ (D (i + (-u₁).toNat) g)
+  else if -(L₁ : ℤ) < u₁ ∧ u₁ < 0 ∧ -(L₂ : ℤ) < u₂ ∧ u₂ < 0 then
+    ∑ i ∈ Finset.range (L₁ - (-u₁).toNat), ∑ g ∈ Finset.range (L₂ - (-u₂).toNat),
+      D i g * starRingEnd ℂ (D (i + (-u₁).toNat) (g + (-u₂).toNat))
+  else 0
 
-def fbool2 (q m : ℕ) (π : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (x y : ℕ → ZMod 2) : ZMod q :=
-  let yp := yperm m π y
-  let h2 : ZMod q := ((q / 2 : ℕ) : ZMod q)
-  let P : ZMod q := ((x 1).val + (x 2).val + (x 1).val * (x 2).val + (x 1).val * (x 3).val
-      + (x 2).val * (x 4).val + (x 1).val * (x 2).val * (x 4).val : ℕ)
-  let R : ZMod q := ((x 1).val + (x 4).val + (x 1).val * (x 2).val + (x 2).val * (x 3).val
-      + (x 2).val * (x 4).val + (x 3).val * (x 4).val + (x 1).val * (x 4).val
-      + (x 1).val * (x 2).val * (x 3).val + (x 1).val * (x 3).val * (x 4).val : ℕ)
-  h2 * (∑ l ∈ Finset.Icc 1 (m - 1), ((yp l).val * (yp (l + 1)).val : ZMod q))
-    + ∑ l ∈ Finset.Icc 1 m, v l * ((y l).val : ZMod q) + v 0 + h2 * P
-    + (h2 * (m : ZMod q) + h2 * ((yp m).val : ZMod q)
-        - ((2 : ℕ) : ZMod q) * ∑ l ∈ Finset.Icc 1 m, v l * ((y l).val : ZMod q)
-        - ∑ l ∈ Finset.Icc 1 m, v l - ((2 : ℕ) : ZMod q) * v 0) * R
+def aacf2 (L₁ L₂ : ℕ) (C : ℕ → ℕ → ℂ) (u₁ u₂ : ℤ) : ℂ := accf2 L₁ L₂ C C u₁ u₂
 
-def sarr2 (q m n : ℕ) (π : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (r c : ℕ) : ZMod q :=
-  let k := r * 2 ^ (m - n) + c
-  let i := k / 2 ^ m
-  let g := k % 2 ^ m
-  fbool2 q m π v (fun s => (zbit i (4 - s) : ZMod 2)) (fun l => (zbit g (m - l) : ZMod 2))
+def IsZCAP (L₁ L₂ Z₁ Z₂ : ℕ) (C D : ℕ → ℕ → ℂ) : Prop :=
+  (∀ u₁ u₂ : ℤ, -((Z₁ : ℤ)) < u₁ ∧ u₁ < (Z₁ : ℤ) ∧ -((Z₂ : ℤ)) < u₂ ∧ u₂ < (Z₂ : ℤ) →
+    aacf2 L₁ L₂ C u₁ u₂ + aacf2 L₁ L₂ D u₁ u₂ =
+      if u₁ = 0 ∧ u₂ = 0 then 2 * ((L₁ : ℂ) * (L₂ : ℂ)) else 0)
 
-def tarr2 (q m n : ℕ) (π : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (r c : ℕ) : ZMod q :=
-  let k := r * 2 ^ (m - n) + c
-  let g := k % 2 ^ m
-  sarr2 q m n π v r c
-    + ((q / 2 : ℕ) : ZMod q)
-      * ((if h : 0 < m then zbit g (m - ((π ⟨0, h⟩).val + 1)) else 0 : ℕ) : ZMod q)
+def bit (m i l : ℕ) : ℕ := (i / 2 ^ (m - l)) % 2
 
-noncomputable def carr2 (q L1 L2 : ℕ) (a : ℕ → ℕ → ZMod q) : ℤ → ℤ → ℂ :=
-  fun i g => if 0 ≤ i ∧ i < (L1 : ℤ) ∧ 0 ≤ g ∧ g < (L2 : ℤ) then
-    zroot q ^ (a i.toNat g.toNat).val else 0
+def fThm2 (q m : ℕ) (v : ℕ → ZMod q) (π : ℕ → ℕ) (x y : ℕ → ℕ) : ZMod q :=
+  (((q / 2 : ℕ) : ZMod q) *
+      ((∑ l ∈ Finset.Icc 1 (m - 1), y (π l) * y (π (l + 1)) : ℕ) : ZMod q)
+    + ∑ l ∈ Finset.Icc 1 m, v l * ((y l : ZMod q)) + v 0
+    + ((q / 2 : ℕ) : ZMod q) *
+        ((x 1 + x 2 + x 1 * x 2 + x 1 * x 3 + x 2 * x 4 + x 1 * x 2 * x 4 : ℕ) : ZMod q)
+    + (((q / 2 : ℕ) : ZMod q) * (m : ZMod q)
+        + ((q / 2 : ℕ) : ZMod q) * (y (π m) : ZMod q)
+        - 2 * ∑ l ∈ Finset.Icc 1 m, v l * (y l : ZMod q)
+        - ∑ l ∈ Finset.Icc 1 m, v l - 2 * v 0) *
+        ((x 1 + x 4 + x 1 * x 2 + x 2 * x 3 + x 2 * x 4 + x 3 * x 4
+          + x 1 * x 4 + x 1 * x 2 * x 3 + x 1 * x 3 * x 4 : ℕ) : ZMod q))
 
-noncomputable def carr1 (q L : ℕ) (a : ℕ → ZMod q) : ℤ → ℂ :=
-  fun i => if 0 ≤ i ∧ i < (L : ℤ) then zroot q ^ (a i.toNat).val else 0
+def sArr (q m n : ℕ) (v : ℕ → ZMod q) (π : ℕ → ℕ) : ℕ → ℕ → ZMod q :=
+  fun r c => fThm2 q m v π (fun j => bit 4 (r / 2 ^ n) j)
+    (fun l => bit m ((r % 2 ^ n) * 2 ^ (m - n) + c) l)
+
+def tArr (q m n : ℕ) (v : ℕ → ZMod q) (π : ℕ → ℕ) : ℕ → ℕ → ZMod q :=
+  fun r c => sArr q m n v π r c
+    + ((q / 2 : ℕ) : ZMod q) * (bit m ((r % 2 ^ n) * 2 ^ (m - n) + c) (π 1) : ZMod q)
 
 def claim_1 : Prop :=
-  ∀ (q m n : ℕ), 0 < q → Even q → 0 < m → n ≤ m →
-    ∀ (π : Equiv.Perm (Fin m)) (v : ℕ → ZMod q),
-      IsZCAP2 (carr2 q (14 * 2 ^ n) (2 ^ (m - n)) (sarr2 q m n π v))
-        (carr2 q (14 * 2 ^ n) (2 ^ (m - n)) (tarr2 q m n π v))
-        (14 * 2 ^ n) (2 ^ (m - n)) (12 * 2 ^ n) (2 ^ (m - n))
-      ∧ (14 * 2 ^ n) * (2 ^ (m - n)) = 14 * 2 ^ m
-      ∧ (12 * 2 ^ n) * (2 ^ (m - n)) = 12 * 2 ^ m
-      ∧ ((12 * 2 ^ n) * (2 ^ (m - n)) : ℚ) / ((14 * 2 ^ n) * (2 ^ (m - n)) : ℚ) = 6 / 7
-      ∧ 2 ^ (m - n) = 2 ^ (m - n)
-      ∧ (n = m → IsZCP1
-          (carr1 q (14 * 2 ^ m) (fun i => sarr2 q m m π v i 0))
-          (carr1 q (14 * 2 ^ m) (fun i => tarr2 q m m π v i 0))
-          (14 * 2 ^ m) (12 * 2 ^ m))
+  ∀ (q : ℕ) (hq : 0 < q) (m : ℕ) (π : ℕ → ℕ)
+    (hπ : ∀ l ∈ Finset.Icc 1 m, π l ∈ Finset.Icc 1 m)
+    (hπinj : ∀ a ∈ Finset.Icc 1 m, ∀ b ∈ Finset.Icc 1 m, π a = π b → a = b)
+    (v : ℕ → ZMod q) (k : ℕ) (hk : 1 ≤ k ∧ k ≤ 4) (n : ℕ) (hn : n ≤ m),
+    IsZCAP (14 * 2 ^ n) (2 ^ (m - n)) (12 * 2 ^ n) (2 ^ (m - n))
+      (zarray q (14 * 2 ^ n) (2 ^ (m - n)) (sArr q m n v π))
+      (zarray q (14 * 2 ^ n) (2 ^ (m - n)) (tArr q m n v π))
+    ∧ (14 * 2 ^ n) * (2 ^ (m - n)) = 14 * 2 ^ m
+    ∧ (12 * 2 ^ n) * (2 ^ (m - n)) = 12 * 2 ^ m
+    ∧ ((12 * 2 ^ n : ℚ) * (2 ^ (m - n) : ℚ)) / ((14 * 2 ^ n : ℚ) * (2 ^ (m - n) : ℚ)) = 6 / 7
+    ∧ 2 ^ (m - n) = 2 ^ (m - n)
+    ∧ (n = m →
+      IsZCP (14 * 2 ^ m) (12 * 2 ^ m)
+        (zseq q (14 * 2 ^ m) (fun i => sArr q m n v π i 0))
+        (zseq q (14 * 2 ^ m) (fun i => tArr q m n v π i 0)))
 
 end Audit.A3787s9

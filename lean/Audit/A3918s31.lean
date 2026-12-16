@@ -4,23 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3918s31
 
-def intervalNs (n : ℕ) : Finset ℕ := Finset.Icc 1 n
-def binomFam (n r : ℕ) : Finset (Finset ℕ) := (intervalNs n).powersetCard r
-def intersectingFam (F : Finset (Finset ℕ)) : Prop := ∀ A ∈ F, ∀ B ∈ F, (A ∩ B).Nonempty
-def shiftSet (i j : ℕ) (A : Finset ℕ) : Finset ℕ := if i ∈ A ∧ j ∉ A then insert j (A.erase i) else A
-def shiftFam (i j : ℕ) (F : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
-  F.image (fun A => if shiftSet i j A ∈ F then A else shiftSet i j A)
-def shiftedFam (n : ℕ) (F : Finset (Finset ℕ)) : Prop :=
-  ∀ i ∈ intervalNs n, ∀ j ∈ intervalNs n, j < i → shiftFam i j F = F
+def seg (j : ℕ) : Finset ℕ := Finset.Icc 1 j
+
+def kappaOf (n : ℕ) (F : Finset ℕ) : ℕ :=
+  Nat.findGreatest (fun k => (F ∩ seg (2 * k)).card = k) n
+
 def xVal (F : Finset ℕ) (j : ℕ) : ℤ :=
-  ((F \ intervalNs j).card : ℤ) - ((F ∩ intervalNs j).card : ℤ)
+  ((F \ seg j).card : ℤ) - ((F ∩ seg j).card : ℤ)
+
+def ijShiftSet (i j : ℕ) (A : Finset ℕ) : Finset ℕ :=
+  if i ∈ A ∧ j ∉ A then (A \ {i}) ∪ {j} else A
+
+def ijShiftFam (i j : ℕ) (Fam : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  Fam.image (fun A => if ijShiftSet i j A ∈ Fam then A else ijShiftSet i j A)
+
+def phiOf (n : ℕ) (F : Finset ℕ) : Finset ℕ :=
+  if 1 ∈ F then F else (F \ seg (2 * kappaOf n F)) ∪ (seg (2 * kappaOf n F) \ F)
+
 def claim_1 : Prop :=
-  ∀ n r : ℕ, r ≤ n → 2 * r ≤ n →
-    ∀ Fam : Finset (Finset ℕ), ∀ F2 : Finset ℕ, ∀ k : ℕ,
-      Fam ⊆ binomFam n r → shiftedFam n Fam → intersectingFam Fam →
-      F2 ∈ Fam →
-      (F2 ∩ intervalNs (2 * k)).card = k →
-      (∀ m : ℕ, (F2 ∩ intervalNs (2 * m)).card = m → m ≤ k) →
-      xVal F2 (2 * k) = 0 ∧ 0 < xVal F2 n ∧ ∀ j : ℕ, |xVal F2 j - xVal F2 (j + 1)| = 1
+  ∀ (n r : ℕ) (Fam : Finset (Finset ℕ)) (F1 F2 : Finset ℕ),
+    1 ≤ r →
+    (r : ℚ) ≤ (n : ℚ) / 2 →
+    (∀ A ∈ Fam, A ⊆ seg n ∧ A.card = r) →
+    (∀ i j : ℕ, 1 ≤ j → j < i → i ≤ n → ijShiftFam i j Fam = Fam) →
+    (∀ A ∈ Fam, ∀ B ∈ Fam, (A ∩ B).Nonempty) →
+    F1 ∈ Fam →
+    F2 ∈ Fam →
+    1 ∈ F1 →
+    1 ∉ F2 →
+    phiOf n F2 = F1 →
+    1 ≤ 2 * kappaOf n F2 →
+    2 * kappaOf n F2 ≤ n →
+    (F2 ∩ seg (2 * kappaOf n F2)).card = kappaOf n F2 →
+    xVal F2 (2 * kappaOf n F2) = 0 ∧
+    xVal F2 n > 0 ∧
+    ∀ j : ℕ, 1 ≤ j → j + 1 ≤ n → |xVal F2 j - xVal F2 (j + 1)| = 1
 
 end Audit.A3918s31

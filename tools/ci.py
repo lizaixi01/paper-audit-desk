@@ -16,7 +16,8 @@
             交叉一致只是线索，要经 Lean 核实才在网站上算「确认」（见 AUDIT_STANDARD.md）。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
   Lean 分的倍数见 fame（√引用数 ÷ 3，1～50，里程碑论文保底 20）；BOUNTY 只用于旧的线索分（权重 0）。
-  推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
+  推荐：现在的推荐分是 LEAN_POINTS['recommend']（别人审完这篇或找到实质性问题才给，见 lean_desk.credits）。
+        OLD_RECOMMEND_POINTS 是 Python 时期的旧规则，只进 clue_points 作历史记录，权重 0，不进总分。
 所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
 import ast, json, os, re, shlex, subprocess, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -35,7 +36,7 @@ POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
 BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分数乘以这个倍数
-RECOMMEND_POINTS = 5
+OLD_RECOMMEND_POINTS = 5  # Python 时期的推荐分：只进 clue_points，权重 0；现在的推荐分见 LEAN_POINTS['recommend']
 # 命题状态码的白话（机器人回复里跟在状态码后面）。tools/desk.py 有同一份 CLAIM_STATUS，test_desk 核对两边一致。
 # refuted 没确认前只说「按这份 Lean 写法不成立」，不说论文错了（AUDIT_STANDARD：Lean 确认才算）。
 STATUS_ZH = {
@@ -53,11 +54,12 @@ MAX_ADDS_PER_DAY = 100  # 每人每天（UTC）最多推荐几篇：只防脚本
 LEAN_POINTS = dict(
     # 统一积分（2026-12-12）：按篇给分，每项都乘知名度倍数（ci.fame）；每人每篇论文每项只算一次。
     # 全部历史按这套规则重算。2026-12-15 起第二版交给参与者（交一份审一份），加一项复核分。
-    audit=20,           # 审完一篇论文：覆盖全部结论（审计台 AI 清点），没证完的（open）不超过三分之一，其余都证明或证伪
+    audit=20,           # 审完一篇论文：覆盖全部主结论（审计台 AI 清点），写成命题的至少三分之二证完；按证完的条数占全部主结论的比例给，跳过的不给分
     main=30,            # 证出论文的主定理（审计台 AI 指出哪条是主定理；证明要过第二版等价）
     problem=30,         # 找到论文的错：自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 别人盲写的第二版证明等价）
     problem_misprint=5, # 找到错的基础档：Lean 确认后、定性之前先记这档；判为笔误或轻微就停在这档，判为实质性补到 problem（只升不降）
     peer=10,            # 复核：派给你的命题照原文盲写第二版，并和原版证出等价（每人每篇一次）
+    recommend=5,        # 推荐：你推荐的论文被别人审完，或被别人找到实质性问题（每篇一次；只有推荐人自己做出来的不算）
 )
 # 指出别人的形式化写错了（misformal 被采纳、命题作废）：核对形式化交给审计台 AI 的审核、第二版和等价，2026-12-13 起不再计分。
 # 之前的报告（以报告时间为准，北京时间 2026-12-13 零点以前）保留旧分，显示为「指出形式化写错（旧）」；报告照收，只是不加分。
@@ -104,9 +106,18 @@ def save(name, obj):
     (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
+MENTION = re.compile(r'(```.*?```|`[^`\n]*`|<!--.*?-->)|(?<![A-Za-z0-9_@/.=])@([A-Za-z0-9][A-Za-z0-9-]{0,38})(?![A-Za-z0-9_@])', re.S)
+
+
+def no_mentions(text):
+    """机器人发出去的话里不能 @ 人：@ 会给对方发邮件。`@名字` 换成反引号里的名字；代码、隐藏的 JSON 不动。"""
+    return MENTION.sub(lambda m: m.group(1) or f'`{m.group(2)}`', text)
+
+
 def say(text, quiet=False):
     """quiet=True 用于成功的结果：机器人把它追加到 issue 正文末尾，而不是发评论。
     改正文不发通知，大家就不会因为每次领取、提交成功都收到邮件；出错、被拒才发评论（会发邮件）。"""
+    text = no_mentions(text)
     (ROOT / 'comment.md').write_text(text, encoding='utf-8')
     (ROOT / 'comment.quiet').unlink(missing_ok=True)
     if quiet:
@@ -313,6 +324,93 @@ def same(a, b):
     # 整条与子项可以对应，双方都指明子项时须一致。
     left, right = atoms(a), atoms(b)
     return any(x == y and _sub_match(p, q) for x, p in left for y, q in right)
+
+
+# 标签里有这些词的，写的是证明里的一步、特例或引用，不是那条主结论本身
+PARTIAL = re.compile(r'\b(?:proofs?|steps?|cases?|consequences?|part of|towards?)\b', re.I)
+
+
+# 旁注：不以结论打头时，没做完也不挡它提到的那条主结论
+ASIDE = re.compile(r'\b(?:proofs?|steps?|remarks?|examples?|tables?|figures?|after|used|using)\b', re.I)
+PAGE = re.compile(r'^\W*(?:pdf\s+)?pp?\.\s*\d+(?:\s*[-–—]\s*\d+)?\s*[,，:：;·]\s*', re.I)
+
+
+def _head(label):
+    """标签打头的那条主结论：(类型, 编号, 子项)。认 Theorem 2.1、Lemma B.0.2、Theorem A；没有编号的返回 None。"""
+    label = PAGE.sub('', str(label or ''))   # 「PDF p. 8, Theorem 4.1」先去掉页码
+    m = re.match(r"\W*(?:main\s+)?([a-z]+)\.?\s*([ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:[.-]\d+)*|[a-z](?![a-z]))(['’*]*)", str(label or '').lower())
+    if not m or KINDS.get(m[1]) not in CORE_KINDS:
+        return None
+    return KINDS[m[1]], m[2] + m[3].replace('’', "'"), _subitems(str(label).lower()[m.end():])[0]
+
+
+def states_result(result, label):
+    """命题（标签 label）写的是不是清点出的这条主结论本身，计「审完一篇」用。比 same() 严：只看标签打头的那个编号，
+    「Theorem 1 proof, step 2」「Lemma 7, used in Theorem 1」都不算证完 Theorem 1；一条命题最多对上一个编号。"""
+    if norm(result) == norm(label):
+        return is_core_result(label)
+    a, b = _head(result), _head(label)
+    return bool(a and b and a[:2] == b[:2] and _sub_match(a[2], b[2]) and not PARTIAL.search(str(label)))
+
+
+NUM = r"(?:[ivxl]+(?:\.\d+)+|(?:[a-z]\.?)?\d+(?:\.\d+)*|[a-z](?![a-z]))['’*]*"
+ITEM = re.compile(rf'\s*(?:(?:main\s+)?([a-z]+)\.?\s*)?(?<![a-z])({NUM})')
+RANGE_END = re.compile(rf'\s*(?:[-–—~～]|to\b)\s*(?:[a-z]+\.?\s*)?({NUM})')
+PLURAL = {'theorems': 'theorem', 'thms': 'theorem', 'lemmas': 'lemma', 'lemmata': 'lemma', 'propositions': 'proposition',
+          'props': 'proposition', 'corollaries': 'corollary', 'cors': 'corollary'}
+
+
+def _between(lo, hi):
+    """编号范围 1–10、2.1–2.4 里的全部编号；看不懂的只认两头。"""
+    a, b = lo.rpartition('.'), hi.rpartition('.')
+    if a[0] == b[0] and a[2].isdigit() and b[2].isdigit() and 0 < int(b[2]) - int(a[2]) <= 200:
+        return {a[0] + a[1] + str(n) for n in range(int(a[2]), int(b[2]) + 1)}
+    return {lo, hi, f'{lo}-{hi}'}   # 「Theorem 4-1」也可能是一个编号
+
+
+def _listed(label):
+    """标签里并列点名的全部主结论：[(类型, 编号, 子项)]。认「Theorem 1, Theorem 2 and 3」「Theorems 1–10」；
+    「Corollary 5 of Theorem 1」「as in Theorem 24」这类引用不算点名。"""
+    text = re.sub(r'^\W+', '', PAGE.sub('', str(label or '')).lower())
+    starts, depth = [0], 0
+    for m in re.finditer(r'[(（]|[)）]|[,，;；/&、]|\b(?:and|or)\b', text):
+        if m[0] in '(（':
+            depth += 1
+        elif m[0] in ')）':
+            depth = max(0, depth - 1)
+        elif not depth:
+            starts.append(m.end())
+    out, kind, whole = [], None, False   # whole：前一项只写了编号，后面的光编号才接着算（「Theorem 1, n = 2, 3」的 3 不算）
+    for start, end in zip(starts, starts[1:] + [len(text)]):
+        part = text[start:end]
+        m = ITEM.match(part)
+        word = m and m[1]
+        if word:
+            kind = PLURAL.get(word) or (KINDS.get(word) if KINDS.get(word) in CORE_KINDS else None)
+        if not m or not kind or not (word or whole):
+            whole = whole and not re.sub(r'\W|\b(?:and|or)\b', '', part)   # 「, and」中间的空段不打断
+            continue
+        num, rest = m[2].replace('’', "'"), part[m.end():]
+        sub, used = _subitems(rest)
+        stop = RANGE_END.match(rest)
+        out += [(kind, n, sub) for n in (_between(num, stop[1]) if stop else {num})]
+        tail = rest[stop.end() if stop else used:]
+        whole = not re.sub(r'\W|\b(?:and|or)\b', '', tail)
+    return out
+
+
+def leaves_open(result, label):
+    """没证完的命题或 skipped 里的一条（标签 label），是不是这条主结论的全部或一部分：是的话这条主结论不算证完。
+    和 states_result 相反，这里宁可多算：「Theorem 1, general case」「Remaining cases of Theorem 1」「Theorems 1–10」都算。
+    只有纯证明步骤，和不以结论打头的旁注（Remark after Theorem 1）不算。"""
+    if norm(result) == norm(label):
+        return True
+    if re.search(r'\b(?:proofs?|steps?)\b', str(label or ''), re.I):
+        return False
+    a, named = _head(result), _listed(label)
+    if a and named:
+        return any(a[:2] == x[:2] and _sub_match(a[2], x[2]) for x in named)
+    return not ASIDE.search(str(label or '')) and same(result, label)
 
 
 def milder(a, b):
@@ -579,7 +677,7 @@ def board(subs, tasks=(), credits=None):
     for t in tasks:
         if t.get('added_by') and t['id'] in hit:
             b = new(t['added_by'])
-            b['clue_points'] += RECOMMEND_POINTS
+            b['clue_points'] += OLD_RECOMMEND_POINTS   # 旧规则，权重 0
             b['recommended'] += 1
     return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
 

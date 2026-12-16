@@ -4,43 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3791s51
 
-noncomputable def ptRank {F : Type*} [Field F] {n k : ℕ}
-    (c : Fin n → (Fin k → F)) (S : Finset (Fin n)) : ℕ :=
-  Module.finrank F (Submodule.span F (Set.image c (S : Set (Fin n))))
+universe u
 
-noncomputable def ptLoc {F : Type*} [Field F] {n k : ℕ}
-    (c : Fin n → (Fin k → F)) (i : Fin n) : ℕ :=
-  sInf {r : ℕ | ∃ R : Finset (Fin n), i ∉ R ∧ R.card = r ∧
-    ∃ mu : Fin n → F, c i = ∑ j ∈ R, mu j • c j}
+variable {F : Type u} [Field F]
 
-noncomputable def codeFullRank {F : Type*} [Field F] {n k : ℕ}
-    (c : Fin n → (Fin k → F)) : Prop :=
-  ptRank c Finset.univ = k
+noncomputable def loc (n k : ℕ) (c : Fin n → Fin k → F) (i : Fin n) : ℕ :=
+  sInf {r : ℕ | ∃ (R : Finset (Fin n)), R.card = r ∧ i ∉ R ∧
+    ∃ (coeff : Fin n → F), c i = fun m => ∑ j ∈ R, coeff j * c j m}
 
-noncomputable def codeDistance {F : Type*} [Field F] {n k : ℕ}
-    (c : Fin n → (Fin k → F)) (d : ℕ) : Prop :=
-  ∀ S : Finset (Fin n), ptRank c S ≤ k - 1 → S.card ≤ n - d
+def infoLocality (n k r : ℕ) (c : Fin n → Fin k → F) : Prop :=
+  ∃ (I : Finset (Fin n)),
+    (∀ i ∈ I, loc n k c i ≤ r) ∧
+    Submodule.span F {v : Fin k → F | ∃ i ∈ I, c i = v} = ⊤
 
-noncomputable def infoLocality {F : Type*} [Field F] {n k : ℕ}
-    (c : Fin n → (Fin k → F)) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin n), ptRank c I = k ∧ ∀ i ∈ I, ptLoc c i ≤ r
+def hasDistance (n k d : ℕ) (c : Fin n → Fin k → F) : Prop :=
+  ∀ (S : Finset (Fin n)),
+    Submodule.span F {v : Fin k → F | ∃ i ∈ S, c i = v} ≠ ⊤ →
+    S.card ≤ n - d
 
-noncomputable def isRDCode {F : Type*} [Field F] {n k : ℕ}
-    (c : Fin n → (Fin k → F)) (r d : ℕ) : Prop :=
-  codeFullRank c ∧ infoLocality c r ∧ codeDistance c d
+def isSystematic (n k : ℕ) (hkn : k ≤ n) (c : Fin n → Fin k → F) : Prop :=
+  ∀ i : Fin k, c ⟨i.val, lt_of_lt_of_le i.isLt hkn⟩ = fun m => if i = m then 1 else 0
 
-noncomputable def isOptimalRDCode {F : Type*} [Field F] {n k : ℕ}
-    (c : Fin n → (Fin k → F)) (r d : ℕ) : Prop :=
-  isRDCode c r d ∧ n - k = Nat.ceil ((k : ℝ) / (r : ℝ)) + d - 2
+def isOptimalRDCode (n k d r : ℕ) (c : Fin n → Fin k → F) : Prop :=
+  r < k ∧
+  n - k = k / r + d - 2 ∧
+  infoLocality n k r c ∧
+  hasDistance n k d c
 
 def claim_1 : Prop :=
-  ∀ (F : Type) (_ : Field F) (_ : Fintype F) (n k r d : ℕ),
-    r < d + 3 → r ∣ k →
-    ∀ c : Fin n → (Fin k → F), isOptimalRDCode c r d →
-      ∃ I C1 C2 : Finset (Fin n),
-        I ∪ C1 ∪ C2 = Finset.univ ∧
-        Disjoint I C1 ∧ Disjoint I C2 ∧ Disjoint C1 C2 ∧
-        (∀ i ∈ I ∪ C1, ptLoc c i = r) ∧
-        (∀ i ∈ C2, r < ptLoc c i)
+  ∀ {n k d r : ℕ} (hkn : k ≤ n) (c : Fin n → Fin k → F),
+    r < d + 3 →
+    r ∣ k →
+    isOptimalRDCode n k d r c →
+    isSystematic n k hkn c →
+    ∃ (I C' C'' : Finset (Fin n)),
+      I ∪ C' ∪ C'' = Finset.univ ∧
+      I ∩ C' = ∅ ∧ I ∩ C'' = ∅ ∧ C' ∩ C'' = ∅ ∧
+      (∀ i ∈ I ∪ C', loc n k c i = r) ∧
+      (∀ i ∈ C'', loc n k c i > r)
 
 end Audit.A3791s51

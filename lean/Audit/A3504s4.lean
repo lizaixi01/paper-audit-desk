@@ -4,31 +4,85 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3504s4
 
-def BayesOptimalRegressor {Ω α : Type} [MeasurableSpace Ω] [MeasurableSpace α]
-    (μ : MeasureTheory.Measure Ω) (X : Ω → α) (A Y : Ω → Fin 2) (R : Ω → ℝ) : Prop :=
-  (∃ r : α × Fin 2 → ℝ, Measurable r ∧ R = fun ω => r (X ω, A ω)) ∧
-    ∀ r : α × Fin 2 → ℝ, Measurable r →
-      (∫ ω, (((Y ω).val : ℝ) - R ω) ^ 2 ∂μ) ≤
-        ∫ ω, (((Y ω).val : ℝ) - r (X ω, A ω)) ^ 2 ∂μ
+structure BernoulliDistribution where
+  probability : ℝ
+  probability_nonnegative : 0 ≤ probability
+  probability_at_most_one : probability ≤ 1
 
-def ObliviousProperty {Ω : Type} [MeasurableSpace Ω]
-    (μ : MeasureTheory.Measure Ω) (Y A : Ω → Fin 2)
-    (C : (Ω → Fin 2) → Prop) : Prop :=
-  ∀ P Q : Ω → Fin 2,
-    μ.map (fun ω => (Y ω, A ω, P ω)) = μ.map (fun ω => (Y ω, A ω, Q ω)) → (C P ↔ C Q)
+structure JointSource (X A : Type*) [Fintype X] [Fintype A] where
+  mass : Bool → X → A → ℝ
+  mass_nonnegative : ∀ y x a, 0 ≤ mass y x a
+  mass_sum :
+    (Finset.univ.sum (fun y =>
+      (Finset.univ.sum (fun x =>
+        (Finset.univ.sum (fun a => mass y x a)))))) = 1
+
+structure Predictor (X A : Type*) where
+  decision : X → A → BernoulliDistribution
+
+def ExpectedLoss {X A : Type*} [Fintype X] [Fintype A]
+    (source : JointSource X A)
+    (ell : Bool → Bool → ℝ)
+    (predictor : Predictor X A) : ℝ :=
+  (Finset.univ.sum (fun y =>
+    (Finset.univ.sum (fun x =>
+      (Finset.univ.sum (fun a =>
+        source.mass y x a *
+          (predictor.decision x a).probability * ell true y +
+        source.mass y x a *
+          (1 - (predictor.decision x a).probability) * ell false y))))))
+
+def ExpectedSquaredLoss {X A : Type*} [Fintype X] [Fintype A]
+    (source : JointSource X A)
+    (regressor : X → A → ℝ) : ℝ :=
+  (Finset.univ.sum (fun y =>
+    (Finset.univ.sum (fun x =>
+      (Finset.univ.sum (fun a =>
+        source.mass y x a * (regressor x a - if y then 1 else 0) ^ 2))))))
+
+structure BayesRegressor {X A : Type*} [Fintype X] [Fintype A]
+    (source : JointSource X A) where
+  regressor : X → A → ℝ
+  optimal :
+    ∀ r : X → A → ℝ,
+      ExpectedSquaredLoss source regressor ≤ ExpectedSquaredLoss source r
+
+def JointMassOfPredictor {X A : Type*} [Fintype X] [Fintype A]
+    (source : JointSource X A)
+    (predictor : Predictor X A) : Bool → A → Bool → ℝ :=
+  fun b a y =>
+    (Finset.univ.sum (fun x =>
+      source.mass y x a *
+        if b then (predictor.decision x a).probability
+        else 1 - (predictor.decision x a).probability))
+
+structure ObliviousProperty (A : Type*) where
+  law_property : (Bool → A → Bool → ℝ) → Prop
+
+def SatisfiesObliviousProperty {X A : Type*} [Fintype X] [Fintype A]
+    (property : ObliviousProperty A)
+    (source : JointSource X A)
+    (predictor : Predictor X A) : Prop :=
+  property.law_property (JointMassOfPredictor source predictor)
+
+def DerivedFrom {X A : Type*} [Fintype X] [Fintype A]
+    (predictor : Predictor X A)
+    (regressor : X → A → ℝ) : Prop :=
+  ∃ g : ℝ → A → BernoulliDistribution,
+    ∀ x a, predictor.decision x a = g (regressor x a) a
 
 def claim_1 : Prop :=
-  ∀ (Ω α : Type) [MeasurableSpace Ω] [MeasurableSpace α]
-    (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
-    (X : Ω → α) (A Y : Ω → Fin 2) (R : Ω → ℝ)
-    (ℓ : Fin 2 → Fin 2 → ℝ) (C : (Ω → Fin 2) → Prop),
-    BayesOptimalRegressor μ X A Y R → ObliviousProperty μ Y A C →
-    ∃ Ystar : Ω → Fin 2,
-      (∃ f : ℝ × Fin 2 → Fin 2, Measurable f ∧ Ystar = fun ω => f (R ω, A ω)) ∧
-        C Ystar ∧
-        ∀ Yhat : Ω → Fin 2,
-          (∃ f : α × Fin 2 → Fin 2, Measurable f ∧ Yhat = fun ω => f (X ω, A ω)) →
-          C Yhat →
-          (∫ ω, ℓ (Ystar ω) (Y ω) ∂μ) ≤ ∫ ω, ℓ (Yhat ω) (Y ω) ∂μ
+  ∀ (X A : Type*) [Fintype X] [Fintype A]
+    (source : JointSource X A)
+    (bayesRegressor : BayesRegressor source)
+    (ell : Bool → Bool → ℝ)
+    (property : ObliviousProperty A),
+    ∃ (optimalPredictor : Predictor X A),
+      (SatisfiesObliviousProperty property source optimalPredictor ∧
+        ∀ (predictor : Predictor X A),
+          SatisfiesObliviousProperty property source predictor →
+            ExpectedLoss source ell optimalPredictor ≤
+              ExpectedLoss source ell predictor) ∧
+      DerivedFrom optimalPredictor bayesRegressor.regressor
 
 end Audit.A3504s4

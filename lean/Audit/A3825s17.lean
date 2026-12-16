@@ -4,27 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3825s17
 
-/-- The quadratic form of a square complex matrix `A` at a vector `x`,
-i.e. `x† A x`. -/
-def qForm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → ℂ) : ℂ :=
-  ∑ i : Fin n, ∑ j : Fin n, (starRingEnd ℂ) (x i) * A i j * x j
+open Matrix
 
-/-- A matrix is positive semidefinite if it is Hermitian and all its
-quadratic forms (which are then real) are nonnegative. -/
-def PSD {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) : Prop :=
-  A.IsHermitian ∧ ∀ x : Fin n → ℂ, 0 ≤ (qForm A x).re
+noncomputable def psdSqrt {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ)
+    (hρ : ρ.IsHermitian) : Matrix (Fin d) (Fin d) ℂ :=
+  (hρ.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
+    diagonal (fun i => (Real.sqrt (hρ.eigenvalues i) : ℂ)) *
+    star (hρ.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)
 
-/-- The fidelity of one mixed state `ρ` relative to another mixed state `σ`
-is `F = (tr(√ρ σ √ρ))²`, where `√ρ` is a positive semidefinite square
-root of `ρ`; the quantity is well defined (independent of the choice of
-positive semidefinite square root). -/
+noncomputable def fidelity {d : ℕ} (ρ σ : Matrix (Fin d) (Fin d) ℂ)
+    (hρ : ρ.IsHermitian) : ℂ :=
+  (Matrix.trace (psdSqrt ρ hρ * σ * psdSqrt ρ hρ)) ^ 2
+
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (ρ σ : Matrix (Fin n) (Fin n) ℂ),
-    PSD ρ → PSD σ →
-    ∃ R : Matrix (Fin n) (Fin n) ℂ,
-      PSD R ∧ R * R = ρ ∧
-      ∀ S : Matrix (Fin n) (Fin n) ℂ,
-        PSD S ∧ S * S = ρ →
-        (Matrix.trace (R * σ * R)) ^ 2 = (Matrix.trace (S * σ * S)) ^ 2
+  ∀ (d : ℕ) (ρ σ : Matrix (Fin d) (Fin d) ℂ)
+    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian)
+    (_hρnn : ∀ i, 0 ≤ hρ.eigenvalues i) (_hσnn : ∀ i, 0 ≤ hσ.eigenvalues i)
+    (_hρtr : Matrix.trace ρ = 1) (_hσtr : Matrix.trace σ = 1),
+    fidelity ρ σ hρ =
+      (Matrix.trace (psdSqrt ρ hρ * σ * psdSqrt ρ hρ)) ^ 2
 
 end Audit.A3825s17

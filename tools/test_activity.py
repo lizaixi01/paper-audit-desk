@@ -61,6 +61,10 @@ class AggregateTest(unittest.TestCase):
         credits = [{'user': 'c', 'kind': 'equiv', 'ref': '#9', 'points': 2, 'source': 'desk'}]
         self.assertEqual(activity.aggregate({'9': '2026-12-10T17:00:00Z'}, lean, credits), {'c': {'2026-12-11': 2}})
 
+    def test_recommend_uses_its_own_date(self):
+        credits = [{'user': 'r', 'kind': 'recommend', 'ref': 'A1', 'points': 5, 'source': 'desk', 'at': '2026-12-14T17:00:00Z'}]
+        self.assertEqual(activity.aggregate({}, {}, credits), {'r': {'2026-12-15': 5}})
+
     def test_main_uses_cached_issue_dates_without_network_calls(self):
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)

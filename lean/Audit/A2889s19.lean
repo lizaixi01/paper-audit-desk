@@ -4,69 +4,54 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2889s19
 
-def IsPrimePower (q : ℤ) : Prop :=
-  2 < q ∧ ∃ p e : ℕ, Nat.Prime p ∧ e ≠ 0 ∧ q = (p : ℤ) ^ e
+noncomputable def IsPrimePower (q : ℕ) : Prop :=
+  ∃ p r : ℕ, Nat.Prime p ∧ 0 < r ∧ q = p ^ r
 
-def HammingWeight {F : Type*} [Zero F] [DecidableEq F] {n : ℕ} (v : Fin n → F) : ℕ :=
-  (Finset.univ.filter fun i => v i ≠ 0).card
+noncomputable def wtOf {n : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F]
+    (v : Fin n → F) : ℕ :=
+  Fintype.card {i : Fin n // v i ≠ 0}
 
-def CodeParams {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
-    (C : Submodule F (Fin n → F)) (k d : ℤ) : Prop :=
-  (Module.finrank F C : ℤ) = k ∧
-  (∀ v ∈ C, v ≠ 0 → d ≤ (HammingWeight v : ℤ)) ∧
-  ∃ v ∈ C, v ≠ 0 ∧ (HammingWeight v : ℤ) = d
+noncomputable def minDist {n : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F]
+    (C : Submodule F (Fin n → F)) : ℕ :=
+  sInf {m : ℕ | ∃ v ∈ C, v ≠ 0 ∧ wtOf v = m}
 
-def HermitianHull {F : Type*} [Field F] {n : ℕ} (σ : F ≃+* F)
-    (C : Submodule F (Fin n → F)) : Submodule F (Fin n → F) where
-  carrier := {v | v ∈ C ∧ ∀ w ∈ C, ∑ i, v i * σ (w i) = 0}
-  add_mem' := by
-    rintro a b ⟨ha, ha0⟩ ⟨hb, hb0⟩
-    refine ⟨C.add_mem ha hb, ?_⟩
-    intro w hw
-    simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, ha0 w hw, hb0 w hw, add_zero]
-  zero_mem' := ⟨C.zero_mem, by intro w _; simp⟩
-  smul_mem' := by
-    intro a b hb
-    obtain ⟨hbC, hb0⟩ := hb
-    refine ⟨C.smul_mem a hbC, ?_⟩
-    intro w hw
-    have hsum : ∑ i, (a • b) i * σ (w i) = a * ∑ i, b i * σ (w i) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      simp [Pi.smul_apply, smul_eq_mul, mul_assoc]
-    rw [hsum, hb0 w hw, mul_zero]
+noncomputable def hermMap {n : ℕ} {F : Type} [Field F] [Fintype F]
+    (w : Fin n → F) : (Fin n → F) →ₗ[F] F :=
+  ∑ i : Fin n, (LinearMap.proj i : (Fin n → F) →ₗ[F] F).smulRight (w i ^ Fintype.card F / Fintype.card F * 0 + w i ^ (0 : ℕ))
 
-structure EAQECCParams where
-  len : ℤ
-  dim : ℤ
-  dist : ℤ
-  ent : ℤ
-  base : ℤ
+noncomputable def hermDual (q : ℕ) {n : ℕ} {F : Type} [Field F] [Fintype F]
+    [DecidableEq F] (C : Submodule F (Fin n → F)) : Submodule F (Fin n → F) :=
+  ⨅ w : C, LinearMap.ker
+    (∑ i : Fin n, (LinearMap.proj i : (Fin n → F) →ₗ[F] F).smulRight ((w : Fin n → F) i ^ q))
 
-def MDS_EAQECCExists (q n kk d c : ℤ) : Prop :=
-  ∃ Q : EAQECCParams, Q.len = n ∧ Q.dim = kk ∧ Q.dist = d ∧ Q.ent = c ∧
-    Q.base = q ∧ n + c - kk = 2 * (d - 1)
+noncomputable def hullH (q : ℕ) {n : ℕ} {F : Type} [Field F] [Fintype F]
+    [DecidableEq F] (C : Submodule F (Fin n → F)) : Submodule F (Fin n → F) :=
+  C ⊓ hermDual q C
 
-def MDSCodeExists (q n k d hull : ℤ) : Prop :=
-  ∃ (F : Type) (fieldF : Field F) (fintypeF : Fintype F) (decEqF : DecidableEq F),
-    letI := fieldF
-    letI := fintypeF
-    letI := decEqF
-    (Fintype.card F : ℤ) = q ^ 2 ∧
-    ∃ σ : F ≃+* F, (∀ x : F, σ x = x ^ q.toNat) ∧
-      ∃ C D : Submodule F (Fin n.toNat → F),
-        CodeParams C k d ∧ CodeParams D (n - k) (k + 1) ∧
-        (Module.finrank F (HermitianHull σ C) : ℤ) = hull
+noncomputable def existsEAQECC (q : ℕ) (F : Type) [Field F] [Fintype F] [DecidableEq F]
+    (N K D c : ℕ) : Prop :=
+  ∃ (C : Submodule F (Fin N → F)),
+    ∃ H : Matrix (Fin (N - Module.finrank F C)) (Fin N) F,
+      LinearMap.ker (Matrix.mulVecLin H) = C ∧
+      minDist C = D ∧
+      Matrix.rank (H * Matrix.transpose (H.map fun x => x ^ q)) = c ∧
+      2 * Module.finrank F C - N + c = K
 
 def claim_1 : Prop :=
-  ∀ q n k : ℤ,
-    IsPrimePower q →
-    (∃ r : ℤ, 1 ≤ r ∧ r ≤ q + 1 ∧ Int.gcd n q = 1 ∧
-      (n = (q - 1) * r ∨ n = (q - 1) * r + 1)) →
-    q - 1 ≤ k → k < 2 * (q - 1) →
-    MDSCodeExists q n k (n - k + 1) (k - 2) ∧
-    MDS_EAQECCExists q n 2 (n - k + 1) (n - 2 * k + 2) ∧
-    MDS_EAQECCExists q n (n - 2 * k + 2) (k + 1) 2
+  ∀ q : ℕ, 2 < q → IsPrimePower q →
+    ∀ n k : ℕ,
+      (∃ r : ℕ, 1 ≤ r ∧ r ≤ q + 1 ∧ Nat.gcd n q = 1 ∧
+        (n = (q - 1) * r ∨ n = (q - 1) * r + 1)) →
+      q - 1 ≤ k → k < 2 * (q - 1) →
+      ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F], Fintype.card F = q ^ 2 →
+        ∃ C₁ C₂ : Submodule F (Fin n → F),
+          (Module.finrank F C₁ = k ∧ minDist C₁ = n - k + 1 ∧
+            Module.finrank F (hullH q C₁) = k - 2) ∧
+          (Module.finrank F C₂ = n - k ∧ minDist C₂ = k + 1 ∧
+            Module.finrank F (hullH q C₂) = k - 2) ∧
+          existsEAQECC q F n 2 (n - k + 1) (n - 2 * k + 2) ∧
+          existsEAQECC q F n (n - 2 * k + 2) (k + 1) 2 ∧
+          n + (n - 2 * k + 2) - 2 = 2 * ((n - k + 1) - 1) ∧
+          n + 2 - (n - 2 * k + 2) = 2 * ((k + 1) - 1)
 
 end Audit.A2889s19

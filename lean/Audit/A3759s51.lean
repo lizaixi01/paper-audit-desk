@@ -4,37 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3759s51
 
-def Recovers {n k : Nat} {F : Type*} [Field F] (c : Fin n → Fin k → F) (i : Fin n) (S : Finset (Fin n)) : Prop :=
-  i ∉ S ∧ ∃ lam : Fin n → F, c i = ∑ j ∈ S, lam j • c j
+noncomputable def pointRank (F : Type) [Field F] (n k : ℕ)
+    (C : Fin n → (Fin k → F)) (S : Finset (Fin n)) : ℕ :=
+  (Module.rank F (Submodule.span F (C '' (S : Set (Fin n))))).toNat
 
-def LocEq {n k r : Nat} {F : Type*} [Field F] (c : Fin n → Fin k → F) (i : Fin n) : Prop :=
-  (∃ S : Finset (Fin n), S.card = r ∧ Recovers c i S) ∧ ∀ S : Finset (Fin n), S.card < r → ¬ Recovers c i S
+noncomputable def codeDistance (F : Type) [Field F] (n k : ℕ)
+    (C : Fin n → (Fin k → F)) : ℕ :=
+  sInf {w : ℕ | ∃ x : Fin k → F, x ≠ 0 ∧
+    w = (@Finset.filter (Fin n)
+      (fun i : Fin n => (∑ j : Fin k, C i j * x j) ≠ 0)
+      (Classical.decPred _) Finset.univ).card}
 
-def LocGt {n k r : Nat} {F : Type*} [Field F] (c : Fin n → Fin k → F) (i : Fin n) : Prop :=
-  (∃ S : Finset (Fin n), Recovers c i S) ∧ ∀ S : Finset (Fin n), S.card ≤ r → ¬ Recovers c i S
+noncomputable def pointLoc (F : Type) [Field F] (n k : ℕ)
+    (C : Fin n → (Fin k → F)) (i : Fin n) : ℕ :=
+  sInf {s : ℕ | ∃ R : Finset (Fin n), i ∉ R ∧ R.card = s ∧
+    ∃ lam : Fin n → F, C i = ∑ j ∈ R, lam j • C j}
+
+def infoLocality (F : Type) [Field F] (n k : ℕ)
+    (C : Fin n → (Fin k → F)) (r : ℕ) : Prop :=
+  ∃ I : Finset (Fin n), pointRank F n k C I = k ∧
+    ∀ i ∈ I, pointLoc F n k C i ≤ r
+
+def isSystematicCode (F : Type) [Field F] (n k : ℕ)
+    (C : Fin n → (Fin k → F)) : Prop :=
+  ∃ e : Fin k → Fin n, Function.Injective e ∧
+    ∀ i : Fin k, C (e i) = Pi.single i 1
 
 def claim_1 : Prop :=
-  ∀ (n k d r : Nat) (F : Type*) [Field F] [Fintype F] [Nontrivial F]
-    (c : Fin n → Fin k → F),
-    0 < r →
-    r ∣ k →
-    r < k →
-    r < d + 3 →
-    2 ≤ d →
-    n = k + k / r + d - 2 →
-    (∀ S : Finset (Fin n),
-      Module.finrank F (Submodule.span F (c '' (S : Set (Fin n)))) ≤ k - 1 →
-      S.card ≤ n - d) →
-    (∃ I0 : Finset (Fin n),
-      Module.finrank F (Submodule.span F (c '' (I0 : Set (Fin n)))) = k ∧
-      ∀ i ∈ I0, ∃ S : Finset (Fin n), S.card ≤ r ∧ Recovers c i S) →
-    (∃ e : Fin k → Fin n, Function.Injective e ∧
-      ∀ i : Fin k, c (e i) = fun j : Fin k => if j = i then 1 else 0) →
-    ∃ I Cprime Cdoubleprime : Finset (Fin n),
-      Disjoint I Cprime ∧
-      Disjoint (I ∪ Cprime) Cdoubleprime ∧
-      I ∪ Cprime ∪ Cdoubleprime = Finset.univ ∧
-      (∀ i ∈ I ∪ Cprime, LocEq (r := r) c i) ∧
-      (∀ i ∈ Cdoubleprime, LocGt (r := r) c i)
+  ∀ (F : Type) [Field F] [Fintype F] (n k d r : ℕ),
+    0 < r → 0 < k → r < k → r < d + 3 → r ∣ k →
+    ∀ C : Fin n → (Fin k → F),
+      pointRank F n k C Finset.univ = k →
+      isSystematicCode F n k C →
+      codeDistance F n k C = d →
+      infoLocality F n k C r →
+      n = k + k / r + d - 2 →
+      ∃ I Cp Cpp : Finset (Fin n),
+        Disjoint I Cp ∧ Disjoint I Cpp ∧ Disjoint Cp Cpp ∧
+        I ∪ Cp ∪ Cpp = Finset.univ ∧
+        (∀ i ∈ I ∪ Cp, pointLoc F n k C i = r) ∧
+        (∀ i ∈ Cpp, r < pointLoc F n k C i)
 
 end Audit.A3759s51

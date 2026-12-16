@@ -4,38 +4,55 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3382s3
 
-def antiCnt {α : Type} [DecidableEq α] (Adj : α → α → Prop) [∀ a b, Decidable (Adj a b)] (u : α) (S : Finset α) : ℤ :=
-  ((S.filter fun x => ¬ Adj u x).card : ℤ)
+def bpNeighbors {V : Type*} [DecidableEq V] (E : V → V → Prop) [DecidableRel E]
+    (S : Finset V) (u : V) : Finset V :=
+  S.filter (fun v => E u v)
 
-def commonNb {α : Type} [DecidableEq α] (Adj : α → α → Prop) [∀ a b, Decidable (Adj a b)] (P : Finset α) (C : Finset α) : Finset α :=
-  C.filter fun x => ∀ v ∈ P, Adj v x
+def bpAntiNeighbors {V : Type*} [DecidableEq V] (L R : Finset V) (E : V → V → Prop)
+    [DecidableRel E] (S : Finset V) (u : V) : Finset V :=
+  S.filter (fun v => ((u ∈ L ∧ v ∈ R) ∨ (u ∈ R ∧ v ∈ L)) ∧ ¬ E u v)
 
-def isSBiplex {α : Type} [DecidableEq α] (Adj : α → α → Prop) [∀ a b, Decidable (Adj a b)] (s : ℕ) (L R B : Finset α) : Prop :=
-  (∀ u ∈ B ∩ L, ((B ∩ R).card : ℤ) - (((B ∩ R).filter fun x => Adj u x).card : ℤ) ≤ (s : ℤ)) ∧
-  (∀ v ∈ B ∩ R, ((B ∩ L).card : ℤ) - (((B ∩ L).filter fun x => Adj v x).card : ℤ) ≤ (s : ℤ))
+def bpIsBiplex {V : Type*} [DecidableEq V] (L R : Finset V) (E : V → V → Prop)
+    [DecidableRel E] (s : ℕ) (B : Finset V) : Prop :=
+  (∀ u ∈ B.filter (· ∈ L),
+    ((B.filter (· ∈ R)).card - (bpNeighbors E (B.filter (· ∈ R)) u).card) ≤ s) ∧
+  (∀ v ∈ B.filter (· ∈ R),
+    ((B.filter (· ∈ L)).card - (bpNeighbors E (B.filter (· ∈ L)) v).card) ≤ s)
+
+def bpInterNeighbors {V : Type*} [DecidableEq V] (E : V → V → Prop) [DecidableRel E]
+    (P S : Finset V) : Finset V :=
+  S.filter (fun x => ∀ v ∈ P, E v x)
 
 def claim_1 : Prop :=
-  ∀ {α : Type} [DecidableEq α] (Adj : α → α → Prop) [∀ a b, Decidable (Adj a b)]
-    (L R PL PR CL CR : Finset α) (s ubL ubR : ℕ),
+  ∀ (V : Type*) [Fintype V] [DecidableEq V]
+    (L R : Finset V) (E : V → V → Prop) [DecidableRel E]
+    (s : ℕ) (P C : Finset V) (ubL ubR : ℕ),
     Disjoint L R →
-    PL ⊆ L → PR ⊆ R → CL ⊆ L → CR ⊆ R →
-    Disjoint PL CL → Disjoint PR CR →
-    (∀ u ∈ L, ∀ v ∈ R, Adj u v ↔ Adj v u) →
-    (∀ u ∈ L, ∀ v ∈ L, ¬ Adj u v) →
-    (∀ u ∈ R, ∀ v ∈ R, ¬ Adj u v) →
-    ((PR.card = ubR ∨ CR = ∅) →
-      ∀ B : Finset α,
-        PL ∪ PR ⊆ B →
-        B ⊆ (PL ∪ PR) ∪ (CL ∪ CR) →
-        isSBiplex Adj s L R B →
-        ((B ∩ L).card : ℤ) ≤ (PL.card : ℤ) + ((commonNb Adj PR CL).card : ℤ) +
-          ∑ u ∈ PR, min ((s : ℤ) - antiCnt Adj u PL) (antiCnt Adj u CL)) ∧
-    ((PL.card = ubL ∨ CL = ∅) →
-      ∀ B : Finset α,
-        PL ∪ PR ⊆ B →
-        B ⊆ (PL ∪ PR) ∪ (CL ∪ CR) →
-        isSBiplex Adj s L R B →
-        ((B ∩ R).card : ℤ) ≤ (PR.card : ℤ) + ((commonNb Adj PL CR).card : ℤ) +
-          ∑ u ∈ L, min ((s : ℤ) - antiCnt Adj u PR) (antiCnt Adj u CR))
+    (∀ u v, E u v → (u ∈ L ∧ v ∈ R) ∨ (u ∈ R ∧ v ∈ L)) →
+    (∀ u v, E u v → E v u) →
+    0 < s →
+    P ⊆ L ∪ R →
+    C ⊆ L ∪ R →
+    Disjoint P C →
+    (∀ B : Finset V, P ⊆ B → B ⊆ P ∪ C → bpIsBiplex L R E s B →
+      (B.filter (· ∈ L)).card ≤ ubL) →
+    (∀ B : Finset V, P ⊆ B → B ⊆ P ∪ C → bpIsBiplex L R E s B →
+      (B.filter (· ∈ R)).card ≤ ubR) →
+    ((((P.filter (· ∈ R)).card = ubR ∨ C.filter (· ∈ R) = ∅) →
+      ∀ B : Finset V, P ⊆ B → B ⊆ P ∪ C → bpIsBiplex L R E s B →
+        (B.filter (· ∈ L)).card ≤
+          (P.filter (· ∈ L)).card +
+          (bpInterNeighbors E (P.filter (· ∈ R)) (C.filter (· ∈ L))).card +
+          ∑ u ∈ P.filter (· ∈ R),
+            min (s - (bpAntiNeighbors L R E (P.filter (· ∈ L)) u).card)
+              (bpAntiNeighbors L R E (C.filter (· ∈ L)) u).card) ∧
+    (((P.filter (· ∈ L)).card = ubL ∨ C.filter (· ∈ L) = ∅) →
+      ∀ B : Finset V, P ⊆ B → B ⊆ P ∪ C → bpIsBiplex L R E s B →
+        (B.filter (· ∈ R)).card ≤
+          (P.filter (· ∈ R)).card +
+          (bpInterNeighbors E (P.filter (· ∈ L)) (C.filter (· ∈ R))).card +
+          ∑ u ∈ L,
+            min (s - (bpAntiNeighbors L R E (P.filter (· ∈ R)) u).card)
+              (bpAntiNeighbors L R E (C.filter (· ∈ R)) u).card))
 
 end Audit.A3382s3

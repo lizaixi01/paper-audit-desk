@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
+import agents  # noqa: E402
 import desk  # noqa: E402
 import ci  # noqa: E402
 
@@ -78,9 +79,24 @@ class CommandLine(unittest.TestCase):
                 desk.main()
                 update.assert_not_called()
                 if '--json' in args:
-                    self.assertEqual(json.loads(buf.getvalue()), dict(status='ok', help=desk.__doc__))
+                    text = json.loads(buf.getvalue())['help']
                 else:
-                    self.assertEqual(buf.getvalue().strip(), desk.__doc__.strip())
+                    text = buf.getvalue()
+                cmd = args[0] if not args[0].startswith('-') else None
+                self.assertEqual(text.strip(), (desk.command_help(cmd) if cmd else desk.__doc__).strip())
+
+    def test_every_command_has_its_own_help(self):
+        for cmd in desk.COMMANDS:
+            text = desk.command_help(cmd)
+            self.assertTrue(text.startswith(f'  python3 tools/desk.py {cmd}'), cmd)
+            self.assertLess(len(text), len(desk.__doc__) / 3, cmd)
+        self.assertEqual(desk.command_help('nope'), '')
+
+    def test_usage_error_points_to_command_help(self):
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'self_update'), mock.patch.object(sys, 'argv', ['desk.py', 'add', '--json']), redirect_stdout(buf):
+            self.assertEqual(desk.cli(), 1)
+        self.assertEqual(json.loads(buf.getvalue())['next'], 'python3 desk.py help add --json')
 
     def test_invalid_claim_arguments_do_not_open_issue(self):
         for args in ([], ['--topci', 'ai'], ['--bad'], ['2501.00001', '--waite'], ['2501.00001', '--model']):
@@ -421,17 +437,60 @@ class Submit(unittest.TestCase):
                 mock.patch.object(desk, 'me', lambda: 'alice'), mock.patch.object(desk, 'self_update', lambda: None):
             calls = []
             with mock.patch.object(desk.subprocess, 'run', fake_run('https://github.com/o/r/issues/7\n', calls)), \
-                    mock.patch.object(sys, 'argv', ['desk.py', 'claim', '2501.00001', '--model', 'GPT-6.2 Sol', '--effort', 'xhigh']), \
+                    mock.patch.object(sys, 'argv', ['desk.py', 'claim', '2501.00001', '--model', 'GPT-6.3 Astra', '--effort', 'persistent']), \
                     redirect_stdout(io.StringIO()):
                 desk.main()
-            self.assertEqual(desk.remembered()['model'], 'gpt-6.2-sol')        # 领取时记下（已统一写法）
+            self.assertEqual(desk.remembered(), dict(model='gpt-6.3-astra', effort='persistent'))
             desk.AGENT.clear()
             title, body = self.run_main('refute', 'A12.claim_3', proof)          # 提交时没报：自动沿用
-            self.assertIn('"model": "gpt-6.2-sol"', body.read_text(encoding='utf-8'))
-            self.assertIn('"effort": "xhigh"', body.read_text(encoding='utf-8'))
+            self.assertIn('"model": "gpt-6.3-astra"', body.read_text(encoding='utf-8'))
+            self.assertIn('"effort": "persistent"', body.read_text(encoding='utf-8'))
+
+    def test_claim_and_submit_read_codex_turn(self):
+        proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
+        thread = '00000000-0000-4000-8000-000000000001'
+        codex = self.dir / 'codex'
+        sessions = codex / 'sessions' / '2026' / '12' / '16'
+        sessions.mkdir(parents=True)
+        rollout = sessions / f'rollout-2026-12-16T12-00-00-{thread}.jsonl'
+        rollout.write_text('\n'.join(json.dumps(row) for row in (
+            dict(type='session_meta', payload=dict(id=thread)),
+            dict(type='turn_context', payload=dict(model='gpt-6.3-astra', effort='persistent')),
+            dict(type='response_item', payload=dict(type='message', content='private fixture text')),
+        )) + '\n', encoding='utf-8')
+        (codex / 'config.toml').write_text('model = "gpt-6.2-sol"\n', encoding='utf-8')
+        self.file('agent.json', json.dumps(dict(model='gpt-6.2-sol', effort='medium', harness='codex')))
+        env = clean_env(CODEX_THREAD_ID=thread, CODEX_HOME=str(codex))
+
+        with mock.patch.dict(desk.os.environ, env), mock.patch.object(desk.os, 'unlink'), \
+                mock.patch.object(desk, 'get', return_value={}), mock.patch.object(desk, 'me', return_value='alice'):
+            for args in (('claim', '2501.00001'), ('refute', 'A12.claim_3', proof)):
+                _, body = self.run_main(*args)
+                text = body.read_text(encoding='utf-8')
+                agent = agents.agent_of(text)
+                self.assertEqual((agent['model'], agent['effort']), ('gpt-6.3-astra', 'persistent'))
+                self.assertEqual((agent['model_signal'], agent['effort_signal']), ('codex-session', 'codex-session'))
+                self.assertNotIn(thread, text)
+                self.assertNotIn('private fixture text', text)
+            self.assertEqual(desk.remembered(), dict(model='gpt-6.2-sol', effort='medium'))
+
+            _, body = self.run_main('refute', 'A12.claim_3', proof, '--effort', 'high')
+            self.assertEqual(agents.agent_of(body.read_text(encoding='utf-8'))['effort'], 'high')
+            desk.AGENT.clear()
+
+            with rollout.open('a', encoding='utf-8') as log:
+                log.write(json.dumps(dict(type='turn_context', payload=dict(model='gpt-6.3-astra', effort='max'))) + '\n')
+            _, body = self.run_main('refute', 'A12.claim_3', proof, '--model', 'GPT-6.3 Astra')
+            self.assertEqual(agents.agent_of(body.read_text(encoding='utf-8'))['effort'], 'max')
+            self.assertEqual(desk.remembered(), dict(model='gpt-6.3-astra'))
+            desk.AGENT.clear()
+
+            _, body = self.run_main('refute', 'A12.claim_3', proof, '--model', 'gpt-6.2-sol')
+            agent = agents.agent_of(body.read_text(encoding='utf-8'))
+            self.assertEqual((agent['model'], agent['effort']), ('gpt-6.2-sol', agents.UNKNOWN))
 
     def test_model_error_has_runnable_next(self):
-        """要 Agent 接着做事时给一条能直接跑的命令（AGENTS.md 第 2 条）。"""
+        """要 Agent 接着做事时给一条能直接跑的命令。"""
         proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
         cases = [(['desk.py', 'refute', 'A12.claim_3', proof, '--json'], 'unknown'),
                  (['desk.py', 'refute', 'A12.claim_3', proof, '--model', 'claude-opus-6', '--json'], 'claude-opus-6')]
@@ -887,7 +946,7 @@ class Mine(unittest.TestCase):
             with self.assertRaises(SystemExit) as e, mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
                 desk.mine_rows(lean, {}, 'me')
             self.assertEqual(e.exception.code, desk.EXIT['fault'])
-            r = json.loads(buf.getvalue())   # --json 时也是一个带 status / next 的 JSON（AGENTS.md 第 2 条）
+            r = json.loads(buf.getvalue())   # --json 时也是一个带 status / next 的 JSON
             self.assertEqual((r['status'], r['next']), ('fault', 'python3 desk.py mine --json'))
             self.assertIn('过几分钟', r['message'])
 
@@ -951,12 +1010,20 @@ class Mine(unittest.TestCase):
                                      appeal=dict(status='open', issue=7)),
                   'A2.claim_1': dict(id='A2.claim_1', form='A2', paper='p', user='me', status='disputed', label='Theorem 1',
                                      reviews=[dict(verdict='problem', note='新版还是漏了')])}
-        todo, waiting, done = desk.mine_rows(stamp(dict(forms=forms, claims=claims)), {}, 'me')
-        # 新版重写了的（Theorem 1）或 skipped 里说明了的（Lemma 4）不用再改；新版没碰的（Lemma 9）照样是待办
-        self.assertEqual([x['claim'] for x in todo], ['A1.claim_3', 'A2.claim_1'])
-        self.assertEqual([(x['claim'], x['status']) for x in done], [('A1.claim_1', 'superseded'), ('A1.claim_4', 'superseded')])
-        self.assertEqual([(x['claim'], x['status']) for x in waiting], [('A1.claim_2', 'appealing')])   # 复审中的照旧等结果
-        self.assertTrue(done[0]['meaning'])
+        data = {'claims.json': {}, 'lean_credits.json': [], 'lean.json': stamp(dict(forms=forms, claims=claims))}
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), \
+                mock.patch.object(desk, 'has_scope', return_value=None), mock.patch.object(desk, 'tidy'), redirect_stdout(buf):
+            desk.mine('me')
+        r = json.loads(buf.getvalue())
+        self.assertEqual([x['claim'] for x in r['todo']], ['A2.claim_1'])
+        self.assertEqual([(x['claim'], x['status']) for x in r['waiting']], [('A1.claim_2', 'appealing')])
+        self.assertEqual(r['done'], [])
+        history = r['history']
+        self.assertEqual([(x['claim'], x['matched']) for x in history],
+                         [('A1.claim_1', True), ('A1.claim_3', False), ('A1.claim_4', True)])
+        self.assertTrue(all(x['replacement'] == 'A2' and not x.get('next') for x in history))
+        self.assertEqual(history[0]['why'], '旧版漏了前提')
 
     def test_package_proofs_wait_for_independent_equivalence(self):
         forms = {f'A{i}': dict(id=f'A{i}', paper=paper, user='Me', issue=i, package=i > 1)
@@ -1203,8 +1270,12 @@ class Add(unittest.TestCase):
         with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True):
             with redirect_stdout(io.StringIO()) as buf:
                 desk.mine('me')
-            row, = json.loads(buf.getvalue())['waiting']
+            view = json.loads(buf.getvalue())
+            row, = view['recommended']
+            self.assertEqual(view['waiting'], [])
             self.assertEqual((row['status'], row['next']), ('waiting_pdf', 'python3 desk.py status 42 --json'))
+            self.assertIn('自动补取', row['message'])
+            self.assertEqual(row['points'], 0)
             code, r = status()
             self.assertEqual((code, r['screen'], r['next']), (0, 'waiting_pdf', row['next']))
             p.update(status='accepted', claim='A result')
@@ -1242,6 +1313,26 @@ class Add(unittest.TestCase):
                 self.assertRaises(SystemExit) as e:
             desk.add(['https://arxiv.org/abs/2501.00001v2'], wait=False)
         self.assertEqual((e.exception.code, calls), (1, []))
+
+    def test_pending_proposal_does_not_open_issue(self):
+        data = {'tasks.json': [], 'papers.json': [], 'proposals.json': [dict(id='2501.00001', status='pending', issue=7)]}
+        calls, buf = [], io.StringIO()
+        with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), \
+                mock.patch.object(desk.subprocess, 'run', fake_run('', calls)), redirect_stdout(buf), \
+                self.assertRaises(SystemExit) as e:
+            desk.add(['2501.00001'], wait=False)
+        r = json.loads(buf.getvalue())
+        self.assertEqual((e.exception.code, calls, r['reason'], r['next']), (1, [], 'duplicate', 'python3 desk.py status 7 --json'))
+
+    def test_recommended_rows_show_state_and_points(self):
+        props = [dict(id='1', user='Me', status='accepted', claim='c', issue=1), dict(id='2', user='me', status='pending', issue=2),
+                 dict(id='3', user='me', status='rejected', why='w', issue=3), dict(id='4', user='x', status='accepted', issue=4)]
+        credits = [dict(user='me', kind='recommend', paper='1', points=24), dict(user='me', kind='audit', paper='1', points=9),
+                   dict(user='me', kind='recommend', paper='old', points=5)]
+        rows = desk.recommended_rows(props, credits, 'me')
+        self.assertEqual([(r['paper'], r['status'], r['points']) for r in rows],
+                         [('1', 'accepted', 24), ('2', 'pending', 0), ('3', 'rejected', 0), ('old', 'accepted', 5)])
+        self.assertEqual(rows[1]['next'], 'python3 desk.py status 2 --wait --json')
 
 
 class StatusMeaning(unittest.TestCase):

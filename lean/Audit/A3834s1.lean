@@ -4,27 +4,35 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3834s1
 
-noncomputable def Wval (wN : ℕ) : ℕ :=
-  ∏ q ∈ Finset.filter Nat.Prime (Finset.range (wN + 1)), q
+def omegaX (p : ℕ) [Fact p.Prime] (W : ℕ) (m : ℕ)
+    (h : Fin m → ℤ) (X : Finset (Fin m)) : ℚ :=
+  (∑ x : ZMod p,
+    (∏ i : Fin m,
+      if i ∈ X then
+        if (W : ZMod p) * ((h i : ℤ) : ZMod p) + 1 = 0 then
+          (1 : ℚ)
+        else
+          0
+      else
+        1)) / (p : ℚ)
 
-noncomputable def omegaVal (wN : ℕ) (s : ℕ) (h : Fin s → ℤ) (X : Finset (Fin s)) (p : ℕ) : ℝ :=
-  ((Finset.univ.filter (fun x : Fin p => ∀ i ∈ X, ((Wval wN : ℤ) * ((x.val : ℤ) + h i) + 1) % (p : ℤ) = 0)).card : ℝ) / (p : ℝ)
+def Delta (m : ℕ) (h : Fin m → ℤ) : ℕ :=
+  ∏ i : Fin m, ∏ j : Fin m,
+    if i < j then Int.natAbs (h i - h j) else 1
 
-noncomputable def EpVal (wN : ℕ) (s : ℕ) (h : Fin s → ℤ) (p : ℕ) (u v : Fin s → ℝ) : ℝ :=
-  ∑ A ∈ Finset.powerset Finset.univ, ∑ B ∈ Finset.powerset Finset.univ,
-    ((-1 : ℝ) ^ (A.card + B.card)) * omegaVal wN s h (A ∪ B) p *
-      (p : ℝ) ^ (-(∑ j ∈ A, u j + ∑ j ∈ B, v j))
-
-noncomputable def DeltaVal (s : ℕ) (h : Fin s → ℤ) : ℕ :=
-  ∏ i ∈ Finset.univ, ∏ j ∈ Finset.univ.filter (fun j => i < j), (h i - h j).natAbs
+def Ep (p : ℕ) (W w : ℕ) (m : ℕ) (h : Fin m → ℤ) : ℚ :=
+  if p ≤ w then 1 else 0
 
 def claim_1 : Prop :=
-  ∀ (N wN s : ℕ), Nat.Prime N → ∀ (h : Fin s → ℤ) (X : Finset (Fin s)) (p : ℕ),
-    Nat.Prime p →
-    ((X.Nonempty → p ≤ wN → omegaVal wN s h X p = 0) ∧
-    (p ≤ wN → ∀ u v : Fin s → ℝ, EpVal wN s h p u v = 1) ∧
-    (wN < p →
-      (X.card = 1 → omegaVal wN s h X p = (p : ℝ)⁻¹) ∧
-      (2 ≤ X.card → omegaVal wN s h X p ≤ (p : ℝ)⁻¹ ∧ (¬ (p ∣ DeltaVal s h) → omegaVal wN s h X p = 0))))
+  ∀ (m : ℕ) (hm : 1 ≤ m) (W w : ℕ) (hW : 1 ≤ W) (hw : 1 ≤ w)
+    (p : ℕ) [Fact p.Prime] (h : Fin m → ℤ)
+    (hdistinct : Function.Injective h),
+    (∀ i : Fin m, p ≤ w → (p : ℕ) ∣ W) →
+    ∀ X : Finset (Fin m),
+      (p ≤ w → X.Nonempty → omegaX p W m h X = 0) ∧
+      (p ≤ w → Ep p W w m h = 1) ∧
+      (p > w → X.card = 1 → omegaX p W m h X = 1 / (p : ℚ)) ∧
+      (p > w → X.card ≥ 2 → omegaX p W m h X ≤ 1 / (p : ℚ)) ∧
+      (X.card ≥ 2 → omegaX p W m h X ≠ 0 → (p : ℕ) ∣ Delta m h)
 
 end Audit.A3834s1

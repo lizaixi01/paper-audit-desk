@@ -4,38 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3755s18
 
-noncomputable def suppFinset {F : Type*} [Zero F] {n : ℕ} (v : Fin n → F) : Finset (Fin n) :=
-  @Finset.filter (Fin n) (fun i => v i ≠ 0) (fun i => Classical.propDecidable _) Finset.univ
+open Classical
 
-def IsKCore {F : Type*} [Field F] {n : ℕ} (k : ℕ) (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  S.card = k ∧ ∀ v ∈ L, ¬ suppFinset v ⊆ S
+noncomputable def paperSupp {F : Type*} [Zero F] {n : ℕ} (v : Fin n → F) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => v i ≠ 0)
 
-def coreM {n t : ℕ} (P0 : Finset (Fin n)) (P : Fin t → Finset (Fin n)) : Finset (Fin n) :=
-  P0 \ Finset.univ.biUnion P
+noncomputable def paperKCore {F : Type*} [Field F] {n k : ℕ}
+    (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
+  S.card = k ∧ ∀ v ∈ L, ¬ (paperSupp v ⊆ S)
 
-noncomputable def claim_1 : Prop :=
-  ∀ (n k t r d q : ℕ) (F : Type) [Field F] [Fintype F],
-    Fintype.card F = q →
-    2 < d →
-    d < r + 3 →
-    r < k →
-    t * r = k →
-    ∀ (P0 : Finset (Fin n)) (P : Fin t → Finset (Fin n)) (v : Fin (t + 1) → (Fin n → F)),
-      (P0.card : ℤ) = (k : ℤ) - ((t : ℤ) - 1) * ((d : ℤ) - 3) + 1 →
-      (∀ i, (P i).card = r) →
-      (∀ i j, i ≠ j → Disjoint (P i) (P j)) →
-      (∀ i, ((P i ∩ P0).card : ℤ) = (r : ℤ) - (d : ℤ) + 3) →
-      suppFinset (v 0) = P0 →
-      (∀ i : Fin t, suppFinset (v i.succ) = P i) →
-      (∃ a : F, a ≠ 0 ∧ ∀ i ∈ P0, v 0 i = a) →
-      (∀ (i : Fin t) (x y : Fin n), x ∈ P i → y ∈ P i → x ≠ y → v i.succ x ≠ v i.succ y) →
-      ((coreM P0 P).card : ℤ) = (k : ℤ) - ((t : ℤ) - 1) * ((d : ℤ) - 3) + 1 - (t : ℤ) * ((r : ℤ) - (d : ℤ) + 3) ∧
-      ((coreM P0 P).card : ℤ) = (d : ℤ) - 2 ∧
+def claim_1 : Prop :=
+  ∀ (F : Type) [Field F] [Fintype F] (n k r d t : ℕ),
+    0 < n → 0 < k → 0 < r → 0 < d →
+    2 < d → d < r + 3 → r < k → r ∣ k →
+    (∃ p m : ℕ, p.Prime ∧ 0 < m ∧ Fintype.card F = p ^ m) →
+    k * n ^ k < Fintype.card F →
+    n = k + k / r + d - 2 →
+    t = k / r →
+    ∀ (P : ℕ → Finset (Fin n)) (v : ℕ → (Fin n → F)),
+      ((P 0).card : ℤ) = (k : ℤ) - ((t : ℤ) - 1) * ((d : ℤ) - 3) + 1 →
+      (∀ i ∈ Finset.Icc 1 t, (P i).card = r + 1) →
+      (∀ i ∈ Finset.Icc 1 t, ∀ j ∈ Finset.Icc 1 t, i ≠ j → Disjoint (P i) (P j)) →
+      (∀ i ∈ Finset.Icc 1 t, ((P 0 ∩ P i).card : ℤ) = (r : ℤ) - (d : ℤ) + 3) →
+      (∀ i ∈ Finset.range (t + 1), paperSupp (v i) = P i) →
+      (∀ a ∈ P 0, ∀ b ∈ P 0, v 0 a = v 0 b) →
+      (∀ i ∈ Finset.Icc 1 t, ∀ a ∈ P i, ∀ b ∈ P i, a ≠ b → v i a ≠ v i b) →
+      let L := Submodule.span F (Set.range (fun i : Fin (t + 1) => v i.val));
+      let M := P 0 \ (Finset.biUnion (Finset.Icc 1 t) (fun i => P i));
       ∀ K : Finset (Fin n), K.card = k →
-        (IsKCore k (Submodule.span F (Set.range v)) K ↔
-          (∀ i, ¬ P i ⊆ K) ∧
-          ((¬ coreM P0 P ⊆ K) ∨
-           (coreM P0 P ⊆ K ∧ ∃ i, (((P i ∩ P0 ∩ K).card : ℤ) < (r : ℤ) - (d : ℤ) + 2 ∨
-            (((P i ∩ P0 ∩ K).card : ℤ) = (r : ℤ) - (d : ℤ) + 2 ∧ ¬ (P i \ P0) ⊆ K)))))
+        (paperKCore (F := F) (n := n) (k := k) L K ↔
+          ((∀ i ∈ Finset.Icc 1 t, ¬ (P i ⊆ K)) ∧
+            (¬ (M ⊆ K) ∨
+              (M ⊆ K ∧
+                ∃ i ∈ Finset.Icc 1 t,
+                  ((P i ∩ P 0 ∩ K).card : ℤ) < (r : ℤ) - (d : ℤ) + 2 ∨
+                    (((P i ∩ P 0 ∩ K).card : ℤ) = (r : ℤ) - (d : ℤ) + 2 ∧
+                      ¬ ((P i \ P 0) ⊆ K))))))
 
 end Audit.A3755s18

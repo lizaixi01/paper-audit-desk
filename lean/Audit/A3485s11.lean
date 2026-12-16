@@ -4,19 +4,42 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3485s11
 
-def gcdAll {k : ℕ} (a n : ℕ) (b : Fin k → ℕ) : ℕ :=
-  ((List.ofFn b).append [n]).foldl Nat.gcd (a - 1)
+structure PrimitiveDirichletCharacter (d : ℕ) where
+  value : ℕ → ℂ
+  zero_on_nonunits : ∀ a : ℕ, 1 < Nat.gcd a d → value a = 0
+  periodic : ∀ a : ℕ, value a = value (a % d)
+  completelyMultiplicative : ∀ a b : ℕ, value (a * b) = value a * value b
+  value_one : value 1 = 1
+
+structure DirichletCharacter (n : ℕ) where
+  value : ℕ → ℂ
+  conductor : ℕ
+  primitive : PrimitiveDirichletCharacter conductor
+  induced : ∀ a : ℕ,
+    value a = if Nat.gcd a n = 1 then primitive.value a else 0
+
+noncomputable def additiveCharacter (n : ℕ) (w : ℤ) (b : ℕ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (w : ℂ) * (b : ℂ) / (n : ℂ))
+
+def vectorGcd {k : ℕ} (v : Fin k → ℕ) : ℕ :=
+  (List.ofFn v).foldl (fun acc x => Nat.gcd acc x) 0
+
+noncomputable def zeroFrequencySum (n k : ℕ) (χ : DirichletCharacter n)
+    (w : Fin k → ℤ) : ℂ :=
+  ∑ a ∈ Finset.Icc 1 n,
+    ∑ b : Fin k → Finset.Icc 1 n,
+      (Nat.gcd (Nat.gcd (a - 1) n) (vectorGcd (fun i => ((b i) : ℕ))) : ℂ) *
+        χ.value a *
+        ∏ i : Fin k, additiveCharacter n (w i) ((b i) : ℕ)
+
+def sigmaK (k r : ℕ) : ℕ :=
+  ∑ d ∈ Nat.divisors r, d ^ k
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ), 0 < n →
-  ∀ (χ : DirichletCharacter ℂ n) (k : ℕ),
-    0 < χ.conductor → χ.conductor ∣ n →
-    (∑ a ∈ Finset.Icc (1 : ℕ) n,
-      ∑ b : Fin k → Fin n,
-        (gcdAll a n (fun ℓ => (b ℓ).val + 1) : ℂ) * χ (a : ZMod n) *
-          ∏ ℓ : Fin k, Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (0 : ℂ) * ((b ℓ).val + 1 : ℂ) / (n : ℂ)))
-    =
-    (Nat.totient n : ℂ) *
-      ∑ e ∈ Nat.divisors (n / χ.conductor), (e : ℂ) ^ k
+  ∀ (n k : ℕ) (χ : DirichletCharacter n) (d : ℕ) (w : Fin k → ℤ),
+    0 < n → 0 < k → d ∣ n → χ.conductor = d →
+      (∀ i : Fin k, w i = 0) →
+      zeroFrequencySum n k χ w =
+        (Nat.totient n : ℂ) * (sigmaK k (n / d) : ℂ)
 
 end Audit.A3485s11

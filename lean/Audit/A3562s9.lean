@@ -4,37 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3562s9
 
-open scoped BigOperators
+noncomputable def isFullRankLattice (d : ℕ) (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))) : Prop :=
+  (∃ ε > (0 : ℝ), ∀ v ∈ Γ, ‖v‖ < ε → v = 0) ∧
+  (∃ (B : Fin d → EuclideanSpace ℝ (Fin d)),
+    (∀ i, B i ∈ Γ) ∧ LinearIndependent ℝ B ∧ Submodule.span ℝ (Set.range B) = ⊤)
 
-def IsFundamentalDomain {d : ℕ}
-    (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d)))
-    (D : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
-  MeasurableSet D ∧
-    ∀ x : EuclideanSpace ℝ (Fin d), ∃! γ : Γ, x - γ.1 ∈ D
+noncomputable def generatesOverZ (d : ℕ) (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d)))
+    (w : Fin d → EuclideanSpace ℝ (Fin d)) : Prop :=
+  ∀ v ∈ Γ, ∃ a : Fin d → ℤ, v = ∑ i, (a i : ℝ) • w i
 
-noncomputable def LatticeCovolume {d : ℕ}
-    (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))) : ℝ :=
-  sInf {v : ℝ | ∃ D : Set (EuclideanSpace ℝ (Fin d)),
-    IsFundamentalDomain Γ D ∧ v = (MeasureTheory.volume D).toReal}
+noncomputable def covolume (d : ℕ) (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))) : ℝ :=
+  sInf {x : ℝ | ∃ (B : Fin d → EuclideanSpace ℝ (Fin d)),
+    (∀ i, B i ∈ Γ) ∧ LinearIndependent ℝ B ∧
+    Submodule.span ℤ (Set.range B) = Submodule.span ℤ ↑Γ ∧
+    x = |Matrix.det (Matrix.of (fun i j => (B i) j))|}
 
-def IsFullRank {d : ℕ} (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))) : Prop :=
-  DiscreteTopology Γ ∧
-    ∃ w : Fin d → Γ,
-      LinearIndependent ℝ (fun i => (w i : EuclideanSpace ℝ (Fin d)))
-
-def GeneratesLattice {d : ℕ} (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d)))
-    (w : Fin d → Γ) : Prop :=
-  ∀ x ∈ Γ, x ∈ closure (Submodule.span ℤ
-    (Set.range (fun i => (w i : EuclideanSpace ℝ (Fin d))) : Set (EuclideanSpace ℝ (Fin d))))
-
-def claim_1 : Prop :=
-  ∃ C : ℝ, 0 < C ∧
+noncomputable def claim_1 : Prop :=
+  ∃ (C : ℝ), C > 0 ∧
     ∀ (d : ℕ) (Γ : AddSubgroup (EuclideanSpace ℝ (Fin d))),
-      IsFullRank Γ →
-      ∃ w : Fin d → Γ,
-        LinearIndependent ℝ (fun i => (w i : EuclideanSpace ℝ (Fin d))) ∧
-        GeneratesLattice Γ w ∧
-        (∏ i : Fin d, ‖(w i : EuclideanSpace ℝ (Fin d))‖) ≤
-          (C * (d : ℝ)) ^ (C * (d : ℝ)) * LatticeCovolume Γ
+      isFullRankLattice d Γ →
+      ∃ (w : Fin d → EuclideanSpace ℝ (Fin d)),
+        (∀ i, w i ∈ Γ) ∧
+        LinearIndependent ℝ w ∧
+        generatesOverZ d Γ w ∧
+        (∏ i, ‖w i‖) ≤ (C * (d : ℝ)) ^ (C * (d : ℝ)) * covolume d Γ
 
 end Audit.A3562s9

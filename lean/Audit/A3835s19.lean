@@ -4,19 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s19
 
-open Classical in
-noncomputable def graphMu {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup (spectrum ℝ (G.adjMatrix ℝ))
+open scoped Classical in
+noncomputable def adjMatrixC (n : ℕ) (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
+  G.adjMatrix ℝ
 
-open Classical in
+open scoped Classical in
+noncomputable def adjMu (n : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
+  sSup {x : ℝ | ∃ v : Fin n → ℝ, v ≠ 0 ∧
+    Matrix.mulVec (adjMatrixC n G) v = x • v}
+
+open scoped Classical in
+noncomputable def graphSize (n : ℕ) (G : SimpleGraph (Fin n)) : ℕ :=
+  G.edgeFinset.card
+
+open scoped Classical in
+def hasDegreeCounts (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  (Finset.univ.filter (fun v => G.degree v = n - 1)).card = n - 2 ∧
+  (Finset.univ.filter (fun v => G.degree v = n - 2)).card = 2
+
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V),
-    4 ≤ Fintype.card V →
-    (Finset.univ.filter (fun v : V => G.degree v = Fintype.card V - 1)).card
-      = Fintype.card V - 2 →
-    (Finset.univ.filter (fun v : V => G.degree v = Fintype.card V - 2)).card = 2 →
-    graphMu G
-      - 2 * (G.edgeFinset.card : ℝ) / (Fintype.card V : ℝ)
-      > 1 / (2 * (G.edgeFinset.card : ℝ) + 2 * (Fintype.card V : ℝ))
+  ∀ n : ℕ, ∀ G : SimpleGraph (Fin n),
+    hasDegreeCounts n G →
+    adjMu n G - (2 * (graphSize n G : ℝ)) / (n : ℝ) >
+      1 / (2 * (graphSize n G : ℝ) + 2 * (n : ℝ))
 
 end Audit.A3835s19

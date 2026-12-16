@@ -14,7 +14,7 @@ from pathlib import Path
 
 TAG = re.compile(r'<!--\s*desk-agent\s+(\{.*?\})\s*-->', re.S)
 UNKNOWN = 'unknown'
-EFFORTS = ('minimal', 'low', 'medium', 'high', 'xhigh', 'max')
+EFFORTS = ('minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'persistent')
 CONFIDENCES = ('high', 'medium', 'low')
 # Harness 身份表（tools/harnesses.json）：id、显示名、别名、可探测的信号。顺序即优先级。
 _TABLE = json.loads((Path(__file__).resolve().with_name('harnesses.json')).read_text(encoding='utf-8'))
@@ -118,7 +118,7 @@ def model(v):
     return m, hint
 
 
-MODEL_SIGNALS = ('codex-config', 'opencode-config')   # desk.py config_model() 的来源名
+MODEL_SIGNALS = ('codex-session', 'codex-config', 'opencode-config')
 
 
 def known(v):
@@ -149,8 +149,10 @@ def normalize(d):
     signal = str(d.get('harness_signal') or '').strip()
     if SIGNAL.fullmatch(signal):            # 怎么认出来的：只记变量名，不记值
         out['harness_signal'] = signal
-    if str(d.get('model_signal') or '') in MODEL_SIGNALS:   # 模型是从 Harness 配置文件读的（不是 Agent 亲口报的）
+    if str(d.get('model_signal') or '') in MODEL_SIGNALS:
         out['model_signal'] = d['model_signal']
+    if e != UNKNOWN and d.get('effort_signal') == 'codex-session':
+        out['effort_signal'] = 'codex-session'
     conf = str(d.get('harness_confidence') or '').strip().lower()
     if conf in CONFIDENCES:
         out['harness_confidence'] = conf
@@ -213,6 +215,8 @@ def board(credits):
     unreported, no_model, no_harness = _blank(UNKNOWN), _blank(UNKNOWN), _blank(UNKNOWN)
     for c in credits:
         if not c.get('points') or c.get('source', 'desk') != 'desk':   # 早期内部流水线（AI4math）的分不计分，也不进模型榜
+            continue
+        if c.get('kind') == 'recommend':   # 推荐论文不是模型做的审计，不进模型榜，也不算「未报」
             continue
         a = c.get('agent') or {}
         m, h = model(a.get('model', UNKNOWN))[0], a.get('harness', UNKNOWN)

@@ -4,33 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3804s7
 
-noncomputable def dsub {F : Type} [Field F] {N : ℕ}
-    (A B : Submodule F (Fin N → F)) : ℕ :=
-  Module.finrank F ↥(A ⊔ B) - Module.finrank F ↥(A ⊓ B)
+noncomputable def subspaceDist (Fq : Type) [Field Fq] (W : Type) [AddCommGroup W]
+    [Module Fq W] (A B : Submodule Fq W) : ℕ :=
+  Module.finrank Fq (A ⊔ B : Submodule Fq W) - Module.finrank Fq (A ⊓ B : Submodule Fq W)
 
-noncomputable def Dcode {F : Type} [Field F] {N : ℕ}
-    (C : Set (Submodule F (Fin N → F))) : ℕ :=
-  sInf {n : ℕ | ∃ X ∈ C, ∃ Y ∈ C, X ≠ Y ∧ dsub X Y = n}
+noncomputable def codeMinDist (Fq : Type) [Field Fq] (W : Type) [AddCommGroup W]
+    [Module Fq W] (C : Set (Submodule Fq W)) : ℕ :=
+  sInf {n : ℕ | ∃ X ∈ C, ∃ Y ∈ C, X ≠ Y ∧ n = subspaceDist Fq W X Y}
 
-noncomputable def rate {F : Type} [Field F] [Fintype F] {N : ℕ}
-    (C : Set (Submodule F (Fin N → F))) (ℓ : ℕ) : ℝ :=
-  Real.logb (Fintype.card F : ℝ) (Set.ncard C : ℝ) / ((N : ℝ) * (ℓ : ℝ))
+noncomputable def normalizedMinDist (Fq : Type) [Field Fq] (W : Type) [AddCommGroup W]
+    [Module Fq W] (ℓ : ℕ) (C : Set (Submodule Fq W)) : ℝ :=
+  (codeMinDist Fq W C : ℝ) / (2 * (ℓ : ℝ))
+
+noncomputable def normalizedWeight (N ℓ : ℕ) : ℝ := (ℓ : ℝ) / (N : ℝ)
+
+noncomputable def codeRate (Fq : Type) [Field Fq] [Fintype Fq] (W : Type) [AddCommGroup W]
+    [Module Fq W] (N ℓ : ℕ) (C : Set (Submodule Fq W)) : ℝ :=
+  Real.logb (Fintype.card Fq : ℝ) (Set.ncard C : ℝ) / ((N : ℝ) * (ℓ : ℝ))
 
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F], 2 ≤ Fintype.card F →
-    ∀ ε : ℝ, 0 < ε →
-      ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
-        ∀ ℓ : ℕ, 0 < ℓ → ℓ ≤ N →
-          (∀ C : Set (Submodule F (Fin N → F)), C.Nonempty →
-            (∀ V ∈ C, Module.finrank F ↥V = ℓ) →
-              let δC : ℝ := (Dcode C : ℝ) / (2 * (ℓ : ℝ))
-              let lam : ℝ := (ℓ : ℝ) / (N : ℝ)
-              rate C ℓ ≤ (1 - δC / 2) * (1 - lam * (1 + δC / 2)) + ε) ∧
-          (∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 →
-            ∃ C' : Set (Submodule F (Fin N → F)), C'.Nonempty ∧
-              (∀ V ∈ C', Module.finrank F ↥V = ℓ) ∧
-              (Dcode C' : ℝ) / (2 * (ℓ : ℝ)) = δ ∧
-              let lam : ℝ := (ℓ : ℝ) / (N : ℝ)
-              (1 - δ) * (1 - lam * (δ + 1)) - ε ≤ rate C' ℓ)
+  ∀ (Fq : Type) [Field Fq] [Fintype Fq],
+    ∃ o : ℕ → ℝ, Filter.Tendsto o Filter.atTop (nhds 0) ∧
+      ∀ (N ℓ : ℕ), 0 < N → 0 < ℓ → ℓ ≤ N →
+        ∀ (W : Type) [AddCommGroup W] [Module Fq W] [Fintype W],
+          Module.finrank Fq W = N →
+          ∀ C : Set (Submodule Fq W), C.Nonempty →
+            (∀ V ∈ C, Module.finrank Fq V = ℓ) → 2 ≤ Set.ncard C →
+            codeRate Fq W N ℓ C ≤
+              (1 - normalizedMinDist Fq W ℓ C / 2) *
+                (1 - normalizedWeight N ℓ * (1 + normalizedMinDist Fq W ℓ C / 2)) + o N ∧
+            ∃ Cp : Set (Submodule Fq W), Cp.Nonempty ∧
+              (∀ V ∈ Cp, Module.finrank Fq V = ℓ) ∧ 2 ≤ Set.ncard Cp ∧
+              normalizedMinDist Fq W ℓ Cp = normalizedMinDist Fq W ℓ C ∧
+              (1 - normalizedMinDist Fq W ℓ C) *
+                (1 - normalizedWeight N ℓ * (normalizedMinDist Fq W ℓ C + 1)) + o N
+                ≤ codeRate Fq W N ℓ Cp
 
 end Audit.A3804s7

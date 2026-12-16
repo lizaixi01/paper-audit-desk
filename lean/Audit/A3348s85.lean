@@ -4,24 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3348s85
 
-variable {F : Type*} [Field F] [Fintype F]
+open Classical in
+noncomputable def wordDist {K : Type*} {n : ℕ} (u v : Fin n → K) : ℕ :=
+  (Finset.univ.filter (fun i => u i ≠ v i)).card
 
-noncomputable def reedSolomonDistance (D : Finset F) (k : ℕ) (u : Polynomial F) : ℕ := by
-  classical
-  exact sInf {r : ℕ | ∃ v : Polynomial F,
-    v.natDegree ≤ k - 1 ∧
-      r = (D.filter (fun x => u.eval x ≠ v.eval x)).card}
+noncomputable def interpPoly {K : Type*} [Field K] {n : ℕ} (x u : Fin n → K) :
+    Polynomial K :=
+  ∑ i : Fin n,
+    Polynomial.C (u i * (∏ j ∈ Finset.univ.erase i, (x i - x j))⁻¹) *
+      ∏ j ∈ Finset.univ.erase i, (Polynomial.X - Polynomial.C (x j))
+
+noncomputable def codeDist {K : Type*} [Field K] {n : ℕ} (x u : Fin n → K)
+    (k : ℕ) : ℕ :=
+  sInf {d : ℕ | ∃ f : Polynomial K, f.natDegree < k ∧
+    d = wordDist u (fun i => f.eval (x i))}
 
 def claim_1 : Prop :=
-  ∀ (q n k : ℕ) (D : Finset F) (u : Polynomial F),
-    Fintype.card F = q →
-    D.card = n →
-    0 < n →
-    1 ≤ k → k ≤ n →
-    q ≥ n → n ≥ q - 1 → q > 5 →
-    u.natDegree = k + 1 →
-    k + 1 ≤ n - 1 →
-    2 < k → k < q - 3 →
-    reedSolomonDistance D k u ≠ n - k
+  ∀ (K : Type) [Field K] [Fintype K] (n k : ℕ) (x u : Fin n → K),
+    Function.Injective x →
+    0 < n → 1 ≤ k → k ≤ n →
+    n ≤ Fintype.card K → Fintype.card K - 1 ≤ n → 5 < Fintype.card K →
+    2 < k → k < Fintype.card K - 3 →
+    k ≤ (interpPoly x u).natDegree → (interpPoly x u).natDegree ≤ n - 1 →
+    (interpPoly x u).natDegree = k + 1 →
+    codeDist x u k ≠ n - k
 
 end Audit.A3348s85

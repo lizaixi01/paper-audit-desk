@@ -4,143 +4,173 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3549s18
 
-noncomputable def RpE (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) : Subring T where
-  carrier := {z | ∃ r : R, ∃ e ∈ E, z = algebraMap R T r + e}
-  zero_mem' := ⟨0, 0, E.zero_mem, by simp⟩
-  one_mem' := ⟨1, 0, E.zero_mem, by simp⟩
-  add_mem' := by
-    rintro a b ⟨r, e, he, rfl⟩ ⟨s, f, hf, rfl⟩
-    exact ⟨r + s, e + f, E.add_mem he hf, by simp only [map_add]; abel⟩
-  neg_mem' := by
-    rintro a ⟨r, e, he, rfl⟩
-    exact ⟨-r, -e, E.neg_mem he, by simp only [map_neg]; abel⟩
-  mul_mem' := by
-    rintro a b ⟨r, e, he, rfl⟩ ⟨s, f, hf, rfl⟩
-    refine ⟨r * s, (r • f + s • e) + e * f,
-      E.add_mem (E.add_mem (E.smul_mem _ hf) (E.smul_mem _ he)) (hE e he f hf), ?_⟩
-    simp only [map_mul, map_add, Algebra.smul_def]
-    ring
+open PrimeSpectrum
 
-noncomputable def RjE (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) : Subring (R × T) where
-  carrier := {p | p.2 - algebraMap R T p.1 ∈ E}
-  zero_mem' := by
-    show (0 : R × T).2 - algebraMap R T (0 : R × T).1 ∈ E
-    simp
+abbrev TR (R : Type) [CommRing R] : Type := Localization (nonZeroDivisors R)
+
+def RplusSub (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E) :
+    Subring (TR R) where
+  carrier := {z | ∃ r : R, ∃ e : TR R, e ∈ E ∧ z = algebraMap R (TR R) r + e}
+  mul_mem' := by
+    intro a b ha hb
+    obtain ⟨r, e, he, haeq⟩ := ha
+    obtain ⟨s, f, hf, hbeq⟩ := hb
+    have h1 : algebraMap R (TR R) r * f ∈ E := by
+      rw [← Algebra.smul_def]
+      exact E.smul_mem r hf
+    have h2 : algebraMap R (TR R) s * e ∈ E := by
+      rw [← Algebra.smul_def]
+      exact E.smul_mem s he
+    have h3 : e * f ∈ E := hEE e he f hf
+    refine ⟨r * s, algebraMap R (TR R) r * f + algebraMap R (TR R) s * e + e * f,
+      E.add_mem (E.add_mem h1 h2) h3, ?_⟩
+    rw [haeq, hbeq, map_mul]
+    ring
   one_mem' := by
-    show (1 : R × T).2 - algebraMap R T (1 : R × T).1 ∈ E
+    refine ⟨1, 0, E.zero_mem, ?_⟩
     simp
   add_mem' := by
     intro a b ha hb
-    have ha' : a.2 - algebraMap R T a.1 ∈ E := ha
-    have hb' : b.2 - algebraMap R T b.1 ∈ E := hb
-    show (a + b).2 - algebraMap R T (a + b).1 ∈ E
-    have key : (a + b).2 - algebraMap R T (a + b).1
-        = (a.2 - algebraMap R T a.1) + (b.2 - algebraMap R T b.1) := by
-      show a.2 + b.2 - algebraMap R T (a.1 + b.1)
-        = (a.2 - algebraMap R T a.1) + (b.2 - algebraMap R T b.1)
-      rw [map_add]
-      abel
-    rw [key]
-    exact E.add_mem ha' hb'
+    obtain ⟨r, e, he, haeq⟩ := ha
+    obtain ⟨s, f, hf, hbeq⟩ := hb
+    refine ⟨r + s, e + f, E.add_mem he hf, ?_⟩
+    rw [haeq, hbeq, map_add]
+    ring
+  zero_mem' := by
+    refine ⟨0, 0, E.zero_mem, ?_⟩
+    simp
   neg_mem' := by
     intro a ha
-    have ha' : a.2 - algebraMap R T a.1 ∈ E := ha
-    show (-a).2 - algebraMap R T (-a).1 ∈ E
-    have key : (-a).2 - algebraMap R T (-a).1
-        = -(a.2 - algebraMap R T a.1) := by
-      show -a.2 - algebraMap R T (-a.1) = -(a.2 - algebraMap R T a.1)
-      rw [map_neg]
-      abel
-    rw [key]
-    exact E.neg_mem ha'
+    obtain ⟨r, e, he, haeq⟩ := ha
+    refine ⟨-r, -e, E.neg_mem he, ?_⟩
+    rw [haeq, map_neg]
+    ring
+
+def RjoinSub (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E) :
+    Subring (R × ↥(RplusSub R E hEE)) where
+  carrier := {p | ∃ e : TR R, e ∈ E ∧ (p.2 : TR R) = algebraMap R (TR R) p.1 + e}
   mul_mem' := by
     intro a b ha hb
-    have ha' : a.2 - algebraMap R T a.1 ∈ E := ha
-    have hb' : b.2 - algebraMap R T b.1 ∈ E := hb
-    show (a * b).2 - algebraMap R T (a * b).1 ∈ E
-    have key : (a * b).2 - algebraMap R T (a * b).1
-        = algebraMap R T a.1 * (b.2 - algebraMap R T b.1)
-          + (a.2 - algebraMap R T a.1) * algebraMap R T b.1
-          + (a.2 - algebraMap R T a.1) * (b.2 - algebraMap R T b.1) := by
-      show a.2 * b.2 - algebraMap R T (a.1 * b.1)
-        = algebraMap R T a.1 * (b.2 - algebraMap R T b.1)
-          + (a.2 - algebraMap R T a.1) * algebraMap R T b.1
-          + (a.2 - algebraMap R T a.1) * (b.2 - algebraMap R T b.1)
-      rw [map_mul]
-      ring
-    rw [key]
-    have h1 : algebraMap R T a.1 * (b.2 - algebraMap R T b.1) ∈ E := by
+    obtain ⟨e, he, haeq⟩ := ha
+    obtain ⟨f, hf, hbeq⟩ := hb
+    have h1 : algebraMap R (TR R) a.1 * f ∈ E := by
       rw [← Algebra.smul_def]
-      exact E.smul_mem _ hb'
-    have h2 : (a.2 - algebraMap R T a.1) * algebraMap R T b.1 ∈ E := by
-      rw [mul_comm, ← Algebra.smul_def]
-      exact E.smul_mem _ ha'
-    exact E.add_mem (E.add_mem h1 h2) (hE _ ha' _ hb')
+      exact E.smul_mem a.1 hf
+    have h2 : algebraMap R (TR R) b.1 * e ∈ E := by
+      rw [← Algebra.smul_def]
+      exact E.smul_mem b.1 he
+    have h3 : e * f ∈ E := hEE e he f hf
+    refine ⟨algebraMap R (TR R) a.1 * f + algebraMap R (TR R) b.1 * e + e * f,
+      E.add_mem (E.add_mem h1 h2) h3, ?_⟩
+    simp only [Prod.fst_mul, Prod.snd_mul, Subring.coe_mul, map_mul]
+    rw [haeq, hbeq]
+    ring
+  one_mem' := by
+    refine ⟨0, E.zero_mem, ?_⟩
+    simp
+  add_mem' := by
+    intro a b ha hb
+    obtain ⟨e, he, haeq⟩ := ha
+    obtain ⟨f, hf, hbeq⟩ := hb
+    refine ⟨e + f, E.add_mem he hf, ?_⟩
+    simp only [Prod.fst_add, Prod.snd_add, Subring.coe_add, map_add]
+    rw [haeq, hbeq]
+    ring
+  zero_mem' := by
+    refine ⟨0, E.zero_mem, ?_⟩
+    simp
+  neg_mem' := by
+    intro a ha
+    obtain ⟨e, he, haeq⟩ := ha
+    refine ⟨-e, E.neg_mem he, ?_⟩
+    simp only [Prod.fst_neg, Prod.snd_neg, Subring.coe_neg, map_neg]
+    rw [haeq]
+    ring
 
-noncomputable def RpEprod (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) : Subring (R × T) :=
-  Subring.prod (⊤ : Subring R) (RpE R T E hE)
+def EidealRplus (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E) :
+    Ideal ↥(RplusSub R E hEE) where
+  carrier := {x | (x : TR R) ∈ E}
+  add_mem' := by
+    intro a b ha hb
+    simp only [Set.mem_setOf_eq, Subring.coe_add] at ha hb ⊢
+    exact E.add_mem ha hb
+  zero_mem' := by
+    simp only [Set.mem_setOf_eq, Subring.coe_zero]
+    exact E.zero_mem
+  smul_mem' := by
+    intro a x hx
+    simp only [Set.mem_setOf_eq] at hx ⊢
+    obtain ⟨r, e0, he0, haeq⟩ := a.2
+    have h1 : algebraMap R (TR R) r * (x : TR R) ∈ E := by
+      rw [← Algebra.smul_def]
+      exact E.smul_mem r hx
+    have h2 : e0 * (x : TR R) ∈ E := hEE e0 he0 (x : TR R) hx
+    have h := E.add_mem h1 h2
+    have hcoe : ((a • x : ↥(RplusSub R E hEE)) : TR R) =
+        (algebraMap R (TR R) r + e0) * (x : TR R) := by
+      simp only [smul_eq_mul, Subring.coe_mul]
+      rw [haeq]
+    rw [hcoe]
+    have heq : (algebraMap R (TR R) r + e0) * (x : TR R) =
+        algebraMap R (TR R) r * (x : TR R) + e0 * (x : TR R) := by ring
+    rw [heq]
+    exact h
 
-noncomputable def u'hom (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) :
-    RjE R T E hE →+* RpEprod R T E hE :=
-  Subring.inclusion (by
-    intro p hp
-    have hp' : p.2 - algebraMap R T p.1 ∈ E := hp
-    refine ⟨trivial, p.1, p.2 - algebraMap R T p.1, hp', ?_⟩
-    simp)
+def vPrime (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E) :
+    ↥(RjoinSub R E hEE) →+* R :=
+  (RingHom.fst R ↥(RplusSub R E hEE)).comp (RjoinSub R E hEE).subtype
 
-noncomputable def v'hom (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) :
-    RjE R T E hE →+* R :=
-  (RingHom.fst R T).comp (RjE R T E hE).subtype
+def uPrime (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E) :
+    ↥(RjoinSub R E hEE) →+* R × ↥(RplusSub R E hEE) :=
+  (RjoinSub R E hEE).subtype
 
-noncomputable def O1C (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) :
-    Ideal (RpEprod R T E hE) :=
-  RingHom.ker ((RingHom.fst R T).comp (RpEprod R T E hE).subtype)
+def O1join (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E) :
+    Ideal ↥(RjoinSub R E hEE) :=
+  Ideal.comap (vPrime R E hEE) ⊥
 
-noncomputable def O1B (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) :
-    Ideal (RjE R T E hE) :=
-  RingHom.ker (v'hom R T E hE)
-
-noncomputable def alphamap (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) :
-    PrimeSpectrum (RpEprod R T E hE) → PrimeSpectrum (RjE R T E hE) :=
-  PrimeSpectrum.comap (u'hom R T E hE)
-
-noncomputable def betamap (R T : Type) [CommRing R] [CommRing T] [Algebra R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) :
-    PrimeSpectrum R → PrimeSpectrum (RjE R T E hE) :=
-  PrimeSpectrum.comap (v'hom R T E hE)
+def O1prod (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E) :
+    Ideal (R × ↥(RplusSub R E hEE)) :=
+  Ideal.prod ⊥ (EidealRplus R E hEE)
 
 def claim_1 : Prop :=
-  ∀ (R T : Type) [CommRing R] [CommRing T] [Algebra R T] [IsFractionRing R T]
-    (E : Submodule R T) (hE : ∀ e ∈ E, ∀ f ∈ E, e * f ∈ E),
-    Function.Surjective (alphamap R T E hE)
-    ∧ (∃ h : {q : PrimeSpectrum (RpEprod R T E hE) //
-          q ∉ PrimeSpectrum.zeroLocus ((O1C R T E hE : Ideal (RpEprod R T E hE)) : Set (RpEprod R T E hE))} ≃ₜ
-        {p : PrimeSpectrum (RjE R T E hE) //
-          p ∉ PrimeSpectrum.zeroLocus ((O1B R T E hE : Ideal (RjE R T E hE)) : Set (RjE R T E hE))},
-        ∀ q, (h q).val = alphamap R T E hE q.val)
-      ∧ (∀ Q : PrimeSpectrum (RpEprod R T E hE),
-          Q ∉ PrimeSpectrum.zeroLocus ((O1C R T E hE : Ideal (RpEprod R T E hE)) : Set (RpEprod R T E hE)) →
-          ∃ e : Localization.AtPrime (alphamap R T E hE Q).asIdeal ≃+*
-              Localization.AtPrime Q.asIdeal,
-            ∀ b : RjE R T E hE,
-              e (algebraMap _ _ b) = algebraMap _ _ (u'hom R T E hE b))
-    ∧ (∃ h : PrimeSpectrum R ≃ₜ
-        {p : PrimeSpectrum (RjE R T E hE) //
-          p ∈ PrimeSpectrum.zeroLocus ((O1B R T E hE : Ideal (RjE R T E hE)) : Set (RjE R T E hE))},
-        ∀ x, (h x).val = betamap R T E hE x)
-      ∧ (∀ p : PrimeSpectrum (RjE R T E hE),
-          p ∈ PrimeSpectrum.zeroLocus ((O1B R T E hE : Ideal (RjE R T E hE)) : Set (RjE R T E hE)) →
-          ∃ e : (RjE R T E hE ⧸ p.asIdeal) ≃+*
-              (R ⧸ Ideal.map (v'hom R T E hE) p.asIdeal),
-            ∀ b : RjE R T E hE,
-              e (Ideal.Quotient.mk _ b) = Ideal.Quotient.mk _ (v'hom R T E hE b))
+  ∀ (R : Type) [CommRing R] (E : Submodule R (TR R))
+    (hEE : ∀ e : TR R, e ∈ E → ∀ f : TR R, f ∈ E → e * f ∈ E),
+    Function.Surjective (PrimeSpectrum.comap (uPrime R E hEE)) ∧
+    (∃ homeo :
+        {z : PrimeSpectrum (R × ↥(RplusSub R E hEE)) //
+          z ∉ PrimeSpectrum.zeroLocus (O1prod R E hEE)} ≃ₜ
+        {y : PrimeSpectrum ↥(RjoinSub R E hEE) //
+          y ∉ PrimeSpectrum.zeroLocus (O1join R E hEE)},
+      ∀ z, (homeo z).1 = PrimeSpectrum.comap (uPrime R E hEE) z.1) ∧
+    (∀ (Q : PrimeSpectrum (R × ↥(RplusSub R E hEE))),
+      Q ∉ PrimeSpectrum.zeroLocus (O1prod R E hEE) →
+      ∃ iso :
+          Localization.AtPrime (PrimeSpectrum.comap (uPrime R E hEE) Q).asIdeal ≃+*
+          Localization.AtPrime Q.asIdeal,
+        ∀ a : ↥(RjoinSub R E hEE),
+          iso (algebraMap ↥(RjoinSub R E hEE)
+              (Localization.AtPrime (PrimeSpectrum.comap (uPrime R E hEE) Q).asIdeal) a) =
+            algebraMap (R × ↥(RplusSub R E hEE))
+              (Localization.AtPrime Q.asIdeal)
+              (uPrime R E hEE a)) ∧
+    (∃ homeo : PrimeSpectrum R ≃ₜ
+        {y : PrimeSpectrum ↥(RjoinSub R E hEE) //
+          y ∈ PrimeSpectrum.zeroLocus (O1join R E hEE)},
+      ∀ x, (homeo x).1 = PrimeSpectrum.comap (vPrime R E hEE) x) ∧
+    (∀ (Qq : PrimeSpectrum ↥(RjoinSub R E hEE)),
+      Qq ∈ PrimeSpectrum.zeroLocus (O1join R E hEE) →
+      ∃ iso : (↥(RjoinSub R E hEE) ⧸ Qq.asIdeal) ≃+*
+          (R ⧸ Ideal.map (vPrime R E hEE) Qq.asIdeal),
+        ∀ a : ↥(RjoinSub R E hEE),
+          iso (Ideal.Quotient.mk Qq.asIdeal a) =
+            Ideal.Quotient.mk (Ideal.map (vPrime R E hEE) Qq.asIdeal)
+              (vPrime R E hEE a))
 
 end Audit.A3549s18

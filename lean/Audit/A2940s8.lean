@@ -4,60 +4,51 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2940s8
 
-def flipSingleton (n : ℕ) (w : Fin n → Bool) (i : Fin n) : Fin n → Bool :=
-  fun j => if j = i then !w j else w j
+def flipInput {n : Nat} (w : Fin n -> Bool) (S : Finset (Fin n)) : Fin n -> Bool :=
+  fun i => if i ∈ S then !(w i) else w i
 
-def flipSet (n : ℕ) (w : Fin n → Bool) (B : Finset (Fin n)) : Fin n → Bool :=
-  fun i => if i ∈ B then !w i else w i
+def sensAt {n : Nat} (f : (Fin n -> Bool) -> Bool) (w : Fin n -> Bool) : Nat :=
+  (Finset.univ.filter fun i => f w ≠ f (flipInput w {i})).card
 
-def sensitivityAt (n : ℕ) (f : (Fin n → Bool) → Bool) (w : Fin n → Bool) : ℕ :=
-  (Finset.univ.filter fun i => f w ≠ f (flipSingleton n w i)).card
+def sens {n : Nat} (f : (Fin n -> Bool) -> Bool) : Nat :=
+  Finset.univ.sup fun w => sensAt f w
 
-def sensitivity (n : ℕ) (f : (Fin n → Bool) → Bool) (k : ℕ) : Prop :=
-  ∃ w : Fin n → Bool,
-    sensitivityAt n f w = k ∧
-      ∀ w' : Fin n → Bool, sensitivityAt n f w' ≤ k
+def feasibleBlocks {n : Nat} (f : (Fin n -> Bool) -> Bool) (w : Fin n -> Bool) (k : Nat) : Prop :=
+  ∃ B : Fin k -> Finset (Fin n),
+    (∀ i j, i ≠ j -> Disjoint (B i) (B j)) ∧
+    ∀ i, f w ≠ f (flipInput w (B i))
 
-def validBlocks (n : ℕ) (f : (Fin n → Bool) → Bool) (w : Fin n → Bool)
-    (blocks : List (Finset (Fin n))) : Prop :=
-  blocks.Pairwise (fun A B => Disjoint A B) ∧
-    ∀ B ∈ blocks, f w ≠ f (flipSet n w B)
+noncomputable def blockSensAt {n : Nat} (f : (Fin n -> Bool) -> Bool) (w : Fin n -> Bool) : Nat :=
+  (Finset.range (n + 1)).sup fun k => @ite Nat (feasibleBlocks f w k) (Classical.propDecidable _) k 0
 
-def blockSensitivity (n : ℕ) (f : (Fin n → Bool) → Bool) (k : ℕ) : Prop :=
-  ∃ w : Fin n → Bool,
-    ∃ blocks : List (Finset (Fin n)),
-      validBlocks n f w blocks ∧
-      blocks.length = k ∧
-      ∀ w' : Fin n → Bool,
-        ∀ blocks' : List (Finset (Fin n)),
-          validBlocks n f w' blocks' → blocks'.length ≤ k
+noncomputable def blockSens {n : Nat} (f : (Fin n -> Bool) -> Bool) : Nat :=
+  Finset.univ.sup fun w => blockSensAt f w
 
-def permissible (n s bs : ℕ) : Prop :=
-  ∃ f : (Fin n → Bool) → Bool,
-    sensitivity n f s ∧ blockSensitivity n f bs
+def permissibleTriple (n s b : Nat) : Prop :=
+  (4 ≤ n ∧ n ≤ 12 ∧ s = 2 ∧ b = 3) ∨
+  (8 ≤ n ∧ n ≤ 12 ∧ s = 4 ∧ b = 6) ∨
+  (10 ≤ n ∧ n ≤ 12 ∧ s = 4 ∧ b = 7) ∨
+  (11 ≤ n ∧ n ≤ 12 ∧ s = 9 ∧ b = 10) ∨
+  (5 ≤ n ∧ n ≤ 12 ∧ s = 3 ∧ b = 4) ∨
+  (8 ≤ n ∧ n ≤ 12 ∧ s = 6 ∧ b = 7) ∨
+  (10 ≤ n ∧ n ≤ 12 ∧ s = 6 ∧ b = 8) ∨
+  (n = 12 ∧ s = 4 ∧ b = 8) ∨
+  (6 ≤ n ∧ n ≤ 12 ∧ s = 4 ∧ b = 5) ∨
+  (9 ≤ n ∧ n ≤ 12 ∧ s = 3 ∧ b = 6) ∨
+  (10 ≤ n ∧ n ≤ 12 ∧ s = 8 ∧ b = 9) ∨
+  (n = 12 ∧ s = 6 ∧ b = 9) ∨
+  (7 ≤ n ∧ n ≤ 12 ∧ s = 3 ∧ b = 5) ∨
+  (9 ≤ n ∧ n ≤ 12 ∧ s = 5 ∧ b = 7) ∨
+  (11 ≤ n ∧ n ≤ 12 ∧ s = 5 ∧ b = 8) ∨
+  (n = 12 ∧ s = 8 ∧ b = 10) ∨
+  (7 ≤ n ∧ n ≤ 12 ∧ s = 5 ∧ b = 6) ∨
+  (9 ≤ n ∧ n ≤ 12 ∧ s = 7 ∧ b = 8) ∨
+  (11 ≤ n ∧ n ≤ 12 ∧ s = 7 ∧ b = 9) ∨
+  (n = 12 ∧ s = 10 ∧ b = 11)
 
 def claim_1 : Prop :=
-  ∀ n s bs : ℕ, n ≤ 12 →
-    (permissible n s bs ↔
-      ((4 ≤ n ∧ s = 2 ∧ bs = 3) ∨
-       (5 ≤ n ∧ s = 3 ∧ bs = 4) ∨
-       (6 ≤ n ∧ s = 4 ∧ bs = 5) ∨
-       (7 ≤ n ∧ s = 3 ∧ bs = 5) ∨
-       (7 ≤ n ∧ s = 5 ∧ bs = 6) ∨
-       (8 ≤ n ∧ s = 4 ∧ bs = 6) ∨
-       (8 ≤ n ∧ s = 6 ∧ bs = 7) ∨
-       (9 ≤ n ∧ s = 3 ∧ bs = 6) ∨
-       (9 ≤ n ∧ s = 5 ∧ bs = 7) ∨
-       (9 ≤ n ∧ s = 7 ∧ bs = 8) ∨
-       (10 ≤ n ∧ s = 4 ∧ bs = 7) ∨
-       (10 ≤ n ∧ s = 6 ∧ bs = 8) ∨
-       (10 ≤ n ∧ s = 8 ∧ bs = 9) ∨
-       (11 ≤ n ∧ s = 5 ∧ bs = 8) ∨
-       (11 ≤ n ∧ s = 7 ∧ bs = 9) ∨
-       (11 ≤ n ∧ s = 9 ∧ bs = 10) ∨
-       (n = 12 ∧ s = 4 ∧ bs = 8) ∨
-       (n = 12 ∧ s = 6 ∧ bs = 9) ∨
-       (n = 12 ∧ s = 8 ∧ bs = 10) ∨
-       (n = 12 ∧ s = 10 ∧ bs = 11)))
+  ∀ n s b : Nat, n ≤ 12 ->
+    ((∃ f : (Fin n -> Bool) -> Bool, sens f = s ∧ blockSens f = b) ↔
+      permissibleTriple n s b)
 
 end Audit.A2940s8

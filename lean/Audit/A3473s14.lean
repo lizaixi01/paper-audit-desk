@@ -4,28 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3473s14
 
-def wt728 (c : Fin 728 → ZMod 3) : ℕ :=
-  (Finset.univ.filter (fun i => c i ≠ 0)).card
-
-noncomputable def wtEnum728 (C : Submodule (ZMod 3) (Fin 728 → ZMod 3)) : Polynomial ℤ :=
-  letI : DecidablePred (fun c => c ∈ C) := fun c => Classical.propDecidable (c ∈ C)
-  ∑ c ∈ Finset.univ.filter (fun c => c ∈ C), Polynomial.X ^ (wt728 c)
-
 def claim_1 : Prop :=
-  ∀ p m k e s : ℕ,
-    p = 3 → m = 6 → k = 2 →
-    0 < m → 0 < k →
-    e = Nat.gcd m k →
-    s = m / e →
-    Odd s → 3 ≤ s →
-    Nat.Prime p → Odd p →
-    p ^ m - 1 = 728 →
-    ∃ C : Submodule (ZMod 3) (Fin 728 → ZMod 3),
-      Module.finrank (ZMod 3) C = 12 ∧
-      (∀ c ∈ C, c ≠ 0 → 432 ≤ wt728 c) ∧
-      (∃ c ∈ C, c ≠ 0 ∧ wt728 c = 432) ∧
-      wtEnum728 C =
-        1 + 32760 ^ 432 + 472472 * Polynomial.X ^ 486 +
-          26208 * Polynomial.X ^ 540
+  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 3],
+    [Algebra (ZMod 3) F] →
+    Fintype.card F = 729 →
+    ∀ π : F,
+      IsPrimitiveRoot π (Fintype.card F - 1) →
+      let c : F × F → (Fin 728 → ZMod 3) :=
+        fun ab =>
+          fun t =>
+            Algebra.trace (ZMod 3) F
+              (ab.1 * (-π) ^ (t : ℕ) + ab.2 * π ^ (5 * (t : ℕ)))
+      let wt : F × F → ℕ :=
+        fun ab => (Finset.univ.filter fun t => c ab t ≠ 0).card
+      let C : Submodule (ZMod 3) (Fin 728 → ZMod 3) :=
+        Submodule.span (ZMod 3) (Set.range c)
+      (Finset.univ.filter fun ab => wt ab = 432).card = 32760
+      ∧ (Finset.univ.filter fun ab => wt ab = 486).card = 472472
+      ∧ (Finset.univ.filter fun ab => wt ab = 540).card = 26208
+      ∧ (Finset.univ.filter fun ab => wt ab = 0).card = 1
+      ∧ ∀ ab : F × F, wt ab ∈ ({0, 432, 486, 540} : Set ℕ)
+      ∧ Module.rank (ZMod 3) C = 12
+      ∧ ∀ v ∈ C, v ≠ 0 →
+          (Finset.univ.filter fun t => v t ≠ 0).card ≥ 432
 
 end Audit.A3473s14

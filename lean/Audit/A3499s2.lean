@@ -4,57 +4,52 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3499s2
 
-universe u
+def isSubstr {α : Type} (s t : List α) : Prop :=
+  ∃ p q, t = p ++ s ++ q
 
-variable {α : Type u} [LinearOrder α]
+def properPfx {α : Type} (s t : List α) : Prop :=
+  ∃ u, u ≠ [] ∧ t = s ++ u
 
-def Chr (α : Type u) : Type u := α ⊕ Bool
+def isSfx {α : Type} (s t : List α) : Prop :=
+  ∃ u, t = u ++ s
 
-def chrLt {α : Type u} [LinearOrder α] : Chr α → Chr α → Prop
-  | Sum.inl a, Sum.inl b => a < b
-  | Sum.inr a, Sum.inr b => a = false ∧ b = true
-  | Sum.inr _, Sum.inl _ => True
-  | Sum.inl _, Sum.inr _ => False
+def properSfx {α : Type} (s t : List α) : Prop :=
+  ∃ u, u ≠ [] ∧ t = u ++ s
 
-def lexPrec {τ : Type u} (lt : τ → τ → Prop) : List τ → List τ → Prop
-  | [], _ :: _ => True
-  | [], [] => False
-  | _ :: _, [] => False
-  | a :: as, b :: bs => lt a b ∨ (a = b ∧ lexPrec lt as bs)
+def Ep {α : Type} (hash dollar : α) (w : ℕ) (E : Set (List α)) : Set (List α) :=
+  E ∪ {[hash], List.replicate w dollar}
 
-def strPrec {α : Type u} [LinearOrder α] (s s' : List (Chr α)) : Prop :=
-  lexPrec chrLt s s'
+def dictD {α : Type} (hash dollar : α) (w : ℕ) (E : Set (List α)) (T : List α) :
+    Set (List α) :=
+  {d | isSubstr d ([hash] ++ T ++ List.replicate w dollar) ∧
+    (∃! p, properPfx p d ∧ p ∈ Ep hash dollar w E) ∧
+    (∃! s, properSfx s d ∧ s ∈ Ep hash dollar w E) ∧
+    (∀ u, isSubstr u d → u ∈ Ep hash dollar w E → properPfx u d ∨ properSfx u d)}
 
-def IsSubstring {τ : Type u} (d u : List τ) : Prop := ∃ p q, p ++ d ++ q = u
+def setS {α : Type} (hash dollar : α) (w : ℕ) (E : Set (List α)) (T : List α) :
+    Set (List α) :=
+  {s | ∃ d ∈ dictD hash dollar w E T, isSfx s d ∧ w < s.length}
 
-def IsProperPrefix {τ : Type u} (p d : List τ) : Prop := ∃ r, r ≠ [] ∧ p ++ r = d
-
-def IsProperSuffix {τ : Type u} (s d : List τ) : Prop := ∃ p, p ≠ [] ∧ p ++ s = d
-
-def fullText (T : List α) (w : ℕ) : List (Chr α) :=
-  [Sum.inr false] ++ List.map Sum.inl T ++ List.replicate w (Sum.inr true)
-
-def Eprime (E : List (List α)) (w : ℕ) : List (List (Chr α)) :=
-  List.map (List.map Sum.inl) E ++ [[Sum.inr false], List.replicate w (Sum.inr true)]
-
-def inD (T : List α) (E : List (List α)) (w : ℕ) (d : List (Chr α)) : Prop :=
-  IsSubstring d (fullText T w) ∧
-    (∃! p, p ∈ Eprime E w ∧ IsProperPrefix p d) ∧
-    (∃! s, s ∈ Eprime E w ∧ IsProperSuffix s d) ∧
-    (∀ z, z ∈ Eprime E w → IsSubstring z d →
-      IsProperPrefix z d ∨ IsProperSuffix z d)
-
-def inS (T : List α) (E : List (List α)) (w : ℕ) (s : List (Chr α)) : Prop :=
-  ∃ d, inD T E w d ∧ ∃ p, p ++ s = d ∧ w < s.length
+def overAlph {α : Type} (alph : Set α) (hash dollar : α) (l : List α) : Prop :=
+  ∀ a ∈ l, a ∈ alph ∨ a = hash ∨ a = dollar
 
 def claim_1 : Prop :=
-  ∀ {α : Type u} [LinearOrder α] (T : List α) (E : List (List α)) (w : ℕ),
+  ∀ (α : Type) [LinearOrder α] (alph : Set α) (hash dollar : α) (w : ℕ)
+    (E : Set (List α)) (T : List α),
+    hash ≠ dollar →
+    hash ∉ alph →
+    dollar ∉ alph →
+    (∀ a ∈ alph, hash < a) →
+    (∀ a ∈ alph, dollar < a) →
     1 ≤ w →
-    (∀ e, e ∈ E → e.length = w) →
-    ∀ s s' : List (Chr α),
-      inS T E w s →
-      inS T E w s' →
-      strPrec s s' →
-      ∀ x x' : List (Chr α), strPrec (s ++ x) (s' ++ x')
+    (∀ e ∈ E, e.length = w ∧ ∀ a ∈ e, a ∈ alph) →
+    (∀ a ∈ T, a ∈ alph) →
+    ∀ s ∈ setS hash dollar w E T,
+    ∀ s' ∈ setS hash dollar w E T,
+    List.Lex (fun a b => a < b) s s' →
+    ∀ x x' : List α,
+    overAlph alph hash dollar x →
+    overAlph alph hash dollar x' →
+    List.Lex (fun a b => a < b) (s ++ x) (s' ++ x')
 
 end Audit.A3499s2

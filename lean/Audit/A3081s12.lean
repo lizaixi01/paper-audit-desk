@@ -1,30 +1,48 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3081s12
 
-def intervalNs (n : ℕ) : Finset ℕ := Finset.Icc 1 n
-def binomFam (n r : ℕ) : Finset (Finset ℕ) := (intervalNs n).powersetCard r
-def starFam (n r x : ℕ) : Finset (Finset ℕ) := (binomFam n r).filter (fun F => x ∈ F)
-def intersectingFam (F : Finset (Finset ℕ)) : Prop := ∀ A ∈ F, ∀ B ∈ F, (A ∩ B).Nonempty
-def shiftSet (i j : ℕ) (A : Finset ℕ) : Finset ℕ := if i ∈ A ∧ j ∉ A then insert j (A.erase i) else A
-def shiftFam (i j : ℕ) (F : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+def seg (j n : ℕ) : Finset ℕ := Finset.Icc j n
+
+def rsubsets (n r : ℕ) : Finset (Finset ℕ) := (seg 1 n).powersetCard r
+
+def starAt (n r x : ℕ) : Finset (Finset ℕ) :=
+  (rsubsets n r).filter (fun A => x ∈ A)
+
+def shiftSet (i j : ℕ) (A : Finset ℕ) : Finset ℕ :=
+  if i ∈ A ∧ j ∉ A then (A \ {i}) ∪ {j} else A
+
+def shiftFamily (i j : ℕ) (F : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
   F.image (fun A => if shiftSet i j A ∈ F then A else shiftSet i j A)
-def shiftedFam (n : ℕ) (F : Finset (Finset ℕ)) : Prop :=
-  ∀ i ∈ intervalNs n, ∀ j ∈ intervalNs n, j < i → shiftFam i j F = F
-def cSet (r : ℕ) : Finset ℕ := Finset.Icc 2 (r + 1)
+
+def IsShifted (n : ℕ) (F : Finset (Finset ℕ)) : Prop :=
+  ∀ i j : ℕ, 1 ≤ j → j < i → i ≤ n → shiftFamily i j F = F
+
+def IsIntersecting (F : Finset (Finset ℕ)) : Prop :=
+  ∀ A ∈ F, ∀ B ∈ F, (A ∩ B).Nonempty
+
+noncomputable def kappaAt (F : Finset ℕ) : ℕ :=
+  sSup {k : ℕ | (F ∩ seg 1 (2 * k)).card = k}
+
+noncomputable def phiMap (F : Finset ℕ) : Finset ℕ :=
+  if 1 ∈ F then F
+  else (F \ seg 1 (2 * kappaAt F)) ∪ (seg 1 (2 * kappaAt F) \ F)
+
+def setC (r : ℕ) : Finset ℕ := seg 2 (r + 1)
+
+noncomputable def phiPrimeMap (r : ℕ) (F : Finset ℕ) : Finset ℕ :=
+  if F = setC r then setC r else phiMap F
+
 def claim_1 : Prop :=
-  ∀ n r : ℕ, 2 ≤ r → 2 * r < n →
-    ∀ Fp : Finset (Finset ℕ), Fp ⊆ binomFam n r → intersectingFam Fp → shiftedFam n Fp →
-      cSet r ∈ Fp →
-      ∃ phi phiPrime : Finset ℕ → Finset ℕ,
-        (∀ F ∈ Fp, phiPrime F ∈ starFam n r 1) ∧
-        (∀ A ∈ Fp, ∀ B ∈ Fp, phiPrime A = phiPrime B → A = B) ∧
-        phiPrime (cSet r) = cSet r ∧
-        (∀ F ∈ Fp, F ≠ cSet r → phiPrime F = phi F) ∧
-        (∀ F ∈ Fp, 1 ∈ F → phi F = F) ∧
-        (∀ F ∈ Fp, 1 ∉ F → ∃ k : ℕ, phi F = (F \ intervalNs (2 * k)) ∪ (intervalNs (2 * k) \ F) ∧
-          (F ∩ intervalNs (2 * k)).card = k)
+  ∀ (n r : ℕ) (F' : Finset (Finset ℕ)),
+    2 ≤ r → (r : ℚ) < (n : ℚ) / 2 →
+    F' ⊆ rsubsets n r →
+    IsShifted n F' →
+    IsIntersecting F' →
+    (¬ ∃ x : ℕ, ∀ F ∈ F', x ∈ F) →
+    (∀ F ∈ F', phiPrimeMap r F ∈ starAt n r 1) ∧
+    Set.InjOn (phiPrimeMap r) (F' : Set (Finset ℕ))
 
 end Audit.A3081s12

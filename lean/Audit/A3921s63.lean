@@ -4,27 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3921s63
 
-noncomputable def ω₀ : ℂ := (-1 + Complex.I * (Real.sqrt 3 : ℂ)) / 2
+open PowerSeries
 
-noncomputable def expSeries (a : ℂ) : PowerSeries ℂ :=
-  PowerSeries.mk fun n => a ^ n / (Nat.factorial n : ℂ)
-
-noncomputable def lehmerEulerSeries : PowerSeries ℂ :=
-  PowerSeries.C (3 : ℂ) *
-    Ring.inverse (expSeries 1 + expSeries ω₀ + expSeries (ω₀ ^ 2))
+noncomputable def innerSum (r : ℕ) : PowerSeries ℂ :=
+  PowerSeries.mk (fun n => if r ∣ n then (1 : ℂ) / (n.factorial : ℂ) else 0)
 
 noncomputable def W (n : ℕ) : ℂ :=
-  (Nat.factorial n : ℂ) * PowerSeries.coeff n lehmerEulerSeries
-
-noncomputable def ζ₀ (r : ℕ) : ℂ :=
-  Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (r : ℂ))
-
-noncomputable def genLehmerEulerSeries (r α : ℕ) : PowerSeries ℂ :=
-  (PowerSeries.C (r : ℂ) *
-    Ring.inverse (∑ j ∈ Finset.range r, expSeries (ζ₀ r ^ j))) ^ α
+  (n.factorial : ℂ) * ((innerSum 3)⁻¹).coeff n
 
 noncomputable def Wgen (r α n : ℕ) : ℂ :=
-  (Nat.factorial n : ℂ) * PowerSeries.coeff n (genLehmerEulerSeries r α)
+  (n.factorial : ℂ) * (((innerSum r) ^ α)⁻¹).coeff n
 
 def claim_1 : Prop := ∀ n : ℕ, W n = Wgen 1 1 n
 

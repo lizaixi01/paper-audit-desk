@@ -1,6 +1,6 @@
 """审计台 AI（tools/ai_desk.py）和"只提交一次"流程的测试。模型、arXiv、Lean 编译、Python 沙箱都换成假的。
   python3 -m unittest tools/test_ai_desk.py"""
-import gzip, io, json, os, sys, tarfile, threading, time, unittest
+import gzip, io, json, os, sys, tarfile, tempfile, threading, time, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -712,6 +712,7 @@ class OneShot(base.FlowBase):
         s = lean_desk.state()
         c = s['claims']['A10.claim_2']
         self.assertTrue(c.pop('second_redone'))
+        c.pop('second_redos')
         c['differ'] = dict(outcome='unclear', verdicts=[], at='x')
         s['forms']['A10s2'] = dict(id='A10s2', second_of='A10.claim_2')
         ci.save(lean_desk.STATE, s)
@@ -722,6 +723,7 @@ class OneShot(base.FlowBase):
         self.assertTrue(any('已删掉第二版' in n['text'] for n in notes))
         self.assertEqual(lean_desk.redo_unclear(lean_desk.state()), [])   # 第二版删了、还没重写出来：不重复删
 
+    @mock.patch.object(lean_desk, 'SECOND_REDOS', 3)
     def test_parked_unclear_differ_is_revived_under_the_new_cap(self):
         """旧规则下重写过一次就停住的（second_redone、differ=unclear、第二版还在）：按新上限接着重写，
         两家都说其实等价的先补证等价；每次最多 limit 条，重写满了不动。"""
@@ -792,6 +794,92 @@ class OneShot(base.FlowBase):
         self.assertFalse(lean_desk.confirmed(c, lean_desk.state()))
         self.assertTrue(any('@' not in n['text'] and '原文 n < 3' in n['text'] and 'ai-differ' in n['text'] for n in notes))
         self.assertIn('A10s2', lean_desk.state()['forms'])       # 第二版留着
+
+    def _judged_original(self, rule=True):
+        """裁判判成「原版读错」的一条证伪；rule=False 造成旧规则判的。"""
+        no = self._stuck()
+        d = dict(equivalent=False, matches_paper='second', difference='第二版加了 n ≥ 2', why='')
+        self.sweep(Model(differ=d), check_sol=no)
+        if not rule:
+            s = lean_desk.state()
+            s['claims']['A10.claim_2']['differ'].pop('rule')
+            ci.save(lean_desk.STATE, s)
+        return no, d
+
+    def test_differ_prompt_keeps_misprints(self):
+        """裁判和审核、盲写用同一个标准：照印刷版，笔误也保留。"""
+        no = self._stuck()
+        model = Model(differ=dict(equivalent=False, matches_paper='second', difference='d', why='w'))
+        self.sweep(model, check_sol=no)
+        ps = [p for p in model.prompts if 'Several attempts to prove the two Lean statements equivalent failed' in p]
+        self.assertEqual(len(ps), 2)
+        for p in ps:
+            self.assertIn('misprints included', p)
+            self.assertIn('NOT evidence that it misreads', p)
+        self.assertEqual(self.claim('A10.claim_2')['differ']['rule'], lean_desk.DIFFER_RULE)
+
+    def test_old_rule_verdicts_are_rejudged_once(self):
+        no, d = self._judged_original(rule=False)
+        s = lean_desk.state()
+        self.assertEqual(lean_desk.rejudge_differ(s, limit=0), [])
+        with mock.patch.object(lean_desk, 'active_second_claims', return_value=[]):
+            self.assertEqual(lean_desk.rejudge_differ(s), [])      # 被新版覆盖的不动
+        notes = lean_desk.rejudge_differ(s)
+        self.assertIn('按新规则重判', notes[0][1])
+        self.assertEqual(len(notes[0]), 3)                        # 进度，不发评论
+        c = s['claims']['A10.claim_2']
+        self.assertNotIn('differ', c)
+        self.assertIn('A10s2', s['forms'])
+        self.assertEqual([x['id'] for x in ai_desk.todo(s)[5]], ['A10.claim_2'])
+        ci.save(lean_desk.STATE, s)
+        _, notes = self.sweep(Model(differ=d), check_sol=no)       # 维持原判：只更新进度，不再发一遍评论
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['differ']['outcome'], c['differ']['rule']), ('original', lean_desk.DIFFER_RULE))
+        self.assertFalse(any('ai-differ' in n['text'] for n in notes))
+        self.assertTrue(any('重判过' in n['text'] and n.get('key') for n in notes))
+        self.assertEqual(lean_desk.rejudge_differ(lean_desk.state()), [])   # 只重判一次
+
+    def test_rejudge_limit_counts_claims_already_waiting(self):
+        self._judged_original(rule=False)
+        s = lean_desk.state()
+        twin = dict(s['claims']['A10.claim_2'], id='A10.claim_9', ai_differ=dict(tries=0, again=True))
+        twin.pop('differ')
+        with mock.patch.object(lean_desk, 'active_second_claims', return_value=[s['claims']['A10.claim_2'], twin]):
+            self.assertEqual(lean_desk.rejudge_differ(s, limit=1), [])
+            self.assertEqual(len(lean_desk.rejudge_differ(s, limit=2)), 1)
+
+    def test_rejudged_in_favour_of_the_original_rewrites_the_second(self):
+        no, _ = self._judged_original(rule=False)
+        s = lean_desk.state()
+        lean_desk.rejudge_differ(s)
+        ci.save(lean_desk.STATE, s)
+        self.sweep(Model(differ=dict(equivalent=False, matches_paper='first', difference='d', why='')), check_sol=no)
+        self.assertNotIn('A10s2', lean_desk.state()['forms'])
+        self.sweep(Model())                                       # 重新盲写，证出等价
+        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+
+    def test_misformal_ok_overturns_the_differ_verdict(self):
+        """裁判判原版读错，misformal 复核说写法没错：撤销判断、重写第二版，证出等价后照常确认。"""
+        no, _ = self._judged_original()
+        self.act('misformal A10.claim_2', '我是照抄原文的笔误，原文没有 n ≥ 2 这个条件，请再复核。', 'alice', 20, cmd='misformal')
+        _, notes = self.sweep(Model(review={'claim_2': REVIEW_OK}), check_sol=no)
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['status'], c['reports'][0]['status'], c['second_redos']), ('refuted', 'rejected', 1))
+        self.assertNotIn('differ', c)
+        self.assertTrue(any(n['issue'] == 20 and '判断已撤销' in n['text'] for n in notes))
+        if not lean_desk.confirmed(c, lean_desk.state()):
+            self.sweep(Model())
+        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+
+    def test_misformal_ok_after_the_rewrite_cap_waits_for_a_human(self):
+        self._judged_original()
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        c['second_redos'] = lean_desk.OVERTURN_REDOS
+        self.assertIn('等维护者', lean_desk.overturn_differ(s, c, False))
+        self.assertEqual(c['differ']['outcome'], 'unclear')
+        self.assertIn('A10s2', s['forms'])
+        self.assertEqual(lean_desk.redo_unclear(s), [])
 
     def test_differ_second_misread_rewrites_second_once(self):
         no = self._stuck()
@@ -894,6 +982,9 @@ class OneShot(base.FlowBase):
         c = self.claim(cid)
         self.assertEqual((c['open'], c['stuck']['issue'], c['stuck']['user']), (why, 23, 'alice'))   # 隐藏的 agent 标记不进原因
         self.assertEqual(c['status'], 'frozen')                        # 不是审计结论，状态不变
+        rows = base.ci.load('progress.json', {})['users']['alice']['papers'][0]['rows']
+        self.assertEqual(next(r['k'] for r in rows if r['id'] == cid), 'stuck')
+        self.assertEqual(base.ci.load('owners.json', {})['owners'][cid], ['', 'stuck'])
 
     def test_appeal_once_with_a_fresh_review(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
@@ -1199,7 +1290,7 @@ class OneShot(base.FlowBase):
         self.assertEqual(ci.open_missing(lean_desk.state(), '2501.00001'), ['Lemma 3', 'Theorem 4', 'Corollary 5'])
         self.act('formalise 2501.00001', base.FORM, 'alice', 12)
         self.sweep(Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK}, coverage=dict(results=cov['results'], missing=[])))
-        self.assertEqual(pts('alice'), [20])                             # 补全后：审完一篇
+        self.assertEqual(pts('alice'), [8])                              # 补全后算审完；5 条主结论只证完 2 条（其余跳过）：20 × 2/5
         out = self.act('formalise 2501.00001', base.FORM, 'carol', 13)
         self.assertIn('已由 `alice`', out)
         self.assertIn('待接力的 open 命题', out)
@@ -2668,6 +2759,11 @@ class ReliabilityAndFastSharding(base.FlowBase):
         )
         self.assertEqual(no, '')
 
+        # 两家模型都说过等价、正在补证的，不让它一票叫停
+        self.assertTrue(ai_desk._may_stop_early(dict(ai_equiv=dict(tries=1))))
+        self.assertFalse(ai_desk._may_stop_early(dict(ai_equiv=dict(tries=0))))
+        self.assertFalse(ai_desk._may_stop_early(dict(ai_equiv=dict(tries=1), equiv_rescued='x')))
+
         # 2) apply_ai 收到 early_differ=True（且非临时故障）时直接推进 ai_equiv.tries=3 进入 differ
         s = dict(
             forms={'A1': dict(id='A1', paper='2501.00001', version='v1', user='alice', issue=1),
@@ -2685,6 +2781,174 @@ class ReliabilityAndFastSharding(base.FlowBase):
         self.assertEqual(s['claims']['A1.claim_1']['ai_equiv']['tries'], 3)
 
 
+
+
+class SecondFidelity(unittest.TestCase):
+    """第二版编译通过后先对照原文：对不上当场重写；检查的模型看不到原版的 Lean，检查不了就放行。"""
+    BAD = '```lean\nimport Mathlib\ndef claim_1 : Prop := ∀ f : ℕ → ℕ, f 0 < 10\n```\n```json\n{"original": "bad"}\n```'
+    GOOD = '```lean\nimport Mathlib\ndef claim_1 : Prop := ∀ n : ℕ, n ^ 2 < 10\n```\n```json\n{"original": "good"}\n```'
+    EQUIV = '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        patch = mock.patch.object(lean_check, 'module_path', lambda m: Path(self.tmp.name) / (m.replace('.', '/') + '.lean'))
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.put('Audit.A10', 'import Mathlib\ndef SECRET_ORIGINAL : Prop := True\ndef claim_1 : Prop := SECRET_ORIGINAL\n'
+                              'def claim_2 : Prop := SECRET_ORIGINAL')
+        self.s = dict(forms={'A10': dict(id='A10', paper='2501.00001', version='v1', user='alice', issue=10)},
+                      claims={f'A10.claim_{k}': dict(id=f'A10.claim_{k}', form='A10', paper='2501.00001', label=f'Lemma {k}', user='alice',
+                                                     original='n^2<10', status='refuted', reviews=[], equiv=[], reports=[],
+                                                     result=dict(kind='refute', issue=10, at='2026-12-13')) for k in (1, 2)})
+        self.writes, self.checks = [], []
+
+    def put(self, module, src):
+        p = lean_check.module_path(module)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(src, encoding='utf-8')
+
+    def check(self, n, src, names):
+        self.put(f'Audit.A{n}', src)
+        return dict(ok=True)
+
+    def check_batch(self, items):
+        for n, src, _ in items:
+            self.put(f'Audit.A{n}', src)
+        return dict(ok=True)
+
+    def writer(self, replies):
+        replies = list(replies)
+
+        def ask(prompt):
+            if prompt.startswith('Formalise'):
+                self.assertNotIn('SECRET_ORIGINAL', prompt)
+                self.writes.append(prompt)
+                return replies.pop(0) if len(replies) > 1 else replies[0]
+            return self.EQUIV
+        return ask
+
+    def judge(self, prompt):
+        self.assertTrue(prompt.startswith('Check whether a Lean 4 statement'))
+        self.assertNotIn('SECRET_ORIGINAL', prompt)
+        self.checks.append(prompt)
+        bad = 'f 0 < 10' in prompt
+        return '```json\n' + json.dumps(dict(faithful=not bad, problems=['f is arbitrary; the paper defines it'] if bad else [])) + '\n```'
+
+    def second(self, replies, judge=None, **kw):
+        return ai_desk.second(self.s, 'A10.claim_1', fetch=lambda url: PAPER, ask=self.writer(replies), check=self.check,
+                              check_sol=lambda *a: dict(ok=True), judge=judge or self.judge, **kw)
+
+    def test_rejected_second_is_rewritten_with_the_reason(self):
+        r = self.second([self.BAD, self.GOOD])
+        self.assertEqual((r['ok'], r['original'], r['equiv']['ok']), (True, 'good', True))
+        self.assertEqual((len(self.writes), len(self.checks)), (2, 2))
+        self.assertIn('f is arbitrary', self.writes[1])
+
+    def test_still_wrong_after_limit_is_kept(self):
+        """一直对不上也不卡死：打回满次数后照收，交给等价证明和 differ。"""
+        r = self.second([self.BAD], attempts=6)
+        self.assertTrue(r['ok'])
+        self.assertEqual(len(self.checks), ai_desk.FIDELITY_REWRITES)
+        self.assertEqual(len(self.writes), ai_desk.FIDELITY_REWRITES + 1)
+
+    def test_rewrite_that_never_compiles_falls_back_to_draft(self):
+        r = self.second([self.BAD, 'no lean here'], attempts=3)
+        self.assertEqual((r['ok'], r['original']), (True, 'bad'))
+        self.assertIn('f 0 < 10', r['source'])
+
+    def test_reason_survives_a_compile_error_in_between(self):
+        """打回后夹了一次编译失败：之后的重写仍然知道哪里和原文不符。"""
+        self.second([self.BAD, 'no lean here', self.GOOD], attempts=3)
+        self.assertEqual(['f is arbitrary' in p for p in self.writes], [False, True, True])
+
+    def test_timeout_while_rewriting_keeps_the_draft_on_disk(self):
+        """重写的那份编译超时（还可能已经盖掉磁盘上的模块）：退回编译过的那份，磁盘和记录要一致，不算没写出来。"""
+        real = self.check
+
+        def check(n, src, names):
+            real(n, src, names)
+            return dict(ok=False, fault=True, errors=['编译超时']) if 'n ^ 2' in src else dict(ok=True)
+        self.check = check
+        r = self.second([self.BAD, self.GOOD])
+        self.assertTrue(r['ok'])
+        self.assertEqual(lean_check.module_path('Audit.A10s1').read_text(encoding='utf-8'), r['source'])
+
+    def test_batch_out_of_time_keeps_the_rejected_one(self):
+        item = self.BAD.split('```json')[0].replace('```lean', '```lean item_1') + self.GOOD.split('```json')[0].replace('```lean', '```lean item_2')
+        late = []
+
+        def second_must_not_run(*a, **kw):
+            raise AssertionError('到点了不该再重写')
+        real = ai_desk.fidelity
+
+        def slow(*a, **kw):
+            r = real(*a, **kw)
+            late.append(r)
+            return r
+        with mock.patch.object(ai_desk, 'fidelity', slow), mock.patch.object(ai_desk, 'second', second_must_not_run), \
+                mock.patch.object(ai_desk, '_past_deadline', lambda: len(late) >= 2):
+            rs = ai_desk.second_batch(self.s, ['A10.claim_1', 'A10.claim_2'], fetch=lambda url: PAPER, ask=self.writer([item]),
+                                      check=self.check, check_sol=lambda *a: dict(ok=True), check_batch=self.check_batch, judge=self.judge)
+        self.assertEqual([(r['claim'], r['ok']) for r in rs], [('A10.claim_1', True), ('A10.claim_2', True)])
+
+    def test_old_hint_is_dropped_on_redo(self):
+        c = self.s['claims']['A10.claim_1']
+        c['second_hint'] = '更早那一版的错因'
+        self.s['forms']['A10s1'] = dict(id='A10s1', user=lean_desk.AI_USER, second_of='A10.claim_1')
+        lean_desk.redo_second(self.s, c, write=False)
+        self.assertNotIn('second_hint', c)
+
+    def test_writer_is_recorded_from_the_real_call(self):
+        seen = []
+        write = self.writer([self.GOOD])
+
+        def ask(prompt):
+            ai_desk._TLS.last_call = dict(provider='backup', model='m')
+            return write(prompt)
+        with mock.patch.object(ai_desk, 'fidelity', lambda s, cid, src, paper, judge, writer: seen.append(writer) or ''):
+            ai_desk.second(self.s, 'A10.claim_1', fetch=lambda url: PAPER, ask=ask, check=self.check,
+                           check_sol=lambda *a: dict(ok=True), judge=self.judge)
+        self.assertEqual(seen, [dict(provider='backup', model='m')])
+
+    def test_unavailable_or_malformed_judge_lets_it_pass(self):
+        def down(prompt):
+            raise RuntimeError('HTTP 429')
+        for judge in (down, lambda p: '```json\n{"faithful": "no idea"}\n```', lambda p: '```json\n[]\n```',
+                      lambda p: '```json\n{"faithful": false, "problems": []}\n```'):
+            self.writes.clear()
+            self.assertEqual((self.second([self.BAD], judge=judge)['ok'], len(self.writes)), (True, 1))
+
+    def test_batch_rewrites_only_the_rejected_one(self):
+        item = lambda k, text: text.split('```json')[0].replace('```lean', f'```lean item_{k}')
+        batch = item(1, self.BAD) + item(2, self.GOOD) + '```json\n{"originals": {"item_1": "bad", "item_2": "good"}}\n```'
+        rs = ai_desk.second_batch(self.s, ['A10.claim_1', 'A10.claim_2'], fetch=lambda url: PAPER, ask=self.writer([batch, self.GOOD]),
+                                  check=self.check, check_sol=lambda *a: dict(ok=True), check_batch=self.check_batch, judge=self.judge)
+        self.assertEqual([(r['claim'], r['ok'], 'f 0' in r['source']) for r in rs], [('A10.claim_1', True, False), ('A10.claim_2', True, False)])
+        self.assertEqual(len(self.writes), 2)
+        self.assertIn('f is arbitrary', self.writes[1])
+
+    def test_differ_leaves_a_hint_without_the_original(self):
+        """两版对不上、第二版要重写：错因只来自「第二版对原文」，不把 differ 里引的原版 Lean 交给重写的模型。"""
+        self.put('Audit.A10s1', 'import Mathlib\ndef claim_1 : Prop := ∀ f : ℕ → ℕ, f 0 < 10')
+        self.s['forms']['A10s1'] = dict(id='A10s1', paper='2501.00001', version='v1', user=lean_desk.AI_USER, issue=10, second_of='A10.claim_1')
+        self.s['claims']['A10s1.claim_1'] = dict(id='A10s1.claim_1', form='A10s1', status='second', user=lean_desk.AI_USER, equiv=[])
+        vote = dict(equivalent=False, matches_paper='first', difference='first says SECRET_ORIGINAL', why='x')
+        v = ai_desk.differ(self.s, 'A10.claim_1', fetch=lambda url: PAPER, ask=lambda p: '```json\n' + json.dumps(vote) + '\n```', judge=self.judge)
+        self.assertIn('f is arbitrary', v['second_hint'])
+        with mock.patch.object(lean_desk, 'PEER_SECOND', False):
+            lean_desk.apply_ai(self.s, v)
+        c = self.s['claims']['A10.claim_1']
+        self.assertNotIn('A10s1', self.s['forms'])
+        self.assertEqual(c['second_hint'], v['second_hint'])
+        self.second([self.GOOD])
+        self.assertIn('f is arbitrary', self.writes[0])
+
+    def test_judge_is_not_the_writer(self):
+        seen = []
+        with mock.patch.object(ai_desk, 'second_opinion', lambda p, ex=None, **kw: seen.append(ex) or '```json\n{"faithful": true}\n```'):
+            ai_desk.fidelity(self.s, 'A10.claim_1', 'def claim_1 : Prop := True', 'paper', writer=dict(provider='strong', model='qwen4-max'))
+        self.assertEqual(seen, [dict(provider='strong', model='qwen4-max')])
 
 
 class ReviewReplyExplainsStatus(unittest.TestCase):

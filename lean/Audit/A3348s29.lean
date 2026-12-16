@@ -4,18 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3348s29
 
-open scoped Classical
+noncomputable def fallingFactorial (x : ℝ) (k : ℕ) : ℝ :=
+  ∏ j ∈ Finset.range k, (x - (j : ℝ))
 
-def R1 (q p i : ℕ) : ℤ := -(-1 : ℤ) ^ (i / p) * ((q / p - 1).choose (i / p) : ℤ)
+noncomputable def binomialReal (x : ℝ) (k : ℕ) : ℝ :=
+  fallingFactorial x k / (k.factorial : ℝ)
 
-def inFp (p : ℕ) (b : ZMod p) : Prop := True
+noncomputable def R1 (p q k : ℕ) : ℝ :=
+  -((-1 : ℝ) ^ (k / p)) * binomialReal ((q : ℝ) / (p : ℝ) - 1) (k / p)
 
-noncomputable def Sval (q p : ℕ) (k : ℕ) (b : ZMod p) : ℤ :=
-  ∑ i ∈ Finset.range (k + 1),
-    (if (i : ZMod p) = b then R1 q p i else 0)
+noncomputable def SDef {F : Type*} [Field F] (p q : ℕ) (k : ℤ) (b : F) : ℝ :=
+  letI : DecidableEq F := Classical.decEq F
+  ∑ i ∈ Finset.range (Int.toNat k + 1), if (i : ℤ) ≤ k ∧ ((i : F) = b) then R1 p q i else 0
 
 def claim_1 : Prop :=
-  ∀ (p : ℕ) (hp : p.Prime) (r : ℕ) (hr : 0 < r) (k : ℕ) (b : ZMod p),
-    Sval (p ^ r) p k b ≤ (((p ^ r) / p - 2).choose (k / p) : ℤ)
+  ∀ (p : ℕ), Nat.Prime p → ∀ (F : Type*) [Field F] [Fintype F] [CharP F p],
+    (∃ m : ℕ, 0 < m ∧ Fintype.card F = p ^ m) →
+    ∀ (k : ℤ), 0 ≤ k → ∀ (b : F),
+      SDef p (Fintype.card F) k b ≤
+        binomialReal ((Fintype.card F : ℝ) / (p : ℝ) - 2) (Int.toNat k / p)
 
 end Audit.A3348s29

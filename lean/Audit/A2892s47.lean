@@ -4,40 +4,63 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2892s47
 
-/-
-Item 1: The paper states the explicit formula and Fourier expansion of f_{23AB}.
+def pentNum (j : ℤ) : ℤ := j * (3 * j - 1) / 2
 
-The paper writes (as printed):
-f_{23AB} = (23/12)*E_2^{(23)} - 69*η^2*η(23)^2 + 92*η(2)^2*η(46)^2
-           + 92*η*η(2)*η(23)*η(46) + 23*η^3*η(23)^3/(η(2)*η(46))
-         = 23/12 + 23q^3 + 23q^4 + 23q^6 + 46q^8 + 23q^9 + ...
+def etaCoeff (m N : ℕ) : ℚ :=
+  (Finset.Icc (-(N : ℤ)) (N : ℤ)).sum (fun j =>
+    if (m : ℤ) * pentNum j = (N : ℤ) then (-1 : ℚ) ^ j.natAbs else 0)
 
-Context from the paper:
-- E_2^{(n)}(τ) := (1/(n-1))(E_2(nτ) - E_2(τ)) = 1 + (24/(n-1)) Σ_{k≥1} σ_1(k)(q^k - q^{nk})
-- η(n) := η(nτ), η := η(τ) (Dedekind eta)
-- e(x) := exp(2πi x)
-- f_g is a holomorphic weight-2 modular form for Γ_0(|g|h_g) (here |g|=23, h_g=1, so Γ_0(23))
-- The sum q^{-1/8} Σ H_n(g) q^n relates to f_g via equation (eq:fg)
--/
+def convCoeff (a b : ℕ → ℚ) (n : ℕ) : ℚ :=
+  (Finset.range (n + 1)).sum (fun i => a i * b (n - i))
+
+def powCoeff (a : ℕ → ℚ) : ℕ → ℕ → ℚ
+  | 0, n => if n = 0 then 1 else 0
+  | k + 1, n => convCoeff (powCoeff a k) a n
+
+def etaPowCoeff (m k : ℕ) : ℕ → ℚ := powCoeff (etaCoeff m) k
+
+def invEtaAux (m : ℕ) : ℕ → ℕ → ℚ
+  | 0, n => if n = 0 then 1 else 0
+  | N + 1, n =>
+      if n ≤ N then invEtaAux m N n
+      else if n = N + 1 then
+        - (Finset.range (N + 1)).sum (fun k =>
+            etaCoeff m (k + 1) * invEtaAux m N (N - k))
+      else 0
+
+def invEtaCoeff (m n : ℕ) : ℚ := invEtaAux m n n
+
+def shiftCoeff (a : ℕ → ℚ) (s n : ℕ) : ℚ :=
+  if n < s then 0 else a (n - s)
+
+def sigma1q (N : ℕ) : ℚ := (Nat.divisors N).sum (fun d => (d : ℚ))
+
+def e2n23Coeff (N : ℕ) : ℚ :=
+  if N = 0 then 1
+  else (24 : ℚ) / 22 * (sigma1q N - (if 23 ∣ N then sigma1q (N / 23) else 0))
+
+def prod4Coeff (a b c d : ℕ → ℚ) (n : ℕ) : ℚ :=
+  convCoeff (convCoeff a b) (convCoeff c d) n
+
+def f23ABCoeff (n : ℕ) : ℚ :=
+  (23 / 12 : ℚ) * e2n23Coeff n
+    - 69 * shiftCoeff (convCoeff (etaPowCoeff 1 2) (etaPowCoeff 23 2)) 2 n
+    + 92 * shiftCoeff (convCoeff (etaPowCoeff 2 2) (etaPowCoeff 46 2)) 4 n
+    + 92 * shiftCoeff (prod4Coeff (etaCoeff 1) (etaCoeff 2) (etaCoeff 23) (etaCoeff 46)) 3 n
+    + 23 * shiftCoeff
+        (convCoeff (convCoeff (etaPowCoeff 1 3) (etaPowCoeff 23 3))
+          (convCoeff (invEtaCoeff 2) (invEtaCoeff 46))) 1 n
 
 def claim_1 : Prop :=
-  ∀ (f : PowerSeries ℚ),
-  ∀ (E2_23 eta eta2 eta23 eta46 : PowerSeries ℚ),
-    -- f = (23/12)*E_2^{(23)} - 69*η²*η(23)² + 92*η(2)²*η(46)² + 92*η*η(2)*η(23)*η(46) + 23*η³*η(23)³/(η(2)*η(46))
-    f = (23/12) • E2_23 - 69 • (eta * eta * eta23 * eta23)
-        + 92 • (eta2 * eta2 * eta46 * eta46)
-        + 92 • (eta * eta2 * eta23 * eta46)
-        + 23 • ((eta * eta * eta * eta23 * eta23 * eta23) * (eta2 * eta46)⁻¹) →
-    -- Then the Fourier coefficients are as printed: 23/12 + 23q^3 + 23q^4 + 23q^6 + 46q^8 + 23q^9 + ...
-    (f.coeff 0 = 23/12 ∧
-     f.coeff 1 = 0 ∧
-     f.coeff 2 = 0 ∧
-     f.coeff 3 = 23 ∧
-     f.coeff 4 = 23 ∧
-     f.coeff 5 = 0 ∧
-     f.coeff 6 = 23 ∧
-     f.coeff 7 = 0 ∧
-     f.coeff 8 = 46 ∧
-     f.coeff 9 = 23)
+  f23ABCoeff 0 = 23 / 12 ∧
+  f23ABCoeff 1 = 0 ∧
+  f23ABCoeff 2 = 0 ∧
+  f23ABCoeff 3 = 23 ∧
+  f23ABCoeff 4 = 23 ∧
+  f23ABCoeff 5 = 0 ∧
+  f23ABCoeff 6 = 23 ∧
+  f23ABCoeff 7 = 0 ∧
+  f23ABCoeff 8 = 46 ∧
+  f23ABCoeff 9 = 23
 
 end Audit.A2892s47

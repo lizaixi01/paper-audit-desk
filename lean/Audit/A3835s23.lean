@@ -5,21 +5,23 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3835s23
 
 def claim_1 : Prop :=
-  ∀ n m δ k : ℤ,
-    0 ≤ n →
-    0 ≤ δ →
-    0 ≤ k →
-    k ≤ n →
-    (δ ≤ n - 3 →
-      2 * m = δ * n + k →
-      2 * m ≤ δ * n + n - 2 ∧
-      2 * m ≤ n ^ 2 - 2 * n - 2) ∧
-    (3 ≤ k →
-      n - k ≥ 3 →
-      δ ≤ n - 2 →
-      2 * m = δ * n + k →
-      6 ≤ n ∧
-      2 * m ≤ δ * n + n - 3 ∧
-      2 * m ≤ (n - 2) * n + n - 3)
+  let firstBound : Prop :=
+    ∀ n delta k : ℕ,
+      4 ≤ n →
+      k ≤ n →
+      delta ≤ n - 1 →
+      delta ≤ n - 3 →
+      (k = 2 ∨ n - k = 2) →
+        delta * n + k ≤ delta * n + (n - 2 : ℕ) ∧
+        delta * n + k ≤ n ^ 2 - 2 * n - 2
+  let secondBound : Prop :=
+    ∀ n delta k : ℕ,
+      6 ≤ n →
+      3 ≤ k →
+      3 ≤ n - k →
+      delta ≤ n - 2 →
+        delta * n + k ≤ delta * n + (n - 3 : ℕ) ∧
+        delta * n + k ≤ (n - 2) * n + (n - 3 : ℕ)
+  firstBound ∧ secondBound
 
 end Audit.A3835s23

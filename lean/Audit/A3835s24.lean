@@ -4,18 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s24
 
-def isSubregular {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Prop :=
-  ∃ x d, (∀ v, v ≠ x → G.degree v = d) ∧ (G.degree x = d + 1 ∨ d = G.degree x + 1)
+noncomputable def spectralRadius {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  sSup {x : ℝ | ∃ v : V → ℝ, v ≠ 0 ∧ (G.adjMatrix ℝ).mulVec v = x • v}
+
+def IsIrregularGraph {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  ¬ ∃ d : ℕ, ∀ v : V, G.degree v = d
+
+def IsSubregularGraph {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  G.maxDegree - G.minDegree = 1 ∧
+    ∃ d : ℕ, ∃ u : V, (∀ v : V, v ≠ u → G.degree v = d) ∧ G.degree u ≠ d
 
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-    4 ≤ n →
-    G.edgeFinset.card = m →
-    (∃ u v, G.degree u ≠ G.degree v) →
-    ∀ μ : ℝ,
-      Module.End.HasEigenvalue (Matrix.mulVecLin (G.adjMatrix ℝ)) μ →
-      (∀ t : ℝ, Module.End.HasEigenvalue (Matrix.mulVecLin (G.adjMatrix ℝ)) t → t ≤ μ) →
-      ¬ isSubregular G →
-      μ - 2 * (m : ℝ) / (n : ℝ) > 1 / (2 * (m : ℝ) + 2 * (n : ℝ))
+  ∀ (n m : ℕ), 4 ≤ n →
+    ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+      Fintype.card V = n → G.edgeFinset.card = m →
+      IsIrregularGraph G → ¬ IsSubregularGraph G →
+      spectralRadius G - 2 * (m : ℝ) / (n : ℝ) > 1 / (2 * (m : ℝ) + 2 * (n : ℝ))
 
 end Audit.A3835s24

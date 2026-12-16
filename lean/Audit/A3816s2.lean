@@ -4,38 +4,68 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3816s2
 
-/-- Edge-type quadratic equations for a pair of vertices. -/
-def edgeEq (a b : Fin 4 → ℝ) (i j : Fin 4) : Prop :=
-  (a i ^ 2 - b i ^ 2 + a i * a j - b i * b j + a j ^ 2 - b j ^ 2 = 0) ∧
-    (2 * a i * b i + a i * b j + a j * b i + 2 * a j * b j = 0)
+noncomputable def colorRoot (k : Fin 3) : ℂ :=
+  (-(1 / 2 : ℝ) + Complex.I * ((Real.sqrt 3 / 2 : ℝ) : ℂ)) ^ (k : ℕ)
 
-/-- The square system of n = 35 quadratic equations in 35 real unknowns
-    a_i, b_i, c_i, d_i (i = 1,…,4), u, w_i (i = 1,…,18). -/
-def colorEqs (a b c d : Fin 4 → ℝ) (u : ℝ) (w : Fin 18 → ℝ) : Prop :=
-  (∀ i : Fin 4,
-      (a i * c i - b i * d i - u ^ 2 = 0) ∧
-      (b i * c i + a i * d i = 0) ∧
-      (c i * u - a i ^ 2 + b i ^ 2 = 0) ∧
-      (d i * u - 2 * a i * b i = 0) ∧
-      (a i * u - c i ^ 2 + d i ^ 2 = 0) ∧
-      (b i * u - 2 * d i * c i = 0)) ∧
-  (edgeEq a b 0 2 ∧ edgeEq a b 0 3 ∧ edgeEq a b 0 1 ∧
-    edgeEq a b 1 2 ∧ edgeEq a b 2 3) ∧
-  (∑ i : Fin 18, w i ^ 2 = 0)
+def leftEdges : Finset (Fin 4 × Fin 4) := {(0, 1), (0, 2), (0, 3), (1, 2), (2, 3)}
 
-/-- The system has a nonzero real solution. -/
-def hasNonzeroSol : Prop :=
-  ∃ (a b c d : Fin 4 → ℝ) (u : ℝ) (w : Fin 18 → ℝ),
-    colorEqs a b c d u w ∧
-      ¬ (u = 0 ∧ (∀ i, a i = 0) ∧ (∀ i, b i = 0) ∧ (∀ i, c i = 0) ∧
-          (∀ i, d i = 0) ∧ (∀ i, w i = 0))
+def rightEdges : Finset (Fin 4 × Fin 4) := {(0, 1), (0, 2), (0, 3), (1, 2), (2, 3), (1, 3)}
 
-/-- Proper 3-coloring of the graph on vertices {1,2,3,4}
-    with edges {1,2},{1,3},{1,4},{2,3},{3,4}. -/
-def is3Colorable : Prop :=
-  ∃ κ : Fin 4 → Fin 3,
-    κ 0 ≠ κ 1 ∧ κ 0 ≠ κ 2 ∧ κ 0 ≠ κ 3 ∧ κ 1 ≠ κ 2 ∧ κ 2 ≠ κ 3
+def properThreeColoring (E : Finset (Fin 4 × Fin 4)) (f : Fin 4 → Fin 3) : Prop :=
+  ∀ p ∈ E, f p.1 ≠ f p.2
 
-def claim_1 : Prop := hasNonzeroSol ↔ is3Colorable
+def vertexValue (a b : Fin 4 → ℝ) (i : Fin 4) : ℂ := (a i : ℂ) + Complex.I * (b i : ℂ)
+
+def colorsViaRoots (a b : Fin 4 → ℝ) (f : Fin 4 → Fin 3) : Prop :=
+  ∀ i : Fin 4, vertexValue a b i = colorRoot (f i)
+
+def graphEqs (a b c d : Fin 4 → ℝ) (u : ℝ) (w : Fin 18 → ℝ) : Prop :=
+  a 0 * c 0 - b 0 * d 0 - u ^ 2 = 0 ∧
+  b 0 * c 0 + a 0 * d 0 = 0 ∧
+  c 0 * u - a 0 ^ 2 + b 0 ^ 2 = 0 ∧
+  d 0 * u - 2 * a 0 * b 0 = 0 ∧
+  a 0 * u - c 0 ^ 2 + d 0 ^ 2 = 0 ∧
+  b 0 * u - 2 * d 0 * c 0 = 0 ∧
+  a 1 * c 1 - b 1 * d 1 - u ^ 2 = 0 ∧
+  b 1 * c 1 + a 1 * d 1 = 0 ∧
+  c 1 * u - a 1 ^ 2 + b 1 ^ 2 = 0 ∧
+  d 1 * u - 2 * a 1 * b 1 = 0 ∧
+  a 1 * u - c 1 ^ 2 + d 1 ^ 2 = 0 ∧
+  b 1 * u - 2 * d 1 * c 1 = 0 ∧
+  a 2 * c 2 - b 2 * d 2 - u ^ 2 = 0 ∧
+  b 2 * c 2 + a 2 * d 2 = 0 ∧
+  c 2 * u - a 2 ^ 2 + b 2 ^ 2 = 0 ∧
+  d 2 * u - 2 * a 2 * b 2 = 0 ∧
+  a 2 * u - c 2 ^ 2 + d 2 ^ 2 = 0 ∧
+  b 2 * u - 2 * d 2 * c 2 = 0 ∧
+  a 3 * c 3 - b 3 * d 3 - u ^ 2 = 0 ∧
+  b 3 * c 3 + a 3 * d 3 = 0 ∧
+  c 3 * u - a 3 ^ 2 + b 3 ^ 2 = 0 ∧
+  d 3 * u - 2 * a 3 * b 3 = 0 ∧
+  a 3 * u - c 3 ^ 2 + d 3 ^ 2 = 0 ∧
+  b 3 * u - 2 * d 3 * c 3 = 0 ∧
+  a 0 ^ 2 - b 0 ^ 2 + a 0 * a 2 - b 0 * b 2 + a 2 ^ 2 - b 2 ^ 2 = 0 ∧
+  a 0 ^ 2 - b 0 ^ 2 + a 0 * a 3 - b 0 * b 3 + a 3 ^ 2 - b 3 ^ 2 = 0 ∧
+  a 0 ^ 2 - b 0 ^ 2 + a 0 * a 1 - b 0 * b 1 + a 1 ^ 2 - b 1 ^ 2 = 0 ∧
+  a 1 ^ 2 - b 1 ^ 2 + a 1 * a 2 - b 1 * b 2 + a 2 ^ 2 - b 2 ^ 2 = 0 ∧
+  a 2 ^ 2 - b 2 ^ 2 + a 2 * a 3 - b 2 * b 3 + a 3 ^ 2 - b 3 ^ 2 = 0 ∧
+  2 * a 0 * b 0 + a 0 * b 1 + a 1 * b 0 + 2 * a 1 * b 1 = 0 ∧
+  2 * a 1 * b 1 + a 1 * b 2 + a 2 * b 1 + 2 * a 2 * b 2 = 0 ∧
+  2 * a 0 * b 0 + a 0 * b 2 + a 1 * b 0 + 2 * a 2 * b 2 = 0 ∧
+  2 * a 0 * b 0 + a 0 * b 3 + a 3 * b 0 + 2 * a 3 * b 3 = 0 ∧
+  2 * a 2 * b 2 + a 2 * b 3 + a 3 * b 2 + 2 * a 3 * b 3 = 0 ∧
+  (∑ i : Fin 18, w i ^ 2) = 0
+
+def extraEdgeEqs (a b : Fin 4 → ℝ) : Prop :=
+  a 1 ^ 2 - b 1 ^ 2 + a 1 * a 3 - b 1 * b 3 + a 3 ^ 2 - b 3 ^ 2 = 0 ∧
+  2 * a 1 * b 1 + a 1 * b 3 + a 3 * b 1 + 2 * a 3 * b 3 = 0
+
+def claim_1 : Prop :=
+  (∀ f : Fin 4 → Fin 3, properThreeColoring leftEdges f ↔
+    ∃ a b c d : Fin 4 → ℝ, ∃ w : Fin 18 → ℝ,
+      graphEqs a b c d 1 w ∧ (∀ i : Fin 18, w i = 0) ∧ colorsViaRoots a b f) ∧
+  (∀ a b c d : Fin 4 → ℝ, ∀ u : ℝ, ∀ w : Fin 18 → ℝ,
+    graphEqs a b c d u w → extraEdgeEqs a b →
+    (∀ i : Fin 4, a i = 0 ∧ b i = 0 ∧ c i = 0 ∧ d i = 0) ∧ u = 0 ∧ (∀ i : Fin 18, w i = 0))
 
 end Audit.A3816s2

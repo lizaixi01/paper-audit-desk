@@ -4,30 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3761s50
 
-def graphConnected {V : Type} (G : SimpleGraph V) : Prop :=
-  G.Connected
+def ReachWithin (V : Type) (G : SimpleGraph V) : Nat → V → Set V
+  | 0, w => {w}
+  | n + 1, w =>
+      ReachWithin V G n w ∪ {v | ∃ u ∈ ReachWithin V G n w, G.Adj u v}
 
-def graphBipartite {V : Type} (G : SimpleGraph V) : Prop :=
-  ∃ c : V → Bool, ∀ u v : V, G.Adj u v → c u ≠ c v
+def DistanceLayer (V : Type) (G : SimpleGraph V) (w : V) (k : Nat) : Set V :=
+  if h : k = 0 then
+    {w}
+  else
+    ReachWithin V G k w \ ReachWithin V G (k - 1) w
 
-def distanceLayer {V : Type} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
-  {v | (∃ p : G.Walk w v, p.length = k) ∧
-    ¬ ∃ p : G.Walk w v, p.length < k}
+def PaperBipartite (V : Type) (G : SimpleGraph V) : Prop :=
+  ∃ A B : Set V,
+    Disjoint A B ∧
+    A ∪ B = Set.univ ∧
+    ∀ ⦃u v⦄, G.Adj u v → (u ∈ A ∧ v ∈ B) ∨ (u ∈ B ∧ v ∈ A)
 
-def isolatedLayer {V : Type} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
-  {v | v ∈ distanceLayer G w k ∧
-    ∀ x : V, G.Adj v x → x ∈ distanceLayer G w (k - 1)}
+def ConnectedFrom (V : Type) (G : SimpleGraph V) (w : V) : Prop :=
+  ∀ v, ∃ k, v ∈ ReachWithin V G k w
 
 def claim_1 : Prop :=
-  ∀ {V : Type} (G : SimpleGraph V) (w : V),
-    graphConnected G →
-    graphBipartite G →
-    ∀ k : ℕ, 1 ≤ k →
-      isolatedLayer G w k =
-        {v | v ∈ distanceLayer G w k ∧
-          ∀ x : V, G.Adj v x → x ∈ distanceLayer G w (k - 1)} ∧
-      distanceLayer G w k =
-        {v | v ∈ distanceLayer G w k ∧
-          ∀ x : V, G.Adj v x → x ∈ distanceLayer G w (k - 1)}
+  ∀ (V : Type) (G : SimpleGraph V) (w : V) (k : Nat),
+    PaperBipartite V G →
+    ConnectedFrom V G w →
+    1 ≤ k →
+    DistanceLayer V G w k =
+      {v : V | G.neighborSet v ⊆ DistanceLayer V G w (k - 1)}
 
 end Audit.A3761s50

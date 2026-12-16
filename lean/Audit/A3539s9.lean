@@ -5,8 +5,7 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3539s9
 
 def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] [Fintype K] (m n M : ℕ),
-    0 < m → 0 < n → ∀ a : Kˣ, orderOf a = M →
-    ((Polynomial.X ^ m - Polynomial.C a.1) ∣ (Polynomial.X ^ n - 1) ↔ m * M ∣ n)
+  ∀ (k : Type*) [Field k] [Fintype k] (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (a : kˣ),
+    (Polynomial.X ^ m - Polynomial.C (a : k) ∣ Polynomial.X ^ n - 1) ↔ (m * orderOf a ∣ n)
 
 end Audit.A3539s9

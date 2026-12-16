@@ -4,36 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3748s41
 
-noncomputable def genBasisMatrix (F : Type) [Field F] (n : ℕ) (L : Submodule F (Fin n → F)) :
-    Matrix (Module.Free.ChooseBasisIndex F L) (Fin n) F :=
-  fun i j => ((Module.Free.chooseBasis F L) i : Fin n → F) j
+def SuppSet {F : Type*} [Ring F] {n : ℕ} (v : Fin n → F) : Set (Fin n) :=
+  {i : Fin n | v i ≠ 0}
 
-noncomputable def perpSpace (F : Type) [Field F] (n : ℕ) (L : Submodule F (Fin n → F)) :
+def dotL {F : Type*} [CommRing F] {n : ℕ} (v : Fin n → F) :
+    (Fin n → F) →ₗ[F] F :=
+  ∑ i : Fin n, (v i) • (LinearMap.proj i : (Fin n → F) →ₗ[F] F)
+
+def orthSpace {F : Type*} [Field F] {n : ℕ} (L : Submodule F (Fin n → F)) :
     Submodule F (Fin n → F) :=
-  LinearMap.ker (Matrix.mulVecLin (genBasisMatrix F n L))
+  ⨅ v : L, LinearMap.ker (dotL (v : Fin n → F))
 
-def isKCore (F : Type) [Field F] (n k : ℕ) (L : Submodule F (Fin n → F))
-    (S : Finset (Fin n)) : Prop :=
-  S.card = k ∧ ∀ v ∈ L, ¬ ({i : Fin n | v i ≠ 0} ⊆ (S : Set (Fin n)))
+def isKCore {F : Type*} [Field F] {n : ℕ} (L : Submodule F (Fin n → F))
+    (S : Set (Fin n)) : Prop :=
+  ∀ v ∈ L, ¬ SuppSet v ⊆ S
 
-def isInfoCoords (F : Type) [Field F] (n : ℕ) (M : Submodule F (Fin n → F))
-    (T : Finset (Fin n)) : Prop :=
-  T.card = Module.finrank F M ∧
-    ∀ f : (↑T : Type) → F, ∃ v ∈ M, ∀ i : (↑T : Type), v i = f i
+def isInfoSet {F : Type*} [Field F] {n : ℕ} (W : Submodule F (Fin n → F))
+    (I : Set (Fin n)) : Prop :=
+  (∀ x ∈ W, ∀ y ∈ W, (∀ i ∈ I, x i = y i) → x = y) ∧
+    I.ncard = Module.finrank F W
 
-def isGenMatrix (F : Type) [Field F] (n : ℕ) (M : Submodule F (Fin n → F))
-    (m : ℕ) (G : Matrix (Fin m) (Fin n) F) : Prop :=
-  LinearIndependent F G ∧ Submodule.span F (Set.range G) = M
+def isGeneratorOf {F : Type*} [Field F] {m n : ℕ}
+    (B : Matrix (Fin m) (Fin n) F) (W : Submodule F (Fin n → F)) : Prop :=
+  (∀ r : Fin m, B r ∈ W) ∧
+    ∀ w ∈ W, ∃ c : Fin m → F, w = ∑ r : Fin m, c r • B r
+
+def columnsLinIndep {F : Type*} [Field F] {m n : ℕ} (B : Matrix (Fin m) (Fin n) F)
+    (S : Set (Fin n)) : Prop :=
+  LinearIndependent F (fun i : S => (fun r : Fin m => B r (i : Fin n)))
 
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] (n k : ℕ) (L : Submodule F (Fin n → F))
-    (S : Finset (Fin n)),
-    (isKCore F n k L S ↔
-        ∃ T : Finset (Fin n), S ⊆ T ∧ isInfoCoords F n (perpSpace F n L) T) ∧
-      (isKCore F n k L S ↔
-        ∀ (G : Matrix (Fin (n - Module.finrank F L)) (Fin n) F),
-          isGenMatrix F n (perpSpace F n L) (n - Module.finrank F L) G →
-            LinearIndependent F (fun j : (↑S : Type) => fun i : Fin (n - Module.finrank F L) =>
-              G i j))
+  ∀ {F : Type*} [Field F] {n : ℕ} (L : Submodule F (Fin n → F))
+    (k : ℕ) (S : Set (Fin n)), S.ncard = k →
+    (isKCore L S ↔ ∃ I : Set (Fin n), isInfoSet (orthSpace L) I ∧ S ⊆ I) ∧
+      (isKCore L S ↔
+        ∀ B : Matrix (Fin (n - Module.finrank F L)) (Fin n) F,
+          isGeneratorOf B (orthSpace L) → columnsLinIndep B S)
 
 end Audit.A3748s41

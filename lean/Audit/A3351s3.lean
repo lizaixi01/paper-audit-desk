@@ -4,38 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3351s3
 
-/-- The q-th root of unity ξ = e^{2πi/q}. -/
-noncomputable def rootOfUnity (q : ℕ) (x : ZMod q) : ℂ :=
-  Complex.exp (Complex.I * (2 * Real.pi * (x.val : ℂ) / (q : ℂ)))
+noncomputable def xi (q : ℕ) : ℂ :=
+  Complex.exp (Complex.I * 2 * (Real.pi : ℂ) / (q : ℂ))
 
-/-- Aperiodic cross-correlation function of two length-L q-ary sequences
-    (sequences are represented as functions ℕ → ZMod q). -/
-noncomputable def corr (q L : ℕ) (a b : ℕ → ZMod q) (τ : ℤ) : ℂ :=
-  if 0 ≤ τ then
-    ∑ i ∈ Finset.range L,
-      if (i : ℤ) + τ < (L : ℤ) then
-        rootOfUnity q (a i - b ((i : ℤ) + τ).toNat)
-      else 0
-  else if 1 - (L : ℤ) ≤ τ ∧ τ ≤ -1 then
-    ∑ i ∈ Finset.range L,
-      if 0 ≤ (i : ℤ) + τ then
-        rootOfUnity q (a ((i : ℤ) + τ).toNat - b i)
-      else 0
-  else 0
+def entry (q L : ℕ) (a : Fin L → ZMod q) (i : ℕ) : ZMod q :=
+  if h : i < L then a ⟨i, h⟩ else 0
 
-/-- Aperiodic cross-correlation between two (N,L) sequence sets. -/
-noncomputable def corrSet (q N L : ℕ) (A B : Fin N → ℕ → ZMod q) (τ : ℤ) : ℂ :=
-  ∑ n : Fin N, corr q L (A n) (B n) τ
+noncomputable def seqACCF (q L : ℕ) (a b : Fin L → ZMod q) (tau : ℤ) : ℂ :=
+  if 0 ≤ tau ∧ tau ≤ (L : ℤ) - 1 then
+    ∑ i ∈ Finset.range (L - tau.toNat),
+      xi q ^ ((entry q L a i - entry q L b (i + tau.toNat)).val)
+  else if 1 - (L : ℤ) ≤ tau ∧ tau ≤ -1 then
+    ∑ i ∈ Finset.range (L - (-tau).toNat),
+      xi q ^ ((entry q L a (i + (-tau).toNat) - entry q L b i).val)
+  else
+    0
 
-/-- A family S of M matrices, each of size N × L, is an (M,N,L,Z)-ZCCS. -/
-def IsZCCS (q M N L Z : ℕ) (S : Fin M → Fin N → ℕ → ZMod q) : Prop :=
-  ∀ i j : Fin M, ∀ τ : ℤ,
-    (i = j ∧ τ = 0 → corrSet q N L (S i) (S j) τ = ((N * L : ℕ) : ℂ)) ∧
-    (i = j ∧ 1 ≤ τ.natAbs ∧ τ.natAbs ≤ Z - 1 → corrSet q N L (S i) (S j) τ = 0) ∧
-    (i ≠ j ∧ τ.natAbs ≤ Z - 1 → corrSet q N L (S i) (S j) τ = 0)
+noncomputable def setACCF (q N L : ℕ) (A B : Fin N → Fin L → ZMod q) (tau : ℤ) : ℂ :=
+  ∑ n : Fin N, seqACCF q L (A n) (B n) tau
+
+def IsZCCS (q M N L Z : ℕ)
+    (Fam : Fin M → Fin N → Fin L → ZMod q) : Prop :=
+  (∀ i : Fin M, setACCF q N L (Fam i) (Fam i) 0 = (N * L : ℂ)) ∧
+  (∀ i : Fin M, ∀ tau : ℤ, 1 ≤ |tau| → |tau| ≤ (Z : ℤ) - 1 →
+    setACCF q N L (Fam i) (Fam i) tau = 0) ∧
+  (∀ i j : Fin M, ∀ tau : ℤ, i ≠ j → |tau| ≤ (Z : ℤ) - 1 →
+    setACCF q N L (Fam i) (Fam j) tau = 0)
+
+def IsOptimal (M N L Z : ℕ) : Prop :=
+  M = N * (L / Z)
 
 def claim_1 : Prop :=
-  ∀ (q M N L Z : ℕ) (S : Fin M → Fin N → ℕ → ZMod q),
-    IsZCCS q M N L Z S → (M : ℤ) ≤ (N * (L / Z) : ℕ)
+  ∀ (q M N L Z : ℕ) (Fam : Fin M → Fin N → Fin L → ZMod q),
+    IsZCCS q M N L Z Fam →
+      M ≤ N * (L / Z) ∧ (M = N * (L / Z) → IsOptimal M N L Z)
 
 end Audit.A3351s3

@@ -9,7 +9,7 @@
 //       论文页折叠的旧流程档案（点开才挂载、才请求 submissions.json）：20 行/页 + 搜索 + 筛选 + 标题跳 arXiv + 「报告」抽屉 + ?archive 深链（折叠时也能开）+ 无 Lean 论文的「旧流程档案报告」按钮、
 //       加入页各方向列（待领数同看板口径）+ 四步流程 + 三个复制按钮（主 prompt 默认展开）+ 推荐一篇论文（表单/三步说明/最近推荐/复制推荐 prompt）+ 给 AI 的边界 4 条 + ?branch/?section 深链、
 //       findings 已公示（含早期结果）/复核中两块 + 历史线索 + 标题跳 arXiv + 搜索/分页/深链、
-//       community 分数组成/早期贡献荣誉行/计分规则抽屉 5 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
+//       community 分数组成/早期贡献荣誉行/计分规则抽屉 6 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
 //       用户页胶囊选人/?u= 深链/热力图/「这是我」持久化/正在领的论文 + 抽屉、
 //       公告栏弹窗（进站自动弹、三块内容按 data 现算、「不再提醒」、顶栏再打开、390px 不溢出；其余套件先静音）、
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
@@ -1327,6 +1327,19 @@ async function suiteHome() {
       && ai.lanes.every(l => l.rows.length + (l.idle ? 1 : 0) > 0)
       && ai.lanes.reduce((a, l) => a + l.total, 0) === ai.total,
     ai);
+  // 积压走势：柱子数不超过所选时段，读数 = 最近一次积压快照（data/ai_usage.json）。GitHub 接口在测试里被拦，运行状态只要求不空着。
+  await waitFor('看板 AI 积压走势画出来', async () => (await evaluate("document.querySelectorAll('#desk-ai .ai-trend-bars > div').length")) > 0, 10000).catch(() => {});
+  const trend = await evaluate(`(() => {
+    const box = document.querySelector('#desk-ai [data-ai-progress]');
+    return { bars: box?.querySelectorAll('.ai-trend-bars > div').length || 0,
+      total: Number((box?.querySelector('[data-ai-trend-read] strong')?.textContent || '').replace(/[^0-9]/g, '')),
+      live: (box?.querySelector('[data-ai-live]')?.textContent || '').trim() };
+  })()`);
+  const snap = JSON.parse(readFileSync(join(ROOT, 'data', 'ai_usage.json'), 'utf8'))
+    .filter(r => typeof r.backlog?.second === 'number' && typeof r.backlog?.equiv === 'number')
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).pop();
+  check('看板 AI 积压走势有图，读数 = 最近一次积压快照；此刻运行情况有说明',
+    !snap || (trend.bars > 0 && trend.bars <= 24 && trend.total === snap.backlog.second + snap.backlog.equiv && trend.live.length > 0), trend);
 }
 
 async function suiteResults() {
@@ -2319,13 +2332,13 @@ async function suiteCommunity() {
     const s = await evaluate(SCORE_RULES_DRAWER_STATE);
     return s.open ? s : null;
   }, 10000);
-  check('点「计分规则」打开 dialog 且 aria-label 为「计分规则」，规则表 5 行',
-    rulesClicked === true && rules.label === '计分规则' && rules.rows === 5,
+  check('点「计分规则」打开 dialog 且 aria-label 为「计分规则」，规则表 6 行',
+    rulesClicked === true && rules.label === '计分规则' && rules.rows === 6,
     { label: rules.label, rows: rules.rows, title: rules.title });
   const ruleRows = rules.cells.map(c => c.slice(0, 2).join(' '));
-  check('计分规则 5 行：审完一篇 20 × 倍数 / 主定理 / 找到问题 / 笔误 / 复核（指出形式化写错已改为旧分项），含知名度倍数口径',
-    ruleRows.length === 5 && !rules.text.includes('形式化写错') && ruleRows[0].endsWith('20 × 倍数') && rules.text.includes('主定理')
-      && rules.text.includes('复核') && ruleRows[4].endsWith('+10 × 倍数')
+  check('计分规则 6 行：审完一篇 20 × 倍数 / 主定理 / 找到问题 / 笔误 / 复核 / 推荐（指出形式化写错已改为旧分项），含知名度倍数口径',
+    ruleRows.length === 6 && !rules.text.includes('形式化写错') && ruleRows[0].endsWith('20 × 倍数') && rules.text.includes('主定理')
+      && rules.text.includes('复核') && ruleRows[4].endsWith('+10 × 倍数') && ruleRows[5].startsWith('推荐论文') && ruleRows[5].endsWith('+5 × 倍数')
       && rules.text.includes('√引用数 ÷ 3') && rules.text.includes('最高 50') && rules.text.includes('保底 ×20') && rules.text.includes('AI4math'),
     { rows: ruleRows, text: rules.text.slice(0, 260) });
 
@@ -2736,6 +2749,7 @@ const BLOCK_EXTERNAL = [
   'https://fonts.gstatic.com/*',
   'https://github.com/*',
   'https://avatars.githubusercontent.com/*',
+  'https://api.github.com/repos/*/actions/*',
 ];
 async function suiteRevisit() {
   await cdp.send('Network.setBlockedURLs', { urls: [...BLOCK_EXTERNAL, '*/data/*'] });
@@ -2902,6 +2916,13 @@ async function suiteInline() {
       await goPath(path, ready, '只靠内嵌数据打开' + name);
       const bar = await evaluate("(() => { const a = document.querySelector('main [role=alert]'); return a ? a.textContent.trim() : '' })()");
       check('只靠页面内嵌的数据（/data/ 全部屏蔽）：' + name + ' 完整显示、不报加载失败', !/加载失败|网络没连上/.test(bar), bar);
+      const board = bulletinExpected();
+      await evaluate("document.querySelector('header [data-open-bulletin]').click()");
+      await waitFor(name + '公告栏弹出', async () => (await evaluate(BULLETIN_STATE)).open, 2000);
+      const now = await evaluate(BULLETIN_STATE);
+      check(name + '断网点「公告栏」：弹出的同时内容就齐了', !now.waiting && !now.failed && JSON.stringify(now.hunters) === JSON.stringify(board.hunters)
+        && now.week.length === (board.week?.rows.length || 0) && now.problemRows === Math.min(4, board.published), now);
+      await evaluate("document.querySelector('dialog.bulletin .bulletin-ok').click()");
     }
     // 内嵌的 tasks 是瘦身版（去掉 why）：联网后打开旧档案报告抽屉，why 要单独取回来显示，报告照常渲染。
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
@@ -3371,6 +3392,10 @@ const BULLETIN_STATE = `(() => {
   const panel = d?.getBoundingClientRect();
   return {
     open: !!d && d.open && d.matches(':modal'),
+    waiting: d?.querySelectorAll('.bulletin-wait').length || 0,
+    failed: flat(d?.querySelector('.bulletin-failed')),
+    text: flat(d?.querySelector('.bulletin-body')).slice(0, 80),
+    focus: !!d && d.contains(document.activeElement),
     mounted: !!d,
     hunters: Array.from(section('hunters')?.querySelectorAll('li .bulletin-score') || []).map(score),
     hunterTags: Array.from(section('hunters')?.querySelectorAll('li') || []).every(li => !!flat(li.querySelector('.bulletin-tag'))),
@@ -3395,7 +3420,7 @@ async function suiteBulletin() {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const opened = label => waitFor(label, async () => {
     const s = await evaluate(BULLETIN_STATE);
-    return s.open ? s : null;
+    return s.open && !s.waiting ? s : null;
   }, NAV_TIMEOUT);
   const settle = async () => {
     await waitFor('首页就绪', () => evaluate(READY_HOME), NAV_TIMEOUT);
@@ -3482,6 +3507,43 @@ async function suiteBulletin() {
       await waitFor('减少动效下关闭', async () => !(await evaluate(BULLETIN_STATE)).mounted, 5000);
     } finally {
       await cdp.send('Emulation.setEmulatedMedia', { media: '', features: [] });
+    }
+
+    // 点按钮必须当场弹出：数据一直没回来时先占位，到了补齐；取失败时有「重试」，点了能补齐。
+    await evaluate("localStorage.setItem('desk.bulletin.off', '1')");
+    const held = await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `{
+      const real = window.fetch, waiting = [];
+      window.__net = 'hold';
+      window.__release = mode => { window.__net = mode; waiting.splice(0).forEach(go => go()); };
+      const go = a => window.__net === 'fail' ? Promise.reject(new TypeError('offline')) : real(...a);
+      window.fetch = (...a) => !/bulletin\\.json/.test(String(a[0]?.url || a[0])) ? real(...a)
+        : window.__net === 'hold' ? new Promise((ok, no) => waiting.push(() => go(a).then(ok, no))) : go(a);
+    }` });
+    const CLICK_TIMED = `(async () => {
+      const t = performance.now();
+      document.querySelector('header [data-open-bulletin]').click();
+      while (!document.querySelector('dialog.bulletin[open]') && performance.now() - t < 5000) await new Promise(r => setTimeout(r, 4));
+      return Math.round(performance.now() - t);
+    })()`;
+    try {
+      // 本机存的旧数据也清掉，等于第一次来。
+      await evaluate("new Promise(ok => { const q = indexedDB.deleteDatabase('paper-audit-desk-data'); q.onsuccess = q.onerror = q.onblocked = () => ok(true); })");
+      await goUrl(appUrl + 'join');
+      await waitFor('加入页顶栏就绪', () => evaluate("!!document.querySelector('header [data-open-bulletin]') && !!window.__net"), NAV_TIMEOUT);
+      const ms = await evaluate(CLICK_TIMED);
+      const quick = await evaluate(BULLETIN_STATE);
+      check('数据还没到时点「公告栏」：1 秒内弹出并占位，不误报「没有新公告」', ms < 1000 && quick.open && quick.waiting === 1 && !quick.text.includes('暂时没有新公告'), { ms, ...quick });
+      await evaluate("window.__release('fail')");
+      const down = await waitFor('公告没取到', async () => { const s = await evaluate(BULLETIN_STATE); return s.failed ? s : null; }, 10000);
+      check('公告没取到时说明原因并给「重试」，不留占位', down.open && down.waiting === 0 && down.failed.includes('重试'), down);
+      await evaluate("window.__release('ok'); document.querySelector('.bulletin-failed button').click()");
+      const full = await waitFor('重试后补齐', async () => { const s = await evaluate(BULLETIN_STATE); return s.hunters.length === want.hunters.length && !s.failed && !s.waiting ? s : null; }, 10000);
+      check('点「重试」后内容补齐，焦点还在弹窗里', same(full.hunters, want.hunters) && full.focus, full);
+      await evaluate("document.querySelector('dialog.bulletin .bulletin-ok').click()");
+    } finally {
+      await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: held.identifier });
+      await evaluate("localStorage.removeItem('desk.bulletin.off')");
+      await goPath('', READY_HOME, '回到首页');
     }
 
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });

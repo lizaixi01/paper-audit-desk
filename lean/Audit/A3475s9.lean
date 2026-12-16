@@ -4,15 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3475s9
 
+def cDerivative {K : Type} [Field K] (f : K → K) (c a x : K) : K :=
+  f (x + a) - c * f x
+
+def APcN (K : Type) [Field K] [Fintype K] (f : K → K) (c : K) : Prop := by
+  classical
+  exact
+    (∀ a b : K, Finset.card (Finset.univ.filter (fun x : K => cDerivative f c a x = b)) ≤ 2) ∧
+      ∃ a b : K, Finset.card (Finset.univ.filter (fun x : K => cDerivative f c a x = b)) = 2
+
 def claim_1 : Prop :=
-  ∀ (p : ℕ) (hp : Nat.Prime p) (m : ℕ) (hm : 1 ≤ m)
-    (K : Type) (_ : Field K) (_ : Fintype K) (hcard : Fintype.card K = p ^ (2 * m)),
-    let q := p ^ m
-    ∀ (a0 a1 : K), a1 ≠ a0 ^ q →
-      ∀ (c : K), c ^ q = c → c ≠ 1 →
-        ∀ (a b : K),
-          Set.ncard {x : K |
-            (x + a) ^ (q + 1) + a0 * (x + a) ^ q + a1 * (x + a)
-              - c * (x ^ (q + 1) + a0 * x ^ q + a1 * x) = b} ≤ 2
+  ∀ (p : Nat) (m : Nat), Nat.Prime p →
+    ∀ (q : Nat), q = p ^ m →
+      ∀ (F : Type) [Field F] [Fintype F], Fintype.card F = q →
+        ∀ (K : Type) [Field K] [Fintype K], Fintype.card K = q ^ 2 →
+          ∀ (ι : F →+* K), Function.Injective ι →
+            ∀ (a₀ a₁ : K), a₁ ≠ a₀ ^ q →
+              ∀ (c : F), c ≠ 1 →
+                APcN K
+                  (fun x : K => x ^ (q + 1) + a₀ * x ^ q + a₁ * x)
+                  (ι c)
 
 end Audit.A3475s9

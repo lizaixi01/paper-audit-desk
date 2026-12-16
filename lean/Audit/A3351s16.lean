@@ -4,59 +4,52 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3351s16
 
-open Complex
+noncomputable def qroot (q : ℕ) : ℂ := Complex.exp (2 * Real.pi * Complex.I / q)
 
-/-- The q-th root of unity ξ = e^{2πi/q}. -/
-noncomputable def rootOfUnityQ (q : ℕ) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I / (q : ℂ))
-
-/-- Aperiodic cross-correlation of two length-L sequences (as functions ℕ → ℤ). -/
-noncomputable def corrSeq (q L : ℕ) (a b : ℕ → ℤ) (τ : ℤ) : ℂ :=
-  if 0 ≤ τ ∧ τ < L then
-    ∑ i ∈ Finset.range (L - τ.natAbs),
-      (rootOfUnityQ q) ^ (a i - b (i + τ.natAbs))
-  else if -L ≤ τ ∧ τ < 0 then
-    ∑ i ∈ Finset.range (L - τ.natAbs),
-      (rootOfUnityQ q) ^ (a (i + τ.natAbs) - b i)
+noncomputable def aperiodicCorrelation {q L : ℕ} (a b : Fin L → ZMod q) (τ : ℤ) : ℂ :=
+  if h : 0 ≤ τ ∧ τ < (L : ℤ) then
+    ∑ i : Fin (L - τ.toNat),
+      qroot q ^ (a ⟨i.val, by have h1 := i.isLt; have h2 := h.1; have h3 := h.2; omega⟩ -
+        b ⟨i.val + τ.toNat, by have h1 := i.isLt; have h2 := h.1; have h3 := h.2; omega⟩).val
+  else if h : 1 - (L : ℤ) ≤ τ ∧ τ ≤ -1 then
+    ∑ i : Fin (L - (-τ).toNat),
+      qroot q ^ (a ⟨i.val + (-τ).toNat, by have h1 := i.isLt; have h2 := h.1; have h3 := h.2; omega⟩ -
+        b ⟨i.val, by have h1 := i.isLt; have h2 := h.1; have h3 := h.2; omega⟩).val
   else 0
 
-/-- Correlation between two (N,L) sequence sets (matrices). -/
-noncomputable def ssCorr (q N L : ℕ) (A B : ℕ → ℕ → ℤ) (τ : ℤ) : ℂ :=
-  ∑ n ∈ Finset.range N, corrSeq q L (A n) (B n) τ
+noncomputable def setCorrelation {q N L : ℕ} (A B : Fin N → Fin L → ZMod q) (τ : ℤ) : ℂ :=
+  ∑ n : Fin N, aperiodicCorrelation (A n) (B n) τ
 
-/-- (M,N,L,Z)-Z-complementary code set. -/
-def zccs (q M N L Z : ℕ) (fam : ℕ → ℕ → ℕ → ℤ) : Prop :=
-  ∀ i j, i < M → j < M → ∀ τ : ℤ,
-    (i = j ∧ τ = 0 → ssCorr q N L (fam i) (fam j) τ = (N : ℂ) * L) ∧
-    (i = j ∧ τ ≠ 0 ∧ 1 ≤ |τ| ∧ |τ| ≤ (Z - 1 : ℤ) →
-      ssCorr q N L (fam i) (fam j) τ = 0) ∧
-    (i ≠ j ∧ |τ| ≤ (Z - 1 : ℤ) →
-      ssCorr q N L (fam i) (fam j) τ = 0)
+def IsMOCSS {q M N L : ℕ} (C : Fin M → Fin N → Fin L → ZMod q) : Prop :=
+  (∀ m : Fin M, setCorrelation (C m) (C m) 0 = (N * L : ℂ)) ∧
+  (∀ m : Fin M, ∀ τ : ℤ, τ ≠ 0 → |τ| ≤ (L : ℤ) - 1 → setCorrelation (C m) (C m) τ = 0) ∧
+  (∀ m₁ m₂ : Fin M, m₁ ≠ m₂ → ∀ τ : ℤ, |τ| ≤ (L : ℤ) - 1 →
+    setCorrelation (C m₁) (C m₂) τ = 0)
 
-/-- (M,N,L)-mutually orthogonal complementary sequence set. -/
-def mocss (q M N L : ℕ) (fam : ℕ → ℕ → ℕ → ℤ) : Prop :=
-  zccs q M N L L fam
+def IsCCC {q M L : ℕ} (A : Fin M → Fin M → Fin L → ZMod q) : Prop :=
+  IsMOCSS A
 
-/-- (M,L)-complete complementary code. -/
-def ccc (q M L : ℕ) (fam : ℕ → ℕ → ℕ → ℤ) : Prop :=
-  mocss q M M L fam
-
-/-- The concatenated matrix C^m : the first M rows are A^m | B^m,
-    the last M rows are A^m | (-B^m). -/
-def concatMat (M L1 L2 : ℕ) (A B : ℕ → ℕ → ℕ → ℤ) (m n i : ℕ) : ℤ :=
-  if n < M then
-    (if i < L1 then A m n i else B m n (i - L1))
-  else
-    (if i < L1 then A m (n - M) i else -(B m (n - M) (i - L1)))
+def concatMatrix {q M L₁ L₂ : ℕ}
+    (A : Fin M → Fin M → Fin L₁ → ZMod q)
+    (B : Fin M → Fin M → Fin L₂ → ZMod q)
+    (m : Fin M) : Fin (2 * M) → Fin (L₁ + L₂) → ZMod q :=
+  fun r i =>
+    if hi : i.val < L₁ then
+      if hr : r.val < M then
+        A m ⟨r.val, hr⟩ ⟨i.val, hi⟩
+      else
+        A m ⟨r.val - M, by have := r.isLt; omega⟩ ⟨i.val, hi⟩
+    else
+      if hr : r.val < M then
+        B m ⟨r.val, hr⟩ ⟨i.val - L₁, by have := i.isLt; omega⟩
+      else
+        -(B m ⟨r.val - M, by have := r.isLt; omega⟩ ⟨i.val - L₁, by have := i.isLt; omega⟩)
 
 def claim_1 : Prop :=
-  ∀ (q M L1 L2 : ℕ), 2 ≤ q →
-    ∀ A B : ℕ → ℕ → ℕ → ℤ,
-      (∀ m n i, 0 ≤ A m n i ∧ A m n i < q) →
-      (∀ m n i, 0 ≤ B m n i ∧ B m n i < q) →
-      ccc q M L1 A →
-      ccc q M L2 B →
-      mocss q M (2 * M) (L1 + L2)
-        (fun m n i => concatMat M L1 L2 A B m n i)
+  ∀ (q M L₁ L₂ : ℕ), 2 ≤ q →
+    ∀ (A : Fin M → Fin M → Fin L₁ → ZMod q)
+      (B : Fin M → Fin M → Fin L₂ → ZMod q),
+      IsCCC A → IsCCC B →
+      IsMOCSS (concatMatrix A B)
 
 end Audit.A3351s16

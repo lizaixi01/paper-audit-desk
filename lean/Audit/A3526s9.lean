@@ -4,35 +4,44 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s9
 
-def Precedes (k : ℕ) (H F : Finset ℕ) : Prop :=
-  ∃ f g : Fin k → ℕ, StrictMono f ∧ StrictMono g ∧ (∀ i, f i ≤ g i) ∧
-    Finset.image f Finset.univ = H ∧ Finset.image g Finset.univ = F ∧ H ≠ F
+def ivs (m : ℕ) : Finset ℕ := Finset.Icc 1 m
 
-def IsInitial (m k : ℕ) (G : Set (Finset ℕ)) : Prop :=
-  ∀ F ∈ G, ∀ H : Finset ℕ, H.card = k → (∀ x ∈ H, x ∈ Finset.range m) →
-    Precedes k H F → H ∈ G
+def kSets (m k : ℕ) : Finset (Finset ℕ) := Finset.powersetCard k (ivs m)
 
-def MatchingLe (A : Set (Finset ℕ)) (s : ℕ) : Prop :=
-  ∀ M : Finset (Finset ℕ), ↑M ⊆ A →
-    (∀ X ∈ M, ∀ Y ∈ M, X ≠ Y → Disjoint X Y) → M.card ≤ s
+def before (A B : Finset ℕ) : Prop :=
+  A.card = B.card ∧ A ≠ B ∧ List.Forall₂ (· ≤ ·) (A.sort (· ≤ ·)) (B.sort (· ≤ ·))
 
-def ImmediateShadow (G : Set (Finset ℕ)) : Set (Finset ℕ) :=
-  {H | ∃ F ∈ G, H ⊂ F ∧ H.card + 1 = F.card}
+def isInitial (m k : ℕ) (G : Finset (Finset ℕ)) : Prop :=
+  ∀ A ∈ kSets m k, ∀ F ∈ G, before A F → A ∈ G
 
-def TailEq (s k : ℕ) (F T : Finset ℕ) : Prop :=
-  ∃ i, 1 ≤ i ∧ i < k ∧ T = F \ Finset.range (i * (s + 1) - 1) ∧
-    ((F ∩ Finset.range (i * (s + 1) - 1)).card ≥ i + 1) ∧
-    (∀ j, i < j → j < k → ¬ ((F ∩ Finset.range (j * (s + 1) - 1)).card ≥ j + 1))
+def matchingLe (fam : Finset (Finset ℕ)) (s : ℕ) : Prop :=
+  ∀ M : Finset (Finset ℕ), (∀ A ∈ M, A ∈ fam) →
+    (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B) → M.card ≤ s
 
-def ResPlus (G : Set (Finset ℕ)) (s k : ℕ) (T : Finset ℕ) : Set (Finset ℕ) :=
-  {H | ∃ F, F ∈ G ∧ TailEq s k F T ∧ T ⊆ H ∧ H ⊂ F ∧ H.card + 1 = F.card}
+def shadowFam (m k : ℕ) (fam : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  (kSets m (k - 1)).filter (fun H => ∃ F ∈ fam, H ⊆ F)
+
+def iOf (s k : ℕ) (F : Finset ℕ) : ℕ :=
+  Nat.findGreatest (fun i => i + 1 ≤ (F ∩ ivs (i * (s + 1) - 1)).card) (k - 1)
+
+def tailOf (s k : ℕ) (F : Finset ℕ) : Finset ℕ :=
+  F \ ivs ((iOf s k F) * (s + 1) - 1)
+
+def gPlus (s k : ℕ) (G : Finset (Finset ℕ)) (T : Finset ℕ) : Finset (Finset ℕ) :=
+  G.filter (fun F => tailOf s k F = T)
+
+def resShadow (m k s : ℕ) (fam : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  (shadowFam m k fam).filter (fun H => ∃ F ∈ fam, tailOf s k F ⊆ H ∧ H ⊆ F)
 
 def claim_1 : Prop :=
-  ∀ m k s : ℕ, ∀ G : Set (Finset ℕ),
-    IsInitial m k G →
-    (∀ F ∈ G, F.card = k ∧ (∀ x ∈ F, x ∈ Finset.range m)) →
-    MatchingLe (ImmediateShadow G) s →
-    ∀ T T' : Finset ℕ, T ⊆ Finset.range m → T' ⊆ Finset.range m → T ≠ T' →
-      ResPlus G s k T ∩ ResPlus G s k T' = ∅
+  ∀ m k s : ℕ, ∀ G : Finset (Finset ℕ), ∀ T T' : Finset ℕ,
+    0 < m → 0 < k → 0 < s →
+    G ⊆ kSets m k →
+    isInitial m k G →
+    matchingLe (shadowFam m k G) s →
+    T ⊆ ivs m →
+    T' ⊆ ivs m →
+    T ≠ T' →
+    (resShadow m k s (gPlus s k G T)) ∩ (resShadow m k s (gPlus s k G T')) = ∅
 
 end Audit.A3526s9

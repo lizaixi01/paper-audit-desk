@@ -4,36 +4,38 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3808s11
 
-open MeasureTheory
+noncomputable def edgeDeg (n m : ℕ) (ends : Fin m → Fin n × Fin n) (v : Fin n) : ℕ :=
+  (Finset.univ.filter (fun e => (ends e).1 = v ∨ (ends e).2 = v)).card
 
-noncomputable def deg (n : ℕ) (w : Fin n → Fin n → ℝ) (v : Fin n) : ℝ :=
-  ∑ u : Fin n, w v u
+noncomputable def sampledCount (q m : ℕ) (s : Fin q → Fin m) (e : Fin m) : ℕ :=
+  (Finset.univ.filter (fun i => s i = e)).card
 
-noncomputable def claim_1 : Prop :=
-  ∀ (n : ℕ) (hn : 0 < n) (w : Fin n → Fin n → ℝ)
-    (hw_pos : ∀ u v : Fin n, u ≠ v → 0 < w u v)
-    (hw_symm : ∀ u v : Fin n, w u v = w v u)
-    (hw_diag : ∀ v : Fin n, w v v = 0)
-    (hconn : ∀ u v : Fin n, u ≠ v → ∃ (k : ℕ) (p : ℕ → Fin n),
-      p 0 = u ∧ p k = v ∧ ∀ i < k, w (p i) (p (i+1)) > 0)
-    (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1)
-    (q : ℕ) (hq : (4 * (n : ℝ) * Real.log (n : ℝ)) / β < q)
-    (p : Fin n → Fin n → ℝ)
-    (hp_nonneg : ∀ u v, 0 ≤ p u v)
-    (hp_sum : ∑ u : Fin n, ∑ v : Fin n, p u v = 1)
-    (hp_bound : ∀ u v : Fin n, u ≠ v →
-      β / ((n : ℝ) * min (deg n w u) (deg n w v)) ≤ p u v),
-    ENNReal.ofReal (1 - 1 / (n : ℝ)) ≤
-      (Measure.pi (fun _ : Fin q => (PMF.ofFintype (fun uv : Fin n × Fin n =>
-        ENNReal.ofReal (p uv.1 uv.2)) (by
-          have h : ∑ uv : Fin n × Fin n, ENNReal.ofReal (p uv.1 uv.2) = 1 := by
-            rw [← ENNReal.ofReal_sum_of_nonneg (fun uv _ => hp_nonneg uv.1 uv.2)]
-            simp [Fintype.sum_prod_type, hp_sum]
-          exact h)).toMeasure))
-        {s : Fin q → Fin n × Fin n |
-          ∀ v : Fin n,
-            ∑ u : Fin n,
-              ((Finset.univ.filter (fun i : Fin q => s i = (u, v) ∨ s i = (v, u))).card : ℝ) /
-                ((q : ℝ) * p u v) ≤ 2 * deg n w v}
+noncomputable def tildeW (q m : ℕ) (w p : Fin m → ℝ) (s : Fin q → Fin m) (e : Fin m) : ℝ :=
+  (sampledCount q m s e : ℝ) * w e / ((q : ℝ) * p e)
+
+noncomputable def incident (n m : ℕ) (ends : Fin m → Fin n × Fin n) (v : Fin n) :
+    Finset (Fin m) :=
+  Finset.univ.filter (fun e => (ends e).1 = v ∨ (ends e).2 = v)
+
+def claim_1 : Prop :=
+  ∀ (n m : ℕ) (ends : Fin m → Fin n × Fin n) (w : Fin m → ℝ),
+    (∀ e, 0 < w e) →
+    (∀ u v : Fin n,
+      Relation.ReflTransGen
+        (fun a b => ∃ e, ends e = (a, b) ∨ ends e = (b, a)) u v) →
+    ∀ (β : ℝ), 0 < β → β < 1 →
+    ∀ (q : ℕ), (4 * (n : ℝ) * Real.log (n : ℝ)) / β < (q : ℝ) →
+    ∀ (p : Fin m → ℝ),
+      (∀ e, 0 ≤ p e) →
+      (∑ e : Fin m, p e) = 1 →
+      (∀ e : Fin m,
+        β / ((n : ℝ) * ((min (edgeDeg n m ends (ends e).1)
+          (edgeDeg n m ends (ends e).2) : ℕ) : ℝ)) ≤ p e) →
+      (∑ s : Fin q → Fin m,
+        if (∀ v : Fin n,
+          (∑ e ∈ incident n m ends v, tildeW q m w p s e / w e)
+            ≤ 2 * (edgeDeg n m ends v : ℝ))
+        then ∏ i : Fin q, p (s i)
+        else 0) ≥ 1 - 1 / (n : ℝ)
 
 end Audit.A3808s11

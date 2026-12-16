@@ -4,42 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3450s19
 
-noncomputable def avgR {X : Type} [Fintype X] (f : X → ℝ) : ℝ :=
-  (∑ x : X, f x) / (Fintype.card X : ℝ)
+noncomputable def avgFun (X : Type) [Fintype X] (f : X → ℝ) : ℝ :=
+  (Fintype.card X : ℝ)⁻¹ * ∑ x : X, f x
 
-noncomputable def ipR {X : Type} [Fintype X] (f g : X → ℝ) : ℝ :=
-  avgR (fun x => f x * g x)
+noncomputable def innerFun (X : Type) [Fintype X] (f g : X → ℝ) : ℝ :=
+  avgFun X (fun x => f x * g x)
 
-noncomputable def l1R {X : Type} [Fintype X] (f : X → ℝ) : ℝ :=
-  avgR (fun x => |f x|)
+noncomputable def l1Fun (X : Type) [Fintype X] (f : X → ℝ) : ℝ :=
+  avgFun X (fun x => |f x|)
 
-noncomputable def linfR {X : Type} [Fintype X] (f : X → ℝ) : ℝ :=
-  sSup (Set.range (fun x => |f x|))
+noncomputable def lInfFun (X : Type) [Fintype X] (f : X → ℝ) : ℝ :=
+  ⨆ x : X, |f x|
 
-noncomputable def assocMeas {X : Type} (p : ℝ) (ω : X → Bool) : X → ℝ :=
-  fun x => if ω x = true then p⁻¹ else 0
+noncomputable def assocMeas (X : Type) (p : ℝ) (U : Set X) : X → ℝ :=
+  Set.indicator U (fun _ => p⁻¹)
 
-noncomputable def supAbsIP {X : Type} [Fintype X] (p : ℝ) (ω : X → Bool)
-    (S : Set (X → ℝ)) : ℝ :=
-  sSup ((fun φ => |ipR (fun x => assocMeas p ω x - 1) φ|) '' S)
+noncomputable def configWeight (X : Type) [Fintype X] (p : ℝ) (ω : X → Bool) : ℝ :=
+  ∏ x : X, if ω x then p else 1 - p
 
-noncomputable def wgtR {X : Type} [Fintype X] (p : ℝ) (ω : X → Bool) : ℝ :=
-  ∏ x : X, (if ω x = true then p else 1 - p)
-
-noncomputable def probEventR {X : Type} [Fintype X] [DecidableEq X]
-    (ε p : ℝ) (Γ Δ : Set (X → ℝ)) : ℝ := by
-  classical
-  exact ∑ ω ∈ Finset.univ.filter
-    (fun ω : X → Bool => supAbsIP p ω Γ ≤ supAbsIP p ω Δ + 3 * ε),
-    wgtR p ω
+noncomputable def probEvent (X : Type) [Fintype X] (p : ℝ) (E : Set (X → Bool)) : ℝ :=
+  letI : DecidableEq X := Classical.decEq X
+  ∑ ω : X → Bool, Set.indicator E (configWeight X p) ω
 
 def claim_1 : Prop :=
-  ∀ (X : Type) [Fintype X] [DecidableEq X] (ε R p : ℝ) (H : X → ℝ)
-    (Γ Δ : Set (X → ℝ)),
-    0 ≤ p → p ≤ 1 →
-    (∀ x, 0 ≤ H x) → l1R H ≤ ε → linfR H ≤ R →
-    (∀ φ ∈ Γ, ∃ ψ ∈ convexHull ℝ Δ, ∀ x, |φ x - ψ x| ≤ H x) →
-    probEventR ε p Γ Δ ≥
-      1 - 2 * Real.exp (-(ε ^ 2 * p * (Fintype.card X : ℝ)) / (3 * R ^ 2))
+  ∀ (X : Type) [Fintype X] [Nonempty X] (ε R p : ℝ) (hp : 0 ≤ p ∧ p ≤ 1)
+    (H : X → ℝ) (hH : ∀ x, 0 ≤ H x) (hH1 : l1Fun X H ≤ ε) (hHinf : lInfFun X H ≤ R)
+    (Γ Δ : Set (X → ℝ))
+    (hΓΔ : ∀ φ ∈ Γ, ∃ ψ ∈ convexHull ℝ Δ, ∀ x, |φ x - ψ x| ≤ H x),
+    1 - 2 * Real.exp (-(ε ^ 2 * p * (Fintype.card X : ℝ) / (3 * R ^ 2))) ≤
+      probEvent X p
+        {ω : X → Bool |
+          (⨆ φ ∈ Γ, |innerFun X (assocMeas X p {x : X | ω x = true} - 1) φ|) ≤
+            (⨆ ψ' ∈ Δ, |innerFun X (assocMeas X p {x : X | ω x = true} - 1) ψ'|) + 3 * ε}
 
 end Audit.A3450s19

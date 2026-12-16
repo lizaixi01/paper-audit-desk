@@ -4,15 +4,31 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3770s25
 
-def is_subregular (n : ℕ) (Δ δ : ℕ) (degree_list : Fin n → ℕ) : Prop :=
-  (Δ - δ = 1) ∧
-  (∃ v : Fin n, (∀ u : Fin n, u ≠ v → degree_list u = δ) ∧ degree_list v = Δ) ∨
-  (∃ v : Fin n, (∀ u : Fin n, u ≠ v → degree_list u = Δ) ∧ degree_list v = δ)
+def paperMaxDegree {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
+  Finset.sup Finset.univ fun v => G.degree v
+
+def paperMinDegree {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : ℕ :=
+  Finset.min' (Finset.image (fun v => G.degree v) Finset.univ)
+    (Finset.image_nonempty.mpr Finset.univ_nonempty)
+
+def paperIsIrregular {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  ∃ u v : V, G.degree u ≠ G.degree v
+
+def paperIsSubregular {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : Prop :=
+  paperMaxDegree G - paperMinDegree G = 1 ∧
+    ∃ v : V, ∀ u w : V, u ≠ v → w ≠ v → G.degree u = G.degree w
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (m : ℕ) (Δ δ : ℕ) (degree_list : Fin n → ℕ),
-  n ≥ 4 →
-  is_subregular n Δ δ degree_list →
-  δ ≥ 1 ∧ (m : ℝ) > (n : ℝ) / 2
+  ∀ (V : Type*) [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V)
+    [DecidableRel G.Adj],
+    4 ≤ Fintype.card V →
+    paperIsIrregular G →
+    paperIsSubregular G →
+    ((∃! v : V, G.degree v = paperMaxDegree G) ∨
+      (∃! v : V, G.degree v = paperMinDegree G)) ∧
+      1 ≤ paperMinDegree G ∧
+      (Fintype.card V : ℝ) / 2 < (G.edgeFinset.card : ℝ)
 
 end Audit.A3770s25

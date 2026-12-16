@@ -4,26 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s39
 
-def IsMatching {n : ℕ} (F : Finset (Finset (Fin n))) (M : Finset (Finset (Fin n))) : Prop :=
-  M ⊆ F ∧ ∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B
+noncomputable def matchingNumber (n k : ℕ) (F : Finset (Finset (Fin n))) : ℕ :=
+  sSup {m : ℕ | ∃ M : Finset (Finset (Fin n)), M ⊆ F ∧ M.card = m ∧
+    (∀ A ∈ M, A.card = k) ∧
+    (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B)}
 
-def HasMatchingOfSize {n : ℕ} (F : Finset (Finset (Fin n))) (r : ℕ) : Prop :=
-  ∃ M : Finset (Finset (Fin n)), M.card = r ∧ IsMatching F M
-
-noncomputable def emcMaximum (n k s : ℕ) : ℕ :=
-  sSup {a : ℕ | ∃ F : Finset (Finset (Fin n)),
-    F ⊆ Finset.powersetCard k (Finset.univ : Finset (Fin n)) ∧
-      ¬ HasMatchingOfSize F (s + 1) ∧ a = F.card}
-
-def emcConclusion (n k s : ℕ) : Prop :=
-  emcMaximum n k s = Nat.choose n k - Nat.choose (n - s) k
+noncomputable def emcMax (n k s : ℕ) : ℕ :=
+  sSup {m : ℕ | ∃ F : Finset (Finset (Fin n)),
+    (∀ A ∈ F, A.card = k) ∧ matchingNumber n k F < s + 1 ∧ F.card = m}
 
 def claim_1 : Prop :=
-  ∀ eps : ℝ, 0 < eps →
-    ∃ s0 : ℕ, ∀ s : ℕ, s0 ≤ s →
-      ∀ n k : ℕ, 0 < n → 0 < k → 0 < s →
-        (s + 1) * k ≤ n →
-        (n : ℝ) ≥ (s : ℝ) + ((1666 / 1000 : ℝ) + eps) * (s : ℝ) * ((k : ℝ) - 1) →
-          emcConclusion n k s
+  (∀ eps : ℝ, 0 < eps → ∃ s0 : ℕ, ∀ s k n : ℕ, 1 ≤ k → 1 ≤ s → k * (s + 1) ≤ n →
+    s0 ≤ s →
+    (s : ℝ) + (1.666 + eps) * (s : ℝ) * ((k : ℝ) - 1) ≤ (n : ℝ) →
+    emcMax n k s = Nat.choose n k - Nat.choose (n - s) k) →
+  (∃ s0 : ℕ, ∀ s k n : ℕ, 1 ≤ k → 1 ≤ s → k * (s + 1) ≤ n → s0 ≤ s →
+    (5 / 3 : ℝ) * (s : ℝ) * (k : ℝ) - (2 / 3 : ℝ) * (s : ℝ) ≤ (n : ℝ) →
+    emcMax n k s = Nat.choose n k - Nat.choose (n - s) k)
 
 end Audit.A3526s39

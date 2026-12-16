@@ -4,90 +4,96 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s45
 
-noncomputable def qEta : ℂ := (1 + Complex.I) / (Real.sqrt 2 : ℂ)
+noncomputable def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
+  !![0, 1; 1, 0]
 
-noncomputable def qEtaRing : Subring ℂ :=
-  Subring.closure (Set.range (algebraMap ℚ ℂ) ∪ {qEta})
+noncomputable def pauliY : Matrix (Fin 2) (Fin 2) ℂ :=
+  !![0, Complex.I; -Complex.I, 0]
 
-abbrev qV (n : ℕ) : Type := Fin n → ZMod 2
+noncomputable def pauliZ : Matrix (Fin 2) (Fin 2) ℂ :=
+  !![1, 0; 0, -1]
 
-def qId2 : Matrix (ZMod 2) (ZMod 2) ℂ := fun a b => if a = b then 1 else 0
+noncomputable def I2 : Matrix (Fin 2) (Fin 2) ℂ := 1
 
-def qSigX : Matrix (ZMod 2) (ZMod 2) ℂ := fun a b => if a = b then 0 else 1
+noncomputable def H2 : Matrix (Fin 2) (Fin 2) ℂ :=
+  (1 / Real.sqrt 2 : ℂ) • !![1, 1; 1, -1]
 
-def qSigY : Matrix (ZMod 2) (ZMod 2) ℂ :=
-  fun a b => if a = b then 0 else if a = 0 then Complex.I else -Complex.I
+noncomputable def eta : ℂ := (1 + Complex.I) / Real.sqrt 2
 
-def qSigZ : Matrix (ZMod 2) (ZMod 2) ℂ :=
-  fun a b => if a = b then (if a = 0 then 1 else -1) else 0
+abbrev QubitBasis (n : ℕ) := Fin n → ZMod 2
 
-def qPaulis : Set (Matrix (ZMod 2) (ZMod 2) ℂ) := {qId2, qSigX, qSigY, qSigZ}
+abbrev SpaceMatrix (n : ℕ) := Matrix (QubitBasis n) (QubitBasis n) ℂ
 
-def qPaulisR : Set (Matrix (ZMod 2) (ZMod 2) ℂ) := {qId2, qSigX, qSigZ, qSigX * qSigZ}
+noncomputable def tensorWord (n : ℕ) (w : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
+    SpaceMatrix n := fun v v' => ∏ j : Fin n, w j (v j) (v' j)
 
-noncomputable def qH2 : Matrix (ZMod 2) (ZMod 2) ℂ :=
-  fun a b => (1 / (Real.sqrt 2 : ℂ)) * (if b = 0 then 1 else if a = 0 then 1 else -1)
+def IsPauliWord (n : ℕ) (w : Fin n → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
+  ∀ j, w j = I2 ∨ w j = pauliX ∨ w j = pauliY ∨ w j = pauliZ
 
-def qKron (n : ℕ) (ws : Fin n → Matrix (ZMod 2) (ZMod 2) ℂ) :
-    Matrix (qV n) (qV n) ℂ :=
-  fun v w => ∏ i : Fin n, ws i (v i) (w i)
+def IsRealPauliWord (n : ℕ) (w : Fin n → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
+  ∀ j, w j = I2 ∨ w j = pauliX ∨ w j = pauliZ ∨ w j = pauliX * pauliZ
 
-def qPhases : Set ℂ := {c | c ^ 4 = 1}
+def errorGroup (n : ℕ) : Set (SpaceMatrix n) :=
+  {M | ∃ w, IsPauliWord n w ∧
+    (M = tensorWord n w ∨ M = -tensorWord n w ∨
+      M = Complex.I • tensorWord n w ∨ M = -(Complex.I • tensorWord n w))}
 
-def qPhasesR : Set ℂ := {c | c ^ 2 = 1}
+def realErrorGroup (n : ℕ) : Set (SpaceMatrix n) :=
+  {M | ∃ w, IsRealPauliWord n w ∧ (M = tensorWord n w ∨ M = -tensorWord n w)}
 
-def qE (n : ℕ) : Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | ∃ c ∈ qPhases, ∃ ws : Fin n → Matrix (ZMod 2) (ZMod 2) ℂ,
-    (∀ i, ws i ∈ qPaulis) ∧ M = c • qKron n ws}
+def IsUnitaryMatrix (n : ℕ) (M : SpaceMatrix n) : Prop :=
+  M.conjTranspose * M = 1 ∧ M * M.conjTranspose = 1
 
-def qER (n : ℕ) : Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | ∃ c ∈ qPhasesR, ∃ ws : Fin n → Matrix (ZMod 2) (ZMod 2) ℂ,
-    (∀ i, ws i ∈ qPaulisR) ∧ M = c • qKron n ws}
+def normalizesErrorGroup (n : ℕ) (M : SpaceMatrix n) : Prop :=
+  (∀ e ∈ errorGroup n, M * e * M.conjTranspose ∈ errorGroup n) ∧
+    ∀ e ∈ errorGroup n, M.conjTranspose * e * M ∈ errorGroup n
 
-def qHset (n : ℕ) : Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | ∃ k : Fin n, M = qKron n (fun i => if i = k then qH2 else qId2)}
+def cliffordL (n : ℕ) : Set (SpaceMatrix n) :=
+  {M | IsUnitaryMatrix n M ∧ normalizesErrorGroup n M ∧
+    ∀ v v', M v v' ∈ (Algebra.adjoin ℚ {eta} : Set ℂ)}
 
-def qIsBilin2 (n : ℕ) (B : qV n → qV n → ZMod 2) : Prop :=
-  (∀ v₁ v₂ w, B (v₁ + v₂) w = B v₁ w + B v₂ w) ∧
-    (∀ v w₁ w₂, B v (w₁ + w₂) = B v w₁ + B v w₂)
+def cliffordLR (n : ℕ) : Set (SpaceMatrix n) :=
+  {M | M ∈ cliffordL n ∧ ∀ v v', (M v v').im = 0}
 
-def qQuad4 (n : ℕ) (φ : qV n → ZMod 4) : Prop :=
-  ∃ B : qV n → qV n → ZMod 2, qIsBilin2 n B ∧
-    ∀ v w, φ (v + w) = φ v + φ w + 2 * ((B v w).val : ZMod 4)
+def hadamardGenerators (n : ℕ) : Set (SpaceMatrix n) :=
+  {M | ∃ w : Fin n → Matrix (Fin 2) (Fin 2) ℂ,
+    (∃ j, w j = H2 ∧ ∀ k, k ≠ j → w k = I2) ∧ M = tensorWord n w}
 
-def qQuad2 (n : ℕ) (φ : qV n → ZMod 2) : Prop :=
-  ∃ B : qV n → qV n → ZMod 2, qIsBilin2 n B ∧
-    ∀ v w, φ (v + w) = φ v + φ w + B v w
+def IsZ4QuadraticForm (n : ℕ) (φ : QubitBasis n → ZMod 4) : Prop :=
+  φ 0 = 0 ∧
+    (∀ a b c : QubitBasis n,
+      φ (a + b + c) - φ (a + b) - φ (a + c) - φ (b + c) + φ a + φ b + φ c = 0) ∧
+    ∀ a : QubitBasis n, φ (a + a) = 2 * φ a
 
-def qDiag4 (n : ℕ) : Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | ∃ φ : qV n → ZMod 4, qQuad4 n φ ∧
-    M = Matrix.diagonal (fun v => Complex.I ^ (φ v).val)}
+def IsZ2QuadraticForm (n : ℕ) (φ : QubitBasis n → ZMod 2) : Prop :=
+  φ 0 = 0 ∧
+    (∀ a b c : QubitBasis n,
+      φ (a + b + c) - φ (a + b) - φ (a + c) - φ (b + c) + φ a + φ b + φ c = 0) ∧
+    ∀ a : QubitBasis n, φ (a + a) = 0
 
-def qDiag2 (n : ℕ) : Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | ∃ φ : qV n → ZMod 2, qQuad2 n φ ∧
-    M = Matrix.diagonal (fun v => (-1 : ℂ) ^ (φ v).val)}
+noncomputable def diagZ4 (n : ℕ) (φ : QubitBasis n → ZMod 4) : SpaceMatrix n :=
+  Matrix.diagonal fun v => Complex.I ^ (φ v).val
 
-def qNormalizes (n : ℕ) (S : Set (Matrix (qV n) (qV n) ℂ))
-    (M : Matrix (qV n) (qV n) ℂ) : Prop :=
-  (∀ e ∈ S, M * e * M⁻¹ ∈ S) ∧ (∀ e ∈ S, ∃ f ∈ S, M * f * M⁻¹ = e)
+noncomputable def diagZ2 (n : ℕ) (φ : QubitBasis n → ZMod 2) : SpaceMatrix n :=
+  Matrix.diagonal fun v => (-1 : ℂ) ^ (φ v).val
 
-def qIsUnitary (n : ℕ) (M : Matrix (qV n) (qV n) ℂ) : Prop :=
-  M * M.conjTranspose = 1
+def diagZ4Generators (n : ℕ) : Set (SpaceMatrix n) :=
+  {M | ∃ φ, IsZ4QuadraticForm n φ ∧ M = diagZ4 n φ}
 
-def qCliffordL (n : ℕ) : Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | qIsUnitary n M ∧ (∀ v w, M v w ∈ qEtaRing) ∧ qNormalizes n (qE n) M}
+def diagZ2Generators (n : ℕ) : Set (SpaceMatrix n) :=
+  {M | ∃ φ, IsZ2QuadraticForm n φ ∧ M = diagZ2 n φ}
 
-def qCliffordLR (n : ℕ) : Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | M ∈ qCliffordL n ∧ ∀ v w, (M v w).im = 0}
-
-def qGenerated (n : ℕ) (G : Set (Matrix (qV n) (qV n) ℂ)) :
-    Set (Matrix (qV n) (qV n) ℂ) :=
-  {M | ∃ l : List (Matrix (qV n) (qV n) ℂ),
-    (∀ g ∈ l, g ∈ G ∨ g⁻¹ ∈ G) ∧ M = l.prod}
+noncomputable def matrixGroupClosure (n : ℕ) (S : Set (SpaceMatrix n)) :
+    Set (SpaceMatrix n) :=
+  (fun u : (SpaceMatrix n)ˣ => (u : SpaceMatrix n)) ''
+    ((Subgroup.closure {u : (SpaceMatrix n)ˣ | (u : SpaceMatrix n) ∈ S} :
+      Set (SpaceMatrix n)ˣ))
 
 def claim_1 : Prop :=
   ∀ n : ℕ,
-    qCliffordL n = qGenerated n (qE n ∪ qHset n ∪ qDiag4 n) ∧
-    qCliffordLR n = qGenerated n (qER n ∪ qHset n ∪ qDiag2 n)
+    cliffordL n = matrixGroupClosure n
+      (errorGroup n ∪ hadamardGenerators n ∪ diagZ4Generators n) ∧
+    cliffordLR n = matrixGroupClosure n
+      (realErrorGroup n ∪ hadamardGenerators n ∪ diagZ2Generators n)
 
 end Audit.A3807s45

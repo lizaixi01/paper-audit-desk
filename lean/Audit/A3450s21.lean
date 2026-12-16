@@ -4,16 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3450s21
 
-def IsMultilinearForm {m : ℕ} {X : Type} (κ : (Fin m → X → ℝ) → ℝ) : Prop :=
-  ∀ (i : Fin m) (F : Fin m → X → ℝ) (u v : X → ℝ) (a b : ℝ),
-    κ (Function.update F i (fun x => a * u x + b * v x)) =
-      a * κ (Function.update F i u) + b * κ (Function.update F i v)
+open MeasureTheory
+
+def MultilinearForm {X : Type*} {m : ℕ}
+    (κ : (Fin m → X → ℝ) → ℝ) : Prop :=
+  ∀ (i : Fin m) (f g : Fin m → X → ℝ) (a b : ℝ),
+    κ (Function.update f i (fun x => a * f i x + b * g i x)) =
+      a * κ f + b * κ g
 
 def claim_1 : Prop :=
-  ∀ (m : ℕ) (Ω X : Type) [Fintype Ω] [Nonempty Ω] [Fintype X]
-    (f : Fin m → X → ℝ) (g : Fin m → Ω → X → ℝ),
-    (∀ (i : Fin m) (x : X), f i x = (∑ ω : Ω, g i ω x) / (Fintype.card Ω : ℝ)) →
-    ∀ (κ : (Fin m → X → ℝ) → ℝ), IsMultilinearForm κ →
-      κ f = (∑ ω : Ω, κ (fun i => g i ω)) / (Fintype.card Ω : ℝ)
+  ∀ (X Ω : Type*) [Fintype X] [Fintype Ω]
+    [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (m : ℕ) (κ : (Fin m → X → ℝ) → ℝ),
+    MultilinearForm κ →
+    ∀ (f : Fin m → X → ℝ) (g : Fin m → Ω → X → ℝ),
+      (∀ i x, ∫ ω, g i ω x ∂μ = f i x) →
+      (∫ ω, κ (fun i x => g i ω x) ∂μ) = κ f
 
 end Audit.A3450s21

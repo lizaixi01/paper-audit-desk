@@ -4,39 +4,50 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3540s8
 
-def dot {d : ℕ} (u v : Fin d → ℝ) : ℝ := ∑ j, u j * v j
+noncomputable def vecDot {d : Nat} (v w : Fin d → ℝ) : ℝ :=
+  ∑ i, v i * w i
 
-noncomputable def support {d : ℕ} (S : Set (Fin d → ℝ)) (c : Fin d → ℝ) : ℝ :=
-  sSup ((fun w => dot c w) '' S)
+noncomputable def supportFun {d : Nat} (S : Set (Fin d → ℝ)) (c : Fin d → ℝ) : ℝ :=
+  sSup {y : ℝ | ∃ w ∈ S, y = vecDot c w}
 
-noncomputable def spoPlus {d : ℕ} (S : Set (Fin d → ℝ)) (oracle : (Fin d → ℝ) → Fin d → ℝ)
-    (z : (Fin d → ℝ) → ℝ) (prediction cost : Fin d → ℝ) : ℝ :=
-  support S (cost - 2 • prediction) + 2 * dot prediction (oracle cost) - z cost
+noncomputable def zStar {d : Nat} (S : Set (Fin d → ℝ)) (c : Fin d → ℝ) : ℝ :=
+  sInf {y : ℝ | ∃ w ∈ S, y = vecDot c w}
 
-def outer {d p : ℕ} (w : Fin d → ℝ) (x : Fin p → ℝ) : Matrix (Fin d) (Fin p) ℝ :=
-  fun j k => w j * x k
+def matVec {d p : Nat} (B : Matrix (Fin d) (Fin p) ℝ) (x : Fin p → ℝ) : Fin d → ℝ :=
+  fun i => ∑ j, B i j * x j
 
-def traceInner {d p : ℕ} (U V : Matrix (Fin d) (Fin p) ℝ) : ℝ :=
-  ∑ j, ∑ k, U j k * V j k
+def outerMat {d p : Nat} (w : Fin d → ℝ) (x : Fin p → ℝ) : Matrix (Fin d) (Fin p) ℝ :=
+  fun i j => w i * x j
+
+def bulletProd {d p : Nat} (M N : Matrix (Fin d) (Fin p) ℝ) : ℝ :=
+  ∑ i, ∑ j, M i j * N i j
+
+noncomputable def spoPlusLoss {d : Nat} (S : Set (Fin d → ℝ)) (oracle : (Fin d → ℝ) → (Fin d → ℝ)) (hatC c : Fin d → ℝ) : ℝ :=
+  supportFun S (fun i => c i - 2 * hatC i) + 2 * vecDot hatC (oracle c) - zStar S c
+
+noncomputable def originalObjective {d p n : Nat} (S : Set (Fin d → ℝ)) (oracle : (Fin d → ℝ) → (Fin d → ℝ)) (x : Fin n → (Fin p → ℝ)) (c : Fin n → (Fin d → ℝ)) (omega : Matrix (Fin d) (Fin p) ℝ → ℝ) (lambda : ℝ) (B : Matrix (Fin d) (Fin p) ℝ) : ℝ :=
+  (1 / (n : ℝ)) * ∑ i, spoPlusLoss S oracle (matVec B (x i)) (c i) + lambda * omega B
+
+noncomputable def reformulatedObjective {d p m n : Nat} (S : Set (Fin d → ℝ)) (b : Fin m → ℝ) (oracle : (Fin d → ℝ) → (Fin d → ℝ)) (x : Fin n → (Fin p → ℝ)) (c : Fin n → (Fin d → ℝ)) (omega : Matrix (Fin d) (Fin p) ℝ → ℝ) (lambda : ℝ) (B : Matrix (Fin d) (Fin p) ℝ) (q : Fin n → (Fin m → ℝ)) : ℝ :=
+  (1 / (n : ℝ)) * ∑ i, (- vecDot b (q i) + 2 * bulletProd (outerMat (oracle (c i)) (x i)) B - zStar S (c i)) + lambda * omega B
 
 def claim_1 : Prop :=
-  ∀ (d p m n : ℕ) (S : Set (Fin d → ℝ))
-    (A : Matrix (Fin m) (Fin d) ℝ) (b : Fin m → ℝ)
-    (oracle : (Fin d → ℝ) → Fin d → ℝ)
-    (z : (Fin d → ℝ) → ℝ)
-    (x : Fin n → Fin p → ℝ) (c : Fin n → Fin d → ℝ)
-    (Omega : Matrix (Fin d) (Fin p) ℝ → ℝ) (lambda : ℝ),
-    S.Nonempty → IsCompact S → Convex ℝ S →
-    S = {w | ∀ j, b j ≤ dot (fun k => A j k) w} →
-    (∀ v, oracle v ∈ S ∧ dot v (oracle v) = z v) →
-    ∀ B : Matrix (Fin d) (Fin p) ℝ,
-      ((1 / (n : ℝ)) * ∑ i, spoPlus S oracle z (B.mulVec (x i)) (c i)) + lambda * Omega B =
-      sInf {r : ℝ | ∃ q : Fin n → Fin m → ℝ,
-        (∀ i, 0 ≤ q i) ∧
-        (∀ i j, dot (fun k => A k j) (q i) =
-          2 * (B.mulVec (x i)) j - c i j) ∧
-        r = (1 / (n : ℝ)) * ∑ i,
-          (-dot b (q i) + 2 * traceInner (outer (oracle (c i)) (x i)) B - z (c i)) +
-          lambda * Omega B}
+  ∀ (d p m n : Nat), 0 < d → 0 < p → 0 < m → 0 < n →
+    ∀ (A : Matrix (Fin m) (Fin d) ℝ) (b : Fin m → ℝ)
+      (S : Set (Fin d → ℝ))
+      (x : Fin n → (Fin p → ℝ)) (c : Fin n → (Fin d → ℝ))
+      (oracle : (Fin d → ℝ) → (Fin d → ℝ))
+      (omega : Matrix (Fin d) (Fin p) ℝ → ℝ) (lambda : ℝ),
+      S = {w : Fin d → ℝ | ∀ k, b k ≤ ∑ j, A k j * w j} →
+      S.Nonempty →
+      IsCompact S →
+      Convex ℝ S →
+      (∀ v : Fin d → ℝ, oracle v ∈ S ∧ ∀ w ∈ S, vecDot v (oracle v) ≤ vecDot v w) →
+      0 ≤ lambda →
+      sInf (Set.range (fun B : Matrix (Fin d) (Fin p) ℝ => originalObjective S oracle x c omega lambda B)) =
+        sInf {y : ℝ | ∃ (B : Matrix (Fin d) (Fin p) ℝ) (q : Fin n → (Fin m → ℝ)),
+          (∀ i, matVec (Matrix.transpose A) (q i) = fun k => 2 * matVec B (x i) k - c i k) ∧
+          (∀ i k, 0 ≤ q i k) ∧
+          y = reformulatedObjective S b oracle x c omega lambda B q}
 
 end Audit.A3540s8

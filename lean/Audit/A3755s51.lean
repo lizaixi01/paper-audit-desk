@@ -4,53 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3755s51
 
-open scoped BigOperators
+noncomputable def rankSet {F : Type*} [Field F] {k n : ℕ}
+    (c : Fin n → (Fin k → F)) (S : Finset (Fin n)) : ℕ :=
+  Module.finrank F (Submodule.span F (c '' (↑S : Set (Fin n))))
 
-noncomputable def hammingWeight {Fq : Type} [Zero Fq] {n : ℕ} (x : Fin n → Fq) : ℕ :=
-  Set.ncard {i : Fin n | x i ≠ 0}
+noncomputable def loc {F : Type*} [Field F] {k n : ℕ}
+    (c : Fin n → (Fin k → F)) (i : Fin n) : ℕ :=
+  sInf {r : ℕ | ∃ R : Finset (Fin n), i ∉ R ∧ R.card = r ∧
+    ∃ coeff : Fin n → F, c i = ∑ j ∈ R, coeff j • c j}
 
-noncomputable def spanPoints {Fq : Type} [Field Fq] {n k : ℕ}
-    (c : Fin n → (Fin k → Fq)) (R : Finset (Fin n)) : Submodule Fq (Fin k → Fq) :=
-  Submodule.span Fq (c '' R)
+def hasDistance {F : Type*} [Field F] {k n d : ℕ}
+    (c : Fin n → (Fin k → F)) : Prop :=
+  ∀ S : Finset (Fin n), rankSet c S ≤ k - 1 → S.card ≤ n - d
 
-noncomputable def locality {Fq : Type} [Field Fq] (n k : ℕ)
-    (c : Fin n → (Fin k → Fq)) (i : Fin n) : ℕ :=
-  sInf {m : ℕ | ∃ R : Finset (Fin n), R.card = m ∧ i ∉ R ∧
-    c i ∈ spanPoints c R}
+def hasInfoLoc {F : Type*} [Field F] {k n r : ℕ}
+    (c : Fin n → (Fin k → F)) : Prop :=
+  ∃ I : Finset (Fin n), rankSet c I = k ∧ ∀ i ∈ I, loc c i ≤ r
 
-noncomputable def encode {Fq : Type} [Field Fq] {n k : ℕ}
-    (c : Fin n → (Fin k → Fq)) (x : Fin k → Fq) : Fin n → Fq :=
-  fun i => ∑ j, c i j * x j
-
-def HasDistance {Fq : Type} [Field Fq] (n k d : ℕ)
-    (c : Fin n → (Fin k → Fq)) : Prop :=
-  (∀ x : Fin k → Fq, x ≠ 0 → d ≤ hammingWeight (encode c x)) ∧
-  ∃ x : Fin k → Fq, x ≠ 0 ∧ hammingWeight (encode c x) = d
-
-def HasInformationLocality {Fq : Type} [Field Fq] (n k r : ℕ)
-    (c : Fin n → (Fin k → Fq)) : Prop :=
-  ∃ I : Finset (Fin n), spanPoints c I = ⊤ ∧
-    ∀ i ∈ I, locality n k c i ≤ r
-
-def IsRDCode {Fq : Type} [Field Fq] (n k r d : ℕ)
-    (c : Fin n → (Fin k → Fq)) : Prop :=
-  HasInformationLocality n k r c ∧ HasDistance n k d c
-
-def IsOptimal {Fq : Type} [Field Fq] (n k r d : ℕ)
-    (c : Fin n → (Fin k → Fq)) : Prop :=
-  IsRDCode n k r d c ∧
-  n - k = (Nat.ceil ((k : ℚ) / r) : ℕ) + d - 2
+def isSystematic {F : Type*} [Field F] {k n : ℕ}
+    (c : Fin n → (Fin k → F)) : Prop :=
+  ∀ j : Fin k, ∃ i : Fin n, c i = Pi.single j (1 : F)
 
 def claim_1 : Prop :=
-  ∀ (Fq : Type) [Field Fq] (n k r d : ℕ),
-    0 < r → 0 < k → 0 < d → r < d + 3 → r ∣ k → r < k →
+  ∀ (F : Type*) (q n k r d : ℕ) [Field F] [Fintype F],
+    Fintype.card F = q →
+    ∀ c : Fin n → (Fin k → F),
+    Function.Injective c →
+    r < d + 3 →
+    r ∣ k →
+    r < k →
     n = k + k / r + d - 2 →
-    ∀ c : Fin n → (Fin k → Fq),
-      IsOptimal n k r d c →
-      ∃ I Cp Cpp : Finset (Fin n),
-        I ∪ Cp ∪ Cpp = Finset.univ ∧
-        Disjoint I Cp ∧ Disjoint I Cpp ∧ Disjoint Cp Cpp ∧
-        (∀ i ∈ I ∪ Cp, locality n k c i = r) ∧
-        (∀ i ∈ Cpp, r < locality n k c i)
+    isSystematic c →
+    hasInfoLoc c (r := r) →
+    hasDistance c (d := d) →
+    ∃ I C' C'' : Finset (Fin n),
+      I ∪ C' ∪ C'' = Finset.univ ∧
+      Disjoint I C' ∧ Disjoint C' C'' ∧ Disjoint I C'' ∧
+      (∀ i ∈ I ∪ C', loc c i = r) ∧
+      (∀ i ∈ C'', loc c i > r)
 
 end Audit.A3755s51

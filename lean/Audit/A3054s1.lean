@@ -4,21 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3054s1
 
-noncomputable def graphOmega {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  sSup {k : ℕ | ∃ s : Finset V, G.IsClique s ∧ s.card = k}
+def IsCliqueSet {V : Type} (G : SimpleGraph V) (s : Finset V) : Prop :=
+  ∀ u ∈ s, ∀ v ∈ s, u ≠ v → G.Adj u v
 
-noncomputable def graphAlpha {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  graphOmega Gᶜ
+def IsStableSet {V : Type} (G : SimpleGraph V) (s : Finset V) : Prop :=
+  ∀ u ∈ s, ∀ v ∈ s, u ≠ v → ¬ G.Adj u v
 
-noncomputable def graphChi {V : Type} (G : SimpleGraph V) : ℕ :=
-  sInf {n : ℕ | G.Colorable n}
+noncomputable def cliqueNumber {V : Type} (G : SimpleGraph V) : ℕ :=
+  sSup {n : ℕ | ∃ s : Finset V, IsCliqueSet G s ∧ s.card = n}
 
-def graphPerfect {V : Type} [Fintype V] (G : SimpleGraph V) : Prop :=
-  ∀ X : Finset V, graphChi (G.induce (X : Set V)) = graphOmega (G.induce (X : Set V))
+noncomputable def stableNumber {V : Type} (G : SimpleGraph V) : ℕ :=
+  sSup {n : ℕ | ∃ s : Finset V, IsStableSet G s ∧ s.card = n}
+
+def IsPerfectGraph {V : Type} (G : SimpleGraph V) : Prop :=
+  ∀ s : Finset V,
+    (G.induce (s : Set V)).chromaticNumber =
+      (cliqueNumber (G.induce (s : Set V)) : ℕ∞)
 
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] (G : SimpleGraph V), graphPerfect G →
-    ((graphOmega G : ℝ) ≥ Real.sqrt (Fintype.card V : ℝ) ∨
-     (graphAlpha G : ℝ) ≥ Real.sqrt (Fintype.card V : ℝ))
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
+    IsPerfectGraph G →
+      (Real.sqrt (Fintype.card V : ℝ) ≤ (cliqueNumber G : ℝ) ∨
+        Real.sqrt (Fintype.card V : ℝ) ≤ (stableNumber G : ℝ))
 
 end Audit.A3054s1

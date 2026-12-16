@@ -4,28 +4,36 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2787s11
 
-noncomputable def denumerant (k : ℕ) (a : ℕ → ℕ) (n : ℕ) : ℕ :=
-  Nat.card {x : Fin k → ℕ // ∑ i, x i * a i.val = n}
+open Classical
 
-noncomputable def sPow6 (k : ℕ) (a : ℕ → ℕ) (p : ℕ) : ℚ :=
-  ∑' n : ℕ, if denumerant k a n ≤ p then (n : ℚ) ^ 6 else 0
+/-- Number of non-negative integer solutions of x_1 a_1 + ⋯ + x_k a_k = n
+(the denumerant d(n; a_1, ..., a_k) of the paper). -/
+noncomputable def dnum (a : List ℕ) (n : ℕ) : ℕ :=
+  Set.ncard {x : Fin a.length → ℕ | ∑ i, x i * a[i] = n}
+
+/-- a_1 = min_{1 ≤ i ≤ k} a_i. -/
+def aMin (a : List ℕ) : ℕ := a.foldr min (a.headD 0)
+
+/-- m_i^{(p)} : the element of the p-Apéry set, i.e. the least non-negative integer m
+with m ≡ i (mod a_1), m ∈ S_p and m - a_1 ∉ S_p. -/
+noncomputable def mAp (a : List ℕ) (p i : ℕ) : ℕ :=
+  sInf {m : ℕ | m ≡ i [MOD aMin a] ∧ p < dnum a m ∧ ¬ (p < dnum a (m - aMin a))}
+
+/-- s_p^{(μ)}(a_1, ..., a_k) = ∑_{d(n) ≤ p} n^μ. -/
+noncomputable def spow (a : List ℕ) (p μ : ℕ) : ℚ :=
+  ∑' n : ℕ, if dnum a n ≤ p then (n : ℚ) ^ μ else 0
 
 def claim_1 : Prop :=
-  ∀ (k p a₁ : ℕ) (a : ℕ → ℕ) (m : ℕ → ℕ),
-    2 ≤ k →
-    a₁ = a 0 →
-    (∀ i, i < k → 0 < a i) →
-    (∀ i, i < k → a₁ ≤ a i) →
-    (∀ d : ℕ, (∀ i, i < k → d ∣ a i) → d ∣ 1) →
-    (∀ i, i < a₁ →
-      m i % a₁ = i ∧
-      p < denumerant k a (m i) ∧
-      (m i < a₁ ∨ denumerant k a (m i - a₁) ≤ p)) →
-    sPow6 k a p =
-      1 / (7 * (a₁ : ℚ)) * (∑ i ∈ Finset.Icc 1 (a₁ - 1), (m i : ℚ) ^ 7)
-      - 1 / 2 * (∑ i ∈ Finset.Icc 1 (a₁ - 1), (m i : ℚ) ^ 6)
-      + (a₁ : ℚ) / 2 * (∑ i ∈ Finset.Icc 1 (a₁ - 1), (m i : ℚ) ^ 5)
-      - (a₁ : ℚ) ^ 3 / 6 * (∑ i ∈ Finset.Icc 1 (a₁ - 1), (m i : ℚ) ^ 3)
-      + (a₁ : ℚ) ^ 5 / 42 * (∑ i ∈ Finset.Icc 1 (a₁ - 1), (m i : ℚ))
+  ∀ (a : List ℕ),
+    2 ≤ a.length →
+    (∀ x ∈ a, 0 < x) →
+    a.foldr Nat.gcd 0 = 1 →
+    ∀ p : ℕ,
+      spow a p 6 =
+        (1 / (7 * aMin a)) * ∑ i ∈ Finset.Ico 1 (aMin a), (mAp a p i : ℚ) ^ 7
+          - (1 / 2) * ∑ i ∈ Finset.Ico 1 (aMin a), (mAp a p i : ℚ) ^ 6
+          + ((aMin a : ℚ) / 2) * ∑ i ∈ Finset.Ico 1 (aMin a), (mAp a p i : ℚ) ^ 5
+          - ((aMin a : ℚ) ^ 3 / 6) * ∑ i ∈ Finset.Ico 1 (aMin a), (mAp a p i : ℚ) ^ 3
+          + ((aMin a : ℚ) ^ 5 / 42) * ∑ i ∈ Finset.Ico 1 (aMin a), (mAp a p i : ℚ)
 
 end Audit.A2787s11

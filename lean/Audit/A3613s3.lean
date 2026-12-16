@@ -4,25 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s3
 
-open Classical
-def Indep {V : Type} (Adj : V → V → Prop) (I : Finset V) : Prop :=
-  ∀ x ∈ I, ∀ y ∈ I, ¬ Adj x y
-def DCAdj {V : Type} (G : SimpleGraph V) (x y : V × Fin 2) : Prop :=
-  x.2 ≠ y.2 ∧ G.Adj x.1 y.1
-def IndepFrom {V : Type} (G : SimpleGraph V) (A B : Finset V) : Prop :=
-  ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b
-def RegCount {V : Type} [Fintype V] [DecidableEq V] (Adj : V → V → Prop) (d : ℕ) : Prop :=
-  ∀ v, (Finset.univ.filter (Adj v)).card = d
+open SimpleGraph
+
+noncomputable def indepSets (V : Type*) (G : SimpleGraph V) : Set (Set V) :=
+  {I | ∀ v ∈ I, ∀ w ∈ I, ¬G.Adj v w}
+
+noncomputable def indepFrom (V : Type*) (G : SimpleGraph V) (A B : Set V) : Prop :=
+  ∀ a ∈ A, ∀ b ∈ B, ¬G.Adj a b
+
+noncomputable def bipDouble (V : Type*) (G : SimpleGraph V) : SimpleGraph (V × Fin 2) :=
+  SimpleGraph.fromRel (fun x y => (x.2 = 0 ∧ y.2 = 1 ∧ G.Adj x.1 y.1))
+
+noncomputable def isReg (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ) : Prop :=
+  ∀ v : V, Nat.card {w : V // G.Adj v w} = d
+
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ),
-    (∀ x y : V × Fin 2, DCAdj G x y ↔ x.2 ≠ y.2 ∧ G.Adj x.1 y.1) ∧
-    (∀ I : Finset (V × Fin 2), Indep (DCAdj G) I →
-      IndepFrom G ((I.filter (fun x => x.2 = 0)).image Prod.fst)
-        ((I.filter (fun x => x.2 = 1)).image Prod.fst)) ∧
-    (∀ A B : Finset V, IndepFrom G A B →
-      Indep (DCAdj G) ((A.image (fun a => (a, 0))) ∪ (B.image (fun b => (b, 1)))) ∧
-      (((A.image (fun a => (a, 0))) ∪ (B.image (fun b => (b, 1)))).filter (fun x => x.2 = 0)).image Prod.fst = A ∧
-      (((A.image (fun a => (a, 0))) ∪ (B.image (fun b => (b, 1)))).filter (fun x => x.2 = 1)).image Prod.fst = B) ∧
-    (RegCount (fun v w => G.Adj v w) d → RegCount (DCAdj G) d)
+  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (d : ℕ),
+    Nonempty (({I : Set (V × Fin 2) // I ∈ indepSets (V × Fin 2) (bipDouble V G)}) ≃
+      ({p : Set V × Set V // indepFrom V G p.1 p.2})) ∧
+    (isReg V G d → isReg (V × Fin 2) (bipDouble V G) d)
 
 end Audit.A3613s3

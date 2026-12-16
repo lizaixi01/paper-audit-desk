@@ -4,36 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s10
 
-noncomputable def vertexSet (m : ℕ) : Finset (Finset ℕ) := (Finset.range m).powerset
+def allMatchings (m l t : ℕ) : Finset (Finset (Finset (Fin m))) :=
+  (Finset.powersetCard l (Finset.univ : Finset (Fin m))).powersetCard t |>.filter
+    (fun B => ∀ A ∈ B, ∀ C ∈ B, A ≠ C → Disjoint A C)
 
-noncomputable def lSets (m l : ℕ) : Finset (Finset ℕ) :=
-  (Finset.range m).powersetCard l
+def numMatchings (m l t : ℕ) : ℕ :=
+  (allMatchings m l t).card
 
-noncomputable def matchings (m l t : ℕ) : Finset (Finset (Finset ℕ)) :=
-  ((lSets m l).powersetCard t).filter (fun B =>
-    ∀ A ∈ B, ∀ C ∈ B, A ≠ C → Disjoint A C)
+def etaValue (m l t : ℕ) (G : Finset (Finset (Fin m)))
+    (B : Finset (Finset (Fin m))) : ℕ :=
+  (B.filter (fun A => A ∈ G)).card
 
-noncomputable def intersectionSize (G : Finset (Finset ℕ)) (B : Finset (Finset ℕ)) : ℕ :=
-  (G ∩ B).card
+def alphaVal (m l : ℕ) (G : Finset (Finset (Fin m))) : ℚ :=
+  (G.card : ℚ) / (Nat.choose m l)
 
-noncomputable def matchingExpectation (m l t : ℕ) (G : Finset (Finset ℕ))
-    (f : Finset (Finset ℕ) → ℝ) : ℝ :=
-  (∑ B ∈ matchings m l t, f B) / (matchings m l t).card
+def etaExpectation (m l t : ℕ) (G : Finset (Finset (Fin m))) : ℚ :=
+  (G.card : ℚ) * (t : ℚ) / (Nat.choose m l)
 
-noncomputable def matchingProbability (m l t : ℕ) (G : Finset (Finset ℕ))
-    (event : Finset (Finset ℕ) → Prop) [DecidablePred event] : ℝ :=
-  ((matchings m l t).filter event).card / (matchings m l t).card
+def etaTailProb (m l t : ℕ) (G : Finset (Finset (Fin m))) (β : ℚ) : ℚ :=
+  ((numMatchings m l t : ℚ)⁻¹) *
+    ((allMatchings m l t).filter
+      (fun B =>
+        |((etaValue m l t G B : ℚ) - etaExpectation m l t G)| ≥ β * (t : ℚ))).card
 
-noncomputable def claim_1 : Prop :=
-  ∀ (m l t : ℕ) (G : Finset (Finset ℕ)),
-    G ⊆ (Finset.range m).powersetCard l →
-    m ≥ t * l →
-    let α : ℝ := G.card / (Nat.choose m l)
-    let η : Finset (Finset ℕ) → ℝ := fun B =>
-      (intersectionSize G B : ℝ)
-    matchingExpectation m l t G η = α * t ∧
-      ∀ β : ℝ, 0 < β →
-        matchingProbability m l t G (fun B => |η B - α * t| ≥ β * t) ≤
-          2 * α * (1 - α) / (β ^ 2 * t)
+def claim_1 : Prop :=
+  ∀ m l t : ℕ, l * t ≤ m → 0 < t →
+    ∀ G : Finset (Finset (Fin m)),
+      G ⊆ Finset.powersetCard l (Finset.univ : Finset (Fin m)) →
+      etaExpectation m l t G = alphaVal m l G * (t : ℚ) ∧
+        ∀ β : ℚ, 0 < β →
+          etaTailProb m l t G β ≤
+            2 * alphaVal m l G * (1 - alphaVal m l G) /
+              (β * β * (t : ℚ))
 
 end Audit.A3526s10

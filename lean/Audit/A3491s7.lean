@@ -4,42 +4,66 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s7
 
-noncomputable def Lsh (δ : ℝ) : ℝ := 2 + (⌈Real.log δ⁻¹⌉ : ℝ)
+open Classical in
+noncomputable def paperChar (G : Type) [AddCommGroup G] [Fintype G] (f : G → ℂ)
+    (γ : AddChar G ℂ) : ℂ :=
+  ∑ x : G, f x * γ x
 
-noncomputable def fourier {G H : Type*} [Fintype G] (ev : H → G → ℂ) (f : G → ℂ) (γ : H) : ℂ :=
-  ∑ x, f x * ev γ x
+open Classical in
+noncomputable def paperL1 (G : Type) [AddCommGroup G] [Fintype G] (f : G → ℂ) : ℝ :=
+  ∑ x : G, ‖f x‖
 
-noncomputable def l1real {G : Type*} [Fintype G] (f : G → ℝ) : ℝ :=
-  ∑ x, |f x|
+open Classical in
+noncomputable def paperInd (G : Type) (S : Set G) : G → ℂ :=
+  fun x => if x ∈ S then 1 else 0
 
-noncomputable def sumset {G : Type*} [AddCommGroup G] [DecidableEq G] (S T : Finset G) : Finset G :=
-  S.biUnion fun x => T.image fun y => x + y
+def paperControl (G : Type) [AddCommGroup G] (ε : ℝ) (B : Set G)
+    (Γ : Set (AddChar G ℂ)) : Prop :=
+  ∀ x ∈ B, ∀ γ ∈ Γ, ‖(1 : ℂ) - γ x‖ ≤ ε
 
-def ctrl {G H : Type*} (ev : H → G → ℂ) (S : Finset G) (Γ : Finset H) (ε : ℝ) : Prop :=
-  ∀ x ∈ S, ∀ γ ∈ Γ, ‖(1 : ℂ) - ev γ x‖ ≤ ε
+def paperSymm (G : Type) [AddCommGroup G] (B : Set G) : Prop :=
+  ∀ x ∈ B, -x ∈ B
 
+noncomputable def paperLcal (δ : ℝ) : ℝ :=
+  2 + (Int.ceil (Real.log (1 / δ)) : ℝ)
+
+def paperSum2 (G : Type) [AddCommGroup G] (B : Set G) : Set G :=
+  {y | ∃ b₁ ∈ B, ∃ b₂ ∈ B, y = b₁ + b₂}
+
+def paperSumset (G : Type) [AddCommGroup G] (B C : Set G) : Set G :=
+  {y | ∃ b ∈ B, ∃ c ∈ C, y = b + c}
+
+def paperTransInter (G : Type) [AddCommGroup G] (A : Set G) (x : G) (B : Set G) : Set G :=
+  {y ∈ B | y + x ∈ A}
+
+open Classical in
 noncomputable def claim_1 : Prop :=
-  ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G]
-    (H : Type) [Fintype H] [DecidableEq H] (ev : H → G → ℂ)
-    (B B' A : Finset G) (hAB : A ⊆ B)
-    (f : G → ℝ)
-    (hfB' : ∀ x ∉ B', f x = 0)
-    (hfrange : ∀ x ∈ B', -1 ≤ f x ∧ f x ≤ 1)
-    (α τ ν : ℝ)
-    (hα : α = (A.card : ℝ) / (B.card : ℝ))
-    (hτ : τ = l1real f / (B.card : ℝ))
-    (hsum : (∑ γ : H, ‖fourier ev (fun x => (f x : ℂ)) γ‖ *
-        ‖fourier ev (fun x => (if x ∈ A then (1 : ℂ) else 0) - (α : ℂ) * (if x ∈ B then (1 : ℂ) else 0)) γ‖ ^ 2)
-      = ν * α * l1real f * (A.card : ℝ) * (Fintype.card G : ℝ)),
-    ∃ Λ : Finset H, ∃ d : ℕ, d = Λ.card ∧
-      (d : ℝ) ≤ (2 : ℝ) ^ 16 * Lsh τ * (ν * α)⁻¹ ∧
-      ∀ B'' : Finset G,
-        (∀ x : G, x ∈ B'' ↔ -x ∈ B'') →
-        ctrl ev B'' Λ ((4 * (d : ℝ))⁻¹) →
-        (((sumset (sumset B'' B'') B) \ B).card : ℝ) ≤ ((2 : ℝ) ^ 17)⁻¹ * ν * α * (B.card : ℝ) →
-        (((sumset B'' B') \ B').card : ℝ) ≤ ((2 : ℝ) ^ 4)⁻¹ *
-          Real.exp (-(16 * Lsh τ * Lsh (ν * α))) * (B'.card : ℝ) →
-        ∃ x : G, (1 + ((2 : ℝ) ^ 16)⁻¹ * ν) * α * (B''.card : ℝ) ≤
-          (((A.image fun a => a - x) ∩ B'').card : ℝ)
+  ∀ (G : Type) [AddCommGroup G] [Fintype G] [Fintype (AddChar G ℂ)],
+    ∀ (B B' A : Set G) (f : G → ℂ) (ν : ℝ),
+      let N : ℝ := (Fintype.card G : ℝ)
+      let α : ℝ := (A.ncard : ℝ) / (B.ncard : ℝ)
+      A ⊆ B →
+      (∀ x ∉ B', f x = 0) →
+      (∀ x, (f x).im = 0) →
+      (∀ x, -1 ≤ (f x).re ∧ (f x).re ≤ 1) →
+      (∑ γ : AddChar G ℂ,
+          ‖paperChar G f γ‖
+            * ‖paperChar G (fun x => paperInd G A x - (α : ℂ) * paperInd G B x) γ‖ ^ 2)
+        = ν * α * paperL1 G f * (A.ncard : ℝ) * N →
+      ∃ Λ : Finset (AddChar G ℂ),
+        (Λ.card : ℝ) ≤ (2 : ℝ) ^ (16 : ℕ) * paperLcal (paperL1 G f / (B.ncard : ℝ))
+          * (ν * α)⁻¹ ∧
+        ∀ B'' : Set G,
+          paperSymm G B'' →
+          paperControl G ((4 * (Λ.card : ℝ))⁻¹) B'' (↑Λ : Set (AddChar G ℂ)) →
+          ((paperSumset G (paperSum2 G B'') B \ B).ncard : ℝ)
+            ≤ (2 : ℝ) ^ (-(17 : ℤ)) * ν * α * (B.ncard : ℝ) →
+          ((paperSumset G B'' B' \ B').ncard : ℝ)
+            ≤ (2 : ℝ) ^ (-(4 : ℤ))
+              * Real.exp (-((2 : ℝ) ^ (4 : ℕ)) * paperLcal (paperL1 G f / (B.ncard : ℝ))
+                * paperLcal (ν * α)) * (B'.ncard : ℝ) →
+          ∃ x : G,
+            ((paperTransInter G A x B'').ncard : ℝ)
+              ≥ (1 + (2 : ℝ) ^ (-(16 : ℤ)) * ν) * α * (B''.ncard : ℝ)
 
 end Audit.A3491s7

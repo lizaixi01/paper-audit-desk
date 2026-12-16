@@ -4,32 +4,69 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3499s4
 
-def IsSuffix {α : Type*} (x y : List α) : Prop :=
-  ∃ p : List α, y = p ++ x
+inductive Ext (Sigma : Type) where
+| hash : Ext Sigma
+| dollar : Ext Sigma
+| sigma : Sigma -> Ext Sigma
 
-def IsPrefix {α : Type*} (x y : List α) : Prop :=
-  ∃ p : List α, y = x ++ p
+instance {Sigma : Type} [LinearOrder Sigma] : LT (Ext Sigma) where
+  lt a b :=
+    match a, b with
+    | Ext.hash, Ext.dollar => True
+    | Ext.hash, Ext.sigma _ => True
+    | Ext.dollar, Ext.sigma _ => True
+    | Ext.sigma x, Ext.sigma y => x < y
+    | _, _ => False
 
-def PaperS {α : Type*} (D : Set (List α)) (w : ℕ) : Set (List α) :=
-  {s | ∃ d ∈ D, IsSuffix s d ∧ w < s.length}
+inductive LexLt {Sigma : Type} [LinearOrder Sigma] : List (Ext Sigma) -> List (Ext Sigma) -> Prop where
+| nil_cons (a : Ext Sigma) (t : List (Ext Sigma)) : LexLt [] (a :: t)
+| cons_head {a b : Ext Sigma} (h : a < b) (t1 t2 : List (Ext Sigma)) : LexLt (a :: t1) (b :: t2)
+| cons_tail (a : Ext Sigma) {t1 t2 : List (Ext Sigma)} (h : LexLt t1 t2) : LexLt (a :: t1) (a :: t2)
 
-noncomputable def PaperF {α : Type*} (S : Set (List α)) (x : List α) : List α := by
+def extText {Sigma : Type} (w : Nat) (T : List Sigma) : List (Ext Sigma) :=
+  Ext.hash :: ((T.map Ext.sigma) ++ List.replicate w Ext.dollar)
+
+def ePrime {Sigma : Type} (w : Nat) (E : Set (List Sigma)) : Set (List (Ext Sigma)) :=
+  {[Ext.hash], List.replicate w Ext.dollar} ∪ (fun e => e.map Ext.sigma) '' E
+
+def isPrefixOf {Sigma : Type} (s d : List (Ext Sigma)) : Prop :=
+  ∃ t, s ++ t = d
+
+def isProperPrefixOf {Sigma : Type} (s d : List (Ext Sigma)) : Prop :=
+  ∃ t, t ≠ [] ∧ s ++ t = d
+
+def isSuffixOf {Sigma : Type} (s d : List (Ext Sigma)) : Prop :=
+  ∃ t, t ++ s = d
+
+def isProperSuffixOf {Sigma : Type} (s d : List (Ext Sigma)) : Prop :=
+  ∃ t, t ≠ [] ∧ t ++ s = d
+
+def isSubstringOf {Sigma : Type} (d t : List (Ext Sigma)) : Prop :=
+  ∃ a b, a ++ d ++ b = t
+
+def dSet {Sigma : Type} (w : Nat) (E : Set (List Sigma)) (T : List Sigma) : Set (List (Ext Sigma)) :=
+  {d | isSubstringOf d (extText w T) ∧
+    (∃! p, p ∈ ePrime w E ∧ isProperPrefixOf p d) ∧
+    (∃! s, s ∈ ePrime w E ∧ isProperSuffixOf s d) ∧
+    (∀ a y b, d = a ++ y ++ b -> y ∈ ePrime w E -> a = [] ∨ b = [])}
+
+def sSet {Sigma : Type} (w : Nat) (E : Set (List Sigma)) (T : List Sigma) : Set (List (Ext Sigma)) :=
+  {s | ∃ d, d ∈ dSet w E T ∧ isSuffixOf s d ∧ w < s.length}
+
+noncomputable def fOf {Sigma : Type} (w : Nat) (E : Set (List Sigma)) (T : List Sigma) (x : List (Ext Sigma)) : List (Ext Sigma) := by
   classical
-  exact if h : ∃ s ∈ S, IsPrefix s x then Classical.choose h else []
+  exact if h : ∃ s, s ∈ sSet w E T ∧ isPrefixOf s x then Classical.choose h else []
 
 def claim_1 : Prop :=
-  ∀ (α : Type*) [LinearOrder α] (w : ℕ) (D : Set (List α))
-    (T : List α) (x x' : List α) (h d : α),
-    (∀ a : α, h < a ∧ d < a) →
-    let U : List α := h :: T ++ List.replicate w d
-    let S : Set (List α) := PaperS D w
-    IsSuffix x U →
-    IsSuffix x' U →
-    w < x.length →
-    w < x'.length →
-    (∀ y : List α, IsSuffix y U → w < y.length →
-      ∃! s ∈ S, IsPrefix s y) →
-    PaperF S x < PaperF S x' →
-    x < x'
+  ∀ (Sigma : Type) [LinearOrder Sigma] (w : Nat), 1 ≤ w ->
+  ∀ (E : Set (List Sigma)), (∀ e ∈ E, e.length = w) ->
+  ∀ (n : Nat) (T : List Sigma), T.length = n ->
+  ∀ (x x' : List (Ext Sigma)),
+    isSuffixOf x (extText w T) ->
+    isSuffixOf x' (extText w T) ->
+    w < x.length ->
+    w < x'.length ->
+    LexLt (fOf w E T x) (fOf w E T x') ->
+    LexLt x x'
 
 end Audit.A3499s4

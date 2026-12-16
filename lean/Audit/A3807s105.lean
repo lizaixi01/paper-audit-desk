@@ -4,35 +4,66 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s105
 
-/-- The binary space Ē: vectors written (a|b) with a, b ∈ F_2^n. -/
-def E (n : ℕ) := (Fin n → ZMod 2) × (Fin n → ZMod 2)
+abbrev GF4 : Type := ZMod 2 × ZMod 2
 
-instance (n : ℕ) : AddCommGroup (E n) := inferInstanceAs (AddCommGroup ((Fin n → ZMod 2) × (Fin n → ZMod 2)))
+def gf4Zero : GF4 := (0, 0)
 
-instance (n : ℕ) : Module (ZMod 2) (E n) := inferInstanceAs (Module (ZMod 2) ((Fin n → ZMod 2) × (Fin n → ZMod 2)))
+def gf4One : GF4 := (1, 0)
 
-/-- The symplectic inner product ((a|b),(a'|b')) = a·b' + a'·b of the paper (Eq. (1)). -/
-def ip {n : ℕ} (v w : E n) : ZMod 2 :=
-  (∑ i, v.1 i * w.2 i) + ∑ i, w.1 i * v.2 i
+def gf4Omega : GF4 := (0, 1)
 
-/-- The weight of (a|b): the number of coordinates i with a_i = 1 or b_i = 1. -/
-def wt {n : ℕ} (v : E n) : ℕ :=
-  (Finset.univ.filter fun i : Fin n => v.1 i ≠ 0 ∨ v.2 i ≠ 0).card
+def gf4OmegaBar : GF4 := (1, 1)
 
-/-- A subspace S is contained in its dual S^⊥ (is totally isotropic). -/
-def selfOrth {n : ℕ} (S : Submodule (ZMod 2) (E n)) : Prop :=
-  ∀ v ∈ S, ∀ w ∈ S, ip v w = 0
+def gf4Add (x y : GF4) : GF4 := (x.1 + y.1, x.2 + y.2)
 
-/-- Membership of a vector w in the dual S^⊥. -/
-def inDual {n : ℕ} (S : Submodule (ZMod 2) (E n)) (w : E n) : Prop :=
-  ∀ v ∈ S, ip w v = 0
+def gf4Mul (x y : GF4) : GF4 :=
+  (x.1 * y.1 + x.2 * y.2, x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
+
+def gf4Conj (x : GF4) : GF4 := gf4Mul x x
+
+def gf4Tr (x : GF4) : ZMod 2 := (gf4Add x (gf4Conj x)).1
+
+def gf4VecAdd (n : ℕ) (u v : Fin n → GF4) : Fin n → GF4 :=
+  fun i => gf4Add (u i) (v i)
+
+def gf4Wt (n : ℕ) (u : Fin n → GF4) : ℕ :=
+  (Finset.univ.filter (fun i => u i ≠ gf4Zero)).card
+
+def gf4TraceInner (n : ℕ) (u v : Fin n → GF4) : ZMod 2 :=
+  ∑ j : Fin n, gf4Tr (gf4Mul (u j) (gf4Conj (v j)))
+
+def gf4Dual (n : ℕ) (C : Finset (Fin n → GF4)) : Finset (Fin n → GF4) :=
+  Finset.univ.filter (fun u => ∀ v ∈ C, gf4TraceInner n u v = 0)
+
+def IsAdditiveGF4Code (n : ℕ) (C : Finset (Fin n → GF4)) : Prop :=
+  (fun _ => gf4Zero) ∈ C ∧
+    ∀ u ∈ C, ∀ v ∈ C, gf4VecAdd n u v ∈ C
+
+def IsSelfOrthogonalGF4 (n : ℕ) (C : Finset (Fin n → GF4)) : Prop :=
+  ∀ u ∈ C, u ∈ gf4Dual n C
+
+def IsSelfDualGF4 (n : ℕ) (C : Finset (Fin n → GF4)) : Prop :=
+  C = gf4Dual n C
+
+def MinNonzeroWtIs (n d : ℕ) (C : Finset (Fin n → GF4)) : Prop :=
+  (∃ u ∈ C, u ≠ (fun _ => gf4Zero) ∧ gf4Wt n u = d) ∧
+    (∀ u ∈ C, u ≠ (fun _ => gf4Zero) → d ≤ gf4Wt n u)
+
+def AdditiveQuantumCodeExists (n k d : ℕ) : Prop :=
+  ∃ C : Finset (Fin n → GF4),
+    IsAdditiveGF4Code n C ∧
+    IsSelfOrthogonalGF4 n C ∧
+    C.card = 2 ^ (n - k) ∧
+    (∀ u ∈ gf4Dual n C, u ∉ C → ¬ (gf4Wt n u ≤ d - 1)) ∧
+    (k = 0 → IsSelfDualGF4 n C ∧ MinNonzeroWtIs n d C)
 
 def claim_1 : Prop :=
-  ∀ p : ℕ × ℕ × ℕ,
-    p ∈ [(7, 0, 4), (15, 4, 5), (15, 7, 4), (16, 8, 4), (19, 3, 3), (22, 14, 4), (25, 0, 10)] →
-      ¬ ∃ S : Submodule (ZMod 2) (E p.1),
-          Module.finrank (ZMod 2) ↥S = p.1 - p.2.1 ∧
-          selfOrth S ∧
-          ∀ w : E p.1, inDual S w → w ∉ S → p.2.2 ≤ wt w
+  ¬ AdditiveQuantumCodeExists 7 0 4 ∧
+  ¬ AdditiveQuantumCodeExists 15 4 5 ∧
+  ¬ AdditiveQuantumCodeExists 15 7 4 ∧
+  ¬ AdditiveQuantumCodeExists 16 8 4 ∧
+  ¬ AdditiveQuantumCodeExists 19 3 3 ∧
+  ¬ AdditiveQuantumCodeExists 22 14 4 ∧
+  ¬ AdditiveQuantumCodeExists 25 0 10
 
 end Audit.A3807s105

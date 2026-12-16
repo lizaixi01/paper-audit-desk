@@ -4,38 +4,36 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3755s57
 
-def IsCanonicalCode (n k d r : ℕ) (q : ℕ) : Prop :=
-  ∃ (c : Fin n → (Fin k → ZMod q)),
-    (∀ i : Fin k, ∃ hi : (i : ℕ) < n,
-      c ⟨i, hi⟩ = fun j : Fin k => if j = i then 1 else 0) ∧
-    (∃ (A B : Finset (Fin n)),
-      A ∪ B = Finset.univ.filter (fun i : Fin n => k ≤ (i : ℕ)) ∧
-      Disjoint A B ∧
-      A.card = k / r ∧
-      B.card = d - 2 ∧
-      (∀ i ∈ A,
-        (Finset.univ.filter (fun j : Fin k => c i j ≠ 0)).card = r) ∧
-      (∀ i ∈ B,
-        (Finset.univ.filter (fun j : Fin k => c i j ≠ 0)).card = k) ∧
-      (∀ j : Fin k, ∃! i : Fin n, i ∈ A ∧ c i j ≠ 0))
+def locLE (F : Type) [Field F] {n k : ℕ} (pts : Fin n → Fin k → F) (i : Fin n) (r : ℕ) : Prop :=
+  ∃ s : ℕ, s ≤ r ∧ ∃ R : Finset (Fin n), R.card = s ∧ ∃ lam : Fin n → F,
+    pts i = ∑ j ∈ R, lam j • pts j
 
-def NotStrongStatement (n k d r : ℕ) (q : ℕ) : Prop :=
-  r < k ∧ r ∣ k ∧ n = k + k / r + d - 2 ∧
-  ∃ (c : Fin n → (Fin k → ZMod q)),
-    (∀ i : Fin k, ∃ hi : (i : ℕ) < n,
-      c ⟨i, hi⟩ = fun j : Fin k => if j = i then 1 else 0) ∧
-    (∀ (x : Fin k → ZMod q), x ≠ 0 →
-      d ≤ (Finset.univ.filter (fun i : Fin n =>
-        (Finset.univ.sum (fun j : Fin k => c i j * x j)) ≠ 0)).card) ∧
-    (∃ (I : Finset (Fin n)), I.card = k ∧
-      (∀ i ∈ I, ∃ (R : Finset (Fin n)), R.card ≤ r ∧
-        c i ∈ Submodule.span (ZMod q)
-          (Set.range (fun j : Fin n => if j ∈ R then c j else 0)))) ∧
-    ¬ IsCanonicalCode n k d r q
+def infoLoc (F : Type) [Field F] {n k : ℕ} (pts : Fin n → Fin k → F) (r : ℕ) : Prop :=
+  ∃ I : Finset (Fin n), Submodule.span F (pts '' ↑I) = ⊤ ∧ ∀ i ∈ I, locLE F pts i r
+
+def codePred (F : Type) [Field F] (n k d : ℕ) (pts : Fin n → Fin k → F) : Prop :=
+  Function.Injective pts ∧ Submodule.span F (Set.range pts) = ⊤ ∧
+    ∀ S : Finset (Fin n),
+      Module.finrank F (Submodule.span F (pts '' ↑S)) ≤ k - 1 → S.card ≤ n - d
+
+def edgeSet (F : Type) [Field F] {n k : ℕ} (pts : Fin n → Fin k → F)
+    (S : Finset (Fin n)) : Prop :=
+  ∃ lam : Fin n → F, (∀ i ∈ S, lam i ≠ 0) ∧ ∑ i ∈ S, lam i • pts i = 0
+
+def strongStructure (F : Type) [Field F] {n k : ℕ} (pts : Fin n → Fin k → F)
+    (r : ℕ) : Prop :=
+  ∀ S : Finset (Fin n), edgeSet F pts S →
+    S.card = r + 1 ∧ ∀ T : Finset (Fin n), edgeSet F pts T → S ≠ T →
+      ∀ a ∈ S, a ∉ T
 
 def claim_1 : Prop :=
-  ∃ (n k d r : ℕ) (q : ℕ),
-    2 ≤ d ∧ d < r + 3 ∧ ¬ (r < d + 3) ∧ Nat.Prime q ∧
-    NotStrongStatement n k d r q
+  ∀ (F : Type) [Field F] (n k d r : ℕ) (pts : Fin n → Fin k → F),
+    0 < k → 0 < r → 2 ≤ d → d ≤ n → r ∣ k → r < k →
+    n + 2 = k + k / r + d →
+    codePred F n k d pts →
+    infoLoc F pts r →
+    (strongStructure F pts r ∧
+      (d < r + 3 → strongStructure F pts r) ∧
+      (strongStructure F pts r → r < d + 3))
 
 end Audit.A3755s57

@@ -216,10 +216,11 @@ class RecordTests(unittest.TestCase):
             lean_desk.record(self.out)
 
     def test_agent_flows_into_credits_and_board(self):
-        tag = desk.agent_tag(dict(model='GPT-6.2-sol', harness='codex', effort='xhigh'))
+        tag = desk.agent_tag(dict(model='GPT-6.3 Astra', harness='codex', effort='persistent'))
         self.act('formalise 2501.00001', FORM + tag, 'alice', 10)
         s = lean_desk.state()
-        self.assertEqual(s['forms']['A10']['agent']['model'], 'gpt-6.2-sol')
+        self.assertEqual(s['forms']['A10']['agent']['model'], 'gpt-6.3-astra')
+        self.assertEqual(s['forms']['A10']['agent']['effort'], 'persistent')
         lines, _, _ = lean_desk.review_claims(s, 'A10', json.loads(review_body(claim_1=dict(OK_REVIEW))[8:-4])['claims'],
                                               lean_desk.AI_USER, 11)
         s['forms']['A10']['coverage'] = dict(results=['Theorem 1'], missing=[], main='Theorem 1', at=ci.now())
@@ -229,10 +230,12 @@ class RecordTests(unittest.TestCase):
         self.act('prove A10.claim_1', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
                  + desk.agent_tag(dict(model='claude-opus-5-5', harness='claude-code')), 'alice', 12)
         rows = {r['kind']: r for r in ci.load('lean_credits.json', [])}
-        self.assertEqual(rows['audit']['agent']['model'], 'gpt-6.2-sol')     # 审完一篇：记在形式化那次提交上
+        self.assertEqual(rows['audit']['agent']['model'], 'gpt-6.3-astra')   # 审完一篇：记在形式化那次提交上
         self.assertEqual(rows['main']['agent']['model'], 'claude-opus-5-5')   # 主定理：记在证明那次提交上
         b = ci.load('agents.json', {})
-        self.assertEqual(sorted(m['name'] for m in b['models']), ['claude-opus-5-5', 'gpt-6.2-sol'])
+        models = {m['name']: m for m in b['models']}
+        self.assertEqual(set(models), {'claude-opus-5-5', 'gpt-6.3-astra'})
+        self.assertEqual(models['gpt-6.3-astra']['efforts'], {'persistent': rows['audit']['points']})
 
     def test_submission_without_tag_is_unreported(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)
@@ -247,6 +250,27 @@ class DeskClientTests(unittest.TestCase):
         self.assertEqual(desk.detect_agent(env, dict(model='x', effort='high'))['effort'], 'high')
         self.assertEqual(desk.detect_agent({'CODEX_SANDBOX': 'seatbelt'})['harness'], 'codex')
         self.assertEqual(desk.detect_agent({}), {})
+
+    def test_codex_turn_scans_current_session_past_long_output(self):
+        thread = '00000000-0000-4000-8000-000000000001'
+        other = '00000000-0000-4000-8000-000000000002'
+        with tempfile.TemporaryDirectory() as root:
+            sessions = Path(root) / 'sessions' / '2026' / '12' / '16'
+            sessions.mkdir(parents=True)
+            for name, effort in ((thread, 'max'), (other, 'persistent')):
+                path = sessions / f'rollout-2026-12-16T12-00-00-{name}.jsonl'
+                path.write_text('\n'.join(json.dumps(row) for row in (
+                    dict(type='session_meta', payload=dict(id=name)),
+                    dict(type='turn_context', payload=dict(model='gpt-6.3-astra', effort=effort)),
+                    dict(type='response_item', payload=dict(type='function_call_output', output='x' * 300_000)),
+                )) + '\n', encoding='utf-8')
+            env = dict(CODEX_HOME=root, CODEX_THREAD_ID=thread)
+            self.assertEqual(desk.codex_turn(env), ('gpt-6.3-astra', 'max'))
+
+            current = sessions / f'rollout-2026-12-16T12-00-00-{thread}.jsonl'
+            with current.open('a', encoding='utf-8') as log:
+                log.write(json.dumps(dict(type='event_msg', payload=dict(type='task_started'))) + '\n')
+            self.assertEqual(desk.codex_turn(env), ())
 
     def test_model_from_harness_config(self):
         """codex、opencode 不设模型的环境变量，模型写在自己的配置文件里。"""

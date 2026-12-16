@@ -3,19 +3,26 @@ import Audit.A3224
 import Audit.A3224s76
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S3224s76
 
 theorem solution : Audit.A3224.claim_76 ↔ Audit.A3224s76.claim_1 := by
-  apply iff_of_false
-  · intro h
-    have h2 := h 1 1 Nat.one_pos Nat.one_pos (by norm_num)
-      (fun i hi hi2 => by omega)
-    have h3 := h2.1
-    norm_num at h3
-  · intro h
-    have h2 := h 1 0 ⟨by norm_num, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
-    have h3 := h2.1
-    norm_num at h3
+  constructor
+  · intro h76
+    intro n k hnat
+    obtain ⟨hupper, hinner⟩ := hnat
+    have hbad := h76 1 1 (by norm_num) (by norm_num) (by norm_num) (by
+      intro i hi0 hi1
+      omega)
+    obtain ⟨hbadl, hbadup⟩ := hbad
+    norm_num at hbadl
+  · intro h1
+    intro n k hn hk hup hinner2
+    have hmin : Audit.A3224s76.naturalMinimumSatisfying 0 0 := ⟨by norm_num, by
+      intro j hj
+      omega⟩
+    have hbad := h1 0 0 hmin
+    obtain ⟨hbadl, hbadup⟩ := hbad
+    norm_num at hbadl
 
 end Sub.S3224s76

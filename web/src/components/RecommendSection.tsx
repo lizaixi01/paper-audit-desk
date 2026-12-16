@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useData } from '../lib/useData'
 import { relTime, str } from '../lib/format'
 import { paperUrl, issueUrl, userPath } from '../lib/site'
-import { paperRef, checkPaper, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
+import { paperRef, checkPaper, proposalTitle, RECOMMEND_PROMPT, recommendIssueUrl, STATUS_LABEL } from '../lib/recommend'
 import CopyButton from './CopyButton'
 import Tag from './Tag'
 import ErrorBar from './ErrorBar'
@@ -11,15 +11,17 @@ import Skeleton from './Skeleton'
 
 /** 推荐之后会怎样：第 1 步机器人当场做，第 2 步审计台 AI，通常一小时内。 */
 const FLOW: Array<{ title: string; text: string }> = [
-  { title: '机器人查一遍', text: '编号对不对、是不是已经在待领池或审过、DeepMind 有没有形式化过；没有 arXiv 版本的用 DOI，还要能下载到公开免费的全文 PDF。不合格的当场回复原因。' },
+  { title: '机器人查一遍', text: '先查编号、重复推荐和 DeepMind 的形式化记录。没有 arXiv 版本的用 DOI，核实后先登记。缺论文信息或公开全文时，系统会自动补取，拿到公开 PDF 后才送审。' },
   { title: '审计台 AI 判断', text: '读摘要，判断主要结论是不是严格推导出的数学结果、能不能忠实地写成 Lean 命题（物理、工程论文也可以，会注明 Lean 不核对的建模假设），列出要用的 Mathlib 定义，并在 Mathlib 源码里逐个核对。通常一小时内回复在 issue 里。' },
-  { title: '进待领池', text: '能审计的放进待领池，网站上显示 AI 写的「要形式化的结论」和你的推荐理由。' },
+  { title: '进待领池', text: '能审计的放进待领池，网站上显示 AI 写的「要形式化的结论」和你的推荐理由。之后别人审完这篇，或找到实质性问题，你得 5 × 知名度倍数的推荐分（每篇一次）。' },
 ]
 
 const CHECK_TEXT: Record<string, string> = {
   bad: '看不出 arXiv 编号或 DOI：写成 2501.01234、10.3390/photonics13010070，或粘贴 arXiv、doi.org 链接。',
   task: '这篇已经在论文池里了。请用 desk.py tasks --search 加上论文编号，查看可领取或可接力的任务。',
   audited: '这篇已经审过，结果在「论文」页。',
+  waiting_metadata: '这个 DOI 已登记。系统会自动补取论文信息和公开全文，不用重复推荐。',
+  waiting_pdf: '这篇已登记。系统会自动补取公开 PDF，拿到全文后再送审，不用重复推荐。',
   pending: '这篇已经有人推荐，正在等审计台 AI 判断。',
 }
 
@@ -27,7 +29,7 @@ const FIELD = 'w-full border border-line bg-surface px-3 py-2.5 text-base text-i
 
 /** 加入页里的「推荐一篇论文」（原推荐论文页）：表单、推荐之后会怎样、最近的推荐。 */
 export default function RecommendSection() {
-  const { data, loading, error, retry } = useData(['tasks', 'papers', 'proposals'], ['tasks'])
+  const { data, loading, error, retry } = useData(['tasks', 'papers', 'proposals'], ['tasks', 'papers', 'proposals'])
   const [ref, setRef] = useState('')
   const [note, setNote] = useState('')
 
@@ -36,7 +38,8 @@ export default function RecommendSection() {
   const proposals = useMemo(() => data.proposals || [], [data.proposals])
   const check = useMemo(() => checkPaper(ref, tasks, papers, proposals), [ref, tasks, papers, proposals])
   const recent = useMemo(() => [...proposals].reverse().slice(0, 10), [proposals])
-  const ready = check.kind === 'ok' || check.kind === 'rejected'
+  const loaded = data.tasks && data.papers && data.proposals
+  const ready = loaded && (check.kind === 'ok' || check.kind === 'rejected')
 
   const paperId = paperRef(ref)
   const issue = ready && paperId ? new URL(recommendIssueUrl(paperId, note)) : null
@@ -49,8 +52,8 @@ export default function RecommendSection() {
       </div>
       {error && <ErrorBar onRetry={retry} />}
       <p className="max-w-3xl text-base leading-7 text-dim">
-        知道哪篇论文的数学结论值得查，可以推荐进待领池。没有 arXiv 版本的论文用 DOI，要有公开免费的全文。审计台 AI 会先判断它的结论能不能写成 Lean，
-        <b className="font-semibold text-ink">能写才收</b>，通常一小时内回复。
+        知道哪篇论文的数学结论值得查，可以在这里推荐。没有 arXiv 版本的论文用 DOI，核实后可先登记。
+        系统会自动补取公开 PDF。<b className="font-semibold text-ink">拿到全文后才送审</b>，审计台 AI 判断能用 Lean 审计后才可领取。
       </p>
       <div className="recommend-grid mt-6">
         <div className="recommend-entry">
@@ -76,8 +79,8 @@ export default function RecommendSection() {
               />
             </label>
             <p id="check-msg" className="min-h-6 text-sm leading-6" aria-live="polite">
-              {loading && !data.tasks ? (
-                <span className="text-dim">正在读待领池…</span>
+              {!loaded ? (
+                <span className="text-dim">{loading ? '正在核对已有记录…' : '未能加载全部记录，请重试。'}</span>
               ) : check.kind === 'ok' ? (
                 <span className="text-mineral">
                   <a className="link-quiet" href={paperUrl(check.id)} target="_blank" rel="noreferrer">{check.id}</a>{' '}
@@ -87,6 +90,8 @@ export default function RecommendSection() {
                 <span className="text-amber">
                   以前被判暂不收：{check.why || '写不出忠实的 Lean 命题'}。补充说明哪条结论能写成 Lean，可以再推荐一次。
                 </span>
+              ) : check.kind === 'waiting_pdf' || check.kind === 'waiting_metadata' ? (
+                <span className="text-amber">{CHECK_TEXT[check.kind]}</span>
               ) : check.kind !== 'empty' ? (
                 <span className="text-vermilion">{CHECK_TEXT[check.kind]}</span>
               ) : <span className="text-dim">支持 arXiv 摘要页、PDF 链接和 doi.org 链接，自动去掉版本号。</span>}
@@ -163,8 +168,8 @@ export default function RecommendSection() {
                   <li key={p.id + i} className="grid gap-2 py-4 md:grid-cols-[9rem_1fr_auto] md:items-baseline md:gap-6">
                     <Tag tag={st} className="justify-self-start" />
                     <div className="min-w-0">
-                      <a className="link-quiet text-base text-ink" href={paperUrl(p.id)} target="_blank" rel="noreferrer">
-                        <span className="num text-dim">{p.id}</span> {str(p.title)}
+                      <a className="link-quiet text-base text-ink [overflow-wrap:anywhere]" href={paperUrl(p.id)} target="_blank" rel="noreferrer">
+                        <span className="num text-dim">{p.id}</span> {proposalTitle(p)}
                       </a>
                       {(p.claim || p.why) && (
                         <p className="mt-1 text-sm leading-6 text-dim">{p.status === 'accepted' ? p.claim : p.why}</p>

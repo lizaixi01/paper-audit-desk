@@ -4,80 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3307s22
 
-structure FolnerSequence where
-  members : ℕ → Finset ℕ
-  nonempty : ∀ N, (members N).Nonempty
-  folner : ∀ m : ℕ,
-    Filter.Tendsto
-      (fun N =>
-        ((((members N).image (fun x => x + m) \ (members N)) ∪
-          ((members N) \ ((members N).image (fun x => x + m)))).card : ℝ) /
-          ((members N).card : ℝ))
-      Filter.atTop
-      (nhds 0)
+open Filter Topology
 
-def IsSubsequence (Φ Ψ : FolnerSequence) : Prop :=
-  ∃ indices : ℕ → ℕ,
-    StrictMono indices ∧ ∀ N, Ψ.members N = Φ.members (indices N)
+noncomputable def FolnerSeqN (Φ : ℕ → Finset ℕ) : Prop :=
+  (∀ N, (Φ N).Nonempty) ∧
+    ∀ m : ℕ, Tendsto
+      (fun N => ((((Φ N).image (fun n => n + m)) \ (Φ N)) ∪
+        ((Φ N) \ ((Φ N).image (fun n => n + m)))).card / ((Φ N).card : ℝ))
+      atTop (nhds (0 : ℝ))
 
-def BoundedFunction (f : ℕ → ℂ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∀ n, ‖f n‖ ≤ C
+noncomputable def SubseqN (Ψ Φ : ℕ → Finset ℕ) : Prop :=
+  ∃ σ : ℕ → ℕ, StrictMono σ ∧ ∀ N, Ψ N = Φ (σ N)
 
-noncomputable def AverageSquared (Φ : FolnerSequence) (f : ℕ → ℂ) : ℕ → ℝ :=
-  fun N =>
-    ((Φ.members N).sum (fun n => ‖f n‖ ^ 2) : ℝ) /
-      ((Φ.members N).card : ℝ)
+noncomputable def besAvgSq (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
+  (∑ n ∈ Φ N, ‖f n‖ ^ 2) / ((Φ N).card : ℝ)
 
-def Lp2 (Φ : FolnerSequence) (f : ℕ → ℂ) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧ ∀ N, AverageSquared Φ f N ≤ C
+noncomputable def besSeminorm (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
+  Real.sqrt (Filter.limsup (fun N => besAvgSq Φ f N) atTop)
 
-noncomputable def Average (Φ : FolnerSequence) (g : ℕ → ℂ) : ℕ → ℂ :=
-  fun N =>
-    ((Φ.members N).sum g : ℂ) / ((Φ.members N).card : ℂ)
+noncomputable def memL2N (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
+  ∃ C : ℝ, ∀ N, besAvgSq Φ f N ≤ C
 
-def InnerProductExists
-    (Ψ : FolnerSequence) (f h : ℕ → ℂ) : Prop :=
-  ∃ z : ℂ,
-    Filter.Tendsto
-      (Average Ψ (fun n => f n * star (h n)))
-      Filter.atTop
-      (nhds z)
+noncomputable def avgProd (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ) (N : ℕ) : ℂ :=
+  (∑ n ∈ Φ N, f n * (starRingEnd ℂ) (h n)) / ((Φ N).card : ℂ)
 
-noncomputable def InnerProduct
-    (Ψ : FolnerSequence) (f h : ℕ → ℂ) : ℂ :=
-  Filter.limUnder Filter.atTop (Average Ψ (fun n => f n * star (h n)))
+noncomputable def innerExistsN (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ) : Prop :=
+  ∃ z : ℂ, Tendsto (avgProd Φ f h) atTop (nhds z)
 
-def Shift (f : ℕ → ℂ) (n : ℕ) : ℕ → ℂ :=
-  fun m => f (m + n)
+open Classical in
+noncomputable def innerProdN (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ) : ℂ :=
+  if h' : innerExistsN Φ f h then Classical.choose h' else 0
 
-noncomputable def UpperDensity
-    (Ψ : FolnerSequence) (S : Set ℕ) : ℝ :=
-  Filter.limsup (fun N =>
-    ((Ψ.members N).sum (fun n => Set.indicator S (fun _ => (1 : ℝ)) n) : ℝ) /
-      ((Ψ.members N).card : ℝ)) Filter.atTop
+noncomputable def shiftR (f : ℕ → ℂ) (m : ℕ) : ℕ → ℂ := fun n => f (n + m)
 
-def WeakMixingAlong
-    (Φ : FolnerSequence) (f : ℕ → ℂ) : Prop :=
-  ∀ (Ψ : FolnerSequence), IsSubsequence Φ Ψ →
-    ∀ h : ℕ → ℂ, BoundedFunction h →
-      (∀ n : ℕ, InnerProductExists Ψ (Shift f n) h) →
-      ∀ ε : ℝ, 0 < ε →
-        UpperDensity Ψ
-          {n : ℕ | ε < ‖InnerProduct Ψ (Shift f n) h‖} = 0
+noncomputable def upperDensN (Φ : ℕ → Finset ℕ) (A : Set ℕ) : ℝ :=
+  Filter.limsup (fun N => ((A ∩ ((Φ N : Set ℕ))).ncard : ℝ) / ((Φ N).card : ℝ)) atTop
+
+noncomputable def boundedFunN (h : ℕ → ℂ) : Prop :=
+  ∃ C : ℝ, ∀ n, ‖h n‖ ≤ C
+
+noncomputable def weakMixingAlongN (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
+  memL2N Φ f ∧
+    ∀ h : ℕ → ℂ, boundedFunN h →
+      ∀ Ψ : ℕ → Finset ℕ, SubseqN Ψ Φ → (∀ n : ℕ, innerExistsN Ψ (shiftR f n) h) →
+        ∀ ε : ℝ, 0 < ε →
+          upperDensN Ψ {n : ℕ | ε < ‖innerProdN Ψ (shiftR f n) h‖} = 0
 
 noncomputable def claim_1 : Prop :=
-  ∀ (Φ : FolnerSequence) (f : ℕ → ℂ),
-    Lp2 Φ f →
-    WeakMixingAlong Φ f →
-    ∀ (Ψ : FolnerSequence), IsSubsequence Φ Ψ →
-      ∀ h : ℕ → ℂ, Lp2 Ψ h →
-        (∀ n : ℕ, InnerProductExists Ψ (Shift f n) h) →
-        Filter.Tendsto
-          (fun N =>
-            ((Ψ.members N).sum
-              (fun n => ‖InnerProduct Ψ (Shift f n) h‖) : ℝ) /
-              ((Ψ.members N).card : ℝ))
-          Filter.atTop
-          (nhds 0)
+  ∀ (Φ : ℕ → Finset ℕ), FolnerSeqN Φ →
+    ∀ f : ℕ → ℂ, weakMixingAlongN Φ f →
+      ∀ Ψ : ℕ → Finset ℕ, SubseqN Ψ Φ →
+        ∀ h : ℕ → ℂ, memL2N Ψ h → (∀ n : ℕ, innerExistsN Ψ (shiftR f n) h) →
+          Tendsto (fun N => (∑ n ∈ Ψ N, ‖innerProdN Ψ (shiftR f n) h‖) / ((Ψ N).card : ℝ))
+            atTop (nhds (0 : ℝ))
 
 end Audit.A3307s22

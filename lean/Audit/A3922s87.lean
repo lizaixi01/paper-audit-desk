@@ -4,19 +4,38 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3922s87
 
--- The remark: for fixed q - n (a constant c), when q is sufficiently large,
--- any word u with d(u) = k + 1 and 2 < k < q - 3 cannot be a deep hole.
--- Since u is a deep hole iff the associated subset sum has a solution,
--- the statement is that no b in the field admits a k-element subset
--- of D summing to b.
+noncomputable def paperInterp {F : Type*} [Field F] (D : Finset F) (u : ↥D → F) :
+    Polynomial F := by
+  classical
+  exact ∑ i : ↥D,
+    Polynomial.C (u i * (∏ j ∈ D.erase (i : F), ((i : F) - j))⁻¹) *
+      ∏ j ∈ D.erase (i : F), (Polynomial.X - Polynomial.C j)
+
+noncomputable def paperDeg {F : Type*} [Field F] (D : Finset F) (u : ↥D → F) : WithBot ℕ :=
+  (paperInterp D u).degree
+
+def paperHamming {F : Type*} [DecidableEq F] (D : Finset F) (u v : ↥D → F) : ℕ :=
+  (Finset.univ.filter (fun i : ↥D => u i ≠ v i)).card
+
+def paperCode {F : Type*} [Field F] (D : Finset F) (k : ℕ) : Set (↥D → F) :=
+  {v | ∃ f : Polynomial F, f.natDegree ≤ k - 1 ∧ ∀ i : ↥D, v i = f.eval (i : F)}
+
+noncomputable def paperDist {F : Type*} [Field F] [Fintype F] (D : Finset F) (k : ℕ)
+    (u : ↥D → F) : ℕ := by
+  classical
+  exact sInf (paperHamming D u '' paperCode D k)
 
 def claim_1 : Prop :=
-  ∀ c : ℕ, ∃ Q : ℕ,
-    ∀ (F : Type) [Fintype F] [Field F],
-      Q < Fintype.card F →
-      ∀ D : Finset F, Fintype.card F - D.card = c →
-      ∀ k : ℕ, 2 < k ∧ k + 3 < Fintype.card F →
-      ∀ b : F,
-        ¬ ∃ s : Finset F, s ⊆ D ∧ s.card = k ∧ ∑ x ∈ s, x = b
+  ∀ c : ℕ, ∃ Q : ℕ, ∀ (F : Type) [Field F] [Fintype F],
+    Q ≤ Fintype.card F →
+    ∀ (D : Finset F) (k : ℕ) (u : ↥D → F),
+      0 < D.card →
+      Fintype.card F - D.card = c →
+      1 ≤ k → k ≤ D.card →
+      2 < k → k < Fintype.card F - 3 →
+      (k : WithBot ℕ) ≤ paperDeg D u →
+      paperDeg D u ≤ ((D.card - 1 : ℕ) : WithBot ℕ) →
+      paperDeg D u = ((k + 1 : ℕ) : WithBot ℕ) →
+      paperDist D k u ≠ D.card - k
 
 end Audit.A3922s87

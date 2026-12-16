@@ -4,36 +4,50 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3680s51
 
-def Recoverable {n k : ℕ} {F : Type*} [Field F] (C : Fin n → Fin k → F) (i : Fin n) (s : ℕ) : Prop :=
-  ∃ R : Finset (Fin n), R.card = s ∧ ∃ lam : Fin n → F, C i = ∑ j ∈ R, lam j • C j
+def LocAtMost {K : Type*} [Field K] {k n r : ℕ} (c : Fin n → Fin k → K) (i : Fin n) : Prop :=
+  ∃ S : Finset (Fin n), S.card ≤ r ∧ i ∉ S ∧
+    c i ∈ Submodule.span K ((fun j => c j) '' (S : Set (Fin n)))
 
-def LocEq {n k : ℕ} {F : Type*} [Field F] (C : Fin n → Fin k → F) (i : Fin n) (r : ℕ) : Prop :=
-  Recoverable C i r ∧ ∀ s : ℕ, s < r → ¬ Recoverable C i s
+def LocEq {K : Type*} [Field K] {k n r : ℕ} (c : Fin n → Fin k → K) (i : Fin n) : Prop :=
+  LocAtMost (r := r) c i ∧
+    ∀ S : Finset (Fin n), i ∉ S →
+      c i ∈ Submodule.span K ((fun j => c j) '' (S : Set (Fin n))) →
+      r ≤ S.card
 
-def LocGt {n k : ℕ} {F : Type*} [Field F] (C : Fin n → Fin k → F) (i : Fin n) (r : ℕ) : Prop :=
-  ∀ s : ℕ, s ≤ r → ¬ Recoverable C i s
+def LocGt {K : Type*} [Field K] {k n r : ℕ} (c : Fin n → Fin k → K) (i : Fin n) : Prop :=
+  ∀ S : Finset (Fin n), i ∉ S →
+    c i ∈ Submodule.span K ((fun j => c j) '' (S : Set (Fin n))) →
+    r < S.card
 
-def InfoLocality {n k : ℕ} {F : Type*} [Field F] (C : Fin n → Fin k → F) (r : ℕ) : Prop :=
-  ∃ I : Set (Fin n), Submodule.span F (C '' I) = ⊤ ∧ ∀ i : Fin n, i ∈ I → ∃ s : ℕ, s ≤ r ∧ Recoverable C i s
+def HasDistance {K : Type*} [Field K] {k n d : ℕ} (c : Fin n → Fin k → K) : Prop :=
+  ∀ S : Finset (Fin n),
+    Module.finrank K
+        (Submodule.span K ((fun j => c j) '' (S : Set (Fin n)))) ≤ k - 1 →
+    S.card ≤ n - d
 
-def HasDistance {n k : ℕ} {F : Type*} [Field F] (C : Fin n → Fin k → F) (d : ℕ) : Prop :=
-  ∀ S : Finset (Fin n), Module.finrank F (Submodule.span F (C '' (S : Set (Fin n)))) ≤ k - 1 → S.card ≤ n - d
+def HasInfoLoc {K : Type*} [Field K] {k n r : ℕ} (c : Fin n → Fin k → K) : Prop :=
+  ∃ I : Finset (Fin n), I.card = k ∧
+    Module.finrank K
+        (Submodule.span K ((fun j => c j) '' (I : Set (Fin n)))) = k ∧
+    ∀ i ∈ I, LocAtMost (r := r) c i
 
 def claim_1 : Prop :=
-  ∀ (n k d r : ℕ) {F : Type*} [Field F] [Fintype F] (C : Fin n → Fin k → F),
-    r < d + 3 →
-    r ∣ k →
+  ∀ (k n d r : ℕ) (K : Type*) [Field K] [Fintype K]
+    (c : Fin n → Fin k → K),
+    (hk : k ≤ n) →
+    0 < r →
     r < k →
-    n = k + k / r + (d - 2) →
-    Submodule.span F (Set.range C) = ⊤ →
-    HasDistance C d →
-    InfoLocality C r →
-    ∃ I Cprime Cdoubleprime : Set (Fin n),
-      Disjoint I Cprime ∧
-      Disjoint I Cdoubleprime ∧
-      Disjoint Cprime Cdoubleprime ∧
-      I ∪ Cprime ∪ Cdoubleprime = Set.univ ∧
-      (∀ i : Fin n, i ∈ I ∪ Cprime → LocEq C i r) ∧
-      (∀ i : Fin n, i ∈ Cdoubleprime → LocGt C i r)
+    r ∣ k →
+    r < d + 3 →
+    (n : ℤ) - (k : ℤ) = (k / r : ℤ) + (d : ℤ) - 2 →
+    Module.finrank K (Submodule.span K (Set.range c)) = k →
+    HasDistance (d := d) c →
+    HasInfoLoc (r := r) c →
+    (∀ i : Fin k, c (Fin.castLE hk i) = Pi.single i 1) →
+    ∃ I C' C'' : Finset (Fin n),
+      I ∪ C' ∪ C'' = Finset.univ ∧
+      Disjoint I C' ∧ Disjoint I C'' ∧ Disjoint C' C'' ∧
+      (∀ i ∈ I ∪ C', LocEq (r := r) c i) ∧
+      (∀ i ∈ C'', LocGt (r := r) c i)
 
 end Audit.A3680s51

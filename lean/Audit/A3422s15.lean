@@ -4,17 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3422s15
 
-def PreservesRel {D : Type} {n : ℕ} (R : (Fin n → D) → Prop) (f : D → D) : Prop :=
-  ∀ a : Fin n → D, R a → R (f ∘ a)
-def PreservesAll {D : Type} (Rel : (n : ℕ) → ((Fin n → D) → Prop)) (f : D → D) : Prop :=
-  ∀ n, PreservesRel (Rel n) f
-def ClosedDiscrete {D : Type} (S : Set (D → D)) : Prop :=
-  ∀ f : D → D, (∀ F : Finset D, ∃ g ∈ S, ∀ x ∈ F, g x = f x) → f ∈ S
-def EndSet {D : Type} (Rel : (n : ℕ) → ((Fin n → D) → Prop)) : Set (D → D) :=
-  {f | PreservesAll Rel f}
+/-- A finitary relation on `D`: an arity `n` together with a set of `n`-tuples. -/
+def Rel (D : Type) := Σ n : ℕ, Set (Fin n → D)
+
+/-- `f` preserves the relation `R` iff for all tuples `a` in `R`, the componentwise image of `a` under `f` is in `R`. -/
+def Preserves {D : Type} (R : Rel D) (f : D → D) : Prop :=
+  ∀ a ∈ R.2, (fun i => f (a i)) ∈ R.2
+
+/-- The endomorphisms of the structure with domain `D` and relations `τ`:
+unary operations which preserve all relations. -/
+def End {D : Type} (τ : Set (Rel D)) : Set (D → D) :=
+  {f | ∀ R ∈ τ, Preserves R f}
+
+/-- `g` lies in the topological closure of a set of unary functions on `D`
+(domain `D` discrete, function space with the topology of pointwise convergence):
+every finite subset of `D` is matched by some member of the set. -/
+def LocallyApproached {D : Type} (F : Set (D → D)) (g : D → D) : Prop :=
+  ∀ s : Set D, s.Finite → ∃ f ∈ F, ∀ x ∈ s, f x = g x
+
 def claim_1 : Prop :=
-  ∀ (D : Type) (Rel : (n : ℕ) → ((Fin n → D) → Prop)),
-    (∀ f ∈ EndSet Rel, ∀ g ∈ EndSet Rel, f ∘ g ∈ EndSet Rel) ∧
-    (fun x : D => x) ∈ EndSet Rel ∧ ClosedDiscrete (EndSet Rel)
+  ∀ (D : Type) (τ : Set (Rel D)),
+    (∀ f ∈ End τ, ∀ g ∈ End τ, f ∘ g ∈ End τ)
+    ∧ (id ∈ End τ)
+    ∧ (∀ g : D → D, LocallyApproached (End τ) g → g ∈ End τ)
 
 end Audit.A3422s15

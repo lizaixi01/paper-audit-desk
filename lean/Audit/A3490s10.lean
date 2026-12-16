@@ -4,35 +4,44 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3490s10
 
-open Classical in
-noncomputable def dot3 {N : ℕ} (x y : Fin N → ZMod 3) : ZMod 3 :=
+abbrev F3 (N : ℕ) : Type := Fin N → ZMod 3
+
+noncomputable instance {N : ℕ} (H : Submodule (ZMod 3) (F3 N)) : Fintype ↥H :=
+  Fintype.ofFinite ↥H
+
+noncomputable def e3 (x : ZMod 3) : ℂ :=
+  if x = 0 then 1
+  else if x = 1 then
+    (-(1 / 2 : ℂ) + (↑(Real.sqrt 3) / 2) * Complex.I)
+  else
+    (-(1 / 2 : ℂ) - (↑(Real.sqrt 3) / 2) * Complex.I)
+
+def dotProduct {N : ℕ} (x y : F3 N) : ZMod 3 :=
   ∑ i, x i * y i
-noncomputable def e3 {N : ℕ} (x y : Fin N → ZMod 3) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I * ((dot3 x y).val : ℂ) / 3)
-noncomputable def Ahat3 {N : ℕ} (A : Finset (Fin N → ZMod 3)) (x : Fin N → ZMod 3) : ℂ :=
-  ((3 : ℂ) ^ N)⁻¹ * ∑ a ∈ A, e3 a x
-open Classical in
-noncomputable def dotFunctional3 {N : ℕ} (h : Fin N → ZMod 3) :
-    (Fin N → ZMod 3) →ₗ[ZMod 3] ZMod 3 :=
-  ∑ i, (h i) • (LinearMap.proj i)
-noncomputable def annihilator3 {N : ℕ} (H : Submodule (ZMod 3) (Fin N → ZMod 3)) :
-    Submodule (ZMod 3) (Fin N → ZMod 3) :=
-  ⨅ h : H, LinearMap.ker (dotFunctional3 (h : Fin N → ZMod 3))
-noncomputable def fiberCard3 {N : ℕ} (A : Finset (Fin N → ZMod 3))
-    (H : Submodule (ZMod 3) (Fin N → ZMod 3)) (v : Fin N → ZMod 3) : ℕ :=
-  Nat.card {a : Fin N → ZMod 3 // a ∈ A ∧ a - v ∈ annihilator3 H}
-open Classical in
-noncomputable def claim_1 : Prop :=
-  ∀ (N : ℕ) (H V : Submodule (ZMod 3) (Fin N → ZMod 3))
-    (A : Finset (Fin N → ZMod 3)),
-    Module.finrank (ZMod 3) V = Module.finrank (ZMod 3) H →
-    V ⊔ annihilator3 H = ⊤ →
-    (∑ h : H, ‖Ahat3 A (h : Fin N → ZMod 3)‖ ^ 2) =
-      (Nat.card H : ℝ) / ((3 : ℝ) ^ N) ^ 2 *
-        ∑ v : V, (fiberCard3 A H (v : Fin N → ZMod 3) : ℝ) ^ 2 ∧
-    (∑ h : H, if h = 0 then 0 else ‖Ahat3 A (h : Fin N → ZMod 3)‖ ^ 2) =
-      (Nat.card H : ℝ) / ((3 : ℝ) ^ N) ^ 2 *
-        ∑ v : V, ((fiberCard3 A H (v : Fin N → ZMod 3) : ℝ) -
-          (A.card : ℝ) / (Nat.card H : ℝ)) ^ 2
+
+noncomputable def fourierTransform {N : ℕ} (A : Finset (F3 N)) (x : F3 N) : ℂ :=
+  (((3 : ℂ) ^ N)⁻¹) * ∑ a ∈ A, e3 (dotProduct a x)
+
+noncomputable def fiberSet {N : ℕ} (A : Finset (F3 N)) (H : Submodule (ZMod 3) (F3 N)) (v : F3 N) : Finset (F3 N) := by
+  classical
+  exact A.filter fun a => ∀ h ∈ H, dotProduct h (a - v) = 0
+
+def transverseToAnnihilator {N : ℕ} (H V : Submodule (ZMod 3) (F3 N)) : Prop :=
+  ∀ x : F3 N, ∃ v ∈ V, ∃ w : F3 N, (∀ h ∈ H, dotProduct h w = 0) ∧ v + w = x
+
+def claim_1 : Prop :=
+  ∀ N : ℕ,
+    ∀ A : Finset (F3 N),
+      ∀ H V : Submodule (ZMod 3) (F3 N),
+        Module.finrank (ZMod 3) V = Module.finrank (ZMod 3) H →
+        transverseToAnnihilator H V →
+        (∑ h : H, ‖fourierTransform A h‖ ^ 2 =
+          (Fintype.card H : ℝ) * (3 : ℝ) ^ (-2 * (N : ℤ)) *
+            ∑ v : V, ((fiberSet A H v).card : ℝ) ^ 2) ∧
+        (∑ h ∈ Finset.univ.filter (fun h : H => (h : F3 N) ≠ 0), ‖fourierTransform A h‖ ^ 2 =
+          (Fintype.card H : ℝ) * (3 : ℝ) ^ (-2 * (N : ℤ)) *
+            ∑ v : V,
+              (((fiberSet A H v).card : ℝ) -
+                ((A.card : ℝ) / (Fintype.card H : ℝ))) ^ 2)
 
 end Audit.A3490s10

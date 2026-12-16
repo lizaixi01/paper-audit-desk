@@ -4,53 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3370s7
 
-noncomputable def Stirling2 : ℕ → ℕ → ℕ
-  | 0, 0 => 1
-  | 0, _ + 1 => 0
-  | _ + 1, 0 => 0
-  | m + 1, k + 1 => (k + 1) * Stirling2 m (k + 1) + Stirling2 m k
+open Complex in
+noncomputable def claim1_c (N : ℕ) (Ω : Finset (ZMod N)) (u : ZMod N) : ℂ :=
+  ∑ ω ∈ Ω, Complex.exp (2 * Real.pi * Complex.I * (ω.val : ℂ) * (u.val : ℂ) / (N : ℂ))
 
-noncomputable def FFn (n : ℕ) (τ : ℝ) : ℝ :=
-  ∑ k ∈ Finset.Icc 1 n,
-    (Nat.factorial (k - 1) : ℝ) * (Stirling2 n k : ℝ) *
-      ((-1 : ℝ) ^ (n - k)) * τ ^ k
+noncomputable def claim1_H0 (N : ℕ) (Ω : Finset (ZMod N)) (T : Finset (ZMod N)) :
+    Matrix T T ℂ :=
+  fun t t' => if t = t' then 0 else claim1_c N Ω (t.val - t'.val)
 
-def succIdx {m : ℕ} (j : Fin m) : Fin m :=
-  if h : j.val + 1 < m then ⟨j.val + 1, h⟩
-  else ⟨0, lt_of_le_of_lt (Nat.zero_le _) j.isLt⟩
+noncomputable def claim1_stirling (m k : ℕ) : ℕ :=
+  ((Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin m)))).filter
+    (fun p => p.parts.card = k)).card
 
-noncomputable def tClass {m N : ℕ} [NeZero N] (t : Fin m → ZMod N)
-    (C : Finset (Fin m)) : ZMod N :=
-  ∑ a ∈ C, (t a - t (succIdx a))
+noncomputable def claim1_F (m : ℕ) (τ : ℝ) : ℝ :=
+  ∑ k ∈ Finset.Icc 1 m,
+    ((Nat.factorial (k - 1) : ℕ) : ℝ) * (claim1_stirling m k : ℝ) *
+      (-1 : ℝ) ^ (m - k) * τ ^ k
 
-noncomputable def cFourier (N : ℕ) (Ω : Finset (Fin N)) (u : ZMod N) : ℂ :=
-  ∑ ω ∈ Ω, Complex.exp (Complex.I * (2 * Real.pi * (ω.val : ℝ) * (u.val : ℝ) / (N : ℝ)))
+noncomputable def claim1_tA (N : ℕ) [NeZero N] (n : ℕ) [NeZero (2 * n)]
+    (t : Fin (2 * n) → ZMod N) (A' : Finset (Fin (2 * n))) : ZMod N :=
+  ∑ a ∈ A', (t a - t (a + 1))
 
-noncomputable def H0Entry (N : ℕ) (Ω : Finset (Fin N)) (t t' : ZMod N) : ℂ :=
-  if t = t' then 0 else cFourier N Ω (t - t')
-
-noncomputable def trH0Pow {N : ℕ} [NeZero N] (n : ℕ) (T : Finset (ZMod N))
-    (Ω : Finset (Fin N)) : ℂ :=
-  ∑ t : Fin (2 * n) → ZMod N,
-    if (∀ j, t j ∈ T) ∧ (∀ j, t j ≠ t (succIdx j)) then
-      ∏ j : Fin (2 * n), H0Entry N Ω (t j) (t (succIdx j))
-    else 0
-
-noncomputable def expTrH0Pow {N : ℕ} [NeZero N] (n : ℕ) (T : Finset (ZMod N))
-    (τ : ℝ) : ℂ :=
-  ∑ Ω : Finset (Fin N),
-    ((τ ^ Ω.card * (1 - τ) ^ (N - Ω.card) : ℝ) : ℂ) * trH0Pow n T Ω
+noncomputable def claim1_E (N : ℕ) [NeZero N] (τ : ℝ) (g : Finset (ZMod N) → ℂ) : ℂ :=
+  ∑ Ω ∈ (Finset.univ : Finset (ZMod N)).powerset,
+    (∏ _k ∈ Ω, (τ : ℂ)) * (∏ _k ∈ (Finset.univ : Finset (ZMod N)) \ Ω, (1 - τ : ℂ)) * g Ω
 
 def claim_1 : Prop :=
-  ∀ (n N : ℕ) (hn : 0 < n) [NeZero N] (T : Finset (ZMod N)) (τ : ℝ),
-    0 < τ → τ < 1 →
-    expTrH0Pow n T τ =
-      ((∑ C ∈ Finset.univ.filter (fun C : Finset (Finset (Fin (2 * n))) =>
-          ∀ a : Fin (2 * n), ∃ B ∈ C, a ∈ B ∧ ∀ B' ∈ C, a ∈ B' → B' = B),
-        ∑ t : Fin (2 * n) → ZMod N,
-          if (∀ j, t j ∈ T) ∧ (∀ j, t j ≠ t (succIdx j)) ∧
-              (∀ B ∈ C, tClass t B = 0) then
-            (N : ℝ) ^ C.card * ∏ B ∈ C, FFn B.card τ
-          else 0) : ℝ)
+  ∀ (N : ℕ) [NeZero N] (τ : ℝ) (_hτ0 : 0 ≤ τ) (_hτ1 : τ < 1)
+    (T : Finset (ZMod N)) (n : ℕ) [NeZero (2 * n)],
+    claim1_E N τ (fun Ω => ((claim1_H0 N Ω T) ^ (2 * n)).trace) =
+      ∑ p ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin (2 * n))))),
+        ∑ t ∈ (Finset.univ : Finset (Fin (2 * n) → ZMod N)).filter
+          (fun t => (∀ j : Fin (2 * n), t j ∈ T) ∧
+            (∀ j : Fin (2 * n), t j ≠ t (j + 1)) ∧
+            (∀ A' ∈ p.parts, claim1_tA N n t A' = 0)),
+          ((N : ℂ) ^ p.parts.card *
+            ∏ A' ∈ p.parts, (claim1_F A'.card τ : ℂ))
 
 end Audit.A3370s7

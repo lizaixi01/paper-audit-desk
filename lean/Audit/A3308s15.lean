@@ -1,22 +1,26 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3308s15
 
-noncomputable def claim_1 : Prop :=
-  ∀ (m n : ℕ) (alpha : Fin m → ℝ) (beta : Fin n → ℝ)
-    (lambda : Fin m → Fin n → ℝ)
-    (alpha_pos : ∀ i, 0 < alpha i)
-    (beta_pos : ∀ j, 0 < beta j)
-    (lambda_pos : ∀ i j, 0 < lambda i j)
-    (alpha_eq : ∀ i, alpha i = ∑ j, lambda i j)
-    (beta_eq : ∀ j, beta j = ∑ i, lambda i j),
-    ∃ f : ℝ → ℝ,
-      (∀ x y, 0 < x → 0 < y → deriv f x ≥ 0) ∧
-      (∀ x, 0 < x → 1 < f x) ∧
-      (∀ x y z, 0 < x → 0 < y → 0 < z →
-        f (x + z) ≤ f x ^ (z / (y + z)) * f y ^ (y / (y + z))) ∧
-      (∀ y, 1 < y → ∃ x, 0 < x ∧ f x = y)
+noncomputable def alphaVec (m n : ℕ) (lam : Fin m → Fin n → ℝ) (i : Fin m) : ℝ :=
+  ∑ j : Fin n, lam i j
+
+noncomputable def betaVec (m n : ℕ) (lam : Fin m → Fin n → ℝ) (j : Fin n) : ℝ :=
+  ∑ i : Fin m, lam i j
+
+noncomputable def fRatio (m n : ℕ) (lam : Fin m → Fin n → ℝ) (ρ : ℝ) : ℝ → ℝ :=
+  fun t =>
+    ((∏ i : Fin m, Real.Gamma (1 + alphaVec m n lam i * t)) *
+      (∏ j : Fin n, Real.Gamma (1 + betaVec m n lam j * t))) /
+      (∏ i : Fin m, ∏ j : Fin n, Real.Gamma (1 + lam i j * t)) ^ ρ
+
+def claim_1 : Prop :=
+  ∀ (m n : ℕ), 0 < m → 0 < n →
+    ∀ (lam : Fin m → Fin n → ℝ), (∀ i j, 0 < lam i j) →
+      StrictMonoOn (fRatio m n lam 2) (Set.Ioi (0 : ℝ)) ∧
+      ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun t => Real.log (fRatio m n lam 2 t)) ∧
+      fRatio m n lam 2 '' Set.Ioi (0 : ℝ) = Set.Ioi (1 : ℝ)
 
 end Audit.A3308s15

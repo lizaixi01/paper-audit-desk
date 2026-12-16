@@ -4,46 +4,51 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2940s12
 
-def flipSet {n : ℕ} (w : Fin n → Bool) (S : Finset (Fin n)) : Fin n → Bool :=
-  fun i => if i ∈ S then (if w i then false else true) else w i
+def flipBits (n : ℕ) (w : Fin n → Bool) (S : Finset (Fin n)) : Fin n → Bool :=
+  fun i => if i ∈ S then !w i else w i
 
-def shiftFun {n : ℕ} (f : (Fin n → Bool) → Bool) (T : Finset (Fin n)) : (Fin n → Bool) → Bool :=
-  fun x => f (flipSet x T)
+def sensAt (n : ℕ) (f : (Fin n → Bool) → Bool) (w : Fin n → Bool) : ℕ :=
+  (Finset.univ.filter fun i : Fin n => f w ≠ f (flipBits n w {i})).card
 
-def reorderFun {n : ℕ} (f : (Fin n → Bool) → Bool) (σ : Equiv.Perm (Fin n)) : (Fin n → Bool) → Bool :=
-  fun x => f (fun i => x (σ i))
+def sensitivity (n : ℕ) (f : (Fin n → Bool) → Bool) : ℕ :=
+  Finset.univ.sup (fun w => sensAt n f w)
 
-def bsAtLeast {n : ℕ} (f : (Fin n → Bool) → Bool) (w : Fin n → Bool) (k : ℕ) : Prop :=
-  ∃ B : Fin k → Finset (Fin n),
-    (∀ i j, i ≠ j → Disjoint (B i) (B j)) ∧
-    ∀ i, f w ≠ f (flipSet w (B i))
+noncomputable def blockSensAt (n : ℕ) (f : (Fin n → Bool) → Bool) (w : Fin n → Bool) : ℕ :=
+  sSup {k | ∃ blocks : Finset (Finset (Fin n)),
+    blocks.card = k ∧
+    (∀ B ∈ blocks, ∀ C ∈ blocks, B ≠ C → Disjoint B C) ∧
+    ∀ B ∈ blocks, f w ≠ f (flipBits n w B)}
 
-def bsGe {n : ℕ} (f : (Fin n → Bool) → Bool) (k : ℕ) : Prop :=
-  ∃ w, bsAtLeast f w k
+noncomputable def blockSensitivity (n : ℕ) (f : (Fin n → Bool) → Bool) : ℕ :=
+  Finset.univ.sup (fun w => blockSensAt n f w)
 
-def sCount {n : ℕ} (f : (Fin n → Bool) → Bool) (w : Fin n → Bool) : ℕ :=
-  (Finset.univ.filter (fun i => f w ≠ f (flipSet w {i}))).card
+def allZeros (n : ℕ) : Fin n → Bool := fun _ => false
 
-def sGe {n : ℕ} (f : (Fin n → Bool) → Bool) (k : ℕ) : Prop :=
-  ∃ w, k ≤ sCount f w
+def prefixSum {bs : ℕ} (p : Fin bs → ℕ) (i : Fin bs) : ℕ :=
+  (Finset.univ.filter fun j : Fin bs => j < i).sum p
 
-def blockInterval {n b : ℕ} (p : Fin b → ℕ) (i : Fin b) : Finset (Fin n) :=
-  Finset.univ.filter (fun idx =>
-    Finset.sum (Finset.univ.filter (fun j => j < i)) p ≤ idx.val ∧
-    idx.val < Finset.sum (Finset.univ.filter (fun j => j < i)) p + p i)
+def consecutiveBlock (n : ℕ) {bs : ℕ} (p : Fin bs → ℕ) (i : Fin bs) : Finset (Fin n) :=
+  Finset.univ.filter fun x : Fin n =>
+    prefixSum p i ≤ x.val ∧ x.val < prefixSum p i + p i
+
+def reordered (n : ℕ) (f : (Fin n → Bool) → Bool) (σ : Equiv (Fin n) (Fin n)) :
+    (Fin n → Bool) → Bool :=
+  fun w => f (fun i => w (σ i))
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (f : (Fin n → Bool) → Bool) (bound : ℕ),
-    (∀ (T : Finset (Fin n)) (k : ℕ), bsGe (shiftFun f T) k ↔ bsGe f k) ∧
-    (∀ (T : Finset (Fin n)) (k : ℕ), sGe (shiftFun f T) k ↔ sGe f k) ∧
-    ∃ T : Finset (Fin n),
-      shiftFun f T (fun _ => false) = false ∧
-      (∀ k : ℕ, bsGe (shiftFun f T) k → bsAtLeast (shiftFun f T) (fun _ => false) k) ∧
-      (bsGe f bound →
-        ∃ (p : Fin bound → ℕ) (σ : Equiv.Perm (Fin n)),
-          (∀ i, 0 < p i) ∧
-          Finset.sum Finset.univ p = n ∧
-          reorderFun (shiftFun f T) σ (fun _ => false) = false ∧
-          ∀ i, reorderFun (shiftFun f T) σ (flipSet (fun _ => false) (blockInterval p i)) = true)
+  ∀ (n bs : ℕ) (f : (Fin n → Bool) → Bool),
+    (∀ T : Finset (Fin n),
+      sensitivity n (fun x => f (flipBits n x T)) = sensitivity n f ∧
+      blockSensitivity n (fun x => f (flipBits n x T)) = blockSensitivity n f) ∧
+    (f (allZeros n) = false →
+      blockSensAt n f (allZeros n) = blockSensitivity n f →
+      bs ≤ blockSensitivity n f →
+      ∃ p : Fin bs → ℕ,
+        (∀ i : Fin bs, 0 < p i) ∧
+        (∀ i : Fin bs, prefixSum p i + p i ≤ n) ∧
+        ∃ σ : Equiv (Fin n) (Fin n),
+          reordered n f σ (allZeros n) = false ∧
+          ∀ i : Fin bs,
+            reordered n f σ (flipBits n (allZeros n) (consecutiveBlock n p i)) = true)
 
 end Audit.A2940s12

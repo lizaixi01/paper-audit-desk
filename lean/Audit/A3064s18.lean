@@ -4,32 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3064s18
 
-noncomputable def yOne (n k : ℕ) : ℝ :=
-  (1 / (Nat.factorial k : ℝ)) *
-    ∑ j ∈ Finset.range (k + 1),
-      (Nat.choose k j : ℝ) * (j : ℝ) ^ n * (1 : ℝ) ^ j
+noncomputable def y1 (n k : ℕ) (lam : ℂ) : ℂ :=
+  (1 / (Nat.factorial k : ℂ)) *
+    ∑ j ∈ Finset.range (k + 1), (k.choose j : ℂ) * (j : ℂ) ^ n * lam ^ j
 
-noncomputable def Lnum (a b : ℝ) (n k : ℕ) : ℝ :=
-  ∑ m ∈ Finset.range (k + 1),
-    (Nat.choose k m : ℝ) *
-      ((m : ℝ) * a + ((k - m : ℕ) : ℝ) * b) ^ n
+noncomputable def lucasOrder (a b : ℝ) (k n : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range (k + 1),
+    (k.choose j : ℝ) * ((j : ℝ) * a + ((k : ℝ) - (j : ℝ)) * b) ^ n
 
-noncomputable def fnum (a b : ℝ) (j : ℤ) : ℝ :=
-  (a ^ j - b ^ j) / (a - b)
+noncomputable def fibSeq (a b : ℝ) (m : ℤ) : ℝ :=
+  (a ^ m - b ^ m) / (a - b)
 
-def claim_1 : Prop :=
-  ∀ (a b c : ℝ) (n k : ℕ),
-    a + b = 1 →
-    a * b = -1 →
-    (a - b) / 2 = c →
-    c = Real.sqrt 5 / 2 →
-    Lnum a b n k =
-      (Nat.factorial k : ℝ) *
+noncomputable def claim_1 : Prop :=
+  ∀ (a b c : ℝ), a + b = 1 → a * b = -1 → (a - b) / 2 = c → c = Real.sqrt 5 / 2 →
+    ∀ (n k : ℕ), (lucasOrder a b k n : ℂ) =
+      (Nat.factorial k : ℂ) *
         ∑ j ∈ Finset.range (n + 1),
-          (Nat.choose n j : ℝ) *
-            (2 * c) ^ (n - j) *
-            yOne (n - j) k *
-            (fnum a b (j : ℤ) * (a - 2 * c * (k : ℝ) ^ j) +
-              fnum a b ((j : ℤ) - 1))
+          (n.choose j : ℂ) * (2 * (c : ℂ)) ^ (n - j) * y1 (n - j) k 1 *
+            ((fibSeq a b (j : ℤ) : ℂ) * ((a : ℂ) - 2 * (c : ℂ) * (k : ℂ) ^ j) +
+              (fibSeq a b ((j : ℤ) - 1) : ℂ))
 
 end Audit.A3064s18

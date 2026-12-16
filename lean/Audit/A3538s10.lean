@@ -4,9 +4,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3538s10
 
-noncomputable def claim_1 : Prop :=
-  ∀ x : Real, -1 < x →
-    Real.log ((10 : Real) ^ (x + 1) - 1) / Real.log 2 <
-      (x + 1) * Real.log 10 / Real.log 2
+def claim_1 : Prop := ∀ n : ℤ, 2 ≤ n → (n + 1) * Real.logb 2 10 < 10 ^ (n - 1 : ℤ)
 
 end Audit.A3538s10

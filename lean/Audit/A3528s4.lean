@@ -5,11 +5,12 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3528s4
 
 def claim_1 : Prop :=
-  ∀ n : Nat, ∀ M : Matrix (Fin n) (Fin n) ℝ,
-    M = Matrix.transpose M →
-    (∀ i : Fin n, (∑ j : Fin n, M i j = (1 : ℝ)) ∧ (∑ j : Fin n, M j i = (1 : ℝ))) →
-    (∀ i j : Fin n, (0 : ℝ) ≤ M i j) →
-    M * M = (1 : Matrix (Fin n) (Fin n) ℝ) →
-    ∃ f : Fin n ≃ Fin n, ∀ i j : Fin n, M i j = if j = f i then (1 : ℝ) else (0 : ℝ)
+  ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℝ),
+    M.transpose = M →
+    (∀ i : Fin n, ∑ j : Fin n, M i j = 1) →
+    (∀ j : Fin n, ∑ i : Fin n, M i j = 1) →
+    (∀ i j : Fin n, 0 ≤ M i j) →
+    (∀ μ : ℝ, (∃ v : Fin n → ℝ, v ≠ 0 ∧ M.mulVec v = μ • v) → μ = 1 ∨ μ = -1) →
+    ∃ σ : Equiv.Perm (Fin n), ∀ i j : Fin n, M i j = if σ i = j then 1 else 0
 
 end Audit.A3528s4

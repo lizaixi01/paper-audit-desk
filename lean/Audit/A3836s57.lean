@@ -4,56 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3836s57
 
-open Finset
+def FullRank (n k : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
+  Submodule.span F (Set.range c) = ⊤
 
-def pointDot {F : Type} [Field F] {k : ℕ} (c x : Fin k → F) : F :=
-  ∑ j, c j * x j
+def HasLocalityLE (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) (i : Fin n) : Prop :=
+  ∃ R : Finset (Fin n), R.card ≤ r ∧ (∀ j ∈ R, j ≠ i) ∧
+    ∃ coeff : Fin n → F, c i = ∑ j ∈ R, coeff j • c j
 
-def codeword {F : Type} [Field F] [DecidableEq F] {k n : ℕ}
-    (c : Fin n → (Fin k → F)) (x : Fin k → F) : Fin n → F :=
-  fun i => pointDot (c i) x
+def HasInformationLocality (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
+  ∃ I : Finset (Fin n), Submodule.span F (c '' ↑I) = ⊤ ∧
+    ∀ i ∈ I, HasLocalityLE n k r F c i
 
-def codewordWt {F : Type} [Field F] [DecidableEq F] {k n : ℕ}
-    (c : Fin n → (Fin k → F)) (x : Fin k → F) : ℕ :=
-  (Finset.univ.filter (fun i => codeword c x i ≠ 0)).card
+def HasDistance (n k d : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
+  ∀ S : Finset (Fin n),
+    (Module.finrank F (Submodule.span F (c '' ↑S)) : ℤ) ≤ (k : ℤ) - 1 →
+    (S.card : ℤ) ≤ (n : ℤ) - (d : ℤ)
 
-def codeDist {F : Type} [Field F] [DecidableEq F] {k n : ℕ}
-    (c : Fin n → (Fin k → F)) (d : ℕ) : Prop :=
-  (∀ x : Fin k → F, x ≠ 0 → d ≤ codewordWt c x) ∧
-    ∃ x : Fin k → F, x ≠ 0 ∧ codewordWt c x = d
+def IsHyperedge (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) (S : Finset (Fin n)) : Prop :=
+  S.card ≤ r + 1 ∧ ∃ coeff : Fin n → F, (∀ i ∈ S, coeff i ≠ 0) ∧
+    ∑ i ∈ S, coeff i • c i = 0
 
-def locLE {F : Type} [Field F] [DecidableEq F] {k n : ℕ}
-    (c : Fin n → (Fin k → F)) (i : Fin n) (r : ℕ) : Prop :=
-  ∃ (R : Finset (Fin n)) (lam : Fin n → F),
-    R.card ≤ r ∧ c i = ∑ j ∈ R, lam j • c j
+def StrongStructure (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
+  ∀ S : Finset (Fin n), IsHyperedge n k r F c S → S.card = r + 1 ∧
+    ∀ T : Finset (Fin n), IsHyperedge n k r F c T → S = T ∨ Disjoint S T
 
-def infoLoc {F : Type} [Field F] [DecidableEq F] {k n : ℕ}
-    (c : Fin n → (Fin k → F)) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin n),
-    I.card = k ∧
-    LinearIndependent F (fun j : {j // j ∈ I} => c j.val) ∧
-    ∀ i ∈ I, locLE c i r
-
-def edge {F : Type} [Field F] [DecidableEq F] {k n : ℕ}
-    (c : Fin n → (Fin k → F)) (r : ℕ) (S : Finset (Fin n)) : Prop :=
-  S.Nonempty ∧ S.card ≤ r + 1 ∧
-    ∃ lam : Fin n → F,
-      (∀ i ∈ S, lam i ≠ 0) ∧ ∑ i ∈ S, lam i • c i = 0
-
-def structGood {F : Type} [Field F] [DecidableEq F] {k n : ℕ}
-    (c : Fin n → (Fin k → F)) (r : ℕ) : Prop :=
-  (∀ S : Finset (Fin n), edge c r S → S.card = r + 1) ∧
-    ∀ S T : Finset (Fin n), edge c r S → edge c r T → (S ∩ T).Nonempty → S = T
+def OptimalEquality (n k d r : ℕ) : Prop :=
+  (n : ℤ) = (k : ℤ) + ((k / r : ℕ) : ℤ) + (d : ℤ) - 2
 
 def claim_1 : Prop :=
-  ∃ (r d k n : ℕ) (F : Type) (_ : Fintype F) (_ : Field F) (_ : DecidableEq F),
-    2 ≤ d ∧
-    r ∣ k ∧ r < k ∧ d + 3 ≤ r ∧
-    n = k + k / r + d - 2 ∧
-    ∃ c : Fin n → (Fin k → F),
-      LinearIndependent F c ∧
-      codeDist c d ∧
-      infoLoc c r ∧
-      ¬ structGood c r
+  ∀ (n k d r : ℕ) (F : Type*) [Field F] [Fintype F],
+    d < r + 3 → r ∣ k → r < k → 0 < r → 0 < k →
+    (∃ c : Fin n → Fin k → F,
+      FullRank n k F c ∧ HasDistance n k d F c ∧
+      HasInformationLocality n k r F c ∧ OptimalEquality n k d r ∧
+      StrongStructure n k r F c) →
+    r < d + 3
 
 end Audit.A3836s57

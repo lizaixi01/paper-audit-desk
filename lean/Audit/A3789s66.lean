@@ -4,35 +4,59 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3789s66
 
-def eSeq (i : ℕ) : ℕ → ℚ := fun j => if j = i then 1 else 0
-def supp (rho : ℕ → ℚ) : Set ℕ := {i | rho i ≠ 0}
-def IsMinIdx (rho : ℕ → ℚ) (delta : ℤ) : Prop :=
-  (∀ i : ℕ, rho i ≠ 0 → delta ≤ (i : ℤ)) ∧
-  ((delta = -1 ∧ ∀ i : ℕ, rho i = 0) ∨ ∃ m : ℕ, delta = (m : ℤ) ∧ rho m ≠ 0)
-def IsMaxIdx (rho : ℕ → ℚ) (Delta : ℤ) : Prop :=
-  (∀ i : ℕ, rho i ≠ 0 → (i : ℤ) ≤ Delta) ∧
-  ((Delta = -1 ∧ ∀ i : ℕ, rho i = 0) ∨ ∃ m : ℕ, Delta = (m : ℤ) ∧ rho m ≠ 0)
-def upd1 (rho : ℕ → ℚ) (d D : ℕ) : ℕ → ℚ :=
-  fun j => rho j - rho d * eSeq d j - ((d : ℚ) / (D : ℚ)) * rho d * eSeq D j
-def upd2 (rho : ℕ → ℚ) (d D : ℕ) : ℕ → ℚ :=
-  fun j => rho j - ((D : ℚ) / (d : ℚ)) * rho D * eSeq d j - rho D * eSeq D j
-def Step (rho rho' : ℕ → ℚ) : Prop :=
-  ∃ d D : ℕ, IsMinIdx rho (d : ℤ) ∧ IsMaxIdx rho (D : ℤ) ∧
-    (((d : ℚ) * rho d ≤ (D : ℚ) * rho D) ∧ rho' = upd1 rho d D ∨
-     ((D : ℚ) * rho D ≤ (d : ℚ) * rho d) ∧ rho' = upd2 rho d D)
-def claim_1 : Prop :=
-  ∀ (lam : ℝ) (rho : ℕ → ℚ),
-    0 < lam →
-    (∀ i : ℕ, 0 ≤ rho i) →
-    (∃ N : ℕ, ∀ i : ℕ, N ≤ i → rho i = 0) →
-    (∀ d D : ℕ, IsMinIdx rho (d : ℤ) → IsMaxIdx rho (D : ℤ) →
-      (d : ℚ) * rho d ≤ (D : ℚ) * rho D →
-      supp (upd1 rho d D) ⊂ supp rho ∧
-      (supp (upd1 rho d D)).ncard < (supp rho).ncard) ∧
-    (∀ d D : ℕ, IsMinIdx rho (d : ℤ) → IsMaxIdx rho (D : ℤ) →
-      (D : ℚ) * rho D ≤ (d : ℚ) * rho d →
-      supp (upd2 rho d D) ⊂ supp rho ∧
-      (supp (upd2 rho d D)).ncard < (supp rho).ncard) ∧
-    ¬ ∃ seq : ℕ → ℕ → ℚ, seq 0 = rho ∧ ∀ k : ℕ, Step (seq k) (seq (k + 1))
+noncomputable def deltaOf (ρ : ℕ →₀ ℚ) : ℤ :=
+  if h : ρ.support.Nonempty then (ρ.support.min' h : ℤ) else -1
+
+noncomputable def DeltaOf (ρ : ℕ →₀ ℚ) : ℤ :=
+  if h : ρ.support.Nonempty then (ρ.support.max' h : ℤ) else -1
+
+noncomputable def eOf (i : ℕ) : ℕ →₀ ℚ :=
+  Finsupp.single i 1
+
+noncomputable def PKab (a b : ℕ) (lam : ℝ) : ℝ :=
+  (1 + lam) ^ a + (1 + lam) ^ b - 1
+
+noncomputable def upd1 (ρ : ℕ →₀ ℚ) : ℕ →₀ ℚ :=
+  ρ - (ρ (deltaOf ρ).toNat) • eOf (deltaOf ρ).toNat
+    - (((deltaOf ρ : ℚ) / (DeltaOf ρ : ℚ)) * ρ (deltaOf ρ).toNat) • eOf (DeltaOf ρ).toNat
+
+noncomputable def upd2 (ρ : ℕ →₀ ℚ) : ℕ →₀ ℚ :=
+  ρ - (((DeltaOf ρ : ℚ) / (deltaOf ρ : ℚ)) * ρ (DeltaOf ρ).toNat) • eOf (deltaOf ρ).toNat
+    - (ρ (DeltaOf ρ).toNat) • eOf (DeltaOf ρ).toNat
+
+noncomputable def updStep (ρ : ℕ →₀ ℚ) : ℕ →₀ ℚ :=
+  if deltaOf ρ = -1 then ρ
+  else if (deltaOf ρ : ℚ) * ρ (deltaOf ρ).toNat ≤ (DeltaOf ρ : ℚ) * ρ (DeltaOf ρ).toNat then upd1 ρ
+  else upd2 ρ
+
+noncomputable def fmaxFuel : ℕ → (ℕ →₀ ℚ) → ℝ → ℝ
+  | 0, _, _ => 1
+  | n + 1, ρ, lam =>
+      if deltaOf ρ = -1 then
+        (2 : ℝ) ^ (ρ 0 : ℝ)
+      else if (deltaOf ρ : ℚ) * ρ (deltaOf ρ).toNat ≤ (DeltaOf ρ : ℚ) * ρ (DeltaOf ρ).toNat then
+        (PKab (deltaOf ρ).toNat (DeltaOf ρ).toNat lam) ^ ((ρ (deltaOf ρ).toNat : ℝ) / (DeltaOf ρ : ℝ))
+          * fmaxFuel n (upd1 ρ) lam
+      else
+        (PKab (deltaOf ρ).toNat (DeltaOf ρ).toNat lam) ^ ((ρ (DeltaOf ρ).toNat : ℝ) / (deltaOf ρ : ℝ))
+          * fmaxFuel n (upd2 ρ) lam
+
+noncomputable def fmax (ρ : ℕ →₀ ℚ) (lam : ℝ) : ℝ :=
+  fmaxFuel ρ.support.card ρ lam
+
+noncomputable def claim_1 : Prop :=
+  ∀ lam : ℝ, 0 < lam → ∀ ρ : ℕ →₀ ℚ, (∀ i : ℕ, 0 ≤ ρ i) →
+    (deltaOf ρ = -1 → fmax ρ lam = (2 : ℝ) ^ (ρ 0 : ℝ)) ∧
+    ((deltaOf ρ ≠ -1 ∧ (deltaOf ρ : ℚ) * ρ (deltaOf ρ).toNat ≤ (DeltaOf ρ : ℚ) * ρ (DeltaOf ρ).toNat) →
+      fmax ρ lam =
+        (PKab (deltaOf ρ).toNat (DeltaOf ρ).toNat lam) ^ ((ρ (deltaOf ρ).toNat : ℝ) / (DeltaOf ρ : ℝ))
+          * fmax (upd1 ρ) lam ∧
+      (upd1 ρ).support ⊂ ρ.support) ∧
+    ((deltaOf ρ ≠ -1 ∧ (DeltaOf ρ : ℚ) * ρ (DeltaOf ρ).toNat ≤ (deltaOf ρ : ℚ) * ρ (deltaOf ρ).toNat) →
+      fmax ρ lam =
+        (PKab (deltaOf ρ).toNat (DeltaOf ρ).toNat lam) ^ ((ρ (DeltaOf ρ).toNat : ℝ) / (deltaOf ρ : ℝ))
+          * fmax (upd2 ρ) lam ∧
+      (upd2 ρ).support ⊂ ρ.support) ∧
+    ∃ N : ℕ, deltaOf (updStep^[N] ρ) = -1
 
 end Audit.A3789s66

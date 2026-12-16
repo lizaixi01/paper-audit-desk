@@ -4,38 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3696s3
 
-noncomputable def l2sq {J : Type*} [Fintype J] (c : J → ℝ) : ℝ :=
-  ∑ j, c j ^ 2
+noncomputable def deltaS {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (S : ℕ) : ℝ :=
+  sInf {δ : ℝ | ∀ T : Finset (Fin m), T.card ≤ S → ∀ c : Fin m → ℝ,
+    (1 - δ) * (∑ j ∈ T, (c j) ^ 2) ≤
+      (∑ i : Fin p, (∑ j ∈ T, F i j * c j) ^ 2) ∧
+    (∑ i : Fin p, (∑ j ∈ T, F i j * c j) ^ 2) ≤
+      (1 + δ) * (∑ j ∈ T, (c j) ^ 2)}
 
-noncomputable def matVec {p : ℕ} {J : Type*} [Fintype J]
-    (F : Matrix (Fin p) J ℝ) (c : J → ℝ) : Fin p → ℝ :=
-  fun i => ∑ j, F i j * c j
+noncomputable def thetaSSprime {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (S S' : ℕ) : ℝ :=
+  sInf {θ : ℝ | ∀ T T' : Finset (Fin m), Disjoint T T' → T.card ≤ S → T'.card ≤ S' →
+    ∀ c c' : Fin m → ℝ,
+      |(∑ i : Fin p, (∑ j ∈ T, F i j * c j) * (∑ j ∈ T', F i j * c' j))| ≤
+        θ * Real.sqrt (∑ j ∈ T, (c j) ^ 2) * Real.sqrt (∑ j ∈ T', (c' j) ^ 2)}
 
-noncomputable def deltaS {p : ℕ} {J : Type*} [Fintype J]
-    (F : Matrix (Fin p) J ℝ) (S : ℕ) : ℝ :=
-  sInf {δ : ℝ | ∀ T : Finset J, T.card ≤ S → ∀ c : J → ℝ,
-    (∀ j, j ∉ T → c j = 0) →
-    (1 - δ) * l2sq c ≤ l2sq (matVec F c) ∧ l2sq (matVec F c) ≤ (1 + δ) * l2sq c}
+noncomputable def thetaS {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (S : ℕ) : ℝ :=
+  thetaSSprime F S S
 
-noncomputable def thetaSS {p : ℕ} {J : Type*} [Fintype J]
-    (F : Matrix (Fin p) J ℝ) (S S' : ℕ) : ℝ :=
-  sInf {θ : ℝ | ∀ T T' : Finset J, Disjoint T T' → T.card ≤ S → T'.card ≤ S' →
-    ∀ c c' : J → ℝ, (∀ j, j ∉ T → c j = 0) → (∀ j, j ∉ T' → c' j = 0) →
-    |∑ i, matVec F c i * matVec F c' i| ≤
-      θ * Real.sqrt (l2sq c) * Real.sqrt (l2sq c')}
-
-noncomputable def thetaS {p : ℕ} {J : Type*} [Fintype J]
-    (F : Matrix (Fin p) J ℝ) (S : ℕ) : ℝ :=
-  thetaSS F S S
+def l1norm {m : ℕ} (d : Fin m → ℝ) : ℝ :=
+  ∑ j : Fin m, |d j|
 
 def claim_1 : Prop :=
-  ∀ (p : ℕ) (J : Type*) [Fintype J] (F : Matrix (Fin p) J ℝ) (S : ℕ),
-    1 ≤ S →
-    deltaS F S + thetaS F S + thetaSS F S (2 * S) < 1 →
-    ∀ (T : Finset J) (c : J → ℝ),
-      (∀ j, j ∉ T → c j = 0) → T.card ≤ S →
-      ∀ d : J → ℝ, matVec F d = matVec F c →
-        (∑ j, |c j|) ≤ (∑ j, |d j|) ∧
-        ((∑ j, |d j|) = (∑ j, |c j|) → d = c)
+  ∀ (p m : ℕ) (F : Matrix (Fin p) (Fin m) ℝ) (S : ℕ),
+    1 ≤ S → S ≤ m → S + S ≤ m → S + 2 * S ≤ m →
+    deltaS F S + thetaS F S + thetaSSprime F S (2 * S) < 1 →
+    ∀ (T : Finset (Fin m)) (c : Fin m → ℝ),
+      T.card ≤ S → (∀ j : Fin m, j ∉ T → c j = 0) →
+      ∀ d : Fin m → ℝ, F.mulVec d = F.mulVec c →
+        l1norm c ≤ l1norm d ∧ (l1norm d ≤ l1norm c → d = c)
 
 end Audit.A3696s3

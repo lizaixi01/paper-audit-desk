@@ -4,31 +4,53 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3663s39
 
+def HasLocRep {n k : ℕ} {F : Type} [Field F] [DecidableEq F]
+    (c : Fin n → (Fin k → F)) (i : Fin n) (r : ℕ) : Prop :=
+  ∃ L : Finset (Fin n), ∃ lam : Fin n → F,
+    i ∉ L ∧ L.card = r ∧ c i = ∑ j ∈ L, lam j • c j
+
+noncomputable def locVal {n k : ℕ} {F : Type} [Field F] [DecidableEq F]
+    (c : Fin n → (Fin k → F)) (i : Fin n) : ℕ :=
+  sInf {r : ℕ | HasLocRep c i r}
+
+def suppFinset {k : ℕ} {F : Type} [Zero F] [DecidableEq F]
+    (v : Fin k → F) : Finset (Fin k) :=
+  Finset.univ.filter (fun a => v a ≠ 0)
+
+def PrimePowNat (q : ℕ) : Prop :=
+  ∃ p e : ℕ, Nat.Prime p ∧ 0 < e ∧ p ^ e = q
+
 def claim_1 : Prop :=
-  ∀ {α : Type*} [Field α] [DecidableEq α] {k n r d : ℕ}
-    (C I C' C'' : Finset (Fin k → α))
-    (h_r_pos : 0 < r)
-    (h_k_pos : 0 < k)
-    (h_r_lt_k : r < k)
-    (h_r_dvd_k : r ∣ k)
-    (h_d_lt : d < r + 3)
-    (h_d_ge : 2 ≤ d)
-    (h_n : n = k + k / r + d - 2)
-    (h_C_card : C.card = n)
-    (h_partition : C = I ∪ C' ∪ C'')
-    (h_disjoint_IC' : Disjoint I C')
-    (h_disjoint_IC'' : Disjoint I C'')
-    (h_disjoint_C'C'' : Disjoint C' C'')
-    (h_I_card : I.card = k)
-    (h_C'_card : C'.card = k / r)
-    (h_C''_card : C''.card = d - 2)
-    (h_C'_supp_disjoint : ∀ a ∈ C', ∀ b ∈ C', a ≠ b → ∀ i : Fin k, a i ≠ 0 → b i ≠ 0 → False)
-    (h_C'_wt : ∀ c ∈ C', (Finset.univ.filter (fun i : Fin k => c i ≠ 0)).card = r)
-    (h_C''_wt : ∀ c ∈ C'', (Finset.univ.filter (fun i : Fin k => c i ≠ 0)).card = k)
-    (c'' : Fin k → α)
-    (h_c'' : c'' ∈ C'')
-    (ℓ : ℕ)
-    (h_ℓ : (∃ (R : Finset (Fin k → α)) (g : (Fin k → α) → α), R ⊆ C ∧ R.card = ℓ ∧ c'' = ∑ j ∈ R, g j • j) ∧ ∀ m : ℕ, m < ℓ → ¬ ∃ (R : Finset (Fin k → α)) (g : (Fin k → α) → α), R ⊆ C ∧ R.card = m ∧ c'' = ∑ j ∈ R, g j • j),
-    ∃ (L : Finset (Fin k → α)), L ⊆ C ∧ L.card = ℓ ∧ c'' = ∑ i ∈ L, i
+  ∀ (n k d r q : ℕ) (F : Type) [Field F] [Fintype F] [DecidableEq F],
+    PrimePowNat q → Fintype.card F = q →
+    0 < r → r < k → r ∣ k → d < r + 3 →
+    (n : ℤ) = (k : ℤ) + ((k / r : ℕ) : ℤ) + (d : ℤ) - 2 →
+    ∀ c : Fin n → (Fin k → F),
+      Function.Injective c →
+      (∀ S : Finset (Fin n),
+        (Module.finrank F (Submodule.span F (c '' (S : Set (Fin n)))) : ℤ)
+          ≤ (k : ℤ) - 1 →
+        (S.card : ℤ) ≤ (n : ℤ) - (d : ℤ)) →
+      (∃ e : Fin k → Fin n, Function.Injective e ∧
+        ∀ a : Fin k, c (e a) = Pi.single a 1) →
+      (∃ I : Finset (Fin n),
+        (∀ i ∈ I, locVal c i ≤ r) ∧
+        Module.finrank F (Submodule.span F (c '' (I : Set (Fin n)))) = k) →
+      ∃ I : Finset (Fin n), ∃ P : Finset (Fin n), ∃ Q : Finset (Fin n),
+        I.card = k ∧ P.card = k / r ∧ (Q.card : ℤ) = (d : ℤ) - 2 ∧
+        Disjoint I P ∧ Disjoint I Q ∧ Disjoint P Q ∧
+        I ∪ P ∪ Q = Finset.univ ∧
+        (∃ e : Fin k → Fin n, Function.Injective e ∧
+          (∀ a : Fin k, c (e a) = Pi.single a 1) ∧
+          (∀ i : Fin n, i ∈ I ↔ i ∈ Set.range e)) ∧
+        (∀ i ∈ P, (suppFinset (c i)).card = r) ∧
+        (∀ i ∈ P, ∀ j ∈ P, i ≠ j →
+          Disjoint (suppFinset (c i)) (suppFinset (c j))) ∧
+        (∀ a : Fin k, ∃ i ∈ P, a ∈ suppFinset (c i)) ∧
+        (∀ i ∈ Q, ∀ a : Fin k, c i a ≠ 0) ∧
+        ∀ i ∈ Q,
+          ∃ L : Finset (Fin n), ∃ lam : Fin n → F,
+            i ∉ L ∧ L.card = locVal c i ∧
+            c i = ∑ j ∈ L, lam j • c j
 
 end Audit.A3663s39

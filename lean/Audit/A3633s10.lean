@@ -4,38 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3633s10
 
-open MeasureTheory Real Set
+def AdjacentDb {U : Type*} {n : ℕ} (x y : Fin n → U) : Prop :=
+  ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
 
-noncomputable def gaussDensity (m σ : ℝ) : ℝ → ℝ :=
-  fun y => Real.exp (-((y - m)^2) / (2 * σ^2)) / (Real.sqrt (2 * Real.pi) * σ)
+def DifferExactly {U : Type*} {n : ℕ} (s : ℕ) (x y : Fin n → U) : Prop :=
+  Set.ncard {i | x i ≠ y i} = s
 
-def Adj {α : Type} {n : ℕ} (x y : Fin n → α) : Prop :=
-  ∃ i : Fin n, x i ≠ y i ∧ ∀ j : Fin n, j ≠ i → x j = y j
+def Sensitivity {U : Type*} {n : ℕ} (f : (Fin n → U) → ℝ) (Δf : ℝ) : Prop :=
+  ∀ x y, AdjacentDb x y → |f x - f y| ≤ Δf
 
-noncomputable def sens {α : Type} {n : ℕ} (f : (Fin n → α) → ℝ) : ℝ :=
-  sSup {r : ℝ | ∃ x y : Fin n → α, Adj x y ∧ r = |f x - f y|}
+noncomputable def privacyLoss (P Q : MeasureTheory.Measure ℝ) (y : ℝ) : ℝ :=
+  Real.log (P.rnDeriv Q y).toReal
 
-noncomputable def gaussMech {α : Type} {n : ℕ} (f : (Fin n → α) → ℝ) (σ : ℝ) (x : Fin n → α) : ℝ → ℝ :=
-  gaussDensity (f x) σ
+noncomputable def SubGDiv (P Q : MeasureTheory.Measure ℝ) (μ τ : ℝ) : Prop :=
+  (∫ y, privacyLoss P Q y ∂P) ≤ μ ∧
+  MeasureTheory.Measure.support P = MeasureTheory.Measure.support Q ∧
+  ∀ lam : ℝ, (∫ y, Real.exp (lam * (privacyLoss P Q y - ∫ z, privacyLoss P Q z ∂P)) ∂P) ≤ Real.exp (lam ^ 2 * τ ^ 2 / 2)
 
-noncomputable def lossDens (p q : ℝ → ℝ) : ℝ → ℝ :=
-  fun y => Real.log (p y / q y)
-
-noncomputable def expectedLoss (p q : ℝ → ℝ) : ℝ :=
-  ∫ y, p y * lossDens p q y ∂volume
-
-noncomputable def subgDivergence (p q : ℝ → ℝ) (μ τ : ℝ) : Prop :=
-  expectedLoss p q ≤ μ ∧
-    ∀ lam : ℝ,
-      ∫ y, p y * Real.exp (lam * (lossDens p q y - expectedLoss p q)) ∂volume
-        ≤ Real.exp (lam^2 * τ^2 / 2)
+noncomputable def gaussianMechanism {U : Type*} {n : ℕ} (f : (Fin n → U) → ℝ) (σ : ℝ) (x : Fin n → U) : MeasureTheory.Measure ℝ :=
+  ProbabilityTheory.gaussianReal (f x) ⟨σ ^ 2, sq_nonneg σ⟩
 
 def claim_1 : Prop :=
-  ∀ (α : Type) (n : ℕ) (f : (Fin n → α) → ℝ) (σ : ℝ),
-    0 < σ →
-      ∀ (s : ℕ) (x y : Fin n → α),
-        {i : Fin n | x i ≠ y i}.ncard = s →
-          subgDivergence (gaussMech f σ x) (gaussMech f σ y)
-            (((s * sens f / σ)^2) / 2) (s * sens f)
+  ∀ {U : Type*} {n : ℕ} (f : (Fin n → U) → ℝ) (Δf σ : ℝ), 0 < σ → Sensitivity f Δf →
+    ∀ (s : ℕ) (x y : Fin n → U), DifferExactly s x y →
+      SubGDiv (gaussianMechanism f σ x) (gaussianMechanism f σ y) (((s : ℝ) * Δf / σ) ^ 2 / 2) ((s : ℝ) * Δf)
 
 end Audit.A3633s10

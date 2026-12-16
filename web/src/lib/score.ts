@@ -19,6 +19,7 @@ export const SCORE_KINDS: readonly ScoreKind[] = [
   { kind: 'problem', label: '找到问题', unit: '篇', base: 30 },
   { kind: 'problem_misprint', label: '找到问题（基础分：笔误、轻微或待定性）', unit: '篇', base: 5 },
   { kind: 'peer', label: '复核', unit: '篇', base: 10 },
+  { kind: 'recommend', label: '推荐论文', unit: '篇', base: 5 },
   { kind: 'correct', label: '指出形式化写错（旧）', unit: '篇', base: 15 },
   { kind: 'prove', label: '证明（旧）', unit: '条', base: 8 },
   { kind: 'formalise', label: '形式化（旧）', unit: '篇', base: 5 },
@@ -40,11 +41,12 @@ export interface ScoreRule {
 }
 
 export const SCORE_RULES: readonly ScoreRule[] = [
-  { label: '审完一篇论文（大家合起来覆盖全部结论，三分之二以上证明或证伪；按覆盖条数分）', points: '20 × 倍数', unit: '篇' },
+  { label: '审完一篇论文（大家合起来覆盖全部主结论，写成命题的三分之二以上证明或证伪；按证完的条数占全部主结论的比例，分给写出这些命题的人；跳过的不给分，同一条只归最先证完的那一份）', points: '20 × 倍数', unit: '篇' },
   { label: '证出论文的主定理', points: '+30 × 倍数', unit: '篇' },
   { label: '找到论文的问题（Lean 确认，自动关卡定性为实质性；从基础分补到这一档）', points: '+30 × 倍数', unit: '篇' },
   { label: '找到问题的基础分（Lean 确认后先记；定性为笔误或轻微问题就停在这一档；定性只升不降，Lean 确认被撤销时撤回）', points: '+5 × 倍数', unit: '篇' },
   { label: '复核别人的论文（交一份审一份：派给你的命题照原文盲写第二版，并和原版证出等价）', points: '+10 × 倍数', unit: '篇' },
+  { label: '推荐论文（你推荐的论文被别人审完，或被别人找到实质性问题；每篇一次，只推荐或只进待领池不给分）', points: '+5 × 倍数', unit: '篇' },
 ]
 
 /** 倍数的几个参考点（与 bountyOf 一致），用于规则抽屉。 */

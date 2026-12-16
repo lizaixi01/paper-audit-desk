@@ -1,16 +1,21 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useData } from '../lib/useData'
 import { useVisitedPanel } from '../lib/useVisit'
 import { useInView } from '../lib/useInView'
+import type { Drain } from '../lib/aiProgress'
 import { bjTime, buildAiTodo, type TodoLane, type TodoStage } from '../lib/aiTodo'
 import { cx } from '../lib/cx'
 import { paperUrl } from '../lib/site'
+import { snapshot } from '../lib/content'
+import { fmtInt } from '../lib/format'
+import AiProgress from './AiProgress'
 import Readout from './Readout'
 import Skeleton from './Skeleton'
 import ErrorBar from './ErrorBar'
 
 const SHOW = 30
+const RELOAD = 600_000 // 数据约 10 分钟发布一次（sync-pages），开着的页面跟着重取
 
 const hoursText = (h: number) => (h < 1 ? Math.max(1, Math.round(h * 60)) + ' 分钟' : h < 48 ? h.toFixed(1) + ' 小时' : (h / 24).toFixed(1) + ' 天')
 
@@ -31,9 +36,14 @@ function AiTodoBody() {
   const m = useMemo(() => buildAiTodo(lean, data.ai_usage, data.proposals, { duties: data.duties }),
     [lean, data.ai_usage, data.proposals, data.duties])
   const [open, setOpen] = useState<string | null>(null)
+  useEffect(() => {
+    if (snapshot) return   // 离线快照有自己的更新（lib/live.ts）
+    const timer = setInterval(() => { if (!document.hidden) retry() }, RELOAD)
+    return () => clearInterval(timer)
+  }, [retry])
 
   if (loading && !lean) return <Skeleton rows={4} height={56} />
-  if (error || !lean) return <ErrorBar onRetry={retry} />
+  if (!lean) return <ErrorBar onRetry={retry} />
 
   const max = Math.max(1, ...m.stages.map((s) => s.items.length))
   const [fast, slow] = m.lanes
@@ -43,6 +53,7 @@ function AiTodoBody() {
 
   return (
     <div className="queue-body grid gap-[34px]">
+      {error && <ErrorBar message="最新数据没取到，下面是之前的" onRetry={retry} />}
       {m.authErrors.length > 0 && (
         <div
           role="alert"
@@ -62,13 +73,16 @@ function AiTodoBody() {
       <div className="grid grid-cols-2 gap-[21px] md:grid-cols-4">
         <Readout count={m.total} label="件任务等待处理" tone="amber" />
         <Readout value={laneTime(fast)} label={laneHint(fast)} />
-        <Readout value={laneTime(slow)} label={laneHint(slow)} />
+        <Readout value={slowTime(slow, m.drain)} label={slowHint(slow, m.drain)} />
         <Readout
           value={m.cost == null ? '—' : m.cost < 1 ? '< 1 元' : '约 ' + Math.round(m.cost) + ' 元'}
           label={budgetLabel}
           tone={m.cost != null && m.remaining != null && m.cost > m.remaining ? 'vermilion' : 'default'}
         />
       </div>
+
+      <AiProgress usage={data.ai_usage} rewrites={m.rewrites} legacy={m.legacy}
+        gaveUp={m.stages.find((s) => s.key === 'second')?.gaveUp || 0} />
 
       <div className="grid gap-[21px]">
         {m.lanes.map((lane) => (
@@ -77,7 +91,7 @@ function AiTodoBody() {
       </div>
 
       <p className="text-xs leading-5 text-dim">
-        两组任务并行处理，预计用时根据各组近期巡检记录和每轮配额计算。达到重试上限的任务交由人工处理。
+        两组任务并行处理，审核与反馈的用时按近期巡检记录和每轮配额算；Lean 编译的按近 6 小时队列净减少的件数算，其中包括试满次数停住、没做成的。达到重试上限的任务交由人工处理。
         {m.lastRound && <> 最近一轮巡检 <span className="num text-ink">{bjTime(m.lastRound)}</span>（北京时间）。</>}
       </p>
     </div>
@@ -92,6 +106,17 @@ function laneTime(l: TodoLane): string {
 function laneHint(l: TodoLane): string {
   if (!l.rounds) return l.label + '已清空'
   return l.label + ' · ' + l.total.toLocaleString('en-US') + ' 件，约 ' + l.rounds + ' 轮'
+}
+
+// 第二版与等价会重试、重写后再排队，「每轮做几件」远大于净减少；有近期积压快照时按队列净减少的速度估。
+function slowTime(l: TodoLane, d: Drain | null): string {
+  if (!l.total || !d) return laneTime(l)
+  return d.perHour > 0 ? '约 ' + hoursText(l.total / d.perHour) : '没在减少'
+}
+
+function slowHint(l: TodoLane, d: Drain | null): string {
+  if (!l.total || !d) return laneHint(l)
+  return l.label + ' · ' + fmtInt(l.total) + ' 件，队列每小时净' + (d.perHour >= 0 ? '减 ' : '增 ') + fmtInt(Math.round(Math.abs(d.perHour))) + ' 件（含试满停住的）'
 }
 
 function LaneBlock({ lane, max, open, onToggle }: { lane: TodoLane; max: number; open: string | null; onToggle: (k: string) => void }) {

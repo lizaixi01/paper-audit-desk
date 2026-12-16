@@ -143,14 +143,14 @@ describe('buildAiTodo', () => {
   it('queues unclear comparisons for a rewrite until the cap, and does not count concluded ones as given up', () => {
     const extra = structuredClone(lean) as unknown as { forms: Record<string, object>; claims: Record<string, Record<string, unknown>> }
     const unclear = { outcome: 'unclear', verdicts: [{ equivalent: false, matches: 'first' }, { equivalent: false, matches: 'first' }] }
-    // A1.claim_1：说不清、第二版只重写过一次 → 还能重写，算待办
-    Object.assign(extra.claims['A1.claim_1'], { ai_equiv: { tries: 3 }, differ: unclear, second_redone: 'x' })
+    // A1.claim_1：说不清、第二版没重写过 → 还能重写，算待办
+    Object.assign(extra.claims['A1.claim_1'], { ai_equiv: { tries: 3 }, differ: unclear })
     const run = () => buildAiTodo(extra as unknown as LeanData, usage, undefined, { peerSecond: false }).stages.find((s) => s.key === 'second')!
     let stage = run()
     expect(stage.items.map((i) => [i.id, i.tag])).toEqual([['A5.claim_1', undefined], ['A1.claim_1', '重写第二版']])
     expect(stage.gaveUp).toBe(0)
-    // 重写满 3 次 → 停住，算试满没做完
-    extra.claims['A1.claim_1'].second_redos = 3
+    // 重写过 1 次 → 停住，算试满没做完
+    extra.claims['A1.claim_1'].second_redos = 1
     stage = run()
     expect(stage.items.map((i) => i.id)).toEqual(['A5.claim_1'])
     expect(stage.gaveUp).toBe(1)
@@ -186,6 +186,25 @@ describe('buildAiTodo', () => {
     expect(p.items.map((x) => x.id)).toEqual(['2501.00002', '2501.00003'])
     expect(p.gaveUp).toBe(1)
     expect(p.limit).toBe(30)
+  })
+
+  it('splits the second-version queue by rewrites, adding up to the stage', () => {
+    const c = (n: number, more: object) => [`A4.claim_${n}`, { id: `A4.claim_${n}`, form: 'A4', paper: 'p', user: 'x', label: 'T' + n, status: 'refuted', reviews: [], equiv: [], result: { issue: n }, ...more }]
+    const r = buildAiTodo({ forms: { A4: { id: 'A4', paper: 'p', user: 'x', issue: 1, at: '2026-12-14T00:00:00Z', coverage: { results: [1], main: 'T1' } } },
+      claims: Object.fromEntries([c(1, {}), c(2, { second_redone: '2026-12-15' }), c(3, { second_redos: 3 }), c(4, { second_redos: 3 })]) } as unknown as LeanData)
+    expect(r.rewrites).toEqual([1, 3])
+    expect(r.legacy).toBe(4)
+    expect(r.stages.find((x) => x.key === 'second')?.items).toHaveLength(4)
+  })
+
+  it('turns the net drain into rounds so time, rounds and cost agree', () => {
+    const u = (t: string, second: number): AiUsageRow => ({ at: `2026-12-16T${t}:00Z`, lane: 'slow', seconds: 1800, cost: 2, done: { second: 50 }, backlog: { second, equiv: 0 } })
+    const r = buildAiTodo({ forms: { A4: { id: 'A4', paper: 'p', user: 'x', issue: 1, at: '2026-12-14T00:00:00Z', coverage: { results: [1], main: 'T1' } } },
+      claims: Object.fromEntries([1, 2, 3].map((n) => [`A4.claim_${n}`, { id: `A4.claim_${n}`, form: 'A4', paper: 'p', user: 'x', label: 'T' + n, status: 'refuted', reviews: [], equiv: [], result: { issue: n } }])) } as unknown as LeanData,
+    [u('00:00', 7), u('04:00', 3)], undefined, { now: Date.parse('2026-12-16T04:10:00Z') })
+    expect(r.drain?.perHour).toBe(1)
+    expect(r.stages.find((x) => x.key === 'second')?.rounds).toBe(6)   // 3 件 ÷ 每小时 1 件 = 3 小时，每轮半小时
+    expect(r.cost).toBe(12)
   })
 
   it('copes with no data', () => {

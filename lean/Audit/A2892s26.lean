@@ -4,44 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2892s26
 
-noncomputable def divisorSum (k : ℕ) : ℂ := ∑ d ∈ Nat.divisors k, (d : ℂ)
-
-noncomputable def paperQ (τ : ℂ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
-
-noncomputable def paperE2 (τ : ℂ) : ℂ :=
-  1 - 24 * ∑' k : ℕ, divisorSum (k + 1) * paperQ τ ^ (k + 1)
-
-noncomputable def paperE2n (n : ℕ) (τ : ℂ) : ℂ :=
-  (paperE2 (n * τ) - paperE2 τ) / ((n : ℂ) - 1)
-
-def paperGammaZero (n : ℕ) (M : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
-  M 1 0 % (n : ℤ) = 0
-
-noncomputable def paperWeightTwoAt (n : ℕ) (τ : ℂ) : Prop :=
-  ∀ M : Matrix.SpecialLinearGroup (Fin 2) ℤ,
-    paperGammaZero n (M : Matrix (Fin 2) (Fin 2) ℤ) →
-      M 1 0 = 0 ∨
-      paperE2n n ((M 0 0 * τ + M 0 1) / (M 1 0 * τ + M 1 1)) =
-        ((M 1 0 : ℂ) * τ + M 1 1) ^ 2 *
-          paperE2n n τ
-
-noncomputable def paperQuasiModularAt (τ : ℂ) : Prop :=
-  ∀ M : Matrix.SpecialLinearGroup (Fin 2) ℤ,
-    M 1 0 = 0 ∨
-    paperE2 ((M 0 0 * τ + M 0 1) / (M 1 0 * τ + M 1 1)) =
-      ((M 1 0 : ℂ) * τ + M 1 1) ^ 2 * paperE2 τ -
-        (12 / (2 * Real.pi * Complex.I)) * (M 1 0 : ℂ) *
-          ((M 1 0 : ℂ) * τ + M 1 1)
-
-noncomputable def claim_1 : Prop :=
-  ∀ (n : ℕ), n > 1 →
-    ∀ τ : ℂ,
-      paperE2n n τ =
-        1 + (24 / ((n : ℂ) - 1)) *
-          ∑' k : ℕ,
-            divisorSum (k + 1) *
-              (paperQ τ ^ (k + 1) - paperQ τ ^ (n * (k + 1)))
-      ∧ paperWeightTwoAt n τ
-      ∧ paperQuasiModularAt τ
+noncomputable def eFun (x : ℂ) : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I * x)
+def sigma1 (k : ℕ) : ℕ := ∑ d ∈ Nat.divisors k, d
+noncomputable def E2 (tau : ℂ) : ℂ := 1 - 24 * ∑' k : ℕ, (if k = 0 then 0 else (sigma1 k : ℂ) * (eFun tau) ^ k)
+noncomputable def E2n (n : ℕ) (tau : ℂ) : ℂ := ((n : ℂ) - 1)⁻¹ * (E2 ((n : ℂ) * tau) - E2 tau)
+def PaperGamma0WeightTwo (f : ℂ → ℂ) (n : ℕ) : Prop :=
+  (∀ tau : ℂ, 0 < tau.im → DifferentiableAt ℂ f tau) ∧
+  ∀ a b c d : ℤ, a * d - b * c = 1 → (n : ℤ) ∣ c → ∀ tau : ℂ, 0 < tau.im →
+    (c : ℂ) * tau + (d : ℂ) ≠ 0 →
+    f (((a : ℂ) * tau + (b : ℂ)) / ((c : ℂ) * tau + (d : ℂ))) =
+      ((c : ℂ) * tau + (d : ℂ)) ^ 2 * f tau
+def claim_1 : Prop :=
+  ∀ n : ℕ, 1 < n →
+    (∀ tau : ℂ, 0 < tau.im →
+      E2n n tau = 1 + (24 / ((n : ℂ) - 1)) * ∑' k : ℕ,
+        (if k = 0 then 0 else (sigma1 k : ℂ) * ((eFun tau) ^ k - (eFun tau) ^ (n * k)))) ∧
+    PaperGamma0WeightTwo (E2n n) n
 
 end Audit.A2892s26

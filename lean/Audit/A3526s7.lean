@@ -4,27 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s7
 
-def ksets (m k : ℕ) : Set (Finset ℕ) :=
-  {A | A.card = k ∧ ∀ x ∈ A, 1 ≤ x ∧ x ≤ m}
-
 def precedes (A B : Finset ℕ) : Prop :=
-  A ≠ B ∧ List.Forall₂ (· ≤ ·) (A.sort (· ≤ ·)) (B.sort (· ≤ ·))
+  A ≠ B ∧ A.card = B.card ∧ List.Forall₂ (· ≤ ·) (A.sort (· ≤ ·)) (B.sort (· ≤ ·))
 
-def isInitial (m k : ℕ) (G : Set (Finset ℕ)) : Prop :=
-  G ⊆ ksets m k ∧ ∀ F ∈ G, ∀ g ∈ ksets m k, precedes g F → g ∈ G
+def immShadow (k : ℕ) (G : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
+  G.biUnion fun F => F.powersetCard (k - 1)
 
-def shadow (k : ℕ) (G : Set (Finset ℕ)) : Set (Finset ℕ) :=
-  {H | H.card = k - 1 ∧ ∃ g ∈ G, H ⊆ g}
+def hasMatchingOfCard (F : Finset (Finset ℕ)) (n : ℕ) : Prop :=
+  ∃ M : Finset (Finset ℕ), M ⊆ F ∧ (∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B) ∧ M.card = n
 
-def matchingNumLE (s : ℕ) (G : Set (Finset ℕ)) : Prop :=
-  ∀ f : Fin (s + 1) → Finset ℕ, (∀ i, f i ∈ G) →
-    (∀ i j, i ≠ j → Disjoint (f i) (f j)) → False
+def matchingNumberLE (F : Finset (Finset ℕ)) (s : ℕ) : Prop :=
+  ∀ n, hasMatchingOfCard F n → n ≤ s
+
+def isInitial (m k : ℕ) (G : Finset (Finset ℕ)) : Prop :=
+  (∀ F ∈ G, F ⊆ Finset.Icc 1 m ∧ F.card = k) ∧
+  (∀ F ∈ G, ∀ A : Finset ℕ, A.card = k → A ⊆ Finset.Icc 1 m → precedes A F → A ∈ G)
 
 def claim_1 : Prop :=
-  ∀ (m k s : ℕ), ∀ G : Set (Finset ℕ),
-    isInitial m k G →
-    matchingNumLE s (shadow k G) →
-    ∀ F ∈ G, ∃ i : ℕ, 1 ≤ i ∧ i < k ∧
-      (F ∩ Finset.Icc 1 (i * (s + 1) - 1)).card ≥ i + 1
+  ∀ m k s : ℕ,
+    ∀ G : Finset (Finset ℕ),
+      isInitial m k G →
+      matchingNumberLE (immShadow k G) s →
+      ∀ F ∈ G, ∃ i : ℕ, 1 ≤ i ∧ i < k ∧
+        (F ∩ Finset.Icc 1 (i * (s + 1) - 1)).card ≥ i + 1
 
 end Audit.A3526s7

@@ -4,34 +4,31 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3489s19
 
-def correlation (s : ℤ → ℤ) (N k : ℕ) : ℤ :=
-  ∑ i ∈ Finset.Icc 1 (N - k), s i * s (i + k)
+def Ck (N : ℕ) (S : ℕ → ℤ) (k : ℕ) : ℤ :=
+  ∑ i ∈ Finset.range (N - k), S i * S (i + k)
 
-def energy (s : ℤ → ℤ) (N : ℕ) : ℤ :=
-  ∑ k ∈ Finset.Icc 1 (N - 1), (correlation s N k) ^ 2
+def energy (N : ℕ) (S : ℕ → ℤ) : ℤ :=
+  ∑ k ∈ Finset.Ico 1 N, (Ck N S k) ^ 2
 
-def reversed (s : ℤ → ℤ) (N : ℕ) (i : ℤ) : ℤ :=
-  s (N + 1 - i)
+def complementSeq (S : ℕ → ℤ) : ℕ → ℤ :=
+  fun i => - S i
 
-def complemented (s : ℤ → ℤ) (i : ℤ) : ℤ :=
-  -s i
+def reverseSeq (N : ℕ) (S : ℕ → ℤ) : ℕ → ℤ :=
+  fun i => S (N - 1 - i)
 
-def alternateComplemented (s : ℤ → ℤ) (i : ℤ) : ℤ :=
-  if i % 2 = 1 then -s i else s i
+def alternateComplementSeq (S : ℕ → ℤ) : ℕ → ℤ :=
+  fun i => ((-1 : ℤ) ^ i) * S i
 
 def claim_1 : Prop :=
-  ∀ (N : ℕ) (s : ℤ → ℤ),
-    0 < N →
-    (∀ i ∈ Finset.Icc 1 N, s i = 1 ∨ s i = -1) →
-    (∀ k : ℕ,
-      correlation (reversed s N) N k = correlation s N k) ∧
-    (∀ k : ℕ,
-      correlation (complemented s) N k = correlation s N k) ∧
-    (∀ k : ℕ,
-      correlation (alternateComplemented s) N k =
-        if k % 2 = 0 then correlation s N k else -correlation s N k) ∧
-    energy (reversed s N) N = energy s N ∧
-    energy (complemented s) N = energy s N ∧
-    energy (alternateComplemented s) N = energy s N
+  ∀ (N : ℕ) (S : ℕ → ℤ),
+    (∀ i : ℕ, i < N → S i = 1 ∨ S i = -1) →
+    (∀ k : ℕ, k < N → Ck N (complementSeq S) k = Ck N S k) ∧
+    (∀ k : ℕ, k < N → Ck N (reverseSeq N S) k = Ck N S k) ∧
+    (∀ k : ℕ, k < N →
+      (Even k → Ck N (alternateComplementSeq S) k = Ck N S k) ∧
+      (Odd k → Ck N (alternateComplementSeq S) k = - Ck N S k)) ∧
+    energy N (complementSeq S) = energy N S ∧
+    energy N (reverseSeq N S) = energy N S ∧
+    energy N (alternateComplementSeq S) = energy N S
 
 end Audit.A3489s19

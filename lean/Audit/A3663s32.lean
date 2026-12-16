@@ -4,28 +4,52 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3663s32
 
-def csupp {α : Type} {F : Type} [Zero F] (v : α → F) : Set α :=
-  {i | v i ≠ 0}
+def GammaN {k h : ℕ} (Γ : Fin h → Finset (Fin k)) (j : Fin h) : Finset (Fin k) := Γ j
+
+def GammaSet {k h : ℕ} (Γ : Fin h → Finset (Fin k)) (I : Finset (Fin k)) : Finset (Fin h) :=
+  Finset.univ.filter (fun j => ∃ i ∈ I, i ∈ Γ j)
+
+def GammaJ {k h : ℕ} (Γ : Fin h → Finset (Fin k)) (J : Finset (Fin h)) (I : Finset (Fin k)) :
+    Finset (Fin h) :=
+  J.filter (fun j => ∃ i ∈ I, i ∈ Γ j)
+
+def supportsMatching {k h : ℕ} {K : Type*} [Field K] [Fintype K] [DecidableEq K]
+    (Γ : Fin h → Finset (Fin k)) (c : Fin h → Fin k → K) : Prop :=
+  ∀ j : Fin h, Finset.univ.filter (fun i => c j i ≠ 0) = Γ j
+
+def submatrixInvertible {k h : ℕ} {K : Type*} [Field K]
+    (c : Fin h → Fin k → K) (I : Finset (Fin k)) (J : Finset (Fin h)) : Prop :=
+  ∃ e : (↑I : Type _) ≃ (↑J : Type _),
+    IsUnit (Matrix.of (fun i i' : (↑I : Type _) => c (e i') i))
+
+def generalPosition {k h : ℕ} {K : Type*} [Field K]
+    (Γ : Fin h → Finset (Fin k)) (c : Fin h → Fin k → K) : Prop :=
+  ∀ (I : Finset (Fin k)) (J : Finset (Fin h)) (e : (↑I : Type _) ≃ (↑J : Type _)),
+    (∀ i : (↑I : Type _), i.1 ∈ Γ (e i).1) →
+    IsUnit (Matrix.of (fun i i' : (↑I : Type _) => c (e i') i))
+
+def restrictCoord {k : ℕ} {K : Type*} (I : Finset (Fin k)) (v : Fin k → K) : (↑I : Type _) → K :=
+  fun i => v i.1
 
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] (k h q : ℕ),
-    IsPrimePow q →
-    Fintype.card F = q →
-    q ≥ k →
-    ∀ (Γ : Fin h → Finset (Fin k)) (c : Fin h → Fin k → F)
-      (I : Finset (Fin k)) (J Jpp : Finset (Fin h)) (j0 : Fin h) (μ : Fin h → F),
-      (∀ j i, c j i ≠ 0 ↔ i ∈ Γ j) →
-      (∀ j ∈ J, ∃ i ∈ I, i ∈ Γ j) →
-      (∀ I' ⊆ I, I'.card < (J.filter (fun j => ∃ i ∈ I', i ∈ Γ j)).card) →
-      j0 ∈ J →
-      Jpp ⊆ J \ {j0} →
-      Jpp.card = I.card →
-      (∀ j ∈ Jpp, μ j ≠ 0) →
-      (∃ i ∈ I, c j0 i ≠ 0) →
-      (∀ i ∈ I, c j0 i = ∑ j ∈ Jpp, μ j * c j i) →
-      (∀ i ∈ (insert j0 Jpp).biUnion Γ,
-        c j0 i - ∑ j ∈ Jpp, μ j * c j i = 0 → i ∈ I) →
-      csupp (fun i => c j0 i - ∑ j ∈ Jpp, μ j * c j i) =
-        ↑(((insert j0 Jpp).biUnion Γ) \ I)
+  ∀ (n k h : ℕ) (K : Type) [Field K] [Fintype K] [DecidableEq K]
+    (Γ : Fin h → Finset (Fin k)) (c : Fin h → Fin k → K)
+    (I : Finset (Fin k)) (J : Finset (Fin h)) (j₀ : Fin h),
+    n = k + h →
+    IsPrimePow (Fintype.card K) →
+    n ≤ Fintype.card K →
+    supportsMatching Γ c →
+    generalPosition Γ c →
+    (∀ I' ⊆ I, I'.Nonempty → I'.card < (GammaJ Γ J I').card) →
+    J ⊆ GammaSet Γ I →
+    j₀ ∈ J →
+    ∃ (J'' : Finset (Fin h)) (μ : Fin h → K),
+      J'' ⊆ J.erase j₀ ∧
+      J''.card = I.card ∧
+      (∃ e : (↑I : Type _) ≃ (↑J'' : Type _),
+        ∀ i : (↑I : Type _), i.1 ∈ Γ (e i).1) ∧
+      submatrixInvertible c I J'' ∧
+      (∃ j ∈ J, μ j ≠ 0) ∧
+      restrictCoord I (c j₀) = ∑ j ∈ J'', μ j • restrictCoord I (c j)
 
 end Audit.A3663s32

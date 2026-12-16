@@ -56,12 +56,13 @@ jobs:
         with: { ref: main, persist-credentials: false }
       - uses: ./.github/actions/lean-sandbox
         with:
+          lean: ${{ vars.LEAN_BACKEND == 'maxlean' && 'false' || 'true' }}
           build_audit: 'false'
           # 注意：GHA 里空字符串 "" == '0' 会被强转为 0 == 0 判 true！用 format('x{0}', ...) 避免隐式类型转换
           restore_audit: ${{ format('x{0}', vars.LEAN_LSP) == 'x0' && 'true' || 'false' }}
       - name: build needed Audit modules
-        # 常驻 Lean LSP 模式（默认开启）直接内存内联 Audit.* 源码核对，无需开工前 lake build（启动 0 秒）；仅在显式 LEAN_LSP=0 时才按需编译
-        if: ${{ format('x{0}', vars.LEAN_LSP) == 'x0' }}
+        # 常驻 Lean LSP 模式（默认开启）或 LEAN_BACKEND=maxlean 时直接内存内联 Audit.* 源码核对，无需开工前 lake build（启动 0 秒）
+        if: ${{ vars.LEAN_BACKEND != 'maxlean' && format('x{0}', vars.LEAN_LSP) == 'x0' }}
         env:
           DESK_AI_LIMITS: ${{ vars.DESK_AI_LIMITS }}
           DESK_AI_SECOND_BATCH: ${{ vars.DESK_AI_SECOND_BATCH }}
@@ -99,6 +100,14 @@ jobs:
           DESK_AI_TRIAL_PAID_FIRST: ${{ vars.DESK_AI_TRIAL_PAID_FIRST || '1' }}  # 慢车道试错优先走百炼高速模型，避免高并发打爆免费池 429
           LEAN_LSP: ${{ vars.LEAN_LSP || '1' }}                   # 常驻断网 Lean 4 LSP 校验池（Mathlib 只加载一次，单次核验 ~0.28 秒）
           LEAN_LSP_WORKERS: ${{ vars.LEAN_LSP_WORKERS || '3' }}   # 4 核 16 GB runner 常驻 3 个 LSP 进程共享 Mathlib 只读内存页
+          LEAN_BUILD_SECONDS: ${{ vars.LEAN_BUILD_SECONDS || '240' }}  # 回退子进程编译上限（秒），防单条慢编译拖爆 28 分钟硬超时
+          MAXLEAN_API_KEY: ${{ secrets.MAXLEAN_API_KEY }}         # MaxLean Cloud MCP（可选：零 LLM equiv / disprove 找反例 / autopilot 自动修补 / Mathlib 索引检索）
+          MAXLEAN_MCP_URL: ${{ vars.MAXLEAN_MCP_URL }}
+          MAXLEAN_USER: ${{ vars.MAXLEAN_USER }}
+          MAXLEAN_ENABLED: ${{ vars.MAXLEAN_ENABLED }}
+          MAXLEAN_CONCURRENCY: ${{ vars.MAXLEAN_CONCURRENCY }}
+          MAXLEAN_RPM: ${{ vars.MAXLEAN_RPM }}
+          LEAN_BACKEND: ${{ vars.LEAN_BACKEND }}                  # 默认 local（本机 outsider 沙箱最终把关）；设为 maxlean 时改用云端 lean_verify 认证且免装本地 Lean
           LEAN_SANDBOX: sudo -u outsider env PATH=/opt/elan/bin:/usr/bin:/bin ELAN_HOME=/opt/elan HOME=/home/outsider
         run: python3 tools/ai_desk.py sweep out slow "${{ matrix.shard }}/${{ needs.plan.outputs.shards }}"
         # sweep 内置 20 分钟总时长上限 + 异步预热 LSP + 增量落盘，到点不再开新活（在跑的模型调用最长还要几分钟收尾）；28 分钟硬超时兜底

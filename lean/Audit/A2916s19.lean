@@ -4,45 +4,65 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2916s19
 
-noncomputable def degOf (n : ℕ) (E : Finset (Finset (Fin n))) (i : Fin n) : ℕ :=
-  (E.filter (fun e => i ∈ e)).card
+def degreeOf {n : ℕ} (E : Finset (Finset (Fin n))) (i : Fin n) : ℕ :=
+  (E.filter fun e => i ∈ e).card
 
-noncomputable def tensorAct (k n : ℕ) (T : (Fin (k - 1 + 1) → Fin n) → ℝ)
+noncomputable def adjacencyEntry {k n : ℕ} (E : Finset (Finset (Fin n))) (u : Fin k → Fin n) : ℝ :=
+  if Finset.image u Finset.univ ∈ E then
+    1 / (Nat.factorial (k - 1) : ℝ)
+  else
+    0
+
+noncomputable def laplacianEntry {k n : ℕ} (hk : 0 < k) (E : Finset (Finset (Fin n)))
+    (u : Fin k → Fin n) : ℝ :=
+  (if ∀ j : Fin k, u j = u ⟨0, hk⟩ then (degreeOf E (u ⟨0, hk⟩) : ℝ) else 0) -
+    adjacencyEntry E u
+
+noncomputable def tensorApply {k n : ℕ} (hk : 0 < k) (T : (Fin k → Fin n) → ℝ)
     (x : Fin n → ℝ) (i : Fin n) : ℝ :=
-  ∑ f : Fin (k - 1) → Fin n, T (Fin.cons i f) * ∏ j, x (f j)
+  ∑ u : Fin k → Fin n,
+    if u ⟨0, hk⟩ = i then
+      T u * ∏ j ∈ Finset.univ.filter (fun j : Fin k => j ≠ ⟨0, hk⟩), x (u j)
+    else
+      0
 
-noncomputable def identityEntry (k n : ℕ) (g : Fin (k - 1 + 1) → Fin n) : ℝ :=
-  if ∀ a b, g a = g b then 1 else 0
+def IsHEigenvalue {k n : ℕ} (hk : 0 < k) (E : Finset (Finset (Fin n)))
+    (lam : ℝ) : Prop :=
+  ∃ x : Fin n → ℝ,
+    x ≠ 0 ∧
+    ∀ i : Fin n,
+      lam * x i ^ (k - 1) = tensorApply hk (laplacianEntry hk E) x i
 
-noncomputable def adjacencyEntry (k n : ℕ) (E : Finset (Finset (Fin n)))
-    (g : Fin (k - 1 + 1) → Fin n) : ℝ :=
-  if Finset.image g Finset.univ ∈ E then ((Nat.factorial (k - 1) : ℝ))⁻¹ else 0
+def canonicalEdge1 (k : ℕ) : Finset (Fin (3 * k - 2)) :=
+  Finset.univ.filter fun i => i.val < k
 
-noncomputable def laplacianEntry (k n : ℕ) (E : Finset (Finset (Fin n)))
-    (g : Fin (k - 1 + 1) → Fin n) : ℝ :=
-  (if ∀ a b, g a = g b then (degOf n E (g 0) : ℝ) else 0) - adjacencyEntry k n E g
+def canonicalEdge2 (k : ℕ) : Finset (Fin (3 * k - 2)) :=
+  Finset.univ.filter fun i => k - 1 ≤ i.val ∧ i.val < 2 * k - 1
 
-noncomputable def isHEigenvalue (k n : ℕ) (E : Finset (Finset (Fin n))) (lam : ℝ) : Prop :=
-  ∃ x : Fin n → ℝ, x ≠ 0 ∧ ∀ i, tensorAct k n
-    (fun g => lam * identityEntry k n g - laplacianEntry k n E g) x i = 0
+def canonicalEdge3 (k : ℕ) : Finset (Fin (3 * k - 2)) :=
+  Finset.univ.filter fun i => 2 * k - 2 ≤ i.val
 
-noncomputable def intervalEdge (n a b : ℕ) : Finset (Fin n) :=
-  Finset.filter (fun v => a ≤ v.val ∧ v.val < b) Finset.univ
+def IsHyperpathLength3 (k : ℕ) (E : Finset (Finset (Fin (3 * k - 2)))) : Prop :=
+  ∃ p : Equiv.Perm (Fin (3 * k - 2)),
+    E =
+      {Finset.image (fun i => p i) (canonicalEdge1 k),
+       Finset.image (fun i => p i) (canonicalEdge2 k),
+       Finset.image (fun i => p i) (canonicalEdge3 k)}
 
-noncomputable def isHyperpathLength3 (k n : ℕ) (E : Finset (Finset (Fin n))) : Prop :=
-  n = 3 * k - 2 ∧ E = {intervalEdge n 0 k, intervalEdge n (k - 1) (2 * k - 1),
-    intervalEdge n (2 * k - 2) (3 * k - 2)}
+def UniqueRootIn (f : ℝ → ℝ) (lam lo hi : ℝ) : Prop :=
+  lo < lam ∧ lam < hi ∧ f lam = 0 ∧
+    ∀ y : ℝ, lo < y → y < hi → f y = 0 → y = lam
 
-noncomputable def claim_1 : Prop :=
-  ∀ (k n : ℕ) (E : Finset (Finset (Fin n))) (lam : ℝ),
-    3 ≤ k → k ≤ n → Odd k → E.Nonempty →
-    (∀ e ∈ E, e.card = k) → isHyperpathLength3 k n E → lam ≠ 1 →
-    (isHEigenvalue k n E lam ↔
-      (lam = 2 ∨ lam = 0) ∨
-      (∃ r : ℝ, (r - 2) * (1 - r) ^ (k - 1) + 1 = 0 ∧ 0 < r ∧ r < 1 ∧ lam = r ∧
-        ∀ r' : ℝ, (r' - 2) * (1 - r') ^ (k - 1) + 1 = 0 → r' = r) ∨
-      (∃ r : ℝ, (r - 2) ^ 2 * (1 - r) ^ (k - 2) - 1 = 0 ∧ 0 < r ∧ r < 1 ∧ lam = r ∧
-        ∀ r' : ℝ, (r' - 2) ^ 2 * (1 - r') ^ (k - 2) - 1 = 0 → r' = r) ∨
-      ((lam - 2) ^ 2 * (1 - lam) ^ (k - 1) + 2 * lam - 3 = 0 ∧ 0 < lam ∧ lam < 2))
+def claim_1 : Prop :=
+  ∀ (k : ℕ) (h3 : 3 ≤ k), Odd k →
+    ∀ E : Finset (Finset (Fin (3 * k - 2))),
+      IsHyperpathLength3 k E →
+        ∀ lam : ℝ, lam ≠ 1 →
+          (IsHEigenvalue (show 0 < k by omega) E lam ↔
+            (lam = 2 ∨ lam = 0) ∨
+            UniqueRootIn (fun y => (y - 2) * (1 - y) ^ (k - 1) + 1) lam 0 1 ∨
+            UniqueRootIn (fun y => (y - 2) ^ 2 * (1 - y) ^ (k - 2) - 1) lam 0 1 ∨
+            ((lam - 2) ^ 2 * (1 - lam) ^ (k - 1) + 2 * lam - 3 = 0 ∧
+              0 < lam ∧ lam < 2))
 
 end Audit.A2916s19

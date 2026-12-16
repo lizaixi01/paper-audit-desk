@@ -4,33 +4,47 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3663s51
 
-def HasLoc (F : Type) [Field F] (n k : Nat) (pts : Fin n → Fin k → F) (i : Fin n) (r : Nat) : Prop :=
-  ∃ R : Finset (Fin n), R.card = r ∧ i ∉ R ∧ ∃ coeff : Fin n → F,
-    pts i = ∑ j ∈ R, coeff j • pts j
+noncomputable def weightOf (n k : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (x : Fin k → K) : Nat :=
+  { i | ∑ j, pt i j * x j ≠ 0 }.ncard
 
-def LocEq (F : Type) [Field F] (n k : Nat) (pts : Fin n → Fin k → F) (i : Fin n) (r : Nat) : Prop :=
-  HasLoc F n k pts i r ∧ ∀ s : Nat, s < r → ¬ HasLoc F n k pts i s
+def HasDistance (n k d : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) : Prop :=
+  (∀ x : Fin k → K, x ≠ 0 → d ≤ weightOf n k K pt x) ∧
+  ∃ x : Fin k → K, x ≠ 0 ∧ weightOf n k K pt x = d
 
-def LocGt (F : Type) [Field F] (n k : Nat) (pts : Fin n → Fin k → F) (i : Fin n) (r : Nat) : Prop :=
-  ∀ s : Nat, s ≤ r → ¬ HasLoc F n k pts i s
+def recoveryExists (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (i : Fin n) : Prop :=
+  ∃ R : Finset (Fin n), i ∉ R ∧ R.card = r ∧
+    pt i ∈ Submodule.span K (pt '' (R : Set (Fin n)))
 
-def Wt (F : Type) [Field F] [DecidableEq F] (n k : Nat) (pts : Fin n → Fin k → F) (x : Fin k → F) : Nat :=
-  (Finset.univ.filter fun i : Fin n => (∑ j : Fin k, pts i j * x j) ≠ 0).card
+def locEq (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (i : Fin n) : Prop :=
+  recoveryExists n k r K pt i ∧ ∀ s : Nat, s < r → ¬ recoveryExists n k s K pt i
+
+def locGt (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (i : Fin n) : Prop :=
+  ∃ s : Nat, r < s ∧ recoveryExists n k s K pt i ∧
+    ∀ t : Nat, t < s → ¬ recoveryExists n k t K pt i
+
+def hasInformationLocality (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) : Prop :=
+  ∃ I : Finset (Fin n),
+    Submodule.span K (pt '' (I : Set (Fin n))) = ⊤ ∧
+    ∀ i ∈ I, ∃ s : Nat, s ≤ r ∧ recoveryExists n k s K pt i
+
+def isOptimal (n k d r : Nat) : Prop :=
+  (n : Int) - (k : Int) =
+    (Nat.ceil ((k : Rat) / (r : Rat)) : Int) + (d : Int) - 2
 
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (n k d r : Nat)
-    (pts : Fin n → Fin k → F),
-    d < r + 3 → r ∣ k → r < k → n = k + k / r + d - 2 →
-    (∀ x : Fin k → F, x ≠ 0 → d ≤ Wt F n k pts x) →
-    (∃ x : Fin k → F, x ≠ 0 ∧ Wt F n k pts x = d) →
-    (∃ I : Finset (Fin n), I.card = k ∧
-      (∀ i ∈ I, ∃ j : Fin k, pts i = Pi.single j 1) ∧
-      LinearIndependent F (fun i : I => pts i.val) ∧
-      ∀ i ∈ I, ∃ s : Nat, s ≤ r ∧ HasLoc F n k pts i s) →
-    ∃ I C' C'' : Finset (Fin n),
-      Disjoint I C' ∧ Disjoint I C'' ∧ Disjoint C' C'' ∧
-      I ∪ C' ∪ C'' = Finset.univ ∧
-      (∀ i ∈ I ∪ C', LocEq F n k pts i r) ∧
-      (∀ i ∈ C'', LocGt F n k pts i r)
+  ∀ (K : Type) [Field K] [Fintype K] (n k d r : Nat) (pt : Fin n → Fin k → K),
+    r < d + 3 →
+    r < k →
+    r ∣ k →
+    HasDistance n k d K pt →
+    hasInformationLocality n k r K pt →
+    isOptimal n k d r →
+    ∃ I Cp Cpp : Finset (Fin n),
+      Disjoint I Cp ∧ Disjoint I Cpp ∧ Disjoint Cp Cpp ∧
+      I ∪ Cp ∪ Cpp = Finset.univ ∧
+      I.card = k ∧
+      Submodule.span K (pt '' (I : Set (Fin n))) = ⊤ ∧
+      (∀ i ∈ I ∪ Cp, locEq n k r K pt i) ∧
+      (∀ i ∈ Cpp, locGt n k r K pt i)
 
 end Audit.A3663s51

@@ -4,20 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3475s12
 
+def IsTwoToOne {L : Type*} [Field L] [Fintype L] (f : L → L) : Prop :=
+  ∀ y : L, ∃ x1 x2 : L, x1 ≠ x2 ∧ f x1 = y ∧ f x2 = y ∧
+    ∀ x : L, f x = y → x = x1 ∨ x = x2
+
 def claim_1 : Prop :=
-  ∀ (m n : ℕ) (q K : Type*)
-    [Field q] [Fintype q] [Field K] [Fintype K] [Algebra q K],
-    Fintype.card q = 2 ^ m →
-    Fintype.card K = Fintype.card q ^ n →
-    ∀ (φ ψ : K →ₗ[q] K) (g h : Polynomial K),
-      (∀ x ∈ Set.range (fun y => ψ y),
-        ∃ z : q, z ≠ 0 ∧ h.eval x = algebraMap q K z) →
-      (∃ α : K, α ≠ 0 ∧
-        {x : K | φ x = 0} ∩ {x : K | ψ x = 0} = {0, α}) →
-      Set.BijOn (fun x => h.eval x * φ x + ψ (g.eval x))
-        (Set.range (fun y => ψ y)) (Set.range (fun y => ψ y)) →
-      ∀ b : K,
-        Set.ncard {x : K | h.eval (ψ x) * φ x + g.eval (ψ x) = b} = 0 ∨
-          Set.ncard {x : K | h.eval (ψ x) * φ x + g.eval (ψ x) = b} = 2
+  ∀ (m n : ℕ) (K L : Type*) [Field K] [Field L] [Fintype K] [Fintype L]
+      [Algebra K L],
+    Fintype.card K = 2 ^ m →
+    Fintype.card L = (2 ^ m) ^ n →
+    ∀ (φ ψ : L →ₗ[K] L) (g h : Polynomial L),
+      (∀ x : L, ∃ k : K, k ≠ 0 ∧ algebraMap K L k = Polynomial.eval (ψ x) h) →
+      ∀ α : L, α ≠ 0 →
+        ((LinearMap.ker φ ⊓ LinearMap.ker ψ : Submodule K L) : Set L) = {0, α} →
+        Set.BijOn (fun x : L => Polynomial.eval x h * φ x + ψ (Polynomial.eval x g))
+          (Set.range ψ) (Set.range ψ) →
+        IsTwoToOne (fun x : L => Polynomial.eval (ψ x) h * φ x +
+          Polynomial.eval (ψ x) g)
 
 end Audit.A3475s12

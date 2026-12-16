@@ -4,46 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s16
 
-noncomputable def graphOf {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (s t : E → V) (hloop : ∀ e, s e ≠ t e) (S : Finset E) : SimpleGraph V where
-  Adj v w := ∃ e ∈ S, (s e = v ∧ t e = w) ∨ (s e = w ∧ t e = v)
-  symm := by
-    refine ⟨?_⟩
-    intro v w hvw
-    obtain ⟨e, he, h | h⟩ := hvw
-    · exact ⟨e, he, Or.inr h⟩
-    · exact ⟨e, he, Or.inl h⟩
-  loopless := by
-    refine ⟨?_⟩
-    intro v hv
-    obtain ⟨e, he, h | h⟩ := hv
-    · exact hloop e (h.1.trans h.2.symm)
-    · exact hloop e (h.1.trans h.2.symm)
+def edgeAdj {V E : Type} (src tgt : E → V) (S : Finset E) (a b : V) : Prop :=
+  ∃ e ∈ S, (src e = a ∧ tgt e = b) ∨ (src e = b ∧ tgt e = a)
 
-def vertexDegree {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (s t : E → V) (v : V) : ℕ :=
-  (Finset.univ.filter fun e => s e = v ∨ t e = v).card
+def connBy {V E : Type} (src tgt : E → V) (S : Finset E) (a b : V) : Prop :=
+  Relation.ReflTransGen (edgeAdj src tgt S) a b
 
-def edgeCount {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (s t : E → V) (v w : V) : ℕ :=
-  (Finset.univ.filter fun e => (s e = v ∧ t e = w) ∨ (s e = w ∧ t e = v)).card
+def isSpanningTree {V E : Type} [Fintype V] (src tgt : E → V) (S : Finset E) : Prop :=
+  (∀ a b : V, connBy src tgt S a b) ∧ S.card + 1 = Fintype.card V
 
-def laplacianMatrix {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (s t : E → V) : Matrix V V ℤ :=
-  fun v w => if v = w then (vertexDegree s t v : ℤ) else -(edgeCount s t v w : ℤ)
+noncomputable def spanningTreeCount {V E : Type} [Fintype V] [Fintype E]
+    (src tgt : E → V) : ℕ :=
+  Nat.card { S : Finset E // isSpanningTree src tgt S }
 
-def reducedLaplacianDet {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (s t : E → V) (i : V) : ℤ :=
-  Matrix.det fun a b : {v : V // v ≠ i} => laplacianMatrix s t a.1 b.1
+def lapMatrix {V E : Type} [Fintype V] [Fintype E] [DecidableEq V]
+    (src tgt : E → V) : Matrix V V ℤ :=
+  fun i j =>
+    if i = j then
+      ((Finset.univ.filter fun e => src e = i ∨ tgt e = i).card : ℤ)
+    else
+      -((Finset.univ.filter fun e =>
+        (src e = i ∧ tgt e = j) ∨ (src e = j ∧ tgt e = i)).card : ℤ)
 
-noncomputable def spanningTreeCount {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (s t : E → V) (hloop : ∀ e, s e ≠ t e) : ℕ :=
-  Nat.card {S : Finset E // S.card + 1 = Fintype.card V ∧ (graphOf s t hloop S).IsTree}
+def reducedLap {V E : Type} [Fintype V] [Fintype E] [DecidableEq V]
+    (src tgt : E → V) (i : V) :
+    Matrix { v : V // v ≠ i } { v : V // v ≠ i } ℤ :=
+  Matrix.submatrix (lapMatrix src tgt) Subtype.val Subtype.val
 
 def claim_1 : Prop :=
-  ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (s t : E → V) (hloop : ∀ e, s e ≠ t e)
-    (hconn : (graphOf s t hloop Finset.univ).Preconnected) (i : V),
-    spanningTreeCount s t hloop = Int.natAbs (reducedLaplacianDet s t i)
+  ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    [Nonempty V] (src tgt : E → V),
+    (∀ e : E, src e ≠ tgt e) →
+    (∀ a b : V, connBy src tgt Finset.univ a b) →
+    ∀ i : V,
+      (spanningTreeCount src tgt : ℤ) =
+        |Matrix.det (reducedLap src tgt i)|
 
 end Audit.A3560s16

@@ -4,59 +4,80 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3828s18
 
-structure DensityMatrix (H : Type) where
-  trace_one : Prop
-  positive : Prop
-  entropy : ℝ
+noncomputable def vnEntropy {ι : Type} [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι ℂ) : ℝ :=
+  if h : M.IsHermitian then
+    -∑ i, h.eigenvalues i * Real.logb 2 (h.eigenvalues i)
+  else 0
 
-structure QuantumChannel (H K : Type) where
-  apply : DensityMatrix H → DensityMatrix K
-  tensor_power : ℕ → DensityMatrix H → DensityMatrix K
-  trace_preserving : Prop
-  completely_positive : Prop
+noncomputable def entropyDiag {ι : Type} [Fintype ι] (p : ι → ℝ) : ℝ :=
+  -∑ i, p i * Real.logb 2 (p i)
 
-structure TypicalData (H : Type) where
-  projection : H → H
-  normalized_projection : DensityMatrix H
-  dimension : ℕ
-  frequency_typical : Prop
-  normalized_to_unit_trace : Prop
+def countOf {ι : Type} [DecidableEq ι] {N : ℕ} (j : ι) (s : Fin N → ι) : ℕ :=
+  (Finset.univ.filter fun t => s t = j).card
 
-structure CompressionSetting (H K : Type) where
-  rho : DensityMatrix H
-  channel : QuantumChannel H K
-  n : ℕ
-  delta1 : ℝ
-  epsilon : ℝ
-  typical : TypicalData H
-  pi : DensityMatrix H
-  source_density : DensityMatrix K
-  output_typical_dimension : ℕ → ℝ → ℕ
-  delta2 : ℝ
-  delta3 : ℝ
-  rho_has_unit_trace : Prop
-  rho_is_positive : Prop
-  channel_is_trace_preserving : Prop
-  channel_is_completely_positive : Prop
-  delta1_positive : Prop
-  epsilon_positive : Prop
-  pi_is_normalized_projection : Prop
-  source_density_eq : source_density = channel.tensor_power n pi
-  average_projection_fidelity : Prop
-  average_fidelity_at_least_one_minus_epsilon : Prop
-  delta2_positive : Prop
-  delta3_nonnegative : Prop
+def IsTypical {ι : Type} [Fintype ι] [DecidableEq ι] {N : ℕ}
+    (δ : ℝ) (p : ι → ℝ) (s : Fin N → ι) : Prop :=
+  ∀ j : ι, |(countOf j s : ℝ) - p j * (N : ℝ)| < δ * (N : ℝ)
+
+noncomputable def dimTypical {ι : Type} [Fintype ι] [DecidableEq ι]
+    (N : ℕ) (δ : ℝ) (p : ι → ℝ) : ℕ := by
+  classical
+  exact (Finset.univ.filter fun s : Fin N → ι => IsTypical δ p s).card
+
+noncomputable def projTypical {ι : Type} [Fintype ι] [DecidableEq ι]
+    (N : ℕ) (δ : ℝ) (p : ι → ℝ) : Matrix (Fin N → ι) (Fin N → ι) ℂ := by
+  classical
+  exact Matrix.diagonal fun s => if IsTypical δ p s then (1 : ℂ) else 0
+
+noncomputable def piTypical {ι : Type} [Fintype ι] [DecidableEq ι]
+    (N : ℕ) (δ : ℝ) (p : ι → ℝ) : Matrix (Fin N → ι) (Fin N → ι) ℂ :=
+  ((dimTypical N δ p : ℂ)⁻¹) • projTypical N δ p
+
+def krausTensor {d dout K N : ℕ}
+    (A : Fin K → Matrix (Fin dout) (Fin d) ℂ) (κ : Fin N → Fin K) :
+    Matrix (Fin N → Fin dout) (Fin N → Fin d) ℂ :=
+  fun t s => ∏ j : Fin N, A (κ j) (t j) (s j)
+
+noncomputable def tensorChannel {d dout K N : ℕ}
+    (A : Fin K → Matrix (Fin dout) (Fin d) ℂ)
+    (P : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) :
+    Matrix (Fin N → Fin dout) (Fin N → Fin dout) ℂ :=
+  ∑ κ : Fin N → Fin K,
+    krausTensor A κ * P * (krausTensor A κ).conjTranspose
+
+noncomputable def maxProb {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (p : ι → ℝ) : ℝ :=
+  Finset.max' (Finset.univ.image p) (by simp)
+
+noncomputable def minProb {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (p : ι → ℝ) : ℝ :=
+  Finset.min' (Finset.univ.image p) (by simp)
 
 def claim_1 : Prop :=
-  ∀ (H K : Type) (setting : CompressionSetting H K),
-    ∃ L : ℝ,
-      Filter.Tendsto
-        (fun m =>
-          ((setting.output_typical_dimension m setting.delta2 : ℕ) : ℝ) / m)
-        Filter.atTop
-        (nhds L) ∧
-      setting.source_density.entropy ≤ L ∧
-      L ≤ (setting.n : ℝ) *
-        ((setting.channel.apply setting.rho).entropy + setting.delta3)
+  ∀ (d dout K : ℕ) [NeZero d] [NeZero dout] [NeZero K]
+    (lam : Fin d → ℝ) (om : Fin dout → ℝ)
+    (A : Fin K → Matrix (Fin dout) (Fin d) ℂ),
+    (∀ j, 0 < lam j) → (∑ j, lam j) = 1 →
+    (∀ j, 0 < om j) → (∑ j, om j) = 1 →
+    (∑ k, (A k).conjTranspose * A k) = 1 →
+    (∑ k, A k * Matrix.diagonal (fun j => (lam j : ℂ)) * (A k).conjTranspose)
+      = Matrix.diagonal (fun j => (om j : ℂ)) →
+    ∀ (delta1 ε : ℝ), 0 < delta1 → 0 < ε →
+    ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → 0 < n →
+      (∀ m : ℕ, ∀ sbar : Fin (m * n) → Fin d,
+        IsTypical delta1 lam sbar →
+        1 - ε ≤ ∑ κ : Fin (m * n) → Fin K,
+          (((krausTensor A κ).conjTranspose *
+            projTypical (m * n) (((d : ℝ) + 1) * delta1) om *
+            krausTensor A κ) sbar sbar).re) →
+      ∃ L : ℝ,
+        Filter.Tendsto
+          (fun m : ℕ => (dimTypical (m * n) (((d : ℝ) + 1) * delta1) om : ℝ) / (m : ℝ))
+          Filter.atTop (nhds L) ∧
+        vnEntropy (tensorChannel A (piTypical n delta1 lam)) ≤ L ∧
+        L ≤ (n : ℝ) * (vnEntropy (Matrix.diagonal (fun j => (om j : ℂ))) +
+          ((d : ℝ) + 1) * delta1 * (dout : ℝ) *
+            Real.logb 2 (maxProb om / minProb om))
 
 end Audit.A3828s18

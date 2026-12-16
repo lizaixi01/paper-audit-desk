@@ -4,29 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3847s5
 
-noncomputable def mapeIndicator (p y t : ℝ) : Bool :=
-  if y = 0 then decide (p = 0 ∧ t ≤ 1) else decide (t ≤ |p - y| / |y|)
+noncomputable def lMAPE (p y : ℝ) : EReal :=
+  if y = 0 then if p = 0 then 1 else ⊤ else (|p - y| / |y| : ℝ)
 
-noncomputable def maeIndicator (p y t : ℝ) : Bool :=
-  decide (t ≤ |p - y|)
+noncomputable def lMAE (p y : ℝ) : EReal := (|p - y| : ℝ)
 
-noncomputable def mapeClass {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) :
-    Set ((Fin d → ℝ) × ℝ × ℝ → Bool) :=
-  {h | ∃ g ∈ G, ∀ x y t, h (x, y, t) = mapeIndicator (g x) y t}
+noncomputable def HPlus (d : ℕ) (G : Set (EuclideanSpace ℝ (Fin d) → ℝ))
+    (l : ℝ → ℝ → EReal) :
+    Set (EuclideanSpace ℝ (Fin d) × ℝ × ℝ → ℝ) :=
+  {h | ∃ g ∈ G, h = fun z => if (z.2.2 : EReal) ≤ l (g z.1) z.2.1 then 1 else 0}
 
-noncomputable def maeClass {d : ℕ} (G : Set ((Fin d → ℝ) → ℝ)) :
-    Set ((Fin d → ℝ) × ℝ × ℝ → Bool) :=
-  {h | ∃ g ∈ G, ∀ x y t, h (x, y, t) = maeIndicator (g x) y t}
+noncomputable def shatterCoeff (α : Type*) (F : Set (α → ℝ)) (n : ℕ) : ℕ∞ :=
+  ⨆ (s : Finset α) (_ : s.card = n),
+    (Set.ncard {θ : α → Fin 2 | ∃ f ∈ F, ∀ z ∈ s, θ z = if f z = 1 then 1 else 0} : ℕ∞)
 
-noncomputable def shatters {α : Type*} (F : Set (α → Bool)) (n : ℕ) : Prop :=
-  ∃ points : Fin n → α,
-    ∀ θ : Fin n → Bool, ∃ f ∈ F, ∀ i, f (points i) = θ i
+noncomputable def VCDim (α : Type*) (F : Set (α → ℝ)) : ℕ∞ :=
+  ⨆ (n : ℕ) (_ : 0 < n) (_ : shatterCoeff α F n = (2 ^ n : ℕ)), (n : ℕ∞)
 
-noncomputable def vcDim {α : Type*} (F : Set (α → Bool)) : ENat :=
-  sSup {v | ∃ n : ℕ, v = n ∧ shatters F n}
-
-noncomputable def claim_1 : Prop :=
-  ∀ (d : ℕ) (G : Set ((Fin d → ℝ) → ℝ)),
-    vcDim (mapeClass G) ≤ vcDim (maeClass G)
+def claim_1 : Prop :=
+  ∀ (d : ℕ) (G : Set (EuclideanSpace ℝ (Fin d) → ℝ)),
+    VCDim (EuclideanSpace ℝ (Fin d) × ℝ × ℝ) (HPlus d G lMAPE) ≤
+      VCDim (EuclideanSpace ℝ (Fin d) × ℝ × ℝ) (HPlus d G lMAE)
 
 end Audit.A3847s5

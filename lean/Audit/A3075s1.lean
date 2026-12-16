@@ -5,15 +5,21 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3075s1
 
 def claim_1 : Prop :=
-  ∀ (p m s n d : ℕ) (Fq Fs Fn Fsn : Type) [Field Fq] [Field Fs] [Field Fn] [Field Fsn]
-    [Algebra Fq Fs] [Algebra Fq Fn] [Algebra Fq Fsn] [Algebra Fs Fsn] [Algebra Fn Fsn]
-    [IsScalarTower Fq Fs Fsn] [IsScalarTower Fq Fn Fsn]
-    [Finite Fq] [Finite Fs] [Finite Fn] [Finite Fsn],
-    Nat.Prime p → 0 < m → 0 < s → 0 < n → 0 < d →
-    Nat.gcd n s = 1 → d < n →
-    Nat.card Fq = p ^ m → Nat.card Fs = (p ^ m) ^ s →
-    Nat.card Fn = (p ^ m) ^ n → Nat.card Fsn = (p ^ m) ^ (s * n) →
-    ∀ U : Submodule Fs Fsn, Module.finrank Fs ↥U = d →
-      Module.finrank Fq ↥((U.restrictScalars Fq).comap ((Algebra.linearMap Fn Fsn).restrictScalars Fq)) ≤ d
+  ∀ (p q m n s δ : ℕ) (E Fq Fs Fn : Type) [Field E] [Field Fq] [Field Fs] [Field Fn]
+    [Fintype E] [Fintype Fq] [Fintype Fs] [Fintype Fn]
+    [Algebra Fq E] [Algebra Fs E] [Algebra Fn E] [Algebra Fq Fs] [Algebra Fq Fn]
+    [IsScalarTower Fq Fs E] [IsScalarTower Fq Fn E],
+    Nat.Prime p → 0 < m → q = p ^ m → 0 < n → 0 < s → 0 < δ →
+    Nat.gcd n s = 1 → δ < n →
+    Fintype.card Fq = q → Fintype.card Fs = q ^ s →
+    Fintype.card Fn = q ^ n → Fintype.card E = q ^ (s * n) →
+    Function.Injective (algebraMap Fq E) →
+    Function.Injective (algebraMap Fs E) →
+    Function.Injective (algebraMap Fn E) →
+    Function.Injective (algebraMap Fq Fs) →
+    Function.Injective (algebraMap Fq Fn) →
+    ∀ U : Submodule Fs E, Module.finrank Fs U = δ →
+      Module.finrank Fq
+        ↥(((U.restrictScalars Fq) ⊓ ((Algebra.linearMap Fn E).range.restrictScalars Fq)) : Submodule Fq E) ≤ δ
 
 end Audit.A3075s1

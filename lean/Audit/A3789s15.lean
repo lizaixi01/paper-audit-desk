@@ -4,19 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3789s15
 
-open Finset
+noncomputable def Vk {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (w : V) (k : ℕ) : Finset V :=
+  Finset.univ.filter (fun v => G.dist w v = k)
 
-def claim_1 : Prop :=
+noncomputable def dgr {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℝ :=
+  (G.degree v : ℝ)
+
+noncomputable def frem {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (w u : V) : ℝ :=
+  ((G.neighborFinset u).filter (fun v => G.dist w v ≠ 1)).card
+
+noncomputable def claim_1 : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
-    ∀ (w : V), ∀ (Δ : ℕ), G.Connected → G.degree w = Δ → (∀ v, G.degree v ≤ Δ) →
-    ∀ lam : ℝ, lam > 0 →
-    let V1 : Finset V := G.neighborFinset w
-    let V2 : Finset V := univ.filter (fun v => G.dist w v = 2)
-    let f : V → ℕ := fun v => (G.neighborFinset v).card - ((G.neighborFinset v) ∩ V1).card
-    (∏ v ∈ V1, ((G.degree v : ℝ) * lam + 1) ^ (1 / (G.degree v : ℝ))) +
-      lam * ∏ v ∈ V2, (((f v + 1 : ℝ) * lam + 1) ^ (1 / (f v + 1 : ℝ)) /
-        (((G.degree v : ℝ) + 1) * lam + 1) ^ (1 / ((G.degree v : ℝ) + 1))) ≥
-      ((Δ + 1 : ℝ) * lam + 1) ^ (1 / (Δ + 1 : ℝ)) *
-        ∏ v ∈ V1, ((G.degree v : ℝ) * lam + 1) ^ (1 / (G.degree v : ℝ))
+    G.Connected →
+    ∀ (w : V) (lam : ℝ), 0 < lam → (∀ v : V, G.degree v ≤ G.degree w) →
+      (∏ v ∈ Vk G w 1, (dgr G v * lam + 1) ^ (1 / dgr G v))
+        + lam * ∏ v ∈ Vk G w 2,
+            (((frem G w v + 1) * lam + 1) ^ (1 / (frem G w v + 1))
+              / ((dgr G v + 1) * lam + 1) ^ (1 / (dgr G v + 1)))
+        ≥ ((dgr G w + 1) * lam + 1) ^ (1 / (dgr G w + 1))
+          * ∏ v ∈ Vk G w 1, (dgr G v * lam + 1) ^ (1 / dgr G v)
 
 end Audit.A3789s15

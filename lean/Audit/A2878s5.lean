@@ -4,19 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2878s5
 
-def multipartiteEdges {p : ℕ} (a : Fin p → ℕ) : ℝ :=
-  ∑ i : Fin p, ∑ j : Fin p, if i < j then (a i : ℝ) * (a j : ℝ) else 0
+def completeMultipartiteEdges {n p : ℕ} (parts : Fin n → Fin p) : Finset (Fin n × Fin n) :=
+  Finset.univ.filter (fun xy => xy.1.val < xy.2.val ∧ parts xy.1 ≠ parts xy.2)
 
-noncomputable def turanEdges (n p : ℕ) : ℝ :=
-  sSup {x : ℝ | ∃ a : Fin p → ℕ, (∑ i, a i) = n ∧ x = multipartiteEdges a}
+def edgeCount {n p : ℕ} (parts : Fin n → Fin p) : ℕ :=
+  (completeMultipartiteEdges parts).card
+
+def turanEdgeMax (n p : ℕ) : ℕ :=
+  Finset.sup (Finset.univ : Finset (Fin n → Fin p)) (fun parts => edgeCount parts)
+
+def editDistance {n p : ℕ} (parts turanParts : Fin n → Fin p) : ℕ :=
+  ((completeMultipartiteEdges parts \ completeMultipartiteEdges turanParts) ∪
+    (completeMultipartiteEdges turanParts \ completeMultipartiteEdges parts)).card
 
 def claim_1 : Prop :=
-  ∀ (n p : ℕ) (t : ℝ) (a : Fin p → ℕ),
-    1 ≤ n →
-    1 ≤ p →
-    0 ≤ t →
-    (∑ i, a i) = n →
-    turanEdges n p - 2 * t ≤ multipartiteEdges a →
-    (∑ i, ((a i : ℝ) - (n : ℝ) / (p : ℝ)) ^ 2) ≤ 4 * t
+  ∀ (n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p) (t : ℝ) (ht : 0 ≤ t)
+    (parts : Fin n → Fin p),
+    (turanEdgeMax n p : ℝ) - 2 * t ≤ (edgeCount parts : ℝ) →
+    ∃ turanParts : Fin n → Fin p,
+      edgeCount turanParts = turanEdgeMax n p ∧
+      (editDistance parts turanParts : ℝ) ≤ (n : ℝ) * Real.sqrt (t / (p : ℝ))
 
 end Audit.A2878s5

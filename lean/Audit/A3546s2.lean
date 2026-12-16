@@ -4,27 +4,66 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3546s2
 
-def YN (N : ℕ) : Type :=
-  { y : Fin N → ℝ // ∀ i, 0 < y i }
+def PositiveVector (N : ℕ) : Type :=
+  {v : ℕ → ℝ // ∀ i, i < N → 0 < v i}
 
-def TN (N : ℕ) : Type :=
-  { z : (k : Fin N) → { v : Fin (k + 1) → ℝ // ∀ i, 0 < v i } // True }
+def TriangleArray (N : ℕ) : Type :=
+  {z : ℕ → ℕ → ℝ // ∀ k l, l ≤ k → k < N → 0 < z k l}
 
-def Kernel (S T : Type) : Type :=
-  S → T → Prop
+noncomputable def PkerDensity {N : ℕ} (γ : ℕ → ℝ)
+    (y y' : PositiveVector N) : ℝ :=
+  (∏ i ∈ Finset.range (N - 1),
+      Real.exp (-(y'.1 (i + 1) / y.1 i))) *
+    ∏ j ∈ Finset.range N,
+      ((Real.Gamma (γ j))⁻¹ * (y.1 j / y'.1 j) ^ (γ j) *
+        Real.exp (-(y.1 j / y'.1 j)) / y'.1 j)
+
+noncomputable def KkerDensity {N : ℕ} (θ : ℕ → ℝ)
+    (z : TriangleArray N) : ℝ :=
+  ∏ k ∈ Finset.range (N - 1),
+    ∏ l ∈ Finset.range (k + 1),
+      ((z.1 k l / z.1 (k + 1) l) ^ (θ (k + 1) - θ l) *
+        Real.exp (-(z.1 k l / z.1 (k + 1) l) -
+          (z.1 (k + 1) (l + 1) / z.1 k l)))
+
+def Pker {N : ℕ} (γ : ℕ → ℝ)
+    (y y' : PositiveVector N) : Prop :=
+  (∀ j, j < N → 0 < γ j) ∧ PkerDensity γ y y' ≠ 0 ∧
+    ∃ d : ℕ → ℝ,
+      (∀ j, j < N → 0 < d j) ∧
+        ∀ j, j < N → y'.1 j = d j * y.1 j
+
+def Kker {N : ℕ} (θ : ℕ → ℝ)
+    (y : PositiveVector N) (z : TriangleArray N) : Prop :=
+  (∀ l, l < N → z.1 (N - 1) l = y.1 l) ∧ KkerDensity θ z ≠ 0
+
+def Piker {N : ℕ} (γrow : ℕ → ℝ)
+    (z z' : TriangleArray N) : Prop :=
+  (∀ j, j < N → 0 < γrow j) ∧
+    ∃ b : ℕ → ℝ, ∃ a : ℕ → ℕ → ℝ,
+      (∀ k, k < N → 0 < b k) ∧
+      (∀ k l, l ≤ k → k < N → 0 < a k l) ∧
+      (∀ k, k < N → a k 0 = b k) ∧
+      (∀ k l, l ≤ k → k + 1 < N →
+        a (k + 1) (l + 1) =
+          a (k + 1) l *
+            (z.1 (k + 1) l * z'.1 k l) /
+              (z'.1 (k + 1) l * z.1 k l)) ∧
+      (∀ k l, l < k → k < N →
+        z'.1 k l = a k l * (z.1 k l + z'.1 (k - 1) l)) ∧
+      ∀ k, k < N → z'.1 k k = a k k * z.1 k k
 
 def claim_1 : Prop :=
-  ∀ (N : ℕ), 1 ≤ N →
-    ∀ (gamma : ℕ → Fin N → ℝ),
-      ∀ (hatTheta : ℕ → ℝ) (theta : Fin N → ℝ),
-        ∀ (P : (n : ℕ) → Kernel (YN N) (YN N))
-          (Pi : (n : ℕ) → Kernel (TN N) (YN N))
-          (K : Kernel (YN N) (TN N)),
-          (∀ (m : ℕ) (i : Fin N), 1 ≤ m →
-            gamma m i = hatTheta m + theta i ∧ 0 < gamma m i) →
-            ∀ (n : ℕ), 1 ≤ n →
-              ∀ (y : YN N) (z : TN N),
-                (∃ y' : YN N, P n y y' ∧ K y' z) ↔
-                (∃ z' : TN N, K y z' ∧ Pi n z' y)
+  ∀ (N n : ℕ), 0 < N → 0 < n →
+  ∀ (θ : ℕ → ℝ) (hatθ : ℕ → ℝ) (γ : ℕ → ℕ → ℝ),
+    (∀ j, j < N → θ j < 0) →
+    (∀ m, 0 < hatθ m) →
+    (∀ m j, m < n → j < N → γ m j = hatθ m + θ j) →
+    (∀ m j, m < n → j < N → 0 < γ m j) →
+    ∀ (y : PositiveVector N) (z : TriangleArray N),
+      (∃ y' : PositiveVector N,
+        Pker (fun j => γ (n - 1) j) y y' ∧ Kker θ y' z) ↔
+      ∃ z' : TriangleArray N,
+        Kker θ y z' ∧ Piker (fun j => γ (n - 1) j) z' z
 
 end Audit.A3546s2

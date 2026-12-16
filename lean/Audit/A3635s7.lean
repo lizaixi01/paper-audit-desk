@@ -4,46 +4,55 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3635s7
 
-structure Hypergraph (V : Type) where
-  E : Multiset (Finset V)
+def MuchLess (a b : ℝ) : Prop :=
+  ∃ f : ℝ → ℝ, MonotoneOn f (Set.Ioc 0 1) ∧ a ∈ Set.Ioc 0 1 ∧ b ∈ Set.Ioc 0 1 ∧ a ≤ f b
 
-open Classical in
-noncomputable def Hypergraph.deg {V : Type} (H : Hypergraph V) (v : V) : ℕ :=
-  Multiset.countP (fun e => v ∈ e) H.E
+structure MHG where
+  V : Finset ℕ
+  E : Multiset (Finset ℕ)
 
-open Classical in
-noncomputable def Hypergraph.Linear {V : Type} (H : Hypergraph V) : Prop :=
+def MHG.linear (H : MHG) : Prop :=
   ∀ e ∈ H.E, ∀ f ∈ H.E, e ≠ f → (e ∩ f).card ≤ 1
 
-open Classical in
-noncomputable def Hypergraph.pull {V V' : Type} (K : Hypergraph V') (ι : V → V')
-    (hι : Function.Injective ι) : Hypergraph V where
-  E := Multiset.map (fun f => Finset.preimage f ι hι.injOn)
-    (Multiset.filter (fun f => (Finset.preimage f ι hι.injOn).Nonempty) K.E)
+def MHG.uniform (H : MHG) (r : ℕ) : Prop :=
+  ∀ e ∈ H.E, e.card = r
 
-open Classical in
-noncomputable def claim_1 : Prop :=
-  ∃ f : ℝ → ℝ, Monotone f ∧ (∀ x, 0 < x → x ≤ 1 → 0 < f x ∧ f x ≤ 1) ∧
-  ∀ (r : ℕ), 1 ≤ r ∧ (1 / (r : ℝ)) ≤ 1 / 3 →
-  ∀ (N₀ D₀ C₀ : ℝ),
-    0 < N₀ → 1 / N₀ ≤ f (1 / (r : ℝ)) →
-    0 < D₀ → 1 / D₀ ≤ f (1 / (r : ℝ)) →
-    0 < C₀ → 1 / C₀ ≤ f (1 / (r : ℝ)) →
-    ∀ (N : ℕ) (C D : ℝ),
-      N₀ ≤ (N : ℝ) → C₀ ≤ C → D₀ ≤ D →
-      ∀ (V : Type) (_ : Fintype V), Fintype.card V = N →
-      ∀ H : Hypergraph V,
-        H.Linear →
-        (∀ v : V, (H.deg v : ℝ) ≤ D) →
-        (∀ e ∈ H.E, e.card ≤ r) →
-        ∃ (V' : Type) (_ : Fintype V') (K : Hypergraph V') (ι : V → V'),
-          ∃ hι : Function.Injective ι,
-            K.Linear ∧
-            (∀ e ∈ K.E, e.card = r) ∧
-            H.E ≤ (Hypergraph.pull K ι hι).E ∧
-            (∀ g ∈ (Hypergraph.pull K ι hι).E - H.E, g.card ≤ 1) ∧
-            (∀ v : V', D - C ≤ (K.deg v : ℝ) ∧ (K.deg v : ℝ) ≤ D) ∧
-            (∀ v : V, D - C ≤ (H.deg v : ℝ) → K.deg (ι v) = H.deg v) ∧
-            ((Fintype.card V' : ℝ) ≤ (r : ℝ) * ((r : ℝ) - 1) ^ 2 * D ^ 3 * (N : ℝ))
+def MHG.degree (H : MHG) (v : ℕ) : ℕ :=
+  (H.E.filter (fun e => v ∈ e)).card
+
+def MHG.maxDegree (H : MHG) : ℕ :=
+  H.V.sup (fun v => H.degree v)
+
+def MHG.numVertices (H : MHG) : ℕ :=
+  H.V.card
+
+def MHG.restrict (H : MHG) (S : Finset ℕ) : MHG where
+  V := S
+  E := (H.E.map (fun e => e ∩ S)).filter (fun e => e ≠ ∅)
+
+def MHG.subset (H H' : MHG) : Prop :=
+  ∀ e, H.E.count e ≤ H'.E.count e
+
+def claim_1 : Prop :=
+  ∀ (r N₀ D₀ C₀ N C D : ℕ),
+    3 ≤ r →
+    0 < N₀ → 0 < D₀ → 0 < C₀ →
+    MuchLess (1 / (N₀ : ℝ)) (1 / (r : ℝ)) →
+    MuchLess (1 / (D₀ : ℝ)) (1 / (r : ℝ)) →
+    MuchLess (1 / (C₀ : ℝ)) (1 / (r : ℝ)) →
+    N₀ ≤ N → C₀ ≤ C → D₀ ≤ D →
+    ∀ (H : MHG),
+      H.numVertices = N →
+      H.linear →
+      H.maxDegree ≤ D →
+      (∀ e ∈ H.E, e.card ≤ r) →
+      ∃ (Hunif : MHG),
+        Hunif.uniform r ∧
+        Hunif.linear ∧
+        H.subset (Hunif.restrict H.V) ∧
+        (∀ e ∈ (Hunif.restrict H.V).E, H.E.count e = 0 → e.card = 1) ∧
+        (∀ v ∈ Hunif.V, (D : ℤ) - (C : ℤ) ≤ (Hunif.degree v : ℤ) ∧ (Hunif.degree v : ℤ) ≤ (D : ℤ)) ∧
+        (∀ v ∈ H.V, (D : ℤ) - (C : ℤ) ≤ (H.degree v : ℤ) → Hunif.degree v = H.degree v) ∧
+        Hunif.numVertices ≤ r * (r - 1)^2 * D^3 * N
 
 end Audit.A3635s7

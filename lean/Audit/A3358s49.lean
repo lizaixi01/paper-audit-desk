@@ -4,72 +4,68 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3358s49
 
-noncomputable def positiveObjective {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (β : Fin m → ℝ) : ℝ :=
-  ∑ i, (y i - ∑ j, X i j * β j) ^ 2
+open Matrix
 
-def positiveConstraint {m : ℕ} (β : Fin m → ℝ) (t : ℝ) : Prop :=
-  (∑ j, |β j|) ≤ t ∧ ∀ j, 0 ≤ β j
+noncomputable def Sfun (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
+    (b : Fin m → ℝ) : ℝ :=
+  ∑ i, (y i - ∑ j, X i j * b j) ^ 2
 
-def positiveSolves {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (t : ℝ) (β : Fin m → ℝ) : Prop :=
-  positiveConstraint β t ∧
-    ∀ β', positiveConstraint β' t →
-      positiveObjective X y β ≤ positiveObjective X y β'
+noncomputable def Tfun (m : ℕ) (b : Fin m → ℝ) : ℝ :=
+  ∑ j, |b j|
 
-noncomputable def positiveCorrelation {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) (j : Fin m) : ℝ :=
-  ∑ i, X i j * (y i - μ i)
+noncomputable def cvec (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ)
+    (j : Fin m) : ℝ :=
+  ∑ i, X i j * (y i - mu i)
 
-noncomputable def positiveMaxCorrelation {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) : ℝ :=
-  sSup {r | ∃ j, r = positiveCorrelation X y μ j}
+noncomputable def Chat (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) : ℝ :=
+  sSup (Set.range (cvec n m X y mu))
 
-noncomputable def positiveGramEntry {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (j k : Fin m) : ℝ :=
-  ∑ i, X i j * X i k
+noncomputable def Aset (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) :
+    Finset (Fin m) :=
+  Finset.univ.filter (fun j => cvec n m X y mu j = Chat n m X y mu)
 
-noncomputable def positiveGram {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
-  fun j k => positiveGramEntry X j k
+noncomputable def XA (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) :
+    Matrix (Fin n) {j // j ∈ Aset n m X y mu} ℝ :=
+  fun i j => X i j.val
 
-noncomputable def positiveInverseGramEntry {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (j k : Fin m) : ℝ :=
-  (positiveGram X)⁻¹ j k
+noncomputable def GA (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) :
+    Matrix {j // j ∈ Aset n m X y mu} {j // j ∈ Aset n m X y mu} ℝ :=
+  (XA n m X y mu)ᵀ * XA n m X y mu
 
-noncomputable def positiveScale {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (A : Finset (Fin m)) : ℝ :=
-  (∑ j : Fin m, if j ∈ A then
-      ∑ k : Fin m, positiveInverseGramEntry X j k else 0) ^ (-(1 : ℝ) / 2)
+noncomputable def AA (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) : ℝ :=
+  (∑ i, ∑ j, (GA n m X y mu)⁻¹ i j) ^ (-(1 / 2 : ℝ))
 
-noncomputable def positiveDirection {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (A : Finset (Fin m)) (i : Fin n) : ℝ :=
-  ∑ j : Fin m, if j ∈ A then
-    positiveScale X A *
-      (∑ k : Fin m, positiveInverseGramEntry X j k) * X i j
-  else 0
+noncomputable def wA (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) :
+    {j // j ∈ Aset n m X y mu} → ℝ :=
+  AA n m X y mu • (GA n m X y mu)⁻¹.mulVec (fun _ => 1)
 
-noncomputable def positiveInnerProduct {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (A : Finset (Fin m)) (j : Fin m) : ℝ :=
-  ∑ i, X i j * positiveDirection X A i
+noncomputable def uA (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) :
+    Fin n → ℝ :=
+  (XA n m X y mu).mulVec (wA n m X y mu)
 
-noncomputable def positiveStepCandidates {n m : ℕ}
-    (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ)
-    (A : Finset (Fin m)) : Set ℝ :=
-  {r | ∃ j, j ∉ A ∧
-    r = (positiveMaxCorrelation X y μ - positiveCorrelation X y μ j) /
-      (positiveScale X A - positiveInnerProduct X A j) ∧ 0 < r}
+noncomputable def avec (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ)
+    (j : Fin m) : ℝ :=
+  ∑ i, X i j * uA n m X y mu i
+
+noncomputable def gammaPos (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) : ℝ :=
+  sInf {r : ℝ | ∃ j ∈ (Aset n m X y mu)ᶜ,
+    r = (Chat n m X y mu - cvec n m X y mu j) / (AA n m X y mu - avec n m X y mu j) ∧ 0 < r}
+
+noncomputable def gammaJoin (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y mu : Fin n → ℝ) : ℝ :=
+  sInf {g : ℝ | 0 < g ∧ ∃ j ∈ (Aset n m X y mu)ᶜ,
+    cvec n m X y mu j - g * avec n m X y mu j = Chat n m X y mu - g * AA n m X y mu}
 
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (t : ℝ),
-    positiveSolves X y t (fun _ => 0) →
-    ∀ (A : Finset (Fin m)) (μ : Fin n → ℝ) (γ : ℝ),
-      A = Finset.univ.filter
-        (fun j => positiveCorrelation X y μ j = positiveMaxCorrelation X y μ) →
-      (∀ j, positiveCorrelation X y μ j ≤ positiveMaxCorrelation X y μ) →
-      ((positiveStepCandidates X y μ A).Nonempty ∧
-        γ ∈ positiveStepCandidates X y μ A ∧
-        ∀ r ∈ positiveStepCandidates X y μ A, γ ≤ r) ∨
-      ¬ (positiveStepCandidates X y μ A).Nonempty
+  ∀ (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ),
+    (∑ i, y i = 0) →
+    (∀ j, ∑ i, X i j = 0) →
+    (∀ j, ∑ i, (X i j) ^ 2 = 1) →
+    LinearIndependent ℝ (fun j => fun i => X i j) →
+    (∀ t : ℝ, 0 ≤ t →
+      ∃ b : Fin m → ℝ, Tfun m b ≤ t ∧ (∀ j, 0 ≤ b j) ∧
+        ∀ b' : Fin m → ℝ, Tfun m b' ≤ t → (∀ j, 0 ≤ b' j) →
+          Sfun n m X y b ≤ Sfun n m X y b') ∧
+    (∀ mu : Fin n → ℝ,
+      gammaJoin n m X y mu = gammaPos n m X y mu)
 
 end Audit.A3358s49

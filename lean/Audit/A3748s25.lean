@@ -4,21 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3748s25
 
-def suppFinset {F : Type} [Field F] [DecidableEq F] {k : ℕ} (v : Fin k → F) : Finset (Fin k) :=
-  Finset.univ.filter fun i => v i ≠ 0
-def gammaJ {k h : ℕ} (Γ : Fin h → Finset (Fin k)) (J : Finset (Fin h)) (I : Finset (Fin k)) : Finset (Fin h) :=
-  J.filter fun j => ∃ i ∈ I, i ∈ Γ j
-def hasPerfectMatching {k h : ℕ} (Γ : Fin h → Finset (Fin k)) (I : Finset (Fin h)) (J : Finset (Fin k)) : Prop :=
-  ∃ f : Fin h → Fin k, (∀ i ∈ I, f i ∈ J ∧ f i ∈ Γ i) ∧ (∀ i ∈ I, ∀ i' ∈ I, f i = f i' → i = i') ∧ (∀ j ∈ J, ∃ i ∈ I, f i = j)
-def inGeneralPosition {F : Type} [Field F] {k h : ℕ} (cvec : Fin h → Fin k → F) (Γ : Fin h → Finset (Fin k)) : Prop :=
-  ∀ I : Finset (Fin h), ∀ J : Finset (Fin k), hasPerfectMatching Γ I J → LinearIndependent F (fun i : I => fun j : J => cvec i.1 j.1)
-def isEliminated {F : Type} [Field F] [DecidableEq F] {k h : ℕ} (cvec : Fin h → Fin k → F) (Γ : Fin h → Finset (Fin k)) (J : Finset (Fin h)) (mu : Fin h → F) (Ielim : Finset (Fin k)) : Prop :=
-  (∀ j ∈ J, mu j ≠ 0) ∧ Ielim = (J.biUnion Γ) \ suppFinset (∑ j ∈ J, mu j • cvec j)
+def suppSet {k : ℕ} {F : Type*} [Field F] (x : Fin k → F) : Set (Fin k) :=
+  {i | x i ≠ 0}
+
+def matchingProps {k h : ℕ} (E : Fin k → Fin h → Prop) (A : Finset (Fin k))
+    (B : Finset (Fin h)) (f : Fin k → Fin h) : Prop :=
+  (∀ i ∈ A, f i ∈ B ∧ E i (f i)) ∧
+    (∀ i ∈ A, ∀ i' ∈ A, f i = f i' → i = i') ∧
+    (∀ j ∈ B, ∃ i ∈ A, f i = j)
+
+def supportsMatchingG {k h : ℕ} {F : Type*} [Field F]
+    (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F) : Prop :=
+  ∀ j, suppSet (c j) = {i | E i j}
+
+def genPos {k h : ℕ} {F : Type*} [Field F]
+    (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F) : Prop :=
+  ∀ (A : Finset (Fin k)) (B : Finset (Fin h)) (f : Fin k → Fin h),
+    matchingProps E A B f →
+      Matrix.det (Matrix.of fun (i : ↥A) (j : ↥A) => c (f j.val) i.val) ≠ 0
+
+def eliminatedSet {k h : ℕ} {F : Type*} [Field F]
+    (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F)
+    (I : Finset (Fin k)) (J : Finset (Fin h)) : Prop :=
+  ∃ μ : Fin h → F, (∀ j ∈ J, μ j ≠ 0) ∧
+    (↑I : Set (Fin k)) =
+      ({i | ∃ j ∈ J, E i j} \
+        suppSet (fun i => ∑ j ∈ J, μ j * c j i))
+
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [DecidableEq F] (k h : ℕ) (Γ : Fin h → Finset (Fin k)) (cvec : Fin h → Fin k → F),
-    (∀ j, suppFinset (cvec j) = Γ j) → inGeneralPosition cvec Γ →
-    ∀ (J : Finset (Fin h)) (mu : Fin h → F) (Ielim : Finset (Fin k)),
-      isEliminated cvec Γ J mu Ielim →
-      ∀ I' : Finset (Fin k), I' ⊆ Ielim → I'.card < (gammaJ Γ J I').card
+  ∀ (k h q : ℕ) (F : Type*) [Field F] [Fintype F],
+    (∃ p e : ℕ, p.Prime ∧ 0 < e ∧ q = p ^ e) → Fintype.card F = q →
+    ∀ (E : Fin k → Fin h → Prop) (c : Fin h → Fin k → F),
+      supportsMatchingG E c → genPos E c →
+      ∀ (J : Finset (Fin h)) (I : Finset (Fin k)),
+        eliminatedSet E c I J →
+        ∀ I' : Finset (Fin k), I' ⊆ I →
+          I'.card < Set.ncard {j | j ∈ J ∧ ∃ i ∈ I', E i j}
 
 end Audit.A3748s25

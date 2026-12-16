@@ -4,33 +4,31 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3236s5
 
-structure MonData where
-  Obj : Type
-  Hom : Obj → Obj → Type
-  tensorObj : Obj → Obj → Obj
-  unitObj : Obj
-  idHom : ∀ A, Hom A A
-  compHom : ∀ {A B C : Obj}, Hom A B → Hom B C → Hom A C
-  tensorHom : ∀ {A B C D : Obj}, Hom A B → Hom C D → Hom (tensorObj A C) (tensorObj B D)
-  assocHom : ∀ A B C, Hom (tensorObj A (tensorObj B C)) (tensorObj (tensorObj A B) C)
-  assocInv : ∀ A B C, Hom (tensorObj (tensorObj A B) C) (tensorObj A (tensorObj B C))
-  leftHom : ∀ A, Hom (tensorObj unitObj A) A
-  leftInv : ∀ A, Hom A (tensorObj unitObj A)
-  rightHom : ∀ A, Hom (tensorObj A unitObj) A
-  rightInv : ∀ A, Hom A (tensorObj A unitObj)
-  abelian : Prop
-  complexLinear : Prop
-def RigidWith (C : MonData) (M D : C.Obj) : Prop :=
-  (∀ N : C.Obj, Nonempty (C.Hom (C.tensorObj N M) C.unitObj ≃ C.Hom N D)) ∧
-  ∃ e : C.Hom (C.tensorObj D M) C.unitObj, ∃ i : C.Hom C.unitObj (C.tensorObj M D),
-    C.compHom (C.compHom (C.compHom (C.compHom (C.leftInv M) (C.tensorHom i (C.idHom M))) (C.assocInv M D M)) (C.tensorHom (C.idHom M) e)) (C.rightHom M) = C.idHom M ∧
-    C.compHom (C.compHom (C.compHom (C.compHom (C.rightInv D) (C.tensorHom (C.idHom D) i)) (C.assocHom D M D)) (C.tensorHom e (C.idHom D))) (C.leftHom D) = C.idHom D
-def IsRigid (C : MonData) (M : C.Obj) : Prop :=
-  ∃ D : C.Obj, RigidWith C M D
-def claim_1 : Prop :=
-  ∀ (C : MonData), C.abelian → C.complexLinear → ∀ (vee : C.Obj → C.Obj),
-    (∀ M : C.Obj, IsRigid C M → RigidWith C M (vee M)) →
-    ∀ M N : C.Obj, IsRigid C M → IsRigid C N →
-      IsRigid C (C.tensorObj M N) ∧ vee (C.tensorObj M N) = C.tensorObj (vee N) (vee M)
+open CategoryTheory
+open CategoryTheory.MonoidalCategory
+
+universe v u
+
+noncomputable def RigidPair (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (M D : C) : Prop :=
+  ∃ (Φ : ∀ N : C, (N ⊗ M ⟶ 𝟙_ C) ≃ (N ⟶ D)),
+    (∀ (N N' : C) (f : N' ⟶ N) (g : N ⊗ M ⟶ 𝟙_ C),
+      Φ N' ((f ▷ M) ≫ g) = f ≫ Φ N g) ∧
+    ∃ (e : D ⊗ M ⟶ 𝟙_ C) (i : 𝟙_ C ⟶ M ⊗ D),
+      Φ D e = 𝟙 D ∧
+      ((λ_ M).inv ≫ (i ▷ M) ≫ (α_ M D M).hom ≫ (M ◁ e) ≫ (ρ_ M).hom = 𝟙 M) ∧
+      ((ρ_ D).inv ≫ (D ◁ i) ≫ (α_ D M D).inv ≫ (e ▷ D) ≫ (λ_ D).hom = 𝟙 D)
+
+noncomputable def RigidObj (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C]
+    (M : C) : Prop :=
+  ∃ D : C, RigidPair C M D
+
+noncomputable def claim_1 : Prop :=
+  ∀ (C : Type u) [Category.{v} C] [MonoidalCategory.{v} C] [Abelian C] [Linear ℂ C]
+    (M N : C), RigidObj C M → RigidObj C N →
+    RigidObj C (M ⊗ N) ∧
+    ∀ (dM dN : C), RigidPair C M dM → RigidPair C N dN →
+      RigidPair C (M ⊗ N) (dN ⊗ dM) ∧
+      ∀ (dMN : C), RigidPair C (M ⊗ N) dMN → Nonempty (dMN ≅ dN ⊗ dM)
 
 end Audit.A3236s5

@@ -4,28 +4,38 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s8
 
-def lapV {V : Type} [Fintype V] (c : V -> V -> Nat) (f : V -> Int) (v : V) : Int :=
-  ∑ w, (c v w : Int) * (f v - f w)
-def outdegInt {V : Type} [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (A : Finset V) (v : V) : Int :=
-  ∑ w ∈ Finset.univ.filter (fun w => w ∉ A), (c v w : Int)
-def isRed {V : Type} [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (q : V) (D : V -> Int) : Prop :=
-  (∀ v, v ≠ q -> 0 ≤ D v) ∧
-  (∀ A : Finset V, A.Nonempty -> (∀ v ∈ A, v ≠ q) -> ∃ v ∈ A, D v < outdegInt c A v)
-def linEq {V : Type} [Fintype V] (c : V -> V -> Nat) (D1 D2 : V -> Int) : Prop :=
-  ∃ f : V -> Int, ∀ v, D1 v - D2 v = lapV c f v
-def inDQ {V : Type} [Fintype V] (c : V -> V -> Nat) (q : V) (D E : V -> Int) : Prop :=
-  linEq c E D ∧ ∀ v, v ≠ q -> 0 ≤ E v
+def laplacian_at (V : Type*) [Fintype V] (G : V → V → ℕ)
+    (f : V → ℤ) (v : V) : ℤ :=
+  ∑ w : V, (G v w : ℤ) * (f v - f w)
+
+def outdeg_at (V : Type*) [Fintype V] [DecidableEq V] (G : V → V → ℕ)
+    (A : Finset V) (v : V) : ℕ :=
+  ∑ w ∈ Finset.univ \ A, G v w
+
+def is_q_reduced (V : Type*) [Fintype V] [DecidableEq V] (G : V → V → ℕ)
+    (q : V) (D : V → ℤ) : Prop :=
+  (∀ v, v ≠ q → D v ≥ 0) ∧
+  (∀ A : Finset V, A.Nonempty → (∀ v ∈ A, v ≠ q) →
+    ∃ v ∈ A, D v < (outdeg_at V G A v : ℤ))
+
+def graph_connected (V : Type*) [Fintype V] (G : V → V → ℕ) : Prop :=
+  ∀ u v : V, ∃ (n : ℕ) (p : ℕ → V),
+    p 0 = u ∧ p n = v ∧
+    (∀ i : ℕ, i < n → G (p i) (p (i + 1)) > 0)
+
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (c : V -> V -> Nat) (q : V)
-    (D E f : V -> Int) (gg : V -> Int),
-    (∀ u w, c u w = c w u) ->
-    (∀ v, c v v = 0) ->
-    (∀ A : Finset V, A.Nonempty -> A ≠ Finset.univ -> ∃ v ∈ A, ∃ w, w ∉ A ∧ 0 < c v w) ->
-    isRed c q D ->
-    linEq c E D ->
-    (∀ v, D v = E v + lapV c f v) ->
-    ((inDQ c q D E -> ∀ v, f v ≤ f q) ∧
-     (inDQ c q D (fun v => E v + lapV c gg v) ->
-      ∀ v, f v - f q ≤ gg v - gg q))
+  ∀ (V : Type*) [Fintype V] [DecidableEq V]
+    (G : V → V → ℕ)
+    (hSymm : ∀ u v, G u v = G v u)
+    (hNoLoop : ∀ v, G v v = 0)
+    (hConnected : graph_connected V G)
+    (q : V)
+    (D E : V → ℤ)
+    (hD : is_q_reduced V G q D)
+    (f : V → ℤ)
+    (hDE : ∀ v, D v = E v + laplacian_at V G f v),
+    ((∀ v, v ≠ q → E v ≥ 0) → ∀ v, f v ≤ f q) ∧
+    (∀ g : V → ℤ, (∀ v, v ≠ q → E v + laplacian_at V G g v ≥ 0) →
+      ∀ v, f v - f q ≤ g v - g q)
 
 end Audit.A3560s8

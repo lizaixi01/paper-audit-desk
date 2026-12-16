@@ -4,74 +4,72 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3561s25
 
-universe u
+structure Graph (V : Type*) where
+  Adj : V → V → Prop
+  loopless : ∀ v, ¬ Adj v v
+  symmetric : ∀ u v, Adj u v → Adj v u
 
-/-- p is an associated prime of R/J via colon: p = (J : c) for some c ∉ J. -/
-def colonAss {R : Type u} [CommRing R] (J : Ideal R) (p : Ideal R) : Prop :=
-  p.IsPrime ∧ ∃ c : R, c ∉ J ∧ ∀ x : R, x ∈ p ↔ x * c ∈ J
+noncomputable def IsLeaf {V : Type*} (G : Graph V) (x : V) : Prop :=
+  ∃! y, G.Adj x y
 
-/-- p is a minimal prime of I. -/
-def minPrime {R : Type u} [CommRing R] (I : Ideal R) (p : Ideal R) : Prop :=
-  p.IsPrime ∧ I ≤ p ∧ ∀ q : Ideal R, q.IsPrime → I ≤ q → q ≤ p → q = p
+noncomputable def IsConnectedGraph {V : Type*} (G : Graph V) : Prop :=
+  ∀ u v, Relation.ReflTransGen G.Adj u v
 
-/-- The edge ideal of a graph G on vertex type V over a field K. -/
-noncomputable def edgeIdeal {K : Type u} [Field K] {V : Type u} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] : Ideal (MvPolynomial V K) :=
-  Ideal.span (Set.range (fun p : V × V =>
-    if G.Adj p.1 p.2 then
-      (MvPolynomial.X p.1 : MvPolynomial V K) * MvPolynomial.X p.2
-    else 0))
+noncomputable def IsBipartiteGraph {V : Type*} (G : Graph V) : Prop :=
+  ∃ c : V → Bool, ∀ u v, G.Adj u v → c u ≠ c v
 
-/-- N is the index of stability of I. -/
-def isIndexStab {R : Type u} [CommRing R] (I : Ideal R) (N : ℕ) : Prop :=
-  0 < N ∧ ∀ t, N ≤ t → ∀ p, colonAss (I ^ t) p ↔ colonAss (I ^ N) p
+noncomputable def HasOddCycle {n : ℕ} (G : Graph (Fin n)) (k : ℕ) : Prop :=
+  ∃ p : ZMod (2 * k + 1) → Fin n,
+    Function.Injective p ∧ ∀ x, G.Adj (p x) (p (x + 1))
 
-/-- A cycle of length l given by an injective vertex labeling of ZMod l. -/
-def isCycleOfLen {V : Type u} (G : SimpleGraph V) (l : ℕ) (f : ZMod l → V) : Prop :=
-  3 ≤ l ∧ Function.Injective f ∧ ∀ i : ZMod l, G.Adj (f i) (f (i + 1))
+noncomputable def HasUniqueOddCycle {n : ℕ} (G : Graph (Fin n)) : Prop :=
+  ∀ k₁ k₂ : ℕ, HasOddCycle G k₁ → HasOddCycle G k₂ → k₁ = k₂
 
-def isOddCycleOfLen {V : Type u} (G : SimpleGraph V) (l : ℕ) (f : ZMod l → V) : Prop :=
-  Odd l ∧ isCycleOfLen G l f
+noncomputable def associatedPrimes {R : Type*} [CommRing R] (J : Ideal R) : Set (Ideal R) :=
+  {p | p.IsPrime ∧ ∃ c : R, ∀ x : R, x * c ∈ J ↔ x ∈ p}
 
-/-- The smallest odd cycle of G has length 2k+1. -/
-def smallestOddCycle {V : Type u} (G : SimpleGraph V) (k : ℕ) : Prop :=
-  (∃ f, isOddCycleOfLen G (2 * k + 1) f) ∧
-    ∀ l, Odd l → (∃ g, isOddCycleOfLen G l g) → 2 * k + 1 ≤ l
+noncomputable def minimalPrimes {R : Type*} [CommRing R] (J : Ideal R) : Set (Ideal R) :=
+  {p | p.IsPrime ∧ J ≤ p ∧ ∀ q : Ideal R, q.IsPrime → J ≤ q → q ≤ p → q = p}
 
-/-- G has a unique odd cycle (up to vertex set). -/
-def uniqueOddCycle {V : Type u} (G : SimpleGraph V) : Prop :=
-  ∃ (l : ℕ) (f : ZMod l → V),
-    isOddCycleOfLen G l f ∧
-    ∀ (m : ℕ) (g : ZMod m → V), isOddCycleOfLen G m g → Set.range g = Set.range f
+noncomputable def producedAssociatedPrimes {R : Type*} [CommRing R] (J : Ideal R) : Set (Ideal R) :=
+  associatedPrimes J \ minimalPrimes J
+
+noncomputable def stabilityIndexSet {R : Type*} [CommRing R] (I : Ideal R) : Set ℕ :=
+  {N | 0 < N ∧ ∀ t : ℕ, N ≤ t → associatedPrimes (I ^ t) = associatedPrimes (I ^ N)}
+
+noncomputable def smallestStabilityIndex {R : Type*} [CommRing R] (I : Ideal R) : ℕ :=
+  sInf (stabilityIndexSet I)
+
+noncomputable def edgeIdealOfGraph (K : Type*) [Field K] {n : ℕ} (G : Graph (Fin n)) :
+    Ideal (MvPolynomial (Fin n) K) :=
+  Ideal.span {f | ∃ u v, G.Adj u v ∧ f = MvPolynomial.X u * MvPolynomial.X v}
+
+noncomputable def purePowerIdeal (K : Type*) [Field K] {n r : ℕ}
+    (idx : Fin r → Fin n) (pow : Fin r → ℕ) :
+    Ideal (MvPolynomial (Fin n) K) :=
+  Ideal.span (Set.range fun j => (MvPolynomial.X (idx j)) ^ (pow j))
+
+noncomputable def resultsOfTheoremGraphs (K : Type*) [Field K] {n : ℕ}
+    (G : Graph (Fin n)) (I : Ideal (MvPolynomial (Fin n) K)) (N : ℕ) : Prop :=
+  IsConnectedGraph G → ¬ IsBipartiteGraph G →
+    (associatedPrimes (I ^ N) =
+      minimalPrimes I ∪ producedAssociatedPrimes (I ^ N)) ∧
+  (∀ k : ℕ, HasOddCycle G k → (∀ k' : ℕ, HasOddCycle G k' → k ≤ k') →
+    N ≤ n - k - Nat.card {x : Fin n // IsLeaf G x}) ∧
+  (HasUniqueOddCycle G →
+    (∀ t : ℕ, associatedPrimes (I ^ t) =
+      minimalPrimes I ∪ producedAssociatedPrimes (I ^ t)) ∧
+    (∀ t : ℕ, associatedPrimes (I ^ t) ⊆ associatedPrimes (I ^ (t + 1)))) ∧
+  (∀ p ∈ associatedPrimes (I ^ N),
+    ∃ N₀ : ℕ, 0 < N₀ ∧ p ∈ producedAssociatedPrimes (I ^ N₀) ∧
+      ∀ t : ℕ, N₀ ≤ t → p ∈ associatedPrimes (I ^ t))
 
 def claim_1 : Prop :=
-  ∀ (K : Type u) [Field K] (V : Type u) [Fintype V] [DecidableEq V],
-  ∀ (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ) (s : Fin r → ℕ) (ι : Fin r → V)
-    (Star : ℕ → Ideal (MvPolynomial V K) → Prop)
-    (starDef : (ℕ → Ideal (MvPolynomial V K) → Prop) → Prop),
-  starDef Star →
-  (∀ j, 1 ≤ s j) →
-  let I₁ : Ideal (MvPolynomial V K) :=
-    Ideal.span (Set.range (fun j : Fin r =>
-      (MvPolynomial.X (ι j) : MvPolynomial V K) ^ (s j : ℕ)))
-  let I₂ : Ideal (MvPolynomial V K) := edgeIdeal G
-  let I : Ideal (MvPolynomial V K) := I₁ ⊔ I₂
-  G.Connected →
-  ¬ G.IsBipartite →
-  let s_leaves : ℕ :=
-    Finset.card (Finset.univ.filter (fun v : V => G.degree v = 1))
-  ∀ N : ℕ, isIndexStab I N →
-    (∀ p : Ideal (MvPolynomial V K),
-        colonAss (I ^ N) p ↔ minPrime I p ∨ Star N p) ∧
-    (∀ k : ℕ, smallestOddCycle G k → N + k + s_leaves ≤ Fintype.card V) ∧
-    (uniqueOddCycle G →
-      (∀ t : ℕ, ∀ p : Ideal (MvPolynomial V K),
-          colonAss (I ^ t) p ↔ minPrime I p ∨ Star t p) ∧
-      (∀ t : ℕ, ∀ p : Ideal (MvPolynomial V K),
-          colonAss (I ^ t) p → colonAss (I ^ (t + 1)) p)) ∧
-    (∀ p : Ideal (MvPolynomial V K),
-      colonAss (I ^ N) p →
-      ∀ N₀ : ℕ, 0 < N₀ → Star N₀ p → (∀ m, m < N₀ → ¬ Star m p) →
-        ∀ t, N₀ ≤ t → colonAss (I ^ t) p)
+  ∀ (K : Type*) [Field K] (n : ℕ) (G : Graph (Fin n)) (r : ℕ)
+    (idx : Fin r → Fin n) (pow : Fin r → ℕ),
+    (∀ j, 1 ≤ pow j) →
+    resultsOfTheoremGraphs K G
+      (purePowerIdeal K idx pow + edgeIdealOfGraph K G)
+      (smallestStabilityIndex (purePowerIdeal K idx pow + edgeIdealOfGraph K G))
 
 end Audit.A3561s25

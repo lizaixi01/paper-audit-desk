@@ -4,35 +4,54 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3491s13
 
-def span3 {Gh : Type} [AddCommGroup Gh] (Λ : Finset Gh) : Set Gh :=
-  {y | ∃ ε : Gh → ℤ, (∀ x, ε x = -1 ∨ ε x = 0 ∨ ε x = 1) ∧
-    (∀ x, x ∉ Λ → ε x = 0) ∧ y = ∑ x ∈ Λ, ε x • x}
+noncomputable def l1Norm {H : Type} [AddCommGroup H] [Fintype H] (w : H → ℝ) : ℝ :=
+  ∑ g : H, |w g|
 
-def coveredBy {Gh : Type} [AddCommGroup Gh] (S : Set Gh) (Γ : Set Gh) (d : ℕ) : Prop :=
-  ∃ Λ : Finset Gh, Λ.card ≤ d ∧ ∀ s ∈ S, ∃ g ∈ Γ, ∃ g' ∈ Γ, ∃ y ∈ span3 Λ, s = g - g' + y
+noncomputable def l2Norm {H : Type} [AddCommGroup H] [Fintype H] (w : H → ℝ) : ℝ :=
+  Real.sqrt (∑ g : H, |w g| ^ 2)
 
-noncomputable def energyFun {Gh : Type} [AddCommGroup Gh] [Fintype Gh] (ω : Gh → ℝ) (Γ : Set Gh) (m : ℕ) : ℝ :=
-  ∑ γ : Fin m → Gh, ∑ γ' : Fin m → Gh,
-    (∏ i, ω (γ i)) * (∏ i, ω (γ' i)) *
-      Set.indicator Γ (fun _ => (1 : ℝ)) ((∑ i, γ i) - (∑ i, γ' i))
+noncomputable def gammaIndicator {H : Type} [AddCommGroup H] [DecidableEq H]
+    (Gamma : Finset H) (x : H) : ℝ :=
+  if x ∈ Gamma then 1 else 0
 
-def normOneFun {Gh : Type} [Fintype Gh] (ω : Gh → ℝ) : ℝ :=
-  ∑ γ, ω γ
+noncomputable def additiveEnergy {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (w : H → ℝ) (Gamma : Finset H) (m : ℕ) : ℝ :=
+  ∑ p : (Fin m → H) × (Fin m → H),
+    (∏ i : Fin m, w (p.1 i)) * (∏ i : Fin m, w (p.2 i)) *
+      gammaIndicator Gamma ((∑ i : Fin m, p.1 i) - (∑ i : Fin m, p.2 i))
 
-noncomputable def normTwoFun {Gh : Type} [Fintype Gh] (ω : Gh → ℝ) : ℝ :=
-  Real.sqrt (∑ γ, (ω γ) ^ 2)
+def inSpan {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (Lambda : Finset H) (t : H) : Prop :=
+  ∃ eps : H → ℤ,
+    (∀ l : H, eps l = -1 ∨ eps l = 0 ∨ eps l = 1) ∧
+    t = ∑ l ∈ Lambda, eps l • l
+
+def coveredByGamma {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (Gamma : Finset H) (Delta : Finset H) (d : ℕ) : Prop :=
+  ∃ Lambda : Finset H,
+    Lambda.card ≤ d ∧
+    ∀ s ∈ Delta, ∃ g1 ∈ Gamma, ∃ g2 ∈ Gamma, ∃ t : H,
+      inSpan Lambda t ∧ s = g1 - g2 + t
+
+def symmetricSet {H : Type} [AddCommGroup H] [DecidableEq H]
+    (Gamma : Finset H) : Prop :=
+  ∀ g ∈ Gamma, -g ∈ Gamma
 
 def claim_1 : Prop :=
-  ∀ (Gh : Type) [AddCommGroup Gh] [Fintype Gh] (Γ : Set Gh),
-    (∀ γ ∈ Γ, -γ ∈ Γ) →
-    ∀ (ω : Gh → ℝ), (∀ γ, 0 ≤ ω γ) →
-    ∀ (m d n : ℕ), 2 ≤ m → 2 ≤ n → n ≤ d →
-      (m : ℝ) ≤ (d : ℝ) / 4 →
-      normTwoFun ω ≤ (m : ℝ) ^ (1 / 2 : ℝ) * (d : ℝ)⁻¹ * normOneFun ω →
-      (∃ Δ : Finset Gh, ((n : ℝ) / (d : ℝ)) * normOneFun ω ≤ ∑ γ ∈ Δ, ω γ ∧
-        coveredBy (↑Δ) Γ (2 * d)) ∨
-      energyFun ω Γ m ≤
-        (2 : ℝ) ^ (13 * m + 6 * n) * (m : ℝ) ^ (2 * m) * (d : ℝ) ^ (-((2 * m : ℕ) : ℤ)) *
-          (normOneFun ω) ^ (2 * m)
+  ∀ (H : Type) [AddCommGroup H] [Fintype H] [DecidableEq H]
+    (Gamma : Finset H) (w : H → ℝ) (m d n : ℕ),
+    symmetricSet Gamma →
+    (∀ g : H, 0 ≤ w g) →
+    2 ≤ m →
+    2 ≤ n →
+    n ≤ d →
+    (m : ℝ) ≤ (d : ℝ) / 4 →
+    l2Norm w ≤ Real.sqrt (m : ℝ) * (d : ℝ)⁻¹ * l1Norm w →
+    (∃ Delta : Finset H,
+      (n : ℝ) / (d : ℝ) * l1Norm w ≤ ∑ g ∈ Delta, w g ∧
+      coveredByGamma Gamma Delta (2 * d)) ∨
+    additiveEnergy w Gamma m ≤
+      (2 : ℝ) ^ (13 * m + 6 * n) * (m : ℝ) ^ (2 * m) *
+        (d : ℝ) ^ (-(2 * m : ℤ)) * (l1Norm w) ^ (2 * m)
 
 end Audit.A3491s13

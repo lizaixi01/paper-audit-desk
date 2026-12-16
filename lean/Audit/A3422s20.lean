@@ -4,23 +4,38 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3422s20
 
-def IsClosedMonoid {D : Type*} [TopologicalSpace D] [DiscreteTopology D]
-    (S : Set (D → D)) : Prop :=
-  IsClosed S ∧ id ∈ S ∧ ∀ f ∈ S, ∀ g ∈ S, (f ∘ g) ∈ S
+structure ClosedUnaryMonoid (D : Type)
+    [TopologicalSpace D] [TopologicalSpace (D → D)] where
+  carrier : Set (D → D)
+  id_mem : id ∈ carrier
+  comp_closed : ∀ f g : D → D,
+    f ∈ carrier → g ∈ carrier → g ∘ f ∈ carrier
+  is_closed : IsClosed carrier
+  domain_discrete : ∀ s : Set D, IsOpen s
 
-def GeneratedBy {D : Type*} [TopologicalSpace D] [DiscreteTopology D]
-    (M : Set (D → D)) (f : D → D) (N : Set (D → D)) : Prop :=
-  IsClosedMonoid N ∧ M ∪ {f} ⊆ N ∧
-    ∀ R : Set (D → D), IsClosedMonoid R → M ∪ {f} ⊆ R → N ⊆ R
+def MinimalAbove {D : Type}
+    [TopologicalSpace D] [TopologicalSpace (D → D)]
+    (M N : ClosedUnaryMonoid D) : Prop :=
+  M.carrier ⊂ N.carrier ∧
+    ∀ K : ClosedUnaryMonoid D,
+      M.carrier ⊂ K.carrier →
+      K.carrier ⊆ N.carrier →
+      K.carrier = N.carrier
 
-def MinimalAbove {D : Type*} [TopologicalSpace D] [DiscreteTopology D]
-    (M N : Set (D → D)) : Prop :=
-  IsClosedMonoid M ∧ IsClosedMonoid N ∧ M ⊂ N ∧ M ≠ N ∧
-    ∀ R : Set (D → D), IsClosedMonoid R → M ⊂ R → M ≠ R → R ⊆ N → R = N
+def Generates {D : Type}
+    [TopologicalSpace D] [TopologicalSpace (D → D)]
+    (M N : ClosedUnaryMonoid D) (f : D → D) : Prop :=
+  M.carrier ⊆ N.carrier ∧
+    f ∈ N.carrier ∧
+    ∀ K : ClosedUnaryMonoid D,
+      M.carrier ⊆ K.carrier →
+      f ∈ K.carrier →
+      N.carrier ⊆ K.carrier
 
 def claim_1 : Prop :=
-  ∀ {D : Type*} [TopologicalSpace D] [DiscreteTopology D]
-    (M N : Set (D → D)), MinimalAbove M N →
-    ∃ f : D → D, f ∈ N ∧ f ∉ M ∧ GeneratedBy M f N
+  ∀ (D : Type)
+    [TopologicalSpace D] [TopologicalSpace (D → D)]
+    (M N : ClosedUnaryMonoid D),
+    MinimalAbove M N → ∃ f : D → D, Generates M N f
 
 end Audit.A3422s20

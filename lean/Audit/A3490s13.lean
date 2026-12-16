@@ -4,17 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3490s13
 
-def additivelyClosed (N : ℕ) (μ : ℝ) (B : Finset (Fin N → ZMod 3)) : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧
-    (((B ×ˢ B).image (fun p => p.1 - p.2)).card : ℝ) ≤
-      (N : ℝ) ^ (C * μ) * (B.card : ℝ)
+noncomputable def differenceSet {N : ℕ} (B : Set (Fin N → ZMod 3)) :
+    Set (Fin N → ZMod 3) :=
+  {x | ∃ b₁ ∈ B, ∃ b₂ ∈ B, b₁ - b₂ = x}
 
 def claim_1 : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧
-    ∀ (N : ℕ) (μ : ℝ) (B : Finset (Fin N → ZMod 3)),
-      0 ≤ μ → additivelyClosed N μ B →
-      ∃ H : Submodule (ZMod 3) (Fin N → ZMod 3),
-        Submodule.span (ZMod 3) (B : Set (Fin N → ZMod 3)) ≤ H ∧
-        (Module.finrank (ZMod 3) H : ℝ) ≤ (N : ℝ) ^ (C * μ)
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (N : ℕ) (μ : ℝ), 0 < μ ∧ μ ≤ 1 →
+      ∀ B : Set (Fin N → ZMod 3),
+        B.Finite → B.Nonempty →
+        (differenceSet B).ncard ≤ C * (N : ℝ) ^ (C * μ) * B.ncard →
+        ∃ V : Submodule (ZMod 3) (Fin N → ZMod 3),
+          B ⊆ ↑V ∧ (Module.finrank (ZMod 3) V : ℝ) ≤ (N : ℝ) ^ (C * μ)
 
 end Audit.A3490s13

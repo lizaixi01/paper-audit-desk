@@ -4,69 +4,57 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2992s19
 
-def IsPrimePower (q : ℤ) : Prop :=
-  2 < q ∧ ∃ p e : ℕ, Nat.Prime p ∧ e ≠ 0 ∧ q = (p : ℤ) ^ e
+def IsPrimePower (q : ℕ) : Prop :=
+  ∃ p t : ℕ, Nat.Prime p ∧ 0 < t ∧ q = p ^ t
 
-def HammingWeight {F : Type*} [Zero F] [DecidableEq F] {n : ℕ} (v : Fin n → F) : ℕ :=
-  (Finset.univ.filter fun i => v i ≠ 0).card
+def hammingWeight {K : Type*} [Field K] [DecidableEq K] {n : ℕ}
+    (v : Fin n → K) : ℕ :=
+  (Finset.univ.filter (fun i => v i ≠ 0)).card
 
-def CodeParams {F : Type*} [Field F] [DecidableEq F] {n : ℕ}
-    (C : Submodule F (Fin n → F)) (k d : ℤ) : Prop :=
-  (Module.finrank F C : ℤ) = k ∧
-  (∀ v ∈ C, v ≠ 0 → d ≤ (HammingWeight v : ℤ)) ∧
-  ∃ v ∈ C, v ≠ 0 ∧ (HammingWeight v : ℤ) = d
-
-def HermitianHull {F : Type*} [Field F] {n : ℕ} (σ : F ≃+* F)
-    (C : Submodule F (Fin n → F)) : Submodule F (Fin n → F) where
-  carrier := {v | v ∈ C ∧ ∀ w ∈ C, ∑ i, v i * σ (w i) = 0}
+def hermitianDual {K : Type*} [Field K] {n : ℕ} (q : ℕ)
+    (C : Submodule K (Fin n → K)) : Submodule K (Fin n → K) where
+  carrier := {v | ∀ w ∈ C, ∑ i, v i * (w i) ^ q = 0}
   add_mem' := by
-    rintro a b ⟨ha, ha0⟩ ⟨hb, hb0⟩
-    refine ⟨C.add_mem ha hb, ?_⟩
+    intro a b ha hb w hw
+    have h1 := ha w hw
+    have h2 := hb w hw
+    simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, h1, h2, add_zero]
+  zero_mem' := by
     intro w hw
-    simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, ha0 w hw, hb0 w hw, add_zero]
-  zero_mem' := ⟨C.zero_mem, by intro w _; simp⟩
+    simp
   smul_mem' := by
-    intro a b hb
-    obtain ⟨hbC, hb0⟩ := hb
-    refine ⟨C.smul_mem a hbC, ?_⟩
-    intro w hw
-    have hsum : ∑ i, (a • b) i * σ (w i) = a * ∑ i, b i * σ (w i) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      simp [Pi.smul_apply, smul_eq_mul, mul_assoc]
-    rw [hsum, hb0 w hw, mul_zero]
+    intro c v hv w hw
+    have h := hv w hw
+    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum, h, mul_zero]
 
-structure EAQECCParams where
-  len : ℤ
-  dim : ℤ
-  dist : ℤ
-  ent : ℤ
-  base : ℤ
+def hermitianHull {K : Type*} [Field K] {n : ℕ} (q : ℕ)
+    (C : Submodule K (Fin n → K)) : Submodule K (Fin n → K) :=
+  C ⊓ hermitianDual q C
 
-def MDS_EAQECCExists (q n kk d c : ℤ) : Prop :=
-  ∃ Q : EAQECCParams, Q.len = n ∧ Q.dim = kk ∧ Q.dist = d ∧ Q.ent = c ∧
-    Q.base = q ∧ n + c - kk = 2 * (d - 1)
+def IsLinearCode {K : Type*} [Field K] [DecidableEq K] {n : ℕ}
+    (C : Submodule K (Fin n → K)) (k d : ℤ) : Prop :=
+  (Module.finrank K C : ℤ) = k ∧
+    (∀ v ∈ C, v ≠ 0 → d ≤ (hammingWeight v : ℤ)) ∧
+    (∃ v ∈ C, v ≠ 0 ∧ (hammingWeight v : ℤ) = d)
 
-def MDSCodeExists (q n k d hull : ℤ) : Prop :=
-  ∃ (F : Type) (fieldF : Field F) (fintypeF : Fintype F) (decEqF : DecidableEq F),
-    letI := fieldF
-    letI := fintypeF
-    letI := decEqF
-    (Fintype.card F : ℤ) = q ^ 2 ∧
-    ∃ σ : F ≃+* F, (∀ x : F, σ x = x ^ q.toNat) ∧
-      ∃ C D : Submodule F (Fin n.toNat → F),
-        CodeParams C k d ∧ CodeParams D (n - k) (k + 1) ∧
-        (Module.finrank F (HermitianHull σ C) : ℤ) = hull
+def IsMDS_EAQECC (n k d c : ℤ) : Prop :=
+  0 ≤ c ∧ c ≤ n - 1 ∧ n + c - k = 2 * (d - 1)
 
 def claim_1 : Prop :=
-  ∀ q n k : ℤ,
+  ∀ q n k : ℕ,
+    2 < q →
     IsPrimePower q →
-    (∃ r : ℤ, 1 ≤ r ∧ r ≤ q + 1 ∧ Int.gcd n q = 1 ∧
+    (∃ r : ℕ, 1 ≤ r ∧ r ≤ q + 1 ∧ Nat.Coprime n q ∧
       (n = (q - 1) * r ∨ n = (q - 1) * r + 1)) →
-    q - 1 ≤ k → k < 2 * (q - 1) →
-    MDSCodeExists q n k (n - k + 1) (k - 2) ∧
-    MDS_EAQECCExists q n 2 (n - k + 1) (n - 2 * k + 2) ∧
-    MDS_EAQECCExists q n (n - 2 * k + 2) (k + 1) 2
+    q - 1 ≤ k →
+    k < 2 * (q - 1) →
+    ∀ (K : Type) [Field K] [Fintype K] [DecidableEq K],
+      Fintype.card K = q ^ 2 →
+      ∃ C₁ : Submodule K (Fin n → K), ∃ C₂ : Submodule K (Fin n → K),
+        IsLinearCode C₁ (k : ℤ) ((n : ℤ) - (k : ℤ) + 1) ∧
+        IsLinearCode C₂ ((n : ℤ) - (k : ℤ)) ((k : ℤ) + 1) ∧
+        (Module.finrank K (hermitianHull q C₁) : ℤ) = (k : ℤ) - 2 ∧
+        IsMDS_EAQECC (n : ℤ) 2 ((n : ℤ) - (k : ℤ) + 1) ((n : ℤ) - 2 * (k : ℤ) + 2) ∧
+        IsMDS_EAQECC (n : ℤ) ((n : ℤ) - 2 * (k : ℤ) + 2) ((k : ℤ) + 1) 2
 
 end Audit.A2992s19

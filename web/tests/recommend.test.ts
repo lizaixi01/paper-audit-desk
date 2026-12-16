@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arxivId, checkPaper, paperRef, recommendIssueUrl } from '../src/lib/recommend'
+import { arxivId, checkPaper, paperRef, proposalTitle, recommendIssueUrl, STATUS_LABEL } from '../src/lib/recommend'
 
 describe('arxivId', () => {
   it('accepts ids, links, versions and old-style ids', () => {
@@ -16,6 +16,25 @@ describe('arxivId', () => {
 })
 
 describe('checkPaper', () => {
+  const id = 'doi:10.5277/oa160312'
+  it.each([
+    ['waiting_metadata', '等论文信息'],
+    ['waiting_pdf', '等公开全文'],
+  ])('blocks duplicate DOI recommendations during %s', (status, label) => {
+    const registered = { id, status }
+    const previous = { id, status: 'rejected', why: '旧记录' }
+    expect(checkPaper('https://doi.org/10.5277/OA160312', [], [], [previous, registered])).toEqual({ kind: status })
+    expect(STATUS_LABEL[status].label).toBe(label)
+    expect(checkPaper(id, [], [], [registered, { id, status: 'pending' }]).kind).toBe('pending')
+    expect(checkPaper(id, [{ id }], [], [registered]).kind).toBe('task')
+    expect(checkPaper(id, [], [{ id }], [registered]).kind).toBe('audited')
+  })
+  it('shows a placeholder until the DOI has a title', () => {
+    const p = { id, status: 'waiting_metadata' }
+    expect(proposalTitle(p)).toBe('正在获取论文标题')
+    expect(proposalTitle({ ...p, title: ' ' })).toBe('正在获取论文标题')
+    expect(proposalTitle({ ...p, title: 'A paper' })).toBe('A paper')
+  })
   const tasks = [{ id: '2501.00001' }]
   const papers = [{ id: '2501.00002' }]
   const proposals = [

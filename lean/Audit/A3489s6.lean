@@ -4,28 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3489s6
 
-def Ck (s : ℕ → ℤ) (N k : ℕ) : ℤ :=
+def spinSequence (N : ℕ) := ℕ → ℤ
+
+def IsSpinSequence (N : ℕ) (s : spinSequence N) : Prop :=
+  ∀ i, i < N → s i = 1 ∨ s i = -1
+
+def correlation (N : ℕ) (s : spinSequence N) (k : ℕ) : ℤ :=
   ∑ i ∈ Finset.range (N - k), s i * s (i + k)
 
-def bk (N k : ℕ) : ℤ :=
-  ((N - k) % 2 : ℤ)
+def fixedSpin (N m i : ℕ) : Prop :=
+  i < m ∨ i + m ≥ N
 
-def fhat (N m k : ℕ) : ℤ :=
-  if (k : ℤ) ≥ (N : ℤ) - (m : ℤ) then 0
-  else if (N : ℤ) ≤ 2 * (k : ℤ) then 2 * ((N : ℤ) - (m : ℤ) - (k : ℤ))
-  else (N : ℤ) - 2 * (m : ℤ)
+def completion (N m : ℕ) (s t : spinSequence N) : Prop :=
+  ∀ i, i < N → fixedSpin N m i → t i = s i
 
-noncomputable def minFreeAbs (N m k : ℕ) (s : ℕ → ℤ) : ℤ :=
-  sInf {x : ℤ | ∃ t : ℕ → ℤ,
-    (∀ i, i < N → t i = 1 ∨ t i = -1) ∧
-    (∀ i, i < N → i < m ∨ N - m ≤ i → t i = s i) ∧
-    x = |Ck t N k|}
+def freeCorrelations (N m k : ℕ) (s : spinSequence N) : Set ℤ :=
+  {x | ∃ t : spinSequence N, IsSpinSequence N t ∧ completion N m s t ∧
+    x = |correlation N t k|}
+
+noncomputable def minFreeCorrelation (N m k : ℕ) (s : spinSequence N) : ℤ :=
+  sInf (freeCorrelations N m k s)
+
+def b (N k : ℕ) : ℕ :=
+  (N - k) % 2
+
+def fHat (N m k : ℕ) : ℤ :=
+  if k ≥ N - m then 0
+  else if (N : ℚ) / 2 ≤ (k : ℚ) ∧ k < N - m then
+    2 * ((N - m - k : ℕ) : ℤ)
+  else ((N - 2 * m : ℕ) : ℤ)
 
 def claim_1 : Prop :=
-  ∀ (N m k : ℕ) (s : ℕ → ℤ),
-    2 * m ≤ N →
-    k < N →
-    (∀ i, i < N → s i = 1 ∨ s i = -1) →
-    max (bk N k) (|Ck s N k| - 2 * fhat N m k) ≤ minFreeAbs N m k s
+  ∀ (N m k : ℕ) (s : spinSequence N),
+    2 * m ≤ N → k < N → IsSpinSequence N s →
+    minFreeCorrelation N m k s ≥
+      max ((b N k : ℕ) : ℤ) (|correlation N s k| - 2 * fHat N m k)
 
 end Audit.A3489s6

@@ -4,30 +4,50 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1640s12
 
-noncomputable def descentNumber (m : ℕ) (σ : Equiv.Perm (Fin m)) : ℕ :=
-  (Finset.univ.filter (fun i : Fin m =>
-    if h : i.val + 1 < m then σ i > σ ⟨i.val + 1, h⟩ else False)).card
+noncomputable def indicatorVecP2503 (n : ℕ) (S : Finset (Fin n)) : Fin n → ℝ :=
+  fun i => if i ∈ S then 1 else 0
 
-noncomputable def eulerianA (m k : ℕ) : ℕ :=
-  (Finset.univ.filter (fun σ : Equiv.Perm (Fin m) => descentNumber m σ = k - 1)).card
+def sortedLEP2503 (n : ℕ) (T S : Finset (Fin n)) : Prop :=
+  if h : T.card = S.card then
+    ∀ i : Fin T.card,
+      (T.sort (· ≤ ·)).get ⟨i.val, by rw [Finset.length_sort]; exact i.isLt⟩ ≤
+      (S.sort (· ≤ ·)).get ⟨i.val, by rw [Finset.length_sort, ← h]; exact i.isLt⟩
+  else False
 
-noncomputable def catalanSet (a b n : ℕ) : Finset (Fin (n * (a + b))) :=
-  Finset.univ.filter (fun i => a ≤ i.val % (a + b))
+noncomputable def schubertBasesP2503 (n : ℕ) (S : Finset (Fin n)) :
+    Finset (Finset (Fin n)) := by
+  classical
+  exact (Finset.univ : Finset (Finset (Fin n))).filter (fun T => sortedLEP2503 n T S)
 
-noncomputable def catalanPolytope (a b n : ℕ) : Set (Fin (n * (a + b)) → ℝ) :=
-  {x | (∀ i, 0 ≤ x i) ∧ (∑ i, x i = (n * b : ℝ)) ∧
-    ∀ s ∈ catalanSet a b n,
-      ((Finset.univ.filter (fun i : Fin (n * (a + b)) => i ≤ s)).sum x)
-        ≥ (((catalanSet a b n).filter (fun i => i ≤ s)).card : ℝ)}
+noncomputable def matroidPolytopeP2503 (n : ℕ) (bases : Finset (Finset (Fin n))) :
+    Set (Fin n → ℝ) :=
+  convexHull ℝ (indicatorVecP2503 n '' (bases : Set (Finset (Fin n))))
 
-noncomputable def relVolume (N : ℕ) (S : Set (Fin N → ℝ)) : ℝ :=
-  ((MeasureTheory.volume : MeasureTheory.Measure (Fin (N - 1) → ℝ))
-    ((fun x : Fin N → ℝ => fun i : Fin (N - 1) => x (Fin.castLE (Nat.sub_le N 1) i)) '' S)).toReal
+def catalanSetP2503 (n a b : ℕ) : Finset (Fin (n * (a + b))) :=
+  (Finset.univ : Finset (Fin (n * (a + b)))).filter (fun i => a ≤ i.val % (a + b))
+
+noncomputable def catalanMatroidPolytopeP2503 (n a b : ℕ) :
+    Set (Fin (n * (a + b)) → ℝ) :=
+  matroidPolytopeP2503 (n * (a + b))
+    (schubertBasesP2503 (n * (a + b)) (catalanSetP2503 n a b))
+
+noncomputable def descentCountP2503 (m : ℕ) (w : Equiv.Perm (Fin m)) : ℕ := by
+  classical
+  exact ((Finset.univ : Finset (Fin m)).filter
+    (fun i => if h : i.val + 1 < m then w ⟨i.val + 1, h⟩ < w i else False)).card
+
+noncomputable def eulerianP2503 (m k : ℕ) : ℕ :=
+  Nat.card {w : Equiv.Perm (Fin m) // descentCountP2503 m w + 1 = k}
+
+noncomputable def volumeP2503 (N : ℕ) (P : Set (Fin N → ℝ)) : ℝ :=
+  (MeasureTheory.volume
+    {x : Fin (N - 1) → ℝ |
+      ∃ y ∈ P, ∀ i : Fin (N - 1), x i = y (Fin.castLE (Nat.sub_le N 1) i)}).toReal
 
 def claim_1 : Prop :=
-  ∀ (a b n : ℕ), 1 ≤ a → 1 ≤ b → 1 ≤ n →
-    relVolume (n * (a + b)) (catalanPolytope a b n)
-      = (1 : ℝ) / ((n : ℝ) * ((Nat.factorial (2 * n - 1) : ℕ) : ℝ))
-        * ((eulerianA (n * (a + b) - 1) (n * b) : ℕ) : ℝ)
+  ∀ n a b : ℕ, 1 ≤ a → 1 ≤ b → 1 ≤ n →
+    volumeP2503 (n * (a + b)) (catalanMatroidPolytopeP2503 n a b) =
+      1 / (n * (2 * n - 1).factorial) *
+        (eulerianP2503 (n * (a + b) - 1) (n * b) : ℝ)
 
 end Audit.A1640s12

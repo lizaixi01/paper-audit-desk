@@ -1,22 +1,23 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2924s14
 
-def MonoCol {n : ℕ} (colour : Fin n → Fin n → ℕ) (col : ℕ) : List (Fin n) → Prop
-  | [] => True
-  | [_] => True
-  | a :: b :: rest => colour a b = col ∧ MonoCol colour col (b :: rest)
+/-- Number of edges of colour k in an edge-colouring c of K_n, where the edge
+{i,j} with i<j is coloured c i j. -/
+def countColour (n : ℕ) (c : Fin n → Fin n → ℕ) (k : ℕ) : ℕ :=
+  (Finset.univ.filter (fun p : Fin n × Fin n =>
+    p.1 < p.2 ∧ c p.1 p.2 = k)).card
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (colour : Fin n → Fin n → ℕ),
-    (∀ u v : Fin n, u ≠ v → colour u v = colour v u) →
-    (∀ col : ℕ,
-      ((Finset.univ.filter
-        (fun p : {p : Fin n × Fin n // p.1 < p.2} => colour p.1.1 p.1.2 = col)).card : ℝ)
-        ≤ (n : ℝ) / 2 - 1) →
-    ∃ (path : List (Fin n)) (col : ℕ),
-      path.length = n ∧ path.Nodup ∧ MonoCol colour col path
+  ∀ n : ℕ,
+    ∀ c : Fin n → Fin n → ℕ,
+      (∀ k : ℕ, (countColour n c k : ℝ) ≤ (n : ℝ) / 2 - 1) →
+      ∃ k : ℕ,
+        ∃ f : Fin n → Fin n,
+          Function.Injective f ∧
+          ∀ i : ℕ, ∀ h₁ : i < n, ∀ h₂ : i + 1 < n,
+            c (f ⟨i, h₁⟩) (f ⟨i + 1, h₂⟩) = k
 
 end Audit.A2924s14

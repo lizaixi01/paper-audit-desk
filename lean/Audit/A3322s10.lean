@@ -4,30 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3322s10
 
-def IsMetricGenerator {V : Type*} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ x y : V, x ≠ y → ∃ s ∈ S, G.dist s x ≠ G.dist s y
+def wheelDist (v w : Fin 7) : Nat :=
+  if v.val = 6 then
+    if w.val = 6 then 0 else 1
+  else if w.val = 6 then
+    1
+  else
+    let diff := if v.val ≤ w.val then w.val - v.val else v.val - w.val
+    min (min diff (6 - diff)) 2
 
-def IsEdgeMetricGenerator {V : Type*} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ a b c d : V, G.Adj a b → G.Adj c d →
+def wheelAdj (v w : Fin 7) : Prop :=
+  (v.val = 6 ∧ w.val ≠ 6) ∨ (w.val = 6 ∧ v.val ≠ 6) ∨
+    (v.val ≠ 6 ∧ w.val ≠ 6 ∧
+      ((v.val + 1) % 6 = w.val ∨ (w.val + 1) % 6 = v.val))
+
+def metricGeneratorW (S : Finset (Fin 7)) : Prop :=
+  ∀ x y : Fin 7, x ≠ y →
+    ∃ s ∈ S, wheelDist s x ≠ wheelDist s y
+
+def edgeDistW (v a b : Fin 7) : Nat :=
+  min (wheelDist v a) (wheelDist v b)
+
+def edgeMetricGeneratorW (S : Finset (Fin 7)) : Prop :=
+  ∀ a b c d : Fin 7, wheelAdj a b → wheelAdj c d →
     ¬ ((a = c ∧ b = d) ∨ (a = d ∧ b = c)) →
-    ∃ s ∈ S, min (G.dist s a) (G.dist s b) ≠ min (G.dist s c) (G.dist s d)
+    ∃ s ∈ S, edgeDistW s a b ≠ edgeDistW s c d
 
-noncomputable def metricDimension {V : Type*} [DecidableEq V] (G : SimpleGraph V) : ℕ :=
-  sInf {k | ∃ S : Finset V, IsMetricGenerator G S ∧ S.card = k}
+noncomputable def wheelDim : Nat :=
+  sInf {n : Nat | ∃ S : Finset (Fin 7), S.card = n ∧ metricGeneratorW S}
 
-noncomputable def edgeMetricDimension {V : Type*} [DecidableEq V] (G : SimpleGraph V) : ℕ :=
-  sInf {k | ∃ S : Finset V, IsEdgeMetricGenerator G S ∧ S.card = k}
-
-def IsWheelGraph16 (G : SimpleGraph (Fin 7)) : Prop :=
-  ∀ u v : Fin 7, G.Adj u v ↔
-    (u = 0 ∧ v ≠ 0) ∨
-    (v = 0 ∧ u ≠ 0) ∨
-    (u ≠ 0 ∧ v ≠ 0 ∧
-      ((u.val % 6 + 1) % 6 = v.val % 6 ∨ (v.val % 6 + 1) % 6 = u.val % 6))
+noncomputable def wheelEdim : Nat :=
+  sInf {n : Nat | ∃ S : Finset (Fin 7), S.card = n ∧ edgeMetricGeneratorW S}
 
 def claim_1 : Prop :=
-  ∃ G : SimpleGraph (Fin 7), IsWheelGraph16 G ∧ G.Connected ∧
-    edgeMetricDimension G = 5 ∧ metricDimension G = 2 ∧
-    edgeMetricDimension G > 2 * metricDimension G
+  wheelEdim = 5 ∧ wheelDim = 2 ∧ wheelEdim > 2 * wheelDim
 
 end Audit.A3322s10

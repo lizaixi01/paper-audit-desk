@@ -4,23 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s15
 
-structure AlgorithmFourBounds where
-  V : Type
-  [fintypeV : Fintype V]
-  [decV : DecidableEq V]
-  DivG : Type
-  q : V
-  K_plus : DivG
-  D1 : DivG
-  D2 : DivG
-  b_q : V → DivG → ℚ
-  sub_div : DivG → DivG → DivG
-  step2_borrowing_moves : ℕ
-  step3_firing_moves : ℕ
+open Finset
+
+noncomputable def jFun (n : ℕ) (Q : Matrix (Fin n) (Fin n) ℚ) (q p v : Fin n) : ℚ :=
+  (∑ i : Fin n, (((∑ k : Fin n, if k = i then (1 : ℚ) else 0) -
+      (if i = q then (1 : ℚ) else 0)) *
+    (Matrix.adjugate (fun r c : Fin n =>
+        Q r c + (if r = i then (1 : ℚ) else 0) - (if c = i then (1 : ℚ) else 0)) v p)) /
+    (Matrix.det (fun r c : Fin n =>
+        Q r c + (if r = i then (1 : ℚ) else 0) - (if c = i then (1 : ℚ) else 0))))
 
 def claim_1 : Prop :=
-  ∀ (A : AlgorithmFourBounds),
-    ((A.step2_borrowing_moves : ℚ) ≤ A.b_q A.q (A.sub_div A.K_plus A.D1)) ∧
-    ((A.step3_firing_moves : ℚ) ≤ A.b_q A.q A.D2)
+  ∀ (n : ℕ) (hn : 1 ≤ n) (Q : Matrix (Fin n) (Fin n) ℚ) (q : Fin n),
+    (∀ i j : Fin n, Q i j = Q j i) →
+    (∀ i j : Fin n, i ≠ j → Q i j ≤ 0) →
+    (∀ i : Fin n, ∑ j : Fin n, Q i j = 0) →
+    Matrix.rank Q = (n : ℕ) - 1 →
+    (3 * ∑ v : Fin n, ∑ p : Fin n, jFun n Q q p v * Q v v) > 0
 
 end Audit.A3560s15

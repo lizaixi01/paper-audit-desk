@@ -4,63 +4,54 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3513s7
 
-open SimpleGraph
+def deg (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
+  (G.neighborFinset v).card
 
-noncomputable def innerDegree {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) (v u : V) : ℕ := by
-  classical
-  exact (G.neighborFinset u ∩ G.neighborFinset v).card
+def closedNbhd (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : Finset V :=
+  insert v (G.neighborFinset v)
 
-noncomputable def neighborDegreeCount {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) (i : ℕ) : ℕ := by
-  classical
-  exact ((G.neighborFinset v).filter (fun u => G.degree u = i)).card
+def nbhd2 (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : Finset V :=
+  ((G.neighborFinset v).biUnion (fun u => G.neighborFinset u)) \ (closedNbhd V G v)
 
-noncomputable def distanceTwoSet {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : Finset V := by
-  classical
-  exact Finset.univ.filter (fun z =>
-    z ≠ v ∧ ¬ G.Adj v z ∧ ∃ u, G.Adj v u ∧ G.Adj u z)
+def fv (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
+  (((closedNbhd V G v) ×ˢ (nbhd2 V G v)).filter (fun p => G.Adj p.1 p.2)).card
 
-noncomputable def crossingEdges {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ := by
-  classical
-  exact (((G.neighborFinset v).product (distanceTwoSet G v)).filter
-    (fun p => G.Adj p.1 p.2)).card
+def qv (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
+  ((nbhd2 V G v).filter (fun z => deg V G z < 6)).card
 
-noncomputable def lowerDegreeTwoCount {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ := by
-  classical
-  exact ((distanceTwoSet G v).filter (fun z => G.degree z < 6)).card
+def kv (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) (i : ℕ) : ℕ :=
+  ((G.neighborFinset v).filter (fun u => deg V G u = i)).card
 
-noncomputable def lineGraphOfFourRegular {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) : Prop :=
-  ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
-    (H : SimpleGraph W) (_ : DecidableRel H.Adj)
-    (hreg : ∀ w, H.degree w = 4),
-    Nonempty (G ≃g H.lineGraph)
+def isClique (V : Type) [DecidableEq V] (G : SimpleGraph V) (A : Finset V) : Prop :=
+  ∀ a ∈ A, ∀ b ∈ A, a ≠ b → G.Adj a b
 
-noncomputable def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj],
-    (∀ v, 3 ≤ G.degree v) →
-    (∀ v, G.degree v ≤ 6) →
-    (∀ v u, G.Adj v u → innerDegree G v u ≤ 2) →
-    ¬ lineGraphOfFourRegular G →
-    ∃ v, G.degree v = 6 ∧
-      (1 ≤ neighborDegreeCount G v 3 ∨ neighborDegreeCount G v 6 ≤ 3 ∨
-       (neighborDegreeCount G v 6 = 4 ∧ neighborDegreeCount G v 5 ≤ 1) ∨
-       (neighborDegreeCount G v 6 = 4 ∧ neighborDegreeCount G v 5 = 2 ∧
-         17 ≤ crossingEdges G v + (crossingEdges G v - (distanceTwoSet G v).card) +
-           lowerDegreeTwoCount G v) ∨
-       (neighborDegreeCount G v 6 = 5 ∧ neighborDegreeCount G v 4 = 1 ∧
-         18 ≤ crossingEdges G v + (crossingEdges G v - (distanceTwoSet G v).card) +
-           lowerDegreeTwoCount G v) ∨
-       (neighborDegreeCount G v 6 = 5 ∧ neighborDegreeCount G v 5 = 1 ∧
-         19 ≤ crossingEdges G v + (crossingEdges G v - (distanceTwoSet G v).card) +
-           lowerDegreeTwoCount G v) ∨
-       (neighborDegreeCount G v 6 = 6 ∧
-         22 ≤ crossingEdges G v + (crossingEdges G v - (distanceTwoSet G v).card) +
-           lowerDegreeTwoCount G v))
+def isLineGraphOf4Regular (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  (∀ v : V, deg V G v = 6) ∧
+  (∀ v : V, ∃ A : Finset V, ∃ B : Finset V,
+    v ∈ A ∧ v ∈ B ∧ A.card = 4 ∧ B.card = 4 ∧ A ∩ B = {v} ∧
+    isClique V G A ∧ isClique V G B)
+
+def innerDegAtMostTwo (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  ∀ v : V, deg V G v = 6 → ∀ u ∈ G.neighborFinset v,
+    ((G.neighborFinset u) ∩ (G.neighborFinset v)).card ≤ 2
+
+def claim_1 : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+    (∀ v : V, deg V G v ≤ 6) →
+    (∃ v : V, deg V G v = 6) →
+    (∀ v : V, 3 ≤ deg V G v) →
+    innerDegAtMostTwo V G →
+    ¬ isLineGraphOf4Regular V G →
+    ∃ v : V, deg V G v = 6 ∧
+      ((kv V G v 3 ≥ 1 ∨ kv V G v 6 ≤ 3) ∨
+       (kv V G v 6 = 4 ∧ kv V G v 5 ≤ 1) ∨
+       (kv V G v 6 = 4 ∧ kv V G v 5 = 2 ∧
+          (fv V G v : ℤ) + ((fv V G v : ℤ) - ((nbhd2 V G v).card : ℤ)) + (qv V G v : ℤ) ≥ 17) ∨
+       (kv V G v 6 = 5 ∧ kv V G v 4 = 1 ∧
+          (fv V G v : ℤ) + ((fv V G v : ℤ) - ((nbhd2 V G v).card : ℤ)) + (qv V G v : ℤ) ≥ 18) ∨
+       (kv V G v 6 = 5 ∧ kv V G v 5 = 1 ∧
+          (fv V G v : ℤ) + ((fv V G v : ℤ) - ((nbhd2 V G v).card : ℤ)) + (qv V G v : ℤ) ≥ 19) ∨
+       (kv V G v 6 = 6 ∧
+          (fv V G v : ℤ) + ((fv V G v : ℤ) - ((nbhd2 V G v).card : ℤ)) + (qv V G v : ℤ) ≥ 22))
 
 end Audit.A3513s7

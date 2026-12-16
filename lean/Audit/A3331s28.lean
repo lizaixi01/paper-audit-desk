@@ -4,41 +4,36 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3331s28
 
-open Complex
+noncomputable def belowContourIntegrand (lam : ℝ) (s : ℂ) (t : ℝ) : ℂ :=
+  (-1) * Complex.exp ((s - 1) * ((Real.log t : ℂ) - Complex.I * Real.pi)) /
+    ((1 + t : ℂ) ^ ((lam : ℂ)⁻¹))
 
-/-- The integrand z^(s-1)/(1-z)^(1/λ) from the paper. -/
-noncomputable def integrandF (lam : ℝ) (s : ℂ) (z : ℂ) : ℂ :=
-  z ^ (s - 1) / (1 - z) ^ ((1 / lam : ℝ) : ℂ)
+noncomputable def aboveContourIntegrand (lam : ℝ) (s : ℂ) (t : ℝ) : ℂ :=
+  (-1) * Complex.exp ((s - 1) * ((Real.log t : ℂ) + Complex.I * Real.pi)) /
+    ((1 + t : ℂ) ^ ((lam : ℂ)⁻¹))
 
-/-- Parametrisation of the circle of radius δ, counter-clockwise from -δ. -/
-noncomputable def circ (δ t : ℝ) : ℂ :=
-  δ * cexp (Complex.I * (Real.pi + 2 * Real.pi * t))
+noncomputable def circleContourIntegrand (lam : ℝ) (s : ℂ) (δ θ : ℝ) : ℂ :=
+  (((δ : ℂ) * Complex.exp (Complex.I * θ)) ^ (s - 1) *
+    (Complex.I * δ * Complex.exp (Complex.I * θ))) /
+    ((1 - (δ : ℂ) * Complex.exp (Complex.I * θ)) ^ ((lam : ℂ)⁻¹))
 
-/-- The contour integral along C, parametrised:
-from -R to -δ along the negative real axis, then counter-clockwise around the
-circle of radius δ, then back from -δ to -R. -/
-noncomputable def Cint (lam : ℝ) (s : ℂ) (R δ : ℝ) : ℂ :=
-  (∫ t in (0:ℝ)..1,
-      integrandF lam s (-R + (R - δ) * t) * ((R - δ : ℝ) : ℂ))
-  + (∫ t in (0:ℝ)..1,
-      integrandF lam s (circ δ t) *
-        (δ * (2 * Real.pi) * Complex.I * cexp (Complex.I * (Real.pi + 2 * Real.pi * t))))
-  + (∫ t in (0:ℝ)..1,
-      integrandF lam s (-δ - (R - δ) * t) * (-(R - δ : ℝ) : ℂ))
+noncomputable def contourIntegralC (lam : ℝ) (s : ℂ) (R δ : ℝ) : ℂ :=
+  (∫ t in R..δ, belowContourIntegrand lam s t) +
+    (∫ θ in (-Real.pi)..Real.pi, circleContourIntegrand lam s δ θ) +
+    (∫ t in δ..R, aboveContourIntegrand lam s t)
 
 def claim_1 : Prop :=
-  ∀ lam R δ : ℝ, ∀ s : ℂ,
-    0 < lam → lam < 1 → 0 < δ → δ < 1 → δ < R →
-    0 < s.re → s.re < 1 / lam →
-    Cint lam s R δ =
+  ∀ (lam : ℝ) (s : ℂ) (R δ : ℝ),
+    0 < lam → lam < 1 → 0 < s.re → s.re < 1 / lam → 0 < δ → δ < 1 → δ < R →
+    contourIntegralC lam s R δ =
       (∫ t in R..δ,
-          (t : ℂ) ^ (s - 1) * cexp (-(Complex.I * Real.pi * s)) /
-            (1 + (t : ℂ)) ^ ((1 / lam : ℝ) : ℂ))
-      + (∫ θ in (-Real.pi)..Real.pi,
-          Complex.I * (R : ℂ) ^ s * cexp (Complex.I * s * θ) /
-            (1 - (R : ℂ) * cexp (Complex.I * θ)) ^ ((1 / lam : ℝ) : ℂ))
-      + (∫ t in δ..R,
-          (t : ℂ) ^ (s - 1) * cexp (Complex.I * Real.pi * s) /
-            (1 + (t : ℂ)) ^ ((1 / lam : ℝ) : ℂ))
+        ((t : ℂ) ^ (s - 1) * Complex.exp (-Complex.I * Real.pi * s)) /
+          ((1 + t : ℂ) ^ ((lam : ℂ)⁻¹))) +
+      (∫ θ in (-Real.pi)..Real.pi,
+        (Complex.I * (R : ℂ) ^ s * Complex.exp (Complex.I * s * θ)) /
+          ((1 - (R : ℂ) * Complex.exp (Complex.I * θ)) ^ ((lam : ℂ)⁻¹))) +
+      (∫ t in δ..R,
+        ((t : ℂ) ^ (s - 1) * Complex.exp (Complex.I * Real.pi * s)) /
+          ((1 + t : ℂ) ^ ((lam : ℂ)⁻¹)))
 
 end Audit.A3331s28

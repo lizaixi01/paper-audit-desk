@@ -1,14 +1,32 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3308s28
 
-noncomputable def claim_1 : Prop :=
-  ∀ (m n : ℕ) (lam : ℕ → ℕ → ℝ) (alp : ℕ → ℝ) (bet : ℕ → ℝ) (rho : ℝ) (i0 : ℕ),
-    (∀ i : ℕ, i < m → ∀ j : ℕ, j < n → 0 < lam (i + 1) (j + 1)) →
-    (∀ i : ℕ, i < m → alp (i + 1) = ∑ j ∈ Finset.range n, lam (i + 1) (j + 1)) →
-    (∀ j : ℕ, j < n → bet (j + 1) = ∑ i ∈ Finset.range m, lam (i + 1) (j + 1)) →
-    Filter.Tendsto (fun t : ℝ => ((m : ℝ) + (n : ℝ) - (m : ℝ) * (n : ℝ) * rho) / 2 * Real.log (2 * Real.pi) + Real.log (((∏ i ∈ Finset.range m, Real.rpow (alp (i + 1) * t) (alp (i + 1) * t + 1 / 2)) * (∏ j ∈ Finset.range n, Real.rpow (bet (j + 1) * t) (bet (j + 1) * t + 1 / 2))) / (Real.rpow (∏ j ∈ Finset.range n, ∏ j ∈ Finset.range n, Real.rpow (lam (i0 + 1) (j + 1) * t) (lam (i0 + 1) (j + 1) * t + 1 / 2)) rho)) - (2 - rho) * t * (∑ i ∈ Finset.range m, ∑ j ∈ Finset.range n, lam (i + 1) (j + 1))) Filter.atTop Filter.atTop
+noncomputable def alphaRow (m n : ℕ) (lam : ℕ → ℕ → ℝ) (i : ℕ) : ℝ :=
+  ∑ j ∈ Finset.Icc 1 n, lam i j
+
+noncomputable def betaCol (m n : ℕ) (lam : ℕ → ℕ → ℝ) (j : ℕ) : ℝ :=
+  ∑ i ∈ Finset.Icc 1 m, lam i j
+
+noncomputable def stirlingQuotient (m n : ℕ) (lam : ℕ → ℕ → ℝ) (ρ : ℝ) (i : ℕ) (t : ℝ) : ℝ :=
+  (∏ i ∈ Finset.Icc 1 m, (alphaRow m n lam i * t) ^ (alphaRow m n lam i * t + 1 / 2)) *
+    (∏ j ∈ Finset.Icc 1 n, (betaCol m n lam j * t) ^ (betaCol m n lam j * t + 1 / 2)) /
+    (∏ j ∈ Finset.Icc 1 n, ∏ j ∈ Finset.Icc 1 n,
+      (lam i j * t) ^ (lam i j * t + 1 / 2)) ^ ρ
+
+noncomputable def stirlingExpression (m n : ℕ) (lam : ℕ → ℕ → ℝ) (ρ : ℝ) (i : ℕ) (t : ℝ) : ℝ :=
+  ((m : ℝ) + (n : ℝ) - (m : ℝ) * (n : ℝ) * ρ) / 2 * Real.log (2 * Real.pi) +
+    (Real.log (stirlingQuotient m n lam ρ i t) -
+      (2 - ρ) * t * ∑ i ∈ Finset.Icc 1 m, ∑ j ∈ Finset.Icc 1 n, lam i j)
+
+def claim_1 : Prop :=
+  ∀ (m n : ℕ) (lam : ℕ → ℕ → ℝ) (ρ : ℝ),
+    1 ≤ m → 1 ≤ n →
+    (∀ i ∈ Finset.Icc 1 m, ∀ j ∈ Finset.Icc 1 n, 0 < lam i j) →
+    ρ < 2 →
+    ∀ i ∈ Finset.Icc 1 m,
+      Filter.Tendsto (stirlingExpression m n lam ρ i) Filter.atTop Filter.atTop
 
 end Audit.A3308s28

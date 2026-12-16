@@ -4,17 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s4
 
+open scoped BigOperators
+
+noncomputable def gaussianSum {K : Type*} [Field K] [Fintype K] [DecidableEq K]
+    (χ : K → ℂ) (ψ : Kˣ → ℂ) : ℂ :=
+  ∑ c : Kˣ, ψ c * χ (c : K)
+
 def claim_1 : Prop :=
- ∀ p l s lam f h r : ℕ, ∀ a b : ℤ, ∀ G : ℕ → ℂ,
-  Nat.Prime p → Nat.Prime l → l ≠ 3 → l % 4 = 3 → 0 < lam → 0 < s → 0 < h →
-  r = p ^ (f * s) →
-  Nat.ModEq (l ^ lam) (p ^ f) 1 →
-  (∀ k : ℕ, 0 < k → Nat.ModEq (l ^ lam) (p ^ k) 1 → f ≤ k) →
-  f = Nat.totient (l ^ lam) / 2 →
-  a ^ 2 + (l : ℤ) * b ^ 2 = 4 * (p : ℤ) ^ h →
-  a ≡ -2 * (p : ℤ) ^ ((l - 1 + 2 * h) / 4) [ZMOD (l : ℤ)] →
-  ∀ t : ℕ, 1 ≤ t → t ≤ lam →
-   G (lam - t) = (-1 : ℂ) ^ (s - 1) * (p : ℂ) ^ (((s : ℤ) * ((f : ℤ) - (h : ℤ) * (l : ℤ) ^ (lam - t)) / 2)) * (((a : ℂ) + (b : ℂ) * Complex.sqrt (-(l : ℂ))) / 2) ^ (s * l ^ (lam - t)) ∧
-   G (lam - t) = ((-1 : ℂ) ^ (s - 1) * (p : ℂ) ^ (((s : ℤ) * ((f : ℤ) - (h : ℤ) * (l : ℤ) ^ (lam - t)) / 2))) * ((↑(((((a : ℂ) + (b : ℂ) * Complex.sqrt (-(l : ℂ))) / 2) ^ (s * l ^ (lam - t))).re) : ℂ) + (↑(((((a : ℂ) + (b : ℂ) * Complex.sqrt (-(l : ℂ))) / 2) ^ (s * l ^ (lam - t))).im / Real.sqrt (l : ℝ)) : ℂ) * Complex.sqrt (-(l : ℂ)))
+  ∀ (p l : ℕ) (hp : p.Prime)
+    (hl : l.Prime) (hl3 : l ≠ 3) (hl4 : l % 4 = 3)
+    (la : ℕ) (hla : 0 < la)
+    (N₁ : ℕ) (hN : N₁ = l ^ la)
+    (hcop : Nat.Coprime p N₁)
+    (f : ℕ) (hf : f = orderOf (ZMod.unitOfCoprime p hcop))
+    (s : ℕ) (hs : 0 < s)
+    (hindex : f = Nat.totient N₁ / 2)
+    (KF : Type*) [Field KF] [Algebra ℚ KF] [NumberField KF]
+    (x : KF) (hx : x ^ 2 = -((l : ℤ) : KF))
+    (hxg : Algebra.adjoin ℚ ({x} : Set KF) = ⊤)
+    (h : ℕ) (hh : h = NumberField.classNumber KF)
+    (a b : ℤ)
+    (hab : a ^ 2 + (l : ℤ) * b ^ 2 = 4 * (p : ℤ) ^ h)
+    (hac : (a + 2 * (p : ℤ) ^ ((l - 1 + 2 * h) / 4)) % (l : ℤ) = 0)
+    (K : Type*) [Field K] [Fintype K] [DecidableEq K]
+    [Algebra (ZMod p) K]
+    (hK : Nat.card K = p ^ (f * s))
+    (g : Kˣ) (hg : IsPrimitiveRoot g (Nat.card K - 1))
+    (ψ : Kˣ → ℂ)
+    (hψmul : ∀ y z : Kˣ, ψ (y * z) = ψ y * ψ z)
+    (hψg : ∀ k : ℕ, ψ (g ^ k) =
+      Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (N₁ : ℂ)))
+    (t : ℕ) (ht1 : 1 ≤ t) (ht2 : t ≤ la),
+    let χ : K → ℂ := fun y =>
+      Complex.exp (2 * Real.pi * Complex.I *
+        (((Algebra.trace (ZMod p) K y).val : ℕ) : ℂ) / (p : ℂ))
+    gaussianSum χ (fun y => ψ y ^ (la - t)) =
+      ((-1 : ℂ) ^ (s - 1)) *
+        (p : ℂ) ^ (((s : ℂ) * ((f : ℂ) - (h : ℂ) * (l : ℂ) ^ (la - t))) / 2) *
+        ((((a : ℂ) + (b : ℂ) * Complex.sqrt (-(l : ℂ))) / 2) ^ ((s * l ^ (la - t) : ℕ) : ℂ))
 
 end Audit.A3443s4

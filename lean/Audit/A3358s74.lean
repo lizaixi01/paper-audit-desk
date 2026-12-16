@@ -4,86 +4,94 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3358s74
 
-/-- The j-th covariate (column) of the design matrix. -/
-def cvec {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (j : Fin m) : Fin n → ℝ :=
-  fun i => X i j
+open Finset Matrix
 
-/-- Current correlation c_j = x_j' (y - X beta). -/
-def corr {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (β : Fin m → ℝ)
-    (j : Fin m) : ℝ :=
-  ∑ i, X i j * (y i - ∑ k, X i k * β k)
+noncomputable def corrVec {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (y : Fin n → ℝ) (betaHat : Fin m → ℝ) : Fin m → ℝ :=
+  fun j => ∑ i, X i j * (y i - ∑ k, X i k * betaHat k)
 
-/-- Sign of a real number. -/
-noncomputable def sgn (r : ℝ) : ℝ :=
-  if 0 < r then 1 else if r < 0 then -1 else 0
+noncomputable def sOf {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (y : Fin n → ℝ) (beta : Fin m → ℝ) : ℝ :=
+  ∑ i, (y i - ∑ k, X i k * beta k) ^ 2
 
-/-- Maximum absolute current correlation C-hat. -/
-noncomputable def corrMax {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β : Fin m → ℝ) : ℝ :=
-  sSup {r | ∃ j, |corr X y β j| = r}
+noncomputable def tOf {m : ℕ} (beta : Fin m → ℝ) : ℝ :=
+  ∑ j, |beta j|
 
-/-- Gram matrix G_A = X_A' X_A of the signed active columns s_j x_j. -/
-noncomputable def gram {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (β : Fin m → ℝ)
-    (A : Finset (Fin m)) : Matrix (↥A) (↥A) ℝ :=
-  Matrix.of fun a b =>
-    sgn (corr X y β a.val) * sgn (corr X y β b.val) * ∑ i, X i a.val * X i b.val
+noncomputable def signedMat {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (sgn : Fin m → ℝ) (A : Finset (Fin m)) : Matrix (Fin n) (↥A) ℝ :=
+  fun i j => sgn j * X i j
 
-/-- A_A = (1' G_A^{-1} 1)^{-1/2}. -/
-noncomputable def AAval {m : ℕ} {A : Finset (Fin m)} (Ginv : Matrix (↥A) (↥A) ℝ) : ℝ :=
-  1 / Real.sqrt (∑ a, ∑ b, Ginv a b)
+noncomputable def gramMat {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (sgn : Fin m → ℝ) (A : Finset (Fin m)) : Matrix (↥A) (↥A) ℝ :=
+  (signedMat X sgn A)ᵀ * signedMat X sgn A
 
-/-- Membership in A_1 = { j : beta_hat_j ≠ 0 }. -/
-def InA1 {m : ℕ} (β : Fin m → ℝ) (j : Fin m) : Prop := β j ≠ 0
+noncomputable def aval {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (sgn : Fin m → ℝ) (A : Finset (Fin m)) : ℝ :=
+  ((fun _ => (1 : ℝ)) ⬝ᵥ ((gramMat X sgn A)⁻¹ *ᵥ (fun _ => (1 : ℝ)))) ^ (-1 / 2 : ℝ)
 
-/-- Membership in A_0 = { j : beta_hat_j = 0 and |c_hat_j| = C-hat }. -/
-def InA0 {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (β : Fin m → ℝ)
-    (j : Fin m) : Prop :=
-  β j = 0 ∧ |corr X y β j| = corrMax X y β
+noncomputable def wvec {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (sgn : Fin m → ℝ) (A : Finset (Fin m)) : ↥A → ℝ :=
+  aval X sgn A • ((gramMat X sgn A)⁻¹ *ᵥ (fun _ => (1 : ℝ)))
 
-/-- The equiangular direction d_A = S_A w_A, d_{A^c} = 0,
-where w_A = A_A G_A^{-1} 1_A. -/
-noncomputable def eqDir {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (β : Fin m → ℝ)
-    (A : Finset (Fin m)) (Ginv : Matrix (↥A) (↥A) ℝ) (j : Fin m) : ℝ :=
-  if h : j ∈ A then sgn (corr X y β j) * AAval Ginv * ∑ b, Ginv ⟨j, h⟩ b else 0
+noncomputable def equiD {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (sgn : Fin m → ℝ) (A : Finset (Fin m)) : Fin m → ℝ :=
+  fun j => if hj : j ∈ A then sgn j * wvec X sgn A ⟨j, hj⟩ else 0
 
-/-- S(gamma) = || y - X beta(gamma) ||^2 with beta(gamma) = beta + gamma d. -/
-def Sfun {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β d : Fin m → ℝ) (γ : ℝ) : ℝ :=
-  ∑ i, (y i - ∑ k, X i k * (β k + γ * d k)) ^ 2
+noncomputable def sfunc {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (y : Fin n → ℝ) (betaHat dvec : Fin m → ℝ) (γ : ℝ) : ℝ :=
+  ∑ i, (y i - ∑ k, X i k * (betaHat k + γ * dvec k)) ^ 2
 
-/-- T(gamma) = sum_j | beta_j(gamma) |. -/
-def Tfun {m : ℕ} (β d : Fin m → ℝ) (γ : ℝ) : ℝ :=
-  ∑ j, |β j + γ * d j|
+noncomputable def tfunc {m : ℕ} (betaHat dvec : Fin m → ℝ) (γ : ℝ) : ℝ :=
+  ∑ j, |betaHat j + γ * dvec j|
+
+noncomputable def dplus {m : ℕ} (A10 : Finset (Fin m)) (dvec : Fin m → ℝ) : ℝ :=
+  ∑ j ∈ A10, dvec j
+
+noncomputable def lval {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
+    (A10 : Finset (Fin m)) (dvec : Fin m → ℝ) : ℝ :=
+  Real.sqrt (∑ i, ((∑ k, X i k * dvec k) / dplus A10 dvec) ^ 2)
 
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (β d : Fin m → ℝ)
-    (A : Finset (Fin m)) (Ginv : Matrix (↥A) (↥A) ℝ) (γ : ℝ),
-    -- global conventions of the paper:
-    -- the response has mean 0, the covariates have mean 0 and unit length,
-    -- and the covariate vectors are linearly independent
-    (∑ i, y i = 0) →
-    (∀ j, ∑ i, X i j = 0 ∧ ∑ i, (X i j) ^ 2 = 1) →
-    LinearIndependent ℝ (fun j => cvec X j) →
-    -- the active set is nonempty and its Gram matrix is invertible
-    A.Nonempty →
-    Ginv * gram X y β A = 1 ∧ gram X y β A * Ginv = 1 →
-    0 < ∑ a, ∑ b, Ginv a b →
-    -- beta is a Lasso solution: current correlations agree in sign with
-    -- the nonzero coefficients (Lemma 5 of the paper)
-    (∀ j, InA1 β j → corr X y β j = corrMax X y β * sgn (β j)) →
-    -- A is the current active set for the Lasso, with A ⊆ A_10
-    (∀ j ∈ A, InA1 β j ∨ InA0 X y β j) →
-    -- the support of d is confined to A_10
-    (∀ j, (¬ InA1 β j ∧ ¬ InA0 X y β j) → d j = 0) →
-    (∀ j, InA0 X y β j → 0 ≤ d j) →
-    0 < γ →
-    (∀ j, InA1 β j → sgn (β j + γ * d j) = sgn (β j)) →
-    (Sfun X y β d γ - Sfun X y β d 0 ≥
-        -2 * corrMax X y β * (Tfun β d γ - Tfun β d 0)
-          + (AAval Ginv) ^ 2 * (Tfun β d γ - Tfun β d 0) ^ 2
-      ∧ ((∀ j, d j = eqDir X y β A Ginv j) →
-          Sfun X y β d γ - Sfun X y β d 0 =
-            -2 * corrMax X y β * (Tfun β d γ - Tfun β d 0)
-              + (AAval Ginv) ^ 2 * (Tfun β d γ - Tfun β d 0) ^ 2))
+  ∀ (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
+    (betaHat : Fin m → ℝ) (Chat t0 : ℝ) (sgn : Fin m → ℝ)
+    (A1 A0 A10 A2 Aact : Finset (Fin m)) (dvec : Fin m → ℝ) (γ : ℝ),
+    0 < n →
+    0 < m →
+    (∑ i, y i) = 0 →
+    (∀ j, ∑ i, X i j = 0) →
+    (∀ j, ∑ i, (X i j) ^ 2 = 1) →
+    LinearIndependent ℝ (fun j => fun i => X i j) →
+    tOf betaHat ≤ t0 →
+    (∀ beta : Fin m → ℝ, tOf beta ≤ t0 → sOf X y betaHat ≤ sOf X y beta) →
+    ((∀ j, |corrVec X y betaHat j| ≤ Chat) ∧ ∃ j, |corrVec X y betaHat j| = Chat) →
+    (∀ j, sgn j = Real.sign (corrVec X y betaHat j)) →
+    A1 = univ.filter (fun j => betaHat j ≠ 0) →
+    A0 = univ.filter (fun j => betaHat j = 0 ∧ |corrVec X y betaHat j| = Chat) →
+    A10 = A1 ∪ A0 →
+    A2 = A10ᶜ →
+    Aact.Nonempty →
+    A1 ⊆ Aact →
+    Aact ⊆ A10 →
+    (∀ j ∈ A1, Real.sign (betaHat j) = sgn j ∧ corrVec X y betaHat j = Chat * sgn j) →
+    (((∀ j ∈ A2, dvec j = 0) → dplus A10 dvec ≠ 0 →
+      (∀ j ∈ A10, 0 ≤ sgn j * dvec j ∧ 0 ≤ sgn j * (betaHat j + γ * dvec j)) →
+      sfunc X y betaHat dvec γ - sfunc X y betaHat dvec 0 =
+        -2 * Chat * (tfunc betaHat dvec γ - tfunc betaHat dvec 0)
+          + (lval X A10 dvec) ^ 2 * (tfunc betaHat dvec γ - tfunc betaHat dvec 0) ^ 2 ∧
+      lval X A10 dvec ≥ aval X sgn Aact ∧
+      sfunc X y betaHat dvec γ - sfunc X y betaHat dvec 0 ≥
+        -2 * Chat * (tfunc betaHat dvec γ - tfunc betaHat dvec 0)
+          + (aval X sgn Aact) ^ 2 * (tfunc betaHat dvec γ - tfunc betaHat dvec 0) ^ 2 ∧
+      (dvec = equiD X sgn Aact →
+        sfunc X y betaHat dvec γ - sfunc X y betaHat dvec 0 =
+          -2 * Chat * (tfunc betaHat dvec γ - tfunc betaHat dvec 0)
+            + (aval X sgn Aact) ^ 2 * (tfunc betaHat dvec γ - tfunc betaHat dvec 0) ^ 2)) ∧
+    ((¬ ∀ j ∈ A2, dvec j = 0) →
+      deriv (fun γ => sfunc X y betaHat dvec γ) 0 > -2 * Chat) ∧
+    ((∀ j ∈ A2, dvec j = 0) →
+      deriv (fun γ => sfunc X y betaHat dvec γ) 0 = -2 * Chat ∧
+      ((¬ ∃ c : ℝ, c ≠ 0 ∧ ∀ j (hj : j ∈ Aact),
+          dvec j = c * (sgn j * wvec X sgn Aact ⟨j, hj⟩)) →
+        deriv (deriv (fun γ => sfunc X y betaHat dvec γ)) 0 > 2 * aval X sgn Aact)))
 
 end Audit.A3358s74

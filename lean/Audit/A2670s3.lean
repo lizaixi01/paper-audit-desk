@@ -4,55 +4,55 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2670s3
 
-def Tensor3 (n m p : Nat) : Type :=
-  Fin n → Fin m → Fin p → ℝ
+def Tensor3 (h w B : ℕ) : Type := Fin h × Fin w × Fin B → ℝ
 
-def inner3 {n m p : Nat} (X Y : Tensor3 n m p) : ℝ :=
-  ∑ i : Fin n, ∑ j : Fin m, ∑ k : Fin p, X i j k * Y i j k
+def StackedTensor (h w B : ℕ) : Type := Fin 3 × Fin h × Fin w × Fin B → ℝ
 
-def l1Norm3 {n m p : Nat} (X : Tensor3 n m p) : ℝ :=
-  ∑ i : Fin n, ∑ j : Fin m, ∑ k : Fin p, |X i j k|
+def predFin {n : ℕ} (i : Fin n) : Fin n :=
+  if h : i.val = 0 then i else ⟨i.val - 1, by have hi := i.isLt; omega⟩
 
-def squaredFrobenius3 {n m p : Nat} (X : Tensor3 n m p) : ℝ :=
-  ∑ i : Fin n, ∑ j : Fin m, ∑ k : Fin p, (X i j k) ^ 2
+def Dh {h w B : ℕ} (Z : Tensor3 h w B) : Tensor3 h w B :=
+  fun p => Z p - Z (p.1, p.2.1, predFin p.2.2)
 
-def sub3 {n m p : Nat} (X Y : Tensor3 n m p) : Tensor3 n m p :=
-  fun i j k => X i j k - Y i j k
+def Dv {h w B : ℕ} (Z : Tensor3 h w B) : Tensor3 h w B :=
+  fun p => Z p - Z (p.1, predFin p.2.1, p.2.2)
 
-def add3 {n m p : Nat} (X Y : Tensor3 n m p) : Tensor3 n m p :=
-  fun i j k => X i j k + Y i j k
+def Dt {h w B : ℕ} (Z : Tensor3 h w B) : Tensor3 h w B :=
+  fun p => Z p - Z (predFin p.1, p.2.1, p.2.2)
 
-def scale3 {n m p : Nat} (a : ℝ) (X : Tensor3 n m p) : Tensor3 n m p :=
-  fun i j k => a * X i j k
+def Dw {h w B : ℕ} (w₁ w₂ w₃ : ℝ) (Z : Tensor3 h w B) : StackedTensor h w B :=
+  fun q =>
+    if q.1 = 0 then w₁ * Dh Z q.2
+    else if q.1 = 1 then w₂ * Dv Z q.2
+    else w₃ * Dt Z q.2
 
-noncomputable def softThreshold3 {n m p : Nat}
-    (delta : ℝ) (X : Tensor3 n m p) : Tensor3 n m p :=
-  fun i j k =>
-    if X i j k > delta then
-      X i j k - delta
-    else if X i j k < delta then
-      X i j k + delta
-    else
-      0
+noncomputable def SoftR (Δ x : ℝ) : ℝ :=
+  if x > Δ then x - Δ
+  else if x < Δ then x + Δ
+  else 0
 
-def isArgMin3 {n m p : Nat}
-    (objective : Tensor3 n m p → ℝ) (F : Tensor3 n m p) : Prop :=
-  ∀ G : Tensor3 n m p, objective G ≥ objective F
+def L1NormS {h w B : ℕ} (F : StackedTensor h w B) : ℝ :=
+  ∑ q, |F q|
+
+def FrobSqS {h w B : ℕ} (F : StackedTensor h w B) : ℝ :=
+  ∑ q, (F q) ^ 2
+
+def InnerS {h w B : ℕ} (X Y : StackedTensor h w B) : ℝ :=
+  ∑ q, X q * Y q
 
 noncomputable def claim_1 : Prop :=
-  ∀ (n m p : Nat) (k : Nat) (tau mu : ℝ)
-    (ZNext GammaPrev : Tensor3 n m p)
-    (Dw : Tensor3 n m p → Tensor3 n m p),
-    tau > 0 → mu > 0 →
-    ∃ FNext : Tensor3 n m p,
-      isArgMin3
-        (fun F =>
-          tau * l1Norm3 F +
-            inner3 GammaPrev (sub3 (Dw ZNext) F) +
-            (mu / 2) * squaredFrobenius3 (sub3 (Dw ZNext) F))
-        FNext ∧
-      FNext =
-        softThreshold3 (tau / mu)
-          (add3 (Dw ZNext) (scale3 (1 / mu) GammaPrev))
+  ∀ (h w B : ℕ) (_hh : 0 < h) (_hw : 0 < w) (_hB : 0 < B)
+    (w₁ w₂ w₃ τ μ : ℝ) (_hμ : μ ≠ 0) (_hΔ : 0 < τ / μ)
+    (Znext : Tensor3 h w B) (Γ₃ : StackedTensor h w B)
+    (Fnext : StackedTensor h w B),
+    (∀ G : StackedTensor h w B,
+      τ * L1NormS Fnext +
+          InnerS Γ₃ (fun q => Dw w₁ w₂ w₃ Znext q - Fnext q) +
+          μ / 2 * FrobSqS (fun q => Dw w₁ w₂ w₃ Znext q - Fnext q) ≤
+      τ * L1NormS G +
+          InnerS Γ₃ (fun q => Dw w₁ w₂ w₃ Znext q - G q) +
+          μ / 2 * FrobSqS (fun q => Dw w₁ w₂ w₃ Znext q - G q)) →
+    (∀ q, Fnext q =
+      SoftR (τ / μ) (Dw w₁ w₂ w₃ Znext q + Γ₃ q / μ))
 
 end Audit.A2670s3

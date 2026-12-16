@@ -4,48 +4,68 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s20
 
-noncomputable def claim_1_code (Fq Fr : Type) [Field Fq] [Field Fr] [Algebra Fq Fr]
-    [Fintype Fr] (α : Fr) (N n : ℕ) : Set (Fin n → Fq) :=
-  Set.range (fun β : Fr => fun i : Fin n => Algebra.trace Fq Fr (β * (α ^ N) ^ (i : ℕ)))
+noncomputable def cwMap (p s m N : ℕ) (F : Type) [Field F]
+    [Algebra (ZMod p) F] [Fintype F] (α : F) :
+    F →ₗ[ZMod p] (Fin ((p ^ (s * m) - 1) / N) → ZMod p) :=
+  LinearMap.pi (fun i =>
+    (Algebra.trace (ZMod p) F).comp
+      ((LinearMap.lsmul F F ((α ^ N) ^ (i : ℕ))).restrictScalars (ZMod p)))
 
-noncomputable def claim_1_wt (Fq : Type) [Field Fq] [DecidableEq Fq] (n : ℕ)
-    (x : Fin n → Fq) : ℕ :=
-  (Finset.univ.filter (fun i : Fin n => x i ≠ 0)).card
+noncomputable def codeSet (p s m N : ℕ) (F : Type) [Field F]
+    [Algebra (ZMod p) F] [Fintype F] (α : F) :
+    Finset (Fin ((p ^ (s * m) - 1) / N) → ZMod p) :=
+  Finset.univ.image (fun β => cwMap p s m N F α β)
+
+noncomputable def codeSubmodule (p s m N : ℕ) (F : Type) [Field F]
+    [Algebra (ZMod p) F] [Fintype F] (α : F) :
+    Submodule (ZMod p) (Fin ((p ^ (s * m) - 1) / N) → ZMod p) :=
+  (cwMap p s m N F α).range
+
+noncomputable def hammingW {n : ℕ} {p : ℕ} (c : Fin n → ZMod p) : ℕ :=
+  (Finset.univ.filter (fun i => c i ≠ 0)).card
+
+noncomputable def Acoef {n : ℕ} {p : ℕ}
+    (C : Finset (Fin n → ZMod p)) (i : ℕ) : ℕ :=
+  (C.filter (fun c => hammingW c = i)).card
+
+noncomputable def wEnum {n : ℕ} {p : ℕ}
+    (C : Finset (Fin n → ZMod p)) : Polynomial ℕ :=
+  ∑ i ∈ Finset.range (n + 1), Polynomial.monomial i (Acoef C i)
+
+noncomputable def minDist {n : ℕ} {p : ℕ}
+    (C : Finset (Fin n → ZMod p)) : ℕ :=
+  sInf (hammingW '' {c | c ∈ C ∧ c ≠ 0})
 
 def claim_1 : Prop :=
-  ∀ (p s m N : ℕ), Nat.Prime p → 1 ≤ s → 1 ≤ m → 1 < N →
-    N ∣ ((p ^ s) ^ m - 1) →
-    Nat.gcd (((p ^ s) ^ m - 1) / (p ^ s - 1)) N = 3 → p % 3 = 2 →
-    ∀ (Fq Fr : Type) [Field Fq] [Fintype Fq] [DecidableEq Fq] [Field Fr] [Fintype Fr]
-      [Algebra Fq Fr], Fintype.card Fq = p ^ s → Fintype.card Fr = (p ^ s) ^ m →
-      ∀ (α : Fr), IsPrimitiveRoot α ((p ^ s) ^ m - 1) →
-        let n : ℕ := ((p ^ s) ^ m - 1) / N
-        let C : Set (Fin n → Fq) := claim_1_code Fq Fr α N n
-        let t : ℕ := p ^ (s * m / 2)
-        let w : (Fin n → Fq) → ℕ := claim_1_wt Fq n
-        (s * m % 4 = 0 →
-          Module.finrank Fq (Submodule.span Fq C) = m ∧
-          (∀ x ∈ C, x ≠ 0 → (p ^ s - 1) * ((p ^ s) ^ m - t) / (N * p ^ s) ≤ w x) ∧
-          (∃ x ∈ C, w x = (p ^ s - 1) * ((p ^ s) ^ m - t) / (N * p ^ s)) ∧
-          Set.ncard {x | x ∈ C ∧ w x = 0} = 1 ∧
-          Set.ncard {x | x ∈ C ∧ w x = (p ^ s - 1) * ((p ^ s) ^ m - t) / (N * p ^ s)}
-            = 2 * ((p ^ s) ^ m - 1) / 3 ∧
-          Set.ncard {x | x ∈ C ∧ w x = (p ^ s - 1) * ((p ^ s) ^ m + 2 * t) / (N * p ^ s)}
-            = ((p ^ s) ^ m - 1) / 3 ∧
-          (∀ x ∈ C, w x = 0 ∨
-            w x = (p ^ s - 1) * ((p ^ s) ^ m - t) / (N * p ^ s) ∨
-            w x = (p ^ s - 1) * ((p ^ s) ^ m + 2 * t) / (N * p ^ s))) ∧
-        (s * m % 4 = 2 →
-          Module.finrank Fq (Submodule.span Fq C) = m ∧
-          (∀ x ∈ C, x ≠ 0 → (p ^ s - 1) * ((p ^ s) ^ m - 2 * t) / (N * p ^ s) ≤ w x) ∧
-          (∃ x ∈ C, w x = (p ^ s - 1) * ((p ^ s) ^ m - 2 * t) / (N * p ^ s)) ∧
-          Set.ncard {x | x ∈ C ∧ w x = 0} = 1 ∧
-          Set.ncard {x | x ∈ C ∧ w x = (p ^ s - 1) * ((p ^ s) ^ m - 2 * t) / (N * p ^ s)}
-            = ((p ^ s) ^ m - 1) / 3 ∧
-          Set.ncard {x | x ∈ C ∧ w x = (p ^ s - 1) * ((p ^ s) ^ m + t) / (N * p ^ s)}
-            = 2 * ((p ^ s) ^ m - 1) / 3 ∧
-          (∀ x ∈ C, w x = 0 ∨
-            w x = (p ^ s - 1) * ((p ^ s) ^ m - 2 * t) / (N * p ^ s) ∨
-            w x = (p ^ s - 1) * ((p ^ s) ^ m + t) / (N * p ^ s)))
+  ∀ (p s m N : ℕ) (_ : p.Prime) (_ : 0 < s) (_ : 0 < m)
+    (F : Type) (_ : Field F) (_ : Algebra (ZMod p) F) (_ : Fintype F)
+    (_ : Fintype.card F = p ^ (s * m))
+    (_ : N ∣ p ^ (s * m) - 1)
+    (_ : Nat.gcd ((p ^ (s * m) - 1) / (p ^ s - 1)) N = 3)
+    (_ : p % 3 = 2),
+    ((s * m) % 4 = 0 →
+      ∀ α : F, IsPrimitiveRoot α (p ^ (s * m) - 1) →
+        Module.finrank (ZMod p) (codeSubmodule p s m N F α) = s * m ∧
+        minDist (codeSet p s m N F α) =
+          (p ^ s - 1) * (p ^ (s * m) - Nat.sqrt (p ^ (s * m))) / (N * p ^ s) ∧
+        wEnum (codeSet p s m N F α) =
+          1 + Polynomial.C (2 * (p ^ (s * m) - 1) / 3) *
+              Polynomial.X ^ ((p ^ s - 1) *
+                (p ^ (s * m) - Nat.sqrt (p ^ (s * m))) / (N * p ^ s)) +
+            Polynomial.C ((p ^ (s * m) - 1) / 3) *
+              Polynomial.X ^ ((p ^ s - 1) *
+                (p ^ (s * m) + 2 * Nat.sqrt (p ^ (s * m))) / (N * p ^ s))) ∧
+    ((s * m) % 4 = 2 →
+      ∀ α : F, IsPrimitiveRoot α (p ^ (s * m) - 1) →
+        Module.finrank (ZMod p) (codeSubmodule p s m N F α) = s * m ∧
+        minDist (codeSet p s m N F α) =
+          (p ^ s - 1) * (p ^ (s * m) - 2 * Nat.sqrt (p ^ (s * m))) / (N * p ^ s) ∧
+        wEnum (codeSet p s m N F α) =
+          1 + Polynomial.C ((p ^ (s * m) - 1) / 3) *
+              Polynomial.X ^ ((p ^ s - 1) *
+                (p ^ (s * m) - 2 * Nat.sqrt (p ^ (s * m))) / (N * p ^ s)) +
+            Polynomial.C (2 * (p ^ (s * m) - 1) / 3) *
+              Polynomial.X ^ ((p ^ s - 1) *
+                (p ^ (s * m) + Nat.sqrt (p ^ (s * m))) / (N * p ^ s)))
 
 end Audit.A3443s20

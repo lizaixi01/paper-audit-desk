@@ -4,35 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s50
 
-def hyperDegree {n : ℕ} (edges : Multiset (Finset (Fin n))) (v : Fin n) : ℕ :=
-  (edges.filter (fun e => v ∈ e)).card
+def matching {V : Type*} [DecidableEq V] (M : Finset (Finset V)) : Prop :=
+  ∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B
 
-def hyperCodegree {n : ℕ} (edges : Multiset (Finset (Fin n))) (u v : Fin n) : ℕ :=
-  (edges.filter (fun e => u ∈ e ∧ v ∈ e)).card
+def degree {V : Type*} [DecidableEq V] [Fintype V]
+    (H : Finset (Finset V)) (v : V) : ℕ :=
+  (H.filter (fun A => v ∈ A)).card
 
-def hyperMaxDegree {n : ℕ} (edges : Multiset (Finset (Fin n))) : ℕ :=
-  if hn : n = 0 then 0
-  else Finset.univ.sup'
-    (show Finset.univ.Nonempty from ⟨⟨0, Nat.pos_of_ne_zero hn⟩, Finset.mem_univ _⟩)
-    (fun v => hyperDegree edges v)
+def maxDegree {V : Type*} [DecidableEq V] [Fintype V]
+    (H : Finset (Finset V)) : ℕ :=
+  Finset.univ.sup (degree H)
 
-def hyperMinDegree {n : ℕ} (edges : Multiset (Finset (Fin n))) : ℕ :=
-  if hn : n = 0 then 0
-  else Finset.univ.inf'
-    (show Finset.univ.Nonempty from ⟨⟨0, Nat.pos_of_ne_zero hn⟩, Finset.mem_univ _⟩)
-    (fun v => hyperDegree edges v)
+def codegree {V : Type*} [DecidableEq V] [Fintype V]
+    (H : Finset (Finset V)) (u v : V) : ℕ :=
+  (H.filter (fun A => u ∈ A ∧ v ∈ A)).card
+
+def partitionedIntoMatchings {V : Type*} [DecidableEq V]
+    (H : Finset (Finset V)) (t : ℕ) : Prop :=
+  ∃ Ms : Finset (Finset (Finset V)),
+    Ms.card = t ∧
+    (∀ M ∈ Ms, M ⊆ H) ∧
+    (∀ M ∈ Ms, matching M) ∧
+    Ms.biUnion id = H
 
 def claim_1 : Prop :=
-  ∀ k : ℕ, ∀ δ : ℝ, 0 < δ →
-    ∃ n₀ : ℕ, ∃ ε : ℝ, 0 < ε ∧
-      ∀ n : ℕ, n₀ ≤ n →
-        ∀ edges : Multiset (Finset (Fin n)),
-          (∀ e ∈ edges, e.card = k) →
-          (hyperMinDegree edges : ℝ) ≥ (1 - ε) * (hyperMaxDegree edges : ℝ) →
-          (∀ u v : Fin n, u ≠ v →
-            (hyperCodegree edges u v : ℝ) ≤ ε * (hyperMaxDegree edges : ℝ)) →
-          ∃ t : ℕ, (t : ℝ) = (1 + δ) * (hyperMaxDegree edges : ℝ) ∧
-            ∃ color : {e // e ∈ edges} → Fin t,
-              ∀ a b : {e // e ∈ edges}, color a = color b → Disjoint a.val b.val
+  ∀ (k : ℕ) (δ : ℝ), 0 < δ →
+    ∃ (n₀ : ℕ) (ε : ℝ), 0 < ε ∧
+      ∀ (n r : ℕ) (V : Type*) [Fintype V] [DecidableEq V],
+        Fintype.card V = n →
+        ∀ (H : Finset (Finset V)),
+          (∀ A ∈ H, A.card = r) →
+          n₀ ≤ n →
+          (∀ v : V,
+            (1 - ε) * (maxDegree H : ℝ) ≤ (degree H v : ℝ)) →
+          (∀ u v : V,
+            (codegree H u v : ℝ) ≤ ε * (maxDegree H : ℝ)) →
+          ∃ t : ℕ,
+            (t : ℝ) = (1 + δ) * (maxDegree H : ℝ) ∧
+            partitionedIntoMatchings H t
 
 end Audit.A3526s50

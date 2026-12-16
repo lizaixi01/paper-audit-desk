@@ -5,15 +5,17 @@ set_option maxHeartbeats 1000000
 namespace Audit.A3649s55
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (k l : ℕ) (V : Finset ℕ)
-  (Γ : ℕ → Finset ℕ) (d : ℕ → ℕ) (e : Finset ℕ → Finset ℕ → ℕ),
-  n ≥ 1 →
-  (∀ u ∈ V, u ∈ V →
-    let A := Γ u
-    let B := V \ (Γ u ∪ {u})
-    (A.sum (fun v => d v - k - 1)) = (V.card - d u - 1) * l) →
-  (∀ u v : ℕ, u ∈ V → v ∈ V → u ≠ v →
-    ((u ∈ Γ v) → (Γ u ∩ Γ v).card = k) ∧
-    ((u ∉ Γ v) → (Γ u ∩ Γ v).card = l))
+  ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (k l : ℕ),
+    let n : ℤ := (Fintype.card V : ℤ)
+    let Δ : ℤ := sSup ((fun v : V => ((G.neighborSet v).ncard : ℤ)) '' (Set.univ : Set V))
+    let μ : ℝ := Real.sqrt (∑ v : V, ((G.neighborSet v).ncard : ℝ)^2) / (n : ℝ)
+    (k ≤ l) →
+    (∀ u v : V, G.Adj u v → ((G.neighborSet u ∩ G.neighborSet v).ncard : ℤ) ≤ (k : ℤ)) →
+    (∀ u v : V, u ≠ v → ((G.neighborSet u ∩ G.neighborSet v).ncard : ℤ) ≤ (l : ℤ)) →
+    SimpleGraph.Connected G →
+    Δ^2 - Δ * ((k : ℤ) - (l : ℤ) + 1) > (l : ℤ) * (n - 1) →
+    μ = ((k : ℝ) - (l : ℝ) + 1 + Real.sqrt (((k : ℝ) - (l : ℝ) + 1)^2 + 4 * (l : ℝ) * ((n : ℝ) - 1))) / 2 →
+    (∀ u v : V, G.Adj u v → (G.neighborSet u ∩ G.neighborSet v).ncard = k) ∧
+    (∀ u v : V, u ≠ v → ¬G.Adj u v → (G.neighborSet u ∩ G.neighborSet v).ncard = l)
 
 end Audit.A3649s55

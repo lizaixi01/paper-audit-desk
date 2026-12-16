@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2999s21
 
 abbrev V3 : Type := Fin 3 → ZMod 2

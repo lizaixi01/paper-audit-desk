@@ -4,39 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3560s13
 
-open Matrix
+def degOfVertex {V : Type*} [Fintype V] (adj : V → V → ℕ) (v : V) : ℕ :=
+  ∑ w : V, adj v w
 
-variable {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+noncomputable def laplacianMat {V : Type*} [Fintype V] [DecidableEq V]
+    (adj : V → V → ℕ) : Matrix V V ℚ :=
+  fun v w => if v = w then (degOfVertex adj v : ℚ) else (-(adj v w : ℚ))
 
-def laplacian (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℤ :=
-  fun i j =>
-    if i = j then (G.degree i : ℤ)
-    else if G.Adj i j then -1 else 0
+noncomputable def reducedLaplacian {V : Type*} [Fintype V] [DecidableEq V]
+    (adj : V → V → ℕ) (q : V) :
+    Matrix {v : V // v ≠ q} {v : V // v ≠ q} ℚ :=
+  fun v w => laplacianMat adj v w
 
-def graphDegree (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
-  G.degree v
-
-def rationalLaplacian (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℚ :=
-  (laplacian G).map (Int.castRingHom ℚ)
-
-def generalizedInverseCondition
-    (G : SimpleGraph V) [DecidableRel G.Adj] (q : V)
-    (L : Matrix V V ℚ) : Prop :=
-  rationalLaplacian G * L =
-    1 - (fun i _ => if i = q then 1 else 0)
-
-def stepOne (G : SimpleGraph V) [DecidableRel G.Adj] (q : V)
-    (D : V → ℤ) (L : Matrix V V ℚ) : V → ℤ :=
-  fun v => D v - ∑ w, laplacian G v w *
-    ⌊∑ u, L w u * (D u : ℚ)⌋
+noncomputable def genInvLq {V : Type*} [Fintype V] [DecidableEq V]
+    (adj : V → V → ℕ) (q : V) : Matrix V V ℚ :=
+  let QredInv := (reducedLaplacian adj q)⁻¹
+  fun v w => if hv : v ≠ q then
+    if hw : w ≠ q then QredInv ⟨v, hv⟩ ⟨w, hw⟩ else 0
+  else 0
 
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] [DecidableEq V] [Nonempty V]
-    (G : SimpleGraph V) [DecidableRel G.Adj],
-    G.Connected →
-    ∀ (q : V) (D : V → ℤ) (L : Matrix V V ℚ),
-      generalizedInverseCondition G q L →
-      ∀ (E : V → ℤ), E = stepOne G q D L →
-        ∀ v, v ≠ q → |E v| < (graphDegree G v : ℤ)
+  ∀ (V : Type*) [Fintype V] [DecidableEq V]
+    (adj : V → V → ℕ)
+    (adj_symm : ∀ u v : V, adj u v = adj v u)
+    (adj_noloop : ∀ v : V, adj v v = 0)
+    (connected : ∀ u v : V, u ≠ v → ∃ (p : ℕ → V) (N : ℕ),
+      p 0 = u ∧ p N = v ∧ ∀ i, i < N → adj (p i) (p (i + 1)) > 0)
+    (q : V) (D : V → ℤ),
+    let Q := laplacianMat adj
+    let Lq := genInvLq adj q
+    let LvD : V → ℚ := Lq.mulVec (fun v => (D v : ℚ))
+    let floorLvD : V → ℤ := fun v => ⌊LvD v⌋
+    let Qfloor : V → ℚ := Q.mulVec (fun v => (floorLvD v : ℚ))
+    let D' : V → ℤ := fun v => D v - ⌊Qfloor v⌋
+    ∀ v : V, v ≠ q → |(D' v : ℤ)| < (degOfVertex adj v : ℤ)
 
 end Audit.A3560s13

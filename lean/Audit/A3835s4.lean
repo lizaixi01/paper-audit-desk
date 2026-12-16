@@ -4,30 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s4
 
-noncomputable def numCliques {V : Type} [Fintype V] [DecidableEq V] (s : ℕ) (G : SimpleGraph V) : ℕ := by
-  classical
-  exact ((Finset.univ.powersetCard s).filter (fun t => ∀ a ∈ t, ∀ b ∈ t, a ≠ b → G.Adj a b)).card
+noncomputable def turanAdj (r n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if i.val % r = j.val % r then 0 else 1
 
-noncomputable def muGraph {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : ℝ := by
-  classical
-  exact sSup {y : ℝ | ∃ x : V → ℝ, x ≠ 0 ∧ y = (∑ i, x i * (∑ j, (if G.Adj i j then (1 : ℝ) else 0) * x j)) / (∑ i, x i * x i)}
+noncomputable def turanCharPoly (r n : ℕ) : Polynomial ℝ :=
+  (turanAdj r n).charpoly
 
-def IsTuranGraph (n r : ℕ) (T : SimpleGraph (Fin n)) : Prop :=
-  ∃ f : Fin n → Fin r,
-    (∀ a b, T.Adj a b ↔ f a ≠ f b) ∧
-    ∀ i j,
-      (Finset.univ.filter (fun v => f v = i)).card ≤ (Finset.univ.filter (fun v => f v = j)).card + 1 ∧
-      (Finset.univ.filter (fun v => f v = j)).card ≤ (Finset.univ.filter (fun v => f v = i)).card + 1
+noncomputable def muTuran (r n : ℕ) : ℝ :=
+  sSup (spectrum ℝ (turanAdj r n))
+
+def kClique (r n s : ℕ) : ℕ :=
+  (Finset.univ.filter (fun t : Fin s → Fin n =>
+    (∀ i j : Fin s, i ≠ j → (t i).val % r ≠ (t j).val % r))).card / s.factorial
+
+noncomputable def turanPoly (r n : ℕ) : Polynomial ℝ :=
+  Polynomial.X ^ r -
+    ∑ s ∈ Finset.Icc 2 r, Polynomial.C ((s - 1 : ℕ) * kClique r n s : ℝ) * Polynomial.X ^ (r - s)
 
 def claim_1 : Prop :=
-  ∀ (n r : ℕ) (G T : SimpleGraph (Fin n)),
-    IsTuranGraph n r T →
-    G ≠ T →
-    (∀ s : Set (Fin n), s.ncard = r + 1 → ¬ G.IsClique s) →
-    ∃ x : ℝ,
-      x ^ r = ∑ s ∈ Finset.Icc 2 r, ((s - 1 : ℕ) : ℝ) * (numCliques s T : ℝ) * x ^ (r - s) ∧
-      (∀ y : ℝ, y ^ r = ∑ s ∈ Finset.Icc 2 r, ((s - 1 : ℕ) : ℝ) * (numCliques s T : ℝ) * y ^ (r - s) → y ≤ x) ∧
-      muGraph G < x ∧
-      x = muGraph T
+  ∀ r n : ℕ, 2 ≤ r → r ≤ n →
+    ∃ x : ℝ, (turanPoly r n).eval x = 0 ∧
+      (∀ y : ℝ, (turanPoly r n).eval y = 0 → y ≤ x) ∧
+      x = muTuran r n
 
 end Audit.A3835s4

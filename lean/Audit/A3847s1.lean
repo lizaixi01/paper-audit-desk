@@ -4,32 +4,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3847s1
 
-noncomputable def mapeLoss (m t : ℝ) : ENNReal :=
-  if t = 0 then
-    if m = 0 then 1 else ⊤
-  else ENNReal.ofReal (abs (m - t) / abs t)
+noncomputable def mapeLoss (p y : ℝ) : ENNReal :=
+  if y = 0 then (if p = 0 then 1 else ⊤) else ENNReal.ofReal (|p - y| / |y|)
 
-noncomputable def J (μ : MeasureTheory.Measure ℝ) (m : ℝ) : ENNReal :=
-  ∫⁻ x, mapeLoss m x ∂μ
+noncomputable def jFun (μ : MeasureTheory.Measure ℝ) (m : ℝ) : ENNReal :=
+  MeasureTheory.lintegral μ (fun t => mapeLoss m t)
 
-noncomputable def posInterval (k : ℕ) : Set ℝ :=
-  {x : ℝ | (1 : ℝ) / ((k + 2 : ℕ) : ℝ) < x ∧ x ≤ (1 : ℝ) / ((k + 1 : ℕ) : ℝ)}
+noncomputable def mapeCondPos (μ : MeasureTheory.Measure ℝ) : Prop :=
+  (∑' k : ℕ, ((k : ENNReal) + 1) * μ (Set.Ioc (1 / ((k : ℝ) + 2)) (1 / ((k : ℝ) + 1)))) ≠ ⊤
 
-noncomputable def negInterval (k : ℕ) : Set ℝ :=
-  {x : ℝ | -(1 : ℝ) / ((k + 1 : ℕ) : ℝ) ≤ x ∧ x < -(1 : ℝ) / ((k + 2 : ℕ) : ℝ)}
+noncomputable def mapeCondNeg (μ : MeasureTheory.Measure ℝ) : Prop :=
+  (∑' k : ℕ, ((k : ENNReal) + 1) * μ (Set.Ico (-1 / ((k : ℝ) + 1)) (-1 / ((k : ℝ) + 2)))) ≠ ⊤
 
-noncomputable def cond1 (μ : MeasureTheory.Measure ℝ) : Prop :=
-  μ {(0 : ℝ)} = 0
-
-noncomputable def cond2 (μ : MeasureTheory.Measure ℝ) : Prop :=
-  (∑' k : ℕ, ((k + 1 : ℕ) : ENNReal) * μ (posInterval k)) < ⊤
-
-noncomputable def cond3 (μ : MeasureTheory.Measure ℝ) : Prop :=
-  (∑' k : ℕ, ((k + 1 : ℕ) : ENNReal) * μ (negInterval k)) < ⊤
-
-noncomputable def claim_1 : Prop :=
-  ∀ (μ : MeasureTheory.Measure ℝ),
-    ((∀ m : ℝ, J μ m < ⊤) ↔ (cond1 μ ∧ cond2 μ ∧ cond3 μ)) ∧
-    (¬(cond1 μ ∧ cond2 μ ∧ cond3 μ) → ∀ m : ℝ, m ≠ 0 → J μ m = ⊤)
+def claim_1 : Prop :=
+  ∀ (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsProbabilityMeasure μ],
+    ((∀ m : ℝ, jFun μ m < ⊤) ↔
+      (μ ({0} : Set ℝ) = 0 ∧ mapeCondPos μ ∧ mapeCondNeg μ)) ∧
+    (¬ (μ ({0} : Set ℝ) = 0 ∧ mapeCondPos μ ∧ mapeCondNeg μ) →
+      ∀ m : ℝ, m ≠ 0 → jFun μ m = ⊤)
 
 end Audit.A3847s1

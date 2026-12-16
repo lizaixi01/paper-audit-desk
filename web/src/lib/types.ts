@@ -430,6 +430,9 @@ export interface Proposal {
 export type ProgressTone = 'todo' | 'wait' | 'good' | 'problem' | 'minor' | 'neutral'
 export interface ProgressKind { stage: number; tone: ProgressTone; say: string }
 export interface ProgressRow { id: string; k: string; label?: string; why?: string; since?: string }
+export interface ProgressHistoryRow {
+  id: string; label: string; why: string; replacement: string; matched: boolean
+}
 /** 派给这个人的复核（k=duty，还没交第二版）和交了第二版、等他证等价的（k=peer_equiv）。和 desk.py mine 的同一份。 */
 export interface ProgressDuty {
   id: string; k: 'duty' | 'peer_equiv' | string; paper: string; title: string; next: string; say: string
@@ -439,6 +442,8 @@ export interface ProgressPaper {
   paper: string
   title: string
   rows: ProgressRow[]
+  /** 历史提交的条目，不进进度条或待办。旧数据没有。 */
+  history?: ProgressHistoryRow[]
   missing?: string[]
   /** 领了还没交：领取时间 */
   claimed?: string
@@ -477,7 +482,11 @@ export interface OwnersData {
 /** data/duties.json（tools/lean_desk.py DUTIES）：派出去、还没交的复核，按命题编号。租期 DUTY_HOURS 小时，过期的机器人每小时收回。 */
 export type DutiesData = Record<string, { user: string; at: string; issue?: number; paper?: string }>
 
+/** data/bulletin.json：公告栏要的行和字段（tools/web_data.py bulletin），形状和各自的原文件一致。 */
+export type BulletinData = Pick<DataMap, 'overview' | 'tasks' | 'lean_credits' | 'findings' | 'activity'>
+
 export interface DataMap {
+  bulletin: BulletinData
   activity: ActivityData
   overview: Overview
   directions: Direction[]

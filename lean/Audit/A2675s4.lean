@@ -5,16 +5,20 @@ set_option maxHeartbeats 1000000
 namespace Audit.A2675s4
 
 def claim_1 : Prop :=
-  ∀ (Phi : Fin 4 → ℝ → ℝ),
-    (∀ i, ContDiff ℝ ⊤ (Phi i)) →
-    ∀ c : ℝ, 0 < c →
-    (∀ ts : Fin 4 → ℝ, (∀ s, ts s ∈ Set.Icc (0 : ℝ) 1) →
-      Matrix.det (fun j s => iteratedDeriv (s.val + 1) (Phi j) (ts s)) ≠ 0) →
-    (∀ t : ℝ, Phi 0 t = t ∧ Phi 1 t = t ^ 2) →
-    (∀ t ∈ Set.Icc (0 : ℝ) 1, c < |iteratedDeriv 3 (Phi 2) t|) →
-    (∀ t ∈ Set.Icc (0 : ℝ) 1, c < |iteratedDeriv 2 (Phi 2) t|) ∧
+  ∃ (φ : Fin 4 → ℝ → ℝ) (c : ℝ),
+    0 < c ∧
+    (∀ j, ContDiffOn ℝ ⊤ (φ j) (Set.Icc (0 : ℝ) 1)) ∧
+    (∀ t : Fin 4 → ℝ, (∀ i, t i ∈ Set.Icc (0 : ℝ) 1) →
+      Matrix.det (fun j s : Fin 4 =>
+        iteratedDerivWithin (s.val + 1) (φ j) (Set.Icc (0 : ℝ) 1) (t s)) ≠ 0) ∧
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, φ 0 t = t) ∧
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, φ 1 t = t ^ 2) ∧
+    (∀ t ∈ Set.Icc (0 : ℝ) 1,
+      |iteratedDerivWithin 2 (φ 2) (Set.Icc (0 : ℝ) 1) t| > c) ∧
     (∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1,
-      c < |iteratedDeriv 3 (Phi 2) s * iteratedDeriv 4 (Phi 3) t -
-        iteratedDeriv 3 (Phi 3) s * iteratedDeriv 4 (Phi 2) t|)
+      |iteratedDerivWithin 3 (φ 2) (Set.Icc (0 : ℝ) 1) s *
+          iteratedDerivWithin 4 (φ 3) (Set.Icc (0 : ℝ) 1) t -
+        iteratedDerivWithin 3 (φ 3) (Set.Icc (0 : ℝ) 1) s *
+          iteratedDerivWithin 4 (φ 2) (Set.Icc (0 : ℝ) 1) t| > c)
 
 end Audit.A2675s4

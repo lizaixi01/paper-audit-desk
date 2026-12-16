@@ -4,41 +4,69 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3619s19
 
-/-- The vector `p` is the projection of `x` on the set `X`, i.e. `p ∈ X` and
-`p` minimizes the distance to `x` among all points of `X`. -/
-def IsProjection {n : ℕ} (X : Set (EuclideanSpace ℝ (Fin n)))
-    (x p : EuclideanSpace ℝ (Fin n)) : Prop :=
-  p ∈ X ∧ ∀ y ∈ X, ‖x - p‖ ≤ ‖x - y‖
+noncomputable def paper.P {n : ℕ} (X : Set (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
+  Classical.epsilon (fun p => p ∈ X ∧ ∀ y ∈ X, ‖x - p‖ ≤ ‖x - y‖)
 
-/-- Proposition 3 (convergence rate for constant uniform weights). -/
+noncomputable def paper.dist {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (X : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
+  sInf ((fun y => ‖x - y‖) '' X)
+
+def paper.interiorPoint {n m : ℕ} (Xs : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+    (xbar : EuclideanSpace ℝ (Fin n)) (δ : ℝ) : Prop :=
+  0 < δ ∧ Metric.closedBall xbar δ ⊆ ⋂ i, Xs i
+
+def paper.weightsRule {m : ℕ} (a : ℕ → Fin m → Fin m → ℝ) (η : ℝ) : Prop :=
+  0 < η ∧ η < 1 ∧
+  (∀ i k, η ≤ a k i i) ∧
+  (∀ i j k, 0 < a k i j → η ≤ a k i j)
+
+def paper.doublyStochastic {m : ℕ} (a : ℕ → Fin m → Fin m → ℝ) : Prop :=
+  (∀ k i j, 0 ≤ a k i j) ∧
+  (∀ k i, ∑ j, a k i j = 1) ∧
+  (∀ k j, ∑ i, a k i j = 1)
+
+def paper.edge {m : ℕ} (a : ℕ → Fin m → Fin m → ℝ) (k : ℕ) (j i : Fin m) : Prop :=
+  0 < a k i j
+
+def paper.edgeInfty {m : ℕ} (a : ℕ → Fin m → Fin m → ℝ) (j i : Fin m) : Prop :=
+  ∀ N : ℕ, ∃ k, N ≤ k ∧ paper.edge a k j i
+
+def paper.connectivity {m : ℕ} (a : ℕ → Fin m → Fin m → ℝ) : Prop :=
+  ∀ i j : Fin m, Relation.ReflTransGen (fun u v => paper.edgeInfty a u v) i j
+
+def paper.boundedInterval {m : ℕ} (a : ℕ → Fin m → Fin m → ℝ) (B : ℕ) : Prop :=
+  1 ≤ B ∧
+  ∀ j i : Fin m, paper.edgeInfty a j i →
+    ∀ k : ℕ, ∃ t : ℕ, k ≤ t ∧ t < k + B ∧ paper.edge a t j i
+
+def paper.uniformWeights {m : ℕ} (a : ℕ → Fin m → Fin m → ℝ) : Prop :=
+  ∀ k i j, a k i j = 1 / (m : ℝ)
+
+def paper.consensusIterates {n m : ℕ} (Xs : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+    (a : ℕ → Fin m → Fin m → ℝ) (x : Fin m → ℕ → EuclideanSpace ℝ (Fin n)) : Prop :=
+  ∀ i k, x i (k + 1) = paper.P (Xs i) (∑ j, a k i j • x j k)
+
 def claim_1 : Prop :=
-  ∀ (m : ℕ) (hm : 1 ≤ m) (n : ℕ),
-    let E := EuclideanSpace ℝ (Fin n)
-    ∀ (X : Fin m → Set E),
-      -- each constraint set is nonempty, closed and convex
-      (∀ i, (X i).Nonempty ∧ IsClosed (X i) ∧ Convex ℝ (X i)) →
-      -- Interior Point assumption (Assumption 1): there exist x̄ ∈ int(∩ X_i)
-      -- and δ > 0 with {z | ‖z - x̄‖ ≤ δ} ⊆ ∩ X_i
-      ∀ (xbar : E) (δ : ℝ) (hδ : 0 < δ),
-        (∀ z : E, ‖z - xbar‖ ≤ δ → ∀ i, z ∈ X i) →
-        -- agent estimates
-        ∀ (x : Fin m → ℕ → E),
-          -- initial estimates lie in the constraint sets
-          (∀ i, x i 0 ∈ X i) →
-          -- projected consensus algorithm with constant uniform weights:
-          -- x^i(k+1) = P_{X_i}[ (1/m) ∑_j x^j(k) ]
-          (∀ (i : Fin m) (k : ℕ),
-            IsProjection (X i) ((1 / m) • ∑ j, x j k) (x i (k + 1))) →
-          -- there exists a common limit x̃ in the intersection set
-          ∃ xtilde : E,
-            (∀ i, xtilde ∈ X i) ∧
-            (∀ i, ∀ ε : ℝ, 0 < ε → ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
-              ‖x i k - xtilde‖ < ε) ∧
-            -- and the geometric rate estimate holds, where
-            -- R = (1/δ) ∑_i ‖x^i(0) - x̄‖
-            let R : ℝ := (1 / δ) * ∑ i, ‖x i 0 - xbar‖
-            ∀ k : ℕ,
-              ∑ i, ‖x i k - xtilde‖ ^ 2 ≤
-                (1 - 1 / (4 * R ^ 2)) ^ k * ∑ i, ‖x i 0 - xtilde‖ ^ 2
+  ∀ (n m : ℕ) (hm : 0 < m)
+    (Xs : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+    (hXs : ∀ i, (Xs i).Nonempty ∧ IsClosed (Xs i) ∧ Convex ℝ (Xs i))
+    (xbar : EuclideanSpace ℝ (Fin n)) (δ : ℝ)
+    (hinterior : paper.interiorPoint Xs xbar δ)
+    (a : ℕ → Fin m → Fin m → ℝ)
+    (η : ℝ) (hweights : paper.weightsRule a η)
+    (hdoubly : paper.doublyStochastic a)
+    (hconn : paper.connectivity a)
+    (B : ℕ) (hbound : paper.boundedInterval a B)
+    (huniform : paper.uniformWeights a)
+    (x : Fin m → ℕ → EuclideanSpace ℝ (Fin n))
+    (hx0 : ∀ i, x i 0 ∈ Xs i)
+    (hx : paper.consensusIterates Xs a x),
+    ∃ xtilde : EuclideanSpace ℝ (Fin n),
+      xtilde ∈ ⋂ i, Xs i ∧
+      (∀ i, Filter.Tendsto (x i) Filter.atTop (nhds xtilde)) ∧
+      (∀ k : ℕ,
+        ∑ i, ‖x i k - xtilde‖ ^ 2 ≤
+          (1 - 1 / (4 * ((1 / δ) * ∑ i, ‖x i 0 - xbar‖) ^ 2)) ^ k *
+            ∑ i, ‖x i 0 - xtilde‖ ^ 2)
 
 end Audit.A3619s19

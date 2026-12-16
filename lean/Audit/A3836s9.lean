@@ -4,26 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3836s9
 
-/-- Rank of a subset of points. -/
-noncomputable def Rk {F : Type*} [Field F] {k n : ℕ} (c : Fin n → (Fin k → F))
-    (S : Finset (Fin n)) : ℕ :=
-  Module.finrank F (Submodule.span F (Set.range (fun j : {x // x ∈ S} => c j.val)))
+universe u
 
-/-- The distance condition of Fact 1. -/
-def distCondition {F : Type*} [Field F] {k n : ℕ} (c : Fin n → (Fin k → F)) (d : ℕ) : Prop :=
-  ∀ S : Finset (Fin n), Rk c S ≤ k - 1 → S.card ≤ n - d
+def CodeDistance {Fq : Type u} [Field Fq] {n k : Nat}
+    (c : Fin n → Fin k → Fq) (d : Nat) : Prop :=
+  ∀ S : Finset (Fin n),
+    Module.finrank Fq (Submodule.span Fq (c '' S)) < k →
+      S.card ≤ n - d
 
-/-- Point `c i` has locality at most `r`. -/
-def hasLoc {F : Type*} [Field F] {k n : ℕ} (c : Fin n → (Fin k → F)) (i : Fin n) (r : ℕ) : Prop :=
-  ∃ (R : Finset (Fin n)) (μ : Fin n → F), R.card = r ∧ c i = ∑ j ∈ R, μ j • c j
+def CodeLocality {Fq : Type u} [Field Fq] {n k r : Nat}
+    (c : Fin n → Fin k → Fq) : Prop :=
+  ∀ i : Fin n, ∃ S : Finset (Fin n),
+    i ∈ S ∧ (S.erase i).card ≤ r ∧
+      ∃ a : Fin n → Fq,
+        (∀ j ∈ S, a j ≠ 0) ∧ ∑ j ∈ S, a j • c j = 0
 
-/-- The code has locality `r`. -/
-def hasLocality {F : Type*} [Field F] {k n : ℕ} (r : ℕ) (c : Fin n → (Fin k → F)) : Prop :=
-  ∀ i : Fin n, hasLoc c i r
-
-def claim_1 : Prop := ∀ (n k d r : ℕ), 2 < d → d < r + 3 → r ∣ k →
-  n = k + k / r + (d - 2) →
-  ∀ (F : Type) (_ : Field F), ¬ ∃ (c : Fin n → (Fin k → F)),
-    Rk c Finset.univ = k ∧ distCondition c d ∧ hasLocality r c
+def claim_1 {Fq : Type u} [Field Fq] : Prop :=
+  ∀ (n k r d : Nat),
+    2 < d → d < r + 3 → r ∣ k →
+    n = k + k / r + d - 2 →
+    ¬ ∃ c : Fin n → Fin k → Fq,
+      Module.finrank Fq (Submodule.span Fq (Set.range c)) = k ∧
+      CodeDistance c d ∧ CodeLocality (r := r) c
 
 end Audit.A3836s9

@@ -4,39 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3489s12
 
-def isBinarySeq (N : ℕ) (s : ℕ → ℤ) : Prop :=
-  ∀ i : ℕ, 1 ≤ i → i ≤ N → s i = 1 ∨ s i = -1
+def bk (N k : ℕ) : ℤ :=
+  (((N - k) % 2 : ℕ) : ℤ)
 
-def autocorr (N : ℕ) (s : ℕ → ℤ) (k : ℕ) : ℤ :=
-  Finset.sum (Finset.Icc 1 (N - k)) (fun i => s i * s (i + k))
+def Cval (N : ℕ) (s : ℕ → ℤ) (k : ℕ) : ℤ :=
+  ∑ i ∈ Finset.Icc 1 (N - k), s i * s (i + k)
 
-def bVal (N k : ℕ) : ℤ :=
-  ((N : ℤ) - (k : ℤ)) % 2
+def cval (N m : ℕ) (s : ℕ → ℤ) (k : ℕ) : ℤ :=
+  ∑ i ∈ Finset.Icc 1 (N - k),
+    if (i ≤ m ∨ N - m < i) ∧ (i + k ≤ m ∨ N - m < i + k) then s i * s (i + k) else 0
 
-def fVal (N m k : ℕ) : ℤ :=
+def fval (N m k : ℕ) : ℤ :=
   ((N : ℤ) - (k : ℤ)) - 2 * max ((m : ℤ) - (k : ℤ)) 0 - max ((k : ℤ) - (N : ℤ) + 2 * (m : ℤ)) 0
 
-def mod4Sym (x : ℤ) : ℤ :=
-  let r := x % 4
-  if r = 3 then -1 else r
-
-def isFixed (N m i : ℕ) : Bool :=
-  decide (i ≤ m ∨ N - m < i)
-
-def ck (N m : ℕ) (s : ℕ → ℤ) (k : ℕ) : ℤ :=
-  Finset.sum (Finset.filter (fun i => isFixed N m i && isFixed N m (i + k)) (Finset.Icc 1 (N - k))) (fun i => s i * s (i + k))
+def mod4Val (x : ℤ) : ℤ :=
+  if x % 4 = 3 then -1 else x % 4
 
 def claim_1 : Prop :=
   ∀ (N m k : ℕ) (s : ℕ → ℤ),
-    isBinarySeq N s →
+    (∀ i : ℕ, 1 ≤ i → i ≤ N → s i = 1 ∨ s i = -1) →
     2 * m ≤ N →
     1 ≤ k →
     k < N →
-    (k ≤ m ∨ (m < k ∧ k < N - m)) →
-    |autocorr N s k| ≥
-      if k ≤ m then
-        max |mod4Sym ((N : ℤ) - autocorr N s (N - k))| (|ck N m s k| - fVal N m k)
-      else
-        max (bVal N k) (|ck N m s k| - fVal N m k)
+    ((k ≤ m → max |mod4Val ((N : ℤ) - Cval N s (N - k))| (|cval N m s k| - fval N m k) ≤ |Cval N s k|) ∧
+    ((m < k ∧ k < N - m) → max (bk N k) (|cval N m s k| - fval N m k) ≤ |Cval N s k|))
 
 end Audit.A3489s12

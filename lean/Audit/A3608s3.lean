@@ -4,20 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3608s3
 
+noncomputable def lambertWLower (x : ℝ) : ℝ :=
+  sInf {t : ℝ | t ≤ -1 ∧ t * Real.exp t = x}
+
+noncomputable def mdsAvgRuntime (n : ℕ) (μ k : ℝ) : ℝ :=
+  (1 / k) * (1 + (1 / μ) * Real.log ((n : ℝ) / ((n : ℝ) - k)))
+
+noncomputable def kStar (n : ℕ) (μ : ℝ) : ℝ :=
+  (1 + 1 / lambertWLower (-Real.exp (-μ - 1))) * (n : ℝ)
+
+noncomputable def gammaStar (μ : ℝ) : ℝ :=
+  -lambertWLower (-Real.exp (-μ - 1)) / μ
+
+noncomputable def tStar (n : ℕ) (μ : ℝ) : ℝ :=
+  ⨅ k ∈ Set.Ioo (0 : ℝ) (n : ℝ), mdsAvgRuntime n μ k
+
 def claim_1 : Prop :=
-  ∀ (μ : ℝ) (n : ℕ) (W : ℝ),
-    0 < μ →
-    2 ≤ n →
-    W ≤ -1 →
-    W * Real.exp W = -Real.exp (-μ - 1) →
-    let kstar : ℝ := (1 + 1 / W) * (n : ℝ)
-    let runtime : ℝ → ℝ := fun k =>
-      (1 / k) * (1 + (1 / μ) * Real.log ((n : ℝ) / ((n : ℝ) - k)))
-    let Tstar : ℝ :=
-      sInf (runtime '' {k : ℝ | ∃ j : ℕ, j ∈ Finset.Icc 1 (n - 1) ∧ k = (j : ℝ)})
-    (∀ k : ℝ,
-      (∃ j : ℕ, j ∈ Finset.Icc 1 (n - 1) ∧ k = (j : ℝ)) →
-      runtime kstar ≤ runtime k) ∧
-    Tstar = -W / (μ * (n : ℝ))
+  ∀ (n : ℕ) (μ : ℝ), 1 ≤ n → 0 < μ →
+    (∀ k : ℝ, 0 < k → k < (n : ℝ) →
+      mdsAvgRuntime n μ (kStar n μ) ≤ mdsAvgRuntime n μ k) ∧
+    tStar n μ = -lambertWLower (-Real.exp (-μ - 1)) / (μ * (n : ℝ)) ∧
+    tStar n μ = gammaStar μ / (n : ℝ)
 
 end Audit.A3608s3

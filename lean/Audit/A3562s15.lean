@@ -4,24 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3562s15
 
-def inBox {r : ℕ} (M : Fin r → ℤ) (m : Fin r → ℤ) : Prop :=
-  ∀ j, 2 * (m j : ℝ) > -(M j : ℝ) ∧ 2 * (m j : ℝ) < (M j : ℝ)
+noncomputable def dotp {G : Type*} [AddCommGroup G] {d : ℕ}
+    (n : Fin d → ℤ) (v : Fin d → G) : G :=
+  ∑ i, n i • v i
 
-def boxSet {G : Type} [AddCommGroup G] {r : ℕ} (M : Fin r → ℤ) (v : Fin r → G) : Set G :=
-  {x | ∃ m : Fin r → ℤ, inBox M m ∧ x = ∑ j, m j • v j}
+noncomputable def boxp {d : ℕ} (N : Fin d → ℤ) : Set (Fin d → ℤ) :=
+  {n | ∀ i, 0 ≤ n i ∧ n i ≤ N i}
 
-def properBox {G : Type} [AddCommGroup G] {r : ℕ} (M : Fin r → ℤ) (v : Fin r → G) : Prop :=
-  ∀ m m' : Fin r → ℤ, inBox M m → inBox M m' →
-    (∑ j, m j • v j = ∑ j, m' j • v j) → m = m'
+noncomputable def progImage {G : Type*} [AddCommGroup G] {d : ℕ}
+    (a : G) (N : Fin d → ℤ) (v : Fin d → G) : Set G :=
+  {x | ∃ n : Fin d → ℤ, n ∈ boxp N ∧ x = a + dotp n v}
+
+def isProgression (G : Type*) [AddCommGroup G] (d : ℕ) (P : Set G) : Prop :=
+  ∃ (a : G) (N : Fin d → ℤ) (v : Fin d → G),
+    (∀ i, 0 < N i) ∧ P = progImage a N v
+
+def isProperProgression (G : Type*) [AddCommGroup G] (d : ℕ) (P : Set G) : Prop :=
+  ∃ (a : G) (N : Fin d → ℤ) (v : Fin d → G),
+    (∀ i, 0 < N i) ∧ P = progImage a N v ∧
+    Set.InjOn (fun n : Fin d → ℤ => dotp n v) (boxp N)
+
+def isSymmetricSet {G : Type*} [AddCommGroup G] (P : Set G) : Prop :=
+  {x : G | -x ∈ P} = P
 
 def claim_1 : Prop :=
-  ∃ C0 : ℝ, ∀ (G : Type) (_ : AddCommGroup G), ∀ d : ℕ,
-    ∀ (M : Fin d → ℤ) (v : Fin d → G),
-    (∀ g : G, g ≠ 0 → ∀ n : ℕ, n ≠ 0 → n • g = 0 →
-        (d : ℝ) ^ (C0 * (d : ℝ) ^ 3) * ((boxSet M v).ncard : ℝ) ≤ (n : ℝ)) →
-    ∃ (r : ℕ) (_ : r ≤ d) (M' : Fin r → ℤ) (v' : Fin r → G),
-      properBox M' v' ∧
-      boxSet M v ⊆ boxSet M' v' ∧
-      ((boxSet M' v').ncard : ℝ) ≤ (d : ℝ) ^ (C0 * (d : ℝ) ^ 3) * ((boxSet M v).ncard : ℝ)
+  ∃ C₀ : ℝ, ∀ (G : Type*) [AddCommGroup G] (d : ℕ) (P : Set G),
+    isProgression G d P →
+    isSymmetricSet P →
+    (∀ x : G, x ≠ 0 →
+      addOrderOf x = 0 ∨
+      (d : ℝ) ^ (C₀ * (d : ℝ) ^ 3) * (P.ncard : ℝ) ≤ (addOrderOf x : ℝ)) →
+    ∃ Q : Set G,
+      (∃ d' : ℕ, d' ≤ d ∧ isProperProgression G d' Q) ∧
+      isSymmetricSet Q ∧
+      P ⊆ Q ∧
+      (Q.ncard : ℝ) ≤ (d : ℝ) ^ (C₀ * (d : ℝ) ^ 3) * (P.ncard : ℝ)
 
 end Audit.A3562s15

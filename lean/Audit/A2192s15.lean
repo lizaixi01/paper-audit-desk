@@ -4,45 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2192s15
 
-open scoped Classical
+noncomputable def adjP (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if i.val + 1 = j.val ∨ j.val + 1 = i.val then 1 else 0
 
-noncomputable def adjR {n : ℕ} (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
-  fun i j => if G.Adj i j then 1 else 0
+noncomputable def degMatP (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if i = j then if i.val = 0 ∨ i.val = n - 1 then 1 else 2 else 0
 
-noncomputable def degR {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℝ :=
-  ∑ u, adjR G v u
+noncomputable def AalphaP (n : ℕ) (α : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => α * degMatP n i j + (1 - α) * adjP n i j
 
-noncomputable def Aalpha {n : ℕ} (G : SimpleGraph (Fin n)) (α : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  α • Matrix.diagonal (degR G) + (1 - α) • adjR G
+noncomputable def specRadSym (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
+  ⨆ (x : Fin n → ℝ) (hx : ∑ i, x i ^ 2 = 1), ∑ i, x i * (A.mulVec x) i
 
-def Aalpha_isHermitian {n : ℕ} (G : SimpleGraph (Fin n)) (α : ℝ) :
-    (Aalpha G α).IsHermitian := by
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp [Aalpha, adjR, Matrix.conjTranspose_apply]
-  · have hji : j ≠ i := Ne.symm hij
-    simp [Aalpha, adjR, Matrix.conjTranspose_apply, hij, hji, SimpleGraph.adj_comm]
-
-noncomputable def rhoAlpha {n : ℕ} (G : SimpleGraph (Fin n)) (α : ℝ) : ℝ :=
-  ⨆ i : Fin n, |(Aalpha_isHermitian G α).eigenvalues i|
+noncomputable def lowerBoundPn (n : ℕ) (α : ℝ) : ℝ :=
+  if α ≤ 1 / 2 then
+    2 * α + 2 * (1 - α) * Real.cos (Real.pi / (n : ℝ))
+  else
+    2 * α + 2 * α * Real.cos (Real.pi / (n : ℝ)) - 2 * (2 * α - 1) * Real.cos (Real.pi / ((n : ℝ) + 1))
 
 def claim_1 : Prop :=
-  ∀ n : ℕ, ∀ α : ℝ, 0 < n → 0 ≤ α → α ≤ 1 →
-    ((α ≤ 1 / 2 →
-        rhoAlpha (SimpleGraph.pathGraph n) α ≥
-          2 * α + 2 * (1 - α) * Real.cos (Real.pi / (n : ℝ))) ∧
-      (1 / 2 < α →
-        rhoAlpha (SimpleGraph.pathGraph n) α ≥
-          2 * α + 2 * α * Real.cos (Real.pi / (n : ℝ)) -
-            2 * (2 * α - 1) * Real.cos (Real.pi / ((n : ℝ) + 1))) ∧
-      (((if α ≤ 1 / 2 then
-          rhoAlpha (SimpleGraph.pathGraph n) α =
-            2 * α + 2 * (1 - α) * Real.cos (Real.pi / (n : ℝ))
-        else
-          rhoAlpha (SimpleGraph.pathGraph n) α =
-            2 * α + 2 * α * Real.cos (Real.pi / (n : ℝ)) -
-              2 * (2 * α - 1) * Real.cos (Real.pi / ((n : ℝ) + 1))) ↔
-        α = 1 / 2)))
+  ∀ (n : ℕ) (hn : n ≥ 2) (α : ℝ),
+    (0 ≤ α ∧ α ≤ 1) →
+    specRadSym n (AalphaP n α) ≥ lowerBoundPn n α ∧
+    (specRadSym n (AalphaP n α) = lowerBoundPn n α ↔ α = 1 / 2)
 
 end Audit.A2192s15

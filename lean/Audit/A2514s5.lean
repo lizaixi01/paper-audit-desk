@@ -4,66 +4,77 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2514s5
 
-noncomputable def bernVal (n : ℕ) : ℝ := (bernoulli n : ℝ)
+noncomputable def paperBernoulli (n : ℕ) : ℝ := (bernoulli n : ℝ)
 
-noncomputable def genVal (n : ℕ) : ℝ :=
-  ((deriv^[n]) (fun z : ℝ => 2 * z / (Real.exp z + 1))) 0
+noncomputable def paperGenocchi (k : ℕ) : ℝ :=
+  iteratedDeriv k (fun z : ℝ => 2 * z / (Real.exp z + 1)) 0
 
-noncomputable def eulerVal (n : ℕ) (x : ℝ) : ℝ :=
-  ((deriv^[n]) (fun z : ℝ => 2 * Real.exp (x * z) / (Real.exp z + 1))) 0
+noncomputable def paperEuler (k : ℕ) (x : ℝ) : ℝ :=
+  iteratedDeriv k (fun z : ℝ => 2 * Real.exp (x * z) / (Real.exp z + 1)) 0
 
-noncomputable def zetaVal (m : ℕ) : ℝ := (riemannZeta (2 * (m : ℂ))).re
+noncomputable def paperZeta (m : ℕ) : ℝ := (riemannZeta (2 * (m : ℂ))).re
 
-noncomputable def sumA (m : ℕ) : ℝ :=
-  (∑ k ∈ Finset.range m, (-1 : ℝ) ^ k * (Nat.choose (2 * m) k : ℝ) * ((m : ℝ) - k) ^ (2 * m - 1))
-  + 2 * (∑ k ∈ Finset.Icc 1 (m - 1), (-1 : ℝ) ^ k *
-      (∑ ell ∈ Finset.range (m - k), (-1 : ℝ) ^ ell * (Nat.choose (2 * m) ell : ℝ) *
-        (((m : ℝ) - k - ell) ^ (2 * m - 1))))
+noncomputable def paperInner (m : ℕ) : ℝ :=
+  (∑ k ∈ Finset.range m, (-1 : ℝ) ^ k * ((2 * m).choose k : ℝ) * ((m - k : ℕ) : ℝ) ^ (2 * m - 1))
+  + 2 * ∑ k ∈ Finset.Icc 1 (m - 1), (-1 : ℝ) ^ k *
+      ∑ l ∈ Finset.range (m - k), (-1 : ℝ) ^ l * ((2 * m).choose l : ℝ) *
+        ((m - k - l : ℕ) : ℝ) ^ (2 * m - 1)
 
-noncomputable def sumB (m : ℕ) : ℝ :=
-  ∑ ell ∈ Finset.Icc 1 (2 * m), (-1 : ℝ) ^ ell / (2 : ℝ) ^ ell *
-    (1 / (ell : ℝ) - 1 / ((m : ℝ) + 1)) * (Nat.choose (2 * m + 1) ell : ℝ) *
-    (∑ q ∈ Finset.range (ell + 1), (Nat.choose ell q : ℝ) * (2 * (q : ℝ) - (ell : ℝ)) ^ (2 * m))
+noncomputable def paperOuter (m : ℕ) : ℝ :=
+  ∑ l ∈ Finset.Icc 1 (2 * m), (-1 : ℝ) ^ l * (1 / 2 ^ l) *
+    (1 / (l : ℝ) - 1 / ((m : ℝ) + 1)) * ((2 * m + 1).choose l : ℝ) *
+    ∑ q ∈ Finset.range (l + 1), ((l.choose q : ℝ)) * (2 * (q : ℝ) - (l : ℝ)) ^ (2 * m)
 
-noncomputable def bernCal (m : ℕ) : ℝ :=
-  ((2 : ℝ) ^ (2 * m) - 1) / (2 * (m : ℝ)) * bernVal (2 * m)
+noncomputable def paperCalB (m : ℕ) : ℝ :=
+  (2 ^ (2 * m) - 1) / (2 * (m : ℝ)) * paperBernoulli (2 * m)
 
-noncomputable def zetaCal (m : ℕ) : ℝ :=
-  (-1 : ℝ) ^ m * ((Nat.factorial (2 * m) : ℝ) * ((2 : ℝ) ^ (2 * m) - 1) /
-    (((2 * Real.pi) ^ (2 * m)) * (m : ℝ))) * zetaVal m
+noncomputable def paperCalZ (m : ℕ) : ℝ :=
+  (-1 : ℝ) ^ m * (((2 * m).factorial : ℝ) * (2 ^ (2 * m) - 1)) /
+    ((2 * Real.pi) ^ (2 * m) * (m : ℝ)) * paperZeta m
 
-noncomputable def genCal (m : ℕ) : ℝ := genVal (2 * m) / (m : ℝ)
+noncomputable def paperCalG (m : ℕ) : ℝ := paperGenocchi (2 * m) / (m : ℝ)
 
-noncomputable def claim_1 : Prop :=
+def claim_1 : Prop :=
   ∀ m : ℕ, 1 ≤ m →
-    bernVal (2 * m) =
-        (-1 : ℝ) ^ (m - 1) * ((m : ℝ) / ((2 : ℝ) ^ (2 * m - 1) * ((2 : ℝ) ^ (2 * m) - 1))) * sumA m ∧
-    bernVal (2 * m) =
-        -((m : ℝ) / ((2 : ℝ) ^ (2 * m - 1) * ((2 : ℝ) ^ (2 * m) - 1))) * sumB m ∧
-    bernCal (m + 1) =
-        -∑ k ∈ Finset.Icc 1 m, (Nat.choose (2 * m) (2 * k - 1) : ℝ) * bernCal k * bernCal (m - k + 1) ∧
-    zetaVal m =
-        (Real.pi ^ (2 * m) * (m : ℝ)) /
-          ((Nat.factorial (2 * m) : ℝ) * ((2 : ℝ) ^ (2 * m) - 1)) * sumA m ∧
-    zetaVal m =
-        (-1 : ℝ) ^ m * (Real.pi ^ (2 * m) * (m : ℝ)) /
-          ((Nat.factorial (2 * m) : ℝ) * ((2 : ℝ) ^ (2 * m) - 1)) * sumB m ∧
-    zetaCal (m + 1) =
-        ∑ k ∈ Finset.Icc 1 m, (Nat.choose (2 * m) (2 * k - 1) : ℝ) * zetaCal k * zetaCal (m - k + 1) ∧
-    genVal (2 * m) =
-        (-1 : ℝ) ^ m * ((m : ℝ) / (2 : ℝ) ^ (2 * (m - 1))) * sumA m ∧
-    genVal (2 * m) =
-        ((2 * (m : ℝ)) / (2 : ℝ) ^ (2 * m - 1)) * sumB m ∧
-    genCal (m + 1) =
-        (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 m,
-          (Nat.choose (2 * m) (2 * k - 1) : ℝ) * genCal k * genCal (m - k + 1) ∧
-    eulerVal (2 * m - 1) 0 =
-        ((-1 : ℝ) ^ m / (2 : ℝ) ^ (2 * m - 1)) * sumA m ∧
-    eulerVal (2 * m - 1) 0 =
-        (1 / (2 : ℝ) ^ (2 * m - 1)) * sumB m ∧
-    eulerVal (2 * m + 1) 0 =
-        (1 / 2 : ℝ) * ∑ k ∈ Finset.Icc 1 m,
-          (Nat.choose (2 * m) (2 * k - 1) : ℝ) * eulerVal (2 * k - 1) 0 *
-            eulerVal (2 * (m - k) + 1) 0
+    paperBernoulli (2 * m)
+      = (-1 : ℝ) ^ (m - 1) * (m : ℝ) / (2 ^ (2 * m - 1) * (2 ^ (2 * m) - 1)) * paperInner m
+    ∧
+    paperBernoulli (2 * m)
+      = -((m : ℝ) / (2 ^ (2 * m - 1) * (2 ^ (2 * m) - 1))) * paperOuter m
+    ∧
+    paperCalB (m + 1)
+      = -(∑ k ∈ Finset.Icc 1 m, ((2 * m).choose (2 * k - 1) : ℝ) * paperCalB k *
+          paperCalB (m - k + 1))
+    ∧
+    paperZeta m
+      = Real.pi ^ (2 * m) * (m : ℝ) / (((2 * m).factorial : ℝ) * (2 ^ (2 * m) - 1)) * paperInner m
+    ∧
+    paperZeta m
+      = (-1 : ℝ) ^ m * Real.pi ^ (2 * m) * (m : ℝ) /
+          (((2 * m).factorial : ℝ) * (2 ^ (2 * m) - 1)) * paperOuter m
+    ∧
+    paperCalZ (m + 1)
+      = ∑ k ∈ Finset.Icc 1 m, ((2 * m).choose (2 * k - 1) : ℝ) * paperCalZ k *
+          paperCalZ (m - k + 1)
+    ∧
+    paperGenocchi (2 * m)
+      = (-1 : ℝ) ^ m * (m : ℝ) / 2 ^ (2 * (m - 1)) * paperInner m
+    ∧
+    paperGenocchi (2 * m)
+      = 2 * (m : ℝ) / 2 ^ (2 * m - 1) * paperOuter m
+    ∧
+    paperCalG (m + 1)
+      = (1 / 4) * ∑ k ∈ Finset.Icc 1 m, ((2 * m).choose (2 * k - 1) : ℝ) * paperCalG k *
+          paperCalG (m - k + 1)
+    ∧
+    paperEuler (2 * m - 1) 0
+      = (-1 : ℝ) ^ m * (1 / 2 ^ (2 * m - 1)) * paperInner m
+    ∧
+    paperEuler (2 * m - 1) 0
+      = (1 / 2 ^ (2 * m - 1)) * paperOuter m
+    ∧
+    paperEuler (2 * m + 1) 0
+      = (1 / 2) * ∑ k ∈ Finset.Icc 1 m, ((2 * m).choose (2 * k - 1) : ℝ) *
+          paperEuler (2 * k - 1) 0 * paperEuler (2 * (m - k) + 1) 0
 
 end Audit.A2514s5

@@ -4,61 +4,65 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1640s2
 
-def IsMatroid (m : ℕ) (B : Finset (Finset (Fin m))) : Prop :=
+open Classical in
+noncomputable def IsMatroid {N : ℕ} (B : Finset (Finset (Fin N))) : Prop :=
   B.Nonempty ∧
-    ∀ B₁ ∈ B, ∀ B₂ ∈ B, ∀ x ∈ B₁ \ B₂, ∃ y ∈ B₂ \ B₁, (B₁ \ {x}) ∪ {y} ∈ B
+  (∀ B1 ∈ B, ∀ B2 ∈ B, B1.card = B2.card) ∧
+  (∀ B1 ∈ B, ∀ B2 ∈ B, ∀ x ∈ B1 \ B2,
+    ∃ y ∈ B2 \ B1, (B1.erase x) ∪ {y} ∈ B)
 
-def baseVector (m : ℕ) (b : Finset (Fin m)) (i : Fin m) : ℝ :=
-  if i ∈ b then 1 else 0
+def rankOf {N : ℕ} (B : Finset (Finset (Fin N))) : ℕ :=
+  B.sup Finset.card
 
-noncomputable def matroidPolytope (m : ℕ) (B : Finset (Finset (Fin m))) : Set (Fin m → ℝ) :=
-  convexHull ℝ (baseVector m '' (B : Set (Finset (Fin m))))
+def basisVector {N : ℕ} (T : Finset (Fin N)) : Fin N → ℝ :=
+  fun i => if i ∈ T then 1 else 0
 
-noncomputable def polyIndicator (m : ℕ) (B : Finset (Finset (Fin m))) (x : Fin m → ℝ) : ℝ :=
-  Set.indicator (matroidPolytope m B) (fun _ => (1 : ℝ)) x
+def matroidPolytope {N : ℕ} (B : Finset (Finset (Fin N))) : Set (Fin N → ℝ) :=
+  convexHull ℝ {x | ∃ T ∈ B, x = basisVector T}
 
-noncomputable def IsValuativeInvariant (A : Type) [AddCommGroup A] [Module ℚ A]
-    (f : ∀ m : ℕ, Finset (Finset (Fin m)) → A) : Prop :=
-  (∀ (m : ℕ) (B B' : Finset (Finset (Fin m))), IsMatroid m B → IsMatroid m B' →
-      (∃ e : Equiv.Perm (Fin m), B' = B.image (fun b => b.map e.toEmbedding)) →
-        f m B = f m B') ∧
-    (∀ (m k l : ℕ) (M : Fin l → Finset (Finset (Fin m))) (c : Fin l → ℤ),
-      (∀ i, IsMatroid m (M i)) →
-      (∀ i, ∃ b ∈ M i, b.card = k) →
-      (∀ x : Fin m → ℝ, ∑ i, (c i : ℝ) * polyIndicator m (M i) x = 0) →
-        ∑ i, c i • f m (M i) = 0)
+noncomputable def indicatorFn {N : ℕ} (X : Set (Fin N → ℝ)) : (Fin N → ℝ) → ℤ :=
+  Set.indicator X (fun _ => 1)
 
-def uniformBases (k m : ℕ) : Finset (Finset (Fin m)) :=
-  (Finset.univ : Finset (Fin m)).powersetCard k
+def isoRel (N : ℕ) (B B' : Finset (Finset (Fin N))) : Prop :=
+  ∃ e : Equiv.Perm (Fin N), B'.image (fun s => s.image e) = B
 
-def uniformFamily (a b t : ℕ) : Finset (Finset (Fin (t * (a + b)))) :=
-  uniformBases (t * b) (t * (a + b))
+def IsValuation {N k : ℕ} {A : Type} [AddCommGroup A]
+    (f : Finset (Finset (Fin N)) → A) : Prop :=
+  ∀ (s : Finset (Finset (Finset (Fin N)))) (c : Finset (Finset (Fin N)) → ℤ),
+    (∀ B ∈ s, IsMatroid B ∧ rankOf B = k) →
+    (∀ x : Fin N → ℝ,
+      ∑ B ∈ s, c B * indicatorFn (matroidPolytope B) x = 0) →
+    ∑ B ∈ s, c B • f B = 0
 
-def catalanSet (a b n : ℕ) : Finset (Fin (n * (a + b))) :=
-  Finset.univ.filter (fun j => a ≤ j.val % (a + b))
+def IsValuativeInvariant (N k : ℕ) {A : Type} [AddCommGroup A]
+    (f : Finset (Finset (Fin N)) → A) : Prop :=
+  IsValuation (N := N) (k := k) f ∧
+  ∀ B B' : Finset (Finset (Fin N)), IsMatroid B → IsMatroid B' →
+    rankOf B = k → rankOf B' = k → isoRel N B B' → f B = f B'
 
-def schubertBases (m : ℕ) (S : Finset (Fin m)) : Finset (Finset (Fin m)) :=
-  (Finset.univ : Finset (Fin m)).powersetCard S.card |>.filter
-    (fun T => ∀ j : Fin m, (S.filter (fun i => i ≤ j)).card ≤ (T.filter (fun i => i ≤ j)).card)
+open Classical in
+noncomputable def uniformBases (k N : ℕ) : Finset (Finset (Fin N)) :=
+  (Finset.univ : Finset (Finset (Fin N))).filter (fun T => T.card = k)
 
-def catalanFamily (a b n : ℕ) : Finset (Finset (Fin (n * (a + b)))) :=
-  schubertBases (n * (a + b)) (catalanSet a b n)
+open Classical in
+noncomputable def catalanBases (a b n : ℕ) : Finset (Finset (Fin (n * (a + b)))) :=
+  (Finset.univ : Finset (Finset (Fin (n * (a + b))))).filter
+    (fun T => T.card = n * b ∧
+      ∀ j ∈ Finset.Icc 1 (n * b),
+        j ≤ (T.filter (fun i =>
+          i.val < ((j - 1) / b) * (a + b) + a + (j - 1) % b + 1)).card)
 
-def zValue (lam : Multiset ℕ) : ℕ :=
-  ∏ i ∈ lam.toFinset, i ^ (lam.count i) * (lam.count i).factorial
+def zVal (n : ℕ) (lam : Nat.Partition n) : ℕ :=
+  ∏ i ∈ Finset.Icc 1 n, i ^ (lam.parts.count i) * (lam.parts.count i).factorial
 
-def partitionsOf (n : ℕ) : Finset (Multiset ℕ) :=
-  (Finset.univ.filter
-      (fun s : Sym (Fin (n + 1)) n => (s.val.map (fun i => i.val)).sum = n)).image
-    (fun s => Multiset.filter (fun k => 0 < k) (s.val.map (fun i => i.val)))
-
-noncomputable def claim_1 : Prop :=
-  ∀ (A : Type) (_ : AddCommGroup A) (_ : CommMonoid A) (_ : Module ℚ A)
-    (f : ∀ m : ℕ, Finset (Finset (Fin m)) → A),
-    IsValuativeInvariant A f →
-    ∀ (a b n : ℕ), 1 ≤ a → 1 ≤ b →
-      f (n * (a + b)) (catalanFamily a b n) =
-        ∑ lam ∈ partitionsOf n,
-          ((zValue lam : ℚ)⁻¹) • (lam.map (fun t => f (t * (a + b)) (uniformFamily a b t))).prod
+def claim_1 : Prop :=
+  ∀ (a b n : ℕ), 1 ≤ a → 1 ≤ b → 1 ≤ n →
+  ∀ (A : Type) [AddCommGroup A] [Module ℚ A],
+  ∀ f : ∀ (N : ℕ), Finset (Finset (Fin N)) → A,
+    (∀ N k : ℕ, IsValuativeInvariant N k (f N)) →
+    f (n * (a + b)) (catalanBases a b n) =
+      ∑ lam : Nat.Partition n,
+        (1 / (zVal n lam : ℚ)) •
+          (lam.parts.map (fun m => f (m * (a + b)) (uniformBases (m * b) (m * (a + b))))).sum
 
 end Audit.A1640s2

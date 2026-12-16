@@ -4,34 +4,74 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3561s11
 
-/-- p ∈ Ass(R/I^t), i.e. p is prime and p = (I^t : c) for some c ∈ R. -/
-def inAss {R : Type} [CommRing R] (I : Ideal R) (t : ℕ) (p : Ideal R) : Prop :=
-  p.IsPrime ∧ ∃ c : R, (I ^ t).colon (Ideal.span {c}) = p
+open Classical in
+noncomputable def monomialOfSet {K X : Type*} [CommSemiring K] [Fintype X] [DecidableEq X]
+    (s : Set X) : MvPolynomial X K :=
+  ∏ x ∈ Finset.univ.filter (· ∈ s), MvPolynomial.X x
 
-/--
-Theorem (a) and (b) about associated primes of powers of ideals of covers.
-The combinatorial notions (clutter, ideal of covers, induced subclutter on
-the vertices in p, critical chromaticity, perfect graph, clique of a given
-size) are taken as abstract predicates.
--/
+noncomputable def edgeIdealOf {K X : Type*} [CommSemiring K] [Fintype X] [DecidableEq X]
+    (E : Set (Set X)) : Ideal (MvPolynomial X K) :=
+  Ideal.span {m | ∃ e ∈ E, m = monomialOfSet e}
+
+def isVertexCover {X : Type*} (E : Set (Set X)) (C : Set X) : Prop :=
+  ∀ e ∈ E, ¬ e ⊆ Set.univ \ C
+
+open Classical in
+noncomputable def idealOfCoversOf {K X : Type*} [CommSemiring K] [Fintype X] [DecidableEq X]
+    (E : Set (Set X)) : Ideal (MvPolynomial X K) :=
+  Ideal.span {m | ∃ C : Set X, isVertexCover E C ∧ m = monomialOfSet C}
+
+def verticesInPrime {K X : Type*} [CommSemiring K]
+    (p : Ideal (MvPolynomial X K)) : Set X :=
+  {x | MvPolynomial.X x ∈ p}
+
+def inducedEdges {X : Type*} (E : Set (Set X)) (S : Set X) : Set (Set X) :=
+  {e | e ∈ E ∧ e ⊆ S}
+
+def hasColoring {X : Type*} (E : Set (Set X)) (d : ℕ) : Prop :=
+  ∃ col : X → Fin d, ∀ e ∈ E, ∃ a ∈ e, ∃ b ∈ e, col a ≠ col b
+
+noncomputable def chromaticNumber {X : Type*} (E : Set (Set X)) : ℕ :=
+  sInf {d | hasColoring E d}
+
+def isCriticallyChromatic {X : Type*} (E : Set (Set X)) (S : Set X) (d : ℕ) : Prop :=
+  chromaticNumber (inducedEdges E S) = d ∧
+    ∀ x ∈ S, chromaticNumber (inducedEdges E (S \ {x})) < d
+
+noncomputable def cliqueNumber {X : Type*} (E : Set (Set X)) (S : Set X) : ℕ :=
+  sSup {n | ∃ T : Set X, T ⊆ S ∧
+    (∀ a ∈ T, ∀ b ∈ T, a ≠ b → ({a, b} : Set X) ∈ E) ∧ T.ncard = n}
+
+def isPerfectGraph {X : Type*} (E : Set (Set X)) : Prop :=
+  ∀ S : Set X, chromaticNumber (inducedEdges E S) = cliqueNumber E S
+
+def isCliqueOn {X : Type*} (E : Set (Set X)) (S : Set X) (bound : ℕ) : Prop :=
+  (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ({a, b} : Set X) ∈ E) ∧ S.ncard ≤ bound
+
+def inAss {K X : Type*} [CommRing K] (I : Ideal (MvPolynomial X K)) (t : ℕ)
+    (p : Ideal (MvPolynomial X K)) : Prop :=
+  Ideal.IsPrime p ∧ ∃ c : MvPolynomial X K, ∀ r : MvPolynomial X K,
+    (r ∈ p ↔ r * c ∈ I ^ t)
+
+def isMonomialPrime {K X : Type*} [CommRing K] (p : Ideal (MvPolynomial X K)) : Prop :=
+  Ideal.IsPrime p ∧ p = Ideal.span (MvPolynomial.X '' verticesInPrime p)
+
+def isClutter {X : Type*} (E : Set (Set X)) : Prop :=
+  ∀ f₁ ∈ E, ∀ f₂ ∈ E, f₁ ≠ f₂ → ¬ f₁ ⊆ f₂
+
+def isGraphEdges {X : Type*} (E : Set (Set X)) : Prop :=
+  ∀ e ∈ E, ∃ a : X, ∃ b : X, a ≠ b ∧ e = ({a, b} : Set X)
+
 def claim_1 : Prop :=
-  (∀ (X : Type) (C : Set (Set X)) (R : Type) [CommRing R] (I : Ideal R)
-      (isIdealOfCovers : Ideal R → Set (Set X) → Prop)
-      (inducedSubclutter : Ideal R → Set (Set X))
-      (criticallyChromatic : Set (Set X) → ℕ → Prop),
-      isIdealOfCovers I C →
-      ∀ (p : Ideal R) (d : ℕ),
-        criticallyChromatic (inducedSubclutter p) (d + 1) →
-        inAss I d p ∧ ∀ t : ℕ, t ≤ d - 1 → ¬ inAss I t p)
-  ∧
-  (∀ (X : Type) (G : Set (Set X)) (R : Type) [CommRing R] (I : Ideal R)
-      (isIdealOfCovers : Ideal R → Set (Set X) → Prop)
-      (isPerfectGraph : Set (Set X) → Prop)
-      (inducedSubgraph : Ideal R → Set (Set X))
-      (isCliqueOfSizeAtMost : Set (Set X) → ℕ → Prop),
-      isPerfectGraph G →
-      isIdealOfCovers I G →
-      ∀ (p : Ideal R) (t : ℕ),
-        inAss I t p ↔ isCliqueOfSizeAtMost (inducedSubgraph p) (t + 1))
+  ∀ (K : Type) [Field K] (X : Type) [Fintype X] [DecidableEq X]
+    (E : Set (Set X)), isClutter E →
+    ∀ (p : Ideal (MvPolynomial X K)), isMonomialPrime p →
+    ∀ d : ℕ,
+      (isCriticallyChromatic E (verticesInPrime p) (d + 1) →
+        inAss (idealOfCoversOf E) d p ∧
+          ∀ t : ℕ, t ≤ d - 1 → ¬ inAss (idealOfCoversOf E) t p) ∧
+      ∀ (G : Set (Set X)), isGraphEdges G → isPerfectGraph G →
+        ∀ t : ℕ, inAss (idealOfCoversOf G) t p ↔
+          isCliqueOn G (verticesInPrime p) (t + 1)
 
 end Audit.A3561s11

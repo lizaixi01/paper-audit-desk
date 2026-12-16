@@ -4,26 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3805s50
 
-def sphereSet {V : Type*} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
-  {v | G.dist w v = k}
+universe u
 
-def layerEdgeSet {V : Type*} (G : SimpleGraph V) (w : V) (k : ℕ) :
-    Set (Sym2 V) :=
-  {e | ∃ u v, e = s(u, v) ∧ G.dist w u = k ∧ G.dist w v = k - 1}
+noncomputable def walkDistance {V : Type u} (G : SimpleGraph V) (w v : V) : ℕ :=
+  sInf {n : ℕ | ∃ p : G.Walk w v, p.length = n}
 
-def tailEdgeSet {V : Type*} (G : SimpleGraph V) (w : V) (k : ℕ) :
-    Set (Sym2 V) :=
-  {e | ∃ i, k ≤ i ∧ e ∈ layerEdgeSet G w i}
+def levelSet {V : Type u} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
+  {v | walkDistance G w v = k}
 
 def claim_1 : Prop :=
-  ∀ {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (w : V),
-    G.Connected →
-      sphereSet G w 0 = {w} ∧
-      sphereSet G w 1 = G.neighborSet w ∧
-      (∀ k u v, u ∈ sphereSet G w k → v ∈ sphereSet G w k → ¬ G.Adj u v) ∧
-      G.edgeSet = tailEdgeSet G w 1 ∧
-      (∀ k, 1 ≤ k → ∀ v ∈ sphereSet G w k,
-        ∀ u, G.Adj v u → u ∈ sphereSet G w (k - 1))
+  ∀ (V : Type u) [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (w : V),
+    G.Connected → G.IsBipartite →
+    ∀ k : ℕ, 1 ≤ k →
+      levelSet G w k =
+        {v | G.neighborSet v ⊆ levelSet G w (k - 1)}
 
 end Audit.A3805s50

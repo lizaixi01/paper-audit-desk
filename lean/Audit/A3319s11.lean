@@ -1,21 +1,23 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3319s11
 
-/-- The property that any set of N points in the plane in general position
-    contains n points in convex position. -/
-def ContainsConvex (N n : ℕ) : Prop :=
-  ∀ (pts : Finset (ℝ × ℝ)), pts.card = N →
-    ∃ (convexSet : Finset (ℝ × ℝ)), convexSet ⊆ pts ∧ convexSet.card = n
+def GenPos (pts : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ∀ a ∈ pts, ∀ b ∈ pts, ∀ c ∈ pts, a ≠ b → a ≠ c → b ≠ c → ¬ Collinear ℝ {a, b, c}
 
-/-- ES(n) is the smallest integer N such that any set of ES(n) points in the
-    plane in general position contains n points in convex position.
-    Monotonicity: if ContainsConvex N n holds and M ≥ N,
-    then ContainsConvex M n holds. -/
+def ConvexPos (pts : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ∀ x ∈ pts, x ∉ convexHull ℝ (↑(pts.erase x) : Set (EuclideanSpace ℝ (Fin 2)))
+
+def ThresholdHolds (N n : ℕ) : Prop :=
+  ∀ pts : Finset (EuclideanSpace ℝ (Fin 2)), pts.card = N → GenPos pts →
+    ∃ sub ⊆ pts, sub.card = n ∧ ConvexPos sub
+
 def claim_1 : Prop :=
-  ∀ n N M : ℕ, n ≥ 3 → N ≥ 1 → M ≥ N →
-    ContainsConvex N n → ContainsConvex M n
+  ∀ n : ℕ, n ≥ 3 → ∃ ESn : ℕ,
+    ThresholdHolds ESn n ∧
+    (∀ m : ℕ, ESn ≤ m → ThresholdHolds m n) ∧
+    (∀ m : ℕ, m < ESn → ¬ ThresholdHolds m n)
 
 end Audit.A3319s11

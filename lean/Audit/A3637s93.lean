@@ -4,60 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3637s93
 
-open Set
+def UniformlyExpansiveMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
+  ∃ ρ : ℝ → ℝ, (∀ t : ℝ, 0 ≤ t → 0 ≤ ρ t) ∧ MonotoneOn ρ (Set.Ici 0) ∧ ∀ x y : X, dist (f x) (f y) ≤ ρ (dist x y)
 
-/-- A net in a coarse metric manifold `M`: a metric subspace which is uniformly
-discrete and coarsely dense in `M`. -/
-def isNet (M : Type) [MetricSpace M] (G : Set M) : Prop :=
-  (∃ c : ℝ, c > 0 ∧ ∀ x ∈ G, ∀ y ∈ G, x ≠ y → c ≤ dist x y) ∧
-  (∃ C : ℝ, C > 0 ∧ ∀ x : M, ∃ y ∈ G, dist x y ≤ C)
+def EffectivelyProperMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
+  ∃ δ : ℝ → ℝ, (∀ t : ℝ, 0 ≤ t → 0 ≤ δ t) ∧ MonotoneOn δ (Set.Ici 0) ∧ (∀ s : ℝ, ∃ B : ℝ, ∀ t : ℝ, 0 ≤ t → δ t ≤ s → t ≤ B) ∧ ∀ x y : X, δ (dist x y) ≤ dist (f x) (f y)
 
-/-- Distance function on a subset of `M`, induced from `M`. -/
-def subDist {M : Type} [MetricSpace M] (G : Set M) : G → G → ℝ :=
-  fun a b => dist (a : M) (b : M)
+def CoarseEmbeddingMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
+  UniformlyExpansiveMap f ∧ EffectivelyProperMap f
 
-/-- Uniformly expansive map (with respect to given distance functions). -/
-def uniformlyExpansive {X Y : Type} (dX : X → X → ℝ) (dY : Y → Y → ℝ) (f : X → Y) : Prop :=
-  ∃ ρ : ℝ → ℝ, Monotone ρ ∧ ∀ x y : X, dY (f x) (f y) ≤ ρ (dX x y)
+def CoarseEquivalenceMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
+  ∃ g : Y → X, CoarseEmbeddingMap f ∧ CoarseEmbeddingMap g ∧ ∃ C : ℝ, 0 < C ∧ (∀ x : X, dist x (g (f x)) ≤ C) ∧ ∀ y : Y, dist y (f (g y)) ≤ C
 
-/-- Effectively proper map (with respect to given distance functions). -/
-def effectivelyProper {X Y : Type} (dX : X → X → ℝ) (dY : Y → Y → ℝ) (f : X → Y) : Prop :=
-  ∃ δ : ℝ → ℝ, Monotone δ ∧ (∀ B : ℝ, ∃ s : ℝ, ∀ t ≥ s, B ≤ δ t) ∧
-    ∀ x y : X, δ (dX x y) ≤ dY (f x) (f y)
+def CoarselyEquivalentSpaces (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] : Prop :=
+  ∃ f : X → Y, CoarseEquivalenceMap f
 
-/-- Coarse embedding. -/
-def coarseEmbedding {X Y : Type} (dX : X → X → ℝ) (dY : Y → Y → ℝ) (f : X → Y) : Prop :=
-  uniformlyExpansive dX dY f ∧ effectivelyProper dX dY f
+def UniformlyDiscreteSet {M : Type*} [PseudoMetricSpace M] (Γ : Set M) : Prop :=
+  ∃ ε : ℝ, 0 < ε ∧ ∀ x ∈ Γ, ∀ y ∈ Γ, x ≠ y → ε ≤ dist x y
 
-/-- Coarse equivalence: a coarse embedding with a coarse embedding inverse, the
-compositions uniformly close to the identities. -/
-def coarseEquivalence {X Y : Type} (dX : X → X → ℝ) (dY : Y → Y → ℝ) (f : X → Y) : Prop :=
-  coarseEmbedding dX dY f ∧
-  ∃ g : Y → X, coarseEmbedding dY dX g ∧
-    ∃ C : ℝ, C > 0 ∧ (∀ x : X, dX (g (f x)) x ≤ C) ∧ (∀ y : Y, dY (f (g y)) y ≤ C)
+def CoarselyDenseSet {M : Type*} [PseudoMetricSpace M] (Γ : Set M) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ x : M, ∃ y ∈ Γ, dist x y < C
 
-/-- Two spaces (with given distance functions) are coarsely equivalent. -/
-def coarselyEquivalent {X Y : Type} (dX : X → X → ℝ) (dY : Y → Y → ℝ) : Prop :=
-  ∃ f : X → Y, coarseEquivalence dX dY f
+def IsNet {M : Type*} [PseudoMetricSpace M] (Γ : Set M) : Prop :=
+  UniformlyDiscreteSet Γ ∧ CoarselyDenseSet Γ
 
-/-- Bounded geometry of a coarse metric manifold: there exists `r > 0` such that
-for every `R > 0` there exists `N` with every ball of radius `R` covered by `N`
-or fewer balls of radius `r`. -/
-def boundedGeomManifold (M : Type) [MetricSpace M] : Prop :=
-  ∃ r : ℝ, r > 0 ∧ ∀ R : ℝ, R > 0 → ∃ N : ℕ, ∀ x : M,
-    ∃ s : Finset M, s.card ≤ N ∧
-      ∀ y : M, dist y x ≤ R → ∃ z ∈ s, dist y z ≤ r
+def HasBoundedGeometryAsCoarseMetricManifold (M : Type*) [PseudoMetricSpace M] : Prop :=
+  ∃ r : ℝ, 0 < r ∧ ∀ R : ℝ, 0 < R → ∃ N : ℕ, ∀ x : M, ∃ T : Finset M, T.card ≤ N ∧ Metric.ball x R ⊆ ⋃ y ∈ (T : Set M), Metric.ball y r
 
-/-- Bounded geometry of a discrete metric space: for every `r > 0` there is an
-`N` such that every ball of radius `r` contains at most `N` points. -/
-def boundedGeomDiscrete {X : Type} (dX : X → X → ℝ) : Prop :=
-  ∀ r : ℝ, r > 0 → ∃ N : ℕ, ∀ x : X, {y : X | dX x y ≤ r}.ncard ≤ N
+def HasBoundedGeometryAsDiscreteMetricSpace (α : Type*) [PseudoMetricSpace α] : Prop :=
+  ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ x : α, (Metric.ball x r).Finite ∧ (Metric.ball x r).ncard ≤ N
+
+def IsCoarseMetricManifold (M : Type*) [TopologicalSpace M] [PseudoMetricSpace M] : Prop :=
+  Continuous (fun p : M × M => dist p.1 p.2) ∧ (∀ x : M, ∀ r : ℝ, 0 ≤ r → TotallyBounded (Metric.ball x r)) ∧ ∃ n : ℕ, Nonempty (ChartedSpace (EuclideanSpace ℝ (Fin n)) M)
 
 def claim_1 : Prop :=
-  ∀ (M : Type) [MetricSpace M] (G : Set M) (G' : Set M),
-    isNet M G →
-      coarseEquivalence (subDist G) dist (Subtype.val) ∧
-      (isNet M G' → coarselyEquivalent (subDist G) (subDist G')) ∧
-      (boundedGeomManifold M → boundedGeomDiscrete (subDist G))
+  ∀ (M : Type) [TopologicalSpace M] [PseudoMetricSpace M], IsCoarseMetricManifold M → HasBoundedGeometryAsCoarseMetricManifold M → ∀ Γ₁ Γ₂ : Set M, IsNet Γ₁ → IsNet Γ₂ → CoarseEquivalenceMap (Subtype.val : Γ₁ → M) ∧ CoarseEquivalenceMap (Subtype.val : Γ₂ → M) ∧ CoarselyEquivalentSpaces Γ₁ Γ₂ ∧ HasBoundedGeometryAsDiscreteMetricSpace Γ₁ ∧ HasBoundedGeometryAsDiscreteMetricSpace Γ₂
 
 end Audit.A3637s93

@@ -4,25 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3461s4
 
-def isDominating {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ v, v ∉ S → ∃ u ∈ S, G.Adj v u
-def isTotalDominating {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ v, ∃ u ∈ S, G.Adj v u
-noncomputable def dominationNumber {V : Type} (G : SimpleGraph V) : ℕ∞ :=
-  ⨅ S : Finset V, ⨅ _ : isDominating G S, (S.card : ℕ∞)
-noncomputable def totalDominationNumber {V : Type} (G : SimpleGraph V) : ℕ∞ :=
-  ⨅ S : Finset V, ⨅ _ : isTotalDominating G S, (S.card : ℕ∞)
-def isTransversal {V : Type} (E : Finset (Finset V)) (T : Finset V) : Prop :=
-  ∀ e ∈ E, ∃ u ∈ T, u ∈ e
-noncomputable def transversalNumber {V : Type} (E : Finset (Finset V)) : ℕ∞ :=
-  ⨅ T : Finset V, ⨅ _ : isTransversal E T, (T.card : ℕ∞)
-def openNeighborhoodEdges {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Finset V) :=
-  Finset.univ.image fun x => Finset.univ.filter fun u => G.Adj x u
-def closedNeighborhoodEdges {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Finset V) :=
-  Finset.univ.image fun x => insert x (Finset.univ.filter fun u => G.Adj x u)
+def openNeighborhood {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj] (x : α) : Finset α :=
+  Finset.univ.filter (fun u => G.Adj x u)
+
+def closedNeighborhood {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj] (x : α) : Finset α :=
+  insert x (openNeighborhood G x)
+
+def openNeighborhoodHypergraphEdges {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj] : Finset (Finset α) :=
+  Finset.univ.image (openNeighborhood G)
+
+def closedNeighborhoodHypergraphEdges {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj] : Finset (Finset α) :=
+  Finset.univ.image (closedNeighborhood G)
+
+def isDominatingSet {α : Type*} (G : SimpleGraph α) (S : Finset α) : Prop :=
+  ∀ v : α, v ∉ S → ∃ u ∈ S, G.Adj v u
+
+def isTotalDominatingSet {α : Type*} (G : SimpleGraph α) (S : Finset α) : Prop :=
+  ∀ v : α, ∃ u ∈ S, G.Adj v u
+
+def isTransversal {α : Type*} (edges : Finset (Finset α)) (T : Finset α) : Prop :=
+  ∀ e ∈ edges, ∃ v ∈ T, v ∈ e
+
+noncomputable def transversalNumber {α : Type*} (edges : Finset (Finset α)) : ℕ :=
+  sInf {n | ∃ T : Finset α, isTransversal edges T ∧ T.card = n}
+
+noncomputable def dominationNumber {α : Type*} (G : SimpleGraph α) : ℕ :=
+  sInf {n | ∃ S : Finset α, isDominatingSet G S ∧ S.card = n}
+
+noncomputable def totalDominationNumber {α : Type*} (G : SimpleGraph α) : ℕ :=
+  sInf {n | ∃ S : Finset α, isTotalDominatingSet G S ∧ S.card = n}
+
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
-    totalDominationNumber G = transversalNumber (openNeighborhoodEdges G) ∧
-    dominationNumber G = transversalNumber (closedNeighborhoodEdges G)
+  ∀ (α : Type*) [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj],
+    totalDominationNumber G = transversalNumber (openNeighborhoodHypergraphEdges G) ∧
+    dominationNumber G = transversalNumber (closedNeighborhoodHypergraphEdges G)
 
 end Audit.A3461s4

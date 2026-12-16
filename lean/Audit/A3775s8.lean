@@ -4,96 +4,135 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3775s8
 
-noncomputable def xi (q : ℕ) : ℂ :=
+open Complex Finset
+
+noncomputable def xiQ (q : ℕ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I / (q : ℂ))
 
-noncomputable def toC (q : ℕ) (z : ℤ) : ℂ :=
-  xi q ^ (z % (q : ℤ)).toNat
+def bitPos (m g pos : ℕ) : ℕ :=
+  g / 2 ^ (m - 1 - pos) % 2
 
-def bit (m i k : ℕ) : ℤ :=
-  ((i / 2 ^ (m - k)) % 2 : ℕ)
+def permPos {m : ℕ} (τ : Equiv.Perm (Fin m)) (k : ℕ) : ℕ :=
+  if h : k < m then (τ ⟨k, h⟩).val else 0
 
-noncomputable def acc (A : ℕ → ℂ) (L : ℕ) (u : ℤ) : ℂ :=
+def bitQ (q m g pos : ℕ) : ZMod q :=
+  (bitPos m g pos : ZMod q)
+
+def aPolyQ (q i : ℕ) : ZMod q :=
+  let x1 : ZMod q := bitQ q 4 i 0
+  let x2 : ZMod q := bitQ q 4 i 1
+  let x3 : ZMod q := bitQ q 4 i 2
+  let x4 : ZMod q := bitQ q 4 i 3
+  x1 + x2 + x1 * x2 + x1 * x3 + x2 * x4 + x1 * x2 * x4
+
+def bPolyPrintQ (q i : ℕ) : ZMod q :=
+  let x1 : ZMod q := bitQ q 4 i 0
+  let x2 : ZMod q := bitQ q 4 i 1
+  let x3 : ZMod q := bitQ q 4 i 2
+  let x4 : ZMod q := bitQ q 4 i 3
+  x1 + x4 + x1 * x2 + x2 * x3 + x2 * x4 + x3 * x4 + x1 * x4 + x1 * x2 * x3 + x1 * x3 * x4
+
+def aSeq (i : ℕ) : ZMod 2 :=
+  let x1 : ZMod 2 := bitQ 2 4 i 0
+  let x2 : ZMod 2 := bitQ 2 4 i 1
+  let x3 : ZMod 2 := bitQ 2 4 i 2
+  let x4 : ZMod 2 := bitQ 2 4 i 3
+  x1 + x2 + x1 * x2 + x1 * x3 + x2 * x4 + x1 * x2 * x4
+
+def bSeq (i : ℕ) : ZMod 2 :=
+  let x1 : ZMod 2 := bitQ 2 4 i 0
+  let x2 : ZMod 2 := bitQ 2 4 i 1
+  let x3 : ZMod 2 := bitQ 2 4 i 2
+  let x4 : ZMod 2 := bitQ 2 4 i 3
+  x2 + x4 + x1 * x3 + x2 * x3 + x3 * x4 + x1 * x4 + x1 * x2 * x3 + x1 * x2 * x4 + x1 * x3 * x4
+
+def halfQ (q : ℕ) : ZMod q :=
+  ((q / 2 : ℕ) : ZMod q)
+
+def cSeq {q m : ℕ} (τ : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (g : ℕ) : ZMod q :=
+  halfQ q * (∑ k ∈ Finset.range (m - 1),
+      bitQ q m g (permPos τ k) * bitQ q m g (permPos τ (k + 1)))
+    + (∑ l ∈ Finset.range m, v (l + 1) * bitQ q m g l)
+    + v 0
+
+def dSeq {q m : ℕ} (τ : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (g : ℕ) : ZMod q :=
+  cSeq τ v g + halfQ q * bitQ q m g (permPos τ 0)
+
+def coeffS {q m : ℕ} (τ : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (g : ℕ) : ZMod q :=
+  halfQ q * bitQ q m g (permPos τ (m - 1))
+    + halfQ q * (m : ZMod q)
+    - 2 * (∑ l ∈ Finset.range m, v (l + 1) * bitQ q m g l)
+    - (∑ l ∈ Finset.range m, v (l + 1))
+    - 2 * v 0
+
+def sArr {q m : ℕ} (τ : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (i g : ℕ) : ZMod q :=
+  halfQ q * (∑ k ∈ Finset.range (m - 1),
+      bitQ q m g (permPos τ k) * bitQ q m g (permPos τ (k + 1)))
+    + (∑ l ∈ Finset.range m, v (l + 1) * bitQ q m g l)
+    + v 0
+    + halfQ q * aPolyQ q i
+    + coeffS τ v g * bPolyPrintQ q i
+
+def tArr {q m : ℕ} (τ : Equiv.Perm (Fin m)) (v : ℕ → ZMod q) (i g : ℕ) : ZMod q :=
+  sArr τ v i g + halfQ q * bitQ q m g (permPos τ 0)
+
+noncomputable def seqOf {q : ℕ} (f : ℕ → ZMod q) : ℕ → ℂ :=
+  fun i => (xiQ q) ^ (f i).val
+
+noncomputable def arrOf {q : ℕ} (f : ℕ → ℕ → ZMod q) : ℕ → ℕ → ℂ :=
+  fun i g => (xiQ q) ^ (f i g).val
+
+def rho1 (A B : ℕ → ℂ) (L : ℕ) (u : ℤ) : ℂ :=
   if 0 ≤ u ∧ u < (L : ℤ) then
-    ∑ i ∈ Finset.range (L - u.toNat), A (i + u.toNat) * star (A i)
-  else if -(L : ℤ) < u ∧ u < 0 then
-    ∑ i ∈ Finset.range (L + u.toNat), A i * star (A (i - u.toNat))
+    ∑ i ∈ Finset.range (L - u.toNat), A (i + u.toNat) * (starRingEnd ℂ) (B i)
+  else if u < 0 ∧ -(L : ℤ) < u then
+    ∑ i ∈ Finset.range (L - (-u).toNat), A i * (starRingEnd ℂ) (B (i + (-u).toNat))
+  else 0
+
+def rho2 (C D : ℕ → ℕ → ℂ) (L1 L2 : ℕ) (u1 u2 : ℤ) : ℂ :=
+  if 0 ≤ u1 ∧ u1 < (L1 : ℤ) ∧ 0 ≤ u2 ∧ u2 < (L2 : ℤ) then
+    ∑ i ∈ Finset.range (L1 - u1.toNat),
+      ∑ g ∈ Finset.range (L2 - u2.toNat),
+        D (i + u1.toNat) (g + u2.toNat) * (starRingEnd ℂ) (D i g)
+  else if 0 ≤ u1 ∧ u1 < (L1 : ℤ) ∧ u2 < 0 ∧ -(L2 : ℤ) < u2 then
+    ∑ i ∈ Finset.range (L1 - u1.toNat),
+      ∑ g ∈ Finset.range (L2 - (-u2).toNat),
+        D (i + u1.toNat) g * (starRingEnd ℂ) (D i (g + (-u2).toNat))
+  else if u1 < 0 ∧ -(L1 : ℤ) < u1 ∧ 0 ≤ u2 ∧ u2 < (L2 : ℤ) then
+    ∑ i ∈ Finset.range (L1 - (-u1).toNat),
+      ∑ g ∈ Finset.range (L2 - u2.toNat),
+        D i (g + u2.toNat) * (starRingEnd ℂ) (D (i + (-u1).toNat) g)
+  else if u1 < 0 ∧ -(L1 : ℤ) < u1 ∧ u2 < 0 ∧ -(L2 : ℤ) < u2 then
+    ∑ i ∈ Finset.range (L1 - (-u1).toNat),
+      ∑ g ∈ Finset.range (L2 - (-u2).toNat),
+        D i g * (starRingEnd ℂ) (D (i + (-u1).toNat) (g + (-u2).toNat))
   else 0
 
 def IsZCP (A B : ℕ → ℂ) (L Z : ℕ) : Prop :=
-  Z ≤ L ∧
-  acc A L 0 + acc B L 0 = ((2 * L : ℕ) : ℂ) ∧
-  ∀ u : ℤ, -(Z : ℤ) < u ∧ u < (Z : ℤ) → u ≠ 0 → acc A L u + acc B L u = 0
+  Z ≤ L ∧ ∀ u : ℤ, -(Z : ℤ) < u ∧ u < (Z : ℤ) →
+    rho1 A A L u + rho1 B B L u = if u = 0 then (2 * L : ℂ) else 0
 
-noncomputable def acc2 (C : ℕ → ℕ → ℂ) (L1 L2 : ℕ) (u1 u2 : ℤ) : ℂ :=
-  if 0 ≤ u1 ∧ u1 < (L1 : ℤ) ∧ 0 ≤ u2 ∧ u2 < (L2 : ℤ) then
-    ∑ i ∈ Finset.range (L1 - u1.toNat), ∑ g ∈ Finset.range (L2 - u2.toNat),
-      C (i + u1.toNat) (g + u2.toNat) * star (C i g)
-  else if 0 ≤ u1 ∧ u1 < (L1 : ℤ) ∧ -(L2 : ℤ) < u2 ∧ u2 < 0 then
-    ∑ i ∈ Finset.range (L1 - u1.toNat), ∑ g ∈ Finset.range (L2 + u2.toNat),
-      C (i + u1.toNat) g * star (C i (g - u2.toNat))
-  else if -(L1 : ℤ) < u1 ∧ u1 < 0 ∧ 0 ≤ u2 ∧ u2 < (L2 : ℤ) then
-    ∑ i ∈ Finset.range (L1 + u1.toNat), ∑ g ∈ Finset.range (L2 - u2.toNat),
-      C i (g + u2.toNat) * star (C (i - u1.toNat) g)
-  else if -(L1 : ℤ) < u1 ∧ u1 < 0 ∧ -(L2 : ℤ) < u2 ∧ u2 < 0 then
-    ∑ i ∈ Finset.range (L1 + u1.toNat), ∑ g ∈ Finset.range (L2 + u2.toNat),
-      C i g * star (C (i - u1.toNat) (g - u2.toNat))
-  else 0
-
-def IsZCAP (S T : ℕ → ℕ → ℂ) (L1 L2 Z1 Z2 : ℕ) : Prop :=
-  acc2 S L1 L2 0 0 + acc2 T L1 L2 0 0 = ((2 * L1 * L2 : ℕ) : ℂ) ∧
-  ∀ u1 u2 : ℤ,
-    0 ≤ |u1| ∧ |u1| < (Z1 : ℤ) →
-    0 ≤ |u2| ∧ |u2| < (Z2 : ℤ) →
-    (u1, u2) ≠ (0, 0) →
-    acc2 S L1 L2 u1 u2 + acc2 T L1 L2 u1 u2 = 0
-
-def half (q : ℕ) : ℤ := ((q / 2 : ℕ) : ℤ)
-
-def aSeq (i : ℕ) : ℤ :=
-  bit 4 i 1 + bit 4 i 2 + bit 4 i 1 * bit 4 i 2 + bit 4 i 1 * bit 4 i 3
-    + bit 4 i 2 * bit 4 i 4 + bit 4 i 1 * bit 4 i 2 * bit 4 i 4
-
-def bSeq (i : ℕ) : ℤ :=
-  bit 4 i 2 + bit 4 i 4 + bit 4 i 1 * bit 4 i 3 + bit 4 i 2 * bit 4 i 3
-    + bit 4 i 3 * bit 4 i 4 + bit 4 i 1 * bit 4 i 4
-    + bit 4 i 1 * bit 4 i 2 * bit 4 i 3 + bit 4 i 1 * bit 4 i 2 * bit 4 i 4
-    + bit 4 i 1 * bit 4 i 3 * bit 4 i 4
-
-def cFun (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ℤ) (g : ℕ) : ℤ :=
-  half q * ∑ l ∈ Finset.Ico 1 m, bit m g (π l) * bit m g (π (l + 1))
-    + ∑ l ∈ Finset.Ico 1 (m + 1), v l * bit m g l + v 0
-
-def dFun (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ℤ) (g : ℕ) : ℤ :=
-  cFun q m π v g + half q * bit m g (π 1)
-
-def sFun (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ℤ) (i g : ℕ) : ℤ :=
-  half q * ∑ l ∈ Finset.Ico 1 m, bit m g (π l) * bit m g (π (l + 1))
-    + ∑ l ∈ Finset.Ico 1 (m + 1), v l * bit m g l + v 0
-    + half q * aSeq i
-    + (half q * bit m g (π m) + half q * (m : ℤ)
-        - 2 * ∑ l ∈ Finset.Ico 1 (m + 1), v l * bit m g l
-        - ∑ l ∈ Finset.Ico 1 (m + 1), v l - 2 * v 0)
-      * (bit 4 i 1 + bit 4 i 4 + bit 4 i 1 * bit 4 i 2
-          + bit 4 i 2 * bit 4 i 3 + bit 4 i 2 * bit 4 i 4
-          + bit 4 i 3 * bit 4 i 4 + bit 4 i 1 * bit 4 i 4
-          + bit 4 i 1 * bit 4 i 2 * bit 4 i 3
-          + bit 4 i 1 * bit 4 i 3 * bit 4 i 4)
-
-def tFun (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ℤ) (i g : ℕ) : ℤ :=
-  sFun q m π v i g + half q * bit m g (π 1)
+def IsZCAP (C D : ℕ → ℕ → ℂ) (L1 L2 Z1 Z2 : ℕ) : Prop :=
+  ∀ u1 u2 : ℤ, |u1| < (Z1 : ℤ) ∧ |u2| < (Z2 : ℤ) →
+    rho2 C C L1 L2 u1 u2 + rho2 D D L1 L2 u1 u2 =
+      if u1 = 0 ∧ u2 = 0 then (2 * L1 * L2 : ℂ) else 0
 
 def claim_1 : Prop :=
-  ∀ (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ℤ),
-    0 < q ∧
-    1 ≤ m ∧
-    (∀ l, 1 ≤ l ∧ l ≤ m → 1 ≤ π l ∧ π l ≤ m) ∧
-    (∀ l1 l2, 1 ≤ l1 ∧ l1 ≤ m ∧ 1 ≤ l2 ∧ l2 ≤ m → π l1 = π l2 → l1 = l2) ∧
-    (∀ l, 0 ≤ l ∧ l ≤ m → 0 ≤ v l ∧ v l < (q : ℤ)) ∧
-    IsZCP (fun i => toC 2 (aSeq i)) (fun i => toC 2 (bSeq i)) 14 12 ∧
-    IsZCP (fun g => toC q (cFun q m π v g)) (fun g => toC q (dFun q m π v g))
-      (2 ^ m) (2 ^ m) →
-    IsZCAP (fun i g => toC q (sFun q m π v i g))
-      (fun i g => toC q (tFun q m π v i g)) 14 (2 ^ m) 12 (2 ^ m)
+  ∀ (q m : ℕ), 0 < q →
+    ∀ (τ : Equiv.Perm (Fin m)),
+    ∀ (v : ℕ → ZMod q),
+      IsZCP (seqOf (cSeq τ v)) (seqOf (dSeq τ v)) (2 ^ m) (2 ^ m) →
+      IsZCP (seqOf aSeq) (seqOf bSeq) 14 12 →
+      (∀ i ∈ Finset.range 14, ∀ g ∈ Finset.range (2 ^ m),
+        sArr τ v i g =
+          halfQ q * (∑ k ∈ Finset.range (m - 1),
+              bitQ q m g (permPos τ k) * bitQ q m g (permPos τ (k + 1)))
+            + (∑ l ∈ Finset.range m, v (l + 1) * bitQ q m g l)
+            + v 0
+            + halfQ q * aPolyQ q i
+            + coeffS τ v g * bPolyPrintQ q i)
+      ∧ (∀ i ∈ Finset.range 14, ∀ g ∈ Finset.range (2 ^ m),
+          tArr τ v i g = sArr τ v i g + halfQ q * bitQ q m g (permPos τ 0))
+      ∧ IsZCAP (arrOf (sArr τ v)) (arrOf (tArr τ v)) 14 (2 ^ m) 12 (2 ^ m)
 
 end Audit.A3775s8

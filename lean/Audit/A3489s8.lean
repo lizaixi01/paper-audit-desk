@@ -4,26 +4,72 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3489s8
 
-def labsC (N k : ℕ) (s : ℕ → ℤ) : ℤ :=
-  ∑ i ∈ Finset.Icc 1 (N - k), s i * s (i + k)
+def spinValues : Set Int := {-1, 1}
 
-def labsc (N m k : ℕ) (s : ℕ → ℤ) : ℤ :=
-  ∑ i ∈ Finset.Icc 1 (N - k),
-    if (i ≤ m ∨ N - m < i) ∧ (i + k ≤ m ∨ N - m < i + k) then s i * s (i + k) else 0
+def sumInt : List Int → Int
+  | [] => 0
+  | x :: xs => x + sumInt xs
 
-def labsf (N m k : ℕ) : ℤ :=
-  ((N : ℤ) - (k : ℤ)) - 2 * max ((m : ℤ) - (k : ℤ)) 0 -
-    max ((k : ℤ) - (N : ℤ) + 2 * (m : ℤ)) 0
+def spinAt (s : List Int) (i : ℕ) : Int :=
+  s.getD i 0
 
-def labsb (N k : ℕ) : ℤ := (((N - k) % 2 : ℕ) : ℤ)
+def fixedSpin (N m i : ℕ) : Bool :=
+  i < m || N - m ≤ i
+
+def correlation (s : List Int) (k : ℕ) : Int :=
+  sumInt
+    (List.map
+      (fun i => spinAt s i * spinAt s (i + k))
+      (List.range (s.length - k)))
+
+def fixedCorrelation (s : List Int) (N m k : ℕ) : Int :=
+  sumInt
+    (List.map
+      (fun i =>
+        if fixedSpin N m i && fixedSpin N m (i + k) then
+          spinAt s i * spinAt s (i + k)
+        else
+          0)
+      (List.range (N - k)))
+
+def freeProductCount (N m k : ℕ) : Int :=
+  (N : Int) - (k : Int)
+    - 2 * max ((m : Int) - (k : Int)) 0
+    - max ((k : Int) - (N : Int) + 2 * (m : Int)) 0
+
+def correlationLowerBound (N k : ℕ) : Int :=
+  ((N : Int) - (k : Int)) % 2
+
+def freeSequence (s : List Int) (N m : ℕ) (q : ℕ) : List Int :=
+  List.map
+    (fun i =>
+      if fixedSpin N m i then
+        spinAt s i
+      else if (q / 2 ^ (i - m)) % 2 = 1 then
+        1
+      else
+        -1)
+    (List.range N)
+
+def minFreeAbsCorrelation (s : List Int) (N m k : ℕ) : Int :=
+  List.foldl
+    (fun acc value => min acc value)
+    0
+    (List.map
+      (fun q => |correlation (freeSequence s N m q) k|)
+      (List.range (2 ^ (N - 2 * m))))
 
 def claim_1 : Prop :=
-  ∀ (N m k : ℕ) (s : ℕ → ℤ),
-    2 * m ≤ N → k < N →
-    (∀ i : ℕ, 1 ≤ i → i ≤ N → s i = 1 ∨ s i = -1) →
-    ∀ t : ℕ → ℤ,
-      (∀ i : ℕ, 1 ≤ i → i ≤ N → t i = 1 ∨ t i = -1) →
-      (∀ i : ℕ, 1 ≤ i → i ≤ N → (i ≤ m ∨ N - m < i) → t i = s i) →
-      max (labsb N k) (|labsc N m k s| - labsf N m k) ≤ |labsC N k t|
+  ∀ (N m k : ℕ) (s : List Int),
+    s.length = N →
+    (∀ i : ℕ, i < s.length → spinAt s i ∈ spinValues) →
+    m ≤ N →
+    2 * m ≤ N →
+    k < N →
+    (N - m ≤ k →
+      fixedCorrelation s N m k = correlation s k) ∧
+    max (correlationLowerBound N k)
+        (|fixedCorrelation s N m k| - freeProductCount N m k) ≤
+      minFreeAbsCorrelation s N m k
 
 end Audit.A3489s8

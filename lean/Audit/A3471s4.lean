@@ -4,62 +4,100 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3471s4
 
-noncomputable def Hphi (φ : ℝ → ℝ) (η : ℝ) : ℝ :=
-  ⨅ α : ℝ, η * φ α + (1 - η) * φ (-α)
+open MeasureTheory Set Filter
 
-noncomputable def Hminus (φ : ℝ → ℝ) (η : ℝ) : ℝ :=
-  ⨅ α : {α : ℝ | α * (2 * η - 1) ≤ 0}, η * φ (α : ℝ) + (1 - η) * φ (-(α : ℝ))
+noncomputable def paperSign (x : ℝ) : ℝ := if x < 0 then -1 else 1
 
-noncomputable def psitilde (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
-  Hminus φ ((1 + θ) / 2) - Hphi φ ((1 + θ) / 2)
+noncomputable def labelReal (y : Bool) : ℝ := if y then 1 else -1
 
-noncomputable def psi (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
-  sSup {c : ℝ | ∃ a b : ℝ,
-    (∀ t ∈ Set.Icc (0 : ℝ) 1, a * t + b ≤ psitilde φ t) ∧ c = a * θ + b}
+noncomputable def paperBall {d : ℕ} (X : Set (Fin d → ℝ)) (N : (Fin d → ℝ) → ℝ)
+    (x : Fin d → ℝ) (ε : ℝ) : Set (Fin d → ℝ) :=
+  {x' | x' ∈ X ∧ N (x' - x) ≤ ε}
 
-noncomputable def natErr {d : ℕ} (𝒳 : Set (Fin d → ℝ))
-    (μ : MeasureTheory.Measure (↥𝒳 × ℤ)) (f : (Fin d → ℝ) → ℝ) : ℝ :=
-  (μ {p : ↥𝒳 × ℤ | f (p.1 : Fin d → ℝ) * (p.2 : ℝ) ≤ 0}).toReal
+noncomputable def paperDB {d : ℕ} (X : Set (Fin d → ℝ)) (f : (Fin d → ℝ) → ℝ) :
+    Set (Fin d → ℝ) :=
+  {x | x ∈ X ∧ f x = 0}
 
-noncomputable def robErr {d : ℕ} (𝒳 : Set (Fin d → ℝ))
-    (μ : MeasureTheory.Measure (↥𝒳 × ℤ)) (f : (Fin d → ℝ) → ℝ) (ε : ℝ) : ℝ :=
-  (μ {p : ↥𝒳 × ℤ | ∃ x' : ↥𝒳,
-      ‖((x' : Fin d → ℝ) - (p.1 : Fin d → ℝ))‖ ≤ ε ∧
-      f (x' : Fin d → ℝ) * (p.2 : ℝ) ≤ 0}).toReal
+noncomputable def paperBdyBall {d : ℕ} (X : Set (Fin d → ℝ)) (N : (Fin d → ℝ) → ℝ)
+    (f : (Fin d → ℝ) → ℝ) (ε : ℝ) : Set (Fin d → ℝ) :=
+  {x | x ∈ X ∧ ∃ x' ∈ paperBall X N x ε, f x * f x' ≤ 0}
 
-noncomputable def natStar {d : ℕ} (𝒳 : Set (Fin d → ℝ))
-    (μ : MeasureTheory.Measure (↥𝒳 × ℤ)) : ℝ :=
-  ⨅ g : {g : (Fin d → ℝ) → ℝ // Measurable g}, natErr 𝒳 μ g.1
+noncomputable def robustError {d : ℕ} (X : Set (Fin d → ℝ)) (N : (Fin d → ℝ) → ℝ)
+    (D : Measure (↥X × Bool)) (f : (Fin d → ℝ) → ℝ) (ε : ℝ) : ℝ :=
+  (D {z : ↥X × Bool |
+      ∃ x' ∈ paperBall X N (z.1 : Fin d → ℝ) ε,
+        f x' * labelReal z.2 ≤ 0}).toReal
 
-noncomputable def phiRisk {d : ℕ} (𝒳 : Set (Fin d → ℝ))
-    (μ : MeasureTheory.Measure (↥𝒳 × ℤ)) (φ : ℝ → ℝ) (f : (Fin d → ℝ) → ℝ) : ℝ :=
-  ∫ p, φ (f (p.1 : Fin d → ℝ) * (p.2 : ℝ)) ∂μ
+noncomputable def naturalError {d : ℕ} (X : Set (Fin d → ℝ))
+    (D : Measure (↥X × Bool)) (f : (Fin d → ℝ) → ℝ) : ℝ :=
+  (D {z : ↥X × Bool |
+      f (z.1 : Fin d → ℝ) * labelReal z.2 ≤ 0}).toReal
 
-noncomputable def phiStar {d : ℕ} (𝒳 : Set (Fin d → ℝ))
-    (μ : MeasureTheory.Measure (↥𝒳 × ℤ)) (φ : ℝ → ℝ) : ℝ :=
-  ⨅ g : {g : (Fin d → ℝ) → ℝ // Measurable g}, phiRisk 𝒳 μ φ g.1
+noncomputable def boundaryError {d : ℕ} (X : Set (Fin d → ℝ)) (N : (Fin d → ℝ) → ℝ)
+    (D : Measure (↥X × Bool)) (f : (Fin d → ℝ) → ℝ) (ε : ℝ) : ℝ :=
+  (D {z : ↥X × Bool |
+      (z.1 : Fin d → ℝ) ∈ paperBdyBall X N f ε ∧
+        0 < f (z.1 : Fin d → ℝ) * labelReal z.2}).toReal
 
-noncomputable def bndTerm {d : ℕ} (𝒳 : Set (Fin d → ℝ))
-    (μ : MeasureTheory.Measure (↥𝒳 × ℤ)) (φ : ℝ → ℝ) (ε : ℝ) (lam : ℝ)
-    (f : (Fin d → ℝ) → ℝ) : ℝ :=
-  ∫ p, ⨆ x' : {x' : ↥𝒳 | ‖((x' : Fin d → ℝ) - (p.1 : Fin d → ℝ))‖ ≤ ε},
-    φ (f (x' : Fin d → ℝ) * f (p.1 : Fin d → ℝ) / lam) ∂μ
+noncomputable def conditionalRisk (φ : ℝ → ℝ) (η α : ℝ) : ℝ :=
+  η * φ α + (1 - η) * φ (-α)
 
-noncomputable def claim_1 : Prop :=
-  ∀ (φ : ℝ → ℝ),
-    (∀ x, 0 ≤ φ x) →
-    (∀ η, η ∈ Set.Icc (0 : ℝ) 1 → η ≠ 1 / 2 → Hminus φ η > Hphi φ η) →
-    Filter.Tendsto φ Filter.atTop (nhds (0 : ℝ)) →
-    ∀ ξ > 0, ∀ θ ∈ Set.Icc (0 : ℝ) 1,
-    ∀ (d : ℕ), ∀ 𝒳 : Set (Fin d → ℝ), 2 ≤ Nat.card ↥𝒳 →
-    ∀ ε : ℝ, 0 < ε →
-    ∃ (μ : MeasureTheory.Measure (↥𝒳 × ℤ)) (f : (Fin d → ℝ) → ℝ) (lam : ℝ),
-      MeasureTheory.IsProbabilityMeasure μ ∧
-      μ {p : ↥𝒳 × ℤ | p.2 = 1 ∨ p.2 = -1} = 1 ∧
+noncomputable def paperH (φ : ℝ → ℝ) (η : ℝ) : ℝ :=
+  sInf (Set.range (conditionalRisk φ η))
+
+noncomputable def paperHminus (φ : ℝ → ℝ) (η : ℝ) : ℝ :=
+  sInf {r | ∃ α : ℝ, α * (2 * η - 1) ≤ 0 ∧ r = conditionalRisk φ η α}
+
+noncomputable def classificationCalibrated (φ : ℝ → ℝ) : Prop :=
+  ∀ η : ℝ, η ∈ Set.Icc 0 1 → η ≠ 1 / 2 → paperHminus φ η > paperH φ η
+
+noncomputable def tildePsi (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
+  paperHminus φ ((1 + θ) / 2) - paperH φ ((1 + θ) / 2)
+
+noncomputable def paperConj (g : ℝ → ℝ) (v : ℝ) : ℝ :=
+  sSup ((fun u : ℝ => u * v - g u) '' Set.Icc 0 1)
+
+noncomputable def paperBiconj (g : ℝ → ℝ) (θ : ℝ) : ℝ :=
+  sSup ((fun v : ℝ => θ * v - paperConj g v) '' Set.univ)
+
+noncomputable def paperPsi (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
+  paperBiconj (tildePsi φ) θ
+
+noncomputable def surrogateRisk {d : ℕ} (X : Set (Fin d → ℝ))
+    (D : Measure (↥X × Bool)) (φ : ℝ → ℝ) (f : (Fin d → ℝ) → ℝ) : ℝ :=
+  ∫ z : ↥X × Bool, φ (f (z.1 : Fin d → ℝ) * labelReal z.2) ∂D
+
+noncomputable def worstSurrogate {d : ℕ} (X : Set (Fin d → ℝ)) (N : (Fin d → ℝ) → ℝ)
+    (D : Measure (↥X × Bool)) (φ : ℝ → ℝ) (f : (Fin d → ℝ) → ℝ)
+    (lam ε : ℝ) : ℝ :=
+  ∫ z : ↥X × Bool,
+    sSup ((fun x' : Fin d → ℝ => φ (f x' * f (z.1 : Fin d → ℝ) / lam))
+      '' paperBall X N (z.1 : Fin d → ℝ) ε) ∂D
+
+noncomputable def IsPaperNorm {d : ℕ} (N : (Fin d → ℝ) → ℝ) : Prop :=
+  (∀ x : Fin d → ℝ, 0 ≤ N x) ∧
+  (∀ x : Fin d → ℝ, N x = 0 ↔ x = 0) ∧
+  (∀ x y : Fin d → ℝ, N (x + y) ≤ N x + N y) ∧
+  (∀ (c : ℝ) (x : Fin d → ℝ), N (c • x) = |c| * N x)
+
+def claim_1 : Prop :=
+  ∀ (d : ℕ) (X : Set (Fin d → ℝ)) (N : (Fin d → ℝ) → ℝ),
+    IsPaperNorm N →
+    2 ≤ Nat.card ↥X →
+    ∀ (φ : ℝ → ℝ), classificationCalibrated φ →
+    (∀ x : ℝ, 0 ≤ φ x) →
+    Tendsto φ atTop (nhds 0) →
+    ∀ (ξ θ ε : ℝ), 0 < ξ → θ ∈ Set.Icc 0 1 → 0 < ε →
+    ∃ (D : Measure (↥X × Bool)) (_ : IsProbabilityMeasure D)
+      (f : (Fin d → ℝ) → ℝ) (lam : ℝ),
       0 < lam ∧
-      robErr 𝒳 μ f ε - natStar 𝒳 μ = θ ∧
-      psi φ (θ - bndTerm 𝒳 μ φ ε lam f) ≤ phiRisk 𝒳 μ φ f - phiStar 𝒳 μ φ ∧
-      phiRisk 𝒳 μ φ f - phiStar 𝒳 μ φ ≤
-        psi φ (θ - bndTerm 𝒳 μ φ ε lam f) + ξ
+      robustError X N D f ε -
+          sInf (Set.range (fun g : (Fin d → ℝ) → ℝ => naturalError X D g)) = θ ∧
+      paperPsi φ (θ - worstSurrogate X N D φ f lam ε) ≤
+          surrogateRisk X D φ f -
+            sInf (Set.range (fun g : (Fin d → ℝ) → ℝ => surrogateRisk X D φ g)) ∧
+      surrogateRisk X D φ f -
+          sInf (Set.range (fun g : (Fin d → ℝ) → ℝ => surrogateRisk X D φ g)) ≤
+          paperPsi φ (θ - worstSurrogate X N D φ f lam ε) + ξ
 
 end Audit.A3471s4

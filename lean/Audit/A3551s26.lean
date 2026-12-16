@@ -4,65 +4,89 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3551s26
 
-def IsThetaBounded (n r : ℕ) (Theta : ℝ) (J : Finset (Fin n) → ℤ) : Prop :=
-  ∀ f : Finset (Fin n), f.card = r - 1 →
-    ((∑ e ∈ Finset.univ.filter (fun e => e.card = r ∧ f ⊆ e), (J e).natAbs : ℕ) : ℝ)
-      < Theta * (n : ℝ)
-
-noncomputable def Density (n r : ℕ) (L : Finset (Finset (Fin n))) : ℝ :=
+noncomputable def densityOf (r n : ℕ) (L : Finset (Finset (Fin n))) : ℝ :=
   (L.card : ℝ) / (Nat.choose n r : ℝ)
 
-def IsTypical (n r : ℕ) (c : ℝ) (h : ℕ) (L : Finset (Finset (Fin n))) : Prop :=
+def isThetaBounded (r : ℕ) (θ : ℝ) {n : ℕ} (J : Finset (Fin n) → ℤ) : Prop :=
+  ∀ f : Finset (Fin n), f.card = r - 1 →
+    (∑ e ∈ Finset.univ.filter (fun e : Finset (Fin n) => e.card = r ∧ f ⊆ e),
+      |(J e : ℝ)|) < θ * (n : ℝ)
+
+def isTypical (r : ℕ) (c : ℝ) (h : ℕ) {n : ℕ}
+    (L : Finset (Finset (Fin n))) : Prop :=
   (∀ e ∈ L, e.card = r) ∧
   ∀ A : Finset (Finset (Fin n)),
     (∀ S ∈ A, S.card = r - 1) → A.card ≤ h →
-    (1 - (A.card : ℝ) * c) * Density n r L ^ A.card * (n : ℝ) ≤
-      ((Finset.univ.filter (fun x : Fin n => ∀ S ∈ A, insert x S ∈ L)).card : ℝ) ∧
-    ((Finset.univ.filter (fun x : Fin n => ∀ S ∈ A, insert x S ∈ L)).card : ℝ) ≤
-      (1 + (A.card : ℝ) * c) * Density n r L ^ A.card * (n : ℝ)
+      ((1 - (A.card : ℝ) * c) * (densityOf r n L) ^ A.card * (n : ℝ) ≤
+        ((Finset.univ.filter
+          (fun f : Finset (Fin n) => f.card = r - (r - 1) ∧
+            (∀ S ∈ A, Disjoint f S ∧ f ∪ S ∈ L))).card : ℝ)) ∧
+      (((Finset.univ.filter
+          (fun f : Finset (Fin n) => f.card = r - (r - 1) ∧
+            (∀ S ∈ A, Disjoint f S ∧ f ∪ S ∈ L))).card : ℝ) ≤
+        (1 + (A.card : ℝ) * c) * (densityOf r n L) ^ A.card * (n : ℝ))
 
-def IsBoundedWrt (n r : ℕ) (Theta : ℝ) (s : ℕ)
+noncomputable def embeddingFinset {n m : ℕ}
+    (L : Finset (Finset (Fin n))) (H : Finset (Finset (Fin m)))
+    (W F : Finset (Fin m)) (φ : Fin m → Fin n) :
+    Finset (Fin m → Fin n) :=
+  Finset.univ.filter (fun ψ =>
+    (∀ a ∈ W, ∀ b ∈ W, ψ a = ψ b → a = b) ∧
+    (∀ x ∈ F, ψ x = φ x) ∧
+    (∀ x : Fin m, x ∉ W → ψ x = φ x) ∧
+    (∀ f ∈ H, ¬ f ⊆ F → f.image ψ ∈ L))
+
+def extensionEdges {m : ℕ} (H : Finset (Finset (Fin m)))
+    (F : Finset (Fin m)) : Finset (Finset (Fin m)) :=
+  H.filter (fun f => ¬ f ⊆ F)
+
+def isBoundedWrt (r : ℕ) (θ : ℝ) (s : ℕ) {n : ℕ}
     (L : Finset (Finset (Fin n))) (J : Finset (Fin n) → ℤ) : Prop :=
-  ∀ (m : ℕ) (H : Finset (Finset (Fin m))) (F : Finset (Fin m))
-      (phi : Fin m → Fin n) (e0 : Finset (Fin m)),
-    (∀ e ∈ L, e.card = r) →
-    (∀ f ∈ H, f.card = r) →
-    e0 ∈ H →
-    ¬ e0 ⊆ F →
-    H.card ≤ s →
-    (∀ a ∈ F, ∀ b ∈ F, phi a = phi b → a = b) →
-    (∀ v ∈ F, ∃ f ∈ H, v ∈ f) →
-    ((∑ psi ∈ Finset.univ.filter
-        (fun psi : Fin m → Fin n =>
-          Function.Injective psi ∧
-          (∀ v ∈ F, psi v = phi v) ∧
-          ∀ f ∈ H \ {e0}, f ⊆ F ∨ Finset.image psi f ∈ L),
-        (J (Finset.image psi e0)).natAbs : ℕ) : ℝ)
-      < Theta * Density n r L ^ ((H \ {e0}).filter (fun f => ¬ f ⊆ F)).card *
-          (n : ℝ) ^ ((Finset.biUnion (H \ {e0}) id) \ F).card
+  ∀ (m : ℕ) (W : Finset (Fin m)) (H' : Finset (Finset (Fin m)))
+    (F : Finset (Fin m)) (φ : Fin m → Fin n) (e : Finset (Fin m)),
+    (∀ f ∈ H', f.card = r) →
+    e.card = r →
+    (∀ x ∈ W, ∃ f ∈ H', x ∈ f) →
+    (∀ x ∈ e, x ∈ W) →
+    e ∉ H' →
+    F ⊆ W →
+    (∀ x ∈ F, ∀ y ∈ F, φ x = φ y → x = y) →
+    ¬ e ⊆ F →
+    (insert e H').card ≤ s →
+    (∑ ψ ∈ embeddingFinset L H' W F φ,
+      |(J (e.image ψ) : ℝ)|) <
+      θ * (densityOf r n L) ^ (extensionEdges H' F).card *
+        (n : ℝ) ^ (W \ F).card
 
-def Shadow (n q r : ℕ) (Phi : Finset (Fin n) → ℤ) (e : Finset (Fin n)) : ℤ :=
-  ∑ Qp ∈ Finset.univ.filter (fun Qp => Qp.card = q ∧ e ⊆ Qp), Phi Qp
+noncomputable def shadowOfCliqueFunction {n q : ℕ}
+    (Φ : Finset (Fin n) → ℤ) (e : Finset (Fin n)) : ℤ :=
+  ∑ Q ∈ Finset.univ.filter (fun Q : Finset (Fin n) => Q.card = q ∧ e ⊆ Q), Φ Q
 
-def ShadowPlus (n q r : ℕ) (Phi : Finset (Fin n) → ℤ) (e : Finset (Fin n)) : ℤ :=
-  ∑ Qp ∈ Finset.univ.filter (fun Qp => Qp.card = q ∧ e ⊆ Qp ∧ 0 < Phi Qp), Phi Qp
+noncomputable def shadowPlus {n q : ℕ}
+    (Φ : Finset (Fin n) → ℤ) (e : Finset (Fin n)) : ℤ :=
+  ∑ Q ∈ Finset.univ.filter
+    (fun Q : Finset (Fin n) => Q.card = q ∧ e ⊆ Q ∧ 0 < Φ Q), Φ Q
 
-def ShadowMinus (n q r : ℕ) (Phi : Finset (Fin n) → ℤ) (e : Finset (Fin n)) : ℤ :=
-  ∑ Qp ∈ Finset.univ.filter (fun Qp => Qp.card = q ∧ e ⊆ Qp ∧ Phi Qp < 0), -Phi Qp
+noncomputable def shadowMinus {n q : ℕ}
+    (Φ : Finset (Fin n) → ℤ) (e : Finset (Fin n)) : ℤ :=
+  ∑ Q ∈ Finset.univ.filter
+    (fun Q : Finset (Fin n) => Q.card = q ∧ e ⊆ Q ∧ Φ Q < 0), -Φ Q
 
 def claim_1 : Prop :=
-  ∃ n0 : ℕ → ℕ,
-    ∀ (q r n : ℕ) (c Theta : ℝ)
-      (J : Finset (Fin n) → ℤ) (L : Finset (Finset (Fin n))),
-      1 ≤ r → r < q → n0 q < n → 0 ≤ c → 0 ≤ Theta →
-      IsThetaBounded n r Theta J →
-      IsTypical n r c (Nat.choose q r) L →
-      IsBoundedWrt n r Theta (Nat.choose q r) L J →
-      ∃ (Jp : Finset (Fin n) → ℤ) (Phi : Finset (Fin n) → ℤ),
-        (∀ e : Finset (Fin n), e.card = r → e ∉ L → Jp e = 0) ∧
-        (∀ e : Finset (Fin n), e.card = r → Shadow n q r Phi e = J e - Jp e) ∧
-        IsThetaBounded n r ((q : ℝ) ^ q * Theta) Jp ∧
-        IsThetaBounded n r ((q : ℝ) ^ q * Theta) (ShadowPlus n q r Phi) ∧
-        IsThetaBounded n r ((q : ℝ) ^ q * Theta) (ShadowMinus n q r Phi)
+  ∀ q r : ℕ, 1 ≤ r → r < q → ∃ n0 : ℕ, ∀ n : ℕ, n0 < n →
+    ∀ (θ c : ℝ) (L : Finset (Finset (Fin n))) (J : Finset (Fin n) → ℤ),
+      0 < θ →
+      isThetaBounded r θ J →
+      isTypical r c (Nat.choose q r) L →
+      isBoundedWrt r θ (Nat.choose q r) L J →
+      ∃ (J' : Finset (Fin n) → ℤ) (Φ : Finset (Fin n) → ℤ),
+        (∀ e : Finset (Fin n), e.card = r → e ∉ L → J' e = 0) ∧
+        (∀ e : Finset (Fin n), e.card = r →
+          shadowOfCliqueFunction (q := q) Φ e = J e - J' e) ∧
+        isThetaBounded r ((q : ℝ) ^ q * θ) J' ∧
+        isThetaBounded r ((q : ℝ) ^ q * θ)
+          (shadowPlus (q := q) Φ) ∧
+        isThetaBounded r ((q : ℝ) ^ q * θ)
+          (shadowMinus (q := q) Φ)
 
 end Audit.A3551s26

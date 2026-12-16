@@ -4,45 +4,67 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s21
 
-noncomputable def codewordWeight (Fq Fr : Type) [Field Fq] [Fintype Fq] [Field Fr]
-    [Fintype Fr] [Algebra Fq Fr] (θ : Fr) (n : ℕ) (β : Fr) : ℕ :=
-  Set.ncard {i : Fin n | (Algebra.trace Fq Fr) (β * θ ^ (i : ℕ)) ≠ 0}
+noncomputable def cyclicCode (F K : Type*) [Field F] [Field K] [Algebra F K]
+    [Fintype K] (n N : ℕ) (θ : K) : Finset (Fin n → F) := by
+  classical
+  exact Finset.univ.image fun β : K => fun j : Fin n =>
+    Algebra.trace F K (β * θ ^ (j : ℕ))
+
+noncomputable def hammingWeight {F : Type*} [Field F] {n : ℕ}
+    (c : Fin n → F) : ℕ := by
+  classical
+  exact (Finset.univ.filter fun j => c j ≠ 0).card
+
+noncomputable def weightEnumerator {F : Type*} [Field F] {n : ℕ}
+    (C : Finset (Fin n → F)) : Polynomial ℂ := by
+  classical
+  exact ∑ c ∈ C, Polynomial.X ^ hammingWeight c
+
+noncomputable def distributionTerm (a e : ℝ) : Polynomial ℂ :=
+  Polynomial.C (a : ℂ) * Polynomial.X ^ Int.toNat ⌊e⌋
 
 noncomputable def claim_1 : Prop :=
-  ∀ (Fq Fr : Type) [Field Fq] [Fintype Fq] [Field Fr] [Fintype Fr] [Algebra Fq Fr]
-    (p s m N : ℕ), Nat.Prime p → 0 < s → 0 < m →
-    Fintype.card Fq = p ^ s → Fintype.card Fr = (p ^ s) ^ m →
-    N ∣ Fintype.card Fr - 1 →
-    Nat.gcd ((Fintype.card Fr - 1) / (Fintype.card Fq - 1)) N = 4 →
-    let q := Fintype.card Fq
-    let r := Fintype.card Fr
-    let n := (r - 1) / N
-    let sq : ℝ := Real.sqrt (r : ℝ)
-    let r14 : ℝ := Real.sqrt sq
-    let cf : ℝ := (q - 1 : ℝ) / (N * q)
-    ∀ α : Fr, (∀ b : Fr, b ≠ 0 → ∃ k : ℕ, α ^ k = b) →
-    ∀ θ : Fr, θ = α ^ N →
-    let f : Fr → (Fin n → Fq) :=
-      fun β => fun i => Algebra.trace Fq Fr (β * θ ^ (i : ℕ))
-    Function.Injective f ∧
-      Module.finrank Fq (Submodule.span Fq (Set.range f)) = m ∧
-      ((p % 4 = 1) →
-        ∀ u1 v1 : ℤ,
-          (q : ℤ) ^ (m / 2) = u1 ^ 2 + 4 * v1 ^ 2 →
-          u1 % 4 = 1 →
-          Nat.gcd u1.natAbs p = 1 →
-          Set.ncard {β : Fr | (codewordWeight Fq Fr θ n β : ℝ) =
-            cf * ((r : ℝ) + sq + 2 * (u1 : ℝ) * r14)} = (r - 1) / 4 ∧
-          Set.ncard {β : Fr | (codewordWeight Fq Fr θ n β : ℝ) =
-            cf * ((r : ℝ) + sq - 2 * (u1 : ℝ) * r14)} = (r - 1) / 4 ∧
-          Set.ncard {β : Fr | (codewordWeight Fq Fr θ n β : ℝ) =
-            cf * ((r : ℝ) - sq + 4 * (v1 : ℝ) * r14)} = (r - 1) / 4 ∧
-          Set.ncard {β : Fr | (codewordWeight Fq Fr θ n β : ℝ) =
-            cf * ((r : ℝ) - sq - 4 * (v1 : ℝ) * r14)} = (r - 1) / 4) ∧
-      ((p % 4 = 3) →
-        Set.ncard {β : Fr | (codewordWeight Fq Fr θ n β : ℝ) =
-          cf * ((r : ℝ) - sq)} = 3 * (r - 1) / 4 ∧
-        Set.ncard {β : Fr | (codewordWeight Fq Fr θ n β : ℝ) =
-          cf * ((r : ℝ) + 3 * sq)} = (r - 1) / 4)
+  ∀ (p s m N : ℕ), p.Prime → 0 < s → 0 < m →
+    ∀ (F K : Type*) [Field F] [Field K] [Algebra F K]
+      [Fintype F] [Fintype K],
+      Fintype.card F = p ^ s → Fintype.card K = (p ^ s) ^ m →
+      1 < N → N ∣ (p ^ s) ^ m - 1 →
+      ∀ (α : K), orderOf α = (p ^ s) ^ m - 1 →
+      let q := p ^ s
+      let r := q ^ m
+      let θ := α ^ N
+      let C := cyclicCode F K ((r - 1) / N) N θ
+      let N1 := Nat.gcd ((r - 1) / (q - 1)) N
+      ((N1 = 4 ∧ p % 4 = 1) →
+        (∀ u v : ℤ,
+          ((p ^ s) ^ (m / 2) : ℝ) = (u : ℝ) ^ 2 + 4 * (v : ℝ) ^ 2 →
+          u % 4 = 1 → Nat.Coprime u.natAbs p →
+          weightEnumerator C =
+            Polynomial.C 1 +
+            distributionTerm (((r - 1 : ℕ) : ℝ) / 4)
+              (((q - 1 : ℕ) : ℝ) *
+                ((r : ℝ) + Real.sqrt r + 2 * (u : ℝ) *
+                  Real.sqrt (Real.sqrt r)) / (N * q)) +
+            distributionTerm (((r - 1 : ℕ) : ℝ) / 4)
+              (((q - 1 : ℕ) : ℝ) *
+                ((r : ℝ) + Real.sqrt r - 2 * (u : ℝ) *
+                  Real.sqrt (Real.sqrt r)) / (N * q)) +
+            distributionTerm (((r - 1 : ℕ) : ℝ) / 4)
+              (((q - 1 : ℕ) : ℝ) *
+                ((r : ℝ) - Real.sqrt r + 4 * (v : ℝ) *
+                  Real.sqrt (Real.sqrt r)) / (N * q)) +
+            distributionTerm (((r - 1 : ℕ) : ℝ) / 4)
+              (((q - 1 : ℕ) : ℝ) *
+                ((r : ℝ) - Real.sqrt r - 4 * (v : ℝ) *
+                  Real.sqrt (Real.sqrt r)) / (N * q)))) ∧
+      ((N1 = 4 ∧ p % 4 = 3) →
+        (weightEnumerator C =
+          Polynomial.C 1 +
+          distributionTerm (3 * ((r - 1 : ℕ) : ℝ) / 4)
+            (((q - 1 : ℕ) : ℝ) *
+              ((r : ℝ) - Real.sqrt r) / (N * q)) +
+          distributionTerm (((r - 1 : ℕ) : ℝ) / 4)
+            (((q - 1 : ℕ) : ℝ) *
+              ((r : ℝ) + 3 * Real.sqrt r) / (N * q))))
 
 end Audit.A3443s21

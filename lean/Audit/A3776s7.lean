@@ -4,25 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3776s7
 
-noncomputable def signMeasure (k : ℕ) : MeasureTheory.Measure ℝ :=
-  (1 / 2 : ENNReal) •
-    (MeasureTheory.Measure.dirac (1 / Real.sqrt (k : ℝ)) +
-      MeasureTheory.Measure.dirac (-1 / Real.sqrt (k : ℝ)))
+noncomputable def sqnorm (d : ℕ) (w : Fin d → ℝ) : ℝ := ∑ i, (w i) ^ 2
 
-noncomputable def signMatrixMeasure (k d : ℕ) :
-    MeasureTheory.Measure (Fin k × Fin d → ℝ) :=
-  MeasureTheory.Measure.pi (fun _ => signMeasure k)
+noncomputable def constructQ (k d : ℕ) (ω : Fin k → Fin d → Bool) : Matrix (Fin k) (Fin d) ℝ :=
+  fun i j => if ω i j then 1 / Real.sqrt (k : ℝ) else -1 / Real.sqrt (k : ℝ)
+
+noncomputable def uniformProb (k d : ℕ) (S : Set (Fin k → Fin d → Bool)) : ℝ :=
+  (S.ncard : ℝ) / (2 ^ (k * d) : ℝ)
 
 def claim_1 : Prop :=
-  ∀ (n d k : ℕ) (v : Fin n → EuclideanSpace ℝ (Fin d)) (ε : ℝ),
-    0 < ε → (24 * Real.log (n : ℝ) / ε ^ 2 : ℝ) ≤ (k : ℝ) →
-    (1 : ℝ) - 1 / (n : ℝ) ≤
-      (signMatrixMeasure k d
-        {Q : Fin k × Fin d → ℝ |
-          ∀ i j : Fin n,
-            (1 - ε) * ‖v i - v j‖ ^ 2 ≤
-              (∑ a : Fin k, (∑ b : Fin d, Q (a, b) * (v i b - v j b)) ^ 2) ∧
-            (∑ a : Fin k, (∑ b : Fin d, Q (a, b) * (v i b - v j b)) ^ 2) ≤
-              (1 + ε) * ‖v i - v j‖ ^ 2}).toReal
+  ∀ (n d : ℕ) (hn : 1 ≤ n) (ε : ℝ) (hε : 0 < ε)
+    (v : Fin n → (Fin d → ℝ)) (k : ℕ) (hk : 0 < k)
+    (hk2 : (k : ℝ) ≥ 24 * Real.log (n : ℝ) / ε ^ 2),
+    uniformProb k d {ω : Fin k → Fin d → Bool |
+      ∀ i j : Fin n,
+        (1 - ε) * sqnorm d (v i - v j) ≤
+          sqnorm k (Matrix.mulVec (constructQ k d ω) (v i) - Matrix.mulVec (constructQ k d ω) (v j)) ∧
+          sqnorm k (Matrix.mulVec (constructQ k d ω) (v i) - Matrix.mulVec (constructQ k d ω) (v j)) ≤
+          (1 + ε) * sqnorm d (v i - v j)
+    } ≥ 1 - 1 / (n : ℝ)
 
 end Audit.A3776s7

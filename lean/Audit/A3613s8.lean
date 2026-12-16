@@ -4,13 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s8
 
-def HAdj (a b : Fin 2) : Prop :=
-  a ≠ b ∨ (a = 0 ∧ b = 0)
+def indepSets {V : Type*} (G : SimpleGraph V) : Set (Set V) :=
+  {I | ∀ u ∈ I, ∀ v ∈ I, ¬ G.Adj u v}
+
+def homSet {V W : Type*} (G : SimpleGraph V) (adjH : W → W → Prop) : Set (V → W) :=
+  {f | ∀ u v, G.Adj u v → adjH (f u) (f v)}
+
+def k2LoopAdj (a b : Bool) : Prop := a ≠ b ∨ (a = false ∧ b = false)
 
 def claim_1 : Prop :=
   ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
-    Nonempty
-      ({ f : V → Fin 2 // ∀ u v : V, G.Adj u v → HAdj (f u) (f v) } ≃
-        { S : Finset V // ∀ u ∈ S, ∀ v ∈ S, ¬ G.Adj u v })
+    Set.BijOn (fun f : V → Bool => f ⁻¹' {true}) (homSet G k2LoopAdj) (indepSets G)
 
 end Audit.A3613s8

@@ -4,60 +4,78 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3908s11
 
-noncomputable def A_global (N p : ℕ) : Matrix (Fin (N * p + 1)) (Fin (N * p + 1)) ℝ :=
-  fun i j => if i = j then 2 else if (i.val + 1 = j.val ∨ j.val + 1 = i.val) then (-1) else 0
+open scoped Matrix
 
-noncomputable def B_block (N p k : ℕ) : Matrix (Fin (N * p + 1)) (Fin (N * p + 1)) ℝ :=
+
+noncomputable def paperA (N p : ℕ) : Matrix (Fin (N * p + 1)) (Fin (N * p + 1)) ℝ :=
+  fun i j => if i = j then 2 else if Nat.dist i.val j.val = 1 then -1 else 0
+
+noncomputable def paperBk (N p k : ℕ) : Matrix (Fin (N * p + 1)) (Fin (N * p + 1)) ℝ :=
   fun i j =>
-    let lo := (k - 1) * p
-    let hi := k * p
-    if lo ≤ i.val ∧ i.val ≤ hi ∧ lo ≤ j.val ∧ j.val ≤ hi then
-      if i = j then if i.val = lo ∨ i.val = hi then 1 else 2
-      else if i.val + 1 = j.val ∨ j.val + 1 = i.val then (-1) else 0
+    if i = j ∧ (i.val + 1 = (k - 1) * p + 1 ∨ i.val + 1 = k * p + 1) then 1
+    else if i = j ∧ (k - 1) * p + 1 < i.val + 1 ∧ i.val + 1 < k * p + 1 then 2
+    else if Nat.dist i.val j.val = 1 ∧ (k - 1) * p + 1 ≤ i.val + 1 ∧ i.val + 1 ≤ k * p + 1 ∧
+        (k - 1) * p + 1 ≤ j.val + 1 ∧ j.val + 1 ≤ k * p + 1 then -1
     else 0
 
-noncomputable def E_entry (m : ℕ) (i j : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
-  fun r c => if r.val = i ∧ c.val = j then 1 else 0
+noncomputable def paperE (N p a : ℕ) : Matrix (Fin (N * p + 1)) (Fin (N * p + 1)) ℝ :=
+  fun i j => if i.val + 1 = a ∧ j.val + 1 = a then 1 else 0
 
-noncomputable def A_k (N p k : ℕ) : Matrix (Fin (N * p + 1)) (Fin (N * p + 1)) ℝ :=
-  if k = 1 then B_block N p 1 + E_entry (N * p + 1) 0 0
-  else if k = N then B_block N p N + E_entry (N * p + 1) (N * p) (N * p)
-  else B_block N p k
+noncomputable def paperAk (N p k : ℕ) : Matrix (Fin (N * p + 1)) (Fin (N * p + 1)) ℝ :=
+  if k = 1 then paperBk N p k + paperE N p 1
+  else if k = N then paperBk N p k + paperE N p (N * p + 1)
+  else paperBk N p k
 
-noncomputable def b_k (N p k : ℕ) : Fin (N * p + 1) → ℝ :=
-  fun i => if k = 1 ∧ i.val = 0 then 1 else 0
+noncomputable def paperBvec (N p : ℕ) : Fin (N * p + 1) → ℝ :=
+  fun i => if i.val + 1 = 1 then 1 else 0
 
-noncomputable def b_global (N p : ℕ) : Fin (N * p + 1) → ℝ :=
-  fun i => if i.val = 0 then 1 else 0
+noncomputable def paperTildeW (N p : ℕ) : Fin (N * p + 1) → ℝ :=
+  fun i => if i.val + 1 ≤ p + 1 then 1 else 0
 
-noncomputable def w_star (N p : ℕ) : Fin (N * p + 1) → ℝ :=
-  fun i => 1 - (i.val + 1 : ℝ) / (N * p + 2 : ℝ)
+noncomputable def paperWStar (N p : ℕ) : Fin (N * p + 1) → ℝ :=
+  fun i => 1 - ((i.val + 1 : ℕ) : ℝ) / ((N * p + 2 : ℕ) : ℝ)
 
-noncomputable def w_tilde (N p : ℕ) : Fin (N * p + 1) → ℝ :=
-  fun i => if i.val ≤ p then 1 else 0
+noncomputable def paperNorm2 {m : ℕ} (v : Fin m → ℝ) : ℝ :=
+  Real.sqrt (∑ i, (v i) ^ 2)
 
-def row_support_in_block (N p k : ℕ) (x : Fin (N * p + 1) → ℝ) : Prop :=
-  ∀ i : Fin (N * p + 1), x i ≠ 0 → (k - 1) * p ≤ i.val ∧ i.val ≤ k * p
+noncomputable def paperDot {m : ℕ} (u v : Fin m → ℝ) : ℝ :=
+  ∑ i, u i * v i
+
+noncomputable def paperF (N p : ℕ) (μ : ℝ) (w : Fin (N * p + 1) → ℝ) : ℝ :=
+  (1 / (2 * (N : ℝ))) *
+      (paperDot w ((paperA N p) *ᵥ w) - 2 * paperDot (paperBvec N p) w) +
+    μ / 2 * (∑ i, (w i) ^ 2)
 
 def claim_1 : Prop :=
-  ∀ (N p : ℕ), p > 1 → N > 1 →
-  let A := A_global N p
-  let b := b_global N p
-  let ws := w_star N p
-  let wt := w_tilde N p
-  (∀ k : ℕ, 1 ≤ k → k ≤ N →
-    Matrix.PosSemidef (A_k N p k) ∧
-    ∀ v : Fin (N * p + 1) → ℝ, ‖(A_k N p k).mulVec v‖ ≤ 4 * ‖v‖) ∧
-  (∀ k : ℕ, 2 ≤ k → k ≤ N - 1 → (A_k N p k).rank = p) ∧
-  (A_k N p 1).rank = p + 1 ∧ (A_k N p N).rank = p + 1 ∧
-  (∀ k : ℕ, 1 ≤ k → k ≤ N →
-    ∃ (Xk : Matrix (Fin (A_k N p k).rank) (Fin (N * p + 1)) ℝ),
-      Xk.transpose * Xk = A_k N p k ∧
-      ∀ j, row_support_in_block N p k (Xk j)) ∧
-  (∃ (X : Matrix (Fin (N * p + 2)) (Fin (N * p + 1)) ℝ),
-    A = X.transpose * X) ∧
-  (A.mulVec ws = b) ∧
-  (∀ i : Fin (N * p + 1), ws i = 1 - (i.val + 1 : ℝ) / (N * p + 2 : ℝ)) ∧
-  (A_k N p 1).mulVec wt = b_k N p 1
+  ∀ (N p : ℕ) (μ : ℝ), 1 < p → 1 < N → 0 < μ →
+    (∀ k : ℕ, 1 ≤ k → k ≤ N →
+      Matrix.PosSemidef (paperAk N p k) ∧
+        ∀ v : Fin (N * p + 1) → ℝ,
+          paperNorm2 ((paperAk N p k) *ᵥ v) ≤ 4 * paperNorm2 v) ∧
+    (∀ k : ℕ, 2 ≤ k → k ≤ N - 1 → Matrix.rank (paperAk N p k) = p) ∧
+    Matrix.rank (paperAk N p 1) = p + 1 ∧
+    Matrix.rank (paperAk N p N) = p + 1 ∧
+    (∀ k : ℕ, 1 ≤ k → k ≤ N →
+      ∃ Xk : Matrix (Fin (Matrix.rank (paperAk N p k))) (Fin (N * p + 1)) ℝ,
+        paperAk N p k = (Matrix.transpose Xk) * Xk ∧
+        ∀ (r : Fin (Matrix.rank (paperAk N p k))) (c : Fin (N * p + 1)),
+          c.val < (k - 1) * p ∨ k * p < c.val → Xk r c = 0 ∧
+        (k = 1 →
+          (paperAk N p k) *ᵥ (paperTildeW N p) =
+            ((Matrix.transpose Xk) * Xk) *ᵥ (paperTildeW N p) ∧
+          (paperAk N p k) *ᵥ (paperTildeW N p) = paperBvec N p)) ∧
+    (∃ X : Matrix (Fin (N * p + 2)) (Fin (N * p + 1)) ℝ,
+      paperA N p = ∑ k ∈ Finset.Icc 1 N, paperAk N p k ∧
+      paperA N p = (Matrix.transpose X) * X) ∧
+    paperWStar N p = (paperA N p)⁻¹ *ᵥ (paperBvec N p) ∧
+    (∀ i : Fin (N * p + 1),
+      paperWStar N p i = 1 - ((i.val + 1 : ℕ) : ℝ) / ((N * p + 2 : ℕ) : ℝ)) ∧
+    (∀ w : Fin (N * p + 1) → ℝ,
+      paperF N p μ (paperWStar N p) ≤ paperF N p μ w) ∧
+    (∃ X1 : Matrix (Fin (Matrix.rank (paperAk N p 1))) (Fin (N * p + 1)) ℝ,
+      paperAk N p 1 = (Matrix.transpose X1) * X1 ∧
+      (paperAk N p 1) *ᵥ (paperTildeW N p) =
+        ((Matrix.transpose X1) * X1) *ᵥ (paperTildeW N p) ∧
+      ((Matrix.transpose X1) * X1) *ᵥ (paperTildeW N p) = paperBvec N p)
 
 end Audit.A3908s11

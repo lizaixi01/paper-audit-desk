@@ -4,23 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s1
 
-def isIndepSet (V : Type*) (G : SimpleGraph V) (s : Finset V) : Prop :=
-  ∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬G.Adj a b
+def indepSets (V : Type) [DecidableEq V] (G : SimpleGraph V) : Set (Finset V) :=
+  {I | ∀ a ∈ I, ∀ b ∈ I, ¬ G.Adj a b}
 
-def isIndepFrom (V : Type*) (G : SimpleGraph V) (A B : Finset V) : Prop :=
-  ∀ a ∈ A, ∀ b ∈ B, ¬G.Adj a b
+def indepFrom (V : Type) [DecidableEq V] (G : SimpleGraph V) (A B : Finset V) : Prop :=
+  ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b
 
-def isBipartiteInduced (V : Type*) (G : SimpleGraph V) (A B : Finset V) : Prop :=
-  ∃ (W₁ W₂ : Set V),
-    W₁ ∪ W₂ = (A ∪ B : Set V) ∧
-    Disjoint W₁ W₂ ∧
-    (∀ a ∈ W₁, ∀ b ∈ W₁, a ≠ b → ¬G.Adj a b) ∧
-    (∀ a ∈ W₂, ∀ b ∈ W₂, a ≠ b → ¬G.Adj a b)
+def pairsJ (V : Type) [DecidableEq V] (G : SimpleGraph V) : Set (Finset V × Finset V) :=
+  {p | indepFrom V G p.1 p.2 ∧ (G.induce (↑(p.1 ∪ p.2) : Set V)).IsBipartite}
+
+def pairSize (V : Type) [DecidableEq V] (p : Finset V × Finset V) : ℕ :=
+  p.1.card + p.2.card
 
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V),
-    ∃ (e : {p : Finset V × Finset V // isIndepSet V G p.1 ∧ isIndepSet V G p.2} ≃
-           {p : Finset V × Finset V // isIndepFrom V G p.1 p.2 ∧ isBipartiteInduced V G p.1 p.2}),
-      ∀ p, p.val.1.card + p.val.2.card = (e p).val.1.card + (e p).val.2.card
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    ∃ f : Finset V × Finset V → Finset V × Finset V,
+      Set.BijOn f (Set.prod (indepSets V G) (indepSets V G)) (pairsJ V G) ∧
+      ∀ p ∈ Set.prod (indepSets V G) (indepSets V G), pairSize V (f p) = pairSize V p
 
 end Audit.A3613s1

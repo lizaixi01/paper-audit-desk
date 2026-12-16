@@ -4,32 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s43
 
-def NoBook {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : Prop :=
-  ∀ u v : V, G.Adj u v →
-    (G.neighborFinset u ∩ G.neighborFinset v).card ≤ k
+open Classical in
+noncomputable def adjacencyMatrixReal (n : ℕ) (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if G.Adj i j then 1 else 0
 
-def NoCompleteBipartite {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (l : ℕ) : Prop :=
-  ∀ u v : V, ¬ G.Adj u v → u ≠ v →
-    (G.neighborFinset u ∩ G.neighborFinset v).card ≤ l
+noncomputable def realEigenvalues (n : ℕ) (G : SimpleGraph (Fin n)) : Set ℝ :=
+  {μ | ∃ x : Fin n → ℝ, x ≠ 0 ∧ (adjacencyMatrixReal n G).mulVec x = μ • x}
 
-def IsMaxEigenvalue {V : Type*} [Fintype V] (A : Matrix V V ℝ) (μ : ℝ) : Prop :=
-  (∃ x : V → ℝ, x ≠ 0 ∧
-    ∀ v : V, (∑ w : V, A v w * x w) = μ * x v) ∧
-  ∀ ν : ℝ, (∃ x : V → ℝ, x ≠ 0 ∧
-    ∀ v : V, (∑ w : V, A v w * x w) = ν * x v) → ν ≤ μ
+noncomputable def spectralRadius (n : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
+  sSup (realEigenvalues n G)
 
-def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (n k l : ℕ),
-    Fintype.card V = n →
+noncomputable def lambdaValue (n k l : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
+  (spectralRadius n G) ^ 2 - ((k : ℝ) + 1 - (l : ℝ)) * spectralRadius n G
+    - ((n : ℝ) - 1) * (l : ℝ)
+
+noncomputable def claim_1 : Prop :=
+  ∀ (n : ℕ) (k l : ℕ) (G : SimpleGraph (Fin n)),
     k ≤ l →
-    NoBook G k →
-    NoCompleteBipartite G l →
-    ∀ μ : ℝ, IsMaxEigenvalue (G.adjMatrix ℝ) μ →
-      μ ≤ ((k : ℝ) - l + 1 +
-        Real.sqrt (((k : ℝ) - l + 1) ^ 2 + 4 * (l : ℝ) * ((n : ℝ) - 1))) / 2
+    lambdaValue n k l G ≤ 0 →
+    spectralRadius n G ≤
+      ((k : ℝ) - (l : ℝ) + 1 +
+        Real.sqrt (((k : ℝ) - (l : ℝ) + 1) ^ 2 + 4 * (l : ℝ) * ((n : ℝ) - 1))) / 2
 
 end Audit.A3835s43

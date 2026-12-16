@@ -4,21 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3269s85
 
-def rsCode {α : Type} [Field α] (D : Finset α) (k : Nat) : Set (α → α) :=
-  {v | ∃ f : Polynomial α, (f = 0 ∨ f.natDegree < k) ∧ ∀ x ∈ D, v x = Polynomial.eval x f}
+noncomputable def paper_v (q : ℕ) (b : ZMod q) : ℤ :=
+  if b = 0 then (q : ℤ) - 1 else -1
 
-noncomputable def hammingDist {α : Type} [Field α] [Fintype α] (D : Finset α) (u v : α → α) : Nat :=
-  Nat.card {x : α // x ∈ D ∧ u x ≠ v x}
-
-def deepHole {α : Type} [Field α] [Fintype α] (D : Finset α) (n k : Nat) (u : α → α) : Prop :=
-  ∃ v ∈ rsCode D k, hammingDist D u v = n - k ∧ ∀ w ∈ rsCode D k, n - k ≤ hammingDist D u w
+noncomputable def paper_N (q k : ℕ) (b : ZMod q) (D : Finset (ZMod q)) : ℕ :=
+  (D.powerset.filter (fun s => s.card = k ∧ ∑ x ∈ s, x = b)).card
 
 def claim_1 : Prop :=
-  ∀ (q n k : Nat) (α : Type) [Fintype α] [Field α],
-    Fintype.card α = q →
-    ∀ (D : Finset α) (u : Polynomial α),
-      q ≥ n ∧ n ≥ q - 1 ∧ q > 5 ∧
-      D.card = n ∧ 0 < n ∧ 1 ≤ k ∧ k ≤ n ∧ u.natDegree = k + 1 ∧ 2 < k ∧ k < q - 3 →
-        ¬ deepHole D n k (fun x => Polynomial.eval x u)
+  ∀ (q : ℕ) (p : ℕ) [hp : Fact p.Prime] (hq : p < q) (n k : ℕ) (b : ZMod q) (D : Finset (ZMod q)),
+    1 ≤ k → k ≤ n → n ≤ q - 2 → D.card = n →
+    |(paper_N q k b D : ℝ) - (1 / (q : ℝ)) * (n.choose k : ℝ)| ≤
+      ((q - p : ℝ) / (q : ℝ)) * ((k + q - n - 2).choose (q - n - 2) : ℝ) *
+        ((q / p - 1).choose (k / p) : ℝ)
 
 end Audit.A3269s85

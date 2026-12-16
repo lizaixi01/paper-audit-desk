@@ -4,37 +4,66 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3808s20
 
-noncomputable def lapMat (n : Nat) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (w : Fin n → Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j =>
-    if i = j then ∑ k : Fin n, if G.Adj i k then w i k else 0
-    else if G.Adj i j then -w i j else 0
+universe u
 
-noncomputable def effRes {n : Nat} [NeZero n] (G : SimpleGraph (Fin n))
-    [DecidableRel G.Adj] (w : Fin n → Fin n → ℝ) (u v : Fin n) : ℝ :=
-  let M : Matrix (Fin n) (Fin n) ℝ :=
-    lapMat n G w + Matrix.of fun _ _ => (1 : ℝ) / (n : ℝ)
-  let d : Fin n → ℝ := fun i => if i = v then 1 else if i = u then -1 else 0
-  ∑ i, ∑ j, d i * (M⁻¹ i j * d j)
+noncomputable def wgraph.adjMat {V : Type u} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ) : Matrix V V ℝ :=
+  fun i j => if G.Adj i j then w (Sym2.mk i j) else 0
 
-noncomputable def spanningTrees {n : Nat} [NeZero n] (G : SimpleGraph (Fin n))
-    [DecidableRel G.Adj] : Finset (Finset (Sym2 (Fin n))) := by
-  classical
-  exact G.edgeFinset.powerset.filter fun T =>
-    (SimpleGraph.fromEdgeSet (↑T : Set (Sym2 (Fin n)))).IsTree
+noncomputable def wgraph.laplacian {V : Type u} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ) : Matrix V V ℝ :=
+  Matrix.diagonal (fun i => ∑ j, wgraph.adjMat G w i j) - wgraph.adjMat G w
 
-noncomputable def spanningTreeProb {n : Nat} [NeZero n] (G : SimpleGraph (Fin n))
-    [DecidableRel G.Adj] (e : Sym2 (Fin n)) : ℝ :=
-  (((spanningTrees G).filter fun T => e ∈ T).card : ℝ) /
-    ((spanningTrees G).card : ℝ)
+noncomputable def wgraph.pinv {V : Type u} [Fintype V] [DecidableEq V]
+    (A : Matrix V V ℝ) : Matrix V V ℝ :=
+  if h : A.IsHermitian then
+    (h.eigenvectorUnitary : Matrix V V ℝ) *
+      Matrix.diagonal (fun i => if h.eigenvalues i = 0 then 0 else (h.eigenvalues i)⁻¹) *
+      (h.eigenvectorUnitary : Matrix V V ℝ).conjTranspose
+  else 0
+
+noncomputable def wgraph.quadForm {V : Type u} [Fintype V]
+    (M : Matrix V V ℝ) (x : V → ℝ) : ℝ :=
+  ∑ i, x i * M.mulVec x i
+
+noncomputable def wgraph.effRes {V : Type u} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ) (u v : V) : ℝ :=
+  wgraph.quadForm (wgraph.pinv (wgraph.laplacian G w))
+    (Pi.single u 1 - Pi.single v 1)
+
+noncomputable def wgraph.IsSpanningTree {V : Type u}
+    (G T : SimpleGraph V) : Prop :=
+  T ≤ G ∧ T.Connected ∧ T.IsAcyclic
+
+open Classical in
+noncomputable def wgraph.spanningTreeEdgeSets {V : Type u} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Finset (Sym2 V)) :=
+  G.edgeFinset.powerset.filter
+    (fun s => wgraph.IsSpanningTree G (SimpleGraph.fromEdgeSet (s : Set (Sym2 V))))
+
+noncomputable def wgraph.treeWeight {V : Type u}
+    (w : Sym2 V → ℝ) (s : Finset (Sym2 V)) : ℝ :=
+  ∏ e ∈ s, w e
+
+noncomputable def wgraph.spanningTreeProb {V : Type u} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ)
+    (s : Finset (Sym2 V)) : ℝ :=
+  if s ∈ wgraph.spanningTreeEdgeSets G then
+    wgraph.treeWeight w s /
+      ∑ t ∈ wgraph.spanningTreeEdgeSets G, wgraph.treeWeight w t
+  else 0
+
+noncomputable def wgraph.edgeInTreeProb {V : Type u} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ) (e : Sym2 V) : ℝ :=
+  ∑ s ∈ wgraph.spanningTreeEdgeSets G,
+    if e ∈ s then wgraph.spanningTreeProb G w s else 0
 
 def claim_1 : Prop :=
-  ∀ (n : Nat) [NeZero n] (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+  ∀ (V : Type u) [Fintype V] [DecidableEq V] [Nonempty V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → ℝ),
     G.Connected →
-    ∀ (w : Fin n → Fin n → ℝ),
-      (∀ u v : Fin n, G.Adj u v → 0 < w u v) →
-      (∀ u v : Fin n, w u v = w v u) →
-      ∀ u v : Fin n, G.Adj u v →
-        effRes G w u v = spanningTreeProb G s(u, v)
+    (∀ e ∈ G.edgeSet, 0 < w e) →
+    ∀ (u v : V), G.Adj u v →
+      wgraph.effRes G w u v = wgraph.edgeInTreeProb G w (Sym2.mk u v)
 
 end Audit.A3808s20

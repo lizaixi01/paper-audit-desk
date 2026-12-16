@@ -12,6 +12,10 @@ import atexit, json, os, queue, re, shlex, subprocess, sys, threading, time
 from bisect import bisect_right
 from pathlib import Path
 
+if str(Path(__file__).parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).parent))
+import maxlean_mcp  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = ROOT / 'lean'
 MAX_BYTES = 2 * 1024 * 1024
@@ -217,8 +221,67 @@ _LSP_POOL = None
 _LSP_TIMEOUT = int(os.environ.get('LEAN_LSP_SECONDS', '120'))
 
 
+def _mcp_checker_enabled():
+    """显式设 LEAN_BACKEND=maxlean 且配了 MaxLean MCP 时，用云端官方 Lean 4.36.0 内核 lean_verify 替代本机编译。
+    默认（LEAN_BACKEND 未设或为 local）仍用本机断网沙箱 outsider 作为最终内核闸门。"""
+    return os.environ.get('LEAN_BACKEND', '').strip().lower() == 'maxlean' and maxlean_mcp.configured()
+
+
 def _lsp_enabled():
-    return os.environ.get('LEAN_LSP') == '1'
+    return not _mcp_checker_enabled() and os.environ.get('LEAN_LSP') == '1'
+
+
+def _mcp_verify_code(code):
+    """通过 MaxLean MCP lean_verify(mode='certify') 做官方 Lean 4.36.0 内核认证。
+    返回 (ok, errors, fault, axioms_list)。"""
+    try:
+        res = maxlean_mcp.default_client().verify(
+            code=code, mode='certify', kernel='fast', strict_ci=False, audit_ci_lint=False,
+            minify=False, allow_native_decide=False, max_heartbeats=MAX_HEARTBEATS,
+            timeout_ms=55_000, max_wait=30.0,
+        )
+    except Exception as e:  # noqa: BLE001
+        return False, [f'MaxLean 校验服务出错：{str(e)[:250]}'], True, []
+    if not isinstance(res, dict) or res.get('is_error'):
+        msg = res.get('text') or res.get('message') or str(res)[:250] if isinstance(res, dict) else str(res)[:250]
+        return False, [f'MaxLean 内核认证报错：{msg}'], True, []
+    status = str(res.get('status') or '').upper()
+    err_cnt = int(res.get('error_count') or 0)
+    sorry_cnt = int(res.get('sorry_count') or 0)
+    if status != 'VERIFIED' or err_cnt > 0 or sorry_cnt > 0:
+        errs = maxlean_mcp.format_diagnostics(res, max_errors=8, max_goals=0)
+        if not errs:
+            raw_errs = res.get('errors')
+            if isinstance(raw_errs, list):
+                errs = [str(x)[:400] for x in raw_errs[:8]]
+            elif res.get('reason') or res.get('message'):
+                errs = [str(res.get('reason') or res.get('message'))[:400]]
+        if sorry_cnt > 0 and not errs:
+            errs = [f'存在 {sorry_cnt} 处未完成的 sorry']
+        return False, errs or [f'MaxLean 内核认证未通过（status={status or "?"}）'], False, []
+    axioms_raw = res.get('axioms')
+    used = []
+    if isinstance(axioms_raw, list):
+        used = [str(a).strip() for a in axioms_raw if str(a).strip()]
+    elif isinstance(axioms_raw, dict):
+        seen = set()
+        for vals in axioms_raw.values():
+            if isinstance(vals, list):
+                for a in vals:
+                    s = str(a).strip()
+                    if s and s not in seen:
+                        seen.add(s)
+                        used.append(s)
+    custom = res.get('custom_axioms')
+    if isinstance(custom, list):
+        for a in custom:
+            s = str(a).strip()
+            if s and s not in used:
+                used.append(s)
+    bad = sorted(set(used) - ALLOWED_AXIOMS)
+    if bad:
+        return False, [f'用到了不允许的公理：{", ".join(bad)}'], False, used
+    return True, [], False, used
 
 
 _TOP_DECL_RE = re.compile(
@@ -691,6 +754,23 @@ def check_formalisations_batch(items):
         for c in claims:
             queries += [f'#check ({module}.{c} : Prop)', f'#print axioms {module}.{c}']
         parsed.append((n, module, claims, wrapped))
+    if _mcp_checker_enabled():
+        prop_checks = [
+            f'def _desk_prop_{i}_{j} : Prop := {module}.{c}'
+            for i, (_, module, claims, _) in enumerate(parsed) for j, c in enumerate(claims)
+        ]
+        head = 'import Mathlib' if all(m == 'Mathlib' or m.startswith('Mathlib.') for m in all_imports) else '\n'.join(f'import {m}' for m in all_imports)
+        code = f'{head}\n\n{HEADER}\n' + '\n'.join(blocks) + '\n' + '\n'.join(prop_checks) + '\n'
+        ok, errors, slow, _ = _mcp_verify_code(code)
+        if not ok:
+            return dict(ok=False, fault=slow, errors=errors)
+        for _, module, _, wrapped in parsed:
+            path = module_path(module)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(wrapped, encoding='utf-8')
+        return dict(ok=True, fault=False, errors=[],
+                    items={n: dict(ok=True, fault=False, module=module, errors=[], source=wrapped)
+                           for n, module, _, wrapped in parsed})
     if _lsp_enabled() and all(m == 'Mathlib' for m in all_imports):
         body_text = '\n'.join(blocks) + '\n' + '\n'.join(queries) + '\n'
         lsp_res = _lsp_check_body(body_text)
@@ -790,7 +870,7 @@ def attached(src):
     return [('refute' if k == 'refute' else 'prove', c) for k, c in ATTACHED.findall(src)]
 
 
-OPEN_SHARE = 3       # 全篇审计分（20×倍数）要求没证完的不超过 1/OPEN_SHARE；不再作为提交硬门槛
+OPEN_SHARE = 3       # 审计分要求没证完的不超过 1/OPEN_SHARE（给多少按证完的条数，见 lean_desk.audited_papers）；不再作为提交硬门槛
 OPEN_MIN = 15        # open 要写清楚卡在哪一步，至少这么多字
 
 
@@ -881,6 +961,21 @@ def check_formalisation(n, src, claims):
         goal = f'¬ {module}.{c}' if kind == 'refute' else f'{module}.{c}'
         queries += [f'example : {goal} := {module}.{kind}_{c}', f'#print axioms {module}.{kind}_{c}']
     wrapped = wrap(module, imports, body)
+    if _mcp_checker_enabled():
+        checks = [f'def _desk_prop_{i} : Prop := {module}.{c}' for i, c in enumerate(claims)]
+        for i, (kind, c) in enumerate(extra):
+            goal = f'¬ {module}.{c}' if kind == 'refute' else f'{module}.{c}'
+            checks.append(f'theorem _desk_att_{i} : {goal} := {module}.{kind}_{c}')
+        head = 'import Mathlib' if all(m == 'Mathlib' or m.startswith('Mathlib.') for m in imports) else '\n'.join(f'import {m}' for m in imports)
+        code = f'{head}\n\n{HEADER}\n\nnamespace {module}\n\n{body.strip()}\n\nend {module}\n\n' + '\n'.join(checks) + '\n'
+        ok, errors, slow, _ = _mcp_verify_code(code)
+        if not ok:
+            return dict(ok=False, fault=slow, module=module, errors=errors)
+        path = module_path(module)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(wrapped, encoding='utf-8')
+        return dict(ok=True, fault=False, module=module, errors=[], source=wrapped,
+                    attached=[[k, c] for k, c in extra])
     if _lsp_enabled() and all(m == 'Mathlib' for m in imports):
         lsp_body = f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n' + '\n'.join(queries) + '\n'
         lsp_res = _lsp_check_body(lsp_body)
@@ -1253,6 +1348,25 @@ def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None
     if equiv:
         queries += _equiv_meta_queries([(module, f'{module}.solution')])
     wrapped = wrap(module, imports, body)
+    if _mcp_checker_enabled():
+        if lsp_only:
+            return dict(ok=False, fault=False, module=module, errors=['跳过非 LSP 探测'])
+        ref_txt = body + '\n' + goal
+        inlined = _inline_audit_blocks(audit_modules, extra_refs=ref_txt,
+                                       target_by_mod=_target_claims_by_module(audit_modules, goal), proof_body=body)
+        if inlined is None:
+            return dict(ok=False, fault=True, module=module, errors=['无法内联 Audit 模块到 MaxLean 云端校验'])
+        meta_tail = ('\n' + '\n'.join(_equiv_meta_queries([(module, f'{module}.solution')])) + '\n') if equiv else ''
+        code = (
+            f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n'
+            f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
+            f'theorem _desk_goal_check : {goal} := {module}.solution\n'
+            + meta_tail
+        )
+        ok, errors, slow, used = _mcp_verify_code(code)
+        if not ok:
+            return dict(ok=False, fault=slow, module=module, errors=errors)
+        return dict(ok=True, fault=False, module=module, errors=[], axioms=used, source=wrapped)
     if _lsp_enabled() and all(m == 'Mathlib' or m in audit_modules for m in imports):
         ref_txt = body + '\n' + goal
         inlined = _inline_audit_blocks(audit_modules, extra_refs=ref_txt,
@@ -1317,6 +1431,25 @@ def check_batch_solution(n, fid, src):
                         errors=[f'{nm} 用到了不允许的公理：{", ".join(a)}' for nm, a in bad.items()])
         return dict(ok=True, fault=False, module=module, errors=[], solved=[[k, c] for k, c in extra], source=wrapped)
 
+    if _mcp_checker_enabled():
+        ref_txt = body + '\n' + '\n'.join(goals)
+        inlined = _inline_audit_blocks([audit_mod], extra_refs=ref_txt,
+                                       target_by_mod={audit_mod: {c for _, c in extra}}, proof_body=body)
+        if inlined is None:
+            return dict(ok=False, fault=True, module=module, errors=['无法内联 Audit 模块到 MaxLean 云端校验'])
+        checks = [
+            f'theorem _desk_goal_{k}_{c} : {"¬ " if k == "refute" else ""}{audit_mod}.{c} := {module}.{k}_{c}'
+            for k, c in extra
+        ]
+        code = (
+            f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n'
+            f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
+            + '\n'.join(checks) + '\n'
+        )
+        ok, errors, slow, _ = _mcp_verify_code(code)
+        if not ok:
+            return dict(ok=False, fault=slow, module=module, errors=errors)
+        return dict(ok=True, fault=False, module=module, errors=[], solved=[[k, c] for k, c in extra], source=wrapped)
     if _lsp_enabled() and all(m == 'Mathlib' or m == audit_mod for m in imports):
         ref_txt = body + '\n' + '\n'.join(goals)
         inlined = _inline_audit_blocks([audit_mod], extra_refs=ref_txt,
@@ -1366,6 +1499,25 @@ def check_solutions_batch(items):
     if equiv_targets:
         queries += _equiv_meta_queries(equiv_targets)
     audit_all = [m for m in all_imports if m.startswith('Audit.')]
+    if _mcp_checker_enabled():
+        ref_txt = '\n'.join(blocks) + '\n' + '\n'.join(queries)
+        inlined = _inline_audit_blocks(audit_all, extra_refs=ref_txt,
+                                       target_by_mod=_target_claims_by_module(audit_all, '\n'.join(queries)),
+                                       proof_body='\n'.join(blocks))
+        if inlined is None:
+            return dict(ok=False, fault=True, errors=['无法内联 Audit 模块到 MaxLean 云端校验'])
+        checks = [
+            f'theorem _desk_goal_{i} : {goal} := Sub.S{n}.solution'
+            for i, (n, goal, _, _) in enumerate(items)
+        ]
+        meta_tail = ('\n' + '\n'.join(_equiv_meta_queries(equiv_targets)) + '\n') if equiv_targets else ''
+        code = f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n' + '\n'.join(blocks) + '\n' + '\n'.join(checks) + '\n' + meta_tail
+        ok, errors, slow, used = _mcp_verify_code(code)
+        if not ok:
+            return dict(ok=False, fault=slow, errors=errors)
+        return dict(ok=True, fault=False, errors=[],
+                    items={n: dict(ok=True, fault=False, module=module, errors=[], axioms=used, source=wrapped)
+                           for n, module, wrapped in parsed})
     if _lsp_enabled() and all(m == 'Mathlib' or m.startswith('Audit.') for m in all_imports):
         ref_txt = '\n'.join(blocks) + '\n' + '\n'.join(queries)
         inlined = _inline_audit_blocks(audit_all, extra_refs=ref_txt,

@@ -4,44 +4,46 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3551s4
 
-def myCoord (q r p : ℕ) (L : Type) [Field L] [Algebra (ZMod p) L]
-    (M : Matrix (Fin q) (Fin r) (ZMod p)) (y : Fin r → L) (i : Fin q) : L :=
-  ∑ k : Fin r, algebraMap (ZMod p) L (M i k) * y k
+noncomputable def spanDim (p : ℕ) (K : Type) [Field K] [Algebra (ZMod p) K]
+    (s : Set K) : ℕ :=
+  Module.finrank (ZMod p) (Submodule.span (ZMod p) s)
 
-def isGeneric (q r p : ℕ) (M : Matrix (Fin q) (Fin r) (ZMod p)) : Prop :=
-  ∀ (k : ℕ) (rows : Fin k → Fin q) (cols : Fin k → Fin r),
-    Function.Injective rows → Function.Injective cols →
-    (M.submatrix rows cols).det ≠ 0
+def genericMatrix (p q r : ℕ) (M : Matrix (Fin q) (Fin r) (ZMod p)) : Prop :=
+  ∀ (k : ℕ) (σ : Fin k ↪ Fin q) (τ : Fin k ↪ Fin r), (M.submatrix σ τ).det ≠ 0
 
-def inT (p n z r : ℕ) (L : Type) [Field L] [Algebra (ZMod p) L]
-    (f : Fin z → Fin n → L) (j : Fin z) (e : Finset (Fin n)) : Prop :=
-  Module.finrank (ZMod p)
-    (Submodule.span (ZMod p) ((f j) '' (e : Set (Fin n)))) = r
+def rSubsets (n r : ℕ) : Finset (Finset (Fin n)) :=
+  (Finset.univ : Finset (Fin n)).powersetCard r
 
-def isRImage (r : ℕ) {q n : ℕ} (φ : Fin q → Fin n) (e : Finset (Fin n)) : Prop :=
-  ∃ I : Finset (Fin q), I.card = r ∧ e = I.image φ
+def cliqueImage (q r n : ℕ) (φ : Fin q → Fin n) : Finset (Finset (Fin n)) :=
+  (Finset.image φ Finset.univ).powersetCard r
+
+def cliqueSet (q r n : ℕ) (G : Finset (Fin n) → ℕ) :
+    Set (Finset (Finset (Fin n))) :=
+  {Q' | ∃ φ : Fin q → Fin n, Function.Injective φ ∧
+      Q' = cliqueImage q r n φ ∧ ∀ e ∈ Q', G e > 0}
+
+noncomputable def colourSet (p : ℕ) (K : Type) [Field K] [Algebra (ZMod p) K]
+    (n r z : ℕ) (f : Fin z → (Fin n → K)) (e : Finset (Fin n)) : Set (Fin z) :=
+  {j | spanDim p K ((f j) '' (e : Set (Fin n))) = r}
 
 def claim_1 : Prop :=
-  ∀ (q r n z p a : ℕ) (L : Type) [Field L] [Algebra (ZMod p) L],
-    Nat.Prime p →
-    2 ^ (8 * q) < p →
-    p < 2 ^ (9 * q) →
-    1 ≤ r →
-    r < q →
-    p ^ (a - 2) < n →
-    n ≤ p ^ (a - 1) →
-    Module.finrank (ZMod p) L = a →
-    ∀ (M : Matrix (Fin q) (Fin r) (ZMod p)), isGeneric q r p M →
-    ∀ (φ : Fin q → Fin n), Function.Injective φ →
-    ∀ (G : Set (Finset (Fin n))),
-    (∀ e : Finset (Fin n), isRImage r φ e → e ∈ G) →
-    ∀ (f : Fin z → Fin n → L), (∀ j : Fin z, Function.Injective (f j)) →
-    ∀ (j : Fin z) (e : Finset (Fin n)) (y : Fin r → L),
-      isRImage r φ e →
-      e ∈ G →
-      inT p n z r L f j e →
-      (∀ i : Fin q, φ i ∈ e → f j (φ i) = myCoord q r p L M y i) →
-      (∀ e' : Finset (Fin n), isRImage r φ e' → e' ∈ G → inT p n z r L f j e') ∧
-      Function.Injective (myCoord q r p L M y)
+  ∀ (q r n p a z : ℕ) (K : Type) [Field K] [Fintype K] [Algebra (ZMod p) K]
+    [Fact (Nat.Prime p)] (M : Matrix (Fin q) (Fin r) (ZMod p))
+    (f : Fin z → (Fin n → K)) (G : Finset (Fin n) → ℕ) (φ : Fin q → Fin n)
+    (y : Fin r → K) (e : Finset (Fin n)) (j : Fin z),
+    1 ≤ r → r < q →
+    2 ^ (8 * q) < p → p < 2 ^ (9 * q) →
+    p ^ a < n * p ^ 2 → n * p ≤ p ^ a →
+    z = 2 ^ (50 * q ^ 3) →
+    Fintype.card K = p ^ a →
+    genericMatrix p q r M →
+    (∀ j : Fin z, Function.Injective (f j)) →
+    Function.Injective φ →
+    cliqueImage q r n φ ∈ cliqueSet q r n G →
+    e ∈ cliqueImage q r n φ →
+    j ∈ colourSet p K n r z f e →
+    (∀ i : Fin q, φ i ∈ e → f j (φ i) = ((M.map (algebraMap (ZMod p) K)).mulVec y) i) →
+    (∀ e' ∈ cliqueImage q r n φ, j ∈ colourSet p K n r z f e') ∧
+    Function.Injective ((M.map (algebraMap (ZMod p) K)).mulVec y)
 
 end Audit.A3551s4

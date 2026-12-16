@@ -4,23 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3269s48
 
-def paperR1 (p q k : ℕ) : ℤ :=
-  -((-1 : ℤ) ^ (k / p)) * (Nat.choose (q / p - 1) (k / p) : ℤ)
+noncomputable def paperR1 (p q k : ℕ) : ℝ :=
+  -((-1 : ℝ) ^ (k / p)) * (Nat.choose (q / p - 1) (k / p) : ℝ)
 
-def paperR2 (p q k : ℕ) : ℤ :=
-  ∑ j ∈ Finset.range (k + 1), paperR1 p q j
+noncomputable def paperR2 (p q k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range (k + 1), paperR1 p q i
 
-def paperS (p q k : ℕ) (b : ℕ) : ℤ :=
-  ∑ i ∈ (Finset.range (k + 1)).filter (fun i => i % p = b % p),
-    paperR1 p q i
+noncomputable def paperS {F : Type*} [Field F] [Fintype F]
+    (p q k : ℕ) (b : F) : ℝ := by
+  classical
+  exact if h : ∃ c : ZMod p, (c.val : F) = b then
+    let c := Classical.choose h
+    ∑ i ∈ Finset.range (k + 1),
+      if i % p = c.val % p then paperR1 p q i else 0
+  else 0
 
 def claim_1 : Prop :=
-  ∀ (p q k b m : ℕ),
-    p.Prime →
-    q = p ^ (m + 1) →
+  ∃ (F : Type*) (_ : Field F) (_ : Fintype F)
+    (p : ℕ) (_ : Fact p.Prime) (_ : ringChar F = p)
+    (k : ℕ) (b : F),
+    let q := Fintype.card F
     p < q →
-    k ≤ q →
-    paperR2 p q k - (q : ℤ) * paperS p q k b ≤
-      ((q : ℤ) - p) * (Nat.choose (q / p - 1) (k / p) : ℤ)
+      paperR2 p q k - (q : ℝ) * paperS p q k b ≤
+        ((q : ℝ) - (p : ℝ)) * (Nat.choose (q / p - 1) (k / p) : ℝ)
 
 end Audit.A3269s48

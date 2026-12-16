@@ -4,24 +4,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3636s53
 
-def diffVec {ν : ℕ} {V : Fin ν → Type} [∀ i, DecidableEq (V i)]
-    (u v : ∀ i, V i) : Fin ν → ℕ :=
+universe u
+
+def IsSigning {V : Type u} (Adj : V → V → Prop) (σ : V → V → ℤ) : Prop :=
+  (∀ x y : V, Adj x y → σ x y = 1 ∨ σ x y = -1) ∧
+  (∀ x y : V, ¬ Adj x y → σ x y = 0)
+
+def NEPSAdj {ν : ℕ} {V : Fin ν → Type u}
+    (Adj : ∀ i : Fin ν, V i → V i → Prop)
+    (β : Fin ν → ℤ)
+    (u v : ∀ i : Fin ν, V i) : Prop :=
+  (∀ i : Fin ν, β i = 0 → u i = v i) ∧
+  (∀ i : Fin ν, β i = 1 → Adj i (u i) (v i))
+
+open Classical in
+noncomputable def diffVec {ν : ℕ} {V : Fin ν → Type u}
+    (u v : ∀ i : Fin ν, V i) : Fin ν → ℤ :=
   fun j => if u j = v j then 0 else 1
 
-def NEPSAdj {ν : ℕ} {V : Fin ν → Type}
-    (Adj : ∀ i, V i → V i → Prop) (β : Fin ν → ℕ)
-    (u v : ∀ i, V i) : Prop :=
-  ∀ j, (β j = 0 → u j = v j) ∧ (β j = 1 → Adj j (u j) (v j))
-
 def claim_1 : Prop :=
-  ∀ (ν : ℕ) (V : Fin ν → Type) [∀ i, DecidableEq (V i)]
-    (Adj : ∀ i, V i → V i → Prop)
-    (hsym : ∀ i a b, Adj i a b → Adj i b a)
-    (hirr : ∀ i a, ¬ Adj i a a)
-    (β : Fin ν → ℕ) (hβ : ∀ j, β j = 0 ∨ β j = 1)
-    (u v : ∀ i, V i),
-    (NEPSAdj Adj β u v ↔ ((∀ j, diffVec u v j = β j) ∧ diffVec u v = β))
-      ∧ (∃! γ : Fin ν → ℕ,
-          (∀ j, γ j = 0 ∨ γ j = 1) ∧ NEPSAdj Adj γ u v)
+  ∀ (ν : ℕ) (V : Fin ν → Type u)
+    (Adj : ∀ i : Fin ν, V i → V i → Prop)
+    (hsymm : ∀ i : Fin ν, ∀ x y : V i, Adj i x y → Adj i y x)
+    (hloop : ∀ i : Fin ν, ∀ x : V i, ¬ Adj i x x)
+    (σ : ∀ i : Fin ν, V i → V i → ℤ)
+    (hσ : ∀ i : Fin ν, IsSigning (Adj i) (σ i))
+    (β : Fin ν → ℤ) (hβ : ∀ i : Fin ν, β i = 0 ∨ β i = 1),
+    ∀ u v : ∀ i : Fin ν, V i,
+      NEPSAdj Adj β u v ↔ diffVec u v = β
 
 end Audit.A3636s53

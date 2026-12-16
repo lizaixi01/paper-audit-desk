@@ -1,17 +1,22 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2940s15
 
-def numOnes (b : ℕ → Bool) (i : ℕ) : ℕ :=
-  ((Finset.Icc 1 i).filter (fun k => b k = true)).card
+def flipC (b : Nat → Bool) : Nat → Nat → Bool
+  | _, 0 => true
+  | 0, _ + 1 => false
+  | i + 1, j + 1 => ((flipC b i j) && b (i + 1)) || (flipC b i (j + 1))
+
+def countOnes (b : Nat → Bool) (n : Nat) : Nat :=
+  ((Finset.range n).filter (fun i => b (i + 1))).card
+
+def aAux (b : Nat → Bool) (n : Nat) (i : Nat) : Bool :=
+  decide (i ≤ countOnes b n)
 
 def claim_1 : Prop :=
-  ∀ n : ℕ, ∀ b : ℕ → Bool, ∀ a : ℕ → Bool, ∀ c : ℕ → ℕ → Bool,
-    (∀ i j : ℕ, i ≤ n → j ≤ n → (c i j = true ↔ j ≤ numOnes b i)) →
-    numOnes a n = numOnes b n →
-    (∀ i : ℕ, 0 < i → i < n → (a (i + 1) = true → a i = true)) →
-    ∀ i : ℕ, 1 ≤ i → i ≤ n → a i = c i n
+  ∀ (b : Nat → Bool) (n : Nat), 0 < n →
+    ∀ i : Nat, 1 ≤ i → i ≤ n → aAux b n i = flipC b i n
 
 end Audit.A2940s15

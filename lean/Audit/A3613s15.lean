@@ -4,29 +4,34 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s15
 
-open Classical
+noncomputable def indSets {V : Type*} [Fintype V] (G : SimpleGraph V) : Finset (Finset V) := by
+  classical
+  exact Finset.filter (fun s => ∀ u ∈ s, ∀ v ∈ s, ¬ G.Adj u v) Finset.univ
 
-noncomputable def kddUnion (t d : ℕ) : SimpleGraph (Fin t × (Fin d ⊕ Fin d)) :=
-  SimpleGraph.fromRel fun p q =>
-    p.1 = q.1 ∧ ((p.2.isLeft ∧ q.2.isRight) ∨ (p.2.isRight ∧ q.2.isLeft))
+noncomputable def iOf {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
+  (indSets G).card
 
-noncomputable def indepFinsets {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) : Finset (Finset V) :=
-  Finset.univ.filter (fun s => ∀ v ∈ s, ∀ w ∈ s, ¬ G.Adj v w)
+noncomputable def independencePoly {V : Type*} [Fintype V] (G : SimpleGraph V) (lam : ℝ) : ℝ :=
+  ∑ I ∈ indSets G, lam ^ I.card
 
-noncomputable def numIndep {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) : ℕ :=
-  (indepFinsets G).card
+def Kdd (d : ℕ) : SimpleGraph (Fin d ⊕ Fin d) :=
+  SimpleGraph.fromRel (fun a b => ∃ i j, a = Sum.inl i ∧ b = Sum.inr j)
 
-noncomputable def indepPoly {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) (lam : ℝ) : ℝ :=
-  ∑ I ∈ indepFinsets G, lam ^ I.card
+def disjointUnionK (d t : ℕ) : SimpleGraph (Fin t × (Fin d ⊕ Fin d)) :=
+  SimpleGraph.fromRel (fun a b => a.1 = b.1 ∧ (Kdd d).Adj a.2 b.2)
 
 def claim_1 : Prop :=
-  ∀ (d t : ℕ), ∀ lam : ℝ, 0 ≤ lam →
-    numIndep (kddUnion t d) = (2 ^ (d + 1) - 1) ^ t ∧
-    indepPoly (kddUnion t d) lam = (2 * (1 + lam) ^ d - 1) ^ t ∧
-    (kddUnion t d).IsRegularOfDegree d ∧
-    Fintype.card (Fin t × (Fin d ⊕ Fin d)) = 2 * d * t
+  ∀ (d t : ℕ) (lam : ℝ), 0 ≤ lam →
+    let N : ℕ := Fintype.card (Fin t × (Fin d ⊕ Fin d));
+    let G : SimpleGraph (Fin t × (Fin d ⊕ Fin d)) := disjointUnionK d t;
+    2 * d ∣ N ∧
+    independencePoly G lam =
+      (independencePoly (Kdd d) lam) ^ ((N : ℝ) / (2 * (d : ℝ))) ∧
+    independencePoly G lam =
+      (2 * (1 + lam) ^ d - 1) ^ ((N : ℝ) / (2 * (d : ℝ))) ∧
+    (iOf G : ℝ) =
+      (iOf (Kdd d) : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ))) ∧
+    (iOf G : ℝ) =
+      ((2 : ℝ) ^ (d + 1) - 1) ^ ((N : ℝ) / (2 * (d : ℝ)))
 
 end Audit.A3613s15

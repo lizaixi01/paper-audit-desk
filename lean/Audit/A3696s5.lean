@@ -4,57 +4,59 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3696s5
 
-noncomputable def l1norm {k : ℕ} (x : Fin k → ℝ) : ℝ := ∑ i, |x i|
+noncomputable def coeffNormSq {J : Type*} [DecidableEq J] (T : Finset J) (c : J → ℝ) : ℝ :=
+  ∑ j ∈ T, (c j) ^ 2
 
-noncomputable def matVec {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (x : Fin m → ℝ) : Fin p → ℝ :=
-  fun i => ∑ j, F i j * x j
+noncomputable def sumVec {J : Type*} [DecidableEq J] {p : ℕ}
+    (v : J → EuclideanSpace ℝ (Fin p)) (T : Finset J) (c : J → ℝ) :
+    EuclideanSpace ℝ (Fin p) :=
+  ∑ j ∈ T, (c j) • v j
 
-noncomputable def subMat {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (T : Finset (Fin m))
-    (c : ↥T → ℝ) : Fin p → ℝ :=
-  fun i => ∑ j : ↥T, F i j.1 * c j
+noncomputable def deltaSet {J : Type*} [DecidableEq J] {p : ℕ}
+    (v : J → EuclideanSpace ℝ (Fin p)) (S : ℕ) : Set ℝ :=
+  {d | ∀ T : Finset J, T.card ≤ S → ∀ c : J → ℝ,
+    (1 - d) * coeffNormSq T c ≤ ‖sumVec v T c‖ ^ 2 ∧
+    ‖sumVec v T c‖ ^ 2 ≤ (1 + d) * coeffNormSq T c}
 
-noncomputable def e2norm {k : ℕ} (x : Fin k → ℝ) : ℝ := Real.sqrt (∑ i, (x i) ^ 2)
+noncomputable def paperDelta {J : Type*} [DecidableEq J] {p : ℕ}
+    (v : J → EuclideanSpace ℝ (Fin p)) (S : ℕ) : ℝ :=
+  sInf (deltaSet v S)
 
-noncomputable def e2normT {m : ℕ} (T : Finset (Fin m)) (c : ↥T → ℝ) : ℝ :=
-  Real.sqrt (∑ j : ↥T, (c j) ^ 2)
+noncomputable def thetaSet {J : Type*} [DecidableEq J] {p : ℕ}
+    (v : J → EuclideanSpace ℝ (Fin p)) (S S' : ℕ) : Set ℝ :=
+  {t | ∀ T T' : Finset J, Disjoint T T' → T.card ≤ S → T'.card ≤ S' →
+    ∀ c c' : J → ℝ,
+      |@inner ℝ (EuclideanSpace ℝ (Fin p)) _ (sumVec v T c) (sumVec v T' c')| ≤
+      t * Real.sqrt (coeffNormSq T c) * Real.sqrt (coeffNormSq T' c')}
 
-def IsRestrictedIsometryConstant {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (S : ℕ) (δ : ℝ) :
-    Prop :=
-  ∀ T : Finset (Fin m), T.card ≤ S → ∀ c : ↥T → ℝ,
-    (1 - δ) * (e2normT T c) ^ 2 ≤ (e2norm (subMat F T c)) ^ 2 ∧
-      (e2norm (subMat F T c)) ^ 2 ≤ (1 + δ) * (e2normT T c) ^ 2
+noncomputable def paperTheta {J : Type*} [DecidableEq J] {p : ℕ}
+    (v : J → EuclideanSpace ℝ (Fin p)) (S S' : ℕ) : ℝ :=
+  sInf (thetaSet v S S')
 
-def IsRestrictedOrthogonalityConstant {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (S S' : ℕ)
-    (θ : ℝ) : Prop :=
-  ∀ T T' : Finset (Fin m), Disjoint T T' → T.card ≤ S → T'.card ≤ S' →
-    ∀ c : ↥T → ℝ, ∀ c' : ↥T' → ℝ,
-      |∑ i, subMat F T c i * subMat F T' c' i| ≤ θ * e2normT T c * e2normT T' c'
-
-noncomputable def restrictedIsometryConstant {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ) (S : ℕ) :
-    ℝ := sInf {δ : ℝ | IsRestrictedIsometryConstant F S δ}
-
-noncomputable def restrictedOrthogonalityConstant {p m : ℕ} (F : Matrix (Fin p) (Fin m) ℝ)
-    (S S' : ℕ) : ℝ := sInf {θ : ℝ | IsRestrictedOrthogonalityConstant F S S' θ}
+noncomputable def paperThetaS {J : Type*} [DecidableEq J] {p : ℕ}
+    (v : J → EuclideanSpace ℝ (Fin p)) (S : ℕ) : ℝ :=
+  paperTheta v S S
 
 def claim_1 : Prop :=
-  ∀ (p m : ℕ) (F : Matrix (Fin p) (Fin m) ℝ) (S S' : ℕ),
-    1 ≤ S → 1 ≤ S' → S ≤ m → S + S' ≤ m → S + S ≤ m →
-    restrictedIsometryConstant F S < 1 →
+  ∀ (J : Type*) [Fintype J] [DecidableEq J] (p : ℕ)
+    (v : J → EuclideanSpace ℝ (Fin p)) (S S' : ℕ),
+    1 ≤ S → 1 ≤ S' → S ≤ Fintype.card J → S + S' ≤ Fintype.card J →
+    paperDelta v S < 1 →
     ∃ K : ℝ, 0 < K ∧
-      ∀ (T : Finset (Fin m)) (c : Fin m → ℝ),
-        T.card ≤ S → (∀ j, j ∉ T → c j = 0) →
-        ∃ (w : Fin p → ℝ) (E : Finset (Fin m)),
-          (∑ j, w j * w j = 0 → w = 0) ∧
-          (∃ d : Fin m → ℝ, w = matVec F d) ∧
-          (∀ j ∈ T, ∑ i, w i * F i j = c j) ∧
-          Disjoint E T ∧ E.card ≤ S' ∧
-          (∀ j : Fin m, j ∉ T ∪ E →
-            |∑ i, w i * F i j| ≤
-              restrictedOrthogonalityConstant F S S' /
-                ((1 - restrictedIsometryConstant F S) * Real.sqrt (S' : ℝ)) * e2norm c) ∧
-          Real.sqrt (∑ j ∈ E, (∑ i, w i * F i j) ^ 2) ≤
-            restrictedOrthogonalityConstant F S S /
-              (1 - restrictedIsometryConstant F S) * e2norm c ∧
-          e2norm w ≤ K * e2norm c
+    ∀ (T : Finset J) (c : J → ℝ), T.card ≤ S → (∀ j : J, j ∉ T → c j = 0) →
+    ∃ w : EuclideanSpace ℝ (Fin p),
+      w ∈ Submodule.span ℝ (Set.range v) ∧
+      (∀ j : J, j ∈ T →
+        @inner ℝ (EuclideanSpace ℝ (Fin p)) _ w (v j) = c j) ∧
+      ∃ E : Finset J, Disjoint E T ∧ E.card ≤ S' ∧
+        (∀ j : J, j ∉ T ∪ E →
+          |@inner ℝ (EuclideanSpace ℝ (Fin p)) _ w (v j)| ≤
+          paperTheta v S S' / ((1 - paperDelta v S) * Real.sqrt (S' : ℝ)) *
+          Real.sqrt (coeffNormSq T c)) ∧
+        (Real.sqrt (∑ j ∈ E,
+          |@inner ℝ (EuclideanSpace ℝ (Fin p)) _ w (v j)| ^ 2) ≤
+          paperThetaS v S / (1 - paperDelta v S) *
+          Real.sqrt (coeffNormSq T c)) ∧
+        ‖w‖ ≤ K * Real.sqrt (coeffNormSq T c)
 
 end Audit.A3696s5

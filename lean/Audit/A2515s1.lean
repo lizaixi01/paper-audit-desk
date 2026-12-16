@@ -1,19 +1,29 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A2515s1
 
-noncomputable def frobeniusEulerNumber (n : ℕ) (u : ℂ) : ℂ :=
-  iteratedDeriv n (fun t : ℂ => (1 - u) / (Complex.exp t - u)) 0
-noncomputable def frobeniusEulerNumberOfOrder (N n : ℕ) (u : ℂ) : ℂ :=
-  iteratedDeriv n (fun t : ℂ => ((1 - u) / (Complex.exp t - u)) ^ N) 0
-noncomputable def innerFrobeniusSum (N k n : ℕ) (u : ℂ) : ℂ :=
-  ∑ l ∈ Finset.univ.filter (fun l : Fin (k + 1) → Fin (N + 1) => (∑ i, (l i).val = N) ∧ ∀ i, (l i).val ≠ 0), frobeniusEulerNumber (n + k) u / ∏ i, ((l i).val : ℂ)
+noncomputable def genFE (u : ℂ) (t : ℂ) : ℂ :=
+  (1 - u) / (Complex.exp t - u)
+
+noncomputable def Hnum (n : ℕ) (u : ℂ) : ℂ :=
+  iteratedDeriv n (genFE u) 0
+
+noncomputable def Hord (N n : ℕ) (u : ℂ) : ℂ :=
+  iteratedDeriv n (fun t => (genFE u t) ^ N) 0
+
+def innerTuples (m N : ℕ) : Finset (Fin m → ℕ) :=
+  Finset.filter (fun l => (∀ i, 1 ≤ l i) ∧ ∑ i, l i = N)
+    (Fintype.piFinset (fun _ => Finset.range (N + 1)))
+
 def claim_1 : Prop :=
-  ∀ N : ℕ, N ≠ 0 → ∀ n : ℕ, ∀ u : ℂ, u ≠ 1 → u ≠ 0 →
-    frobeniusEulerNumberOfOrder N n u =
+  ∀ (N n : ℕ) (u : ℂ), 0 < N → u ≠ 1 → u ≠ 0 →
+    Hord N n u =
       (N : ℂ) * ((1 - u) / u) ^ (N - 1) *
-        ∑ k ∈ Finset.range N, (1 / (Nat.factorial (k + 1) : ℂ)) * innerFrobeniusSum N k n u
+        ∑ k ∈ Finset.range N,
+          (1 / (Nat.factorial (k + 1) : ℂ)) *
+            ∑ l ∈ innerTuples (k + 1) N,
+              Hnum (n + k) u / ∏ i, (l i : ℂ)
 
 end Audit.A2515s1

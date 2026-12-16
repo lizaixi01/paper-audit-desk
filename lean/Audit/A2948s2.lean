@@ -4,37 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2948s2
 
-def mulSet {G : Type} [Mul G] (E F : Set G) : Set G :=
-  {g : G | ∃ e ∈ E, ∃ f ∈ F, g = e * f}
+def inBall {G : Type*} [Group G] (S : Finset G) (R : ℝ) (g : G) : Prop :=
+  ∃ l : List G, (∀ x ∈ l, x ∈ S) ∧ l.prod = g ∧ (l.length : ℝ) ≤ R
 
-def powSet {G : Type} [MulOneClass G] (S : Set G) : ℕ → Set G
-  | 0 => {1}
-  | (n + 1) => mulSet S (powSet S n)
+def ballSet {G : Type*} [Group G] (S : Finset G) (R : ℝ) : Set G :=
+  {g | inBall S R g}
 
-def ball {G : Type} [Group G] (S : Set G) (R : ℝ) : Set G :=
-  {g : G | ∃ n : ℕ, (n : ℝ) ≤ R ∧ g ∈ powSet S n}
-
-def IsFG {G : Type} [Group G] (S : Set G) : Prop :=
-  S.Finite ∧ S.Nonempty ∧ (∀ s ∈ S, s⁻¹ ∈ S) ∧ ⋃ n, powSet S n = Set.univ
-
-def IsGrowth {G : Type} [Group G] (R d : ℝ) (S : Set G) : Prop :=
-  (Set.ncard (ball S R) : ℝ) ≤ R ^ d
-
-def IsFGSub {G : Type} [Group G] (S' : Set G) (G' : Subgroup G) : Prop :=
-  S' ⊆ (G' : Set G) ∧ S'.Finite ∧ S'.Nonempty ∧ (∀ s ∈ S', s⁻¹ ∈ S') ∧
-    ⋃ n, powSet S' n = (G' : Set G)
-
-def IsKSubgroup {G : Type} [Group G] (K R : ℝ) (S S' : Set G) (G' : Subgroup G) : Prop :=
-  IsFGSub S' G' ∧ S' ⊆ ball S R ∧
-    ball S (K + 1) ⊆ mulSet (ball S K) (ball S' K)
+def prodSet {G : Type*} [Group G] (A B : Set G) : Set G :=
+  {g | ∃ a ∈ A, ∃ b ∈ B, a * b = g}
 
 def claim_1 : Prop :=
-  ∀ (d κ R0 : ℝ), 1 ≤ d → 0 < κ → κ < 1 → 100 ^ (1 / κ) ≤ R0 →
-    ∀ (G : Type) [Group G] (S : Set G), IsFG S → IsGrowth R0 d S →
-      ∃ (G' : Subgroup G) (S' : Set G),
-        IsKSubgroup (R0 ^ κ) (R0 ^ κ) S S' G' ∧
-        ∃ (C b : ℝ), 1 ≤ b ∧ (Set.ncard S' : ℝ) ≤ C * b ^ (d / κ) ∧
-        IsGrowth (R0 ^ (1 - κ)) (d / (1 - κ)) S' ∧
-        ∀ g : G, ∃ g' ∈ (G' : Set G), ∃ x ∈ ball S (R0 ^ κ), g = g' * x
+  ∃ C B : ℝ, 0 < C ∧ 1 ≤ B ∧
+    ∀ (G : Type*) [Group G] (S : Finset G) (d κ R₀ : ℝ),
+      d ≥ 1 → 0 < κ → κ < 1 → R₀ ≥ 100 ^ (1 / κ) →
+      S.Nonempty →
+      (∀ s ∈ S, s⁻¹ ∈ S) →
+      Subgroup.closure (S : Set G) = ⊤ →
+      ((ballSet S R₀).ncard : ℝ) ≤ R₀ ^ d →
+      ∃ (H : Subgroup G) (T : Finset H),
+        T.Nonempty ∧
+        (∀ t ∈ T, t⁻¹ ∈ T) ∧
+        Subgroup.closure (T : Set H) = ⊤ ∧
+        (∀ t ∈ T, (t : G) ∈ ballSet S (R₀ ^ κ)) ∧
+        ballSet S (R₀ ^ κ + 1) ⊆
+          prodSet (ballSet S (R₀ ^ κ)) ((fun h : H => (h : G)) '' ballSet T (R₀ ^ κ)) ∧
+        (T.card : ℝ) ≤ C * B ^ (d / κ) ∧
+        ((ballSet T (R₀ ^ (1 - κ))).ncard : ℝ) ≤ (R₀ ^ (1 - κ)) ^ (d / (1 - κ)) ∧
+        (Set.univ : Set G) = prodSet (H : Set G) (ballSet S (R₀ ^ κ))
 
 end Audit.A2948s2

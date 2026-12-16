@@ -4,22 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s37
 
-def EigenPred {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (mu : ℝ) : Prop :=
-  ∃ x : V → ℝ, (∃ v, x v ≠ 0) ∧ ∀ v, mu * x v = ∑ u, (if G.Adj v u then x u else 0)
+noncomputable def dgr {V : Type*} (G : SimpleGraph V) (v : V) : ℕ :=
+  Set.ncard {w : V | G.Adj v w}
 
-def IsSpectralRadius {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (mu : ℝ) : Prop :=
-  EigenPred G mu ∧ ∀ nu : ℝ, EigenPred G nu → nu ≤ mu
+noncomputable def maxdeg {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
+  Finset.univ.sup (dgr G)
+
+noncomputable def msize {V : Type*} (G : SimpleGraph V) : ℕ :=
+  Set.ncard {e : Sym2 V | e ∈ G.edgeSet}
+
+noncomputable def muG {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=
+  haveI : DecidableRel G.Adj := fun u v => Classical.propDecidable _
+  sSup {x : ℝ | ((G.adjMatrix ℝ).charpoly).eval x = 0}
+
+def irregular {V : Type*} (G : SimpleGraph V) : Prop :=
+  ∃ u v : V, dgr G u ≠ dgr G v
 
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (mu : ℝ) (n m Δ : ℕ),
-    Fintype.card V = n →
-    (∑ v, G.degree v) = 2 * m →
-    (∀ v, G.degree v ≤ Δ) →
-    (∃ v, G.degree v = Δ) →
-    (∃ u v, G.degree u ≠ G.degree v) →
-    4 ≤ n →
-    IsSpectralRadius G mu →
-    mu - (2 * (m : ℝ) / (n : ℝ)) > 1 / ((n : ℝ) * (Δ : ℝ) + 2 * (n : ℝ))
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 4 ≤ n →
+    irregular G →
+      muG G - 2 * (msize G : ℝ) / (n : ℝ) >
+        1 / ((n : ℝ) * (maxdeg G : ℝ) + 2 * (n : ℝ))
 
 end Audit.A3835s37

@@ -4,69 +4,94 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2693s8
 
-def C4diff (a b : Fin 4) : Prop :=
-  (a = 2 ∧ b = 0) ∨ (a = 0 ∧ b = 2) ∨
-  (a = 3 ∧ b = 1) ∨ (a = 1 ∧ b = 3)
+def v4 (a b c d : Int) : Fin 4 → Int := ![a, b, c, d]
 
-def EdgeG {n : ℕ} (v w : Fin n → Fin 4) : Prop :=
-  ∃ i, C4diff (v i) (w i)
+inductive Lab
+  | z : Lab
+  | zp : Lab
+  | o : Lab
+  | op : Lab
+  | t : Lab
+  | th : Lab
+deriving DecidableEq
 
-def EdgeGs {n : ℕ} (v w : Fin n → Fin 4) : Prop :=
-  EdgeG v w ∧ (Finset.univ.filter fun i => v i ≠ w i).card = 2
+def labDigit : Lab → Int
+  | .z => 0
+  | .zp => 0
+  | .o => 1
+  | .op => 1
+  | .t => 2
+  | .th => 3
 
-def IsClique {n : ℕ} (S : Finset (Fin n → Fin 4))
-    (E : (Fin n → Fin 4) → (Fin n → Fin 4) → Prop) : Prop :=
-  ∀ v ∈ S, ∀ w ∈ S, v ≠ w → E v w
+def digitLab (m : Int) : Lab :=
+  if m = 0 then Lab.z else if m = 1 then Lab.o else if m = 2 then Lab.t else Lab.th
 
-def T0 : Finset (Fin 4 → Fin 4) := {
-  ![0,0,0,0], ![0,0,1,2], ![0,2,1,3], ![0,2,3,0],
-  ![0,3,3,2], ![1,0,2,0], ![2,1,0,0], ![2,1,1,2],
-  ![2,2,2,0], ![2,3,0,1], ![2,3,2,2], ![3,1,3,2] }
+def S0 : Finset (Fin 4 → Int) :=
+  {v4 0 0 0 0, v4 0 0 1 2, v4 0 2 1 3, v4 0 2 3 0, v4 0 3 3 2, v4 1 0 2 0,
+   v4 2 1 0 0, v4 2 1 1 2, v4 2 2 2 0, v4 2 3 0 1, v4 2 3 2 2, v4 3 1 3 2}
 
-def T0p : Finset (Fin 4 → Fin 4) := {
-  ![0,3,0,3], ![1,0,1,1], ![1,1,1,3], ![1,1,3,0],
-  ![1,3,2,3], ![1,3,3,1], ![2,2,1,1], ![3,0,0,1],
-  ![3,0,2,2], ![3,1,0,3], ![3,2,2,3], ![3,2,3,1] }
+def S0p : Finset (Fin 4 → Int) :=
+  {v4 0 3 0 3, v4 1 0 1 1, v4 1 1 1 3, v4 1 1 3 0, v4 1 3 2 3, v4 1 3 3 1,
+   v4 2 2 1 1, v4 3 0 0 1, v4 3 0 2 2, v4 3 1 0 3, v4 3 2 2 3, v4 3 2 3 1}
 
-def T2 : Finset (Fin 4 → Fin 4) := {
-  ![0,2,1,1], ![1,1,3,2], ![2,3,0,3], ![3,0,2,0] }
+def S2 : Finset (Fin 4 → Int) :=
+  {v4 0 2 1 1, v4 1 1 3 2, v4 2 3 0 3, v4 3 0 2 0}
 
-def T1 : Finset (Fin 4 → Fin 4) := {
-  ![1,0,0,0], ![1,0,1,2], ![1,2,1,3], ![1,2,3,0],
-  ![1,3,3,2], ![2,0,2,0], ![3,1,0,0], ![3,1,1,2],
-  ![3,2,2,0], ![3,3,0,1], ![3,3,2,2], ![0,1,3,2] }
+def S1 : Finset (Fin 4 → Int) :=
+  {v4 1 0 0 0, v4 1 0 1 2, v4 1 2 1 3, v4 1 2 3 0, v4 1 3 3 2, v4 2 0 2 0,
+   v4 3 1 0 0, v4 3 1 1 2, v4 3 2 2 0, v4 3 3 0 1, v4 3 3 2 2, v4 0 1 3 2}
 
-def T1p : Finset (Fin 4 → Fin 4) := {
-  ![1,3,0,3], ![2,0,1,1], ![2,1,1,3], ![2,1,3,0],
-  ![2,3,2,3], ![2,3,3,1], ![3,2,1,1], ![0,0,0,1],
-  ![0,0,2,2], ![0,1,0,3], ![0,2,2,3], ![0,2,3,1] }
+def S1p : Finset (Fin 4 → Int) :=
+  {v4 1 3 0 3, v4 2 0 1 1, v4 2 1 1 3, v4 2 1 3 0, v4 2 3 2 3, v4 2 3 3 1,
+   v4 3 2 1 1, v4 0 0 0 1, v4 0 0 2 2, v4 0 1 0 3, v4 0 2 2 3, v4 0 2 3 1}
 
-def T3 : Finset (Fin 4 → Fin 4) := {
-  ![1,2,1,1], ![2,1,3,2], ![3,3,0,3], ![0,0,2,0] }
+def S3 : Finset (Fin 4 → Int) :=
+  {v4 1 2 1 1, v4 2 1 3 2, v4 3 3 0 3, v4 0 0 2 0}
 
-def tildeT : Finset (Fin 4 → Fin 4) := T0 ∪ T2
+def blockSet : Lab → Finset (Fin 4 → Int)
+  | .z => S0
+  | .zp => S0p
+  | .o => S1
+  | .op => S1p
+  | .t => S2
+  | .th => S3
 
-def secondBlocks (v : Fin 4 → Fin 4) : Finset (Fin 4 → Fin 4) :=
-  if v 1 = 0 then T0
-  else if v 1 = 1 then T1
-  else if v 1 = 2 then T2
-  else T3
+def S2lab : Finset (Fin 4 → Lab) :=
+  {![Lab.z, Lab.t, Lab.op, Lab.o],
+   ![Lab.o, Lab.op, Lab.th, Lab.t],
+   ![Lab.t, Lab.th, Lab.zp, Lab.th],
+   ![Lab.th, Lab.zp, Lab.t, Lab.z]}
 
-def thirdBlocks (v : Fin 4 → Fin 4) : Finset (Fin 4 → Fin 4) :=
-  if v 2 = 0 then T0p
-  else if v 2 = 1 then T1p
-  else if v 2 = 2 then T2
-  else T3
+def S0lab : Finset (Fin 4 → Lab) :=
+  S0.image (fun v i => digitLab (v i))
 
-def expandRow (v : Fin 4 → Fin 4) : Finset (Fin 10 → Fin 4) :=
-  (secondBlocks v).product (thirdBlocks v) |>.image fun p =>
-    ![v 0, (p.1) 0, (p.1) 1, (p.1) 2, (p.1) 3,
-      (p.2) 0, (p.2) 1, (p.2) 2, (p.2) 3, v 3]
+def tildeTlab : Finset (Fin 4 → Lab) :=
+  S0lab ∪ S2lab
 
-def tildeS : Finset (Fin 10 → Fin 4) :=
-  tildeT.biUnion expandRow
+def expand10 (b : Fin 4 → Lab) (w z : Fin 4 → Int) : Fin 10 → Int :=
+  ![labDigit (b 0), w 0, w 1, w 2, w 3, z 0, z 1, z 2, z 3, labDigit (b 3)]
+
+def tildeS : Finset (Fin 10 → Int) :=
+  tildeTlab.biUnion (fun b =>
+    (Finset.product (blockSet (b 1)) (blockSet (b 2))).image
+      (fun p => expand10 b p.1 p.2))
+
+def AdjG {n : Nat} (m m' : Fin n → Int) : Prop :=
+  ∃ i, |m i - m' i| = 2
+
+def AdjStar {n : Nat} (m m' : Fin n → Int) : Prop :=
+  AdjG m m' ∧ ∃ i j, i ≠ j ∧ m i ≠ m' i ∧ m j ≠ m' j
+
+def CliqueG {n : Nat} (S : Finset (Fin n → Int)) : Prop :=
+  ∀ m ∈ S, ∀ m' ∈ S, m ≠ m' → AdjG m m'
+
+def CliqueStar {n : Nat} (S : Finset (Fin n → Int)) : Prop :=
+  ∀ m ∈ S, ∀ m' ∈ S, m ≠ m' → AdjStar m m'
 
 def claim_1 : Prop :=
-  tildeS.card = 2 ^ 10 ∧ IsClique tildeS EdgeGs
+  (∀ l : Lab, CliqueStar (blockSet l)) ∧
+  (∀ l₁ l₂ : Lab, l₁ ≠ l₂ → Disjoint (blockSet l₁) (blockSet l₂)) ∧
+  CliqueG (S0 ∪ S2) ∧ CliqueG (S0p ∪ S2) ∧ CliqueG (S1 ∪ S3) ∧ CliqueG (S1p ∪ S3) ∧
+  tildeS.card = 2 ^ 10 ∧ CliqueStar tildeS
 
 end Audit.A2693s8

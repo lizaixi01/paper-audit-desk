@@ -4,28 +4,42 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3461s11
 
-noncomputable def domSet (Adj : (Fin 0 → Bool) → (Fin 0 → Bool) → Prop) : Prop := True
-noncomputable def IsDominating {α : Type} (Adj : α → α → Prop) (S : Set α) : Prop :=
-  ∀ v : α, v ∉ S → ∃ u : α, u ∈ S ∧ Adj u v
-noncomputable def IsTotalDominating {α : Type} (Adj : α → α → Prop) (S : Set α) : Prop :=
-  ∀ v : α, ∃ u : α, u ∈ S ∧ Adj u v
-noncomputable def IsPairedDominating {α : Type} (Adj : α → α → Prop) (S : Set α) : Prop :=
-  IsTotalDominating Adj S ∧ ∃ m : α → α, ∀ x : α, x ∈ S → m x ∈ S ∧ Adj x (m x) ∧ m x ≠ x ∧ m (m x) = x
-noncomputable def IsTotalRestrainedDominating {α : Type} (Adj : α → α → Prop) (S : Set α) : Prop :=
-  IsTotalDominating Adj S ∧ ∀ v : α, v ∉ S → ∃ u : α, u ∉ S ∧ Adj u v
-noncomputable def gammaDom {α : Type} (Adj : α → α → Prop) : ℕ :=
-  sInf {k : ℕ | ∃ S : Set α, IsDominating Adj S ∧ S.ncard = k}
-noncomputable def gammaTotalDom {α : Type} (Adj : α → α → Prop) : ℕ :=
-  sInf {k : ℕ | ∃ S : Set α, IsTotalDominating Adj S ∧ S.ncard = k}
-noncomputable def gammaPairedDom {α : Type} (Adj : α → α → Prop) : ℕ :=
-  sInf {k : ℕ | ∃ S : Set α, IsPairedDominating Adj S ∧ S.ncard = k}
-noncomputable def gammaTotalRestrainedDom {α : Type} (Adj : α → α → Prop) : ℕ :=
-  sInf {k : ℕ | ∃ S : Set α, IsTotalRestrainedDominating Adj S ∧ S.ncard = k}
-noncomputable def AdjQ (n : ℕ) (u v : Fin n → Bool) : Prop :=
-  ∃ i : Fin n, u i ≠ v i ∧ ∀ j : Fin n, j ≠ i → u j = v j
-noncomputable def claim_1 : Prop :=
+def hypercubeAdj (n : ℕ) (x y : Fin n → Bool) : Prop :=
+  ∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j
+
+def IsDominating (n : ℕ) (S : Finset (Fin n → Bool)) : Prop :=
+  ∀ v, v ∉ S → ∃ u ∈ S, hypercubeAdj n u v
+
+def IsTotalDominating (n : ℕ) (S : Finset (Fin n → Bool)) : Prop :=
+  ∀ v, ∃ u ∈ S, hypercubeAdj n u v
+
+def IsPairedDominating (n : ℕ) (S : Finset (Fin n → Bool)) : Prop :=
+  IsTotalDominating n S ∧
+    ∃ f : (Fin n → Bool) → (Fin n → Bool),
+      (∀ v ∈ S, f v ∈ S) ∧
+      (∀ v ∈ S, f v ≠ v) ∧
+      (∀ v ∈ S, f (f v) = v) ∧
+      (∀ v ∈ S, hypercubeAdj n v (f v))
+
+def IsTotalRestrainedDominating (n : ℕ) (S : Finset (Fin n → Bool)) : Prop :=
+  IsTotalDominating n S ∧
+    ∀ v, v ∉ S → ∃ u, u ∉ S ∧ hypercubeAdj n u v
+
+noncomputable def dominationNumber (n : ℕ) : ℕ :=
+  sInf {k | ∃ S : Finset (Fin n → Bool), IsDominating n S ∧ S.card = k}
+
+noncomputable def totalDominationNumber (n : ℕ) : ℕ :=
+  sInf {k | ∃ S : Finset (Fin n → Bool), IsTotalDominating n S ∧ S.card = k}
+
+noncomputable def pairedDominationNumber (n : ℕ) : ℕ :=
+  sInf {k | ∃ S : Finset (Fin n → Bool), IsPairedDominating n S ∧ S.card = k}
+
+noncomputable def totalRestrainedDominationNumber (n : ℕ) : ℕ :=
+  sInf {k | ∃ S : Finset (Fin n → Bool), IsTotalRestrainedDominating n S ∧ S.card = k}
+
+def claim_1 : Prop :=
   ∀ n : ℕ, 1 ≤ n →
-    gammaTotalDom (AdjQ n) = gammaPairedDom (AdjQ n) ∧
-    gammaPairedDom (AdjQ n) = gammaTotalRestrainedDom (AdjQ n)
+    totalDominationNumber n = pairedDominationNumber n ∧
+    pairedDominationNumber n = totalRestrainedDominationNumber n
 
 end Audit.A3461s11

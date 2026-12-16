@@ -4,45 +4,95 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3471s2
 
-noncomputable def psiTilde (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
-  (⨅ α : {α : ℝ // α * t ≤ 0}, ((1 + t) / 2) * φ α.val + (1 - (1 + t) / 2) * φ (-α.val))
-    - ⨅ α : ℝ, ((1 + t) / 2) * φ α + (1 - (1 + t) / 2) * φ (-α)
+noncomputable def paperConj (g : ℝ → ℝ) (v : ℝ) : ℝ :=
+  sSup (Set.range fun u => u * v - g u)
 
-noncomputable def psiFun (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
-  ⨆ v : ℝ, t * v - ⨆ u ∈ Set.Icc (0 : ℝ) 1, u * v - psiTilde φ u
+noncomputable def paperC (φ : ℝ → ℝ) (η α : ℝ) : ℝ :=
+  η * φ α + (1 - η) * φ (-α)
 
-noncomputable def psiInv (φ : ℝ → ℝ) (s : ℝ) : ℝ :=
-  sInf {t : ℝ | t ∈ Set.Icc 0 1 ∧ s ≤ psiFun φ t}
+noncomputable def paperH (φ : ℝ → ℝ) (η : ℝ) : ℝ :=
+  sInf (Set.range fun α => paperC φ η α)
 
-def claim_1 : Prop :=
-  ∀ (d : ℕ) (X : Set (EuclideanSpace ℝ (Fin d))) (ε : ℝ) (hε : 0 ≤ ε) (φ : ℝ → ℝ),
-    (∀ t : ℝ, 0 ≤ φ t) →
+noncomputable def paperHminus (φ : ℝ → ℝ) (η : ℝ) : ℝ :=
+  sInf {a | ∃ α : ℝ, α * (2 * η - 1) ≤ 0 ∧ a = paperC φ η α}
+
+noncomputable def paperTilde (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
+  paperHminus φ ((1 + θ) / 2) - paperH φ ((1 + θ) / 2)
+
+noncomputable def paperPsi (φ : ℝ → ℝ) (θ : ℝ) : ℝ :=
+  paperConj (paperConj (paperTilde φ)) θ
+
+noncomputable def paperPsiInv (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
+  Function.invFun (paperPsi φ) t
+
+noncomputable def paperLabel (b : Bool) : ℝ := if b then 1 else -1
+
+noncomputable def paperBall {E : Type} [NormedAddCommGroup E] (S : Set E)
+    (ε : ℝ) (x : ↥S) : Set ↥S :=
+  {x' | ‖x'.1 - x.1‖ ≤ ε}
+
+noncomputable def paperNaturalRisk {E : Type} [MeasurableSpace E] (S : Set E)
+    (μ : MeasureTheory.Measure (↥S × Bool)) (f : ↥S → ℝ) : ℝ :=
+  (μ {z : ↥S × Bool | f z.1 * paperLabel z.2 ≤ 0}).toReal
+
+noncomputable def paperRobustRisk {E : Type} [NormedAddCommGroup E]
+    [MeasurableSpace E] (S : Set E) (ε : ℝ)
+    (μ : MeasureTheory.Measure (↥S × Bool)) (f : ↥S → ℝ) : ℝ :=
+  (μ {z : ↥S × Bool |
+      ∃ x' ∈ paperBall S ε z.1, f x' * paperLabel z.2 ≤ 0}).toReal
+
+noncomputable def paperSurrogateRisk {E : Type} [MeasurableSpace E] (S : Set E)
+    (φ : ℝ → ℝ) (μ : MeasureTheory.Measure (↥S × Bool)) (f : ↥S → ℝ) : ℝ :=
+  MeasureTheory.integral μ fun z : ↥S × Bool => φ (f z.1 * paperLabel z.2)
+
+noncomputable def paperMeasurableScores {E : Type} [MeasurableSpace E]
+    (S : Set E) : Type :=
+  {f : ↥S → ℝ // Measurable f}
+
+noncomputable def paperNaturalStar {E : Type} [MeasurableSpace E] (S : Set E)
+    (μ : MeasureTheory.Measure (↥S × Bool)) : ℝ :=
+  sInf (Set.range fun f : paperMeasurableScores S => paperNaturalRisk S μ f.1)
+
+noncomputable def paperSurrogateStar {E : Type} [MeasurableSpace E] (S : Set E)
+    (φ : ℝ → ℝ) (μ : MeasureTheory.Measure (↥S × Bool)) : ℝ :=
+  sInf (Set.range fun f : paperMeasurableScores S => paperSurrogateRisk S φ μ f.1)
+
+noncomputable def paperBoundaryProbability {E : Type} [NormedAddCommGroup E]
+    [MeasurableSpace E] (S : Set E) (ε : ℝ)
+    (μ : MeasureTheory.Measure (↥S × Bool)) (f : ↥S → ℝ) : ℝ :=
+  (μ {z : ↥S × Bool |
+      (∃ x' ∈ paperBall S ε z.1, f z.1 * f x' ≤ 0) ∧
+        f z.1 * paperLabel z.2 > 0}).toReal
+
+noncomputable def paperInnerMax {E : Type} [NormedAddCommGroup E] (S : Set E)
+    (φ : ℝ → ℝ) (lam ε : ℝ) (f : ↥S → ℝ) (x : ↥S) : ℝ :=
+  sSup ((fun x' => φ (f x' * f x / lam)) '' paperBall S ε x)
+
+noncomputable def paperRegularizationExpectation {E : Type}
+    [NormedAddCommGroup E] [MeasurableSpace E] (S : Set E)
+    (φ : ℝ → ℝ) (lam ε : ℝ)
+    (μ : MeasureTheory.Measure (↥S × Bool)) (f : ↥S → ℝ) : ℝ :=
+  MeasureTheory.integral μ
+    fun z : ↥S × Bool => paperInnerMax S φ lam ε f z.1
+
+noncomputable def claim_1 : Prop :=
+  ∀ (d : ℕ) (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
+    (_ : Module.finrank ℝ E = d) (S : Set E) (φ : ℝ → ℝ),
+    (∀ a : ℝ, 0 ≤ φ a) →
     1 ≤ φ 0 →
-    (∀ η : ℝ, η ∈ Set.Icc 0 1 → η ≠ 1 / 2 →
-      (⨅ α : {α : ℝ // α * (2 * η - 1) ≤ 0}, η * φ α.val + (1 - η) * φ (-α.val))
-        > ⨅ α : ℝ, η * φ α + (1 - η) * φ (-α)) →
-    ∀ (f : EuclideanSpace ℝ (Fin d) → ℝ), Measurable f →
-    ∀ (D : MeasureTheory.Measure (EuclideanSpace ℝ (Fin d) × ℝ)),
-      MeasureTheory.IsProbabilityMeasure D →
-      D {z : EuclideanSpace ℝ (Fin d) × ℝ | z.1 ∉ X ∨ ¬ (z.2 = 1 ∨ z.2 = -1)} = 0 →
-      ∀ lam : ℝ, 0 < lam →
-        let Rnat : (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ :=
-          fun g => (D {z : EuclideanSpace ℝ (Fin d) × ℝ | g z.1 * z.2 ≤ 0}).toReal
-        let Radv : (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ :=
-          fun g => (D {z : EuclideanSpace ℝ (Fin d) × ℝ |
-            ∃ x' ∈ X, ‖x' - z.1‖ ≤ ε ∧ g x' * z.2 ≤ 0}).toReal
-        let Rphi : (EuclideanSpace ℝ (Fin d) → ℝ) → ℝ :=
-          fun g => ∫ z, φ (g z.1 * z.2) ∂D
-        let RnatStar : ℝ := ⨅ g : EuclideanSpace ℝ (Fin d) → ℝ, ⨅ _ : Measurable g, Rnat g
-        let RphiStar : ℝ := ⨅ g : EuclideanSpace ℝ (Fin d) → ℝ, ⨅ _ : Measurable g, Rphi g
-        let bdyProb : ℝ :=
-          (D {z : EuclideanSpace ℝ (Fin d) × ℝ |
-            z.1 ∈ X ∧ (∃ x' ∈ X, ‖x' - z.1‖ ≤ ε ∧ f z.1 * f x' ≤ 0)
-              ∧ f z.1 * z.2 > 0}).toReal
-        let bdySur : ℝ :=
-          ∫ z, ⨆ x' ∈ {x' : EuclideanSpace ℝ (Fin d) | x' ∈ X ∧ ‖x' - z.1‖ ≤ ε},
-            φ (f x' * f z.1 / lam) ∂D
-        Radv f - RnatStar ≤ psiInv φ (Rphi f - RphiStar) + bdyProb ∧
-        psiInv φ (Rphi f - RphiStar) + bdyProb ≤ psiInv φ (Rphi f - RphiStar) + bdySur
+    (∀ η : ℝ, η ∈ Set.Icc (0 : ℝ) 1 → η ≠ 1 / 2 →
+      paperHminus φ η > paperH φ η) →
+    ∀ (f : ↥S → ℝ), Measurable f →
+    ∀ (μ : MeasureTheory.Measure (↥S × Bool)),
+      MeasureTheory.IsProbabilityMeasure μ →
+    ∀ (ε lam : ℝ), 0 < lam →
+    paperRobustRisk S ε μ f - paperNaturalStar S μ ≤
+      paperPsiInv φ (paperSurrogateRisk S φ μ f - paperSurrogateStar S φ μ) +
+        paperBoundaryProbability S ε μ f ∧
+    paperPsiInv φ (paperSurrogateRisk S φ μ f - paperSurrogateStar S φ μ) +
+      paperBoundaryProbability S ε μ f ≤
+    paperPsiInv φ (paperSurrogateRisk S φ μ f - paperSurrogateStar S φ μ) +
+      paperRegularizationExpectation S φ lam ε μ f
 
 end Audit.A3471s2

@@ -4,86 +4,99 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3271s35
 
-noncomputable def sgnR (r : ℝ) : ℝ := if r < 0 then -1 else 1
+noncomputable def prediction {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (β : Fin m → ℝ) : EuclideanSpace ℝ (Fin n) :=
+  ∑ j, β j • X j
 
-noncomputable def dotV {n : ℕ} (u v : Fin n → ℝ) : ℝ := ∑ i, u i * v i
+noncomputable def signedCols {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) : A → EuclideanSpace ℝ (Fin n) :=
+  fun j => s j.val • X j.val
 
-noncomputable def lenV {n : ℕ} (v : Fin n → ℝ) : ℝ := Real.sqrt (∑ i, v i ^ 2)
+noncomputable def gramA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) : Matrix A A ℝ :=
+  fun i j => inner ℝ (signedCols X s A i) (signedCols X s A j)
 
-noncomputable def signedCol {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (j : Fin m) : Fin n → ℝ := fun i => s j * X j i
+noncomputable def gramAinvOne {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) : A → ℝ :=
+  (gramA X s A)⁻¹.mulVec (fun _ => 1)
 
-noncomputable def gramA {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : Matrix A A ℝ :=
-  fun j l => dotV (signedCol X s j.1) (signedCol X s l.1)
+noncomputable def scaleA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) : ℝ :=
+  (∑ i : A, gramAinvOne X s A i) ^ (-(1 / 2 : ℝ))
 
-noncomputable def quadA {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : ℝ :=
-  ∑ j : A, ∑ l : A, (gramA X s A)⁻¹ j l
+noncomputable def weightsA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) : A → ℝ :=
+  fun i => scaleA X s A * gramAinvOne X s A i
 
-noncomputable def aConst {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : ℝ := (Real.sqrt (quadA X s A))⁻¹
+noncomputable def equiangularVec {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) : EuclideanSpace ℝ (Fin n) :=
+  ∑ i : A, weightsA X s A i • signedCols X s A i
 
-noncomputable def wVec {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : A → ℝ :=
-  fun j => aConst X s A * ∑ l : A, (gramA X s A)⁻¹ j l
+noncomputable def innerProdA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) : Fin m → ℝ :=
+  fun j => inner ℝ (X j) (equiangularVec X s A)
 
-noncomputable def uVec {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : Fin n → ℝ :=
-  fun i => ∑ j : A, wVec X s A j * signedCol X s j.1 i
+noncomputable def stepCandidates {m : ℕ} (A : Finset (Fin m)) (c : Fin m → ℝ)
+    (C aA : ℝ) (a : Fin m → ℝ) : Set ℝ :=
+  {r | 0 < r ∧ ∃ j, j ∉ A ∧
+    ((aA - a j ≠ 0 ∧ r = (C - c j) / (aA - a j)) ∨
+     (aA + a j ≠ 0 ∧ r = (C + c j) / (aA + a j)))}
 
-noncomputable def aVec {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) (j : Fin m) : ℝ := dotV (X j) (uVec X s A)
+noncomputable def gammaHatDef {m : ℕ} (A : Finset (Fin m)) (c : Fin m → ℝ)
+    (C aA : ℝ) (a : Fin m → ℝ) : ℝ :=
+  sInf (stepCandidates A c C aA a)
 
-noncomputable def corrV {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ)
-    (j : Fin m) : ℝ := dotV (X j) (fun i => y i - mu i)
+noncomputable def gammaBarDef (C aA : ℝ) : ℝ := C / aA
 
-noncomputable def olsProj {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) (y mu : Fin n → ℝ) : Fin n → ℝ :=
-  fun i => mu i + ∑ j : A,
-    (∑ l : A, (gramA X s A)⁻¹ j l *
-      dotV (signedCol X s l.1) (fun k => y k - mu k)) * signedCol X s j.1 i
+noncomputable def activeBeta {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) (v : A → ℝ) : Fin m → ℝ :=
+  fun j => if h : j ∈ A then s j * v ⟨j, h⟩ else 0
 
-noncomputable def fullGram {n m : ℕ} (X : Fin m → Fin n → ℝ) :
-    Matrix (Fin m) (Fin m) ℝ := fun j l => dotV (X j) (X l)
+noncomputable def olsFitA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (A : Finset (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
+  ∑ i : A, ((gramA X s A)⁻¹.mulVec
+    (fun j : A => inner ℝ (signedCols X s A j) y)) i • signedCols X s A i
 
-noncomputable def olsBeta {n m : ℕ} (X : Fin m → Fin n → ℝ) (y : Fin n → ℝ) :
-    Fin m → ℝ := fun j => ∑ l : Fin m, (fullGram X)⁻¹ j l * dotV (X l) y
+noncomputable def fullOlsBeta {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
+    (s : Fin m → ℝ) (y : EuclideanSpace ℝ (Fin n)) : Fin m → ℝ :=
+  activeBeta X s Finset.univ
+    ((gramA X s Finset.univ)⁻¹.mulVec
+      (fun j : (Finset.univ : Finset (Fin m)) => inner ℝ (signedCols X s Finset.univ j) y))
 
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Fin m → Fin n → ℝ) (y : Fin n → ℝ),
-    (∀ j : Fin m, ∑ i, X j i = 0) →
-    (∀ j : Fin m, ∑ i, X j i ^ 2 = 1) →
-    (∑ i, y i = 0) →
-    LinearIndependent ℝ X →
-    ∀ (k : ℕ) (A : Finset (Fin m)) (s : Fin m → ℝ) (muPrev : Fin n → ℝ)
-      (Chat gamma : ℝ),
-      1 ≤ k → k ≤ m → A.card = k →
-      (∀ j ∈ A, |corrV X y muPrev j| = Chat) →
-      (∀ j : Fin m, |corrV X y muPrev j| ≤ Chat) →
-      (∀ j ∈ A, s j = sgnR (corrV X y muPrev j)) →
-      (∀ j : Fin m, s j = 1 ∨ s j = -1) →
-      (∀ j ∈ A, dotV (signedCol X s j) (fun i => y i - muPrev i) = Chat) →
-      (k < m →
-        (0 < gamma ∧
-          (∃ j ∉ A,
-            gamma = (Chat - corrV X y muPrev j) / (aConst X s A - aVec X s A j) ∨
-            gamma = (Chat + corrV X y muPrev j) / (aConst X s A + aVec X s A j)) ∧
-          (∀ j ∉ A,
-            (0 < (Chat - corrV X y muPrev j) / (aConst X s A - aVec X s A j) →
-              gamma ≤ (Chat - corrV X y muPrev j) / (aConst X s A - aVec X s A j)) ∧
-            (0 < (Chat + corrV X y muPrev j) / (aConst X s A + aVec X s A j) →
-              gamma ≤ (Chat + corrV X y muPrev j) / (aConst X s A + aVec X s A j))))) →
-      (k = m → gamma = Chat / aConst X s A) →
-      let muNext : Fin n → ℝ := fun i => muPrev i + gamma * uVec X s A i
-      let ybar : Fin n → ℝ := olsProj X s A y muPrev
-      let gammaBar : ℝ := Chat / aConst X s A
-      (∀ i, muNext i - muPrev i = (gamma / gammaBar) * (ybar i - muPrev i)) ∧
-      (k < m → gamma < gammaBar ∧
-        lenV (fun i => muNext i - muPrev i) < lenV (fun i => ybar i - muPrev i)) ∧
-      (k = m → gamma = gammaBar ∧ gammaBar = Chat / aConst X s A ∧
-        (∀ i, muNext i = ybar i) ∧
-        (∀ j : Fin m,
-          (if h : j ∈ A then s j * wVec X s A ⟨j, h⟩ else 0) = olsBeta X y j))
+  ∀ (n m k : ℕ) (hk1 : 1 ≤ k) (hkm : k ≤ m)
+    (X : Fin m → EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin n))
+    (hmeans : (∑ i, y i = 0) ∧ (∀ j, ∑ i, (X j) i = 0))
+    (hunit : ∀ j, ‖X j‖ = 1)
+    (hindep : LinearIndependent ℝ X)
+    (Aprev A : Finset (Fin m)) (hAprev : Aprev ⊆ A)
+    (hcardprev : Aprev.card = k - 1) (hcard : A.card = k)
+    (muPrev : EuclideanSpace ℝ (Fin n))
+    (hmuPrev : muPrev ∈ Submodule.span ℝ (Set.range (fun j : Aprev => X j.val)))
+    (c : Fin m → ℝ) (hc : ∀ j, c j = inner ℝ (X j) (y - muPrev))
+    (C : ℝ) (hC : C = sSup ((fun j => |c j|) '' Set.univ))
+    (hactive : A = {j | |c j| = C})
+    (s : Fin m → ℝ) (hs : ∀ j ∈ A, s j = Real.sign (c j))
+    (hCpos : 0 < C)
+    (hgeneric : ∃ j, j ∉ A ∧ C * innerProdA X s A j ≠ scaleA X s A * c j)
+    (gammaHat : ℝ)
+    (hgamma : if h : k = m then gammaHat = gammaBarDef C (scaleA X s A)
+      else gammaHat = gammaHatDef A c C (scaleA X s A) (innerProdA X s A))
+    (betaPrev : Fin m → ℝ) (hbetaPrev : ∀ j, j ∉ Aprev → betaPrev j = 0)
+    (hmuPrevBeta : muPrev = prediction X betaPrev)
+    (betaHat : Fin m → ℝ)
+    (hbetaHat : betaHat = betaPrev +
+      gammaHat • activeBeta X s A (weightsA X s A))
+    (muHat : EuclideanSpace ℝ (Fin n)) (hmuHat : muHat = prediction X betaHat),
+    (k < m →
+      muHat - muPrev =
+        (gammaHat / gammaBarDef C (scaleA X s A)) • (olsFitA X s A y - muPrev) ∧
+      gammaHat < gammaBarDef C (scaleA X s A) ∧
+      ‖muHat - muPrev‖ < ‖olsFitA X s A y - muPrev‖) ∧
+    (k = m →
+      gammaHat = gammaBarDef C (scaleA X s A) ∧
+      muHat = olsFitA X s Finset.univ y ∧
+      betaHat = fullOlsBeta X s y)
 
 end Audit.A3271s35

@@ -4,47 +4,70 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3892s1
 
-noncomputable def inputBits (A l : ℕ → ℝ) (t : ℝ) : ℝ :=
-  ∑' k : ℕ, if A k < t then l k else 0
+noncomputable def packetLength (l : ℕ → ℝ) (k : ℕ) : ℝ := l k
 
-noncomputable def outputBits (Q l : ℕ → ℝ) (c : ℝ) (t : ℝ) : ℝ :=
-  ∑' k : ℕ, min (l k) (max 0 (c * (t - Q k)))
+noncomputable def arrivalTime (A : ℕ → ℝ) (k : ℕ) : ℝ := A k
 
-structure FIFOSystem where
-  R : ℝ
-  T : ℝ
-  c : ℝ
-  α : ℝ → ℝ
-  A : ℕ → ℝ
-  Q : ℕ → ℝ
-  l : ℕ → ℝ
-  hR : 0 < R
-  hT : 0 ≤ T
-  hRc : R ≤ c
-  hα : Monotone α
-  hA : Monotone A
-  hQ : Monotone Q
-  hl : ∀ n : ℕ, 0 < l n
-  hA0 : 0 ≤ A 0
-  hA_fin : ∀ t : ℝ, ∃ N : ℕ, ∀ k : ℕ, N ≤ k → t ≤ A k
-  hQ_fin : ∀ t : ℝ, ∃ N : ℕ, ∀ k : ℕ, N ≤ k → t ≤ Q k
-  hcausal : ∀ n : ℕ, A n ≤ Q n
-  hnonoverlap : ∀ n : ℕ, Q n + l n / c ≤ Q (n + 1)
-  harrival : ∀ s t : ℝ, 0 ≤ s → s ≤ t →
-    inputBits A l t - inputBits A l s ≤ α (t - s)
-  hservice : ∀ t : ℝ, 0 ≤ t → ∃ s ∈ Set.Icc 0 t,
-    inputBits A l s + max 0 (R * (t - s - T)) ≤ outputBits Q l c t
-  hfin : BddAbove ((fun t : ℝ => α t / R - t) '' Set.Ici 0)
+noncomputable def serviceStart (Q : ℕ → ℝ) (k : ℕ) : ℝ := Q k
 
-noncomputable def networkCalculusBound (S : FIFOSystem) : ℝ :=
-  S.T + sSup ((fun t : ℝ => S.α t / S.R - t) '' Set.Ici 0)
+noncomputable def departureTime (c : ℝ) (Q l : ℕ → ℝ) (k : ℕ) : ℝ :=
+  serviceStart Q k + packetLength l k / c
 
-noncomputable def responseTime (S : FIFOSystem) (n : ℕ) : ℝ :=
-  S.Q n + S.l n / S.c - S.A n
+noncomputable def responseTime (c : ℝ) (A Q l : ℕ → ℝ) (k : ℕ) : ℝ :=
+  departureTime c Q l k - arrivalTime A k
+
+noncomputable def rateLatency (R T t : ℝ) : ℝ := max 0 (R * (t - T))
+
+noncomputable def packetizedInput
+    (A l : ℕ → ℝ) (I : ℝ → ℝ) : Prop :=
+  ∀ t : ℝ, I t = ∑' k : ℕ,
+    if arrivalTime A k < t then packetLength l k else 0
+
+noncomputable def packetizedOutput
+    (c : ℝ) (Q l : ℕ → ℝ) (O : ℝ → ℝ) : Prop :=
+  ∀ t : ℝ, O t = ∑' k : ℕ,
+    if departureTime c Q l k ≤ t then packetLength l k else 0
+
+noncomputable def hasArrivalCurve
+    (α : ℝ → ℝ) (I : ℝ → ℝ) : Prop :=
+  ∀ s t : ℝ, s ≤ t → I t - I s ≤ α (t - s)
+
+noncomputable def offersServiceCurve
+    (R T : ℝ) (I O : ℝ → ℝ) : Prop :=
+  ∀ t : ℝ, 0 ≤ t →
+    ∃ s : ℝ, s ∈ Set.Icc 0 t ∧
+      O t ≥ I s + rateLatency R T (t - s)
+
+noncomputable def fifoSystem
+    (R T c : ℝ) (α : ℝ → ℝ) (I O : ℝ → ℝ)
+    (A Q l : ℕ → ℝ) : Prop :=
+  (∀ k : ℕ, 0 < packetLength l k) ∧
+  Monotone (arrivalTime A) ∧
+  Monotone (serviceStart Q) ∧
+  (∀ k : ℕ, departureTime c Q l k ≤ serviceStart Q (k + 1)) ∧
+  packetizedInput A l I ∧
+  packetizedOutput c Q l O ∧
+  Monotone α ∧
+  (∀ t : ℝ, 0 ≤ α t) ∧
+  hasArrivalCurve α I ∧
+  offersServiceCurve R T I O
+
+noncomputable def networkCalculusBound (R T : ℝ) (α : ℝ → ℝ) : ℝ :=
+  T + sSup {x : ℝ | ∃ t : ℝ, 0 ≤ t ∧ x = α t / R - t}
+
+noncomputable def packetDelayBound (R T c l : ℝ) (α : ℝ → ℝ) : ℝ :=
+  networkCalculusBound R T α - l * (1 / R - 1 / c)
 
 noncomputable def claim_1 : Prop :=
-  ∀ (S : FIFOSystem) (n : ℕ),
-    responseTime S n ≤
-      networkCalculusBound S - S.l n * (1 / S.R - 1 / S.c)
+  ∀ (R T c : ℝ) (α : ℝ → ℝ) (I O : ℝ → ℝ)
+    (A Q l : ℕ → ℝ),
+    0 < R →
+    0 < c →
+    0 ≤ T →
+    R ≤ c →
+    fifoSystem R T c α I O A Q l →
+    ∀ n : ℕ,
+      responseTime c A Q l n ≤
+        packetDelayBound R T c (packetLength l n) α
 
 end Audit.A3892s1

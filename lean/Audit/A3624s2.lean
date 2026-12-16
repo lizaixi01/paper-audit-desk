@@ -4,16 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3624s2
 
-def eKneser (F : Finset (Finset ℕ)) : ℕ :=
-  (F.offDiag.filter (fun p => p.1 ∩ p.2 = ∅)).card / 2
+def starFamily (n r : ℕ) (x : ℕ) : Finset (Finset ℕ) :=
+  ((Finset.Icc 1 n).powersetCard r).filter (fun A => x ∈ A)
 
-def subfamilyCard (F : Finset (Finset ℕ)) (x : ℕ) : ℕ :=
-  (F.filter (fun A => x ∈ A)).card
+def subfamilyAt (n r : ℕ) (A : Finset (Finset ℕ)) (x : ℕ) : Finset (Finset ℕ) :=
+  A ∩ starFamily n r x
+
+def inducedEdgeCount (A : Finset (Finset ℕ)) : ℕ :=
+  (A.powersetCard 2).filter (fun s => ∃ a ∈ s, ∃ b ∈ s, a ≠ b ∧ a ∩ b = ∅) |>.card
 
 def claim_1 : Prop :=
   ∀ (n r : ℕ), r ≤ n →
-    ∀ (F : Finset (Finset ℕ)), F ⊆ (Finset.Icc 1 n).powersetCard r →
-      (eKneser F : ℤ) ≥ (Nat.choose F.card 2 : ℤ) -
-        ∑ x ∈ Finset.Icc 1 n, (Nat.choose (subfamilyCard F x) 2 : ℤ)
+    ∀ (A : Finset (Finset ℕ)), A ⊆ (Finset.Icc 1 n).powersetCard r →
+      (inducedEdgeCount A : ℤ) ≥
+        (Nat.choose A.card 2 : ℤ) -
+          ∑ x ∈ Finset.Icc 1 n, (Nat.choose (subfamilyAt n r A x).card 2 : ℤ)
 
 end Audit.A3624s2

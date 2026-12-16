@@ -8,20 +8,22 @@ namespace Sub.S3537s2
 
 theorem solution : Audit.A3537.claim_2 ↔ Audit.A3537s2.claim_1 := by
   constructor
-  · intro h
-    exfalso
-    have h1 := h (ZMod 2) 1 (by decide)
-      (fun a ha => by fin_cases a; exact absurd rfl ha; exact ⟨0, rfl⟩)
-      1 Nat.one_pos 1 1 (by decide) (by decide) rfl
-    rcases h1 with ⟨k, _, hk0, hk1, _⟩
+  · intro hA
+    have hgen : ∀ a : ZMod 2, a ≠ 0 → ∃ i : ℕ, a = (1 : ZMod 2) ^ i := by
+      intro a ha
+      have hdec : ∀ b : ZMod 2, b ≠ 0 → b = 1 := by decide
+      exact ⟨0, by simp [hdec a ha]⟩
+    obtain ⟨k, a, hk0, hk1, -⟩ :=
+      hA (ZMod 2) (1 : ZMod 2) (by decide) hgen 1 (by norm_num)
+        (1 : ZMod 2) (1 : ZMod 2) (by decide) (by decide) rfl
     omega
-  · intro h
-    exfalso
-    have hord : orderOf (1 : (ZMod 2)ˣ) = Fintype.card (ZMod 2) - 1 := by simp
-    have h1 := ((h (ZMod 2) 1 1 hord Nat.one_pos).1 1 1).2
-    have hiso : Audit.A3537s2.nIsometric1 1 (1 : (ZMod 2)ˣ) 1 :=
-      ⟨AlgEquiv.refl, fun _ _ => rfl⟩
-    rcases h1.mp hiso with ⟨k, hk0, hk1, _⟩
+  · intro hB
+    obtain ⟨hOmni, -⟩ := hB (ZMod 2) (1 : (ZMod 2)ˣ) 1
+      (by rw [orderOf_one, ZMod.card 2]) (by norm_num)
+    obtain ⟨-, hIsoIff⟩ := hOmni (1 : (ZMod 2)ˣ) (1 : (ZMod 2)ˣ)
+    have hIso : Audit.A3537s2.nIsometric1 1 (1 : (ZMod 2)ˣ) (1 : (ZMod 2)ˣ) :=
+      ⟨AlgEquiv.refl, fun x y => rfl⟩
+    obtain ⟨k, hk0, hk1, -⟩ := hIsoIff.mp hIso
     omega
 
 end Sub.S3537s2

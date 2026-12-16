@@ -4,28 +4,46 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1703s1
 
-def deg {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : Nat :=
-  (Finset.univ.filter (fun u => G.Adj v u)).card
+noncomputable def nbrs {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : Finset V :=
+  G.neighborFinset v
 
-def IsInducedMatching {V : Type} [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V)) : Prop :=
-  (∀ e ∈ M, ∃ a b, e = Sym2.mk a b ∧ G.Adj a b) ∧
-  (∀ e ∈ M, ∀ f ∈ M, e ≠ f → ∀ a b c d, e = Sym2.mk a b → f = Sym2.mk c d →
-    a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ ¬ G.Adj a c ∧ ¬ G.Adj a d ∧ ¬ G.Adj b c ∧ ¬ G.Adj b d)
+noncomputable def nbrsSet {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (X : Finset V) : Finset V :=
+  (X.biUnion (nbrs G)).filter (fun w => w ∉ X)
 
-def IsMaximumInducedMatching {V : Type} [DecidableEq V] (G : SimpleGraph V) (M : Finset (Sym2 V)) : Prop :=
-  IsInducedMatching G M ∧ ∀ N : Finset (Sym2 V), IsInducedMatching G N → N.card ≤ M.card
+noncomputable def closedNbrsSet {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (X : Finset V) : Finset V :=
+  nbrsSet G X ∪ X
+
+noncomputable def deg {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
+  (nbrs G v).card
+
+def endpoints {V : Type*} [DecidableEq V] (M : Finset (Sym2 V)) : Finset V :=
+  M.biUnion Sym2.toFinset
+
+def IsInducedMatching {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (M : Finset (Sym2 V)) : Prop :=
+  (∀ e ∈ M, e ∈ G.edgeFinset) ∧
+  (∀ x ∈ endpoints M, ∃! e, e ∈ M ∧ x ∈ e) ∧
+  (∀ x ∈ endpoints M, ∀ y ∈ endpoints M, G.Adj x y → Sym2.mk x y ∈ M)
+
+def IsMaximumInducedMatching {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (M : Finset (Sym2 V)) : Prop :=
+  IsInducedMatching G M ∧
+    ∀ M' : Finset (Sym2 V), IsInducedMatching G M' → M'.card ≤ M.card
 
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (v u₁ u₂ : V),
+  ∀ (V : Type*) [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (v u₁ u₂ : V),
     deg G v = 2 →
-    G.Adj v u₁ →
-    G.Adj v u₂ →
-    G.Adj u₁ u₂ →
-    ((∃ M : Finset (Sym2 V), IsMaximumInducedMatching G M ∧
-      ((Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M) ∨
-       (∀ a b, Sym2.mk a b ∈ M → a ≠ v ∧ a ≠ u₁ ∧ a ≠ u₂ ∧ b ≠ v ∧ b ≠ u₁ ∧ b ≠ u₂))) ∧
-     ((3 ≤ deg G u₁ ∨ 3 ≤ deg G u₂) →
+    G.Adj v u₁ → G.Adj v u₂ → G.Adj u₁ u₂ →
+    (∃ M : Finset (Sym2 V), IsMaximumInducedMatching G M ∧
+      (Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M ∨
+        ∀ x ∈ ({v, u₁, u₂} : Finset V), ∀ e ∈ M, x ∉ e)) ∧
+    ((3 ≤ deg G u₁ ∨ 3 ≤ deg G u₂) →
       ∃ M : Finset (Sym2 V), IsMaximumInducedMatching G M ∧
-        (Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M)))
+        (Sym2.mk v u₁ ∈ M ∨ Sym2.mk v u₂ ∈ M))
 
 end Audit.A1703s1

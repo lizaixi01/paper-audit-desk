@@ -4,16 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3818s18
 
-def PauliOp (n : Nat) : Type := (Fin n → ZMod 2) × (Fin n → ZMod 2) × ZMod 4
-def liftZMod2 (a : ZMod 2) : ZMod 4 := (ZMod.val a : ZMod 4)
-def mulOp (n : Nat) (a b : PauliOp n) : PauliOp n :=
-  (a.1 + b.1, a.2.1 + b.2.1,
-    a.2.2 + b.2.2 + 2 * ∑ j : Fin n, liftZMod2 (a.2.1 j) * liftZMod2 (b.1 j))
-def negOp (n : Nat) (a : PauliOp n) : PauliOp n :=
-  (a.1, a.2.1, a.2.2 + 2)
+def pauliI : Matrix (Fin 2) (Fin 2) ℂ := 1
+
+def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
+
+def pauliY : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
+
+def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
+
+def singleQubitPauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
+  ![pauliI, pauliX, pauliY, pauliZ]
+
+def pauliTensorProduct (n : ℕ) (s : Fin n → Fin 4) :
+    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=
+  Matrix.of (fun a b => ∏ i : Fin n, singleQubitPauli (s i) (a i) (b i))
+
+def pauliOperators (n : ℕ) : Set (Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) :=
+  {M | ∃ (k : Fin 4) (s : Fin n → Fin 4),
+    M = (Complex.I ^ (k : ℕ)) • pauliTensorProduct n s}
+
 def claim_1 : Prop :=
-  ∀ n : Nat, ∀ a b : PauliOp n,
-    (mulOp n a b = mulOp n b a ∨ mulOp n a b = negOp n (mulOp n b a)) ∧
-    mulOp n a a = (0, 0, 0)
+  ∀ n : ℕ, ∀ a ∈ pauliOperators n, ∀ b ∈ pauliOperators n,
+    (a * b = b * a ∨ a * b = -(b * a)) ∧ a * a = 1
 
 end Audit.A3818s18

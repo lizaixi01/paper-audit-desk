@@ -4,30 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3591s16
 
-noncomputable def degreeOf {ι : Type} [Fintype ι] (A : Matrix ι ι ℝ) (i : ι) : ℝ :=
-  ∑ j, if A i j = 0 then 0 else 1
+def IsSignedAdj {α : Type} (A : Matrix α α ℝ) : Prop :=
+  (∀ i j, A i j = (-1 : ℝ) ∨ A i j = 0 ∨ A i j = 1) ∧
+  (∀ i j, A i j = A j i) ∧
+  (∀ i, A i i = 0)
 
-noncomputable def lapOf {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
-  Matrix.diagonal (degreeOf A) - A
+def degreeMatrix {α : Type} [Fintype α] [DecidableEq α] (A : Matrix α α ℝ) : Matrix α α ℝ :=
+  Matrix.diagonal fun i => ∑ j, |A i j|
 
-def spectrumEnum {ι : Type} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) (e : ι → ℝ) : Prop :=
-  (∏ j, (Polynomial.X - Polynomial.C (e j))) = M.charpoly
+def laplacianMatrix {α : Type} [Fintype α] [DecidableEq α] (A : Matrix α α ℝ) : Matrix α α ℝ :=
+  degreeMatrix A - A
 
-def kronTerm {ν : ℕ} {n : Fin ν → ℕ} (M : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ) (t : Fin ν) :
-    Matrix (Π i, Fin (n i)) (Π i, Fin (n i)) ℝ :=
-  fun x y => if ∀ j, j ≠ t → x j = y j then M t (x t) (y t) else 0
+def cartesianProdAdj {ν : ℕ} {n : Fin ν → ℕ}
+    (A : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ) :
+    Matrix (∀ i, Fin (n i)) (∀ i, Fin (n i)) ℝ :=
+  fun u v => ∑ i, if (∀ k, k ≠ i → u k = v k) ∧ u i ≠ v i then A i (u i) (v i) else 0
+
+def kroneckerTerm {ν : ℕ} {n : Fin ν → ℕ}
+    (M : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ) (i₀ : Fin ν) :
+    Matrix (∀ i, Fin (n i)) (∀ i, Fin (n i)) ℝ :=
+  fun u v => ∏ k, if k = i₀ then M k (u k) (v k) else if u k = v k then 1 else 0
 
 def claim_1 : Prop :=
-  ∀ (ν : ℕ) (n : Fin ν → ℕ)
-    (A : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ)
-    (e : ∀ i, Fin (n i) → ℝ),
-    (∀ i a b, A i a b = A i b a) →
-    (∀ i a, A i a a = 0) →
-    (∀ i a b, A i a b = -1 ∨ A i a b = 0 ∨ A i a b = 1) →
-    (∀ i, spectrumEnum (lapOf (A i)) (e i)) →
-    ∃ eProd : (Π i, Fin (n i)) → ℝ,
-      spectrumEnum (lapOf (∑ t, kronTerm A t)) eProd ∧
-      lapOf (∑ t, kronTerm A t) = ∑ t, kronTerm (fun i => lapOf (A i)) t ∧
-      ∀ j, eProd j = ∑ i, e i (j i)
+  ∀ (ν : ℕ) (n : Fin ν → ℕ) (A : ∀ i, Matrix (Fin (n i)) (Fin (n i)) ℝ),
+    (∀ i, IsSignedAdj (A i)) →
+    laplacianMatrix (cartesianProdAdj A) =
+      ∑ i, kroneckerTerm (fun i => laplacianMatrix (A i)) i ∧
+    ∃ (μprod : (∀ i, Fin (n i)) → ℝ) (μ : ∀ i, Fin (n i) → ℝ),
+      (∀ u, μprod u = ∑ i, μ i (u i)) ∧
+      Matrix.charpoly (laplacianMatrix (cartesianProdAdj A)) =
+        ∏ u, (Polynomial.X - Polynomial.C (μprod u)) ∧
+      ∀ i, Matrix.charpoly (laplacianMatrix (A i)) =
+        ∏ j, (Polynomial.X - Polynomial.C (μ i j))
 
 end Audit.A3591s16

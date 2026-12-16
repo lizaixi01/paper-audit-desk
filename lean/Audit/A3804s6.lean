@@ -4,25 +4,73 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3804s6
 
+noncomputable def saddim (F : Type) [Field F] (W : Type) [AddCommGroup W] [Module F W]
+    (A B : Submodule F W) : ℕ :=
+  Module.finrank F ↥(A ⊔ B) - Module.finrank F ↥(A ⊓ B)
+
+def gras (F : Type) [Field F] (W : Type) [AddCommGroup W] [Module F W]
+    (ℓ : ℕ) : Set (Submodule F W) :=
+  {U | Module.finrank F ↥U = ℓ}
+
+def sph (F : Type) [Field F] (W : Type) [AddCommGroup W] [Module F W]
+    (V : Submodule F W) (ℓ t : ℕ) : Set (Submodule F W) :=
+  {U | Module.finrank F ↥U = ℓ ∧ saddim F W U V ≤ 2 * t}
+
+noncomputable def minDist (F : Type) [Field F] (W : Type) [AddCommGroup W] [Module F W]
+    (C : Set (Submodule F W)) : ℕ :=
+  sInf {n : ℕ | ∃ X ∈ C, ∃ Y ∈ C, X ≠ Y ∧ saddim F W X Y = n}
+
+def gaussq (q n ℓ : ℕ) : ℚ :=
+  ∏ i ∈ Finset.range ℓ, (((q : ℚ) ^ (n - i)) - 1) / (((q : ℚ) ^ (ℓ - i)) - 1)
+
+def sOf (t : ℕ) : ℕ := (t - 1) / 2
+
 def claim_1 : Prop :=
-  ∀ (q N ℓ t : ℕ) (C : Set (Set (Fin N → Fin q))) (V : Set (Fin N → Fin q)),
-    2 ≤ q →
-    ℓ ≤ N →
-    C.Nonempty →
-    (∀ c ∈ C, c.ncard = ℓ) →
-    (∀ X ∈ C, ∀ Y ∈ C, X ≠ Y → 2 * t ≤ (X ∪ Y).ncard - (X ∩ Y).ncard) →
-    let s := (t - 1) / 2
-    let gcq : ℕ → ℕ → ℕ := fun n k => ∏ i ∈ Finset.range k, (q ^ (n - i) - 1) / (q ^ (k - i) - 1)
-    let S := fun r : ℕ => {U : Set (Fin N → Fin q) | U.ncard = ℓ ∧ (U ∪ V).ncard - (U ∩ V).ncard ≤ 2 * r}
-    ((C.ncard : ℚ) ≤ (Nat.card {U : Set (Fin N → Fin q) | U.ncard = ℓ} : ℚ) / (S s).ncard ∧
-      (Nat.card {U : Set (Fin N → Fin q) | U.ncard = ℓ} : ℚ) / (S s).ncard = (gcq N ℓ : ℚ) / (S s).ncard ∧
-      (gcq N ℓ : ℚ) / (S s).ncard < (gcq N ℓ : ℚ) / ((q ^ (s ^ 2) * gcq ℓ s * gcq (N - ℓ) s : ℕ) : ℚ) ∧
-      (gcq N ℓ : ℚ) / ((q ^ (s ^ 2) * gcq ℓ s * gcq (N - ℓ) s : ℕ) : ℚ) < 4 * (q ^ ((ℓ - s) * (N - s - ℓ)) : ℚ)) ∧
-    ∃ C' : Set (Set (Fin N → Fin q)),
-      (∀ X ∈ C', ∀ Y ∈ C', X ≠ Y → 2 * t ≤ (X ∪ Y).ncard - (X ∩ Y).ncard) ∧
-      ((C.ncard : ℚ) ≥ (Nat.card {U : Set (Fin N → Fin q) | U.ncard = ℓ} : ℚ) / (S (t - 1)).ncard ∧
-        (Nat.card {U : Set (Fin N → Fin q) | U.ncard = ℓ} : ℚ) / (S (t - 1)).ncard = (gcq N ℓ : ℚ) / (S (t - 1)).ncard ∧
-        (gcq N ℓ : ℚ) / (S (t - 1)).ncard > (gcq N ℓ : ℚ) / (((t - 1) * q ^ ((t - 1) ^ 2) * gcq ℓ t * gcq (N - ℓ) (t - 1) : ℕ) : ℚ) ∧
-        (gcq N ℓ : ℚ) / (((t - 1) * q ^ ((t - 1) ^ 2) * gcq ℓ t * gcq (N - ℓ) (t - 1) : ℕ) : ℚ) > (1 / (16 * t) : ℚ) * (q ^ ((ℓ - t + 1) * (N - t - ℓ + 1)) : ℚ))
+  ∀ (F : Type) [Field F] [Fintype F] (W : Type) [AddCommGroup W] [Module F W]
+    [Module.Finite F W] (ℓ t : ℕ) (C : Set (Submodule F W)),
+    C ⊆ gras F W ℓ →
+    minDist F W C ≥ 2 * t →
+    ((∀ V ∈ gras F W ℓ,
+        (Nat.card ↥C : ℚ) ≤
+          (Nat.card ↥(gras F W ℓ) : ℚ) / (Nat.card ↥(sph F W V ℓ (sOf t)) : ℚ)
+        ∧ (Nat.card ↥(gras F W ℓ) : ℚ) / (Nat.card ↥(sph F W V ℓ (sOf t)) : ℚ) =
+            gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+              (Nat.card ↥(sph F W V ℓ (sOf t)) : ℚ)
+        ∧ gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+              (Nat.card ↥(sph F W V ℓ (sOf t)) : ℚ) <
+            gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+              ((Fintype.card F : ℚ) ^ (sOf t * sOf t) *
+                gaussq (Fintype.card F) ℓ (sOf t) *
+                gaussq (Fintype.card F) (Module.finrank F W - ℓ) (sOf t))
+        ∧ gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+              ((Fintype.card F : ℚ) ^ (sOf t * sOf t) *
+                gaussq (Fintype.card F) ℓ (sOf t) *
+                gaussq (Fintype.card F) (Module.finrank F W - ℓ) (sOf t)) <
+            4 * (Fintype.card F : ℚ) ^
+              (((ℓ : ℤ) - (sOf t : ℤ)) *
+                ((Module.finrank F W : ℤ) - (sOf t : ℤ) - (ℓ : ℤ))))
+      ∧ ∃ C' : Set (Submodule F W),
+          C' ⊆ gras F W ℓ ∧ C'.Nonempty ∧
+          minDist F W C' ≥ 2 * t ∧
+          ∀ V ∈ gras F W ℓ,
+            (Nat.card ↥C : ℚ) ≥
+              (Nat.card ↥(gras F W ℓ) : ℚ) / (Nat.card ↥(sph F W V ℓ (t - 1)) : ℚ)
+            ∧ (Nat.card ↥(gras F W ℓ) : ℚ) / (Nat.card ↥(sph F W V ℓ (t - 1)) : ℚ) =
+                gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+                  (Nat.card ↥(sph F W V ℓ (t - 1)) : ℚ)
+            ∧ gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+                  (Nat.card ↥(sph F W V ℓ (t - 1)) : ℚ) >
+                gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+                  (((t - 1 : ℕ) : ℚ) * (Fintype.card F : ℚ) ^ ((t - 1) * (t - 1)) *
+                    gaussq (Fintype.card F) ℓ t *
+                    gaussq (Fintype.card F) (Module.finrank F W - ℓ) (t - 1))
+            ∧ gaussq (Fintype.card F) (Module.finrank F W) ℓ /
+                  (((t - 1 : ℕ) : ℚ) * (Fintype.card F : ℚ) ^ ((t - 1) * (t - 1)) *
+                    gaussq (Fintype.card F) ℓ t *
+                    gaussq (Fintype.card F) (Module.finrank F W - ℓ) (t - 1)) >
+                (1 / (16 * (t : ℚ))) *
+                  (Fintype.card F : ℚ) ^
+                    (((ℓ : ℤ) - (t : ℤ) + 1) *
+                      ((Module.finrank F W : ℤ) - (t : ℤ) - (ℓ : ℤ) + 1)))
 
 end Audit.A3804s6

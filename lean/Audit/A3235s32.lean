@@ -1,18 +1,40 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A3235s32
 
-noncomputable def bellM (m : ℕ) (a : ℕ → ℝ) : ℝ :=
-  (∏ p ∈ Finset.range m, Real.Gamma (a (p + 1))) / Real.Gamma (∑ p ∈ Finset.range m, a (p + 1))
-noncomputable def claim_1 : Prop :=
-  ∀ (m n ell : ℕ) (lam : ℕ → ℕ → ℝ) (theta : ℕ → ℝ) (y : ℕ → ℝ),
-    0 < m → 0 < n →
-    (∀ k : ℕ, k < ell → 0 < theta (k + 1) ∧ theta (k + 1) < 1) →
-    (∑ k ∈ Finset.range ell, theta (k + 1)) = 1 →
-    (∀ i : ℕ, i < m → ∀ j : ℕ, j < n → 0 < lam (i + 1) (j + 1)) →
-    (∀ k : ℕ, k < ell → 0 < y (k + 1)) →
-    (((∏ i ∈ Finset.range m, bellM m (fun p : ℕ => lam (i + 1) (p + 1) * (∑ k ∈ Finset.range ell, theta (k + 1) * y (k + 1)))) / (∏ k ∈ Finset.range ell, Real.rpow (∏ i ∈ Finset.range m, bellM m (fun p : ℕ => lam (i + 1) (p + 1) * y (k + 1))) (theta (k + 1)))) * ((∏ j ∈ Finset.range n, bellM m (fun p : ℕ => lam (p + 1) (j + 1) * (∑ k ∈ Finset.range ell, theta (k + 1) * y (k + 1)))) / (∏ k ∈ Finset.range ell, Real.rpow (∏ j ∈ Finset.range n, bellM m (fun p : ℕ => lam (p + 1) (j + 1) * y (k + 1))) (theta (k + 1))))) ≥ (((∏ k ∈ Finset.range ell, Real.rpow (y (k + 1)) ((2 * (m : ℝ) * (n : ℝ) - (m : ℝ) - (n : ℝ)) * theta (k + 1))) / (∑ k ∈ Finset.range ell, Real.rpow (theta (k + 1) * y (k + 1)) (2 * (m : ℝ) * (n : ℝ) - (m : ℝ) - (n : ℝ)))) * (∏ i ∈ Finset.range m, (∑ j ∈ Finset.range n, lam (i + 1) (j + 1)) / (∏ j ∈ Finset.range n, lam (i + 1) (j + 1))) * (∏ j ∈ Finset.range n, (∑ i ∈ Finset.range m, lam (i + 1) (j + 1)) / (∏ i ∈ Finset.range m, lam (i + 1) (j + 1))) * (∏ k ∈ Finset.range ell, Real.rpow ((∏ i ∈ Finset.range m, (∏ j ∈ Finset.range n, lam (i + 1) (j + 1)) / (∑ j ∈ Finset.range n, lam (i + 1) (j + 1))) * (∏ j ∈ Finset.range n, (∏ i ∈ Finset.range m, lam (i + 1) (j + 1)) / (∑ i ∈ Finset.range m, lam (i + 1) (j + 1)))) (theta (k + 1))))
+noncomputable def multivariateBeta (m : ℕ) (a : ℕ → ℝ) : ℝ :=
+  (∏ j ∈ Finset.range m, Real.Gamma (a (j + 1))) /
+    Real.Gamma (∑ j ∈ Finset.range m, a (j + 1))
+def claim_1 : Prop :=
+  ∀ (m n ell : ℕ) (lam : ℕ → ℕ → ℝ) (theta y : ℕ → ℝ),
+    (∀ i ∈ Finset.Icc 1 m, ∀ j ∈ Finset.Icc 1 n, 0 < lam i j) →
+    (∀ k ∈ Finset.Icc 1 ell, 0 < theta k ∧ theta k < 1) →
+    (∑ k ∈ Finset.Icc 1 ell, theta k) = 1 →
+    (∀ k ∈ Finset.Icc 1 ell, 0 < y k) →
+    ((∏ i ∈ Finset.Icc 1 m,
+        multivariateBeta m (fun t => lam i t * (∑ k ∈ Finset.Icc 1 ell, theta k * y k))) /
+      (∏ k ∈ Finset.Icc 1 ell,
+        (∏ i ∈ Finset.Icc 1 m,
+          multivariateBeta m (fun t => lam i t * y k)) ^ theta k)) *
+      ((∏ j ∈ Finset.Icc 1 n,
+        multivariateBeta m (fun t => lam t j * (∑ k ∈ Finset.Icc 1 ell, theta k * y k))) /
+      (∏ k ∈ Finset.Icc 1 ell,
+        (∏ j ∈ Finset.Icc 1 n,
+          multivariateBeta m (fun t => lam t j * y k)) ^ theta k)) ≥
+    ((∏ k ∈ Finset.Icc 1 ell,
+        y k ^ ((2 * (m : ℝ) * (n : ℝ) - (m : ℝ) - (n : ℝ)) * theta k)) /
+      (∑ k ∈ Finset.Icc 1 ell,
+        (theta k * y k) ^ (2 * (m : ℤ) * (n : ℤ) - (m : ℤ) - (n : ℤ)))) *
+      (∏ i ∈ Finset.Icc 1 m,
+        (∑ j ∈ Finset.Icc 1 n, lam i j) / (∏ j ∈ Finset.Icc 1 n, lam i j)) *
+      (∏ j ∈ Finset.Icc 1 n,
+        (∑ i ∈ Finset.Icc 1 m, lam i j) / (∏ i ∈ Finset.Icc 1 m, lam i j)) *
+      (∏ k ∈ Finset.Icc 1 ell,
+        ((∏ i ∈ Finset.Icc 1 m,
+          (∏ j ∈ Finset.Icc 1 n, lam i j) / (∑ j ∈ Finset.Icc 1 n, lam i j)) *
+        (∏ j ∈ Finset.Icc 1 n,
+          (∏ i ∈ Finset.Icc 1 m, lam i j) / (∑ i ∈ Finset.Icc 1 m, lam i j))) ^ theta k)
 
 end Audit.A3235s32

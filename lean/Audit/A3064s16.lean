@@ -4,18 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3064s16
 
-def yOne (n k : ℕ) : ℚ :=
-  ((Nat.factorial k : ℚ)⁻¹) * ∑ j ∈ Finset.range (k + 1),
-    (Nat.choose k j : ℚ) * (j : ℚ) ^ n
+noncomputable def Fy1 (k : ℕ) (lam : ℂ) (t : ℂ) : ℂ :=
+  (lam * Complex.exp t + 1) ^ k / (Nat.factorial k : ℂ)
 
-def yTwo (n k : ℕ) : ℚ :=
-  ((Nat.factorial (2 * k) : ℚ)⁻¹) * ∑ j ∈ Finset.range (k + 1),
-    (Nat.choose k j : ℚ) * (2 : ℚ) ^ (k - j) * ∑ l ∈ Finset.range (j + 1),
-      (Nat.choose j l : ℚ) * ((2 : ℚ) * (l : ℚ) - (j : ℚ)) ^ n
+noncomputable def Fy2 (k : ℕ) (lam : ℂ) (t : ℂ) : ℂ :=
+  (lam * Complex.exp t + lam⁻¹ * Complex.exp (-t) + 2) ^ k / (Nat.factorial (2 * k) : ℂ)
+
+noncomputable def y1 (n k : ℕ) (lam : ℂ) : ℂ :=
+  iteratedDeriv n (Fy1 k lam) 0
+
+noncomputable def y2 (n k : ℕ) (lam : ℂ) : ℂ :=
+  iteratedDeriv n (Fy2 k lam) 0
 
 def claim_1 : Prop :=
-  ∀ n k : ℕ, yOne n (2 * k) =
+  ∀ n k : ℕ, y1 n (2 * k) 1 =
     ∑ j ∈ Finset.range (n / 2 + 1),
-      (Nat.choose n (2 * j) : ℚ) * (k : ℚ) ^ (n - 2 * j) * yTwo j k
+      (Nat.choose n (2 * j) : ℂ) * (k : ℂ) ^ (n - 2 * j) * y2 j k 1
 
 end Audit.A3064s16

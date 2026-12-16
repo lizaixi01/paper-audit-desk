@@ -4,63 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3629s9
 
-def quadForm {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Matrix ι ι ℝ) (i j : ι) : ℝ :=
-  ∑ a, ∑ b, (((if a = i then (1 : ℝ) else 0) - (if a = j then (1 : ℝ) else 0)) * M a b * ((if b = i then (1 : ℝ) else 0) - (if b = j then (1 : ℝ) else 0)))
+noncomputable def loopyLap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if i = j then A i i + ∑ k : Fin n, A i k else - A i j
 
-def lapL {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.diagonal (fun i => ∑ j, A i j) - A
+noncomputable def looplessLap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j => if i = j then ∑ k : Fin n, A i k else - A i j
 
-def loopyQ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  lapL A + Matrix.diagonal (fun i => A i i)
+noncomputable def augLap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+  fun i j =>
+    if hi : (i : ℕ) < n then
+      if hj : (j : ℕ) < n then loopyLap A ⟨(i : ℕ), hi⟩ ⟨(j : ℕ), hj⟩
+      else - A ⟨(i : ℕ), hi⟩ ⟨(i : ℕ), hi⟩
+    else if hj : (j : ℕ) < n then - A ⟨(j : ℕ), hj⟩ ⟨(j : ℕ), hj⟩
+    else ∑ k : Fin n, A k k
 
-def augQ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
-    Matrix (Option (Fin n)) (Option (Fin n)) ℝ :=
-  fun i j => match i, j with
-    | some x, some y => loopyQ A x y
-    | some x, none => - A x x
-    | none, some y => - A y y
-    | none, none => ∑ k, A k k
+noncomputable def stdVec {m : ℕ} (i : Fin m) : Fin m → ℝ := fun k => if k = i then 1 else 0
 
-noncomputable def kronRed {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n)) :
-    Matrix α α ℝ :=
-  Q.submatrix Subtype.val Subtype.val
-    - (Q.submatrix Subtype.val (fun x : {x : Fin n // x ∉ α} => x.val))
-      * (Q.submatrix (fun x : {x : Fin n // x ∉ α} => x.val) (fun x : {x : Fin n // x ∉ α} => x.val))⁻¹
-      * (Q.submatrix (fun x : {x : Fin n // x ∉ α} => x.val) Subtype.val)
+noncomputable def quadForm {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (v : Fin m → ℝ) : ℝ :=
+  ∑ i : Fin m, ∑ j : Fin m, v i * M i j * v j
 
-def IsPinverse {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M P : Matrix ι ι ℝ) : Prop :=
-  M * P * M = M ∧ P * M * P = P ∧ Matrix.transpose (M * P) = M * P ∧ Matrix.transpose (P * M) = P * M
+noncomputable def pinv {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
+  Classical.epsilon (fun P : Matrix (Fin m) (Fin m) ℝ =>
+    M * P * M = M ∧ P * M * P = P ∧ (M * P).IsSymm ∧ (P * M).IsSymm)
 
-def ConnectedAdj {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∀ i j, Relation.ReflTransGen (fun x y => x ≠ y ∧ 0 < A x y) i j
+noncomputable def effRes {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) (i j : Fin m) : ℝ :=
+  quadForm (pinv M) (stdVec i - stdVec j)
+
+noncomputable def schurRed {n k : ℕ} (h : k ≤ n) (Q : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  let emb : Fin k → Fin n := Fin.castLE h
+  let compl : Fin (n - k) → Fin n := fun j => ⟨k + (j : ℕ), by have := j.isLt; omega⟩
+  Q.submatrix emb emb -
+    Q.submatrix emb compl * (Q.submatrix compl compl)⁻¹ * Q.submatrix compl emb
 
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (α : Finset (Fin n))
-    (Qdag : Matrix (Fin n) (Fin n) ℝ)
-    (QredDag : Matrix α α ℝ)
-    (QhatDag : Matrix (Option (Fin n)) (Option (Fin n)) ℝ)
-    (Ldag : Matrix (Fin n) (Fin n) ℝ),
-    Matrix.transpose A = A →
-    (∀ i j, 0 ≤ A i j) →
-    ConnectedAdj A →
-    α ⊂ Finset.univ →
-    2 ≤ α.card →
-    (∀ i : Fin n, i ∈ α ↔ i.val < α.card) →
-    IsPinverse (loopyQ A) Qdag →
-    IsPinverse (kronRed (loopyQ A) α) QredDag →
-    IsPinverse (augQ A) QhatDag →
-    IsPinverse (lapL A) Ldag →
-    ((∀ i j : α,
-        quadForm Qdag i.val j.val =
-          quadForm QredDag i j)
-      ∧
-      ((∃ i, 0 < A i i) →
-        (∀ i j,
-          quadForm (loopyQ A)⁻¹ i j =
-            quadForm QhatDag (some i) (some j))
-        ∧
-        (∀ i j, quadForm Qdag i j ≤ quadForm Ldag i j)))
+  ∀ (n k : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (_h2 : 2 ≤ k) (hk : k < n),
+    A.IsSymm →
+    (∀ i j : Fin n, 0 ≤ A i j) →
+    A.IsIrreducible →
+    let Q := loopyLap A
+    let L := looplessLap A
+    let Qhat := augLap A
+    let Qred := schurRed (Nat.le_of_lt hk) Q
+    let R : Matrix (Fin n) (Fin n) ℝ := fun i j => effRes Q i j
+    let Rbar : Matrix (Fin n) (Fin n) ℝ := fun i j => effRes L i j
+    (∀ i j : Fin k,
+      R (Fin.castLE (Nat.le_of_lt hk) i) (Fin.castLE (Nat.le_of_lt hk) j)
+        = effRes Qred i j) ∧
+    ((∃ i : Fin n, 0 < A i i) →
+      (∀ i j : Fin n,
+        R i j = quadForm Q⁻¹ (stdVec i - stdVec j) ∧
+        R i j = effRes Qhat (Fin.castSucc i) (Fin.castSucc j)) ∧
+      (∀ i j : Fin n, R i j ≤ Rbar i j))
 
 end Audit.A3629s9

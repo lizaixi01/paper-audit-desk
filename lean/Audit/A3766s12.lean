@@ -4,28 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3766s12
 
-open MeasureTheory Real
+open MeasureTheory
+open scoped BigOperators
 
-noncomputable def laplaceDensity (lam : ℝ) (x : ℝ) : ℝ :=
-  Real.exp (-(|x|) / lam) / (2 * lam)
+noncomputable def laplaceDensity (scale x : ℝ) : ℝ :=
+  (2 * scale)⁻¹ * Real.exp (-|x| / scale)
 
-noncomputable def laplaceMeasure (lam : ℝ) : Measure ℝ :=
-  volume.withDensity (fun x => ENNReal.ofReal (laplaceDensity lam x))
+noncomputable def laplaceMeasure (scale : ℝ) : Measure ℝ :=
+  Measure.withDensity volume
+    (fun x => ENNReal.ofReal (laplaceDensity scale x))
+
+noncomputable def sqLocalAverage
+    {D : Type*} [MeasurableSpace D]
+    (g : D → ℝ) (scale : ℝ) (n : ℕ) (sample : Fin n → D × ℝ) : ℝ :=
+  (∑ i : Fin n, (g (sample i).1 + (sample i).2)) / (n : ℝ)
+
+noncomputable def sqLocalOutput
+    {D : Type*} [MeasurableSpace D]
+    (mu : Measure D) (g : D → ℝ) (scale : ℝ) (n : ℕ) : Measure ℝ :=
+  Measure.map (sqLocalAverage g scale n)
+    (Measure.pi fun _ : Fin n => mu.prod (laplaceMeasure scale))
 
 def claim_1 : Prop :=
-  ∃ c : ℝ, 0 < c ∧
-    ∀ (D : Type) (_ : MeasurableSpace D) (μ : Measure D) [IsProbabilityMeasure μ],
-      ∀ ε b τ β : ℝ,
-        0 < ε → 0 < b → 0 < τ → τ < 1 → 0 < β → β < 1 →
-        ∀ n : ℕ,
-          (n : ℝ) ≥ c * (Real.log (1 / β) / Real.log 2 * b ^ 2) / (ε ^ 2 * τ ^ 2) →
-          ∀ g : D → ℝ,
-            (∀ u : D, |g u| ≤ b) →
-            Measurable g →
-            let joint : Measure (Fin n → D × ℝ) :=
-              Measure.pi (fun _ : Fin n => μ.prod (laplaceMeasure (2 * b / ε)))
-            let out : (Fin n → D × ℝ) → ℝ :=
-              fun ω => (∑ i : Fin n, (g (ω i).1 + (ω i).2)) / n
-            joint {ω | |out ω - ∫ u, g u ∂μ| ≤ τ} ≥ ENNReal.ofReal (1 - β)
+  ∀ (D : Type*) [MeasurableSpace D]
+    (mu : Measure D) [IsProbabilityMeasure mu]
+    (g : D → ℝ) (b eps tau beta : ℝ) (n : ℕ),
+    0 < eps → 0 < tau → 0 < b → 0 < beta → beta < 1 →
+    Measurable g →
+    (∀ u, |g u| ≤ b) →
+    (∃ C : ℝ, 0 < C ∧ ∀ c : ℝ, C ≤ c →
+      (n : ℝ) ≥ c *
+        ((Real.logb 2 (1 / beta) * b ^ 2) / (eps ^ 2 * tau ^ 2))) →
+    1 - beta ≤
+      (sqLocalOutput mu g (2 * b / eps) n
+        {x | |x - ∫ u, g u ∂mu| ≤ tau}).toReal
 
 end Audit.A3766s12

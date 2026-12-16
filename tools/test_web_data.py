@@ -2,7 +2,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -51,7 +51,7 @@ class SlimTest(unittest.TestCase):
         out = web_data.slim_claim({'id': 'x', 'result': None, 'judge': None, 'attached': None})
         self.assertEqual(out, {'id': 'x', 'result': None, 'judge': None})
 
-    def test_three_files(self):
+    def test_output_files(self):
         form = {'id': 'A1', 'paper': 'p', 'user': 'u', 'version': 'v1', 'issue': 7, 'at': 't',
                 'coverage': {'main': 'Thm 1'}, 'skipped': [{'label': 'L', 'why': 'w'}]}
         lean = {'forms': {'A1': form, 'A2': {'id': 'A2', 'paper': 'p', 'user': 'v', 'all_skipped': True, 'skipped': []}},
@@ -77,6 +77,43 @@ class SlimTest(unittest.TestCase):
 
 def _claim(cid, user, status='refuted', **kw):
     return {'id': cid, 'form': cid.split('.')[0], 'user': user, 'status': status, **kw}
+
+
+class BulletinTest(unittest.TestCase):
+    def write(self, d, **files):
+        for name, value in files.items():
+            (Path(d) / (name + '.json')).write_text(json.dumps(value), encoding='utf-8')
+
+    def test_keeps_only_rows_and_fields_the_bulletin_reads(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, overview={'found': [{'paper': 'p1', 'stage': 'published'}], 'sections': {'early': ['p2'], 'x': 1}, 'audited': ['z']},
+                       tasks=[{'id': 'p1', 'title': 'T1', 'why': '长'}, {'id': 's', 'title': 'S', 'spotlight': '名家', 'citations': 3},
+                              {'id': 'idle', 'title': 'I', 'spotlight': '没人拿分'}, {'id': 'other', 'title': 'O'}],
+                       lean_credits=[{'user': 'u', 'paper': 's', 'kind': 'main', 'points': 9, 'source': 'desk', 'at': 't'}, {'user': 'u', 'paper': 'other', 'points': 1}],
+                       findings=[{'paper': 'p1', 'sev': '实质性', 'title': 'Thm', 'text': '长'}, {'paper': 'other', 'title': 'x'}],
+                       activity={'users': {'u': {'2026-12-16': 9, '2026-12-07': 2, '2026-10-01': 5}, 'old': {'2026-10-01': 1}}})
+            got = web_data.bulletin(Path(d))
+        self.assertEqual(got, {
+            'overview': {'found': [{'paper': 'p1', 'stage': 'published'}], 'sections': {'early': ['p2']}},
+            'tasks': [{'id': 'p1', 'title': 'T1'}, {'id': 's', 'title': 'S', 'spotlight': '名家', 'citations': 3}],
+            'lean_credits': [{'user': 'u', 'paper': 's', 'kind': 'main', 'points': 9, 'source': 'desk'}],
+            'findings': [{'paper': 'p1', 'sev': '实质性', 'title': 'Thm'}],
+            'activity': {'users': {'u': {'2026-12-16': 9, '2026-12-07': 2}}},
+        })
+
+    def test_bad_data_never_blocks_the_sync(self):
+        with tempfile.TemporaryDirectory() as d, redirect_stderr(io.StringIO()) as err:
+            self.write(d, lean={'forms': {}, 'claims': {}}, overview={}, tasks=[], lean_credits=[], findings=[],
+                       activity={'users': {'u': {'坏日期': 1}}})
+            self.assertEqual(sorted(web_data.render(Path(d) / 'lean.json')), ['detail', 'index', 'list'])
+        self.assertIn('::warning::', err.getvalue())
+
+    def test_written_only_when_every_source_is_there(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, lean={'forms': {}, 'claims': {}}, overview={}, tasks=[], lean_credits=[], findings=[])
+            self.assertNotIn('bulletin', web_data.render(Path(d) / 'lean.json'))
+            self.write(d, activity={})
+            self.assertIn('bulletin', web_data.render(Path(d) / 'lean.json'))
 
 
 class ViewTest(unittest.TestCase):

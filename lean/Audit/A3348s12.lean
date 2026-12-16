@@ -4,25 +4,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3348s12
 
-def solutionNumber (F : Type) [Field F] [DecidableEq F]
-    (D : Finset F) (k : Nat) (b : F) : Nat :=
-  ((D.powerset.filter fun s : Finset F => s.card = k ∧ (∑ x ∈ s, x) = b).card)
+open Classical in
+noncomputable def Ncount (K : Type*) [Field K] [Fintype K] (k : ℕ) (b : K) (D : Finset K) : ℕ :=
+  ((Finset.powersetCard k D).filter (fun s => ∑ x ∈ s, x = b)).card
 
 def claim_1 : Prop :=
-  ∀ (p q n k : Nat) (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F p],
-    Fintype.card F = q →
-    Nat.Prime p →
-    p < q →
-    ∀ (D : Finset F),
-      D.card = n →
-      1 ≤ k →
-      k ≤ n →
-      n ≤ q - 2 →
-      ∀ (b : F),
-        |((solutionNumber F D k b : Rat) -
-            (1 / (q : Rat)) * (Nat.choose n k : Rat))| ≤
-          (((q : Rat) - (p : Rat)) / (q : Rat)) *
-            (Nat.choose (k + q - n - 2) (q - n - 2) : Rat) *
-            (Nat.choose (q / p - 1) (k / p) : Rat)
+  ∀ (p : ℕ) (K : Type*) [Field K] [Fintype K] [CharP K p] (D : Finset K) (k : ℕ) (b : K),
+    p < Fintype.card K →
+    1 ≤ k →
+    k ≤ D.card →
+    D.card ≤ Fintype.card K - 2 →
+    |(Ncount K k b D : ℝ) - (1 / (Fintype.card K : ℝ)) * (D.card.choose k : ℝ)| ≤
+      ((Fintype.card K - p : ℝ) / (Fintype.card K : ℝ)) *
+        (Nat.choose (k + Fintype.card K - D.card - 2) (Fintype.card K - D.card - 2) : ℝ) *
+        (Nat.choose (Fintype.card K / p - 1) (k / p) : ℝ)
 
 end Audit.A3348s12

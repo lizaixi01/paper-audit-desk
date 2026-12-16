@@ -4,24 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3816s70
 
-noncomputable def l2NormC {n : ℕ} (x : Fin n → ℂ) : ℝ :=
-  Real.sqrt (∑ i, ‖x i‖ ^ 2)
+noncomputable def vecNorm2 {n : ℕ} (v : Fin n → ℂ) : ℝ :=
+  Real.sqrt (∑ i, ‖v i‖ ^ 2)
 
-noncomputable def bilinearFormC {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
+noncomputable def matForm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ)
     (x y : Fin n → ℂ) : ℂ :=
-  ∑ i, ∑ j, x i * M i j * y j
+  ∑ i, ∑ j, x i * A i j * y j
 
-noncomputable def operatorNorm22 {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
-  sSup {t : ℝ | ∃ x y : Fin n → ℂ, x ≠ 0 ∧ y ≠ 0 ∧
-    t = ‖bilinearFormC M x y‖ / (l2NormC x * l2NormC y)}
+noncomputable def specNormMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
+  sSup {r : ℝ | ∃ x y : Fin n → ℂ, x ≠ 0 ∧ y ≠ 0 ∧
+    r = ‖matForm A x y‖ / (vecNorm2 x * vecNorm2 y)}
 
-noncomputable def nearestSingularDist {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
-  sInf {t : ℝ | ∃ X : Matrix (Fin n) (Fin n) ℂ, Matrix.det X = 0 ∧
-    t = operatorNorm22 (A - X)}
-
-noncomputable def claim_1 : Prop :=
-  ∀ n : ℕ, 0 < n → ∀ A : Matrix (Fin n) (Fin n) ℂ,
-    Matrix.det A ≠ 0 →
-    nearestSingularDist A = (operatorNorm22 (A⁻¹))⁻¹
+def claim_1 : Prop :=
+  ∀ n : ℕ, 0 < n →
+    ∀ A : Matrix (Fin n) (Fin n) ℂ, A.det ≠ 0 →
+      ∃ X : Matrix (Fin n) (Fin n) ℂ,
+        X.det = 0 ∧ X = A⁻¹ ∧
+        specNormMat (A - X) = (specNormMat A⁻¹)⁻¹ ∧
+        ∀ Y : Matrix (Fin n) (Fin n) ℂ, Y.det = 0 →
+          specNormMat (A - Y) ≥ specNormMat (A - X)
 
 end Audit.A3816s70

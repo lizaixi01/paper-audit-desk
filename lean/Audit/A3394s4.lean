@@ -4,30 +4,30 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3394s4
 
-noncomputable def delta_F (K : Type*) [Field K] [Fintype K] (F : K → K) (a b : K) : ℕ :=
-  Nat.card {x : K // F (x + a) - F x = b}
+def deltaF (K : Type*) [Field K] [Fintype K] [DecidableEq K] (d : ℕ) (a b : K) : ℕ :=
+  (Finset.univ.filter (fun x : K => (x + a) ^ d - x ^ d = b)).card
 
-noncomputable def claim_1 : Prop :=
-  ∀ (m k : ℕ) (K : Type*) [Field K] [Fintype K] [CharP K 2],
-  Fintype.card K = 2^(2*m) →
-  0 < m →
-  0 < k →
-  Nat.gcd k (2^m + 1) = 1 →
-  let q : ℕ := 2^m
-  let F : K → K := fun x => x^(k * (q - 1))
-  let ω₀ := Nat.card {b : K // delta_F K F (1 : K) b = 0}
-  let ω₂ := Nat.card {b : K // delta_F K F (1 : K) b = 2}
-  let ω₄ := Nat.card {b : K // delta_F K F (1 : K) b = 4}
-  let ωⱼ := Nat.card {b : K // delta_F K F (1 : K) b = (q - 2 : ℕ)}
-  (∀ b : K, b ≠ 0 → b ≠ 1 → delta_F K F (1 : K) b ≤ 2) ∧
-  (m % 2 = 0 →
-    ω₀ = 2^(2*m-1) + 2^(m-1) - 2 ∧
-    ω₂ = 2^(2*m-1) - 2^(m-1) + 1 ∧
-    ωⱼ = 1) ∧
-  (m % 2 = 1 →
-    ω₀ = 2^(2*m-1) + 2^(m-1) - 1 ∧
-    ω₂ = 2^(2*m-1) - 2^(m-1) - 1 ∧
-    ω₄ = 1 ∧
-    ωⱼ = 1)
+def cntDS (K : Type*) [Field K] [Fintype K] [DecidableEq K] (d i : ℕ) : ℕ :=
+  (Finset.univ.filter (fun b : K => deltaF K d 1 b = i)).card
+
+def claim_1 : Prop :=
+  ∀ (m k : ℕ), 0 < m → 0 < k → Nat.gcd k (2 ^ m + 1) = 1 →
+    ∀ (K : Type) (_ : Field K) (_ : Fintype K), CharP K 2 →
+      Fintype.card K = 2 ^ (2 * m) →
+      let d : ℕ := k * (2 ^ m - 1)
+      -- locally-APN: max { δ_F(1,b) : b ∈ F_{q^2} \ F_2 } = 2
+      ((∀ b : K, b ≠ 0 → b ≠ 1 → @deltaF K _ _ (Classical.decEq K) d 1 b ≤ 2) ∧
+        ∃ b : K, b ≠ 0 ∧ b ≠ 1 ∧ @deltaF K _ _ (Classical.decEq K) d 1 b = 2) ∧
+      (Even m →
+        @cntDS K _ _ (Classical.decEq K) d 0 = 2 ^ (2 * m - 1) + 2 ^ (m - 1) - 2 ∧
+        @cntDS K _ _ (Classical.decEq K) d 2 = 2 ^ (2 * m - 1) - 2 ^ (m - 1) + 1 ∧
+        @cntDS K _ _ (Classical.decEq K) d (2 ^ m - 2) = 1 ∧
+        (∀ i : ℕ, i ≠ 0 → i ≠ 2 → i ≠ 2 ^ m - 2 → @cntDS K _ _ (Classical.decEq K) d i = 0)) ∧
+      (Odd m →
+        @cntDS K _ _ (Classical.decEq K) d 0 = 2 ^ (2 * m - 1) + 2 ^ (m - 1) - 1 ∧
+        @cntDS K _ _ (Classical.decEq K) d 2 = 2 ^ (2 * m - 1) - 2 ^ (m - 1) - 1 ∧
+        @cntDS K _ _ (Classical.decEq K) d 4 = 1 ∧
+        @cntDS K _ _ (Classical.decEq K) d (2 ^ m - 2) = 1 ∧
+        (∀ i : ℕ, i ≠ 0 → i ≠ 2 → i ≠ 4 → i ≠ 2 ^ m - 2 → @cntDS K _ _ (Classical.decEq K) d i = 0))
 
 end Audit.A3394s4

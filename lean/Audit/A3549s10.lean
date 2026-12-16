@@ -4,31 +4,59 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3549s10
 
+def RPlusE (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S) : Set S :=
+  {z | ∃ r : R, ∃ e : E, z = algebraMap R S r + (e : S)}
+
+def JoinSet (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S) : Set (R × S) :=
+  {x | ∃ r : R, ∃ e : E,
+    x = (r, algebraMap R S r + (e : S))}
+
+def JE (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S) (J : Ideal R) : Submodule R S :=
+  Submodule.span R
+    {z | ∃ j : R, j ∈ J ∧ ∃ e : E,
+      z = algebraMap R S j * (e : S)}
+
+def JExtensionSet (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S) (J : Ideal R) : Set S :=
+  {z | ∃ j : R, j ∈ J ∧ ∃ a : JE R S E J,
+    z = algebraMap R S j + (a : S)}
+
+def JOneSet (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S) (J : Ideal R) : Set (R × S) :=
+  {x | x ∈ JoinSet R S E ∧ x.1 ∈ J}
+
+def JTwoSet (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S) (J : Ideal R) : Set (R × S) :=
+  {x | x ∈ JoinSet R S E ∧ x.2 ∈ JExtensionSet R S E J}
+
+def JZeroSet (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S) (J : Ideal R) : Set (R × S) :=
+  {x | ∃ j : R, j ∈ J ∧ ∃ a : JE R S E J,
+    x = (j, algebraMap R S j + (a : S))}
+
 def claim_1 : Prop :=
-  ∀ (R : Type) [CommRing R] (T : Type) [CommRing T] [Algebra R T]
-    [IsFractionRing R T] (E : Submodule R T),
-    (∀ e ∈ E, ∀ f ∈ E, e * f ∈ E) →
-    let ι : R → T := algebraMap R T
-    let RplusE : Set T := {z | ∃ r : R, ∃ e ∈ E, z = ι r + e}
-    let RjoinE : Set (R × T) := {p | ∃ r : R, ∃ e ∈ E, p = (r, ι r + e)}
-    let JE : Set T :=
-      (AddSubmonoid.closure {z | ∃ j : R, ∃ e ∈ E, z = ι j * e} : AddSubmonoid T)
-    let JRE : Set T :=
-      (AddSubmonoid.closure {z | ∃ j : R, ∃ y ∈ RplusE, z = ι j * y} : AddSubmonoid T)
+  ∀ (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
+    (E : Submodule R S),
+    (∀ x ∈ E, ∀ y ∈ E, x * y ∈ E) →
     ∀ (J : Ideal R),
-      let J1 : Set (R × T) := {p | p ∈ RjoinE ∧ p.1 ∈ J}
-      let J2 : Set (R × T) := {p | p ∈ RjoinE ∧ p.2 ∈ JRE}
-      let J0 : Set (R × T) :=
-        (AddSubmonoid.closure
-          {z | ∃ j ∈ (J : Set R), ∃ x ∈ RjoinE, z = ((j, ι j) : R × T) * x} :
-          AddSubmonoid (R × T))
-      let Jcal : Set (R × T) := J1 ∩ J2
-      let JplusE : Set T := {z | ∃ j ∈ (J : Set R), ∃ e ∈ E, z = ι j + e}
-      (J1 = {p | p ∈ RjoinE ∧ p.1 ∈ J ∧ p.2 ∈ RplusE} ∧
-        J1 = {p | p ∈ RjoinE ∧ p.1 ∈ J ∧ p.2 ∈ JplusE} ∧
-        J1 = {p | ∃ j ∈ (J : Set R), ∃ e ∈ E, p = (j, ι j + e)}) ∧
-      (J0 = {p | ∃ j ∈ (J : Set R), ∃ a ∈ JE, p = (j, ι j + a)}) ∧
-      (Jcal = {p | p ∈ RjoinE ∧ p.1 ∈ J ∧ p.2 ∈ JRE}) ∧
-      (J0 ⊆ J1 ∩ J2)
+      (JOneSet R S E J =
+          {x | x ∈ JoinSet R S E ∧ x.1 ∈ J ∧
+            x.2 ∈ RPlusE R S E}) ∧
+        (JOneSet R S E J =
+          {x | x ∈ JoinSet R S E ∧ x.1 ∈ J ∧
+            x.2 ∈ JExtensionSet R S E J}) ∧
+        (JOneSet R S E J =
+          {x | ∃ j : R, j ∈ J ∧ ∃ e : E,
+            x = (j, algebraMap R S j + (e : S))}) ∧
+      (JZeroSet R S E J =
+        {x | ∃ j : R, j ∈ J ∧ ∃ a : JE R S E J,
+          x = (j, algebraMap R S j + (a : S))}) ∧
+      ((JOneSet R S E J ∩ JTwoSet R S E J) =
+        {x | x ∈ JoinSet R S E ∧ x.1 ∈ J ∧
+          x.2 ∈ JExtensionSet R S E J}) ∧
+      (JZeroSet R S E J ⊆ JOneSet R S E J ∩ JTwoSet R S E J)
 
 end Audit.A3549s10

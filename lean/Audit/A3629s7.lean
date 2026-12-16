@@ -4,76 +4,87 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3629s7
 
-def embAlpha {n m : ℕ} (h : m ≤ n) : Fin m → Fin n :=
-  fun i => ⟨i.val, Nat.lt_of_lt_of_le i.isLt h⟩
+def embA (k m : ℕ) : Fin k → Fin (k + m) :=
+  Fin.castAdd m
 
-def embInterior {n m : ℕ} (h : m ≤ n) : Fin (n - m) → Fin n :=
-  fun j => ⟨m + j.val, by have hj := j.isLt; omega⟩
+def embB (k m : ℕ) : Fin m → Fin (k + m) :=
+  Fin.natAdd k
 
-noncomputable def schurAlpha {n m : ℕ} (h : m ≤ n) (M : Matrix (Fin n) (Fin n) ℝ) :
-    Matrix (Fin m) (Fin m) ℝ :=
-  M.submatrix (embAlpha h) (embAlpha h)
-    - M.submatrix (embAlpha h) (embInterior h)
-      * (M.submatrix (embInterior h) (embInterior h))⁻¹
-      * M.submatrix (embInterior h) (embAlpha h)
+def adjToL {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.diagonal (fun i => ∑ j, A i j) - A
 
-noncomputable def accompanyingAlpha {n m : ℕ} (h : m ≤ n) (M : Matrix (Fin n) (Fin n) ℝ) :
-    Matrix (Fin m) (Fin (n - m)) ℝ :=
-  - M.submatrix (embAlpha h) (embInterior h)
-    * (M.submatrix (embInterior h) (embInterior h))⁻¹
+def adjToQ {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  adjToL A + Matrix.diagonal (fun i => A i i)
 
-def reducedAdjacency {m : ℕ} (R : Matrix (Fin m) (Fin m) ℝ) :
-    Matrix (Fin m) (Fin m) ℝ :=
-  Matrix.of fun i j => if i = j then ∑ k, R i k else - R i j
-
-def irreducibleMat {k : ℕ} (M : Matrix (Fin k) (Fin k) ℝ) : Prop :=
+def IrrMat {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ i j, Relation.ReflTransGen (fun a b => a ≠ b ∧ M a b ≠ 0) i j
 
-def interiorConnected {n m : ℕ} (h : m ≤ n) (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∀ a b : Fin (n - m),
-    Relation.ReflTransGen
-      (fun x y => x ≠ y ∧ A (embInterior h x) (embInterior h y) ≠ 0) a b
+noncomputable def schurRed (k m : ℕ) (M : Matrix (Fin (k + m)) (Fin (k + m)) ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  M.submatrix (embA k m) (embA k m)
+    - M.submatrix (embA k m) (embB k m)
+      * (M.submatrix (embB k m) (embB k m))⁻¹
+      * M.submatrix (embB k m) (embA k m)
 
-def positiveMat {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) : Prop :=
-  ∀ i j, 0 < M i j
+noncomputable def accompanyingMat (k m : ℕ) (M : Matrix (Fin (k + m)) (Fin (k + m)) ℝ) :
+    Matrix (Fin k) (Fin m) ℝ :=
+  - M.submatrix (embA k m) (embB k m)
+    * (M.submatrix (embB k m) (embB k m))⁻¹
+
+noncomputable def redAdj (k m : ℕ) (A : Matrix (Fin (k + m)) (Fin (k + m)) ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  - schurRed k m (adjToQ A)
+    + Matrix.diagonal
+        (fun i => ∑ j, if j ≠ i then schurRed k m (adjToQ A) i j else 0)
+
+def interiorDiag (k m : ℕ) (A : Matrix (Fin (k + m)) (Fin (k + m)) ℝ) :
+    Matrix (Fin m) (Fin m) ℝ :=
+  Matrix.diagonal (fun j => A (embB k m j) (embB k m j))
+
+noncomputable def interiorFactor (k m : ℕ) (A : Matrix (Fin (k + m)) (Fin (k + m)) ℝ) :
+    Matrix (Fin m) (Fin m) ℝ :=
+  ((1 : Matrix (Fin m) (Fin m) ℝ)
+    + interiorDiag k m A
+      * ((adjToL A).submatrix (embB k m) (embB k m))⁻¹)⁻¹
+
+noncomputable def smatMat (k m : ℕ) (A : Matrix (Fin (k + m)) (Fin (k + m)) ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  accompanyingMat k m (adjToL A)
+    * interiorFactor k m A
+    * interiorDiag k m A
+    * (accompanyingMat k m (adjToL A)).transpose
 
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (hmn : m ≤ n) (hm2 : 2 ≤ m) (hlt : m < n)
-    (Q A L : Matrix (Fin n) (Fin n) ℝ),
+  ∀ (k m : ℕ) (A : Matrix (Fin (k + m)) (Fin (k + m)) ℝ),
+    2 ≤ k →
+    1 ≤ m →
     A.IsSymm →
     (∀ i j, 0 ≤ A i j) →
-    (∀ i, 0 ≤ A i i) →
-    L = Matrix.diagonal (fun i => ∑ j, A i j) - A →
-    Q = L + Matrix.diagonal (fun i => A i i) →
-    Q.IsSymm →
-    irreducibleMat Q →
-    (irreducibleMat (schurAlpha hmn Q))
-    ∧
-    ((∀ i j : Fin m, schurAlpha hmn Q i j ≤ Q (embAlpha hmn i) (embAlpha hmn j))
-      ∧ (∀ i j : Fin m,
-          reducedAdjacency (schurAlpha hmn Q) i j ≥ A (embAlpha hmn i) (embAlpha hmn j)))
-    ∧
-    (∃ S : Matrix (Fin m) (Fin m) ℝ,
-      S = accompanyingAlpha hmn L
-        * (1 + Matrix.diagonal (fun j => A (embInterior hmn j) (embInterior hmn j))
-          * (L.submatrix (embInterior hmn) (embInterior hmn))⁻¹)⁻¹
-        * Matrix.diagonal (fun j => A (embInterior hmn j) (embInterior hmn j))
-        * (accompanyingAlpha hmn L).transpose
-      ∧ S.IsSymm
-      ∧ (∀ i j, 0 ≤ S i j)
-      ∧ schurAlpha hmn Q
-          = schurAlpha hmn L
-            + Matrix.diagonal (fun i => A (embAlpha hmn i) (embAlpha hmn i)) + S
-      ∧ (∀ i : Fin m,
-          reducedAdjacency (schurAlpha hmn Q) i i
-            = A (embAlpha hmn i) (embAlpha hmn i)
-              + ∑ j : Fin (n - m),
-                  accompanyingAlpha hmn Q i j
-                    * A (embInterior hmn j) (embInterior hmn j))
-      ∧ (interiorConnected hmn A
-          → (∀ i : Fin m, ∃ j : Fin (n - m),
-              A (embAlpha hmn i) (embInterior hmn j) ≠ 0)
-          → (∃ j : Fin (n - m), 0 < A (embInterior hmn j) (embInterior hmn j))
-          → positiveMat S ∧ positiveMat (accompanyingAlpha hmn Q)))
+    IrrMat A →
+    adjToQ A = adjToL A + Matrix.diagonal (fun i => A i i) ∧
+    IrrMat (schurRed k m (adjToQ A)) ∧
+    (∀ i j,
+      schurRed k m (adjToQ A) i j
+        ≤ (adjToQ A).submatrix (embA k m) (embA k m) i j ∧
+      A.submatrix (embA k m) (embA k m) i j ≤ redAdj k m A i j) ∧
+    (schurRed k m (adjToQ A)
+        = schurRed k m (adjToL A)
+          + Matrix.diagonal (fun i => A (embA k m i) (embA k m i))
+          + smatMat k m A ∧
+      (smatMat k m A).IsSymm ∧
+      (∀ i j, 0 ≤ smatMat k m A i j) ∧
+      ∀ i,
+        redAdj k m A i i
+          = A (embA k m i) (embA k m i)
+            + ∑ j,
+                accompanyingMat k m (adjToQ A) i j
+                  * A (embB k m j) (embB k m j)) ∧
+    ((∀ a b : Fin m,
+        Relation.ReflTransGen
+          (fun x y => x ≠ y ∧ 0 < A (embB k m x) (embB k m y)) a b) →
+     (∀ i : Fin k, ∃ j : Fin m, 0 < A (embA k m i) (embB k m j)) →
+     (∃ j : Fin m, 0 < A (embB k m j) (embB k m j)) →
+     (∀ i j, 0 < smatMat k m A i j) ∧
+     (∀ i j, 0 < accompanyingMat k m (adjToQ A) i j))
 
 end Audit.A3629s7

@@ -4,61 +4,60 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3319s4
 
-def PlanePoint := ℝ × ℝ
+def fst (p : ℝ × ℝ) : ℝ := p.1
 
-def OnLine (a b p : PlanePoint) : Prop :=
-  (b.1 - a.1) * (p.2 - a.2) = (b.2 - a.2) * (p.1 - a.1)
+def snd (p : ℝ × ℝ) : ℝ := p.2
 
-def GeneralPosition (P : Finset PlanePoint) : Prop :=
-  ∀ p ∈ P, ∀ q ∈ P, ∀ r ∈ P,
-    p ≠ q → q ≠ r → p ≠ r → ¬ OnLine p q r
+def GeneralPosition (X : Finset (ℝ × ℝ)) : Prop :=
+  ∀ p ∈ X, ∀ q ∈ X, ∀ r ∈ X, p ≠ q → p ≠ r → q ≠ r →
+    ¬ ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
+      a * fst p + b * snd p = c ∧ a * fst q + b * snd q = c ∧ a * fst r + b * snd r = c
 
-def SupportingAbove (P : Finset PlanePoint) (p : PlanePoint) : Prop :=
-  ∃ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
-    ∀ q ∈ P, a * q.1 + b * q.2 ≥ a * p.1 + b * p.2
+def InConvexPosition (X : Finset (ℝ × ℝ)) : Prop :=
+  ∀ p ∈ X, p ∉ convexHull ℝ ((X.erase p : Finset (ℝ × ℝ)) : Set (ℝ × ℝ))
 
-def SupportingBelow (P : Finset PlanePoint) (p : PlanePoint) : Prop :=
-  ∃ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
-    ∀ q ∈ P, a * q.1 + b * q.2 ≤ a * p.1 + b * p.2
+def IsCup (X : Finset (ℝ × ℝ)) : Prop :=
+  InConvexPosition X ∧
+  ∀ p ∈ X, ∃ m b : ℝ,
+    snd p = m * fst p + b ∧
+    ∀ q ∈ X, q ≠ p → m * fst q + b ≤ snd q
 
-def IsKCup (P : Finset PlanePoint) (k : ℕ) : Prop :=
-  P.card = k ∧ ∀ p ∈ P, SupportingAbove P p
+def IsCap (X : Finset (ℝ × ℝ)) : Prop :=
+  InConvexPosition X ∧
+  ∀ p ∈ X, ∃ m b : ℝ,
+    snd p = m * fst p + b ∧
+    ∀ q ∈ X, q ≠ p → snd q ≤ m * fst q + b
 
-def IsKCap (P : Finset PlanePoint) (k : ℕ) : Prop :=
-  P.card = k ∧ ∀ p ∈ P, SupportingBelow P p
+def HasCup (X : Finset (ℝ × ℝ)) (k : ℕ) : Prop :=
+  ∃ Y : Finset (ℝ × ℝ), Y ⊆ X ∧ Y.card = k ∧ IsCup Y
 
-def CupCapProperty (N k l : ℕ) : Prop :=
-  ∀ P : Finset PlanePoint,
-    P.card = N → GeneralPosition P →
-    ∃ Q ⊆ P, IsKCup Q k ∨ IsKCap Q l
+def HasCap (X : Finset (ℝ × ℝ)) (l : ℕ) : Prop :=
+  ∃ Y : Finset (ℝ × ℝ), Y ⊆ X ∧ Y.card = l ∧ IsCap Y
 
 noncomputable def f (k l : ℕ) : ℕ :=
-  sInf {N : ℕ | CupCapProperty N k l}
+  sInf {N : ℕ | ∀ X : Finset (ℝ × ℝ), X.card = N → GeneralPosition X →
+    HasCup X k ∨ HasCap X l}
 
-def TripleColor (N : ℕ) := Fin N → Fin N → Fin N → Bool
+def TransitiveColoring (N : ℕ) (c : ℕ → ℕ → ℕ → Bool) : Prop :=
+  ∀ i₁ i₂ i₃ i₄ : ℕ, 1 ≤ i₁ → i₁ < i₂ → i₂ < i₃ → i₃ < i₄ → i₄ ≤ N →
+    (c i₁ i₂ i₃ = true → c i₂ i₃ i₄ = true → c i₁ i₂ i₄ = true ∧ c i₁ i₃ i₄ = true) ∧
+    (c i₁ i₂ i₃ = false → c i₂ i₃ i₄ = false → c i₁ i₂ i₄ = false ∧ c i₁ i₃ i₄ = false)
 
-def TransitiveColoring {N : ℕ} (c : TripleColor N) : Prop :=
-  ∀ i₁ i₂ i₃ i₄ : Fin N,
-    i₁ < i₂ → i₂ < i₃ → i₃ < i₄ →
-    c i₁ i₂ i₃ = c i₂ i₃ i₄ →
-    c i₁ i₂ i₄ = c i₁ i₂ i₃ ∧
-      c i₁ i₃ i₄ = c i₁ i₂ i₃
+def RedClique (N : ℕ) (c : ℕ → ℕ → ℕ → Bool) (S : Finset ℕ) : Prop :=
+  (∀ i ∈ S, 1 ≤ i ∧ i ≤ N) ∧
+  ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, i < j → j < k → c i j k = true
 
-def RedClique {N : ℕ} (c : TripleColor N) (S : Finset (Fin N)) (k : ℕ) : Prop :=
-  S.card = k ∧ ∀ i₁ ∈ S, ∀ i₂ ∈ S, ∀ i₃ ∈ S, c i₁ i₂ i₃ = true
-
-def BlueClique {N : ℕ} (c : TripleColor N) (S : Finset (Fin N)) (l : ℕ) : Prop :=
-  S.card = l ∧ ∀ i₁ ∈ S, ∀ i₂ ∈ S, ∀ i₃ ∈ S, c i₁ i₂ i₃ = false
-
-def CliqueColoringProperty (N k l : ℕ) : Prop :=
-  ∀ c : TripleColor N,
-    TransitiveColoring c →
-    ∃ S : Finset (Fin N), RedClique c S k ∨ BlueClique c S l
+def BlueClique (N : ℕ) (c : ℕ → ℕ → ℕ → Bool) (S : Finset ℕ) : Prop :=
+  (∀ i ∈ S, 1 ≤ i ∧ i ≤ N) ∧
+  ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, i < j → j < k → c i j k = false
 
 noncomputable def g (k l : ℕ) : ℕ :=
-  sInf {N : ℕ | CliqueColoringProperty N k l}
+  sInf {N : ℕ | ∀ c : ℕ → ℕ → ℕ → Bool, TransitiveColoring N c →
+    (∃ S : Finset ℕ, S.card = k ∧ RedClique N c S) ∨
+    (∃ S : Finset ℕ, S.card = l ∧ BlueClique N c S)}
 
 def claim_1 : Prop :=
-  ∀ k l : ℕ, g k l = f k l ∧ f k l = (k + l - 4).choose (k - 2) + 1
+  ∀ k l : ℕ, 2 ≤ k → 2 ≤ l →
+    g k l = f k l ∧ f k l = Nat.choose (k + l - 4) (k - 2) + 1
 
 end Audit.A3319s4

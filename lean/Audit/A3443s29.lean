@@ -4,28 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s29
 
-noncomputable def codeFun {K : Type} [Field K] [Algebra (ZMod 2) K] (α β : K)
-    (i : Fin 89756051247) : ZMod 2 :=
-  Algebra.trace (ZMod 2) K (β * (α ^ 49) ^ i.val)
-
-noncomputable def hammingWt {K : Type} [Field K] [Algebra (ZMod 2) K] (α β : K) : ℕ :=
-  (Finset.univ.filter (fun i : Fin 89756051247 => codeFun α β i ≠ 0)).card
+def tr42 {K : Type} [Field K] (x : K) : K :=
+  ∑ i ∈ Finset.range 42, x ^ (2 ^ i : ℕ)
 
 def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] [Fintype K] [Algebra (ZMod 2) K],
-    (Nat.Prime 2 ∧ Fintype.card K = 2 ^ 42 ∧ Module.finrank (ZMod 2) K = 42 ∧
-      1 < 49 ∧ 49 ∣ 2 ^ 42 - 1 ∧ (2 ^ 42 - 1) / 49 = 89756051247 ∧
-      89756051247 * 49 = 2 ^ 42 - 1) →
-    ∃ α : K,
-      (∀ u : K, u ≠ 0 → ∃ k : ℕ, α ^ k = u) ∧
-      Function.Injective (fun β : K => fun i : Fin 89756051247 => codeFun α β i) ∧
-      (∀ β : K, β ≠ 0 → 44877307904 ≤ hammingWt α β) ∧
-      (∃ β : K, β ≠ 0 ∧ hammingWt α β = 44877307904) ∧
-      (∑ β : K, (Polynomial.X : Polynomial ℤ) ^ (hammingWt α β) =
-        1 + Polynomial.X ^ 44877307904 +
-          3 * Polynomial.X ^ 44877832192 +
-          21 * Polynomial.X ^ 44877979648 +
-          21 * Polynomial.X ^ 44878086144 +
-          3 * Polynomial.X ^ 44878356480)
+  ∀ (K : Type) [Field K] [Fintype K] [CharP K 2], Fintype.card K = 2 ^ 42 →
+    ∀ α : K, IsPrimitiveRoot α (2 ^ 42 - 1) →
+      let θ := α ^ (49 : ℕ)
+      let n := (2 ^ 42 - 1) / 49
+      let w : K → ℕ := by
+        classical
+        exact fun β =>
+          (Finset.univ.filter fun i : Fin n => tr42 (β * θ ^ (i : ℕ)) ≠ 0).card
+      n = 89756051247 ∧
+      (∀ β : K, w β ∈
+        ({0, 44877307904, 44877832192, 44877979648, 44878086144, 44878356480} : Finset ℕ)) ∧
+      Fintype.card {β : K // w β = 0} = 1 ∧
+      Fintype.card {β : K // w β = 44877307904} = 1 ∧
+      Fintype.card {β : K // w β = 44877832192} = 3 ∧
+      Fintype.card {β : K // w β = 44877979648} = 21 ∧
+      Fintype.card {β : K // w β = 44878086144} = 21 ∧
+      Fintype.card {β : K // w β = 44878356480} = 3 ∧
+      (∀ β β' : K,
+        (∀ i : Fin n, tr42 (β * θ ^ (i : ℕ)) = tr42 (β' * θ ^ (i : ℕ))) → β = β') ∧
+      ∀ β : K, β ≠ 0 → 44877307904 ≤ w β
 
 end Audit.A3443s29

@@ -4,41 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3713s51
 
-def Rep (F : Type*) [Field F] {k : ℕ} (C : Finset (Fin k → F)) (c : Fin k → F) (r : ℕ) : Prop :=
-  ∃ R : Finset (Fin k → F), R ⊆ C ∧ R.card = r ∧ ∃ coeff : (Fin k → F) → F, c = ∑ j ∈ R, coeff j • j
+variable {Fq : Type} [Field Fq] [Fintype Fq] [DecidableEq Fq]
 
-def LocEq (F : Type*) [Field F] {k : ℕ} (C : Finset (Fin k → F)) (c : Fin k → F) (r : ℕ) : Prop :=
-  Rep F C c r ∧ ∀ s : ℕ, s < r → ¬ Rep F C c s
+def wtVec (n : ℕ) (x : Fin n → Fq) : ℕ :=
+  (Finset.univ.filter (fun i => x i ≠ 0)).card
 
-def LocGt (F : Type*) [Field F] {k : ℕ} (C : Finset (Fin k → F)) (c : Fin k → F) (r : ℕ) : Prop :=
-  ∀ s : ℕ, s ≤ r → ¬ Rep F C c s
+def encodeWith {n k : ℕ} (c : Fin n → Fin k → Fq) (x : Fin k → Fq) : Fin n → Fq :=
+  fun i => ∑ j, c i j * x j
 
-def HasInformationLocality (F : Type*) [Field F] {k : ℕ} (C : Finset (Fin k → F)) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin k → F), I ⊆ C ∧ Submodule.span F (↑I : Set (Fin k → F)) = ⊤ ∧ ∀ c ∈ I, Rep F C c r
+noncomputable def codeDist {n k : ℕ} (c : Fin n → Fin k → Fq) : ℕ :=
+  sInf {w | ∃ x : Fin k → Fq, x ≠ 0 ∧ wtVec n (encodeWith c x) = w}
 
-def HasDistance (F : Type*) [Field F] {k n d : ℕ} (C : Finset (Fin k → F)) : Prop :=
-  ∀ S : Finset (Fin k → F), S ⊆ C → Module.finrank F (Submodule.span F (↑S : Set (Fin k → F))) ≤ k - 1 → S.card ≤ n - d
+noncomputable def locAt {n k : ℕ} (c : Fin n → Fin k → Fq) (i : Fin n) : ℕ :=
+  sInf {r | ∃ R : Finset (Fin n), R.card = r ∧
+    ∃ lam : Fin n → Fq, c i = ∑ j ∈ R, lam j • c j}
 
-def IsSystematic (F : Type*) [Field F] {k : ℕ} (C : Finset (Fin k → F)) : Prop :=
-  ∀ i : Fin k, Function.update (0 : Fin k → F) i 1 ∈ C
+def isSystematic {n k : ℕ} (c : Fin n → Fin k → Fq) : Prop :=
+  ∃ s : Fin k → Fin n, ∀ j j', c (s j) j' = if j' = j then 1 else 0
+
+def hasInfoLocality {n k : ℕ} (c : Fin n → Fin k → Fq) (r : ℕ) : Prop :=
+  ∃ I : Finset (Fin n), I.card = k ∧
+    LinearIndependent Fq (fun i : {x // x ∈ I} => c i) ∧
+    ∀ i ∈ I, locAt c i ≤ r
 
 def claim_1 : Prop :=
-  ∀ (F : Type*) [Field F] [Fintype F] (n k d r : ℕ) (C : Finset (Fin k → F)),
-    C.card = n →
-    Module.finrank F (Submodule.span F (↑C : Set (Fin k → F))) = k →
-    HasDistance F (n := n) (d := d) C →
-    IsSystematic F C →
-    HasInformationLocality F C r →
+  ∀ (n k d r : ℕ) (c : Fin n → Fin k → Fq),
     r < d + 3 →
     r ∣ k →
-    r < k →
     n = k + k / r + d - 2 →
-    ∃ I Cp Cpp : Finset (Fin k → F),
-      (∀ c : Fin k → F, c ∈ C ↔ c ∈ I ∨ c ∈ Cp ∨ c ∈ Cpp) ∧
-      (∀ c ∈ I, c ∉ Cp ∧ c ∉ Cpp) ∧
-      (∀ c ∈ Cp, c ∉ Cpp) ∧
-      (∀ c ∈ I, LocEq F C c r) ∧
-      (∀ c ∈ Cp, LocEq F C c r) ∧
-      ∀ c ∈ Cpp, LocGt F C c r
+    isSystematic c →
+    codeDist c = d →
+    hasInfoLocality c r →
+    ∃ I C' C'' : Finset (Fin n),
+      I ∪ C' ∪ C'' = Finset.univ ∧
+      I ∩ C' = ∅ ∧ I ∩ C'' = ∅ ∧ C' ∩ C'' = ∅ ∧
+      (∀ i ∈ I ∪ C', locAt c i = r) ∧
+      (∀ i ∈ C'', r < locAt c i)
 
 end Audit.A3713s51

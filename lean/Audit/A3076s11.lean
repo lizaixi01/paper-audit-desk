@@ -4,63 +4,76 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3076s11
 
-def ind1 {V : Type} [DecidableEq V] (S : Finset V) : Finset V → ℝ :=
+open Classical
+
+structure BHyp (V : Type) where
+  edgeSet : Set (Finset V)
+  relSet : Set (Finset V × Finset V)
+  rel_symm : ∀ A B, (A, B) ∈ relSet → (B, A) ∈ relSet
+
+noncomputable def frameGraph {V : Type} [DecidableEq V] (M : BHyp V) : SimpleGraph V :=
+  SimpleGraph.fromRel (fun a b => ({a, b} : Finset V) ∈ M.edgeSet)
+
+def indFun {V : Type} [DecidableEq V] (S : Finset V) : Finset V → ℝ :=
   fun T => if T = S then 1 else 0
 
-def tAB {V : Type} [DecidableEq V] (A B : Finset V) : Finset V → ℝ :=
-  ind1 (A ∪ B) - ind1 A - ind1 B + ind1 (A ∩ B)
+def tFun {V : Type} [DecidableEq V] (A B : Finset V) : Finset V → ℝ :=
+  indFun (A ∪ B) - indFun A - indFun B + indFun (A ∩ B)
 
-noncomputable def frameFin {V : Type} [DecidableEq V] [Fintype V] (E : Set (Finset V)) : Finset (Finset V) := by
-  classical
-  exact Finset.univ.filter fun K => K ∈ E ∧ K.card = 2
+noncomputable def wSpace {V : Type} [Fintype V] [DecidableEq V] (M : BHyp V) :
+    Submodule ℝ (Finset V → ℝ) :=
+  Submodule.span ℝ {f | ∃ A B, (A, B) ∈ M.relSet ∧ f = tFun A B}
 
-noncomputable def degReal {V : Type} [DecidableEq V] [Fintype V] (E : Set (Finset V)) (X : Finset V) (v : V) : ℝ := by
-  classical
-  exact ∑ e : Finset V, if e ∈ E ∧ e.card = 2 ∧ e ⊆ X ∧ v ∈ e then (1 : ℝ) else 0
+def inCone {V : Type} [Fintype V] [DecidableEq V]
+    (gens : Set (Finset V → ℝ)) (f : Finset V → ℝ) : Prop :=
+  ∃ s : Finset (Finset V → ℝ), ∃ c : (Finset V → ℝ) → ℝ,
+    (∀ g ∈ s, g ∈ gens ∧ 0 ≤ c g) ∧ f = ∑ g ∈ s, c g • g
 
-noncomputable def hFun {V : Type} [DecidableEq V] [Fintype V] (E : Set (Finset V)) (X : Finset V) : Finset V → ℝ := by
-  classical
-  exact (- ind1 X) + (∑ e : Finset V, if e ∈ E ∧ e.card = 2 ∧ e ⊆ X then ind1 e else 0) - (∑ v ∈ X, (degReal E X v - 1) • ind1 {v})
+def inQ {V : Type} [Fintype V] [DecidableEq V] (f : Finset V → ℝ) : Prop :=
+  ∃ a : ℝ, ∃ q : Finset V → ℝ,
+    inCone {g | (∃ A B, g = tFun A B) ∨ ∃ A, g = indFun A} q ∧
+    f = a • indFun (∅ : Finset V) + q
 
-def Wspace {V : Type} [DecidableEq V] [Fintype V] (B : Set (Finset V × Finset V)) : Submodule ℝ (Finset V → ℝ) :=
-  Submodule.span ℝ {f | ∃ A C, (A, C) ∈ B ∧ f = tAB A C}
+noncomputable def hFun {V : Type} [Fintype V] [DecidableEq V]
+    (H : SimpleGraph V) (X : Finset V) : Finset V → ℝ :=
+  -indFun X
+    + (∑ S ∈ Finset.univ.filter (fun S : Finset V =>
+        ∃ u, u ∈ X ∧ ∃ v, v ∈ X ∧ u ≠ v ∧ S = ({u, v} : Finset V) ∧ H.Adj u v), indFun S)
+    - ∑ v ∈ X, (((Finset.univ.filter (fun w => w ∈ X ∧ H.Adj w v)).card : ℝ) - 1) • indFun ({v} : Finset V)
 
-def Qset {V : Type} [DecidableEq V] [Fintype V] : Set (Finset V → ℝ) :=
-  {f | ∃ c : ℝ, ∃ a : Finset V → ℝ, ∃ b : Finset V → Finset V → ℝ, (∀ A, 0 ≤ a A) ∧ (∀ A C, 0 ≤ b A C) ∧ f = c • ind1 ∅ + (∑ A, a A • ind1 A) + (∑ A, ∑ C, b A C • tAB A C)}
+def IsThick {V : Type} [Fintype V] [DecidableEq V] (M : BHyp V) : Prop :=
+  ∃ w ∈ wSpace M, ∃ q : Finset V → ℝ,
+    inQ q ∧ hFun (frameGraph M) (Finset.univ : Finset V) = w + q
 
-def thickPred {V : Type} [DecidableEq V] [Fintype V] (E : Set (Finset V)) (B : Set (Finset V × Finset V)) : Prop :=
-  ∃ w ∈ Wspace B, ∃ q ∈ Qset (V := V), hFun E Finset.univ = w + q
-
-def adjPred {V : Type} [DecidableEq V] (E : Set (Finset V)) (u v : V) : Prop :=
-  ∃ e ∈ E, e.card = 2 ∧ e = {u, v}
-
-def gluedStar {V1 V2 V F : Type} [DecidableEq V1] [DecidableEq V2] [DecidableEq V] [DecidableEq F] [Fintype F]
-    (E1 : Set (Finset V1)) (B1 : Set (Finset V1 × Finset V1))
-    (E2 : Set (Finset V2)) (B2 : Set (Finset V2 × Finset V2))
-    (φ1 : F → V1) (φ2 : F → V2)
-    (E : Set (Finset V)) (B : Set (Finset V × Finset V)) : Prop :=
-  ∃ τ1 : V1 → V, ∃ τ2 : V2 → V,
-    Function.Injective τ1 ∧ Function.Injective τ2 ∧
-    (∀ v1 v2, τ1 v1 = τ2 v2 ↔ ∃ f, φ1 f = v1 ∧ φ2 f = v2) ∧
-    (∀ v, (∃ v1, τ1 v1 = v) ∨ (∃ v2, τ2 v2 = v)) ∧
-    E = {K | ∃ K1 ∈ E1, K = K1.image τ1} ∪ {K | ∃ K2 ∈ E2, K = K2.image τ2} ∪
-      {K | ∃ K1 ∈ E1, ∃ K2 ∈ E2, Finset.univ.image φ1 ⊆ K1 ∧ Finset.univ.image φ2 ⊆ K2 ∧ K = K1.image τ1 ∪ K2.image τ2} ∧
-    B = {p | ∃ A C, (A, C) ∈ B1 ∧ p = (A.image τ1, C.image τ1)} ∪
-      {p | ∃ A C, (A, C) ∈ B2 ∧ p = (A.image τ2, C.image τ2)} ∪
-      {p | ∃ K1 ∈ E1, ∃ K2 ∈ E2, Finset.univ.image φ1 ⊆ K1 ∧ Finset.univ.image φ2 ⊆ K2 ∧ p = (K1.image τ1, K2.image τ2)}
+def IsForest {V : Type} (G : SimpleGraph V) : Prop :=
+  ∀ v (p : G.Walk v v), ¬ p.IsCycle
 
 def claim_1 : Prop :=
-  ∀ (V1 V2 F V : Type) [DecidableEq V1] [DecidableEq V2] [DecidableEq V] [DecidableEq F]
-    [Fintype V1] [Fintype V2] [Fintype V] [Fintype F],
-    ∀ (E1 : Set (Finset V1)) (B1 : Set (Finset V1 × Finset V1))
-      (E2 : Set (Finset V2)) (B2 : Set (Finset V2 × Finset V2))
-      (φ1 : F → V1) (φ2 : F → V2),
+  ∀ (V1 V2 F V : Type) (inst1 : Fintype V1) (inst2 : Fintype V2) (inst3 : Fintype V)
+    (inst4 : DecidableEq V1) (inst5 : DecidableEq V2) (inst6 : DecidableEq V),
+    ∀ (M1 : BHyp V1) (M2 : BHyp V2) (φ1 : F → V1) (φ2 : F → V2)
+      (τ1 : V1 → V) (τ2 : V2 → V) (M : BHyp V),
       Function.Injective φ1 → Function.Injective φ2 →
-      thickPred E1 B1 → thickPred E2 B2 →
-      (∀ f g, adjPred E1 (φ1 f) (φ1 g) ↔ adjPred E2 (φ2 f) (φ2 g)) →
-      (∀ S ⊆ Finset.univ.image φ1, S.Nonempty →
-        (((frameFin E1).filter fun e => e ⊆ Finset.univ.image φ1).filter fun e => e ⊆ S).card + 1 ≤ S.card) →
-      ∀ (E : Set (Finset V)) (B : Set (Finset V × Finset V)),
-        gluedStar E1 B1 E2 B2 φ1 φ2 E B → thickPred E B
+      Function.Injective τ1 → Function.Injective τ2 →
+      (∀ v1 v2, τ1 v1 = τ2 v2 ↔ ∃ f, φ1 f = v1 ∧ φ2 f = v2) →
+      (∀ v, (∃ v1, τ1 v1 = v) ∨ ∃ v2, τ2 v2 = v) →
+      M.edgeSet =
+        {S | (∃ K, K ∈ M1.edgeSet ∧ S = Finset.image τ1 K) ∨
+             (∃ K, K ∈ M2.edgeSet ∧ S = Finset.image τ2 K)} ∪
+        {S | ∃ K1 K2, K1 ∈ M1.edgeSet ∧ K2 ∈ M2.edgeSet ∧
+             (∀ f, φ1 f ∈ K1) ∧ (∀ f, φ2 f ∈ K2) ∧
+             S = Finset.image τ1 K1 ∪ Finset.image τ2 K2} →
+      M.relSet =
+        {p | (∃ A B, (A, B) ∈ M1.relSet ∧
+              p = (Finset.image τ1 A, Finset.image τ1 B)) ∨
+             (∃ A B, (A, B) ∈ M2.relSet ∧
+              p = (Finset.image τ2 A, Finset.image τ2 B))} ∪
+        {p | ∃ K1 K2, K1 ∈ M1.edgeSet ∧ K2 ∈ M2.edgeSet ∧
+             (∀ f, φ1 f ∈ K1) ∧ (∀ f, φ2 f ∈ K2) ∧
+             p = (Finset.image τ1 K1, Finset.image τ2 K2)} →
+      IsThick M1 → IsThick M2 →
+      (∀ f g, (frameGraph M1).Adj (φ1 f) (φ1 g) ↔ (frameGraph M2).Adj (φ2 f) (φ2 g)) →
+      IsForest ((frameGraph M1).induce (Set.range φ1)) →
+      IsThick M
 
 end Audit.A3076s11

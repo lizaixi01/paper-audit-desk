@@ -1,21 +1,24 @@
 import Mathlib
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Audit.A1892s4
 
-abbrev kPathAdj (n k : ℕ) (a b : Fin n) : Prop :=
-  a ≠ b ∧ Nat.dist a.val b.val ≤ k
+def kPath (n k : ℕ) (i j : Fin n) : Prop :=
+  i.val ≠ j.val ∧ Nat.dist i.val j.val ≤ k
 
-def kPathDegree (n k : ℕ) (a : Fin n) : ℕ :=
-  (Finset.univ.filter (fun b => a ≠ b ∧ Nat.dist a.val b.val ≤ k)).card
+noncomputable def kPathDegree (n k : ℕ) (v : Fin n) : ℕ := by
+  classical
+  exact (Finset.univ.filter (fun w => kPath n k w v)).card
 
-noncomputable def firstGenMultZagrebKPath (n k : ℕ) (c : ℝ) : ℝ :=
-  ∏ v : Fin n, ((kPathDegree n k v : ℝ) ^ c)
+noncomputable def prod_1c_kPath (n k : ℕ) (c : ℝ) : ℝ := by
+  classical
+  exact Finset.univ.prod (fun v => ((kPathDegree n k v : ℕ) : ℝ) ^ c)
 
 def claim_1 : Prop :=
-  ∀ n k : ℕ, ∀ c : ℝ, 0 < n → 0 < k → 0 < c → c = 1 → k + 1 ≤ n → n ≤ 2 * k →
-    firstGenMultZagrebKPath n k c =
-      ((n : ℝ) - 1) ^ c * ∏ i ∈ Finset.Icc k (n - 2), (i : ℝ) ^ (2 * c)
+  ∀ n k : ℕ, 0 < k → k + 1 ≤ n → n ≤ 2 * k →
+    prod_1c_kPath n k 1 =
+      ((n - 1 : ℕ) : ℝ) ^ (1 : ℝ) *
+        Finset.prod (Finset.Icc k (n - 2)) (fun i => ((i : ℕ) : ℝ) ^ (2 : ℝ))
 
 end Audit.A1892s4

@@ -4,16 +4,19 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2515s3
 
-noncomputable def Ffun (u : ℂ) : ℂ → ℂ :=
-  fun t => 1 / (Complex.exp t - u)
+noncomputable def FrobeniusEulerF (u t : ℂ) : ℂ := (Complex.exp t - u)⁻¹
 
-noncomputable def innerSum (N k : ℕ) : ℂ :=
-  ∑ l ∈ (Fintype.piFinset (fun _ : Fin (k + 1) => Finset.range (N + 1))).filter (fun l => (∑ i, l i) = N ∧ ∀ i, 1 ≤ l i), 1 / ∏ i, (l i : ℂ)
+noncomputable def innerCoeff (N k : ℕ) : ℂ :=
+  ∑ f ∈ Finset.univ.filter (fun f : Fin (k + 1) → Fin (N + 1) =>
+      (∑ i, (f i).1) = N ∧ ∀ i, 1 ≤ (f i).1),
+    ∏ i, ((f i).1 : ℂ)⁻¹
 
 def claim_1 : Prop :=
-  ∀ u : ℂ, u ≠ 1 → ∀ N : ℕ, 1 ≤ N → ∀ t : ℂ, Complex.exp t - u ≠ 0 →
-    (Ffun u t) ^ N =
+  ∀ u : ℂ, u ≠ 1 → ∀ N : ℕ, 1 ≤ N → ∀ t : ℂ, Complex.exp t ≠ u →
+    (FrobeniusEulerF u t) ^ N =
       (N : ℂ) / u ^ (N - 1) *
-        ∑ k ∈ Finset.range N, (1 / (Nat.factorial (k + 1) : ℂ)) * innerSum N k * iteratedDeriv k (Ffun u) t
+        ∑ k ∈ Finset.range N,
+          ((Nat.factorial (k + 1) : ℂ)⁻¹ * innerCoeff N k) *
+            iteratedDeriv k (FrobeniusEulerF u) t
 
 end Audit.A2515s3

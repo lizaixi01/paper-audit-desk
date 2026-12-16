@@ -4,24 +4,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3473s12
 
+instance factPrime5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+
+def IsPrimitive125 (π : GaloisField 5 3) : Prop :=
+  π ≠ 0 ∧ ∀ x : GaloisField 5 3, x ≠ 0 → ∃ i : ℕ, i < 125 ∧ π ^ i = x
+
+noncomputable def cw124 (π a b : GaloisField 5 3) : Fin 124 → ZMod 5 :=
+  fun t => Algebra.trace (ZMod 5) (GaloisField 5 3)
+    (a * (-π) ^ t.val + b * π ^ (((5 ^ 2 + 1) / 2) * t.val))
+
+def wt124 (v : Fin 124 → ZMod 5) : ℕ :=
+  (Finset.univ.filter fun t => v t ≠ 0).card
+
+noncomputable def freq124 (π : GaloisField 5 3) (i : ℕ) : ℕ :=
+  Nat.card {c : Fin 124 → ZMod 5 // (∃ a b : GaloisField 5 3, c = cw124 π a b) ∧ wt124 c = i}
+
+noncomputable def enumerator124 (π : GaloisField 5 3) : Polynomial ℤ :=
+  1 + ∑ i ∈ Finset.Icc 1 124,
+    Polynomial.C (freq124 π i : ℤ) * Polynomial.X ^ i
+
 def claim_1 : Prop :=
-  let p : ℕ := 5
-  let m : ℕ := 3
-  let k : ℕ := 2
-  let e := Nat.gcd m k
-  let n := p^m - 1
-  let dim := 2 * m
-  let d := p^m - p^(m-1) - (p-1)/2 * p^((m+e-2)/2)
-  let f1 := (p^(m-e) + p^((m-e)/2)) * (p^m - 1)
-  let f2 := (p^m - 2*p^(m-e) + 1) * (p^m - 1)
-  let f3 := (p^(m-e) - p^((m-e)/2)) * (p^m - 1)
-  let W : Polynomial ℤ :=
-    Polynomial.C (1 + (3720 : ℤ)^90) +
-    Polynomial.C (9424 : ℤ) * Polynomial.X^100 +
-    Polynomial.C (2480 : ℤ) * Polynomial.X^110
-  n = 124 ∧ dim = 6 ∧ d = 90 ∧
-  f1 = 3720 ∧ f2 = 9424 ∧ f3 = 2480 ∧
-  (∀ i : ℕ, W.coeff i ≠ 0 → i ∈ ({0, 100, 110} : Finset ℕ)) ∧
-  W.degree = 110
+  ∀ π : GaloisField 5 3, IsPrimitive125 π →
+    ∃ S : Submodule (ZMod 5) (Fin 124 → ZMod 5),
+      (∀ c : Fin 124 → ZMod 5, c ∈ S ↔ ∃ a b : GaloisField 5 3, c = cw124 π a b) ∧
+      Module.finrank (ZMod 5) S = 6 ∧
+      (∀ c : Fin 124 → ZMod 5, c ∈ S → c ≠ 0 → 90 ≤ wt124 c) ∧
+      (∃ c : Fin 124 → ZMod 5, c ∈ S ∧ wt124 c = 90) ∧
+      enumerator124 π =
+        1 + 3720 ^ 90 + 9424 * Polynomial.X ^ 100 + 2480 * Polynomial.X ^ 110
 
 end Audit.A3473s12

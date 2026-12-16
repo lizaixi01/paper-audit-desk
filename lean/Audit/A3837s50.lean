@@ -4,14 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3837s50
 
-noncomputable def Vk {V : Type} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
-  {v : V | G.dist w v = k}
+def ReachWithin (V : Type) (G : SimpleGraph V) : Nat → V → Set V
+  | 0, w => {w}
+  | n + 1, w =>
+      ReachWithin V G n w ∪ {v | ∃ u ∈ ReachWithin V G n w, G.Adj u v}
 
-noncomputable def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
-    G.Connected → G.Colorable 2 →
-    ∀ (w : V), (∀ v : V, G.degree v ≤ G.degree w) →
-    ∀ (k : ℕ), 1 ≤ k →
-      Vk G w k = {v : V | G.neighborSet v ⊆ Vk G w (k - 1)}
+def DistanceLayer (V : Type) (G : SimpleGraph V) (w : V) (k : Nat) : Set V :=
+  if h : k = 0 then
+    {w}
+  else
+    ReachWithin V G k w \ ReachWithin V G (k - 1) w
+
+def PaperBipartite (V : Type) (G : SimpleGraph V) : Prop :=
+  ∃ A B : Set V,
+    Disjoint A B ∧
+    A ∪ B = Set.univ ∧
+    ∀ ⦃u v⦄, G.Adj u v → (u ∈ A ∧ v ∈ B) ∨ (u ∈ B ∧ v ∈ A)
+
+def ConnectedFrom (V : Type) (G : SimpleGraph V) (w : V) : Prop :=
+  ∀ v, ∃ k, v ∈ ReachWithin V G k w
+
+def claim_1 : Prop :=
+  ∀ (V : Type) (G : SimpleGraph V) (w : V) (k : Nat),
+    PaperBipartite V G →
+    ConnectedFrom V G w →
+    1 ≤ k →
+    DistanceLayer V G w k =
+      {v : V | G.neighborSet v ⊆ DistanceLayer V G w (k - 1)}
 
 end Audit.A3837s50

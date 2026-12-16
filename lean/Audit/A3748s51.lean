@@ -4,54 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3748s51
 
-universe u
+open scoped BigOperators
 
-variable {F : Type u} [Field F]
+variable {K : Type*} [Field K] [Fintype K]
 
-structure PointCode (F : Type u) [Field F] (n k : ℕ) where
-  points : Fin n → (Fin k → F)
+noncomputable def paperRank {n k : ℕ} (C : Fin n → (Fin k → K)) (S : Finset (Fin n)) : ℕ :=
+  Module.finrank K (Submodule.span K (C '' (S : Set (Fin n))))
 
-def PointCode.fullRank {n k : ℕ} (C : PointCode F n k) (S : Finset (Fin n)) : Prop :=
-  Module.finrank F (Submodule.span F (C.points '' (S : Set (Fin n)))) = k
+noncomputable def paperLocalityAux {n k : ℕ} (C : Fin n → (Fin k → K)) (c : Fin k → K) : Set ℕ :=
+  {m | ∃ (R : Finset (Fin n)) (μ : Fin n → K),
+    R.card = m ∧ c = ∑ i ∈ R, μ i • C i}
 
-def PointCode.hasDistance {n k : ℕ} (C : PointCode F n k) (d : ℕ) : Prop :=
-  ∀ S : Finset (Fin n),
-    Module.finrank F (Submodule.span F (C.points '' (S : Set (Fin n)))) ≤ k - 1 →
-      S.card ≤ n - d
+noncomputable def paperLocality {n k : ℕ} (C : Fin n → (Fin k → K)) (i : Fin n) : ℕ :=
+  sInf (paperLocalityAux C (C i))
 
-def PointCode.hasInformationLocality {n k : ℕ} (C : PointCode F n k) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin n), C.fullRank I ∧
-    ∀ i ∈ I, ∃ R : Finset (Fin n),
-      R.card ≤ r ∧ C.points i ∈ Submodule.span F (C.points '' (R : Set (Fin n)))
+def paperHasInformationLocality {n k : ℕ} (C : Fin n → (Fin k → K)) (r : ℕ) : Prop :=
+  ∃ I : Finset (Fin n),
+    I.card = k ∧ paperRank C I = k ∧ ∀ i ∈ I, paperLocality C i ≤ r
 
-def PointCode.localityIs {n k : ℕ} (C : PointCode F n k) (i : Fin n) (r : ℕ) : Prop :=
-  (∃ R : Finset (Fin n),
-    R.card = r ∧ C.points i ∈ Submodule.span F (C.points '' (R : Set (Fin n)))) ∧
-  ∀ s : ℕ, (∃ R : Finset (Fin n),
-    R.card = s ∧ C.points i ∈ Submodule.span F (C.points '' (R : Set (Fin n)))) → r ≤ s
+def paperHasDistance {n k : ℕ} (C : Fin n → (Fin k → K)) (d : ℕ) : Prop :=
+  ∀ S : Finset (Fin n), paperRank C S ≤ k - 1 → S.card ≤ n - d
 
-def PointCode.localityGreater {n k : ℕ} (C : PointCode F n k) (i : Fin n) (r : ℕ) : Prop :=
-  ∀ s : ℕ, (∃ R : Finset (Fin n),
-    R.card = s ∧ C.points i ∈ Submodule.span F (C.points '' (R : Set (Fin n)))) → r < s
+def paperIsSystematic {n k : ℕ} (C : Fin n → (Fin k → K)) : Prop :=
+  ∃ e : Fin k ↪ Fin n, ∀ i j, C (e i) j = if j = i then 1 else 0
 
-def PointCode.isSystematic {n k : ℕ} (C : PointCode F n k) : Prop :=
-  ∃ I : Finset (Fin n), C.fullRank I ∧ I.card = k
-
-def PointCode.isOptimal {n k : ℕ} (C : PointCode F n k) (r d : ℕ) : Prop :=
-  C.isSystematic ∧ C.hasInformationLocality r ∧ C.hasDistance d ∧
-    n = k + k / r + d - 2
-
-def Separated {n : ℕ} (I J : Finset (Fin n)) : Prop :=
-  ∀ i ∈ I, ∀ j ∈ J, i ≠ j
+def paperIsOptimal {n k : ℕ} (C : Fin n → (Fin k → K)) (r d : ℕ) : Prop :=
+  paperHasInformationLocality C r ∧ paperHasDistance C d ∧
+    n = k + (k + r - 1) / r + d - 2
 
 def claim_1 : Prop :=
-  ∀ (n k r d : ℕ) (F : Type u) [Field F] (C : PointCode F n k),
-    0 < r → r < k → r ∣ k → d < r + 3 →
-    C.isOptimal r d →
+  ∀ (n k r d : ℕ) (C : Fin n → (Fin k → K)),
+    r < d + 3 → r < k → r ∣ k →
+    n = k + k / r + d - 2 →
+    paperIsSystematic C →
+    paperIsOptimal C r d →
     ∃ I Cp Cpp : Finset (Fin n),
-      Separated I Cp ∧ Separated I Cpp ∧ Separated Cp Cpp ∧
+      Disjoint I Cp ∧ Disjoint I Cpp ∧ Disjoint Cp Cpp ∧
       I ∪ Cp ∪ Cpp = Finset.univ ∧
-      (∀ i ∈ I ∪ Cp, C.localityIs i r) ∧
-      (∀ i ∈ Cpp, C.localityGreater i r)
+      (∀ i ∈ I, paperLocality C i = r) ∧
+      (∀ i ∈ Cp, paperLocality C i = r) ∧
+      (∀ i ∈ Cpp, r < paperLocality C i)
 
 end Audit.A3748s51

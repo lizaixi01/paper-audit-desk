@@ -4,18 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3919s25
 
-noncomputable def fRatio (m n : ℕ) (lam : Fin m → Fin n → ℝ) (alpha : Fin m → ℝ) (beta : Fin n → ℝ) (rho : ℝ) (t : ℝ) : ℝ :=
-  ((∏ i : Fin m, Real.Gamma (1 + alpha i * t)) * (∏ j : Fin n, Real.Gamma (1 + beta j * t))) / ((∏ i : Fin m, ∏ j : Fin n, Real.Gamma (1 + lam i j * t)) ^ rho)
-def CompletelyMonotonicOnPos (g : ℝ → ℝ) : Prop :=
-  ∀ k : ℕ, ∀ x : ℝ, 0 < x → 0 ≤ (-1 : ℝ) ^ k * iteratedDeriv k g x
-def BernsteinOnPos (g : ℝ → ℝ) : Prop :=
-  (∀ x : ℝ, 0 < x → 0 ≤ g x) ∧ CompletelyMonotonicOnPos (deriv g)
+noncomputable def completelyMonotonicOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ k : ℕ, ∀ x ∈ I, 0 ≤ (-1 : ℝ) ^ k * iteratedDeriv k f x
+
+noncomputable def bernsteinOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  (∀ x ∈ I, 0 ≤ f x) ∧ completelyMonotonicOn (deriv f) I
+
+noncomputable def alphaVec (m n : ℕ) (lam : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℝ :=
+  ∑ j : Fin n, lam i j
+
+noncomputable def betaVec (m n : ℕ) (lam : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℝ :=
+  ∑ i : Fin m, lam i j
+
+noncomputable def fRatio (m n : ℕ) (lam : Matrix (Fin m) (Fin n) ℝ) (ρ : ℝ) (t : ℝ) : ℝ :=
+  ((∏ i : Fin m, Real.Gamma (1 + alphaVec m n lam i * t)) *
+    (∏ j : Fin n, Real.Gamma (1 + betaVec m n lam j * t))) /
+    (∏ i : Fin m, ∏ j : Fin n, Real.Gamma (1 + lam i j * t)) ^ ρ
+
 def claim_1 : Prop :=
   ∀ (m n : ℕ), 0 < m → 0 < n →
-  ∀ (lam : Fin m → Fin n → ℝ) (alpha : Fin m → ℝ) (beta : Fin n → ℝ) (rho : ℝ),
-  (∀ i : Fin m, ∀ j : Fin n, 0 < lam i j) →
-  (∀ i : Fin m, alpha i = ∑ j : Fin n, lam i j) →
-  (∀ j : Fin n, beta j = ∑ i : Fin m, lam i j) →
-  BernsteinOnPos (fun t : ℝ => deriv (fun s : ℝ => Real.log (fRatio m n lam alpha beta rho s)) t)
+    ∀ (lam : Matrix (Fin m) (Fin n) ℝ), (∀ i j, 0 < lam i j) →
+    ∀ ρ : ℝ,
+      bernsteinOn (deriv (fun t => Real.log (fRatio m n lam ρ t))) (Set.Ioi (0 : ℝ))
 
 end Audit.A3919s25

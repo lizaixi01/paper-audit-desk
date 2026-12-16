@@ -8,29 +8,24 @@ namespace Sub.S3663s26
 
 theorem solution : Audit.A3663.claim_26 ↔ Audit.A3663s26.claim_1 := by
   constructor
-  · intro hclaim
-    exfalso
-    have hgp : Audit.A3663.graphGP
-        (fun (_ : Fin 0) (i : Fin 0) => Fin.elim0 i : Fin 0 → Fin 0 → ZMod 2) := by
-      intro I J _
+  · intro hA
+    haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hGP : Audit.A3663.graphGP (fun _ _ => (0 : ZMod 2) : Fin 0 → Fin 0 → ZMod 2) := by
+      intro I J hperf
       constructor
-      · intro a b _
-        funext j
-        exact Fin.elim0 j.1
-      · intro b
-        exact ⟨fun j => Fin.elim0 j.1, funext fun i => Fin.elim0 i.1⟩
-    have helim : Audit.A3663.eliminated
-        (fun (_ : Fin 0) (i : Fin 0) => Fin.elim0 i : Fin 0 → Fin 0 → ZMod 2) ∅ ∅ := by
-      refine ⟨fun _ => 0, ?_, ?_⟩
-      · simp [Audit.A3663.nz]
-      · simp [Audit.A3663.unionN]
-    have hcon := hclaim (ZMod 2) (Fin 0) 0
-      (fun (_ : Fin 0) (i : Fin 0) => Fin.elim0 i : Fin 0 → Fin 0 → ZMod 2) hgp ∅ ∅ helim
+      · intro a b hab
+        funext i
+        exact Fin.elim0 i.1
+      · intro w
+        exact ⟨0, funext fun i => Fin.elim0 i.1⟩
+    have hcontra := hA (ZMod 2) (Fin 0) 0 (fun _ _ => 0) hGP ∅ ∅ ⟨0, by simp [Audit.A3663.nz], by simp [Audit.A3663.unionN, Audit.A3663.nz, Audit.A3663.combine]⟩
+    simp only [Finset.card_empty] at hcontra
+    intro k h q Γ cvec J μ I hμ hI
     omega
-  · intro hclaim
-    exfalso
-    have hcon := hclaim 1 1 2 (fun _ => {0}) (fun _ _ => 0) {0} (fun _ => 1) {0}
-      (by intro j _; exact one_ne_zero) (by decide)
+  · intro hB
+    have hcontra := hB 0 0 2 (fun _ => ∅) (fun _ _ => 0) ∅ 0 ∅ (by simp) (by simp [Audit.A3663s26.suppVec])
+    simp only [Finset.card_empty, Int.cast_zero] at hcontra
+    intro K _ _ ι _ _ k C hGP I J hElim
     omega
 
 end Sub.S3663s26

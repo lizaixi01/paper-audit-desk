@@ -4,22 +4,29 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s13
 
-open Classical in
-noncomputable def indepSetCount {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) : ℕ :=
-  (Finset.univ.powerset.filter
-    (fun s : Finset V => ∀ a ∈ s, ∀ b ∈ s, ¬ G.Adj a b)).card
+def indepSetPred {V : Type*} (G : SimpleGraph V) (s : Finset V) : Prop :=
+  ∀ v ∈ s, ∀ w ∈ s, ¬ G.Adj v w
 
-noncomputable def completeBipartiteKdd (d : ℕ) : SimpleGraph (Bool × Fin d) :=
-  SimpleGraph.fromRel (fun x y => x.1 ≠ y.1)
+instance {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (s : Finset V) : Decidable (indepSetPred G s) :=
+  Finset.decidableDforallFinset
 
-open Classical in
+def numOfIndepSets {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
+  (Finset.univ.powerset.filter (fun s => indepSetPred G s)).card
+
+def completeBipartiteKdd (d : ℕ) : SimpleGraph (Fin d ⊕ Fin d) :=
+  SimpleGraph.fromRel (fun v w => Sum.isLeft v ∧ Sum.isRight w)
+
+instance (d : ℕ) : DecidableRel (completeBipartiteKdd d).Adj :=
+  fun _ _ => inferInstanceAs (Decidable (_ ∧ _))
+
 def claim_1 : Prop :=
-  ∀ (N d : ℕ) (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
-    Fintype.card V = N → 0 < d → G.IsRegularOfDegree d →
-    (indepSetCount G : ℝ) ≤
-      (indepSetCount (completeBipartiteKdd d) : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ))) ∧
-    (indepSetCount (completeBipartiteKdd d) : ℝ) ^ ((N : ℝ) / (2 * (d : ℝ))) =
-      ((2 : ℝ) ^ (d + 1) - 1) ^ ((N : ℝ) / (2 * (d : ℝ)))
+  ∀ (d N : ℕ), 1 ≤ d →
+    ∀ (V : Type*) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+      Fintype.card V = N → G.IsRegularOfDegree d →
+        (numOfIndepSets G : ℝ)
+            ≤ (numOfIndepSets (completeBipartiteKdd d) : ℝ) ^ ((N : ℝ) / (2 * d))
+          ∧ (numOfIndepSets (completeBipartiteKdd d) : ℝ) ^ ((N : ℝ) / (2 * d))
+            = ((2 : ℝ) ^ (d + 1) - 1) ^ ((N : ℝ) / (2 * d))
 
 end Audit.A3613s13

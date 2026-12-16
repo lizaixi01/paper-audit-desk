@@ -4,17 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3748s43
 
+def case2_bound
+    (k r ℓ : ℕ)
+    (s t : ℕ → ℕ) : Prop :=
+  0 < ℓ →
+  0 < r →
+  (∀ i : ℕ, i + 1 < ℓ → t i + 1 ≤ s i) →
+  0 < t (ℓ - 1) →
+  t (ℓ - 1) ≤ s (ℓ - 1) →
+  (∑ i ∈ Finset.range ℓ, t i) = k →
+  (k + r - 1) / r ≤ ℓ →
+  (∑ i ∈ Finset.range ℓ, s i) ≥
+      ∑ i ∈ Finset.range (ℓ - 1), (t i + 1) + t (ℓ - 1) ∧
+    (∑ i ∈ Finset.range (ℓ - 1), (t i + 1) + t (ℓ - 1)) =
+      k + (k + r - 1) / r - 2
+
 def claim_1 : Prop :=
-  ∀ (k r l : ℕ) (s t : ℕ → ℤ),
-    0 < r →
-    0 < l →
-    k = ∑ i ∈ Finset.range l, t i →
-    2 ≤ k →
-    (l : ℤ) ≥ (Nat.ceil ((k : ℝ) / (r : ℝ)) : ℤ) →
-    (∀ i : ℕ, i < l - 1 → t i ≤ s i ∧ s i ≤ (r : ℤ) + 1) →
-    1 ≤ t (l - 1) →
-    t (l - 1) ≤ s (l - 1) →
-    (∑ i ∈ Finset.range l, s i) ≥
-      (k : ℤ) + (Nat.ceil ((k : ℝ) / (r : ℝ)) : ℤ) - 2
+  ∀ (k r ℓ : ℕ) (s t : ℕ → ℕ), case2_bound k r ℓ s t
 
 end Audit.A3748s43

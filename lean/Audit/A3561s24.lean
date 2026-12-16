@@ -4,112 +4,71 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3561s24
 
-open MvPolynomial
+def IsMonomialPoly {σ : Type} {K : Type} [Field K]
+    (f : MvPolynomial σ K) : Prop :=
+  ∃ s : σ →₀ ℕ, ∃ c : K, c ≠ 0 ∧ f = MvPolynomial.monomial s c
 
-noncomputable def monoTerm {n : ℕ} {K : Type*} [Field K] (m : Fin n →₀ ℕ) :
-    MvPolynomial (Fin n) K := MvPolynomial.monomial m 1
+def MonsIdealDegLeTwo {σ : Type} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial σ K)) : Prop :=
+  ∃ S : Set (MvPolynomial σ K), I = Ideal.span S ∧
+    ∀ g ∈ S, IsMonomialPoly g ∧ MvPolynomial.totalDegree g ≤ 2
 
-noncomputable def genDegBound {n : ℕ} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial (Fin n) K)) : Prop :=
-  ∃ S : Finset (Fin n →₀ ℕ),
-    I = Ideal.span (monoTerm '' (S : Set (Fin n →₀ ℕ))) ∧
-    ∀ m ∈ S, m.sum (fun _ e => e) ≤ 2
+def AdjM {σ : Type} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial σ K)) (a b : σ) : Prop :=
+  MvPolynomial.X a * MvPolynomial.X b ∈ I
 
-noncomputable def edgeRel {n : ℕ} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial (Fin n) K)) (i j : Fin n) : Prop :=
-  (X i * X j : MvPolynomial (Fin n) K) ∈ I
+def AssPow {σ : Type} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial σ K)) (t : ℕ)
+    (p : Ideal (MvPolynomial σ K)) : Prop :=
+  p.IsPrime ∧ ∃ c : MvPolynomial σ K,
+    ∀ x : MvPolynomial σ K, x ∈ p ↔ x * c ∈ I ^ t
 
-noncomputable def nbrs {n : ℕ} (adj : Fin n → Fin n → Prop) (x : Fin n) : Finset (Fin n) :=
-  @Finset.filter (Fin n) (fun y => y ≠ x ∧ adj x y) (Classical.decPred _) Finset.univ
+def IsMinPrimeM {σ : Type} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial σ K))
+    (p : Ideal (MvPolynomial σ K)) : Prop :=
+  p.IsPrime ∧ I ≤ p ∧ ∀ q : Ideal (MvPolynomial σ K),
+    q.IsPrime → I ≤ q → p ≤ q
 
-noncomputable def IsLeafV {n : ℕ} (adj : Fin n → Fin n → Prop) (x : Fin n) : Prop :=
-  ∃ y, nbrs adj x = {y}
+def OddCycleLen {σ : Type} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial σ K)) (m : ℕ) : Prop :=
+  Odd m ∧ ∃ v : ℕ → σ,
+    (∀ i j : ℕ, i < m → j < m → i ≠ j → v i ≠ v j) ∧
+    (∀ i : ℕ, i + 1 < m → AdjM I (v i) (v (i + 1))) ∧
+    AdjM I (v (m - 1)) (v 0)
 
-noncomputable def IsConn {n : ℕ} (adj : Fin n → Fin n → Prop) : Prop :=
-  ∀ i j : Fin n, Relation.ReflTransGen adj i j
+def UniqueOddCycleLen {σ : Type} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial σ K)) : Prop :=
+  ∃ k : ℕ, OddCycleLen I (2 * k + 1) ∧
+    ∀ m : ℕ, OddCycleLen I m → m = 2 * k + 1
 
-noncomputable def IsCycleSeq {n : ℕ} (adj : Fin n → Fin n → Prop) (ℓ : ℕ)
-    (v : ℤ → Fin n) : Prop :=
-  (ℓ = 1 ∨ 3 ≤ ℓ) ∧
-  (∀ i : ℤ, 0 ≤ i → i < ℓ → ∀ j : ℤ, 0 ≤ j → j < ℓ → v i = v j → i = j) ∧
-  (∀ i : ℤ, 0 ≤ i → i < ℓ → adj (v i) (v (i + 1))) ∧
-  v ℓ = v 0
+def IsLeafM {σ : Type} {K : Type} [Field K]
+    (I : Ideal (MvPolynomial σ K)) (x : σ) : Prop :=
+  ∃ y : σ, y ≠ x ∧ AdjM I x y ∧
+    ∀ z : σ, AdjM I x z → z = y ∨ z = x
 
-noncomputable def HasOddCycleLen {n : ℕ} (adj : Fin n → Fin n → Prop) (ℓ : ℕ) : Prop :=
-  Odd ℓ ∧ ∃ v : ℤ → Fin n, IsCycleSeq adj ℓ v
-
-noncomputable def OddCycleVerts {n : ℕ} (adj : Fin n → Fin n → Prop) (S : Finset (Fin n)) :
-    Prop :=
-  ∃ (ℓ : ℕ) (v : ℤ → Fin n), Odd ℓ ∧ IsCycleSeq adj ℓ v ∧
-    S = (Finset.Ico (0 : ℤ) (ℓ : ℤ)).image (fun i => v i)
-
-noncomputable def assP {n : ℕ} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial (Fin n) K)) (t : ℕ) : Set (Ideal (MvPolynomial (Fin n) K)) :=
-  {p | p.IsPrime ∧ ∃ c : MvPolynomial (Fin n) K,
-    (∀ r : MvPolynomial (Fin n) K, r ∈ p ↔ ∀ s ∈ Ideal.span {c}, r * s ∈ I ^ t)}
-
-noncomputable def minP {n : ℕ} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial (Fin n) K)) : Set (Ideal (MvPolynomial (Fin n) K)) :=
-  {p | p.IsPrime ∧ I ≤ p ∧
-    ∀ q : Ideal (MvPolynomial (Fin n) K), q.IsPrime → I ≤ q → q ≤ p → q = p}
-
-noncomputable def IsStabIndex {n : ℕ} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial (Fin n) K)) (N : ℕ) : Prop :=
-  IsLeast {m : ℕ | 1 ≤ m ∧ ∀ t : ℕ, m ≤ t → assP I t = assP I m} N
-
-noncomputable def BuildStep {n : ℕ} (adj : Fin n → Fin n → Prop)
-    (P Q : Finset (Fin n)) (P' Q' : Finset (Fin n)) : Prop :=
-  ∃ x ∈ P,
-    P' = P ∪ nbrs adj x ∧
-    (∀ y ∈ Q', ∀ z ∈ Q', ¬ adj y z) ∧
-    (∀ y ∉ P' ∪ Q', ∃ z ∈ Q', adj y z) ∧
-    Q' ⊆ Finset.univ \ P' ∧
-    P ⊆ P' ∧
-    (∀ y ∈ Q', y ∉ P')
-
-noncomputable def SeedSet {n : ℕ} (adj : Fin n → Fin n → Prop) (P : Finset (Fin n)) : Prop :=
-  ∃ S : Finset (Fin n), OddCycleVerts adj S ∧ S ⊆ P ∧
-    ∀ y ∈ P, y ∈ S ∨ ∃ z ∈ S, adj z y
-
-noncomputable def CoverRest {n : ℕ} (adj : Fin n → Fin n → Prop)
-    (P Q : Finset (Fin n)) : Prop :=
-  Q ⊆ Finset.univ \ P ∧
-  (∀ y ∈ Q, ∀ z ∈ Q, ¬ adj y z) ∧
-  (∀ y ∉ P ∪ Q, ∃ z ∈ Q, adj y z)
-
-inductive Reach {n : ℕ} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial (Fin n) K)) : Finset (Fin n) → ℕ → Prop where
-  | seed (P Q : Finset (Fin n)) (k : ℕ)
-      (hseed : SeedSet (edgeRel I) P) (hcov : CoverRest (edgeRel I) P Q)
-      (hlen : HasOddCycleLen (edgeRel I) (2 * k + 1)) :
-      Reach I (P ∪ Q) (k + 1)
-  | step (P Q P' Q' : Finset (Fin n)) (t : ℕ)
-      (hreach : Reach I (P ∪ Q) t) (hstep : BuildStep (edgeRel I) P Q P' Q')
-      (hcov : CoverRest (edgeRel I) P' Q') :
-      Reach I (P' ∪ Q') (t + 1)
-
-noncomputable def assStar {n : ℕ} {K : Type*} [Field K]
-    (I : Ideal (MvPolynomial (Fin n) K)) (t : ℕ) : Set (Ideal (MvPolynomial (Fin n) K)) :=
-  {p | ∃ P : Finset (Fin n), Reach I P t ∧
-    p = Ideal.span ((fun i => (X i : MvPolynomial (Fin n) K)) '' (P : Set (Fin n))) ∧
-    p ∉ minP I}
-
-noncomputable def claim_1 : Prop :=
-  ∀ (n : ℕ) (K : Type*) [Field K] (I : Ideal (MvPolynomial (Fin n) K)),
-    genDegBound I →
-    IsConn (edgeRel I) →
-    (∃ ℓ, HasOddCycleLen (edgeRel I) ℓ) →
-    ∀ (s : ℕ) (N : ℕ),
-      s = Set.ncard {x : Fin n | IsLeafV (edgeRel I) x} →
-      IsStabIndex I N →
-      (assP I N = minP I ∪ assStar I N) ∧
-      (∀ k : ℕ, IsLeast {ℓ : ℕ | HasOddCycleLen (edgeRel I) ℓ} (2 * k + 1) →
-        (N : ℤ) ≤ (n : ℤ) - (k : ℤ) - (s : ℤ)) ∧
-      ((∃! S : Finset (Fin n), OddCycleVerts (edgeRel I) S) →
-        (∀ t : ℕ, assP I t = minP I ∪ assStar I t) ∧
-        (∀ t : ℕ, assP I t ⊆ assP I (t + 1))) ∧
-      (∀ p : Ideal (MvPolynomial (Fin n) K), p ∈ assP I N →
-        ∀ N0 : ℕ, IsLeast {m : ℕ | 1 ≤ m ∧ p ∈ assStar I m} N0 →
-          ∀ t : ℕ, N0 ≤ t → p ∈ assP I t)
+def claim_1 : Prop :=
+  ∀ (K : Type) [Field K] (σ : Type) [Fintype σ]
+    (I : Ideal (MvPolynomial σ K)),
+    MonsIdealDegLeTwo I →
+    ∃ (AssStar : ℕ → Set (Ideal (MvPolynomial σ K))) (N : ℕ),
+      1 ≤ N ∧
+      (∀ t : ℕ, 1 ≤ t → ∀ p : Ideal (MvPolynomial σ K),
+        p ∈ AssStar t → AssPow I t p ∧ ¬ IsMinPrimeM I p) ∧
+      (∀ t : ℕ, 1 ≤ t → ∀ p : Ideal (MvPolynomial σ K),
+        p ∈ AssStar t → p ∈ AssStar (t + 1)) ∧
+      (∀ p : Ideal (MvPolynomial σ K),
+        AssPow I N p ↔ IsMinPrimeM I p ∨ p ∈ AssStar N) ∧
+      (∀ k : ℕ, OddCycleLen I (2 * k + 1) →
+        (∀ m : ℕ, OddCycleLen I m → 2 * k + 1 ≤ m) →
+        N ≤ Fintype.card σ - k - Nat.card { x // IsLeafM I x }) ∧
+      (UniqueOddCycleLen I →
+        (∀ t : ℕ, 1 ≤ t → ∀ p : Ideal (MvPolynomial σ K),
+          AssPow I t p ↔ IsMinPrimeM I p ∨ p ∈ AssStar t) ∧
+        ∀ t : ℕ, 1 ≤ t → ∀ p : Ideal (MvPolynomial σ K),
+          AssPow I t p → AssPow I (t + 1) p) ∧
+      (∀ p : Ideal (MvPolynomial σ K), ∀ N₀ : ℕ, 1 ≤ N₀ →
+        AssPow I N p → p ∈ AssStar N₀ →
+        (∀ t : ℕ, 1 ≤ t → t < N₀ → p ∉ AssStar t) →
+        ∀ t : ℕ, N₀ ≤ t → AssPow I t p)
 
 end Audit.A3561s24
