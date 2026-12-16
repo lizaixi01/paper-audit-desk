@@ -3,73 +3,64 @@ import Audit.A2584
 import Audit.A2584s6
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2584s6
 
-open Filter
-
 theorem solution : Audit.A2584.claim_6 ↔ Audit.A2584s6.claim_1 := by
-  have hA : ¬ Audit.A2584.claim_6 := Audit.A2584.refute_claim_6
-  have hTnorm : ∀ T : ℝ → ℝ → ℝ, Audit.A2584.IsTNorm T → Audit.A2584s6.IsTNorm T := by
-    intro T h
-    unfold Audit.A2584.IsTNorm at h
-    unfold Audit.A2584s6.IsTNorm
-    obtain ⟨h1, h2, h3, h4, h5⟩ := h
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · intro x hx y hy
-      exact h1 x y hx hy
-    · intro x hx y hy
-      exact h2 x y hx hy
-    · intro x hx y hy z hz
-      exact h3 x y z hx hy hz
-    · intro x hx y hy z hz hyz
-      exact h4 x y z hx hy hz hyz
-    · intro x hx
-      exact h5 x hx
-  have hGenHalf : Audit.A2584s6.IsGeneralPseudoHomogeneous Audit.A2584.tHalf Audit.A2584.fHalf := by
-    have h := Audit.A2584.tHalf_gen
-    unfold Audit.A2584.GenPseudoHomog at h
-    unfold Audit.A2584s6.IsGeneralPseudoHomogeneous
-    obtain ⟨hT, hF, hHom⟩ := h
-    refine ⟨hTnorm _ hT, ?_, ?_⟩
-    · intro x hx y hy
-      exact hF x y hx hy
-    · intro x hx y hy lam hlam
-      exact hHom x y lam hx hy hlam
-  have hS : ¬ Audit.A2584s6.claim_1 := by
-    intro h
-    have hmem34 : (3 / 4 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := Set.mem_Ioo.mpr ⟨by norm_num, by norm_num⟩
-    have hlim : Filter.Tendsto (fun x : ℝ => Audit.A2584s6.deltaT Audit.A2584.tHalf x) (nhdsWithin (3 / 4 : ℝ) (Set.Ioc (3 / 4 : ℝ) 1)) (nhds (3 / 4 : ℝ)) := by
-      refine Filter.Tendsto.congr' ?_ (tendsto_id.mono_left nhdsWithin_le_nhds)
-      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (show (3 / 4 : ℝ) < 1 by norm_num))] with x hxself hxlt
-      have hxlt' : x < (1 : ℝ) := hxlt
-      have hxgt : (1 / 2 : ℝ) < x := lt_trans (by norm_num) (Set.mem_Ioc.mp hxself).1
-      exact (Audit.A2584.tHalf_diag_self (by linarith) hxlt' hxgt).symm
-    obtain ⟨-, -, hiii⟩ := h Audit.A2584.tHalf Audit.A2584.fHalf (3 / 4) hGenHalf hmem34 hlim
-    have h14 : (1 / 4 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩
-    have h12 : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩
-    rcases hiii with hmin | ⟨-, c, hc0, hc1, hform⟩
-    · have hcontra := hmin (1 / 4) h14 (1 / 4) h14
-      rw [Audit.A2584.tHalf_diag_zero (by norm_num) (by norm_num) (by norm_num), min_self] at hcontra
-      norm_num at hcontra
-    · by_cases hc2 : c ≤ 1 / 2
-      · have hcontra := (hform (1 / 2) h12 (1 / 2) h12).2 (by
-          rintro ⟨-, -, -, -, hnotQ⟩
-          exact hnotQ ⟨hc2, by norm_num, hc2, by norm_num⟩)
-        rw [Audit.A2584.tHalf_diag_zero (by norm_num) (by norm_num) (le_refl _), min_self] at hcontra
-        norm_num at hcontra
-      · have hcgt : (1 / 2 : ℝ) < c := lt_of_not_ge hc2
-        set a : ℝ := (1 / 2 + c) / 2 with ha
-        have ha0 : (0 : ℝ) < a := by rw [ha]; linarith
-        have ha1 : a < 1 := by rw [ha]; linarith
-        have hagt : (1 / 2 : ℝ) < a := by rw [ha]; linarith
-        have haltc : a < c := by rw [ha]; linarith
-        have haIcc : a ∈ Set.Icc (0 : ℝ) 1 := Set.mem_Icc.mpr ⟨ha0.le, ha1.le⟩
-        have hcontra := (hform a haIcc a haIcc).1 ⟨ha0, ha1, ha0, ha1, by
-          rintro ⟨h1, -, -, -⟩
-          linarith⟩
-        rw [Audit.A2584.tHalf_diag_self ha0 ha1 hagt] at hcontra
-        linarith
-  exact ⟨fun h => absurd h hA, fun h => absurd h hS⟩
+  have hG_iff : ∀ T F : ℝ → ℝ → ℝ,
+      Audit.A2584.GenPseudoHomog T F ↔ Audit.A2584s6.IsGeneralPseudoHomogeneous T F := by
+    intro T F
+    constructor
+    · rintro ⟨⟨h1, h2, h3, h4, h5⟩, h6, h7⟩
+      exact ⟨⟨fun x hx y hy => h1 x y hx hy, fun x hx y hy => h2 x y hx hy,
+        fun x hx y hy z hz => h3 x y z hx hy hz,
+        fun x hx y hy z hz hyz => h4 x y z hx hy hz hyz, h5⟩,
+        fun x hx y hy => h6 x y hx hy,
+        fun x hx y hy l hl => h7 x y l hx hy hl⟩
+    · rintro ⟨⟨h1, h2, h3, h4, h5⟩, h6, h7⟩
+      exact ⟨⟨fun x y hx hy => h1 x hx y hy, fun x y hx hy => h2 x hx y hy,
+        fun x y z hx hy hz => h3 x hx y hy z hz,
+        fun x y z hx hy hz hyz => h4 x hx y hy z hz hyz, h5⟩,
+        fun x y hx hy => h6 x hx y hy,
+        fun x y l hx hy hl => h7 x hx y hy l hl⟩
+  have hnhds : ∀ x0 : ℝ, x0 ∈ Set.Ioo (0 : ℝ) 1 →
+      nhdsWithin x0 (Set.Ioc x0 1) = nhdsWithin x0 (Set.Ioi x0) := by
+    intro x0 hx0
+    apply le_antisymm
+    · exact nhdsWithin_mono x0 Set.Ioc_subset_Ioi_self
+    · refine le_inf nhdsWithin_le_nhds (Filter.le_principal_iff.mpr ?_)
+      have h1 : Set.Ioi x0 ∈ nhdsWithin x0 (Set.Ioi x0) := self_mem_nhdsWithin
+      have h2 : Set.Iic (1 : ℝ) ∈ nhdsWithin x0 (Set.Ioi x0) :=
+        mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds hx0.2)
+      filter_upwards [h1, h2] with x hx1 hx2
+      exact ⟨hx1, hx2⟩
+  constructor
+  · intro h T F x0 hG hx0 hlim
+    rw [hnhds x0 hx0] at hlim
+    obtain ⟨h1, h2, h3⟩ := h T F ((hG_iff T F).mpr hG) x0 hx0 hlim
+    refine ⟨h1, fun x hx y hy => h2 x y hx hy, ?_⟩
+    rcases h3 with h3a | ⟨ht0, c, hc, h3b⟩
+    · exact Or.inl (fun x hx y hy => h3a x y hx hy)
+    · refine Or.inr ⟨ht0, c, hc.1, hc.2, fun x hx y hy => ?_⟩
+      obtain ⟨ha, hb⟩ := h3b x y hx hy
+      refine ⟨ha, fun hn => hb ?_⟩
+      by_cases h1 : 0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1
+      · right
+        by_contra h2
+        exact hn ⟨h1.1, h1.2.1, h1.2.2.1, h1.2.2.2, h2⟩
+      · exact Or.inl h1
+  · intro h T F hG x0 hx0 hlim
+    rw [← hnhds x0 hx0] at hlim
+    obtain ⟨h1, h2, h3⟩ := h T F x0 ((hG_iff T F).mp hG) hx0 hlim
+    refine ⟨h1, fun x y hx hy => h2 x hx y hy, ?_⟩
+    rcases h3 with h3a | ⟨ht0, c, hc0, hc1, h3b⟩
+    · exact Or.inl (fun x y hx hy => h3a x hx y hy)
+    · refine Or.inr ⟨ht0, c, ⟨hc0, hc1⟩, fun x y hx hy => ?_⟩
+      obtain ⟨ha, hb⟩ := h3b x hx y hy
+      refine ⟨ha, fun hn => hb ?_⟩
+      rintro ⟨hx0', hx1', hy0', hy1', hnc⟩
+      rcases hn with hnot | hcnd
+      · exact hnot ⟨hx0', hx1', hy0', hy1'⟩
+      · exact hnc hcnd
 
 end Sub.S2584s6
