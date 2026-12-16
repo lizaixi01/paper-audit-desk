@@ -65,6 +65,27 @@ class AggregateTest(unittest.TestCase):
         credits = [{'user': 'r', 'kind': 'recommend', 'ref': 'A1', 'points': 5, 'source': 'desk', 'at': '2026-12-14T17:00:00Z'}]
         self.assertEqual(activity.aggregate({}, {}, credits), {'r': {'2026-12-15': 5}})
 
+    def test_peer_counts_when_the_two_versions_first_match(self):
+        # 周日写完第二版，周一零点才和指定的原版证出等价。别人代证，分仍归第二版作者。
+        lean = {
+            'forms': {'A1s2': {'second_of': 'A1.claim_2', 'at': '2026-12-13T14:00:00Z'}},
+            'claims': {'A1s2.claim_1': {'form': 'A1s2', 'user': 'bob', 'equiv': [
+                {'other': 'A1.claim_1', 'issue': 7, 'at': '2026-12-13T15:59:59Z'},
+                {'other': 'A1.claim_2', 'issue': 9, 'at': '2026-12-15T04:00:00Z'},
+                {'other': 'A1.claim_2', 'issue': 8, 'user': 'carol', 'at': '2026-12-13T16:00:00Z'},
+            ]}},
+        }
+        credits = [{'user': 'bob', 'kind': 'peer', 'ref': 'A1s2.claim_1', 'points': 35, 'source': 'desk'}]
+        self.assertEqual(activity.aggregate({}, lean, credits), {'bob': {'2026-12-14': 35}})
+
+    def test_peer_without_timestamp_uses_cached_equiv_issue_date(self):
+        lean = {
+            'forms': {'A1s2': {'second_of': 'A1.claim_2'}},
+            'claims': {'A1s2.claim_1': {'form': 'A1s2', 'equiv': [{'other': 'A1.claim_2', 'issue': 8}]}},
+        }
+        credits = [{'user': 'bob', 'kind': 'peer', 'ref': 'A1s2.claim_1', 'points': 10, 'source': 'desk'}]
+        self.assertEqual(activity.aggregate({'8': '2026-12-16T16:01:42Z'}, lean, credits), {'bob': {'2026-12-17': 10}})
+
     def test_main_uses_cached_issue_dates_without_network_calls(self):
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
