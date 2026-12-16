@@ -81,6 +81,60 @@ class Sources(unittest.TestCase):
             fetch.assert_called_once_with(FIRST, timeout=30)
         self.assertNotIn('preferred_pdf', ci.load('proposals.json', [])[0])
 
+    def test_supplement_converts_to_arxiv(self):
+        meta = self.meta()
+        with mock.patch.object(ci, 'doi_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', return_value=(403, b'')):
+            self.submit(1, 'PDF: '+SECOND+'\nMath')
+        before, = ci.load('proposals.json', [])
+        arxiv = '2501.00007'
+        with mock.patch.object(ci, 'doi_meta', return_value=dict(meta, arxiv=arxiv)), \
+                mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Mirrors', field='physics.optics', year=2025)), \
+                mock.patch.object(ci, 'in_deepmind', return_value=False), mock.patch.object(ci, '_get_bytes') as fetch:
+            msg = self.submit(2, 'PDF: https://not-listed.example/a.pdf')
+            fetch.assert_not_called()
+        after, = ci.load('proposals.json', [])
+        for key in ('issue', 'user', 'at', 'note', 'requested_doi'):
+            self.assertEqual(before[key], after[key])
+        for key in ('doi', 'version', 'preferred_pdf', 'pdf', 'pdf_sha256'):
+            self.assertNotIn(key, after)
+        self.assertEqual(after['id'], arxiv)
+        self.assertIn('arXiv '+arxiv, msg)
+        self.assertIn('未采用补交链接', msg)
+        self.assertNotIn('已取得全文', msg)
+        tag = json.loads(desk.RESULT.search(msg)[1])
+        self.assertEqual((tag['original_issue'], tag['paper'], tag['pdf_result'], tag['pdf_used']),
+                         (1, arxiv, 'arxiv', False))
+
+    def test_transient_catalogue_failure(self):
+        meta = self.meta()
+        with mock.patch.object(ci, 'doi_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', return_value=(403, b'')):
+            self.submit(1, 'PDF: '+SECOND)
+        with mock.patch.object(ci, '_get', side_effect=[(200, json.dumps(dict(
+                title='Mirrors', locations=[dict(pdf_url=FIRST, is_oa=True)]))), (503, '')]), \
+                mock.patch.object(ci, '_get_bytes', return_value=(403, b'')) as fetch:
+            ci.retry_dois()
+            fetch.assert_called_once_with(FIRST, timeout=30)
+        self.assertEqual(ci.load('proposals.json', [])[0]['preferred_pdf'], SECOND)
+        with mock.patch.object(ci, 'openalex_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', return_value=(200, PDF)) as fetch:
+            ci.retry_dois()
+            fetch.assert_called_once_with(SECOND, timeout=30)
+
+    def test_budget_limits_requests_and_defers_next_paper(self):
+        meta = self.meta()
+        with mock.patch.object(ci, 'doi_meta', return_value=meta), mock.patch.object(ci, 'open_pdf', return_value=None):
+            self.submit(1, 'Math')
+        p, = ci.load('proposals.json', [])
+        ci.save('proposals.json', [p, dict(p, issue=2, id='doi:10.5277/test')])
+        with mock.patch.object(ci.time, 'monotonic', side_effect=[0, 0, 3, 10]), \
+                mock.patch.object(ci, 'openalex_meta', return_value=meta), \
+                mock.patch.object(ci, '_get_bytes', return_value=(403, b'')) as fetch:
+            ci.retry_dois(budget=10)
+            fetch.assert_called_once_with(FIRST, timeout=7)
+        self.assertNotIn('last_checked', ci.load('proposals.json', [])[1])
+
     def test_cli(self):
         with mock.patch.object(desk, 'JSON', True), mock.patch.object(desk, 'get', return_value=[]), \
                 mock.patch.object(desk, 'gh', return_value='https://github.com/a/b/issues/2') as gh, \
