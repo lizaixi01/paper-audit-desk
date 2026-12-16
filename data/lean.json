@@ -99761,6 +99761,24 @@
     "harness_confidence": "medium"
    },
    "package": true
+  },
+  "A4401": {
+   "id": "A4401",
+   "paper": "0811.3723",
+   "user": "fat-old-eight",
+   "issue": 4401,
+   "at": "2026-12-16T05:50:41Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "deepseek-v4.1-flash",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -900738,11 +900756,49 @@
    "label": "Lemma 4.10, PDF p. 38",
    "original": "\\begin{lemma}\n\\label{lm:order_increases}\nLet $\\iota\\from \\tang\\to G$ be an inclusion of pruned graphs.\nThen the order of $G$ is at least that of $\\tang$, and $G$'s order is strictly\ngreater than $\\tang$'s if $\\iota(\\tang)$ is properly\ncontained in $G$.\n\\end{lemma}",
    "plain": "三角形加孤立点证伪弱分支；两个不交三角形证伪真包含的严格分支。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-16T05:51:09Z",
+     "issue": 4292
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4292s29.claim_1",
+     "user": "tianhao2316-beep",
+     "issue": 4398,
+     "module": "Sub.S4398",
+     "at": "2026-12-16T05:51:09Z"
+    }
+   ],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 4292,
+     "at": "2026-12-16T05:51:09Z",
+     "status": "open",
+     "auto": true,
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "wanghaoyu-hue",
+    "issue": 4292,
+    "at": "2026-12-16T05:51:09Z",
+    "module": "Audit.A4292",
+    "name": "refute_claim_29",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -900758,16 +900814,21 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_review"
    },
    "ai_equiv": {
     "tries": 2,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "frozen_at": "2026-12-16T05:51:09Z",
+   "severity": "实质性",
+   "ai_misformal": {
+    "tries": 0
    }
   },
   "A4292.claim_30": {
@@ -909657,11 +909718,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4292.claim_29",
+     "user": "tianhao2316-beep",
+     "issue": 4398,
+     "module": "Sub.S4398",
+     "at": "2026-12-16T05:51:09Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -919658,6 +919727,106 @@
    "label": "Lemma 11",
    "original": "Consider 2k random variables Y_j, j=1,…,2k that take value 0/1 independently with equal probability. Let r≤k. Then with constant probability Y_1,…,Y_r take value such that Σ_{j=1}^{2k}Y_j can be greater or less than its expected value k by √k/2 with equal constant probability. P(|Σ_{j=1}^{2k}Y_j−k|≥⌈√k/2⌉ | Y_1,…,Y_r) ≥ c for some constant 0<c<1.",
    "plain": "存在绝对常数c∈(0,1)：对每个k>0、0≤r≤k以及前r位Y_1,…,Y_r的每种给定取值，在其余2k−r个独立公平0/1位均匀补全的条件下，事件|Σ_{j=1}^{2k}Y_j−k|≥√k/2的条件概率≥c。由于总和为整数，实阈值√k/2与原文向上取整⌈√k/2⌉等价。原文写some constant，这里按对所有k,r及前缀一致的正下界读；若原文只声称存在正概率的前缀满足条件概率下界，这是更强读法。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4401.claim_1": {
+   "id": "A4401.claim_1",
+   "form": "A4401",
+   "paper": "0811.3723",
+   "user": "fat-old-eight",
+   "label": "Theorem 2.1",
+   "original": "Theorem 2.1. The approximation ratio of algorithm {\\bf iterative-split} is \\[ 2 - \\frac{\\sum_{i=1}^q {h_i \\choose 2}}{{k \\choose 2}}. \\]",
+   "plain": "设 G 是有限简单无向图，带实数边权 w 且 G 的每条边权严格为正；G 连通，整数序列 h_1,…,h_q 满足 2≤h_1≤…≤h_q，∑_{i=1}^q(h_i−1)=k−1。按 iterative-split 依次取 C_i 为删去此前各边后所得图中的最小 h_i-way split（w 不变），所得并集与任一最小 k-way split C* 的权比不超过 2−∑_{i=1}^q binom(h_i,2)/binom(k,2)。这是对每个合法输入以及每一步任意的最小 split 选择都成立的上界保证；‘紧’的显式例子在原文无编号 Remark 中，不属于此编号定理的命题。原文算法返回式写作 ⋃_{i=0}^q C_i，但步骤只定义了 C_1,…,C_q，故按明显的下标笔误读作 ⋃_{i=1}^q C_i。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4401.claim_2": {
+   "id": "A4401.claim_2",
+   "form": "A4401",
+   "paper": "0811.3723",
+   "user": "fat-old-eight",
+   "label": "Corollary 2.2",
+   "original": "Corollary 2.2. The approximation ratio of algorithm {\\bf iterative-$h$-split} is \\[ 2- {h \\over k} + {(h-1-r)r \\over k(k-1)} = 2-{h \\over k} + O({h^2 \\over k^2}), \\] where $r = (k-1) \\mbox{ \\rm mod } (h-1)$.",
+   "plain": "对有限连通简单无向正权图 G 以及整数 2≤h≤k，令 p=⌊(k−1)/(h−1)⌋、r=(k−1) mod(h−1)。iterative-h-split 的运行指：r=0 时约定 C_0=∅，否则 C_0 是 G 的最小 (r+1)-way split；之后对 i=1,…,p，C_i 是依次删去 C_0,…,C_{i−1} 后当前图中的最小 h-way split；返回这些 C_0,…,C_p 的并集。该输出的权与 G 的任一最小 k-way cut 的权之比不超过 2−h/k+[(h−1−r)r]/[k(k−1)]。这就是原文等号链前面的精确闭式；后面的 O(h²/k²) 只是对这个精确误差项的渐近描述，未另作渐近量词。原文步骤2在 r=0 时不定义 C_0，但返回式仍并到 C_0；按最小性自然补约定 C_0=∅，并在 Lean 中显式写出。等价证明只取这一精确上界保证。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4401.claim_3": {
+   "id": "A4401.claim_3",
+   "form": "A4401",
+   "paper": "0811.3723",
+   "user": "fat-old-eight",
+   "label": "Lemma 3.1",
+   "original": "Lemma 3.1. Let $G$ be an edge-weighted graph, $h \\ge 1$, and $k \\ge \\max\\{2,h\\}$. For any minimum $h$-way split $C_h$ and any $k$-way split $C_k$ of $G$, the following holds. \\[ {w(C_h) \\over w(C_k)} \\leq (2 - {h \\over k}){h-1 \\over k-1}. \\]",
+   "plain": "对有限简单无向图 G 上的正实边权 w，任取整数 h,k 满足 h≥1、k≥max{2,h}，任取 G 的一个最小 h-way split C_h（其边权和在所有 h-way split 中最小）以及 G 的任意一个 k-way split C_k（不必最小），则 w(C_h)/w(C_k)≤(2−h/k)(h−1)/(k−1)。不要求 G 连通；h=1 也包含在内。这里 r-way split 指只删去图中的边且删后连通分支数恰好增加 r−1 的边集。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4401.claim_4": {
+   "id": "A4401.claim_4",
+   "form": "A4401",
+   "paper": "0811.3723",
+   "user": "fat-old-eight",
+   "label": "Lemma 3.4",
+   "original": "For any integers $2 \\leq h_1 \\leq h_2 \\leq \\cdots \\leq h_q$, $0 \\leq a \\leq h_1 -1$ and $k-1\\geq \\sum_{i=1}^q (h_i-1)$, let \\[ D=f(k-a, h_1-a) + \\sum_{i=2}^q f(k-a, h_i) \\] and \\[ F= \\max \\{ D, \\ f(k, a+1) + (1-f(k,a+1)) D \\}. \\] Lemma 3.4. $F \\leq \\sum_{i=1}^q f(k,h_i)$.",
+   "plain": "对任意 q,k,a∈ℕ 及 h:ℕ→ℕ，若 q≥2、2≤h_1 且 h_1≤h_2≤…≤h_q（即相邻项非降）、a≤h_1−1、∑_{i=1}^q(h_i−1)≤k−1，记 f(k,h)=(2−h/k)(h−1)/(k−1)（实数），D=f(k−a,h_1−a)+∑_{i=2}^q f(k−a,h_i)，F=max{D, f(k,a+1)+(1−f(k,a+1))D}，则 F≤∑_{i=1}^q f(k,h_i)。0≤a 由 a∈ℕ 自带；定义域保证所有分母非零且自然数减法 k−a、h_1−a 不截断。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4401.claim_5": {
+   "id": "A4401.claim_5",
+   "form": "A4401",
+   "paper": "0811.3723",
+   "user": "fat-old-eight",
+   "label": "Theorem 3.5",
+   "original": "Theorem 3.5. Let $((C_1,h_1),\\dots,(C_q,h_q))$ be a nondecreasing $q$-sequence of minimum splits of a weighted graph $G= (V,E;w)$, where $w : E \\rightarrow R^+$, and $S_k$ a $k$-way split of $G$ satisfying $k-1\\geq \\sum_{i=1}^q (h_i-1)$. Then \\[ w(\\bigcup_{i=1}^q C_i) \\leq \\sum_{i = 1}^q f(k,h_i)\\cdot w(S_k). \\]",
+   "plain": "对有限简单无向图 G=(V,E) 上每条边权严格为正的实权 w，设 q≥1，整数 2≤h_1≤…≤h_q，且对每个 i=1,…,q，C_i 是图 G_i=G−⋃_{j=1}^{i−1} C_j 中的一个最小 h_i-way split（权仍取 w）。若 S_k 是原图 G 的任意一个 k-way split 且 ∑_{i=1}^q(h_i−1)≤k−1，则 w(⋃_{i=1}^q C_i)≤(∑_{i=1}^q f(k,h_i))·w(S_k)，其中 f(k,h)=(2−h/k)(h−1)/(k−1)。不要求 G 连通，也不要求 S_k 最小。原文定义序列时写 G_i=G−⋃_{j=1}^{i−1}G_j；G_j 是图而这里需要删去边集，按唯一有意义的读法解释为 C_j，Lean 中写 previousCuts C i=⋃_{j=1}^{i−1}C_j。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
