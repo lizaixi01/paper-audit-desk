@@ -129115,7 +129115,7 @@
    "ai_hunt": {
     "tries": 1
    },
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 0,
     "escalate": true
@@ -129124,8 +129124,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
@@ -129133,6 +129133,35 @@
     "errors": [
      "模型出错：已到本轮时长上限"
     ]
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Transformation A, stated after Theorem 1 in the paper, omits the needed condition p>2: when p=2 the second attached path has length 0, so T'=T and the strict inequality is equality, as the one-vertex Lean counterexample shows. Adding p>=3 repairs it, and the application in Theorem 3 only invokes it for long external paths, so that argument survives. Theorem 1 is proved before Transformation A and does not depend on it, so the main theorem is unaffected.",
+      "provider": "free",
+      "model": "meta/muse-ember-1.1:free"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "T1: single vertex v; p=2, alpha=0\nT  vertices/edges: 3 [(0, 1), (1, 2)]  m(T) = 1\nT' vertices/edges: 3 [(0, 1), (1, 2)]  m(T') = 1  (second path has length p-2=0)\nA_alpha(T)  = [['0', '1', '0'], ['1', '0', '1'], ['0', '1', '0']]\nA_alpha(T') = [['0', '1', '0'], ['1', '0', '1'], ['0', '1', '0']]\ncharpoly det(xI-A_alpha(T))  = ['1', '0', '-2', '0']  i.e. x^3 - 2x\ncharpoly det(xI-A_alpha(T')) = ['1', '0', '-2', '0']  i.e. x^3 - 2x\nEigenvalues of both: sqrt(2), 0, -sqrt(2); rho_alpha(T)=rho_alpha(T')=sqrt(2)\nm(T)=m(T') holds (1=1), but rho_alpha(T')-rho_alpha(T)=0, not >0 as printed statement claims\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Paper instance: Transformation A (Section 2) with\n# T1 = single vertex v, pendent-path length p = 2, alpha = 0.\n# T  : attach one pendent path of length p=2 at v.\n# T' : attach two pendent paths at v, of lengths 2 and p-2=0.\n# The length-0 path adds no vertex, so T and T' are the same labelled\n# graph P3: v - a1 - a2.  Hence their A_alpha matrices, characteristic\n# polynomials and spectral radii are identical, contradicting the\n# claimed strict inequality rho_alpha(T') > rho_alpha(T).\n\nalpha = Fraction(0, 1)\np = 2\n\n# Vertices: 0 = v, 1 = first new vertex, 2 = second new vertex.\ndef build_T():\n    # v - 1 - 2 : one pendent path of length p=2\n    edges = [(0, 1), (1, 2)]\n    return 3, edges\n\ndef build_Tprime():\n    # path of length 2: v - 1 - 2\n    edges = [(0, 1), (1, 2)]\n    # second path of length p-2 = 0: no new vertices, no new edges\n    assert p - 2 == 0\n    return 3, edges\n\ndef alpha_matrix(n, edges):\n    adj = [[False] * n for _ in range(n)]\n    for u, v in edges:\n        adj[u][v] = adj[v][u] = True\n    deg = [sum(row) for row in adj]\n    # A_alpha = alpha*D + (1-alpha)*A, over Fraction\n    M = [[Fraction(0) for _ in range(n)] for _ in range(n)]\n    for i in range(n):\n        for j in range(n):\n            if i == j:\n                M[i][j] += alpha * deg[i]\n            if adj[i][j]:\n                M[i][j] += (1 - alpha)\n    return M\n\ndef det_fraction(M):\n    n = len(M)\n    A = [row[:] for row in M]\n    det = Fraction(1)\n    for c in range(n):\n        piv = next((r for r in range(c, n) if A[r][c] != 0), None)\n        if piv is None:\n            return Fraction(0)\n        if piv != c:\n            A[c], A[piv] = A[piv], A[c]\n            det = -det\n        det *= A[c][c]\n        pv = A[c][c]\n        for r in range(c + 1, n):\n            if A[r][c] != 0:\n                f = A[r][c] / pv\n                for k in range(c, n):\n                    A[r][k] -= f * A[c][k]\n    return det\n\ndef charpoly(M):\n    \"\"\"Coefficients (highest to constant) of det(xI-M) by exact\n    interpolation at n+1 integer points over Fraction.\"\"\"\n    n = len(M)\n    xs = list(range(n + 1))\n    ys = []\n    for x in xs:\n        A = [[(Fraction(x) if i == j else Fraction(0)) - M[i][j]\n              for j in range(n)] for i in range(n)]\n        ys.append(det_fraction(A))\n    # Solve Vandermonde V*c = y, c[0] constant term ... c[n] x^n\n    # Gaussian elimination over Fraction.\n    N = n + 1\n    aug = []\n    for idx, x in enumerate(xs):\n        row = [Fraction(x ** k) for k in range(N)] + [ys[idx]]\n        aug.append(row)\n    for c in range(N):\n        piv = next(r for r in range(c, N) if aug[r][c] != 0)\n        aug[c], aug[piv] = aug[piv], aug[c]\n        pv = aug[c][c]\n        aug[c] = [v / pv for v in aug[c]]\n        for r in range(N):\n            if r != c and aug[r][c] != 0:\n                f = aug[r][c]\n                aug[r] = [a - f * b for a, b in zip(aug[r], aug[c])]\n    coeffs_low_to_high = [aug[i][N] for i in range(N)]\n    return list(reversed(coeffs_low_to_high))  # highest first\n\ndef matching_number(n, edges):\n    best = 0\n    for r in range(len(edges) + 1):\n        for combo in combinations(edges, r):\n            used = set()\n            ok = True\n            for u, v in combo:\n                if u in used or v in used:\n                    ok = False\n                    break\n                used.add(u); used.add(v)\n            if ok:\n                best = max(best, len(combo))\n    return best\n\nnT, eT = build_T()\nnTp, eTp = build_Tprime()\nMT = alpha_matrix(nT, eT)\nMTp = alpha_matrix(nTp, eTp)\ncpT = charpoly(MT)\ncpTp = charpoly(MTp)\nmT = matching_number(nT, eT)\nmTp = matching_number(nTp, eTp)\n\nprint(\"T1: single vertex v; p=2, alpha=0\")\nprint(\"T  vertices/edges:\", nT, eT, \" m(T) =\", mT)\nprint(\"T' vertices/edges:\", nTp, eTp, \" m(T') =\", mTp,\n      \" (second path has length p-2=0)\")\nprint(\"A_alpha(T)  =\", [[str(x) for x in row] for row in MT])\nprint(\"A_alpha(T') =\", [[str(x) for x in row] for row in MTp])\nprint(\"charpoly det(xI-A_alpha(T))  =\", [str(c) for c in cpT],\n      \" i.e. x^3 - 2x\")\nprint(\"charpoly det(xI-A_alpha(T')) =\", [str(c) for c in cpTp],\n      \" i.e. x^3 - 2x\")\nprint(\"Eigenvalues of both: sqrt(2), 0, -sqrt(2); \"\n      \"rho_alpha(T)=rho_alpha(T')=sqrt(2)\")\nprint(\"m(T)=m(T') holds (1=1), but rho_alpha(T')-rho_alpha(T)=0, \"\n      \"not >0 as printed statement claims\")\nassert MT == MTp and cpT == cpTp == [Fraction(1), Fraction(0), Fraction(-2), Fraction(0)]\nassert mT == mTp == 1 and not (cpTp != cpT)\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的 Transformation A，在 p=2、T1 为单点且 α=0 时，ρ_α(T')-ρ_α(T) 应为 >0，实际是 0。",
+    "at": "2026-12-16T07:24:48Z",
+    "passed": true,
+    "publish_at": "2026-12-16T07:24:48Z"
    }
   },
   "A2373.claim_1": {
@@ -270243,7 +270272,9 @@
     "public": true,
     "step": "done"
    },
-   "recompute_tries": 1
+   "recompute_tries": 1,
+   "split_tries": 0,
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 free/meta/muse-ember-1.1:free），留到下一轮重试"
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
