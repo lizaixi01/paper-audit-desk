@@ -1,50 +1,45 @@
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Probability.Independence.Basic
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Data.List.GetD
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4535s8
 
 open MeasureTheory ProbabilityTheory
+open scoped BigOperators NNReal Classical
 
-noncomputable def normalFactor (ε : ℝ) : ℝ :=
-  let Φ := fun z : ℝ => (gaussianReal 0 1).real (Set.Iic z)
+noncomputable def cutConstant (ε : ℝ) : ℝ :=
+  let Φ := fun x : ℝ => cdf (gaussianReal 0 1) x
   Real.sqrt (2 * Real.pi) * Real.exp ((Function.invFun Φ (1 - ε)) ^ 2 / 2)
 
-noncomputable def rowMeans {m n : ℕ} (x : Fin m → Fin n → ℝ) (i : Fin m) : ℝ :=
-  (∑ j : Fin n, x i j) / (n : ℝ)
+noncomputable def freq {m : ℕ} (S : Finset (Fin m)) (a : Fin m → ℝ) (z : ℝ) : ℝ :=
+  ((S.filter fun i => a i ≤ z).card : ℝ) / S.card
 
-noncomputable def pHat {m : ℕ} (y : Fin m → ℝ) (z : ℝ) : ℝ :=
-  (∑ i : Fin m, if y i ≤ z then (1 : ℝ) else 0) / (m : ℝ)
+noncomputable def rankValue {m : ℕ} (a : Fin m → ℝ) (k : ℕ) : ℝ :=
+  sInf {z : ℝ | k ≤ (Finset.univ.filter fun i => a i ≤ z).card}
 
-noncomputable def sampleMedian {m : ℕ} (y : Fin m → ℝ) : ℝ :=
-  let ys := ((Finset.univ : Finset (Fin m)).val.map y).sort (· ≤ ·)
-  (ys.getD ((m - 1) / 2) 0 + ys.getD (m / 2) 0) / 2
+noncomputable def median {m : ℕ} (a : Fin m → ℝ) : ℝ :=
+  (rankValue a ((m+1)/2) + rankValue a (m/2+1)) / 2
 
 def claim_1 : Prop :=
-  ∀ (m n : ℕ) (B : Finset (Fin m)), 0 < m → 0 < n → B.card < m →
-  ∀ (D : Measure ℝ) (P : Measure (Fin m → Fin n → ℝ)),
-    IsProbabilityMeasure D → IsProbabilityMeasure P →
-    (∀ i : Fin m, i ∉ B → ∀ j : Fin n, P.map (fun x => x i j) = D) →
-    iIndepFun (fun (k : {i : Fin m // i ∉ B} × Fin n) (x : Fin m → Fin n → ℝ) =>
-      x k.1.val k.2) P →
-    Integrable (fun u : ℝ => u) D →
-    let μ : ℝ := ∫ u, u ∂D
-    let σ := Real.sqrt (∫ u, (u - μ) ^ 2 ∂D)
-    Integrable (fun u => (u - μ) ^ 2) D → 0 < σ →
-    Integrable (fun u => |u - μ| ^ 3) D →
-    let γ : ℝ := (∫ u, |u - μ| ^ 3 ∂D) / σ ^ 3
-    let α : ℝ := (B.card : ℝ) / (m : ℝ)
+  ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (D : Measure ℝ) [IsProbabilityMeasure D] {m n : ℕ}, 0 < m → 0 < n →
+    ∀ (S : Finset (Fin m)) (X : Fin m → Fin n → Ω → ℝ),
+    S.Nonempty → iIndepFun (fun u : ↥S × Fin n => X u.1.val u.2) P →
+    (∀ i ∈ S, ∀ j, HasLaw (X i j) D P) → (∀ i j, AEMeasurable (X i j) P) →
+    Integrable id D →
+    let μ := ∫ x, x ∂D
+    Integrable (fun x => (x - μ)^2) D → Integrable (fun x => |x - μ|^3) D →
+    let σ := Real.sqrt (∫ x, (x - μ)^2 ∂D)
+    0 < σ →
+    let γ := (∫ x, |x - μ|^3 ∂D) / σ^3
+    let α := 1 - (S.card : ℝ) / m
+    let avg := fun (ω : Ω) i => (∑ j, X i j ω) / (n : ℝ)
     ∀ t ε : ℝ, 0 < t → 0 < ε →
-      let a := α + Real.sqrt (t / ((m : ℝ) * (1 - α))) + 0.4748 * γ / Real.sqrt n
-      a ≤ 1 / 2 - ε →
-      let r := normalFactor ε * σ / Real.sqrt n * a
-      (1 - 4 * Real.exp (-2 * t) ≤
-        P.real {x | 1 / 2 ≤ pHat (rowMeans x) (μ + r) ∧
-          pHat (rowMeans x) (μ - r) ≤ 1 / 2}) ∧
-      (1 - 4 * Real.exp (-2 * t) ≤
-        P.real {x | |sampleMedian (rowMeans x) - μ| ≤ r})
+    let ρ := α + Real.sqrt (t / (m * (1 - α))) + 0.4748 * γ / Real.sqrt n
+    ρ ≤ 1/2 - ε →
+    let r := cutConstant ε * σ / Real.sqrt n * ρ
+    (1 - 4 * Real.exp (-2*t) ≤ P.real {ω |
+      1/2 ≤ freq Finset.univ (avg ω) (μ + r) ∧ freq Finset.univ (avg ω) (μ - r) ≤ 1/2}) ∧
+    1 - 4 * Real.exp (-2*t) ≤ P.real {ω | |median (avg ω) - μ| ≤ r}
 
 end Audit.A4535s8
