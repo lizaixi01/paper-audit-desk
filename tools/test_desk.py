@@ -966,12 +966,20 @@ class Mine(unittest.TestCase):
                                      appeal=dict(status='open', issue=7)),
                   'A2.claim_1': dict(id='A2.claim_1', form='A2', paper='p', user='me', status='disputed', label='Theorem 1',
                                      reviews=[dict(verdict='problem', note='新版还是漏了')])}
-        todo, waiting, done = desk.mine_rows(stamp(dict(forms=forms, claims=claims)), {}, 'me')
-        # 新版重写了的（Theorem 1）或 skipped 里说明了的（Lemma 4）不用再改；新版没碰的（Lemma 9）照样是待办
-        self.assertEqual([x['claim'] for x in todo], ['A1.claim_3', 'A2.claim_1'])
-        self.assertEqual([(x['claim'], x['status']) for x in done], [('A1.claim_1', 'superseded'), ('A1.claim_4', 'superseded')])
-        self.assertEqual([(x['claim'], x['status']) for x in waiting], [('A1.claim_2', 'appealing')])   # 复审中的照旧等结果
-        self.assertTrue(done[0]['meaning'])
+        data = {'claims.json': {}, 'lean_credits.json': [], 'lean.json': stamp(dict(forms=forms, claims=claims))}
+        buf = io.StringIO()
+        with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), \
+                mock.patch.object(desk, 'has_scope', return_value=None), mock.patch.object(desk, 'tidy'), redirect_stdout(buf):
+            desk.mine('me')
+        r = json.loads(buf.getvalue())
+        self.assertEqual([x['claim'] for x in r['todo']], ['A2.claim_1'])
+        self.assertEqual([(x['claim'], x['status']) for x in r['waiting']], [('A1.claim_2', 'appealing')])
+        self.assertEqual(r['done'], [])
+        history = r['history']
+        self.assertEqual([(x['claim'], x['matched']) for x in history],
+                         [('A1.claim_1', True), ('A1.claim_3', False), ('A1.claim_4', True)])
+        self.assertTrue(all(x['replacement'] == 'A2' and not x.get('next') for x in history))
+        self.assertEqual(history[0]['why'], '旧版漏了前提')
 
     def test_package_proofs_wait_for_independent_equivalence(self):
         forms = {f'A{i}': dict(id=f'A{i}', paper=paper, user='Me', issue=i, package=i > 1)

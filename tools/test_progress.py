@@ -69,13 +69,40 @@ class ProgressTest(unittest.TestCase):
         self.assertIn('alice', d['users'])
         self.assertNotIn('carol', d['users'])
 
-    def test_superseded_disputes_are_left_out(self):
-        s = dict(forms={'A1': dict(id='A1', paper='p', user='bob', issue=1), 'A2': dict(id='A2', paper='p', user='bob', issue=2)},
-                 claims={'A1.claim_1': claim('A1.claim_1', 'p', 'A1', 'bob', 'disputed'),
-                         'A2.claim_1': claim('A2.claim_1', 'p', 'A2', 'bob', 'pending')})
+    def test_superseded_work_stays_in_history_with_its_review(self):
+        forms = {
+            'A1': dict(id='A1', paper='p', user='Bob', issue=1),
+            'A2': dict(id='A2', paper='p', user='bob', issue=2),
+            'A3': dict(id='A3', paper='p', user='other', issue=3),
+            'A3s1': dict(id='A3s1', paper='p', user='bob', issue=4, second_of='A3.claim_1'),
+        }
+        bad = dict(outcome='original', verdicts=[dict(difference='少了假设')])
+        claims = {
+            'A1.claim_1': claim('A1.claim_1', 'p', 'A1', 'bob', 'refuted', differ=bad),
+            'A1.claim_2': claim('A1.claim_2', 'p', 'A1', 'bob', 'disputed'),
+            'A1.claim_3': claim('A1.claim_3', 'p', 'A1', 'bob', 'frozen'),
+            'A1.claim_4': claim('A1.claim_4', 'p', 'A1', 'bob', 'pending'),
+            'A1.claim_5': claim('A1.claim_5', 'p', 'A1', 'bob', 'proved'),
+            'A2.claim_1': claim('A2.claim_1', 'p', 'A2', 'bob', 'pending'),
+            'A2.claim_6': claim('A2.claim_6', 'p', 'A2', 'bob', 'refuted', differ=bad),
+            'A2.claim_7': claim('A2.claim_7', 'p', 'A2', 'bob', 'frozen', open='缺 Mathlib 定理'),
+        }
+        s = dict(forms=forms, claims=claims)
         me = lean_desk.user_progress(s, {}, {}, [])['users']['bob']
-        self.assertEqual([r['id'] for p in me['papers'] for r in p['rows']], ['A2.claim_1'])
-        self.assertEqual((me['todo'], me['wait'], me['done']), (0, 1, 0))
+        paper = me['papers'][0]
+        self.assertEqual({r['id']: r['k'] for r in paper['rows']},
+                         {'A2.claim_6': 'misformal_suspected', 'A2.claim_1': 'pending',
+                          'A2.claim_7': 'stuck', 'A1.claim_5': 'proved'})
+        self.assertEqual((me['todo'], me['wait'], me['done']), (1, 2, 1))
+        hist = {r['id']: r for r in paper['history']}
+        self.assertEqual({cid: r['matched'] for cid, r in hist.items()},
+                         {'A1.claim_1': True, 'A1.claim_2': False, 'A1.claim_3': False, 'A1.claim_4': False})
+        self.assertTrue(all(r['replacement'] == 'A2' for r in hist.values()))
+        self.assertEqual(hist['A1.claim_1']['why'], '少了假设')
+        owners = lean_desk.claim_owners(s, {})['owners']
+        self.assertTrue(hist.keys().isdisjoint(owners))
+        self.assertEqual(owners['A2.claim_6'], ['bob', 'rewrite'])
+        self.assertEqual(owners['A2.claim_7'], ['', 'stuck'])
 
     def test_every_kind_is_explained(self):
         for k, (stage, tone, say) in lean_desk.PROGRESS_KINDS.items():
@@ -165,8 +192,24 @@ class DutiesAndOwners(unittest.TestCase):
 
     def test_appeal_on_disputed_claim_is_desk_ai(self):
         s, duties = self.state()
+        s['forms']['A3'] = dict(s['forms']['A1'], id='A3', issue=3)
         s['claims']['A1.claim_2'].update(status='disputed', appeal=dict(status='open', issue=7))
         self.assertEqual(lean_desk.claim_owners(s, duties)['owners']['A1.claim_2'], ['desk-ai', 'appeal'])
+
+    def test_resubmission_ends_old_pending_duties_and_keeps_valid_result_duties(self):
+        s, duties = self.state()
+        s['forms']['A3'] = dict(s['forms']['A1'], id='A3', issue=3)
+        s['forms']['A4'] = dict(s['forms']['A2'], id='A4', issue=4)
+        d = lean_desk.user_progress(s, {}, {}, [], duties)
+        self.assertNotIn('bob', d['users'])
+        self.assertNotIn('A1.claim_1', lean_desk.claim_owners(s, duties)['owners'])
+        s['forms']['A1']['package'] = True
+        for status in ('proved', 'refuted'):
+            with self.subTest(status=status):
+                s['claims']['A1.claim_1']['status'] = status
+                d = lean_desk.user_progress(s, {}, {}, [], duties)
+                self.assertEqual([r['id'] for r in d['users']['bob']['duties']], ['A1.claim_1'])
+                self.assertEqual(lean_desk.claim_owners(s, duties)['owners']['A1.claim_1'], ['Bob', 'duty'])
 
     def test_proved_claim_not_in_the_duty_pool_has_no_owner(self):
         """排程不会派的（还带 disputed 的旧提交上证明成立的）不能显示「等派人」。"""

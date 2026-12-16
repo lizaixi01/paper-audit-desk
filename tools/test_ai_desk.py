@@ -982,6 +982,9 @@ class OneShot(base.FlowBase):
         c = self.claim(cid)
         self.assertEqual((c['open'], c['stuck']['issue'], c['stuck']['user']), (why, 23, 'alice'))   # 隐藏的 agent 标记不进原因
         self.assertEqual(c['status'], 'frozen')                        # 不是审计结论，状态不变
+        rows = base.ci.load('progress.json', {})['users']['alice']['papers'][0]['rows']
+        self.assertEqual(next(r['k'] for r in rows if r['id'] == cid), 'stuck')
+        self.assertEqual(base.ci.load('owners.json', {})['owners'][cid], ['', 'stuck'])
 
     def test_appeal_once_with_a_fresh_review(self):
         self.act('formalise 2501.00001', ONE_SHOT, 'alice', 10)
