@@ -917952,6 +917952,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T06:30:48Z",
      "issue": 4346
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T06:36:12Z",
+     "issue": 4346
     }
    ],
    "equiv": [
@@ -917968,9 +917976,14 @@
      "user": "desk-ai",
      "issue": 4346,
      "at": "2026-12-16T06:30:48Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:36:12Z",
+      "note": "The paper's starred restatement in §3 reads: \"Let $\\mathcal{F} \\subseteq 2^{[n]}$ be simply-rooted, $|\\mathcal{F}| \\leq 2^{n-1}$. Then there is some element $i \\in [n]$ such that $i$ is rare in $\\mathcal{F}$\" (this is Theorem \\ref{abundant}*, the audit's Theorem 1.2*). Lean's RootedIn/SimplyRooted r；The paper states: 'Let F \\subseteq 2^{[n]} be simply-rooted, |F| \\leq 2^{n-1}. Then there is some element i \\in [n] such that i is rare in F,' with rare defined by |F_i|/|F| \\leq 1/2. The Lean simply-rooted condition is exactly that each A has i in A with [i,A] contained in F, and its rare condition"
+     }
     }
    ],
    "result": {
@@ -918004,13 +918017,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-16T06:30:48Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refuted statement is Theorem 1.2* (the simply-rooted reformulation of Theorem 1.2 in Section 3), and the Lean counterexample is the single degenerate case n=1, F={{0}} — dually the union-closed family G={∅}, which the paper itself explicitly excludes when stating Frankl's conjecture (Conj 1.1: 'F ≠ {∅}'); here the proof's step 'all level-1 Fourier coefficients are strictly between 0 and 1' breaks because f is a dictator. Adding the non-degeneracy hypothesis G ≠ {∅} (equivalently n ≥ 2 for this size bound) repairs it, and the formalisation itself proves the repaired versions (abundance_half, rare_one_gap, rare_beyond) as well as the other main results, the upper-shadow bound 2^{n-1} (claim_2/claim_20, Theorem 1.3) and the (1/2−c)2^n improvement (abundance_beyond, Theorem 1.4). So the ma",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 1\nF = {{0}}  (the family containing only the set {0})\n|F| = 1, 2^(n-1) = 1, |F| <= 2^(n-1): True\nF is simply-rooted: True (for A={0}, root i=0 works: the only B subseteq A with 0 in B is A itself, which is in F)\ni = 0: freq(F,i) = 1, |F_i|/|F| = 1, 2*freq = 2, |F| = 1,² rare: False\nPremises hold: simply-rooted=True, |F|<=2^(n-1)=True\nConclusion 'some i is rare' holds: False (the only i=0 has 2*freq=2 > |F|=1)\nThe premises hold but no element is rare, so the printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"Check the printed statement of Theorem abundant* on n=1, F={{0}}.\n\nPaper definitions:\n- [i,A] = {B : i in B subseteq A}; A is rooted in i if i in A and [i,A] subseteq F.\n- F is simply-rooted if every A in F is rooted in some i in A.\n- i is rare in F if |F_i| / |F| <= 1/2, i.e. 2*freq(F,i) <= |F|.\nPrinted claim: if F is simply-rooted and |F| <= 2^(n-1),\nthen some i in [n] is rare in F.\n\"\"\"\n\nfrom fractions import Fraction\nfrom itertools import chain, combinations\n\n\ndef powerset(s):\n    s = list(s)\n    return [frozenset(c) for r in range(len(s) + 1)\n            for c in combinations(s, r)]\n\n\ndef is_rooted_in(F, A, i):\n    if i not in A:\n        return False\n    return all(B not in A or i not in B or B in F for B in powerset(A))\n\n\ndef is_simply_rooted(F, n):\n    return all(any(is_rooted_in(F, A, i) for i in A) for A in F)\n\n\ndef freq(F, i):\n    return sum(1 for A in F if i in A)\n\n\ndef main():\n    n = 1\n    universe = frozenset(range(n))          # [1] = {0}\n    F = {frozenset({0})}                     # {{0}}\n\n    assert all(A <= universe for A in F)\n\n    simply_rooted = is_simply_rooted(F, n)\n    card_le = len(F) <= 2 ** (n - 1)\n\n    print(f\"n = {n}\")\n    print(f\"F = {{{{0}}}}  (the family containing only the set {{0}})\")\n    print(f\"|F| = {len(F)}, 2^(n-1) = {2 ** (n - 1)}, \"\n          f\"|F| <= 2^(n-1): {card_le}\")\n    print(f\"F is simply-rooted: {simply_rooted} \"\n          f\"(for A={{0}}, root i=0 works: the only B subseteq A with 0 in B is A itself, which is in F)\")\n\n    rare_elements = []\n    for i in range(n):\n        f_i = freq(F, i)\n        ratio = Fraction(f_i, len(F)) if F else Fraction(0, 1)\n        rare = 2 * f_i <= len(F)            # equivalently ratio <= 1/2\n        print(f\"i = {i}: freq(F,i) = {f_i}, |F_i|/|F| = {ratio}, \"\n              f\"2*freq = {2 * f_i}, |F| = {len(F)},² rare: {rare}\")\n        if rare:\n            rare_elements.append(i)\n\n    exists_rare = len(rare_elements) > 0\n    print(f\"Premises hold: simply-rooted={simply_rooted}, |F|<=2^(n-1)={card_le}\")\n    print(f\"Conclusion 'some i is rare' holds: {exists_rare} \"\n          f\"(the only i=0 has 2*freq={2 * freq(F, 0)} > |F|={len(F)})\")\n\n    if simply_rooted and card_le and not exists_rare:\n        print(\"The premises hold but no element is rare, so the printed statement fails on this instance.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:36:12Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:36:12Z"
    }
   },
   "A4346.claim_20": {
