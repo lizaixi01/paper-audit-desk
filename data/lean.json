@@ -957976,11 +957976,50 @@
    "label": "Lemma 2",
    "original": "Given a partial solution P=P_L∪P_R and P_R (resp. P_L) is fixed, each s-biplex induced by B⊇P satisfies |B_L|≤|P_L|+|∩_{v∈P_R}N_{C_L}(v)|+Σ_{u_i∈P_R}min{s-|N̄_{P_L}(u_i)|,|N̄_{C_L}(u_i)|} (resp. |B_R|≤|P_R|+|∩_{v∈P_L}N_{C_R}(v)|+Σ_{u_i∈L}min{s-|N̄_{P_R}(u_i)|,|N̄_{C_R}(u_i)|}). (lines 1596-1602)",
    "plain": "照印刷版审计：第二求和域的 L 按第305行是全图左部顶点集，Lean 以 Finset.univ 的 α 表示全图左部，不是 P_L，也不是当前子图内部的局部集；本条仅审计此字面结论，不能推广为 proof 第1611-1613行或 algorithm 中拟修的 P_L/Pμ∪Cμ 读法。第351行给出 0<s；第700行 P、C 不交写入左右两式；第1557行 ub 为 B 两侧有效上界写入 |B_L|≤ub_L、|B_R|≤ub_R；第1543-1546行与第717行给出 P⊆B⊆P∪C；第1589行给出 fixed 定义。整数减法不截断。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-16T19:37:24Z",
+     "issue": 4368
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4368s3.claim_1",
+     "user": "tianhao2316-beep",
+     "issue": 5490,
+     "module": "Sub.S5490",
+     "at": "2026-12-16T19:37:24Z"
+    }
+   ],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 4368,
+     "at": "2026-12-16T19:37:24Z",
+     "status": "open",
+     "auto": true,
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "KEYLUNdhdh",
+    "issue": 4368,
+    "at": "2026-12-16T19:37:24Z",
+    "module": "Audit.A4368",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "deepseek-v4.1-flash",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_claimed": "workbuddy"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "KEYLUNdhdh",
@@ -957997,16 +958036,21 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_review"
    },
    "ai_equiv": {
     "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "frozen_at": "2026-12-16T19:37:24Z",
+   "severity": "实质性",
+   "ai_misformal": {
+    "tries": 0
    }
   },
   "A4368.claim_4": {
@@ -1028058,11 +1028102,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4368.claim_3",
+     "user": "tianhao2316-beep",
+     "issue": 5490,
+     "module": "Sub.S5490",
+     "at": "2026-12-16T19:37:24Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
