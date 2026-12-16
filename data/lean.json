@@ -79753,7 +79753,20 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 2.1",
+     "Theorem 2.2",
+     "Proposition 2.3"
+    ],
+    "missing": [],
+    "main": "Theorem 2.1",
+    "at": "2026-12-16T10:17:34Z"
+   }
   },
   "A3995": {
    "id": "A3995",
@@ -275368,7 +275381,7 @@
    },
    "recompute_tries": 1,
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
@@ -836856,8 +836869,17 @@
    "label": "Theorem 2.1",
    "original": "p. 3, Eq. (1)–(2). I(G) = [f(D_x,D_y)M(G;x,y)]_{x=y=1} for polynomial f.",
    "plain": "任意有限简单无向图按每条边计一次，按原文 (2) 把两端度数从小到大排列为 i,j。M 按边累加 x^i y^j，合并同类项即为原文系数 mᵢⱼ。对任意实系数二元多项式，按次数反复施加 x∂x、y∂y 后在 (1,1) 取值并加权求和，得到原指标。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3994,
+     "verdict": "problem",
+     "note": "The paper defines \\(I(G)=\\\\sum_{e=uv\\\\in E}f(d_u,d_v)\\) and states Theorem 2.1 for a polynomial \\(f\\), without a symmetry or endpoint-ordering assumption. The Lean `mpIndex` instead uses \\(f(\\\\min(d_u,d_v),\\\\max(d_u,d_v))\\), silently imposing a lower-degree-first convention; for nonsymmetric \\(f\\), this is not the printed edge sum, and the proof's rewrite to \\(\\\\sum m_{ij}f(i,j)\\) already requires that extra convention.",
+     "readback": "For every finite simple graph G, every finite real polynomial f(x,y)=Σ c_{a,b}x^a y^b with natural-number exponents, the sum of f over graph edges, with the two endpoint degrees sorted in increasing order, equals the same coefficient-weighted sum of D_x^a D_y^b applied to the M-polynomial and evaluated at (1,1).",
+     "at": "2026-12-16T10:17:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -836880,7 +836902,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T10:17:34Z"
   },
   "A3994.claim_2": {
    "id": "A3994.claim_2",
@@ -836890,8 +836913,17 @@
    "label": "Theorem 2.2",
    "original": "p. 4. f(x,y) = ∑_{i,j∈ℤ} αᵢⱼ x^i y^j. Obtain I(G) from M via D_x,D_y,S_x,S_y.",
    "plain": "按 (2) 排列端点度数。对每条边的度数对，HasSum 表示 ℤ² 上的无序求和（实数情形绝对收敛），涵盖有限 Laurent 多项式。正次数用欧拉微分算子，负次数用从 0 到相应变量对函数除以该变量积分，零次数取恒等。结论给出算子展开且证明其收敛到指标。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3994,
+     "verdict": "problem",
+     "note": "The paper says \\(f(x,y)=\\\\sum_{i,j\\\\in\\\\mathbb Z}\\\\alpha_{ij}x^iy^j\\) and that \\(I(G)\\) 'can be obtained' using \\(D_x,D_y,S_x,S_y\\). The Lean statement again sorts the endpoint degrees in `mpIndex`, although the printed definition of \\(I(G)\\) does not prescribe this ordering; it also replaces the printed Laurent-sum formulation by arbitrary \\(c,f\\) subject to pointwise `HasSum` hypotheses, so it is not literally the stated proposition.",
+     "readback": "For every finite simple graph G, arbitrary integer-indexed coefficients c and function f, if the integer Laurent series for f converges at every sorted edge-degree pair, then the series obtained by applying D or S according to the sign of each integer exponent to the M-polynomial converges at (1,1) to the sorted-edge sum of f.",
+     "at": "2026-12-16T10:17:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -836914,7 +836946,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T10:17:34Z"
   },
   "A3994.claim_3": {
    "id": "A3994.claim_3",
@@ -836924,8 +836957,17 @@
    "label": "Proposition 2.3",
    "original": "p. 5. f(x,y)=x^r y^s/(x+y+α)^k. I(G)=[S_x^k Q_α J D_x^r D_y^s M]_{x=1}. Printed constraints r,s≥0, t≥1 and α∈ℤ.",
    "plain": "按迭代算子取自然数 r,s。原文约束写 t≥1，两处幂均用 k，按正迭代次数 k 理解。Q 沿用上文 α≠0 的定义。要求指标分母非零，结论包含按原文积分定义每一步在 [0,1] 可积。K₂ 上取 r=s=0、k=1、α=−3，指标为 −1，积分核为 t⁻²，积分发散。若已预设收敛或只按形式除指数，则此反例不适用。可考虑要求每条边 i+j+α>0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3994,
+     "verdict": "problem",
+     "note": "The printed proposition says 'where \\(r,s\\\\ge0\\), \\(,t\\\\ge1\\), and \\(\\\\alpha\\\\in\\\\mathbb Z\\)' but its formula contains \\(S_x^k\\); Lean silently replaces the printed \\(t\\\\ge1\\) by \\(k\\\\ge1\\). It also imposes \\(b\\\\ne0\\) although the proposition says \\(\\\\alpha\\\\in\\\\mathbb Z\\), and adds a nonvanishing condition on \\(x+y+\\\\alpha\\) at every edge-degree pair. Thus the Lean statement narrows the printed hypotheses and corrects the printed parameter typo rather than reproducing it.",
+     "readback": "For every finite simple graph G, natural numbers r,s,k with k at least 1, nonzero integer b, and provided b plus the two endpoint degrees is nonzero on every edge and the required iterated integrals are integrable, the sorted-edge sum of x^r y^s/(x+y+b)^k equals the k-fold S_x iterate at 1 of x^b times the diagonal of D_x^r D_y^s M.",
+     "at": "2026-12-16T10:17:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -836948,7 +836990,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T10:17:34Z"
   },
   "A3995.claim_1": {
    "id": "A3995.claim_1",
