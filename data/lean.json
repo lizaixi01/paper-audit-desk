@@ -307263,7 +307263,7 @@
     }
    },
    "frozen_at": "2026-12-13T09:19:41Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -307271,8 +307271,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -307307,6 +307307,35 @@
      }
     ],
     "at": "2026-12-16T00:14:57Z"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 14 (preshiftH, \"If G ≅ H then σ_{i,j}^{-1}(G) ≅ H\") is stated for arbitrary preimages, and the Lean refutation of claim_27 exploits exactly this: replacing {1,2} by {2,4} in the shifted Hilton–Milner family modelH 5 2 gives a non-intersecting family whose (4,1)-shift is modelH 5 2, so the unrestricted preimage claim fails. The paper's own proof implicitly uses intersectingness (e.g. \"Because W∩Z'=∅ it must be that W'∈G'\"), and every application in the Hilton–Milner proof concerns intersecting families; adding the hypothesis 'F intersecting' repairs it, as the Lean proof of claim_16 (and claim_15 for K) shows. The main theorems are unaffected: the Lean development still proves the EKR bound/uniqueness (claim_11) and the full Hilton–Milner bound and extremal characterization (claim_17,",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=5 r=2 i=4 j=1\nG = H = {[1, 2], [1, 3], [2, 3]}\n|G| = 3\nOK   A0={1,2} in G\nOK   B0={2,4} not in G\nOK   C0={1,3} in G and C0 != A0\nOK   sigma_{4,1}(B0) = {1,2} = A0\nF = (G minus A0) union B0 = {[1, 3], [2, 3], [2, 4]}\n|F| = 3\nOK   F is 2-uniform on [5]\nsigma_{4,1}(F) = {[1, 2], [1, 3], [2, 3]}\nOK   sigma_{4,1}(F) = G = H, so F is a preimage of H\nF intersecting = False, disjoint witness = (frozenset({2, 4}), frozenset({1, 3}))\nB0 intersect C0 = [], B0 in F = True, C0 in F = True\nH intersecting = True\nOK   B0,C0 in F and disjoint\nOK   H is intersecting\nOK   F is NOT intersecting\npermutations pi of [5] with pi(F)=H: 0\nOK   no permutation maps F to H (not isomorphic)\nExplanation: sigma_{4,1}(F)=H, yet F contains the disjoint pair {2,4},{1,3} while H is intersecting; relabelling preserves disjointness, so F is not isomorphic to H. The printed Lemma 14 statement therefore fails for this unrestricted preimage.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom itertools import combinations, permutations\n\ndef layer(n, r):\n    return [frozenset(c) for c in combinations(range(1, n + 1), r)]\n\ndef hilton(n, r, z, X):\n    X = frozenset(X)\n    out = {X}\n    for A in layer(n, r):\n        if z in A and (A & X):\n            out.add(A)\n    return out\n\ndef sigma_set(i, j, A):\n    A = frozenset(A)\n    if i in A and j not in A:\n        return frozenset((A - {i}) | {j})\n    return A\n\ndef sigma_family(i, j, F):\n    F = set(F)\n    out = set()\n    for A in F:\n        s = sigma_set(i, j, A)\n        out.add(s if s not in F else A)\n    return out\n\ndef is_intersecting(F):\n    F = list(F)\n    for a in range(len(F)):\n        for b in range(a, len(F)):\n            if not (F[a] & F[b]):\n                return False, (F[a], F[b])\n    return True, None\n\ndef fmt(F):\n    return \"{\" + \", \".join(str(sorted(A)) for A in sorted(F, key=lambda s: sorted(s))) + \"}\"\n\nn, r, i, j = 5, 2, 4, 1\nz, X = 1, frozenset({2, 3})\nG = hilton(n, r, z, X)\nA0 = frozenset({1, 2})\nB0 = frozenset({2, 4})\nC0 = frozenset({1, 3})\n\nprint(\"n=5 r=2 i=4 j=1\")\nprint(\"G = H = \" + fmt(G))\nprint(\"|G| = \" + str(len(G)))\n\nchecks = []\ndef check(name, cond):\n    checks.append(cond)\n    print((\"OK   \" if cond else \"FAIL \") + name)\n\ncheck(\"A0={1,2} in G\", A0 in G)\ncheck(\"B0={2,4} not in G\", B0 not in G)\ncheck(\"C0={1,3} in G and C0 != A0\", C0 in G and C0 != A0)\ncheck(\"sigma_{4,1}(B0) = {1,2} = A0\", sigma_set(i, j, B0) == A0)\n\nF = (G - {A0}) | {B0}\nprint(\"F = (G minus A0) union B0 = \" + fmt(F))\nprint(\"|F| = \" + str(len(F)))\ncheck(\"F is 2-uniform on [5]\", all(len(A) == r and A <= set(range(1, n + 1)) for A in F))\n\nSF = sigma_family(i, j, F)\nprint(\"sigma_{4,1}(F) = \" + fmt(SF))\ncheck(\"sigma_{4,1}(F) = G = H, so F is a preimage of H\", SF == G)\n\nokF, pairF = is_intersecting(F)\nokG, _ = is_intersecting(G)\nprint(\"F intersecting = \" + str(okF) + \", disjoint witness = \" + str(pairF))\nprint(\"B0 intersect C0 = \" + str(sorted(B0 & C0)) + \", B0 in F = \" + str(B0 in F) + \", C0 in F = \" + str(C0 in F))\nprint(\"H intersecting = \" + str(okG))\ncheck(\"B0,C0 in F and disjoint\", B0 in F and C0 in F and not (B0 & C0))\ncheck(\"H is intersecting\", okG)\ncheck(\"F is NOT intersecting\", not okF)\n\ndef apply_perm(perm, Fam):\n    return {frozenset(perm[x - 1] for x in A) for A in Fam}\n\nfound = [p for p in permutations(range(1, n + 1)) if apply_perm(p, F) == G]\nprint(\"permutations pi of [5] with pi(F)=H: \" + str(len(found)))\ncheck(\"no permutation maps F to H (not isomorphic)\", len(found) == 0)\n\nif all(checks):\n    print(\"Explanation: sigma_{4,1}(F)=H, yet F contains the disjoint pair {2,4},{1,3} while H is intersecting; relabelling preserves disjointness, so F is not isomorphic to H. The printed Lemma 14 statement therefore fails for this unrestricted preimage.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T03:34:02Z",
+    "passed": true,
+    "publish_at": "2026-12-16T03:34:02Z"
    }
   },
   "A3081.claim_28": {
