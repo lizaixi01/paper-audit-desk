@@ -936452,17 +936452,34 @@
    "label": "Theorem 9 (Berry-Esseen Theorem)",
    "original": "Assume that Y_1,...,Y_n are i.i.d. copies of a random variable Y with mean mu, variance sigma^2, and such that E|Y-mu|^3 < infinity. Then sup_{s in R} |prob{sqrt(n)(bar{Y}-mu)/sigma <= s} - Phi(s)| <= 0.4748 E|Y-mu|^3/(sigma^3 sqrt(n)), where bar{Y}=1/n sum_i Y_i and Phi is the CDF of the standard normal random variable.",
    "plain": "Berry-Esseen 定理；显式写 n>=1、sigma>0 和三阶绝对矩可积。Phi 实现为标准高斯测度在 (-infinity,s] 上的实数质量；0.4748 写成 4748/10000。sup 的逐点上界写成 forall s。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-16T08:04:10Z",
+     "issue": 4535
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4535s4.claim_1",
+     "user": "qinruizhang001-hash",
+     "issue": 4622,
+     "module": "Sub.S4622",
+     "at": "2026-12-16T08:04:10Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:04:10Z"
   },
   "A4535.claim_5": {
    "id": "A4535.claim_5",
@@ -936657,12 +936674,17 @@
      "user": "tianhao2316-beep",
      "issue": 4620,
      "at": "2026-12-16T07:59:03Z",
-     "status": "open",
+     "status": "rejected",
      "agent": {
       "model": "gpt-6.3-astra",
       "harness": "codex",
       "harness_version": "unknown",
       "effort": "persistent"
+     },
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T08:04:33Z",
+      "note": "The paper states: '1) Case $a=1$: $\\Dconst{\\FF(t)}{\\sigma}=\\Dconst{\\FF}{\\sigma}$ iff there is no $g\\in\\FF$ with $\\sigma(g)=g+f$' and '2) Case $f=0$: $\\Dconst{\\FF(t)}{\\sigma}=\\Dconst{\\FF}{\\sigma}$ iff there is no $g\\in\\FF^*$, $r>0$ with $\\sigma(g)=a^r\\,g$', under an extension with $a\\in\\FF^*$ and $\\s"
      }
     }
    ],
@@ -936672,6 +936694,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_misformal": {
+    "tries": 1
    }
   },
   "A4552.claim_3": {
@@ -936682,7 +936707,7 @@
    "label": "Theorem 3.2",
    "original": "Let (F,σ) be a polynomial ΠΣ*-field over K and consider the difference ring (R,σ) as above. Let g∈F. If σ(g)-g∈R then g∈R.",
    "plain": "全局约定为特征零。对应 v1 限制到多项式 ΠΣ*-域的小节中印刷版 Theorem 2。PA1304.PolyPiSigma 忠实记录 F=K(x)(p_1)...(p_r)(s_1)...(s_e)、常数域为 K、σ(x)=x+1、σ(p_i)=a_i p_i（a_i∈K(x)*）、σ(s_i)=s_i+f_i（f_i 属于此前的 Laurent/多项式子环），R 为 K(x)[p_i,p_i^{-1}][s_i]，并记录 R 是 F 的分式环且 σ 稳定 R。命题对所有这些数据以及任意 g∈F 陈述。",
-   "status": "pending",
+   "status": "retired",
    "reviews": [],
    "equiv": [],
    "reports": [
@@ -936690,12 +936715,16 @@
      "user": "tianhao2316-beep",
      "issue": 4621,
      "at": "2026-12-16T08:00:30Z",
-     "status": "open",
+     "status": "accepted",
      "agent": {
       "model": "gpt-6.3-astra",
       "harness": "codex",
       "harness_version": "unknown",
       "effort": "persistent"
+     },
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T08:04:33Z"
      }
     }
    ],
@@ -936705,6 +936734,14 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-16T08:04:33Z",
+    "note": "The paper defines the setting by a genuine tower: 'A PiSigma*-field over K with F=K(x)(p_1)...(p_r)(s_1)...(s_e) is called polynomial', so the p_i and s_i are new rational-function-field generators, in particular nonzero and algebraically independent over the preceding fields. The Lean structure Pol"
    }
   },
   "A4552.claim_4": {
@@ -938558,11 +938595,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4535.claim_4",
+     "user": "qinruizhang001-hash",
+     "issue": 4622,
+     "module": "Sub.S4622",
+     "at": "2026-12-16T08:04:10Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
