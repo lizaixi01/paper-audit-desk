@@ -78572,7 +78572,61 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 0
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.1",
+     "Theorem 1.2",
+     "Lemma 2.1",
+     "Proposition 2.2",
+     "Proposition 2.3",
+     "Lemma 2.4",
+     "Proposition 2.5",
+     "Lemma 2.6",
+     "Proposition 2.7",
+     "Proposition 2.8",
+     "Theorem 2.9",
+     "Theorem 2.10",
+     "Lemma 2.11",
+     "Lemma 3.1",
+     "Proposition 3.2",
+     "Corollary 3.3",
+     "Lemma 3.4",
+     "Lemma 3.5",
+     "Corollary 3.6",
+     "Theorem 4.1",
+     "Corollary 4.4",
+     "Theorem 4.5",
+     "Theorem 4.6",
+     "Proposition 4.7",
+     "Lemma 4.8",
+     "Lemma 4.9",
+     "Lemma 4.10",
+     "Lemma 4.11",
+     "Lemma 4.12",
+     "Lemma 4.13",
+     "Lemma 4.14",
+     "Lemma 4.15",
+     "Lemma 4.16",
+     "Lemma 4.17",
+     "Lemma 4.18",
+     "Lemma 4.19",
+     "Proposition 4.21",
+     "Lemma 5.1",
+     "Proposition 5.2"
+    ],
+    "missing": [
+     "Theorem 1.2",
+     "Theorem 2.9",
+     "Lemma 2.11",
+     "Proposition 4.21"
+    ],
+    "main": "Theorem 1.1",
+    "at": "2026-12-16T08:54:09Z"
+   }
   },
   "A3962": {
    "id": "A3962",
@@ -828212,8 +828266,17 @@
    "label": "Lemma 2.1",
    "original": "For any set P subset R^2 with N points: |d(P)| >= (N^4 - 2N^3)/|Q(P)|.",
    "plain": "任意有限点集 P（平面中），dset.card ≥ (N^4-2N^3)/|Q(P)|，其中 N=|P|，Q(P) 为等距四元组集合。原 A2598 claim_1 逐字保留。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "problem",
+     "note": "The paper states: “|d(P)| \\geq {N^4 - 2N^3 \\over |Q(P)|}.” The definitions of d(P) and Q(P) match, but Lean uses real division: when P has zero or one point, |Q(P)|=0 and the right-hand side silently becomes 0, whereas the printed fraction is undefined.",
+     "readback": "For every finite set P of points in the real plane, the real cardinality of its nonzero distance set is at least (N^4 - 2N^3)/|Q(P)|, where N=|P| and Q(P) consists of ordered quadruples of points of P whose two indicated distances are equal and nonzero.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828222,7 +828285,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_2": {
    "id": "A3957.claim_2",
@@ -828232,8 +828296,17 @@
    "label": "Proposition 2.3",
    "original": "Let (p1,p2,p3,p4) be a distance quadruple in Q(P). Then there is a unique g in G (positively oriented rigid motions) with g(p1)=p3, g(p2)=p4.",
    "plain": "平面上等距四元组由唯一正定向刚体运动决定（Mot 为复平面上 z↦az+b、|a|=1）。原 A2598 claim_2 逐字保留。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The paper states: “Let (p_1,p_2,p_3,p_4) be a distance quadruple in Q(P). Then there is a unique g ∈ G so that g(p_1)=p_3 and g(p_2)=p_4.” Lean encodes positively oriented rigid motions by complex maps z ↦ az+b with |a|=1 and retains the nonzero-distance hypothesis p_1≠p_2.",
+     "readback": "For any finite planar point set P and any four points of P whose two directed segments have equal positive length, there is exactly one orientation-preserving rigid motion of the plane sending the first point to the third and the second to the fourth.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828242,7 +828315,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_3": {
    "id": "A3957.claim_3",
@@ -828252,8 +828326,17 @@
    "label": "Theorem 1.1",
    "original": "A set of N points in the plane determines ≳ N/log N distinct distances (A ≳ B means exists universal C>0 with A > C*B).",
    "plain": "存在 C>0 使每≥2点集的相异距离数 > C*N/log N。原 A2598 claim_3 逐字保留。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The paper states: “A set of N points in the plane determines ≳ N/log N distinct distances,” and defines A ≳ B as “A > C B” for a universal C > 0. The Lean statement uses exactly this strict inequality and counts distances between distinct points. The restriction N ≥ 2 removes only the degenerate cases where the displayed logarithmic denominator is not meaningful.",
+     "readback": "There is a universal constant C > 0 such that every finite set P of at least two points in the plane determines more than C times |P|/log|P| nonzero distances.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828262,7 +828345,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_4": {
    "id": "A3957.claim_4",
@@ -828272,8 +828356,17 @@
    "label": "Proposition 2.2",
    "original": "For any set P subset R^2 of N points, |Q(P)| ≲ N^3 log N.",
    "plain": "存在 C>0 使任意有限点集 P 满足 |Q(P)| ≤ C*N^3*log N（N=0,1 时两端均为 0，Lean 中 log 0=0 的约定无妨）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The printed proposition says: “For any set P ⊂ R² of N points, the number of quadruples in Q(P) is bounded by |Q(P)| ≲ N³ log N.” The filter in qset implements exactly d(p₁,p₂)=d(p₃,p₄)≠0, and the constant and inequality direction agree with the paper’s convention.",
+     "readback": "There is a universal constant C > 0 such that, for every finite point set P in the plane, the number of ordered quadruples in P⁴ whose two constituent distances are equal and nonzero is at most C|P|³ log|P|.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828282,7 +828375,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_5": {
    "id": "A3957.claim_5",
@@ -828292,8 +828386,17 @@
    "label": "Lemma 2.4",
    "original": "Suppose g in G rigid motion, |P ∩ gP| = k. Number of quadruples in E^{-1}(g) is 2 choose(k,2).",
    "plain": "E 由显式公式 motionOf 给出（距离条件不满足时约定为恒等运动，不影响计数：等距四元组处条件自动成立）；|P∩gP| 写为 #{y∈P: g y∈P}。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose that g ∈ G is a rigid motion and that |P ∩ gP| = k. Then the number of quadruples in E⁻¹(g) is 2{k choose 2}.” The Lean set {y ∈ P | g(y) ∈ P} has the same cardinality as P ∩ gP, and motionOf constructs the unique positively oriented motion sending the first ordered pair to the second.",
+     "readback": "For every finite point set P and every orientation-preserving rigid motion g, the number of distance quadruples whose associated motion is g equals twice the number of unordered pairs in P ∩ gP.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828302,7 +828405,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_6": {
    "id": "A3957.claim_6",
@@ -828312,8 +828416,17 @@
    "label": "Proposition 2.5",
    "original": "For P of N points, 2≤k≤N: |G_k(P)| ≲ N^3 k^{-2}.",
    "plain": "G_k(P) 为 Mot 中满足 |P∩gP|≥k 的运动集（Set.ncard；有限性由论文可知，ncard 对无穷集取 0 的 Lean 约定不影响该上界在有限情形的含义）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The printed bound is: “For any set P ⊂ R² of N points, and any 2 ≤ k ≤ N, the size of G_k(P) is bounded as follows |G_k(P)| ≲ N³ k⁻².” The condition k ≥ 2 also ensures that this set of motions is finite, so Set.ncard gives its actual cardinality rather than the default value for an infinite set.",
+     "readback": "There is a universal constant C > 0 such that for every finite point set P and every natural number k with 2 ≤ k ≤ |P|, the number of orientation-preserving rigid motions g with at least k points of P mapped into P is at most C|P|³/k².",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828322,7 +828435,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_7": {
    "id": "A3957.claim_7",
@@ -828332,8 +828446,17 @@
    "label": "Lemma 2.6",
    "original": "g lies in G_k(P) iff g lies in at least k of the curves {S_{pq}}_{p,q in P}.",
    "plain": "按二元组 (p,q)∈P×P 计数曲线 S_{pq}={g: g p=q}：g∈G_k(P) 当且仅当满足 g p=q 的二元组至少 k 个（与原文按互异曲线的计数等价：不同 q 给出不同曲线）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The paper states: “A rigid motion g lies in G_k(P) if and only if it lies in at least k of the curves {S_pq}_{p,q∈P}.” Since S_pq = {g ∈ G : g(p)=q}, the Lean right-hand side counts precisely those curves, including the diagonal pairs p=q.",
+     "readback": "For every finite point set P, rigid motion g, and natural number k, g belongs to G_k(P) exactly when at least k ordered pairs (p,q) in P × P satisfy g(p)=q.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828342,7 +828465,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_8": {
    "id": "A3957.claim_8",
@@ -828352,8 +828476,17 @@
    "label": "Lemma 2.12",
    "original": "Number of quadruples in E^{-1}(G^{trans}) is ≤ N^3; moreover |G_k^{trans}(P)| ≲ N^3 k^{-2} for 2≤k≤N.",
    "plain": "平移部分：先计数 ≤N^3（由 p4=p2+(p3-p1) 决定）；平移类的 G_k 以交集 Set 形式给出。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "problem",
+     "note": "The mathematical content matches the printed “Lemma 2.11”: “The number of quadruples in E⁻¹(G^trans) is ≤ N³. Moreover, |G_k^trans(P)| ≲ N³ k⁻² for all 2 ≤ k ≤ N.” However, the supplied paper has no Lemma 2.12; the translator’s label for claim_8 is therefore incorrect, although the proposition itself faithfully formalizes Lemma 2.11.",
+     "readback": "For every finite planar point set P, at most |P|³ distance quadruples have translation as their associated motion; moreover, for each 2 ≤ k ≤ |P|, the translation motions in G_k(P) number at most C|P|³/k² for a universal C > 0.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828362,7 +828495,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_9": {
    "id": "A3957.claim_9",
@@ -828392,8 +828526,17 @@
    "label": "Theorem 1.4",
    "original": "Let n≥3, L set of L lines in R^n. Number of joints (points on n lines with independent directions) is ≤ C_n L^{(n+1)/n} (KSS, Quilodran).",
    "plain": "方向独立性编码为方向子空间并的维数=n；常数 C 依赖 n（命题在 ∀n≥3 后取 ∃C）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The quoted theorem says: “Let n \\ge 3. ... A joint ... is a point that lies in n lines of \\frak L with linearly independent directions. The number of joints ... is \\le C_n L^{(n+1)/n}.” The Lean span condition is equivalent to linear independence for n direction vectors in n-dimensional space, and the constant may depend on n.",
+     "readback": "For every integer n at least 3, there is a positive constant C such that every finite set of affine lines in real n-dimensional space has at most C L^{(n+1)/n} joints, where a joint is a point lying on n of the lines whose direction subspaces together span the whole n-dimensional space.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828402,7 +828545,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_11": {
    "id": "A3957.claim_11",
@@ -828412,8 +828556,17 @@
    "label": "Theorem 2.11",
    "original": "Set L of N^2 lines in R^3, at most N in any plane, 3≤k≤N: |S_k| ≲ N^3 k^-2.",
    "plain": "同 claim_12 的特例参数化（L=N^2、B=N）；平面条件以 linesInPlaneCount 计。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The paper's Theorem 2.10 says: “Let \\frak L be any set of N^2 lines in \\mathbb R^3 for which no more than N lie in a common plane, and let k be a number 3 \\leq k \\leq N. ... |\\frak S_k| \\lesssim N^3 k^{-2}.” The Lean proposition matches this plane-only hypothesis; the translator's label “Theorem 2.11” is off by one, since Theorem 2.11 is the subsequent translation-bound lemma.",
+     "readback": "There is a positive universal constant C such that for every N and every set of exactly N^2 affine lines in real three-dimensional space with at most N lines in any affine plane, and every natural k with 3 at most k at most N, the number of points incident with at least k lines is at most C N^3/k^2.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828422,7 +828575,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_12": {
    "id": "A3957.claim_12",
@@ -828432,8 +828586,17 @@
    "label": "Theorem 4.5",
    "original": "k≥3, L lines in R^3 with at most B in any plane, S k-fold points: |S| ≤ C[L^{3/2}k^{-2}+LBk^{-3}+Lk^{-1}].",
    "plain": "Theorem 4.5 (incidence)；L^{3/2} 用 rpow (3/2:ℝ) 指数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The printed estimate is: “|\\frak S| \\le C [ L^{3/2} k^{-2} + L B k^{-3} + L k^{-1}],” under the hypotheses “Let k \\ge 3” and “at most B lines in any plane.” The finite-set line count, plane count, incidence threshold, and all three terms agree with the printed statement.",
+     "readback": "There is a positive universal constant C such that any finite set of affine lines in real three-dimensional space, with at most B lines in any plane, has at most C(L^{3/2}k^{-2}+LBk^{-3}+Lk^{-1}) points incident with at least k lines, for every natural k at least 3.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828442,7 +828605,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_13": {
    "id": "A3957.claim_13",
@@ -828452,8 +828616,17 @@
    "label": "Theorem 4.6",
    "original": "L lines in R^n, S points in at least k lines: |S| ≲ L^2 k^{-3}+Lk^{-1}.",
    "plain": "高维 Szemerédi–Trotter；k≥1，常数与 n 无关（原文 ≲ 为通用常数）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "problem",
+     "note": "The paper states: “If \\frak L is a set of L lines in \\mathbb R^n, and \\frak S denotes the set of points lying in at least k lines of \\frak L, then |\\frak S| \\lesssim L^2 k^{-3} + L k^{-1}.” Lean adds the explicit hypothesis 1 \\le k and restricts k to natural numbers, neither of which appears in the printed theorem.",
+     "readback": "There is a positive universal constant C such that for every dimension n, every finite set of L affine lines, and every natural k at least 1, the number of points lying on at least k lines is at most C(L^2/k^3+L/k).",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828462,7 +828635,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_14": {
    "id": "A3957.claim_14",
@@ -828472,8 +828646,17 @@
    "label": "Proposition 4.7",
    "original": "Uniform case: k≥3, ≤B lines per plane, each point of S on between k and 2k lines, at least L/100 lines contain ≥(1/100)SkL^{-1} points of S. Then S ≤ C[L^{3/2}k^{-2}+LBk^{-3}+Lk^{-1}].",
    "plain": "均匀性条件第二条改写为满足下界的线数 ×100 ≥ L；点-线计数用 by-classical 定义避开不可判定性。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "problem",
+     "note": "The paper assumes “each point intersects between k and 2k lines” and that “\\ge \\frac{1}{100} L” lines each contain “\\ge \\frac{1}{100} S k L^{-1}” points of \\frak S; Lean translates these two inequalities correctly. However, the printed proposition only says “Let k \\ge 3,” while Lean quantifies over natural k, which changes the range of the between-k-and-2k and average-incidence hypotheses.",
+     "readback": "There is a positive universal constant C such that for finite line and point sets in real three-dimensional space with at most B lines per plane, if every point of S lies on between k and 2k lines, at least one hundredth of the lines contain at least one hundredth of S k/L points of S, and k is a natural number at least 3, then |S| is bounded by C(L^{3/2}k^{-2}+LBk^{-3}+Lk^{-1}).",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828482,7 +828665,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_15": {
    "id": "A3957.claim_15",
@@ -828492,8 +828676,17 @@
    "label": "Lemma 3.1",
    "original": "p,q polynomials on R^3 of degrees m,n. If mn+1 distinct lines lie in both zero sets, p and q have a common factor.",
    "plain": "以 totalDegree 之积 < 线数表述；共同因子指非单位的公共约元（p,q 非常值零多项式假设下陈述；常值情形假设自相矛盾）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The paper states: “If there is a set of mn+1 distinct lines simultaneously contained in the zero set of p and the zero set of q then p and q have a common factor.” The strict cardinality bound is exactly mn+1 distinct lines, and the conclusion is expressed as a common nonunit factor.",
+     "readback": "For any two nonzero polynomials p and q in three real variables, any finite set of more than deg(p)deg(q) distinct affine lines contained in both zero sets forces p and q to have a common nonunit factor.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828502,7 +828695,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_16": {
    "id": "A3957.claim_16",
@@ -828512,8 +828706,17 @@
    "label": "Theorem 4.1",
    "original": "S points in R^n, J≥1 integer: exists polynomial surface Z degree ≲2^{J/n} whose complement is union of 2^J open cells each containing ≤2^{-J}S points of S.",
    "plain": "补 n≥1（原文 R^n 语境；n=0 时命题在 Lean 标度下不成立）；cells 编码为恰覆盖 p≠0 区域的唯一索引开集族；≲ 的常数 C 取在 ∀ 之外。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The printed theorem says: “there is a polynomial surface Z of degree d ≲ 2^{J/n}” whose complement “is the union of 2^J open cells O_i, and each cell contains ≤ 2^{-J}S points.” The Lean formulation preserves the universal constant, cell count, open-cell partition, and per-cell bound.",
+     "readback": "For every positive dimension n, finite point set S, and integer J at least 1, there are a nonzero polynomial p and exactly 2^J open cells, indexed by Fin (2^J), partitioning the complement of p's zero set, with degree at most C times 2^(J/n) and at most |S|/2^J points of S in each cell, for one universal positive C.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828522,7 +828725,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_17": {
    "id": "A3957.claim_17",
@@ -828532,8 +828736,17 @@
    "label": "Theorem 4.2",
    "original": "U_1..U_n finite volume open sets in R^n: some hyperplane bisects each.",
    "plain": "超平面以 {x | a·x < b} 两侧体积相等编码（a≠0）；补 n≥1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The paper states: “If U_1, ..., U_n ⊂ R^n are finite volume open sets, then there is a hyperplane which bisects each set U_i.” Lean requires a nonzero normal vector and equality of the volumes on the two sides; finite total volume and the zero volume of the hyperplane give the printed half-volume conclusion.",
+     "readback": "For every n and every indexed family of n open finite-volume subsets of R^n, there is a nonzero linear functional whose one chosen level hyperplane bisects every set in the family.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828542,7 +828755,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_18": {
    "id": "A3957.claim_18",
@@ -828552,8 +828766,17 @@
    "label": "Theorem 4.3",
    "original": "For degree d≥1, M=C(n+d,n)-1 finite volume open sets U_i in R^n: some real algebraic hypersurface degree ≤d bisects each.",
    "plain": "二分以零集两侧体积相等编码；多项式取非零、totalDegree≤d。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The printed Stone–Tukey theorem requires “M={n+d \\choose n}-1” finite-volume open sets and “a real algebraic hypersurface of degree at most d that bisects each U_i.” The polynomial is nonzero, the degree bound is non-strict, and bisection is represented by equality of the negative and positive volumes.",
+     "readback": "For every degree d at least 1 and M equal to binomial(n+d,n)-1, every indexed family of M open finite-volume subsets of R^n is simultaneously bisected by some nonzero real polynomial of total degree at most d.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828562,7 +828785,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A3957.claim_19": {
    "id": "A3957.claim_19",
@@ -828572,8 +828796,17 @@
    "label": "Corollary 4.4",
    "original": "Finite-set version: M=C(n+d,n)-1 finite sets S_i in R^n: hypersurface degree ≤d with each S_i at most half points in {p>0} and at most half in {p<0}.",
    "plain": "以实数不等式 (filter card:ℝ) ≤ (S_i.card)/2 编码（原文 half 为实半）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "ok",
+     "note": "The corollary states that for finite sets “S_1,…,S_M” there is a hypersurface “of degree at most d that bisects each S_i.” Here bisection means “at most half the points” lie in {p>0} and at most half in {p<0}, exactly as implemented using integer cardinalities and division by 2.",
+     "readback": "With the same M and d as in the polynomial ham-sandwich theorem, every indexed family of M finite point sets in R^n admits a nonzero polynomial of degree at most d having at most half of each finite set strictly on either side.",
+     "at": "2026-12-16T08:54:09Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828582,7 +828815,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T08:54:09Z"
   },
   "A1727s2.claim_1": {
    "id": "A1727s2.claim_1",
@@ -929649,7 +929883,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
    },
    "judge_tries": 1,
    "judge": {
