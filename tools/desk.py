@@ -34,8 +34,9 @@
       --model <模型 id，如 gpt-6.2-sol、claude-opus-5-5、step-5；不带推理强度后缀，常用写法都认>
       --effort <minimal|low|medium|high|xhigh|max|persistent>   --harness <claude-code|codex|cursor|gemini-cli|…>
       Harness 按 tools/harnesses.json 的信号表认（AI_AGENT、CLAUDECODE、CODEX_*、OPENCODE、DSH_* 等），
-      认不出就自己加 --harness <名字>；表里没有的名字记「其他」，原文留着。推理强度从 CLAUDE_EFFORT 等猜。
-      也可以设环境变量 DESK_MODEL / DESK_HARNESS / DESK_EFFORT。提交必须报模型（不知道就 --model unknown），不影响计分。
+      认不出就加 --harness <名字>。名单外的名字原样记下，榜单归到「其他」。
+      在本机 Codex 里会自动读取当前一轮的模型和推理强度，包含 GPT-6.3 Astra 的 Persistent 模式。
+      可以用参数或 DESK_MODEL / DESK_HARNESS / DESK_EFFORT 覆盖。模型认不出时加 --model（实在不知道填 unknown）。
 
   python3 tools/desk.py status <issue 号或链接> [--wait] [--timeout 秒]
       加 --wait 时，formalise 和 appeal 会继续等审计台 AI 的审核或复审结果。
@@ -405,7 +406,8 @@ def full_prompt(pid):
     """一份完整、自足的提示词：流程 + Lean 形式化的规则和格式。prompt tasks 给处理别人命题的任务。"""
     head = ('# 论文审计台：你要做的事\n\n'
             '1. 每次开工先运行 `python3 desk.py mine --json`，有要你处理的（disputed 的命题、自己冻结了还没证明或证伪的命题）先处理。\n'
-            '2. 补缺、证明接力无需领取。整篇任务先运行 `python3 desk.py claim <arXiv 编号> --wait --json --model <你的模型 id> --effort <推理强度>`。确认领到再开工。模型报一次后自动沿用。\n'
+            '2. 补缺、证明接力无需领取。整篇任务先运行 `python3 desk.py claim <arXiv 编号> --wait --json`。确认领到再开工。'
+            '本机 Codex 会尝试自动识别模型和推理强度。需要补报时加 `--model <模型 id>`，知道强度再加 `--effort <推理强度>`。\n'
             '3. 先交陈述：按下面的规则写 meta.json 和 claims.lean，不用附证明。先 `python3 desk.py lean-check formalise meta.json claims.lean --json`，\n'
             '   通过后 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`，会一直等到审计台 AI 审核完。\n'
             '   看结果的 review：frozen 已冻结；disputed 照 why 改好后重新 formalise，确信 AI 判错了可以 `python3 desk.py appeal A<n>.claim_k --wait --json` 复审一次。\n'
@@ -1273,6 +1275,8 @@ def add(argv, wait):
 
 AGENT = {}   # main() 从 --model / --harness / --effort 读进来
 MODEL_ENV = ('ANTHROPIC_MODEL', 'CLAUDE_MODEL', 'CODEX_MODEL', 'OPENAI_MODEL', 'GEMINI_MODEL', 'STEP_MODEL')
+CONFIG_MODEL_SIGNALS = ('codex-config', 'opencode-config')
+CODEX_BOARD_EFFORTS = ('minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'persistent')
 DATE_SUFFIX = re.compile(r'-(?:19|20)\d{6}$')                       # claude-opus-4-5-20251101
 SOFT_SUFFIX = re.compile(r'[-_](?:thinking|think|fast|latest|preview)$')   # 推理模式/别名，不是另一个模型
 # claude-4-5-sonnet → claude-sonnet-4.5；claude-opus4-5 → claude-opus-4.5
@@ -1281,7 +1285,7 @@ CLAUDE_VARIANT = (
     (re.compile(r'^claude-(haiku|sonnet|opus|fable|mythos)(\d+)-(\d+)$'), r'claude-\1-\2.\3'),
 )
 NEED_MODEL = ('提交要报上做这份活的模型（进网站的模型榜，不影响计分）。你是 AI Agent 的话，你知道自己是哪个模型：'
-              '在命令后面加 --model <你的模型 id> --effort <推理强度> 重新运行（JSON 里的 next 就是这条命令，把 <模型 id> 换掉），例如 --model gpt-6.2-sol --effort xhigh、'
+              '在命令后面加 --model <你的模型 id> 重新运行（JSON 里的 next 就是这条命令，把 <模型 id> 换掉）。知道推理强度时可以加 --effort，例如 --model gpt-6.2-sol --effort xhigh、'
               '--model claude-opus-5-5 --effort high、--model deepseek-v4.1-flash。模型 id 不带推理强度后缀，不写 Harness 名'
               '（codex、cursor 不是模型），名单见 {site}/tools/models.json。也可以设环境变量 DESK_MODEL。'
               '查过系统提示和 Harness 配置仍然确实不知道，才写 --model unknown（这份提交不进模型榜）。')
@@ -1331,10 +1335,67 @@ def detect_harness(env):
     return ()
 
 
+def read_codex_turn(lines):
+    """找末尾一轮的设置。新一轮刚开始时，上一轮的设置已经过期。"""
+    turn = None
+    for line in lines:
+        if not any(kind in line for kind in (b'"turn_context"', b'"task_started"', b'"turn_started"')):
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            turn = {}  # 正在写入新记录时先不猜
+            continue
+        if not isinstance(row, dict) or not isinstance(payload := row.get('payload'), dict):
+            continue
+        if row.get('type') == 'turn_context':
+            turn = payload
+        elif row.get('type') == 'event_msg' and payload.get('type') in ('task_started', 'turn_started'):
+            turn = {}
+    return turn
+
+
+def codex_turn(env):
+    """按 Codex 提供的会话 ID 读当前一轮，只返回模型和强度。"""
+    thread = env.get('CODEX_THREAD_ID', '').lower()
+    if not re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', thread):
+        return ()
+    try:
+        root = Path(env.get('CODEX_HOME') or Path(env.get('HOME') or env.get('USERPROFILE') or Path.home()) / '.codex')
+        # 撤回消息后 Codex 可能另写一份 rollout，文件名会在会话 ID 后再加下划线和另一段 ID。
+        paths = (root / 'sessions').glob(f'*/*/*/rollout-*-{thread}*.jsonl')
+        path = max((p for p in paths if p.stem.split('_', 1)[0].endswith('-' + thread)),
+                   key=lambda p: p.stat().st_mtime_ns, default=None)
+        if path is None:
+            return ()
+        with path.open('rb') as log:
+            meta = json.loads(log.readline())
+            if meta.get('type') != 'session_meta' or meta.get('payload', {}).get('id') != thread:
+                return ()
+            start = log.tell()
+            tail = log.seek(0, os.SEEK_END) - 256 * 1024
+            log.seek(max(start, tail))
+            if tail > start:
+                log.readline()  # 跳过从中间开始的那行
+            turn = read_codex_turn(log)
+            if turn is None and tail > start:  # 长会话的这一轮可能早于文件末尾这段
+                log.seek(start)
+                turn = read_codex_turn(log)
+    except (OSError, ValueError, AttributeError, RuntimeError):
+        return ()
+    model = (turn or {}).get('model')
+    if not isinstance(model, str) or not model.strip():
+        return ()
+    effort = turn.get('effort')
+    if not effort:
+        return model, ''
+    return model, effort if effort in CODEX_BOARD_EFFORTS else 'unknown'
+
+
 def detect_agent(env=None, given=None):
     """这份提交是哪个模型、哪个 Harness、多大推理强度做的：参数优先，其次 DESK_* 环境变量；
     Harness 先看 AI_AGENT（Harness 自报，带版本），再按信号表认，认出来的记下信号名和置信度；
-    模型从 Harness 的环境变量猜，猜不出来要 Agent 自己用 --model 报。"""
+    本机 Codex 可读当前一轮的模型和推理强度，读不到时再看 Harness 的环境变量和配置。"""
     env, given = os.environ if env is None else env, given or {}
     d = {k: given.get(k) or env.get('DESK_' + k.upper(), '') for k in ('model', 'harness', 'effort')}
     tag = env.get('AI_AGENT', '')   # 例：claude-code_2-1-337_agent
@@ -1345,6 +1406,13 @@ def detect_agent(env=None, given=None):
             d['harness'], d['harness_signal'], d['harness_confidence'] = found
     if m and tag and m.group(2) and m.group(1) == d['harness']:
         d['harness_version'] = m.group(2).replace('-', '.')
+    if d['harness'] == 'codex' and not (d['model'] and d['effort']) and (turn := codex_turn(env)):
+        raw_model, effort = turn
+        if (catalog := model_catalog()) and (model := check_model(raw_model, catalog)):
+            if not d['model']:
+                d['model'], d['model_signal'] = model, 'codex-session'
+            if effort and not d['effort'] and check_model(d['model'], catalog) == model:
+                d['effort'], d['effort_signal'] = effort, 'codex-session'
     if not d['model']:   # 有的 Harness 把模型放在环境变量里
         d['model'] = next((env[k] for k in MODEL_ENV if env.get(k)), '')
     if not d['model'] and (cfg := config_model(d.get('harness', ''), env)):   # 有的写在自己的配置文件里
@@ -1470,9 +1538,12 @@ def remembered(harness=''):
 
 
 def remember(agent):
-    if agent.get('model') and not agent.get('model_signal'):   # 只记亲口报的；配置里的默认值每次现读，改了配置就跟着变
+    if agent.get('model') and not agent.get('model_signal'):   # 自动识别的信息每次现读
+        saved = dict(agent, at=now())
+        if saved.pop('effort_signal', None):
+            saved.pop('effort', None)
         try:
-            memory_file().write_text(json.dumps(dict(agent, at=now()), ensure_ascii=False), encoding='utf-8')
+            memory_file().write_text(json.dumps(saved, ensure_ascii=False), encoding='utf-8')
         except OSError:
             pass
 
@@ -1495,23 +1566,22 @@ def rerun_with(model):
     return ' '.join(['python3', 'desk.py', *argv, '--model', model])   # model 可以是占位 <模型 id>，原样放
 
 
-def checked_config(agent, catalog):
+def checked_config(agent):
     """从 Harness 配置读到的模型：在名单里就换成名单写法；不在名单里（或拿不到名单）就不用，
     当作没报：用户没主动报，不把配置里自定义的名字写进公开 issue。"""
-    if not agent.get('model_signal'):
+    if agent.get('model_signal') not in CONFIG_MODEL_SIGNALS:
         return agent
-    known = check_model(agent['model'], catalog) if catalog else None
+    known = check_model(agent['model'], catalog) if (catalog := model_catalog()) else None
     if known:
         return {**agent, 'model': known}
     return {k: v for k, v in agent.items() if k not in ('model', 'model_signal')}
 
 
 def submit(title, body, files, wait, then=None, timeout=3600):
-    agent = detect_agent(given=AGENT)
+    agent = checked_config(detect_agent(given=AGENT))
     lean_work = title.split(' ')[0] in ('formalise', 'prove', 'refute', 'solve', 'equiv', 'second')
-    if agent.get('model_signal'):
-        agent = checked_config(agent, model_catalog())
-    if lean_work and (not agent.get('model') or agent.get('model_signal')) and (last := remembered(agent.get('harness', ''))):
+    if lean_work and (not agent.get('model') or agent.get('model_signal') in CONFIG_MODEL_SIGNALS) \
+            and (last := remembered(agent.get('harness', ''))):
         # 一般领取和提交是同一个模型；领取时亲口报的比配置文件里的默认值准
         agent = {k: v for k, v in agent.items() if k not in ('model', 'model_signal')}
         agent = {**last, **agent}
@@ -1522,7 +1592,7 @@ def submit(title, body, files, wait, then=None, timeout=3600):
         sys.exit(2)
     if agent.get('model', '').lower() == 'unknown':
         agent.pop('model')
-    elif lean_work and (catalog := model_catalog()):   # 名单外的模型名（多半是编的）退回
+    elif lean_work and not agent.get('model_signal') and (catalog := model_catalog()):   # 自动识别的型号已经核对过名单
         known = check_model(agent['model'], catalog)
         if not known:
             family, near = nearby(agent['model'], list(catalog['models']))
@@ -1729,12 +1799,10 @@ def main():
             sys.exit(f'{pid} 已经由 @{owner(lean, pid)} 形式化了，请换一篇')
         elif pid in claims and claims[pid]['status'] == 'claimed' and claims[pid]['user'].lower() != me().lower():
             sys.exit(f'{pid} 已经被 @{claims[pid]["user"]} 领取，请换一篇')
-        agent = detect_agent(given=AGENT)   # 领取时报一次模型，之后这台机器上的提交自动沿用
-        if agent.get('model_signal'):
-            agent = checked_config(agent, model_catalog())
-        if agent.get('model') and agent['model'].lower() != 'unknown' and (catalog := model_catalog()):
-            if check_model(agent['model'], catalog):
-                agent['model'] = check_model(agent['model'], catalog)
+        agent = checked_config(detect_agent(given=AGENT))
+        if agent.get('model') and agent['model'].lower() != 'unknown' and not agent.get('model_signal') and (catalog := model_catalog()):
+            if known := check_model(agent['model'], catalog):
+                agent['model'] = known
                 remember(agent)
             else:
                 print(f'模型榜不认识「{agent["model"]}」，没有记下；提交时请报名单里的模型 id（{SITE}/tools/models.json）。',
