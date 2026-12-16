@@ -7,12 +7,12 @@ import { fmtInt } from '../lib/format'
 import type { AiUsageRow } from '../lib/types'
 
 const WINDOWS = [[24, '24 小时'], [72, '3 天']] as const
-const REWRITE = ['没重写过', '重写过 1 次', '重写过 2 次', '重写过 3 次']
+const REWRITE = ['没重写过', '重写过']
 const signed = (n: number) => (n > 0 ? '多了 ' : '少了 ') + fmtInt(Math.abs(n)) + ' 件'
 
 interface Props {
   usage?: AiUsageRow[] | null
-  /** 现在排队的按已经重写过几次分（下标 0–3）。 */
+  /** 现在排队的分成没重写过、重写过（下标 0、1）。 */
   rewrites: number[]
   /** 其中清仓批次有几件。 */
   legacy: number
@@ -93,7 +93,7 @@ function Trend({ usage, rewrites, legacy, gaveUp }: Props) {
             : bins[bins.length - 1].total === 0 ? '队列已空。'
               : drain.perHour > 0 ? <>近 {Math.round(drain.span)} 小时平均每小时净减 <b>{fmtInt(Math.round(drain.perHour))}</b> 件，做成的和试满停住的都算在内。</>
                 : <>近 {Math.round(drain.span)} 小时没有减少{drain.perHour < 0 && <>，平均每小时多 <b>{fmtInt(Math.round(-drain.perHour))}</b> 件</>}。</>}
-          {round && <> 上一轮（{bjTime(round.at)}）处理了 {fmtInt(round.done)} 件，积压{round.net === 0 ? '没变' : signed(round.net)}。没做成的会重试，证不出等价的最多重写 3 次，用完就停住。</>}
+          {round && <> 上一轮（{bjTime(round.at)}）处理了 {fmtInt(round.done)} 件，积压{round.net === 0 ? '没变' : signed(round.net)}。没做成的会重试，证不出等价的最多重写 1 次，用完就停住。</>}
         </p>
         <p data-ai-gave-up>
           试满停住、没做成的现在有 <b>{fmtInt(gaveUp)}</b> 件，不在排队数里。

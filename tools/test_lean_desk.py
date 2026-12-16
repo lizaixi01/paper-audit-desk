@@ -1471,6 +1471,7 @@ class PeerSecond(FlowBase):
         self.assertFalse(lean_check.module_path('Audit.A10s2').exists())
         c = s['claims']['A10.claim_2']
         self.assertNotIn('second_redone', c)                       # 不占「只重写一次」的名额
+        self.assertEqual(lean_desk.second_redos(c), 0)
         self.assertNotIn('bob', c.get('second_authors', []))       # 也不算 bob 写坏过这条
         self.assertNotIn('ai_equiv', c)
         self.assertEqual(lean_desk.drop_reused_seconds(s, write=True), [])   # 只删一次
