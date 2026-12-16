@@ -228,6 +228,77 @@ class Scoring(unittest.TestCase):
         self.assertTrue(rows)
         self.assertEqual({r['level'] for r in rows}, {'hard'})
 
+    def test_budget_stops_asking_and_scores_what_was_asked(self):
+        clock = [0.0]
+
+        def slow(prompt):   # 每次调用花 10 秒
+            clock[0] += 10
+            return oracle(self.probes)(prompt)
+        with unittest.mock.patch.object(review_bench.time, 'monotonic', lambda: clock[0]):
+            code, out = run(['--json', '--workers', '1', '--repeat', '2', '--budget', '95'], ask=slow)
+        d = json.loads(out)
+        self.assertEqual((code, d['status']), (0, 'ok'))            # 问到的全对：分数作数，不算机器问题
+        self.assertEqual((d['asked'], d['skipped'], d['runs']), (10, 2 * len(self.probes) - 10, 2 * len(self.probes)))
+        self.assertEqual((d['unjudged'], d['unjudged_rate'], d['miss_rate']), (0, 0, 0))
+        self.assertIn('没来得及问', d['message'])
+        self.assertIn('--budget', d['message'])
+
+    def test_budget_asks_round_by_round(self):
+        """到点时每条题问到的次数差不多，不会有的问满、有的一次没问。"""
+        clock, asked = [0.0], []
+
+        def slow(prompt):
+            clock[0] += 10
+            asked.append(prompt)
+            return reply('problem', dict(OK, bounds=False))
+        n = len(self.probes)
+        with unittest.mock.patch.object(review_bench.time, 'monotonic', lambda: clock[0]):
+            run(['--json', '--workers', '1', '--repeat', '3', '--budget', str(10 * n + 5)], ask=slow)
+        self.assertEqual(len(set(asked[:n])), n)          # 第一轮把每条题都问了一遍
+        self.assertLess(len(asked), 2 * n)
+
+    def test_nothing_asked_is_a_machine_problem(self):
+        clock = [0.0]
+
+        def tick():
+            clock[0] += 100
+            return clock[0]
+        with unittest.mock.patch.object(review_bench.time, 'monotonic', tick):
+            code, out = run(['--json', '--workers', '1', '--budget', '1'], ask=lambda prompt: reply('ok'))
+        d = json.loads(out)
+        self.assertEqual((code, d['status'], d['asked']), (2, 'machine_error', 0))
+        self.assertIn('--budget', d['message'])
+
+    def test_no_budget_asks_everything(self):
+        code, out = run(['--json', '--budget', '0'], ask=oracle(self.probes))
+        self.assertEqual(json.loads(out)['skipped'], 0)
+
+    def test_out_file_is_written_as_results_come_in(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'bench.json'
+            seen = []
+
+            def ask(prompt):
+                if path.exists():   # 第二次调用起，盘上已经有前面的结果
+                    saved = json.loads(path.read_text(encoding='utf-8'))
+                    seen.append((saved['status'], len(saved['results'])))
+                return reply('problem', dict(OK, bounds=False))
+            run(['--json', '--only', 'odd-sum', '--workers', '1', '--out', str(path)], ask=ask)
+            final = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual(seen[0], ('partial', 1))
+        self.assertNotEqual(final['status'], 'partial')
+
+    def test_out_keeps_readback_note_and_unchecked_items_for_every_result(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'bench.json'
+            run(['--json', '--only', 'eps-n', '--out', str(path)], ask=lambda prompt: reply('problem', dict(OK, quantifiers=False)))
+            rows = json.loads(path.read_text(encoding='utf-8'))['results']
+        for r in rows:   # 判对的也留：对照着才看得出判错的那条答的是不是这条题
+            self.assertEqual((r['readback'], r['unchecked']), (READBACK, ['quantifiers']))
+            self.assertTrue(r['note'])
+
     def test_records_which_model_answered(self):
         def ask(prompt):
             review_bench.ai_desk._TLS.last_call = dict(provider='peer', model='glm-test')
