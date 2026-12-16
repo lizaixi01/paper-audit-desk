@@ -104828,6 +104828,22 @@
     "effort": "persistent"
    },
    "package": true
+  },
+  "A4427s1": {
+   "id": "A4427s1",
+   "paper": "0911.2974",
+   "user": "tianhao2316-beep",
+   "issue": 4806,
+   "at": "2026-12-16T10:51:03Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A4427.claim_1",
+   "agent": {
+    "model": "gpt-6.3-astra",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "persistent"
+   }
   }
  },
  "claims": {
@@ -716831,7 +716847,7 @@
     ]
    },
    "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he",
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX",
    "judge_held": {
     "votes": [
      {
@@ -837598,7 +837614,7 @@
    "label": "Existence assertion following Proposition 1.3, p. 2",
    "original": "In the view of Theorem 1.2 and Proposition 1.3, it is shown that, for each $n=2^t\\cdot l,$ where $t\\geq0,$ $l$ is an odd, there exist a group of order $n$ satisfying $m(G)=\\frac{3+t}{2+t}m(\\mathbb{Z}_n).$",
    "plain": "按正文该句的 a group 保留任意有限群的存在量词。每个 n 都有达到所列等号的群。n=2 时所有二阶群都循环，等号不成立。摘要限制群类别的陈述见第 21 条。",
-   "status": "disputed",
+   "status": "refuted",
    "reviews": [
     {
      "user": "desk-ai",
@@ -837607,11 +837623,33 @@
      "note": "The paper says: “for each n=2^t·l, where t≥0, l is an odd, there exist a group of order n satisfying m(G)=(3+t)/(2+t)m(Z_n).” The Lean follows this literal assertion, but it is false as stated: taking t = 0 and l = n = 1 forces the trivial group, whose mass is 1, whereas the required value is (3/2)m(Z_1) = 3/2. Thus the assertion has no model; more generally, the t = 0 case is incompatible with the intended non-cyclic interpretation for odd n.",
      "readback": "For every n, t, and l with l odd and n = 2^t * l, there exists a finite group G of cardinality n such that m(G) = ((3+t)/(2+t)) m(Z_n); the statement does not require G to be non-cyclic.",
      "at": "2026-12-16T10:33:26Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 4803,
+     "verdict": "ok",
+     "appeal": true,
+     "note": "The printed sentence says: “for each n=2^t·l, where t≥0, l is an odd, there exist a group of order n satisfying m(G)=((3+t)/(2+t))m(Z_n).” The Lean preserves the universal n,t,l quantification, the nonnegativity of t through ℕ, oddness of l, the equation n=2^t*l, finiteness, cardinality, and the exact real-valued equality. It also matches this sentence’s unqualified “a group” rather than adding the abelian or non-cyclic conditions mentioned elsewhere. The allowed case t=0 is retained as printed; no ZMod 2^(t-1) occurs here, the denominator 2+t is positive, and Odd l ensures n is nonzero.",
+     "readback": "For all natural numbers n, t, and l, if l is odd and n = 2^t · l, then there exists a finite group G of cardinality n such that m(G) = ((3+t)/(2+t)) · m(Z_n), where m sums 1/o(x) over all elements and Z_n is represented by Multiplicative (ZMod n).",
+     "at": "2026-12-16T10:49:37Z"
     }
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "refute",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:49:37Z",
+    "module": "Audit.A3995",
+    "name": "refute_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -837637,8 +837675,11 @@
     "user": "tianhao2316-beep",
     "issue": 4803,
     "at": "2026-12-16T10:41:27Z",
-    "status": "open"
-   }
+    "status": "upheld",
+    "tries": 1
+   },
+   "frozen_at": "2026-12-16T10:49:37Z",
+   "severity": "实质性"
   },
   "A3995.claim_6": {
    "id": "A3995.claim_6",
@@ -838648,6 +838689,15 @@
      "note": "The printed comparison is “4^(r/2)<((2+t)^2/(3+t))^(r/2)·p^(r/2), for all p≥7.” The Lean version instead uses √((2+t)/(3+t)), namely ((2+t)/(3+t))^(r/2), rather than the printed factor (2+t)/√(3+t); this changes the expression rather than merely rewriting it.",
      "readback": "For every natural r≥1 and p≥7, and every natural t, the proposition asserts r+1≤2^r, identifies 2^r with (√4)^r, and compares the latter strictly with (√((2+t)/(3+t)))^r·(√p)^r.",
      "at": "2026-12-16T10:27:51Z"
+    },
+    {
+     "user": "desk-ai",
+     "issue": 4801,
+     "verdict": "problem",
+     "appeal": true,
+     "note": "The proof of Lemma 3.1 says: “For each natural number r ≥ 1, we have … for all p ≥ 7.” The displayed comparison is reproduced correctly, but Lean broadens p to every natural number at least 7, dropping the surrounding hypothesis that p is the largest prime divisor of n (and therefore prime). This makes the proposition more general than the printed statement rather than an exact transcription.",
+     "readback": "For all natural numbers r, t, and p with r ≥ 1 and p ≥ 7, working over the reals, Lean asserts r + 1 ≤ 2^r, 2^r = (√4)^r, and (√4)^r < (√((2+t)/(3+t)))^r · (√p)^r; natural-number t automatically enforces t ≥ 0.",
+     "at": "2026-12-16T10:44:18Z"
     }
    ],
    "equiv": [],
@@ -838673,12 +838723,13 @@
     "public": false,
     "step": ""
    },
-   "notified": "2026-12-16T10:27:51Z",
+   "notified": "2026-12-16T10:44:18Z",
    "appeal": {
     "user": "tianhao2316-beep",
     "issue": 4801,
     "at": "2026-12-16T10:39:37Z",
-    "status": "open"
+    "status": "rejected",
+    "tries": 1
    }
   },
   "A3995.claim_26": {
@@ -936228,7 +936279,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 2,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
    },
    "judge_tries": 1,
    "judge": {
@@ -958109,6 +958160,26 @@
      "effort": "persistent"
     }
    },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4427s1.claim_1": {
+   "id": "A4427s1.claim_1",
+   "form": "A4427s1",
+   "paper": "0911.2974",
+   "user": "tianhao2316-beep",
+   "label": "Lemma 1",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
    "view": {
     "equiv": false,
     "confirmed": false,
