@@ -6,22 +6,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3235s26
 
-open Filter Set
 theorem solution : Audit.A3235.claim_26 ↔ Audit.A3235s26.claim_1 := by
-  apply iff_of_false
+  constructor
   · intro h
-    have hspec := h 1 1 (fun _ _ => (1 : ℝ)) (by intro i j; norm_num)
-    simp [Audit.A3235.productR, Audit.A3235.rowMass, Audit.A3235.colMass, Fin.prod_univ_one, Fin.sum_univ_one] at hspec
+    intro m n lam hpos
+    by_cases hm : m = 0
+    · subst hm
+      have h1 := h 1 1 (fun _ _ => (1 : ℝ)) (fun _ _ => one_pos)
+      simpa [Audit.A3235.productR, Audit.A3235.rowMass, Audit.A3235.colMass] using h1
+    · by_cases hn : n = 0
+      · subst hn
+        have h1 := h 1 1 (fun _ _ => (1 : ℝ)) (fun _ _ => one_pos)
+        simpa [Audit.A3235.productR, Audit.A3235.rowMass, Audit.A3235.colMass] using h1
+      · letI : NeZero m := ⟨hm⟩
+        letI : NeZero n := ⟨hn⟩
+        simpa [Audit.A3235.productR, Audit.A3235.rowMass, Audit.A3235.colMass] using h m n lam hpos
   · intro h
-    specialize h 1 1 (by norm_num) (by norm_num) (fun i j => if i = 1 ∧ j = 1 then (2 : ℝ) else 0) (by
-      intro i hi j hj
-      simp only [Finset.mem_Icc] at hi hj
-      have hi1 : i = 1 := by omega
-      have hj1 : j = 1 := by omega
-      subst hi1
-      subst hj1
-      norm_num) 2
-    simp only [Finset.Icc_self, Finset.prod_singleton, Finset.sum_singleton] at h
-    norm_num [Real.rpow_two] at h
+    intro m n _hNm _hNn L hpos
+    simpa [Audit.A3235.productR, Audit.A3235.rowMass, Audit.A3235.colMass] using h m n L hpos
 
 end Sub.S3235s26
