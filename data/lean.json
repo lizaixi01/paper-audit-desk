@@ -99973,6 +99973,24 @@
     "harness_signal": "DSH_SESSION_ID",
     "harness_confidence": "medium"
    }
+  },
+  "A4416": {
+   "id": "A4416",
+   "paper": "0905.4100",
+   "user": "fat-old-eight",
+   "issue": 4416,
+   "at": "2026-12-16T06:03:11Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "deepseek-v4.1-flash",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -920405,6 +920423,86 @@
    "original": "",
    "plain": "",
    "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4416.claim_1": {
+   "id": "A4416.claim_1",
+   "form": "A4416",
+   "paper": "0905.4100",
+   "user": "fat-old-eight",
+   "label": "Theorem 3",
+   "original": "There is an instance of the online stochastic matching problem in which no algorithm can achieve an expected approximation factor better than $26 \\over 27$. Moreover, there exists a family of instances with $n\\rightarrow \\infty$ for which no algorithm can achieve an expected approximation of $1-o(1)$.",
+   "plain": "对任意有限支撑概率分布 μ 所表示的随机在线算法：在六个点组成的 6-cycle 实例（广告 {a,b,c}、impression 类型 {x,y,z}，边为 (a,x),(a,y),(b,y),(b,z),(c,z),(c,x)；n=3，每个类型的期望到达数 e_i=1，到达独立均匀）上，算法在该随机到达与自身随机化下的期望近似因子 E[ALG/OPT]（OPT 为该到达 realization graph 的最大匹配大小，分子为实际成功匹配数）不超过有理数 26/27。并且存在常数 δ>0，使得对每个 k≥1，在 k 份带编号的互不相交 6-cycle 实例上（广告 Fin k×{a,b,c}、类型 Fin k×{x,y,z}，边仅同编号内部的六条边，n=3k，e_i=1 均匀），每个随机在线算法的期望 E[ALG/OPT] 都不超过 1−δ；因此沿此 n=3k→∞ 的实例族，没有任何算法能把期望近似做到 1−o(1)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4416.claim_2": {
+   "id": "A4416.claim_2",
+   "form": "A4416",
+   "paper": "0905.4100",
+   "user": "fat-old-eight",
+   "label": "Theorem 4",
+   "original": "The approximation factor of the {\\em suggested matching} algorithm is $1-{1\\over e}$ with high probability, and this is tight, even in expectation.",
+   "plain": "设 G=(A,I,E) 为有限二分图，每个 impression 类型 i 有期望到达数 e_i>0，n=∑e_i；在其容量网络（源到每个广告容量 1、边 a→i 容量 1、i→汇容量 e_i）中取整数最大流 f∈{0,1}^{A×I}。Suggested Matching 算法每次看到到达类型 i，以概率 f(a,i)/e_i 提议广告 a，以剩余概率 1−∑_a f(a,i)/e_i 落空；若被提议的广告此前未被占用则匹配，否则不匹配。第一部分：对每个 ε>0，存在常数 c>0 和 N₀≥1，使每个 n≥N₀、每个有限实例和每个整数最大流 f，在 i.i.d. 到达与算法独立随机提议的联合概率下，至少以 1−exp(−c n) 的概率同时有 (1−1/e)|A*|−εn≤ALG 与 OPT≤|A*|+εn，其中 |A*| 是 f 所选的正流广告数，ALG 为匹配数，OPT 为到达 realization graph 的最大匹配；这显式编码了定理的高概率保证。第二部分：取完全二部图 A=I=Fin n、e_i=1、整数完美匹配 f(a,i)=1 iff a=i，随着 n→∞，Suggested Matching 的期望近似因子 E[ALG/OPT] 收敛到 1−1/e；这显式编码即便在期望意义下也紧。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4416.claim_3": {
+   "id": "A4416.claim_3",
+   "form": "A4416",
+   "paper": "0905.4100",
+   "user": "fat-old-eight",
+   "label": "Theorem 5",
+   "original": "For any $\\epsilon > 0$, with probability at least $1 - e^{-\\Omega(n)}$, as long as $\\OPT = \\Omega(n)$, the {\\em two suggested matchings} algorithm achieves approximation ratio\n$$\n\\frac{\\ALG}{\\OPT} - \\epsilon\n\\; \\geq \\; \\alpha := \\frac{ 1 - \\tfrac{2}{e^2} }{ \\tfrac 4 3 - \\tfrac{2}{3e} }\n\\; \\approx \\; 0.67029\n\\; > \\; 1 - \\tfrac 1 e.\n$$\nMoreover, this ratio is tight; specifically, there is a family of instances for which the {\\em two suggested matchings} algorithm has expected approximation factor at most $\\alpha + \\epsilon$.",
+   "plain": "TSM 算法定义在有限二分图 G=(A,I,E) 上：取容量提升网络（源到每个广告、每个 impression 类型到汇的容量均为 2，边容量 1）的整数最大流，并按论文规则将正流边分为蓝/红/无色，得到合法 TSM 最大流着色。在 e_i=1 的 unit-type 实例上，某类型 i 的第一次到达尝试一个与 i 有蓝边的广告，第二次到达尝试一个与 i 有红边的广告，目标已占用或第三次及以后到达则不匹配。令 α=(1−2/e²)/(4/3−2/(3e))。第一部分：对每个 ε>0，存在 c>0、γ>0、N₀≥1，使每个 n≥N₀、每个满足 |I|=n 的有限 unit-type 实例及每个合法 TSM 最大流着色，在独立均匀到达下至少以 1−exp(−c n) 的概率同时有 OPT≥γ n 与 ALG/OPT−ε≥α，显式编码了高概率及 OPT=Ω(n) 的情形。第二部分（紧性）：存在一族合法最大流着色，定义在以下 n=4q（q≥1）的实例族上：q 个互不相交的 6-cycle，另加 q 个广告 K_j、q 个 impression 类型 L_l，边为 K_j 到所有 x_i、所有 w_i 到 L_l，以及每个六环原有六条边，无其他边；每个类型的到达率为 1 且均匀。TSM 在该族的期望近似因子随 q→∞ 最终不超过 α+ε（对每个 ε>0），即上极限不超过 α。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4416.claim_4": {
+   "id": "A4416.claim_4",
+   "form": "A4416",
+   "paper": "0905.4100",
+   "user": "fat-old-eight",
+   "label": "Lemma 1",
+   "original": "$|\\cedges| \\leq \\frac 2 3  |\\adss{BR}| + \\frac 4 3  |\\adss{BB}| +  |\\adss{B}| +  \\frac 1 3 |\\adss{R}|.$",
+   "plain": "对任意有限的广告集合 A 与 impression 类型集合 I、任意二分边关系 E:A→I→Prop，以及任意 TSM 染色 col:A→I→TSMColor：若 col 是论文容量 2 提升最大流的合法 TSM 染色（每个 impression 的着色关联为无、仅蓝、或蓝红各一；每个广告的着色关联为无、仅蓝、仅红、蓝红各一、或两蓝；两蓝广告与一个容量图中的 impression 端点相邻；两蓝广告所在的流支撑连通分量不含广告端点；着色边集合是整数最大流），则按论文残量可达割并对未可达且与至少两个可达广告相邻的 impression 做手术之后，从可达广告一侧跨到其余 impression 一侧的原图边集 E_delta 的基数，作为有理数不超过 (2/3)|A_BR|+(4/3)|A_BB|+|A_B|+(1/3)|A_R|；四类广告分别定义为蓝红各一、两蓝、仅蓝、仅红。",
+   "status": "pending",
    "reviews": [],
    "equiv": [],
    "reports": [],
