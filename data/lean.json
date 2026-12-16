@@ -897848,6 +897848,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T05:19:05Z",
      "issue": 4292
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T05:27:53Z",
+     "issue": 4292
     }
    ],
    "equiv": [
@@ -897864,9 +897872,14 @@
      "user": "desk-ai",
      "issue": 4292,
      "at": "2026-12-16T05:19:05Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T05:27:53Z",
+      "note": "The printed result is Theorem 3.6 (th:infinite_edge): \"With notation as above, $\\lim_{i\\to\\infty} \\lambda_1(G_i) = \\lambda_1(G_\\infty)$\", where the notation is \"a sequence of finite VLG's on the same vertex set, $V$, and the same edge set, $E$\", with \"for each $e\\in E_1$, the length of $e$ in $G_i$ ；The paper defines a VLG versus a directed VLG by saying a 'VLG or variable-length graph (respectively, directed VLG...)' is 'a graph (respectively, directed graph)' with lengths, and then states for this theorem: 'Let Gi be a sequence of finite VLG's on the same vertex set, V, and the same edge set,"
+     }
     }
    ],
    "result": {
@@ -897900,8 +897913,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 3,
@@ -897910,9 +897923,38 @@
     ]
    },
    "frozen_at": "2026-12-16T05:19:05Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refuted statement is Theorem 3.6 (th:infinite_edge, §3.5 'Limiting Graphs'): lim_i λ₁(G_i) = λ₁(G_∞) when the E₂-edge lengths tend to infinity. The Lean counterexample (one vertex, one loop of length i+1, P = ∅) shows it fails exactly in the degenerate case where deleting the lengthening edges destroys all closed walks, so λ₁(G_∞)=0 while λ₁(G_i)=1; the proof's appeal to Theorem 3.5(3) silently needs the limit to retain a cycle (λ₁ ≥ 1), and adding that hypothesis repairs the statement. Its only use is Lemma 9.2 (finiteness of Ψ_min[r]), where the tangles are supercritical with λ_irred ≥ √(d-1) > 1, so the limit there is non-acyclic and the argument goes through unchanged; the main theorems (1.1–1.3, Alon's second-eigenvalue conjecture for G_{n,d}, H_{n,d}, I_{n,d}, J_{n,d}) and their ",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: one vertex, one directed self-loop e; P = empty; length_i(e) = i+1 -> infinity.\nLimit graph G_infty discards e, so it has no edges.\nlambda_1(G_infinity) = 0\ni=0: length=1, lambda_1(G_i) = 1, c(v,v;k) for k=1..3 = [1, 1, 1]\ni=1: length=2, lambda_1(G_i) = 1, c(v,v;k) for k=1..6 = [0, 1, 0, 1, 0, 1]\ni=2: length=3, lambda_1(G_i) = 1, c(v,v;k) for k=1..9 = [0, 0, 1, 0, 0, 1, 0, 0, 1]\ni=3: length=4, lambda_1(G_i) = 1, c(v,v;k) for k=1..12 = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]\ni=4: length=5, lambda_1(G_i) = 1, c(v,v;k) for k=1..15 = [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]\ni=5: length=6, lambda_1(G_i) = 1, c(v,v;k) for k=1..18 = [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]\nlim_i lambda_1(G_i) = 1 (constant sequence 1,1,1,...)\nlambda_1(G_infinity) = 0\nEqual? False\nPrinted statement lim lambda_1(G_i) = lambda_1(G_infinity) fails: 1 != 0.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\ndef closed_walk_count(edge_length, present, K):\n    \"\"\"\n    One vertex, at most one directed loop edge.\n    dp[t] = number of closed walks of total weighted length t.\n    dp[0] = 1 (empty walk); for t > 0, dp[t] = dp[t-L] if the\n    single loop of length L is present, else 0.\n    All values are integers, computed exactly.\n    \"\"\"\n    dp = [0] * (K + 1)\n    dp[0] = 1\n    if not present:\n        return dp\n    L = edge_length\n    for t in range(1, K + 1):\n        dp[t] = dp[t - L] if t >= L else 0\n    return dp\n\ndef perron_of_single_loop(edge_length, present):\n    \"\"\"\n    Perron value = sup over k>=1 of c(v,v;k)**(1/k), in ENNReal terms.\n\n    Here c(v,v;k) is always 0 or 1:\n      - if the loop is absent: c(v,v;k)=0 for all k>=1, so perron = 0;\n      - if the loop of length L is present: c(v,v;k)=1 iff L divides k,\n        else 0.  Hence every root is 0 or 1, and the value 1 is attained\n        (e.g. at k=L), so perron = 1.\n    The DP below verifies the 0/1 pattern and attainment on a finite\n    window; the recurrence itself (single possible predecessor at each\n    step) gives the bound for all k.\n    \"\"\"\n    K = 8 * edge_length + 8\n    dp = closed_walk_count(edge_length, present, K)\n\n    # Exact integer checks of the pattern.\n    for k in range(1, K + 1):\n        assert dp[k] in (0, 1)\n        if present:\n            expected = 1 if k % edge_length == 0 else 0\n        else:\n            expected = 0\n        assert dp[k] == expected, (edge_length, present, k, dp[k], expected)\n\n    if present:\n        assert dp[edge_length] == 1          # root 1**(1/L) = 1 attained\n        return Fraction(1, 1)                 # sup of roots in {0,1} is 1\n    else:\n        return Fraction(0, 1)                 # all roots are 0\n\ndef main():\n    # Counterexample instance from the Lean refutation of Theorem 3.6:\n    # V = E = Unit (one vertex, one directed self-loop),\n    # P = empty set, len(i, e) = i+1, which tends to infinity.\n    print(\"Instance: one vertex, one directed self-loop e; P = empty; length_i(e) = i+1 -> infinity.\")\n    print(\"Limit graph G_infty discards e, so it has no edges.\")\n\n    limit_perron = perron_of_single_loop(1, present=False)\n    print(f\"lambda_1(G_infinity) = {limit_perron}\")\n\n    values = []\n    for i in range(6):\n        L = i + 1\n        lam = perron_of_single_loop(L, present=True)\n        values.append(lam)\n        dp = closed_walk_count(L, True, 3 * L)\n        print(f\"i={i}: length={L}, lambda_1(G_i) = {lam}, \"\n              f\"c(v,v;k) for k=1..{3*L} = {dp[1:]}\")\n\n    # lambda_1(G_i) = 1 for every i, so its limit is 1.\n    assert all(v == 1 for v in values)\n    sequence_limit = Fraction(1, 1)\n    print(f\"lim_i lambda_1(G_i) = {sequence_limit} (constant sequence 1,1,1,...)\")\n    print(f\"lambda_1(G_infinity) = {limit_perron}\")\n    print(f\"Equal? {sequence_limit == limit_perron}\")\n\n    if sequence_limit != limit_perron:\n        print(\"Printed statement lim lambda_1(G_i) = lambda_1(G_infinity) fails: 1 != 0.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-16T05:27:53Z",
+    "passed": true,
+    "publish_at": "2026-12-16T05:27:53Z"
    }
   },
   "A4292.claim_21": {
@@ -898404,14 +898446,30 @@
    "label": "Theorem 4.13, PDF p. 40",
    "original": "\\begin{theorem}\\label{th:other_ss}\nFor $G$ drawn from $\\chnd$ or\n$\\cind$, we have that $\\lambda_2(G)>2\\sqrt{d-1}$\nwith probability at least $n^{-s}/2+O(n^{-s-1})$ where\n$s=\\lfloor \\sqrt{d-1}\\rfloor$, except for when $d=4$ in $\\chnd$, where\nwe may take $s=2$.  The same holds for $\\cjnd$ with probability\n$n^{-s}+O(n^{-s-1})$, where\n$s=\\lfloor \\bigl(\\sqrt{d-1}\\;+1\\bigr)/2\n\\rfloor$ (and no exceptional values of $d$).\n\\end{theorem}",
    "plain": "三个标准有限样本下的真实第二本征值事件，保留 d=4 循环模型特例和 1/2、1 的前导系数。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-16T05:28:12Z",
+     "issue": 4292
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4292s34.claim_1",
+     "user": "tianhao2316-beep",
+     "issue": 4387,
+     "module": "Sub.S4387",
+     "at": "2026-12-16T05:28:12Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "open": "完整陈述已读回。三个标准有限样本下的真实第二本征值事件，保留 d=4 循环模型特例和 1/2、1 的前导系数。 仍需完成整条命题的证明或证伪。",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -898421,7 +898479,8 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
-   }
+   },
+   "frozen_at": "2026-12-16T05:28:12Z"
   },
   "A4292.claim_35": {
    "id": "A4292.claim_35",
@@ -911179,11 +911238,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4292.claim_34",
+     "user": "tianhao2316-beep",
+     "issue": 4387,
+     "module": "Sub.S4387",
+     "at": "2026-12-16T05:28:12Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
