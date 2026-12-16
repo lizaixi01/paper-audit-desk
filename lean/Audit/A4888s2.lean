@@ -1,26 +1,26 @@
-import Mathlib.Algebra.Module.Pi
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Set.Card
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4888s2
 
-def isPlaneLine (ℓ : Set (Fin 2 → ℝ)) : Prop :=
-  ∃ p v : Fin 2 → ℝ, v ≠ 0 ∧ ℓ = Set.range (fun t : ℝ => p + t • v)
+open scoped Classical
 
-def richPlanePoints (lines : Finset (Set (Fin 2 → ℝ))) (k : ℕ) : Set (Fin 2 → ℝ) :=
-  {p | k ≤ Set.ncard {ℓ : Set (Fin 2 → ℝ) | ℓ ∈ lines ∧ p ∈ ℓ}}
+abbrev Space (n : ℕ) := EuclideanSpace ℝ (Fin n)
+abbrev Flat (n : ℕ) := AffineSubspace ℝ (Space n)
 
--- Theorems 1.4 (p. 3) and 4.6 (p. 22) give no explicit lower bound on k.
--- Read k as a positive integer here. A single line gives infinitely many
--- points for k = 1. The usual restriction k ≥ 2 would exclude that case.
+def OfDim {n : ℕ} (W : Flat n) (d : ℕ) : Prop :=
+  (W : Set (Space n)).Nonempty ∧ Module.finrank ℝ W.direction = d
+
+noncomputable def through {n : ℕ} (L : Finset (Flat n)) (p : Space n) : ℕ :=
+  (L.filter (fun l => p ∈ l)).card
+
+def rich (L : Finset (Flat 2)) (k : ℕ) : Set (Space 2) := {p | k ≤ through L p}
+
 def claim_1 : Prop :=
-  ∃ C : ℝ, 0 < C ∧
-    ∀ lines : Finset (Set (Fin 2 → ℝ)), (∀ ℓ ∈ lines, isPlaneLine ℓ) →
-    ∀ k : ℕ, 1 ≤ k →
-      (richPlanePoints lines k).Finite ∧
-      ((richPlanePoints lines k).ncard : ℝ) ≤
-        C * ((lines.card : ℝ) ^ 2 / (k : ℝ) ^ 3 + (lines.card : ℝ) / (k : ℝ))
+  ∃ C : ℝ, 0 < C ∧ ∀ (L : Finset (Flat 2)) (k : ℕ), 2 ≤ k →
+    (∀ l ∈ L, OfDim l 1) →
+    (rich L k).Finite ∧ ((rich L k).ncard : ℝ) ≤
+      C * ((L.card : ℝ)^2 / (k : ℝ)^3 + (L.card : ℝ) / k)
 
 end Audit.A4888s2
