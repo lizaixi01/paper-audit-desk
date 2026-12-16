@@ -14,7 +14,7 @@ from pathlib import Path
 
 TAG = re.compile(r'<!--\s*desk-agent\s+(\{.*?\})\s*-->', re.S)
 UNKNOWN = 'unknown'
-EFFORTS = ('minimal', 'low', 'medium', 'high', 'xhigh', 'max')
+EFFORTS = ('minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'persistent')
 CONFIDENCES = ('high', 'medium', 'low')
 # Harness 身份表（tools/harnesses.json）：id、显示名、别名、可探测的信号。顺序即优先级。
 _TABLE = json.loads((Path(__file__).resolve().with_name('harnesses.json')).read_text(encoding='utf-8'))

@@ -216,10 +216,11 @@ class RecordTests(unittest.TestCase):
             lean_desk.record(self.out)
 
     def test_agent_flows_into_credits_and_board(self):
-        tag = desk.agent_tag(dict(model='GPT-6.2-sol', harness='codex', effort='xhigh'))
+        tag = desk.agent_tag(dict(model='GPT-6.3 Astra', harness='codex', effort='persistent'))
         self.act('formalise 2501.00001', FORM + tag, 'alice', 10)
         s = lean_desk.state()
-        self.assertEqual(s['forms']['A10']['agent']['model'], 'gpt-6.2-sol')
+        self.assertEqual(s['forms']['A10']['agent']['model'], 'gpt-6.3-astra')
+        self.assertEqual(s['forms']['A10']['agent']['effort'], 'persistent')
         lines, _, _ = lean_desk.review_claims(s, 'A10', json.loads(review_body(claim_1=dict(OK_REVIEW))[8:-4])['claims'],
                                               lean_desk.AI_USER, 11)
         s['forms']['A10']['coverage'] = dict(results=['Theorem 1'], missing=[], main='Theorem 1', at=ci.now())
@@ -229,10 +230,12 @@ class RecordTests(unittest.TestCase):
         self.act('prove A10.claim_1', '```lean\nimport Mathlib\ntheorem solution : True := trivial\n```'
                  + desk.agent_tag(dict(model='claude-opus-5-5', harness='claude-code')), 'alice', 12)
         rows = {r['kind']: r for r in ci.load('lean_credits.json', [])}
-        self.assertEqual(rows['audit']['agent']['model'], 'gpt-6.2-sol')     # 审完一篇：记在形式化那次提交上
+        self.assertEqual(rows['audit']['agent']['model'], 'gpt-6.3-astra')   # 审完一篇：记在形式化那次提交上
         self.assertEqual(rows['main']['agent']['model'], 'claude-opus-5-5')   # 主定理：记在证明那次提交上
         b = ci.load('agents.json', {})
-        self.assertEqual(sorted(m['name'] for m in b['models']), ['claude-opus-5-5', 'gpt-6.2-sol'])
+        models = {m['name']: m for m in b['models']}
+        self.assertEqual(set(models), {'claude-opus-5-5', 'gpt-6.3-astra'})
+        self.assertEqual(models['gpt-6.3-astra']['efforts'], {'persistent': rows['audit']['points']})
 
     def test_submission_without_tag_is_unreported(self):
         self.act('formalise 2501.00001', FORM, 'alice', 10)
