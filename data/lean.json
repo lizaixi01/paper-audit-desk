@@ -900828,6 +900828,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T05:51:09Z",
      "issue": 4292
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T05:59:43Z",
+     "issue": 4292
     }
    ],
    "equiv": [
@@ -900844,9 +900852,14 @@
      "user": "desk-ai",
      "issue": 4292,
      "at": "2026-12-16T05:51:09Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T05:59:43Z",
+      "note": "The paper states: \"Let $\\iota\\from \\tang\\to G$ be an inclusion of pruned graphs. Then the order of $G$ is at least that of $\\tang$, and $G$'s order is strictly greater than $\\tang$'s if $\\iota(\\tang)$ is properly contained in $G$.\" The Lean reproduces exactly this: pruned = \"no vertex of total degre；The paper defines a tangle as a 'Π-labelled connected graph' contained in some element of G_nd, and Lemma 4.10 concerns an inclusion iota from that tangle Ψ to G. The Lean claim drops connectedness and the tangle/Π-labelled restriction entirely, quantifying over arbitrary disconnected pruned Bool-la"
+     }
     }
    ],
    "result": {
@@ -900880,8 +900893,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 2,
@@ -900890,9 +900903,38 @@
     ]
    },
    "frozen_at": "2026-12-16T05:51:09Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 4.10 (lm:order_increases) asserts that an inclusion of pruned graphs never lowers order and strictly raises it for a proper inclusion, but 'pruned' in Section 4 only forbids degree-1 vertices, so a triangle (order 0) includes into a triangle plus an isolated vertex (order -1), and into two disjoint triangles (order 0) with proper containment; the gap is the proof's claim that every nonempty pruned component has non-negative order and its reduction 'we may assume ι(ψ) meets every connected component of G'. Adding connectedness of the ambient graph (or excluding trivial/extra components) repairs both parts — the connected non-strict case is exactly the paper's Lemma 4.8, which the Lean file proves — and every actual use (Lemma 4.11, the overlap bound in Theorem 4.7, and the truncation ",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "tang degrees: [2, 2, 2]\nG degrees:    [2, 2, 2, 0]\ntang pruned (no degree-1 vertex): True\nG pruned (no degree-1 vertex):    True\nfv, fe injective: True True\nincludes tang -> G: True\nproperly contained (vertex 3 missed): True\norder(tang) = 3 - 3 = 0\norder(G)    = 3 - 4 = -1\nprinted claim order(G) >= order(tang): -1 >= 0 is False\nprinted claim (proper -> order(tang) < order(G)): 0 < -1 is False\nBoth graphs are pruned, tang includes into G properly, yet order(G) = -1 < 0 = order(tang).\nCONFIRMED\n",
+     "script": "# Counterexample to Lemma 4.10 (lm:order_increases), PDF p.38.\n# Paper definitions:\n#   degree(v) = number of incident edge-ends (src-count + dst-count)\n#   pruned    = no vertex of degree 1 (no leaves)\n#   order(G)  = |E_G| - |V_G|\n#   an inclusion iota: tang -> G is injective on vertices and edges\n#   and preserves endpoints (and labels).\n#\n# Instance used in the Lean refutation:\n#   tang = triangle on vertices {0,1,2} with edges 0->1, 1->2, 2->0\n#   G    = same triangle plus one isolated vertex 3\n#   fv: 0,1,2 |-> 0,1,2   (vertex 3 is missed, so proper)\n#   fe: 0,1,2 |-> 0,1,2\n\ndef degrees(nv, edges):\n    deg = [0] * nv\n    for (u, v) in edges:\n        deg[u] += 1\n        deg[v] += 1\n    return deg\n\ndef order(nv, ne):\n    return ne - nv  # exact integer arithmetic\n\n# tang: nv=3, ne=3\ntang_nv, tang_ne = 3, 3\ntang_edges = [(0, 1), (1, 2), (2, 0)]\ntang_labels = [False, False, False]\n\n# G: mv=4, me=3, same three edges, vertex 3 isolated\ng_nv, g_ne = 4, 3\ng_edges = [(0, 1), (1, 2), (2, 0)]\ng_labels = [False, False, False]\n\nfv = [0, 1, 2]      # Fin 3 -> Fin 4\nfe = [0, 1, 2]      # Fin 3 -> Fin 3\n\ntang_deg = degrees(tang_nv, tang_edges)\ng_deg = degrees(g_nv, g_edges)\n\nprint(\"tang degrees:\", tang_deg)\nprint(\"G degrees:   \", g_deg)\n\ntang_pruned = all(d != 1 for d in tang_deg)\ng_pruned = all(d != 1 for d in g_deg)\nprint(\"tang pruned (no degree-1 vertex):\", tang_pruned)\nprint(\"G pruned (no degree-1 vertex):   \", g_pruned)\n\nincludes = all(\n    fv[tang_edges[e][0]] == g_edges[fe[e]][0]\n    and fv[tang_edges[e][1]] == g_edges[fe[e]][1]\n    and tang_labels[e] == g_labels[fe[e]]\n    for e in range(tang_ne)\n)\nprint(\"fv, fe injective:\", len(set(fv)) == len(fv), len(set(fe)) == len(fe))\nprint(\"includes tang -> G:\", includes)\n\nproper = (set(fv) != set(range(g_nv))) or (set(fe) != set(range(g_ne)))\nprint(\"properly contained (vertex 3 missed):\", proper)\n\nord_tang = order(tang_nv, tang_ne)\nord_g = order(g_nv, g_ne)\nprint(f\"order(tang) = {tang_ne} - {tang_nv} = {ord_tang}\")\nprint(f\"order(G)    = {g_ne} - {g_nv} = {ord_g}\")\n\nclaim_le = ord_g >= ord_tang          # printed: order(G) at least order(tang)\nclaim_strict = (not proper) or (ord_tang < ord_g)  # printed strict part\n\nprint(f\"printed claim order(G) >= order(tang): {ord_g} >= {ord_tang} is {claim_le}\")\nprint(\n    f\"printed claim (proper -> order(tang) < order(G)): \"\n    f\"{ord_tang} < {ord_g} is {ord_tang < ord_g}\"\n)\n\ncounterexample = tang_pruned and g_pruned and includes and (\n    not claim_le or not claim_strict\n)\n\nif counterexample:\n    print(\"Both graphs are pruned, tang includes into G properly, \"\n          \"yet order(G) = -1 < 0 = order(tang).\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T05:59:43Z",
+    "passed": true,
+    "publish_at": "2026-12-16T05:59:43Z"
    }
   },
   "A4292.claim_30": {
