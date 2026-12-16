@@ -3185,6 +3185,48 @@ async function suiteStatic() {
     { locs });
 }
 
+// 仅缩窄桌面窗口仍会匹配鼠标动效。这里模拟触屏和浏览器工具栏收放时的高度变化。
+async function suiteTouchScroll() {
+  const viewport = height => cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: 390, height, deviceScaleFactor: 3, mobile: true,
+  });
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  try {
+    await viewport(760);
+    await goPath('', READY_HOME, '触屏首页就绪');
+    for (const selector of ['#purpose', '.method-art', '.journey-list', '#progress', '.audit-cover', '.method-art']) {
+      await viewport(selector === '.audit-cover' ? 760 : 844);
+      await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      await waitFor('滚动到 ' + selector, () => evaluate(`(() => {
+        const el = document.querySelector('${selector}');
+        const box = el.getBoundingClientRect();
+        return box.top < innerHeight && box.bottom > 0
+          && (!el.matches('#purpose, .method-art, .journey-list') || el.hasAttribute('data-ready'));
+      })()`), 5000);
+    }
+    const state = await evaluate(`(() => {
+      const style = selector => getComputedStyle(document.querySelector(selector));
+      return {
+        touch: matchMedia('(pointer: coarse)').matches,
+        timelines: document.getAnimations().filter(a => a.timeline && a.timeline !== document.timeline).length,
+        blur: style('.desk-band').backdropFilter,
+        perspective: style('.method-scene').perspective,
+        mesh: style('.proof-mesh').animationName,
+        pan: style('.method-scene').touchAction,
+      };
+    })()`);
+    check('触屏首页保留纵向滚动，关闭滚动时间轴、背景模糊和图解透视描线',
+      state.touch && state.timelines === 0 && state.blur === 'none' && state.perspective === 'none'
+        && state.mesh === 'none' && state.pan.includes('pan-y'), state);
+    await evaluate("document.querySelector('.art-controls button:last-of-type').click()");
+    await waitFor('触屏滚动后仍能翻图', () => evaluate("document.querySelector('.method-scene svg').dataset.step === '1'"), 5000);
+    check('触屏翻图和展开项同步', await evaluate("!document.getElementById('method-step-1').inert"));
+  } finally {
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+  }
+}
+
 async function suiteMobile() {
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: 390,
@@ -3992,6 +4034,7 @@ async function main() {
     await runSuite('动效降级', suiteReducedMotion);
     await runSuite('旧地址', suiteLegacy);
     await runSuite('静态产物', suiteStatic);
+    await runSuite('触屏首页滚动', suiteTouchScroll);
     await runSuite('390px', suiteMobile);
     await runSuite('首屏内嵌数据', suiteInline);
   } catch (e) {

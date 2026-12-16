@@ -264,11 +264,15 @@
     animation:thread-next .6s calc(.12s + var(--order)*.18s) ease-in-out backwards;
   }
   .journey-list[data-ready] li { animation:intro-lift .5s calc(var(--order)*.18s) var(--turn) backwards; }
+  .overview:not([data-book-host]) {
+    --rise:clamp(42px,8svh,88px);
+    --aside:clamp(24px,4vw,70px);
+  }
+}
+
+/* 触屏沿用普通文档滚动，避免地址栏伸缩时同时更新封面、插图和流程线的时间轴。 */
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
   @supports (animation-timeline:view()) and (animation-range:entry 0% exit 100%) {
-    .overview:not([data-book-host]) {
-      --rise:clamp(42px,8svh,88px);
-      --aside:clamp(24px,4vw,70px);
-    }
     .audit-cover { view-timeline:--cover block; view-timeline-inset:var(--bar-height) 0; }
     .cover-intro {
       animation:close-cover linear both; animation-timeline:--cover;
@@ -292,7 +296,7 @@
       animation:lift-diagram linear both; animation-timeline:view(block var(--bar-height) 0px);
       animation-range:entry 0% exit 98%;
     }
-    .audit-method h2,.journey-heading,.summary-heading,.overview-heading,.overview .directory-tools,.overview #desk-ai .section-head {
+    .audit-method h2,.journey-heading,.summary-heading {
       animation:pull-title var(--turn) both; animation-timeline:view();
       animation-range:entry 0% entry 100%;
     }
@@ -308,6 +312,25 @@
     .chapter-bridge::after {
       animation:seal-in linear both; animation-timeline:--bridge;
       animation-range:entry 88% cover 22%;
+    }
+    @media(max-width:790px) {
+      .journey-list[data-ready] li {
+        animation:rise-into-place ease-out both; animation-timeline:view();
+        animation-range:entry 0% entry 82%;
+      }
+      .journey-list[data-ready] li::after {
+        animation:draw-vertical linear both; animation-timeline:view();
+        animation-range:entry 0% entry 100%;
+      }
+    }
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) and (animation-range:entry 0% exit 100%) {
+    .overview-heading,.overview .directory-tools,.overview #desk-ai .section-head {
+      animation:pull-title var(--turn) both; animation-timeline:view();
+      animation-range:entry 0% entry 100%;
     }
     .overview-data .kpi-strip .readout,
     .overview .insight-panels > *, .overview .dashboard-row > :is(#confirmed,#trend) {
@@ -351,14 +374,6 @@
       animation:none;
     }
     @media(max-width:790px) {
-      .journey-list[data-ready] li {
-        animation:rise-into-place ease-out both; animation-timeline:view();
-        animation-range:entry 0% entry 82%;
-      }
-      .journey-list[data-ready] li::after {
-        animation:draw-vertical linear both; animation-timeline:view();
-        animation-range:entry 0% entry 100%;
-      }
       .paper-finale .deck-browser { animation-range:entry 36% entry 92%; }
       .deck-pile::before,.deck-pile::after { animation-range:entry 58% entry 94%; }
       .deck-controls { animation-range:entry 70% entry 97%; }

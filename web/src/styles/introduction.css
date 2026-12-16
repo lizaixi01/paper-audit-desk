@@ -39,6 +39,8 @@
     transition:transform .56s var(--settle),opacity .32s var(--settle);
   }
   .method-art :is(.compare-extra,.record-review) { transition:opacity .28s var(--settle); }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
   .method-art:not([data-ready]) .sheet-proof { transform:translateY(148px); }
   .method-art:not([data-ready]) .sheet-compare { transform:translateY(160px); }
 }
@@ -173,7 +175,7 @@
 
 .method-scene {
   display:grid; width:100%; place-items:center; align-self:stretch;
-  touch-action:pan-y pinch-zoom; cursor:grab; user-select:none; perspective:950px;
+  touch-action:pan-y pinch-zoom; cursor:grab; user-select:none;
 }
 .method-scene:active { cursor:grabbing; }
 .art-controls { display:flex; align-items:center; gap:16px; padding-bottom:18px; }
@@ -223,19 +225,24 @@
   .step-answer a:hover svg,.journey-list a:hover svg { transform:translateX(3px); }
   .audit-method .method-next:hover svg { transform:translateY(3px); }
 
-  .method-scene > svg {
-    transform:translateX(var(--drag,0px)) rotateX(var(--turn-x,0deg)) rotateY(var(--turn-y,0deg));
-    transition:transform .34s var(--settle); pointer-events:none;
-  }
+  .method-scene > svg { transition:transform .34s var(--settle); pointer-events:none; }
+  .method-scene:where([data-dragging]) > svg { transform:translateX(var(--drag,0px)); }
   .method-scene:active > svg { transition-duration:.1s; }
   .art-controls button { transition:background .2s,color .2s,transform .24s var(--settle); }
   .art-controls button:active { transform:scale(.88); }
   .art-dots i { transition:width .34s var(--settle),background .32s; }
-  .method-art[data-ready] [data-step="0"] .proof-mesh {
-    stroke-dasharray:1; animation:draw-mesh .9s .15s ease-in-out backwards;
+  /* 触屏直接展示完整网格，横滑仍能翻页。只在鼠标交互时使用透视和描线。 */
+  @media (hover:hover) and (pointer:fine) {
+    .method-scene { perspective:950px; }
+    .method-scene > svg {
+      transform:translateX(var(--drag,0px)) rotateX(var(--turn-x,0deg)) rotateY(var(--turn-y,0deg));
+    }
+    .method-art[data-ready] [data-step="0"] .proof-mesh {
+      stroke-dasharray:1; animation:draw-mesh .9s .15s ease-in-out backwards;
+    }
+    .method-art[data-ready] [data-step="0"] .proof-check { animation:seal-in .35s .73s var(--settle) backwards; }
   }
   .proof-check,.record-mark,.compare-page { transform-box:fill-box; transform-origin:center; }
-  .method-art[data-ready] [data-step="0"] .proof-check { animation:seal-in .35s .73s var(--settle) backwards; }
   [data-step="1"] .compare-page > path { animation:compare-write .6s .1s var(--settle) backwards; }
   [data-step="1"] .compare-page:nth-child(2) > path { animation-delay:.27s; }
   [data-step="2"] .record-review .proof-check { animation:seal-in .32s .24s var(--settle) backwards; }
