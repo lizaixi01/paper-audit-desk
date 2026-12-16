@@ -436,14 +436,14 @@ class Submit(unittest.TestCase):
                 mock.patch.object(desk, 'me', lambda: 'alice'), mock.patch.object(desk, 'self_update', lambda: None):
             calls = []
             with mock.patch.object(desk.subprocess, 'run', fake_run('https://github.com/o/r/issues/7\n', calls)), \
-                    mock.patch.object(sys, 'argv', ['desk.py', 'claim', '2501.00001', '--model', 'GPT-6.2 Sol', '--effort', 'xhigh']), \
+                    mock.patch.object(sys, 'argv', ['desk.py', 'claim', '2501.00001', '--model', 'GPT-6.3 Astra', '--effort', 'persistent']), \
                     redirect_stdout(io.StringIO()):
                 desk.main()
-            self.assertEqual(desk.remembered()['model'], 'gpt-6.2-sol')        # 领取时记下（已统一写法）
+            self.assertEqual(desk.remembered(), dict(model='gpt-6.3-astra', effort='persistent'))
             desk.AGENT.clear()
             title, body = self.run_main('refute', 'A12.claim_3', proof)          # 提交时没报：自动沿用
-            self.assertIn('"model": "gpt-6.2-sol"', body.read_text(encoding='utf-8'))
-            self.assertIn('"effort": "xhigh"', body.read_text(encoding='utf-8'))
+            self.assertIn('"model": "gpt-6.3-astra"', body.read_text(encoding='utf-8'))
+            self.assertIn('"effort": "persistent"', body.read_text(encoding='utf-8'))
 
     def test_model_error_has_runnable_next(self):
         """要 Agent 接着做事时给一条能直接跑的命令。"""
