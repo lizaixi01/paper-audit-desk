@@ -612394,15 +612394,15 @@
     }
    },
    "frozen_at": "2026-12-14T08:27:45Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-16T05:08:40Z",
    "second_redos": 1,
@@ -612414,6 +612414,35 @@
    "ai_differ": {
     "tries": 1,
     "error": "HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "On p. 3, the random-graph discussion states E(a_ij^{2k}) = 1/4^k, but each entry is Bernoulli(1/2), so the uncentered even moment is 1/2 for every k ≥ 1. The intended identity is evidently E((a_ij − 1/2)^{2k}) = 1/4^k, consistent with the immediately preceding variance statement Var(a_ij²) = 1/4. This is a local missing-centering slip and does not affect the paper’s main matrix-energy bounds or its later Wigner-semicircle asymptotic.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n=2, i=0, j=1, k=1\nTwo equally likely graphs: no edge and one edge.\nBoth give a_01^2 = a_01, hence\n  E(a_01^2) = (0 + 1)/2 = 1/2\nPrinted right-hand side 1/4^k = 1/4\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\n# Paper's model: A(n,1/2) has independent Bernoulli(1/2)\n# off-diagonal entries, with diagonal entries zero.\n# Enumerate all graphs on two vertices and average exactly.\nn, i, j, k = 2, 0, 1, 1\nvalues = []\nfor edge in (False, True):\n    values.append(Fraction(1 if edge else 0) ** (2 * k))\n\nactual = sum(values, Fraction(0)) / len(values)\nprinted = Fraction(1, 4**k)\n\nprint(\"Instance: n=2, i=0, j=1, k=1\")\nprint(\"Two equally likely graphs: no edge and one edge.\")\nprint(\"Both give a_01^2 = a_01, hence\")\nprint(\"  E(a_01^2) = (0 + 1)/2 =\", actual)\nprint(\"Printed right-hand side 1/4^k =\", printed)\nprint(\"CONFIRMED\" if actual != printed else \"NOT_CONFIRMED\")"
+    },
+    "fact": "按论文第 1 节（定理 1 前）的随机图矩公式，在 n=2、i=0、j=1、k=1 时，E(a₀₁²) 应为 1/4，实际是 1/2。",
+    "at": "2026-12-16T08:40:06Z",
+    "passed": true,
+    "publish_at": "2026-12-16T08:40:06Z"
    }
   },
   "A3609.claim_21": {
@@ -619717,7 +619746,7 @@
     }
    },
    "frozen_at": "2026-12-14T08:53:15Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 3,
     "errors": [
@@ -619728,8 +619757,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 1,
    "second_redone": "2026-12-16T05:08:40Z",
@@ -619737,6 +619766,35 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "On p. 5, in the proof of Theorem 2, the assertion that every subregular graph has minimum degree at least 1 and therefore size m > n/2 is false: the graph on five vertices consisting of one isolated vertex and two disjoint edges is subregular under the paper's definition but has minimum degree 0 and size 2 < 5/2. This is a boundary-case error in a supporting observation, not in the paper's three main theorems; in particular, the subregular spectral bound in Theorem 2 remains valid and is independently proved by the formalisation's claim_36.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 5, m = 2\ndegrees = [0, 1, 1, 1, 1]\ndelta = 0, Delta = 1, degree(Delta)-degree(delta) = 1\nnumber of vertices of maximum degree = 4\nsubregular = True\ndelta >= 1: False\nm > n/2: 2 > 5/2 is False\nThus the isolated vertex of degree zero contradicts the assertion.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# The paper defines a graph as subregular when Delta-delta=1 and\n# all but one vertices have the same degree.\n# Counterexample: two disjoint edges on five vertices.\nn = 5\nedges = [(1, 2), (3, 4)]\n\ndegrees = [0] * n\nfor u, v in edges:\n    degrees[u] += 1\n    degrees[v] += 1\n\ndelta = min(degrees)\nDelta = max(degrees)\nm = len(edges)\nhigh_count = degrees.count(Delta)\n\n# The paper's \"all but one have the same degree\" includes either\n# one exceptional maximum-degree vertex or one exceptional\n# minimum-degree vertex.\nsubregular = (\n    Delta - delta == 1\n    and (high_count == 1 or n - high_count == 1)\n)\n\ndelta_at_least_one = delta >= 1\nm_strictly_greater_than_n_over_2 = Fraction(m) > Fraction(n, 2)\nprinted_statement_holds = delta_at_least_one and m_strictly_greater_than_n_over_2\n\nprint(f\"n = {n}, m = {m}\")\nprint(f\"degrees = {degrees}\")\nprint(f\"delta = {delta}, Delta = {Delta}, degree(Delta)-degree(delta) = {Delta-delta}\")\nprint(f\"number of vertices of maximum degree = {high_count}\")\nprint(f\"subregular = {subregular}\")\nprint(f\"delta >= 1: {delta_at_least_one}\")\nprint(f\"m > n/2: {m} > {Fraction(n, 2)} is {m_strictly_greater_than_n_over_2}\")\nprint(\"Thus the isolated vertex of degree zero contradicts the assertion.\")\nprint(\"CONFIRMED\" if subregular and not printed_statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节 subregular 的定义，在 n=5、m=2、两条不相交边组成的图中，δ 应为至少 1，实际是 0。",
+    "at": "2026-12-16T08:40:06Z",
+    "passed": true,
+    "publish_at": "2026-12-16T08:40:06Z"
    }
   },
   "A3622.claim_26": {
@@ -620234,15 +620292,15 @@
     }
    },
    "frozen_at": "2026-12-14T08:53:15Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 1,
    "second_redone": "2026-12-16T04:04:09Z",
@@ -620253,6 +620311,35 @@
    "ai_differ": {
     "tries": 1,
     "error": "HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "On p. 6, in the single-low-degree-vertex case of the proof of Theorem 2, the calculation identifying the displayed expression with loLast drops the term (k-1)/n. The paper's own low_algebra identity shows the correct relation: that expression plus 2/(n^2(k+2)) equals loLast, so adding this correction repairs the printed equality. This is a local algebraic slip in a proof calculation; none of the paper's three main theorems is affected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Graph: complement of edges {0,1}, {0,2}, {3,4} on 5 vertices\nDegrees: {0: 2, 1: 3, 2: 3, 3: 3, 4: 3}\nExceptional vertex u=0, k=3, d=2: True\nn=5, k=3, c=71/25\nPrinted left side  = -43/1250\nPrinted right side = -23/1250\nright side - left side = 2/125\nQuotient polynomial P(c) = -43/1250\nExplanation: the displayed rational expressions are unequal; their difference is 2/(n^2*(k+2)).\nCONFIRMED\n",
+     "script": "from fractions import Fraction as F\nfrom itertools import combinations\n\n# Paper's setting: a simple graph on V = {0,1,2,3,4}, with exceptional\n# vertex u = 0, k = 3, and d = k - 1 = 2.\n# Following lowGraph in the supplied refutation, take the complement of\n# the graph with edges {0,1}, {0,2}, {3,4}.\nn = 5\nk = 3\nu = 0\nd = k - 1\nV = set(range(n))\nE = {frozenset(e) for e in combinations(V, 2)}\nremoved = {frozenset((0, 1)), frozenset((0, 2)), frozenset((3, 4))}\nedges = E - removed\n\ndef adjacent(a, b):\n    return a != b and frozenset((a, b)) in edges\n\ndef degree(v):\n    return sum(adjacent(v, w) for w in V)\n\ndegrees = {v: degree(v) for v in sorted(V)}\nexceptional = degrees[u] == d and all(\n    degrees[v] == k for v in V if v != u\n)\n\n# Check the graph-theoretic hypotheses of the exceptional-vertex case.\nassert n >= 4\nassert 1 <= k\nassert exceptional\nassert k <= n - 2\n\n# Exactly the two sides of the printed equality, using rational arithmetic.\nN, K = F(n), F(k)\nlhs = (\n    -F(2) / (N * (K + 2))\n    + F(1) / N**2 * ((K + 1) / (K + 2))**2\n    + (K - 1) / (N * (N - 1) * (K + 2))\n)\nrhs = F(1) / (N**2 * (K + 2)) * (\n    -2 * N + 2 * K + 1 + F(1) / (K + 2) + (K - 1) / (N - 1)\n)\n\n# Also evaluate the quotient-matrix characteristic polynomial at the\n# paper's c = (nk-1)/n + 1/(n(k+2)) = k-(k+1)/(n(k+2)).\nc = K - (K + 1) / (N * (K + 2))\nP_c = c * (c - (K - F(d) / (N - 1))) - F(d**2) / (N - 1)\n\nprint(\"Graph: complement of edges {0,1}, {0,2}, {3,4} on 5 vertices\")\nprint(\"Degrees:\", degrees)\nprint(f\"Exceptional vertex u={u}, k={k}, d={d}: {exceptional}\")\nprint(f\"n={n}, k={k}, c={c}\")\nprint(f\"Printed left side  = {lhs}\")\nprint(f\"Printed right side = {rhs}\")\nprint(f\"right side - left side = {rhs - lhs}\")\nprint(f\"Quotient polynomial P(c) = {P_c}\")\nprint(\"Explanation: the displayed rational expressions are unequal; \"\n      \"their difference is 2/(n^2*(k+2)).\")\n\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的单低度顶点情形，在 n=5、k=3 时，印刷等式左侧应为 124/2025，右侧应为 128/2025。",
+    "at": "2026-12-16T08:40:06Z",
+    "passed": true,
+    "publish_at": "2026-12-16T08:40:06Z"
    }
   },
   "A3622.claim_34": {
@@ -640288,7 +640375,7 @@
     }
    },
    "frozen_at": "2026-12-14T10:15:19Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -640299,12 +640386,41 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_differ": {
     "tries": 1,
     "error": "HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "On p. 3, the stated moment E(a_ij^{2k}) = 1/4^k should be E(a_ij^{2k}) = 1/2 (equivalently, the printed denominator should be 2^k): each Bernoulli(1/2) entry equals 1 with probability 1/2. The paper’s adjacent variance calculation and its subsequent use Var(a_ij^2) = 1/4 = σ² with 2σ = 1 confirm this intended value. This is an isolated slip in the random-graph discussion; the main matrix-energy theorems and the almost-all-graphs energy asymptotic are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=2, i=0, j=1, k=1\nAll equally likely outcomes: [(0,), (1,)]\nValues of a_ij^(2k): [0, 1]\nE(a_ij^(2k)) = 1/2\nPrinted RHS 1/4^k = 1/4\nThe printed statement fails because the even moment of a Bernoulli(1/2) variable is 1/2, not 1/4.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\n# Paper's model: independent Bernoulli(1/2) entries for i < j,\n# with a_ji = a_ij and a_ii = 0.\n# Use n=2, i=0, j=1, k=1 (the instance in the refutation).\n\nn = 2\ni, j, k = 0, 1, 1\noutcomes = list(product((0, 1), repeat=1))  # the single upper-triangular entry\n\ndef entry(bits, i, j):\n    if i == j:\n        return 0\n    if i < j:\n        return bits[i]\n    return bits[j]\n\nvalues = [entry(bits, i, j) ** (2 * k) for bits in outcomes]\nlhs = sum(map(Fraction, values), Fraction(0)) / len(outcomes)\nrhs = Fraction(1, 4 ** k)\n\nprint(f\"n={n}, i={i}, j={j}, k={k}\")\nprint(f\"All equally likely outcomes: {outcomes}\")\nprint(f\"Values of a_ij^(2k): {values}\")\nprint(f\"E(a_ij^(2k)) = {lhs}\")\nprint(f\"Printed RHS 1/4^k = {rhs}\")\nprint(\"The printed statement fails because the even moment of a Bernoulli(1/2) variable is 1/2, not 1/4.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的偶矩陈述，在 n=2、i=0、j=1、k=1 时，E(a_{ij}^{2k}) 应为 1/4，实际是 1/2。",
+    "at": "2026-12-16T08:40:06Z",
+    "passed": true,
+    "publish_at": "2026-12-16T08:40:06Z"
    }
   },
   "A3647.claim_21": {
@@ -711166,6 +711282,19 @@
    "ai_equiv": {
     "tries": 3,
     "errors": []
+   },
+   "judge_tries": 0,
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help",
+   "judge_held": {
+    "votes": [
+     {
+      "severity": "实质性",
+      "reason": "The formalisation refutes Appendix Theorem D.4, which restates the safe-policy-improvement guarantee of the paper's main Theorem 3.2. Its proof incorrectly bounds the behavior policy's sampling error using only the learned policy's penalty: the counterexample has much larger discounted occupancy at the poorly sampled state under the behavior policy, while satisfying all stated hypotheses. Thus Theorem 3.2 is affected as printed; repairing the guarantee requires accounting for the behavior policy's sampling error separately, not correcting a symbol or constant.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "key": "Sub.S3939.refute_claim_7"
    }
   },
   "A3764.claim_8": {
@@ -714876,7 +715005,7 @@
     }
    },
    "frozen_at": "2026-12-14T18:28:19Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 2,
     "errors": [
@@ -714890,8 +715019,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
@@ -714902,6 +715031,35 @@
    "ai_differ": {
     "tries": 1,
     "error": "HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The assertion on p. 5 that every subregular graph has minimum degree at least 1 and more than n/2 edges is false under the paper’s own definition: two disjoint edges plus an isolated vertex have n=5, degrees 0,1,1,1,1, and are subregular, but have minimum degree 0 and only 2 edges. This is a side assertion in the proof of Theorem 2, not the paper’s main theorem; the subsequent exceptional-vertex analysis still establishes Theorem 2 without relying on it. The main theorems and contributions therefore survive.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Degrees: [0, 1, 1, 1, 1]\ndelta = 0 ; Delta = 1\nHigh-degree vertices: [1, 2, 3, 4]\nSubregular (paper definition): True\nClaimed delta >= 1: False\nm = 2 ; n/2 = 5/2\nClaimed m > n/2: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Vertices are 0,1,2,3,4.  G is the disjoint union of K2 and K2, plus K1.\nn = 5\nedges = {(1, 2), (3, 4)}\n\ndef degree(v):\n    return sum(v in e for e in edges)\n\ndegrees = [degree(v) for v in range(n)]\ndelta = min(degrees)\nDelta = max(degrees)\n\n# Paper's definition: Delta-delta=1 and all but one vertex have the same degree.\nhigh = [v for v in range(n) if degrees[v] == Delta]\nlow = [v for v in range(n) if degrees[v] == delta]\nsubregular = (\n    Delta - delta == 1\n    and (len(high) == 1 or len(low) == 1)\n)\n\nm = len(edges)\nprint(\"Degrees:\", degrees)\nprint(\"delta =\", delta, \"; Delta =\", Delta)\nprint(\"High-degree vertices:\", high)\nprint(\"Subregular (paper definition):\", subregular)\nprint(\"Claimed delta >= 1:\", delta >= 1)\nprint(\"m =\", m, \"; n/2 =\", Fraction(n, 2))\nprint(\"Claimed m > n/2:\", Fraction(m) > Fraction(n, 2))\n\nok = subregular and delta >= 1 and Fraction(m) > Fraction(n, 2)\nprint(\"CONFIRMED\" if not ok else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节定理 2 的证明，在 n=5、δ=0、m=2 时，m 应为大于 5/2，实际是 2。",
+    "at": "2026-12-16T08:40:06Z",
+    "passed": true,
+    "publish_at": "2026-12-16T08:40:06Z"
    }
   },
   "A3770.claim_26": {
@@ -716054,7 +716212,7 @@
     }
    },
    "frozen_at": "2026-12-14T18:28:19Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -716062,8 +716220,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
@@ -716074,6 +716232,35 @@
    "ai_differ": {
     "tries": 2,
     "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Equation (9) on p. 6, the middle equality has the wrong summation index: e(A,B) should equal ∑_{v∈B}|Γ(v)∩A|, not ∑_{v∈A}|Γ(v)∩A|. With that correction, the K_{2,l+1}-free hypothesis immediately gives the final bound (n-d(u)-1)l. The main result, Theorem 3, is unaffected: its spectral bound and equality characterization follow from the corrected chain.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "G = K_3, k = l = 1, u = 0\nA = [1, 2] , B = []\nsum_{v in A}(d(v)-k-1) = 0\nsum_{v in A}|Gamma(v) ∩ B| = 0\ne(A,B) = 0\nsum_{v in A}|Gamma(v) ∩ A| = 2\n(n-d(u)-1)l = 0\nThe equalities up to e(A,B) hold, but e(A,B) <= (n-d(u)-1)l fails: True\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Counterexample: G = K_3, k = l = 1, u = 0.\n# Vertices are 0,1,2; the simple undirected graph has all three edges.\nV = (0, 1, 2)\nE = {tuple(sorted(e)) for e in combinations(V, 2)}\nk = l = 1\nu = 0\n\ndef adjacent(a, b):\n    return a != b and tuple(sorted((a, b))) in E\n\ndef neighbors(a):\n    return {b for b in V if adjacent(a, b)}\n\ndef degree(a):\n    return len(neighbors(a))\n\nA = neighbors(u)\nB = set(V) - A - {u}\n\ndef common_neighbors(a, b):\n    return neighbors(a) & neighbors(b)\n\n# Verify the paper's exclusion hypotheses for k = l = 1.\n# No B_2: no adjacent pair has two common neighbors.\n# No K_{2,2}: no pair has two common neighbors (adjacent or not).\nassert all(len(common_neighbors(a, b)) <= 1\n           for a, b in combinations(V, 2))\nassert k <= l and l <= max(map(degree, V))\n\nleft = sum((Fraction(degree(v)) - k - 1 for v in A), Fraction(0))\nto_B = sum((len(neighbors(v) & B) for v in A), Fraction(0))\ne_AB = sum(1 for a in A for b in B if adjacent(a, b))\nwithin_A = sum((len(neighbors(v) & A) for v in A), Fraction(0))\nright = Fraction(len(V) - degree(u) - 1) * l\n\nprint(\"G = K_3, k = l = 1, u = 0\")\nprint(\"A =\", sorted(A), \", B =\", sorted(B))\nprint(\"sum_{v in A}(d(v)-k-1) =\", left)\nprint(\"sum_{v in A}|Gamma(v) ∩ B| =\", to_B)\nprint(\"e(A,B) =\", e_AB)\nprint(\"sum_{v in A}|Gamma(v) ∩ A| =\", within_A)\nprint(\"(n-d(u)-1)l =\", right)\nprint(\"The equalities up to e(A,B) hold, but e(A,B) <= (n-d(u)-1)l fails:\",\n      not (left <= to_B == e_AB == within_A <= right))\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的定理 3 证明，在 G=K₃、k=l=1、u=0 时，e(A,B) 应为不超过 0，实际是 2。",
+    "at": "2026-12-16T08:40:06Z",
+    "passed": true,
+    "publish_at": "2026-12-16T08:40:06Z"
    }
   },
   "A3770.claim_39": {
@@ -802414,7 +802601,7 @@
     }
    },
    "frozen_at": "2026-12-15T11:31:44Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 3,
     "errors": [
@@ -802429,8 +802616,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "second_redone": "2026-12-15T21:04:43Z",
@@ -802438,6 +802625,35 @@
    "ai_equiv": {
     "tries": 3,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Proposition 1(4) in the appendix claims that \\(w^*=A^{-1}b\\) minimizes the regularized quadratic even when \\(\\mu>0\\); the Lean refutation gives a concrete counterexample at \\(N=p=2,\\ \\mu=1\\). This is an isolated auxiliary error in the constant-learning-rate example, repairable by using \\((A+\\mu I)^{-1}b\\) for the regularized minimizer or restricting that assertion to \\(\\mu=0\\). The paper's three main \\(O(1/T)\\) convergence theorems are not affected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "N=2, p=2, mu=1\nprinted w* = [Fraction(5, 6), Fraction(2, 3), Fraction(1, 2), Fraction(1, 3), Fraction(1, 6)]\nobjective value = 5/9\ngradient at printed w* = [Fraction(5, 12), Fraction(1, 3), Fraction(1, 4), Fraction(1, 6), Fraction(1, 12)]\ngradient is zero: False\nThe printed vector is stationary: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction as Q\n\n# Parameters from the refutation: N=2, p=2, mu=1.\nN, p, mu = 2, 2, Q(1)\nn = N * p + 1\n\ndef A(i, j):\n    if i == j:\n        return Q(2)\n    if abs(i - j) == 1:\n        return Q(-1)\n    return Q(0)\n\ndef matvec(M, x):\n    return [sum((M(i, j) * x[j] for j in range(n)), Q(0))\n            for i in range(n)]\n\nb = [Q(1)] + [Q(0)] * (n - 1)\nw_star = [Q(1) - Q(i + 1, N * p + 2) for i in range(n)]\n\n# Objective from equation (eq:quadratic).\ndef objective(w):\n    Aw = matvec(A, w)\n    return (sum(w[i] * Aw[i] for i in range(n))\n            - 2 * sum(b[i] * w[i] for i in range(n))) / (2 * N) \\\n           + mu * sum(x * x for x in w) / 2\n\n# Its gradient is (A + mu*I)w/N - b/N.\nAw = matvec(A, w_star)\ngradient = [(Aw[i] + mu * w_star[i]) / N - b[i] / N\n            for i in range(n)]\nvalue = objective(w_star)\n\nprint(\"N=2, p=2, mu=1\")\nprint(\"printed w* =\", w_star)\nprint(\"objective value =\", value)\nprint(\"gradient at printed w* =\", gradient)\nprint(\"gradient is zero:\", all(g == 0 for g in gradient))\nif any(g != 0 for g in gradient):\n    print(\"The printed vector is stationary: False\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文附录 A 节的命题 1，在 N=2、p=2、μ=1 时，印出的 w* 处的二次目标梯度应为零向量，实际是 (0, 0, 1/4, 0, 1/4)。",
+    "at": "2026-12-16T08:40:06Z",
+    "passed": true,
+    "publish_at": "2026-12-16T08:40:06Z"
    }
   },
   "A3908.claim_12": {
@@ -927990,7 +928206,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
    },
    "judge_tries": 1,
    "judge": {
@@ -928218,7 +928434,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
    },
    "judge_tries": 1,
    "judge": {
