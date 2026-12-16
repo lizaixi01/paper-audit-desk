@@ -907302,6 +907302,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T06:43:33Z",
      "issue": 4292
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T06:51:31Z",
+     "issue": 4292
     }
    ],
    "equiv": [
@@ -907318,9 +907326,14 @@
      "user": "desk-ai",
      "issue": 4292,
      "at": "2026-12-16T06:43:33Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:51:31Z",
+      "note": "The printed result is: \"For a connected graph, $G$, the following are equivalent: (1) $G$ is $1$-loopy, (2) $G_{\\ird{}}$ is strongly connected, and (3) $G$ is not a cycle and all vertices in $G$ have degree at least $2$. In particular, if $G$ is connected and $d$-regular for $d\\ge 3$, then $G_{\\ird{；The paper states: 'For a connected graph, G, the following are equivalent: (1) G is 1-loopy, (2) G_{\\rm ird} is strongly connected, and (3) G is not a cycle and all vertices in G have degree at least 2,' with loopy defined as '|E_G|\\ge |V_G|, or equivalently if G contains an irreducible closed walk,"
+     }
     }
    ],
    "result": {
@@ -907354,8 +907367,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 3,
@@ -907364,9 +907377,38 @@
     ]
    },
    "frozen_at": "2026-12-16T06:43:33Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 3.9 (th:loopy, Section 3.6) asserts that for any connected graph the three conditions '1-loopy', 'G_Irred strongly connected', and 'G is not a cycle and all vertices have degree at least 2' are equivalent; the Lean refutation (refutePrintedTheorem39) uses only the degenerate graph with one vertex and no edges, which is vacuously 1-loopy and has an empty (vacuously strongly connected) irreducible-edge graph, yet has degree 0, so the printed equivalence fails exactly at this boundary case (the paper's own proof even wavers on whether 'an isolated vertex is loopy'). Excluding the edgeless one-vertex graph (or requiring at least one edge / minimum degree ≥ 1) repairs the statement, and every use in the paper — the 'in particular' clause for connected d-regular graphs with d ≥ 3, and pr",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Graph: V={0}, directed edges E=[], opposite involutive vacuously.\nconnected = True\ndegrees = {0: 0}\n(1) oneLoopy = True  (connected and vacuous over empty edge set)\n(2) stronglyNonbacktracking / G_ird strongly connected = True  (vacuous over empty E)\ncoversCycle = False\ndegreeAtLeastTwo = False\n(3) not a cycle and all degrees>=2 = False\nRHS of (1)<->(3) [not coversCycle and degree>=2] = False\nPrinted Theorem 3.9 asserts (1)<->(2)<->(3) for connected G.\nHere (1) is True while (3) is False, so the equivalence fails on this instance.\nCONFIRMED\n",
+     "script": "from collections import deque\n\n# Counterexample from the Lean refutation: the isolated vertex\n# PairedGraph (Fin 1) (Fin 0): one vertex, no directed edges.\n# source, opposite are empty functions.\nV = [0]\nE = []          # directed edges\nopp = {}        # opposite: E -> E, vacuously involutive\nsrc = {}        # source: E -> V\ndef tgt(e):\n    return src[opp[e]]\n\n# Connected (paper/Lean): exists root reaching every vertex by adjacency.\n# Adjacency via a directed edge in either direction.\ndef adjacent(u, v):\n    return any((src[e] == u and tgt(e) == v) or (src[e] == v and tgt(e) == u) for e in E)\n\ndef reachable(start, adj):\n    seen = {start}\n    q = deque([start])\n    while q:\n        u = q.popleft()\n        for v in V:\n            if v not in seen and adj(u, v):\n                seen.add(v)\n                q.append(v)\n    return seen\n\nconnected = any(reachable(r, adjacent) == set(V) for r in V)\n\n# Degree as outgoing directed edges at v (degree in paper, loops counted as in text;\n# here there are no edges at all).\ndef degree(v):\n    return sum(1 for e in E if src[e] == v)\n\ndegrees = {v: degree(v) for v in V}\n\n# (1) 1-loopy, Lean definition:\n# connected /\\ forall e v, exists u p w away from e, walk v->u, nonempty reduced closed walk u->u.\n# Paper definition: connected and deleting any edge leaves loopy components\n# (an isolated vertex is loopy). With E empty the universal quantifier is vacuous.\none_loopy = connected and all(False for e in E for v in V)  # vacuous forall over empty E\n\n# (2) G_ird strongly connected / stronglyNonbacktracking:\n# forall a b in E, nonbacktracking-reachable a to b. Vacuous over empty E.\ndef nb_step(a, b):\n    return tgt(a) == src[b] and opp[a] != b\n\ndef nb_reachable(a):\n    seen = {a}\n    q = deque([a])\n    while q:\n        x = q.popleft()\n        for y in E:\n            if y not in seen and nb_step(x, y):\n                seen.add(y)\n                q.append(y)\n    return seen\n\nstrongly_nb = all(b in nb_reachable(a) for a in E for b in E)\n\n# (3) not a cycle and all degrees >= 2.\n# A cycleWalk requires a nonempty reduced closed directed walk;\n# with no edges this is impossible, so coversCycle is False.\ncovers_cycle = False  # no nonempty es can be formed from E=[]\ndegree_at_least_two = all(any(src[a] == v and src[b] == v and a != b for a in E for b in E) for v in V)\nis_cycle = False  # single vertex, no edges, is not a (simple) cycle; degree test already decides\ncondition3 = (not is_cycle) and all(degrees[v] >= 2 for v in V)\n\nrhs_second = (not covers_cycle) and degree_at_least_two\n\nprint(\"Graph: V={0}, directed edges E=[], opposite involutive vacuously.\")\nprint(f\"connected = {connected}\")\nprint(f\"degrees = {degrees}\")\nprint(f\"(1) oneLoopy = {one_loopy}  (connected and vacuous over empty edge set)\")\nprint(f\"(2) stronglyNonbacktracking / G_ird strongly connected = {strongly_nb}  (vacuous over empty E)\")\nprint(f\"coversCycle = {covers_cycle}\")\nprint(f\"degreeAtLeastTwo = {degree_at_least_two}\")\nprint(f\"(3) not a cycle and all degrees>=2 = {condition3}\")\nprint(f\"RHS of (1)<->(3) [not coversCycle and degree>=2] = {rhs_second}\")\nprint(\"Printed Theorem 3.9 asserts (1)<->(2)<->(3) for connected G.\")\nprint(\"Here (1) is True while (3) is False, so the equivalence fails on this instance.\")\nprint(\"CONFIRMED\" if (one_loopy != condition3) else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:51:31Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:51:31Z"
    }
   },
   "A4292.claim_23": {
