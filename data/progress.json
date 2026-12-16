@@ -50253,6 +50253,17 @@
    ],
    "duties": [
     {
+     "id": "A4478.claim_1",
+     "k": "duty",
+     "paper": "0711.4179",
+     "title": "On Distributed Averaging Algorithms and Quantization Effects",
+     "next": "python3 desk.py second A4478.claim_1 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Lemma 6 (sumlemma) 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Lemma 6 (sumlemma)",
+     "since": "2026-12-16T09:12:26Z",
+     "until": "2026-12-17T09:12:26Z"
+    },
+    {
      "id": "A1983s2.claim_1",
      "k": "peer_equiv",
      "paper": "1509.07256",
@@ -83181,11 +83192,11 @@
   },
   "wzhyhxn": {
    "user": "wzhyhxn",
-   "points": 345,
-   "todo": 3,
+   "points": 537,
+   "todo": 2,
    "wait": 100,
-   "done": 40,
-   "act_papers": 4,
+   "done": 41,
+   "act_papers": 3,
    "claimed": 0,
    "papers": [
     {
@@ -83229,38 +83240,6 @@
        "why": "",
        "replacement": "A4454",
        "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      2,
-      1,
-      0,
-      0
-     ],
-     "todo": 1,
-     "wait": 2,
-     "done": 0,
-     "act": true
-    },
-    {
-     "paper": "1407.1592",
-     "title": "M-Polynomial and Degree-Based Topological Indices",
-     "rows": [
-      {
-       "id": "A4301.claim_1",
-       "k": "frozen",
-       "label": "Theorem 2.1"
-      },
-      {
-       "id": "A4301.claim_2",
-       "k": "pending",
-       "label": "Theorem 2.2"
-      },
-      {
-       "id": "A4301.claim_3",
-       "k": "pending",
-       "label": "Proposition 2.3"
       }
      ],
      "stages": [
@@ -85318,6 +85297,38 @@
      "todo": 0,
      "wait": 32,
      "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1407.1592",
+     "title": "M-Polynomial and Degree-Based Topological Indices",
+     "rows": [
+      {
+       "id": "A4301.claim_2",
+       "k": "pending",
+       "label": "Theorem 2.2"
+      },
+      {
+       "id": "A4301.claim_3",
+       "k": "pending",
+       "label": "Proposition 2.3"
+      },
+      {
+       "id": "A4301.claim_1",
+       "k": "proved",
+       "label": "Theorem 2.1"
+      }
+     ],
+     "stages": [
+      0,
+      2,
+      0,
+      0,
+      1
+     ],
+     "todo": 0,
+     "wait": 2,
+     "done": 1,
      "act": false
     },
     {
@@ -88225,35 +88236,35 @@
       {
        "id": "A3966.claim_1",
        "label": "Theorem 1.2 (thm:corr-samp)",
-       "why": "",
+       "why": "The paper states: “For all n ∈ ℤ≥0, there exists a correlated sampling strategy ... with error ε : [0,1] → [0,1]” and explicitly says, “Even though Ω is finite, we allow R to be infinite.” The Lean statement instead uses only rational δ and distributions and only finitely many shared-randomness outcomes. This is not an equivalent restriction: for n = 2, a fixed finite μ allows only finitely many output distributions, so correctness for all rational P is impossible.",
        "replacement": "A4118",
        "matched": false
       },
       {
        "id": "A3966.claim_2",
        "label": "Theorem 1.3 (thm:main)",
-       "why": "",
+       "why": "The printed main result is: “For all δ, γ ∈ (0,1), for all sufficiently large n, any correlated sampling strategy ... satisfies ε(δ) ≥ 2δ/(1+δ) − γ.” Lean restricts δ,γ, the distributions, and the shared randomness to rational/finite data, although the paper allows real parameters and an arbitrary probability space. It also assumes corrOKAt only at the chosen δ rather than the full error-function guarantee. For n ≥ 2 the finite-randomness correctness hypothesis is unsatisfiable, since finitely m",
        "replacement": "A4118",
        "matched": false
       },
       {
        "id": "A3966.claim_3",
        "label": "Lemma 2.2 (le:prod_opt)",
-       "why": "",
+       "why": "The lemma says: “For all p ∈ [0,1], any constrained agreement strategy ... has error err_Dp(f,g) ≥ 2(1−p)/(2−p),” but its defining correctness condition is “∀ A,B ⊆ Ω : f(A) ∈ A and g(B) ∈ B.” Lean silently weakens this to nonempty A,B and restricts p to rationals. At p = 0 one may take f = g; the correctness hypotheses hold and caErr is 0, while the claimed lower bound is 1, so the Lean proposition is false rather than a faithful rendering of the printed statement.",
        "replacement": "A4118",
        "matched": false
       },
       {
        "id": "A3966.claim_4",
        "label": "Theorem 3.3 (thm:rivest)",
-       "why": "",
+       "why": "The theorem states: “For all a,b ∈ ℤ≥1 there exists a G^{a+b−1}_{a,b,1}-restricted correlated sampling strategy with error at most 1−1/max{a,b}.” The set-size, intersection, flat-distribution, and error-bound conditions are translated correctly, but Lean permits only finitely many shared-randomness outcomes with rational weights. The paper's strategy definition permits an arbitrary probability space R, so the existential strategy class is not the one printed.",
        "replacement": "A4118",
        "matched": false
       },
       {
        "id": "A3966.claim_5",
        "label": "Theorem 3.5 (thm:opt_large_inter)",
-       "why": "",
+       "why": "The printed result is: “For all a=b ≥ 1, ℓ=a−1 and n ≥ a+1, any G^n_{a,b,ℓ}-restricted correlated sampling strategy makes error at least 1−ℓ/(a+b−ℓ).” Lean preserves the parameter restrictions and the resulting bound 1−(a−1)/(a+1), but quantifies only over strategies with finite rational shared randomness. Since the paper allows arbitrary probability spaces, this proves a lower bound for a strictly smaller class of strategies and is not the stated theorem.",
        "replacement": "A4118",
        "matched": false
       },

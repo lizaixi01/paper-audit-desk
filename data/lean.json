@@ -79188,7 +79188,22 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.2",
+     "Theorem 1.3",
+     "Lemma 2.2",
+     "Theorem 3.3",
+     "Theorem 3.5"
+    ],
+    "missing": [],
+    "main": "Theorem 1.3",
+    "at": "2026-12-16T09:12:32Z"
+   }
   },
   "A3980": {
    "id": "A3980",
@@ -830353,8 +830368,17 @@
    "label": "Theorem 1.2 (thm:corr-samp)",
    "original": "For all n ∈ ℤ_{≥0}, there exists a correlated sampling strategy for sets of size n, with error ε : [0,1] → [0,1], such that for all δ ∈ [0,1], it holds that ε(δ) ≤ 2·δ/(1+δ).",
    "plain": "对每个 n，存在一个有限共享随机源 μ 上的相关采样策略 (f,g) 与误差函数 ε：当两输入是 n 元集合上的概率分布且全变差距离 ≤ δ 时，两侧输出分布分别等于输入（正确性），分歧概率 ≤ ε(δ)，且对所有 δ∈[0,1] 有 ε(δ) ≤ 2δ/(1+δ)。忠实于印刷版的 ∀n∃策略∀δ 量词顺序与边界；用有理值分布与有限共享随机源表达（印刷版允许无限共享随机源，这里给出更强的有限特例存在）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3966,
+     "verdict": "problem",
+     "note": "The paper states: “For all n ∈ ℤ≥0, there exists a correlated sampling strategy ... with error ε : [0,1] → [0,1]” and explicitly says, “Even though Ω is finite, we allow R to be infinite.” The Lean statement instead uses only rational δ and distributions and only finitely many shared-randomness outcomes. This is not an equivalent restriction: for n = 2, a fixed finite μ allows only finitely many output distributions, so correctness for all rational P is impossible.",
+     "readback": "For every natural n, there exist a finite random seed set with rational probability weights, two output functions, and an error function on rationals such that, for every rational δ in [0,1], all rational probability distributions P,Q of total variation distance at most δ are sampled correctly and disagree with probability at most ε(δ) ≤ 2δ/(1+δ).",
+     "at": "2026-12-16T09:12:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -830363,7 +830387,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:12:32Z"
   },
   "A3966.claim_2": {
    "id": "A3966.claim_2",
@@ -830373,8 +830398,17 @@
    "label": "Theorem 1.3 (thm:main)",
    "original": "For all δ, γ ∈ (0,1), for all sufficiently large n, any correlated sampling strategy for a set of size n with error ε : [0,1] → [0,1] satisfies ε(δ) ≥ 2·δ/(1+δ) − γ.",
    "plain": "对任意 δ,γ∈(0,1)，存在 N，对所有 n≥N、任意有限共享随机源 μ 与任意满足条件的相关采样策略 (f,g)、误差函数 ε：只要该策略对所有 dTV≤δ 的输入对满足正确性与误差 ≤ ε(δ)，就必有 ε(δ) ≥ 2δ/(1+δ)−γ。P、Q 约束为概率分布（Σ=1 且逐点非负），修正了此前把任意 Fin n→ℚ 当输入的错误。量词顺序与充分大 n 的表述与原文一致。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3966,
+     "verdict": "problem",
+     "note": "The printed main result is: “For all δ, γ ∈ (0,1), for all sufficiently large n, any correlated sampling strategy ... satisfies ε(δ) ≥ 2δ/(1+δ) − γ.” Lean restricts δ,γ, the distributions, and the shared randomness to rational/finite data, although the paper allows real parameters and an arbitrary probability space. It also assumes corrOKAt only at the chosen δ rather than the full error-function guarantee. For n ≥ 2 the finite-randomness correctness hypothesis is unsatisfiable, since finitely many seed weights cannot realize infinitely many rational output distributions, making the formal lower bound vacuous.",
+     "readback": "For all rational δ,γ in (0,1), there is a threshold N such that every n ≥ N and every finite-rational-randomness strategy satisfying correctness and the error bound at this single δ has ε(δ) ≥ 2δ/(1+δ) − γ.",
+     "at": "2026-12-16T09:12:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -830383,7 +830417,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:12:32Z"
   },
   "A3966.claim_3": {
    "id": "A3966.claim_3",
@@ -830393,8 +830428,17 @@
    "label": "Lemma 2.2 (le:prod_opt)",
    "original": "For all p ∈ [0,1], any constrained agreement strategy (f,g) for a finite set Ω and distribution D = D_p over 2^Ω × 2^Ω, has error err_{D_p}(f,g) ≥ 2(1−p)/(2−p).",
    "plain": "对任意 p∈[0,1] 与有限集 Ω=Fin n，任意约束一致策略 (f,g)（对每个非空子集输出其中元素），在乘积分布 D_p（每个元素独立地以概率 p 落入 A 与 B）下的分歧概率 ≥ 2(1−p)/(2−p)。用布尔向量表示子集、有限乘积权重精确求和，量词覆盖所有 n、p 与所有策略。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3966,
+     "verdict": "problem",
+     "note": "The lemma says: “For all p ∈ [0,1], any constrained agreement strategy ... has error err_Dp(f,g) ≥ 2(1−p)/(2−p),” but its defining correctness condition is “∀ A,B ⊆ Ω : f(A) ∈ A and g(B) ∈ B.” Lean silently weakens this to nonempty A,B and restricts p to rationals. At p = 0 one may take f = g; the correctness hypotheses hold and caErr is 0, while the claimed lower bound is 1, so the Lean proposition is false rather than a faithful rendering of the printed statement.",
+     "readback": "For every n and rational p in [0,1], any deterministic functions f,g that select a true member of every nonempty Boolean subset have product-Bernoulli disagreement error at least 2(1−p)/(2−p).",
+     "at": "2026-12-16T09:12:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -830403,7 +830447,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:12:32Z"
   },
   "A3966.claim_4": {
    "id": "A3966.claim_4",
@@ -830413,8 +830458,17 @@
    "label": "Theorem 3.3 (thm:rivest)",
    "original": "For all a, b ∈ ℤ_{≥1} there exists a G^{a+b−1}_{a,b,1}-restricted correlated sampling strategy with error at most 1 − 1/max{a,b}.",
    "plain": "对任意正整数 a,b，存在共享随机源 μ 上的受限相关采样策略 (f,g) 与误差 err ≤ 1−1/max(a,b)：仅对 G^{a+b−1}_{a,b,1} 中的输入对（平坦分布 U(A)、U(B)，|A|=a、|B|=b、|A∩B|=1）要求正确性与误差 ≤ err。忠实于印刷版的 ∀a,b∃策略 量词与误差上界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3966,
+     "verdict": "problem",
+     "note": "The theorem states: “For all a,b ∈ ℤ≥1 there exists a G^{a+b−1}_{a,b,1}-restricted correlated sampling strategy with error at most 1−1/max{a,b}.” The set-size, intersection, flat-distribution, and error-bound conditions are translated correctly, but Lean permits only finitely many shared-randomness outcomes with rational weights. The paper's strategy definition permits an arbitrary probability space R, so the existential strategy class is not the one printed.",
+     "readback": "For all positive natural a,b, there exist finite rational shared randomness, output functions on rational distributions over Fin(a+b−1), and a constant err ≤ 1−1/max(a,b) such that every two flat distributions with set sizes a,b and intersection size 1 are sampled correctly and disagree with probability at most err.",
+     "at": "2026-12-16T09:12:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -830423,7 +830477,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:12:32Z"
   },
   "A3966.claim_5": {
    "id": "A3966.claim_5",
@@ -830433,8 +830488,17 @@
    "label": "Theorem 3.5 (thm:opt_large_inter)",
    "original": "For all a=b ≥ 1, ℓ = a−1 and n ≥ a+1, any G^n_{a,b,ℓ}-restricted correlated sampling strategy makes error at least 1 − ℓ/(a+b−ℓ).",
    "plain": "对任意 a≥1、n≥a+1、ℓ=a−1，任意 G^n_{a,a,a−1}-受限相关采样策略（对 |A|=|B|=a、|A∩B|=a−1 的平坦分布对满足正确性与误差 ≤ err）都有 err ≥ 1−(a−1)/(a+1)，即印刷版的 1−ℓ/(a+b−ℓ)（此处 a=b、a+b−ℓ=a+1）。量词覆盖所有满足条件的 a、n 与所有策略。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3966,
+     "verdict": "problem",
+     "note": "The printed result is: “For all a=b ≥ 1, ℓ=a−1 and n ≥ a+1, any G^n_{a,b,ℓ}-restricted correlated sampling strategy makes error at least 1−ℓ/(a+b−ℓ).” Lean preserves the parameter restrictions and the resulting bound 1−(a−1)/(a+1), but quantifies only over strategies with finite rational shared randomness. Since the paper allows arbitrary probability spaces, this proves a lower bound for a strictly smaller class of strategies and is not the stated theorem.",
+     "readback": "For every a ≥ 1 and n ≥ a+1, every finite-rational-randomness strategy that correctly samples all flat distributions represented by a-element sets with intersection a−1 and has disagreement error at most err must satisfy err ≥ 1−(a−1)/(a+1).",
+     "at": "2026-12-16T09:12:32Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -830443,7 +830507,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:12:32Z"
   },
   "A3980.claim_1": {
    "id": "A3980.claim_1",
@@ -915385,7 +915450,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    },
    "judge_tries": 1,
    "judge": {
@@ -923259,7 +923324,7 @@
    "label": "Theorem 2.1",
    "original": "Let G=(V,E) be a graph and I(G)=sum_{e=uv in E} f(d_u,d_v), where f is a polynomial in x and y. Then I(G)=f(D_x,D_y)(M(G;x,y))|_{x=y=1}.",
    "plain": "有限简单图；把每条无向边按端点度数从小到大定向，M(G;x,y) 为各边 x^i y^j 之和。D_x=x∂_x，D_y=y∂_y。有限支撑的自然数二元系数函数表示多项式 f；等式左侧为边权和，右侧为对 M 施加相应 D_x、D_y 算子后在 (1,1) 求值。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "peer:equiv",
@@ -923280,7 +923345,21 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 4697,
+    "at": "2026-12-16T09:16:26Z",
+    "module": "Sub.S4697",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "step-5",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_claimed": "workbuddy"
+    }
+   },
    "view": {
     "equiv": true,
     "confirmed": false,
@@ -930644,7 +930723,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
    },
    "judge_tries": 1,
    "judge": {
@@ -930758,7 +930837,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    },
    "judge_tries": 1,
    "judge": {
