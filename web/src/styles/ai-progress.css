@@ -1,0 +1,67 @@
+/* 审计台 AI 待办的进度：此刻的运行、积压走势、排队构成。只用朱砂红的深浅，不引入新色。 */
+.ai-progress {
+  --part-write:var(--vermilion);
+  --part-equiv:color-mix(in srgb,var(--vermilion) 38%,var(--panel-fill));
+  border:1px solid var(--line); border-radius:var(--panel-radius); background:var(--panel-fill);
+  box-shadow:var(--panel-shadow); container-type:inline-size; min-width:0; overflow:hidden;
+}
+.ai-live {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0;
+  padding:14px var(--panel-pad); color:var(--dim); font-size:.875rem; font-variant-numeric:tabular-nums;
+}
+.ai-live strong { color:var(--ink); font-weight:540; }
+.ai-live a { display:inline-flex; align-items:center; gap:3px; color:var(--ink); }
+.ai-live a:hover { color:var(--vermilion); }
+.ai-live-at { margin-left:auto; }
+.ai-live-dot { width:8px; height:8px; border-radius:50%; background:var(--dim); }
+.ai-live:is([data-ai-live=plan],[data-ai-live=sweep],[data-ai-live=record]) .ai-live-dot { background:var(--vermilion); }
+.ai-live-shards { display:inline-flex; gap:3px; }
+.ai-live-shards i { width:12px; height:12px; border-radius:3px; border:1px solid var(--vermilion); }
+.ai-live-shards [data-state=done] { background:var(--vermilion); }
+.ai-live-shards [data-state=running] { background:color-mix(in srgb,var(--vermilion) 30%,transparent); }
+.ai-live-shards [data-state=waiting] { border-color:var(--dim); }
+.ai-live-shards [data-state=failed] { border-color:var(--ink); background:var(--ink); }
+.ai-progress-body {
+  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:32px;
+  padding:20px var(--panel-pad) 22px; border-top:1px solid var(--line);
+}
+.ai-progress h3 { margin:0; color:var(--ink); font-size:.9375rem; font-weight:560; }
+.ai-trend header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ai-trend-read {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; margin:10px 0 0;
+  color:var(--dim); font-size:.875rem; font-variant-numeric:tabular-nums;
+}
+.ai-trend-read strong { color:var(--ink); font-size:1.5rem; font-weight:530; letter-spacing:-.02em; }
+:is(.ai-trend-read,.ai-why li) i { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:3px; }
+.ai-progress [data-part=write] { background:var(--part-write); }
+.ai-progress [data-part=equiv] { background:var(--part-equiv); }
+.ai-trend-plot { position:relative; height:168px; margin-top:12px; border-bottom:1px solid var(--line); }
+.ai-trend-bars { display:flex; align-items:stretch; height:100%; gap:clamp(1px,.4cqw,4px); }
+.ai-trend-bars > div { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; border-radius:4px 4px 0 0; }
+.ai-trend-bars > div[data-selected] { background:color-mix(in srgb,var(--ink) 9%,transparent); }
+.ai-trend-bars span { display:block; transition:height .3s var(--settle); }
+.ai-trend-bars span:first-child { border-radius:3px 3px 0 0; }
+.ai-trend-plot input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:crosshair; touch-action:pan-y; }
+.ai-trend-plot:has(input:focus-visible) { outline:2px solid var(--vermilion); outline-offset:3px; border-radius:4px; }
+.ai-trend-axis { display:flex; justify-content:space-between; gap:8px; margin:7px 0 0; color:var(--dim); font-size:.8125rem; font-variant-numeric:tabular-nums; }
+.ai-trend-note { margin:8px 0 0; color:var(--dim); font-size:.8125rem; line-height:1.6; }
+.ai-why { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.ai-why p { margin:0; color:var(--dim); font-size:.875rem; line-height:1.75; }
+.ai-why b { color:var(--ink); font-weight:560; font-variant-numeric:tabular-nums; }
+.ai-why h3:not(:first-child) { margin-top:10px; }
+.ai-rewrites { display:flex; gap:2px; height:14px; }
+.ai-rewrites span { min-width:3px; border-radius:3px; }
+.ai-progress [data-redo='0'] { background:color-mix(in srgb,var(--vermilion) 22%,var(--panel-fill)); }
+.ai-progress [data-redo='1'] { background:color-mix(in srgb,var(--vermilion) 46%,var(--panel-fill)); }
+.ai-progress [data-redo='2'] { background:color-mix(in srgb,var(--vermilion) 72%,var(--panel-fill)); }
+.ai-progress [data-redo='3'] { background:var(--vermilion); }
+.ai-why ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:5px 12px; margin:0; padding:0; list-style:none; color:var(--dim); font-size:.875rem; }
+@container (max-width:720px) {
+  .ai-progress-body { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .ai-live-at { margin-left:0; }
+  .ai-trend-plot { height:132px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ai-live[data-ai-live=sweep] .ai-live-dot { animation:ai-live-blink 1.6s ease-in-out infinite; }
+}
+@keyframes ai-live-blink { 50% { opacity:.3; } }
