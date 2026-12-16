@@ -79279,7 +79279,7 @@
      "claims": [
       "A3984.claim_14"
      ],
-     "why": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "why": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
     }
    },
    "coverage": {
@@ -79371,7 +79371,25 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 2
+   },
+   "coverage": {
+    "results": [
+     "Lemma 2",
+     "Theorem 3",
+     "Lemma 4",
+     "Lemma 5",
+     "Corollary 6",
+     "Lemma 7",
+     "Corollary 8",
+     "Corollary 9"
+    ],
+    "missing": [],
+    "main": "Theorem 3",
+    "at": "2026-12-16T09:47:46Z"
+   }
   },
   "A3989": {
    "id": "A3989",
@@ -79423,7 +79441,25 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 2
+   },
+   "coverage": {
+    "results": [
+     "Lemma 2",
+     "Theorem 3",
+     "Lemma 4",
+     "Lemma 5",
+     "Corollary 6",
+     "Lemma 7",
+     "Corollary 8",
+     "Corollary 9"
+    ],
+    "missing": [],
+    "main": "Theorem 3",
+    "at": "2026-12-16T09:47:46Z"
+   }
   },
   "A3988": {
    "id": "A3988",
@@ -834093,11 +834129,33 @@
    "label": "Lemma 7",
    "original": "There exist finite multisets X1 ≠ X2 so that for any linear mapping W, sum_{x in X1} ReLU(W x) = sum_{x in X2} ReLU(W x). (Paper proof: X1 = {1,1,1,1,1}, X2 = {2,3}, W an arbitrary linear transform mapping x into R^n.)",
    "plain": "存在两个不相等的有限多重集 X1、X2，使得对任意维数 n 与任意线性映射 W : R → R^n，把 ReLU 逐坐标作用在 W x 后按多重集求和，两者相同。按论文证明取一维特征：X1 为五个 1，X2 为 2 和 3；由 W 线性得 W 2 = 2·W 1、W 3 = 3·W 1，而 x ≥ 0 时 ReLU(x·v) = x·ReLU(v)，故两边均为 5·ReLU(W 1)。特征取一维正是论文所给具体构造。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3987,
+     "verdict": "ok",
+     "note": "The paper states: “There exist finite multisets X₁ ≠ X₂ so that for any linear mapping W, ∑_{x ∈ X₁} ReLU(Wx) = ∑_{x ∈ X₂} ReLU(Wx).” The Lean proposition uses Mathlib multisets of ℝ (hence finite multisets), distinctness, and universally quantified linear maps into arbitrary finite-dimensional real vector spaces, with coordinatewise ReLU, matching the printed statement.",
+     "readback": "There exist two distinct finite multisets of real numbers such that, for every natural number n and every real-linear map W from ℝ to ℝⁿ, applying ReLU coordinatewise to W x and summing over each multiset gives the same vector.",
+     "at": "2026-12-16T09:47:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 3987,
+    "at": "2026-12-16T09:47:46Z",
+    "module": "Audit.A3987",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Zinczinc67",
@@ -834117,7 +834175,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:47:46Z"
   },
   "A3989.claim_1": {
    "id": "A3989.claim_1",
@@ -834127,11 +834186,33 @@
    "label": "Lemma 7",
    "original": "There exist finite multisets X_1 != X_2 so that for any linear mapping W, sum_{x in X_1} ReLU(Wx) = sum_{x in X_2} ReLU(Wx).",
    "plain": "取论文附录中的具体反例：X₁={1,1,1,1,1}、X₂={2,3}。对任意有限输出维数 m 和任意线性映射 W:ℝ→ₗ[ℝ](Fin m→ℝ)，逐坐标证明 Σ ReLU(Wx) 相等。因为 W(c)=c•W(1)，标量化为 5·max(a,0)=max(2a,0)+max(3a,0)，按 a≥0 / a<0 两种情况即可。采用一维正特征，正是论文附录的构造；未把 W  weaken 成固定矩阵。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3989,
+     "verdict": "ok",
+     "note": "The paper states: \"There exist finite multisets $X_1 \\neq X_2$ so that for any linear mapping $W$, $\\sum_{x \\in X_1} {\\rm ReLU}(Wx) = \\sum_{x \\in X_2} {\\rm ReLU}(Wx).\"$ The Lean reproduces the ∃X₁,X₂ (distinct, finite) followed by ∀W order, uses ReLU = max(·,0) coordinatewise, and quantifies over all output dimensions m, which matches \"any linear mapping W\" (the proof's W maps into ℝ^n). Taking the elements to be scalars in ℝ is exactly the paper's own witnesses X₁={1,1,1,1,1}, X₂={2,3}, so the hypotheses are satisfiable and the statement is non-vacuous; m = 0 makes that instance trivial but adds no junk value, and there is no division, truncated subtraction or sInf involved.",
+     "readback": "There exist two multisets X₁ and X₂ of real numbers (Mathlib multisets are finite by construction) with X₁ ≠ X₂, such that for every output dimension m : ℕ and every ℝ-linear map W : ℝ →ₗ[ℝ] (Fin m → ℝ), the multiset sum of the coordinatewise ReLU images reluR((W x) i) = max((W x) i, 0) over X₁ equals the corresponding sum over X₂; the existential witnesses come first and the linear map is universally quantified afterwards, with no extra hypotheses.",
+     "at": "2026-12-16T09:47:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 3989,
+    "at": "2026-12-16T09:47:46Z",
+    "module": "Audit.A3989",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Zinczinc67",
@@ -834151,7 +834232,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:47:46Z"
   },
   "A3988.claim_1": {
    "id": "A3988.claim_1",
