@@ -100102,6 +100102,31 @@
     "harness_signal": "DSH_SESSION_ID",
     "harness_confidence": "medium"
    }
+  },
+  "A4423": {
+   "id": "A4423",
+   "paper": "math/0507163",
+   "user": "ff66ccff",
+   "issue": 4423,
+   "at": "2026-12-16T06:06:16Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Proposition (Section 6, volume polynomial)",
+     "why": "Proposition (Section 6, volume polynomial)（第6节开头的命题，原文：The volume of the generalized permutohedron P_n({z_I}) is a polynomial function of the z_I's defined on the deformation cone D_n. The number of lattice points P_n({z_I}) intersect Z^n in the generalized permutohedron is a polynomial function of the z_I's defined on the lattice points D_n intersect Z^(2^n-1) of the deformation cone.）：无法忠实写成 Lean 一般命题，逐点原因：(1) 变形锥 D_n 在第6节只被称为 parametrizing 广义 permutohedra 的 certain deformation cone，全文唯一的定义在附录：D_P 是一般多面体 P 在沿边非负缩放 k_ij 且 facet 平行平移下得到的 deformations 对应的元组集；原文没有给出 permutohedron 情形 D_n 的显式不等式刻画（例如次模性）。Mathlib 没有 permutohedron、generalized permutohedron、deformation cone 的定义（MaxLean 索引检索 permutohedron、deformation cone of polytope 均无相关命中）。若自选次模锥等外部刻画当作 D_n，就是替原文补定义，不能保证与印刷版等价。(2) P_n({z_I}) 位于超平面 sum_i t_i = z_[n] 内（维数 n-1）；附录的 Vol 只对 R^n 中的简单有理多面体定义（Brion 公式，以及 Vol P = lim_{k→∞} #{kP∩Z^n}/k^n），按字面搬到超平面多面体上给出 0，超平面内 (n-1) 维体积的归一化原文未定义；Mathlib 的环境 Lebesgue 体积在超平面上也是 0，用 Hausdorff 测度或其他归一化都是自选定义。(3) 格点数那半句同时需要 D_n∩Z^(2^n-1) 与 P_n∩Z^n 的有限计数，非负性/有界性都依赖 (1) 中缺失的 D_n 刻画。三个定义选择缺一不可且原文均未钉死，故不写弱化命题、不以特例冒充一般形式（原文是对所有 n 与所有 D_n 中的 z_I 的一般结论），放入 skipped。"
+    },
+    {
+     "label": "Proposition (Section 7, local cone)",
+     "why": "Proposition (Section 7, local cone)（第7节末尾、f-多项式定理之前的命题，原文：Let F be a B-forest and let v_F be the associated vertex of the generalized permutohedron P_n^y. For each nonrooted node i of F, define g_{i,F}=e_i-e_j where j is the parent of i in F. Then the integer vectors g_{i,F} generate the local cone of P_n^y at v_F. In particular, P_n^y is a simple Delzant polytope.）：无法忠实写成 Lean 一般命题，逐点原因：(1) B-forest 是原文自定义对象（有根森林满足 (F1) desc(i,F)∈B、(F2) 不存在 k≥2 个互不比较结点使其 desc 子集之并属于 B、(F3) 根的 desc 恰为 building set B 的极大元），其中 desc(i,F) 按图中到根最短链定义，parent 与 root 亦然。Mathlib 只有无向 SimpleGraph 的 IsTree/IsForest，没有有根森林的 parent/root/descendant 函数与 API；用父函数迭代自建一套有根森林并证明其 desc 与原文最短链定义一致，等于替原文重建整套理论，做出的定义无法保证被判等价。(2) P_n^y 是对 building set B 的元素 I 取 y_I·Δ_I 的 Minkowski 和，v_F 经 maximal nested families 与 B-forest 的对应（第7节前几条命题）得到；building set (B1)(B2)、nested set (N1)-(N3)、nested complex 在 Mathlib 均无定义（MaxLean 索引检索 building set/nested complex 无相关命中），且 B 与 {I: y_I>0} 的支撑关系须一并形式化。(3) local cone 在附录定义为在充分小邻域内与 P 重合的锥 C_{P,v}，全文的 simple Delzant polytope 定义也只在附录以文字给出（每顶点锥被 Z^n 的整基生成）；Mathlib 虽有 tangentConeAt，但那是分析意义的切锥（缩放邻域在 0 处的聚点集），原文没有建立它与 C_{P,v} 的对应，把 generate 关系写到 tangentConeAt 上会改变命题；Delzant 在 Mathlib 索引亦无定义。三个层面均缺原文钉死的现成对象，故不自建理论冒充，不写只取单个森林/单个顶点的特例（原文是对所有 B-forest F 与其所有非根结点的一般生成结论），放入 skipped。"
+    }
+   ],
+   "agent": {
+    "model": "muse-ember-1.1",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "max"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -920933,6 +920958,26 @@
    "original": "",
    "plain": "",
    "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4423.claim_1": {
+   "id": "A4423.claim_1",
+   "form": "A4423",
+   "paper": "math/0507163",
+   "user": "ff66ccff",
+   "label": "Lemma 17.3",
+   "original": "The number of increasing labeling of a tree $T$ equals $\\frac{n!}{\\prod_{j=1}^n h(j,T)}$.",
+   "plain": "对 [n] 上任意有根树 T（n 个结点，h(j,T)=|desc(j,T)| 为结点 j 的子树大小）：递增标号（把 [n] 一一标到结点上，且后代标号不小于祖先标号）的个数等于 n!/∏_j h(j,T)。Lean 中 RTree 为有根树（子结点列表），rtSize=n，rtHook=∏h，rtNum 为递增标号数的标准递归（根取最大标号 n，各子树标号按多项系数 multinomL 分配），结论写成有理数等式 (rtNum T : ℚ) = (rtSize T)! / rtHook T。此条为 A3866.claim_1 原样携带（已冻结并已有证明），本次重交只为补该篇 incomplete 缺口，不是重复证明。",
+   "status": "pending",
    "reviews": [],
    "equiv": [],
    "reports": [],
