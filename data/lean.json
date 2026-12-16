@@ -517493,7 +517493,7 @@
     }
    },
    "frozen_at": "2026-12-14T02:16:55Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -517501,8 +517501,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:42:42Z",
    "second_redos": 3,
@@ -517540,6 +517540,35 @@
     ],
     "at": "2026-12-16T04:34:43Z",
     "rule": 2
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 3.1 (\\label{EGRLparitycheck}) prints a first row (1,…,1,0,0,−b^{-1}∑v_i) that is orthogonal only to g_0; its inner product with g_i (1≤i≤k−1) is ∑_s v_s α_s^i, not the ∑_s u_s α_s^i the proof asserts, so the Lean counterexample (q=7, n=5, k=4, α=(1,2,3,4,5), v=1) gives 15≠0 — a genuine error in the proof's computation, not a symbol slip. The other rows (u_i/v_i·α_i^j with R) are correct, and the offending row is legitimate exactly when the power sums ∑ v_s α_s^i vanish for 1≤i≤k−1, which holds in every application the paper makes of this code family (Section 5: α=F_q^*, v=1, k≤q−1). Nothing downstream uses H_EGRL: Theorems 4.1 (ERLMDS), 4.2 (ERLAMDS), 5.4 (ERLdualweight) and the headline NMDS construction/weight distribution Theorem 5.5 (ERL1) are all proved from the generator matr",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: F_7, n=5, k=4, alpha=(1,2,3,4,5), v=(1,1,1,1,1), b=1, M=I\nu = [5, 1, 2, 1, 5]\nsum alpha = 1  R = [[0, 6], [6, 6]]\nG = [[1, 1, 1, 1, 1, 0, 0, 1], [1, 2, 3, 4, 5, 0, 0, 0], [1, 4, 2, 2, 4, 1, 0, 0], [1, 1, 6, 1, 6, 0, 1, 0]]\nH = [[1, 1, 1, 1, 1, 0, 0, 2], [5, 1, 2, 1, 5, 0, 0, 0], [5, 2, 6, 4, 4, 0, 6, 0], [5, 4, 4, 2, 6, 6, 6, 0]]\nG * H^T (mod 7) =\n  [0, 0, 0, 0]\n  [1, 0, 0, 0]\n  [6, 0, 0, 0]\n  [1, 0, 0, 0]\n(G*H^T)[1][0] = 1 mod 7 (15 mod 7 = 1 before reduction)\nTheorem 3.1 requires G*H^T = 0, but the (1,0) entry is nonzero, so the printed H is not a parity-check matrix for this instance.\nCONFIRMED\n",
+     "script": "# Counterexample to Theorem 3.1 (parity-check matrix of EGRL_{k,2,0})\n# Instance from the Lean refutation: F = F_7, n=5, k=4,\n# alpha=(1,2,3,4,5), v=(1,1,1,1,1), b=1, M=I_2.\n# All arithmetic is exact integer arithmetic modulo 7.\n\np = 7\nn = 5\nk = 4\nalpha = [1, 2, 3, 4, 5]\nv = [1, 1, 1, 1, 1]\nb = 1\nM = [[1, 0], [0, 1]]          # (a_ij), rows i=0,1\n\ndef mod(x):\n    return x % p\n\ndef inv(x):\n    return pow(x % p, -1, p)\n\n# u_i = prod_{j != i} (alpha_i-alpha_j)^{-1}\nu = []\nfor i in range(n):\n    prod = 1\n    for j in range(n):\n        if j != i:\n            prod = prod * inv(alpha[i] - alpha[j]) % p\n    u.append(prod)\n\nS = sum(alpha) % p\n\n# A0 = [[0,-1],[-1,-S]]; paper: R = A0^T (M^T)^{-1}\nA0 = [[0, p - 1], [p - 1, (-S) % p]]\nA0T = [[A0[j][i] for j in range(2)] for i in range(2)]\nMt = [[M[j][i] for j in range(2)] for i in range(2)]\ndetMt = (Mt[0][0] * Mt[1][1] - Mt[0][1] * Mt[1][0]) % p\nassert detMt != 0\nMt_inv = [[ Mt[1][1] * inv(detMt) % p, (-Mt[0][1]) * inv(detMt) % p],\n          [(-Mt[1][0]) * inv(detMt) % p,   Mt[0][0] * inv(detMt) % p]]\nR = [[sum(A0T[i][t] * Mt_inv[t][j] for t in range(2)) % p for j in range(2)]\n     for i in range(2)]\n\n# Generator matrix G (k x (n+3)), eq. (EGRL) in the proof / Definition:\n# first n columns v_i*alpha_i^i_row, then columns M, then b in row 0.\nG = [[0] * (n + 3) for _ in range(k)]\nfor i in range(k):\n    for j in range(n):\n        G[i][j] = v[j] * pow(alpha[j], i, p) % p\n    if i == k - 2:\n        G[i][n] = M[0][0]; G[i][n + 1] = M[0][1]\n    if i == k - 1:\n        G[i][n] = M[1][0]; G[i][n + 1] = M[1][1]\n    if i == 0:\n        G[i][n + 2] = b\n\n# Parity-check matrix H (n-k+3 x (n+3)) exactly as printed in Theorem 3.1:\n# row 0: (1,...,1,0,0,-b^{-1} sum v_i)\n# other rows: (u_j/v_j * alpha_j^pw, R-block for pw=n-k,n-k+1, 0)\nH = [[0] * (n + 3) for _ in range(n - k + 3)]\nfor j in range(n):\n    H[0][j] = 1\nH[0][n + 2] = (-inv(b) * sum(v)) % p\nfor r in range(1, n - k + 3):\n    pw = r - 1\n    for j in range(n):\n        H[r][j] = u[j] * inv(v[j]) % p * pow(alpha[j], pw, p) % p\n    if pw == n - k:\n        H[r][n] = R[0][0]; H[r][n + 1] = R[0][1]\n    if pw == n - k + 1:\n        H[r][n] = R[1][0]; H[r][n + 1] = R[1][1]\n\n# Product G * H^T over F_7\nGHt = [[sum(G[i][t] * H[j][t] for t in range(n + 3)) % p\n        for j in range(n - k + 3)] for i in range(k)]\n\nprint(\"Field: F_7, n=5, k=4, alpha=(1,2,3,4,5), v=(1,1,1,1,1), b=1, M=I\")\nprint(\"u =\", u)\nprint(\"sum alpha =\", S, \" R =\", R)\nprint(\"G =\", G)\nprint(\"H =\", H)\nprint(\"G * H^T (mod 7) =\")\nfor row in GHt:\n    print(\" \", row)\nprint(\"(G*H^T)[1][0] =\", GHt[1][0], \"mod 7 (15 mod 7 = 1 before reduction)\")\nprint(\"Theorem 3.1 requires G*H^T = 0, but the (1,0) entry is nonzero,\",\n      \"so the printed H is not a parity-check matrix for this instance.\")\nif GHt[1][0] != 0:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:59:23Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:59:23Z"
    }
   },
   "A3379s3.claim_1": {
@@ -859117,6 +859146,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T06:48:43Z",
      "issue": 4068
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T06:59:23Z",
+     "issue": 4068
     }
    ],
    "equiv": [
@@ -859133,9 +859170,14 @@
      "user": "desk-ai",
      "issue": 4068,
      "at": "2026-12-16T06:48:43Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:59:23Z",
+      "note": "The paper writes: \"The following problem was proposed by Frankl: is it true that $\\gamma(\\ff)\\le {n-3\\choose k-2}$ for any $n\\ge 3k$?\" The Lean records exactly this conjectured inequality for all n, k with 3k ≤ n (k > 0 is the paper's implicit convention for k-sets) and all intersecting F ⊆ C([n],k)；The paper asks: \"is it true that γ(F) ≤ {n-3 choose k-2} for any n ≥ 3k?\" in the context of intersecting k-uniform families, with γ(F)=|F|-Δ(F) as defined earlier. The Lean statement matches the n ≥ 3k bound, the intersecting k-uniform hypotheses, and the diversity definition. No differing bound, qu"
+     }
     }
    ],
    "result": {
@@ -859169,8 +859211,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 3,
@@ -859179,9 +859221,38 @@
     ]
    },
    "frozen_at": "2026-12-16T06:48:43Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refuted statement is the open question in the Conclusion (\"The following problem was proposed by Frankl: is it true that γ(F) ≤ binom(n-3,k-2) for any n ≥ 3k?\"), not a result the paper asserts or uses; the Lean counterexample (n=19, k=6, the family built from a 10-set 3-uniform seed on [6], with diversity ≥ 1833 > binom(16,4)=1820) shows the conjectured answer is 'no'. Nothing in the paper's proofs depends on it: the main contributions — the unified regular-bipartite-graph proofs of Erdős–Ko–Rado and Hilton–Milner, Theorem 2 on cross-intersecting sums, and Theorem 1 (Frankl's diversity bound, formalised and proved as claim_9/claim_14) — are all verified in the same development. The paper's accompanying assertion that the bound is 'easy to verify for shifted families' is also confirmed ",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=19, k=6, 3k=18 <= n\n|sixSeed| = 10, distinct traces occurring = 32\nAll traces pairwise intersect, hence sixFamily is intersecting.\n|F| = 4109\nDelta(F) = 2276, attained at [1, 2, 3, 4, 5, 6]\ngamma(F) = |F| - Delta(F) = 1833\nC(n-3, k-2) = C(16, 4) = 1820\ngamma(F) <= C(n-3, k-2) ? False\nExcess = gamma(F) - C(n-3, k-2) = 13\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom itertools import combinations\nfrom math import comb\n\n# Counterexample from the Lean refutation of claim_12:\n# n = 19, k = 6, ground set [19] = {1,...,19}.\n# sixSeed is a family of 3-subsets of [6].\n# sixFamily consists of the 6-subsets A of [19] such that either\n# A cap [6] is a member of sixSeed, or |A cap [6]| >= 4.\n\nn = 19\nk = 6\nassert 0 < k and 3 * k <= n\n\nseed = {\n    frozenset({1, 2, 6}),\n    frozenset({2, 3, 6}),\n    frozenset({3, 4, 6}),\n    frozenset({4, 5, 6}),\n    frozenset({1, 5, 6}),\n    frozenset({2, 4, 5}),\n    frozenset({1, 3, 5}),\n    frozenset({1, 2, 4}),\n    frozenset({2, 3, 5}),\n    frozenset({1, 3, 4}),\n}\n\n# First check the seed itself: 10 pairwise intersecting triples,\n# each point of [6] in exactly 5 of them.\nassert len(seed) == 10\nassert all(len(A) == 3 and A <= set(range(1, 7)) for A in seed)\nseed_list = list(seed)\nfor i, A in enumerate(seed_list):\n    for B in seed_list[i:]:\n        assert A & B, (A, B)\nfor x in range(1, 7):\n    assert sum(x in A for A in seed) == 5\n\n# Enumerate all 6-subsets of [19] and keep those in sixFamily.\nfamily = []\ntraces = set()\nfor A in combinations(range(1, n + 1), k):\n    S = frozenset(A)\n    trace = frozenset(x for x in S if x <= 6)\n    if trace in seed or len(trace) >= 4:\n        family.append(S)\n        traces.add(trace)\n\n# Intersecting check via traces:\n# If A and B were disjoint, their traces in [6] would be disjoint.\n# Hence it suffices that every two occurring traces intersect.\ntrace_list = list(traces)\nfor i, A in enumerate(trace_list):\n    for B in trace_list[i:]:\n        assert A & B, (A, B)\nprint(f\"n={n}, k={k}, 3k={3*k} <= n\")\nprint(f\"|sixSeed| = {len(seed)}, distinct traces occurring = {len(traces)}\")\nprint(\"All traces pairwise intersect, hence sixFamily is intersecting.\")\n\n# Diversity gamma(F) = |F| - Delta(F),\n# Delta(F) = max_x |{A in F : x in A}|.\nsize = len(family)\ndegrees = {x: 0 for x in range(1, n + 1)}\nfor A in family:\n    for x in A:\n        degrees[x] += 1\n\nmax_deg = max(degrees.values())\nargmax = [x for x, d in degrees.items() if d == max_deg]\ndiversity = size - max_deg\n\n# Printed bound: gamma(F) <= C(n-3, k-2) = C(16, 4).\nrhs = comb(n - 3, k - 2)\n\nprint(f\"|F| = {size}\")\nprint(f\"Delta(F) = {max_deg}, attained at {argmax}\")\nprint(f\"gamma(F) = |F| - Delta(F) = {diversity}\")\nprint(f\"C(n-3, k-2) = C({n-3}, {k-2}) = {rhs}\")\nprint(f\"gamma(F) <= C(n-3, k-2) ? {diversity <= rhs}\")\nprint(f\"Excess = gamma(F) - C(n-3, k-2) = {diversity - rhs}\")\n\nif diversity > rhs:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:59:23Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:59:23Z"
    }
   },
   "A4068.claim_13": {
@@ -908032,7 +908103,7 @@
    "label": "Lemma 4.11, PDF p. 39",
    "original": "\\begin{lemma}\\label{lm:order_greater}\nLet $\\iota_1,\\iota_2\\from \\tang\\to H$ be two inclusions\nof a tangle, $\\tang$, in a connected (labelled) graph,\n$H$, such that $\\iota_1(\\tang)\\cup\\iota_2(\\tang)=H$.\nAssume that $\\iota_1(\\tang)\\ne H$.  Then the order of $H$ is greater\nthan that of $\\tang$.\n\\end{lemma}",
    "plain": "两种保标签嵌入合并成三角形带双叶，两个阶均 0。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "peer:equiv",
@@ -908056,9 +908127,13 @@
      "user": "desk-ai",
      "issue": 4292,
      "at": "2026-12-16T06:48:23Z",
-     "status": "open",
+     "status": "accepted",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:59:23Z"
+     }
     }
    ],
    "result": {
@@ -908091,9 +908166,9 @@
    },
    "view": {
     "equiv": true,
-    "confirmed": true,
+    "confirmed": false,
     "public": false,
-    "step": "gate_review"
+    "step": ""
    },
    "ai_equiv": {
     "tries": 3,
@@ -908102,9 +908177,43 @@
     ]
    },
    "frozen_at": "2026-12-16T06:48:23Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 4.11 (\\ref{lm:order_greater}) asserts ord(H) > ord(ψ) whenever two inclusions of a tangle ψ cover a connected H and one image is proper; the Lean refutation glues two copies of a tangle along a triangle (both of order 0), so the strict increase fails as printed, and its one-line proof (\"Ignoring ι₂, the preceding lemma applies\") inherits the same defect from Lemma 4.10. However, the lemma is invoked only inside the inclusion–exclusion proof of Theorem 4.7 (\\ref{th:tangle_count}), where the authors have already written \"Hence we may assume ψ is pruned\"; for a connected pruned ψ every proper subgraph has strictly smaller order (each edge lies on an irreducible cycle, Prop. 4.5), so ord(H) = 2·ord(ψ) − ord(overlap) ≥ ord(ψ)+1 and the needed O(n^{-r-1}) bound holds. Adding the pruned hyp",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "tangle realized by p = (1, 2, 0, 3)  q = (3, 0, 1, 2)\nH realized by p = (1, 2, 0, 3, 4)  q = (3, 4, 0, 1, 2)\nvertices covered: [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]\nedges covered:    [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]\niota1(tangle) != H (proper): True\norder(tangle) = 4 - 4 = 0\norder(H)      = 5 - 5 = 0\nprinted Lemma 4.11 requires order(H) > order(tangle): 0 > 0 is False\nAll hypotheses hold, but order(H) = order(tangle) = 0, so the strict inequality fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Paper definitions (Section 4):\n# order(G) = |E_G| - |V_G|\n# inclusion: injective vertex/edge maps preserving src, dst, label\n# realized: exists permutations p,q with (if label then q else p)(src)=dst for every edge\n\n# Tangle: 4 vertices, 4 edges\ntang_nv, tang_ne = 4, 4\ntang_src = [0, 1, 2, 0]\ntang_dst = [1, 2, 0, 3]\ntang_lab = [False, False, False, True]   # False = pi, True = pi^{-1} representative\n\n# H: 5 vertices, 5 edges\nH_nv, H_ne = 5, 5\nH_src = [0, 1, 2, 0, 1]\nH_dst = [1, 2, 0, 3, 4]\nH_lab = [False, False, False, True, True]\n\n# iota1: identity inclusion of the tangle\nfv1 = [0, 1, 2, 3]\nfe1 = [0, 1, 2, 3]\n\n# iota2: rotated inclusion\nfv2 = [1, 2, 0, 4]\nfe2 = [1, 2, 0, 4]\n\ndef order(nv, ne):\n    return Fraction(ne - nv)\n\ndef is_injective(f):\n    return len(set(f)) == len(f)\n\ndef includes(fv, fe):\n    if not is_injective(fv) or not is_injective(fe):\n        return False\n    for e in range(tang_ne):\n        if fv[tang_src[e]] != H_src[fe[e]]:\n            return False\n        if fv[tang_dst[e]] != H_dst[fe[e]]:\n            return False\n        if tang_lab[e] != H_lab[fe[e]]:\n            return False\n    return True\n\ndef connected(nv, src, dst):\n    adj = [[] for _ in range(nv)]\n    for e in range(len(src)):\n        adj[src[e]].append(dst[e])\n        adj[dst[e]].append(src[e])\n    seen = {0}\n    stack = [0]\n    while stack:\n        v = stack.pop()\n        for w in adj[v]:\n            if w not in seen:\n                seen.add(w)\n                stack.append(w)\n    return seen == set(range(nv))\n\ndef realized(nv, src, dst, lab):\n    # p is the 3-cycle 0->1->2->0 fixing 3 (and 4 if present);\n    # q is chosen below per graph to satisfy the labelled edges.\n    # Brute-force search over permutations for certainty (sizes <=5).\n    from itertools import permutations\n    for p in permutations(range(nv)):\n        for q in permutations(range(nv)):\n            ok = True\n            for e in range(len(src)):\n                perm = q if lab[e] else p\n                if perm[src[e]] != dst[e]:\n                    ok = False\n                    break\n            if ok:\n                return True, p, q\n    return False, None, None\n\nassert includes(fv1, fe1), \"iota1 is not an inclusion\"\nassert includes(fv2, fe2), \"iota2 is not an inclusion\"\nassert connected(tang_nv, tang_src, tang_dst), \"tangle not connected\"\nassert connected(H_nv, H_src, H_dst), \"H not connected\"\n\nr_tang, p_tang, q_tang = realized(tang_nv, tang_src, tang_dst, tang_lab)\nr_H, p_H, q_H = realized(H_nv, H_src, H_dst, H_lab)\nassert r_tang, \"tangle not realized\"\nassert r_H, \"H not realized\"\nprint(\"tangle realized by p =\", p_tang, \" q =\", q_tang)\nprint(\"H realized by p =\", p_H, \" q =\", q_H)\n\n# Union conditions: iota1(tangle) union iota2(tangle) = H\nverts_covered = set(fv1) | set(fv2)\nedges_covered = set(fe1) | set(fe2)\nprint(\"vertices covered:\", sorted(verts_covered), \"of\", list(range(H_nv)))\nprint(\"edges covered:   \", sorted(edges_covered), \"of\", list(range(H_ne)))\nassert verts_covered == set(range(H_nv))\nassert edges_covered == set(range(H_ne))\n\n# iota1(tangle) != H : it misses vertex 4 and edge 4\nproper = set(fv1) != set(range(H_nv)) or set(fe1) != set(range(H_ne))\nprint(\"iota1(tangle) != H (proper):\", proper)\nassert proper\n\nord_tang = order(tang_nv, tang_ne)\nord_H = order(H_nv, H_ne)\nprint(\"order(tangle) = 4 - 4 =\", ord_tang)\nprint(\"order(H)      = 5 - 5 =\", ord_H)\nprint(\"printed Lemma 4.11 requires order(H) > order(tangle):\",\n      ord_H, \">\", ord_tang, \"is\", ord_H > ord_tang)\n\nif not (ord_H > ord_tang):\n    print(\"All hypotheses hold, but order(H) = order(tangle) = 0, so the strict inequality fails.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:59:23Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:59:23Z"
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-16T06:59:23Z",
+    "note": "The printed lemma is \"Let ι₁,ι₂: ψ→H be two inclusions of a tangle, ψ, in a connected (labelled) graph, H, such that ι₁(ψ)∪ι₂(ψ)=H. Assume that ι₁(ψ)≠H. Then the order of H is greater than that of ψ.\" Structurally the Lean matches this (both vertex- and edge-coverage for the union, properness of the；Paper: 'Let \\u03b9_1,\\u03b9_2\\u2192 \\u03c8\\u2192H be two inclusions of a tangle, \\u03c8, in a connected (labelled) graph, H, such that \\u03b9_1(\\u03c8)\\u222a\\u03b9_2(\\u03c8)=H. Assume \\u03b9_1(\\u03c8)\\u2260H. Then the order of H is greater than that of \\u03c8.', with a tangle a \\u03a0-labelled conne"
    }
   },
   "A4292.claim_33": {
@@ -921756,7 +921865,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
