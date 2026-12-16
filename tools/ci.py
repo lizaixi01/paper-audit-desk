@@ -16,7 +16,8 @@
             交叉一致只是线索，要经 Lean 核实才在网站上算「确认」（见 AUDIT_STANDARD.md）。
             每篇最多 MAX_AUDITORS 人；满员后仍只有一人判 fail 的结论不确认（宁可漏报）。
   Lean 分的倍数见 fame（√引用数 ÷ 3，1～50，里程碑论文保底 20）；BOUNTY 只用于旧的线索分（权重 0）。
-  推荐：推荐的论文被确认有实质性问题，推荐人加 RECOMMEND_POINTS 分。
+  推荐：现在的推荐分是 LEAN_POINTS['recommend']（别人审完这篇或找到实质性问题才给，见 lean_desk.credits）。
+        OLD_RECOMMEND_POINTS 是 Python 时期的旧规则，只进 clue_points 作历史记录，权重 0，不进总分。
 所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
 import ast, json, os, re, shlex, subprocess, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -35,7 +36,7 @@ POINTS = {'实质性': 10, '轻微': 3, '笔误': 1}
 MILD_FIRST = ['笔误', '轻微', '实质性']
 PENDING_POINTS = 1
 BOUNTY = [(100, 3), (50, 2)]  # 引用数至少这么多 → 确认问题的分数乘以这个倍数
-RECOMMEND_POINTS = 5
+OLD_RECOMMEND_POINTS = 5  # Python 时期的推荐分：只进 clue_points，权重 0；现在的推荐分见 LEAN_POINTS['recommend']
 # 命题状态码的白话（机器人回复里跟在状态码后面）。tools/desk.py 有同一份 CLAIM_STATUS，test_desk 核对两边一致。
 # refuted 没确认前只说「按这份 Lean 写法不成立」，不说论文错了（AUDIT_STANDARD：Lean 确认才算）。
 STATUS_ZH = {
@@ -58,6 +59,7 @@ LEAN_POINTS = dict(
     problem=30,         # 找到论文的错：自己写的命题被确认有问题（冻结 + 自己的 Lean 反例 + 别人盲写的第二版证明等价）
     problem_misprint=5, # 找到错的基础档：Lean 确认后、定性之前先记这档；判为笔误或轻微就停在这档，判为实质性补到 problem（只升不降）
     peer=10,            # 复核：派给你的命题照原文盲写第二版，并和原版证出等价（每人每篇一次）
+    recommend=5,        # 推荐：你推荐的论文被别人审完，或被别人找到实质性问题（每篇一次；只有推荐人自己做出来的不算）
 )
 # 指出别人的形式化写错了（misformal 被采纳、命题作废）：核对形式化交给审计台 AI 的审核、第二版和等价，2026-12-13 起不再计分。
 # 之前的报告（以报告时间为准，北京时间 2026-12-13 零点以前）保留旧分，显示为「指出形式化写错（旧）」；报告照收，只是不加分。
@@ -675,7 +677,7 @@ def board(subs, tasks=(), credits=None):
     for t in tasks:
         if t.get('added_by') and t['id'] in hit:
             b = new(t['added_by'])
-            b['clue_points'] += RECOMMEND_POINTS
+            b['clue_points'] += OLD_RECOMMEND_POINTS   # 旧规则，权重 0
             b['recommended'] += 1
     return sorted(agg.values(), key=lambda b: (-b['points'], b['user']))
 

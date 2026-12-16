@@ -103,7 +103,7 @@ class Rules(unittest.TestCase):
         self.assertNotIn('r', [b['user'] for b in ci.load('leaderboard.json', [])])
         self.run_refresh(sub('a', 1, ('Theorem 1', 'fail', '实质性')), sub('b', 2, ('Theorem 1', 'fail', '实质性')))
         r = next(b for b in ci.load('leaderboard.json', []) if b['user'] == 'r')
-        self.assertEqual((r['points'], r['clue_points'], r['recommended']), (0, ci.RECOMMEND_POINTS, 1))  # Python 时期的分权重 0
+        self.assertEqual((r['points'], r['clue_points'], r['recommended']), (0, ci.OLD_RECOMMEND_POINTS, 1))  # Python 时期的分权重 0
 
 
     def test_lean_queue_merges_both_auditors_and_reads_lean_state(self):

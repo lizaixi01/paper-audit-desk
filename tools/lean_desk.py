@@ -2480,9 +2480,42 @@ def substantive_settled(c):
             or bool((c.get('judge') or {}).get('passed')))
 
 
-def credits(s, mult=lambda paper: 1):
+def recommenders():
+    """{论文: 推荐人}。待审区记录一直留着（论文移出待领池也在）；更早的推荐没有待审区记录，看待领池里 source=user 的。
+    批量侦察收录的（source=screened 等）不算推荐。"""
+    out = {t['id']: t['added_by'] for t in ci.load('tasks.json', []) if t.get('source') == 'user' and t.get('added_by')}
+    for p in ci.load('proposals.json', []):
+        if p.get('status') == 'accepted' and p.get('user'):
+            out.setdefault(p['id'], p['user'])
+    return out
+
+
+def recommend_rows(s, rows, recs, mult):
+    """推荐分：推荐的论文被别人审完（audit）或找到实质性问题（problem），推荐人每篇记一次。
+    光推荐、光进池不给分，免得刷量；只有推荐人自己做出来的也不给（他已经拿了审计分）。日期按最早那次算，记在 at。"""
+    def at(r):
+        if r['kind'] == 'problem':
+            return (s['claims'][r['ref']].get('result') or {}).get('at') or ''
+        return max([(c.get('result') or {}).get('at') or '' for c in s['claims'].values()
+                    if c['form'] == r['ref'] and c['status'] in ('proved', 'refuted')] or [''])
+    hits = {}
+    for r in rows:
+        user = recs.get(r['paper'])
+        if user and r['kind'] in ('audit', 'problem') and r['user'].lower() != user.lower():
+            hits.setdefault(r['paper'], []).append((at(r), r['ref']))
+    out = []
+    for paper, got in hits.items():
+        when, ref = min(got, key=lambda x: (x[0] or '9', x[1]))
+        m = mult(paper)
+        out.append(dict(user=recs[paper], kind='recommend', paper=paper, ref=ref, mult=m,
+                        points=max(1, round(ci.LEAN_POINTS['recommend'] * m)), **({'at': when} if when else {})))
+    return out
+
+
+def credits(s, mult=lambda paper: 1, recs=None):
     """由状态推出 Lean 分明细（source=desk）。规则见 ci.LEAN_POINTS（统一积分，按篇给分），每次全量重算。
-    mult(paper) 是知名度倍数（ci.fame）。审计台 AI（desk-ai）不计分。"""
+    mult(paper) 是知名度倍数（ci.fame）。审计台 AI（desk-ai）不计分。
+    recs 是 {论文: 推荐人}（recommenders），给了才算推荐分。"""
     P = ci.LEAN_POINTS
     rows, claims, ai = [], s['claims'].values(), lambda u: (u or '').lower() == AI_USER
     def tagged(row, rec):   # 模型榜用：带上这次提交自报的模型 / Harness；旧记录和什么都没报的不带
@@ -2553,7 +2586,7 @@ def credits(s, mult=lambda paper: 1):
     # 同一篇论文找到实质性问题后，笔误不再另算
     found = {(r['user'].lower(), r['paper']) for r in once_rows.values() if r['kind'] == 'problem'}
     out = [r for r in once_rows.values() if not (r['kind'] == 'problem_misprint' and (r['user'].lower(), r['paper']) in found)]
-    return rows + out
+    return rows + out + recommend_rows(s, out, recs or {}, mult)
 
 
 # 网页「我的进度」：五个阶段和每种情况的白话。判定用 desk.mine_rows（和 desk.py mine 同一份），这里只翻译成给外行看的话。
@@ -2779,7 +2812,7 @@ def sync(s):
     """把 desk 来源的 Lean 分写进 data/lean_credits.json，重算贡献榜。"""
     cites = {t['id']: t.get('citations') for t in ci.load('tasks.json', []) + ci.load('papers.json', [])}
     tasks = {t['id']: t for t in ci.load('tasks.json', [])}
-    rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.fame(cites.get(p), ci.landmark(tasks.get(p))))]
+    rows = [dict(r, source='desk') for r in credits(s, lambda p: ci.fame(cites.get(p), ci.landmark(tasks.get(p))), recommenders())]
     keep = [c for c in ci.load('lean_credits.json', []) if c.get('source') != 'desk']
     ci.save('lean_credits.json', keep + rows)
     ci.save('agents.json', agents.board(keep + rows))

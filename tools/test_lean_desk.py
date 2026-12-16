@@ -292,6 +292,29 @@ class Flow(FlowBase):
     def shares(self, s):
         return {u: round(x, 3) for u, (x, _) in (lean_desk.audited_papers(s).get('1') or {}).get('shares', {}).items()}
 
+    def test_recommender_scores_when_someone_else_finishes(self):
+        s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])
+        rec = lambda who, m=1: [(r['user'], r['points'], r['at']) for r in lean_desk.credits(s, lambda p: m, {'1': who}) if r['kind'] == 'recommend']
+        self.assertEqual(rec('r'), [('r', ci.LEAN_POINTS['recommend'], '2026-12-01')])
+        self.assertEqual(rec('r', 10), [('r', 50, '2026-12-01')])
+        self.assertEqual(rec('A'), [])                                   # 只有推荐人自己审完：不另给
+        self.assertFalse([r for r in lean_desk.credits(s) if r['kind'] == 'recommend'])   # 没人推荐
+        s['claims']['A1.claim_1'].update(status='frozen', result=None)
+        self.assertEqual(rec('r'), [])                                   # 还没审完：不给
+
+    def test_recommender_scores_once_for_problem_and_audit(self):
+        s = dict(claims={'A1.claim_1': dict(form='A1', status='refuted', result=dict(at='2026-12-03')),
+                         'A2.claim_1': dict(form='A2', status='proved', result=dict(at='2026-12-05'))})
+        rows = [dict(user='a', kind='problem', paper='1', ref='A1.claim_1'), dict(user='b', kind='audit', paper='1', ref='A2'),
+                dict(user='a', kind='problem_misprint', paper='2', ref='A1.claim_1'), dict(user='a', kind='peer', paper='2', ref='A1.claim_1')]
+        got = lean_desk.recommend_rows(s, rows, {'1': 'r', '2': 'r'}, lambda p: 1)
+        self.assertEqual([(r['paper'], r['ref'], r['at']) for r in got], [('1', 'A1.claim_1', '2026-12-03')])   # 取最早；笔误、复核不算
+
+    def test_recommenders_skip_scouts_and_rejected(self):
+        ci.save('tasks.json', [dict(id='1', source='user', added_by='u'), dict(id='2', source='screened', added_by='scout')])
+        ci.save('proposals.json', [dict(id='3', status='accepted', user='v'), dict(id='4', status='rejected', user='w')])
+        self.assertEqual(lean_desk.recommenders(), {'1': 'u', '3': 'v'})
+
     def test_skipped_results_earn_nothing(self):
         """只证 1 条、其余 9 条写进 skipped：算审完，但只给 1/10。"""
         s = self.audit_state([('A1', 'a', 1, {'Theorem 1': ('proved', '2026-12-01')}, [])])

@@ -214,6 +214,8 @@ def board(credits):
     for c in credits:
         if not c.get('points') or c.get('source', 'desk') != 'desk':   # 早期内部流水线（AI4math）的分不计分，也不进模型榜
             continue
+        if c.get('kind') == 'recommend':   # 推荐论文不是模型做的审计，不进模型榜，也不算「未报」
+            continue
         a = c.get('agent') or {}
         m, h = model(a.get('model', UNKNOWN))[0], a.get('harness', UNKNOWN)
         if m not in CATALOG:   # 旧记录里名单外的模型名（如编出来的）也记为未报

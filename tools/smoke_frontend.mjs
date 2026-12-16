@@ -9,7 +9,7 @@
 //       论文页折叠的旧流程档案（点开才挂载、才请求 submissions.json）：20 行/页 + 搜索 + 筛选 + 标题跳 arXiv + 「报告」抽屉 + ?archive 深链（折叠时也能开）+ 无 Lean 论文的「旧流程档案报告」按钮、
 //       加入页各方向列（待领数同看板口径）+ 四步流程 + 三个复制按钮（主 prompt 默认展开）+ 推荐一篇论文（表单/三步说明/最近推荐/复制推荐 prompt）+ 给 AI 的边界 4 条 + ?branch/?section 深链、
 //       findings 已公示（含早期结果）/复核中两块 + 历史线索 + 标题跳 arXiv + 搜索/分页/深链、
-//       community 分数组成/早期贡献荣誉行/计分规则抽屉 5 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
+//       community 分数组成/早期贡献荣誉行/计分规则抽屉 6 行/先驱者勋章/头像/懒加载领取记录 + 抽屉/推荐论文卡片链到加入页、
 //       用户页胶囊选人/?u= 深链/热力图/「这是我」持久化/正在领的论文 + 抽屉、
 //       公告栏弹窗（进站自动弹、三块内容按 data 现算、「不再提醒」、顶栏再打开、390px 不溢出；其余套件先静音）、
 //       页头 QQ 群号复制、主题持久化、reduced-motion 降级、旧 html 地址重定向、无 console error、390px 无横向滚动。
@@ -2319,13 +2319,13 @@ async function suiteCommunity() {
     const s = await evaluate(SCORE_RULES_DRAWER_STATE);
     return s.open ? s : null;
   }, 10000);
-  check('点「计分规则」打开 dialog 且 aria-label 为「计分规则」，规则表 5 行',
-    rulesClicked === true && rules.label === '计分规则' && rules.rows === 5,
+  check('点「计分规则」打开 dialog 且 aria-label 为「计分规则」，规则表 6 行',
+    rulesClicked === true && rules.label === '计分规则' && rules.rows === 6,
     { label: rules.label, rows: rules.rows, title: rules.title });
   const ruleRows = rules.cells.map(c => c.slice(0, 2).join(' '));
-  check('计分规则 5 行：审完一篇 20 × 倍数 / 主定理 / 找到问题 / 笔误 / 复核（指出形式化写错已改为旧分项），含知名度倍数口径',
-    ruleRows.length === 5 && !rules.text.includes('形式化写错') && ruleRows[0].endsWith('20 × 倍数') && rules.text.includes('主定理')
-      && rules.text.includes('复核') && ruleRows[4].endsWith('+10 × 倍数')
+  check('计分规则 6 行：审完一篇 20 × 倍数 / 主定理 / 找到问题 / 笔误 / 复核 / 推荐（指出形式化写错已改为旧分项），含知名度倍数口径',
+    ruleRows.length === 6 && !rules.text.includes('形式化写错') && ruleRows[0].endsWith('20 × 倍数') && rules.text.includes('主定理')
+      && rules.text.includes('复核') && ruleRows[4].endsWith('+10 × 倍数') && ruleRows[5].startsWith('推荐论文') && ruleRows[5].endsWith('+5 × 倍数')
       && rules.text.includes('√引用数 ÷ 3') && rules.text.includes('最高 50') && rules.text.includes('保底 ×20') && rules.text.includes('AI4math'),
     { rows: ruleRows, text: rules.text.slice(0, 260) });
 
