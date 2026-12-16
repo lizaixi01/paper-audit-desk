@@ -101765,7 +101765,30 @@
     "harness_version": "unknown",
     "effort": "high"
    },
-   "package": true
+   "package": true,
+   "ai_cover": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Corollary 1.2",
+     "Proposition 2.2",
+     "Proposition 2.6",
+     "Proposition 2.7",
+     "Proposition 2.8",
+     "Lemma 3.2",
+     "Theorem 3.3",
+     "Lemma 4.1",
+     "Lemma 4.2",
+     "Lemma 4.3",
+     "Theorem 4.4",
+     "Corollary 4.6",
+     "Proposition A.1"
+    ],
+    "missing": [],
+    "main": "Theorem 4.4",
+    "at": "2026-12-16T09:16:52Z"
+   }
   },
   "A4508": {
    "id": "A4508",
@@ -103730,6 +103753,46 @@
     "effort": "persistent"
    },
    "package": true
+  },
+  "A2817s2": {
+   "id": "A2817s2",
+   "paper": "1012.5480",
+   "user": "desk-ai",
+   "issue": 2817,
+   "at": "2026-12-16T09:16:52Z",
+   "version": "v4",
+   "skipped": [],
+   "second_of": "A2817.claim_2"
+  },
+  "A2527s5": {
+   "id": "A2527s5",
+   "paper": "1908.06587",
+   "user": "desk-ai",
+   "issue": 2527,
+   "at": "2026-12-16T09:16:52Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A2527.claim_5"
+  },
+  "A2866s3": {
+   "id": "A2866s3",
+   "paper": "1006.5440",
+   "user": "desk-ai",
+   "issue": 2866,
+   "at": "2026-12-16T09:16:52Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A2866.claim_3"
+  },
+  "A2775s1": {
+   "id": "A2775s1",
+   "paper": "0709.1663",
+   "user": "desk-ai",
+   "issue": 2775,
+   "at": "2026-12-16T09:16:52Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A2775.claim_1"
   }
  },
  "claims": {
@@ -106691,10 +106754,14 @@
    "second_redos": 2,
    "second_hint": "- Lean universally quantifies over arbitrary types E,F, an arbitrary catalanPoint:F, arbitrary allMatroidsPolytope:Set F, arbitrary catalanPolytope:Set E and arbitrary uniformPolytope:Nat.Partition n -> Set E, with no hypotheses identifying them. The paper's Proposition (Theoindicator) is about the specific Catalan point p_[C_n], the specific labeled polytope \\overline{\\Omega}_{r,n} (defined in the Introduction as the convex hull of p_M for matroids on [n] of rank k), the specific Catalan matroid polytope \\mathcal{P}(C_n) (defined via C_n^{1,1} in the Introduction and equation (CC)), and the spe\n- Lean allows E and F to be unrelated arbitrary topological spaces, and catalanPoint to lie in F while the indicator identity is in E. In the paper, \\mathcal{P}(C_n) and \\mathcal{P}(U_\\lambda) are subsets of \\mathbb{R}^{2n} (equation (CC) and the preceding discussion), the Catalan point is the coordinate vector p_{[C_n]} of that matroid, and interior is taken in \\overline{\\Omega}_{r,n} in its ambient coordinate space. No such identification or relation between r, n, the ambient space, the point, or the polytopes appears in the Lean statement; r is quantified but never used.\n- Because of the above quantification, Lean asserts the indicator identity and interior assertion for every choice of sets and point, e.g. empty or arbitrary sets, whereas the paper asserts it only for the concrete Catalan and uniform matroid polytopes and the concrete Catalan point in \\overline{\\Omega}_{r,n} in Proposition Theoindicator.",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A1640.claim_9": {
@@ -106748,10 +106815,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A1640.claim_10": {
@@ -133359,7 +133430,8 @@
      "user": "desk-ai",
      "issue": 2431,
      "module": "Sub.S2431s1",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -141238,8 +141310,12 @@
    },
    "severity": "实质性",
    "ai_second": {
-    "tries": 0,
-    "escalate": true
+    "tries": 1,
+    "escalate": true,
+    "errors": [
+     "禁止使用 section（第 3 行第 15 列：noncomputable section）",
+     "L47:6 [synth_instance] failed to synthesize instance of type class Fintype ↥C Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command. | hint: Missing `Fintype ↥C` — try `letI : Fintype ↥C := Fintype.ofFinite _` or check `[Fintype _]` binder / `[Fact (Nat.Prime _)]` / `classical`."
+    ]
    },
    "second_redone": "2026-12-15T15:31:18Z",
    "view": {
@@ -141302,13 +141378,13 @@
    "frozen_at": "2026-12-12T08:43:54Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "failed to synthesize instance of type class\n  Semiring R\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Application type mismatch: The argument\n  Polynomial.X\nhas type\n  Polynomial ?m.3\nbut is expected to have type\n  Qn r\nin the application\n  Prod.mk Polynomial.X",
-     "failed to synthesize instance of type class\n  HMul (Polynomial ?m.3) (Qn r) ?m.13\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  HMul (Polynomial ?m.15) (Qn s) ?m.25\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Semiring R\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "failed to synthesize instance of type class\n  HSub (Polynomial ?m.8) ℕ ?m.3\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  HSub (Polynomial ?m.27) ℕ ?m.22\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  HSub (Polynomial ?m.8) ℕ ?m.3\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  HSub (Polynomial (?m.24 p)) ℕ Poly\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "L7:7 [other] `Poly` has already been declared"
     ],
     "revived": 2,
     "escalate": true
@@ -143033,7 +143109,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
+    ]
+   }
   },
   "A2489.claim_8": {
    "id": "A2489.claim_8",
@@ -145053,7 +145135,15 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "Application type mismatch: The argument\n  n\nhas type\n  ℕ\nof sort `Type` but is expected to have type\n  ?m.46 ≤ ?m.45\nof sort `Prop` in the application\n  Nat.choose_mul_factorial_mul_factorial n",
+     "ring failed, ring expressions not equal\nn i : ℕ\nhi : i ≤ n\nhc : ↑(n.choose i) * ↑i.factorial * ↑(n - i).factorial = ↑n.factorial\n⊢ ↑(n.choose i) * ↑i.factorial * (↑n.factorial)⁻¹ - ↑(n.choose i) * ↑i.factorial * ↑(n - i).factorial + ↑n.factorial -\n      (↑(n - i).factorial)⁻¹ =\n    0",
+     "Type mismatch: After simplification, term\n  sub_ne_zero.mpr hu\n has type\n  ¬u - 1 = 0\nbut is expected to have type\n  ¬1 - u = 0"
+    ]
+   }
   },
   "A2515.claim_8": {
    "id": "A2515.claim_8",
@@ -145106,10 +145196,13 @@
    },
    "frozen_at": "2026-12-12T08:48:26Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
+     "Type mismatch\n  Finset.range (n + 1)\nhas type\n  Finset ℕ\nbut is expected to have type\n  (b : Fin N) → Decidable (x✝ = b)",
+     "Function expected at\n  l\nbut this term has type\n  ?m.121 N n x u m\n\nNote: Expected a function because this term is being applied to the argument\n  i",
+     "Function expected at\n  l\nbut this term has type\n  ?m.121 N n x u m\n\nNote: Expected a function because this term is being applied to the argument\n  i",
+     "Function expected at\n  l\nbut this term has type\n  ?m.121 N n x u m\n\nNote: Expected a function because this term is being applied to the argument\n  i"
     ],
     "revived": 1
    },
@@ -146778,10 +146871,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2527.claim_4": {
@@ -146849,10 +146946,15 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "Type mismatch\n  h lam hlam n k\nhas type\n  ∑ m ∈ Finset.Icc k n,\n      ∑ l ∈ Finset.Icc k m,\n        Audit.A2527.conn (Audit.A2527.midE lam) l k * Audit.A2527.conn (Audit.A2527.logD lam) m l * ↑(n.choose m) *\n          Audit.A2527.eg (Audit.A2527.binP (↑k / 2)) (n - m) =\n    ∑ m ∈ Finset.Icc k n,\n   ",
+     "Type mismatch\n  h a n k ha\nhas type\n  ∑ m ∈ Finset.Icc k n,\n      ∑ l ∈ Finset.Icc k m,\n        Audit.A2527s4.Tlam a l k * Audit.A2527s4.S1lam a m l * ↑(n.choose m) *\n          Audit.A2527s4.fallingFact (↑k / 2) (n - m) =\n    ∑ m ∈ Finset.Icc k n, Audit.A2527s4.S1lam a m k * Audit.A2527s4.blam a (n "
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2527.claim_5": {
@@ -146906,8 +147008,7 @@
    },
    "frozen_at": "2026-12-12T09:17:13Z",
    "ai_second": {
-    "tries": 2,
-    "escalate": true,
+    "tries": 3,
     "errors": [
      "failed to synthesize instance of type class\n  CommRing (1 + t)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Type mismatch\n  lam\nhas type\n  ℝ\nbut is expected to have type\n  PS",
@@ -148122,7 +148223,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "回复里没有 Lean 代码块"
+    ]
+   }
   },
   "A2532.claim_4": {
    "id": "A2532.claim_4",
@@ -148331,7 +148438,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "回复里没有 Lean 代码块"
+    ]
+   }
   },
   "A2532.claim_7": {
    "id": "A2532.claim_7",
@@ -148681,10 +148794,11 @@
    },
    "frozen_at": "2026-12-12T09:47:24Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "typeclass instance problem is stuck\n  Semiring ?m.5\n\nNote: Lean will not try to resolve this typeclass instance problem because the type argument to `Semiring` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. F"
+     "Application type mismatch: The argument\n  l\nhas type\n  Fin n → ℕ\nbut is expected to have type\n  Finset ?m.10\nin the application\n  Nat.multinomial l",
+     "Application type mismatch: The argument\n  i\nhas type\n  Fin r\nbut is expected to have type\n  Fin n\nin the application\n  l i"
     ]
    },
    "second_redone": "2026-12-15T16:14:04Z",
@@ -154358,12 +154472,16 @@
    },
    "second_redone": "2026-12-15T15:19:45Z",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S2546s8.lean:26:6: error: Type mismatch",
-     ".check/Sub_S2546s8.lean:34:8: error: Function expected at",
-     ".check/Sub_S2546s8.lean:38:4: error: omega could not prove the goal:"
+     ".check/Sub_S2546s8.lean:27:45: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+     ".check/Sub_S2546s8.lean:30:45: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+     ".check/Sub_S2546s8.lean:32:24: error: Application type mismatch: The argument"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2546.claim_9": {
@@ -154430,7 +154548,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "正文里要有 theorem solution : <目标> := …"
+    ]
+   }
   },
   "A2546.claim_10": {
    "id": "A2546.claim_10",
@@ -160007,10 +160131,16 @@
    "second_redos": 3,
    "equiv_rescued": "2026-12-16T00:14:57Z",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     ".check/Sub_S2568s29.lean:14:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+     ".check/Sub_S2568s29.lean:18:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+     "L44 [other] Unexpected name `Audit.A2568` after `end`: The current section is unnamed Hint: Delete the name `Audit.A2568` to end the current unnamed scope; outer named scopes can then be closed using additional `end` command(s): end ̵A̵u̵d̵i̵t̵.̵A̵2̵5̵6̵8̵"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2568.claim_30": {
@@ -173810,10 +173940,14 @@
    },
    "frozen_at": "2026-12-12T16:39:31Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
+     "Application type mismatch: The argument\n  {a ∈ Finset.Icc 1 b | a.Coprime b}\nhas type\n  Finset ℕ\nbut is expected to have type\n  Finset ℚ\nin the application\n  Finset.image (fun a => a / ↑b) ({a ∈ Finset.Icc 1 b | a.Coprime b})",
+     "unexpected token ':'; expected no space before or term",
+     "Type mismatch\n  -0\nhas type\n  ℝ\nbut is expected to have type\n  Prop",
+     "Application type mismatch: The argument\n  Polynomial.derivative N\nhas type\n  Polynomial ℝ\nbut is expected to have type\n  Prop → Prop\nin the application\n  Nat.iterate (Polynomial.derivative N)",
+     "L13:4 [type_mismatch] Application type mismatch: The argument {a ∈ Finset.Icc 1 b | a.Coprime b} has type Finset ℕ but is expected to have type Finset ℚ in the application Finset.image (fun a => a / ↑b) ({a ∈ Finset.Icc 1 b | a.Coprime b}) | hint: Finset/Set membership or coercion mismatch (`Finset ℕ` vs `Finset ℚ`) — try `Finset.mem_coe`, `ext x; simp`, or `simp only [Finset.mem_*]`."
     ],
     "revived": 1
    },
@@ -173877,13 +174011,14 @@
    },
    "frozen_at": "2026-12-12T16:39:31Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  HPow ℕ ℤ ?m.21\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  HPow ℕ ℤ ?m.49\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Type mismatch\n  2 * r.num + ↑r.den\nhas type\n  ℤ\nbut is expected to have type\n  ℕ",
-     "Unknown identifier `j`"
+     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'denominatorSet', which is 'noncomputable'",
+     "Type mismatch\n  θ.num\nhas type\n  ℤ\nbut is expected to have type\n  ℕ",
+     "Unknown constant `Nat.den`",
+     "unknown tactic",
+     "unsolved goals\nr : ℚ\nB : ℝ\ns m n q rn i k : ℕ\nQ : Polynomial ℚ := numeratorPolynomial r B m n q rn\nH : Polynomial ℚ :=\n  Polynomial.C (↑(n.choose k) ^ (s + 1)) * Q.comp (Polynomial.X - Polynomial.C ↑k) *\n    ∏ j ∈ (Finset.range (n + 1)).erase k, (Polynomial.X - Polynomial.C (↑j - ↑k)) ^ s\n⊢ ℚ"
     ],
     "revived": 1
    },
@@ -175966,7 +176101,14 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "Application type mismatch: The argument\n  d\nhas type\n  Type\nof sort `Type 1` but is expected to have type\n  ℕ\nof sort `Type` in the application\n  h d",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase mpr\nh : Audit.A2657s1.claim_1\nα : ℕ\nβ : ℝ\nP : 1 ≤ β\nL : Finset (Fin α → ℝ)\nI : Finset (Set (Fin α → ℝ))\nC₀ : Finset ((Fin α → ℝ) × Set (Fin α → ℝ))\nhC : ∀ x ∈ C₀, x.1 ∈ L ∧ x.2 ∈ I ∧ x.1 ∈ x.2\nhs"
+    ]
+   }
   },
   "A2660.claim_1": {
    "id": "A2660.claim_1",
@@ -181920,12 +182062,16 @@
     }
    ],
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Application type mismatch: The argument\n  hq\nhas type\n  Nat.Prime q\nbut is expected to have type\n  2 ≤ q\nin the application\n  h q hq",
-     "mod_cast has type\n  ↑(q ^ 4) / 2 + ↑q ≤ ↑(q ^ 2 * (q ^ 2 - q + 1))\nbut is expected to have type\n  ↑(q ^ 2 * (q ^ 2 - q + 1)) ≥ ↑(q ^ 4) / 2 + ↑q",
-     "mod_cast has type\n  @Nat.cast ℝ Real.instNatCast (q ^ 4) / 2 + ↑q ≤ ↑(↑(q ^ 2) * (Int.subNatNat (q ^ 2) q + 1))\nbut is expected to have type\n  @Nat.cast ℚ Rat.instNatCast (q ^ 4) / 2 + ↑q ≤ ↑(↑(q ^ 2) * (Int.subNatNat (q ^ 2) q + 1))"
+     "mod_cast has type\n  @Nat.cast ℚ Rat.instNatCast (q ^ 4) / 2 + ↑q ≤ ↑(q ^ 2 * (q ^ 2 - q + 1))\nbut is expected to have type\n  @Nat.cast ℝ Real.instNatCast (q ^ 4) / 2 + ↑q ≤ ↑(q ^ 2 * (q ^ 2 - q + 1))",
+     "linarith failed to find a contradiction\nh : Audit.A2686.claim_9\nq : ℕ\nhprime : Nat.Prime q\nhq : 2 ≤ q\nn : ℕ\nhn : n = q ^ 2 * (q ^ 2 - q + 1)\nhnat : q ≤ q ^ 2\nhrat : ↑q ^ 4 / 2 + ↑q ≤ ↑q ^ 2 * (↑q ^ 2 - ↑q + 1)\nhreal : ↑q ^ 4 / 2 + ↑q ≤ ↑q ^ 2 * (↑q ^ 2 - ↑q + 1)\na✝ : ↑q - 1 < 0\n⊢ False\nfailed",
+     "Type mismatch: After simplification, term\n  hb\n has type\n  True\nbut is expected to have type\n  2 ^ 4 / 2 + 2 ≤ 2 ^ 2 * (2 ^ 2 - 2 + 1)"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2686.claim_10": {
@@ -182518,7 +182664,15 @@
      "why": "空洞等价：证明里有一段不依赖前提、单独定出某一版真假的子证明（∀ (q eS : ℝ),",
      "revoked_at": "2026-12-16T08:53:26Z"
     }
-   ]
+   ],
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "linarith failed to find a contradiction\nhA : Audit.A2686.claim_17\nq : ℕ\neS : ℝ\nhq : q ≥ 2\nhe : eS ≥ (2 ^ 24 * ↑q ^ 2) ^ 2 / (64 * ↑q)\nhid : (2 ^ 24 * ↑2 ^ 2) ^ 2 / (256 * ↑2) = 2 ^ 40 * ↑2 ^ 3\nhscale : 2 ^ 40 * ↑2 ^ 3 = (2 ^ 24 * ↑2 ^ 2) ^ 2 / (256 * ↑2)\nhkey : True\na✝ : eS / 4 < 8796093022208\n⊢ Fal",
+     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  2 ^ 40\nin the target expression\n  1 / 4 * eS ≥ (2 ^ 24 * ↑q ^ 2) ^ 2 / (256 * ↑q)\n\ncase mp.left\nhA : Audit.A2686.claim_17\nq : ℕ\neS : ℝ\nhq : q ≥ 2\nhe : eS ≥ (2 ^ 24 * ↑q ^ 2) ^ 2 / (64 * ↑q)\nhkey : 2 ^ 40 * 2 ^ 3 ≤ (2 ^ 24 * 2 ^ 2) ",
+     "unsolved goals\ncase mp.right\nhA : Audit.A2686.claim_17\nq : ℕ\neS : ℝ\nhq : q ≥ 2\nhe : eS ≥ (2 ^ 24 * ↑q ^ 2) ^ 2 / (64 * ↑q)\nhkey : 2 ^ 40 * 2 ^ 3 ≤ (2 ^ 24 * 2 ^ 2) ^ 2 / (64 * 2) / 4\nhid : (2 ^ 24 * ↑2 ^ 2) ^ 2 / (256 * ↑2) = 2 ^ 40 * ↑2 ^ 3\nhscale : 2 ^ 40 * ↑2 ^ 3 = (2 ^ 24 * ↑2 ^ 2) ^ 2 / (256 * "
+    ]
+   }
   },
   "A2686.claim_18": {
    "id": "A2686.claim_18",
@@ -188726,10 +188880,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     ".check/Sub_S2697s8.lean:15:6: error: `simp` made no progress",
+     ".check/Sub_S2697s8.lean:23:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
+     ".check/Sub_S2697s8.lean:36:8: error: `simp` made no progress"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2697.claim_9": {
@@ -188802,7 +188962,14 @@
      "why": "空洞等价：证明里有一段不依赖前提、单独定出某一版真假的子证明（∀ (B : Type) [instA : AddCommGroup B] (mul : B → B → B),",
      "revoked_at": "2026-12-16T08:53:26Z"
     }
-   ]
+   ],
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     ".check/Sub_S2697s9.lean:11:30: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce",
+     ".check/Sub_S2697s9.lean:13:30: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce"
+    ]
+   }
   },
   "A2697.claim_10": {
    "id": "A2697.claim_10",
@@ -189018,11 +189185,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S2697s12.lean:15:23: error: Application type mismatch: The argument",
-     ".check/Sub_S2697s12.lean:25:29: error: Application type mismatch: The argument"
+     "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2697.claim_13": {
@@ -193966,10 +194136,14 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "type expected, got\n  (IsPrimitiveRoot α : ℕ → Prop)",
+     "Unknown identifier `α`\n\nNote: It is not possible to treat `α` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
+     "Unknown identifier `α`",
+     "unexpected token ')'; expected '⟩'",
+     "Unknown identifier `α`"
     ],
     "revived": 2
    },
@@ -194033,14 +194207,13 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "Application type mismatch: The argument\n  GaloisField (q ^ n)\nhas type\n  ℕ → Type\nbut is expected to have type\n  Type\nin the application\n  @Units (GaloisField (q ^ n))",
-     "Application type mismatch: The argument\n  GaloisField (q ^ n)\nhas type\n  ℕ → Type\nbut is expected to have type\n  Type\nin the application\n  @Units (GaloisField (q ^ n))",
-     "type expected, got\n  (GaloisField (q ^ n) : ℕ → Type)",
-     "Application type mismatch: The argument\n  GaloisField (q ^ n)\nhas type\n  ℕ → Type\nbut is expected to have type\n  Type\nin the application\n  @Units (GaloisField (q ^ n))",
-     "Application type mismatch: The argument\n  GaloisField (q ^ n)\nhas type\n  ℕ → Type\nbut is expected to have type\n  Type\nin the application\n  @Units (GaloisField (q ^ n))"
+     "field `map_add'` has already been specified",
+     "field `map_smul'` has already been specified",
+     "unsolved goals\nF : Type u_1\nE : Type u_2\ninst✝² : Field F\ninst✝¹ : Field E\ninst✝ : Algebra F E\na x : E\n⊢ a⁻¹ * (a * x) = x",
+     "unsolved goals\nF : Type u_1\nE : Type u_2\ninst✝² : Field F\ninst✝¹ : Field E\ninst✝ : Algebra F E\na x : E\n⊢ a * (a⁻¹ * x) = x"
     ],
     "revived": 1
    },
@@ -194104,14 +194277,14 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  NeZero n\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "type expected, got\n  (IsPrimitiveRoot α : ℕ → Prop)",
-     "type expected, got\n  (IsPrimitiveRoot α : ℕ → Prop)",
-     "type expected, got\n  (IsPrimitiveRoot α : ℕ → Prop)",
-     "Mathlib 4.36.0 lookup hints (from MaxLean index):"
+     "Invalid `⟨...⟩` notation: The expected type `List.Mem 0 (List.range n)` has more than one constructor\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor",
+     "failed to synthesize instance of type class\n  Fact (Nat.Prime (q ^ n))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Application type mismatch: The argument\n  GaloisField q\nhas type\n  ℕ → Type\nbut is expected to have type\n  Type\nin the application\n  Submodule (GaloisField q)",
+     "failed to synthesize instance of type class\n  Fact (Nat.Prime (q ^ n))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Fact (Nat.Prime (q ^ n))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ]
    },
    "second_redone": "2026-12-15T16:14:04Z",
@@ -194248,7 +194421,15 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression\n  hα\nhas type `G✝` which does not have the necessary form.",
+     "Application type mismatch: The argument\n  α\nhas type\n  Group G✝\nof sort `Type u_1` but is expected to have type\n  GaloisField ?m.19 ?m.20\nof sort `Type` in the application\n  Audit.A2706.mulLE α",
+     "Tactic `apply` failed: could not unify the conclusion of `@LinearEquiv.toEquiv_injective`\n  ?a₁ = ?a₂\nwith the goal\n  α ^ k = 1\n\nNote: The full type of `@LinearEquiv.toEquiv_injective` is\n  ∀ {R : Type ?u.16} {S : Type ?u.15} {M : Type ?u.14} {M₂ : Type ?u.13} [inst : Semiring R] [inst_1 : Semiring "
+    ]
+   }
   },
   "A2706.claim_12": {
    "id": "A2706.claim_12",
@@ -194466,10 +194647,14 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "type expected, got\n  (IsPrimitiveRoot alpha : ℕ → Prop)"
+     "Unknown identifier `q.Prime`",
+     "Unknown identifier `n.Prime`",
+     "failed to synthesize instance of type class\n  Fact (Nat.Prime (q ^ n))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Application type mismatch: The argument\n  GaloisField (q ^ n)\nhas type\n  ℕ → Type\nbut is expected to have type\n  Type\nin the application\n  @frobenius (GaloisField (q ^ n))",
+     "Tactic `assumption` failed\n\n⊢ sorry"
     ]
    },
    "second_redone": "2026-12-15T16:14:04Z",
@@ -195023,12 +195208,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "unsolved goals\nK : Type\ninst : Field K\ninst_1 : Fintype K\ninst_2 : Algebra (ZMod 2) K\nn : ℕ\nα : K\na i : ZMod (2 ^ n - 1)\nh :\n  ∀ (n : ℕ) (α : GaloisField 2 n),\n    Audit.A2706.isPrimElem α →\n      ∀ (i a : ZMod (2 ^ n - 1)),\n        ¬a = 0 → Module.finrank (ZMod 2) ↥(Submodule.span (ZMod 2) {α ^ i.v",
-     "unsolved goals\ncase mpr\nn : ℕ\nα : GaloisField 2 n\ni a : ZMod (2 ^ n - 1)\nh :\n  ∀ (K : Type) [inst : Field K] [inst_1 : Fintype K] [inst_2 : Algebra (ZMod 2) K] (n : ℕ),\n    0 < n →\n      Fintype.card K = 2 ^ n →\n        ∀ (α : K),\n          orderOf α = 2 ^ n - 1 →\n            ∀ (a i : ZMod (2 ^ n - ",
-     "L50:2 [unsolved_goals] unsolved goals K : Type inst : Field K α : K a i : ZMod (2 ^ n - 1) ∀ (n : ℕ) (α : GaloisField 2 n), Audit.A2706.isPrimElem α → ∀ (i a : ZMod (2 ^ n - 1)), ¬a = 0 → Module.finrank (ZMod 2) ↥(Submodule.span (ZMod 2) {α ^ i.val, α ^ (i + a).val}) = 2 hα : orderOf α = 2 ^ n - 1 h"
+     "开头至少要有一行 import Mathlib"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2706.claim_22": {
@@ -195093,10 +195280,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2706.claim_23": {
@@ -195161,11 +195352,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …",
-     "L73:9 [other] function expected Classical.propDecidable (a = b) a"
+     "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2708.claim_1": {
@@ -196095,10 +196289,10 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  DecidablePred fun w => G.Reachable v w\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression\n  (componentVertices G v).card = k\nhas type `Prop` which does not have the necessary form."
     ],
     "revived": 2
    },
@@ -196658,7 +196852,15 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "Application type mismatch: The argument\n  hBR\nhas type\n  (0 : ℝ) < ↑B\nbut is expected to have type\n  (0 : ℕ) < B\nin the application\n  h k B α (Real.exp (-2 * ↑B * D)) (↑X) (↑r) (↑n) hk hBR",
+     "Application type mismatch: The argument\n  mul_le_mul_of_nonneg_right hE (Nat.cast_nonneg n)\nhas type\n  Real.exp (-2 * ↑B * D) * ↑n ≤ 1 * ↑n\nbut is expected to have type\n  ↑n ≤ ↑n\nin the application\n  mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hE (Nat.cast_nonneg n))",
+     "Invalid field `le`: The environment does not contain `Or.le`, so it is not possible to project the field `le` from an expression\n  hα\nof type `0 < α ∨ 0 = α`"
+    ]
+   }
   },
   "A2708.claim_25": {
    "id": "A2708.claim_25",
@@ -209751,10 +209953,10 @@
    },
    "frozen_at": "2026-12-13T04:51:57Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
+     "Type mismatch\n  this\nhas type\n  DecidablePred fun u => ¬G.Adj v u\nbut is expected to have type\n  V → Prop"
     ],
     "revived": 1
    },
@@ -211912,8 +212114,7 @@
    },
    "frozen_at": "2026-12-13T04:51:57Z",
    "ai_second": {
-    "tries": 2,
-    "escalate": true,
+    "tries": 3,
     "errors": [
      "failed to synthesize instance of type class\n  AddGroup ENNReal\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Application type mismatch: The argument\n  borel\nhas type\n  (α : Type ?u.25) → [TopologicalSpace α] → MeasurableSpace α\nof sort `Type (?u.25 + 1)` but is expected to have type\n  MeasurableSpace ℝ\nof sort `Type` in the application\n  @Measurable Ω ℝ G borel",
@@ -213660,10 +213861,14 @@
    "notified": "2026-12-13T09:55:43Z",
    "frozen_at": "2026-12-14T08:53:15Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
+     "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
+     "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
+     "Unknown identifier `n`",
+     "Unknown identifier `Qprev`",
+     "Mathlib 4.36.0 lookup hints (from MaxLean index):"
     ],
     "revived": 1
    },
@@ -213728,10 +213933,14 @@
    "notified": "2026-12-13T09:55:43Z",
    "frozen_at": "2026-12-14T08:53:15Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
+     "failed to synthesize instance of type class\n  Fintype F\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Fintype F\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Fintype F\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Fintype F\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Fintype F\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ],
     "revived": 1
    },
@@ -213796,14 +214005,14 @@
    "notified": "2026-12-13T09:55:43Z",
    "frozen_at": "2026-12-14T08:53:15Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "Invalid field `normalizedFactors`: The environment does not contain `AddMonoidAlgebra.normalizedFactors`, so it is not possible to project the field `normalizedFactors` from an expression\n  d\nof type `AddMonoidAlgebra F ℕ`",
-     "failed to synthesize instance of type class\n  DecidablePred fun k => d k = d i\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Finite (F[X] ⧸ Ideal.span {D.Q})\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Application type mismatch: The argument\n  fun f => (Ideal.Quotient.mk (?m.59 f)) f\nhas type\n  (f : ?m.52) → ?m.52 ⧸ ?m.59 f\nbut is expected to have type\n  F[X] →+* ?m.49\nin the application\n  Ideal.Quotient.lift (Ideal.span {D.Q}) fun f => (Ideal.Quotient.mk (?m.59 f)) f",
-     "Mathlib 4.36.0 lookup hints (from MaxLean index):"
+     "禁止使用 section（第 5 行第 15 列：noncomputable section）",
+     "L17:13 [type_mismatch] Application type mismatch: The argument F has type Type u of sort `Type (u + 1)` but is expected to have type Type of sort `Type 1` in the application @Polynomial F | hint: Structural mismatch (`Type u of sort 'Type (u + 1)'` vs `Type of sort 'Type 1' in the...`) — try `convert F using 1` (or `congr 1`).",
+     "L17:28 [type_mismatch] Application type mismatch: The argument {Q} has type Set.{u} (Polynomial F) of sort `Type u` but is expected to have type Set.{0} ?m.5 of sort `Type` in the application Ideal.span {Q}",
+     "L20 [type_mismatch] Type mismatch (Ideal.Quotient.mk (Ideal.span {Q})) f has type Polynomial F ⧸ Ideal.span {Q} of sort `Type u` but is expected to... | hint: Structural mismatch (`Polynomial F ⧸ Ideal.span {Q} of...` vs `Residue F Q of sort 'Type'`) — try `convert _ using 1` (or `congr 1`).",
+     "L23 [type_mismatch] Type mismatch: `g : Residue F Q of sort `Type``, expected `Quotient ?m.9 of sort `Type u` in the application Quotient.out g`"
     ]
    },
    "second_redone": "2026-12-15T15:47:02Z",
@@ -228385,11 +228594,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `rfl` failed: The left-hand side\n  (u ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u = v ++ w → u < w) ↔\n    ∃ u₁ u₂,\n      (u₁ ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u₁ = v ++ w → u₁ < w) ∧\n        (u₂ ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u₂ = v ++ w → u₂ < w) ∧ u₁ ",
-     "Tactic `rfl` failed: The left-hand side\n  (u ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u = v ++ w → u < w) ↔\n    ∃ u₁ u₂,\n      (u₁ ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u₁ = v ++ w → u₁ < w) ∧\n        (u₂ ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u₂ = v ++ w → u₂ < w) ∧ u₁ "
+     "Type mismatch: After simplification, term\n  h θ u hu'\n has type\n  Iff (u ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u = v ++ w → u < w)\n    (∃ u₁ u₂,\n      (u₁ ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u₁ = v ++ w → u₁ < w) ∧\n        (u₂ ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → ",
+     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  u.length ≠ 1\nin the target expression\n  u ∉ Set.range fun i => [i]\n\nhlen : ∀ (θ : ℕ) (u : List (Fin θ)), u.length ≠ 1 ↔ u ∉ Set.range fun i => [i]\nh : Audit.A2807s1.claim_1\nθ : ℕ\nu : List (Fin θ)\nhu : u.length ≠ 1\n⊢ u ∉ Set.range f",
+     "Type mismatch: After simplification, term\n  h θ u hu'\n has type\n  Iff (u ∈ {u | u ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u = v ++ w → List.Lex (fun a b => a < b) u w})\n    (∃ u₁ u₂,\n      u₁ ∈ {u | u ≠ [] ∧ ∀ (v w : List (Fin θ)), v ≠ [] → w ≠ [] → u = v ++ w → List.Lex (fun a b => a < b) "
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2807.claim_2": {
@@ -228465,11 +228679,15 @@
    "second_redos": 1,
    "second_redone": "2026-12-16T06:50:39Z",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "禁止使用 sorry（第 198 行第 13 列：· sorry）",
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option autoImplicit false）"
+     "Invalid projection: Projections cannot be used on functions, and\n  hroot.right\nhas function type\n  ∀ (X : Xf) (i j : I), A X i j = A (r i X) i j",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase mpr\nh : Audit.A2807s2.claim_1\nI Xf : Type\ninst✝² : Fintype I\ninst✝¹ : DecidableEq I\ninst✝ : Nonempty Xf\nr : I → Xf → Xf\nA : Xf → I → I → ℤ\nΔ : Xf → Set (I → ℤ)\nhscheme : Audit.A2807.isRootSystem "
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2807.claim_3": {
@@ -228620,14 +228838,13 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  OfNat D.A 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  D.A\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  HAdd D.A D.A ?m.26\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Neg D.A\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  HSub D.A D.A ?m.20\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  HSMul k D.A ?m.109\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "failed to synthesize instance of type class\n  OfNat Lemma37Context.A 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Lemma37Context.A\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Monoid Lemma37Context.k\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  HSMul Lemma37Context.k Lemma37Context.A ?m.26\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Type mismatch\n  Audit.A2807s4.claim_1\nhas type\n  Audit.A2807s4.Lemma37Context → Prop\nof sort `Type 1` but is expected to have type\n  Prop\nof sort `Type`"
     ],
     "revived": 1
    },
@@ -233747,10 +233964,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2816.claim_2": {
@@ -233815,10 +234036,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2816.claim_3": {
@@ -233883,10 +234108,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     ".check/Sub_S2816s3.lean:14:17: error(lean.unknownIdentifier): Unknown identifier `ℙ`",
+     ".check/Sub_S2816s3.lean:16:14: error(lean.synthInstanceFailed): failed to synthesize instance of type class",
+     ".check/Sub_S2816s3.lean:24:19: error(lean.unknownIdentifier): Unknown identifier `ℙ`"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2816.claim_4": {
@@ -233940,12 +234171,14 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  Group G\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  TopologicalSpace P\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Group G\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "failed to synthesize instance of type class\n  Fintype ℝ\n\nHint: Adding the command `deriving instance Fintype for Real` may allow Lean to derive the missing instance.",
+     "type expected, got\n  (ProjectiveSpace\n  n : (V : Type ?u.4) →\n  [inst : DivisionRing (Fin n → ℝ)] → [inst_1 : AddCommGroup V] → [Module (Fin n → ℝ) V] → Type ?u.4)",
+     "Application type mismatch: The argument\n  ProjectiveSpace n\nhas type\n  (V : Type ?u.3) → [inst : DivisionRing (Fin n → ℝ)] → [inst_1 : AddCommGroup V] → [Module (Fin n → ℝ) V] → Type ?u.3\nbut is expected to have type\n  Type ?u.3\nin the application\n  Set (ProjectiveSpace n)",
+     "failed to synthesize instance of type class\n  AddCommMonoid { v // φ v = 1 }\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Application type mismatch: The argument\n  v\nhas type\n  Fin n → ℝ\nof sort `Type` but is expected to have type\n  Type ?u.63\nof sort `Type (?u.63 + 1)` in the application\n  @Projectivization.mk v"
     ],
     "revived": 2
    },
@@ -234020,10 +234253,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2817.claim_1": {
@@ -234089,7 +234326,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "回复里没有 Lean 代码块"
+    ]
+   }
   },
   "A2817.claim_2": {
    "id": "A2817.claim_2",
@@ -234142,8 +234385,7 @@
    },
    "frozen_at": "2026-12-13T09:19:41Z",
    "ai_second": {
-    "tries": 2,
-    "escalate": true,
+    "tries": 3,
     "errors": [
      "failed to synthesize instance of type class\n  Neg (Set V)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
      "Unknown identifier `PaperRootDatum`\n\nNote: It is not possible to treat `PaperRootDatum` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
@@ -234721,14 +234963,14 @@
    },
    "frozen_at": "2026-12-13T09:19:41Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "linarith failed to find a contradiction\nX : Type u\ninst✝ : MetricSpace X\nf g : PaperHullFunctions X\ny x : X\nh : dist x y ≤ ↑f x + ↑f y\na✝ : dist x y + ↑f y < ↑f x\n⊢ False\nfailed",
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase h₁\nX : Type u\ninst✝¹ : MetricSpace X\ninst✝ : Nonempty X\nf g h : PaperHullFunctions X\n⊢ (Set.range fun x => |↑f x - ↑h x|).Nonempty",
-     "Tactic `rcases` failed: `hr : ?m.69.1 r` is not an inductive datatype",
-     "Tactic `rcases` failed: `hr : ?m.74.1 r` is not an inductive datatype",
-     "Unknown identifier `f`"
+     "Type mismatch\n  hdtri a b x\nhas type\n  d a x ≤ d a b + d b x\nbut is expected to have type\n  d a b ≤ (fun y => d y x) a + (fun y => d y x) b",
+     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  d x x\nin the target expression\n  g x ≤ (fun y => d y x) x\n\nX : Type u\nd : X → X → ℝ\nhd : ∀ (x y : X), 0 ≤ d x y\nhdself : ∀ (x : X), d x x = 0\nhdtri : ∀ (x y z : X), d x z ≤ d x y + d y z\nx : X\ng : X → ℝ\nhg : Delta d g\nhle : ∀ (x_1 : X), g x_1 ≤ (fun y => d y x) x_1\ny : X\nh₁ : g y ≤ d y x\nhx : d x y ≤ g x + g y\nhxx : g x ≤ (fun y ",
+     "type expected, got\n  (EmbeddingWith (fun x x' => dZ (h (i x)) (h (i x'))) ?m.6 : (X → ?m.4) → Prop)",
+     "Application type mismatch: The argument\n  i\nhas type\n  X → Y\nbut is expected to have type\n  ?m.4 → ?m.4 → ℝ\nin the application\n  EmbeddingWith (fun x x' => dZ (h (i x)) (h (i x'))) i",
+     "declaration `Audit.A2824s8.InjectiveHullWith` contains universe level metavariables at the expression\n  InjectiveWith.{v, ?u.12} dY\nin the declaration body\n  fun {X} {Y} dY i => InjectiveWith.{v, ?u.12} dY ∧ EssentialWith dY i"
     ]
    },
    "second_redone": "2026-12-15T15:47:02Z",
@@ -235166,7 +235408,15 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "typeclass instance problem is stuck\n  MetricSpace ?m.1\n\nNote: Lean will not try to resolve this typeclass instance problem because the type argument to `MetricSpace` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotation",
+     "typeclass instance problem is stuck\n  MetricSpace ?m.1\n\nNote: Lean will not try to resolve this typeclass instance problem because the type argument to `MetricSpace` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotation",
+     "Unknown constant `Sub.S2824s14.solution`"
+    ]
+   }
   },
   "A2824.claim_15": {
    "id": "A2824.claim_15",
@@ -237289,11 +237539,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S2823s2.lean:13:10: error: Application type mismatch: The argument",
-     ".check/Sub_S2823s2.lean:16:11: error: Tactic `rcases` failed: `x✝ : ∀ (p : ℕ) [CharP F p],"
+     ".check/Sub_S2823s2.lean:12:19: error: Application type mismatch: The argument",
+     ".check/Sub_S2823s2.lean:14:8: error: Failed to rewrite using equation theorems for `Matrix.trace`",
+     ".check/Sub_S2823s2.lean:19:11: error: Tactic `rcases` failed: `x✝ : ∀ (p : ℕ) [CharP F p],"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2823.claim_3": {
@@ -237794,7 +238049,15 @@
     "step": ""
    },
    "equiv_rescued": "2026-12-15T16:14:04Z",
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     ".check/Sub_S2823s9.lean:13:21: error: Application type mismatch: The argument",
+     ".check/Sub_S2823s9.lean:13:17: error(lean.synthInstanceFailed): failed to synthesize instance of type class",
+     ".check/Sub_S2823s9.lean:13:47: error: Application type mismatch: The argument"
+    ]
+   }
   },
   "A2823.claim_10": {
    "id": "A2823.claim_10",
@@ -238214,10 +238477,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5、6 行，首处第 5 行第 1 列：set_option autoImplicit false）"
+     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2823.claim_16": {
@@ -238271,12 +238538,11 @@
    },
    "frozen_at": "2026-12-13T09:19:41Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "Type mismatch\n  congrArg₂ (fun x1 x2 => x1 + x2) (hN M hM) (hP M hM)\nhas type\n  traceProduct M N + traceProduct M P = 0 + 0\nbut is expected to have type\n  ∑ x, ∑ x_1, M x x_1 * N x x_1 + ∑ x, ∑ x_1, M x x_1 * P x x_1 = 0",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  traceProduct M N\nin the target expression\n  ∑ x, ∑ x_1, M x x_1 * (a * N x x_1) = 0\n\nF : Type u_1\ninst✝ : Field F\nk m : ℕ\nC : del F k m\na : F\nN M : Matrix (Fin k) (Fin m) F\nhM : M ∈ C\nhN : ∀ M ∈ C, traceProduct M N = 0\n⊢ ∑ x, ∑ x_1, M x x_1 * (a * N x x_1) = 0\n\nNote: The target expression is not type-correct under the `implicit` ",
-     "Unknown identifier `FiniteField`"
+     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  traceProduct M N₁\nin the target expression\n  ∑ x, ∑ x_1, M x x_1 * N₁ x x_1 + ∑ x, ∑ x_1, M x x_1 * N₂ x x_1 = 0\n\nk m : ℕ\nF : Type u_1\ninst✝ : Field F\nC : Submodule F (Matrix (Fin k) (Fin m) F)\nN₁ N₂ : Matrix (Fin k) (Fin m) F\nhN₁ : N₁ ∈ {N | ∀ M ∈ C, traceProduct M N = 0}\nhN₂ : N₂ ∈ {N | ∀ M ∈ C, traceProduct M N = 0}\nM : Matrix",
+     "failed to synthesize instance of type class\n  DecidablePred (Membership.mem (positiveRanks C))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ],
     "revived": 2
    },
@@ -238423,10 +238689,15 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "禁止使用 sorry（第 19、20 行，首处第 19 行第 7 列：· sorry）",
+     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5、6 行，首处第 5 行第 1 列：set_option autoImplicit false）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2823.claim_19": {
@@ -243828,14 +244099,14 @@
    },
    "frozen_at": "2026-12-13T06:34:55Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  AddCommMonoid (lattice n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  AddCommMonoid (ambient n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  LE Type\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  AddCommMonoid (ambient n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  OfNat Type 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Type\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "failed to synthesize instance of type class\n  OfNat (Fin k) 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Fin k\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Tactic `subst` failed: did not find equation for eliminating 'i'\n\nn k : ℕ\nF : Fin k → Finset (Fin (n + 1))\nhchain : ∀ (i j : Fin k), i < j → F i ⊂ F j\ni : Fin k\n⊢ OfNat (Fin k) 0",
+     "failed to synthesize instance of type class\n  OfNat (Fin k) 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Fin k\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "unsolved goals\ncase neg\nn k : ℕ\nF : Fin k → Finset (Fin (n + 1))\nhchain : ∀ (i j : Fin k), i < j → F i ⊂ F j\ni : Fin k\nhi : ¬i = 0\n⊢ ∅ ⊂ F i",
+     "Mathlib 4.36.0 lookup hints (from MaxLean index):"
     ],
     "revived": 1
    },
@@ -244572,7 +244843,15 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "unsolved goals\nI : Type u_6\nJ : Type u_7\nU : Ultrafilter I\nV : Ultrafilter J\nX : Set (I × J)\n⊢ (X ∈ U.bind fun i => Ultrafilter.map (fun j => (i, j)) V) ↔ {i | {j | (i, j) ∈ X} ∈ V} ∈ U",
+     "Application type mismatch: The argument\n  I\nhas type\n  Type u_4\nof sort `Type (u_4 + 1)` but is expected to have type\n  Type u_6\nof sort `Type (u_6 + 1)` in the application\n  tensor_spec I",
+     "failed to solve universe constraint\n  u_6 =?= max u_2 u_1\nwhile trying to unify\n  Type u_6 : Type (u_6 + 1)\nwith\n  Type (max u_1 u_2) : Type (max (u_1 + 1) (u_2 + 1))"
+    ]
+   }
   },
   "A2861.claim_7": {
    "id": "A2861.claim_7",
@@ -246718,7 +246997,15 @@
     "step": ""
    },
    "equiv_rescued": "2026-12-15T16:17:35Z",
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ↑n.toNat\nin the target expression\n  Ring.choose n n.toNat = 1\n\nn : ℤ\nhn : 0 ≤ n\n⊢ Ring.choose n n.toNat = 1",
+     "`simp` made no progress",
+     "Tactic `rfl` failed: The left-hand side\n  (∏ t ∈ Finset.range k.toNat, (n - ↑t)) / ↑k.toNat.factorial\nis not definitionally equal to the right-hand side\n  Ring.choose n k.toNat\n\ncase neg\nn k : ℤ\nhk : 0 ≤ k\nh✝ : ¬k < 0\n⊢ (∏ t ∈ Finset.range k.toNat, (n - ↑t)) / ↑k.toNat.factorial = Ring.choose n k.to"
+    ]
+   }
   },
   "A2883.claim_11": {
    "id": "A2883.claim_11",
@@ -246775,11 +247062,10 @@
    },
    "frozen_at": "2026-12-13T06:34:55Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  Fintype (paperIndex r)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Module.finrank', which is 'noncomputable'"
+     "failed to synthesize instance of type class\n  Fintype (paperIndex r)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ],
     "revived": 1
    },
@@ -260126,10 +260412,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `rfl` failed: The left-hand side\n  Audit.A2897.claim_14\nis not definitionally equal to the right-hand side\n  Audit.A2897s14.claim_1\n\n⊢ Audit.A2897.claim_14 ↔ Audit.A2897s14.claim_1"
+     "禁止使用 sorry（第 8、10 行，首处第 8 行第 5 列：sorry）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2897.claim_15": {
@@ -260194,12 +260484,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  Fintype.card (Fin ?n)\nin the target expression\n  S.card = Fintype.card V\n\nh : Audit.A2897.claim_15\nV : Type u_2\ninst✝ : Fintype V\nn ℓ : ℕ\nG : ℕ → SimpleGraph V\nM : Finset (Sym2 V)\nφ : Sym2 V → ℕ\nx x' : V\nhn : Even n\nhn2 : 2 ≤ n\nhca",
-     "Tactic `assumption` failed\n\nh : Audit.A2897.claim_15\nV : Type u_2\ninst✝ : Fintype V\nn ℓ : ℕ\nG : ℕ → SimpleGraph V\nM : Finset (Sym2 V)\nφ : Sym2 V → ℕ\nx x' : V\nhn : Even n\nhn2 : 2 ≤ n\nhcard : Fintype.card V = n\nhℓ : ℓ = n / 2 - 1\nhmin : ∀ (i : ℕ), 1 ≤ i → i ≤ n / 2 → ∀ (v : V), ∃ S, n ≤ 2 * S.card ∧ ∀",
-     "Function expected at\n  (G 1).symm\nbut this term has type\n  Std.Symm (G 1).Adj\n\nNote: Expected a function because this term is being applied to the argument\n  (hS x' hxx')"
+     "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2897.claim_16": {
@@ -260253,10 +260545,14 @@
    },
    "frozen_at": "2026-12-13T09:19:41Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "禁止使用 section（第 3 行第 15 列：noncomputable section）"
+     "failed to synthesize instance of type class\n  Fintype ↑(M.neighborSet v)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nV : Type u_1\nM : SimpleGraph V\nx y t : V\n⊢ Std.Symm fun a b => M.Adj a b ∧ s(a, b) ≠ s(x, y) ∨ (edge y t).Adj a b",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nV : Type u_1\nM : SimpleGraph V\nx y t : V\n⊢ Std.Irrefl fun a b => M.Adj a b ∧ s(a, b) ≠ s(x, y) ∨ (edge y t).Adj a b",
+     "failed to synthesize instance of type class\n  Decidable (e = s(y, t))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Decidable (e = s(x, y))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ],
     "revived": 2
    },
@@ -260331,10 +260627,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "开头至少要有一行 import Mathlib"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2897.claim_18": {
@@ -260471,11 +260771,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "typeclass instance problem is stuck\n  DecidableEq ?m.9\n\nNote: Lean will not try to resolve this typeclass instance problem because the type argument to `DecidableEq` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotation",
-     "Type mismatch\n  h\nhas type\n  Audit.A2897s19.claim_1\nbut is expected to have type\n  Audit.A2897.MatchTrans G✝ p✝ κ✝ →\n    Audit.A2897.MinDegHalf G✝ →\n      Audit.A2897.coveredCard p✝ = 2 * ℓ✝ →\n        Fintype.card V✝ = 2 * ℓ✝ + 2 →\n          (∀ (p' : V✝ → V✝) (κ' : V✝ → Fin (ℓ✝ + 1)), Audit.A2897.Pe"
+     "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2897.claim_20": {
@@ -260913,14 +261216,13 @@
    },
    "frozen_at": "2026-12-13T09:19:41Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
      "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Classical.propDecidable', which is 'noncomputable'",
-     "failed to synthesize instance of type class\n  DecidableRel (G ⟨1, ?m.75⟩).Adj\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  DecidableRel (G ⟨2, ?m.90⟩).Adj\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Application type mismatch: The argument\n  Sym2.mk (v, x ⟨↑i + 1, ?m.122⟩)\nhas type\n  Fin n × Fin n → Sym2 (Fin n × Fin n)\nbut is expected to have type\n  Sym2 (Fin n)\nin the application\n  c (Sym2.mk (v, x ⟨↑i + 1, ?m.122⟩))",
-     "Application type mismatch: The argument\n  Sym2.mk (v, x ⟨↑i, ?m.139⟩)\nhas type\n  Fin n × Fin n → Sym2 (Fin n × Fin n)\nbut is expected to have type\n  Sym2 (Fin n)\nin the application\n  c (Sym2.mk (v, x ⟨↑i, ?m.139⟩))"
+     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'graphDegree', which is 'noncomputable'",
+     "omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+     "omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants."
     ]
    },
    "second_redone": "2026-12-15T16:17:35Z",
@@ -261465,8 +261767,7 @@
    },
    "frozen_at": "2026-12-13T09:19:41Z",
    "ai_second": {
-    "tries": 2,
-    "escalate": true,
+    "tries": 3,
     "errors": [
      "unexpected token 'end'; expected ':=', 'where' or '|'",
      "Type mismatch\n  Audit.A2866s3.claim_1\nhas type\n  ∀ (G : SimpleGraph ?m.1) [inst : DecidableRel G.Adj] (R P X : Finset ?m.1),\n    G.IsClique ↑R →\n      Disjoint R P →\n        Disjoint R X →\n          Disjoint P X →\n            P ∪ X = Audit.A2866s3.CommonNeighborhood G R →\n              ∃ L,\n                Audit.A2866s3.BronKerboschPivotGenerates G R P X L ∧\n                  L.Nodup ∧ ∀ (C : Fins"
@@ -269949,14 +270250,14 @@
    },
    "frozen_at": "2026-12-13T07:41:18Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "type expected, got\n  (Module R : (M : Type ?u.5) → [Semiring R] → [AddCommMonoid M] → Type (max u ?u.5))",
-     "type expected, got\n  (Module R : (M : Type ?u.5) → [Semiring R] → [AddCommMonoid M] → Type (max u ?u.5))",
-     "type expected, got\n  (Module R : (M : Type ?u.5) → [Semiring R] → [AddCommMonoid M] → Type (max u ?u.5))",
-     "type expected, got\n  (Module R : (M : Type ?u.5) → [Semiring R] → [AddCommMonoid M] → Type (max u ?u.5))",
-     "type expected, got\n  (Module R : (M : Type ?u.5) → [Semiring R] → [AddCommMonoid M] → Type (max u ?u.5))"
+     "unexpected token ','; expected ')'",
+     "Application type mismatch: The argument\n  X\nhas type\n  PaperModules A\nof sort `Type (max u (?u.9 + 1))` but is expected to have type\n  Prop\nof sort `Type` in the application\n  And X",
+     "Application type mismatch: The argument\n  Y\nhas type\n  PaperModules A\nbut is expected to have type\n  Type ?u.32\nin the application\n  Sum Y",
+     "Application type mismatch: The argument\n  PaperPower T ι\nhas type\n  PaperModules A\nof sort `Type (max u (?u.33 + 1))` but is expected to have type\n  Prop\nof sort `Type` in the application\n  And (PaperPower T ι)",
+     "failed to synthesize instance of type class\n  CategoryTheory.Category.{?u.38, max u (?u.23 + 1)} (PaperModules A)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ]
    },
    "second_redone": "2026-12-15T17:24:31Z",
@@ -270020,11 +270321,14 @@
    },
    "frozen_at": "2026-12-13T07:41:18Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "禁止使用 namespace（第 11 行第 1 列：namespace rightModules）",
-     "禁止使用 end（第 90 行第 1 列：end rightModules）"
+     "unexpected token ','; expected ')'",
+     "Application type mismatch: The argument\n  g\nhas type\n  Y ⟶ Z\nbut is expected to have type\n  Prop\nin the application\n  Function.Surjective ⇑(CategoryTheory.ConcreteCategory.hom g) ∧ g",
+     "expected token",
+     "Type mismatch\n  s\nhas type\n  Y ⟶ X\nbut is expected to have type\n  Prop",
+     "expected token"
     ],
     "revived": 2
    },
@@ -270088,10 +270392,14 @@
    },
    "frozen_at": "2026-12-13T07:41:18Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
+     "Unknown constant `Module.directSum`",
+     "Application type mismatch: The argument\n  LinearMap.coprod ?m.70\nhas type\n  (?m.61 →ₗ[?m.59] ?m.62) → ?m.60 × ?m.61 →ₗ[?m.59] ?m.62\nbut is expected to have type\n  ?m.193 ι F inst mod cop →ₛₗ[?m.197 ι F inst mod cop] ?m.188 ι F inst mod cop\nin the application\n  LinearMap.range (LinearMap.coprod ?m.70)",
+     "failed to synthesize instance of type class\n  AddCommMonoid P\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Function expected at\n  AddClosure\nbut this term has type\n  ?m.5\n\nNote: Expected a function because this term is being applied to the argument\n  R",
+     "Function expected at\n  AddClosure\nbut this term has type\n  ?m.5\n\nNote: Expected a function because this term is being applied to the argument\n  T"
     ],
     "revived": 2
    },
@@ -270221,14 +270529,14 @@
    },
    "frozen_at": "2026-12-13T07:41:18Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "unexpected token ','; expected ')'",
-     "Application type mismatch: The argument\n  S\nhas type\n  Module R R\nof sort `Type u` but is expected to have type\n  Type ?u.22\nof sort `Type (?u.22 + 1)` in the application\n  LinearMap (RingHom.id R) S",
-     "Application type mismatch: The argument\n  P₁\nhas type\n  Module R R\nof sort `Type u` but is expected to have type\n  Type ?u.28\nof sort `Type (?u.28 + 1)` in the application\n  LinearMap (RingHom.id R) P₁",
-     "Application type mismatch: The argument\n  P₀\nhas type\n  Module R R\nof sort `Type u` but is expected to have type\n  Type ?u.35\nof sort `Type (?u.35 + 1)` in the application\n  LinearMap (RingHom.id R) P₀",
-     "failed to synthesize instance of type class\n  OfNat (Type ?u.19) 1\nnumerals are polymorphic in Lean, but the numeral `1` cannot be used in a context where the expected type is\n  Type ?u.19\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "Application type mismatch: The argument\n  RingHom.id Aᵐᵒᵖ\nhas type\n  Aᵐᵒᵖ →+* Aᵐᵒᵖ\nof sort `Type u_1` but is expected to have type\n  Type ?u.21\nof sort `Type (?u.21 + 1)` in the application\n  @RingHom.id (RingHom.id Aᵐᵒᵖ)",
+     "Unknown identifier `i`",
+     "Unknown identifier `i`",
+     "Application type mismatch: The argument\n  RingHom.id Aᵐᵒᵖ\nhas type\n  Aᵐᵒᵖ →+* Aᵐᵒᵖ\nof sort `Type u_1` but is expected to have type\n  Type ?u.36\nof sort `Type (?u.36 + 1)` in the application\n  @RingHom.id (RingHom.id Aᵐᵒᵖ)",
+     "Application type mismatch: The argument\n  RingHom.id Aᵐᵒᵖ\nhas type\n  Aᵐᵒᵖ →+* Aᵐᵒᵖ\nof sort `Type u_1` but is expected to have type\n  Type ?u.20\nof sort `Type (?u.20 + 1)` in the application\n  @RingHom.id (RingHom.id Aᵐᵒᵖ)"
     ],
     "revived": 1
    },
@@ -270761,14 +271069,14 @@
    },
    "frozen_at": "2026-12-13T07:41:18Z",
    "ai_second": {
-    "tries": 1,
+    "tries": 2,
     "escalate": true,
     "errors": [
-     "expected token",
-     "Unknown identifier `Function.range`",
-     "Unknown identifier `i`",
-     "Unknown identifier `i`",
-     "failed to synthesize instance of type class\n  Membership (?m.13 × ModuleCat Aᵐᵒᵖ) (Set (ModuleCat Aᵐᵒᵖ))\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "unexpected token '['; expected ','",
+     "failed to synthesize instance of type class\n  AddCommMonoid T\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "unexpected token '['; expected ','",
+     "failed to synthesize instance of type class\n  AddCommMonoid T\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  Zero Z\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ]
    },
    "second_redone": "2026-12-15T17:24:31Z",
@@ -275126,8 +275434,10 @@
    "second_redos": 1,
    "second_redone": "2026-12-16T05:08:40Z",
    "ai_equiv": {
-    "tries": 1,
-    "errors": []
+    "tries": 2,
+    "errors": [
+     "回复里没有 Lean 代码块"
+    ]
    },
    "judge_tries": 1,
    "judge": {
@@ -277326,10 +277636,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S2945s1.lean:10:2: error: Tactic `rfl` failed: The left-hand side"
+     "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2945.claim_2": {
@@ -277603,12 +277917,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S2945s4.lean:13:26: error: Invalid projection: Index `2` is invalid for this structure; the only valid index is 1",
-     ".check/Sub_S2945s4.lean:13:40: error: Invalid projection: Index `2` is invalid for this structure; the only valid index is 1",
-     ".check/Sub_S2945s4.lean:18:8: error: typeclass instance problem is stuck"
+     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1600000）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2945.claim_5": {
@@ -278803,14 +279119,10 @@
    },
    "frozen_at": "2026-12-13T06:51:44Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  HPow (Submonoid G.carrier) ℕ ?m.5\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Invalid field `wordSet`: The environment does not contain `Audit.A2948s8.FinitelyGeneratedGroup.wordSet`, so it is not possible to project the field `wordSet` from an expression\n  G\nof type `FinitelyGeneratedGroup`",
-     "Invalid field `wordLength`: The environment does not contain `Audit.A2948s8.FinitelyGeneratedGroup.wordLength`, so it is not possible to project the field `wordLength` from an expression\n  G\nof type `FinitelyGeneratedGroup`",
-     "Invalid field `ball`: The environment does not contain `Audit.A2948s8.FinitelyGeneratedGroup.ball`, so it is not possible to project the field `ball` from an expression\n  G\nof type `FinitelyGeneratedGroup`",
-     "failed to synthesize instance of type class\n  Group G.carrier\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
+     "Application type mismatch: The argument\n  h\nhas type\n  ↥H\nbut is expected to have type\n  Subtype (?m.247 C R₀ d G A φ H S_H e S' c n h hT)\nin the application\n  wordLength (Subtype.val ⁻¹' S') h"
     ]
    },
    "view": {
@@ -278885,7 +279197,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "正文里要有 theorem solution : <目标> := …"
+    ]
+   }
   },
   "A2948.claim_10": {
    "id": "A2948.claim_10",
@@ -279448,7 +279766,7 @@
      "issue": 2974,
      "module": "Sub.S2974s2",
      "at": "2026-12-15T04:10:39Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -280089,7 +280407,7 @@
      "issue": 4134,
      "module": "Sub.S4134",
      "at": "2026-12-15T14:49:06Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -283019,10 +283337,14 @@
    "second_redone": "2026-12-16T00:44:56Z",
    "second_hint": "- Lean quantifies over all natural q with only 2<q, while the paper\\u2019s Corollary (p.14, following Proposition prop:hullGRS) assumes q>2 is a prime power; the prime-power restriction is missing.\n- Lean uses natural truncated subtraction in n-2*k+2 (and n-k+1), whereas the paper prints the signed integer n-2k+2 in [[n,2,n-k+1;n-2k+2]]_q and [[n,n-2k+2,k+1;2]]_q. When 2k>n+2, possible under the stated ranges, Lean\\u2019s value truncates (e.g. to 2 after the final +2) instead of the printed signed value, changing the parameters.\n- Lean\\u2019s MDS_EAQECC_exists uses satisfies_Singleton_bound n+c >= k+2*(d-1), but the paper (Preliminaries, Proposition Bound:Singleton and the following sentence) defines an MDS EAQECC as one attaining the Singleton bound n+c-k=2(d-1); inequality is weaker than attainment/equality.\n- The paper\\u2019s conclusion asserts existence of the classical MDS codes [n,k,n-k+1]_{q^2} and [n,n-k,k+1]_{q^2} with dim(Hull_h(C))=k-2, from which the EAQECCs follow. Lean instead has dummy unused existentials \\u2203 C_dim C_dist with no link to n,k,q, the classical codes, or the hull dimension k-2, so that part of the conclusion is missing/replaced by arbitrary unrelated variables.",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A2992.claim_21": {
@@ -287831,10 +288153,15 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "Unknown constant `LaurentPolynomial.mk`",
+     "Type mismatch: After simplification, term\n  h A P.coeff hP\n has type\n  ∑ b ∈ P.coeff.support, P.coeff b * (Audit.A3004s5.gbinom (-↑A - 1) (↑A - b) * (-1) ^ (↑A - b).toNat) =\n    (-1) ^ A * ∑ b ∈ P.coeff.support, P.coeff b * Audit.A3004s5.gbinom (b - ↑A - 1) ↑A\nbut is expected to have type\n  ((algebr"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3004.claim_6": {
@@ -287908,12 +288235,16 @@
     }
    ],
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Type mismatch\n  MvPolynomial.eval₂ (algebraMap ℚ ℝ) ?m.36\nhas type\n  MvPolynomial ?m.22 ℚ → ℝ\nbut is expected to have type\n  MvPolynomial (Fin k) ℚ →ₐ[ℚ] (Fin k → ℝ) → ℝ",
-     "Function expected at\n  y\nbut this term has type\n  ?m.32 i\n\nNote: Expected a function because this term is being applied to the argument\n  i",
-     "Application type mismatch: The argument\n  fun i y => ?m.31\nhas type\n  (i : ?m.22) → (y : ?m.32 i) → ?m.33 i y\nbut is expected to have type\n  ?m.22 → ℝ\nin the application\n  MvPolynomial.eval₂ (algebraMap ℚ ℝ) fun i y => ?m.31"
+     "Application type mismatch: The argument\n  p\nhas type\n  MvPolynomial (Fin k) ℚ\nbut is expected to have type\n  MvPolynomial (Fin k) ℝ\nin the application\n  (MvPolynomial.eval x) p",
+     "Type mismatch: After simplification, term\n  hp\n has type\n  True\nbut is expected to have type\n  ∑ π, ↑↑(Equiv.Perm.sign π) * ∏ i, x (π i) ^ ↑i = ∏ x_1, ∏ a, if x_1 < a then x a - x x_1 else 1",
+     "Application type mismatch: The argument\n  x\nhas type\n  Fin k → ℚ\nbut is expected to have type\n  Fin k → ℝ\nin the application\n  h k hk' x"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3004.claim_7": {
@@ -287978,10 +288309,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3004.claim_8": {
@@ -288046,12 +288381,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Application type mismatch: The argument\n  τ\nhas type\n  MvPolynomial (Fin k) R\nof sort `Type u_1` but is expected to have type\n  Equiv.Perm (Fin k)\nof sort `Type` in the application\n  antisymmetry f τ",
-     "Tactic `rfl` failed: The left-hand side\n  (algebraMap (MvPolynomial (Fin k) ℚ) (FractionRing (MvPolynomial (Fin k) ℚ))) ((MvPolynomial.rename ⇑π) g)\nis not definitionally equal to the right-hand side\n  (IsFractionRing.ringEquivOfRingEquiv (MvPolynomial.renameEquiv ℚ π).toRingEquiv)\n    ((algebraMap ",
-     "`simp` made no progress"
+     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ↑(?m * ?n)\nin the target expression\n  ↑↑(Equiv.Perm.sign τ) * ↑↑(Equiv.Perm.sign τ * Equiv.Perm.sign π) = ↑↑(Equiv.Perm.sign π)\n\nk : ℕ\nR : Type u_1\ninst✝ : CommRing R\nA : Equiv.Perm (Fin k) → R → R\nhadd : ∀ (π : Equiv.Perm (Fin k))",
+     "unsolved goals\nk : ℕ\nτ π : Equiv.Perm (Fin k)\nx : FractionRing (MvPolynomial (Fin k) ℚ)\n⊢ (IsLocalization.map (FractionRing (MvPolynomial (Fin k) ℚ))\n        ↑{ toFun := ⇑(MvPolynomial.rename ⇑τ), invFun := ⇑(MvPolynomial.rename ⇑(Equiv.symm τ)), left_inv := ⋯,\n            right_inv := ⋯, map_mul' :",
+     "unsolved goals\nk : ℕ\nR : Type u_1\ninst✝ : CommRing R\nA : Equiv.Perm (Fin k) → R → R\nhadd : ∀ (π : Equiv.Perm (Fin k)) (x y : R), A π (x + y) = A π x + A π y\nhsmul : ∀ (π : Equiv.Perm (Fin k)) (c x : R), A π (c • x) = c • A π x\nhcomp : ∀ (τ π : Equiv.Perm (Fin k)) (x : R), A τ (A π x) = A (τ * π) x\nf"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3004.claim_9": {
@@ -288386,14 +288725,10 @@
    },
    "frozen_at": "2026-12-13T08:10:31Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  OfNat (Fin k) 1\nnumerals are polymorphic in Lean, but the numeral `1` cannot be used in a context where the expected type is\n  Fin k\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
-     "omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
-     "Unknown identifier `k`\n\nNote: It is not possible to treat `k` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `k`"
+     "Invalid field `val`: The environment does not contain `Nat.val`, so it is not possible to project the field `val` from an expression\n  i\nof type `ℕ`"
     ],
     "revived": 2
    },
@@ -288814,10 +289149,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3004.claim_20": {
@@ -289221,14 +289560,14 @@
    },
    "frozen_at": "2026-12-13T08:10:31Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  OfNat (Fin n) 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  Fin n\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a ≥ 1\nwhere\n a := ↑n",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a ≥ 1\nwhere\n a := ↑n",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a ≥ 1\nwhere\n a := ↑n",
-     "L7:69 [solver_failed] omega could not prove the goal: a possible counterexample may satisfy the constraints a ≥ 1 where a := ↑n | hint: `omega` failed on `Fin`/`ZMod` — unwrap with `Fin.ext`/`ZMod.val_*` or `zify` before `omega`, or use `grind`."
+     "omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+     "omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+     "omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.",
+     "failed to synthesize instance of type class\n  Decidable (b ∈ Tset n (k + 1) a)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "L23:19 [solver_failed] omega could not prove the goal: No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants. | hint: `omega` failed on `Fin`/`ZMod` — unwrap with `Fin.ext`/`ZMod.val_*` or `zify` before `omega`, or use `grind`."
     ],
     "revived": 2
    },
@@ -297296,7 +297635,15 @@
     "step": ""
    },
    "equiv_rescued": "2026-12-15T16:20:13Z",
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     ".check/Sub_S3048s3.lean:15:73: error(lean.invalidField): Invalid field `mp`: The environment does not contain `Function.mp`, so it is not possible to project the field `mp` from an expression",
+     ".check/Sub_S3048s3.lean:21:6: error: omega could not prove the goal:",
+     ".check/Sub_S3048s3.lean:23:6: error: omega could not prove the goal:"
+    ]
+   }
   },
   "A3048.claim_4": {
    "id": "A3048.claim_4",
@@ -298722,7 +299069,13 @@
     "step": ""
    },
    "second_redos": 1,
-   "second_redone": "2026-12-16T06:50:39Z"
+   "second_redone": "2026-12-16T06:50:39Z",
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "正文里要有 theorem solution : <目标> := …"
+    ]
+   }
   },
   "A3041.claim_2": {
    "id": "A3041.claim_2",
@@ -299611,14 +299964,14 @@
    },
    "frozen_at": "2026-12-13T09:00:29Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  PartialOrder (Type u)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Fintype (X i)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Fintype (X i)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Fintype ↑(CubeVertices G S x)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "L13:36 [synth_instance] failed to synthesize instance of type class PartialOrder (Type u) Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command. | hint: Missing typeclass instance `PartialOrder (Type u)` — check local `haveI`/`letI`, `[Fact (Nat.Prime _)]`, or required Mathlib import."
+     "Application type mismatch: The argument\n  (i : Fin d) → if i ∈ S then X i × X i else X i\nhas type\n  Type u\nbut is expected to have type\n  Bar d X S ≃ ?m.2\nin the application\n  Fintype.ofEquiv (Bar d X S) ((i : Fin d) → if i ∈ S then X i × X i else X i)",
+     "Type mismatch: After simplification, term\n  x.coord i\n has type\n  if i ∈ S then X i × X i else X i\nbut is expected to have type\n  X i × X i",
+     "Type mismatch: After simplification, term\n  x.coord i\n has type\n  if i ∈ S then X i × X i else X i\nbut is expected to have type\n  X i",
+     "invalid `▸` notation, argument\n  hTS h\nhas type\n  i ∈ S\nequality expected",
+     "L15:30 [type_mismatch] Application type mismatch: The argument (i : Fin d) → if i ∈ S then X i × X i else X i has type Type u but is expected to have type Bar d X S ≃ ?m.2 in the application Fintype.ofEquiv (Bar d X S) ((i : Fin d) → if i ∈ S then X i × X i else X i)"
     ],
     "revived": 2
    },
@@ -305253,7 +305606,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "回复里没有 Lean 代码块"
+    ]
+   }
   },
   "A3056.claim_2": {
    "id": "A3056.claim_2",
@@ -305306,14 +305665,14 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "Unknown identifier `i`",
-     "unexpected token ','; expected command",
-     "Unknown identifier `Epi`",
-     "Unknown identifier `Exact`\n\nNote: It is not possible to treat `Exact` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `filtration`"
+     "failed to synthesize instance of type class\n  AddCommMonoid X\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  AddCommMonoid X\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  AddCommMonoid X\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  AddCommMonoid X\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  AddCommMonoid X\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
     ],
     "revived": 1
    },
@@ -305392,10 +305751,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3055.claim_1": {
@@ -308652,7 +309015,7 @@
      "issue": 3069,
      "module": "Sub.S3069s4",
      "at": "2026-12-15T03:11:52Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -308725,7 +309088,7 @@
      "issue": 3069,
      "module": "Sub.S3069s5",
      "at": "2026-12-15T03:11:52Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -309399,12 +309762,16 @@
    "equiv_rescued": "2026-12-15T16:20:13Z",
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Type mismatch: After simplification, term\n  hx\n has type\n  And (x.B 0 * x.B 1 - x.B 1 * x.B 0 + Audit.A3065s2.mulMat x.I12 x.J12 = 0)\n    (x.B 0 * x.B 2 - x.B 2 * x.B 0 + Audit.A3065s2.mulMat x.I13 x.J13 = 0 ∧\n      x.B 1 * x.B 2 - x.B 2 * x.B 1 + Audit.A3065s2.mulMat x.I23 x.J23 = 0 ∧\n        Audit",
-     "Type mismatch: After simplification, term\n  hs\n has type\n  Submodule.span ℂ\n            {v |\n              ∃ f ∈ ℂ[Matrix.toLin' (x.B 0), Matrix.toLin' (x.B 1), Matrix.toLin' (x.B 2)],\n                ∃ e, f ((Matrix.toLin' x.I12) e) = v} ⊔\n          Submodule.span ℂ\n            {v |\n              ∃",
-     "Type mismatch: After simplification, term\n  hM\n has type\n  And (M.B₁ * M.B₂ - M.B₂ * M.B₁ + M.I₁₂ * M.J₁₂ = 0)\n    (M.B₁ * M.B₃ - M.B₃ * M.B₁ + M.I₁₃ * M.J₁₃ = 0 ∧\n      M.B₂ * M.B₃ - M.B₃ * M.B₂ + M.I₂₃ * M.J₂₃ = 0 ∧\n        M.J₁₂ * M.B₃ = 0 ∧ M.J₁₃ * M.B₂ = 0 ∧ M.J₂₃ * M.B₁ = 0 ∧ M.B₃ * M.I₁₂ = 0 "
+     "Type mismatch: After simplification, term\n  h12\n has type\n  @Eq (Matrix (Fin n) (Fin n) ℂ) (x.B 0 * x.B 1 - x.B 1 * x.B 0 + Audit.A3065s2.mulMat x.I12 x.J12) 0\nbut is expected to have type\n  @Eq (Matrix (Fin n) (Fin n) ℂ) (x.B 0 * x.B 1 - x.B 1 * x.B 0 + x.I12 * x.J12) 0",
+     "Type mismatch: After simplification, term\n  h13\n has type\n  @Eq (Matrix (Fin n) (Fin n) ℂ) (x.B 0 * x.B 2 - x.B 2 * x.B 0 + Audit.A3065s2.mulMat x.I13 x.J13) 0\nbut is expected to have type\n  @Eq (Matrix (Fin n) (Fin n) ℂ) (x.B 0 * x.B 2 - x.B 2 * x.B 0 + x.I13 * x.J13) 0",
+     "Type mismatch: After simplification, term\n  h23\n has type\n  @Eq (Matrix (Fin n) (Fin n) ℂ) (x.B 1 * x.B 2 - x.B 2 * x.B 1 + Audit.A3065s2.mulMat x.I23 x.J23) 0\nbut is expected to have type\n  @Eq (Matrix (Fin n) (Fin n) ℂ) (x.B 1 * x.B 2 - x.B 2 * x.B 1 + x.I23 * x.J23) 0"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3065.claim_3": {
@@ -309478,12 +309845,16 @@
     }
    ],
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ?a * (?b - ?c)\nin the target expression\n  (A * (X * B) - A * (B * X)).trace = ((B * A - A * B) * X).trace\n\nn : ℕ\nA B X : Matrix (Fin n) (Fin n) ℂ\n⊢ (A * (X * B) - A * (B * X)).trace = ((B * A - A * B) * X).trace",
-     "Invalid rewrite argument: Expected an equality or iff proof or definition name, but\n  derivative_formula ?B ?X₁ ?X₂ ?X₃\nis a proof of\n  HasDerivAt (fun t => Audit.A3065.trW3 ?m.168 (?B.1 + t • ?X₁, ?B.2.1 + t • ?X₂, ?B.2.2 + t • ?X₃)) 0\n    (?X₃ * (?B.1 * ?B.2.1 - ?B.2.1 * ?B.1) + ?B.2.2 * (?X₁ * ?B",
-     "Invalid rewrite argument: Expected an equality or iff proof or definition name, but\n  derivative_formula ?B ?X₁ ?X₂ ?X₃\nis a proof of\n  HasDerivAt (fun t => Audit.A3065.trW3 ?m.223 (?B.1 + t • ?X₁, ?B.2.1 + t • ?X₂, ?B.2.2 + t • ?X₃)) 0\n    (?X₃ * (?B.1 * ?B.2.1 - ?B.2.1 * ?B.1) + ?B.2.2 * (?X₁ * ?B"
+     "Unknown constant `Matrix.stdBasisMatrix`",
+     "Type mismatch: After simplification, term\n  HasDerivAt.add (hasDerivAt_const 0 (Audit.A3065.trW3 n B))\n    (HasDerivAt.mul_const (hasDerivAt_id 0) (auditLin n B X₁ X₂ X₃))\n has type\n  HasDerivAt ((fun x => Audit.A3065.trW3 n B) + fun y => y * auditLin n B X₁ X₂ X₃) (auditLin n B X₁ X₂ X₃) 0\nbut is e",
+     "Application type mismatch: The argument\n  h₁\nhas type\n  HasDerivAt (fun t => Audit.A3065.trW3 n (B.1 + t • X₁, B.2.1 + t • X₂, B.2.2 + t • X₃)) 0 (auditLin n B X₁ X₂ X₃)\nbut is expected to have type\n  HasDerivAt (fun t => Audit.A3065.trW3 n (B.1 + t • X₁, B.2.1 + t • X₂, B.2.2 + t • X₃)) ?m.79 0\nin "
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3065.claim_4": {
@@ -309677,7 +310048,7 @@
      "issue": 3065,
      "module": "Sub.S3065s6",
      "at": "2026-12-15T01:37:58Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -318248,10 +318619,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3076.claim_13": {
@@ -318567,14 +318942,12 @@
    },
    "frozen_at": "2026-12-13T09:55:43Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  DecidableEq M.V\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  DecidableEq (Finset M.V)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  DecidableEq M.V\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  DecidableEq (Finset M.V)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "L22:16 [synth_instance] failed to synthesize instance of type class DecidableEq (Finset M.V) Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command. | hint: Missing `DecidableEq (Finset M.V)` — add tactic `classical`, `open scoped Classical`, or `letI : DecidableEq _ := Classical.decEq _`."
+     "禁止使用 attribute（第 66、99 行，首处第 66 行第 1 列：attribute [instance] ReflectionComplex.decEq ReflectionComplex.finite）",
+     "禁止使用 namespace（第 12 行第 1 列：namespace BHypergraph）",
+     "禁止使用 end（第 27 行第 1 列：end BHypergraph）"
     ],
     "revived": 2
    },
@@ -319600,6 +319973,10 @@
      "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b ≥ 0\n  a ≥ 2\n  2*a - b ≥ 0\nwhere\n a := ↑r\n b := ↑n",
      "Application type mismatch: The argument\n  hmain.right\nhas type\n  Finset.image (Audit.A3081.hmMap r) F ⊆ Audit.A3081.fullStar n r 1\nbut is expected to have type\n  ∀ F_1 ∈ F, Audit.A3081s12.phiPrimeMap r F_1 ∈ Audit.A3081s12.starAt n r 1\nin the application\n  And.intro hmain.right"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3081.claim_13": {
@@ -329586,12 +329963,15 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      ".check/Sub_S3109s12.lean:11:23: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce",
-     ".check/Sub_S3109s12.lean:21:35: error: Application type mismatch: The argument",
-     ".check/Sub_S3109s12.lean:21:40: error: Application type mismatch: The argument"
+     ".check/Sub_S3109s12.lean:13:46: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3109.claim_13": {
@@ -330928,10 +331308,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3132.claim_12": {
@@ -331141,10 +331525,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "开头至少要有一行 import Mathlib"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3132.claim_14": {
@@ -331481,11 +331869,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S3132s17.lean:19:65: error: unsolved goals",
-     ".check/Sub_S3132s17.lean:34:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+     ".check/Sub_S3132s17.lean:29:6: error: `simp` made no progress",
+     ".check/Sub_S3132s17.lean:31:6: error: omega could not prove the goal:",
+     ".check/Sub_S3132s17.lean:34:67: error: unsolved goals"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3137.claim_1": {
@@ -331769,14 +332162,14 @@
    },
    "frozen_at": "2026-12-13T10:23:06Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "Application type mismatch: The argument\n  Fin.castLE hnk\nhas type\n  Fin (n - k - 1) → Fin n\nbut is expected to have type\n  ?m.211 ↪ Fin ?m.210\nin the application\n  map (Fin.castLE hnk)",
-     "Application type mismatch: The argument\n  Fin.castLE hnk\nhas type\n  Fin (n - k - 1) → Fin n\nbut is expected to have type\n  ?m.215 ↪ Fin ?m.210\nin the application\n  map (Fin.castLE hnk)",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b ≥ 0\n  a ≥ 0\n  a - b ≥ 0\nwhere\n a := ↑k\n b := ↑n",
-     "Application type mismatch: The argument\n  hab\nhas type\n  (fun i => ⟨↑i, ⋯⟩) a = (fun i => ⟨↑i, ⋯⟩) b\nbut is expected to have type\n  a = b\nin the application\n  congrArg Fin.val hab",
-     "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  g ≥ 0\n  f ≥ 0\n  f - g ≥ 1\n  e ≥ 0\n  d ≥ 0\n  d - f ≥ 1\n  d - g ≥ 1\n  c ≥ 0\n  c ≥ -1\n  c + d ≥ -1\n  c + d - e ≥ 0\nwhere\n c := ↑k\n d := ↑(n - (k + 1))\n e := ↑↑((fun i => ⟨↑i + (k + 1), ⋯⟩) b)\n f := ↑↑b\n g := ↑↑a"
+     "Invalid field `card`: The environment does not contain `Function.card`, so it is not possible to project the field `card` from an expression\n  fun p => ?m.8 < ?m.10\nof type `?m.6 → Prop`",
+     "Invalid projection: Type of\n  p\nis not known; cannot resolve projection `2`",
+     "Invalid projection: Type of\n  p\nis not known; cannot resolve projection `1`",
+     "Type mismatch\n  ↑(T₁.equivFin.symm a)\nhas type\n  Fin n\nbut is expected to have type\n  Fin (Module.finrank F E)",
+     "Type mismatch\n  ↑((J \\ T₂).equivFin.symm b)\nhas type\n  Fin n\nbut is expected to have type\n  Fin (Module.finrank F E)"
     ]
    },
    "second_redone": "2026-12-15T16:25:10Z",
@@ -332426,6 +332819,10 @@
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3140.claim_8": {
@@ -333391,10 +333788,15 @@
    },
    "second_redos": 3,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "Type mismatch\n  h\nhas type\n  Audit.A3140.claim_18\nbut is expected to have type\n  Audit.A3140s18.claim_1",
+     "Type mismatch\n  h\nhas type\n  Audit.A3140s18.claim_1\nbut is expected to have type\n  Audit.A3140.claim_18"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3140.claim_19": {
@@ -336634,7 +337036,7 @@
      "issue": 3138,
      "module": "Sub.S3138s12",
      "at": "2026-12-15T20:02:08Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -337024,7 +337426,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "回复里没有 Lean 代码块"
+    ]
+   }
   },
   "A3138.claim_17": {
    "id": "A3138.claim_17",
@@ -357668,10 +358076,14 @@
    "second_redone": "2026-12-16T03:33:39Z",
    "second_hint": "- Lean quantifies independent x>0 and y>0 and puts h(y/mu_ij) on the right-hand side, whereas the paper's Theorem in Section 3 (\\label{lambda>0-No-Restr}, equation \\eqref{Ouimet-lem-iq}) has only one parameter x>0 and concludes sum_i 1/(e^{x/nu_i}-1)+sum_j 1/(e^{x/tau_j}-1) >= 2 sum_i sum_j 1/(e^{x/mu_ij}-1), with nu_i=sum_j mu_ij and tau_j=sum_i mu_ij; no independent y occurs.",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "开头至少要有一行 import Mathlib"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3235.claim_8": {
@@ -361476,7 +361888,7 @@
      "issue": 3065,
      "module": "Sub.S3065s6",
      "at": "2026-12-15T01:37:58Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -362789,7 +363201,7 @@
      "issue": 3069,
      "module": "Sub.S3069s4",
      "at": "2026-12-15T03:11:52Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -362818,7 +363230,7 @@
      "issue": 3069,
      "module": "Sub.S3069s5",
      "at": "2026-12-15T03:11:52Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -363857,7 +364269,7 @@
      "issue": 2974,
      "module": "Sub.S2974s2",
      "at": "2026-12-15T04:10:39Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -365473,10 +365885,14 @@
    },
    "second_redos": 3,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3236.claim_4": {
@@ -365780,14 +366196,14 @@
    },
    "frozen_at": "2026-12-13T13:32:46Z",
    "ai_second": {
-    "tries": 2,
+    "tries": 3,
     "escalate": true,
     "errors": [
-     "failed to synthesize instance of type class\n  Fintype ↑G.edgeSet\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Invalid field notation: Type of\n  M\nis not known; cannot resolve field `card`\n\nHint: Consider replacing the field projection with a call to one of the following:\n  • `AlgHom.card`\n  • `ConjAct.card`\n  • `DihedralGroup.card`\n  • `ENat.card`\n  • `FinEnum.card`\n  • `FiniteField.card`\n  • `Finset.card`\n  • `Fintype.card`\n  • `GaloisField.card`\n  • `IsAddPGroup.card`\n  • `IsPGroup.card`\n  • `IteratedWr",
-     "failed to synthesize instance of type class\n  Fintype ↑G.edgeSet\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Fintype ↑G.edgeSet\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd : ℕ\n⊢ Std.Symm fun x y => x ≠ y ∧ x.isLeft ≠ y.isLeft"
+     "failed to synthesize instance of type class\n  DecidableEq V\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  DecidableEq V\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd : ℕ\n⊢ Std.Symm fun a b => a.isLeft ≠ b.isLeft",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd : ℕ\n⊢ Std.Irrefl fun a b => a.isLeft ≠ b.isLeft",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\nd k : ℕ\n⊢ Std.Symm fun a b => a.1 = b.1 ∧ a.2.isLeft ≠ b.2.isLeft"
     ],
     "revived": 1
    },
@@ -376112,7 +376528,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option autoImplicit false）"
+    ]
+   }
   },
   "A3257.claim_2": {
    "id": "A3257.claim_2",
@@ -376843,10 +377265,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S3257s11.lean:10:2: error: Tactic `rfl` failed: The left-hand side"
+     ".check/Sub_S3257s11.lean:10:2: error: Type mismatch"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3257.claim_12": {
@@ -390971,7 +391397,7 @@
      "issue": 3266,
      "module": "Sub.S3266s41",
      "at": "2026-12-15T11:17:21Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -414794,6 +415220,10 @@
     "errors": [
      "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3307.claim_59": {
@@ -415182,6 +415612,10 @@
     "errors": [
      "禁止使用 sorry（第 13、17、22 行，首处第 13 行第 7 列：sorry）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3307.claim_65": {
@@ -419545,7 +419979,7 @@
      "issue": 3306,
      "module": "Sub.S3306s37",
      "at": "2026-12-15T20:02:08Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -427145,7 +427579,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3311.claim_9": {
@@ -427225,7 +427659,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3311.claim_10": {
@@ -462635,6 +463069,10 @@
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3350.claim_1": {
@@ -505370,7 +505808,7 @@
      "issue": 3306,
      "module": "Sub.S3306s37",
      "at": "2026-12-15T20:02:08Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -510220,7 +510658,13 @@
     "step": ""
    },
    "second_redos": 3,
-   "second_hint": "- Lean part (1) does not state the paper's Lemma lem:ee'.1: the paper says, for $(e,e')\\in B^{aI'}_{j\\phi'}$, that $(f_j(e),f_j(e'))\\in AB^{aI'}_J$ via $(\\pi_e,\\pi_{e'})$, with $B^{aI'}_{j\\phi'}$, $f_j$, $\\pi_e,\\pi_{e'}$, $j$ and $\\phi'$ as in Definition def:ee'. The Lean first conjunct instead says that arbitrary $w,x,x'$ satisfying the defining equations satisfy ABRel, i.e. it only unfolds ABRel and contains no $B$, $f_j$, $\\pi$, $j$ or $\\phi'$.\n- Field and witness domain differ: in Definition def:ee', $AB^{aI'}_J\\subseteq \\mathbb F_{p^a}^I\\times\\mathbb F_{p^a}^{I'}$ is defined using a solution $w\\in\\mathbb F_p^q$ and $a\\in Ker^I$ over $\\mathbb F_p$. Lean's ABRel allows an arbitrary field $F$ and uses $w:q\\to F$, the same field as $x,x'$ and $a$. This changes the bipartite graph and makes neighbourhoods that are empty in the printed definition nonempty affine spaces.\n- Standing parameter restrictions are dropped: in Definition def:ee' and Lemma lem:ee', $I,I'\\in Q=\\binom{[q]}r$, $J\\subset I'$ is $\\{i\\in[q]:\\phi'(i)=i\\}$ for $\\phi'\\in\\Upsilon'$, $iI,iJ,iJ'$ are the corresponding inclusions and are injective, and $a\\in Ker^I$. Lean quantifies over arbitrary types $q,I,I',J$, arbitrary functions $iI,iJ,iJ'$ with no injectivity or subset conditions, and arbitrary $a:I\\to q\\to F$ with no Ker condition, over an arbitrary field $F$ rather than $\\mathbb F_{p^a}$/$\\mathbb F_p$.\n- Consequently the dimension assertion is quantified over a larger class than printed: Lean asserts for every such arbitrary datum, and for every $x':I'\\to F$ unconditionally, that $\\{x\\mid ABRel\\ x\\ x'\\}$ is a nonempty affine space of finrank $(Ymat)\\,.rank$, and analogously for $x$. The paper's Lemma lem:ee'.2 is only for the specific $AB^{aI'}_J$ of Definition def:ee', with the above restricted parameters and fields."
+   "second_hint": "- Lean part (1) does not state the paper's Lemma lem:ee'.1: the paper says, for $(e,e')\\in B^{aI'}_{j\\phi'}$, that $(f_j(e),f_j(e'))\\in AB^{aI'}_J$ via $(\\pi_e,\\pi_{e'})$, with $B^{aI'}_{j\\phi'}$, $f_j$, $\\pi_e,\\pi_{e'}$, $j$ and $\\phi'$ as in Definition def:ee'. The Lean first conjunct instead says that arbitrary $w,x,x'$ satisfying the defining equations satisfy ABRel, i.e. it only unfolds ABRel and contains no $B$, $f_j$, $\\pi$, $j$ or $\\phi'$.\n- Field and witness domain differ: in Definition def:ee', $AB^{aI'}_J\\subseteq \\mathbb F_{p^a}^I\\times\\mathbb F_{p^a}^{I'}$ is defined using a solution $w\\in\\mathbb F_p^q$ and $a\\in Ker^I$ over $\\mathbb F_p$. Lean's ABRel allows an arbitrary field $F$ and uses $w:q\\to F$, the same field as $x,x'$ and $a$. This changes the bipartite graph and makes neighbourhoods that are empty in the printed definition nonempty affine spaces.\n- Standing parameter restrictions are dropped: in Definition def:ee' and Lemma lem:ee', $I,I'\\in Q=\\binom{[q]}r$, $J\\subset I'$ is $\\{i\\in[q]:\\phi'(i)=i\\}$ for $\\phi'\\in\\Upsilon'$, $iI,iJ,iJ'$ are the corresponding inclusions and are injective, and $a\\in Ker^I$. Lean quantifies over arbitrary types $q,I,I',J$, arbitrary functions $iI,iJ,iJ'$ with no injectivity or subset conditions, and arbitrary $a:I\\to q\\to F$ with no Ker condition, over an arbitrary field $F$ rather than $\\mathbb F_{p^a}$/$\\mathbb F_p$.\n- Consequently the dimension assertion is quantified over a larger class than printed: Lean asserts for every such arbitrary datum, and for every $x':I'\\to F$ unconditionally, that $\\{x\\mid ABRel\\ x\\ x'\\}$ is a nonempty affine space of finrank $(Ymat)\\,.rank$, and analogously for $x$. The paper's Lemma lem:ee'.2 is only for the specific $AB^{aI'}_J$ of Definition def:ee', with the above restricted parameters and fields.",
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "开头至少要有一行 import Mathlib"
+    ]
+   }
   },
   "A3442.claim_28": {
    "id": "A3442.claim_28",
@@ -517010,12 +517454,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "unexpected identifier; expected '}'",
+     "expected token",
      "Application type mismatch: The argument\n  C\nhas type\n  Type u_1\nof sort `Type (u_1 + 1)` but is expected to have type\n  Type 1\nof sort `Type 2` in the application\n  @h C",
-     "Tactic `rcases` failed: `x✝ : ?m.15` is not an inductive datatype"
+     "Unknown identifier `R`"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3451.claim_2": {
@@ -517153,10 +517601,14 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3451.claim_4": {
@@ -520082,12 +520534,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S3454s19.lean:39:26: error: Invalid `⟨...⟩` notation: The expected type `?m.185.1 ?m.186` is not an inductive type",
-     ".check/Sub_S3454s19.lean:41:66: error: Application type mismatch: The argument",
-     ".check/Sub_S3454s19.lean:49:8: error: Tactic `apply` failed: could not unify the type of `hd.left c hc hc0`"
+     ".check/Sub_S3454s19.lean:13:42: error: Application type mismatch: The argument"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3454.claim_20": {
@@ -520517,7 +520971,7 @@
      "issue": 3458,
      "module": "Sub.S3458s3",
      "at": "2026-12-15T01:09:59Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -525343,7 +525797,7 @@
    },
    "ai_differ": {
     "tries": 1,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3465.claim_18": {
@@ -527126,7 +527580,7 @@
    },
    "ai_differ": {
     "tries": 1,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3473.claim_13": {
@@ -536322,12 +536776,14 @@
    "equiv_rescued": "2026-12-15T16:39:00Z",
    "second_redos": 3,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）",
-     "L38:83 [syntax] unexpected token 'end'; expected 'lemma'",
-     "L62:50 [other] Invalid `⟨...⟩` notation: The expected type `ℕ` has more than one constructor Note: This notation can only be used when the expected type is an inductive type with a single constructor"
+     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option autoImplicit false）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3489.claim_4": {
@@ -539183,12 +539639,16 @@
    "equiv_rescued": "2026-12-15T16:39:00Z",
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "No goals to be solved",
-     "Tactic `apply` failed: could not unify the conclusion of `Audit.A3490.fiberFourier_wellDef A H v\n  (Audit.A3490s11.repFn N H q)`\n  ↑{x | x ∈ H}.card / 3 ^ N *\n      ∑ a ∈ Audit.A3490.fiberSet A H v, Audit.A3490.charF3 (Audit.A3490.dotF3 (a - v) (Audit.A3490s11.repFn N H q)) =\n    ↑{x | x ∈ H}.card /",
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase mp\nhtrans :\n  ∀ (N : ℕ) (V H : Submodule (ZMod 3) (Fin N → ZMod 3)),\n    V ⊔ Audit.A3490.annihilatorF3 H = ⊤ ↔ Audit.A3490s11.transverse N V H\nhc :\n  ∀ (N : ℕ) (K H : Submodule (ZMod 3) (Fin N → "
+     "failed to synthesize instance of type class\n  DecidablePred fun q => q ≠ 0\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  DecidablePred fun q => q ∈ Submodule.map H.mkQ K ∧ q ≠ 0\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "unsolved goals\nhperp : ∀ (N : ℕ) (H : Submodule (ZMod 3) (Fin N → ZMod 3)), Audit.A3490s11.perpSet N H = ↑(Audit.A3490.annihilatorF3 H)\nhtop :\n  ∀ (N : ℕ) (V H : Submodule (ZMod 3) (Fin N → ZMod 3)),\n    V ⊔ Audit.A3490.annihilatorF3 H = ⊤ ↔ Audit.A3490s11.transverse N V H\n⊢ Audit.A3490.claim_11 ↔ A"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3490.claim_12": {
@@ -539382,7 +539842,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "正文里要有 theorem solution : <目标> := …"
+    ]
+   }
   },
   "A3490.claim_15": {
    "id": "A3490.claim_15",
@@ -541536,7 +542002,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "已到本轮时长上限（TimeoutError）"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3491.claim_3": {
@@ -541604,7 +542070,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 3
+   "second_redos": 3,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "正文里要有 theorem solution : <目标> := …"
+    ]
+   }
   },
   "A3491.claim_4": {
    "id": "A3491.claim_4",
@@ -552497,12 +552969,14 @@
    "second_redos": 1,
    "second_redone": "2026-12-16T05:41:08Z",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  σ i\nin the target expression\n  i = σ j\n\nhθ : ∀ (F : Type) [inst : Field F] (p : ℕ) [CharP F p], Nat.Prime p → Audit.A3508.thetaVal F = Audit.A3508s14.thetaOf p\nF : Type\ninst✝ : Field F\nn : ℕ\nσ : Equiv.Perm (Fin n)\ni j : Fin n\nh : j",
-     "Tactic `simp` failed with a nested error:\nmaximum recursion depth has been reached\nuse `set_option maxRecDepth <num>` to increase limit\nuse `set_option diagnostics true` to get diagnostic information",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  σ ((Equiv.symm σ) ?x)\nin the target expression\n  j = σ (σ j)\n\nhθ : ∀ (F : Type) [inst : Field F] (p : ℕ) [CharP F p], Nat.Prime p → Audit.A3508.thetaVal F = Audit.A3508s14.thetaOf p\nF : Type\ninst✝ : Field F\nn : ℕ\nσ : Equiv.Perm (Fi"
+     "unexpected token 'ᵀ'; expected '⟩'"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3508.claim_15": {
@@ -567166,10 +567640,16 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "failed to synthesize instance of type class\n  DecidableRel X.Adj\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "failed to synthesize instance of type class\n  DecidableRel X.Adj\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
+     "`dsimp` made no progress"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3528.claim_9": {
@@ -567270,10 +567750,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3528.claim_11": {
@@ -579197,10 +579681,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3549.claim_10": {
@@ -579903,12 +580391,16 @@
    "second_redos": 3,
    "second_hint": "- The Lean statement allows the maximal ideal M to be (0), e.g. when R is a field, since it only requires M.IsMaximal in the conclusion. The paper's Section 3 standing assumption states that the ideal I (here M) is assumed to be proper and different from (0), to avoid trivial cases; this hypothesis is missing in the Lean claim.",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     ".check/Sub_S3549s17.lean:13:8: error: `maximalIdeal` is not a field of structure `IsLocalRing`",
-     ".check/Sub_S3549s17.lean:14:8: error: `isMaximal` is not a field of structure `IsLocalRing`",
-     ".check/Sub_S3549s17.lean:15:8: error: `isUnit_or_mem` is not a field of structure `IsLocalRing`"
+     ".check/Sub_S3549s17.lean:14:45: error(lean.invalidField): Invalid field `exists_prime_iff`: The environment does not contain `Ideal.IsMaximal.exists_prime_iff`, so it is not possible to project the field `exists_prime_iff` from an expression",
+     ".check/Sub_S3549s17.lean:14:17: error: Tactic `rcases` failed: `x✝ : ?m.31` is not an inductive datatype",
+     ".check/Sub_S3549s17.lean:21:43: error: Application type mismatch: The argument"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3549.claim_18": {
@@ -579986,12 +580478,16 @@
    "second_redos": 3,
    "second_hint": "- Wrong ideal for the closed set on Z = Spec(R×(R+E)): the Lean defines O1C as the kernel of the first projection R×(R+E) → R, i.e. the ideal {0}×(R+E) of R×(R+E), and asserts the homeomorphism of part (b) on Z ∖ V_Z({0}×(R+E)). The paper's Remark 2.13(b) states the homeomorphism on Z ∖ V_Z(𝔒₁), where 𝔒₁ is the common ideal (0)×E of R⋈E and R×(R+E): 𝔒₁ := Ker(π₁|_{R⋈E}) is defined in Lemma 2.5, and the proof of Proposition 2.6 (pullback) says '𝔒₁ = (0)×E is a common ideal of v⁻¹(u(R)) and R×(R+E)'. These differ: primes of R×(R+E) are I×(R+E) or R×J, and R×J ⊇ (0)×E iff J ⊇ E, so the paper's comp\n- Same wrong ideal in the 'Moreover' clause of part (b): the Lean asserts the localization isomorphism (R⋈E)_{α(Q)} ≅ (R×(R+E))_Q for every Q with Q ∉ zeroLocus(O1C), i.e. Q ⊉ {0}×(R+E). Remark 2.13(b) asserts this only 'for each Q ∈ Spec(R×(R+E)), with Q ⊉ 𝔒₁', i.e. Q ⊉ (0)×E (𝔒₁ as in Lemma 2.5 / proof of Proposition 2.6). The Lean hypothesis is strictly weaker, extending the isomorphism claim to primes R×J with J ⊇ E, for which the paper makes no such claim.",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `rcases` failed: `right✝ : ∀ (Q : Ideal ↥(Audit.A3549.RJoinE R E hE)) [Q.IsPrime],\n  Audit.A3549.O1E R E hE ≤ Q →\n    Nonempty\n      (↥(Audit.A3549.RJoinE R E hE) ⧸ Q ≃+* R ⧸ Ideal.map (Audit.A3549.vPrimeE R E hE) Q)` is not an inductive datatype",
-     "Application type mismatch: The argument\n  hs\nhas type\n  Function.Surjective (PrimeSpectrum.comap (Audit.A3549s18.uPrime R E hE))\nbut is expected to have type\n  Function.Surjective (PrimeSpectrum.comap (Audit.A3549.uPrimeE R E hE))\nin the application\n  And.intro hs",
-     "Invalid `⟨...⟩` notation: The expected type\n  ∀ (Q : Ideal ↥(Audit.A3549.RJoinE R E hE)) [Q.IsPrime],\n    Audit.A3549.O1E R E hE ≤ Q →\n      Nonempty (↥(Audit.A3549.RJoinE R E hE) ⧸ Q ≃+* R ⧸ Ideal.map (Audit.A3549.vPrimeE R E hE) Q)\nis not an inductive type\n\nNote: This notation can only be used whe"
+     "unexpected identifier; expected '}'",
+     "Application type mismatch: The argument\n  hA.left\nhas type\n  Function.Surjective (PrimeSpectrum.comap (Audit.A3549.uPrimeE R E hE))\nbut is expected to have type\n  Function.Surjective (PrimeSpectrum.comap (Audit.A3549s18.uPrime R E hE))\nin the application\n  And.intro hA.left",
+     "Application type mismatch: The argument\n  hA.right.right\nhas type\n  (Exists.{0} fun hmap => IsHomeomorph fun p => ⟨PrimeSpectrum.comap (Audit.A3549.vPrimeE R E hE) p, ⋯⟩) ∧\n    ∀ (Q : Ideal ↥(Audit.A3549.RJoinE R E hE)) [Q.IsPrime],\n      Audit.A3549.O1E R E hE ≤ Q →\n        Nonempty (↥(Audit.A3549."
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3552.claim_1": {
@@ -586451,10 +586947,14 @@
    "second_redos": 3,
    "second_hint": "- The Lean states everything over the field ZMod 2 (subspaces are Submodule (ZMod 2) (Fin n → ZMod 2), and spanEvent/nontrivial take spans over ZMod 2), but the paper fixes a large prime field F := Z/pZ with |F| = p > n^{n/2} (Section 2, eq. (F-size)) and explicitly says 'Henceforth we fix the finite field F, and shall work over the finite field F instead of over R', so all notions of span, subspace, hyperplane are over F. Since -1 = 1 in ZMod 2, the Lean cube {x | ∀ i, x i = 1 ∨ x i = -1} is the single point (1,…,1), whereas the paper's discrete cube {-1,1}^n ⊂ F^n has 2^n points. Consequently \n- Lean's probA n V (its rendering of P(A_V)) counts all n-tuples of vectors from the entire ambient space (Fin n → ZMod 2)^n whose span equals V, divided by 2^{n*n}. The paper defines P(A_V) as the probability that X_1,…,X_n span V, where the X_i are iid and uniform on the discrete cube {-1,1}^n only (Section 2: 'let A_V denote the event that X_1,…,X_n span V', with X 'distributed uniformly on this cube'). The Lean samples the vectors from the whole vector space instead of the cube (its cube being a singleton), so probA is not the paper's P(A_V).",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "禁止使用 sorry（第 101 行第 3 列：sorry）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3562.claim_4": {
@@ -587098,10 +587598,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3562.claim_11": {
@@ -613886,7 +614390,8 @@
      "user": "desk-ai",
      "issue": 3609,
      "module": "Sub.S3609s20",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -614762,6 +615267,10 @@
     "errors": [
      "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3613.claim_6": {
@@ -615544,7 +616053,7 @@
    },
    "ai_differ": {
     "tries": 1,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3613.claim_15": {
@@ -615727,7 +616236,7 @@
    },
    "ai_differ": {
     "tries": 1,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3613.claim_17": {
@@ -616728,6 +617237,10 @@
      "No goals to be solved",
      "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  Audit.A3613.nIS ?G\nin the target expression\n  ↑(Audit.A3613s27.iNum G) ≤ Audit.A3613s27.edgeProd G\n\ncase mp\nh : Audit.A3613.claim_27\nV : Type\ninst : Fintype V\nhV : DecidableEq V\nG : SimpleGraph V\nhp : ∀ (v : V), Audit.A3613s27.degO"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3613.claim_28": {
@@ -621268,7 +621781,8 @@
      "user": "desk-ai",
      "issue": 3622,
      "module": "Sub.S3622s25",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -621816,7 +622330,8 @@
      "user": "desk-ai",
      "issue": 3622,
      "module": "Sub.S3622s33",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -622196,12 +622711,16 @@
    "second_redone": "2026-12-16T03:33:39Z",
    "second_hint": "- Lean universally quantifies over arbitrary functions \\u0393, d, and e with no defining relations between them. The paper, in the Proof of Theorem 3 on p. 6, defines \\u0393(u) as the neighbors of u in a graph G, d(v) as degree in G, and e(A,B) as the number of A-B edges in G.\n- Lean omits the hypotheses that G contains no B_{k+1} and no K_{2,l+1}, stated immediately before equation (9) in the Proof of Theorem 3, as well as the standing assumption 0\\u2264k\\u2264l from Theorem 3. Instead it adds the hypothesis \\u2200v\\u2208A, v\\u2208V \\u2192 d(v)\\u2265k+1, which the paper does not state.\n- Lean quantifies over an unrelated n and uses V.card in the final factor (V.card-d(u)-1)l. The paper's equation (9) uses (n-d(u)-1)l, where n is the order of G and V=V(G), so n=|V| by definition.",
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `rcases` failed: `injective'✝ : ∀ ⦃a₁ a₂ : Bool ⊕ Fin m⦄, f a₁ = f a₂ → a₁ = a₂` is not an inductive datatype",
-     "Tactic `rcases` failed: `injective'✝ : ∀ ⦃a₁ a₂ : Bool ⊕ Fin m⦄, f a₁ = f a₂ → a₁ = a₂` is not an inductive datatype",
-     "Application type mismatch: The argument\n  hkl\nhas type\n  DecidableRel G.Adj\nof sort `Type` but is expected to have type\n  k ≤ l\nof sort `Prop` in the application\n  h (Fin n) G k l hkl"
+     "禁止使用 sorry（第 30、34、39 行，首处第 30 行第 5 列：sorry）",
+     "禁止使用 namespace（第 10 行第 1 列：namespace AuditSolution）",
+     "禁止使用 end（第 36 行第 1 列：end AuditSolution）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3622.claim_39": {
@@ -624549,10 +625068,14 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "正文里要有 theorem solution : <目标> := …"
+     "回复里没有 Lean 代码块"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3629.claim_3": {
@@ -624625,10 +625148,15 @@
    },
    "second_redos": 3,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "Type mismatch\n  h\nhas type\n  Audit.A3629.claim_3\nbut is expected to have type\n  Audit.A3629s3.claim_1",
+     "Type mismatch\n  h\nhas type\n  Audit.A3629s3.claim_1\nbut is expected to have type\n  Audit.A3629.claim_3"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3629.claim_4": {
@@ -625339,10 +625867,14 @@
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "回复里没有 Lean 代码块"
+     "Tactic `rfl` failed: The left-hand side\n  Audit.A3629.claim_11\nis not definitionally equal to the right-hand side\n  Audit.A3629s11.claim_1\n\n⊢ Audit.A3629.claim_11 ↔ Audit.A3629s11.claim_1"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3629.claim_12": {
@@ -625418,10 +625950,16 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\n⊢ Audit.A3629.claim_12 ↔ Audit.A3629s12.claim_1"
+     "unsolved goals\ncase left.left\nh : Audit.A3629.claim_12\nn : ℕ\nA : Matrix (Fin n) (Fin n) ℝ\nα : Finset (Fin n)\nhsym : ∀ (i j : Fin n), A i j = A j i\nhnonneg : ∀ (i j : Fin n), 0 ≤ A i j\nhirr : Audit.A3629s12.isIrredAdj A\nhproper : α ⊂ Finset.univ\nhcard : 2 ≤ α.card\nk : ℕ := α.card\nhk : k ≤ n\nhkn : k <",
+     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase left.right\nh : Audit.A3629.claim_12\nn : ℕ\nA : Matrix (Fin n) (Fin n) ℝ\nα : Finset (Fin n)\nhsym : ∀ (i j : Fin n), A i j = A j i\nhnonneg : ∀ (i j : Fin n), 0 ≤ A i j\nhirr : Audit.A3629s12.isIrredA",
+     "No goals to be solved"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3629.claim_13": {
@@ -637657,7 +638195,13 @@
     "public": false,
     "step": ""
    },
-   "second_redos": 2
+   "second_redos": 2,
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "回复里没有 Lean 代码块"
+    ]
+   }
   },
   "A3637.claim_32": {
    "id": "A3637.claim_32",
@@ -641901,7 +642445,8 @@
      "user": "desk-ai",
      "issue": 3647,
      "module": "Sub.S3647s20",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -662881,10 +663426,14 @@
    },
    "second_redos": 3,
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "正文里要有 theorem solution : <目标> := …"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3673.claim_25": {
@@ -663199,7 +663748,8 @@
      "user": "desk-ai",
      "issue": 3647,
      "module": "Sub.S3647s20",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -689527,6 +690077,10 @@
      "禁止使用 sorry（第 15、16 行，首处第 15 行第 5 列：sorry）",
      "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5、6 行，首处第 5 行第 1 列：set_option autoImplicit false）"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3748.claim_26": {
@@ -712814,7 +713368,8 @@
      "user": "desk-ai",
      "issue": 3764,
      "module": "Sub.S3764s7",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -716547,7 +717102,8 @@
      "user": "desk-ai",
      "issue": 3770,
      "module": "Sub.S3770s25",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -717760,7 +718316,8 @@
      "user": "desk-ai",
      "issue": 3770,
      "module": "Sub.S3770s38",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -719632,7 +720189,7 @@
      "issue": 3138,
      "module": "Sub.S3138s12",
      "at": "2026-12-15T20:02:08Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -740561,7 +741118,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3791.claim_26": {
@@ -756799,7 +757356,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3806.claim_42": {
@@ -760330,7 +760887,13 @@
     "public": false,
     "step": ""
    },
-   "second_redone": "2026-12-15T14:17:31Z"
+   "second_redone": "2026-12-15T14:17:31Z",
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "正文里要有 theorem solution : <目标> := …"
+    ]
+   }
   },
   "A3807.claim_44": {
    "id": "A3807.claim_44",
@@ -760959,7 +761522,7 @@
      "issue": 3807,
      "module": "Sub.S3807s65",
      "at": "2026-12-15T17:24:31Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -772608,7 +773171,7 @@
      "issue": 3818,
      "module": "Sub.S3818s15",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -778985,7 +779548,7 @@
      "issue": 3458,
      "module": "Sub.S3458s3",
      "at": "2026-12-15T01:09:59Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -803122,7 +803685,7 @@
      "issue": 3894,
      "module": "Sub.S3894s2",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -804167,7 +804730,8 @@
      "user": "desk-ai",
      "issue": 3908,
      "module": "Sub.S3908s11",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -805890,7 +806454,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "已到本轮时长上限（TimeoutError）"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    }
   },
   "A3913.claim_17": {
@@ -825034,7 +825598,7 @@
      "issue": 3922,
      "module": "Sub.S3922s97",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -827960,7 +828524,7 @@
      "issue": 3923,
      "module": "Sub.S3923s41",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -834721,7 +835285,7 @@
      "issue": 3894,
      "module": "Sub.S3894s2",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -834842,7 +835406,7 @@
      "issue": 3818,
      "module": "Sub.S3818s15",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -834940,7 +835504,7 @@
      "issue": 3266,
      "module": "Sub.S3266s41",
      "at": "2026-12-15T11:17:21Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -840353,7 +840917,7 @@
      "issue": 4134,
      "module": "Sub.S4134",
      "at": "2026-12-15T14:49:06Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -841141,7 +841705,7 @@
      "issue": 3922,
      "module": "Sub.S3922s97",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -842743,7 +843307,7 @@
      "issue": 3923,
      "module": "Sub.S3923s41",
      "at": "2026-12-15T11:44:50Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -882581,7 +883145,7 @@
      "issue": 3807,
      "module": "Sub.S3807s65",
      "at": "2026-12-15T17:24:31Z",
-     "nv_tries": 3
+     "nv_tries": 4
     }
    ],
    "reports": [],
@@ -926399,7 +926963,8 @@
      "user": "desk-ai",
      "issue": 3770,
      "module": "Sub.S3770s38",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -931786,7 +932351,8 @@
      "user": "desk-ai",
      "issue": 3622,
      "module": "Sub.S3622s33",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -932254,7 +932820,8 @@
      "user": "desk-ai",
      "issue": 3770,
      "module": "Sub.S3770s25",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -935203,7 +935770,8 @@
      "user": "desk-ai",
      "issue": 3764,
      "module": "Sub.S3764s7",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -935580,7 +936148,8 @@
      "user": "desk-ai",
      "issue": 2431,
      "module": "Sub.S2431s1",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -940534,7 +941103,13 @@
     "public": false,
     "step": ""
    },
-   "frozen_at": "2026-12-16T08:58:57Z"
+   "frozen_at": "2026-12-16T08:58:57Z",
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
+   }
   },
   "A4499.claim_2": {
    "id": "A4499.claim_2",
@@ -940560,7 +941135,8 @@
      "user": "yuzhou4500-create",
      "issue": 4668,
      "module": "Sub.S4668",
-     "at": "2026-12-16T08:55:27Z"
+     "at": "2026-12-16T08:55:27Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -941317,7 +941893,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -941359,8 +941935,10 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": []
+    "tries": 4,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
    },
    "frozen_at": "2026-12-16T09:00:20Z"
   },
@@ -941384,7 +941962,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -941506,7 +942084,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -941532,7 +942110,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -941558,7 +942136,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -941584,7 +942162,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -941610,7 +942188,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -942125,7 +942703,8 @@
      "user": "desk-ai",
      "issue": 3609,
      "module": "Sub.S3609s20",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -942842,7 +943421,8 @@
      "user": "desk-ai",
      "issue": 3622,
      "module": "Sub.S3622s25",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -942930,7 +943510,8 @@
      "user": "desk-ai",
      "issue": 3908,
      "module": "Sub.S3908s11",
-     "at": "2026-12-16T08:34:09Z"
+     "at": "2026-12-16T08:34:09Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -944371,7 +944952,8 @@
      "user": "yuzhou4500-create",
      "issue": 4668,
      "module": "Sub.S4668",
-     "at": "2026-12-16T08:55:27Z"
+     "at": "2026-12-16T08:55:27Z",
+     "nv_tries": 1
     }
    ],
    "reports": [],
@@ -946516,6 +947098,86 @@
      "effort": "persistent"
     }
    },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2817s2.claim_1": {
+   "id": "A2817s2.claim_1",
+   "form": "A2817s2",
+   "paper": "1012.5480",
+   "user": "desk-ai",
+   "label": "Lemma 4.6",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2527s5.claim_1": {
+   "id": "A2527s5.claim_1",
+   "form": "A2527s5",
+   "paper": "1908.06587",
+   "user": "desk-ai",
+   "label": "Equation (27), PDF p. 4, convolution [TeX eq25], with generating series (29), PDF p. 5 [TeX eq27]",
+   "original": "$b_{n,\\lambda}^*(x)=\\sum_{l=0}^n \\binom{n}{l} b_{l,\\lambda}^* (x)_{n-l}, \\;\\;(n\\geq 0)$, where $(x)_0=1$, $(x)_n=x(x-1)\\cdots(x-n+1)$, $b_{l,\\lambda}^*=b_{l,\\lambda}^*(0)$. Let $\\alpha=k\\in\\mathbb{N}$. $\\sum_{n=0}^{\\infty} b_{n,\\lambda}^{*(k)} (x) \\frac{t^n}{n!} =\\left( \\frac{(1+t)-(1+t)^{-1}}{\\log_\\lambda(1+t)}\\right)^k (1+t)^x$.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2866s3.claim_1": {
+   "id": "A2866s3.claim_1",
+   "form": "A2866s3",
+   "paper": "1006.5440",
+   "user": "desk-ai",
+   "label": "Lemma 2",
+   "original": "The Bron--Kerbosch algorithm using the Tomita et al. pivoting strategy generates all and only maximal cliques containing all vertices in $R$, some vertices in $P$, and no vertices in $X$, without duplication.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2775s1.claim_1": {
+   "id": "A2775s1.claim_1",
+   "form": "A2775s1",
+   "paper": "0709.1663",
+   "user": "desk-ai",
+   "label": "Lemma A3",
+   "original": "Suppose that $X$ and $Y$ are random variables which are $\\mathcal G-$ and $\\mathcal H-$ measurable, respectively, and that $E|X|^p<\\infty$, $E|Y|^q<\\infty,$ where $p,\\ q>1,$ $p^{-1}+q^{-1}<1$. Then\n\\beginn\n|EXY-EXEY|\\le 8\\|X\\|_p\\|Y\\|_q\\Big\\{\\sup\\limits_{A\\in \\mathcal G,B\\in \\mathcal H}|P(AB)-P[A]P[B]|\\Big\\}^{1-p^{-1}-q^{-1}}.\n\\endn",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
    "view": {
     "equiv": false,
     "confirmed": false,
