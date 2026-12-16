@@ -27,6 +27,7 @@ import agents  # noqa: E402
 import ci  # noqa: E402
 import desk  # noqa: E402
 import lean_check  # noqa: E402
+import venue  # noqa: E402
 
 STATE = 'lean.json'
 PACKAGE = True   # 审计包规则：支持先交纯陈述过审冻结，再用 solve A<n> 批量补证明/反例（也可在 formalise 时顺手附带）；逐条审核冻结
@@ -1603,13 +1604,34 @@ def apply_ai(s, v, write=False):
                    + (f'（维护者核对时记的是{c["severity"]}，以维护者为准）' if c.get('severity') and c['severity'] != j.get('severity') else '')
                    + '。这条维护者已经核对过，公示状态不变。')
         elif j['passed']:
+            jm = ver.get('journal') or {}
+            j_note = ''
+            if jm.get('doi'):
+                vname = jm.get('venue') or '正式出版版'
+                if jm.get('checked'):
+                    j_note = f'；开放获取期刊版（{vname}，{jm["doi"]}）与勘误记录均已核对无改正'
+                else:
+                    j_note = f'；Crossref/OpenAlex 期刊勘误库未查到勘误（该文已发表于 {vname}，{jm["doi"]}，期刊正式版全文受付费墙限制未比对，L3 人工核实时需复核出版版）'
+            else:
+                j_note = '；期刊勘误库未查到勘误'
             msg = (f'`{c["id"]}` 通过了自动关卡：定性为{c["severity"]}' +
                    ('（第一次判断不是实质性，直接采用，没再请另一家模型）' if j.get('single') else '' if j.get('agree') else '（前两次判断不一致，第三家模型看过两边理由后再判，三票取中间那档）') +
-                   f'；arXiv 最新版 {ver.get("latest")} 没有改这条；按论文定义写的 Python 重算确认了反例。'
+                   f'；arXiv 最新版 {ver.get("latest")} 没有改这条{j_note}；按论文定义写的 Python 重算确认了反例。'
                    f'已公示，进了问题页。觉得形式化写错了请开 `misformal {c["id"]}`，这条会先撤下，等审计台 AI 复核；'
                    f'觉得定性判错了，可以开 `[异议] ` issue。')
         elif ver.get('corrected_in'):
-            msg = f'`{c["id"]}` 在 arXiv {ver["corrected_in"]} 里已经改了，记为「已在 {ver["corrected_in"]} 改正」，不进展示厅。'
+            where = str(ver['corrected_in'])
+            if re.fullmatch(r'v\d+', where):
+                msg = f'`{c["id"]}` 在 arXiv {where} 里已经改了，记为「已在 {where} 改正」，不进展示厅。'
+            else:
+                msg = f'`{c["id"]}` 已在 {where} 改正，记为「已在 {where} 改正」，不进展示厅。'
+        elif ver.get('erratum_pending'):
+            errata = ((ver.get('journal') or {}).get('errata') or [])
+            lines = [f'- {e.get("title") or e.get("doi")}' + (f'（{e["url"]}）' if e.get('url') else '') for e in errata[:3]]
+            msg = (f'`{c["id"]}` 暂不自动公示：查到这篇论文有已发表的勘误/勘正记录，但 CI 无法自动读取全文核对：\n'
+                   + ('\n'.join(lines) + '\n' if lines else '')
+                   + f'请维护者核对勘误后评论 `/checked {c["id"]}`（勘误未修此条，放行公示）或 '
+                   + f'`/corrected {c["id"]} <勘误年份与 DOI>`（勘误已修此条，撤回不公示）。')
         else:
             msg = (f'`{c["id"]}` 没通过自动关卡（{"重算没确认反例" if not (j.get("recompute") or {}).get("ok") else "版本核对没通过"}），'
                    f'不进问题页。审计台 AI 下一轮会再试；觉得是形式化写错了，可以开 `misformal {c["id"]}`。')
@@ -2299,6 +2321,40 @@ def maintain():
         return ci.say(f'维护者确认 {f["paper"]} 暂时没法形式化，' + ('已移出待领池。' if gone else '它已经不在待领池里了。')
                       + f'理由不再成立时，可以开 `add {f["paper"]}` 推荐回来。')
     words = os.environ.get('COMMENT', '').split()
+    if cmd == '/corrected':
+        # 支持一次点名一条或多条：/corrected A2490.claim_4 A2515.claim_1 2013 期刊勘误 (10.1016/j.jnt.2012.08.002)
+        # 或在单条命题 issue 下省略编号：/corrected 2013 期刊勘误 (10.1016/j.jnt.2012.08.002)
+        cids, rest_idx = [], 1
+        while rest_idx < len(words) and re.fullmatch(r'A\d+\.claim_\d+', words[rest_idx]):
+            cids.append(words[rest_idx])
+            rest_idx += 1
+        if not cids and kind in ('prove', 'refute', 'misformal') and groups:
+            cids = [f'A{groups[0]}.{groups[1]}']
+        where = ' '.join(words[rest_idx:]).strip()[:200]
+        if not cids or not where:
+            return ci.say('用法：`/corrected [A<n>.claim_k ...] <版本或期刊勘误说明>`，例如 `/corrected A2490.claim_4 2013 期刊勘误 (10.1016/j.jnt.2012.08.002)`')
+        missing = [x for x in cids if x not in s['claims']]
+        if missing:
+            return ci.say(f'没有 {", ".join(missing)}')
+        now = ci.now()
+        who = os.environ.get('COMMENTER', '')
+        for x in cids:
+            cx = s['claims'][x]
+            j = cx.setdefault('judge', {})
+            v = j.setdefault('version', {})
+            v['ok'] = False
+            v['corrected_in'] = where
+            v['corrected_by'] = who
+            v['corrected_at'] = now
+            v.pop('erratum_pending', None)
+            j['passed'] = False
+            j.pop('publish_at', None)
+            cx.pop('checked', None)
+            cx.pop('recompute_error', None)
+        save_state(s)
+        sync(s)
+        listed = '、'.join(f'`{x}`' for x in cids)
+        return ci.say(f'维护者核对确认：{listed} 已在 **{where}** 改正，记为「已在 {where} 改正」，已撤出展示厅并相应收回「找到论文的错」积分。')
     if len(words) > 1 and re.fullmatch(r'A\d+\.claim_\d+', words[1]):   # 在任何 issue 下都可以点名：/retire A<n>.claim_k
         cid = words[1]
     elif kind in ('prove', 'refute', 'misformal') and groups:
@@ -2324,6 +2380,8 @@ def maintain():
         msg = f'维护者核对了原文，`{cid}` 的写法没问题。接着走自动关卡（定性、核对版本、重算），通过后公示。'
     elif cmd == '/checked' and c['status'] == 'refuted' and confirmed(c, s):
         c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now(), version='manual')
+        if c.get('judge') and isinstance(c['judge'].get('version'), dict):
+            c['judge']['version'].pop('erratum_pending', None)
         msg = (f'维护者核对了最新版（和已发表版本的勘误），这条没有改正。`{cid}` 记为 **Lean 确认**{model_note(s, c["paper"])}，进入展示厅。'
                f'仍需人工核实（L3）和联系作者（L4）。')
     elif cmd in ('/misprint', '/minor', '/substantive') and c['status'] == 'refuted':
@@ -2337,19 +2395,29 @@ def maintain():
             except Exception as e:  # noqa: BLE001
                 latest, msg = None, msg + f'\n\n查 arXiv 最新版没成功（{str(e)[:200]}），核对后请评论 /checked。'
             if latest == have:
-                c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now(), version=latest)
-                msg += ((f'\n\n这篇没有 arXiv 版本，以出版版为准（勘误由人工查）。' if have == ci.PUBLISHED else
-                         f'\n\n机器人核对了 arXiv：最新版就是形式化依据的 {have}。')
-                        + f'记为 **Lean 确认**{model_note(s, c["paper"])}，进入展示厅。'
-                        f'仍需人工核实（L3）和联系作者（L4）。')
+                try:
+                    pub = venue.find_published_and_errata(c['paper']) or {}
+                except Exception:  # noqa: BLE001
+                    pub = {}
+                errata = pub.get('errata') or []
+                if errata:
+                    elines = '\n'.join(f'- {e.get("title") or e.get("doi")}' + (f'（{e["url"]}）' if e.get('url') else '') for e in errata[:3])
+                    msg += (f'\n\n查到该论文存在已发表的期刊勘误/勘正记录，暂不自动进展示厅：\n{elines}\n'
+                            f'请核对后评论 `/checked {cid}`（未改正，放行）或 `/corrected {cid} <勘误说明>`（已改正，不进展示厅）。')
+                else:
+                    c['checked'] = dict(user=os.environ.get('COMMENTER', ''), at=ci.now(), version=latest)
+                    msg += ((f'\n\n这篇没有 arXiv 版本，以出版版为准（期刊勘误库未查到勘误）。' if have == ci.PUBLISHED else
+                             f'\n\n机器人核对了 arXiv（最新版即 {have}）与期刊勘误库（未查到勘误）。')
+                            + f'记为 **Lean 确认**{model_note(s, c["paper"])}，进入展示厅。'
+                            f'仍需人工核实（L3）和联系作者（L4）。')
             elif latest:
                 msg += (f'\n\narXiv 已有新版本 {latest}（形式化依据的是 {have}）。请维护者看新版是否改了这条：'
-                        f'没改就评论 /checked；改了就记为「已在 {latest} 改正」，不进展示厅。')
+                        f'没改就评论 /checked；改了就评论 `/corrected {cid} {latest}`。')
         elif not confirmed(c, s):
             msg += '\n\n还没有独立第二版的等价证明，等价通过后再定性一次，机器人才会核对版本。'
     else:
-        return ci.say('可用：/retire；公示前复核没结论时 /faithful；对已证伪的命题 /misprint、/minor、/substantive（证伪且有等价的第二版时，同时核对 arXiv 最新版）；'
-                      '有新版本时 /checked；formalise issue 下 /unformalisable、/freeze claim_k')
+        return ci.say('可用：/retire；公示前复核没结论时 /faithful；对已证伪的命题 /misprint、/minor、/substantive（证伪且有等价的第二版时，同时核对 arXiv 最新版与期刊勘误）；'
+                      '核对无改正时 /checked；新版或期刊勘误已改正时 `/corrected [A<n>.claim_k ...] <来源>`；formalise issue 下 /unformalisable、/freeze claim_k')
     save_state(s)
     sync(s)
     ci.say(msg)
@@ -2576,10 +2644,15 @@ def audited_papers(s):
     return out
 
 
+def corrected_in(c):
+    """这条命题是否已被新版本或期刊勘误改正（返回改正位置说明，未改正返回空串）。"""
+    return str(((c.get('judge') or {}).get('version') or {}).get('corrected_in') or '').strip()
+
+
 def substantive_settled(c):
     """计分用：这条 Lean 确认的问题已经定性为实质性——维护者亲自定的或亲自核对过（/checked），或自动关卡判实质性且通过。
-    还没定性（没有 judge）、关卡没过、或定为笔误 / 轻微的，都只算基础档，免得先给高分再扣回。"""
-    if c.get('severity', '实质性') != '实质性' or needs_rejudge(c):   # 两档时代的实质性要按三档重判，判完再补
+    还没定性（没有 judge）、关卡没过、已被新版本/勘误改正、或定为笔误 / 轻微的，都只算基础档（或不算问题），免得先给高分再扣回。"""
+    if corrected_in(c) or c.get('severity', '实质性') != '实质性' or needs_rejudge(c):   # 两档时代的实质性要按三档重判，判完再补
         return False
     return (c.get('severity_by') == 'maintainer' or bool(c.get('checked'))
             or bool((c.get('judge') or {}).get('passed')))
@@ -2671,7 +2744,7 @@ def credits(s, mult=lambda paper: 1, recs=None):
         main = ((s['forms'].get(c['form']) or {}).get('coverage') or {}).get('main') or paper_main.get(c['paper'])
         if main and ci.same(main, c['label']) and proof_counts(c, s):   # 证出论文的主定理
             award('main', c, round(P['main'] * m), c.get('result'))
-        if not confirmed(c, s) or gate_pending(c):   # 公示前的写法复核没过，先不给（过了再给，免得作废后掉分）
+        if not confirmed(c, s) or gate_pending(c) or corrected_in(c):   # 公示前的写法复核没过、或已在最新版/期刊勘误改正，不计「找到错」分
             continue
         r = c.get('result') or {}
         # 先记基础档、定性后只升不降：Lean 确认时先按笔误那档（problem_misprint）给；自动关卡判为实质性且通过
