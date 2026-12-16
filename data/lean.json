@@ -100997,7 +100997,11 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_cover": {
+    "tries": 1,
+    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   }
   },
   "A4346s18": {
    "id": "A4346s18",
@@ -953090,6 +953094,12 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
    }
   },
   "A4416.claim_2": {
@@ -953250,7 +953260,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 1,
+    "tries": 2,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -953290,7 +953300,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 1,
+    "tries": 2,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -953320,7 +953330,8 @@
      "user": "desk-ai",
      "issue": 4421,
      "module": "Sub.S4421s3",
-     "at": "2026-12-16T13:49:47Z"
+     "at": "2026-12-16T13:49:47Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -953372,11 +953383,49 @@
    "label": "Proposition 2.3",
    "original": "For all $n, r \\in \\nat$, $\\left(\\frac{n}{r} \\right) ^{r} \\le \\binom{n}{r} \\le \\frac{n^r}{r!} \\le \\left(\\frac{en}{r} \\right) ^{r}$.（Proposition 2.3 照印刷版：对全部正整数 n、r，无 r≤n 限定）",
    "plain": "照印刷版编码：对全部正整数 n、r（0<n、0<r 为本文自然数约定）三段链成立，商为实数、组合数为 Nat.choose 的实数像。该印刷版为假：n=1、r=2 时左端 (1/2)^2=1/4 而 C(1,2)=0，附 refute。疑印刷省略 r≤n 约定（第 2 节语境默认 r≤n），此处按 as-printed 只写印刷版、不另写本意版，仅在此指出疑似笔误。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
+   "status": "refuted",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-16T13:54:09Z",
+     "issue": 4421
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4421s4.claim_1",
+     "user": "desk-ai",
+     "issue": 4421,
+     "module": "Sub.S4421s4",
+     "at": "2026-12-16T13:54:09Z"
+    }
+   ],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 4421,
+     "at": "2026-12-16T13:54:10Z",
+     "status": "open",
+     "auto": true,
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+    }
+   ],
+   "result": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 4421,
+    "at": "2026-12-16T13:54:09Z",
+    "module": "Audit.A4421",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "muse-ember-1.1",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -953392,10 +953441,19 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_review"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
+   },
+   "frozen_at": "2026-12-16T13:54:09Z",
+   "severity": "实质性",
+   "ai_misformal": {
+    "tries": 0
    }
   },
   "A4421.claim_5": {
@@ -953406,11 +953464,40 @@
    "label": "Proposition 2.4",
    "original": "For every $x\\in \\R$ such that $|x| \\le 1/2$, $e^{x - x^2} \\le 1 + x \\le e^x$.（Proposition 2.4 照印刷版）",
    "plain": "编码：∀ x:ℝ, |x|≤1/2 → exp(x−x^2) ≤ 1+x ∧ 1+x ≤ exp(x)。已 prove：右段为 Real.add_one_le_exp；左段等价于 log(1+x) ≥ x−x^2，对 φ(x)=log(1+x)−x+x^2 在 [−1/2,0] 上抗单调、[0,1/2] 上单调（φ'(x)=x(1+2x)/(1+x)，antitoneOn/monotoneOn_of_deriv），φ(0)=0 得证。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-16T13:54:09Z",
+     "issue": 4421
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4421s5.claim_1",
+     "user": "desk-ai",
+     "issue": 4421,
+     "module": "Sub.S4421s5",
+     "at": "2026-12-16T13:54:09Z"
+    }
+   ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 4421,
+    "at": "2026-12-16T13:54:09Z",
+    "module": "Audit.A4421",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "muse-ember-1.1",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -953426,11 +953513,16 @@
     }
    },
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": []
+   },
+   "frozen_at": "2026-12-16T13:54:09Z"
   },
   "A4421.claim_6": {
    "id": "A4421.claim_6",
@@ -953464,6 +953556,12 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
    }
   },
   "A4421.claim_7": {
@@ -953484,6 +953582,12 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
    }
   },
   "A4346s18.claim_1": {
@@ -979914,7 +980018,8 @@
      "user": "desk-ai",
      "issue": 4421,
      "module": "Sub.S4421s3",
-     "at": "2026-12-16T13:49:47Z"
+     "at": "2026-12-16T13:49:47Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -979936,11 +980041,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4421.claim_4",
+     "user": "desk-ai",
+     "issue": 4421,
+     "module": "Sub.S4421s4",
+     "at": "2026-12-16T13:54:09Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -979956,11 +980069,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4421.claim_5",
+     "user": "desk-ai",
+     "issue": 4421,
+     "module": "Sub.S4421s5",
+     "at": "2026-12-16T13:54:09Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
