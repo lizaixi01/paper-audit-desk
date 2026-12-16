@@ -79226,13 +79226,7 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0,
-    "deferred": {
-     "claims": [
-      "A3980.claim_2"
-     ],
-     "why": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
-    }
+    "tries": 1
    },
    "coverage": {
     "results": [
@@ -273879,7 +273873,7 @@
    },
    "recompute_tries": 1,
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
@@ -713809,7 +713803,7 @@
     ]
    },
    "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX",
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he",
    "judge_held": {
     "votes": [
      {
@@ -831512,8 +831506,17 @@
    "label": "Theorem 2",
    "original": "The representation of $n$-planes $P\\in G(m,n)$ by their projection matrices $\\bar{\\mathcal P}$ gives an isometric embedding of $G(m,n)$ into a sphere of radius $\\sqrt{n(m-n)/n}$ in $\\RR^D$, $D= {\\binom{m+1}{2}} -1$, with $d_c (P,Q) = \\frac{1}{\\sqrt{2}} \\| \\mathcal P - \\mathcal Q \\|$.",
    "plain": "定理 2 的印刷版。读法：$G(m,n)$ 里的 $n$ 维平面用它的正交投影矩阵表示，即实 $m\\times m$ 对称幂等矩阵 $P$（$P^{\\mathsf T}=P$、$P^2=P$、$\\operatorname{tr}P=n$）；$\\mathcal P,\\mathcal Q$ 是两个平面的投影矩阵，$\\bar{\\mathcal P}=\\mathcal P-\\frac{n}{m}I_m$；$\\|M\\|$ 是 Frobenius 范数 $\\sqrt{\\sum_{i,j}M_{ij}^2}$。命题由三部分组成：表示的单射性、$d_c(P,Q)=\\frac1{\\sqrt2}\\|\\mathcal P-\\mathcal Q\\|$、球面半径（写成等价的 $\\|\\bar{\\mathcal P}\\|^2=n(m-n)/n$）。Lean 里 $d_c$ 用论文式 (32) 的等价刻画 $d_c^2=n-\\operatorname{tr}(\\mathcal P\\mathcal Q)=\\sum_i\\sin^2\\theta_i$（Mathlib 没有主角度 API）。$D=\\binom{m+1}{2}-1$ 是迹为零的对称矩阵空间的维数，没有单独写进命题。印刷的半径 $\\sqrt{n(m-n)/n}$ 与正文图 15 说明里的 $\\sqrt{n(m-n)/m}$ 矛盾，像笔误；按 as_printed 规则照印刷版写，并附反例 refute_claim_2（$m=2,n=1$ 时印刷版给半径 1，实际 $\\|\\bar{\\mathcal P}\\|^2=1/2$）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3980,
+     "verdict": "problem",
+     "note": "Theorem 2 states that the de-traced projection representation gives an isometric embedding into a sphere in ℝ^D, where D = binom(m+1,2) − 1; the Lean proposition instead lists three matrix identities and never mentions D or that ambient-space conclusion. The printed radius √(n(m−n)/n) is retained, including the paper’s apparent n-versus-m typographical error, so that particular misprint is not silently corrected.",
+     "readback": "For positive natural numbers m and n with n ≤ m, any two real symmetric idempotent m-by-m matrices P and Q of trace n satisfy injectivity after subtracting (n/m)I, the chordal-distance identity √(n − trace(PQ)) = √(frobSq(P−Q)/2), and the squared-norm identity frobSq(P−(n/m)I) = n(m−n)/n.",
+     "at": "2026-12-16T09:27:33Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -831536,7 +831539,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:27:33Z"
   },
   "A3980.claim_3": {
    "id": "A3980.claim_3",
