@@ -765125,21 +765125,50 @@
     }
    },
    "frozen_at": "2026-12-14T23:04:39Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 1,
    "second_redone": "2026-12-16T06:17:15Z",
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "In Section 13 (Open problems), Hillar-Lim cite Higham Theorem 6.5 for the matrix analogue min_{det X=0}||A-X||=||A^{-1}||^{-1} as motivation for the condition-number conjecture, but as formalised the printed claim makes the inverse X=A^{-1} itself singular, refuted already by A=X=I_1. This is a motivational side remark in the open-problems discussion, not a lemma used for the paper's NP-hardness theorems. Replacing it by the cited distance formula repairs the analogy, and the main theorem is unaffected.",
+      "provider": "free",
+      "model": "meta/muse-ember-1.1:free"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 1\nA = [[Fraction(1, 1)]]  det(A) = 1  (nonzero, so A is non-singular)\nX = A^{-1} = [[Fraction(1, 1)]]\nA*X = [[Fraction(1, 1)]]  X*A = [[Fraction(1, 1)]]  I = [[Fraction(1, 1)]]\ndet(A^{-1}) = 1  but feasibility det(X)=0 requires 0\nA^{-1} is feasible: False\n||A - A^{-1}||_{2,2} = 0\ntrue min over det(Y)=0 is ||A-0||_{2,2} = 1\n||A^{-1}||_{2,2}^{-1} = 1\nThe claimed minimizer A^{-1}=[1] has determinant 1 != 0, so it is not feasible for min_{det(X)=0}; the printed minimizer claim fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\ndef mat_mul(A, B):\n    return [[sum(A[i][k] * B[k][j] for k in range(len(B)))\n             for j in range(len(B[0]))] for i in range(len(A))]\n\ndef det1(M):\n    assert len(M) == 1 and len(M[0]) == 1\n    return M[0][0]\n\n# Instance used in the Lean refutation: n = 1, A = [1], X = A^{-1} = [1].\nn = 1\nA = [[Fraction(1)]]\nX = [[Fraction(1)]]  # inverse of A\nI = [[Fraction(1)]]\n\nprint(\"n =\", n)\nprint(\"A =\", A, \" det(A) =\", det1(A), \" (nonzero, so A is non-singular)\")\nprint(\"X = A^{-1} =\", X)\nprint(\"A*X =\", mat_mul(A, X), \" X*A =\", mat_mul(X, A), \" I =\", I)\nassert mat_mul(A, X) == I and mat_mul(X, A) == I\n\n# The printed text says the constrained problem\n#   min_{det(X)=0} ||A-X||_{2,2} = ||A^{-1}||_{2,2}^{-1}\n# \"has solution given by its inverse X = A^{-1}\".\n# Hence that claimed minimizer must be feasible, i.e. det(X) must be 0.\nclaimed_det = det1(X)\nprint(\"det(A^{-1}) =\", claimed_det, \" but feasibility det(X)=0 requires 0\")\nprint(\"A^{-1} is feasible:\", claimed_det == 0)\n\n# Exact 1x1 spectral norms are absolute values.\ndef norm22(M):\n    return abs(M[0][0])\n\ndistance_claimed = norm22([[A[0][0] - X[0][0]]])          # ||A - A^{-1}||\nrhs_value = Fraction(1, 1) / norm22(X) if norm22(X) != 0 else None  # ||A^{-1}||^{-1}\n\n# The actual feasible set for n=1: det(Y)=Y[0][0]=0, so Y=[0] uniquely.\nY = [[Fraction(0)]]\nassert det1(Y) == 0\ntrue_min = norm22([[A[0][0] - Y[0][0]]])                  # ||A-0||\n\nprint(\"||A - A^{-1}||_{2,2} =\", distance_claimed)\nprint(\"true min over det(Y)=0 is ||A-0||_{2,2} =\", true_min)\nprint(\"||A^{-1}||_{2,2}^{-1} =\", rhs_value)\nprint(\"The claimed minimizer A^{-1}=[1] has determinant 1 != 0, so it is not \"\n      \"feasible for min_{det(X)=0}; the printed minimizer claim fails on this instance.\")\n\nif det1(A) != 0 and mat_mul(A, X) == I and claimed_det != 0:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T07:59:47Z",
+    "passed": true,
+    "publish_at": "2026-12-16T07:59:47Z"
    }
   },
   "A3816.claim_71": {
