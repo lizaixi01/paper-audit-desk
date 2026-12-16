@@ -79782,7 +79782,38 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 0,
+    "deferred": {
+     "claims": [
+      "A3995.claim_11",
+      "A3995.claim_15",
+      "A3995.claim_21",
+      "A3995.claim_27",
+      "A3995.claim_28",
+      "A3995.claim_4",
+      "A3995.claim_5",
+      "A3995.claim_6"
+     ],
+     "why": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+    }
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.2",
+     "Proposition 1.3",
+     "Theorem 1.4",
+     "Lemma 3.1",
+     "Lemma 3.2",
+     "Lemma 3.3",
+     "Lemma 3.4",
+     "Corollary 4.1"
+    ],
+    "missing": [],
+    "main": "Theorem 1.2",
+    "at": "2026-12-16T10:27:51Z"
+   }
   },
   "A4007": {
    "id": "A4007",
@@ -275381,7 +275412,7 @@
    },
    "recompute_tries": 1,
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
@@ -837001,11 +837032,33 @@
    "label": "Theorem 1.1, p. 2",
    "original": "For any finite group $G$ of order $n$, $m(G)\\geq m(\\mathbb{Z}_n)$ and equality holds if and only if $G\\simeq\\mathbb{Z}_n,$ where $\\mathbb{Z}_n$ is the cyclic group of order $n.$",
    "plain": "G 是任意 n 阶有限群。m 是全体元素阶的倒数在实数中的和，Cn n 表示加法循环群 Z/nZ 的乘法记号。比较这两个和，等号当且仅当存在群同构。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “For any finite group G of order n, m(G)≥m(Z_n) and equality holds if and only if G≃Z_n.” The Lean statement preserves the finite-group hypothesis and the isomorphism characterization.",
+     "readback": "For every finite group G of order n, the inverse-order mass of the cyclic group of order n is at most that of G, and equality holds exactly when G is isomorphic to that cyclic group.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837025,7 +837078,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_2": {
    "id": "A3995.claim_2",
@@ -837035,11 +837089,33 @@
    "label": "Theorem 1.2, p. 2",
    "original": "Let $G$ be a non-cyclic abelian group of order $n,$ and $\\mathbb{Z}_n$ is the cyclic group of order $n.$ Then $$m(G)\\geq\\frac{3+t}{2+t} m(\\mathbb{Z}_n),$$ where $n=2^t\\cdot l,$ $t\\geq 0$, and $\\gcd(2,l)=1.$",
    "plain": "任意非循环有限阿贝尔群的阶 n 分解成 2^t l，t 是自然数，l 与 2 互素。保留原比例及非严格下界。原证明使用的引理 3.1 有反例，另由 Sylow 分解与幂映射计数证明。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "Theorem 1.2 states: “Let $G$ be a non-cyclic abelian group of order $n,$ … Then $$m(G)\\geq\\frac{3+t}{2+t} m(\\mathbb{Z}_n),$$ where $n=2^t\\cdot l,$ $t\\geq 0$, and $\\gcd(2,l)=1.$” The Lean preserves the non-cyclic and finite hypotheses, the exact decomposition, and the non-strict bound.",
+     "readback": "For every non-cyclic finite abelian group G of order n, if n = 2^t l with t a natural number and 2 coprime to l, then mass G is at least (3+t)/(2+t) times the mass of the cyclic group of order n.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837059,7 +837135,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_3": {
    "id": "A3995.claim_3",
@@ -837069,11 +837146,33 @@
    "label": "Proposition 1.3, first equality, p. 2",
    "original": "Let $n=2^tl,$ where $t\\geq0,$ and $l$ is an odd integer. Then $$m(\\mathbb{Z}_n)=\\frac{2+t}{2}m(\\mathbb{Z}_l).$$",
    "plain": "取一切正奇数 l 及非负整数 t，n 为 2^t l，核验第一式，包括 t=0。另两式在下一条。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The printed proposition begins: “Let n=2^tl, where t≥0, and l is an odd integer. Then m(Z_n)=(2+t)/2 m(Z_l).” Natural t encodes t≥0, and the Lean hypotheses and equality match the printed first equality.",
+     "readback": "For all natural n,t,l with l odd and n=2^t l, the mass of C_n equals ((2+t)/2) times the mass of C_l.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837093,7 +837192,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_4": {
    "id": "A3995.claim_4",
@@ -837205,11 +837305,33 @@
    "label": "Lemma 2.1, p. 3",
    "original": "If $A\\leq G$ then $m(A)\\leq m(G)$ and equality holds if and only if $A=G.$",
    "plain": "每个有限群 G 的每个子群 A 均满足 m(A)≤m(G)，等号当且仅当 A 是全群。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “If A≤G then m(A)≤m(G) and equality holds if and only if A=G.” Subgroup membership is represented by A being a subgroup, and A=⊤ is exactly A=G.",
+     "readback": "For every finite group G and subgroup A of G, mass(A) ≤ mass(G), with equality if and only if A is the whole group G.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837229,7 +837351,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_8": {
    "id": "A3995.claim_8",
@@ -837239,11 +837362,33 @@
    "label": "Lemma 2.2, p. 3",
    "original": "If $A \\trianglelefteq G$ then $m(G/A)\\leq m(G)$ and equality holds if and only if $A=1.$",
    "plain": "有限群的每个正规子群 A 所对应的商群的和不大于原群的和。等号当且仅当 A 为平凡子群。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “If A◁G then m(G/A)≤m(G) and equality holds if and only if A=1.” The Lean statement includes normality and identifies the trivial subgroup with A=⊥.",
+     "readback": "For every finite group G and normal subgroup A of G, mass(G/A) ≤ mass(G), with equality if and only if A is the trivial subgroup.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837263,7 +837408,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_9": {
    "id": "A3995.claim_9",
@@ -837273,11 +837419,33 @@
    "label": "Lemma 2.3, p. 3",
    "original": "For any two finite groups $A_1$ and $A_2,$ we have $m(A_1\\times A_2)\\geq m(A_1)\\cdot m(A_2).$ Moreover, equality holds if and only if $\\gcd(|A_1|,|A_2|)=1.$",
    "plain": "遍历任意两个有限群，直积的和至少是两个和的乘积。等号成立当且仅当两群的阶互素。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “For any two finite groups A_1 and A_2, we have m(A_1×A_2)≥m(A_1)·m(A_2). Moreover, equality holds if and only if gcd(|A_1|,|A_2|)=1.” The multiplication order is reversed without changing its meaning, and Nat.Coprime expresses the gcd condition.",
+     "readback": "For any two finite groups G and H, mass(G)mass(H) ≤ mass(G×H), and equality holds exactly when the orders of G and H are coprime.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837297,7 +837465,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_10": {
    "id": "A3995.claim_10",
@@ -837307,11 +837476,33 @@
    "label": "Lemma 2.4, p. 3",
    "original": "Let $H$ be a proper cyclic subgroup of a finite group $G,$ and let $M=core_{G}(H).$ Then $|H:M|<|G:H|,$ and in particular, if $|H|>|G:H|,$ then $M>1.$",
    "plain": "对任意有限群的真循环子群 H，M 为 H 在 G 中的正规核，比较 [H:M] 和 [G:H]。还包括 |H| 大于其指数时 M 非平凡。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The printed result says: “Then |H:M|<|G:H|, and in particular, if |H|>|G:H|, then M>1.” The relative index and subgroup index encode the two printed quotients, and normalCore ≠ ⊤? No: the final comparison correctly uses normalCore ≠ ⊥, i.e. M>1.",
+     "readback": "If H is a proper cyclic subgroup of a finite group G, then the index of the normal core of H in H is strictly smaller than the index of H in G; moreover, if the latter index is strictly smaller than the order of H, the normal core is nontrivial.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837331,7 +837522,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_11": {
    "id": "A3995.claim_11",
@@ -837375,11 +837567,33 @@
    "label": "Lemma 3.2, p. 4",
    "original": "Let $2\\leq q=p_1<p_2<\\cdots < p_t=p$ be the prime divisors of $n$ and the corresponding Sylow subgroups of $\\mathbb{Z}_n$ are $P_1, P_2,\\cdots P_t.$ Then $$\\frac{1}{p}<m(\\mathbb{Z}_n),\\hspace{8 mm} \\hbox{and}\\hspace{8 mm} m(\\mathbb{Z}_n)>\\frac{\\phi(n)}{n},$$ where $\\phi(n)$ is the Euler's phi-function.",
    "plain": "取 n>1 的全部素因子，q 最小、p 最大。两条严格不等式分别用 1/p 和欧拉函数与 n 的比值作下界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The printed conclusion is “1/p<m(Z_n), and m(Z_n)>φ(n)/n.” The two strict inequalities and the totient normalization match the Lean statement.",
+     "readback": "For n>1 whose smallest and largest prime divisors are q and p, both 1/p < mass(Z_n) and mass(Z_n) > φ(n)/n hold.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837399,7 +837613,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_13": {
    "id": "A3995.claim_13",
@@ -837409,11 +837624,33 @@
    "label": "Lemma 3.3, p. 4",
    "original": "Let $p$ be the largest prime divisor and $q$ be the smallest prime divisor of an integer $n>1$ respectively. Let $2\\leq q=p_1<p_2<\\cdots < p_t=p$ be the prime divisors of $n.$ Then $\\frac{\\phi(n)}{n}\\geq \\frac{q-1}{p}.$",
    "plain": "任意 n>1 按原来的最小和最大素因子取 q 和 p。核验欧拉函数比值的非严格下界，包括 n 只有一个不同素因子的情形。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “Let p be the largest prime divisor and q be the smallest prime divisor of an integer n>1 respectively. … Then φ(n)/n≥(q−1)/p.” The non-strict inequality and all divisor hypotheses are preserved.",
+     "readback": "For n>1 with smallest prime divisor q and largest prime divisor p, Euler's totient satisfies φ(n)/n ≥ (q−1)/p.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837433,7 +837670,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_14": {
    "id": "A3995.claim_14",
@@ -837443,11 +837681,33 @@
    "label": "Lemma 3.4, p. 5",
    "original": "Let $p$ be the largest prime divisor and $q$ be the smallest prime divisor of an integer $n>1$ respectively. Then $m(\\mathbb{Z}_n)\\geq \\frac{(q-1)}{p}.$",
    "plain": "最小及最大素因子分别为 q、p。m(Cn n) 的下界为 (q−1)/p。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The printed lemma concludes: “Then m(Z_n)≥(q−1)/p.” The Lean uses the same non-strict bound and retains the smallest- and largest-prime-divisor hypotheses.",
+     "readback": "For n>1 with smallest prime divisor q and largest prime divisor p, the cyclic inverse-order mass satisfies mass(Z_n) ≥ (q−1)/p.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837467,7 +837727,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_15": {
    "id": "A3995.claim_15",
@@ -837511,11 +837772,33 @@
    "label": "Cyclic prime-power formula, p. 3",
    "original": "Let $n=\\prod_{i=1}^s(p_{i}^{r_i}).$ Lemma 2.3 stipulates $m(\\mathbb{Z}_n)=\\prod_{i=1}^s(m(P_i)),$ and for each $i,$ we have $m(P_i) =(\\frac{p_i-1}{p_i}r_i+1).$",
    "plain": "p 阶的幂次为 a，循环 p^a 阶群的和为 1+a(p−1)/p。对 a=0 的平凡群也成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "In the proof of Lemma 3.1 the paper writes: “for each $i,$ we have $m(P_i) =(\\frac{p_i-1}{p_i}r_i+1).$” The Lean formula matches this for a cyclic prime-power Sylow subgroup; allowing a = 0 also gives the correct mass 1 for the trivial group.",
+     "readback": "For every prime p and natural number a, the mass of the cyclic group of order p^a equals ((p−1)/p)·a + 1, with the real-valued coefficient understood exactly as printed.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837535,7 +837818,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_17": {
    "id": "A3995.claim_17",
@@ -837545,11 +837829,33 @@
    "label": "Product and strict bound in the proof of Lemma 3.1, p. 3",
    "original": "So, $m(\\mathbb{Z}_n)=\\prod_{i=1}^{s}(\\frac{p_i-1}{p_i}r_i+1)<\\prod_{i=1}^{s}( r_i+1).$",
    "plain": "n>1。用不同素因子的集合与各自指数计算循环群的和，并保留与所有 r_i+1 的乘积之间的严格号。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The proof states: “$m(\\mathbb{Z}_n)=\\prod_{i=1}^{s}(\\frac{p_i-1}{p_i}r_i+1)<\\prod_{i=1}^{s}( r_i+1).$” The Lean uses n.primeFactors and n.factorization p for the distinct primes and their exponents, and retains both the equality and the strict inequality.",
+     "readback": "For every integer n > 1, mass(Cn n) is the product over its distinct prime factors p of ((p−1)/p)·v_p(n) + 1, and this mass is strictly less than the product of v_p(n) + 1 over the same primes.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837569,7 +837875,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_18": {
    "id": "A3995.claim_18",
@@ -837579,11 +837886,33 @@
    "label": "Contrapositive at the start of Section 4, p. 5",
    "original": "Equivalent statement of theorem is: If $m(G)<\\frac{3+t}{2+t}m(\\mathbb{Z}_n)$ then $G$ is a cyclic group.",
    "plain": "沿用定理 1.2 的阶数分解与有限阿贝尔条件，若 m 严格小于给定阈值则 G 循环。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper says: “Equivalent statement of theorem is: If $m(G)<\\frac{3+t}{2+t}m(\\mathbb{Z}_n)$ then $G$ is a cyclic group.” The Lean keeps the strict inequality, the abelian finite-group setting, and the order decomposition with coprime odd part.",
+     "readback": "For every finite abelian group G of order n = 2^t l with 2 coprime to l, if mass G is strictly below (3+t)/(2+t) times mass(Cn n), then G is cyclic.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837603,7 +837932,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_19": {
    "id": "A3995.claim_19",
@@ -837613,11 +837943,33 @@
    "label": "Prime-square case in the proof of Theorem 1.2, p. 6",
    "original": "$m(\\mathbb{Z}_{q^2})=1+\\frac{2(q-1)}{q},$ and $m(\\mathbb{Z}_q\\times \\mathbb{Z}_q)=(1+\\frac{q^2-1}{q}).$ As, $q\\geq 2,$ it is obvious that $m(\\mathbb{Z}_{q^2})\\leq \\frac{2+t}{3+t} m(\\mathbb{Z}_{q}\\times \\mathbb{Z}_{q}).$ This completes the proof of Theorem 1.2.",
    "plain": "对素数 q 令 n=q²，按定理 1.2 中 n 的分解确定 t。包括两个和的精确公式及两者的比较。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper prints: “$m(\\mathbb{Z}_{q^2})=1+\\frac{2(q-1)}{q},$ and $m(\\mathbb{Z}_q\\times \\mathbb{Z}_q)=(1+\\frac{q^2-1}{q}).$ As, $q\\geq 2,$ it is obvious that $m(\\mathbb{Z}_{q^2})\\leq \\frac{2+t}{3+t} m(\\mathbb{Z}_{q}\\times \\mathbb{Z}_{q}).$” The Lean reproduces these formulas and the non-strict inequality as printed, including the apparent error in that final inequality for q = 3, rather than silently correcting it.",
+     "readback": "For every prime q and natural t,l satisfying q² = 2^t l with 2 coprime to l, the two printed prime-square mass formulas hold, and mass(Cn(q²)) is at most (2+t)/(3+t) times the mass of Cn q × Cn q.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837637,7 +837989,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_20": {
    "id": "A3995.claim_20",
@@ -837647,11 +838000,33 @@
    "label": "Prime-square case in the proof of Theorem 1.4, p. 7",
    "original": "For $n=p^2$, clearly one have $$\\frac{1}{(p-1)}\\cdot m(\\mathbb{Z}_p\\times \\mathbb{Z}_p)=\\frac{1}{p-1}+\\frac{(p+1)}{p}\\leq m(\\mathbb{Z}_{p^2}),$$ as $p\\geq 3.$ This completes the proof of the result.",
    "plain": "p 是至少为 3 的素数。对 C_p 的两份直积保留印本所列等式和它与循环 p² 阶群之间的非严格不等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “1/((p−1))·m(Z_p × Z_p)=1/(p−1)+(p+1)/p ≤ m(Z_(p²)), as p≥3.” The Lean statement preserves both the equality and the non-strict inequality, with the stated prime and lower-bound hypotheses.",
+     "readback": "For every prime p with 3 ≤ p, the proposition gives the displayed exact value of (p−1)⁻¹ times the mass of Z_p × Z_p and asserts that this value is at most the mass of Z_(p²).",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837671,7 +838046,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_21": {
    "id": "A3995.claim_21",
@@ -837715,11 +838091,33 @@
    "label": "Large-order element from the square-root threshold, pp. 5–6",
    "original": "Now using Lemma 3.1, we have that $$m(G)<\\frac{3+t}{2+t}\\cdot m(\\mathbb{Z}_n)<\\sqrt{n}.$$ So, there exists an element $x\\in G$ such that $o(x)>\\sqrt{n},$ and $|\\langle x\\rangle|>|G:\\langle x\\rangle|.$",
    "plain": "若 n 阶群的 m 严格小于 n 的平方根，则存在阶超过该阈值的元素，而且生成的子群阶大于其指数。这一推论本身对一般有限群成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper says: “So, there exists an element x∈G such that o(x)>√n, and |⟨x⟩|>|G:⟨x⟩|.” The Lean statement expresses the subgroup comparison as index < card, which is equivalent by the index formula, and preserves both strict inequalities.",
+     "readback": "For every finite group G of cardinality n, if its mass is strictly less than √n, then some element x has order strictly greater than √n, and the index of the cyclic subgroup generated by x is strictly smaller than that subgroup's cardinality.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837739,7 +838137,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_23": {
    "id": "A3995.claim_23",
@@ -837749,11 +838148,33 @@
    "label": "Least element order and upper estimate, p. 6",
    "original": "Hence, $G$ is an abelian group but not a cyclic group. Thus, $G$ has no element of of order $n.$ The least possible order of a non-identity element in $G$ is $q.$ Then $$m(G)\\leq \\frac{n-1}{q}+1.$$",
    "plain": "有限非循环阿贝尔群无阶为 n 的元素，非单位元的最小阶恰为最小素因子 q，给出 m 的上界。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “The least possible order of a non-identity element in G is q. Then m(G)≤(n−1)/q+1.” The Lean statement spells out the least-order assertion using existence and a universal lower bound, and also records the preceding assertion that G has no element of order n.",
+     "readback": "For every finite commutative non-cyclic group G of cardinality n whose smallest and largest prime divisors are q and p, no element has order n, some nonidentity element has order q, every nonidentity element has order at least q, and the mass of G is at most (n−1)/q+1.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_23",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837773,7 +838194,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_24": {
    "id": "A3995.claim_24",
@@ -837783,11 +838205,33 @@
    "label": "Nongenerators and cyclic lower estimate, p. 6",
    "original": "In $\\mathbb{Z}_n,$ the maximum possible value of a non-identity, non-generating element is $\\frac{n}{q}.$ So, $$\\frac{\\phi(n)}{n}+\\frac{(n-\\phi(n))q}{n}<1+\\frac{\\phi(n)}{n}+\\frac{(n-\\phi(n)-1)q}{n}\\leq m(\\mathbb{Z}_n).$$",
    "plain": "在该段的合数阶情形 q<n，非单位且非生成元的最大阶为 n/q，保留欧拉函数估计的严格号和非严格号。有限非循环群的阶不会是素数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper says: “In Z_n, the maximum possible value of a non-identity, non-generating element is n/q,” followed by the displayed φ(n)/n inequality and its bound by m(Z_n). The Lean statement formalizes maximum order by existence and an upper bound; the added hypothesis q<n ensures the printed strict first inequality and is available in the proof's composite-order context.",
+     "readback": "For n>1 with smallest prime divisor q and largest prime divisor p, assuming q<n, the cyclic group Z_n has a nonidentity nongenerator of order n/q, every such element has order at most n/q, and the two printed bounds involving φ(n)/n and mass hold.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_24",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837807,7 +838251,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_25": {
    "id": "A3995.claim_25",
@@ -837817,8 +838262,17 @@
    "label": "Large-prime comparison in the proof of Lemma 3.1, p. 3",
    "original": "For each natural number $r\\geq 1,$ we have $r+1\\leq2^{r}=4^{r/2}< (\\frac{2+t}{3+t})^{r/2}(p)^{r/2},$ for all $p\\geq 7.$",
    "plain": "所有 r≥1、t≥0 和整数 p≥7。用正平方根的 r 次方写原式里的 r/2 次方。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "problem",
+     "note": "The printed comparison is “4^(r/2)<((2+t)^2/(3+t))^(r/2)·p^(r/2), for all p≥7.” The Lean version instead uses √((2+t)/(3+t)), namely ((2+t)/(3+t))^(r/2), rather than the printed factor (2+t)/√(3+t); this changes the expression rather than merely rewriting it.",
+     "readback": "For every natural r≥1 and p≥7, and every natural t, the proposition asserts r+1≤2^r, identifies 2^r with (√4)^r, and compares the latter strictly with (√((2+t)/(3+t)))^r·(√p)^r.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -837841,7 +838295,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_26": {
    "id": "A3995.claim_26",
@@ -837851,11 +838306,33 @@
    "label": "Small-prime comparisons in Case (a), p. 4",
    "original": "Note that, $(\\frac{r}{2}+1)\\leq 2^{r/2}$ for $r=0,$ and for all natural number $r\\geq 2.$ Also, $(\\frac{2}{3}r+1)<3^{r/2}$ for all $r\\geq 1$, and $(\\frac{4}{5}r+1)<5^{r/2}$ for all $r\\geq 1$.",
    "plain": "列出 2 的指数为 0 或至少 2 时的非严格估计，以及 3 和 5 的指数至少为 1 时的严格估计。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3995,
+     "verdict": "ok",
+     "note": "The paper states: “(r/2+1) ≤ 2^{r/2} for r=0, and for all natural number r≥2,” together with the strict comparisons for 3^{r/2} and 5^{r/2} for r≥1. The Lean statement preserves these ranges and strictness exactly.",
+     "readback": "For every natural r that is either 0 or at least 2, r/2+1 is at most (sqrt 2)^r; for every natural r at least 1, 2r/3+1 is strictly less than (sqrt 3)^r and 4r/5+1 is strictly less than (sqrt 5)^r.",
+     "at": "2026-12-16T10:27:51Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3995,
+    "at": "2026-12-16T10:27:51Z",
+    "module": "Audit.A3995",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -837875,7 +838352,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T10:27:51Z"
   },
   "A3995.claim_27": {
    "id": "A3995.claim_27",
