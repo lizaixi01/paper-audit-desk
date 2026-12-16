@@ -1114,6 +1114,8 @@ def apply_equiv_audit(s, v):
 
 
 SECOND_REDOS = 3     # 两版证不出等价、两家模型也判不出原版错：第二版最多重写几次（以前只重写一次，12-15 停住了 1300 多条没人看）
+DIFFER_RULE = 2      # 裁判规则的版本：2 = 照印刷版判，笔误也保留（2026-12-16）。以前的提示没写这条，照抄笔误的会被判成读错
+REJUDGE_PER_RUN = 30 # 旧规则判成「原版读错」的，每次记录最多放回几条重判（一轮巡检最多判 ai_desk.LIMITS['differ'] 条）
 REDO_PER_RUN = 100   # 存量里停住的，每次记录最多复活几条（每条一段 issue 正文进度，免得一次改上千个 issue 撞限流）
 
 
@@ -1203,6 +1205,24 @@ def redo_unclear(s, write=False, limit=REDO_PER_RUN):
     return notes
 
 
+def rejudge_differ(s, limit=REJUDGE_PER_RUN):
+    """旧规则（没写「照印刷版、笔误也保留」）判成「原版读错」的证明、证伪：清掉旧判断，之后的巡检按新规则重判。
+    已经在排队重判的也算在 limit 里，免得越积越多；证伪的先做。"""
+    active = active_second_claims(s)   # 被新版覆盖的旧提交裁判不会再看：不动，免得清了却没人判
+    limit -= sum(1 for c in active if (c.get('ai_differ') or {}).get('again') and not c.get('differ'))
+    xs = [c for c in active if (c.get('differ') or {}).get('outcome') == 'original' and c['differ'].get('rule') != DIFFER_RULE
+          and c['status'] in ('refuted', 'proved') and not second_done(s, c) and second_id(c['id']) in s['forms']]
+    xs.sort(key=lambda c: (c['status'] != 'refuted', c['id']))
+    notes = []
+    for c in xs[:max(limit, 0)]:
+        c.pop('differ')
+        c['ai_differ'] = dict(tries=0, again=True)   # again：提交者收到过通知，维持原判时只更新进度，不再发评论
+        issue = (c.get('result') or {}).get('issue') or s['forms'][c['form']].get('issue')
+        notes.append(progress(issue, c['id'], f'之前两家模型判 `{c["id"]}` 和原文不符，当时的裁判规则没写明「照印刷版，笔误也保留」。'
+                                              '旧判断已撤回，之后的巡检按新规则重判，不用重交。'))
+    return notes
+
+
 def drop_reused_seconds(s, write=False):
     """已经记下的第二版里，和同一个人给同一份形式化里另一条命题更早交的第二版是同一个文件的（交的时候还没有
     reused_second 这道检查）：删掉、重新派人盲写。不是谁读错了原文，不占「只重写一次」的名额；已经证出等价的不动。"""
@@ -1266,7 +1286,7 @@ def apply_differ(s, c, v, n, write):
         if step:
             notes.append(progress(issue, c['id'], unclear_text(s, c, step, why, gist)))
             return notes
-    c['differ'] = dict(outcome=outcome, verdicts=vs, at=ci.now())
+    c['differ'] = dict(outcome=outcome, verdicts=vs, at=ci.now(), **({'rule': v['rule']} if v.get('rule') else {}))
     if outcome == 'original' and c['status'] == 'pending':   # PR2：冻结前就发现原版读错了，退回给形式化者改
         c['status'] = 'disputed'
         c.setdefault('reviews', []).append(dict(user=AI_USER, issue=issue, verdict='problem', at=ci.now(),
@@ -1277,11 +1297,15 @@ def apply_differ(s, c, v, n, write):
                       + result_tag('ai-differ', 'original', claims={c['id']: 'disputed'}, why={c['id']: gist[:500]},
                                    next='python3 desk.py mine --json', message='照 why 改好后重新 formalise')))
         return notes
-    if outcome == 'original':
+    if outcome == 'original' and info.get('again'):
+        notes.append(progress(issue, c['id'], f'按「照印刷版，笔误也保留」的规则重判过，两家模型仍认为 `{c["id"]}` 和原文不符：{gist[:600]}\n\n'
+                                              '照原文改好后重新 `formalise`；觉得判错了，可以开 `misformal` 请审计台 AI 再复核一次。'))
+    elif outcome == 'original':
         notes.append((issue, f'`{c["id"]}` 和独立盲写的第二版 `{b}` 证不出等价。两家模型分别对照原文，'
                              f'都认为是原来的形式化和原文不符：{gist[:600]}\n\n这条的' +
                       ('证伪不会被确认，不进问题页，也不计分。' if c['status'] == 'refuted' else '证明不计分。') +
-                      '觉得模型判错了，可以开 `misformal` 说明；同意的话照原文改好后重新 `formalise` 这篇论文。' +
+                      '同意的话照原文改好后重新 `formalise` 这篇论文。觉得模型判错了（比如你是照抄原文的笔误），可以开 `misformal` 请审计台 AI 再复核一次：'
+                      '复核认为和原文一致，这个判断就撤销，第二版重写；复核也认为不符，这条作废。' +
                       result_tag('ai-differ', 'original', claims={c['id']: c['status']}, why={c['id']: gist[:500]},
                                  next='python3 desk.py mine --json', message='照 why 改好后重新 formalise')))
     else:
@@ -1544,7 +1568,7 @@ def apply_ai(s, v, write=False):
                                      next='python3 desk.py mine --json', message='照 why 改好后重新 formalise')))
         return notes
     if kind == 'misformal':
-        return notes + apply_misformal(s, c, v)
+        return notes + apply_misformal(s, c, v, write)
     if kind == 'differ':
         return notes + apply_differ(s, c, v, n, write)
     if kind == 'judge' and (v.get('rejudge') or (v.get('error') and c.get('judge'))):
@@ -1769,7 +1793,19 @@ def ai_says_ok(r, c):
             and squash(readback) != squash(c.get('plain')))
 
 
-def apply_misformal(s, c, v):
+def overturn_differ(s, c, write):
+    """misformal 复核认为写法没错，而裁判之前判的是「原版读错」：撤销那个判断，否则这条永远停在未确认。
+    这不等于确认，仍要和第二版证出等价：第二版还能重写就重写，重写满了改记「说不清」等人看。返回告诉提交者的话（没撤销返回空串）。"""
+    if (c.get('differ') or {}).get('outcome') != 'original' or second_done(s, c):
+        return ''
+    if second_redos(c) < SECOND_REDOS and second_id(c['id']) in s['forms']:
+        redo_second(s, c, write)
+        return '之前「原来的形式化和原文不符」的判断已撤销，第二版已删掉重写；和新的第二版证出等价后照常确认、计分，你不用重交。'
+    c['differ'].update(outcome='unclear', overturned_at=ci.now())
+    return '之前「原来的形式化和原文不符」的判断已撤销，但第二版的重写次数用完了，这条停在「未确认」，等维护者来看。'
+
+
+def apply_misformal(s, c, v, write=False):
     """形式化错误报告的 AI 判定：每份审核都判 problem 就作废这条命题、采纳最早的报告；有一份有效的 ok 就驳回；
     模型没给出明确结论的，下一轮再试（最多 ai_desk.TRIES 轮，之后留给维护者 /retire）。"""
     notes = []
@@ -1812,12 +1848,17 @@ def apply_misformal(s, c, v):
                           + result_tag('ai-misformal', 'ok', claims={c['id']: 'retired'}, accepted=i == 0)))
         return notes
     if any(ai_says_ok(r, c) for r in reviews):
+        overturned = overturn_differ(s, c, write)
         for r in opened:
             r['status'] = 'rejected'
             r['decided'] = dict(by=AI_USER, at=ci.now(), note=why[:1000])
             if r.get('auto'):   # 公示前的自动复核通过：不打扰谁，记在审核里，接着走自动关卡
                 c.setdefault('reviews', []).append(dict(user=AI_USER, verdict='ok', gate=True, note='公示前独立复核：写法和原文一致',
                                                         at=ci.now(), issue=r.get('issue')))
+                continue
+            if overturned:
+                notes.append((r['issue'], f'审计台 AI 独立复核了 `{c["id"]}`，认为 Lean 命题和原文一致。{why[:300]}\n\n{overturned}'
+                              + result_tag('ai-misformal', 'ok', claims={c['id']: c['status']}, accepted=False)))
                 continue
             notes.append((r['issue'], f'审计台 AI 独立复核了 `{c["id"]}`，认为 Lean 命题和原文一致，报告不采纳。{why[:300]}\n\n'
                                       f'觉得 AI 判错了，可以在这里写明原文的具体位置（定理编号、哪个量词或条件），请维护者看，维护者可以评论 /retire 作废。'
@@ -2031,6 +2072,7 @@ def ai_record(out):
     for r in all_results:
         notes += apply_ai(s, r, write=True)
     notes += vet_equivs_static(s)
+    notes += rejudge_differ(s)
     notes += redo_unclear(s, write=True)
     notes += drop_reused_seconds(s, write=True)
     notes += notify(s)

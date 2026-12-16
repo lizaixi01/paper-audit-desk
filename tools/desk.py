@@ -912,7 +912,7 @@ CLAIM_STATUS = {
     'superseded': '旧版里审核没通过的命题，你后来重交的新版已经重写了这条（或在 skipped 里说明了），不用再改',
     'appealing': '复审申请已受理，等审计台 AI 回复',
     'stuck': '你记过证不出，等其他人接力',
-    'misformal_suspected': '两家模型都认为原来的 Lean 写法和原文不符，照 why 改好后重新 formalise；有异议可用 misformal 说明',
+    'misformal_suspected': '两家模型都认为原来的 Lean 写法和原文不符，照 why 改好后重新 formalise；只是照抄原文笔误被判错的，用 misformal 请 AI 再复核',
     'confirmed': 'Lean 证伪，独立的第二版也证明了等价；还要通过自动关卡（定性、核对版本、重算）才算 Lean 确认的问题',
     'published': 'Lean 确认的问题：通过了自动关卡，已公示在问题页',
 }
