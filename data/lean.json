@@ -108611,6 +108611,22 @@
     "harness_version": "unknown",
     "effort": "persistent"
    }
+  },
+  "A5249": {
+   "id": "A5249",
+   "paper": "1502.07943",
+   "user": "xxyovo",
+   "issue": 5249,
+   "at": "2026-12-16T16:16:46Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "xhigh"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1007314,6 +1007330,86 @@
    "original": "",
    "plain": "",
    "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5249.claim_1": {
+   "id": "A5249.claim_1",
+   "form": "A5249",
+   "paper": "1502.07943",
+   "user": "xxyovo",
+   "label": "Theorem 1",
+   "original": "\\begin{theorem} \\label{adaptive}\nLet $\\nu_i = \\displaystyle\\lim_{\\tau \\rightarrow \\infty} \\ell_{i,\\tau}$, $\\displaystyle\\bar{\\gamma}(t) = \\max_{i=1,\\dots,n} \\gamma_i(t)$ and \n\\begin{align*}\nz &=  2 \\lceil \\log_2(n) \\rceil   \\, \\max_{i=2,\\dots,n}  i \\, ( 1 + \\bar{\\gamma}^{-1} \\left(\\tfrac{ \\nu_{i} - \\nu_1 }{2} \\right) )  \\\\\n&\\leq 2 \\lceil \\log_2(n) \\rceil  \\big( n + \\sum_{i=2,\\dots,n}  \\bar{\\gamma}^{-1} \\left( \\tfrac{  \\nu_i  -\\nu_1 }{2} \\right) \\big).\n\\end{align*} \nIf the budget $B>z$ then the best arm is returned from the algorithm. \n\\end{theorem}",
+   "plain": "设共有 n ≥ 2 条臂，第 i 条臂的损失序列 ℓ_{i,t}（t ≥ 1）收敛到极限 ν_i，按第 3.1 节全局约定 ν_1 < ν_2 ≤ … ≤ ν_n。γ_i(t) 为满足 ∀ t ≥ 1, |ℓ_{i,t} - ν_i| ≤ γ_i(t) 的逐点最小非递增函数，γ̄(t) = max_i γ_i(t)，γ̄^{-1}(α) = min { t ≥ 1 : γ̄(t) ≤ α }。按图 2 的 Successive Halving 算法（每轮按当前剩余臂数 |S_k| 取 r_k = ⌊B / (|S_k| ⌈log_2 n⌉)⌋、累计 R_k = ∑_{j=0}^k r_j，按 ℓ_{i,R_k} 排序并保留满足 ℓ_{i,R_k} ≤ ℓ_{σ_k(⌊|S_k|/2⌋),R_k} 的臂；原文图 2 中 ℓ_{σ_k(i),R_k} 显然是 ℓ_{i,R_k} 的写法笔误，⌊|S_k|/2⌋ 与 ≤ 均照印刷版原样保留），命题断言两件事：(1) z = 2⌈log_2 n⌉ max_{i=2..n} i(1 + γ̄^{-1}((ν_i - ν_1)/2)) ≤ 2⌈log_2 n⌉(n + ∑_{i=2}^n γ̄^{-1}((ν_i - ν_1)/2))；(2) 若预算 B > z，则算法最终输出最优臂（S_{⌈log_2 n⌉} = {1}）。注：印刷版存在多处疑似问题——包括 (1) 中系数 i 应为 i-1（n=2 时已有 2·f(2) > f(2)）、γ̄^{-1} 用 ≤ 定义导致平台期失效，以及图 2 用 ⌊|S_k|/2⌋ 在非 2 的幂的 n 上会减到空集，均按印刷版原样保留。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5249.claim_2": {
+   "id": "A5249.claim_2",
+   "form": "A5249",
+   "paper": "1502.07943",
+   "user": "xxyovo",
+   "label": "Theorem 2",
+   "original": "\\begin{theorem} \\label{nonadaptive}\n(Uniform strategy -- sufficiency) Let $\\nu_i = \\displaystyle\\lim_{\\tau \\rightarrow \\infty} \\ell_{i,\\tau}$, $\\bar{\\gamma}(t) = \\max_{i=1,\\dots,n} \\gamma_i(t)$ and \n\\begin{align*}\nz &=\\max_{i=2,\\dots,n} n  \\bar{\\gamma}^{-1} \\left( \\tfrac{ \\nu_{i} - \\nu_1}{2} \\right).\n\\end{align*} \nIf $B>z$ then the uniform strategy returns the best arm. \n\\end{theorem}",
+   "plain": "在第 3.1–3.2 节的设定下（n ≥ 2，ℓ_{i,t} → ν_i，ν_1 < ν_2 ≤ … ≤ ν_n，且预算 B 为 n 的倍数，均匀分配策略对每条臂各拉 B/n 次并输出 argmin_i ℓ_{i,B/n}），设 z = max_{i=2..n} n·γ̄^{-1}((ν_i - ν_1)/2)。若 B > z，则均匀分配策略返回最优臂（即任意最小化 ℓ_{i,B/n} 的臂均为臂 1）。注：按印刷版 γ̄^{-1}(α) = min{t ≥ 1 : γ̄(t) ≤ α} 的定义，当 γ̄ 在 (ν_2 - ν_1)/2 处存在平台期时，即使 B > z 仍可能出现 ℓ_{1,B/n} = ℓ_{2,B/n}。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5249.claim_3": {
+   "id": "A5249.claim_3",
+   "form": "A5249",
+   "paper": "1502.07943",
+   "user": "xxyovo",
+   "label": "Theorem 3",
+   "original": "\\begin{theorem} \\label{nonadaptive_necessity}\n(Uniform strategy -- necessity)\nFor any given budget $B$ and final values $\\nu_1 < \\nu_2 \\leq \\dots \\leq \\nu_n$ there exists a sequence of losses $\\{ \\ell_{i,t} \\}_{t=1}^\\infty$, $i=1,2,\\dots,n$ such that if\n\\begin{align*}  \nB < \\max_{i=2,\\dots,n} n  \\bar{\\gamma}^{-1} \\left( \\tfrac{ \\nu_{i} - \\nu_1}{2} \\right)\n\\end{align*}\nthen the uniform budget allocation strategy will not return the best arm. \n\\end{theorem}",
+   "plain": "对任意给定的 n ≥ 2、为 n 的正倍数的预算 B（n ∣ B 且 B ≥ n）以及极限值 ν_1 < ν_2 ≤ … ≤ ν_n，存在收敛到各 ν_i 的损失序列 {ℓ_{i,t}}_{t=1}^∞，使得若 B < max_{i=2..n} n·γ̄^{-1}((ν_i - ν_1)/2)，则均匀分配策略不会唯一返回最优臂（存在非最优臂达到 ℓ_{i,B/n} 的最小值）。量词顺序与条件句形式照印刷版原样保留。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5249.claim_4": {
+   "id": "A5249.claim_4",
+   "form": "A5249",
+   "paper": "1502.07943",
+   "user": "xxyovo",
+   "label": "Theorem 4",
+   "original": "\\begin{theorem} \\label{thm:prettygood}\nFor a budget $B$ and set of $n$ arms, define $\\widehat{i}_{SH}$ as the output of the Successive Halving algorithm. Then\n\\begin{align*}   \n\\nu_{\\widehat{i}_{SH}} &- \\nu_1 \\leq \\lceil\\log_2(n)\\rceil 2 \\bar{\\gamma}\\left(  \\lfloor \\tfrac{ B }{n \\lceil \\log_2(n) \\rceil } \\rfloor \\right).\n\\end{align*}\nMoreover, $\\widehat{i}_{U}$, the\noutput of the uniform strategy, satisfies \n\\begin{align*}\n\\nu_{\\widehat{i}_U} - \\nu_1 \\leq  \\ell_{\\widehat{i},B/n} - \\ell_{1,B/n}  + 2 \\bar{\\gamma}(B/n) \\leq 2 \\bar{\\gamma}(B/n).\n\\end{align*}\n\\end{theorem}",
+   "plain": "对 n ≥ 2 条臂（损失序列 ℓ_{i,t} → ν_i 且 ν_1 = min_i ν_i）和预算 B：(1) 当 B ≥ n⌈log_2 n⌉（保证 ⌊B/(n⌈log_2 n⌉)⌋ ≥ 1 使 γ̄ 与各轮采样数有定义）时，Successive Halving 算法的任意输出臂 î_{SH} 满足 ν_{î_{SH}} - ν_1 ≤ ⌈log_2 n⌉ · 2 γ̄(⌊B/(n⌈log_2 n⌉)⌋)；(2) 当 B 为 n 的正倍数（n ∣ B 且 B ≥ n）时，均匀分配策略的任意输出臂 î_U 满足 ν_{î_U} - ν_1 ≤ ℓ_{î_U, B/n} - ℓ_{1, B/n} + 2 γ̄(B/n) ≤ 2 γ̄(B/n)。",
+   "status": "pending",
    "reviews": [],
    "equiv": [],
    "reports": [],
