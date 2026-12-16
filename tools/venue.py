@@ -351,7 +351,343 @@ def write(got, today):
     return written
 
 
+# ---- 已发表期刊版与勘误/勘正核查（arXiv 最新版没改，不等于期刊没发勘误） ----
+_ERRATUM_PREFIX = re.compile(
+    r'^\s*(?:author\s+correction|publisher\s+correction|corrigend\w*|errat\w*|correction|addendum|retraction|retracted)'
+    r'(?:\s+(?:to|for|on|of))?\s*[:\-–—]?\s*',
+    re.I,
+)
+_ARXIV_ERRATUM_HINT = re.compile(r'\b(errat\w*|corrigend\w*|retract\w*|withdrawn)\b', re.I)
+_TITLE_STOP = frozenset({
+    'a', 'an', 'the', 'of', 'on', 'in', 'to', 'for', 'and', 'with', 'from', 'by', 'at', 'as',
+    'some', 'new', 'via', 'using', 'note', 'paper', 'article', 'corrigendum', 'erratum', 'errata',
+    'correction', 'addendum', 'retraction', 'retracted', 'author', 'publisher',
+})
+
+
+def _strip_erratum_title(title):
+    """去掉勘误标题前缀（Corrigendum to / Erratum: …）、外层引号和末尾期刊引用方括号 [...]，还原原论文标题。"""
+    t = html.unescape(str(title or '')).strip()
+    t = _ERRATUM_PREFIX.sub('', t).strip()
+    t = re.sub(r'\s*\[[^\]]{6,}\]\s*$', '', t).strip()
+    t = t.strip('“”"‘’\' ')
+    return t
+
+
+def _title_words(title):
+    t = re.sub(r'[^a-z0-9]+', ' ', html.unescape(str(title or '')).lower()).strip()
+    return {w for w in t.split() if len(w) > 2 and w not in _TITLE_STOP}
+
+
+def _title_jaccard(orig_title, err_title):
+    a, b = _title_words(orig_title), _title_words(_strip_erratum_title(err_title))
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def _norm_surname(name):
+    toks = re.findall(r'[a-z]{2,}', html.unescape(str(name or '')).lower())
+    return toks[-1] if toks else ''
+
+
+def _surname_overlap(authors_a, authors_b):
+    sa = {_norm_surname(x) for x in (authors_a or ()) if _norm_surname(x)}
+    sb = {_norm_surname(x) for x in (authors_b or ()) if _norm_surname(x)}
+    return bool(sa and sb and (sa & sb))
+
+
+def _norm_venue_name(v):
+    v = re.sub(r'\s*&\s*', ' and ', html.unescape(str(v or '')).lower())
+    return re.sub(r'[^a-z0-9]+', ' ', v).strip()
+
+
+def _same_venue(a, b):
+    na, nb = _norm_venue_name(a), _norm_venue_name(b)
+    if not na or not nb:
+        return False
+    return na == nb or (len(min(na, nb, key=len)) >= 8 and (na in nb or nb in na))
+
+
+def _is_non_arxiv_url(url):
+    u = str(url or '').strip()
+    if not u.startswith(('http://', 'https://')):
+        return False
+    host = (urllib.parse.urlsplit(u).hostname or '').lower()
+    return bool(host) and not host.endswith('arxiv.org')
+
+
+def _match_erratum(orig_title, orig_doi, orig_venue, orig_year, orig_authors, cand):
+    """严格判定一条候选勘误是否指向本论文，避免短标题撞词误报（如 companion 论文或同名领域勘误）。"""
+    c_doi = clean_doi(cand.get('doi'))
+    o_doi = clean_doi(orig_doi)
+    if o_doi and c_doi and c_doi.lower() == o_doi.lower():
+        return False
+    if cand.get('source') in ('crossref_updates', 'crossref_relation'):
+        return True
+    c_title = str(cand.get('title') or '').strip()
+    if not c_title or not orig_title:
+        return False
+    if not (_ERRATUM_PREFIX.search(c_title) or cand.get('is_erratum_type')):
+        return False
+    upd_targets = {d.lower() for d in (cand.get('update_to_dois') or ()) if d}
+    if o_doi and upd_targets and o_doi.lower() not in upd_targets:
+        return False
+    c_year = cand.get('year')
+    if orig_year and c_year and c_year < orig_year:
+        return False
+    jac = _title_jaccard(orig_title, c_title)
+    same_v = _same_venue(orig_venue, cand.get('venue'))
+    same_a = _surname_overlap(orig_authors, cand.get('authors'))
+    if jac >= 0.85:
+        if orig_authors and cand.get('authors') and not (same_a or same_v):
+            return False
+        return True
+    if jac >= 0.72 and same_v and same_a and not upd_targets:
+        return True
+    return False
+
+
+def _arxiv_entry_meta(pid, get_fn=get):
+    """取单篇 arXiv 论文的权威标题、作者、journal_ref、comment、doi。"""
+    body = get_fn('https://export.arxiv.org/api/query?' + urllib.parse.urlencode({'id_list': pid, 'max_results': 1}))
+    if not body:
+        return {}
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError:
+        return {}
+    for e in root.iter(ATOM + 'entry'):
+        got_id = arxiv_id((e.findtext(ATOM + 'id') or '').strip())
+        if got_id != pid.lower() and got_id != pid:
+            continue
+        title = ' '.join((e.findtext(ATOM + 'title') or '').split())
+        authors = [' '.join((a.findtext(ATOM + 'name') or '').split()) for a in e.findall(ATOM + 'author')]
+        jref = ' '.join((e.findtext(ARXIV_NS + 'journal_ref') or '').split())
+        comment = ' '.join((e.findtext(ARXIV_NS + 'comment') or '').split())
+        doi = clean_doi((e.findtext(ARXIV_NS + 'doi') or '').strip())
+        pub_dt = (e.findtext(ATOM + 'published') or '').strip()
+        year = int(pub_dt[:4]) if len(pub_dt) >= 4 and pub_dt[:4].isdigit() else None
+        return dict(title=title, authors=[a for a in authors if a], journal_ref=jref, comment=comment,
+                    venue=journal_ref_venue(jref), doi=doi, year=year)
+    return {}
+
+
+def _crossref_work_authors(w):
+    out = []
+    for a in w.get('author') or ():
+        if not isinstance(a, dict):
+            continue
+        fam = str(a.get('family') or a.get('name') or '').strip()
+        if fam:
+            out.append(fam)
+    return out
+
+
+def _crossref_erratum_item(it, source):
+    doi = clean_doi(it.get('DOI'))
+    title = ' '.join(str((it.get('title') or [''])[0] or '').split())
+    venue = ' '.join(str((it.get('container-title') or [''])[0] or '').split())
+    upd = [clean_doi(u.get('DOI')) for u in (it.get('update-to') or ()) if isinstance(u, dict) and clean_doi(u.get('DOI'))]
+    return dict(
+        source=source, doi=doi, title=title, venue=venue or None,
+        year=crossref_year(it), authors=_crossref_work_authors(it),
+        url=f'https://doi.org/{doi}' if doi else None,
+        update_to_dois=upd,
+    )
+
+
+def _local_paper_meta(pid):
+    """从本地 data/tasks.json、data/papers.json 读已登记的论文标题、期刊名、DOI、年份（文件不存在时静默返回空）。"""
+    for name in ('tasks.json', 'papers.json'):
+        p = DATA / name
+        if not p.is_file():
+            continue
+        try:
+            for r in json.loads(p.read_text(encoding='utf-8')):
+                if r.get('id') == pid:
+                    return r
+        except Exception:  # noqa: BLE001
+            continue
+    return {}
+
+
+def find_published_and_errata(pid, title='', doi='', venue='', year=None, authors=None, get_fn=None):
+    """核查一篇论文的正式发表版本与期刊勘误/勘正/撤稿记录（arXiv 最新版之外的第二道版本闸门）：
+    1. 解析正式发表 DOI、期刊名、年份与开放获取出版版 PDF（严格排除 arxiv.org，避免把预印本当成期刊版）；
+    2. 四层勘误发现：Crossref Crossmark 结构化 updates/relation → Crossref 标题检索（对称 Jaccard + 作者/期刊交叉校验）
+       → OpenAlex type:erratum|retraction 检索（顺带补 oa_url）→ arXiv 元数据 comment/journal_ref 勘误/撤稿提示。
+    返回 dict(paper, doi, venue, year, title, oa_pdf, errata, check_ok)。只用标准库。"""
+    get_fn_explicit = get_fn is not None
+    get_fn = get_fn or get
+    loc = _local_paper_meta(pid)
+    title = str(title or loc.get('title') or '').strip()
+    doi = clean_doi(doi or loc.get('doi') or (pid[4:] if pid.startswith('doi:') else ''))
+    venue = str(venue or loc.get('venue') or '').strip() or None
+    year = year or loc.get('venue_year') or loc.get('year')
+    authors = list(authors or ())
+    oa_pdf = None
+    errata_by_key = {}
+    any_ok = False
+    if os.environ.get('DESK_NO_ARXIV') == '1' and not get_fn_explicit:
+        return dict(paper=pid, doi=doi, venue=venue, year=year, title=title, oa_pdf=None, errata=[], check_ok=True)
+
+    def _add_erratum(cand):
+        key = (cand.get('doi') or cand.get('title') or '').lower()
+        if not key:
+            return
+        prev = errata_by_key.get(key)
+        if prev:
+            if not prev.get('oa_url') and cand.get('oa_url'):
+                prev['oa_url'] = cand['oa_url']
+            if not prev.get('year') and cand.get('year'):
+                prev['year'] = cand['year']
+            if not prev.get('venue') and cand.get('venue'):
+                prev['venue'] = cand['venue']
+            return
+        errata_by_key[key] = {
+            k: cand.get(k)
+            for k in ('doi', 'title', 'venue', 'year', 'url', 'oa_url', 'source')
+            if cand.get(k) not in (None, '')
+        }
+
+    if ARXIV_ID.match(pid or ''):
+        ax = _arxiv_entry_meta(pid, get_fn=get_fn)
+        if ax:
+            any_ok = True
+            title = title or ax.get('title') or ''
+            authors = authors or ax.get('authors') or []
+            doi = doi or ax.get('doi')
+            venue = venue or ax.get('venue')
+            year = year or ax.get('year')
+            for fld_name in ('comment', 'journal_ref'):
+                txt = ax.get(fld_name) or ''
+                if _ARXIV_ERRATUM_HINT.search(txt):
+                    _add_erratum(dict(
+                        source=f'arxiv_{fld_name}',
+                        title=f'arXiv {fld_name}: {txt[:200]}',
+                        url=f'https://arxiv.org/abs/{pid}',
+                        year=year,
+                    ))
+        if not doi and get_fn is get:
+            try:
+                oa_res = from_openalex([pid])
+                s2_res = from_s2([pid])
+                dec = decide(pid, oa_res, s2_res)
+                if dec and not dec.get('preprint'):
+                    doi = doi or dec.get('doi')
+                    venue = venue or dec.get('venue')
+                    year = year or dec.get('year')
+            except Exception:  # noqa: BLE001
+                pass
+
+    if doi:
+        body_w = get_fn('https://api.crossref.org/works/' + urllib.parse.quote(doi, safe=''))
+        if body_w:
+            try:
+                w = json.loads(body_w).get('message') or {}
+                any_ok = True
+                title = title or ' '.join(str((w.get('title') or [''])[0] or '').split())
+                venue = venue or ' '.join(str((w.get('container-title') or [''])[0] or '').split()) or None
+                year = crossref_year(w) or year
+                authors = authors or _crossref_work_authors(w)
+                rel = w.get('relation') or {}
+                for r in (rel.get('is-updated-by') or []) + (w.get('updated-by') or []):
+                    if not isinstance(r, dict):
+                        continue
+                    ed = clean_doi(r.get('id') or r.get('DOI'))
+                    if ed and ed.lower() != doi.lower():
+                        _add_erratum(dict(
+                            source='crossref_relation', doi=ed,
+                            title=str(r.get('label') or f'Update to {doi}'),
+                            url=f'https://doi.org/{ed}',
+                        ))
+            except (ValueError, TypeError, AttributeError):
+                pass
+        body_upd = get_fn('https://api.crossref.org/works?' + urllib.parse.urlencode({'filter': f'updates:{doi}', 'rows': 10}))
+        if body_upd:
+            try:
+                items = (json.loads(body_upd).get('message') or {}).get('items') or []
+                any_ok = True
+                for it in items:
+                    cand = _crossref_erratum_item(it, 'crossref_updates')
+                    if _match_erratum(title, doi, venue, year, authors, cand):
+                        _add_erratum(cand)
+            except (ValueError, TypeError, AttributeError):
+                pass
+        body_oa = get_fn('https://api.openalex.org/works/' + urllib.parse.quote(f'https://doi.org/{doi}', safe=''))
+        if body_oa:
+            try:
+                oa = json.loads(body_oa)
+                any_ok = True
+                title = title or str(oa.get('title') or '').strip()
+                if not authors:
+                    authors = [((a.get('author') or {}).get('display_name') or '') for a in oa.get('authorships') or ()]
+                    authors = [a for a in authors if a]
+                pl = oa.get('primary_location') or {}
+                oa_info = oa.get('open_access') or {}
+                for u in (pl.get('pdf_url'), oa_info.get('oa_url')):
+                    if _is_non_arxiv_url(u):
+                        oa_pdf = u
+                        break
+            except (ValueError, TypeError, AttributeError):
+                pass
+
+    if title:
+        q_cr = urllib.parse.urlencode({'query.title': f'Corrigendum Erratum Correction {title}', 'rows': 8})
+        body_cr = get_fn(f'https://api.crossref.org/works?{q_cr}')
+        if body_cr:
+            try:
+                items = (json.loads(body_cr).get('message') or {}).get('items') or []
+                any_ok = True
+                for it in items:
+                    cand = _crossref_erratum_item(it, 'crossref_title')
+                    if _match_erratum(title, doi, venue, year, authors, cand):
+                        _add_erratum(cand)
+            except (ValueError, TypeError, AttributeError):
+                pass
+        q_oa = urllib.parse.urlencode({'filter': 'type:erratum|retraction', 'search': title, 'per_page': 6})
+        body_oae = get_fn(f'https://api.openalex.org/works?{q_oa}')
+        if body_oae:
+            try:
+                rows = json.loads(body_oae).get('results') or []
+                any_ok = True
+                for w in rows:
+                    ed = clean_doi(w.get('doi'))
+                    pl = w.get('primary_location') or {}
+                    oa_info = w.get('open_access') or {}
+                    oa_u = next((u for u in (pl.get('pdf_url'), oa_info.get('oa_url')) if _is_non_arxiv_url(u)), None)
+                    src_name = ((pl.get('source') or {}).get('display_name') or '').strip() or None
+                    oa_authors = [((a.get('author') or {}).get('display_name') or '') for a in w.get('authorships') or ()]
+                    cand = dict(
+                        source='openalex_erratum', doi=ed,
+                        title=' '.join(str(w.get('title') or '').split()),
+                        venue=src_name, year=w.get('publication_year'),
+                        authors=[a for a in oa_authors if a],
+                        url=f'https://doi.org/{ed}' if ed else (pl.get('landing_page_url') or None),
+                        oa_url=oa_u, is_erratum_type=True,
+                    )
+                    if _match_erratum(title, doi, venue, year, authors, cand):
+                        _add_erratum(cand)
+            except (ValueError, TypeError, AttributeError):
+                pass
+
+    return dict(
+        paper=pid, doi=doi, venue=venue, year=year, title=title,
+        oa_pdf=oa_pdf, errata=list(errata_by_key.values()), check_ok=any_ok,
+    )
+
+
 def main(argv):
+    if '--errata' in argv:
+        idx = argv.index('--errata')
+        pids = [a for a in argv[idx + 1:] if not a.startswith('-')]
+        if not pids:
+            findings = json.loads((DATA / 'findings.json').read_text(encoding='utf-8'))
+            pids = sorted({f['paper'] for f in findings if f.get('paper')})
+        out = [find_published_and_errata(p) for p in pids]
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return
     today, everything = date.today(), '--all' in argv
     if '--apply' in argv:
         got = json.loads(Path(argv[argv.index('--apply') + 1]).read_text(encoding='utf-8'))
