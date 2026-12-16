@@ -79253,7 +79253,20 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.1",
+     "Lemma 2.1",
+     "Lemma 2.2"
+    ],
+    "missing": [],
+    "main": "Theorem 1.1",
+    "at": "2026-12-16T09:33:34Z"
+   }
   },
   "A3984": {
    "id": "A3984",
@@ -273873,7 +273886,7 @@
    },
    "recompute_tries": 1,
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
@@ -831741,11 +831754,33 @@
    "label": "Theorem 1.1, p. 1",
    "original": "For $n$ sufficiently large, $\\hat r(P_n)<137n$.",
    "plain": "Pn 有 n 个顶点。对所有充分大的自然数 n，存在最小边数 m 且 m 严格小于 137n。遍历任意阶有限简单图及它的所有二边染色，路径为相异顶点组成的链，不要求诱导。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The paper states: “For n sufficiently large, $\\hat{r}(P_n) < 137n$.” The Lean proposition expresses exactly this eventual strict bound using a least-edge graph and simple paths on n vertices.",
+     "readback": "For all sufficiently large natural numbers n, the minimum number of edges in a graph whose every blue-red edge colouring contains a monochromatic path on n vertices exists and is strictly less than 137n.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -831765,7 +831800,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_2": {
    "id": "A3983.claim_2",
@@ -831775,8 +831811,17 @@
    "label": "Lemma 2.1 (i)–(ii), p. 2",
    "original": "Let $c>1$ be a real number and let $G=(V,E)$ be a graph on $cn$ vertices. Suppose that the edges of $G$ are coloured with the colours blue and red and there is no monochromatic $P_n$. Then (i) there exist two disjoint sets $U,W\\subseteq V$ of size $n(c-1)/2$ such that there is no blue edge between $U$ and $W$, (ii) there exist two disjoint sets $U',W'\\subseteq V$ of size $n(c-1)/2$ such that there is no red edge between $U'$ and $W'$.",
    "plain": "任意实数 c>1 和整数 N=cn。在任一无单色 Pn 的染色中，两色各有一对相离的等大顶点集，跨边中没有指定颜色。两对可不同。依第 2 页舍入约定，对距 (N−n)/2 不超过 1/2 的每一个整数大小同时成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "problem",
+     "note": "The paper requires sets of size exactly n(c-1)/2: “there exist two disjoint sets U,W ⊆ V of size n(c-1)/2”. The Lean statement instead requires sets of size k for an integer k only approximately equal to that quantity, so it changes the precise deterministic conclusion rather than merely implementing the paper's asymptotic rounding convention.",
+     "readback": "For every n, N and real c > 1 with N = cn, every graph g on Fin N, every blue subgraph, and every integer k within 1/2 of n(c-1)/2, if neither colour contains a path on n vertices, then each colour has two disjoint sets of exactly k vertices with no edge of that colour between them.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -831799,7 +831844,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_3": {
    "id": "A3983.claim_3",
@@ -831809,8 +831855,17 @@
    "label": "Lemma 2.2 (i)–(ii), p. 2",
    "original": "Let $c=7.29$ and $d=5.14$, and consider $G=(V,E)\\in G(cn,d/n)$. Then, the following two properties hold a.a.s.: (i) $|E(G)|=(1+o(1))nc^2d/2<137n$, (ii) for every two disjoint sets of vertices $S$ and $T$ such that $|S|=|T|=n(c-3)/4$ we have $e(S,T)\\ne 0$.",
    "plain": "图的顶点数与两集合的大小允许各自作误差至多 1 的任意整数舍入。对每个正相对误差容限，边数与 nc²d/2 的偏差小于该容限、边数小于 137n、且任意两个指定大小的相离集合间有边，这三个条件同时成立的概率趋于 1。对所有 i<j 的边集合取独立伯努利权的有限和，d/n 对充分大的 n 为合法概率。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "problem",
+     "note": "The paper states “|E(G)| = (1+o(1)) n c² d / 2 < 137 n” and that every two disjoint sets of the specified size have e(S,T) ≠ 0. Besides replacing the exact set size by a rounded integer size, the Lean probability functional is not the binomial random-graph probability: chance sums p^|g|(1−p)^(M−|g|) over all graphs without the normalizing factor 1/binom(M, |g|), so these values are not probabilities tending to 1.",
+     "readback": "For vertex-count and set-size functions rounding 7.29n and (7.29−3)n/4 within 1, every ε > 0 has probability tending to 1 that a sampled graph has edge count within relative ε of n·7.29²·5.14/2, has fewer than 137n edges, and has no two disjoint k(n)-sets with no edge between them.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -831833,7 +831888,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_4": {
    "id": "A3983.claim_4",
@@ -831843,8 +831899,17 @@
    "label": "Proof of Theorem 1.1, p. 3",
    "original": "Let $c=7.29$ and $d=5.14$, and consider $G=(V,E)\\in G(cn,d/n)$. We show that a.a.s. $G\\to P_n$.",
    "plain": "顶点数在 7.29n 的单位误差内任意取整。对 G(N,5.14/n)，每一种二边染色都含单色 n 点路径的概率趋于 1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "problem",
+     "note": "The paper says, “We show that a.a.s. G → P_n”, using the binomial random graph G(cn,d/n). Although arrows expresses the required two-colouring property, graphProb is computed with the unnormalized chance functional, under which each particular graph receives weight p^|E|(1−p)^(M−|E|); consequently the displayed limit is not the paper's almost-sure assertion.",
+     "readback": "For every sequence N(n) within 1 of 7.29n, the quantity called the probability that the graph sampled with edge parameter 5.14/n arrows a path on n vertices tends to 1.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -831867,7 +831932,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_5": {
    "id": "A3983.claim_5",
@@ -831877,11 +831943,33 @@
    "label": "Proof of Lemma 2.2, numerical estimate, p. 3",
    "original": "$f(c,d)=c\\ln c-2\\alpha\\ln\\alpha-(c-2\\alpha)\\ln(c-2\\alpha)-d\\alpha^2$, $\\alpha=(c-3)/4$. Putting numerical values of $c$ and $d$ into the formula, we get $f(c,d)<-0.008$.",
    "plain": "固定文中 c=7.29、d=5.14。自然对数表达式严格小于 −0.008，使用指数级数的有理下界。括注说明选参目的，未把近似数当成严格全局极小点。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The paper defines f(c,d) = c ln c − 2α ln α − (c−2α) ln(c−2α) − dα² with α = (c−3)/4, and then states “Putting numerical values of c and d into the formula, we get f(c,d) < -0.008”. The Lean expression uses exactly these constants and logarithm conventions, with all logarithm arguments positive.",
+     "readback": "With α = (7.29−3)/4, the real expression 7.29 log 7.29 − 2α log α − (7.29−2α) log(7.29−2α) − 5.14α² is strictly less than −0.008.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -831901,7 +831989,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_6": {
    "id": "A3983.claim_6",
@@ -831911,8 +832000,17 @@
    "label": "Section 3, random paths, p. 4",
    "original": "For every $\\omega=\\omega(n)$ tending to infinity arbitrarily slowly together with $n$ we have that a.a.s. any 2-colouring of the edges of $G(n,\\omega/n)$ yields a monochromatic path of length $\\frac{(1-\\varepsilon)}{3}n$ for an arbitrarily small $\\varepsilon>0$.",
    "plain": "对任意趋于正无穷且最终不超过 n 的实序列 ω，以及每个固定 0<ε<1，任意二边染色可找到边长至少 (1−ε)n/3 的单色路径的概率趋于 1。用上取整后加一个顶点表示边长。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "problem",
+     "note": "The paper asserts that “for every ω = ω(n) tending to infinity arbitrarily slowly together with n” any two-colouring a.a.s. yields a monochromatic path of length (1−ε)n/3. The vertex-count convention in thirdLen accounts for the edges-versus-vertices distinction, but graphProb again uses the unnormalized chance sum rather than the binomial random-graph distribution, so the asserted limit is not the printed probabilistic result.",
+     "readback": "For every ω tending to infinity and eventually at most n, and every 0 < ε < 1, the quantity called the probability that G(n,ω(n)/n) arrows a path on ceil((1−ε)n/3)+1 vertices tends to 1.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -831935,7 +832033,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_7": {
    "id": "A3983.claim_7",
@@ -831945,11 +832044,33 @@
    "label": "Section 3, Gerencsér–Gyárfás construction, p. 4",
    "original": "A simple construction of Gerencsér and Gyárfás shows that such path cannot be longer than $\\frac{2}{3}n$.",
    "plain": "对任意 n 点图，存在一种二边染色，使所有单色简单路径的边数不超过 2n/3。在完全图上的染色限制到所给图即可。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The paper says that the Gerencsér–Gyárfás construction “shows that such path cannot be longer than 2/3 n”. Since pathOn counts vertices, the corresponding edge-length bound is m−1 ≤ 2N/3, exactly the Lean conclusion; restricting the complete-graph colouring to any subgraph gives the stated universal formulation.",
+     "readback": "For every finite vertex set and every graph on it, there is a two-colouring of its edges such that whenever one colour contains a path on m vertices, 3(m−1) ≤ 2N, where N is the number of vertices.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -831969,7 +832090,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_8": {
    "id": "A3983.claim_8",
@@ -831979,11 +832101,33 @@
    "label": "Section 3, lower bounds quoted from Bollobás and Beck, p. 4",
    "original": "$\\hat r(P_n)\\ge(1+\\sqrt2)n-2$, ... $\\hat r(P_n)\\ge\\frac94 n$.",
    "plain": "在文中 n 趋于无穷的下界语境下，对充分大的 n 同时成立。证明给出统一起点 n≥78。没有把这些引用理解成小阶图也满足的逐点估计。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The paper states: “the best known lower bound, $\\hat r(P_n) \\ge (1+\\sqrt{2})n-2$, was given by Bollobás” and that Beck’s result “shows that $\\hat r(P_n) \\ge \\frac{9}{4}n$.” The Lean conjunction preserves both numerical lower bounds and imposes them on the least edge count for all sufficiently large n.",
+     "readback": "For all sufficiently large natural numbers n, every least possible number m of edges in a graph that arrows P_n is at least (1+√2)n−2 and at least 9n/4.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -832003,7 +832147,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_9": {
    "id": "A3983.claim_9",
@@ -832013,11 +832158,33 @@
    "label": "Introduction, complete graph, p. 1",
    "original": "For example, $K_{2n}\\to P_n$.",
    "plain": "对所有自然数 n，2n 点完全图任意二边染色均有单色 n 点路径。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The paper says: “It is obvious that $\\hat r(P_n) = \\Omega(n)$ and that $\\hat r(P_n) = O(n^2)$ (for example, $K_{2n}\\to P_n$).” The Lean proposition formalizes exactly that complete-graph example, uniformly for all n, with P_n represented by a noduplicated chain of length n.",
+     "readback": "For every natural number n, the complete graph on 2n vertices arrows P_n: every blue-red colouring of its edges contains a monochromatic path on n vertices.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -832037,7 +832204,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_10": {
    "id": "A3983.claim_10",
@@ -832047,8 +832215,17 @@
    "label": "Abstract and Introduction, orders of growth and earlier upper bounds, p. 1",
    "original": "$\\hat r(P_n)=\\Omega(n)$ and $\\hat r(P_n)=O(n^2)$; $\\hat r(P_n)<900n$ for sufficiently large $n$; $\\hat r(P_n)<720n$ for sufficiently large $n$; $\\hat r(P_n)$ is linear. Graphs $G$ on $O(n)$ vertices with $G\\to P_n$.",
    "plain": "按同一最小边数定义，给出全阶 n−1 与 2n² 的界、最终的线性上下界，以及两个引文中严格的 900n、720n 上界。还给出至多 8n 点、少于 137n 边的见证图。引文的历史和作者归属不作为命题。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "problem",
+     "note": "The introduction says “$\\hat{r}(P_n) = \\Omega(n)$” and “$\\hat{r}(P_n) = O(n^2)$,” and reports Beck’s bound below 900n and Bollobás’s below 720n. It also says that “Alon and Chung ... gave an explicit construction of graphs G on O(n) vertices,” without the specific bound N ≤ 8n used in Lean. The fixed constant 8 and the additional quantitative eventual lower bound 2n ≤ r(P_n) are therefore not a faithful transcription of the cited printed statements.",
+     "readback": "The proposition asserts all-n lower and upper estimates for the size-Ramsey number, eventual bounds 2n ≤ r(P_n) < 137n, eventual bounds below 900n and 720n, and an eventual explicit graph on at most 8n vertices with fewer than 137n edges that arrows P_n.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -832071,7 +832248,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_11": {
    "id": "A3983.claim_11",
@@ -832081,11 +832259,33 @@
    "label": "Introduction, two limits in the problem of Erdős, p. 1",
    "original": "Erdős offered \\$100 for a proof or disproof that $\\hat r(P_n)/n\\to\\infty$ and $\\hat r(P_n)/n^2\\to0$.",
    "plain": "这是引言中的问题。由文中界分别回答两问，第一项不趋于正无穷，第二项趋于零。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The paper describes Erdős’s problem as proving or disproving “$\\hat{r}(P_n) / n \\to \\infty$ and $\\hat{r}(P_n) / n^2 \\to 0$.” Negating the first limit and asserting the second is the appropriate formal reading of the resolved problem.",
+     "readback": "The size-Ramsey number divided by n does not tend to infinity, while the size-Ramsey number divided by n squared tends to zero.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -832105,7 +832305,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_12": {
    "id": "A3983.claim_12",
@@ -832115,11 +832316,33 @@
    "label": "Local Claim and optimality, p. 3",
    "original": "Either both $X$ and $Y'$ are large or both $Y$ and $X'$ are large. In fact one can easily show that the constant $(c-3)/4$ in the definition of being large is optimal.",
    "plain": "两组相离等大集合各余 n 点。两条对角线中，至少有一条的两个交集大小都不低于 (N−3n)/4。对每个 N=3n+4k 显式构造实现等号的两组集合。最优性只谈这一步的集合计数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The local Claim says: “Either both X and Y' are large or both Y and X' are large,” where large means size at least n(c−3)/4. Under the printed partition identities, c n = 3n + 4·n(c−3)/4, so the Lean inequality is exactly the contrapositive combinatorial content, and the construction formalizes the parenthetical statement that this constant is optimal.",
+     "readback": "For two disjoint equal-size pairs of sets satisfying the printed cardinality identities, either the two opposite intersections have size at least (N−3n)/4; equivalently N ≤ 3n + 4 times the maximum of the two smaller opposite-intersection sizes. The second part constructs, for every n and k, configurations attaining equality of this bound.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -832139,7 +832362,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_13": {
    "id": "A3983.claim_13",
@@ -832149,8 +832373,17 @@
    "label": "Section 3, last conjecture and footnote, p. 4",
    "original": "We conjecture that actually $(1+o(1))\\frac23 n$ is the right answer for random graphs with average degree tending to infinity. The conjecture was recently proved by Letzter.",
    "plain": "沿用上一句的 G(n,ω/n) 和任意二边染色。任意 ω→∞ 且最终为合法概率，对每个 0<ε<1，以趋于 1 的概率保证单色路径边长至少 2(1−ε)n/3。联合第 7 条对每张图给出的上界得到所述渐近值。本稿用确定性的空切条件、路径打包与拼接证明。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "problem",
+     "note": "The paper actually says that for slowly growing ω, “a.a.s. any 2-colouring ... yields a monochromatic path of length (1−ε)n/3,” and separately describes a Gerencsér–Gyárfás construction showing that “such path cannot be longer than 2n/3.” Lean replaces the a.a.s. lower-bound conclusion with a universal arrows assertion at approximately 2n/3, and its additional claim_7 is false: for N=4 and the complete graph coloured entirely blue, a path on 4 vertices satisfies the hypothesis but violates 3(4−1) ≤ 2·4.",
+     "readback": "For every ω tending to infinity and eventually at most n, and every ε between 0 and 1, a random graph G(n,ω/n) a.a.s. arrows a path on ceiling(2(1−ε)n/3)+1 vertices; additionally, every graph has the asserted universal monochromatic-path length bound.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -832173,7 +832406,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:33:34Z"
   },
   "A3983.claim_14": {
    "id": "A3983.claim_14",
@@ -832183,11 +832417,33 @@
    "label": "Proof of Lemma 2.2, expectations and exponential bound, pp. 2–3",
    "original": "$\\mathbb E|E|={cn\\choose 2}d/n=(1+o(1))nc^2d/2$. $\\mathbb E X={cn\\choose\\alpha n}{(c-\\alpha)n\\choose\\alpha n}(1-d/n)^{\\alpha n\\cdot\\alpha n}\\le\\frac{(cn)!}{(\\alpha n)!^2((c-2\\alpha)n)!}\\exp(-d\\alpha^2 n)$. $\\mathbb E X\\le\\exp(f(c,d)n)$ and $\\mathbb E X\\to0$.",
    "plain": "按显示式，X 计有序的相离集合对。给出任意图阶、集合大小和合法概率的两个精确期望。在无需舍入且 n≥6 时证明阶乘式上界和 exp(fn) 上界。允许原文取整时证明边数期望的相对误差趋于零和 X 的期望趋于零。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3983,
+     "verdict": "ok",
+     "note": "The proof states “$\\mathbb E[X] \\le \\frac{(cn)!}{(\\alpha n)! (\\alpha n)! ((c-2\\alpha)n)!} \\exp(-d\\alpha^2n)$” and then “$\\mathbb E[X] \\le \\exp(f(c,d)n)$.” The Lean formulas match these, with the exact expectation using N.choose k · (N−k).choose k · (1−p)^(k²); the hypothesis n ≥ 6 ensures p=5.14/n lies in [0,1], and the rounding assumptions are sufficient for the eventual conclusions.",
+     "readback": "The claim gives exact formulas for the expected edge count and expected number of empty cuts, then proves the factorial-times-exponential upper bound and its Stirling/exponential form for c=7.29 and d=5.14, and finally the relative edge-count convergence and empty-cut convergence under rounding of N and k.",
+     "at": "2026-12-16T09:33:34Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 3983,
+    "at": "2026-12-16T09:33:34Z",
+    "module": "Audit.A3983",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -832207,7 +832463,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:33:34Z"
   },
   "A3984.claim_1": {
    "id": "A3984.claim_1",
@@ -942714,7 +942971,7 @@
    "label": "Lemma 2.1",
    "original": "Let F(t) be a rational function field, σ : F → F be a field automorphism, and a,b ∈ F with a ≠ 0. Then there is exactly one way how the field automorphism is extended to F(t) subject to the relation σ(t)=a t+b.",
    "plain": "全局约定为特征零。对应 v1 §2.1 印刷版 Lemma 1。对任意域 F、F 的域自同构 σ 以及 a,b∈F（a≠0），存在唯一的 RatFunc F 的域自同构 τ，限制在常数域上等于 σ，并且 τ(X)=aX+b。原文随后给出的多项式与分式映射公式由环同态性质和这一关系唯一决定，未另加边界限制。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "peer:equiv",
@@ -942735,7 +942992,21 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 4728,
+    "at": "2026-12-16T09:36:59Z",
+    "module": "Sub.S4728",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "step-5",
+     "harness": "other",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_claimed": "workbuddy"
+    }
+   },
    "view": {
     "equiv": true,
     "confirmed": false,
