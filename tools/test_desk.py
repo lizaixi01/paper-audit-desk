@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
+import agents  # noqa: E402
 import desk  # noqa: E402
 import ci  # noqa: E402
 
@@ -444,6 +445,49 @@ class Submit(unittest.TestCase):
             title, body = self.run_main('refute', 'A12.claim_3', proof)          # 提交时没报：自动沿用
             self.assertIn('"model": "gpt-6.3-astra"', body.read_text(encoding='utf-8'))
             self.assertIn('"effort": "persistent"', body.read_text(encoding='utf-8'))
+
+    def test_claim_and_submit_read_codex_turn(self):
+        proof = self.file('p.lean', 'import Mathlib\n\ntheorem solution : True := trivial\n')
+        thread = '00000000-0000-4000-8000-000000000001'
+        codex = self.dir / 'codex'
+        sessions = codex / 'sessions' / '2026' / '12' / '16'
+        sessions.mkdir(parents=True)
+        rollout = sessions / f'rollout-2026-12-16T12-00-00-{thread}.jsonl'
+        rollout.write_text('\n'.join(json.dumps(row) for row in (
+            dict(type='session_meta', payload=dict(id=thread)),
+            dict(type='turn_context', payload=dict(model='gpt-6.3-astra', effort='persistent')),
+            dict(type='response_item', payload=dict(type='message', content='private fixture text')),
+        )) + '\n', encoding='utf-8')
+        (codex / 'config.toml').write_text('model = "gpt-6.2-sol"\n', encoding='utf-8')
+        self.file('agent.json', json.dumps(dict(model='gpt-6.2-sol', effort='medium', harness='codex')))
+        env = clean_env(CODEX_THREAD_ID=thread, CODEX_HOME=str(codex))
+
+        with mock.patch.dict(desk.os.environ, env), mock.patch.object(desk.os, 'unlink'), \
+                mock.patch.object(desk, 'get', return_value={}), mock.patch.object(desk, 'me', return_value='alice'):
+            for args in (('claim', '2501.00001'), ('refute', 'A12.claim_3', proof)):
+                _, body = self.run_main(*args)
+                text = body.read_text(encoding='utf-8')
+                agent = agents.agent_of(text)
+                self.assertEqual((agent['model'], agent['effort']), ('gpt-6.3-astra', 'persistent'))
+                self.assertEqual((agent['model_signal'], agent['effort_signal']), ('codex-session', 'codex-session'))
+                self.assertNotIn(thread, text)
+                self.assertNotIn('private fixture text', text)
+            self.assertEqual(desk.remembered(), dict(model='gpt-6.2-sol', effort='medium'))
+
+            _, body = self.run_main('refute', 'A12.claim_3', proof, '--effort', 'high')
+            self.assertEqual(agents.agent_of(body.read_text(encoding='utf-8'))['effort'], 'high')
+            desk.AGENT.clear()
+
+            with rollout.open('a', encoding='utf-8') as log:
+                log.write(json.dumps(dict(type='turn_context', payload=dict(model='gpt-6.3-astra', effort='max'))) + '\n')
+            _, body = self.run_main('refute', 'A12.claim_3', proof, '--model', 'GPT-6.3 Astra')
+            self.assertEqual(agents.agent_of(body.read_text(encoding='utf-8'))['effort'], 'max')
+            self.assertEqual(desk.remembered(), dict(model='gpt-6.3-astra'))
+            desk.AGENT.clear()
+
+            _, body = self.run_main('refute', 'A12.claim_3', proof, '--model', 'gpt-6.2-sol')
+            agent = agents.agent_of(body.read_text(encoding='utf-8'))
+            self.assertEqual((agent['model'], agent['effort']), ('gpt-6.2-sol', agents.UNKNOWN))
 
     def test_model_error_has_runnable_next(self):
         """要 Agent 接着做事时给一条能直接跑的命令。"""
