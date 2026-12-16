@@ -904563,6 +904563,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T06:15:39Z",
      "issue": 4292
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T06:24:35Z",
+     "issue": 4292
     }
    ],
    "equiv": [
@@ -904579,9 +904587,14 @@
      "user": "desk-ai",
      "issue": 4292,
      "at": "2026-12-16T06:15:39Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:24:35Z",
+      "note": "Paper: \"For any $w,\\vec t$ and any integer $q\\ge 0$ we have \\Esymm(w;\\vec t)_n = n^{v-e}(p_0+p_1/n+\\cdots+p_q/n^q + {\\rm error}/n^{q+1})$ where $|{\\rm error}| \\le \\exp((q+1)k/(n-k))\\; k^{2q+2}$, and the $p_i$ are the expansion polynomials.\" The Lean exponent -order w t = visited - forced is exactly ；The paper states the expansion 'for n sufficiently large' and proves the bound ``|error| \\le \\exp((q+1)k/(n-k)) k^{2q+2}'' using \\(k/(n-k)\\) with the implicit assumption n>k. The Lean quantifies over all positive n,k with no n>k or largeness restriction, so for n=k the Lean denominator is junk divis"
+     }
     }
    ],
    "result": {
@@ -904615,8 +904628,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 3,
@@ -904625,9 +904638,38 @@
     ]
    },
    "frozen_at": "2026-12-16T06:15:39Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refuted statement is Theorem 5.5 (\\label{th:exp_polys}), the 1/n-expansion of E_symm(w;t)_n with error bound exp((q+1)k/(n-k))·k^{2q+2}; as printed it carries no restriction relating k and n, and the Lean counterexample exploits exactly that (s=2, n=7, k=8, the alternating word on the tour 0,1,0,1,...,0, where E_symm = 1-1/n forces error = -1 while n-k = -1 makes the claimed bound 64e^{-8} < 1). The paper's own derivation presupposes the missing hypothesis: equation (eq:expansion_polynomials) states the expansion only 'for n sufficiently large', and the proof of Theorem 5.5 uses Taylor's theorem with ζ∈[0,1/n] and the factor (1-ζc_max)^{-q-1}, which needs k < n; every application (Theorem 5.9 th:SSIICexpansion, and Section 13 where k ≈ r·log n/log(d-1)) has k ≤ n/2, so adding k < n rep",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "s=2, n=7, k=8, q=0\nw=[(0, False), (1, False), (0, False), (1, False), (0, False), (1, False), (0, False), (1, False)]\nt=[0, 1, 0, 1, 0, 1, 0, 1, 0]\nvisited v=2, prescribed a_j=[1, 1], forced e=2, order e-v=0\nsatisfying permutation counts per label: [720, 720] out of 5040\nwalkProbability P(w,t) = 1/49\ndescFactorial(n,visited) = 42\nE_symm(w,t)_n = symmetrized = 6/7 = 0.857143\np_0 (coefficient_0) = 1\nsolving E_symm = n^-order*(p_0 + error/n^(q+1)) gives error = -1\nprinted bound = exp(-8)*64 = 0.0214696082\n|error| = 1\nrigorous check: e > 2, so e^8 > 2^8 = 256 > 64, hence 64*exp(-8) < 1 = |error|\nThe actual |error| = 1 exceeds the printed bound exp(-8)*64 < 1/4.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import permutations\nimport math\n\n# Instance from the Lean refutation of Theorem 5.5 (th:exp_polys):\n# s = 2, n = 7, k = 8, q = 0\ns, n, k, q = 2, 7, 8, 0\n\n# w_i = (label_i, inverse_i); here inverse_i = False throughout.\nw = [(0, False), (1, False)] * 4          # length k = 8\nt = [0, 1, 0, 1, 0, 1, 0, 1, 0]           # length k+1, values in {0,...,6}\n\ndef source(i):\n    # if letter is inverted: t_{i+1}, else t_i\n    return t[i + 1] if w[i][1] else t[i]\n\ndef target(i):\n    # if letter is inverted: t_i, else t_{i+1}\n    return t[i] if w[i][1] else t[i + 1]\n\nvisited = len(set(t))\n\nprescribed = []\nfor j in range(s):\n    srcs = {source(i) for i in range(k) if w[i][0] == j}\n    prescribed.append(len(srcs))\n\nforced = sum(prescribed)\norder = forced - visited                 # e - v in the paper\n\n# walkProbability: product over j of (#perms satisfying j-th letters)/n!\nperms = list(permutations(range(n)))\ncounts = []\nfor j in range(s):\n    c = 0\n    for p in perms:\n        if all(p[source(i)] == target(i) for i in range(k) if w[i][0] == j):\n            c += 1\n    counts.append(c)\n\nwalk_prob = Fraction(1, 1)\nfor c in counts:\n    walk_prob *= Fraction(c, math.factorial(n))\n\n# symmetrized = n*(n-1)*...*(n-visited+1) * walkProbability\ndesc = 1\nfor i in range(visited):\n    desc *= (n - i)\nsymmetrized = Fraction(desc, 1) * walk_prob\n\n# Coefficient p_0: constant term of\n#   prod_{i<visited}(1-i x) * prod_j prod_{i<prescribed_j}(1-i x)^{-1}\n# evaluated at x=0; every factor has constant term 1, so p_0 = 1.\np0 = Fraction(1, 1)\n\nprint(f\"s={s}, n={n}, k={k}, q={q}\")\nprint(f\"w={w}\")\nprint(f\"t={t}\")\nprint(f\"visited v={visited}, prescribed a_j={prescribed}, forced e={forced}, order e-v={order}\")\nprint(f\"satisfying permutation counts per label: {counts} out of {math.factorial(n)}\")\nprint(f\"walkProbability P(w,t) = {walk_prob}\")\nprint(f\"descFactorial(n,visited) = {desc}\")\nprint(f\"E_symm(w,t)_n = symmetrized = {symmetrized} = {float(symmetrized):.6f}\")\nprint(f\"p_0 (coefficient_0) = {p0}\")\n\n# Theorem 5.5 with q=0:\n#   E_symm = n^{-order} * (p_0 + error/n)\n# order=0, p_0=1, n=7, E_symm=6/7  =>  error = 7*(6/7 - 1) = -1\nerror = Fraction(n, 1) ** 1 * (symmetrized / Fraction(n ** (-order), 1) - p0) if order >= 0 else None\n# direct exact solve: symmetrized = n^{-order}*(p0 + error/n^{q+1})\nerror = (symmetrized * Fraction(n ** order, 1) - p0) * Fraction(n ** (q + 1), 1)\nprint(f\"solving E_symm = n^-order*(p_0 + error/n^(q+1)) gives error = {error}\")\n\n# Printed bound: |error| <= exp((q+1)k/(n-k)) * k^{2q+2}\n# Here (q+1)k/(n-k) = 8/(7-8) = -8, and k^{2q+2} = 64.\nbound_float = math.exp((q + 1) * k / (n - k)) * (k ** (2 * q + 2))\nprint(f\"printed bound = exp(-8)*64 = {bound_float:.10f}\")\nprint(f\"|error| = {abs(error)}\")\nprint(\"rigorous check: e > 2, so e^8 > 2^8 = 256 > 64, hence 64*exp(-8) < 1 = |error|\")\n\nif abs(error) > Fraction(64, 1) * Fraction(1, 1) / Fraction(256, 1) and bound_float < 1.0:\n    # exact part: |error|=1 while bound < 64/256 = 1/4 < 1 via e>2\n    print(\"The actual |error| = 1 exceeds the printed bound exp(-8)*64 < 1/4.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:24:35Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:24:35Z"
    }
   },
   "A4292.claim_38": {
@@ -904638,7 +904680,7 @@
    "label": "Lemma 5.7, PDF p. 47",
    "original": "\\begin{lemma}\\label{lm:big_order}\nGiven a word, $w$, of length $k$ over $\\Pi$, we have\n$$\n\\sum_{\\vec t\\;{\\rm such\\;that}\\;(w,\\vec t\\>)\\;{\\rm is\\;of\\;order} \\; \\ge r} \nP(w,\\vec t\\>)\n\\le n\\binom{k}{r+1}\\left(\\frac{k}{n-k}\\right)^{r+1},\n$$\nwhich for $k\\le n/2$ is at most $ck^{2r+2}n^{-r}$ for some constant $c$\ndepending only on $r$.\n\\end{lemma}",
    "plain": "印版第一界书写无 k<n；第二界明指 k≤n/2。n=2,k=3,r=2 第一右端为 −54。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "peer:equiv",
@@ -904662,9 +904704,13 @@
      "user": "desk-ai",
      "issue": 4292,
      "at": "2026-12-16T06:13:55Z",
-     "status": "open",
+     "status": "accepted",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:24:35Z"
+     }
     }
    ],
    "result": {
@@ -904697,9 +904743,9 @@
    },
    "view": {
     "equiv": true,
-    "confirmed": true,
+    "confirmed": false,
     "public": false,
-    "step": "gate_review"
+    "step": ""
    },
    "ai_equiv": {
     "tries": 2,
@@ -904708,9 +904754,43 @@
     ]
    },
    "frozen_at": "2026-12-16T06:13:55Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 5.7 (lm:big_order, p. 47) bounds the sum of P(w,t) over itineraries of order ≥ r by n·C(k,r+1)·(k/(n-k))^{r+1}, but as printed it carries no restriction relating k to n; the Lean refutation takes n=2, k=3, r=2, where n-k = -1 makes the claimed bound -54 while the sum of probabilities is nonnegative. The estimate (and its proof, which bounds a coincidence probability by k/(n-k)) is only meaningful for k < n, and the lemma's own second clause and every downstream use (Theorem 5.9 / th:SSIICexpansion, and the selective-trace expansions) assume k ≤ n/2, so adding that hypothesis repairs it without shrinking any claim. This is an omitted range hypothesis failing only outside the paper's regime, not a defect in Theorem 1.1 or in the results its proof relies on, so the main theorem is unaff",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "s=2, r=2, n=2, k=3, w=[(0, False), (0, False), (0, False)]\nnumber of itineraries t of order >= r: 0\nLHS = sum_{order>=r} P(w,t) = 0\nRHS = n*C(k,r+1)*(k/(n-k))^(r+1) = 2*1*(-3)^3 = -54\nLHS <= RHS ? 0 <= -54 is False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import permutations, product\nfrom math import comb, factorial\n\n# Paper's Lemma 5.7 (Lemma \"lm:big_order\", Section 5):\n# For a word w of length k, sum_{t : order(w,t) >= r} P(w,t)\n#   <= n * C(k, r+1) * (k/(n-k))^(r+1).\n#\n# Here, following the paper's definitions for a potential walk (w, t_vec):\n#   - visited v = number of distinct entries of t_vec (length k+1),\n#   - for each permutation-letter j, a_j = number of distinct sources\n#     among positions i with letter_j(i)=j,\n#   - forced e = sum_j a_j,\n#   - order = e - v,\n#   - P(w,t_vec) = product_j (|{permutations p : p(source_i)=target_i\n#       for all i with letter_j(i)=j}| / n!).\n#\n# Lean counterexample instance: s=2, r=2, n=2, k=3,\n# w = ((0,false),(0,false),(0,false)).\n\ns = 2\nr = 2\nn = 2\nk = 3\nw = [(0, False)] * k  # (letter index, reversed? False = forward)\n\ndef source_target(i, t):\n    # letter False: source = t[i], target = t[i+1]\n    # letter True:  source = t[i+1], target = t[i]\n    _, rev = w[i]\n    if rev:\n        return t[i + 1], t[i]\n    else:\n        return t[i], t[i + 1]\n\ndef order_and_prob(t):\n    # visited\n    visited = len(set(t))\n    # prescribed a_j and satisfying counts\n    forced = 0\n    prob = Fraction(1, 1)\n    all_perms = list(permutations(range(n)))  # p as tuple, p[x]\n    for j in range(s):\n        positions = [i for i in range(k) if w[i][0] == j]\n        sources = [source_target(i, t)[0] for i in positions]\n        prescribed = len(set(sources))\n        forced += prescribed\n        satisfying = 0\n        for p in all_perms:\n            ok = True\n            for i in positions:\n                src, tgt = source_target(i, t)\n                if p[src] != tgt:\n                    ok = False\n                    break\n            if ok:\n                satisfying += 1\n        prob *= Fraction(satisfying, factorial(n))\n    order = forced - visited\n    return order, prob\n\nlhs = Fraction(0, 1)\ncount_high = 0\nfor t in product(range(n), repeat=k + 1):\n    order, prob = order_and_prob(t)\n    if order >= r:\n        count_high += 1\n        lhs += prob\n\n# Right-hand side exactly as a fraction (n-k = -1 here):\nrhs = Fraction(n, 1) * comb(k, r + 1) * Fraction(k, n - k) ** (r + 1)\n\nprint(f\"s={s}, r={r}, n={n}, k={k}, w={w}\")\nprint(f\"number of itineraries t of order >= r: {count_high}\")\nprint(f\"LHS = sum_{{order>=r}} P(w,t) = {lhs}\")\nprint(f\"RHS = n*C(k,r+1)*(k/(n-k))^(r+1) = {n}*{comb(k, r+1)}*({Fraction(k, n-k)})^{r+1} = {rhs}\")\nprint(f\"LHS <= RHS ? {lhs} <= {rhs} is {lhs <= rhs}\")\nprint(\"CONFIRMED\" if lhs > rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:24:35Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:24:35Z"
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-16T06:24:35Z",
+    "note": "The printed lemma reads \"\\sum_{\\vec t ... order \\ge r} P(w,\\vec t) \\le n\\binom{k}{r+1}(k/(n-k))^{r+1}, which for k\\le n/2 is at most ck^{2r+2}n^{-r} for some constant c depending only on r\"; the factor k/(n−k) is meaningful only in the paper's regime k < n (the proof bounds each coincidence by k/(n−；The paper states the sum is at most 'n\\binom{k}{r+1}\\left(\\frac{k}{n-k}\\right)^{r+1}', 'which for k\\le n/2 is at most ck^{2r+2}n^{-r}'. Its formula presupposes n-k>0. The Lean asserts the first inequality for all 0<n and 0<k, including n=k where Lean division by zero makes the right side 0 while the"
    }
   },
   "A4292.claim_39": {
@@ -916549,6 +916629,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T06:16:00Z",
      "issue": 4346
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T06:24:35Z",
+     "issue": 4346
     }
    ],
    "equiv": [
@@ -916565,9 +916653,14 @@
      "user": "desk-ai",
      "issue": 4346,
      "at": "2026-12-16T06:16:00Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:24:35Z",
+      "note": "Paper: \"Let $\\mathcal{F} \\subset 2^{[n]}$ be a union-closed family, where $|\\mathcal{F}|\\geq 2^{n-1}$. Then there is some element $i \\in [n]$, so that $|\\mathcal{F}_i| \\geq \\frac{1}{2}|\\mathcal{F}|$.\" The Lean keeps the printed strict inclusion (⊂, not ⊆), the non-strict size bound 2^(n-1) ≤ |G|, un；The paper states: 'Let $\\mathcal{F} \\subset 2^{[n]}$ be a union-closed family, where $|\\mathcal{F}|\\geq 2^{n-1}$. Then there is some element $i \\in [n]$, so that $|\\mathcal{F}_i| \\geq \\frac{1}{2}|\\mathcal{F}|$.' Throughout the paper $\\mathcal{F}\\subseteq 2^{[n]}$ is the notion of a family (the abstr"
+     }
     }
    ],
    "result": {
@@ -916601,13 +916694,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-16T06:16:00Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean refutation of Theorem 1.2 (claim_1) uses only the degenerate family G = {∅} at n = 1, which is union-closed, proper, of size 2^{n-1} = 1, yet has no element in any member — exactly the trivial family the paper itself excludes when stating Frankl's conjecture (Conjecture 1.1: 'F ≠ {∅}'). The formalisation also proves the repaired statement (abundance_half, and abundance_beyond for the improved Theorem 1.3) under the single extra hypothesis G ≠ {∅}, so nothing beyond this boundary case is lost; the paper's proof gap is likewise only there (its claim that all level-1 coefficients lie strictly between 0 and 1 fails for the dictator). The other main results, Theorem 1.4 on the upper shadow (prove_claim_2) and its corollaries, are unaffected, so the main contributions survive with the s",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 1\nF = [[]]\n|F| = 1, strict subset of 2^[n]: True\nunion-closed: True\n2^(n-1) = 1, |F| >= 2^(n-1): True\nFrequencies:\n  i=0: |F_i| = 0, required >= 1/2 (|F_i|/|F| = 0): False\nHypotheses of Theorem 1.2 hold: True\nConclusion (some abundant i exists) holds: False\nExplanation: n=1, F={emptyset} is union-closed, |F|=1=2^(1-1),\nbut the sole element 0 occurs in 0 sets, 0 < 1/2, so no abundant element exists.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\ndef subsets(n):\n    # subsets of [n] represented as frozensets of 0-based elements\n    result = []\n    for r in range(n + 1):\n        for c in combinations(range(n), r):\n            result.append(frozenset(c))\n    return result\n\ndef main():\n    # Counterexample from the Lean refutation of claim_1:\n    # n = 1, F = {emptyset}\n    n = 1\n    universe = subsets(n)\n    F = {frozenset()}\n\n    # Check F is a strict subset of 2^[n]\n    is_strict_subset = F.issubset(set(universe)) and F != set(universe)\n    print(f\"n = {n}\")\n    print(f\"F = {sorted([sorted(s) for s in F], key=lambda x: (len(x), x))}\")\n    print(f\"|F| = {len(F)}, strict subset of 2^[n]: {is_strict_subset}\")\n\n    # Check union-closed: for all A,B in F, A union B in F\n    union_closed = True\n    for A in F:\n        for B in F:\n            if (A | B) not in F:\n                union_closed = False\n                print(f\"union-closed fails: {A} union {B} not in F\")\n    print(f\"union-closed: {union_closed}\")\n\n    # Check size hypothesis |F| >= 2^(n-1), exactly with integers/Fraction\n    threshold = Fraction(2 ** (n - 1), 1) if n >= 1 else Fraction(1, 2)\n    size_ok = Fraction(len(F), 1) >= threshold\n    print(f\"2^(n-1) = {threshold}, |F| >= 2^(n-1): {size_ok}\")\n\n    # Compute frequencies |F_i| for each i in [n]\n    print(\"Frequencies:\")\n    abundant_exists = False\n    required = Fraction(len(F), 2)\n    for i in range(n):\n        Fi = [A for A in F if i in A]\n        freq = len(Fi)\n        ok = Fraction(freq, 1) >= required\n        abundant_exists = abundant_exists or ok\n        print(f\"  i={i}: |F_i| = {freq}, required >= {required} (|F_i|/|F| = {Fraction(freq, len(F)) if F else Fraction(0)}): {ok}\")\n\n    hypotheses_hold = is_strict_subset and union_closed and size_ok\n    print(f\"Hypotheses of Theorem 1.2 hold: {hypotheses_hold}\")\n    print(f\"Conclusion (some abundant i exists) holds: {abundant_exists}\")\n\n    if hypotheses_hold and not abundant_exists:\n        print(\"Explanation: n=1, F={emptyset} is union-closed, |F|=1=2^(1-1),\")\n        print(\"but the sole element 0 occurs in 0 sets, 0 < 1/2, so no abundant element exists.\")\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:24:35Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:24:35Z"
    }
   },
   "A4346.claim_2": {
@@ -917783,7 +917905,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
