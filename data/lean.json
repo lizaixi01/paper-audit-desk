@@ -100650,6 +100650,145 @@
     "harness_claimed": "workbuddy"
    },
    "package": true
+  },
+  "A4456": {
+   "id": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "issue": 4456,
+   "at": "2026-12-16T06:19:59Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "name": "claim_3",
+     "label": "Theorem 1.3",
+     "original": "\\begin{theorem} \\label{thm:intro.zooming}\nIf $d$ is the zooming dimension of a Lipschitz MAB\ninstance then at any time $t$ the zooming\nalgorithm suffers regret\n\t$\\tilde{O}(t^{\\gamma})$, $\\gamma = \\tfrac{d+1}{d+2}$.\nMoreover, this is the best possible exponent $\\gamma$ as a function of $d$.\n\\end{theorem}",
+     "reason": "结论主语是论文 Algorithm 2.3 的具体 zooming algorithm，但该算法没有可独立类型化的 Lean 定义（多阶段随机化、无限活跃臂集合、每阶段执行到预算耗尽、奖励随机性与策略历史必须处于同一联合概率空间）；将其换成任意策略或确定性运行会改变原结论。",
+     "source_label": "thm:intro.zooming",
+     "why": "结论主语是论文 Algorithm 2.3 的具体 zooming algorithm，但该算法没有可独立类型化的 Lean 定义（多阶段随机化、无限活跃臂集合、每阶段执行到预算耗尽、奖励随机性与策略历史必须处于同一联合概率空间）；将其换成任意策略或确定性运行会改变原结论。"
+    },
+    {
+     "name": "claim_4",
+     "label": "Theorem 2.4",
+     "original": "\\begin{theorem}\\label{thm:zooming-dim}\nConsider the \\standardMAB. Let \\A\\ be Algorithm~\\ref{alg:nice-1d}. Then\n\t$\\forall\\,C>0$\n\\begin{equation}\\label{eq:thm-zooming-dim}\n\tR_\\A(t) \\leq O(C \\log t)^{1/(2+d)}\\,\\times t^{1-1/(2+d)}\\;\\;\n\t\\text{for all $t$},\n\\end{equation}\nwhere $d$ is the $C$-zooming dimension of the problem instance.\n\\end{theorem}",
+     "reason": "只给出对 Algorithm 2.3 的二次上界 O(C log t)，其中 C 来自前文未在结论中形式定义的 per-instance regret 常数；缺少具体 zooming 算法的随机化运行语义及 C 的定义，不能准确写成 Lean 而不弱化。",
+     "source_label": "thm:zooming-dim",
+     "why": "只给出对 Algorithm 2.3 的二次上界 O(C log t)，其中 C 来自前文未在结论中形式定义的 per-instance regret 常数；缺少具体 zooming 算法的随机化运行语义及 C 的定义，不能准确写成 Lean 而不弱化。"
+    },
+    {
+     "name": "claim_7",
+     "label": "Lemma 3.2",
+     "original": "\\begin{lemma}\\label{lm:naive-alg}\nConsider the Lipschitz MAB problem on a metric space $(L,X)$ of covering dimension $d$. Let \\A\\ be the na\\\"ive algorithm that uses $\\textsc{ucb1}$ in each phase. Then $\\RegretDim(\\A)\\leq d$.\n\\end{lemma}",
+     "reason": "naïve algorithm 是在正文以“每个 phase 使用 UCB1 加 δ-net”文字指定的具体算法，论文未给完整的可选臂 δ-net、阶段边界的随机化/确定性 tie-breaking 和 RegretDim 完整定义，因此不以任意算法替代。",
+     "source_label": "lm:naive-alg",
+     "why": "naïve algorithm 是在正文以“每个 phase 使用 UCB1 加 δ-net”文字指定的具体算法，论文未给完整的可选臂 δ-net、阶段边界的随机化/确定性 tie-breaking 和 RegretDim 完整定义，因此不以任意算法替代。"
+    },
+    {
+     "name": "claim_10",
+     "label": "Lemma 3.6",
+     "original": "\\begin{lemma} \\label{lem:haystack}\nConsider the randomized construction of an instance $(L,X,\\mu)$ in the proof of Theorem~\\ref{thm:mincov-lb}. Fix a bandit algorithm \\A. Then for all $i$,\nconditional on the sequence $B_1,\\ldots,B_{i-1}$, with\nprobability at least $1-O((r_i(B_i))^{(b-a)/2})$, no more than half of the\nfirst $r_i(B_i)^{-a-2}$ strategies picked by $\\A$\nlie inside $B_i$.\n\\end{lemma}",
+     "reason": "依赖 Theorem 3.5 证明内递归随机构造的 B_i、P_i(B)、r_i(B)、a、b、算法随机位条件化以及吸收常数；引理孤立陈述里这些符号未定义，无法给出忠实而确定的 Lean 命题。",
+     "source_label": "lem:haystack",
+     "why": "依赖 Theorem 3.5 证明内递归随机构造的 B_i、P_i(B)、r_i(B)、a、b、算法随机位条件化以及吸收常数；引理孤立陈述里这些符号未定义，无法给出忠实而确定的 Lean 命题。"
+    },
+    {
+     "name": "claim_11",
+     "label": "Lemma 3.7",
+     "original": "\\begin{lemma} \\label{lem:technical}\nLet $f \\,:\\, \\{0,1\\}^t \\rightarrow [0,M]$ be any function defined\non reward sequences $\\sigma$.  Then for any $k$,\n\\[\n\\mathbf{E}_k[f(\\sigma)] \\leq\n\\mathbf{E}_0[f(\\sigma)] + \\tfrac{M}{2}\n\\sqrt{- \\ln(1-4 r^2) \\mathbf{E}_0[N_i] }.\n\\]\n\\end{lemma}",
+     "reason": "Theorem 3.5 的 proof 内引理，E_k,E_0,P_k,N_i,r,M 依赖前文固定的 balls B^k、算法 A、分布 μ^k/P_k；而且印刷陈述的 N_i 下标与前文仅定义 N_k 不符，无法确定作者意图的所指对象，未擅改下标。",
+     "source_label": "lem:technical",
+     "why": "Theorem 3.5 的 proof 内引理，E_k,E_0,P_k,N_i,r,M 依赖前文固定的 balls B^k、算法 A、分布 μ^k/P_k；而且印刷陈述的 N_i 下标与前文仅定义 N_k 不符，无法确定作者意图的所指对象，未擅改下标。"
+    },
+    {
+     "name": "claim_13",
+     "label": "Lemma 3.11",
+     "original": "\\begin{lemma}\\label{lm:fatness-phase}\nFix a problem instance in the setting of Theorem~\\ref{thm:fatness}. Let\n\t$\\PhaseAlg(T) = \\PhaseAlg(T, d,\\mathcal{D})$.\nThen\n\\begin{equation}\\label{eq:fatness-phase}\n(\\exists\\,  \\TMin<\\infty)\\; (\\forall T\\geq \\TMin)\\quad\n\tR_{\\PhaseAlg(T)} (T) \\leq T^{1-1/(d+2)}.\n\\end{equation}\n\\end{lemma}",
+     "reason": "PhaseAlg(T,d,D) 只在正文文字说明为 alter zooming algorithm（各层分配 quotas、使用 D-covering oracle），没有完整确定性/随机策略运行兼概率保证定义；定理的结论明确针对该具体算法，不能以存在某策略替代。",
+     "source_label": "lm:fatness-phase",
+     "why": "PhaseAlg(T,d,D) 只在正文文字说明为 alter zooming algorithm（各层分配 quotas、使用 D-covering oracle），没有完整确定性/随机策略运行兼概率保证定义；定理的结论明确针对该具体算法，不能以存在某策略替代。"
+    },
+    {
+     "name": "claim_16",
+     "label": "Theorem 4.2",
+     "original": "\\begin{theorem}\\label{thm:zooming-dim-generalized}\nConsider an instance of the \\standardMAB\\ for which there exists a $(\\beta, c_0)$-good confidence radius, $\\beta\\geq 0$. Let \\A\\ be an instance of Algorithm~\\ref{alg:nice-1d} defined with respect to this confidence radius. Suppose the problem instance has $c$-zooming dimension $d$. Then:\n\\begin{itemize}\n\\item[(a)] If $d+\\beta>1$ then\n\t$R_\\A(t) \\leq   a(t)\\; t^{1-1/(d+\\beta)} $\nfor all $t$, where\n\t$a(t) =  O(c\\,c_0\\,\\log^2 t)^{1/(d+\\beta)}$.\n\\item[(b)] If $d+\\beta \\leq 1$ then\n\t$R_\\A(t) \\leq   O(c\\,c_0\\,\\log^2 t) $.\n\\end{itemize}\n\\end{theorem}",
+     "reason": "Definition 4.1(i) 的 confidence radius 印刷为 |μhat_t(v)−μ(t)|≤rhat_t(v)，其中 μ 的定义域为策略 X 而 t 为时刻，类型不匹配（疑为 μ(v) 笔误）；且 confidence radius 依赖随机历史，概率至少 1−8^{-i} 的事件需在联合概率空间上定义。未静默改正原文，故跳过。",
+     "source_label": "thm:zooming-dim-generalized",
+     "why": "Definition 4.1(i) 的 confidence radius 印刷为 |μhat_t(v)−μ(t)|≤rhat_t(v)，其中 μ 的定义域为策略 X 而 t 为时刻，类型不匹配（疑为 μ(v) 笔误）；且 confidence radius 依赖随机历史，概率至少 1−8^{-i} 的事件需在联合概率空间上定义。未静默改正原文，故跳过。"
+    },
+    {
+     "name": "claim_17",
+     "label": "Corollary 4.4",
+     "original": "\\begin{corollary}\\label{cor:noisy-normal}\nConsider the Noisy Lipschitz MAB problem with normal noise distribution\n\t$\\PP = \\mathcal{N}(0,\\sigma^2)$.\nThen there exists an algorithm \\A\\ which enjous guarantee~\\refeq{eq:thm-zooming-dim} with the right-hand side multiplied by $\\sigma$.\n\\end{corollary}",
+     "reason": "断言具体 noisy zooming 算法 A（Gaussian 噪声 N(0,σ²)）满足 (4.2) 的 regret 上界乘以 σ；依赖 confidence radius 定义(i)中类型不匹配的 μ(t) 及所引公式目标，无法在不改定义的情况下形式化该特定算法。",
+     "source_label": "cor:noisy-normal",
+     "why": "断言具体 noisy zooming 算法 A（Gaussian 噪声 N(0,σ²)）满足 (4.2) 的 regret 上界乘以 σ；依赖 confidence radius 定义(i)中类型不匹配的 μ(t) 及所引公式目标，无法在不改定义的情况下形式化该特定算法。"
+    },
+    {
+     "name": "claim_18",
+     "label": "Corollary 4.5",
+     "original": "\\begin{corollary}\\label{cor:point-mass}\nConsider the Noisy Lipschitz MAB problem such that the noise distribution \\PP\\ has at least one point mass. Then the problem admits a confidence radius which is $(\\beta,c)$-good for any given $\\beta>0$ and a constant $c = c(\\beta,\\PP)$. The corresponding low-regret guarantees follow via Theorem~\\ref{thm:zooming-dim-generalized}.\n\\end{corollary}",
+     "reason": "结论断言对任意 β>0 存在 confidence radius 使常数依赖噪声分布 P 且排除 P 的相应保证；关键谓词 Confidence radius (β,c_P)-good 的定义(i)含类型不匹配的 μ(t)（疑为 μ(v)）。未改原文因此无法类型化结论。",
+     "source_label": "cor:point-mass",
+     "why": "结论断言对任意 β>0 存在 confidence radius 使常数依赖噪声分布 P 且排除 P 的相应保证；关键谓词 Confidence radius (β,c_P)-good 的定义(i)含类型不匹配的 μ(t)（疑为 μ(v)）。未改原文因此无法类型化结论。"
+    },
+    {
+     "name": "claim_19",
+     "label": "Corollary 4.6",
+     "original": "\\begin{corollary}\\label{thm:zooming-dim-uniform}\nConsider the Noisy Lipschitz MAB problem with noise distribution \\PP. Suppose $\\PP$ has a density $f(x)$ which is symmetric around $0$ and non-increasing for $x>0$. Assume one of the following:\n\\begin{OneLiners}\n\\item[$(a)$] $f(x)$ has a sharp peak:\n\t$ f(x) = \\Theta(|x|^{-\\alpha})$\nfor all small enough $|x|$, where $\\alpha\\in (0,1)$.\n\n\\item[$(b)$] $f(x)$ piecewise continuous on $(0, \\infty)$ with at least one jump.\n\\end{OneLiners}\n\\noindent Then for some constant $c_\\PP$ that depends only on \\PP\\  the problem admits a\n\t$(\\beta, c_\\PP)$-good\nconfidence radius, where $(a)$~~$\\beta = 1-\\alpha$,~~$(b)$~~$\\beta=1$. The corresponding low-regret guarantees follow via Theorem~\\ref{thm:zooming-dim-generalized}.\n\\end{corollary}",
+     "reason": "关于密度的 corollary 依赖同一 Confidence radius 定义(i)中 μ(t) 的类型问题；其对称、单调、尖峰/跳跃密度条件与“corresponding low-regret guarantees”的精确结论也未逐项展开为 Lean 谓词，故跳过。",
+     "source_label": "thm:zooming-dim-uniform",
+     "why": "关于密度的 corollary 依赖同一 Confidence radius 定义(i)中 μ(t) 的类型问题；其对称、单调、尖峰/跳跃密度条件与“corresponding low-regret guarantees”的精确结论也未逐项展开为 Lean 谓词，故跳过。"
+    },
+    {
+     "name": "claim_20",
+     "label": "Theorem 4.8",
+     "original": "\\begin{theorem}\\label{thm:zooming-dim-maxReward}\nConsider the \\standardMAB. There is an algorithm \\A\\ which is $2$-good in general, and $1$-good when the maximal expected reward is $1$.\n\\end{theorem}",
+     "reason": "β-good algorithm 在 Definition 4.6 附近的正文以“has properties (a,b) in Theorem 4.2”给出，依赖 Theorem 4.2(i) 未类型化的 confidence radius 定义，以及 O(c c_0 log²t) 中常数的明确量化；不能无歧义写印刷的 2-good/1-good。",
+     "source_label": "thm:zooming-dim-maxReward",
+     "why": "β-good algorithm 在 Definition 4.6 附近的正文以“has properties (a,b) in Theorem 4.2”给出，依赖 Theorem 4.2(i) 未类型化的 confidence radius 定义，以及 O(c c_0 log²t) 中常数的明确量化；不能无歧义写印刷的 2-good/1-good。"
+    },
+    {
+     "name": "claim_22",
+     "label": "Theorem 4.11",
+     "original": "\\begin{theorem}\\label{thm:targetMAB}\nConsider the Target MAB problem on a metric space of finite doubling dimension $d^*$. Let \\A\\ be the zooming algorithm from Theorem~\\ref{thm:zooming-dim-maxReward}.  Then\n\\begin{align}\\label{eq:targetMAB}\n R_{\\A}(t) \\leq (c\\, 2^{O(d^*)}\\log^2 t)\\; \\; t^{1-1/(1+d)} \\;\\;\\;\n\t\\text{for all $t$},\n\\end{align}\nwhere $d$ is the $c$-covering dimension of the target set $S$.\n\\end{theorem}",
+     "reason": "Target MAB problem、target set S、其 c-covering dimension d、finite doubling dimension d* 及从 Theorem 4.8 得到的具体 zooming algorithm 没有完整形式定义；此外印刷版指数是 1/(1+d) 而前的 2-good zooming 估计依赖不同指数，不能擅改指数或换成任意算法。",
+     "source_label": "thm:targetMAB",
+     "why": "Target MAB problem、target set S、其 c-covering dimension d、finite doubling dimension d* 及从 Theorem 4.8 得到的具体 zooming algorithm 没有完整形式定义；此外印刷版指数是 1/(1+d) 而前的 2-good zooming 估计依赖不同指数，不能擅改指数或换成任意算法。"
+    },
+    {
+     "name": "claim_23",
+     "label": "Theorem 4.12",
+     "original": "\\begin{theorem}\\label{thm:metricMAB}\nConsider a version of the Lipschitz MAB problem on $(L,X)$ in which the similarity metric is not required to satisfy triangle inequality,\\footnote{Formally, we require $L$ to be a symmetric  function $X\\times X\\rightarrow [0, \\infty]$ such that $L(x,x)=0$ for all $x\\in X$. We call such function a \\emph{\\quasimetric} on $X$.} and the Lipschitz condition~\\refeq{eq:Lipschitz-condition} is replaced by\n\\begin{align}\\label{eq:relaxedLipschitz-A}\n (\\forall u\\in X)\\quad\n\t\\Delta(u) \\leq L(u,v^*)\\quad\n\t\\text{for some $v^* = \\argmax_{v\\in X} \\mu(v)$}\n\\end{align}\nMore generally, if such node $v^*$ does not exist, assume\n\\begin{align}\\label{eq:relaxedLipschitz}\n\t(\\forall \\eps>0)\\quad\n\t(\\exists v^*\\in X) \\quad\n\t(\\forall u\\in X)\\quad\n\t\\Delta(u) \\leq L(u,v^*) + \\eps.\n\\end{align}\nThen the guarantees for the zooming algorithm in Theorem~\\ref{thm:zooming-dim-maxReward} still hold.\n\\end{theorem}",
+     "reason": "quasimetric 与 relaxed Lipschitz 条件可自写，但结论明确继承 Theorem 4.8 的具体 zooming algorithm 及其 2-good/1-good guarantees；这些依赖未能类型化的 confidence radius/β-good 定义，不能降为任意策略的黑箱界。",
+     "source_label": "thm:metricMAB",
+     "why": "quasimetric 与 relaxed Lipschitz 条件可自写，但结论明确继承 Theorem 4.8 的具体 zooming algorithm 及其 2-good/1-good guarantees；这些依赖未能类型化的 confidence radius/β-good 定义，不能降为任意策略的黑箱界。"
+    },
+    {
+     "name": "claim_24",
+     "label": "Theorem 4.13",
+     "original": "\\begin{theorem}\\label{thm:targetMAB-shape}\nConsider the Target MAB problem on a metric space $(L,X)$ of finite doubling dimension $d^*$, with shape function\n\t$f(x) = x^{1/\\alpha}$, $\\alpha>0$.\nLet \\A\\ be the zooming algorithm on $(L_f,X)$. Then\n\\begin{align}\\label{eq:targetMAB-shape}\n R_{\\A}(t) \\leq (c\\, 2^{O(d^*)}\\log^2 t)\\; \\; t^{1-1/(1+\\alpha d)} \\;\\;\\;\n\t\\text{for all $t$},\n\\end{align}\nwhere $d$ is the $c$-covering dimension of the target set $S$.\n\\end{theorem}",
+     "reason": "Target MAB with shape f(x)=x^{1/α}、度量 (L_f,X)、target set S、c-covering dimension d 和具体算法均无完整形式定义；不能把针对该形状的具体结论弱化为任意策略的存在性。",
+     "source_label": "thm:targetMAB-shape",
+     "why": "Target MAB with shape f(x)=x^{1/α}、度量 (L_f,X)、target set S、c-covering dimension d 和具体算法均无完整形式定义；不能把针对该形状的具体结论弱化为任意策略的存在性。"
+    },
+    {
+     "name": "claim_25",
+     "label": "Theorem 4.14",
+     "original": "\\begin{theorem}\\label{thm:zooming-dim-BerryEsseen}\nConsider the \\standardMAB. Let $X_n(v)$ be the reward from the $n$-th trial of strategy $v$. Assume that each $X_n(v)$ is an independent random variable with mean $\\mu(v)\\in [0,1]$ and furthermore that\n\t$ E\\left[\\,|X_n(v)|^3\\,\\right] < \\rho$\nfor some constant $\\rho$. Then there is an algorithm \\A\\ such that if for some $c$ the problem instance has $c$-zooming dimension $d$ then\n\\begin{equation}\\label{eq:thm-zooming-dim-2}\n\tR_\\A(t) \\leq a(t)\\; t^{1-1/(3d+6)}\\;\\;\n\t\\text{for all $t$, where $a(t) = O(c \\rho \\log t)^{1/(3d+6)}$.}\n\\end{equation}\n\\end{theorem}",
+     "reason": "tail regret bound 依赖 standard MAB、X_n(v) 的跨所有臂/时刻独立概率空间、ρ 上界、c-zooming dimension d、具体算法 A 及 a(t)=O((cρlogt)^{1/(3d+6)}) 中的隐藏常数。原文符号/假设未清晰到可唯一确定其数学命题，当前未猜写。",
+     "source_label": "thm:zooming-dim-BerryEsseen",
+     "why": "tail regret bound 依赖 standard MAB、X_n(v) 的跨所有臂/时刻独立概率空间、ρ 上界、c-zooming dimension d、具体算法 A 及 a(t)=O((cρlogt)^{1/(3d+6)}) 中的隐藏常数。原文符号/假设未清晰到可唯一确定其数学命题，当前未猜写。"
+    }
+   ],
+   "agent": {
+    "model": "deepseek-v4.1-flash",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -925357,6 +925496,206 @@
    "label": "Corollary 2.1",
    "original": "The maximum period of sequences generated by iterating the Logistic map over ring Z_{3^n} is 1 if μ mod 3=0; 3^{n-2} if μ mod 3=1; 2·3^{n-2} if μ mod 9∈{2,5}; 2·3^{n-3} if μ mod 9=8 and μ mod 27≠17; 2·3^{n-4} if μ mod 27=17.",
    "plain": "maximumPeriod 对 ZMod(3^n) 全部元素的 sequencePeriod 取 Finset.sup。逐字保留五个分支和自然数截断减法，没有额外排除小 n。最后一个 else 在前述分支不成立时等价于 μ mod 9=8 且 μ mod 27=17。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_1": {
+   "id": "A4456.claim_1",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Theorem 1.1",
+   "original": "\\begin{theorem}[\\cite{AuerOS/07,Cope/06,Bobby-nips04}] \\label{thm:intro.1d}\nFor any $d \\geq 1$, consider the Lipschitz MAB\nproblem on $(L_d,[0,1])$. There is an algorithm $\\mathcal{A}$ whose regret on any instance $\\mu$ satisfies\n\t$ R_\\A(t) = \\tilde{O}(t^\\gamma)$\nfor every $t$, where $\\gamma = \\frac{d+1}{d+2}$.\nNo such algorithm exists for any $\\gamma < \\frac{d+1}{d+2}$.\n\\end{theorem}",
+   "plain": "对任意 d≥1，在 ([0,1], |x−y|^{1/d}) 上的 Lipschitz 均值多臂老虎机问题中：存在可测确定性策略对每个 Lipschitz 实例达到 tilde-O(t^{(d+1)/(d+2)}) 的期望悔值；而对任意严格更小的指数，任何概率混合策略都不能对所有这类实例作同型保证。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_2": {
+   "id": "A4456.claim_2",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Theorem 1.2",
+   "original": "\\begin{theorem} \\label{thm:intro.pmo}\nConsider the Lipschitz MAB problem on a compact metric space $(L,X)$. Let\n    $d = \\MaxMinCOV(X)$.\nIf $\\gamma > \\tfrac{d+1}{d+2}$ then there exists a bandit algorithm $\\A$ such that for every problem instance $\\mathcal{I}$ it satisfies\n\t$R_{\\A}(t) = O_{\\mathcal{I}}(t^\\gamma)$ for all $t$.\nNo such algorithm exists if $d>0$ and $\\gamma < \\tfrac{d+1}{d+2}$.\n\\end{theorem}",
+   "plain": "对任意非空紧度量空间上的 Lipschitz 均值多臂老虎机问题，记 d 为最大最小覆盖维数：对任意 γ>(d+1)/(d+2) 存在可测策略在每个带 [0,1] 奖励的 Lipschitz 实例上有实例依赖常数的 O(t^γ) 期望悔值；若 0<d，则对任意 γ<(d+1)/(d+2) 任何合法的随机策略（确定性策略的概率混合）均不可能给出此类统一保证。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_5": {
+   "id": "A4456.claim_5",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Lemma 2.5",
+   "original": "\\begin{lemma} \\label{lm:bound-active}\nIf phase $i_\\Phase$ is clean then we have\n\t$\\Delta(v) \\leq 4\\, r_t(v)$\nfor any time $t$ and any strategy $v$. It follows that\n\t$n_t(v) \\leq O(i_\\Phase)\\, \\Delta^{-2}(v)$.\n\\end{lemma}",
+   "plain": "存在一个绝对正常数 K：在任意度量空间、任意 i≥1、任意均值在 [0,1] 的 Clean phase（长度至多 2^i 的一个 zooming phase 运行）中，对任意时刻 t≤2^i 与任意 v，(E−μ(v))^2·N_t(v)≤K i；结合 Clean phase 的置信性质可推出每个 v 的缺口不超过四倍置信半径，以及活跃集大小界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_6": {
+   "id": "A4456.claim_6",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Corollary 2.6",
+   "original": "\\begin{corollary} \\label{cor:sparsity}\nIn a clean phase, for any active strategies $u,v$ we have\n\t$L(u,v) > \\tfrac14 \\min(\\Delta(u), \\Delta(v))$.\n\\end{corollary}",
+   "plain": "论文的 Corollary 3.3（源码标签 cor:sparsity，印刷号按 theorem 共享计数器）：在 Clean phase 中，对任意 t≤2^i 和任意两个活跃策略 u,v，其距离严格大于二者缺口较小值的 1/4。印刷陈述没有写 u≠v，因此 Lean 也全称包括 u 与 v 相等；这可能与论文的稀疏性本意冲突，未替作者添加假设。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_8": {
+   "id": "A4456.claim_8",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Lemma 3.4",
+   "original": "\\begin{lemma} \\label{lem:packing}\nIf $Y$ is a metric space of covering dimension\n$d$, then for any $b<d$ and $r_0>0$, there exists\n$r \\in (0,r_0)$ such that $Y$ contains a collection\nof at least $r^{-b}$ disjoint open balls of radius\n$r$.\n\\end{lemma}",
+   "plain": "若度量空间 Y 的覆盖维数恰为 d，b<d 且 r0>0，则存在 0<r<r0 以及 n 个点，使 r^{-b}≤n 且任意两不同中心距离至少 2r。Lean 直接按覆盖维数（覆盖所需 r 球数的 c r^{-d} 界的指数下确界）表达，不把维数范围或空间作额外限制。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_9": {
+   "id": "A4456.claim_9",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Theorem 3.5",
+   "original": "\\begin{theorem} \\label{thm:mincov-lb}\nIf $X$ is a metric space and $d$ is the max-min-covering\ndimension of $X$ then\n$\\RegretDim(\\A) \\geq d$ for every bandit algorithm $\\A$.\n\\end{theorem}",
+   "plain": "对任意带度量和 Borel 结构的度量空间 X，若其 MaxMinCOV 等于 d，则每个合法随机策略 law 的实例悔值维数上界均不小于 d：对任意 e<d，law 不可能在每个带 [0,1] 奖励的 Lipschitz 均值实例上都将 sInf 型 RegretDim 控制在 e。印刷定理未假设 X 紧致，Lean 亦不额外要求。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_12": {
+   "id": "A4456.claim_12",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Theorem 3.10",
+   "original": "\\begin{theorem}\\label{thm:fatness}\nConsider the Lipschitz MAB problem on a fixed compact metric space with a $d^*$-fat decomposition $\\mathcal{D}$. Then for any $d>d^*$ there is an algorithm $\\A_\\mathcal{D}$ such that\n\t$\\RegretDim(\\A_\\mathcal{D}) \\leq d$.\n\\end{theorem}",
+   "plain": "对任意非空紧度量空间 X，若 dstar<d 且 X 具有 dstar 的有限 fat 分解（闭层 X=S0⊃…⊃S_k⊃S_{k+1}=∅，底层覆盖维数≤dstar，且每层开集删去后的余集覆盖维数≤dstar），则存在可测确定性策略，其在所有 Lipschitz 均值多臂实例上的 RegretDim 不超过 d。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_14": {
+   "id": "A4456.claim_14",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Proposition 3.16",
+   "original": "\\begin{proposition} \\label{prop:fatness-dim}\nFor every compact metric space $(L,X)$, the\nmax-min-covering dimension of $X$ %$\\MaxMinCOV(X)$\nis equal to the infimum of all\n$d$ such that $X$ has a transfinite\n$d$-fat decomposition.\n\\end{proposition}",
+   "plain": "对任意非空紧度量空间 X，MaxMinCOV(X) 等于使得 X 存在 d 的（序数索引）fat 分解的所有 d 的下确界；Lean 定义中的 fat 分解保留闭层、S0=X、末层空集、递减、每个闭子集交层的最右非空层，以及层间开集删余集覆盖维数条件。此序数情形是论文未给完整详细证明的推广。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_15": {
+   "id": "A4456.claim_15",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Theorem 3.17",
+   "original": "\\begin{theorem}\\label{thm:PMO}\nConsider the Lipschitz MAB problem on a compact metric space $(L,X)$.\nFor any $d>\\MaxMinCOV(X)$ there exists an algorithm $\\A_d$ such that\n\t$\\RegretDim(\\A_d) \\leq d$.\n\\end{theorem}",
+   "plain": "对任意非空紧度量空间 X 和任意 d，若 d 严格大于 MaxMinCOV(X)，则存在可测确定性策略，其在所有 Lipschitz 均值实例（奖励在 [0,1]）上的实例悔值维数不超过 d。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4456.claim_21": {
+   "id": "A4456.claim_21",
+   "form": "A4456",
+   "paper": "0809.4882",
+   "user": "fat-old-eight",
+   "label": "Lemma 4.9",
+   "original": "\\begin{lemma}\\label{lm:my-chernoff}\nConsider $n$ i.i.d. random variables $X_1 \\ldots X_n$ on $[0,1]$. Let $\\mu$ be their mean, and let $X$ be their average. Then for any $\\alpha>0$ the following holds:\n$$ \\Pr\\left[\\, |X-\\mu| < r(\\alpha,X) < 3\\,r(\\alpha,\\mu) \\, \\right] > 1-e^{-\\Omega(\\alpha)},\\;\n\t\\text{where $r(\\alpha,x)\n\t\t= \\tfrac{\\alpha}{n} + \\sqrt{\\tfrac{\\alpha x}{n}}$}.\n$$\n\\end{lemma}",
+   "plain": "对任意 n>0，在任意概率空间上取 n 个取值于 [0,1] 的独立同分布实随机变量，均值为 μ；令 α→∞ 时，样本均值 Xbar 落在以 Xbar 为中心、半径 r(α,Xbar) 内且 r(α,Xbar)<3r(α,μ) 的概率至少为 1−e^{−cα}（某一依赖于分布的正常数 c）。其中 r(α,x)=α/n+sqrt(αx/n)，此即论文 Chern-Lai 型半径的 Lemma 4.9。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
