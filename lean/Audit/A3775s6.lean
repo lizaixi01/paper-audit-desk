@@ -94,7 +94,7 @@ def tArr (q L₁ L₂ : ℕ) (a b : Fin L₁ → ZMod 2) (c d : Fin L₂ → ZMo
     ((q / 2 : ℕ) : ZMod q) * ((a i).val : ZMod q)
 
 def claim_1 : Prop :=
-  ∀ (q L₁ Z₁ L₂ Z₂ N : ℕ), 0 < q → N = L₁ * L₂ →
+  ∀ (q L₁ Z₁ L₂ Z₂ N : ℕ), 0 < q → Even q → N = L₁ * L₂ →
     ∀ (a b : Fin L₁ → ZMod 2) (c d : Fin L₂ → ZMod q),
       IsZCP 2 L₁ Z₁ a b → IsZCP q L₂ Z₂ c d →
       IsZCAP q L₁ L₂ Z₁ Z₂ (sArr q L₁ L₂ a b c d) (tArr q L₁ L₂ a b c d) ∧

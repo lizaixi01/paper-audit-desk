@@ -93,19 +93,19 @@ def rho2 (C D : ℕ → ℕ → ℂ) (L1 L2 : ℕ) (u1 u2 : ℤ) : ℂ :=
   if 0 ≤ u1 ∧ u1 < (L1 : ℤ) ∧ 0 ≤ u2 ∧ u2 < (L2 : ℤ) then
     ∑ i ∈ Finset.range (L1 - u1.toNat),
       ∑ g ∈ Finset.range (L2 - u2.toNat),
-        D (i + u1.toNat) (g + u2.toNat) * (starRingEnd ℂ) (D i g)
+        C (i + u1.toNat) (g + u2.toNat) * (starRingEnd ℂ) (D i g)
   else if 0 ≤ u1 ∧ u1 < (L1 : ℤ) ∧ u2 < 0 ∧ -(L2 : ℤ) < u2 then
     ∑ i ∈ Finset.range (L1 - u1.toNat),
       ∑ g ∈ Finset.range (L2 - (-u2).toNat),
-        D (i + u1.toNat) g * (starRingEnd ℂ) (D i (g + (-u2).toNat))
+        C (i + u1.toNat) g * (starRingEnd ℂ) (D i (g + (-u2).toNat))
   else if u1 < 0 ∧ -(L1 : ℤ) < u1 ∧ 0 ≤ u2 ∧ u2 < (L2 : ℤ) then
     ∑ i ∈ Finset.range (L1 - (-u1).toNat),
       ∑ g ∈ Finset.range (L2 - u2.toNat),
-        D i (g + u2.toNat) * (starRingEnd ℂ) (D (i + (-u1).toNat) g)
+        C i (g + u2.toNat) * (starRingEnd ℂ) (D (i + (-u1).toNat) g)
   else if u1 < 0 ∧ -(L1 : ℤ) < u1 ∧ u2 < 0 ∧ -(L2 : ℤ) < u2 then
     ∑ i ∈ Finset.range (L1 - (-u1).toNat),
       ∑ g ∈ Finset.range (L2 - (-u2).toNat),
-        D i g * (starRingEnd ℂ) (D (i + (-u1).toNat) (g + (-u2).toNat))
+        C i g * (starRingEnd ℂ) (D (i + (-u1).toNat) (g + (-u2).toNat))
   else 0
 
 def IsZCP (A B : ℕ → ℂ) (L Z : ℕ) : Prop :=
@@ -118,10 +118,9 @@ def IsZCAP (C D : ℕ → ℕ → ℂ) (L1 L2 Z1 Z2 : ℕ) : Prop :=
       if u1 = 0 ∧ u2 = 0 then (2 * L1 * L2 : ℂ) else 0
 
 def claim_1 : Prop :=
-  ∀ (q m : ℕ), 0 < q →
+  ∀ (q m : ℕ), 0 < q → Even q → 1 ≤ m →
     ∀ (τ : Equiv.Perm (Fin m)),
     ∀ (v : ℕ → ZMod q),
-      IsZCP (seqOf (cSeq τ v)) (seqOf (dSeq τ v)) (2 ^ m) (2 ^ m) →
       IsZCP (seqOf aSeq) (seqOf bSeq) 14 12 →
       (∀ i ∈ Finset.range 14, ∀ g ∈ Finset.range (2 ^ m),
         sArr τ v i g =
