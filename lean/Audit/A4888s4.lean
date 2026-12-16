@@ -1,29 +1,25 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Data.Set.Card
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4888s4
 
--- The indices 0, 1, 2, 3 represent p₁, p₂, p₃, p₄ in (2.1).
-def translationQuadruples (P : Finset (EuclideanSpace ℝ (Fin 2))) :
-    Set (Fin 4 → EuclideanSpace ℝ (Fin 2)) :=
-  {q | (∀ i, q i ∈ P) ∧
-    dist (q 0) (q 1) = dist (q 2) (q 3) ∧ 0 < dist (q 0) (q 1) ∧
-    ∃ v : EuclideanSpace ℝ (Fin 2), q 0 + v = q 2 ∧ q 1 + v = q 3}
+open scoped Classical
 
--- Each vector, including zero, represents one translation. Count its overlap with P.
-def richTranslations (P : Finset (EuclideanSpace ℝ (Fin 2))) (k : ℕ) :
-    Set (EuclideanSpace ℝ (Fin 2)) :=
-  {v | k ≤ ((P : Set (EuclideanSpace ℝ (Fin 2))) ∩
-    (fun p => p + v) '' (P : Set (EuclideanSpace ℝ (Fin 2)))).ncard}
+abbrev Pt := EuclideanSpace ℝ (Fin 2)
+abbrev Quad := Pt × Pt × Pt × Pt
+
+noncomputable def translationQuads (P : Finset Pt) : Finset Quad :=
+  (P ×ˢ P ×ˢ P ×ˢ P).filter fun q =>
+    q.1 ≠ q.2.1 ∧ q.2.2.1 - q.1 = q.2.2.2 - q.2.1
+
+noncomputable def translations (P : Finset Pt) (k : ℕ) : Finset Pt :=
+  ((P ×ˢ P).image (fun q => q.2 - q.1)).filter fun v =>
+    k ≤ (P ∩ P.image (fun x => x + v)).card
 
 def claim_1 : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ P : Finset (EuclideanSpace ℝ (Fin 2)),
-    (translationQuadruples P).Finite ∧
-    (translationQuadruples P).ncard ≤ P.card ^ 3 ∧
-    ∀ k : ℕ, 2 ≤ k → k ≤ P.card →
-      (richTranslations P k).Finite ∧
-      ((richTranslations P k).ncard : ℝ) ≤ C * (P.card : ℝ) ^ 3 / (k : ℝ) ^ 2
+  (∀ P : Finset Pt, (translationQuads P).card ≤ P.card^3) ∧
+  ∃ C : ℝ, 0 < C ∧ ∀ (P : Finset Pt) (k : ℕ), 2 ≤ k → k ≤ P.card →
+    ((translations P k).card : ℝ) < C * ((P.card : ℝ)^3 / (k : ℝ)^2)
 
 end Audit.A4888s4
