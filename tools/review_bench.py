@@ -30,6 +30,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from itertools import zip_longest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,6 +43,7 @@ LEAN_DIR = Path(__file__).resolve().parent.parent / 'lean'
 PID, VERSION = '0000.00000', 'v1'   # 提示词里要一个论文号；题是自编的，用一个不存在的号
 LEVELS = ('basic', 'hard')          # basic：一句话的小论文；hard：约定藏在别的小节、定义有细微差别、有无关的引理
 BUDGET = 1200                       # 默认总时长上限（秒）：到点不再问新的，已经问到的照常算分
+CLOCK = time.monotonic              # 测试里换成假时钟（不去 mock 全局的 time 模块）
 UNJUDGED_MAX = 0.2                  # 没判成的次数超过这个比例：样本不全，不报分数，按机器问题算
 
 
@@ -107,6 +109,8 @@ def run_one(p, ask):
     try:
         reply, meta = ai_desk.ask_json_meta(ask, prompt(p))
     except Exception as e:  # noqa: BLE001
+        if '时长上限' in str(e):   # 在途的调用被时长上限截断（ai_desk.call）：算没来得及问，不算渠道出错
+            return dict(r, got='skipped')
         return dict(r, got='error', error=str(e)[:300])
     got, checklist = outcome(reply)
     r.update(got=got, model=meta.get('model') or '')   # 模型链会轮换、会落到备用渠道：记下这一条是谁答的
@@ -157,6 +161,7 @@ def summarise(results):
         if r.get('model'):
             models[r['model']] = models.get(r['model'], 0) + 1
     skipped = sum(r['got'] == 'skipped' for r in results)   # 到时长上限没来得及问的：不算「没判成」，只是样本少了
+    unasked = sorted({r['id'] for r in results} - {r['id'] for r in results if r['got'] != 'skipped'})   # 一次都没问到的题
     asked = len(results) - skipped
     unjudged = asked - len(judged_d) - len(judged_f)
     return dict(
@@ -165,7 +170,7 @@ def summarise(results):
         missed=len(missed), miss_rate=rate(len(missed), len(judged_d)),
         false_alarms=len(alarms), false_alarm_rate=rate(len(alarms), len(judged_f)),
         invalid=sum(r['got'] == 'invalid' for r in results), errors=sum(r['got'] == 'error' for r in results),
-        skipped=skipped,
+        skipped=skipped, unasked=unasked,
         asked=asked, unjudged=unjudged, unjudged_rate=rate(unjudged, asked),
         flaw_flagged_rate=rate(sum(bool(r.get('flaw_flagged')) for r in caught), len(caught)),
         by_flaw=by_flaw, by_level=by_level, models=models,
@@ -174,22 +179,41 @@ def summarise(results):
         error_samples=list(dict.fromkeys(r['error'] for r in results if r.get('error')))[:3])
 
 
+def interleave(probes):
+    """各档难度交错着排：到点时每一档都问到了一些，不会只问了排在前面的基础题。"""
+    by_level = [[p for p in probes if p['level'] == level] for level in LEVELS]
+    return [p for group in zip_longest(*by_level) for p in group if p is not None]
+
+
 def bench(probes, ask, repeat=1, workers=4, budget=None, on_result=None):
-    """每条题问 repeat 次。一轮一轮地问（先把所有题问一遍，再问第二遍），到了时长上限剩下的记 skipped：
-    这样到点时每条题问到的次数差不多，不会有的题问满了、有的一次没问。每出一条结果就调 on_result（中途存盘用）。"""
-    deadline = time.monotonic() + budget if budget else None
-    jobs = [p for _ in range(repeat) for p in probes]
+    """每条题问 repeat 次。一轮一轮地问（先把所有题问一遍，再问第二遍），每轮里各档难度交错；到了时长上限剩下的记 skipped。
+    在途的调用也带着这个上限（ai_desk._TLS.deadline：到点截短请求、不再重试），不然一次调用最长能拖十几分钟。
+    每出一条结果就调 on_result（中途存盘用）。"""
+    deadline = CLOCK() + budget if budget else None
+    jobs = [p for _ in range(repeat) for p in interleave(probes)]
 
     def one(p):
-        if deadline is not None and time.monotonic() > deadline:
+        left = None if deadline is None else deadline - CLOCK()
+        if left is not None and left <= 0:
             r = dict(id=p['id'], level=p['level'], expect=p['expect'], flaw=p['flaw'], got='skipped')
         else:
-            r = run_one(p, ask)
+            ai_desk._TLS.deadline = None if left is None else time.time() + left
+            try:
+                r = run_one(p, ask)
+            finally:
+                ai_desk._TLS.deadline = None
         if on_result:
             on_result(r)
         return r
     with ThreadPoolExecutor(max(1, workers)) as ex:
         return list(ex.map(one, jobs))
+
+
+def save(path, d):
+    """先写临时文件再改名：进程被杀在写的中途时，盘上留的还是上一份完整的 JSON。"""
+    tmp = Path(str(path) + '.tmp')
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding='utf-8')
+    os.replace(tmp, path)
 
 
 def compile_source(probes):
@@ -254,6 +278,8 @@ def main(argv=None, ask=None):
     a = ap.parse_args(argv)
     if a.repeat < 1:
         ap.error('--repeat 要是正整数')
+    if a.budget < 0:
+        ap.error('--budget 要是非负的秒数（0 = 不限）')
 
     probes = load()
     bad = problems(probes)
@@ -294,14 +320,18 @@ def main(argv=None, ask=None):
 
     model = ai_desk.provider_model(a.provider) if a.provider else 'review chain'
     done, lock = [], threading.Lock()
+    head = dict(model=model, repeat=a.repeat, probes=len(probes))
 
-    def save_partial(r):   # 每出一条就存一次：被 Actions 超时杀掉、被人取消时，已经问到的不白问
+    def save_partial(r):   # 每出一条就存一次：被 Actions 超时杀掉、被人取消时，已经问到的不白问，分数也算好了
         with lock:
             done.append(r)
-            Path(a.out).write_text(json.dumps(dict(status='partial', message='还没跑完，这是到目前为止的结果', model=model,
-                                                   repeat=a.repeat, probes=len(probes), results=done),
-                                              ensure_ascii=False, indent=1), encoding='utf-8')
+            save(a.out, dict(status='partial', message='还没跑完，这是到目前为止的结果', **head, **summarise(done), results=done))
 
+    if a.out:
+        try:   # 开跑前先试写：路径写不了是用法错，别等问完第一条才崩
+            save(a.out, dict(status='partial', message='还没开始问', **head, results=[]))
+        except OSError as e:
+            ap.error(f'--out {a.out} 写不了（{e}），换一个能写的路径')
     results = bench(probes, ask, repeat=a.repeat, workers=a.workers, budget=a.budget or None,
                     on_result=save_partial if a.out else None)
     s = summarise(results)
@@ -317,14 +347,17 @@ def main(argv=None, ask=None):
         if a.max_false_alarm is not None and (b['false_alarm_rate'] or 0) > a.max_false_alarm:
             over.append(f'{name}误杀率 {pct(b["false_alarm_rate"])} 超过 {pct(a.max_false_alarm)}')
     rerun = 'python3 tools/review_bench.py ' + ' '.join(sys.argv[1:] if argv is None else argv)
-    d = dict(model=model, repeat=a.repeat, probes=len(probes), **s)
-    if not s['asked']:
-        d.update(status='machine_error', next=rerun.strip(), message=f'一条都没来得及问。{cut}')
+    d = dict(**head, **s)
+    if s['unasked']:   # 有题一次都没问到：这一档、这一项的门槛根本没比，不能报 ok
+        some = '、'.join(s['unasked'][:5]) + (' 等' if len(s['unasked']) > 5 else '')
+        d.update(status='machine_error',
+                 message=f'到 {a.budget:g} 秒上限时有 {len(s["unasked"])} 条题一次都没问到（{some}），这次的分数不作数。'
+                         f'问到的部分：漏放 {miss}，误杀 {alarm}。加大 --budget（0 = 不限），或用 --level / --only 分开跑')
         code = 2
     elif s['unjudged_rate'] > UNJUDGED_MAX:   # 样本不全：分数不可信，不拿它和门槛比
         why = '；'.join(s['error_samples']) or '回复读不出结论，或不满足线上的有效条件'
         d.update(status='machine_error', next=rerun.strip(),
-                 message=f'{left}，超过 {UNJUDGED_MAX:.0%}，这次的分数不作数。原因：{why}。多半是渠道限流或超时，过一会儿重跑；'
+                 message=(f'{cut}。' if cut else '') + f'{left}，超过 {UNJUDGED_MAX:.0%}，这次的分数不作数。原因：{why}。多半是渠道限流或超时，过一会儿重跑；'
                          '一直这样就加 --provider 换一个渠道，或加 --out 看每一条')
         code = 2
     elif over:
@@ -335,7 +368,7 @@ def main(argv=None, ask=None):
         d.update(status='ok', message=f'漏放 {miss}，误杀 {alarm}' + (f'；{left}' if s['unjudged'] else '') + (f'。{cut}' if cut else ''))
         code = 0
     if a.out:
-        Path(a.out).write_text(json.dumps(dict(d, results=results), ensure_ascii=False, indent=1), encoding='utf-8')
+        save(a.out, dict(d, results=results))
     lines = [f'模型：{d["model"]}　题：{len(probes)} 条 × {a.repeat} 次' + (f'　实际作答：{s["models"]}' if s['models'] else ''),
              f'漏放（写偏的被判 ok）：{miss}',
              f'误杀（忠实的被判 problem）：{alarm}',

@@ -228,34 +228,73 @@ class Scoring(unittest.TestCase):
         self.assertTrue(rows)
         self.assertEqual({r['level'] for r in rows}, {'hard'})
 
-    def test_budget_stops_asking_and_scores_what_was_asked(self):
-        clock = [0.0]
+    def slow(self, clock, answer=None, seconds=10):
+        def ask(prompt):   # 每次调用花 seconds 秒（假时钟）
+            clock[0] += seconds
+            return (answer or oracle(self.probes))(prompt)
+        return ask
 
-        def slow(prompt):   # 每次调用花 10 秒
-            clock[0] += 10
-            return oracle(self.probes)(prompt)
-        with unittest.mock.patch.object(review_bench.time, 'monotonic', lambda: clock[0]):
-            code, out = run(['--json', '--workers', '1', '--repeat', '2', '--budget', '95'], ask=slow)
+    def test_budget_stops_asking_and_scores_what_was_asked(self):
+        """第一轮问完、第二轮没问完就到点：每条题都问到了，分数作数，说明少问了多少。"""
+        clock, n = [0.0], len(self.probes)
+        with unittest.mock.patch.object(review_bench, 'CLOCK', lambda: clock[0]):
+            code, out = run(['--json', '--workers', '1', '--repeat', '2', '--budget', str(10 * n + 45)], ask=self.slow(clock))
         d = json.loads(out)
-        self.assertEqual((code, d['status']), (0, 'ok'))            # 问到的全对：分数作数，不算机器问题
-        self.assertEqual((d['asked'], d['skipped'], d['runs']), (10, 2 * len(self.probes) - 10, 2 * len(self.probes)))
+        self.assertEqual((code, d['status']), (0, 'ok'))
+        self.assertEqual((d['asked'], d['skipped'], d['runs'], d['unasked']), (n + 5, n - 5, 2 * n, []))
         self.assertEqual((d['unjudged'], d['unjudged_rate'], d['miss_rate']), (0, 0, 0))
         self.assertIn('没来得及问', d['message'])
         self.assertIn('--budget', d['message'])
 
+    def test_probes_never_asked_mean_no_score(self):
+        """第一轮都没问完：有题一次没问到，那一档的门槛没比过，不能报 ok（独立审核查出来的）。"""
+        clock = [0.0]
+        with unittest.mock.patch.object(review_bench, 'CLOCK', lambda: clock[0]):
+            code, out = run(['--json', '--workers', '1', '--repeat', '3', '--budget', '95', '--max-miss', '0'], ask=self.slow(clock))
+        d = json.loads(out)
+        self.assertEqual((code, d['status']), (2, 'machine_error'))
+        self.assertEqual((d['asked'], len(d['unasked'])), (10, len(self.probes) - 10))
+        self.assertIn('一次都没问到', d['message'])
+        self.assertIn('--budget', d['message'])
+
+    def test_levels_are_interleaved_within_a_round(self):
+        order = [p['level'] for p in review_bench.interleave(self.probes)]
+        self.assertEqual(sorted(p['id'] for p in review_bench.interleave(self.probes)), sorted(p['id'] for p in self.probes))
+        self.assertEqual(set(order[:2]), {'basic', 'hard'})
+        k = 2 * min(order.count('basic'), order.count('hard'))
+        self.assertEqual(order[:k:2].count(order[0]), k // 2)       # 交错到较少的那一档用完为止
+
     def test_budget_asks_round_by_round(self):
         """到点时每条题问到的次数差不多，不会有的问满、有的一次没问。"""
-        clock, asked = [0.0], []
+        clock, asked, n = [0.0], [], len(self.probes)
 
-        def slow(prompt):
-            clock[0] += 10
+        def answer(prompt):
             asked.append(prompt)
             return reply('problem', dict(OK, bounds=False))
-        n = len(self.probes)
-        with unittest.mock.patch.object(review_bench.time, 'monotonic', lambda: clock[0]):
-            run(['--json', '--workers', '1', '--repeat', '3', '--budget', str(10 * n + 5)], ask=slow)
+        with unittest.mock.patch.object(review_bench, 'CLOCK', lambda: clock[0]):
+            run(['--json', '--workers', '1', '--repeat', '3', '--budget', str(10 * n + 5)], ask=self.slow(clock, answer))
         self.assertEqual(len(set(asked[:n])), n)          # 第一轮把每条题都问了一遍
         self.assertLess(len(asked), 2 * n)
+
+    def test_in_flight_calls_carry_the_deadline_and_a_cut_call_is_skipped_not_an_error(self):
+        seen = []
+
+        def ask(prompt):
+            dl = review_bench.ai_desk._TLS.deadline
+            seen.append(dl)
+            if len(seen) > 1:   # ai_desk.call 到点时抛的就是这个
+                raise TimeoutError('已到本轮时长上限（timeout）')
+            return oracle(self.probes)(prompt)
+        import time as real_time
+        before = real_time.time()
+        code, out = run(['--json', '--workers', '1', '--only', 'odd-sum', '--budget', '600'], ask=ask)
+        d = json.loads(out)
+        self.assertTrue(all(before + 590 < dl <= real_time.time() + 600 for dl in seen))
+        self.assertEqual((d['asked'], d['errors'], d['skipped']), (1, 0, len(seen) - 1))
+        self.assertEqual((code, d['status']), (2, 'machine_error'))   # 其余的题一次都没问成
+        code, out = run(['--json', '--workers', '1', '--only', 'odd-sum', '--budget', '0'], ask=lambda prompt: seen.append(
+            review_bench.ai_desk._TLS.deadline) or oracle(self.probes)(prompt))
+        self.assertIsNone(seen[-1])                                  # 不限时长就不设
 
     def test_nothing_asked_is_a_machine_problem(self):
         clock = [0.0]
@@ -263,11 +302,24 @@ class Scoring(unittest.TestCase):
         def tick():
             clock[0] += 100
             return clock[0]
-        with unittest.mock.patch.object(review_bench.time, 'monotonic', tick):
+        with unittest.mock.patch.object(review_bench, 'CLOCK', tick):
             code, out = run(['--json', '--workers', '1', '--budget', '1'], ask=lambda prompt: reply('ok'))
         d = json.loads(out)
         self.assertEqual((code, d['status'], d['asked']), (2, 'machine_error', 0))
         self.assertIn('--budget', d['message'])
+
+    def test_many_failures_plus_a_cut_mention_both(self):
+        clock, n = [0.0], len(self.probes)
+
+        def boom(prompt):
+            clock[0] += 10
+            raise RuntimeError('HTTP 429')
+        with unittest.mock.patch.object(review_bench, 'CLOCK', lambda: clock[0]):
+            code, out = run(['--json', '--workers', '1', '--repeat', '2', '--budget', str(10 * n + 5)], ask=boom)
+        d = json.loads(out)
+        self.assertEqual((code, d['status']), (2, 'machine_error'))
+        self.assertIn('没来得及问', d['message'])
+        self.assertIn('HTTP 429', d['message'])
 
     def test_no_budget_asks_everything(self):
         code, out = run(['--json', '--budget', '0'], ask=oracle(self.probes))
@@ -286,8 +338,23 @@ class Scoring(unittest.TestCase):
                 return reply('problem', dict(OK, bounds=False))
             run(['--json', '--only', 'odd-sum', '--workers', '1', '--out', str(path)], ask=ask)
             final = json.loads(path.read_text(encoding='utf-8'))
-        self.assertEqual(seen[0], ('partial', 1))
+        self.assertEqual(seen[0], ('partial', 0))       # 开跑前先试写了一份
+        self.assertEqual(seen[1], ('partial', 1))
         self.assertNotEqual(final['status'], 'partial')
+        self.assertFalse(Path(str(path) + '.tmp').exists())
+
+    def test_partial_file_already_has_the_score(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'bench.json'
+            snaps = []
+
+            def ask(prompt):
+                snaps.append(json.loads(path.read_text(encoding='utf-8')))
+                return reply('ok')
+            run(['--json', '--only', 'odd-sum', '--workers', '1', '--out', str(path)], ask=ask)
+        self.assertEqual((snaps[-1]['status'], snaps[-1]['runs']), ('partial', len(snaps) - 1))
+        self.assertIn('miss_rate', snaps[-1])
 
     def test_out_keeps_readback_note_and_unchecked_items_for_every_result(self):
         import tempfile
@@ -377,7 +444,8 @@ class Cli(unittest.TestCase):
         self.assertIn('BACKUP_API_KEY', d['message'])
 
     def test_usage_errors_exit_1_and_still_print_json(self):
-        for argv in (['--json', '--repeat', 'abc'], ['--json', '--provider', 'nope'], ['--json', '--repeat', '0']):
+        for argv in (['--json', '--repeat', 'abc'], ['--json', '--provider', 'nope'], ['--json', '--repeat', '0'],
+                     ['--json', '--budget', '-5'], ['--json', '--out', '/no/such/dir/bench.json']):
             out = io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
                 review_bench.main(argv, ask=lambda prompt: reply('ok'))
