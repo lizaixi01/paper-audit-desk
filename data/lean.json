@@ -100269,6 +100269,53 @@
     "harness_signal": "DSH_SESSION_ID",
     "harness_confidence": "medium"
    }
+  },
+  "A4444": {
+   "id": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "issue": 4444,
+   "at": "2026-12-16T06:13:13Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 1",
+     "why": "该编号结论有两部分：n×n 数组中互异 tandems 的最大数是 Θ(n³)，以及能输出全部互异 tandems 的最优Θ(n³)时间。第一部分是纯计数渐近界可写，但第二部分断言存在报告算法及其最优运行时间；Lean 4 + Mathlib 没有本题所需的二维随机存取机/数组算法代价模型与输出报告成本定义，不能把整条印刷版结论忠实写成纯计数命题。按一条编号只写一个完整命题的规则，不删去算法部分凑数，故整条列为 skipped。"
+    },
+    {
+     "label": "Theorem 3",
+     "why": "该结论引用 Amir 等人的算法：可在 O(n² log n + output) 时间内计算 n×n 数组的全部 2D-runs，其中 output 是报告的 run 数。Lean 4 + Mathlib 的 computability 层没有带运行时间/输出敏感复杂度的计算模型，且论文未给出可直接在 Lean 内解释的机器指令代价定义；无法忠实表达这个算法时间上界，故 skipped。"
+    },
+    {
+     "label": "Corollary 4",
+     "why": "该结论是由 Amir 等人的输出敏感算法得出的：全部 2D-runs 可在 O(n² log² n) 时间内计算。这是算法运行时间命题；Mathlib 没有本题采用的随机存取机/数组算法及报告所有输出的时间代价模型，缺失的不是 run 的数学定义，而是计算复杂度的形式语义，故 skipped。"
+    },
+    {
+     "label": "Theorem 7",
+     "why": "该结论断言可在最优 O(n² log² n) 时间内计算 n×n 数组中所有 primitively rooted quartics 的出现。它同时是算法可实现性与时间最优性断言；Mathlib 无本题所需的 RAM 算法模型、机器字代价和输出报告语义，也没有现成的 primitively-rooted quartic occurrence 计算复杂度定义，不能忠实写成 Lean Prop，故 skipped。"
+    },
+    {
+     "label": "Lemma 7",
+     "why": "该结论说 Max White Rectangles 问题可在 O(m) 时间内求解。该问题及 m 的定义属于本文附录的算法输入编码；Mathlib 没有该问题、RAM 运行时间及算法可解性的计算复杂度定义。只写存在某种白色矩形集合会偷换成纯组合存在性，丢失可在 O(m) 时间求解的结论，故 skipped。"
+    },
+    {
+     "label": "Lemma 8",
+     "why": "该结论要对所有作为 quartic 的 primitive 根 W 构造图 G_W 并求连通分量，且算法总运行时间 O(n² log² n)。图的组合定义可以写出，但图 G_W 的边按文中算法（布尔数组 D、分组与图搜索）构造，关键结论是对这些图的对象总数与构造/分量计算时间上界；Mathlib 无约定的 RAM/数组算法时间模型，单独写图的连通分量存在性会弱化并漏掉复杂度，故 skipped。"
+    },
+    {
+     "label": "Theorem 8",
+     "why": "该结论断言可在 O(n² log² n) 时间内计算 n×n 数组 A 的全部 distinct quartics，且依赖文中的 G_W 连通分量及极大幂算法流程。这是输出算法及运行时间上界，不是互异 quartic 的数量界（后者已写为 claim_9）；Mathlib 缺少该题采用的 RAM/数组算法、报告成本及最优性所需复杂度语义，不能忠实地写成纯 Lean 命题，故 skipped。"
+    }
+   ],
+   "agent": {
+    "model": "deepseek-v4.1-flash",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -913666,11 +913713,40 @@
    "label": "Theorem 1.3",
    "original": "\\label{upper-shadow}\nLet $\\mathcal{F} \\subseteq 2^{[n]}$ be a union-closed family. Then\n\n$$ |\\partial^+ \\mathcal{F}\\setminus \\mathcal{F}| \\leq 2^{n-1}.$$",
    "plain": "有限集合以 Finset 编码，上影增加一个原来没有的元素。对任意二元并封闭族证明外上影最多占半个立方体。证明用 4.1 以及每个新增顶点唯一的缺失方向。",
-   "status": "pending",
-   "reviews": [],
-   "equiv": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "peer:equiv",
+     "verdict": "ok",
+     "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
+     "at": "2026-12-16T06:13:32Z",
+     "issue": 4346
+    }
+   ],
+   "equiv": [
+    {
+     "other": "A4346s2.claim_1",
+     "user": "fat-old-eight",
+     "issue": 4443,
+     "module": "Sub.S4443",
+     "at": "2026-12-16T06:13:32Z"
+    }
+   ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4346,
+    "at": "2026-12-16T06:13:32Z",
+    "module": "Audit.A4346",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -913686,11 +913762,12 @@
     }
    },
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T06:13:32Z"
   },
   "A4346.claim_3": {
    "id": "A4346.claim_3",
@@ -920689,11 +920766,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4346.claim_2",
+     "user": "fat-old-eight",
+     "issue": 4443,
+     "module": "Sub.S4443",
+     "at": "2026-12-16T06:13:32Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -921718,6 +921803,186 @@
    "original": "",
    "plain": "",
    "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_1": {
+   "id": "A4444.claim_1",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Lemma 1 (Periodicity Lemma (weak version), Fine and Wilf)",
+   "original": "If $p$ and $q$ are periods of a string $S$ and satisfy $p + q \\leq |S|$, then $\\gcd(p, q)$ is also a period of the string.",
+   "plain": "对任意类型 α、任意自然数 n,p,q 和任意长度 n 的字符串 S : Fin n → α：本文的周期 p 是正整数，且对所有满足 i+p<n 的 i 都有 S[i]=S[i+p]。若 p、q 都是 S 的周期且 p+q≤n，则 gcd(p,q) 也是 S 的周期。这里仅按印刷句写 p、q 的正周期含义，没有额外假定 S 非空。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_2": {
+   "id": "A4444.claim_2",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Lemma 2 (Three Squares Lemma)",
+   "original": "Let $U$, $V$ and $W$ be three strings such that $U^2$ is a proper prefix of $V^2$, $V^2$ is a proper prefix of $W^2$ and $U$ is primitive. Then $|U|+|V|\\leq|W|$.",
+   "plain": "对任意类型 α、任意自然数 u,v,w 和任意字符串 U : Fin u → α、V : Fin v → α、W : Fin w → α：U 是 primitive，即不存在正整数 d、整数 k>1 和长度 d 的串 T 使 U 是 T^k；Square1D U 就是 U 与自身拼接的长度 2u 字符串。若 U² 是 V² 的真前缀，V² 是 W² 的真前缀，则 u+v≤w。只假定 U 本原，V、W 不要求本原。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_3": {
+   "id": "A4444.claim_3",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Lemma 3 (Lemma 7 in [Amir2020])",
+   "original": "Let $R$ be a 2D-run whose height is in the range $[2^k,2^{k+1})$. Then there is a horizontal run $R'$ of height $2^k$ with $\\hper(R')=\\hper(R)$ and $\\width(R')\\ge \\width(R)$ such that top-left or bottom-left corners of $R$ and $R'$ coincide.",
+   "plain": "对任意数组 A : Fin m → Fin n → α，若矩形 R（起点 i,j，高 r>0、宽 c>0）是二维 run：其最小正水平周期为 p、最小正垂直周期为 q，2p≤c 且 2q≤r，并且向左或向右加一列都会破坏周期 p、向上或向下加一行都会破坏周期 q。若自然数 k 满足 2^k≤r<2^{k+1}，则存在位置 i',j' 和宽 c'，使矩形 R'（高 2^k、宽 c'）是水平 run：水平最小周期为 p、2p≤c'、仅按水平方向不可再向左右延伸（不要求垂直周期）；且 R' 与 R 左边列对齐 j'=j、宽 c'≥c，R' 的左上角与 R 的左上角重合（i'=i）或 R' 的左下角与 R 的左下角重合（i'+2^k=i+r）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_4": {
+   "id": "A4444.claim_4",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Lemma 4",
+   "original": "For any string $S$ of length $n$ we have that $\\rho(S) := \\sum_{R \\in \\mathcal{R}(S)} (|R| - 2\\cdot \\per(R)+1) = \\cO(n \\log n)$.",
+   "plain": "对任意类型 α 和长度 n 的字符串 S : Fin n → α，rho S 按从零开始的起点、长度作窗口，对每个满足以下条件的唯一三元组（起点,最小正周期 p,长度 r）求和 r-2p+1：窗口以 p 为最小正周期、2p≤r，并且不能向左或向右延伸一个位置仍保持周期 p。这正是文中所有极小周期极大重复 run 的 (|R|-2per(R)+1) 之和。结论：存在绝对常数 C>0 和阈值 N，使所有 n≥N、所有类型 α 及所有 S 都满足实数不等式 (rho S : ℝ) ≤ C·(n·Real.log n)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_5": {
+   "id": "A4444.claim_5",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Theorem 2",
+   "original": "There are $\\cO(n^2 \\log^2 n)$ 2D-runs in an $n \\times n$ array $A$.",
+   "plain": "RunCount n n A 是满足如下条件的定位矩形 (i,j,r,c) 的个数：i,j是行列起点，r,c≥1，存在唯一的正最小水平周期 p 与垂直周期 q 使 2p≤c、2q≤r，且四个方向最大（加行破坏 q、加列破坏 p）。每个带位置的二维 run 只计一次。结论：存在绝对常数 C>0 和阈值 N，使所有 n≥N、所有类型 α 和每个 A:Fin n→Fin n→α 都满足实数不等式 (RunCount n n A : ℝ) ≤ C·((n:ℝ)^2·(Real.log n)^2)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_6": {
+   "id": "A4444.claim_6",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Lemma 5",
+   "original": "Let $a,b$ be non-negative integers and $W,W'$ be different primitive $(a,b)$-arrays. If occurrences of $W^{2,3}$ and $(W')^{2,3}$ (of $W^{3,2}$ and $(W')^{3,2}$, respectively) in $A$ share the same corner (i.e., top-left, top-right, bottom-left or bottom-right), then $\\width(W)=\\width(W')$ ($\\height(W)=\\height(W')$, respectively).",
+   "plain": "对任意类型 α、数组尺寸 m,n、自然数 a,b 及任意 h,w,h',w' 和 W:Fin h→Fin w→α、W':Fin h'→Fin w'→α：InBin a h 表示 2^a≤h<2^{a+1}，InBin b w 类似，故 W、W' 都是 (a,b)-数组。二者均为 primitive（具有正尺寸，且写成 B^{u,v} 对正整数 u,v 时必 u=v=1），且 W、W' 不同（¬HEq，兼容尺寸不同的情形）。第一结论：只要 A 中某处出现 W^{2,3}（2 行块×3 列块）和 W'^{2,3}，且两个大矩形的左上、右上、左下、右下任一命名角坐标相同，就有 w=w'。第二结论：只要同角的 W^{3,2} 与 W'^{3,2} 出现存在，就有 h=h'。两个结论对 A 中所有出现位置全称量化。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_7": {
+   "id": "A4444.claim_7",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Corollary 5",
+   "original": "Let $a,b$ be non-negative integers and $W,W'$ be different $(a,b)$-arrays. If occurrences of $W^{3,3}$ and $(W')^{3,3}$ in $A$ share the same corner (i.e., top-left, top-right, bottom-left or bottom-right), then at least one of $W$, $W'$ is not primitive.",
+   "plain": "对任意类型 α、数组尺寸 m,n、自然数 a,b 及不同的 (a,b)-数组 W、W'（尺寸分别在 [2^a,2^{a+1})、[2^b,2^{b+1}) 内，不预设二者本原）：若 A 中某处 W^{3,3}（3×3 个 W 副本）与某处 W'^{3,3} 的左上、右上、左下或右下任一命名角坐标相同，则并非 W 与 W' 都 primitive，即至少一个不是 primitive。结论以 ¬(IsPrimitive2D W ∧ IsPrimitive2D W') 表达。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_8": {
+   "id": "A4444.claim_8",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Lemma 6",
+   "original": "The total number of distinct thin quartics in $A$ is $\\cO(n^2 \\log^2n)$.",
+   "plain": "在 n×n 数组 A 中，ThinAt 表示某个定位的 2h×2w 四次方阵是 W^{2,2} 的一种 thin 表示：存在正尺寸 rh×rw 的 primitive 数组 W 和正整数 u,v，使 u=1 或 v=1，且至少一个严格大于 1，h=u·rh、w=v·rw，整个块由 W 重复 2u 行、2v 列得到。这包括 W^{2,2β}（β>1）和 W^{2α,2}（α>1）两种；不含 primitive 根的四次方（u=v=1）。按内容相同（同形状、逐格相等）分类，ThinCount 只数每个等价类中按行优先、再列坐标最早的首次出现，因此等于互异 thin quartics 的内容总数。结论：存在绝对常数 C>0 和阈值 N，使所有 n≥N、所有类型 α 和所有 A 都有实数不等式 (ThinCount n A : ℝ) ≤ C·(n²·(Real.log n)²)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4444.claim_9": {
+   "id": "A4444.claim_9",
+   "form": "A4444",
+   "paper": "2006.15999",
+   "user": "fat-old-eight",
+   "label": "Theorem 6",
+   "original": "The number of distinct quartics in an $n \\times n$ array is $\\cO(n^2 \\log^2n)$.",
+   "plain": "在 n×n 数组 A 中，QuarticAt 表示存在 h,w>0，使从某格开始的 2h×2w 子数组完全由左上角 h×w 基本块在两个方向各周期重复两次（即形如 V^{2,2}，不要求 V primitive；非本原根的四次方也可取更长基本块）。按子数组内容相同（同高宽、逐格相等）分类，QuarticCount 只数每个等价类中按行优先、再列坐标最早出现的定位代表，所以等于 A 中互异 quartics 的总数。结论：存在绝对常数 C>0 和阈值 N，使所有 n≥N、所有类型 α 和所有 A 都满足实数不等式 (QuarticCount n A : ℝ) ≤ C·(n²·(Real.log n)²)。",
+   "status": "pending",
    "reviews": [],
    "equiv": [],
    "reports": [],
