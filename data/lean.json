@@ -153775,18 +153775,47 @@
     }
    },
    "frozen_at": "2026-12-12T13:50:29Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 1,
-   "second_redone": "2026-12-16T04:34:43Z"
+   "second_redone": "2026-12-16T04:34:43Z",
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 3.11 (thm:jacobi) prints Jacobi's formula as ∂_t det(A+tB) = det(A)·Tr(A⁻¹B) with no evaluation point; the true identity is ∂_t det(A+tB)|_{t=0} = det(A)Tr(A⁻¹B) (equivalently det(A+tB)Tr((A+tB)⁻¹B) for general t), which is exactly what the Lean counterexample (A=B=I, d=2, t=1: derivative 4 vs. printed 2) exploits. The authors' own use shows the intended reading: in Lemma 3.x (cor:jameslee) they apply thm:jacobi and then say 'The claim follows by setting t = 0', and in the proof of Lemma lem:monotone / Theorem thm:mixedbound they use the formula with the full matrix (z_iB_i+z_jB_j+C) in both the determinant and the inverse, i.e. the correct general form. So the omission of '|_{t=0}' is a notational slip, not a false intended claim; Theorem 1.4 and the whole mixed-characteristic-pol",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v4",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "d = 2, A = B = identity 2x2 matrix, t = 1\ndet(A + sB) as a polynomial in s has coefficients [Fraction(1, 1), Fraction(2, 1), Fraction(1, 1)], i.e. (1+s)^2\nLHS: derivative at t=1 is 4\nRHS: det(A) * trace(A^-1 B) = 1 * 2 = 2\nLHS != RHS: 4 != 2\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import permutations\n\n# Polynomials in s with Fraction coefficients, low degree first.\ndef padd(p, q):\n    n = max(len(p), len(q))\n    return [(p[i] if i < len(p) else Fraction(0)) +\n            (q[i] if i < len(q) else Fraction(0)) for i in range(n)]\n\ndef pmul(p, q):\n    r = [Fraction(0)] * (len(p) + len(q) - 1)\n    for i, a in enumerate(p):\n        for j, b in enumerate(q):\n            r[i + j] += a * b\n    return r\n\ndef pderiv_eval(p, x):\n    # derivative of p, evaluated at x\n    return sum(Fraction(i) * p[i] * x ** (i - 1) for i in range(1, len(p)))\n\ndef peval(p, x):\n    return sum(c * x ** i for i, c in enumerate(p))\n\ndef det_poly(m):\n    n = len(m)\n    total = [Fraction(0)]\n    for perm in permutations(range(n)):\n        inv = sum(1 for i in range(n) for j in range(i + 1, n)\n                  if perm[i] > perm[j])\n        sign = Fraction(-1 if inv % 2 else 1)\n        term = [sign]\n        for i in range(n):\n            term = pmul(term, m[i][perm[i]])\n        total = padd(total, term)\n    return total\n\ndef det_frac(m):\n    n = len(m)\n    total = Fraction(0)\n    for perm in permutations(range(n)):\n        inv = sum(1 for i in range(n) for j in range(i + 1, n)\n                  if perm[i] > perm[j])\n        sign = -1 if inv % 2 else 1\n        term = Fraction(sign)\n        for i in range(n):\n            term *= m[i][perm[i]]\n        total += term\n    return total\n\n# Counterexample instance from the Lean refutation:\n# d = 2, A = I, B = I, evaluated at t = 1.\nA = [[Fraction(1), Fraction(0)],\n     [Fraction(0), Fraction(1)]]\nB = [[Fraction(1), Fraction(0)],\n     [Fraction(0), Fraction(1)]]\nt = Fraction(1)\n\n# Matrix A + s*B as polynomial entries in s.\nM = [[[A[i][j], B[i][j]] for j in range(2)] for i in range(2)]\ndet_s = det_poly(M)  # det(I + s I) = (1+s)^2\n\nlhs = pderiv_eval(det_s, t)  # d/dt det(A+tB) at t=1\n\n# RHS of printed statement: det(A) * trace(A^{-1} B).\n# A is the identity, so A^{-1} = I exactly.\ndetA = det_frac(A)\ntrace_AinvB = sum((A[i][i] if False else Fraction(0)) for i in range(2))\n# compute A^{-1}B for this 2x2 case via adjugate/det\nadj = [[A[1][1], -A[0][1]], [-A[1][0], A[0][0]]]\nAinv = [[adj[i][j] / detA for j in range(2)] for i in range(2)]\nAinvB = [[sum(Ainv[i][k] * B[k][j] for k in range(2)) for j in range(2)]\n         for i in range(2)]\ntrace_AinvB = AinvB[0][0] + AinvB[1][1]\nrhs = detA * trace_AinvB\n\nprint(f\"d = 2, A = B = identity 2x2 matrix, t = 1\")\nprint(f\"det(A + sB) as a polynomial in s has coefficients {det_s}, i.e. (1+s)^2\")\nprint(f\"LHS: derivative at t=1 is {lhs}\")\nprint(f\"RHS: det(A) * trace(A^-1 B) = {detA} * {trace_AinvB} = {rhs}\")\nprint(f\"LHS != RHS: {lhs} != {rhs}\")\n\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T05:11:10Z",
+    "passed": true,
+    "publish_at": "2026-12-16T05:11:10Z"
+   }
   },
   "A2568.claim_7": {
    "id": "A2568.claim_7",
