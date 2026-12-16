@@ -795221,8 +795221,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -795258,6 +795258,41 @@
      }
     ],
     "at": "2026-12-15T23:46:44Z"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The refuted statement is the first bound of Theorem 1.1 itself (the paper's main theorem): with q=9, p=3, D=F_9\\{0,1} (n=q-2=7), k=1, b=0 one has N(1,0,D)=0, so the left side is 7/9 while the right side is (q-p)/q·C(1,0)·C(2,0)=6/9. This is not a symbol slip: the proof's own displayed version (4.8) uses {q/p-2 \\choose ⌊k/p⌋} instead of {q/p-1 \\choose ⌊k/p⌋}, but that variant gives the same value 6/9 here (and the Lean refutation of the q/p-2 form with 2k≤n also fails), and more generally the true error for n=q-2 and k≤p-2 is (q-1-k)/q > (q-p)/q, so the bound fails for the whole infinite family p odd, q=p^m (m≥2), n=q-2, small k. The root cause is that Lemma 4.3 only bounds qS_k^c-R_k^c one-sidedly, whereas Theorem 1.1 asserts an absolute value; repairing it needs an extra restriction on k ",
+      "provider": "strong",
+      "model": "qwen4-max"
+     },
+     {
+      "severity": "实质性",
+      "reason": "Theorem 1.1's first bound is false for an infinite family covered by its statement: for odd p, q=p^2, D=F_q\\{0,1\\}, k=1, b=0, the error is (q-2)/q while the bound is (q-p)/q (e.g. q=9 gives 7>6), and the proof's key one-sided estimate in Lemma 4.3/(4.5), used to derive (4.8), also fails; changing {q/p-1 choose k/p} in the statement to {q/p-2 choose k/p} in (4.8) does not help since both binomials are 1 at k=1. The paper explicitly invokes the estimate for q-n=2 after Corollary 3.4, so restricting to c>=3 shrinks the claimed scope. Hence the main theorem, Theorem 1.1 itself, is affected.",
+      "provider": "free",
+      "model": "meta/muse-ember-1.1:free"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Field: GF(9) = F3[t]/(t^2+1), p = 3, q = 9\nD = F_9 \\ {0,1} = [(0, 1), (0, 2), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)]\nn = |D| = 7, k = 1, b = 0\n1-element subsets of D and their sums: [(((0, 1),), (0, 1)), (((0, 2),), (0, 2)), (((1, 1),), (1, 1)), (((1, 2),), (1, 2)), (((2, 0),), (2, 0)), (((2, 1),), (2, 1)), (((2, 2),), (2, 2))]\nN(k,b,D) = 0  (0 is not in D, so no 1-element subset sums to 0)\nC(n,k) = C(7,1) = 7\nLHS = |N - (1/q)*C(n,k)| = |0 - 7/9| = 7/9\nRHS = ((q-p)/q)*C(k+q-n-2,q-n-2)*C(q/p-1,floor(k/p))\n    = (6/9)*C(1,0)*C(2,0) = 2/3\nLHS <= RHS ? 7/9 <= 2/3 is False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import combinations\nimport math\n\n# GF(9) = F3[t] / (t^2 + 1); t^2+1 has no root in F3, hence irreducible.\n# Elements are pairs (a, b) representing a + b*t, with a, b in Z/3Z.\ndef add(x, y):\n    return ((x[0] + y[0]) % 3, (x[1] + y[1]) % 3)\n\ndef mul(x, y):\n    a, b = x\n    c, d = y\n    # (a+bt)(c+dt) = ac + bd*t^2 + (ad+bc)t, t^2 = -1 = 2 mod 3\n    return ((a * c - b * d) % 3, (a * d + b * c) % 3)\n\ndef neg(x):\n    return ((-x[0]) % 3, (-x[1]) % 3)\n\nelements = [(a, b) for a in range(3) for b in range(3)]\nzero = (0, 0)\none = (1, 0)\nt = (0, 1)\n\n# sanity checks for the field construction\nassert mul(t, t) == neg(one)\nassert mul(one, one) == one\nassert mul(zero, t) == zero\nfor x in elements:\n    assert add(x, zero) == x\n    assert mul(x, one) == x\n\np = 3\nq = 9\nassert len(elements) == q\n\n# D = F_q \\ {0, 1}, as in the Lean instance twoS\nD = [x for x in elements if x != zero and x != one]\nn = len(D)\nk = 1\nb = zero\n\n# Brute-force N(k,b,D): k-element subsets of D summing to b\ndef subset_sum(s):\n    total = zero\n    for x in s:\n        total = add(total, x)\n    return total\n\nN = 0\nenumerated = []\nfor s in combinations(D, k):\n    sm = subset_sum(s)\n    enumerated.append((s, sm))\n    if sm == b:\n        N += 1\n\n# Printed Theorem 1.1, first bound (section 1):\n# |N(k,b,D) - (1/q)*C(n,k)|\n#   <= ((q-p)/q) * C(k+q-n-2, q-n-2) * C(q/p - 1, floor(k/p))\ndef C(nn, kk):\n    if kk < 0 or kk > nn:\n        return 0\n    return math.comb(nn, kk)\n\nlhs = abs(Fraction(N) - Fraction(1, q) * C(n, k))\nrhs = (Fraction(q - p, q)\n       * C(k + q - n - 2, q - n - 2)\n       * C(q // p - 1, k // p))\n\nprint(\"Field: GF(9) = F3[t]/(t^2+1), p = 3, q = 9\")\nprint(f\"D = F_9 \\\\ {{0,1}} = {D}\")\nprint(f\"n = |D| = {n}, k = {k}, b = 0\")\nprint(f\"1-element subsets of D and their sums: {enumerated}\")\nprint(f\"N(k,b,D) = {N}  (0 is not in D, so no 1-element subset sums to 0)\")\nprint(f\"C(n,k) = C({n},{k}) = {C(n, k)}\")\nprint(f\"LHS = |N - (1/q)*C(n,k)| = |{N} - 7/9| = {lhs}\")\nprint(f\"RHS = ((q-p)/q)*C(k+q-n-2,q-n-2)*C(q/p-1,floor(k/p))\")\nprint(f\"    = (6/9)*C({k+q-n-2},{q-n-2})*C({q//p-1},{k//p}) = {rhs}\")\nprint(f\"LHS <= RHS ? {lhs} <= {rhs} is {lhs <= rhs}\")\n\nif lhs <= rhs:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T03:16:27Z",
+    "passed": true,
+    "publish_at": "2026-12-16T03:16:27Z"
    }
   },
   "A3922.claim_13": {
