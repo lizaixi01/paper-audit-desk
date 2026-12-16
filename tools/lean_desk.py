@@ -1902,15 +1902,7 @@ def _superseded_cached(s):
 
 def superseded_forms(s):
     """同一提交者对同一篇论文重新交了新版后，较早的旧形式化编号集合（按 issue 号判断新旧）。"""
-    latest = {}
-    for f in s['forms'].values():
-        if f.get('user') == AI_USER or not f.get('paper'):
-            continue
-        k = (str(f.get('user') or '').lower(), f['paper'])
-        if k not in latest or (f.get('issue') or 0) > (latest[k].get('issue') or 0):
-            latest[k] = f
-    keep = {f['id'] for f in latest.values()}
-    return {fid for fid, f in s['forms'].items() if f.get('user') != AI_USER and f.get('paper') and fid not in keep}
+    return set(desk.replaced_submissions(s['forms']))
 
 
 def dirty_forms(s):
@@ -2208,6 +2200,7 @@ def stuck():
     c['open'] = why_text[:2000]
     c['stuck'] = dict(user=it['user'], issue=it['number'], at=ci.now(), agent=agents.agent_of(it['body']))
     save_state(s)
+    save_progress(s)
     reply(f'已记下 `{cid}` 证不出的原因。`mine` 不再把它列进待办；其他人可以继续接力证明或找反例，'
           f'你以后证出来或找到反例，照常 `prove` / `refute {cid}`。', 'ok', claims=[cid])
 
@@ -2683,6 +2676,7 @@ OWNER_SAYS = {   # 命题「谁负责」的说明（progress.json 里只存代�
     'clear_review': '交一份审一份上线前交的（一次性清仓），审计台 AI 直接审核写法',
     'clear_second': '交一份审一份上线前交的（一次性清仓），审计台 AI 盲写第二版、证明等价',
     'fix': '按意见改好重交，或申诉一次',
+    'rewrite': '按裁判意见改好重交，或请 AI 复核写法',
     'appeal': '申诉复审',
     'solve': '证明它成立，或找反例推翻它',
     'stuck': '证不出，任何人都能接力证明或找反例',
@@ -2695,13 +2689,20 @@ OWNER_SAYS = {   # 命题「谁负责」的说明（progress.json 里只存代�
 
 def claim_owner(s, c, duties, ctx=None):
     """这条命题现在等谁（网页命题列表的「谁负责」）：(用户名或 ''、OWNER_SAYS 的代码)。已经走完的、作废的、
-    没人会处理的（旧版、裁判判完停住的）返回 None。和真实排程同一套条件：
+    没人会处理的返回 None。和真实排程同一套条件：
     ctx = dict(active=active_second_claims 的编号, due=review_due_forms)，由 claim_owners 一次算好传进来。"""
     if ctx is None:
         ctx = dict(active={x['id'] for x in active_second_claims(s)}, due=review_due_forms(s, duties),
                    overdue=review_due_forms(s, duties, hold=False))
     st, cid, author = c.get('status'), c['id'], c.get('user') or ''
-    if st in (None, 'retired', 'second') or author.lower() == AI_USER or c['form'] in _superseded_cached(s):
+    if st in (None, 'retired', 'second') or author.lower() == AI_USER:
+        return None
+    if (c.get('appeal') or {}).get('status') == 'open':   # 已受理的复审仍等 AI，旧版也一样
+        return AI_USER, 'appeal'
+    old = c['form'] in _superseded_cached(s)
+    if old and st != 'refuted':   # 旧版证伪仍可能有有效复核或等公示
+        if st == 'proved' and cid in duties:   # 已经派出去、还有效的复核可以交
+            return duties[cid]['user'], 'duty'
         return None
     sec = s['forms'].get(second_id(cid)) or {}
     def review(waiting):
@@ -2721,8 +2722,6 @@ def claim_owner(s, c, duties, ctx=None):
                 return sec.get('user') or '', 'equiv'
             return AI_USER, 'differ'
         return '', waiting
-    if (c.get('appeal') or {}).get('status') == 'open':   # 先于 disputed：申诉中的命题状态还是 disputed
-        return AI_USER, 'appeal'
     if st == 'pending':
         if c['form'] in ctx['due'] and not duties.get(cid):
             return AI_USER, 'clear_review' if legacy(s, c) else 'fallback'
@@ -2733,7 +2732,10 @@ def claim_owner(s, c, duties, ctx=None):
     if st == 'disputed':
         return author, 'fix'
     if st == 'frozen':
-        return ('', 'stuck') if c.get('stuck') else (author, 'solve')
+        return ('', 'stuck') if (c.get('open') or c.get('stuck')) else (author, 'solve')
+    if (c.get('differ') or {}).get('outcome') == 'original' and desk.needs_rewrite(
+            c, s['forms'].get(c['form']) or {}, ci.equivalent(c, s['claims'])):
+        return None if old else (author, 'rewrite')
     if st in ('proved', 'refuted') and needs_second(c, s) and not second_done(s, c):
         return review('second')
     if st == 'refuted' and confirmed(c, s):
@@ -2803,6 +2805,11 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
                 if r['status'] == 'claimed':   # 领了还没交：按篇算，不算「结论」
                     p['claimed'] = r.get('since') or ''
                     continue
+                if r['status'] == 'superseded':
+                    old = dict(id=r['claim'], label=str(r.get('label') or '')[:100], why=str(r.get('why') or '')[:500],
+                               replacement=r['replacement'], matched=r['matched'])
+                    p.setdefault('history', []).append(old)
+                    continue
                 if r['status'] in PROGRESS_SKIP:
                     continue
                 row = dict(id=r.get('claim') or pid, k=progress_kind(r, bucket))
@@ -2826,7 +2833,7 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
                     row[f] = r[f]
             mine_duties.append(row)
         for p in papers.values():
-            if not p['rows'] and not p.get('missing') and 'claimed' not in p:
+            if not p['rows'] and not p.get('history') and not p.get('missing') and 'claimed' not in p:
                 continue
             tones = [PROGRESS_KINDS[r['k']][1] for r in p['rows']]
             p['stages'] = [sum(PROGRESS_KINDS[r['k']][0] == i for r in p['rows']) for i in range(len(PROGRESS_STAGES))]
@@ -2842,7 +2849,7 @@ def user_progress(s, leases, titles, credit_rows, duties=None):
         plist.sort(key=lambda p: p['paper'], reverse=True)   # 新论文在前；再按要不要你处理分组（稳定排序）
         for p in plist:   # 这篇要不要你（你的 AI）动手：有待办的结论、缺主结论没写、或领了还没交
             p['act'] = bool(p['todo'] or p.get('missing') or 'claimed' in p)
-        plist.sort(key=lambda p: 0 if p['act'] else 1 if p['wait'] else 2)
+        plist.sort(key=lambda p: 0 if p['act'] else 1 if p['wait'] else 2 if p['done'] else 3)
         tot = {k: sum(p[k] for p in plist) for k in ('todo', 'wait', 'done')}
         out[key] = dict(user=user, points=round(points.get(key, 0), 2), **tot,
                         act_papers=sum(p['act'] for p in plist), claimed=sum('claimed' in p for p in plist), papers=plist,

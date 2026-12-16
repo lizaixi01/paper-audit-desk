@@ -610,8 +610,29 @@ def todo(argv, user=None):
     print('\n其余时候：python3 desk.py tasks 领一篇新论文。')
 
 
+def replaced_submissions(forms):
+    """同一作者对同一篇论文的旧提交编号 -> 最新提交编号。盲写复核是另一个流程。"""
+    groups = {}
+    for fid, f in forms.items():
+        author, paper = str(f.get('user') or '').lower(), f.get('paper')
+        if author and author != AI and paper and not f.get('second_of'):
+            groups.setdefault((author, paper), []).append(fid)
+    issue = lambda fid: forms[fid].get('issue') or 0
+    replaced = {}
+    for ids in groups.values():
+        latest = max(ids, key=issue)
+        replaced.update((fid, latest) for fid in ids if issue(fid) < issue(latest))
+    return replaced
+
+
+def needs_rewrite(c, form, equiv):
+    """裁判认为原版读错，作者需要改写，或者申请复核。"""
+    return (not equiv and (c.get('differ') or {}).get('outcome') == 'original'
+            and (c.get('status') == 'refuted' or (c.get('status') == 'proved' and form.get('package'))))
+
+
 def mine_rows(lean, leases, user):
-    """mine 的判定（纯函数）：返回 (todo, waiting, done) 三组行。网页进度（lean_desk.user_progress）也用这一份。"""
+    """返回 (todo, waiting, done)。CLI 和网页都从 done 中取出 superseded 行，放进历史版本。"""
     claims, forms = lean.get('claims', {}), lean.get('forms', {})
     u = user.lower()
     todo_items, waiting, done = [], [], []
@@ -620,16 +641,16 @@ def mine_rows(lean, leases, user):
             todo_items.append(dict(paper=pid, status='claimed', since=c.get('at'),
                                    next=f'python3 desk.py prompt {shlex.quote(pid)} --json',
                                    message=f'写好后运行 python3 desk.py formalise {shlex.quote(pid)} meta.json claims.lean --wait --json'))
-    latest = {}  # 同一作者同一篇论文只给最新版的证明排第二版，和 lean_desk.active_second_claims 一致
+    replaced = replaced_submissions(forms)
     disputed = {c.get('form') for c in claims.values() if c.get('status') == 'disputed'}
     for f in sorted(forms.values(), key=lambda f: f.get('issue') or 0):
         pid = f.get('paper')
-        if str(f.get('user', '')).lower() != u:
+        if str(f.get('user', '')).lower() != u or f.get('second_of'):
             continue
-        latest[pid] = f
         if (owner(lean, pid) or '').lower() != u or f.get('all_skipped'):
             continue
-        mine_forms = [g for g in forms.values() if g.get('paper') == pid and str(g.get('user', '')).lower() == u]
+        mine_forms = [g for g in forms.values() if g.get('paper') == pid
+                      and str(g.get('user', '')).lower() == u and not g.get('second_of')]
         best = max(mine_forms, key=lambda g: (coverage(g)[0], g.get('issue') or 0))
         if best is not f or not coverage(f)[1]:
             continue
@@ -641,20 +662,25 @@ def mine_rows(lean, leases, user):
                                next=f'python3 desk.py prompt {shlex.quote(pid)} --json',
                                message=f'补全 {"、".join(still[:10])} 后重新 formalise，写不出的在 skipped 写明原因。'
                                        '已过审的命题照常有效，未覆盖结论也已向所有人开放接力。'))
-    labels = {}   # 每份形式化写了哪些结论
+    labels = {fid: [x.get('label') for x in forms[fid].get('skipped') or [] if isinstance(x, dict)]
+              for fid in set(replaced.values()) if str(forms[fid].get('user') or '').lower() == u}
     for c in claims.values():
-        labels.setdefault(c.get('form'), []).append(c.get('label'))
+        if c.get('form') in labels and c.get('status') != 'retired':
+            labels[c['form']].append(c.get('label'))
 
-    def redone(c):
-        new = latest.get(c['paper']) or {}
-        done_labels = labels.get(new.get('id'), []) + [x.get('label') for x in new.get('skipped') or [] if isinstance(x, dict)]
-        return any(_same_label(c.get('label'), x) for x in done_labels)
+    def archive(row, replacement):
+        matched = any(_same_label(row['label'], x) for x in labels.get(replacement, ()))
+        row.update(previous_status=row['status'], status='superseded', replacement=replacement, matched=matched,
+                   message=f'当前提交是 {replacement}。' +
+                   ('新版有对应标签或跳过说明。' if matched else '按标签没在新版找到对应项。'))
+        done.append(row)
 
     for c in sorted(claims.values(), key=lambda c: c['id']):
         if c.get('user', '').lower() != u:
             continue
         st = c.get('status')
         form = forms.get(c.get('form')) or {}
+        replacement = replaced.get(c.get('form'))
         row = dict(claim=c['id'], paper=c['paper'], label=c.get('label'), status=st)
         if st == 'disputed':
             ai = [r for r in c.get('reviews', []) if r.get('verdict') == 'problem']
@@ -663,17 +689,19 @@ def mine_rows(lean, leases, user):
                 row.update(status='appealing', issue=c['appeal'].get('issue'), next='python3 desk.py mine --json')
                 waiting.append(row)
                 continue
-            if c.get('form') in forms and form is not latest.get(c['paper']) and redone(c):
-                # 这篇论文后来又交过新版，新版重写了这条或在 skipped 里说明了：旧版的打回不再算待办
-                row.update(status='superseded', message=f'新版已重写这条，不用再改；新版状态见本清单里 {c["paper"]} 的其他条目')
-                done.append(row)
+            if replacement:
+                archive(row, replacement)
                 continue
             row['next'] = f'python3 desk.py prompt {shlex.quote(c["paper"])} --json'
             row['message'] = ('照 why 改好后重新 formalise。' +
                               ('' if c.get('appeal') else f'确信判错了可运行 python3 desk.py appeal {c["id"]} --wait --json'))
             todo_items.append(row)
-        elif st == 'frozen' and c.get('open'):
-            row.update(status='stuck', why=str(c['open'])[:500],
+        elif replacement and st in ('pending', 'frozen'):
+            if c.get('open'):
+                row['why'] = str(c['open'])[:500]
+            archive(row, replacement)
+        elif st == 'frozen' and (c.get('open') or c.get('stuck')):
+            row.update(status='stuck', why=str(c.get('open') or '')[:500],
                        message=f'已记为 open，其他人或审计台 AI 可接力。以后仍可运行 python3 desk.py prove {c["id"]} proof.lean --wait --json，反例用 refute。')
             waiting.append(row)
         elif st == 'frozen':
@@ -688,7 +716,8 @@ def mine_rows(lean, leases, user):
                               '交一份审一份上线前交的，由审计台 AI 直接审核写法（一次性清仓）' if (form.get('at') or '~') < PEER_CUTOFF else
                               '等另一位参与者复核：照原文独立写一版、证出两版一致就冻结；24 小时没人接由审计台 AI 审核')
             waiting.append(row)
-        elif st == 'refuted' or (st == 'proved' and form.get('package') and form is latest.get(c['paper'])):
+        elif st == 'refuted' or (st == 'proved' and form.get('package')
+                                 and (not replacement or (c.get('differ') or {}).get('outcome') == 'original')):
             j = c.get('judge') or {}
             # 作废的等价谁来重证：清仓批次由审计台 AI 重证，之后交的等参与者重交 equiv（同 lean_desk.revoke_equiv）
             redo_equiv = ('等审计台 AI 重新证明两版等价' if (form.get('at') or '~') < PEER_CUTOFF
@@ -698,13 +727,18 @@ def mine_rows(lean, leases, user):
             d = c.get('differ') or {}
             if st == 'proved' and conf:
                 done.append(row)
-            elif not conf and d.get('outcome') == 'original':
+            elif needs_rewrite(c, form, conf):
                 why = '；'.join(str(x.get('difference') or x.get('why') or '')[:300] for x in d.get('verdicts') or [])
-                row.update(status='misformal_suspected', why=why[:500],
-                           next=f'python3 desk.py prompt {shlex.quote(c["paper"])} --json',
+                row.update(status='misformal_suspected', why=why[:500])
+                if replacement:
+                    archive(row, replacement)
+                    continue
+                row.update(next=f'python3 desk.py prompt {shlex.quote(c["paper"])} --json',
                            message=('两家模型都认为这条形式化和原文不符。照 why 改好后重新 formalise；觉得判错了运行 '
                                     f'python3 desk.py misformal {c["id"]} "<为什么形式化没错>" --wait --json'))
                 todo_items.append(row)
+            elif st == 'proved' and replacement:
+                done.append(row)
             elif st == 'proved':
                 # Lean 证明通过后，审计包还要有独立等价才能计分（lean_desk.proof_counts）。
                 row['why'] = ('之前的两版等价证明没通过现在的检查，已作废，' + redo_equiv if c.get('vacuous_equiv') and not d else
@@ -768,20 +802,30 @@ def soft_get(name, default):
 def duty_rows(lean, duties, user):
     """派给 user 的复核（还没交的）和交了第二版、还没证出等价的。过期的复核不列（机器人每小时收回）。"""
     u, claims, forms, rows = user.lower(), lean.get('claims', {}), lean.get('forms', {}), []
+    replaced = replaced_submissions(forms)
+
     for cid, d in sorted(duties.items()):
+        orig = claims.get(cid)
+        if not orig or orig.get('status') not in ('pending', 'proved', 'refuted'):
+            continue
+        if orig['status'] == 'pending' and orig.get('form') in replaced:   # 旧版待审的租约失效；已经派出去的证明、证伪照旧有效
+            continue
         sid = cid.split('.')[0] + 's' + cid.split('_')[-1]
         # 已有第二版要看是谁写的：审计台 AI 以前写的、判不出的旧第二版（lean_desk.replaceable_second）照样派人重写，
         # 不能因为它在就把复核藏起来（2026-12-15 线上：派了 3 条，mine 一条都看不到）
         done = sid in forms and str(forms[sid].get('user', '')).lower() != 'desk-ai'
-        if str(d.get('user', '')).lower() != u or done or plus_days(d.get('at') or now(), 1) < now():
+        if str(d.get('user', '')).lower() != u or done or plus_days(d.get('at') or now(), 1) <= now():
             continue
         rows.append(dict(claim=cid, paper=d.get('paper'), status='duty', since=d.get('at'), until=plus_days(d['at'], 1),
                          next=f'python3 desk.py second {cid} second.lean --wait --json',
-                         message=f'复核：只照论文原文把 {(claims.get(cid) or {}).get("label") or cid} 写成 def claim_1 : Prop，不看原版 Lean'))
+                         message=f'复核：只照论文原文把 {orig.get("label") or cid} 写成 def claim_1 : Prop，不看原版 Lean'))
     for f in sorted(forms.values(), key=lambda f: f.get('issue') or 0):
         orig = claims.get(f.get('second_of') or '')
         b = claims.get(f'{f.get("id")}.claim_1')
-        if not orig or not b or str(f.get('user', '')).lower() != u or orig.get('status') == 'retired' or orig.get('differ'):
+        if (not orig or not b or str(f.get('user', '')).lower() != u
+                or orig.get('status') not in ('pending', 'proved', 'refuted') or orig.get('differ')):
+            continue
+        if orig['status'] != 'refuted' and orig.get('form') in replaced:
             continue
         if any(e.get('other') == orig['id'] for e in b.get('equiv') or []):
             continue
@@ -830,7 +874,9 @@ def mine(user):
         else:
             points += credit.get('points', 0)
     auth_errs = latest_ai_auth_errors()
-    data = dict(status='ok', user=user, points=points, early_points=early_points, todo=todo_items, waiting=waiting, done=done,
+    history = [r for r in done if r['status'] == 'superseded']
+    done = [r for r in done if r['status'] != 'superseded']
+    data = dict(status='ok', user=user, points=points, early_points=early_points, todo=todo_items, waiting=waiting, done=done, history=history,
                 next=todo_items[0]['next'] if todo_items else 'python3 desk.py tasks --json',
                 message=todo_items[0].get('message', '') if todo_items else '没有要你处理的，可以查看新任务。')
     recommended = recommended_rows(soft_get('proposals.json', []), credits, user)
@@ -850,7 +896,7 @@ def mine(user):
         print('\n⚠ 审计台 AI 模型渠道不可用（密钥失效或额度用完，请维护者检查对应 GitHub Secret 或充值）：')
         for e in auth_errs:
             print(f"  {e['provider']}: {e['error']}（{e['lane']} {e['at']}）")
-    for title, rows in (('要你处理', todo_items), ('等结果', waiting), ('已结束', done)):
+    for title, rows in (('要你处理', todo_items), ('等结果', waiting), ('已结束', done), ('历史版本', history)):
         print(f'\n{title} {len(rows)} 项：')
         for r in rows:
             print(f"  {r.get('claim') or r.get('paper'):16} {r['status']:10} {r.get('next', '')}" +
@@ -909,7 +955,7 @@ CLAIM_STATUS = {
     # 下面这些只出现在 mine 里
     'claimed': '论文领到了，等你交形式化',
     'incomplete': '形式化还缺几条结论没写',
-    'superseded': '旧版里审核没通过的命题，你后来重交的新版已经重写了这条（或在 skipped 里说明了），不用再改',
+    'superseded': '这条来自历史提交，当前待办按新版和仍在进行的复核计算',
     'appealing': '复审申请已受理，等审计台 AI 回复',
     'stuck': '你记过证不出，等其他人接力',
     'misformal_suspected': '两家模型都认为原来的 Lean 写法和原文不符，照 why 改好后重新 formalise；只是照抄原文笔误被判错的，用 misformal 请 AI 再复核',

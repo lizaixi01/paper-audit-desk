@@ -242,15 +242,17 @@ export function buildAiTodo(
 
   // 与 lean_desk.superseded_forms / dirty_forms / active_second_claims 保持一致：
   // 同一提交者重交新版后，旧版不再排进 hunt 和 proved second；仍带 disputed 的脏提交暂缓 proved second
+  const submissions = fs.filter((f) => human(f) && f.user && f.paper && !f.second_of)
   const latestFormByOwnerPaper = new Map<string, Rec>()
-  fs.filter(human).forEach((f) => {
-    if (!f.paper) return
-    const k = `${lower(f.user)}|${f.paper}`
+  const submissionKey = (f: Rec) => `${lower(f.user)}|${f.paper}`
+  submissions.forEach((f) => {
+    const k = submissionKey(f)
     const prev = latestFormByOwnerPaper.get(k)
     if (!prev || Number(f.issue || 0) > Number(prev.issue || 0)) latestFormByOwnerPaper.set(k, f)
   })
-  const latestFormIds = new Set([...latestFormByOwnerPaper.values()].map((f) => f.id))
-  const superseded = new Set(fs.filter((f) => human(f) && f.paper && !latestFormIds.has(f.id)).map((f) => f.id))
+  const superseded = new Set(submissions
+    .filter((f) => Number(f.issue || 0) < Number(latestFormByOwnerPaper.get(submissionKey(f))?.issue || 0))
+    .map((f) => f.id))
   const dirty = new Set(cs.filter((c) => c.status === 'disputed').map((c) => c.form))
   const latestRefutedLabels = new Set(
     cs.filter((c) => c.status === 'refuted' && !superseded.has(c.form))

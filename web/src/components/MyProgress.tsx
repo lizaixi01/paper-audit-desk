@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fmtInt } from '../lib/format'
 import MathText from './MathText'
-import type { ProgressData, ProgressDuty, ProgressPaper, ProgressRow, ProgressTone, ProgressUser } from '../lib/types'
+import type { ProgressData, ProgressDuty, ProgressHistoryRow, ProgressPaper, ProgressRow, ProgressTone, ProgressUser } from '../lib/types'
 import '../styles/progress.css'
 
 /**
@@ -37,16 +37,17 @@ function toneCounts(data: ProgressData, rows: ProgressRow[]) {
   return out
 }
 
-function paperFilter(p: ProgressPaper): Exclude<Filter, 'all'> {
+function paperState(p: ProgressPaper): Exclude<Filter, 'all'> | 'history' {
   if (p.act) return 'todo'
-  return p.wait ? 'wait' : 'done'
+  if (p.wait) return 'wait'
+  return p.done ? 'done' : 'history'
 }
 
 /** 筛选按「这篇里有没有这类结论」：一篇可以同时出现在「要你处理」和「在等结果」里，和上面的条数对得上。 */
 function inFilter(p: ProgressPaper, f: Filter): boolean {
   if (f === 'todo') return p.act
   if (f === 'wait') return p.wait > 0
-  if (f === 'done') return paperFilter(p) === 'done'
+  if (f === 'done') return paperState(p) === 'done'
   return true
 }
 
@@ -96,12 +97,12 @@ export default function MyProgress({ data, user, isMe }: { data: ProgressData | 
       {me.papers.length > 0 && <>
       <div className="mp-summary">
         <p className="mp-headline">
-          {isMe ? '你' : '@' + user + ' '}一共在做 <b className="num">{fmtInt(me.papers.length)}</b> 篇论文，{total ? <>已交上来的拆成了 <b className="num">{fmtInt(total)}</b> 条可以检查的结论，已经完成 <b className="num">{percent}%</b>。</> : '还没有交上来的结论。'}
+          {isMe ? '你' : '@' + user + ' '}有 <b className="num">{fmtInt(me.papers.length)}</b> 篇论文记录。{total > 0 && <>进度统计覆盖 <b className="num">{fmtInt(total)}</b> 条结论，已经完成 <b className="num">{percent}%</b>。</>}
         </p>
         <p className="mp-sub">
           {me.act_papers
-            ? <><span className="mp-dot" data-tone="todo" aria-hidden="true" />有 <b className="num">{fmtInt(me.act_papers)}</b> 篇论文等{who}的 AI 动手{me.todo ? <>（共 <b className="num">{fmtInt(me.todo)}</b> 条结论）</> : null}，其余的在自动流程里往前走。</>
-            : (isMe ? '你' : '@' + user + ' ') + '现在没有要处理的，剩下的都在自动流程里往前走。'}
+            ? <><span className="mp-dot" data-tone="todo" aria-hidden="true" />有 <b className="num">{fmtInt(me.act_papers)}</b> 篇论文等{who}的 AI 动手{me.todo ? <>（共 <b className="num">{fmtInt(me.todo)}</b> 条结论）</> : null}。</>
+            : '自己的论文现在没有待办。'}
         </p>
 
         <ToneBar counts={tones} total={total} big />
@@ -112,7 +113,7 @@ export default function MyProgress({ data, user, isMe }: { data: ProgressData | 
         </ul>
 
         <div className="mp-tiles">
-          <Tile tone="todo" value={me.todo} label="要你处理" note="被 AI 打回、要证明、要重写的" active={filter === 'todo'} onClick={() => { setFilter('todo'); setShown(STEP) }} />
+          <Tile tone="todo" value={me.todo} label="要你处理" note="自己提交的结论" active={filter === 'todo'} onClick={() => { setFilter('todo'); setShown(STEP) }} />
           <Tile tone="wait" value={me.wait} label="在等结果" note="审计台 AI 或别人正在处理，不用管" active={filter === 'wait'} onClick={() => { setFilter('wait'); setShown(STEP) }} />
           <Tile tone="good" value={done} label="已完成" note="证明成立、确认了问题或已结束" active={filter === 'done'} onClick={() => { setFilter('done'); setShown(STEP) }} />
         </div>
@@ -218,7 +219,7 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
   // 这篇论文最慢的一条停在哪一站（还没完成的里面最靠前的）。
   const open = paper.rows.filter((r) => !DONE.includes(data.kinds[r.k]?.tone))
   const slowest = open.length ? Math.min(...open.map((r) => data.kinds[r.k]?.stage ?? 0)) : data.stages.length - 1
-  const state = paperFilter(paper)
+  const state = paperState(paper)
   const groups = useMemo(() => {
     const m = new Map<string, ProgressRow[]>()
     for (const r of paper.rows) m.set(r.k, [...(m.get(r.k) || []), r])
@@ -233,20 +234,20 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
           <span className="num text-xs text-dim">{paper.paper}</span>
           <span className="mp-paper-name"><MathText text={paper.title || '（标题待补）'} /></span>
         </Link>
-        <span className="mp-chip" data-tone={state === 'done' ? 'good' : state}>
-          {state === 'todo' ? '要你处理' : state === 'wait' ? '在等结果' : '全部完成'}
+        <span className="mp-chip" data-tone={state === 'done' ? 'good' : state === 'history' ? 'neutral' : state}>
+          {state === 'todo' ? '要你处理' : state === 'wait' ? '在等结果' : state === 'done' ? '全部完成' : '历史版本'}
         </span>
       </div>
 
       {total > 0 && <ToneBar counts={counts} total={total} />}
-      <p className="mp-paper-line">
+      {(total > 0 || paper.claimed != null) && <p className="mp-paper-line">
         {total > 0 ? <>
           <span className="num">{total}</span> 条结论，完成 <span className="num">{done}</span> 条
           {paper.wait ? <>，<span className="num">{paper.wait}</span> 条在等结果</> : null}
           {paper.todo ? <>，<b className="mp-todo-text"><span className="num">{paper.todo}</span> 条要{who}处理</b></> : null}
           {open.length ? <span className="text-dim"> · 最慢的一条在第 {slowest + 1} 站「{data.stages[slowest]}」</span> : null}
-        </> : paper.claimed != null ? <>论文领到了，等{who}的 AI 把它写成 Lean 交上来（第 1 站）</> : '还没有交上来的结论'}
-      </p>
+        </> : <>论文领到了，等{who}的 AI 把它写成 Lean 交上来（第 1 站）</>}
+      </p>}
 
       {paper.missing?.length ? (
         <p className="mp-missing">
@@ -282,6 +283,37 @@ function PaperCard({ data, paper, who }: { data: ProgressData; paper: ProgressPa
           })}
         </details>
       )}
+      {paper.history?.length ? <PaperHistory rows={paper.history} /> : null}
     </article>
+  )
+}
+
+function PaperHistory({ rows }: { rows: ProgressHistoryRow[] }) {
+  const [open, setOpen] = useState(false)
+  const groups = [
+    { label: '新版未找到对应标签', matched: false },
+    { label: '新版有对应标签或跳过说明', matched: true },
+  ]
+  return (
+    <details className="mp-detail" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>看历史版本（{fmtInt(rows.length)} 条）</summary>
+      {open && groups.map(({ label, matched }) => {
+        const items = rows.filter((r) => r.matched === matched)
+        return items.length > 0 && (
+          <div className="mp-group" key={label}>
+            <p className="mp-group-head">{label} · {fmtInt(items.length)} 条</p>
+            <ul>
+              {items.map((r) => (
+                <li key={r.id}>
+                  <span className="num text-xs text-dim">{r.id}</span> {r.label}
+                  <span className="text-dim"> · 新版 {r.replacement}</span>
+                  {r.why && <span className="mp-why">{r.why}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+    </details>
   )
 }
