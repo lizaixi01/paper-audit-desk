@@ -712,6 +712,7 @@ class OneShot(base.FlowBase):
         s = lean_desk.state()
         c = s['claims']['A10.claim_2']
         self.assertTrue(c.pop('second_redone'))
+        c.pop('second_redos')
         c['differ'] = dict(outcome='unclear', verdicts=[], at='x')
         s['forms']['A10s2'] = dict(id='A10s2', second_of='A10.claim_2')
         ci.save(lean_desk.STATE, s)
@@ -722,6 +723,7 @@ class OneShot(base.FlowBase):
         self.assertTrue(any('已删掉第二版' in n['text'] for n in notes))
         self.assertEqual(lean_desk.redo_unclear(lean_desk.state()), [])   # 第二版删了、还没重写出来：不重复删
 
+    @mock.patch.object(lean_desk, 'SECOND_REDOS', 3)
     def test_parked_unclear_differ_is_revived_under_the_new_cap(self):
         """旧规则下重写过一次就停住的（second_redone、differ=unclear、第二版还在）：按新上限接着重写，
         两家都说其实等价的先补证等价；每次最多 limit 条，重写满了不动。"""
@@ -873,7 +875,7 @@ class OneShot(base.FlowBase):
         self._judged_original()
         s = lean_desk.state()
         c = s['claims']['A10.claim_2']
-        c['second_redos'] = lean_desk.SECOND_REDOS
+        c['second_redos'] = lean_desk.OVERTURN_REDOS
         self.assertIn('等维护者', lean_desk.overturn_differ(s, c, False))
         self.assertEqual(c['differ']['outcome'], 'unclear')
         self.assertIn('A10s2', s['forms'])
@@ -2753,6 +2755,11 @@ class ReliabilityAndFastSharding(base.FlowBase):
             ask=lambda p: '```json\n{"clearly_unequal": false, "mismatch": ""}\n```',
         )
         self.assertEqual(no, '')
+
+        # 两家模型都说过等价、正在补证的，不让它一票叫停
+        self.assertTrue(ai_desk._may_stop_early(dict(ai_equiv=dict(tries=1))))
+        self.assertFalse(ai_desk._may_stop_early(dict(ai_equiv=dict(tries=0))))
+        self.assertFalse(ai_desk._may_stop_early(dict(ai_equiv=dict(tries=1), equiv_rescued='x')))
 
         # 2) apply_ai 收到 early_differ=True（且非临时故障）时直接推进 ai_equiv.tries=3 进入 differ
         s = dict(

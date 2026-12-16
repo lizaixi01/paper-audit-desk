@@ -1930,6 +1930,12 @@ def _check_clearly_unequal(ma, cname, mb, a, b, ask=None):
     return ''
 
 
+def _may_stop_early(c):
+    """等价复试失败后，能不能让一个便宜模型判「明显不等价」提前收工。两家模型都说过等价、正在补证的不行：
+    一票不能推翻两票（12-16 停住的 83 条里有 42 条是这样断掉的）。"""
+    return (c.get('ai_equiv') or {}).get('tries', 0) >= 1 and not c.get('equiv_rescued')
+
+
 def _run_equiv(s, cid, sid, asks, second_src, check_sol, attempts=ATTEMPTS, auto_equiv=False, early_stop=False):
     if auto_equiv:
         auto = _try_auto_equiv(s, cid, sid, second_src, check_sol)
@@ -2067,7 +2073,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
         if not v.get('ok'):
             return res
         res.update(source=got['src'], original=got.get('original', '')[:4000])
-    early = bool(ask is None and sid in s['forms'] and (c.get('ai_equiv') or {}).get('tries', 0) >= 1)
+    early = bool(ask is None and sid in s['forms'] and _may_stop_early(c))
     res['equiv'] = _run_equiv(s, cid, sid, eq_asks, got['src'], check_sol, attempts=attempts, auto_equiv=(ask is None), early_stop=early)
     return res
 
@@ -2340,7 +2346,7 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
             lambda cid: dict(
                 kind='second', claim=cid, ok=True, existing=True, attempts=0, errors=[],
                 equiv=_run_equiv(s, cid, lean_desk.second_id(cid), fb_asks, '', check_sol, attempts=fb_att,
-                                 auto_equiv=False, early_stop=bool(ask is None and ((s['claims'][cid].get('ai_equiv') or {}).get('tries', 0) >= 1))),
+                                 auto_equiv=False, early_stop=bool(ask is None and _may_stop_early(s['claims'][cid]))),
             ),
         )
         fb_map = {r['claim']: r for r in fb_rs}

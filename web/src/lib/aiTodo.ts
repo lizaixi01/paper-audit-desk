@@ -17,7 +17,7 @@ export const PEER_CUTOFF = '2026-12-15T06:49:57Z'
 const REVIEW_FALLBACK_HOURS = 24 // lean_desk.REVIEW_FALLBACK_HOURS
 const DUTY_HOURS = 24 // lean_desk.DUTY_HOURS：复核租期
 const PEER_GRACE_HOURS = 48 // 参与者的第二版交上来后，留给大家证等价的时间；过了才裁判（lean_desk.PEER_GRACE_HOURS）
-const SECOND_REDOS = 3 // lean_desk.SECOND_REDOS：两版证不出等价、判不出原版错时，第二版最多重写几次
+const SECOND_REDOS = 1 // lean_desk.SECOND_REDOS：两版证不出等价、判不出原版错时，第二版最多重写几次
 const HUNT_TRIES = 3 // 找反例：没做完的最多试三轮；AI 判断成立的不再试
 const HUNT_PER_PAPER = 5 // 与 ai_desk._cap_hunts 一致，已用掉的名额也算在内
 /** 没有巡检记录时的默认每轮配额，和 ai_desk.py 的 LIMITS 一致。 */
@@ -87,7 +87,7 @@ export interface AiTodoModel {
   lastRound: string | null
   /** 第二版与等价的队列净减少速度（近 6 小时的积压快照，含试满停住的）；记录不够或太旧时为 null。 */
   drain: Drain | null
-  /** 第二版这一类现在排队的：按已经重写过几次分（0–3），和其中清仓批次的件数。 */
+  /** 第二版这一类现在排队的：按没重写过、重写过分，和其中清仓批次的件数。 */
   rewrites: number[]
   legacy: number
   /** 各车道最近一轮出现的渠道不可用（密钥失效或额度用完）；恢复后新一轮无报错即自动消失。 */
@@ -315,7 +315,7 @@ export function buildAiTodo(
   const inGrace = secondAll.filter((c) => !c.differ && !!forms[secondId(c.id)] && tries(c.ai_equiv) >= TRIES && !graceOver(c)).length
 
   const queued = [...second, ...redo, ...differ]
-  const rewrites = Array.from({ length: SECOND_REDOS + 1 }, (_, n) => queued.filter((c) => Math.min(redos(c), SECOND_REDOS) === n).length)
+  const rewrites = [0, 1].map((n) => queued.filter((c) => Math.min(redos(c), 1) === n).length)
 
   const issueOf = (x: Rec) => Number(x.issue || (x.result || {}).issue || forms[x.form]?.issue || 0)
   const fromForm = (f: Rec): TodoItem => ({
@@ -390,8 +390,8 @@ export function buildAiTodo(
   const drainRounds = (n: number) => (n && drain && drain.perHour > 0 && slowMinutes ? Math.ceil((n / drain.perHour) * 60 / slowMinutes) : 0)
   const secondStage: TodoStage = {
     ...stage('slow', 'second', '第二版与等价', peerSecond
-      ? '第二版由参与者交（交一份审一份）：AI 先试一次不调模型的自动等价；参与者的第二版 48 小时没人证出、或 AI 以前写的第二版证不出的，两家模型对照原文判断哪一版读错了；不是原版读错的，第二版重新派人写（最多 3 次）。12-15 上线前交的一次性清仓：AI 盲写第二版、调模型证等价，证不出的第二版用强模型重写（最多 3 次）'
-      : '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价；等价试满没证出的，两家模型对照原文判断哪一版读错了；不是原版读错的，第二版用强模型重写（最多 3 次）',
+      ? '第二版由参与者交（交一份审一份）：AI 先试一次不调模型的自动等价；参与者的第二版 48 小时没人证出、或 AI 以前写的第二版证不出的，两家模型对照原文判断哪一版读错了；不是原版读错的，第二版重新派人写（最多 1 次）。12-15 上线前交的一次性清仓：AI 盲写第二版、调模型证等价，证不出的第二版用强模型重写（最多 1 次）'
+      : '已证伪的命题和审计包里证明成立的命题，AI 盲写独立第二版并证明等价；等价试满没证出的，两家模型对照原文判断哪一版读错了；不是原版读错的，第二版用强模型重写（最多 1 次）',
       [...secondItems, ...redoItems, ...differItems], secondAll.length - concluded - inGrace, limits.second, true),
     rounds: Math.max(drainRounds(secondItems.length + redoItems.length + differItems.length), roundsOf(secondItems.length + redoItems.length, secondCap), roundsOf(differItems.length, differCap)),
     ...(differAll.length ? { sub: { label: '两版不同、判谁读错', count: differItems.length, limit: differCap } } : {}),

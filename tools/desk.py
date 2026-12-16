@@ -892,7 +892,7 @@ RESULT = re.compile(r'<!-- desk-result (\{.*?\}) -->', re.S)
 BODY_SEP = '\n\n---\n\n**审计台机器人**：'   # 和 .github/actions/commit-and-reply 追加到正文的分隔一致
 EXIT = {'ok': 0, 'fail': 1, 'rejected': 1, 'fault': 2, 'pending': 3, 'unknown': 4}
 PEER_CUTOFF = '2026-12-15T06:49:57Z'   # 同 lean_desk.PEER_CUTOFF：之前交的形式化一次性清仓，由审计台 AI 处理
-SECOND_REDOS = 3   # 同 lean_desk.SECOND_REDOS：两版证不出等价时第二版最多重写几次，用完才停住等人看
+SECOND_REDOS = 1   # 同 lean_desk.SECOND_REDOS：两版证不出等价时第二版最多重写几次，用完才停住等人看
 
 # 状态码的白话：mine、status 的输出里放在 meaning。前 8 个和 tools/ci.py 的 STATUS_ZH 一致（机器人回复用那份）。
 CLAIM_STATUS = {

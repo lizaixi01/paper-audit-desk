@@ -1113,7 +1113,8 @@ def apply_equiv_audit(s, v):
     return notes
 
 
-SECOND_REDOS = 3     # 两版证不出等价、两家模型也判不出原版错：第二版最多重写几次（以前只重写一次，12-15 停住了 1300 多条没人看）
+SECOND_REDOS = 1     # 两版证不出等价、两家模型也判不出原版错：第二版最多重写几次。试过 3 次（12-15），重写到第 3 次的只有约 2% 证出等价，白占队列
+OVERTURN_REDOS = 3   # 申诉成功（原版没读错）的，第二版放宽到这么多次：不能因为 AI 写坏过就让提交者一直停在未确认
 DIFFER_RULE = 2      # 裁判规则的版本：2 = 照印刷版判，笔误也保留（2026-12-16）。以前的提示没写这条，照抄笔误的会被判成读错
 REJUDGE_PER_RUN = 30 # 旧规则判成「原版读错」的，每次记录最多放回几条重判（一轮巡检最多判 ai_desk.LIMITS['differ'] 条）
 REDO_PER_RUN = 100   # 存量里停住的，每次记录最多复活几条（每条一段 issue 正文进度，免得一次改上千个 issue 撞限流）
@@ -1243,10 +1244,10 @@ def drop_reused_seconds(s, write=False):
         b = s['claims'].get(f'{sid}.claim_1') or {}
         if not twin or not text or b.get('equiv') or second_done(s, c) or c['id'] not in active:
             continue
-        had, authors = c.get('second_redone'), list(c.get('second_authors') or [])
+        had, redos, authors = c.get('second_redone'), c.get('second_redos'), list(c.get('second_authors') or [])
         redo_second(s, c, write)
         # 不是谁读错了原文：不占「只重写一次」的名额，也不把作者记成「写坏过这条」
-        for k, v in (('second_redone', had), ('second_authors', authors)):
+        for k, v in (('second_redone', had), ('second_redos', redos), ('second_authors', authors)):
             if v:
                 c[k] = v
             else:
@@ -1798,7 +1799,7 @@ def overturn_differ(s, c, write):
     这不等于确认，仍要和第二版证出等价：第二版还能重写就重写，重写满了改记「说不清」等人看。返回告诉提交者的话（没撤销返回空串）。"""
     if (c.get('differ') or {}).get('outcome') != 'original' or second_done(s, c):
         return ''
-    if second_redos(c) < SECOND_REDOS and second_id(c['id']) in s['forms']:
+    if second_redos(c) < OVERTURN_REDOS and second_id(c['id']) in s['forms']:
         redo_second(s, c, write)
         return '之前「原来的形式化和原文不符」的判断已撤销，第二版已删掉重写；和新的第二版证出等价后照常确认、计分，你不用重交。'
     c['differ'].update(outcome='unclear', overturned_at=ci.now())
