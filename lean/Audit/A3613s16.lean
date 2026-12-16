@@ -4,25 +4,50 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3613s16
 
-def copiesGraph {V : Type} (G : SimpleGraph V) (t : ℕ) : SimpleGraph (Fin t × V) :=
-  SimpleGraph.fromRel fun x y => x.1 = y.1 ∧ G.Adj x.2 y.2
+def isLeft0909 {α β : Type} : α ⊕ β → Bool
+  | Sum.inl _ => true
+  | Sum.inr _ => false
 
-def completeBip (d : ℕ) : SimpleGraph (Fin d ⊕ Fin d) :=
-  SimpleGraph.fromRel fun a b => ∃ i j, a = Sum.inl i ∧ b = Sum.inr j
+def completeBipartite0909 (d : ℕ) : SimpleGraph (Fin d ⊕ Fin d) where
+  Adj x y := isLeft0909 x ≠ isLeft0909 y
+  symm := ⟨by intro x y h; exact Ne.symm h⟩
+  loopless := ⟨by intro x h; exact h rfl⟩
 
-noncomputable def indepPoly {V : Type} [DecidableEq V] [Fintype V] (G : SimpleGraph V) (lam : ℝ) : ℝ := by
-  classical
-  exact ∑ I ∈ Finset.univ.filter (fun I : Finset V => ∀ a ∈ I, ∀ b ∈ I, a ≠ b → ¬ G.Adj a b), lam ^ I.card
+instance instDecidableRelCompleteBipartite0909 (d : ℕ) :
+    DecidableRel (completeBipartite0909 d).Adj :=
+  fun x y => inferInstanceAs (Decidable (isLeft0909 x ≠ isLeft0909 y))
+
+def disjointUnion0909 (t : ℕ) {V : Type} (G : SimpleGraph V) : SimpleGraph (Fin t × V) where
+  Adj x y := x.1 = y.1 ∧ G.Adj x.2 y.2
+  symm := ⟨by
+    intro x y h
+    refine ⟨h.1.symm, ?_⟩
+    apply G.symm.1
+    exact h.2⟩
+  loopless := ⟨by
+    intro x h
+    have hn : ¬ G.Adj x.2 x.2 := by apply G.loopless.1
+    exact hn h.2⟩
+
+instance instDecidableRelDisjointUnion0909 (t : ℕ) {V : Type} (G : SimpleGraph V)
+    [DecidableRel G.Adj] : DecidableRel (disjointUnion0909 t G).Adj :=
+  fun x y => inferInstanceAs (Decidable (x.1 = y.1 ∧ G.Adj x.2 y.2))
+
+def indepPoly0909 (lam : ℝ) {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  ((Finset.univ : Finset V).powerset.filter
+    (fun I : Finset V => ∀ u ∈ I, ∀ v ∈ I, ¬ G.Adj u v)).sum
+    (fun I : Finset V => lam ^ I.card)
 
 def claim_1 : Prop :=
-  ∀ (V : Type) [DecidableEq V] [Fintype V] (G : SimpleGraph V) (N d : ℕ) (lam : ℝ),
-    Nat.card V = N →
-    (∀ v : V, Nat.card {u // G.Adj v u} = d) →
-    (∃ f : V → Bool, ∀ a b : V, G.Adj a b → f a ≠ f b) →
-    0 < d →
-    2 ∣ N →
-    0 ≤ lam →
-    indepPoly (copiesGraph G d) lam ≤ indepPoly (copiesGraph (completeBip d) (N / 2)) lam →
-    indepPoly G lam ≤ indepPoly (completeBip d) lam ^ ((N : ℝ) / (2 * (d : ℝ)))
+  ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (d : ℕ), 0 < d →
+    (∀ v : V, (Finset.univ.filter (fun w => G.Adj v w)).card = d) →
+    (∃ c : V → Bool, ∀ u v : V, G.Adj u v → c u ≠ c v) →
+    ∀ (lam : ℝ), 0 ≤ lam →
+    indepPoly0909 lam (disjointUnion0909 d G) ≤
+      indepPoly0909 lam (disjointUnion0909 (Fintype.card V / 2) (completeBipartite0909 d)) →
+    indepPoly0909 lam G ≤
+      (2 * (1 + lam) ^ d - 1) ^ ((Fintype.card V : ℝ) / (2 * (d : ℝ)))
 
 end Audit.A3613s16

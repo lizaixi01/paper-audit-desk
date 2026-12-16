@@ -4,96 +4,95 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3257s11
 
-abbrev PSym := MvPolynomial ℕ (RatFunc ℚ)
+def compositions : ℕ → Finset (List ℕ)
+  | 0 => {[]}
+  | n + 1 =>
+      (Finset.Icc 1 (n + 1)).attach.biUnion fun ⟨k, hk⟩ =>
+        have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+        have hlt : n + 1 - k < n + 1 := by omega
+        (compositions (n + 1 - k)).image (k :: ·)
+termination_by n => n
 
-noncomputable def qv : RatFunc ℚ := RatFunc.X
+def compDes (α : List ℕ) : Finset ℕ :=
+  (Finset.range (α.length - 1)).image fun k => (α.take (k + 1)).sum
 
-noncomputable def hSymm (k : ℕ) : PSym :=
-  ∑ b ∈ (Fintype.piFinset (fun _ : Fin k => Finset.range (k + 1))).filter
-      (fun b => ∑ i, (i.val + 1) * b i = k),
-    MvPolynomial.C (((∏ i, ((i.val + 1 : RatFunc ℚ) ^ (b i) *
-      (Nat.factorial (b i) : RatFunc ℚ)))⁻¹)) *
-      ∏ i, (MvPolynomial.X i.val) ^ (b i)
+def dpArm (β : List ℕ) : List ℕ :=
+  β.flatMap List.range
 
-noncomputable def eSymm (k : ℕ) : PSym :=
-  ∑ b ∈ (Fintype.piFinset (fun _ : Fin k => Finset.range (k + 1))).filter
-      (fun b => ∑ i, (i.val + 1) * b i = k),
-    MvPolynomial.C (((-1 : RatFunc ℚ) ^ (k - ∑ i, b i)) *
-      ((∏ i, ((i.val + 1 : RatFunc ℚ) ^ (b i) *
-      (Nat.factorial (b i) : RatFunc ℚ)))⁻¹)) *
-      ∏ i, (MvPolynomial.X i.val) ^ (b i)
+def doff (α arm : List ℕ) : ℕ :=
+  (Finset.range α.length).sum fun k =>
+    let lo := (α.take k).sum
+    let hi := lo + (α[k]?.getD 0)
+    let rk := ((Finset.Ico lo hi).filter fun i => arm[i]? = some 0).card
+    (α.length - 1 - k) * rk
 
-def wdegMono (b : ℕ →₀ ℕ) : ℕ :=
-  ∑ i ∈ b.support, (i + 1) * b i
+def zFactor (μ : ℕ+ →₀ ℕ) : ℕ :=
+  μ.support.prod fun i => Nat.factorial (μ i) * (i : ℕ) ^ (μ i)
 
-noncomputable def wdeg (P : PSym) : ℕ :=
-  P.support.sup wdegMono
+noncomputable def weightedDeg (P : MvPolynomial ℕ+ (RatFunc ℚ)) : ℕ :=
+  P.support.sup fun μ => μ.sum fun k c => (k : ℕ) * c
 
-noncomputable def skewMono (a b : ℕ →₀ ℕ) : PSym :=
-  if a ≤ b then
-    MvPolynomial.C (∏ i ∈ a.support, ((i + 1 : RatFunc ℚ) ^ (a i) *
-      (Nat.factorial (b i) : RatFunc ℚ) /
-      (Nat.factorial (b i - a i) : RatFunc ℚ))) *
-      MvPolynomial.monomial (b - a) 1
-  else 0
+noncomputable def elemSym : ℕ → MvPolynomial ℕ+ (RatFunc ℚ)
+  | 0 => 1
+  | m + 1 =>
+      (((m + 1 : ℕ) : RatFunc ℚ)⁻¹) •
+        (Finset.Icc 1 (m + 1)).attach.sum fun ⟨k, hk⟩ =>
+          have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+          have hlt : m + 1 - k < m + 1 := by omega
+          ((-1 : RatFunc ℚ) ^ (k - 1)) •
+            (MvPolynomial.X ⟨k, hk1⟩ * elemSym (m + 1 - k))
+termination_by m => m
 
-noncomputable def skewOp (f P : PSym) : PSym :=
-  ∑ a ∈ f.support, ∑ b ∈ P.support,
-    MvPolynomial.C (f.coeff a * P.coeff b) * skewMono a b
+noncomputable def homSym : ℕ → MvPolynomial ℕ+ (RatFunc ℚ)
+  | 0 => 1
+  | m + 1 =>
+      (((m + 1 : ℕ) : RatFunc ℚ)⁻¹) •
+        (Finset.Icc 1 (m + 1)).attach.sum fun ⟨k, hk⟩ =>
+          have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+          have hlt : m + 1 - k < m + 1 := by omega
+          MvPolynomial.X ⟨k, hk1⟩ * homSym (m + 1 - k)
+termination_by m => m
 
-noncomputable def hPleth (r : ℕ) : PSym :=
+noncomputable def homSymOneMinusQ (r : ℕ) : MvPolynomial ℕ+ (RatFunc ℚ) :=
   MvPolynomial.aeval
-    (fun i => MvPolynomial.C (1 - qv ^ (i + 1)) * MvPolynomial.X i)
-    (hSymm r)
+    (fun k : ℕ+ => (1 - (RatFunc.X : RatFunc ℚ) ^ (k : ℕ)) • MvPolynomial.X k)
+    (homSym r)
 
-noncomputable def eInt (m : ℤ) : PSym :=
-  if 0 ≤ m then eSymm m.toNat else 0
+noncomputable def perp (f g : MvPolynomial ℕ+ (RatFunc ℚ)) :
+    MvPolynomial ℕ+ (RatFunc ℚ) :=
+  f.support.sum fun ν =>
+    g.support.sum fun μ =>
+      if ν ≤ μ then
+        MvPolynomial.monomial (μ - ν)
+          (f.coeff ν * g.coeff μ *
+            ((zFactor μ : RatFunc ℚ) / (zFactor (μ - ν) : RatFunc ℚ)))
+      else 0
 
-noncomputable def hInt (m : ℤ) : PSym :=
-  if 0 ≤ m then hSymm m.toNat else 0
+noncomputable def Bop (m : ℕ) (P : MvPolynomial ℕ+ (RatFunc ℚ)) :
+    MvPolynomial ℕ+ (RatFunc ℚ) :=
+  (Finset.range (weightedDeg P + 1)).sum fun r =>
+    ((-1 : RatFunc ℚ) ^ r) • (elemSym (m + r) * perp (homSymOneMinusQ r) P)
 
-noncomputable def Bop (m : ℤ) (P : PSym) : PSym :=
-  ∑ r ∈ Finset.range (wdeg P + 1),
-    MvPolynomial.C (((-1 : RatFunc ℚ) ^ r)) *
-      (eInt (m + r) * skewOp (hPleth r) P)
+noncomputable def Cop (m : ℕ) (P : MvPolynomial ℕ+ (RatFunc ℚ)) :
+    MvPolynomial ℕ+ (RatFunc ℚ) :=
+  let q : RatFunc ℚ := RatFunc.X
+  ((-1 / q) ^ ((m : ℤ) - 1)) •
+    (Finset.range (weightedDeg P + 1)).sum fun r =>
+      (q ^ (-(r : ℤ))) • (homSym (m + r) * perp (homSymOneMinusQ r) P)
 
-noncomputable def Cop (m : ℤ) (P : PSym) : PSym :=
-  MvPolynomial.C (((-1) / qv) ^ (m - 1)) *
-    ∑ r ∈ Finset.range (wdeg P + 1),
-      MvPolynomial.C (qv ^ (-(r : ℤ))) *
-        (hInt (m + r) * skewOp (hPleth r) P)
+noncomputable def BPoly (α : List ℕ) : MvPolynomial ℕ+ (RatFunc ℚ) :=
+  α.foldl (fun acc m => Bop m acc) 1
 
-noncomputable def Bcomp (α : List ℕ) : PSym :=
-  α.foldl (fun P a => Bop (a : ℤ) P) 1
-
-noncomputable def Ccomp (α : List ℕ) : PSym :=
-  α.foldr (fun a P => Cop (a : ℤ) P) 1
-
-def desList : List ℕ → List ℕ
-  | [] => []
-  | [_] => []
-  | x :: y :: tl => x :: (desList (y :: tl)).map (· + x)
-
-def armDP (γ : List ℕ) : List ℕ :=
-  γ.flatMap List.range
-
-def doff : List ℕ → List ℕ → ℕ
-  | [], _ => 0
-  | s :: α, a => α.length * ((a.take s).count 0) + doff α (a.drop s)
-
-def compsFinset (n : ℕ) : Finset (List ℕ) :=
-  ((Finset.range (n + 1)).biUnion fun len =>
-    (Fintype.piFinset fun _ : Fin len => Finset.Icc 1 n).image
-      (fun f => List.ofFn f)).filter (fun α => α.sum = n)
+noncomputable def CPoly (α : List ℕ) : MvPolynomial ℕ+ (RatFunc ℚ) :=
+  α.foldr Cop 1
 
 def claim_1 : Prop :=
   ∀ (n : ℕ) (α : List ℕ),
-    (∀ x ∈ α, 0 < x) → α.sum = n →
-    Ccomp α =
-      ∑ β ∈ (compsFinset n).filter
-          (fun β => (desList α).all (desList β).contains),
-        MvPolynomial.C (((-qv) ^ ((α.length : ℤ) - (β.length : ℤ))) *
-          (qv ^ (-((doff α.reverse (armDP β.reverse) : ℕ) : ℤ)))) *
-          Bcomp β
+    (∀ a ∈ α, 0 < a) → α.sum = n →
+    CPoly α =
+      ((compositions n).filter fun β => compDes α ⊆ compDes β).sum fun β =>
+        let q : RatFunc ℚ := RatFunc.X
+        ((-q) ^ ((α.length : ℤ) - (β.length : ℤ)) *
+          q ^ (-(doff α.reverse (dpArm β.reverse) : ℤ))) • BPoly β
 
 end Audit.A3257s11

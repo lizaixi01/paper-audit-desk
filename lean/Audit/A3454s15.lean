@@ -4,52 +4,42 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3454s15
 
-noncomputable def paperConj (q : ℕ) (K : Type*) [Field K] (x : K) : K := x ^ q
+def blockGen {F : Type} [Field F] {k n : ℕ} (_hkn : k ≤ n)
+    (P : Matrix (Fin k) (Fin (n - k)) F) : Matrix (Fin k) (Fin n) F :=
+  Matrix.of fun i j =>
+    if h : j.val < k then
+      if i.val = j.val then 1 else 0
+    else
+      P i ⟨j.val - k, by omega⟩
 
-noncomputable def paperConjMatrix (q : ℕ) (K : Type*) [Field K] (m n : ℕ)
-    (A : Matrix (Fin m) (Fin n) K) : Matrix (Fin m) (Fin n) K :=
-  fun i j => paperConj q K (A i j)
+def linearCodeOfGen {F : Type} [Field F] {k n : ℕ}
+    (G : Matrix (Fin k) (Fin n) F) : Submodule F (Fin n → F) :=
+  Submodule.span F (Set.range G.row)
 
-noncomputable def paperBlockG (K : Type*) [Field K] (k n : ℕ) (hkn : k ≤ n)
-    (P : Matrix (Fin k) (Fin (n - k)) K) : Matrix (Fin k) (Fin n) K :=
-  fun i j =>
-    if h : j.val < k then (if i.val = j.val then 1 else 0)
-    else P i ⟨j.val - k, by have hj := j.isLt; omega⟩
+def HasMinDist {F : Type} [Field F] [DecidableEq F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) (d : ℕ) : Prop :=
+  (∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y) ∧
+  (C ≠ ⊥ → ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ hammingDist x y = d)
 
-noncomputable def paperRowCode (K : Type*) [Field K] (k n : ℕ)
-    (G : Matrix (Fin k) (Fin n) K) : Submodule K (Fin n → K) :=
-  Submodule.span K (Set.range (fun i : Fin k => G i))
+def IsLinearCode {F : Type} [Field F] [DecidableEq F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) (k d : ℕ) : Prop :=
+  Module.finrank F C = k ∧ HasMinDist C d
 
-noncomputable def paperHermFunctional (q : ℕ) (K : Type*) [Field K] (n : ℕ)
-    (c : Fin n → K) : (Fin n → K) →ₗ[K] K :=
-  ∑ i : Fin n, (paperConj q K (c i)) • (LinearMap.proj i : (Fin n → K) →ₗ[K] K)
+def IsHermitianLCD {F : Type} [Field F] {n : ℕ} (q : ℕ)
+    (C : Submodule F (Fin n → F)) : Prop :=
+  ∀ b ∈ C, (∀ c ∈ C, (∑ i : Fin n, b i * (c i) ^ q) = 0) → b = 0
 
-noncomputable def paperHermDual (q : ℕ) (K : Type*) [Field K] (n : ℕ)
-    (C : Submodule K (Fin n → K)) : Submodule K (Fin n → K) :=
-  ⨅ c : C, LinearMap.ker (paperHermFunctional q K n (c : Fin n → K))
-
-noncomputable def paperWeight (K : Type*) [Field K] (n : ℕ) (c : Fin n → K) : ℕ :=
-  Set.ncard {i : Fin n | c i ≠ 0}
-
-noncomputable def paperMinDist (K : Type*) [Field K] (n : ℕ)
-    (C : Submodule K (Fin n → K)) : ℕ :=
-  sInf {d : ℕ | ∃ c ∈ C, ∃ e ∈ C, c ≠ e ∧ paperWeight K n (c - e) = d}
-
-noncomputable def claim_1 : Prop :=
-  ∀ (p m q : ℕ), p.Prime → 0 < m → q = p ^ m →
-  ∀ (K : Type*) [Field K] [Fintype K], Fintype.card K = q ^ 2 →
-  ∀ (n k d : ℕ) (hkn : k ≤ n) (P : Matrix (Fin k) (Fin (n - k)) K),
-  let G := paperBlockG K k n hkn P
-  let C := paperRowCode K k n G
-  Module.finrank K C = k →
-  paperMinDist K n C = d →
-  ∀ (α : K), α ≠ 0 →
-  let Gα := paperBlockG K k n hkn (α • P)
-  let Cα := paperRowCode K k n Gα
-  (Module.finrank K Cα = k ∧ paperMinDist K n Cα = d ∧
-    Cα ⊓ paperHermDual q K n Cα = ⊥) ↔
-  ¬ ∃ v : Fin k → K, v ≠ 0 ∧
-    (P * (paperConjMatrix q K k (n - k) P).transpose).mulVec v =
-      (-(α * paperConj q K α)⁻¹) • v
+def claim_1 : Prop :=
+  ∀ (p m : ℕ), Nat.Prime p → 0 < m →
+    ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F],
+      Fintype.card F = (p ^ m) ^ 2 →
+      ∀ (n k d : ℕ) (hkn : k ≤ n) (P : Matrix (Fin k) (Fin (n - k)) F),
+        let q := p ^ m
+        let C := linearCodeOfGen (blockGen hkn P)
+        IsLinearCode C k d →
+        ∀ (α : F), α ≠ 0 →
+          let Cα := linearCodeOfGen (blockGen hkn (α • P))
+          (IsLinearCode Cα k d ∧ IsHermitianLCD q Cα) ↔
+            -(1 / (α * α ^ q)) ∉ spectrum F (P * Matrix.transpose (P.map (fun x => x ^ q)))
 
 end Audit.A3454s15
