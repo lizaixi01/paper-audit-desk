@@ -4,18 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4456s8
 
-noncomputable def PaperCoverDim {Y : Type*} [MetricSpace Y] (d : ℝ) : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ r : ℝ, 0 < r →
-    ∃ s : Finset Y,
-      (∀ y : Y, ∃ x ∈ s, dist y x ≤ r) ∧
-      (s.card : ℝ) ≤ C * r ^ (-d)
+def CoverExponents (Y : Type) [MetricSpace Y] : Set ℝ :=
+  {s | ∃ C : ℝ, 0 < C ∧ ∀ r : ℝ, 0 < r →
+    ∃ (n : ℕ) (U : Fin n → Set Y), (n : ℝ) ≤ C * r ^ (-s) ∧
+      (∀ y : Y, ∃ i, y ∈ U i) ∧
+      ∀ i, ∀ x ∈ U i, ∀ y ∈ U i, dist x y ≤ r}
 
 def claim_1 : Prop :=
-  ∀ (Y : Type*) [MetricSpace Y] (d b r₀ : ℝ),
-    PaperCoverDim (Y := Y) d → b < d → 0 < r₀ →
-    ∃ r : ℝ, 0 < r ∧ r < r₀ ∧
-      ∃ s : Finset Y,
-        r ^ (-b) ≤ (s.card : ℝ) ∧
-        ∀ (x y : Y), x ∈ s → y ∈ s → x ≠ y → 2 * r ≤ dist x y
+  ∀ (Y : Type) [MetricSpace Y] (d : ℝ), IsGLB (CoverExponents Y) d →
+    ∀ b r₀ : ℝ, b < d → 0 < r₀ →
+      ∃ r ∈ Set.Ioo (0 : ℝ) r₀, ∃ S : Finset Y, r ^ (-b) ≤ (S.card : ℝ) ∧
+        (S : Set Y).PairwiseDisjoint (fun y => Metric.ball y r)
 
 end Audit.A4456s8
