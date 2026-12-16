@@ -909616,9 +909616,39 @@
     ]
    },
    "frozen_at": "2026-12-16T07:30:14Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 free/meta/muse-ember-1.1:free），留到下一轮重试"
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 1.1 as printed allows the degenerate even case d=2, where the lower bound lambda_2>2sqrt(d-1) has probability 0, so the stated c'>0 bound fails. The abstract and the lemmas used in the proof (e.g. Lemma 2.2) assume even d>=4, and imposing 4<=d repairs the statement without affecting the paper's claimed scope. Thus the main theorem for even d>=4 survives; only the boundary case d=2 is lost.",
+      "provider": "free",
+      "model": "meta/muse-ember-1.1:free"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "d=2, sqrt(d-1)=1, tau=0, s=1, bound 2*sqrt(d-1)=2\nChecked all 24 permutations for n=4: A*1=2*1 and 2I-A is PSD\nHence lambda_2(G) <= 2 for every G in the model, so\nProb(lambda_2(G) > 2*sqrt(d-1)) = 0, whereas printed statement requires >= c'/n^1 > 0 for some c'>0\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import permutations\n\n# Theorem 1.1 in Section 1, model with d/2 permutations.\n# Counterexample instance: d = 2 (even, positive), hence d/2 = 1 permutation.\n# sqrt(d-1) = sqrt(1) = 1 exactly.\n# permutation exponent ((sqrt(d-1)+1)/2) = 1, so\n# tau = ceil(1)-1 = 0, s = floor(1) = 1.\n# Printed statement claims: lambda_2(G) > 2*sqrt(d-1) = 2\n# with probability at least c'/n^s = c'/n for some c' > 0.\n\nd = 2\nassert d % 2 == 0 and d > 0\nsqrt_dminus1 = 1  # exact, since d-1 = 1\nexponent_num = sqrt_dminus1 + 1  # 2\n# exponent = 1 exactly\ntau = 0\ns = 1\nbound = 2 * sqrt_dminus1  # 2\n\ndef det_bareiss(mat):\n    # exact integer determinant\n    n = len(mat)\n    a = [row[:] for row in mat]\n    sign = 1\n    prev = 1\n    for k in range(n - 1):\n        if a[k][k] == 0:\n            swap = None\n            for i in range(k + 1, n):\n                if a[i][k] != 0:\n                    swap = i\n                    break\n            if swap is None:\n                return 0\n            a[k], a[swap] = a[swap], a[k]\n            sign = -sign\n        for i in range(k + 1, n):\n            for j in range(k + 1, n):\n                a[i][j] = (a[i][j] * a[k][k] - a[i][k] * a[k][j]) // prev\n        prev = a[k][k]\n        for i in range(k + 1, n):\n            a[i][k] = 0\n    return sign * a[n - 1][n - 1] if n else 1\n\ndef principal_minors_nonnegative(mat):\n    n = len(mat)\n    for mask in range(1, 1 << n):\n        idx = [i for i in range(n) if mask >> i & 1]\n        sub = [[mat[i][j] for j in idx] for i in idx]\n        if det_bareiss(sub) < 0:\n            return False\n    return True\n\n# Enumerate the model completely for a concrete n=4:\n# one uniform permutation pi on {0,1,2,3}; adjacency A = P_pi + P_{pi^{-1}},\n# counting directed edges (i, pi(i)) and (i, pi^{-1}(i)).\n# For every pi:\n#  (1) A * 1 = 2 * 1 exactly (integer arithmetic), so 2 is an eigenvalue;\n#  (2) 2I - A is positive semidefinite, checked exactly by all principal\n#      minors >= 0 (integer determinants). Hence every eigenvalue <= 2.\n# Therefore the second largest eigenvalue lambda_2 <= 2 always.\n# In fact (2) holds for every n and every pi by\n#   v^T(2I-A)v = sum_i (v_i - v_{pi(i)})^2 >= 0,\n# but the program verifies it exactly on all 24 permutations for n=4.\n\nn = 4\ncount = 0\nfor pi in permutations(range(n)):\n    inv = [0] * n\n    for i, p in enumerate(pi):\n        inv[p] = i\n    A = [[0] * n for _ in range(n)]\n    for i in range(n):\n        A[i][pi[i]] += 1\n        A[i][inv[i]] += 1\n    # row sums = d = 2, and A*1 = 2*1\n    assert all(sum(row) == d for row in A)\n    # 2I - A positive semidefinite: all principal minors >= 0\n    M = [[(2 if i == j else 0) - A[i][j] for j in range(n)] for i in range(n)]\n    assert principal_minors_nonnegative(M)\n    count += 1\n\nprint(f\"d={d}, sqrt(d-1)={sqrt_dminus1}, tau={tau}, s={s}, bound 2*sqrt(d-1)={bound}\")\nprint(f\"Checked all {count} permutations for n={n}: A*1=2*1 and 2I-A is PSD\")\nprint(\"Hence lambda_2(G) <= 2 for every G in the model, so\")\nprint(\"Prob(lambda_2(G) > 2*sqrt(d-1)) = 0, whereas printed statement requires >= c'/n^1 > 0 for some c'>0\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T07:37:13Z",
+    "passed": true,
+    "publish_at": "2026-12-16T07:37:13Z"
    }
   },
   "A4292.claim_2": {
