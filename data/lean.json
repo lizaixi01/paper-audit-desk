@@ -97637,6 +97637,95 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A4338": {
+   "id": "A4338",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "issue": 4338,
+   "at": "2026-12-16T03:45:01Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 1",
+     "why": "关于同步无时滞系统 (2) 的 consensus：需要定义该分段线性 ODE 的解 x(t)、consensus problem（lim x(t)=1a）以及 G(A) 含 spanning tree；Mathlib 没有有向图根生成树与 ODE 解语义的组合，写不出忠实的一般命题。"
+    },
+    {
+     "label": "Proposition 3",
+     "why": "断言系统 (2) 与离散系统 y(k+1)=π(τ_k,A_1,…,A_m̄)y(k) 的 consensus 等价；需要 ODE 解、更新时刻、Π(m,t) 矩阵族与 consensus 极限语义，属于需要大量建模定义的动力学结论。"
+    },
+    {
+     "label": "Theorem 2",
+     "why": "在任意长度 T 的区间并图含 spanning tree 时系统 (2) 达成 consensus；依赖 Theorem 1 与 Proposition 3 的全部未形式化语义（ODEs、切换拓扑、consensus 极限），无法忠实陈述。"
+    },
+    {
+     "label": "Lemma 2",
+     "why": "带时滞情形下的计数上界 m̄n(K(n−1)+1)：需要时滞 τ_ij^k、集合 {t_k^(i)} 与 Assumption (A3) 的建模；且原文证明中一处写 K(n+1)+1 与前面 K(n−1)+1 不一致，需先厘清印刷版。"
+    },
+    {
+     "label": "Proposition 4",
+     "why": "带时滞系统 (3) 与离散系统 z(k+1)=π(τ_k,…)z(k) 的 consensus 等价；同 Proposition 3，需要时滞 ODE 解语义。"
+    },
+    {
+     "label": "Theorem 3",
+     "why": "主定理：跨区间并图含 spanning tree ⇒ 时滞系统 (3) 达成 consensus，且时不变时逆命题成立；依赖全部动力学语义与 Lemma 3–8 的非负矩阵谱理论，无法忠实陈述。"
+    },
+    {
+     "label": "Lemma 3",
+     "why": "断言 spanning tree 条件的 T-型表述等价于存在 ε、τ̂ 及子集 V_k 的表述；需要 {t_k} 序列、并图、spanning tree 与集合选取，且证明引用 Lemma 2 的界。"
+    },
+    {
+     "label": "Lemma 4",
+     "why": "δ(A_1⋯A_k)≤∏λ(A_i)：证明需要先立 δ(AB)≤λ(A)δ(B) 与 δ(A)≤λ(A)，涉及加权平均不等式及 sSup/sInf 的序刻画；Mathlib 没有 Dobrushin 系数/scrambling 矩阵理论，本轮未完成。"
+    },
+    {
+     "label": "Lemma 5",
+     "why": "SIA 矩阵乘积在 k>num(r) 时为 scrambling；需要 SIA、矩阵类型 ∼、num(r) 与 scrambling 的全部定义及 Wolfowitz 引理；非负矩阵谱理论在 Mathlib 中不完整。"
+    },
+    {
+     "label": "Lemma 6",
+     "why": "随机矩阵 A∈Γ_s ⇒ A 为 SIA；需要 G(A) 的 spanning tree、根自环、Γ_s、SIA 与不可约/本原矩阵谱半径理论；Mathlib 缺 Perron–Frobenius 的不可约矩阵部分。"
+    },
+    {
+     "label": "Lemma 7",
+     "why": "分块矩阵 M_i 的 F(M_i) 图含 spanning tree ⇒ M_i∈Γ_s；需要论文专门定义的分块矩阵族 M_i、F 算子、图运算 Γ_s 与自环，属高度定制的矩阵构造。"
+    },
+    {
+     "label": "Lemma 8",
+     "why": "Π_0 紧、元素 SIA、k>num(nm̄) 时乘积 scrambling 且 λ 有一致上界；依赖 Π(m) 族的紧性、SIA/scrambling、λ 的连续性，需要拓扑与谱理论组合。"
+    },
+    {
+     "label": "Lemma 9",
+     "why": "（Wolfowitz 引理 1）随机矩阵乘积中若有一个 scrambling 则乘积 scrambling；需要按论文定义 λ(A)<1 的 scrambling 及乘积不等式 λ(AB)≤λ(A)λ(B) 的完整理论。"
+    },
+    {
+     "label": "Lemma 10",
+     "why": "（Wolfowitz 引理 3）A_2 SIA 且 A_1A_2∼A_1 ⇒ A_1 scrambling；需要 SIA、矩阵类型 ∼ 与 scrambling 定义，依赖非负矩阵谱理论。"
+    },
+    {
+     "label": "Lemma 11",
+     "why": "非负不可约矩阵若有正对角元则 primitive；需要不可约矩阵、谱半径与最大模特征值唯一性（Perron–Frobenius 的不可约情形），Mathlib 不完整。"
+    },
+    {
+     "label": "Lemma 12",
+     "why": "（Horn–Johnson 8.2.7）(λ^{-1}A)^k=L+(λ^{-1}A−L)^k→L；需要特征值、几何重数、谱半径及矩阵幂极限，属谱分解理论。"
+    },
+    {
+     "label": "Lemma 13",
+     "why": "（Ren–Beard 引理 3.4）随机矩阵 G(A) 含 spanning tree ⇔ 特征值 1 的代数量数为 1；需要图 G(A)、spanning tree 与代数重数，Mathlib 缺这一整套非负矩阵理论。"
+    },
+    {
+     "label": "Lemma 14",
+     "why": "（Perron–Frobenius）A≥0 ⇒ 谱半径是特征值且有非负特征向量；Mathlib 没有该定理（无 PerronFrobenius 文件），未在时限内写出。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "max"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -902122,6 +902211,95 @@
      "harness": "codex",
      "harness_version": "unknown",
      "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4338.claim_1": {
+   "id": "A4338.claim_1",
+   "form": "A4338",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "label": "Lemma 1",
+   "original": "Consider system (2). For any $i\\in\\mathcal{I}_n$, the number of elements in set $\\{t_j:t_j\\in[t_k^i,t_{k+1}^i)\\}$ is no greater than $(\\lfloor \\frac{\\hat{\\tau}}{\\check{\\tau}} \\rfloor+1)(n-1)+1$ denoted by $\\check{m}$, where $\\lfloor\\frac{\\hat{\\tau}}{\\check{\\tau}}\\rfloor$ is the maximum integer no greater than $\\frac{\\hat{\\tau}}{\\check{\\tau}}$.",
+   "plain": "取 n 个 agent，每个 agent i 的更新时刻序列 t_k^i 是严格递增实数列（这里只取假设 (A1)：相邻间隔介于 τ̌ 与 τ̂ 之间，τ̌>0）。则任取 i,k，区间 [t_k^i, t_{k+1}^i) 内全体 agent 的更新时刻组成的集合的元素个数不超过 (⌊τ̂/τ̌⌋+1)(n−1)+1。读法：{t_j} 是合并后的全体更新时刻（不含时滞情形），区间左闭右开，t_k^i 本身计入；用 Set.ncard 计元素个数，Nat.floor 表下取整。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "证明卡在 ℤ 索引严格递增序列在给定区间内的基数上界：需要对最大/最小下标做序统计论证（m 个元素时 (m−1)τ̌ < τ̂），Mathlib 没有现成的这类定理，本轮未证出。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4338.claim_2": {
+   "id": "A4338.claim_2",
+   "form": "A4338",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "label": "Proposition 1",
+   "original": "$\\N(t_k^i,i)=\\N(\\mathcal{G}^0(t_k^i),i)\\subset\\N(\\mathcal{G(A}(t_k^i)),i)$.",
+   "plain": "把 G^0 的邻居关系记作 E0、实际通信拓扑记作 E、权重矩阵记作 a。已知：(1) 在 t_k^i 收到 j 的信息 ⇔ a_ij≠0（即 G^0 的邻居集就是非零权重的列下标集）；(2) 收到的信道一定存在，即 E0 的边都包含在 E 中。则对每个 i，G^0 的邻居集 = {j | a_ij≠0}，且它包含在 G(A) 的邻居集里。这里 Neighbor E i = {j | E j i} 表有向图的入邻居。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 4338,
+    "at": "2026-12-16T03:45:01Z",
+    "module": "Audit.A4338",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4338.claim_3": {
+   "id": "A4338.claim_3",
+   "form": "A4338",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "label": "Proposition 2",
+   "original": "For any $t\\geq 0$, $\\N(\\mathcal{G}(\\sA(t)),i)=\\N(\\Ge,i)$. And if we ignore the weight of each edge in $\\mathcal{G}(\\sA(t))$ and self-loops in $\\mathcal{G}(\\sA(t))$, then $\\mathcal{G}(\\sA(t))$ and $\\Ge$ represent the same graph.",
+   "plain": "G^0 无自环；对 j≠i，a_ij≠0 ⇔ (j,i) 是 G^0 的边（即 G(A) 的非自环边恰由非零权重给出）；且 G^0 的边上权重为正。则对每个 i，忽略 G(A) 的自环后其入邻居集 {j | j≠i ∧ 0<a_ij} 恰等于 G^0 的入邻居集。权重为正来自论文的 ǎ≤a_ij≤â 与 ǎ>0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 4338,
+    "at": "2026-12-16T03:45:01Z",
+    "module": "Audit.A4338",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
     }
    },
    "view": {
