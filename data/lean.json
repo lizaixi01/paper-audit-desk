@@ -80038,7 +80038,20 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 0
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1",
+     "Theorem 2",
+     "Theorem 3"
+    ],
+    "missing": [],
+    "main": "Theorem 1",
+    "at": "2026-12-16T11:29:00Z"
+   }
   },
   "A4014": {
    "id": "A4014",
@@ -126814,7 +126827,7 @@
     "rule": 2
    },
    "judge_tries": 0,
-   "judge_error": "HTTP Error 429: Too Many Requests",
+   "judge_error": "HTTP Error 429: Unknown Error",
    "judge_held": {
     "votes": [
      {
@@ -276388,7 +276401,7 @@
    },
    "recompute_tries": 1,
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
@@ -717650,7 +717663,7 @@
     ]
    },
    "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he",
+   "judge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX",
    "judge_held": {
     "votes": [
      {
@@ -841569,11 +841582,33 @@
    "label": "Theorem 1, (1), p. 1",
    "original": "Given $m,p \\in \\mathbb{N}$ with $1\\leq p \\leq m$, and a collection $(x_{i})_{i=1}^{m}$ of (complex) numbers $x_{i} \\in \\mathbb{C}$, the following identity holds \\sum_{\\{I_{1},\\dots,I_{p}\\} \\in \\Pi_p(\\{1,\\dots,m\\})} \\prod_{j=1}^{p} \\left(\\sum_{i \\in I_{j}} x_i\\right)^{\\vert I_{j} \\vert -1} = {m-1 \\choose p-1} \\left(\\sum_{i=1}^{m} x_i \\right)^{m-p}, where the sum on the left-hand side is over the set $\\Pi_p(\\{1, \\dots,m\\})$ of all partitions $(I_{j})_{j=1}^{p}$ of $\\{1,\\dots,m\\}$ into $p$ non-empty subsets.",
    "plain": "所有 m 个带复权的点和 1≤p≤m。parts 枚举恰有 p 个非空块的无序划分，每点属于且仅属于一个块。每块求权重之和的块大小减一次幂，所有块的乘积再对全部划分求和。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "The paper states: “Given m,p ∈ ℕ with 1 ≤ p ≤ m … the following identity holds.” The Lean statement preserves these bounds, uses unordered nonempty partitions, and has exactly the printed exponents and binomial coefficient.",
+     "readback": "For all natural numbers m and p with 1 ≤ p ≤ m and all complex weights x on Fin m, the sum over unordered partitions of the m indices into p nonempty blocks of the product of the block-sum powers equals the binomial coefficient times the total-sum power.",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:29:00Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -841593,7 +841628,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_2": {
    "id": "A4012.claim_2",
@@ -841705,8 +841741,17 @@
    "label": "Theorem 2, (2), p. 2",
    "original": "Given $m \\in \\mathbb{N}$, the number $N_{m}$ of distinct forests on a collection of sets of vertices $(V_{i})_{i=1}^{m}$  is given by N_{m} = \\vert V_{1}\\vert \\left(\\sum_{i=1}^{m} \\vert V_{i}\\vert\\right)^{m-2} \\prod_{i=2}^{m} \\left(2^{\\vert V_{i} \\vert}-1\\right).",
    "plain": "m=k+1 个互不相交的带标号有限顶点集，以 none 为 V₁。Nm 数的是简单图本身。实际图无环，缩图为一棵树，每个子块与父块之间的边在父块端共用一个顶点。允许孤立点。用整数指数保留 m=1 的负幂，只排除该负幂的底数同时为零。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "The paper states: “N_m = |V_1| (Σ_{i=1}^m |V_i|)^{m-2} ∏_{i=2}^m (2^{|V_i|}-1).” The Lean product runs over all i : Fin k, so it incorrectly includes V₁; the printed product starts at i = 2. Lean also adds the condition 0 < k ∨ 0 < totalV v, whereas Theorem 2 is stated for every m ∈ ℕ.",
+     "readback": "For every k and every assignment of natural-number sizes to the distinguished root set and k further sets, assuming k > 0 or the total number of vertices is positive, the number of forests counted by Nm equals |V₁| times the total vertex count raised to k−1, multiplied by the product over all k further sets of (2^|Vᵢ|−1).",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -841729,7 +841774,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_6": {
    "id": "A4012.claim_6",
@@ -841739,8 +841785,17 @@
    "label": "Theorem 3, (3), p. 3",
    "original": "Given $m, n \\in \\mathbb{N}$, let $(V_i)_{i=1}^m$ be a collection of sets of vertices and let $v_1,\\dots,v_n$ be $n$ additional single vertices. Define a quantity $Q_n(m)$ as follows. Every forest on $\\bigcup_{i=1}^m V_i \\cup\\bigcup_{j=1}^n \\{v_j\\}$ gives a contribution to $Q_n(m)$ defined by positive constants $a$ and $\\lambda$ such that every edge between two additional vertices $v_k$ and $v_l$ contributes a factor $a$ whereas all other edges contribute a factor $\\lambda$. Then Q_n(m) = \\vert V_1\\vert \\,\\lambda \\left(\\prod_{i=2}^m \\rho_i(\\lambda)\\right) (\\vert V\\vert  + n)^{m-1} (\\lambda \\vert V\\vert  + n a)^{n-1}, where $V := \\bigcup_{i=1}^m V_i$ and $\\rho_i(\\lambda) := (1+\\lambda)^{\\vert V_i\\vert }-1$, $i=1,\\dots,m$.",
    "plain": "m=k+1 个原块和 n 个额外单点。graphQ 在每张符合定义的无向图上对无序边逐边乘权，两额外点间取 a，其余取 λ，再对图求和。两权是任意正实数，等式写入复数。含 n=0 且总大小为正的延拓。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "The printed formula is “Q_n(m) = |V_1| λ (∏_{i=2}^m ρ_i(λ)) (|V| + n)^{m-1} (λ |V| + n a)^{n-1}.” Although the exponents and the final factor agree, allRho is defined as ∏_{i : Fin k} ρ_i, incorrectly including ρ₁ = ρ(V₁). The additional hypothesis 0 < n ∨ 0 < totalV v also restricts the paper’s universally stated parameters.",
+     "readback": "For all k, n, vertex sizes and positive real rates λ and a, assuming n > 0 or the total old-vertex count is positive, the edge-weighted sum over the encoded rooted forests equals |V₁|λ times allRho times (|V|+n)^k times (λ|V|+na)^(n−1).",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -841763,7 +841818,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_7": {
    "id": "A4012.claim_7",
@@ -841773,8 +841829,17 @@
    "label": "Theorem 3, restricted forests, (4), p. 3",
    "original": "For $m\\geq 2$ we define ${\\tilde Q}_n(m)$ to be the contribution of forests such that there is no edge between vertices of different sets $V_i$. We claim that {\\tilde Q}_n(m) = {\\tilde Q}_n(V_{1};\\dots; V_{m}) =\\lambda \\vert V_1\\vert \\left(\\prod_{i=2}^m \\rho_i(\\lambda)\\right) n^{m-1} (\\lambda  \\vert V\\vert  + n a)^{n-1}.",
    "plain": "m=k+1≥2、n≥1，去掉原块之间有边的所有森林。对余图按式（3）权重求和。编码与图、选中的端点与实际边均有双射证明。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "Theorem 3 specifies “ρ_i(λ) := (1+λ)^{|V_i|} - 1” and its closed form uses “∏_{i=2}^m ρ_i(λ).” Here allRho instead multiplies over every i : Fin k, including the first vertex set V₁. The supplied paper source omits the proof and the printed display (4), so its remaining details cannot be checked directly against that display.",
+     "readback": "For k,n ≥ 1 and positive rates, the weighted sum over encoded forests with no adjacency between two old sites equals λ|V₁| times allRho times n^k times (λ|V|+na)^(n−1).",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -841797,7 +841862,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_8": {
    "id": "A4012.claim_8",
@@ -841807,8 +841873,17 @@
    "label": "Theorem 3, expansion (5), p. 4",
    "original": "{\\tilde Q}_n(m) &=& \\lambda \\vert V_1\\vert \\left(\\prod_{i=2}^m \\rho_i(\\lambda)\\right) \\sum_{q=1}^{m-1} \\sum_{\\{J_1,\\dots, J_{q}\\}\\in \\Pi_q(\\{2,\\dots,m\\})} \\sum_{p=q}^n \\sum_{\\{I_{1},\\dots, I_{p}\\} \\in \\Pi_p(\\{1,\\dots,n\\})} \\nonumber \\\\ && \\times \\sum_{(j_k)_{k=1}^{q} \\in \\mathbb{N}_{p,\\neq}^q} \\left(\\prod_{k=1}^q \\vert I_{j_k}\\vert ^{\\vert J_k\\vert }\\right) (\\lambda \\vert V\\vert)^{p-1}\\prod_{j=1}^p (a \\vert I_j\\vert )^{\\vert I_j\\vert -1}.",
    "plain": "q 块划分非根原块，p 块划分额外点。互异有序指标写作从前一划分的块到后一划分的块的单射。取被选中块大小的相应幂，乘上树和连边的权重，对所有 q、p、两种划分与单射求和。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "The global Theorem 3 convention is that the ρ-product runs from i = 2 to m, while the Lean prefactor allRho runs over all Fin k and therefore includes V₁. This also conflicts with the k = 0 specialization in claim_9, where the corresponding product is empty. The supplied source omits the actual printed expansion (5), preventing a complete check of its summation indices.",
+     "readback": "For k,n ≥ 1 and positive rates, the restricted-forest weighted sum equals λ|V₁| times allRho times a quadruple sum over q, partitions J of the k old groups, p, and partitions I of the n additional vertices; each summand is the injection-sum product of block cardinalities, (λ|V|)^(p−1), and ∏_B(a|B|)^(|B|−1).",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -841831,7 +841906,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_9": {
    "id": "A4012.claim_9",
@@ -841841,11 +841917,33 @@
    "label": "Theorem 3, expansion at m=1, p. 3",
    "original": "Q_n(1) &=& \\sum_{p=1}^n \\sum_{\\{I_1,\\dots, I_{p}\\} \\in \\Pi_p(\\{1,\\dots,n\\})} (\\lambda \\vert V_1\\vert )^p \\prod_{j=1}^p \\left(a\\vert I_j\\vert\\right)^{\\vert I_j\\vert -1} \\\\ &=& \\sum_{p=1}^n \\left(\\lambda \\vert V_1\\vert \\right)^p {n-1 \\choose p-1} (a n)^{n-p} = \\lambda \\vert V_1\\vert  (\\lambda \\vert V_1\\vert  + n a)^{n-1}.",
    "plain": "仅一个原块时，每个额外树贡献 (a|I|)^(|I|−1)，连接原块的因子为 λ|V₁|。对所有 p 及无序树分块求和得到加权森林总和。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "For m = 1, Theorem 3 gives “Q_n(1) = |V_1| λ (λ |V| + n a)^{n-1},” with an empty ρ-product. Applying the partition identity of Theorem 1 to the n additional vertices gives exactly the displayed sum over p and nonempty block partitions, with weight (λ|V₁|)^p and block factors (a|B|)^(|B|−1).",
+     "readback": "For n ≥ 1, positive λ and a, and no further old vertex sets beyond V₁, the unrestricted weighted forest sum is the sum over p = 1,…,n and partitions I of the n additional vertices into p nonempty blocks of (λ|V₁|)^p times ∏_B(a|B|)^(|B|−1).",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:29:00Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -841865,7 +841963,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_10": {
    "id": "A4012.claim_10",
@@ -841875,11 +841974,33 @@
    "label": "Theorem 3, sum over q groups, p. 4",
    "original": "Summing over the subdivisions $\\{J_k\\}_{k=1}^q$ yields \\sum_{\\{J_k\\}_{k=1}^q} Q_n(\\{J_k\\}_{k=1}^q) = \\lambda \\vert V_1\\vert  \\left(\\prod_{j=2}^m \\rho_j(\\lambda)\\right) {m-1 \\choose q-1} \\vert V\\vert ^{m-q} n^{q-1} (\\lambda \\vert V\\vert  + a n)^{n-1}.",
    "plain": "原块相互连接形成恰好 q 个组的总权重。在缩树中删去额外点后，此条件等价于还剩 m−q 条原块间的边。按标记这些边的多项式取系数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "The paper defines ρᵢ(λ) = (1+λ)^|Vᵢ|−1 and states the main formula Qₙ(m) = |V₁|λ(∏ρᵢ)(|V|+n)^(m−1)(λ|V|+na)^(n−1). Here k=m−1, and the q-group specialization has the corresponding exponent k+1−q and includes the full range 1 ≤ q ≤ k+1.",
+     "readback": "For positive n, q, λ and a with q ≤ k+1, the weighted sum over forest codes having exactly k+1-q old-to-old links equals the displayed closed form with factors λ, the root-set size, all ρ factors, a binomial coefficient, and the two printed power factors.",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:29:00Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -841899,7 +842020,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_11": {
    "id": "A4012.claim_11",
@@ -841909,11 +842031,33 @@
    "label": "Theorem 3, contribution of a fixed subdivision, p. 3",
    "original": "Q_n(\\{J_k\\}_{k=1}^q) = \\lambda \\vert V_1\\vert  \\left(\\prod_{j=2}^m \\rho_{j}(\\lambda)\\right) \\left(\\prod_{k=1}^q \\vert V_{J_k}\\vert ^{\\vert J_k\\vert -1}\\right) n^{q-1} (\\lambda \\vert V\\vert  + a n)^{n-1}.",
    "plain": "对所有原块的任意指定划分 P，要求仅用原块间连边生成的连通关系恰好以 P 为等价类。给出这一固定划分的森林总权重，并保留每个组的大小因子。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "The paper’s Theorem 3 uses the factors |V₁|λ, ∏ρᵢ(λ), and (λ|V|+na)^(n−1). The fixed-subdivision contribution correctly replaces the aggregated old-vertex power by ∏ᴮ(∑ᵢ∈ᴮ|Vᵢ|)^(|B|−1), with n^(q−1), and retains all hypotheses on n, λ and a.",
+     "readback": "For each fixed partition P of all old indices into q nonempty blocks, the Lean proposition sums the weights of forest codes whose old-index equivalence relation is exactly P and identifies this sum with the product of the block-sum factors and the remaining closed-form factors.",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:29:00Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -841933,7 +842077,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_12": {
    "id": "A4012.claim_12",
@@ -841943,8 +842088,17 @@
    "label": "Appendix 4.1, contribution of r groups, p. 9",
    "original": "{\\tilde Q}_n^{(r)}(m) &=& \\lambda \\vert V_1\\vert \\left(\\prod_{i=2}^m \\rho_i(\\lambda)\\right) \\sum_{q=r}^{m-1} {q-1 \\choose r-1} \\sum_{\\{J_1,\\dots,J_{q}\\} \\in \\Pi_{q}(\\{2,\\dots,m\\})}  \\nonumber \\\\ && \\times (\\lambda \\vert V_m\\vert)^{r-1} \\sum_{p=q}^n \\sum_{\\{I_1,\\dots,I_p\\} \\in \\Pi_p(\\{1,\\dots,n\\})} \\sum_{(j_k)_{k=1}^{q} \\in \\mathbb{N}_{p,\\neq}^{q}} \\left(\\prod_{k=1}^{q} \\vert I_{j_k}\\vert ^{\\vert J'_k\\vert }\\right) \\nonumber \\\\ && \\times  \\left(\\lambda \\sum_{i=1}^{m-1} \\vert V_i \\vert\\right)^{q-r}(\\lambda \\vert V\\vert)^{p-q} \\prod_{j=1}^p (a \\vert I_j\\vert )^{\\vert I_j\\vert -1}.",
    "plain": "按附录的收缩计数，t 表示最后一个原块。对重标号后的 q 个组 J 求和，J′ 指这些组。各组选不同的额外树，树选出与之相连的原块并且最终到根。指向 t 的活跃树数加一正好是 r，未被选中的树独立附着。r 从 1 到 m−1。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "Theorem 3 is stated for m old sets and n additional vertices, so the number of old components can be as large as m=k+1; this is also explicit in claim_10’s bound q ≤ k+1. The present contribution instead stops both sums at k, omitting the all-singleton old partition q=k+1, which has nonzero contributions (for example with positive sizes, λ=a=1, n=1 and k=1).",
+     "readback": "For a fixed old vertex t and 1 ≤ r ≤ k, the proposition computes its r-group contribution by summing over q from 1 through k, partitions J into q blocks, rooted branch assignments, and attachments of new vertices; the asserted closed form also sums only through q=k.",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -841967,7 +842121,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_13": {
    "id": "A4012.claim_13",
@@ -841977,8 +842132,17 @@
    "label": "Appendix 4.1, summation over r, p. 9",
    "original": "Finally, summing over $r=1,\\dots,m-1$ yields \\eqref{Qtilderesult}.",
    "plain": "对分组贡献从 r=1 到 m−1 求和，所得值等于所有禁止原块互连的加权森林总和。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "The paper concludes with the closed form for Qₙ(m), so this summation must recover the entire separated-old forest sum. Because claim_12 omits q=k+1, the equality fails already for k=n=1 with positive sizes and rates: a tree in which the additional vertex connects the two old vertices belongs to Qsep but is absent from every included groupWeight term.",
+     "readback": "For every fixed old vertex t, the sum of the r-group contributions for 1 ≤ r ≤ k is asserted to equal the total weighted sum Qsep over forest codes containing no old-to-old edges.",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -842001,7 +842165,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_14": {
    "id": "A4012.claim_14",
@@ -842011,11 +842176,33 @@
    "label": "Tree enumeration used in Theorem 3, p. 3",
    "original": "We proceed by induction on $m$. For $m=1$, the contributions to $Q_n(1)$ are given by a number of separate trees, each connected to a vertex of $V_1$. The number of trees on a subset $I_j \\subset \\{1,\\dots,n\\}$ of the additional vertices is $\\vert I_j\\vert^{\\vert I_j\\vert -2}$, each contributing a factor $a^{\\vert I_j\\vert -1}$ since $\\vert I_j\\vert -1$ is the number of edges in the tree, and there is an additional factor $\\vert I_j\\vert $ due to the choice of vertex connecting to a point of $V_1$. Hence",
    "plain": "在非空的 k+1 个带标号顶点上，计算所有无向树。给定一个根，沿最短路径指向根，得到双射。指数 k−1 是整数，单点树也计入。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "The abstract announces “Two applications to enumeration of forests with closed-form expressions.” The Lean formula is Cayley’s labeled-tree count on k+1 vertices, including the harmless singleton case k=0 where both sides are 1.",
+     "readback": "For every k, the number of labeled trees on the vertex type Option (Fin k), which has k+1 vertices, is asserted to equal (k+1)^(k−1), with integer exponents interpreted complexly.",
+     "at": "2026-12-16T11:29:00Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:29:00Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -842035,7 +842222,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:29:00Z"
   },
   "A4012.claim_15": {
    "id": "A4012.claim_15",
