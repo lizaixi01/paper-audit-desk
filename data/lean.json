@@ -78720,7 +78720,23 @@
     "harness_signal": "AI_AGENT",
     "harness_confidence": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.3",
+     "Lemma 2.2",
+     "Theorem 3.5"
+    ],
+    "missing": [
+     "Lemma 2.2",
+     "Theorem 3.5"
+    ],
+    "main": "Theorem 1.3",
+    "at": "2026-12-16T09:06:39Z"
+   }
   },
   "A3965": {
    "id": "A3965",
@@ -79041,7 +79057,109 @@
     "harness_version": "unknown",
     "effort": "max"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Proposition 2.1",
+     "Proposition 2.2",
+     "Proposition 2.3",
+     "Proposition 2.4",
+     "Theorem 3.1",
+     "Theorem 3.2",
+     "Proposition 3.3",
+     "Proposition 3.4",
+     "Theorem 4.1",
+     "Theorem 4.2",
+     "Theorem 5.1",
+     "Proposition 5.2",
+     "Proposition 6.1",
+     "Proposition 6.2",
+     "Theorem 6.3",
+     "Proposition 6.4",
+     "Proposition 6.5",
+     "Proposition 6.6",
+     "Proposition 6.7",
+     "Proposition 6.8",
+     "Theorem 6.9",
+     "Proposition 7.1",
+     "Corollary 7.2",
+     "Proposition 7.3",
+     "Proposition 7.4",
+     "Proposition 7.5",
+     "Proposition 7.6",
+     "Theorem 8.1",
+     "Corollary 8.2",
+     "Proposition 8.3",
+     "Theorem 8.4",
+     "Theorem 9.1",
+     "Theorem 9.2",
+     "Lemma 10.1",
+     "Theorem 11.1",
+     "Corollary 11.2",
+     "Lemma 11.3",
+     "Corollary 11.4",
+     "Proposition 11.5",
+     "Theorem 12.1",
+     "Corollary 12.2",
+     "Lemma 12.3",
+     "Lemma 12.4",
+     "Lemma 12.5",
+     "Theorem 12.6",
+     "Lemma 13.1",
+     "Proposition 13.2",
+     "Corollary 13.3",
+     "Lemma 14.1",
+     "Lemma 14.2",
+     "Proposition 14.3",
+     "Corollary 14.4",
+     "Lemma 14.5",
+     "Lemma 14.6",
+     "Lemma 14.7",
+     "Proposition 14.8",
+     "Theorem 15.1",
+     "Corollary 15.2",
+     "Corollary 15.3",
+     "Theorem 16.1",
+     "Theorem 16.2",
+     "Proposition 16.3",
+     "Corollary 16.4",
+     "Theorem 17.1",
+     "Corollary 17.2",
+     "Lemma 17.3",
+     "Lemma 17.4",
+     "Theorem 17.5",
+     "Proposition 18.1",
+     "Theorem 18.2",
+     "Theorem 18.3",
+     "Proposition 18.4",
+     "Proposition 18.5",
+     "Theorem 19.1",
+     "Theorem 19.2",
+     "Theorem 19.3"
+    ],
+    "missing": [
+     "Proposition 6.2",
+     "Theorem 6.3",
+     "Proposition 6.4",
+     "Proposition 6.5",
+     "Proposition 6.6",
+     "Proposition 6.7",
+     "Proposition 6.8",
+     "Theorem 6.9",
+     "Proposition 7.1",
+     "Corollary 7.2",
+     "Proposition 7.3",
+     "Proposition 7.4",
+     "Proposition 7.5",
+     "Proposition 7.6",
+     "Corollary 17.2"
+    ],
+    "main": "",
+    "at": "2026-12-16T09:06:39Z"
+   }
   },
   "A3966": {
    "id": "A3966",
@@ -274957,7 +275075,7 @@
     }
    },
    "frozen_at": "2026-12-13T06:51:44Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 4,
     "errors": [
@@ -274968,8 +275086,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_misformal": {
     "tries": 1
@@ -274979,6 +275097,35 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Theorem 1 quotes Rubinstein's construction but defines f as the conjunction f = g_1 ∧ … ∧ g_{√n}; the displayed allRows formalisation of this construction is indeed false. Replacing the conjunction by disjunction gives the correct construction, with 2bs(f) = s(f)^2 = n, and matches the “there is a section” construction used in the paper's own main result. This is a one-symbol slip in the quoted construction; Theorem 2 and the paper's main contribution are unaffected.",
+      "provider": "step",
+      "model": "step-5"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Constructed the paper's conjunction f = g_1 AND g_2 for n = 4.\nExact exhaustive computation over all 16 inputs and all 16 blocks:\ns(f) = 4; witness H = 1111\nbs(f) = 4; witness H = 1111\n2*bs(f) = 8; s(f)^2 = 16; n = 4\nThe witness for bs is obtained by flipping the disjoint pairs {1,2} and {3,4}.\nPrinted equality holds: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom functools import lru_cache\nfrom itertools import product\n\n# Paper, Section 1: n = 4, sqrt(n) = 2.  Variables are indexed 0,...,3.\n# Delta_1 = {1,2}, Delta_2 = {3,4} in the paper's one-based notation.\nN = 4\nUNIVERSE = (1 << N) - 1\n\n\ndef flip(w, B):\n    return w ^ B\n\n\ndef g(i, H):\n    \"\"\"Paper's g_i, using zero-based bit positions.\"\"\"\n    block = 0b11 << (2 * i)\n    intersection = H & block\n    # A complete pair within this two-variable interval.\n    return intersection == block\n\n\ndef f(H):\n    # Join means conjunction, exactly as stated in the printed theorem.\n    return all(g(i, H) for i in range(2))\n\n\ndef sensitive(w, B):\n    return f(flip(w, B)) != f(w)\n\n\ndef s_at(w):\n    return sum(sensitive(w, 1 << i) for i in range(N))\n\n\ndef b_at(w):\n    # Exact maximum set packing of pairwise-disjoint sensitive blocks.\n    # State: available variables.  Either omit the lowest available bit,\n    # or choose a sensitive block containing it.\n    @lru_cache(None)\n    def dp(available):\n        if available == 0:\n            return 0\n        low = available & -available\n        best = dp(available ^ low)\n        B = available\n        while B:\n            if B & low and sensitive(w, B):\n                best = max(best, 1 + dp(available ^ B))\n            B = (B - 1) & available\n        return best\n\n    return dp(UNIVERSE)\n\n\ninputs = range(1 << N)\nsensitivity_values = [s_at(w) for w in inputs]\nblock_values = [b_at(w) for w in inputs]\n\ns = max(sensitivity_values)\nbs = max(block_values)\nlhs = Fraction(2 * bs)\nrhs = Fraction(s * s)\n\nwitness_s = sensitivity_values.index(s)\nwitness_b = block_values.index(bs)\n\nprint(\"Constructed the paper's conjunction f = g_1 AND g_2 for n = 4.\")\nprint(\"Exact exhaustive computation over all 16 inputs and all 16 blocks:\")\nprint(f\"s(f) = {s}; witness H = {witness_s:04b}\")\nprint(f\"bs(f) = {bs}; witness H = {witness_b:04b}\")\nprint(f\"2*bs(f) = {lhs}; s(f)^2 = {rhs}; n = {N}\")\nprint(\"The witness for bs is obtained by flipping the disjoint pairs {1,2} and {3,4}.\")\nprint(\"Printed equality holds:\", lhs == rhs == N)\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 1 节的 Rubinstein 定理，在 n=4 时，2bs(f) 应为 4，实际是 8，而 s(f)^2 为 16。",
+    "at": "2026-12-16T09:06:39Z",
+    "passed": true,
+    "publish_at": "2026-12-16T09:06:39Z"
    }
   },
   "A2940.claim_4": {
@@ -830011,11 +830158,35 @@
    "label": "Fact 2.3 (total variation of flat distributions)",
    "original": "For flat distributions $P=\\mathcal{U}(A)$ and $Q=\\mathcal{U}(B)$ with $A,B\\subseteq\\Omega$, it holds that $d_{\\mathrm{TV}}(P,Q)=1-|A\\cap B|/\\max\\{|A|,|B|\\}$.",
    "plain": "有限集 Omega=[n] 上，A、B 为非空子集，P、Q 分别在 A、B 上均匀分布。全变差距离等于 1 减去交集大小除以两者大小的较大者。忠实于印刷版：量词覆盖所有 n、所有非空 A 与 B；用有限有理值分布精确计算，已附 Lean 证明。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3964,
+     "verdict": "ok",
+     "note": "The paper states: \"For \\emph{flat} distributions $P = \\calU(A)$ and $Q = \\calU(B)$ with $A, B \\subseteq \\Omega$, it holds, that $\\dTV(P,Q) = 1 - |A \\cap B|/\\max\\set{|A|,|B|}$.\" The Lean uses the paper's own equivalent definition dTV = (1/2)∑|P(ω)−Q(ω)|, the correct uniform weights 1/|A|, and max of the two cardinalities (not the union), with an exact equality and universal quantification over all finite universes and all subsets. The extra nonemptiness hypotheses are implicit in the printed statement (U(A) is only a distribution for A ≠ ∅) and they also block the ℚ-junk values (0:ℚ)⁻¹ = 0 and division by max = 0; the claim is satisfiable, e.g. n = 1, A = B = {0} gives 0 = 1 − 1/1, and n = 2, A = {0}, B = {1} gives 1 = 1 − 0.",
+     "readback": "For every natural number n and every pair of subsets A, B of Fin n, provided both A and B are nonempty (0 < A.card and 0 < B.card), the quantity (1/2)·∑_{ω∈Fin n} |flatDist A ω − flatDist B ω|, where flatDist A ω = 1/|A| if ω ∈ A and 0 otherwise, equals 1 − |A ∩ B| / max(|A|,|B|), computed in ℚ with the max taken on naturals and then cast.",
+     "at": "2026-12-16T09:06:39Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 3964,
+    "at": "2026-12-16T09:06:39Z",
+    "module": "Audit.A3964",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Zinczinc67",
@@ -830037,7 +830208,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:06:39Z"
   },
   "A3964.claim_2": {
    "id": "A3964.claim_2",
@@ -830047,11 +830219,35 @@
    "label": "Lemma 3.6 (P. Hall's marriage theorem, th:hall)",
    "original": "Fix a bipartite graph $G$ on vertex sets $L$ and $R$ (with $|L| \\le |R|$). There exists a matching that entirely covers $L$ if and only if for every subset $S \\subseteq L$, we have that $|S| \\le |N_G(S)|$, where $N_G(S)$ denotes the set of neighbors in $G$ of vertices in $S$.",
    "plain": "Hall 婚配定理：L、R 为有限顶点集且照印刷版带上 |L|<=|R| 前提，r 为二分图的邻接关系。存在单射 f:L→R 且每个 l 与 f(l) 相邻，当且仅当每个有限 S⊆L 的邻点数不小于 |S|。用 Mathlib 的关系版 Hall 定理证明，未省略印刷版前提。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3964,
+     "verdict": "ok",
+     "note": "The paper states: “Fix a bipartite graph G on vertex sets L and R (with |L| ≤ |R|). There exists a matching that entirely covers L if and only if for every subset S ⊆ L, we have that |S| ≤ |N_G(S)|.” The Lean statement matches this finite formulation: injectivity encodes a matching, the edge predicate encodes G, and the filtered finset encodes N_G(S). Decidable equality and decidability of the relation are computational instances and impose no additional mathematical restriction.",
+     "readback": "For any two finite types L and R with card L ≤ card R, and any decidable bipartite relation r, there exists an injective choice of an R-neighbor for every element of L if and only if every finite subset S of L has at most as many neighbors in R as elements.",
+     "at": "2026-12-16T09:06:39Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "Zinczinc67",
+    "issue": 3964,
+    "at": "2026-12-16T09:06:39Z",
+    "module": "Audit.A3964",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "opencode",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "AI_AGENT",
+     "harness_confidence": "high"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "Zinczinc67",
@@ -830073,7 +830269,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:06:39Z"
   },
   "A3965.claim_1": {
    "id": "A3965.claim_1",
@@ -830083,11 +830280,33 @@
    "label": "Lemma 17.3",
    "original": "The number of increasing labeling of a tree $T$ equals $\\frac{n!}{\\prod_{j=1}^n h(j,T)}$.",
    "plain": "对 [n] 上任意有根树 T（n 个结点，h(j,T)=|desc(j,T)| 为结点 j 的子树大小）：递增标号（把 [n] 一一标到结点上，且后代标号不小于祖先标号）的个数等于 n!/∏_j h(j,T)。Lean 中 RTree 为有根树（子结点列表），rtSize=n，rtHook=∏h，rtNum 为递增标号数的标准递归（根取最大标号 n，各子树标号按多项系数 multinomL 分配），结论写成有理数等式 (rtNum T : ℚ) = (rtSize T)! / rtHook T。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3965,
+     "verdict": "ok",
+     "note": "The printed lemma (lem:num_incr_lab) says: \"The number of increasing labeling of a tree $T$ equals $\\frac{n!}{\\prod_{j=1}^n h(j,T)}$\", with h(j,T)=|desc(j,T)| the subtree size, as defined just above. The Lean quantifies over all rooted tree shapes (not finitely many), rtSize is the node count n, rtHook is exactly ∏_j |desc(j,T)| ≥ 1 so the rational division never hits a zero denominator, and rtNum is the standard root-must-be-minimum recursion (multinomial split of the remaining n-1 labels among subtrees) which is precisely the number of increasing labelings; the ordered-list encoding of children only enumerates each shape more than once and does not change either side. No misprint of the paper is corrected or introduced, and no truncating subtraction or other junk value occurs.",
+     "readback": "For every finite rooted tree T (encoded as a node carrying a list of subtrees, so the number of nodes rtSize T is at least 1), the recursively defined natural number rtNum T — the multinomial coefficient (n-1)!/(n_1!···n_k!) of the sizes of the root's subtrees multiplied by the product of rtNum over those subtrees, i.e. exactly the number of increasing labelings of the tree — equals, as a rational number, (rtSize T)! divided by rtHook T, where rtHook T is the product over all nodes j of the size of the subtree rooted at j (the product of hook lengths).",
+     "at": "2026-12-16T09:06:39Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 3965,
+    "at": "2026-12-16T09:06:39Z",
+    "module": "Audit.A3965",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -830107,7 +830326,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:06:39Z"
   },
   "A3966.claim_1": {
    "id": "A3966.claim_1",
@@ -915149,7 +915369,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
    },
    "judge_tries": 1,
    "judge": {
@@ -930408,7 +930628,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
    },
    "judge_tries": 1,
    "judge": {
@@ -930522,7 +930742,7 @@
    "severity": "笔误",
    "ai_misformal": {
     "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
    },
    "judge_tries": 1,
    "judge": {
