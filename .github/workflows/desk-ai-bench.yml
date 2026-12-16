@@ -27,7 +27,7 @@ concurrency:
 jobs:
   bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 30   # review_bench.py 自己 20 分钟到点收尾（--budget，在途的调用也到点截断），这里是兜底
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -56,5 +56,5 @@ jobs:
           { echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $code
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}   # 超时、被取消时也上传：review_bench.py 每出一条结果就存一次盘
         with: { name: review-bench, path: bench.json, if-no-files-found: ignore }
