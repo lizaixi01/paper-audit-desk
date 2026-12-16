@@ -17602,9 +17602,8 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 3,
-    "error": "HTTP 400 peer: {\"error\":{\"message\":\"Range of input length should be [1, 1048576]\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_parameter_error\"},\"id\":\"chatcmpl-25f2acfb-dd14-9dab-a90a-742a6126ee68\",\"request_id\":\"25f2acfb-dd14-9dab-a90a-742a6126ee68\"}",
-    "revived": 1,
+    "tries": 0,
+    "revived": 2,
     "escalate": true
    }
   },
@@ -101882,6 +101881,28 @@
     "effort": "medium",
     "harness_signal": "AI_AGENT",
     "harness_confidence": "high"
+   },
+   "package": true
+  },
+  "A4552": {
+   "id": "A4552",
+   "paper": "1304.4134",
+   "user": "wzhyhxn",
+   "issue": 4552,
+   "at": "2026-12-16T07:16:27Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Lemma 3.3",
+     "why": "对应 v1 印刷版 Lemma 2。该条除断言所构造的 ev 是 evaluation function、β 是 bounding function 外，还在同一编号结论中要求：若 K 可计算，则这些函数可显式计算。Mathlib 没有与原文相对应的“可计算域”结构；仅用 Encodable/Computable 替代会改变最后一句的含义。为避免把一条编号结论拆成缺失可计算性 clauses 的部分命题，本轮整条列入 skipped。"
+    }
+   ],
+   "agent": {
+    "model": "step-5",
+    "harness": "other",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_claimed": "workbuddy"
    },
    "package": true
   }
@@ -931961,6 +931982,86 @@
    "label": "Lemma 5",
    "original": "Let U~D_U, v~D_v, and ell_k(U,v)=e_k^T H_F^{-1} U H_F^{-1} p_F - e_k^T H_F^{-1} v. Define tilde{sigma}_k=(E ell_k(U,v)^2)^{1/2}, nu_p=(E(||U||_F^2+||v||_2^2)^{p/2})^{1/p} for p=2,3, and varsigma_k=(E|ell_k(U,v)|^3)^{1/3}/tilde{sigma}_k. Then for any z and any normal worker i, |prob{(hat{w}^i_k-w^*_k)/(tilde{sigma}_k/sqrt n) <= z}-Phi(z)| <= C_k/sqrt(n), where C_k=hat{C}_0+hat{C}_1 varsigma_k^3+(1/tilde{sigma}_k)[(hat{C}_20+hat{C}_21 varsigma_k)nu_2^2+(hat{C}_30+hat{C}_31 varsigma_k)nu_3^2]+hat{C}_4, with the constants printed in equations (def:parameters-inverse-mat).",
    "plain": "Lemma 5；补上定理 7 的全局前提 H_F 对称且 H_F 至少为 lambda_F I。把单个正常 worker 的 n 个 (U_j,v_j) 实现为独立同分布随机对，hat{w}^i_k-w^*_k 实现为 psiCoord(avgU,avgv)。C_k 的 7 个常数（含 0.1393、2.3356 以及依赖 n 的分数次幂和 min）逐项照印刷版。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4552.claim_1": {
+   "id": "A4552.claim_1",
+   "form": "A4552",
+   "paper": "1304.4134",
+   "user": "wzhyhxn",
+   "label": "Lemma 2.1",
+   "original": "Let F(t) be a rational function field, σ : F → F be a field automorphism, and a,b ∈ F with a ≠ 0. Then there is exactly one way how the field automorphism is extended to F(t) subject to the relation σ(t)=a t+b.",
+   "plain": "全局约定为特征零。对应 v1 §2.1 印刷版 Lemma 1。对任意域 F、F 的域自同构 σ 以及 a,b∈F（a≠0），存在唯一的 RatFunc F 的域自同构 τ，限制在常数域上等于 σ，并且 τ(X)=aX+b。原文随后给出的多项式与分式映射公式由环同态性质和这一关系唯一决定，未另加边界限制。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4552.claim_2": {
+   "id": "A4552.claim_2",
+   "form": "A4552",
+   "paper": "1304.4134",
+   "user": "wzhyhxn",
+   "label": "Theorem 2.2",
+   "original": "Let (F,σ) be a difference field, take a rational function field F(t), and extend the automorphism σ from F to F(t) subject to the relation σ(t)=a t+f for some a∈F* and f∈F. Then: 1) Case a=1: const_σ F(t)=const_σ F iff there is no g∈F with σ(g)=g+f. 2) Case f=0: const_σ F(t)=const_σ F iff there is no g∈F*, r>0 with σ(g)=a^r g.",
+   "plain": "全局约定为特征零。对应 v1 §2.2 印刷版 Theorem 1（Karr 定理）。常数集相等被写成逐元素的等价：RatFunc F 中每个 σ-不动点都来自 F 的 σ-不动点。两种情形分别保留 a=1 与 f=0 的蕴含量化，且第二种情形保留 g≠0 与自然数 r>0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4552.claim_3": {
+   "id": "A4552.claim_3",
+   "form": "A4552",
+   "paper": "1304.4134",
+   "user": "wzhyhxn",
+   "label": "Theorem 3.2",
+   "original": "Let (F,σ) be a polynomial ΠΣ*-field over K and consider the difference ring (R,σ) as above. Let g∈F. If σ(g)-g∈R then g∈R.",
+   "plain": "全局约定为特征零。对应 v1 限制到多项式 ΠΣ*-域的小节中印刷版 Theorem 2。PA1304.PolyPiSigma 忠实记录 F=K(x)(p_1)...(p_r)(s_1)...(s_e)、常数域为 K、σ(x)=x+1、σ(p_i)=a_i p_i（a_i∈K(x)*）、σ(s_i)=s_i+f_i（f_i 属于此前的 Laurent/多项式子环），R 为 K(x)[p_i,p_i^{-1}][s_i]，并记录 R 是 F 的分式环且 σ 稳定 R。命题对所有这些数据以及任意 g∈F 陈述。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4552.claim_4": {
+   "id": "A4552.claim_4",
+   "form": "A4552",
+   "paper": "1304.4134",
+   "user": "wzhyhxn",
+   "label": "Theorem 3.4",
+   "original": "Let (F,σ) be a polynomial ΠΣ*-field over K, define R by R=K(x)[p_1,p_1^{-1},...,p_r,p_r^{-1}][s_1,...,s_e], and take an evaluation function ev:R×N→K as given in Lemma 2. Then τ:R→S(K) with τ(f)=<ev(f,k)>_{k≥0} is a difference ring embedding.",
+   "plain": "全局约定为特征零。对应 v1 最后一个小节中印刷版 Theorem 3。ConstructedEvaluation 记录原文构造：有理系数用分子/分母求值且极点处取 0，p_i 用超几何乘积，s_i 用嵌套和，并满足 evaluation function 的迟早环运算与整数次移位性质；BoundingFunction 记录对应 β 的界限。结论将 difference ring embedding 拆为序列上的迟早加法/乘法兼容、迟早整数次移位兼容，以及 τ 在序列芽中的单射性，未把结论削弱为有限范围。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
