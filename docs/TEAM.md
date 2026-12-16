@@ -1,44 +1,36 @@
-# 论文审计台｜新人怎么参与？有事找谁？
+🌐 网站　https://lizaixi01.github.io/paper-audit-desk/<br>
+📦 仓库　https://github.com/lizaixi01/paper-audit-desk
 
-欢迎大家进群 👋 群里消息多，不用从头翻，挑一件感兴趣的事就可以开始啦！
+# 论文审计台招募指南
 
-群里置顶用[新人参与流程图](team/participation.png)，找人帮忙可以转发[我们还缺什么？（2026 年 12 月 16 日）](team/recruitment-2026-12-16.png)。
+欢迎大家加入论文审计台！下面五个方向都缺人，欢迎参与，也欢迎推荐朋友加入～
 
 ## 1. 审计论文
 
-打开[论文审计台](https://lizaixi01.github.io/paper-audit-desk/join)，选个感兴趣的方向，点「复制 AI 参与 prompt」，发给你的 AI 助手，就可以开始审第一篇啦！
+打开[参与页](https://lizaixi01.github.io/paper-audit-desk/join)，把指令发给 AI 就能开始。还缺能用 Lean 补证明、对照原文核实反例的伙伴。对规则和流程有建议，找 @gengmj 和 @群主。
 
-也欢迎接力补证明、找反例。熟悉某篇论文的方向，可以在群里自荐，帮忙对照原文核实反例，看看有没有漏掉前提。
+## 2. 推荐论文
 
-## 2. 推荐论文也能加分 🌟
+欢迎让 AI [批量推荐](https://lizaixi01.github.io/paper-audit-desk/join?section=recommend)还没人审过、适合用 Lean 审计的数学和理论计算机科学论文。别人审完或找到实质性问题，你就能加分！选题找 @群主。
 
-平时读到好论文，想看看里面的定理能不能用 Lean 证出来？只要还没人审过、适合用 Lean 审计，都欢迎推荐，主要是数学和理论计算机科学方向。
+## 3. 项目维护
 
-有一整份论文清单也不用一篇篇填。打开[推荐一篇论文](https://lizaixi01.github.io/paper-audit-desk/join?section=recommend)，点「复制给 AI 的推荐 prompt」，连同清单一起发给你的 AI，让它帮你批量推荐就好。
+审核代码、合并 PR、管理 Issue、清理仓库、整理文档、维护服务器。找 @25SCU 电子鱼、@浩瀚。
 
-我们也需要熟悉各个方向的人帮忙选题。推荐时写一句哪条定理值得查，别人更容易接手。
+## 4. 技术开发与设计
 
-**别人审完你推荐的论文，或在里面找到实质性问题，你就能拿到推荐分**，每篇计一次。
+- 网站前端 → @25SCU 电子鱼、@魏贤臣
+- 后端、MCP、OJ、编译器、调试器 → @26 oo
+- LOGO 设计与视觉细节 → @叶
+- AI 审核、Agent 工具与自动化 → @群主
 
-## 3. 一起维护项目（Maintainer）
+## 5. 宣传与合作
 
-欢迎来帮忙审核代码、合并 PR、管理 Issue。**清理代码仓库、整理文档也很重要！** 比如你刚进群，发现新手指南里有一步看不懂，或者链接打不开，就可以从改这一处开始。
+- 校园宣传、高校博士生和教授合作 → @王栋、@晴天不会
+- 商务合作、AI 基模公司和云服务器厂商对接 → @浩瀚
 
-会排查 GitHub Actions、网站或机器人故障的伙伴也欢迎来帮忙。想一起维护，找 **SCU 电子鱼、浩瀚**。
+感兴趣就来 QQ 群 832636034，直接 @ 对应的负责人吧！
 
-## 4. 宣传与合作
+[新人参与流程图](team/participation.png)　[招募图（2026 年 12 月 16 日）](team/recruitment-2026-12-16.png)
 
-- **高校合作**｜想在学校办场分享会，或者认识对 AI 和数学感兴趣的同学、教授，欢迎帮忙牵个线。找 **王栋、晴天不会** 等负责数学学院宣传与合作的伙伴。
-- **企业合作**｜我们想和 AI 基模公司合作，也需要能长期跑 Lean 的服务器（内存至少 32 GB）。能介绍模型团队或云服务器厂商，找 **浩瀚**。
-
-## 想一起做研究、开发或设计，群里找谁？
-
-- Lean、审计规则与流程研究 → **gengmj**
-- 论文筛选、Agent 工具、AI 审核与评测 → **[Zaixi](https://github.com/lizaixi01)**
-- 后端、MCP、在线判题系统（OJ）、编译器、调试器 → **26精准空弦**
-- 网站前端 → **SCU 电子鱼、魏贤臣**
-- LOGO 设计和视觉细节 → **叶**
-
-在 **QQ 群 832636034** 里直接 @ 对应的人就好。比如「@魏贤臣 我会 React，想帮忙改手机版的任务列表，有什么可以先做的吗？」
-
-招募图里的数字取自北京时间 2026 年 12 月 16 日 16:40 的[命题分工](https://github.com/lizaixi01/paper-audit-desk/blob/47f4bd3d3498a8bfdadfeb8afabc27b8579a82c8/data/owners.json)和[公示记录](https://github.com/lizaixi01/paper-audit-desk/blob/47f4bd3d3498a8bfdadfeb8afabc27b8579a82c8/data/findings.json)。更多招募信息见[贡献榜](https://lizaixi01.github.io/paper-audit-desk/community)下方的「一起来做」。
+招募图数据取自当日 16:40 的[命题分工](https://github.com/lizaixi01/paper-audit-desk/blob/47f4bd3d3498a8bfdadfeb8afabc27b8579a82c8/data/owners.json)和[公示记录](https://github.com/lizaixi01/paper-audit-desk/blob/47f4bd3d3498a8bfdadfeb8afabc27b8579a82c8/data/findings.json)。
