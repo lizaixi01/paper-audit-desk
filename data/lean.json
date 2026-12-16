@@ -78574,7 +78574,7 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0
+    "tries": 1
    },
    "coverage": {
     "results": [
@@ -78642,7 +78642,34 @@
     "harness_version": "unknown",
     "effort": "unknown"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Lemma 3.1",
+     "Lemma 3.2",
+     "Lemma 3.3",
+     "Lemma 3.4",
+     "Proposition 3.5",
+     "Lemma 3.7",
+     "Corollary 3.8",
+     "Theorem 5.1",
+     "Corollary 5.2",
+     "Corollary 5.3",
+     "Corollary 5.4",
+     "Lemma 5.5",
+     "Proposition 5.6",
+     "Corollary 5.7",
+     "Theorem 5.9",
+     "Theorem 5.10",
+     "Corollary 5.11"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2026-12-16T09:01:46Z"
+   }
   },
   "A3964": {
    "id": "A3964",
@@ -828593,8 +828620,17 @@
    "label": "Theorem 1.2",
    "original": "Let L be a set of L lines in R^2. Number of points lying in at least k lines is ≤ C(L^2 k^-3 + L k^-1) (Szemeredi-Trotter).",
    "plain": "平面 Szemerédi–Trotter 界；k≥1（k=0 时左侧在 Lean 中为全体点、无穷，须排除）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3957,
+     "verdict": "problem",
+     "note": "The printed Theorem 1.2 says: “Let 𝔏 be a set of N² lines in ℝ³. Suppose that 𝔏 contains ≲N lines in any plane or any regulus. Suppose that 2 ≤ k ≤ N. Then the number of points that lie in at least k lines is ≲ N³k⁻².” The Lean proposition instead formalises the two-dimensional Szemerédi–Trotter bound (the paper’s Theorem 1.4), with L rather than N², no plane/regulus hypotheses, k ≥ 1 rather than 2 ≤ k ≤ N, and a different right-hand side.",
+     "readback": "There exists a universal constant C > 0 such that, for every finite set L of affine lines in ℝ² and every natural number k ≥ 1, the number of points lying on at least k lines of L is at most C(L²/k³ + L/k).",
+     "at": "2026-12-16T09:01:47Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -828603,7 +828639,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:01:47Z"
   },
   "A3957.claim_10": {
    "id": "A3957.claim_10",
@@ -828961,11 +828998,33 @@
    "label": "Lemma 3.1",
    "original": "p. 2. $b\\ge 2,\\ u,v\\in\\mathbb N:\\quad \\sigma_b(u+v)\\le \\sigma_b(u)+\\sigma_b(v)$.",
    "plain": "任取整数底数 b≥2，两个自然数相加后的数位和不超过它们各自数位和之和。这里也允许输入 0，约定其数位和为 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “For any base b and natural numbers u,v, σ_b(u+v)≤σ_b(u)+σ_b(v).” The Lean proposition uses the same digit-sum operation and inequality, with the standing convention b>1 made explicit.",
+     "readback": "For every base b greater than 1 and all natural numbers u and v, the base-b digit sum of u+v is at most the sum of the base-b digit sums of u and v.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -828985,7 +829044,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_2": {
    "id": "A3962.claim_2",
@@ -828995,11 +829055,33 @@
    "label": "Lemma 3.2",
    "original": "p. 2. $b\\ge 2,\\ x,y\\in\\mathbb N:\\quad \\sigma_b(xy)\\le \\sigma_b(x)\\sigma_b(y)$.",
    "plain": "任取底数 b≥2，两个自然数的乘积的数位和不超过两者数位和的乘积。两个因子都允许为 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “For any base b and natural numbers x and y, σ_b(xy) ≤ σ_b(x)σ_b(y).” The Lean statement preserves the global convention b > 1, the universal quantifiers, and the digit-sum definitions.",
+     "readback": "For every base b > 1 and all natural numbers x and y, the base-b digit sum of the product x*y is at most the product of the base-b digit sums of x and y.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829019,7 +829101,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_3": {
    "id": "A3962.claim_3",
@@ -829029,11 +829112,33 @@
    "label": "Lemma 3.3",
    "original": "p. 3. Harshad prefix $a_0,\\ldots,a_n$ in base $b$: $\\exists\\,a_{n+1}\\ne a_n,\\ a_{n+1}/\\sigma_b(a_{n+1})=a_n\\iff\\exists x\\ge 2,\\ x=\\sigma_b(a_nx)$.",
    "plain": "给定 b 进制下任一合法正整数前缀，末项为 aₙ。能再接一项，当且仅当存在整数 x≥2，使 aₙx 的数位和恰为 x。相邻项必须不同，商必须整除，故用乘法等式表达。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “There exists a term a_{n+1} in the sequence if and only if there exists a solution to x = σ_b(a_nx) with x ≥ 2.” The Lean equivalence uses y = a n * σ_b(y) for the successor and retains the strict successor inequality and the bound x ≥ 2.",
+     "readback": "For every b > 1, every natural-number sequence a, and every n, if a 0 is positive and the transitions through a n satisfy the Harshad-step conditions, then a positive successor y of a n exists exactly when there is a natural x ≥ 2 with x equal to the base-b digit sum of a n*x.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829053,7 +829158,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_4": {
    "id": "A3962.claim_4",
@@ -829063,11 +829169,33 @@
    "label": "Lemma 3.4",
    "original": "p. 3. $\\forall a_n,\\quad \\#\\{y>0:y/\\sigma_b(y)=a_n\\}<\\infty$.",
    "plain": "固定底数 b≥2 和任意自然数 aₙ，满足 y=aₙ·σ_b(y) 的正整数 y 只有有限多个。以存在统一上界表达有限性。按原文的商等式，不排除 y=aₙ 的情形。aₙ=0 时没有正整数解。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “Given a natural number a_n there are only finitely many possible y such that y/σ_b(y)=a_n.” The Lean formulation expresses this finiteness by a uniform bound and uses the equivalent positive-integer equation y = x·σ_b(y), with the paper's global base convention b > 1.",
+     "readback": "For every base b > 1 and every natural number x, there is a natural-number bound M such that every positive y satisfying y = x·σ_b(y) is at most M.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829087,7 +829215,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_5": {
    "id": "A3962.claim_5",
@@ -829097,8 +829226,17 @@
    "label": "Proposition 3.5",
    "original": "p. 4. $T_b(a_0)\\cong T_b(ba_0)$.",
    "plain": "任取底数 b≥2 和正整数起点 a₀。从 a₀ 与从 b·a₀ 出发的两棵有根树同构。顶点是从根沿合法后继关系可达的数，同构须把根送到根并双向保持父子关系。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "problem",
+     "note": "The paper states: “The tree T_b(a_0) is isomorphic to the tree T_b(ba_0),” without restricting a_0 to be positive. The Lean proposition adds the hypothesis 0 < r, so it does not state the printed result for the natural-number root a_0 = 0, even though that additional case is trivial.",
+     "readback": "For every base b > 1 and every strictly positive root r, multiplication by b extends to a bijection of the vertices reachable from r onto those reachable from br, preserving the root and Harshad-tree edges in both directions.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -829121,7 +829259,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_6": {
    "id": "A3962.claim_6",
@@ -829131,11 +829270,33 @@
    "label": "Lemma 3.6",
    "original": "p. 4. Rooted tree $(V,r,E)$, $|V|=\\infty$, $\\forall v,\\ \\#\\{w:E(v,w)\\}<\\infty\\Longrightarrow\\exists (v_n)_{n\\ge 0},\\ v_0=r,\\ E(v_n,v_{n+1})\\ (\\forall n)$.",
    "plain": "任意有根树，若顶点无限、每个顶点只有有限多个孩子，就有一条从根开始的无限路径。树由父到子的关系表示，根没有父节点，每个非根顶点有唯一父节点，且每个顶点都能从根到达。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “An infinite rooted tree in which every vertex has only finitely many children contains an infinite path.” The Lean hypotheses encode the rooted-tree structure and infinitivity explicitly, while the finite-list condition correctly expresses finiteness of each child set.",
+     "readback": "Every infinite rooted tree represented by reachability from r, with no edge into the root, unique parents, infinitely many vertices, and finitely many children at each vertex, admits an injective infinite path starting at r.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829155,7 +829316,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_7": {
    "id": "A3962.claim_7",
@@ -829165,11 +829327,33 @@
    "label": "Lemma 3.7",
    "original": "p. 4. $\\forall x\\in\\mathbb N,\\quad \\sigma_b(x)\\equiv x\\pmod{b-1}$.",
    "plain": "对任意底数 b≥2，每个自然数与它在 b 进制下的数位和模 b−1 同余。包含 x=0 和 b=2。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “For every natural number x, σ_b(x) ≡ x (mod b−1).” The Lean statement matches this exactly under the paper's global convention that the base satisfies b > 1.",
+     "readback": "For every base b > 1 and every natural number x, the base-b digit sum of x is congruent to x modulo b − 1.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829189,7 +829373,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_8": {
    "id": "A3962.claim_8",
@@ -829199,11 +829384,33 @@
    "label": "Corollary 3.8",
    "original": "p. 4. Harshad sequence in base $b$: $\\sigma_b(a_n)\\equiv a_n\\pmod{b-1}$ for every term.",
    "plain": "任一 Harshad 序列中，每一项都与自己的 b 进制数位和模 b−1 同余。包括首项，只要该项已出现即可，无须假设序列能无限延续。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “For every term of a Harshad sequence, σ_b(a_n) ≡ a_n (mod b−1).” The Lean prefix hypothesis supplies precisely the recurrence and inequality conditions through the term being considered, so the indexed formulation is equivalent to the printed corollary.",
+     "readback": "For every base b > 1, every Harshad-sequence prefix through index n has σ_b(a_n) congruent to a_n modulo b − 1.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829223,7 +829430,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_9": {
    "id": "A3962.claim_9",
@@ -829233,11 +829441,33 @@
    "label": "Theorem 5.1",
    "original": "p. 5. $b-1=p^k$ with $p$ prime and $k\\ge1$: $a_n\\not\\equiv1\\pmod{b-1}\\Longrightarrow\\forall m\\ge n+2,\\ a_m\\equiv0\\pmod{b-1}$.",
    "plain": "若 b−1 是素数的正整数次幂，且某项 aₙ 模 b−1 不等于 1，则从第 n+2 项起，所有已存在的项都被 b−1 整除。对任意延续到第 m 项的有限前缀断言。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “Let b−1 be a prime power. If a_n ≠ 1 (mod b−1), then a_m ≡ 0 (mod b−1) for all m ≥ n+2.” The Lean statement requires only a prefix through m, which suffices for each instance of the printed universal conclusion and preserves the strict threshold n + 2.",
+     "readback": "If b > 1, b − 1 is a prime power, and a Harshad sequence has a term a_n not congruent to 1 modulo b − 1, then every later term a_m with m ≥ n + 2 is congruent to 0 modulo b − 1.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829257,7 +829487,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_10": {
    "id": "A3962.claim_10",
@@ -829267,11 +829498,33 @@
    "label": "Corollary 5.2",
    "original": "p. 6. $b-1=p^k$ a prime power: $(\\forall n,\\ a_n\\equiv1\\pmod{b-1})\\lor(\\exists N,\\ \\forall n\\ge N,\\ a_n\\equiv0\\pmod{b-1})$.",
    "plain": "若 b−1 是素数的正整数次幂，则任一无限 Harshad 序列要么每一项都模 b−1 余 1，要么从某项起全部模 b−1 余 0。这里将“从某项起”按无限序列的最终性质理解。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “Let b−1 be a prime power. Given a Harshad sequence (a_n), either a_n≡1 mod b−1 for all n or a_n≡0 mod b−1 for all n from some point on.” The Lean keeps the prime-power condition and the same two alternatives; its Harshad-chain definition also enforces positivity and strict growth at every step.",
+     "readback": "For every base b greater than 1 such that b−1 is a prime power and every infinite Harshad sequence in base b, either every term is congruent to 1 modulo b−1 or there is an N after which every term is congruent to 0 modulo b−1.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829291,7 +829544,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_11": {
    "id": "A3962.claim_11",
@@ -829301,11 +829555,33 @@
    "label": "Corollary 5.3",
    "original": "p. 6. $q=p^k\\mid b-1$ with $p$ prime and $k\\ge1$: $a_n\\not\\equiv1\\pmod q\\Longrightarrow\\forall m\\ge n+2,\\ a_m\\equiv0\\pmod q$.",
    "plain": "任取 b−1 的素数幂因子 q。若第 n 项模 q 不余 1，则任意合法前缀中位于 n+2 及以后的项都被 q 整除。这里不要求 b−1 本身是素数幂。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “Let q=p^k be a prime power dividing b−1 ... If a_n≢1 (mod q), then a_m≡0 (mod q) for all m≥n+2.” Quantifying over prefixes through an arbitrary m≥n+2 is equivalent to the printed conclusion for an infinite sequence, and the strict lower bound m≥n+2 is preserved.",
+     "readback": "For every base b greater than 1, every prime power q dividing b−1, and every finite Harshad prefix ending at index m, if n+2≤m and a_n is not congruent to 1 modulo q, then a_m is congruent to 0 modulo q.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829325,7 +829601,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_12": {
    "id": "A3962.claim_12",
@@ -829335,11 +829612,33 @@
    "label": "Corollary 5.4",
    "original": "p. 6. $b\\ge3$, $b-1=\\prod_{i=1}^t p_i^{e_i}$ (distinct primes), $(a_n)$ infinite: $\\exists n_0,c,\\ c^2\\equiv c,\\ (\\forall n\\ge n_0,\\ a_n\\equiv c),\\ (a_0=1\\Rightarrow c\\not\\equiv1)$, all modulo $b-1$.",
    "plain": "任取 b≥3。任一无限 Harshad 序列从某项起都落在模 b−1 的同一个剩余类 c 中，且 c² 与 c 同余。若首项为 1，这个类还须异于 1 所在的类。原文对 b−1 作素因数分解，这对所有这些 b 都成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “Let b≥3, write b−1=q_1q_2⋯q_t as a product of powers of distinct primes ... Then there are an n_0 and a residue class c modulo b−1 with c^2≡c (mod b−1) such that a_n≡c (mod b−1) for all n≥n_0. If a_0=1, then c≢1 (mod b−1).” The factorization data are not named in Lean, but such a factorization always exists for b−1>0, so the stated proposition is unchanged.",
+     "readback": "For every base b at least 3 and every infinite Harshad sequence in base b, there exist N and c such that c is idempotent modulo b−1, every term from index N onward is congruent to c, and if a_0=1 then c is not congruent to 1 modulo b−1.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829359,7 +829658,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_13": {
    "id": "A3962.claim_13",
@@ -829369,11 +829669,33 @@
    "label": "Lemma 5.5",
    "original": "p. 7. Harshad prefix $a_0,\\ldots,a_n$, $j\\ge1$: $\\sigma_b(a_n)=b^j\\Longrightarrow\\forall i\\in\\{0,\\ldots,n\\},\\ \\sigma_b(a_i)=b^j\\land a_i=a_0b^{ij}$.",
    "plain": "若一段合法前缀末项的数位和是 b 的正整数次幂 bʲ，则从首项到末项，每一项的数位和都等于同一个 bʲ，且第 i 项恰为 a₀·b^(ij)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “Suppose that a_0,a_1,…,a_n are the first n+1 terms of a Harshad sequence in base b, with σ_b(a_n)=b^j for some j≥1,” and concludes both “σ_b(a_i)=b^j” and “a_i=a_0b^{ij}” for i=0,…,n. The Lean preserves both conclusions, the index range, and the requirement j≥1.",
+     "readback": "For every base b greater than 1, finite Harshad prefix a_0 through a_n, and j at least 1, if the digit sum of a_n is b^j, then every earlier term through a_n has digit sum b^j and a_i=a_0·b^(ij) for every i≤n.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829393,7 +829715,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_14": {
    "id": "A3962.claim_14",
@@ -829403,11 +829726,33 @@
    "label": "Proposition 5.6",
    "original": "p. 7. $j\\ge1,\\ \\sigma_b(a_0)=b^j\\Longrightarrow (a_0b^{jn})_{n\\ge0}$ is an infinite base-$b$ Harshad sequence.",
    "plain": "当正整数 a₀ 的数位和等于 bʲ 且 j≥1 时，取第 n 项为 a₀·b^(jn)，就得到一条无限 Harshad 序列。每一步的商都精确等于前项，且相邻项不同。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “If σ_b(a_0)=b^j for some j≥1, then the sequence given by a_n=a_0b^{jn} is an infinite Harshad sequence.” The Lean matches this with x=a_0 and additionally makes the implicit positivity of the starting term explicit, which is necessary for the stated quotient relation.",
+     "readback": "For every base b greater than 1, positive natural number x, and j at least 1, if the base-b digit sum of x is b^j, then the sequence a_n=x·b^(jn) is an infinite Harshad sequence in base b.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829427,7 +829772,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_15": {
    "id": "A3962.claim_15",
@@ -829437,11 +829783,33 @@
    "label": "Corollary 5.7",
    "original": "p. 7. $j\\ge1$. (1) $\\sigma_b(a_n)=b^j\\Rightarrow\\sigma_b(a_0)=b^j\\land(\\forall i\\le n,\\ a_i=a_0b^{ij})$. (2) $\\sigma_b(a_0)=b^j\\Rightarrow(a_0b^{jn})_{n\\ge0}$ is Harshad. In particular, $\\sigma_b(a_0)\\notin b^{\\mathbb N}\\Rightarrow\\forall n,\\ \\sigma_b(a_n)\\notin\\{b^j:j\\ge1\\}$.",
    "plain": "任意前缀中若某项数位和为 bʲ，则首项数位和也是 bʲ，并且到该项为止每一步都乘 bʲ。反过来，首项满足条件时，反复乘 bʲ 就给出一条无限序列。特别地，若首项数位和不是 b 的幂，则任何后续项的数位和都不可能是大于 1 的 b 的幂。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper's corollary says: “If some term a_n has digit sum b^j, then σ_b(a_0) = b^j and a_i = a_0b^{ij} for i = 0,1,...,n,” and also states the converse infinite-ray construction. The Lean conjunction preserves both parts, the condition j ≥ 1, the index range i ≤ n, and the final exclusion of later powers greater than 1.",
+     "readback": "For every b > 1, the statement gives both directions of the power-of-b digit-sum criterion for finite Harshad prefixes, constructs the infinite ray whenever the initial digit sum is b^j with j ≥ 1, and excludes later digit sums b^j with j ≥ 1 when the initial digit sum is not a power of b.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829461,7 +829829,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_16": {
    "id": "A3962.claim_16",
@@ -829471,11 +829840,33 @@
    "label": "Theorem 5.9",
    "original": "p. 8. Harshad sequence of period $L$: $\\forall n\\ge0,\\ a_n\\equiv\\sigma_b(a_{n+1})\\equiv1\\pmod{b-1}$.",
    "plain": "对任意周期 Harshad 序列，当前项和下一项的数位和都与 1 模 b−1 同余。按定义 5.8，周期 L 是使某个固定正整数 k 满足对所有 n 都有 a(n+L)=bᵏ·a(n) 的最小正步长。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “Let (a_n) be a Harshad sequence in base b with period L. Then for all n: a_n ≡ σ_b(a_{n+1}) ≡ 1 mod b-1.” The Lean statement keeps the least-period convention from the paper's definition of period and expresses the displayed chain of congruences as two ModEq assertions.",
+     "readback": "For every b > 1 and every infinite Harshad sequence with least period L and positive scaling exponent k, at every index n the term a n and the digit sum of a (n+1) are congruent modulo b-1, and that digit sum is congruent to 1 modulo b-1.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829495,7 +829886,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_17": {
    "id": "A3962.claim_17",
@@ -829505,11 +829897,33 @@
    "label": "Theorem 5.10",
    "original": "p. 9. Period $L$, $k\\ge1$, $a_{n+L}=b^ka_n$ for all $n$. With $s_n=\\sigma_b(a_n)$, $\\forall n,\\ s_{n+1}\\le s_n\\sigma_b(s_{n+1})\\land s_n\\le s_{n+1}\\sigma_b(b^k/s_{n+1})$.",
    "plain": "取最小周期 L 和对应的正整数 k。记 sₙ 为第 n 项的数位和。对所有 n，下一数位和至多为当前数位和乘以 σ_b(sₙ₊₁)，而当前数位和至多为下一数位和乘以 σ_b(bᵏ/sₙ₊₁)。周期内各步的倍率之积为 bᵏ，故后一式中的商是整数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states the two inequalities “σ_b(a_{n+1}) ≤ σ_b(a_n)σ_b(σ_b(a_{n+1}))” and “σ_b(a_n) ≤ σ_b(a_{n+1})σ_b(b^k/σ_b(a_{n+1})).” The Lean bounds, indices, and least-period hypothesis match; periodicity also makes the displayed digit sum a divisor of b^k, so natural division does not introduce a truncation error.",
+     "readback": "For every b > 1 and every infinite Harshad sequence with least period L and positive scaling exponent k, both printed digit-sum inequalities hold at every n, with the quotient in the second inequality interpreted as natural division.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829529,7 +829943,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3962.claim_18": {
    "id": "A3962.claim_18",
@@ -829539,11 +829954,33 @@
    "label": "Corollary 5.11",
    "original": "p. 9. $b=p^e$ with $p$ prime, $e\\ge1$: no periodic Harshad chain has period $L\\ge2$.",
    "plain": "若底数 b 本身是素数的正整数次幂，就不存在最小周期至少为 2 的 Harshad 序列。周期取定义 5.8 中的最小步长，避免将周期 1 的倍数也算成周期。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 3962,
+     "verdict": "ok",
+     "note": "The paper states: “If b is a prime power, then there are no periodic chains with L ≥ 2.” The Lean statement uses primality of b itself, not b-1, and retains the infinite-chain, positive-parameter, least-period, and L ≥ 2 requirements.",
+     "readback": "For every base b > 1 that is a prime power, there do not exist an infinite Harshad sequence and positive period parameters L and k with least period L at least 2.",
+     "at": "2026-12-16T09:01:46Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 3962,
+    "at": "2026-12-16T09:01:46Z",
+    "module": "Audit.A3962",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "qinruizhang001-hash",
@@ -829563,7 +830000,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T09:01:46Z"
   },
   "A3964.claim_1": {
    "id": "A3964.claim_1",
