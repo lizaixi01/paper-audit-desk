@@ -189124,7 +189124,7 @@
     }
    },
    "frozen_at": "2026-12-13T09:55:43Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -189132,13 +189132,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The Section 2 display F*(u) = max_z z^T u - τ KL(z||a) = τ⟨e^{u/τ},a⟩ - a^T1 (and the G* analogue) omits a factor τ on the constant term: the maximizer z = a⊙e^{u/τ} gives τ⟨e^{u/τ},a⟩ - τ a^T1, which the Lean file proves as UconjMax/Uconj, while refute_claim_13 kills the printed constant. This is a single-constant slip in a term independent of u,v, so it cancels in the Fenchel dual and the reduction to h(u,v) in eq. (5) is unchanged (prove_claim_14 shows the printed and corrected duals have exactly the same maximizers/minimizers of h). The main theorem, Corollary 1, is unaffected: it rests on h, Theorem 1 and Theorem 2, whose Lean counterparts (prove_claim_1, prove_claim_9, prove_claim_18) go through with the paper's own h.",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=2, tau=1/2, A=[Fraction(1, 1), Fraction(1, 1)], u=[Fraction(0, 1), Fraction(0, 1)]\nPrinted F*(u) = tau*<exp(u/tau),A> - sum(A) = -1\nKL(z||A) at z=(1,1) = 0\nObjective z^T u - tau*KL(z||A) at z=(1,1) = 0\nPrinted value -1 < feasible objective 0, so the printed value cannot be the maximum.\nTrue maximum (with tau*sum(A)) = 0\nPrinted statement fails on this instance: feasible value exceeds printed F*.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\n\n# Paper Section 2 definitions:\n# KL(z||A) = sum_i z_i*log(z_i/A_i) - z_i + A_i\n# F*(u) = max_z z^T u - tau*KL(z||A)\n#           printed as: tau*<exp(u/tau), A> - A^T 1\n# Instance from the Lean refutation of claim_13:\n# n=2, tau=1/2, A=B=(1,1), cost=0, u=v=(0,0)\n\ntau = Fraction(1, 2)\nn = 2\nA = [Fraction(1), Fraction(1)]\nu = [Fraction(0), Fraction(0)]\n\n# exp(u_i/tau) = exp(0) = 1 exactly\nexp_u_tau = [Fraction(1), Fraction(1)]  # exp(0)=1\n\n# Printed value: tau * sum_i exp(u_i/tau)*A_i - sum_i A_i\nprinted = tau * sum(e * a for e, a in zip(exp_u_tau, A)) - sum(A)\n# = (1/2)*2 - 2 = -1\n\nprint(f\"n={n}, tau={tau}, A={A}, u={u}\")\nprint(f\"Printed F*(u) = tau*<exp(u/tau),A> - sum(A) = {printed}\")\n\n# Evaluate the true objective at the feasible point z=(1,1).\n# KL term per coordinate: z*log(z/A) - z + A with z=A=1:\n# log(1)=0, so term = 1*0 - 1 + 1 = 0 exactly. Hence KL=0.\nz = [Fraction(1), Fraction(1)]\nlog_z_div_A = [Fraction(0), Fraction(0)]  # log(1/1)=0\nkl = sum(zi * l - zi + ai for zi, l, ai in zip(z, log_z_div_A, A))\nobjective_at_z = sum(zi * ui for zi, ui in zip(z, u)) - tau * kl\n\nprint(f\"KL(z||A) at z=(1,1) = {kl}\")\nprint(f\"Objective z^T u - tau*KL(z||A) at z=(1,1) = {objective_at_z}\")\nprint(f\"Printed value {printed} < feasible objective {objective_at_z}, \"\n      \"so the printed value cannot be the maximum.\")\n\n# The true maximum, attained at z_i = A_i*exp(u_i/tau)=1, is 0:\n# tau*<exp(u/tau),A> - tau*sum(A) = 1 - 1 = 0 (printed formula misses tau on sum(A)).\ntrue_max = tau * sum(e * a for e, a in zip(exp_u_tau, A)) - tau * sum(A)\nprint(f\"True maximum (with tau*sum(A)) = {true_max}\")\n\nif objective_at_z > printed:\n    print(\"Printed statement fails on this instance: feasible value exceeds printed F*.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T03:38:38Z",
+    "passed": true,
+    "publish_at": "2026-12-16T03:38:38Z"
    }
   },
   "A2710.claim_14": {
