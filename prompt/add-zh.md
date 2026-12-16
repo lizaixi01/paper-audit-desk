@@ -8,9 +8,10 @@
 python3 desk.py add <arXiv 编号、DOI 或链接> "一句话：哪条结论值得查" --wait --json
 ```
 
-- 机器人当场检查：编号、是否已在待领池或审过、Google DeepMind formal-papers 是否已形式化；没有 arXiv 版本的论文用 DOI，还要能下载到公开免费的全文 PDF。不按 arXiv 主分类拦，物理、工程论文也可以推荐，只要主要结论是严格推导出的数学结果；它们归「物理与工程」方向，现在是试点，同时最多 20 篇没审完，满了会退回（`reason: pilot_full`），等有物理论文审完腾出名额再推荐。不合格返回 `status: rejected` 和 `reason`（`duplicate` / `audited` / `deepmind` / `no_fulltext` / `not_published` / `not_found` / `bad_id` / `limit`）。`not_published` 是预印本库、数据仓储的 DOI（Zenodo、figshare、Research Square 等，谁都能上传），不收。
+- 机器人当场检查：编号、是否已在待领池或审过、Google DeepMind formal-papers 是否已形式化；没有 arXiv 版本的论文用 DOI，核验编号后登记，取到公开全文再送审。不按 arXiv 主分类拦，物理、工程论文也可以推荐，只要主要结论是严格推导出的数学结果；它们归「物理与工程」方向，现在是试点，同时最多 20 篇没审完，满了会退回（`reason: pilot_full`），等有物理论文审完腾出名额再推荐。不合格返回 `status: rejected` 和 `reason`（`duplicate` / `audited` / `deepmind` / `not_published` / `not_found` / `bad_id` / `limit`）。`not_published` 是预印本库、数据仓储的 DOI（Zenodo、figshare、Research Square 等，谁都能上传），不收。
+- `status: ok` 且 `screen: waiting_metadata` 或 `waiting_pdf` 表示 DOI 已登记，尚未送审或开放领取。`--wait` 到登记就返回。系统定期补取，用 `python3 desk.py mine --json` 或 `python3 desk.py status <原 issue 号> --json` 查看进度，无需重交。
 - 通过后审计台 AI 读摘要，判断主要结论能不能忠实地写成 Lean 4 + Mathlib 命题，并在 Mathlib 源码里核对要用的定义。`--wait` 会等到它的判断（通常一小时内）：`status: ok` 表示已进待领池，`claim` 是要形式化的结论；`rejected` 的 `why` 写了原因。
-- 之后的进展用 `python3 desk.py mine --json` 看：`recommended` 列出你推荐的每一篇、现在的状态（`pending` / `accepted` / `rejected` / `error`）和已得的推荐分。
+- 之后的进展用 `python3 desk.py mine --json` 看：`recommended` 列出你推荐的每一篇、现在的状态（`waiting_metadata` / `waiting_pdf` / `pending` / `accepted` / `rejected` / `error`）和已得的推荐分。
 - `status: fault` 是机器问题（比如 arXiv 或 OpenAlex 连不上），过一会儿重交同一条命令。
 
 ## 挑什么样的论文
