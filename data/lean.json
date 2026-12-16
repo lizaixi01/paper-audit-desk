@@ -100045,6 +100045,45 @@
     "harness_signal": "DSH_SESSION_ID",
     "harness_confidence": "medium"
    }
+  },
+  "A4421": {
+   "id": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "issue": 4421,
+   "at": "2026-12-16T06:04:44Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Problem 1.1 (main question)",
+     "why": "该条是疑问形式的问题陈述（For what p>0 is α(K_p(n,r)) = C(n-1,r-1) with high probability?），不是可判真假的结论；其完整答案（双侧尖锐阈值与星族唯一性）即 Theorem 1.2，已在 claim_1 中编码并记 open，阈值函数 p_c 的定义亦包含在 claim_1 的 original/plain 中，故不单独立条。"
+    }
+   ],
+   "agent": {
+    "model": "muse-ember-1.1",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "max"
+   },
+   "package": true
+  },
+  "A4346s18": {
+   "id": "A4346s18",
+   "paper": "1708.01434",
+   "user": "fat-old-eight",
+   "issue": 4417,
+   "at": "2026-12-16T06:05:01Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A4346.claim_18",
+   "agent": {
+    "model": "deepseek-v4.1-flash",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   }
   }
  },
  "claims": {
@@ -920614,6 +920653,236 @@
    "paper": "1708.01434",
    "user": "fat-old-eight",
    "label": "§6, p. 11, strict inequality preceding Conjecture 6.1",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4421.claim_1": {
+   "id": "A4421.claim_1",
+   "form": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "label": "Theorem 1.2",
+   "original": "Fix a real number $\\eps>0$ and let $r=r(n)$ be a natural number such that $2 \\le r(n) = o(n^{1/3})$. Then as $n \\to \\infty$, $\\P \\left(\\alpha (K_p(n,r)) = \\binom{n-1}{r-1} \\right) \\to 1$ if $p \\ge (1+\\eps)p_c(n,r)$; $\\to 0$ if $p \\le (1-\\eps)p_c(n,r)$; where $p_c(n,r) = \\frac{(r+1) \\log{n} - r\\log{r}}{\\binom{n-1}{r-1}}$. Furthermore, when $p \\ge (1+\\eps)p_c$, with high probability, the only independent sets of size $\\binom{n-1}{r-1}$ in $K_p(n,r)$ are the trivial ones, namely, stars.（Theorem 1.2 照印刷版）",
+   "plain": "编码：顶点 kneserVerts、边 kneserEdges、随机子图按保留边子集加权、独立数 kneserAlpha、星族 isStarFam、阈值 pcFun；probAlphaEq 与 probAllStars 编码两个侧条件的概率极限和星族唯一性。量词照印刷渐近读法：ε>0 固定、rseq 最终满足 2≤rseq 且 rseq=o(n^{1/3})、pseq 逐 n 取值于 [0,1]，上侧条件最终成立蕴含独立数等于 N 的概率趋于 1 且全部最大独立集皆星族的概率趋于 1，下侧条件最终成立蕴含该概率趋于 0。此前单独立条的归一化与 Markov 计数等证明步（非编号结论）不再入包；Lemma 3.1 单列为 claim_7。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4421.claim_2": {
+   "id": "A4421.claim_2",
+   "form": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "label": "Proposition 2.1",
+   "original": "For any $\\C{A} \\subset \\nr$, $e(\\C{A}) \\ge \\binom{|\\C{A}|}{2} - \\sum_{x \\in [n]} \\binom{|\\C{A}_x|}{2}$.（Proposition 2.1 照印刷版；e(A) 为 A 在 K(n,r) 中诱导的边数，A_x 为 A 中含 x 的子族）",
+   "plain": "编码：A 为 Finset (Finset (Fin n)) 且 A⊆kneserVerts n r；e(A) 编码为 A.powersetCard 2 中两元子族 {s,t}（s≠t）不交的个数（过滤计数）。印刷不等式在自然数下直接写会遇截断减法，故等价重排为 C(|A|,2) ≤ e(A) + Σ_x C(|A_x|,2)（整数上等价、不改变内容），已 prove：不交二元子族与非不交子族划分全部二元子族，非不交子族每个都含于某个 A_x 的二元子族，并集得界。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 4421,
+    "at": "2026-12-16T06:04:44Z",
+    "module": "Audit.A4421",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "muse-ember-1.1",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4421.claim_3": {
+   "id": "A4421.claim_3",
+   "form": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "label": "Proposition 2.2",
+   "original": "For all $n \\in \\nat$, $\\sqrt{2\\pi n} \\left( \\frac{n}{e} \\right)^n \\le n! \\le e^{1/12n} \\sqrt{2\\pi n} \\left( \\frac{n}{e} \\right)^n$.（Proposition 2.2 照印刷版）",
+   "plain": "编码：∀ n:ℕ, 0<n → 双侧界（左 √(2πn)·(n/e)^n ≤ n!，右 n! ≤ exp(1/(12n))·√(2πn)·(n/e)^n）。读法：本文自然数按正整数读——1/(12n) 在 n=0 无意义，且 Proposition 2.3 的 (n/r)^r 亦以正整数为语境。已 prove：下界用 Mathlib 的 Stirling.le_factorial_stirling；上界由 Robbins 步进界 log_stirlingSeq_sdiff_le 沿 n→n+m 望远镜、取极限 log stirlingSeq n ≤ log√π + 1/(12n) 后指数化得到。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 4421,
+    "at": "2026-12-16T06:04:44Z",
+    "module": "Audit.A4421",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "muse-ember-1.1",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4421.claim_4": {
+   "id": "A4421.claim_4",
+   "form": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "label": "Proposition 2.3",
+   "original": "For all $n, r \\in \\nat$, $\\left(\\frac{n}{r} \\right) ^{r} \\le \\binom{n}{r} \\le \\frac{n^r}{r!} \\le \\left(\\frac{en}{r} \\right) ^{r}$.（Proposition 2.3 照印刷版：对全部正整数 n、r，无 r≤n 限定）",
+   "plain": "照印刷版编码：对全部正整数 n、r（0<n、0<r 为本文自然数约定）三段链成立，商为实数、组合数为 Nat.choose 的实数像。该印刷版为假：n=1、r=2 时左端 (1/2)^2=1/4 而 C(1,2)=0，附 refute。疑印刷省略 r≤n 约定（第 2 节语境默认 r≤n），此处按 as-printed 只写印刷版、不另写本意版，仅在此指出疑似笔误。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 4421,
+    "at": "2026-12-16T06:04:44Z",
+    "module": "Audit.A4421",
+    "name": "refute_claim_4",
+    "agent": {
+     "model": "muse-ember-1.1",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4421.claim_5": {
+   "id": "A4421.claim_5",
+   "form": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "label": "Proposition 2.4",
+   "original": "For every $x\\in \\R$ such that $|x| \\le 1/2$, $e^{x - x^2} \\le 1 + x \\le e^x$.（Proposition 2.4 照印刷版）",
+   "plain": "编码：∀ x:ℝ, |x|≤1/2 → exp(x−x^2) ≤ 1+x ∧ 1+x ≤ exp(x)。已 prove：右段为 Real.add_one_le_exp；左段等价于 log(1+x) ≥ x−x^2，对 φ(x)=log(1+x)−x+x^2 在 [−1/2,0] 上抗单调、[0,1/2] 上单调（φ'(x)=x(1+2x)/(1+x)，antitoneOn/monotoneOn_of_deriv），φ(0)=0 得证。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 4421,
+    "at": "2026-12-16T06:04:44Z",
+    "module": "Audit.A4421",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "muse-ember-1.1",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4421.claim_6": {
+   "id": "A4421.claim_6",
+   "form": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "label": "Proposition 2.5",
+   "original": "If $r = r(n) = o(n^{1/2})$, then $\\NN - \\MM = o(\\NN)$. Furthermore, if $r = o(n^{1/3})$, then $\\NN - \\MM = o(\\NN/r)$.（Proposition 2.5 照印刷版；N=C(n−1,r−1)，M=C(n−r−1,r−1)）",
+   "plain": "编码：N、M 按印刷自然数表达式转实数，差为实数差；渐近结论用 IsLittleO atTop（第一段分母为 N 本身，第二段为 N/rseq）。已附证明：有限界 N-M≤r(r-1)/(n-1)·N 由内部辅助定理（望远镜恒等式、逐项界、吸收恒等式，均不单独立条）拼装，再由 r^2/(n-1)、r^3/(n-1) 趋零挤压得到两段。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 4421,
+    "at": "2026-12-16T06:04:44Z",
+    "module": "Audit.A4421",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "muse-ember-1.1",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4421.claim_7": {
+   "id": "A4421.claim_7",
+   "form": "A4421",
+   "paper": "1408.1288",
+   "user": "ff66ccff",
+   "label": "Lemma 3.1",
+   "original": "(Section 3, Case 3 setting) Let 0<ε<1/2 and p=(1+ε)p_c(n,r), r≤log n. For a family A in [n]^(r) write α_x=|A_x|/N where N=C(n-1,r-1) and A_x is the subfamily of sets containing x; note ∑_x α_x=r. Let A satisfy |A|=N and d(A)<(1-ε/2)N/(r+1), and let D=D_A be the set of x∈[n] with α_x≥(log n)^{-2}. Lemma 3.1. Fix D=D_A and the values of |A_x| for x∈D. Subject to these restrictions, the expected number of families A in [n]^(r) of maximum degree at most (1-ε/2)N/(r+1) which induce independent sets in K_p(n,r) is at most (r/n)^{(3/10+o(1))N}.",
+   "plain": "编码读法（第 3 节 Case 3 设定带入引理）：ε∈(0,1/2) 固定，p=(1+ε)·pcFun n r；bigN 为 N=C(n-1,r-1)，starDeg A x 为 |A_x|，DA 为 α_x=|A_x|/N≥(log n)^{-2} 的 x 集（以 Real.rpow (log n) (-2) 表示阈值）。expectedIndepCount 按保留边子集 S 加权 p^|S|(1-p)^{|E|-|S|}，再乘以在 S 中独立、基数 N、最大度≤(1-ε/2)N/(r+1)、且其 DA 与 D 相同、D 上星度与固定剖面相同的族个数。引理量化为：对每个满足基数与最大度前提的参照族 A，固定其 DA 与星度，期望数受右端控制；Case 3 区间为最终 2≤rseq n、(rseq n:ℝ)≤log n、2≤n；把 o(1) 读成对每个 δ>0 最终不超过 (r/n)^{3/10-δ} 次幂（沿用已过审写法的读法）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4346s18.claim_1": {
+   "id": "A4346s18.claim_1",
+   "form": "A4346s18",
+   "paper": "1708.01434",
+   "user": "fat-old-eight",
+   "label": "§6, p. 11, opening positive influence bound",
    "original": "",
    "plain": "",
    "status": "second",
