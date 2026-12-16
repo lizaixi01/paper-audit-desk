@@ -9881,7 +9881,7 @@
    "user": "gengmj",
    "points": 404,
    "todo": 5,
-   "wait": 22,
+   "wait": 23,
    "done": 49,
    "act_papers": 5,
    "claimed": 0,
@@ -10221,6 +10221,11 @@
        "label": "Lemma 3.6"
       },
       {
+       "id": "A3370.claim_6",
+       "k": "refuted_wait",
+       "label": "Lemma 4.4"
+      },
+      {
        "id": "A3370.claim_7",
        "k": "refuted_wait",
        "label": "Lemma 4.5"
@@ -10430,13 +10435,6 @@
        "matched": false
       },
       {
-       "id": "A3370.claim_6",
-       "label": "Lemma 4.4",
-       "why": "The τ-range hypothesis. Audit.A3370.claim_6: `∀ (τ : ℝ), 0 < τ → τ < 1 / 2 →` (strict positivity, τ = 0 excluded). Audit.A3370s6.claim_1: `∀ (τ : ℝ), 0 ≤ τ → τ < 1 / 2 →` (τ = 0 allowed). Everything else matches up to harmless encoding choices: `∑ r : Setoid (Fin (2 * n))` vs `∑ r ∈ Finset.univ.filt；In Audit.A3370.claim_6, τ is quantified as `∀ (τ : ℝ), 0 < τ → τ < 1 / 2 →`, whereas in Audit.A3370s6.claim_1, it is quantified as `∀ (τ : ℝ), 0 ≤ τ → τ < 1 / 2 →`.",
-       "replacement": "A5113",
-       "matched": false
-      },
-      {
        "id": "A3370.claim_9",
        "label": "Lemma 4.9",
        "why": "Printed: 'For each $k \\le n-1$, $f$ obeys $f(k+1) - f(k) \\ge f(k) - f(k-1)$', with 'f(k) := N^k |T|^{2n-k} [(2n-1) \\ldots (2n-2k+1)] [G(2)]^{k-1} G(2n-2k+2)' and the proof restricting to '1 \\le k \\le n-1'. The k = 1 instance therefore involves f(0), whose printed factor is [G(2)]^{-1}; in Lean the exponent (k-1) is ℕ subtraction, so f_conv(...,0) contains G_u(τ/(1-τ)) 2 ^ 0 = 1 instead of 1/G(2). Since G(2) = τ/(1-τ) ≠ 1 on the stated τ-range, the k = 1 case of the Lean statement is a genuinely ",
@@ -10455,11 +10453,11 @@
       0,
       1,
       0,
-      7,
+      8,
       8
      ],
      "todo": 0,
-     "wait": 8,
+     "wait": 9,
      "done": 8,
      "act": false
     },
@@ -30732,8 +30730,8 @@
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
    "points": 1672,
-   "todo": 44,
-   "wait": 1435,
+   "todo": 45,
+   "wait": 1434,
    "done": 2339,
    "act_papers": 6,
    "claimed": 3,
@@ -30797,6 +30795,12 @@
        "why": "The printed specialization says: “When α=1, the generalized Lehmer-Euler numbers W_{r,n} are reduced as” the displayed general-r finite-sum formula. The Lean claim instead compares the original r=3 sequence W with highL 1 1 n, which uses r=1 and reduces to the coefficients of e^(-t), so it does not "
       },
       {
+       "id": "A4014.claim_86",
+       "k": "disputed",
+       "label": "Theorem 4 proof, final complex values for 3n",
+       "why": "The supplied paper source says “[proof omitted]” for Theorem 4 and does not contain these final complex-value displays. Although the Lean formulas are internally meaningful and mathematically consistent in tested boundary cases, the printed constants, factors, and n≥1 restriction cannot be compared "
+      },
+      {
        "id": "A4014.claim_87",
        "k": "disputed",
        "label": "Theorem 4 proof, final complex values for 3n+1 and 3n+2",
@@ -30811,11 +30815,6 @@
        "id": "A4014.claim_68",
        "k": "pending",
        "label": "§5, specialization to r=3 as printed"
-      },
-      {
-       "id": "A4014.claim_86",
-       "k": "appealing",
-       "label": "Theorem 4 proof, final complex values for 3n"
       },
       {
        "id": "A3244.claim_13",
@@ -32476,8 +32475,8 @@
       88,
       211
      ],
-     "todo": 10,
-     "wait": 91,
+     "todo": 11,
+     "wait": 90,
      "done": 211,
      "act": true
     },
@@ -53035,17 +53034,6 @@
    ],
    "duties": [
     {
-     "id": "A4405.claim_2",
-     "k": "duty",
-     "paper": "1712.03535",
-     "title": "The minimum forcing number of perfect matchings in the hypercube",
-     "next": "python3 desk.py second A4405.claim_2 second.lean --wait --json",
-     "say": "复核：只照论文原文把 Theorem 1 写成 def claim_1 : Prop，不看原版 Lean",
-     "label": "Theorem 1",
-     "since": "2026-12-16T13:58:31Z",
-     "until": "2026-12-17T13:58:31Z"
-    },
-    {
      "id": "A1983s2.claim_1",
      "k": "peer_equiv",
      "paper": "1509.07256",
@@ -53514,6 +53502,16 @@
      "say": "证明你的第二版和原版等价，证出来拿复核分",
      "label": "Lemma 1",
      "of": "A4405.claim_1"
+    },
+    {
+     "id": "A4405s2.claim_1",
+     "k": "peer_equiv",
+     "paper": "1712.03535",
+     "title": "The minimum forcing number of perfect matchings in the hypercube",
+     "next": "python3 desk.py equiv A4405.claim_2 A4405s2.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Theorem 1",
+     "of": "A4405.claim_2"
     }
    ]
   },
