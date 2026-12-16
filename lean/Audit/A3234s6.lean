@@ -4,48 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3234s6
 
-noncomputable def matchingPolynomialKnn (n : ℕ) (x : ℝ) : ℝ :=
-  ∑ k ∈ Finset.range (n + 1), ((Nat.choose n k : ℝ) ^ 2 * (Nat.factorial k : ℝ)) * x ^ k
+open Classical in
+noncomputable def matchingsK (n : ℕ) : Finset (Finset (Fin n × Fin n)) :=
+  (Finset.univ : Finset (Fin n × Fin n)).powerset.filter fun H =>
+    ∀ e₁ ∈ H, ∀ e₂ ∈ H, e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2
 
-noncomputable def betaVal (t : ℕ) (x : ℝ) : ℝ :=
-  1 + (t : ℝ) * x
+noncomputable def matchingPolyK (n : ℕ) (lam : ℝ) : ℝ :=
+  (matchingsK n).sum fun H => lam ^ H.card
 
-noncomputable def alphaM_Kdd (d : ℕ) (x : ℝ) : ℝ :=
-  x * deriv (matchingPolynomialKnn d) x / ((d : ℝ) ^ 2 * matchingPolynomialKnn d x)
+noncomputable def alphaMK (d : ℕ) (lam : ℝ) : ℝ :=
+  ((matchingsK d).sum fun H => (H.card : ℝ) * lam ^ H.card) /
+    ((d : ℝ) ^ 2 * matchingPolyK d lam)
 
-noncomputable def lamPair (d : ℕ) (x : ℝ) : ℕ → ℝ × ℝ
-  | 0 =>
-      ((x + ((d : ℝ) - 1) * x ^ 2
-        - alphaM_Kdd d x * betaVal (d - 1) x * betaVal d x)
-        / (((d : ℝ) - 1) * x), 0)
-  | (m + 1) =>
-      let curr := (lamPair d x m).1
-      let nxt := (lamPair d x m).2
-      let j : ℕ := d - 2 - m
-      let jr : ℝ := (j : ℝ)
-      let prev :=
-        (- alphaM_Kdd d x * betaVal j x * (betaVal j x + jr * x / ((d : ℝ) - 1))
-          + jr * x * betaVal j x / ((d : ℝ) - 1)
-          + curr * ((d : ℝ) - 1 - jr + jr ^ 2 * x) / ((d : ℝ) - 1)
-          - nxt * ((d : ℝ) - 1 - jr) / ((d : ℝ) - 1))
-        * (((d : ℝ) - 1) / (jr ^ 2 * x))
-      (prev, curr)
+noncomputable def beta (t : ℕ) (lam : ℝ) : ℝ :=
+  1 + (t : ℝ) * lam
 
-noncomputable def LambdaVal (d : ℕ) (x : ℝ) (t : ℕ) : ℝ :=
-  if t = d - 1 then 0 else (lamPair d x (d - 2 - t)).1
+def equalityDC (d : ℕ) (lam : ℝ) (Lam : ℕ → ℝ) (i : ℕ) : Prop :=
+  alphaMK d lam * beta i lam * (beta i lam + (i : ℝ) * lam / ((d : ℝ) - 1)) -
+    (i : ℝ) * lam * beta i lam / ((d : ℝ) - 1) +
+    Lam (i - 1) * ((i : ℝ) ^ 2 * lam / ((d : ℝ) - 1)) -
+    Lam i * (((d : ℝ) - 1 - (i : ℝ) + (i : ℝ) ^ 2 * lam) / ((d : ℝ) - 1)) +
+    Lam (i + 1) * (((d : ℝ) - 1 - (i : ℝ)) / ((d : ℝ) - 1)) = 0
 
-noncomputable def F_d (d : ℕ) (x : ℝ) (t : ℕ) : ℝ :=
-  (t : ℝ) * (x * (1 - (d : ℝ) * alphaM_Kdd d x)
-    + LambdaVal d x t - LambdaVal d x (t - 1))
+noncomputable def Fval (d : ℕ) (lam : ℝ) (Lam : ℕ → ℝ) (t : ℕ) : ℝ :=
+  (t : ℝ) * (lam * (1 - (d : ℝ) * alphaMK d lam) + Lam t - Lam (t - 1))
 
+/-- Claim 2 of arXiv 1508.04675v4: explicit formula for F_d(t). -/
 def claim_1 : Prop :=
-  ∀ (d : ℕ) (x : ℝ) (t : ℕ),
-    d ≥ 2 → x > 0 → 1 ≤ t → t ≤ d - 1 →
-    F_d d x t =
-      (t : ℝ) * ((d : ℝ) - 1) / matchingPolynomialKnn d x
-      * ∑ ℓ ∈ Finset.Icc (t - 1) (d - 2),
-          ((Nat.factorial (d - 1 - t) : ℝ)
-            / (Nat.factorial (ℓ + 1 - t) : ℝ))
-          * x ^ (d - ℓ) * matchingPolynomialKnn ℓ x
+  ∀ (d : ℕ), 2 ≤ d →
+    ∀ (lam : ℝ), 0 < lam →
+      ∀ (Lam : ℕ → ℝ),
+        Lam (d - 1) = 0 →
+        (∀ i : ℕ, 1 ≤ i → i ≤ d - 1 → equalityDC d lam Lam i) →
+        ∀ (t : ℕ), 1 ≤ t → t ≤ d - 1 →
+          Fval d lam Lam t =
+            ((t : ℝ) * ((d : ℝ) - 1) / matchingPolyK d lam) *
+              ((Finset.Icc (t - 1) (d - 2)).sum (fun l =>
+                ((Nat.factorial (d - 1 - t) : ℝ) / (Nat.factorial (l + 1 - t) : ℝ)) *
+                  lam ^ (d - l) * matchingPolyK l lam))
 
 end Audit.A3234s6

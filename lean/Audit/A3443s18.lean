@@ -4,39 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s18
 
-def hamWeight {F : Type*} [Field F] [DecidableEq F] {n : ℕ} (c : Fin n → F) : ℕ :=
-  (Finset.univ.filter fun i => c i ≠ 0).card
-
-noncomputable def codewordMap (F E : Type*) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] (θ : E) (n : ℕ) (β : E) : Fin n → F :=
-  fun i => Algebra.trace F E (β * θ ^ (i : ℕ))
-
-noncomputable def codeFinset (F E : Type*) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [Fintype E] [DecidableEq F] (θ : E) (n : ℕ) : Finset (Fin n → F) :=
-  Finset.univ.image fun β : E => codewordMap F E θ n β
-
-noncomputable def weightEnum (F E : Type*) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [Fintype E] [DecidableEq F] [DecidableEq E] (θ : E) (n : ℕ) : Polynomial ℤ :=
-  ∑ c ∈ codeFinset F E θ n, Polynomial.X ^ hamWeight c
-
-noncomputable def wLower (q r N : ℕ) : ℕ :=
-  ⌊(((q : ℝ) - 1) * ((r : ℝ) - Real.sqrt (r : ℝ))) / ((N : ℝ) * (q : ℝ))⌋₊
-
-noncomputable def wUpper (q r N : ℕ) : ℕ :=
-  ⌊(((q : ℝ) - 1) * ((r : ℝ) + Real.sqrt (r : ℝ))) / ((q : ℝ) * (N : ℝ))⌋₊
-
 def claim_1 : Prop :=
-  ∀ (p s m N q r : ℕ) (F E : Type*) [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [Fintype F] [Fintype E] [DecidableEq F] [DecidableEq E],
-    Nat.Prime p → 0 < s → 0 < m → 0 < N → q = p ^ s → r = q ^ m →
-    Fintype.card F = q → Fintype.card E = r → Module.finrank F E = m →
-    CharP F p → CharP E p → N ∣ r - 1 →
-    Nat.gcd ((r - 1) / (q - 1)) N = 2 →
-    ∀ α : E, orderOf α = r - 1 →
-      (r - 1) / N = (q ^ m - 1) / N ∧
-      Module.finrank F ↥(Submodule.span F (Set.range fun β : E => codewordMap F E (α ^ N) ((r - 1) / N) β)) = m ∧
-      (wLower q r N : ℝ) = ((q : ℝ) - 1) * ((r : ℝ) - Real.sqrt (r : ℝ)) / ((N : ℝ) * (q : ℝ)) ∧
-      (wUpper q r N : ℝ) = ((q : ℝ) - 1) * ((r : ℝ) + Real.sqrt (r : ℝ)) / ((q : ℝ) * (N : ℝ)) ∧
-      (∀ c ∈ codeFinset F E (α ^ N) ((r - 1) / N), c ≠ 0 → wLower q r N ≤ hamWeight c) ∧
-      (∃ c ∈ codeFinset F E (α ^ N) ((r - 1) / N), c ≠ 0 ∧ hamWeight c = wLower q r N) ∧
-      weightEnum F E (α ^ N) ((r - 1) / N) =
-        1 + Polynomial.C (((r - 1) / 2 : ℕ) : ℤ) * Polynomial.X ^ (wLower q r N) +
-          Polynomial.C (((r - 1) / 2 : ℕ) : ℤ) * Polynomial.X ^ (wUpper q r N)
+  ∀ (p s m N : ℕ), Nat.Prime p → 0 < s → 0 < m →
+    let q : ℕ := p ^ s
+    let r : ℕ := q ^ m
+    0 < N → N ∣ r - 1 → Nat.gcd ((r - 1) / (q - 1)) N = 2 →
+    ∀ (K L : Type) [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L],
+      Fintype.card K = q → Fintype.card L = r →
+      ∀ (α : L), IsPrimitiveRoot α (r - 1) →
+      let n : ℕ := (q ^ m - 1) / N
+      let θ : L := α ^ N
+      let C : Set (Fin n → K) :=
+        Set.range (fun β : L => fun i : Fin n => Algebra.trace K L (β * θ ^ (i : ℕ)))
+      let d : ℕ := (q - 1) * (r - Nat.sqrt r) / (N * q)
+      let A : ℕ → ℕ :=
+        fun i : ℕ => Set.ncard {c : Fin n → K | c ∈ C ∧ Set.ncard {j : Fin n | c j ≠ 0} = i}
+      (∃ V : Submodule K (Fin n → K), (V : Set (Fin n → K)) = C ∧ Module.finrank K V = m) ∧
+      ((∀ c₁ ∈ C, ∀ c₂ ∈ C, c₁ ≠ c₂ → d ≤ Set.ncard {j : Fin n | c₁ j ≠ c₂ j}) ∧
+        (∃ c₁ ∈ C, ∃ c₂ ∈ C, c₁ ≠ c₂ ∧ Set.ncard {j : Fin n | c₁ j ≠ c₂ j} = d)) ∧
+      Set.ncard {w : ℕ | 0 < w ∧ ∃ c ∈ C, Set.ncard {j : Fin n | c j ≠ 0} = w} = 2 ∧
+      ((1 : Polynomial ℕ) + ∑ i ∈ Finset.Icc (1 : ℕ) n, Polynomial.C (A i) * (Polynomial.X : Polynomial ℕ) ^ i =
+        (1 : Polynomial ℕ) +
+          Polynomial.C ((r - 1) / 2) * (Polynomial.X : Polynomial ℕ) ^ ((q - 1) * (r - Nat.sqrt r) / (q * N)) +
+          Polynomial.C ((r - 1) / 2) * (Polynomial.X : Polynomial ℕ) ^ ((q - 1) * (r + Nat.sqrt r) / (q * N)))
 
 end Audit.A3443s18
