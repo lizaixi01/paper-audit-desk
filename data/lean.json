@@ -901576,6 +901576,14 @@
      "note": "另一位参与者独立盲写的版本与它 Lean 证明等价",
      "at": "2026-12-16T05:59:05Z",
      "issue": 4292
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2026-12-16T06:16:46Z",
+     "issue": 4292
     }
    ],
    "equiv": [
@@ -901592,9 +901600,14 @@
      "user": "desk-ai",
      "issue": 4292,
      "at": "2026-12-16T05:59:05Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）"
+     "note": "证伪的命题公示前，审计台 AI 对照原文独立复核写法（冻结靠两位参与者独立写、Lean 证等价，AI 没审过）",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-16T06:16:46Z",
+      "note": "Paper: \"Let $G$ be a pruned graph and let $e\\in E_G$. If $G\\setminus\\{e\\}$ (i.e., $G$ with $e$ removed) has two connected components, then each connected component has order at least $0$.\" The Lean keeps the pruning hypothesis on G (degree ≠ 1, matching \"a leaf ... is a vertex of total degree 1\"), d；The paper states: 'Let $G$ be a pruned graph and let $e\\in E_G$. If $G\\setminus\\{e\\}$ has two connected components, then each connected component has order at least $0$,' with 'A leaf ... is a vertex of total degree $1$' and 'A graph is pruned if it has no leaves.' It also states that 'Half-loops ab"
+     }
     }
    ],
    "result": {
@@ -901628,8 +901641,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "ai_equiv": {
     "tries": 2,
@@ -901638,9 +901651,38 @@
     ]
    },
    "frozen_at": "2026-12-16T05:59:05Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_misformal": {
-    "tries": 0
+    "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Lemma 4.9 (\\label{lm:edge_removal}) claims that for any pruned G, each component of G\\{e} has order ≥ 0; the Lean refutation uses a triangle plus an isolated vertex, where the isolated-vertex component has order −1 (\"pruned\" only forbids degree‑1 vertices, so degree‑0 components are allowed). The authors' own proof (\"if G' did not contain a cycle then G' would be a tree, and then G would not be completely pruned\") tacitly needs each component to have at least two vertices, i.e. G connected or with no isolated vertices — precisely the situation of its only use, Lemma 4.10 (lm:order_increases), which explicitly reduces to connected G and is applied to tangles, which are connected by definition. Adding connectedness (or excluding isolated vertices) repairs the lemma without shrinking any appl",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "vertices: [0, 1, 2, 3]\nedges: [(0, 1), (1, 2), (2, 0)]\ndegrees: [2, 2, 2, 0]\npruned (no degree-1 vertex): True\nremove edge index 2 (2, 0); remaining edges: [(0, 1), (1, 2)]\nconnected components of G\\{e}: [[0, 1, 2], [3]]\ncomponent [0, 1, 2]: |V|=3, |E|=2, order=-1\ncomponent [3]: |V|=1, |E|=0, order=-1\nLemma 4.9 would require each component order >= 0; actual orders: ['-1', '-1']\nLemma holds on this instance: False\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\nfrom fractions import Fraction\n\n# Graph from the Lean refutation, following the paper's definitions:\n# vertices 0,1,2,3; undirected edges (undirected pairs, order = |E|-|V|)\n#   e0: 0-1, e1: 1-2, e2: 2-0\n# Vertex 3 is isolated.  This is a triangle plus an isolated vertex.\nnv = 4\nedges = [(0, 1), (1, 2), (2, 0)]  # (src, dst) for each undirected edge\n\ndef degree(v, edge_list):\n    # total degree: incidences as src plus incidences as dst\n    return sum(1 for (a, b) in edge_list if a == v) + \\\n           sum(1 for (a, b) in edge_list if b == v)\n\ndegrees = [degree(v, edges) for v in range(nv)]\nprint(\"vertices:\", list(range(nv)))\nprint(\"edges:\", edges)\nprint(\"degrees:\", degrees)\n# Pruned in the paper: no leaf, i.e. no vertex of total degree 1.\npruned = all(d != 1 for d in degrees)\nprint(\"pruned (no degree-1 vertex):\", pruned)\n\nremoved = 2  # e = (2,0), the edge deleted in the refutation\nremaining = [e for i, e in enumerate(edges) if i != removed]\nprint(f\"remove edge index {removed} {edges[removed]}; remaining edges:\", remaining)\n\n# Connected components of G \\ {e}, by BFS on the remaining edges.\nadj = {v: set() for v in range(nv)}\nfor a, b in remaining:\n    adj[a].add(b)\n    adj[b].add(a)\n\nseen = set()\ncomponents = []\nfor v in range(nv):\n    if v in seen:\n        continue\n    stack = [v]\n    comp = []\n    seen.add(v)\n    while stack:\n        x = stack.pop()\n        comp.append(x)\n        for y in adj[x]:\n            if y not in seen:\n                seen.add(y)\n                stack.append(y)\n    components.append(sorted(comp))\n\nprint(\"connected components of G\\\\{e}:\", components)\n\n# Order of a component = |E_component| - |V_component| (paper definition).\norders = []\nfor comp in components:\n    comp_set = set(comp)\n    e_count = sum(1 for (a, b) in remaining if a in comp_set and b in comp_set)\n    order = Fraction(e_count) - Fraction(len(comp))\n    orders.append(order)\n    print(f\"component {comp}: |V|={len(comp)}, |E|={e_count}, order={order}\")\n\nlemma_holds = pruned and len(components) == 2 and all(o >= 0 for o in orders)\nprint(f\"Lemma 4.9 would require each component order >= 0; actual orders: {[str(o) for o in orders]}\")\nprint(\"Lemma holds on this instance:\", lemma_holds)\n\nif pruned and len(components) == 2 and not lemma_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "",
+    "at": "2026-12-16T06:16:46Z",
+    "passed": true,
+    "publish_at": "2026-12-16T06:16:46Z"
    }
   },
   "A4292.claim_32": {
