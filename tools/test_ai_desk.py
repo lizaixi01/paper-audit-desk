@@ -793,6 +793,92 @@ class OneShot(base.FlowBase):
         self.assertTrue(any('@' not in n['text'] and '原文 n < 3' in n['text'] and 'ai-differ' in n['text'] for n in notes))
         self.assertIn('A10s2', lean_desk.state()['forms'])       # 第二版留着
 
+    def _judged_original(self, rule=True):
+        """裁判判成「原版读错」的一条证伪；rule=False 造成旧规则判的。"""
+        no = self._stuck()
+        d = dict(equivalent=False, matches_paper='second', difference='第二版加了 n ≥ 2', why='')
+        self.sweep(Model(differ=d), check_sol=no)
+        if not rule:
+            s = lean_desk.state()
+            s['claims']['A10.claim_2']['differ'].pop('rule')
+            ci.save(lean_desk.STATE, s)
+        return no, d
+
+    def test_differ_prompt_keeps_misprints(self):
+        """裁判和审核、盲写用同一个标准：照印刷版，笔误也保留。"""
+        no = self._stuck()
+        model = Model(differ=dict(equivalent=False, matches_paper='second', difference='d', why='w'))
+        self.sweep(model, check_sol=no)
+        ps = [p for p in model.prompts if 'Several attempts to prove the two Lean statements equivalent failed' in p]
+        self.assertEqual(len(ps), 2)
+        for p in ps:
+            self.assertIn('misprints included', p)
+            self.assertIn('NOT evidence that it misreads', p)
+        self.assertEqual(self.claim('A10.claim_2')['differ']['rule'], lean_desk.DIFFER_RULE)
+
+    def test_old_rule_verdicts_are_rejudged_once(self):
+        no, d = self._judged_original(rule=False)
+        s = lean_desk.state()
+        self.assertEqual(lean_desk.rejudge_differ(s, limit=0), [])
+        with mock.patch.object(lean_desk, 'active_second_claims', return_value=[]):
+            self.assertEqual(lean_desk.rejudge_differ(s), [])      # 被新版覆盖的不动
+        notes = lean_desk.rejudge_differ(s)
+        self.assertIn('按新规则重判', notes[0][1])
+        self.assertEqual(len(notes[0]), 3)                        # 进度，不发评论
+        c = s['claims']['A10.claim_2']
+        self.assertNotIn('differ', c)
+        self.assertIn('A10s2', s['forms'])
+        self.assertEqual([x['id'] for x in ai_desk.todo(s)[5]], ['A10.claim_2'])
+        ci.save(lean_desk.STATE, s)
+        _, notes = self.sweep(Model(differ=d), check_sol=no)       # 维持原判：只更新进度，不再发一遍评论
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['differ']['outcome'], c['differ']['rule']), ('original', lean_desk.DIFFER_RULE))
+        self.assertFalse(any('ai-differ' in n['text'] for n in notes))
+        self.assertTrue(any('重判过' in n['text'] and n.get('key') for n in notes))
+        self.assertEqual(lean_desk.rejudge_differ(lean_desk.state()), [])   # 只重判一次
+
+    def test_rejudge_limit_counts_claims_already_waiting(self):
+        self._judged_original(rule=False)
+        s = lean_desk.state()
+        twin = dict(s['claims']['A10.claim_2'], id='A10.claim_9', ai_differ=dict(tries=0, again=True))
+        twin.pop('differ')
+        with mock.patch.object(lean_desk, 'active_second_claims', return_value=[s['claims']['A10.claim_2'], twin]):
+            self.assertEqual(lean_desk.rejudge_differ(s, limit=1), [])
+            self.assertEqual(len(lean_desk.rejudge_differ(s, limit=2)), 1)
+
+    def test_rejudged_in_favour_of_the_original_rewrites_the_second(self):
+        no, _ = self._judged_original(rule=False)
+        s = lean_desk.state()
+        lean_desk.rejudge_differ(s)
+        ci.save(lean_desk.STATE, s)
+        self.sweep(Model(differ=dict(equivalent=False, matches_paper='first', difference='d', why='')), check_sol=no)
+        self.assertNotIn('A10s2', lean_desk.state()['forms'])
+        self.sweep(Model())                                       # 重新盲写，证出等价
+        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+
+    def test_misformal_ok_overturns_the_differ_verdict(self):
+        """裁判判原版读错，misformal 复核说写法没错：撤销判断、重写第二版，证出等价后照常确认。"""
+        no, _ = self._judged_original()
+        self.act('misformal A10.claim_2', '我是照抄原文的笔误，原文没有 n ≥ 2 这个条件，请再复核。', 'alice', 20, cmd='misformal')
+        _, notes = self.sweep(Model(review={'claim_2': REVIEW_OK}), check_sol=no)
+        c = self.claim('A10.claim_2')
+        self.assertEqual((c['status'], c['reports'][0]['status'], c['second_redos']), ('refuted', 'rejected', 1))
+        self.assertNotIn('differ', c)
+        self.assertTrue(any(n['issue'] == 20 and '判断已撤销' in n['text'] for n in notes))
+        if not lean_desk.confirmed(c, lean_desk.state()):
+            self.sweep(Model())
+        self.assertTrue(lean_desk.confirmed(self.claim('A10.claim_2'), lean_desk.state()))
+
+    def test_misformal_ok_after_the_rewrite_cap_waits_for_a_human(self):
+        self._judged_original()
+        s = lean_desk.state()
+        c = s['claims']['A10.claim_2']
+        c['second_redos'] = lean_desk.SECOND_REDOS
+        self.assertIn('等维护者', lean_desk.overturn_differ(s, c, False))
+        self.assertEqual(c['differ']['outcome'], 'unclear')
+        self.assertIn('A10s2', s['forms'])
+        self.assertEqual(lean_desk.redo_unclear(s), [])
+
     def test_differ_second_misread_rewrites_second_once(self):
         no = self._stuck()
         d = dict(equivalent=False, matches_paper='first', difference='第二版漏了 n < 3', why='')

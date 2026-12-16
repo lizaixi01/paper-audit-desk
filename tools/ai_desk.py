@@ -2350,12 +2350,28 @@ def equiv_batch(s, cids, ask=None, check_sol=None, check_sol_batch=None):
 
 DIFFER_PROMPT = """Two people formalised the same result of arXiv paper {pid}{version} ({label}) independently in Lean 4.
 Several attempts to prove the two Lean statements equivalent failed. Decide why. Compare both statements with the printed
-paper below, hypothesis by hypothesis and quantifier by quantifier, and reply with one ```json block only:
+paper below, hypothesis by hypothesis and quantifier by quantifier.
+
+The standard is the PRINTED text, misprints included. Both authors were told to copy it as printed and to correct nothing:
+- If the paper has a misprint (a missing symbol, a repeated index, a wrong constant or sign), the version that keeps it is
+  the one that matches the paper, and the version that silently repairs it does not, even if the repair is obviously what
+  the authors meant.
+- A statement being false, trivial, or in conflict with another part of the paper is NOT evidence that it misreads the
+  paper: finding false printed statements is the purpose of this desk. Never argue from what the authors must have meant.
+- A hypothesis the paper does not state (for example n >= 2 to exclude a degenerate case) is an addition, even if the
+  result fails without it.
+- What the paper does state counts as printed, wherever it stands: definitions, standing assumptions of the section,
+  notation and global conventions, and other parts of the same result that say how to read this one. A version that
+  ignores one of these misreads the paper.
+- If the printed words honestly allow both readings, answer "neither" and say so in "why".
+Before you blame an index or a constant, recompute it from the definitions in the Lean file (Lean counts from 0).
+
+Reply with one ```json block only:
 
 {{"equivalent": true or false,
   "difference": "if not equivalent: the exact place where the two Lean statements differ, quoting both",
   "matches_paper": "first" | "second" | "both" | "neither",
-  "why": "one or two sentences: which reading of the paper is right and why"}}
+  "why": "one or two sentences: quote the printed words that decide it, and say which version follows them"}}
 
 "first" means only {ma} says what the paper says, "second" only {mb}. Answer "both" only if you believe they are
 equivalent. Do not trust either author; the paper decides.
@@ -2397,7 +2413,7 @@ def differ(s, cid, fetch=None, ask=None, judge=None):
                              matches=m if m in ('first', 'second', 'both', 'neither') else 'neither',
                              difference=str(r.get('difference') or '')[:1000], why=str(r.get('why') or '')[:1000],
                              provider=meta.get('provider', ''), model=meta.get('model', '')))
-    res = dict(kind='differ', claim=cid, verdicts=verdicts)
+    res = dict(kind='differ', claim=cid, verdicts=verdicts, rule=lean_desk.DIFFER_RULE)
     if ((judge or ask is None) and llm_equiv(s, cid)   # 参与者重写的用不上，不白问
             and lean_desk.differ_kind(verdicts) in ('second', 'split') and not _past_deadline()):
         hint = fidelity(s, cid, b, paper, judge)
