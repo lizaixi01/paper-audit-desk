@@ -1,26 +1,28 @@
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Set.Card
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4888s8
 
-def isLine3 (ℓ : Set (Fin 3 → ℝ)) : Prop :=
-  ∃ p v : Fin 3 → ℝ, (∃ i, v i ≠ 0) ∧
-    ℓ = {x | ∃ t : ℝ, ∀ i, x i = p i + t * v i}
+open scoped Classical
 
-def planeBound3 (L : Finset (Set (Fin 3 → ℝ))) (B : ℝ) : Prop :=
-  ∀ a b c d : ℝ, (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) →
-    ({ℓ | ℓ ∈ L ∧ ∀ x ∈ ℓ, a * x 0 + b * x 1 + c * x 2 = d}.ncard : ℝ) ≤ B
+abbrev Space (n : ℕ) := EuclideanSpace ℝ (Fin n)
+abbrev Flat (n : ℕ) := AffineSubspace ℝ (Space n)
+
+def OfDim {n : ℕ} (W : Flat n) (d : ℕ) : Prop :=
+  (W : Set (Space n)).Nonempty ∧ Module.finrank ℝ W.direction = d
+
+noncomputable def through {n : ℕ} (L : Finset (Flat n)) (p : Space n) : ℕ :=
+  (L.filter (fun l => p ∈ l)).card
+
+def planesCapped (L : Finset (Flat 3)) (B : ℕ) : Prop :=
+  ∀ W : Flat 3, OfDim W 2 → (L.filter (fun l => l ≤ W)).card ≤ B
 
 def claim_1 : Prop :=
-  ∃ C : ℝ, 0 < C ∧
-    ∀ (k : ℕ) (B : ℝ) (L : Finset (Set (Fin 3 → ℝ))) (S : Finset (Fin 3 → ℝ)),
-      3 ≤ k → (∀ ℓ ∈ L, isLine3 ℓ) → planeBound3 L B →
-      (∀ x ∈ S,
-        let m := {ℓ | ℓ ∈ L ∧ x ∈ ℓ}.ncard
-        k ≤ m ∧ m ≤ 2 * k) →
-      (S.card : ℝ) ≤ C * ((L.card : ℝ) * Real.sqrt (L.card : ℝ) / (k : ℝ) ^ 2 +
-        (L.card : ℝ) * B / (k : ℝ) ^ 3 + (L.card : ℝ) / (k : ℝ))
+  ∃ C : ℝ, 0 < C ∧ ∀ (k : ℕ) (L : Finset (Flat 3)) (B : ℕ) (S : Finset (Space 3)),
+    3 ≤ k → (∀ l ∈ L, OfDim l 1) → planesCapped L B →
+    (∀ p ∈ S, k ≤ through L p ∧ through L p ≤ 2*k) →
+    (S.card : ℝ) ≤ C * ((L.card : ℝ) ^ ((3 : ℝ)/2) / (k : ℝ)^2 +
+      (L.card : ℝ) * B / (k : ℝ)^3 + (L.card : ℝ) / k)
 
 end Audit.A4888s8
