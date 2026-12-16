@@ -47,7 +47,6 @@
       提交前在本地跑和 CI 一样的检查（文本守卫、编译、类型、公理），打印 JSON。
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
       没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
-  （Python 审计提交 submit/check 已于 2026-12-10 停收）
   python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--wait]
       推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI，要有公开免费的全文 PDF。机器人查重后进待审区，
       审计台 AI 读摘要判断主要结论是不是能忠实写成 Lean 的数学命题，能才进待领池。
