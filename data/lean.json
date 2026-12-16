@@ -314934,7 +314934,7 @@
     }
    },
    "frozen_at": "2026-12-13T10:17:09Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 3,
     "errors": [
@@ -314949,14 +314949,43 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:31:18Z",
    "second_redos": 2,
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Eq. (s1s2s3) in Section 5.1 prints the first term as (1/(6n!))·Σ_{p⊢n}Sym(p), but the immediately preceding (correct, Lean-verified) line has (1/(6n!))·Σ_{γ,σ2,σ3}δ(γ⁻¹σ2γσ2⁻¹)δ(γ⁻¹σ3γσ3⁻¹) = (1/(6n!))·Σ_γ Sym(γ)² = (1/6)·Σ_p Sym(p), so a factor n! was dropped from the numerator (the coefficient should be 1/6, not 1/(6n!)). The authors' own subsequent decomposition Z_{3;col}=(1/6)S^{(3)}_{[1³]}+(1/2)S^{(3)}_{[2,1]}+(1/3)S^{(3)}_{[3]} with S^{(3)}_{[1³]}(n)=Σ_p Sym(p) (Eq. Eff-formulae) and the quoted integer sequence 1,2,5,15,44,… (e.g. n=2: 4/6+2/2+1/3=2) confirm the intended, true statement; the printed version even gives non-integral values, contradicting the paper's own remark that the sum is integral. This is a typographical slip in an intermediate rewriting; the main results (the dou",
+      "provider": "strong",
+      "model": "qwen4-max"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 2\nPartitions of 2 and Sym(p): [([2], 2), ([1, 1], 2)], sum Sym(p) = 4\nLHS  Z_3;col(2) computed from defining sum = 2\nPrinted first term  (1/(6 n!))*sum_p Sym(p) = 1/3\nCorrect first term  (1/(6 n!))*sum_{gamma,sigma2,sigma3} ... = 2/3 (inner sum = 8)\nPrinted second term = 1 (inner sum = 4)\nPrinted third term  = 1/3 (inner sum = 2)\nRHS as printed in Eq. s1s2s3 = 5/3\nFor n=2 every commutator in S_2 is trivial, so the correct first inner sum is 8, whereas sum_p Sym(p) = 4; hence the printed first term is half of the correct one and the printed equality fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\nfrom itertools import permutations, product\nfrom collections import Counter\n\n# Permutations of {0,...,n-1} as tuples p where p[i] is the image of i.\n# Multiplication a*b means apply b first, then a (function composition).\n\ndef compose(a, b):\n    return tuple(a[b[i]] for i in range(len(a)))\n\ndef inv(p):\n    q = [0] * len(p)\n    for i, v in enumerate(p):\n        q[v] = i\n    return tuple(q)\n\ndef power(p, k):\n    n = len(p)\n    r = tuple(range(n))\n    for _ in range(k):\n        r = compose(p, r)\n    return r\n\ndef all_perms(n):\n    return list(permutations(range(n)))\n\ndef delta(p):\n    return Fraction(1) if all(p[i] == i for i in range(len(p))) else Fraction(0)\n\ndef partitions(n, max_part=None):\n    if n == 0:\n        yield []\n        return\n    if max_part is None:\n        max_part = n\n    for first in range(min(max_part, n), 0, -1):\n        for rest in partitions(n - first, first):\n            yield [first] + rest\n\ndef sym_p(part, n):\n    # Sym(p) = prod_i i^(count_i) * (count_i)!   (paper, Eq. sol3 / s1s2s3)\n    cnt = Counter(part)\n    result = 1\n    for i in range(1, n + 1):\n        c = cnt.get(i, 0)\n        result *= (i ** c) * factorial(c)\n    return result\n\ndef main():\n    n = 2\n    d = 3\n    Sn = all_perms(n)\n    Sd = all_perms(d)\n    nf = factorial(n)\n    ident_n = tuple(range(n))\n\n    # LHS: Z_{3;col}(n) by its defining Burnside / permutation-TFT sum\n    # (paper Eq. inter): 1/((3!)^2 (n!)^2) *\n    # sum_{gamma1,gamma2 in S_n} sum_{sigma: [3]->S_n} sum_{alpha,beta in S_3}\n    # prod_k delta(gamma1 * sigma(alpha k) * gamma2 * sigma(beta k)^-1)\n    lhs_total = Fraction(0)\n    for gamma1 in Sn:\n        for gamma2 in Sn:\n            for sigma in product(Sn, repeat=d):\n                for alpha in Sd:\n                    for beta in Sd:\n                        prod = Fraction(1)\n                        for k in range(d):\n                            term = compose(compose(compose(gamma1, sigma[alpha[k]]), gamma2),\n                                           inv(sigma[beta[k]]))\n                            prod *= delta(term)\n                        lhs_total += prod\n    lhs = Fraction(1, (factorial(d) ** 2) * (nf ** 2)) * lhs_total\n\n    # RHS first term as printed in Eq. s1s2s3:\n    # (1/(6 n!)) * sum_{p |- n} Sym(p)\n    sum_sym = sum(sym_p(p, n) for p in partitions(n))\n    term1_printed = Fraction(1, 6 * nf) * sum_sym\n\n    # RHS second term as printed:\n    # (1/(2 n!)) * sum_{gamma,sigma} delta(gamma^2 sigma gamma^-2 sigma^-1)\n    sum2 = Fraction(0)\n    for gamma in Sn:\n        g2 = power(gamma, 2)\n        for sigma in Sn:\n            term = compose(compose(compose(g2, sigma), inv(g2)), inv(sigma))\n            sum2 += delta(term)\n    term2 = Fraction(1, 2 * nf) * sum2\n\n    # RHS third term as printed:\n    # (1/(3 n!)) * sum_{gamma,sigma} delta(gamma^3 sigma^3)\n    sum3 = Fraction(0)\n    for gamma in Sn:\n        for sigma in Sn:\n            term = compose(power(gamma, 3), power(sigma, 3))\n            sum3 += delta(term)\n    term3 = Fraction(1, 3 * nf) * sum3\n\n    rhs_printed = term1_printed + term2 + term3\n\n    # The correct first term (paper's preceding display, before Eq. s1s2s3):\n    # (1/(6 n!)) * sum_{gamma,sigma2,sigma3}\n    #   delta(gamma^-1 sigma2 gamma sigma2^-1) *\n    #   delta(gamma^-1 sigma3 gamma sigma3^-1)\n    sum1_correct = Fraction(0)\n    for gamma in Sn:\n        ginv = inv(gamma)\n        for s2 in Sn:\n            d2 = delta(compose(compose(compose(ginv, s2), gamma), inv(s2)))\n            for s3 in Sn:\n                d3 = delta(compose(compose(compose(ginv, s3), gamma), inv(s3)))\n                sum1_correct += d2 * d3\n    term1_correct = Fraction(1, 6 * nf) * sum1_correct\n\n    print(f\"n = {n}\")\n    print(f\"Partitions of {n} and Sym(p): \"\n          f\"{[(p, sym_p(p, n)) for p in partitions(n)]}, sum Sym(p) = {sum_sym}\")\n    print(f\"LHS  Z_3;col({n}) computed from defining sum = {lhs}\")\n    print(f\"Printed first term  (1/(6 n!))*sum_p Sym(p) = {term1_printed}\")\n    print(f\"Correct first term  (1/(6 n!))*sum_{{gamma,sigma2,sigma3}} ... = {term1_correct} \"\n          f\"(inner sum = {sum1_correct})\")\n    print(f\"Printed second term = {term2} (inner sum = {sum2})\")\n    print(f\"Printed third term  = {term3} (inner sum = {sum3})\")\n    print(f\"RHS as printed in Eq. s1s2s3 = {rhs_printed}\")\n    print(\"For n=2 every commutator in S_2 is trivial, so the correct first \"\n          \"inner sum is 8, whereas sum_p Sym(p) = 4; hence the printed \"\n          \"first term is half of the correct one and the printed equality fails.\")\n    if lhs != rhs_printed:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
+    },
+    "fact": "",
+    "at": "2026-12-16T00:49:51Z",
+    "passed": true,
+    "publish_at": "2026-12-16T00:49:51Z"
    }
   },
   "A3132.claim_9": {
