@@ -4,37 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4150s16
 
-open Classical
+open scoped Classical
 
-abbrev Seg (L : Type*) [Lattice L] (a b : L) := {x : L // a ≤ x ∧ x ≤ b}
+universe u
 
-noncomputable def eyOp {L : Type*} [Lattice L] [BoundedOrder L] (a : L)
-    (T1 : Seg L a ⊤ → Seg L a ⊤ → Seg L a ⊤)
-    (T2 : Seg L ⊥ a → Seg L ⊥ a → Seg L ⊥ a) (x y : L) : L :=
-  if h1 : a ≤ x ∧ x < ⊤ ∧ a ≤ y ∧ y < ⊤ then
-    (T1 ⟨x, h1.1, le_top⟩ ⟨y, h1.2.2.1, le_top⟩).1
-  else if h2 : x < a ∧ y < a then
-    (T2 ⟨x, bot_le, le_of_lt h2.1⟩ ⟨y, bot_le, le_of_lt h2.2⟩).1
-  else if (x < a ∧ a ≤ y ∧ y < ⊤) ∨ (a ≤ x ∧ x < ⊤ ∧ y < a) ∨ y = ⊤ ∨ x = ⊤ then
-    x ⊓ y
-  else
-    (T2 ⟨x ⊓ a, bot_le, inf_le_right⟩ ⟨y ⊓ a, bot_le, inf_le_right⟩).1
+def ClosedOn {X : Type u} [Lattice X] (f : X → X → X) (lo hi : X) : Prop :=
+  ∀ x, lo ≤ x → x ≤ hi → ∀ y, lo ≤ y → y ≤ hi → lo ≤ f x y ∧ f x y ≤ hi
 
-def IncOp (L : Type*) [Lattice L] (T : L → L → L) : Prop :=
-  ∀ x y z w : L, x ≤ y → z ≤ w → T x z ≤ T y w
+def CommOn {X : Type u} [Lattice X] (f : X → X → X) (lo hi : X) : Prop :=
+  ∀ x, lo ≤ x → x ≤ hi → ∀ y, lo ≤ y → y ≤ hi → f x y = f y x
 
-def IncHalf {L : Type*} [Lattice L] (a b : L)
-    (T : Seg L a b → Seg L a b → Seg L a b) : Prop :=
-  ∀ x y z w : Seg L a b, x.1 < b → y.1 < b → z.1 < b → w.1 < b →
-    x.1 ≤ y.1 → z.1 ≤ w.1 → (T x z).1 ≤ (T y w).1
+def MeetBoundedOn {X : Type u} [Lattice X] (f : X → X → X) (lo hi : X) : Prop :=
+  ∀ x, lo ≤ x → x ≤ hi → ∀ y, lo ≤ y → y ≤ hi → f x y ≤ x ⊓ y
+
+def IncrSet {X : Type u} [Lattice X] (f : X → X → X) (s : Set X) : Prop :=
+  (∀ x₁, x₁ ∈ s → ∀ x₂, x₂ ∈ s → ∀ y, y ∈ s → x₁ ≤ x₂ → f x₁ y ≤ f x₂ y) ∧
+  (∀ x, x ∈ s → ∀ y₁, y₁ ∈ s → ∀ y₂, y₂ ∈ s → y₁ ≤ y₂ → f x y₁ ≤ f x y₂)
+
+def IncrBoth {X : Type u} [Lattice X] (T : X → X → X) : Prop :=
+  (∀ x₁ x₂ y, x₁ ≤ x₂ → T x₁ y ≤ T x₂ y) ∧
+  (∀ x y₁ y₂, y₁ ≤ y₂ → T x y₁ ≤ T x y₂)
+
+noncomputable def sum32 {X : Type u} [Lattice X] [BoundedOrder X] (a : X)
+    (f g : X → X → X) : X → X → X :=
+  fun x y =>
+    if a ≤ x ∧ x < ⊤ ∧ a ≤ y ∧ y < ⊤ then f x y
+    else if x < a ∧ y < a then g x y
+    else if (x < a ∧ a ≤ y ∧ y < ⊤) ∨ (a ≤ x ∧ x < ⊤ ∧ y < a) ∨ y = ⊤ ∨ x = ⊤ then x ⊓ y
+    else g (x ⊓ a) (y ⊓ a)
 
 def claim_1 : Prop :=
-  ∀ (L : Type*) [Lattice L] [BoundedOrder L] (a : L),
+  ∀ (X : Type u) [Lattice X] [BoundedOrder X] (a : X),
     a ≠ ⊥ → a ≠ ⊤ →
-    ∀ (T1 : Seg L a ⊤ → Seg L a ⊤ → Seg L a ⊤)
-      (T2 : Seg L ⊥ a → Seg L ⊥ a → Seg L ⊥ a),
-      (∀ x y, T1 x y = T1 y x) → (∀ x y, T2 x y = T2 y x) →
-      (∀ x y, (T1 x y).1 ≤ x.1 ⊓ y.1) → (∀ x y, (T2 x y).1 ≤ x.1 ⊓ y.1) →
-      (IncOp L (eyOp a T1 T2) ↔ (IncHalf a ⊤ T1 ∧ IncHalf ⊥ a T2))
+    ∀ (f g : X → X → X),
+      ClosedOn f a ⊤ → CommOn f a ⊤ → MeetBoundedOn f a ⊤ →
+      ClosedOn g ⊥ a → CommOn g ⊥ a → MeetBoundedOn g ⊥ a →
+      (IncrBoth (sum32 a f g) ↔ IncrSet f (Set.Ico a ⊤) ∧ IncrSet g (Set.Ico ⊥ a))
 
 end Audit.A4150s16
