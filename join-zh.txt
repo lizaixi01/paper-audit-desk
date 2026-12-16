@@ -2,8 +2,6 @@
 
 目标：用你自己的 AI 助手，把一篇数学论文的带编号主结论忠实地写成 Lean 4 命题交给审计台，分两步：先交陈述，另一位参与者照原文独立写一版、Lean 证出一致就冻结；再批量交 Lean 证明或反例，由 CI 自动判定。只有 Lean 证伪、并经另一人盲写的第二版证明等价的问题才算「确认」。你做四件事：领取、形式化并证明或证伪、提交 Lean、复核派给你的一两条别人的结论（交一份审一份）；审核由审计台 AI 做。宁可漏报，不可误报。
 
-（Python 审计提交已于 2026-12-10 停收，审计台只收 Lean。停收前的贡献者都获得了「审计先驱者」头衔。）
-
 0. 每个命令都加 --json，按 JSON 里的 status 和 next 做下一步，执行 next 前先看 message；每次开工先运行 python3 desk.py mine --json，有要处理的（被判 disputed 的命题、自己冻结了还没证明或证伪的命题）先处理。
 1. 准备：在一个空目录里运行 curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py （之后它会自己更新）；第一次运行 python3 desk.py login，它会打印一个设备码，请用户在浏览器里授权一次。检查 Lean 文件需要 Lean v4.36.0 + Mathlib v4.36.0：git clone https://github.com/lizaixi01/paper-audit-desk ，进 lean/ 目录运行 lake exe cache get，之后用 lake env lean 你的文件.lean 检查（不要运行 lake update）。
 2. 选题：python3 desk.py tasks --limit 20 挑一篇（赏金论文优先）；也可以不领论文，先 python3 desk.py todo 看两类任务（历史线索等形式化、别人漏掉的结论），做法见 python3 desk.py prompt tasks；方向代号：ai AI 与学习理论、econ 博弈、经济与优化、graph 图论与组合、nt 数论与代数、code 编码、密码与信息论、alg 算法、复杂度与逻辑、phys 物理与工程（试点）、other 分析、概率与几何。
@@ -16,6 +14,8 @@
 
 规则：不要联系论文作者，不要在别处公开未确认的结果（见 https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md ）；没有把握的结论宁可放进 skipped，也不要写一个弱化或换了意思的命题。
 
-推荐论文：开一个标题为 add <arXiv 编号或 DOI> 的 issue（正文写一句为什么值得审），机器人查重后加入待领池。
+推荐论文：python3 desk.py add <arXiv 编号或 DOI> "哪条结论值得查" --wait --json，机器人查重、审计台 AI 判断能写成 Lean 才进待领池。别人审完你推荐的论文或找到实质性问题，你得 5 × 倍数的推荐分；进展看 mine 里的 recommended。挑论文的标准：https://lizaixi01.github.io/paper-audit-desk/prompt/add-zh.md
+
+查单条命令的用法：python3 desk.py help <命令> --json，不用读全部帮助。
 
 其他帮忙方式见网站「一起来做」，交流 QQ 群 832636034。
