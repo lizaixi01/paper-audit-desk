@@ -1,6 +1,6 @@
 """GitHub Actions 用的审计台后端（没有服务器，状态都在 data/*.json 里）。
   python3 tools/ci.py claim            领取：读 ISSUE_* 环境变量，写 data/claims.json
-  python3 tools/ci.py add              推荐论文：标题 add <arXiv 编号或 DOI>，查重（DOI 论文还要有公开 PDF）后进待审区 data/proposals.json，
+  python3 tools/ci.py add              推荐论文：标题 add <arXiv 编号或 DOI>，查重后登记到 data/proposals.json，DOI 缺全文时自动重试，
                                        审计台 AI 判断能用 Lean 审计才进待领池（tools/ai_desk.py screen）
   python3 tools/ci.py rerun <dir>      复跑：从提交里取出脚本，在无权限的 job 里逐个运行，结果写 <dir>/rerun.json
   python3 tools/ci.py record <dir>     记录：把提交和复跑结果写进 data/submissions.json
@@ -755,11 +755,11 @@ DEEPMIND = 'https://api.github.com/repos/google-deepmind/formal-papers-{repo}/co
 UA = {'User-Agent': 'paper-audit-desk-bot/1.0'}
 
 
-def _get(url, headers=None):
+def _get(url, headers=None, timeout=30):
     """GET，返回 (状态码, 文本)；网络出错返回 (0, 错误)。"""
     import urllib.error, urllib.request
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={**UA, **(headers or {})}), timeout=30) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={**UA, **(headers or {})}), timeout=timeout) as r:
             return r.status, r.read().decode()
     except urllib.error.HTTPError as e:
         return e.code, ''
@@ -811,11 +811,11 @@ S2_DOI = 'https://api.semanticscholar.org/graph/v1/paper/DOI:{doi}?fields=extern
 PDF_MAX = 60_000_000
 
 
-def _get_bytes(url, limit=PDF_MAX):
+def _get_bytes(url, limit=PDF_MAX, timeout=60):
     """GET 二进制，返回 (状态码, 内容)；网络出错返回 (0, b'')。"""
     import urllib.error, urllib.request
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
             return r.status, r.read(limit)
     except urllib.error.HTTPError as e:
         return e.code, b''
@@ -823,11 +823,12 @@ def _get_bytes(url, limit=PDF_MAX):
         return 0, b''
 
 
-def doi_meta(pid):
+def openalex_meta(pid, get=None):
     """DOI 论文在 OpenAlex 上的标题、年份、领域、摘要、arXiv 编号（有 arXiv 版本时）和开放获取 PDF 的候选地址。
     查不到返回 None；OpenAlex 连不上抛 RuntimeError。"""
     import urllib.parse
-    code, text = _get(OPENALEX_WORK.format(doi=urllib.parse.quote(pid[4:], safe='/')))
+    get = get or _get
+    code, text = get(OPENALEX_WORK.format(doi=urllib.parse.quote(pid[4:], safe='/')))
     if code == 404:
         return None
     if code != 200:
@@ -846,7 +847,7 @@ def doi_meta(pid):
                   if a and 'arxiv.org' in str(x.get('landing_page_url') or '') + str(x.get('pdf_url') or '') and not is_doi(a)), None)
     pdfs = list(dict.fromkeys(str(x['pdf_url']) for x in locs if x.get('pdf_url') and x.get('is_oa', True)))
     if not arxiv:   # OpenAlex 常把预印本存成另一条：用 Semantic Scholar 的 externalIds 兜底
-        c2, t2 = _get(S2_DOI.format(doi=urllib.parse.quote(pid[4:], safe='/')))
+        c2, t2 = get(S2_DOI.format(doi=urllib.parse.quote(pid[4:], safe='/')))
         try:
             a2 = (json.loads(t2).get('externalIds') or {}).get('ArXiv') if c2 == 200 else None
         except ValueError:
@@ -858,6 +859,41 @@ def doi_meta(pid):
     return dict(title=title, year=w.get('publication_year'), field=field, abstract=' '.join(word for _, word in words),
                 arxiv=arxiv, pdfs=pdfs, type=w.get('type') or '', source=source,
                 doi=doi if doi and is_doi(doi) else pid)
+
+
+def doi_meta(pid):
+    """OpenAlex 缺记录时也能登记。备用来源只核实编号和题录，不从返回的出版商链接抓全文。"""
+    import urllib.parse
+    errors = []
+    try:
+        meta = openalex_meta(pid)
+        if meta:
+            return meta
+    except RuntimeError as exc:
+        errors.append(str(exc))
+    key = urllib.parse.quote(pid[4:], safe='/')
+    for source, url in [('Crossref', 'https://api.crossref.org/works/' + key),
+                        ('DOI', 'https://doi.org/api/handles/' + key)]:
+        code, text = _get(url)
+        if code == 404:
+            continue
+        try:
+            record = json.loads(text) if code == 200 else {}
+            if source == 'Crossref':
+                work = record['message']
+                titles = work.get('title')
+                if _doi(work['DOI']) == pid and isinstance(titles, list) and titles and isinstance(titles[0], str):
+                    year = (work.get('issued') or {}).get('date-parts', [[None]])[0][0]
+                    return dict(doi=pid, title=titles[0].strip(), field='', year=year, type=work.get('type'),
+                                pdfs=[], registry=source)
+            elif record.get('responseCode') == 1 and _doi(record['handle']) == pid:
+                return dict(doi=pid, title='', field='', year=None, pdfs=[], registry=source)
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+            pass
+        errors.append(f'{source} 未能核对 DOI（{code}）')
+    if errors:
+        raise RuntimeError('，'.join(errors))
+    return None
 
 
 PAPER_FIELDS = ('doi', 'pdf', 'pdf_sha256', 'model')
@@ -984,12 +1020,14 @@ def add_tag(text, status, **extra):
     return f'{text}\n\n<!-- desk-result {json.dumps(dict(kind="add", status=status, **extra), ensure_ascii=False)} -->'
 
 
+DOI_WAIT = ('waiting_pdf', 'waiting_metadata')
+
+
 def add():
     """推荐一篇没人审过的论文。机器人只做能机械判断的：编号、查重（待领池、待审区、已审、DeepMind formal-papers）、
-    每人每天的上限；DOI 论文还要能下载到公开的 PDF。通过的进待审区 data/proposals.json，由审计台 AI 判断主要结论
+    每人每天的上限；DOI 论文先登记，取到 PDF 后才送审。通过的进待审区 data/proposals.json，由审计台 AI 判断主要结论
     是不是能忠实写成 Lean 的数学命题，能才进待领池。不按 arXiv 主分类拦（docs/DOI_PAPERS.md）。
     待领池里的说明是 AI 写的要形式化的结论，后面接推荐理由。"""
-    import screen   # noqa: PLC0415  只在这里用：方向
     it = issue()
     pid = paper_id(it['title'])
     if not pid:
@@ -1000,73 +1038,129 @@ def add():
     if sum(p.get('user', '').lower() == it['user'].lower() and p.get('at', '')[:10] == today for p in props) >= MAX_ADDS_PER_DAY:
         return say(add_tag(f'你今天（UTC）已经推荐了 {MAX_ADDS_PER_DAY} 篇，明天再推荐。', 'rejected', paper=pid, reason='limit'))
 
+    row = prepare_proposal(pid, props)
+    if row['status'] in ('fault', 'rejected'):
+        why = row.pop('why')
+        return say(add_tag(why, **row))
+    row.update(note=re.sub(r'\s+', ' ', it['body'] or '').strip()[:500],
+               user=it['user'], issue=int(it['number']), at=now())
+    props.append(row)
+    save('proposals.json', props)
+    if row['status'] in DOI_WAIT:
+        message = 'DOI 已登记，系统会自动补取题录和公开全文，暂不可领取。无需重复推荐。'
+        return say(add_tag(message, 'ok', paper=row['id'], screen=row['status'], message=message,
+                           next=f'python3 desk.py status {row["issue"]} --json'), quiet=True)
+    moved = f'这篇论文在 arXiv 上有版本，按 arXiv 编号 `{row["id"]}` 登记。\n\n' if is_doi(pid) and not is_doi(row['id']) else ''
+    say(add_tag(f'{moved}已收到推荐：{row["title"]}\n\n'
+                '审计台 AI 会读摘要，判断它的主要结论能不能忠实地写成 Lean 命题，通常一小时内在这里回复。'
+                '能写才放进待领池。',
+                'ok', paper=row['id'], screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json'), quiet=True)
+
+
+def prepare_proposal(pid, props, retry=False):
+    """初次推荐和补取全文走相同的来源、查重、arXiv 和 DeepMind 检查。只返回结果，不写入或回复。"""
+    import screen
+
+    def reject(text, status, **extra):
+        return dict(why=text, status=status, **extra)
+
+    asked = pid
+
     def seen(pid):
-        """查重：已在待领池、待审区、已审过的，返回要回复的话；没有返回 None。"""
+        """查重。直接提交 arXiv 时，不让等全文的 DOI 占住可用的 arXiv 版本。"""
         if any(t['id'] == pid for t in load('tasks.json', [])):
             check = f'python3 desk.py tasks --search {sh(pid)} --json'
-            return add_tag(f'`{pid}` 已在论文池。用 `{check}` 查看当前可领取或可接力的任务。',
+            return reject(f'`{pid}` 已在论文池。用 `{check}` 查看当前可领取或可接力的任务。',
                            'rejected', paper=pid, reason='duplicate', next=check)
+        waiting = next((p for p in props if p['id'] == pid and p.get('status') in DOI_WAIT), None)
+        if waiting and is_doi(asked):
+            return reject(f'这篇已登记，原推荐 #{waiting["issue"]} 会自动重试。', 'rejected', paper=pid,
+                          reason='duplicate', next=f'python3 desk.py status {waiting["issue"]} --json')
         if any(p['id'] == pid and p.get('status') == 'pending' for p in props):
-            return add_tag(f'`{pid}` 已经有人推荐，正在等审计台 AI 判断。', 'rejected', paper=pid, reason='duplicate')
+            return reject(f'`{pid}` 已经有人推荐，正在等审计台 AI 判断。', 'rejected', paper=pid, reason='duplicate')
         if any(p['id'] == pid for p in load('papers.json', [])) or any(s['paper'] == pid for s in load('submissions.json', [])):
-            return add_tag(f'`{pid}` 已经审计过了，结果在审计台的「审计结果」里。', 'rejected', paper=pid, reason='audited')
+            return reject(f'`{pid}` 已经审计过了，结果在审计台的「审计结果」里。', 'rejected', paper=pid, reason='audited')
         return None
 
     if (msg := seen(pid)):
-        return say(msg)
-    extra, asked = {}, pid
+        return msg
+    extra, state = {}, 'pending'
     if is_doi(pid):
         try:
-            meta = doi_meta(pid)
+            meta = openalex_meta(pid, get=lambda url: _get(url, timeout=6)) if retry else doi_meta(pid)
         except RuntimeError as e:
-            return say(add_tag(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid))
+            return reject(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid)
+        if not meta and retry:
+            return None   # 原编号已核验，OpenAlex 还没有题录，留到下次
         if not meta:
-            return say(add_tag(f'OpenAlex 上查不到 DOI `{pid[4:]}`，请检查编号。', 'rejected', paper=pid, reason='not_found'))
+            return reject(f'查不到 DOI `{pid[4:]}`，请检查编号。', 'rejected', paper=pid, reason='not_found')
         if meta['doi'] != pid:   # 换成 OpenAlex 的规范写法再查一次重
             pid = meta['doi']
             if (msg := seen(pid)):
-                return say(msg)
+                return msg
         if meta.get('arxiv'):   # 有 arXiv 版本的按 arXiv 编号登记
             pid = meta['arxiv']
             if (msg := seen(pid)):
-                return say(msg)
+                return msg
         elif self_posted(meta):
-            return say(add_tag(f'`{pid[4:]}` 是预印本库或数据仓储的 DOI（不经出版方审稿，谁都能上传），不收。'
-                               '论文有 arXiv 版本的请用 arXiv 编号推荐。', 'rejected', paper=pid, reason='not_published'))
+            return reject(f'`{pid[4:]}` 是预印本库或数据仓储的 DOI（不经出版方审稿，谁都能上传），不收。'
+                          '论文有 arXiv 版本的请用 arXiv 编号推荐。', 'rejected', paper=pid, reason='not_published')
         else:
-            pdf = open_pdf(meta['pdfs'])
-            if not pdf:
-                return say(add_tag(f'找不到 `{pid[4:]}` 的公开免费全文 PDF（OpenAlex 记录的开放获取地址都下载不到 PDF）。'
-                                   '审计台只收所有 AI 都能读到原文的论文。', 'rejected', paper=pid, reason='no_fulltext'))
-            extra = dict(doi=pid[4:], pdf=pdf[0], pdf_sha256=pdf[1], version=PUBLISHED)
+            extra = dict(doi=pid[4:], version=PUBLISHED)
+            pdf = open_pdf(meta['pdfs'], get=lambda url: _get_bytes(url, timeout=8)) if retry else open_pdf(meta['pdfs'])
+            if pdf:
+                extra.update(pdf=pdf[0], pdf_sha256=pdf[1])
+            else:
+                state = 'waiting_pdf' if meta['title'] else 'waiting_metadata'
+                extra.update(registry=meta.get('registry', 'OpenAlex'), requested_doi=pid)
     if not is_doi(pid):
         try:
             meta = arxiv_meta(pid)
         except RuntimeError as e:
-            return say(add_tag(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid))
+            return reject(f'{e}，这次没能登记。过一会儿重新开一个 `add {pid}` 的 issue 即可。', 'fault', paper=pid)
         if not meta:
-            return say(add_tag(f'arXiv 上找不到 `{pid}`，请检查编号。', 'rejected', paper=pid, reason='not_found'))
+            return reject(f'arXiv 上找不到 `{pid}`，请检查编号。', 'rejected', paper=pid, reason='not_found')
         if in_deepmind(pid):
-            return say(add_tag(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！',
-                               'rejected', paper=pid, reason='deepmind'))
+            return reject(f'`{pid}` 已被 Google DeepMind formal-papers 整篇形式化过，不再收录。谢谢推荐！',
+                          'rejected', paper=pid, reason='deepmind')
         if meta.get('doi') and (msg := seen(meta['doi'])):   # 同一篇已经按 DOI 收录过
-            return say(msg)
+            return msg
     same = norm_title(meta['title'])
     for name, reason in (('tasks.json', 'duplicate'), ('proposals.json', 'duplicate'), ('papers.json', 'audited')):
-        hit = next((t['id'] for t in load(name, []) if t.get('id') != pid and len(same) >= 20 and norm_title(t.get('title')) == same
-                    and (name != 'proposals.json' or t.get('status') in ('pending', 'accepted'))), None)
+        candidates = props if name == 'proposals.json' else load(name, [])
+        hit = next((t['id'] for t in candidates if t.get('id') != pid and len(same) >= 20 and norm_title(t.get('title')) == same
+                    and (name != 'proposals.json' or t.get('status') in ('pending', 'accepted')
+                         or (is_doi(pid) and t.get('status') in DOI_WAIT))), None)
         if hit:   # 同一篇换了编号（arXiv 版和期刊版）
-            return say(add_tag(f'标题相同的论文已经以 `{hit}` 收录过了，按同一篇处理，不重复收。', 'rejected', paper=pid, reason=reason))
-    props.append(dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'],
-                      topic=screen.topic(meta['field'], meta['title']) or 'other', abstract=(meta.get('abstract') or '')[:3000],
-                      note=re.sub(r'\s+', ' ', it['body'] or '').strip()[:500],
-                      user=it['user'], issue=int(it['number']), at=now(), status='pending', **extra))
-    save('proposals.json', props)
-    moved = f'这篇论文在 arXiv 上有版本，按 arXiv 编号 `{pid}` 登记。\n\n' if is_doi(asked) and not is_doi(pid) else ''
-    say(add_tag(f'{moved}已收到推荐：{meta["title"]}\n\n'
-                '审计台 AI 会读摘要，判断它的主要结论能不能忠实地写成 Lean 命题，通常一小时内在这里回复。'
-                '能写才放进待领池。',
-                'ok', paper=pid, screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json'), quiet=True)
+            return reject(f'标题相同的论文已经以 `{hit}` 收录过了，按同一篇处理，不重复收。', 'rejected', paper=pid, reason=reason)
+    return dict(id=pid, title=meta['title'], year=meta['year'], field=meta['field'], status=state,
+                topic=screen.topic(meta['field'], meta['title']) or 'other',
+                abstract=(meta.get('abstract') or '')[:3000], **extra)
+
+
+def retry_dois(limit=3):
+    """每轮从最久没试的记录开始。保留原作者、时间和 issue，不重复消耗推荐额度。"""
+    props = load('proposals.json', [])
+    waiting = sorted((p for p in props if p.get('status') in DOI_WAIT),
+                     key=lambda p: p.get('last_checked', p['at']))
+    for p in waiting[:limit]:
+        p['last_checked'] = now()
+        try:
+            row = prepare_proposal(p['id'], [x for x in props if x is not p], retry=True)
+        except Exception as exc:  # 一条异常的外部元数据不能中断定时清理
+            print('补取 DOI 失败', p['id'], type(exc).__name__)
+            continue
+        if not row or row['status'] == 'fault':
+            continue
+        if row['status'] == 'rejected':
+            p.update(status='rejected', reason=row['reason'], why=row['why'], decided_at=now())
+            continue
+        p.update(row)
+        if not is_doi(p['id']):
+            p.pop('doi', None)
+            p.pop('version', None)
+    if waiting:
+        save('proposals.json', props)
 
 
 def sync_counts(tasks):
@@ -1499,6 +1593,7 @@ def expire():
         print('revived', revived)
     lean_desk.sync(st)
     print('released', gone)
+    retry_dois()
 
 
 STOPPED = ('Python 审计提交已于 2026-12-10 停收，审计台只收 Lean（和哥德巴赫台、DeepMind 一样）。\n\n'

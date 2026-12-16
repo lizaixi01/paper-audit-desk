@@ -50,7 +50,8 @@
       编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
       没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
   python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--wait]
-      推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI，要有公开免费的全文 PDF。机器人查重后进待审区，
+      推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI。缺全文时先登记，返回 waiting_pdf 或 waiting_metadata，
+      系统自动补取，不必重交。取得可核验的公开 PDF 后才进待审区，
       审计台 AI 读摘要判断主要结论是不是能忠实写成 Lean 的数学命题，能才进待领池。
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
       每人每天最多推荐 100 篇。别人审完这篇或找到实质性问题，你得 5 × 倍数的推荐分（每篇一次）；
@@ -839,6 +840,27 @@ def duty_rows(lean, duties, user):
     return rows
 
 
+DOI_WAIT = ('waiting_pdf', 'waiting_metadata')
+
+
+def doi_receipt(p):
+    """原推荐 issue 里的登记回执不会随定时补取更新。以同一 issue 的最新记录为准。"""
+    state, pid = p['status'], p['id']
+    r = dict(paper=pid, issue=p['issue'], screen=state, status='ok',
+             next=f'python3 desk.py status {p["issue"]} --json')
+    if state in DOI_WAIT:
+        r['message'] = 'DOI 已登记，系统会自动补取题录和全文，暂不可领取。无需重复推荐。'
+    elif state == 'pending':
+        r.update(status='pending', message='已经补齐原文，等待审计台 AI 判断。')
+    elif state == 'accepted':
+        r.update(screen='ok', claim=p.get('claim', ''), why=p.get('why', ''),
+                 message='已通过筛选，查看当前任务。', next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
+    else:
+        r.update(status='rejected', screen='rejected', why=p.get('why', ''), reason=p.get('reason', state),
+                 message=p.get('why') or '未通过筛选。', next='python3 desk.py mine --json')
+    return r
+
+
 def recommended_rows(proposals, credits, user):
     """我推荐过的论文：现在到哪一步、得了多少推荐分。只供查看，不进 todo（推荐人没有必须做的事）。"""
     u, got, rows = user.lower(), {}, []
@@ -853,6 +875,9 @@ def recommended_rows(proposals, credits, user):
         r.update({k: p[k] for k in ('claim', 'why', 'reason') if p.get(k)})
         r['next'] = (f'python3 desk.py tasks --search {shlex.quote(pid)} --json' if st == 'accepted' else
                      f'python3 desk.py status {p["issue"]} --wait --json' if st == 'pending' and p.get('issue') else '')
+        if st in DOI_WAIT and p.get('issue'):
+            receipt = doi_receipt(p)
+            r.update(next=receipt['next'], message=receipt['message'])
         rows.append(r)
     # 更早的推荐没有待审区记录，有分的也列出来
     return rows + [dict(paper=pid, status='accepted', points=pts, next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
@@ -907,7 +932,7 @@ def mine(user):
     if recommended:
         print(f'\n推荐过 {len(recommended)} 篇，得推荐分 {sum(r["points"] for r in recommended)}：')
         for r in recommended:
-            print(f"  {r['paper']:16} {r['status']:10} {r['points']} 分  {r.get('claim') or r.get('why') or ''}"[:200])
+            print(f"  {r['paper']:16} {r['status']:10} {r['points']} 分  {r.get('message') or r.get('claim') or r.get('why') or ''}"[:200])
     print('\n下一步：' + data['next'])
 
 
@@ -1166,6 +1191,13 @@ def status(ref, wait=False, timeout=3600, then=None):
     r = poll_result(n, wait, end)
     if r['status'] == 'pending':
         r['next'] = f'python3 desk.py status {n} --wait --json'
+    if r.get('kind') == 'add' and r.get('screen') in DOI_WAIT:
+        p = next((p for p in soft_get('proposals.json', []) if p.get('issue') == n and p.get('requested_doi')), None)
+        if p:
+            r.pop('text', None)
+            r.update(doi_receipt(p))
+            if p['status'] == 'pending':
+                return add_status(r, wait, end)
     if r.get('kind') == 'add' and r['status'] == 'ok' and r.get('screen') == 'pending':
         return add_status(r, wait, end)
     # 直接运行 status --wait 也要接着等，与提交时加 --wait 的行为一致。
