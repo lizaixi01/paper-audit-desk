@@ -80040,7 +80040,13 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "deferred": {
+     "claims": [
+      "A4012.claim_4"
+     ],
+     "why": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+    }
    },
    "coverage": {
     "results": [
@@ -276439,7 +276445,7 @@
    },
    "recompute_tries": 1,
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help"
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
@@ -841683,11 +841689,33 @@
    "label": "Equation (6), p. 5",
    "original": "\\sum_{\\{I_{1},\\dots,I_{p-1}\\} \\in \\Pi_{p-1}(\\{1,\\dots,m\\})} \\prod_{j=1}^{p-1} \\left(\\sum_{i \\in I_{j}} x_i \\right)^{\\vert I_{j}\\vert - 1} \\\\ + \\sum_{l=1}^{p} \\sum_{\\{\\tilde{I}_{1},\\dots,\\tilde{I}_{p}\\} \\in \\Pi_p(\\{1,\\dots,m\\})} \\left(\\sum_{i \\in \\tilde{I}_{l}} x_i \\right)^{\\vert \\tilde{I}_{l}\\vert} \\prod_{\\substack{j=1 \\\\ j\\neq l}}^{p} \\left( \\sum_{i \\in \\tilde{I}_{j}} x_i \\right)^{\\vert \\tilde{I}_{j}\\vert - 1} = {m \\choose p-1} \\left(\\sum_{i=1}^{m} x_i \\right)^{m+1-p}",
    "plain": "取出新变量的常数项。第一个和有 p−1 块。另一个和有 p 块并选出一个块 B，把它的幂次从 |B|−1 提到 |B|。包含 p=1 和 p=m+1 的端点。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "The paper’s n = 0 identity has a first term over “$\\Pi_{p-1}(\\{1,\\dots,m\\})$” and a second term with “$\\left(\\sum_{i\\in\\tilde I_l}x_i\\right)^{|\\tilde I_l|}$.” The Lean forestSum and zeroMark reproduce these two terms, and summing once over each marked block is equivalent to the printed sum over l = 1,…,p.",
+     "readback": "For 1 ≤ p ≤ m+1, the partition sum with p−1 blocks plus the sum over p-block partitions with one block’s exponent increased from card−1 to card equals the stated binomial coefficient times the total sum raised to m+1−p.",
+     "at": "2026-12-16T11:35:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:35:37Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -841707,7 +841735,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:35:37Z"
   },
   "A4012.claim_3": {
    "id": "A4012.claim_3",
@@ -841717,11 +841746,33 @@
    "label": "Equation (7), p. 5",
    "original": "\\sum_{l=1}^p \\sum_{\\substack{\\{\\tilde{I}_{1},\\dots,\\tilde{I}_{p}\\} \\in \\Pi_p(\\{1,\\dots,m\\}) \\\\ \\vert\\tilde{I}_{l}\\vert \\geq n}} {\\vert \\tilde{I}_{l} \\vert \\choose n} \\left( \\sum_{i \\in \\tilde{I}_{l}} x_i \\right)^{\\vert \\tilde{I}_{l}\\vert - n} \\prod_{\\substack{j=1 \\\\ j\\neq l}}^{p} \\left( \\sum_{i \\in \\tilde{I}_{j}} x_i \\right)^{\\vert \\tilde{I}_{j}\\vert - 1} \\\\ = {m \\choose p-1} {m + 1 - p \\choose n} \\left(\\sum_{i=1}^{m} x_i \\right)^{m+1-p-n} for all $1 \\leq n \\leq m+1-p$.",
    "plain": "任意 n 从 1 到 m+1−p。对 p 块划分和其中至少有 n 个点的一个块 B 求和，因子为二项式系数与块权和的 |B|−n 次幂。其他块沿用原幂次。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "This is the identity printed “for all $1\\leq n\\leq m+1-p$,” with summand “${|\\tilde I_l|\\choose n}\\left(\\sum_{i\\in\\tilde I_l}x_i\\right)^{|\\tilde I_l|-n}$.” The Lean condition n ≤ B.card keeps every natural-number exponent nonnegative and matches the printed restriction |Ĩ_l| ≥ n.",
+     "readback": "For 1 ≤ p ≤ m+1 and 1 ≤ n ≤ m+1−p, the sum over p-block partitions and eligible marked blocks, weighted by the binomial coefficient and the marked-block sum to the power card−n, equals the printed product of binomial coefficients times the total sum to the power m+1−p−n.",
+     "at": "2026-12-16T11:35:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:35:37Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -841741,7 +841792,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:35:37Z"
   },
   "A4012.claim_4": {
    "id": "A4012.claim_4",
@@ -842277,8 +842329,17 @@
    "label": "Theorem 2, expansion for the last set, p. 2",
    "original": "The resulting expression for $N_{m+1}$ is \\vert V_{1}\\vert \\sum_{p=1}^m \\vert V_{m+1}\\vert^{p-1} \\sum_{\\{I_1,\\dots,I_p\\} \\in \\Pi_{p}(\\{1,\\dots,m\\})} \\prod_{r=1}^p \\left(\\left(\\sum_{i \\in I_{r}} \\vert V_{i} \\vert\\right)^{\\vert I_r\\vert-1} \\prod_{\\substack{i \\in I_r \\\\ i \\neq 1}}\\rho_i\\right)\\rho_{m+1}.",
    "plain": "最后增加一个块，将此前的 k+1 块划成 p 个分支。额外根选择给出最后一块大小的 p−1 次幂，除 V₁ 外各原块都要乘非空子集数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "The paper requires that “there are no lines between vertices of any individual $V_j$” and that the graph reduce to a tree. The Lean rootForest predicate does not enforce connectedness within each vertex set: for k = 0 it accepts every acyclic graph on V₁. Thus, with two vertices in V₁, Nm counts both the empty graph and the single-edge graph, whereas plainExpansion gives 6, so the stated forest enumeration is not faithfully encoded.",
+     "readback": "For every k and every assignment of natural-number sizes to the root and k other vertex sets, the number of graphs satisfying rootForest is asserted to equal the displayed expansion obtained by separating the last vertex set.",
+     "at": "2026-12-16T11:35:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -842301,7 +842362,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:35:37Z"
   },
   "A4012.claim_16": {
    "id": "A4012.claim_16",
@@ -842311,8 +842373,17 @@
    "label": "Appendix 4.1, (9), pp. 6–7",
    "original": "{\\tilde Q}_n(2) = \\lambda \\vert V_1\\vert \\rho_2(\\lambda) \\sum_{p=1}^n \\sum_{\\{I_1,\\dots,I_p\\}\\in \\Pi_p(\\{1,\\dots,n\\})} \\sum_{j_1=1}^p \\vert I_{j_1}\\vert \\, (\\lambda \\vert V\\vert)^{p-1} \\prod_{j=1}^p (a \\vert I_j\\vert )^{\\vert I_j\\vert -1},",
    "plain": "两个原块时，额外点的 p 个块中指定一块 I。内层求和中这块的大小为连接选择数，其他因子与（5）一致。",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "problem",
+     "note": "Theorem 3 begins, “Given $m,n\\in\\mathbb{N}$,” and its formula is stated without an additional assumption n ≥ 1. This claim instead assumes 1 ≤ n, so it does not formalize the printed statement at n = 0; the negative exponent in the printed formula makes that boundary especially important rather than silently removable.",
+     "readback": "For one old vertex set, every positive n, and positive real rates l and a, the separated-forest sum is expressed as a sum over partitions of the n additional vertices, with a marked block and the prescribed attachment weights.",
+     "at": "2026-12-16T11:35:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -842335,7 +842406,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "notified": "2026-12-16T11:35:37Z"
   },
   "A4012.claim_17": {
    "id": "A4012.claim_17",
@@ -842345,11 +842417,33 @@
    "label": "Equation (8), p. 6",
    "original": "\\sum_{k=1}^{m} \\frac{\\partial^{n-1}}{\\partial x_{k}^{n-1}} \\sum_{\\{I_{1},\\dots,I_{p}\\} \\in \\Pi_p (\\{1,\\dots,m\\})} \\prod_{j=1}^{p} \\left( \\sum_{i \\in I_{j}} x_i \\right)^{\\vert I_{j}\\vert-1} \\\\= \\sum_{j'=1}^{p} \\sum_{\\{I_{1},\\dots,I_{p}\\} \\in \\Pi_p(\\{1,\\dots,m\\})} \\prod_{\\substack{j=1 \\\\ j\\neq j'}}^{p} \\left(\\sum_{i \\in I_{j}} x_i\\right)^{\\vert I_{j}\\vert-1} \\sum_{k \\in I_{j'}} \\frac{\\partial^{n-1}}{\\partial x_{k}^{n-1}} \\left(\\sum_{i\\in I_{j'}} x_i \\right)^{\\vert I_{j'}\\vert -1}.",
    "plain": "对 m 个复变量的每一个，把该变量加上独立形式变量 X，求 n−1 次形式导数后取 X=0。按被求导变量唯一所属的块分组。另证整个和等于式（7）左边的 n! 倍。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 4012,
+     "verdict": "ok",
+     "note": "This matches the displayed differentiation step: “$\\sum_{k=1}^{m} \\frac{\\partial^{n-1}}{\\partial x_{k}^{n-1}}$” is applied to the partition sum, and the next display groups the result by the block $j'$. The Lean shiftBlock and groupedPartial definitions implement exactly that blockwise differentiation, including the restriction n ≤ m+1−p.",
+     "readback": "For all admissible m, p and n at least 2, summing the (n−1)-st derivative at zero of the shifted partition polynomial over all indices equals the grouped expression obtained by first choosing a block and then differentiating one of its shifted factors.",
+     "at": "2026-12-16T11:35:37Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 4012,
+    "at": "2026-12-16T11:35:37Z",
+    "module": "Audit.A4012",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "max"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -842369,7 +842463,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-16T11:35:37Z"
   },
   "A4014.claim_1": {
    "id": "A4014.claim_1",
