@@ -1075,6 +1075,8 @@ def add():
         return say(add_tag(msg, 'ok', paper=row['id'], screen=row['status'], original_issue=original,
                            pdf_result=result, pdf_used=result == 'preferred', message=msg,
                            next=f'python3 desk.py status {original} --json'), quiet=True)
+    if hint and not is_doi(row['id']):
+        row['requested_doi'] = pid
     row.update(note=re.sub(r'\s+', ' ', note).strip()[:500],
                user=it['user'], issue=int(it['number']), at=now())
     props.append(row)
@@ -1084,10 +1086,15 @@ def add():
         return say(add_tag(message, 'ok', paper=row['id'], screen=row['status'], message=message,
                            next=f'python3 desk.py status {row["issue"]} --json'), quiet=True)
     moved = f'这篇论文在 arXiv 上有版本，按 arXiv 编号 `{row["id"]}` 登记。\n\n' if is_doi(pid) and not is_doi(row['id']) else ''
+    details = {}
+    if moved and hint:
+        moved = f"已改用 arXiv {row['id']}，未采用补交链接。\n\n"
+        details = dict(pdf_result='arxiv', pdf_used=False, message=moved.strip())
     say(add_tag(f'{moved}已收到推荐：{row["title"]}\n\n'
                 '审计台 AI 会读摘要，判断它的主要结论能不能忠实地写成 Lean 命题，通常一小时内在这里回复。'
                 '能写才放进待领池。',
-                'ok', paper=row['id'], screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json'), quiet=True)
+                'ok', paper=row['id'], screen='pending', next=f'python3 desk.py status {it["number"]} --wait --json',
+                **details), quiet=True)
 
 
 def update_doi(p, row):

@@ -106,6 +106,42 @@ class Sources(unittest.TestCase):
         self.assertEqual((tag['original_issue'], tag['paper'], tag['pdf_result'], tag['pdf_used']),
                          (1, arxiv, 'arxiv', False))
 
+    def test_arxiv_receipts_from_original_and_supplement(self):
+        arxiv = '2501.00007'
+        p = dict(id=arxiv, issue=1, user='owner', requested_doi=DOI, status='pending')
+        for n, ack in [(1, dict(screen='waiting_pdf', paper=DOI)),
+                       (2, dict(screen='pending', paper=arxiv, original_issue=1,
+                                pdf_result='arxiv', pdf_used=False, message='等待初筛。'))]:
+            for state in ('pending', 'ok', 'rejected'):
+                with self.subTest(issue=n, state=state), mock.patch.object(desk, 'JSON', True), \
+                        mock.patch.object(desk, 'soft_get', return_value=[p]), mock.patch.object(desk, 'tidy'), \
+                        mock.patch.object(desk, 'poll_result', side_effect=[
+                            dict(kind='add', issue=n, status='ok', **ack), dict(status=state)]) as poll, \
+                        redirect_stdout(io.StringIO()) as buf:
+                    self.assertEqual(desk.status(str(n)), desk.EXIT[state])
+                    self.assertEqual(poll.call_args.args[0], 1)
+                    result = json.loads(buf.getvalue())
+                    self.assertEqual(result['status'], state)
+                    self.assertEqual((result['paper'], result['pdf_result'], result['pdf_used']),
+                                     (arxiv, 'arxiv', False))
+                    self.assertIn(arxiv, result['message'])
+                    self.assertIn('未采用', result['message'])
+                    self.assertNotIn('补齐原文', result['message'])
+                    if state != 'pending':
+                        self.assertNotIn('等待初筛', result['message'])
+        row, = desk.recommended_rows([p], [], 'owner')
+        self.assertEqual((row['pdf_result'], row['pdf_used']), ('arxiv', False))
+
+    def test_first_recommendation_with_unused_pdf(self):
+        with mock.patch.object(ci, 'doi_meta', return_value=dict(self.meta(), arxiv='2501.00007')), \
+                mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Mirrors', field='physics.optics', year=2025)), \
+                mock.patch.object(ci, 'in_deepmind', return_value=False), mock.patch.object(ci, '_get_bytes') as fetch:
+            msg = self.submit(1, 'PDF: '+SECOND)
+        fetch.assert_not_called()
+        tag = json.loads(desk.RESULT.search(msg)[1])
+        self.assertEqual((tag['paper'], tag['pdf_result'], tag['pdf_used']), ('2501.00007', 'arxiv', False))
+        self.assertIn('未采用', msg)
+
     def test_transient_catalogue_failure(self):
         meta = self.meta()
         with mock.patch.object(ci, 'doi_meta', return_value=meta), \

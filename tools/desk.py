@@ -844,6 +844,10 @@ def duty_rows(lean, duties, user):
 DOI_WAIT = ('waiting_pdf', 'waiting_metadata')
 
 
+def arxiv_switch(pid):
+    return dict(pdf_result='arxiv', pdf_used=False, message=f'已改用 arXiv {pid}，未采用补交链接。')
+
+
 def doi_receipt(p):
     """原推荐 issue 里的登记回执不会随定时补取更新。以同一 issue 的最新记录为准。"""
     state, pid = p['status'], p['id']
@@ -859,6 +863,10 @@ def doi_receipt(p):
     else:
         r.update(status='rejected', screen='rejected', why=p.get('why', ''), reason=p.get('reason', state),
                  message=p.get('why') or '未通过筛选。', next='python3 desk.py mine --json')
+    if p.get('requested_doi') and not pid.startswith('doi:'):
+        message = '等待审计台 AI 判断。' if state == 'pending' else r['message']
+        r.update(arxiv_switch(pid))
+        r['message'] += message
     return r
 
 
@@ -879,6 +887,8 @@ def recommended_rows(proposals, credits, user):
         if st in DOI_WAIT and p.get('issue'):
             receipt = doi_receipt(p)
             r.update(next=receipt['next'], message=receipt['message'])
+        elif p.get('requested_doi') and not pid.startswith('doi:'):
+            r.update(arxiv_switch(pid))
         rows.append(r)
     # 更早的推荐没有待审区记录，有分的也列出来
     return rows + [dict(paper=pid, status='accepted', points=pts, next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
@@ -1234,6 +1244,12 @@ def add_status(r, wait, end):
                  next=f'python3 desk.py status {r["issue"]} --wait --json')
     else:
         r.update(status=a['status'], screen=a['status'], claim=a.get('claim', ''), why=a.get('why', ''), next=a.get('next', ''))
+    if r.get('pdf_result') == 'arxiv':
+        r.update(arxiv_switch(r['paper']))
+        if a['status'] == 'pending':
+            r['message'] += '等待审计台 AI 判断。'
+        else:
+            r['message'] += a.get('message') or a.get('why') or ''
     if r['status'] != 'pending':
         tidy()
     print_status(r)
