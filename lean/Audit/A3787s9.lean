@@ -73,7 +73,7 @@ def tArr (q m n : ℕ) (v : ℕ → ZMod q) (π : ℕ → ℕ) : ℕ → ℕ →
     + ((q / 2 : ℕ) : ZMod q) * (bit m ((r % 2 ^ n) * 2 ^ (m - n) + c) (π 1) : ZMod q)
 
 def claim_1 : Prop :=
-  ∀ (q : ℕ) (hq : 0 < q) (m : ℕ) (π : ℕ → ℕ)
+  ∀ (q : ℕ) (hq : 0 < q) (hqe : Even q) (m : ℕ) (hm : 1 ≤ m) (π : ℕ → ℕ)
     (hπ : ∀ l ∈ Finset.Icc 1 m, π l ∈ Finset.Icc 1 m)
     (hπinj : ∀ a ∈ Finset.Icc 1 m, ∀ b ∈ Finset.Icc 1 m, π a = π b → a = b)
     (v : ℕ → ZMod q) (k : ℕ) (hk : 1 ≤ k ∧ k ≤ 4) (n : ℕ) (hn : n ≤ m),
