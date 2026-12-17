@@ -4,16 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3713s41
 
-def dotProd (𝕜 : Type*) [Field 𝕜] (n : ℕ) (x v : Fin n → 𝕜) : 𝕜 :=
-  ∑ i : Fin n, x i * v i
+open Finset
 
+def hasOutsideSupport {F J : Type} [Field F] [DecidableEq J]
+    (L : Submodule F (J → F)) (S : Finset J) : Prop :=
+  ∀ v ∈ L, ∃ i, i ∉ S ∧ v i ≠ 0
+
+def evaluatesDual {F J : Type} [Field F] [Fintype J] {m : ℕ}
+    (G : J → Fin m → F) (L : Submodule F (J → F)) : Prop :=
+  ∀ y : J → F, (∀ v ∈ L, ∑ j, v j * y j = 0) ↔
+    ∃ x : Fin m → F, ∀ j, (∑ i, G j i * x i) = y j
+
+noncomputable def rankOn {F J : Type} [Field F] {m : ℕ} (G : J → Fin m → F) (S : Finset J) : ℕ :=
+  Module.finrank F (Submodule.span F (Set.range fun i : S => G i.val))
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (𝕜 : Type*) [Field 𝕜] (n k : ℕ)
-    (L : Submodule 𝕜 (Fin n → 𝕜)) (S : Finset (Fin n)),
-    S.card = k →
-    ((∀ v ∈ L, v ≠ 0 → ∃ i, i ∉ S ∧ v i ≠ 0) ↔
-     (∀ a : Fin n → 𝕜, (∀ i, i ∉ S → a i = 0) →
-       ∃ x : Fin n → 𝕜,
-         (∀ v ∈ L, dotProd 𝕜 n x v = 0) ∧ (∀ i ∈ S, x i = a i)))
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (m k : ℕ) (G : J → Fin m → F) (L : Submodule F (J → F)) (S : Finset J),
+    S.card = k → evaluatesDual G L → rankOn G univ = m →
+    (hasOutsideSupport L S ↔ ∃ T : Finset J, S ⊆ T ∧ rankOn G T = m ∧ T.card = m) ∧
+    (hasOutsideSupport L S ↔ LinearIndependent F (fun i : S => G i.val))
 
 end Audit.A3713s41

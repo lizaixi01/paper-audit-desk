@@ -4,14 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3836s26
 
-def suppVec {k q : Nat} (v : Fin k → ZMod q) : Finset (Fin k) :=
-  Finset.univ.filter fun i => v i ≠ 0
+open Finset
+open scoped Classical
+
+private def generalPosition {K J : Type} [Field K] [Fintype J] [DecidableEq J]
+    {k : ℕ} (columns : J → Fin k → K) : Prop :=
+  ∀ (I : Finset (Fin k)) (B : Finset J),
+    (∃ matchEdge : I ≃ B, ∀ i : I, columns (matchEdge i).val i.val ≠ 0) →
+      Function.Bijective (fun a : B → K => fun i : I => ∑ j : B, columns j.val i.val * a j)
+
+private noncomputable def supportSet {K S : Type} [Field K] [Fintype S] (v : S → K) : Finset S :=
+  univ.filter (fun i => v i ≠ 0)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (k h q : Nat) (Γ : Fin h → Finset (Fin k))
-    (cvec : Fin h → (Fin k → ZMod q)) (J : Finset (Fin h))
-    (μ : Fin h → ZMod q) (I : Finset (Fin k)),
-    (∀ j ∈ J, μ j ≠ 0) →
-    I = (J.biUnion Γ) \ suppVec (∑ j ∈ J, μ j • cvec j) →
-    (I.card : Int) ≤ (J.card : Int) - 1
+  ∀ (K : Type) [Field K] [Fintype K] (J : Type) [Fintype J] [DecidableEq J]
+    (k : ℕ) (columns : J → Fin k → K), generalPosition columns →
+      ∀ (B : Finset J) (a : J → K) (erased : Finset (Fin k)),
+        (∀ j : J, j ∈ B ↔ a j ≠ 0) →
+        erased = (B.biUnion (fun j => supportSet (columns j))) \ supportSet (∑ j, a j • columns j) →
+        (erased.card : ℤ) ≤ (B.card : ℤ) - 1
 
 end Audit.A3836s26
