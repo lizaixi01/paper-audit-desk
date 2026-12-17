@@ -87821,16 +87821,6 @@
    "skipped": [],
    "second_of": "A3775.claim_8"
   },
-  "A3755s31": {
-   "id": "A3755s31",
-   "paper": "1106.3625",
-   "user": "desk-ai",
-   "issue": 3755,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3755.claim_31"
-  },
   "A3680s39": {
    "id": "A3680s39",
    "paper": "1106.3625",
@@ -89057,16 +89047,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3759.claim_41"
-  },
-  "A3663s31": {
-   "id": "A3663s31",
-   "paper": "1106.3625",
-   "user": "desk-ai",
-   "issue": 3663,
-   "at": "2026-12-15T19:31:19Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3663.claim_31"
   },
   "A3561s23": {
    "id": "A3561s23",
@@ -115311,6 +115291,26 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3348.claim_83"
+  },
+  "A3755s31": {
+   "id": "A3755s31",
+   "paper": "1106.3625",
+   "user": "desk-ai",
+   "issue": 3755,
+   "at": "2026-12-17T21:25:50Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A3755.claim_31"
+  },
+  "A3663s31": {
+   "id": "A3663s31",
+   "paper": "1106.3625",
+   "user": "desk-ai",
+   "issue": 3663,
+   "at": "2026-12-17T21:25:50Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A3663.claim_31"
   }
  },
  "claims": {
@@ -684207,7 +684207,16 @@
      "at": "2026-12-14T10:42:36Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3663s31.claim_1",
+     "user": "desk-ai",
+     "issue": 3663,
+     "module": "Sub.S3663s31",
+     "at": "2026-12-17T21:25:50Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -684242,49 +684251,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T19:01:10Z",
+   "second_redone": "2026-12-17T21:25:49Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "second_hint": "- Lean conclusion: after the hypotheses the conclusion is merely `True`. Paper (Theorem `thm:support-suff`, Appendix, quoted as Theorem 28): with `{c_1,...,c_h}` spanning `V`, `Supp(V)` consists of all sets of the form `\\cup_{j\\in J}\\Gamma(j)\\setminus I` where `I` satisfies `|\\Gamma_J(I')| > |I'|` for every `I'\\subseteq I`. The characterization of `Supp(V)`, and hence the sets `J`, `I` and the displayed inequality, are entirely missing from the Lean statement.\n- Lean hypothesis on field size: `Fintype.card K \\ge n` for an independent natural `n` with only `0<n`. Paper (Theorem `thm:support-suff`): `q \\ge n`, where `n` is the ambient length/dimension in the appendix lemma/theorem (`V\\subseteq \\mathbb F_q^n`, vectors in `\\mathbb F_q^k` in the general-position definition in Section 6). The Lean `n` is not tied to `k`/`h`, so `card K \\ge n` does not encode the paper's lower bound on `q` in terms of the vector length.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3663.claim_31 requires `k + Fintype.card ι ≤ Fintype.card K`, whereas Audit.A3663s31.claim_1 requires only `k ≤ Fintype.card K`.",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1,
-    "again": true
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The field-size hypothesis. First (Audit.A3663.claim_31) assumes `k+Fintype.card ι ≤ Fintype.card K`, i.e. q ≥ k + h = n. Second (Audit.A3663s31.claim_1) assumes only `k ≤ Fintype.card K`, i.e. q ≥ k, silently dropping the h parity coordinates from the bound. (Everything else — supports matching G, general position via invertibility of matched submatrices, and the characterization `S = ∪_{j∈J} Γ(j) \\ I` with `∀ I' ⊆ I, |Γ_J(I')| > |I'|`, empty subset included — is the same in both.)",
-      "why": "Printed Theorem 28 opens \"Let $q \\geq n$\", and the standing convention of Section 6 fixes \"$h = n-k$ parity check symbols\", so $n = k+h$; the first version's `k+Fintype.card ι ≤ Fintype.card K` reproduces exactly $q \\geq n$, while the second's `k ≤ Fintype.card K` weakens the printed hypothesis to $q \\geq k$ and therefore does not say what the paper says.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: `k+Fintype.card ι ≤ Fintype.card K → graphGP C →`. Second: `k ≤ Fintype.card K → supportsMatching E c → inGeneralPosition E c →`.",
-      "why": "The printed theorem says `Let q ≥ n`, and the section states `h = n-k` for `k` information symbols and `h` parity symbols, so `n=k+h`; the first version follows this with `k+Fintype.card ι ≤ Fintype.card K`, whereas the second weakens it to `k ≤ Fintype.card K`.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T05:41:08Z",
-    "rule": 2
-   }
+   "second_redos": 4
   },
   "A3663.claim_32": {
    "id": "A3663.claim_32",
@@ -721891,7 +721865,16 @@
      "at": "2026-12-14T16:11:39Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3755s31.claim_1",
+     "user": "desk-ai",
+     "issue": 3755,
+     "module": "Sub.S3755s31",
+     "at": "2026-12-17T21:25:50Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -721924,54 +721907,16 @@
    "frozen_at": "2026-12-14T16:11:39Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Unknown identifier `Type_`\n\nNote: It is not possible to treat `Type_` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "failed to synthesize instance of type class\n  CommRing ℕ\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Unknown identifier `Type_`"
-    ]
-   },
-   "second_redone": "2026-12-15T17:55:40Z",
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3755.claim_31 assumes `graphGP C`, whereas Audit.A3755s31.claim_1 instead assumes `systematicParity c`, `supportVector (c j) = Gamma j`, and `generalPosition Gamma c`.",
-     ".check/Sub_S3755s31.lean:150:37: error: unexpected token 'using'; expected '⟩'",
-     ".check/Sub_S3755s31.lean:13:38: error: Application type mismatch: The argument"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The second statement adds the hypothesis `systematicParity c →`, namely `∀ i : Fin k, ∀ j : Fin h, c j ≠ standardBasis i`; the first instead proceeds from `graphGP C →` and imposes no corresponding restriction on the vectors.",
-      "why": "Theorem 28 assumes only that the field size is at least n, that the supports match the graph, and that the vectors are in general position; it does not require parity vectors to differ from standard basis vectors. The second statement therefore adds a condition absent from the paper, so it is not equivalent to the first.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The second statement conjoins an extra hypothesis that appears nowhere in the first statement: `systematicParity c` (i.e. `∀ i : Fin k, ∀ j : Fin h, c j ≠ standardBasis i`), i.e. no parity vector equals a coordinate basis vector. Audit.A3755.claim_31 hypothesizes only `graphGP C` (plus `n = k + Fintype.card ι` and `n ≤ Fintype.card K`), while Audit.A3755s31.claim_1 hypothesizes `systematicParity c → (∀ j, supportVector (c j) = Gamma j) → generalPosition Gamma c`. Everything else matches line for line: the field-size bound (`n ≤ Fintype.card K` vs `Fintype.card α ≥ n` with `n = k + h`), general position via perfect matchings forcing an invertible/bijective square submatrix, the span of all vectors, and the condition `∀ I₁ ⊆ I, (nbr C J I₁).card > I₁.card` vs `∀ I' ⊆ I, I'.card < (neighborhood Gamma J I').card` — both strict and both ranging over all subsets including the empty one, with `S = unionN C J \\ I` vs `S = J.biUnion Gamma \\ I`.",
-      "why": "The paper's Theorem (thm:support-suff) is a pure linear-algebra statement about arbitrary vectors c_1,…,c_h with supports matching G in general position spanning V; it imposes no requirement that no c_j be a standard basis vector, so only claim_31 reproduces it (both statements otherwise faithfully copy the printed strict inequality quantified over every subset, including the empty set).",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
-   }
+   "second_redone": "2026-12-17T21:25:49Z",
+   "view": {
+    "equiv": true,
+    "confirmed": true,
+    "public": false,
+    "step": "gate_wait"
+   },
+   "second_redos": 4
   },
   "A3755.claim_32": {
    "id": "A3755.claim_32",
@@ -941811,26 +941756,6 @@
     "step": ""
    }
   },
-  "A3755s31.claim_1": {
-   "id": "A3755s31.claim_1",
-   "form": "A3755s31",
-   "paper": "1106.3625",
-   "user": "desk-ai",
-   "label": "Theorem 28, every subset including the empty set, p. 17",
-   "original": "Let $q \\geq n$. Let $\\{\\mathbf{c}_1,\\ldots,\\mathbf{c}_h\\}$ be vectors with supports matching $G$ in general position which span a space $\\mathcal{V}$. $\\operatorname{Supp}(\\mathcal{V})$ consists of all sets of the form $\\cup_{j \\in J}\\Gamma(j) \\setminus I$ where $I$ satisfies the condition $|\\Gamma_J(I^\\prime)| > |I^\\prime|$ for every $I^\\prime \\subseteq I.$",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3680s39.claim_1": {
    "id": "A3680s39.claim_1",
    "form": "A3680s39",
@@ -948182,26 +948107,6 @@
    "user": "desk-ai",
    "label": "Equivalences following Definition 12, p. 9",
    "original": "Let $L\\subseteq \\mathbb{F}_q^n$ be a linear space and $S\\subseteq [n]$ be a set, $|S|=k.$ We say that $S$ is a $k$-core for $L$ if for all vectors ${\\bf v}\\in L,$ $\\Supp({\\bf v})\\not\\subseteq S.$\n\nIt is not hard to verify that $S$ is a $k$-core for $L,$ if and only if $S$ is a subset of some set of information coordinates in the space $L^{\\perp}.$ In other words $S$ is a $k$-core for $L,$ if and only $k$ columns in the $(n-\\dim L)$-by-$n$ generator matrix of $L^\\perp$ that correspond to elements of $S$ are linearly independent.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3663s31.claim_1": {
-   "id": "A3663s31.claim_1",
-   "form": "A3663s31",
-   "paper": "1106.3625",
-   "user": "desk-ai",
-   "label": "Theorem 28, p. 17",
-   "original": "",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129114,6 +1129019,64 @@
      "issue": 3348,
      "module": "Sub.S3348s83",
      "at": "2026-12-17T21:23:58Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3755s31.claim_1": {
+   "id": "A3755s31.claim_1",
+   "form": "A3755s31",
+   "paper": "1106.3625",
+   "user": "desk-ai",
+   "label": "Theorem 28, every subset including the empty set, p. 17",
+   "original": "Theorem 28 as printed, with the strict neighborhood inequality over every subset.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3755.claim_31",
+     "user": "desk-ai",
+     "issue": 3755,
+     "module": "Sub.S3755s31",
+     "at": "2026-12-17T21:25:50Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3663s31.claim_1": {
+   "id": "A3663s31.claim_1",
+   "form": "A3663s31",
+   "paper": "1106.3625",
+   "user": "desk-ai",
+   "label": "Theorem 28, p. 17",
+   "original": "Theorem 28 as printed, with the strict neighborhood inequality over every subset.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3663.claim_31",
+     "user": "desk-ai",
+     "issue": 3663,
+     "module": "Sub.S3663s31",
+     "at": "2026-12-17T21:25:50Z",
      "nv": true
     }
    ],
