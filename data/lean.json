@@ -206038,7 +206038,7 @@
    "label": "Theorem 1",
    "original": "There exist nontrivial $q$-Steiner systems with $t \\geq 2$.",
    "plain": "按印刷版全称读法：存在有限域扩张 F 与 E、参数 t,k,n 与集合 S，使 S 中每块都是 E 的 k 维 F 子空间，每个 t 维 F 子空间恰包含于 S 的恰一块，且 2<=t<k<n、finrank F E=n。有限域用任意有限域扩张的 Type 存在量词写（不限于 GF(q) 标量写法），以免漏掉素数幂 q 的情形；论文证明给出的见证参数是 q=2,t=2,k=3,n=13（式(4)的15个轨道代表）。非平凡按引言 t<k<n 读。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -206051,7 +206051,19 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6239,
+    "at": "2026-12-17T16:25:16Z",
+    "module": "Sub.S6239",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "open": "证明卡在计算机精确覆盖的 Lean 内核重演：已用 Python 全量验算 GF(2^13)（多项式 x^13+x^12+x^10+x^9+1，alpha 取 x，8191 为素数故 alpha 为本原元）：15 个代表集合均为 3 维子空间，其在 Singer 平移（指数加常数）与 Frobenius（指数乘 2 的幂）作用下的轨道共 15*106483=1597245 个块、每块 7 条 2 子空间，生成的 11180715 个 2 子空间键两两不同，恰等于 2 子空间总数，故精确覆盖成立、无反例。但把约160万块与约1118万条 2 子空间的轨道展开放进 Lean 内核 decide 不可行且 native_decide 被禁；Mathlib 没有 Kramer-Mesner 矩阵与精确覆盖（dancing links）的接口，无法在内核中重演搜索。陈述本身可写，卡在证明重演一步。",
    "frozen_at": "2026-12-13T09:55:43Z",
    "view": {
