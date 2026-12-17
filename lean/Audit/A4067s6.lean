@@ -1,64 +1,76 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Data.ZMod.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4067s6
 
-noncomputable def phaseValue (q : ℕ) (x : ℚ) : ℂ :=
-  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (x : ℂ) / (q : ℂ))
+open scoped Classical
 
-noncomputable def seqCorr {L : ℕ} (v : Fin L → ℂ) (u : ℤ) : ℂ :=
-  ∑ i : Fin L, ∑ j : Fin L,
-    if (j.val : ℤ) = (i.val : ℤ) + u then v j * star (v i) else 0
+/-- Primitive `q`-th root of unity `ξ = exp(2πi / q)`. -/
+noncomputable def xi (q : ℕ) : ℂ :=
+  Complex.exp (2 * Real.pi * Complex.I / (q : ℂ))
 
-noncomputable def arrayCorr {R C : ℕ} (v : Fin R → Fin C → ℂ)
-    (u w : ℤ) : ℂ :=
-  ∑ i : Fin R, ∑ g : Fin C, ∑ j : Fin R, ∑ h : Fin C,
-    if (j.val : ℤ) = (i.val : ℤ) + u ∧
-        (h.val : ℤ) = (g.val : ℤ) + w then
-      v j h * star (v i g)
+/-- Complex-valued sequence `A_i = ξ ^ a_i` associated to a `q`-ary sequence `a`. -/
+noncomputable def seqOfZMod {q L : ℕ} (a : Fin L → ZMod q) : Fin L → ℂ :=
+  fun i => (xi q) ^ (a i).val
+
+/-- Complex-valued array `C_{i,g} = ξ ^ c_{i,g}` associated to a `q`-ary array `c`. -/
+noncomputable def arrOfZMod {q L1 L2 : ℕ} (c : Fin L1 → Fin L2 → ZMod q) :
+    Fin L1 → Fin L2 → ℂ :=
+  fun i g => (xi q) ^ (c i g).val
+
+/-- 1-D aperiodic autocorrelation function `ρ(A; u)`. -/
+noncomputable def aacf1D {L : ℕ} (A : Fin L → ℂ) (u : ℤ) : ℂ :=
+  ∑ i : Fin L,
+    if h : 0 ≤ (i.val : ℤ) + u ∧ (i.val : ℤ) + u < (L : ℤ) then
+      A ⟨((i.val : ℤ) + u).toNat, by omega⟩ * starRingEnd ℂ (A i)
     else 0
 
-def sequencePair {L : ℕ} (q Z : ℕ) (a b : Fin L → Fin q) : Prop :=
+/-- A q-ary (L, Z)-ZCP (a, b). -/
+def IsZCP (q L Z : ℕ) (a b : Fin L → ZMod q) : Prop :=
   Z ≤ L ∧
-  seqCorr (fun i => phaseValue q (a i).val) 0 +
-      seqCorr (fun i => phaseValue q (b i).val) 0 = 2 * (L : ℂ) ∧
+  aacf1D (seqOfZMod a) 0 + aacf1D (seqOfZMod b) 0 = 2 * (L : ℂ) ∧
   ∀ u : ℤ, -(Z : ℤ) < u → u < (Z : ℤ) → u ≠ 0 →
-    seqCorr (fun i => phaseValue q (a i).val) u +
-      seqCorr (fun i => phaseValue q (b i).val) u = 0
+    aacf1D (seqOfZMod a) u + aacf1D (seqOfZMod b) u = 0
 
-def residueArray {R C : ℕ} (q : ℕ) (v : Fin R → Fin C → ℚ) : Prop :=
-  ∀ i g, ∃ r : Fin q, ∃ k : ℤ, v i g = (r.val : ℚ) + (q : ℚ) * (k : ℚ)
+/-- 2-D aperiodic autocorrelation function `ρ(C; u1, u2)`. -/
+noncomputable def aacf2D {L1 L2 : ℕ} (C : Fin L1 → Fin L2 → ℂ) (u1 u2 : ℤ) : ℂ :=
+  ∑ i : Fin L1, ∑ g : Fin L2,
+    if h1 : 0 ≤ (i.val : ℤ) + u1 ∧ (i.val : ℤ) + u1 < (L1 : ℤ) then
+      if h2 : 0 ≤ (g.val : ℤ) + u2 ∧ (g.val : ℤ) + u2 < (L2 : ℤ) then
+        C ⟨((i.val : ℤ) + u1).toNat, by omega⟩ ⟨((g.val : ℤ) + u2).toNat, by omega⟩ *
+          starRingEnd ℂ (C i g)
+      else 0
+    else 0
 
-def arrayPair {R C : ℕ} (q Z W : ℕ)
-    (s t : Fin R → Fin C → ℚ) : Prop :=
-  residueArray q s ∧ residueArray q t ∧
-  arrayCorr (fun i g => phaseValue q (s i g)) 0 0 +
-      arrayCorr (fun i g => phaseValue q (t i g)) 0 0 =
-        2 * (R : ℂ) * (C : ℂ) ∧
-  ∀ u w : ℤ, |u| < (Z : ℤ) → |w| < (W : ℤ) → (u, w) ≠ (0, 0) →
-    arrayCorr (fun i g => phaseValue q (s i g)) u w +
-      arrayCorr (fun i g => phaseValue q (t i g)) u w = 0
+/-- A q-ary ((L1, L2), (Z1, Z2))-ZCAP (s, t). -/
+def IsZCAP (q L1 L2 Z1 Z2 : ℕ) (s t : Fin L1 → Fin L2 → ZMod q) : Prop :=
+  Z1 ≤ L1 ∧ Z2 ≤ L2 ∧
+  aacf2D (arrOfZMod s) 0 0 + aacf2D (arrOfZMod t) 0 0 = 2 * (L1 : ℂ) * (L2 : ℂ) ∧
+  ∀ u1 u2 : ℤ, |u1| < (Z1 : ℤ) → |u2| < (Z2 : ℤ) → (u1, u2) ≠ (0, 0) →
+    aacf2D (arrOfZMod s) u1 u2 + aacf2D (arrOfZMod t) u1 u2 = 0
 
-def bitSum (a b : Fin 2) : ℚ := ((a.val + b.val) % 2 : ℕ)
+/-- Reversal index `g ↦ L2 - 1 - g`. -/
+def revIdx {L : ℕ} (g : Fin L) : Fin L :=
+  ⟨L - 1 - g.val, by omega⟩
 
-def firstArray {q R C : ℕ} (a b : Fin R → Fin 2)
-    (c d : Fin C → Fin q) (i : Fin R) (g : Fin C) : ℚ :=
-  (c g).val - ((d g.rev).val + (c g).val : ℚ) * bitSum (a i) (b i) +
-    (q : ℚ) / 2 * (a i).val
-
-def secondArray {q R C : ℕ} (a b : Fin R → Fin 2)
-    (c d : Fin C → Fin q) (i : Fin R) (g : Fin C) : ℚ :=
-  (d g).val - ((d g.rev).val + (c g).val : ℚ) * bitSum (a i) (b i) +
-    (q : ℚ) / 2 * (a i).val
-
+/-- Corollary 1 of arXiv:2107.11599v1:
+Given a binary (L1, Z1)-ZCP (a, b) and a q-ary (L2, Z2)-ZCP (c, d) (for positive even q),
+define s_{i,g} = c_g - (d_{L2 - 1 - g} + c_g)(a_i ⊕ b_i) + (q/2) a_i and
+t_{i,g} = d_g - (d_{L2 - 1 - g} + c_g)(a_i ⊕ b_i) + (q/2) a_i over ZMod q.
+Then (s, t) is a q-ary ((L1, L2), (Z1, Z2))-ZCAP (and in particular an (L1, L2)-GCAP
+when L1 = Z1 and L2 = Z2). -/
 def claim_1 : Prop :=
-  ∀ (q L₁ L₂ Z₁ Z₂ : ℕ), 0 < q →
-    ∀ (a b : Fin L₁ → Fin 2) (c d : Fin L₂ → Fin q),
-      sequencePair 2 Z₁ a b → sequencePair q Z₂ c d →
-      let s := firstArray a b c d
-      let t := secondArray a b c d
-      arrayPair q Z₁ Z₂ s t ∧
-        (L₁ = Z₁ → L₂ = Z₂ → arrayPair q L₁ L₂ s t)
+  ∀ (q L1 Z1 L2 Z2 : ℕ), 0 < q → Even q →
+    ∀ (a b : Fin L1 → ZMod 2), IsZCP 2 L1 Z1 a b →
+    ∀ (c d : Fin L2 → ZMod q), IsZCP q L2 Z2 c d →
+      let s : Fin L1 → Fin L2 → ZMod q := fun i g =>
+        c g - (d (revIdx g) + c g) * ((a i + b i).val : ZMod q) +
+          ((q / 2 : ℕ) : ZMod q) * ((a i).val : ZMod q)
+      let t : Fin L1 → Fin L2 → ZMod q := fun i g =>
+        d g - (d (revIdx g) + c g) * ((a i + b i).val : ZMod q) +
+          ((q / 2 : ℕ) : ZMod q) * ((a i).val : ZMod q)
+      IsZCAP q L1 L2 Z1 Z2 s t
 
 end Audit.A4067s6
