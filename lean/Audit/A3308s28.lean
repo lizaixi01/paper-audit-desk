@@ -4,29 +4,33 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3308s28
 
-noncomputable def alphaRow (m n : ℕ) (lam : ℕ → ℕ → ℝ) (i : ℕ) : ℝ :=
-  ∑ j ∈ Finset.Icc 1 n, lam i j
+open Filter
+open scoped BigOperators Topology
 
-noncomputable def betaCol (m n : ℕ) (lam : ℕ → ℕ → ℝ) (j : ℕ) : ℝ :=
-  ∑ i ∈ Finset.Icc 1 m, lam i j
+private def rowTotal {m n : ℕ} (a : Fin m → Fin n → ℝ) (i : Fin m) : ℝ :=
+  ∑ j, a i j
 
-noncomputable def stirlingQuotient (m n : ℕ) (lam : ℕ → ℕ → ℝ) (ρ : ℝ) (i : ℕ) (t : ℝ) : ℝ :=
-  (∏ i ∈ Finset.Icc 1 m, (alphaRow m n lam i * t) ^ (alphaRow m n lam i * t + 1 / 2)) *
-    (∏ j ∈ Finset.Icc 1 n, (betaCol m n lam j * t) ^ (betaCol m n lam j * t + 1 / 2)) /
-    (∏ j ∈ Finset.Icc 1 n, ∏ j ∈ Finset.Icc 1 n,
-      (lam i j * t) ^ (lam i j * t + 1 / 2)) ^ ρ
+private def colTotal {m n : ℕ} (a : Fin m → Fin n → ℝ) (j : Fin n) : ℝ :=
+  ∑ i, a i j
 
-noncomputable def stirlingExpression (m n : ℕ) (lam : ℕ → ℕ → ℝ) (ρ : ℝ) (i : ℕ) (t : ℝ) : ℝ :=
-  ((m : ℝ) + (n : ℝ) - (m : ℝ) * (n : ℝ) * ρ) / 2 * Real.log (2 * Real.pi) +
-    (Real.log (stirlingQuotient m n lam ρ i t) -
-      (2 - ρ) * t * ∑ i ∈ Finset.Icc 1 m, ∑ j ∈ Finset.Icc 1 n, lam i j)
+private def positiveWeights {m n : ℕ} (a : Fin m → Fin n → ℝ) : Prop :=
+  ∀ i j, 0 < a i j
 
+private noncomputable def printedRatio {m n : ℕ}
+    (a : Fin m → Fin n → ℝ) (i : Fin m) (r : ℝ) (f : ℝ → ℝ) :=
+  ((∏ k, f (rowTotal a k)) * (∏ j, f (colTotal a j))) /
+    (∏ _outer : Fin n, ∏ j : Fin n, f (a i j)) ^ r
+
+private def weightTotal {m n : ℕ} (a : Fin m → Fin n → ℝ) : ℝ :=
+  ∑ i, ∑ j, a i j
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (m n : ℕ) (lam : ℕ → ℕ → ℝ) (ρ : ℝ),
-    1 ≤ m → 1 ≤ n →
-    (∀ i ∈ Finset.Icc 1 m, ∀ j ∈ Finset.Icc 1 n, 0 < lam i j) →
-    ρ < 2 →
-    ∀ i ∈ Finset.Icc 1 m,
-      Filter.Tendsto (stirlingExpression m n lam ρ i) Filter.atTop Filter.atTop
+  ∀ (m n : ℕ), 0 < m → 0 < n → ∀ (a : Fin m → Fin n → ℝ),
+    positiveWeights a → ∀ (i : Fin m) (r : ℝ), r ≤ 2 →
+      let fixedTerm := ((m : ℝ) + n - m * n * r) / 2 * Real.log (2 * Real.pi)
+      Tendsto (fun t =>
+        (Real.log (printedRatio a i r (fun x => (x * t) ^ (x * t + 1 / 2))) -
+          (2 - r) * t * weightTotal a) + fixedTerm) atTop atTop
 
 end Audit.A3308s28
