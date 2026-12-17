@@ -2161,7 +2161,7 @@ class ReliabilityAndFastSharding(base.FlowBase):
         self.assertEqual(kinds, ['second', 'second'])
         self.assertNotIn('hunt', kinds)
 
-    def test_superseded_and_dirty_forms_skip_wasted_proved_second_and_hunt(self):
+    def test_incremental_resubmit_and_no_dirty_lock_on_proved_claims(self):
         # 构造带 package=True 的 3 条命题形式化：claim_1 证明、claim_2 证伪、claim_3 争议
         pkg_meta = [dict(name=f'claim_{i}', label=f'Result {i}', original=f's{i}') for i in (1, 2, 3)]
         pkg_lean = ('import Mathlib\n'
@@ -2184,25 +2184,77 @@ class ReliabilityAndFastSharding(base.FlowBase):
         with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
             lean_desk.ai_record(out1)
 
-        # A20 仍带 disputed（claim_3）：proved(claim_1) 暂缓不进 second，refuted(claim_2) 照常立刻进 second
+        # 取消 dirty_forms 连坐锁：A20 含 disputed (claim_3) 期间，同份里已 proved 的 claim_1 照常与 claim_2 一起进 second
         s = lean_desk.state()
-        sec_ids = [c['id'] for c in ai_desk.todo(s)[1]]
-        self.assertEqual(sec_ids, ['A20.claim_2'])
+        sec_ids = sorted(c['id'] for c in ai_desk.todo(s)[1])
+        self.assertEqual(sec_ids, ['A20.claim_1', 'A20.claim_2'])
 
-        # alice 修好 claim_3 后重交干净新版 A21：A20 成为 superseded，A20 的旧 proved 与同 label refuted 都不再排，只排 A21
-        self.act('formalise 2501.00001', body, 'alice', 21)
+        # 增量重交 A21：只交修好的 Result 3（claim_1）→ 旧版已过审的 A20.claim_1、A20.claim_2 保留生效，不作废
+        inc_meta = [dict(name='claim_1', label='Result 3', original='s3')]
+        inc_lean = 'import Mathlib\ndef claim_1 : Prop := True\ntheorem prove_claim_1 : claim_1 := trivial\n'
+        inc_body = f'```json\n{json.dumps(dict(version="v2", claims=inc_meta))}\n```\n```lean\n{inc_lean}\n```'
+        self.act('formalise 2501.00001', inc_body, 'alice', 21)
         s = lean_desk.state()
         s['forms']['A21']['package'] = True
         ci.save(lean_desk.STATE, s)
         out2 = Path(self.tmp.name) / 'rev2'
         ai_desk.sweep(out2, fetch=lambda url: PAPER,
-                      ask=Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK, 'claim_3': REVIEW_OK}),
+                      ask=Model(review={'claim_1': REVIEW_OK}),
                       workers=1, lane='fast')
         with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
             lean_desk.ai_record(out2)
         s = lean_desk.state()
         sec_ids = sorted(c['id'] for c in ai_desk.todo(s)[1])
-        self.assertEqual(sec_ids, ['A21.claim_1', 'A21.claim_2', 'A21.claim_3'])
+        self.assertEqual(sec_ids, ['A20.claim_1', 'A20.claim_2', 'A21.claim_1'])
+        self.assertEqual(lean_desk.superseded_claims(s), {'A20.claim_3': 'A21'})
+
+        # 若整份按同 label 重交且全部过审（A22），则精确按 label 替换旧版，避免重复排程
+        self.act('formalise 2501.00001', body, 'alice', 22)
+        s = lean_desk.state()
+        s['forms']['A22']['package'] = True
+        ci.save(lean_desk.STATE, s)
+        out3 = Path(self.tmp.name) / 'rev3'
+        ai_desk.sweep(out3, fetch=lambda url: PAPER,
+                      ask=Model(review={'claim_1': REVIEW_OK, 'claim_2': REVIEW_OK, 'claim_3': REVIEW_OK}),
+                      workers=1, lane='fast')
+        with mock.patch.dict(os.environ, dict(ISSUE_NUMBER='', ISSUE_TITLE='', ISSUE_USER='')):
+            lean_desk.ai_record(out3)
+        s = lean_desk.state()
+        sec_ids = sorted(c['id'] for c in ai_desk.todo(s)[1])
+        self.assertEqual(sec_ids, ['A22.claim_1', 'A22.claim_2', 'A22.claim_3'])
+
+    def test_http_404_model_unavailable_trips_circuit_breaker_and_revives(self):
+        import urllib.error, io as _io
+        ai_desk.reset_providers()
+        err = urllib.error.HTTPError(
+            'https://openrouter.ai/api/v1/chat/completions', 404, 'Not Found', {},
+            _io.BytesIO(b'{"error":{"message":"This model is unavailable for free. The paid version is available."}}'),
+        )
+        with mock.patch.dict(os.environ, dict(OPENROUTER_API_KEY='k')), \
+                mock.patch('urllib.request.urlopen', side_effect=err):
+            with self.assertRaises(RuntimeError) as ctx:
+                ai_desk.call('free', 'hi')
+        self.assertIn('free', ai_desk.DEAD)
+        self.assertIn('free', ai_desk.AUTH_ERRORS)
+        self.assertTrue(lean_desk.transient(str(ctx.exception)))
+        # revive_stale 应把被 404 误烧满 3 次的 pending review 与 second 自动清零捞回
+        s = dict(
+            forms={'A1': dict(id='A1', paper='p', user='alice', issue=1, at='2026-01-01T00:00:00Z',
+                              ai_review=dict(tries=3, error=str(ctx.exception)))},
+            claims={
+                'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='p', user='alice', label='Theorem 1',
+                                   status='pending', reviews=[], equiv=[], reports=[]),
+                'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='p', user='alice', label='Lemma 2',
+                                   status='refuted', reviews=[], equiv=[], reports=[],
+                                   ai_second=dict(tries=3, errors=[f'模型出错：{ctx.exception}'])),
+            },
+        )
+        with mock.patch.object(lean_desk, 'PEER_CUTOFF', '2099-01-01T00:00:00Z'):
+            rev = lean_desk.revive_stale(s, mcp_enabled=False)
+        self.assertEqual(rev.get('review'), 1)
+        self.assertEqual(rev.get('second'), 1)
+        self.assertEqual(s['forms']['A1']['ai_review']['tries'], 0)
+        self.assertEqual(s['claims']['A1.claim_2']['ai_second']['tries'], 0)
 
     def test_review_reuses_unchanged_claims_and_rechecks_when_helper_changes(self):
         meta = [dict(name='claim_1', label='Theorem 1', original='x'), dict(name='claim_2', label='Lemma 2', original='y')]

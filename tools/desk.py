@@ -56,7 +56,7 @@
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
       每人每天最多推荐 100 篇。别人审完这篇或找到实质性问题，你得 5 × 倍数的推荐分（每篇一次）；
       推荐过的论文和得分在 mine --json 的 recommended 里。"""
-import difflib, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
+import difflib, functools, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 REPO = os.environ.get('PAPER_DESK_REPO', 'lizaixi01/paper-audit-desk')
@@ -285,8 +285,10 @@ def _sub_match(p, q):
     return bool(p & q)
 
 
+@functools.lru_cache(maxsize=65536)
 def _label_atoms(label):
     """和 ci.atoms 一样按类别和编号匹配，例如 Lem. 2.4 与 Lemma 2.4 (ii)。"""
+    label = str(label or '').lower()
     out, kind, end = set(), None, None
     for match in re.finditer(r'[a-z]+|\d+(?:\.\d+)*', label):
         tok = match.group()
@@ -301,15 +303,16 @@ def _label_atoms(label):
                 kind = None
                 continue
             part, used = _subitems(label[match.end():])
-            out.add(((kind, tok), part))
+            out.add(((kind, tok), frozenset(part) if part is not None else None))
             end = match.end() + used
-    return out
+    return frozenset(out)
 
 
 def _norm_label(label):
     return re.sub(r'\s+', ' ', str(label or '')).strip().lower()
 
 
+@functools.lru_cache(maxsize=65536)
 def _same_label(a, b):
     ka, kb = _norm_label(a), _norm_label(b)
     if ka == kb:
@@ -332,21 +335,84 @@ def coverage(f):
     return (len(unique) - gaps) / len(unique), missing
 
 
+def _form_covered(lean, f, ref, claims_by_form=None):
+    """单份形式化 f 在论文主结论清单 ref 里覆盖了哪些条目（与 ci._form_covered 同口径）。"""
+    if claims_by_form is None:
+        fclaims = [c for c in (lean.get('claims') or {}).values() if c.get('form') == f.get('id') and c.get('status') != 'retired']
+    else:
+        fclaims = claims_by_form.get(f.get('id'), ())
+    skips = [k.get('label') for k in (f.get('skipped') or []) if isinstance(k, dict) and k.get('label')]
+    approved = [c.get('label') for c in fclaims if c.get('status') in ('frozen', 'proved', 'refuted') and c.get('label')]
+    cov_res = core_results((f.get('coverage') or {}).get('results') or [])
+    if cov_res:
+        _, miss = coverage(f)
+        got = [r for r in cov_res if not any(_same_label(r, x) for x in miss)]
+        out = set()
+        for r in ref:
+            if not any(_same_label(r, x) for x in got):
+                continue
+            matched = [c for c in fclaims if c.get('label') and _same_label(r, c['label'])]
+            if matched and not any(c.get('status') in ('pending', 'frozen', 'proved', 'refuted') for c in matched) \
+                    and not any(_same_label(r, s) for s in skips):
+                continue
+            out.add(r)
+        return out
+    out = set()
+    for r in ref:
+        r_whole = all(p is None for _, p in _label_atoms(r))
+        for lb in approved:
+            if not _same_label(r, lb):
+                continue
+            if r_whole and any(p is not None for _, p in _label_atoms(lb)):
+                continue
+            out.add(r)
+            break
+    return out
+
+
+def user_cover(lean, pid, user):
+    """同一 (user, paper) 所有有效形式化合并后的覆盖率（按 label 去重）：(代表形式化, 比例, 缺的结论)。"""
+    u = str(user or '').lower()
+    forms = [f for f in (lean.get('forms') or {}).values()
+             if f.get('paper') == pid and str(f.get('user', '')).lower() == u
+             and not f.get('all_skipped') and not f.get('second_of')]
+    if not forms:
+        return None
+    counted = [f for f in forms if core_results((f.get('coverage') or {}).get('results') or [])]
+    if not counted:
+        best = max(forms, key=lambda f: f.get('issue') or 0)
+        return (best, 0.0, [])
+    ref = list(dict.fromkeys(max((core_results(f['coverage']['results']) for f in counted), key=len)))
+    claims_by_form = {}
+    for c in (lean.get('claims') or {}).values():
+        if c.get('paper') == pid and c.get('status') != 'retired':
+            claims_by_form.setdefault(c.get('form'), []).append(c)
+    covered = set()
+    for f in forms:
+        covered |= _form_covered(lean, f, ref, claims_by_form)
+    missing = [r for r in ref if r not in covered]
+    best = max(counted, key=lambda f: (coverage(f)[0], f.get('issue') or 0))
+    return best, len(covered) / len(ref), missing
+
+
 def open_missing(lean, pid):
     """论文已清点但还没被任何人覆盖的四类主结论（立即开放接力）。"""
     forms = [f for f in (lean.get('forms') or {}).values()
              if f.get('paper') == pid and not f.get('all_skipped') and not f.get('second_of')
-             and str(f.get('user', '')).lower() != AI and (f.get('coverage') or {}).get('results')]
-    if not forms:
+             and str(f.get('user', '')).lower() != AI]
+    counted = [f for f in forms if core_results((f.get('coverage') or {}).get('results') or [])]
+    if not counted:
         return []
-    ref = max((core_results(f['coverage']['results']) for f in forms), key=len)
+    ref = list(dict.fromkeys(max((core_results(f['coverage']['results']) for f in counted), key=len)))
     if not ref:
         return []
+    claims_by_form = {}
+    for c in (lean.get('claims') or {}).values():
+        if c.get('paper') == pid and c.get('status') != 'retired':
+            claims_by_form.setdefault(c.get('form'), []).append(c)
     covered = set()
     for f in forms:
-        _, miss = coverage(f)
-        got = [r for r in core_results(f['coverage']['results']) if not any(_same_label(r, x) for x in miss)]
-        covered |= {r for r in ref if any(_same_label(r, x) for x in got)}
+        covered |= _form_covered(lean, f, ref, claims_by_form)
     return [r for r in ref if r not in covered]
 
 
@@ -628,6 +694,90 @@ def replaced_submissions(forms):
     return replaced
 
 
+def _label_index(labels):
+    """把一批标签建成本地索引 (norm 集合, {(kind, num): [sub_set, ...]})，让大批匹配从 O(N²) 降到 O(1)。"""
+    norms, by_atom = set(), {}
+    for lb in labels:
+        k = _norm_label(lb)
+        if not k:
+            continue
+        norms.add(k)
+        for kn, part in _label_atoms(k):
+            by_atom.setdefault(kn, []).append(part)
+    return norms, by_atom
+
+
+def _label_hits(lb, idx):
+    k = _norm_label(lb)
+    if not k:
+        return False
+    norms, by_atom = idx
+    if k in norms:
+        return True
+    for kn, part in _label_atoms(k):
+        for q in by_atom.get(kn, ()):
+            if _sub_match(part, q):
+                return True
+    return False
+
+
+def replaced_claims(forms, claims, user=None):
+    """同一作者对同一篇论文交了新版后，被新版按 label 精确覆盖的旧命题编号 -> 最新覆盖它的形式化编号。
+    只在较新的同作者同论文形式化（非 second_of）里出现相同 label 时才算被替换：
+    - 旧命题未过审（pending / disputed）或已被裁判判为原版读错（differ.outcome == 'original'）：新版出现同 label 的命题或 skipped 即替换；
+    - 旧命题已过审（frozen / proved / refuted）且非原版读错：只有新版出现同 label 的已过审命题或 skipped 才替换，
+      新版未提及或尚未过审的条目不会作废旧版已过审命题。"""
+    u_filter = str(user or '').lower() or None
+    groups = {}
+    for fid, f in forms.items():
+        author, paper = str(f.get('user') or '').lower(), f.get('paper')
+        if author and author != AI and paper and not f.get('second_of'):
+            if u_filter and author != u_filter:
+                continue
+            groups.setdefault((author, paper), []).append(fid)
+    multi = {fid for fids in groups.values() if len(fids) >= 2 for fid in fids}
+    if not multi:
+        return {}
+    issue = lambda fid: forms[fid].get('issue') or 0
+    by_form = {}
+    for c in claims.values():
+        if c.get('status') == 'retired':
+            continue
+        fid = c.get('form')
+        if fid in multi:
+            by_form.setdefault(fid, []).append(c)
+    all_idx, app_idx = {}, {}
+    for fid in multi:
+        skips = [x.get('label') for x in (forms[fid].get('skipped') or []) if isinstance(x, dict) and x.get('label')]
+        fcs = by_form.get(fid, ())
+        all_lbs = skips + [c['label'] for c in fcs if c.get('label')]
+        app_lbs = skips + [c['label'] for c in fcs if c.get('label') and c.get('status') in ('frozen', 'proved', 'refuted')]
+        all_idx[fid] = _label_index(all_lbs)
+        app_idx[fid] = _label_index(app_lbs)
+    replaced = {}
+    for fids in groups.values():
+        if len(fids) < 2:
+            continue
+        fids.sort(key=issue)
+        for i, old_fid in enumerate(fids[:-1]):
+            old_issue = issue(old_fid)
+            newer = [nf for nf in fids[i + 1:] if issue(nf) > old_issue]
+            if not newer:
+                continue
+            for c in by_form.get(old_fid, ()):
+                lb = c.get('label')
+                if not lb:
+                    continue
+                approved_old = (c.get('status') in ('frozen', 'proved', 'refuted')
+                                and (c.get('differ') or {}).get('outcome') != 'original')
+                idx_map = app_idx if approved_old else all_idx
+                for nf in reversed(newer):
+                    if _label_hits(lb, idx_map[nf]):
+                        replaced[c['id']] = nf
+                        break
+    return replaced
+
+
 def needs_rewrite(c, form, equiv):
     """裁判认为原版读错，作者需要改写，或者申请复核。"""
     return (not equiv and (c.get('differ') or {}).get('outcome') == 'original'
@@ -644,38 +794,44 @@ def mine_rows(lean, leases, user):
             todo_items.append(dict(paper=pid, status='claimed', since=c.get('at'),
                                    next=f'python3 desk.py prompt {shlex.quote(pid)} --json',
                                    message=f'写好后运行 python3 desk.py formalise {shlex.quote(pid)} meta.json claims.lean --wait --json'))
-    replaced = replaced_submissions(forms)
-    disputed = {c.get('form') for c in claims.values() if c.get('status') == 'disputed'}
+    replaced = replaced_claims(forms, claims, user=u)
+    forms_by_paper, claims_by_paper = {}, {}
+    for fid, f in forms.items():
+        pid = f.get('paper')
+        if pid:
+            forms_by_paper.setdefault(pid, {})[fid] = f
+    for cid, c in claims.items():
+        pid = c.get('paper')
+        if pid:
+            claims_by_paper.setdefault(pid, {})[cid] = c
+    owned_papers = []
+    seen_papers = set()
     for f in sorted(forms.values(), key=lambda f: f.get('issue') or 0):
         pid = f.get('paper')
-        if str(f.get('user', '')).lower() != u or f.get('second_of'):
+        if not pid or pid in seen_papers or str(f.get('user', '')).lower() != u or f.get('second_of'):
             continue
-        if (owner(lean, pid) or '').lower() != u or f.get('all_skipped'):
+        sub = dict(forms=forms_by_paper.get(pid, {}), claims=claims_by_paper.get(pid, {}))
+        if (owner(sub, pid) or '').lower() != u or f.get('all_skipped'):
             continue
-        mine_forms = [g for g in forms.values() if g.get('paper') == pid
-                      and str(g.get('user', '')).lower() == u and not g.get('second_of')]
-        best = max(mine_forms, key=lambda g: (coverage(g)[0], g.get('issue') or 0))
-        if best is not f or not coverage(f)[1]:
+        seen_papers.add(pid)
+        owned_papers.append(pid)
+    for pid in owned_papers:
+        sub = dict(forms=forms_by_paper.get(pid, {}), claims=claims_by_paper.get(pid, {}))
+        cov = user_cover(sub, pid, user)
+        if not cov or not cov[2]:
             continue
-        frac, miss = coverage(f)
-        still = open_missing(lean, pid)
+        best_f, frac, _ = cov
+        still = open_missing(sub, pid)
         if not still:
             continue
-        todo_items.append(dict(paper=pid, form=f.get('id'), status='incomplete', coverage=round(frac, 3), missing=still,
+        todo_items.append(dict(paper=pid, form=best_f.get('id'), status='incomplete', coverage=round(frac, 3), missing=still,
                                next=f'python3 desk.py prompt {shlex.quote(pid)} --json',
-                               message=f'补全 {"、".join(still[:10])} 后重新 formalise，写不出的在 skipped 写明原因。'
-                                       '已过审的命题照常有效，未覆盖结论也已向所有人开放接力。'))
-    labels = {fid: [x.get('label') for x in forms[fid].get('skipped') or [] if isinstance(x, dict)]
-              for fid in set(replaced.values()) if str(forms[fid].get('user') or '').lower() == u}
-    for c in claims.values():
-        if c.get('form') in labels and c.get('status') != 'retired':
-            labels[c['form']].append(c.get('label'))
+                               message=f'只需补交未覆盖的 {"、".join(still[:10])} 后重新 formalise，写不出的在 skipped 写明原因；'
+                                       '旧版已过审的命题保留生效，无需重复提交。未覆盖结论也已向所有人开放接力。'))
 
     def archive(row, replacement):
-        matched = any(_same_label(row['label'], x) for x in labels.get(replacement, ()))
-        row.update(previous_status=row['status'], status='superseded', replacement=replacement, matched=matched,
-                   message=f'当前提交是 {replacement}。' +
-                   ('新版有对应标签或跳过说明。' if matched else '按标签没在新版找到对应项。'))
+        row.update(previous_status=row['status'], status='superseded', replacement=replacement, matched=True,
+                   message=f'已在 {replacement} 中按标签更新或跳过，旧版归档。')
         done.append(row)
 
     for c in sorted(claims.values(), key=lambda c: c['id']):
@@ -683,7 +839,7 @@ def mine_rows(lean, leases, user):
             continue
         st = c.get('status')
         form = forms.get(c.get('form')) or {}
-        replacement = replaced.get(c.get('form'))
+        replacement = replaced.get(c['id'])
         row = dict(claim=c['id'], paper=c['paper'], label=c.get('label'), status=st)
         if st == 'disputed':
             ai = [r for r in c.get('reviews', []) if r.get('verdict') == 'problem']
@@ -696,7 +852,7 @@ def mine_rows(lean, leases, user):
                 archive(row, replacement)
                 continue
             row['next'] = f'python3 desk.py prompt {shlex.quote(c["paper"])} --json'
-            row['message'] = ('照 why 改好后重新 formalise。' +
+            row['message'] = ('照 why 改好后只需重交这条并运行 formalise（旧版已过审命题保留生效，无需重复提交）。' +
                               ('' if c.get('appeal') else f'确信判错了可运行 python3 desk.py appeal {c["id"]} --wait --json'))
             todo_items.append(row)
         elif replacement and st in ('pending', 'frozen'):
@@ -719,8 +875,7 @@ def mine_rows(lean, leases, user):
                               '交一份审一份上线前交的，由审计台 AI 直接审核写法（一次性清仓）' if (form.get('at') or '~') < PEER_CUTOFF else
                               '等另一位参与者复核：照原文独立写一版、证出两版一致就冻结；24 小时没人接由审计台 AI 审核')
             waiting.append(row)
-        elif st == 'refuted' or (st == 'proved' and form.get('package')
-                                 and (not replacement or (c.get('differ') or {}).get('outcome') == 'original')):
+        elif st == 'refuted' or (st == 'proved' and form.get('package')):
             j = c.get('judge') or {}
             # 作废的等价谁来重证：清仓批次由审计台 AI 重证，之后交的等参与者重交 equiv（同 lean_desk.revoke_equiv）
             redo_equiv = ('等审计台 AI 重新证明两版等价' if (form.get('at') or '~') < PEER_CUTOFF
@@ -737,16 +892,15 @@ def mine_rows(lean, leases, user):
                     archive(row, replacement)
                     continue
                 row.update(next=f'python3 desk.py prompt {shlex.quote(c["paper"])} --json',
-                           message=('两家模型都认为这条形式化和原文不符。照 why 改好后重新 formalise；觉得判错了运行 '
+                           message=('两家模型都认为这条形式化和原文不符。照 why 改好后只需重交这条并运行 formalise；觉得判错了运行 '
                                     f'python3 desk.py misformal {c["id"]} "<为什么形式化没错>" --wait --json'))
                 todo_items.append(row)
-            elif st == 'proved' and replacement:
-                done.append(row)
+            elif not conf and replacement:
+                archive(row, replacement)
             elif st == 'proved':
                 # Lean 证明通过后，审计包还要有独立等价才能计分（lean_desk.proof_counts）。
                 row['why'] = ('之前的两版等价证明没通过现在的检查，已作废，' + redo_equiv if c.get('vacuous_equiv') and not d else
                               '两版差异还没有定论，等人核对' if d else
-                              '同一份形式化还有争议命题，第二版暂缓' if c['form'] in disputed else
                               '还没有有效的独立第二版等价证明，暂未计分')
                 row['next'] = 'python3 desk.py mine --json'
                 waiting.append(row)
@@ -805,13 +959,13 @@ def soft_get(name, default):
 def duty_rows(lean, duties, user):
     """派给 user 的复核（还没交的）和交了第二版、还没证出等价的。过期的复核不列（机器人每小时收回）。"""
     u, claims, forms, rows = user.lower(), lean.get('claims', {}), lean.get('forms', {}), []
-    replaced = replaced_submissions(forms)
+    replaced = replaced_claims(forms, claims)
 
     for cid, d in sorted(duties.items()):
         orig = claims.get(cid)
         if not orig or orig.get('status') not in ('pending', 'proved', 'refuted'):
             continue
-        if orig['status'] == 'pending' and orig.get('form') in replaced:   # 旧版待审的租约失效；已经派出去的证明、证伪照旧有效
+        if orig['status'] == 'pending' and cid in replaced:   # 旧版待审被新版按标签替换后租约失效；已经派出去的证明、证伪照旧有效
             continue
         sid = cid.split('.')[0] + 's' + cid.split('_')[-1]
         # 已有第二版要看是谁写的：审计台 AI 以前写的、判不出的旧第二版（lean_desk.replaceable_second）照样派人重写，
@@ -828,7 +982,7 @@ def duty_rows(lean, duties, user):
         if (not orig or not b or str(f.get('user', '')).lower() != u
                 or orig.get('status') not in ('pending', 'proved', 'refuted') or orig.get('differ')):
             continue
-        if orig['status'] != 'refuted' and orig.get('form') in replaced:
+        if orig['id'] in replaced:
             continue
         if any(e.get('other') == orig['id'] for e in b.get('equiv') or []):
             continue

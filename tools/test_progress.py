@@ -72,17 +72,17 @@ class ProgressTest(unittest.TestCase):
     def test_superseded_work_stays_in_history_with_its_review(self):
         forms = {
             'A1': dict(id='A1', paper='p', user='Bob', issue=1),
-            'A2': dict(id='A2', paper='p', user='bob', issue=2),
+            'A2': dict(id='A2', paper='p', user='bob', issue=2, skipped=[dict(label='Theorem 4', why='拆到下一篇')]),
             'A3': dict(id='A3', paper='p', user='other', issue=3),
             'A3s1': dict(id='A3s1', paper='p', user='bob', issue=4, second_of='A3.claim_1'),
         }
         bad = dict(outcome='original', verdicts=[dict(difference='少了假设')])
         claims = {
-            'A1.claim_1': claim('A1.claim_1', 'p', 'A1', 'bob', 'refuted', differ=bad),
-            'A1.claim_2': claim('A1.claim_2', 'p', 'A1', 'bob', 'disputed'),
-            'A1.claim_3': claim('A1.claim_3', 'p', 'A1', 'bob', 'frozen'),
-            'A1.claim_4': claim('A1.claim_4', 'p', 'A1', 'bob', 'pending'),
-            'A1.claim_5': claim('A1.claim_5', 'p', 'A1', 'bob', 'proved'),
+            'A1.claim_1': claim('A1.claim_1', 'p', 'A1', 'bob', 'refuted', differ=bad),   # Theorem 1 → A2.claim_1 覆盖
+            'A1.claim_2': claim('A1.claim_2', 'p', 'A1', 'bob', 'disputed'),              # Theorem 2 → A2 未重交，仍待改
+            'A1.claim_3': claim('A1.claim_3', 'p', 'A1', 'bob', 'frozen'),                # Theorem 3 → 已过审且 A2 未重交，保留生效
+            'A1.claim_4': claim('A1.claim_4', 'p', 'A1', 'bob', 'pending'),               # Theorem 4 → A2 skipped 覆盖
+            'A1.claim_5': claim('A1.claim_5', 'p', 'A1', 'bob', 'proved'),                # Theorem 5 → 保留生效
             'A2.claim_1': claim('A2.claim_1', 'p', 'A2', 'bob', 'pending'),
             'A2.claim_6': claim('A2.claim_6', 'p', 'A2', 'bob', 'refuted', differ=bad),
             'A2.claim_7': claim('A2.claim_7', 'p', 'A2', 'bob', 'frozen', open='缺 Mathlib 定理'),
@@ -91,16 +91,17 @@ class ProgressTest(unittest.TestCase):
         me = lean_desk.user_progress(s, {}, {}, [])['users']['bob']
         paper = me['papers'][0]
         self.assertEqual({r['id']: r['k'] for r in paper['rows']},
-                         {'A2.claim_6': 'misformal_suspected', 'A2.claim_1': 'pending',
-                          'A2.claim_7': 'stuck', 'A1.claim_5': 'proved'})
-        self.assertEqual((me['todo'], me['wait'], me['done']), (1, 2, 1))
+                         {'A1.claim_2': 'disputed', 'A1.claim_3': 'frozen', 'A1.claim_5': 'proved',
+                          'A2.claim_6': 'misformal_suspected', 'A2.claim_1': 'pending', 'A2.claim_7': 'stuck'})
+        self.assertEqual((me['todo'], me['wait'], me['done']), (3, 2, 1))
         hist = {r['id']: r for r in paper['history']}
         self.assertEqual({cid: r['matched'] for cid, r in hist.items()},
-                         {'A1.claim_1': True, 'A1.claim_2': False, 'A1.claim_3': False, 'A1.claim_4': False})
+                         {'A1.claim_1': True, 'A1.claim_4': True})
         self.assertTrue(all(r['replacement'] == 'A2' for r in hist.values()))
         self.assertEqual(hist['A1.claim_1']['why'], '少了假设')
         owners = lean_desk.claim_owners(s, {})['owners']
         self.assertTrue(hist.keys().isdisjoint(owners))
+        self.assertEqual(owners['A1.claim_3'], ['bob', 'solve'])
         self.assertEqual(owners['A2.claim_6'], ['bob', 'rewrite'])
         self.assertEqual(owners['A2.claim_7'], ['', 'stuck'])
 
@@ -198,8 +199,14 @@ class DutiesAndOwners(unittest.TestCase):
 
     def test_resubmission_ends_old_pending_duties_and_keeps_valid_result_duties(self):
         s, duties = self.state()
+        # 增量补交 A3（不含 Theorem 1）：旧版 A1.claim_1 复核仍有效
         s['forms']['A3'] = dict(s['forms']['A1'], id='A3', issue=3)
+        s['claims']['A3.claim_9'] = claim('A3.claim_9', '2401.00001', 'A3', 'Alice', 'pending')
+        self.assertIn('A1.claim_1', lean_desk.claim_owners(s, duties)['owners'])
+        # 新版按同 label (Theorem 1) 替换后：旧版待审复核失效
+        s['claims']['A3.claim_1'] = claim('A3.claim_1', '2401.00001', 'A3', 'Alice', 'pending')
         s['forms']['A4'] = dict(s['forms']['A2'], id='A4', issue=4)
+        s['claims']['A4.claim_1'] = claim('A4.claim_1', '2401.00002', 'A4', 'Carl', 'pending')
         d = lean_desk.user_progress(s, {}, {}, [], duties)
         self.assertNotIn('bob', d['users'])
         self.assertNotIn('A1.claim_1', lean_desk.claim_owners(s, duties)['owners'])
@@ -207,14 +214,15 @@ class DutiesAndOwners(unittest.TestCase):
         for status in ('proved', 'refuted'):
             with self.subTest(status=status):
                 s['claims']['A1.claim_1']['status'] = status
+                # 新版 A3.claim_1 尚在 pending，不作废旧版已过审的 proved / refuted，已派复核照旧有效
                 d = lean_desk.user_progress(s, {}, {}, [], duties)
                 self.assertEqual([r['id'] for r in d['users']['bob']['duties']], ['A1.claim_1'])
                 self.assertEqual(lean_desk.claim_owners(s, duties)['owners']['A1.claim_1'], ['Bob', 'duty'])
 
-    def test_proved_claim_not_in_the_duty_pool_has_no_owner(self):
-        """排程不会派的（还带 disputed 的旧提交上证明成立的）不能显示「等派人」。"""
+    def test_proved_claim_not_blocked_by_sibling_disputed_claim(self):
+        """取消 dirty_forms 连坐锁后，同份里有 disputed 命题不再阻塞已 proved 命题进入第二版派发。"""
         s, duties = self.state()
         s['forms']['A1']['package'] = True
         s['claims']['A1.claim_3']['status'] = 'proved'
         s['claims']['A1.claim_2']['status'] = 'disputed'
-        self.assertNotIn('A1.claim_3', lean_desk.claim_owners(s, duties)['owners'])
+        self.assertEqual(lean_desk.claim_owners(s, duties)['owners']['A1.claim_3'], ['', 'second'])

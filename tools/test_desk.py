@@ -999,13 +999,14 @@ class Mine(unittest.TestCase):
         self.assertIn('iff_of_false', msg['A1.claim_1'])
         self.assertIn('双审', msg['A1.claim_2'])
 
-    def test_disputed_in_resubmitted_form_is_superseded(self):
+    def test_disputed_in_resubmitted_form_is_superseded_by_label_only(self):
         forms = {'A1': dict(id='A1', paper='p', user='Me', issue=1),
                  'A2': dict(id='A2', paper='p', user='Me', issue=2, skipped=[dict(label='Lemma 4', why='原文不成立')])}
         claims = {'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='p', user='me', status='disputed', label='Theorem 1',
                                      reviews=[dict(verdict='problem', note='旧版漏了前提')]),
                   'A1.claim_3': dict(id='A1.claim_3', form='A1', paper='p', user='me', status='disputed', label='Lemma 9'),
                   'A1.claim_4': dict(id='A1.claim_4', form='A1', paper='p', user='me', status='disputed', label='Lemma 4'),
+                  'A1.claim_5': dict(id='A1.claim_5', form='A1', paper='p', user='me', status='frozen', label='Theorem 5'),
                   'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='p', user='me', status='disputed',
                                      appeal=dict(status='open', issue=7)),
                   'A2.claim_1': dict(id='A2.claim_1', form='A2', paper='p', user='me', status='disputed', label='Theorem 1',
@@ -1016,12 +1017,13 @@ class Mine(unittest.TestCase):
                 mock.patch.object(desk, 'has_scope', return_value=None), mock.patch.object(desk, 'tidy'), redirect_stdout(buf):
             desk.mine('me')
         r = json.loads(buf.getvalue())
-        self.assertEqual([x['claim'] for x in r['todo']], ['A2.claim_1'])
+        # A2 只重交了 Theorem 1、跳过了 Lemma 4；旧版未提及的 Lemma 9 (disputed) 和 Theorem 5 (frozen) 保持生效
+        self.assertEqual([x['claim'] for x in r['todo']], ['A1.claim_3', 'A1.claim_5', 'A2.claim_1'])
         self.assertEqual([(x['claim'], x['status']) for x in r['waiting']], [('A1.claim_2', 'appealing')])
         self.assertEqual(r['done'], [])
         history = r['history']
         self.assertEqual([(x['claim'], x['matched']) for x in history],
-                         [('A1.claim_1', True), ('A1.claim_3', False), ('A1.claim_4', True)])
+                         [('A1.claim_1', True), ('A1.claim_4', True)])
         self.assertTrue(all(x['replacement'] == 'A2' and not x.get('next') for x in history))
         self.assertEqual(history[0]['why'], '旧版漏了前提')
 
@@ -1032,10 +1034,12 @@ class Mine(unittest.TestCase):
 
         def add(fid, k, **kw):
             cid = f'{fid}.claim_{k}'
-            claims[cid] = dict(id=cid, form=fid, paper=forms[fid]['paper'], user='me', status='proved', **kw)
+            claims[cid] = dict(id=cid, form=fid, paper=forms[fid]['paper'], user='me', status='proved',
+                               label=f'Theorem {k}', **kw)
 
         add('A1', 1)  # 旧规则
-        add('A2', 1)  # 已被新版覆盖
+        add('A2', 1)  # 同 label 已被 A3.claim_1 覆盖
+        add('A2', 6)  # A3 未重交的旧版已过审 proved 命题，保留生效并继续等第二版
         add('A3', 1)
         add('A3', 2, equiv=[dict(other='A3s2.claim_1')])
         add('A3', 3, differ=dict(outcome='original', verdicts=[dict(difference='多了假设')]))
@@ -1045,22 +1049,25 @@ class Mine(unittest.TestCase):
         claims['A3s2.claim_1'] = dict(id='A3s2.claim_1', user='desk-ai', status='second')
         claims['A3s5.claim_1'] = dict(id='A3s5.claim_1', user='desk-ai', status='retired')
         claims['A4.claim_2'] = dict(id='A4.claim_2', form='A4', paper='q', user='me', status='disputed',
-                                    appeal=dict(status='open', issue=99))
+                                    label='Theorem 2', appeal=dict(status='open', issue=99))
         data = {'claims.json': {}, 'lean_credits.json': [], 'ai_usage.json': [],
                 'lean.json': stamp(dict(forms=forms, claims=claims))}
         buf = io.StringIO()
         with mock.patch.object(desk, 'get', data.__getitem__), mock.patch.object(desk, 'JSON', True), redirect_stdout(buf):
             desk.mine('me')
         r = json.loads(buf.getvalue())
-        self.assertEqual([x['claim'] for x in r['done']], ['A1.claim_1', 'A2.claim_1', 'A3.claim_2'])
+        self.assertEqual([x['claim'] for x in r['done']], ['A1.claim_1', 'A3.claim_2'])
+        self.assertEqual([x['claim'] for x in r['history']], ['A2.claim_1'])
         self.assertEqual([(x['claim'], x['why']) for x in r['todo']], [('A3.claim_3', '多了假设')])
         self.assertEqual(r['next'], 'python3 desk.py prompt p --json')
         self.assertIn('python3 desk.py misformal ', r['message'])
         waiting = {x['claim']: x for x in r['waiting']}
+        self.assertIn('第二版', waiting['A2.claim_6']['why'])   # 未被新版重交的旧版 proved 保留生效
         self.assertIn('第二版', waiting['A3.claim_1']['why'])
         self.assertIn('等人', waiting['A3.claim_4']['why'])
         self.assertIn('第二版', waiting['A3.claim_5']['why'])
-        self.assertIn('争议', waiting['A4.claim_1']['why'])
+        self.assertIn('第二版', waiting['A4.claim_1']['why'])   # 同份有 disputed 不再暂缓已 proved 命题
+        self.assertNotIn('争议', waiting['A4.claim_1']['why'])
         self.assertIn('复审', waiting['A4.claim_2']['meaning'])
         self.assertEqual(waiting['A4.claim_2']['issue'], 99)
 
