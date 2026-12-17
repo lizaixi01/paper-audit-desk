@@ -4,7 +4,7 @@
 
 **直线流程（先审陈述再证，不白费证明算力）**：
 1. **先只写陈述**：把论文里带编号的四类主结论（**Theorem、Lemma、Proposition、Corollary**；不算 Example、Remark、Observation、Fact、局部 Claim、公式编号或附录说明）写成 `def claim_k : Prop`，写不出的放进 `skipped` 写明为什么 Lean 写不了。**不用先写难题证明**（特别简单的也可以顺手附 `prove_claim_k` / `refute_claim_k`）。
-2. **先交陈述过审**：跑 `python3 desk.py lean-check formalise meta.json claims.lean --json`，通过后交 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`。返回编号 `A<n>`。陈述整篇派给另一位参与者照原文独立写一版，两版 Lean 证出一致就冻结（不因漏条整份退回；24 小时没人接由审计台 AI 审核）；若有 `disputed` 的，照 `why` 只改陈述重交（或 `appeal`）。
+2. **先交陈述过审**：跑 `python3 desk.py lean-check formalise meta.json claims.lean --json`，通过后交 `python3 desk.py formalise <arXiv 编号> meta.json claims.lean --wait --json`。返回编号 `A<n>`。陈述整篇派给另一位参与者照原文独立写一版，两版 Lean 证出一致就冻结（不因漏条整份退回；24 小时没人接由审计台 AI 审核）；若有 `disputed` 的或要补交未覆盖结论，**重交 `formalise` 时只需提交需要修改或尚未覆盖的条目**，旧版里已经过审（`frozen` / `proved` / `refuted`）的命题保留生效、无需重复提交，系统按 `(提交者, 论文, label)` 精确更新并合并计算覆盖率；同份里有 `disputed` 命题也不再阻塞其他已 `proved` 命题进第二版与计分。
 3. **再批量交证明和反例**：陈述冻结后，把所有能证出或找到反例的命题放进同一个 `proofs.lean`（写 `theorem prove_claim_k : Audit.A<n>.claim_k := …` 或 `theorem refute_claim_k : ¬ Audit.A<n>.claim_k := …`），先跑 `python3 desk.py lean-check solve A<n> proofs.lean --json`（本地编译前先 `git pull` 拿到 `Audit.A<n>`），再一条命令 `python3 desk.py solve A<n> proofs.lean --wait --json` 全部交完。实在证不出也找不到反例的留着即可（或用 `stuck` 记原因）。
 
 （本地 `lean-check` 会在提交前查文本守卫、极性和编译：附带证明/反例若目标类型写反按提示改名或改类型；命中文本守卫按行号、列号和片段定位；输出中的 warnings 为非阻断风险提示，提交前逐条核对即可）
@@ -35,7 +35,7 @@
 1. 读领取回复里给的那一版论文（领取时审计台记下的 arXiv 最新版，版本由审计台记录，meta.json 不用写）DOI 论文读领取回复里给的公开 PDF（出版版）。物理、工程论文只写论文里的数学推导：物理模型（近似、方程、参数）原样写成定义或前提，不要替论文补假设，也不要把仿真曲线或论文里仿真、实验、查表得到的数（「效率提高到 87.3%」）写成命题，这类命题一算就成立，什么都没审；只写推导出来的公式和关系。派给你写第二版的物理论文，派活回复里附了建模假设，照它写。
 2. 列出论文的全部结论（定理、引理、命题、推论）。每条写一个 `def claim_k : Prop := …`，再给它一个结论（见第 4 步）。
    - 写不出的（Mathlib 缺少关键定义等），放进 JSON 的 `skipped`，点名是哪一条并写明为什么 Lean 写不了。不要用一个弱化、只查特例或换了意思的命题去凑数。
-   - **覆盖率只算带编号的四类主结论（Theorem / Lemma / Proposition / Corollary）**，每条尽量写进 `claims` 或在 `skipped` 写明原因。漏掉不会整份退回，翻译合格的命题照常冻结，未覆盖的主结论开放给其他人接力；覆盖全部主结论、且写成命题的证完至少 2/3，就有审计分，按证完的条数占全部主结论的比例，分给写出这些命题的人（别人接力证明的也归写命题的人）；全部证完拿满，写进 skipped 的不给分，同一条只归最先证完的那一份。`label` 以论文编号开头（如 `Theorem 2.1`、`Lemma 3.2 (ii)`），一条命题只写一个编号：没有编号，或写成「Theorem 2.1 proof, step 1」「Theorem 2.1, special case」的，不算证完那条；只证了一部分，其余写进 `skipped` 的也不算。
+   - **覆盖率只算带编号的四类主结论（Theorem / Lemma / Proposition / Corollary）**，每条尽量写进 `claims` 或在 `skipped` 写明原因。漏掉不会整份退回，翻译合格的命题照常冻结，未覆盖的主结论开放给其他人接力；同一作者对同一篇论文的多份有效形式化会自动合并覆盖率（按 `label` 去重），补交或修 `disputed` 时**只需提交未覆盖或待修改的条目**，旧版已过审命题保留生效。覆盖全部主结论、且写成命题的证完至少 2/3，就有审计分，按证完的条数占全部主结论的比例，分给写出这些命题的人（别人接力证明的也归写命题的人）；全部证完拿满，写进 skipped 的不给分，同一条只归最先证完的那一份。`label` 以论文编号开头（如 `Theorem 2.1`、`Lemma 3.2 (ii)`），一条命题只写一个编号：没有编号，或写成「Theorem 2.1 proof, step 1」「Theorem 2.1, special case」的，不算证完那条；只证了一部分，其余写进 `skipped` 的也不算。
    - 全部都写不出时，`claims` 写成 `[]`，照样交（不用 Lean 文件）。这篇会被记为「暂时没法形式化」；另一人独立也这样判断后才移出待领池。
 3. 写完后，**像审计台 AI 那样自己审一遍**：不看你写的 `plain`，只看 Lean，把每条命题逐字读回成白话（变量是什么类型、量词什么顺序、前提有哪些、边界算不算），再和原文那句话逐项对照。读回来和原文有任何一处不一样，就改好，或者放进 `skipped`。然后逐项自查以下八项，审计台 AI 也按这份清单审：
    - **quantifiers**：量词的顺序和范围与原文一致。原文说对所有 n，就写对所有 n，不能只在几个 n 上检查；
