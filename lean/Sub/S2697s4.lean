@@ -3,35 +3,61 @@ import Audit.A2697
 import Audit.A2697s4
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2697s4
 
-theorem solution : Audit.A2697.claim_4 ↔ Audit.A2697s4.claim_1 := by
-  have h1 : ¬ Audit.A2697.claim_4 := by
-    intro h
-    let B := Fin 0 → ZMod 2
-    have hbrace : Audit.A2697.isBraceMul (fun _ _ : B => 0) := by
-      refine ⟨fun a => Subsingleton.elim _ _, fun a => Subsingleton.elim _ _,
-        fun a b c => Subsingleton.elim _ _, fun a => ⟨0, Subsingleton.elim _ _⟩,
-        fun a b c => Subsingleton.elim _ _⟩
-    have hh := h 2 (by norm_num) B (fun _ _ => 0) hbrace 0 ⟨AddEquiv.refl B⟩ (by norm_num) 0
-    simp [addOrderOf_zero] at hh
-  have h2 : ¬ Audit.A2697s4.claim_1 := by
-    intro h
-    haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
-    have hbrace : Audit.A2697s4.IsLeftBrace PUnit := by
-      intro a b c
-      exact Subsingleton.elim _ _
-    have hequiv : Nonempty (PUnit ≃+ (Fin 0 → ZMod 2)) :=
-      ⟨⟨Equiv.ofUnique PUnit (Fin 0 → ZMod 2), fun x y => Subsingleton.elim _ _⟩⟩
-    have hh := h 2 0 PUnit hbrace hequiv (by norm_num) 0
-    have h01 : (0 : PUnit) = 1 := Subsingleton.elim _ _
-    rw [h01, orderOf_one] at hh
-    norm_num at hh
+private theorem sameBrace {B : Type} [AddCommGroup B] (dot : B → B → B) :
+    Audit.A2697.isBraceMul dot ↔ Audit.A2697s4.leftBraceProduct dot := by
   constructor
   · intro h
-    exact absurd h h1
+    exact ⟨h.2.2.2.2, h.2.1, h.1, h.2.2.1, h.2.2.2.1⟩
   · intro h
-    exact absurd h h2
+    exact ⟨h.2.2.1, h.2.1, h.2.2.2.1, h.2.2.2.2, h.1⟩
+
+private theorem samePower {B : Type} [Zero B] (dot : B → B → B) (x : B) (n : ℕ) :
+    Audit.A2697s4.dotPower dot x n = Audit.A2697.mulPowB dot x n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change dot x (Audit.A2697s4.dotPower dot x n) = dot x (Audit.A2697.mulPowB dot x n)
+    rw [ih]
+
+private theorem orderAsLeast {B : Type} [Zero B] (dot : B → B → B) (x : B)
+    (p : ℕ) (hp : 0 < p) :
+    Audit.A2697.mulOrderB dot x = p ↔
+      IsLeast {n : ℕ | 0 < n ∧ Audit.A2697s4.dotPower dot x n = 0} p := by
+  let P (n : ℕ) : Prop := 0 < n ∧ Audit.A2697.mulPowB dot x n = 0
+  have hpowers : {n : ℕ | 0 < n ∧ Audit.A2697s4.dotPower dot x n = 0} = {n | P n} := by
+    ext n
+    change (0 < n ∧ Audit.A2697s4.dotPower dot x n = 0) ↔ P n
+    rw [samePower]
+  rw [hpowers]
+  let decP (n : ℕ) : Decidable (P n) := Classical.propDecidable _
+  have computes (he : ∃ n, P n) : Audit.A2697.mulOrderB dot x = @Nat.find P decP he := by
+    unfold Audit.A2697.mulOrderB
+    rw [dite_eq_left he]
+  constructor
+  · intro h
+    have he : ∃ n, P n := by
+      by_contra hn
+      unfold Audit.A2697.mulOrderB at h
+      rw [dite_eq_right hn] at h
+      exact (Nat.ne_of_gt hp) h.symm
+    rw [← (computes he).symm.trans h]
+    exact ⟨@Nat.find_spec P decP he, fun n hn => @Nat.find_min' P decP he n hn⟩
+  · intro h
+    have he : ∃ n, P n := ⟨p, h.1⟩
+    rw [computes he]
+    exact le_antisymm (@Nat.find_min' P decP he p h.1) (h.2 (@Nat.find_spec P decP he))
+
+set_option maxHeartbeats 100000 in
+theorem solution : Audit.A2697.claim_4 ↔ Audit.A2697s4.claim_1 := by
+  constructor
+  · intro h p m pp pm B _ _ dot he hb x
+    obtain ⟨hm, ha⟩ := h p pp B dot ((sameBrace dot).mpr hb) m he pm x
+    exact ⟨(orderAsLeast dot x p pp.pos).mp hm, ha⟩
+  · intro h p pp B _ _ dot hb m he pm x
+    obtain ⟨hm, ha⟩ := h p m pp pm B dot he ((sameBrace dot).mp hb) x
+    exact ⟨(orderAsLeast dot x p pp.pos).mpr hm, ha⟩
 
 end Sub.S2697s4
