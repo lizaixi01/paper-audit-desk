@@ -2921,7 +2921,7 @@ async function suiteInline() {
       await waitFor(name + '公告栏弹出', async () => (await evaluate(BULLETIN_STATE)).open, 2000);
       const now = await evaluate(BULLETIN_STATE);
       check(name + '断网点「公告栏」：弹出的同时内容就齐了', !now.waiting && !now.failed && JSON.stringify(now.hunters) === JSON.stringify(board.hunters)
-        && now.week.length === (board.week?.rows.length || 0) && now.problemRows === Math.min(4, board.published), now);
+        && JSON.stringify(now.week) === JSON.stringify(board.week?.rows || []) && now.problemRows === Math.min(4, board.published), now);
       await evaluate("document.querySelector('dialog.bulletin .bulletin-ok').click()");
     }
     // 内嵌的 tasks 是瘦身版（去掉 why）：联网后打开旧档案报告抽屉，why 要单独取回来显示，报告照常渲染。
@@ -3408,9 +3408,9 @@ function bulletinExpected() {
   let week = null;
   for (const [label, from, to] of [['本周', ymd(monday), ymd(today)], ['上周', ymd(monday - 7 * 86_400_000), ymd(monday - 86_400_000)]]) {
     const rows = Object.entries(users).filter(([u]) => low(u) !== 'desk-ai')
-      .map(([, days]) => Math.round(Object.entries(days).reduce((s, [d, v]) => (d >= from && d <= to ? s + Math.max(0, Number(v) || 0) : s), 0)))
-      .filter(v => v > 0).sort((a, b) => b - a).slice(0, 3);
-    if (rows.length) { week = { label, rows }; break; }
+      .map(([user, days]) => [user, Math.round(Object.entries(days).reduce((s, [d, v]) => (d >= from && d <= to ? s + Math.max(0, Number(v) || 0) : s), 0))])
+      .filter(([, points]) => points > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+    if (rows.length) { week = { label, range: from.slice(5) + ' 至 ' + to.slice(5), rows }; break; }
   }
 
   const overview = readData('overview');
@@ -3442,7 +3442,9 @@ const BULLETIN_STATE = `(() => {
     hunters: Array.from(section('hunters')?.querySelectorAll('li .bulletin-score') || []).map(score),
     hunterTags: Array.from(section('hunters')?.querySelectorAll('li') || []).every(li => !!flat(li.querySelector('.bulletin-tag'))),
     weekTitle: flat(section('week')?.querySelector('h3')),
-    week: Array.from(section('week')?.querySelectorAll('li .bulletin-score') || []).map(score),
+    weekDates: flat(section('week')?.querySelector('.bulletin-note')),
+    week: Array.from(section('week')?.querySelectorAll('li') || [], li =>
+      [flat(li.querySelector('.bulletin-who')).slice(1), score(li.querySelector('.bulletin-score'))]),
     problemTitle: flat(section('problems')?.querySelector('h3')),
     problemRows: section('problems')?.querySelectorAll('li').length || 0,
     problemText: flat(section('problems')),
@@ -3491,9 +3493,10 @@ async function suiteBulletin() {
     check('进站自动弹出公告栏（模态），并记下这次访问已弹过', first.open && first.seen === '1' && first.off === null && first.checked === false, first);
     check('赏金猎人：行数和分数与 lean_credits × tasks.spotlight 现算一致，每行都有标签',
       same(first.hunters, want.hunters) && first.hunterTags, { page: first.hunters, want: want.hunters, tags: first.hunterTags });
-    check('得分王：' + (want.week ? want.week.label + '前几名的分数' : '没人得分时不显示') + '与 activity 现算一致',
-      want.week ? first.weekTitle === want.week.label + '得分王' && same(first.week, want.week.rows) : first.weekTitle === '',
-      { title: first.weekTitle, page: first.week, want: want.week });
+    check('得分王：日期、姓名、顺序和分数与每日明细现算一致',
+      want.week ? first.weekTitle === want.week.label + '得分王' && first.weekDates.startsWith(want.week.range)
+        && same(first.week, want.week.rows) : first.weekTitle === '',
+      { title: first.weekTitle, dates: first.weekDates, page: first.week, want: want.week });
     check('公告栏实质性问题篇数和后端 overview.stages 对得上（首页、看板读的是同一组数）',
       !Number.isFinite(want.backend.published)
         || (want.published === want.backend.published && want.pending === want.backend.pending && want.early === want.backend.early),

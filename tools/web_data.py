@@ -135,7 +135,8 @@ def bulletin(data: Path) -> dict:
     problems = {str(f.get('paper')) for f in overview.get('found') or []} | {str(p) for p in early}
     tagged = {t.get('id') for t in tasks if str(t.get('spotlight') or '').strip()}
     scored = {str(c.get('paper')) for c in credits} & tagged
-    users = load('activity', {}).get('users') or {}
+    activity = load('activity', {})
+    users = activity.get('users') or {}
     latest = max((day for days in users.values() for day in days or {}), default='')
     since = (date.fromisoformat(latest) - timedelta(days=BULLETIN_DAYS)).isoformat() if latest else ''
     recent = {u: {d: v for d, v in (days or {}).items() if d >= since} for u, days in users.items()}
@@ -146,7 +147,7 @@ def bulletin(data: Path) -> dict:
                          if str(c.get('paper')) in scored | problems],
         'findings': [_pick(f, ('paper', 'paper_title', 'sev', 'title', 'source', 'ref', 'at')) for f in load('findings', [])
                      if str(f.get('paper')) in problems],
-        'activity': {'users': {u: days for u, days in recent.items() if days}},
+        'activity': {**_pick(activity, ('updated',)), 'users': {u: days for u, days in recent.items() if days}},
     }
 
 

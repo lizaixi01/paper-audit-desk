@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BULLETIN_OFF, BULLETIN_SEEN, bulletinDue, bulletinMuted, hunters, markBulletinSeen, problemRows,
-  setBulletinMuted, weeklyTop,
+  latestActivity, setBulletinMuted, weeklyTop,
 } from '../src/lib/bulletin'
 import type { ActivityData, Finding, LeanCredit, Overview, Task } from '../src/lib/types'
 
@@ -75,6 +75,23 @@ describe('weeklyTop 得分王', () => {
       label: '本周', from: '2026-12-14', to: '2026-12-15',
       rows: [{ user: 'bob', points: 300 }, { user: 'amy', points: 120 }],
     })
+  })
+
+  it('取较新的整份记录，不把公告缓存和个人页分数相加', () => {
+    const old = { updated: '2026-12-15 09:20', users: { amy: { '2026-12-14': 500 } } }
+    const fresh = { ...activity, updated: '2026-12-15 09:21' }
+    expect(weeklyTop(latestActivity(old, fresh), tuesday)?.rows[0]).toEqual({ user: 'bob', points: 300 })
+    expect(latestActivity(fresh, old)).toBe(fresh)
+    expect(latestActivity(fresh, undefined)).toBe(fresh)
+    expect(latestActivity(old, { updated: '2026-12-15 09:25' })).toBe(old)
+  })
+
+  it('同分按账号排序，周日和明天都不会多算', () => {
+    const scores = { users: {
+      zoe: { '2026-12-14': 12, '2026-12-16': 40 },
+      amy: { '2026-12-13': 200, '2026-12-15': 12 },
+    } }
+    expect(weeklyTop(scores, tuesday)?.rows).toEqual([{ user: 'amy', points: 12 }, { user: 'zoe', points: 12 }])
   })
 
   it('北京时间周一凌晨（UTC 还是周日）算新的一周；本周没人得分退回上周', () => {
