@@ -84303,16 +84303,6 @@
    "skipped": [],
    "second_of": "A3806.claim_26"
   },
-  "A3757s51": {
-   "id": "A3757s51",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "issue": 3757,
-   "at": "2026-12-15T16:20:13Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3757.claim_51"
-  },
   "A3254s4": {
    "id": "A3254s4",
    "paper": "1609.06284",
@@ -115575,6 +115565,16 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A3757s51": {
+   "id": "A3757s51",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "issue": 3757,
+   "at": "2026-12-17T23:27:07Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3757.claim_51"
   }
  },
  "claims": {
@@ -726735,7 +726735,16 @@
      "at": "2026-12-14T16:39:05Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3757s51.claim_1",
+     "user": "desk-ai",
+     "issue": 3757,
+     "module": "Sub.S3757s51",
+     "at": "2026-12-17T23:27:07Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -726770,48 +726779,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T15:47:02Z",
+   "second_redone": "2026-12-17T23:27:06Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3757.claim_51 applies edgeShare to every v ∈ shellG G w 1 without requiring deg G univ v ≠ 0 or ≠ 1, whereas Audit.A3757s51.claim_1 explicitly assumes `(d v : ℝ) ≠ 0` and `(d v : ℝ) ≠ 1`.",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1,
-    "again": true
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The second statement adds the hypothesis `(d v : ℝ) ≠ 1` (and then concludes `1 / ((Δ : ℝ) * (d v : ℝ)) = ∑ p ∈ E2.filter (fun p => p.2 = v), 1/((Δ:ℝ)*(d v:ℝ)*((d v:ℝ)-1))`), restricting the identity to vertices of degree ≥ 2, whereas the first states it for every vertex of V₁: `∀ v ∈ shellG G w 1, edgeShare (deg G univ w) (deg G univ v) (nb G (shellG G w 2) v)` with no degree-≥2 restriction.",
-      "why": "The printed text says the exponents add up 'as $\\frac{1}{\\Delta d_v} = \\sum_{u:(u,v)\\in E_2} \\frac{1}{\\Delta d_v(d_v-1)}$ for each $v \\in V_1$', with no exclusion of degree-1 vertices; for $v$ with $d_v=1$ the printed identity is simply false (empty sum vs $1/\\Delta$), and the first statement reproduces exactly that (its `edgeShare` fails at such $v$ via the positivity conjunct `0 < (D:ℝ)*d*((d:ℝ)-1)`), while the second silently repairs the paper by adding `(d v : ℝ) ≠ 1` to exclude the degenerate case — a hypothesis the paper does not state.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: under 'G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w → 2 ≤ deg G univ w', it asserts '∀ v ∈ shellG G w 1, edgeShare (deg G univ w) (deg G univ v) (nb G (shellG G w 2) v)', with no hypothesis deg v ≠ 1. Second: asserts 'v ∈ V1 → (Δ:ℝ) ≠ 0 → (d v:ℝ) ≠ 0 → (d v:ℝ) ≠ 1 → ((E2.filter (fun p : V × V => p.2 = v)).card : ℝ) = (d v:ℝ) - 1 → 1/((Δ:ℝ)*(d v:ℝ)) = ∑ p ∈ E2.filter (fun p : V × V => p.2 = v), 1/((Δ:ℝ)*(d v:ℝ)*((d v:ℝ)-1))', thereby excluding d_v=1 and dropping the graph hypotheses.",
-      "why": "The paper states, under the standing assumptions that G is connected, Δ≥2, w is maximum-degree and w∈A, that '1/(Δ d_v) = Σ_{u:(u,v)∈E2} 1/(Δ d_v(d_v-1)) for each v ∈ V₁'. The first version keeps that unrestricted quantifier over V₁ in that setting, whereas the second adds '(d v:ℝ) ≠ 1', silently repairing the printed case d_v=1.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:17:15Z",
-    "rule": 2
-   }
+   "second_redos": 3
   },
   "A3757.claim_52": {
    "id": "A3757.claim_52",
@@ -930876,26 +930851,6 @@
     "step": ""
    }
   },
-  "A3757s51.claim_1": {
-   "id": "A3757s51.claim_1",
-   "form": "A3757s51",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "label": "Section 4, pointwise exponent identity after (15), “for each v in V₁”, p. 10",
-   "original": "$\\frac{1}{\\Delta d_v} = \\sum_{u : (u,v)\\in E_2} \\frac{1}{\\Delta d_v(d_v-1)}$ for each $v \\in V_1$",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3254s4.claim_1": {
    "id": "A3254s4.claim_1",
    "form": "A3254s4",
@@ -1129615,6 +1129570,35 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3757s51.claim_1": {
+   "id": "A3757s51.claim_1",
+   "form": "A3757s51",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "label": "Section 4, pointwise exponent identity after (15), “for each v in V₁”, p. 10",
+   "original": "The printed exponent identity for every vertex in the first distance layer, including leaves.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3757.claim_51",
+     "user": "desk-ai",
+     "issue": 3757,
+     "module": "Sub.S3757s51",
+     "at": "2026-12-17T23:27:07Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
