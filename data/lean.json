@@ -71268,16 +71268,6 @@
    "skipped": [],
    "second_of": "A3770.claim_36"
   },
-  "A3770s4": {
-   "id": "A3770s4",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3770,
-   "at": "2026-12-14T22:03:35Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3770.claim_4"
-  },
   "A3770s47": {
    "id": "A3770s47",
    "paper": "math/0612461",
@@ -93141,16 +93131,6 @@
    "skipped": [],
    "second_of": "A1726.claim_1"
   },
-  "A3835s4": {
-   "id": "A3835s4",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3835,
-   "at": "2026-12-16T00:14:57Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3835.claim_4"
-  },
   "A3528s2": {
    "id": "A3528s2",
    "paper": "1401.1745",
@@ -98479,16 +98459,6 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3819.claim_7"
-  },
-  "A3649s25": {
-   "id": "A3649s25",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3649,
-   "at": "2026-12-16T04:34:43Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3649.claim_25"
   },
   "A1739s2": {
    "id": "A1739s2",
@@ -115363,6 +115333,36 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3835.claim_33"
+  },
+  "A3649s25": {
+   "id": "A3649s25",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3649,
+   "at": "2026-12-17T21:40:23Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3649.claim_25"
+  },
+  "A3835s4": {
+   "id": "A3835s4",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3835,
+   "at": "2026-12-17T21:40:23Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3835.claim_4"
+  },
+  "A3770s4": {
+   "id": "A3770s4",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3770,
+   "at": "2026-12-17T21:40:23Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3770.claim_4"
   }
  },
  "claims": {
@@ -671471,7 +671471,16 @@
      "at": "2026-12-14T09:48:23Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3649s25.claim_1",
+     "user": "desk-ai",
+     "issue": 3649,
+     "module": "Sub.S3649s25",
+     "at": "2026-12-17T21:40:23Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -671504,53 +671513,16 @@
    "frozen_at": "2026-12-14T09:48:23Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 2,
-    "errors": [
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Nat.instInfSet', which is 'noncomputable'"
-    ]
-   },
-   "second_redone": "2026-12-16T03:03:53Z",
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement requires the additional hypothesis `4 ≤ Fintype.card V` before `subregular G`, whereas the second statement has no such cardinality hypothesis and asserts the conclusion for every `V` with `subregular",
-     "unexpected token '⟩'; expected ')', ',' or ':'",
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase mp\nh : Audit.A3649.claim_25\nV : Type\ninst✝ : Fintype V\nG : SimpleGraph V\na✝ : Audit.A3649s25.subregular G\n⊢ 1 ≤ Audit.A3649s25.minDeg G ∧ 2 * Audit.A3649s25.sizeOf G > Fintype.card V"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The order hypothesis of Theorem 2 is present only in the first: Audit.A3649.claim_25 has `4 ≤ Fintype.card V → subregular G → 1 ≤ G.minDegree ∧ (G.edgeFinset.card:ℝ) > Fintype.card V / 2`, while Audit.A3649s25.claim_1 has only `subregular G → 1 ≤ minDeg G ∧ 2 * sizeOf G > Fintype.card V`, with no `n ≥ 4` (and no Nonempty) assumption. The subregularity definitions and the conclusions (δ ≥ 1, m > n/2 ⟺ 2m > n) otherwise agree.",
-      "why": "The printed sentence being formalised (\"Since $G$ is subregular, it has either a single vertex of degree $\\Delta$ or a single vertex of degree $\\delta.$ Clearly, $\\delta\\geq1$, and so $m>n/2.$\") stands inside the proof of Theorem 2, whose printed hypothesis is \"If $G$ is an irregular graph of order $n\\geq4$ and size $m$\"; that standing $n\\geq4$ is part of the same result, so the first version, which keeps `4 ≤ Fintype.card V`, follows the paper and the second silently drops it.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First claim_25: '∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj], 4 ≤ Fintype.card V → subregular G → 1 ≤ G.minDegree ∧ (G.edgeFinset.card:ℝ) > Fintype.card V / 2'; second claim_1: '∀ (V : Type) [Fintype V] (G : SimpleGraph V), subregular G → 1 ≤ minDeg G ∧ 2 * sizeOf G > Fintype.card V', with no Nonempty or 4 ≤ Fintype.card V hypothesis.",
-      "why": "Theorem 2 is stated for 'an irregular graph of order n≥4' and then says 'If G is subregular', and the subregular proof under that theorem concludes 'Clearly, δ≥1, and so m>n/2'. The first version carries the standing hypothesis 4 ≤ Fintype.card V, while the second omits it.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:50:39Z",
-    "rule": 2
-   }
+   "second_redone": "2026-12-17T21:40:22Z",
+   "view": {
+    "equiv": true,
+    "confirmed": true,
+    "public": false,
+    "step": "gate_wait"
+   },
+   "second_redos": 3
   },
   "A3649.claim_26": {
    "id": "A3649.claim_26",
@@ -741312,7 +741284,16 @@
      "at": "2026-12-14T18:28:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3770s4.claim_1",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s4",
+     "at": "2026-12-17T21:40:23Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -741346,46 +741327,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T21:31:19Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_4 asserts `IsGreatest {x | x^r = clSum (turanGraph n r) r x} (mu (turanGraph n r))` (i.e., a specific value is the maximum of a specific set, requiring `0 < r ≤ n` and `NeZero n`), while claim_1 universally quantif",
-     "unsolved goals\nh : Audit.A3770.claim_4\nn : ℕ\nks : ℕ → ℝ\nμG μT x : ℝ\nGne : Prop\nhGne : Gne\nr' : ℕ\nhx : x ^ (r' + 1) = ∑ s ∈ Finset.Icc 2 (r' + 1), (↑s - 1) * ks s * x ^ (r' + 1 - s)\nhgreatest : ∀ (y : ℝ), y ^ (r' + 1) = ∑ s ∈ Finset.Icc 2 (r' + 1), (↑s - 1) * ks s * y ^ (r' + 1 - s) → y ≤ x\n⊢ False",
-     "linarith failed to find a contradiction\ncase mp.succ\nh : Audit.A3770.claim_4\nn : ℕ\nks : ℕ → ℝ\nμG μT x : ℝ\nGne : Prop\nhGne : Gne\nr' : ℕ\nhx : x ^ (r' + 1) = ∑ s ∈ Finset.Icc 2 (r' + 1), (↑s - 1) * ks s * x ^ (r' + 1 - s)\nhgreatest : ∀ (y : ℝ), y ^ (r' + 1) = ∑ s ∈ Finset.Icc 2 (r' + 1), (↑s - 1) * ks "
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements differ in what is quantified and in how the coefficients/target are pinned to the Turán graph. claim_4 fixes the coefficients to the clique counts of T_r(n) and the value to its spectral radius, with the range hypotheses on r: \"∀ (n : ℕ) [NeZero n] (r : ℕ), 0 < r → r ≤ n → IsGreatest {x : ℝ | x^r = clSum (turanGraph n r) r x} (mu (turanGraph n r))\" (clSum r x = ∑ s ∈ Icc 2 r, (s-1) * ((turanGraph n r).cliqueFinset s).card * x^(r-s)). claim_1 instead universally quantifies the coefficients, both eigenvalues and the side condition as completely unconstrained variables: \"∀ r n : ℕ, ∀ ks : ℕ → ℝ, ∀ μG μT x : ℝ, ∀ Gne : Prop, Gne → x ^ r = ∑ s ∈ Finset.Icc 2 r, ((s : ℝ) - 1) * ks s * x ^ (r - s) → (∀ y : ℝ, y ^ r = ... → y ≤ x) → μG < x ∧ x = μT\". There is no link ks s = k_s(T_r(n)), no μT = μ(T_r(n)), no μG = μ(G) for a K_{r+1}-free G ≠ T_r(n), no 0 < r and r ≤ n, and 'Gne : Prop' is an arbitrary assumed proposition rather than G ≠ T_r(n). Hence claim_1 is refutable (cho",
-      "why": "Equation (6) has the specific coefficients k_s(T_r(n)) and the paper's point is that its largest root x equals μ(T_r(n)) (it is the characteristic equation of the Turán graph), which is exactly IsGreatest of the root set at mu (turanGraph n r) for 0 < r ≤ n. claim_1 generalises the coefficients and both spectral values to arbitrary reals and drops the graph hypotheses, so it asserts a false statement the paper never makes (the bound μ(G) < x needs G K_{r+1}-free and G ≠ T_r(n)).",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'IsGreatest {x : ℝ | x^r = clSum (turanGraph n r) r x} (mu (turanGraph n r))' with clSum built from kc (turanGraph n r) and mu the Turán spectral radius, for 0<r≤n. Second: '∀ r n ks μG μT x Gne, Gne → x^r = ∑ s ∈ Icc 2 r, ((s:ℝ)-1)*ks s*x^(r-s) → (∀ y, ... → y ≤ x) → μG < x ∧ x = μT' with ks, μG, μT unconstrained by any graph.",
-      "why": "The paper defines x as the largest root of the equation using k_s(T_r(n)) and states x=μ(T_r(n)), which is exactly IsGreatest for mu(turanGraph n r). The second omits ks=k_s(T_r(n)) and μT=μ(T_r(n)) (and any G≠T hypothesis linking μG), so arbitrary choices e.g. r=1, x=0, μG=1 falsify it.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-14T23:38:41Z"
-   },
+   "second_redone": "2026-12-17T21:40:22Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "second_redos": 2
   },
   "A3770.claim_5": {
    "id": "A3770.claim_5",
@@ -793380,26 +793329,6 @@
     "step": ""
    }
   },
-  "A3770s4.claim_1": {
-   "id": "A3770s4.claim_1",
-   "form": "A3770s4",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Equation (6), largest root, p. 3",
-   "original": "This implies that $\\mu\\left(  G\\right)  <x,$ where $x$ is the largest root of the equation \\begin{equation} x^{r}=% {\\textstyle\\sum\\limits_{s=2}^{r}} \\left(  s-1\\right)  k_{s}\\left(  T_{r}\\left(  n\\right)  \\right)  x^{r-s}. \\label{Tce}% \\end{equation} It is known (see, e.g., \\cite{CDS80}, p. 74) that (\\ref{Tce}) is the characteristic equation of the Tur\\'an graph; so, $\\mu\\left(  G\\right)  <x=\\mu\\left(  T_{r}\\left(  n\\right)  \\right)  ,$ completing the proof.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3770s47.claim_1": {
    "id": "A3770s47.claim_1",
    "form": "A3770s47",
@@ -808990,7 +808919,16 @@
      "at": "2026-12-15T02:44:44Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3835s4.claim_1",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s4",
+     "at": "2026-12-17T21:40:23Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -809022,55 +808960,16 @@
    },
    "frozen_at": "2026-12-15T02:44:44Z",
    "ai_second": {
-    "tries": 3,
-    "errors": [
-     "Invalid `⟨...⟩` notation: The expected type\n  ∀ (b : Fin n), h ≠ b ∧ turanPart r n ↑h ≠ turanPart r n ↑b → b ≠ h ∧ turanPart r n ↑b ≠ turanPart r n ↑h\nis not an inductive type\n\nNote: This notation can only be used when the expected type is an inductive type with a single constructor",
-     "failed to synthesize instance of type class\n  DecidablePred fun t => t.card = s ∧ isCliqueOn (Turan r n) t\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  Decidable (G.Adj i j)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ],
-    "revived": 1
+    "tries": 1
    },
-   "second_redone": "2026-12-15T20:35:17Z",
+   "second_redone": "2026-12-17T21:40:22Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3835.claim_4 quantifies over 0 < r, whereas Audit.A3835s4.claim_1 requires 2 ≤ r, omitting the r = 1 case.",
-     "failed to synthesize instance of type class\n  NeZero n\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Tactic `rcases` failed: `x✝ : ?m.30` is not an inductive datatype"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The quantifier/hypothesis range on r differs. First (Audit.A3835.claim_4): \"∀ (n : ℕ) [NeZero n] (r : ℕ), 0 < r → r ≤ n → IsGreatest {x : ℝ | x^r = clSum (turanGraph n r) r x} (mu (turanGraph n r))\" — i.e. r ≥ 1. Second (Audit.A3835s4.claim_1): \"∀ r n : ℕ, 2 ≤ r → r ≤ n → ∃ x : ℝ, (turanPoly r n).eval x = 0 ∧ (∀ y : ℝ, (turanPoly r n).eval y = 0 → y ≤ x) ∧ x = muTuran r n\" — i.e. r ≥ 2. The two definitions of the Turán graph, the clique counts, the polynomial (Equation (6)) and the spectral radius are the same; the only mismatch is that claim_4 also asserts the case r = 1 (where the equation reduces to x^1 = 0 with largest root 0 = μ(T₁(n))), which claim_1 excludes, so claim_4 is strictly stronger and no equivalence can be proved.",
-      "why": "The paper (Theorem 1 and Equation (6) in its proof) places no lower bound r ≥ 2 on the r-partite Turán graph: for r = 1 the sum ∑_{s=2}^{r} is empty, x = 0 is the largest root and equals μ(T₁(n)), exactly as claim_4's '0 < r' states; claim_1's '2 ≤ r' is an unwarranted restriction of the paper's range, which is why the two statements never align.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∀ (n : ℕ) [NeZero n] (r : ℕ), 0 < r → r ≤ n → IsGreatest {x : ℝ | x^r = clSum (turanGraph n r) r x} (mu (turanGraph n r))' versus second: '∀ r n : ℕ, 2 ≤ r → r ≤ n → ∃ x : ℝ, (turanPoly r n).eval x = 0 ∧ (∀ y : ℝ, (turanPoly r n).eval y = 0 → y ≤ x) ∧ x = muTuran r n'; the second excludes r = 1, which the first includes.",
-      "why": "In the proof of Theorem 1, r is the clique number/exponent for a K_{r+1}-free graph of order n, so the implicit range is 1 ≤ r ≤ n, with T_r(n) requiring r ≤ n; the paper imposes no condition 2 ≤ r (the sum from s = 2 is vacuous at r = 1). Hence the second statement is too narrow.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T01:48:47Z"
-   }
+   "second_redos": 4
   },
   "A3835.claim_5": {
    "id": "A3835.claim_5",
@@ -963413,26 +963312,6 @@
     "step": ""
    }
   },
-  "A3835s4.claim_1": {
-   "id": "A3835s4.claim_1",
-   "form": "A3835s4",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Equation (6), largest root, p. 3",
-   "original": "This implies that $\\mu\\left(  G\\right)  <x,$ where $x$ is the largest root of the equation\n\\begin{equation}\nx^{r}={\\textstyle\\sum\\limits_{s=2}^{r}}\\left(  s-1\\right)  k_{s}\\left(  T_{r}\\left(  n\\right)  \\right)  x^{r-s}.\n\\label{Tce}%\n\\end{equation}\nIt is known (see, e.g., \\cite{CDS80}, p. 74) that (\\ref{Tce}) is the characteristic equation of the Tur\\'{a}n graph; so, $\\mu\\left(  G\\right)  <x=\\mu\\left(  T_{r}\\left(  n\\right)  \\right)  ,$ completing the proof.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3528s2.claim_1": {
    "id": "A3528s2.claim_1",
    "form": "A3528s2",
@@ -997462,26 +997341,6 @@
    "user": "desk-ai",
    "label": "Theorem D.4",
    "original": "Let $\\policy^*(\\ba|\\bs)$ be the policy obtained by optimizing Equation~\\ref{eqn:policy_optimality}. Then the performance of $\\policy^*(\\ba|\\bs)$ in the actual MDP $M$ satisfies,\n\\begin{multline}\n    \\label{eqn:performance_relation}\n    J(\\policy^*, M) \\geq J(\\hatbehavior, M) - 2\\left({\\frac{C_{r, \\delta}}{1 - \\gamma} + \\frac{\\gamma R_{\\max} C_{T, \\delta}}{(1 - \\gamma)^2}} \\right)\\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[ \\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}} \\sqrt{ D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) + 1} \\right] \\\\ + \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) \\right].\n\\end{multline}",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3649s25.claim_1": {
-   "id": "A3649s25.claim_1",
-   "form": "A3649s25",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Subregular case, minimum degree and size, p. 5",
-   "original": "Since $G$ is subregular, it has either a single vertex of degree $\\Delta$ or a single vertex of degree $\\delta.$ Clearly, $\\delta\\geq1$, and so $m>n/2.$",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129133,6 +1128992,93 @@
      "issue": 3835,
      "module": "Sub.S3835s33",
      "at": "2026-12-17T21:37:35Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3649s25.claim_1": {
+   "id": "A3649s25.claim_1",
+   "form": "A3649s25",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Subregular case, minimum degree and size, p. 5",
+   "original": "The printed lower bounds on the minimum degree and the size of a subregular graph.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3649.claim_25",
+     "user": "desk-ai",
+     "issue": 3649,
+     "module": "Sub.S3649s25",
+     "at": "2026-12-17T21:40:23Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3835s4.claim_1": {
+   "id": "A3835s4.claim_1",
+   "form": "A3835s4",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Equation (6), largest root, p. 3",
+   "original": "The identification of the largest root of Eq. (6) with the largest Turán adjacency eigenvalue.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3835.claim_4",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s4",
+     "at": "2026-12-17T21:40:23Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3770s4.claim_1": {
+   "id": "A3770s4.claim_1",
+   "form": "A3770s4",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Equation (6), largest root, p. 3",
+   "original": "The identification of the largest root of Eq. (6) with the largest Turán adjacency eigenvalue.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3770.claim_4",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s4",
+     "at": "2026-12-17T21:40:23Z",
      "nv": true
     }
    ],
