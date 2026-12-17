@@ -1197,9 +1197,11 @@ async function suiteHome() {
   await waitFor('从首页打开数据看板', () => evaluate(READY_DASHBOARD), NAV_TIMEOUT);
   check('看板包含论文分布标题及筛选栏，不含首页彩蛋',
     await evaluate("!!document.querySelector('#pool .insights-toolbar select') && !document.querySelector('.home-signature')"));
-  // 方向行的在做者头像是视口懒加载，先滚到方向区再等至少一张进 DOM。
+  // 方向行的在做者头像是视口懒加载，先滚到方向区；有活跃在领时等至少一张头像进 DOM。
   await evaluate("document.getElementById('directions').scrollIntoView({ block: 'center', behavior: 'auto' }); 1");
-  await waitFor('看板方向头像加载', async () => (await evaluate("document.querySelectorAll('#directions img[title^=\"@\"]').length")) >= 1, 15000);
+  if (expected.pool.doing > 0) {
+    await waitFor('看板方向头像加载', async () => (await evaluate("document.querySelectorAll('#directions img[title^=\"@\"]').length")) >= 1, 15000);
+  }
   const d = await evaluate(DASHBOARD_STATE);
 
   const values = d.readouts.map(r => r.value);
@@ -1242,7 +1244,7 @@ async function suiteHome() {
     d.dirRows === expected.directions && d.dirJoinLinks === d.dirRows && d.dirCopyButtons === 0
       && d.dirIssues.length === expected.directionIssues && d.dirIssues.every(t => /^[0-9,]+ 篇有问题$/.test(t))
       && d.dirDoing.length === d.dirRows && d.dirDoing.every(l => /在做$/.test(l))
-      && d.dirAvatars >= 1,
+      && (expected.pool.doing > 0 ? d.dirAvatars >= 1 : d.dirAvatars === 0),
     { rows: d.dirRows, joinLinks: d.dirJoinLinks, issues: d.dirIssues, doing: d.dirDoing, avatars: d.dirAvatars });
   check('看板每条方向行的说明、「N 篇有问题」与「已审 X · 可领 Y」与 data 推导一致',
     d.dirDetail.length === expected.dirStats.length
@@ -2359,7 +2361,7 @@ async function suiteCommunity() {
 
   check('community #claims「领取记录」首屏 5 行、带租约进度与相对时间',
     d.claimsSection === true && d.claimsTitle === '领取记录' && d.claimsFirstRows === 5
-      && d.relTimes >= 5 && d.leaseLabels.length >= 1 && d.leaseLabels.every(l => /^24 小时租约已用 [0-9]+%$/.test(l)),
+      && d.relTimes >= 5 && (expected.activeClaims > 0 ? d.leaseLabels.length >= 1 : d.leaseLabels.length === 0) && d.leaseLabels.every(l => /^24 小时租约已用 [0-9]+%$/.test(l)),
     { title: d.claimsTitle, rows: d.claimsFirstRows, rel: d.relTimes, leases: d.leaseLabels.slice(0, 3) });
   check('community #claims 标题旁说明「领取 24 小时内有效」',
     d.claimsHeader.includes('正在领的和已经交过的') && d.claimsHeader.includes('领取 24 小时内有效'),
@@ -3866,6 +3868,7 @@ function buildExpected() {
     pioneers: badges.filter(b => b.badge === 'pioneer').length,
     communityTop: Math.min(5, boardTop),
     claimRows: Object.keys(claims).length,
+    activeClaims: Object.values(claims).filter(c => c && c.status === 'claimed').length,
     claimPages: Math.ceil(Object.keys(claims).length / 20),
     boardUsers,
     earlyUsers,
