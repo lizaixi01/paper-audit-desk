@@ -108815,6 +108815,22 @@
     "harness_version": "unknown",
     "effort": "unknown"
    }
+  },
+  "A5851": {
+   "id": "A5851",
+   "paper": "0903.3131",
+   "user": "jingyi0818",
+   "issue": 5851,
+   "at": "2026-12-17T02:59:28Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "hunyuan-t1",
+    "harness": "unknown",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1059129,6 +1059145,126 @@
    "original": "",
    "plain": "",
    "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5851.claim_1": {
+   "id": "A5851.claim_1",
+   "form": "A5851",
+   "paper": "0903.3131",
+   "user": "jingyi0818",
+   "label": "Theorem (teo:main1)",
+   "original": "Let M in R^{n_1 x n_2} be a fixed matrix of rank r = O(1) obeying (eq:bdd) and set n := max(n_1,n_2). Suppose we observe m entries of M with locations sampled uniformly at random. Then there is a positive numerical constant C such that if m >= C mu_B^4 n log^2 n, then M is the unique solution to (eq:cvx2) with probability at least 1 - n^{-3}.",
+   "plain": "对任意行数 n1、列数 n2、秩 r、矩阵 M、参数 muB 及 M 的 SVD 奇异向量 u、v：若 M 关于 u、v 有奇异值分解（非负奇异值、u_k 与 v_k 正交单位，mcSVDof），且满足有界性条件 (eq:bdd)（muB>=1、|u_k(i)|<=sqrt(muB/n1)、|v_k(j)|<=sqrt(muB/n)），且 n1、n2 都为正，则存在正常数 C，使得对采样数 m，若 m >= C*muB^4*n*log(n)^2（n=max(n1,n2)），则在所有 card=m 的观测位置子集的均匀样本空间里，使 M 成为凸规划 (eq:cvx2)（在 P_Omega(X)=P_Omega(M) 约束下唯一最小化核范数）唯一解的样本占比至少为 1-1/n^3。概率用有限均匀样本空间的计数比例表达：好样本数 * n^3 >= 样本总数 * (n^3-1)，等价于 好样本数/总数 >= (n^3-1)/n^3 = 1-n^{-3}。原文 r=O(1) 是渐进记号，这里不固定具体秩上界，而把 C 允许依赖 M、r（照原文『存在正数值常数 C』的一般形式）；n=1 时 n^{-3}=1、概率下界为 0，命题平凡成立，与原文一致。核范数用 Mathlib 的 LinearMap.singularValues 之和 faithful 定义；Frobenius 内积按 trace(X^T Y)=sum X_ij Y_ij。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5851.claim_2": {
+   "id": "A5851.claim_2",
+   "form": "A5851",
+   "paper": "0903.3131",
+   "user": "jingyi0818",
+   "label": "Theorem (teo:main2)",
+   "original": "With the same notations as in Theorem 1, there is a numerical constant C such that if m >= C mu^2 n r log^6 n, M is the unique solution to (eq:cvx2) with probability at least 1 - n^{-3}.",
+   "plain": "记号同 Theorem 1。对任意 n1、n2、r、M、强非相干参数 mu 及 M 的 SVD 奇异向量 u、v：若 M 关于 u、v 有奇异值分解且满足有界性条件 mcBounded mu，n1、n2 为正，则存在正常数 C，对采样数 m，若 m >= C*mu^2*n*r*log(n)^6（n=max(n1,n2)），则在 card=m 的均匀观测样本空间里，使 M 成为 (eq:cvx2) 唯一解的样本占比至少 1-1/n^3（用计数形式 好样本数*n^3 >= 总数*(n^3-1) 表达）。mu 对应论文 (A1)(A2) 的强非相干参数；这里以 u、v 满足论文 (eq:bdd) 形式的有界性作为一般前提（原文 Theorem 2 沿用 Theorem 1 记号并引入强非相干 mu）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5851.claim_3": {
+   "id": "A5851.claim_3",
+   "form": "A5851",
+   "paper": "0903.3131",
+   "user": "jingyi0818",
+   "label": "Lemma (teo:useful)",
+   "original": "Suppose there exists a dual certificate Lambda and consider any H obeying P_O(H) = 0. Then ||M+H||_* >= ||M||_* - (1 - ||P_{T^perp}(Lambda)||) ||P_{T^perp}(H)||_*.",
+   "plain": "对任意 n1、n2、秩 r、观测集 Omega、矩阵 M、H、Lambda 及 M 的 SVD 奇异向量 u、v：若 M 关于 u、v 有 SVD，Lambda 是对偶证书（支撑在 Omega 上、P_T(Lambda)=符号矩阵 E、谱范数 ||P_{T^perp}(Lambda)||<=1），且 P_Omega(H)=0，则核范数满足 ||M+H||_* >= ||M||_* - (1-||P_{T^perp}(Lambda)||)*||P_{T^perp}(H)||_*。注意疑点：印刷版 lemma 陈述末尾是减号（minus），但该 lemma 紧随的证明最后一行写的是 ||M+H||_* >= ||M||_* + (1-||P_{T^perp}(Lambda)||) ||P_{T^perp}(H)||_*（加号）。按规则照印刷版陈述写减号、不另写 intended 命题；此处指出该符号不一致，疑似论文笔误（减号会使不等式对一般 Lambda 不成立）。谱范数取最大奇异值，P_T(X)=P_U X + X P_V - P_U X P_V 是切空间正交投影，P_{T^perp}(X)=X-P_T(X)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5851.claim_4": {
+   "id": "A5851.claim_4",
+   "form": "A5851",
+   "paper": "0903.3131",
+   "user": "jingyi0818",
+   "label": "Lemma (teo:dual)",
+   "original": "Suppose there exists a dual certificate obeying ||P_{T^perp}(Y)|| < 1 and that the restriction P_O|_T : T -> P_O(R^{n x n}) of the sampling operator P_O restricted to T is injective. Then M is the unique solution to the convex program (eq:cvx2).",
+   "plain": "对任意 n1、n2、r、Omega、M、M 的 SVD 奇异向量 u、v 及矩阵 Y：若 M 关于 u、v 有 SVD，Y 是对偶证书（支撑在 Omega、P_T(Y)=E、||P_{T^perp}(Y)||<=1），且严格不等式 ||P_{T^perp}(Y)||<1 成立，并且采样算子 P_Omega 限制在切空间 T 上是单射（即对任意 H∈T，P_Omega(H)=0 蕴含 H=0），则 M 是凸规划 (eq:cvx2) 的唯一解（在 P_Omega(X)=P_Omega(M) 上唯一最小化核范数）。原文 P_O|_T 的单射目标空间写作 P_O(R^{n x n})，其本质就是 T 上无非零元素被采样算子映为零，按此单射含义形式化。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5851.claim_5": {
+   "id": "A5851.claim_5",
+   "form": "A5851",
+   "paper": "0903.3131",
+   "user": "jingyi0818",
+   "label": "Theorem (teo:certificate)",
+   "original": "Under the assumptions of either Theorem 1 or Theorem 2, there exists a dual certificate obeying ||P_{T^perp}(Lambda)|| <= 1/2. In addition, if p = m/(n_1 n_2) is the fraction of observed entries, the operator P_T P_O P_T : T -> T is one-to-one and obeys (p/2) Id <= P_T P_O P_T <= (3p/2) Id.",
+   "plain": "对任意 n1、n2、r、M、mu 及 M 的 SVD 奇异向量 u、v：若 M 关于 u、v 有 SVD、满足有界性 mcBounded mu、n1 n2 为正，则存在正常数 C 与观测集 Omega（card(Omega)=m）满足采样数下界 m >= C*mu^2*n*r*log(n)^6（n=max(n1,n2)，即 Theorem 2 的假设），并且：存在对偶证书 Lambda 使 ||P_{T^perp}(Lambda)||<=1/2；令 p=m/(n1*n2)，算子 P_T P_Omega P_T 在 T 上单射，且满足 Loewner 序不等式 (p/2) Id ⪯ P_T P_Omega P_T ⪯ (3p/2) Id。为避免显式构造 T 上的算子矩阵，把该算子不等式等价地写成内积/范数形式 mcNearIso：对任意 X∈T，(p/2)||X||_F^2 <= ||P_Omega(X)||_F^2 <= (3p/2)||X||_F^2，且单射为 P_Omega(X)=0 => X=0；这在 T 上正是不等式的标准刻画。原文『Theorem 1 或 Theorem 2 的假设』以 Theorem 2（一般秩 r）的假设作为一般前提。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A5851.claim_6": {
+   "id": "A5851.claim_6",
+   "form": "A5851",
+   "paper": "0903.3131",
+   "user": "jingyi0818",
+   "label": "Theorem (teo:stable)",
+   "original": "With the notations of Theorem certificate, suppose there exists a dual certificate obeying ||P_{T^perp}(Lambda)|| <= 1/2 and that P_T P_O P_T >= (p/2) Id (both these conditions are true with very large probability under the assumptions of the noiseless recovery Theorems 1 and 2). Then Mhat obeys ||M - Mhat||_F <= 4 sqrt(C_p min(n_1,n_2)/p) delta + 2 delta, with C_p = 2 + p.",
+   "plain": "对任意 n1、n2、r、m、Omega、矩阵 M、Mhat、Y、Lambda、M 的 SVD 奇异向量 u、v 及实数 delta、p：设 delta>0、p>0、card(Omega)=m，M 关于 u、v 有 SVD，Lambda 是对偶证书且 ||P_{T^perp}(Lambda)||<=1/2，且 P_T P_Omega P_T ⪰ (p/2) Id（以范数形式表达：对任意 X∈T，(p/2)||X||_F^2 <= ||P_Omega(X)||_F^2，加上单射条件）。若 M 与 Mhat 都满足噪声可行域 ||P_Omega(X-Y)||_F <= delta（写成平方 ||P_Omega(X-Y)||_F^2 <= delta^2），且 Mhat 在可行域上最小化核范数（对所有可行 X，||Mhat||_* <= ||X||_*），则误差平方满足 ||M-Mhat||_F^2 <= (4*sqrt((2+p)*min(n1,n2)/p)*delta + 2*delta)^2，即原文 ||M-Mhat||_F <= 4 sqrt(C_p min(n1,n2)/p) delta + 2 delta（C_p=2+p）。原文括号说明这两条件在无噪声恢复定理假设下以很大概率成立，属于背景说明，作为可直接假设的前提写入。Mhat 是 (eq:lasso) 的解：minimize ||X||_* s.t. ||P_Omega(X-Y)||_F <= delta。",
+   "status": "pending",
    "reviews": [],
    "equiv": [],
    "reports": [],
