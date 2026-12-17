@@ -4,14 +4,13 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2397s1
 
-noncomputable def wtopToReal : WithTop ℕ → ℝ
-  | some n => (n : ℝ)
-  | none => 0
-
-noncomputable def d1 : WithTop ℕ → WithTop ℕ → ℝ :=
-  fun x y => if x ≤ y then 0 else 1 / wtopToReal y
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ x y : WithTop ℕ, d1 x y = if x ≤ y then 0 else 1 / wtopToReal y
+  ∃ δ : WithTop ℕ → WithTop ℕ → ℝ,
+    (∀ x y, x ≤ y → δ x y = 0) ∧
+    (∀ (x : WithTop ℕ) (j : ℕ), (j : WithTop ℕ) < x → (j : ℝ) * δ x j = 1) ∧
+    (∀ x y, 0 ≤ δ x y) ∧
+    (∀ x y, δ x y = 0 → δ y x = 0 → x = y) ∧
+    (∀ x y z, δ x z ≤ δ x y + δ y z)
 
 end Audit.A2397s1
