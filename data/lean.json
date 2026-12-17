@@ -72139,12 +72139,18 @@
   "A3777s5": {
    "id": "A3777s5",
    "paper": "2603.04912",
-   "user": "desk-ai",
-   "issue": 3777,
-   "at": "2026-12-14T23:38:41Z",
+   "user": "qinruizhang001-hash",
+   "issue": 6188,
+   "at": "2026-12-17T14:41:54Z",
    "version": "v4",
    "skipped": [],
-   "second_of": "A3777.claim_5"
+   "second_of": "A3777.claim_5",
+   "agent": {
+    "model": "gpt-6",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   }
   },
   "A3526s43": {
    "id": "A3526s43",
@@ -114597,6 +114603,22 @@
    "version": "v4",
    "skipped": [],
    "second_of": "A4059.claim_8",
+   "agent": {
+    "model": "gpt-6",
+    "harness": "codex",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   }
+  },
+  "A4038s102": {
+   "id": "A4038s102",
+   "paper": "math/0406456",
+   "user": "qinruizhang001-hash",
+   "issue": 6184,
+   "at": "2026-12-17T14:41:24Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A4038.claim_102",
    "agent": {
     "model": "gpt-6",
     "harness": "codex",
@@ -750757,40 +750779,6 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T23:08:16Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3777.claim_5` uses the supremum definition of `zL`, where a 9-edge C4-free `E₁` and `E₂ := ∅` prove `9 ≤ zL 5 3`, whereas `Audit.A3777s5.claim_1` uses `zL := 0`, making `zL 5 3 ≥ 9` false.",
-     ".check/Sub_S3777s5.lean:15:35: error: Application type mismatch: The argument",
-     ".check/Sub_S3777s5.lean:20:35: error: Application type mismatch: The argument"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The definition of zL, not the inequality. Audit.A3777.claim_5 uses the genuine extremal quantity: \"noncomputable def zL (m n : ℕ) : ℕ := sSup { k : ℕ | ∃ (E₁ : Finset (Fin m × Fin n)) (E₂ : Finset (Sym2 (Fin m × Fin n))), isAugGraph E₁ E₂ ∧ E₁.card = SimpleGraph.zarankiewicz m n 2 2 ∧ ¬ hasGenC4 E₁ E₂ ∧ E₁.card + E₂.card = k }\" together with \"def claim_5 : Prop := 9 ≤ zL 5 3\". Audit.A3777s5.claim_1 replaces the whole definition by a constant stub: \"def zL : Nat → Nat → Nat := fun m n => 0\" and \"def claim_1 : Prop := zL 5 3 ≥ 9\", i.e. literally 0 ≥ 9, which is False and carries none of the paper's content (no E₁/E₂, no |E₁| = z(m,n), no simplicity condition (S), no generalized C₄ conditions 1–3, no supremum).",
-      "why": "Theorem 5.1 asserts z_L(5,3) ≥ 9 where z_L is the maximum of |E₁|+|E₂| over limited augmented bipartite graphs (|E₁| = z(m,n), condition (S)) with no generalized C₄; only the first statement encodes that supremum, and its hasC4/isAugGraph/hasGenC4 clauses reproduce Definition 2.1 (including the Nodup requirement only for nondegenerate 2-edges). The second is a placeholder definition making the claim the false arithmetic statement 0 ≥ 9, so the two are not equivalent and only the first says what the paper says.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First defines zL by 'sSup { k : ℕ | ∃ (E₁ : Finset (Fin m × Fin n)) (E₂ : Finset (Sym2 (Fin m × Fin n))), isAugGraph E₁ E₂ ∧ E₁.card = SimpleGraph.zarankiewicz m n 2 2 ∧ ¬ hasGenC4 E₁ E₂ ∧ E₁.card + E₂.card = k }' and 'def claim_5 : Prop := 9 ≤ zL 5 3'; second defines 'def zL : Nat → Nat → Nat := fun m n => 0' and 'def claim_1 : Prop := zL 5 3 ≥ 9', reducing to 0 ≥ 9.",
-      "why": "The paper defines z_L(5,3) as the maximum of |E₁|+|E₂| over limited augmented graphs (|E₁|=z(5,3), simplicity condition, no generalized C₄ in conditions 1-3) and asserts z_L(5,3) ≥ 9 via an explicit construction. The first formalisation encodes exactly that definition and bound, whereas the second replaces z_L by the constant 0.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T01:09:59Z"
-   },
    "view": {
     "equiv": false,
     "confirmed": false,
@@ -802913,26 +802901,6 @@
    "user": "desk-ai",
    "label": "Theorem 3.1",
    "original": "The limited augmented Zarankiewicz number satisfies z_L(m,2) = m+1 for all m\\ge 2, z_L(3,3) = 6, z_L(4,3) = 8.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3777s5.claim_1": {
-   "id": "A3777s5.claim_1",
-   "form": "A3777s5",
-   "paper": "2603.04912",
-   "user": "desk-ai",
-   "label": "Theorem 5.1",
-   "original": "z_L(5,3) \\ge 9.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1124249,6 +1124217,46 @@
    "paper": "2603.04912",
    "user": "qinruizhang001-hash",
    "label": "Remark after Theorem 6.1",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4038s102.claim_1": {
+   "id": "A4038s102.claim_1",
+   "form": "A4038s102",
+   "paper": "math/0406456",
+   "user": "qinruizhang001-hash",
+   "label": "Centered design row rank in the wide case · PDF p.40 §7",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3777s5.claim_1": {
+   "id": "A3777s5.claim_1",
+   "form": "A3777s5",
+   "paper": "2603.04912",
+   "user": "qinruizhang001-hash",
+   "label": "Theorem 5.1",
    "original": "",
    "plain": "",
    "status": "second",
