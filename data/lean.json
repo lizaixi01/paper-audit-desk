@@ -211371,7 +211371,7 @@
    "label": "Theorem 1.1",
    "original": "For all $n \\geq n_0$, where $n_0$ is a large absolute constant, $ES(n) \\leq 2^{n + 6n^{2/3}\\log n}.$",
    "plain": "ES(n) 按第1节定义读作 sInf{N | ESProp n N}：ESProp n N 表示任意 N 元一般位置（无三点共线）点集都含 n 元凸位置子集；凸位置按 ConvexPos 读作每一点不在其余点凸包内；n>=3 取自第1节 ES(n) 的定义域（另有 n>=n0）；对数按第1节脚注为底2对数 Real.logb 2，n 的 2/3 次幂为实数 rpow；不等式为实数不等式（ES 为整数，故等价于 ES<=该实数的整数部分）。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -211384,7 +211384,19 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6270,
+    "at": "2026-12-17T17:16:50Z",
+    "module": "Sub.S6270",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "open": "证明卡在多处：第3节对 Theorem 2.4（本包 skipped，support 区域）的应用（参数 k+3 与区域计数 N/2^(40k)）、Case 1 的线不交 B_i 与区域分离、Case 2 的左右 cap 传递性与 Observation 3.1（本包 skipped）的粘合，以及指数链（Case 1 的 2^(3n^(2/3)log n+15n^(1/3)log^2 n) 界、式(p1) 的 2^(n+2n^(2/3)log n-15n^(1/3)log^2 n) 界）均未形式化；本包只形式化了其中的二项界、指标算术、并集计数与取整乘积步（claim_6 至 claim_10、claim_12），Dilworth 替代步为整数形式 claim_5。反例方向：对指数链做了数值核验（Python，n=10^2 至 10^15）：40k<n^(2/3)log n 与两个指数下界在小 n 不成立，但在 n=10^15 时全部成立，与存在大常数 n0 的印刷口径一致，未发现可证伪证据。",
    "frozen_at": "2026-12-13T09:55:43Z",
    "view": {
