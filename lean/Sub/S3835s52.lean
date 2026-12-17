@@ -6,43 +6,55 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3835s52
 
+open SimpleGraph
+
+private theorem count_agrees {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (x y : V) :
+    Audit.A3835.cn G x y = Audit.A3835s52.commonCount G x y := by
+  unfold Audit.A3835.cn Audit.A3835s52.commonCount Set.ncard
+  exact (Nat.card_eq_fintype_card).symm
+
+private theorem pair_agrees {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (lAdj lNonadj : ℕ) :
+    (∀ x y : V, x ≠ y → Audit.A3835.cn G x y = if G.Adj x y then lAdj else lNonadj) ↔
+      Audit.A3835s52.pairCounts G lAdj lNonadj := by
+  unfold Audit.A3835s52.pairCounts
+  constructor
+  · intro h x y hxy
+    have hxyCount := h x y hxy
+    rw [count_agrees] at hxyCount
+    exact ⟨fun ha => hxyCount.trans (if_pos ha), fun ha => hxyCount.trans (if_neg ha)⟩
+  · intro h x y hxy
+    rw [count_agrees]
+    by_cases ha : G.Adj x y
+    · rw [if_pos ha]
+      exact (h x y hxy).1 ha
+    · rw [if_neg ha]
+      exact (h x y hxy).2 ha
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3835.claim_52 ↔ Audit.A3835s52.claim_1 := by
-  have hconn : (⊥ : SimpleGraph (Fin 1)).Connected := by
-    constructor
-    intro u v
-    have huv : u = v := Subsingleton.elim u v
-    subst huv
-    exact SimpleGraph.Reachable.refl _
-  have hA : ¬ Audit.A3835.claim_52 := by
-    intro h
-    have hsrg : (⊥ : SimpleGraph (Fin 1)).IsSRGWith (Fintype.card (Fin 1)) 0 0 0 := by
-      refine ⟨by simp, ?_, ?_, ?_⟩
-      · intro v
-        simp
-      · intro i j hij
-        simp [SimpleGraph.commonNeighbors]
-      · intro i j hij hadj
-        exact (hij (Subsingleton.elim i j)).elim
-    have hcon := h (Fin 1) ⊥ 0 0 0 le_rfl hconn hsrg
-    have hm : (⊥ : SimpleGraph (Fin 1)).maxDegree = 0 := by
-      simp [SimpleGraph.maxDegree]
-    have hin := hcon.1
-    rw [hm] at hin
-    simp only [Audit.A3835.coeffA, Audit.A3835.coeffB] at hin
-    norm_num at hin
-  have hB : ¬ Audit.A3835s52.claim_1 := by
-    intro h
-    have hreg : ∀ u : Fin 1, Audit.A3835s52.vertexDegreeCount (⊥ : SimpleGraph (Fin 1)) u = 0 := by
-      intro u
-      simp [Audit.A3835s52.vertexDegreeCount]
-    have hcommon : ∀ u v : Fin 1, u ≠ v →
-        ((⊥ : SimpleGraph (Fin 1)).Adj u v → Audit.A3835s52.commonNeighborCount (⊥ : SimpleGraph (Fin 1)) u v = 0) ∧
-        (¬ (⊥ : SimpleGraph (Fin 1)).Adj u v → Audit.A3835s52.commonNeighborCount (⊥ : SimpleGraph (Fin 1)) u v = 0) := by
-      intro u v huv
-      exact (huv (Subsingleton.elim u v)).elim
-    have hcon := h 1 0 0 0 ⊥ le_rfl hconn hreg hcommon
-    have hin := hcon.1
-    norm_num at hin
-  exact iff_of_false hA hB
+  unfold Audit.A3835.claim_52 Audit.A3835s52.claim_1 Audit.A3835.coeffA Audit.A3835.coeffB
+  constructor
+  · intro first V _ _ _ G _ d lAdj lNonadj hp hconn hreg hcount
+    have hstrong : G.IsSRGWith (Fintype.card V) d lAdj lNonadj := by
+      refine ⟨rfl,hreg,?_,?_⟩
+      · intro x y h
+        have hc := (hcount x y h.ne).1 h
+        rw [← count_agrees] at hc
+        exact hc
+      · intro x y hxy h
+        have hc := (hcount x y hxy).2 h
+        rw [← count_agrees] at hc
+        exact hc
+    obtain ⟨hineq,hpair⟩ := first V G d lAdj lNonadj hp hconn hstrong
+    rw [hstrong.regular.maxDegree_eq] at hineq
+    exact ⟨hineq,(pair_agrees G lAdj lNonadj).mp hpair⟩
+  · intro second V _ _ _ G _ d lAdj lNonadj hp hconn hstrong
+    have hcount : Audit.A3835s52.pairCounts G lAdj lNonadj := by
+      intro x y hxy
+      rw [← count_agrees]
+      exact ⟨hstrong.of_adj x y,hstrong.of_not_adj hxy⟩
+    obtain ⟨hineq,hpair⟩ := second V G d lAdj lNonadj hp hconn hstrong.regular hcount
+    rw [hstrong.regular.maxDegree_eq]
+    exact ⟨hineq,(pair_agrees G lAdj lNonadj).mpr hpair⟩
 
 end Sub.S3835s52
