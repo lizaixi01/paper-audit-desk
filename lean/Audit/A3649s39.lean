@@ -4,16 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3649s39
 
+open SimpleGraph Matrix
+open scoped BigOperators
+
+noncomputable def shiftedSquare {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (k l : ℕ) : Matrix V V ℝ :=
+  let A := G.adjMatrix ℝ
+  A ^ 2 - ((k : ℝ) + 1 - l) • A - (((Fintype.card V : ℝ) - 1) * l) • (1 : Matrix V V ℝ)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (k l : ℕ) (V : Finset ℕ)
-  (Γ : ℕ → Finset ℕ) (d : ℕ → ℕ) (e : Finset ℕ → Finset ℕ → ℕ),
-  n ≥ 1 →
-  (∀ u ∈ V, u ∈ V →
-    let A := Γ u
-    let B := V \ (Γ u ∪ {u})
-    (A.sum (fun v => d v - k - 1)) = (V.card - d u - 1) * l) →
-  (∀ u v : ℕ, u ∈ V → v ∈ V → u ≠ v →
-    ((u ∈ Γ v) → (Γ u ∩ Γ v).card = k) ∧
-    ((u ∉ Γ v) → (Γ u ∩ Γ v).card = l))
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (u : V) (k l : ℕ),
+    (∑ v : V, shiftedSquare G k l u v) =
+      (∑ v ∈ G.neighborFinset u, ((G.degree v : ℝ) - (k + 1 : ℝ))) -
+        (Fintype.card V - (G.degree u : ℝ) - 1) * l
 
 end Audit.A3649s39
