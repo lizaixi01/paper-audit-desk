@@ -4,40 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3637s93
 
-def UniformlyExpansiveMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
-  ∃ ρ : ℝ → ℝ, (∀ t : ℝ, 0 ≤ t → 0 ≤ ρ t) ∧ MonotoneOn ρ (Set.Ici 0) ∧ ∀ x y : X, dist (f x) (f y) ≤ ρ (dist x y)
+def metricLaws {X : Type} (d : X → X → ℝ) : Prop :=
+  (∀ x, d x x = 0) ∧ (∀ x y, d x y = d y x) ∧
+  (∀ x y z, d x z ≤ d x y + d y z) ∧ (∀ x y, 0 ≤ d x y)
 
-def EffectivelyProperMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
-  ∃ δ : ℝ → ℝ, (∀ t : ℝ, 0 ≤ t → 0 ≤ δ t) ∧ MonotoneOn δ (Set.Ici 0) ∧ (∀ s : ℝ, ∃ B : ℝ, ∀ t : ℝ, 0 ≤ t → δ t ≤ s → t ≤ B) ∧ ∀ x y : X, δ (dist x y) ≤ dist (f x) (f y)
+def controlled {X Y : Type} (d : X → X → ℝ) (e : Y → Y → ℝ) (f : X → Y) : Prop :=
+  ∃ l u : ℝ → ℝ, Monotone l ∧ Monotone u ∧
+    (∀ t ≥ 0, 0 ≤ l t ∧ 0 ≤ u t) ∧ (∀ r, ∃ t ≥ 0, r ≤ l t) ∧
+    (∀ x y, l (d x y) ≤ e (f x) (f y)) ∧ (∀ x y, e (f x) (f y) ≤ u (d x y))
 
-def CoarseEmbeddingMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
-  UniformlyExpansiveMap f ∧ EffectivelyProperMap f
+def coarseMap {X Y : Type} (d : X → X → ℝ) (e : Y → Y → ℝ) (f : X → Y) : Prop :=
+  ∃ g : Y → X, controlled d e f ∧ controlled e d g ∧
+    ∃ C : ℝ, 0 < C ∧ (∀ x, d x (g (f x)) ≤ C) ∧ (∀ y, e y (f (g y)) ≤ C)
 
-def CoarseEquivalenceMap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] (f : X → Y) : Prop :=
-  ∃ g : Y → X, CoarseEmbeddingMap f ∧ CoarseEmbeddingMap g ∧ ∃ C : ℝ, 0 < C ∧ (∀ x : X, dist x (g (f x)) ≤ C) ∧ ∀ y : Y, dist y (f (g y)) ≤ C
+def charts (X : Type) [TopologicalSpace X] : Prop :=
+  ∃ n : ℕ, ∀ x : X, ∃ e : OpenPartialHomeomorph X (Fin n → ℝ), x ∈ e.source
 
-def CoarselyEquivalentSpaces (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] : Prop :=
-  ∃ f : X → Y, CoarseEquivalenceMap f
+def net {X : Type} (d : X → X → ℝ) (S : Set X) : Prop :=
+  (∃ ε > 0, ∀ x y : S, x ≠ y → ε ≤ d x y) ∧
+    (∃ R > 0, ∀ x : X, ∃ y : S, d x y < R)
 
-def UniformlyDiscreteSet {M : Type*} [PseudoMetricSpace M] (Γ : Set M) : Prop :=
-  ∃ ε : ℝ, 0 < ε ∧ ∀ x ∈ Γ, ∀ y ∈ Γ, x ≠ y → ε ≤ dist x y
+def boundedCover {X : Type} (d : X → X → ℝ) : Prop :=
+  ∃ r > 0, ∀ R > 0, ∃ N : ℕ, 0 < N ∧
+    ∀ x : X, ∃ centers : Finset X, centers.card ≤ N ∧
+      ∀ y, d x y < R → ∃ z ∈ centers, d z y < r
 
-def CoarselyDenseSet {M : Type*} [PseudoMetricSpace M] (Γ : Set M) : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ x : M, ∃ y ∈ Γ, dist x y < C
+def boundedCounts {X : Type} (d : X → X → ℝ) (S : Set X) : Prop :=
+  ∀ R > 0, ∃ N : ℕ, 0 < N ∧ ∀ x ∈ S,
+    ∀ A : Finset X, (∀ y ∈ A, y ∈ S ∧ d x y < R) → A.card ≤ N
 
-def IsNet {M : Type*} [PseudoMetricSpace M] (Γ : Set M) : Prop :=
-  UniformlyDiscreteSet Γ ∧ CoarselyDenseSet Γ
-
-def HasBoundedGeometryAsCoarseMetricManifold (M : Type*) [PseudoMetricSpace M] : Prop :=
-  ∃ r : ℝ, 0 < r ∧ ∀ R : ℝ, 0 < R → ∃ N : ℕ, ∀ x : M, ∃ T : Finset M, T.card ≤ N ∧ Metric.ball x R ⊆ ⋃ y ∈ (T : Set M), Metric.ball y r
-
-def HasBoundedGeometryAsDiscreteMetricSpace (α : Type*) [PseudoMetricSpace α] : Prop :=
-  ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ x : α, (Metric.ball x r).Finite ∧ (Metric.ball x r).ncard ≤ N
-
-def IsCoarseMetricManifold (M : Type*) [TopologicalSpace M] [PseudoMetricSpace M] : Prop :=
-  Continuous (fun p : M × M => dist p.1 p.2) ∧ (∀ x : M, ∀ r : ℝ, 0 ≤ r → TotallyBounded (Metric.ball x r)) ∧ ∃ n : ℕ, Nonempty (ChartedSpace (EuclideanSpace ℝ (Fin n)) M)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (M : Type) [TopologicalSpace M] [PseudoMetricSpace M], IsCoarseMetricManifold M → HasBoundedGeometryAsCoarseMetricManifold M → ∀ Γ₁ Γ₂ : Set M, IsNet Γ₁ → IsNet Γ₂ → CoarseEquivalenceMap (Subtype.val : Γ₁ → M) ∧ CoarseEquivalenceMap (Subtype.val : Γ₂ → M) ∧ CoarselyEquivalentSpaces Γ₁ Γ₂ ∧ HasBoundedGeometryAsDiscreteMetricSpace Γ₁ ∧ HasBoundedGeometryAsDiscreteMetricSpace Γ₂
+  ∀ (X : Type) [TopologicalSpace X] (d : X → X → ℝ), metricLaws d →
+    T2Space X → SecondCountableTopology X → charts X →
+    Continuous (fun p : X × X => d p.1 p.2) →
+    (∀ x r, 0 < r → IsCompact (closure {y | d x y < r})) →
+    ∀ S : Set X, net d S →
+      coarseMap (fun x y : S => d x y) d (fun x : S => x.val) ∧
+      (∀ T : Set X, net d T → ∃ f : S → T,
+        coarseMap (fun x y : S => d x y) (fun x y : T => d x y) f) ∧
+      (boundedCover d → boundedCounts d S)
 
 end Audit.A3637s93
