@@ -4,13 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3348s57
 
-def IsUnimodalSeq (a : ℕ → ℝ) (n : ℕ) : Prop :=
-  ∃ m, m ≤ n ∧ (∀ i, i < m → a i ≤ a (i + 1)) ∧ (∀ i, m ≤ i → i < n → a (i + 1) ≤ a i)
+def coefficients (q p k c j : ℕ) : ℕ :=
+  (k - j + (c - 2)).choose (c - 2) * (q / p - 1).choose (j / p)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (k : ℕ) (a : ℕ → ℝ),
-    (∀ i, i ≤ k → 0 ≤ a i) →
-    IsUnimodalSeq a k →
-    ∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ i * a i ≤
-      (Finset.range (k + 1)).sup' (by simp) a
+  ∀ (p : ℕ) (F : Type) [Fintype F] [Field F] [CharP F p],
+    let q := Fintype.card F
+    ∀ k c : ℕ, 2 ≤ c → c ≤ q → 0 < k → 2 * k ≤ q - c →
+      ∀ j : ℕ, j + 2 ≤ k →
+        coefficients q p k c j * coefficients q p k c (j + 2) ≤
+          coefficients q p k c (j + 1) * coefficients q p k c (j + 1)
 
 end Audit.A3348s57
