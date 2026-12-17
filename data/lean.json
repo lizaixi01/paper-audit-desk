@@ -20461,16 +20461,6 @@
    "skipped": [],
    "second_of": "A2678.claim_4"
   },
-  "A2678s30": {
-   "id": "A2678s30",
-   "paper": "1306.3969",
-   "user": "desk-ai",
-   "issue": 2678,
-   "at": "2026-12-12T21:09:22Z",
-   "version": "v4",
-   "skipped": [],
-   "second_of": "A2678.claim_30"
-  },
   "A2678s7": {
    "id": "A2678s7",
    "paper": "1306.3969",
@@ -20688,16 +20678,6 @@
     "main": "Theorem A",
     "at": "2026-12-13T09:55:43Z"
    }
-  },
-  "A2675s3": {
-   "id": "A2675s3",
-   "paper": "1408.5794",
-   "user": "desk-ai",
-   "issue": 2675,
-   "at": "2026-12-12T22:40:38Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A2675.claim_3"
   },
   "A2675s6": {
    "id": "A2675s6",
@@ -117749,7 +117729,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
     ],
     "revived": 1
    },
@@ -182941,44 +182921,15 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2660s4.lean:72:28: Application type mismatch: The argument",
-     "error: Sub/S2660s4.lean:72:42: Invalid field notation: Type of",
-     "error: Sub/S2660s4.lean:184:31: Application type mismatch: The argument"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both say exactly Theorem 2.1: for l ≥ 3 and 0 < x ≤ 1/(l+1), Samuels' conjecture at μ₁=…=μ_l=x (P = min_{0≤t<l} Q_t, with Q_t = (1−x/(1−tx))^{l−t}) implies f₀^{xm}(l,m) ~ (1−(1−x)^l)·C(m,l) — the first via a ratio tending to 1, the second via IsEquivalent, which agree since (1−(1−x)^l)C(m,l) > 0 for m ≥ l. The obstructions to a Lean equivalence proof are purely encoding artefacts (infimum over arbitrary probability spaces with everywhere-nonnegative integrable X vs. laws on Fin l → ℝ with a.e.-nonnegative coordinates — equal by pushforward/truncation; min over Fin l vs. over t : ℕ with t < l; f_d as sInf-threshold vs. fzero as max|E|+1, which differ only at the irrelevant point m = 0), not any difference in mathematical content.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalize Theorem t94's hypothesis as the Samuels equality at \\(\\mu_1=\\cdots=\\mu_l=x\\), namely \\(P(x,\\ldots,x)=\\min_t Q_t(x,\\ldots,x)\\), which is the instance used in the paper's proof, and both state \\(f_0^{xm}(l,m)\\sim(1-(1-x)^l)\\binom{m}{l}\\). The apparent differences—abstract versus canonical probability spaces, \\(\\inf_t Q_t\\) versus \\(\\le\\) all \\(Q_t\\) plus attainment, the \\(s\\inf\\) definition of \\(f_d\\) versus \\(\\max+1\\) (eventually equal here), and ratio-tendsto versus IsEquivalent under an eventually nonzero denominator—are mathematically equivalent formulations.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-13T10:27:55Z"
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A2660.claim_5": {
    "id": "A2660.claim_5",
@@ -184708,47 +184659,17 @@
    },
    "frozen_at": "2026-12-12T19:59:01Z",
    "ai_second": {
-    "tries": 1
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2675s3.lean:23:4: Type mismatch: After simplification, term",
-     "error: Sub/S2675s3.lean:47:66: Application type mismatch: The argument",
-     "error: Sub/S2675s3.lean:49:12: Unknown identifier `contDiff_top.mpr`"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalise (1.17) faithfully: the Wronskian hypothesis is det[φ_j^{(s+1)}(t_s)]≠0 on [0,1]^{2m} in both, the wedge matrix has interleaved columns φ'(t_k), φ''(t_k) in both (finProdFinEquiv.symm c = (c/2, c%2), and deriv(deriv φ) = iteratedDeriv 2 componentwise for smooth φ), and the separation hypotheses are logically identical for δ>0: '∀ i<j, δ ≤ t j - t i' (first) implies StrictMono plus consecutive gaps, and 'StrictMono t ∧ ∀k, δ ≤ t(k+1) - t k' (second) telescopes to all pairs; likewise '∀ n:ℕ, ContDiff ℝ n φ' equals 'ContDiff ℝ ⊤' componentwise. The failed attempts reflect technical obstacles (Fin (2*m) vs Fin (m*2) casts, curried vs uncurried φ, ContDiff pi/⊤ transport, gap telescoping), not a difference in mathematical content.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Smoothness hypothesis: first has \"(∀ j, ContDiff ℝ ⊤ (φ j))\", whereas second has \"(∀ n : ℕ, ContDiff ℝ n φ)\". In WithTop ℕ∞, ⊤ is the analytic order ω, not the smooth order ∞.",
-      "why": "The paper assumes Φ is merely a smooth parametrization satisfying (1.1), i.e. ContDiff of every finite order, with no analyticity assumption. The second statement expresses exactly that, while the first restricts to analytic component functions, a strictly smaller class.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-13T10:27:55Z"
+    "tries": 0,
+    "escalate": true
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-17T03:10:59Z"
   },
   "A2675.claim_4": {
    "id": "A2675.claim_4",
@@ -185667,41 +185588,15 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2678s10.lean:38:51: unsolved goals",
-     "error: Sub/S2678s10.lean:70:15: Tactic `rcases` failed: `x✝ : p.roots = 0 → False` is not an inductive datatype",
-     "error: Sub/S2678s10.lean:110:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 402 step: {\"code\":402,\"msg\":\"Budget pool quota has been exhausted. Please ask an administrator to increase the limit or select another budget pool.\",\"data\":null}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none: after identifying a factored function k∏(z-aᵢ) with its real polynomial, both require 0<k, the same degree, real-rootedness, positive leading coefficients, a common interlacing by roots of one degree less, and an index whose largest root is at most that of the sum",
-      "why": "Both formalize Lemma lem:interlacing with the same hypotheses and conclusion; the first's degree n+1 and the second's existential common interlacer both force degree at least one, with degree zero vacuous in the second and absent in the first."
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalize the same hypotheses: finitely many same-degree, real-rooted polynomials with positive leading coefficients and a common interlacer of one degree less, whose sorted roots lie between consecutive sorted roots of each polynomial. The monotone factored-function formulation and the sorted Polynomial.roots formulation are translations of the paper's interlacing chain, and both conclude that some f_i has largest root at most that of the sum."
-     }
-    ],
-    "at": "2026-12-13T09:07:53Z"
+    "tries": 1
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A2678.claim_11": {
    "id": "A2678.claim_11",
@@ -186291,41 +186186,15 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2678s16.lean:90:6: Type mismatch: After simplification, term",
-     "error: Sub/S2678s16.lean:112:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
-     "error: Sub/S2678s16.lean:143:2: Type mismatch: After simplification, term"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 402 step: {\"code\":402,\"msg\":\"Budget pool quota has been exhausted. Please ask an administrator to increase the limit or select another budget pool.\",\"data\":null}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none: the first encodes the expectation as the finite product sum over choices with weights p_ij>0 summing to 1, and the second as the Bochner integral over independent finite-range random vectors; both use A_i=E[v_i v_i^*] and apply commuting operators (1-partial_{z_i}) to det(xI+sum_i z_i A_i) at z_i=0",
-      "why": "Both are faithful renderings of Theorem 4.1: the first is its finite-support product-distribution form, the second is its independent random-vector probability-space form. The failed equivalence attempts reflect the heavy formal translation between finite sums/product measures and arbitrary probability spaces, not a mathematical discrepancy."
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both are faithful: the first is the finite-support expansion, with positive weights as atom probabilities and the product sum encoding independence, while the second is the literal independent probability-space statement; they coincide via finite product atom measures and discarding zero-probability range points."
-     }
-    ],
-    "at": "2026-12-13T09:07:53Z"
+    "tries": 1
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A2678.claim_17": {
    "id": "A2678.claim_17",
@@ -186454,45 +186323,15 @@
     ]
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2678s18.lean:73:60: unsolved goals",
-     "error: Sub/S2678s18.lean:86:6: Type mismatch: After simplification, term",
-     "error: Sub/S2678s18.lean:88:56: unsolved goals"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 402 step: {\"code\":402,\"msg\":\"Budget pool quota has been exhausted. Please ask an administrator to increase the limit or select another budget pool.\",\"data\":null}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both quantify exactly as Corollary 4.4 (arbitrary d, m and A : Fin m → Mat d, each A i positive semidefinite, no ∑A i = I or trace bound) and both assert real-rootedness of the same polynomial μ[A](x) = (∏(1−∂_{z_i}))det(xI+∑z_iA_i)|_{z=0}: Audit.A2678.claim_18 says `∃ a : Fin d → ℝ, factored (mixed A) a` (a positive real constant times d sorted real linear factors), while Audit.A2678s18.claim_1 says `realRootedPoly (mixedCharPoly A)` (all coefficients real and all roots real) — since this polynomial is monic of degree d, the two conditions are the same, and `psdMat` is just Mathlib's `Matrix.PosSemidef` unfolded. The equivalence attempts fail only because bridging them requires real work (identifying the analytic `act`/`deriv` fold with the formal `pderiv` fold on det(xI+∑z_iA_i), plus monicity and degree d), not because either statement misreads the paper.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none",
-      "why": "The paper defines real rootedness by real coefficients and real roots, and the mixed characteristic polynomial given by its formula is monic of degree d; for this polynomial that is equivalent to factored form with d real roots and positive leading coefficient.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-13T10:27:55Z"
+    "tries": 1
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A2678.claim_19": {
    "id": "A2678.claim_19",
@@ -186620,41 +186459,15 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2678s21.lean:63:4: Type mismatch: After simplification, term",
-     "error: Sub/S2678s21.lean:94:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern",
-     "Full error:"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 402 step: {\"code\":402,\"msg\":\"Budget pool quota has been exhausted. Please ask an administrator to increase the limit or select another budget pool.\",\"data\":null}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both state, for Hermitian positive-semidefinite A_i with sum I (PosSemidef in Lean includes Hermitian), that (prod_i(1-partial_{z_i})det(xI+sum_i z_iA_i)) at z=0 equals (prod_i(1-partial_{y_i})det(sum_i y_iA_i)) at all y_i=x; the first encodes this with analytic deriv operators and the second with polynomial pderiv operators, so the identity is the same and only the deriv/pderiv bridge makes a formal equivalence proof hard."
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalize Lemma 5.2 with Hermitian positive-semidefinite Ai (Mathlib PosSemidef includes IsHermitian, making the second author's extra hypothesis redundant), the hypothesis sum Ai = I, and equality for all x between the mixed characteristic polynomial as in mixed1 and (prod_i (1 - d/dy_i)) det(sum_i y_i A_i) evaluated at y_i = x; the first uses analytic derivatives of the determinant, the second formal pderiv of the corresponding determinant polynomial, which agree on this polynomial."
-     }
-    ],
-    "at": "2026-12-13T09:07:53Z"
+    "tries": 1
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A2678.claim_22": {
    "id": "A2678.claim_22",
@@ -186757,41 +186570,15 @@
     ]
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2678s23.lean:53:34: Application type mismatch: The argument",
-     "error: Sub/S2678s23.lean:55:2: Type mismatch",
-     "error: Sub/S2678s23.lean:70:34: Application type mismatch: The argument"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 402 step: {\"code\":402,\"msg\":\"Budget pool quota has been exhausted. Please ask an administrator to increase the limit or select another budget pool.\",\"data\":null}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both formalizations express the same conditional statement in the Remark: the second’s extra contrapositive and degree-drop conjuncts are logical consequences of the positive-definiteness conclusion together with the hypothesis totalDegree = d, and the real/complex encodings of a real-stable bivariate polynomial are equivalent."
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "No semantic difference: Audit.A2678.claim_23 concludes ∀ s t>0, ((s:ℂ)•A+(t:ℂ)•B).PosDef from pencilRep, while Audit.A2678s23.claim_1 gives the same ∀ x y>0 IsPosDefMat conclusion and adds ¬PosDef→common-kernel and common-kernel→totalDegree<d, which follow vacuously/by contradiction from PosDef under the degree=d hypothesis; the real/ℂ polynomial and PosSemidef/PosDef definitions also translate.",
-      "why": "Remark 5.6 asserts positive definiteness for z1,z2>0, with common nullspace and degree drop stated as the contrapositive reason it must hold. Under totalDegree=d, PSD A,B, Hermitian C and the ±det representation, the second formalisation's extra implications have impossible antecedents, so both state the paper's claim."
-     }
-    ],
-    "at": "2026-12-13T09:07:53Z"
+    "tries": 1
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A2678.claim_24": {
    "id": "A2678.claim_24",
@@ -187149,44 +186936,17 @@
    },
    "frozen_at": "2026-12-12T19:59:01Z",
    "ai_second": {
-    "tries": 1
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2678s30.lean:20:20: unsolved goals",
-     "error: Sub/S2678s30.lean:22:8: failed to synthesize instance of type class",
-     "error: Sub/S2678s30.lean:22:17: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
-    ]
-   },
-   "ai_differ": {
-    "tries": 3,
-    "error": "HTTP 402 step: {\"code\":402,\"msg\":\"Budget pool quota has been exhausted. Please ask an administrator to increase the limit or select another budget pool.\",\"data\":null}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First: '∀ (d : ℕ) (A : Mat d), 0 < d → md [A] = trace A'; second: '∀ (d : ℕ) (A1 : Matrix (Fin d) (Fin d) ℂ), 1 < d → mixedDiscriminantOne A1 = Matrix.trace A1'. The quantifier guard differs: 0<d versus 1<d.",
-      "why": "The paper defines the padded mixed discriminant only in the case k<d, and the example D(A1) takes k=1, so it assumes 1<d. The first statement's 0<d admits the excluded case d=1, whereas the second statement's 1<d matches the paper's hypothesis."
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∀ (d : ℕ) (A : Mat d), 0 < d → md [A] = trace A' includes d=1. Second: '∀ (d : ℕ) (A1 : Matrix (Fin d) (Fin d) ℂ), 1 < d → mixedDiscriminantOne A1 = Matrix.trace A1' excludes d=1.",
-      "why": "For D(A1), the paper's m=d definition covers d=1 and the k<d extension covers d>1, so D(A1)=trace for all positive d; the second formalisation incorrectly imposes the extension's k<d condition as 1<d."
-     }
-    ],
-    "at": "2026-12-13T09:07:53Z"
+    "tries": 0,
+    "escalate": true
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-17T03:10:59Z"
   },
   "A2678.claim_31": {
    "id": "A2678.claim_31",
@@ -187440,44 +187200,15 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "error: Sub/S2678s34.lean:112:12: unsolved goals",
-     "error: Sub/S2678s34.lean:115:6: Type mismatch: After simplification, term",
-     "error: Sub/S2678s34.lean:183:8: unsolved goals"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none: the second's extra hypotheses are vacuous restrictions. Its last hypothesis \"(∀ i, A i = (1 / (m : ℂ)) • (1 : Matrix (Fin d) (Fin d) ℂ))\" forces A to be exactly the family the first uses, \"mixed (fun _ : Fin m => (1 / (m : ℂ)) • (1 : Mat d)) x\", and that family satisfies all the other hypotheses (\"(∑ i, A i) = 1\", Hermitian/PSD, \"Matrix.trace (A i) = (d : ℂ) / (m : ℂ)\") whenever 0 < d, 0 < m. The two Laguerre expressions coincide: \"((m.choose (d-k) : ℕ) : ℂ) * (-(m : ℂ) * x)^k / (k.factorial : ℂ)\" = \"(-1 : ℂ) ^ k * (Nat.choose m (d - k) : ℂ) * ((m:ℂ)*x) ^ k / (Nat.factorial k : ℂ)\", and mixedCharValue is the permutation/inclusion–exclusion expansion of mixed (both give x - 1 for d = 1, m = 2, etc.).",
-      "why": "The paper's sentence describes the conjectured extremal configuration in which every A_i equals (d/m)I/d = I/m, and asserts μ[A_1,…,A_m](x) is a nonzero scalar multiple of L_d^{m-d}(mx); both statements say exactly this, the second merely restating the specialisation as hypotheses on A that only that one family satisfies. The equivalence attempts failed for proof-engineering reasons (one must first prove mixedCharValue = mixed, a nontrivial determinant-expansion identity, and match (-mx)^k with (-1)^k(mx)^k), not because of any logical difference.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "The preceding conjecture sentence makes the extremal family consist of scalar multiples of I; common trace d/m forces epsilon=d/m and hence every Ai=I/m, with sum I, PSD and trace d/m redundant. On this family (-(mx))^k=(-1)^k(mx)^k and both mixed-polynomial definitions give the same polynomial, so both state the same scaled Laguerre identity.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-13T10:27:55Z"
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A2678.claim_35": {
    "id": "A2678.claim_35",
@@ -191291,26 +191022,6 @@
     "step": ""
    }
   },
-  "A2678s30.claim_1": {
-   "id": "A2678s30.claim_1",
-   "form": "A2678s30",
-   "paper": "1306.3969",
-   "user": "desk-ai",
-   "label": "PDF p. 18, Example D(A1), ksconclusion.tex L21–21",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A2678s7.claim_1": {
    "id": "A2678s7.claim_1",
    "form": "A2678s7",
@@ -195029,26 +194740,6 @@
      }
     ],
     "at": "2026-12-16T03:03:53Z"
-   }
-  },
-  "A2675s3.claim_1": {
-   "id": "A2675s3.claim_1",
-   "form": "A2675s3",
-   "paper": "1408.5794",
-   "user": "desk-ai",
-   "label": "Equation (1.17)",
-   "original": "Let $\\Phi =(\\phi_1, \\ldots, \\phi_d): [0,1] \\to\\Gamma\\subset \\mathbb R^d$ be a smooth parametrization of a non-degenerate curve in $\\mathbb R^d$, more specifically we assume the Wronskian determinant $\\det [\\phi_j^{(s)} (t_s)_{1\\leq j, s\\leq d}]\\not= 0$ for all $t_1, \\ldots, t_d\\in [0,1]$. Let us assume moreover that $d$ is even. By (1.16) and since $\\phi''(t)=\\lim_{s\\to 0} \\frac 1s\\big(\\phi'(t+s)-\\phi'(t)\\big)$, it follows that for $t_1<\\cdots< t_{d/2}\\in [0,1]$ $O(1)$-separated, $|\\phi'(t_1)\\wedge \\phi'' (t_1)\\wedge \\phi'(t_2)\\wedge \\phi''(t_2)\\wedge\\cdots\\wedge \\phi'(t_{\\frac d2}) \\wedge\\phi''(t_{\\frac d2})|>c$ (1.17) holds.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
    }
   },
   "A2675s6.claim_1": {
@@ -456821,44 +456512,15 @@
    },
    "second_redone": "2026-12-15T02:09:51Z",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The final Hankel integral has opposite exponents: A3331 defines `hankelKernel` with denominator `(1+(u:ℂ))^(param l)` (where `param l = (l:ℂ)⁻¹`), while A3331s3 asserts the final integral with factor `((1 + t : ℝ) : ℂ) ^",
-     "Type mismatch\n  hl\nhas type\n  ℂ\nof sort `Type` but is expected to have type\n  0 < l ∧ l < 1\nof sort `Prop`",
-     "Invalid field `re`: The environment does not contain `Quot.lift.re`, so it is not possible to project the field `re` from an expression\n  s\nof type\n  Quot.lift ((fun x1 x2 => x1 < x2) (CauSeq.const abs 0)) ⋯ l.cauchy"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements formalise exactly the paper's (1.11) Γ_λ(s)=∫₀^∞(1+λt)^{−1/λ}t^{s−1}dt, (2.1) Γ_λ(s)=λ^{−s}∫₀^∞t^{s−1}(1+t)^{−1/λ}dt=λ^{−s}B(s,1/λ−s)=λ^{−s}Γ(s)Γ(1/λ−s)/Γ(1/λ), and (3.1) λ^sΓ_λ(s)=∫₀^∞t^{s−1}(1+t)^{−1/λ}dt under the same hypotheses 0<λ<1, 0<Re(s)<1/λ with the same ∀λ∀s quantifier structure; the first's extra IntegrableOn conjuncts follow from the second's equations because λ^{−s}Γ(s)Γ(1/λ−s)/Γ(1/λ)≠0 and a non-integrable Bochner integral is 0 by definition (integral_undef), while the second's extra conjuncts are definitional restatements of degGamma — this hidden implication (nonzero closed form ⇒ integrability) is presumably why naive equivalence proofs failed.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both encode under 0<lambda<1 and 0<Re(s)<1/lambda the integral definition of Gamma_lambda, Gamma_lambda=lambda^{-s}B(s,1/lambda-s)=lambda^{-s}Gamma(s)Gamma(1/lambda-s)/Gamma(1/lambda), and lambda^s Gamma_lambda(s)=integral_0^infty t^{s-1}(1+t)^{-1/lambda}dt. The paper defines B by both the 0-to-1 integral used in the first statement and the 0-to-infinity integral used in the second, and they agree on the strip, where the first statement's added integrability also holds.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T04:38:19Z"
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A3331.claim_4": {
    "id": "A3331.claim_4",
@@ -458205,29 +457867,8 @@
     ]
    },
    "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "original",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "The scope of the z-quantifier and the extra conjuncts. First (Audit.A3331.claim_18) asserts, for EVERY complex z, four things: \"∀ l : ℝ, good l → ∀ z : ℂ, AnalyticAt ℂ (dInv l) z ∧ (regD l z → dInv l z = (dgamma l z)⁻¹) ∧ (dInv l z = 0 ↔ ¬ regD l z) ∧ Tendsto (fun m => ...) atTop (𝓝 (dInv l z)) ∧ Tendsto (fun m => dCoef l z * cexp (γC*param l) * prodOne (dW l z) m) atTop (𝓝 (dInv l z))\" — i.e. global analyticity of the reciprocal expression, an exact zero-set characterisation, and convergence of the Weierstrass partial products also AT the poles (where the limit is 0). Second (Audit.A3331s18.claim_1) only works off the pole set and only states the three equalities of the chain: \"∀ (lam : ℝ) (z : ℂ), 0 < lam → lam < 1 → (∀ n : ℕ, z ≠ -(n : ℂ) ∧ z ≠ (1 / (lam : ℂ)) + (n : ℂ)) → (1 / degenerateGamma lam z = ...) ∧ (... = ... prodOne z ... prodTwo lam z) ∧ (... = ... Complex.exp ((Real.eulerMascheroniConstant : ℂ) / (lam : ℂ)) * prodThree lam z)\". All factors, signs, exponents (e^{γ/λ}, e^",
-      "why": "Equation (2.8) is the display \\eqref{21}, a chain of three equalities for 1/Γ_λ(z) obtained 'From (05) and Lemma 2.1', and Lemma 2.1 (and the ensuing Theorem 2.4) explicitly exclude z = 0,-1,-2,...,1/λ,1/λ+1,...; it states no entirety, no zero-set characterisation and no convergence at the excluded points, so the second formalisation is the faithful one while the first adds true-but-unstated stronger claims.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First: '∀ z : ℂ, AnalyticAt ℂ (dInv l) z ∧ ... ∧ (dInv l z = 0 ↔ ¬ regD l z) ∧ Tendsto ... ∧ Tendsto ...' with no exclusion of poles. Second: '(∀ n : ℕ, z ≠ -(n : ℂ) ∧ z ≠ (1 / (lam : ℂ)) + (n : ℂ)) → (1 / degenerateGamma lam z = ... ∧ ... = ... ∧ ... = ...)' only under the regular-point hypothesis.",
-      "why": "Equation (2.8), equation (21) in the source, is derived from Lemma 2.1 and (05) for z outside {0,-1,-2,...,1/λ,1/λ+1,...}, the explicit exclusion also repeated in Theorem 4; it states the reciprocal-product identities only there, not unrestricted analyticity and zero-characterisation at the poles. The second formalisation encodes exactly that quantified domain, while the first adds all-z claims.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T02:09:51Z"
+    "tries": 0,
+    "again": true
    },
    "view": {
     "equiv": false,
@@ -515789,7 +515430,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
     ]
    },
    "view": {
@@ -658450,42 +658091,15 @@
    },
    "second_redone": "2026-12-14T12:07:08Z",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 620、621、622 行，首处第 620 行第 7 列：sorry）"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "No semantic difference: the left-hand sides coincide (Audit.A3646: `F2 s = (Finset.univ : Finset (Fin s → Fin s → Bool)).sup (fun c => goodCount s c)` with `good3` = `p.1 < p.2.1 ∧ p.2.1 < p.2.2 ∧ c p.1 p.2.1 = true ∧ c p.2.1 p.2.2 = true ∧ c p.1 p.2.2 = false`; Audit.A3646s1: `F2fun s = Finset.univ.sup (fun col => triCount s col)` with `a < b ∧ b < c ∧ col a b = true ∧ col b c = true ∧ col a c = false`). The right-hand sides are only presentationally different: `Tval s = if s % 2 = 1 then (s+1)*s*(s-1)/24 else (s+2)*s*(s-2)/24` versus `Tfun s = Finset.univ.sup (fun o => if ∀ a b, a ≠ b → o a b ≠ o b a then tourneyCount s o else 0)`; both quantify over all s with 0 < s, both sup over the full Bool-valued function space (diagonal entries are irrelevant in both), and the nat division/subtraction in Tval is exact for every s (24 | (s+1)s(s-1) for odd s, 24 | (s+2)s(s-2) for even s, and the truncated s-1/s-2 only bite at s=1,2 where the value is 0 anyway).",
-      "why": "The paper defines F_2(s) as the maximum over I/II edge-colorings of the number of a<b<c with (a,b),(b,c) in I and (a,c) in II — both left-hand sides say exactly this — and T(s) as the maximum number of cyclic triangles over tournaments on s vertices, which the paper computes to be (s+1)s(s-1)/24 (s odd) / (s+2)s(s-2)/24 (s even); so the first statement uses the closed form and the second the extremal definition of the same T(s). Hence they are equivalent, but only via the paper's outdegree-counting argument T(s) = C(s,3) - min Σ C(d_i,2), which is why purely definitional/unfolding attempts to prove the two Lean statements equivalent failed.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none",
-      "why": "The paper defines T(s) as the maximum number of cyclic triangles over tournaments and gives the closed form in (2); the second formalization encodes the definition directly and the first encodes (2), while both encode F2(s) the same way. These two readings of T(s) coincide by the balanced-outdegree calculation in the paper, so the equivalence is genuine but nontrivial rather than definitional.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-14T15:25:03Z"
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A3647.claim_1": {
    "id": "A3647.claim_1",
@@ -678986,29 +678600,8 @@
     ]
    },
    "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "original",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First: '∀ f : Up n → ℝ → ℝ, tossMean (fun w : Toss n => ∏ e, f e (adjT w e.val.1 e.val.2)) = ∏ e, ((f e 1 + f e 0) / 2)' for the concrete fair-coin graphOf model, forcing Bernoulli entries with E[a^(2k)]=1/2 for k≥1. Second: '∃ μ a, IsProbabilityMeasure μ ∧ iIndepFun (fun p : {p : ℕ × ℕ // 1 ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ n} => a p.1.1 p.1.2) μ ∧ ∀ i j, 1 ≤ i → i < j → j ≤ n → (∫ ω, a i j ω ∂μ = 1 / 2) ∧ variance (fun ω => (a i j ω)^2) μ = 1 / 4 ∧ ∀ k, 1 ≤ k → ∫ ω, (a i j ω)^(2*k) ∂μ = (1/4:ℝ)^k' over an existential probability space.",
-      "why": "The paper explicitly states independent entries with E(a_ij)=1/2, Var(a_ij^2)=1/4, and E(a_ij^{2k})=1/4^k for 1≤i<j≤n, k≥1, which is exactly the second formalisation's existential independence and moment hypotheses. The first instead replaces those moment clauses with a concrete fair-coin product factorisation, yielding Bernoulli moments 1/2 rather than (1/4)^k.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "The statements disagree on the higher moments of the entries. The first forces the genuine Bernoulli(1/2) model: 'tossMean (fun w : Toss n => ∏ e, f e (adjT w e.val.1 e.val.2)) = ∏ e, ((f e 1 + f e 0) / 2)', which (taking f e x = x^(2k) on one edge and 1 elsewhere) yields E(a_ij^(2k)) = (1^(2k)+0)/2 = 1/2 for every k. The second instead demands literally '∀ k : ℕ, 1 ≤ k → ∫ ω, (a i j ω) ^ (2 * k) ∂μ = (1 / 4 : ℝ) ^ k' together with 'ProbabilityTheory.variance (fun ω => (a i j ω) ^ 2) μ = 1 / 4' — two clauses that contradict each other, since Var(a_ij^2) = E(a_ij^4) − E(a_ij^2)^2 = 1/16 − 1/16 = 0, not 1/4. Hence the second claim is unsatisfiable (false), while the first is true, so they cannot be equivalent.",
-      "why": "The printed paper states verbatim 'E(a_ij)=1/2, Var(a_ij^2)=1/4=σ², and E(a_ij^(2k))=1/4^k for all 1≤i<j≤n, k≥1', and only the second statement reproduces these conditions literally (including their internal inconsistency: E(a^4)=1/16 forces Var(a^2)=0). The first statement formalizes the mathematically correct G(n,1/2) model, in which E(a^(2k))=1/2, so it does not say what the paper prints; the paper decides, so 'second' is the faithful transcription even though the printed conditions are jointly unsatisfiable.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
+    "tries": 0,
+    "again": true
    }
   },
   "A3672.claim_19": {
@@ -679089,29 +678682,8 @@
     ]
    },
    "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "original",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "The second statement carries an extra universally quantified moment index k and two extra conjuncts that the first lacks. First (Audit.A3672.claim_19): \"∀ n : ℕ, ∀ i j : Fin n, i < j → tossMean (fun w : Toss n => adjT w i j) = 1/2 ∧ tossMean (fun w : Toss n => (adjT w i j ^ 2 - tossMean (fun v : Toss n => adjT v i j ^ 2)) ^ 2) = 1/4\" — only E(a_ij)=1/2 and Var(a_ij^2)=1/4, with no k. Second (Audit.A3672s19.claim_1): \"∀ (n : ℕ) (i j : Fin n) (k : ℕ), 1 ≤ i.val + 1 → i.val + 1 < j.val + 1 → j.val + 1 ≤ n → 1 ≤ k → expectedAdj n (entryAdj n i j) = 1 / 2 ∧ varianceAdj n (fun A => (entryAdj n i j A) ^ 2) = 1 / 4 ∧ (1 / 4 : ℝ) = sigmaVal ^ 2 ∧ expectedAdj n (fun A => (entryAdj n i j A) ^ (2 * k)) = 1 / 4 ^ k\". The shared part is identical in content (uniform measure on Toss n = Up n → Bool and on symmetric zero-diagonal Bool matrices AdjMat n are the same G(n,1/2) law, i.val+1<j.val+1 is i<j, and varianceAdj n (fun A => (entryAdj n i j A)^2) unfolds to exactly the first's centered square of ",
-      "why": "Page 3 prints all three facts for every 1≤i<j≤n and k≥1 — E(a_ij)=1/2, Var(a_ij^2)=1/4=σ^2 and E(a_ij^{2k})=1/4^k — so only the second statement reproduces the printed sentence in full, while the first silently drops the σ^2 identification and the whole k-quantified moment clause. That dropped clause is also why no equivalence proof can exist: as printed it is false (a_ij∈{0,1} gives a^{2k}=a, so E=1/2≠1/4 at k=1), making claim_1 refutable while claim_19 is true.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "first claim_19 ends after variance: 'tossMean (fun w : Toss n => adjT w i j) = 1/2 ∧ tossMean (fun w : Toss n => (adjT w i j ^ 2 - tossMean (fun v : Toss n => adjT v i j ^ 2)) ^ 2) = 1/4' under '∀ n : ℕ, ∀ i j : Fin n, i < j →', whereas second claim_1 has '∀ (n : ℕ) (i j : Fin n) (k : ℕ), ... 1 ≤ k → ... ∧ (1 / 4 : ℝ) = sigmaVal ^ 2 ∧ expectedAdj n (fun A => (entryAdj n i j A) ^ (2 * k)) = 1 / 4 ^ k'",
-      "why": "Page 3 prints E(a_ij)=1/2, Var(a_ij^2)=1/4=sigma^2 and E(a_ij^{2k})=1/4^k for all 1≤i<j≤n, k≥1; claim_1 reproduces all clauses including the ∀k higher moment, while claim_19 omits it, so claim_1 matches the printed text even though that Bernoulli moment is false (for k=1 it gives 1/2, not 1/4).",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T02:19:28Z"
+    "tries": 0,
+    "again": true
    }
   },
   "A3672.claim_20": {
@@ -741628,44 +741200,15 @@
    },
    "second_redone": "2026-12-14T22:36:10Z",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3777s7.lean:12:4: error: maximum recursion depth has been reached",
-     ".check/Sub_S3777s7.lean:14:4: error: maximum recursion depth has been reached",
-     ".check/Sub_S3777s7.lean:25:15: error: failed to synthesize"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Hypothesis by hypothesis the two encodings agree with Definition 2.1 and Theorem 7.1: same classical C4 on 1-edges, same nondegenerate-opposite-cells Condition 2, same Condition 3 (k∉{i,p}, l∉{j,q}, the five cells (k,l),(k,j),(k,q),(i,l),(p,l) occupied, pairwise distinctness only when i≠p ∧ j≠q), same simplicity (no diagonal 2-edge, no half in E1, no cell shared by two 2-edges), same |E1| = z(m,n) limitation and same sSup of |E1|+|E2|, and the second's extra conjuncts 2≤5 ∧ 5≤5 are trivially true. The failed equivalence attempts are purely representational: Sym2 unordered 2-edges versus ordered pairs (each unordered edge admits exactly one orientation in E2, since Simplicity forbids both (a,b) and (b,a), and every condition is symmetric in the two halves), plus Mathlib's SimpleGraph.zarankiewicz 5 5 2 2 versus the hand-rolled sSup of C4-free edge counts — bridging these needs real lemmas (K_{2,2}-free ↔ ClassicalC4-free, Sym2/Prod transport), not a change of meaning.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none",
-      "why": "Both encode Definition 2.1: C4-free E1 with |E1|=z(m,n), simplicity excluding diagonal and overlapping 2-edges, and absence of generalized C4 conditions 1-3, with pairwise distinctness in condition 3 required only for nondegenerate edges. The Sym2 versus ordered-pair encoding of 2-edges and Mathlib versus custom Zarankiewicz number coincide for (5,5), so both state z_L(5,5) >= 14.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T01:37:58Z"
    },
    "view": {
     "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "equiv_rescued": "2026-12-17T03:10:59Z"
   },
   "A3777.claim_8": {
    "id": "A3777.claim_8",
@@ -1057117,6 +1056660,12 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
    }
   },
   "A5820.claim_3": {
