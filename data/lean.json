@@ -518386,7 +518386,7 @@
    "label": "Theorem 2",
    "original": "Let $\\mathcal{C}$ be an $(n,k=n-r)$ scalar linear MDS code over the field $E=\\mathbb{F}_{q^l},$ and let $d$ be an integer satisfying $k+1\\le d\\le n-1.$ Suppose that for any single failed node of $\\mathcal{C}$ and any $d$ helper nodes there is a linear repair scheme over $\\mathbb{F}_q$ that uses the bandwidth $dl/(d+1-k)$ symbols of $\\mathbb{F}_q$, i.e., it achieves the cut-set bound \\eqref{eq:cutset}. For a fixed $s=d+1-k$ and $n,k\\to\\infty$ the following bounds on the smallest possible sub-packetization hold true: $e^{(1+o(1))k \\log k}\\le l\\le e^{(1+o(1)) n\\log n}.$ For large $s$, we have $l\\le s \\prod_{i: p_i\\equiv 1\\,\\text{\\rm mod}\\, s}^n p_i,$ where the product goes over the first $n$ distinct primes in the arithmetic progression.",
    "plain": "设 F = 𝔽_q 为有限域，k+1 ≤ d ≤ n-1，s = d+1-k ≥ 2。对满足任意单故障节点从任意 d 个辅助节点均可过 F 达到割集界 b(d+1-k)=dl 的 (n, k) 标量线性 MDS 码，其最小可能子分组数 l 满足：(1) 固定 s ≥ 2，当 n, k → ∞ 时，对任意 ε > 0 存在 N₀ 使对所有 k ≥ N₀（从而 n > d > k ≥ N₀），任何此类码的子分组数均满足 l ≥ exp((1-ε) k log k)，且存在此类码满足 l ≤ exp((1+ε) n log n)；(2) 对充分大的 s（存在阈值 S₀ 使对所有 s = d + 1 - k ≥ S₀），存在此类码满足 l ≤ s ∏_{i=0}^{n-1} p_i^{(s)}，其中 p_i^{(s)} 为模 s 余 1 的前 n 个不同素数。",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -518399,7 +518399,19 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6460,
+    "at": "2026-12-17T23:40:24Z",
+    "module": "Sub.S6460",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "open": "结论本身为真（无反例；已对 s ∈ {2,3,4,6} 及 n ≤ 50 数值验证）：渐近下界 exp((1-ε)k log k) ≤ l 可由已证的 claim_6 (Theorem 5，给出 l ≥ ∏_{i=1}^{k-1} p_i ≥ (k-1)!) 与阶乘下界推出，显式非渐近上界 l ≤ s ∏ p_i^{(s)}（对充分大的 s，乃至全部 s ≥ 2）由 claim_3 (Theorem 4) 与 claim_5 (Proposition 1) 推广至任意有限基域 F = 𝔽_q 给出；证明仅卡在固定 s 时的渐近上界 s ∏_{i=0}^{n-1} p_i^{(s)} ≤ exp((1+ε) n log n)，该步依赖算术级数中的素数定理（PNT in Arithmetic Progressions，用于给出 π(x; s, 1) 的定量下界以控制第 n 个模 s 余 1 素数的增长），Mathlib v4.36.0 尚未形式化该解析数论定理。",
    "frozen_at": "2026-12-14T01:22:11Z",
    "view": {
