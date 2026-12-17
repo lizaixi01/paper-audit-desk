@@ -4,60 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1727s2
 
-open scoped BigOperators Matrix
+def simplex (n : ℕ) : Set (Fin n → ℝ) :=
+  {x | (∀ i, 0 ≤ x i) ∧ (∑ i, x i = 1)}
 
--- Claim 3.3 (arXiv 2312.16138v2): 对标准单纯形中的 z，F_G(z) ≤ 1，
--- 等号成立当且仅当 G 在 supp(z) 上的诱导子图为完全 ω-部图。
--- 这里 G 为有限简单图，ω = G 的团数（最大团的顶点数）。
+def isClique {n : ℕ} (G : SimpleGraph (Fin n)) (s : Finset (Fin n)) : Prop :=
+  ∀ u ∈ s, ∀ v ∈ s, u ≠ v → G.Adj u v
 
--- G 的所有团（用 Finset 表示顶点子集）
-noncomputable def cliques {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Finset (Finset V) := by
-  classical
-  exact Finset.univ.filter (fun s : Finset V => G.IsClique (↑s : Set V))
+open Classical in
+noncomputable def cliqueNum {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=
+  ((Finset.univ : Finset (Finset (Fin n))).filter (isClique G)).sup Finset.card
 
--- 团数 ω(G)：最大团的顶点数
-noncomputable def cliqueNum {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : ℕ :=
-  (cliques G).sup Finset.card
+open Classical in
+noncomputable def edgeCliqueOrder {n : ℕ} (G : SimpleGraph (Fin n)) (i j : Fin n) : ℕ :=
+  ((Finset.univ : Finset (Finset (Fin n))).filter
+    (fun s => isClique G s ∧ i ∈ s ∧ j ∈ s)).sup Finset.card
 
--- 含边 e={u,v} 的最大团的阶 c(e)：所有同时含 u、v 的团的最大顶点数
-noncomputable def edgeCliqueNum {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) (u v : V) : ℕ := by
-  classical
-  exact ((cliques G).filter (fun s : Finset V => u ∈ s ∧ v ∈ s)).sup Finset.card
+open Classical in
+noncomputable def weightEntry {n : ℕ} (G : SimpleGraph (Fin n)) (i j : Fin n) : ℝ :=
+  if G.Adj i j then
+    (edgeCliqueOrder G i j : ℝ) / ((edgeCliqueOrder G i j : ℝ) - 1)
+  else 0
 
--- 权重矩阵 W：若 ij 为边则 c(e)/(c(e)-1)，否则 0
-noncomputable def weightMatrix {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) : Matrix V V ℝ := by
-  classical
-  exact fun i j => if G.Adj i j then (edgeCliqueNum G i j : ℝ) / ((edgeCliqueNum G i j : ℝ) - 1) else 0
+noncomputable def F_G {n : ℕ} (G : SimpleGraph (Fin n)) (z : Fin n → ℝ) : ℝ :=
+  ∑ i : Fin n, ∑ j : Fin n, z i * weightEntry G i j * z j
 
--- F_G(x) = x^T W x = ∑_i ∑_j x_i w_ij x_j
-noncomputable def FG {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) (x : V → ℝ) : ℝ :=
-  ∑ i, ∑ j, x i * weightMatrix G i j * x j
+def supp {n : ℕ} (z : Fin n → ℝ) : Set (Fin n) :=
+  {i | z i ≠ 0}
 
--- 标准单纯形 Δ^{n-1}：x_i ≥ 0 且 ∑ x_i = 1
-def Simplex {V : Type} [Fintype V] (x : V → ℝ) : Prop :=
-  (∀ i, 0 ≤ x i) ∧ (∑ i, x i) = 1
+def isCompleteKPartite {V : Type*} (H : SimpleGraph V) (k : ℕ) : Prop :=
+  ∃ f : V → Fin k, Function.Surjective f ∧ ∀ u v : V, H.Adj u v ↔ f u ≠ f v
 
--- 向量 x 的支撑集 supp(x) = 非零分量的指标集
-noncomputable def vsupp {V : Type} [Fintype V] [DecidableEq V] (x : V → ℝ) : Finset V := by
-  classical
-  exact Finset.univ.filter (fun i => x i ≠ 0)
-
--- 完全 ω-部图：图同构于某个完全多部图且部数恰为 ω，即团数为 ω 的完全多部图。
--- 论文中 G[supp(z)] 是完全 ω-部图 ⇔ 该诱导子图是完全多部图且其团数为 ω。
-def IsCompleteOmegaPartite {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) (ω : ℕ) : Prop :=
-  G.IsCompleteMultipartite ∧ cliqueNum G = ω
-
--- Claim 3.3
-def claim_1 : Prop := by
-  classical
-  exact (∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
-    let ω := cliqueNum G
-    ∀ z : V → ℝ, Simplex z →
-      FG G z ≤ 1 ∧
-      (FG G z = 1 ↔ IsCompleteOmegaPartite (G.induce (↑(vsupp z) : Set V)) ω))
+def claim_1 : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (ω : ℕ),
+    cliqueNum G = ω → 2 ≤ ω →
+      ∀ z ∈ simplex n,
+        F_G G z ≤ 1 ∧ (F_G G z = 1 ↔ isCompleteKPartite (G.induce (supp z)) ω)
 
 end Audit.A1727s2

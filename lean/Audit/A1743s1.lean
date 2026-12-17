@@ -1,29 +1,45 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1743s1
 
-def opWeight (n : ℕ) (a : Multiset ℕ × Finset ℕ) : Prop :=
-  0 ∉ a.1 ∧ 0 ∉ a.2 ∧ a.1.sum + (∑ i ∈ a.2, i) = n
+def partLe (a b : ℕ × Bool) : Prop :=
+  a.1 < b.1 ∨ (a.1 = b.1 ∧ (a.2 = true ∨ b.2 = false))
 
-def opMex (k : ℕ) (a : Multiset ℕ × Finset ℕ) : Prop :=
-  ∃ j : ℕ, (2 * (k + 2*j) + 1 ∉ a.1) ∧
-    ∀ i : ℕ, i < k + 2*j → 2*i+1 ∈ a.1
+def isOverpartition (n : ℕ) (π : List (ℕ × Bool)) : Prop :=
+  (∀ p ∈ π, 1 ≤ p.1) ∧
+  π.Pairwise (fun a b => partLe b a) ∧
+  (π.map Prod.fst).sum = n ∧
+  (π.filter (fun p => p.2)).Nodup
 
-noncomputable def overCoeff (n d : ℕ) : ℤ :=
-  if d ≤ n then (Nat.card {a // opWeight (n-d) a} : ℤ) else 0
+def listMax : List (ℕ × Bool) → ℕ
+  | [] => 0
+  | p :: ps => max p.1 (listMax ps)
 
-/-- Equation (2.6), positive degrees. The generating function convention
-reads its left side with the implicit factor q^n. The product on the right
-counts all overpartitions. A part size can have at most one marked copy. -/
+def overMex (A a : ℕ) (π : List (ℕ × Bool)) : ℕ :=
+  ((List.range ((listMax π + 1) * A + a % A + 1)).find?
+    (fun m => decide (1 ≤ m ∧ m % A = a % A) && !(π.any (fun p => decide (p = (m, false)))))).getD 0
+
+noncomputable def op₂₁ (n k : ℕ) : ℕ :=
+  Nat.card {π : List (ℕ × Bool) //
+    isOverpartition n π ∧
+    2 * k + 1 ≤ overMex 2 1 π ∧
+    overMex 2 1 π % 4 = (2 * k + 1) % 4}
+
+noncomputable def qPochhammerInf (a q : ℂ) : ℂ :=
+  ∏' i : ℕ, (1 - a * q ^ i)
+
 def claim_1 : Prop :=
-  ∀ k n : ℕ, 1 ≤ k → 1 ≤ n →
-    (Nat.card {a // opWeight n a ∧ opMex (k+1) a} : ℤ) =
-      ∑ j ∈ Finset.range (n+1),
-        (overCoeff n ((k+2*j+1)^2) -
-          overCoeff n ((k+2*j+1)^2 + (2*k+4*j+3)))
+  ∀ (k : ℕ), 1 ≤ k → ∀ (q : ℂ), ‖q‖ < 1 →
+    (∑' n : ℕ, (op₂₁ (n + 1) (k + 1) : ℂ)) =
+      qPochhammerInf (-q) q *
+        ∑' j : ℕ, (q ^ (∑ i ∈ Finset.range (k + 2 * j + 1), (2 * i + 1)) *
+          (1 - q ^ (2 * k + 4 * j + 3)) / qPochhammerInf q q) ∧
+    qPochhammerInf (-q) q *
+        ∑' j : ℕ, (q ^ (∑ i ∈ Finset.range (k + 2 * j + 1), (2 * i + 1)) *
+          (1 - q ^ (2 * k + 4 * j + 3)) / qPochhammerInf q q) =
+      (qPochhammerInf (-q) q / qPochhammerInf q q) *
+        ∑' j : ℕ, (q ^ ((k + 2 * j + 1) ^ 2) * (1 - q ^ (2 * k + 4 * j + 3)))
 
 end Audit.A1743s1

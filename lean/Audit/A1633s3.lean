@@ -4,39 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A1633s3
 
-open scoped BigOperators
+open Classical in
+noncomputable def delta_fn {F : Type} [Field F] [Fintype F] (f : F → F) (a b : F) : ℕ :=
+  (Finset.univ.filter (fun x : F => f (x + a) - f x = b)).card
 
+open Classical in
+noncomputable def diff_uniformity {F : Type} [Field F] [Fintype F] (f : F → F) : ℕ :=
+  Finset.sup (Finset.univ.filter (fun a : F => a ≠ 0)) (fun a =>
+    Finset.sup Finset.univ (fun b => delta_fn f a b))
 
--- 有限域上函数 F 在 a 处的导数 D_a F(x)=F(x+a)-F(x)
-noncomputable def dF {K : Type} [Field K] [Fintype K] [DecidableEq K]
-    (F : K → K) (a x : K) : K := F (x + a) - F x
+open Classical in
+noncomputable def omega_bar {F : Type} [Field F] [Fintype F] (f : F → F) (i : ℕ) : ℕ :=
+  (Finset.univ.filter (fun b : F => delta_fn f 1 b = i)).card
 
--- delta_F(a,b) = |{x | D_a F(x) = b}|
-noncomputable def dfCount {K : Type} [Field K] [Fintype K] [DecidableEq K]
-    (F : K → K) (a b : K) : ℕ :=
-  (Finset.univ.filter (fun x : K => dF F a x = b)).card
+open Classical in
+noncomputable def diff_spectrum_power {F : Type} [Field F] [Fintype F] (f : F → F) : List ℕ :=
+  (List.range (diff_uniformity f + 1)).map (omega_bar f)
 
--- 微分均匀度 delta(F) = max {delta_F(a,b) | a ≠ 0, b}
-noncomputable def diffUniformity {K : Type} [Field K] [Fintype K] [DecidableEq K]
-    (F : K → K) : ℕ :=
-  (Finset.univ.filter (fun a : K => a ≠ 0)).sup (fun a =>
-    Finset.univ.sup (fun b : K => dfCount F a b))
-
--- 简化的微分谱项：omega_i_bar = |{b | delta_F(1,b)=i}|
-noncomputable def omegaBar {K : Type} [Field K] [Fintype K] [DecidableEq K]
-    (F : K → K) (i : ℕ) : ℕ :=
-  (Finset.univ.filter (fun b : K => dfCount F (1:K) b = i)).card
-
--- Theorem 3 (arXiv 2408.17272)
-def claim_1 : Prop := by
-  classical
-  exact (∀ (p n : ℕ) [Fact (Nat.Prime p)], p % 2 = 1 → n ≠ 0 →
-    let K := GaloisField p n
-    letI : Fintype K := Fintype.ofFinite K
-    letI : DecidableEq K := Classical.decEq K
-    let F : K → K := fun x => x ^ (p ^ n - 2)
-    (p = 3 → diffUniformity F = 3) ∧
-    (p ^ n % 3 = 2 → diffUniformity F = 2) ∧
-    (p ^ n % 3 = 1 → diffUniformity F = 4))
+def claim_1 : Prop :=
+  ∀ (p n : ℕ), Nat.Prime p → Odd p → 0 < n →
+    ∀ (F : Type) [Field F] [Fintype F], Fintype.card F = p ^ n →
+      let f : F → F := fun x => x ^ (p ^ n - 2)
+      (p = 3 → diff_uniformity f = 3) ∧
+      (p ^ n % 3 = 2 → diff_uniformity f = 2) ∧
+      (p ^ n % 3 = 1 → diff_uniformity f = 4) ∧
+      (p = 3 → diff_spectrum_power f = [(3 ^ n - 1) / 2, 0, (3 ^ n - 3) / 2, 1]) ∧
+      (p ^ n % 3 = 2 → diff_spectrum_power f = [(p ^ n - 1) / 2, 1, (p ^ n - 1) / 2]) ∧
+      (p ^ n % 3 = 1 → diff_spectrum_power f = [(p ^ n + 1) / 2, 1, (p ^ n - 5) / 2, 0, 1])
 
 end Audit.A1633s3
