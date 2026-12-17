@@ -4,33 +4,14 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3649s25
 
-open SimpleGraph
+open Finset SimpleGraph
 
-/-- Degree of a vertex. -/
-noncomputable def deg {V : Type*} (G : SimpleGraph V) (v : V) : ℕ :=
-  (G.neighborSet v).ncard
-
-/-- Maximum degree Δ(G). -/
-noncomputable def maxDeg {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  sSup (Set.range (deg G))
-
-/-- Minimum degree δ(G). -/
-noncomputable def minDeg {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  sInf (Set.range (deg G))
-
-/-- Size m(G): the number of edges of G. -/
-noncomputable def sizeOf {V : Type*} (G : SimpleGraph V) : ℕ :=
-  G.edgeSet.ncard
-
-/-- A graph is subregular if Δ(G) - δ(G) = 1 and all but one vertex
-    have the same degree. -/
-def subregular {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
-  maxDeg G - minDeg G = 1 ∧
-    ∃ (v : V) (d : ℕ), (∀ w, w ≠ v → deg G w = d) ∧ deg G v ≠ d
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
-    subregular G →
-      1 ≤ minDeg G ∧ 2 * sizeOf G > Fintype.card V
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj], 4 ≤ Fintype.card V →
+    G.maxDegree = G.minDegree + 1 →
+    ((∃! v : V, G.degree v = G.minDegree) ∨ (∃! v : V, G.degree v = G.maxDegree)) →
+    1 ≤ G.minDegree ∧ (Fintype.card V : ℝ) < 2 * (G.edgeFinset.card : ℝ)
 
 end Audit.A3649s25
