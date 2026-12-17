@@ -4,24 +4,35 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3701s15
 
+open Finset
+
+noncomputable def neighbors {V : Type} (G : SimpleGraph V) (U : Finset V) (v : V) : Finset V := by
+  classical
+  exact U.filter (fun u => u ∈ G.neighborSet v)
+
+noncomputable def away {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (w : V) : Finset V := by
+  classical
+  exact univ.filter (fun v => v ≠ w ∧ ¬ G.Adj w v)
+
+noncomputable def twoAway {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (w : V) : Finset V := by
+  classical
+  exact (away G w).filter (fun v => ∃ u : V, G.Adj w u ∧ G.Adj u v)
+
+noncomputable def valenceIn {V : Type} (G : SimpleGraph V) (U : Finset V) (v : V) : ℕ :=
+  (neighbors G U v).card
+
+noncomputable def factor (p d : ℝ) : ℝ := Real.rpow (1 + p * d) d⁻¹
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (w : V) (lam : ℝ),
-    G.Connected →
-    0 < lam →
-    (∀ v : V, G.degree w ≤ G.degree v) →
-    let V1 : Finset V := Finset.univ.filter (fun v => G.Adj w v)
-    let V2 : Finset V := Finset.univ.filter (fun v =>
-      ¬ G.Adj w v ∧ ∃ u : V, G.Adj w u ∧ G.Adj u v)
-    let Delta : ℝ := (G.degree w : ℝ)
-    let f : V → ℝ := fun v =>
-      (((G.neighborFinset v).filter (fun u => ¬ G.Adj w u)).card : ℝ)
-    (∏ v ∈ V1, ((G.degree v : ℝ) * lam + 1) ^ ((G.degree v : ℝ)⁻¹)) +
-      lam * (∏ v ∈ V2,
-        (((f v + 1) * lam + 1) ^ ((f v + 1)⁻¹)) /
-        ((((G.degree v : ℝ) + 1) * lam + 1) ^ (((G.degree v : ℝ) + 1)⁻¹))) ≥
-      ((Delta + 1) * lam + 1) ^ ((Delta + 1)⁻¹) *
-        (∏ v ∈ V1, ((G.degree v : ℝ) * lam + 1) ^ ((G.degree v : ℝ)⁻¹))
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (w : V), G.Connected → (∀ v, valenceIn G univ v ≤ valenceIn G univ w) →
+    ∀ p : ℝ, 0 < p →
+      let R := away G w
+      let B := twoAway G w
+      let neighborProduct := ∏ u ∈ neighbors G univ w, factor p (valenceIn G univ u)
+      neighborProduct + p * (∏ u ∈ B,
+          factor p (valenceIn G R u + 1) / factor p (valenceIn G univ u + 1)) ≥
+        factor p (valenceIn G univ w + 1) * neighborProduct
 
 end Audit.A3701s15
