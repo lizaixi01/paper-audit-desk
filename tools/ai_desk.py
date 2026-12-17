@@ -97,6 +97,8 @@ BILLING_BODY = re.compile(
 # 429 里只有「花费上限 / 预算池用完」才算额度用完（整轮熔断）；普通限流文案也常带 quota、exhausted，那些只冷却
 SPEND_CAP_BODY = re.compile(r'spend(ing)?\s*cap|spending\s*limit|budget.{0,20}(exhausted|exceeded)', re.I,
 )
+# 404 里模型已下线或免费档不可用：整轮熔断并记进 AUTH_ERRORS，避免同轮反复撞墙或误扣提交重试次数
+MODEL_DEAD_BODY = re.compile(r'no longer available|unavailable for free|No endpoints found|model.{0,40}not found|does not exist', re.I)
 EFFORT_BODY = re.compile(r'reasoning_effort', re.I)
 COOLDOWN_SECONDS = 25       # 429 限流时短冷却，让并发线程立刻切去别的渠道并尽快恢复
 FAST_SHARDS_MAX = 6         # 快车道默认最多拆 6 片并发跑（配合 16 workers，给 20 并发 runner 留足零排队余量）
@@ -318,6 +320,12 @@ def call(provider, prompt, effort='high'):
                 with CALLS_LOCK:
                     DEAD.add(provider)
                     AUTH_ERRORS[provider] = f'HTTP {e.code}: {snippet}' if snippet else f'HTTP {e.code}'
+                raise err from None
+            # 404 模型已下线/不可用：熔断并记录到 AUTH_ERRORS（同时由 lean_desk.TRANSIENT 判临时故障，不误扣提交重试）
+            if e.code == 404 and (not body or MODEL_DEAD_BODY.search(body)):
+                with CALLS_LOCK:
+                    DEAD.add(provider)
+                    AUTH_ERRORS[provider] = f'模型不可用 HTTP 404: {snippet}' if snippet else '模型不可用 HTTP 404'
                 raise err from None
             # 只有 402 或明确的余额不足/欠费文案才整轮熔断
             if e.code == 402 or BILLING_BODY.search(body):
@@ -799,11 +807,46 @@ def _mcp_review_lint_section(lean):
     )
 
 
+def _merged_form_labels_and_skipped(st, f, own_claims):
+    """增量重交时，把同一 (user, paper) 较早有效形式化里已过审（frozen/proved/refuted）的标签和 skipped 合并进来，
+    免得只补交 1–2 条时被审核/清点误报覆盖率暴跌。"""
+    labels = [c['label'] for c in own_claims]
+    skips = list(f.get('skipped') or [])
+    u, pid, cur_issue = str(f.get('user') or '').lower(), f.get('paper'), f.get('issue') or 0
+    if not u or u == lean_desk.AI_USER or not pid:
+        return labels, skips
+    earlier_ids = {
+        of['id'] for of in (st.get('forms') or {}).values()
+        if of['id'] != f['id'] and not of.get('second_of')
+        and str(of.get('user') or '').lower() == u and of.get('paper') == pid
+        and (of.get('issue') or 0) <= cur_issue
+    }
+    if not earlier_ids:
+        return labels, skips
+    seen_labels = [lb for lb in labels if lb]
+    for oc in sorted((st.get('claims') or {}).values(), key=lambda c: c['id']):
+        if oc.get('form') in earlier_ids and oc.get('status') in ('frozen', 'proved', 'refuted') and oc.get('label'):
+            if not any(ci.same(oc['label'], lb) for lb in seen_labels):
+                labels.append(oc['label'])
+                seen_labels.append(oc['label'])
+    seen_skips = [k.get('label') for k in skips if isinstance(k, dict) and k.get('label')]
+    for fid in sorted(earlier_ids, key=lambda x: (st['forms'][x].get('issue') or 0), reverse=True):
+        for k in (st['forms'][fid].get('skipped') or []):
+            if not isinstance(k, dict) or not k.get('label'):
+                continue
+            if any(ci.same(k['label'], lb) for lb in seen_labels) or any(ci.same(k['label'], s) for s in seen_skips):
+                continue
+            skips.append(k)
+            seen_skips.append(k['label'])
+    return labels, skips
+
+
 def review_prompt(f, claims, fetch=None, prefix='', s=None):
     names = [c['id'].split('.')[1] for c in claims]
     lean = _lean_statements(f'Audit.{f["id"]}', target_claims=set(names))
     st = s or lean_desk.state()
     everything = sorted((c for c in st['claims'].values() if c['form'] == f['id']), key=lambda c: c['id'])
+    all_labels, all_skipped = _merged_form_labels_and_skipped(st, f, everything)
     m = str((st.get('models') or {}).get(f['paper']) or '').strip()
     if m:   # 物理/工程论文（docs/DOI_PAPERS.md）：仿真、实验、查表得到的数写成命题，一算就「成立」，其实什么都没审
         prefix += (f'This paper rests on a physical model ({m}); Lean checks only the mathematics. A claim that merely restates a '
@@ -813,8 +856,8 @@ def review_prompt(f, claims, fetch=None, prefix='', s=None):
         f['paper'], f['version'],
         # 审写法要看陈述、定义和正文里的常设条件（「本节总假设 p 是奇素数」），不看证明：只折叠证明，正文叙述全留
         _prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True),
-        lean, names, [c['label'] for c in claims], all_labels=[c['label'] for c in everything],
-        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []),
+        lean, names, [c['label'] for c in claims], all_labels=all_labels,
+        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in all_skipped),
         prefix=prefix) + _mcp_review_lint_section(lean)
 
 
@@ -855,10 +898,11 @@ def cover(s, fid, fetch=None, ask=None):
     """补清点：审核时还没有覆盖率清点的形式化（2026-12 早期的），补数论文有几条结论、这份缺哪几条。"""
     f = s['forms'][fid]
     claims = sorted((c for c in s['claims'].values() if c['form'] == fid), key=lambda c: c['id'])
+    all_labels, all_skipped = _merged_form_labels_and_skipped(s, f, claims)
     lean = _lean_statements(f'Audit.{fid}')
     reply = ask_json(ask or llm, COVER_PROMPT.format(
-        all_labels='; '.join(str(c['label']) for c in claims) or 'none',
-        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in f.get('skipped') or []) or 'none',
+        all_labels='; '.join(str(lb) for lb in all_labels) or 'none',
+        skipped='; '.join(f'{k.get("label")} (reason: {str(k.get("why") or "")[:300]})' for k in all_skipped) or 'none',
         lean=lean, pid=f['paper'], version=f['version'], paper=_prune_paper(paper_source(f['paper'], f['version'], fetch), drop_proofs=True)))
     results = [str(x)[:80] for x in reply.get('results') or [] if str(x).strip()][:300]
     res = dict(kind='cover', form=fid)
@@ -1127,7 +1171,8 @@ def review(fid, out, fetch=None, ask=None, s=None, peer_ask=None):
     第二家不可用或回复不合规时这条不单票放行：撤回、记在 deferred 里，下一轮再审，不占重试次数。"""
     s = s or lean_desk.state()
     f = s['forms'].get(fid)
-    claims = sorted((c for c in s['claims'].values() if c['form'] == fid and c['status'] == 'pending'), key=lambda c: c['id'])
+    sup = lean_desk.superseded_claims(s)
+    claims = sorted((c for c in s['claims'].values() if c['form'] == fid and c['status'] == 'pending' and c['id'] not in sup), key=lambda c: c['id'])
     res = dict(kind='review', form=fid, reviews={})
     if not f or not claims:
         res['skipped'] = '没有待审的命题'
@@ -3507,9 +3552,9 @@ def _cap_hunts(s, candidates):
 
 def todo(s):
     """这一轮要做的事：(审核的形式化, 要写第二版的命题, 要过关卡的命题, 要找反例的冻结命题, 要补清点覆盖率的形式化,
-    等价试满、要判断两版哪里不同的命题)。新的优先；失败过 TRIES 轮的不再试；跳过已被重交覆盖的旧版与带 disputed 的脏提交证明。"""
+    等价试满、要判断两版哪里不同的命题)。新的优先；失败过 TRIES 轮的不再试；仅跳过按 label 被新版精确覆盖的旧命题，不连坐同份里已证明的命题。"""
     claims = s['claims'].values()
-    sup = lean_desk.superseded_forms(s)
+    sup = lean_desk.superseded_claims(s)
     active_sec = lean_desk.active_second_claims(s)
     duties = lean_desk.load_duties(s)
     pending = lean_desk.review_due_forms(s, duties)
@@ -3524,7 +3569,7 @@ def todo(s):
               and not f.get('all_skipped') and f['id'] in alive and not (f.get('coverage') or {}).get('results')
               and _retryable(f.get('ai_cover'))]
     hunts = _cap_hunts(s, [c for c in claims if c['status'] == 'frozen' and not c.get('result') and not c.get('attached')
-                           and c.get('user') != lean_desk.AI_USER and c['form'] not in sup and not (c.get('ai_hunt') or {}).get('holds')
+                           and c.get('user') != lean_desk.AI_USER and c['id'] not in sup and not (c.get('ai_hunt') or {}).get('holds')
                            and _retryable(c.get('ai_hunt'), HUNT_TRIES)]) if AI_HUNT else []
     judges = [c for c in claims if lean_desk.confirmed(c, s) and not c.get('judge')
               and (c.get('judge_tries', 0) < TRIES or lean_desk.transient(c.get('judge_error')))]

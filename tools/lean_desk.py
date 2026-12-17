@@ -621,7 +621,7 @@ def duty_valid(c, s):
     if needs_second(c, s):
         return True
     return (c['status'] == 'pending' and legacy(s, c) and (c.get('user') or '').lower() != AI_USER
-            and not (s['forms'].get(c['form']) or {}).get('second_of') and c['form'] not in _superseded_cached(s))
+            and not (s['forms'].get(c['form']) or {}).get('second_of') and c['id'] not in _superseded_claims_cached(s))
 
 
 def needs_second(c, s):
@@ -629,9 +629,9 @@ def needs_second(c, s):
     （防止把命题写弱了好证：证明只过一次审核就拿分太松）。审计包之前交的证明照旧，不追溯。"""
     if c['status'] == 'refuted':
         return True
-    if c['status'] == 'pending':   # PR2：冻结前就要第二版，证出等价才冻结；作者交了新版的旧版不要
+    if c['status'] == 'pending':   # PR2：冻结前就要第二版，证出等价才冻结；被新版按标签覆盖的旧待审不要
         return (PEER_FREEZE and (c.get('user') or '').lower() != AI_USER and not (s['forms'].get(c['form']) or {}).get('second_of')
-                and c['form'] not in _superseded_cached(s)
+                and c['id'] not in _superseded_claims_cached(s)
                 # 清仓批次照老办法由 AI 审核冻结；清仓前派出去、已经交上盲写第二版的，照旧试等价（证出就冻结）
                 and (not legacy(s, c) or (s['forms'].get(second_id(c['id'])) or {}).get('second_of') == c['id']))
     return c['status'] == 'proved' and bool((s['forms'].get(c['form']) or {}).get('package'))
@@ -1337,12 +1337,13 @@ def incomplete(s, f, v):
 
 
 # 401/403 是密钥失效或无权限，不归临时故障（会在 ai_usage 里单独记出来，免得静默卡死）；
-# 402（余额耗尽）、429（限流）、5xx、网络/超时、本轮时长上限以及「缺少第二家独立模型渠道」才算临时故障，不扣重试次数。
+# 402（余额耗尽）、429（限流）、5xx、404 渠道模型下线/不可用、网络/超时、本轮时长上限以及「缺少第二家独立模型渠道」才算临时故障，不扣重试次数。
 TRANSIENT = re.compile(r'HTTP (402|408|429|5\d\d)|HTTP Error (402|408|429|5\d\d)|'
+                       r'HTTP 404 \w+:.*(?:no longer available|unavailable for free|No endpoints found|model.{0,40}not found|does not exist)|'
                        r'urlopen error|timed out|[Tt]imeout|Remote end closed|'
                        r'Connection (reset|refused|aborted)|IncompleteRead|空回复|'
                        r'已到本轮时长上限|下轮再证等价|'
-                       r'缺少第二家独立模型渠道|没有可用的模型渠道|没装 pdftotext')
+                       r'缺少第二家独立模型渠道|没有可用的模型渠道|没装 pdftotext', re.I)
 
 
 def transient(err):
@@ -1405,20 +1406,21 @@ def apply_ai(s, v, write=False):
                         why[cid] = (previous.get('note') or '')[:500]
                     lines.append(f'- `{cid.split(".")[1]}`：此前已审核，现在 {c["status"]}' +
                                  (f'。{why[cid]}' if cid in why else ''))
-            frac, missing = ci.coverage(f)
-            core_n = len(ci.core_results((f.get('coverage') or {}).get('results') or []))
+            uc = ci.user_cover(s, f['paper'], f['user'])
+            frac, missing = (uc[1], uc[2]) if uc and uc[0].get('coverage') else ci.coverage(f)
+            core_n = len(ci.core_results(((uc[0] if uc else f).get('coverage') or {}).get('results') or []))
             cover = ('' if not core_n else
-                     f'\n\n覆盖率：论文 {core_n} 条主结论（定理/引理/命题/推论），覆盖 {frac:.0%}' +
-                     (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。合格的命题已照常冻结；'
+                     f'\n\n覆盖率：论文 {core_n} 条主结论（定理/引理/命题/推论），合并你在这篇论文的已过审提交共覆盖 {frac:.0%}' +
+                     (f'。没有写、也没在 skipped 里说明的：{"、".join(missing[:30])}。合格的命题已照常冻结，重交只需补写未覆盖或需修改的条目；'
                       f'覆盖全部主结论、且写成命题的证完至少 2/3 才给审计分（按证完的条数给，跳过的不给），未覆盖结论已向所有人开放接力。'
                       if missing else '，全部覆盖。'))
             frozen_ids = [cid for cid, st in result.items() if st == 'frozen']
             next_cmd = f'python3 desk.py solve {f["id"]} proofs.lean --wait --json' if frozen_ids else 'python3 desk.py mine --json'
             message = '已冻结的命题请先写好 proofs.lean。' if frozen_ids else '合格命题已生效。'
             if why:
-                message += '有 disputed 的照 why 改好重交，或申请复审一次。'
+                message += '有 disputed 的照 why 改好后只需重交对应条目，或申请复审一次。'
             if missing:
-                message += '可补全未覆盖结论。'
+                message += '可只补交未覆盖结论。'
             notes.append((f['issue'], '审计台 AI 已审核（只看原文和 Lean，不看你的说明和注释）：\n' + '\n'.join(lines) + cover +
                           '\n\n状态说明：\n' + '\n'.join(f'- {st}：{ci.STATUS_ZH[st]}' for st in ci.STATUS_ZH if st in result.values()) +
                           (f'\n\n已冻结待证明/证伪的命题（{len(frozen_ids)} 条）可用一条命令批量提交：`python3 desk.py solve {f["id"]} proofs.lean --wait --json`。' if frozen_ids else '') +
@@ -1443,7 +1445,8 @@ def apply_ai(s, v, write=False):
         if (f.get('coverage') or {}).get('results'):
             return notes
         f['coverage'] = dict(v['coverage'], at=ci.now())
-        frac, missing = ci.coverage(f)
+        uc = ci.user_cover(s, f['paper'], f['user'])
+        frac, missing = (uc[1], uc[2]) if uc else ci.coverage(f)
         core_n = len(ci.core_results(f['coverage'].get('results') or []))
         if missing:   # 全覆盖的不打扰；缺的才通知
             notes.append((f['issue'], f'审计台 AI 补清点了 `{f["id"]}` 的覆盖率（早期形式化审核时没有清点，'
@@ -1958,54 +1961,45 @@ def _merge_timings(batches):
 _SUP_CACHE = [None, None, None]
 
 
-def _superseded_cached(s):
-    """needs_second 在循环里逐条调用：按 (state 对象, 形式化份数) 缓存 superseded_forms，免得每条都扫一遍。"""
-    key = (id(s), len(s['forms']))
+def _superseded_claims_cached(s):
+    """needs_second 在循环里逐条调用：按 (state 对象, 形式化份数, 命题数) 缓存 superseded_claims，免得每条都扫一遍。"""
+    key = (id(s), len(s.get('forms') or ()), len(s.get('claims') or ()))
     if _SUP_CACHE[0] != key or _SUP_CACHE[1] is not s:
-        _SUP_CACHE[:] = [key, s, superseded_forms(s)]
+        _SUP_CACHE[:] = [key, s, superseded_claims(s)]
     return _SUP_CACHE[2]
 
 
+def superseded_claims(s):
+    """同一提交者对同一篇论文交了新版后，被新版按 label 精确覆盖的旧命题编号 -> 新形式化编号。
+    新版未提及的旧版已过审（frozen/proved/refuted）及未修改命题保留生效，不整份覆盖。"""
+    return desk.replaced_claims(s.get('forms') or {}, s.get('claims') or {})
+
+
 def superseded_forms(s):
-    """同一提交者对同一篇论文重新交了新版后，较早的旧形式化编号集合（按 issue 号判断新旧）。"""
-    return set(desk.replaced_submissions(s['forms']))
+    """同一提交者对同一篇论文交了新版后，全部非 retired 命题均已被新版按 label 覆盖的旧形式化编号集合。"""
+    forms = s.get('forms') or {}
+    claims = s.get('claims') or {}
+    sup_c = superseded_claims(s)
+    replaced_f = desk.replaced_submissions(forms)
+    by_form = {}
+    for c in claims.values():
+        if c.get('status') != 'retired':
+            by_form.setdefault(c.get('form'), []).append(c['id'])
+    return {fid for fid in replaced_f if all(cid in sup_c for cid in by_form.get(fid, ()))}
 
 
 def dirty_forms(s):
-    """还有未解决 disputed 命题的形式化编号集合（半成品脏提交，作者需重交或 appeal 清零后才能算审完一篇）。"""
+    """还有未解决 disputed 命题的形式化编号集合（保留仅供观测，不再连坐阻塞同份里已 proved 的命题）。"""
     return {c['form'] for c in s['claims'].values() if c.get('status') == 'disputed'}
 
 
 def active_second_claims(s):
     """真正需要排进慢车道 second / equiv 的命题：
-    - 证伪命题（refuted）：只要没被同一作者同论文新版里同 label 的证伪覆盖，一律立刻做；
-    - 审计包证明（proved）：跳过已被新版覆盖的旧提交（superseded）和还带 disputed 的脏提交（dirty），
-      避免反复改稿重交把慢车道算力全烧在作废草稿上。"""
-    sup = superseded_forms(s)
-    dirty = dirty_forms(s)
-    # 收集每个 (user, paper) 最新版里已经出现的 refuted label，避免旧版重复做同一条证伪
-    latest_refuted = set()
-    for c in s['claims'].values():
-        if c.get('status') == 'refuted' and c['form'] not in sup:
-            f = s['forms'].get(c['form']) or {}
-            if f.get('user') != AI_USER and f.get('paper'):
-                latest_refuted.add((str(f.get('user') or '').lower(), f['paper'], str(c.get('label') or '').strip().lower()))
-    out = []
-    for c in s['claims'].values():
-        if not needs_second(c, s) or second_done(s, c):
-            continue
-        if c['status'] == 'proved':
-            if c['form'] in sup or c['form'] in dirty:
-                continue
-        elif c['status'] == 'pending' and c['form'] in sup:   # 作者交了新版，旧版的待审命题不用复核
-            continue
-        elif c['status'] == 'refuted' and c['form'] in sup:
-            f = s['forms'].get(c['form']) or {}
-            key = (str(f.get('user') or '').lower(), f.get('paper', ''), str(c.get('label') or '').strip().lower())
-            if key in latest_refuted:
-                continue
-        out.append(c)
-    return out
+    仅跳过已被同一作者同论文新版按 label 精确覆盖的旧命题；
+    新版未涉及的旧版已过审命题保留生效，同份里有 disputed 命题不再连坐阻塞已 proved 的命题。"""
+    sup = superseded_claims(s)
+    return [c for c in s['claims'].values()
+            if needs_second(c, s) and not second_done(s, c) and c['id'] not in sup]
 
 
 def _ai_retryable(rec, limit=3):
@@ -2018,8 +2012,10 @@ def _ai_retryable(rec, limit=3):
 
 
 def pending_review_forms(s):
-    """只要还有一条待审且未被 AI 审过，就要继续审这份形式化。"""
+    """只要还有一条未被新版按 label 覆盖、待审且未被 AI 审过的命题，就要继续审这份形式化。"""
+    sup = _superseded_claims_cached(s)
     return {c['form'] for c in s['claims'].values() if c['status'] == 'pending'
+            and c['id'] not in sup
             and not any(r['user'] == AI_USER for r in c.get('reviews', ()))}
 
 
@@ -2039,7 +2035,7 @@ def revive_stale(s, limit=3, mcp_enabled=None):
     forms = s.get('forms') or {}
     claims = list((s.get('claims') or {}).values())
     pending = review_due_forms(s)
-    sup = superseded_forms(s)
+    sup = superseded_claims(s)
     active_sec = active_second_claims(s)
     if mcp_enabled is None:
         mcp_enabled = os.environ.get('MAXLEAN_ENABLED', '').strip().lower() in ('1', 'true', 'yes') or bool(os.environ.get('MAXLEAN_API_KEY', '').strip())
@@ -2095,7 +2091,7 @@ def revive_stale(s, limit=3, mcp_enabled=None):
     # 3. hunt（未覆盖的冻结命题，未判 holds）
     for c in claims:
         if (c['status'] == 'frozen' and not c.get('result') and not c.get('attached')
-                and c.get('user') != AI_USER and c['form'] not in sup and not (c.get('ai_hunt') or {}).get('holds')):
+                and c.get('user') != AI_USER and c['id'] not in sup and not (c.get('ai_hunt') or {}).get('holds')):
             _revive_rec(c.get('ai_hunt'), 'hunt', allow_escalate=True)
 
     # 4. judge（已确认未定性未核对）：早期未记 judge_error 或临时报错直接清零，否则给 1 次抢救机会
@@ -2593,39 +2589,43 @@ def audited_papers(s):
     别人接力证明的也归形式化的作者（接力的人拿主定理、找到问题的 80%，见 credits）。"""
     by_paper = {}
     alive = {}
+    sup = superseded_claims(s)
     for c in s['claims'].values():
         if c['status'] != 'retired':
             alive.setdefault(c['form'], []).append(c)
     for f in s['forms'].values():
-        if (f.get('user') or '').lower() == AI_USER or f.get('second_of') or not (f.get('coverage') or {}).get('results'):
+        if (f.get('user') or '').lower() == AI_USER or f.get('second_of'):
             continue
         if f['id'] in alive or f.get('all_skipped'):
             by_paper.setdefault(f['paper'], []).append(f)
     done = lambda c: c['status'] == 'refuted' or proof_counts(c, s)
     out = {}
     for paper, forms in by_paper.items():
-        ref = max((ci.core_results(f['coverage']['results']) for f in forms), key=len)   # 清点出四类主结论最多的那次为准
+        counted = [f for f in forms if ci.core_results((f.get('coverage') or {}).get('results') or [])]
+        if not counted:
+            continue
+        ref = max((ci.core_results(f['coverage']['results']) for f in counted), key=len)   # 清点出四类主结论最多的那次为准
         if not ref:
             continue
         ref = list(dict.fromkeys(ref))
         covered, first = set(), {}   # first：结论 → (证完时间, issue, 形式化)，取最早的
         for f in forms:
-            _, missing = ci.coverage(f)
-            got = [r for r in ci.core_results(f['coverage']['results']) if not any(ci.same(r, x) for x in missing)]
+            got = ci._form_covered(s, f, ref, alive)
             skips = [k.get('label') for k in f.get('skipped') or [] if isinstance(k, dict)]
             for r in ref:
-                if not any(ci.same(r, x) for x in got):
+                if r not in got:
                     continue
                 covered.add(r)
                 mine = alive.get(f['id'], [])
                 cs = [c for c in mine if done(c) and ci.states_result(r, c.get('label'))]
-                # 整条或其中一部分写在 skipped 里、或分成几小条写还有没证完的：算覆盖，不算证完
-                rest = skips + [c.get('label') for c in mine if not done(c)]
+                # 整条或其中一部分写在 skipped 里、或分成几小条写还有没证完且未被新版替换的：算覆盖，不算证完
+                rest = skips + [c.get('label') for c in mine if not done(c) and c['id'] not in sup]
                 if cs and not any(ci.leaves_open(r, x) for x in rest):
                     at = max(done_at(c, s) for c in cs)
                     key = (at, f.get('issue') or 0, f['id'])
                     first[r] = min(first.get(r, key), key)
-        claims = [c for f in forms for c in alive.get(f['id'], [])]
+        # 已被新版按 label 替换的未证完旧命题不计入未证完比例，避免增量修 disputed 拖累 2/3 门槛
+        claims = [c for f in forms for c in alive.get(f['id'], []) if done(c) or c['id'] not in sup]
         if covered != set(ref) or not first or 3 * sum(not done(c) for c in claims) > len(claims):
             continue
         per_user = {}   # 用户 → {形式化: 归他的证完条数}
@@ -2837,7 +2837,7 @@ def claim_owner(s, c, duties, ctx=None):
         return None
     if (c.get('appeal') or {}).get('status') == 'open':   # 已受理的复审仍等 AI，旧版也一样
         return AI_USER, 'appeal'
-    old = c['form'] in _superseded_cached(s)
+    old = cid in _superseded_claims_cached(s)
     if old and st != 'refuted':   # 旧版证伪仍可能有有效复核或等公示
         if st == 'proved' and cid in duties:   # 已经派出去、还有效的复核可以交
             return duties[cid]['user'], 'duty'

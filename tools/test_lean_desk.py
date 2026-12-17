@@ -277,6 +277,27 @@ class Flow(FlowBase):
         s['claims']['A1.claim_1']['status'] = 'frozen'
         self.assertEqual(lean_desk.audited_papers(s), {})                 # 没证完的超过三分之一
 
+    def test_incremental_fix_of_disputed_claim_does_not_penalize_audited_papers(self):
+        res = ['Theorem 1', 'Lemma 2']
+        claim = lambda f, n, user, label, status='proved': (f'{f}.claim_{n}', dict(
+            id=f'{f}.claim_{n}', form=f, paper='1', user=user, label=label, status=status, equiv=[], reviews=[], reports=[],
+            result=dict(kind='prove', user=user, issue=int(f[1:]), at='2026-12-16T00:00:00Z') if status == 'proved' else None))
+        s = dict(
+            forms={
+                'A1': dict(id='A1', user='a', paper='1', issue=1, coverage=dict(results=res, missing=[])),
+                'A2': dict(id='A2', user='a', paper='1', issue=2, coverage=dict(results=res, missing=['Theorem 1'])),
+                'A3': dict(id='A3', user='a', paper='1', issue=3, coverage=dict(results=res, missing=['Theorem 1'])),
+            },
+            claims=dict([
+                claim('A1', 1, 'a', 'Theorem 1', 'proved'),      # A1 里已过审且证明完
+                claim('A1', 2, 'a', 'Lemma 2', 'disputed'),      # 第 1 次写错
+                claim('A2', 1, 'a', 'Lemma 2', 'disputed'),      # 第 2 次增量改仍写错
+                claim('A3', 1, 'a', 'Lemma 2', 'proved'),        # 第 3 次增量改过审并证明完
+            ]),
+        )
+        # 两条历史 disputed 已被 A3 按 label 替换，不再计入未证完比例；A1.Theorem 1 + A3.Lemma 2 合并拿满 100% 审计份额
+        self.assertEqual(self.shares(s), {'a': 1.0})
+
     def audit_state(self, forms):
         """forms：[(形式化, 用户, issue, {结论: (状态, 证完时间)}, 缺的结论)]；没写也不缺的就是写进了 skipped。"""
         res = [f'Theorem {i}' for i in range(1, 11)]

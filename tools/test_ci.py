@@ -530,6 +530,40 @@ class QualityGate(unittest.TestCase):
         self.assertEqual(miss, ['Corollary 5'])
         self.assertAlmostEqual(frac, 4 / 5)
 
+    def test_owner_cover_merges_incremental_forms_deduplicated_by_label(self):
+        import desk
+        res = ['Theorem 1', 'Lemma 2', 'Theorem 3']
+        forms = {
+            'A1': dict(id='A1', paper='p', user='Alice', issue=1,
+                       coverage=dict(results=res, missing=['Theorem 3'])),
+            'A2': dict(id='A2', paper='p', user='alice', issue=2,
+                       coverage=dict(results=res, missing=['Theorem 1'])),
+        }
+        claims = {
+            'A1.claim_1': dict(id='A1.claim_1', form='A1', paper='p', user='Alice', label='Theorem 1', status='proved'),
+            'A1.claim_2': dict(id='A1.claim_2', form='A1', paper='p', user='Alice', label='Lemma 2', status='disputed'),
+            'A2.claim_1': dict(id='A2.claim_1', form='A2', paper='p', user='alice', label='Lemma 2', status='frozen'),
+            'A2.claim_2': dict(id='A2.claim_2', form='A2', paper='p', user='alice', label='Theorem 3', status='proved'),
+        }
+        lean = dict(forms=forms, claims=claims)
+        # 单独看 A1 只有 Theorem 1（Lemma 2 是 disputed 不算覆盖，Theorem 3 缺）；合并 A1+A2 后全部 3/3 覆盖
+        _, frac, miss = ci.owner_cover(lean, 'p')
+        self.assertAlmostEqual(frac, 1.0)
+        self.assertEqual(miss, [])
+        self.assertEqual(desk.user_cover(lean, 'p', 'Alice')[1:], (1.0, []))
+        self.assertEqual(ci.open_missing(lean, 'p'), [])
+        self.assertEqual(desk.open_missing(lean, 'p'), [])
+        # 如果 A2 还没交 Theorem 3，只交了重复的 Theorem 1 + 修好的 Lemma 2：按 label 去重，比例仍是 2/3，缺 Theorem 3
+        claims.pop('A2.claim_2')
+        claims['A2.claim_3'] = dict(id='A2.claim_3', form='A2', paper='p', user='alice', label='Theorem 1', status='proved')
+        forms['A2']['coverage']['missing'] = ['Theorem 3']
+        _, frac2, miss2 = ci.owner_cover(lean, 'p')
+        self.assertAlmostEqual(frac2, 2 / 3)
+        self.assertEqual(miss2, ['Theorem 3'])
+        self.assertEqual(desk.user_cover(lean, 'p', 'Alice')[2], ['Theorem 3'])
+        self.assertEqual(ci.open_missing(lean, 'p'), ['Theorem 3'])
+        self.assertEqual(desk.open_missing(lean, 'p'), ['Theorem 3'])
+
     def test_quality_excludes_collateral_intended_and_caps_per_paper(self):
         claims = {}
         # 同一篇大论文的 20 条 problem，最多只占窗口 QUALITY_PER_PAPER（5）条

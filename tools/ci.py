@@ -184,32 +184,96 @@ def coverage(f):
     return (len(unique) - gaps) / len(unique), missing
 
 
+def _form_covered(lean, f, ref, claims_by_form=None):
+    """单份形式化 f 在论文主结论清单 ref 里覆盖了哪些条目（按 label 去重匹配）。
+    - 已清点过（f['coverage']['results'] 非空）：以清点结果为准，但若该份在 lean['claims'] 里
+      对某条 r 有对应命题、却全都没过审（disputed/pending）且没写进 skipped，则该条不算覆盖；
+    - 尚未清点过：按该份里已过审（frozen/proved/refuted）的命题匹配（单个子项不替代整条）。"""
+    if claims_by_form is None:
+        fclaims = [c for c in (lean.get('claims') or {}).values() if c.get('form') == f.get('id') and c.get('status') != 'retired']
+    else:
+        fclaims = claims_by_form.get(f.get('id'), ())
+    skips = [k.get('label') for k in (f.get('skipped') or []) if isinstance(k, dict) and k.get('label')]
+    approved = [c.get('label') for c in fclaims if c.get('status') in ('frozen', 'proved', 'refuted') and c.get('label')]
+    cov_res = core_results((f.get('coverage') or {}).get('results') or [])
+    if cov_res:
+        _, miss = coverage(f)
+        got = [r for r in cov_res if not any(same(r, x) for x in miss)]
+        out = set()
+        for r in ref:
+            if not any(same(r, x) for x in got):
+                continue
+            matched = [c for c in fclaims if c.get('label') and same(r, c['label'])]
+            if matched and not any(c.get('status') in ('pending', 'frozen', 'proved', 'refuted') for c in matched) \
+                    and not any(same(r, s) for s in skips):
+                continue
+            out.add(r)
+        return out
+    out = set()
+    for r in ref:
+        r_whole = all(p is None for _, p in atoms(r))
+        for lb in approved:
+            if not same(r, lb):
+                continue
+            if r_whole and any(p is not None for _, p in atoms(lb)):
+                continue
+            out.add(r)
+            break
+    return out
+
+
+def user_cover(lean, pid, user):
+    """同一 (user, paper) 所有有效形式化合并后的覆盖率（按 label 去重）：(代表形式化, 比例, 缺的结论)。
+    旧版里已过审（frozen/proved/refuted）的命题保留生效，与后续增量补交合并计算。没有形式化返回 None。"""
+    u = str(user or '').lower()
+    forms = [f for f in (lean.get('forms') or {}).values()
+             if f.get('paper') == pid and str(f.get('user', '')).lower() == u
+             and not f.get('all_skipped') and not f.get('second_of')]
+    if not forms:
+        return None
+    counted = [f for f in forms if core_results((f.get('coverage') or {}).get('results') or [])]
+    if not counted:
+        best = max(forms, key=lambda f: f.get('issue') or 0)
+        return (best, 0.0, [])
+    ref = list(dict.fromkeys(max((core_results(f['coverage']['results']) for f in counted), key=len)))
+    claims_by_form = {}
+    for c in (lean.get('claims') or {}).values():
+        if c.get('paper') == pid and c.get('status') != 'retired':
+            claims_by_form.setdefault(c.get('form'), []).append(c)
+    covered = set()
+    for f in forms:
+        covered |= _form_covered(lean, f, ref, claims_by_form)
+    missing = [r for r in ref if r not in covered]
+    best = max(counted, key=lambda f: (coverage(f)[0], f.get('issue') or 0))
+    return best, len(covered) / len(ref), missing
+
+
 def owner_cover(lean, pid):
-    """论文主人覆盖得最好的那份形式化：(形式化, 比例, 缺的结论)。没有主人返回 None。"""
+    """论文主人所有有效形式化合并后的覆盖率（按 label 去重）：(形式化, 比例, 缺的结论)。没有主人返回 None。"""
     who = paper_owner(lean, pid)
     if not who:
         return None
-    forms = [f for f in (lean.get('forms') or {}).values() if f.get('paper') == pid and str(f.get('user', '')).lower() == who.lower()
-             and not f.get('all_skipped')]
-    f = max(forms, key=lambda f: (coverage(f)[0], f.get('issue') or 0))
-    return (f, *coverage(f))
+    return user_cover(lean, pid, who)
 
 
 def open_missing(lean, pid, at=None):
     """论文已清点但还没被任何人覆盖的四类主结论：立即开放给其他人接力形式化。"""
     forms = [f for f in (lean.get('forms') or {}).values()
              if f.get('paper') == pid and not f.get('all_skipped') and not f.get('second_of')
-             and str(f.get('user', '')).lower() != 'desk-ai' and (f.get('coverage') or {}).get('results')]
-    if not forms:
+             and str(f.get('user', '')).lower() != 'desk-ai']
+    counted = [f for f in forms if core_results((f.get('coverage') or {}).get('results') or [])]
+    if not counted:
         return []
-    ref = max((core_results(f['coverage']['results']) for f in forms), key=len)
+    ref = list(dict.fromkeys(max((core_results(f['coverage']['results']) for f in counted), key=len)))
     if not ref:
         return []
+    claims_by_form = {}
+    for c in (lean.get('claims') or {}).values():
+        if c.get('paper') == pid and c.get('status') != 'retired':
+            claims_by_form.setdefault(c.get('form'), []).append(c)
     covered = set()
     for f in forms:
-        _, miss = coverage(f)
-        got = [r for r in core_results(f['coverage']['results']) if not any(same(r, x) for x in miss)]
-        covered |= {r for r in ref if any(same(r, x) for x in got)}
+        covered |= _form_covered(lean, f, ref, claims_by_form)
     return [r for r in ref if r not in covered]
 
 
@@ -297,6 +361,7 @@ def _sub_match(p, q):
     return bool(p & q)
 
 
+@lru_cache(maxsize=65536)
 def atoms(label):
     """标签里的「Theorem 5.2」「Lemma 4」这类编号，用来匹配两个人写法不同的同一条结论。"""
     label = str(label or '').lower()
@@ -314,11 +379,12 @@ def atoms(label):
                 kind = None
                 continue
             part, used = _subitems(label[match.end():])
-            out.add(((kind, tok), part))
+            out.add(((kind, tok), frozenset(part) if part is not None else None))
             end = match.end() + used
-    return out
+    return frozenset(out)
 
 
+@lru_cache(maxsize=65536)
 def same(a, b):
     if norm(a) == norm(b):
         return True
