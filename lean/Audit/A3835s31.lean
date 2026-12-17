@@ -4,7 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s31
 
-def claim_1 : Prop := ∀ (n k : ℝ), n ≥ 4 → k ≥ 1 → k ≤ n - 2 →
-  (n * k - 1) / n + 1 / (n * (k + 3)) = k - (k + 1) / (n * (k + 2))
+open Finset SimpleGraph
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj], 4 ≤ Fintype.card V →
+    ∀ k : ℕ, 1 ≤ k →
+      (∃ u : V, G.degree u = k - 1 ∧ ∀ v ≠ u, G.degree v = k) →
+      let n : ℝ := Fintype.card V
+      ((n * k - 1) / n + 1 / (n * ((k : ℝ) + 3))) =
+        k - ((k : ℝ) + 1) / (n * ((k : ℝ) + 2))
 
 end Audit.A3835s31
