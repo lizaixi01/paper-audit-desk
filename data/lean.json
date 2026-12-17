@@ -87661,16 +87661,6 @@
    "skipped": [],
    "second_of": "A3829.claim_6"
   },
-  "A3835s33": {
-   "id": "A3835s33",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3835,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3835.claim_33"
-  },
   "A3775s6": {
    "id": "A3775s6",
    "paper": "2107.11599",
@@ -91804,16 +91794,6 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3491.claim_16"
-  },
-  "A3835s31": {
-   "id": "A3835s31",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3835,
-   "at": "2026-12-15T22:43:43Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3835.claim_31"
   },
   "A3307s78": {
    "id": "A3307s78",
@@ -115363,6 +115343,26 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3649.claim_19"
+  },
+  "A3835s31": {
+   "id": "A3835s31",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3835,
+   "at": "2026-12-17T21:37:35Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3835.claim_31"
+  },
+  "A3835s33": {
+   "id": "A3835s33",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3835,
+   "at": "2026-12-17T21:37:35Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3835.claim_33"
   }
  },
  "claims": {
@@ -811374,7 +811374,16 @@
      "at": "2026-12-15T02:44:44Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3835s31.claim_1",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s31",
+     "at": "2026-12-17T21:37:35Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -811409,49 +811418,15 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T22:12:34Z",
+   "second_redone": "2026-12-17T21:37:35Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "equiv_rescued": "2026-12-15T18:28:13Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3835.claim_31 quantifies n as Fintype.card V and k as the natural number j, whereas Audit.A3835s31.claim_1 quantifies n and k over ℝ and additionally assumes k ≤ n - 2.",
-     "unexpected token ')'; expected '⟩'",
-     "unsolved goals\ncase G5\nadj5 : Fin 5 → Fin 5 → Prop :=\n  fun a b => a ≠ b ∧ (a = 0 ∧ b = 1 ∨ a = 1 ∧ b = 0 ∨ a = 2 ∧ b = 3 ∨ a = 3 ∧ b = 2 ∨ a = 0 ∧ b = 4 ∨ a = 4 ∧ b = 0)\n⊢ SimpleGraph (Fin 5)\n\nadj5 : Fin 5 → Fin 5 → Prop :=\n  fun a b => a ≠ b ∧ (a = 0 ∧ b = 1 ∨ a = 1 ∧ b = 0 ∨ a = 2 ∧ b = 3 ∨ a = 3"
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3835.claim_31 quantifies over a finite simple graph and integer degree: \"∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj], 4 ≤ Fintype.card V → ∀ (u : V) (j : ℕ), 1 ≤ j → exceptional G u j (j-1) → let n := (Fintype.card V:ℝ) let k := (j:ℝ)\", whereas Audit.A3835s31.claim_1 drops the graph and quantifies over arbitrary real numbers with an explicit upper bound: \"∀ (n k : ℝ), n ≥ 4 → k ≥ 1 → k ≤ n - 2 →\".",
-      "why": "Theorem 2 and the proof on pp. 5–6 state \"If $G$ is an irregular graph of order $n\\geq4$\", \"If $G$ is subregular with $\\Delta(G)=\\Delta$\", \"Case: $G$ has a single vertex of degree $\\delta$. Setting $\\Delta=k$ and $c=\\frac{nk-1}{n}+\\frac{1}{n(k+3)}=k-\\frac{k+1}{n(k+2)}$\", and \"Select a vertex $u\\in V$ with $d(u)=k-1;\". Audit.A3835.claim_31 follows these printed hypotheses by keeping the subregular graph G of order n ≥ 4 with unique vertex u of degree k - 1 (and integer n, k), whereas Audit.A3835s31.claim_1 ignores the graph G and quantifies over arbitrary real numbers n, k.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3835.claim_31 states the equality for a graph G of order n with a vertex of degree j-1 and others of degree j (via exceptional G u j (j-1)), whereas Audit.A3835s31.claim_1 states it as a universal real number identity for all n, k ≥ 1 with k ≤ n - 2.",
-      "why": "The paper's displayed equality defines c in the context of a graph with degree parameters n and k, which Audit.A3835.claim_31 correctly ties to graph properties, whereas Audit.A3835s31.claim_1 misinterprets it as a standalone algebraic identity over reals (which is false).",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redos": 4,
+   "equiv_rescued": "2026-12-15T18:28:13Z"
   },
   "A3835.claim_32": {
    "id": "A3835.claim_32",
@@ -811568,7 +811543,16 @@
      "at": "2026-12-15T02:44:44Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3835s33.claim_1",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s33",
+     "at": "2026-12-17T21:37:35Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -811603,48 +811587,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T18:28:13Z",
+   "second_redone": "2026-12-17T21:37:35Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3835.claim_33 restricts n to Fintype.card V ≥ 4 and k to a natural j under exceptional G u j (j-1), whereas Audit.A3835s33.claim_1 quantifies over all real n,k with only n>0, n≠1, k>0, k≠-2, k≠-1, so the latter as",
-     "Unknown identifier `V`",
-     "Unknown identifier `G`"
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3835.claim_33 quantifies over a finite simple graph '∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj], 4 ≤ Fintype.card V → ∀ (u : V) (j : ℕ), 1 ≤ j → exceptional G u j (j-1) →' with n := (Fintype.card V:ℝ) and k := (j:ℝ), whereas Audit.A3835s33.claim_1 drops the graph and integer hypotheses and quantifies over arbitrary real numbers '∀ (n k : ℝ), n > 0 → n ≠ 1 → k > 0 → k ≠ -2 → k ≠ -1 →' (both keep the paper's '+ 1' misprint where the algebra gives '- 1', so proving claim_33 → claim_1 structurally fails).",
-      "why": "Theorem 2 and p. 6 state the result for 'an irregular graph of order $n\\geq4$' that is subregular ('$\\Delta(G)-\\delta(G)=1$ and all but one vertices have the same degree') in the 'Case: $G$ has a single vertex of degree $\\delta$' with 'Setting $\\Delta=k$' and 'Select $u\\in V$ with $d(u)=k-1$'. Audit.A3835.claim_33 follows these graph-theoretic hypotheses and keeps the printed '+ 1', whereas Audit.A3835s33.claim_1 omits the graph context and adds unstated real-number hypotheses (n > 0, n ≠ 1, k > 0, k ≠ -2, k ≠ -1).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3835.claim_33 has 'let k := (j:ℝ)' while Audit.A3835s33.claim_1 takes an arbitrary real variable 'k'. Furthermore, Audit.A3835.claim_33 specifies '1 ≤ j' and 'exceptional G u j (j-1)', leading to 'k := (j:ℝ)' and 'k-1', whereas the printed paper (Proof of Theorem 2, Case: G has a single vertex of degree δ) states: 'Setting \\Delta = k and c = \\frac{nk-1}{n} + \\frac{1}{n(k+3)} = k - \\frac{k+1}{n(k+2)} ... = \\frac{1}{n^2(k+2)}(-2n+2k+1+\\frac{1}{k+2} + \\frac{k-1}{n-1})'. Wait, let's look at the exact expressions.",
-      "why": "Audit.A3835.claim_33 correctly formalises the paper's theorem statement with graph parameters, vertex degrees, and indices as printed, whereas Audit.A3835s33.claim_1 abstracts them into loose real variables without the graph structure.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redos": 4
   },
   "A3835.claim_34": {
    "id": "A3835.claim_34",
@@ -941362,26 +941312,6 @@
     "step": ""
    }
   },
-  "A3835s33.claim_1": {
-   "id": "A3835s33.claim_1",
-   "form": "A3835s33",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Unique minimum degree, factorization of P(c), p. 6",
-   "original": "-\\frac{2}{n(k+2)}+\\frac{1}{n^{2}}\\left(\\frac{k+1}{k+2}\\right)^{2}+\\frac{k-1}{n(n-1)(k+2)}=\\frac{1}{n^{2}(k+2)}\\left(-2n+2k+1+\\frac{1}{k+2}+\\frac{k-1}{(n-1)}\\right)",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3775s6.claim_1": {
    "id": "A3775s6.claim_1",
    "form": "A3775s6",
@@ -958830,26 +958760,6 @@
    "user": "desk-ai",
    "label": "Theorem 5.2",
    "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3835s31.claim_1": {
-   "id": "A3835s31.claim_1",
-   "form": "A3835s31",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Unique minimum degree, displayed equality defining c, p. 6",
-   "original": "c=\\frac{nk-1}{n}+\\frac{1}{n(k+3)}=k-\\frac{k+1}{n(k+2)}",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129147,6 +1129057,64 @@
      "issue": 3649,
      "module": "Sub.S3649s19",
      "at": "2026-12-17T21:34:05Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3835s31.claim_1": {
+   "id": "A3835s31.claim_1",
+   "form": "A3835s31",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Unique minimum degree, displayed equality defining c, p. 6",
+   "original": "The printed equality defining c for a graph with one vertex of the minimum degree.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3835.claim_31",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s31",
+     "at": "2026-12-17T21:37:35Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3835s33.claim_1": {
+   "id": "A3835s33.claim_1",
+   "form": "A3835s33",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Unique minimum degree, factorization of P(c), p. 6",
+   "original": "The printed factorization in the calculation of P(c) for a graph with one vertex of the minimum degree.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3835.claim_33",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s33",
+     "at": "2026-12-17T21:37:35Z",
      "nv": true
     }
    ],
