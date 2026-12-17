@@ -110741,22 +110741,6 @@
     "at": "2026-12-17T04:05:28Z"
    }
   },
-  "A4197s11": {
-   "id": "A4197s11",
-   "paper": "2204.02670",
-   "user": "ff66ccff",
-   "issue": 5822,
-   "at": "2026-12-17T02:08:22Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A4197.claim_11",
-   "agent": {
-    "model": "unknown",
-    "harness": "deepseek-harness",
-    "harness_version": "unknown",
-    "effort": "unknown"
-   }
-  },
   "A5825": {
    "id": "A5825",
    "paper": "1102.5306",
@@ -113537,22 +113521,6 @@
     "effort": "unknown"
    }
   },
-  "A4037s126": {
-   "id": "A4037s126",
-   "paper": "quant-ph/9608006",
-   "user": "qinruizhang001-hash",
-   "issue": 6143,
-   "at": "2026-12-17T12:16:56Z",
-   "version": "v5",
-   "skipped": [],
-   "second_of": "A4037.claim_126",
-   "agent": {
-    "model": "gpt-6",
-    "harness": "codex",
-    "harness_version": "unknown",
-    "effort": "unknown"
-   }
-  },
   "A4037s43": {
    "id": "A4037s43",
    "paper": "quant-ph/9608006",
@@ -113594,22 +113562,6 @@
    "version": "v5",
    "skipped": [],
    "second_of": "A4037.claim_45",
-   "agent": {
-    "model": "gpt-6",
-    "harness": "codex",
-    "harness_version": "unknown",
-    "effort": "unknown"
-   }
-  },
-  "A4037s7": {
-   "id": "A4037s7",
-   "paper": "quant-ph/9608006",
-   "user": "qinruizhang001-hash",
-   "issue": 6147,
-   "at": "2026-12-17T12:22:24Z",
-   "version": "v5",
-   "skipped": [],
-   "second_of": "A4037.claim_7",
    "agent": {
     "model": "gpt-6",
     "harness": "codex",
@@ -114960,7 +114912,7 @@
     "at": "2026-12-11T03:57:17Z",
     "module": "Sub.S1989"
    },
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1,
     "revived": 2,
@@ -114971,8 +114923,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "jingyi0818"
@@ -114985,8 +114937,47 @@
      "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
-   "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "笔误",
+      "reason": "Theorem 3 的 p=3 微分谱公式把 omega_0 印成 (3^n-1)/2；取 p=3,n=1、K=F_3、f(x)=x，微分计数给出 omega_0=2、omega_1=0、omega_2=0、omega_3=1，而印刷公式给 omega_0=1。应为 (3^n+1)/2 的符号笔误，属旁支定理 Theorem 3，不影响主定理 Theorem 5。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "p=3 时每个 b 恰属于一个谱桶，所以四项计数必须和为 3^n。定理 3 的后三项和为 (3^n−1)/2，首项必须为 (3^n+1)/2，F₃ 直接得到 (2,0,0,1)。这一处是文中引用的 u=0 谱，Theorem 5 的 APN 刻画不依赖这项常数。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-024-01525-4",
+      "venue": "Designs Codes and Cryptography",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "F3: spectrum [2, 0, 0, 1]; paper has omega_0 = 1.\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef differential_spectrum():\n    def f(x):\n        return pow(x, 3-2, 3)\n    counts = [sum((f(x+1)-f(x)) % 3 == b for x in range(3)) for b in range(3)]\n    spectrum = [counts.count(k) for k in range(4)]\n    assert spectrum == [2, 0, 0, 1] and spectrum[0] != (3-1)//2\n    print(f'F3: spectrum {spectrum}; paper has omega_0 = 1.')\n\ndifferential_spectrum()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "Theorem 3 的 p=3 微分谱公式把 omega_0 印成 (3^n-1)/2；取 p=3,n=1、K=F_3、f(x)=x，微分计数给出 omega_0=2、omega_1=0、omega_2=0、omega_3=1，而印刷公式给 omega_0=1。应为 (3^n+1)/2 的符号笔误，属旁支定理 Theorem 3，不影响主定理 Theorem 5。",
+    "at": "2026-12-17T14:27:04Z",
+    "passed": true,
+    "publish_at": "2026-12-17T14:27:04Z"
+   }
   },
   "A1633.claim_4": {
    "id": "A1633.claim_4",
@@ -308841,8 +308832,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "appeal": {
     "user": "ff66ccff",
@@ -308852,7 +308843,7 @@
     "tries": 1
    },
    "frozen_at": "2026-12-16T09:22:53Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1,
     "revived": 2,
@@ -308868,8 +308859,47 @@
      "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷句声称 g(n,k)>h_2(n,k) 除 (5,2),(6,2) 外恒成立；取 (n,k)=(8,2)（满足 n>=2k+1），gval=2*C(4,2)+C(2,2)=13，h2val=C(3,2)+2*(8-4+1)=13，严格不等式失败。该句是 Lemma 2 证明中的比较步骤，主定理 Theorem 1 与 Lemma 2 本身不受影响，属可修补的旁支断言。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "引理 2 证明比较 g 与 h₂ 的严格不等式漏了 (8,2)，此时两式均为 13。引理所处的假设下边数至少为 ⌊8²/4⌋=16，同时 Kopylov 的这一项只给 13，故该情形直接排除，主定理的极值图分类仍成立。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1017/S0963548314000601",
+      "venue": "Combinatorics Probability Computing",
+      "year": 2015,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=8,k=2: g = h2 = 13; Turán lower bound is 16.\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef odd_cycle_comparison():\n    n, k = 8, 2\n    q, r = divmod(n - 2, 2*k - 1)\n    g = q * comb(2*k, 2) + comb(r+2, 2)\n    h2 = comb(2*k-1, 2) + 2 * (n - 2*k + 1)\n    assert (n, k) not in {(5, 2), (6, 2)} and g == h2 == 13\n    assert n*n//4 > h2\n    print('n=8,k=2: g = h2 = 13; Turán lower bound is 16.')\n\nodd_cycle_comparison()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "印刷句声称 g(n,k)>h_2(n,k) 除 (5,2),(6,2) 外恒成立；取 (n,k)=(8,2)（满足 n>=2k+1），gval=2*C(4,2)+C(2,2)=13，h2val=C(3,2)+2*(8-4+1)=13，严格不等式失败。该句是 Lemma 2 证明中的比较步骤，主定理 Theorem 1 与 Lemma 2 本身不受影响，属可修补的旁支断言。",
+    "at": "2026-12-17T14:27:04Z",
+    "passed": true,
+    "publish_at": "2026-12-17T14:27:04Z"
+   }
   },
   "A3006.claim_6": {
    "id": "A3006.claim_6",
@@ -897776,6 +897806,32 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "原版: ...∀ n : ℕ , 2 * 3 < n → ∀ i ∈ initialN n , ∀ j... ；第二版: ...∀ ( n i j : ℕ ) ( X : Finset ℕ ) ( G' : Finset ( Finset ℕ ) ) , let Y : = Finset . Icc 1 n \\ X let G : = kFamily35 n X 6 < n → X ⊆ Finset . Icc 1 n → X . card = 3 → i ∈ Y → j ∈ X → ( ∀...",
+      "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Lemma 13 proof, case 4 as printed 的条件，原版有所省略，按印刷版应取 second。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版把中间构造缩成两项不交和一个族等式。第二版逐步保留 Z、W/W′、V/V′、U 的存在性与成员关系及最后的同构。",
+      "why": "引理 13 Case 4 印有 V∩W=∅，也印有 G=K(X′) 后推出 G′≅K。第二版保留这两处及中间成员条件。"
+     }
+    ],
+    "at": "2026-12-17T14:27:04Z",
+    "rule": 2
    }
   },
   "A4033.claim_37": {
@@ -897840,6 +897896,32 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "原版: ...∀ n r i j : ℕ , ∀ X F , centerCase... ；第二版: ...∀ ( n r i j z : ℕ ) ( X : Finset...",
+      "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Lemma 14 proof, case 4 and the printed X′ 的条件，原版有所省略，按印刷版应取 second。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "两版都用印出的 X′，第二版同时保留 G′≅H，并刻画中心和特例集合的合法性；第一版省去同构结论。",
+      "why": "引理 14 的 Case 4 先用前面定义的 X′=X∖{j}∪{i} 写 G′ 的族等式，紧接着断言它与 H 同构；第二版把两个结论都纳入。"
+     }
+    ],
+    "at": "2026-12-17T14:27:04Z",
+    "rule": 2
    }
   },
   "A4033.claim_39": {
@@ -897904,6 +897986,32 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "原版: ...∀ n r i j : ℕ , ∀ X F , centerCase n r i j X F →... ；第二版: ...∀ ( n r i j z : ℕ ) ( X : Finset ℕ ) ( G' : Finset ( Finset ℕ ) ) , 2 ≤ r → 2 * r < n → X ⊆ Finset . Icc 1 n → X . card = r → z ∈ Finset . Icc 1 n → z ∉ X → i ∈ X → j = z → G' ⊆ Finset . powersetCard r ( Finset . Icc 1 n ) → paperIntersecti...",
+      "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Lemma 14 proof, case 4, W′ and U 的条件，原版有所省略，按印刷版应取 second。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版只断言 W′∩U=∅，第二版同时陈述 W′在 G′、U 不在 G′、U′在 G′，并把 W 限为论文所用的 r 元集。",
+      "why": "引理 14 Case 4 的这段文字在定义 W′ 后逐句给出四项条件，第二版覆盖完整。"
+     }
+    ],
+    "at": "2026-12-17T14:27:04Z",
+    "rule": 2
    }
   },
   "A4011s14.claim_1": {
@@ -905368,12 +905476,15 @@
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   }
+   "second_authors": [
+    "qinruizhang001-hash"
+   ],
+   "ai_second": {
+    "tries": 0,
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-17T14:27:04Z"
   },
   "A4037.claim_8": {
    "id": "A4037.claim_8",
@@ -906987,6 +907098,32 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "原版: ...gclPrintedComplexClifford... ；第二版: ...∀ n : ℕ , 0 < n → q43Quotient n ∧ q43Order n...",
+      "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Complex Clifford quotient and order 的条件，原版有所省略，按印刷版应取 second。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版将商与有限阶公式施于 U(2^n) 里的整个正规化子，第二版要求矩阵系数属于 Q[η]。",
+      "why": "第 2 节明确定义 L 包含系数限制，紧接着另指出整个正规化子有无穷中心。商和阶公式处使用的是 L。"
+     }
+    ],
+    "at": "2026-12-17T14:27:04Z",
+    "rule": 2
    }
   },
   "A4037.claim_44": {
@@ -907082,6 +907219,32 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "original",
+    "verdicts": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "原版: ...gclPrintedGateGeneration... ；第二版: ...∀ n : ℕ , 0 < n → q45L n = q45Generated ( q45E n ∪ q45Hadamards n ∪ q45Diagonals n 4 Complex . I ) ∧ q45Real ( q45L n ) = q45Generated ( q45Real ( q45E n ) ∪ q45Hadamards n ∪ q45Diagonals n 2 ( - 1 ) )...",
+      "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Complex and real Clifford group generators 的条件，原版有所省略，按印刷版应取 second。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "second",
+      "difference": "第一版的复生成式等同于整个酉正规化子，第二版的复群带 Q[η] 系数限制。",
+      "why": "第 2 节的生成元列表给的是已定义的 L 及其子群 L_R，Hadamard 的其他张量位置为单位元，实对角使用 ±1。这些写法可在第二版的对应定义逐项找到。"
+     }
+    ],
+    "at": "2026-12-17T14:27:04Z",
+    "rule": 2
    }
   },
   "A4037.claim_46": {
@@ -910498,12 +910661,15 @@
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   }
+   "second_authors": [
+    "qinruizhang001-hash"
+   ],
+   "ai_second": {
+    "tries": 0,
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-17T14:27:04Z"
   },
   "A4037.claim_127": {
    "id": "A4037.claim_127",
@@ -930882,12 +931048,15 @@
    },
    "frozen_at": "2026-12-17T01:19:02Z",
    "severity": "实质性",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   }
+   "second_authors": [
+    "ff66ccff"
+   ],
+   "ai_second": {
+    "tries": 0,
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-17T14:27:04Z"
   },
   "A4197.claim_12": {
    "id": "A4197.claim_12",
@@ -1108336,26 +1108505,6 @@
    },
    "frozen_at": "2026-12-17T03:49:26Z"
   },
-  "A4197s11.claim_1": {
-   "id": "A4197s11.claim_1",
-   "form": "A4197s11",
-   "paper": "2204.02670",
-   "user": "ff66ccff",
-   "label": "Proposition (C_{3rr})",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A5825.claim_1": {
    "id": "A5825.claim_1",
    "form": "A5825",
@@ -1121428,26 +1121577,6 @@
     "step": ""
    }
   },
-  "A4037s126.claim_1": {
-   "id": "A4037s126.claim_1",
-   "form": "A4037s126",
-   "paper": "quant-ph/9608006",
-   "user": "qinruizhang001-hash",
-   "label": "Section 5, cyclic and constacyclic Hamming cases",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A4037s43.claim_1": {
    "id": "A4037s43.claim_1",
    "form": "A4037s43",
@@ -1121494,26 +1121623,6 @@
    "paper": "quant-ph/9608006",
    "user": "qinruizhang001-hash",
    "label": "Complex and real Clifford group generators",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A4037s7.claim_1": {
-   "id": "A4037s7.claim_1",
-   "form": "A4037s7",
-   "paper": "quant-ph/9608006",
-   "user": "qinruizhang001-hash",
-   "label": "Theorem 7",
    "original": "",
    "plain": "",
    "status": "second",
