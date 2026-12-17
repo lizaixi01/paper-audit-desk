@@ -6,30 +6,49 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3680s25
 
+open Finset
+open scoped Classical
+
+variable {K J : Type} [Field K] [Fintype J] [DecidableEq J] {k : ℕ} (C : J → Fin k → K)
+
+set_option maxHeartbeats 100000 in
+private theorem matching_agrees (I : Finset (Fin k)) (B : Finset J) :
+    Audit.A3680.perfect C I B ↔ ∃ f : I ≃ B, ∀ i : I, C (f i).val i.val ≠ 0 := by
+  unfold Audit.A3680.perfect Audit.A3680.hasMatch
+  constructor
+  · rintro ⟨⟨f,hf,hE⟩,hc⟩
+    let g : I → B := fun i => ⟨f i,(hE i).1⟩
+    have hg : Function.Injective g := fun _ _ h => hf (congrArg Subtype.val h)
+    have hcard : Fintype.card I = Fintype.card B :=
+      (Fintype.card_coe I).trans (hc.trans (Fintype.card_coe B).symm)
+    let e := Equiv.ofBijective g ((Fintype.bijective_iff_injective_and_card g).mpr ⟨hg,hcard⟩)
+    exact ⟨e,fun i => (hE i).2⟩
+  · rintro ⟨f,hf⟩
+    exact ⟨⟨fun i => (f i).val,Subtype.val_injective.comp f.injective,fun i => ⟨(f i).property,hf i⟩⟩,
+      (Fintype.card_coe I).symm.trans ((Fintype.card_congr f).trans (Fintype.card_coe B))⟩
+
+private theorem support_agrees (a : J → K) (B : Finset J) :
+    Audit.A3680.nz a = B ↔ ∀ j : J, j ∈ B ↔ a j ≠ 0 := by
+  unfold Audit.A3680.nz
+  constructor
+  · intro h j
+    rw [← h, Finset.mem_filter, and_iff_right (Finset.mem_univ j)]
+  · intro h
+    ext j
+    rw [Finset.mem_filter, and_iff_right (Finset.mem_univ j)]
+    exact (h j).symm
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3680.claim_25 ↔ Audit.A3680s25.claim_1 := by
-  apply iff_of_false
-  · intro h
-    let C : Fin 0 → Fin 0 → ZMod 2 := fun i => Fin.elim0 i
-    have hgp : Audit.A3680.graphGP C := by
-      intro I J _
-      constructor
-      · intro a b _
-        funext i
-        exact Fin.elim0 i.val
-      · intro y
-        exact ⟨0, by funext i; exact Fin.elim0 i.val⟩
-    have helim : Audit.A3680.eliminated C ∅ ∅ := by
-      refine ⟨0, ?_, ?_⟩
-      · simp [Audit.A3680.nz]
-      · simp [Audit.A3680.unionN, Audit.A3680.combine, Audit.A3680.nz]
-    have h1 := h (ZMod 2) (Fin 0) 0 C hgp ∅ ∅ helim ∅ (by simp)
-    simp [Audit.A3680.nbr] at h1
-  · intro h
-    have hgp : Audit.A3680s25.inGeneralPosition (fun i : Fin 0 => fun _ : Fin 0 => (0 : ZMod 2)) (fun i : Fin 0 => (∅ : Finset (Fin 0))) := by
-      intro I J _
-      haveI : IsEmpty I := ⟨fun i => Fin.elim0 i.val⟩
-      exact linearIndependent_empty_type
-    have h1 := h (ZMod 2) 0 0 (fun i : Fin 0 => (∅ : Finset (Fin 0))) (fun i : Fin 0 => fun _ : Fin 0 => (0 : ZMod 2)) (by intro j; exact Fin.elim0 j) hgp ∅ 0 ∅ ⟨by simp, by simp [Audit.A3680s25.isEliminated, Audit.A3680s25.suppFinset]⟩ ∅ (by simp)
-    simp [Audit.A3680s25.gammaJ] at h1
+  unfold Audit.A3680.claim_25 Audit.A3680s25.claim_1
+  constructor
+  · intro first K _ _ J _ _ k C hG B a erased ha he T hT
+    have hvalid : Audit.A3680.graphGP C := fun I J' hm => hG I J' ((matching_agrees C I J').mp hm)
+    have hdel : Audit.A3680.eliminated C erased B := ⟨a,(support_agrees a B).mpr ha,he⟩
+    exact first K J k C hvalid erased B hdel T hT
+  · intro second K _ _ J _ _ k C hG erased B hE T hT
+    obtain ⟨a,ha,he⟩ := hE
+    exact second K J k C (fun I J' hm => hG I J' ((matching_agrees C I J').mpr hm))
+      B a erased ((support_agrees a B).mp ha) he T hT
 
 end Sub.S3680s25

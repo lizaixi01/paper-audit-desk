@@ -4,11 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s57
 
+open Finset Matrix Polynomial SimpleGraph
+
+private noncomputable def cliques (n r j : ℕ) : ℕ :=
+  Nat.card {s : Finset (Fin n) // (SimpleGraph.turanGraph n r).IsNClique j s}
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n r : ℕ) (K : ℕ → ℕ → ℕ → ℕ) (x muT muG : ℝ),
-    (x ^ r = ∑ s ∈ Finset.Icc 2 r, ((s : ℝ) - 1) * (K r n s : ℝ) * x ^ (r - s)) →
-    (∀ y : ℝ, y ^ r = ∑ s ∈ Finset.Icc 2 r, ((s : ℝ) - 1) * (K r n s : ℝ) * y ^ (r - s) → y ≤ x) →
-    muG < x →
-    muG < muT ∧ x = muT ∧ muT ^ r = ∑ s ∈ Finset.Icc 2 r, ((s : ℝ) - 1) * (K r n s : ℝ) * muT ^ (r - s)
+  ∀ (n r : ℕ), 0 < r → r ≤ n → ∀ x : ℝ,
+    let graph := SimpleGraph.turanGraph n r
+    (graph.adjMatrix ℝ).charpoly.IsRoot x ↔
+      x ^ r - (∑ j ∈ Icc 2 r, ((j : ℝ) - 1) * (cliques n r j : ℝ) * x ^ (r - j)) = 0
 
 end Audit.A3835s57
