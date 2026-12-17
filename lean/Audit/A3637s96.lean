@@ -4,17 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3637s96
 
-variable {α : Type*} [MetricSpace α]
+def ripsSimplexes {X : Type} [MetricSpace X] (d : ℝ) (U : Set X) : Set (Finset X) :=
+  {s | s.Nonempty ∧ (↑s : Set X) ⊆ U ∧ ∀ x y : s, dist (x : X) y ≤ d}
 
-def ripsOfSet (d : ℝ) (X : Set α) : Set (Finset α) :=
-  {S | (S : Set α) ⊆ X ∧ ∀ x ∈ S, ∀ y ∈ S, dist x y ≤ d}
+def separated {X : Type} [MetricSpace X] (d : ℝ) (C : Set (Set X)) : Prop :=
+  ∀ U V : Set X, U ∈ C → V ∈ C → U ≠ V → ∀ x ∈ U, ∀ y ∈ V, d ≤ dist x y
 
-def disjointFamily (d : ℝ) (C : Set (Set α)) : Prop :=
-  ∀ A ∈ C, ∀ B ∈ C, A ≠ B → ∀ x ∈ A, ∀ y ∈ B, d ≤ dist x y
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (d : ℝ) (C : Set (Set α)),
-    disjointFamily d C →
-    (⋃ A ∈ C, ripsOfSet d A) = ripsOfSet d (⋃ A ∈ C, A)
+  ∀ (X : Type) [MetricSpace X] (C : Set (Set X)) (d : ℝ),
+    C.Countable → 0 ≤ d → (∀ x : X, ∀ r : ℝ, (Metric.closedBall x r).Finite) →
+    (∀ x y : X, x ≠ y → 1 ≤ dist x y) → separated d C →
+    (⋃ U ∈ C, ripsSimplexes d U) = ripsSimplexes d (⋃ U ∈ C, U)
 
 end Audit.A3637s96
