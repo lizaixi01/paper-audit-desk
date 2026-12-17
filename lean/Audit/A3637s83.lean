@@ -4,45 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3637s83
 
-structure PseudoSpace : Type 1 where
-  α : Type
-  h : PseudoMetricSpace α
+def metricLaws {X : Type} (d : X → X → ℝ) : Prop :=
+  (∀ x, d x x = 0) ∧ (∀ x y, d x y = d y x) ∧
+  (∀ x y z, d x z ≤ d x y + d y z) ∧ (∀ x y, 0 ≤ d x y)
 
-noncomputable def psDist (X : PseudoSpace) (x y : X.α) : ℝ := @dist X.α X.h.toDist x y
+def covers {X : Type} (U : Bool → Set (Set X)) (Z : Set X) : Prop :=
+  ⋃₀ (U false ∪ U true) = Z
 
-abbrev MetricFamily := ℕ → PseudoSpace
+def separated {X : Type} (d : X → X → ℝ) (r : ℝ) (U : Set (Set X)) : Prop :=
+  U.Pairwise fun A B => ∀ x ∈ A, ∀ y ∈ B, r ≤ d x y
 
-noncomputable def IsBoundedFamily (𝕏 : MetricFamily) : Prop :=
-  ∃ D : ℝ, ∀ n : ℕ, ∀ x y : (𝕏 n).α, psDist (𝕏 n) x y ≤ D
+def splitsOver {X : Type} (d : X → X → ℝ) (r : ℝ) (F H : Set (Set X)) : Prop :=
+  ∀ Z ∈ F, ∃ U : Bool → Set (Set X),
+    covers U Z ∧ (∀ i, separated d r (U i)) ∧
+    ∀ i, ∀ A ∈ U i, ∃ B ∈ H, ∃ e : A ≃ B, ∀ x y : A, d x y = d (e x) (e y)
 
-noncomputable def RDecompOver (𝕏 : MetricFamily) (r : ℝ) (𝕐 : MetricFamily) : Prop :=
-  ∀ n : ℕ, ∃ (A : Fin 2 → Set (𝕏 n).α) (P : Fin 2 → ℕ → Set (𝕏 n).α),
-    A 0 ∪ A 1 = Set.univ ∧
-    (∀ i : Fin 2, A i = ⋃ j : ℕ, P i j) ∧
-    (∀ (i : Fin 2) (j j' : ℕ), j ≠ j' → ∀ x ∈ P i j, ∀ y ∈ P i j',
-        r ≤ psDist (𝕏 n) x y) ∧
-    (∀ (i : Fin 2) (j : ℕ), ∃ k : ℕ, ∃ f : (𝕐 k).α → (𝕏 n).α,
-        (∀ x : (𝕐 k).α, f x ∈ P i j) ∧
-        (∀ y ∈ P i j, ∃ x : (𝕐 k).α, f x = y) ∧
-        (∀ x y : (𝕐 k).α, psDist (𝕐 k) x y = psDist (𝕏 n) (f x) (f y)))
+inductive Complexity {X : Type} (d : X → X → ℝ) : Ordinal.{0} → Set (Set X) → Prop
+  | bounded {F} : F.Countable →
+      (∃ b : ℝ, ∀ W ∈ F, ∀ x ∈ W, ∀ y ∈ W, d x y ≤ b) → Complexity d 0 F
+  | decompose {F a} : F.Countable → 0 < a →
+      ∀ (β : {r : ℝ // 0 < r} → Ordinal.{0}) (H : {r : ℝ // 0 < r} → Set (Set X)),
+        (∀ r, β r < a ∧ splitsOver d r.val F (H r)) →
+        (∀ r, Complexity d (β r) (H r)) → Complexity d a F
 
-inductive HasFDC : MetricFamily → Prop
-  | bounded {𝕏 : MetricFamily} (hb : IsBoundedFamily 𝕏) : HasFDC 𝕏
-  | decomp {𝕏 : MetricFamily} (𝕐 : ℝ → MetricFamily)
-      (hY : ∀ r : ℝ, HasFDC (𝕐 r))
-      (hd : ∀ r : ℝ, 0 < r → RDecompOver 𝕏 r (𝕐 r)) :
-      HasFDC 𝕏
+def oneDimensionalCover {X : Type} (d : X → X → ℝ) (r : ℝ) : Prop :=
+  ∃ (b : ℝ) (U : Bool → Set (Set X)),
+    covers U Set.univ ∧ (∀ i, separated d r (U i)) ∧
+    ∀ i, ∀ A ∈ U i, ∀ x ∈ A, ∀ y ∈ A, d x y ≤ b
 
-noncomputable def GromovProduct (X : PseudoSpace) (x₀ x y : X.α) : ℝ :=
-  (1 / 2 : ℝ) * (psDist X x x₀ + psDist X y x₀ - psDist X x y)
+noncomputable def productAt {X : Type} (d : X → X → ℝ) (o x y : X) : ℝ :=
+  (d o x + d o y - d x y) / 2
 
-def GromovZeroHyperbolic (X : PseudoSpace) : Prop :=
-  ∃ x₀ : X.α, ∀ x y z : X.α,
-    GromovProduct X x₀ x z ≥ min (GromovProduct X x₀ x y) (GromovProduct X x₀ y z)
-
-noncomputable def single (X : PseudoSpace) : MetricFamily := fun _ => X
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ X : PseudoSpace, GromovZeroHyperbolic X → HasFDC (single X)
+  ∀ (X : Type) (d : X → X → ℝ) (o : X), metricLaws d →
+    (∀ x y z, min (productAt d o x y) (productAt d o y z) ≤ productAt d o x z) →
+    (∀ r > 0, oneDimensionalCover d r) ∧ ∃ a : Ordinal.{0}, Complexity d a {Set.univ}
 
 end Audit.A3637s83
