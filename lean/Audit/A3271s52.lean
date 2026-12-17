@@ -1,119 +1,88 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Fintype.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3271s52
 
-noncomputable def dotv {n : ℕ} (u v : Fin n → ℝ) : ℝ := ∑ i, u i * v i
+open scoped BigOperators
 
-noncomputable def sqnv {n : ℕ} (u : Fin n → ℝ) : ℝ := dotv u u
+abbrev Observation (n : ℕ) := Fin n → ℝ
+abbrev Predictors (n m : ℕ) := Fin m → Observation n
 
-noncomputable def currC {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : Fin m → ℝ :=
-  fun j => dotv (X j) (fun i => y i - mu i)
+def innerSum {n : ℕ} (u v : Observation n) : ℝ :=
+  ∑ i, u i * v i
 
-noncomputable def Chat {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : ℝ :=
-  Finset.univ.fold max 0 (fun j => |currC X y mu j|)
+def fitted {n m : ℕ} (X : Predictors n m) (β : Observation m) : Observation n :=
+  fun i => ∑ j, β j * X j i
 
-noncomputable def Aset {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : Finset (Fin m) :=
-  Finset.univ.filter fun j => |currC X y mu j| = Chat X y mu
+def signedColumns {n m : ℕ} (X : Predictors n m) (s : Observation m) : Predictors n m :=
+  fun j i => s j * X j i
 
-noncomputable def sgnc {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) (j : Fin m) : ℝ :=
-  if currC X y mu j = 0 then 0 else if 0 < currC X y mu j then 1 else -1
+def direction {n m : ℕ} (X : Predictors n m) (s z : Observation m) (a : ℝ) : Observation n :=
+  fitted (signedColumns X s) (fun j => a * z j)
 
-noncomputable def Gmat {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : Matrix ↥(Aset X y mu) ↥(Aset X y mu) ℝ :=
-  fun i j =>
-    dotv (sgnc X y mu (i : Fin m) • X (i : Fin m))
-      (sgnc X y mu (j : Fin m) • X (j : Fin m))
+def along {n : ℕ} (μ : Observation n) (γ : ℝ) (u : Observation n) : Observation n :=
+  fun i => μ i + γ * u i
 
-noncomputable def qA {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : ℝ :=
-  ∑ i : ↥(Aset X y mu), ∑ j : ↥(Aset X y mu), (Gmat X y mu)⁻¹ i j
+def correlation {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (j : Fin m) : ℝ :=
+  innerSum (X j) (y - μ)
 
-noncomputable def Acal {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : ℝ := (Real.sqrt (qA X y mu))⁻¹
+def standardized {n m : ℕ} (X : Predictors n m) : Prop :=
+  (∀ j, (∑ i, X j i) = 0 ∧ innerSum (X j) (X j) = 1) ∧
+    (∀ β, fitted X β = 0 → β = 0)
 
-noncomputable def wvec {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) (i : ↥(Aset X y mu)) : ℝ :=
-  Acal X y mu * ∑ l : ↥(Aset X y mu), (Gmat X y mu)⁻¹ i l
+def active {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (J : Finset (Fin m))
+    (s z : Observation m) (c a : ℝ) : Prop :=
+  0 < c ∧ J.Nonempty ∧ 0 < a ∧
+    (∀ j ∈ J, correlation X y μ j = s j * c) ∧
+    (∀ j, j ∉ J → |correlation X y μ j| < c) ∧
+    (∀ j ∈ J, s j = 1 ∨ s j = -1) ∧
+    (∀ j, j ∉ J → z j = 0) ∧
+    (∀ j ∈ J, innerSum (signedColumns X s j) (fitted (signedColumns X s) z) = 1) ∧
+    a ^ 2 * (∑ j, z j) = 1
 
-noncomputable def uA {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : Fin n → ℝ :=
-  ∑ i : ↥(Aset X y mu),
-    wvec X y mu i • (sgnc X y mu (i : Fin m) • X (i : Fin m))
+def meetingTimes {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a : ℝ) : Set ℝ :=
+  {t | 0 < t ∧ ∃ j, j ∉ J ∧
+    (t * (a - innerSum (X j) u) = c - correlation X y μ j ∨
+     t * (a + innerSum (X j) u) = c + correlation X y μ j)}
 
-noncomputable def avec {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) (j : Fin m) : ℝ := dotv (X j) (uA X y mu)
+def chosenStep {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a γ : ℝ) : Prop :=
+  (J ≠ Finset.univ ∧ IsLeast (meetingTimes X y μ u J c a) γ) ∨
+    (J = Finset.univ ∧ γ = c / a)
 
-noncomputable def gamset {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : Set ℝ :=
-  {t | ∃ j : Fin m, j ∉ Aset X y mu ∧
-    (((t = (Chat X y mu - currC X y mu j) / (Acal X y mu - avec X y mu j)) ∧ 0 < t) ∨
-      ((t = (Chat X y mu + currC X y mu j) / (Acal X y mu + avec X y mu j)) ∧ 0 < t))}
+inductive Reached {n m : ℕ} (X : Predictors n m) (y : Observation n) :
+    ℕ → Observation n → Prop
+  | zero : Reached X y 0 0
+  | advance {j : ℕ} {μ : Observation n} {J : Finset (Fin m)} {s z : Observation m}
+      {c a γ : ℝ} (before : Reached X y j μ) (atKnot : active X y μ J s z c a)
+      (step : chosenStep X y μ (direction X s z a) J c a γ) :
+      Reached X y (j + 1) (along μ γ (direction X s z a))
 
-noncomputable def ghat {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : ℝ :=
-  if Aset X y mu = Finset.univ then Chat X y mu / Acal X y mu else sInf (gamset X y mu)
+def ordinaryLeastSquares {n m : ℕ} (X : Predictors n m) (y : Observation n)
+    (J : Finset (Fin m)) (β : Observation m) : Prop :=
+  (∀ j ∈ J, correlation X y (fitted X β) j = 0) ∧ (∀ j, j ∉ J → β j = 0)
 
-noncomputable def gbar {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : ℝ := Chat X y mu / Acal X y mu
+noncomputable def explainedFraction {n : ℕ} (y μ : Observation n) : ℝ :=
+  1 - innerSum (y - μ) (y - μ) / innerSum y y
 
-noncomputable def nextMu {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) : Fin n → ℝ := mu + ghat X y mu • uA X y mu
-
-noncomputable def nextBeta {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (mu : Fin n → ℝ) (b : Fin m → ℝ) : Fin m → ℝ :=
-  fun j => b j +
-    if h : j ∈ Aset X y mu then
-      ghat X y mu * sgnc X y mu j * (Acal X y mu * ∑ l : ↥(Aset X y mu), (Gmat X y mu)⁻¹ ⟨j, h⟩ l)
-    else 0
-
-noncomputable def st {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ) :
-    ℕ → (Fin n → ℝ) × (Fin m → ℝ)
-  | 0 => (0, 0)
-  | k + 1 => (nextMu X y (st X y k).1, nextBeta X y (st X y k).1 (st X y k).2)
-
-noncomputable def muhat {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (k : ℕ) : Fin n → ℝ := (st X y k).1
-
-noncomputable def betahat {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (k : ℕ) : Fin m → ℝ := (st X y k).2
-
-noncomputable def betabar {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (k : ℕ) : Fin m → ℝ :=
-  fun j =>
-    if h : j ∈ Aset X y (muhat X y (k - 1)) then
-      ∑ l : ↥(Aset X y (muhat X y (k - 1))),
-        (Gmat X y (muhat X y (k - 1)))⁻¹ ⟨j, h⟩ l * dotv (X (l : Fin m)) y
-    else 0
-
-noncomputable def ghatk {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (k : ℕ) : ℝ := ghat X y (muhat X y (k - 1))
-
-noncomputable def gbark {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (k : ℕ) : ℝ := gbar X y (muhat X y (k - 1))
-
-noncomputable def rhok {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (k : ℕ) : ℝ := ghatk X y k / gbark X y k
-
-noncomputable def Xbeta {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (b : Fin m → ℝ) :
-    Fin n → ℝ := fun i => ∑ j, b j * X j i
-
-noncomputable def Rsq {n m : ℕ} (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (b : Fin m → ℝ) : ℝ := 1 - sqnv (y - Xbeta X b) / sqnv y
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ),
-    (∑ i, y i = 0) →
-    (∀ j, (∑ i, X j i = 0) ∧ (∑ i, (X j i) ^ 2 = 1)) →
-    LinearIndependent ℝ X →
-    ∀ k : ℕ, 0 < k → k ≤ m →
-      Rsq X y (betabar X y k) - Rsq X y (betahat X y k) =
-        ((1 - (rhok X y k) ^ 2) / (rhok X y k * (2 - rhok X y k))) *
-          (Rsq X y (betahat X y k) - Rsq X y (betahat X y (k - 1)))
+  ∀ (n m : ℕ) (X : Predictors n m) (y : Observation n),
+    standardized X → (∑ i, y i) = 0 → y ≠ 0 →
+    ∀ (k : ℕ) (μ : Observation n) (J : Finset (Fin m)) (s z : Observation m) (c a γ : ℝ),
+      k < m → Reached X y k μ → active X y μ J s z c a →
+      chosenStep X y μ (direction X s z a) J c a γ →
+      ∀ β : Observation m, ordinaryLeastSquares X y J β →
+        let previous := explainedFraction y μ
+        let current := explainedFraction y (along μ γ (direction X s z a))
+        let ordinary := explainedFraction y (fitted X β)
+        let ρ := γ / (c / a)
+        ordinary - current =
+          ((1 - ρ ^ 2) / (ρ * (2 - ρ))) * (current - previous) ∧ 0 ≤ ordinary - current
 
 end Audit.A3271s52
