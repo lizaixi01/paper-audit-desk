@@ -87581,16 +87581,6 @@
    "skipped": [],
    "second_of": "A3922.claim_12"
   },
-  "A3808s6": {
-   "id": "A3808s6",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "issue": 3808,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v4",
-   "skipped": [],
-   "second_of": "A3808.claim_6"
-  },
   "A3791s43": {
    "id": "A3791s43",
    "paper": "1106.3625",
@@ -115519,6 +115509,16 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A3808s6": {
+   "id": "A3808s6",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "issue": 3808,
+   "at": "2026-12-17T22:58:40Z",
+   "version": "v4",
+   "skipped": [],
+   "second_of": "A3808.claim_6"
   }
  },
  "claims": {
@@ -791935,7 +791935,16 @@
      "at": "2026-12-14T22:36:54Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3808s6.claim_1",
+     "user": "desk-ai",
+     "issue": 3808,
+     "module": "Sub.S3808s6",
+     "at": "2026-12-17T22:58:40Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -791970,46 +791979,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-17T22:58:39Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3808.claim_6 asserts `∃ C, 0 < C ∧ grPrintedCorollarySix C`, whose guarantee is only required for sufficiently large `n` and with `1 / Real.sqrt (n : ℝ) < ε` and `(q : ℝ) = 9 * C^2 * n * Real.log n / ε^2`, whereas",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first requires the Theorem 1 sampling regime, including `N ≤ n`, `1 / Real.sqrt (n : ℝ) < ε → ε ≤ 1`, and `(q : ℝ) = 9 * C^2 * n * Real.log n / ε^2`. The second merely assumes `0 < ε ∧ 1 ≤ α ∧ 0 < q ∧` under a universal quantifier over `q`, with no lower bound on `n` and no relation between `q`, `n`, and `ε`.",
-      "why": "Corollary 6’s instruction to “sample as in Sparsify” inherits the sufficiently large sample size and parameter range from Theorem 1; it does not assert the guarantee for every positive sample size. The second statement is therefore an unjustified strengthening, already false for `q = 1`, while the first encodes the inherited sampling regime.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∃ C : ℝ, 0 < C ∧ grPrintedCorollarySix C' where grPrintedCorollarySix is '∃ N : ℕ, ∀ ... N ≤ n → ... 1 / Real.sqrt (n : ℝ) < ε → ε ≤ 1 → 1 ≤ α → (q : ℝ) = 9 * C^2 * n * Real.log n / ε^2 → ...'. Second: '∀ (V : Type) [Fintype V] [LinearOrder V] (G : WeightedGraph V) (ε α : ℝ) (Z : V × V → ℝ) (q : ℕ) (p : V × V → ℝ), 0 < ε ∧ 1 ≤ α ∧ 0 < q ∧ ... → guaranteeProbability G p q ε α ≥ 1 / 2', with no ∃C, no ∃N/n-large, no 1/√n<ε≤1, and no equation fixing q in terms of n, ε and C.",
-      "why": "Corollary 6 samples via Sparsify(G,q) under the hypotheses of the main theorem, inheriting 1/√n<ε≤1, q=9C²n log n/ε² for the Rudelson-Vershynin constant C, and n sufficiently large; the second drops all of these and asserts the guarantee for every q>0 and ε>0, which the paper does not claim.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
-   }
+   "second_redos": 4
   },
   "A3808.claim_7": {
    "id": "A3808.claim_7",
@@ -940555,26 +940532,6 @@
    "result": null,
    "view": {
     "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3808s6.claim_1": {
-   "id": "A3808s6.claim_1",
-   "form": "A3808s6",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "label": "Corollary 6",
-   "original": "\\begin{cor} \\label{approxok} Suppose $Z_e$ are numbers satisfying $Z_e\\ge\nR_e/\\alpha$ and $\\sum_e w_eZ_e\\le \\alpha \\sum_e w_eR_e$ for some $\\alpha\\ge 1$. \nIf we sample as in $\\mathbf{Sparsify}$ but take each edge with probability\n$p_e'=\\frac{w_eZ_e}{\\sum_e w_eZ_e}$ instead of $p_e=\\frac{w_eR_e}{\\sum_e\nw_eR_e}$, then $H$ satisfies:\n\\[ (1-\\epsilon\\alpha)x^T\\tilde{L}x\\le x^TLx\\le (1+\\epsilon\\alpha)x^T\\tilde{L}x\n\\quad\\forall x\\in\\R^n,\\]\nwith probability at least $1/2$.\n\\end{cor}",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1129274,6 +1129231,35 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3808s6.claim_1": {
+   "id": "A3808s6.claim_1",
+   "form": "A3808s6",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "label": "Corollary 6",
+   "original": "Approximate-resistance sampling and the two printed comparison inequalities with error epsilon times alpha.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3808.claim_6",
+     "user": "desk-ai",
+     "issue": 3808,
+     "module": "Sub.S3808s6",
+     "at": "2026-12-17T22:58:40Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""

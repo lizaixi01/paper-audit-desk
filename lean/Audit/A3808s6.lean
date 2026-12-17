@@ -4,66 +4,61 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3808s6
 
-structure WeightedGraph (V : Type) [Fintype V] [LinearOrder V] where
-  graph : SimpleGraph V
-  edges : Finset (V × V)
-  edge_lt : ∀ e ∈ edges, e.1 < e.2
-  edge_adj : ∀ e ∈ edges, graph.Adj e.1 e.2
-  edge_iff : ∀ u v : V, graph.Adj u v ↔
-    ∃ e ∈ edges, (e.1 = u ∧ e.2 = v) ∨ (e.1 = v ∧ e.2 = u)
-  weight : V × V → ℝ
-  weight_pos : ∀ e ∈ edges, 0 < weight e
-  connected : graph.Connected
+open scoped BigOperators
 
-noncomputable def graphEnergy {V : Type} [Fintype V] [LinearOrder V]
-    (G : WeightedGraph V) (x : V → ℝ) : ℝ :=
-  ∑ e ∈ G.edges, G.weight e * (x e.1 - x e.2) ^ 2
+abbrev WeightMatrix (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+abbrev Edge (n : ℕ) := Fin n × Fin n
 
-noncomputable def effectiveResistance {V : Type} [Fintype V] [LinearOrder V]
-    (G : WeightedGraph V) (e : V × V) : ℝ :=
-  sInf {y : ℝ | ∃ x : V → ℝ, x e.1 - x e.2 = 1 ∧
-    (∑ u : V, x u) = 0 ∧ y = graphEnergy G x}
+noncomputable def laplacian {n : ℕ} (W : WeightMatrix n) : WeightMatrix n :=
+  Matrix.diagonal (fun u => ∑ v, W u v) - W
 
-def drawCount {V : Type} [Fintype V] [LinearOrder V]
-    (G : WeightedGraph V) (q : ℕ)
-    (f : Fin q → {e : V × V // e ∈ G.edges}) (e : V × V) : ℕ :=
-  (Finset.univ.filter fun i => (f i).1 = e).card
+def vertexDifference {n : ℕ} (u v : Fin n) : Fin n → ℝ :=
+  fun i => (if i = u then 1 else 0) - (if i = v then 1 else 0)
 
-noncomputable def sampledEnergy {V : Type} [Fintype V] [LinearOrder V]
-    (G : WeightedGraph V) (p : V × V → ℝ) (q : ℕ)
-    (f : Fin q → {e : V × V // e ∈ G.edges}) (x : V → ℝ) : ℝ :=
-  ∑ e ∈ G.edges,
-    (G.weight e * (drawCount G q f e : ℝ) / ((q : ℝ) * p e)) *
-      (x e.1 - x e.2) ^ 2
+noncomputable def resistance {n : ℕ} (P : WeightMatrix n) (e : Edge n) : ℝ :=
+  vertexDifference e.1 e.2 ⬝ᵥ P.mulVec (vertexDifference e.1 e.2)
 
-noncomputable def drawProbability {V : Type} [Fintype V] [LinearOrder V]
-    (G : WeightedGraph V) (p : V × V → ℝ) (q : ℕ)
-    (f : Fin q → {e : V × V // e ∈ G.edges}) : ℝ :=
-  ∏ i : Fin q, p (f i).1
+noncomputable def edges {n : ℕ} (W : WeightMatrix n) : Finset (Edge n) :=
+  open Classical in Finset.univ.filter (fun e => e.1 < e.2 ∧ 0 < W e.1 e.2)
 
-noncomputable def guaranteeProbability {V : Type} [Fintype V] [LinearOrder V]
-    (G : WeightedGraph V) (p : V × V → ℝ) (q : ℕ) (ε α : ℝ) : ℝ :=
-  ∑ f : Fin q → {e : V × V // e ∈ G.edges},
-    Set.indicator
-      {f : Fin q → {e : V × V // e ∈ G.edges} |
-        ∀ x : V → ℝ,
-          (1 - ε * α) * sampledEnergy G p q f x ≤ graphEnergy G x ∧
-          graphEnergy G x ≤ (1 + ε * α) * sampledEnergy G p q f x}
-      (fun f => drawProbability G p q f) f
+noncomputable def samplingLaw {n : ℕ} (W : WeightMatrix n) (Z : Edge n → ℝ) (e : Edge n) : ℝ :=
+  (W e.1 e.2 * Z e) / (∑ f ∈ edges W, W f.1 f.2 * Z f)
 
+def approximation {n : ℕ} (W P : WeightMatrix n) (Z : Edge n → ℝ) (α : ℝ) : Prop :=
+  (∀ e ∈ edges W, resistance P e / α ≤ Z e) ∧
+    (∑ e ∈ edges W, W e.1 e.2 * Z e) ≤ α * (∑ e ∈ edges W, W e.1 e.2 * resistance P e)
+
+noncomputable def sampledWeight {n q : ℕ} {W : WeightMatrix n} (p : Edge n → ℝ)
+    (s : Fin q → ↥(edges W)) (e : Edge n) : ℝ :=
+  (open Classical in
+    ((Finset.univ.filter (fun i => (s i).val = e)).card : ℝ)) * W e.1 e.2 / ((q : ℝ) * p e)
+
+noncomputable def energy {n : ℕ} (W : WeightMatrix n) (w : Edge n → ℝ) (x : Fin n → ℝ) : ℝ :=
+  ∑ e ∈ edges W, w e * (x e.1 - x e.2) ^ 2
+
+def printedGuarantee {n q : ℕ} {W : WeightMatrix n} (p : Edge n → ℝ) (s : Fin q → ↥(edges W))
+    (δ : ℝ) : Prop :=
+  ∀ x : Fin n → ℝ,
+    (1 - δ) * energy W (sampledWeight p s) x ≤ energy W (fun e => W e.1 e.2) x ∧
+    energy W (fun e => W e.1 e.2) x ≤ (1 + δ) * energy W (sampledWeight p s) x
+
+noncomputable def successMass {n q : ℕ} (W : WeightMatrix n) (Z : Edge n → ℝ) (δ : ℝ) : ℝ :=
+  open Classical in
+  ∑ s : Fin q → ↥(edges W),
+    if printedGuarantee (samplingLaw W Z) s δ then ∏ i, samplingLaw W Z (s i).val else 0
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [LinearOrder V]
-    (G : WeightedGraph V) (ε α : ℝ) (Z : V × V → ℝ)
-    (q : ℕ) (p : V × V → ℝ),
-    0 < ε ∧
-    1 ≤ α ∧
-    0 < q ∧
-    (∀ e ∈ G.edges, effectiveResistance G e / α ≤ Z e) ∧
-    (∑ e ∈ G.edges, G.weight e * Z e) ≤
-      α * (∑ e ∈ G.edges, G.weight e * effectiveResistance G e) ∧
-    (0 < ∑ e ∈ G.edges, G.weight e * Z e) ∧
-    (∀ e ∈ G.edges,
-      p e = (G.weight e * Z e) / (∑ f ∈ G.edges, G.weight f * Z f)) →
-    guaranteeProbability G p q ε α ≥ 1 / 2
+  ∃ (C : ℝ) (N : ℕ), 0 < C ∧ ∀ n ≥ N, ∀ W : WeightMatrix n,
+    0 < n → (∀ u v, W u v = W v u) → (∀ v, W v v = 0) → (∀ u v, 0 ≤ W u v) →
+    (∀ u v, Relation.ReflTransGen (fun a b => 0 < W a b) u v) →
+    ∀ P : WeightMatrix n,
+      let L := laplacian W
+      L * P * L = L → P * L * P = P →
+      (L * P).transpose = L * P → (P * L).transpose = P * L →
+      ∀ (ε α : ℝ), 1 / Real.sqrt (n : ℝ) < ε → ε ≤ 1 → 1 ≤ α →
+      ∀ Z : Edge n → ℝ, approximation W P Z α →
+      ∀ q : ℕ, 0 < q → (q : ℝ) = 9 * C ^ 2 * n * Real.log n / ε ^ 2 →
+        (1 / 2 : ℝ) ≤ successMass (q := q) W Z (ε * α)
 
 end Audit.A3808s6
