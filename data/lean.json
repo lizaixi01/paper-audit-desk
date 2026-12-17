@@ -98972,16 +98972,6 @@
     "effort": "unknown"
    }
   },
-  "A3819s6": {
-   "id": "A3819s6",
-   "paper": "2006.04779",
-   "user": "desk-ai",
-   "issue": 3819,
-   "at": "2026-12-16T05:08:40Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3819.claim_6"
-  },
   "A3485s3": {
    "id": "A3485s3",
    "paper": "1808.01195",
@@ -115315,6 +115305,16 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3225.claim_83"
+  },
+  "A3819s6": {
+   "id": "A3819s6",
+   "paper": "2006.04779",
+   "user": "desk-ai",
+   "issue": 3819,
+   "at": "2026-12-17T21:00:14Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3819.claim_6"
   }
  },
  "claims": {
@@ -801944,7 +801944,16 @@
      "at": "2026-12-15T00:27:14Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3819s6.claim_1",
+     "user": "desk-ai",
+     "issue": 3819,
+     "module": "Sub.S3819s6",
+     "at": "2026-12-17T21:00:14Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -801963,56 +801972,16 @@
    "frozen_at": "2026-12-15T00:27:14Z",
    "severity": "实质性",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Unknown identifier `State`\n\nNote: It is not possible to treat `State` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "type expected, got\n  (Action : (V : Type ?u.9) →\n  [CategoryTheory.Category.{?u.10, ?u.9} V] → (G : Type ?u.8) → [Monoid G] → Type (max (max ?u.9 ?u.8) ?u.10))",
-     "Unknown identifier `State`\n\nNote: It is not possible to treat `State` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "type expected, got\n  (Action : (V : Type ?u.18) →\n  [CategoryTheory.Category.{?u.19, ?u.18} V] → (G : Type ?u.17) → [Monoid G] → Type (max (max ?u.18 ?u.17) ?u.19))",
-     "Unknown identifier `State`"
-    ]
-   },
-   "second_redos": 2,
-   "second_redone": "2026-12-16T04:04:09Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：In claim_6, the inequality 'α/(1-γ) * ∑ s, DiscountedOccupancy (Mhat ω) (πstar ω) ρ γ s * CQLStatePenaltySelf (πstar ω) (β ω) s ≤ DiscountedReturn (Mhat ω) (πstar ω) ρ γ - DiscountedReturn (Mhat ω) (β ω) ρ γ' is part of ",
-     "禁止使用 sorry（第 164 行第 11 列：sorry)）"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The underbrace annotation of the printed ζ, '≥ α (1/(1-γ)) E_{s∼d^{π*}_M̂}[D_CQL(π*, π̂_β)(s)]', is a CONCLUSION in the first version — it is the first conjunct of the goal, derived from the hypothesis '(∀ ω, Good ω → Maximizes (CQLPenalizedObjective (Mhat ω) · (β ω) ρ γ α) (πstar ω))': 'α / (1 - γ) * ∑ s, DiscountedOccupancy (Mhat ω) (πstar ω) ρ γ s * CQLStatePenaltySelf (πstar ω) (β ω) s ≤ DiscountedReturn (Mhat ω) (πstar ω) ρ γ - DiscountedReturn (Mhat ω) (β ω) ρ γ'. In the second version the same inequality is a HYPOTHESIS: '(h_opt : J_pi_star_Mhat - J_pi_hat_beta_Mhat ≥ alpha / (1 - γ) * ∑ s, d_pi_star_Mhat s * D_CQL_def pi_star pi_hat_beta s)', and the paper's actual hypothesis (π* obtained by optimizing Equation 11, the penalized objective) is absent; the second version also has no 1−δ event (δ is only '0 < δ < 1'), leaves D_count, d_pi_star_Mhat (only '∑ s, d_pi_star_Mhat s = 1', no nonnegativity) and the four J-values unconnected to any MDP, counts, or concentration assumption",
-      "why": "The printed Theorem 3.6 reads 'Let π*(a|s) be the policy obtained by optimizing Equation 11. Then ... J(π*, M) ≥ J(π̂_β, M) − ζ with high probability 1 − δ, where ζ = 2(...) E_{s∼d^{π*}_M̂}[√|A|/√|D(s)| √(D_CQL+1)] − (J(π*, M̂) − J(π̂_β, M̂))' with the underbrace '≥ α (1/(1−γ)) E[D_CQL(π*, π̂_β)(s)]' asserted inside the displayed ζ; claim_6 reproduces exactly this structure (optimality hypothesis, good event of probability ≥ 1−δ with the paper's concentration assumptions and π̂_β the empirical behavior policy, and the underbrace inequality plus the bound as conclusions), while claim_1 turns the asserted annotation into an assumption, deletes the printed optimality hypothesis, the high-probability qualifier, and the identification of d^{π*}_M̂ and |D(s)| with the actual occupancy and counts.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '(∀ ω, Good ω → Maximizes (CQLPenalizedObjective (Mhat ω) · (β ω) ρ γ α) (πstar ω)) → ∀ ω, Good ω → (α / (1 - γ) * ∑ s, DiscountedOccupancy (Mhat ω) (πstar ω) ρ γ s * CQLStatePenaltySelf (πstar ω) (β ω) s ≤ DiscountedReturn (Mhat ω) (πstar ω) ρ γ - DiscountedReturn (Mhat ω) (β ω) ρ γ) ∧ (DiscountedReturn M (πstar ω) ρ γ ≥ DiscountedReturn M (β ω) ρ γ - Zeta ...)', with Zeta, occupancy, returns and counts defined from the actual MDPs. Second: 'h_opt : J_pi_star_Mhat - J_pi_hat_beta_Mhat ≥ alpha / (1 - γ) * ∑ s, d_pi_star_Mhat s * D_CQL_def pi_star pi_hat_beta s' is taken as a hypothesis on otherwise free reals J_pi_star_M, J_pi_star_Mhat, d_pi_star_Mhat and D_count, concluding 'J_pi_star_M ≥ J_pi_hat_beta_M - (2 * (...) * ∑ s, ... - (J_pi_star_Mhat - J_pi_hat_beta_Mhat))'. Thus the first makes optimizing πstar the hypothesis and the α-inequality a conclusion for defined returns, while the second assumes the α-inequality and disconnects the J, occupancy and count quantities.",
-      "why": "The paper states: 'Let π* be the policy obtained by optimizing Equation...' and 'J(π*, M) ≥ J(hatbehavior, M) - ζ with high probability 1 - δ, where ζ = ... - (J(π*, hatM) - J(hatbehavior, hatM))' with the printed annotation '≥ α/(1-γ) E[D_CQL]'. The first version follows that placement, whereas the second moves the annotation into hypothesis h_opt and leaves the returns unconnected.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T07:21:27Z",
-    "rule": 2
-   }
+   "second_redos": 3,
+   "second_redone": "2026-12-17T21:00:13Z"
   },
   "A3819.claim_7": {
    "id": "A3819.claim_7",
@@ -1002107,26 +1002076,6 @@
     "step": ""
    }
   },
-  "A3819s6.claim_1": {
-   "id": "A3819s6.claim_1",
-   "form": "A3819s6",
-   "paper": "2006.04779",
-   "user": "desk-ai",
-   "label": "Theorem 3.6",
-   "original": "Let $\\policy^*(\\ba|\\bs)$ be the policy obtained by optimizing Equation~\\ref{eqn:policy_optimality_main}. Then, the policy $\\policy^*(\\ba|\\bs)$ is a $\\zeta$-safe policy improvement over $\\hatbehavior$ in the actual MDP $M$, i.e., $J(\\policy^*, M) \\geq J(\\hatbehavior, M) - \\zeta$ with high probability $1 - \\delta$, where $\\zeta$ is given by, $$\\zeta = 2\\left({\\frac{C_{r, \\delta}}{1 - \\gamma} + \\frac{\\gamma R_{\\max} C_{T, \\delta}}{(1 - \\gamma)^2}}  \\right) \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[ \\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}} \\sqrt{ D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) + 1} \\right] - \\underbrace{\\left( J(\\policy^*, \\hat{M}) - J(\\hatbehavior, \\hat{M})  \\right)}_{\\geq \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) \\right]}$$",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3485s3.claim_1": {
    "id": "A3485s3.claim_1",
    "form": "A3485s3",
@@ -1129171,6 +1129120,35 @@
      "issue": 3225,
      "module": "Sub.S3225s83",
      "at": "2026-12-17T20:59:04Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3819s6.claim_1": {
+   "id": "A3819s6.claim_1",
+   "form": "A3819s6",
+   "paper": "2006.04779",
+   "user": "desk-ai",
+   "label": "Theorem 3.6",
+   "original": "Theorem 3.6 and Eq. (6), including probability 1 − δ and the empirical baseline.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3819.claim_6",
+     "user": "desk-ai",
+     "issue": 3819,
+     "module": "Sub.S3819s6",
+     "at": "2026-12-17T21:00:14Z",
      "nv": true
     }
    ],
