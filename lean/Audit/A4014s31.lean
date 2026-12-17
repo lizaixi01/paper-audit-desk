@@ -4,13 +4,14 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4014s31
 
+open PowerSeries
+
+private noncomputable def cubicCoefficient (n : ℕ) : ℚ :=
+  (Nat.factorial (3 * n) : ℚ) *
+    coeff n (PowerSeries.mk (fun j : ℕ => (1 : ℚ) / (Nat.factorial (3 * j) : ℚ)))⁻¹
+
 set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  (∀ n : ℕ, 0 < n → Odd n →
-    ∑ k ∈ Finset.range (n + 1), ((Nat.choose (3 * n) (3 * k) : ℤ)) * ((-1 : ℤ) ^ k) = 0) ∧
-  (∀ n' : ℕ, 0 < n' →
-    (∑ k ∈ Finset.range (2 * n' + 1), ((Nat.choose (3 * (2 * n')) (3 * k) : ℤ)) * ((-1 : ℤ) ^ k)
-      = 2 * ((-1 : ℤ) ^ n') * (3 : ℤ) ^ (3 * n' - 1)) ∧
-    (∑ k ∈ Finset.range (2 * n' + 1), ((Nat.choose (3 * (2 * n')) (3 * k) : ℤ)) * ((-1 : ℤ) ^ k) ≡ 0 [ZMOD 9]))
+  ∀ n : ℕ, ∃ z : ℤ, cubicCoefficient n = (z : ℚ) ∧ z ≡ (-1 : ℤ) ^ n [ZMOD 9]
 
 end Audit.A4014s31
