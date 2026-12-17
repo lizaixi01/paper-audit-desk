@@ -4,21 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3759s25
 
-def suppFinset {F : Type} [Field F] [DecidableEq F] {k : ℕ} (v : Fin k → F) : Finset (Fin k) :=
-  Finset.univ.filter fun i => v i ≠ 0
-def gammaJ {k h : ℕ} (Γ : Fin h → Finset (Fin k)) (J : Finset (Fin h)) (I : Finset (Fin k)) : Finset (Fin h) :=
-  J.filter fun j => ∃ i ∈ I, i ∈ Γ j
-def hasPerfectMatching {k h : ℕ} (Γ : Fin h → Finset (Fin k)) (I : Finset (Fin h)) (J : Finset (Fin k)) : Prop :=
-  ∃ f : Fin h → Fin k, (∀ i ∈ I, f i ∈ J ∧ f i ∈ Γ i) ∧ (∀ i ∈ I, ∀ i' ∈ I, f i = f i' → i = i') ∧ (∀ j ∈ J, ∃ i ∈ I, f i = j)
-def inGeneralPosition {F : Type} [Field F] {k h : ℕ} (cvec : Fin h → Fin k → F) (Γ : Fin h → Finset (Fin k)) : Prop :=
-  ∀ I : Finset (Fin h), ∀ J : Finset (Fin k), hasPerfectMatching Γ I J → LinearIndependent F (fun i : I => fun j : J => cvec i.1 j.1)
-def isEliminated {F : Type} [Field F] [DecidableEq F] {k h : ℕ} (cvec : Fin h → Fin k → F) (Γ : Fin h → Finset (Fin k)) (J : Finset (Fin h)) (mu : Fin h → F) (Ielim : Finset (Fin k)) : Prop :=
-  (∀ j ∈ J, mu j ≠ 0) ∧ Ielim = (J.biUnion Γ) \ suppFinset (∑ j ∈ J, mu j • cvec j)
+open Finset
+open scoped Classical
+
+private def generalPosition {K J : Type} [Field K] [Fintype J] [DecidableEq J]
+    {k : ℕ} (columns : J → Fin k → K) : Prop :=
+  ∀ (I : Finset (Fin k)) (B : Finset J),
+    (∃ matchEdge : I ≃ B, ∀ i : I, columns (matchEdge i).val i.val ≠ 0) →
+      Function.Bijective (fun a : B → K => fun i : I => ∑ j : B, columns j.val i.val * a j)
+
+private noncomputable def supportSet {K S : Type} [Field K] [Fintype S] (v : S → K) : Finset S :=
+  univ.filter (fun i => v i ≠ 0)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [DecidableEq F] (k h : ℕ) (Γ : Fin h → Finset (Fin k)) (cvec : Fin h → Fin k → F),
-    (∀ j, suppFinset (cvec j) = Γ j) → inGeneralPosition cvec Γ →
-    ∀ (J : Finset (Fin h)) (mu : Fin h → F) (Ielim : Finset (Fin k)),
-      isEliminated cvec Γ J mu Ielim →
-      ∀ I' : Finset (Fin k), I' ⊆ Ielim → I'.card < (gammaJ Γ J I').card
+  ∀ (K : Type) [Field K] [Fintype K] (J : Type) [Fintype J] [DecidableEq J]
+    (k : ℕ) (columns : J → Fin k → K), generalPosition columns →
+      ∀ (B : Finset J) (a : J → K) (erased : Finset (Fin k)),
+        (∀ j : J, j ∈ B ↔ a j ≠ 0) →
+        erased = (B.biUnion (fun j => supportSet (columns j))) \ supportSet (∑ j, a j • columns j) →
+        ∀ T ⊆ erased, T.card < (B.filter fun j => ∃ i ∈ T, columns j i ≠ 0).card
 
 end Audit.A3759s25

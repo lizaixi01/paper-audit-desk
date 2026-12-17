@@ -4,25 +4,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3770s57
 
-def turanAdjacency (r n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  fun i j => if i.val % r = j.val % r then 0 else 1
+open Finset Matrix Polynomial SimpleGraph
 
-def turanCliqueCount (r n s : ℕ) : ℕ :=
-  ((Finset.univ : Finset (Fin n)).powersetCard s).filter
-    (fun t => ∀ i ∈ t, ∀ j ∈ t,
-      i.val % r ≠ j.val % r ∨ i = j) |>.card
+private noncomputable def cliques (n r j : ℕ) : ℕ :=
+  Nat.card {s : Finset (Fin n) // (SimpleGraph.turanGraph n r).IsNClique j s}
 
-noncomputable def turanSpectralRadius (r n : ℕ) : ℝ :=
-  sSup {t : ℝ | ∃ v : Fin n → ℝ, v ≠ 0 ∧
-    (turanAdjacency r n).mulVec v = t • v}
-
-noncomputable def turanCharacteristicPolynomial (r n : ℕ) (x : ℝ) : ℝ :=
-  x ^ r - ∑ s ∈ Finset.Icc 2 r,
-    ((s - 1 : ℕ) : ℝ) * (turanCliqueCount r n s : ℝ) * x ^ (r - s)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (r n : ℕ) (x : ℝ), 0 < r → 0 < n →
-    IsGreatest {y : ℝ | turanCharacteristicPolynomial r n y = 0} x ↔
-      x = turanSpectralRadius r n
+  ∀ (n r : ℕ), 0 < r → r ≤ n → ∀ x : ℝ,
+    let graph := SimpleGraph.turanGraph n r
+    (graph.adjMatrix ℝ).charpoly.IsRoot x ↔
+      x ^ r - (∑ j ∈ Icc 2 r, ((j : ℝ) - 1) * (cliques n r j : ℝ) * x ^ (r - j)) = 0
 
 end Audit.A3770s57

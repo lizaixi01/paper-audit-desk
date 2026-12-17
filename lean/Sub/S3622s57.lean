@@ -6,45 +6,38 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3622s57
 
+open Finset Matrix Polynomial SimpleGraph
+
+private theorem clique_count {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (j : ℕ) :
+    (G.cliqueFinset j).card = Nat.card {s : Finset V // G.IsNClique j s} := by
+  calc
+    (G.cliqueFinset j).card = Nat.card {s : Finset V // s ∈ G.cliqueFinset j} :=
+      (Nat.card_eq_fintype_card.trans (Fintype.card_coe (G.cliqueFinset j))).symm
+    _ = _ := Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_cliqueFinset_iff)
+
+private noncomputable def rootSum (n r : ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.Icc 2 r, ((j : ℝ) - 1) *
+    (Nat.card {s : Finset (Fin n) // (SimpleGraph.turanGraph n r).IsNClique j s} : ℝ) * x ^ (r - j)
+
+private theorem sum_agrees (n r : ℕ) (x : ℝ) :
+    Audit.A3622.clSum (SimpleGraph.turanGraph n r) r x = rootSum n r x := by
+  unfold Audit.A3622.clSum Audit.A3622.kc rootSum
+  exact Finset.sum_congr rfl fun j _ => by rw [clique_count]
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3622.claim_57 ↔ Audit.A3622s57.claim_1 := by
-  have hnA : ¬ Audit.A3622.claim_57 := by
-    intro h
-    have hK : ((SimpleGraph.turanGraph 3 2).cliqueFinset 2).card = 2 := by
-      decide
-    have hsum : Audit.A3622.clSum (SimpleGraph.turanGraph 3 2) 2 0 = 2 := by
-      simp [Audit.A3622.clSum, Audit.A3622.kc, hK]
-      norm_num
-    have hchar :
-        ((SimpleGraph.turanGraph 3 2).adjMatrix ℝ).charpoly.eval 0 = 0 := by
-      norm_num [SimpleGraph.turanGraph, SimpleGraph.adjMatrix, Matrix.charpoly,
-        Matrix.det_fin_three, Matrix.det_fin_two]
-    have heq := h (n := 3) (r := 2) (by norm_num) (by norm_num) (x := 0)
-    have hzero : (0 : ℝ) ^ 2 =
-        Audit.A3622.clSum (SimpleGraph.turanGraph 3 2) 2 0 :=
-      heq.mp hchar
-    rw [hsum] at hzero
-    norm_num at hzero
-  have hnB : ¬ Audit.A3622s57.claim_1 := by
-    intro h
-    let K : ℕ → ℕ → ℕ → ℕ := fun _ _ _ => 0
-    have hx : (0 : ℝ) ^ 1 =
-        ∑ s ∈ Finset.Icc (2 : ℕ) 1,
-          ((s : ℝ) - 1) * (K 1 0 s : ℝ) * (0 : ℝ) ^ (1 - s) := by
-      simp [K]
-    have hall : ∀ y : ℝ,
-        y ^ 1 = ∑ s ∈ Finset.Icc (2 : ℕ) 1,
-          ((s : ℝ) - 1) * (K 1 0 s : ℝ) * y ^ (1 - s) → y ≤ 0 := by
-      intro y hy
-      have hy' : y = 0 := by
-        simpa [K] using hy
-      linarith
-    have hcon := h 0 1 K 0 1 (-1) hx hall (by norm_num)
-    have heq : (0 : ℝ) = 1 := hcon.2.1
-    norm_num at heq
+  unfold Audit.A3622.claim_57 Audit.A3622s57.claim_1
   constructor
-  · intro h
-    exact (hnA h).elim
-  · intro h
-    exact (hnB h).elim
+  · intro first n r hr hn x
+    letI : NeZero n := ⟨(hr.trans_le hn).ne'⟩
+    change _ ↔ x ^ r - rootSum n r x = 0
+    rw [sub_eq_zero, ← sum_agrees]
+    exact first n r hr hn x
+  · intro second n _ r hr hn x
+    have h := second n r hr hn x
+    change _ ↔ x ^ r - rootSum n r x = 0 at h
+    rw [sub_eq_zero, ← sum_agrees] at h
+    exact h
 
 end Sub.S3622s57

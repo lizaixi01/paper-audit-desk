@@ -6,43 +6,49 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3791s25
 
-theorem solution : Audit.A3791.claim_25 ↔ Audit.A3791s25.claim_1 := by
+open Finset
+open scoped Classical
+
+variable {K J : Type} [Field K] [Fintype J] [DecidableEq J] {k : ℕ} (C : J → Fin k → K)
+
+set_option maxHeartbeats 100000 in
+private theorem matching_agrees (I : Finset (Fin k)) (B : Finset J) :
+    Audit.A3791.perfect C I B ↔ ∃ f : I ≃ B, ∀ i : I, C (f i).val i.val ≠ 0 := by
+  unfold Audit.A3791.perfect Audit.A3791.hasMatch
   constructor
-  · intro hA
-    exfalso
-    have hGP : Audit.A3791.graphGP (fun (_ : Fin 0) (_ : Fin 0) => (0 : ZMod 2)) := by
-      intro I J hP
-      refine ⟨?_, ?_⟩
-      · intro a b _
-        funext i
-        exact Fin.elim0 i.1
-      · intro y
-        refine ⟨0, ?_⟩
-        funext i
-        exact Fin.elim0 i.1
-    have hElim : Audit.A3791.eliminated (fun (_ : Fin 0) (_ : Fin 0) => (0 : ZMod 2)) ∅ ∅ := by
-      refine ⟨fun _ => 0, ?_, ?_⟩
-      · simp [Audit.A3791.nz]
-      · simp [Audit.A3791.unionN, Audit.A3791.nz, Audit.A3791.combine]
-    have hgt := hA (ZMod 2) (Fin 0) 0 (fun _ _ => (0 : ZMod 2)) hGP ∅ ∅ hElim ∅ (Finset.empty_subset ∅)
-    simp [Audit.A3791.nbr] at hgt
-  · intro hB
-    exfalso
-    have hGP : Audit.A3791s25.inGeneralPosition (fun (_ : Fin 0) (_ : Fin 0) => (0 : ZMod 2)) (fun _ => ∅) := by
-      intro I J hmatch
-      rw [Fintype.linearIndependent_iff]
-      intro g _
-      intro i
-      exact Fin.elim0 i.1
-    have hSupp : ∀ j : Fin 0, Audit.A3791s25.suppFinset ((fun (_ : Fin 0) (_ : Fin 0) => (0 : ZMod 2)) j) = (fun _ => (∅ : Finset (Fin 0))) j := by
-      intro j
-      simp [Audit.A3791s25.suppFinset]
-    have hElim : Audit.A3791s25.isEliminated (fun (_ : Fin 0) (_ : Fin 0) => (0 : ZMod 2)) (fun _ => ∅) ∅ (fun _ => 0) ∅ := by
-      refine ⟨?_, ?_⟩
-      · intro j hj
-        simp at hj
-      · simp [Audit.A3791s25.suppFinset]
-    have hlt := hB (ZMod 2) 0 0 (fun _ => ∅) (fun _ _ => (0 : ZMod 2)) hSupp hGP ∅ (fun _ => 0) ∅ hElim ∅ (Finset.empty_subset ∅)
-    simp [Audit.A3791s25.gammaJ] at hlt
+  · rintro ⟨⟨f,hf,hE⟩,hc⟩
+    let g : I → B := fun i => ⟨f i,(hE i).1⟩
+    have hg : Function.Injective g := fun _ _ h => hf (congrArg Subtype.val h)
+    have hcard : Fintype.card I = Fintype.card B :=
+      (Fintype.card_coe I).trans (hc.trans (Fintype.card_coe B).symm)
+    let e := Equiv.ofBijective g ((Fintype.bijective_iff_injective_and_card g).mpr ⟨hg,hcard⟩)
+    exact ⟨e,fun i => (hE i).2⟩
+  · rintro ⟨f,hf⟩
+    exact ⟨⟨fun i => (f i).val,Subtype.val_injective.comp f.injective,fun i => ⟨(f i).property,hf i⟩⟩,
+      (Fintype.card_coe I).symm.trans ((Fintype.card_congr f).trans (Fintype.card_coe B))⟩
+
+private theorem support_agrees (a : J → K) (B : Finset J) :
+    Audit.A3791.nz a = B ↔ ∀ j : J, j ∈ B ↔ a j ≠ 0 := by
+  unfold Audit.A3791.nz
+  constructor
+  · intro h j
+    rw [← h, Finset.mem_filter, and_iff_right (Finset.mem_univ j)]
+  · intro h
+    ext j
+    rw [Finset.mem_filter, and_iff_right (Finset.mem_univ j)]
+    exact (h j).symm
+
+set_option maxHeartbeats 100000 in
+theorem solution : Audit.A3791.claim_25 ↔ Audit.A3791s25.claim_1 := by
+  unfold Audit.A3791.claim_25 Audit.A3791s25.claim_1
+  constructor
+  · intro first K _ _ J _ _ k C hG B a erased ha he T hT
+    have hvalid : Audit.A3791.graphGP C := fun I J' hm => hG I J' ((matching_agrees C I J').mp hm)
+    have hdel : Audit.A3791.eliminated C erased B := ⟨a,(support_agrees a B).mpr ha,he⟩
+    exact first K J k C hvalid erased B hdel T hT
+  · intro second K _ _ J _ _ k C hG erased B hE T hT
+    obtain ⟨a,ha,he⟩ := hE
+    exact second K J k C (fun I J' hm => hG I J' ((matching_agrees C I J').mpr hm))
+      B a erased ((support_agrees a B).mp ha) he T hT
 
 end Sub.S3791s25
