@@ -4,16 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3649s19
 
-def has_two_low_degree {n : ℕ} (deg : Fin n → ℕ) (d : ℕ) : Prop :=
-  ∃ (S : Finset (Fin n)), S.card = 2 ∧
-    (∀ v ∈ S, deg v = d) ∧
-    (∀ v ∉ S, deg v = d + 1)
+open Finset Matrix SimpleGraph
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (hn : n ≥ 4) (deg : Fin n → ℕ) (m : ℕ) (μ : ℝ),
-  has_two_low_degree deg (n - 2) →
-  (∑ v : Fin n, (deg v : ℕ)) = 2 * m →
-  (2 * m = n ^ 2 - n - 2) →
-  μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 + 2 * (n : ℝ) - 7)) / 2
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj],
+    let n := Fintype.card V
+    let m := G.edgeFinset.card
+    4 ≤ n → (univ.filter (fun v => G.degree v = n - 1)).card = n - 2 →
+    (univ.filter (fun v => G.degree v = n - 2)).card = 2 →
+      ∃ j : V, 1 / (2 * (m : ℝ) + 2 * n) + 2 * (m : ℝ) / n <
+        (G.isHermitian_adjMatrix ℝ).eigenvalues j
 
 end Audit.A3649s19
