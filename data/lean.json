@@ -111837,6 +111837,22 @@
     "harness_signal": "DSH_SESSION_ID",
     "harness_confidence": "medium"
    }
+  },
+  "A6006": {
+   "id": "A6006",
+   "paper": "1910.05575",
+   "user": "ff66ccff",
+   "issue": 6006,
+   "at": "2026-12-17T06:06:17Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1094194,6 +1094210,95 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6006.claim_1": {
+   "id": "A6006.claim_1",
+   "form": "A6006",
+   "paper": "1910.05575",
+   "user": "ff66ccff",
+   "label": "Theorem 2.2",
+   "original": "Let $C(\\textbf{X}_{n+1})$ be such as in \\cref{def:dist_split}. If both $F(y|\\x)$ and $\\hF(y|\\x)$ are continuous for every $\\x \\in \\mathcal{X}$, then\n1-\\alpha \\leq \\mathbb{P}(Y_{n+1} \\in C(\\textbf{X}_{n+1})) \\leq 1-\\alpha+\\frac{1}{n+1}.",
+   "plain": "读法：数据 (X_i,Y_i)（i=1..n+1）i.i.d. 取自联合律 ν（ℝ×ℝ 上的概率测度）；F 是 ν 的条件 CDF（IsCondCDF：对每个 y，F(·,y) 可测、取值 [0,1]，且对任意可测 s，∫_s F(x,y) dν_X = ν(s×(−∞,y])，ν_X 为 ν 在 X 上的边缘），且 F 对每个 x 连续。F̂ 来自独立的 D′：Ω′ 为任意类型、P′ 为 Ω′ 上任意概率测度、Fhat: Ω′→ℝ→ℝ→ℝ 对每个 ω′、x 连续；即估计器是与数据独立的任意随机函数，不限定具体形式。P = ν^{⊗(n+1)} ⊗ P′。校准集 T={F̂(Y_i|X_i): i=1..n}（i≠n+1）；Dist-split 带 C(x)={y: q(α/2;T) ≤ F̂(y|x) ≤ q(1−α/2;T)}，q 为经验分位数（sInf 定义，同 Definition 2.1）。结论：1−α ≤ P(Y_{n+1}∈C(X_{n+1})) ≤ 1−α+1/(n+1)。附证伪：n=1、α=3/10、ν 为单位正方形上的均匀乘积测度、F=F̂=clamp 到 [0,1]，此时覆盖概率为 0 < 1−α（印刷版的分位数水平有 off-by-one，见 fix-report.md）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 6006,
+    "at": "2026-12-17T06:06:17Z",
+    "module": "Audit.A6006",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6006.claim_2": {
+   "id": "A6006.claim_2",
+   "form": "A6006",
+   "paper": "1910.05575",
+   "user": "ff66ccff",
+   "label": "Theorem 2.5",
+   "original": "Let $C_n(\\X_{n+1})$ be the prediction band in \\cref{def:dist_split} and $C^*(\\X_{n+1})$ be the optimal prediction interval according to\nL((a,b),Y_{n+1}) &= \\alpha (b-a)+(a-\\nY)_{+} + (\\nY-b)_{+}.\nUnder \\cref{ass:consistent_cde,ass:continuity},\n\\lambda(C_n(\\X_{n+1}) \\Delta C^*(\\X_{n+1})) & = o_{\\P}(1),\nwhere $\\lambda$ is the Lebesgue measure.",
+   "plain": "读法：ν 为 ℝ×ℝ 上的概率测度，F 为 ν 的条件 CDF（同 claim_1）。Assumption 2.4 按印刷版读：F 对每个 x 可微，且存在 M>0 使对每个 x，在 q(α/2)、q(1−α/2) 的 M-邻域内 dF/dy ≥ 1/M（q 为 sInf{y: β ≤ F(x,y)} 分位数）。D′ 的估计器随样本量变化：Fhat n: Ω′_n→ℝ→ℝ→ℝ，P′_n 为 Ω′_n 上的概率测度。Assumption 2.3 读作：存在 η_n, ρ_n→0 使 P_n(η_n ≤ E[sup_y (F̂_n(y|X)−F(y|X))² | F̂_n]) ≤ ρ_n（条件期望用对 ν 在 X 上边缘积分写成，因 D′ 与数据独立）。P_n = ν^{⊗(n+1)} ⊗ P′_n。C_n 为 Definition 2.1 的带（α/2、1−α/2 经验分位数）；C* 为印刷版损失 L((a,b),y)=α(b−a)+(a−y)_+ +(y−b)_+ 的条件期望损失（用 F 写成 ∫_{(−∞,a]} F(x,s)ds + ∫_{(b,∞)} (1−F(x,s))ds）在 a≤b 上取最小的区间（Cstar 为落在某个最优区间内的点）。结论：对每个 ε>0，P_n(λ(C_n Δ C*)>ε) → 0，λ 为 Lebesgue 测度（volume 的 toReal），Δ 为对称差。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "未证：C_n 的极限 [F⁻¹(α/2), F⁻¹(1−α/2)]（Lemma 3.15）、经验分位数的一致收敛、F⁻¹ 的 Lipschitz 下界（Assumption 2.4）与 sup_y|F̂−F| 的收敛（Assumption 2.3）所需的经验过程/分位数过程定理本包未形式化。另：印刷版把系数 α 的损失与 α/2 分位数混在一起；按 L 的最优区间（正则情形）是 [F⁻¹(α), F⁻¹(1−α)]，与 C_n 的极限区间对称差长度为 α>0，故印刷版命题本身可疑；原文照原样保留，未擅自修改。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6006.claim_3": {
+   "id": "A6006.claim_3",
+   "form": "A6006",
+   "paper": "1910.05575",
+   "user": "ff66ccff",
+   "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.10 (ii))",
+   "original": "$$d_g^2(\\x_a,\\x_b)=\\sum_{y \\in \\mathcal{Y}} \\left(\\widehat{\\P}(Y=y|\\x_a)-\\widehat{\\P}(Y=y|\\x_b)\\right)^2.$$\nTheorems analogous to those presented in the last section hold in the classification setting as well.\nif $\\sim'$ is any other equivalence relation such that $\\x_a \\sim' \\x_b$ implies that $t^*(\\x_a,\\alpha)=t^*(\\x_b,\\alpha)$ for every $\\alpha \\in (0,1)$, then $\\x_a \\sim' \\x_b \\Rightarrow \\x_a \\sim \\x_b$.",
+   "plain": "读法：标签集 Y 为任意离散集（Lean 里用任意类型 ι 表示），概率向量 p: ι→ℝ 满足 p_y ≥ 0 且 ∑'_y p_y = 1（∑' 为可数和）；profile g_p(t)=∑'_{y: t ≤ p_y} p_y（Definition 3.7 的离散版，对应印刷版 g_x(t)=∫_{f_x ≥ t} f_x）；oracle 截断 t*(p,α)=sSup{t: 1−α ≤ g_p(t)}；印刷版 profile 距离 d_g²(p,q)=∑'_y (p_y−q_y)²。Theorem 3.10(ii) 的类比：对任意等价关系 ~′（r: (ι→ℝ)→(ι→ℝ)→Prop，Equivalence r），若 a ~′ b 蕴含对所有 α∈(0,1) 有 t*(a,α)=t*(b,α)，则 a ~′ b ⇒ d_g²(a,b)=0。附证伪：取两个类别的 p=(1,0)、q=(0,1)（都满足概率向量），~′ 取 profile 相等（等价关系，蕴含截断相等），但 d_g²=2≠0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "ff66ccff",
+    "issue": 6006,
+    "at": "2026-12-17T06:06:17Z",
+    "module": "Audit.A6006",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,

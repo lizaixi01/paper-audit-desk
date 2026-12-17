@@ -1610,8 +1610,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1096,
-   "todo": 70,
-   "wait": 593,
+   "todo": 67,
+   "wait": 596,
    "done": 144,
    "act_papers": 35,
    "claimed": 0,
@@ -3605,22 +3605,19 @@
      "title": "Flexible distribution-free conditional predictive bands using density estimators",
      "rows": [
       {
-       "id": "A3678.claim_1",
-       "k": "disputed",
-       "label": "Theorem 2.2",
-       "why": "The paper says: 'If both $F(y|\\x)$ and $\\hF(y|\\x)$ are continuous for every $\\x \\in \\mathcal{X}$, then $1-\\alpha \\leq \\mathbb{P}(Y_{n+1} \\in C(\\textbf{X}_{n+1})) \\leq 1-\\alpha+\\frac{1}{n+1}$', where F is the conditional distribution of the data and $\\hF$ is fitted on the independent half $\\mathbb{D}"
+       "id": "A6006.claim_1",
+       "k": "pending",
+       "label": "Theorem 2.2"
       },
       {
-       "id": "A3678.claim_2",
-       "k": "disputed",
-       "label": "Theorem 2.5",
-       "why": "Theorem 2.5 as printed states: 'Under \\cref{ass:consistent_cde,ass:continuity}, $\\lambda(C_n(\\X_{n+1}) \\Delta C^*(\\X_{n+1})) = o_{\\P}(1)$, where $\\lambda$ is the Lebesgue measure.' The Lean contains no sample size n, no prediction band C_n, no symmetric difference or Lebesgue measure, no convergence"
+       "id": "A6006.claim_2",
+       "k": "pending",
+       "label": "Theorem 2.5"
       },
       {
-       "id": "A3678.claim_3",
-       "k": "disputed",
-       "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.10 (ii))",
-       "why": "The paper only asserts 'Theorems analogous to those presented in the last section hold in the classification setting as well', with Theorem 3.10 (ii) reading 'if $\\sim'$ is any other equivalence relation such that $\\x_a \\sim' \\x_b$ implies that $t^*(\\x_a,\\alpha)=t^*(\\x_b,\\alpha)$ for every $\\alpha \\"
+       "id": "A6006.claim_3",
+       "k": "pending",
+       "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.10 (ii))"
       }
      ],
      "missing": [
@@ -3632,56 +3629,77 @@
        "id": "A3541.claim_1",
        "label": "Theorem 2.2",
        "why": "The paper says: \"If both $F(y|\\x)$ and $\\hF(y|\\x)$ are continuous for every $\\x \\in \\mathcal{X}$, then $1-\\alpha \\leq \\mathbb{P}(Y_{n+1} \\in C(\\textbf{X}_{n+1})) \\leq 1-\\alpha+\\frac{1}{n+1}$\", with C the Dist-split band built from q(.5α;T(D)) and q(1−.5α;T(D)) of the n i.i.d. scores F̂(Y_i|X_i) (F̂ fitted on the independent half D'). The Lean replaces i.i.d.-ness by mere pairwise symmetry μ{U_i ≤ U_j} = μ{U_j ≤ U_i}, which does not make the rank of U_{n+1} uniform, and it also omits measurabilit",
-       "replacement": "A3678",
+       "replacement": "A6006",
        "matched": true
       },
       {
        "id": "A3541.claim_3",
        "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.10 (ii))",
        "why": "Section 3.1 only prints \"Theorems analogous to those presented in the last section hold in the classification setting as well.\", for a general discrete 𝒴, and Theorem 3.10 (ii) is stated for continuous densities with the equivalence-relation formulation. The Lean instantiates only a two-element label set (binary, not multiclass) and drops the ∼' formulation, and it defines the oracle cutoff as sSup{t : profile ≥ 1−α}, which hits the Mathlib junk value sSup ∅ = 0 whenever 1−α > max_y p y (e.g. p ",
-       "replacement": "A3678",
+       "replacement": "A6006",
        "matched": true
       },
       {
        "id": "A3602.claim_1",
        "label": "Theorem 2.2",
        "why": "Theorem 2.2 states: 'Let C(X_{n+1}) be such as in Definition 2.1. If both F(y|x) and F̂(y|x) are continuous for every x ∈ X, then 1-α ≤ ℙ(Y_{n+1} ∈ C(X_{n+1})) ≤ 1-α + 1/(n+1).' The Lean code completely replaces the data (X_i, Y_i), the conditional CDF estimator F̂, the true conditional distribution F, and the prediction band C(X_{n+1}) with an ad-hoc rank statement on arbitrary pairwise-symmetric random variables U_i.",
-       "replacement": "A3678",
+       "replacement": "A6006",
        "matched": true
       },
       {
        "id": "A3602.claim_2",
        "label": "Theorem 2.5",
        "why": "Theorem 2.5 states: 'Under Assumptions 2.3, 2.4, λ(C_n(X_{n+1}) Δ C*(X_{n+1})) = o_ℙ(1), where λ is the Lebesgue measure.' The Lean statement discards the sample size n, the conditional density estimator, the asymptotic convergence in probability, and Assumptions 2.3 and 2.4, replacing the theorem with an elementary calculus minimization for the uniform distribution on (0, 1).",
-       "replacement": "A3678",
+       "replacement": "A6006",
        "matched": true
       },
       {
        "id": "A3602.claim_3",
        "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.10 (ii))",
        "why": "The paper states (ii): \"if $\\sim'$ is any other equivalence relation such that $\\x_a \\sim' \\x_b$ implies that $t^*(\\x_a,\\alpha)=t^*(\\x_b,\\alpha)$ for every $\\alpha \\in (0,1)$, then $\\x_a \\sim' \\x_b \\Rightarrow \\x_a \\sim \\x_b$\", under \"Assume that $\\hf(y|\\x)=f(y|\\x)$ is continuous as a function of $y$ for every $\\x \\in \\mathcal{X}$\". Lean drops the $\\sim'$ quantifier and that hypothesis, replacing them by direct pairwise equality of its invented tstar2. The classification section says only \"If th",
-       "replacement": "A3678",
+       "replacement": "A6006",
        "matched": true
       },
       {
        "id": "A3661.claim_1",
        "label": "Theorem 2.2",
        "why": "The printed theorem says only: \"If both $F(y|\\x)$ and $\\hF(y|\\x)$ are continuous for every $\\x \\in \\mathcal{X}$, then $1-\\alpha \\leq \\mathbb{P}(Y_{n+1} \\in C(\\textbf{X}_{n+1})) \\leq 1-\\alpha+\\frac{1}{n+1}$.\" The Lean silently adds two hypotheses that the print does not have: full CDF axioms for F̂ (monotonicity and limits, not just continuity) and atomlessness of the response marginal, i.e. it repairs the printed statement. Moreover the empirical quantiles of Definition 2.1, q(.5α;T) and q(1−.5α",
-       "replacement": "A3678",
+       "replacement": "A6006",
        "matched": true
       },
       {
        "id": "A3661.claim_2",
        "label": "Theorem 2.5",
        "why": "Theorem 2.5 as printed states: \"Under \\cref{ass:consistent_cde,ass:continuity}, $\\lambda(C_n(\\X_{n+1}) \\Delta C^*(\\X_{n+1})) = o_{\\P}(1)$, where $\\lambda$ is the Lebesgue measure.\" The Lean contains no sample size n, no estimator F̂, no Assumptions 2.3/2.4, no symmetric difference and no convergence in probability; it is a static optimality statement for one fixed distribution (Uniform(0,1)), so it does not formalise the theorem at all. It is also mathematically false for the printed loss α(b−a)",
-       "replacement": "A3678",
+       "replacement": "A6006",
        "matched": true
       },
       {
        "id": "A3661.claim_3",
        "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.10 (ii))",
        "why": "Section 3.1 only asserts in prose: \"Theorems analogous to those presented in the last section hold in the classification setting as well.\" — there is no numbered result there, and Theorem 3.10 (ii) is stated for continuous densities on 𝒴 = ℝ with an arbitrary equivalence relation ~'. The Lean fixes |𝒴| = 2 instead of a general discrete label space and replaces the quantifier over equivalence relations by a single pairwise implication. Worse, the asserted analogue is false with the printed classi",
-       "replacement": "A3678",
+       "replacement": "A6006",
+       "matched": true
+      },
+      {
+       "id": "A3678.claim_1",
+       "label": "Theorem 2.2",
+       "why": "The paper says: 'If both $F(y|\\x)$ and $\\hF(y|\\x)$ are continuous for every $\\x \\in \\mathcal{X}$, then $1-\\alpha \\leq \\mathbb{P}(Y_{n+1} \\in C(\\textbf{X}_{n+1})) \\leq 1-\\alpha+\\frac{1}{n+1}$', where F is the conditional distribution of the data and $\\hF$ is fitted on the independent half $\\mathbb{D}'$. In the Lean, F is a completely free continuous function with no link to ν (it is never required to be the conditional CDF of ν), and ν may be atomic, so the score distribution can have ties; the c",
+       "replacement": "A6006",
+       "matched": true
+      },
+      {
+       "id": "A3678.claim_2",
+       "label": "Theorem 2.5",
+       "why": "Theorem 2.5 as printed states: 'Under \\cref{ass:consistent_cde,ass:continuity}, $\\lambda(C_n(\\X_{n+1}) \\Delta C^*(\\X_{n+1})) = o_{\\P}(1)$, where $\\lambda$ is the Lebesgue measure.' The Lean contains no sample size n, no prediction band C_n, no symmetric difference or Lebesgue measure, no convergence in probability, and neither Assumption 2.3 nor 2.4; it instead asserts a fixed-sample optimality statement for the single distribution Uniform(0,1). Moreover the written statement is false: with loss",
+       "replacement": "A6006",
+       "matched": true
+      },
+      {
+       "id": "A3678.claim_3",
+       "label": "Section 3.1 (Multiclass classification analogue of Theorem 3.10 (ii))",
+       "why": "The paper only asserts 'Theorems analogous to those presented in the last section hold in the classification setting as well', with Theorem 3.10 (ii) reading 'if $\\sim'$ is any other equivalence relation such that $\\x_a \\sim' \\x_b$ implies that $t^*(\\x_a,\\alpha)=t^*(\\x_b,\\alpha)$ for every $\\alpha \\in (0,1)$, then $\\x_a \\sim' \\x_b \\Rightarrow \\x_a \\sim \\x_b$'. The Lean fixes the label space to exactly two classes (the paper's $\\mathcal{Y}$ is an arbitrary discrete set) and replaces the arbitrary",
+       "replacement": "A6006",
        "matched": true
       }
      ],
@@ -3692,8 +3710,8 @@
       0,
       0
      ],
-     "todo": 3,
-     "wait": 0,
+     "todo": 0,
+     "wait": 3,
      "done": 0,
      "act": true
     },
