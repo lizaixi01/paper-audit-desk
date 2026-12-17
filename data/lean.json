@@ -86271,16 +86271,6 @@
    "skipped": [],
    "second_of": "A3829.claim_3"
   },
-  "A3825s17": {
-   "id": "A3825s17",
-   "paper": "quant-ph/0106052",
-   "user": "desk-ai",
-   "issue": 3825,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3825.claim_17"
-  },
   "A3791s9": {
    "id": "A3791s9",
    "paper": "1106.3625",
@@ -86720,16 +86710,6 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3835.claim_55"
-  },
-  "A3808s10": {
-   "id": "A3808s10",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "issue": 3808,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v4",
-   "skipped": [],
-   "second_of": "A3808.claim_10"
   },
   "A3806s9": {
    "id": "A3806s9",
@@ -103762,16 +103742,6 @@
    "skipped": [],
    "second_of": "A2887.claim_2"
   },
-  "A3828s20": {
-   "id": "A3828s20",
-   "paper": "quant-ph/0106052",
-   "user": "desk-ai",
-   "issue": 3828,
-   "at": "2026-12-16T10:15:11Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3828.claim_20"
-  },
   "A3770s31": {
    "id": "A3770s31",
    "paper": "math/0612461",
@@ -115367,6 +115337,36 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3649.claim_30"
+  },
+  "A3825s17": {
+   "id": "A3825s17",
+   "paper": "quant-ph/0106052",
+   "user": "desk-ai",
+   "issue": 3825,
+   "at": "2026-12-17T21:58:33Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3825.claim_17"
+  },
+  "A3808s10": {
+   "id": "A3808s10",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "issue": 3808,
+   "at": "2026-12-17T21:58:33Z",
+   "version": "v4",
+   "skipped": [],
+   "second_of": "A3808.claim_10"
+  },
+  "A3828s20": {
+   "id": "A3828s20",
+   "paper": "quant-ph/0106052",
+   "user": "desk-ai",
+   "issue": 3828,
+   "at": "2026-12-17T21:58:33Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3828.claim_20"
   }
  },
  "claims": {
@@ -792349,7 +792349,16 @@
      "at": "2026-12-14T22:36:54Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3808s10.claim_1",
+     "user": "desk-ai",
+     "issue": 3808,
+     "module": "Sub.S3808s10",
+     "at": "2026-12-17T21:58:33Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -792384,46 +792393,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-17T21:58:32Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first bounds the specific `grResistance P u v` for finite graphs under `grMaxConductance G wmax` and `grMoorePenrose (grLaplacian G) P`, whereas the second asserts the same bound for an arbitrary `R : V → V → ℝ` usin",
-     "禁止使用 sorry（第 61 行第 11 列：sorry)）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: `grGraphConnected G → grMaxConductance G wmax → grMoorePenrose (grLaplacian G) P → ∀ u v : Fin n, 2 / ((n : ℝ) * wmax) ≤ grResistance P u v`, where `grResistance P u v = grQuadratic P (grVertexDifference u v)`. Second: `(connected : Prop) (positive_weights : Prop) ... connected → positive_weights → ∀ u v : V, R u v ≥ 2 / (n * w_max)`; here `R : V → V → ℝ` is unrelated to `w : G → ℝ` or any pseudoinverse, `n` is an arbitrary real rather than the vertex count, and `connected` and `positive_weights` are unconstrained propositions.",
-      "why": "The paper defines R_uv as the effective resistance (χ_u−χ_v)^T L^+ (χ_u−χ_v) in a connected finite weighted undirected graph, with w_max its maximum edge weight; the first statement encodes these definitions and the printed universal quantifier over u,v. The second instead assumes the desired lower bound for an arbitrary function R, so it does not formalise the paper’s result.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First binds resistance to the graph: 'grGraphConnected G → grMaxConductance G wmax → grMoorePenrose (grLaplacian G) P → ∀ u v : Fin n, 2 / ((n : ℝ) * wmax) ≤ grResistance P u v'. Second leaves everything unrelated: '∀ (G V : Type) (w : G → ℝ) (R : V → V → ℝ) (n : ℝ) (w_max : ℝ) (connected : Prop) (positive_weights : Prop), connected → positive_weights → ∀ u v : V, R u v ≥ 2 / (n * w_max)', quantifying over arbitrary independent R, w, n, w_max and truth-values for connected/positive_weights.",
-      "why": "The paper defines n=|V|, w_max as the maximum edge weight, and R_uv=(χ_u-χ_v)^T L^+ (χ_u-χ_v) for the connected weighted graph G, all of which the first statement encodes. The second severs all these links, so it asserts a lower bound for every arbitrary function R and does not state the proposition.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
-   }
+   "second_redos": 4
   },
   "A3808.claim_11": {
    "id": "A3808.claim_11",
@@ -802516,7 +802493,16 @@
      "at": "2026-12-15T00:27:14Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3825s17.claim_1",
+     "user": "desk-ai",
+     "issue": 3825,
+     "module": "Sub.S3825s17",
+     "at": "2026-12-17T21:58:33Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -802551,46 +802537,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-17T21:58:32Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_17` requires `bsPrintedMixedFidelity ρ ρ = 1` under `bsDensity ρ`, whereas `claim_1` only asserts `fidelity ρ σ hρ = (Matrix.trace (psdSqrt ρ hρ * σ * psdSqrt ρ hρ)) ^ 2` (with extra Hermiticity/nonnegativity/trac",
-     "禁止使用 admit（第 16 行第 61 列：-- which is not one.  Hence `claim_17` and `claim_1` do not admit a）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The conclusions differ in kind and in the quantified variables. Audit.A3825.claim_17 quantifies only one matrix and asserts a value: \"∀ (d : ℕ) (ρ : Matrix (Fin d) (Fin d) ℂ), bsDensity ρ → bsPrintedMixedFidelity ρ ρ=1\", i.e. ((CFC.sqrt ρ * ρ * CFC.sqrt ρ).trace.re)^2 = 1, using the hypotheses ρ.PosSemidef ∧ ρ.trace = 1. Audit.A3825s17.claim_1 quantifies two independent matrices and asserts only a definitional unfolding: \"∀ (d : ℕ) (ρ σ : Matrix (Fin d) (Fin d) ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (_hρnn ...) (_hσnn ...) (_hρtr : Matrix.trace ρ = 1) (_hσtr : Matrix.trace σ = 1), fidelity ρ σ hρ = (Matrix.trace (psdSqrt ρ hρ * σ * psdSqrt ρ hρ)) ^ 2\" — since `fidelity ρ σ hρ` is *defined* as exactly that right-hand side, this is `rfl` and all six hypotheses (including the trace-1 and positivity ones, marked unused) are irrelevant; it never specialises σ to ρ and never asserts the value 1.",
-      "why": "Section I defines F = (tr(√ρ σ √ρ))² as the probability that the output passes the test of being equal to the input, so the content to be formalised is that this printed fidelity of a density operator with itself equals 1 (tr ρ = 1, √ρ ρ √ρ = ρ², tr = 1); the first statement says exactly that, while the second is a vacuous restatement of its own definition for arbitrary ρ, σ and carries no information about the value 1 or about σ = ρ.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∀ (d : ℕ) (ρ : Matrix (Fin d) (Fin d) ℂ), bsDensity ρ → bsPrintedMixedFidelity ρ ρ=1', with the second argument set equal to ρ and conclusion '=1'. Second: '∀ (d : ℕ) (ρ σ : Matrix (Fin d) (Fin d) ℂ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) ..., fidelity ρ σ hρ = (Matrix.trace (psdSqrt ρ hρ * σ * psdSqrt ρ hρ)) ^ 2', quantifying independent ρ,σ with no σ=ρ specialisation and no '=1' conclusion; its RHS is just the definition of 'fidelity'.",
-      "why": "Section I describes fidelity as the probability that output passes a test for equality with the input, i.e. the self-fidelity claim F(ρ,ρ)=1 formalised by the first statement. The second merely restates the general definition for arbitrary ρ,σ tautologically, losing both the identical-state specialisation and the =1 conclusion.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
-   }
+   "second_redos": 4
   },
   "A3825.claim_18": {
    "id": "A3825.claim_18",
@@ -804760,7 +804714,16 @@
      "at": "2026-12-15T01:21:44Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3828s20.claim_1",
+     "user": "desk-ai",
+     "issue": 3828,
+     "module": "Sub.S3828s20",
+     "at": "2026-12-17T21:58:33Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -804825,10 +804788,10 @@
     "publish_at": "2026-12-15T12:06:47Z"
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
    "vacuous_equiv": [
     {
@@ -804842,41 +804805,8 @@
      "revoked_at": "2026-12-16T07:50:58Z"
     }
    ],
-   "second_redos": 1,
-   "second_redone": "2026-12-16T09:42:15Z",
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "Audit.A3828 models the exact product distribution over Fin (m*n) → Fin out induced by transition probabilities P : Fin d → Fin out → ℝ on a δ₁-typical input sequence x (with ρ : Fin d → ℝ), using the true expected count bsOutputFrequencyMean P x j = ∑ i, P (x i) j = (ω_j + Δ_j')*m*n. Audit.A3828s20 instead uses a uniform distribution over Fin (m*n) → Bool (fair coin flips with mean 1/2) and quantifies ω, Δ' : ℝ as arbitrary unconstrained reals disconnected from the trials' expectation, the channel, and the δ₁-typical sequence.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "In §II.B Eq.(38) (lines 1116-1145 of quant-ph_0106052.txt), N_{|w_k>}(|r>) is the sum of mn independent {0,1} trials with probabilities p_{jk} conditioned on a δ₁-typical input sequence |s>, whose expectation is (ω_k + Δ_k')mn, and the printed bound has the central-window misprint Pr[|N_{|w_k>}(|r>) - (ω_k + Δ_k')mn| < δ mn] < 2 e^{-2δ² mn}. Audit.A3828 faithfully formalizes this exact probability space, typicality hypothesis, expectation, and printed central-window inequality, whereas Audit.A3828s20 replaces the p_{x_i,k}-weighted trials with uniform fair-coin trials and leaves ω, Δ' arbitrary.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "difference": "Structurally and mathematically non-equivalent (even though both happen to be false due to the printed `<` misprint). `Audit.A3828` (`bsPrintedChernoffCentralWindow`) quantifies over input/output dimensions `0 < d`, `0 < out`, row-stochastic channel transition probabilities `∀ i, bsProbability (P i)`, input distribution `bsProbability ρ`, a `δ₁`-typical input sequence `x ∈ bsSupportedFrequencyWindow ρ (m*n) δ₁` (`0 < δ₁`), output symbol `j : Fin out`, and `0 < δ`, measuring `(∑ y : Fin (m*n) → Fin out, if |(bsFrequencyCount y j : ℝ) - bsOutputFrequencyMean P x j| < δ * (m * n : ℕ) then bsIndependentOutputWeight P x y else 0)` where `bsIndependentOutputWeight P x y = ∏ i, P (x i) (y i)` and `bsOutputFrequencyMean P x j = ∑ i, P (x i) j`. By contrast, `Audit.A3828s20.claim_1` omits `d`, `out`, `P`, `ρ`, `x`, `j`, and `δ₁`, replacing the channel product distribution with `uniformTrialProbability (N := m * n)` on `Fin (m * n) → Bool` (fair i.i.d. Bernoulli(1/2) trials) and quantifying over completely unconstrained real numbers `(ω Δ' δ : ℝ)` unrelated to the expectation of `trialCount r`.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "In §II.B of quant-ph/0106052v2 (around Eq. (38), lines 1116–1145, with definitions in lines 923–968 and 1096–1101), starting from a δ₁-typical sequence |s⟩ on supp(ρ) with N_{|v_j⟩}(|s⟩) = (λ_j + Δ_j)mn, each position i independently transitions to |w_k⟩ with probability p_{x_i, k}, so E[N_{|w_k⟩}(|r⟩)] = (ω_k + Δ_k')mn = ∑_i p_{x_i, k}. Only `Audit.A3828` faithfully formalises this channel transition probability, the δ₁-typical input hypothesis, the exact mean `bsOutputFrequencyMean P x j`, and the printed `< δ mn` misprint in Eq. (38); `Audit.A3828s20` erroneously uses uniform 1/2 coin flips and arbitrary unconstrained `ω, Δ'`.",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T15:11:44Z",
-    "rule": 2
-   }
+   "second_redos": 2,
+   "second_redone": "2026-12-17T21:58:32Z"
   },
   "A3828.claim_22": {
    "id": "A3828.claim_22",
@@ -938177,26 +938107,6 @@
     "step": ""
    }
   },
-  "A3825s17.claim_1": {
-   "id": "A3825s17.claim_1",
-   "form": "A3825s17",
-   "paper": "quant-ph/0106052",
-   "user": "desk-ai",
-   "label": "§I 原印混态保真度与自身相等的条件",
-   "original": "(more generally, the fidelity of one mixed state $\\rho$ relative to another $\\sigma$ is $F=(\\tr(\\sqrt\\rho\\;\\sigma\\sqrt{\\rho}))^2$)",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3791s9.claim_1": {
    "id": "A3791s9.claim_1",
    "form": "A3791s9",
@@ -939083,26 +938993,6 @@
    "user": "desk-ai",
    "label": "Theorem 3 proof, equality in the printed (9), p. 7",
    "original": "Let $0\\leq k\\leq l$, $G=G(n)$ a graph with no $B_{k+1}$ and no $K_{2,l+1}$, where $B_{k}$ is the graph consisting of $k$ triangles sharing an edge; for $u\\in V$, $A=\\Gamma(u)$, $B=V\\backslash(\\Gamma(u)\\cup\\{u\\})$, $e(A,B)$ the number of $A$-$B$ edges: \\[ {\\textstyle\\sum\\limits_{v\\in A}} (d(v)-k-1) \\leq {\\textstyle\\sum\\limits_{v\\in A}} \\vert \\Gamma(v)\\cap B\\vert =e(A,B) = {\\textstyle\\sum\\limits_{v\\in A}} \\vert \\Gamma(v)\\cap A\\vert \\leq (n-d(u)-1) l. \\tag{9} \\] Since equality holds in (9) for every $u\\in[n]$, every two vertices have exactly $k$ common neighbors if they are adjacent, and exactly $l$ common neighbors otherwise.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3808s10.claim_1": {
-   "id": "A3808s10.claim_1",
-   "form": "A3808s10",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "label": "Proposition 10",
-   "original": "",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1020174,26 +1020064,6 @@
    "user": "desk-ai",
    "label": "Lemma 7.1(1)",
    "original": "For any unitary operator $U\\in M(\\mathbb{C}^{d})$, for any basis vectors $f_{\\bf a}$ and $f_{\\bf b}$, we have $\\langle f_{\\bf a}\\vert q_{\\lambda } U^{\\otimes n} f_{\\bf b} \\rangle = \\prod_{1\\leq c \\leq \\lambda _1} \\det(U^{t_{\\bf a}^c,t_{\\bf b}^c})$, where $U^{t_{\\bf a}^c,t_{\\bf b}^c}$ is the $l(c) \\times l(c)$ minor of $U$ given by $[U^{t_{\\bf a}^c,t_{\\bf b}^c}]_{i,j} = U_{t_{\\bf a}^c(i),t_{\\bf b}^c(j)}$.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3828s20.claim_1": {
-   "id": "A3828s20.claim_1",
-   "form": "A3828s20",
-   "paper": "quant-ph/0106052",
-   "user": "desk-ai",
-   "label": "§II.B Eq.(38) 中心窗口的印版概率界",
-   "original": "\\Pr[ \\,|\\N_{\\ket{w_k}}(\\ket{r}) - (\\omega_k + \\Delta_k')mn  |\\, < \\delta mn] < 2 e^{-2\\delta^2 mn}.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1128995,6 +1128865,93 @@
      "issue": 3649,
      "module": "Sub.S3649s30",
      "at": "2026-12-17T21:50:17Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3825s17.claim_1": {
+   "id": "A3825s17.claim_1",
+   "form": "A3825s17",
+   "paper": "quant-ph/0106052",
+   "user": "desk-ai",
+   "label": "§I 原印混态保真度与自身相等的条件",
+   "original": "The printed mixed-state trace expression when the input is compared with itself.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3825.claim_17",
+     "user": "desk-ai",
+     "issue": 3825,
+     "module": "Sub.S3825s17",
+     "at": "2026-12-17T21:58:33Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3808s10.claim_1": {
+   "id": "A3808s10.claim_1",
+   "form": "A3808s10",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "label": "Proposition 10",
+   "original": "The printed resistance lower bound on all vertex pairs, including pairs with identical vertices.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3808.claim_10",
+     "user": "desk-ai",
+     "issue": 3808,
+     "module": "Sub.S3808s10",
+     "at": "2026-12-17T21:58:33Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3828s20.claim_1": {
+   "id": "A3828s20.claim_1",
+   "form": "A3828s20",
+   "paper": "quant-ph/0106052",
+   "user": "desk-ai",
+   "label": "§II.B Eq.(38) 中心窗口的印版概率界",
+   "original": "The probability bound for the strict central event printed in Eq. (38).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3828.claim_20",
+     "user": "desk-ai",
+     "issue": 3828,
+     "module": "Sub.S3828s20",
+     "at": "2026-12-17T21:58:33Z",
      "nv": true
     }
    ],
