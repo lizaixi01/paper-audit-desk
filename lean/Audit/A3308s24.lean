@@ -4,20 +4,17 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3308s24
 
-def CompletelyMonotonicOn (f : ℝ → ℝ) : Prop :=
-  ∀ n : ℕ, ∀ x : ℝ, 0 < x →
-    (-1 : ℝ) ^ n * iteratedDeriv n f x ≥ 0
+open Filter MeasureTheory Set
 
+private def completelyMonotoneOnPositive (f : ℝ → ℝ) : Prop :=
+  (∀ (k : ℕ) (t : ℝ), 0 < t → DifferentiableAt ℝ (iteratedDeriv k f) t) ∧
+  (∀ (k : ℕ) (t : ℝ), 0 < t → 0 ≤ (-1 : ℝ) ^ k * iteratedDeriv k f t)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (f : ℝ → ℝ),
-    CompletelyMonotonicOn f ↔
-    ∃ σ : MeasureTheory.Measure ℝ,
-      (∀ a b c : ℝ, 0 < a → a ≤ b → b ≤ c →
-        σ (Set.Ioc a b) ≤ σ (Set.Ioc a c)) ∧
-      (∀ t : ℝ, 0 < t →
-        MeasureTheory.Integrable
-          (fun s : ℝ => Real.exp (-t * s)) (σ.restrict (Set.Ioi 0))) ∧
-      (∀ t : ℝ, 0 < t →
-        f t = ∫ s : ℝ, Real.exp (-t * s) ∂(σ.restrict (Set.Ioi 0)))
+  ∀ f : ℝ → ℝ, completelyMonotoneOnPositive f ↔
+    ∃ σ : Measure (Ioi (0 : ℝ)), ∀ t : ℝ, 0 < t →
+      Integrable (fun s : Ioi (0 : ℝ) => Real.exp (-t * (s : ℝ))) σ ∧
+      f t = ∫ s : Ioi (0 : ℝ), Real.exp (-t * (s : ℝ)) ∂σ
 
 end Audit.A3308s24

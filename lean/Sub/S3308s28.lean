@@ -6,25 +6,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3308s28
 
+open Filter
+
+private theorem add_finite_term (g : ℝ → ℝ) (c : ℝ) :
+    Tendsto g atTop atTop ↔ Tendsto (fun t => g t + c) atTop atTop := by
+  constructor
+  · exact tendsto_atTop_add_const_right atTop c
+  · intro h
+    have h' := tendsto_atTop_add_const_right atTop (-c) h
+    have he : (fun t => (g t + c) + (-c)) = g := funext fun t => by rw [add_assoc, add_neg_cancel, add_zero]
+    rw [he] at h'
+    exact h'
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3308.claim_28 ↔ Audit.A3308s28.claim_1 := by
-  have hA : ¬ Audit.A3308.claim_28 := by
-    intro h
-    specialize h 1 1 (fun _ _ => (1 : ℝ)) (by intro i j; norm_num) 0 2 (by norm_num)
-    have hge := h.eventually_ge_atTop (1 : ℝ)
-    obtain ⟨t, htge, ht1⟩ := (hge.and (Filter.eventually_ge_atTop (1 : ℝ))).exists
-    have htpos : (0 : ℝ) < t := lt_of_lt_of_le zero_lt_one ht1
-    have hgpos : (0 : ℝ) < t ^ (t + 1 / 2 : ℝ) := Real.rpow_pos_of_pos htpos _
-    have hgneq : t ^ (t + 1 / 2 : ℝ) ≠ 0 := ne_of_gt hgpos
-    norm_num [Audit.A3308.printedAsymOne, Audit.A3308.repeatProduct, Audit.A3308.rowMass, Audit.A3308.colMass, Audit.A3308.totalMass, Real.rpow_two, pow_two, hgneq] at htge
-  have hB : ¬ Audit.A3308s28.claim_1 := by
-    intro h
-    specialize h 1 1 (fun _ _ => (1 : ℝ)) (fun _ => (1 : ℝ)) (fun _ => (1 : ℝ)) 2 0 (by intro a b c d; norm_num) (by intro a b; simp) (by intro a b; simp)
-    have hge := h.eventually_ge_atTop (1 : ℝ)
-    obtain ⟨t, htge, ht1⟩ := (hge.and (Filter.eventually_ge_atTop (1 : ℝ))).exists
-    have htpos : (0 : ℝ) < t := lt_of_lt_of_le zero_lt_one ht1
-    have hgpos : (0 : ℝ) < t ^ (t + 1 / 2 : ℝ) := Real.rpow_pos_of_pos htpos _
-    have hgneq : t ^ (t + 1 / 2 : ℝ) ≠ 0 := ne_of_gt hgpos
-    norm_num [Finset.prod_range_one, Finset.sum_range_one, Real.rpow_two, pow_two, hgneq] at htge
-  exact ⟨fun h => (hA h).elim, fun h => (hB h).elim⟩
+  unfold Audit.A3308.claim_28 Audit.A3308s28.claim_1
+  constructor
+  · intro first m n hm hn a ha i r hr
+    letI : NeZero m := ⟨hm.ne'⟩
+    letI : NeZero n := ⟨hn.ne'⟩
+    exact (add_finite_term (Audit.A3308.printedAsymOne a i r) _).mp (first m n a ha i r hr)
+  · intro second m n _ _ a ha i r hr
+    exact (add_finite_term (Audit.A3308.printedAsymOne a i r) _).mpr
+      (second m n (Nat.pos_of_ne_zero (NeZero.ne m)) (Nat.pos_of_ne_zero (NeZero.ne n)) a ha i r hr)
 
 end Sub.S3308s28
