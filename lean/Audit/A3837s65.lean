@@ -4,90 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3837s65
 
-noncomputable def RatSeq := Nat → ℚ
+open Finset SimpleGraph
+open scoped Classical
 
-noncomputable def tailZero (rho : RatSeq) (n : Nat) : Prop :=
-  ∀ i, n ≤ i → rho i = 0
+abbrev Law := {r : ℕ →₀ ℚ // ∀ i, 0 ≤ r i}
 
-noncomputable def finiteSupport (rho : RatSeq) : Prop :=
-  ∃ n, tailZero rho n
+def completeBetween (a b : ℕ) : SimpleGraph (Fin a ⊕ Fin b) where
+  Adj i j := match i, j with
+    | .inl _, .inr _ => True
+    | .inr _, .inl _ => True
+    | _, _ => False
+  symm := by constructor; intro i j; cases i <;> cases j <;> exact id
+  loopless := by constructor; intro i; cases i <;> exact id
 
-noncomputable def nonnegativeSeq (rho : RatSeq) : Prop :=
-  ∀ i, 0 ≤ rho i
+noncomputable def independenceValue {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (z : ℝ) : ℝ :=
+  ∑ s ∈ univ.powerset.filter (fun s => ∀ u ∈ s, ∀ v ∈ s, ¬ G.Adj u v), z ^ s.card
 
-noncomputable def extendedDomain (rho : RatSeq) : Prop :=
-  finiteSupport rho ∧ nonnegativeSeq rho
+noncomputable def observedValues (ρ : Law) (z : ℝ) : Set ℝ :=
+  {x | ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V),
+    0 < Fintype.card V ∧
+    (∀ d : ℕ, ((univ.filter (fun u : V =>
+      (univ.filter (fun v => G.Adj u v)).card = d)).card : ℝ) = Fintype.card V * (ρ.val d : ℝ)) ∧
+    independenceValue G z ^ (1 / (Fintype.card V : ℝ)) = x}
 
-noncomputable def supportBound (rho : RatSeq) : Nat := by
-  classical
-  exact if h : ∃ n, tailZero rho n then Nat.find h else 0
-
-noncomputable def noNonzero (rho : RatSeq) : Prop :=
-  ∀ n, rho n = 0
-
-noncomputable def smallestNonzero (rho : RatSeq) : Option Nat := by
-  classical
-  exact if h : ∃ n, rho n ≠ 0 then some (Nat.find h) else none
-
-noncomputable def largestWitness (rho : RatSeq) (n : Nat) : Prop :=
-  rho n ≠ 0 ∧ ∀ m, n < m → rho m = 0
-
-noncomputable def largestNonzero (rho : RatSeq) : Option Nat := by
-  classical
-  exact if h : ∃ n, largestWitness rho n then some (Nat.find h) else none
-
-noncomputable def unitSeq (i : Nat) : RatSeq :=
-  fun j => if i = j then 1 else 0
-
-noncomputable def subSeq (rho sigma : RatSeq) : RatSeq :=
-  fun i => rho i - sigma i
-
-noncomputable def scaleSeq (q : ℚ) (rho : RatSeq) : RatSeq :=
-  fun i => q * rho i
-
-noncomputable def P_K (a b : Nat) (lam : ℝ) : ℝ :=
-  Real.rpow (1 + lam) (a : ℝ) +
-    Real.rpow (1 + lam) (b : ℝ) - 1
-
-noncomputable def P_Clique (k : Nat) (lam : ℝ) : ℝ :=
-  (k : ℝ) * lam + 1
-
-noncomputable def secondUpdate (rho : RatSeq) (d D : Nat) : RatSeq :=
-  subSeq
-    (subSeq rho (scaleSeq (rho d) (unitSeq d)))
-    (scaleSeq ((d : ℚ) / (D : ℚ) * rho d) (unitSeq D))
-
-noncomputable def thirdUpdate (rho : RatSeq) (d D : Nat) : RatSeq :=
-  subSeq
-    (subSeq rho (scaleSeq ((D : ℚ) / (d : ℚ) * rho D) (unitSeq d)))
-    (scaleSeq (rho D) (unitSeq D))
-
-structure FRecursion where
-  f_min : RatSeq → ℝ → ℝ
-  f_max : RatSeq → ℝ → ℝ
-  f_min_eq : ∀ rho lam, extendedDomain rho → 0 < lam →
-    f_min rho lam =
-      ∏ i ∈ Finset.range (supportBound rho),
-        Real.rpow (P_Clique (i + 1) lam)
-          ((rho i / ((i + 1 : Nat) : ℚ) : ℝ))
-  base : ∀ rho lam, extendedDomain rho → 0 < lam →
-    noNonzero rho →
-    f_max rho lam = Real.rpow 2 (rho 0)
-  second : ∀ rho lam d D, extendedDomain rho → 0 < lam →
-    smallestNonzero rho = some d →
-    largestNonzero rho = some D →
-    (d : ℚ) * rho d ≤ (D : ℚ) * rho D →
-    f_max rho lam =
-      Real.rpow (P_K d D lam) ((rho d / (D : ℚ) : ℝ)) *
-        f_max (secondUpdate rho d D) lam
-  third : ∀ rho lam d D, extendedDomain rho → 0 < lam →
-    smallestNonzero rho = some d →
-    largestNonzero rho = some D →
-    (D : ℚ) * rho D ≤ (d : ℚ) * rho d →
-    f_max rho lam =
-      Real.rpow (P_K d D lam) ((rho D / (d : ℚ) : ℝ)) *
-        f_max (thirdUpdate rho d D) lam
-
-def claim_1 : Prop := Nonempty FRecursion
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ z : ℝ, 0 < z → ∃ F : Law → ℝ,
+    (∀ r : Law, (∀ i ∈ r.val.support, i = 0) → F r = (2 : ℝ) ^ (r.val 0 : ℝ)) ∧
+    (∀ (r : Law) (a b : ℕ), IsLeast (r.val.support.erase 0 : Set ℕ) a →
+      IsGreatest (r.val.support.erase 0 : Set ℕ) b →
+      let Q := independenceValue (completeBetween a b) z
+      (((a : ℚ) * r.val a ≤ (b : ℚ) * r.val b) →
+        ∀ s : Law, s.val = r.val - Finsupp.single a (r.val a) - Finsupp.single b ((a : ℚ) / b * r.val a)
+        → F r = Q ^ ((r.val a : ℝ) / b) * F s) ∧
+      (((b : ℚ) * r.val b ≤ (a : ℚ) * r.val a) →
+        ∀ s : Law, s.val = r.val - Finsupp.single a ((b : ℚ) / a * r.val b) - Finsupp.single b (r.val b)
+        → F r = Q ^ ((r.val b : ℝ) / a) * F s)) ∧
+    ∀ r : Law, (∑ i ∈ r.val.support, r.val i) = 1 → IsGreatest (observedValues r z) (F r)
 
 end Audit.A3837s65
