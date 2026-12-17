@@ -4,65 +4,48 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3759s57
 
-noncomputable def PaperSupport {k : ℕ} {F : Type*} [Zero F]
-    (c : Fin k → F) : Finset (Fin k) := by
-  classical
-  exact Finset.univ.filter fun i => c i ≠ 0
+open Finset
+open scoped Classical
 
-noncomputable def PaperWeight {k : ℕ} {F : Type*} [Zero F]
-    (c : Fin k → F) : ℕ :=
-  (PaperSupport c).card
+private noncomputable def support {F J : Type} [Field F] [Fintype J]
+    (x : J → F) : Finset J :=
+  univ.filter fun j => x j ≠ 0
 
-noncomputable def PaperSpanRank {n k : ℕ} {F : Type*} [Field F]
-    (c : Fin n → (Fin k → F)) (S : Finset (Fin n)) : ℕ :=
-  Module.finrank F (Submodule.span F (c '' (S : Set (Fin n))))
+private def systematicAt {F J : Type} [Field F] {k : ℕ}
+    (C : J → Fin k → F) (basis : Fin k ↪ J) : Prop :=
+  ∀ j, C (basis j) = Pi.single j 1
 
-noncomputable def PaperLocality {n k : ℕ} {F : Type*} [Field F]
-    (c : Fin n → (Fin k → F)) (i : Fin n) : ℕ :=
-  sInf {m : ℕ | ∃ (R : Finset (Fin n)) (a : Fin n → F),
-    R.card = m ∧ c i = ∑ j ∈ R, a j • c j}
+private def repairsBy {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  ∃ R : Finset J, j ∉ R ∧ R.card ≤ r ∧ C j ∈ Submodule.span F (C '' (R : Set J))
 
-noncomputable def PaperInformationLocality {n k : ℕ} {F : Type*} [Field F]
-    (c : Fin n → (Fin k → F)) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin n),
-    Module.finrank F (Submodule.span F (c '' (I : Set (Fin n)))) = k ∧
-    ∀ i ∈ I, PaperLocality c i ≤ r
+def certified {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (basis : Fin k ↪ J) (n r d : ℕ) : Prop :=
+  Fintype.card J = n ∧
+  0 < k ∧ 0 < d ∧ Module.finrank F (Submodule.span F (Set.range C)) = k ∧
+  (∀ x : Fin k → F, x ≠ 0 → d ≤ (support fun j => C j ⬝ᵥ x).card) ∧
+  (∃ x : Fin k → F, x ≠ 0 ∧ d = (support fun j => C j ⬝ᵥ x).card) ∧
+  (∀ j, repairsBy C (basis j) r) ∧ systematicAt C basis
 
-noncomputable def PaperDistance {n k : ℕ} {F : Type*} [Field F]
-    (c : Fin n → (Fin k → F)) (d : ℕ) : Prop :=
-  ∀ S : Finset (Fin n), PaperSpanRank c S ≤ k - 1 → S.card ≤ n - d
+def paritySupports {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (basis : Fin k ↪ J) (r d : ℕ) : Prop :=
+  ∃ L H : Finset J,
+    L.card = k / r ∧ H.card = d - 2 ∧
+    ((univ.image basis) ∪ L ∪ H = univ) ∧
+    Disjoint (univ.image basis) L ∧ Disjoint (univ.image basis) H ∧ Disjoint L H ∧
+    (∀ i ∈ L, (support (C i)).card = r) ∧
+    (∀ i ∈ L, ∀ j ∈ L, i ≠ j → Disjoint (support (C i)) (support (C j))) ∧
+    (∀ m, ∃ i ∈ L, C i m ≠ 0) ∧
+    (∀ i ∈ H, (support (C i)).card = k) ∧ systematicAt C basis
 
-noncomputable def PaperSystematic {n k : ℕ} {F : Type*} [Field F]
-    (c : Fin n → (Fin k → F)) : Prop :=
-  ∃ I : Finset (Fin n), I.card = k ∧
-    Module.finrank F (Submodule.span F (c '' (I : Set (Fin n)))) = k
-
-noncomputable def PaperCanonical {n k r d : ℕ} {F : Type*} [Field F]
-    (c : Fin n → (Fin k → F)) : Prop :=
-  ∃ (I Cp Cpp : Finset (Fin n)),
-    I.card = k ∧ Cp.card = k / r ∧ Cpp.card = d - 2 ∧
-    (∀ x ∈ I, PaperWeight (c x) = 1) ∧
-    Module.finrank F (Submodule.span F (c '' (I : Set (Fin n)))) = k ∧
-    (∀ x ∈ Cp, PaperWeight (c x) = r) ∧
-    (∀ x ∈ Cp, ∀ y ∈ Cp, x ≠ y → Disjoint (PaperSupport (c x)) (PaperSupport (c y))) ∧
-    (∀ x ∈ Cpp, PaperWeight (c x) = k) ∧
-    I ∪ Cp ∪ Cpp = Finset.univ ∧
-    ∀ x ∈ I, ∀ y ∈ Cpp, Disjoint I Cpp ∧ Disjoint Cp Cpp
-
-noncomputable def PaperStrongStatement {n k r d : ℕ} {F : Type*} [Field F]
-    (c : Fin n → (Fin k → F)) : Prop :=
-  PaperCanonical (n := n) (k := k) (r := r) (d := d) c
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type*) [Field F] [Fintype F]
-    (n k r d : ℕ) (c : Fin n → (Fin k → F)),
-    0 < k → 0 < r → 0 < d →
-    r ∣ k → r < k →
-    n = k + k / r + d - 2 →
-    PaperSystematic c →
-    PaperInformationLocality c r →
-    PaperDistance c d →
-    PaperStrongStatement (n := n) (k := k) (r := r) (d := d) c →
+  ∀ k r d n : ℕ, r ∣ k → 0 < r → r < k → 2 ≤ d → n + 2 = k + k / r + d →
+    (∃ (F : Type) (_ : Field F) (_ : Fintype F) (J : Type) (_ : Fintype J) (_ : DecidableEq J)
+      (C : J → Fin k → F) (basis : Fin k ↪ J), certified C basis n r d) →
+    (∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+      (C : J → Fin k → F) (basis : Fin k ↪ J),
+      certified C basis n r d → paritySupports C basis r d) →
     r < d + 3
 
 end Audit.A3759s57

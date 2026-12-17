@@ -4,66 +4,56 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3829s8
 
-noncomputable def ds_count_sa {S A : Type} [Fintype S] [Fintype A]
-    (cnt : S → A → S → ℕ) (s : S) (a : A) : ℕ :=
-  ∑ t, cnt s a t
+open scoped BigOperators
 
-noncomputable def ds_count_s {S A : Type} [Fintype S] [Fintype A]
-    (cnt : S → A → S → ℕ) (s : S) : ℕ :=
-  ∑ a, ds_count_sa cnt s a
+def distribution {X : Type} [Fintype X] (p : X → ℝ) : Prop :=
+  (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1
 
-noncomputable def emp_transition {S A : Type} [Fintype S] [Fintype A]
-    (cnt : S → A → S → ℕ) (s : S) (a : A) (t : S) : ℝ :=
-  (cnt s a t : ℝ) / (ds_count_sa cnt s a : ℝ)
+def transitionLaw {S A : Type} [Fintype S] (p : S → A → S → ℝ) : Prop :=
+  (∀ s a t, 0 ≤ p s a t) ∧ (∀ s a, ∑ t, p s a t = 1)
 
-noncomputable def emp_behavior {S A : Type} [Fintype S] [Fintype A]
-    (cnt : S → A → S → ℕ) (s : S) (a : A) : ℝ :=
-  (ds_count_sa cnt s a : ℝ) / (ds_count_s cnt s : ℝ)
+noncomputable def stateLaw {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) : ℕ → S → ℝ
+  | 0 => ρ
+  | n + 1 => fun t => ∑ s, stateLaw p π ρ n s * (∑ a, π s a * p s a t)
 
-noncomputable def emp_reward {S A : Type} [Fintype S] [Fintype A]
-    (cnt : S → A → S → ℕ) (rsum : S → A → ℝ) (s : S) (a : A) : ℝ :=
-  rsum s a / (ds_count_sa cnt s a : ℝ)
+noncomputable def returnValue {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (r π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) : ℝ :=
+  ∑' n : ℕ, γ ^ n * ∑ s, stateLaw p π ρ n s * (∑ a, π s a * r s a)
 
-def state_dist_step {S A : Type} [Fintype S] [Fintype A]
-    (T : S → A → S → ℝ) (rho₀ : S → ℝ) (π : S → A → ℝ) : ℕ → S → ℝ
-  | 0 => rho₀
-  | n + 1 => fun t => ∑ s, ∑ a, state_dist_step T rho₀ π n s * π s a * T s a t
+noncomputable def occupancy {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) (s : S) : ℝ :=
+  (1 - γ) * ∑' n : ℕ, γ ^ n * stateLaw p π ρ n s
 
-noncomputable def disc_state_dist {S A : Type} [Fintype S] [Fintype A]
-    (T : S → A → S → ℝ) (γ : ℝ) (rho₀ : S → ℝ) (π : S → A → ℝ) (s : S) : ℝ :=
-  (1 - γ) * ∑' n, γ ^ n * state_dist_step T rho₀ π n s
+def recorded {S A : Type} [DecidableEq S]
+    (r : S → A → ℝ) (p : S → A → S → ℝ) (N : S → A → ℕ) : Prop :=
+  (∀ s a, 0 < N s a) ∧
+    ∃ rows : ∀ s a, Fin (N s a) → ℝ × S,
+      (∀ s a, r s a = (∑ i, (rows s a i).1) / (N s a : ℝ)) ∧
+      (∀ s a t, p s a t = (∑ i, if (rows s a i).2 = t then 1 else 0) / (N s a : ℝ))
 
-noncomputable def return_J {S A : Type} [Fintype S] [Fintype A]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ : ℝ) (rho₀ : S → ℝ) (π : S → A → ℝ) : ℝ :=
-  (1 / (1 - γ)) * ∑ s, disc_state_dist T γ rho₀ π s * ∑ a, π s a * r s a
+noncomputable def errorBound {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π β : S → A → ℝ) (ρ : S → ℝ)
+    (N : S → A → ℕ) (γ Cr Ct R : ℝ) : ℝ :=
+  (Cr / (1 - γ) + γ * R * Ct / (1 - γ) ^ 2) *
+    ∑ s, occupancy p π ρ γ s *
+      (Real.sqrt (Fintype.card A) / ((∑ a, N s a : ℕ) : ℝ) *
+        Real.sqrt ((∑ a, π s a * (π s a / β s a - 1)) + 1))
 
-noncomputable def cql_div {S A : Type} [Fintype S] [Fintype A]
-    (cnt : S → A → S → ℕ) (π : S → A → ℝ) (s : S) : ℝ :=
-  ∑ a, π s a * (π s a / emp_behavior cnt s a - 1)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (S A : Type) [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ : ℝ) (rho₀ : S → ℝ)
-    (cnt : S → A → S → ℕ) (rsum : S → A → ℝ)
-    (π : S → A → ℝ) (C_r C_T Rmax δ : ℝ),
-    0 < γ → γ < 1 →
-    0 < δ → δ < 1 →
-    0 < Rmax →
-    0 ≤ C_r → 0 ≤ C_T →
-    (∀ s a t, 0 ≤ T s a t) →
-    (∀ s a, ∑ t, T s a t = 1) →
-    (∀ s, 0 ≤ rho₀ s) → (∑ s, rho₀ s = 1) →
-    (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
-    (∀ s a, |r s a| ≤ Rmax) →
-    (∀ s a, ds_count_sa cnt s a > 0 →
-      |emp_reward cnt rsum s a - r s a| ≤ C_r / Real.sqrt (ds_count_sa cnt s a : ℝ)) →
-    (∀ s a, ds_count_sa cnt s a > 0 →
-      (∑ t, |emp_transition cnt s a t - T s a t|) ≤ C_T / Real.sqrt (ds_count_sa cnt s a : ℝ)) →
-    |return_J (emp_transition cnt) (emp_reward cnt rsum) γ rho₀ π -
-        return_J T r γ rho₀ π| ≤
-      (C_r / (1 - γ) + γ * Rmax * C_T / (1 - γ) ^ 2) *
-        ∑ s, disc_state_dist (emp_transition cnt) γ rho₀ π s *
-          ((Real.sqrt (Fintype.card A : ℝ) / (ds_count_s cnt s : ℝ)) *
-            Real.sqrt (cql_div cnt π s + 1))
+  ∀ (S A : Type) [Fintype S] [Fintype A] [DecidableEq S] [Nonempty S] [Nonempty A]
+    (p q : S → A → S → ℝ) (r rEmp π β : S → A → ℝ)
+    (ρ : S → ℝ) (N : S → A → ℕ) (γ Cr Ct R : ℝ),
+    transitionLaw p → transitionLaw q →
+    (∀ s, distribution (π s) ∧ distribution (β s)) →
+    (∀ s a, 0 < β s a) → distribution ρ →
+    (0 < γ ∧ γ < 1) → (0 ≤ Cr ∧ 0 ≤ Ct ∧ 0 ≤ R) →
+    (∀ s a, |r s a| ≤ R) → recorded rEmp q N →
+    (∀ s a, β s a * ((∑ b, N s b : ℕ) : ℝ) = (N s a : ℝ)) →
+    (∀ s a, |rEmp s a - r s a| ≤ Cr / Real.sqrt (N s a : ℝ) ∧
+      (∑ t, |q s a t - p s a t|) ≤ Ct / Real.sqrt (N s a : ℝ)) →
+    |returnValue q rEmp π ρ γ - returnValue p r π ρ γ| ≤
+      errorBound q π β ρ N γ Cr Ct R
 
 end Audit.A3829s8
