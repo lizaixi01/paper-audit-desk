@@ -4,25 +4,18 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2489s7
 
-def valuationAtThree (i : ℕ) : ℕ :=
-  padicValNat 3 i
+set_option maxHeartbeats 100000 in
+def printedTrinomial {K : Type} [Field K] (q m k : ℕ) (x : K) : K :=
+  let r : ℤ := (q ^ (m / 2) : ℕ)
+  x + x ^ ((k : ℤ) * r - ((k : ℤ) - 1)) + x ^ ((k : ℤ) + 1 - (k : ℤ) * r)
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (k m q : ℕ),
-    (∃ p n : ℕ, 0 < n ∧ Nat.Prime p ∧ q = p ^ n) →
-    0 < k →
-    q % 3 ≠ 0 →
-    0 < m →
-    m % 2 = 0 →
-    (∀ (F : Type) [Field F] [Fintype F],
-      Nat.card F = q ^ m →
-      let f : F → F := fun x =>
-        x + x ^ ((k * q ^ (m / 2) - (k - 1) : ℕ) : ℤ) +
-          x ^ (((k + 1) - k * q ^ (m / 2) : ℕ) : ℤ)
-      Function.Bijective f ↔
-        m % 4 = 0 ∨
-        q % 3 = 1 ∨
-        (m % 4 = 2 ∧ q % 3 = 2 ∧
-          valuationAtThree k ≥ valuationAtThree (q ^ (m / 2) + 1)))
+  ∀ (K : Type) [Field K] [Fintype K], ∀ q m k : ℕ,
+    IsPrimePow q → ¬ (3 ∣ q) → 0 < m → Even m → 0 < k → Fintype.card K = q ^ m →
+      (Function.Bijective (printedTrinomial (K := K) q m k) ↔
+        m % 4 = 0 ∨ q % 3 = 1 ∨
+          (m % 4 = 2 ∧ q % 3 = 2 ∧
+            multiplicity 3 (q ^ (m / 2) + 1) ≤ multiplicity 3 k))
 
 end Audit.A2489s7
