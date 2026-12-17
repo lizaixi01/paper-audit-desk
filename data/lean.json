@@ -86821,16 +86821,6 @@
    "skipped": [],
    "second_of": "A3808.claim_11"
   },
-  "A3789s65": {
-   "id": "A3789s65",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "issue": 3789,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3789.claim_65"
-  },
   "A3755s50": {
    "id": "A3755s50",
    "paper": "1106.3625",
@@ -89520,16 +89510,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3244.claim_37"
-  },
-  "A3837s65": {
-   "id": "A3837s65",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "issue": 3837,
-   "at": "2026-12-15T20:02:08Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3837.claim_65"
   },
   "A3450s17": {
    "id": "A3450s17",
@@ -115415,6 +115395,26 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A3837s65": {
+   "id": "A3837s65",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "issue": 3837,
+   "at": "2026-12-17T22:01:52Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3837.claim_65"
+  },
+  "A3789s65": {
+   "id": "A3789s65",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "issue": 3789,
+   "at": "2026-12-17T22:01:52Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3789.claim_65"
   }
  },
  "claims": {
@@ -763977,7 +763977,16 @@
      "at": "2026-12-14T21:14:23Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3789s65.claim_1",
+     "user": "desk-ai",
+     "issue": 3789,
+     "module": "Sub.S3789s65",
+     "at": "2026-12-17T22:01:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -764020,46 +764029,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-17T22:01:51Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_65` requires an existential function `F` satisfying `∀ ρ (h : probLaw ρ), IsGreatest (valuesLaw ρ p) (F ⟨ρ,h.1⟩)`, whereas `claim_1` asserts only the definitional recursion equality `maximumRecursion (n + 1) ρ w =",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The support conditions differ: first uses `ρ.support.erase 0 = ∅` and `a ∈ ρ.support.erase 0 ∧ b ∈ ρ.support.erase 0`, whereas second uses `let s := (Finset.range (n + 2)).filter (fun i => ρ i ≠ 0)` and then `let d := s.min' h`, so index `0` is not excluded. Moreover, first asserts `∀ ρ (h : probLaw ρ), IsGreatest (valuesLaw ρ p) (F ⟨ρ,h.1⟩)`, while second only equates `maximumRecursion (n + 1) ρ w` with its unfolded defining expression.",
-      "why": "The paper’s δ and Δ range over positive-degree indices, with base case `2^{ρ_0}` when none exist; the second formalization incorrectly allows degree `0` to be selected as δ. The first also captures the paper’s assertion that the recursively defined value is the attained maximum for probability degree distributions.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements disagree on whether degree 0 participates in determining the extremal indices δ, Δ. First (claim_65): the extremes are taken over the support with 0 removed — `∀ i ∈ ρ.support.erase 0, a ≤ i ∧ i ≤ b` — and the base branch fires as soon as only degree-0 mass remains: `ρ.support.erase 0 = ∅ → F r = (2:ℝ)^(ρ 0:ℝ)`. Second (claim_1): `let s := (Finset.range (n + 2)).filter (fun i => ρ i ≠ 0)` keeps index 0 in s, so when ρ 0 ≠ 0 the minimum d = 0, the base branch `(2:ℝ)^(ρ 0:ℝ)` is never reached with ρ 0 ≠ 0, and instead the recursive branch runs with d = 0 (exponent `(ρ d / (D:ℚ):ℚ)` with d = D = 0, which is 0 in Lean, and `bipartitePolynomial 0 0 w = 1`). Concretely, for ρ = (r, 0, 0, …) with r ≠ 0, the first statement yields 2^r while the second yields 1.",
-      "why": "The paper defines the recursion with base case `2^{ρ_0} if δ = -1`, which is only coherent if δ(ρ), Δ(ρ) are the smallest/largest indices i ≥ 1 with ρ_i ≠ 0: on the alternative reading (δ = smallest i with ρ_i ≠ 0, including 0), a law supported only at 0 gives δ = Δ = 0 and the printed branches divide by Δ = 0, while the base case 2^{ρ_0} would be vacuous (ρ_0 = 0). Hence claim_65's `support.erase 0` reading is the paper's; claim_1's inclusion of index 0 in the filtered support deviates from all three printed branches.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
-   }
+   "second_redos": 4
   },
   "A3789.claim_66": {
    "id": "A3789.claim_66",
@@ -820462,7 +820439,16 @@
      "at": "2026-12-15T12:42:33Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3837s65.claim_1",
+     "user": "desk-ai",
+     "issue": 3837,
+     "module": "Sub.S3837s65",
+     "at": "2026-12-17T22:01:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -820498,47 +820484,13 @@
     "tries": 1
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redone": "2026-12-15T19:31:19Z",
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_65 requires '∀ ρ (h : probLaw ρ), IsGreatest (valuesLaw ρ p) (F ⟨ρ,h.1⟩)' (an extremal-value condition absent from claim_1), while claim_1 requires 'f_min_eq' (a product formula for f_min) absent from claim_65; add",
-     ".check/Sub_S3837s65.lean:9:68: error: don't know how to synthesize implicit argument `α`",
-     ".check/Sub_S3837s65.lean:9:79: error: don't know how to synthesize implicit argument `a`"
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First, in handling index 0, Audit.A3837.claim_65 excludes 0 from δ and Δ via `ρ.support.erase 0 = ∅ → F r = (2:ℝ)^(ρ 0:ℝ)` and `extremes ρ a b` (`a ∈ ρ.support.erase 0 ∧ b ∈ ρ.support.erase 0 ∧ ...`), whereas Audit.A3837s65.claim_1 includes 0 in `noNonzero rho` (`∀ n, rho n = 0`), `smallestNonzero rho` (`∃ n, rho n ≠ 0`), and `largestNonzero rho` (`rho n ≠ 0 ∧ ∀ m, n < m → rho m = 0`). Second, Audit.A3837.claim_65 restricts the recursive target to `∀ s : NonnegDegrees, s.val = ...` and asserts `∀ ρ (h : probLaw ρ), IsGreatest (valuesLaw ρ p) (F ⟨ρ,h.1⟩)` (without `f_min`), whereas Audit.A3837s65.claim_1 (`Nonempty FRecursion`) omits `IsGreatest`, includes `f_min_eq`, and applies `f_max (secondUpdate rho d D) lam` / `f_max (thirdUpdate rho d D) lam` without requiring `extendedDomain` on the updated sequence.",
-      "why": "The paper defines \"Let $\\Delta(\\bm \\rho)$ and $\\delta(\\bm \\rho)$ denote the largest and smallest nonzero indices in $\\bm \\rho$, respectively, with $\\Delta(\\bm\\rho)=\\delta(\\bm \\rho)=-1$ if these indices do not exist\" alongside the base case \"$2^{\\rho_{0}}$ if $\\delta=-1$\" and divisions by $\\delta$, and defines $f_{\\max}(\\bm \\rho; \\lambda)$ as the maximum of $P_G(\\lambda)^{1/|V(G)|}$ over graphs $G$ with degree distribution $\\rho$ (\"We claim that $f_{\\max}$ is given by the recursion\"). Only the first (`Audit.A3837.claim_65`) follows these by excluding index `0` from `δ, Δ` so `ρ 0` survives in the `2^(ρ 0)` base case, keeping `s` in `NonnegDegrees`, and including `IsGreatest (valuesLaw ρ p)`, whereas the second (`Audit.A3837s65.claim_1`) wrongly treats `0` as a nonzero index in `noNonzero`/`smallestNonzero`/`largestNonzero` and omits `IsGreatest`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3837.claim_65 specifies the base case when `ρ.support.erase 0 = ∅` with `F r = (2:ℝ)^(ρ 0:ℝ)`, whereas Audit.A3837s65.claim_1 uses `noNonzero rho` (defined as `∀ n, rho n = 0`).",
-      "why": "The paper specifies the base case for distributions supported at 0 with value $2^{\\rho_0}$, which Audit.A3837.claim_65 correctly captures, while Audit.A3837s65 incorrectly requires the sequence to be identically zero.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redone": "2026-12-17T22:01:51Z",
+   "second_redos": 4
   },
   "A3837.claim_66": {
    "id": "A3837.claim_66",
@@ -939286,26 +939238,6 @@
     "step": ""
    }
   },
-  "A3789s65.claim_1": {
-   "id": "A3789s65.claim_1",
-   "form": "A3789s65",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "label": "Section 5.1, all three displayed branches of the recursion for the maximum, p. 11",
-   "original": "Let $\\lambda > 0$ and let $\\bm \\rho = (\\rho_0, \\rho_1, \\dots)$ be a finitely supported sequence of nonnegative rational numbers summing to 1. Let $f_{\\min}(\\bm \\rho; \\lambda)$ and $f_{\\max}(\\bm \\rho; \\lambda)$ denote the minimum and maximum possible values, respectively, of $P_G(\\lambda)^{1/|V(G)|}$, over all graphs $G$ with degree distribution $\\rho$, i.e., exactly $\\rho_i |V(G)|$ vertices of $G$ have degree $i$ for each $i \\ge 0$. Theorem~\\ref{thm:upper-weighted} implies that the maximum possible value of $P_G(\\lambda)^{1/|V(G)|}$ is attained by a disjoint union of complete bipartite graphs, where the vertices of largest degree are paired with the vertices of smallest degree successively in a greedy fashion, assuming that the number of vertices satisfies appropriate divisibility conditions. We give the corresponding function $f_{\\max}(\\bm\\rho; \\lambda)$ recursively. We expand the domain of $f_{\\max}$ by dropping the requirement that $\\bm\\rho$ sums to 1. Let $\\Delta(\\bm \\rho)$ and $\\delta(\\bm \\rho)$ denote the largest and smallest nonzero indices in $\\bm \\rho$, respectively, with $\\Delta(\\bm\\rho)=\\delta(\\bm \\rho)=-1$ if these indices do not exist. Finally, let $\\bm e_i$ denote the sequence $\\bm\\rho=(\\rho_0,\\rho_1,\\dots)$ with $\\rho_i = 1$ and $\\rho_j=0$ for all $j \\ne i$. We claim that $f_{\\max}$ is given by the recursion: writing $\\delta = \\delta(\\bm\\rho)$ and $\\Delta = \\Delta(\\bm\\rho)$,\n\\[f_{\\max}(\\bm \\rho; \\lambda)= \n\\begin{cases}\n\\qquad \\qquad \\qquad\\qquad \\qquad \\qquad 2^{\\rho_{0}}  & \\text{if } \\delta=-1,\n\\\\ P_{K_{\\delta, \\Delta}}(\\lambda)^{\\rho_{\\delta}/\\Delta}f_{\\max}(\\bm \\rho-\\rho_{\\delta}\\bm e_{\\delta}-\\frac{\\delta}{\\Delta}\\rho_{\\delta} \\bm e_{\\Delta} ; \\lambda) & \\text{if } \\delta \\neq -1 \\text{ and }\\delta\\rho_{\\delta}\\le \\Delta \\rho_{\\Delta},\n\\\\ P_{K_{\\delta, \\Delta}}(\\lambda)^{\\rho_{\\Delta}/\\delta}f_{\\max}(\\bm \\rho-\\frac{\\Delta}{\\delta}\\rho_{\\Delta}  \\bm e_{\\delta}-\\rho_{\\Delta} \\bm e_{\\Delta} ; \\lambda) & \\text{if } \\delta\\neq -1 \\text{ and } \\Delta \\rho_{\\Delta}\\le \\delta \\rho_{\\delta}.\n\\end{cases}\n\\]",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3755s50.claim_1": {
    "id": "A3755s50.claim_1",
    "form": "A3755s50",
@@ -949720,26 +949652,6 @@
    "user": "desk-ai",
    "label": "Theorem 4 proof, N=3n+1, 3k+2 parity formula",
    "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n).",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3837s65.claim_1": {
-   "id": "A3837s65.claim_1",
-   "form": "A3837s65",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "label": "Section 5.1, printed initial value and the two recursion equations on their domain, p. 11",
-   "original": "Let $\\lambda > 0$ and let $\\bm \\rho = (\\rho_0, \\rho_1, \\dots)$ be a finitely supported sequence of nonnegative rational numbers summing to 1. Let $f_{\\min}(\\bm \\rho; \\lambda)$ and $f_{\\max}(\\bm \\rho; \\lambda)$ denote the minimum and maximum possible values, respectively, of $P_G(\\lambda)^{1/|V(G)|}$, over all graphs $G$ with degree distribution $\\rho$, i.e., exactly $\\rho_i |V(G)|$ vertices of $G$ have degree $i$ for each $i \\ge 0$. Theorem~\\ref{thm:lower-weighted} says us that the minimum possible value of $P_G(\\lambda)^{1/|V(G)|}$ is attained by a disjoint union of cliques, so that\n\\[\nf_{\\min}(\\bm \\rho;\\lambda) = \\prod_{i \\ge 0} P_{K_{i+1}}(\\lambda)^{\\frac{\\rho_i}{i+1}}.\n\\]\nTheorem~\\ref{thm:upper-weighted} implies that the maximum possible value of $P_G(\\lambda)^{1/|V(G)|}$ is attained by a disjoint union of complete bipartite graphs, where the vertices of largest degree are paired with the vertices of smallest degree successively in a greedy fashion, assuming that the number of vertices satisfies appropriate divisibility conditions. We give the corresponding function $f_{\\max}(\\bm\\rho; \\lambda)$ recursively. We expand the domain of $f_{\\max}$ by dropping the requirement that $\\bm\\rho$ sums to 1. Let $\\Delta(\\bm \\rho)$ and $\\delta(\\bm \\rho)$ denote the largest and smallest nonzero indices in $\\bm \\rho$, respectively, with $\\Delta(\\bm\\rho)=\\delta(\\bm \\rho)=-1$ if these indices do not exist. Finally, let $\\bm e_i$ denote the sequence $\\bm\\rho=(\\rho_0, \\rho_1,\\dots)$ with $\\rho_i = 1$ and $\\rho_j=0$ for all $j \\ne i$. We claim that $f_{\\max}$ is given by the recursion: writing $\\delta = \\delta(\\bm\\rho)$ and $\\Delta = \\Delta(\\bm\\rho)$,\n\\[f_{\\max}(\\bm \\rho; \\lambda)= \\begin{cases}\n\\qquad \\qquad \\qquad\\qquad \\qquad \\qquad 2^{\\rho_{0}}  & \\text{if } \\delta=-1,\\\\\n P_{K_{\\delta, \\Delta}}(\\lambda)^{\\rho_{\\delta}/\\Delta}f_{\\max}(\\bm \\rho-\\rho_{\\delta}\\bm e_{\\delta}-\\frac{\\delta}{\\Delta}\\rho_{\\delta}\\bm e_{\\Delta} ; \\lambda) & \\text{if } \\delta \\neq -1 \\text{ and }\\delta\\rho_{\\delta}\\le \\Delta \\rho_{\\Delta},\\\\\n P_{K_{\\delta, \\Delta}}(\\lambda)^{\\rho_{\\Delta}/\\delta}f_{\\max}(\\bm \\rho-\\frac{\\Delta}{\\delta}\\rho_{\\Delta} \\bm e_{\\delta}-\\rho_{\\Delta}\\bm e_{\\Delta} ; \\lambda) & \\text{if } \\delta\\neq -1 \\text{ and } \\Delta \\rho_{\\Delta}\\le \\delta\\rho_{\\delta}.\n\\end{cases}\\]",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129079,6 +1128991,64 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3837s65.claim_1": {
+   "id": "A3837s65.claim_1",
+   "form": "A3837s65",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "label": "Section 5.1, printed initial value and the two recursion equations on their domain, p. 11",
+   "original": "The base value, two equations for legal inputs, and the asserted maximization in the printed recursion.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3837.claim_65",
+     "user": "desk-ai",
+     "issue": 3837,
+     "module": "Sub.S3837s65",
+     "at": "2026-12-17T22:01:52Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3789s65.claim_1": {
+   "id": "A3789s65.claim_1",
+   "form": "A3789s65",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "label": "Section 5.1, all three displayed branches of the recursion for the maximum, p. 11",
+   "original": "The printed base value, the two updates with residual law witnesses, and the asserted maximization.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3789.claim_65",
+     "user": "desk-ai",
+     "issue": 3789,
+     "module": "Sub.S3789s65",
+     "at": "2026-12-17T22:01:52Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""

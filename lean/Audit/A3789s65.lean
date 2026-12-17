@@ -4,50 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3789s65
 
-noncomputable def bipartitePolynomial (a b : ℕ) (w : ℝ) : ℝ :=
-  (1 + w) ^ a + (1 + w) ^ b - 1
+open Finset SimpleGraph
+open scoped Classical
 
-noncomputable def maximumRecursion : ℕ → (ℕ → ℚ) → ℝ → ℝ
-  | 0, ρ, _ => (2 : ℝ) ^ (ρ 0 : ℝ)
-  | n + 1, ρ, w =>
-      let s := (Finset.range (n + 2)).filter (fun i => ρ i ≠ 0)
-      if h : s.Nonempty then
-        let d := s.min' h
-        let D := s.max' h
-        if d * ρ d ≤ D * ρ D then
-          bipartitePolynomial d D w ^ ((ρ d / (D : ℚ) : ℚ) : ℝ) *
-            maximumRecursion n
-              (fun i => ρ i - (if i = d then ρ d else 0) -
-                (if i = D then (d : ℚ) / (D : ℚ) * ρ d else 0)) w
-        else
-          bipartitePolynomial d D w ^ ((ρ D / (d : ℚ) : ℚ) : ℝ) *
-            maximumRecursion n
-              (fun i => ρ i - (if i = d then (D : ℚ) / (d : ℚ) * ρ D else 0) -
-                (if i = D then ρ D else 0)) w
-      else
-        (2 : ℝ) ^ (ρ 0 : ℝ)
+abbrev Law := {r : ℕ →₀ ℚ // ∀ i, 0 ≤ r i}
 
-noncomputable def claim_1 : Prop :=
-  ∀ (w : ℝ), 0 < w →
-    ∀ (n : ℕ) (ρ : ℕ → ℚ),
-      (∀ i > n + 1, ρ i = 0) →
-      (∀ i, 0 ≤ ρ i) →
-      maximumRecursion (n + 1) ρ w =
-        let s := (Finset.range (n + 2)).filter (fun i => ρ i ≠ 0)
-        if h : s.Nonempty then
-          let d := s.min' h
-          let D := s.max' h
-          if d * ρ d ≤ D * ρ D then
-            bipartitePolynomial d D w ^ ((ρ d / (D : ℚ) : ℚ) : ℝ) *
-              maximumRecursion n
-                (fun i => ρ i - (if i = d then ρ d else 0) -
-                  (if i = D then (d : ℚ) / (D : ℚ) * ρ d else 0)) w
-          else
-            bipartitePolynomial d D w ^ ((ρ D / (d : ℚ) : ℚ) : ℝ) *
-              maximumRecursion n
-                (fun i => ρ i - (if i = d then (D : ℚ) / (d : ℚ) * ρ D else 0) -
-                  (if i = D then ρ D else 0)) w
-        else
-          (2 : ℝ) ^ (ρ 0 : ℝ)
+def completeBetween (a b : ℕ) : SimpleGraph (Fin a ⊕ Fin b) where
+  Adj i j := match i, j with
+    | .inl _, .inr _ => True
+    | .inr _, .inl _ => True
+    | _, _ => False
+  symm := by constructor; intro i j; cases i <;> cases j <;> exact id
+  loopless := by constructor; intro i; cases i <;> exact id
+
+noncomputable def independenceValue {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (z : ℝ) : ℝ :=
+  ∑ s ∈ univ.powerset.filter (fun s => ∀ u ∈ s, ∀ v ∈ s, ¬ G.Adj u v), z ^ s.card
+
+noncomputable def observedValues (ρ : Law) (z : ℝ) : Set ℝ :=
+  {x | ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V),
+    0 < Fintype.card V ∧
+    (∀ d : ℕ, ((univ.filter (fun u : V =>
+      (univ.filter (fun v => G.Adj u v)).card = d)).card : ℝ) = Fintype.card V * (ρ.val d : ℝ)) ∧
+    independenceValue G z ^ (1 / (Fintype.card V : ℝ)) = x}
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ z : ℝ, 0 < z → ∃ F : Law → ℝ,
+    (∀ r : Law, (∀ i ∈ r.val.support, i = 0) → F r = (2 : ℝ) ^ (r.val 0 : ℝ)) ∧
+    (∀ (r : Law) (a b : ℕ), IsLeast (r.val.support.erase 0 : Set ℕ) a →
+      IsGreatest (r.val.support.erase 0 : Set ℕ) b →
+      let Q := independenceValue (completeBetween a b) z
+      (((a : ℚ) * r.val a ≤ (b : ℚ) * r.val b) →
+        ∃ s : Law, s.val = r.val - Finsupp.single a (r.val a) - Finsupp.single b ((a : ℚ) / b * r.val a)
+        ∧ F r = Q ^ ((r.val a : ℝ) / b) * F s) ∧
+      (((b : ℚ) * r.val b ≤ (a : ℚ) * r.val a) →
+        ∃ s : Law, s.val = r.val - Finsupp.single a ((b : ℚ) / a * r.val b) - Finsupp.single b (r.val b)
+        ∧ F r = Q ^ ((r.val b : ℝ) / a) * F s)) ∧
+    ∀ r : Law, (∑ i ∈ r.val.support, r.val i) = 1 → IsGreatest (observedValues r z) (F r)
 
 end Audit.A3789s65
