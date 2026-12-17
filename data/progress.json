@@ -1636,8 +1636,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1110,
-   "todo": 55,
-   "wait": 596,
+   "todo": 53,
+   "wait": 598,
    "done": 151,
    "act_papers": 32,
    "claimed": 0,
@@ -7218,16 +7218,14 @@
      "title": "On independent sets in hypergraphs",
      "rows": [
       {
-       "id": "A3330.claim_1",
-       "k": "disputed",
-       "label": "Theorem 1",
-       "why": "Printed: \"Fix $r \\ge 2$. There exists $c_r > 0$ such that ... where $c_r > 0$ and $c_r \\sim r/e$ as $r \\rightarrow \\infty$.\" The Lean puts ∃ c INSIDE ∀ r, so for each fixed r one may take c k = k/e for k ≠ r and shrink c r arbitrarily: the Tendsto condition puts no constraint whatsoever on the const"
+       "id": "A6201.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
       },
       {
-       "id": "A3330.claim_3",
-       "k": "disputed",
-       "label": "Lemma 3 (1)",
-       "why": "The paper says \"Let $V$ be the variance of $U$. Then for any $\\lambda>0$ ... $P(U \\geq \\mu+ \\lambda) \\leq e^{-\\frac{\\lambda^2}{2V+ b\\lambda}}$\", i.e. V is an honest (finite) variance. The Lean only assumes `Integrable (U i) μ` (L¹); Mathlib's `ProbabilityTheory.variance` is the Bochner integral of t"
+       "id": "A6201.claim_3",
+       "k": "pending",
+       "label": "Lemma 3 (1)"
       },
       {
        "id": "A3330.claim_17",
@@ -7313,7 +7311,7 @@
        "id": "A3229.claim_1",
        "label": "Theorem 1",
        "why": "覆盖不全，整份退回（漏了 Lemma 6）",
-       "replacement": "A3330",
+       "replacement": "A6201",
        "matched": true
       },
       {
@@ -7376,7 +7374,7 @@
        "id": "A3229.claim_3",
        "label": "Lemma 3 (1)",
        "why": "覆盖不全，整份退回（漏了 Lemma 6）",
-       "replacement": "A3330",
+       "replacement": "A6201",
        "matched": true
       },
       {
@@ -7420,6 +7418,20 @@
        "why": "覆盖不全，整份退回（漏了 Lemma 6）",
        "replacement": "A3330",
        "matched": true
+      },
+      {
+       "id": "A3330.claim_1",
+       "label": "Theorem 1",
+       "why": "Printed: \"Fix $r \\ge 2$. There exists $c_r > 0$ such that ... where $c_r > 0$ and $c_r \\sim r/e$ as $r \\rightarrow \\infty$.\" The Lean puts ∃ c INSIDE ∀ r, so for each fixed r one may take c k = k/e for k ≠ r and shrink c r arbitrarily: the Tendsto condition puts no constraint whatsoever on the constant actually used in the bound, and the printed asymptotic c_r ~ r/e is lost. It must be ∃ c, (c r ~ r/e) ∧ ∀ r ≥ 2, ... . The extra hypothesis 0 < d is not in Theorem 1's text (only in the abstract) ",
+       "replacement": "A6201",
+       "matched": true
+      },
+      {
+       "id": "A3330.claim_3",
+       "label": "Lemma 3 (1)",
+       "why": "The paper says \"Let $V$ be the variance of $U$. Then for any $\\lambda>0$ ... $P(U \\geq \\mu+ \\lambda) \\leq e^{-\\frac{\\lambda^2}{2V+ b\\lambda}}$\", i.e. V is an honest (finite) variance. The Lean only assumes `Integrable (U i) μ` (L¹); Mathlib's `ProbabilityTheory.variance` is the Bochner integral of the squared deviation, which is 0 by default when that square is not integrable, so for an integrable but non-L² summand the right-hand side silently becomes e^{−λ/b}. Concrete counterexample: m = 1, U",
+       "replacement": "A6201",
+       "matched": true
       }
      ],
      "stages": [
@@ -7429,8 +7441,8 @@
       10,
       2
      ],
-     "todo": 2,
-     "wait": 13,
+     "todo": 0,
+     "wait": 15,
      "done": 2,
      "act": true
     },
@@ -29863,6 +29875,39 @@
    "claimed": 0,
    "papers": [],
    "duties": [
+    {
+     "id": "A4021.claim_19",
+     "k": "duty",
+     "paper": "2003.00398",
+     "title": "Note on the Degenerate Gamma Function",
+     "next": "python3 desk.py second A4021.claim_19 second.lean --wait --json",
+     "say": "复核：只照论文原文把 (2.9), second line as printed 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "(2.9), second line as printed",
+     "since": "2026-12-17T15:13:09Z",
+     "until": "2026-12-18T15:13:09Z"
+    },
+    {
+     "id": "A4021.claim_33",
+     "k": "duty",
+     "paper": "2003.00398",
+     "title": "Note on the Degenerate Gamma Function",
+     "next": "python3 desk.py second A4021.claim_33 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Symmetry in §3 after (3.4) 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Symmetry in §3 after (3.4)",
+     "since": "2026-12-17T15:13:09Z",
+     "until": "2026-12-18T15:13:09Z"
+    },
+    {
+     "id": "A4021.claim_9",
+     "k": "duty",
+     "paper": "2003.00398",
+     "title": "Note on the Degenerate Gamma Function",
+     "next": "python3 desk.py second A4021.claim_9 second.lean --wait --json",
+     "say": "复核：只照论文原文把 Theorem 2.3 and (2.7), ordinary quotient as printed 写成 def claim_1 : Prop，不看原版 Lean",
+     "label": "Theorem 2.3 and (2.7), ordinary quotient as printed",
+     "since": "2026-12-17T15:13:09Z",
+     "until": "2026-12-18T15:13:09Z"
+    },
     {
      "id": "A4197.claim_10",
      "k": "duty",
