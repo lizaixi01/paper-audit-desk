@@ -4,26 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s43
 
-open Classical in
-noncomputable def adjacencyMatrixReal (n : ℕ) (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
-  fun i j => if G.Adj i j then 1 else 0
+open Finset Matrix SimpleGraph
 
-noncomputable def realEigenvalues (n : ℕ) (G : SimpleGraph (Fin n)) : Set ℝ :=
-  {μ | ∃ x : Fin n → ℝ, x ≠ 0 ∧ (adjacencyMatrixReal n G).mulVec x = μ • x}
+def joinedPages (joined : Bool) (t : ℕ) : SimpleGraph (Bool ⊕ Fin t) where
+  Adj u v := match u, v with
+    | .inl i, .inl j => joined = true ∧ i ≠ j
+    | .inr _, .inr _ => False
+    | _, _ => True
+  symm := by
+    constructor
+    intro u v h
+    cases u <;> cases v
+    · exact ⟨h.1,Ne.symm h.2⟩
+    · exact h
+    · exact h
+    · exact h
+  loopless := by
+    constructor
+    intro v
+    cases v with
+    | inl i => exact fun h => h.2 rfl
+    | inr i => exact id
 
-noncomputable def spectralRadius (n : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
-  sSup (realEigenvalues n G)
+noncomputable def topEigenvalue {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues
 
-noncomputable def lambdaValue (n k l : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
-  (spectralRadius n G) ^ 2 - ((k : ℝ) + 1 - (l : ℝ)) * spectralRadius n G
-    - ((n : ℝ) - 1) * (l : ℝ)
 
-noncomputable def claim_1 : Prop :=
-  ∀ (n : ℕ) (k l : ℕ) (G : SimpleGraph (Fin n)),
-    k ≤ l →
-    lambdaValue n k l G ≤ 0 →
-    spectralRadius n G ≤
-      ((k : ℝ) - (l : ℝ) + 1 +
-        Real.sqrt (((k : ℝ) - (l : ℝ) + 1) ^ 2 + 4 * (l : ℝ) * ((n : ℝ) - 1))) / 2
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k l : ℕ), k ≤ l →
+    ¬ (joinedPages true (k + 1)).IsContained G →
+    ¬ (joinedPages false (l + 1)).IsContained G →
+    let n : ℝ := Fintype.card V
+    let a := (k : ℝ) + 1 - l
+    let b := (n - 1) * l
+    let μ := topEigenvalue G
+    μ ≤ (a + Real.sqrt (a ^ 2 + 4 * b)) / 2
 
 end Audit.A3835s43
