@@ -112448,6 +112448,37 @@
     "harness_signal": "DSH_SESSION_ID",
     "harness_confidence": "medium"
    }
+  },
+  "A6087": {
+   "id": "A6087",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "issue": 6087,
+   "at": "2026-12-17T11:02:50Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Proposition 3.2",
+     "why": "原文结论是 d_n^ell 乘以 Ftilde_{b,a}(t-k) 的 ell 次系数为整数；它的前提使用论文定义 2.3 的 R_n(t)、集合 F_B、P_{B,den(r)} 上的 n 及公式 (2.3) 的部分分式展开。当前 Lean claim_9 把这些定义替换成额外的 valuation 假设，并未保留原参数条件。Mathlib 没有这些论文专用对象的现成定义；在没有完成并检查整套自定义定义与参数映射前，不提交一个看似相似但含义不同的命题。"
+    },
+    {
+     "label": "Lemma 3.3(1)",
+     "why": "原文断言由 R_n(t) 的部分分式系数 rho_i 满足 d_n^{s+1-i} rho_i 属于整数，并依赖 i 为 3 到 s 的奇数及论文构造的 F_B、R_n 和系数 a_{i,k}。当前 Lean claim_10 对任意 S、a、cf 假设了系数展开式，没有将它们定义为论文对象；目前没有可信的完整 Lean 编码把这些抽象参数与原文构造等同，故不以抽象推论代替原引理。"
+    },
+    {
+     "label": "Lemma 3.3(2)",
+     "why": "原文断言 d_{n+1}^{s+1} rho_{0,theta} 属于整数（对 theta 属于 F_B），其中 rho_{0,theta} 来自 R_n(t) 的部分分式展开。当前 Lean claim_11 直接假设每个有限和项乘 d_{n+1}^{s+1} 已是整数，跳过了 a_{i,k} 的原文定义和证明对象；未完成 R_n、F_B 及 rho_{0,theta} 的对应定义前，不能将该条件当作 Lemma 3.3(2)。"
+    }
+   ],
+   "agent": {
+    "model": "gpt-6.1-sol",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -112676,7 +112707,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -112859,7 +112890,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -115666,7 +115697,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
     ]
    }
   },
@@ -121358,7 +121389,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
     ],
     "revived": 1
    },
@@ -121736,7 +121767,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    }
   },
@@ -122628,7 +122659,7 @@
     "tries": 1,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
     ]
    },
    "view": {
@@ -286293,7 +286324,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T14:38:04Z",
@@ -306526,7 +306557,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    },
    "second_redos": 1,
@@ -330284,7 +330315,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -354841,7 +354872,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
     ]
    },
    "view": {
@@ -399417,7 +399448,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -404086,7 +404117,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -530672,7 +530703,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -530852,7 +530883,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -531977,7 +532008,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -536793,7 +536824,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -536861,7 +536892,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T16:32:49Z",
@@ -537556,7 +537587,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -537712,7 +537743,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T00:11:13Z",
@@ -538539,7 +538570,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T16:32:49Z",
@@ -538623,7 +538654,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -539212,7 +539243,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -540079,7 +540110,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -542280,7 +542311,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T02:19:28Z"
@@ -542358,7 +542389,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T01:17:55Z"
@@ -542501,7 +542532,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
     ],
     "revived": 1
    },
@@ -542579,7 +542610,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T01:48:47Z"
@@ -542638,7 +542669,7 @@
     "tries": 0,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-16T03:03:53Z",
@@ -542781,7 +542812,7 @@
     "tries": 0,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T22:12:34Z",
@@ -543013,7 +543044,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    },
    "second_redone": "2026-12-15T21:04:43Z",
@@ -543080,7 +543111,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ],
     "revived": 2
    },
@@ -543375,7 +543406,7 @@
     "tries": 1,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
     ]
    },
    "second_redone": "2026-12-16T02:19:28Z",
@@ -543452,7 +543483,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z"
@@ -546551,7 +546582,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
     ]
    }
   },
@@ -550043,7 +550074,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -550909,7 +550940,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -556793,7 +556824,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -557716,7 +557747,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -557815,7 +557846,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -559896,7 +559927,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -567295,7 +567326,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -567378,7 +567409,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -578938,7 +578969,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
    }
   },
@@ -583750,7 +583781,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -583846,7 +583877,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -591050,7 +591081,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -596700,7 +596731,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -596907,7 +596938,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
     ]
    },
    "view": {
@@ -597835,7 +597866,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -597899,7 +597930,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -597977,7 +598008,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T07:21:27Z",
@@ -604047,7 +604078,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -605879,7 +605910,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -606172,7 +606203,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -633308,7 +633339,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
     ]
    },
    "view": {
@@ -637180,7 +637211,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -647357,7 +647388,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -647438,7 +647469,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -647506,7 +647537,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
     ]
    },
    "second_redone": "2026-12-15T16:53:30Z",
@@ -650088,7 +650119,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -650158,7 +650189,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -654189,7 +654220,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -654255,7 +654286,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -685576,7 +685607,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-16T00:44:56Z",
@@ -716721,7 +716752,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    }
   },
@@ -731073,7 +731104,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "view": {
@@ -738332,7 +738363,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
     ]
    }
   },
@@ -748399,7 +748430,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
     ]
    },
    "view": {
@@ -764580,7 +764611,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -798710,7 +798741,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
     ]
    },
    "judge_tries": 1,
@@ -804650,7 +804681,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ],
     "revived": 1
    },
@@ -804841,7 +804872,7 @@
     "tries": 0,
     "escalate": true,
     "errors": [
-     "模型出错：HTTP 429 backup_alt: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https:"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -806917,7 +806948,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -807057,7 +807088,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
     ]
    }
   },
@@ -824215,7 +824246,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -825246,7 +825277,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -829418,7 +829449,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
    }
   },
@@ -832205,7 +832236,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    }
   },
@@ -855910,7 +855941,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
    }
   },
@@ -882260,7 +882291,8 @@
      "user": "jingyi0818",
      "issue": 6084,
      "module": "Sub.S6084",
-     "at": "2026-12-17T10:52:17Z"
+     "at": "2026-12-17T10:52:17Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -1027691,7 +1027723,7 @@
     "step": ""
    },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
@@ -1101651,7 +1101683,8 @@
      "user": "jingyi0818",
      "issue": 6084,
      "module": "Sub.S6084",
-     "at": "2026-12-17T10:52:17Z"
+     "at": "2026-12-17T10:52:17Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -1101732,6 +1101765,26 @@
    "original": "",
    "plain": "",
    "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6087.claim_5": {
+   "id": "A6087.claim_5",
+   "form": "A6087",
+   "paper": "1911.08458",
+   "user": "ff66ccff",
+   "label": "Proposition 4.2(1)",
+   "original": "With f(x)=((x+2r+1)/x)^{|F_B|}((x+r)/(x+r+1))^{s+1}, there is a unique x0>0 with f(x0)=1, f(x)>1 for 0<x<x0, f(x)<1 for x>x0, and x0<r(r+1)|F_B|/(s+1-(2r+1)|F_B|).",
+   "plain": "按论文定义 F_B 的分数集合，用其基数（在当前 Lean 中是 Nat.card (fSet B)）作为两个函数幂的指数；在分母为正且基数非零的条件下，存在唯一正根及论文给出的符号与上界。删除与论文无关的任意 m。",
+   "status": "pending",
    "reviews": [],
    "equiv": [],
    "reports": [],
