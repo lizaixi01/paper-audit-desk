@@ -4,39 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3235s42
 
-noncomputable def CompletelyMonotonicOn (I : Set ℝ) (f : ℝ → ℝ) : Prop :=
-  ∀ k : ℕ, ∀ x ∈ I,
-    0 ≤ (-1 : ℝ) ^ k * iteratedDeriv k f x
+noncomputable def completelyMonotonicOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  ∀ k : ℕ, ∀ x ∈ I, 0 ≤ (-1 : ℝ) ^ k * iteratedDeriv k f x
 
-noncomputable def GammaRatio
-    (m n : ℕ) (lambda : Fin m → Fin n → ℝ) (rho : ℝ) (t : ℝ) : ℝ :=
-  ((∏ i : Fin m, Real.Gamma (1 + (∑ j : Fin n, lambda i j) * t)) *
-    (∏ j : Fin n, Real.Gamma (1 + (∑ i : Fin m, lambda i j) * t))) /
-    ((∏ i : Fin m, ∏ j : Fin n,
-      Real.Gamma (1 + lambda i j * t)) ^ rho)
+noncomputable def bernsteinOn (f : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  (∀ x ∈ I, 0 ≤ f x) ∧ completelyMonotonicOn (deriv f) I
 
-noncomputable def GammaRatioLogDerivative
-    (m n : ℕ) (lambda : Fin m → Fin n → ℝ) (rho : ℝ) (t : ℝ) : ℝ :=
-  deriv (fun s : ℝ => Real.log (GammaRatio m n lambda rho s)) t
+noncomputable def alphaVec (m n : ℕ) (lam : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℝ :=
+  ∑ j : Fin n, lam i j
 
-noncomputable def BernsteinOn (I : Set ℝ) (f : ℝ → ℝ) : Prop :=
-  (∀ x ∈ I, 0 ≤ f x) ∧ CompletelyMonotonicOn I (deriv f)
+noncomputable def betaVec (m n : ℕ) (lam : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℝ :=
+  ∑ i : Fin m, lam i j
 
-noncomputable def GammaRatioEndpoint
-    (m n : ℕ) (lambda : Fin m → Fin n → ℝ) : ℝ :=
-  Real.log
-    ((∏ i : Fin m,
-      (∑ j : Fin n, lambda i j) ^ (∑ j : Fin n, lambda i j)) *
-    (∏ j : Fin n,
-      (∑ i : Fin m, lambda i j) ^ (∑ i : Fin m, lambda i j)) /
-    ((∏ i : Fin m, ∏ j : Fin n, lambda i j ^ lambda i j) ^ 2))
+noncomputable def fRatio (m n : ℕ) (lam : Matrix (Fin m) (Fin n) ℝ) (ρ : ℝ) (t : ℝ) : ℝ :=
+  ((∏ i : Fin m, Real.Gamma (1 + alphaVec m n lam i * t)) *
+    (∏ j : Fin n, Real.Gamma (1 + betaVec m n lam j * t))) /
+    (∏ i : Fin m, ∏ j : Fin n, Real.Gamma (1 + lam i j * t)) ^ ρ
 
-noncomputable def claim_1 : Prop :=
-  ∀ (m n : ℕ) (lambda : Fin m → Fin n → ℝ),
-    (∀ i j, 0 < lambda i j) →
-      BernsteinOn (Set.Ioi 0)
-        (GammaRatioLogDerivative m n lambda 2) ∧
-      Set.image (GammaRatioLogDerivative m n lambda 2) (Set.Ioi 0)
-        = Set.Ioo 0 (GammaRatioEndpoint m n lambda)
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (m n : ℕ), 0 < m → 0 < n →
+    ∀ (lam : Matrix (Fin m) (Fin n) ℝ), (∀ i j, 0 < lam i j) →
+    ∀ ρ : ℝ,
+      bernsteinOn (deriv (fun t => Real.log (fRatio m n lam ρ t))) (Set.Ioi (0 : ℝ))
 
 end Audit.A3235s42

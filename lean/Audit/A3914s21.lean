@@ -21,6 +21,7 @@ def C0set : Set (Submodule (ZMod 2) V3) :=
 def boxsumC0 (a b : V3) : V3 :=
   a + b
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
   Function.Bijective Cf ∧
   Set.range Cf = C0set ∧
