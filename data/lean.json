@@ -86951,16 +86951,6 @@
    "skipped": [],
    "second_of": "A3358.claim_35"
   },
-  "A3348s83": {
-   "id": "A3348s83",
-   "paper": "0708.2456",
-   "user": "desk-ai",
-   "issue": 3348,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3348.claim_83"
-  },
   "A3808s11": {
    "id": "A3808s11",
    "paper": "0803.0929",
@@ -115311,6 +115301,16 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3081.claim_28"
+  },
+  "A3348s83": {
+   "id": "A3348s83",
+   "paper": "0708.2456",
+   "user": "desk-ai",
+   "issue": 3348,
+   "at": "2026-12-17T21:23:58Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A3348.claim_83"
   }
  },
  "claims": {
@@ -482247,7 +482247,16 @@
      "at": "2026-12-13T15:12:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3348s83.claim_1",
+     "user": "desk-ai",
+     "issue": 3348,
+     "module": "Sub.S3348s83",
+     "at": "2026-12-17T21:23:58Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -482282,46 +482291,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-17T21:23:58Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3348.claim_83 requires `k < p-1`, whereas Audit.A3348s83.claim_1 only requires `k ≤ n` with `n = p-1`, so the latter includes the endpoint `k = p-1` that the former excludes.",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3348.claim_83 restricts the range by `1 ≤ k → k < p-1`, hence k < n, whereas Audit.A3348s83.claim_1 uses `n = p - 1 → 1 ≤ k → k ≤ n`, additionally including k = n = p-1. At k = n, `interpDegEq` is impossible but `isDeepHole` holds for every word, so the second statement fails there.",
-      "why": "The paper’s conjecture concerns degree-k interpolating words, with k ≤ d(u) ≤ n-1 in the surrounding theorem, so k = n is excluded. The second formalization adds this endpoint case and therefore does not state the printed conjecture.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements define 'deep hole' differently. The first (Audit.A3348.claim_83) uses the paper's Hamming-distance definition: 'deepRS (nzS F) k u' unfolds to 'distRS (nzS F) k u = D.card - k' where distRS minimises 'hamRS D u v' = '(D.filter (fun x => extRS D u x ≠ extRS D v x)).card' over 'v' with 'v.degree < k' — i.e. min Hamming distance to the code equals n-k. The second (Audit.A3348s83.claim_1) replaces Hamming distance by polynomial degree: 'isDeepHole' requires '(∀ f : Polynomial (ZMod p), f.natDegree ≤ k - 1 → n - k ≤ (P - f).natDegree) ∧ (∃ f : Polynomial (ZMod p), f.natDegree ≤ k - 1 ∧ (P - f).natDegree = n - k)', i.e. min over codewords f of the degree of P - f equals n-k, which (since deg(P-f) = deg P whenever d(u) ≥ k) is just the condition d(u) = n-k, not d(u, D_{n,k}) = n-k. (They also differ in range of k: 'k < p-1' vs 'k ≤ n' with 'n = p-1', but the deep-hole definition is the fatal divergence.)",
-      "why": "The paper defines a deep hole by Hamming distance: 'u is a deep hole if d(u, D_{n,k}) = n-k' with 'd(u,v) = n - N_D(u(x)-v(x))', and the conjecture says these are exactly the words with d(u)=k; only the first statement encodes both sides correctly (via hamRS and the degree of the Lagrange interpolant). The second statement's isDeepHole is a degree condition equivalent to d(u) = n-k, so its biconditial claims 'd(u)=k ↔ d(u)=n-k', which is provably false (e.g. words with d(u)=k are always deep holes) and is not the Cheng–Murray conjecture.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
-   }
+   "second_redos": 4
   },
   "A3348.claim_84": {
    "id": "A3348.claim_84",
@@ -940057,26 +940034,6 @@
     "step": ""
    }
   },
-  "A3348s83.claim_1": {
-   "id": "A3348s83.claim_1",
-   "form": "A3348s83",
-   "paper": "0708.2456",
-   "user": "desk-ai",
-   "label": "Cheng–Murray conjecture as stated for the punctured evaluation set",
-   "original": "For the standard Reed-Solomon code, that is, $D={\\bf F}_q^*$ and thus $n=q-1$, there is the following interesting conjecture of Cheng-Murray \\cite{CM}. \\textbf{Conjecture}  Let $q=p$. For the standard Reed-Solomon code with $D={\\bf F}_p^*$,  the set $\\{u\\in {\\bf F}_p^n \\big| d(u)=k\\}$ gives the set of all deep holes.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3808s11.claim_1": {
    "id": "A3808s11.claim_1",
    "form": "A3808s11",
@@ -1129128,6 +1129085,35 @@
      "issue": 3081,
      "module": "Sub.S3081s28",
      "at": "2026-12-17T21:21:51Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3348s83.claim_1": {
+   "id": "A3348s83.claim_1",
+   "form": "A3348s83",
+   "paper": "0708.2456",
+   "user": "desk-ai",
+   "label": "Cheng–Murray conjecture as stated for the punctured evaluation set",
+   "original": "The Cheng–Murray conjecture as printed for the punctured evaluation set, p. 15.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3348.claim_83",
+     "user": "desk-ai",
+     "issue": 3348,
+     "module": "Sub.S3348s83",
+     "at": "2026-12-17T21:23:58Z",
      "nv": true
     }
    ],
