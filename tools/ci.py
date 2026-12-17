@@ -21,6 +21,7 @@
 所有命令把要回复给用户的话写到 comment.md；成功的结果另写 comment.quiet，机器人改写进 issue 正文，不发评论、不发邮件。"""
 import ast, json, os, re, shlex, subprocess, sys, time, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -565,6 +566,36 @@ def equivalent(c, claims):
 def lean_confirmed(c, claims):
     """命题已冻结并被 Lean 证伪，且另一人独立写的形式化与它被证明等价（对方那条也没作废）。claims 是 lean.json 的 claims。"""
     return c.get('status') == 'refuted' and equivalent(c, claims)
+
+
+def equiv_module(e):
+    """一条等价记录的证明模块。参与者用 equiv 交的，以前没记 module：证明就在 Sub.S<issue 号>。"""
+    return e.get('module') or (f'Sub.S{e["issue"]}' if e.get('issue') else None)
+
+
+@lru_cache(maxsize=1)
+def _legacy_equiv_times():
+    """早期没记 at 的等价证明，按 lean/Sub 中对应文件首次入库的 UTC 时间补齐。
+    用 git log --diff-filter=A --format='%h %ct' --name-only -- lean/Sub 核对。CI 浅克隆没有这些历史。
+    审计台 AI 共用原提交的 issue，不能拿它的创建时间当作复核时间。
+    """
+    rows = json.loads(Path(__file__).with_name('legacy_equiv_times.json').read_text(encoding='utf-8'))
+    return {module: row['at'] for row in rows for module in row['modules']}
+
+
+def problem_confirmed_at(c, claims):
+    """找到问题的基础分和补分都记在反例与独立复核首次齐备时。旧记录实在缺时间就保留反例日期。"""
+    result = (c.get('result') or {}).get('at') or ''
+    # 老记录有用空格分隔日期和时间的 UTC 时间戳，比较前统一成 ISO 格式。
+    result = result.replace(' ', 'T')
+    times = []
+    for e in c.get('equiv') or []:
+        if not equivalent(dict(c, equiv=[e]), claims):
+            continue
+        at = e.get('at') or _legacy_equiv_times().get(equiv_module(e))
+        if at:
+            times.append(at.replace(' ', 'T'))
+    return max(result, min(times, default=''))
 
 
 def claim_view(c, claims):

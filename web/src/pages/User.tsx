@@ -293,7 +293,8 @@ export default function User() {
                 <Heatmap ref={heatmap} key={current.user} user={current.user} heat={heat} />
                 <details className="heat-help">
                   <summary>每日得分怎么算</summary>
-                  <p>审完论文的分数记在最后一条证明或证伪通过当天。主定理按证明通过日记分，找到问题按第二版证明等价的日期记分。</p>
+                  <p>「找到问题」按复核确认日计分。反例和独立复核都通过的那天就是确认日，后来补的分也记在这一天。帮别人复核的分数记在两版首次证出等价那天。</p>
+                  <p>审完论文的分数记在最后一条证明或证伪通过当天。主定理按证明通过日记分。</p>
                 </details>
               </Section>
             )}

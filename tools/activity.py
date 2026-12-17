@@ -7,6 +7,7 @@
 每一行的日期（北京时间）：
 - audit（ref=A<n>）：审完那天，即这份形式化里最后一条证明或证伪通过的那天
 - main（ref=命题）：主定理证明通过那天
+- problem、problem_misprint（ref=命题）：反例通过、独立复核确认两件事都完成那天，补分也记在同一天
 - formalise（ref=A<n>）：这份形式化最早一条命题被审核冻结的那天
 - review / equiv（ref=#<issue>）：那次审核 / 等价证明的日期
 - prove、refute、refute_misprint（ref=命题）：证明或证伪通过那天
@@ -27,6 +28,11 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+if __package__:
+    from . import ci
+else:
+    import ci
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data'
@@ -101,8 +107,10 @@ def aggregate(issues, lean, credits):
             t = review_at.get(issue_no(ref), '')
         elif kind == 'equiv':
             t = equiv_at.get(issue_no(ref), '')
-        elif kind in ('main', 'prove', 'refute', 'refute_misprint', 'problem', 'problem_misprint'):
+        elif kind in ('main', 'prove', 'refute', 'refute_misprint'):
             t = (c.get('result') or {}).get('at', '')
+        elif kind in ('problem', 'problem_misprint'):
+            t = ci.problem_confirmed_at(c, claims)
         elif kind == 'peer':
             original = (forms.get(c.get('form')) or {}).get('second_of')
             times = (equiv_time(e) for e in c.get('equiv') or [] if original and e.get('other') == original)

@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import agents  # noqa: E402
 import ci  # noqa: E402
+from ci import equiv_module  # noqa: E402
 import desk  # noqa: E402
 import lean_check  # noqa: E402
 import venue  # noqa: E402
@@ -1018,11 +1019,6 @@ def add_ai_equiv(s, c, sid, e, write, last):
 
 
 EQUIV_AUDIT_TRIES = 5
-
-
-def equiv_module(e):
-    """一条等价记录的证明模块。参与者用 equiv 交的，以前没记 module：证明就在 Sub.S<issue 号>。"""
-    return e.get('module') or (f'Sub.S{e["issue"]}' if e.get('issue') else None)
 
 
 def unvetted_equivs(s):
@@ -2673,7 +2669,7 @@ def recommend_rows(s, rows, recs, mult):
     光推荐、光进池不给分，免得刷量；只有推荐人自己做出来的也不给（他已经拿了审计分）。日期按最早那次算，记在 at。"""
     def at(r):
         if r['kind'] == 'problem':
-            return (s['claims'][r['ref']].get('result') or {}).get('at') or ''
+            return ci.problem_confirmed_at(s['claims'][r['ref']], s['claims'])
         return max([(c.get('result') or {}).get('at') or '' for c in s['claims'].values()
                     if c['form'] == r['ref'] and c['status'] in ('proved', 'refuted')] or [''])
     hits = {}
