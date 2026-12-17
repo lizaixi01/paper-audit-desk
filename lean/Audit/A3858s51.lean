@@ -4,45 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3858s51
 
-def RepAt {K : Type*} [Field K] {n k : ℕ} (c : Fin n → (Fin k → K)) (i : Fin n) (r : ℕ) : Prop :=
-  ∃ R : Finset (Fin n), R.card = r ∧ i ∉ R ∧ ∃ lam : Fin n → K,
-    c i = ∑ j ∈ R, lam j • c j
+open Finset
+open scoped Classical
 
-def LocEq {K : Type*} [Field K] {n k : ℕ} (c : Fin n → (Fin k → K)) (i : Fin n) (r : ℕ) : Prop :=
-  RepAt c i r ∧ ∀ m : ℕ, m < r → ¬ RepAt c i m
+def repairsIn {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (S : Finset J) : Prop :=
+  j ∉ S ∧ C j ∈ Submodule.span F (C '' (S : Set J))
 
-def LocGt {K : Type*} [Field K] {n k : ℕ} (c : Fin n → (Fin k → K)) (i : Fin n) (r : ℕ) : Prop :=
-  (∃ m : ℕ, r < m ∧ RepAt c i m) ∧ ∀ m : ℕ, m ≤ r → ¬ RepAt c i m
+def repairAtMost {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  ∃ S : Finset J, repairsIn C j S ∧ S.card ≤ r
 
-def LocLe {K : Type*} [Field K] [Fintype K] {n k : ℕ} (c : Fin n → (Fin k → K)) (i : Fin n) (r : ℕ) : Prop :=
-  ∃ m ≤ r, RepAt c i m
+def exactLocality {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  IsLeast {m : ℕ | ∃ S : Finset J, repairsIn C j S ∧ S.card = m} r
 
-def HasDistance {K : Type*} [Field K] {n k : ℕ} (d : ℕ) (c : Fin n → (Fin k → K)) : Prop :=
-  ∀ S : Finset (Fin n),
-    Module.finrank K (Submodule.span K ((fun i => c i) '' (S : Set (Fin n)))) ≤ k - 1 →
-    S.card ≤ n - d
+noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
 
-def HasInformationLocality {K : Type*} [Field K] [Fintype K] {n k : ℕ} (r : ℕ) (c : Fin n → (Fin k → K)) : Prop :=
-  ∃ I : Finset (Fin n),
-    Submodule.span K ((fun i => c i) '' (I : Set (Fin n))) = ⊤ ∧
-    ∀ i ∈ I, LocLe c i r
+def groupLocalities {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (I L H : Finset J) (r d : ℕ) : Prop :=
+  I ∪ L ∪ H = univ ∧ Disjoint I L ∧ Disjoint L H ∧ Disjoint I H ∧
+  L.card = k / r ∧ H.card = d - 2 ∧
+  (∀ i ∈ I, exactLocality C i r) ∧ (∀ i ∈ L, exactLocality C i r) ∧
+  (∀ i ∈ H, ∀ S : Finset J, repairsIn C i S → r < S.card)
 
-def IsSystematic {K : Type*} [Field K] {n k : ℕ} (c : Fin n → (Fin k → K)) : Prop :=
-  ∃ σ : Fin k → Fin n, Function.Injective σ ∧
-    ∀ t : Fin k, c (σ t) = Pi.single t (1 : K)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ {K : Type*} [Field K] [Fintype K] {n k r d : ℕ}
-    (c : Fin n → (Fin k → K)),
-    0 < r → r < k → r ∣ k → r < d + 3 →
-    n = k + k / r + d - 2 →
-    HasDistance d c →
-    HasInformationLocality r c →
-    IsSystematic c →
-    ∃ I C' C'' : Finset (Fin n),
-      Disjoint I C' ∧ Disjoint I C'' ∧ Disjoint C' C'' ∧
-      I ∪ C' ∪ C'' = Finset.univ ∧
-      (∀ i ∈ I ∪ C', LocEq c i r) ∧
-      (∀ i ∈ C'', LocGt c i r)
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k r d : ℕ) (C : J → Fin k → F) (B : Fin k ↪ J),
+    (0 < k ∧ 0 < d) → 0 < r → r ∣ k → r < k →
+    Fintype.card J + 2 = k + k / r + d → r < d + 3 →
+    Module.finrank F (Submodule.span F (Set.range C)) = k →
+    IsLeast {m : ℕ | ∃ x : Fin k → F, x ≠ 0 ∧ encodedWeight C x = m} d →
+    (∀ j, C (B j) = Pi.single j 1 ∧ repairAtMost C (B j) r) →
+    ∃ L H, groupLocalities C (univ.image B) L H r d
 
 end Audit.A3858s51

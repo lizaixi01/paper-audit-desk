@@ -4,45 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3748s51
 
-open scoped BigOperators
+open Finset
+open scoped Classical
 
-variable {K : Type*} [Field K] [Fintype K]
+def repairsIn {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (S : Finset J) : Prop :=
+  j ∉ S ∧ C j ∈ Submodule.span F (C '' (S : Set J))
 
-noncomputable def paperRank {n k : ℕ} (C : Fin n → (Fin k → K)) (S : Finset (Fin n)) : ℕ :=
-  Module.finrank K (Submodule.span K (C '' (S : Set (Fin n))))
+def repairAtMost {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  ∃ S : Finset J, repairsIn C j S ∧ S.card ≤ r
 
-noncomputable def paperLocalityAux {n k : ℕ} (C : Fin n → (Fin k → K)) (c : Fin k → K) : Set ℕ :=
-  {m | ∃ (R : Finset (Fin n)) (μ : Fin n → K),
-    R.card = m ∧ c = ∑ i ∈ R, μ i • C i}
+def exactLocality {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  IsLeast {m : ℕ | ∃ S : Finset J, repairsIn C j S ∧ S.card = m} r
 
-noncomputable def paperLocality {n k : ℕ} (C : Fin n → (Fin k → K)) (i : Fin n) : ℕ :=
-  sInf (paperLocalityAux C (C i))
+noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
 
-def paperHasInformationLocality {n k : ℕ} (C : Fin n → (Fin k → K)) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin n),
-    I.card = k ∧ paperRank C I = k ∧ ∀ i ∈ I, paperLocality C i ≤ r
+def groupLocalities {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (I L H : Finset J) (r d : ℕ) : Prop :=
+  I ∪ L ∪ H = univ ∧ Disjoint I L ∧ Disjoint L H ∧ Disjoint I H ∧
+  L.card = k / r ∧ H.card = d - 2 ∧
+  (∀ i ∈ I, exactLocality C i r) ∧ (∀ i ∈ L, exactLocality C i r) ∧
+  (∀ i ∈ H, ∀ S : Finset J, repairsIn C i S → r < S.card)
 
-def paperHasDistance {n k : ℕ} (C : Fin n → (Fin k → K)) (d : ℕ) : Prop :=
-  ∀ S : Finset (Fin n), paperRank C S ≤ k - 1 → S.card ≤ n - d
+def shortGenerators {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (r : ℕ) : Set (Fin k → F) :=
+  {x | ∃ j, C j = x ∧ repairAtMost C j r}
 
-def paperIsSystematic {n k : ℕ} (C : Fin n → (Fin k → K)) : Prop :=
-  ∃ e : Fin k ↪ Fin n, ∀ i j, C (e i) j = if j = i then 1 else 0
-
-def paperIsOptimal {n k : ℕ} (C : Fin n → (Fin k → K)) (r d : ℕ) : Prop :=
-  paperHasInformationLocality C r ∧ paperHasDistance C d ∧
-    n = k + (k + r - 1) / r + d - 2
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k r d : ℕ) (C : Fin n → (Fin k → K)),
-    r < d + 3 → r < k → r ∣ k →
-    n = k + k / r + d - 2 →
-    paperIsSystematic C →
-    paperIsOptimal C r d →
-    ∃ I Cp Cpp : Finset (Fin n),
-      Disjoint I Cp ∧ Disjoint I Cpp ∧ Disjoint Cp Cpp ∧
-      I ∪ Cp ∪ Cpp = Finset.univ ∧
-      (∀ i ∈ I, paperLocality C i = r) ∧
-      (∀ i ∈ Cp, paperLocality C i = r) ∧
-      (∀ i ∈ Cpp, r < paperLocality C i)
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k r d : ℕ) (C : J → Fin k → F),
+    (0 < k ∧ 0 < d) → 0 < r → r ∣ k → r < k →
+    Fintype.card J + 2 = k + k / r + d → r < d + 3 →
+    Module.finrank F (Submodule.span F (Set.range C)) = k →
+    (∀ x : Fin k → F, x ≠ 0 → d ≤ encodedWeight C x) →
+    Module.finrank F (Submodule.span F (shortGenerators C r)) = k →
+    ∃ I L H, I.card = k ∧ groupLocalities C I L H r d
 
 end Audit.A3748s51
