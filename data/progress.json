@@ -1609,8 +1609,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1096,
-   "todo": 60,
-   "wait": 598,
+   "todo": 57,
+   "wait": 601,
    "done": 144,
    "act_papers": 34,
    "claimed": 0,
@@ -3724,22 +3724,19 @@
      "title": "COMBINATORIAL APPLICATIONS OF THE HODGE–RIEMANN RELATIONS",
      "rows": [
       {
-       "id": "A3515.claim_10",
-       "k": "disputed",
-       "label": "Example 8",
-       "why": "Paper: \"This defines a \\emph{graphic matroid} on $E$\", i.e. the flats must satisfy Definition 7, whose axiom (3) is \"any element not in F is contained in exactly one flat covering F\", with \"a flat is said to cover another flat F if it is minimal among the flats properly containing F\". The Lean minim"
+       "id": "A6104.claim_10",
+       "k": "pending",
+       "label": "Example 8"
       },
       {
-       "id": "A3515.claim_13",
-       "k": "disputed",
-       "label": "Example 9",
-       "why": "Paper: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid\", so Definition 7's axiom (3) must be verified: \"any element not in F is contained in exactly one flat covering F\", where covering means \"minimal among the flats p"
+       "id": "A6104.claim_13",
+       "k": "pending",
+       "label": "Example 9"
       },
       {
-       "id": "A3515.claim_4",
-       "k": "disputed",
-       "label": "Theorem 12",
-       "why": "Definition 7 says \"If $F$ is a flat, then any element not in $F$ is contained in exactly one flat covering $F$\", where \"a flat is said to cover another flat $F$ if it is minimal among the flats properly containing $F$\". The Lean encodes minimality as `∀ H ∈ ℱ, F ⊂ H → G ⊆ H → H = G`, i.e. the inclus"
+       "id": "A6104.claim_4",
+       "k": "pending",
+       "label": "Theorem 12"
       },
       {
        "id": "A3515.claim_1",
@@ -3807,7 +3804,7 @@
        "id": "A3371.claim_10",
        "label": "Example 8",
        "why": "Paper: \"Let $E$ be the set of edges of a finite graph $G$. Call a subset $F$ of $E$ a flat when there is no edge in $E \\setminus F$ whose endpoints are connected by a path in $F$. This defines a \\emph{graphic matroid} on $E$.\" The Lean only proves two of the four flat axioms (intersection-closure and ∅ being a flat); axiom (1) that E itself is a flat and axiom (3) on flats covering F, and hence the actual assertion that these flats form a matroid, are absent. It also drops the printed restrictio",
-       "replacement": "A3515",
+       "replacement": "A6104",
        "matched": true
       },
       {
@@ -3828,7 +3825,7 @@
        "id": "A3371.claim_13",
        "label": "Example 9",
        "why": "Paper Example 9 defines a projective space by (1)–(3), defines subspaces, and asserts: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid.\" The Lean transcribes (1)–(3) correctly (three distinct points for 'more than two', unique line, all four non-collinearity conditions) but its conclusion is only a restatement of axiom (1) via (2); the subspace notion and the matroid assertion about E ∩ S — the actual content of th",
-       "replacement": "A3515",
+       "replacement": "A6104",
        "matched": true
       },
       {
@@ -3849,7 +3846,7 @@
        "id": "A3371.claim_4",
        "label": "Theorem 12",
        "why": "The paper fixes \"Now let $d+1$ be the rank of $\\mathrm{M}$, and write ``deg'' for the unique linear isomorphism $\\text{deg}\\colon A^d(\\mathrm{M}) \\longrightarrow \\mathbb{R}$ which maps $x_{F_1}\\cdots x_{F_d}$ to $1$ for every maximal chain\"; the Lean instead universally quantifies d with no link to the rank of ℱ and allows an arbitrary linear map deg. If d ≠ rank−1 there is no saturated chain of length d, so the normalisation hypothesis is vacuous and the claim asserts PD/HL/HR for any deg (e.g.",
-       "replacement": "A3515",
+       "replacement": "A6104",
        "matched": true
       },
       {
@@ -3886,6 +3883,27 @@
        "why": "",
        "replacement": "A3515",
        "matched": true
+      },
+      {
+       "id": "A3515.claim_10",
+       "label": "Example 8",
+       "why": "Paper: \"This defines a \\emph{graphic matroid} on $E$\", i.e. the flats must satisfy Definition 7, whose axiom (3) is \"any element not in F is contained in exactly one flat covering F\", with \"a flat is said to cover another flat F if it is minimal among the flats properly containing F\". The Lean minimality clause is restricted to flats H' that also contain e, so it merely asserts existence of a least flat containing F ∪ {e}; that follows automatically from 'E is a flat' plus intersection-closure (",
+       "replacement": "A6104",
+       "matched": true
+      },
+      {
+       "id": "A3515.claim_13",
+       "label": "Example 9",
+       "why": "Paper: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid\", so Definition 7's axiom (3) must be verified: \"any element not in F is contained in exactly one flat covering F\", where covering means \"minimal among the flats properly containing F\". As in claim_10, the Lean minimality is restricted to flats that contain p, which makes the clause a formal consequence of intersection-closure together with E being a flat, so t",
+       "replacement": "A6104",
+       "matched": true
+      },
+      {
+       "id": "A3515.claim_4",
+       "label": "Theorem 12",
+       "why": "Definition 7 says \"If $F$ is a flat, then any element not in $F$ is contained in exactly one flat covering $F$\", where \"a flat is said to cover another flat $F$ if it is minimal among the flats properly containing $F$\". The Lean encodes minimality as `∀ H ∈ ℱ, F ⊂ H → G ⊆ H → H = G`, i.e. the inclusion is reversed: since univ ∈ ℱ and F ⊂ univ, this forces G = univ, so the third axiom becomes vacuous and ℱ is only required to be an intersection-closed family containing ∅ and E. The theorem is the",
+       "replacement": "A6104",
+       "matched": true
       }
      ],
      "stages": [
@@ -3895,8 +3913,8 @@
       7,
       0
      ],
-     "todo": 3,
-     "wait": 10,
+     "todo": 0,
+     "wait": 13,
      "done": 0,
      "act": true
     },
