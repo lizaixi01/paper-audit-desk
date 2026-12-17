@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""重算每个人每天得了多少 Lean 分，写 data/activity.json（用户页热力图用）。
+"""重算每个人每天得了多少 Lean 分，写 data/activity.json（本周得分王、月榜和用户页热力图用）。
 
 直接用贡献榜的计分明细 data/lean_credits.json，只给每一行找到「哪天得的」，所以全年加起来就等于贡献榜上的 Lean 分，
 规则（审核作废不得分、赏金倍数、笔误十分之一……）完全一致。Python 时期的线索分不算。
@@ -10,6 +10,7 @@
 - formalise（ref=A<n>）：这份形式化最早一条命题被审核冻结的那天
 - review / equiv（ref=#<issue>）：那次审核 / 等价证明的日期
 - prove、refute、refute_misprint（ref=命题）：证明或证伪通过那天
+- peer（ref=第二版命题）：第二版和指定的原版首次证出等价那天
 - second、second_misprint（ref=命题）：第二版和它证明等价那天（问题被确认的那天）
 - correct（ref=命题）：misformal 报告的日期
 - recommend（推荐）：别人审完这篇或找到实质性问题的那天，取最早（计分明细里的 at）
@@ -55,6 +56,10 @@ def aggregate(issues, lean, credits):
     else:
         created = {it['number']: it['created_at'] for it in issues if it.get('number')}
     claims = lean.get('claims') or {}
+    forms = lean.get('forms') or {}
+
+    def equiv_time(e):
+        return e.get('at') or created.get(e.get('issue'), '')
 
     frozen, review_at, equiv_at = {}, {}, {}
     for c in claims.values():
@@ -64,7 +69,7 @@ def aggregate(issues, lean, credits):
                 if r.get('verdict') == 'ok':
                     frozen.setdefault(c.get('form'), []).append(r['at'])
         for e in c.get('equiv') or []:
-            equiv_at[e.get('issue')] = e.get('at') or created.get(e.get('issue'), '')
+            equiv_at[e.get('issue')] = equiv_time(e)
 
     def when_second(c):
         """问题被确认的那天：出自另一个人的第二版和它证明等价，取最早那次。"""
@@ -98,6 +103,10 @@ def aggregate(issues, lean, credits):
             t = equiv_at.get(issue_no(ref), '')
         elif kind in ('main', 'prove', 'refute', 'refute_misprint', 'problem', 'problem_misprint'):
             t = (c.get('result') or {}).get('at', '')
+        elif kind == 'peer':
+            original = (forms.get(c.get('form')) or {}).get('second_of')
+            times = (equiv_time(e) for e in c.get('equiv') or [] if original and e.get('other') == original)
+            t = min(filter(None, times), default='')
         elif kind in ('second', 'second_misprint'):
             t = when_second(c)
         elif kind == 'correct':
