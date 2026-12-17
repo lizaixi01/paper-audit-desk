@@ -70144,16 +70144,6 @@
    "skipped": [],
    "second_of": "A3225.claim_96"
   },
-  "A3649s38": {
-   "id": "A3649s38",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3649,
-   "at": "2026-12-14T18:30:42Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3649.claim_38"
-  },
   "A3784": {
    "id": "A3784",
    "paper": "2111.11901",
@@ -97940,16 +97930,6 @@
    "skipped": [],
    "second_of": "A1633.claim_7"
   },
-  "A3649s55": {
-   "id": "A3649s55",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3649,
-   "at": "2026-12-16T04:34:43Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3649.claim_55"
-  },
   "A2892s74": {
    "id": "A2892s74",
    "paper": "1211.5531",
@@ -115419,6 +115399,26 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3789.claim_65"
+  },
+  "A3649s55": {
+   "id": "A3649s55",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3649,
+   "at": "2026-12-17T22:15:10Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3649.claim_55"
+  },
+  "A3649s38": {
+   "id": "A3649s38",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3649,
+   "at": "2026-12-17T22:15:10Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3649.claim_38"
   }
  },
  "claims": {
@@ -672639,7 +672639,16 @@
      "at": "2026-12-14T09:48:23Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3649s38.claim_1",
+     "user": "desk-ai",
+     "issue": 3649,
+     "module": "Sub.S3649s38",
+     "at": "2026-12-17T22:15:10Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -672674,47 +672683,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T17:58:46Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3649 assumes `k ≤ l → avoids G k l`, whereas Audit.A3649s38 instead assumes `(∀ v ∈ A, v ∈ V → d v ≥ k + 1)` and additionally requires the arbitrary function `e` to satisfy `e A B = (A.sum (fun v => (Γ v ∩ A).card",
-     "Unknown constant `Matrix.adjMatrix`",
-     "unsolved goals\nhA : Audit.A3649.claim_38\nhav : Audit.A3649.avoids gpath3 0 1\nadj_iff : ∀ (i j : Fin 3), gpath3.Adj i j ↔ ↑i + 1 = ↑j ∨ ↑j + 1 = ↑i\nhAset : gpath3.neighborFinset 0 = {1}\nhBset : Audit.A3649.others gpath3 0 = {2}\nhN1 : gpath3.neighborFinset 1 = {0, 2}\nleft✝¹ :\n  ∑ v ∈ gpath3.neighborFi"
-    ]
-   },
+   "second_redone": "2026-12-17T22:15:09Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The hypotheses differ. First (claim_38) assumes exactly the printed hypotheses: '∀ k l : ℕ, k ≤ l → avoids G k l' (avoids = '¬containsPattern G true (k+1) ∧ ¬containsPattern G false (l+1)', i.e. no B_{k+1} and no K_{2,l+1}), and states the chain over ℝ. Second (claim_1) drops 'k ≤ l' and the forbidden-subgraph hypotheses entirely and instead adds a hypothesis printed nowhere in the paper: '(∀ v ∈ A, v ∈ V → d v ≥ k + 1)', and states the chain in ℕ with truncated subtraction ('A.sum (fun v => d v - k - 1) ≤ ...', '(V.card - d u - 1) * l').",
-      "why": "The paper introduces the chain with 'Since G contains no B_{k+1} and no K_{2,l+1}, we see that (9)' under the standing assumption 'Let 0 ≤ k ≤ l'; no lower bound 'd(v) ≥ k+1' is printed anywhere. The first version encodes precisely those printed hypotheses (and keeps the printed chain verbatim, including the misprint e(A,B) = ∑_{v∈A}|Γ(v)∩A|), while the second silently replaces them with an unprinted degree hypothesis and ℕ-truncated arithmetic, so only the first matches the paper.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∀ k l : ℕ, k ≤ l → avoids G k l → ∀ u' over a genuine SimpleGraph G, with A=G.neighborFinset u, B=others G u, degrees G.degree and e(A,B)=between G A B in ℝ. Second: '∀ (n : ℕ) (V : Finset ℕ) (u : ℕ) (k l : ℕ) (Γ : ℕ → Finset ℕ) (d : ℕ → ℕ) (e : Finset ℕ → Finset ℕ → ℕ), u ∈ V → (let A := Γ u; let B := V \\ (Γ u ∪ {u}); (∀ v ∈ A, v ∈ V → d v ≥ k + 1) → …)' in ℕ, with Γ,d,e arbitrary and unrelated, no k≤l and no avoids hypothesis.",
-      "why": "The paper stands under 'Let 0≤k≤l' and 'with no B_{k+1} and no K_{2,l+1}', defining 'Γ(u) for the set of neighbors of u' and 'e(A,B) be the number of A-B edges', then says 'Since G contains no B_{k+1} and no K_{2,l+1}, we see that' the chain. The first version encodes exactly those linked graph hypotheses and definitions (keeping the printed repeated A in ∑_{v∈A}|Γ(v)∩A|); the second drops them, universally quantifies unrelated Γ,d,e, and adds the unprinted hypothesis ∀v∈A, d v ≥ k+1.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T05:08:40Z",
-    "rule": 2
-   }
+   "second_redos": 2
   },
   "A3649.claim_39": {
    "id": "A3649.claim_39",
@@ -673983,7 +673959,16 @@
      "at": "2026-12-14T09:48:23Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3649s55.claim_1",
+     "user": "desk-ai",
+     "issue": 3649,
+     "module": "Sub.S3649s55",
+     "at": "2026-12-17T22:15:10Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -674018,48 +674003,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-16T04:04:09Z",
+   "second_redone": "2026-12-17T22:15:09Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 2,
-   "second_hint": "- Lean universally quantifies arbitrary \\u0393 : \\u2115 \\u2192 Finset \\u2115, d : \\u2115 \\u2192 \\u2115 and V, with no link between them. In the paper's proof of Theorem 3, V=V(G), \\u0393(u) is defined as the set of neighbours of u in the graph G, and d(v) is the degree in G, so \\u0393 is symmetric, irreflexive, contained in V, and d(v)=|\\u0393(v)|. The Lean version permits self-loops, asymmetric \\u0393, \\u0393(u)\\u2220V and d unrelated to \\u0393, for which the stated implication need not hold.\n- Lean writes d v - k - 1 and V.card - d u - 1 using truncated natural subtraction. Equation (9)/(in5) in the proof of Theorem 3 is an integer sum \\u2211_{v\\u2208A}(d(v)-k-1) \\u2264 \\u2026 \\u2264 (n-d(u)-1)l, where the terms can be negative. Truncation at 0 changes the equality hypothesis whenever a degree is at most k or is large relative to V.card.\n- Lean only assumes n\\u22651 and the displayed equality. Theorem 3 states the standing assumption 0\\u2264k\\u2264l for a graph with no B_{k+1} and no K_{2,l+1}; the quoted sentence occurs in case (ii), under equality in (in3) with \\u03bc=(k-l+1+\\u221a((k-l+1)^2+4l(n-1)))/2<\\u0394, equivalently \\u0394^2-\\u0394(k-l+1)>l(n-1). Those hypotheses are absent in Lean, widening the quantified k,l and graph context beyond the printed result.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Claim_55 uses 'mu G' as the maximum eigenvalue of the adjacency matrix and concludes a chain of combinatorial sum identities, while claim_1 defines μ as Real.sqrt(sum of squared degrees)/n (the RMS degree, not the spectr",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements formalise different propositions. First (Audit.A3649.claim_55) defines the spectral radius correctly as \"univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues\" and concludes, for every u, exactly the four equalities of the printed chain (9): \"(∑ v ∈ A, ((G.degree v:ℝ) - k - 1)) = ∑ v ∈ A, ((G.neighborFinset v ∩ B).card:ℝ)) ∧ (∑ v ∈ A, ...) = between G A B ∧ between G A B = ∑ v ∈ A, ((G.neighborFinset v ∩ A).card:ℝ)) ∧ ... = ((Fintype.card V:ℝ) - G.degree u - 1) * l\". Second (Audit.A3649s55.claim_1) replaces μ(G) by the Hofmeister bound \"let μ : ℝ := Real.sqrt (∑ v : V, ((G.neighborSet v).ncard : ℝ)^2) / (n : ℝ)\" (not the maximum eigenvalue) and concludes something else entirely, namely the downstream condition (ii): \"(∀ u v : V, G.Adj u v → (G.neighborSet u ∩ G.neighborSet v).ncard = k) ∧ (∀ u v : V, u ≠ v → ¬G.Adj u v → (G.neighborSet u ∩ G.neighborSet v).ncard = l)\" — the equality-in-(9) chain itself never appears in it.",
-      "why": "The paper fixes the meaning of μ by \"we write ... μ(G) for the maximum eigenvalue of the adjacency matrix of G\", which the first statement uses and the second silently replaces by √(∑d²)⁄n; and the result at issue is stated as \"Since equality holds in (9) for every u∈[n]\", i.e. the chain ∑_{v∈A}(d(v)−k−1) ≤ ∑|Γ(v)∩B| = e(A,B) = ∑|Γ(v)∩A| ≤ (n−d(u)−1)l with all equalities, which claim_55 reproduces term by term while claim_1 states only the later conclusion (ii), so the two are not equivalent and only the first matches the printed text.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first statement's conclusion is the per-vertex equality chain of (9): `∀ u, let A := G.neighborFinset u; let B := others G u; (∑ v ∈ A, ((G.degree v:ℝ) - k - 1)) = ∑ v ∈ A, ((G.neighborFinset v ∩ B).card:ℝ) ∧ ... = between G A B ∧ between G A B = ∑ v ∈ A, ((G.neighborFinset v ∩ A).card:ℝ) ∧ ... = ((Fintype.card V:ℝ) - G.degree u - 1) * l`, with `mu G = univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues`. The second has no such chain at all: its conclusion is `(∀ u v : V, G.Adj u v → (G.neighborSet u ∩ G.neighborSet v).ncard = k) ∧ (∀ u v : V, u ≠ v → ¬G.Adj u v → (G.neighborSet u ∩ G.neighborSet v).ncard = l)` (condition (ii) of the theorem, not (9)), and it replaces the spectral radius by `let μ : ℝ := Real.sqrt (∑ v : V, ((G.neighborSet v).ncard : ℝ)^2) / (n : ℝ)` (the Hofmeister quantity), plus hypotheses `Δ^2 - Δ*((k:ℤ)-(l:ℤ)+1) > (l:ℤ)*(n-1)` and explicit common-neighbour bounds instead of the forbidden-subgraph hypotheses.",
-      "why": "Printed (9) reads \"∑_{v∈A}(d(v)-k-1) ≤ ∑_{v∈A}|Γ(v)∩B| = e(A,B) = ∑_{v∈A}|Γ(v)∩A| ≤ (n-d(u)-1)l\" and the proof says \"equality holds in (5) for every u∈[n]\"; only claim_55 turns exactly those four links into equalities for all u, with B = V\\(Γ(u)∪{u}) and μ the maximum adjacency eigenvalue as the paper's convention \"μ(G) for the maximum eigenvalue of the adjacency matrix of G\" requires, whereas claim_1 states the later common-neighbour conclusion and redefines μ as sqrt(∑d²)/n.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     }
-    ],
-    "at": "2026-12-16T06:50:39Z",
-    "rule": 2
-   }
+   "second_redos": 3
   },
   "A3649.claim_56": {
    "id": "A3649.claim_56",
@@ -755986,26 +755937,6 @@
    "user": "desk-ai",
    "label": "A.2 Rips of a disjoint union · p.49 · TeX 3933-3945",
    "original": "For a family C={ C } of subspaces of Gamma we define P_d(C) = union_{C in C} P_d(C) subset P_d(Gamma), which we shall always equip with the subspace metric. Typically, we shall employ this notation when the family C is disjoint. Note that if the family C is d-disjoint and C~ is the union of the C in C then P_d(C) = P_d(C~).",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3649s38.claim_1": {
-   "id": "A3649s38.claim_1",
-   "form": "A3649s38",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Equation (9), entire displayed chain, p. 6",
-   "original": "{\\sum\\limits_{v\\in A}}(d(v)-k-1)\\leq{\\sum\\limits_{v\\in A}}|\\Gamma(v)\\cap B|=e(A,B)={\\sum\\limits_{v\\in A}}|\\Gamma(v)\\cap A|\\leq(n-d(u)-1)l",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -950065,7 +949996,15 @@
      "at": "2026-12-17T04:05:27Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4253s3.claim_1",
+     "user": "manganese-ds",
+     "issue": 6425,
+     "module": "Sub.S6425",
+     "at": "2026-12-17T22:15:40Z"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -950096,10 +950035,10 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
@@ -996051,26 +995990,6 @@
    "user": "desk-ai",
    "label": "Remark 1",
    "original": "Let $\\mathcal{U}_1$ and $\\mathcal{U}_{1i}$ $(i=0,1,2)$ be the sets defined in \\eqref{setu}. Using Lemma \\ref{lem cyclotomic}, we can show that $|\\mathcal{U}_1|=\\frac{p^n-3}{2}$. By Lemma \\ref{charactersumquadratic}, we can prove $|\\mathcal{U}_{10}\\cup \\mathcal{U}_{11} |=\\frac{p^n-1+2\\chi(5)}{4}$. By Lemma \\ref{charactersumquadratic} and Theorem \\ref{weilbound}, we can derive that $|\\mathcal{U}_{12}|>0$ when $p^n>19$. This has been proved in \\cite{Zha2008}.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3649s55.claim_1": {
-   "id": "A3649s55.claim_1",
-   "form": "A3649s55",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Theorem 3 proof, equality in the printed (9), p. 7",
-   "original": "If $G$ is connected, equality holds if and only if one of the following conditions holds: (ii) $\\Delta^{2}-\\Delta\\left(  k-l+1\\right)  >l(n-1)$ and every two vertices of $G$ have $k$ common neighbors if they are adjacent, and $l$ common neighbors otherwise.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129102,11 +1129021,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4253.claim_3",
+     "user": "manganese-ds",
+     "issue": 6425,
+     "module": "Sub.S6425",
+     "at": "2026-12-17T22:15:40Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1129158,6 +1129085,64 @@
      "issue": 3789,
      "module": "Sub.S3789s65",
      "at": "2026-12-17T22:01:52Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3649s55.claim_1": {
+   "id": "A3649s55.claim_1",
+   "form": "A3649s55",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Theorem 3 proof, equality in the printed (9), p. 7",
+   "original": "The assertion of equality throughout the printed chain (9) under the strict spectral branch.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3649.claim_55",
+     "user": "desk-ai",
+     "issue": 3649,
+     "module": "Sub.S3649s55",
+     "at": "2026-12-17T22:15:10Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3649s38.claim_1": {
+   "id": "A3649s38.claim_1",
+   "form": "A3649s38",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Equation (9), entire displayed chain, p. 6",
+   "original": "Both inequalities and the two printed equalities of the edge-count chain in Eq. (9).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3649.claim_38",
+     "user": "desk-ai",
+     "issue": 3649,
+     "module": "Sub.S3649s38",
+     "at": "2026-12-17T22:15:10Z",
      "nv": true
     }
    ],
