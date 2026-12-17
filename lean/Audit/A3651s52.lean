@@ -1,92 +1,88 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Fintype.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3651s52
 
-open Matrix
+open scoped BigOperators
 
-noncomputable def larsC {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Fin m → ℝ := X.transpose *ᵥ (y - μ)
+abbrev Observation (n : ℕ) := Fin n → ℝ
+abbrev Predictors (n m : ℕ) := Fin m → Observation n
 
-noncomputable def larsChat {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    ℝ := sSup (Set.range (fun j : Fin m => |larsC X y μ j|))
+def innerSum {n : ℕ} (u v : Observation n) : ℝ :=
+  ∑ i, u i * v i
 
-noncomputable def larsAct {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Finset (Fin m) :=
-  letI := Classical.propDecidable
-  Finset.univ.filter (fun j : Fin m => |larsC X y μ j| = larsChat X y μ)
+def fitted {n m : ℕ} (X : Predictors n m) (β : Observation m) : Observation n :=
+  fun i => ∑ j, β j * X j i
 
-noncomputable def larsXA {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Matrix (Fin n) (↑(larsAct X y μ)) ℝ :=
-  Matrix.of (fun i j => Real.sign (larsC X y μ j.val) * X i j.val)
+def signedColumns {n m : ℕ} (X : Predictors n m) (s : Observation m) : Predictors n m :=
+  fun j i => s j * X j i
 
-noncomputable def larsG {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Matrix (↑(larsAct X y μ)) (↑(larsAct X y μ)) ℝ :=
-  (larsXA X y μ).transpose * larsXA X y μ
+def direction {n m : ℕ} (X : Predictors n m) (s z : Observation m) (a : ℝ) : Observation n :=
+  fitted (signedColumns X s) (fun j => a * z j)
 
-noncomputable def larsA {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) : ℝ :=
-  (∑ i : ↑(larsAct X y μ), ∑ j : ↑(larsAct X y μ), (larsG X y μ)⁻¹ i j) ^ (-(1 / 2 : ℝ))
+def along {n : ℕ} (μ : Observation n) (γ : ℝ) (u : Observation n) : Observation n :=
+  fun i => μ i + γ * u i
 
-noncomputable def larsW {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    ↑(larsAct X y μ) → ℝ :=
-  larsA X y μ • ((larsG X y μ)⁻¹ *ᵥ (fun _ => (1 : ℝ)))
+def correlation {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (j : Fin m) : ℝ :=
+  innerSum (X j) (y - μ)
 
-noncomputable def larsU {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Fin n → ℝ := larsXA X y μ *ᵥ larsW X y μ
+def standardized {n m : ℕ} (X : Predictors n m) : Prop :=
+  (∀ j, (∑ i, X j i) = 0 ∧ innerSum (X j) (X j) = 1) ∧
+    (∀ β, fitted X β = 0 → β = 0)
 
-noncomputable def larsa {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Fin m → ℝ := X.transpose *ᵥ larsU X y μ
+def active {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (J : Finset (Fin m))
+    (s z : Observation m) (c a : ℝ) : Prop :=
+  0 < c ∧ J.Nonempty ∧ 0 < a ∧
+    (∀ j ∈ J, correlation X y μ j = s j * c) ∧
+    (∀ j, j ∉ J → |correlation X y μ j| < c) ∧
+    (∀ j ∈ J, s j = 1 ∨ s j = -1) ∧
+    (∀ j, j ∉ J → z j = 0) ∧
+    (∀ j ∈ J, innerSum (signedColumns X s j) (fitted (signedColumns X s) z) = 1) ∧
+    a ^ 2 * (∑ j, z j) = 1
 
-noncomputable def larsGammaBar {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    ℝ := larsChat X y μ / larsA X y μ
+def meetingTimes {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a : ℝ) : Set ℝ :=
+  {t | 0 < t ∧ ∃ j, j ∉ J ∧
+    (t * (a - innerSum (X j) u) = c - correlation X y μ j ∨
+     t * (a + innerSum (X j) u) = c + correlation X y μ j)}
 
-noncomputable def larsCandidates {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Set ℝ :=
-  {r | 0 < r ∧ ∃ j : Fin m, j ∉ larsAct X y μ ∧
-    (r = (larsChat X y μ - larsC X y μ j) / (larsA X y μ - larsa X y μ j) ∨
-     r = (larsChat X y μ + larsC X y μ j) / (larsA X y μ + larsa X y μ j))}
+def chosenStep {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a γ : ℝ) : Prop :=
+  (J ≠ Finset.univ ∧ IsLeast (meetingTimes X y μ u J c a) γ) ∨
+    (J = Finset.univ ∧ γ = c / a)
 
-noncomputable def larsGammaHat {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    ℝ :=
-  if larsAct X y μ = Finset.univ then larsGammaBar X y μ
-  else sInf (larsCandidates X y μ)
+inductive Reached {n m : ℕ} (X : Predictors n m) (y : Observation n) :
+    ℕ → Observation n → Prop
+  | zero : Reached X y 0 0
+  | advance {j : ℕ} {μ : Observation n} {J : Finset (Fin m)} {s z : Observation m}
+      {c a γ : ℝ} (before : Reached X y j μ) (atKnot : active X y μ J s z c a)
+      (step : chosenStep X y μ (direction X s z a) J c a γ) :
+      Reached X y (j + 1) (along μ γ (direction X s z a))
 
-noncomputable def larsMu {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) :
-    ℕ → Fin n → ℝ
-  | 0 => 0
-  | k + 1 => larsMu X y k + larsGammaHat X y (larsMu X y k) • larsU X y (larsMu X y k)
+def ordinaryLeastSquares {n m : ℕ} (X : Predictors n m) (y : Observation n)
+    (J : Finset (Fin m)) (β : Observation m) : Prop :=
+  (∀ j ∈ J, correlation X y (fitted X β) j = 0) ∧ (∀ j, j ∉ J → β j = 0)
 
-noncomputable def larsActk {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (k : ℕ) : Finset (Fin m) := larsAct X y (larsMu X y (k - 1))
+noncomputable def explainedFraction {n : ℕ} (y μ : Observation n) : ℝ :=
+  1 - innerSum (y - μ) (y - μ) / innerSum y y
 
-noncomputable def larsXk {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (k : ℕ) :
-    Matrix (Fin n) (↑(larsActk X y k)) ℝ := larsXA X y (larsMu X y (k - 1))
-
-noncomputable def larsOLS {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (k : ℕ) :
-    Fin n → ℝ :=
-  larsMu X y (k - 1) +
-    larsXk X y k *ᵥ ((larsXk X y k).transpose * larsXk X y k)⁻¹ *ᵥ
-      ((larsXk X y k).transpose *ᵥ (y - larsMu X y (k - 1)))
-
-noncomputable def larsRho {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (k : ℕ) :
-    ℝ := larsGammaHat X y (larsMu X y (k - 1)) / larsGammaBar X y (larsMu X y (k - 1))
-
-noncomputable def empR2 {n : ℕ} (y μ : Fin n → ℝ) : ℝ :=
-  1 - (∑ i : Fin n, (y i - μ i) ^ 2) / (∑ i : Fin n, (y i) ^ 2)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ),
-    1 ≤ m → m ≤ n →
-    (∑ i : Fin n, y i) = 0 →
-    (∀ j : Fin m, (∑ i : Fin n, X i j) = 0) →
-    (∀ j : Fin m, (∑ i : Fin n, (X i j) ^ 2) = 1) →
-    LinearIndependent ℝ (fun j : Fin m => (fun i : Fin n => X i j)) →
-    (∑ i : Fin n, (y i) ^ 2) ≠ 0 →
-    (∀ k : ℕ, k < m → (larsCandidates X y (larsMu X y k)).Nonempty) →
-    ∀ k : ℕ, 1 ≤ k → k ≤ m →
-      empR2 y (larsOLS X y k) - empR2 y (larsMu X y k) =
-        (1 - (larsRho X y k) ^ 2) / (larsRho X y k * (2 - larsRho X y k)) *
-          (empR2 y (larsMu X y k) - empR2 y (larsMu X y (k - 1)))
+  ∀ (n m : ℕ) (X : Predictors n m) (y : Observation n),
+    standardized X → (∑ i, y i) = 0 → y ≠ 0 →
+    ∀ (k : ℕ) (μ : Observation n) (J : Finset (Fin m)) (s z : Observation m) (c a γ : ℝ),
+      k < m → Reached X y k μ → active X y μ J s z c a →
+      chosenStep X y μ (direction X s z a) J c a γ →
+      ∀ β : Observation m, ordinaryLeastSquares X y J β →
+        let previous := explainedFraction y μ
+        let current := explainedFraction y (along μ γ (direction X s z a))
+        let ordinary := explainedFraction y (fitted X β)
+        let ρ := γ / (c / a)
+        ordinary - current =
+          ((1 - ρ ^ 2) / (ρ * (2 - ρ))) * (current - previous) ∧ 0 ≤ ordinary - current
 
 end Audit.A3651s52

@@ -1,117 +1,88 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Fintype.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3358s52
 
-noncomputable def dotR {n : ℕ} (v w : Fin n → ℝ) : ℝ :=
-  ∑ i, v i * w i
+open scoped BigOperators
 
-noncomputable def signVal (r : ℝ) : ℝ :=
-  if 0 < r then 1 else if r < 0 then -1 else 0
+abbrev Observation (n : ℕ) := Fin n → ℝ
+abbrev Predictors (n m : ℕ) := Fin m → Observation n
 
-noncomputable def corrVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (j : Fin m) : ℝ :=
-  dotR (X j) (fun i => y i - mu i)
+def innerSum {n : ℕ} (u v : Observation n) : ℝ :=
+  ∑ i, u i * v i
 
-noncomputable def sval {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (j : Fin m) : ℝ :=
-  signVal (corrVal X y mu j)
+def fitted {n m : ℕ} (X : Predictors n m) (β : Observation m) : Observation n :=
+  fun i => ∑ j, β j * X j i
 
-noncomputable def cHatVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) : ℝ :=
-  Finset.fold max 0 (fun j => |corrVal X y mu j|) Finset.univ
+def signedColumns {n m : ℕ} (X : Predictors n m) (s : Observation m) : Predictors n m :=
+  fun j i => s j * X j i
 
-noncomputable def activeSetVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) : Finset (Fin m) :=
-  Finset.univ.filter (fun j => |corrVal X y mu j| = cHatVal X y mu)
+def direction {n m : ℕ} (X : Predictors n m) (s z : Observation m) (a : ℝ) : Observation n :=
+  fitted (signedColumns X s) (fun j => a * z j)
 
-noncomputable def gMat {n m : ℕ} (X : Fin m → Fin n → ℝ) (s : Fin m → ℝ) (A : Finset (Fin m)) :
-    Matrix (Fin m) (Fin m) ℝ :=
-  fun i j =>
-    if i ∈ A ∧ j ∈ A then
-      dotR (fun t => s i * X i t) (fun t => s j * X j t)
-    else if i = j then 1 else 0
+def along {n : ℕ} (μ : Observation n) (γ : ℝ) (u : Observation n) : Observation n :=
+  fun i => μ i + γ * u i
 
-noncomputable def aAval {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (A : Finset (Fin m)) : ℝ :=
-  Real.sqrt ((∑ i ∈ A, ∑ j ∈ A, ((gMat X (sval X y mu) A)⁻¹) i j)⁻¹)
+def correlation {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (j : Fin m) : ℝ :=
+  innerSum (X j) (y - μ)
 
-noncomputable def wVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (A : Finset (Fin m)) (j : Fin m) : ℝ :=
-  if j ∈ A then
-    aAval X y mu A * ∑ l ∈ A, ((gMat X (sval X y mu) A)⁻¹) j l
-  else 0
+def standardized {n m : ℕ} (X : Predictors n m) : Prop :=
+  (∀ j, (∑ i, X j i) = 0 ∧ innerSum (X j) (X j) = 1) ∧
+    (∀ β, fitted X β = 0 → β = 0)
 
-noncomputable def uVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (A : Finset (Fin m)) :
-    Fin n → ℝ :=
-  fun i => ∑ j ∈ A, wVal X y mu A j * (sval X y mu j * X j i)
+def active {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (J : Finset (Fin m))
+    (s z : Observation m) (c a : ℝ) : Prop :=
+  0 < c ∧ J.Nonempty ∧ 0 < a ∧
+    (∀ j ∈ J, correlation X y μ j = s j * c) ∧
+    (∀ j, j ∉ J → |correlation X y μ j| < c) ∧
+    (∀ j ∈ J, s j = 1 ∨ s j = -1) ∧
+    (∀ j, j ∉ J → z j = 0) ∧
+    (∀ j ∈ J, innerSum (signedColumns X s j) (fitted (signedColumns X s) z) = 1) ∧
+    a ^ 2 * (∑ j, z j) = 1
 
-noncomputable def aVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (A : Finset (Fin m)) (j : Fin m) : ℝ :=
-  dotR (X j) (uVal X y mu A)
+def meetingTimes {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a : ℝ) : Set ℝ :=
+  {t | 0 < t ∧ ∃ j, j ∉ J ∧
+    (t * (a - innerSum (X j) u) = c - correlation X y μ j ∨
+     t * (a + innerSum (X j) u) = c + correlation X y μ j)}
 
-noncomputable def gammaBarVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (A : Finset (Fin m)) : ℝ :=
-  cHatVal X y mu / aAval X y mu A
+def chosenStep {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a γ : ℝ) : Prop :=
+  (J ≠ Finset.univ ∧ IsLeast (meetingTimes X y μ u J c a) γ) ∨
+    (J = Finset.univ ∧ γ = c / a)
 
-noncomputable def gammaHatVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (A : Finset (Fin m)) : ℝ :=
-  let C := cHatVal X y mu
-  let AA := aAval X y mu A
-  let cand :=
-    ((Finset.univ \ A).image (fun j => (C - corrVal X y mu j) / (AA - aVal X y mu A j))) ∪
-    ((Finset.univ \ A).image (fun j => (C + corrVal X y mu j) / (AA + aVal X y mu A j)))
-  Finset.fold min (gammaBarVal X y mu A) id (cand.filter (fun r => 0 < r))
+inductive Reached {n m : ℕ} (X : Predictors n m) (y : Observation n) :
+    ℕ → Observation n → Prop
+  | zero : Reached X y 0 0
+  | advance {j : ℕ} {μ : Observation n} {J : Finset (Fin m)} {s z : Observation m}
+      {c a γ : ℝ} (before : Reached X y j μ) (atKnot : active X y μ J s z c a)
+      (step : chosenStep X y μ (direction X s z a) J c a γ) :
+      Reached X y (j + 1) (along μ γ (direction X s z a))
 
-noncomputable def dVal {n m : ℕ} (X : Fin m → Fin n → ℝ) (y mu : Fin n → ℝ) (A : Finset (Fin m)) (j : Fin m) : ℝ :=
-  if j ∈ A then sval X y mu j * wVal X y mu A j else 0
+def ordinaryLeastSquares {n m : ℕ} (X : Predictors n m) (y : Observation n)
+    (J : Finset (Fin m)) (β : Observation m) : Prop :=
+  (∀ j ∈ J, correlation X y (fitted X β) j = 0) ∧ (∀ j, j ∉ J → β j = 0)
 
-noncomputable def xBeta {n m : ℕ} (X : Fin m → Fin n → ℝ) (beta : Fin m → ℝ) : Fin n → ℝ :=
-  fun i => ∑ j, X j i * beta j
+noncomputable def explainedFraction {n : ℕ} (y μ : Observation n) : ℝ :=
+  1 - innerSum (y - μ) (y - μ) / innerSum y y
 
-noncomputable def r2Val {n m : ℕ} (X : Fin m → Fin n → ℝ) (y : Fin n → ℝ) (beta : Fin m → ℝ) : ℝ :=
-  1 - dotR (fun i => y i - xBeta X beta i) (fun i => y i - xBeta X beta i) / dotR y y
-
-noncomputable def betaBarAt {n m : ℕ} (X : Fin m → Fin n → ℝ) (y : Fin n → ℝ)
-    (betaPrev : Fin m → ℝ) (muPrev : Fin n → ℝ) : Fin m → ℝ :=
-  fun j => betaPrev j + gammaBarVal X y muPrev (activeSetVal X y muPrev) *
-    dVal X y muPrev (activeSetVal X y muPrev) j
-
-noncomputable def rhoAt {n m : ℕ} (X : Fin m → Fin n → ℝ) (y : Fin n → ℝ) (muPrev : Fin n → ℝ) : ℝ :=
-  gammaHatVal X y muPrev (activeSetVal X y muPrev) /
-    gammaBarVal X y muPrev (activeSetVal X y muPrev)
-
-noncomputable def LarsSequence {n m : ℕ} (X : Fin m → Fin n → ℝ) (y : Fin n → ℝ)
-    (betaSeq : ℕ → Fin m → ℝ) (muSeq : ℕ → Fin n → ℝ) : Prop :=
-  betaSeq 0 = 0 ∧ muSeq 0 = 0 ∧
-  ∀ k, 0 < k → k ≤ m →
-    (∀ j, betaSeq k j = betaSeq (k - 1) j +
-      gammaHatVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1))) *
-      dVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1))) j) ∧
-    (∀ i, muSeq k i = muSeq (k - 1) i +
-      gammaHatVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1))) *
-      uVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1))) i) ∧
-    muSeq k = xBeta X (betaSeq k) ∧
-    (activeSetVal X y (muSeq (k - 1))).card = k ∧
-    (∀ j ∈ activeSetVal X y (muSeq (k - 1)),
-      dotR (fun i => sval X y (muSeq (k - 1)) j * X j i)
-        (uVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1)))) =
-      aAval X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1)))) ∧
-    dotR (uVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1))))
-      (uVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1)))) = 1 ∧
-    ∀ j ∈ activeSetVal X y (muSeq (k - 1)),
-      dotR (X j) (fun i => y i - xBeta X (betaBarAt X y (betaSeq (k - 1)) (muSeq (k - 1))) i) = 0
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Fin m → Fin n → ℝ) (y : Fin n → ℝ)
-    (betaSeq : ℕ → Fin m → ℝ) (muSeq : ℕ → Fin n → ℝ),
-    0 < m → 0 < n →
-    (∑ i, y i = 0) →
-    (∀ j, ∑ i, X j i = 0) →
-    (∀ j, ∑ i, (X j i) ^ 2 = 1) →
-    dotR y y ≠ 0 →
-    LinearIndependent ℝ X →
-    LarsSequence X y betaSeq muSeq →
-    ∀ k, 0 < k → k ≤ m →
-    aAval X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1))) ≠ 0 →
-    gammaBarVal X y (muSeq (k - 1)) (activeSetVal X y (muSeq (k - 1))) ≠ 0 →
-    rhoAt X y (muSeq (k - 1)) ≠ 0 →
-    rhoAt X y (muSeq (k - 1)) ≠ 2 →
-    r2Val X y (betaBarAt X y (betaSeq (k - 1)) (muSeq (k - 1))) - r2Val X y (betaSeq k) =
-      (1 - (rhoAt X y (muSeq (k - 1))) ^ 2) /
-        (rhoAt X y (muSeq (k - 1)) * (2 - rhoAt X y (muSeq (k - 1)))) *
-      (r2Val X y (betaSeq k) - r2Val X y (betaSeq (k - 1)))
+  ∀ (n m : ℕ) (X : Predictors n m) (y : Observation n),
+    standardized X → (∑ i, y i) = 0 → y ≠ 0 →
+    ∀ (k : ℕ) (μ : Observation n) (J : Finset (Fin m)) (s z : Observation m) (c a γ : ℝ),
+      k < m → Reached X y k μ → active X y μ J s z c a →
+      chosenStep X y μ (direction X s z a) J c a γ →
+      ∀ β : Observation m, ordinaryLeastSquares X y J β →
+        let previous := explainedFraction y μ
+        let current := explainedFraction y (along μ γ (direction X s z a))
+        let ordinary := explainedFraction y (fitted X β)
+        let ρ := γ / (c / a)
+        ordinary - current =
+          ((1 - ρ ^ 2) / (ρ * (2 - ρ))) * (current - previous) ∧ 0 ≤ ordinary - current
 
 end Audit.A3358s52
