@@ -91,14 +91,15 @@ class BulletinTest(unittest.TestCase):
                               {'id': 'idle', 'title': 'I', 'spotlight': '没人拿分'}, {'id': 'other', 'title': 'O'}],
                        lean_credits=[{'user': 'u', 'paper': 's', 'kind': 'main', 'points': 9, 'source': 'desk', 'at': 't'}, {'user': 'u', 'paper': 'other', 'points': 1}],
                        findings=[{'paper': 'p1', 'sev': '实质性', 'title': 'Thm', 'text': '长'}, {'paper': 'other', 'title': 'x'}],
-                       activity={'users': {'u': {'2026-12-16': 9, '2026-12-07': 2, '2026-10-01': 5}, 'old': {'2026-10-01': 1}}})
+                       activity={'updated': '2026-12-16 01:10', 'users': {
+                           'u': {'2026-12-16': 9, '2026-12-07': 2, '2026-10-01': 5}, 'old': {'2026-10-01': 1}}})
             got = web_data.bulletin(Path(d))
         self.assertEqual(got, {
             'overview': {'found': [{'paper': 'p1', 'stage': 'published'}], 'sections': {'early': ['p2']}},
             'tasks': [{'id': 'p1', 'title': 'T1'}, {'id': 's', 'title': 'S', 'spotlight': '名家', 'citations': 3}],
             'lean_credits': [{'user': 'u', 'paper': 's', 'kind': 'main', 'points': 9, 'source': 'desk'}],
             'findings': [{'paper': 'p1', 'sev': '实质性', 'title': 'Thm'}],
-            'activity': {'users': {'u': {'2026-12-16': 9, '2026-12-07': 2}}},
+            'activity': {'updated': '2026-12-16 01:10', 'users': {'u': {'2026-12-16': 9, '2026-12-07': 2}}},
         })
 
     def test_bad_data_never_blocks_the_sync(self):

@@ -86,6 +86,11 @@ export interface WeekTop {
   rows: Array<{ user: string; points: number }>
 }
 
+/** 进站时的公告可能早于个人页刚取到的每日得分。两份都是北京时间，取较新的一整份，不能拼加。 */
+export function latestActivity(bulletin?: ActivityData, daily?: ActivityData) {
+  return daily?.users && (daily.updated ?? '') > (bulletin?.updated ?? '') ? daily : bulletin
+}
+
 /** 北京时间自然周（周一起）的得分前几名；本周和上周都没人得分时返回 null。 */
 export function weeklyTop(activity: ActivityData | null | undefined, now: number = Date.now(), limit = 3): WeekTop | null {
   const today = cnToday(now)

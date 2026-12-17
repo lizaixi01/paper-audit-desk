@@ -8,6 +8,7 @@ import MathText from './MathText'
 import Tag from './Tag'
 import { useData } from '../lib/useData'
 import { cachedData } from '../lib/data'
+import { cnToday, DAY } from '../lib/activity'
 import type { BulletinData, DataName } from '../lib/types'
 import { fmtTime } from './ErrorBar'
 import { snapshot } from '../lib/content'
@@ -15,7 +16,7 @@ import { fmtInt } from '../lib/format'
 import { burst } from '../lib/burst'
 import { userPath } from '../lib/site'
 import {
-  KIND_SHORT_EN, bulletinDue, bulletinMuted, hunters, markBulletinSeen, problemRows, setBulletinMuted, weeklyTop,
+  KIND_SHORT_EN, bulletinDue, bulletinMuted, hunters, latestActivity, markBulletinSeen, problemRows, setBulletinMuted, weeklyTop,
   type ProblemRow,
 } from '../lib/bulletin'
 import type { Tag as TagType } from '../lib/desk'
@@ -84,18 +85,28 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
   const failed = error && !loading
   const waiting = !data && !failed
 
+  // 重开时按当前北京时间算，跨零点一直没关也要更新。访问个人页后优先用更新的完整记录。
+  const today = cnToday()
+  const scores = latestActivity(data?.activity, snapshot ? undefined : cachedData('activity'))
+  const week = useMemo(() => weeklyTop(scores, today), [scores, today])
+  useEffect(() => {
+    if (!open || snapshot) return
+    const midnight = today + DAY - 8 * 3_600_000
+    const timer = window.setTimeout(retry, midnight - Date.now())
+    return () => window.clearTimeout(timer)
+  }, [open, today, retry])
+
   const view = useMemo(() => {
     const problems = problemRows(data?.overview, data?.findings, data?.lean_credits, data?.tasks)
     return {
       hunters: hunters(data?.lean_credits, data?.tasks),
-      week: weeklyTop(data?.activity),
       // 还在等审计台 AI 定性的不能叫「实质性」：这里只列已公示的（和 problemStages().published 同一批），其余只报篇数。
       problems: problems.filter((p) => p.stage !== 'pending'),
       early: problems.filter((p) => p.stage === 'early').length,
       pending: problems.filter((p) => p.stage === 'pending').length,
     }
-  }, [data?.lean_credits, data?.tasks, data?.activity, data?.overview, data?.findings])
-  const empty = !view.hunters.length && !view.week && !view.problems.length
+  }, [data?.lean_credits, data?.tasks, data?.overview, data?.findings])
+  const empty = !view.hunters.length && !week && !view.problems.length
   // 自动弹要有数据；还在取时先等着。
   const ready = !loading && (error || NAMES.every((n) => loaded[n] != null))
 
@@ -103,6 +114,8 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
     if (open) return
     touched.current = false
     if (forced) {
+      // 在同一个标签页里隔很久重开时，先展示已有内容，再核对数据。刚发布的内嵌数据会直接复用。
+      if (!snapshot && data && !loading && !error) retry()
       // 自动弹之前就点了顶栏按钮：这也算这次访问弹过了，关掉后不再自动弹一遍。
       if (due) markBulletinSeen(session())
       setDue(false)
@@ -119,7 +132,7 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
     markBulletinSeen(session())
     setMute(false)
     setOpen(true)
-  }, [open, ready, forced, due, empty, error])
+  }, [open, ready, forced, due, empty, error, data, loading, retry])
 
   useEffect(() => {
     const el = dialogRef.current
@@ -155,7 +168,6 @@ export default function Bulletin({ forced, onClosed }: { forced: boolean; onClos
   }
 
   if (!open) return null
-  const { week } = view
   const more = view.problems.length - PROBLEM_LIMIT
   const stageTag = lang === 'en' ? STAGE_TAG_EN : STAGE_TAG
   const kindName = (kind: string) => lang === 'en' ? KIND_SHORT_EN[kind] ?? kind : kind

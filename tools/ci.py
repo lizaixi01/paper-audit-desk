@@ -583,7 +583,7 @@ def _legacy_equiv_times():
     return {module: row['at'] for row in rows for module in row['modules']}
 
 
-def problem_confirmed_at(c, claims):
+def problem_confirmed_at(c, claims, *, require_both=False):
     """找到问题的基础分和补分都记在反例与独立复核首次齐备时。旧记录实在缺时间就保留反例日期。"""
     result = (c.get('result') or {}).get('at') or ''
     # 老记录有用空格分隔日期和时间的 UTC 时间戳，比较前统一成 ISO 格式。
@@ -595,6 +595,8 @@ def problem_confirmed_at(c, claims):
         at = e.get('at') or _legacy_equiv_times().get(equiv_module(e))
         if at:
             times.append(at.replace(' ', 'T'))
+    if require_both and (not result or not times):
+        return ''
     return max(result, min(times, default=''))
 
 

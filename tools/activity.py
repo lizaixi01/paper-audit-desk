@@ -56,7 +56,7 @@ def issue_no(ref):
     return int(ref[1:]) if ref.startswith('#') and ref[1:].isdigit() else None
 
 
-def aggregate(issues, lean, credits):
+def aggregate(issues, lean, credits, *, strict=False):
     if isinstance(issues, dict):
         created = {int(k): v for k, v in issues.items() if str(k).isdigit() and v}
     else:
@@ -110,7 +110,7 @@ def aggregate(issues, lean, credits):
         elif kind in ('main', 'prove', 'refute', 'refute_misprint'):
             t = (c.get('result') or {}).get('at', '')
         elif kind in ('problem', 'problem_misprint'):
-            t = ci.problem_confirmed_at(c, claims)
+            t = ci.problem_confirmed_at(c, claims, require_both=strict)
         elif kind == 'peer':
             original = (forms.get(c.get('form')) or {}).get('second_of')
             times = (equiv_time(e) for e in c.get('equiv') or [] if original and e.get('other') == original)
@@ -123,7 +123,11 @@ def aggregate(issues, lean, credits):
             t = cr.get('at') or ''
         else:
             t = ''
-        add(u, day(t), pts)
+        # 发布前不能让新分项或缺失的时间悄悄把本周得分挪到上线日。旧明细仍保留原有兜底。
+        d = day(t)
+        if strict and pts and (not u or not d):
+            raise ValueError(f'无法确定得分人或日期，用户 {u}，分项 {kind}，记录 {ref}，{pts} 分')
+        add(u, d, pts)
 
     return {u: {d: (round(v, 2) if v % 1 else int(v)) for d, v in sorted(row.items())}
             for u, row in sorted(users.items(), key=lambda x: x[0].lower())}
