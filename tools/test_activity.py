@@ -65,6 +65,57 @@ class AggregateTest(unittest.TestCase):
         credits = [{'user': 'r', 'kind': 'recommend', 'ref': 'A1', 'points': 5, 'source': 'desk', 'at': '2026-12-14T17:00:00Z'}]
         self.assertEqual(activity.aggregate({}, {}, credits), {'r': {'2026-12-15': 5}})
 
+    def test_problem_and_base_points_follow_first_valid_confirmation(self):
+        # 周日证伪，周一零点复核确认。同一 issue 里的其他命题不能覆盖本条的时间。
+        lean = {'claims': {
+            'a': {'user': 'alice', 'result': {'at': '2026-12-13T12:00:00Z'}, 'equiv': [
+                {'other': 'retired', 'at': '2026-12-13T13:00:00Z'},
+                {'other': 'self', 'at': '2026-12-13T14:00:00Z'},
+                {'other': 'pending', 'at': '2026-12-13T15:59:59Z'},
+                {'other': 'b', 'issue': 7, 'at': '2026-12-15T00:00:00Z'},
+                {'other': 'c', 'issue': 8, 'at': '2026-12-13T16:00:00Z'},
+            ]},
+            'retired': {'user': 'bob', 'status': 'retired'},
+            'self': {'user': 'Alice', 'status': 'second'},
+            'pending': {'user': 'bob', 'status': 'pending'},
+            'b': {'user': 'bob', 'status': 'second'},
+            'c': {'user': 'carol', 'status': 'frozen'},
+            'other': {'equiv': [{'issue': 8, 'at': '2026-12-16T16:00:00Z'}]},
+        }}
+        for kind, total in [('problem_misprint', 5), ('problem', 30)]:
+            with self.subTest(kind=kind):
+                credits = [{'kind': kind, 'ref': 'a', 'user': u, 'points': pts}
+                           for u, pts in [('alice', total // 5), ('solver', total * 4 // 5)]]
+                self.assertEqual(activity.aggregate({}, lean, credits),
+                                 {'alice': {'2026-12-14': total // 5}, 'solver': {'2026-12-14': total * 4 // 5}})
+
+    def test_problem_never_moves_before_counterexample_or_loses_points(self):
+        c = {'user': 'a', 'result': {'at': '2026-12-14T16:00:00Z'}}
+        lean = {'claims': {'a': c, 'b': {'user': 'b', 'status': 'second'}}}
+        credits = [{'user': 'a', 'kind': 'problem', 'ref': 'a', 'points': 30}]
+        for equiv in [[], [{'other': 'b', 'issue': 8}], [{'other': 'b', 'at': '2026-12-13T10:00:00Z'}]]:
+            c['equiv'] = equiv
+            self.assertEqual(activity.aggregate({}, lean, credits), {'a': {'2026-12-15': 30}})
+
+    def test_legacy_problem_uses_proof_commit_not_original_issue(self):
+        lean = {'claims': {
+            'a': {'user': 'a', 'result': {'at': '2026-12-12T13:50:29Z'},
+                  'equiv': [{'other': 'b', 'module': 'Sub.S2568s2', 'issue': 2568}]},
+            'b': {'user': 'desk-ai', 'status': 'second'},
+        }}
+        credits = [{'user': 'a', 'kind': 'problem_misprint', 'ref': 'a', 'points': 100}]
+        self.assertEqual(activity.aggregate({'2568': '2026-12-12T13:31:00Z'}, lean, credits),
+                         {'a': {'2026-12-13': 100}})
+
+    def test_confirmation_crossing_month_boundary_in_beijing(self):
+        lean = {'claims': {
+            'a': {'user': 'a', 'result': {'at': '2026-11-30T15:59:59Z'},
+                  'equiv': [{'other': 'b', 'at': '2026-11-30 16:00'}]},
+            'b': {'user': 'b', 'status': 'second'},
+        }}
+        credits = [{'user': 'a', 'kind': 'problem', 'ref': 'a', 'points': 30}]
+        self.assertEqual(activity.aggregate({}, lean, credits), {'a': {'2026-12-01': 30}})
+
     def test_peer_counts_when_the_two_versions_first_match(self):
         # 周日写完第二版，周一零点才和指定的原版证出等价。别人代证，分仍归第二版作者。
         lean = {

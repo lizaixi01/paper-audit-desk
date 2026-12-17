@@ -309,6 +309,11 @@ class Flow(FlowBase):
                 dict(user='a', kind='problem_misprint', paper='2', ref='A1.claim_1'), dict(user='a', kind='peer', paper='2', ref='A1.claim_1')]
         got = lean_desk.recommend_rows(s, rows, {'1': 'r', '2': 'r'}, lambda p: 1)
         self.assertEqual([(r['paper'], r['ref'], r['at']) for r in got], [('1', 'A1.claim_1', '2026-12-03')])   # 取最早；笔误、复核不算
+        # 先交反例、后复核确认。若中途有人审完，推荐分记在更早的审完日。
+        s['claims']['A1.claim_1'].update(user='a', equiv=[dict(other='second', at='2026-12-06')])
+        s['claims']['second'] = dict(user='b', form='A1s1', status='second')
+        self.assertEqual(lean_desk.recommend_rows(s, rows[:1], {'1': 'r'}, lambda p: 1)[0]['at'], '2026-12-06')
+        self.assertEqual(lean_desk.recommend_rows(s, rows, {'1': 'r'}, lambda p: 1)[0]['at'], '2026-12-05')
 
     def test_recommenders_skip_scouts_and_rejected(self):
         ci.save('tasks.json', [dict(id='1', source='user', added_by='u'), dict(id='2', source='screened', added_by='scout')])
