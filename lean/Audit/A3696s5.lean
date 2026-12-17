@@ -1,62 +1,48 @@
-import Mathlib
+import Mathlib.Analysis.InnerProductSpace.PiL2
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3696s5
 
-noncomputable def coeffNormSq {J : Type*} [DecidableEq J] (T : Finset J) (c : J → ℝ) : ℝ :=
-  ∑ j ∈ T, (c j) ^ 2
+open scoped RealInnerProductSpace
 
-noncomputable def sumVec {J : Type*} [DecidableEq J] {p : ℕ}
-    (v : J → EuclideanSpace ℝ (Fin p)) (T : Finset J) (c : J → ℝ) :
-    EuclideanSpace ℝ (Fin p) :=
-  ∑ j ∈ T, (c j) • v j
+abbrev Coefficients (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
-noncomputable def deltaSet {J : Type*} [DecidableEq J] {p : ℕ}
-    (v : J → EuclideanSpace ℝ (Fin p)) (S : ℕ) : Set ℝ :=
-  {d | ∀ T : Finset J, T.card ≤ S → ∀ c : J → ℝ,
-    (1 - d) * coeffNormSq T c ≤ ‖sumVec v T c‖ ^ 2 ∧
-    ‖sumVec v T c‖ ^ 2 ≤ (1 + d) * coeffNormSq T c}
+def supported {m : ℕ} (c : Coefficients m) (T : Finset (Fin m)) : Prop :=
+  ∀ i, i ∉ T → c i = 0
 
-noncomputable def paperDelta {J : Type*} [DecidableEq J] {p : ℕ}
-    (v : J → EuclideanSpace ℝ (Fin p)) (S : ℕ) : ℝ :=
-  sInf (deltaSet v S)
+def isometryBounds {m p : ℕ} (F : Coefficients m →ₗ[ℝ] Coefficients p)
+    (S : ℕ) (δ : ℝ) : Prop :=
+  0 ≤ δ ∧ ∀ (T : Finset (Fin m)) (c : Coefficients m),
+    T.card ≤ S → supported c T →
+    (1 - δ) * ‖c‖ ^ 2 ≤ ‖F c‖ ^ 2 ∧ ‖F c‖ ^ 2 ≤ (1 + δ) * ‖c‖ ^ 2
 
-noncomputable def thetaSet {J : Type*} [DecidableEq J] {p : ℕ}
-    (v : J → EuclideanSpace ℝ (Fin p)) (S S' : ℕ) : Set ℝ :=
-  {t | ∀ T T' : Finset J, Disjoint T T' → T.card ≤ S → T'.card ≤ S' →
-    ∀ c c' : J → ℝ,
-      |@inner ℝ (EuclideanSpace ℝ (Fin p)) _ (sumVec v T c) (sumVec v T' c')| ≤
-      t * Real.sqrt (coeffNormSq T c) * Real.sqrt (coeffNormSq T' c')}
+def orthogonalityBounds {m p : ℕ} (F : Coefficients m →ₗ[ℝ] Coefficients p)
+    (S S' : ℕ) (θ : ℝ) : Prop :=
+  0 ≤ θ ∧ ∀ (T E : Finset (Fin m)) (c e : Coefficients m),
+    Disjoint E T → T.card ≤ S → E.card ≤ S' → supported c T → supported e E →
+    |⟪F c, F e⟫| ≤ θ * ‖c‖ * ‖e‖
 
-noncomputable def paperTheta {J : Type*} [DecidableEq J] {p : ℕ}
-    (v : J → EuclideanSpace ℝ (Fin p)) (S S' : ℕ) : ℝ :=
-  sInf (thetaSet v S S')
+noncomputable def matrixColumn {m p : ℕ} (F : Coefficients m →ₗ[ℝ] Coefficients p)
+    (j : Fin m) : Coefficients p :=
+  F (EuclideanSpace.single j 1)
 
-noncomputable def paperThetaS {J : Type*} [DecidableEq J] {p : ℕ}
-    (v : J → EuclideanSpace ℝ (Fin p)) (S : ℕ) : ℝ :=
-  paperTheta v S S
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (J : Type*) [Fintype J] [DecidableEq J] (p : ℕ)
-    (v : J → EuclideanSpace ℝ (Fin p)) (S S' : ℕ),
-    1 ≤ S → 1 ≤ S' → S ≤ Fintype.card J → S + S' ≤ Fintype.card J →
-    paperDelta v S < 1 →
-    ∃ K : ℝ, 0 < K ∧
-    ∀ (T : Finset J) (c : J → ℝ), T.card ≤ S → (∀ j : J, j ∉ T → c j = 0) →
-    ∃ w : EuclideanSpace ℝ (Fin p),
-      w ∈ Submodule.span ℝ (Set.range v) ∧
-      (∀ j : J, j ∈ T →
-        @inner ℝ (EuclideanSpace ℝ (Fin p)) _ w (v j) = c j) ∧
-      ∃ E : Finset J, Disjoint E T ∧ E.card ≤ S' ∧
-        (∀ j : J, j ∉ T ∪ E →
-          |@inner ℝ (EuclideanSpace ℝ (Fin p)) _ w (v j)| ≤
-          paperTheta v S S' / ((1 - paperDelta v S) * Real.sqrt (S' : ℝ)) *
-          Real.sqrt (coeffNormSq T c)) ∧
-        (Real.sqrt (∑ j ∈ E,
-          |@inner ℝ (EuclideanSpace ℝ (Fin p)) _ w (v j)| ^ 2) ≤
-          paperThetaS v S / (1 - paperDelta v S) *
-          Real.sqrt (coeffNormSq T c)) ∧
-        ‖w‖ ≤ K * Real.sqrt (coeffNormSq T c)
+  ∃ bound : ℝ → ℝ, ∀ (m p S S' : ℕ) (F : Coefficients m →ₗ[ℝ] Coefficients p)
+    (δ θ₁ θ₂ : ℝ),
+    1 ≤ S → 1 ≤ S' → S + S' ≤ m → 2 * S ≤ m → δ < 1 →
+    IsLeast {r | isometryBounds F S r} δ →
+    IsLeast {r | orthogonalityBounds F S S r} θ₁ →
+    IsLeast {r | orthogonalityBounds F S S' r} θ₂ →
+    0 < bound δ ∧ ∀ (T : Finset (Fin m)) (c : Coefficients m),
+      supported c T → T.card ≤ S →
+      ∃ (w : Coefficients p) (E : Finset (Fin m)),
+        (∀ j ∈ T, ⟪w, matrixColumn F j⟫ = c j) ∧
+        Disjoint E T ∧ E.card ≤ S' ∧
+        (∀ j, j ∉ T → j ∉ E →
+          |⟪w, matrixColumn F j⟫| ≤ θ₂ / ((1 - δ) * Real.sqrt S') * ‖c‖) ∧
+        Real.sqrt (∑ j ∈ E, |⟪w, matrixColumn F j⟫| ^ 2) ≤ θ₁ / (1 - δ) * ‖c‖ ∧
+        ‖w‖ ≤ bound δ * ‖c‖
 
 end Audit.A3696s5

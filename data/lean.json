@@ -61505,16 +61505,6 @@
    "skipped": [],
    "second_of": "A3529.claim_9"
   },
-  "A3397s5": {
-   "id": "A3397s5",
-   "paper": "math/0502327",
-   "user": "desk-ai",
-   "issue": 3397,
-   "at": "2026-12-14T06:36:26Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3397.claim_5"
-  },
   "A3575": {
    "id": "A3575",
    "paper": "1207.5889",
@@ -86740,16 +86730,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3755.claim_50"
-  },
-  "A3696s5": {
-   "id": "A3696s5",
-   "paper": "math/0502327",
-   "user": "desk-ai",
-   "issue": 3696,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3696.claim_5"
   },
   "A3651s27": {
    "id": "A3651s27",
@@ -115423,6 +115403,26 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3649.claim_23"
+  },
+  "A3696s5": {
+   "id": "A3696s5",
+   "paper": "math/0502327",
+   "user": "desk-ai",
+   "issue": 3696,
+   "at": "2026-12-17T22:23:12Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A3696.claim_5"
+  },
+  "A3397s5": {
+   "id": "A3397s5",
+   "paper": "math/0502327",
+   "user": "desk-ai",
+   "issue": 3397,
+   "at": "2026-12-17T22:23:12Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A3397.claim_5"
   }
  },
  "claims": {
@@ -513429,7 +513429,16 @@
      "at": "2026-12-14T01:22:11Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3397s5.claim_1",
+     "user": "desk-ai",
+     "issue": 3397,
+     "module": "Sub.S3397s5",
+     "at": "2026-12-17T22:23:12Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -513468,46 +513477,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T06:02:24Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：In `Audit.A3397.claim_5`, the constant `K : ℝ → ℝ` depends only on `d` globally across all dimensions and configurations (`∃ K : ℝ → ℝ, ∀ (m p s t : ℕ) ... ‖w‖ ≤ K d * ‖c‖`), whereas in `Audit.A3397s5.claim_1`, `K` is ch",
-     "禁止使用 Lean（第 9 行第 43 列：-- However, proving such deep theorems in Lean without sorry is infeasible in th）",
-     "禁止使用 sorry（第 9 行第 56 列：-- However, proving such deep theorems in Lean without sorry is infeasible in th）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Placement/dependence of the constant K (and, secondarily, the size hypotheses). First: `∃ K : ℝ → ℝ, ∀ (m p s t : ℕ) (F : Vec m →ₗ[ℝ] Vec p) (d a b : ℝ), 1 ≤ s → 1 ≤ t → 2*s ≤ m → s+t ≤ m → Delta F s d → Theta F s s a → Theta F s t b → d < 1 → 0 < K d ∧ ... ‖w‖ ≤ K d * ‖c‖` — one function of δ_S alone, chosen before the dimensions, the matrix and S,S'. Second: `∀ (p : ℕ) (ι : Type*) [Fintype ι] [DecidableEq ι] (v : ι → EuclideanSpace ℝ (Fin p)) (S S' : ℕ) (δS θSS' θS : ℝ), 1 ≤ S → 1 ≤ S' → δS < 1 → ... ∃ K : ℝ, 0 < K ∧ ... ‖w‖ ≤ K * l2norm c` — K is chosen after v, S, S', δS, θSS', θS are fixed, so it may depend on the matrix and on S' and the θ's; the second also drops the paper's domain conditions `2*s ≤ m` and `s+t ≤ m` (S ≤ |J|, S+S' ≤ |J|). All other parts (support/disjointness, ℓ2 norms, w ∈ H = span of columns, ⟨w,v_j⟩ = c_j on T, |E| ≤ S', the θ_{S,S'}/((1-δ_S)√S') and θ_{S,S}/(1-δ_S) bounds, and the IsLeast/minimality formulations of δ_S, θ_{S,S}, θ_{S,S'}) match.",
-      "why": "Lemma 2.1 (erp-2) ends with \"‖w‖_H ≤ K·‖c‖ for some constant K > 0 only depending upon δ_S\" (the proof gives K = √(1+δ_S)/(1−δ_S)), so K must be fixed uniformly in the matrix, dimensions and S,S' — exactly the outer `∃ K : ℝ → ℝ` of the first statement. The second only asserts a K that may depend on v, S, S' and the θ's, which is a strictly weaker claim, and it also omits the paper's S+S' ≤ |J| (and 2S ≤ |J|) domain restrictions.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∃ K : ℝ → ℝ, ∀ (m p s t : ℕ) (F : Vec m →ₗ[ℝ] Vec p) (d a b : ℝ), 1 ≤ s → 1 ≤ t → 2*s ≤ m → s+t ≤ m → Delta F s d → Theta F s s a → Theta F s t b → d < 1 → 0 < K d ∧ ...' Second: '∀ (p : ℕ) (ι : Type*) [Fintype ι] [DecidableEq ι] (v : ι → EuclideanSpace ℝ (Fin p)) (S S' : ℕ) (δS θSS' θS : ℝ), 1 ≤ S → 1 ≤ S' → δS < 1 → ... → ∃ K : ℝ, 0 < K ∧ ...', with no 2*S ≤ |ι| or S+S' ≤ |ι| hypothesis. Thus K in the second may depend on p, ι, v, S, S' and the θ's, not only on δS.",
-      "why": "Lemma erp-2 states ‖w‖ ≤ K·‖c‖ for 'some constant K > 0 only depending upon δ_S', matching the first's uniform K(d); the paper also defines δ_S only for 1 ≤ S ≤ |J| and θ_{S,S'} only for S+S' ≤ |J| (θ_S = θ_{S,S} giving 2S ≤ |J|), which the first encodes and the second omits.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-14T09:33:20Z"
-   },
+   "second_redone": "2026-12-17T22:23:12Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
-   }
+    "step": "gate_wait"
+   },
+   "second_redos": 2
   },
   "A3397.claim_6": {
    "id": "A3397.claim_6",
@@ -616193,26 +616170,6 @@
     "step": ""
    }
   },
-  "A3397s5.claim_1": {
-   "id": "A3397s5.claim_1",
-   "form": "A3397s5",
-   "paper": "math/0502327",
-   "user": "desk-ai",
-   "label": "Lemma 2.1",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3575.claim_1": {
    "id": "A3575.claim_1",
    "form": "A3575",
@@ -696820,7 +696777,16 @@
      "at": "2026-12-14T12:31:44Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3696s5.claim_1",
+     "user": "desk-ai",
+     "issue": 3696,
+     "module": "Sub.S3696s5",
+     "at": "2026-12-17T22:23:12Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -696855,47 +696821,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-17T22:23:12Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first statement requires the stronger cardinality hypothesis `2*s ≤ m` (with `s+t ≤ m`), whereas the second requires only `S ≤ Fintype.card J` (with `S + S' ≤ Fintype.card J`), so they differ in the permitted paramet",
-     "Invalid rewrite argument: Expected an equality or iff proof or definition name, but\n  have this := hA;\n  this\nis a proof of\n  Audit.A3696.claim_5",
-     "Invalid rewrite argument: Expected an equality or iff proof or definition name, but\n  (have this := hP;\n    this)\n    ?J ?p ?v ?S ?S' ?a✝ ?a✝¹ ?a✝² ?a✝³ ?a✝⁴\nis a proof of\n  ∃ K,\n    0 < K ∧\n      ∀ (T : Finset ?J) (c : ?J → ℝ),\n        T.card ≤ ?S →\n          (∀ j ∉ T, c j = 0) →\n            ∃ w ∈ "
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first requires `2*s ≤ m` and places the constant before all parameters: `∃ K : ℝ → ℝ, ∀ (m p s t : ℕ) ... 0 < K d`; the second requires only `S + S' ≤ Fintype.card J` and chooses a separate constant afterward: `∃ K : ℝ, 0 < K`, with no requirement that it depend only on `paperDelta v S`.",
-      "why": "The paper's θ_S is θ_{S,S}, whose definition requires 2S ≤ |J|, so the first statement's `2*s ≤ m` is implicit in the paper rather than an extra assumption. The paper also requires K to depend only on δ_S, whereas the second allows an instance-dependent K and uses θ_{S,S} outside its stated domain.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Scope of the constant K. First (claim_5): '∃ K : ℝ → ℝ, ∀ (m p s t : ℕ) (F : Vec m →ₗ[ℝ] Vec p) (d a b : ℝ), ... 0 < K d ∧ ... ‖w‖ ≤ K d * ‖c‖' — a single function K chosen before all matrices and dimensions, evaluated only at d = δ_S. Second (claim_1): '∀ (J : Type*) ... (v ...) (S S' : ℕ), ... ∃ K : ℝ, 0 < K ∧ ... ‖w‖ ≤ K * Real.sqrt (coeffNormSq T c)' — K is existentially chosen after J, v, S, S' are fixed, so it may depend on the whole instance, not just δ_S.",
-      "why": "The paper says '‖w‖_H ≤ K·‖c‖ for some constant K > 0 only depending upon δ_S', i.e. K is uniform over all systems and depends only on δ_S; claim_5's outermost '∃ K : ℝ → ℝ ... K d' captures exactly this, while claim_1's per-instance '∃ K : ℝ' is strictly weaker (and the two are not equivalent, since a K depending on J, v, S, S' need not be bounded by any function of δ_S alone).",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
-   }
+   "second_redos": 4
   },
   "A3696.claim_6": {
    "id": "A3696.claim_6",
@@ -938777,26 +938710,6 @@
     "step": ""
    }
   },
-  "A3696s5.claim_1": {
-   "id": "A3696s5.claim_1",
-   "form": "A3696s5",
-   "paper": "math/0502327",
-   "user": "desk-ai",
-   "label": "Lemma 2.1",
-   "original": "Lemma [Dual sparse reconstruction property, \\(\\ell_2\\) version] (\\ref{erp-2}) Let \\(S,S' \\geq 1\\) be such that \\(\\delta_S < 1\\), and \\(c\\) be a real vector supported on \\(T \\subset J\\) such that \\(|T| \\leq S\\). Then there exists a vector \\(w \\in H\\) such that \\(\\langle w, v_j \\rangle_H = c_j\\) for all \\(j \\in T\\). Furthermore, there is an ``exceptional set'' \\(E \\subset J\\) which is disjoint from \\(T\\), of size at most \\(|E| \\leq S'\\), and with the properties \\(|\\langle w, v_j \\rangle| \\leq \\frac{\\theta_{S,S'}}{(1-\\delta_S)\\sqrt{S'}} \\cdot \\|c\\|\\) for all \\(j \\not \\in T \\cup E\\) and \\((\\sum_{j \\in E} |\\langle w, v_j \\rangle|^2)^{1/2} \\leq \\frac{\\theta_S}{1 - \\delta_{S}} \\cdot \\|c\\|\\). In addition, \\(\\|w\\|_H \\leq K \\cdot \\|c\\|\\) for some constant \\(K > 0\\) only depending upon \\(\\delta_S\\).",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3651s27.claim_1": {
    "id": "A3651s27.claim_1",
    "form": "A3651s27",
@@ -1128967,6 +1128880,64 @@
      "issue": 3649,
      "module": "Sub.S3649s23",
      "at": "2026-12-17T22:21:42Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3696s5.claim_1": {
+   "id": "A3696s5.claim_1",
+   "form": "A3696s5",
+   "paper": "math/0502327",
+   "user": "desk-ai",
+   "label": "Lemma 2.1",
+   "original": "The printed dual reconstruction lemma, including the two distinct orthogonality constants and a norm bound depending only on delta.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3696.claim_5",
+     "user": "desk-ai",
+     "issue": 3696,
+     "module": "Sub.S3696s5",
+     "at": "2026-12-17T22:23:12Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3397s5.claim_1": {
+   "id": "A3397s5.claim_1",
+   "form": "A3397s5",
+   "paper": "math/0502327",
+   "user": "desk-ai",
+   "label": "Lemma 2.1",
+   "original": "The printed dual reconstruction lemma, including the two distinct orthogonality constants and a norm bound depending only on delta.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3397.claim_5",
+     "user": "desk-ai",
+     "issue": 3397,
+     "module": "Sub.S3397s5",
+     "at": "2026-12-17T22:23:12Z",
      "nv": true
     }
    ],
