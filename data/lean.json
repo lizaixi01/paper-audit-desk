@@ -114683,6 +114683,24 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A6201": {
+   "id": "A6201",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "issue": 6201,
+   "at": "2026-12-17T15:15:31Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "gpt-6.3-astra",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1124507,6 +1124525,48 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6201.claim_1": {
+   "id": "A6201.claim_1",
+   "form": "A6201",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Theorem 1",
+   "original": "Fix $r \\ge 2$. There exists $c_r > 0$ such that if $H$ is an $(r + 1)$-graph on $n$ vertices with maximum $r$-degree $d < n/(\\log n)^{3r^2}$, then \\[ \\alpha(H) \\geq c_r \\Bigl(\\frac{n}{d}\\log \\frac{n}{d}\\Bigr)^{\\frac{1}{r}}\\] where $c_r > 0$ and $c_r \\sim r/e$ as $r \\rightarrow \\infty$.",
+   "plain": "存在一列 c : ℕ → ℝ，所有 c k > 0 且 c k/(k/e)→1；对每个 r≥2、每个 n 和每个 (r+1)-一致超图 E，若最大 r-度 d 严格小于 n/(log n)^(3r²)，则 c r·((n/d)·log(n/d))^(1/r) ≤ α(E)。不另加论文正文没有的 0<d 假设；d=0 按 Lean 的除零约定解释。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "完整证明需要论文随机贪心构造及 Stirling 渐近，当前 MaxLean 已核对陈述但尚未形式化这些步骤；未找到有限反例。",
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6201.claim_3": {
+   "id": "A6201.claim_3",
+   "form": "A6201",
+   "paper": "1106.3098",
+   "user": "ff66ccff",
+   "label": "Lemma 3 (1)",
+   "original": "Let $U$ be a sum of independent random variables $U_1,U_2,\\dots,U_n$ such that $E(U) = \\mu$ and $U_i \\leq E(U_i) + b$ for all $i$. Let $V$ be the variance of $U$. Then for any $\\lambda>0$: 1. $P(U \\geq \\mu+ \\lambda) \\leq e^{-\\frac{\\lambda^2}{2V+ b\\lambda}}$.",
+   "plain": "任意概率空间、有限指标 m 与相互独立的 U_i；各 U_i 可积且平方可积（MemLp 2），上界几乎处处为 U_i≤E(U_i)+b；对任意实数 b 和 λ>0，尾概率不超过 exp(−λ²/(2·variance(∑U_i)+bλ))。平方可积确保 V 是真实有限方差；不额外加入论文没有的 b>0。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "open": "需 Bernstein 独立和的 mgf 推导，Mathlib 无现成定理；加入 MemLp 2 修复方差默认值陷阱，尚未完成全证明。",
    "view": {
     "equiv": false,
     "confirmed": false,
