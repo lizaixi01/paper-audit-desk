@@ -86591,16 +86591,6 @@
    "skipped": [],
    "second_of": "A3791.claim_51"
   },
-  "A3780s50": {
-   "id": "A3780s50",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "issue": 3780,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3780.claim_50"
-  },
   "A3759s51": {
    "id": "A3759s51",
    "paper": "1106.3625",
@@ -91884,16 +91874,6 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3560.claim_10"
-  },
-  "A3837s50": {
-   "id": "A3837s50",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "issue": 3837,
-   "at": "2026-12-15T22:43:43Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3837.claim_50"
   },
   "A3558s10": {
    "id": "A3558s10",
@@ -104082,16 +104062,6 @@
    "skipped": [],
    "second_of": "A3828.claim_20"
   },
-  "A3835s52": {
-   "id": "A3835s52",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3835,
-   "at": "2026-12-16T10:34:29Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3835.claim_52"
-  },
   "A3770s31": {
    "id": "A3770s31",
    "paper": "math/0612461",
@@ -115311,6 +115281,36 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A3835s52": {
+   "id": "A3835s52",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3835,
+   "at": "2026-12-17T21:16:20Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3835.claim_52"
+  },
+  "A3837s50": {
+   "id": "A3837s50",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "issue": 3837,
+   "at": "2026-12-17T21:16:20Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3837.claim_50"
+  },
+  "A3780s50": {
+   "id": "A3780s50",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "issue": 3780,
+   "at": "2026-12-17T21:16:20Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3780.claim_50"
   }
  },
  "claims": {
@@ -753612,7 +753612,16 @@
      "at": "2026-12-14T18:55:47Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3780s50.claim_1",
+     "user": "desk-ai",
+     "issue": 3780,
+     "module": "Sub.S3780s50",
+     "at": "2026-12-17T21:16:20Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -753647,47 +753656,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-17T21:16:19Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_50 requires hypotheses G.Connected, bigraph G L R, L ∪ R = univ, w ∈ L, and maximumAt G univ w, while claim_1 has no such hypotheses and asserts the conclusion for ALL graphs, vertices, and k, making claim_1 strict",
-     "Type mismatch\n  SimpleGraph.Reachable.refl\nhas type\n  ∀ (u : ?m.42), SimpleGraph.Reachable ?m.43 u u\nbut is expected to have type\n  ⊤.Reachable u u",
-     "unsolved goals\ncase «1»\nh50 : Audit.A3780.claim_50\nhconn : ⊤.Connected\nhbig : Audit.A3780.bigraph ⊤ {0} {1}\nhunion : {0} ∪ {1} = Finset.univ\nx✝ : (fun i => i) ⟨1, ⋯⟩ ∈ Finset.univ\n⊢ {x | ¬1 = x}.card ≤ {x | ¬0 = x}.card"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements quantify differently. Second (Audit.A3780s50.claim_1): '∀ (α : Type) (G : SimpleGraph α) (w : α) (k : ℕ), Vk G w k = {v | ∀ u, G.Adj v u → u ∈ Vk G w (k - 1)}' — no hypotheses at all, arbitrary (possibly infinite, disconnected) graphs, and k ranges over ALL of ℕ, so at k = 0 truncated subtraction gives 'Vk G w 0 = {v | ∀ u, G.Adj v u → u ∈ Vk G w 0}', i.e. V₀ = {v | N(v) ⊆ V₀}, an assertion the paper never makes (it is false, e.g. for a single edge). First (Audit.A3780.claim_50): '∀ (V : Type) [Fintype V] ... (G : SimpleGraph V) (L R : Finset V) (w : V), G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w → ∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)' — it carries exactly the Section 2 setup (finite, connected, bipartite G, w a maximum-degree vertex in one side of the bipartition) and only asserts the shells V_{k+1} = {v | N(v) ⊆ V_k} for k+1 ≥ 1, i.e. only for the indices where V_{k-1} is defined in the paper.",
-      "why": "The printed sentence ('In other words, V_k is the set of vertices whose neighborhood is contained in V_{k-1}') is stated inside the Section 2 setup — G connected bipartite, w a maximum-degree vertex, finite graph — and only makes sense for k ≥ 1 (V_{k-1} must exist); claim_50 reproduces exactly those hypotheses and that index range (via the harmless reindexing k ↦ k+1), so it is the faithful reading of the printed text (typo included). claim_1 silently drops all the setup hypotheses and extends the quantifier to k = 0, where ℕ-truncated subtraction makes it assert 'V₀ = {v | N(v) ⊆ V₀}', a different (and unintended) statement; hence the two are not equivalent and the second does not say what the paper says.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first is conditional: `G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w → ∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)`. The second is unconditional and indexed differently: `∀ (α : Type) (G : SimpleGraph α) (w : α) (k : ℕ), Vk G w k = {v | ∀ u, G.Adj v u → u ∈ Vk G w (k - 1)}`.",
-      "why": "The paper's sentence occurs inside the proof-strategy setup, where G is connected and bipartite, w is a maximum-degree vertex, and V_k denotes the distance-k shell from w. The first retains that context and uses k+1 to express the positive shell index; the second drops the hypotheses and also includes k=0, where k−1 does not denote the preceding positive shell.",
-      "provider": "step",
-      "model": "step-5"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
-   }
+   "second_redos": 4
   },
   "A3780.claim_51": {
    "id": "A3780.claim_51",
@@ -813482,7 +813458,16 @@
      "at": "2026-12-15T03:40:27Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3835s52.claim_1",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s52",
+     "at": "2026-12-17T21:16:20Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -813555,10 +813540,10 @@
     "publish_at": "2026-12-15T12:53:34Z"
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
    "vacuous_equiv": [
     {
@@ -813572,41 +813557,8 @@
     }
    ],
    "equiv_rescued": "2026-12-16T05:41:08Z",
-   "second_redos": 1,
-   "second_redone": "2026-12-16T10:10:58Z",
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "1. Definition of strongly regular graph: `Audit.A3835` uses Mathlib's `G.IsSRGWith (Fintype.card V) d k l`, which requires `G` to be `d`-regular in addition to having `k` (resp. `l`) common neighbors for distinct adjacent (resp. non-adjacent) vertices. `Audit.A3835s52` defines `StronglyRegular G` without any regularity condition, only requiring `∃ k l, k ≤ l` with the common-neighbor counts (which irregular graphs like stars and friendship graphs also satisfy).\n2. Quantification of parameters: `Audit.A3835` universally quantifies `d k l : ℕ` with `k ≤ l` and `G.IsSRGWith ...`, whereas `Audit.A3835s52` existentially quantifies `k l` in both `StronglyRegular` and the conclusion of `claim_1`.\n3. Universe level: `Audit.A3835` fixes `V : Type`, whereas `Audit.A3835s52` is universe-polymorphic (`V : Type*`).",
-      "equivalent": false,
-      "matches": "first",
-      "why": "In the Concluding remarks (p. 7, lines 576–578), the paper states that strongly regular graphs satisfy condition (ii) for equality in (3) (Theorem 3, lines 182–196: $0 \\le k \\le l$, $G$ connected, $\\Delta^2 - \\Delta(k - l + 1) > l(n - 1)$, and every two distinct vertices have $k$ common neighbors if adjacent and $l$ otherwise), explicitly contrasting strongly regular graphs with irregular graphs. `Audit.A3835` correctly uses `G.IsSRGWith` (which includes regularity) along with `k ≤ l` and `G.Connected` from Theorem 3, and states condition (ii). `Audit.A3835s52` omits regularity from its `StronglyRegular` definition, failing to capture strongly regular graphs.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "difference": "In Audit.A3835, strongly regular is expressed via Mathlib's `G.IsSRGWith (Fintype.card V) d k l` (which includes `G.IsRegularOfDegree d`) with universal `∀ d k l : ℕ, k ≤ l → G.Connected → G.IsSRGWith (Fintype.card V) d k l → ...` (and `V : Type`, inequality in `ℝ`). In Audit.A3835s52, `StronglyRegular` is defined as `∃ k l : ℕ, k ≤ l ∧ ∀ u v : V, u ≠ v → (G.Adj u v → commonNeighbors G u v = k) ∧ (¬G.Adj u v → commonNeighbors G u v = l)`, omitting regularity (`IsRegularOfDegree`) and placing `k ≤ l` inside `StronglyRegular` while existentially quantifying `∃ k l : ℕ` in the conclusion (`{V : Type*}`, inequality in `ℤ`).",
-      "equivalent": false,
-      "matches": "first",
-      "why": "Audit.A3835 matches the paper: it uses `IsSRGWith` (requiring regularity plus `k`/`l` common neighbors) together with Theorem 3's standing hypotheses `0 ≤ k ≤ l` and `G.Connected` for condition (ii) in `(\\ref{in3})`, matching Concluding remarks (p. 7). Audit.A3835s52 omits regularity from `StronglyRegular`, admitting irregular graphs such as $K_{1,n-1}$ and the friendship graph, which the paper explicitly contrasts with strongly regular graphs.",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T15:11:44Z",
-    "rule": 2
-   }
+   "second_redos": 2,
+   "second_redone": "2026-12-17T21:16:19Z"
   },
   "A3835.claim_53": {
    "id": "A3835.claim_53",
@@ -820416,7 +820368,16 @@
      "at": "2026-12-15T11:31:44Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3837s50.claim_1",
+     "user": "desk-ai",
+     "issue": 3837,
+     "module": "Sub.S3837s50",
+     "at": "2026-12-17T21:16:20Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -820452,47 +820413,14 @@
     "tries": 1
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redone": "2026-12-15T22:12:34Z",
-   "second_redos": 3,
-   "equiv_rescued": "2026-12-15T20:02:08Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_50 includes the additional hypothesis `maximumAt G univ w` (requiring w has maximum degree in the graph), while claim_1 has no analogous degree condition on w.",
-     "Unknown identifier `shellG`",
-     "Unknown identifier `nb`"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First has hypotheses 'w ∈ L → maximumAt G univ w → ∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)', whereas second has 'PaperBipartite V G → ConnectedFrom V G w → 1 ≤ k → DistanceLayer V G w k = {v : V | G.neighborSet v ⊆ DistanceLayer V G w (k - 1)}' with no maximum-degree hypothesis on w.",
-      "why": "Section 2 sets up a connected bipartite graph and takes w to be a maximum-degree vertex before defining the distance layers V_k, so maximality of w is part of the contextual hypotheses. The second statement quantifies over an arbitrary w in a bipartite graph reachable from w, omitting that hypothesis and thus stating a different, stronger claim.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The hypotheses on w differ. claim_50 requires 'bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w' (w lies in the left part and is a maximum-degree vertex of G), whereas claim_1 quantifies over an arbitrary vertex w with only 'PaperBipartite V G → ConnectedFrom V G w → 1 ≤ k' — the maximum-degree hypothesis 'maximumAt G univ w' is absent.",
-      "why": "The printed sentence sits in the Section 2 setup where G is a connected bipartite (bi)graph and 'w is a maximum degree vertex of G'; claim_50 reproduces exactly those standing hypotheses (connectedness, bipartition covering V, w a max-degree vertex), while claim_1 asserts the layer identity for every vertex w, a strictly stronger claim the paper never makes (even though the printed 'V_k' is itself a misprint for I_k, only claim_50 states the paper's sentence with the paper's hypotheses).",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-16T00:14:57Z"
-   }
+   "second_redone": "2026-12-17T21:16:19Z",
+   "second_redos": 4,
+   "equiv_rescued": "2026-12-15T20:02:08Z"
   },
   "A3837.claim_51": {
    "id": "A3837.claim_51",
@@ -939453,26 +939381,6 @@
     "step": ""
    }
   },
-  "A3780s50.claim_1": {
-   "id": "A3780s50.claim_1",
-   "form": "A3780s50",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "label": "Section 2, sentence beginning In other words, p. 5",
-   "original": "In other words, $V_k$ is the set of vertices whose neighborhood is contained in $V_{k-1}$.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3759s51.claim_1": {
    "id": "A3759s51.claim_1",
    "form": "A3759s51",
@@ -959237,26 +959145,6 @@
    "user": "desk-ai",
    "label": "Corollary 4.13",
    "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3837s50.claim_1": {
-   "id": "A3837s50.claim_1",
-   "form": "A3837s50",
-   "paper": "1805.04021",
-   "user": "desk-ai",
-   "label": "Section 2, sentence beginning In other words, p. 5",
-   "original": "In other words, $V_k$ is the set of vertices whose neighborhood is contained in $V_{k-1}$.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1021406,26 +1021294,6 @@
    "user": "desk-ai",
    "label": "§II.B Eq.(38) 中心窗口的印版概率界",
    "original": "\\Pr[ \\,|\\N_{\\ket{w_k}}(\\ket{r}) - (\\omega_k + \\Delta_k')mn  |\\, < \\delta mn] < 2 e^{-2\\delta^2 mn}.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3835s52.claim_1": {
-   "id": "A3835s52.claim_1",
-   "form": "A3835s52",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Concluding remarks, strongly regular graphs and (ii), p. 7",
-   "original": "Note that strongly regular graphs satisfy condition (ii) for equality in (3).",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129205,6 +1129073,93 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3835s52.claim_1": {
+   "id": "A3835s52.claim_1",
+   "form": "A3835s52",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Concluding remarks, strongly regular graphs and (ii), p. 7",
+   "original": "The assertion that strongly regular graphs satisfy condition (ii) for equality in (4).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3835.claim_52",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s52",
+     "at": "2026-12-17T21:16:20Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3837s50.claim_1": {
+   "id": "A3837s50.claim_1",
+   "form": "A3837s50",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "label": "Section 2, sentence beginning In other words, p. 5",
+   "original": "The printed description of a positive distance layer by neighbors in the preceding layer.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3837.claim_50",
+     "user": "desk-ai",
+     "issue": 3837,
+     "module": "Sub.S3837s50",
+     "at": "2026-12-17T21:16:20Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3780s50.claim_1": {
+   "id": "A3780s50.claim_1",
+   "form": "A3780s50",
+   "paper": "1805.04021",
+   "user": "desk-ai",
+   "label": "Section 2, sentence beginning In other words, p. 5",
+   "original": "The printed description of a positive distance layer by neighbors in the preceding layer.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3780.claim_50",
+     "user": "desk-ai",
+     "issue": 3780,
+     "module": "Sub.S3780s50",
+     "at": "2026-12-17T21:16:20Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
