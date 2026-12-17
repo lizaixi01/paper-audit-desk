@@ -4,17 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s27
 
-noncomputable def c (n k : ℝ) : ℝ :=
-  (n * k + 1) / n + 1 / (n * (k + 3))
+open Finset Matrix SimpleGraph
 
+noncomputable def topEigenvalue {V : Type} [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k m : ℕ) (μ : ℝ),
-    4 ≤ n →
-    k ≤ n - 2 →
-    (2 * m : ℕ) = n * k + 1 →
-    (μ > (2 * (m : ℝ)) / (n : ℝ) +
-      1 / ((n : ℝ) * ((k : ℝ) + 1) + 2 * (n : ℝ)) ↔
-      μ > c (n : ℝ) (k : ℝ)) ∧
-    c (n : ℝ) (k : ℝ) = (k : ℝ) + ((k : ℝ) + 4) / ((n : ℝ) * ((k : ℝ) + 3))
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj], 4 ≤ Fintype.card V →
+    ∀ k : ℕ,
+      (∃ u : V, G.degree u = k + 1 ∧ ∀ v ≠ u, G.degree v = k) →
+      let n : ℝ := Fintype.card V
+      let d : ℝ := k
+      let m : ℝ := G.edgeFinset.card
+      let c := d + (d + 4) / (n * (d + 3))
+      2 * m = n * d + 1 ∧
+      (n * d + 1) / n + 1 / (n * (d + 3)) = c ∧
+      (1 / (n * G.maxDegree + 2 * n) + 2 * m / n < topEigenvalue G ↔ c < topEigenvalue G) ∧
+      1 ≤ d ∧ d ≤ n - 2
 
 end Audit.A3835s27
