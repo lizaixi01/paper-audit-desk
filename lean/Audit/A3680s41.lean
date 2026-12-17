@@ -4,39 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3680s41
 
-def VectorSupport {F : Type*} [Field F] [DecidableEq F] {n : Nat}
-    (v : Fin n → F) : Finset (Fin n) :=
-  Finset.univ.filter (fun i => v i ≠ 0)
+open Finset
 
-def OrthogonalComplement {F : Type*} [Field F] {n : Nat}
-    (L : Submodule F (Fin n → F)) : Set (Fin n → F) :=
-  {v | ∀ x ∈ L, dotProduct v x = 0}
+def hasOutsideSupport {F J : Type} [Field F] [DecidableEq J]
+    (L : Submodule F (J → F)) (S : Finset J) : Prop :=
+  ∀ v ∈ L, ∃ i, i ∉ S ∧ v i ≠ 0
 
-def GeneratorColumnsIndependent {F : Type*} [Field F] {n : Nat}
-    (M : Set (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  ∀ a : S → F,
-    (∀ v ∈ M, ∑ i : S, a i * v i.1 = 0) →
-    ∀ i : S, a i = 0
+def evaluatesDual {F J : Type} [Field F] [Fintype J] {m : ℕ}
+    (G : J → Fin m → F) (L : Submodule F (J → F)) : Prop :=
+  ∀ y : J → F, (∀ v ∈ L, ∑ j, v j * y j = 0) ↔
+    ∃ x : Fin m → F, ∀ j, (∑ i, G j i * x i) = y j
 
-def InformationCoordinates {F : Type*} [Field F] {n : Nat}
-    (M : Set (Fin n → F)) (T : Finset (Fin n)) : Prop :=
-  T.card = (Finset.univ : Finset (Fin n)).card ∧
-    GeneratorColumnsIndependent M T
+noncomputable def rankOn {F J : Type} [Field F] {m : ℕ} (G : J → Fin m → F) (S : Finset J) : ℕ :=
+  Module.finrank F (Submodule.span F (Set.range fun i : S => G i.val))
 
-def KCore {F : Type*} [Field F] [DecidableEq F] {n : Nat}
-    (L : Submodule F (Fin n → F)) (S : Finset (Fin n)) : Prop :=
-  ∀ v ∈ L, ¬ (VectorSupport v ⊆ S)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-    (q n k : Nat),
-    (∃ p : Nat, Nat.Prime p ∧ ∃ e : Nat, 0 < e ∧ q = p ^ e) →
-    Fintype.card F = q →
-    ∀ (L : Submodule F (Fin n → F)) (S : Finset (Fin n)),
-      S.card = k →
-      (KCore L S ↔
-        (∃ T : Finset (Fin n),
-          S ⊆ T ∧ InformationCoordinates (OrthogonalComplement L) T)) ↔
-        GeneratorColumnsIndependent (OrthogonalComplement L) S
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (m k : ℕ) (G : J → Fin m → F) (L : Submodule F (J → F)) (S : Finset J),
+    S.card = k → evaluatesDual G L → rankOn G univ = m →
+    (hasOutsideSupport L S ↔ ∃ T : Finset J, S ⊆ T ∧ rankOn G T = m ∧ T.card = m) ∧
+    (hasOutsideSupport L S ↔ LinearIndependent F (fun i : S => G i.val))
 
 end Audit.A3680s41
