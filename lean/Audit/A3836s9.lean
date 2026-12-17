@@ -4,27 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3836s9
 
-universe u
+open Finset
+open scoped Classical
 
-def CodeDistance {Fq : Type u} [Field Fq] {n k : Nat}
-    (c : Fin n → Fin k → Fq) (d : Nat) : Prop :=
-  ∀ S : Finset (Fin n),
-    Module.finrank Fq (Submodule.span Fq (c '' S)) < k →
-      S.card ≤ n - d
+private noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
 
-def CodeLocality {Fq : Type u} [Field Fq] {n k r : Nat}
-    (c : Fin n → Fin k → Fq) : Prop :=
-  ∀ i : Fin n, ∃ S : Finset (Fin n),
-    i ∈ S ∧ (S.erase i).card ≤ r ∧
-      ∃ a : Fin n → Fq,
-        (∀ j ∈ S, a j ≠ 0) ∧ ∑ j ∈ S, a j • c j = 0
+def minimumWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (d : ℕ) : Prop :=
+  IsLeast {w : ℕ | ∃ x : Fin k → F, x ≠ 0 ∧ encodedWeight C x = w} d
 
-def claim_1 {Fq : Type u} [Field Fq] : Prop :=
-  ∀ (n k r d : Nat),
-    2 < d → d < r + 3 → r ∣ k →
-    n = k + k / r + d - 2 →
-    ¬ ∃ c : Fin n → Fin k → Fq,
-      Module.finrank Fq (Submodule.span Fq (Set.range c)) = k ∧
-      CodeDistance c d ∧ CodeLocality (r := r) c
+def repairs {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (S : Finset J) : Prop :=
+  j ∉ S ∧ C j ∈ Submodule.span F (C '' (S : Set J))
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k r d : ℕ) (C : J → Fin k → F),
+    Function.Injective C → 0 < k → Module.finrank F (Submodule.span F (Set.range C)) = k →
+    minimumWeight C d → 0 < r → 2 < d → d < r + 3 → r ∣ k →
+    Fintype.card J + 2 = k + k / r + d →
+    ∃ j, ∀ S : Finset J, repairs C j S → r < S.card
 
 end Audit.A3836s9

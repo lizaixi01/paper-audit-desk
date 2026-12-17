@@ -4,27 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3836s1
 
-def codeDot {Fq : Type} [Field Fq] [DecidableEq Fq] {n k : Nat}
-    (c : Fin n → Fin k → Fq) (i : Fin n) (x : Fin k → Fq) : Fq :=
-  ∑ j, c i j * x j
+open Finset
+open scoped Classical
 
-def codeWeight {Fq : Type} [Field Fq] [DecidableEq Fq] {n k : Nat}
-    (c : Fin n → Fin k → Fq) (x : Fin k → Fq) : Nat :=
-  (Finset.univ.filter fun i => codeDot c i x ≠ 0).card
+private noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
 
-def codeHasDistance {Fq : Type} [Field Fq] [DecidableEq Fq] {n k : Nat}
-    (c : Fin n → Fin k → Fq) (d : Nat) : Prop :=
-  (∀ x : Fin k → Fq, x ≠ 0 → d ≤ codeWeight c x) ∧
-    ∃ x : Fin k → Fq, x ≠ 0 ∧ codeWeight c x = d
+def minimumWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (d : ℕ) : Prop :=
+  IsLeast {w : ℕ | ∃ x : Fin k → F, x ≠ 0 ∧ encodedWeight C x = w} d
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (Fq : Type) [Field Fq] [DecidableEq Fq] [Fintype Fq]
-    (n k d : Nat) (c : Fin n → Fin k → Fq),
-    Function.Injective c →
-    Submodule.span Fq (Set.range c) = ⊤ →
-    (codeHasDistance c d ↔
-      ∀ S : Finset (Fin k → Fq), S ⊆ Finset.univ.image c →
-        (Module.finrank Fq (Submodule.span Fq (S : Set (Fin k → Fq))) : Int) ≤ (k : Int) - 1 →
-        (S.card : Int) ≤ (n : Int) - (d : Int))
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k d : ℕ) (C : J → Fin k → F),
+    Function.Injective C → Module.finrank F (Submodule.span F (Set.range C)) = k →
+    0 < k → 0 < d → d ≤ Fintype.card J →
+    (minimumWeight C d ↔ ∀ S : Finset (Fin k → F), S ⊆ univ.image C →
+      Module.finrank F (Submodule.span F (S : Set (Fin k → F))) < k →
+      S.card ≤ Fintype.card J - d)
 
 end Audit.A3836s1
