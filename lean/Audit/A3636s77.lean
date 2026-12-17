@@ -4,10 +4,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3636s77
 
-open Finset
+open SimpleGraph
+
+noncomputable def completeAdjacency (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  (⊤ : SimpleGraph (Fin n)).adjMatrix ℝ
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (lam : Fin n → ℝ), 0 < n →
-    (Finset.univ.filter (fun i => lam i = 0)).card = n - 1 ∧
-    (Finset.univ.filter (fun i => lam i = (n : ℝ) - 1)).card = 1
+  ∀ n : ℕ, 0 < n →
+    (completeAdjacency n).charpoly.roots =
+      Multiset.cons ((n : ℝ) - 1) (Multiset.replicate (n - 1) 0)
 
 end Audit.A3636s77
