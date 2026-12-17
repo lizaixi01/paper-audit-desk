@@ -71502,16 +71502,6 @@
    "skipped": [],
    "second_of": "A3770.claim_16"
   },
-  "A3770s17": {
-   "id": "A3770s17",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3770,
-   "at": "2026-12-14T22:36:10Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3770.claim_17"
-  },
   "A3770s18": {
    "id": "A3770s18",
    "paper": "math/0612461",
@@ -71521,16 +71511,6 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3770.claim_18"
-  },
-  "A3770s20": {
-   "id": "A3770s20",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3770,
-   "at": "2026-12-14T22:36:10Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3770.claim_20"
   },
   "A3770s24": {
    "id": "A3770s24",
@@ -90066,16 +90046,6 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3892.claim_1"
-  },
-  "A3835s17": {
-   "id": "A3835s17",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "issue": 3835,
-   "at": "2026-12-15T20:35:17Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3835.claim_17"
   },
   "A3913s12": {
    "id": "A3913s12",
@@ -115363,6 +115333,36 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3770.claim_4"
+  },
+  "A3835s17": {
+   "id": "A3835s17",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3835,
+   "at": "2026-12-17T21:41:56Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3835.claim_17"
+  },
+  "A3770s20": {
+   "id": "A3770s20",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3770,
+   "at": "2026-12-17T21:41:56Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3770.claim_20"
+  },
+  "A3770s17": {
+   "id": "A3770s17",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "issue": 3770,
+   "at": "2026-12-17T21:41:56Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3770.claim_17"
   }
  },
  "claims": {
@@ -742354,7 +742354,16 @@
      "at": "2026-12-14T18:28:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3770s17.claim_1",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s17",
+     "at": "2026-12-17T21:41:56Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -742388,46 +742397,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T22:03:35Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3770 requires only `profile G (Fintype.card V - 2) 2`, which counts two degree-`n-2` vertices without restricting the others, whereas Audit.A3770s17 requires `has_two_low_degree deg (n - 2)`, explicitly requiring ",
-     "unexpected token 'in'; expected ','",
-     "Unknown identifier `univ.filter`"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The spectral-radius conclusion is anchored to a graph in the first statement but is a free universally quantified real in the second. First: `(G : SimpleGraph V) ... profile G (Fintype.card V - 2) 2 → ... Gᶜ.edgeFinset.card = 1 ∧ 2*m = n^2-n-2 ∧ mu G = (n-3+Real.sqrt (n^2+2*n-7))/2`, where `mu G := univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues` and `m := G.edgeFinset.card`. Second: `∀ (n : ℕ) (hn : n ≥ 4) (deg : Fin n → ℕ) (m : ℕ) (μ : ℝ), has_two_low_degree deg (n - 2) → (∑ v, deg v) = 2 * m → (2 * m = n ^ 2 - n - 2) → μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 + 2 * (n : ℝ) - 7)) / 2` — no graph, no adjacency matrix, `μ` ranges over all reals, `2*m = n^2-n-2` is demoted from conclusion to hypothesis, and the structural conclusion `Gᶜ.edgeFinset.card = 1` (G = K_n minus one edge) is dropped.",
-      "why": "The paper's proposition starts from a graph whose degree profile is n-2 vertices of degree n-1 and 2 of degree n-2, deduces that G is K_n with one edge removed (hence 2m = n²-n-2) and computes μ(G) as the largest adjacency eigenvalue; only claim_17 keeps μ tied to G's spectrum and derives the size/structure facts, while claim_1 asserts that an arbitrary real μ equals the formula, which is outright false.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First binds μ to the graph G: 'noncomputable def mu : ℝ := univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues' and, for a graph G with 'profile G (Fintype.card V - 2) 2', concludes 'Gᶜ.edgeFinset.card = 1 ∧ 2*m = n^2-n-2 ∧ mu G = (n-3+Real.sqrt (n^2+2*n-7))/2'. Second instead quantifies '∀ (n : ℕ) (hn : n ≥ 4) (deg : Fin n → ℕ) (m : ℕ) (μ : ℝ), has_two_low_degree deg (n - 2) → (∑ v : Fin n, (deg v : ℕ)) = 2 * m → (2 * m = n ^ 2 - n - 2) → μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 + 2 * (n : ℝ) - 7)) / 2', with no graph and no definition linking the arbitrary real μ to deg or m.",
-      "why": "The paper defines μ(G) as the maximum eigenvalue of the adjacency matrix of a graph G with n-2 vertices of degree n-1 and 2 of degree n-2, deduces G is K_n minus one edge, 2m=n^2-n-2, and μ(G)=(n-3+sqrt(n^2+2n-7))/2. The first formalisation captures that graph-eigenvalue link; the second leaves μ unrelated, so its universally quantified conclusion is false.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T00:11:13Z"
-   },
+   "second_redone": "2026-12-17T21:41:55Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "second_redos": 2
   },
   "A3770.claim_18": {
    "id": "A3770.claim_18",
@@ -742612,7 +742589,16 @@
      "at": "2026-12-14T18:28:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3770s20.claim_1",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s20",
+     "at": "2026-12-17T21:41:56Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -742646,45 +742632,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T22:03:35Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3770 requires the graph hypotheses `profile G 2 (Fintype.card V - 2)` and concludes `Gᶜ.degree i ≤ 1` and `mu G = (n-3+Real.sqrt (n^2-2*n+9))/2`, whereas Audit.A3770s20 replaces these with `has_two_high_degree deg",
-     "禁止使用 sorry（第 190 行第 7 列：sorry）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The facts that Proposition 5's proof *deduces* are conclusions in the first statement but hypotheses in the second. Audit.A3770.claim_20 concludes, from `profile G 2 (Fintype.card V - 2)` alone: \"(∃ k : ℕ, Fintype.card V = 2*k ∧ Gᶜ.edgeFinset.card = k-1) ∧ (∀ i, Gᶜ.degree i ≤ 1) ∧ 2*m = n^2-2*n+2 ∧ mu G = (n-3+Real.sqrt (n^2-2*n+9))/2\". Audit.A3770s20.claim_1 instead assumes them: \"Even n → n = 2 * k → μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9)) / 2 → 2 * m = n ^ 2 - 2 * n + 2 →\", and its conclusion is only the later algebraic chain \"(μ - 2 * (m : ℝ) / (n : ℝ)) = (Real.sqrt ... - ((n : ℝ) - 1 + 4 / (n : ℝ))) / 2 ∧ ... ∧ 1 / ((n : ℝ) ^ 2 + 2) = 1 / (2 * (m : ℝ) + 2 * (n : ℝ))\". Moreover claim_1 has no graph at all (`deg : Fin n → ℕ`, `m : ℕ`, `μ : ℝ` are free data, with only `∑ v, deg v = 2*m` linking them), so it never asserts the complement-of-a-(k-1)-matching structure (`Gᶜ.edgeFinset.card = k-1`, `∀ i, Gᶜ.degree i ≤ 1`) nor that μ is the spectral radius; claim_20 a",
-      "why": "Proposition 5 (pro2) starts only from the degree profile (n-2 vertices of degree n-2, 2 of degree n-1) and its proof deduces \"n is even, say n=2k, and ... G is the complement of a (k-1)-matching\", then μ=(n-3+√(n²-2n+9))/2 and 2m=n²-2n+2 — exactly claim_20's conclusions; claim_1 illegitimately assumes these derived facts (and discards the graph), so it formalises only the subsequent algebra, not the matching-and-spectrum result.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First concludes from profile: '(∃ k : ℕ, Fintype.card V = 2*k ∧ Gᶜ.edgeFinset.card = k-1) ∧ (∀ i, Gᶜ.degree i ≤ 1) ∧ 2*m = n^2-2*n+2 ∧ mu G = (n-3+Real.sqrt (n^2-2*n+9))/2'. Second assumes them: 'Even n → n = 2 * k → μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9)) / 2 → 2 * m = n ^ 2 - 2 * n + 2 →' and adds both '(μ - 2 * (m : ℝ) / (n : ℝ)) > (4 * (n : ℝ) - 8) / ((n : ℝ) ^ 2 * ((n : ℝ) + 1 + ((n : ℝ) - 1 + 4 / (n : ℝ))))' and '(μ - 2 * (m : ℝ) / (n : ℝ)) = (2 * (n : ℝ) - 4) / ((n : ℝ) * ((n : ℝ) ^ 2 + 2))', whose right-hand sides are equal.",
-      "why": "The paper assumes 2 vertices of degree n-1 and n-2 of degree n-2, then deduces n=2k even, complement a (k-1)-matching, the formulas for μ and 2m, and μ-2m/n > (2n-4)/(n(n^2+2)) ≥ 1/(n^2+2). The first statement reproduces that deduction; the second assumes the deductions and wrongly turns the strict step into an equality, making it contradictory and false.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T00:11:13Z"
-   },
+   "second_redone": "2026-12-17T21:41:55Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "second_redos": 2
   },
   "A3770.claim_21": {
    "id": "A3770.claim_21",
@@ -799063,26 +799018,6 @@
     "step": ""
    }
   },
-  "A3770s17.claim_1": {
-   "id": "A3770s17.claim_1",
-   "form": "A3770s17",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Proposition 4, structure and spectrum, p. 3",
-   "original": "Inequality (1) holds if $G$ has $n-2$ vertices of degree $n-1$ and $2$ vertices of degree $n-2$. Clearly, $G$ is the complete graph of order $n$ with one edge removed. Using the theorem of Finck and Grohmann [6] (see also [2], Theorem 2.8), we find that \\mu(G) =\\frac{n-3+\\sqrt{n^{2}+2n-7}}{2}. Hence, in view of $2m=n^{2}-n-2,$ we obtain,",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3770s18.claim_1": {
    "id": "A3770s18.claim_1",
    "form": "A3770s18",
@@ -799090,26 +799025,6 @@
    "user": "desk-ai",
    "label": "Proposition 4, rationalization and comparison, p. 3",
    "original": "Inequality (1) holds if $G$ has $n-2$ vertices of degree $n-1$ and $2$ vertices of degree $n-2$. Clearly, $G$ is the complete graph of order $n$ with one edge removed. Using the theorem of Finck and Grohmann [6] (see also [2], Theorem 2.8), we find that \\mu(G) =\\frac{n-3+\\sqrt{n^{2}+2n-7}}{2}. Hence, in view of $2m=n^{2}-n-2,$ we obtain,",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3770s20.claim_1": {
-   "id": "A3770s20.claim_1",
-   "form": "A3770s20",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Proposition 5, matching and spectrum, pp. 3–4",
-   "original": "\\mu(G) -\\frac{2m}{n} & =\\frac{\\sqrt{n^{2}-2n+9}-(n-1+\\frac{4}{n})}{2}=\\frac{4n-8}{n^{2}(\\sqrt{n^{2} -2n+9}+(n-1+\\frac{4}{n}))}\\\\ & >\\frac{4n-8}{n^{2}(n+1+(n-1+\\frac{4}{n}))}=\\frac{2n-4}{n(n^{2}+2)}\\geq\\frac{1}{n^{2}+2}=\\frac{1}{2m+2n},",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -810018,7 +809933,16 @@
      "at": "2026-12-15T02:44:44Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3835s17.claim_1",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s17",
+     "at": "2026-12-17T21:41:56Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -810052,46 +809976,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T20:02:08Z",
+   "second_redone": "2026-12-17T21:41:55Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3835.claim_17` concludes `Gᶜ.edgeFinset.card = 1`, `2*m = n^2-n-2`, and an exact formula for `mu G`, whereas `Audit.A3835s17.claim_1` concludes the different inequality `spectralRadius n G - 2*(m:ℝ)/(n:ℝ) > 1/(2*",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "They assert different conclusions from the same degree profile, and the second drops the order hypothesis. First (claim_17) assumes `4 ≤ Fintype.card V → profile G (Fintype.card V - 2) 2 →` and concludes the structure/spectrum facts of the proof of Prop. 4: `Gᶜ.edgeFinset.card = 1 ∧ 2*m = n^2-n-2 ∧ mu G = (n-3+Real.sqrt (n^2+2*n-7))/2`. Second (claim_1) has no `n ≥ 4` hypothesis at all (`∀ (n : ℕ) (G : PaperGraph n) (m : ℕ), edgeCount n G = m → (Finset.univ.filter (fun u => degree n G u = n - 1)).card = n - 2 → (Finset.univ.filter (fun u => degree n G u = n - 2)).card = 2 →`) and concludes only the inequality of (in1): `spectralRadius n G - 2 * (m : ℝ) / (n : ℝ) > 1 / (2 * (m : ℝ) + 2 * (n : ℝ))`. Neither the complement-edge count, nor `2m = n²−n−2`, nor the closed form for μ appears in the second; conversely the strict inequality appears nowhere in the first, and it does not follow formally from the first without the extra computation in the paper (and needs n ≥ 4).",
-      "why": "The targeted content of Proposition 4 (p. 3) is exactly its proof's structure-and-spectrum computation: G is K_n with one edge removed, 2m = n²−n−2, and μ(G) = (n−3+√(n²+2n−7))/2 by Finck–Grohmann, which is what claim_17 states (with the ambient n ≥ 4 of Theorem 2). claim_1 instead re-states inequality (in1) and omits n ≥ 4, making it outright false: for n = 3 the path P₃ satisfies its hypotheses (one vertex of degree 2, two of degree 1, m = 2) yet √2 − 4/3 ≈ 0.0809 < 1/(2m+2n) = 1/10, and n = 2 (two isolated vertices, m = 0) gives 0 > 1/4.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "claim_17 assumes '4 ≤ Fintype.card V → profile G (Fintype.card V - 2) 2 →' and concludes 'Gᶜ.edgeFinset.card = 1 ∧ 2*m = n^2-n-2 ∧ mu G = (n-3+Real.sqrt (n^2+2*n-7))/2', whereas claim_1 has no '4 ≤ n' hypothesis and concludes only 'spectralRadius n G - 2 * (m : ℝ) / (n : ℝ) > 1 / (2 * (m : ℝ) + 2 * (n : ℝ))'.",
-      "why": "Proposition 4 sits in Theorem 2's n≥4 setting, and its proof identifies G as the complete graph minus one edge with the displayed spectrum and 2m=n^2-n-2. Omitting n≥4 makes claim_1 false, e.g. for n=3 the path has mu-2m/n≈0.081≯1/10.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T00:14:57Z"
-   }
+   "second_redos": 4
   },
   "A3835.claim_18": {
    "id": "A3835.claim_18",
@@ -953660,26 +953552,6 @@
    "user": "desk-ai",
    "label": "Theorem 1",
    "original": "Theorem 1. (Upper bound on the response time at a FIFO system) Consider a FIFO system as in Section II, i.e., one that offers a rate-latency service curve with parameters (R,T), and where, as soon as a packet starts to be transmitted, it is transmitted at a constant rate c >= R. Assume that the total input is packetized and has an arrival curve alpha. For a packet of length l, the response time is upper bounded by: delta_l = delta - l*(1/R - 1/c), where delta is the network calculus bound, given in Eq. (1).",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3835s17.claim_1": {
-   "id": "A3835s17.claim_1",
-   "form": "A3835s17",
-   "paper": "math/0612461",
-   "user": "desk-ai",
-   "label": "Proposition 4, structure and spectrum, p. 3",
-   "original": "Inequality (1) holds if $G$ has $n-2$ vertices of degree $n-1$ and $2$ vertices of degree $n-2$.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129079,6 +1128951,93 @@
      "issue": 3770,
      "module": "Sub.S3770s4",
      "at": "2026-12-17T21:40:23Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3835s17.claim_1": {
+   "id": "A3835s17.claim_1",
+   "form": "A3835s17",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Proposition 4, structure and spectrum, p. 3",
+   "original": "The one-edge deletion, size, and largest eigenvalue in the proof of Proposition 4.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3835.claim_17",
+     "user": "desk-ai",
+     "issue": 3835,
+     "module": "Sub.S3835s17",
+     "at": "2026-12-17T21:41:56Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3770s20.claim_1": {
+   "id": "A3770s20.claim_1",
+   "form": "A3770s20",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Proposition 5, matching and spectrum, pp. 3–4",
+   "original": "The complement matching, size, and largest eigenvalue in the proof of Proposition 5.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3770.claim_20",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s20",
+     "at": "2026-12-17T21:41:56Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3770s17.claim_1": {
+   "id": "A3770s17.claim_1",
+   "form": "A3770s17",
+   "paper": "math/0612461",
+   "user": "desk-ai",
+   "label": "Proposition 4, structure and spectrum, p. 3",
+   "original": "The one-edge deletion, size, and largest eigenvalue in the proof of Proposition 4.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3770.claim_17",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s17",
+     "at": "2026-12-17T21:41:56Z",
      "nv": true
     }
    ],

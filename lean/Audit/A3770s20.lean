@@ -4,27 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3770s20
 
-def has_two_high_degree {n : ℕ} (deg : Fin n → ℕ) (d : ℕ) : Prop :=
-  ∃ (S : Finset (Fin n)), S.card = 2 ∧
-    (∀ v ∈ S, deg v = d) ∧
-    (∀ v ∉ S, deg v = d - 1)
+open Finset Matrix SimpleGraph
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (hn : n ≥ 4) (deg : Fin n → ℕ) (m : ℕ) (μ : ℝ) (k : ℕ),
-  has_two_high_degree deg (n - 1) →
-  (∑ v : Fin n, (deg v : ℕ)) = 2 * m →
-  Even n →
-  n = 2 * k →
-  μ = ((n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9)) / 2 →
-  2 * m = n ^ 2 - 2 * n + 2 →
-  (μ - 2 * (m : ℝ) / (n : ℝ)) =
-    (Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9) - ((n : ℝ) - 1 + 4 / (n : ℝ))) / 2 ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) =
-    (4 * (n : ℝ) - 8) / ((n : ℝ) ^ 2 * (Real.sqrt ((n : ℝ) ^ 2 - 2 * (n : ℝ) + 9) + ((n : ℝ) - 1 + 4 / (n : ℝ)))) ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) >
-    (4 * (n : ℝ) - 8) / ((n : ℝ) ^ 2 * ((n : ℝ) + 1 + ((n : ℝ) - 1 + 4 / (n : ℝ)))) ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) = (2 * (n : ℝ) - 4) / ((n : ℝ) * ((n : ℝ) ^ 2 + 2)) ∧
-  (μ - 2 * (m : ℝ) / (n : ℝ)) ≥ 1 / ((n : ℝ) ^ 2 + 2) ∧
-  1 / ((n : ℝ) ^ 2 + 2) = 1 / (2 * (m : ℝ) + 2 * (n : ℝ))
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj],
+    let N := Fintype.card V
+    let n : ℝ := N
+    let m : ℝ := G.edgeFinset.card
+    let values := (G.isHermitian_adjMatrix ℝ).eigenvalues
+    4 ≤ N →
+    (univ.filter (fun v => G.degree v = N - 1)).card = 2 →
+    (univ.filter (fun v => G.degree v = N - 2)).card = N - 2 →
+      (∃ k : ℕ, N = 2 * k ∧ Gᶜ.edgeFinset.card = k - 1 ∧ ∀ v, Gᶜ.degree v ≤ 1) ∧
+      2 * m = n ^ 2 - 2 * n + 2 ∧
+      IsGreatest (Set.range values) ((n - 3 + Real.sqrt (n ^ 2 - 2 * n + 9)) / 2)
 
 end Audit.A3770s20
