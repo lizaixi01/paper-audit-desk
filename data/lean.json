@@ -115152,7 +115152,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -117965,7 +117965,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -122294,7 +122294,7 @@
      "issue": 1688,
      "module": "Sub.S1688s1",
      "at": "2026-12-17T13:58:28Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
@@ -123651,7 +123651,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -124925,7 +124925,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -153494,7 +153494,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -154086,7 +154086,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -318569,7 +318569,7 @@
     }
    },
    "frozen_at": "2026-12-13T09:00:29Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 4,
     "errors": [
@@ -318580,8 +318580,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "ai_equiv": {
@@ -318595,8 +318595,48 @@
     "tries": 4,
     "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "笔误",
+      "reason": "印刷版 Proposition 5.6(1) 把并集条件 |0.5r-k|>r^{2/3} 误印为 |r-0.5k|>r^{2/3}；对 r=9 后者对一切 k 成立，并集等于整个 S_r(N,D)、密度为 1，与 O(exp(-c(loglog N)^{1/3})) 矛盾。按作者本意应保留 |0.5r-k|，属下标/系数笔误，不影响主定理 Theorem 1.1。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "命题 5.6 第一段把中心写成 |r−0.5k|。同一命题下一段和该节后面的应用都围绕 |k−0.5r|≤r^(2/3) 取窗口，调回两个变量的位置与证明所用的窗口一致。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "source": "https://www.asmith-math.org/papers.html",
+     "quote": "作者书目将本稿标为未投稿，另列了后续不同论文。",
+     "journal": {
+      "year": 2017
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "For r>8 every 0<=k<=r is in the printed window; the bad set has density 1 along log(u)=r.\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef prime_factor_window():\n    # Cubing the nonnegative expressions gives an exact integer window check.\n    # For every r>8 and 0<=k<=r, the left side is >= r/2 > r^(2/3).\n    assert all((2*r-k)**3 > 8*r**2 for r in (9, 20, 40, 80) for k in range(r+1))\n    # Choose log(N)=exp(F(3)-B1)*exp(r), so log(u)=r. The count is\n    # nonempty for large r, since the product of the first r primes after 3\n    # has logarithm O(r^2) by Bertrand's postulate. The bad set is therefore\n    # the whole set, of density 1, as log(log(N)) tends to infinity.\n    assert (2*9-9)**3 > 8*9**2\n    print('For r>8 every 0<=k<=r is in the printed window; the bad set has density 1 along log(u)=r.')\n\nprime_factor_window()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "按印刷版的条件，r>8 时 0≤k≤r 全落入并集，令 log(u)=r 并增大 r 时密度仍是 1，与命题 5.6 第一项给出的衰减界矛盾。",
+    "at": "2026-12-17T14:17:06Z",
+    "passed": true,
+    "publish_at": "2026-12-17T14:17:06Z"
+   },
+   "split_tries": 0,
+   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3050.claim_1": {
    "id": "A3050.claim_1",
@@ -347070,7 +347110,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    }
   },
@@ -347184,7 +347224,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -352476,7 +352516,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -357215,7 +357255,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -406415,7 +406455,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -435089,7 +435129,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -539056,7 +539096,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -539216,7 +539256,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -539284,7 +539324,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T16:32:49Z",
@@ -539435,7 +539475,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -539508,7 +539548,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -539696,7 +539736,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T16:32:49Z",
@@ -539899,7 +539939,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-14T22:36:10Z",
@@ -539981,7 +540021,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -540137,7 +540177,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T00:11:13Z",
@@ -541048,7 +541088,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -541638,7 +541678,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -542505,7 +542545,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -542585,7 +542625,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset. For deta"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -559204,7 +559244,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -560228,7 +560268,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -561170,7 +561210,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-17T13:14:57Z"
@@ -563291,7 +563331,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
    }
   },
@@ -564283,7 +564323,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T14:38:04Z",
@@ -565404,7 +565444,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -569687,7 +569727,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -569770,7 +569810,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -574380,7 +574420,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -586146,7 +586186,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -586242,7 +586282,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -588878,7 +588918,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -590776,7 +590816,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T06:17:15Z",
@@ -593450,7 +593490,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -595943,7 +595983,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -596368,7 +596408,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -598864,7 +598904,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-14T14:15:13Z",
@@ -599184,7 +599224,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -599319,7 +599359,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
     ]
    },
    "view": {
@@ -599469,7 +599509,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -600322,7 +600362,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -602700,7 +602740,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -603742,7 +603782,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -608317,7 +608357,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -608610,7 +608650,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -615996,7 +616036,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
    }
   },
@@ -639596,7 +639636,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -641686,7 +641726,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -642772,7 +642812,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -642849,7 +642889,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -649790,7 +649830,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -652532,7 +652572,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -652602,7 +652642,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -711060,7 +711100,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -719199,7 +719239,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
     ]
    }
   },
@@ -750879,7 +750919,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -801232,7 +801272,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -805781,7 +805821,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -807284,7 +807324,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    }
   },
@@ -807328,7 +807368,7 @@
     "tries": 0,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -809405,7 +809445,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -815691,7 +815731,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -858409,7 +858449,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    }
   },
@@ -885507,17 +885547,60 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 2,
     "errors": []
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "§2 引用的 Ouimet 断言 (2.2) 本身不成立：取 m=n=1、α=β=λ=1、t=1，g(t)=Γ(t+1)，(log g)'(1)=ψ(2)=1-γ>0，违反对数完全单调性。该断言是作者转述并随即批评的他人结果，不是本文定理，本文主定理 Theorem 4.1 不受影响。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第 2 节用一维参数全等于 1 时，所转述的比值化为 Γ(1+t)，在 t=1 的对数导数为 1−γ>0，违反对数完全单调的首阶符号。作者在 (2.2) 后已指出引用论证的问题，本文主结论使用随后改定义的比值。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "source": "https://www.researchgate.net/publication/346611988_A_ratio_of_finitely_many_gamma_functions_and_its_properties_with_applications",
+     "quote": "作者公开的期刊版在 §2 仍引述 (2.2) 的断言，紧接着指出引述结论有误。",
+     "journal": {
+      "doi": "10.1007/s13398-020-00988-z",
+      "venue": "Revista de la Real Academia de Ciencias Exactas Físicas y Naturales Serie A Matemáticas",
+      "year": 2021,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "All parameters 1: derivative at t=1 is psi(2) = 1 - gamma > 0.326105\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef quoted_gamma():\n    # H_n - log(n) decreases to Euler's constant, which bounds psi(2) from below.\n    upper_gamma = sum(1/i for i in range(1, 6)) - log(5)\n    assert upper_gamma < 1\n    print(f'All parameters 1: derivative at t=1 is psi(2) = 1 - gamma > {1-upper_gamma:.6f}')\n\nquoted_gamma()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "§2 引用的 Ouimet 断言 (2.2) 本身不成立：取 m=n=1、α=β=λ=1、t=1，g(t)=Γ(t+1)，(log g)'(1)=ψ(2)=1-γ>0，违反对数完全单调性。该断言是作者转述并随即批评的他人结果，不是本文定理，本文主定理 Theorem 4.1 不受影响。",
+    "at": "2026-12-17T14:17:06Z",
+    "passed": true,
+    "publish_at": "2026-12-17T14:17:06Z"
+   },
+   "split_tries": 0,
+   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A4028.claim_10": {
    "id": "A4028.claim_10",
@@ -887283,7 +887366,7 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
@@ -887293,8 +887376,49 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "实质性",
+      "reason": "Theorem 1.1 的第一个界本身不成立：取 q=9、p=3、D=F_9\\{0,1}、k=1、b=0，N(1,0,D)=0，左边 |qN-C(7,1)|=7，右边 (9-3)*C(1,0)*C(2,0)=6，7≤6 失败。这是主定理本身被证伪。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "定理 1.1 第一项是论文的主要估计。取任意奇特征的非素域、D 去掉 0 及另一个元素、k=1、b=0，比较乘以 q 后的两边得到 q−2 和 q−p，故整族违反这条公布的常数界。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": false,
+     "quote": "已核 arXiv 最新版与勘误索引，期刊发表版的对应句仍待核。",
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "F9 without 0, 1, k=1, b=0: 7 > 6\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef first_subset_bound():\n    # F9 as pairs of F3 coordinates. Only the additive group is used.\n    field = set(product(range(3), repeat=2))\n    q, p = len(field), 3\n    d = field - {(0, 0), (1, 0)}\n    count = sum(x == (0, 0) for x in d)\n    lhs = abs(q * count - comb(len(d), 1))\n    rhs = (q - p) * comb(1, 0) * comb(q // p - 1, 0)\n    assert lhs == 7 and rhs == 6 and lhs > rhs\n    print(f'F9 without 0, 1, k=1, b=0: {lhs} > {rhs}')\n\nfirst_subset_bound()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "Theorem 1.1 的第一个界本身不成立：取 q=9、p=3、D=F_9\\{0,1}、k=1、b=0，N(1,0,D)=0，左边 |qN-C(7,1)|=7，右边 (9-3)*C(1,0)*C(2,0)=6，7≤6 失败。这是主定理本身被证伪。",
+    "at": "2026-12-17T14:17:06Z",
+    "passed": false
+   },
+   "split_tries": 0,
+   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A4030.claim_13": {
    "id": "A4030.claim_13",
@@ -890750,18 +890874,59 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 3,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "文中引用的 Cheng–Murray 猜想按印刷版 D=F_p^*、q=p 不成立：p=11、k=4 时 u(x)=1/x 是深洞（与任意次数<4 多项式最多一致 4 个点），但其插值多项式 x^9 次数为 9≠4。属引用的猜想，不影响主定理 Theorem 1.1。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第 5 节提出的是穿孔评价集上的附带猜想。F₁₁* 上 1/x 的插值次数为 9，与任意次数至多 3 的码多项式最多在 4 点相同，且可插值 4 点，故它是次数超出 4 的深洞。前面的子集和计数定理不依赖该猜想。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": false,
+     "quote": "已核 arXiv 最新版与勘误索引，期刊发表版的对应句仍待核。",
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "F11*: best agreement 4; deep-hole distance 6; degree 9\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef deep_hole():\n    p, k = 11, 4\n    points = range(1, p)\n    value = {x: pow(x, -1, p) for x in points}\n    best = max(sum(sum(a * x**i for i, a in enumerate(coeff)) % p == value[x] for x in points)\n               for coeff in product(range(p), repeat=k))\n    assert best == k and all(pow(x, p - 2, p) == value[x] for x in points) and p - 2 != k\n    print(f'F11*: best agreement {best}; deep-hole distance {len(points) - best}; degree {p - 2}')\n\ndeep_hole()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "文中引用的 Cheng–Murray 猜想按印刷版 D=F_p^*、q=p 不成立：p=11、k=4 时 u(x)=1/x 是深洞（与任意次数<4 多项式最多一致 4 个点），但其插值多项式 x^9 次数为 9≠4。属引用的猜想，不影响主定理 Theorem 1.1。",
+    "at": "2026-12-17T14:17:06Z",
+    "passed": false
+   },
+   "split_tries": 0,
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A4030.claim_84": {
    "id": "A4030.claim_84",
@@ -891276,16 +891441,57 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_wait"
+    "step": "gate_failed"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 2,
     "errors": []
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "Corollary 2.6 关于 N(k,b,F_q) 单峰的断言不成立：F_4、b=0 时序列 N(k,0,F_4)（k=1..4）为 [1,0,1,1]，出现 1,0,1 无法单峰。属推论/旁支，不影响主定理 Theorem 1.1。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "推论 2.6 的全域计数在 F₄、b=0、k=1,2,3 时分别为 1、0、1，中间的谷值排除了单峰性。该性质位于精确计数公式之后，公式和主要估计不靠这项单峰性。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": false,
+     "quote": "已核 arXiv 最新版与勘误索引，期刊发表版的对应句仍待核。",
+     "journal": {
+      "doi": "10.1016/j.ffa.2008.05.003",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2008,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "F4, b=0, k=1 through 4: [1, 0, 1, 1]\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef unimodality():\n    counts = [sum(reduce(xor, s, 0) == 0 for s in combinations(range(4), k)) for k in range(1, 5)]\n    assert counts == [1, 0, 1, 1]\n    assert all(not (all(x <= y for x, y in zip(counts[:i], counts[1 : i+1]))\n                    and all(x >= y for x, y in zip(counts[i:], counts[i+1:]))) for i in range(4))\n    print(f'F4, b=0, k=1 through 4: {counts}')\n\nunimodality()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "Corollary 2.6 关于 N(k,b,F_q) 单峰的断言不成立：F_4、b=0 时序列 N(k,0,F_4)（k=1..4）为 [1,0,1,1]，出现 1,0,1 无法单峰。属推论/旁支，不影响主定理 Theorem 1.1。",
+    "at": "2026-12-17T14:17:06Z",
+    "passed": false
+   },
+   "split_tries": 0,
+   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A4030.claim_97": {
    "id": "A4030.claim_97",
@@ -896668,19 +896874,62 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_equiv": {
     "tries": 1,
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "笔误",
+      "reason": "Theorem 11 证明中把 φ′ 的陪域印成 binom([n],r)_1（含 1 的 r 元集族）；取 n=5、r=2、F 为 [3] 的全部二元子集，特例 C={2,3} 被 φ′ 固定却不含 1，陪域应为 binom([n],r)。属陪域下标笔误，不影响主定理。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "定理 11 的同一段明写 φ′(C)=C，且 C 不含 1。将陪域写成 Hilton–Milner 族 H（含 C 及与 C 相交的星中成员）就和紧接着逐项证明的条件吻合，定理的界照样推出。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "source": "https://www.sciencedirect.com/science/article/pii/S0012365X18300815",
+     "quote": "Theorem 11 证明的 φ′ 仍写入中心 1 的满星，同时定义 φ′(C)=C。",
+     "journal": {
+      "doi": "10.1016/j.disc.2018.03.010",
+      "venue": "Discrete Mathematics",
+      "year": 2018,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n=5, r=2: phi'(C)=C={2,3}, outside the printed full star at 1.\nCONFIRMED\n",
+     "script": "from functools import reduce\nfrom itertools import combinations, product\nfrom math import comb, exp, log\nfrom operator import xor\n\ndef hm_codomain():\n    family = {frozenset(s) for s in combinations(range(1, 4), 2)}\n    special = frozenset({2, 3})\n    assert all(a & b for a in family for b in family)\n    assert not set.intersection(*(set(s) for s in family))\n    assert special in family and 1 not in special\n    # The printed definition fixes C={2,3} under phi'.\n    print('n=5, r=2: phi\\'(C)=C={2,3}, outside the printed full star at 1.')\n\nhm_codomain()\nprint(\"CONFIRMED\")\n"
+    },
+    "fact": "Theorem 11 证明中把 φ′ 的陪域印成 binom([n],r)_1（含 1 的 r 元集族）；取 n=5、r=2、F 为 [3] 的全部二元子集，特例 C={2,3} 被 φ′ 固定却不含 1，陪域应为 binom([n],r)。属陪域下标笔误，不影响主定理。",
+    "at": "2026-12-17T14:17:06Z",
+    "passed": true,
+    "publish_at": "2026-12-17T14:17:06Z"
+   },
+   "split_tries": 0,
+   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A4033.claim_14": {
    "id": "A4033.claim_14",
@@ -1045557,7 +1045806,8 @@
      "user": "ff66ccff",
      "issue": 6168,
      "module": "Sub.S6168",
-     "at": "2026-12-17T14:12:51Z"
+     "at": "2026-12-17T14:12:51Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -1045997,7 +1046247,8 @@
      "user": "ff66ccff",
      "issue": 6169,
      "module": "Sub.S6169",
-     "at": "2026-12-17T14:13:13Z"
+     "at": "2026-12-17T14:13:13Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -1120192,7 +1120443,8 @@
      "user": "ff66ccff",
      "issue": 6168,
      "module": "Sub.S6168",
-     "at": "2026-12-17T14:12:51Z"
+     "at": "2026-12-17T14:12:51Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -1120260,7 +1120512,8 @@
      "user": "ff66ccff",
      "issue": 6169,
      "module": "Sub.S6169",
-     "at": "2026-12-17T14:13:13Z"
+     "at": "2026-12-17T14:13:13Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -1123577,7 +1123830,7 @@
      "issue": 1688,
      "module": "Sub.S1688s1",
      "at": "2026-12-17T13:58:28Z",
-     "nv_tries": 2
+     "nv_tries": 3
     }
    ],
    "reports": [],
