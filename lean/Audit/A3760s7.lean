@@ -4,95 +4,66 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3760s7
 
-structure MDPData (S A : Type) where
-  trans : S → A → S → ℝ
-  reward : S → A → ℝ
-  gamma : ℝ
-  initDist : S → ℝ
+open scoped BigOperators
 
-def IsPolicy {S A : Type} [Fintype A] (pi : S → A → ℝ) : Prop :=
-  (∀ s a, 0 ≤ pi s a) ∧ ∀ s, ∑ a, pi s a = 1
+def distribution {X : Type} [Fintype X] (p : X → ℝ) : Prop :=
+  (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1
 
-noncomputable def stateProb {S A : Type} [Fintype S] [Fintype A] (pi : S → A → ℝ) (M : MDPData S A) : ℕ → S → ℝ
-  | 0 => M.initDist
-  | n + 1 => fun s' => ∑ s, ∑ a, stateProb pi M n s * pi s a * M.trans s a s'
+def transitionLaw {S A : Type} [Fintype S] (p : S → A → S → ℝ) : Prop :=
+  (∀ s a t, 0 ≤ p s a t) ∧ (∀ s a, ∑ t, p s a t = 1)
 
-noncomputable def discountedStateDist {S A : Type} [Fintype S] [Fintype A] (pi : S → A → ℝ) (M : MDPData S A) (s : S) : ℝ :=
-  ∑' n : ℕ, M.gamma ^ n * stateProb pi M n s
+noncomputable def stateLaw {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) : ℕ → S → ℝ
+  | 0 => ρ
+  | n + 1 => fun t => ∑ s, stateLaw p π ρ n s * (∑ a, π s a * p s a t)
 
-noncomputable def returnVal {S A : Type} [Fintype S] [Fintype A] (pi : S → A → ℝ) (M : MDPData S A) : ℝ :=
-  ∑ s, discountedStateDist pi M s * ∑ a, pi s a * M.reward s a
+noncomputable def returnValue {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (r π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) : ℝ :=
+  ∑' n : ℕ, γ ^ n * ∑ s, stateLaw p π ρ n s * (∑ a, π s a * r s a)
 
-noncomputable def countState {S A : Type} [DecidableEq S] (dataset : List (S × A × ℝ × S)) (s : S) : ℕ :=
-  (dataset.filter fun t => t.1 = s).length
+noncomputable def occupancy {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) (s : S) : ℝ :=
+  (1 - γ) * ∑' n : ℕ, γ ^ n * stateLaw p π ρ n s
 
-noncomputable def countStateAction {S A : Type} [DecidableEq S] [DecidableEq A] (dataset : List (S × A × ℝ × S)) (s : S) (a : A) : ℕ :=
-  (dataset.filter fun t => t.1 = s ∧ t.2.1 = a).length
+def recorded {S A : Type} [DecidableEq S]
+    (r : S → A → ℝ) (p : S → A → S → ℝ) (N : S → A → ℕ) : Prop :=
+  (∀ s a, 0 < N s a) ∧
+    ∃ rows : ∀ s a, Fin (N s a) → ℝ × S,
+      (∀ s a, r s a = (∑ i, (rows s a i).1) / (N s a : ℝ)) ∧
+      (∀ s a t, p s a t = (∑ i, if (rows s a i).2 = t then 1 else 0) / (N s a : ℝ))
 
-noncomputable def countStateActionNext {S A : Type} [DecidableEq S] [DecidableEq A] (dataset : List (S × A × ℝ × S)) (s : S) (a : A) (s' : S) : ℕ :=
-  (dataset.filter fun t => t.1 = s ∧ t.2.1 = a ∧ t.2.2.2 = s').length
+noncomputable def errorBound {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π β : S → A → ℝ) (ρ : S → ℝ)
+    (N : S → A → ℕ) (γ Cr Ct R : ℝ) : ℝ :=
+  (Cr / (1 - γ) + γ * R * Ct / (1 - γ) ^ 2) *
+    ∑ s, occupancy p π ρ γ s *
+      (Real.sqrt (Fintype.card A) / Real.sqrt ((∑ a, N s a : ℕ) : ℝ) *
+        Real.sqrt ((∑ a, π s a * (π s a / β s a - 1)) + 1))
 
-noncomputable def empiricalBehavior {S A : Type} [DecidableEq S] [DecidableEq A] (dataset : List (S × A × ℝ × S)) (s : S) (a : A) : ℝ :=
-  (countStateAction dataset s a : ℝ) / (countState dataset s : ℝ)
+noncomputable def expectedPenalty {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π β : S → A → ℝ) (ρ : S → ℝ) (γ α : ℝ) : ℝ :=
+  α / (1 - γ) * (∑ s, occupancy p π ρ γ s * (∑ a, π s a * (π s a / β s a - 1)))
 
-noncomputable def empiricalReward {S A : Type} [DecidableEq S] [DecidableEq A] (dataset : List (S × A × ℝ × S)) (s : S) (a : A) : ℝ :=
-  if countStateAction dataset s a = 0 then 0
-  else ((dataset.filter fun t => t.1 = s ∧ t.2.1 = a).map fun t => t.2.2.1).sum / (countStateAction dataset s a : ℝ)
+noncomputable def penalizedValue {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (r π β : S → A → ℝ) (ρ : S → ℝ) (γ α : ℝ) : ℝ :=
+  returnValue p r π ρ γ - expectedPenalty p π β ρ γ α
 
-noncomputable def empiricalTrans {S A : Type} [DecidableEq S] [DecidableEq A] (dataset : List (S × A × ℝ × S)) (s : S) (a : A) (s' : S) : ℝ :=
-  if countStateAction dataset s a = 0 then 0
-  else (countStateActionNext dataset s a s' : ℝ) / (countStateAction dataset s a : ℝ)
-
-noncomputable def empiricalMDP {S A : Type} [DecidableEq S] [DecidableEq A] (M : MDPData S A) (dataset : List (S × A × ℝ × S)) : MDPData S A where
-  trans := empiricalTrans dataset
-  reward := empiricalReward dataset
-  gamma := M.gamma
-  initDist := M.initDist
-
-noncomputable def Dcql {S A : Type} [Fintype A] (pi beta : S → A → ℝ) (s : S) : ℝ :=
-  ∑ a, pi s a * (pi s a / beta s a - 1)
-
-noncomputable def penalizedObjective {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (alpha : ℝ) (pi : S → A → ℝ) (M : MDPData S A) (dataset : List (S × A × ℝ × S)) : ℝ :=
-  returnVal pi (empiricalMDP M dataset)
-    - alpha * (1 / (1 - M.gamma)) * ∑ s, discountedStateDist pi (empiricalMDP M dataset) s * Dcql pi (empiricalBehavior dataset) s
-
-def IsOptimizingPolicy {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (alpha : ℝ) (piStar : S → A → ℝ) (M : MDPData S A) (dataset : List (S × A × ℝ × S)) : Prop :=
-  IsPolicy piStar ∧ ∀ pi, IsPolicy pi →
-    penalizedObjective alpha pi M dataset ≤ penalizedObjective alpha piStar M dataset
-
-def ConcentrationAssumption {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (M : MDPData S A) (dataset : List (S × A × ℝ × S)) (Cr_delta CT_delta : ℝ) : Prop :=
-  ∀ s a, 0 < countStateAction dataset s a →
-    |empiricalReward dataset s a - M.reward s a| ≤ Cr_delta / Real.sqrt (countStateAction dataset s a : ℝ) ∧
-    (∑ s', |empiricalTrans dataset s a s' - M.trans s a s'|) ≤ CT_delta / Real.sqrt (countStateAction dataset s a : ℝ)
-
-noncomputable def samplingExpectation {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (piStar : S → A → ℝ) (M : MDPData S A) (dataset : List (S × A × ℝ × S)) : ℝ :=
-  ∑ s, discountedStateDist piStar (empiricalMDP M dataset) s *
-    (Real.sqrt (Fintype.card A : ℝ) / Real.sqrt (countState dataset s : ℝ) *
-      Real.sqrt (Dcql piStar (empiricalBehavior dataset) s + 1))
-
-noncomputable def dcqlExpectation {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (piStar : S → A → ℝ) (M : MDPData S A) (dataset : List (S × A × ℝ × S)) : ℝ :=
-  ∑ s, discountedStateDist piStar (empiricalMDP M dataset) s * Dcql piStar (empiricalBehavior dataset) s
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (S A : Type) [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (M : MDPData S A) (dataset : List (S × A × ℝ × S))
-    (piStar : S → A → ℝ) (alpha Rmax Cr_delta CT_delta delta : ℝ),
-    (∀ s a s', 0 ≤ M.trans s a s') → (∀ s a, ∑ s', M.trans s a s' = 1) →
-    (∀ s, 0 ≤ M.initDist s) → (∑ s, M.initDist s = 1) →
-    0 < M.gamma → M.gamma < 1 →
-    (∀ s a, |M.reward s a| ≤ Rmax) → 0 ≤ Rmax →
-    0 < delta → delta < 1 →
-    (∀ s a, 0 < countState dataset s → 0 < empiricalBehavior dataset s a) →
-    ConcentrationAssumption M dataset Cr_delta CT_delta →
-    0 ≤ alpha →
-    IsOptimizingPolicy alpha piStar M dataset →
-    returnVal piStar M ≥ returnVal (empiricalBehavior dataset) M
-      - 2 * (Cr_delta / (1 - M.gamma) + M.gamma * Rmax * CT_delta / (1 - M.gamma) ^ 2) * samplingExpectation piStar M dataset
-      + alpha * (1 / (1 - M.gamma)) * dcqlExpectation piStar M dataset
+  ∀ (S A : Type) [Fintype S] [Fintype A] [DecidableEq S] [Nonempty S] [Nonempty A]
+    (p q : S → A → S → ℝ) (r rEmp β best : S → A → ℝ)
+    (ρ : S → ℝ) (N : S → A → ℕ) (γ α Cr Ct R : ℝ),
+    transitionLaw p → transitionLaw q →
+    (∀ s, distribution (β s) ∧ distribution (best s)) →
+    (∀ s a, 0 < β s a) → distribution ρ →
+    (0 < γ ∧ γ < 1) → 0 < α → (0 ≤ Cr ∧ 0 ≤ Ct ∧ 0 ≤ R) →
+    (∀ s a, |r s a| ≤ R) → recorded rEmp q N →
+    (∀ s a, β s a * ((∑ b, N s b : ℕ) : ℝ) = (N s a : ℝ)) →
+    (∀ s a, |rEmp s a - r s a| ≤ Cr / Real.sqrt (N s a : ℝ) ∧
+      (∑ t, |q s a t - p s a t|) ≤ Ct / Real.sqrt (N s a : ℝ)) →
+    (∀ π : S → A → ℝ, (∀ s, distribution (π s)) →
+      penalizedValue q rEmp π β ρ γ α ≤ penalizedValue q rEmp best β ρ γ α) →
+    returnValue p r β ρ γ - 2 * errorBound q best β ρ N γ Cr Ct R +
+      expectedPenalty q best β ρ γ α ≤ returnValue p r best ρ γ
 
 end Audit.A3760s7

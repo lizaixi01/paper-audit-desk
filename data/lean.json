@@ -97388,16 +97388,6 @@
     "harness_claimed": "workbuddy"
    }
   },
-  "A3760s7": {
-   "id": "A3760s7",
-   "paper": "2006.04779",
-   "user": "desk-ai",
-   "issue": 3760,
-   "at": "2026-12-16T04:04:09Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3760.claim_7"
-  },
   "A3560s9": {
    "id": "A3560s9",
    "paper": "1107.1313",
@@ -97437,16 +97427,6 @@
    "version": "v6",
    "skipped": [],
    "second_of": "A3307.claim_54"
-  },
-  "A3751s7": {
-   "id": "A3751s7",
-   "paper": "2006.04779",
-   "user": "desk-ai",
-   "issue": 3751,
-   "at": "2026-12-16T04:04:09Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3751.claim_7"
   },
   "A3081s40": {
    "id": "A3081s40",
@@ -115315,6 +115295,26 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3858.claim_25"
+  },
+  "A3760s7": {
+   "id": "A3760s7",
+   "paper": "2006.04779",
+   "user": "desk-ai",
+   "issue": 3760,
+   "at": "2026-12-17T20:51:52Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3760.claim_7"
+  },
+  "A3751s7": {
+   "id": "A3751s7",
+   "paper": "2006.04779",
+   "user": "desk-ai",
+   "issue": 3751,
+   "at": "2026-12-17T20:51:52Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3751.claim_7"
   }
  },
  "claims": {
@@ -720231,7 +720231,16 @@
      "at": "2026-12-14T16:11:39Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3751s7.claim_1",
+     "user": "desk-ai",
+     "issue": 3751,
+     "module": "Sub.S3751s7",
+     "at": "2026-12-17T20:51:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -720250,52 +720259,16 @@
    "frozen_at": "2026-12-14T16:11:39Z",
    "severity": "实质性",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "second_redos": 2,
-   "second_redone": "2026-12-16T03:03:53Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first claim uses discounted state occupancy and penalizes with `CQLStatePenaltySelf πstar β`, whereas the second uses the one-step objective `J_true` and penalizes with `D_CQL π_star πβ_hat`.",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The weighting distribution and the meaning of J. First: conclusion \"DiscountedReturn M πstar ρ γ ≥ DiscountedReturn M β ρ γ - 2 * SamplingTerm M Mhat πstar β ρ γ Cr CT Rmax counts + α / (1 - γ) * ∑ s, DiscountedOccupancy Mhat πstar ρ γ s * CQLStatePenaltySelf πstar β s\", where SamplingTerm and the penalty are weighted by \"DiscountedOccupancy Mhat π ρ γ s\" (the discounted state occupancy of π in the empirical MDP started at ρ), DiscountedReturn is the true infinite-horizon discounted return ∑' n, γ^n ∑ s, DistIter d0 (PolicyKernel M π) n s * PolicyReward M π s, and β is tied to the data by \"β s a * ((∑ a', counts s a' : ℕ) : ℝ) = (counts s a : ℝ)\" plus the concentration hypotheses on Mhat. Second: \"let J := fun (π : S → A → ℝ) (Tm : S → A → S → ℝ) (rm : S → A → ℝ) => ∑ s, d_star s * (∑ a, π s a * rm s a) / (1 - γ)\" — a one-step reward average under the fixed distribution d_star (Tm is never used, so no dynamics/return at all) — and every expectation is \"∑ s, d_star s * ...\" instead of t",
-      "why": "The printed theorem reads \"J(π*, M) ≥ J(π̂β, M) - 2(C_{r,δ}/(1-γ) + γR_max C_{T,δ}/(1-γ)^2) E_{s ∼ d^{π*}_{M̂}(s)}[ √|A|/√|D(s)| √(D_CQL(π*,π̂β)(s)+1)] + α 1/(1-γ) E_{s ∼ d^{π*}_{M̂}(s)}[D_CQL(π*,π̂β)(s)]\", with J the discounted return in the MDP and π̂β the empirical count ratio defined in Preliminaries; only the first version uses the discounted occupancy of π* in M̂ (DiscountedOccupancy Mhat πstar ρ γ), genuine discounted returns, and β = counts ratio, while the second replaces d^{π*}_{M̂} by the fixed d_star and J by a dynamics-free one-step reward average.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'Maximizes (CQLPenalizedObjective Mhat · β ρ γ α) πstar' where CQLPenalizedObjective uses 'DiscountedReturn M π d0 γ - α / (1 - γ) * ∑ s, DiscountedOccupancy Mhat π ρ γ s * CQLStatePenaltySelf π β s' (occupancy depending on candidate π) and assumes '|Mhat.reward s a - M.reward s a| ≤ Cr / Real.sqrt (counts s a : ℝ)' and the analogous transition bound, plus 'β s a * ((∑ a', counts s a' : ℕ) : ℝ) = (counts s a : ℝ)'. Second: 'let J := fun (π) (Tm) (rm) => ∑ s, d_star s * (∑ a, π s a * rm s a) / (1 - γ)' (Tm unused, fixed free d_star) and maximizer using the same fixed 'd_star s' for every π, with no concentration bounds, no link between πβ_hat and counts, and arbitrary 'D_count s'.",
-      "why": "Paper lemma gives argmax 'J(pi, Mhat) - alpha/(1-gamma) E_{s~d^pi_Mhat}[D_CQL(pi,behavior_hat)(s)]' and theorem expectation over 'd^{pi*}_Mhat' with 'sqrt|A|/sqrt|D(s)|', under assumption '|r-r(s,a)| <= C_{r,delta}/sqrt|D(s,a)|' and the L1 transition bound; first encodes policy-dependent discounted occupancy, empirical counts and those bounds, while second replaces J and occupancy by fixed d_star and omits them.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:17:15Z",
-    "rule": 2
-   }
+   "second_redos": 3,
+   "second_redone": "2026-12-17T20:51:51Z"
   },
   "A3751.claim_8": {
    "id": "A3751.claim_8",
@@ -734205,7 +734178,16 @@
      "at": "2026-12-14T17:06:13Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3760s7.claim_1",
+     "user": "desk-ai",
+     "issue": 3760,
+     "module": "Sub.S3760s7",
+     "at": "2026-12-17T20:51:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -734224,51 +734206,16 @@
    "frozen_at": "2026-12-14T17:06:13Z",
    "severity": "实质性",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "ai_second": {
     "tries": 1
    },
-   "second_redos": 1,
-   "second_redone": "2026-12-16T03:33:38Z",
-   "second_hint": "- Lean quantifies over an arbitrary valid policy `pi_star`; the paper defines `policy^*` specifically as the policy obtained by optimizing Equation (policy_optimality), `arg max_policy J(pi,hat M)-alpha/(1-gamma) E_{s~d^policy_{hat M}}[D_CQL(policy,hatbehavior)(s)]`, in the Lemma and Theorem `thm:zeta_safe_app` in Appendix `app:safe_pi`.\n- Lean quantifies over an arbitrary nonnegative normalized `d_pi_star_hatM` and an arbitrary positive `state_count`, with `dataset`, `transition`, and `reward` disconnected from them; the paper's expectation is under `d^{policy^*}_{hat M}`, the discounted state distribution of that specific optimizing policy in the empirical MDP `hat M={s,a,r,s' in D}`, and the denominator is `sqrt(|D(s)|)`, the count of that state in the dataset, in Theorem `thm:zeta_safe_app`.\n- Lean's `J` is an arbitrary function `(S->A->R)->R` and `hat_behavior` is an arbitrary stochastic policy; the paper's `J(pi,M)` is the return in the actual MDP `M` determined by the transitions/reward/discount, and `hatbehavior(a|s)` is the empirical behavior policy defined from `D` in Preliminaries, `hatbehavior(a|s)=sum_{s,a in D}1[s=s,a=a]/sum_{s in D}1[s=s]`.\n- Lean allows arbitrary real concentration constants `Cr_delta` and `CT_delta`, including negative values, and `hat_behavior` entries equal to zero; the paper's `C_{r,delta}` and `C_{T,delta}` come from the concentration Assumption in Appendix `app:handling_unobserved_actions`, and the analysis assumes `hatbehavior(a|s)>0`, so the Lean quantifiers range over cases not covered by the printed theorem.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3760.claim_7 assumes `IsPolicyFamily β → (∀ s a, 0 < β s a)` and `IsEmpiricalMDP Mhat counts`, whereas Audit.A3760s7.claim_1 has no policy/strict-positivity assumption on `empiricalBehavior dataset` and only assum",
-     "禁止使用 sorry（第 16、23 行，首处第 16 行第 5 列：sorry）",
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option autoImplicit false）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The discounted state occupancy d^π_{M̂}. First defines it normalized: 'DiscountedOccupancy ... := fun s => (1 - γ) * ∑' n, γ ^ n * DistIter d0 (PolicyKernel M π) n s', while second defines it unnormalized: 'discountedStateDist ... := ∑' n, M.gamma ^ n * stateProb pi M n s'. Both then keep the printed prefactor 1/(1−γ) (first: 'α / (1 - γ) * ∑ s, DiscountedOccupancy ...', second: 'alpha * (1 / (1 - M.gamma)) * ∑ s, discountedStateDist ...'), so second's penalized objective (Eq. 41), its sampling term 'samplingExpectation' and its α-term 'dcqlExpectation' are all larger than the first's (and the printed ones) by a factor 1/(1−γ); the two statements are therefore not equivalent.",
-      "why": "The printed text uses d^π_{M̂} as a *distribution*: 'd^behavior(s) is the discounted marginal state-distribution', appearing with prefactor 1/(1−γ) in Eq. 41 ('α (1/(1−γ)) E_{s∼d^π_{M̂}(s)}[D_CQL]'), and the Lemma directly under Theorem D.4 carries constants 'C_{r,δ}/(1−γ) + γR_maxC_{T,δ}/(1−γ)²', which are exactly what the per-step error 'C_r + γC_T·2R_max/(1−γ)' yields only when the occupancy is (1−γ)-normalized. Hence the paper's d^π is the normalized occupancy; the first version's '(1 - γ) * ∑' n, γ ^ n * ...' reproduces the printed objective, sampling term and α-term verbatim, whereas the second version's unnormalized '∑' n, M.gamma ^ n * stateProb ...' silently rescales all three printed terms by 1/(1−γ).",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First defines DiscountedOccupancy as (1-γ) * ∑' n, γ^n * DistIter ... n s and uses it in both SamplingTerm and the α/(1-γ) * ∑ DiscountedOccupancy ... term. Second defines discountedStateDist as ∑' n, M.gamma^n * stateProb pi M n s with no (1-γ) factor and uses that unnormalized sum in samplingExpectation, dcqlExpectation and penalizedObjective, making those expectations larger by 1/(1-γ).",
-      "why": "The paper writes 𝔼_{s∼d^{π*}_{ĤM}}[√|A|/√|D(s)| √(D_CQL+1)] and α·1/(1-γ)·𝔼_{s∼d^{π*}_{ĤM}}[D_CQL], with d a discounted marginal distribution. The first version's (1-γ)-normalized occupancy follows this, while the second sums unnormalized γ^t probabilities.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:17:15Z",
-    "rule": 2
-   }
+   "second_redos": 2,
+   "second_redone": "2026-12-17T20:51:51Z"
   },
   "A3760.claim_8": {
    "id": "A3760.claim_8",
@@ -993942,26 +993889,6 @@
     "step": ""
    }
   },
-  "A3760s7.claim_1": {
-   "id": "A3760s7.claim_1",
-   "form": "A3760s7",
-   "paper": "2006.04779",
-   "user": "desk-ai",
-   "label": "Theorem D.4",
-   "original": "Let $\\policy^*(\\ba|\\bs)$ be the policy obtained by optimizing Equation~\\ref{eqn:policy_optimality}. Then the performance of $\\policy^*(\\ba|\\bs)$ in the actual MDP $M$ satisfies, $J(\\policy^*, M) \\geq J(\\hatbehavior, M) - 2\\left({\\frac{C_{r, \\delta}}{1 - \\gamma} + \\frac{\\gamma R_{\\max} C_{T, \\delta}}{(1 - \\gamma)^2}} \\right)\\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[ \\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}} \\sqrt{ D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) + 1} \\right] + \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) \\right].$",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3560s9.claim_1": {
    "id": "A3560s9.claim_1",
    "form": "A3560s9",
@@ -994038,26 +993965,6 @@
    "user": "desk-ai",
    "label": "Addition and iterated limits",
    "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3751s7.claim_1": {
-   "id": "A3751s7.claim_1",
-   "form": "A3751s7",
-   "paper": "2006.04779",
-   "user": "desk-ai",
-   "label": "Theorem D.4",
-   "original": "Let $\\policy^*(\\ba|\\bs)$ be the policy obtained by optimizing Equation~\\ref{eqn:policy_optimality}. Then the performance of $\\policy^*(\\ba|\\bs)$ in the actual MDP $M$ satisfies,\n\\begin{multline}\n    \\label{eqn:performance_relation}\n    J(\\policy^*, M) \\geq J(\\hatbehavior, M) - 2\\left({\\frac{C_{r, \\delta}}{1 - \\gamma} + \\frac{\\gamma R_{\\max} C_{T, \\delta}}{(1 - \\gamma)^2}} \\right)\\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[ \\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}} \\sqrt{ D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) + 1} \\right] \\\\\n    + \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) \\right].\n\\end{multline}",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129285,6 +1129192,64 @@
      "issue": 3858,
      "module": "Sub.S3858s25",
      "at": "2026-12-17T20:47:35Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3760s7.claim_1": {
+   "id": "A3760s7.claim_1",
+   "form": "A3760s7",
+   "paper": "2006.04779",
+   "user": "desk-ai",
+   "label": "Theorem D.4",
+   "original": "The printed policy-improvement inequality (27) with the penalized empirical optimum from (26).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3760.claim_7",
+     "user": "desk-ai",
+     "issue": 3760,
+     "module": "Sub.S3760s7",
+     "at": "2026-12-17T20:51:52Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3751s7.claim_1": {
+   "id": "A3751s7.claim_1",
+   "form": "A3751s7",
+   "paper": "2006.04779",
+   "user": "desk-ai",
+   "label": "Theorem D.4",
+   "original": "The printed policy-improvement inequality (27) with the penalized empirical optimum from (26).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3751.claim_7",
+     "user": "desk-ai",
+     "issue": 3751,
+     "module": "Sub.S3751s7",
+     "at": "2026-12-17T20:51:52Z",
      "nv": true
     }
    ],
