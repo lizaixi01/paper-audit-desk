@@ -1099,9 +1099,12 @@ def add():
 
 def update_doi(p, row):
     """补交与定时重试共用，保留原来的署名、说明和回执。"""
+    original_doi = p['id']
     p.pop('preferred_pdf', None)
     p.update(row)
     if not is_doi(p['id']):
+        # 旧记录可能没有 requested_doi，保留原编号以便 status 跟踪。
+        p.setdefault('requested_doi', original_doi)
         for key in ('doi', 'version', 'pdf', 'pdf_sha256'):
             p.pop(key, None)
 

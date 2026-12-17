@@ -132,6 +132,52 @@ class Sources(unittest.TestCase):
         row, = desk.recommended_rows([p], [], 'owner')
         self.assertEqual((row['pdf_result'], row['pdf_used']), ('arxiv', False))
 
+    def test_old_supplement_receipt_does_not_repeat_pdf_success(self):
+        # 旧版机器人在正文里写了“已取得全文”，JSON 里没有 pdf_result。
+        ack = dict(kind='add', issue=2, original_issue=1, status='ok', screen='pending',
+                   paper='2501.00007', text='已在原推荐 #1 更新。已取得全文，等待初筛。')
+        for state in ('pending', 'ok', 'rejected'):
+            with self.subTest(state=state), mock.patch.object(desk, 'tidy'), \
+                    mock.patch.object(desk, 'poll_result', side_effect=[dict(ack), dict(status=state)]) as poll, \
+                    redirect_stdout(io.StringIO()) as buf:
+                self.assertEqual(desk.status('2'), desk.EXIT[state])
+                self.assertEqual(poll.call_args.args[0], 1)
+                self.assertNotIn('已取得全文', buf.getvalue())
+                result = json.loads(buf.getvalue())
+                self.assertEqual((result['issue'], result['paper'], result['pdf_result'], result['pdf_used']),
+                                 (1, '2501.00007', 'arxiv', False))
+                self.assertIn('arXiv 2501.00007', result['message'])
+                self.assertIn('未采用补交链接', result['message'])
+
+    def test_retry_converts_old_doi_without_losing_original_issue(self):
+        old = dict(id=DOI, doi=DOI[4:], version='published', status='waiting_pdf', issue=7,
+                   user='owner', at='2026-12-15T00:00:00Z', note='Math', preferred_pdf=SECOND,
+                   pdf=FIRST, pdf_sha256='stale')
+        ci.save('proposals.json', [old])
+        with mock.patch.object(ci, 'openalex_meta', return_value=dict(self.meta(), arxiv='2501.00007')), \
+                mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Mirrors', field='physics.optics', year=2025)), \
+                mock.patch.object(ci, 'in_deepmind', return_value=False), mock.patch.object(ci, '_get_bytes') as fetch:
+            ci.retry_dois()
+            fetch.assert_not_called()
+        row, = ci.load('proposals.json', [])
+        self.assertEqual((row['id'], row['status']), ('2501.00007', 'pending'))
+        for key in ('issue', 'user', 'at', 'note'):
+            self.assertEqual(row[key], old[key])
+        for key in ('doi', 'version', 'preferred_pdf', 'pdf', 'pdf_sha256'):
+            self.assertNotIn(key, row)
+        self.assertEqual(row.get('requested_doi'), DOI)
+        receipt = desk.doi_receipt(row)
+        self.assertEqual((receipt['pdf_result'], receipt['pdf_used']), ('arxiv', False))
+        self.assertNotIn('补齐原文', receipt['message'])
+
+    def test_pending_alone_is_not_proof_of_download(self):
+        p = dict(id=DOI, requested_doi=DOI, issue=7, status='pending')
+        self.assertNotIn('补齐原文', desk.doi_receipt(p)['message'])
+        p['pdf'] = FIRST
+        self.assertNotIn('补齐原文', desk.doi_receipt(p)['message'])
+        p['pdf_sha256'] = 'a' * 64
+        self.assertIn('补齐原文', desk.doi_receipt(p)['message'])
+
     def test_first_recommendation_with_unused_pdf(self):
         with mock.patch.object(ci, 'doi_meta', return_value=dict(self.meta(), arxiv='2501.00007')), \
                 mock.patch.object(ci, 'arxiv_meta', return_value=dict(title='Mirrors', field='physics.optics', year=2025)), \

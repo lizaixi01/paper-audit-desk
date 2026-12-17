@@ -856,7 +856,8 @@ def doi_receipt(p):
     if state in DOI_WAIT:
         r['message'] = 'DOI 已登记，系统会自动补取题录和全文，暂不可领取。无需重复推荐。'
     elif state == 'pending':
-        r.update(status='pending', message='已经补齐原文，等待审计台 AI 判断。')
+        downloaded = pid.startswith('doi:') and p.get('pdf') and p.get('pdf_sha256')
+        r.update(status='pending', message=('已经补齐原文，' if downloaded else '') + '等待审计台 AI 判断。')
     elif state == 'accepted':
         r.update(screen='ok', claim=p.get('claim', ''), why=p.get('why', ''),
                  message='已通过筛选，查看当前任务。', next=f'python3 desk.py tasks --search {shlex.quote(pid)} --json')
@@ -864,7 +865,7 @@ def doi_receipt(p):
         r.update(status='rejected', screen='rejected', why=p.get('why', ''), reason=p.get('reason', state),
                  message=p.get('why') or '未通过筛选。', next='python3 desk.py mine --json')
     if p.get('requested_doi') and not pid.startswith('doi:'):
-        message = '等待审计台 AI 判断。' if state == 'pending' else r['message']
+        message = r['message']
         r.update(arxiv_switch(pid))
         r['message'] += message
     return r
@@ -1204,6 +1205,10 @@ def status(ref, wait=False, timeout=3600, then=None):
         r['next'] = f'python3 desk.py status {n} --wait --json'
     if r.get('kind') == 'add' and r.get('original_issue'):
         n = r['issue'] = r['original_issue']
+        # 旧补交回执把转为 arXiv 的 pending 误写成已下载，不能再输出这段正文。
+        if not r.get('pdf_result') and arxiv_id(r.get('paper') or ''):
+            r.pop('text', None)
+            r.update(arxiv_switch(r['paper']))
     if r.get('kind') == 'add' and r.get('screen') in DOI_WAIT:
         p = next((p for p in soft_get('proposals.json', []) if p.get('issue') == n and p.get('requested_doi')), None)
         if p:
