@@ -4,91 +4,56 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3760s8
 
-open Matrix
+open scoped BigOperators
 
-noncomputable def policyTransitionMatrix {S A : Type*} [Fintype S] [Fintype A]
-    (T : S → A → S → ℝ) (π : S → A → ℝ) : Matrix (S × A) (S × A) ℝ :=
-  fun sa s'a' => T sa.1 sa.2 s'a'.1 * π s'a'.1 s'a'.2
+def distribution {X : Type} [Fintype X] (p : X → ℝ) : Prop :=
+  (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1
 
-noncomputable def rewardVector {S A : Type*}
-    (r : S → A → ℝ) : S × A → ℝ := fun sa => r sa.1 sa.2
+def transitionLaw {S A : Type} [Fintype S] (p : S → A → S → ℝ) : Prop :=
+  (∀ s a t, 0 ≤ p s a t) ∧ (∀ s a, ∑ t, p s a t = 1)
 
-noncomputable def tabularQPi {S A : Type*} [Fintype S] [Fintype A]
-    [DecidableEq S] [DecidableEq A] [DecidableEq (S × A)]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ : ℝ) (π : S → A → ℝ) : S × A → ℝ :=
-  ((1 - γ • policyTransitionMatrix T π)⁻¹).mulVec (rewardVector r)
+noncomputable def stateLaw {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) : ℕ → S → ℝ
+  | 0 => ρ
+  | n + 1 => fun t => ∑ s, stateLaw p π ρ n s * (∑ a, π s a * p s a t)
 
-noncomputable def valuePi {S A : Type*} [Fintype S] [Fintype A]
-    [DecidableEq S] [DecidableEq A] [DecidableEq (S × A)]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ : ℝ) (π : S → A → ℝ) : S → ℝ :=
-  fun s => ∑ a, π s a * tabularQPi T r γ π (s, a)
+noncomputable def returnValue {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (r π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) : ℝ :=
+  ∑' n : ℕ, γ ^ n * ∑ s, stateLaw p π ρ n s * (∑ a, π s a * r s a)
 
-noncomputable def empiricalMDP {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) : S → A → S → ℝ :=
-  fun s a s' =>
-    (((D.filter (fun t => t.1 = s ∧ t.2.1 = a ∧ t.2.2.2 = s')).length : ℝ) /
-      ((D.filter (fun t => t.1 = s ∧ t.2.1 = a)).length : ℝ))
+noncomputable def occupancy {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) (s : S) : ℝ :=
+  (1 - γ) * ∑' n : ℕ, γ ^ n * stateLaw p π ρ n s
 
-noncomputable def empiricalReward {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) : S → A → ℝ :=
-  fun s a =>
-    ((D.filter (fun t => t.1 = s ∧ t.2.1 = a)).map (fun t => t.2.2.1)).sum /
-      ((D.filter (fun t => t.1 = s ∧ t.2.1 = a)).length : ℝ)
+def recorded {S A : Type} [DecidableEq S]
+    (r : S → A → ℝ) (p : S → A → S → ℝ) (N : S → A → ℕ) : Prop :=
+  (∀ s a, 0 < N s a) ∧
+    ∃ rows : ∀ s a, Fin (N s a) → ℝ × S,
+      (∀ s a, r s a = (∑ i, (rows s a i).1) / (N s a : ℝ)) ∧
+      (∀ s a t, p s a t = (∑ i, if (rows s a i).2 = t then 1 else 0) / (N s a : ℝ))
 
-noncomputable def empiricalBehavior {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) : S → A → ℝ :=
-  fun s a =>
-    ((D.filter (fun t => t.1 = s ∧ t.2.1 = a)).length : ℝ) /
-      ((D.filter (fun t => t.1 = s)).length : ℝ)
+noncomputable def errorBound {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π β : S → A → ℝ) (ρ : S → ℝ)
+    (N : S → A → ℕ) (γ Cr Ct R : ℝ) : ℝ :=
+  (Cr / (1 - γ) + γ * R * Ct / (1 - γ) ^ 2) *
+    ∑ s, occupancy p π ρ γ s *
+      (Real.sqrt (Fintype.card A) / ((∑ a, N s a : ℕ) : ℝ) *
+        Real.sqrt ((∑ a, π s a * (π s a / β s a - 1)) + 1))
 
-noncomputable def empiricalReturn {S A : Type*} [Fintype S] [Fintype A]
-    [DecidableEq S] [DecidableEq A] [DecidableEq (S × A)]
-    (D : List (S × A × ℝ × S)) (γ : ℝ) (ρ : S → ℝ) (π : S → A → ℝ) : ℝ :=
-  ∑ s, ρ s * valuePi (empiricalMDP D) (empiricalReward D) γ π s
-
-noncomputable def trueReturn {S A : Type*} [Fintype S] [Fintype A]
-    [DecidableEq S] [DecidableEq A] [DecidableEq (S × A)]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ : ℝ) (ρ : S → ℝ) (π : S → A → ℝ) : ℝ :=
-  ∑ s, ρ s * valuePi T r γ π s
-
-noncomputable def statePolicyMatrix {S A : Type*} [Fintype A]
-    (T : S → A → S → ℝ) (π : S → A → ℝ) : Matrix S S ℝ :=
-  fun s s' => ∑ a, π s a * T s a s'
-
-noncomputable def discountedStateDist {S A : Type*} [Fintype S] [Fintype A]
-    [DecidableEq S]
-    (T : S → A → S → ℝ) (γ : ℝ) (ρ : S → ℝ) (π : S → A → ℝ) : S → ℝ :=
-  fun s => (1 - γ) * ((1 - γ • statePolicyMatrix T π)⁻¹.transpose.mulVec ρ) s
-
-noncomputable def DCQL {S A : Type*} [Fintype A]
-    (π β : S → A → ℝ) : S → ℝ :=
-  fun s => ∑ a, π s a * (π s a / β s a - 1)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (S A : Type*) (_ : Fintype S) (_ : Fintype A) (_ : DecidableEq S) (_ : DecidableEq A)
-    (_ : DecidableEq (S × A)) (_ : Nonempty S) (_ : Nonempty A)
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ Rmax : ℝ) (ρ : S → ℝ)
-    (β π : S → A → ℝ) (D : List (S × A × ℝ × S)) (δ Cr CT : ℝ),
-    (∀ s a s', 0 ≤ T s a s') →
-    (∀ s a, ∑ s', T s a s' = 1) →
-    (0 < γ) → (γ < 1) →
-    (∀ s a, |r s a| ≤ Rmax) →
-    (∀ s, 0 ≤ ρ s) → (∑ s, ρ s = 1) →
-    (∀ s a, 0 ≤ β s a) → (∀ s, ∑ a, β s a = 1) →
-    (∀ s a, 0 ≤ π s a) → (∀ s, ∑ a, π s a = 1) →
-    (0 < δ) → (δ < 1) →
-    (0 < Cr) → (0 < CT) →
-    (∀ s a, (D.filter (fun t => t.1 = s ∧ t.2.1 = a)).length > 0 →
-      |empiricalReward D s a - r s a| ≤
-        Cr / Real.sqrt ((D.filter (fun t => t.1 = s ∧ t.2.1 = a)).length : ℝ)) →
-    (∀ s a, (D.filter (fun t => t.1 = s ∧ t.2.1 = a)).length > 0 →
-      ∑ s', |empiricalMDP D s a s' - T s a s'| ≤
-        CT / Real.sqrt ((D.filter (fun t => t.1 = s ∧ t.2.1 = a)).length : ℝ)) →
-    (∀ s a, 0 < empiricalBehavior D s a) →
-    |empiricalReturn D γ ρ π - trueReturn T r γ ρ π| ≤
-      (Cr / (1 - γ) + γ * Rmax * CT / (1 - γ) ^ 2) *
-        ∑ s, discountedStateDist (empiricalMDP D) γ ρ π s *
-          (Real.sqrt (Fintype.card A : ℝ) / ((D.filter (fun t => t.1 = s)).length : ℝ) *
-            Real.sqrt (DCQL π (empiricalBehavior D) s + 1))
+  ∀ (S A : Type) [Fintype S] [Fintype A] [DecidableEq S] [Nonempty S] [Nonempty A]
+    (p q : S → A → S → ℝ) (r rEmp π β : S → A → ℝ)
+    (ρ : S → ℝ) (N : S → A → ℕ) (γ Cr Ct R : ℝ),
+    transitionLaw p → transitionLaw q →
+    (∀ s, distribution (π s) ∧ distribution (β s)) →
+    (∀ s a, 0 < β s a) → distribution ρ →
+    (0 < γ ∧ γ < 1) → (0 ≤ Cr ∧ 0 ≤ Ct ∧ 0 ≤ R) →
+    (∀ s a, |r s a| ≤ R) → recorded rEmp q N →
+    (∀ s a, β s a * ((∑ b, N s b : ℕ) : ℝ) = (N s a : ℝ)) →
+    (∀ s a, |rEmp s a - r s a| ≤ Cr / Real.sqrt (N s a : ℝ) ∧
+      (∑ t, |q s a t - p s a t|) ≤ Ct / Real.sqrt (N s a : ℝ)) →
+    |returnValue q rEmp π ρ γ - returnValue p r π ρ γ| ≤
+      errorBound q π β ρ N γ Cr Ct R
 
 end Audit.A3760s8

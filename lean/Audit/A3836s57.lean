@@ -4,40 +4,48 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3836s57
 
-def FullRank (n k : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
-  Submodule.span F (Set.range c) = ⊤
+open Finset
+open scoped Classical
 
-def HasLocalityLE (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) (i : Fin n) : Prop :=
-  ∃ R : Finset (Fin n), R.card ≤ r ∧ (∀ j ∈ R, j ≠ i) ∧
-    ∃ coeff : Fin n → F, c i = ∑ j ∈ R, coeff j • c j
+private noncomputable def support {F J : Type} [Field F] [Fintype J]
+    (x : J → F) : Finset J :=
+  univ.filter fun j => x j ≠ 0
 
-def HasInformationLocality (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
-  ∃ I : Finset (Fin n), Submodule.span F (c '' ↑I) = ⊤ ∧
-    ∀ i ∈ I, HasLocalityLE n k r F c i
+private def systematicAt {F J : Type} [Field F] {k : ℕ}
+    (C : J → Fin k → F) (basis : Fin k ↪ J) : Prop :=
+  ∀ j, C (basis j) = Pi.single j 1
 
-def HasDistance (n k d : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
-  ∀ S : Finset (Fin n),
-    (Module.finrank F (Submodule.span F (c '' ↑S)) : ℤ) ≤ (k : ℤ) - 1 →
-    (S.card : ℤ) ≤ (n : ℤ) - (d : ℤ)
+private def repairsBy {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  ∃ R : Finset J, j ∉ R ∧ R.card ≤ r ∧ C j ∈ Submodule.span F (C '' (R : Set J))
 
-def IsHyperedge (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) (S : Finset (Fin n)) : Prop :=
-  S.card ≤ r + 1 ∧ ∃ coeff : Fin n → F, (∀ i ∈ S, coeff i ≠ 0) ∧
-    ∑ i ∈ S, coeff i • c i = 0
+def certified {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (basis : Fin k ↪ J) (n r d : ℕ) : Prop :=
+  Fintype.card J = n ∧ Function.Injective C ∧
+  0 < k ∧ 0 < d ∧ Module.finrank F (Submodule.span F (Set.range C)) = k ∧
+  (∀ x : Fin k → F, x ≠ 0 → d ≤ (support fun j => C j ⬝ᵥ x).card) ∧
+  (∃ x : Fin k → F, x ≠ 0 ∧ d = (support fun j => C j ⬝ᵥ x).card) ∧
+  (∀ j, repairsBy C (basis j) r) ∧ systematicAt C basis
 
-def StrongStructure (n k r : ℕ) (F : Type*) [Field F] (c : Fin n → Fin k → F) : Prop :=
-  ∀ S : Finset (Fin n), IsHyperedge n k r F c S → S.card = r + 1 ∧
-    ∀ T : Finset (Fin n), IsHyperedge n k r F c T → S = T ∨ Disjoint S T
+def paritySupports {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (basis : Fin k ↪ J) (r d : ℕ) : Prop :=
+  ∃ L H : Finset J,
+    L.card = k / r ∧ H.card = d - 2 ∧
+    ((univ.image basis) ∪ L ∪ H = univ) ∧
+    Disjoint (univ.image basis) L ∧ Disjoint (univ.image basis) H ∧ Disjoint L H ∧
+    (∀ i ∈ L, (support (C i)).card = r) ∧
+    (∀ i ∈ L, ∀ j ∈ L, i ≠ j → Disjoint (support (C i)) (support (C j))) ∧
+    (∀ m, ∃ i ∈ L, C i m ≠ 0) ∧
+    (∀ i ∈ H, (support (C i)).card = k) ∧ systematicAt C basis
 
-def OptimalEquality (n k d r : ℕ) : Prop :=
-  (n : ℤ) = (k : ℤ) + ((k / r : ℕ) : ℤ) + (d : ℤ) - 2
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k d r : ℕ) (F : Type*) [Field F] [Fintype F],
-    d < r + 3 → r ∣ k → r < k → 0 < r → 0 < k →
-    (∃ c : Fin n → Fin k → F,
-      FullRank n k F c ∧ HasDistance n k d F c ∧
-      HasInformationLocality n k r F c ∧ OptimalEquality n k d r ∧
-      StrongStructure n k r F c) →
+  ∀ k r d n : ℕ, r ∣ k → 0 < r → r < k → 2 ≤ d → n + 2 = k + k / r + d →
+    (∃ (F : Type) (_ : Field F) (_ : Fintype F) (J : Type) (_ : Fintype J) (_ : DecidableEq J)
+      (C : J → Fin k → F) (basis : Fin k ↪ J), certified C basis n r d) →
+    (∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+      (C : J → Fin k → F) (basis : Fin k ↪ J),
+      certified C basis n r d → paritySupports C basis r d) →
     r < d + 3
 
 end Audit.A3836s57

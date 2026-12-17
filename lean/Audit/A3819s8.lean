@@ -4,49 +4,56 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3819s8
 
-noncomputable def D_CQL_func (S A : Type*) [Fintype A]
-    (π πβ : S → A → ℝ) (s : S) : ℝ :=
-  ∑ a : A, π s a * (π s a / πβ s a - 1)
+open scoped BigOperators
 
-noncomputable def P_pi (S A : Type*) [Fintype A]
-    (π : S → A → ℝ) (T : S → A → S → ℝ) (s s' : S) : ℝ :=
-  ∑ a : A, π s a * T s a s'
+def distribution {X : Type} [Fintype X] (p : X → ℝ) : Prop :=
+  (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1
 
-noncomputable def matPow (S : Type*) [Fintype S] (M : S → S → ℝ) (n : ℕ) (s s' : S) : ℝ :=
-  (M ^ n) s s'
+def transitionLaw {S A : Type} [Fintype S] (p : S → A → S → ℝ) : Prop :=
+  (∀ s a t, 0 ≤ p s a t) ∧ (∀ s a, ∑ t, p s a t = 1)
 
-noncomputable def d_pi (S : Type*) [Fintype S]
-    (d₀ : S → ℝ) (P : S → S → ℝ) (γ : ℝ) (s : S) : ℝ :=
-  (1 - γ) * ∑' n : ℕ, γ ^ n * ∑ s₀ : S, d₀ s₀ * matPow S P n s₀ s
+noncomputable def stateLaw {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) : ℕ → S → ℝ
+  | 0 => ρ
+  | n + 1 => fun t => ∑ s, stateLaw p π ρ n s * (∑ a, π s a * p s a t)
 
-noncomputable def J_func (S A : Type*) [Fintype S] [Fintype A]
-    (d : S → ℝ) (π : S → A → ℝ) (r : S → A → ℝ) (γ : ℝ) : ℝ :=
-  (1 / (1 - γ)) * ∑ s : S, d s * ∑ a : A, π s a * r s a
+noncomputable def returnValue {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (r π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) : ℝ :=
+  ∑' n : ℕ, γ ^ n * ∑ s, stateLaw p π ρ n s * (∑ a, π s a * r s a)
 
-noncomputable def claim_1 : Prop :=
-  ∀ (S A : Type*) [Fintype S] [Fintype A],
-  ∀ (T_M : S → A → S → ℝ) (r_M : S → A → ℝ) (d₀ : S → ℝ),
-  ∀ (T_hat : S → A → S → ℝ) (r_hat : S → A → ℝ) (d₀_hat : S → ℝ),
-  ∀ (πβ_hat : S → A → ℝ) (count_D : S → ℕ),
-  ∀ (γ R_max C_r C_T δ : ℝ),
-  ∀ (π : S → A → ℝ),
-  (0 < γ) ∧ (γ < 1) ∧ (0 < R_max) ∧ (0 < δ) ∧ (δ < 1) ∧
-  (0 < C_r) ∧ (0 < C_T) ∧
-  (∀ s a, 0 ≤ πβ_hat s a) ∧ (∀ s, ∑ a : A, πβ_hat s a = 1) ∧
-  (∀ s, 0 < (count_D s : ℝ)) ∧
-  (∀ s a, 0 ≤ T_M s a) ∧ (∀ s a, ∑ s' : S, T_M s a s' = 1) ∧
-  (∀ s a, |r_M s a| ≤ R_max) ∧
-  (∀ s a, 0 ≤ T_hat s a) ∧ (∀ s a, ∑ s' : S, T_hat s a s' = 1) ∧
-  (∀ s a, 0 ≤ π s a) ∧ (∀ s, ∑ a : A, π s a = 1) ∧
-  (d₀_hat = d₀) ∧
-  (∀ s a s', T_hat s a s' = ∑ b : A, πβ_hat s b * T_M s a s') ∧
-  (∀ s a, r_hat s a = r_M s a) ∧
-  (∀ s a, πβ_hat s a > 0) →
-  |J_func S A (d_pi S d₀_hat (fun s s' => P_pi S A π T_hat s s') γ) π r_hat γ
-    - J_func S A (d_pi S d₀ (fun s s' => P_pi S A π T_M s s') γ) π r_M γ|
-  ≤ (C_r / (1 - γ) + γ * R_max * C_T / (1 - γ) ^ 2)
-    * ∑ s : S, d_pi S d₀_hat (fun s' s'' => P_pi S A π T_hat s' s'') γ s
-      * (Real.sqrt (Fintype.card A) / (count_D s : ℝ))
-      * Real.sqrt (D_CQL_func S A π πβ_hat s + 1)
+noncomputable def occupancy {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) (s : S) : ℝ :=
+  (1 - γ) * ∑' n : ℕ, γ ^ n * stateLaw p π ρ n s
+
+def recorded {S A : Type} [DecidableEq S]
+    (r : S → A → ℝ) (p : S → A → S → ℝ) (N : S → A → ℕ) : Prop :=
+  (∀ s a, 0 < N s a) ∧
+    ∃ rows : ∀ s a, Fin (N s a) → ℝ × S,
+      (∀ s a, r s a = (∑ i, (rows s a i).1) / (N s a : ℝ)) ∧
+      (∀ s a t, p s a t = (∑ i, if (rows s a i).2 = t then 1 else 0) / (N s a : ℝ))
+
+noncomputable def errorBound {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π β : S → A → ℝ) (ρ : S → ℝ)
+    (N : S → A → ℕ) (γ Cr Ct R : ℝ) : ℝ :=
+  (Cr / (1 - γ) + γ * R * Ct / (1 - γ) ^ 2) *
+    ∑ s, occupancy p π ρ γ s *
+      (Real.sqrt (Fintype.card A) / ((∑ a, N s a : ℕ) : ℝ) *
+        Real.sqrt ((∑ a, π s a * (π s a / β s a - 1)) + 1))
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (S A : Type) [Fintype S] [Fintype A] [DecidableEq S] [Nonempty S] [Nonempty A]
+    (p q : S → A → S → ℝ) (r rEmp π β : S → A → ℝ)
+    (ρ : S → ℝ) (N : S → A → ℕ) (γ Cr Ct R : ℝ),
+    transitionLaw p → transitionLaw q →
+    (∀ s, distribution (π s) ∧ distribution (β s)) →
+    (∀ s a, 0 < β s a) → distribution ρ →
+    (0 < γ ∧ γ < 1) → (0 ≤ Cr ∧ 0 ≤ Ct ∧ 0 ≤ R) →
+    (∀ s a, |r s a| ≤ R) → recorded rEmp q N →
+    (∀ s a, β s a * ((∑ b, N s b : ℕ) : ℝ) = (N s a : ℝ)) →
+    (∀ s a, |rEmp s a - r s a| ≤ Cr / Real.sqrt (N s a : ℝ) ∧
+      (∑ t, |q s a t - p s a t|) ≤ Ct / Real.sqrt (N s a : ℝ)) →
+    |returnValue q rEmp π ρ γ - returnValue p r π ρ γ| ≤
+      errorBound q π β ρ N γ Cr Ct R
 
 end Audit.A3819s8
