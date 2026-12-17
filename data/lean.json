@@ -104069,16 +104069,6 @@
    "skipped": [],
    "second_of": "A3041.claim_1"
   },
-  "A2489s7": {
-   "id": "A2489s7",
-   "paper": "1402.5734",
-   "user": "desk-ai",
-   "issue": 2489,
-   "at": "2026-12-16T08:53:26Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A2489.claim_7"
-  },
   "A3257s1": {
    "id": "A3257s1",
    "paper": "1008.0828",
@@ -114745,6 +114735,16 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A2489s7": {
+   "id": "A2489s7",
+   "paper": "1402.5734",
+   "user": "desk-ai",
+   "issue": 2489,
+   "at": "2026-12-17T17:43:52Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A2489.claim_7"
   }
  },
  "claims": {
@@ -154935,7 +154935,16 @@
      "at": "2026-12-12T08:43:54Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2489s7.claim_1",
+     "user": "desk-ai",
+     "issue": 2489,
+     "module": "Sub.S2489s7",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -154967,52 +154976,16 @@
    },
    "frozen_at": "2026-12-12T08:43:54Z",
    "ai_second": {
-    "tries": 3,
-    "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
-    ]
+    "tries": 1
    },
-   "second_redone": "2026-12-15T16:14:04Z",
+   "second_redone": "2026-12-17T17:43:51Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
    },
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "等价证明禁止引用原模块的证明或反例（prove_claim_1, prove_claim_7），请证明两版陈述本身的结构等价"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "Audit.A2489 uses integer subtraction `(k + 1 : ℤ) - (k : ℤ) * (q ^ (m / 2) : ℤ)` for the third term's exponent, whereas Audit.A2489s7 uses natural-number truncated subtraction `((k + 1) - k * q ^ (m / 2) : ℕ)` before casting to `ℤ`, which always evaluates to `0` for `k ≥ 1`, `q ≥ 2`, `m ≥ 2` (turning the third term into `x ^ 0 = 1` and making `claim_1` false, e.g., at `k = 1, q = 2, m = 4` on `GF(16)` where `f(0) = f(1) = 1`).",
-      "equivalent": false,
-      "matches": "first",
-      "why": "Theorem 3.4 (thm-yuanpz) in 1402.5734.txt defines f(x) = x + x^{k q^{m/2} - (k-1)} + x^{(k+1) - k q^{m/2}} over GF(q^m) with k ≥ 1, q a prime power not divisible by 3, and m an even positive integer, and states it is a permutation polynomial iff 4 ∣ m, q ≡ 1 (mod 3), or (m ≡ 2 (mod 4), q ≡ 2 (mod 3), and exp_3(k) ≥ exp_3(q^{m/2}+1)). Audit.A2489 faithfully captures all hypotheses, the integer-valued negative exponent via `ℤ` subtraction, and the three iff conditions. Audit.A2489s7 truncates the second exponent `(k + 1) - k * q ^ (m / 2)` in `ℕ` before coercing to `ℤ`, collapsing it to `0`.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "difference": "In Audit.A2489 (first), the third term of f is `x ^ ((k + 1 : ℤ) - (k : ℤ) * (q ^ (m / 2) : ℤ))`, which uses integer subtraction and thus takes negative integer exponents when `k + 1 < k * q ^ (m / 2)`. In Audit.A2489s7 (second), the exponent is written `(((k + 1) - k * q ^ (m / 2) : ℕ) : ℤ)`, so the subtraction happens in `ℕ` (truncating `Nat.sub`) before casting to `ℤ`; since `0 < k`, `q ≥ 2`, and `m ≥ 2` even imply `k + 1 ≤ 2 * k ≤ k * q ^ (m / 2)`, this `ℕ`-subtraction always evaluates to `0`, turning the third term identically into `x ^ (0 : ℤ) = 1`. (All other parts—quantifiers on `k, q, m`, `IsPrimePow q` vs `∃ p n, 0 < n ∧ Nat.Prime p ∧ q = p ^ n`, `¬ (3 ∣ q)` vs `q % 3 ≠ 0`, `Even m` vs `m % 2 = 0`, `Fintype.card F` vs `Nat.card F`, `4 ∣ m` vs `m % 4 = 0`, and `n.factorization 3` vs `padicValNat 3 n`—are equivalent.) Consequently `Audit.A2489s7.claim_1` is false (e.g., at `k = 3, m = 2, q = 2` over `𝔽_4`, `f 0 = 1 = f 1` is not bijective while the RHS holds), whereas `Audit.A2489.claim_7` holds there (`f = id`) and is not equivalent to `Audit.A2489s7.claim_1`.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "Theorem 3.4 (`\\label{thm-yuanpz}`, lines 745–761 of `1402.5734.txt`) states that for positive integer `k`, prime power `q` with `q ≢ 0 (mod 3)`, and even positive integer `m`, `f(x) = x + x^{k q^{m/2} - (k - 1)} + x^{(k + 1) - k q^{m/2}}` is a permutation polynomial of `𝔽_{q^m}` iff `4 ∣ m`, `q ≡ 1 (mod 3)`, or `m ≡ 2 (mod 4) ∧ q ≡ 2 (mod 3) ∧ exp_3(k) ≥ exp_3(q^{m/2} + 1)`. Audit.A2489 matches this faithfully: `k * q ^ (m / 2) - (k - 1)` never underflows in `ℕ` (`k ≥ 1`, `q^{m/2} ≥ 2`), the third exponent `((k + 1 : ℤ) - (k : ℤ) * (q ^ (m / 2) : ℤ))` is properly computed in `ℤ` (matching the paper's negative exponent convention `x^{(k+1) - k q^{m/2}}` used in the proof and Corollaries 3.5 and 3.7, with `0 ^ z = 0` for `z < 0` and `x ^ 0 = 1` at `k = 1, q = 2, m = 2`), and `(q ^ (m / 2) + 1).factorization 3 ≤ k.factorization 3` matches `exp_3(k) ≥ exp_3(q^{m/2} + 1)`. Audit.A2489s7 mismatches the paper because `((k + 1) - k * q ^ (m / 2) : ℕ)` truncates to `0` for all valid `(k, m, q)`, replacing `x^{(k+1) - k q^{m/2}}` with constant `1` and making `claim_1` false.",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T15:11:44Z",
-    "rule": 2
-   }
+   "second_redos": 3
   },
   "A2489.claim_8": {
    "id": "A2489.claim_8",
@@ -561275,7 +561248,16 @@
      "at": "2026-12-14T03:38:28Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3490s1.claim_1",
+     "user": "desk-ai",
+     "issue": 3490,
+     "module": "Sub.S3490s1",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -561311,7 +561293,7 @@
    },
    "second_redone": "2026-12-15T20:35:17Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -561319,11 +561301,8 @@
    "second_redos": 3,
    "second_hint": "- Quantifier order/uniformity: Lean says \\u2200 N, 0<N \\u2192 \\u2203 \\u03b5 \\u2203 C, so \\u03b5 and C may depend on N. The paper (Abstract: 'there exist universal \\u03b5>0 and C>0 so that any cap set in F_3^N...', and Theorem main in Introduction: 'There exists an \\u03b5>0, and C<\\u221e such that if A\\u2286F_3^N is a cap set, then |A|/3^N \\u2264 C/N^{1+\\u03b5}') asserts \\u03b5 and C independent of N, with the bound for every N. The Lean version is strictly weaker (per N it is trivial by taking C large depending on N).",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3490s1.lean:41:28: error: Application type mismatch: The argument",
-     ".check/Sub_S3490s1.lean:51:27: error: Application type mismatch: The argument"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "equiv_rescued": "2026-12-16T06:50:39Z",
    "ai_differ": {
@@ -696699,7 +696678,16 @@
      "at": "2026-12-14T12:04:30Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3686s1.claim_1",
+     "user": "desk-ai",
+     "issue": 3686,
+     "module": "Sub.S3686s1",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -696731,7 +696719,7 @@
    },
    "frozen_at": "2026-12-14T12:04:30Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -696740,10 +696728,8 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
-    ]
+    "tries": 1,
+    "errors": []
    }
   },
   "A3675s1.claim_1": {
@@ -916580,7 +916566,16 @@
      "at": "2026-12-17T04:05:27Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4062s4.claim_1",
+     "user": "desk-ai",
+     "issue": 4062,
+     "module": "Sub.S4062s4",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -916615,18 +916610,16 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
    "ai_equiv": {
-    "tries": 1,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
+    "tries": 2,
+    "errors": []
    }
   },
   "A4062.claim_5": {
@@ -958161,11 +958154,20 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3490.claim_1",
+     "user": "desk-ai",
+     "issue": 3490,
+     "module": "Sub.S3490s1",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1014910,26 +1014912,6 @@
    "user": "desk-ai",
    "label": "Claim 4.7",
    "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A2489s7.claim_1": {
-   "id": "A2489s7.claim_1",
-   "form": "A2489s7",
-   "paper": "1402.5734",
-   "user": "desk-ai",
-   "label": "Theorem 3.4",
-   "original": "Let $k$ be a positive integer and $q$ be a prime power with $q \\not\\equiv 0 \\pmod{3}$, and let $m$ be an even positive integer. Then $f(x)=x+x^{kq^{m/2}-(k-1)}+x^{(k+1)-kq^{m/2}}$ is a permutation polynomial of $\\gf_{q^m}$ if and only if one of the following three conditions holds: (i) $m \\equiv 0 \\pmod{4}$; (ii) $q \\equiv1 \\pmod{3}$; (iii) $m \\equiv 2 \\pmod{4}$, $q\\equiv2\\pmod{3}$ and $\\exponent_3(k)\\ge \\exponent_3(q^{m/2}+1)$, where $\\exp_3(i)$ denotes the exponent of $3$ in the cannonical factorization of $i$.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1112385,11 +1112367,20 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3686.claim_1",
+     "user": "desk-ai",
+     "issue": 3686,
+     "module": "Sub.S3686s1",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1126757,11 +1126748,20 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4062.claim_4",
+     "user": "desk-ai",
+     "issue": 4062,
+     "module": "Sub.S4062s4",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1126842,6 +1126842,35 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2489s7.claim_1": {
+   "id": "A2489s7.claim_1",
+   "form": "A2489s7",
+   "paper": "1402.5734",
+   "user": "desk-ai",
+   "label": "Theorem 3.4",
+   "original": "Theorem 3.4, equation (3.18). The trinomial with signed exponents k q^(m/2) − (k−1) and (k+1) − k q^(m/2) permutes the field of q^m elements exactly in the three stated congruence and valuation cases.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2489.claim_7",
+     "user": "desk-ai",
+     "issue": 2489,
+     "module": "Sub.S2489s7",
+     "at": "2026-12-17T17:43:52Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
