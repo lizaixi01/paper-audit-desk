@@ -4,9 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4014s13
 
-noncomputable def ωc : ℂ := ⟨-1 / 2, Real.sqrt 3 / 2⟩
-noncomputable def s3 : ℂ := (Real.sqrt 3 : ℂ) * Complex.I
 set_option maxHeartbeats 100000 in
-def claim_1 : Prop := ∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) = 1 / 3 * (ωc ^ 2 * (-3 * s3) ^ n + ωc * (3 * s3) ^ n) ∧ 1 / 3 * (ωc ^ 2 * (-3 * s3) ^ n + ωc * (3 * s3) ^ n) = (3 : ℂ) ^ (n - 1) * (ωc ^ 2 * (-s3) ^ n + ωc * s3 ^ n) ∧ ∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 2) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) * 8 = -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) ∧ -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))
+private def lehmerTable : ℕ → List ℤ
+  | 0 => [1]
+  | n + 1 =>
+    let prior := lehmerTable n
+    prior ++ [-(∑ j ∈ Finset.range (n + 1),
+      (Nat.choose (3 * (n + 1)) (3 * j) : ℤ) * (prior[j]?).getD 0)]
+
+private def lehmerMultiple (n : ℕ) : ℤ :=
+  ((lehmerTable n)[n]?).getD 0
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ n : ℕ,
+    lehmerMultiple (3 * n) ≡ (-1 : ℤ) ^ n [ZMOD 27] ∧
+    lehmerMultiple (3 * n + 1) = -((-1 : ℤ) ^ n) ∧
+    lehmerMultiple (3 * n + 2) ≡ (-1 : ℤ) ^ n * (-8) [ZMOD 27]
 
 end Audit.A4014s13
