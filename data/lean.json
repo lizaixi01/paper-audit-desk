@@ -83344,16 +83344,6 @@
    "skipped": [],
    "second_of": "A2648.claim_3"
   },
-  "A2397s1": {
-   "id": "A2397s1",
-   "paper": "1108.1445",
-   "user": "desk-ai",
-   "issue": 2397,
-   "at": "2026-12-15T14:49:43Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A2397.claim_1"
-  },
   "A3914s29": {
    "id": "A3914s29",
    "paper": "2609.33719",
@@ -94011,16 +94001,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A2765.claim_6"
-  },
-  "A2345s1": {
-   "id": "A2345s1",
-   "paper": "1901.05841",
-   "user": "desk-ai",
-   "issue": 2345,
-   "at": "2026-12-16T01:48:47Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A2345.claim_1"
   },
   "A3613s17": {
    "id": "A3613s17",
@@ -115579,6 +115559,26 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3757.claim_51"
+  },
+  "A2345s1": {
+   "id": "A2345s1",
+   "paper": "1901.05841",
+   "user": "desk-ai",
+   "issue": 2345,
+   "at": "2026-12-17T23:48:39Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A2345.claim_1"
+  },
+  "A2397s1": {
+   "id": "A2397s1",
+   "paper": "1108.1445",
+   "user": "desk-ai",
+   "issue": 2397,
+   "at": "2026-12-17T23:48:39Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A2397.claim_1"
   }
  },
  "claims": {
@@ -142276,7 +142276,16 @@
      "at": "2026-12-12T03:27:20Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2345s1.claim_1",
+     "user": "desk-ai",
+     "issue": 2345,
+     "module": "Sub.S2345s1",
+     "at": "2026-12-17T23:48:39Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -142338,46 +142347,13 @@
     }
    ],
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
-   "second_redone": "2026-12-16T01:17:55Z",
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A2345 requires `Set.OrdConnected I`, while Audit.A2345s1 omits this hypothesis entirely.",
-     "Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce\n\ncase mp\nhA : Audit.A2345.claim_1\nI : Set ℝ\nf : ℝ → ℝ\na b q : ℝ\nhord : DifferentiableOn ℝ f (interior I)\nhdif : a ∈ interior I\nha : b ∈ interior I\nhb : a < b\nhab : 1 < q\nhq : MeasureTheory.IntegrableOn",
-     "Unknown identifier `hord`"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first statement carries an extra domain hypothesis on I that the second lacks. First: `Set.OrdConnected I → DifferentiableOn ℝ f (interior I) → a ∈ interior I → b ∈ interior I → a < b → 1 < q → IntervalIntegrable f volume a b → …`; second: `DifferentiableOn ℝ f (interior I) → a ∈ interior I → b ∈ interior I → a < b → 1 < q → MeasureTheory.IntegrableOn f (Set.Icc a b) MeasureTheory.volume → …` with no `Set.OrdConnected I`. The integrability hypotheses are interchangeable here (`IntervalIntegrable f volume a b ↔ IntegrableOn f (Icc a b) volume` for a < b, since {a} is Lebesgue-null), and the two conclusions are literally the same expression, so the sole real gap is ord-connectedness of I: with it, a,b ∈ interior I gives Icc a b ⊆ interior I; without it, I may have a gap inside [a,b] (e.g. I = [0,1] ∪ [2,3], a = 0.5, b = 2.5) where f is completely unconstrained, so the second claim is strictly stronger and not derivable from the first.",
-      "why": "In Lemma L-3.1 the symbol I is an interval (f : I° ⊆ ℝ → ℝ, a,b ∈ I°), so [a,b] ⊆ I° and f is differentiable — hence continuous and in L[a,b] — on the whole segment, which is exactly what `Set.OrdConnected I` encodes and what the integration-by-parts proof needs; the second formalisation quantifies over arbitrary sets I, asserting the identity even when f is unrelated to its differentiability domain on part of [a,b], which the paper does not claim.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First includes 'Set.OrdConnected I → DifferentiableOn ℝ f (interior I) →', whereas second has only 'DifferentiableOn ℝ f (interior I) →' with no OrdConnected hypothesis on I.",
-      "why": "In the paper I denotes an interval and I° its interior, so OrdConnected captures the intended interval hypothesis needed for the segment between a and b. The second statement quantifies over arbitrary, possibly disconnected, sets I, thereby changing the hypothesis.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T04:04:09Z"
-   }
+   "second_redone": "2026-12-17T23:48:38Z",
+   "second_redos": 4
   },
   "A2350.claim_2": {
    "id": "A2350.claim_2",
@@ -142854,7 +142830,16 @@
      "at": "2026-12-12T02:20:37Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2363s1.claim_1",
+     "user": "desk-ai",
+     "issue": 2363,
+     "module": "Sub.S2363s1",
+     "at": "2026-12-17T23:48:39Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -142920,21 +142905,17 @@
     }
    ],
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
    "second_redone": "2026-12-15T22:43:43Z",
    "second_redos": 2,
    "second_hint": "- Lean's starHalfMatrix has diagonal entries 3k^2+1 at the centre and 1 at leaves, encoding D(K_{1,3k^2+1}) on the diagonal. The paper defines A_alpha(G)=alpha D(G)+(1-alpha)A(G) in the Introduction, equation (def), so for the table's A_{1/2} the diagonal should be (1/2)D(G), i.e. (3k^2+1)/2 at the centre and 1/2 at leaves, while the off-diagonal 1/2 in Lean is correct. Hence the Lean matrix is not the paper's A_{1/2}(K_{1,3k^2+1}) whose largest eigenvalue is tabled in the Caution in Section 2.1.",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "unsolved goals\ncase neg\nk : ℕ\nhk : 2 ≤ k\nhMpos : 0 < 3 * ↑k ^ 2 + 1\nj : Fin (3 * k ^ 2 + 1)\ne00 : Audit.A2363s1.AalphaStar k 2⁻¹ j.succ j.succ = 2⁻¹ * (3 * ↑k ^ 2 + 1)\nh✝ : 0 = j.succ\n⊢ k = 0",
-     "Tactic `aesop` failed, failed to prove the goal after exhaustive search.\nInitial goal:\n  k : ℕ\n  hk : 2 ≤ k\n  hcast : ↑(3 * k ^ 2 + 1) = 3 * ↑k ^ 2 + 1\n  hMpos : 0 < 3 * ↑k ^ 2 + 1\n  e00 : Audit.A2363s1.AalphaStar k (1 / 2) 0 0 = 1 / 2 * (3 * ↑k ^ 2 + 1)\n  e0s : ∀ (j : Fin (3 * k ^ 2 + 1)), Audit.A2",
-     "Invalid field `exists_isGreatest`: The environment does not contain `Finite.exists_isGreatest`, so it is not possible to project the field `exists_isGreatest` from an expression\n  hfin\nof type `Finite ↑S`"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "equiv_rescued": "2026-12-16T04:34:43Z",
    "ai_differ": {
@@ -144225,7 +144206,16 @@
      "at": "2026-12-12T06:05:52Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2397s1.claim_1",
+     "user": "desk-ai",
+     "issue": 2397,
+     "module": "Sub.S2397s1",
+     "at": "2026-12-17T23:48:39Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -144287,47 +144277,13 @@
     }
    ],
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
-   "second_redone": "2026-12-15T14:17:31Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A2397.claim_1 requires `¬ ordinalLe x (some y) → y * d x (some y) = 1`, which at `x = none, y = 0` demands `0 * d none (some 0) = 1` and is false, whereas Audit.A2397s1.claim_1 merely states the definitional equali",
-     "Invalid field `elim`: The environment does not contain `WithTop.LE.elim`, so it is not possible to project the field `elim` from an expression\n  h\nof type `WithTop.LE none (some n)`",
-     "Type mismatch\n  h\nhas type\n  Audit.A2397.ordinalLe (some m) (some n)\nbut is expected to have type\n  some m ≤ some n"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1,
-    "again": true
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: an existential claim about a quasi-metric, '(∀ (x : Option Nat) (y : Nat), ¬ ordinalLe x (some y) → (y:ℝ) * d x (some y) = 1)' together with '(∀ x y z, d x z ≤ d x y + d y z)' and '(∀ x y, (d x y = 0 ∧ d y x = 0) ↔ x = y)' — the equation y * d = 1 is unsatisfiable at y = 0, so the whole claim is false. Second: only '∀ x y : WithTop ℕ, d1 x y = if x ≤ y then 0 else 1 / wtopToReal y', a definitional tautology about 'd1', where Lean's division convention makes '1 / wtopToReal (some 0) = 1/0 = 0' and 'wtopToReal none = 0', and no quasi-metric axiom is asserted at all.",
-      "why": "The paper prints 'd_1(x,y) = 0 if x ≤ y, 1/y otherwise' with no exception at y = 0, and adds 'Verifying that d_1 is a quasi-metric can safely be left to the reader' (i.e. the axioms 'x=y ⟺ d(x,y)=d(y,x)=0' and 'd(x,z) ≤ d(x,y)+d(y,z)'); the first version keeps 1/y literally (hence the unsatisfiable y=0 case) and states those axioms, while the second silently repairs 1/0 to 0 via Lean's junk value and reduces the statement to a trivial unfolding of its own definition.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∃ d : Option Nat → Option Nat → ℝ, ... (∀ (x : Option Nat) (y : Nat), ¬ ordinalLe x (some y) → (y:ℝ) * d x (some y) = 1) ∧ ... (∀ x y, (d x y = 0 ∧ d y x = 0) ↔ x = y)' vs second: '∀ x y : WithTop ℕ, d1 x y = if x ≤ y then 0 else 1 / wtopToReal y' for a pre-defined d1, with no existential and no quasi-metric axioms",
-      "why": "Paper defines 'd1(x,y)=0 if x≤y, 1/y otherwise' and says 'Verifying that d1 is a quasi-metric can safely be left to the reader', invoking the Sec. 3 definition requiring nonnegativity, triangle inequality and 'x=y iff d(x,y)=d(y,x)=0'; first encodes exactly that (including literal 1/y, unsatisfiable at y=0), while second merely restates its own Lean definition of d1 and asserts none of the quasi-metric claim.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T04:34:43Z",
-    "rule": 2
-   }
+   "second_redone": "2026-12-17T23:48:38Z",
+   "second_redos": 2
   },
   "A2392.claim_1": {
    "id": "A2392.claim_1",
@@ -560530,7 +560486,16 @@
      "at": "2026-12-14T03:38:28Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3489s14.claim_1",
+     "user": "desk-ai",
+     "issue": 3489,
+     "module": "Sub.S3489s14",
+     "at": "2026-12-17T23:48:39Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -560599,10 +560564,10 @@
     "publish_at": "2026-12-14T05:55:30Z"
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
    "vacuous_equiv": [
     {
@@ -560619,12 +560584,8 @@
    "second_redone": "2026-12-16T00:44:56Z",
    "equiv_rescued": "2026-12-15T23:13:38Z",
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S3489s14.lean:15:4: error: No goals to be solved",
-     ".check/Sub_S3489s14.lean:19:8: error(lean.unknownIdentifier): Unknown constant `Finset.sum_Icc_eq_sum_range`",
-     ".check/Sub_S3489s14.lean:44:22: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "ai_differ": {
     "tries": 2
@@ -920057,26 +920018,6 @@
     "step": ""
    }
   },
-  "A2397s1.claim_1": {
-   "id": "A2397s1.claim_1",
-   "form": "A2397s1",
-   "paper": "1108.1445",
-   "user": "desk-ai",
-   "label": "Section 4, first quasi-metric on ω+1",
-   "original": "The first quasi-metric we consider is defined as \\begin{eqnarray*} d_1(x,y) &=& \\left\\{ \\begin{array}{ll} 0 & \\mbox{ if }x\\leq y,\\\\ 1/y & \\mbox{ otherwise.} \\end{array} \\right. \\end{eqnarray*}",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3914s29.claim_1": {
    "id": "A3914s29.claim_1",
    "form": "A3914s29",
@@ -962293,11 +962234,20 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2363.claim_1",
+     "user": "desk-ai",
+     "issue": 2363,
+     "module": "Sub.S2363s1",
+     "at": "2026-12-17T23:48:39Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -968435,11 +968385,20 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3489.claim_14",
+     "user": "desk-ai",
+     "issue": 3489,
+     "module": "Sub.S3489s14",
+     "at": "2026-12-17T23:48:39Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -969298,26 +969257,6 @@
    "user": "desk-ai",
    "label": "Theorem 3.21",
    "original": "Let $G$ be a graph of order $n$ and $q\\left( \\overline{G}\\right) $ be the spectral radius of the $Q$-matrix of its complement.\n\n(i) If \\begin{equation} q\\left( \\overline{G}\\right) \\leq n, \\label{cz1} \\end{equation} then $G$ contains a Hamiltonian path unless $G$ is the union of two disjoint complete graphs or $n$ is even and $G=K_{n/2-1,n/2+1}.$\n\n(ii) If \\begin{equation} q\\left( \\overline{G}\\right) \\leq n-1, \\label{cz2} \\end{equation} then $G$ contains a Hamiltonian cycle unless $G$ is a union of two complete graphs with a single common vertex or $n$ is odd and $G=K_{\\left\\lfloor n/2\\right\\rfloor ,\\left\\lceil n/2\\right\\rceil }.$",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A2345s1.claim_1": {
-   "id": "A2345s1.claim_1",
-   "form": "A2345s1",
-   "paper": "1901.05841",
-   "user": "desk-ai",
-   "label": "Lemma 1",
-   "original": "\\begin{lemma} Let $f:I^{\\circ }\\subseteq \\mathbb{R} \\rightarrow \\mathbb{R}$ be a differentiable mapping on $I^{\\circ }$, $a,b\\in I^{\\circ }$ with $a<b$ and $q>1.$ If $f\\in L[a,b]$, then the following equality holds: $$\\frac{f(a)+f(b)}{2}-\\frac{1}{b-a}\\int_{a}^{b}f(x)dx=\\frac{b-a}{2}\\int_{0}^{1}(1-2t)f(ta+(1-t)b)dt.$$ \\end{lemma}",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1129776,6 +1129715,64 @@
      "issue": 3757,
      "module": "Sub.S3757s51",
      "at": "2026-12-17T23:27:07Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2345s1.claim_1": {
+   "id": "A2345s1.claim_1",
+   "form": "A2345s1",
+   "paper": "1901.05841",
+   "user": "desk-ai",
+   "label": "Lemma 1",
+   "original": "The printed integral identity with the undifferentiated function in its weighted integrand.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2345.claim_1",
+     "user": "desk-ai",
+     "issue": 2345,
+     "module": "Sub.S2345s1",
+     "at": "2026-12-17T23:48:39Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2397s1.claim_1": {
+   "id": "A2397s1.claim_1",
+   "form": "A2397s1",
+   "paper": "1108.1445",
+   "user": "desk-ai",
+   "label": "Section 4, first quasi-metric on ω+1",
+   "original": "The first displayed quasi-metric on the extended natural numbers, with the printed 1/y branch.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2397.claim_1",
+     "user": "desk-ai",
+     "issue": 2397,
+     "module": "Sub.S2397s1",
+     "at": "2026-12-17T23:48:39Z",
      "nv": true
     }
    ],
