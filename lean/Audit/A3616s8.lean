@@ -4,37 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3616s8
 
-def IsFrobeniusRing (R : Type) [CommRing R] : Prop :=
-  Module.Injective R R
+def rowSpace {R G : Type} [CommRing R] [Group G]
+    (v : MonoidAlgebra R G) : Submodule R (G → R) :=
+  Submodule.span R (Set.range fun a : G => fun b : G => v.coeff (a⁻¹ * b))
 
-def sigmaMatrix {R : Type} {G : Type} [CommRing R] [Group G]
-    (α : G → R) : Matrix G G R :=
-  fun a b => α (a⁻¹ * b)
+def permute {R G : Type} [CommRing R] (e : Equiv.Perm G) : (G → R) →ₗ[R] (G → R) where
+  toFun x b := x (e b)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
 
-def codeOf {R : Type} {G : Type} [CommRing R] [Group G]
-    (α : G → R) : Submodule R (G → R) :=
-  Submodule.span R (Set.range fun a : G => sigmaMatrix α a)
-
-def EquivalentCodes {R : Type} {G : Type} [CommRing R] [Group G]
-    (C D : Submodule R (G → R)) : Prop :=
-  ∃ e : Equiv.Perm G,
-    (∀ x : G → R, x ∈ C → (fun b : G => x (e b)) ∈ D) ∧
-    (∀ y : G → R, y ∈ D → (fun b : G => y (e.symm b)) ∈ C)
-
-noncomputable def groupRingElem {R : Type} {G : Type} [CommRing R] [Group G] [Fintype G]
-    (α : G → R) : MonoidAlgebra R G :=
-  ∑ g : G, α g • MonoidAlgebra.of R G g
-
-noncomputable def shiftedGroupRingElem {R : Type} {G : Type} [CommRing R] [Group G] [Fintype G]
-    (α : G → R) (h : G) : MonoidAlgebra R G :=
-  ∑ g : G, α g • MonoidAlgebra.of R G (g * h)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (R : Type) [CommRing R] [Finite R], IsFrobeniusRing R →
-  ∀ (G : Type) [Group G] [Fintype G] (n : ℕ), Fintype.card G = n →
-  ∀ (α : G → R) (h : G) (v w : MonoidAlgebra R G),
-    v = groupRingElem α →
-    w = shiftedGroupRingElem α h →
-    EquivalentCodes (codeOf α) (codeOf (fun t : G => α (t * h⁻¹)))
+  ∀ (R : Type) [CommRing R] [Fintype R] [Module.Injective R R]
+    (G : Type) [Group G] [Fintype G] [DecidableEq G]
+    (v : MonoidAlgebra R G) (g h : G),
+    ∃ e : Equiv.Perm G, Submodule.map (permute e) (rowSpace v) =
+      rowSpace (MonoidAlgebra.single (g*h) (v.coeff g))
 
 end Audit.A3616s8

@@ -4,22 +4,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s24
 
+open scoped BigOperators Classical
+
+noncomputable def codeMap (K F : Type) [Field K] [Field F] [Fintype F] [Algebra K F]
+    (α : Fˣ) (N : ℕ) : F →ₗ[K] (Fin ((Fintype.card F-1)/N) → K) :=
+  LinearMap.pi (fun j => (Algebra.trace K F).comp
+    (LinearMap.mulRight K (((α:F)^N)^(j:ℕ))))
+
+noncomputable def code (K F : Type) [Field K] [Field F] [Fintype F] [Algebra K F]
+    (α : Fˣ) (N : ℕ) : Submodule K (Fin ((Fintype.card F-1)/N) → K) :=
+  LinearMap.range (codeMap K F α N)
+
+def weight {K : Type} [Zero K] [DecidableEq K] {n : ℕ} (v : Fin n → K) :=
+  (Finset.univ.filter (fun i => v i ≠ 0)).card
+
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (p : ℕ) (hp : Nat.Prime p) (s m : ℕ) (hs : 0 < s) (hm : 0 < m),
-  ∀ (N : ℕ) (hN : 0 < N) (hN' : N ∣ (p ^ (s * m)) - 1),
-  let q := p ^ s
-  let r := p ^ (s * m)
-  let n := (r - 1) / N
-  let N₁ := Nat.gcd ((r - 1) / (q - 1)) N
-  let m₀ := orderOf (q : ZMod n)
-  (∀ (w : ℕ),
-    (∃ (β : ZMod r),
-      β ≠ 0 ∧
-      w = (Finset.univ.filter (fun j : Fin n =>
-        (∑ i : Fin s, (β : ZMod r) ^ (r / p ^ (s * i)) *
-          (β : ZMod r) ^ (N * (j : ℕ)) : ZMod r) ≠ 0)).card) →
-    (q - 1 : ℝ) * ⌈((r : ℝ) - ⌊((N₁ - 1 : ℝ) * Real.sqrt (r : ℝ))⌋) / ((q : ℝ) * (N : ℝ))⌉ ≤ (w : ℝ) ∧
-    (w : ℝ) ≤ (q - 1 : ℝ) * ⌊((r : ℝ) + ⌊((N₁ - 1 : ℝ) * Real.sqrt (r : ℝ))⌋) / ((q : ℝ) * (N : ℝ))⌋) ∧
-  (N₁ * (N₁ - 1) < r → m₀ = m)
+  ∀ (p s m N : ℕ), p.Prime → 0 < s → 0 < m → 0 < N → N ∣ (p^s)^m-1 →
+    ∀ (K F : Type) [Field K] [Fintype K] [DecidableEq K]
+      [Field F] [Fintype F] [DecidableEq F] [Algebra K F],
+      Fintype.card K = p^s → Fintype.card F = (p^s)^m →
+      ∀ α : Fˣ, (∀ u, u ∈ Subgroup.zpowers α) →
+      let q := p^s
+      let r := q^m
+      let n := (r-1)/N
+      let N₁ := Nat.gcd ((r-1)/(q-1)) N
+      let m₀ := orderOf (q : ZMod n)
+      let delta := (⌊((N₁-1:ℕ):ℝ)*Real.sqrt (r:ℝ)⌋:ℤ)
+      (N₁*(N₁-1)<r → m₀=m) ∧ Module.finrank K (code K F α N) = m₀ ∧
+      ∀ v ∈ code K F α N, v ≠ 0 →
+        ((q-1:ℕ):ℤ)*⌈((r:ℝ)-(delta:ℝ))/((q*N:ℕ):ℝ)⌉ ≤ (weight v:ℤ) ∧
+        (weight v:ℤ) ≤ ((q-1:ℕ):ℤ)*⌊((r:ℝ)+(delta:ℝ))/((q*N:ℕ):ℝ)⌋
 
 end Audit.A3443s24
