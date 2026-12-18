@@ -21520,36 +21520,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_2 requires hypotheses '1 ≤ L' and 'hbar ≠ 0', while claim_1 has no such restrictions on L and ℏ, making claim_1 a strictly stronger (more general) statement that covers additional cases (e.g., L=0 or ℏ=0) not addre",
-     "正文里要有 theorem solution : <目标> := …（检测到 theorem obstruction，请将其改名为 theorem solution 并核对目标类型）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions are equivalent (both are false, e.g. at L=3, M=1, hbar=1, Q=X-i/sqrt(3), and the extra boundary cases L=0, hbar=0, M=0 in the second version satisfy the biconditional on both sides) and both faithfully follow the printed paper's mismatched shifts between `(u^{+})^L\\wQ^{--}+(u^{-})^L\\wQ^{++}\\propto T\\,\\wQ` and `0={\\rm Remainder}[\\ (u^{++})^L\\wQ^-+(u^{--})^L\\wQ^+,\\wQ\\ ]` (under `f^\\pm(u)\\equiv f(u\\pm \\hbar/2)`).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3559.claim_2 requires 1 ≤ L, hbar ≠ 0, and 1 ≤ Q.natDegree with exact polynomial equality (= T * Q), whereas Audit.A3559s2.claim_1 parameterizes by M with Q.natDegree = M, allows a non-zero constant factor c (Polynomial.C c * (T * Q)), and omits the hypotheses 1 ≤ L and hbar ≠ 0.",
-      "why": "Neither version correctly matches all printed hypotheses and constant multipliers from Section IV.A of the paper simultaneously.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3560.claim_6": {
@@ -30377,38 +30347,6 @@
     "at": "2026-12-15T06:54:54Z",
     "passed": true,
     "publish_at": "2026-12-15T06:54:54Z"
-   },
-   "second_hint": "- Lean quantifies universally over an arbitrary function G : ℕ → ℝ subject only to (∀ m, 0 ≤ G m), and then uses G 2 and G (2*n-2*k+2) in f. In the paper G is a specific, paper-defined function: 'Set G = G_{τ/(1-τ)} for short' (Section 4.6 'Convex analysis', just after eq. (G)), where G_u(n) is defined piecewise in eq. (G) by G_u(n)=u if log u ≤ 1-n and exp((n-1)(log(n-1)-log log(1/u)-1)) otherwise, with 0<τ<1/2 (Lemma fn-bound / Lemma poly). The lemma's proof relies on the stated fact 'It is clear that log G is convex'; an arbitrary nonnegative G has no such property, so replacing the defined G",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  Audit.A3832s2.Gtau τ 2 ^ (t - 1)\nin the target expression\n  (↑N ^ t * ↑T.card ^ (2 * n - t) * ∏ j ∈ Finset.range t, (2 * ↑n - (2 * ↑j + 1))) *\n        Audit.A3832.G_u (τ / (1 - τ)) 2 ^ (t - 1) *\n      Audit.A3832.G_u (τ / (1 - τ)) ",
-     "No goals to be solved",
-     "Unknown identifier `pow_le_pow_left`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In Audit.A3832.f_conv, the factor is `G_u (τ / (1 - τ)) 2 ^ ((k : ℤ) - 1)` (integer exponent `(k : ℤ) - 1`, which at `k = 0` gives `G(2) ^ (-1 : ℤ) = G(2)⁻¹`), whereas in Audit.A3832s2.fval it is `(Gtau τ 2) ^ (k - 1)` with `k : ℕ` (truncated natural-number subtraction `k - 1`, which at `k = 0` gives `G(2) ^ (0 : ℕ) = 1`). Both `claim_2` and `claim_1` allow `k = 1`, which evaluates `f(k - 1) = f(0)`, making `claim_1` false (e.g., at `N = 1, T = {0}, n = 2, τ = 10⁻⁴, k = 1`) while `claim_2` holds there. (The extra hypotheses `1 ≤ T_card`, `T_card ≤ N`, `2 ≤ n` in `claim_2` do not affect equivalence: `T_card = 0` makes `fval` identically `0` on `{0, ..., n}`, `T : Finset (Fin N)` enforces `T.card ≤ N`, and `1 ≤ k ≤ n - 1` in `ℕ` already implies `2 ≤ n`.)",
-      "why": "Equation (4.15) defines `f(k) := N^k |T|^{2n-k} [(2n-1) ... (2n-2k+1)] [G(2)]^{k-1} G(2n-2k+2)`, and Lemma 4.9 states `For each k <= n-1, f obeys f(k+1) - f(k) >= f(k) - f(k-1)`. In standard mathematical notation `[G(2)]^{k-1}` at `k = 0` means `[G(2)]^{-1}`, which only Audit.A3832.claim_2 preserves via `((k : ℤ) - 1)`, whereas Audit.A3832s2.claim_1 silently replaces `-1` with `0` via truncated `ℕ`-subtraction.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both authors formalize the exact same convexity inequality and function definitions for Lemma 4.9, making the two statements mathematically equivalent.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3835.claim_9": {

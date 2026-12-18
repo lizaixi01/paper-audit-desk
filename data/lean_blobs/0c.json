@@ -3584,36 +3584,6 @@
     "at": "2026-12-14T20:46:22Z",
     "passed": true,
     "publish_at": "2026-12-14T20:46:22Z"
-   },
-   "second_hint": "- Lean asserts Polynomial.C (-1)^5 * Matrix.charpoly hermitianAdjacencyModifiedCycleFive = X^5 - 5*X^3 + 5*X + 2, i.e. the Mathlib (monic) characteristic polynomial equals -(X^5 - 5*X^3 + 5*X + 2), with leading coefficient -1. The paper, Table tab:c5s last row for \\widetilde{C}_5'' and the following corollary, prints characteristic polynomial \\phi = t^5 - 5t^3 + 5t + 2; \\phi is the monic characteristic polynomial (Definitions section; cf. Corollary cor:cn-2 on the coefficient of t^{n-2}), i.e. Mathlib's charpoly without the (-1)^5 factor.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "LSP 检查超时"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A2223.claim_1 states only \"printedPoly 2=0\" (with \"printedPoly (t : ℤ) := t^5-5*t^3+5*t+2\"), whereas Audit.A2223s1.claim_1 states \"Matrix.charpoly hermitianAdjModifiedCycleFive = (Polynomial.X ^ 5 - 5 * Polynomial.X ^ 3 + 5 * Polynomial.X + 2 : Polynomial ℂ) ∧ ∃ v : Fin 5 → ℂ, v ≠ 0 ∧ hermitianAdjModifiedCycleFive.mulVec v = (2 : ℂ) • v\" (omitting vs. including the digraph, its Hermitian adjacency matrix, the characteristic polynomial equality, and the eigenvalue claim).",
-      "why": "Table 3's last row asserts for \"$\\widetilde{C}_5''$\" the characteristic polynomial \"$t^5 - 5t^3 + 5t +2$\" and eigenvalues \"$2, \\left(\\frac{1 \\pm \\sqrt{5}}{2} \\right)^{(2)}$\", with Section 8.1 defining \"$\\widetilde{C}_n''$\" as \"obtained from $D_n$ by replacing two consecutive arcs, the first one by reversing the arc, and the second one by adding the reverse arc, i.e. making it the digon\" (and Corollary 9.4 giving \"$\\left\\{2, \\left(\\frac{1 \\pm \\sqrt{5}}{2} \\right)^{(2)}\\right\\}$\"). Only Audit.A2223s1.claim_1 formalizes $\\widetilde{C}_5''$, its Hermitian adjacency matrix, its characteristic polynomial, and eigenvalue 2 as printed, whereas Audit.A2223.claim_1 ignores the graph and matrix definitions and only tests whether 2 is a root of the polynomial.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "both",
-      "difference": "Audit.A2223.claim_1 asserts that printedPoly 2 = 0 where printedPoly t = t^5 - 5*t^3 + 5*t + 2, whereas Audit.A2223s1.claim_1 asserts that the characteristic polynomial of the Hermitian adjacency matrix of the modified cycle double prime on 5 vertices equals X^5 - 5*X^3 + 5*X + 2 and that 2 is an eigenvalue with a non-zero eigenvector.",
-      "why": "Both statements faithfully record the printed text of Table 3 (last row) of arXiv:1505.01321v1, which lists the polynomial t^5 - 5*t^3 + 5*t + 2 and eigenvalue 2 for C_5'' (keeping the printed misprint where 2 is claimed to be a root/eigenvalue even though evaluating the polynomial at 2 yields 4).",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
    }
   },
   "A2238.claim_2": {
@@ -14766,36 +14736,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean: the first middle term is (1/3)∑_{j<3} ωc^(2j)(1+ωc^j)^(3n), with a plus sign, and equates it both to ∑_{k<n} C(3n,3k+1)(-1)^(k-1) and to (1/3)(ωc^2(-3s3)^n+ωc(3s3)^n). Paper: in the proof of Theorem 4 (th:9), after the W15 case, the displayed identity has (1-ω^j)^(3n), with a minus sign, in this middle sum. With the printed plus sign the equalities fail, e.g. for n=1 the left sum is -3 whereas the Lean middle term is 3.\n- Lean: the second middle term is -(8/3)∑_{j<3} ωc^j(1+ωc^j)^(3n), again with a plus sign, and equates it both to 8∑_{k<n} C(3n,3k+2)(-1)^(k-1) and to -8·3^(n-1)(ωc(-s3)^n+ωc^2 s3^n). Paper: in the same proof of Theorem 4 (th:9) display, this middle sum is -(8/3)∑_j ω^j(1-ω^j)^(3n), with a minus sign inside the power. With the printed plus sign the equalities fail, e.g. for n=2 the left/final value is -72 whereas the Lean middle term is -168.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A3244.claim_21 is ∀ n, W (9*n+6) ≡ -1-24-3 [ZMOD 3^3] ∧ (-1:ℤ)-24-3 ≡ -1 [ZMOD 3^3], while A3244s21.claim_1 is ∀ n, 1 ≤ n → complex binomial/root-of-unity equalities in ℂ with no W and no modular congruence.",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "The two statements are about different objects entirely. First: \"∀ n : ℕ, W (9*n+6) ≡ -1-24-3 [ZMOD 3^3] ∧ (-1:ℤ)-24-3 ≡ -1 [ZMOD 3^3]\" — a 3-adic congruence for the Lehmer–Euler number W(9n+6) with the constant residue -1-24-3 = -28 ≡ -1 (mod 27), asserted for every n : ℕ. Second: \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ …)\" — a chain of five identities in ℂ about alternating binomial sums and roots-of-unity filters, restricted to n ≥ 1, containing no W, no modulus 3^3 and no congruence at all; moreover its filter factors are \"(1 + ωc ^ j) ^ (3 * n)\" where the alternating sums require \"(1 - ωc ^ j) ^ (3 * n)\" (at n = 1 the first conjunct reads -3 = 3).",
-      "why": "The paper's Theorem 4 states W_{9n+6} ≡ (-1)^{n-1}·8 (mod 3^3), i.e. the residue alternates between 19 and 8 (W_6 = 19, W_15 ≡ 8), so the first statement's constant -28 ≡ -1 (mod 27) is simply the wrong residue and drops the (-1)^{n-1} dependence; the second statement is not the congruence at all but auxiliary complex identities, and as written they are false (the roots-of-unity filter for the (-1)^{k-1}-weighted sums needs (1-ω^j)^{3n}, giving (1/3)(ω²(-3√-3)^n + ω(3√-3)^n), not (1+ω^j)^{3n}, which gives (1/3)(8^n-(-1)^n)).",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ n : ℕ, W (9*n+6) ≡ -1-24-3 [ZMOD 3^3] ∧ (-1:ℤ)-24-3 ≡ -1 [ZMOD 3^3]' versus second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ ... ∧ ∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 2) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) * 8 = -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) ∧ ...)' — the first is an integer congruence for W, the second is ℂ equalities with no W or modulus and an extra 1≤n hypothesis.",
-      "why": "The paper states for all n≥0, W_{9n+6}≡(-1)^{n-1}8 (mod 3^3), in particular W_{18m+15}≡8, alternating between 19 and 8 rather than the first statement's constant -28≡-1. The second replaces that congruence entirely by n≥1 complex binomial/root-of-unity equalities, so neither statement matches the paper.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
    }
   },
   "A3244.claim_35": {
@@ -22453,7 +22393,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -37614,9 +37554,6 @@
   "A3348s87.claim_1": {
    "original": "\\textbf{Remark}. Similarly, using Theorem \\ref{thm1.1}, a simple asymptotic argument implies that when $q-n$ is a constant, and $d(u)=k+1$ with $2<k<q-3$, then $u$ cannot be a deep hole for sufficient large $q$."
   },
-  "A3306s17.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
-  },
   "A3680s39.claim_1": {
    "original": "Consider an arbitrary symbol ${\\bf c}^{\\prime\\prime}\\in C^{\\prime\\prime}.$ Let $\\ell=\\loc({\\bf c}^{\\prime\\prime}).$ We have $$ {\\bf c}^{\\prime\\prime} = \\sum_{i\\in L} {\\bf c}_i, $$ where $|L|=\\ell.$"
   },
@@ -47375,6 +47312,9 @@
   "A7347.claim_4": {
    "original": "For a suitable c>0 the function L(s,χ), s=σ+it, has no zeros in the region σ ≥ 1−δ(q,t), δ(q,t) = c/max(ln q, ln^{3/4}(|t|+3) ln^{3/4} ln(|t|+3)), for all characters χ modulo q, except possibly for a simple real zero β1 of the L-function defined by an exceptional character χ1.",
    "plain": "无零点区域。存在 c>0，使对任意模 q≥1、任意实数 t,σ 满足 σ≥1−δ(q,t)（δ(q,t)=c/max(ln q, (ln(|t|+3))^{3/4}(ln ln(|t|+3))^{3/4})）及任意模 q 的 Dirichlet 特征 χ，L(σ+it,χ) 的任一零点 s=σ+it 都是例外实零点：存在实值特征 χ1 与实数 β1，使 χ1 每点取值都是实数、L(β1,χ1)=0、L(·,χ1) 在 β1 的导数非零（即单零点）、s=β1，并且该区域内（t=0 时）这样的实零点对 (χ,β) 至多一个。读法：q≥1 用类型类 [NeZero q] 表达；『exceptional character』按『实特征（取值全为实数）』理解；『simple』写成导数非零；把『except possibly for a simple real zero β1 … χ1』中隐含的唯一性也一并写出。"
+  },
+  "A3306s17.claim_1": {
+   "original": "In fact, for $n\\ge n_0$ W_{9 n}\\equiv\\begin{cases} (-1)^n\\pmod{3^{\\frac{3 n_0-1}{2}}}&\\text{if $n_0$ is odd}; (-1)^n\\pmod{3^{\\frac{3 n_0}{2}-1}}&\\text{if $n_0$ is even}. \\end{cases}"
   }
  }
 }

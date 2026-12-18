@@ -4205,10 +4205,8 @@
     "publish_at": "2026-12-19T08:43:54Z"
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "LSP 检查超时"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -14007,37 +14005,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Kind of statement: the Lean asserts a closed-form identity between two finite products of powers, (\"∏ i, (∏ j, (row-sum i)^(lam i j) / ∏ j, lam i j^(lam i j))\" * \"∏ j, (∏ i, (col-sum j)^(lam j l) / ∏ i, lam i j^(lam i j))\") = (\"∏ i ∏ j, ((row-sum i)/lam i j)^(lam i j)\" * \"∏ j ∏ i, ((col-sum j)/lam i j)^(lam j l)\"). The paper's result being located (end of the proof of Theorem 4.1, the final limit of the integral display) is instead a limit statement: ∫_0^∞ u(∑_{i=1}^m 1/(e^{u/α_i}−1) + ∑_{j=1}^n 1/(e^{u/β_j}−1) − ρ∑_{i=1}^m∑_{j=1}^n 1/(e^{u/λ_ij}−1)) e^{−tu} du → 0 as t→0. The Lean contains no\n- Spurious universally quantified variable and exponents: the Lean quantifies \"∀ l : ℕ\" and uses the exponents lam j l, i.e. λ_{jℓ}, in the second factor of both sides. The paper defines λ_ij only for 1 ≤ i ≤ m and 1 ≤ j ≤ n (hypothesis of Theorem 4.1), and every printed exponent is λ_ij or the sums α_i = ∑_j λ_ij, β_j = ∑_i λ_ij; for example the endpoint in conclusion (2) of Theorem 4.1 is ln(∏_i α_i^{α_i} ∏_j β_j^{β_j} / (∏_i∏_j λ_ij^{λ_ij})²), with no λ_{jℓ} and no free ℓ anywhere. In the Lean the β_j-factor has exponent λ_{jℓ} (so the numerator is β_j^{m·λ_{jℓ}}) instead of β_j = ∑_i λ_ij (e\n- Weakened/changed content relative to the closest printed formula: even reading the Lean as an attempted encoding of the quantity ∏_i α_i^{α_i} ∏_j β_j^{β_j} / (∏_i∏_j λ_ij^{λ_ij})² from Theorem 4.1(2), the paper prints this quantity only as the endpoint of the interval onto which [ln f_{m,n;λ,α,β;2}(t)]' maps (0,∞); the Lean drops the mapping/limit assertion entirely and replaces it with a bare algebraic identity, which with the λ_{jℓ} exponents is not even the same quantity.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_13` concludes `Tendsto (deriv (deriv (lnR L ρ))) (𝓝[>] 0) (𝓝 0)`, whereas `claim_1` asserts a finite double-product equality involving `lam`, indexed sums, and an additional `l : ℕ`.",
-     "开头至少要有一行 import Mathlib",
-     "禁止使用 sorry（第 10 行第 7 列：sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They do not even speak about the same object. Audit.A3235.claim_13 concludes an analytic limit, `∀ ρ : ℝ, Tendsto (deriv (deriv (lnR L ρ))) (𝓝[>] 0) (𝓝 0)`, i.e. [ln f_{m,n;λ,α,β;ρ}(t)]'' → 0 as t → 0+, for every real ρ. Audit.A3235s13.claim_1 has no ρ, no t, no Gamma, no derivative and no limit: it concludes `∀ l : ℕ, ((∏ i ∈ Finset.Icc 1 m, (∏ j ∈ Finset.Icc 1 n, (∑ k ∈ Finset.Icc 1 n, lam i k) ^ (lam i j)) / (∏ j ∈ Finset.Icc 1 n, (lam i j) ^ (lam i j))) * (∏ j ∈ Finset.Icc 1 n, (∏ i ∈ Finset.Icc 1 m, (∑ k ∈ Finset.Icc 1 m, lam k j) ^ (lam j l)) / (∏ i ∈ Finset.Icc 1 m, (lam i j) ^ (lam i j)))) = ((∏ i ∈ Finset.Icc 1 m, ∏ j ∈ Finset.Icc 1 n, ((∑ k ∈ Finset.Icc 1 n, lam i k) / (lam i j)) ^ (lam i j)) * (∏ j ∈ Finset.Icc 1 n, ∏ i ∈ Finset.Icc 1 m, ((∑ k ∈ Finset.Icc 1 m, lam k j) / (lam i j)) ^ (lam j l)))` — a purely algebraic identity of power products, universally quantified over a stray index `l : ℕ` that occurs only in the exponent `(lam j l)` (where the paper has λ_ij) and is no",
-      "why": "In Theorem 4.1's proof the integral representation of [ln f]'' decreases to 0 as t → ∞, while its t → 0+ limit is π²/6·(Σα_i² + Σβ_j² − ρΣΣλ_ij²) (e.g. m=n=1, λ_11=1, ρ=0 gives π²/3 ≠ 0), so claim_13 puts the value 0 at the wrong end (𝓝[>] 0 instead of atTop) and is simply false; claim_1 instead formalises a Section-5-style rearrangement of products of powers, not Theorem 4.1, and is itself false because of the unconstrained exponent `lam j l`.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ ρ : ℝ, Tendsto (deriv (deriv (lnR L ρ))) (𝓝[>] 0) (𝓝 0)' with no ρ≤2 restriction. Second: '∀ l : ℕ, ... (∑ k ∈ Finset.Icc 1 m, lam k j) ^ (lam j l) ... = ... ((∑ k ∈ Finset.Icc 1 m, lam k j) / (lam i j)) ^ (lam j l)', using the free exponent lam j l instead of lam i j, with no Gamma function, logarithm, limit, or ρ=2 hypothesis.",
-      "why": "Theorem 4.1(1) states, for ρ≤2, that [ln f]'' maps (0,∞) onto (0, π²/6(Σα_i²+Σβ_j²−ρΣλ_ij²)), so its t→0+ limit is that constant, not 0 for all ρ (0 is the t→∞ limit). The algebraic endpoint requires β_j^{β_j}=∏_i β_j^{λ_ij}, not an arbitrary λ_{j l} for ∀l, so neither formalisation matches the paper.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T00:44:56Z"
    }
   },
   "A3235.claim_14": {
@@ -14556,38 +14523,6 @@
     "at": "2026-12-15T12:06:47Z",
     "passed": true,
     "publish_at": "2026-12-15T12:06:47Z"
-   },
-   "second_hint": "- Lean uses (1+ωc^j)^(3n) in both middle sums, e.g. 1/3*∑_j ωc^(2j)*(1+ωc^j)^(3n) and -8/3*∑_j ωc^j*(1+ωc^j)^(3n). The paper's Theorem 4 proof, in the substitution giving the 3k+1 (and corresponding 3k+2) identity, prints (1-ω^j)^(3n), not (1+ω^j)^(3n). The sign change alters the terms, including the j=0 term, so these middle expressions are not the paper's expressions and the displayed equalities to the left-hand binomial sums and to the subsequent closed forms involving (-3*s3)^n and (3*s3)^n do not match the printed result.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3244.claim_27 asserts only ∀ n, -(stepsL 3 1 (3*n):ℂ) = complexMeanL (3*n) 1 1, whereas Audit.A3244s27.claim_1 adds the hypothesis 1 ≤ n and four additional chained equality conjuncts, so it is strictly stronger i",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  0\nin the target expression\n  ωc + ωc ^ 2 = -1\n\n⊢ ωc + ωc ^ 2 = -1",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  0\nin the target expression\n  1 + ωc = -ωc ^ 2\n\n⊢ 1 + ωc = -ωc ^ 2"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Quantifier/hypothesis and scope. First: `∀ n : ℕ, -(stepsL 3 1 (3*n):ℂ) = complexMeanL (3*n) 1 1`, i.e. an unrestricted ∀ n (n = 0 included) with the single 3k+1 equation ∑_{k=0}^{n}(-1)^{k+1}C(3n,3k+1) = (1/3)∑_{j<3}ω^{2j}(1+ω^j)^{3n}. Second: `∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3*n) (3*k+1) : ℂ) * (-1:ℂ)^((k:ℤ)-1) = 1/3 * ∑ j ∈ Finset.range 3, ωc^(2*j) * (1+ωc^j)^(3*n) ∧ … ∧ ∑ k ∈ Finset.range n, (Nat.choose (3*n) (3*k+2) : ℂ) * (-1:ℂ)^((k:ℤ)-1) * 8 = -8/3 * ∑ … )` — it inserts the extra premise `1 ≤ n` and conjoins four further equations (the (±3·s3)^n / 3^{n-1} rewritings and the whole 3k+2 chain). The 3k+1 equations themselves agree: (-1)^{k-1} = -(-1)^k, range(n+1) vs range n differ only by C(3n,3n+1)=0, and (ω^j)^{3-1} = ω^{2j}, ω = (-1+i√3)/2 in both.",
-      "why": "Theorem 4 is printed \"For $n\\ge 0$, we have …\", so the statement is quantified over all n ≥ 0 with no lower bound; the second version's `1 ≤ n` is an added hypothesis (and its appended 3k+2/rewriting conjuncts go beyond the 3k+1 substitution), while the first keeps the printed unrestricted ∀ n.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First: '∀ n : ℕ, -(stepsL 3 1 (3*n):ℂ) = complexMeanL (3*n) 1 1' with stepsL summed to range (N/d+1) with (-1)^k. Second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3*n) (3*k+1):ℂ)*(-1:ℂ)^((k:ℤ)-1) = 1/3*∑ j ∈ Finset.range 3, ωc^(2*j)*(1+ωc^j)^(3*n) ∧ 1/3*∑... = 1/3*(ωc^2*(-3*s3)^n+ωc*(3*s3)^n) ∧ ... = (3:ℂ)^(n-1)*(ωc^2*(-s3)^n+ωc*s3^n) ∧ ∑ k ∈ Finset.range n, (Nat.choose (3*n) (3*k+2):ℂ)*(-1:ℂ)^((k:ℤ)-1)*8 = -8/3*∑ j ∈ Finset.range 3, ωc^j*(1+ωc^j)^(3*n) ∧ -8/3*∑... = -8*(3:ℂ)^(n-1)*(ωc*(-s3)^n+ωc^2*s3^n))' i.e. second adds 1≤n, the closed-form equalities and the whole 3k+2 chain, absent from first.",
-      "why": "The printed substitution is stated for n≥1 as the full chain ∑_{k=0}^{n-1} binom{3n}{3k+1}(-1)^{k-1}=1/3∑_j ω^{2j}(1+ω^j)^{3n}=1/3(ω^2(-3√-3)^n+ω(3√-3)^n)=3^{n-1}(ω^2(-√-3)^n+ω(√-3)^n), with the analogous 3k+2 line with factor 8; second reproduces this, first omits n≥1, the closed forms and the 3k+2 line.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T04:34:43Z",
-    "rule": 2
    }
   },
   "A3244.claim_40": {
@@ -17232,37 +17167,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean conclusion: a conjunction of five algebraic equalities between binomial sums and sums involving \\(\\omega_c\\) and \\(s_3\\), for \\(n\\ge1\\). Paper conclusion (Theorem labelled th:9, in 'Congruence properties'): for \\(n\\ge0\\), \\(W_{9n}\\equiv(-1)^n\\), \\(W_{9n+3}=(-1)^{n-1}\\), and \\(W_{9n+6}\\equiv(-1)^{n-1}8\\pmod{3^3}\\), where \\(W_n\\) is defined in the Introduction by \\(\\sum W_n t^n/n!=3/(e^t+e^{\\omega t}+e^{\\omega^2t})\\). The Lean statement contains no \\(W_{9n+6}\\), no congruence, no modulus, and no value \\((-1)^{n-1}8\\); the printed congruence conclusion is missing/replaced.\n- Lean quantifier/hypotheses: \\(\\forall n:\\mathbb N,\\ 1\\le n\\), with no auxiliary \\(n_0\\) and no parity-dependent exponent. The locating assertion for Theorem 4's proof concerns \\(n\\ge n_0\\) with modulus exponent \\((3n_0+1)/2\\) if \\(n_0\\) is odd and \\(3n_0/2\\) if \\(n_0\\) is even; the printed Theorem th:9 instead has \\(n\\ge0\\) and fixed modulus \\(3^3\\). Neither the \\(n_0\\) hypothesis, the parity cases, nor the printed \\(n\\ge0\\) range/modulus is stated in Lean.\n- Lean's first displayed equality, with factor \\((-1)^{k-1}\\) in \\(\\sum_k \\binom{3n}{3k+1}(-1)^{k-1}\\), is not an encoding of the printed \\(W_{9n+6}\\) congruence in Theorem th:9; e.g. at \\(n=1\\) its left side is \\(-3\\) while its stated right side is \\(3\\), so the chain does not state the paper's asserted congruence value.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_19 asserts a modular congruence 'W(9n+6) ≡ -(-1)^n * 8 [ZMOD 3^((3n₀+1)/2)]' with two quantifiers (∀ n₀, ∀ n, n₀ ≤ n →), while claim_1 asserts a chain of exact complex-number equalities involving binomial sums, roo",
-     "Type mismatch\n  PowerSeries.inv_mul_cancel ?m.46\nhas type\n  PowerSeries.constantCoeff ?m.46 ≠ 0 → ?m.46⁻¹ * ?m.46 = 1\nbut is expected to have type\n  (Audit.A3306.denL 3 Audit.A3306.unrestrictedL)⁻¹ * Audit.A3306.denL 3 Audit.A3306.unrestrictedL = 1",
-     "Application type mismatch: The argument\n  hD0\nhas type\n  (PowerSeries.coeff 0) (Audit.A3306.denL 3 Audit.A3306.unrestrictedL) ≠ 0\nof sort `Prop` but is expected to have type\n  PowerSeries ?m.44\nof sort `Type ?u.24` in the application\n  PowerSeries.inv_mul_cancel hD0"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They do not even speak about the same object. Audit.A3306.claim_19 is a 3-adic congruence with two quantifiers and a modulus that grows with the threshold: \"∀ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → W (9*n+6) ≡ -(-1:ℤ)^n * 8 [ZMOD 3^((3*n₀+1)/2)]\". Audit.A3306s19.claim_1 has one quantifier, no W, no modulus and no n₀, and is a chain of exact identities in ℂ for binomial sums: \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))\". No instantiation of n₀ turns the first into the second: one is a divisibility statement about W_{9n+6}, the other an equality of complex numbers.",
-      "why": "The printed Theorem 4 says only \"W_{9n+6} ≡ (-1)^{n-1}8 (mod 3^3)\" for every n ≥ 0, and the paper's own mod-3^4 period table makes this sharp (W_{9n+6} − (−1)^{n−1}8 ≡ ±54 mod 81, e.g. W_6=19, W_15, W_24), so claim_19's unbounded modulus 3^{⌊(3n₀+1)/2⌋} (already 3^5 at n₀=n=3) is a false strengthening, not the paper's assertion. claim_1 states no congruence for W_{9n+6} at all, and even as proof-side identities it is wrong: the evaluation giving (−3√−3)^n requires (1−ω^j)^{3n} (since (1−ω)^3 = −3√−3), whereas (1+ω)^{3n} = (−1)^n, so at n=1 its two sides are −3 and 3.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → W (9*n+6) ≡ -(-1:ℤ)^n * 8 [ZMOD 3^((3*n₀+1)/2)]'. Second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ ...)' with no W, no congruence and no n₀.",
-      "why": "Theorem 4 gives only the fixed congruence W_{9n+6}≡(-1)^{n-1}8 mod 3^3 for n≥0, and the paper's table shows the 3-adic difference has exact valuation 3, refuting the exponent (3n₀+1)/2. The second chain is also false: e.g. for n=1 the signed sum is -3 whereas (1/3)∑ω^{2j}(1+ω^j)^{3n}=3, so its (1+ω^j) filter does not match the signed auxiliary sum.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
    }
   },
   "A3306.claim_23": {
@@ -23517,7 +23421,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 524 strong: error code: 524"
     ]
    },
    "differ": {
@@ -23970,7 +23874,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    }
   },
@@ -36490,12 +36394,6 @@
   "A3806s39.claim_1": {
    "original": "Consider an arbitrary symbol $\\mathbf{c}^{\\prime\\prime}\\in C^{\\prime\\prime}.$ Let $\\ell=\\operatorname{Loc}(\\mathbf{c}^{\\prime\\prime}).$ We have $$ \\mathbf{c}^{\\prime\\prime} = \\sum_{i\\in L} \\mathbf{c}_i, $$ where $|L|=\\ell.$"
   },
-  "A3559s2.claim_1": {
-   "original": "Instead of Bethe equations, it is often better to use the Baxter equation \\cite{Baxter:1972wg}\n\\be\n(u^{+})^L\\wQ^{--}+(u^{-})^L\\wQ^{++}\\propto T\\,\\wQ\\,.\n\\ee\nOne demands that $T$ is  a polynomial in $u$. The  demand can be implemented, in style of section~\\ref{sec:magic}, as conditions on the coefficients $c^{(k)}$:\n\\begin{align}\\label{Remainder2}\n0={\\rm Remainder}[\\ (u^{++})^L\\wQ^-+(u^{--})^L\\wQ^+,\\wQ\\ ]\\,.\n\\end{align}"
-  },
-  "A3306s19.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
-  },
   "A3828s23.claim_1": {
    "original": "\\beq\n\\log \\left( 1 + \\frac{S}{N/k^2+1} \\right)  \\leq C_E \\leq\n\\log \\left( 1 + \\frac{k^2 (S+1)}{N-1} \\right)\n\\label{r-0-bounds-bigk}\n\\eeq\nfor $k \\leq 1$.  Here $C_E$ is the entanglement-assisted capacity of the quantum Gaussian channel with average input energy $S$, noise $N$ and attenuation/amplification parameter $k$, given by $C_E = g(S) + g(S') - g(\\frac{D+S' -S -1}{2}) - g(\\frac{D-S' +S -1}{2})$, with $g(S) = (S+1)\\log(S+1) - S \\log(S)$, $S' = k^2 S + N$ for $k \\leq 1$, and $D = \\sqrt{(S + S' + 1)^2 - 4 k^2 S(S+1)}$."
   },
@@ -36917,9 +36815,6 @@
   },
   "A3776s7.claim_1": {
    "original": "Given fixed vectors $v_1\\ldots v_n\\in \\R^d$ and $\\epsilon>0$, let $Q_{k\\times d}$ be a random $\\pm 1/\\sqrt{k}$ matrix (i.e., independent Bernoulli entries) with $k\\ge 24\\log n/\\epsilon^2$. Then with probability at least $1-1/n$\\n\\[(1-\\epsilon)\\|v_i-v_j\\|_2^2\\le \\|Qv_i-Qv_j\\|_2^2\\le (1+\\epsilon)\\|v_i-v_j\\|_2^2\\] for all pairs $i,j\\le n$."
-  },
-  "A3244s18.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
   },
   "A3761s83.claim_1": {
    "original": "Furthermore, as with Theorem~\\ref{thm:upper}, it was conjectured~\\cite{Gal06}\\footnote{The triangle-free assumption was missing in \\cite{Gal06}.} that for all triangle-free $G$,\n\\[\n\\hom(G, H) \\le \\prod_{uv \\in E(G)} \\hom(K_{d_u,d_v}, H)^{1/(d_ud_v)}.\n\\]"
@@ -37869,9 +37764,6 @@
   },
   "A3307s64.claim_1": {
    "original": "The set of all compact elements in $\\Hilb$, denoted $\\Hilb_\\comp$, is a closed and $\\umult$ invariant subspace of $\\Hilb$, as is the set $\\Hilb_{\\wm}$ of weak mixing elements."
-  },
-  "A3832s2.claim_1": {
-   "original": "For each $k \\le n-1$, $f$ obeys $$f(k+1) - f(k) \\ge f(k) - f(k-1).$$ where $f(k) := N^k \\, |T|^{2n-k} \\,[(2n-1) \\ldots (2n-2k+1)] \\, [G(2)]^{k-1} \\, G(2n-2k+2)$, $G = G_{\\tau/(1-\\tau)}$, and $G_u(n) = \\begin{cases} u, & \\text{$\\log u\\le 1 - n$},\\\\ \\exp((n-1)(\\log(n-1)-\\log\\log(1/u)-1)), & \\text{$\\log u > 1-n$}. \\end{cases}$ with $0 < \\tau < 1/2$."
   },
   "A4346.claim_7": {
    "original": "\\label{Kindler-Safra}\nThere is some absolute constant $C_2>0$, so that the following holds. For any $n \\in \\mathbb{N}$, denote by $\\mathcal{A}_n$ the class of all functions either of the form $\\pm \\chi_{i,j}$ for some distinct $i,j \\in [n]$, or of the form \\mbox{$\\pm \\frac{1}{2}(\\chi_{i,j}+\\chi_{j,k}+\\chi_{k,l}-\\chi_{i,l})$}, for some distinct $i,j,k,l \\in [n]$. Let $f:\\{0,1\\}^n \\to \\{-1,1\\}$ be a boolean function, so that \n$W^2(f)\\geq 1-\\delta$. Then $dist(f,\\mathcal{A}_n)<C_2\\delta$.",
@@ -45846,6 +45738,21 @@
   "A7320.claim_1": {
    "original": "Let H be a numerical semigroup. Then 2g(H) \\geq F(H) + t(H).",
    "plain": "H 是 ℕ 的加法子幺半群（0∈H、加法封闭、补集有限）。g(H)=ℕ\\H 的基数，F(H)=补集的最大元，t(H)=PF(H) 的基数，PF(H)={x∈ℤ | x∉H 且对所有 h∈H, h≠0 都有 x+h∈H}。只对真数值半群 H≠ℕ 陈述：H=ℕ 时 F(H) 不存在（补集为空），原文也隐含此约定。"
+  },
+  "A3235s7.claim_1": {
+   "original": "\\sum_{i=1}^{m}h\\biggl(\\frac{x}{\\nu_i}\\biggr) =h\\biggl(\\frac{y}{\\sum_{j=1}^{n}\\mu_{ij}}\\biggr)\\ge \\sum_{j=1}^{n}h\\biggl(\\frac{y}{\\mu_{ij}}\\biggr)\\quad\\text{and}\\quad \\sum_{j=1}^{n}h\\biggl(\\frac{x}{\\tau_j}\\biggr) =h\\biggl(\\frac{y}{\\sum_{i=1}^{m}\\mu_{ij}}\\biggr)\\ge \\sum_{i=1}^{m}h\\biggl(\\frac{y}{\\mu_{ij}}\\biggr)."
+  },
+  "A3244s18.claim_1": {
+   "original": "In fact, for $n\\ge n_0$ W_{9 n+3}\\equiv\\begin{cases} (-1)^{n-1}\\pmod{3^{\\frac{3 n_0+1}{2}}}&\\text{if $n_0$ is odd}; (-1)^{n-1}\\pmod{3^{\\frac{3 n_0}{2}}}&\\text{if $n_0$ is even}. \\end{cases}"
+  },
+  "A3306s19.claim_1": {
+   "original": "In fact, for $n\\ge n_0$ W_{9 n+6}\\equiv\\begin{cases} (-1)^{n-1}8\\pmod{3^{\\frac{3 n_0+1}{2}}}&\\text{if $n_0$ is odd}; (-1)^{n-1}8\\pmod{3^{\\frac{3 n_0}{2}}}&\\text{if $n_0$ is even}. \\end{cases}"
+  },
+  "A3559s2.claim_1": {
+   "original": "Instead of Bethe equations, it is often better to use the Baxter equation (u^+)^L Q^{--} + (u^-)^L Q^{++} ∝ T Q. One demands that T is a polynomial in u. The demand can be implemented, in style of section III, as conditions on the coefficients c^{(k)}: 0 = Remainder[(u^{++})^L Q^- + (u^{--})^L Q^+, Q]."
+  },
+  "A3832s2.claim_1": {
+   "original": "\\begin{lemma}\n\\label{fdiscreteconvex}\n   For each $k \\le n-1$, $f$ obeys \n$$\nf(k+1) - f(k) \\ge f(k) - f(k-1). \n$$\n\\end{lemma}"
   }
  }
 }

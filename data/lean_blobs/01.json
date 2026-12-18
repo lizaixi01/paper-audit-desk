@@ -2288,35 +2288,6 @@
     "at": "2026-12-12T06:05:52Z",
     "passed": true,
     "publish_at": "2026-12-19T06:05:52Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "正文里要有 theorem solution : <目标> := …（检测到 theorem rhs_true，请将其改名为 theorem solution 并核对目标类型）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Lemma 2.2 states: \"For nonnegative integers $p$ and $q$ with $2q \\leq p(p-1)$ and $0 \\leq x \\leq p-1$, the function $f(x)=(x-1) / 2+\\sqrt{2 q-p x+(1+x)^{2} / 4}$ is decreasing with respect to $x$.\" Both versions follow the printed hypotheses without adding an unprinted condition to keep the radicand nonnegative, and they are logically equivalent because both are false (e.g., at $p=2, q=0$: the radicand is $-1 < 0$ at $x=1$, refuting the first, while `Real.sqrt` returning $0$ on negative inputs gives $f(1/2)=-1/4 < 0 = f(1)$, refuting the second).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions faithfully formalize Lemma 2.2, with Audit.A1725 defining f via an existential non-negative square root and Audit.A1725s1 defining f using Real.sqrt, both expressing that f is antitone on [0, p-1].",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A1732.claim_1": {
@@ -12877,36 +12848,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean states, for every n>=1, a conjunction of complex-number equalities between binomial sums over k<n, sums over j<3 involving omega_c, and expressions involving s3 and (-3*s3)^n and (3*s3)^n. The paper result located in the Theorem 4 proof asserts a congruence for the Lehmer-Euler number W_{9n+6}: for n>=n0, W_{9n+6} is congruent to (-1)^{n-1}8 modulo 3^{(3n0+1)/2} when n0 is odd and modulo 3^{3n0/2} when n0 is even. W_n and omega are defined in the Introduction by sum W_n t^n/n! = 3/(e^t+e^{omega t}+e^{omega^2 t}) with omega=(-1+sqrt(-3))/2; the Lean statement contains no W_{9n+6} and no co\n- Lean quantifies over a single integer n with 1<=n and uses the natural-number exponent expression (3:C)^(n-1) in the asserted equalities. The paper assertion quantifies with an additional threshold n0, requires n>=n0, and splits according to the parity of n0, with modulus exponents (3n0+1)/2 in the odd case and 3n0/2 in the even case. Those quantifiers, the parity case split, and the higher-power moduli are absent from the Lean statement.\n- The Lean conclusion is therefore not an equivalent encoding of the printed congruence: it replaces the printed object W_{9n+6} (defined in the Introduction, and appearing in the paper in e.g. Theorem th:9 as W_{9n+6} congruent to (-1)^{n-1}8 modulo 3^3) and the printed modulo relation by unrelated explicit binomial-sum and cube-root-of-unity closed-form identities.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_19 asserts '∀ n₀ n, n₀ ≤ n → W (9*n+6) ≡ -(-1:ℤ)^n * 8 [ZMOD 3^((3*n₀+1)/2)]' over ℤ with no complex sums, whereas claim_1 asserts for '1 ≤ n' a conjunction of ℂ-equalities such as '∑ k ∈ Finset.range n, (Nat.choos",
-     "Type mismatch\n  Iff.rfl\nhas type\n  ?m.2 ↔ ?m.2\nbut is expected to have type\n  Audit.A3244.claim_19 ↔ Audit.A3244s19.claim_1"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They are not even statements about the same object. claim_19 is a 3-adic congruence with an extra universally quantified bound and an unbounded modulus: \"∀ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → W (9*n+6) ≡ -(-1:ℤ)^n * 8 [ZMOD 3^((3*n₀+1)/2)]\". claim_1 has one quantifier and no W, no congruence and no modulus at all, only a conjunction of complex root-of-unity identities: \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))\". Hence no equivalence proof could succeed: the mod-3^k congruence for W_{9n+6} is neither implied by nor implies these ℂ-identities (which are themselves sign-wrong: at n=1 the first conjunct reads -3 = 3).",
-      "why": "The printed Theorem 4 (th:9) asserts only W_{9n+6} ≡ (-1)^{n-1}·8 (mod 3^3) with a fixed modulus, so claim_19's \"∀ n₀ ≤ n … 3^((3*n₀+1)/2)\" over-reads it as divisibility by arbitrarily high powers of three (already false at n = n₀ = 3: W_33 ≡ 19, not 8, mod 3^5 by the paper's own Prop. on {𝒲_{3n} mod 3^5}), while claim_1 formalizes auxiliary complex summation identities rather than the congruence for W_{9n+6} stated in the paper.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → W (9*n+6) ≡ -(-1:ℤ)^n * 8 [ZMOD 3^((3*n₀+1)/2)]' Second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ ∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 2) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) * 8 = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))' — a growing-modulus congruence for W with an extra n₀ quantifier versus pure complex equalities with no W and no congruence.",
-      "why": "The paper gives W_{9n+6} only modulo 3^3, with periodicity mod higher powers fixing its residue (e.g. 19 mod 81), so the first's ∀n₀≤n modulus 3^{(3n₀+1)/2} is invented and false; the signed binomial sums in the proof use the filter (1-ω^j)^{3n}, not the second's (1+ω^j)^{3n} equalling the unsigned sums, so the second is also not the paper's assertion.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
    }
   },
   "A3244.claim_20": {
@@ -12949,36 +12890,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean claim_1 asserts, for every n with 1 \\le n, a conjunction of equalities between sums \\(\\sum_{k<n}\\binom{3n}{3k+1}(-1)^{k-1}\\), sums involving \\(\\binom{3n}{3k+2}\\), roots-of-unity sums in \\(\\omega_c^j(1+\\omega_c^j)^{3n}\\), and closed forms in \\(s_3=\\sqrt3\\,i\\). The paper's located result is instead a recurrence for the Lehmer-Euler number \\(W_{9n+3}\\), namely \\(W_{9n+3}=-\\sum_k \\binom{9n+3}{3k}W_{3k}\\), obtained from Theorem \\ref{prop:ex3}(i). See the Introduction definition of \\(W_n\\) and Theorem \\ref{thm:3property}(i) in \\(\\S2\\).\n- Lean never mentions \\(W_n\\) or \\(W_{9n+3}\\) at all, and does not define them from the paper's generating function or recurrence. Thus the paper's conclusion is missing and replaced by different binomial/root-of-unity equalities; this is not merely an equivalent encoding. See Introduction and Theorem \\ref{thm:3property}(i).\n- The Lean sums range over \\(k\\in\\mathrm{Finset.range\\ }n\\) with summands \\(\\binom{3n}{3k+1}(-1)^{k-1}\\) and \\(\\binom{3n}{3k+2}(-1)^{k-1}8\\). The paper's recurrence sums over \\(k\\) with summands \\(\\binom{9n+3}{3k}W_{3k}\\), with the upper limit given by applying Theorem \\ref{prop:ex3}(i), \\(W_{3N}=-\\sum_{k=0}^{N-1}\\binom{3N}{3k}W_{3k}\\), to \\(N=3n+1\\) (as printed in the located Theorem 4 proof). The index range, binomial entries, sign factors and \\(W_{3k}\\) factors all differ.\n- Lean quantifies over all \\(n\\ge1\\) for the whole conjunction. The located printed recurrence in the Theorem 4 proof is stated for \\(n\\ge2\\) when applying Theorem \\ref{prop:ex3}(i) to \\(W_{9n+3}\\). Hence the quantifier/range hypothesis also differs from the printed result.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_20 has hypothesis `2 ≤ n` and a single integer-valued equation for W(9n+3), while claim_1 has hypothesis `1 ≤ n` and a conjunction of five complex-valued binomial coefficient identities involving cube roots of unit",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "The two statements are not even about the same object. The first (claim_20) is an integer recurrence: \"∀ n : ℕ, 2 ≤ n → W (9*n+3) = -∑ k ∈ range (3*n+2), ((9*n+3).choose (3*k) : ℤ) * W (3*k)\" — a sum over k = 0,…,3n+1. The second (claim_1) never mentions W at all; it is a chain of ℂ-valued roots-of-unity/binomial identities: \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ …\". They differ in quantifier (2 ≤ n vs 1 ≤ n), in the quantities involved (W_{9n+3} vs binomial sums with ωc and s3), and in the summation range (range (3*n+2) vs range n / range 3).",
-      "why": "The only recurrence the paper prints is Theorem 1(i): W_{3n} = -∑_{k=0}^{n-1} C(3n,3k) W_{3k} (n ≥ 1); substituting n → 3n+1 gives W_{9n+3} = -∑_{k=0}^{3n} C(9n+3,3k) W_{3k}, i.e. range (3*n+1), not range (3*n+2) — claim_20's extra term k = 3n+1 is C(9n+3,9n+3)·W_{9n+3} = W_{9n+3} itself, which would force W_{9n+3} = 0 (false, e.g. against the paper's W_{3n} ≡ (-1)^n mod 9). claim_1 is a complex roots-of-unity identity that appears nowhere in the printed paper and moreover fails already at n = 1 (LHS = -3, RHS = 3).",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "first: '∀ n : ℕ, 2 ≤ n → W (9*n+3) = -∑ k ∈ range (3*n+2), ((9*n+3).choose (3*k) : ℤ) * W (3*k)'; second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ ∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 2) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) * 8 = …)' with no W at all",
-      "why": "The Theorem 4 proof as printed gives the W_{9n+3} recurrence with sum k=0..3n+1 under n≥2, which the first statement transcribes. The second replaces it by an unrelated complex alternating-binomial/root-of-unity chain over range n.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T23:13:38Z"
    }
   },
   "A3244.claim_30": {
@@ -13441,7 +13352,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -20372,7 +20283,20 @@
      "readback": "For every even N ≥ 2, the number of orbits (symmetry classes) of the group generated by R, C, A acting on all 2^N binary sequences, cast to ℝ, equals 2^(N−3) + 2^(N/2−2), where N/2 is natural division (exact for even N) and both exponents are integers, so negative exponents denote genuine fractions rather than truncated naturals.",
      "at": "2026-12-14T03:38:28Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 7355,
+    "at": "2026-12-18T17:08:58Z",
+    "module": "Sub.S7355",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   },
   "A3490.claim_6": {
    "original": "Let $x_1, x_2, x_3,$ and $x_4$ be non-zero elements of $F_3^N$. Then the expression $\\sum_{y \\in F_3^N} \\prod_{\\alpha=1}^4 (1_{H_{x_\\alpha}}(y) - \\frac{1}{3}) \\lesssim 3^N$. Moreover it vanishes unless an equality of the form $\\pm x_1 \\pm x_2 \\pm x_3 \\pm x_4 = 0$ holds.",
@@ -22233,7 +22157,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -30436,7 +30360,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -37071,9 +36995,6 @@
   },
   "A2710s2.claim_1": {
    "original": "\\begin{theorem}\\label{theorem:Sinkhorn_to_optimal}\nUnder the regularity conditions (A1-A2), with $R$ and $U$ defined in \\eqref{quan:R} and \\eqref{quan:U} respectively, for $\\eta = \\frac{\\varepsilon}{U}$ and\n\\begin{align*}\nk \\ge 1 +  \\left(\\frac{\\tau U}{\\varepsilon} + 1 \\right) \\biggr[ \\log(8\\eta R \\big) + \\log(\\tau(\\tau+1)) & \\\\\n& \\hspace{- 3 em} + 3\\log (\\frac{U}{\\varepsilon}) \\biggr],\n\\end{align*}\nthe update $X^k$ from Algorithm~\\ref{Algorithm:Sinkhorn} is an $\\varepsilon$-approximation of the optimal solution $\\widehat{X}$ of \\eqref{eq:unbalanced_OT}.\n\\end{theorem}"
-  },
-  "A2223s1.claim_1": {
-   "original": "Digraph $\\widetilde{C}_5''$ | Characteristic polynomial $t^5 - 5t^3 + 5t +2$ | Eigenvalues $2, \\left(\\frac{1 \\pm \\sqrt{5}}{2} \\right)^{(2)}$ (Table \\ref{tab:c5s}, last row); and: If $Y$ is a digraph with $\\Gamma(Y) \\cong C_5$, then the $H$-spectrum of $Y$ is one of the following: $\\left\\{2, \\left(\\frac{-1 \\pm \\sqrt{5}}{2} \\right)^{(2)}\\right\\}$, $\\left\\{0, \\pm \\sqrt{\\frac{5 \\pm \\sqrt{5}}{2}} \\right\\}$, or $\\left\\{2, \\left(\\frac{1 \\pm \\sqrt{5}}{2} \\right)^{(2)}\\right\\}$."
   },
   "A3489s12.claim_1": {
    "original": "|C_k| \\geq \\cases{ \\max \\big(|(N-C_{N-k}) \\bmod 4|, |c_k(s)|-f_k\\big) & if $k \\leq m$, \\\\ \\max (b_k, |c_k(s)|-f_k) & if $m < k < N-m$, }"
@@ -44932,6 +44853,9 @@
   "A7347.claim_3": {
    "original": "Let the real function f(u) and the monotone function g(u) satisfy the conditions: f′(u) is monotone, |f″(u)| ≥ m2 > 0 and |g(u)| ≤ M. Then the estimate holds: ∫_a^b g(u)e(f(u))du ≪ M/√m2.",
    "plain": "第二导数型积分估计（van der Corput 型）。对实函数 f、g 与实数 a≤b，若 f″ 在 [a,b] 上单调（增或减）、g 在 [a,b] 上单调、m2>0、|f″|≥m2、|g|≤M，则 |∫_a^b g(u)e(f(u))du|≤C·M/√m2，C 为绝对常数（用 ∃C, 0≤C 表达）。读法：补 a≤b；f″ 写成 deriv (deriv f)；单调按增或减两种都算。"
+  },
+  "A2223s1.claim_1": {
+   "original": "The last row prints characteristic polynomial t⁵−5t³+5t+2 together with eigenvalue +2."
   }
  }
 }
