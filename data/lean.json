@@ -119725,6 +119725,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7293": {
+   "id": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "issue": 7293,
+   "at": "2026-12-18T14:27:05Z",
+   "version": "v3",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1210899,6 +1210915,166 @@
    "label": "Lemma 5.1",
    "original": "Let $G$ be a connected graph with $n$ vertices. If $n\\ge 10$, then $ex_{con}(n,P_5\\cup P_5)\\le \\max\\{[n,10,5],3n-5\\}$. Moreover if $ex_{con}(n,P_5\\cup P_5)=3n-5$, then $G=(K_2\\cup\\overline{K}_{n-5})+K_3$.",
    "plain": "照印。ex_con 是 n 顶点连通图的最大边数。moreover 一句说的是取等时的极值图：连通、不含 P_5∪P_5、边数为 3n-5 的图必同构于 (K_2∪K̄_{n-5})+K_3。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_1": {
+   "id": "A7293.claim_1",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Theorem 1.1",
+   "original": "Let \\mathbf{s} = (s_1,\\ldots, s_n) be a sequence of positive integers. Then for any 1\\le m \\le n the sequence \\left( p_{m,k}^\\mathbf{s}(z) \\right)_{k=0}^{s_m-1} is interlacing and therefore the polynomial \\widetilde{E}_n^\\mathbf{s}(z) has only real roots.",
+   "plain": "p_{m,k}^\\mathbf{s} 按原文定义：对 e=(e_1,\\ldots,e_m)（e_i\\in[0,s_i)，Lean 里用 (i:Fin m) → Fin(s_{i+1}) 表示，e_0=0、s_0=1 由 Fin.cons 补上）求和 χ(e_m=k)(1+z)^{col'(e)}z^{asc(e)}；asc、col' 按 e_i/s_i 与 e_{i+1}/s_{i+1} 的有理数大小与相等计数。交错按原文的根交错定义（两条实根多项式、正首项，根按降序交错，度数相等或差一），外加 0≪f、f≪0 的约定；序列交错写成 i<j ⇒ f_i≪f_j。实根写成在 ℝ 上分裂（Splits）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_2": {
+   "id": "A7293.claim_2",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Lemma 2.1",
+   "original": "Let \\mathbf{s} = (s_1,s_2,\\ldots, s_n). For 1\\le m \\le n and 0\\leq k< s_m, let t_{m,k}:=\\left\\lceil\\frac{ks_{m-1}}{s_m}\\right\\rceil. The sequence \\left( p_{m,k}^\\mathbf{s}(z) \\right)_{k=0}^{s_m-1} satisfies the recurrence p_{m,k}=z\\sum_{i=0}^{t_{m,k}-1}p_{m-1,i}+(1+z)p_{m-1,t_{m,k}}+\\sum_{i=t_{m,k}+1}^{s_n-1}p_{m-1,i} if s_m\\mid ks_{m-1}, and p_{m,k}=z\\sum_{i=0}^{t_{m,k}-1}p_{m-1,i}+\\sum_{i=t_{m,k}}^{s_m-1}p_{m-1,i} if s_m\\nmid ks_{m-1}, with the initial conditions p_{1,0}^\\mathbf{s}=1+z and p_{1,k}^\\mathbf{s}=z for 1\\le k<s_1.",
+   "plain": "t_{m,k} 用 ⌈ks_{m-1}/s_m⌉=(k·s_{m-1}+s_m-1)/s_m（ℕ 整除）。p_{m,k} 就是 Theorem 1.1 里的定义，s_0=1 作为假设。注意印刷版第一分支末项上界写的是 s_n-1、第二分支是 s_m-1，而参与求和的 p_{m-1,i} 只有 i<s_{m-1}，照印刷版原样保留，疑似笔误（本意应为 s_{m-1}-1）；超出范围的下标 p_{m-1,i} 按定义为 0。初始条件照原文。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_3": {
+   "id": "A7293.claim_3",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Theorem 2.4",
+   "original": "Suppose that \\left( f_i (z)\\right)_{i=1}^{q} is a polynomial sequence with nonnegative coefficients. Define another polynomial sequence \\left( g_i (z) \\right)_{i=1}^{p} by g_i(z) = z \\sum_{j=1}^{t_i-1} f_j(z) + a_i f_{t_i}(z) + \\sum_{j = t_i+1}^{q} f_j(z), where a_k is 1 or 1+z and 1 \\le t_1 \\le \\cdots \\le t_{p} \\le q. Also, if t_i=t_j for some i<j, then a_i=1+z and a_j=1 can not happen at the same time. If the sequence \\left( f_i (z)\\right)_{i=1}^{q} is interlacing, then so is \\left(g_i (z)\\right)_{i=0}^{p}.",
+   "plain": "f 是 Fin q → ℝ[X] 的序列，g_i 按原文公式 X·Σ_{j<t_i-1}f_j + a_i·f_{t_i} + Σ_{j>t_i}f_j 定义（下标从 1 起，Lean 里换成 0 起）。t 单调不减、a_i 只能是 1 或 1+X、t_i 相同时不允许前者 1+X 后者 1。“非负系数”写成每个系数 ≥0。结论原文写 (g_i)_{i=0}^{p}，下标疑似笔误，按定义里的 i=1..p 处理。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_4": {
+   "id": "A7293.claim_4",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Theorem 3.1",
+   "original": "For any positive integer n, the binomial Eulerian polynomial \\widetilde{A}_{n}(z) has only real roots.",
+   "plain": "A_m 是欧拉多项式 Σ_{π∈S_m} z^{des π}，des 按 π_i>π_{i+1}（i=1..m-1）计数；\\widetilde{A}_n(z)=1+zΣ_{m=1}^n C(n,m)A_m(z) 照原文第 1 页的定义。结论是 \\widetilde{A}_n 只有实根（在 ℝ 上分裂）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_5": {
+   "id": "A7293.claim_5",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Theorem 3.2",
+   "original": "For positive integers n, r with r \\ge 2 we have that \\widetilde{A}^+_{n,r}(z) \\ll \\widetilde{A}^-_{n,r}(z) and hence \\widetilde{A}_{n,r}(z) = \\widetilde{A}^+_{n,r}(z) + \\widetilde{A}^-_{n,r}(z) has only real roots.",
+   "plain": "\\widetilde{A}^{\\pm}_{n,r} 按原文 (wA±)：Σ_{k=0}^n C(n,k)(1+z)^{n-k}d^{\\pm}_{k,r}(z)。d^{\\pm} 的定义论文没有展开（引自 Athanasiadis 的对称分解），这里取论文 Lemma 3.3 证明中给出的组合式 d^{\\pm}_{n,r}(z)=Σ_{σ∈(Z_r≀S_n)^{\\pm}, S_σ=∅} z^{des σ}（(Z_r≀S_n)^{\\pm} 指末位颜色为 0 / 非 0）。\\widetilde{A}_{n,r}(z)=Σ_{m=0}^n C(n,m)z^{n-m}A_{m,r}(z) 照原文。命题是三个合取：\\widetilde{A}^+≪\\widetilde{A}^-、\\widetilde{A}=\\widetilde{A}^++\\widetilde{A}^-、\\widetilde{A} 只有实根。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_6": {
+   "id": "A7293.claim_6",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Lemma 3.3",
+   "original": "For positive integers n and r, we have that \\widetilde{A}^+_{n,r}(z) := \\sum_{w \\in (\\ZZ_r \\wr \\fS_n)^+} (1+z)^{\\bad (w)} z^{\\des(w)}, \\widetilde{A}^-_{n,r}(z) := \\sum_{w \\in (\\ZZ_r \\wr \\fS_n)^-} (1+z)^{\\bad (w)} z^{\\des(w)}.",
+   "plain": "左侧 \\widetilde{A}^{\\pm}_{n,r} 同 Theorem 3.2。bad 元素按原文定义：σ=π^c，i∈[n]，j 为 i 在 π 中的位置，要求 (1) π_j<π_k 对所有 k>j，(2) π_{j-1}<π_k 对所有 k>j-1，(3) π_j 与 π_{j-1} 同色，约定 π_0=0、c_0=0。右侧按末位颜色是否为 0 分 ^+ / ^-。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_7": {
+   "id": "A7293.claim_7",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Lemma 3.4",
+   "original": "For positive integers n and r, we have that \\widetilde{A}^+_{n,r}(z) = p_{n,0}^\\mathbf{s}(z) and \\widetilde{A}^-_{n,r}(z) = \\sum_{k=1}^{r-1} p_{n,k}^{\\mathbf{s}}(z), where \\mathbf{s}= (rn,\\ldots, 2r,r). In particular, \\widetilde{A}^+_{n,r}(z) = \\widetilde{E}_{n-1}^{(rn,\\ldots, 2r)}(z).",
+   "plain": "s=(rn,\\ldots,2r,r) 即 s_i=(n-i+1)r（1≤i≤n）、s_0=1。\\widetilde{A}^{\\pm} 同 Theorem 3.2，p、\\widetilde{E} 同 Theorem 1.1。最后一行的 (rn,\\ldots,2r) 长 n-1，取 s'_i=(n-i+1)r（1≤i≤n-1）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7293.claim_8": {
+   "id": "A7293.claim_8",
+   "form": "A7293",
+   "paper": "1902.01278",
+   "user": "ff66ccff",
+   "label": "Lemma 3.7",
+   "original": "Let r be a positive integer. Suppose that f(z) and g(z) are two polynomial with nonnegative coefficients satisfying \\left(1+z+\\dots+z^{r}\\right) f(z) = g(z). If the sequence \\left(f^{\\langle r, r-1 \\rangle}(z), \\ldots, f^{\\langle  r,1 \\rangle}(z), f^{\\langle r,0 \\rangle}(z)\\right) is interlacing, then so is \\big( g^{\\langle r, r-1 \\rangle}(z), \\ldots, g^{\\langle  r,1 \\rangle}(z), g^{\\langle r,0 \\rangle}(z) \\big).",
+   "plain": "f^{\\langle r,i\\rangle} 是唯一分解 f(z)=Σ_{i=0}^{r-1} z^i f^{\\langle r,i\\rangle}(z^r) 的分量；Lean 里按系数抽取写成 f^{\\langle r,i\\rangle}=Σ_{m≡i (mod r)} a_m z^{m/r}。序列 (f^{\\langle r,r-1\\rangle},\\ldots,f^{\\langle r,0\\rangle}) 用 Fin r 下标 i ↦ f^{\\langle r,r-1-i\\rangle} 表示。1+z+⋯+z^r 写成 Σ_{j<r+1}X^j。f、g 取 ℝ[X]，非负系数是假设。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
