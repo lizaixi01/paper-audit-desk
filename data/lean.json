@@ -119601,6 +119601,35 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7280": {
+   "id": "A7280",
+   "paper": "1103.5728",
+   "user": "ff66ccff",
+   "issue": 7280,
+   "at": "2026-12-18T13:35:40Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Corollary 1.3",
+     "why": "需要『数域 K 的 Galois 闭包 L 的 Galois 群同构于 S_n』、K 的签名 (r,s)、K 的判别式平方自由并按 [-N,N] 内不同判别式计数。Mathlib 有 NumberField.discr 与 InfinitePlace.IsReal/IsComplex，但没有把数域 K 的 Galois 闭包作为对象、取其 Galois 群并与对称群 S_n 比较的接口（Polynomial.Gal 只对多项式的分裂域，且数域判别式与生成多项式判别式不同），也没有数域签名与按判别式计数的现成表述，无法忠实写出。"
+    },
+    {
+     "label": "Corollary 1.4",
+     "why": "需要『存在无穷多个实二次域，在 S 中素数处不分歧，并且容许一个在所有有限与无限素点都不分歧的 A_n-扩张』。Mathlib 没有数域扩张的 A_n-扩张概念，也没有在全部有限与无限素点不分歧的概念（只有 Dedekind 域的理想分歧指数与代数几何里的形式不分歧态射），无法忠实表述。"
+    },
+    {
+     "label": "Lemma 3.1",
+     "why": "印刷版只要求 I 为非空开区间。I 无界时 S_N 无限，印刷的比值 #(平方自由)/#S_N 无定义；Mathlib 对无限集的基数取默认值（Set.ncard = 0），照写会落进默认值陷阱，而加 I 有界前提又超出印刷版，故无法忠实写出该极限。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1206278,6 +1206307,106 @@
    "label": "Theorem 6",
    "original": "For n large, there exists a family of 2^{floor(n/13)} non-isomorphic, mutually cospectral graphs with respect to the matrix A + tD.",
    "plain": "照原文。读法：同上，家族大小 2^(n/13)，图在 Fin (13*(n/13)) 上；对每个实数 t 和任意一对成员，A + tD 的特征多项式相等。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7280.claim_1": {
+   "id": "A7280.claim_1",
+   "form": "A7280",
+   "paper": "1103.5728",
+   "user": "ff66ccff",
+   "label": "Theorem 1.1",
+   "original": "\\begin{theorem}\\label{T:squarefree} Let $n \\geq 2$ be an integer, let $r,s$ be nonnegative integers with $r + 2s = n$, and let $S$ be a finite set of primes. Then there exist infinitely many monic irreducible polynomials $P(x)$ of degree $n$ with integer coefficients having exactly $r$ real roots, such that $\\Delta(P)$ is squarefree and not divisible by any of the primes in $S$. More precisely, for some $c>0$ (depending on $n$ and $S$), the number of distinct squarefree discriminants produced in the range $[-N, N]$ is at least $cN^{1/(n-1)}$.\\end{theorem}",
+   "plain": "编码：P 取 ℤ[X]。goodPoly 要求 P.Monic、natDegree = n、Irreducible、实根数恰为 r（对 P 在 ℝ 上的 roots 去重计数；不可约时根都是单根，故即印刷版的 r 个实根）、判别式 Squarefree（Mathlib 的 Polynomial.discr 在首一多项式上正是印刷版的 Δ(P) = ∏(r_i−r_j)²）且不被 S 中任何素数整除。S 写成 Finset ℕ 并假设逐元素为素数；r,s 的非负性由 ℕ 表示，r + 2s = n 照写。后半句（more precisely）照写为：存在 c > 0，对每个 N，区间 [-N,N] 内 goodPoly 产生的不同判别式集合 discSet 的基数至少为 c·N^{1/(n−1)}（实数幂）。c 的依赖项 n、r、S 都在量词之内。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7280.claim_4": {
+   "id": "A7280.claim_4",
+   "form": "A7280",
+   "paper": "1103.5728",
+   "user": "ff66ccff",
+   "label": "Proposition 2.1",
+   "original": "\\begin{prop}\\label{P:squarefree} Let $n \\geq 2$ be an integer and let $S$ be a finite set of primes. Then there exist infinitely many monic irreducible polynomials $P(x)$ of degree $n$ with integer coefficients such that $\\Delta(P)$ is squarefree and not divisible by any of the primes in $S$. More precisely, for some $c>0$ (depending on $n$ and $S$), the number of distinct discriminants produced in the range $[-N, N]$ is at least $cN^{1/(n-1)}$.\\end{prop}",
+   "plain": "编码：与定理 1.1 相同，但去掉实根条件。goodPolySF 要求 P.Monic、natDegree = n、Irreducible、判别式 Squarefree 且不被 S 中素数整除；S 为 Finset ℕ 且逐元素 Prime。后半句照写为：存在 c > 0，对每个 N，[-N,N] 内产生的不同判别式个数至少 c·N^{1/(n−1)}。印刷版此处只说 distinct discriminants（未写 squarefree），因所有值已由前提平方自由，discSetSF 仍只收 goodPolySF 的判别式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7280.claim_5": {
+   "id": "A7280.claim_5",
+   "form": "A7280",
+   "paper": "1103.5728",
+   "user": "ff66ccff",
+   "label": "Lemma 2.2",
+   "original": "\\begin{lemma}\\label{L:squarefree sieve1} Let $m$ be a positive integer. Suppose that $c_1,d_1,\\dots,c_k,d_k \\in \\ZZ$ are such that the polynomial $A(x) = (c_1 x + d_1) \\cdots (c_k x + d_k)$ is squarefree. For $p$ prime, put $$a(p) = \\frac{\\#\\{x \\in \\{0,\\dots,p^2-1\\}: A(x) \\not\\equiv 0 \\pmod{p^2}\\}}{p^2}$$ Suppose that $a(p) > 0$ for all $p$. Then $$\\lim_{N \\to \\infty} \\frac{\\#\\{x \\in \\{-N, \\dots, N\\}: A(x) \\mbox{ is squarefree}\\}}{2N+1} = \\prod_p a(p) > 0.$$\\end{lemma}",
+   "plain": "编码：c, d : ℕ → ℤ 给出 c_1..c_k、d_1..d_k（Lean 下标从 0 起，取 i < k）。A 的两种用法分别编码为整数值 linProd 与整系数多项式 linProdPoly；平方自由用 Mathlib 的 Squarefree（ℤ[X] 与 ℤ 上，单位为 ±1）。a(p) 用 Finset.range (p^2) 上 A(x) 不被 p^2 整除的个数除以 p^2（实数）编码；a(p) > 0 只对素数要求。极限照写为 Tendsto (fun N => 平方自由个数/(2N+1)) atTop (𝓝 (∏' p : Nat.Primes, a(p)))，并合取 ∏' > 0；∏' 是 Mathlib 的无穷乘积 tprod。印刷版中未使用的 m 照写为 0 < m。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7280.claim_6": {
+   "id": "A7280.claim_6",
+   "form": "A7280",
+   "paper": "1103.5728",
+   "user": "ff66ccff",
+   "label": "Lemma 2.3",
+   "original": "\\begin{lemma}\\label{L:irreducible} Let $p_0$ be a prime not dividing $n(n-1)$. Then there exist infinitely many primes $p_1$ modulo which the polynomial $R(x) = x^n - p_0^{n-1}x + p_0$ is irreducible and its derivative $R'(x) = nx^{n-1} - p_0^{n-1}$ splits into distinct linear factors.\\end{lemma}",
+   "plain": "编码：R 写成整系数多项式 X^n − C(p_0^{n−1})·X + C p_0，再模 p_1 化为 Rmod。不可约模 p_1 写成 Irreducible (Rmod n p0 p1)。R′ 分解为互不相同的线性因子写成：存在单射 r : Fin (n−1) → ZMod p_1，使 R′ 的像等于 C n · ∏ (X − C (r i))，这正是印刷版 R′(x) = n∏(x − r_i) 且 r_i 互异。存在无穷多个素数 p_1 写成该素数集合 Set.Infinite。n ≥ 2 是全文固定约定，故带上；p_0 ∤ n(n−1) 照写。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7280.claim_7": {
+   "id": "A7280.claim_7",
+   "form": "A7280",
+   "paper": "1103.5728",
+   "user": "ff66ccff",
+   "label": "Lemma 2.4",
+   "original": "\\begin{lemma}\\label{L:distinct values} For any field $F$ of characteristic zero, there exist $a_1,\\dots,a_{n-1} \\in F$ such that the values $P_{a,0}(a_1/n), P_{a,0}(a_2),\\dots,P_{a,0}(a_{n-1})$ are pairwise distinct.\\end{lemma}",
+   "plain": "编码：F 为特征零域（Field + CharZero）。Q_a 与 P_{a,b} 按式 (1.1) 定义；特征零域上的积分用形式原函数 antideriv（∑ q_k x^{k+1}/(k+1)，常数项 0）表示，它正是 ∫₀ˣ。a : ℕ → F 表示 a_1..a_{n−1}；第 i 个取值点 valPt i 在 i = 1 时取 a_1/n，其余取 a_i。结论为这 n−1 个值两两不同；n ≥ 2 是全文固定约定，故带上。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
