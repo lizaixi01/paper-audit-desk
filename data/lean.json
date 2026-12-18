@@ -118058,6 +118058,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A6791": {
+   "id": "A6791",
+   "paper": "1208.5846",
+   "user": "ff66ccff",
+   "issue": 6791,
+   "at": "2026-12-18T04:59:41Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1176330,6 +1176346,86 @@
      "effort": "unknown"
     }
    },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6791.claim_1": {
+   "id": "A6791.claim_1",
+   "form": "A6791",
+   "paper": "1208.5846",
+   "user": "ff66ccff",
+   "label": "Theorem 1",
+   "original": "|S(T)| \\leq 0.111 \\log T + 0.275 \\log\\log T + 2.450, for T \\geq e.",
+   "plain": "对所有实数 T ≥ e，|S(T)| ≤ 0.111 log T + 0.275 log log T + 2.450。S(T) 是临界线上 ζ 的辐角除以 π；Lean 里用标准关系 N(T) = θ(T)/π + 1 + S(T) 把它定义为 S(T) = N(T) - θ(T)/π - 1，其中 N(T) 是 0 < Re ρ < 1、0 < Im ρ < T 的 ζ 零点按重数计的总数，θ(T) = Im log Γ(1/4 + iT/2) - (T/2) log π 取 θ(0)=0 的连续分支。这正是论文 (N2) 给出的 S(T)（πN(T) = Δ_C arg π^{-s/2} + Δ_C arg s(s-1) + Δ_C arg Γ(s/2) + πS(T)）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6791.claim_2": {
+   "id": "A6791.claim_2",
+   "form": "A6791",
+   "paper": "1208.5846",
+   "user": "ff66ccff",
+   "label": "Corollary 1",
+   "original": "For T\\geq T_{0}\\geq e \\bigg|N(T) - \\frac{T}{2\\pi}\\log\\frac{T}{2\\pi e } -\\frac{7}{8}\\bigg| \\leq 0.111 \\log T + 0.275 \\log\\log T + 2.450 + \\frac{0.2}{T_{0}}.",
+   "plain": "对所有实数 T、T0，若 T ≥ T0 ≥ e，则 |N(T) - (T/2π) log(T/(2πe)) - 7/8| ≤ 0.111 log T + 0.275 log log T + 2.450 + 0.2/T0。N(T) 按论文定义：0 < Re ρ < 1 且 0 < Im ρ < T 的 ζ 零点 ρ 按重数计的总数。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6791.claim_3": {
+   "id": "A6791.claim_3",
+   "form": "A6791",
+   "paper": "1208.5846",
+   "user": "ff66ccff",
+   "label": "Lemma 2",
+   "original": "(i) Let N be a positive integer and let T\\geq T_{0}\\geq 1. Suppose that |\\Delta_{+}\\arg a(s) + \\Delta_{-}\\arg a(s)| < E, where E = E(\\delta, T_{0}). If there are n zeroes of \\Re a(\\sigma + iT)^{N} for \\sigma \\in [\\frac{1}{2}, \\sigma_{1}], then there are at least n-1 - [N E/\\pi] zeroes in \\sigma \\in [1-\\sigma_{1}, \\frac{1}{2}]. (ii) Denote the zeroes in [\\frac{1}{2}, \\sigma_{1}] by \\rho_{\\nu} = a_{\\nu} + iT where \\frac{1}{2} \\leq a_{n} \\leq a_{n-1} \\leq \\cdots \\leq \\sigma_{1}, and the zeroes in [1-\\sigma_{1}, \\frac{1}{2}] by \\rho_{\\nu}' = a_{\\nu}' + iT where 1-\\sigma_{1} \\leq a_{1}' \\leq a_{2}' \\leq \\cdots \\leq \\frac{1}{2}. Then a_{\\nu} \\geq 1-a_{\\nu}', for \\nu = 1, 2, \\ldots, n-1 - [NE/\\pi], and, if \\sigma_{1} = \\frac{1}{2} + \\sqrt{2}(\\eta + \\frac{1}{2}), then \\prod_{\\nu = 1}^{n} |1 + \\eta - a_{\\nu}| \\prod_{\\nu = 1}^{n -1 - [NE/\\pi]} |1 + \\eta - a_{\\nu}'|\\leq (\\tfrac{1}{2} + \\eta)^{2n-1 - [NE/\\pi]}.",
+   "plain": "设 a(s) = (s-1)ζ(s)，N 为正整数，T ≥ T0 ≥ 1，δ > 0，0 < η ≤ 1/2（论文全局约定），E = E(δ,T0)。(i) 若 |Δ+ arg a(s) + Δ- arg a(s)| < E（Δ± 是在 σ 从 1/2 变到 1/2±δ 时的辐角变化，Lean 用极坐标形式连续提升 a(σ+iT) 的辐角 θp、θm 的端点差编码），且 Re a(σ+iT)^N 在 [1/2, σ1] 上恰有 n 个零点（u 是完整、互异、按降序排列的列表），则 [1-σ1, 1/2] 上至少有 n-1-[NE/π] 个零点：左列表 v 的条数 n' 满足 n-1-[NE/π] ≤ n'。这里 [NE/π] 取 Nat.floor (N * E δ T0 / π)，计数写成整数，所以 n-1-[NE/π] ≤ 0 时 (i) 与配对自动成立。(ii) 若 v 是左侧全部零点按升序的完整列表，则对每个 ν = 1,..., n-1-[NE/π] 有 a_ν ≥ 1 - a'_ν（即 1 - v ν ≤ u ν），且当 σ1 = 1/2 + √2(η+1/2) 时印刷版的乘积不等式 (finalae) 成立（左侧第二乘积只取前 n-1-[NE/π] 个 a'_ν，计数为负时按空乘积）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6791.claim_4": {
+   "id": "A6791.claim_4",
+   "form": "A6791",
+   "paper": "1208.5846",
+   "user": "ff66ccff",
+   "label": "Lemma 1 (intended)",
+   "original": "\\log\\frac{R^{n}}{|r_{1} r_{2} \\cdots r_{n}|} = \\frac{1}{2\\pi}\\int_{0}^{2\\pi} \\log f(a+ Re^{i\\phi})\\, d\\phi - \\log |f(a)|.",
+   "plain": "照印刷版：被积函数是 log f（复对数），不是 log |f|。等式按复数的等号写：左边的 log(R^n/|r1...rn|) 与末项 log|f(a)| 由实数嵌入复数。f 在 |z-a| ≤ R 上解析（R > 0）、f(a) ≠ 0，z_1,...,z_n 是圆盘内全部零点且按重数列出（用除子条件）。这看起来是原文的笔误，Jensen 公式的本意应是 log|f|；按 as_printed 规则这里保留印刷版，不另写本意版。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
    "view": {
     "equiv": false,
     "confirmed": false,

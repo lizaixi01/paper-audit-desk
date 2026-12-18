@@ -1455,8 +1455,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1152,
-   "todo": 13,
-   "wait": 577,
+   "todo": 12,
+   "wait": 580,
    "done": 160,
    "act_papers": 20,
    "claimed": 0,
@@ -4468,15 +4468,24 @@
      "title": "An improved upper bound for the argument of the Riemann zeta-function on the critical line II",
      "rows": [
       {
-       "id": "A2905.claim_17",
-       "k": "disputed",
-       "label": "Lemma 1 (intended)",
-       "why": "The printed (JF1) is \"\\log\\frac{R^n}{|r_1\\cdots r_n|}=\\frac1{2\\pi}\\int_0^{2\\pi}\\log f(a+Re^{i\\phi})d\\phi-\\log|f(a)|\", with log f, not log|f|, in the integrand. This claim silently corrects that evident misprint to the intended real Jensen formula. The correction is mathematically right, but per the "
+       "id": "A6791.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
       },
       {
-       "id": "A6078.claim_2",
+       "id": "A6791.claim_2",
        "k": "pending",
        "label": "Corollary 1"
+      },
+      {
+       "id": "A6791.claim_3",
+       "k": "pending",
+       "label": "Lemma 2"
+      },
+      {
+       "id": "A6791.claim_4",
+       "k": "pending",
+       "label": "Lemma 1 (intended)"
       },
       {
        "id": "A2905.claim_5",
@@ -4554,7 +4563,7 @@
        "id": "A2759.claim_1",
        "label": "Theorem 1",
        "why": "The paper states 'Theorem 1 |S(T)| ≤ 0.111 log T + 0.275 loglog T + 2.450, for T ≥ e.' The Lean proposition is only a conditional assembly lemma with arbitrary S,A,B,C and an added small-height hypothesis; it does not state the printed unconditional theorem for the actual zeta argument function S.",
-       "replacement": "A6078",
+       "replacement": "A6791",
        "matched": true
       },
       {
@@ -4610,21 +4619,21 @@
        "id": "A2759.claim_2",
        "label": "Corollary 1",
        "why": "The printed Corollary says 'For T ≥ T0 ≥ e ... |N(T)-...-7/8| ≤ ... + 0.2/T0' for the actual zero-counting N and argument S. The Lean statement instead quantifies over arbitrary S and N and assumes the needed estimates as hypotheses.",
-       "replacement": "A6078",
+       "replacement": "A6791",
        "matched": true
       },
       {
        "id": "A2759.claim_3",
        "label": "Lemma 1",
        "why": "The printed Jensen formula writes (1/(2π)) ∫ log f(a+Re^{iφ}) dφ, without the absolute value, while the Lean uses Real.log |f|. This is a silent correction of the printed missing modulus, so it is not as printed.",
-       "replacement": "A2905",
+       "replacement": "A6791",
        "matched": true
       },
       {
        "id": "A2759.claim_4",
        "label": "Lemma 2",
        "why": "The printed Lemma 2 requires N to be a positive integer and uses the actual argument-change quantity |Δ_+ arg a(s)+Δ_- arg a(s)|<E, with E=E(δ,T0), not arbitrary dp,dm and not the later estimate E≤4.4/T0. It also implicitly counts zeros rather than using arbitrary real functions and variables.",
-       "replacement": "A6078",
+       "replacement": "A6791",
        "matched": true
       },
       {
@@ -4666,33 +4675,47 @@
        "id": "A2905.claim_1",
        "label": "Theorem 1",
        "why": "The paper states unconditionally that \"|S(T)| \\leq 0.111\\log T + 0.275\\log\\log T + 2.450, for T \\geq e.\" The Lean statement instead adds an arbitrary sigma1 and theta1, theta2, theta3 with polar and continuity hypotheses, and never identifies their combination with S(T) or assumes the relevant functions are nonzero on the contours so their argument differences are the ones in the paper. It is therefore a conditional branch statement, not Theorem 1 as printed.",
-       "replacement": "A6078",
+       "replacement": "A6791",
+       "matched": true
+      },
+      {
+       "id": "A2905.claim_17",
+       "label": "Lemma 1 (intended)",
+       "why": "The printed (JF1) is \"\\log\\frac{R^n}{|r_1\\cdots r_n|}=\\frac1{2\\pi}\\int_0^{2\\pi}\\log f(a+Re^{i\\phi})d\\phi-\\log|f(a)|\", with log f, not log|f|, in the integrand. This claim silently corrects that evident misprint to the intended real Jensen formula. The correction is mathematically right, but per the as-printed rule it is not a faithful formalization of the printed Lemma 1.",
+       "replacement": "A6791",
        "matched": true
       },
       {
        "id": "A2905.claim_2",
        "label": "Corollary 1",
        "why": "The paper states Corollary 1 unconditionally: \"For T\\geq T_0\\geq e\" the displayed N(T) bound holds. The Lean version makes it conditional on the same extra theta-branch hypotheses and, unlike claim_1, does not even assume any bound identifying those theta combinations with S(T). Thus it is weaker than, and not exactly, the printed corollary.",
-       "replacement": "A6078",
+       "replacement": "A6791",
        "matched": true
       },
       {
        "id": "A2905.claim_4",
        "label": "Lemma 2",
        "why": "Lemma 2(i) says: \"If there are n zeroes of \\Re a(\\sigma+iT)^N for \\sigma\\in[1/2,\\sigma_1], then there are at least n-1-[NE/\\pi] zeroes in \\sigma\\in[1-\\sigma_1,1/2],\" and (ii) orders all the zeroes and asserts a_\\nu\\ge1-a_\\nu'. The Lean only assumes the u_j are some zeroes, not the complete list, and concludes merely that some m-element subset v exists with the pairing, weakening the printed ordered enumeration; the cast equality for m also excludes negative-count cases. Hence it is not Lemma 2 a",
-       "replacement": "A6078",
+       "replacement": "A6791",
+       "matched": true
+      },
+      {
+       "id": "A6078.claim_2",
+       "label": "Corollary 1",
+       "why": "",
+       "replacement": "A6791",
        "matched": true
       }
      ],
      "stages": [
       0,
-      2,
+      4,
       1,
       12,
       0
      ],
-     "todo": 1,
-     "wait": 14,
+     "todo": 0,
+     "wait": 17,
      "done": 0,
      "act": true
     },
