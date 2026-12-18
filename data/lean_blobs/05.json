@@ -1892,6 +1892,30 @@
      "why": "The proposition asserts that the integer vectors g_{i,F} generate the local cone of P_n^y at face F. A faithful statement requires the paper-specific generalized permutohedron, nested-complex face data, local-cone and normal-fan definitions; these structures are not available in Mathlib, so replacing them with an unrelated cone statement would not formalize the printed claim."
     }
    ]
+  },
+  "A7315": {
+   "skipped": [
+    {
+     "label": "Theorem 4.1",
+     "why": "这条只断言：当固定/无约束边构成圈秩 r 的图时，min-cost circulation 可在 O(m) 时间内求出（m 为边数），是算法的渐近运行时间界（证明依赖 Megiddo 常数维线性规划与 Zemel 的算法）。Lean 4 + Mathlib 没有 Word-RAM/图灵机的计步复杂度框架，也没有形式化的 min-cost flow 算法及其运行时间分析，无法忠实写出这个 O(m) 时间界；硬编码一个人工计费模型会改变原命题含义。"
+    },
+    {
+     "label": "Lemma 4.2",
+     "why": "这条是合取：圈秩 r 的图中 ‖f‖∞ ≤ k 的 circulation 至多 (2k+1)^r 个，且可在 O((2k+1)^r m) 时间内全部求出。计数上界可以写成纯组合命题，但后半是算法运行时间界，Mathlib 没有计算复杂度模型，无法忠实写出；只写前半会弱化原命题，故整条跳过。"
+    },
+    {
+     "label": "Corollary 4.3",
+     "why": "这条是合取：给定 min-cost circulation f，满足 ‖f−g‖∞ ≤ r 的 circulation g 至多 O((2r+1)^r) 个，且可在 O((2r+1)^r m) 时间内求出。与 Lemma 4.2 相同，时间界部分没有可用的复杂度框架，只写计数部分会弱化原命题，故整条跳过。"
+    },
+    {
+     "label": "Theorem 4.4",
+     "why": "这条只断言：对混合图 G = (V, E ∪ R)，给定弧上流量为 1 的 circulation f，在 [f] 中求 min-cost tour 需 O(p + 2^k MST(m)) 时间（m = |E|，p = |R|，k 为 B 的 branch 顶点数，MST(m) 是原文抽象的、未定义的运行时间函数）。Mathlib 没有计算复杂度/计步模型，也没有形式化的 Steiner tree 算法运行时间分析，无法忠实写出该时间界。"
+    },
+    {
+     "label": "Theorem 4.5",
+     "why": "主定理，只断言：n 个顶点、p 个请求的 SCP(H) 可在 O(MST(n) + p) 时间内求解。MST 是原文抽象的运行时间函数，Mathlib 没有计算复杂度模型与 MST 运行时间的形式化，无法忠实表达这个渐近时间界；其证明中的组合内容（枚举与 Steiner tree 归约）本身也没有可用的形式化框架。"
+    }
+   ]
   }
  },
  "claims": {
