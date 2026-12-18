@@ -119476,6 +119476,71 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7068": {
+   "id": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "issue": 7068,
+   "at": "2026-12-18T09:59:58Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Proposition 1.15",
+     "why": "λ1(M)=inf{∫_M‖df‖²/∫_M|f|² | f∈C^∞(M), ∫_M f=0} 是闭 Riemann 流形上 Laplace–Beltrami 算子的第一非零特征值的变分公式；Mathlib 没有闭 Riemann 流形上的 Laplace–Beltrami 算子与 λ1(M) 的谱定义，无法忠实写出。"
+    },
+    {
+     "label": "Theorem 1.17",
+     "why": "Cheeger 不等式 λ1(M) ≥ h²(M)/4 需要流形的 Cheeger 常数 h(M)（用 (n−1) 维子流形切开流形）与 λ1(M)；Mathlib 没有这些定义。"
+    },
+    {
+     "label": "Theorem 1.18",
+     "why": "Buser 不等式需要 Ricci 曲率 R(M)、λ1(M) 与 h(M)；Mathlib 没有 Ricci 曲率与流形谱几何的形式化。"
+    },
+    {
+     "label": "Theorem 1.19",
+     "why": "Shalom 定理把 (τ) 与射影极限 Γ̂_L 上唯一的 Γ-不变平均等价；Mathlib 没有 L∞(G) 上的不变平均与关于子群链的射影极限的形式化。"
+    },
+    {
+     "label": "Theorem 1.20",
+     "why": "七条等价条件混合了酉表示、(τ)、Cayley 图 expander、流形的 h(M) 与 λ1(M)、以及不变平均；后两者 Mathlib 没有定义，整条无法忠实写出。"
+    },
+    {
+     "label": "Theorem 2.1",
+     "why": "随机 (n,k)-图几乎没有非平凡特征值超过 2√(k−1)+ε 的命题需要随机 k-正则图的概率模型与概率极限；本次没有完成该模型的忠实形式化，故未提交。"
+    },
+    {
+     "label": "Theorem 2.3",
+     "why": "需要简单 Lie 群、格（lattice）与性质 (T) 的形式化；Mathlib 没有一般 Lie 群及其格的 Kazhdan 性质。"
+    },
+    {
+     "label": "Corollary 2.4",
+     "why": "需要对 SLn(ℤ) 的固定生成集及其在 SLn(ℤ/pℤ) 中的像证明一致谱隙；本次没有完成 SLn 约化与一致 expander 陈述的忠实形式化。"
+    },
+    {
+     "label": "Theorem 2.6",
+     "why": "需要自由环 ℤ⟨x1,…,xr⟩ 上的初等群 E_n(R) 及其性质 (T)；Mathlib 没有 E_n(R) 的定义。"
+    },
+    {
+     "label": "Corollary 2.7",
+     "why": "需要对所有素数幂 q 的有限域 F_q 与 SLn(F_q) 的一致生成集陈述；本次没有完成素数幂有限域与一致 expander 的忠实形式化。"
+    },
+    {
+     "label": "Lemma 2.9",
+     "why": "需要把群族、统一生成集、有界积（每个群是至多 m 个同态像的集合积）都形式化；本次没有完成这套依赖类型群族结构。"
+    },
+    {
+     "label": "Theorem 2.10",
+     "why": "需要有限单群分类中 Lie 型群的完整列表（含排除 Suzuki 群）与有界积；Mathlib 没有该分类的形式化。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1181811,6 +1181876,186 @@
      "effort": "unknown"
     }
    },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_1": {
+   "id": "A7068.claim_1",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.3",
+   "original": "\\frac{h(X)}{k} \\le \\vare (X) \\le h (X)",
+   "plain": "对有限无向图 X（邻接矩阵 A，允许重边与自环，按行和定义 k-正则），若 k>0，则 Cheeger 常数 h(X) 满足 h(X)/k ≤ ε(X) ≤ h(X)。这里 ε(X) 是使 X 成为 ε-expander 的最大 ε（本文件取集合 {ε | 0<ε 且 X 是 ε-expander} 的上确界）；h(X) 是对所有把顶点集分成两个非空部分的划分 V=Y1⊔Y2 取 |E(Y1,Y2)|/min(|Y1|,|Y2|) 的最小值。按原文，∂Y 是顶点边界（与 Y 相邻且在 Y 外的顶点），ε-expander 只对 |Y|≤|V|/2 的 Y 要求 |∂Y|≥ε|Y|；E(Y1,Y2) 的边数用邻接矩阵逐项求和（重边按重数计）。原文定义 h 时没有写明划分要求两部分非空，本文件加上非空以避免 min 为 0 时的除零；对通常的图这是标准读法。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_2": {
+   "id": "A7068.claim_2",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.4",
+   "original": "(a) $X$ is connected iff $\\la_1 < \\la_0 = k$\n\n(b) $X$ is bipartite iff $\\la_{n-1} = - k$.",
+   "plain": "设 X 是 k-正则无向图，n=|V|≥2，λ0 ≥ λ1 ≥ … ≥ λ_{n−1} 是邻接矩阵 A 的特征值（本文件用 Mathlib 的 Hermitian 矩阵特征值按降序排列）。(a) X 连通当且仅当 λ1 < λ0 且 λ0 = k；(b) X 二部当且仅当 λ_{n−1} = −k。n≥2 是记号 λ1、λ_{n−1} 有意义所隐含的。连通性读作邻接关系生成的可达性；二部性读作存在 V→Bool 的染色使每条边的两端异色（有自环时自动非二部）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_3": {
+   "id": "A7068.claim_3",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.5",
+   "original": "\\frac{k-\\la_1}{2} \\le h (X) \\le \\sqrt{(k+\\lambda_1)(k-\\la_1)}",
+   "plain": "设 X 是 k-正则无向图（k>0，n=|V|≥2），λ1 是第二大的特征值（按降序排列的第二个），h(X) 是 Cheeger 常数（定义同 Proposition 1.3）。则 (k−λ1)/2 ≤ h(X) ≤ √((k+λ1)(k−λ1))。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_4": {
+   "id": "A7068.claim_4",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.6",
+   "original": "Let $X$ be a non-bi-partite $k$-regular graph with adjacency matrix $A$ and normalized one $\\Delta = \\frac 1k A$. Then for any distribution $\\mu$ on the vertices of $X$ and any $1 \\le t \\in\\bbn$, \\| \\Delta^t \\mu - u\\|_{L_2} \\le \\big(\\frac{\\la(X)}{k}\\big)^t when $u$ is the uniform distribution.",
+   "plain": "设 X 是非二部 k-正则图（k>0），A 为邻接矩阵，Δ=(1/k)A，u 为均匀分布 u(i)=1/n，λ(X)=max{|λ| : λ 是 A 的特征值且 |λ|≠k}。对任意顶点上的概率分布 μ（0≤μ(i)≤1 且 ∑μ(i)=1）和任意整数 t≥1，有 ‖Δ^t μ − u‖₂ ≤ (λ(X)/k)^t，其中 ‖f‖₂=√(∑ f(i)²) 是通常的 L2 范数（不做平均），Δ^t 是 t 次迭代。原文只假设非二部与 k-正则，没有写连通；本文件照印刷版不加连通假设。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_5": {
+   "id": "A7068.claim_5",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.7",
+   "original": "Let $X_{n, k}$ be an infinite family of $k$-regular connected graphs on $n$ vertices where $k$ is fixed and $n\\to \\infty$. Then $ \\la(X_{n, k}) \\ge 2 \\sqrt{k-1} - o(1)$.",
+   "plain": "对固定的 k 和任意一族 k-正则连通图 X_i（第 i 个有 n_i 个顶点），当 n_i → ∞ 时 λ(X_i) ≥ 2√(k−1) − o(1)。本文件把 o(1) 展开成：对每个 ε>0，存在 N，使得所有 n_i ≥ N 的成员都满足 λ(X_i) ≥ 2√(k−1) − ε。λ 的定义同 Proposition 1.6（排除 |λ|=k 的最大绝对值特征值）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_6": {
+   "id": "A7068.claim_6",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.11",
+   "original": "(i) For every $0 < \\vare' \\in\\bbr$, there exists $\\vare = f_1 (\\vare')> 0 $ s.t. if $G$ is a finite group with a symmetric set of generators $\\Sigma$ and Kazhdan constant $\\vare'$, then $\\vare(Cay (G;\\Sigma)) \\ge \\vare$, i.e., $Cay (G; \\Sigma)$ is an $\\vare$-expander. (ii) For every $k \\in \\bbn$ and every $0 < \\vare \\in \\bbr$, there exists $\\vare' = f_2 (k, \\vare)$, such that if $G$ is a finite group with a symmetric set of $k$ generators $\\Sigma$ with $\\vare(Cay (G;\\Sigma)) \\ge \\vare$, $\\vare' = f_2 (k, \\vare)$ is a Kazhdan constant for $G$ w.r.t. $\\Sigma$.",
+   "plain": "设 G 为有限群，Σ 为有限对称生成集。(i) 对每个 ε'>0 存在 ε>0，使得若 ε' 是 G 关于 Σ 的 Kazhdan 常数，则 Cayley 图 Cay(G;Σ) 是 ε-expander。(ii) 对每个 k 和每个 ε>0 存在 ε'>0，使得若 |Σ|=k、Σ 生成 G 且 Cay(G;Σ) 是 ε-expander，则 ε' 是 G 关于 Σ 的 Kazhdan 常数。Kazhdan 常数的定义按原文 Definition 1.9：对所有没有非零不变向量的酉表示 ρ:G→U(H) 和所有 v≠0，存在 s∈Σ 使 ‖ρ(s)v−v‖ ≥ ε'‖v‖；本文件把酉表示写成 Hilbert 空间 H 到自身的线性等距同构群 G→* (H≃ₗᵢ[ℂ]H)，并对所有 Hilbert 空间 H 量化。Cayley 图按原文取 a 与 {s·a | s∈Σ} 相连。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_7": {
+   "id": "A7068.claim_7",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.12",
+   "original": "If $\\Gamma$ has Kazhdan property $(T)$, i.e., there exists $\\vare' > 0$ which is a Kazhdan constant of $\\Gamma$ w.r.t. $\\Sigma$, then all the finite quotients $Cay (\\Gamma/N_i; \\Sigma)$, $i \\in I$, are $\\vare$-expander where $\\vare > 0$ depends only on $\\vare'$.",
+   "plain": "若 ε'>0 是 Γ 关于对称集 Σ 的 Kazhdan 常数（定义同 Proposition 1.11 的白话），则存在 ε>0（只依赖 ε'，不依赖 Γ、Σ 或商族），使得对任意一族有限商 Γ/N_i（N_i 正规且 Γ/N_i 有限），Cayley 图 Cay(Γ/N_i; Σ) 都是 ε-expander。商图按陪集 q 与 q·s（s∈Σ 在商中的像）连边。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_8": {
+   "id": "A7068.claim_8",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 1.14",
+   "original": "The group  $\\Gamma$ has property $(\\tau)$ w.r.t. $\\call=\\{ N_i\\}_{i\\in I}$ if and  only if there exists a symmetric subset $\\Sigma$ of $\\Gamma$ and $\\vare > 0$, such that all the Cayley graphs $Cay(\\Gamma/N_i; \\Sigma)$ are $\\vare$-expanders.",
+   "plain": "对 Γ 的一族有限指数正规子群 N_i，性质 (τ)（按 Definition 1.13：存在对称 Σ 和 ε'>0，使得对所有 i、所有没有非零不变向量且核包含 N_i 的酉表示，ε' 都是 Kazhdan 常数）当且仅当存在对称 Σ 和 ε>0，使所有 Cayley 图 Cay(Γ/N_i; Σ) 都是 ε-expander。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7068.claim_9": {
+   "id": "A7068.claim_9",
+   "form": "A7068",
+   "paper": "1105.2389",
+   "user": "ff66ccff",
+   "label": "Proposition 2.2",
+   "original": "Let $\\Gamma$ be a group with property $(T)$ generated by a finite symmetric set $\\Sigma$, and let $\\call = \\{ N\\big| N\\triangleleft \\Gamma, \\; [\\Gamma; N] < \\infty\\} $ be the family of finite index normal subgroups of $\\Gamma$. Then there exists an $\\vare > 0$ such that all $Cay (\\Gamma/N; \\Sigma)$ are $\\vare$-expanders.",
+   "plain": "设 Γ 有 Kazhdan 性质 (T)（本文件定义为存在有限对称集和正 Kazhdan 常数），并由有限对称集 Σ 生成。则存在 ε>0，使得对所有有限指数正规子群 N，Cayley 图 Cay(Γ/N; Σ) 都是 ε-expander。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
    "view": {
     "equiv": false,
     "confirmed": false,
