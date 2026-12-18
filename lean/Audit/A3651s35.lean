@@ -1,110 +1,92 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Fintype.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3651s35
 
-variable {n m : ℕ}
+open scoped BigOperators
 
-noncomputable def ip (a b : Fin n → ℝ) : ℝ := ∑ i, a i * b i
+abbrev Observation (n : ℕ) := Fin n → ℝ
+abbrev Predictors (n m : ℕ) := Fin m → Observation n
 
-noncomputable def sgncov (x : Fin m → (Fin n → ℝ)) (c : Fin m → ℝ) (j : Fin m) :
-    Fin n → ℝ :=
-  fun t => Real.sign (c j) * x j t
+def innerSum {n : ℕ} (u v : Observation n) : ℝ :=
+  ∑ i, u i * v i
 
-noncomputable def corr (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (prev : Fin n → ℝ) (j : Fin m) : ℝ :=
-  ip (x j) (fun t => y t - prev t)
+def fitted {n m : ℕ} (X : Predictors n m) (β : Observation m) : Observation n :=
+  fun i => ∑ j, β j * X j i
 
-noncomputable def Chat (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (prev : Fin n → ℝ) : ℝ :=
-  Finset.fold max 0 (fun j => |corr x y prev j|) Finset.univ
+def signedColumns {n m : ℕ} (X : Predictors n m) (s : Observation m) : Predictors n m :=
+  fun j i => s j * X j i
 
-noncomputable def active (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (prev : Fin n → ℝ) : Finset (Fin m) :=
-  Finset.filter (fun j => |corr x y prev j| = Chat x y prev) Finset.univ
+def direction {n m : ℕ} (X : Predictors n m) (s z : Observation m) (a : ℝ) : Observation n :=
+  fitted (signedColumns X s) (fun j => a * z j)
 
-noncomputable def gmat (x : Fin m → (Fin n → ℝ)) (c : Fin m → ℝ)
-    (S : Finset (Fin m)) : Matrix {j // j ∈ S} {j // j ∈ S} ℝ :=
-  Matrix.of fun i j => ip (sgncov x c i) (sgncov x c j)
+def along {n : ℕ} (μ : Observation n) (γ : ℝ) (u : Observation n) : Observation n :=
+  fun i => μ i + γ * u i
 
-noncomputable def ginv1 (x : Fin m → (Fin n → ℝ)) (c : Fin m → ℝ)
-    (S : Finset (Fin m)) : {j // j ∈ S} → ℝ :=
-  Matrix.mulVec (gmat x c S)⁻¹ (fun _ => (1 : ℝ))
+def correlation {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (j : Fin m) : ℝ :=
+  innerSum (X j) (y - μ)
 
-noncomputable def avec (x : Fin m → (Fin n → ℝ)) (c : Fin m → ℝ)
-    (S : Finset (Fin m)) : ℝ :=
-  (∑ i, ginv1 x c S i) ^ (-(1 / 2 : ℝ))
+def standardized {n m : ℕ} (X : Predictors n m) : Prop :=
+  (∀ j, (∑ i, X j i) = 0 ∧ innerSum (X j) (X j) = 1) ∧
+    (∀ β, fitted X β = 0 → β = 0)
 
-noncomputable def wvec (x : Fin m → (Fin n → ℝ)) (c : Fin m → ℝ)
-    (S : Finset (Fin m)) (i : {j // j ∈ S}) : ℝ :=
-  avec x c S * ginv1 x c S i
+def active {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (J : Finset (Fin m))
+    (s z : Observation m) (c a : ℝ) : Prop :=
+  0 < c ∧ J.Nonempty ∧ 0 < a ∧
+    (∀ j ∈ J, correlation X y μ j = s j * c) ∧
+    (∀ j, j ∉ J → |correlation X y μ j| < c) ∧
+    (∀ j ∈ J, s j = 1 ∨ s j = -1) ∧
+    (∀ j, j ∉ J → z j = 0) ∧
+    (∀ j ∈ J, innerSum (signedColumns X s j) (fitted (signedColumns X s) z) = 1) ∧
+    a ^ 2 * (∑ j, z j) = 1
 
-noncomputable def uvec (x : Fin m → (Fin n → ℝ)) (c : Fin m → ℝ)
-    (S : Finset (Fin m)) : Fin n → ℝ :=
-  fun t => ∑ j : {j // j ∈ S}, wvec x c S j * sgncov x c j t
+def meetingTimes {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a : ℝ) : Set ℝ :=
+  {t | 0 < t ∧ ∃ j, j ∉ J ∧
+    (t * (a - innerSum (X j) u) = c - correlation X y μ j ∨
+     t * (a + innerSum (X j) u) = c + correlation X y μ j)}
 
-noncomputable def ain (x : Fin m → (Fin n → ℝ)) (c : Fin m → ℝ)
-    (S : Finset (Fin m)) (j : Fin m) : ℝ :=
-  ip (x j) (uvec x c S)
+def chosenStep {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a γ : ℝ) : Prop :=
+  (J ≠ Finset.univ ∧ IsLeast (meetingTimes X y μ u J c a) γ) ∨
+    (J = Finset.univ ∧ γ = c / a)
 
-noncomputable def gammaHat (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (prev : Fin n → ℝ) : ℝ :=
-  if active x y prev = Finset.univ then
-    Chat x y prev / avec x (corr x y prev) (active x y prev)
-  else
-    sInf {t : ℝ | ∃ j : Fin m,
-      j ∉ active x y prev ∧
-      ((t = (Chat x y prev - corr x y prev j) /
-            (avec x (corr x y prev) (active x y prev) -
-              ain x (corr x y prev) (active x y prev) j) ∧ 0 < t) ∨
-       (t = (Chat x y prev + corr x y prev j) /
-            (avec x (corr x y prev) (active x y prev) +
-              ain x (corr x y prev) (active x y prev) j) ∧ 0 < t))}
+inductive Reached {n m : ℕ} (X : Predictors n m) (y : Observation n) :
+    ℕ → Observation n → Prop
+  | zero : Reached X y 0 0
+  | advance {j : ℕ} {μ : Observation n} {J : Finset (Fin m)} {s z : Observation m}
+      {c a γ : ℝ} (before : Reached X y j μ) (atKnot : active X y μ J s z c a)
+      (step : chosenStep X y μ (direction X s z a) J c a γ) :
+      Reached X y (j + 1) (along μ γ (direction X s z a))
 
-noncomputable def gammaBar (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (prev : Fin n → ℝ) : ℝ :=
-  Chat x y prev / avec x (corr x y prev) (active x y prev)
+def ordinaryLeastSquares {n m : ℕ} (X : Predictors n m) (y : Observation n)
+    (J : Finset (Fin m)) (β : Observation m) : Prop :=
+  (∀ j ∈ J, correlation X y (fitted X β) j = 0) ∧ (∀ j, j ∉ J → β j = 0)
 
-noncomputable def projCoef (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (prev : Fin n → ℝ) : {j // j ∈ active x y prev} → ℝ :=
-  Matrix.mulVec (gmat x (corr x y prev) (active x y prev))⁻¹
-    (fun j => ip (sgncov x (corr x y prev) j) (fun t => y t - prev t))
 
-noncomputable def ybar (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ)
-    (prev : Fin n → ℝ) : Fin n → ℝ :=
-  fun t => prev t +
-    ∑ j : {j // j ∈ active x y prev},
-      projCoef x y prev j * sgncov x (corr x y prev) j t
 
-noncomputable def larsMu (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ) :
-    ℕ → (Fin n → ℝ)
-  | 0 => fun _ => 0
-  | (k + 1) =>
-    fun t => larsMu x y k t +
-      gammaHat x y (larsMu x y k) *
-        uvec x (corr x y (larsMu x y k)) (active x y (larsMu x y k)) t
-
-def larsSetup (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ) : Prop :=
-  (∑ i, y i = 0) ∧
-    (∀ j : Fin m, (∑ i, x j i = 0) ∧ ∑ i, (x j i) ^ 2 = 1) ∧
-    LinearIndependent ℝ x
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (x : Fin m → (Fin n → ℝ)) (y : Fin n → ℝ),
-    larsSetup x y →
-    ∀ k : ℕ, 1 ≤ k → k ≤ m →
-      (larsMu x y k - larsMu x y (k - 1) =
-        (gammaHat x y (larsMu x y (k - 1)) /
-          gammaBar x y (larsMu x y (k - 1))) •
-        (ybar x y (larsMu x y (k - 1)) - larsMu x y (k - 1))) ∧
-      (k < m →
-        gammaHat x y (larsMu x y (k - 1)) < gammaBar x y (larsMu x y (k - 1))) ∧
-      (k = m →
-        gammaHat x y (larsMu x y (m - 1)) = gammaBar x y (larsMu x y (m - 1)) ∧
-        gammaHat x y (larsMu x y (m - 1)) =
-          Chat x y (larsMu x y (m - 1)) /
-            avec x (corr x y (larsMu x y (m - 1))) (active x y (larsMu x y (m - 1))) ∧
-        larsMu x y m = ybar x y (larsMu x y (m - 1)))
+  ∀ (n m : ℕ) (X : Predictors n m) (y : Observation n),
+    standardized X → (∑ i, y i) = 0 →
+    ∀ (k : ℕ) (μ : Observation n) (J : Finset (Fin m)) (s z : Observation m)
+      (c a γ : ℝ),
+      k < m → Reached X y k μ → active X y μ J s z c a →
+      chosenStep X y μ (direction X s z a) J c a γ →
+      ∀ β : Observation m, ordinaryLeastSquares X y J β →
+        let u := direction X s z a
+        let next := along μ γ u
+        let projected := fitted X β
+        let γbar := c/a
+        (∀ i, next i - μ i = (γ/γbar)*(projected i - μ i)) ∧
+        (J ≠ Finset.univ → γ < γbar ∧
+          innerSum (next-μ) (next-μ) < innerSum (projected-μ) (projected-μ)) ∧
+        (J = Finset.univ → γ = γbar ∧ next = projected ∧
+          ordinaryLeastSquares X y Finset.univ β ∧
+          ∀ w, fitted X w = next → w = β)
 
 end Audit.A3651s35
