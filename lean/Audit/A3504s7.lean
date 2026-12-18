@@ -4,88 +4,87 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3504s7
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
+open scoped BigOperators ENNReal
+abbrev Bit := Fin 2
 
-noncomputable def yNum {Ω : Type*} (Y : Ω → Fin 2) (ω : Ω) : ℝ :=
-  ((Y ω).val : ℝ)
+def validFeaturePred {X : Type} [MeasurableSpace X] (p : X → Bit → ℝ) : Prop :=
+  Measurable (Function.uncurry p) ∧ ∀ x a, p x a ∈ Set.Icc (0:ℝ) 1
 
-noncomputable def condProb {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (E F : Set Ω) : ℝ :=
-  (μ (E ∩ F)).toReal / (μ F).toReal
+def validSoft {Ω : Type} [MeasurableSpace Ω] (p : Ω → ℝ) : Prop :=
+  Measurable p ∧ ∀ w, p w ∈ Set.Icc (0:ℝ) 1
 
-def equalizedOdds {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (A Y P : Ω → Fin 2) : Prop :=
-  ∀ (p y a a' : Fin 2),
-    condProb μ {ω | P ω = p} {ω | A ω = a ∧ Y ω = y} =
-      condProb μ {ω | P ω = p} {ω | A ω = a' ∧ Y ω = y}
+noncomputable def conditionalMass {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (p : Ω → ℝ) (b a y : Bit) : ℝ :=
+  if b = 1 then ∫ w in {w | A w = a ∧ Y w = y}, p w ∂μ
+  else ∫ w in {w | A w = a ∧ Y w = y}, (1-p w) ∂μ
 
-def equalOpportunity {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (A Y P : Ω → Fin 2) : Prop :=
-  condProb μ {ω | P ω = 1} {ω | A ω = 0 ∧ Y ω = 1} =
-    condProb μ {ω | P ω = 1} {ω | A ω = 1 ∧ Y ω = 1}
+noncomputable def conditionalRate {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (p : Ω → ℝ) (a y : Bit) : ℝ :=
+  conditionalMass μ A Y p 1 a y / μ.real {w | A w = a ∧ Y w = y}
 
-noncomputable def expectedLoss {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (ℓ : Fin 2 → Fin 2 → ℝ) (Y P : Ω → Fin 2) : ℝ :=
-  ∫ ω, ℓ (P ω) (Y ω) ∂μ
+def equalOdds {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (p : Ω → ℝ) : Prop :=
+  ∀ y : Bit, conditionalRate μ A Y p 0 y = conditionalRate μ A Y p 1 y
 
-def optimalEqualizedOdds {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (ℓ : Fin 2 → Fin 2 → ℝ) (A Y Ystar : Ω → Fin 2) : Prop :=
-  ∀ Q : Ω → Fin 2, Measurable Q → equalizedOdds μ A Y Q →
-    expectedLoss μ ℓ Y Ystar ≤ expectedLoss μ ℓ Y Q
+def equalOpportunity {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (p : Ω → ℝ) : Prop :=
+  conditionalRate μ A Y p 0 1 = conditionalRate μ A Y p 1 1
 
-def optimalEqualOpportunity {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (ℓ : Fin 2 → Fin 2 → ℝ) (A Y Ystar : Ω → Fin 2) : Prop :=
-  ∀ Q : Ω → Fin 2, Measurable Q → equalOpportunity μ A Y Q →
-    expectedLoss μ ℓ Y Ystar ≤ expectedLoss μ ℓ Y Q
+noncomputable def expectedSoftLoss {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (ell : Bit → Bit → ℝ) (p : Ω → ℝ) : ℝ :=
+  ∑ b : Bit, ∑ a : Bit, ∑ y : Bit, ell b y * conditionalMass μ A Y p b a y
 
-def derivedFrom {Ω ιX : Type*} [MeasurableSpace Ω] [MeasurableSpace ιX]
-    (μ : Measure Ω) (X : Ω → ιX) (R : Ω → ℝ) (A : Ω → Fin 2)
-    (P : Ω → Fin 2) : Prop :=
-  ∀ (s : Set ιX), MeasurableSet s →
-    ∀ (u : Set (ℝ × Fin 2)), MeasurableSet u →
-      μ {ω | P ω = 1 ∧ X ω ∈ s ∧ (R ω, A ω) ∈ u} * μ {ω | (R ω, A ω) ∈ u} =
-        μ {ω | P ω = 1 ∧ (R ω, A ω) ∈ u} * μ {ω | X ω ∈ s ∧ (R ω, A ω) ∈ u}
+def posterior {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    (μ : Measure Ω) (features : Ω → X) (A Y : Ω → Bit) (R : X → Bit → ℝ) : Prop :=
+  validFeaturePred R ∧
+  ∀ h : X → Bit → ℝ, validFeaturePred h → ∀ a : Bit,
+    ∫ w in {w | A w = a ∧ Y w = 1}, h (features w) a ∂μ =
+      ∫ w in {w | A w = a}, h (features w) a * R (features w) a ∂μ
 
-def bayesOptimalRegressor {Ω ιX : Type*} [MeasurableSpace Ω] [MeasurableSpace ιX]
-    (μ : Measure Ω) (X : Ω → ιX) (A Y : Ω → Fin 2) (Rstar : Ω → ℝ) : Prop :=
-  (∀ ω, Rstar ω ∈ Set.Icc (0 : ℝ) 1) ∧
-    (∃ r : ιX → Fin 2 → ℝ, Measurable (fun p : ιX × Fin 2 => r p.1 p.2) ∧
-      ∀ᵐ ω ∂μ, Rstar ω = r (X ω) (A ω)) ∧
-    ∀ (s : Set ιX), MeasurableSet s → ∀ a : Fin 2,
-      ∫ ω in {ω | X ω ∈ s ∧ A ω = a}, yNum Y ω ∂μ =
-        ∫ ω in {ω | X ω ∈ s ∧ A ω = a}, Rstar ω ∂μ
+noncomputable def thresholdProbability {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (r : Ω → ℝ) (t : ℝ) (a y : Bit) : ℝ :=
+  μ.real ({w | t < r w} ∩ {w | A w = a ∧ Y w = y}) /
+    μ.real {w | A w = a ∧ Y w = y}
 
-noncomputable def conditionalKolmogorovDistance {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (A Y : Ω → Fin 2) (R R' : Ω → ℝ) : ℝ :=
-  sSup {z : ℝ | ∃ (a y : Fin 2) (t : ℝ), t ∈ Set.Icc (0 : ℝ) 1 ∧
-    z = |condProb μ {ω | t < R ω} {ω | A ω = a ∧ Y ω = y} -
-      condProb μ {ω | t < R' ω} {ω | A ω = a ∧ Y ω = y}|}
+noncomputable def conditionalDistance {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (r s : Ω → ℝ) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty (fun ay : Bit × Bit =>
+    sSup ((fun t : ℝ =>
+      |thresholdProbability μ A Y r t ay.1 ay.2 -
+        thresholdProbability μ A Y s t ay.1 ay.2|) '' Set.Icc (0:ℝ) 1))
 
+def derivedScore {Ω : Type} [MeasurableSpace Ω] (r : Ω → ℝ)
+    (A : Ω → Bit) (p : Ω → ℝ) : Prop :=
+  ∃ g : ℝ → Bit → ℝ, validFeaturePred g ∧ ∀ w, p w = g (r w) (A w)
+
+def fairSolution {Ω X : Type} [MeasurableSpace Ω] [MeasurableSpace X]
+    (μ : Measure Ω) (features : Ω → X) (A Y : Ω → Bit)
+    (r : X → Bit → ℝ) (s : Ω → ℝ) (ell : Bit → Bit → ℝ)
+    (fair : (Ω → ℝ) → Prop) : Prop :=
+  ∃ (f : X → Bit → ℝ) (p : Ω → ℝ),
+    validFeaturePred f ∧ fair (fun w => f (features w) (A w)) ∧
+    (∀ g : X → Bit → ℝ, validFeaturePred g →
+      fair (fun w => g (features w) (A w)) →
+      expectedSoftLoss μ A Y ell (fun w => f (features w) (A w)) ≤
+        expectedSoftLoss μ A Y ell (fun w => g (features w) (A w))) ∧
+    validSoft p ∧ derivedScore s A p ∧ fair p ∧
+    expectedSoftLoss μ A Y ell p ≤
+      expectedSoftLoss μ A Y ell (fun w => f (features w) (A w)) +
+        2*Real.sqrt 2*conditionalDistance μ A Y s (fun w => r (features w) (A w))
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ {Ω ιX : Type*} [MeasurableSpace Ω] [MeasurableSpace ιX]
+  ∀ (Ω X : Type) [MeasurableSpace Ω] [MeasurableSpace X]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (X : Ω → ιX) (A Y : Ω → Fin 2)
-    (ℓ : Fin 2 → Fin 2 → ℝ),
-    (∃ B : ℝ, ∀ u v : Fin 2, |ℓ u v| ≤ B) →
-    ∀ (Rhat Rstar : Ω → ℝ),
-      (∀ ω, Rhat ω ∈ Set.Icc (0 : ℝ) 1) →
-      bayesOptimalRegressor μ X A Y Rstar →
-      (∃ (Ystar Yhat : Ω → Fin 2),
-        Measurable Ystar ∧ Measurable Yhat ∧
-        optimalEqualizedOdds μ ℓ A Y Ystar ∧
-        equalizedOdds μ A Y Ystar ∧
-        equalizedOdds μ A Y Yhat ∧
-        derivedFrom μ X Rhat A Yhat ∧
-        expectedLoss μ ℓ Y Yhat ≤
-          expectedLoss μ ℓ Y Ystar +
-            2 * Real.sqrt 2 * conditionalKolmogorovDistance μ A Y Rhat Rstar) ∧
-      (∃ (Ystar Yhat : Ω → Fin 2),
-        Measurable Ystar ∧ Measurable Yhat ∧
-        optimalEqualOpportunity μ ℓ A Y Ystar ∧
-        equalOpportunity μ A Y Ystar ∧
-        equalOpportunity μ A Y Yhat ∧
-        derivedFrom μ X Rhat A Yhat ∧
-        expectedLoss μ ℓ Y Yhat ≤
-          expectedLoss μ ℓ Y Ystar +
-            2 * Real.sqrt 2 * conditionalKolmogorovDistance μ A Y Rhat Rstar)
+    (features : Ω → X) (A Y : Ω → Bit) (r : X → Bit → ℝ)
+    (s : Ω → ℝ) (ell : Bit → Bit → ℝ),
+    Measurable features → Measurable A → Measurable Y →
+    (∀ a y : Bit, 0 < μ.real {w | A w = a ∧ Y w = y}) →
+    posterior μ features A Y r → Measurable s → (∀ w, s w ∈ Set.Icc (0:ℝ) 1) →
+    (∃ M : ℝ, ∀ b y : Bit, |ell b y| ≤ M) →
+    ∀ opportunity : Bool,
+      fairSolution μ features A Y r s ell
+        (if opportunity then equalOpportunity μ A Y else equalOdds μ A Y)
 
 end Audit.A3504s7
