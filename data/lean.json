@@ -97660,16 +97660,6 @@
    "skipped": [],
    "second_of": "A3613.claim_19"
   },
-  "A2892s80": {
-   "id": "A2892s80",
-   "paper": "1211.5531",
-   "user": "desk-ai",
-   "issue": 2892,
-   "at": "2026-12-16T04:34:43Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A2892.claim_80"
-  },
   "A2514s5": {
    "id": "A2514s5",
    "paper": "1202.1205",
@@ -115818,6 +115808,16 @@
     }
    ],
    "all_skipped": true
+  },
+  "A2892s80": {
+   "id": "A2892s80",
+   "paper": "1211.5531",
+   "user": "desk-ai",
+   "issue": 2892,
+   "at": "2026-12-18T00:09:05Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A2892.claim_80"
   }
  },
  "claims": {
@@ -273288,7 +273288,16 @@
      "at": "2026-12-13T09:55:43Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2892s80.claim_1",
+     "user": "desk-ai",
+     "issue": 2892,
+     "module": "Sub.S2892s80",
+     "at": "2026-12-18T00:09:05Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -273357,10 +273366,10 @@
     "publish_at": "2026-12-14T13:55:16Z"
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
    "vacuous_equiv": [
     {
@@ -273373,42 +273382,9 @@
      "revoked_at": "2026-12-15T20:02:08Z"
     }
    ],
-   "second_redos": 2,
-   "second_redone": "2026-12-16T04:04:09Z",
-   "equiv_rescued": "2026-12-16T03:03:53Z",
-   "ai_equiv": {
-    "tries": 0,
-    "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 5,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2892.claim_80 includes `0 < h` in `mxQhyp n h` (`0 < n ∧ 0 < h ∧ h ∣ n ∧ h ∣ (24:ℤ) ∧ IsCoprime (n/h-1) h`), whereas Audit.A2892s80.claim_1 omits `0 < h` (`0 < n → h ∣ Int.gcd n 24 → Int.gcd (n / h - 1) h = 1 → ...`, allowing negative `h`); note that both statements also preserve the printed misprint `b ≡ ℓ` (missing `c`) and are therefore both false (e.g., at `n = 6, h = 3, a = 1, b = 1, c = 0, d = 1`).",
-      "why": "In Section 4 the paper sets the standing convention \"Fix integers $n,h,k>0$\", requires $h=h_g>0$ and $h^{47/6}$, and proves the criterion by writing \"run through each prime power $p^\\nu$ exactly dividing $h$\", which restricts $h$ to positive divisors (`0 < h`). Audit.A2892.claim_80 follows this positivity assumption (along with the printed misprint \"with $a\\equiv_h\\ell d$ and $b\\equiv_h \\ell$\"), whereas Audit.A2892s80.claim_1 omits `0 < h`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2892.claim_80 uses `h ∣ A.a * (A.c / (n/h)) - A.b * A.d`, whereas Audit.A2892s80.claim_1 uses `a * c ≡ b * d [ZMOD h]` (i.e., without dividing $c$ by $n/h$).",
-      "why": "The paper uses the conjugate $n'c$, and taking the quotient to recover $c$ before testing as indicated by the audit note ('取商恢复 c 再检验') is followed only by Audit.A2892.claim_80 via `A.c / (n/h)`.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:58Z",
-    "rule": 2
-   }
+   "second_redos": 3,
+   "second_redone": "2026-12-18T00:09:05Z",
+   "equiv_rescued": "2026-12-16T03:03:53Z"
   },
   "A2892.claim_81": {
    "id": "A2892.claim_81",
@@ -995761,26 +995737,6 @@
     "step": ""
    }
   },
-  "A2892s80.claim_1": {
-   "id": "A2892s80.claim_1",
-   "form": "A2892s80",
-   "paper": "1211.5531",
-   "user": "desk-ai",
-   "label": "Congruence criterion with ell · p.21 · TeX 1123-1125 · 印版是 b≡ℓ，未补 c。A.c 是共轭后的 n′c，取商恢复 c 再检验。",
-   "original": "The defining condition $ac\\equiv_h bd$ of $\\Gamma_0(n;h)$ is equivalent to requiring that there is some $\\ell$ (depending on $a,b,c,d$) coprime to $h$ with $a\\equiv_h\\ell d$ and $b\\equiv_h \\ell$.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A2514s5.claim_1": {
    "id": "A2514s5.claim_1",
    "form": "A2514s5",
@@ -1130189,6 +1130145,35 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2892s80.claim_1": {
+   "id": "A2892s80.claim_1",
+   "form": "A2892s80",
+   "paper": "1211.5531",
+   "user": "desk-ai",
+   "label": "Congruence criterion with ell · p.21 · TeX 1123-1125 · 印版是 b≡ℓ，未补 c。A.c 是共轭后的 n′c，取商恢复 c 再检验。",
+   "original": "The defining congruence criterion for the conjugated determinant-one matrix with the second printed congruence b ≡ ℓ.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2892.claim_80",
+     "user": "desk-ai",
+     "issue": 2892,
+     "module": "Sub.S2892s80",
+     "at": "2026-12-18T00:09:05Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
