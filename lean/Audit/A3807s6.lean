@@ -4,69 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s6
 
-structure GF4 where
-  a : ZMod 2
-  b : ZMod 2
-  deriving DecidableEq
+open Finset Set
+open scoped Classical BigOperators
+abbrev Bit := ZMod 2
+abbrev F4 := Bit × Bit
+abbrev Word (I : Type) := I → F4
 
-def GF4.zero : GF4 := ⟨0, 0⟩
+def traceProduct (x y : F4) : Bit := x.1*y.2+x.2*y.1
+def pairing {I : Type} [Fintype I] (u v : Word I) : Bit :=
+  ∑ i, traceProduct (u i) (v i)
+def weight {I : Type} [Fintype I] (u : Word I) : ℕ :=
+  (Finset.univ.filter (fun i => u i ≠ 0)).card
 
-def GF4.add (x y : GF4) : GF4 :=
-  ⟨x.a + y.a, x.b + y.b⟩
+def additive {I : Type} (C : Set (Word I)) : Prop :=
+  0 ∈ C ∧ ∀ u ∈ C, ∀ v ∈ C, u+v ∈ C
+def traceDual {I : Type} [Fintype I] (C : Finset (Word I)) : Set (Word I) :=
+  {u | ∀ v ∈ C, pairing u v = 0}
+def minWeight {I : Type} [Fintype I] (C : Set (Word I)) (d : ℕ) : Prop :=
+  (∃ u ∈ C, u ≠ 0 ∧ weight u = d) ∧ (∀ u ∈ C, u ≠ 0 → d ≤ weight u)
 
-def GF4.mul (x y : GF4) : GF4 :=
-  ⟨x.a * y.a + x.b * y.b,
-    x.a * y.b + x.b * y.a + x.b * y.b⟩
+def quantumCode {I : Type} [Fintype I] (C : Finset (Word I)) (k d : ℕ) : Prop :=
+  k ≤ Fintype.card I ∧ additive (C : Set (Word I)) ∧
+    ((C : Set (Word I)) ⊆ traceDual C) ∧ C.card = 2^(Fintype.card I-k) ∧
+    (∀ u ∈ traceDual C, u ∉ C → d ≤ weight u) ∧
+    (k = 0 → traceDual C = (C : Set (Word I)) ∧ minWeight (C : Set (Word I)) d)
 
-def GF4.conjugate (x : GF4) : GF4 :=
-  ⟨x.a + x.b, x.b⟩
-
-def GF4.trace (x : GF4) : ZMod 2 := x.b
-
-def zeroVector (n : ℕ) : Fin n → GF4 :=
-  fun _ => GF4.zero
-
-def traceInnerProduct (n : ℕ) (u v : Fin n → GF4) : Prop :=
-  ∀ i, GF4.trace (GF4.mul (u i) (GF4.conjugate (v i))) = 0
-
-def hammingWeight (n : ℕ) (u : Fin n → GF4) : ℕ :=
-  Finset.univ.sum fun i => if u i ≠ GF4.zero then 1 else 0
-
-structure AdditiveCode (n : ℕ) where
-  carrier : Set (Fin n → GF4)
-  zero_mem : zeroVector n ∈ carrier
-  add_closed : ∀ u v, u ∈ carrier → v ∈ carrier →
-    (fun i => GF4.add (u i) (v i)) ∈ carrier
-
-def traceDual (n : ℕ) (C : AdditiveCode n) : Set (Fin n → GF4) :=
-  {u | ∀ v ∈ C.carrier, traceInnerProduct n u v}
-
-def QuantumCode (n k d : ℕ) (C : AdditiveCode n) : Prop :=
-  C.carrier ⊆ traceDual n C ∧
-  Nat.card C.carrier = 2 ^ (n - k) ∧
-  ∀ u ∈ traceDual n C, u ∉ C.carrier → d ≤ hammingWeight n u
-
-def PureCode (n k d : ℕ) (C : AdditiveCode n) : Prop :=
-  ∀ u ∈ traceDual n C, u ≠ zeroVector n → d ≤ hammingWeight n u
-
-def QuantumCodeExists (n k d : ℕ) : Prop :=
-  ∃ C : AdditiveCode n, QuantumCode n k d C
-
-def ContainsWeightOne (n : ℕ) (C : AdditiveCode n) : Prop :=
-  ∃ u ∈ C.carrier, hammingWeight n u = 1
-
+def pureAt {I : Type} [Fintype I] (C : Finset (Word I)) (d : ℕ) : Prop :=
+  ∀ u ∈ traceDual C, u ≠ 0 → d ≤ weight u
+def codeExists (n k d : ℕ) : Prop := ∃ C : Finset (Word (Fin n)), quantumCode C k d
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k d : ℕ) (C : AdditiveCode n),
-    QuantumCode n k d C →
-      (k > 0 →
-        QuantumCodeExists (n + 1) k d) ∧
-      (PureCode n k d C ∧ n ≥ 2 →
-        QuantumCodeExists (n - 1) (k + 1) (d - 1)) ∧
-      (k > 1 ∨ (k = 1 ∧ PureCode n k d C) →
-        QuantumCodeExists n (k - 1) d) ∧
-      (n ≥ 2 →
-        QuantumCodeExists (n - 1) k (d - 1)) ∧
-      (n ≥ 2 ∧ ContainsWeightOne n C →
-        QuantumCodeExists (n - 1) k d)
+  ∀ (n k d : ℕ) (C : Finset (Word (Fin n))), quantumCode C k d →
+    (0 < k → codeExists (n+1) k d) ∧
+    (2 ≤ n → pureAt C d → codeExists (n-1) (k+1) (d-1)) ∧
+    ((1 < k ∨ k = 1 ∧ pureAt C d) → codeExists n (k-1) d) ∧
+    (2 ≤ n → codeExists (n-1) k (d-1)) ∧
+    (2 ≤ n → (∃ u ∈ C, weight u = 1) → codeExists (n-1) k d)
 
 end Audit.A3807s6
