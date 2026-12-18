@@ -13200,36 +13200,6 @@
     "at": "2026-12-15T12:42:33Z",
     "passed": true,
     "publish_at": "2026-12-15T12:42:33Z"
-   },
-   "second_hint": "- Lean quantifies independent x>0 and y>0 and puts h(y/mu_ij) on the right-hand side, whereas the paper's Theorem in Section 3 (\\label{lambda>0-No-Restr}, equation \\eqref{Ouimet-lem-iq}) has only one parameter x>0 and concludes sum_i 1/(e^{x/nu_i}-1)+sum_j 1/(e^{x/tau_j}-1) >= 2 sum_i sum_j 1/(e^{x/mu_ij}-1), with nu_i=sum_j mu_ij and tau_j=sum_i mu_ij; no independent y occurs.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3235.claim_7 (first) requires `[NeZero m] [NeZero n]` and asserts per-row and per-column equalities `(∀ i, (∑ k, bh (x / rowMass L k)) = bh (y / rowMass L i) ∧ bh (y / rowMass L i) ≥ ∑ j, bh (y / L i j))` and `(∀ j, (∑ k, bh (x / colMass L k)) = bh (y / colMass L j) ∧ bh (y / colMass L j) ≥ ∑ i, bh (y / L i j))`. Audit.A3235s7.claim_1 (second) omits `[NeZero m] [NeZero n]` and asserts a single global inequality chain `(∑ i, h (x / nu i)) + (∑ j, h (x / tau j)) ≥ (∑ i, ∑ j, h (y / mu i j)) + (∑ j, ∑ i, h (y / mu i j)) ∧ (∑ i, ∑ j, h (y / mu i j)) + (∑ j, ∑ i, h (y / mu i j)) ≥ 2 * (∑ i, ∑ j, h (y / mu i j))`.",
-      "why": "In 1911.05883_v1.tex, the proofs of both Theorem 2.1 (line 149) and Theorem 3.1 (line 189) are replaced by `% [proof omitted]`, and neither `(3.2)` nor the two printed chains with `x` and `y` appear in the file, so neither formalisation can be verified against the printed proof text.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "They formalize two different displayed formulas after (3.2) and differ on positivity of m and n: Audit.A3235.claim_7 has `[NeZero m] [NeZero n]` and asserts `(∀ i, (∑ k, bh (x / rowMass L k)) = bh (y / rowMass L i) ∧ bh (y / rowMass L i) ≥ ∑ j, bh (y / L i j)) ∧ (∀ j, (∑ k, bh (x / colMass L k)) = bh (y / colMass L j) ∧ bh (y / colMass L j) ≥ ∑ i, bh (y / L i j))`, whereas Audit.A3235s7.claim_1 quantifies `∀ (m n : ℕ)` without `NeZero` and asserts `(∑ i, h (x / nu i)) + (∑ j, h (x / tau j)) ≥ (∑ i, ∑ j, h (y / mu i j)) + (∑ j, ∑ i, h (y / mu i j)) ∧ (∑ i, ∑ j, h (y / mu i j)) + (∑ j, ∑ i, h (y / mu i j)) ≥ 2 * (∑ i, ∑ j, h (y / mu i j))`.",
-      "why": "In the proof of Theorem 3.1 after (3.2), the paper prints \"As a result, it follows that \\sum_{i=1}^{m}h(\\frac{x}{\\nu_i}) = h(\\frac{y}{\\sum_{j=1}^{n}\\mu_{ij}}) \\ge \\sum_{j=1}^{n}h(\\frac{y}{\\mu_{ij}}) and \\sum_{j=1}^{n}h(\\frac{x}{\\tau_j}) = h(\\frac{y}{\\sum_{i=1}^{m}\\mu_{ij}}) \\ge \\sum_{i=1}^{m}h(\\frac{y}{\\mu_{ij}})\" under \"1\\le i\\le m and 1\\le j\\le n\" (with \"\\{0\\}\\cup\\mathbb{N}\" vs \"\\mathbb{N}\" in Preliminaries, and \"h(x)=\\frac{1}{e^x-1} for x>0\"). Only Audit.A3235.claim_7 formalizes these two printed chains as written (with `[NeZero m] [NeZero n]` and `0 < y`), while Audit.A3235s7.claim_1 instead formalizes the next single summed chain (\"Substituting these two inequalities into the left hand side of (3.2) results in ...\") and omits `m, n ≥ 1`.",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T10:10:58Z",
-    "rule": 2
    }
   },
   "A3235.claim_49": {
@@ -13641,37 +13611,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean claim_1 is a statement in ℂ for all n≥1 equating binomial sums ∑_{k<n} C(3n,3k+1)(-1)^{k-1} and ∑_{k<n} C(3n,3k+2)(-1)^{k-1}8 to expressions in ωc and s3. The paper's Theorem th:9 in the Congruence properties section, the Theorems 4 result for W_{9n+3}, states for n≥0 a congruence W_{9n+3}≡(-1)^{n-1} modulo a power of 3, with the higher-power assertion in its proof for n≥n0 with modulus depending on the parity of n0. Lean contains no W_{9n+3}, no n0, no parity case, no modulus and no congruence.\n- Lean quantifies over all integers n≥1 and asserts five separate complex equalities, including identities for both the 3k+1 and 3k+2 binomial families. The paper's printed result for W_{9n+3} is a single congruence assertion for n≥0 resp. n≥n0; the additional 3k+2 family and the displayed ωc/s3 equalities are not the printed conclusion.\n- ω in the paper is introduced in the Introduction as (-1+√-3)/2, and W_n by ∑ W_n t^n/n! = 3/(e^t+e^{ωt}+e^{ω^2 t}). The Lean statement never mentions W_n or its defining generating function, and replaces the congruence conclusion with unrelated complex-number identities.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_18` requires `n₀ ≤ n` and asserts the modular congruence `W (9*n+3) ≡ -(-1:ℤ)^n [ZMOD 3^((3*n₀+1)/2)]`, whereas `claim_1` requires `1 ≤ n` and asserts a conjunction of complex equalities involving binomial sums an",
-     "Tactic `simp` failed with a nested error:\nmaximum recursion depth has been reached\nuse `set_option maxRecDepth <num>` to increase limit\nuse `set_option diagnostics true` to get diagnostic information",
-     "unsolved goals\ncase left\nhB : Audit.A3244s18.claim_1\nhB2 :\n  ∑ k ∈ Finset.range 2, ↑((3 * 2).choose (3 * k + 1)) * (-1) ^ (↑k - 1) =\n      1 / 3 * ∑ j ∈ Finset.range 3, Audit.A3244s18.ωc ^ (2 * j) * (1 + Audit.A3244s18.ωc ^ j) ^ (3 * 2) ∧\n    1 / 3 * ∑ j ∈ Finset.range 3, Audit.A3244s18.ωc ^ (2 * j)"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "They are not two readings of one sentence at all – the whole predicates differ. Audit.A3244.claim_18 is a 3-adic congruence about the Lehmer–Euler numbers, with an extra universally quantified threshold: \"∀ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → W (9*n+3) ≡ -(-1:ℤ)^n [ZMOD 3^((3*n₀+1)/2)]\" (Int.ModEq, modulus a growing power of 3, sign (-1)^{n-1}). Audit.A3244s18.claim_1 has no W, no modulus, no n₀ and no congruence: \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))\" – a conjunction of equalities in ℂ evaluating auxiliary binomial sums by a roots-of-unity filter (it even uses (1 + ωc^j) where the filter for the signed sums needs (1 - ωc^j)), i.e. a computational step of the proof, not the assertion about W_{9n+3}.",
-      "why": "The paper's Theorem 4 and its higher-power refinement assert a congruence for the integers W_{9n+3} with sign (-1)^{n-1} = -(-1)^n modulo a power of 3 (W_{9n+3} ≡ (-1)^{n-1} mod 3^3 and beyond), which is exactly the shape of claim_18; claim_1 only re-states the complex roots-of-unity evaluation of ∑binom(3n,3k+1)(-1)^{k-1} and ∑binom(3n,3k+2)(-1)^{k-1} used inside the proof, so it says nothing about W_{9n+3} or any modulus and cannot be the theorem's assertion.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → W (9*n+3) ≡ -(-1:ℤ)^n [ZMOD 3^((3*n₀+1)/2)]' (an integer congruence for W, quantified over n₀ and n, with modulus growing in n₀). Second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ …)' (complex equalities for a single n≥1, with no W, no congruence, and no n₀).",
-      "why": "The paper's th:9 asserts only W_{9n+3}≡(-1)^{n-1} mod 3^3, and its mod 3^5 sequence gives 𝒲_{30}≡82, contradicting the first statement at n₀=n=3, which would require W_{30}≡1 mod 3^5. The second statement is not the paper's assertion at all, and its signed root-of-unity equalities already fail at n=1, so neither transcription matches the printed result.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:43:43Z"
    }
   },
   "A3244.claim_22": {

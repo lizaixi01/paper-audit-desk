@@ -14097,36 +14097,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean quantifies over n with 1 ≤ n, whereas the paper's Theorem (th:9, in 'Congruence properties') states 'For n≥0, we have …'; n=0 is included in the paper and excluded in the Lean statement.\n- Lean never mentions W_{9n} or a congruence modulo 3^3 for it, whereas the paper, Theorem (th:9), prints W_{9 n}\\equiv(-1)^n\\pmod{3^3}; W_n is defined in the Introduction by ∑ W_n t^n/n! = 3/(e^t+e^{ωt}+e^{ω^2t}).\n- Lean never states the printed equality for the second term, whereas the paper, Theorem (th:9), prints literally W_{9 n+3}=(-1)^{n-1} (equality as printed, with no \\equiv or modulus attached to that term).\n- Lean never mentions W_{9n+6} or \\equiv(-1)^{n-1}8 \\pmod{3^3}, whereas the paper, Theorem (th:9), prints W_{9 n+6}\\equiv(-1)^{n-1}8\\pmod{3^3}.\n- Instead of those three statements, the Lean statement asserts a conjunction of equalities in ℂ involving ∑_{k<n} C(3n,3k+1)(-1)^{k-1}, ∑_{k<n} C(3n,3k+2)(-1)^{k-1}*8, sums over j<3 of ωc^{2j}(1+ωc^j)^{3n} and ωc^j(1+ωc^j)^{3n}, and powers of s3; none of these sums, the exponent 3n in place of the indices 9n, 9n+3, 9n+6, or s3=√3 i occur in Theorem (th:9), and no congruence modulo 3^3 is asserted.\n- The Lean ωc matches the paper's ω=(-1+√-3)/2 from the Introduction, but the paper's theorem does not contain the Lean expressions ωc^{2j}(1+ωc^j)^{3n}, ωc^j(1+ωc^j)^{3n}, ωc^2(-3 s3)^n, etc.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_13` asserts three identities for `W (9*n)`, `W (9*n+3)`, and `W (9*n+6)` modulo/over integers, whereas `claim_1` asserts a chain of complex binomial-sum identities with the additional hypothesis `1 ≤ n`.",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements assert entirely different things. Audit.A3244.claim_13 is a congruence statement about the Lehmer–Euler numbers for every n ≥ 0: \"∀ n : ℕ, W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^3] ∧ W (9*n+3) = -(-1:ℤ)^n ∧ W (9*n+6) ≡ -(-1:ℤ)^n*8 [ZMOD 3^3]\". Audit.A3244s13.claim_1 instead asserts exact identities in ℂ between binomial sums and cube-root-of-unity expressions, only for n ≥ 1: \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))\". There is no modulus 3^3, no W (no inverse-power-series/Lehmer–Euler numbers), no integrality claim, and the quantifier is restricted (1 ≤ n) instead of n ≥ 0; the second is a chain of proof-step identities, not the theorem's conclusion.",
-      "why": "Theorem 4's first display is \"W_{9n} ≡ (-1)^n, W_{9n+3} = (-1)^{n-1}, W_{9n+6} ≡ (-1)^{n-1}8 (mod 3^3)\" for all n ≥ 0, and since (-1)^{n-1} = -(-1)^n the first Lean statement reproduces it exactly (with W correctly built as (3m)!·[t^m](∑ t^{3l}/(3l)!)^{-1}, zero off multiples of 3). The second formalises auxiliary complex root-of-unity identities of the kind used inside the omitted proof, for n ≥ 1 only, so it is not the printed theorem.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ n : ℕ, W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^3] ∧ W (9*n+3) = -(-1:ℤ)^n ∧ W (9*n+6) ≡ -(-1:ℤ)^n*8 [ZMOD 3^3]', with exact equality for the middle term. Second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3*n) (3*k+1):ℂ)*(-1:ℂ)^((k:ℤ)-1) = 1/3 * ∑ j ∈ Finset.range 3, ωc^(2*j)*(1+ωc^j)^(3*n) ∧ ...)', a chain of complex equalities with no W and no congruence modulo 27, already false at n=1 (-3 vs 3 and -3).",
-      "why": "The trailing \\pmod{3^3} scopes over all three clauses, as the following 'In particular' congruences confirm, so the middle clause is a congruence rather than exact equality (indeed W_12=315523≠1); the second statement instead asserts incorrect complex identities for n≥1.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:43:43Z"
    }
   },
   "A3244.claim_25": {
@@ -16230,36 +16200,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- The Lean statement asserts complex-number equalities for every n\\ge 1 involving binomial sums, \\omega_c and s_3. The located paper result, Theorem \\label{th:9} in the Congruence properties section, asserts congruences for Lehmer-Euler numbers, \\(W_{9n}\\equiv(-1)^n\\), \\(W_{9n+3}=(-1)^{n-1}\\) and \\(W_{9n+6}\\equiv(-1)^{n-1}8\\pmod{3^3}\\) for \\(n\\ge0\\). The Lean statement contains no \\(W_{9n}\\), no congruence and no modulus.\n- The higher-power assertion located at Theorem 4 is quantified over \\(n\\ge n_0\\), with the power of 3 depending on the parity of \\(n_0\\). The Lean statement instead quantifies over all \\(n\\ge1\\) and has no \\(n_0\\), no threshold condition and no parity case distinction.\n- The paper defines \\(W_n\\) and \\(\\omega=(-1+\\sqrt{-3})/2\\) in the Introduction, and Theorem \\label{th:9} concerns the three residue classes \\(W_{9n}\\), \\(W_{9n+3}\\) and \\(W_{9n+6}\\). The Lean statement replaces those conclusions by separate \\(\\mathbb C\\)-equalities for binomial sums indexed by \\(3k+1\\) and \\(3k+2\\), omitting the stated Lehmer-Euler congruences and strengthening/changing the conclusion to exact complex equalities.\n- The first chain in the Lean statement is internally incompatible with the paper's \\(\\omega\\) from the Introduction: for \\(n=1\\), its left-hand sum is \\(-3\\), whereas \\(\\frac13\\sum_{j=0}^2\\omega^{2j}(1+\\omega^j)^3=3\\). Thus the sign/factor in the first stated equality does not match the root-of-unity expression used in the paper.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3306.claim_17` asserts a bounded modular congruence `W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^((3*n₀-1)/2)]`, whereas `Audit.A3306s17.claim_1` asserts conjunctions of explicit complex binomial-sum identities for each `n ≥ 1`; ",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They are not two readings of one assertion at all: the first is an integer congruence with an unbounded modulus, \"∀ n₀ : ℕ, 1 ≤ n₀ → ∀ n : ℕ, n₀ ≤ n → W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^((3*n₀-1)/2)]\", while the second contains no congruence, no W and no modulus whatsoever — it is a chain of five complex-number identities, \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))\", i.e. root-of-unity bookkeeping from inside a proof, over ℂ instead of ℤ/3^k. No proof of equivalence can exist because the second statement does not mention the quantity the first one constrains.",
-      "why": "The printed Theorem 4 (th:9) asserts only W_{9n} ≡ (-1)^n, W_{9n+3} = (-1)^{n-1}, W_{9n+6} ≡ (-1)^{n-1}·8 modulo 3^3 for all n ≥ 0, and the paper's only higher-power statement is the conditional one (3n ≡ 3m mod 3^k ⇒ 𝒲_{3n} ≡ 𝒲_{3m} mod 3^{k+1}), whose power grows with the 3-adic valuation of the index, not with the index itself; hence the first statement's modulus 3^{(3n₀-1)/2} for every n ≥ n₀ is a fabrication (n₀ = 3, n = 4 demands W_36 ≡ 1 mod 81, whereas the paper's own period-9 table gives 𝒲_36 ≡ 55 mod 3^4), and the second states no congruence for W_{9n} at all.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3306.claim_17 asserts `∀ n₀ : ℕ, 1 ≤ n₀ → ∀ n : ℕ, n₀ ≤ n → W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^((3*n₀-1)/2)]`. Audit.A3306s17.claim_1 instead asserts `∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ ...)`: it has no W, no ZMOD, no n₀, and a conjunction of auxiliary complex equalities rather than a congruence.",
-      "why": "The printed Theorem 4 gives the fixed modulus-3^3 congruence and neighboring residue classes, not the growing-modulus tail in claim_17; indeed claim_17 fails at n₀=3, n=4, since the paper’s table gives W36≡55 mod81 rather than 1. claim_1 is not the paper’s assertion and is itself false at n=1, where its first equality is -3=3.",
-      "provider": "step",
-      "model": "step-5"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
    }
   },
   "A3306.claim_25": {
@@ -16534,35 +16474,6 @@
     "at": "2026-12-14T02:16:55Z",
     "passed": true,
     "publish_at": "2026-12-14T02:16:55Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "Audit.A3306 formalizes the N = 3n+1, 3k+2 parity formula over ℤ: ∑_{k=0}^{n-1} C(3n+1, 3k+2) (-1)^k = -48 * (-27)^q when n = 2q+1 (odd) and 0 when n = 2q (even) (lines 358–361 of 2501.01178.txt). By contrast, Audit.A3306s37 formalizes completely different identities from earlier in the proof of Theorem 4 for N = 3n (lines 265–269 and 284–287): complex root-of-unity (ωc, s3 = i√3) expressions for ∑_{k=0}^{n-1} C(3n, 3k+1) (-1)^{k-1} and ∑_{k=0}^{n-1} C(3n, 3k+2) (-1)^{k-1} * 8 for n ≥ 1.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "Audit.A3306 (claim_37) faithfully formalizes the target N = 3n+1, 3k+2 parity formula in lines 358–361 of the proof of Theorem 4 (stepsL 3 2 (3*n+1) equals ∑_{k=0}^{n-1} C(3n+1, 3k+2)(-1)^k since C(3n+1, 3n+2) = 0, and (-1)^{(2q+2)/2} * 16 * 3^{(3(2q+1)-1)/2} = (-1)^{q+1} * 16 * 3^{3q+1} = -48 * (-27)^q for odd n = 2q+1, and 0 for even n = 2q, reproducing the printed formula including its LHS misprint). Audit.A3306s37 (claim_1) formalizes an unrelated part of the proof (lines 265–269 and 284–287 for N = 3n and 3k+1, 3k+2 in terms of ωc and √(-3)).",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash"
-     },
-     {
-      "difference": "Audit.A3306 defines stepsL for N=3n+1 with general sum over range and states claim_37 for specific q values, whereas Audit.A3306s37 defines explicit complex formulas (involving cube roots of unity ωc and s3) for the 3k+1 and 3k+2 parity sums of Nat.choose(3n, 3k+1) and Nat.choose(3n, 3k+2) corresponding to the proof steps of Theorem 4 in arXiv 2501.01178v1. They are distinct formalizations of different parts/aspects of Theorem 4 / related derivations in the paper.",
-      "equivalent": false,
-      "matches": "neither",
-      "why": "Audit.A3306 and Audit.A3306s37 formalize different expressions/claims from arXiv 2501.01178v1 (A3306 defines stepsL and claim_37, while A3306s37 defines ωc, s3 and claim_1 involving complex root formulas for choose(3n, 3k+1) and choose(3n, 3k+2)).",
-      "provider": "antigravity-flash-lite",
-      "model": "gemini-4-flash-lite"
-     }
-    ],
-    "at": "2026-12-16T16:43:19Z",
-    "rule": 2
    }
   },
   "A3306.claim_42": {
@@ -16819,36 +16730,6 @@
     "at": "2026-12-14T01:49:37Z",
     "passed": true,
     "publish_at": "2026-12-14T01:49:37Z"
-   },
-   "second_hint": "- Lean quantifies an independent y>0 and puts h(y/\\mu_{ij}) on the right-hand side, whereas the printed theorem in 'A new inequality', Theorem \\ref{lambda>0-No-Restr}, equation \\eqref{Ouimet-lem-iq}, has the same x>0 throughout and right-hand side 2\\sum_i\\sum_j 1/(e^{x/\\mu_{ij}}-1); no separate y occurs.\n- Lean's first conjunct merges the two printed chains into (\\sum_i h(x/\\nu_i))+(\\sum_j h(x/\\tau_j)) \\ge double-sum + swapped double-sum, dropping the separate per-chain inequalities and the printed equality in the two chains after (3.2), e.g. \\sum_i h(x/\\nu_i)=h(y/\\sum_j\\mu_{ij})\\ge\\sum_j h(y/\\mu_{ij}) and the analogous \\tau_j chain.\n- Lean's second conjunct, double-sum + swapped double-sum \\ge 2*(double-sum), is a tautology from reindexing finite sums and contains no \\tau_j term; it does not state the second printed chain \\sum_j h(x/\\tau_j)\\ge\\sum_i h(y/\\mu_{ij}), nor, as a consequence, the printed theorem's single inequality with x on both sides in equation \\eqref{Ouimet-lem-iq}.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_6's conclusion requires pointwise equalities (∀ i, ∑ k, bh(x/rowMass L k) = bh(y/rowMass L i)) and per-row/column inequalities (bh(y/rowMass L i) ≥ ∑ j, bh(y/L i j)), while claim_1's conclusion is an aggregate sum ",
-     "LSP 检查超时"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Body of the assertion. claim_6 makes a per-index EQUALITY of the whole sum with one term, plus a per-index inequality: \"∀ i, (∑ k, bh (x / rowMass L k)) = bh (y / rowMass L i) ∧ bh (y / rowMass L i) ≥ ∑ j, bh (y / L i j)\" (and the column analogue \"∀ j, (∑ k, bh (x / colMass L k)) = bh (y / colMass L j) ∧ ...\"); it never states the summed inequality of the theorem. claim_1 instead states the aggregate inequality \"(∑ i, h (x / nu i)) + (∑ j, h (x / tau j)) ≥ (∑ i, ∑ j, h (y / mu i j)) + (∑ j, ∑ i, h (y / mu i j))\" conjoined with the trivial identity-step \"(∑ i, ∑ j, h (y / mu i j)) + (∑ j, ∑ i, h (y / mu i j)) ≥ 2 * (∑ i, ∑ j, h (y / mu i j))\". Quantifiers differ too: claim_6 is \"∀ (m n : ℕ) [NeZero m] [NeZero n] (L ...), positiveGrid L → ∀ x y : ℝ, 0 < x → 0 < y → ...\", claim_1 is \"∀ (m n : ℕ) (x y : ℝ) (mu ...) (x_pos : 0 < x) (y_pos : 0 < y) (mu_pos ...), ...\" with no NeZero (m = 0 or n = 0 allowed).",
-      "why": "The printed Theorem 3.1 has a single parameter x > 0, and its two chains are inequalities with that same x on both sides (rows: ∑_i 1/(e^{x/ν_i}−1) ≥ ∑_i∑_j 1/(e^{x/μ_ij}−1); columns: ∑_j 1/(e^{x/τ_j}−1) ≥ ∑_j∑_i 1/(e^{x/μ_ij}−1)), whose sum is (3.1) with the constant 2. Both Lean versions universally quantify a second, independent y > 0 and put it on the right-hand side (take x huge, y tiny to falsify), and claim_6 further replaces the summed inequalities by pointwise equalities ∑_k bh(x/ν_k) = bh(y/ν_i), so neither statement is the paper's result.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First asserts for every i: '(∑ k, bh (x / rowMass L k)) = bh (y / rowMass L i) ∧ bh (y / rowMass L i) ≥ ∑ j, bh (y / L i j)' and analogously for columns, i.e. the total row-sum at x equals each single row-term at y. Second asserts '(∑ i, h (x / nu i)) + (∑ j, h (x / tau j)) ≥ (∑ i, ∑ j, h (y / mu i j)) + (∑ j, ∑ i, h (y / mu i j))' and that this double sum is at least '2 * (∑ i, ∑ j, h (y / mu i j))', with x and y quantified independently.",
-      "why": "The paper's Theorem 3.1 uses a single variable x>0 on both sides: sum_i 1/(e^{x/nu_i}-1)+sum_j 1/(e^{x/tau_j}-1) >= 2 sum_{i,j} 1/(e^{x/mu_ij}-1). Both Lean versions introduce an independent forall y for the right-hand side, and the first also adds the false per-i equality, so neither states the paper's inequality (the second only does after identifying y=x).",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T01:17:55Z"
    }
   },
   "A3313.claim_16": {

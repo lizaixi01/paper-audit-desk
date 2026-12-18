@@ -6770,38 +6770,6 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
-   },
-   "second_hint": "- Lean definition: example63Count counts matrices M : Matrix (Fin 3) (Fin 4) (ZMod 4), i.e. over the ring Z/4Z, and uses its rank and addition there. Paper: in the Preliminaries q is a fixed prime power and F_q is the finite field with q elements; in Section 5 n_q(k\\times m,r,h) counts matrices in Mat(k\\times m,F_q) of rank r and zero h-trace (Notation \\label{not}), and Example 63/Table 1 sets q=4, k=3, m=4, i.e. matrices over the field F_4. ZMod 4 is not the field F_4 (it is not even a field, with different addition, scalar arithmetic and rank notion), so the Lean counting set is a different ob",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     ".check/Sub_S2823s26.lean:24:6: error: Function expected at",
-     ".check/Sub_S2823s26.lean:24:31: error: type class instance expected",
-     ".check/Sub_S2823s26.lean:27:62: error: unsolved goals"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both Lean statements are mathematically equivalent because all finite fields of cardinality 4 are isomorphic to `GaloisField 2 2`, `h ∈ {1, 2, 3}` renders `h = 0` false, and `⟨i.val, hi.2⟩` equals `Fin.castSucc i` for `i : Fin 3` in `Fin 4`. Both follow the paper's definitions (\"$\\F_q$ the finite field with $q$ elements\", \"$\\mbox{Tr}_h(M):= \\sum_{i=1}^h M_{ii}$\") and Example 63 / Table 1 (\"Let $q=4$, $k=3$, $m=4$\" with all twelve entries for $h \\in \\{1,2,3\\}$ and $r \\in \\{0,1,2,3\\}$).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2823.claim_26 uses `def hTrace {F : Type} [Field F] {k m : ℕ} (h : ℕ) (M : Matrix (Fin k) (Fin m) F) : F := ∑ i : Fin k, if hi : i.val < h ∧ i.val < m then M i ⟨i.val, hi.2⟩ else 0` with `(h = 0 ∨ hTrace h M = 0)` and tests `nMat F 3 4 ... 1` (where F has card 4), whereas Audit.A2823s26.claim_1 uses `noncomputable def hTrace (M : Matrix (Fin 3) (Fin 4) F4) (h : Nat) : F4 := ∑ i : Fin 3, if i.val < h then M i (Fin.castSucc i) else 0` with `hTrace M h = 0` and tests `nCount r h` over `F4` (GaloisField 2 2). Furthermore, the paper's Table 1 (Example 63) for q=4, k=3, m=4 defines Tr_h(M) as sum_{i=1}^h M_{ii}, which means the diagonal entries M ⟨i, hi⟩ where i.val = i.val (i.e. M i i).",
-      "why": "The printed paper defines the h-trace as the sum of the first h diagonal entries (Tr_h(M) = sum_{i=1}^h M_{ii}), which matches the first version's indexing of diagonal matrix entries (M i ⟨i.val, hi.2⟩), whereas the second version incorrectly uses M i (Fin.castSucc i) (which shifts the column index by 1).",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A2836.claim_9": {
@@ -12190,37 +12158,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean states, for n>=1, a chain of equalities in C involving binomial sums, omega_c and s3, with no Lehmer-Euler number W and no congruence. The paper's result for W_{9n} (Theorem labelled th:9 in 'Congruence properties') states for n>=0: W_{9n} equiv (-1)^n, W_{9n+3}=(-1)^{n-1}, W_{9n+6} equiv (-1)^{n-1}8 (mod 3^3). The modular conclusion, the three cases W_{9n}, W_{9n+3}, W_{9n+6}, and the range n>=0 are absent from the Lean statement.\n- Lean has no condition n>=n0 and no parity distinction for n0, and no modulus of the form 3^{(3n0-1)/2} or 3^{3n0/2-1} from the located higher-power assertion for W_{9n}; instead it asserts unconditional complex equalities for every n>=1. This changes both the hypotheses/quantifiers and the conclusion relative to the printed theorem on W_{9n} in th:9.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_17` asserts `W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^((3*n₀-1)/2)]` for all `n₀ ≤ n`, whereas `claim_1` asserts complex binomial-sum identities involving `Nat.choose (3*n) (3*k+1)` and `Nat.choose (3*n) (3*k+2)`; these are nei",
-     "unsolved goals\ncase mp\nhA : Audit.A3244.claim_17\nhB : ¬Audit.A3244s17.claim_1\nh : (362880 * (PowerSeries.coeff 3) (PowerSeries.mk fun k => (↑(3 * k).factorial)⁻¹)⁻¹).num ≡ -1 [ZMOD 3]\n⊢ False",
-     "unsolved goals\ncase mpr\nhB : Audit.A3244s17.claim_1\nhA : ¬Audit.A3244.claim_17\nh :\n  -3 =\n      1 / 3 *\n        (8 + { re := -(1 / 2), im := √3 / 2 } ^ 2 * (1 + { re := -(1 / 2), im := √3 / 2 }) ^ 3 +\n          { re := -(1 / 2), im := √3 / 2 } ^ 4 * (1 + { re := -(1 / 2), im := √3 / 2 } ^ 2) ^ 3) ∧\n"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first asserts the Lehmer–Euler congruence “∀ n₀ : ℕ, 1 ≤ n₀ → ∀ n : ℕ, n₀ ≤ n → W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^((3*n₀-1)/2)]”, whereas the second asserts, for each n ≥ 1, a chain of complex identities beginning “∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n)” and ending with an identity for the 3k+2 binomial sum. The second has no W, no n₀ threshold, and no modular congruence.",
-      "why": "The paper’s higher-power assertion is a congruence for W₉ₙ with the stated threshold and modulus; the second formalisation only records auxiliary root-of-unity evaluations of binomial sums over ℂ. Those proof calculations are not the asserted W₉ₙ congruence and cannot be identified with it quantifier by quantifier.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ n₀ : ℕ, 1 ≤ n₀ → ∀ n : ℕ, n₀ ≤ n → W (9*n) ≡ (-1:ℤ)^n [ZMOD 3^((3*n₀-1)/2)]'. Second: '∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n)' and the analogous asserted filter/closed-form equalities, with no W or congruence at all.",
-      "why": "The paper asserts W_{9n}≡(-1)^n mod 3^3 and generally 𝓦_{3n}≡𝓦_{3m} mod 3^{k+1} under 3n≡3m mod 3^k, not the first statement's hypothesis n₀≤n with modulus 3^{(3n₀-1)/2} (already false at n₀=3,n=4 mod 81). The second statement's alternating-sum to roots-of-unity-filter equalities are also false (e.g. at n=1,2), so neither is the paper's assertion.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
    }
   },
   "A3244.claim_28": {
@@ -12389,37 +12326,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean equations 1 and 4 use (1 + ωc^j)^(3n) in the roots-of-unity sums: 1/3 * Σ_j ωc^(2j) * (1 + ωc^j)^(3n) and -8/3 * Σ_j ωc^j * (1 + ωc^j)^(3n). The paper's Theorem 4 proof instead prints (1 - ω^j)^(3n) in both sums: 1/3 * Σ_j ω^(2j) * (1 - ω^j)^(3n) for the 3k+1 substitution and -8/3 * Σ_j ω^j * (1 - ω^j)^(3n) for the 3k+2 substitution. The subsequent simplifications in the Lean statement to 1/3*(ωc^2*(-3*s3)^n + ωc*(3*s3)^n) and -8*3^(n-1)*(ωc*(-s3)^n + ωc^2*s3^n) follow from the paper's (1 - ω^j) form, not from the Lean's (1 + ωc^j) form.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_84 states ∀ n : ℕ, [single equation] with no precondition, while claim_1 states ∀ n : ℕ, 1 ≤ n → [conjunction of 5 equations]; the '1 ≤ n' hypothesis and the multi-conjunct structure are clear mismatches.",
-     "unexpected token 'in'; expected ','",
-     "No goals to be solved"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Not in the algebra of the 3k+2 step (that part is literally the same: first `-8*(stepsL 3 2 (3*n):ℂ) = -8*complexMeanL (3*n) 2 1`, i.e. -8·∑_{k∈range(n+1)} C(3n,3k+2)(-1)^k = -8·(1/3)∑_{j<3} ω^j(1+ω^j)^{3n}; second `∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 2) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) * 8 = -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n)`, and (-1)^{k-1}·8 = -8·(-1)^k, while the extra k=n term C(3n,3n+2)=0). The difference is in the quantifier/scope: first is `claim_84 : Prop := ∀ n : ℕ, ...` — one equation, no side condition, n = 0 included; second is `claim_1 : Prop := ∀ n : ℕ, 1 ≤ n → ( ... ∧ ... ∧ ... ∧ ... ∧ ...)` — the same equation guarded by `1 ≤ n` and conjoined with four further assertions (the 3k+1 chain and the `3 ^ (n - 1)` closed forms `(3 : ℂ) ^ (n - 1) * (ωc ^ 2 * (-s3) ^ n + ωc * s3 ^ n)` and `-8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n)`). Neither implies the other: the first does not give the extra conjuncts, the second s",
-      "why": "Theorem 4 is stated 'For n ≥ 0', and the 3k+2 substitution is valid at n = 0 as well (empty/zero binomial sum on the left, 1+ω+ω² = 0 on the right), so the unguarded ∀ n : ℕ is the paper's reading; the second author's `1 ≤ n` is only forced by the extra 3^{n-1} closed-form links he bundled in, which are not the 3k+2 step and shrink the quantified range.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First: '∀ n : ℕ, -8*(stepsL 3 2 (3*n):ℂ) = -8*complexMeanL (3*n) 2 1' with stepsL summing over range(N/d+1)=range(n+1) terms (-1)^k*C(3n,3k+2), no 1≤n hypothesis and no further chains. Second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3*n) (3*k+1):ℂ)*(-1)^((k:ℤ)-1) = 1/3*∑ j, ωc^(2*j)*(1+ωc^j)^(3*n) ∧ ... ∧ ∑ k ∈ Finset.range n, (Nat.choose (3*n) (3*k+2):ℂ)*(-1)^((k:ℤ)-1)*8 = -8/3*∑ j, ωc^j*(1+ωc^j)^(3*n) ∧ -8/3*∑ j, ωc^j*(1+ωc^j)^(3*n) = -8*(3:ℂ)^(n-1)*(ωc*(-s3)^n+ωc^2*s3^n))' with range n, (-1)^(k-1), and the extra 3k+1 and s3/3^(n-1) conjuncts.",
-      "why": "The paper's Theorem 4 proof is for n≥1, sums k=0 to n-1 with (-1)^(k-1), and contains both the 3k+1 and 3k+2 chains ending in the (-3*s3)^n/(3*s3)^n and 3^(n-1)*(-s3)^n forms, exactly as in the second statement; the first drops 1≤n, uses range n+1 and (-1)^k, and omits those chains.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T23:13:38Z"
    }
   },
   "A3257.claim_6": {
@@ -35146,9 +35052,6 @@
   "A3232s23.claim_1": {
    "original": "Combining \\eqref{eq:sym-classes-even-N} and \\eqref{eq:sym-classes-odd-N} provides us with\n\\begin{equation}\n  \\label{eq:sym-classes-N}\n  c_N = 2^{N-3} + 2^{(N-1)/2-2 + (N \\bmod 2)}\\,.\n\\end{equation}"
   },
-  "A3244s13.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
-  },
   "A3774s12.claim_1": {
    "original": "Let $F(x)=x^d$, where $d=\\frac{p^n +1}{2}$ ($p$ odd prime, $n\\geq 1$). If $c\\neq0,\\pm1$ and $\\eta(-1)=-1$, then, (iii) If $\\eta(-1)=-1$ and $\\eta(1-c)=-1,\\eta(1+c)=1$: $_c{\\omega_0}=\\frac{1}{8}\\left(3p^n+a_{p^n}^{(c)}+3+4\\eta(2)\\right)$, $_c{\\omega_1}=\\frac{1}{4}\\left(p^n-a_{p^n}^{(c)}+1\\right)$, $_c{\\omega_2}=\\frac{1}{8}\\left(3p^n+a_{p^n}^{(c)}-5-4\\eta(2)\\right)$."
   },
@@ -43965,6 +43868,9 @@
   },
   "A2606s7.claim_1": {
    "original": "Now we show that $W', \\widetilde{W}_m$ are unbiased for any $m\\in\\{1,2,\\ldots,f\\}$, where $\\widetilde{W_1},\\widetilde{W_2},\\ldots,\\widetilde{W_f}$ are mutually unbiased weighing matrices constructed in the above theorem."
+  },
+  "A3244s13.claim_1": {
+   "original": "For $n\\ge 0$, we have … W_{9 n}\\equiv(-1)^n,\\quad W_{9 n+3}=(-1)^{n-1},\\quad W_{9 n+6}\\equiv(-1)^{n-1}8\\pmod{3^3}\\,."
   }
  }
 }
