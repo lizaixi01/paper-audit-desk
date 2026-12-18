@@ -17819,13 +17819,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nG=((Q(1),Q(-1,2)),(Q(-1,2),Q(1)))\ndef dots(a):return tuple(sum(G[i][j]*a[j] for j in range(2)) for i in range(2))\ndef norm2(a):return sum(a[i]*dots(a)[i] for i in range(2))\ny=(Q(2),Q(2))\nassert dots(y)==(1,1)\nstage=(Q(1),Q(1))\nassert norm2(stage)==1 and dots(stage)==(Q(1,2),Q(1,2))\nu=(Q(5,7),Q(-3,7))\nassert norm2(u)==1 and dots(u)==(Q(13,14),Q(-11,14))\nlhs=min(abs(x) for x in dots(u))\nbase=min(abs(x) for x in dots(stage))\nassert lhs==Q(11,14)>base==Q(1,2) and min(dots(u))<base\nprint('Gram cross term',G[0][1],'stage dots',dots(stage),'other unit direction',dots(u),'absolute minima',base,lhs)\nprint('CONFIRMED')\n",
+     "output": "Gram cross term -1/2 stage dots (Fraction(1, 2), Fraction(1, 2)) other unit direction (Fraction(13, 14), Fraction(-11, 14)) absolute minima 1/2 11/14\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Correlation optimizer and (6.22) · p.39 · aos183_xiv.tex lines 2908-2918：同时写出 (6.21) 的印版绝对最小值最大化、真实最大相关负右导数最大化及 (6.22) 的导数比。二者区分，前式争议不自动判断后者。两列内积 −1/2，y=2(x1+x2)，取单位方向 (5x1−3x2)/7，最小绝对内积 11/14 大于 A_B=1/2。仅否定 (6.21) 的绝对值最大化，不否定 (6.22)。",
+    "fact": "两单位列内积−1/2，y=2(x₁+x₂) 的相关系数均为1。Stagewise 单位方向 x₁+x₂ 的两个内积均为1/2；另一个单位方向 (5x₁−3x₂)/7 的内积为13/14、−11/14，绝对值最小为11/14>1/2，但带符号最小值反而更小。仅反驳印刷版 (6.21) 的绝对值最优性，没有否定 (6.22)。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3370.claim_21": {
@@ -21718,13 +21719,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# GF(8) = GF(2)[t]/(t^3+t+1), with basis 1,t,t^2.\ndef mul(a,b):\n    p=0\n    while b:\n        if b&1:p^=a\n        a<<=1\n        if a&8:a^=0b1011\n        b>>=1\n    return p\nassert all(mul(mul(x,x),x)^x^1!=0 for x in (0,1))\ndef inv(a):\n    assert a!=0\n    return next(b for b in range(1,8) if mul(a,b)==1)\ndef pmul(a,b):\n    r=[0]*(len(a)+len(b)-1)\n    for i,x in enumerate(a):\n        for j,y in enumerate(b):r[i+j]^=mul(x,y)\n    return r\ndef peval(p,x):\n    r=0\n    for a in reversed(p):r=mul(r,x)^a\n    return r\nL,i,m=3,2,0\nW=[1]\nfor j in range(2**i):W=pmul(W,[j,1])\nden=peval(W,1<<i)\nassert den!=0\nd={4:1}\ndelta=[mul(inv(den),mul(d.get(4,0),v)) for v in W]\ndelta[0]^=d.get(0,0)\ndegree=max(j for j,v in enumerate(delta) if v)\nassert degree==4 and 2**L//2**i-1==1 and degree>2**L//2**i-1\nprint('GF8, W2=',W,'denominator=',den,'Delta_2^0 coefficients=',delta,'degree=',degree,'printed bound=1')\nprint('CONFIRMED')\n",
+     "output": "GF8, W2= [0, 6, 7, 0, 1] denominator= 3 Delta_2^0 coefficients= [0, 2, 4, 0, 6] degree= 4 printed bound=1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proof step: degree bound for Delta_i^m (Section III)：照印刷版：h 写为 2^L，断言对所有 L≤r、i≤L、m 与系数 d 成立，次数为 natDegree，右端 2^L/2^i-1 按自然数除法与截断减法读。该断言为假：取 r=L=3、i=2、m=0、d_4=1 其余为 0，则由式(9) Δ_2^0(x)=(W_2(x)/W_2(ω_4))·d_4，次数恰为 4（claim_7），而右端为 8/4-1=1。同一段紧接着的 h=8 展开例中 Δ_2^0 也正是含 W_2 因子的项，与该度界自相矛盾。本包以 GaloisField ",
+    "fact": "在GF(8)取多项式基 1,t,t²，L=3,i=2,m=0，只有 d₄=1。Δ₂⁰ 为 W₂ 的非零常数倍，度数4，印刷上界8/4−1=1。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3513.claim_3": {
@@ -36614,13 +36616,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import comb,prod,factorial\nfrom fractions import Fraction as Q\nfrom itertools import combinations\nn,a,b=6,3,2\nalpha=Q(5,2)\nV=range(1,n+1);core={1,2}\nF=[set(S) for S in combinations(V,a) if core<=set(S)]\nG=[set(S) for S in combinations(V,b) if core&set(S)]\nassert n>a+b and a>b and alpha>=a-b+1\nassert all(x&y for x in F for y in G)\ndef rc(x,k):return prod(x-i for i in range(k))/factorial(k)\nassert rc(n-alpha,n-a)<=len(F)<=comb(n-a+b-1,n-a)\nlhs=len(F)+len(G)\nrhs=comb(n,b)+rc(n-alpha,n-a)-rc(n-alpha,b)\nassert lhs==13 and lhs>rhs\nprint('n,a,b,alpha=',n,a,b,alpha,'F,G sizes',len(F),len(G),'rhs',rhs,'lhs',lhs)\nprint('CONFIRMED')\n",
+     "output": "n,a,b,alpha= 6 3 2 5/2 F,G sizes 4 9 rhs 205/16 lhs 13\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 1：n>a+b、a>b、实数 α≥a−b+1 和给定大小区间蕴涵同一式 (2)。n=6、a=3、b=2、α=5/2，两族取含前两点的三集和打中前两点的二集。",
+    "fact": "n=6,a=3,b=2,α=5/2，F 取包含{1,2}的三元集，G 取打中{1,2}的二元集，满足大小条件和跨相交。|F|+|G|=13，印式推广二项式右边小于13。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4123.claim_6": {

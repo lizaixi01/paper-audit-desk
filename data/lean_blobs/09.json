@@ -11122,13 +11122,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "#!/usr/bin/env python3\nfrom itertools import combinations\n\n# Paper definitions (arXiv 1609.04714v3):\n# [n] = {1,...,n}; sets are r-subsets.\n# S_{i,j}(A) = A-i+j if i in A and j notin A, else A.\n# S'_{i,j}(A) = S_{i,j}(A) if S_{i,j}(A) notin F, else A; sigma_{i,j}(F)={S'_{i,j}(A)}.\n# Hilton family H_{n,r,z,X} = {X} union {B in C([n],r): z in B and B cap X != empty}.\n# In Lemma preshiftH case 4: i in X, j=z, G = H_{n,r,j,X}, G' = sigma_{i,j}^{-1}(G)\n# is represented here by swapping i and j in G, and sigma_{i,j}(G') = G is checked.\n\nn, r, i, j = 7, 3, 2, 1\nN = set(range(1, n + 1))\nX = {2, 3, 4}          # X = [2, r+1] = {2,3,4}, z = j = 1 not in X, i = 2 in X\nassert len(X) == r and j not in X and i in X and 2 * r < n\n\ndef hilton(n, r, z, X):\n    fam = {frozenset(X)}\n    for B in combinations(range(1, n + 1), r):\n        B = frozenset(B)\n        if z in B and B & X:\n            fam.add(B)\n    return fam\n\ndef swap_set(i, j, A):\n    out = set()\n    for x in A:\n        out.add(j if x == i else i if x == j else x)\n    return frozenset(out)\n\ndef swap_fam(i, j, F):\n    return {swap_set(i, j, A) for A in F}\n\ndef S(i, j, A):\n    A = set(A)\n    if i in A and j not in A:\n        A.remove(i); A.add(j)\n    return frozenset(A)\n\ndef sigma(i, j, F):\n    out = set()\n    for A in F:\n        SA = S(i, j, A)\n        out.add(A if SA in F else SA)\n    return out\n\nG = hilton(n, r, j, X)          # paper's G\nF = swap_fam(i, j, G)           # paper's G' in this instance\nprint(\"sigma_{i,j}(F) == G :\", sigma(i, j, F) == G)\nprint(\"F != G :\", F != G)\n# intersecting, r-uniform (checked exactly)\nassert all(len(A) == r and A <= N for A in F)\nassert all(A & B for A in F for B in F)\n\n# Instance from the refutation\nZp = frozenset({2, 3, 5})\nv, u = 3, 4\nW = frozenset({1, 4, 6})\n\nprint(\"Z' =\", sorted(Zp), \" v =\", v, \" u =\", u, \" W =\", sorted(W))\nprint(\"Z' in F \\\\ G :\", Zp in F and Zp not in G)\nprint(\"i in Z', j notin Z' :\", i in Zp, j not in Zp)\nprint(\"v in Z'\\\\{i} :\", v in (Zp - {i}))\nprint(\"u in [n]\\\\(Z' union {j}) :\", u in N - (set(Zp) | {j}))\nprint(\"Z' cap X =\", sorted(set(Zp) & X), \" (so {i,v} premise check:\", {i, v}, \")\")\nprint(\"W in G :\", W in G, \" j in W :\", j in W, \" u in W :\", u in W)\nprint(\"W cap (X\\\\Z') =\", sorted(set(W) & (X - set(Zp))), \" nonempty:\", bool(set(W) & (X - set(Zp))))\nrest = (N - {j} - X) - set(Zp)\nprint(\"W cap (([n]\\\\{j,X})\\\\Z') =\", sorted(set(W) & rest), \" nonempty:\", bool(set(W) & rest))\nprint(\"W cap Z' =\", sorted(set(W) & set(Zp)), \" disjoint:\", not (set(W) & set(Zp)))\n\n# Printed definitions in case 4\nUp = (set(Zp) - {v}) | {u}          # U' = Z' - {v} + {u}\nU = (Up - {i}) | {j}                # U  = U' - {i} + {j}\nWp = (set(W) - {j}) | {i}           # W' = W - {j} + {i}\n\nprint(\"U' =\", sorted(Up))\nprint(\"U  =\", sorted(U))\nprint(\"W' =\", sorted(Wp))\ninter = Wp & U\nprint(\"W' cap U =\", sorted(inter))\nprint(\"printed claim 'W' cap U = empty' holds:\", inter == set())\nprint(\"exact intersection size |W' cap U| =\", len(inter))\n\nprint(\"CONFIRMED\" if inter else \"NOT CONFIRMED\")",
+     "output": "sigma_{i,j}(F) == G : True\nF != G : True\nZ' = [2, 3, 5]  v = 3  u = 4  W = [1, 4, 6]\nZ' in F \\ G : True\ni in Z', j notin Z' : True True\nv in Z'\\{i} : True\nu in [n]\\(Z' union {j}) : True\nZ' cap X = [2, 3]  (so {i,v} premise check: {2, 3} )\nW in G : True  j in W : True  u in W : True\nW cap (X\\Z') = [4]  nonempty: True\nW cap (([n]\\{j,X})\\Z') = [6]  nonempty: True\nW cap Z' = []  disjoint: True\nU' = [2, 4, 5]\nU  = [1, 4, 5]\nW' = [2, 4, 6]\nW' cap U = [4]\nprinted claim 'W' cap U = empty' holds: False\nexact intersection size |W' cap U| = 1\nCONFIRMED\n",
+     "reused_from": "A3918.claim_39",
+     "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
     },
     "fact": "按印刷版 Lemma 14 proof, case 4, W′ and U：保留原文 W 必含 u 的选择条件。取上例 Z′={2,3,5}、v=3、u=4、W={1,4,6}。W 具备要求的交与不交性质，但 W′={2,4,6} 和 U={1,4,5} 都含 4。claim_16 的不交桥接法给出不依赖这一步的证明。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A2568s34.claim_1": {
@@ -11455,13 +11458,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nA,B=Q(1),Q(4)\nm,mp,Mp,M=1,1,2,4\nv=Q(1,2)\nassert 0<m<=A<=mp<Mp<=B<=M\narith=(1-v)*A+v*B\ngeom=Q(2)\nassert geom*geom==A*B\nhprime=Q(Mp,mp)\nx=v*(1-v)*(hprime-1)**2/2\n# r2=1, exp_r2(x)=1+x.\nupper=(1+x)*geom\nassert arith==Q(5,2) and upper==Q(9,4) and arith>upper\nprint('A=1,B=4, v=1/2, r2=1, inner ratio=2; arithmetic mean',arith,'printed upper',upper)\nprint('CONFIRMED')\n",
+     "output": "A=1,B=4, v=1/2, r2=1, inner ratio=2; arithmetic mean 5/2 printed upper 9/4\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 3.15：保持印刷的下界用外比、上界用内比。复数上的一维算子 1 和 4，内界 1 和 2，权重一半、参数负一和一使上界不成立。",
+    "fact": "一维正数 A=1,B=4，m=m′=1,M′=2,M=4,v=1/2,r₂=1。几何均值2、算术均值5/2，印式上界9/4，故上界不成立。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3132.claim_7": {
@@ -31683,13 +31687,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nrho=(Q(1,2),Q(1,2))\nassert sum(rho)==1 and all(x>=0 for x in rho)\n# By cyclicity tr(sqrt(rho) rho sqrt(rho))=tr(rho^2).\ntrace=sum(x*x for x in rho)\nprinted=trace**2\nassert printed==Q(1,4) and printed!=1\nprint('rho=sigma=I/2, trace(rho^2)=',trace,'printed fidelity',printed)\nprint('CONFIRMED')\n",
+     "output": "rho=sigma=I/2, trace(rho^2)= 1/2 printed fidelity 1/4\nCONFIRMED\n"
     },
-    "fact": "按印刷版 §I 原印混态保真度与自身相等的条件：对实印 trace 中未出现额外矩阵平方根的式子，取最大混合态 I/2 与自身。Lean 得精确值 1/4，从而打破所述同态保真条件。",
+    "fact": "取最大混合态 ρ=σ=I₂/2，印式迹通过循环不变性等于 tr(ρ²)=1/2，平方为1/4；与相同态的保真度应为1矛盾。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3828.claim_11": {
@@ -36654,13 +36659,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nn,r=7,3\nV=set(range(1,n+1))\nF={frozenset(a) for a in combinations(V,r) if len(set(a)&{1,2,3})>=2}\nassert all(A&B for A in F for B in F)\nassert all(frozenset((set(A)-{i})|{j}) in F for A in F for i in A for j in V-A if j<i)\nA=frozenset({2,3,7})\nassert A in F and 1 not in A and n>=2*r\nkap=max(k for k in range(r+1) if len(A&set(range(1,2*k+1)))>=k)\nX=[len(A-set(range(1,j+1)))-len(A&set(range(1,j+1))) for j in range(1,n+1)]\nassert X[-1]==-3 and not X[-1]>0\nprint('F2=',sorted(A),'kappa=',kap,'printed X_j=',X,'X_n must be positive but is',X[-1])\nprint('CONFIRMED')\n",
+     "output": "F2= [2, 3, 7] kappa= 2 printed X_j= [3, 1, -1, -1, -1, -1, -3] X_n must be positive but is -3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Claim 5 proof, printed X_j identities：把关于 X_j 的三个算式按所写定义独立核对，前提取论证中 F₂ 自身的条件，使用有符号整数差。n=7、r=3、F₂={2,3,7}∈K 时 X_n=−3。印刷式不具备作者需要的性质。这里没有另加已经与单射性矛盾的碰撞假设。",
+    "fact": "n=7,r=3，取所有与[3]至少交两点的三元集构成移位相交族，F₂={2,3,7}。按印刷 X_j=|F₂\\[j]|−|F₂∩[j]| 得 X_n=−3，与正性矛盾。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4033.claim_35": {
@@ -37709,13 +37715,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nfrom math import comb\nn,k,q,t=5,3,2,3\nF=[frozenset(a) for a in combinations(range(1,5),k)]\nassert all(len(A&B)>=q for A in F for B in F)\nassert n>2*k-q and k>q>=1 and t>=2\nlhs=t*len(F)\nrhs=max(comb(n,k)-sum(comb(k,i)*comb(n-k,k-i) for i in range(q))+t-1,t*comb(n-q,k-q))\nassert lhs==12 and rhs==9 and lhs>rhs\nprint('three identical families of all triples in [4], lhs',lhs,'printed upper bound',rhs)\nprint('CONFIRMED')\n",
+     "output": "three identical families of all triples in [4], lhs 12 printed upper bound 9\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Problem 4.5 · p. 10：保留非增层数、最小层大于 q、n>k₁+k₂−q 和任意至少两个非空族。层数允许相等，取 3、3、3 即得同一反例。",
+    "fact": "n=5,k₁=k₂=k₃=3,q=2，三个非空族均取[4]上全部三元集，满足允许相等的层数条件，大小总和12；印式上界9。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4171.claim_12": {

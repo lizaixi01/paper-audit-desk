@@ -116062,7 +116062,7 @@
     "tries": 1
    },
    "frozen_at": "2026-12-15T02:44:44Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -116070,22 +116070,37 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
-   "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "笔误",
-      "reason": "The Lean counterexample takes m=1: then Δ=1, the prime-factor product is 1, and the sum over pairs i<j is empty, so Lemma 9.9 as printed asserts 1≤0 regardless of τ. The paper's correlation condition only concerns 1<m≤2^{k-1}, and its applications likewise only need m>1, so replacing the hypothesis by m≥2 (or separately treating m=1) restores the intended assertion; this is a bound slip and does not affect Theorem 1.1.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
-     }
-    ],
-    "key": "Audit.A2540.refute_claim_11"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v6",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2008.167.481",
+      "venue": "Annals of Mathematics",
+      "year": 2008,
+      "checked": true,
+      "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v167-n2-p03.pdf",
+      "errata": []
+     },
+     "quote": "正式版 p.528 Lemma 9.9 仍允许 m≥1，而 p.490 Definition 3.2 规定相关性条件 1<m。"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "Lemma 9.9 的印刷版允许 m=1。差的连乘为空乘积 Δ=1，素因子积为1，右侧成对求和为0，对足够大素数 N 可取区间内单个整数 h。附带的相关性定义3.2本来要求1<m，修正此处以及证明中 m 的范围即可。Annals 2008 印刷版第528页同样保留这一边界笔误。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A2540.claim_12": {
@@ -181518,11 +181533,58 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:15:16Z",
+     "previous_judge": {
+      "severity": "笔误",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Proposition 4.6 · p.10 · TeX 713-739 · 先存在对偶的生成数据，再量化每个合规 α。第二码末项 2k−n−1 与第10页证明末行相同。 的断言不成立：q>2，1≤n≤q²，任一 Hermitian 对偶包含的 [n,k,n−k+1] GRS 码，有某组非零 β_i 与互异 v_i 使 H 的行生成其 Hermitian 对偶。对这一组，令 x_i=β_i v_i^(n−k)，每个 α≠0 且 α^(q+1)≠−xx† 时，扩展 H′ 校验 [n+1,k,n−k+2]，Gram 秩为 1，并有印出的两族 M…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "笔误",
+        "reason": "原印第二族 [[n+1,1,k+1;2k−n−1]] 的 Singleton 左端为2k−1，要求右端2k，相差1。q=4,n=2,k=1 时，F₁₆ 上由(1,1)生成的 [2,1,2] 码满足 Hermitian 自对偶，且存在符合范数条件的 α，原印第二族竟需负一份纠缠。按 Corollary 3.4、扩展码交空间维数 n−k 推导，第二族应使用 2k−n 份。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "笔误",
+        "reason": "同 Proposition 4.6：校验矩阵 H' 定义 [n+1,k,n−k+2]_{q²} MDS 码且 rank(H'(H')†)=1，第一族 [[n+1,2k−n,n−k+2;1]]_q 正确，而第二族印作 [[n+1,1,k+1,2k−n−1]]_q（第 10 页证明末行亦同），使 Singleton 左端为 2k−1≠2k 并在 q=4,n=2,k=1 时出现 −1 份纠缠。由 MDS 等式 (n+1)+c−1=2k，第二族纠缠数仅需局部修正为 2k−n；所供证据亦未显示主定理 Theorem 5.11 依赖该错误常数。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 Proposition 4.6 · p.10 · TeX 713-739 · 先存在对偶的生成数据，再量化每个合规 α。第二码末项 2k−n−1 与第10页证明末行相同。：q>2，1≤n≤q²，任一 Hermitian 对偶包含的 [n,k,n−k+1] GRS 码，有某组非零 β_i 与互异 v_i 使 H 的行生成其 Hermitian 对偶。对这一组，令 x_i=β_i v_i^(n−k)，每个 α≠0 且 α^(q+1)≠−xx† 时，扩展 H′ 校验 [n+1,k,n−k+2]，Gram 秩为 1，并有印出的两族 MDS 纠缠辅助码。 q=4，n=2，k=1，在 16 元域",
+      "at": "2026-12-18T10:26:24Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": false,
@@ -181534,13 +181596,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A2889.claim_13",
+     "evidence_review": "依赖和反例仅差命名空间结束前无关的 Matrix 打开及变量声明。"
     },
-    "fact": "按印刷版 Proposition 4.6 · p.10 · TeX 713-739 · 先存在对偶的生成数据，再量化每个合规 α。第二码末项 2k−n−1 与第10页证明末行相同。：q>2，1≤n≤q²，任一 Hermitian 对偶包含的 [n,k,n−k+1] GRS 码，有某组非零 β_i 与互异 v_i 使 H 的行生成其 Hermitian 对偶。对这一组，令 x_i=β_i v_i^(n−k)，每个 α≠0 且 α^(q+1)≠−xx† 时，扩展 H′ 校验 [n+1,k,n−k+2]，Gram 秩为 1，并有印出的两族 MDS 纠缠辅助码。 q=4，n=2，k=1，在 16 元域",
-    "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   },
-   "recompute_tries": 3
+    "fact": "q=4、n=2、k=1 的 GF(16) Hermitian 自对偶 [2,1,2] 码满足命题前提；任意允许的生成数据都有合规 α，但印出的第二族纠缠数为−1，且 Singleton 等号不成立。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
+   }
   },
   "A2992.claim_14": {
    "id": "A2992.claim_14",
@@ -197732,8 +197796,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:31:18Z",
    "second_redos": 2,
@@ -197774,13 +197838,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 16：设 $a,b,c\\in\\mathbb{R}$ 同 Theorem 15，Fibonacci 数 $f_m=(a^m-b^m)/(a-b)$（对所有 $m\\in\\mathbb{Z}$ 定义，使 $m\\ge 0$ 与生成函数 $\\frac{e^{at}-e^{bt}}{a-b}$ 一致且 $f_{-1}=1$）。按印刷版陈述对任意 $n,k\\in\\mathbb{N}_0$ 有 $L_n^{(k)}=k!\\sum_{j=0}^n\\binom{n}{j}(2c)^{n-j}y_1(n-j,k;1)(f_j(a-2ck^j)+f_{j-1})$。注：证明第 1584 行展",
+    "fact": "按印刷公式和实际 Lean 见证 n=1,k=2,a=(1+√5)/2,b=(1−√5)/2,c=√5/2，左侧 L₁⁽²⁾=4，右侧精确为2−2√5，不等。旧同源记录中的 n=2,k=1 和另一公式的数值不适用于这条。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3064.claim_19": {
    "id": "A3064.claim_19",
@@ -202800,11 +202865,58 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:15:16Z",
+     "previous_judge": {
+      "severity": "笔误",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Theorem 11 proof, intermediate shifts with j ≥ 2 的断言不成立：若非星族经 2 向 1 移位形成以 1 为中心的星，按文中只用目标≥2 的移位直到稳定。原文断言 C 及 [r+1] 去掉 2 都在所得族中，补入所有含 1、2 的集合后包含核心。n=7、r=3，取 {134,235,245}（三位数表示集合），先 4→2，再 5→3，稳定后为 {123,235,234}，缺 134。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "笔误",
+        "reason": "取 n=7、r=3 和族 {{1,3,4},{2,3,5},{2,4,5}}。允许把元素下移到 2 时，合法移位后的稳定族可缺少 {1,3,4}。把下移目标限制到 j≥3，左右两类集合与 {1,2} 的交保持不变，原证明选取所需最早集合的步骤可继续。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen",
+        "severity": "笔误",
+        "reason": "按原文 2 ≤ j < i ≤ n 移位确实不成立（如 n=7, r=3 时 F={{1,3,4},{2,3,5},{2,4,5}} 经 4→2、5→3 稳定为 {{1,2,3},{2,3,5},{2,3,4}}，缺 {1,3,4}）。但将下移目标局部修正为 3 ≤ j < i ≤ n 即可修复，且原证明紧接着从存在 G∩{1,2}={1} 推出 {1,3,…,r+1} ∈ F'₁（而非 {1,2,…,r}），正表明其本意是不对 1,2 进行移位；在 3 ≤ j < i ≤ n 下各集合与 {1,2} 的交保持不变，C={2,3,…,r+1} 与 {1,3,…,r+1} 均必在 F'₁ 中，原结论完全成立。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v3",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 Theorem 11 proof, intermediate shifts with j ≥ 2：若非星族经 2 向 1 移位形成以 1 为中心的星，按文中只用目标≥2 的移位直到稳定。原文断言 C 及 [r+1] 去掉 2 都在所得族中，补入所有含 1、2 的集合后包含核心。n=7、r=3，取 {134,235,245}（三位数表示集合），先 4→2，再 5→3，稳定后为 {123,235,234}，缺 134。",
+      "at": "2026-12-18T10:35:09Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": false,
@@ -202816,13 +202928,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A3918.claim_28",
+     "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
     },
-    "fact": "按印刷版 Theorem 11 proof, intermediate shifts with j ≥ 2：若非星族经 2 向 1 移位形成以 1 为中心的星，按文中只用目标≥2 的移位直到稳定。原文断言 C 及 [r+1] 去掉 2 都在所得族中，补入所有含 1、2 的集合后包含核心。n=7、r=3，取 {134,235,245}（三位数表示集合），先 4→2，再 5→3，稳定后为 {123,235,234}，缺 134。",
-    "at": "2026-12-18T10:35:09Z",
-    "passed": false
-   },
-   "recompute_tries": 3
+    "fact": "取 n=7、r=3 与 3-一致相交非星族 F={{1,3,4},{2,3,5},{2,4,5}}。经 2->1 移位后所有集合均含 1。按文中允许 j>=2 的移位，先做 4->2 得 {{1,2,3},{2,3,5},{2,4,5}}，再做 5->3 得 G={{1,2,3},{2,3,5},{2,3,4}}。G 对所有 2<=j<i<=7 稳定，但缺少 {1,3,4}，补入含 {1,2} 的集合后仍不包含 C([4],3)。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
+   }
   },
   "A3081.claim_29": {
    "id": "A3081.claim_29",
@@ -203266,8 +203380,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -203282,13 +203396,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A3918.claim_37",
+     "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
     },
     "fact": "按印刷版 Lemma 14 proof, case 4 and the printed X′：若 i∈X 且 j=z，按本引理首句定义 X′=(X 去掉 j) 加 i，纸面 X′ 仍为 X。取 n=7、r=3、X={2,3,4}，将 1、2 对换得到相交原像，它含 {1,3,4}，而末行按印刷定义所得的族不含该集。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3081.claim_38": {
    "id": "A3081.claim_38",
@@ -203365,8 +203482,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -203381,13 +203498,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A3918.claim_39",
+     "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
     },
     "fact": "按印刷版 Lemma 14 proof, case 4, W′ and U：保留原文 W 必含 u 的选择条件。取上例 Z′={2,3,5}、v=3、u=4、W={1,4,6}。W 具备要求的交与不交性质，但 W′={2,4,6} 和 U={1,4,5} 都含 4。claim_16 的不交桥接法给出不依赖这一步的证明。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3081.claim_40": {
    "id": "A3081.claim_40",
@@ -205174,8 +205294,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "second_redone": "2026-12-18T02:29:33Z",
@@ -205191,13 +205311,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Corollary 2.11：保留印刷版第 11 页的 i_n。选满所有顶点下标仅有一项，乘积去掉最后一项。两顶点单边图谱为 0 和 2，左边为零，右边为一。",
+    "fact": "两顶点单边连通图 K₂ 的无符号 Laplacian 为全1的2×2矩阵，谱为0,2。按印刷求和下标只有一个满集项且乘积省末项，值为0；主子式平均为1。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3111.claim_18": {
    "id": "A3111.claim_18",
@@ -207995,8 +208116,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -208011,13 +208132,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Corollary 3.15：保持印刷的下界用外比、上界用内比。复数上的一维算子 1 和 4，内界 1 和 2，权重一半、参数负一和一使上界不成立。",
+    "fact": "一维正数 A=1,B=4，m=m′=1,M′=2,M=4,v=1/2,r₂=1。几何均值2、算术均值5/2，印式上界9/4，故上界不成立。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3132.claim_1": {
    "id": "A3132.claim_1",
@@ -241550,11 +241672,51 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:15:16Z",
+     "previous_judge": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 First joining time in (2.13) · p.8 · aos183_xiv.tex lines 639-651 的断言不成立：非终步按正负列的两个比值定义候选，分母非零时保留交点等式。正候选最小值为第一次纳入新列的正时间，并按原文断言活动集恰并入一个指标，最大绝对相关为 C−γA。取三根居中正交单位列及 y=(2,0,−1,−1)。第二、三列同时在 γ=1 进入，故恰增一个的断言失败。第一次相遇的含义与先前无新列的估计保留，见 lrBefore、lrAtEnd。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "轻微",
+        "reason": "取三列中心化正交单位向量 x₁=(1,1,−1,−1)/2、x₂=(1,−1,1,−1)/2、x₃=(1,−1,−1,1)/2，响应 y=2x₁+x₂+x₃。起步相关系数为(2,1,1)，γ=1时第2、第3列同时达到最大相关1。式(2.13)的最小时间正确，但下一活动集必须纳入所有并列者或补无并列条件，第42页 Lemma 13 的一般位置表述正针对这类例外。"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 First joining time in (2.13) · p.8 · aos183_xiv.tex lines 639-651：非终步按正负列的两个比值定义候选，分母非零时保留交点等式。正候选最小值为第一次纳入新列的正时间，并按原文断言活动集恰并入一个指标，最大绝对相关为 C−γA。取三根居中正交单位列及 y=(2,0,−1,−1)。第二、三列同时在 γ=1 进入，故恰增一个的断言失败。第一次相遇的含义与先前无新列的估计保留，见 lrBefore、lrAtEnd。",
+      "at": "2026-12-18T10:20:49Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "轻微",
     "agree": true,
@@ -241566,13 +241728,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A3358.claim_31",
+     "evidence_review": "差别是命名空间结束前额外的 maxHeartbeats 选项。"
     },
-    "fact": "按印刷版 First joining time in (2.13) · p.8 · aos183_xiv.tex lines 639-651：非终步按正负列的两个比值定义候选，分母非零时保留交点等式。正候选最小值为第一次纳入新列的正时间，并按原文断言活动集恰并入一个指标，最大绝对相关为 C−γA。取三根居中正交单位列及 y=(2,0,−1,−1)。第二、三列同时在 γ=1 进入，故恰增一个的断言失败。第一次相遇的含义与先前无新列的估计保留，见 lrBefore、lrAtEnd。",
-    "at": "2026-12-18T10:20:49Z",
-    "passed": false
-   },
-   "recompute_tries": 3
+    "fact": "Section 2 的式(2.13)若有并列最小值，会有两个变量同时进入活动集。取三列正交中心化向量和响应 (2,0,−1,−1)，第二、三列同时在 γ=1 处达到相同绝对相关。作者在 §3.1、§4.1、§5 明确讨论并列和 one-at-a-time 条件，主要 LARS–Lasso 定理不受影响。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
+   }
   },
   "A3271.claim_32": {
    "id": "A3271.claim_32",
@@ -252539,8 +252703,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:38:59Z",
    "second_redos": 4,
@@ -252556,13 +252720,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 §5, specialization following (5)：依原式保留右侧首下标 1，左侧为引言的普通 W。代入 n=1，右侧是 exp(−t) 的一次导数 −1，左侧为 0。",
+    "fact": "普通 Lehmer–Euler 的生成函数分母只含次数3的倍数，W₁=0；印刷右侧首下标1且 α=1 时生成函数为 exp(−t)，一次系数为−1。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3306.claim_64": {
    "id": "A3306.claim_64",
@@ -269362,8 +269527,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -269378,13 +269543,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Correlation optimizer and (6.22) · p.39 · aos183_xiv.tex lines 2908-2918：同时写出 (6.21) 的印版绝对最小值最大化、真实最大相关负右导数最大化及 (6.22) 的导数比。二者区分，前式争议不自动判断后者。两列内积 −1/2，y=2(x1+x2)，取单位方向 (5x1−3x2)/7，最小绝对内积 11/14 大于 A_B=1/2。仅否定 (6.21) 的绝对值最大化，不否定 (6.22)。",
+    "fact": "两单位列内积−1/2，y=2(x₁+x₂) 的相关系数均为1。Stagewise 单位方向 x₁+x₂ 的两个内积均为1/2；另一个单位方向 (5x₁−3x₂)/7 的内积为13/14、−11/14，绝对值最小为11/14>1/2，但带符号最小值反而更小。仅反驳印刷版 (6.21) 的绝对值最优性，没有否定 (6.22)。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3358.claim_92": {
    "id": "A3358.claim_92",
@@ -313993,8 +314159,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -314009,13 +314175,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Proof step: degree bound for Delta_i^m (Section III)：照印刷版：h 写为 2^L，断言对所有 L≤r、i≤L、m 与系数 d 成立，次数为 natDegree，右端 2^L/2^i-1 按自然数除法与截断减法读。该断言为假：取 r=L=3、i=2、m=0、d_4=1 其余为 0，则由式(9) Δ_2^0(x)=(W_2(x)/W_2(ω_4))·d_4，次数恰为 4（claim_7），而右端为 8/4-1=1。同一段紧接着的 h=8 展开例中 Δ_2^0 也正是含 W_2 因子的项，与该度界自相矛盾。本包以 GaloisField ",
+    "fact": "在GF(8)取多项式基 1,t,t²，L=3,i=2,m=0，只有 d₄=1。Δ₂⁰ 为 W₂ 的非零常数倍，度数4，印刷上界8/4−1=1。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3509.claim_10": {
    "id": "A3509.claim_10",
@@ -324008,8 +324175,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
    "equiv_rescued": "2026-12-15T18:28:13Z",
@@ -324050,13 +324217,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Proposition 1：当 $d=1$、可行域 $S=[-1/2, +1/2]$ 且真实标签 $c \\in \\{-1, +1\\}$ 时，无歧义 SPO 损失 $\\ell_{\\mathrm{SPO}}(\\hat{c}, c)$ 等于 $\\mathbf{1}(\\mathrm{sgn}(\\hat{c}) = c)$。注：原文在第 3 节命题 1 之前明确定义指示函数 $\\mathbf{1}(\\cdot)$ 在条件为真时取 $1$、为假时取 $0$，且在文字中说同号损失为 $0$ 却把公式印成了 $\\mathbf{1}(\\mathrm{sgn}(\\hat{c}) = c)$（应为 $\\n",
+    "fact": "可行区间[-1/2,1/2]、真实 c=1 与预测 ĉ=1，两个最优解均为−1/2，SPO 损失为0，而印刷指示 sign(ĉ)=c 为1。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3540.claim_2": {
    "id": "A3540.claim_2",
@@ -348717,8 +348885,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "second_redone": "2026-12-18T03:28:21Z",
@@ -348734,13 +348902,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Lemma 2.8：【已证伪（按印刷版字面）】原文印刷版在 $w = \\alpha_i g_i h$ 处漏掉了求和号 $\\sum$，字面上 $w$ 只是单个单项式 $\\alpha_i g_i h$（取群元 $g=g_i$ 对应系数 `v.coeff g`，即 `MonoidAlgebra.single (g * h) (v.coeff g)`）而非 $v\\cdot h$。按字面形式化后可轻易证伪：取 $R=\\mathbb{F}_2$、$G=C_2=\\{1,x\\}$、$v=1+x$、$g=1$、$h=1$，则 $w=1$，$C(w)=\\mathbb{F}_2^2$ 含 $(1,0)$，",
+    "fact": "R=F₂、G=C₂，v=1+x，按印文 w 只取 v 的一个系数为单项式1。两个码分别含2和4个码字，坐标置换不能给出码的等价。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3616.claim_9": {
    "id": "A3616.claim_9",
@@ -429817,8 +429986,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -429833,13 +430002,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 §I 原印混态保真度与自身相等的条件：对实印 trace 中未出现额外矩阵平方根的式子，取最大混合态 I/2 与自身。Lean 得精确值 1/4，从而打破所述同态保真条件。",
+    "fact": "取最大混合态 ρ=σ=I₂/2，印式迹通过循环不变性等于 tr(ρ²)=1/2，平方为1/4；与相同态的保真度应为1矛盾。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3825.claim_18": {
    "id": "A3825.claim_18",
@@ -435936,8 +436106,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "equiv_rescued": "2026-12-15T18:28:13Z",
@@ -435953,13 +436123,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Unique minimum degree, displayed equality defining c, p. 6：原样保留左边 k+3 和右边 k+2。取五点图，补图的边为 01、02、34，原图度为 2、3、3、3、3，两个数值不等。",
+    "fact": "取补图缺边01、02、34的五点图，度序2,3,3,3,3。n=5,k=3 时左侧17/6，右侧71/25；把 k+3 改为 k+2 后等式恢复。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3835.claim_32": {
    "id": "A3835.claim_32",
@@ -436073,11 +436244,58 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:15:16Z",
+     "previous_judge": {
+      "severity": "笔误",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Unique minimum degree, factorization of P(c), p. 6 的断言不成立：保持原文括号内的 −2n+2k+1。举上述度为 2、3、3、3、3 的图，等号右端比左端多出 2/(n²(k+2))。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "笔误",
+        "reason": "n=5、k=3 时印出的两侧分别为 −43/1250 与 −23/1250。提取公共因子后，平方项贡献 (k+1)²/(k+2)=k+1/(k+2)，所以括号内的 2k+1 应为 k。改回正确系数只会降低下一步用于证明负性的表达式。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "笔误",
+        "reason": "提取公因子 1/(n²(k+2)) 后，平方项 (k+1)²/(k+2)=k+1/(k+2)，第三项 n(k−1)/(n−1)=(k−1)+(k−1)/(n−1)，故括号内常数项实为 −1 而非 +1（n=5、k=3 时左端为 −43/1250，右端多出 2/(n²(k+2))=2/125）。将 −2n+2k+1 中的 +1 更正为 −1 即为恒等式，属局部符号笔误。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v2",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 Unique minimum degree, factorization of P(c), p. 6：保持原文括号内的 −2n+2k+1。举上述度为 2、3、3、3、3 的图，等号右端比左端多出 2/(n²(k+2))。",
+      "at": "2026-12-18T10:26:24Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": false,
@@ -436089,13 +436307,13 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Unique minimum degree, factorization of P(c), p. 6：保持原文括号内的 −2n+2k+1。举上述度为 2、3、3、3、3 的图，等号右端比左端多出 2/(n²(k+2))。",
-    "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   },
-   "recompute_tries": 3
+    "fact": "同一五点图 n=5,k=3，左侧−43/1250，印刷右侧−23/1250。提公因子后平方项给出 k+1/(k+2)，第三项给出 (k−1)+(k−1)/(n−1)，因此括号中的2k+1应为2k−1，正确右侧与左侧一致。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
+   }
   },
   "A3835.claim_34": {
    "id": "A3835.claim_34",
@@ -473175,8 +473393,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "笔误",
@@ -473208,13 +473426,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A3917.claim_19"
     },
     "fact": "按印刷版 (2.9), second line as printed：按排版让 m^(−1/λ) 随 n 在每个因子出现，共乘 m 次。λ=1/2、z=1 时目标倒数非零，而此式极限为零。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4021.claim_20": {
    "id": "A4021.claim_20",
@@ -473737,8 +473957,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "笔误",
@@ -473770,13 +473990,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A3917.claim_33"
     },
     "fact": "按印刷版 Symmetry in §3 after (3.4)：按印刷版负号写在延拓后的正则域上。取 λ=1/3、s=1，反射到 2，两点都在原带内。负指数的两个值不同。正指数的正确对称性已按引理 2.1 单列并证明。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4021.claim_34": {
    "id": "A4021.claim_34",
@@ -482436,8 +482658,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "笔误",
@@ -482456,13 +482678,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Claim 5 proof, printed X_j identities：把关于 X_j 的三个算式按所写定义独立核对，前提取论证中 F₂ 自身的条件，使用有符号整数差。n=7、r=3、F₂={2,3,7}∈K 时 X_n=−3。印刷式不具备作者需要的性质。这里没有另加已经与单射性矛盾的碰撞假设。",
+    "fact": "n=7,r=3，取所有与[3]至少交两点的三元集构成移位相交族，F₂={2,3,7}。按印刷 X_j=|F₂\\[j]|−|F₂∩[j]| 得 X_n=−3，与正性矛盾。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4033.claim_33": {
    "id": "A4033.claim_33",
@@ -492882,8 +493105,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "轻微",
@@ -492902,13 +493125,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Remark after Theorem 6.1：Theorem 6.1 证明后那段 Remark 里的一句：不允许退化 2-边时，不含广义 C4 的 5×4 受限增广二部图的边数 |E₁|+|E₂| 最大只能到 11。读法：「最大值只能到 11」= 这个最大值等于 11，写成 zLnd 5 4 = 11，和 Theorem 3.1–7.1 用 z_L 的写法同一个样子。zLnd m n 就是 Definition 2.1 的 z_L(m,n)（|E₁| = z(m,n)、无广义 C4 时 |E₁|+|E₂| 的最大值，用 sSup 表示）再加一个条件 allNondeg：E₂ 里每",
+    "fact": "在5×4有限增广二分图中，取10条1-边与2条非退化2-边{(0,0),(1,2)}、{(2,3),(3,1)}，无广义C4圈且总边数达12>11。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4061.claim_1": {
    "id": "A4061.claim_1",
@@ -497076,8 +497300,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "轻微",
@@ -497096,13 +497320,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Corollary 1：n>a+b、a>b、实数 α≥a−b+1 和给定大小区间蕴涵同一式 (2)。n=6、a=3、b=2、α=5/2，两族取含前两点的三集和打中前两点的二集。",
+    "fact": "n=6,a=3,b=2,α=5/2，F 取包含{1,2}的三元集，G 取打中{1,2}的二元集，满足大小条件和跨相交。|F|+|G|=13，印式推广二项式右边小于13。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4068.claim_8": {
    "id": "A4068.claim_8",
@@ -498651,8 +498876,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "轻微",
@@ -498671,13 +498896,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Lemma 2.1 · p. 3：保留印刷范围 1≤i≤k，两族互为最大的跨相交伙伴且都是词典序初段。未加 i≤l。n=4、k=2、l=1、i=2 时包含 [2] 的单点集族为空。",
+    "fact": "n=4,k=2,l=1,i=2，P_i^l 为空族；全体二元集均与空族交叉相交，而原印 R_i^k 不含{3,4}，故不是最大伙伴。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4123.claim_5": {
    "id": "A4123.claim_5",
@@ -499225,8 +499451,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:28Z",
    "severity": "轻微",
@@ -499245,13 +499471,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Problem 4.4 · p. 10：按所问的全称上界立题。n=5、k=3、q=2、t=3 时三个族各取 [4] 的全部三元集，总数 12 超过两项最大值 9。",
+    "fact": "n=5,k=3,q=2,t=3，三族均取 [4] 上全部三元集，任意两个交至少2点，大小总和12；印式右边最大值9。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4123.claim_18": {
    "id": "A4123.claim_18",
@@ -499293,8 +499520,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "轻微",
@@ -499313,13 +499540,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Problem 4.5 · p. 10：保留非增层数、最小层大于 q、n>k₁+k₂−q 和任意至少两个非空族。层数允许相等，取 3、3、3 即得同一反例。",
+    "fact": "n=5,k₁=k₂=k₃=3,q=2，三个非空族均取[4]上全部三元集，满足允许相等的层数条件，大小总和12；印式上界9。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4123.claim_19": {
    "id": "A4123.claim_19",
@@ -503945,8 +504173,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "笔误",
@@ -503968,13 +504196,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A3914.claim_21"
     },
     "fact": "按印刷版 Example 3.7, element orders (as printed)：单独检查末句中 every element of order two 的字面全称断言。通过文中的加法双射在三维对偶群上取零元，阶为 1。这里指出的是字面上缺少非零限制，群的阶及初等阿贝尔性质和论文主结论均不受影响。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4191.claim_22": {
    "id": "A4191.claim_22",
@@ -595342,8 +595572,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -595362,13 +595592,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Remark 2.2 (i)：上中性元是顶元的 2-uninorm 必为 uni-nullnorm。定义 2.6 要求下中性元严格小于分界点，二元链上的交运算给出反例。",
+    "fact": "二元链交运算满足 2-uninorm 公理，e₁=a=e₂=1。严格的 uni-nullnorm 要求 e<a，二元链唯一候选 e=0,a=1，而交(0,1)=0≠1，因此不存在。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A5169.claim_7": {
    "id": "A5169.claim_7",
@@ -698903,22 +699134,22 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "c39239c46025041708b9c6d490683b93ae58344abfcb5f72868da80eedbfd5bc",
-   "lean_blobs/00.json": "311f4902e758bc2343b0d3890200bb3260db585e794c715c5d560873b3b2e0f0",
-   "lean_blobs/01.json": "714e32a69257fad8150c7493ba5638a3c53d6d9fdf6ce7a784c87ce4744f7701",
-   "lean_blobs/02.json": "78e5e664739d2d66cc18a8b1bb2c26ea0762234276f3ccf42ce48f396b28822d",
-   "lean_blobs/03.json": "2088f476b9ed6126dac5bae7b98ec170b08b31bdabfc1230abb4d09f1f1e718b",
-   "lean_blobs/04.json": "5d902fd8ec27b5c1caf741b32a5f96843d5f046d4fd7bb434ae8f4b1baf79415",
-   "lean_blobs/05.json": "206f246bf486191cfdaa4faec8191528631ca84852e4c5f6e6f2d9c42a2b5ac5",
+   "lean_archive.json": "1084a86d1fd0f839d679d1de204140b7481ae297dffba3433190ce9208d8eef7",
+   "lean_blobs/00.json": "943302456852830ec91a1f2c8fe80e4c73475c561eed69fe284368840cabb0ae",
+   "lean_blobs/01.json": "1ea3b0d0d75fd5417054c07cf166187e8865e783fcecc5a88b72bbe731945568",
+   "lean_blobs/02.json": "f112a2710f90f673701ad0b92b938341770b7a2788b042867c8623a0bb22069f",
+   "lean_blobs/03.json": "e58fcb799758f96f70259c17d9750aa19a066899387a6e49f9f980751ca38273",
+   "lean_blobs/04.json": "7088fc4252927894dbea8690a64a2c6a270dee206a102fe682159835c551368e",
+   "lean_blobs/05.json": "38f7b53542a8bbcc7ae0e752dea5d9ea19255b21238fa8dc6a6a280be6590e91",
    "lean_blobs/06.json": "9380eed6803ca5be745232c8ed81e987f46116b9f43188da8d47039dbe017548",
-   "lean_blobs/07.json": "a91ba4d8b915152c8249f2863d4b93ac6b67ea6bb39b38a1ff8153dbb9aaec70",
-   "lean_blobs/08.json": "93ef0c0a1e192b00051c50c9507f09994ffa60d4f99ab2ab2bdc53e7756674e0",
-   "lean_blobs/09.json": "b1a36839f4f38740bb15d9b127e1a68fc351660858be34eb1821645301455486",
+   "lean_blobs/07.json": "1951cd42bbd6463ad0473520e7ede1e283162e48109241162ffe8a9f48f2c160",
+   "lean_blobs/08.json": "8f71ec0f62f28db98d5afedf6523d025040120aee42546962aa169323121d09c",
+   "lean_blobs/09.json": "8e2d8ecb0434e6ba8c9fc777a2db473d6d7fbee59aa6404db59d94090d3b7a5f",
    "lean_blobs/0a.json": "25b6490f4c7a1c044019ae30b168bdd19b6bb51debdc11ef218c3617cc9dae6d",
    "lean_blobs/0b.json": "1d262800bfdbb73dbcca9e075324c78db23f5f83cd5566eba95147b2ef73d1bb",
-   "lean_blobs/0c.json": "f929e4a42c850210479aa8e7f1dc4ef31050b54e7642313d8e67d9e18cc24284",
-   "lean_blobs/0d.json": "2b88b37038b011bc1964cad4aa86c76cbad0bb11873ef8eedabd5b8caf290d39",
-   "lean_blobs/0e.json": "c5d8a414c756217b8bf16b2b091f53d8f819a7f9e9aa1e5f7a4e8c844804eb24",
+   "lean_blobs/0c.json": "1056f717d6db31c02b569fcf2a185b9552ea43a149d907d84b869259292942f6",
+   "lean_blobs/0d.json": "8e57ca446f9e6aeadadfb243f2a9e65d198d8c8b9b971d53f11ced9bdc62cb7d",
+   "lean_blobs/0e.json": "5b03f523085fe9ed1c222d08580589f19702348835595884233404d679ecd6c8",
    "lean_blobs/0f.json": "09410d079fd7bde18f660ae929449b58d9cc56603fc76637e7edae879de815aa"
   }
  }
