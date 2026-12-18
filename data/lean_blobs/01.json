@@ -12874,13 +12874,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Counterexample parameters: n0 = 3 , n = 3 >= n0\nIndex: 9*n + 6 = 33 = 3 * 11\nExact W_33 = -14050650308943101316593590153\nn0 is odd, so exponent = (3*n0+1)/2 = 5 and modulus = 243\nPrinted RHS = (-1)^(n-1)*8 = 8\nW_33 mod 243 = 224\nRHS mod 243 = 8\nResidues equal? False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper definition:\n#   sum_{m>=0} W_m * t^m / m! = 1 / sum_{l>=0} t^(3l)/(3l)!\n#\n# Put x = t^3. If\n#   A(x) = sum_{l>=0} x^l/(3l)!,\n#   B(x) = 1/A(x) = sum_{n>=0} b_n x^n,\n# then W_{3n} = (3n)! * b_n.\n#\n# The Lean refutation uses n0 = 3 and n = 3, hence\n#   W_{9n+6} = W_33 = W_{3*11}.\nK = 11\na = [Fraction(1, factorial(3 * k)) for k in range(K + 1)]\n\nb = [Fraction(0, 1) for _ in range(K + 1)]\nb[0] = Fraction(1, 1) / a[0]\n\n# Formal power-series inverse, using exact rational arithmetic.\nfor n in range(1, K + 1):\n    s = Fraction(0, 1)\n    for k in range(1, n + 1):\n        s += a[k] * b[n - k]\n    b[n] = -s / a[0]\n\nW33_fraction = b[K] * factorial(3 * K)\nassert W33_fraction.denominator == 1\nW33 = W33_fraction.numerator\n\n# Parameters of the counterexample:\nn0 = 3\nn = 3\nassert n >= n0\nassert 9 * n + 6 == 33\n\n# n0 = 3 is odd, so the printed modulus is 3^((3*n0+1)/2).\nexponent = (3 * n0 + 1) // 2\nmodulus = 3 ** exponent\n\n# Printed right-hand side: (-1)^(n-1) * 8.\nrhs = ((-1) ** (n - 1)) * 8\n\nactual_residue = W33 % modulus\nrhs_residue = rhs % modulus\n\nprint(\"Counterexample parameters: n0 =\", n0, \", n =\", n, \">= n0\")\nprint(\"Index: 9*n + 6 =\", 9 * n + 6, \"= 3 *\", (9 * n + 6) // 3)\nprint(\"Exact W_33 =\", W33)\nprint(\"n0 is odd, so exponent = (3*n0+1)/2 =\", exponent,\n      \"and modulus =\", modulus)\nprint(\"Printed RHS = (-1)^(n-1)*8 =\", rhs)\nprint(\"W_33 mod\", modulus, \"=\", actual_residue)\nprint(\"RHS mod\", modulus, \"=\", rhs_residue)\nprint(\"Residues equal?\", actual_residue == rhs_residue)\n\nif actual_residue == rhs_residue:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第3节定理4证明中的较高幂次同余断言，在 n_0=3、n=3 时，W_{9n+6} 模 3^{(3n_0+1)/2}=243 应为 (-1)^{n-1}·8=8，实际 W_{33}≡224 (mod 243)。",
     "at": "2026-12-18T17:54:57Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T18:11:02Z"
    }
   },
   "A3244.claim_20": {
