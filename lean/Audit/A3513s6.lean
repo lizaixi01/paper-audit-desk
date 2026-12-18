@@ -4,108 +4,91 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3513s6
 
-open scoped Classical
+open Classical
 
-noncomputable def nbrSet {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Finset V :=
-  G.neighborFinset v
-
-noncomputable def nTwoSet {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Finset V :=
+noncomputable def twoAway {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Finset V :=
   Finset.univ.filter (fun z => z ≠ v ∧ ¬ G.Adj v z ∧ ∃ u, G.Adj v u ∧ G.Adj u z)
 
-noncomputable def fEdges {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : ℕ :=
-  (((nbrSet G v) ×ˢ (nTwoSet G v)).filter (fun p => G.Adj p.1 p.2)).card
+noncomputable def outer {V : Type} [Fintype V] (G : SimpleGraph V) (v u : V) : ℕ :=
+  (G.neighborFinset u ∩ twoAway G v).card
 
-noncomputable def qSix {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : ℕ :=
-  ((nTwoSet G v).filter (fun z => G.degree z < 6)).card
+noncomputable def crossEdges {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : ℕ :=
+  ∑ u ∈ G.neighborFinset v, outer G v u
 
-noncomputable def kCnt {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) (i : ℕ) : ℕ :=
-  ((nbrSet G v).filter (fun u => G.degree u = i)).card
+noncomputable def lowSecond {V : Type} [Fintype V] (G : SimpleGraph V) (d : ℕ) (v : V) : ℕ :=
+  ((twoAway G v).filter (fun u => G.degree u < d)).card
 
-noncomputable def outNbrs {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v u : V) : Finset V :=
-  (nbrSet G u).filter (fun z => z ≠ v ∧ ¬ G.Adj v z)
+noncomputable def neighborDegree {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) (i : ℕ) : ℕ :=
+  ((G.neighborFinset v).filter (fun u => G.degree u = i)).card
 
-noncomputable def outerDeg {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v u : V) : ℕ :=
-  (outNbrs G v u).card
+noncomputable def children {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Finset V :=
+  (G.neighborFinset v).filter (fun u => outer G v u = 1)
 
-noncomputable def nStar {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Finset V :=
-  (nbrSet G v).filter (fun u => outerDeg G v u = 1)
+noncomputable def grandchildren {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Finset V :=
+  (twoAway G v).filter (fun z => ∃ u ∈ children G v, G.Adj u z)
 
-noncomputable def sgSet {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Finset V :=
-  Finset.univ.filter (fun z => ∃ u, u ∈ nbrSet G v ∧ outerDeg G v u = 1 ∧ z ∈ outNbrs G v u)
+def unconfined {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Prop :=
+  (∃ u ∈ G.neighborFinset v, outer G v u = 0) ∨
+    ¬ G.IsIndepSet (grandchildren G v : Set V)
 
-noncomputable def unconfined {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Prop :=
-  (∃ u ∈ nbrSet G v, outerDeg G v u = 0) ∨
-  ∃ z₁ ∈ sgSet G v, ∃ z₂ ∈ sgSet G v, z₁ ≠ z₂ ∧ G.Adj z₁ z₂
+def completeIndependent {V : Type} [Fintype V] (G : SimpleGraph V) (k : ℕ) (A : Finset V) : Prop :=
+  1 ≤ k ∧ A.card = k ∧ (∀ v ∈ A, G.degree v = k+1) ∧
+    (∀ u ∈ A, ∀ v ∈ A, G.neighborFinset u = G.neighborFinset v)
 
-noncomputable def isCliqueOn {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (C : Finset V) : Prop :=
-  ∀ a ∈ C, ∀ b ∈ C, a ≠ b → G.Adj a b
+def biregular {W : Type} [Fintype W] (H : SimpleGraph W) (a b : ℕ) : Prop :=
+  ∃ L R : Set W, Disjoint L R ∧ L ∪ R = Set.univ ∧
+    (∀ u v, H.Adj u v → (u ∈ L ∧ v ∈ R) ∨ (u ∈ R ∧ v ∈ L)) ∧
+    (∀ u ∈ L, H.degree u = a) ∧ (∀ v ∈ R, H.degree v = b)
 
-noncomputable def inTwoCliques {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) (s t : ℕ) : Prop :=
-  ∃ C₁ C₂ : Finset V, C₁.card = s ∧ C₂.card = t ∧ v ∈ C₁ ∧ v ∈ C₂ ∧
-    isCliqueOn G C₁ ∧ isCliqueOn G C₂ ∧ (C₁ ∩ C₂).card ≤ 1
+def regularLine {V : Type} (G : SimpleGraph V) (d : ℕ) : Prop :=
+  ∃ (W : Type) (_ : Fintype W) (H : SimpleGraph W),
+    H.IsRegularOfDegree d ∧ Nonempty (G ≃g H.lineGraph)
 
-noncomputable def connectedIn {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (H : Finset V) (v w : V) : Prop :=
-  v ∈ H ∧ w ∈ H ∧
-    Relation.ReflTransGen (fun a b => a ∈ H ∧ b ∈ H ∧ G.Adj a b) v w
+def bipartiteLine {V : Type} (G : SimpleGraph V) (a b : ℕ) : Prop :=
+  ∃ (W : Type) (_ : Fintype W) (H : SimpleGraph W),
+    biregular H a b ∧ Nonempty (G ≃g H.lineGraph)
 
-noncomputable def isComponent {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (H : Finset V) : Prop :=
-  H.Nonempty ∧ (∀ v ∈ H, ∀ u, G.Adj v u → u ∈ H) ∧
-  ∀ v ∈ H, ∀ w ∈ H, connectedIn G H v w
+def reduced {V : Type} [Fintype V] (G : SimpleGraph V) : Prop :=
+  (∀ v : V, ¬ unconfined G v) ∧
+  (∀ A : Finset V, ¬ completeIndependent G 1 A) ∧
+  (∀ A : Finset V, ¬ completeIndependent G 2 A) ∧
+  ∀ C : G.ConnectedComponent,
+    ¬ regularLine (G.induce C.supp) 4 ∧
+    ¬ bipartiteLine (G.induce C.supp) 4 5 ∧ ¬ regularLine (G.induce C.supp) 5
 
-noncomputable def isBadComponent {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (H : Finset V) : Prop :=
-  isComponent G H ∧
-    ((∀ v ∈ H, G.degree v = 6 ∧ inTwoCliques G v 4 4) ∨
-     (∀ v ∈ H, G.degree v = 7 ∧ inTwoCliques G v 4 5) ∨
-     (∀ v ∈ H, G.degree v = 8 ∧ inTwoCliques G v 5 5))
+def short {V : Type} [Fintype V] (G : SimpleGraph V) (θ : ℕ) : Prop :=
+  ∃ u v : V, G.Adj u v ∧
+    if θ = 6 then
+      ((G.degree u=6 ∧ (G.degree v=5 ∨ G.degree v=6)) ∨
+       (G.degree v=6 ∧ (G.degree u=5 ∨ G.degree u=6))) ∧
+      3 ≤ (G.neighborFinset u ∩ G.neighborFinset v).card
+    else G.degree u=θ ∧ G.degree v=θ ∧ 4 ≤ (G.neighborFinset u ∩ G.neighborFinset v).card
 
-noncomputable def noCompleteKIndep {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Prop :=
-  ∀ (k : ℕ), k = 1 ∨ k = 2 →
-    ∀ A : Finset V, ¬ (A.card = k ∧ ∀ v ∈ A, G.degree v = k + 1 ∧ ∀ w ∈ A, nbrSet G v = nbrSet G w)
+noncomputable def score {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : ℕ :=
+  crossEdges G v + (crossEdges G v - (twoAway G v).card)
 
-noncomputable def isReduced {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Prop :=
-  (∀ v, ¬ unconfined G v) ∧ noCompleteKIndep G ∧ ∀ H : Finset V, ¬ isBadComponent G H
+def optimalSix {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Prop :=
+  G.degree v=6 ∧
+    let k := neighborDegree G v
+    let t := score G v + lowSecond G 6 v
+    (1 ≤ k 3 ∨ k 6 ≤ 3 ∨ (k 6=4 ∧ k 5 ≤ 1) ∨
+     (k 6=4 ∧ k 5=2 ∧ 17 ≤ t) ∨ (k 6=5 ∧ k 4=1 ∧ 18 ≤ t) ∨
+     (k 6=5 ∧ k 5=1 ∧ 19 ≤ t) ∨ (k 6=6 ∧ 22 ≤ t))
 
-noncomputable def shortEdge {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (θ : ℕ) (v v' : V) : Prop :=
-  G.Adj v v' ∧
-  ((θ = 6 ∧ G.degree v = 6 ∧ (G.degree v' = 5 ∨ G.degree v' = 6) ∧
-      3 ≤ (nbrSet G v ∩ nbrSet G v').card) ∨
-   ((θ = 7 ∨ θ = 8) ∧ G.degree v = θ ∧ G.degree v' = θ ∧
-      4 ≤ (nbrSet G v ∩ nbrSet G v').card))
+def optimalSeven {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Prop :=
+  G.degree v=7 ∧
+    let k := neighborDegree G v
+    (children G v).Nonempty ∨ k 7 ≤ 5 ∨
+      (k 7=6 ∧ 22-2*k 3-k 4 ≤ score G v) ∨ (k 7=7 ∧ 26 ≤ score G v)
 
-noncomputable def opt6 {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Prop :=
-  (1 ≤ kCnt G v 3 ∨ kCnt G v 6 ≤ 3) ∨
-  (kCnt G v 6 = 4 ∧ kCnt G v 5 ≤ 1) ∨
-  (kCnt G v 6 = 4 ∧ kCnt G v 5 = 2 ∧
-    17 ≤ fEdges G v + (fEdges G v - (nTwoSet G v).card) + qSix G v) ∨
-  (kCnt G v 6 = 5 ∧ kCnt G v 4 = 1 ∧
-    18 ≤ fEdges G v + (fEdges G v - (nTwoSet G v).card) + qSix G v) ∨
-  (kCnt G v 6 = 5 ∧ kCnt G v 5 = 1 ∧
-    19 ≤ fEdges G v + (fEdges G v - (nTwoSet G v).card) + qSix G v) ∨
-  (kCnt G v 6 = 6 ∧
-    22 ≤ fEdges G v + (fEdges G v - (nTwoSet G v).card) + qSix G v)
+def optimalEight {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : Prop :=
+  G.degree v=8 ∧ (neighborDegree G v 8 ≤ 7 ∨
+    (neighborDegree G v 8=8 ∧ 36 ≤ score G v))
 
-noncomputable def opt7 {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Prop :=
-  (nStar G v).Nonempty ∨
-  (kCnt G v 7 ≤ 5) ∨
-  (kCnt G v 7 = 6 ∧
-    fEdges G v + (fEdges G v - (nTwoSet G v).card) ≥ 22 - 2 * kCnt G v 3 - kCnt G v 4) ∨
-  (kCnt G v 7 = 7 ∧ fEdges G v + (fEdges G v - (nTwoSet G v).card) ≥ 26)
-
-noncomputable def opt8 {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (v : V) : Prop :=
-  (kCnt G v 8 ≤ 7) ∨
-  (kCnt G v 8 = 8 ∧ fEdges G v + (fEdges G v - (nTwoSet G v).card) ≥ 36)
-
-noncomputable def isOptimal {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (θ : ℕ) (v : V) : Prop :=
-  G.degree v = θ ∧
-  ((θ = 6 ∧ opt6 G v) ∨ (θ = 7 ∧ opt7 G v) ∨ (θ = 8 ∧ opt8 G v))
-
-noncomputable def claim_1 : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (θ : ℕ),
-    (θ = 6 ∨ θ = 7 ∨ θ = 8) →
-    isReduced G →
-    (∀ v, G.degree v ≤ θ) →
-    (∃ v, G.degree v = θ) →
-    (∀ v v', ¬ shortEdge G θ v v') →
-    ∃ v, isOptimal G θ v
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (θ : ℕ),
+    G.maxDegree=θ → (θ=6 ∨ θ=7 ∨ θ=8) → reduced G → ¬ short G θ →
+    ∃ v, if θ=6 then optimalSix G v else if θ=7 then optimalSeven G v else optimalEight G v
 
 end Audit.A3513s6
