@@ -4,82 +4,63 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3422s9
 
-structure Sig where
-  sym : Type
-  arity : sym → Nat
-  finiteSym : Finite sym
+open scoped FirstOrder
+open FirstOrder
 
-structure RStructOn (S : Sig) (D : Type) where
-  rel : ∀ a : S.sym, (Fin (S.arity a) → D) → Prop
+def finiteRelational (L : FirstOrder.Language.{0,0}) : Prop :=
+  (∀ n, IsEmpty (L.Functions n)) ∧ Finite (Σ n : ℕ, L.Relations n)
 
-inductive FOForm (S : Sig) : Nat → Type where
-  | rel {r : Nat} (a : S.sym) (v : Fin (S.arity a) → Fin r) : FOForm S r
-  | eqv {r : Nat} (i j : Fin r) : FOForm S r
-  | falsum {r : Nat} : FOForm S r
-  | imp {r : Nat} (φ ψ : FOForm S r) : FOForm S r
-  | ex {r : Nat} (φ : FOForm S (r + 1)) : FOForm S r
+def totalOrderRelation {D : Type} (R : D → D → Prop) : Prop :=
+  IsStrictTotalOrder D R ∨ IsLinearOrder D R
 
-def sat {S : Sig} {D : Type} (M : RStructOn S D) : ∀ {r : Nat}, FOForm S r → (Fin r → D) → Prop
-  | _, .rel a v, e => M.rel a (fun i => e (v i))
-  | _, .eqv i j, e => e i = e j
-  | _, .falsum, _ => False
-  | _, .imp φ ψ, e => sat M φ e → sat M ψ e
-  | _, .ex φ, e => ∃ d : D, sat M φ (Fin.snoc e d)
+def ordered (L : FirstOrder.Language.{0,0}) (D : Type) [L.Structure D] : Prop :=
+  ∃ r : L.Relations 2, totalOrderRelation (fun x y : D => FirstOrder.Language.Structure.RelMap r ![x,y])
 
-def IndEmb {S : Sig} {A B : Type} (MA : RStructOn S A) (MB : RStructOn S B) (f : A → B) : Prop :=
-  Function.Injective f ∧ ∀ (a : S.sym) (x : Fin (S.arity a) → A), MB.rel a (f ∘ x) ↔ MA.rel a x
+def induced {L : FirstOrder.Language.{0,0}} {D : Type} [L.Structure D]
+    (relational : ∀ n, IsEmpty (L.Functions n)) (A : Finset D) : L.Substructure D where
+  carrier := (A : Set D)
+  fun_mem := fun {n} f => (relational n).elim f
 
-def InAge {S : Sig} {D : Type} (M : RStructOn S D) (A : Type) (MA : RStructOn S A) : Prop :=
-  ∃ f : A → D, IndEmb MA M f
+def homogeneous (L : FirstOrder.Language.{0,0}) (relational : ∀ n, IsEmpty (L.Functions n))
+    (D : Type) [L.Structure D] : Prop :=
+  ∀ (A B : Finset D) (e : induced relational A ≃[L] induced relational B),
+    ∃ g : D ≃[L] D, ∀ x : A, g x.1 = (e x).1
 
-def tup2 {S : Sig} {D : Type} {a : S.sym} (ha : S.arity a = 2) (x y : D) : Fin (S.arity a) → D :=
-  fun i => if i.val = 0 then x else y
+def copyInside {L : FirstOrder.Language.{0,0}} {D : Type} [L.Structure D]
+    (relational : ∀ n, IsEmpty (L.Functions n)) (A A' B : Finset D) : Prop :=
+  A' ⊆ B ∧ Nonempty (induced relational A ≃[L] induced relational A')
 
-def IsOrdered {S : Sig} {D : Type} (M : RStructOn S D) : Prop :=
-  ∃ a : S.sym, ∃ ha : S.arity a = 2, ∀ (F : Finset D) (x y : D), x ∈ F → y ∈ F →
-    M.rel a (tup2 ha x x) ∧ (M.rel a (tup2 ha x y) → M.rel a (tup2 ha y x) → x = y) ∧
-    (∀ z : D, z ∈ F → M.rel a (tup2 ha x z) → M.rel a (tup2 ha z y) → M.rel a (tup2 ha x y)) ∧
-    (M.rel a (tup2 ha x y) ∨ M.rel a (tup2 ha y x))
+def ramsey (L : FirstOrder.Language.{0,0}) (relational : ∀ n, IsEmpty (L.Functions n))
+    (D : Type) [L.Structure D] : Prop :=
+  ∀ k : ℕ, 1 ≤ k → ∀ (H A : Finset D), ∃ S : Finset D,
+    ∀ color : {A' : Finset D // copyInside relational A A' S} → Fin k,
+      ∃ H' : Finset D, copyInside relational H H' S ∧
+        ∃ c : Fin k, ∀ A' : {B : Finset D // copyInside relational A B S},
+          A'.val ⊆ H' → color A' = c
 
-def IsHomogeneous {S : Sig} {D : Type} (M : RStructOn S D) : Prop :=
-  ∀ (F G : Finset D) (e : F ≃ G),
-    (∀ (a : S.sym) (x : Fin (S.arity a) → F),
-      M.rel a (fun i => ((e (x i) : G) : D)) ↔ M.rel a (fun i => ((x i : F) : D))) →
-    ∃ α : D ≃ D,
-      (∀ (x : D) (hx : x ∈ F), α x = ((e ⟨x, hx⟩ : G) : D)) ∧
-      ∀ (a : S.sym) (x : Fin (S.arity a) → D), M.rel a (α ∘ x) ↔ M.rel a x
+def reduct (T L : FirstOrder.Language.{0,0}) (D : Type) [T.Structure D] [L.Structure D] : Prop :=
+  ∀ {n : ℕ} (r : T.Relations n), ∃ φ : L.Formula (Fin n),
+    ∀ t : Fin n → D, FirstOrder.Language.Structure.RelMap r t ↔ φ.Realize t
+def endomorphisms (T : FirstOrder.Language.{0,0}) (D : Type) [T.Structure D] : Set (D → D) :=
+  {f | ∀ {n : ℕ} (r : T.Relations n) (t : Fin n → D),
+    FirstOrder.Language.Structure.RelMap r t → FirstOrder.Language.Structure.RelMap r (fun i => f (t i))}
 
-def IsRamsey {S : Sig} {D : Type} (M : RStructOn S D) : Prop :=
-  ∀ (k : Nat), 1 ≤ k →
-    ∀ (H : Type) (_ : Fintype H) (MH : RStructOn S H), InAge M H MH →
-      ∀ (P : Type) (_ : Fintype P) (MP : RStructOn S P), InAge M P MP →
-        ∃ (Sfin : Type) (_ : Fintype Sfin) (MS : RStructOn S Sfin), InAge M Sfin MS ∧
-          ∀ (color : {f : P → Sfin // IndEmb MP MS f} → Fin k),
-            ∃ (h : H → Sfin), IndEmb MH MS h ∧ ∃ c : Fin k,
-              ∀ p : {f : P → Sfin // IndEmb MP MS f},
-                (∀ x : P, ∃ y : H, h y = p.1 x) → color p = c
+def closedMonoid {D : Type} (M : Set (D → D)) : Prop :=
+  id ∈ M ∧ (∀ f ∈ M, ∀ g ∈ M, f ∘ g ∈ M) ∧
+    (∀ f : D → D, (∀ F : Finset D, ∃ g ∈ M, ∀ x ∈ F, g x = f x) → f ∈ M)
 
-def IsReduct {SΔ SΘ : Sig} {D : Type} (Δ : RStructOn SΔ D) (Θ : RStructOn SΘ D) : Prop :=
-  ∀ a : SΘ.sym, ∃ φ : FOForm SΔ (SΘ.arity a),
-    ∀ t : Fin (SΘ.arity a) → D, sat Δ φ t ↔ Θ.rel a t
+def minimalAbove {D : Type} (E M : Set (D → D)) : Prop :=
+  closedMonoid E ∧ closedMonoid M ∧ E ⊂ M ∧
+    ∀ B : Set (D → D), closedMonoid B → E ⊂ B → B ⊆ M → B = M
 
-def EndSet {S : Sig} {D : Type} (Θ : RStructOn S D) : Set (D → D) :=
-  {f | ∀ (a : S.sym) (x : Fin (S.arity a) → D), Θ.rel a x → Θ.rel a (f ∘ x)}
-
-def IsClosedMonoid (D : Type) (M : Set (D → D)) : Prop :=
-  (fun x : D => x) ∈ M ∧
-  (∀ f : D → D, f ∈ M → ∀ g : D → D, g ∈ M → (f ∘ g) ∈ M) ∧
-  ∀ f : D → D, (∀ F : Finset D, ∃ g : D → D, g ∈ M ∧ ∀ x : D, x ∈ F → g x = f x) → f ∈ M
-
-def IsMinimalAbove (D : Type) (M N : Set (D → D)) : Prop :=
-  IsClosedMonoid D M ∧ IsClosedMonoid D N ∧ M ⊂ N ∧
-  ∀ R : Set (D → D), IsClosedMonoid D R → M ⊂ R → R ⊆ N → R = N
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (SΔ SΘ : Sig) (D : Type) (Δ : RStructOn SΔ D) (Θ : RStructOn SΘ D),
-    IsOrdered Δ → IsHomogeneous Δ → IsRamsey Δ → IsReduct Δ Θ →
-    ({N : Set (D → D) | IsMinimalAbove D (EndSet Θ) N}.Finite ∧
-      ∀ M : Set (D → D), IsClosedMonoid D M → EndSet Θ ⊆ M →
-        ∃ N : Set (D → D), IsMinimalAbove D (EndSet Θ) N ∧ N ⊆ M)
+  ∀ (T L : FirstOrder.Language.{0,0}) (hT : finiteRelational T) (hL : finiteRelational L)
+    (D : Type) [Countable D] [T.Structure D] [L.Structure D],
+    reduct T L D → ordered L D → homogeneous L hL.1 D → ramsey L hL.1 D →
+    let E := endomorphisms T D
+    {B | minimalAbove E B}.Finite ∧
+      ∀ M : Set (D → D), closedMonoid M → E ⊆ M →
+        ∃ B : Set (D → D), minimalAbove E B ∧ B ⊆ M
 
 end Audit.A3422s9
