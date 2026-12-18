@@ -792,7 +792,7 @@
     "A3462.claim_1",
     "A3462s1.claim_1"
    ],
-   "detail": "过任意有限域 F_q，对任意满足 4<=k<=n-1 的参数：alpha 两两不同、各 v_i 非零、b 非零、M 可逆时，按论文公式写出的生成矩阵 G 与该 H 满足 G*H^T=0，且 rank(H)=n+3-k，即 H 是 EGRL 码的校验矩阵。忠实照抄印刷版：H 第一行末项为 -b^{-1}sum v_i，后续行为 u_i/v_i * alpha_i^j，末两列放 R = [[0,-1],[-1,-sum alpha]]^T (M^T)^{-1}。附带反例：q=7 (ZMod 7), n=5, k=4, alpha=(1,2,3,4,5), v=(1,1,1,1,1), b=1, M=I 满足全部前提，但 (G*H^T)_{1,0}=sum alpha_i=15=1 (mod 7) != 0，所以 G*H^T != 0，H 不是校验矩阵。这与印刷版证明第 428 行把 g_i*h_tilde^T 写成 sum u_s alpha_s^i（真值应为 sum v_s alpha_s^i）的笔误一致。",
+   "detail": "在 F₇ 取 n=5,k=4,α=(1,2,3,4,5)，v全1、b=1、M=I，生成矩阵 x 行与印刷校验首行的内积=15≡1。首行应使用 Lagrange 插值的零点取值系数除以 vᵢ，最后一项改为−1/b，原定理的构造意图可修复。",
    "checks": {
     "lean": true,
     "python": true,
@@ -2035,7 +2035,7 @@
     "A3499.claim_9",
     "A3499s9.claim_1"
    ],
-   "detail": "照印刷版：Table 3 的 % 列共 24 个数（8 个文件乘 3 组参数），汇总句按字面断言它们全都在 5 到 31 之间。表中 cere 行 w=8、p=50 的 % 是 46，超出 31，反例即此数。每行加粗最佳项全在 5..31 内的意图读法不另立 claim（见 skipped）：汇总句按印刷版指全部 24 项。",
+   "detail": "2019 正式版表3的 cere 一项已达46%，明显大于正文声称的31%上界。",
    "checks": {
     "lean": true,
     "python": true,
@@ -4842,7 +4842,7 @@
     "A3499.claim_8",
     "A3499s8.claim_1"
    ],
-   "detail": "按论文第2节的BWT后向搜索更新，在 T=P=[1,1,2]、i=1 时，区间应为 [1,2)，按印刷公式计算为 [3,2)。",
+   "detail": "T=P=(1,1,2)，加入末尾0后，搜索后缀(1,2)的区间为[2,3)，向前扩展1得到[1,2)（0 起始、右端开）。正确 C(1)=1，印刷用 C(2)=3，按同样的 rank 计算得到[3,4)，错误。",
    "checks": {
     "lean": true,
     "python": true,
@@ -5354,7 +5354,7 @@
     "A2532.claim_1",
     "A2532s1.claim_1"
    ],
-   "detail": "第 9 页定理 2.7，源码 Theorem 7 第 449–450 行，两和分别为 m=1 到 n 和 m=0 到 n−1。实 λ、整数 k、n≥0。n=0 两和均空而左侧为 1。上限 n+1 属于式 (2.19) 第 435 行，已另外证明其系数恒等式及与定理相差的末项，未移用到定理。",
+   "detail": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
    "checks": {
     "lean": true,
     "python": true,
@@ -6069,21 +6069,12 @@
    "Theorem 17 (proof display after (36))"
   ],
   "lean": {
-   "status": "lean_confirmed",
+   "status": "in_progress",
    "names": [
     "A2000.claim_1",
     "A2000.claim_2",
     "A2000s1.claim_1"
-   ],
-   "detail": "从一坐标码直接计数，左系数是 1，照印右系数是 1/2。",
-   "checks": {
-    "lean": true,
-    "python": true,
-    "version": true,
-    "human": false,
-    "author": false
-   },
-   "at": "2026-12-12T07:18:19Z"
+   ]
   }
  },
  {
