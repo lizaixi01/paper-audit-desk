@@ -4,56 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3800s13
 
-noncomputable def deg {V : Type*} [Fintype V] [DecidableEq V]
-    (E : Finset (V × V)) (v : V) : ℕ :=
-  (E.filter (fun e => e.1 = v ∨ e.2 = v)).card
+open Matrix
+open scoped BigOperators
 
-noncomputable def b {V : Type*} [DecidableEq V] (e : V × V) : V → ℝ :=
-  fun v => if v = e.2 then 1 else if v = e.1 then -1 else 0
+abbrev WMatrix (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+abbrev Edge (n : ℕ) := Fin n × Fin n
 
-noncomputable def Znormsq {V : Type*} [Fintype V] [DecidableEq V]
-    (Z : Matrix (Fin (24 * Nat.log 2 (Fintype.card V) + 1)) V ℝ) (e : V × V) : ℝ :=
-  ∑ i : Fin (24 * Nat.log 2 (Fintype.card V) + 1),
-    (∑ v : V, Z i v * b e v) ^ 2
+def connected {n : ℕ} (w : WMatrix n) : Prop :=
+  0 < n ∧ ∀ u v, Relation.ReflTransGen (fun a b => 0 < w a b) u v
 
-noncomputable def pprime {V : Type*} [Fintype V] [DecidableEq V]
-    (E : Finset (V × V)) (w : V × V → ℝ)
-    (Z : Matrix (Fin (24 * Nat.log 2 (Fintype.card V) + 1)) V ℝ) (e : V × V) : ℝ :=
-  (1 / 2) *
-    (Znormsq Z e * w e / (∑ f ∈ E, Znormsq Z f * w f) +
-      1 / ((Fintype.card V : ℝ) * (min (deg E e.1) (deg E e.2) : ℝ)))
+noncomputable def laplacian {n : ℕ} (w : WMatrix n) : WMatrix n :=
+  fun i j => if i = j then ∑ v, w i v else -w i j
 
+def pseudoInverse {n : ℕ} (A P : WMatrix n) : Prop :=
+  A*P*A=A ∧ P*A*P=P ∧ (A*P).transpose=A*P ∧ (P*A).transpose=P*A
+
+noncomputable def edgeVector {n : ℕ} (u v : Fin n) (i : Fin n) : ℝ :=
+  (if i=u then 1 else 0)-(if i=v then 1 else 0)
+
+noncomputable def resistance {n : ℕ} (P : WMatrix n) (e : Edge n) : ℝ :=
+  ∑ i, ∑ j, edgeVector e.1 e.2 i * P i j * edgeVector e.1 e.2 j
+
+noncomputable def edges {n : ℕ} (w : WMatrix n) : Finset (Edge n) :=
+  open Classical in Finset.univ.filter (fun e => e.1 < e.2 ∧ 0 < w e.1 e.2)
+
+noncomputable def degree {n : ℕ} (w : WMatrix n) (v : Fin n) : ℕ :=
+  open Classical in (Finset.univ.filter (fun u => 0 < w v u)).card
+
+noncomputable def denominator {n : ℕ} (w : WMatrix n) (z : Edge n → ℝ) : ℝ :=
+  ∑ e ∈ edges w, w e.1 e.2 * z e
+
+noncomputable def density {n : ℕ} (w : WMatrix n) (z : Edge n → ℝ) (e : Edge n) : ℝ :=
+  w e.1 e.2 * z e / denominator w z
+
+noncomputable def uniformBound {n : ℕ} (w : WMatrix n) (e : Edge n) : ℝ :=
+  (n : ℝ) * min (degree w e.1 : ℝ) (degree w e.2 : ℝ)
+
+noncomputable def mixture {n : ℕ} (w : WMatrix n) (z : Edge n → ℝ) (e : Edge n) : ℝ :=
+  (density w z e + 1 / uniformBound w e)/2
+
+def approximation {n : ℕ} (w : WMatrix n) (P : WMatrix n) (z : Edge n → ℝ) : Prop :=
+  (∀ e ∈ edges w, resistance P e / 2 ≤ z e) ∧
+    denominator w z ≤ 2 * denominator w (resistance P)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (V : Type*) (_ : Fintype V) (_ : DecidableEq V)
-    (E : Finset (V × V)) (w : V × V → ℝ)
-    (Z : Matrix (Fin (24 * Nat.log 2 (Fintype.card V) + 1)) V ℝ)
-    (ε : ℝ)
-    (hconn : ∀ u v : V, ∃ l : List (V × V), l ≠ [] ∧
-      (∀ e ∈ l, e ∈ E) ∧ (l.headD (u, v)).1 = u ∧ (l.getLastD (u, v)).2 = v ∧
-      ∀ i : Fin (l.length - 1), (l.get ⟨i.val, by omega⟩).2 =
-        (l.get ⟨i.val + 1, by omega⟩).1)
-    (hw : ∀ e ∈ E, 0 < w e)
-    (hZ : ∀ u v : V, u ≠ v →
-      (1 / 2) * (∑ i : Fin (24 * Nat.log 2 (Fintype.card V) + 1),
-          (Z i u - Z i v) ^ 2) ≤ Znormsq Z (u, v) ∧
-        Znormsq Z (u, v) ≤ (3 / 2) * (∑ i : Fin (24 * Nat.log 2 (Fintype.card V) + 1),
-          (Z i u - Z i v) ^ 2)),
-    (∀ e ∈ E, Znormsq Z e ≥
-        (∑ i : Fin (24 * Nat.log 2 (Fintype.card V) + 1),
-          (Z i e.2 - Z i e.1) ^ 2) / 2) ∧
-    (∑ e ∈ E, w e * Znormsq Z e ≤ 2 * ∑ e ∈ E, w e *
-      (∑ i : Fin (24 * Nat.log 2 (Fintype.card V) + 1), (Z i e.2 - Z i e.1) ^ 2)) ∧
-    (∀ e ∈ E, pprime E w Z e ≥
-      (1 / 2) / ((Fintype.card V : ℝ) * (min (deg E e.1) (deg E e.2) : ℝ))) ∧
-    (∃ (wt : V × V → ℝ),
-      (∀ e ∈ E, 0 ≤ wt e) ∧
-      (∀ e, e ∉ E → wt e = 0) ∧
-      (∀ x : V → ℝ,
-        (1 - ε) * ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * w e ≤
-          ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * wt e ∧
-        ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * wt e ≤
-          (1 + ε) * ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * w e) ∧
-      (∀ v : V, ∑ e ∈ E.filter (fun e => e.1 = v ∨ e.2 = v), wt e / w e ≤
-        2 * (deg E v : ℝ)))
+  ∀ (n : ℕ) (w P : WMatrix n) (z : Edge n → ℝ),
+    (∀ i j, w i j = w j i) → (∀ i, w i i = 0) → (∀ i j, 0 ≤ w i j) →
+    connected w → pseudoInverse (laplacian w) P → approximation w P z →
+    (∑ e ∈ edges w, mixture w z e) = 1 ∧
+    (∀ e ∈ edges w, 0 < mixture w z e) ∧
+    (∀ e ∈ edges w, (1/2 : ℝ) / uniformBound w e ≤ mixture w z e) ∧
+    ∃ t : Edge n → ℝ, approximation w P t ∧
+      ∀ e ∈ edges w, mixture w z e = density w t e
 
 end Audit.A3800s13

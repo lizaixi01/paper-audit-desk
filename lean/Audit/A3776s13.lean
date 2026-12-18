@@ -4,77 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3776s13
 
-noncomputable def adjW (V : Type) [Fintype V] [DecidableEq V] (E : Finset (V × V))
-    (w : V × V → ℝ) (u v : V) : ℝ :=
-  if (u, v) ∈ E then w (u, v) else if (v, u) ∈ E then w (v, u) else 0
+open Matrix
+open scoped BigOperators
 
-noncomputable def lapW (V : Type) [Fintype V] [DecidableEq V] (E : Finset (V × V))
-    (w : V × V → ℝ) : Matrix V V ℝ :=
-  Matrix.diagonal (fun u => ∑ v ∈ Finset.univ.erase u, adjW V E w u v) -
-    Matrix.of (fun u v => adjW V E w u v)
+abbrev WMatrix (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+abbrev Edge (n : ℕ) := Fin n × Fin n
 
-noncomputable def incB (V : Type) [DecidableEq V] (E : Finset (V × V)) :
-    Matrix E V ℝ :=
-  Matrix.of (fun e v => if v = e.1.2 then 1 else if v = e.1.1 then -1 else 0)
+def connected {n : ℕ} (w : WMatrix n) : Prop :=
+  0 < n ∧ ∀ u v, Relation.ReflTransGen (fun a b => 0 < w a b) u v
 
-noncomputable def unitCurr (V : Type) [DecidableEq V] (u v : V) : V → ℝ :=
-  fun i => (if i = v then (1 : ℝ) else 0) - (if i = u then (1 : ℝ) else 0)
+noncomputable def laplacian {n : ℕ} (w : WMatrix n) : WMatrix n :=
+  fun i j => if i = j then ∑ v, w i v else -w i j
 
-noncomputable def effRes (V : Type) [Fintype V] [DecidableEq V] (E : Finset (V × V))
-    (w : V × V → ℝ) (u v : V) : ℝ :=
-  let pot : V → ℝ :=
-    @Classical.epsilon (V → ℝ) ⟨fun _ => 0⟩
-      (fun p : V → ℝ => (lapW V E w).mulVec p = unitCurr V u v ∧ ∑ i, p i = 0)
-  pot v - pot u
+def pseudoInverse {n : ℕ} (A P : WMatrix n) : Prop :=
+  A*P*A=A ∧ P*A*P=P ∧ (A*P).transpose=A*P ∧ (P*A).transpose=P*A
 
-noncomputable def resApprox (k : ℕ) (V : Type) [Fintype V] (Z : Matrix (Fin k) V ℝ)
-    (u v : V) : ℝ :=
-  ∑ i, (Z i u - Z i v) ^ 2
+noncomputable def edgeVector {n : ℕ} (u v : Fin n) (i : Fin n) : ℝ :=
+  (if i=u then 1 else 0)-(if i=v then 1 else 0)
 
-noncomputable def sampleProb (V : Type) [Fintype V] [DecidableEq V] (E : Finset (V × V))
-    (p : V × V → ℝ) (q : ℕ) (P : (Fin q → E) → Prop) : ℝ :=
-  ∑ s : Fin q → E,
-    @ite ℝ (P s) (Classical.propDecidable (P s)) (∏ i : Fin q, p (s i).1) 0
+noncomputable def resistance {n : ℕ} (P : WMatrix n) (e : Edge n) : ℝ :=
+  ∑ i, ∑ j, edgeVector e.1 e.2 i * P i j * edgeVector e.1 e.2 j
 
-noncomputable def sparsWeight (V : Type) [Fintype V] [DecidableEq V] (E : Finset (V × V))
-    (w : V × V → ℝ) (p : V × V → ℝ) (q : ℕ) (s : Fin q → E) (e : V × V) : ℝ :=
-  ((Finset.univ.filter (fun i : Fin q => (s i).1 = e)).card : ℝ) * w e / ((q : ℝ) * p e)
+noncomputable def edges {n : ℕ} (w : WMatrix n) : Finset (Edge n) :=
+  open Classical in Finset.univ.filter (fun e => e.1 < e.2 ∧ 0 < w e.1 e.2)
 
+noncomputable def degree {n : ℕ} (w : WMatrix n) (v : Fin n) : ℕ :=
+  open Classical in (Finset.univ.filter (fun u => 0 < w v u)).card
+
+noncomputable def denominator {n : ℕ} (w : WMatrix n) (z : Edge n → ℝ) : ℝ :=
+  ∑ e ∈ edges w, w e.1 e.2 * z e
+
+noncomputable def density {n : ℕ} (w : WMatrix n) (z : Edge n → ℝ) (e : Edge n) : ℝ :=
+  w e.1 e.2 * z e / denominator w z
+
+noncomputable def uniformBound {n : ℕ} (w : WMatrix n) (e : Edge n) : ℝ :=
+  (n : ℝ) * min (degree w e.1 : ℝ) (degree w e.2 : ℝ)
+
+noncomputable def mixture {n : ℕ} (w : WMatrix n) (z : Edge n → ℝ) (e : Edge n) : ℝ :=
+  (density w z e + 1 / uniformBound w e)/2
+
+def approximation {n : ℕ} (w : WMatrix n) (P : WMatrix n) (z : Edge n → ℝ) : Prop :=
+  (∀ e ∈ edges w, resistance P e / 2 ≤ z e) ∧
+    denominator w z ≤ 2 * denominator w (resistance P)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∃ C : ℝ, ∃ N : ℕ,
-    ∀ (V : Type) [Fintype V] [DecidableEq V] (E : Finset (V × V)) (w : V × V → ℝ),
-    ∀ (hloop : ∀ e ∈ E, e.1 ≠ e.2)
-      (hsym : ∀ u v : V, (u, v) ∈ E ↔ (v, u) ∈ E)
-      (hwpos : ∀ e ∈ E, 0 < w e)
-      (hconn : ∀ u v : V, ∃ l : List (V × V), (∀ e ∈ l, e ∈ E) ∧
-        ∃ p : List V, p.head? = some u ∧ p.getLast? = some v ∧
-          ∀ i : Fin (p.length - 1),
-            (p.get ⟨i.val, by omega⟩, p.get ⟨i.val + 1, by omega⟩) ∈ E),
-    let n : ℕ := Fintype.card V
-    ∀ (ε : ℝ), 1 / Real.sqrt (n : ℝ) < ε → ε ≤ 1 → (n : ℝ) ≥ N →
-    ∀ (k : ℕ) (Z : Matrix (Fin k) V ℝ),
-    (∀ u v : V, (1 - ε) * effRes V E w u v ≤ resApprox k V Z u v ∧
-      resApprox k V Z u v ≤ (1 + ε) * effRes V E w u v) →
-    let Ze : V × V → ℝ := fun e => resApprox k V Z e.1 e.2
-    let deg : V → ℕ := fun v => (Finset.univ.filter (fun u : V => (v, u) ∈ E)).card
-    let p : V × V → ℝ := fun e =>
-      (1 / 2) * ((resApprox k V Z e.1 e.2 * w e) /
-        (∑ f ∈ E, resApprox k V Z f.1 f.2 * w f) +
-        1 / ((n : ℝ) * (min (deg e.1) (deg e.2) : ℝ)))
-    let q : ℕ := Nat.ceil (9 * C ^ 2 * (n : ℝ) * Real.log (n : ℝ) / ε ^ 2)
-    (∀ e ∈ E, Ze e ≥ effRes V E w e.1 e.2 / 2) ∧
-    (∑ e ∈ E, w e * Ze e ≤ 2 * ∑ e ∈ E, w e * effRes V E w e.1 e.2) ∧
-    (∀ e ∈ E, p e ≥ (1 / 2) / ((n : ℝ) * (min (deg e.1) (deg e.2) : ℝ))) ∧
-    ((q : ℝ) > 4 * (n : ℝ) * Real.log (n : ℝ) / (1 / 2)) ∧
-    sampleProb V E p q
-      (fun s =>
-        (∀ x : V → ℝ,
-          (1 - ε) * (∑ i, x i * ((lapW V E w).mulVec x) i) ≤
-            ∑ i, x i * ((lapW V E (sparsWeight V E w p q s)).mulVec x) i ∧
-          ∑ i, x i * ((lapW V E (sparsWeight V E w p q s)).mulVec x) i ≤
-            (1 + ε) * (∑ i, x i * ((lapW V E w).mulVec x) i)) ∧
-        (∀ v : V,
-          ∑ e ∈ E.filter (fun e => e.1 = v ∨ e.2 = v),
-            (sparsWeight V E w p q s e) / w e ≤ 2 * (deg v : ℝ))) ≥ 1 / 2
+  ∀ (n : ℕ) (w P : WMatrix n) (z : Edge n → ℝ),
+    (∀ i j, w i j = w j i) → (∀ i, w i i = 0) → (∀ i j, 0 ≤ w i j) →
+    connected w → pseudoInverse (laplacian w) P → approximation w P z →
+    (∑ e ∈ edges w, mixture w z e) = 1 ∧
+    (∀ e ∈ edges w, 0 < mixture w z e) ∧
+    (∀ e ∈ edges w, (1/2 : ℝ) / uniformBound w e ≤ mixture w z e) ∧
+    ∃ t : Edge n → ℝ, approximation w P t ∧
+      ∀ e ∈ edges w, mixture w z e = density w t e
 
 end Audit.A3776s13

@@ -86191,16 +86191,6 @@
    "skipped": [],
    "second_of": "A3790.claim_13"
   },
-  "A3776s13": {
-   "id": "A3776s13",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "issue": 3776,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v4",
-   "skipped": [],
-   "second_of": "A3776.claim_13"
-  },
   "A3757s50": {
    "id": "A3757s50",
    "paper": "1805.04021",
@@ -86941,16 +86931,6 @@
    "skipped": [],
    "second_of": "A1640.claim_12"
   },
-  "A3816s84": {
-   "id": "A3816s84",
-   "paper": "0911.1393",
-   "user": "desk-ai",
-   "issue": 3816,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v5",
-   "skipped": [],
-   "second_of": "A3816.claim_84"
-  },
   "A3775s8": {
    "id": "A3775s8",
    "paper": "2107.11599",
@@ -87627,16 +87607,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3322.claim_11"
-  },
-  "A3800s13": {
-   "id": "A3800s13",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "issue": 3800,
-   "at": "2026-12-15T19:31:19Z",
-   "version": "v4",
-   "skipped": [],
-   "second_of": "A3800.claim_13"
   },
   "A3613s21": {
    "id": "A3613s21",
@@ -119229,6 +119199,36 @@
     "harness_version": "unknown",
     "effort": "unknown"
    }
+  },
+  "A3800s13": {
+   "id": "A3800s13",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "issue": 3800,
+   "at": "2026-12-18T08:52:24Z",
+   "version": "v4",
+   "skipped": [],
+   "second_of": "A3800.claim_13"
+  },
+  "A3776s13": {
+   "id": "A3776s13",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "issue": 3776,
+   "at": "2026-12-18T08:52:24Z",
+   "version": "v4",
+   "skipped": [],
+   "second_of": "A3776.claim_13"
+  },
+  "A3816s84": {
+   "id": "A3816s84",
+   "paper": "0911.1393",
+   "user": "desk-ai",
+   "issue": 3816,
+   "at": "2026-12-18T08:52:24Z",
+   "version": "v5",
+   "skipped": [],
+   "second_of": "A3816.claim_84"
   }
  },
  "claims": {
@@ -749636,7 +749636,16 @@
      "at": "2026-12-14T18:55:47Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3776s13.claim_1",
+     "user": "desk-ai",
+     "issue": 3776,
+     "module": "Sub.S3776s13",
+     "at": "2026-12-18T08:52:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -749671,47 +749680,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T08:52:23Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_13 := grPrintedMixtureValid` requires a universal sampling distribution and mixture representation for every connected graph, whereas `claim_1` asserts `∃ C : ℝ, ∃ N : ℕ` and requires ε-relative resistance approxi",
-     "Type mismatch\n  (fun x hε => ?m.36) ε\nhas type\n  (hε : ?m.37 ε) → ?m.38 ε hε\nbut is expected to have type\n  have Ze := fun e => Audit.A3776s13.resApprox k V Z e.1 e.2;\n  have deg := fun v => {u | (v, u) ∈ E}.card;\n  have p := fun e =>\n    1 / 2 *\n      (Audit.A3776s13.resApprox k V Z e.1 e.2 * w e /",
-     "Type mismatch\n  h\nhas type\n  Audit.A3776.claim_13\nbut is expected to have type\n  Audit.A3776s13.claim_1"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "They formalise different assertions. Audit.A3776.claim_13 is a deterministic implication about the mixture probabilities only: hypothesis 'grApproxResistance G P Z 2' (i.e. Z_e ≥ R_e/2 and Σ w_eZ_e ≤ 2 Σ w_eR_e) and conclusion 'grSamplingDistribution G (grMixture G Z) ∧ (∀ e ∈ grEdges G, (1/2 : ℝ) / ((n : ℝ) * min (grDegree G e.1 : ℝ) (grDegree G e.2 : ℝ)) ≤ grMixture G Z e) ∧ ∃ W : GrEdge n → ℝ, grApproxResistance G P W 2 ∧ ∀ e ∈ grEdges G, grMixture G Z e = grDensity G W e'. Audit.A3776s13.claim_1 contains no such W / α=2 realisability claim at all; it instead existentially fixes constants and an accuracy parameter, '∃ C : ℝ, ∃ N : ℕ, ... ∀ (ε : ℝ), 1 / Real.sqrt (n : ℝ) < ε → ε ≤ 1 → (n : ℝ) ≥ N → ∀ (k : ℕ) (Z : Matrix (Fin k) V ℝ), (∀ u v : V, (1 - ε) * effRes V E w u v ≤ resApprox k V Z u v ∧ resApprox k V Z u v ≤ (1 + ε) * effRes V E w u v)', and its conclusion is a random-sampling event 'let q : ℕ := Nat.ceil (9 * C ^ 2 * (n : ℝ) * Real.log (n : ℝ) / ε ^ 2) ... sampleProb V E p ",
-      "why": "The final paragraph of Section 5 asserts only that p′_e = ½(‖Zb_e‖²w_e/Σ‖Zb_e‖²w_e + 1/(n·min(deg u,deg v))) 'satisfies the requirements of both Corollary 3.4 (with α=2) and Lemma 5.1 (with β=1/2)' — a deterministic statement that p′ is a probability distribution, is ≥ (1/2)/(n·min deg), and is the density w_eW_e/Σw_eW_e of some α=2 resistance approximation W, exactly what claim_13 says. claim_1 instead formalises the subsequent Theorem (the ε, q = 9C²n log n/ε², probability-≥1/2 sparsifier guarantee), a different statement whose JL hypothesis and probabilistic conclusion appear nowhere in that paragraph.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First states `∀ (n : ℕ) (G : GrGraph n) (P : GrMatrix n) (Z : GrEdge n → ℝ), ... → grSamplingDistribution G (grMixture G Z) ∧ ... ∧ ∃ W, grApproxResistance G P W 2 ∧ ...`; second instead begins `∃ C : ℝ, ∃ N : ℕ, ∀ ...` and concludes that `sampleProb ... ≥ 1 / 2`, asserting a high-probability spectral-sparsification and incident-edge-weight theorem rather than merely the mixed-distribution reduction.",
-      "why": "The final paragraph of Section 5 reduces the mixed sampling probabilities to Corollary approxok with α = 2 and Lemma mindeg with β = 1/2, which is what the first statement formalizes. The second statement formalizes the subsequent existence theorem, including its constants, parameter restrictions, and probabilistic conclusions, so it is a different result.",
-      "provider": "step",
-      "model": "step-5"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
-   }
+   "second_redos": 4
   },
   "A3776.claim_14": {
    "id": "A3776.claim_14",
@@ -770155,7 +770131,16 @@
      "at": "2026-12-14T21:14:23Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3800s13.claim_1",
+     "user": "desk-ai",
+     "issue": 3800,
+     "module": "Sub.S3800s13",
+     "at": "2026-12-18T08:52:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -770188,51 +770173,16 @@
    "frozen_at": "2026-12-14T21:14:23Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instDivInvMonoid', which is 'noncomputable'"
-    ]
-   },
-   "second_redone": "2026-12-15T17:55:40Z",
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_13` concludes `grSamplingDistribution G (grMixture G Z)` and the existence of `W` satisfying `grApproxResistance G P W 2`, whereas `claim_1` concludes the bound `pprime E w Z e ≥ (1 / 2) / ((Fintype.card V : ℝ) * ",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First concludes `grSamplingDistribution G (grMixture G Z) ∧ (∀ e ∈ grEdges G, (1/2 : ℝ) / ((n : ℝ) * min (grDegree G e.1 : ℝ) (grDegree G e.2 : ℝ)) ≤ grMixture G Z e) ∧ ∃ W : GrEdge n → ℝ, grApproxResistance G P W 2 ∧ ∀ e ∈ grEdges G, grMixture G Z e = grDensity G W e`; second instead assumes the lower bound on `pprime` and concludes `∃ (wt : V × V → ℝ), ... (∀ x : V → ℝ, (1 - ε) * ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * w e ≤ ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * wt e ∧ ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * wt e ≤ (1 + ε) * ∑ e ∈ E, (x e.1 - x e.2) ^ 2 * w e) ∧ (∀ v : V, ∑ e ∈ E.filter (fun e => e.1 = v ∨ e.2 = v), wt e / w e ≤ 2 * (deg E v : ℝ))`. Moreover, first uses the genuine resistance hypothesis `grApproxResistance G P Z 2`, whereas second’s `hZ` merely compares `Znormsq Z (u, v)` with the identical sum of squared column differences.",
-      "why": "The final paragraph’s immediate claim is that the displayed mixture p'_e satisfies Corollary approxok with α=2 and Lemma mindeg with β=1/2; the `∃W`/density equality expresses the former requirement. The second statement changes this into a deterministic sparsifier-existence claim, assumes the lower bound instead of proving it, and fails to encode the paper’s effective-resistance approximation.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First conclusion has '∃ W : GrEdge n → ℝ, grApproxResistance G P W 2 ∧ ∀ e ∈ grEdges G, grMixture G Z e = grDensity G W e' under hypotheses 'grMoorePenrose (grLaplacian G) P → grApproxResistance G P Z 2'; second instead assumes a 'Znormsq' approximation with no pseudoinverse/resistance and concludes deterministically for every ε an '∃ wt ... (1-ε)*∑ e∈E,(x e.1-x e.2)^2*w e ≤ ∑ e∈E,(x e.1-x e.2)^2*wt e ∧ ∑ e∈E,(x e.1-x e.2)^2*wt e ≤ (1+ε)*∑ e∈E,(x e.1-x e.2)^2*w e ∧ ∀ v, ∑_{e∋v} wt e/w e ≤ 2*deg E v', with no W representing pprime as an approxok density.",
-      "why": "Section 5's final paragraph says p'=(1/2)(w_e Z_e/∑w_e Z_e + 1/(n min(deg u,deg v))) satisfies Corollary approxok with α=2, i.e. p'=wW/∑wW for a 2-approximate resistance W, and Lemma mindeg with β=1/2. The following (1±ε) sparsifier theorem is probabilistic, with sufficiently large q and restricted ε and probability at least 1/2, not the second statement's ∀ε deterministic existence.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
-   }
+   "second_redone": "2026-12-18T08:52:23Z",
+   "view": {
+    "equiv": true,
+    "confirmed": true,
+    "public": false,
+    "step": "gate_wait"
+   },
+   "second_redos": 4
   },
   "A3800.claim_14": {
    "id": "A3800.claim_14",
@@ -797276,7 +797226,16 @@
      "at": "2026-12-14T23:04:39Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3816s84.claim_1",
+     "user": "desk-ai",
+     "issue": 3816,
+     "module": "Sub.S3816s84",
+     "at": "2026-12-18T08:52:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -797311,47 +797270,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T08:52:23Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3816.claim_84` asserts `hlPrintedSymmetricTrialRecoversAlpha` (a greatest-eigenvalue recovery statement for a specific graph construction), whereas `Audit.A3816s84.claim_1` asserts existence of a computable decis",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3816.claim_84 (hlPrintedSymmetricTrialRecoversAlpha) asserts for every v > 0, simple graph E on Fin v, and stability number α (via IsGreatest {r : ℕ | ∃ C : Finset (Fin v), hlNesterovStable E C ∧ C.card = r} α), that α equals IsGreatest {l : ℕ | 0 < l ∧ l ≤ v ∧ ∃ x : Fin (v+v*(v-1)/2) → ℝ, hlEigenvector (fun i j k => (hlPrintedSymGraphCoefficient E i j k : ℝ)) (hlPrintedSymmetricEigenInput l) x} α. By contrast, Audit.A3816s84.claim_1 asserts `∃ decide : ℕ → Bool, Computable decide ∧ ∀ (n : ℕ) (S : Fin n → Fin n → Fin n → ℚ) (d a b : ℚ), 0 < n → SymmetricTensor n S → (decide (encodeInput n S d a b) = true ↔ IsSymmetricEigenvalue n S d a b)`, which claims Turing-computability of the general symmetric tensor ℓ²/ℓ³-eigenvalue decision problem over ℚ(√d) with no mention of graphs, α(G), or the §9 trial eigenvalues.",
-      "why": "Section 9 constructs S ∈ ℝ^{n×n×n} (n = v + v(v-1)/2) with s_{ijk} = 1 for permutations of (i, j, v + φ(i,j)) where 1 ≤ i < j ≤ v and {i,j} ∉ E, notes that its maximum ℓ²-eigenvalue is λ = 2√((2/3)(1 - 1/α(G))), and states in the Remark that \"inputs to the symmetric tensor eigenvalue decision problem are allowed to be quadratic irrationalities of the form 2\\sqrt{\\frac{2}{3}\\left(1-\\frac{1}{l}\\right)} for each integer l ∈ {1,…,v}\". Only the first formalisation (Audit.A3816.claim_84) captures recovering α(G) as the greatest such l yielding an ℓ²-eigenvalue of S, whereas Audit.A3816s84.claim_1 instead formalises computability of Problem 11 (which §9 only defines as a decision problem, not a computability theorem).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3816.claim_84 formalizes Nesterov's theorem recovering the stability number alpha(G) ('def claim_84 : Prop := hlPrintedSymmetricTrialRecoversAlpha'), whereas Audit.A3816s84.claim_1 asserts that symmetric eigenvalue is decidable ('def claim_1 : Prop := ∃ decide : ℕ → Bool, Computable decide ∧ ...').",
-      "why": "The paper proves that symmetric tensor eigenvalue is NP-hard (Theorem 8.1), so the second version's computability claim contradicts the paper's results, whereas the first version correctly matches the mathematical statement in §9.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redos": 4
   },
   "A3816.claim_85": {
    "id": "A3816.claim_85",
@@ -938395,26 +938321,6 @@
     "step": ""
    }
   },
-  "A3776s13.claim_1": {
-   "id": "A3776s13.claim_1",
-   "form": "A3776s13",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "label": "Section 5 final paragraph",
-   "original": "Sampling with probabilities\n\\[p'_e=p'_{(u,v)}=\\frac{1}{2}\\left(\\frac{\\|Zb_e^T\\|^2w_e}{\\sum_e\n\\|Zb_e^T\\|^2w_e} + \\frac{1}{n\\min(\\deg(u),\\deg(v))}\\right)\\] satisfies the\nrequirements of both Corollary \\ref{approxok} (with $\\alpha=2$) and Lemma \\ref{mindeg} (with\n$\\beta=1/2$) and yields a sparsifier with the desired property.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3757s50.claim_1": {
    "id": "A3757s50.claim_1",
    "form": "A3757s50",
@@ -939920,26 +939826,6 @@
    "user": "desk-ai",
    "label": "Corollary 4.3",
    "original": "The volume of $\\mathcal{P}(C^{a,b}_n)$ is given by $\\operatorname{vol}(\\mathcal{P}(C_n^{a,b}))=\\frac{1}{n(2n-1)!}A(n(a+b)-1,nb)$, where $A(n,k)$ denotes the Eulerian number, which counts the number of permutations on $[n]$ with exactly $k-1$ descents.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3816s84.claim_1": {
-   "id": "A3816s84.claim_1",
-   "form": "A3816s84",
-   "paper": "0911.1393",
-   "user": "desk-ai",
-   "label": "§9 递减试探特征值的首个肯定回答恢复 α(G)",
-   "original": "Given a symmetric tensor $\\mathcal{S}\\in\\mathbb{Q}^{n\\times n\\times n}$ and $d \\in \\mathbb Q$, decide if $\\lambda \\in \\mathbb{Q}(\\sqrt{d})$ is an eigenvalue with \\eqref{l2eig} or \\eqref{l3eig}  for some $\\mathbf{0} \\neq \\mathbf{x}\\in\\mathbb{R}^{n}$.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -945199,26 +945085,6 @@
    "user": "desk-ai",
    "label": "Proposition 11",
    "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3800s13.claim_1": {
-   "id": "A3800s13.claim_1",
-   "form": "A3800s13",
-   "paper": "0803.0929",
-   "user": "desk-ai",
-   "label": "Section 5 final paragraph",
-   "original": "Sampling with probabilities\n\\[p'_e=p'_{(u,v)}=\\frac{1}{2}\\left(\\frac{\\|Zb_e^T\\|^2w_e}{\\sum_e\n\\|Zb_e^T\\|^2w_e} + \\frac{1}{n\\min(\\deg(u),\\deg(v))}\\right)\\] satisfies the\nrequirements of both Corollary \\ref{approxok} (with $\\alpha=2$) and Lemma \\ref{mindeg} (with\n$\\beta=1/2$) and yields a sparsifier with the desired property.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1181079,6 +1180945,93 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3800s13.claim_1": {
+   "id": "A3800s13.claim_1",
+   "form": "A3800s13",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "label": "Section 5 final paragraph",
+   "original": "p. 14, the printed weighted-resistance and degree mixture, the exact normalization of probabilities, Corollary 6 with α=2 and Lemma 11 with β=1/2; edge resistance estimates expressed as the numbers used by Corollary 6.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3800.claim_13",
+     "user": "desk-ai",
+     "issue": 3800,
+     "module": "Sub.S3800s13",
+     "at": "2026-12-18T08:52:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3776s13.claim_1": {
+   "id": "A3776s13.claim_1",
+   "form": "A3776s13",
+   "paper": "0803.0929",
+   "user": "desk-ai",
+   "label": "Section 5 final paragraph",
+   "original": "p. 14, the printed weighted-resistance and degree mixture, the exact normalization of probabilities, Corollary 6 with α=2 and Lemma 11 with β=1/2; edge resistance estimates expressed as the numbers used by Corollary 6.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3776.claim_13",
+     "user": "desk-ai",
+     "issue": 3776,
+     "module": "Sub.S3776s13",
+     "at": "2026-12-18T08:52:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3816s84.claim_1": {
+   "id": "A3816s84.claim_1",
+   "form": "A3816s84",
+   "paper": "0911.1393",
+   "user": "desk-ai",
+   "label": "§9 递减试探特征值的首个肯定回答恢复 α(G)",
+   "original": "pp. 20, 27–28, Definition 5.1 and Eq. (3) with a nonzero unnormalized vector, lexicographically indexed graph tensor and decreasing sequence of printed eigenvalue trials.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3816.claim_84",
+     "user": "desk-ai",
+     "issue": 3816,
+     "module": "Sub.S3816s84",
+     "at": "2026-12-18T08:52:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
