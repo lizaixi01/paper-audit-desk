@@ -119232,22 +119232,6 @@
     "effort": "high"
    }
   },
-  "A4985s21": {
-   "id": "A4985s21",
-   "paper": "2407.02051",
-   "user": "jingyi0818",
-   "issue": 7112,
-   "at": "2026-12-18T10:35:38Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A4985.claim_21",
-   "agent": {
-    "model": "hunyuan-t1",
-    "harness": "unknown",
-    "harness_version": "unknown",
-    "effort": "high"
-   }
-  },
   "A7116": {
    "id": "A7116",
    "paper": "1001.1311",
@@ -119295,22 +119279,6 @@
     "effort": "unknown"
    },
    "package": true
-  },
-  "A4985s22": {
-   "id": "A4985s22",
-   "paper": "2407.02051",
-   "user": "jingyi0818",
-   "issue": 7123,
-   "at": "2026-12-18T10:43:00Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A4985.claim_22",
-   "agent": {
-    "model": "hunyuan-t1",
-    "harness": "unknown",
-    "harness_version": "unknown",
-    "effort": "high"
-   }
   },
   "A2587s1": {
    "id": "A2587s1",
@@ -269910,7 +269878,7 @@
     }
    },
    "frozen_at": "2026-12-13T06:34:55Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -269918,12 +269886,52 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 3,
-   "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Equation (5.3) 的断言不成立：照印刷版形式化式 (5.3)（\\label{csq1}）：对任意 $d \\ge 1$、$n$、$d$ 行 $n$ 格杨图 $\\lambda$ 及任意基向量 $f_{\\mathbf{a}}, f_{\\mathbf{b}}$，有 $\\langle y_\\lambda f_{\\mathbf{a}} | y_\\lambda f_{\\mathbf{b}} \\rangl…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "(5.1) 把每个高度 i 的列置换群 S_i 的阶 i! 印成 i，(5.3) 沿用了该公共系数。单列三格直接给出 6 对 3；第 6 节归一化内积使用共同的投影标量，修正为阶乘后该标量照样消去，无需改变归一化论证。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "式 (5.3) 明言由式 (5.1) 及 ⟨p_λ f_a | q_λ² p_λ f_b⟩ 推出右侧标量系数，本意应为列置换群阶 |C_λ| = ∏_{i=1}^d (i!)^{λ_i - λ_{i+1}}；原文式 (5.1) 漏印阶乘为 ∏_{i=1}^d i^{λ_i - λ_{i+1}} 并传入式 (5.3)，导致 d = 3、λ = (1, 1, 1) 时出现 3! = 6 与 3×1 = 3 的差异。该错误属可由上下文直接定位并补回阶乘的局部常量误印，且现有材料未显示主定理 Theorem 4.3 依赖此误印系数。",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import permutations\nfrom math import factorial\n\n# One column of height three, each row a singleton. The row symmetrizer is identity.\nbasis = (0, 1, 2)\ncoeff = {}\nfor perm in permutations(range(3)):\n    inversions = sum(perm[i] > perm[j] for i in range(3) for j in range(i + 1, 3))\n    image = tuple(basis[i] for i in perm)\n    coeff[image] = coeff.get(image, 0) + (-1)**inversions\nnorm_sq = sum(a*a for a in coeff.values())\noverlap = coeff[basis]\nlam = (1, 1, 1, 0)\nprinted_scale = 1\ncorrect_scale = 1\nfor i in range(1, 4):\n    printed_scale *= i**(lam[i-1]-lam[i])\n    correct_scale *= factorial(i)**(lam[i-1]-lam[i])\nassert norm_sq == 6 and printed_scale*overlap == 3\nassert correct_scale*overlap == norm_sq\nprint(\"norm squared\", norm_sq, \"printed RHS\", printed_scale*overlap, \"correct RHS\", correct_scale*overlap)\nprint(\"CONFIRMED\")\n",
+     "output": "norm squared 6 printed RHS 3 correct RHS 6\nCONFIRMED\n"
+    },
+    "fact": "单列高 3 的杨图 λ=(1,1,1) 取基向量 (0,1,2)，列反对称和含 6 个互异正交项。Python 枚举 S₃ 后得到范数平方 6、与原基向量的内积 1，(5.3) 印式右端为 3；恢复列阶 3! 后为 6。",
+    "at": "2026-12-18T11:36:03Z",
+    "passed": true,
+    "publish_at": "2026-12-18T11:36:03Z"
+   }
   },
   "A2887.claim_7": {
    "id": "A2887.claim_7",
@@ -333819,7 +333827,7 @@
     }
    },
    "frozen_at": "2026-12-13T09:19:41Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -333827,12 +333835,45 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
-   "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Lemma 3.1.1 的断言不成立：对任意维数向量 (n, r_1, r_2, r_3) 与加框箭图表示 M = (B_i, I_{ab}, J_{ab}) ∈ M_{\\vec{r}}(n)，其中 \\mu_{12} = [B_1, B_2] + I_{12} J_{12}，\\mu_{13} = [B_1, B_3] + I_{13} J_{13}，\\mu_{23} = [B_2, B_3] +…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "由迹的循环性，印出的势函数关于 B₂ 的梯度应为 [B₃,B₁]+I₁₃J₁₃。错误在临界方程的相对符号，后续稳定条件只用 I 的像及换位关系；把 J₁₃ 取负是可逆的、GL_n 等变的线性变量替换，并保留 J₁₃B₂=0 和 B₂I₁₃=0，所述模空间可同构地重新表述。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "script": "# The framing dimensions are all zero, so the I J terms vanish.\nB1 = ((0, 1), (0, 0))\nB3 = ((0, 0), (1, 0))\nB2 = ((0, 0), (0, 0))\nX = ((1, 0), (0, 0))\n\ndef mul(A, B):\n    return tuple(tuple(sum(A[i][k]*B[k][j] for k in range(2)) for j in range(2)) for i in range(2))\n\ndef add(A, B):\n    return tuple(tuple(A[i][j]+B[i][j] for j in range(2)) for i in range(2))\n\ndef sub(A, B):\n    return tuple(tuple(A[i][j]-B[i][j] for j in range(2)) for i in range(2))\n\ndef comm(A, B):\n    return sub(mul(A, B), mul(B, A))\n\ndef tr(A):\n    return A[0][0] + A[1][1]\n\ndef W(Z):\n    return tr(mul(B3, comm(B1, Z))) + tr(mul(Z, comm(B1, B3))) + tr(mul(B1, comm(Z, B3)))\n\nactual = W(add(B2, X)) - W(B2) # exactly the directional derivative, linear in Z\nprinted = tr(mul(comm(B1, B3), X))\nassert actual == -1 and printed == 1\nprint(\"directional derivative\", actual, \"printed trace pairing\", printed)\nprint(\"CONFIRMED\")\n",
+     "output": "directional derivative -1 printed trace pairing 1\nCONFIRMED\n"
+    },
+    "fact": "取 n=2、全部框维数为 0，B₁=E₀₁、B₂=0、B₃=E₁₀，沿 B₂ 方向 X=E₀₀。按印出的势函数迹直接计算，因对 B₂ 线性，其迹差即导数 -1；印出的 μ₁₃ 与 X 的迹配对为 1。",
+    "at": "2026-12-18T11:36:03Z",
+    "passed": true,
+    "publish_at": "2026-12-18T11:36:03Z"
+   }
   },
   "A3065.claim_2": {
    "id": "A3065.claim_2",
@@ -1002207,17 +1002248,50 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T13:14:57Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 4,
     "errors": []
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Section 5, final numerical comparisons, p. 10 的断言不成立：按 P_m 表示 m 个顶点的路读末段一组数值。中点单独支配 P₃；四个直积依次为 3、3、3、4，另有逐项精确最优性证明。若改按 m 条边解释，path_edge_convention 也证明该组不能同时成立，因为四顶点路方格至少要 6 个全支配点。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第 5 节末尾用数个直积的全支配数作为推广障碍的例证。P₃ 的中点单独支配；枚举相应直积给出的最小数不同于印版，但正文关于 K₂ 的主定理及其证明未调用这些数值。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations\n\ndef path(n):\n    return [set(j for j in range(n) if abs(i-j)==1) for i in range(n)]\n\ndef complete(n):\n    return [set(range(n))-{i} for i in range(n)]\n\ndef cart(G, H):\n    a, b = len(G), len(H)\n    return [{k*b+j for k in G[i]} | {i*b+l for l in H[j]}\n            for i in range(a) for j in range(b)]\n\ndef minimum(G, total):\n    N = len(G)\n    targets = [neighbors if total else neighbors | {i} for i, neighbors in enumerate(G)]\n    for k in range(N+1):\n        for subset in combinations(range(N), k):\n            if all(set(subset) & t for t in targets):\n                return k\n    raise AssertionError(\"no dominating set\")\n\nobserved = (minimum(path(3), False),\n            minimum(cart(path(3), complete(3)), True),\n            minimum(cart(path(3), path(3)), True),\n            minimum(cart(path(3), complete(4)), True),\n            minimum(cart(path(3), path(4)), True))\nprinted = (2,4,4,4,6)\nassert observed == (1,3,3,3,4) and observed != printed\nprint(\"order-3 path and four products:\", observed, \"printed:\", printed)\nprint(\"CONFIRMED\")\n",
+     "output": "order-3 path and four products: (1, 3, 3, 3, 4) printed: (2, 4, 4, 4, 6)\nCONFIRMED\n"
+    },
+    "fact": "穷举 P₃ 的支配集及 P₃□K₃、P₃□P₃、P₃□K₄、P₃□P₄ 的全支配集，按集合大小递增得到精确最小值 1、3、3、3、4。原印 2、4、4、4、6。",
+    "at": "2026-12-18T11:36:03Z",
+    "passed": true,
+    "publish_at": "2026-12-18T11:36:03Z"
+   }
   },
   "A4338.claim_1": {
    "id": "A4338.claim_1",
@@ -1044855,17 +1044929,57 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_equiv": {
     "tries": 4,
     "errors": []
    },
-   "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Remark 3.9 (Fig. 3) 的断言不成立：按图 3 照印的行列标签检验式 (2)。图的横纵各自第 5 格标为 Iₑ^σ，该区域与自身相交的格子印成 0。此区域内元素实际均在 [σ,1]，对应局部运算值至少为 σ>0。图 1.1 的反序格取 k 即反例。右上角另印 q，此处把它当作参数 p 的局部记号，反例不涉及右上角。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "式 (2) 的 [σ,1]² 分支明确取 U*。图 3 的两类 Iₑ^σ、I_σ^ₑ 横纵标签互换，使本应是 U* 的区域被标成 0，并在末格把参数 p 印作 q。以式 (2) 为准交换对应标签并统一参数字母即可修正这幅示意图。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "Remark 3.9 声称 Fig. 3 图示式 (2) 定义的 U。式 (2) 明确规定在 [σ, 1]² 上取 U*(ι, κ)、在 I_{e,σ} × I_{e,σ} 上取 ι ∧ κ ∧ p；但 Fig. 3 把第 4 格与第 5 格的横纵坐标标签 I_σ^e 与 I_e^σ 互换（当 σ < e 时，I_e^σ ⊆ [σ, 1] 而 I_σ^e ⊆ L_B ∖ [σ, 1]），使本应取 U* 的区域对应到第 5 格而被标为 0，且第 6 格对角位置将参数 p 误印为 q。按式 (2) 局部对调两轴上的 I_σ^e 与 I_e^σ 标签并将右上格 q 改回 p 后，Fig. 3 全部 36 格即与式 (2) 一致，不影响主定理 Theorems 3.1–3.4。",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import product\n\n# Boolean lattice on a,b,c, encoded by 3-bit masks.\nL = range(8)\nsigma, e, x = 1, 3, 5\ndef le(a, b):\n    return a & b == a\ndef U(a,b):\n    return 1 | ((a & b) & 2) | ((a | b) & 4)\nD = [a for a in L if le(sigma,a)]\nassert sigma != 0 and sigma != 7 and e in D\nfor a,b,c in product(D,repeat=3):\n    assert U(a,b) in D\n    assert U(a,b) == U(b,a)\n    assert U(U(a,b),c) == U(a,U(b,c))\n    if le(b,c):\n        assert le(U(a,b),U(a,c))\nfor a in D:\n    assert U(e,a) == a\n# The lower-interval dual indexing of Fig. 3 has the two incomparable labels swapped.\nassert le(sigma,x) and not le(e,x) and not le(x,e)\ndef row(a):\n    if le(e,a): return 0\n    if le(sigma,a): return 1 if le(a,e) else 3\n    if le(a,sigma): return 2\n    if le(a,e): return 4\n    return 5\ni = row(x)\nprinted_figure = U(x,x) if i in (0,1,4) else 0\nformula = U(x,x)\nassert i==3 and printed_figure==0 and formula==x==5\nprint(\"incomparable with e and above sigma:\", x, \"equation (2)\", formula, \"printed Fig. 3\", printed_figure)\nprint(\"CONFIRMED\")\n",
+     "output": "incomparable with e and above sigma: 5 equation (2) 5 printed Fig. 3 0\nCONFIRMED\n"
+    },
+    "fact": "取三个元素的布尔格（位掩码表示），σ={a}，e={a,b}，x={a,c}。在 [σ,1] 上取 a 恒在、b 分量交、c 分量并的运算，逐项核验封闭、交换、结合、单调及中性元。x≥σ 且与 e 不可比，式 (2) 给 U*(x,x)=x（5），图 3 印为 0。",
+    "at": "2026-12-18T11:36:03Z",
+    "passed": true,
+    "publish_at": "2026-12-18T11:36:03Z"
+   }
   },
   "A4985.claim_21": {
    "id": "A4985.claim_21",
@@ -1044924,12 +1045038,15 @@
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   }
+   "second_authors": [
+    "jingyi0818"
+   ],
+   "ai_second": {
+    "tries": 0,
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-18T11:36:03Z"
   },
   "A4985.claim_22": {
    "id": "A4985.claim_22",
@@ -1044988,12 +1045105,15 @@
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   }
+   "second_authors": [
+    "jingyi0818"
+   ],
+   "ai_second": {
+    "tries": 0,
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-18T11:36:03Z"
   },
   "A4985.claim_23": {
    "id": "A4985.claim_23",
@@ -1200705,26 +1200825,6 @@
     "step": ""
    }
   },
-  "A4985s21.claim_1": {
-   "id": "A4985s21.claim_1",
-   "form": "A4985s21",
-   "paper": "2407.02051",
-   "user": "jingyi0818",
-   "label": "Example 3.2 (Table 3)",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A7116.claim_1": {
    "id": "A7116.claim_1",
    "form": "A7116",
@@ -1201074,26 +1201174,6 @@
    "original": "Let G be a graph with order n and odd girth at least 2k+3 where k≥1. If G is non-bipartite, then e(G)≤((n−(2k−1))/2)²+2k−1.",
    "plain": "G 是阶为 n 的有限简单图，k≥1。奇围长至少 2k+3（Lean 写作：任意奇长度的闭途径长度都 ≥2k+3，与最短奇圈长度至少 2k+3 等价）。若 G 非二部，则边数 e(G)≤((n−(2k−1))/2)²+2k−1（右边按实数计算）。",
    "status": "pending",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A4985s22.claim_1": {
-   "id": "A4985s22.claim_1",
-   "form": "A4985s22",
-   "paper": "2407.02051",
-   "user": "jingyi0818",
-   "label": "Example 3.2 (Table 4)",
-   "original": "",
-   "plain": "",
-   "status": "second",
    "reviews": [],
    "equiv": [],
    "reports": [],
