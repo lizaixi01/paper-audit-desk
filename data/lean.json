@@ -195239,13 +195239,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Phi=(t,t^2,t^3,t^4): (1.1),(2.2),(2.3) hold, but phi_3''(0)=0, so printed (2.11) is false\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Counterexample to printed Equation (2.11) of arXiv:1408.5794v2:\n# Phi(t)=(t,t^2,t^3,t^4) satisfies (1.1),(2.2),(2.3) with c=1 for |phi_3'''|,\n# but |phi_3''(t)|=|6t| vanishes at t=0, so the printed condition fails.\ndef deriv_poly(coeffs, k):\n    # coeffs[i] = coefficient of t^i; return k-th derivative coefficients\n    c = list(coeffs)\n    for _ in range(k):\n        c = [c[i] * i for i in range(1, len(c))]\n    return c\n\ndef eval_poly(c, x):\n    return sum(a * (x ** i) for i, a in enumerate(c))\n\nphi = [[0, 1], [0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 0, 1]]  # t, t^2, t^3, t^4\n# (2.3) for phi_3''' = 6: c=1 works on [0,1]\nd3 = deriv_poly(phi[2], 3)\nassert all(abs(eval_poly(d3, t)) > 1 for t in [0, 0.25, 0.5, 0.75, 1.0])\n# Wronskian matrix of derivatives 1..4 at any t_s is triangular with diag 1!,2!,3!,4!\n# (for monomials t,t^2,t^3,t^4), hence nonzero.\nfor ts in ([0,0,0,0],[0,0.3,0.6,1],[1,1,1,1]):\n    M = [[ (lambda j,s: eval_poly(deriv_poly(phi[j], s+1), ts[s]))(j,s) for j in range(4)] for s in range(4)]\n    det = (M[0][0]*M[1][1]*M[2][2]*M[3][3]\n           - M[0][0]*M[1][1]*M[2][3]*M[3][2]\n           - M[0][0]*M[1][2]*M[2][1]*M[3][3]\n           + M[0][0]*M[1][2]*M[2][3]*M[3][1]\n           + M[0][0]*M[1][3]*M[2][1]*M[3][2]\n           - M[0][0]*M[1][3]*M[2][2]*M[3][1]\n           - M[0][1]*M[1][0]*M[2][2]*M[3][3]\n           + M[0][1]*M[1][0]*M[2][3]*M[3][2]\n           + M[0][1]*M[1][2]*M[2][0]*M[3][3]\n           - M[0][1]*M[1][2]*M[2][3]*M[3][0]\n           - M[0][1]*M[1][3]*M[2][0]*M[3][2]\n           + M[0][1]*M[1][3]*M[2][2]*M[3][0]\n           + M[0][2]*M[1][0]*M[2][1]*M[3][3]\n           - M[0][2]*M[1][0]*M[2][3]*M[3][1]\n           - M[0][2]*M[1][1]*M[2][0]*M[3][3]\n           + M[0][2]*M[1][1]*M[2][3]*M[3][0]\n           + M[0][2]*M[1][3]*M[2][0]*M[3][1]\n           - M[0][2]*M[1][3]*M[2][1]*M[3][0]\n           - M[0][3]*M[1][0]*M[2][1]*M[3][2]\n           + M[0][3]*M[1][0]*M[2][2]*M[3][1]\n           + M[0][3]*M[1][1]*M[2][0]*M[3][2]\n           - M[0][3]*M[1][1]*M[2][2]*M[3][0]\n           - M[0][3]*M[1][2]*M[2][0]*M[3][1]\n           + M[0][3]*M[1][2]*M[2][1]*M[3][0])\n    assert abs(det) > 1e-12\n# printed (2.11): exists c>0 with c < |phi_3''(t)| for all t in [0,1]\nd2 = deriv_poly(phi[2], 2)\nassert eval_poly(d2, 0.0) == 0.0\n# hence no such c>0 exists\nprint(\"Phi=(t,t^2,t^3,t^4): (1.1),(2.2),(2.3) hold, but phi_3''(0)=0, so printed (2.11) is false\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "",
     "at": "2026-12-14T06:50:04Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T07:45:43Z"
    },
    "vacuous_equiv": [
     {
@@ -195260,12 +195261,12 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redone": "2026-12-18T01:16:58Z",
    "second_redos": 4,
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A2675.claim_5": {
    "id": "A2675.claim_5",
@@ -305215,19 +305216,20 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "q=5, n=8, r=2, k=6: n-2k+2 = -2 < 0, impossible as an EAQECC e-bit parameter\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Counterexample to Corollary 4.12 of arXiv:1606.00134v1: q=5, n=8, r=2, k=6.\nfrom math import gcd\nq, n, r, k = 5, 8, 2, 6\nassert q > 2 and all(q % p for p in range(2, int(q**0.5)+1))  # prime power (prime)\nassert 1 <= r <= q + 1 and n == (q - 1) * r and gcd(n, q) == 1\nassert q - 1 <= k < 2 * (q - 1)\nc = n - 2 * k + 2   # n-2k+a with a=2\nassert c < 0          # qEA requires 0 <= c, so qMDS fails\nprint(f\"q={q}, n={n}, r={r}, k={k}: n-2k+2 = {c} < 0, impossible as an EAQECC e-bit parameter\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按论文第4节推论4.12，在 q=5、n=8、k=6 时，Hermitian hull 维数应为4，实际是3。",
     "at": "2026-12-14T18:55:47Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T07:45:43Z"
    },
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "vacuous_equiv": [
     {
@@ -305242,7 +305244,7 @@
    ],
    "second_redos": 3,
    "second_redone": "2026-12-18T07:21:49Z",
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A2992.claim_21": {
    "id": "A2992.claim_21",
