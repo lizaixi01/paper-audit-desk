@@ -2399,6 +2399,14 @@
      "why": "Mathlib v4.36.0 没有分次模的 Castelnuovo–Mumford 正则度 reg、分次 Betti 数与极小分次自由分解，也没有正则序列幂的正则度理论。该引理对任意齐次多项式的正则序列陈述（I = (F_1,...,F_r)，deg F_i = d），不能像其他条目那样归约为单项式边理想上的 Taylor 复形计算；用未定义谓词或只写单项式特例都会改变结论。"
     }
    ]
+  },
+  "A7304": {
+   "skipped": [
+    {
+     "label": "Lemma 3.12",
+     "why": "Lemma 3.12 断言：在 Invariant 于 k 处理前成立时，可构造充电集 C_k（含 k、k 的全部入红弧、N^-(k) 内的蓝弧、k 与 P(k) 间的绿弧及按比例拆分的特殊弧），使 ρ_{C_k}≤ρ^C 且 Invariant 在处理 k 后仍成立。其中 Invariant 依赖按 V_R 处理顺序维护的“已用蓝弧”集合、o_{≥j}(r) 计数与特殊弧的比例拆分；这些对象只在证明过程中用文字构造，论文没有给出独立的数学定义，忠实写出需要在 Lean 里重建整条动态归纳过程并给 C_k 的每一部分指定 D/D* 值，单条命题无法在不加入额外假设的情况下表达。"
+    }
+   ]
   }
  },
  "claims": {
@@ -46130,6 +46138,18 @@
   "A7300.claim_8": {
    "original": "Let $A$ be a set in $\\mathbb{F}_p$ with $|A|\\le p^{1/2}$. Then, for any integer $d\\ge 2$, we have\n\\[|A^d||dA|\\gg |A|^{\\frac{8}{3}-\\frac{2}{3}\\left(\\frac{2}{5}\\right)^{d-1}},\\]\nwhere $A^d=A\\cdots A ~(d ~\\mbox{times})$, and $dA=A+\\cdots+A~ (d\\,\\mbox{times}).$",
    "plain": "A^d 是 d 个 A 的积集，dA 是 d 个 A 的和集；Lean 里递归定义（0 重分别为 {1}、{0}，每加一重与 A 取像集乘积/和集），对 d ≥ 1 与印版一致。p 为奇素数，|A| ≤ p^{1/2} 写作 |A|^2 ≤ p，d ≥ 2。结论 scale·|A|^{8/3−(2/3)(2/5)^{d−1}} ≤ |A^d|·|dA|，≫ 的隐常数允许依赖 d（存在 scale > 0 与 p 的阈值）。"
+  },
+  "A7304.claim_1": {
+   "original": "The $\\beta$-SORT algorithm with $\\beta = 1$ has competitive ratio at most $\\rho$ with $\\rho = \\max\\{\\frac{\\nu+\\nu^2+2+\\frac{2}{\\mu}}{\\nu+\\nu^2+1+\\frac{1}{\\mu}}, 1+\\frac{1}{2+\\nu}, \\frac{\\frac{4}{\\nu}+\\frac{4}{\\mu\\nu}+\\nu+\\nu^2+1}{\\frac{2}{\\nu}+\\frac{2}{\\mu\\nu}+\\nu+\\nu^2}, \\frac{\\frac{4}{\\nu}+\\frac{4}{\\nu\\mu}+\\nu+\\frac{1}{\\mu+1}}{\\frac{2}{\\nu}+\\frac{2}{\\mu\\nu}+\\nu}, \\frac{4+\\frac{5}{\\mu}+\\nu}{2+\\frac{2}{\\mu}+\\nu}, 1+\\frac{1}{\\nu+\\nu^2}, 1+\\frac{1}{\\nu(\\mu+1)}, \\frac{2\\mu+1}{\\mu+1}, 1+\\nu\\}$",
+   "plain": "有限非空工件集，非负测试与加工时间，且处于一般位置（第三节的 WLOG 假设）。设 μ>1、0<ν<1、μ>1/ν、1+1/μ≤ν+ν²。则 1-SORT 的完工时间和 ≤ ρ(μ,ν) × 最优完工时间和，其中 ρ(μ,ν) 是原文 9 个分式的最大值。Lean 中 D(j,k) 由两工件优先队列按优先级归并得到，ALG 与 OPT 按式 (3)(4) 写成 Σσ 加两两延迟。"
+  },
+  "A7304.claim_7": {
+   "original": "For each blue arc $ij$ in $G_k$, we have $D^*(i,j)\\ge t_k$ and $\\rho_{ij} \\le \\rho^B = 1+\\frac{1}{\\mu\\nu}$.",
+   "plain": "蓝弧即两端 i,j 都在 N^-(k) 中（i≠j）。此时 D*(i,j)=min{σ_i,σ_j}≥t_k，且 ρ_{ij}≤1+1/(μν)。"
+  },
+  "A7304.claim_8": {
+   "original": "For each green arc $jk$ (with $j\\in P(k)$) in $G_k$, we have $D^*(j,k)\\ge (\\nu+\\nu^2) t_k$ and $\\rho_{jk} \\le \\rho^G = 1+\\frac{1}{\\nu+\\nu^2}$.",
+   "plain": "绿弧即 k 与 P(k) 中顶点 j 之间的弧。此时 D*(j,k)=min{σ_j,σ_k}≥(ν+ν²)t_k，且 ρ_{jk}≤1+1/(ν+ν²)。"
   }
  }
 }
