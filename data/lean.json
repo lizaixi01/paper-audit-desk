@@ -118969,6 +118969,51 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3271.claim_35"
+  },
+  "A6897": {
+   "id": "A6897",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "issue": 6897,
+   "at": "2026-12-18T07:11:33Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Theorem 1",
+     "why": "需要先形式化连续时间系统 (sxt1)：更新时刻序列、分段常值右端 ẋ_i(t)=−x_i(t)+Σ_{j∈N(G(A),i)} a_ij·x_j(t_k) 的 ODE 解，以及「任意初值都收敛到共同值」的收敛性。Lean 4 + Mathlib 没有多智能体异步一致性的现成模型，必须自建整套建模层（解的定义、极限、拓扑）；我不愿意把这条写成弱化或特例版本。"
+    },
+    {
+     "label": "Proposition 3",
+     "why": "「系统 (xt1) 解一致性问题当且仅当离散系统 (xtdescrete2) 解一致性问题」两端都只在论文的更新时刻模型里定义：需要同时建出连续时间解与离散迭代 y(k+1)=π(τ_k,…)y(k)，并证明两者对应。Mathlib 没有 Π(μ)、Λ(A) 这些结构，也无法在不加额外模型假设的情况下忠实写出。"
+    },
+    {
+     "label": "Theorem 2",
+     "why": "结论是「系统 (xt1) 解一致性问题」，前提是通信拓扑 G^0(t) 的联合图在每个长度 T 的区间上含生成树。需要 Theorem 1 的连续时间建模层，加上随时间变化的图 G^0(t)、联合图、生成树的定义；Mathlib 没有这些定义，我无法在不弱化的情况下写出。"
+    },
+    {
+     "label": "Proposition 4",
+     "why": "与 Proposition 3 平行，是时滞系统 (xtdelay) 与其离散对应 (xtdelay2) 的一致性等价；需要时滞连续时间解、合并时间序列 {t_k}、Π(μ) 分块矩阵的整套建模，Mathlib 没有现成结构。"
+    },
+    {
+     "label": "Theorem 3",
+     "why": "主定理：联合图生成树条件 ⇒ (xtdelay) 解一致性问题；且 G 时不变时可解 ⇒ G 含生成树。它的陈述依赖 (xtdelay) 的连续时间模型、G^0(t)、联合图与生成树，证明又依赖 Lemma 3 与 Lemma 8 的全部结构（Π(μ)、Γ_s、Π_0 的紧性）。Mathlib 没有这些定义，独立建整套模型超出本轮范围，我不写成弱化版本。"
+    },
+    {
+     "label": "Lemma 3",
+     "why": "陈述中 U_k={t_{kε+1},…,t_{(k+1)ε}}、V_k⊆U_k 以及「t_s∈V_k 时 t_{s+1}−t_s≥τ̌」都依赖论文的合并时间序列 {t_k}（其密度性质来自 (A1)–(A3) 与 Lemma 2），而第一个条件又是图 G^0(t) 在区间上的联合图含生成树；离开这套模型等价性不成立，Mathlib 也没有联合图/生成树的现成定义。"
+    },
+    {
+     "label": "Lemma 8",
+     "why": "需要 Π(μ)（分块随机矩阵族）、Γ_A 的紧性、Γ_s、以及 Lemma 7 的分块矩阵 M_i 等一整套论文专用结构，再在矩阵空间上做紧性论证（IsCompact）并给出 λ 的一致上界；Mathlib 没有这些定义，逐层建起来远不止一条命题。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -337893,7 +337938,7 @@
     "rule": 2
    },
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"f46074c0-67a3-9017-bb54-469babf795f2\",\"t"
   },
   "A3064.claim_19": {
    "id": "A3064.claim_19",
@@ -338798,7 +338843,7 @@
    "equiv_rescued": "2026-12-15T15:31:18Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
   },
   "A3064.claim_27": {
    "id": "A3064.claim_27",
@@ -345139,7 +345184,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
   },
   "A3081.claim_29": {
    "id": "A3081.claim_29",
@@ -354132,7 +354177,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"b636efde-86d7-92c8-89f4-5f42355fa5b7\",\"typ"
   },
   "A3119.claim_1": {
    "id": "A3119.claim_1",
@@ -383161,7 +383206,7 @@
    "second_redone": "2026-12-17T19:40:15Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"2ac6e48f-ad62-90ec-bf18-0cdf57f72041\",\"t"
   },
   "A3235.claim_16": {
    "id": "A3235.claim_16",
@@ -384958,7 +385003,7 @@
    "second_redone": "2026-12-17T19:41:27Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3235.claim_42": {
    "id": "A3235.claim_42",
@@ -385032,7 +385077,7 @@
    "second_redone": "2026-12-17T17:54:32Z",
    "second_redos": 3,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"0fbd05cd-bf0a-9a3d-ab56-a1ca00bb1144\",\"t"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3235.claim_43": {
    "id": "A3235.claim_43",
@@ -417795,7 +417840,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
   },
   "A3268.claim_29": {
    "id": "A3268.claim_29",
@@ -418937,7 +418982,7 @@
    "second_redone": "2026-12-17T20:42:50Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3269.claim_14": {
    "id": "A3269.claim_14",
@@ -476780,7 +476825,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"95fc8f71-4bf1-9b94-8b22-0deb18df0581\",\"t"
   },
   "A3336.claim_95": {
    "id": "A3336.claim_95",
@@ -521296,7 +521341,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"e1c0c0a2-793b-9cdb-90fd-6ac3af9ca888\",\"t"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3420.claim_8": {
    "id": "A3420.claim_8",
@@ -537402,7 +537447,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"55882f3f-1c88-9ea5-8614-1b72a25e884b\",\"t"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3443.claim_31": {
    "id": "A3443.claim_31",
@@ -552440,7 +552485,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3473.claim_15": {
    "id": "A3473.claim_15",
@@ -1180687,6 +1180732,66 @@
    "result": null,
    "view": {
     "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6897.claim_4": {
+   "id": "A6897.claim_4",
+   "form": "A6897",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "label": "Lemma 2",
+   "original": "Consider the asynchronous case of system \\eqref{xtdelay}. For any $i\\in\\n, k\\in\\Z$, the number of elements in set $\\{{t}_j:t_j\\in [t^i_{k}, t^i_{k+1})\\}$ is not greater than $\\mml n (K(n-1)+1)$.",
+   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文的 Z 指整数集，故下标 k 取 ℤ。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6897.claim_5": {
+   "id": "A6897.claim_5",
+   "form": "A6897",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "label": "Lemma 5",
+   "original": "Let $A_1, A_2,\\cdots, A_k$ (repetitions permitted) be $r \\times r$ SIA matrices with the property that for any $1\\leq k_1< k_2\\leq k$, $\\prod_{i=k_1}^{k_2} A_i$ is SIA. If $k>\\num(r)$, then $\\prod_{i=1}^k A_i$ is a scrambling matrix.",
+   "plain": "设 A_1,…,A_k 是 r×r 的 SIA 矩阵（允许重复），且对任意 1≤k1<k2≤k，乘积 ∏_{i=k1}^{k2}A_i 也是 SIA。若 k>num(r)，则 ∏_{i=1}^k A_i 是 scrambling 矩阵。读法：SIA 按论文开头的定义（第 288–290 行）为随机矩阵且存在 f 使 A^k→𝟙fᵀ；type 指零元素与正元素的位置相同，num(r) 是 r×r SIA 矩阵的不同 type 数；scrambling 按论文定义 λ(A)=1−min_{i1,i2}Σ_j min(a_{i1,j},a_{i2,j})<1，本文件用等价的「任意两行有共同的正元素列」；乘积按论文约定 ∏_{i=1}^k A_i = A_k⋯A_1（第 287–288 行）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6897.claim_6": {
+   "id": "A6897.claim_6",
+   "form": "A6897",
+   "paper": "math/0611932",
+   "user": "ff66ccff",
+   "label": "Lemma 6",
+   "original": "Let $A$ be a stochastic matrix. If $A\\in\\Gamma_s$, then $A$ is SIA.",
+   "plain": "设 A 是随机矩阵。若 A∈Γ_s，则 A 是 SIA。读法：G(A) 按论文定义，(v_j,v_i) 是边当且仅当 a_ij>0；生成树按论文第 323–330 行的定义（除根外每个顶点恰有一个父顶点，且根沿路径可达所有顶点），等价于「根可达所有顶点」；「根在 G(A) 中有自环」写成 a_root,root>0；Γ_s 即存在这样的根。SIA 按论文定义：随机且 A^k→𝟙fᵀ。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
