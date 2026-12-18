@@ -129004,38 +129004,50 @@
    "ai_hunt": {
     "tries": 1
    },
-   "severity": "轻微",
+   "severity": "实质性",
    "ai_second": {
     "tries": 1
    },
    "judge_tries": 1,
    "judge": {
-    "severity": "轻微",
+    "severity": "实质性",
     "agree": true,
     "reasons": [
      {
-      "severity": "轻微",
-      "reason": "Identity 1.4 (id:kummer) is false as intended, e.g. for m=n=1 and q=1/2, and its proof's bracket manipulations drop a factor (the proof's Eq. (final) matches the printed identity, so this is not a mere misprint). It is an illustrative generated identity in the introduction/results, whereas the paper's main contribution in the abstract/introduction is the q-binomial finder method and the recovery of known identities such as q-Saalschütz and q-Suranyi, which do not depend on id:kummer. A corrected factor repairs this identity without affecting the main method/theorem, so the main theorem is unaffected.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "原文引言把 Identity 1.4 作为自动发现新恒等式的主要例子、第4.2节又声称算法输出它并给出推导。m=n=1、q=1/2 时 Python Fraction 独立算得 105/32 与 315/128，正缺少因子 (1−q²)⁻¹。证明第二步将 [A;2] 当作 [A+1;2] 消去，多次传递错误。此问题直接影响论文展示的原创恒等式与对应证明。期刊引言公式未改。"
      },
      {
-      "severity": "轻微",
-      "reason": "Identity 1.4 (eq. (5)) is genuinely false as printed: at m=n=1, q=1/2 the left side is 105/32 while the right side is 315/128, and in general LHS = RHS/(1-q^{2m}), so it fails for every m,n≥1, not just a boundary case. The slip is inside the authors' own proof in §4.2: the second displayed line replaces the q²-bracket ratio [1,A-B+1;2]/[A,-B+1;2] of Eq. (eq:input) by binom(A-B,-B)_{q²}^{-1}, which actually requires [A+1;2] in place of [A;2]; all later steps (and eq:final, which is exactly Identity 1.4) are correct, so the printed text matches the authors' intended (false) statement and is not a transcription misprint. Nothing else in the paper rests on it: the main contribution is the finder itself (§3, Algorithms 2–4 with the feasibility induction), and the other showcased results (q-Saal",
-      "provider": "strong",
-      "model": "qwen4-max"
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "实质性",
+      "reason": "Identity 1.4 及其在 Section 4.2 的证明中遗漏了因子 (1 - q^{2m})^{-1}。由 Bailey–Daum q-Kummer 和化出的 eq. (19) 右端包含 [1, A-B+1; 2] / [A, -B+1; 2]，但在证明第 2 步中论文错误地将其直接替换为 [A-B; -B]_{q²}^{-1}。根据 Lemma 2.3，[A-B; -B]_{q²} = [A+1, -B+1; 2] / [A-B+1, 1; 2]，而 [A; 2] = (1 - q^{2A})[A+1; 2]，因此正确替换应多出因子 (1 - q^{2A})^{-1} = (1 - q^{2m})^{-1}。该遗漏贯穿证明后续步骤与 eq. (20)，导致等式普遍不成立（仅在 q = 0 等特殊点巧合成立，且 q → 1 时右边趋于 0 而左边恒为正）。",
+      "source_location": "Section 1 (Identity 1.4, eq. (5)) 及 Section 4.2 (Identity 1.4 and Its Proof, eq. (19)–(20))",
+      "evidence": "取 m = 1, n = 1, q = 1/2（满足 1 ≤ m, 1 ≤ n, ‖q‖ < 1）。左边 = q^0·[1;0]_{1/2}·[4;1]_{1/2}·[2;1]_{1/4} + q^1·[2;1]_{1/2}·[4;0]_{1/2}·[2;1]_{1/4} = 1·1·(15/8)·(5/4) + (1/2)·(3/2)·1·(5/4) = 75/32 + 30/32 = 105/32 = 420/128；右边 = (1 - (1/2)²)·[4;3]_{1/2}·[3;1]_{1/2} = (3/4)·(15/8)·(7/4) = 315/128。显然 420/128 ≠ 315/128（二者恰差因子 1 - q² = 3/4）。",
+      "impact": "Identity 1.4 是论文在摘要/引言及 Section 4.2 重点展示的唯一新发现并给出完整机器辅助证明的代表性恒等式，其陈述与证明均实质性失败；将右边修正为 ((1 - q^{n+1}) / (1 - q^{2m})) · [2m+2n; 2n+1]_q · [2n+1; n]_q 并补回证明第 2 步的 (1 - q^{2A})^{-1} 即可修复该恒等式，论文第 2–3 节的算法框架及 Identity 1.2、1.3 不受此错误影响。"
      }
     ],
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.aam.2025.102965",
+      "venue": "Advances in Applied Mathematics",
+      "year": 2026,
+      "checked": true,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277"
+     },
+     "source": "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277",
+     "quote": "2026 年 Advances in Applied Mathematics 正式版引言 Identity 1.4 的右端仍为 (1−q^{n+1}) 乘两个 q-二项式，漏因子 1/(1−q^{2m})。"
     },
     "recompute": {
      "ok": true,
      "output": "m=1, n=1, q=1/2 (exact Fraction arithmetic)\nleft term r=0: 75/32\nleft term r=1: 15/16\nleft-hand side  = 105/32\nright-hand side = 315/128\nThe printed identity would require left-hand side == right-hand side.\nBut 105/32 != 315/128, so the printed statement fails on this instance.\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\ndef q_pochhammer(q, n):\n    # Paper: (a;q)_n = prod_{k=0}^{n-1} (1 - a q^k)\n    # Hence (q;q)_n = prod_{j=1}^{n} (1 - q^j), and (q;q)_0 = 1.\n    result = Fraction(1)\n    for j in range(1, n + 1):\n        result *= (1 - q ** j)\n    return result\n\ndef gaussian(q, N, K):\n    # Paper definition: {N \\brack K}_q = (q;q)_N / ((q;q)_{N-K} (q;q)_K)\n    # if 0 <= K <= N, otherwise 0.\n    if K < 0 or K > N:\n        return Fraction(0)\n    return q_pochhammer(q, N) / (q_pochhammer(q, K) * q_pochhammer(q, N - K))\n\n# Counterexample instance used in the Lean refutation\nm = 1\nn = 1\nq = Fraction(1, 2)\n\nassert m >= 1 and n >= 1 and abs(q) < 1\n\n# Left-hand side:\n# sum_{r=0}^n q^{binom{r+1}{2}} {2m+r-1 \\brack r}_q\n#     {2m+2n \\brack n-r}_q {m+n \\brack n}_{q^2}\nleft = Fraction(0)\nprint(f\"m={m}, n={n}, q={q} (exact Fraction arithmetic)\")\nfor r in range(n + 1):\n    exponent = (r + 1) * r // 2  # binom{r+1}{2}\n    term = (\n        (q ** exponent)\n        * gaussian(q, 2 * m + r - 1, r)\n        * gaussian(q, 2 * m + 2 * n, n - r)\n        * gaussian(q ** 2, m + n, n)\n    )\n    print(f\"left term r={r}: {term}\")\n    left += term\n\n# Right-hand side:\n# (1 - q^{n+1}) {2m+2n \\brack 2n+1}_q {2n+1 \\brack n}_q\nright = (\n    (1 - q ** (n + 1))\n    * gaussian(q, 2 * m + 2 * n, 2 * n + 1)\n    * gaussian(q, 2 * n + 1, n)\n)\n\nprint(f\"left-hand side  = {left}\")\nprint(f\"right-hand side = {right}\")\nprint(\"The printed identity would require left-hand side == right-hand side.\")\n\nif left != right:\n    print(f\"But {left} != {right}, so the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "m=n=1、q=1/2 时，严格按原文高斯 q-二项式的定义计算，Identity 1.4 等号左端为 105/32，右端为 315/128。右端少了因子 1/(1−q^{2m})，其证明的无穷乘积消去步骤也有同一遗漏。2026 年正式版公式仍然如此。",
     "at": "2026-12-12T06:05:52Z",
     "passed": true,
     "publish_at": "2026-12-19T06:05:52Z",
@@ -129055,7 +129067,8 @@
     },
     "tiebreak": false,
     "scale": 3,
-    "rejudged_at": "2026-12-14T18:01:02Z"
+    "rejudged_at": "2026-12-18T12:35:12Z",
+    "single": false
    },
    "split_tries": 1,
    "view": {
@@ -129063,7 +129076,62 @@
     "confirmed": true,
     "public": true,
     "step": "done"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "severity",
+     "note": "论文用 Identity 1.4 作为自动发现新恒等式和生成证明的代表例。原文证明第2步消去无穷乘积时少了 (1−q^{2m})⁻¹；2026 年期刊正式版的引言中仍有同一错误公式。独立分数计算 m=n=1、q=1/2 得左右分别 105/32 和 315/128。",
+     "sources": [
+      "https://arxiv.org/abs/2408.00186v3",
+      "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "原文引言把 Identity 1.4 作为自动发现新恒等式的主要例子、第4.2节又声称算法输出它并给出推导。m=n=1、q=1/2 时 Python Fraction 独立算得 105/32 与 315/128，正缺少因子 (1−q²)⁻¹。证明第二步将 [A;2] 当作 [A+1;2] 消去，多次传递错误。此问题直接影响论文展示的原创恒等式与对应证明。期刊引言公式未改。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "实质性",
+       "reason": "Identity 1.4 及其在 Section 4.2 的证明中遗漏了因子 (1 - q^{2m})^{-1}。由 Bailey–Daum q-Kummer 和化出的 eq. (19) 右端包含 [1, A-B+1; 2] / [A, -B+1; 2]，但在证明第 2 步中论文错误地将其直接替换为 [A-B; -B]_{q²}^{-1}。根据 Lemma 2.3，[A-B; -B]_{q²} = [A+1, -B+1; 2] / [A-B+1, 1; 2]，而 [A; 2] = (1 - q^{2A})[A+1; 2]，因此正确替换应多出因子 (1 - q^{2A})^{-1} = (1 - q^{2m})^{-1}。该遗漏贯穿证明后续步骤与 eq. (20)，导致等式普遍不成立（仅在 q = 0 等特殊点巧合成立，且 q → 1 时右边趋于 0 而左边恒为正）。",
+       "source_location": "Section 1 (Identity 1.4, eq. (5)) 及 Section 4.2 (Identity 1.4 and Its Proof, eq. (19)–(20))",
+       "evidence": "取 m = 1, n = 1, q = 1/2（满足 1 ≤ m, 1 ≤ n, ‖q‖ < 1）。左边 = q^0·[1;0]_{1/2}·[4;1]_{1/2}·[2;1]_{1/4} + q^1·[2;1]_{1/2}·[4;0]_{1/2}·[2;1]_{1/4} = 1·1·(15/8)·(5/4) + (1/2)·(3/2)·1·(5/4) = 75/32 + 30/32 = 105/32 = 420/128；右边 = (1 - (1/2)²)·[4;3]_{1/2}·[3;1]_{1/2} = (3/4)·(15/8)·(7/4) = 315/128。显然 420/128 ≠ 315/128（二者恰差因子 1 - q² = 3/4）。",
+       "impact": "Identity 1.4 是论文在摘要/引言及 Section 4.2 重点展示的唯一新发现并给出完整机器辅助证明的代表性恒等式，其陈述与证明均实质性失败；将右边修正为 ((1 - q^{n+1}) / (1 - q^{2m})) · [2m+2n; 2n+1]_q · [2n+1; n]_q 并补回证明第 2 步的 (1 - q^{2A})^{-1} 即可修复该恒等式，论文第 2–3 节的算法框架及 Identity 1.2、1.3 不受此错误影响。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": null,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "Identity 1.4 (id:kummer) is false as intended, e.g. for m=n=1 and q=1/2, and its proof's bracket manipulations drop a factor (the proof's Eq. (final) matches the printed identity, so this is not a mere misprint). It is an illustrative generated identity in the introduction/results, whereas the paper's main contribution in the abstract/introduction is the q-binomial finder method and the recovery of known identities such as q-Saalschütz and q-Suranyi, which do not depend on id:kummer. A corrected factor repairs this identity without affecting the main method/theorem, so the main theorem is unaffected.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       },
+       {
+        "severity": "轻微",
+        "reason": "Identity 1.4 (eq. (5)) is genuinely false as printed: at m=n=1, q=1/2 the left side is 105/32 while the right side is 315/128, and in general LHS = RHS/(1-q^{2m}), so it fails for every m,n≥1, not just a boundary case. The slip is inside the authors' own proof in §4.2: the second displayed line replaces the q²-bracket ratio [1,A-B+1;2]/[A,-B+1;2] of Eq. (eq:input) by binom(A-B,-B)_{q²}^{-1}, which actually requires [A+1;2] in place of [A;2]; all later steps (and eq:final, which is exactly Identity 1.4) are correct, so the printed text matches the authors' intended (false) statement and is not a transcription misprint. Nothing else in the paper rests on it: the main contribution is the finder itself (§3, Algorithms 2–4 with the feasibility induction), and the other showcased results (q-Saal",
+        "provider": "strong",
+        "model": "qwen4-max"
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-12T06:05:52Z",
+      "fact": ""
+     },
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     }
+    }
+   ]
   },
   "A1734.claim_1": {
    "id": "A1734.claim_1",
@@ -241540,14 +241608,23 @@
     ],
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.5802/aif.2746",
+      "venue": "Annales de l’institut Fourier",
+      "year": 2012,
+      "checked": true,
+      "url": "https://aif.centre-mersenne.org/item/10.5802/aif.2746.pdf"
+     },
+     "source": "https://aif.centre-mersenne.org/item/10.5802/aif.2746.pdf",
+     "quote": "正式发表版 Annales de l’institut Fourier 62(5), p.2200, Example 8.5 仍将 val_(a,b) 写作 2√(ab)−a，未写 a≤b 的分支条件。P={(x,y)∈ℝ²≥0:(x+1)y≥1}；取 a=2,b=1，2x+1/(1+x) 随 x≥0 严格递增，真实下确界为1，而公式给 2√2−2<1。"
     },
     "recompute": {
      "ok": true,
      "output": "a=9, b=1\nprinted formula 2*sqrt(ab)-a = 2*3-9 = -3\n(0,1) is in P, and a*0+b*1 = 1\nactual alpha(fra_dot) = inf_P (9x+y) = 1\nprinted value -3 != actual value 1\nCONFIRMED\n",
      "script": "from fractions import Fraction\nfrom math import isqrt\n\n# Example 8.5: P = {(x,y) >= 0 : (x+1)y >= 1}\n# alpha = val_{(a,b)} is supposed to satisfy alpha(fra_dot) = 2*sqrt(ab) - a.\n# For a monomial valuation, alpha(fra_dot) = inf_{(x,y) in P} (a*x + b*y).\n\na = Fraction(9)\nb = Fraction(1)\n\n# Printed formula, computed exactly: a*b = 9 = 3^2.\nab = a * b\nroot = isqrt(ab.numerator // ab.denominator)\nassert Fraction(root * root) == ab\npredicted = 2 * root - a\nprint(f\"a={a}, b={b}\")\nprint(f\"printed formula 2*sqrt(ab)-a = 2*{root}-{a} = {predicted}\")\n\n# The point (0,1) lies in P and gives value b = 1.\nx0, y0 = Fraction(0), Fraction(1)\nassert x0 >= 0 and y0 >= 0 and (x0 + 1) * y0 >= 1\nvalue_at_0_1 = a * x0 + b * y0\nprint(f\"(0,1) is in P, and a*0+b*1 = {value_at_0_1}\")\n\n# Exact lower bound for every (x,y) in P:\n# y >= 1/(x+1), and for x >= 0,\n#   9x + 1/(x+1) - 1 = x(9x+8)/(x+1) >= 0.\n# Hence 9x+y >= 1 on P, so the infimum is attained at (0,1) and equals 1.\n# Verify the algebraic identity exactly on rational test points.\nfor num in range(0, 51):\n    for den in (1, 2, 3, 7, 10):\n        x = Fraction(num, den)\n        lhs = 9 * x + Fraction(1) / (x + 1) - 1\n        rhs = x * (9 * x + 8) / (x + 1)\n        assert lhs == rhs and rhs >= 0\n\nactual = value_at_0_1  # infimum, attained at (0,1)\nprint(f\"actual alpha(fra_dot) = inf_P (9x+y) = {actual}\")\nprint(f\"printed value {predicted} != actual value {actual}\")\nprint(\"CONFIRMED\" if predicted != actual else \"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "Example 8.5 中取权重 (a,b)=(2,1)。在 (x+1)y≥1、x,y≥0 上，2x+y 的下确界为1，印出的 2√(ab)−a=2√2−2<1，公式需分情况。arXiv 原文与 2012 年期刊正式版均为同一公式。",
     "at": "2026-12-14T02:16:55Z",
     "passed": true,
     "publish_at": "2026-12-14T02:16:55Z"
@@ -241574,7 +241651,22 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "正式发表版 Annales de l’institut Fourier 62(5), p.2200, Example 8.5 仍将 val_(a,b) 写作 2√(ab)−a，未写 a≤b 的分支条件。P={(x,y)∈ℝ²≥0:(x+1)y≥1}；取 a=2,b=1，2x+1/(1+x) 随 x≥0 严格递增，真实下确界为1，而公式给 2√2−2<1。",
+     "sources": [
+      "https://aif.centre-mersenne.org/item/10.5802/aif.2746.pdf"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     },
+     "previous_fact": ""
+    }
+   ]
   },
   "A2789.claim_5": {
    "id": "A2789.claim_5",
@@ -301872,7 +301964,16 @@
     "scale": 3,
     "version": {
      "latest": "v2",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00039-010-0096-1",
+      "venue": "Geometric and Functional Analysis",
+      "year": 2010,
+      "checked": true,
+      "url": "https://link.springer.com/content/pdf/10.1007/s00039-010-0096-1.pdf"
+     },
+     "source": "https://link.springer.com/content/pdf/10.1007/s00039-010-0096-1.pdf",
+     "quote": "2010 年 GAFA 正式版 Lemma 15.8 仍写 1≤D′≤D。有限群 ℤ/2ℤ、D=1、F 恒2时，对唯一候选生成元 f₁ 必有 f₁=−f₁，正负长度1的不同指数不可区分。原证明的秩递减允许 D′=0 才能终止。"
     },
     "recompute": {
      "ok": true,
@@ -301884,7 +301985,21 @@
     "passed": true,
     "publish_at": "2026-12-18T10:44:46Z"
    },
-   "recompute_tries": 4
+   "recompute_tries": 4,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2010 年 GAFA 正式版 Lemma 15.8 仍写 1≤D′≤D。有限群 ℤ/2ℤ、D=1、F 恒2时，对唯一候选生成元 f₁ 必有 f₁=−f₁，正负长度1的不同指数不可区分。原证明的秩递减允许 D′=0 才能终止。",
+     "sources": [
+      "https://link.springer.com/content/pdf/10.1007/s00039-010-0096-1.pdf"
+     ],
+     "previous_version": {
+      "latest": "v2",
+      "ok": true
+     }
+    }
+   ]
   },
   "A2953.claim_1": {
    "id": "A2953.claim_1",
@@ -1002801,7 +1002916,16 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.37236/6288",
+      "venue": "The Electronic Journal of Combinatorics",
+      "year": 2017,
+      "checked": true,
+      "url": "https://doi.org/10.37236/6288"
+     },
+     "source": "https://doi.org/10.37236/6288",
+     "quote": "2017 年 Electronic Journal of Combinatorics 正式版第10页仍列出 P₃、P₃□K₃、P₃□P₃、P₃□K₄、P₃□P₄ 的相同数值 2、4、4、4、6；独立遍历各顶点子集核得 1、3、3、3、4。"
     },
     "recompute": {
      "ok": true,
@@ -1002812,7 +1002936,21 @@
     "at": "2026-12-18T11:36:03Z",
     "passed": true,
     "publish_at": "2026-12-18T11:36:03Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2017 年 Electronic Journal of Combinatorics 正式版第10页仍列出 P₃、P₃□K₃、P₃□P₃、P₃□K₄、P₃□P₄ 的相同数值 2、4、4、4、6；独立遍历各顶点子集核得 1、3、3、3、4。",
+     "sources": [
+      "https://doi.org/10.37236/6288"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true
+     }
+    }
+   ]
   },
   "A4338.claim_1": {
    "id": "A4338.claim_1",
@@ -1040355,8 +1040493,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "corrected"
    },
    "ai_equiv": {
     "tries": 3,
@@ -1040393,7 +1040531,17 @@
     "scale": 3,
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": false,
+     "corrected_in": "2015 年 Annals of Mathematics 181(1), p.156 Theorem 1.3 (10.4007/annals.2015.181.1.2)",
+     "corrected_by": "desk-ai",
+     "corrected_at": "2026-12-18T12:35:12Z",
+     "journal": {
+      "doi": "10.4007/annals.2015.181.1.2",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": true,
+      "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v181-n1-p02-p.pdf#page=2"
+     }
     },
     "recompute": {
      "ok": true,
@@ -1040402,9 +1040550,23 @@
     },
     "fact": "三维 m×m×m 网格有 3m^2 条直线与 m^3 个关节，当 m>81C^3 时超过论文误写的 C·L^(4/3) 上界，已通过独立脚本验证反例成立。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:52:08Z"
-   }
+    "passed": false
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "corrected_version",
+     "note": "arXiv v3 的 Theorem 1.3 引述 joints theorem 时把指数写成 (n+1)/n；Annals 2015 正式发表版第156页的同一 Theorem 1.3 明确为 n/(n−1)。三维时它恢复为正确的 3/2，原网格反例只反驳旧版误印的 4/3。",
+     "sources": [
+      "https://arxiv.org/abs/1011.4105v3",
+      "https://annals.math.princeton.edu/wp-content/uploads/annals-v181-n1-p02-p.pdf#page=2"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     }
+    }
+   ]
   },
   "A4888.claim_2": {
    "id": "A4888.claim_2",
@@ -1056341,8 +1056503,11 @@
       "doi": "10.3390/math12132017",
       "venue": "Mathematics",
       "year": 2024,
-      "checked": false
-     }
+      "checked": true,
+      "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+     },
+     "source": "https://www.mdpi.com/2227-7390/12/13/2017",
+     "quote": "2024 年正式版 Theorem 3（PDF第4页）仍只要求 X 非空凸，条件(ii)表述为在 X 上弱下半连续。取 X=(0,1)、f(x,y)=y−x，相关子水平集在 X 相对拓扑闭且有界，但任意 y∈X 的上确界为 y>0，反例仍适用。"
     },
     "recompute": {
      "ok": true,
@@ -1056355,7 +1056520,27 @@
     "publish_at": "2026-12-17T04:05:27Z"
    },
    "split_tries": 0,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2024 年正式版 Theorem 3（PDF第4页）仍只要求 X 非空凸，条件(ii)表述为在 X 上弱下半连续。取 X=(0,1)、f(x,y)=y−x，相关子水平集在 X 相对拓扑闭且有界，但任意 y∈X 的上确界为 y>0，反例仍适用。",
+     "sources": [
+      "https://www.mdpi.com/2227-7390/12/13/2017"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.3390/math12132017",
+       "venue": "Mathematics",
+       "year": 2024,
+       "checked": false
+      }
+     }
+    }
+   ]
   },
   "A5111.claim_3": {
    "id": "A5111.claim_3",
@@ -1056430,8 +1056615,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "corrected"
    },
    "ai_equiv": {
     "tries": 3,
@@ -1056462,13 +1056647,17 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true,
+     "ok": false,
      "journal": {
       "doi": "10.3390/math12132017",
       "venue": "Mathematics",
       "year": 2024,
-      "checked": false
-     }
+      "checked": true,
+      "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+     },
+     "corrected_in": "2024 年 Mathematics 12(13), 2017, Theorem 4 (10.3390/math12132017)",
+     "corrected_by": "desk-ai",
+     "corrected_at": "2026-12-18T12:35:12Z"
     },
     "recompute": {
      "ok": true,
@@ -1056477,11 +1056666,32 @@
     },
     "fact": "按论文第 2 节的 Theorem 2.4，在 n = 1、E_1 = R、K_1 = (0, 1) 且 f_1(q) = q 时，Nash平衡点应存在，实际不存在。",
     "at": "2026-12-17T04:05:27Z",
-    "passed": true,
-    "publish_at": "2026-12-17T04:05:27Z"
+    "passed": false
    },
    "split_tries": 0,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "corrected_version",
+     "note": "arXiv v1 第2.4定理以非空凸集为策略集。2024 年期刊正式版 Theorem 4（PDF 第6页）在定理本身明确增加 closed，原反例 K₁=(0,1) 因此被排除。期刊 Theorem 3 和 5 各有独立反例，仍分别核对。",
+     "sources": [
+      "https://arxiv.org/abs/2311.06832v1",
+      "https://www.mdpi.com/2227-7390/12/13/2017",
+      "https://www.mdpi.com/2227-7390/12/13/2017/pdf?version=1720082005"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.3390/math12132017",
+       "venue": "Mathematics",
+       "year": 2024,
+       "checked": false
+      }
+     }
+    }
+   ]
   },
   "A5111.claim_4": {
    "id": "A5111.claim_4",
@@ -1056606,8 +1056816,11 @@
       "doi": "10.3390/math12132017",
       "venue": "Mathematics",
       "year": 2024,
-      "checked": false
-     }
+      "checked": true,
+      "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+     },
+     "source": "https://www.mdpi.com/2227-7390/12/13/2017",
+     "quote": "2024 年正式版 Theorem 5（PDF第7页）仍仅要求两个策略集非空凸，(S1)–(S3) 未要求闭集。取 K₁=K₂=(0,1)，f₁(x,y)=x，两个有界集上的胁迫条件成立但最小值取不到。"
     },
     "recompute": {
      "ok": true,
@@ -1056620,7 +1056833,27 @@
     "publish_at": "2026-12-17T04:05:27Z"
    },
    "split_tries": 0,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2024 年正式版 Theorem 5（PDF第7页）仍仅要求两个策略集非空凸，(S1)–(S3) 未要求闭集。取 K₁=K₂=(0,1)，f₁(x,y)=x，两个有界集上的胁迫条件成立但最小值取不到。",
+     "sources": [
+      "https://www.mdpi.com/2227-7390/12/13/2017"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.3390/math12132017",
+       "venue": "Mathematics",
+       "year": 2024,
+       "checked": false
+      }
+     }
+    }
+   ]
   },
   "A4405s1.claim_1": {
    "id": "A4405s1.claim_1",
