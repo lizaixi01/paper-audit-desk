@@ -118186,6 +118186,22 @@
     "effort": "high"
    },
    "package": true
+  },
+  "A6803": {
+   "id": "A6803",
+   "paper": "1309.2388",
+   "user": "manganese-ds",
+   "issue": 6803,
+   "at": "2026-12-18T05:21:24Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1177365,6 +1177381,108 @@
     "at": "2026-12-18T05:21:00Z",
     "module": "Audit.A6806",
     "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6803.claim_1": {
+   "id": "A6803.claim_1",
+   "form": "A6803",
+   "paper": "1309.2388",
+   "user": "manganese-ds",
+   "label": "Theorem 1",
+   "original": "With a constant step size of $\\alpha_k = \\frac{1}{16L}$, the SAG iterations satisfy for $k \\ge 1$: $\\mathbb{E}[g(\\bar{x}^k)] - g(x^*) \\le \\frac{32n}{k} C_0$, where if we initialize with $y_i^0 = 0$ we have $C_0 = g(x^0) - g(x^*) + \\frac{4L}{n}\\|x^0 - x^*\\|^2 + \\frac{\\sigma^2}{16L}$, and if we initialize with $y_i^0 = f_i'(x^0) - g'(x^0)$ we have $C_0 = \\frac{3}{2}[g(x^0) - g(x^*)] + \\frac{4L}{n}\\|x^0 - x^*\\|^2$. Further, if $g$ is $\\mu$-strongly convex we have $\\mathbb{E}[g(x^k)] - g(x^*) \\le (1 - \\min\\{\\frac{\\mu}{16L}, \\frac{1}{8n}\\})^k C_0$.",
+   "plain": "设 $n \\ge 1$，每个 $f_i : \\mathbb{R}^p \\to \\mathbb{R}$ 凸且梯度 $L$-Lipschitz 连续（$L > 0$），$g(x) = \\frac{1}{n}\\sum_{i=1}^n f_i(x)$ 存在全局极小点 $x^*$，记 $\\sigma^2 = \\frac{1}{n}\\sum_{i=1}^n \\|f_i'(x^*)\\|^2$。取定步长 $\\alpha = \\frac{1}{16L}$ 运行随机平均梯度法（SAG），对两种初始化（$y_i^0 = 0$ 对应 $C_0 = g(x^0)-g(x^*) + \\frac{4L}{n}\\|x^0-x^*\\|^2 + \\frac{\\sigma^2}{16L}$；中心化梯度 $y_i^0 = f_i'(x^0)-g'(x^0)$ 对应 $C_0 = \\frac{3}{2}(g(x^0)-g(x^*)) + \\frac{4L}{n}\\|x^0-x^*\\|^2$）与任意 $k \\ge 1$：在一般凸情形下平均迭代点 $\\bar{x}^k = \\frac{1}{k}\\sum_{t=0}^{k-1} x^t$ 满足 $\\mathbb{E}[g(\\bar{x}^k)] - g(x^*) \\le \\frac{32n}{k}C_0$；进一步若 $g$ 为 $\\mu$-强凸（$\\mu > 0$），则满足线性收敛速率 $\\mathbb{E}[g(x^k)] - g(x^*) \\le (1 - \\min\\{\\frac{\\mu}{16L}, \\frac{1}{8n}\\})^k C_0$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6803,
+    "at": "2026-12-18T05:21:24Z",
+    "module": "Audit.A6803",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6803.claim_2": {
+   "id": "A6803.claim_2",
+   "form": "A6803",
+   "paper": "1309.2388",
+   "user": "manganese-ds",
+   "label": "Lemma 1",
+   "original": "If $P = \\begin{pmatrix} A & B \\\\ B^\\top & C \\end{pmatrix}$, for $A \\in \\mathbb{R}^{np \\times np}$, $B \\in \\mathbb{R}^{np \\times p}$ and $C \\in \\mathbb{R}^{p \\times p}$, then $\\mathbb{E}[(\\theta^k - \\theta^*)^\\top P (\\theta^k - \\theta^*) \\mid \\mathcal{F}_{k-1}] = (y^{k-1}-f'(x^*))^\\top[(1-\\frac{2}{n})S + \\frac{1}{n}\\mathrm{Diag}(\\mathrm{diag}(S))](y^{k-1}-f'(x^*)) + \\frac{1}{n}(f'(x^{k-1})-f'(x^*))^\\top \\mathrm{Diag}(\\mathrm{diag}(S))(f'(x^{k-1})-f'(x^*)) + \\frac{2}{n}(y^{k-1}-f'(x^*))^\\top[S - \\mathrm{Diag}(\\mathrm{diag}(S))](f'(x^{k-1})-f'(x^*)) + 2(1-\\frac{1}{n})(y^{k-1}-f'(x^*))^\\top[B - \\frac{\\alpha}{n}eC](x^{k-1}-x^*) + \\frac{2}{n}(f'(x^{k-1})-f'(x^*))^\\top[B - \\frac{\\alpha}{n}eC](x^{k-1}-x^*) + (x^{k-1}-x^*)^\\top C (x^{k-1}-x^*)$, with $S = A - \\frac{\\alpha}{n}Be^\\top - \\frac{\\alpha}{n}eB^\\top + \\frac{\\alpha^2}{n^2}eCe^\\top$.",
+   "plain": "设 $n \\ge 1$，对称分块矩阵 $P = \\begin{pmatrix} A & B \\\\ B^\\top & C \\end{pmatrix}$（其中 $A \\in \\mathbb{R}^{np \\times np}$ 与 $C \\in \\mathbb{R}^{p \\times p}$ 对称，$B \\in \\mathbb{R}^{np \\times p}$），且在最优点 $x^*$ 处满足一阶最优性条件 $\\sum_{i=1}^n f_i'(x^*) = 0$。在给定前一步状态 $(y^{k-1}, x^{k-1})$ 下，按 SAG 一步更新规则等概率随机选取 $i_k \\in \\{1,\\dots,n\\}$ 后，二次型 $(\\theta^k - \\theta^*)^\\top P (\\theta^k - \\theta^*)$ 的条件期望精确等于以 $S = A - \\frac{\\alpha}{n}Be^\\top - \\frac{\\alpha}{n}eB^\\top + \\frac{\\alpha^2}{n^2}eCe^\\top$ 与块对角化算子 $\\mathrm{Diag}(\\mathrm{diag}(S))$ 表达的六项和。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6803,
+    "at": "2026-12-18T05:21:24Z",
+    "module": "Audit.A6803",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6803.claim_3": {
+   "id": "A6803.claim_3",
+   "form": "A6803",
+   "paper": "1309.2388",
+   "user": "manganese-ds",
+   "label": "Lemma 2",
+   "original": "Let $I$ be the identity in $\\mathbb{R}^{np \\times np}$ and $e \\in \\mathbb{R}^{np \\times p}$ be defined by stacking identity matrices as in (5). If $\\alpha$ and $\\beta$ are non-zero real-valued scalars, then it holds that $(\\alpha(I - \\frac{1}{n}ee^\\top) + \\beta(\\frac{1}{n}ee^\\top))^{-1} = \\frac{1}{\\alpha}(I - \\frac{1}{n}ee^\\top) + \\frac{1}{\\beta}(\\frac{1}{n}ee^\\top)$.",
+   "plain": "设 $n \\ge 1$，$I$ 为 $\\mathbb{R}^{np \\times np}$ 单位矩阵，$e \\in \\mathbb{R}^{np \\times p}$ 为 $n$ 个 $p \\times p$ 单位矩阵纵向堆叠而成的分块矩阵。对任意非零实数 $\\alpha, \\beta \\ne 0$，矩阵 $\\alpha(I - \\frac{1}{n}ee^\\top) + \\beta(\\frac{1}{n}ee^\\top)$ 的逆矩阵精确等于 $\\frac{1}{\\alpha}(I - \\frac{1}{n}ee^\\top) + \\frac{1}{\\beta}(\\frac{1}{n}ee^\\top)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6803,
+    "at": "2026-12-18T05:21:24Z",
+    "module": "Audit.A6803",
+    "name": "prove_claim_3",
     "agent": {
      "model": "gemini-4-neon",
      "harness": "antigravity",
