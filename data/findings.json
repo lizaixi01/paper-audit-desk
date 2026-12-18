@@ -90,9 +90,9 @@
  },
  {
   "paper": "1304.6839",
-  "sev": "轻微",
+  "sev": "实质性",
   "title": "Proposition 5.4",
-  "text": "k=3三边超路，t∈[0.7,0.8] 为 t⁶+t⁴+t³−1 的根，λ=1−t² 和向量 (t⁻²,t⁻²,1,−t⁻¹,1,t⁻²,t⁻²) 满足 H-特征方程并排除命题四类值。",
+  "text": "三边3-一致超路遗漏一个 H-特征值。设 t∈(0.7,0.8) 满足 t⁶+t⁴+t³=1，λ=1−t²≈0.411978；向量 (t⁻²,t⁻²,1,−t⁻¹,1,t⁻²,t⁻²) 满足特征方程，却不在 Proposition 5.4 四种情况中。Yue 与 Zhang（2020）已有文献补出这一分支。",
   "checks": {
    "lean": true,
    "python": true,
@@ -307,7 +307,7 @@
   "paper": "0803.0929",
   "sev": "轻微",
   "title": "Proposition 10",
-  "text": "取两顶点单单位权边连通图并令u=v=0，实际有效电阻R_00=0，而原命题未限定u!=v时给出的下界2/(n*w_max)=1，矛盾。",
+  "text": "Proposition 10 原文漏写 u≠v。取两点单位边图，u=v 时 R_uu=0，而原式右端为1；原证明只对互异点对求和，补此条件即可，图稀疏化主定理不受影响。",
   "checks": {
    "lean": true,
    "python": true,
@@ -803,7 +803,7 @@
   "paper": "math/0406456",
   "sev": "轻微",
   "title": "First joining time in (2.13) · p.8 · aos183_xiv.tex lines 639-651",
-  "text": "取 3 个居中正交单位列 x1=(1,1,-1,-1)/2、x2=(1,-1,1,-1)/2、x3=(1,-1,-1,1)/2 及响应 y=(2,0,-1,-1)。初始活动集为 {0}，最大相关 C=2。最小正候选时间为 gamma=1，此时第 1、2 列同时达到新最大相关 1，新活动集为 {0,1,2}（大小 3），与恰并入一个指标（大小 2）的断言矛盾。",
+  "text": "Section 2 的式(2.13)若有并列最小值，会有两个变量同时进入活动集。取三列正交中心化向量和响应 (2,0,−1,−1)，第二、三列同时在 γ=1 处达到相同绝对相关。作者在 §3.1、§4.1、§5 明确讨论并列和 one-at-a-time 条件，主要 LARS–Lasso 定理不受影响。",
   "checks": {
    "lean": true,
    "python": true,
@@ -821,7 +821,7 @@
   "paper": "1101.1962",
   "sev": "轻微",
   "title": "Universal periodic lower bound k ≥ 2",
-  "text": "取论文 Code 0（8个角算子编码为 [5,2,14,13,10,0,9,6]）与周期格点尺寸 L=1（共 n=2 个物理量子位）。在 Z_1^3 上两类生成元均折叠为同一非平凡算子 g1=g2=1，生成元之间对易且乘积 g1^g2=0 为单位元，但稳定子群秩仅 rank=1，故逻辑量子位数 k=n-rank=1<2，反驳任意周期格点上 k>=2 的断言。",
+  "text": "Section VI 对任意周期格点给出 k≥2。只有一个格点 L=1 时，非 CSS 的 Code 0 两类稳定子折叠为同一非平凡算子，秩为1，编码逻辑量子位数 k=1。论文表II 的经验式明确针对 L≥2，附录C对此码证明 k≥L，因此这条反例只涉及一格点边界。",
   "checks": {
    "lean": true,
    "python": true,
@@ -1036,7 +1036,7 @@
   "paper": "math/0409186",
   "sev": "轻微",
   "title": "Corollary 1.4",
-  "text": "按论文第 1 节的推论 1.4，在 $\\tau = 1/2$ 且 $N = 10$ 时，成功概率下界应为 9/10，实际是 1/2。",
+  "text": "Corollary 1.4 的周期全变差问题中，若随机频率未包含0，则信号 f 与 f+1 的观测和全变差相同。τ=1/2 时唯一重构的成功概率至多1/2，对任意足够大的 N 不能满足 1−O(N⁻¹)；需固定直流分量（或只主张相差常数的唯一性）。",
   "checks": {
    "lean": true,
    "python": true,
@@ -1798,24 +1798,6 @@
   "doi": "10.1016/j.laa.2015.03.024"
  },
  {
-  "paper": "1201.2915",
-  "sev": "轻微",
-  "title": "Corollary 7",
-  "text": "照印刷版读法编码：χ_G(q) 为 q 色真染色数（coloringCount），系数按次数至多 v 的多项式 Σ_{i=0}^v c_i q^{v-i} 写出（条件式编码：对满足恒等式的任一整数系数列 c 断言结论）；sign-alternating 编码为 (-1)^i c_i≥0；strictly log-concave 照展示式对全部内点 1≤i<v 要求 |c_{i-1}||c_{i+1}|<c_i^2，包括尾部零系数（论文在 chromatic 小节自陈 χ_G 仅差因子 q^c 依赖于 cycle matroid，断连时尾部确有零）。此读法下印刷版为假并已证伪：Fin 3 上单边加孤立点图，χ=q^2(q-1)，c=(1,-1,0,0)，i=2 处 1·0<0 不成立。",
-  "checks": {
-   "lean": true,
-   "python": true,
-   "version": true,
-   "human": false,
-   "author": false
-  },
-  "source": "desk",
-  "ref": "A3381.claim_4",
-  "issue": 3381,
-  "at": "2026-12-14T08:53:15Z",
-  "doi": "10.1016/j.aim.2014.11.002"
- },
- {
   "paper": "1301.0369",
   "sev": "轻微",
   "title": "Theorem 3.2 (n-isometry), as printed",
@@ -1957,6 +1939,24 @@
   "ref": "A2710.claim_12",
   "issue": 2710,
   "at": "2026-12-14T05:55:30Z"
+ },
+ {
+  "paper": "1201.2915",
+  "sev": "轻微",
+  "title": "Corollary 4",
+  "text": "编码同 claim_1；严格对数凹照 Corollary 前的展示式：对 1≤i≤r（即 1≤i<rank）有 f_{i-1}f_{i+1}<f_i^2。照印刷版全称书写，不补无环限定。此印刷版为假并已证伪：Fin 3 上 I(S) 当且仅当 0 不在 S（向量 0,e1,e2 在 Q^2 上可表，rank=2），回路 {0} 的 broken circuit 为空集，故 BC 空、f 全零，i=1 处严格不等式为 0<0。论文证明自己的约化段亦注明有环时 BC 为空，但那只对 Theorem 3 的弱结论无碍，对本条严格版不成立。",
+  "checks": {
+   "lean": true,
+   "python": true,
+   "version": true,
+   "human": false,
+   "author": false
+  },
+  "source": "desk",
+  "ref": "A3381.claim_2",
+  "issue": 3381,
+  "at": "2026-12-14T05:55:30Z",
+  "doi": "10.1016/j.aim.2014.11.002"
  },
  {
   "paper": "1909.13533",
@@ -2641,24 +2641,6 @@
   "doi": "10.3934/amc.2026026"
  },
  {
-  "paper": "1901.05841",
-  "sev": "笔误",
-  "title": "Lemma 1",
-  "text": "逐项保留 Lemma 1 量词和条件，包括只需在区间 I 的内部可微。Lean 用 I=ℝ、f(x)=x、a=0、b=1、q=2 证得照印两侧分别为 0 和 1/12。",
-  "checks": {
-   "lean": true,
-   "python": true,
-   "version": true,
-   "human": false,
-   "author": false
-  },
-  "source": "desk",
-  "ref": "A2345.claim_1",
-  "issue": 2345,
-  "at": "2026-12-12T03:27:20Z",
-  "doi": "10.1186/s13660-019-2258-5"
- },
- {
   "paper": "1902.09109",
   "sev": "笔误",
   "title": "PDF p. 5, same example, printed positive-integer domain",
@@ -2783,24 +2765,6 @@
   "issue": 1730,
   "at": "2026-12-11T21:45:46Z",
   "doi": "10.1063/1.4811117"
- },
- {
-  "paper": "2406.16734",
-  "sev": "笔误",
-  "title": "Section 2, Equation (2) final equality",
-  "text": "任意按非增序编号的非负实处理时长，每个测试用时一且测试后立即加工。按最短工件优先，印版等式声称带位置权重的完成时刻总和等于三角数加无位置权重的时长之和。",
-  "checks": {
-   "lean": true,
-   "python": true,
-   "version": true,
-   "human": false,
-   "author": false
-  },
-  "source": "desk",
-  "ref": "A2399.claim_1",
-  "issue": 2399,
-  "at": "2026-12-11T18:29:22Z",
-  "doi": "10.4230/lipics.esa.2024.48"
  },
  {
   "paper": "1111.6211",
