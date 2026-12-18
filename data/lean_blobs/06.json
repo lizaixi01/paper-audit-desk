@@ -48437,7 +48437,17 @@
   },
   "A6201.claim_1": {
    "original": "Fix $r \\ge 2$. There exists $c_r > 0$ such that if $H$ is an $(r + 1)$-graph on $n$ vertices with maximum $r$-degree $d < n/(\\log n)^{3r^2}$, then \\[ \\alpha(H) \\geq c_r \\Bigl(\\frac{n}{d}\\log \\frac{n}{d}\\Bigr)^{\\frac{1}{r}}\\] where $c_r > 0$ and $c_r \\sim r/e$ as $r \\rightarrow \\infty$.",
-   "plain": "存在一列 c : ℕ → ℝ，所有 c k > 0 且 c k/(k/e)→1；对每个 r≥2、每个 n 和每个 (r+1)-一致超图 E，若最大 r-度 d 严格小于 n/(log n)^(3r²)，则 c r·((n/d)·log(n/d))^(1/r) ≤ α(E)。不另加论文正文没有的 0<d 假设；d=0 按 Lean 的除零约定解释。"
+   "plain": "存在一列 c : ℕ → ℝ，所有 c k > 0 且 c k/(k/e)→1；对每个 r≥2、每个 n 和每个 (r+1)-一致超图 E，若最大 r-度 d 严格小于 n/(log n)^(3r²)，则 c r·((n/d)·log(n/d))^(1/r) ≤ α(E)。不另加论文正文没有的 0<d 假设；d=0 按 Lean 的除零约定解释。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6201,
+     "verdict": "problem",
+     "note": "The printed theorem says “with maximum r-degree d < n/(log n)^{3r^2}”, while the abstract specifies “0<d<...”. The Lean statement substitutes the computed maximum r-degree but never requires it to be positive; taking the empty edge set for large n gives d=0 and satisfies the printed degree bound. Lean then evaluates n/0 as 0 and Real.log 0 as 0, making the conclusion trivially 0 ≤ α, whereas the paper’s n/d expression belongs only to the intended positive-degree domain.",
+     "readback": "There exists a positive sequence c_k tending asymptotically to k/e such that for every integer r ≥ 2, every n, and every finite hypergraph on Fin n whose edges all have cardinality r+1, if its maximum r-degree d is strictly less than n/(log n)^(3r²), then its maximum independent-set size is at least c_r times ((n/d)·log(n/d))^(1/r).",
+     "at": "2026-12-18T15:38:35Z"
+    }
+   ]
   },
   "A3451s9.claim_1": {
    "original": "Lemma 5.2。完备时 Q-余作用是左 E-对象态射，并唯一经中心分解。余完备时 T-作用是左 E-对象态射，并唯一经商分解。"
