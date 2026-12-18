@@ -40306,13 +40306,19 @@
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "轻微",
       "reason": "The Lean refutation is the degenerate n=1 case F={{0}}, dual to the trivial union-closed family {∅}: it meets the bound for any c>0 but has no rare element. This affects the headline Theorem 1.4*/abstract as literally printed, but only at the boundary where the paper's own Frankl convention already excludes {∅}; adding n≥2 or nontriviality repairs it, and the formal development proves the n≥2 claim with c=1/2000000. Thus the substantive main theorem survives.",
       "provider": "peer",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "§4 Theorem 1.4* 的有根族表述漏掉 n=1 的例外。取 F={{1}}，满足 simply-rooted，且 |F|=1≤(1/2+c)2 对任何 c>0 成立，唯一元素出现一次而不稀有。现有 rare_beyond 直接给出 n≥2 时 c=1/2000000 的证明。原有根族结论须单列退化情形。"
      }
     ],
     "scale": 3,
@@ -40324,13 +40330,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nfrom fractions import Fraction as Q\nN={0}\nP={frozenset(s) for k in range(len(N)+1) for s in combinations(N,k)}\nF={frozenset({0})}\nassert F<=P and all(any(all(B in F for B in P if {i}<=B<=A) for i in A) for A in F)\n# Budget (1/2+c)*2^n = intercept + positive slope*c.\nintercept=Q(1,2)*len(P)\nslope=len(P)\nassert len(F)<=intercept and slope>0\nfreq={i:sum(i in A for A in F) for i in N}\nassert all(2*f>len(F) for f in freq.values())\nprint('n=1, |F|=',len(F),'; budget=',intercept,'+',slope,'*c; frequencies=',freq)\nprint('CONFIRMED')\n",
+     "output": "n=1, |F|= 1 ; budget= 1 + 2 *c; frequencies= {0: 1}\nCONFIRMED\n"
     },
-    "fact": "",
-    "at": "2026-12-18T14:57:12Z",
-    "passed": false
+    "fact": "Theorem 1.4* 取 n=1、F={{1}}，它是 simply-rooted，大小1≤1+2c 对所有 c>0 成立，但唯一元素频次1，2×1>1，无稀有元素。补充非退化范围 n≥2 后原形式证明 rare_beyond 保留此结论。",
+    "at": "2026-12-18T15:22:00Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:22:00Z"
    }
   },
   "A3636s53.claim_1": {
