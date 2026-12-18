@@ -1,45 +1,38 @@
 import Mathlib.Order.Atoms
-import Mathlib.Order.CompactlyGenerated.Basic
-import Mathlib.Order.CompleteBooleanAlgebra
+import Mathlib.Order.CompleteLattice.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4369s1
 
-abbrev Atomistic (L : Type*) [CompleteLattice L] : Prop :=
-  ∀ x : L, ∃ S : Set L, (∀ a ∈ S, IsAtom a) ∧ sSup S = x
+open scoped Classical
 
-def IsTNorm {L : Type*} [LE L] (top : L) (T : L → L → L) : Prop :=
-  (∀ a b c : L, a ≤ b → T c a ≤ T c b) ∧
-  (∀ a b : L, T a b = T b a) ∧
-  (∀ a b c : L, T a (T b c) = T (T a b) c) ∧
-  (∀ a : L, T a top = a)
+/-- C(L) = A(L) ∪ {0, 1}. -/
+def coreSet (L : Type) [CompleteLattice L] : Set L :=
+  { x : L | IsAtom x ∨ x = ⊥ ∨ x = ⊤ }
 
-abbrev CL (L : Type*) [CompleteLattice L] := {x : L // x = ⊥ ∨ x = ⊤ ∨ IsAtom x}
+/-- A t-norm on the bounded sub-poset C(L) = A(L) ∪ {0, 1}. -/
+def IsCoreTNorm {L : Type} [CompleteLattice L] (T : coreSet L → coreSet L → coreSet L) : Prop :=
+  (∀ x₁ x₂ y₁ y₂ : coreSet L, x₁.1 ≤ x₂.1 → y₁.1 ≤ y₂.1 → (T x₁ y₁).1 ≤ (T x₂ y₂).1) ∧
+  (∀ x y : coreSet L, T x y = T y x) ∧
+  (∀ x y z : coreSet L, T (T x y) z = T x (T y z)) ∧
+  (∀ x : coreSet L, T x ⟨⊤, Or.inr (Or.inr rfl)⟩ = x)
 
-def topC (L : Type*) [CompleteLattice L] : CL L := ⟨⊤, Or.inr (Or.inl rfl)⟩
+/-- The canonical t-norm T_α on C(L) parameterized by α ⊆ A(L):
+T_α(x, y) = x ⊓ y if x = ⊤ or y = ⊤; x if x = y ∈ α; ⊥ otherwise. -/
+noncomputable def TAlpha {L : Type} [CompleteLattice L] (α : Set L)
+    (x y : coreSet L) : coreSet L :=
+  if x.1 = ⊤ then y
+  else if y.1 = ⊤ then x
+  else if x = y ∧ x.1 ∈ α then x
+  else ⟨⊥, Or.inr (Or.inl rfl)⟩
 
-noncomputable def Talpha (L : Type*) [CompleteLattice L] (α : Set L) (x y : CL L) : CL L := by
-  classical
-  exact if h : x.1 = ⊤ ∨ y.1 = ⊤ then
-    ⟨x.1 ⊓ y.1, by
-      rcases h with hx | hy
-      · rw [hx, top_inf_eq]; exact y.2
-      · rw [hy, inf_top_eq]; exact x.2⟩
-  else if x.1 = y.1 ∧ x.1 ∈ α then x
-  else ⟨⊥, Or.inl rfl⟩
-
-noncomputable def kappa (L : Type*) [CompleteLattice L] (x : L) : Set (CL L) :=
-  {u : CL L | u.1 ≠ ⊥ ∧ u.1 ≤ x}
-
-noncomputable def overline (L : Type*) [CompleteLattice L]
-    (T : CL L → CL L → CL L) (x y : L) : L :=
-  sSup {z : L | ∃ u : CL L, u ∈ kappa L x ∧ ∃ v : CL L, v ∈ kappa L y ∧ z = (T u v).1}
-
+/-- Theorem 3.1 of arXiv:2412.04944v1:
+For an atomistic complete lattice L, T ∈ T(C(L)) iff there exists α ⊆ A(L) with T = T_α. -/
 def claim_1 : Prop :=
-  ∀ (L : Type*) [CompleteLattice L], Atomistic L →
-    ∀ T : CL L → CL L → CL L,
-      IsTNorm (topC L) T ↔
-        ∃ α : Set L, (∀ a ∈ α, IsAtom a) ∧ T = Talpha L α
+  ∀ (L : Type) [CompleteLattice L],
+    IsAtomistic L →
+    ∀ T : coreSet L → coreSet L → coreSet L,
+      IsCoreTNorm T ↔ ∃ α : Set L, (∀ a ∈ α, IsAtom a) ∧ T = TAlpha α
 
 end Audit.A4369s1
