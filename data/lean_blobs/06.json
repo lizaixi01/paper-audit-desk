@@ -1496,7 +1496,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -4960,7 +4960,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -8427,7 +8427,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 524 strong: error code: 524"
     ]
    },
    "differ": {
@@ -10894,7 +10894,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -19963,7 +19963,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -31197,36 +31197,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3789.claim_50 requires “G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w” and concludes “∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)”, whereas Audit.A3789s5",
-     "Type mismatch\n  hnew\nhas type\n  Audit.A3789s50.paperNewlyIsolated G w k =\n    {v | v ∈ Audit.A3789s50.paperSphere G w k ∧ ∀ (u : V), G.Adj v u → u ∈ Audit.A3789s50.paperSphere G w (k - 1)}\nbut is expected to have type\n  Audit.A3789s50.paperSphere G w k =\n    {v | v ∈ Audit.A3789s50.paperSphere G w k",
-     "Application type mismatch: The argument\n  G\nhas type\n  SimpleGraph V\nof sort `Type` but is expected to have type\n  Type u_1\nof sort `Type (u_1 + 1)` in the application\n  h G"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They differ both in the hypotheses/quantifier structure and in the right-hand set. First: hypotheses 'G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w' (w must be a maximum-degree vertex lying in one side of a covering bipartition) and conclusion '∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)' — k is quantified inside, and the RHS filters ALL vertices, with no 'i ∈ shellG G w (k+1)' restriction, so it also collects vertices of V_{k-1} all of whose neighbours lie in V_k (e.g. in the star K_{1,2} with centre w, k=1 gives ∅ = {w}, refuting the first claim). Second: k is bound at the top together with extra hypotheses 'G.IsBipartite', 'paperSphere G w 0 = {w}', 'paperSphere G w 1 = G.neighborSet w', 'paperEdgeTail G w 1 = G.edgeSet', the no-intra-layer-edge condition and the tautology 'paperNewlyIsolated G w k = {v | v ∈ paperSphere G w k ∧ ∀ u, G.Adj v u → u ∈ paperSphere G w (k - 1)}', and conclusion 'paperSphere G w k = {v | v ∈ pap",
-      "why": "The sentence 'In other words, $V_k$ is the set of vertices whose neighborhood is contained in $V_{k-1}$' merely restates the preceding definition of $I_k$ (the printed 'V_k' is a typo for 'I_k', cf. Section 4: 'I_k = {v ∈ V_k : N(v) ⊆ V_{k-1}}'), i.e. it says I_k = {v ∈ V_k : N(v) ⊆ V_{k-1}}, not that the whole sphere equals the newly isolated vertices. Both Lean claims instead assert V_k (resp. V_{k+1}) = the newly-isolated set, which is false (path a–w–b–c: V_1 = {a,b} but I_1 = {a}), and the first even drops the 'v ∈ V_k' restriction while the second buries the correct identity as a tautological hypothesis.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w → ∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)'. Second: '∀ (V : Type*) (G : SimpleGraph V) (w : V) (k : ℕ), G.Connected → G.IsBipartite → ... → paperSphere G w k = {v | v ∈ paperSphere G w k ∧ ∀ u, G.Adj v u → u ∈ paperSphere G w (k - 1)}', with no maximumAt or specified partition L,R, with v ∈ paperSphere G w k added on the right-hand side, and with k-1 (truncated at 0 in ℕ) instead of the shifted k+1/unrestricted filter.",
-      "why": "The printed sentence in the connected bipartite, maximum-degree-w setup asserts that V_k, rewritten as V_{k+1}, is the unrestricted set of vertices whose neighbourhood is contained in V_{k-1}, rewritten as V_k; the second statement restricts that set to vertices already in V_k, changes the indexing, and drops the maximum-degree/partition hypotheses.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3789.claim_80": {
@@ -48369,6 +48339,32 @@
   "A6161.claim_1": {
    "original": "The Hermitian unital does not contain O'Nan configurations.\nLabel the points $a,b,c,d,e,f$ of the O'Nan configuration as shown in the figure above, where a point $a$ is identified with a chosen generator $(a_1,a_2,a_3) \\in \\mathbb F_{q^2}^3 \\backslash \\{0\\}$. For $a,b \\in \\mathbb F_{q^2}^3 \\backslash \\{0\\}$, define\n\\[ \\sigma(a,b) = a_1 b_1^q + a_2 b_2^q + a_3 b_3^q\\]\nso that $\\mathcal{H}$ is precisely the set of $\\langle x \\rangle$ such that $\\sigma(x,x) = 0$. Since $\\{a,b,d\\},\\{a,c,e\\},\\{c,d,f\\}$ and $\\{b,e,f\\}$ are collinear triples,\nwe may choose generators for $a,b,c,d,e,f$ satisfying $d = a + b$, $e = a + c$ and $f = a + b + c$.",
    "plain": "v5 源码第213–223、243–252行。对任一素数幂 q=p^k，取特征 p、阶 q² 的有限域。Hermitian unital 的点以非零齐次向量表示，满足 σ(x,x)=0。不存在四条割线交于六个不同绝对点的 O’Nan 构型。依原图取 a,b,c 不共线，以非零系数的线性组合分别表示 d 在 ab、e 在 ac、f 同时在 dc 与 eb 上。相对于基 a,b,c，六点非零坐标的支集分别为 a、b、c、ab、ac、abc，从而两两射影不同，四条割线也各异。证明中才将代表元重新缩放。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6161,
+     "verdict": "ok",
+     "note": "The printed Proposition 1 states: 'The Hermitian unital does not contain O’Nan configurations.' The Lean formulation uses q = p^k with k > 0 and |K| = (p^k)^2, so q ranges over prime powers and K is the corresponding field F_{q^2}; the six vectors and four secant relations encode exactly the four-lines-meeting-in-six-points configuration. No printed qualification is lost, and the k > 0 guard avoids an impossible q = 1 field instance.",
+     "readback": "For every prime p, every positive integer k, and every finite field K of characteristic p with |K| = (p^k)^2, setting q = p^k, the Hermitian unital defined by nonzero vectors x in K^3 satisfying x_1^{q+1} + x_2^{q+1} + x_3^{q+1} = 0 contains no four-secant, six-point configuration encoded by six nonzero unital vectors a,b,c,d,e,f such that a,b,c are linearly independent and d, e, f lie respectively in the projective lines through (a,b), (a,c), (d,c), and (e,b) with both coefficients nonzero.",
+     "at": "2026-12-18T14:57:11Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6161,
+    "at": "2026-12-18T14:57:11Z",
+    "module": "Audit.A6161",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",

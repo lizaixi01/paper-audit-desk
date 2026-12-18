@@ -11988,36 +11988,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_27 concludes matrix-theoretic facts (sgSpec G = sgValues ... and sgSpec (sgL G) = sgValues y) requiring eigenvalue computation of Cartesian product matrices, while claim_1's conclusion is merely a numeric identity ",
-     "Type mismatch\n  rfl\nhas type\n  ?m.52 = ?m.52\nbut is expected to have type\n  0 = 2 * (2 - Real.cos ((2 * ↑x✝⁵ - Audit.A3222s27.bracket 0) * Real.pi / ↑3) + Real.cos (2 * ↑x✝⁴ * Real.pi / ↑2))",
-     "failed to synthesize\n  Decidable (Audit.A3222.sgEntry (!![0, 1, 1; 1, 0, 1; 1, 1, 0] ((fun i => i) ⟨0, ⋯⟩) ((fun i => i) ⟨0, ⋯⟩)))\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "They differ in what is quantified and hence in what is asserted. First: `∀ (m n r s : ℕ) (A : SgM (Fin m)) (B : SgM (Fin n)), sgRing A r → sgPath B s → let G := sgCartesian A B ... sgSpec G = sgValues (fun p => 2*x p) ∧ sgEnergy G = 2*∑ i : Fin m, ∑ j : Fin n, |x (i,j)| ∧ sgSpec (sgL G) = sgValues y ... sgLE G = 2*∑ i : Fin m, ∑ j : Fin n, |1-1/(n:ℝ)-sgRC r i+sgPC2 j|` — the numbers are the charpoly roots / energy / Laplacian energy of an actual signed cycle (`sgRing A r`, which forces `3 ≤ m`, `r ≤ m`, cycle support, `sgNegEdges A = r`) times an actual signed path (`sgPath B s`, forcing `0 < n`, `s ≤ n-1`). Second: `∀ (m n r1 r2 : ℕ) (lam lamL : ℕ → ℕ → ℝ) (energy energyL : ℝ), 0 ≤ r1 → r1 ≤ m → 0 ≤ r2 → r2 ≤ n - 1 → (∀ i j, 1 ≤ i → i ≤ m → 1 ≤ j → j ≤ n → lam i j = 2*(...)) → (∀ i j, ... lamL i j = 2*(...)) → energy = 2 * ∑ i ∈ Finset.Icc 1 m, ∑ j ∈ Finset.Icc 1 n, |...| ∧ ... ∧ energyL = 2 * ∑ ...` — there is no signed graph, no adjacency/Laplacian matrix, no spectrum, and `energy`,",
-      "why": "Corollary 4.6 (ccylgrid) states the adjacency spectrum, energy, Laplacian spectrum and Laplacian energy of the signed cylindrical grid C_m^{(r1)} × P_n^{(r2)} with 0 ≤ r1 ≤ m, 0 ≤ r2 ≤ n-1, i.e. facts about matrices of an actual signed cycle times a signed path, which is exactly what the first statement asserts via sgSpec/sgEnergy/sgLE of sgCartesian A B. The second only restates the closed formulas for arbitrary functions and arbitrary reals `energy`, `energyL`, asserting nothing about any graph (and being refutable by choosing energy freely), so it is not the paper's corollary.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none",
-      "why": "Both transcribe the printed corollary's cos(2j*pi/n) Laplacian term together with the assertion that lambda_mn^L=0 for even r, although those give lambda_mn^L=4; hence both statements are false. The surrounding path lemmas indicate the intended term was cos(pi*j/n), for which the vanishing claim is correct.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-14T08:05:48Z"
    }
   },
   "A3226.claim_13": {
@@ -20726,7 +20696,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -22705,7 +22675,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -31843,7 +31813,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -32896,7 +32866,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -36249,13 +36219,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Paper: Section 4, statement following Theorem 11, sketch of proof.\nCounterexample parameters: m = 3, n = 8, (n, 2^(m+2)) = (8, 32).\nConstructed additive code size: 32\nActual weight enumerator coefficients by y-weight: {0: 1, 6: 28, 8: 3}\nPrinted odd-m formula coefficients by y-weight: {0: 1, 6: 24, 8: 7}\nActual polynomial: 1*x^8 + 28*x^2*y^6 + 3*1*y^8\nPrinted polynomial: 1*x^8 + 24*x^2*y^6 + 7*1*y^8\nExact evaluation at (x,y)=(1,2): actual = 2561 ; printed = 3329\nThe printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "# Self-contained check of the weight-enumerator statement following Theorem 11\n# in Section 4 of quant-ph/9608006v5, using the paper's own definitions.\n\nimport sys\n\n\n# ---------- GF(4) according to the paper ----------\n# Represent GF(4) elements by integers 0,1,2,3, corresponding to\n# 0, 1, omega, omega^2 = 1 + omega.\n# Characteristic 2 addition is bitwise XOR.\n# Multiplication satisfies omega^2 = omega + 1 and omega^3 = 1.\n\nZERO  = 0\nONE   = 1\nOMEGA = 2\nOMEGA2 = 3\n\nGF4_MUL = (\n    (0, 0, 0, 0),\n    (0, 1, 2, 3),\n    (0, 2, 3, 1),\n    (0, 3, 1, 2),\n)\n\ndef gf4_add(a, b):\n    return a ^ b\n\ndef gf4_mul(a, b):\n    return GF4_MUL[a][b]\n\n\n# ---------- Binary simplex code [7,3,4] ----------\n# Coordinates are indexed by the seven nonzero vectors j in F_2^3.\n# Message a in {0,...,7} gives the word (a dot j) over all nonzero j.\n\ndef bit_parity(x):\n    return bin(x).count(\"1\") & 1\n\ndef simplex_word(a):\n    return tuple(bit_parity(a & j) for j in range(1, 8))\n\nSIMPLEX = [simplex_word(a) for a in range(8)]\n\n\n# ---------- Fixed-point-free automorphism f of the simplex code ----------\n# Multiplication by a root alpha of x^3 + x + 1 over F_2.\n# If a = b0 + b1*alpha + b2*alpha^2, then\n# alpha*a = b2 + (b0+b2)*alpha + b1*alpha^2.\n\ndef fixed_free_map(a):\n    b0 = a & 1\n    b1 = (a >> 1) & 1\n    b2 = (a >> 2) & 1\n    r0 = b2\n    r1 = b0 ^ b2\n    r2 = b1\n    return r0 | (r1 << 1) | (r2 << 2)\n\n# Verify linearity/permutation and absence of nonzero fixed points.\nassert sorted(fixed_free_map(a) for a in range(8)) == list(range(8))\nassert all(fixed_free_map(a) != a for a in range(1, 8))\n\n\n# ---------- Construct the paper's (8, 2^5) additive code for m=3 ----------\n# Theorem P5 construction:\n#   u + omega*f(u), with a zero appended, for u in the binary simplex code,\n# together with the all-one and all-omega constant vectors.\n# The additive span over F_2 therefore consists of these words plus\n# an arbitrary constant c in GF(4) in all coordinates.\n\ndef construct_code():\n    code = set()\n\n    for a in range(8):\n        u = SIMPLEX[a]\n        fu = SIMPLEX[fixed_free_map(a)]\n\n        base = []\n        for j in range(7):\n            # u_j + omega * f(u)_j\n            value = gf4_add(ONE if u[j] else ZERO,\n                            gf4_mul(OMEGA, ONE if fu[j] else ZERO))\n            base.append(value)\n\n        # Append zero as in the paper's construction.\n        base.append(ZERO)\n        base = tuple(base)\n\n        # Add the F_2-span of the all-one and all-omega words,\n        # i.e. an arbitrary constant in GF(4).\n        for c in range(4):\n            word = tuple(gf4_add(x, c) for x in base)\n            code.add(word)\n\n    return code\n\n\nC = construct_code()\nassert len(C) == 32, \"Expected an (8, 2^(m+2)) = (8,32) additive code\"\n\n\n# ---------- Weight enumerator ----------\n\ndef hamming_weight(word):\n    return sum(1 for x in word if x != ZERO)\n\ndef weight_enumerator_coefficients(code, n):\n    coeffs = {}\n    for word in code:\n        w = hamming_weight(word)\n        coeffs[w] = coeffs.get(w, 0) + 1\n    # Include zero coefficients for completeness.\n    return {w: coeffs.get(w, 0) for w in range(n + 1)}\n\nn = 8\nm = 3\n\nactual = weight_enumerator_coefficients(C, n)\n\n# Printed statement for odd m:\n# x^n\n# + (2^(m+2) - 2^m) x^(n - 2^m + 2) y^(2^m - 2)\n# + (2^m - 1) x^(n - 2^m) y^(2^m).\n#\n# As a coefficient dictionary indexed by the y-weight:\nexpected = {w: 0 for w in range(n + 1)}\nexpected[0] = 1\nexpected[2**m - 2] += 2**(m + 2) - 2**m\nexpected[2**m] += 2**m - 1\n\n# Sanity check that the monomial x-exponents are nonnegative.\nassert n - 2**m + 2 == n - (2**m - 2)\nassert n - 2**m == n - 2**m\n\n\n# ---------- Exact evaluation and symbolic comparison ----------\n\ndef evaluate_enumerator(coeffs, n, x, y):\n    total = 0\n    for w, c in coeffs.items():\n        if c:\n            total += c * (x ** (n - w)) * (y ** w)\n    return total\n\ndef monomial(n, w):\n    xp = n - w\n    parts = []\n    if xp == 0:\n        parts.append(\"1\")\n    elif xp == 1:\n        parts.append(\"x\")\n    else:\n        parts.append(\"x^%d\" % xp)\n    if w == 0:\n        pass\n    elif w == 1:\n        parts.append(\"y\")\n    else:\n        parts.append(\"y^%d\" % w)\n    return \"*\".join(parts) if parts else \"1\"\n\ndef polynomial_string(coeffs, n):\n    terms = []\n    for w in range(n + 1):\n        c = coeffs.get(w, 0)\n        if c:\n            terms.append(\"%d*%s\" % (c, monomial(n, w)))\n    return \" + \".join(terms) if terms else \"0\"\n\nactual_eval = evaluate_enumerator(actual, n, 1, 2)\nexpected_eval = evaluate_enumerator(expected, n, 1, 2)\n\nprint(\"Paper: Section 4, statement following Theorem 11, sketch of proof.\")\nprint(\"Counterexample parameters: m = 3, n = 8, (n, 2^(m+2)) = (8, 32).\")\nprint(\"Constructed additive code size:\", len(C))\nprint(\"Actual weight enumerator coefficients by y-weight:\",\n      {w: actual[w] for w in range(n + 1) if actual[w]})\nprint(\"Printed odd-m formula coefficients by y-weight:\",\n      {w: expected[w] for w in range(n + 1) if expected[w]})\nprint(\"Actual polynomial:\", polynomial_string(actual, n))\nprint(\"Printed polynomial:\", polynomial_string(expected, n))\nprint(\"Exact evaluation at (x,y)=(1,2): actual =\", actual_eval,\n      \"; printed =\", expected_eval)\n\nstatement_failed = (actual != expected) or (actual_eval != expected_eval)\n\nif statement_failed:\n    print(\"The printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed statement holds on this instance.\")\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第 4 节中紧随定理 11 的证明概要，在 m=3、n=8 的 (8,2^5) 加法码上，权重枚举式应为 x^8+24*x^2*y^6+7*y^8（在 x=1,y=2 时值为 3329），实际是 x^8+28*x^2*y^6+3*y^8（在 x=1,y=2 时值为 2561）。",
     "at": "2026-12-18T14:38:22Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T14:57:12Z"
    }
   },
   "A4037.claim_135": {
@@ -37283,17 +37254,11 @@
   "A3485s15.claim_1": {
    "original": "Proof of Lemma 2.1, number of simultaneous solutions N=n/(delta [d,e]) for delta|n, (delta,d)=(delta,e)=1, (r,d)=(s,e)=1, (d,e)|r-s"
   },
-  "A3759s9.claim_1": {
-   "original": "Assume that $2< d < r+3$ and $r\\mid k.$ Let $n = k + \\frac{k}{r} + d-2$. There are no $[n,k,d]_q$ linear codes with locality $r$."
-  },
   "A3757s50.claim_1": {
    "original": "In other words, $V_k$ is the set of vertices whose neighborhood is contained in $V_{k-1}$."
   },
   "A3490s13.claim_1": {
    "original": "A $\\mu$ additively closed set is contained in a subspace of dimension $N^{O(\\mu)}$."
-  },
-  "A3829s6.claim_1": {
-   "original": "Let $\\policy^*(\\ba|\\bs)$ be the policy obtained by optimizing Equation~\\ref{eqn:policy_optimality_main}. Then, the policy $\\policy^*(\\ba|\\bs)$ is a $\\zeta$-safe policy improvement over $\\hatbehavior$ in the actual MDP $M$, i.e., $J(\\policy^*, M) \\geq J(\\hatbehavior, M) - \\zeta$ with high probability $1 - \\delta$, where $\\zeta$ is given by,\n\\begin{multline}\n    \\zeta = 2\\left({\\frac{C_{r, \\delta}}{1 - \\gamma} + \\frac{\\gamma R_{\\max} C_{T, \\delta}}{(1 - \\gamma)^2}}  \\right) \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[ \\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}} \\sqrt{ D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) + 1} \\right] - \\\\ \\underbrace{\\left( J(\\policy^*, \\hat{M}) - J(\\hatbehavior, \\hat{M})  \\right)}_{\\geq \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) \\right]}.\n\\end{multline}\nwhere Equation~\\ref{eqn:policy_optimality_main} is $\\policy^*(\\ba|\\bs) \\leftarrow \\arg \\max_{\\policy} J(\\pi, \\hat{M}) - \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy, \\hatbehavior)(\\bs) \\right]$ and $D_{\\text{CQL}}(\\policy, \\behavior)(\\bs) := \\sum_{\\ba} \\policy(\\ba|\\bs) \\cdot \\left(\\frac{\\policy(\\ba|\\bs)}{\\behavior(\\ba|\\bs)} - 1 \\right)$."
   },
   "A3922s12.claim_1": {
    "original": "Let $p<q$, that is, ${\\bf F}_q$ is not a prime field. Let $D\\subseteq {\\bf F}_q$ be a subset of cardinality $n$. For any $1\\leq k \\leq n \\leq q-2$, any $b\\in {\\bf F}_q$, we have the inequality $$\\bigg |N(k,b,D)-\\frac 1 q {n \\choose k} \\bigg | \\leq\n  \\frac{q-p}q{k+q-n-2\\choose q-n-2}{q/p-1 \\choose \\lfloor k/p\\rfloor}.$$"
@@ -37697,9 +37662,6 @@
   },
   "A2892s124.claim_1": {
    "original": "For example, of all $\\mathrm{Co}_0$-irreps of dimension less than 1 million, only 2 of them contain $\\rho_2$ or $\\overline{\\rho_2}$ as a summand: namely, a $\\mathrm{Co}_1$-irrep of dim 313950, and a spinor irrep of dim 789360. The smallest virtual $\\mathrm{Co}_0$-representation we could find which restricts to $\\rho_2+\\overline{\\rho_2}$ (a 90-dimensional representation of $M_{24}$) has total dimension over 100 billion."
-  },
-  "A3308s25.claim_1": {
-   "original": "By Theorem~\\ref{Ouimet-thm-ext}, the logarithmic derivative $[\\ln f_{m,n;\\lambda,\\alpha,\\beta;\\rho}(t)]'$ is a Bernstein function on $(0,\\infty)$."
   },
   "A3490s1.claim_1": {
    "original": "There exists an $\\epsilon  >0$, and $C < \\infty$ such that if $A\\subseteq F_3^N$ is a cap set, then \n\\beqa\n{{|A|} \\over {3^N} } \\leq {C \\over {N^{1+ \\epsilon  } } }.\n\\eeqa"
@@ -45799,6 +45761,32 @@
   "A6161.claim_3": {
    "original": "To prove this, let $R = 2^{24}q^2$, $r = 1024q\\log q$, and $\\alpha = 1/256q$ in Proposition \\ref{thm:containerforgraphs}.\nThen $\\exp(-\\alpha r) n = e^{-4\\log q} n \\leq q^{-4}n \\leq R$ so (\\ref{eq:graphcondition1}) is satisfied.",
    "plain": "v5 第434、585–592行。对所引定理范围内的素数幂 q≥2⁴⁰，代入 n、R、r、α，按正文以实数计算指数，逐步给出等式和两步不等式，直到 ≤R。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6161,
+     "verdict": "ok",
+     "note": "The printed verification says that with those R, r and alpha, 'exp(−alpha r)n = e^{−4 log q}n ≤ q^{−4}n ≤ R'. The Lean proposition uses the same definitions, preserves both non-strict inequalities, and has the required prime-power and q ≥ 2^40 restrictions. Since q is positive, the logarithms and reciprocal powers have no junk-value issue.",
+     "readback": "For every prime power q with q ≥ 2^40, put x = q, n = x^2(x^2 − x + 1), R = 2^24 x^2, r = 1024 x log(x), and alpha = 1/(256x). Then exp(−alpha r)n equals exp(−4 log x)n, which is at most x^{-4}n, and x^{-4}n is at most R.",
+     "at": "2026-12-18T14:57:11Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6161,
+    "at": "2026-12-18T14:57:11Z",
+    "module": "Audit.A6161",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -46125,6 +46113,19 @@
   "A7296.claim_5": {
    "original": "y_3(n,k;\\lambda;a,b)=\\sum_{j=0}^{n}\\binom{n}{j}(a-b)^{j}(bk)^{n-j}y_1(j,k;\\lambda).",
    "plain": "同上的 y_3、y_1 定义。注意右边 (bk)^{n-j} 中 b,k 为实数 k 为自然数，先按实数算再嵌入复数；左边在下指标 (n-j) 处用自然数减法，但 j 在 0..n 内所以无截断问题。"
+  },
+  "A3829s6.claim_1": {
+   "original": "Theorem 3.6 and Eq. (6), including probability 1 − δ and the empirical baseline."
+  },
+  "A3759s9.claim_1": {
+   "original": "Corollary 10 as printed, asserting that some coordinate lacks locality r under its stated hypotheses."
+  },
+  "A3308s25.claim_1": {
+   "original": "By Theorem~\\ref{Ouimet-thm-ext}, the logarithmic derivative $[\\ln f_{m,n;\\lambda,\\alpha,\\beta;\\rho}(t)]'$ is a Bernstein function on $(0,\\infty)$."
+  },
+  "A7299.claim_4": {
+   "original": "Fix any $c$ with $|c| \\geq 25$. For each $n\\geq 1$ and for all $z\\in \\mathbb{C}$ with $\\dist(z, J_c) < \\frac{1}{5\\cdot3^n  |c|^{(n-2)/2}}$ we have $\\lambda_{c}(z) \\leq \\frac{1}{2^n} (\\log|c| + \\log 2) < \\frac{1}{2^{n-1}} \\log |c|.$",
+   "plain": "固定 |c|≥25，对任意 n≥1 和任意到 Julia 集距离 dist(z,J_c) < 1/(5·3^n·|c|^{(n−2)/2}) 的 z，有 λ_c(z) ≤ 2^{−n}(log|c|+log2) < 2^{−(n−1)}·log|c|。Lean 里 J_c 取填充 Julia 集 K_c={z | 轨道有界} 的边界（原文 §2：J=∂K），距离用 Metric.infDist，(n−2)/2 是实指数（Real.rpow）。"
   }
  }
 }

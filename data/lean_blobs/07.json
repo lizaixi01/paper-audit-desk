@@ -2167,7 +2167,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -9867,7 +9867,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -14337,7 +14337,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -18418,7 +18418,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "second_hint": "- Lean: in (i) the hypothesis is HasFiniteColimits M; paper Corollary (i) / Proposition gamma+ says M has colimits (all colimits, needed for the coend quotient), while only the preservation is restricted to finite colimits. Likewise Lean: HasFiniteLimits M in (ii); paper says M has limits.\n- Lean: \\u2203 (E : Type) (\\u03c6 : E \\u2192 M) (T Tq : E \\u2192 E) makes E, \\u03c6, T, Tq arbitrary existential variables. Paper fixes E as the category of E-objects in M for E=End R (section 'E-objects'), \\u03c6 as the forgetful functor E\\u2192M, T as the canonical monad of M, and Tq as the specific coend \\u222b^{\\u03c1_1\\u03bb_2} R\\u2217- in Corollary (i)(a). The same problem occurs in (ii) for Q, Qz, with Qz=\\u222b_{\\u03bb_1\\u03c1_1} -\\u2217R. Lean never identifies them.\n- Lean: RightMonoidalCategory E R (fun X Y : E => X) imposes the dummy first-projection product on E. Paper: E carries the specific quotient structure \\u22a3_q from Proposition gamma+ (resp. centre structure \\u22a3_z from Proposition gammax) making \\u03c6 right-monoidal (resp. right-opmonoidal), and Corollary (i)(a)/(ii)(a) refer to that structure and its canonical monad/comonad.\n- Lean: MonadMorphism M E \\u03c6 T Tq takes both T and Tq as E\\u2192E. Paper Corollary (i)(b): \\u03ba_M:=q_{R,M} defines a monad morphism \\u27e8\\u03c6,\\u03ba\\u27e9 from Tq on E to the canonical monad T on M; \\u03ba is the specific coequalizer map, not an arbitrary existential datum. Dually Lean ComonadMorphism takes Q,Qz both as E-functions, whereas paper (ii)(b) has \\u03b6_L:=z_{L,R} defining a comonad morphism \\u27e8\\u03c6,\\u03b6\\u27e9 from Qz on E to canonical comonad Q on M.\n- Lean: \\u2200 (M R : Type), R is a type parameter and is reused unchanged as the unit parameter for E. Paper: R is an object of M (the right-monoidal unit in \\u27e8M,\\u2217,R,\\u03b3,\\u03b7,\\u03b5\\u27e9) and, via the chosen structures, of E; E itself is built from End R. Lean does not encode R as that unit object nor E as its E-objects.\n- Lean: the two branches may choose unrelated existential E's and operations, and the preservation predicates PreservesFiniteColimits M L star / PreservesFiniteLimits M N star do not encode which functor is preserved. Paper (i) requires preservation by L\\u2217- for every L\\u2208M and (ii) requires preservation by -\\u2217M for every M\\u2208M, for the one fixed category E of E-objects."
@@ -23050,7 +23050,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -26518,35 +26518,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_1 has the additional hypothesis `isSystematicCode F n k C` (requiring C to contain a systematic identity submatrix), which has no counterpart in claim_51's hypotheses; furthermore claim_51 uses `distAtLeast C d` (m",
-     "unsolved goals\n⊢ (∀ (K : Type) [inst : Field K] [Fintype K] (ι : Type) [inst_2 : Fintype ι] [inst_3 : DecidableEq ι] (k : ℕ)\n      (C : ι → Fin k → K) (d r : ℕ),\n      Audit.A3759.isCode C d →\n        Audit.A3759.info C r →\n          Audit.A3759.structural k r d (Fintype.card ι) →\n            r < d "
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First assumes only \"distAtLeast C d\", i.e. \"∀ x : Fin k → K, x ≠ 0 → d ≤ (nz (enc C x)).card\"; second assumes \"codeDistance F n k C = d\", which fixes the actual minimum distance.",
-      "why": "The paper’s [n,k,d] code has minimum distance exactly d, and the redundancy formula uses that same d. The first statement merely requires distance at least d, so it admits codes whose actual distance is larger and therefore does not formalise the paper’s hypothesis.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Second adds hypotheses 'isSystematicCode F n k C' and 'codeDistance F n k C = d', whereas first has no systematic hypothesis and uses 'distAtLeast C d' inside isCode; second also defines pointLoc by sInf, so an isolated point gets pointLoc 0, and omits first's conclusion 'I.card = k ∧ L.card = k/r ∧ H.card = d-2'.",
-      "why": "Section 5 speaks of optimal (r,d)-codes, i.e. information locality r, distance d, n=k+k/r+d-2, r|k, r<k and r<d+3, partitioned into the canonical sets of sizes k, k/r, d-2 with loc=r versus loc>r; systematicity is only the Preliminaries' choice-of-information-basis normalization, not an extra hypothesis on the given point set. First captures this via recover/atCost and ¬recover, while second's sInf locality and weaker conclusion do not.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3761.claim_31": {
@@ -27997,36 +27968,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3791.claim_9 imposes no prime-power or field-cardinality condition (it quantifies over finite fields and assumes `isCode C d` and `exactDist C d`), whereas Audit.A3791s9.claim_1 explicitly assumes `PrimePower q` a",
-     "禁止使用 sorry（第 280、281 行，首处第 280 行第 11 列：sorry）",
-     "set_option 只允许 maxHeartbeats / maxRecDepth / synthInstance.* 加 in（第 5 行第 1 列：set_option maxHeartbeats 1000000）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both statements are false under the hypotheses exactly as printed: over 𝔽₄, take k = r = 1, d = n = 3 and generator columns 1, α, α², giving a locality-1 [3,1,3] code. The printed corollary omits r < k, which the preceding canonical-code theorem uses, so both universal nonexistence claims are equivalent to False.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '(C : ι → Fin k → K), Function.Injective C → ∀ d r ...'; second: '(G : Fin n → Fin k → F), Fintype.card F = q → LinearCode F n k d G → CodeLocality F G r → False', where LinearCode requires injectivity only of the encoding map 'fun x : Fin k → F => fun i => ∑ j, G i j * x j', not of G itself, so G i = G j for i ≠ j is allowed.",
-      "why": "The paper defines a code by 'the set of n points C = {c1,...,cn}' with coordinates in one-to-one correspondence with its points, hence the points are distinct; that is Function.Injective C in the first formalisation, absent in the second.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3791.claim_53": {
@@ -30104,36 +30045,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3829.claim_6 concludes `∀ ω, Good ω → (...) ∧ (...)` for a probability function `prob`, whereas Audit.A3829s6.claim_1 concludes `∃ E, MeasurableSet E ∧ ... ∧ ∀ ω ∈ E, SafeImpEvent ...` for a probability measure `P",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3829.claim_6 assumes a finite sample space `[Fintype Ω]`, `0 < α`, `0 ≤ Cr`, `0 ≤ CT`, `(∀ ω s a, 0 < β ω s a)`, and `IsEmpiricalMDP (Mhat ω) (counts ω)` (which requires `∀ s a, 0 < counts ω s a`), and concludes on the same event `Good` both `α / (1 - γ) * ∑ s, ... ≤ DiscountedReturn (Mhat ω) (πstar ω) ρ γ - DiscountedReturn (Mhat ω) (β ω) ρ γ` and the `Zeta` bound; whereas Audit.A3829s6.claim_1 quantifies over an arbitrary `[MeasurableSpace Ω]` with probability measure `P`, assumes only `0 ≤ α` (without `0 ≤ Cr`, `0 ≤ CT`, `0 < stateActionCount D s a`, or `0 < stateCount D s`), defines `empBehavior D s a := (stateActionCount D s a : ℝ) / (stateCount D s : ℝ)` and `ConcEvent` only for `0 < stateActionCount D s a`, and concludes `∃ E : Set Ω, MeasurableSet E ∧ (1 - δ : ℝ) ≤ (P E).toReal ∧ ∀ ω ∈ E, SafeImpEvent ...` without the underbrace lower bound.",
-      "why": "Audit.A3829.claim_6 adds unstated hypotheses—requiring `[Fintype Ω]`, `0 < α`, and `0 < counts ω s a` / `0 < β ω s a` for every `(s, a) ∈ S × A`—whereas the paper only states \"For simplicity in the derivation, we assume that $\\hatbehavior(\\ba|\\bs) > 0, \\forall \\ba \\in \\mathcal{A}~, \\forall \\bs \\in \\mathcal{D}$\" and states Assumption D.1 \"$\\forall~ \\bs, \\ba \\in \\mathcal{D}$\"; meanwhile Audit.A3829s6.claim_1 ignores that standing assumption (allowing `stateActionCount D s a = 0`, `stateCount D s = 0`, and even `D = []`, where `empBehavior D` is zero and `DCQL` and `1 / √(stateCount D s)` divide by zero) and omits `0 ≤ Cr, 0 ≤ CT` and the underbrace bound in Equation (15).",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3829.claim_6 uses (∑ a', counts ω s a' : ℕ) as the denominator, whereas Audit.A3829s6.claim_1 uses stateCount D s as the denominator (which is ∑ a, stateActionCount D s a).",
-      "why": "The paper states “à à ...” wait, let's check what the paper says. In Appendix section Empirical Reward/Trans or in the main text/appendix, the empirical behavior policy is $\\hat{\\pi}_\\beta(a|s) = \\frac{N(s, a)}{N(s)} = \\frac{\\sum_{s', r} \\mathbf{1}(s, a, r, s')}{\\sum_{a'} N(s, a')}$, where the denominator is the sum over actions of counts at state s, matching first version's sum over a'.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3306s16.claim_1": {
@@ -30694,9 +30605,6 @@
   },
   "A3331s8.claim_1": {
    "original": "(13) In particular, for k∈ℕ and λ∈(0,1/k), we have Γ_{λ}(k) = (k-1)!/((1-λ)(1-2λ)⋯(1-kλ)). (19) Γ_{λ}(1) = 1/λ · Γ(1)Γ(1/λ-1)/Γ(1/λ) = 1/(λ(1/λ-1)) = 1/(1-λ), under the section assumption λ∈(0,1)."
-  },
-  "A3713s50.claim_1": {
-   "original": "The bound (2) is of particular interest in the case when $r\\mid k,$ since otherwise one can improve the code by increasing the dimension while maintaining the $(r,d)$-property and redundancy intact."
   },
   "A3348s30.claim_1": {
    "original": "One checks that the above equation holds if we define $N(0,b,D)$ to be $1$ if and only if $b=0$ for a nonempty set $D$."
@@ -42732,6 +42640,12 @@
   "A7296.claim_12": {
    "original": "Let n be nonnegative integers. Then E_n^{*(-k)}(x;\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{x+k}{2k},\\frac{x-k}{2k}\\right).",
    "plain": "E_n^{*(-k)}(x;λ) 取原文 (Cac3) 的 ((λe^t+λ^{-1}e^{-t})/2)^k 再乘 e^{tx}（定理 12 用到 x；x=0 时即推论 2）。原文的 2^{n-k} 指数可为负，用整数幂 2^{z}（z=n-k）而不是自然数截断。因分母含 k、λ，Lean 里显式加 k≠0、λ≠0（原文默认）。"
+  },
+  "A3713s50.claim_1": {
+   "original": "p. 2, paragraph after (2), using the linear encoding, exact Hamming distance and recovery from other symbols in Definitions 2–4, with greater message dimension and unchanged redundancy."
+  },
+  "A3348s97.claim_1": {
+   "original": "Symmetry of the listed positive-index full-field subset-sum sequence in Corollary 2.6."
   }
  }
 }

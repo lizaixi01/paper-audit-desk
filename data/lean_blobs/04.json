@@ -2966,7 +2966,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -4040,7 +4040,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -6001,9 +6001,9 @@
     "publish_at": "2026-12-12T18:47:28Z"
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "没有可用的模型"
     ]
    }
   },
@@ -18803,37 +18803,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean states R2fun p q k - q*Sfun F p q k b ≤ (q-p)*(Nat.choose (q/p-1) (k/p)), i.e. R^2_k - q*S(k,b) ≤ (q-p){q/p-1 choose floor(k/p)}. The paper Lemma 4.3, equation (4.5) in the Proof of Theorem 1.1 section, prints the opposite order q*S_k^c - R_k^c ≤ (q-p){k+c-2 choose c-2}{q/p-1 choose floor(k/p)}; for c=2 this is q*S(k,b) - R^2_k ≤ (q-p){q/p-1 choose floor(k/p)}, not R^2_k - q*S(k,b) ≤ ...",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3348 bounds `rBlockS ... - card * sliceS ...` using `choose (card/p-1) (k/p)`, whereas Audit.A3348s48 bounds `card * Sfun ... - R2fun ...` and its term uses `choose (card/p-1) (k/p)` only on the right but `R1fun` ",
-     "Unknown constant `CharP.of_ne_zero`",
-     "Unknown constant `Nat.one_le_card`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Substantively, `claim_48` assumes `1 ≤ k → 2*k ≤ Fintype.card F-2 →` and concludes `rBlockS (Fintype.card F/p-1) p k - (Fintype.card F:ℤ)*sliceS p k b ≤ ...`, whereas `claim_1` has no such k-range hypotheses and concludes `(Fintype.card F : ℤ) * Sfun F (ringChar F) (Fintype.card F) k b - R2fun (ringChar F) (Fintype.card F) k ≤ ...`; both the term order/sign and the quantified k-range differ, while the characteristic formulations themselves agree for finite fields.",
-      "why": "For the c=2 instance, the paper's standing reduction is k≤(q−2)/2 and (4.5) has the sign qS−R≤(q−p)C. The first reverses this inequality, while the second drops the k-range; respectively F9,p=3,k=b=1 and F9,p=3,k=6,b=2 give LHS 7>6.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "claim_48 states 'rBlockS (Fintype.card F/p-1) p k - (Fintype.card F:ℤ)*sliceS p k b ≤ ((Fintype.card F:ℤ)-p)*((Fintype.card F/p-1).choose (k/p):ℤ)' under premises '1 ≤ k → 2*k ≤ Fintype.card F-2 →', whereas claim_1 states '(Fintype.card F : ℤ) * Sfun F (ringChar F) (Fintype.card F) k b - R2fun (ringChar F) (Fintype.card F) k ≤ ...' for all k and b, with only the Prime/divides/'ringChar F < Fintype.card F' premises: the left side is negated and the k-restrictions are absent.",
-      "why": "In the proof of Theorem 1.1 the quantity bounded from Lemma 4.3 is R^c_k-qS^c_k (the opposite-sign form), here with c=2, under the standing assumptions 1≤k and the reduction k≤(q-c)/2, i.e. 2k≤q-2. The second statement instead transcribes isolated (4.5) with qS-R and drops those standing k assumptions.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
    }
   },
   "A3350.claim_3": {
@@ -20757,7 +20726,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -30981,37 +30950,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "second_hint": "- Lean assumes ∀ i < ℓ, t i ≤ s i - 1, including the last index i = ℓ-1. The paper (Case 2, p. 6) states t_i ≤ s_i - 1 only for the earlier steps i ≤ ℓ-1 in 1-based indexing; for the final step ℓ it states only s_ℓ ≥ t_ℓ, with t_ℓ ≥ 1. Thus Lean strengthens the final-step hypothesis to s_ℓ ≥ t_ℓ + 1 and excludes the allowed case s_ℓ = t_ℓ.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_43` concludes `k ⌈/⌉ r ≤ l+1`, whereas `claim_1` assumes the stronger bound `ℓ ≥ Nat.ceil ((k : ℚ) / (r : ℚ))` (with no `+1`).",
-     ".check/Sub_S3791s43.lean:46:22: error(lean.synthInstanceFailed): failed to synthesize instance of type class",
-     ".check/Sub_S3791s43.lean:330:10: error: omega could not prove the goal:"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "first concludes `k ⌈/⌉ r ≤ l+1` inside a statement quantified over code data with hypothesis `cutSteps C r l S T`, whereas second assumes `ℓ ≥ Nat.ceil ((k : ℚ) / (r : ℚ))` inside `∀ (k r ℓ : ℕ) (s t : ℕ → ℕ)`; after reindexing, both use only a one-sided bound on the number of steps.",
-      "why": "The paper’s last equality requires the exact step count—`l+1 = k ⌈/⌉ r` in the first indexing, or `ℓ = Nat.ceil ((k : ℚ) / (r : ℚ))` in the second—not merely the respective `≤` and `≥` bounds. Dropping that equality makes the final printed equality unjustified, so neither formalisation is a faithful transcription.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: 'cutSteps C r l S T \\u2192 k \\u2308/\\u2309 r \\u2264 l+1 \\u2227 \\u2026 \\u2227 (\\u2211 i \\u2208 range l, (jump C S i + 1)) + jump C S l = k + k \\u2308/\\u2309 r - 2', where cutSteps requires the full final jump 'rk C (S l \\u222a T l) = k' truncated to 'rk C (S (l+1)) = k-1'. Second: '\\u2113 \\u2265 Nat.ceil ((k : \\u211a) / (r : \\u211a)) \\u2192 \\u2026 \\u2227 (Finset.sum (Finset.Icc 1 (\\u2113 - 1)) (fun i => t i + 1)) + t \\u2113 = k + Nat.ceil ((k : \\u211a) / (r : \\u211a)) - 2', assuming instead 'Finset.sum (Finset.Icc 1 \\u2113) (fun i => t i) = k - 1', 't \\u2113 \\u2265 1' and 's \\u2113 \\u2265 t \\u2113' with no full-rank final jump; both put \\u2308k/r\\u2309 where the paper has \\u2113=l+1 in the equality.",
-      "why": "Case 2, equation (7) is \\u2211s_i \\u2265 \\u2211_{i<\\u2113}(t_i+1)+t_\\u2113 = k+\\u2113-2 \\u2265 k+\\u2308k/r\\u2309-2: the equality is to \\u2113 (using \\u2211t_i=k-1), while \\u2308k/r\\u2309 occurs only in the final \\u2265 via \\u2113\\u2265\\u2308k/r\\u2309, so replacing \\u2113 by \\u2308k/r\\u2309 in the equality is unjustified in both.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
    }
   },
   "A3791.claim_47": {
@@ -38988,20 +38926,11 @@
     "passed": false
    }
   },
-  "A3791s9.claim_1": {
-   "original": "Assume that $2< d < r+3$ and $r\\mid k.$ Let $n = k + \\frac{k}{r} + d-2$. There are no $[n,k,d]_q$ linear codes with locality $r$."
-  },
   "A3322s17.claim_1": {
    "original": "Let $G$ be a connected graph of order $n$ and $edim(G)=n-1$. Then for every $u, v \\in V(G)$, $u \\neq v$ it holds $N(u) \\cap N(v) \\neq \\emptyset$."
   },
   "A3829s7.claim_1": {
    "original": "Let $\\policy^*(\\ba|\\bs)$ be the policy obtained by optimizing Equation~\\ref{eqn:policy_optimality}. Then the performance of $\\policy^*(\\ba|\\bs)$ in the actual MDP $M$ satisfies,\n\\begin{multline}\n    \\label{eqn:performance_relation}\n    J(\\policy^*, M) \\geq J(\\hatbehavior, M) - 2\\left({\\frac{C_{r, \\delta}}{1 - \\gamma} + \\frac{\\gamma R_{\\max} C_{T, \\delta}}{(1 - \\gamma)^2}} \\right)\\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[ \\frac{\\sqrt{|\\mathcal{A}|}}{\\sqrt{|\\mathcal{D}(\\bs)|}} \\sqrt{ D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) + 1} \\right] \\\\ \n    + \\alpha \\frac{1}{1 - \\gamma} \\mathbb{E}_{\\bs \\sim d^{\\policy^*}_{\\hat{M}}(\\bs)}\\left[D_{\\text{CQL}}(\\policy^*, \\hatbehavior)(\\bs) \\right].\n\\end{multline}"
-  },
-  "A3805s50.claim_1": {
-   "original": "Let $V_k$ denote the the set of vertices at distance exactly $k$ from the vertex $w$. So in particular $V_0 = \\{w\\}$ and $V_1 = N(w)$. Since $G$ is assumed bipartite, there are no edges within each $V_k$. Let $E_k$ denote the edges between $V_{k-1}$ and $V_k$. Write $E_{\\ge k} := \\bigcup_{i \\ge k} E_i$. We have $E = E_{\\ge 1}$ since $G$ is connected. See Figure~\\ref{fig:setup}. where $I_k$ is the set vertices in $V_k$ that become isolated once we delete $V_{k-1}$ from $G$. In other words, $V_k$ is the set of vertices whose neighborhood is contained in $V_{k-1}$. Thus the inequality \\eqref{eq:upper-recursive} only depends on the subgraph of $G$ induced by $V_0 \\cup V_1 \\cup V_2 \\cup V_3$, which is a more tractable problem."
-  },
-  "A3348s48.claim_1": {
-   "original": "Lemma 4.3: Let $p<q$. Then we have $qS_k^c-R_k^c \\leq (q-p){k+c-2\\choose c-2}{q/p-1 \\choose \\lfloor k/p \\rfloor}.$ For $c=2$ this is $qS(k,b)-R^2_k \\leq (q-p){q/p-1 \\choose \\lfloor k/p \\rfloor}$ for any $b\\in{\\bf F}_q$ when $p<q$, where $R^1_k=-(-1)^{\\lfloor k/p\\rfloor}{q/p-1\\choose \\lfloor k/p\\rfloor}$, $R^2_k=\\sum_{j=0}^{k}R^1_j$, and $S(k,b)=\\sum_{{0\\leq i\\leq k} \\atop {i\\equiv b(\\mod p)}}R^1_i$ for $b\\in{\\bf F}_p$, extended by $S(k,b)=0$ for $b\\not\\in{\\bf F}_p$."
   },
   "A4248.claim_3": {
    "original": "\\begin{thm}\\label{thm:chil}\n  Let $r\\in\\mathbb N$ be fixed. Let $G$ be a simple $r$-graph with\n  average degree~$d$. Then, as $d\\to\\infty$,\n$$\n\\chi_l(G)\\,\\ge\\,\\,(1+o(1))\\,\\frac{1}{(r-1)^2}\n\\log_rd\n$$\nholds. Moreover, if $G$ is regular then\n$$\n\\chi_l(G)\\,\\ge\\,\\,(1+o(1))\\,\\frac{1}{r-1}\\log_rd\\,.\n$$\n\\end{thm}",
@@ -40268,6 +40197,36 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean refutation is the degenerate n=1 case F={{0}}, dual to the trivial union-closed family {∅}: it meets the bound for any c>0 but has no rare element. This affects the headline Theorem 1.4*/abstract as literally printed, but only at the boundary where the paper's own Frankl convention already excludes {∅}; adding n≥2 or nontriviality repairs it, and the formal development proves the n≥2 claim with c=1/2000000. Thus the substantive main theorem survives.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2017
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-18T14:57:12Z",
+    "passed": false
    }
   },
   "A3636s53.claim_1": {
@@ -47054,6 +47013,21 @@
   "A7292.claim_6": {
    "original": "No two graphs in G are cospectral.",
    "plain": "对任意两个有限顶点类型 V、W 上的图 G、H（各自 Fintype、DecidableEq），若 G ∈ G、H ∈ G 且两者谱（邻接矩阵特征值多重集）相等，则 G 与 H 同构。这是“G 中没有两个图同谱”的标准含义：同谱的多重集相等，同构是结论。"
+  },
+  "A3858s1.claim_1": {
+   "original": "The distance and deficient-rank subset condition stated as an equivalence in Fact 1."
+  },
+  "A3805s50.claim_1": {
+   "original": "The printed description of a positive distance layer by neighbors in the preceding layer."
+  },
+  "A3791s9.claim_1": {
+   "original": "Corollary 10 as printed, asserting that some coordinate lacks locality r under its stated hypotheses."
+  },
+  "A3348s48.claim_1": {
+   "original": "The printed opposite-sign inequality in Lemma 4.3 proof, p. 11, with R² and S from (3.2)–(3.3) and the standing subset-size range."
+  },
+  "A1729s1.claim_1": {
+   "original": "Let $F$ be a linear forest with components of order $p_{1}, p_{2}, \\ldots, p_{k}$, where  $k\\ge 2$ and $p_{i}\\ge 2$ for $1\\le i \\le k$. Let $n\\ge \\sum_{i=1}^{k}p_{i}$. Then we have\n$$ar(K_{n}, F)\\ge\\max\\biggm\\{ \\binom{\\sum_{i=1}^{k}p_{i}-2}{2}+1, sn-\\binom{s+1}{2}+r\\biggm\\},$$\nwhere  $s=\\sum_{i=1}^{k}\\lfloor\\frac{p_{i}}{2}\\rfloor-\\epsilon$; $\\epsilon=1$ if all $p_{i}$ are odd and $\\epsilon=2$ otherwise; $r=2$ if exactly one $p_{i}$ is even and $r=1$ otherwise."
   }
  }
 }

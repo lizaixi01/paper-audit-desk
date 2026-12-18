@@ -2431,7 +2431,7 @@
     "errors": []
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
     ]
@@ -3780,7 +3780,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -32155,35 +32155,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_9 requires 'Function.Injective C' and 'exactDist C d' (existence of a codeword achieving distance exactly d), while claim_1 has no injectivity requirement and only requires 'distance_cond' (minimum distance ≥ d), m",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Read literally, the printed corollary omits r < k and is false: for k = r = 2, d = 3, n = 4 over F3, the columns e1, e2, e1+e2, e1+2e2 give an MDS [4,2,3] code with locality 2. Thus both closed Lean propositions are false and therefore logically equivalent; the second statement’s additional degenerate k = 0 cases do not affect this, so both match the printed assertion extensionally.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'Function.Injective C → ... isCode C d → exactDist C d → ... → ¬every C r'; second: '¬∃ (C : Fin n → (Fin k → F)), full_rank C ∧ distance_cond (d := d) C ∧ has_locality (r := r) C' with no Injective C and no exact-distance witness, only distance at least d",
-      "why": "The paper's [n,k,d]_q code is given by n indexed points in one-to-one correspondence with the point set and with minimum distance exactly d, which the first statement encodes via injectivity and exactDist. The second allows repeated columns and merely distance at least d, so it is a different, stronger non-existence claim.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3806.claim_10": {
@@ -38838,9 +38809,6 @@
   },
   "A3443s29.claim_1": {
    "original": "Let $q=2$, $m=42$ and $N=7^2=49$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[89756051247, 42, 44877307904]$ code over $\\gf(2)$ with the weight distribution $$1+ x^{44877307904} + 3x^{44877832192} + 21x^{44877979648} + 21x^{44878086144} +3x^{44878356480}.$$"
-  },
-  "A3358s31.claim_1": {
-   "original": "For $j \\in {\\mathcal A}^c$, equating (2.15) with (2.16) shows that $c_j(\\gamma)$ equals the maximal value at $\\gamma = (\\widehat C - \\widehat c_j) / (A_{\\mathcal A} - a_j)$. Likewise $-c_j(\\gamma)$, the current correlation for the reversed covariate $-{\\bf x}_j$, achieves maximality at $(\\widehat C + \\widehat c_j) / (A_{\\mathcal A} + a_j)$. Therefore {\\it $\\widehat \\gamma$ in (2.13) is the smallest positive value of $\\gamma$ such that some new index $\\widehat j$ joins the active set}; $\\widehat j$ is the minimizing index in (2.13), and the new active set ${\\mathcal A}_+$ is ${\\mathcal A} \\cup \\{ \\widehat j\\}$; the new maximum absolute correlation is $\\widehat C_+ = \\widehat C - \\widehat \\gamma A_{\\mathcal A}$."
   },
   "A3331s33.claim_1": {
    "original": "Further, in view of the symmetry of $\\lambda^{-s}\\Gamma_{\\lambda}(s)$ under $s \\rightarrow \\frac{1}{\\lambda}-s$, it also has simple poles at $\\frac{1}{\\lambda},\\frac{1}{\\lambda}+1,\\frac{1}{\\lambda}+2, \\dots$."
@@ -46993,6 +46961,9 @@
   "A7294.claim_9": {
    "original": "Assume that $0=\\lambda_1< \\lambda_2\\leq \\cdots\\leq \\lambda_{3n+1}$\nare the eigenvalues of $\\mathcal{L}_{A}$. One has\n$\\sum_{i=2}^{3n+1}\\frac{1}{\\lambda_i}=\\frac{169n^3+39n^2+22n}{4\\cdot(13n+1)}$.",
    "plain": "ℒ_A 同 Lemma 4.1（归一化拉普拉斯矩阵的 V1V1+V1V2 块）。若 0=λ_1<λ_2≤…≤λ_{3n+1} 是 ℒ_A 的特征值，则 Σ_{i=2}^{3n+1}1/λ_i=(169n^3+39n^2+22n)/(4(13n+1))。n≥1。原文的证明里把该多项式记作 a 与 α，与前面的 b、λ 记号不一致，应是笔误，此处照印刷版结论。"
+  },
+  "A3358s31.claim_1": {
+   "original": "p. 8, equations (2.12)–(2.16), both signed ratios, the earliest joining time, the new maximum correlation and the printed assertion of a single joining variable."
   }
  }
 }

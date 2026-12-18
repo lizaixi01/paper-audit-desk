@@ -3717,7 +3717,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "differ": {
@@ -17394,35 +17394,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3348.claim_56 asserts a log-concavity condition involving finite fields and `(Fintype.card F/p-1).choose (j/p)`, whereas Audit.A3348s56.claim_1 asserts an alternating-sum bound for nonnegative unimodal real sequen",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "first asserts `logConcS k (fun j => (Fintype.card F/p-1).choose (j/p))` under `∀ (F : Type) [Field F] [Fintype F] (p : ℕ) [CharP F p], ∀ c k : ℕ, 2 ≤ c → c ≤ Fintype.card F → 1 ≤ k → 2*k ≤ Fintype.card F-c`; second asserts `∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ i * a i ≤ (Finset.range (k + 1)).sup' (by simp) a` under `∀ (k : ℕ) (a : ℕ → ℝ), (∀ i, i ≤ k → 0 ≥ 0) → IsUnimodalSeq a k`",
-      "why": "The second binomial factor in Lemma 4.4 is `{q/p-1 \\choose \\lfloor j/p\\rfloor}`, and the paper invokes logarithmic concavity, which the first statement encodes for that factor under the paper's parameter range. The second statement is instead an alternating-sum bound for arbitrary nonnegative unimodal real sequences and does not mention the finite field, characteristic, binomial factor, or the paper's parameter restrictions.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First asserts, for finite fields and 2*k <= card-c, 'logConcS k (fun j => (Fintype.card F/p-1).choose (j/p))'; second asserts for arbitrary real sequences 'forall (k : Nat) (a : Nat -> Real), (forall i <= k, 0 <= a i) -> IsUnimodalSeq a k -> sum_i (-1)^i a_i <= sup' a'. Thus the first is log-concavity in j of the second binomial factor, whereas the second is an alternating-sum bound for any nonnegative unimodal sequence.",
-      "why": "Grouping the sum in (4.6) by t=floor(j/p), Lemma 4.4 needs the alternating-sum-at-most-max property for the resulting nonnegative unimodal block sequence, yielding p times the maximum over j. It does not assert log-concavity in j of C(q/p-1,floor(j/p)); that is false for p>=3, e.g. p=3,q=27 gives 1*8 not <= 1 at j=1,2,3, since log-concavity is in the block index t, not the plateaued index j.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
    }
   },
   "A3348.claim_59": {
@@ -21223,7 +21194,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -21378,7 +21349,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -27415,35 +27386,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3755 assumes `isCode C d → info C r → structural k r d (Fintype.card ι)`, whereas Audit.A3755s51 instead assumes `Function.Injective c → … → isSystematic c → hasInfoLoc c … → hasDistance c …`, adding injectivity a",
-     "LSP 检查超时"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "The conclusions differ: first requires `partition3 I L H ∧ I.card = k ∧ L.card = k/r ∧ H.card = d-2`, whereas second requires only the partition, disjointness, and locality conditions, with no cardinality equations. The hypotheses also differ: second adds `Function.Injective c` and `isSystematic c`, while first assumes `isCode C d` and `info C r` without systematicity.",
-      "why": "The opening section 5 statement concerns a systematic optimal code and asserts only a three-way partition with locality exactly r on I ∪ C' and greater than r on C''; it does not assert the three cardinality equations. The first formalization both drops systematicity and adds those cardinality conclusions, so it is not the same statement.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First defines recovery existentially and requires it in `info C r := rk C (shortSet C r) = k` with `isCode` containing `0 < d`, whereas second defines `loc c i := sInf {r : ℕ | ∃ R, i ∉ R ∧ R.card = r ∧ ∃ coeff, c i = ∑ j ∈ R, coeff j • c j}` with no positivity guard on `d`; thus an unrecoverable point gets `loc = 0` (`sInf ∅ = 0`) in second but is not in `shortSet` in first. Second also omits first's canonical sizes `I.card = k ∧ L.card = k/r ∧ H.card = d-2`.",
-      "why": "The paper's loc is an actual recovery size when one exists, and the canonical partition in section 5 has the sizes k, k/r, d-2; first encodes both. Second's sInf convention makes unrecoverable points spuriously have loc 0 ≤ r (e.g. [e1,e2,0] over F2 with k=2,r=d=1), so its hasInfoLoc holds while the loc=r/>r conclusion fails.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3755.claim_60": {
@@ -29006,12 +28948,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Type mismatch\n  hdeg v\nhas type\n  G.degree v = D\nbut is expected to have type\n  ∀ (w : Fin n), G.Adj v w → Fintype.card ↑(G.commonNeighbors v w) = k",
-     "Type mismatch\n  hdeg v\nhas type\n  G.degree v = D\nbut is expected to have type\n  ∀ ⦃j : Fin n⦄, v ≠ j → (fun v w => ¬G.Adj v w → Fintype.card ↑(G.commonNeighbors v w) = l) v j",
-     "Application type mismatch: The argument\n  hSRG\nhas type\n  G.IsSRGWith n D k l\nbut is expected to have type\n  G.IsSRGWith (Fintype.card (Fin n)) D k l\nin the application\n  hc (Fin n) G D k l hkl hconn hSRG"
-    ]
+    "tries": 4,
+    "errors": []
    },
    "differ": {
     "outcome": "unclear",
@@ -35545,6 +35483,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 7 (P2) fails in a degenerate boundary case: the 2-coordinate, k=0 repeated-symbol self-dual code satisfies the hypotheses with m=2 (the all-ones support vector), but deleting all coordinates would require a length-0 k=0 code with nonzero minimum weight at least 2, which is impossible under the paper's convention. Adding a nondegenerate condition such as n-m>0 repairs this without affecting any of the paper's own shortening applications (e.g. its [[9,1,3]]–[[80,72,3]] examples). The paper's central quantum-to-additive-code theorems and main contributions do not depend on this boundary failure.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/18.681315",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 1998,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-18T14:57:12Z",
+    "passed": false
    }
   },
   "A4037.claim_15": {
@@ -37011,9 +36982,6 @@
   },
   "A2888s4.claim_1": {
    "original": "For all ${\\bf a}^\\prime \\in A$, all $i\\in N_{-s}$, $p_i^{idm}({\\bf a'})$ is independent of $v_i^\\prime$."
-  },
-  "A3761s50.claim_1": {
-   "original": "In other words, $V_k$ is the set of vertices whose neighborhood is contained in $V_{k-1}$."
   },
   "A3465s15.claim_1": {
    "original": "Thus we assume $n\\le|V_1| \\leq m-1$ and $3n-m\\le |V_2|\\le 2n-1$. Moreover, if $B[V_2]$ is 2-connected, then the existence of a blue $C_m$ in $B[V_2]$ again follows from Lemma \\ref{1-thm-3}, Lemma \\ref{1-thm-2} and Fact \\ref{f1} since $\\delta(B[V_2])\\ge n-1 \\geq \\frac{2n-1}{4}+250 \\ge\\frac{|V_2|}{4}+250$ for $n\\ge502$."
@@ -44533,6 +44501,13 @@
   "A7296.claim_9": {
    "original": "\\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{n+1}\\sum_{m=0}^{n}k^{m}y_1(n-m,k;\\lambda) or \\int_0^1 y_3(n,k;\\lambda;1,x)dx=\\frac{1}{(n+1)k!}\\sum_{j=0}^{k}\\binom{k}{j}j^{n}\\lambda^{j}\\sum_{m=0}^{n}k^{m}j^{-m}.",
    "plain": "照印刷版把两个「or」之后的等式都写成合取（原文以 or 连接，实为同一积分的两个表达式）。积分为 ℂ 值函数在 [0,1] 上的区间积分。第二个式子中的 j^{-m} 用整数幂；j=0 且 m>0 时 Lean 约定 0^{-m}=0（原文该处本身未处理 j=0 的奇点，照印刷版保留）。"
+  },
+  "A3761s50.claim_1": {
+   "original": "The printed description of a positive distance layer by neighbors in the preceding layer."
+  },
+  "A7299.claim_2": {
+   "original": "For all $c$ with $|c| > 2$ we have $\\log|c| - \\log 2 \\leq \\lambda_c(c) \\leq \\log |c| + \\log 2.$",
+   "plain": "对任意满足 |c|>2 的复数 c，逃逸速率 λ_c(c) 满足 log|c|−log2 ≤ λ_c(c) ≤ log|c|+log2。λ_c(z) 按原文定义为 lim_{n→∞} 2^{−n} log⁺|f_c^n(z)|（log⁺ = max(log,0)）；Lean 里 log⁺ 写成 Real.log (max ‖·‖ 1)，极限用 Filter.limUnder atTop 表示（序列收敛时就是极限，ℝ 是 T2 空间）。"
   }
  }
 }
