@@ -386082,7 +386082,7 @@
    "label": "Theorem 4.1 (3), parameter p as printed",
    "original": "when $\\rho<2$, the logarithmic derivative $[\\ln f_{m,n;\\lambda,\\alpha,\\beta;p}(t)]'$ is increasing, concave, and from $(0,\\infty)$ onto the open interval \\Biggl(-\\gamma(2-\\rho)\\sum_{i=1}^{m}\\sum_{j=1}^{n}\\lambda_{ij},\\infty\\Biggr), where $\\gamma=0.57721566\\dotsc$ is the Euler--Mascheroni constant;",
    "plain": "假设写 ρ<2，函数下标印为 p。将自由 p 作为独立实参数全称量化，保留递增、凹和值域。取 m=n=1、ρ=1、p=2，实际对数导数恒零，不能遍历给定半轴。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -386103,7 +386103,20 @@
      "nv": true
     }
    ],
-   "reports": [],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 3235,
+     "at": "2026-12-18T13:25:15Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "原第4节 Theorem 4.1(3) 把下标 ρ 误印成 p。现有 Lean 为没有定义的 p 增加了独立全称量词，取 ρ=1、p=2 的反例无法适用于原来唯一的参数。作者后来的公开接收稿改用 f，已消除该下标混淆。保留原预印本的排字问题记录，撤回这一形式反例。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T13:25:16Z"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -386140,9 +386153,9 @@
    "second_redone": "2026-12-17T19:40:15Z",
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -386187,7 +386200,46 @@
     "passed": true,
     "publish_at": "2026-12-18T10:35:09Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 3,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:25:15Z",
+     "kind": "misformal",
+     "note": "原第4节 Theorem 4.1(3) 把下标 ρ 误印成 p。现有 Lean 为没有定义的 p 增加了独立全称量词，取 ρ=1、p=2 的反例无法适用于原来唯一的参数。作者后来的公开接收稿改用 f，已消除该下标混淆。保留原预印本的排字问题记录，撤回这一形式反例。",
+     "sources": [
+      "https://arxiv.org/abs/1911.05883v1",
+      "https://www.researchgate.net/publication/346611988_A_ratio_of_finitely_many_gamma_functions_and_its_properties_with_applications"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "命题将函数 f 的指数 p 与假设中的 ρ 作为两个互相独立的实参数全称量化。",
+       "note": "Theorem 4.1 首先声明唯一参数 ρ，并以此定义 f。第三条的 p 只出现在 f 的下标中，后面的导数计算全以 ρ 进行。取 L=(1),ρ=1,p=2 时 f≡1 是另一个参数函数的性质；取同一参数 p=ρ=1 时 f(t)=Γ(1+t)，不再有该反例。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对任意 m, n ≥ 1、正矩阵 L、满足 ρ < 2 的实数 ρ 及任意实数 p，断言 [ln f_{m,n;λ,α,β;p}(t)]' 在 (0, ∞) 上单调递增、凹，且像集为 (-γ(2 - ρ)∑ᵢ∑ⱼ λᵢⱼ, ∞)。",
+       "note": "原文在 Theorem 4.1 仅声明了参数 ρ ∈ ℝ，从未定义或量化参数 p；结论 (3) 中的 f_{m,n;λ,α,β;p}(t) 实为将下标 ρ 误印为 p（证明末尾总结亦有同一误印，而具体推导全部使用 ρ）。Lean 命题将未定义的符号 p 全称量化为独立于 ρ 的任意实数 ∀ p : ℝ，改变了原定理的陈述，反例正是利用 p = 2 ≠ ρ = 1 构造的；若按原文意图取 p = ρ，则结论 (3) 对一切 m, n ≥ 1 及 ρ < 2 均成立。",
+       "source_location": "第4节 Theorem 4.1 结论 (3)",
+       "evidence": "冲突前提：原文仅声明 Let ρ ∈ ℝ，未定义 p ∈ ℝ；Lean 反证取 ρ = 1, p = 2（强制 p ≠ ρ）并令 L = (1) 使导数恒为 0 从而落出 (-γ, ∞)，但这并非论文所断言的命题。"
+      }
+     ]
+    }
+   ],
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T13:25:16Z",
+    "note": "Theorem 4.1 首先声明唯一参数 ρ，并以此定义 f。第三条的 p 只出现在 f 的下标中，后面的导数计算全以 ρ 进行。取 L=(1),ρ=1,p=2 时 f≡1 是另一个参数函数的性质；取同一参数 p=ρ=1 时 f(t)=Γ(1+t)，不再有该反例。；原文在 Theorem 4.1 仅声明了参数 ρ ∈ ℝ，从未定义或量化参数 p；结论 (3) 中的 f_{m,n;λ,α,β;p}(t) 实为将下标 ρ 误印为 p（证明末尾总结亦有同一误印，而具体推导全部使用 ρ）。Lean 命题将未定义的符号 p 全称量化为独立于 ρ 的任意实数 ∀ p : ℝ，改变了原定理的陈述，反例正是利用 p = 2 ≠ ρ = 1 构造的；若按原文意图取 p = ρ，则结论 (3) 对一切 m, n ≥ 1 及 ρ < 2 均成立。"
+   }
   },
   "A3235.claim_20": {
    "id": "A3235.claim_20",
@@ -454274,7 +454326,7 @@
    "label": "Theorem 3.1, proof, final chain with x and y",
    "original": "\\sum_{i=1}^{m}h\\biggl(\\frac{x}{\\nu_i}\\biggr) +\\sum_{j=1}^{n}h\\biggl(\\frac{x}{\\tau_j}\\biggr) \\ge\\sum_{i=1}^{m}\\sum_{j=1}^{n}h\\biggl(\\frac{y}{\\mu_{ij}}\\biggr) +\\sum_{j=1}^{n}\\sum_{i=1}^{m}h\\biggl(\\frac{y}{\\mu_{ij}}\\biggr) \\ge2\\sum_{i=1}^{m}\\sum_{j=1}^{n}h\\biggl(\\frac{y}{\\mu_{ij}}\\biggr).",
    "plain": "自由出现的正 y 与正 x 分别全称量化，保留两种求和顺序和两次比较。1×1 全 1、x=2、y=1 时，因 h(2)<h(1) 第一处比较失败。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -454294,7 +454346,20 @@
      "nv": true
     }
    ],
-   "reports": [],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 3308,
+     "at": "2026-12-18T13:25:15Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "第3节 Theorem 3.1 证明末行确有 x/y 及前一行外层求和符号的排字问题，现有形式化却擅自增加独立 y 的全称量词。现有反例只否定新增的双变量命题。后来的公开接收稿已统一为 x。撤回当前反例，论文其余结论各自复核。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T13:25:16Z"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -454362,9 +454427,48 @@
    },
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:25:15Z",
+     "kind": "misformal",
+     "note": "第3节 Theorem 3.1 证明末行确有 x/y 及前一行外层求和符号的排字问题，现有形式化却擅自增加独立 y 的全称量词。现有反例只否定新增的双变量命题。后来的公开接收稿已统一为 x。撤回当前反例，论文其余结论各自复核。",
+     "sources": [
+      "https://arxiv.org/abs/1911.05883v1",
+      "https://www.researchgate.net/publication/346611988_A_ratio_of_finitely_many_gamma_functions_and_its_properties_with_applications"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "命题比较正矩阵在任意两个独立正实数 x,y 处的 h 值。",
+       "note": "Theorem 3.1 定义 h(x)=1/(exp x−1)，原目标式和全部上游推导使用 x。末行突然出现没有声明的 y。现有见证 L=(1),x=2,y=1 依赖 x≠y；当代入原文唯一变量时，两边均为 2h(x)，链式非严格不等式成立。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "∀ m, n ≥ 1、正实矩阵 L = (λᵢⱼ) 及任意独立的 x > 0, y > 0，有 ∑ᵢ h(x/νᵢ) + ∑ⱼ h(x/τⱼ) ≥ ∑ᵢ∑ⱼ h(y/λᵢⱼ) + ∑ⱼ∑ᵢ h(y/λᵢⱼ) ≥ 2 ∑ᵢ∑ⱼ h(y/λᵢⱼ)，其中 h(u) = 1/(eᵘ − 1)，νᵢ = ∑ⱼ λᵢⱼ，τⱼ = ∑ᵢ λᵢⱼ。",
+       "note": "原文 Theorem 3.1 全文仅设定了单一正变量 x > 0，末尾证明链条中的 y 是未曾声明的自由字母；结合前一行同一公式竟写有 ∑ᵢ h(x/νᵢ) = h(y/∑ⱼ μᵢⱼ)（且漏写外层 ∑ᵢ），可见 y 显系 x 的印刷笔误。Lean 命题为 y 额外引入独立全称量词 ∀ y > 0，把笔误改造成了原文从未断言过的强得多的双变量命题。",
+       "source_location": "第 3 节 Theorem 3.1 证明末尾的链式不等式",
+       "evidence": "见证 m = 1, n = 1, λ₁₁ = 1, x = 2, y = 1 能有效反驳 Lean 中的双变量命题（因 2h(2) = 2/(e²−1) < 2/(e−1) = 2h(1)），但该反例依赖 x ≠ y，违背了原文仅有单一变量 x 的设定（取 y = x 时原链式不等式成立）。"
+      }
+     ]
+    }
+   ],
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T13:25:16Z",
+    "note": "Theorem 3.1 定义 h(x)=1/(exp x−1)，原目标式和全部上游推导使用 x。末行突然出现没有声明的 y。现有见证 L=(1),x=2,y=1 依赖 x≠y；当代入原文唯一变量时，两边均为 2h(x)，链式非严格不等式成立。；原文 Theorem 3.1 全文仅设定了单一正变量 x > 0，末尾证明链条中的 y 是未曾声明的自由字母；结合前一行同一公式竟写有 ∑ᵢ h(x/νᵢ) = h(y/∑ⱼ μᵢⱼ)（且漏写外层 ∑ᵢ），可见 y 显系 x 的印刷笔误。Lean 命题为 y 额外引入独立全称量词 ∀ y > 0，把笔误改造成了原文从未断言过的强得多的双变量命题。"
    }
   },
   "A3308.claim_23": {
@@ -473737,7 +473841,7 @@
    "label": "Proof step: case e^b q^k ≤ 2b log bound (Lemma 5 proof)",
    "original": "Proof step：e^b q^k≤2b 推出 k>(log 2b-b)/log q（Lemma 5 证明中由取对数得到的一步）。",
    "plain": "编码为对一切 b>0、0<q<1、k 的严格不等式 (log(2b)-b)/log q < k，照印刷版。下行取对数并除以负的 log q 只得非严格版本，等号可以达到：b=1、q=2/e、k=1 时 e^b q^k=2b=2 且 (log(2b)-b)/log q=1=k，严格版为假，见 refute_claim_13。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -473758,7 +473862,20 @@
      "nv": true
     }
    ],
-   "reports": [],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 3330,
+     "at": "2026-12-18T13:25:15Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "现证人 b=1、q=2/e、k=1 违反 Lemma 5 明确固定的 q=1−2⁻ʳ 及渐近设定。原文的严格不等号应改为 ≥，这一局部修正不改变随后渐近下界。已撤回当前不满足原假设的形式化与反例；实际等号问题需在原参数下重新形式化。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T13:25:16Z"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "ff66ccff",
@@ -473831,9 +473948,47 @@
    },
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:25:15Z",
+     "kind": "misformal",
+     "note": "现证人 b=1、q=2/e、k=1 违反 Lemma 5 明确固定的 q=1−2⁻ʳ 及渐近设定。原文的严格不等号应改为 ≥，这一局部修正不改变随后渐近下界。已撤回当前不满足原假设的形式化与反例；实际等号问题需在原参数下重新形式化。",
+     "sources": [
+      "https://arxiv.org/abs/1106.3098v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "从 eᵇqᵏ≤2b 推出 k>(log(2b)−b)/log q，对任意 0<q<1、b>0。",
+       "note": "Lemma 5 证明第一行固定 q=1−2⁻ʳ，随后 b→∞。实际 Lean 见证 b=1,q=2/e,k=1 中 q 非有理数，不等于任何 1−2⁻ʳ，且未进入渐近范围。原式只应有 ≥，在合法参数下也可通过连续性构造等号：固定 r=2,q=3/4，对充分大整数 k，eᵇqᵏ/(2b) 在 b=1 小于1、b→∞ 时趋于∞，故有根 b>1，且随 k→∞ 而趋于∞。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对任意实数 b > 0、q ∈ (0, 1) 与自然数 k ∈ ℕ，若 e^b q^k ≤ 2b，则 (log(2b) - b) / log q < k。",
+       "note": "原文 Lemma 5 证明中明确限定 q = 1 - 2^{-r}（r 为正整数，主定理中 r ≥ 2）且在 b → ∞（前句亦写明 k → ∞）的渐近语境下推导；Lean 命题 claim_13 删去了 q = 1 - 2^{-r} 与大 b 渐近条件，泛化为任意 q ∈ (0, 1) 与 b > 0，属于更强的命题。反驳 refute_claim_13 所用的具体见证 b = 1、q = 2/e、k = 1 虽然成功反驳了泛化后的 claim_13，但 q = 2/e 为超越数，不可能等于 1 - 2^{-r}，也不处于 b → ∞ 渐近区间，违反原文设定。注：即便保留 q = 1 - 2^{-r} 与充分大的 b、k，因 e^b q^k = 2b 可取等，原文的严格不等号 > 实质上仍应为 ≥。",
+       "source_location": "Section 5, Lemma 5（\\label{inequality}）证明倒数第 2 段 \"Since e^b q^k ≤ 2b, we have k>(log 2b-b)/log q\"；其前提见 Lemma 5 陈述（b ∈ ℝ⁺ 且 b → ∞）与证明首句（q = 1 - 2^{-r}，r ≥ 2 见 Theorem 1，k = |M| ∈ ℕ）。",
+       "evidence": "原文定义 q = 1 - 2^{-r} ∈ ℚ（r ∈ ℕ）。Lean 反例取 b = 1、q = 2/e、k = 1：计算得 0 < 2/e < 1，e^1·(2/e)^1 = 2 ≤ 2·1，且 (log(2·1) - 1)/log(2/e) = (log 2 - 1)/(log 2 - 1) = 1 ≮ 1；然而 2/e ∉ {1 - 2^{-r} : r ∈ ℕ}，直接违背原文 q = 1 - 2^{-r} 的定义。"
+      }
+     ]
+    }
+   ],
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T13:25:16Z",
+    "note": "Lemma 5 证明第一行固定 q=1−2⁻ʳ，随后 b→∞。实际 Lean 见证 b=1,q=2/e,k=1 中 q 非有理数，不等于任何 1−2⁻ʳ，且未进入渐近范围。原式只应有 ≥，在合法参数下也可通过连续性构造等号：固定 r=2,q=3/4，对充分大整数 k，eᵇqᵏ/(2b) 在 b=1 小于1、b→∞ 时趋于∞，故有根 b>1，且随 k→∞ 而趋于∞。；原文 Lemma 5 证明中明确限定 q = 1 - 2^{-r}（r 为正整数，主定理中 r ≥ 2）且在 b → ∞（前句亦写明 k → ∞）的渐近语境下推导；Lean 命题 claim_13 删去了 q = 1 - 2^{-r} 与大 b 渐近条件，泛化为任意 q ∈ (0, 1) 与 b > 0，属于更强的命题。反驳 refute_claim_13 所用的具体见证 b = 1、q = 2/e、k = 1 虽然成功反驳了泛化后的 claim_13，但 q = 2/e 为超越数，不可能等于 1 - 2^{-r}，也不处于 b → ∞ 渐近区间，违反原文设定。注：即便保留 q = 1 - 2"
    }
   },
   "A3330.claim_14": {
@@ -534035,7 +534190,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -534989,7 +535144,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -719725,7 +719880,7 @@
    "label": "Theorem 3.4",
    "original": "At any iteration k, CQL expands the difference in expected Q-values under the behavior policy πβ(a|s) and μ_k, such that for large enough values of α_k, for all s: E_{a∼πβ}[Qhat^k(s,a)] − E_{a∼μ_k}[Qhat^k(s,a)] > E_{a∼πβ}[Q^k(s,a)] − E_{a∼μ_k}[Q^k(s,a)].",
    "plain": "有限表格 MDP 的字面 gap-expanding 结论。把“α_k 足够大”形式化为存在统一阈值 α₀，使任意常数惩罚 α≥α₀ 都满足严格不等式；μ_k 与 behavior 策略均可任取。反例取 μ_k=πβ，此时 CQL 惩罚恒为 0，Qhat^k 与 Q^k 始终相等，左右 gap 都为 0，任何 α 都不能使 0>0。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -719746,7 +719901,20 @@
      "nv": true
     }
    ],
-   "reports": [],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 3730,
+     "at": "2026-12-18T13:25:15Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "现有反例对 k=0、全程共用 α 的命题成立；原 Theorem 3.4 的 Appendix C 研究选定当前 α_k 后的更新 k+1。故撤回这份不忠实的形式证明。保留真正待重新形式化的局部问题：行为策略与 μ_k 相同时两差值同为0，严格 > 应排除该情形。本次只处理 gap-expanding；安全策略改进 Theorem D.4 的独立反例各自保留。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T13:25:16Z"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "wzhyhxn",
@@ -719818,9 +719986,9 @@
    },
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "vacuous_equiv": [
     {
@@ -719839,6 +720007,45 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:25:15Z",
+     "kind": "misformal",
+     "note": "现有反例对 k=0、全程共用 α 的命题成立；原 Theorem 3.4 的 Appendix C 研究选定当前 α_k 后的更新 k+1。故撤回这份不忠实的形式证明。保留真正待重新形式化的局部问题：行为策略与 μ_k 相同时两差值同为0，严格 > 应排除该情形。本次只处理 gap-expanding；安全策略改进 Theorem D.4 的独立反例各自保留。",
+     "sources": [
+      "https://arxiv.org/abs/2006.04779v3",
+      "https://proceedings.neurips.cc/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "固定全程共用一个 α，量化任意策略序列和 k∈ℕ，在第 k 个迭代值比较两种策略的差值。",
+       "note": "Theorem 3.4 的实际证明在 Appendix C 中固定上一步 Q，选 α_k 后给出下一步 Q^{k+1}。原见证 k=0 时根本尚未执行 CQL 更新，且 Lean 强制各步共享 α，改变了证明的选参次序。若行为策略与 μ_k 完全相同，严格不等号也确有缺少边界假设的问题：取零回报单状态、两动作、均匀行为及均匀 μ，任意更新步的两边均为0。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对任意有限非空状态与动作空间 S、A，任意 MDP 结构 M，任意策略序列 π, β, μ : ℕ → S → A → ℝ（满足 β > 0），任意初值 q0，0 < γ < 1，以及任意 k ∈ ℕ，若按全局常数 α 迭代定义 CQLIterConst（第 0 步为 q0，第 n+1 步为 ℬ^{π_n} Q̂^n − α(μ_n − β_n)/β_n）与标准迭代 TrueIterSeq，则存在 α₀ 使对一切 α ≥ α₀ 及一切 s ∈ S，有 E_{β_k}[Q̂^k] − E_{μ_k}[Q̂^k] > E_{β_k}[Q^k] − E_{μ_k}[Q^k]。",
+       "note": "Lean 命题 claim_1 与原文 Theorem 3.4 存在三处不忠实偏差，且反例证人主要利用了下标边界偏差：(1) 原文 Appendix C 记号规定第 k 步迭代以上一步 Q̂^{k−1} 为目标（故 k ≥ 1），且证明实际对 Q̂^{k+1} 与 Q^{k+1} 成立；claim_1 允许 k = 0，此时尚未执行任何 CQL 更新（Q̂⁰ = Q⁰ = q0），参数 α 完全不起作用，而 refute_claim_1 正是取 k = 0；(2) 原文使用逐迭代选取的 α_k（证明中在固定 Q̂^k 后再选 α_k），claim_1 则将所有前序步统一固定为同一常数 α；(3) 原文中 μ_k 来自公式 (4) 的正则化极大化问题，而 claim_1 对任意 μ 量化且未排除 μ_k = π_β（此时证明中的分母 Δ̂^k = 0 且严格不等号 > 退化为 0 > 0）。",
+       "source_location": "Section 3.2（method_part2.tex），Theorem 3.4（thm:gap_amplify）；证明见 Appendix C（appendix.tex，app:missing_proofs）",
+       "evidence": "refute_claim_1 实例化 S = Unit, A = Bool, zeroMDP（r ≡ 0, T ≡ 1）, π = β = μ ≡ 1/2, q0 ≡ 0, γ = 1/2, k = 0。因 k = 0 时 CQLIterConst ... 0 = 0 且 TrueIterSeq ... 0 = 0，目标不等式化为 0 > 0 从而得矛盾；该证人在 k = 0 处绕过了 CQL 迭代更新（与 Appendix C 中以 Q̂^{k−1} 为目标的迭代定义及证明中的 Q̂^{k+1} 冲突），且同时取 μ = β 使 Δ̂^k = ∑_a (μ − β)²/β = 0（若取 k ≥ 1 且 μ = β 亦会违背证明中对 Δ̂^k 的除法并使严格 > 变为 0 > 0）。"
+      }
+     ]
+    }
+   ],
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T13:25:16Z",
+    "note": "Theorem 3.4 的实际证明在 Appendix C 中固定上一步 Q，选 α_k 后给出下一步 Q^{k+1}。原见证 k=0 时根本尚未执行 CQL 更新，且 Lean 强制各步共享 α，改变了证明的选参次序。若行为策略与 μ_k 完全相同，严格不等号也确有缺少边界假设的问题：取零回报单状态、两动作、均匀行为及均匀 μ，任意更新步的两边均为0。；Lean 命题 claim_1 与原文 Theorem 3.4 存在三处不忠实偏差，且反例证人主要利用了下标边界偏差：(1) 原文 Appendix C 记号规定第 k 步迭代以上一步 Q̂^{k−1} 为目标（故 k ≥ 1），且证明实际对 Q̂^{k+1} 与 Q^{k+1} 成立；claim_1 允许 k = 0，此时尚未执行任何 CQL 更新（Q̂⁰ = Q⁰ = q0），参数 α 完全不起作用，而 refute_claim_1 正是取 k = 0；(2) 原文使用逐迭代选取的 α_k（证明中在固定 Q̂^k 后再选 α_k），claim_1 则将所有前序步统一固定为同一常数 α；(3"
    }
   },
   "A3730.claim_2": {
@@ -766341,7 +766548,7 @@
    "label": "Lemma 5",
    "original": "Suppose $(\\mathbf{c},\\mathbf{d})$ is a $q$-ary GDJ of length $2^n$ and $(\\mathbf{a},\\mathbf{b})$ is a binary $(2^{m-1}+\\sum_{\\alpha=t'+1}^{m-1}d_{\\alpha}2^{\\alpha-1}+2^v,2^{t'-1}+2^v)$-ZCP, $v<t'<m$, $d_{\\alpha}\\in\\Z_2$. Define $a_i=\\sum_{k=1}^{t'-1}i_{\\pi_1(k)}i_{\\pi_1(k+1)}+\\sum_{k=1}^{m}p_ki_k+p_0$, $b_i=a_i+i_{{\\pi_1}(1)}$, $c_g=\\frac{q}{2}\\sum_{l=1}^{n-1}g_{{\\pi_2(l)}}g_{{\\pi_2(l+1)}}+\\sum_{l=1}^{n}v_lg_l+v_0$, $d_g=c_g+\\frac{q}{2}g_{\\pi_2(1)}$. Then we have $s_{g,i}=\\frac{q}{2}\\sum_{l=1}^{n-1}g_{{\\pi_2(l)}}g_{{\\pi_2(l+1)}}+\\sum_{l=1}^{n}v'_lg_l+\\frac{q}{2}g_{\\pi_2(n)}i_{\\pi_1(1)}+\\frac{q}{2}\\sum_{k=1}^{t'-1}i_{\\pi_1(k)}i_{\\pi_1(k+1)}+(\\frac{q}{2}n-2v_0-\\sum_{l=1}^{n}v_l)i_{\\pi_1(1)}+\\sum_{k=1}^{m}p'_ki_k+p'_0$, $t_{g,i}=s_{i,g}+\\frac{q}{2}g_{\\pi_2(1)}$, where $v'_l=(1-2i_{\\pi_1(1)})v_l$, $p'_k=\\frac{q}{2}p_k$, $p'_0=\\frac{q}{2}p_0$, $p_k\\in\\Z_2$, $v_l\\in\\Z_q$, $0\\le k<m$, $0\\le l<n$. Hence, $(\\mathcal{s},\\mathcal{t})$ is a $q$-ary $((2^n,2^{m-1}+\\sum_{\\alpha=t'+1}^{m-1}d_{\\alpha}2^{\\alpha-1}+2^v),(2^n,2^{t'-1}+2^v))$-ZCAP.",
    "plain": "读法：s 是引理里显式写出的 s_{g,i}（辅助定义 sL5 q n m t' π₁ π₂ p vv g i 照抄这个式子，g 按 n 位二进制、i 按 m 位二进制取位，i_1/g_1 为最高位），阵列是 2^n 行（g）× L1 列（i）。t 照印刷版写成 t_{g,i}=s_{i,g}+q/2·g_{π_2(1)}，也就是把 s 的式子里 g、i 两个位置对调后求值（印刷版这里下标顺序和别处相反，像笔误，作者本意可能是 s_{g,i}；按规则照印刷版写，不改）。结论是 (ξ^s, ξ^t) 为 ((2^n,L1),(2^n,Z1))-ZCAP，L1=2^{m-1}+Σ_{α=t'+1}^{m-1} d_α 2^{α-1}+2^v，Z1=2^{t'-1}+2^v。q 取正偶数（有 q/2），n≥1（π_2(1) 要存在），π_1、π_2 分别是 {1..m}、{1..n} 的置换。a,b 在 Z_2 中按给定式子计算，(ξ_2^a, ξ_2^b) 是 (L1,Z1)-ZCP 作为假设；c,d 按 GDJ 式子给出。p_k∈Z_2 乘 q/2 时取 0/1 值。系数 v_l 和指数 v 同名，Lean 里系数记作 vv；d_α 和序列 d 同名，记作 dα。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -766362,7 +766569,20 @@
      "nv": true
     }
    ],
-   "reports": [],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 3787,
+     "at": "2026-12-18T13:25:15Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "Lemma 5 的 s_{i,g} 是指标倒置；在非方阵时部分原印下标未定义。Lean 把有限阵列扩充为总函数，通过越界二进制截断产生 tTab7，见证不属于原来定义的阵列。已撤回现有反例，保留指标排印问题和修正后的同一参数计算。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T13:25:16Z"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "lizaixi01",
@@ -766406,9 +766626,9 @@
    "second_redone": "2026-12-15T17:55:40Z",
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "second_redos": 3,
    "ai_equiv": {
@@ -766483,7 +766703,45 @@
     "publish_at": "2026-12-16T13:24:37Z"
    },
    "split_tries": 1,
-   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "rejudge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:25:15Z",
+     "kind": "misformal",
+     "note": "Lemma 5 的 s_{i,g} 是指标倒置；在非方阵时部分原印下标未定义。Lean 把有限阵列扩充为总函数，通过越界二进制截断产生 tTab7，见证不属于原来定义的阵列。已撤回现有反例，保留指标排印问题和修正后的同一参数计算。",
+     "sources": [
+      "https://arxiv.org/abs/2107.11599v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对 2ⁿ×L₁ 阵列把第二阵列的每一元素定义成 s(i,g)+(q/2)g_{π₂(1)}，其中 s 被扩充为任意自然数指标上的函数。",
+       "note": "Lemma 5 规定 g<2ⁿ、i<L₁；取 n=1,m=2,t′=1,v=0 得 2×3 阵列。当 i=2 时原 s_{i,g} 第一指标已经越界，Lean 以低位二进制截断给它赋值并纳入自相关。原引理前的 Theorem 1 构造及第二阵列差值要求 s_{g,i}。原见证的 s=[[0,1,0],[0,0,0]]，将两行分别加0和1得到 t=[[0,1,0],[1,1,1]]，该对在要求的非零位移自相关和均为0。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对正偶数 q、n≥1、v<t'<m 及相应长度参数 L₁ = 2^{m−1} + ∑_{α=t'+1}^{m−1} d_α 2^{α−1} + 2^v、Z₁ = 2^{t'−1} + 2^v，若按引理 5 的广义布尔函数构造 a,b,c,d 且 (a,b) 构成二元 (L₁,Z₁)-ZCP，形式化命题定义全域函数 sL5 : ℕ→ℕ→ℤ_q（以 bit n g l 取 g 的低 n 位二进制），并将 t_{g,i} 写作 sL5 ... i.val g.val + (q/2)g_{π₂(1)}，断言该 2^n×L₁ 阵列对为 ((2^n,L₁),(2^n,Z₁))-ZCAP。",
+       "note": "引理 5 将 (s,t) 定义为 2^n×L₁ 阵列，即 s_{g,i} 仅在 0≤g<2^n, 0≤i<L₁ 且 g 以 n 位二进制展开时有定义。原文在 t_{g,i} = s_{i,g} + (q/2)g_{π₂(1)} 中出现明显的下标倒置笔误（本意为 s_{g,i}）。Lean 形式化不仅按字面照搬了该下标笔误，还通过将 sL5 扩充为 ℕ×ℕ 上的全域函数（按 mod 2^n 截断越界下标），使反例在 i=2≥2^1 处对本无定义的阵列位置求值；一旦将排版笔误还原为 s_{g,i}，该见证即满足 ZCAP 结论。",
+       "source_location": "Section 3.1, Lemma 5",
+       "evidence": "反例取 q=2, n=1, m=2, t'=1, v=0, π₁=(1 2), π₂=id, p≡0, v_l≡0，此时阵列尺寸为 2^n×L₁ = 2×3，i=2 已超出第一维索引范围 [0,2)。Lean 中 sL5(2,0)=0, sL5(2,1)=1 系越界截断计算的结果，由此得出 tTab7 = [[0,0,0],[0,1,0]] 并在位移 (1,0) 处自相关和为 2。若按引理 5 数学本意取 t_{g,i} = s_{g,i} + (q/2)g_{π₂(1)}，则 s=[[0,1,0],[0,0,0]], t=[[0,1,0],[1,1,1]]，在 (1,0)、(0,1)、(1,±1) 处二维自相关和分别为 1+(−1)=0、0+0=0、0+0=0，确为 ((2,3),(2,2))-ZCAP。"
+      }
+     ]
+    }
+   ],
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T13:25:16Z",
+    "note": "Lemma 5 规定 g<2ⁿ、i<L₁；取 n=1,m=2,t′=1,v=0 得 2×3 阵列。当 i=2 时原 s_{i,g} 第一指标已经越界，Lean 以低位二进制截断给它赋值并纳入自相关。原引理前的 Theorem 1 构造及第二阵列差值要求 s_{g,i}。原见证的 s=[[0,1,0],[0,0,0]]，将两行分别加0和1得到 t=[[0,1,0],[1,1,1]]，该对在要求的非零位移自相关和均为0。；引理 5 将 (s,t) 定义为 2^n×L₁ 阵列，即 s_{g,i} 仅在 0≤g<2^n, 0≤i<L₁ 且 g 以 n 位二进制展开时有定义。原文在 t_{g,i} = s_{i,g} + (q/2)g_{π₂(1)} 中出现明显的下标倒置笔误（本意为 s_{g,i}）。Lean 形式化不仅按字面照搬了该下标笔误，还通过将 sL5 扩充为 ℕ×ℕ 上的全域函数（按 mod 2^n 截断越界下标），使反例在 i=2≥2^1 处对本无定义的阵列位置求值；一旦将排版笔误还原为 s_{g,i}，该见证即满足 ZCAP 结论。"
+   }
   },
   "A3787.claim_9": {
    "id": "A3787.claim_9",
@@ -958071,7 +958329,7 @@
    "label": "§8 简单正则子超图的存在性与列表染色示例（1）",
    "original": "It is not hard to construct an $m$-regular simple subgraph $G$ of $K(r,m)$,\nand so (putting $d=m$) we have simple $d$-regular $r$-graphs with\n$\\chi_l\\le2+\\log_r d$. Quite possibly $\\chi_l\\le2+(1/(r-1))\\log_r",
    "plain": "明确区分原句对给定 K(r,m) 的逐参数读法和随后给出无界度数族的用途。取 r=17、m=2，每一部两个顶点各度为 2，故子图恰有 4 条边。每部零号顶点的坐标子集若相同，两条边将在两部相交，违反简单性。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -958092,7 +958350,20 @@
      "nv": true
     }
    ],
-   "reports": [],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 4248,
+     "at": "2026-12-18T13:25:15Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "列表染色节的目标是固定 r、度数趋于无穷的简单正则超图例子。使用任意素数 m≥r 可由有限域仿射直线直接构造其所需子图，公式见复核证据。原反例 r=17,m=2 越出该存在性示例的合理范围；撤回将示例扩大为所有小 m 的形式化。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T13:25:16Z"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -958123,9 +958394,9 @@
    },
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "轻微",
@@ -958170,7 +958441,45 @@
     "passed": true,
     "publish_at": "2026-12-18T10:51:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 1,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:25:15Z",
+     "kind": "misformal",
+     "note": "列表染色节的目标是固定 r、度数趋于无穷的简单正则超图例子。使用任意素数 m≥r 可由有限域仿射直线直接构造其所需子图，公式见复核证据。原反例 r=17,m=2 越出该存在性示例的合理范围；撤回将示例扩大为所有小 m 的形式化。",
+     "sources": [
+      "https://arxiv.org/abs/1204.6595v3"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对每一个 r≥2、m>0 断言完全 r 部超图 K(r,m) 都包含 m 正则且两边至多有一个公共顶点的子超图。",
+       "note": "原第7节讨论固定 r、d→∞ 的列表染色构造示例。取任意素数 m≥r，选择 r 个互异 a_i∈F_m，每对 x,y∈F_m 生成边 {(i,x+a_i y)}。每个顶点恰有 m 条边经过；有两个部坐标相同时两条直线的 x,y 相等，所以不同边交至多一顶点。由无穷多素数得到文中任意大度数的示例。Lean 取 r=17,m=2，只能否定作者未主张的对全部小 m 的统一存在性。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对任意自然数 r ≥ 2 与 m > 0，存在 K(r,m)（顶点集为 Fin r × Fin m，每条边由各部中恰好一个顶点构成）的子超图 F，使得 F 简单（任意两条不同边 e ≠ g 满足 |e ∩ g| ≤ 1）且每个顶点在 F 中的度均等于 m。",
+       "note": "Lean 见证在形式命题上有效：当 r = 17, m = 2 时，m-正则性迫使 |F| = 4，而简单性要求映射 i ↦ A_i = {e ∈ F : (i,0) ∈ e} 从 Fin 17 到 𝒫(F) 为单射，导致 17 ≤ 2⁴ = 16（或按组合计数每部贡献 2 对重合边，共 34 > C(4,2) = 6）的矛盾。但该形式化命题对论文原意存在过度全称量化（mismatch）：原文 §7 承接 Theorem 2.1（固定 r ∈ ℕ，考察 d → ∞ 的渐近下界），在讨论简单 d-正则 r-图的列表色数上界（令 d = m）时，意指对固定 r 存在充分大（或适当选取，如素数 m ≥ r）的 m 使 K(r,m) 含 m-正则简单子图，并非断言对所有 r ≥ 2 与 m > 0（特别是 m < r−1）均成立。反例所取的 m = 2, r = 17 正是利用了缺失的 m 相对 r 充分大的条件。",
+       "source_location": "§7（List colourings），紧接 K(r,m) 非简单情形上界之后关于构造 K(r,m) 的 m-正则简单子图的段落",
+       "evidence": "1. Lean 形式化将原文未显式限定范围的例示句全称量化为 ∀ r m : ℕ, 2 ≤ r → 0 < m；实际上任何 m ≥ 2 的 K(r,m) 中若存在 m-正则简单子图，则 |E| = m² 且各部至少贡献 m·C(m,2) 对共享顶点的边对，由简单性得 r·m·C(m,2) ≤ C(m²,2)，即必须满足 r ≤ m + 1（当 r = 17, m = 2 时 17 ≤ 3 违背，且在 Lean 中直接导出 17 ≤ 2⁴ = 16）。\n2. 冲突的原文语境：Theorem 2.1 明确限定“Let r ∈ ℕ be fixed... as d → ∞”，§7 该句“we have simple d-regular r-graphs with χ_l ≤ 2 + log_r d”服务于固定 r、d = m → ∞ 的渐近构造（例如取素数 m ≥ r 时由 {(i, x + iy mod m) : i ∈ Fin r} 即可构造，或由正交拉丁方在 m 充分大时均存在），不涵盖 m = 2, r = 17 这类小 m 情形。"
+      }
+     ]
+    }
+   ],
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T13:25:16Z",
+    "note": "原第7节讨论固定 r、d→∞ 的列表染色构造示例。取任意素数 m≥r，选择 r 个互异 a_i∈F_m，每对 x,y∈F_m 生成边 {(i,x+a_i y)}。每个顶点恰有 m 条边经过；有两个部坐标相同时两条直线的 x,y 相等，所以不同边交至多一顶点。由无穷多素数得到文中任意大度数的示例。Lean 取 r=17,m=2，只能否定作者未主张的对全部小 m 的统一存在性。；Lean 见证在形式命题上有效：当 r = 17, m = 2 时，m-正则性迫使 |F| = 4，而简单性要求映射 i ↦ A_i = {e ∈ F : (i,0) ∈ e} 从 Fin 17 到 𝒫(F) 为单射，导致 17 ≤ 2⁴ = 16（或按组合计数每部贡献 2 对重合边，共 34 > C(4,2) = 6）的矛盾。但该形式化命题对论文原意存在过度全称量化（mismatch）：原文 §7 承接 Theorem 2.1（固定 r ∈ ℕ，考察 d → ∞ 的渐近下界），在讨论简单 d-正则 r-图的列表色数上界（令 d = m）时，意指对固定 r 存在充分大（或适当选取，如素数 m "
+   }
   },
   "A4248.claim_69": {
    "id": "A4248.claim_69",
@@ -959587,7 +959896,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -972888,7 +973197,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1184537,7 +1184846,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1186538,7 +1186847,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
