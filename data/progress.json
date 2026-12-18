@@ -1455,8 +1455,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1093,
-   "todo": 5,
-   "wait": 932,
+   "todo": 3,
+   "wait": 934,
    "done": 156,
    "act_papers": 12,
    "claimed": 0,
@@ -3542,16 +3542,14 @@
      "title": "On independent sets in hypergraphs",
      "rows": [
       {
-       "id": "A6201.claim_1",
-       "k": "disputed",
-       "label": "Theorem 1",
-       "why": "The printed theorem says “with maximum r-degree d < n/(log n)^{3r^2}”, while the abstract specifies “0<d<...”. The Lean statement substitutes the computed maximum r-degree but never requires it to be positive; taking the empty edge set for large n gives d=0 and satisfies the printed degree bound. Le"
+       "id": "A7370.claim_1",
+       "k": "pending",
+       "label": "Theorem 1"
       },
       {
-       "id": "A6201.claim_3",
-       "k": "disputed",
-       "label": "Lemma 3 (1)",
-       "why": "The paper says “Let U be a sum of independent random variables ... Then for any λ>0, P(U ≥ μ+λ) ≤ e^{-λ²/(2V+bλ)}”. The Lean statement otherwise reproduces the mean, upper-tail event, variance, and exponential bound. However, it permits b=0 together with zero variance—for example deterministic varia"
+       "id": "A7370.claim_3",
+       "k": "pending",
+       "label": "Lemma 3 (1)"
       },
       {
        "id": "A3330.claim_17",
@@ -3632,7 +3630,7 @@
        "id": "A3229.claim_1",
        "label": "Theorem 1",
        "why": "覆盖不全，整份退回（漏了 Lemma 6）",
-       "replacement": "A6201",
+       "replacement": "A7370",
        "matched": true
       },
       {
@@ -3695,7 +3693,7 @@
        "id": "A3229.claim_3",
        "label": "Lemma 3 (1)",
        "why": "覆盖不全，整份退回（漏了 Lemma 6）",
-       "replacement": "A6201",
+       "replacement": "A7370",
        "matched": true
       },
       {
@@ -3744,14 +3742,28 @@
        "id": "A3330.claim_1",
        "label": "Theorem 1",
        "why": "Printed: \"Fix $r \\ge 2$. There exists $c_r > 0$ such that ... where $c_r > 0$ and $c_r \\sim r/e$ as $r \\rightarrow \\infty$.\" The Lean puts ∃ c INSIDE ∀ r, so for each fixed r one may take c k = k/e for k ≠ r and shrink c r arbitrarily: the Tendsto condition puts no constraint whatsoever on the constant actually used in the bound, and the printed asymptotic c_r ~ r/e is lost. It must be ∃ c, (c r ~ r/e) ∧ ∀ r ≥ 2, ... . The extra hypothesis 0 < d is not in Theorem 1's text (only in the abstract) ",
-       "replacement": "A6201",
+       "replacement": "A7370",
        "matched": true
       },
       {
        "id": "A3330.claim_3",
        "label": "Lemma 3 (1)",
        "why": "The paper says \"Let $V$ be the variance of $U$. Then for any $\\lambda>0$ ... $P(U \\geq \\mu+ \\lambda) \\leq e^{-\\frac{\\lambda^2}{2V+ b\\lambda}}$\", i.e. V is an honest (finite) variance. The Lean only assumes `Integrable (U i) μ` (L¹); Mathlib's `ProbabilityTheory.variance` is the Bochner integral of the squared deviation, which is 0 by default when that square is not integrable, so for an integrable but non-L² summand the right-hand side silently becomes e^{−λ/b}. Concrete counterexample: m = 1, U",
-       "replacement": "A6201",
+       "replacement": "A7370",
+       "matched": true
+      },
+      {
+       "id": "A6201.claim_1",
+       "label": "Theorem 1",
+       "why": "The printed theorem says “with maximum r-degree d < n/(log n)^{3r^2}”, while the abstract specifies “0<d<...”. The Lean statement substitutes the computed maximum r-degree but never requires it to be positive; taking the empty edge set for large n gives d=0 and satisfies the printed degree bound. Lean then evaluates n/0 as 0 and Real.log 0 as 0, making the conclusion trivially 0 ≤ α, whereas the paper’s n/d expression belongs only to the intended positive-degree domain.",
+       "replacement": "A7370",
+       "matched": true
+      },
+      {
+       "id": "A6201.claim_3",
+       "label": "Lemma 3 (1)",
+       "why": "The paper says “Let U be a sum of independent random variables ... Then for any λ>0, P(U ≥ μ+λ) ≤ e^{-λ²/(2V+bλ)}”. The Lean statement otherwise reproduces the mean, upper-tail event, variance, and exponential bound. However, it permits b=0 together with zero variance—for example deterministic variables satisfy all hypotheses—so the denominator 2V+bλ is zero. Lean evaluates division by zero as zero and hence returns exp(0)=1, rather than respecting the printed expression whose denominator is zer",
+       "replacement": "A7370",
        "matched": true
       }
      ],
@@ -3762,8 +3774,8 @@
       10,
       1
      ],
-     "todo": 2,
-     "wait": 13,
+     "todo": 0,
+     "wait": 15,
      "done": 1,
      "act": true
     },
