@@ -6,85 +6,77 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3551s3
 
+open Finset
+
+private theorem covered_iff {m : ℕ} (H : Finset (Finset (Fin m))) :
+    (∀ v : Fin m, ∃ e ∈ H, v ∈ e) ↔ H.biUnion id = univ := by
+  rw [Finset.eq_univ_iff_forall]
+  exact forall_congr' fun v => (Finset.mem_biUnion (s := H) (t := id) (b := v)).symm
+
+private theorem newEdges_eq {m : ℕ} (H : Finset (Finset (Fin m))) (F : Finset (Fin m)) :
+    Audit.A3551.extNewEdges H F = H.filter (fun e => ¬ e ⊆ F) := by
+  unfold Audit.A3551.extNewEdges Audit.A3551.extInduced
+  ext e
+  rw [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_filter]
+  constructor
+  · intro ⟨he, hn⟩
+    exact ⟨he, fun hs => hn ⟨he,hs⟩⟩
+  · intro ⟨he, hn⟩
+    exact ⟨he, fun hs => hn hs.2⟩
+
+private theorem sameCount {r n m : ℕ} (H : Finset (Finset (Fin m))) (F : Finset (Fin m))
+    (φ : ↥F → Fin n) (J : Finset (Finset (Fin n))) (hH : ∀ e ∈ H, e.card = r) :
+    ((Audit.A3551.extEmbeddings (Finset.powersetCard r Finset.univ) H F φ).filter
+      (fun ψ => ∃ e ∈ Audit.A3551.extNewEdges H F, e.image ψ ∈ J)).card =
+      Set.ncard {ψ : Fin m → Fin n |
+        Function.Injective ψ ∧ (∀ x : ↥F, ψ x = φ x) ∧
+        ∃ f ∈ H, ¬ f ⊆ F ∧ Finset.image ψ f ∈ J} := by
+  classical
+  let embeddings := (Audit.A3551.extEmbeddings (Finset.powersetCard r Finset.univ) H F φ).filter
+      (fun ψ => ∃ e ∈ Audit.A3551.extNewEdges H F, e.image ψ ∈ J)
+  have he : (embeddings : Set (Fin m → Fin n)) = {ψ : Fin m → Fin n |
+      Function.Injective ψ ∧ (∀ x : ↥F, ψ x = φ x) ∧
+        ∃ f ∈ H, ¬ f ⊆ F ∧ Finset.image ψ f ∈ J} := by
+    ext ψ
+    change ψ ∈ embeddings ↔ _
+    unfold embeddings Audit.A3551.extEmbeddings
+    rw [Finset.mem_filter, Finset.mem_filter]
+    change (_ ∧ _) ↔ (_ ∧ _ ∧ _)
+    constructor
+    · intro ⟨⟨_, hinj, hagree, _⟩, e, he, hj⟩
+      have hm := Finset.mem_filter.mp ((newEdges_eq H F) ▸ he)
+      exact ⟨hinj, hagree, e, hm.1, hm.2, hj⟩
+    · intro ⟨hinj, hagree, e, he, hn, hj⟩
+      refine ⟨⟨mem_univ _, hinj, hagree, ?_⟩, e,
+        (newEdges_eq H F).symm ▸ Finset.mem_filter.mpr ⟨he, hn⟩, hj⟩
+      intro f hf
+      have hh := (Finset.mem_filter.mp ((newEdges_eq H F) ▸ hf)).1
+      exact Finset.mem_powersetCard.mpr
+        ⟨Finset.subset_univ _, (Finset.card_image_of_injective f hinj).trans (hH f hh)⟩
+  calc
+    _ = (embeddings : Set (Fin m → Fin n)).ncard := (Set.ncard_coe_finset _).symm
+    _ = _ := congrArg Set.ncard he
+
+private theorem sameBound {r n m : ℕ} (c : ℝ) (H : Finset (Finset (Fin m)))
+    (F : Finset (Fin m)) (φ : ↥F → Fin n) (J : Finset (Finset (Fin n)))
+    (hH : ∀ e ∈ H, e.card = r) :
+    ((((Audit.A3551.extEmbeddings (Finset.powersetCard r Finset.univ) H F φ).filter
+      (fun ψ => ∃ e ∈ Audit.A3551.extNewEdges H F, e.image ψ ∈ J)).card : ℝ) <
+      c * ((Audit.A3551.extNewEdges H F).card : ℝ) * (n : ℝ) ^ (Finset.univ \ F).card) ↔
+    (Set.ncard {ψ : Fin m → Fin n | Function.Injective ψ ∧ (∀ x : ↥F, ψ x = φ x) ∧
+        ∃ f ∈ H, ¬ f ⊆ F ∧ Finset.image ψ f ∈ J} : ℝ) <
+      c * ((H.filter (fun f => ¬ f ⊆ F)).card : ℝ) * (n : ℝ) ^ (m - F.card) := by
+  rw [sameCount H F φ J hH, newEdges_eq, Finset.card_sdiff_of_subset (subset_univ _),
+      Finset.card_univ, Fintype.card_fin]
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3551.claim_3 ↔ Audit.A3551s3.claim_1 := by
-  have hnot1 : ¬ Audit.A3551s3.claim_1 := by
-    intro h
-    have hcard :
-        ((({({0, 1, 2} : Finset (Fin 3))} : Finset (Finset (Fin 3))).filter
-          (fun f => ¬ f ⊆ (∅ : Finset (Fin 3)))).card : ℝ) = 1 := by
-      have h1 :
-          (({({0, 1, 2} : Finset (Fin 3))} : Finset (Finset (Fin 3))).filter
-            (fun f => ¬ f ⊆ (∅ : Finset (Fin 3)))).card = 1 := by decide
-      rw [h1]
-      norm_num
-    have hspec := h 1 3 3 (-1)
-      ({({0, 1, 2} : Finset (Fin 3))} : Finset (Finset (Fin 3)))
-      (∅ : Finset (Fin 3)) (fun _ => 0) (∅ : Finset (Finset (Fin 1)))
-      (by norm_num)
-      (by
-        intro e he
-        simp only [Finset.mem_singleton] at he
-        subst he
-        decide)
-      (by simp)
-      (by
-        intro x hx
-        simp at hx)
-      (by simp)
-      (by
-        intro f hf
-        have hle : f.card ≤ 1 := by
-          have hle1 := Finset.card_le_univ f
-          simpa using hle1
-        have hf2 : f.card = 2 := by
-          have htmp := hf
-          norm_num at htmp ⊢
-          omega
-        omega)
-    rw [hcard] at hspec
-    simp only [Nat.cast_one, one_pow, mul_one] at hspec
-    have hge : (0 : ℝ) ≤
-        ((Audit.A3551s3.embHitsC 1 3 3 (∅ : Finset (Finset (Fin 1)))
-          ({({0, 1, 2} : Finset (Fin 3))} : Finset (Finset (Fin 3)))
-          (∅ : Finset (Fin 3)) (fun _ => 0)).card : ℝ) :=
-      Nat.cast_nonneg _
-    linarith
-  have hnot3 : ¬ Audit.A3551.claim_3 := by
-    intro h
-    have hnew :
-        Audit.A3551.extNewEdges
-          ({({0} : Finset (Fin 1))} : Finset (Finset (Fin 1)))
-          ({0} : Finset (Fin 1)) = ∅ := by decide
-    have hspec := h 1 1 1 2
-      ({({0} : Finset (Fin 1))} : Finset (Finset (Fin 1)))
-      ({({0} : Finset (Fin 1))} : Finset (Finset (Fin 1)))
-      ({0} : Finset (Fin 1))
-      (fun _ => 0)
-      (by norm_num)
-      (by
-        refine ⟨?_, ?_, ?_⟩
-        · intro e he
-          simp only [Finset.mem_singleton] at he
-          subst he
-          decide
-        · intro v
-          refine ⟨{0}, by simp, ?_⟩
-          simp only [Finset.mem_singleton]
-          exact Subsingleton.elim v 0
-        · intro a b _
-          apply Subtype.ext
-          exact Subsingleton.elim a.1 b.1)
-      (by
-        refine ⟨by norm_num, ?_, ?_⟩
-        · intro e he
-          simp only [Finset.mem_singleton] at he
-          subst he
-          decide
-        · intro S hS
-          have hS0 : S = ∅ := Finset.card_eq_zero.mp (by simpa using hS)
-          subst hS0
-          norm_num)
-    simp [hnew] at hspec
-  exact iff_of_false hnot3 hnot1
+  constructor
+  · intro h r n m c hr hc H F φ J hH hcover hφ hJ hcJ
+    exact (sameBound c H F φ J hH).mp
+      (h r n m c J H F φ hr ⟨hH, (covered_iff H).mpr hcover, hφ⟩ ⟨hc, hJ, hcJ⟩)
+  · intro h r n m c J H F φ hr he hc
+    exact (sameBound c H F φ J he.1).mpr
+      (h r n m c hr hc.1 H F φ J he.1 ((covered_iff H).mp he.2.1) he.2.2 hc.2.1 hc.2.2)
 
 end Sub.S3551s3
