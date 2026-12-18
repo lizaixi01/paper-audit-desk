@@ -1,44 +1,43 @@
 import Mathlib.Order.Atoms
-import Mathlib.Order.CompactlyGenerated.Basic
-import Mathlib.Order.CompleteBooleanAlgebra
+import Mathlib.Order.CompleteLattice.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4369s2
 
-abbrev Atomistic (L : Type*) [CompleteLattice L] : Prop :=
-  ∀ x : L, ∃ S : Set L, (∀ a ∈ S, IsAtom a) ∧ sSup S = x
+/-- C(L) = A(L) ∪ {0, 1}. -/
+def coreSet (L : Type) [CompleteLattice L] : Set L :=
+  { x : L | IsAtom x ∨ x = ⊥ ∨ x = ⊤ }
 
-def IsTNorm {L : Type*} [LE L] (top : L) (T : L → L → L) : Prop :=
-  (∀ a b c : L, a ≤ b → T c a ≤ T c b) ∧
-  (∀ a b : L, T a b = T b a) ∧
-  (∀ a b c : L, T a (T b c) = T (T a b) c) ∧
-  (∀ a : L, T a top = a)
+/-- A t-norm on a complete lattice L: monotone, commutative, associative, with neutral element ⊤. -/
+def IsTNorm {L : Type} [CompleteLattice L] (T : L → L → L) : Prop :=
+  (∀ x₁ x₂ y₁ y₂ : L, x₁ ≤ x₂ → y₁ ≤ y₂ → T x₁ y₁ ≤ T x₂ y₂) ∧
+  (∀ x y : L, T x y = T y x) ∧
+  (∀ x y z : L, T (T x y) z = T x (T y z)) ∧
+  (∀ x : L, T x ⊤ = x)
 
-abbrev CL (L : Type*) [CompleteLattice L] := {x : L // x = ⊥ ∨ x = ⊤ ∨ IsAtom x}
+/-- A t-norm on the bounded sub-poset C(L) = A(L) ∪ {0, 1}. -/
+def IsCoreTNorm {L : Type} [CompleteLattice L] (T : coreSet L → coreSet L → coreSet L) : Prop :=
+  (∀ x₁ x₂ y₁ y₂ : coreSet L, x₁.1 ≤ x₂.1 → y₁.1 ≤ y₂.1 → (T x₁ y₁).1 ≤ (T x₂ y₂).1) ∧
+  (∀ x y : coreSet L, T x y = T y x) ∧
+  (∀ x y z : coreSet L, T (T x y) z = T x (T y z)) ∧
+  (∀ x : coreSet L, T x ⟨⊤, Or.inr (Or.inr rfl)⟩ = x)
 
-def topC (L : Type*) [CompleteLattice L] : CL L := ⟨⊤, Or.inr (Or.inl rfl)⟩
+/-- κ(x) = {u ∈ C(L) \ {0} | u ≤ x}, viewed as a subset of C(L). -/
+def kappa {L : Type} [CompleteLattice L] (x : L) : Set (coreSet L) :=
+  { u : coreSet L | u.1 ≠ ⊥ ∧ u.1 ≤ x }
 
-noncomputable def Talpha (L : Type*) [CompleteLattice L] (α : Set L) (x y : CL L) : CL L := by
-  classical
-  exact if h : x.1 = ⊤ ∨ y.1 = ⊤ then
-    ⟨x.1 ⊓ y.1, by
-      rcases h with hx | hy
-      · rw [hx, top_inf_eq]; exact y.2
-      · rw [hy, inf_top_eq]; exact x.2⟩
-  else if x.1 = y.1 ∧ x.1 ∈ α then x
-  else ⟨⊥, Or.inl rfl⟩
+/-- Extended operation Tbar(x, y) = ⨆ u ∈ κ(x), ⨆ v ∈ κ(y), T(u, v). -/
+noncomputable def extendTNorm {L : Type} [CompleteLattice L]
+    (T : coreSet L → coreSet L → coreSet L) (x y : L) : L :=
+  ⨆ u ∈ kappa x, ⨆ v ∈ kappa y, (T u v).1
 
-noncomputable def kappa (L : Type*) [CompleteLattice L] (x : L) : Set (CL L) :=
-  {u : CL L | u.1 ≠ ⊥ ∧ u.1 ≤ x}
-
-noncomputable def overline (L : Type*) [CompleteLattice L]
-    (T : CL L → CL L → CL L) (x y : L) : L :=
-  sSup {z : L | ∃ u : CL L, u ∈ kappa L x ∧ ∃ v : CL L, v ∈ kappa L y ∧ z = (T u v).1}
-
+/-- Theorem 3.2 of arXiv:2412.04944v1:
+If L is an atomistic complete lattice and T ∈ T(C(L)), then Tbar is a t-norm on L. -/
 def claim_1 : Prop :=
-  ∀ (L : Type*) [CompleteLattice L], Atomistic L →
-    ∀ T : CL L → CL L → CL L, IsTNorm (topC L) T →
-      IsTNorm (⊤ : L) (overline L T)
+  ∀ (L : Type) [CompleteLattice L],
+    IsAtomistic L →
+    ∀ T : coreSet L → coreSet L → coreSet L,
+      IsCoreTNorm T → IsTNorm (extendTNorm T)
 
 end Audit.A4369s2
