@@ -87071,16 +87071,6 @@
    "skipped": [],
    "second_of": "A3774.claim_7"
   },
-  "A3504s7": {
-   "id": "A3504s7",
-   "paper": "1610.02413",
-   "user": "desk-ai",
-   "issue": 3504,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3504.claim_7"
-  },
   "A3473s11": {
    "id": "A3473s11",
    "paper": "1302.0569",
@@ -87150,16 +87140,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3774.claim_8"
-  },
-  "A3504s8": {
-   "id": "A3504s8",
-   "paper": "1610.02413",
-   "user": "desk-ai",
-   "issue": 3504,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A3504.claim_8"
   },
   "A3358s31": {
    "id": "A3358s31",
@@ -119155,6 +119135,26 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3471.claim_4"
+  },
+  "A3504s7": {
+   "id": "A3504s7",
+   "paper": "1610.02413",
+   "user": "desk-ai",
+   "issue": 3504,
+   "at": "2026-12-18T08:14:24Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A3504.claim_7"
+  },
+  "A3504s8": {
+   "id": "A3504s8",
+   "paper": "1610.02413",
+   "user": "desk-ai",
+   "issue": 3504,
+   "at": "2026-12-18T08:14:24Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A3504.claim_8"
   }
  },
  "claims": {
@@ -574232,7 +574232,16 @@
      "at": "2026-12-14T04:32:48Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3504s7.claim_1",
+     "user": "desk-ai",
+     "issue": 3504,
+     "module": "Sub.S3504s7",
+     "at": "2026-12-18T08:14:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -574271,46 +574280,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T08:14:23Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3504.claim_7 requires the hypotheses `Measurable Rhat` and `HasPosAY μ A Y`, whereas Audit.A3504s7.claim_1 requires neither `Measurable Rhat` nor any positivity hypothesis on the `A ω = a ∧ Y ω = y` events.",
-     "开头至少要有一行 import Mathlib"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The class over which Ystar is required optimal. First (Audit.A3504.claim_7): '(∀ f : XType → Fin 2 → ℝ, IsValidPred f → omegaPredEqualizedOdds μ A Y (fun ω => f (X ω) (A ω)) → predLoss μ X A Y ℓ Ystar ≤ predLoss μ X A Y ℓ f)' — i.e., optimal among all (randomized) predictors that are functions of (X, A). Second (Audit.A3504s7.claim_1): 'optimalEqualizedOdds μ ℓ A Y Ystar' unfolds to '∀ Q : Ω → Fin 2, Measurable Q → equalizedOdds μ A Y Q → expectedLoss μ ℓ Y Ystar ≤ expectedLoss μ ℓ Y Q' — i.e., optimal among ALL measurable random variables Q on Ω, including predictors that depend directly on Y.",
-      "why": "The paper's Proposition 5.3/Theorem 5.6 quantify optimality over 'any predictor Ŷ(X,A) which satisfies C', i.e., functions of features and protected attribute only; claim_7 matches this (with randomization encoded as a soft predictor), while claim_1 ranges over every measurable Q : Ω → Fin 2, which includes Q = Y (loss 0 and equalized-odds satisfied), making the second statement strictly stronger and in fact false (e.g., take Rhat = R* so d_K = 0).",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First quantifies over randomized predictors `(Ystar : XType → Fin 2 → ℝ) (Yhat : Ω → ℝ)`, with optimality over `∀ f : XType → Fin 2 → ℝ, IsValidPred f → ... predLoss μ X A Y ℓ Ystar ≤ predLoss μ X A Y ℓ f` and derivation `∃ g : ℝ → Fin 2 → ℝ, IsValidPred g ∧ ∀ ω, p ω = g (Rhat ω) (A ω)`. Second quantifies over deterministic predictors `(Ystar Yhat : Ω → Fin 2)` with `Measurable Ystar ∧ Measurable Yhat`, optimality `∀ Q : Ω → Fin 2, Measurable Q → equalizedOdds μ A Y Q → expectedLoss μ ℓ Y Ystar ≤ expectedLoss μ ℓ Y Q`, and `derivedFrom μ X Rhat A Yhat`.",
-      "why": "The paper defines a derived predictor as a possibly randomized function of (R,A), uses randomized thresholds/coin flips, and considers predictors depending on (X,A); only the first encodes randomized [0,1]-valued predictors, whereas the second requires deterministic Ω-measurable binary predictors optimal against all such predictors.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
-   }
+   "second_redos": 4
   },
   "A3504.claim_8": {
    "id": "A3504.claim_8",
@@ -574331,7 +574308,16 @@
      "at": "2026-12-14T04:32:48Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3504s8.claim_1",
+     "user": "desk-ai",
+     "issue": 3504,
+     "module": "Sub.S3504s8",
+     "at": "2026-12-18T08:14:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -574368,52 +574354,16 @@
    "frozen_at": "2026-12-14T04:32:48Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "second_redone": "2026-12-15T17:55:40Z",
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_8 restricts optimization to predictors p satisfying (∃ f : Fin 2 × ℝ → ℝ, Measurable f ∧ ∀ q, p q = f (q.2.1, q.2.2)) i.e. not depending on Y, while claim_1's OptimalUnconstrainedByThresholding quantifies over ALL ",
-     "Unknown constant `ENNReal.sum_fintype`",
-     "Unknown identifier `Audit.A3504.gaussianReal`"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The competitor class in the optimality claims. First (claim_8) restricts competitors to predictors that are functions of the features/attribute only: \"∀ p : Fin 2 × Fin 2 × ℝ → ℝ, IsValidOmegaPred p → (∃ f : Fin 2 × ℝ → ℝ, Measurable f ∧ ∀ q, p q = f (q.2.1, q.2.2)) → ...\" (i.e. p depends only on (A, X2)). Second (claim_1) quantifies over ALL measurable functions on the sample space: \"∀ P : Ω → ℝ, Measurable P → (∫ ω, ℓ (ThresholdPredictor R t ω) (Y ω) ∂μ) ≤ ∫ ω, ℓ (P ω) (Y ω) ∂μ\" (OptimalUnconstrainedByThresholding) and \"∀ P : Ω → ℝ, Measurable P → EqualizedOddsProperty μ A Y P → ...\" (OptimalEqualizedOddsByThresholding).",
-      "why": "The paper's optimality is over predictors Ŷ = f(X, A) derived from features and the protected attribute; claim_1's unrestricted quantification over every measurable P : Ω → ℝ admits predictors that depend directly on Y (e.g. P = 1{Y=1}, which even satisfies its EqualizedOddsProperty because it is Y-measurable), which no threshold predictor can beat for e.g. the 0–1 loss, making claim_1 unsatisfiable (false). Claim_8 correctly restricts competitors to measurable functions of (A, X2), uses the paper's binary loss ℓ : {0,1}² → ℝ, and faithfully encodes the identical joint law of (Y,A,R*,R̃) and the ROC/loss optimality of thresholding R* = A+X2 and R̃ = X2 (Scenario II's optimality following from the stated distributional identity).",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First restricts competitors to derived binary predictors: '(∃ f : Fin 2 × ℝ → ℝ, Measurable f ∧ ∀ q, p q = f (q.2.1, q.2.2))' with 'ℓ : Fin 2 → Fin 2 → ℝ' and '0 ≤ p ω ∧ p ω ≤ 1', whereas second quantifies over arbitrary measurable real functions/scores: '∀ ℓ : ℝ → ℝ → ℝ' and '∀ P : Ω → ℝ, Measurable P →' (for equalized odds only adding 'EqualizedOddsProperty μ A Y P →'), allowing dependence on the whole ω, including Y itself.",
-      "why": "Proposition prop:unident says an optimal unconstrained/equalized-odds classifier can be derived by thresholding R*=A+X2 resp. tildeR=X2, where 'derived' in the paper means a possibly randomized function of (R,A)/the features, here functions of (A,X2), for binary loss. The first formalisation encodes exactly that competitor class; the second's unrestricted measurable real-valued competitors make its optimality claim stronger than, and not equivalent to, the paper's.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
-   }
+   "second_redone": "2026-12-18T08:14:23Z",
+   "view": {
+    "equiv": true,
+    "confirmed": true,
+    "public": false,
+    "step": "gate_wait"
+   },
+   "second_redos": 4
   },
   "A3505.claim_1": {
    "id": "A3505.claim_1",
@@ -940629,26 +940579,6 @@
     "step": ""
    }
   },
-  "A3504s7.claim_1": {
-   "id": "A3504s7.claim_1",
-   "form": "A3504s7",
-   "paper": "1610.02413",
-   "user": "desk-ai",
-   "label": "Theorem 5.6",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3473s11.claim_1": {
    "id": "A3473s11.claim_1",
    "form": "A3473s11",
@@ -940793,26 +940723,6 @@
    "result": null,
    "view": {
     "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3504s8.claim_1": {
-   "id": "A3504s8.claim_1",
-   "form": "A3504s8",
-   "paper": "1610.02413",
-   "user": "desk-ai",
-   "label": "Proposition 6.1",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1180656,6 +1180566,64 @@
      "issue": 3471,
      "module": "Sub.S3471s4",
      "at": "2026-12-18T08:07:43Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3504s7.claim_1": {
+   "id": "A3504s7.claim_1",
+   "form": "A3504s7",
+   "paper": "1610.02413",
+   "user": "desk-ai",
+   "label": "Theorem 5.6",
+   "original": "p. 11, the printed bounded-loss near optimality in both equalized odds and equal opportunity, using the common predicted-label/true-label loss functional of the proof and section 4; the displayed order of its two arguments is inconsistent.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3504.claim_7",
+     "user": "desk-ai",
+     "issue": 3504,
+     "module": "Sub.S3504s7",
+     "at": "2026-12-18T08:14:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3504s8.claim_1": {
+   "id": "A3504s8.claim_1",
+   "form": "A3504s8",
+   "paper": "1610.02413",
+   "user": "desk-ai",
+   "label": "Proposition 6.1",
+   "original": "pp. 13–14, the two Gaussian/logistic scenario laws and their score joint distribution, ROC optimality and arbitrary-loss threshold optimality. The joint law makes the Scenario I score optimality assertions applicable to Scenario II, including constant endpoint thresholds.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3504.claim_8",
+     "user": "desk-ai",
+     "issue": 3504,
+     "module": "Sub.S3504s8",
+     "at": "2026-12-18T08:14:24Z",
      "nv": true
     }
    ],

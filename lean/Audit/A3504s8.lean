@@ -4,72 +4,91 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3504s8
 
-def EqualizedOddsProperty {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-    (A Y P : Ω → ℝ) : Prop :=
-  ∀ (a a' y : ℝ) (s : Set ℝ),
-    (a = -1 ∨ a = 1) → (a' = -1 ∨ a' = 1) → (y = -1 ∨ y = 1) → MeasurableSet s →
-      μ {ω | A ω = a ∧ Y ω = y ∧ P ω ∈ s} * μ {ω | A ω = a' ∧ Y ω = y} =
-        μ {ω | A ω = a' ∧ Y ω = y ∧ P ω ∈ s} * μ {ω | A ω = a ∧ Y ω = y}
+open MeasureTheory ProbabilityTheory Set
+open scoped BigOperators ENNReal
+abbrev Bit := Fin 2
 
-noncomputable def ThresholdPredictor {Ω : Type} (R : Ω → ℝ) (t : ℝ) : Ω → ℝ :=
-  fun ω => if t < R ω then 1 else 0
+def validSoft {Ω : Type} [MeasurableSpace Ω] (p : Ω → ℝ) : Prop :=
+  Measurable p ∧ ∀ w, p w ∈ Set.Icc (0:ℝ) 1
 
-def OptimalUnconstrainedByThresholding {Ω : Type} [MeasurableSpace Ω]
-    (μ : MeasureTheory.Measure Ω) (Y R : Ω → ℝ) : Prop :=
-  ∀ ℓ : ℝ → ℝ → ℝ, ∃ t : ℝ, ∀ P : Ω → ℝ, Measurable P →
-    (∫ ω, ℓ (ThresholdPredictor R t ω) (Y ω) ∂μ) ≤ ∫ ω, ℓ (P ω) (Y ω) ∂μ
+noncomputable def conditionalMass {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (p : Ω → ℝ) (b a y : Bit) : ℝ :=
+  if b = 1 then ∫ w in {w | A w = a ∧ Y w = y}, p w ∂μ
+  else ∫ w in {w | A w = a ∧ Y w = y}, (1-p w) ∂μ
 
-def OptimalEqualizedOddsByThresholding {Ω : Type} [MeasurableSpace Ω]
-    (μ : MeasureTheory.Measure Ω) (A Y R : Ω → ℝ) : Prop :=
-  ∀ ℓ : ℝ → ℝ → ℝ, ∃ t : ℝ,
-    EqualizedOddsProperty μ A Y (ThresholdPredictor R t) ∧
-      ∀ P : Ω → ℝ, Measurable P → EqualizedOddsProperty μ A Y P →
-        (∫ ω, ℓ (ThresholdPredictor R t ω) (Y ω) ∂μ) ≤ ∫ ω, ℓ (P ω) (Y ω) ∂μ
+noncomputable def conditionalRate {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (p : Ω → ℝ) (a y : Bit) : ℝ :=
+  conditionalMass μ A Y p 1 a y / μ.real {w | A w = a ∧ Y w = y}
 
-def ScenarioI {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-    (A Y X2 : Ω → ℝ) : Prop :=
-  Measurable A ∧ Measurable Y ∧ Measurable X2 ∧
-    (∀ ω, A ω = -1 ∨ A ω = 1) ∧
-    (∀ ω, Y ω = -1 ∨ Y ω = 1) ∧
-    μ {ω | A ω = 1} = 1 / 2 ∧
-    (∀ (a y : ℝ), (a = -1 ∨ a = 1) → (y = -1 ∨ y = 1) →
-      μ {ω | A ω = a ∧ Y ω = y} =
-        μ {ω | A ω = a} * ENNReal.ofReal (1 / (1 + Real.exp (-2 * a * y)))) ∧
-    (∀ (a y : ℝ) (s : Set ℝ), (a = -1 ∨ a = 1) → (y = -1 ∨ y = 1) → MeasurableSet s →
-      μ {ω | A ω = a ∧ Y ω = y ∧ X2 ω ∈ s} =
-        μ {ω | A ω = a ∧ Y ω = y} * ProbabilityTheory.gaussianReal y 1 s)
+def equalOdds {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (p : Ω → ℝ) : Prop :=
+  ∀ y : Bit, conditionalRate μ A Y p 0 y = conditionalRate μ A Y p 1 y
 
-def ScenarioII {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
-    (A Y X3 : Ω → ℝ) : Prop :=
-  Measurable A ∧ Measurable Y ∧ Measurable X3 ∧
-    (∀ ω, A ω = -1 ∨ A ω = 1) ∧
-    (∀ ω, Y ω = -1 ∨ Y ω = 1) ∧
-    μ {ω | A ω = 1} = 1 / 2 ∧
-    (∀ (a : ℝ) (s : Set ℝ), (a = -1 ∨ a = 1) → MeasurableSet s →
-      μ {ω | A ω = a ∧ X3 ω ∈ s} =
-        μ {ω | A ω = a} *
-          (((ENNReal.ofReal (1 / (1 + Real.exp (-2 * a)))) •
-              ProbabilityTheory.gaussianReal (a + 1) 1 +
-            (ENNReal.ofReal (1 / (1 + Real.exp (2 * a)))) •
-              ProbabilityTheory.gaussianReal (a - 1) 1) s)) ∧
-    (∀ (y : ℝ) (s : Set ℝ), (y = -1 ∨ y = 1) → MeasurableSet s →
-      μ {ω | Y ω = y ∧ X3 ω ∈ s} =
-        ∫⁻ x in s, ENNReal.ofReal (1 / (1 + Real.exp (-2 * y * x)))
-          ∂(MeasureTheory.Measure.map X3 μ))
+noncomputable def expectedSoftLoss {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (A Y : Ω → Bit) (ell : Bit → Bit → ℝ) (p : Ω → ℝ) : ℝ :=
+  ∑ b : Bit, ∑ a : Bit, ∑ y : Bit, ell b y * conditionalMass μ A Y p b a y
 
+abbrev Sample := Bit × Bit × ℝ
+abbrev Predictor := Sample → ℝ
+def label (w : Sample) : Bit := w.1
+def group (w : Sample) : Bit := w.2.1
+
+def sign (a : Bit) : ℝ := if a = 1 then 1 else -1
+noncomputable def logit (z : ℝ) : ℝ := 1/(1+Real.exp (-z))
+
+noncomputable def modelI : Measure Sample :=
+  ∑ y : Bit, ∑ a : Bit,
+    ENNReal.ofReal ((1/2)*logit (2*sign a*sign y)) •
+      (gaussianReal (sign y) 1).map (fun x : ℝ => (y,a,x))
+
+noncomputable def modelII : Measure Sample :=
+  ∑ y : Bit, ∑ a : Bit,
+    (volume.withDensity (fun x : ℝ =>
+      ENNReal.ofReal ((1/2) *
+        (logit (2*sign a)*gaussianPDFReal (sign a+1) 1 x +
+         logit (-2*sign a)*gaussianPDFReal (sign a-1) 1 x) *
+        logit (2*sign y*x)))).map (fun x : ℝ => (y,a,x))
+
+def unconstrainedScore (w : Sample) : ℝ := sign w.2.1 + w.2.2
+def adjustedScore (w : Sample) : ℝ := w.2.2
+def combinedI (w : Sample) : Bit × Bit × ℝ × ℝ :=
+  (label w,group w,unconstrainedScore w,adjustedScore w)
+def combinedII (w : Sample) : Bit × Bit × ℝ × ℝ :=
+  (label w,group w,w.2.2,w.2.2-sign w.2.1)
+
+def featurePredictor (p : Predictor) : Prop :=
+  validSoft p ∧ ∃ f : Bit × ℝ → ℝ, Measurable f ∧ ∀ w : Sample, p w = f (w.2.1,w.2.2)
+
+def threshold (r : Sample → ℝ) (p : Predictor) : Prop :=
+  (∃ t : ℝ, ∀ w, p w = if t < r w then 1 else 0) ∨
+    (∀ w, p w = 0) ∨ (∀ w, p w = 1)
+
+noncomputable def rate (p : Predictor) (y : Bit) : ℝ :=
+  (conditionalMass modelI group label p 1 0 y +
+    conditionalMass modelI group label p 1 1 y) /
+  (modelI.real {w | group w = 0 ∧ label w = y} +
+    modelI.real {w | group w = 1 ∧ label w = y})
+
+def fairness (fair : Bool) (p : Predictor) : Prop :=
+  if fair then equalOdds modelI group label p else True
+
+def thresholdCandidate (fair : Bool) (r : Sample → ℝ) (p : Predictor) : Prop :=
+  validSoft p ∧ threshold r p ∧ fairness fair p
+
+def rocOptimal (fair : Bool) (r : Sample → ℝ) : Prop :=
+  ∀ p, featurePredictor p → fairness fair p →
+    ∃ q, thresholdCandidate fair r q ∧ rate q 0 ≤ rate p 0 ∧ rate p 1 ≤ rate q 1
+
+def lossOptimal (fair : Bool) (r : Sample → ℝ) (ell : Bit → Bit → ℝ) : Prop :=
+  ∃ q : Predictor, thresholdCandidate fair r q ∧
+    ∀ p, featurePredictor p → fairness fair p →
+      expectedSoftLoss modelI group label ell q ≤ expectedSoftLoss modelI group label ell p
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∃ (Ω1 : Type) (m1 : MeasurableSpace Ω1) (μ1 : MeasureTheory.Measure Ω1)
-    (A1 Y1 X2 : Ω1 → ℝ) (Ω2 : Type) (m2 : MeasurableSpace Ω2)
-    (μ2 : MeasureTheory.Measure Ω2) (A2 Y2 X3 : Ω2 → ℝ),
-    @MeasureTheory.IsProbabilityMeasure Ω1 m1 μ1 ∧
-      @MeasureTheory.IsProbabilityMeasure Ω2 m2 μ2 ∧
-      @ScenarioI Ω1 m1 μ1 A1 Y1 X2 ∧
-      @ScenarioII Ω2 m2 μ2 A2 Y2 X3 ∧
-      MeasureTheory.Measure.map (fun ω => (Y1 ω, A1 ω, A1 ω + X2 ω, X2 ω)) μ1 =
-        MeasureTheory.Measure.map (fun ω => (Y2 ω, A2 ω, X3 ω, X3 ω - A2 ω)) μ2 ∧
-      @OptimalUnconstrainedByThresholding Ω1 m1 μ1 Y1 (fun ω => A1 ω + X2 ω) ∧
-      @OptimalEqualizedOddsByThresholding Ω1 m1 μ1 A1 Y1 X2 ∧
-      @OptimalUnconstrainedByThresholding Ω2 m2 μ2 Y2 X3 ∧
-      @OptimalEqualizedOddsByThresholding Ω2 m2 μ2 A2 Y2 (fun ω => X3 ω - A2 ω)
+  modelI.map combinedI = modelII.map combinedII ∧
+  (∀ fair : Bool,
+    let r := if fair then adjustedScore else unconstrainedScore
+    rocOptimal fair r ∧ ∀ ell : Bit → Bit → ℝ, lossOptimal fair r ell)
 
 end Audit.A3504s8
