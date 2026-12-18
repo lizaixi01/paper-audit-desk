@@ -86341,16 +86341,6 @@
    "skipped": [],
    "second_of": "A3558.claim_6"
   },
-  "A3410s4": {
-   "id": "A3410s4",
-   "paper": "1302.6445",
-   "user": "desk-ai",
-   "issue": 3410,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3410.claim_4"
-  },
   "A3808s11": {
    "id": "A3808s11",
    "paper": "0803.0929",
@@ -86460,16 +86450,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3504.claim_4"
-  },
-  "A3489s18": {
-   "id": "A3489s18",
-   "paper": "1512.02475",
-   "user": "desk-ai",
-   "issue": 3489,
-   "at": "2026-12-15T18:28:13Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3489.claim_18"
   },
   "A3478s10": {
    "id": "A3478s10",
@@ -88440,16 +88420,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3370.claim_7"
-  },
-  "A3262s10": {
-   "id": "A3262s10",
-   "paper": "1006.1917",
-   "user": "desk-ai",
-   "issue": 3262,
-   "at": "2026-12-15T20:02:08Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3262.claim_10"
   },
   "A3348s84": {
    "id": "A3348s84",
@@ -119249,6 +119219,36 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A3410s4": {
+   "id": "A3410s4",
+   "paper": "1302.6445",
+   "user": "desk-ai",
+   "issue": 3410,
+   "at": "2026-12-18T09:14:22Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3410.claim_4"
+  },
+  "A3262s10": {
+   "id": "A3262s10",
+   "paper": "1006.1917",
+   "user": "desk-ai",
+   "issue": 3262,
+   "at": "2026-12-18T09:14:22Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3262.claim_10"
+  },
+  "A3489s18": {
+   "id": "A3489s18",
+   "paper": "1512.02475",
+   "user": "desk-ai",
+   "issue": 3489,
+   "at": "2026-12-18T09:14:22Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3489.claim_18"
   }
  },
  "claims": {
@@ -411317,7 +411317,16 @@
      "at": "2026-12-13T13:56:49Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3262s10.claim_1",
+     "user": "desk-ai",
+     "issue": 3262,
+     "module": "Sub.S3262s10",
+     "at": "2026-12-18T09:14:22Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -411352,46 +411361,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T19:31:19Z",
+   "second_redone": "2026-12-18T09:14:21Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：A3262 requires `2 ≤ p.length ∧ IsDPath Q x x p ∧ a ∈ p ∧ pathGrade Q C p ≤ 1`, whereas A3262s10 requires only `walkContains a p ∧ gWalk C p ≤ 1` for a doubled walk, allowing non-directed walks and omitting the length and",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The decisive difference is sufficient cyclicity: Audit.A3262 defines `SufficientlyCyclic Q C := ∀ a, ∃ (x : Q.V) (p : List Q.A), 2 ≤ p.length ∧ IsDPath Q x x p ∧ a ∈ p ∧ pathGrade Q C p ≤ 1`, whereas Audit.A3262s10 defines `sufficientlyCyclic Q C := ∀ a, ∃ (x : Q.V) (p : Wk Q x x), walkContains a p ∧ gWalk C p ≤ 1`. Thus the first requires a directed cycle, while the second allows an arbitrary closed walk in the double, including backtracking with inverse arrows. Additionally, the second omits the paper’s explicit `x ∈ S` requirement from both `sliceStrictSource` and `sliceStrictSink`.",
-      "why": "The paper says “cycle,” meaning a directed cycle in Q, and grades its arrows by 0 or 1; it does not say “closed walk in the double.” The second formulation is strictly weaker because every arrow can be traversed forward and immediately backward in a closed walk of grading 0, without belonging to any directed cycle.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'SufficientlyCyclic ... ∃ (x : Q.V) (p : List Q.A), 2 ≤ p.length ∧ IsDPath Q x x p ∧ a ∈ p ∧ pathGrade Q C p ≤ 1' (a directed cycle). Second: 'sufficientlyCyclic ... ∃ (x : Q.V) (p : Wk Q x x), walkContains a p ∧ gWalk C p ≤ 1' where Wk is a walk in the double quiver allowing inverse steps, so a·a⁻¹ always qualifies with grade 0. Second also omits 'x ∈ S' from slice strict source/sink, present in first.",
-      "why": "The paper defines walks in the double quiver separately from cycles and its sufficiently-cyclic condition, like acyclicity of Q_C and the mutable-sources lemma, requires a directed cycle containing a with g_C(p)≤1. The second reading makes that hypothesis vacuous via a·a⁻¹.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
-   }
+   "second_redos": 4
   },
   "A3255.claim_1": {
    "id": "A3255.claim_1",
@@ -518634,7 +518611,16 @@
      "at": "2026-12-14T01:22:11Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3410s4.claim_1",
+     "user": "desk-ai",
+     "issue": 3410,
+     "module": "Sub.S3410s4",
+     "at": "2026-12-18T09:14:22Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -518669,46 +518655,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T09:14:21Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3410.claim_4 requires `Integrable f`, `∀ z, fC (star z) = fC z`, and `∀ x, f x = fC (toComplexCoord hd x)`, whereas Audit.A3410s4.claim_1 instead assumes `dependsOnRadiusAndFirstAngle d f` and has no integrability",
-     ".check/Sub_S3410s4.lean:1:0: error: object file '/home/runner/work/paper-audit-desk/paper-audit-desk/lean/.lake/build/lib/lean/Audit/A3410.olean' of module Audit.A3410 does not exist"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The hypothesis encoding \"f depends after the introduction of angular coordinates on r and φ¹ only\". First (Audit.A3410.claim_4): `(∀ z : ℂ, fC (star z) = fC z) → (∀ x : EuclideanSpace ℝ (Fin d), f x = fC (toComplexCoord hd x))` with `toComplexCoord hd x = Complex.mk (x ⟨0,_⟩) (Real.sqrt (‖x‖ ^ 2 - (x ⟨0,_⟩) ^ 2))`, i.e. f is a function of the Euclidean norm ‖x‖ and the first coordinate x₀ only, and fC is its conjugation-symmetric complex counterpart; it also assumes `Integrable f`. Second (Audit.A3410s4.claim_1): `dependsOnRadiusAndFirstAngle d f`, i.e. `∀ x y : Fin d → ℝ, ‖x‖ = ‖y‖ → (∃ c : ℝ, 0 < c ∧ ∀ i : Fin d, i.val < 2 → x i = c * y i) → f x = f y`, with `complexCounterpart d f z = f (embedComplexToRd d z)` and no integrability hypothesis (and `‖·‖` on the bare `Fin d → ℝ` is Mathlib's sup norm, not the Euclidean one).",
-      "why": "In (\\ref{coords}) the paper identifies z = r·exp(iφ¹) with (r cos φ¹, r sin φ¹, 0,…), so \"depends on r and φ¹ only\" means f is determined by (‖x‖, x₀) — exactly what `f x = fC (toComplexCoord hd x)` plus conjugation symmetry says. The second reading instead forces invariance under positive rescaling of the first two coordinates at fixed norm, i.e. dependence on r and the azimuthal angle of (x₀,x₁); that is neither implied by nor implies the paper's condition (e.g. it forbids f(x)=x₀ and allows f(x)=x₀/√(x₀²+x₁²)), so the (z−z̄)^{d−2} measure factor is not justified and the statement is false.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'Integrable f', '(∀ z : ℂ, fC (star z) = fC z)', and '(∀ x : EuclideanSpace ℝ (Fin d), f x = fC (toComplexCoord hd x))', where toComplexCoord x = (x 0, sqrt(‖x‖^2-(x 0)^2)). Second: 'dependsOnRadiusAndFirstAngle d f' defined by '∀ x y, ‖x‖ = ‖y‖ → (∃ c : ℝ, 0 < c ∧ ∀ i : Fin d, i.val < 2 → x i = c * y i) → f x = f y', with complexCounterpart z = f(re z, im z, 0, ...), and no symmetry or integrability hypothesis.",
-      "why": "In the paper, dependence on r and phi^1 means dependence only on ‖x‖ and its angle to e1, equivalently on x0 and sqrt(‖x‖^2-x0^2), with conjugate-symmetric complex counterpart; this is exactly the first formalisation. The second instead fixes the direction in the first-two-coordinate plane: it neither identifies points related by arbitrary rotations fixing e1 nor conjugation, and it wrongly identifies points with different e1-angles, so its function class is incomparable with the paper's.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
-   }
+   "second_redos": 4
   },
   "A3410.claim_5": {
    "id": "A3410.claim_5",
@@ -562434,7 +562388,16 @@
      "at": "2026-12-14T03:38:28Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3489s18.claim_1",
+     "user": "desk-ai",
+     "issue": 3489,
+     "module": "Sub.S3489s18",
+     "at": "2026-12-18T09:14:22Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -562469,46 +562432,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T09:14:21Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3489.claim_18 assumes `1 ≤ N`, `2 * m < N`, `1 ≤ k`, and `k < N - m` and identifies `minAbsCorr` with `ck`, `ukMin`, `ukMax`, while Audit.A3489s18.claim_1 assumes only `2 * m ≤ N` and `k < N` and instead quantifie",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Third case of the case distinction: claim_18 computes `|symModG (-ck - Umin) g|` where `symMod4 x = if x % 4 = 3 then -1 else x % 4` (symmetric residue system {-1,0,1,2}), while claim_1 computes `Int.natAbs ((-c_k - U_min) % g_k)` using the least nonnegative residue. They disagree whenever g_k = 4 and (-c_k - U_min) ≡ 3 (mod 4): claim_18 yields 1, claim_1 yields 3.",
-      "why": "In the 'otherwise' case (-c_k strictly between U_min and U_max) the paper's min|C_k| is the distance from -c_k to the nearest attainable free contribution U_min + j·g_k, which is min(r, g_k - r); the paper explicitly uses the residue system {-1,0,1,2} for the mod 4 operation (stated for the Wiggenbrock bound), so |(-c_k - U_min) mod g_k| means the symmetric residue, as implemented by claim_18's symMod4; claim_1's plain `% g_k` returns 3 instead of 1 when the residue is 3 mod 4 and therefore does not compute min|C_k|.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The third (\"otherwise\") branch of Eq. (21) uses different residue systems for `mod g`. First (Audit.A3489.claim_18): `else |symModG (-ck - Umin) g|` with `def symMod4 (x : ℤ) : ℤ := let r := x % 4; if r = 3 then -1 else r` and `def symModG (x : ℤ) (g : ℕ) : ℤ := if g = 4 then symMod4 x else x % 2`, i.e. the balanced residue system {-1,0,1,2} for g=4. Second (Audit.A3489s18.claim_1): `else Int.natAbs ((-c - U_min) % g)` in `tightBoundValue`, i.e. Lean's Euclidean `Int.emod` with residues {0,1,2,3}. These disagree whenever `(-c - U_min) % 4 = 3`: first returns 1, second returns 3 (e.g. c=1, U_min=-4, U_max=4, g=4, which satisfies `U_min ≤ U_max` and `g ∣ (U_max - U_min)`; the true min |c+u| over {-3,1,5} is 1). All other parts (branch tests `-c ≤ U_min`, `-c ≥ U_max`, granularity `if k ≤ m then 4 else 2`, and minimising |c+u| over the arithmetic progression U_min, U_min+g, …, U_max) coincide.",
-      "why": "The paper explicitly fixes the residue system {-1,0,1,2} for the mod-4 operation, so a remainder 3 must be read as -1 and |·| gives 1; with plain nonnegative mod the formula would return 3, which is not min|C_k| (concretely N=6, m=1, k=1, s_1=s_6: c_1=0, U_min=-3, U_max=5, u∈{-3,1,5}, so min|C_1|=1, not 3). Hence only the first formalisation, with the balanced mod, states Eq. (21); the second is in fact false under its own weak hypotheses.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
-   }
+   "second_redos": 4
   },
   "A3489.claim_19": {
    "id": "A3489.claim_19",
@@ -938571,26 +938502,6 @@
     "step": ""
    }
   },
-  "A3410s4.claim_1": {
-   "id": "A3410s4.claim_1",
-   "form": "A3410s4",
-   "paper": "1302.6445",
-   "user": "desk-ai",
-   "label": "Lemma 3.34",
-   "original": "Let $f:\\mathbb{R}^d\\rightarrow\\mathbb{R}$ be a function that depends after the introduction of angular coordinates (\\ref{angularcoords}) on $r$ and $\\phi^1$ only. Let $f_\\mathbb{C}(z)$ with $z=r\\exp(\\mathrm{i}\\phi^1)$ be its complex counterpart. Then $\\frac{1}{\\pi^{d/2}}\\int_{\\mathbb{R}^d}f(z)\\mathrm{d}^dz=\\frac{1}{(2\\mathrm{i})^{d-2}\\sqrt{\\pi}\\Gamma((d-1)/2)}\\int_{\\mathbb{C}}f_\\mathbb{C}(z)(z-\\overline{z})^{d-2}\\mathrm{d}^2z$.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3808s11.claim_1": {
    "id": "A3808s11.claim_1",
    "form": "A3808s11",
@@ -938798,26 +938709,6 @@
    "user": "desk-ai",
    "label": "Proposition 5.2",
    "original": "For any source distribution over $(Y,X,A)$ with Bayes optimal regressor $R(X,A)$, any loss function, and any oblivious property $C$, there exists a predictor $Y^*(R,A)$ such that:\n\\begin{enumerate}\n\\item $Y^*$ is an optimal predictor satisfying~$C$.  That is,\n  $\\mathbb{E}\\ell(Y^*,Y)\\leq\\mathbb{E}\\ell(\\widehat{Y},Y)$ for any predictor $\\widehat{Y}(X,A)$\n  which satisfies~$C$.\n\\item $Y^*$ is derived from $(R,A).$\n\\end{enumerate}",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3489s18.claim_1": {
-   "id": "A3489s18.claim_1",
-   "form": "A3489s18",
-   "paper": "1512.02475",
-   "user": "desk-ai",
-   "label": "Eq. (21) (eq:min-Ck)",
-   "original": "\\min |C_k| = \\cases{ c_k + U_k^{\\text{min}} & if $-c_k \\leq U_k^{\\text{min}}$, \\\\ c_k+U_k^{\\text{max}} & if $-c_k \\geq U_k^{\\text{max}}$, \\\\ |(-c_k-U_k^{\\text{min}}) \\bmod g_k| & otherwise, }",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -947818,26 +947709,6 @@
    "user": "desk-ai",
    "label": "Lemma 4.5",
    "original": "\\begin{lemma}\n\\label{expected1}\nFor every equivalence class $A' \\in A/\\sim$, let \n\\mbox{$t_{A'} := \\sum_{a \\in A'} (t_a - t_{a+1})$}. Then\n\\begin{equation}\n  \\label{eq:expected3}\n\\E[\\tr(H_0^{2n})]   =   \\sum_{\\sim \\in {\\cal P}(A)} \\,\\, \n\\sum_{t \\in T^{2n}: \\, t_j \\neq t_{j+1} \\text{ and }  t_{A'} = 0\n\\text{ for all } A'} N^{|A/\\sim|} \\prod_{A' \\in A/\\sim} F_{|A'|}(\\tau).\n\\end{equation}\n\\end{lemma}",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3262s10.claim_1": {
-   "id": "A3262s10.claim_1",
-   "form": "A3262s10",
-   "paper": "1006.1917",
-   "user": "desk-ai",
-   "label": "Theorem 6.18",
-   "original": "Theorem (transitivity). Let $(Q,C)$ be a truncated quiver which has enough compatibles and is sufficiently cyclic.\n(a) The set $\\{C' \\subset Q_1 \\:|\\: C' \\sim C \\}$ is transitive under successive cut-mutations.\n(b) The set of all slices in $\\Z(Q,C)$ is transitive under successive slice-mutations.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1181165,6 +1181036,93 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3410s4.claim_1": {
+   "id": "A3410s4.claim_1",
+   "form": "A3410s4",
+   "paper": "1302.6445",
+   "user": "desk-ai",
+   "label": "Lemma 3.34",
+   "original": "pp. 39–40 and 46–47, d=2λ+2>2 per Section 3, a real integrable axisymmetric function, its conjugation-even complex counterpart, and the signed power in printed (3.50) for all integer d≥3.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3410.claim_4",
+     "user": "desk-ai",
+     "issue": 3410,
+     "module": "Sub.S3410s4",
+     "at": "2026-12-18T09:14:22Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3262s10.claim_1": {
+   "id": "A3262s10.claim_1",
+   "form": "A3262s10",
+   "paper": "1006.1917",
+   "user": "desk-ai",
+   "label": "Theorem 6.18",
+   "original": "pp. 14–19, the truncated quiver for arbitrary underlying quivers, cyclic walks, directed cycles of at least two arrows (the audited fragment), Z-cover slices and both strict-source/sink mutations. No finiteness hypothesis in the printed theorem; the proof uses a finite numbering.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3262.claim_10",
+     "user": "desk-ai",
+     "issue": 3262,
+     "module": "Sub.S3262s10",
+     "at": "2026-12-18T09:14:22Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3489s18.claim_1": {
+   "id": "A3489s18.claim_1",
+   "form": "A3489s18",
+   "paper": "1512.02475",
+   "user": "desk-ai",
+   "label": "Eq. (21) (eq:min-Ck)",
+   "original": "pp. 4–5, 6, 8–9, outer fixed spins and nonfixed lag, chain extrema from (24)–(25), granularity (19), centered residue convention from (16), and the sign as printed in the second branch of (21).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3489.claim_18",
+     "user": "desk-ai",
+     "issue": 3489,
+     "module": "Sub.S3489s18",
+     "at": "2026-12-18T09:14:22Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
