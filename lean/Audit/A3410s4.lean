@@ -4,27 +4,21 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3410s4
 
-def embedComplexToRd (d : ℕ) (z : ℂ) : Fin d → ℝ :=
-  fun i => if i.val = 0 then z.re else if i.val = 1 then z.im else 0
+open MeasureTheory Complex Real
 
-def dependsOnRadiusAndFirstAngle (d : ℕ) (f : (Fin d → ℝ) → ℝ) : Prop :=
-  ∀ x y : Fin d → ℝ,
-    ‖x‖ = ‖y‖ →
-    (∃ c : ℝ, 0 < c ∧ ∀ i : Fin d, i.val < 2 → x i = c * y i) →
-    f x = f y
+noncomputable def axialCoord {d : ℕ} (hd : 3 ≤ d) (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
+  let x0 := x ⟨0,lt_of_lt_of_le (Nat.zero_lt_succ 2) hd⟩
+  Complex.mk x0 (Real.sqrt (‖x‖^2-x0^2))
 
-def complexCounterpart (d : ℕ) (f : (Fin d → ℝ) → ℝ) : ℂ → ℝ :=
-  fun z => f (embedComplexToRd d z)
+def counterpart {d : ℕ} (hd : 3 ≤ d) (f : EuclideanSpace ℝ (Fin d) → ℝ) (F : ℂ → ℝ) : Prop :=
+  (∀ x, f x=F (axialCoord hd x)) ∧ (∀ z, F (star z)=F z)
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (d : ℕ), 2 < d →
-  ∀ (f : (Fin d → ℝ) → ℝ),
-  dependsOnRadiusAndFirstAngle d f →
-  (1 / (↑(Real.pi ^ (((d : ℝ) / 2))) : ℂ)) *
-      ∫ x : Fin d → ℝ, (f x : ℂ) =
-    (1 / ((2 * Complex.I : ℂ) ^ (d - 2 : ℕ) *
-      ↑(Real.sqrt Real.pi) *
-      ↑(Real.Gamma (((d : ℝ) - 1) / 2)))) *
-      ∫ z : ℂ, (complexCounterpart d f z : ℂ) * (z - star z) ^ (d - 2 : ℕ)
+  ∀ (d : ℕ) (hd : 3 ≤ d) (f : EuclideanSpace ℝ (Fin d) → ℝ) (F : ℂ → ℝ),
+    counterpart hd f F → Integrable f →
+    (1/((2*Complex.I)^(d-2)*(Real.sqrt Real.pi : ℂ)*(Real.Gamma (((d:ℝ)-1)/2) : ℂ))) *
+      (∫ z : ℂ, (F z : ℂ)*(z-star z)^(d-2)) =
+      (((1/Real.pi^((d : ℝ)/2))*(∫ x : EuclideanSpace ℝ (Fin d), f x) : ℝ) : ℂ)
 
 end Audit.A3410s4
