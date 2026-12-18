@@ -31599,13 +31599,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\n# a+b*w in GF(4), represented by (a,b), with w^2=w+1.\nF=list(product(range(2),repeat=2))\ndef add(x,y):return (x[0]^y[0],x[1]^y[1])\ndef mul(x,y):return ((x[0]*y[0]+x[1]*y[1])%2,(x[0]*y[1]+x[1]*y[0]+x[1]*y[1])%2)\ndef dot(x,y):return add(mul(x[0],mul(y[0],y[0])),mul(x[1],mul(y[1],y[1])))[1]\nzero=(0,0)\nC={(a,a) for a in F}\ndual={u for u in product(F,repeat=2) if all(dot(u,v)==0 for v in C)}\nweight=lambda u:sum(a!=zero for a in u)\nassert all(tuple(add(a,b) for a,b in zip(u,v)) in C for u in C for v in C)\nassert all(tuple(mul(a,b) for b in u) in C for a in F for u in C)\nassert len(C)==4 and C==dual and min(weight(u) for u in C if weight(u)>0)==2\na=(1,1)\nassert all(sum(x*(v!=zero) for x,v in zip(a,u))%2==0 for u in C)\nshort={u[2:] for u in C}\nassert short==set(product(F,repeat=0))=={()} and not any(weight(u)>0 for u in short)\nprint('length',2,'dimension',0,'minimum weight',2,'shortened length',0,'nonzero words',0)\nprint('CONFIRMED')\n",
+     "output": "length 2 dimension 0 minimum weight 2 shortened length 0 nonzero words 0\nCONFIRMED\n",
+     "reused_from": "A4037.claim_7",
+     "evidence_review": "复核两份 Lean 的 gcRepeatCode、全1二元支撑及删全坐标见证一致；实际复跑原独立脚本。"
     },
-    "fact": "按印刷版 Theorem 7：Shortening uses a nonzero word in the specified dual binary support span and removes exactly its weight. At the allowed full-support width the repetition stabilizer gives a boundary failure under the paper's minimum-distance convention for a zero-logical-qubit code.",
+    "fact": "Theorem 7 的 GF(4) 重复线性自对偶码长2、维参数0、非零最小重量2，二元支撑对偶的全1字重量2；删去全部坐标后空字是唯一字，无法满足原文 k=0 的最小非零重量定义。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A3807.claim_21": {
@@ -39021,13 +39024,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom math import isqrt\nF1,F2,F3,x0=map(Q,(3,2,1,4))\na,b,c=F3/2,F2-F3*x0,F3*x0*x0/2-F2*x0+F1\nprinted=F2*F2-F1*F3\nstandard=b*b-4*a*c\nassert F3!=0 and printed==1 and standard==-2\nassert a>0 and standard<0 and c-b*b/(4*a)==1\nsqrt=Q(isqrt(printed.numerator),isqrt(printed.denominator))\nassert sqrt*sqrt==printed\nx=(F3*x0-F2+sqrt)/F3\nassert x==3 and a*x*x+b*x+c==Q(3,2)\nprint('F1,F2,F3,x0:',F1,F2,F3,x0,'quadratic coefficients',a,b,c)\nprint('printed discriminant',printed,'actual discriminant',standard,'minimum',c-b*b/(4*a))\nprint('printed positive root',x,'equation residual',a*x*x+b*x+c)\nprint('CONFIRMED')\n",
+     "output": "F1,F2,F3,x0: 3 2 1 4 quadratic coefficients 1/2 -2 3\nprinted discriminant 1 actual discriminant -2 minimum 1\nprinted positive root 3 equation residual 3/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 PDF p. 3 / p. 270, Real roots after (15)：在一般实二次式层面，按原文的充分方向核查 c≠0 且印刷 Δ>0 是否推出两个不同实根。a=3,b=2,c=1,h=4 时多项式为 (x−2)²/2+1，实根不存在。仅否定该代数蕴含。",
+    "fact": "按式(14)–(15)取 F1=3,F2=2,F3=1,x0=4，印刷 Δ=1>0，但二次式最小值为1，没有实根。该见证是二次方程代数推断层面的反例。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A3322s17.claim_1": {

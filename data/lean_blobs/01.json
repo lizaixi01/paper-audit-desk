@@ -37554,15 +37554,18 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": false,
+     "corrected_in": "原文第3节 Theorem 6（引言已指出所引 Theorem 3 分支冲突）",
+     "quote": "论文引言在所引 Theorems 2–4 之后指出三个结果的反例或矛盾，并明确宣布后文修改，以 Theorems 5–7 给出改正。",
+     "source": "https://arxiv.org/html/2003.10255v1"
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nL=range(3);zero,e,one=0,1,2\nI=[x for x in L if not (x<=e or e<=x)]\nassert not I and zero<e<one\ndef cross(x,y):return x<=e<=y or y<=e<=x\nlow=[x for x in L if x<=e]\nhigh=[x for x in L if e<=x]\nassert all(min(e,x)==x for x in low) and all(max(e,x)==x for x in high)\nfor name,x,y,branch1,branch2 in [('Theorem 3',zero,e,min,max),('Theorem 4',e,one,max,min)]:\n    assert cross(x,y) and ((x in low and y in low) if name=='Theorem 3' else (x in high and y in high))\n    a,b=branch1(x,y),branch2(x,y)\n    assert a!=b\n    print(name,'input',(x,y),'two required values',a,b)\nprint('CONFIRMED')\n",
+     "output": "Theorem 3 input (0, 1) two required values 0 1\nTheorem 4 input (1, 2) two required values 2 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 3：引用结论。按定义1两边都含 e，同一输入须同时满足所有适用分支，因而断言存在满足分段公式且为幺模的运算。三元链取中点为 e、下区间取交，(0,e) 被同时指定为 0 和 e。此冲突为文中明示，不能擅自给第一行优先权。",
-    "at": "2026-12-18T10:20:49Z",
+    "fact": "原文 Theorem 3 引用旧结果。三元链 e=1、下区间取交，输入(0,e) 同时属于两个印刷闭区间分支，分别要求0和e。原文紧接引文已明示这一矛盾，第3节 Theorem 6 改正。",
+    "at": "2026-12-18T15:41:47Z",
     "passed": false
    }
   },
@@ -44916,6 +44919,10 @@
   "A7315.claim_1": {
    "original": "Let $f$ be a min-cost circulation in $G = (V, E \\cup R)$, where the flows on arcs in $R$ are fixed to $1$, and edges $E$ are unconstrained. There exists a circulation $g$ such that the min-cost tour is in the homology class $[g]$ and $g - f$ is an elementary circulation in the base graph $B = (V, E)$.",
    "plain": "白话：对任意有限简单底图 B、有限弧集 R（带尾/头）、正代价 c，若存在一条可行 tour（SCP 输入隐含可行，这里显式写成存在性前提），且 f 是混合图 G 上的最小代价 circulation（弧上流量固定为 1、边无约束），则存在 circulation g（弧上流量同为 1）以及一条最小代价 tour u，使 u 的净流量等于 g，且 g−f 限制在 B 的边上是一个 elementary circulation（不包含值为 2 的 cycle flow）。读法：tour 用遍历计数表示——每条弧恰好遍历一次、每个顶点出入次数平衡、支撑连通，等价于一条欧拉回路；同调类 [g] 指净流量等于 g 的全部 tour；min-cost tour 指总代价最小的可行 tour。"
+  },
+  "A7320.claim_20": {
+   "original": "Let H_1 and H_2 be two numerical semigroups. Assume H_1 or H_2 is not symmetric. Then the gluing of H_1 and H_2 is not almost symmetric.  (arXiv v1 印刷编号为 Theorem 6.7；任务池 missing 列表编号为 6.6)",
+   "plain": "对任意 gluing H=⟨xH_1,yH_2⟩（0<x、0<y、gcd(x,y)=1），若 H_1 或 H_2 不对称，则 H 不是几乎对称。symmetric 按原文定义。"
   }
  }
 }

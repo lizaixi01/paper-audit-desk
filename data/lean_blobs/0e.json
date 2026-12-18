@@ -35515,16 +35515,24 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-022-01035-1",
+      "venue": "Designs, Codes and Cryptography",
+      "year": 2022,
+      "checked": false,
+      "url": "https://link.springer.com/article/10.1007/s10623-022-01035-1"
+     }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "q=2;L1,Z1,L2,Z2=2,2,1,1\na,b,c,d=[0,0],[0,1],[0],[0]\ndef r1(x,u):\n    return sum((-1)**((x[i+abs(u)]-x[i])%2) for i in range(len(x)-abs(u)))\nassert all(r1(a,u)+r1(b,u)==(2*L1 if u==0 else 0) for u in range(1-Z1,Z1))\nassert all(r1(c,u)+r1(d,u)==(2*L2 if u==0 else 0) for u in range(1-Z2,Z2))\nS=[[(c[g]-(d[L2-1-g]+c[g])*((a[i]+b[i])%2)+(q//2)*a[i])%q for g in range(L2)] for i in range(L1)]\nT=[[(d[g]-(d[L2-1-g]+c[g])*((a[i]+b[i])%2)+(q//2)*a[i])%q for g in range(L2)] for i in range(L1)]\ndef r2(A,u,v):\n    return sum((-1)**((A[i+u][j+v]-A[i][j])%2) for i in range(L1-u) for j in range(L2-v))\nassert S==T==[[0],[0]] and r2(S,1,0)+r2(T,1,0)==2\nprint('two input GCPs',a,b,c,d,'printed arrays',S,T,'correlation sum at (1,0)',r2(S,1,0)+r2(T,1,0))\nprint('CONFIRMED')\n",
+     "output": "two input GCPs [0, 0] [0, 1] [0] [0] printed arrays [[0], [0]] [[0], [0]] correlation sum at (1,0) 2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 1：记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对",
-    "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "fact": "Corollary 1 的式(2)取 q=2，输入 a=(0,0), b=(0,1), c=d=(0)，两对均满足各自零相关区；输出两阵列均为全零指数，位移(1,0)的自相关和是2。该反例针对 arXiv v1，2022 年改题期刊全文尚未取得。",
+    "at": "2026-12-18T15:41:47Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4067.claim_9": {
@@ -45833,6 +45841,10 @@
   "A7309.claim_3": {
    "original": "Each $\\mathcal{E}_{\\mathbf{c}}$ contains a nonnegative path.",
    "plain": "对任意 n,a,b,t 及 c ∈ F_n^{a,b}（F_n^{a,b} 见 (5.2)，E_c 是 c 的全部循环移位），存在 c 的一个循环移位，其所有前缀和都非负（非负路径）。"
+  },
+  "A7320.claim_1": {
+   "original": "Let H be a numerical semigroup. Then 2g(H) \\geq F(H) + t(H).",
+   "plain": "H 是 ℕ 的加法子幺半群（0∈H、加法封闭、补集有限）。g(H)=ℕ\\H 的基数，F(H)=补集的最大元，t(H)=PF(H) 的基数，PF(H)={x∈ℤ | x∉H 且对所有 h∈H, h≠0 都有 x+h∈H}。只对真数值半群 H≠ℕ 陈述：H=ℕ 时 F(H) 不存在（补集为空），原文也隐含此约定。"
   }
  }
 }

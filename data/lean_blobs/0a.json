@@ -1936,6 +1936,22 @@
      "why": "印刷版只要求 I 为非空开区间。I 无界时 S_N 无限，印刷的比值 #(平方自由)/#S_N 无定义；Mathlib 对无限集的基数取默认值（Set.ncard = 0），照写会落进默认值陷阱，而加 I 有界前提又超出印刷版，故无法忠实写出该极限。"
     }
    ]
+  },
+  "A7320": {
+   "skipped": [
+    {
+     "label": "Theorem 4.7",
+     "why": "对应 arXiv v1 印刷版 Theorem 4.11 (mul-opened)：δ 的定义 min{k∈{1..a-1} | kb mod a + floor(kb/a)c > (c-1)b+a-c} 里的 c 在原文没有定义（上下文是 opened modular，对应 S(a,b,1)，即 c=1；用数值实验核验 c=1 时公式成立、c≠1 时公式错误）。另外原文写 0≤a<b，而 b/(a-1) 需要 a≥2。照印刷版写不出一个确定的命题，按 c=1、2≤a<b 写又等于替作者修改笔误，故按规则放进 skipped 而不另写修正版命题。"
+    },
+    {
+     "label": "Corollary 5.3",
+     "why": "其三条件等价中的 (2) βγ=1 或 α'β'=1 依赖 H 的非对称情形下定义理想 p=ker(k[X,Y,Z]→k[H]) 的极小生成元矩阵 (*) 的六个指数 α,β,γ,α',β',γ'；论文没有给出这些指数的独立定义（只通过矩阵和 k[H] 的分解隐式给出），Mathlib 也没有半群环的分解决定理论。只写 (1)↔(3) 会漏掉 (2)，属于削弱印刷版命题，故 skipped。"
+    },
+    {
+     "label": "Corollary 5.5",
+     "why": "对应 arXiv v1 印刷版 Corollary 5.4：结论 F(H)=2(c-b)、g(H)=c-b+1 依赖于“by rearrange of its generators {a,c}”，但原文没有说明重排后的参数满足什么（例如是否要求 c>b，否则右边可能为负）。缺少明确前提时无法忠实写出命题；若加 b<c 前提就是替原文补假设，故 skipped。"
+    }
+   ]
   }
  },
  "claims": {
@@ -38450,13 +38466,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nV={0};E=set()\nassert all(x==y for x,y in product(V,repeat=2))\nassert all(not (x in V and y in V) for x,y in E)\nN={v:{w for w in V if (v,w) in E} for v in V}\nH={frozenset(s) for s in N.values()}\nassert H=={frozenset()}\n# Hypergraph connected components are reachability classes on vertices.\nadj={v:{w for edge in H if v in edge for w in edge} for v in V}\nremaining=set(V);components=[]\nwhile remaining:\n    reached={min(remaining)}\n    for v in V:reached|={w for u in reached for w in adj[u]}\n    components.append(reached);remaining-=reached\nassert len(components)==1\nprint('connected bipartite K1, open neighborhoods',H,'number of ONH components',len(components))\nprint('CONFIRMED')\n",
+     "output": "connected bipartite K1, open neighborhoods {frozenset()} number of ONH components 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 2.5, bipartite clause, p. 4：ONH 的顶点仍为原顶点。同处某个开邻域即相邻，取其步行连通关系；两部构成两个分支要求两部均非空。原句未排除 K₁，按通常允许单顶点图为二部图的定义给出边界反例。two_parts_nontrivial 对每个阶至少为二的连通二部图完整证明原结论，后文棱柱应用不受此影响。",
+    "fact": "原文引用的 Theorem 2.5 字面取单顶点连通二部图 K₁，其唯一开邻域为空集，开邻域超图仅一个顶点、一个连通分支。所引两分支断言需排除单顶点边界。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A2940s15.claim_1": {
@@ -38614,13 +38631,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "N={0};P={frozenset(),frozenset(N)}\nG={frozenset(N)};F=P-G\nassert all(a|b in G for a in G for b in G)\ndef rooted(A):\n    return any(all(B in F for B in P if {i}<=B<=A) for i in A)\nassert F=={frozenset()} and not all(rooted(A) for A in F)\nprint('union-closed family',G,'complement',F,'empty member has no root')\nprint('CONFIRMED')\n",
+     "output": "union-closed family {frozenset({0})} complement {frozenset()} empty member has no root\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.7：按定义只要求二元并封闭。若一维族只有全集，则空集在补族中而无根。dual_back 证明反向，dual_forward 证明加入空集属于原族的条件即可得到正向。",
+    "fact": "Lemma 2.7 取 n=1、G={{1}}，G 对二元并封闭，补族只有空集。空集没有根，故补族不满足 simply-rooted，正向等价需额外边界条件。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4346.claim_18": {

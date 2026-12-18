@@ -37729,13 +37729,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nV=range(2);A=[[int(i!=j) for j in V] for i in V];p=[1,0]\nassert all(A[i][p[i]]==1 for i in V) and all(A[i][j]==A[p[i]][p[j]] for i,j in product(V,repeat=2))\nD=[[sum(A[i]) if i==j else 0 for j in V] for i in V]\nalpha=1;M=[[alpha*D[i][j]+(1-alpha)*A[i][j] for j in V] for i in V]\n# Identity has no eigenvalue other than one: charpoly (t-1)^2.\nassert M==[[1,0],[0,1]]\nx=[1,0];mx=[sum(M[i][j]*x[j] for j in V) for i in V]\nassert mx==x and x[0]!=x[1]\nprint('G=K2, alpha=1, A_alpha=',M,'largest eigenvalue=1, eigenvector',x,'vertex orbit',list(V))\nprint('CONFIRMED')\n",
+     "output": "G=K2, alpha=1, A_alpha= [[1, 0], [0, 1]] largest eigenvalue=1, eigenvector [1, 0] vertex orbit [0, 1]\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 4.4：等价顶点定义为存在图自同构 e:G≃gG 且 e u=v；对连通图和任意最大特征值特征向量写出坐标相等。",
+    "fact": "Proposition 4.4 取 K₂ 与 α=1，Aα=I₂，最大特征值1，向量(1,0)为本征向量；交换两个顶点是自同构，其对应坐标1和0不同。需补 α<1，原 Perron–Frobenius 证明在该范围适用。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4877.claim_1": {
@@ -42799,6 +42800,10 @@
   "A7315.claim_2": {
    "original": "Every non-negative circulation on a graph with cycle rank $r$ can be decomposed into at most $r$ non-negative cycle flows. That is, $f = \\sum_{i=1}^r \\lambda_i C_i$, where $C_1, \\ldots, C_r$ are non-negative cycle flows and $\\lambda_1, \\ldots, \\lambda_r \\geq 0$.",
    "plain": "白话：设 G 是连通有限简单图，圈秩 r = |E|−|V|+1（原文只在连通图上定义圈秩，连通性写进 HasCycleRank），则任一非负 circulation f 都能写成至多 r 个非负 cycle flow 的非负系数组合：f = Σ_{i<r} λ_i C_i，λ_i ≥ 0，每个 C_i 是非负 cycle flow（支撑是一条无向圈且流量非负）。读法：原文没有指定 λ_i 的数域；证明里取 λ = min_{e∈C} f(e)，对整值 f 是整数，故用 ℤ。"
+  },
+  "A7320.claim_9": {
+   "original": "Let H be an almost symmetric numerical semigroup with e(H)<m(H). Then (1) e(H)+1 \\leq t(H)+t(H*) \\leq m(H), (2) t(H*) \\leq e(H).",
+   "plain": "H*=M-M，e(H)=嵌入维数（极小生成元个数），m(H)=重数，t(H)=PF 基数。"
   }
  }
 }

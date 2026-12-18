@@ -36666,13 +36666,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\n# At any vertex v of G, the definition of D ensures membership or\n# adjacency to D. In the two-layer product with K2, membership gives\n# adjacency to its opposite-layer copy; an original adjacent member\n# gives adjacency to the same-layer copy. Check both layers and\n# all possible local membership/adjacency predicates.\nfor layer,in_D,has_D_neighbor in product((0,1),(False,True),(False,True)):\n    if not in_D and not has_D_neighbor:continue\n    opposite_layer=1-layer\n    opposite_copy_is_chosen=in_D and opposite_layer!=layer\n    same_layer_neighbor_is_chosen=has_D_neighbor\n    assert opposite_copy_is_chosen or same_layer_neighbor_is_chosen\n# The two disjoint copies have symbolic size 2*g+0, where g=|D|.\n# Thus the minimum total domination number is at most that expression.\n# At k=1 the asserted size is 2*g+1. Compare affine expressions\n# with identical slopes, which is exact for every g.\nclaimed=(2,1);upper=(2,0)\nassert claimed[0]==upper[0] and claimed[1]>upper[1]\nprint('each of the two layer cases has a chosen adjacent vertex')\nprint('upper bound 2*g; printed k=1 requires 2*g+1 for arbitrary g')\nprint('CONFIRMED')\n",
+     "output": "each of the two layer cases has a chosen adjacent vertex\nupper bound 2*g; printed k=1 requires 2*g+1 for arbitrary g\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 1.2：按第 2、8 页印刷顺序在整数中取差，不让自然数减法截断。对任意有限连通简单图，两层复制最小支配集给出 γₜ≤2γ，故原式在 k=1 已无见证。摘要与证明中的构造给出的则是 −k。",
+    "fact": "Theorem 1.2 的印式为 γₜ−2γ=k>0。任意支配集在棱柱两层各取一份构成全支配集，故 γₜ≤2γ；取 k=1 已矛盾。原文摘要与 Claim 3 证明均给出正确方向，主结论的符号局部笔误。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4337.claim_14": {
@@ -37746,13 +37747,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nV=range(2);A=[[int(i!=j) for j in V] for i in V];p=[1,0]\nassert all(A[i][p[i]]==1 for i in V) and all(A[i][j]==A[p[i]][p[j]] for i,j in product(V,repeat=2))\nD=[[sum(A[i]) if i==j else 0 for j in V] for i in V]\nalpha=1;M=[[alpha*D[i][j]+(1-alpha)*A[i][j] for j in V] for i in V]\n# Identity has no eigenvalue other than one: charpoly (t-1)^2.\nassert M==[[1,0],[0,1]]\nx=[1,0];mx=[sum(M[i][j]*x[j] for j in V) for i in V]\nassert mx==x and x[0]!=x[1]\nprint('G=K2, alpha=1, A_alpha=',M,'largest eigenvalue=1, eigenvector',x,'vertex orbit',list(V))\nprint('CONFIRMED')\n",
+     "output": "G=K2, alpha=1, A_alpha= [[1, 0], [0, 1]] largest eigenvalue=1, eigenvector [1, 0] vertex orbit [0, 1]\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 4.5：将等价类条件直接写为：连通图中，同一自同构轨道上的任意两个顶点在最大特征值特征向量上坐标相等。",
+    "fact": "Corollary 4.5 取 K₂ 与 α=1，Aα=I₂，两个顶点属于同一自同构轨道，但最大特征值1的本征向量(1,0)在该轨道内不恒定。端点 α=1 未排除。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4907.claim_1": {

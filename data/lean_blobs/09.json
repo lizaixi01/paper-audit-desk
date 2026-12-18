@@ -39446,15 +39446,18 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": false,
+     "corrected_in": "原文第3节 Theorem 7（引言已指出所引 Theorem 4 分支冲突）",
+     "quote": "论文引言在所引 Theorems 2–4 之后指出三个结果的反例或矛盾，并明确宣布后文修改，以 Theorems 5–7 给出改正。",
+     "source": "https://arxiv.org/html/2003.10255v1"
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nL=range(3);zero,e,one=0,1,2\nI=[x for x in L if not (x<=e or e<=x)]\nassert not I and zero<e<one\ndef cross(x,y):return x<=e<=y or y<=e<=x\nlow=[x for x in L if x<=e]\nhigh=[x for x in L if e<=x]\nassert all(min(e,x)==x for x in low) and all(max(e,x)==x for x in high)\nfor name,x,y,branch1,branch2 in [('Theorem 3',zero,e,min,max),('Theorem 4',e,one,max,min)]:\n    assert cross(x,y) and ((x in low and y in low) if name=='Theorem 3' else (x in high and y in high))\n    a,b=branch1(x,y),branch2(x,y)\n    assert a!=b\n    print(name,'input',(x,y),'two required values',a,b)\nprint('CONFIRMED')\n",
+     "output": "Theorem 3 input (0, 1) two required values 0 1\nTheorem 4 input (1, 2) two required values 2 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4：引用结论。沿用定义1的闭区间并要求存在满足所有分支的幺模。三元链上区间取并，(e,1) 必须既为 1 又为 e。第3页已有此说明。",
-    "at": "2026-12-18T10:20:49Z",
+    "fact": "原文 Theorem 4 引用旧结果。三元链 e=1、上区间取并，输入(e,顶) 同时属于两个印刷分支，分别要求顶和e。原文紧接引文指出矛盾，第3节 Theorem 7 改正。",
+    "at": "2026-12-18T15:41:47Z",
     "passed": false
    }
   },
@@ -46164,6 +46167,18 @@
   "A7309.claim_5": {
    "original": "A Schubert matroid ${\\rm SM}_n(S)$ of rank $n-k$ is sparse paving if and only if it is uniform or $r(S)=(k-1,1,1,n-k-1)$, i.e.,\n\\[\nS=\\{k+1,\\ldots,n\\}\\ \\ \\text{or}\\ \\ \\{k,k+2,\\ldots,n\\}.\n\\]",
    "plain": "对 n,k 满足 2 ≤ k < n，以及 S ⊆ [n]（用 Fin n 的 0 基下标表示 1..n）且 |S| = n-k（即秩为 n-k）：SM_n(S) 是 sparse paving 当且仅当它是均匀拟阵（所有 n-k 元子集都是基）或 S={k,k+2,...,n}。这里 sparse paving 用论文第 2 节自己引用的判据：每个大小为秩的子集要么是基、要么是 circuit-hyperplane；基集按 Schubert 拟阵的定义 {T : |T|=|S|, T≤S}；并附上「均匀 ↔ S={k+1,...,n}」这一 i.e. 的另一半。"
+  },
+  "A7320.claim_6": {
+   "original": "Let H be a numerical semigroup. Then there exists a numerical semigroup T \\subset H such that T^*=H.",
+   "plain": "T*=T-M_T，M_T=T\\{0}。T 取自 H 的 Apéry 集构造：取 h∈H、Ap(H,h)={0<α_1<...<α_{h-1}}，令 T=⟨h,h+α_1,...,h+α_{h-1}⟩，则 T 有最大嵌入维数、PF(T)={α_i}，故 T*=T∪PF(T)=H。按印刷版用真包含 T⊂H。"
+  },
+  "A7320.claim_12": {
+   "original": "Let H=S(]b/a, b/(a-1)[) be an opened modular numerical semigroup. Then H^*=S([b/a, b/(a-1)]).  (arXiv v1 印刷编号为 Corollary 4.9；任务池 missing 列表编号为 4.5)",
+   "plain": "S(I)=⟨I⟩∩ℕ，其中 ⟨I⟩ 是 ℝ_{\\geq 0} 中由闭/开区间 I 生成的加法子幺半群。H 是 opened modular 数值半群（2≤a≤b），H*=M-M。任务池把这条记作 Corollary 4.5，但 arXiv v1 印刷编号是 4.9（若 Definitions 单独计数则对应 4.5）。(a-1) 在 a≥2 时非零。"
+  },
+  "A7320.claim_17": {
+   "original": "Let H be a numerical semigroup and let PF(H)=\\{f_1<...<f_{t(H)-1}<F(H)\\}. Then F(H)-f_1 \\leq f_{t(H)-1}.  (arXiv v1 印刷编号为 Lemma 6.4；任务池 missing 列表编号为 6.3)",
+   "plain": "f_1=min PF(H)（用 sInf），f_{t-1}=max(PF(H)\\{F(H)})（用 sSup）。t(H)=1 时 PF(H)\\{F(H)} 为空，sSup ∅=0、F-F=0，不等式两边都是 0。"
   }
  }
 }
