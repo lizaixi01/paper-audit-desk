@@ -91001,16 +91001,6 @@
    "skipped": [],
    "second_of": "A3539.claim_1"
   },
-  "A3065s1": {
-   "id": "A3065s1",
-   "paper": "1810.10402",
-   "user": "desk-ai",
-   "issue": 3065,
-   "at": "2026-12-15T23:46:44Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3065.claim_1"
-  },
   "A3735s6": {
    "id": "A3735s6",
    "paper": "2006.04779",
@@ -95520,16 +95510,6 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3066.claim_7"
-  },
-  "A2587s1": {
-   "id": "A2587s1",
-   "paper": "2410.22351",
-   "user": "desk-ai",
-   "issue": 2587,
-   "at": "2026-12-16T04:04:09Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A2587.claim_1"
   },
   "A3549s11": {
    "id": "A3549s11",
@@ -101600,16 +101580,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3006.claim_10"
-  },
-  "A2887s6": {
-   "id": "A2887s6",
-   "paper": "0804.3876",
-   "user": "desk-ai",
-   "issue": 2887,
-   "at": "2026-12-16T09:56:57Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A2887.claim_6"
   },
   "A2739s3": {
    "id": "A2739s3",
@@ -119897,6 +119867,36 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A2587s1": {
+   "id": "A2587s1",
+   "paper": "2410.22351",
+   "user": "desk-ai",
+   "issue": 2587,
+   "at": "2026-12-18T11:01:24Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A2587.claim_1"
+  },
+  "A3065s1": {
+   "id": "A3065s1",
+   "paper": "1810.10402",
+   "user": "desk-ai",
+   "issue": 3065,
+   "at": "2026-12-18T11:01:24Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3065.claim_1"
+  },
+  "A2887s6": {
+   "id": "A2887s6",
+   "paper": "0804.3876",
+   "user": "desk-ai",
+   "issue": 2887,
+   "at": "2026-12-18T11:01:24Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A2887.claim_6"
   }
  },
  "claims": {
@@ -186683,7 +186683,16 @@
      "at": "2026-12-12T15:39:16Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2587s1.claim_1",
+     "user": "desk-ai",
+     "issue": 2587,
+     "module": "Sub.S2587s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -186778,46 +186787,14 @@
     }
    ],
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
-   "second_redone": "2026-12-16T03:33:39Z",
+   "second_redone": "2026-12-18T11:01:23Z",
    "equiv_rescued": "2026-12-15T23:13:38Z",
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 120、178、193 行，首处第 120 行第 15 列：sorry）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Case (v) (Alt5), the guard of the zero branch. First (Audit.A2587): \"((0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1 ∧ ¬ (c ≤ x ∧ x < 1 ∧ c ≤ y ∧ y < 1)) → T x y = 0) ∧ ((¬ (0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1) ∨ (c ≤ x ∧ x < 1 ∧ c ≤ y ∧ y < 1)) → T x y = min x y)\" (and likewise for F with x<1, x*y<1). Second (Audit.A2587s1): \"T x y = if 0 < x ∧ 0 < y ∧ ¬ (c ≤ x ∧ c ≤ y ∧ x < 1 ∧ y < 1) then 0 else min x y\" and \"F x y = if 0 < x ∧ 0 < x * y ∧ ¬ (c ≤ x ∧ c ≤ x * y ∧ x < 1 ∧ x * y < 1) then 0 else x * y\" — the outer conjuncts x<1, y<1 (resp. x<1, x*y<1) are missing, so at x=1, 0<y<1 the negation is vacuously true and the second version forces T 1 y = 0 and F 1 y = 0, whereas the first gives min 1 y = y and 1*y = y. Hence the second's Alt5 contradicts T x 1 = x / IsTNorm and is vacuous under its hypotheses, deleting case (v).",
-      "why": "The printed item (v) reads \"T(x,y)=0 if (x,y)∈(0,1)^2\\setminus[c,1)^2, min{x,y} otherwise\" and \"F(x,y)=0 if (x,xy)∈(0,1)^2\\setminus[c,1)^2, xy otherwise\"; the open square (0,1)^2 excludes x=1 or y=1, which only the first version's explicit \"x < 1 ∧ y < 1\" (and \"x < 1 ∧ x*y < 1\") guards enforce.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Item 5: first requires '(0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1 ∧ ¬(c ≤ x ∧ x < 1 ∧ c ≤ y ∧ y < 1)) → T x y = 0' and analogously for F with xy, whereas second uses 'if 0 < x ∧ 0 < y ∧ ¬(c ≤ x ∧ c ≤ y ∧ x < 1 ∧ y < 1) then 0 else min x y' and analogously for F, omitting x<1 and y<1 (resp. xy<1) from the positive zero condition.",
-      "why": "The paper's item (5) gives 0 only 'if (x,y)∈(0,1)^2\\setminus[c,1)^2' and similarly for F 'if (x,xy)∈(0,1)^2\\setminus[c,1)^2', with min resp. xy 'otherwise'; the first version follows this, while the second wrongly gives 0 at boundary points such as x=1.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:50:39Z",
-    "rule": 2
-   }
+   "second_redos": 3
   },
   "A2587.claim_2": {
    "id": "A2587.claim_2",
@@ -270372,7 +270349,16 @@
      "at": "2026-12-13T06:34:55Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2887s6.claim_1",
+     "user": "desk-ai",
+     "issue": 2887,
+     "module": "Sub.S2887s6",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -270405,58 +270391,16 @@
    "frozen_at": "2026-12-13T06:34:55Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 2,
-    "errors": [
-     "failed to synthesize instance of type class\n  NormedAddCommGroup H\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`."
-    ]
+    "tries": 1
    },
-   "second_redone": "2026-12-15T15:31:18Z",
+   "second_redone": "2026-12-18T11:01:23Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 20、26 行，首处第 20 行第 7 列：sorry）",
-     "L221:6 [type_mismatch] Type mismatch hself (p a) (q (p b)) has type inner ℂ (q (p a)) (q (p b)) = inner ℂ (p a) (q (q (p b))) but is expected to have type inner ℂ (q (p a)) (q (p b)) = inner ℂ (p a) ((∏ i, ↑(↑i + 1) ^ (lam i.castSucc - lam i.succ)) • q (p b)) | hint: Structural mismatch (`inner ℂ (q",
-     "L234:13 [other] Function expected at lam but this term has type Audit.A2887.YoungDiag d n Note: Expected a function because this term is being applied to the argument i.castSucc"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "`Audit.A2887` (`claim_6`) formalizes Equation (5.3) concretely on `TensorSpace d n = EuclideanSpace ℂ (Fin n → Fin d)` using `YoungDiag d n`, standard basis vectors `basisVec`, the permutation representation `tildePi`, row/column subgroups, `pOp`, `qOp`, `youngSymm = qOp ∘ₗ pOp`, and the product $\\prod_{i=0}^{d-1} (i+1)^{\\lambda_i - \\lambda_{i+1}}$ with $\\lambda_d = 0$. `Audit.A2887s6` (`claim_1`) abstracts away all Young-diagram, tensor-space, and $S(n)$-representation structure into an arbitrary `InnerProductSpace ℂ V` and arbitrary `p, q : V →ₗ[ℂ] V` with `q` self-adjoint and `q² = c • q` assumed as hypotheses, and uses `lam : Fin (d + 1) → ℕ` without constraining `lam d = 0` or `lam` to be antitone.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "Equation (5.3) (`\\label{csq1}`, lines 2113–2122 of `0804.3876.txt`) is a concrete identity for the Young symmetrizer $y_\\lambda = q_\\lambda p_\\lambda$ acting on standard basis vectors $f_{\\bf a}, f_{\\bf b} \\in (\\mathbb{C}^d)^{\\otimes n}$ for a Young diagram $\\lambda = (\\lambda_1 \\ge \\dots \\ge \\lambda_d)$ (with $\\lambda_{d+1} = 0$). `Audit.A2887` faithfully formalizes these objects and the resulting identity, whereas `Audit.A2887s6` replaces the concrete setting with an abstract inner-product-space lemma that assumes `q = q*` and `q^2 = c • q` as hypotheses and leaves `lam d` unconstrained.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "difference": "`Audit.A2887.claim_6` formalizes Equation (5.3) concretely over $(\\mathbb{C}^d)^{\\otimes n}$ (`TensorSpace d n`), standard tensor basis vectors `basisVec a`, `basisVec b`, a `d`-row `n`-box `YoungDiag` (with `Antitone rows`, `sum_eq = n`, and implicit $\\lambda_{d+1} = 0$), and the concrete operators `pOp`, `qOp`, and `youngSymm` (equating the outer endpoints of Eq. (5.3), omitting the definitional `qOp (pOp _)` step and the intermediate `⟨pOp a, qOp (qOp (pOp b))⟩` step which holds by self-adjointness of `qOp`), and is false for $d \\ge 3$ due to the paper's printed misprint $i^{\\lambda_i - \\lambda_{i+1}}$ in place of $(i!)^{\\lambda_i - \\lambda_{i+1}}$. In contrast, `Audit.A2887s6.claim_1` drops all concrete definitions and standing assumptions (replacing $(\\mathbb{C}^d)^{\\otimes n}$, $f_{\\bf a}, f_{\\bf b}$, $p_\\lambda, q_\\lambda, y_\\lambda$, and Young diagrams with an arbitrary `InnerProductSpace ℂ V`, arbitrary `a b : V`, arbitrary `p q : V →ₗ[ℂ] V`, and an unconstrained `lam : Fin (d + 1) → ℕ` without antitonicity, box sum, or $\\lambda_{d+1} = 0$, while allowing `d = 0`) and adds unstated hypotheses asserting self-adjointness of `q` and the misprinted `q (q v) = (∏ ...) • q v` identity, turning a false concrete identity into a trivially true abstract conditional lemma about the two intermediate equalities.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "In `0804.3876.txt` (Section 5.1.1, Eq. (5.3) at `\\label{csq1}`, lines 2112–2122, together with lines 978–988, 1993–1997, and 2030–2064), the equation states an identity for the concrete Young symmetrizer operators $y_\\lambda = q_\\lambda p_\\lambda$, $p_\\lambda = \\tilde{\\pi}_d(P_\\lambda)$, $q_\\lambda = \\tilde{\\pi}_d(Q_\\lambda)$ acting on standard tensor basis vectors $f_{\\bf a}, f_{\\bf b} \\in (\\mathbb{C}^d)^{\\otimes n}$ for a $d$-row, $n$-box Young diagram $\\lambda = (\\lambda_1 \\ge \\dots \\ge \\lambda_d \\ge 0)$ with $\\lambda_{d+1} = 0$, reproducing the printed misprint $\\prod_{i=1}^d i^{\\lambda_i - \\lambda_{i+1}}$ from Eq. (5.1) (instead of $(i!)^{\\lambda_i - \\lambda_{i+1}}$). `Audit.A2887.claim_6` faithfully builds all of these definitions (`YoungDiag`, `TensorSpace`, `basisVec`, `tildePi`, `rowSubgroup`, `colSubgroup`, `pOp`, `qOp`, `youngSymm`) and matches printed Eq. (5.3) (including the printed misprint; the omitted middle terms of the equality chain hold definitionally and by self-adjointness of `qOp`). `Audit.A2887s6.claim_1` neither captures the paper's definitions/standing assumptions nor avoids unstated hypotheses: by making `V, a, b, p, q, lam` arbitrary and adding Eq. (5.1) (with its misprint) and self-adjointness of `q` as explicit `→` hypotheses, it becomes a true tautology, whereas printed Eq. (5.3) and `Audit.A2887.claim_6` are false (e.g., for $d=3, n=3, \\lambda=(1,1,1), a=b=(0,1,2)$, LHS $= 6 \\neq 3 =$ RHS).",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T14:38:04Z",
-    "rule": 2
-   }
+   "second_redos": 3
   },
   "A2887.claim_7": {
    "id": "A2887.claim_7",
@@ -334312,7 +334256,16 @@
      "at": "2026-12-13T09:19:41Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3065s1.claim_1",
+     "user": "desk-ai",
+     "issue": 3065,
+     "module": "Sub.S3065s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -334345,54 +334298,16 @@
    "frozen_at": "2026-12-13T09:19:41Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 1
    },
-   "second_redone": "2026-12-15T22:43:43Z",
+   "second_redone": "2026-12-18T11:01:23Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "second_hint": "- Lean defines mu12 = B3*B1*B2 - B3*B2*B1 + B3*I12*J12, mu13 = B2*B1*B3 - B2*B3*B1 + B2*I13*J13, mu23 = B1*B2*B3 - B1*B3*B2 + B1*I23*J23, i.e. B_c*mu_bc in paper notation, and claim_1 asserts framingDerivative(B_a) = muOfPair b c with those definitions. The paper, in the framed-quiver section just before Lemma 3.1.1, defines mu12=[B1,B2]+I12*J12, mu13=[B1,B3]+I13*J13, mu23=[B2,B3]+I23*J23, and W^fr_3 = B3*mu12 + B2*mu13 + B1*mu23. Lemma 3.1.1 states dW^fr_3/dB_a = mu_bc with that two-letter mu_bc, not B_c*mu_bc. Hence the first conjunct of the Lean statement asserts the derivative equals B_c*mu_",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3065.claim_1` asserts nine `HasDerivAt` identities for variations of `B₁,B₂,B₃,I₁₂,J₁₂,I₁₃,J₁₃,I₂₃,J₂₃`, whereas `Audit.A3065s1.claim_1` asserts only three algebraic equalities `framingDerivativeB d a = momentMap",
-     "Type mismatch\n  hx\nhas type\n  (∑ i, A.diag i) * 0 + ∑ i_1, (A * of fun i' j' => if j = i' ∧ i = j' then 1 else 0).diag i_1 =\n    ∑ i_1, (B * of fun i' j' => if j = i' ∧ i = j' then 1 else 0).diag i_1\nbut is expected to have type\n  A i j = B i j",
-     "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`."
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3065.claim_1 states the partial derivatives via HasDerivAt of trWfr along perturbations such as (fun t : ℂ => trWfr { M with B₁ := M.B₁ + t • X }) with derivative Matrix.trace (mu23 M * X) (and similarly for B₂, B₃, I₁₂, J₁₂, I₁₃, J₁₃, I₂₃, J₂₃), whereas Audit.A3065s1.claim_1 does not differentiate framingPotential at all and instead defines framingDerivativeB d a, framingDerivativeI d a b, and framingDerivativeJ d a b directly as the right-hand sides (momentMap d 1 2 / 0 2 / 0 1, d.J a b * d.B (cOf a b), and d.B (cOf a b) * d.I a b), making claim_1 a tautology.",
-      "why": "Lemma 3.1.1 states that for $W^{fr}_3=B_3\\mu_{12}+B_2\\mu_{13}+B_1\\mu_{23}$ and distinct $1\\leq a,b,c\\leq 3$, \"$\\frac{\\partial W^{fr}_3}{\\partial B_a}=\\mu_{bc}$, $\\frac{\\partial W^{fr}_3}{\\partial I_{ab}}=J_{ab} B_c$, $\\frac{\\partial W^{fr}_3}{\\partial J_{ab}}=B_c I_{ab}$\" (with framing arrows indexed by $ab \\in \\overline{3}=\\{\\{1,2\\},\\{1,3\\},\\{2,3\\}\\}$). Only Audit.A3065.claim_1 actually states that the derivatives of $\\operatorname{tr}(W^{fr}_3)$ equal these expressions, while Audit.A3065s1.claim_1 hard-codes the right-hand sides into framingDerivativeB/I/J without referencing framingPotential or any derivative.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3065.claim_1 uses explicit matrix multiplications for each pair (e.g., J₁₂ * B₃ and B₃ * I₁₂), whereas Audit.A3065s1.claim_1 uses indexed functions framingDerivativeI and framingDerivativeJ with cOf a b.",
-      "why": "Audit.A3065.claim_1 correctly translates the derivative formulas of Lemma 3.1.1 as printed in the paper, whereas Audit.A3065s1.claim_1 introduces helper functions and indexing conventions that diverge from the literal printed notation.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redos": 4
   },
   "A3065.claim_2": {
    "id": "A3065.claim_2",
@@ -971928,26 +971843,6 @@
     "step": ""
    }
   },
-  "A3065s1.claim_1": {
-   "id": "A3065s1.claim_1",
-   "form": "A3065s1",
-   "paper": "1810.10402",
-   "user": "desk-ai",
-   "label": "Lemma 3.1.1",
-   "original": "For  $1\\leq a, b, c \\leq 3$, and $a, b, c$ are distinct, we have \\begin{align*} &\\frac{\\partial W^{fr}_3}{ \\partial B_a}=\\mu_{bc}, \\,\\ \\frac{\\partial W^{fr}_3}{ \\partial I_{ab}}=J_{ab} B_c, \\,\\ \\frac{\\partial W^{fr}_3}{ \\partial J_{ab}}=B_c I_{ab}. \\end{align*}",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3735s6.claim_1": {
    "id": "A3735s6.claim_1",
    "form": "A3735s6",
@@ -1003390,26 +1003285,6 @@
     "step": ""
    }
   },
-  "A2587s1.claim_1": {
-   "id": "A2587s1.claim_1",
-   "form": "A2587s1",
-   "paper": "2410.22351",
-   "user": "desk-ai",
-   "label": "Theorem 3.1",
-   "original": "A t-norm $T:[0,1]^2\\rightarrow[0,1]$ is general pseudo-homogeneous for a binary function $F:[0,1]^2 \\rightarrow[0,1]$ if and only if one of the following items holds. (i) $T(x,y)=\\min\\{x,y\\}=T_M(x,y)$ and $F(x,y)=xy$. (ii) For some $\\beta >0$, $T(x,y)=(\\max\\{x^{\\beta}+y^{\\beta}-1,0\\})^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F(x,y)=(\\max\\{x^{\\beta}+(xy)^{\\beta}-1,0\\})^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise. (iii) $T(x,y)=xy=T_P(x,y)$ and $F(x,y)=x^2y$. (iv) For some $\\beta<0$, $T(x,y)=(x^{\\beta}+y^{\\beta}-1)^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F(x,y)=(x^{\\beta}+(xy)^{\\beta}-1)^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise. (v) There exists $0<c<1$ such that $T(x,y)=0$ if $(x,y)\\in(0,1)^2\\setminus[c,1)^2$, $\\min\\{x,y\\}$ otherwise, and $F(x,y)=0$ if $(x,xy)\\in(0,1)^2\\setminus[c,1)^2$, $xy$ otherwise. (vi) $T=T_D$ and $F(x,y)=0$ if $x\\in[0,1)$, $y$ if $x=1$.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3549s11.claim_1": {
    "id": "A3549s11.claim_1",
    "form": "A3549s11",
@@ -1030116,26 +1029991,6 @@
    "result": null,
    "view": {
     "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A2887s6.claim_1": {
-   "id": "A2887s6.claim_1",
-   "form": "A2887s6",
-   "paper": "0804.3876",
-   "user": "desk-ai",
-   "label": "Equation (5.3)",
-   "original": "\\langle y_{\\lambda} f_{\\bf a} | y_{\\lambda} f_{\\bf b} \\rangle  = \\langle q_{\\lambda}p_{\\lambda}  f_{\\bf a} | q_{\\lambda} p_{\\lambda}  f_{\\bf b} \\rangle = \\langle p_{\\lambda} f_{\\bf a} | q_{\\lambda}^{2} p_{\\lambda} f_{\\bf b}\\rangle = (\\prod_{i=1}^d i^{\\lambda_i - \\lambda_{i+1}}) \\langle p_{\\lambda}f_{\\bf a} | y_{\\lambda} f_{\\bf b} \\rangle.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1202026,6 +1201881,93 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2587s1.claim_1": {
+   "id": "A2587s1.claim_1",
+   "form": "A2587s1",
+   "paper": "2410.22351",
+   "user": "desk-ai",
+   "label": "Theorem 3.1",
+   "original": "pp. 2, 4, 16–17, the t-norm axioms and unit-square codomains, the scaling equation of Definition 3.1 and all six printed families. This states the classification of pairs consisting of a t-norm and its scaling function; case (v) has the printed closed lower endpoint [c,1), both for (x,y) and (x,xy).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2587.claim_1",
+     "user": "desk-ai",
+     "issue": 2587,
+     "module": "Sub.S2587s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3065s1.claim_1": {
+   "id": "A3065s1.claim_1",
+   "form": "A3065s1",
+   "paper": "1810.10402",
+   "user": "desk-ai",
+   "label": "Lemma 3.1.1",
+   "original": "pp. 15–16, framed quiver representation of dimension (n,r1,r2,r3), the trace of the printed cyclic potential B3 μ12+B2 μ13+B1 μ23, and the nine stated matrix derivatives evaluated along arbitrary complex directions. The printed sign of μ13 is retained.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3065.claim_1",
+     "user": "desk-ai",
+     "issue": 3065,
+     "module": "Sub.S3065s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2887s6.claim_1": {
+   "id": "A2887s6.claim_1",
+   "form": "A2887s6",
+   "paper": "0804.3876",
+   "user": "desk-ai",
+   "label": "Equation (5.3)",
+   "original": "pp. 25–27, canonical row-major Young tableaux, actual permutation representation on the tensor product, row and signed column sums and their composition, and the printed multiplicative factor of the final inner-product equality (5.3), with next row length zero at the boundary.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2887.claim_6",
+     "user": "desk-ai",
+     "issue": 2887,
+     "module": "Sub.S2887s6",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
