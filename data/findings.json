@@ -325,7 +325,7 @@
   "paper": "0911.1393",
   "sev": "轻微",
   "title": "§9 递减试探特征值的首个肯定回答恢复 α(G)",
-  "text": "取3顶点仅含边{0,1}的图，独立数alpha(G)=2。在6维对称张量S（非零指标为(0,2,4)和(1,2,5)的全排列）上，非零向量(2/3,0,2/3,0,2/3,0)满足lambda_3=4/3的未归一化特征方程，导致递减试探首个肯定回答为3而非2。",
+  "text": "三点单边图的独立数2；给出的 x=(2/3,0,2/3,0,2/3,0) 满足未归一化 λ₃=4/3 的特征方程（各非零分量两端8/9），导致试探先得到3。若查询单位向量特征值，则球面最大值由 Nesterov 公式给出，反例消失。",
   "checks": {
    "lean": true,
    "python": true,
@@ -732,7 +732,7 @@
   "paper": "1011.4310",
   "sev": "轻微",
   "title": "Lemma 6.6",
-  "text": "在等概率两点空间 Omega={0,1} 与单点集 X={0} 上取 m=2，令 g0(0)=g1(0)=1、g0(1)=g1(1)=-1，则 f0=E[g0]=0、f1=E[g1]=0。取双线性型 kappa(h0,h1)=h0(0)h1(0)，得 kappa(f0,f1)=0，而 E[kappa(g0,g1)]=1，二者不相等。",
+  "text": "取同一等概率±1变量作 g₁,g₂，f₁=f₂=0，κ(a,b)=ab，则左0、右1。补明对各随机函数独立抽样即可；实际凸组合证明可按独立抽样进行。",
   "checks": {
    "lean": true,
    "python": true,
@@ -1000,7 +1000,7 @@
   "paper": "0811.1067",
   "sev": "轻微",
   "title": "Theorem 7.2",
-  "text": "按论文第 7 节的 Theorem 7.2，在 5 个候选者、13 个投票者的配置下，Borda 赢家在 Kemeny 规则下的排序并非严格高于 Borda 输家。",
+  "text": "13张选票的经典 Borda 分数(33,20,34,22,21)，而唯一 Kemeny 顺序0,1,2,3,4（逆序距46，次优47），故 Borda 赢家2排在 Borda 输家1之后。",
   "checks": {
    "lean": true,
    "python": true,
@@ -1173,28 +1173,10 @@
   "at": "2026-12-16T08:40:06Z"
  },
  {
-  "paper": "1805.05808",
-  "sev": "轻微",
-  "title": "Transformation A, strict spectral inequality",
-  "text": "按论文第 2 节的 Transformation A，在 p=2、T1 为单点且 α=0 时，ρ_α(T')-ρ_α(T) 应为 >0，实际是 0。",
-  "checks": {
-   "lean": true,
-   "python": true,
-   "version": true,
-   "human": false,
-   "author": false
-  },
-  "source": "desk",
-  "ref": "A2370.claim_1",
-  "issue": 2370,
-  "at": "2026-12-16T07:24:48Z",
-  "doi": "10.1016/j.laa.2018.08.008"
- },
- {
   "paper": "2508.12302",
   "sev": "轻微",
   "title": "Theorem 3.1",
-  "text": "过任意有限域 F_q，对任意满足 4<=k<=n-1 的参数：alpha 两两不同、各 v_i 非零、b 非零、M 可逆时，按论文公式写出的生成矩阵 G 与该 H 满足 G*H^T=0，且 rank(H)=n+3-k，即 H 是 EGRL 码的校验矩阵。忠实照抄印刷版：H 第一行末项为 -b^{-1}sum v_i，后续行为 u_i/v_i * alpha_i^j，末两列放 R = [[0,-1],[-1,-sum alpha]]^T (M^T)^{-1}。附带反例：q=7 (ZMod 7), n=5, k=4, alpha=(1,2,3,4,5), v=(1,1,1,1,1), b=1, M=I 满足全部前提，但 (G*H^T)_{1,0}=sum alpha_i=15=1 (mod 7) != 0，所以 G*H^T != 0，H 不是校验矩阵。这与印刷版证明第 428 行把 g_i*h_tilde^T 写成 sum u_s alpha_s^i（真值应为 sum v_s alpha_s^i）的笔误一致。",
+  "text": "在 F₇ 取 n=5,k=4,α=(1,2,3,4,5)，v全1、b=1、M=I，生成矩阵 x 行与印刷校验首行的内积=15≡1。首行应使用 Lagrange 插值的零点取值系数除以 vᵢ，最后一项改为−1/b，原定理的构造意图可修复。",
   "checks": {
    "lean": true,
    "python": true,
@@ -1604,7 +1586,7 @@
   "paper": "math/9906097",
   "sev": "笔误",
   "title": "Equation (15)",
-  "text": "原文式 (15)（论文里的 first，编号 15）是四个等式：a_0+b_0=a_1+b_1、a_0+b'_0=a_1+b'_1、b_1=b_2、b_2=b'_2。前三个由 S 的 f_1(v_0)=f_1(v_1) 和 f_2(v_1)=f_2(v_2) 给出；最后一个 b_2=b'_2 是印刷误印：S 里 f_2 的第二坐标实际只给出 (b_1,b'_1)=(b_2,b'_2)，即 b'_1=b'_2，并不给出 b_2=b'_2。Lean 的 KatzTaoPath 按 S 的实际条件保留 (b_1,b'_1)=(b_2,b'_2)（否则与 f_2 的像冲突）；claim_2 则照印刷版断言这四个等式，因此最后一条不成立。反例：Z=ℤ、G={0}×{0,1}、四个链都取 v=(0,0,1)；前三个等式成立，而 b_2=0、b'_2=1，b_2=b'_2 失败。这不是循环论证：前三个是构造的分量，第四个不在 KatzTaoPath 里，是印刷误印。",
+  "text": "A={0},B={0,1}，四个三元组都为(0,0,1)，满足(15)前构造约束，但印刷 b₂=b′₂ 错误。实际需要的是 b′₁=b′₂。",
   "checks": {
    "lean": true,
    "python": true,
@@ -1712,7 +1694,7 @@
   "paper": "2501.15444",
   "sev": "轻微",
   "title": "Proposition 4.3",
-  "text": "照印刷版：一般 k，界在 ℚ 中陈述。字面反例 n=1、k=1、f=2，集 {[1],[-1]} 两两 unbiased，第一界右端为 0，2≤0 为假。出处 [Corollary 10, BKR] 应有额外假设（如 n≥2），印刷版未写。已 refute。",
+  "text": "在 n=k=1 时，两矩阵 [1]、[−1] 满足无偏定义，f=2，而 (n−1)(n+4)/6=0。应限制为非平凡权。",
   "checks": {
    "lean": true,
    "python": true,
@@ -1891,7 +1873,7 @@
   "paper": "1803.11245",
   "sev": "笔误",
   "title": "Section 2, backward-search update",
-  "text": "按论文第2节的BWT后向搜索更新，在 T=P=[1,1,2]、i=1 时，区间应为 [1,2)，按印刷公式计算为 [3,2)。",
+  "text": "T=P=(1,1,2)，加入末尾0后，搜索后缀(1,2)的区间为[2,3)，向前扩展1得到[1,2)（0 起始、右端开）。正确 C(1)=1，印刷用 C(2)=3，按同样的 rank 计算得到[3,4)，错误。",
   "checks": {
    "lean": true,
    "python": true,
@@ -2065,24 +2047,6 @@
   "issue": 2789,
   "at": "2026-12-14T02:16:55Z",
   "doi": "10.5802/aif.2746"
- },
- {
-  "paper": "2105.10147",
-  "sev": "笔误",
-  "title": "Example after Theorem th-css (listed=generated)",
-  "text": "按例中自身标号读法：印刷列表第 k 条 f_k（k=1..5）应等于定理公式生成的 n=k 序列（f_n=f+n·x_{π(1)}）。核对首条 i=5：列表值1，公式生成值2（decide 确认不等），且 i≥15 处与各 n 生成均不一致，故 refute。疑似例中序列计算错误；列表族本身为 CSS 见 claim_8（已冻结 proved）。",
-  "checks": {
-   "lean": true,
-   "python": true,
-   "version": true,
-   "human": false,
-   "author": false
-  },
-  "source": "desk",
-  "ref": "A3351.claim_7",
-  "issue": 3351,
-  "at": "2026-12-14T02:16:55Z",
-  "doi": "10.1007/s10623-022-01112-5"
  },
  {
   "paper": "2101.04698",
@@ -2304,7 +2268,7 @@
   "paper": "2004.08743",
   "sev": "笔误",
   "title": "Theorem 2.7 [PDF p. 9, TeX Theorem 7 lines 449–450, bounds n and n−1, distinct from Eq. (2.19)]",
-  "text": "第 9 页定理 2.7，源码 Theorem 7 第 449–450 行，两和分别为 m=1 到 n 和 m=0 到 n−1。实 λ、整数 k、n≥0。n=0 两和均空而左侧为 1。上限 n+1 属于式 (2.19) 第 435 行，已另外证明其系数恒等式及与定理相差的末项，未移用到定理。",
+  "text": "n=0、λ=k=1 时，定理右边的和为空等于0，左边1；前面的式(2.19)给出了正确的求和上限 n+1。",
   "checks": {
    "lean": true,
    "python": true,
@@ -2322,7 +2286,7 @@
   "paper": "1908.06587",
   "sev": "轻微",
   "title": "Theorem 2.1, including (23)",
-  "text": "对非零实 λ、任意实 x 及 n≥0，断言 (25) 导出的和式，以及所有 r≥1 的 (23)。后者为 (21) 及 (22) 比较同阶系数再除以 2ⁿ。B* 按第 1 页 (1) 的一次幂，常数为 1/2，故 n=0,r=1 并无矛盾，r=2 才给出 1=2。",
+  "text": "n=0、r=2、λ=1 时，(23)左边1、右边2。错误来自将 r 阶 Bernoulli 生成函数误用一阶多项式。",
   "checks": {
    "lean": true,
    "python": true,
@@ -2460,24 +2424,6 @@
   "issue": 2393,
   "at": "2026-12-12T07:18:19Z",
   "doi": "10.1090/bull/1539"
- },
- {
-  "paper": "2509.20794",
-  "sev": "笔误",
-  "title": "Theorem 17 proof immediately after (36), one coefficient",
-  "text": "从一坐标码直接计数，左系数是 1，照印右系数是 1/2。",
-  "checks": {
-   "lean": true,
-   "python": true,
-   "version": true,
-   "human": false,
-   "author": false
-  },
-  "source": "desk",
-  "ref": "A2000.claim_1",
-  "issue": 2000,
-  "at": "2026-12-12T07:18:19Z",
-  "doi": "10.1007/s10623-026-01951-6"
  },
  {
   "paper": "2611.16828",
