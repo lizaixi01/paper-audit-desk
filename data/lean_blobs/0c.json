@@ -35124,13 +35124,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper (arXiv:2003.00398v1), eq. (16) / Lemma in §2 and its use in §3:\n#   Gamma_lambda(s) = lambda^(-s) * Gamma(s) * Gamma(1/lambda - s) / Gamma(1/lambda)\n#   for 0 < Re(s) < 1/lambda, analytically continued away from poles.\n# §3, after (3.4) in the printed numbering, asserts symmetry of\n#   lambda^(-s) * Gamma_lambda(s)   under  s -> 1/lambda - s,\n# i.e.  lambda^(-s) Gamma_lambda(s)\n#     = lambda^(-(1/lambda-s)) Gamma_lambda(1/lambda-s).\n\nlam = Fraction(1, 3)          # 0 < lambda < 1, as in the Lean refutation\ns = Fraction(1, 1)            # s = 1\nparam = 1 / lam               # 1/lambda = 3\nt = param - s                 # 1/lambda - s = 2\n\nassert 0 < lam < 1\nassert 0 < s < param          # in the initial strip\n# regularity: s, t are positive integers, hence not 0,-1,-2,...,\n# and param-s = t, param-t = s likewise; Gamma has no poles there.\n\ndef gamma_int(n: int) -> Fraction:\n    \"\"\"Gamma(n) = (n-1)! for positive integer n, exactly (paper eq. (1-1)).\"\"\"\n    assert n >= 1 and Fraction(n) == n\n    return Fraction(factorial(n - 1), 1)\n\ndef dgamma(lam: Fraction, x: Fraction) -> Fraction:\n    \"\"\"Gamma_lambda(x) by eq. (16), for integer x with 0 < x < 1/lam.\n       All powers are integer powers, hence exact with Fraction.\"\"\"\n    xi = int(x)\n    pi = int(1 / lam)\n    assert x.denominator == 1 and 0 < xi < pi\n    return lam ** (-xi) * gamma_int(xi) * gamma_int(pi - xi) / gamma_int(pi)\n\n# Gamma_lambda values, also checkable from eq. (19): Gamma_lambda(1)=1/(1-lambda)\ng_s = dgamma(lam, s)   # lambda^{-1} * Gamma(1)*Gamma(2)/Gamma(3)\ng_t = dgamma(lam, t)   # lambda^{-2} * Gamma(2)*Gamma(1)/Gamma(3)\nassert g_s == Fraction(3, 2), g_s     # 3 * 1 * 1 / 2\nassert g_t == Fraction(9, 2), g_t     # 9 * 1 * 1 / 2\n\n# Both sides of the printed symmetry claim, exactly:\nleft = lam ** (-int(s)) * g_s         # lambda^{-s} Gamma_lambda(s)\nright = lam ** (-int(t)) * g_t        # lambda^{-(1/lambda-s)} Gamma_lambda(1/lambda-s)\n\nprint(f\"lambda = {lam}, s = {s}, 1/lambda = {param}, 1/lambda - s = {t}\")\nprint(f\"Gamma_lambda(s)       = {g_s}\")\nprint(f\"Gamma_lambda(1/lambda-s) = {g_t}\")\nprint(f\"left  = lambda^(-s) * Gamma_lambda(s) = {left}\")\nprint(f\"right = lambda^(-(1/lambda-s)) * Gamma_lambda(1/lambda-s) = {right}\")\nprint(f\"right - left = {right - left}\")\n\nif left == right:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"The two sides differ, so the printed symmetry fails on this instance.\")\n    print(\"CONFIRMED\")",
+     "output": "lambda = 1/3, s = 1, 1/lambda = 3, 1/lambda - s = 2\nGamma_lambda(s)       = 3/2\nGamma_lambda(1/lambda-s) = 9/2\nleft  = lambda^(-s) * Gamma_lambda(s) = 9/2\nright = lambda^(-(1/lambda-s)) * Gamma_lambda(1/lambda-s) = 81/2\nright - left = 36\nThe two sides differ, so the printed symmetry fails on this instance.\nCONFIRMED\n",
+     "reused_from": "A3917.claim_33"
     },
     "fact": "按印刷版 Symmetry in §3 after (3.4)：按印刷版负号写在延拓后的正则域上。取 λ=1/3、s=1，反射到 2，两点都在原带内。负指数的两个值不同。正指数的正确对称性已按引理 2.1 单列并证明。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4028.claim_2": {

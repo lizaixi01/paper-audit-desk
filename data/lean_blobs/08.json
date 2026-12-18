@@ -11585,13 +11585,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom math import comb,factorial\n# Exact arithmetic in Q(sqrt(5)), pair (constant,sqrt coefficient).\ndef add(x,y):return (x[0]+y[0],x[1]+y[1])\ndef neg(x):return (-x[0],-x[1])\ndef mul(x,y):return (x[0]*y[0]+5*x[1]*y[1],x[0]*y[1]+x[1]*y[0])\ndef sc(n,x):return (n*x[0],n*x[1])\ndef inv(x):\n    den=x[0]**2-5*x[1]**2\n    assert den!=0\n    return (x[0]/den,-x[1]/den)\ndef powq(x,n):\n    if n<0:return powq(inv(x),-n)\n    out=(Q(1),Q(0))\n    for _ in range(n):out=mul(out,x)\n    return out\ndef sumq(xs):\n    t=(Q(0),Q(0))\n    for x in xs:t=add(t,x)\n    return t\na=(Q(1,2),Q(1,2))\nb=(Q(1,2),Q(-1,2))\nc=(Q(0),Q(1,2))\nassert add(a,b)==(1,0) and mul(a,b)==(-1,0) and sc(2,c)==add(a,neg(b))\ndef fib(j):return mul(add(powq(a,j),neg(powq(b,j))),inv(add(a,neg(b))))\ndef y1(n,k):return Q(sum(comb(k,i)*i**n for i in range(k+1)),factorial(k))\nn,k=1,2\nlhs=sumq(sc(comb(k,i),powq(add(sc(i,a),sc(k-i,b)),n)) for i in range(k+1))\nrhs=sc(factorial(k),sumq(sc(comb(n,j)*y1(n-j,k),mul(powq(sc(2,c),n-j),add(mul(fib(j),add(a,neg(sc(2*k**j,c)))),fib(j-1)))) for j in range(n+1)))\nassert lhs==(4,0) and rhs==(2,-2) and lhs!=rhs\nprint('n=1,k=2; LHS=',lhs,'RHS=',rhs,'(constant, coefficient of sqrt(5))')\nprint('CONFIRMED')\n",
+     "output": "n=1,k=2; LHS= (Fraction(4, 1), Fraction(0, 1)) RHS= (Fraction(2, 1), Fraction(-2, 1)) (constant, coefficient of sqrt(5))\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 16：设 $a,b,c\\in\\mathbb{R}$ 同 Theorem 15，Fibonacci 数 $f_m=(a^m-b^m)/(a-b)$（对所有 $m\\in\\mathbb{Z}$ 定义，使 $m\\ge 0$ 与生成函数 $\\frac{e^{at}-e^{bt}}{a-b}$ 一致且 $f_{-1}=1$）。按印刷版陈述对任意 $n,k\\in\\mathbb{N}_0$ 有 $L_n^{(k)}=k!\\sum_{j=0}^n\\binom{n}{j}(2c)^{n-j}y_1(n-j,k;1)(f_j(a-2ck^j)+f_{j-1})$。注：证明第 1584 行展",
+    "fact": "按印刷公式和实际 Lean 见证 n=1,k=2,a=(1+√5)/2,b=(1−√5)/2,c=√5/2，左侧 L₁⁽²⁾=4，右侧精确为2−2√5，不等。旧同源记录中的 n=2,k=1 和另一公式的数值不适用于这条。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3074.claim_31": {
@@ -12037,21 +12038,30 @@
      {
       "provider": "deepseek",
       "model": "deepseek-v4.1-flash",
-      "severity": "轻微",
-      "reason": "印刷版 Theorem 11 proof, intermediate shifts with j ≥ 2 的断言不成立：若非星族经 2 向 1 移位形成以 1 为中心的星，按文中只用目标≥2 的移位直到稳定。原文断言 C 及 [r+1] 去掉 2 都在所得族中，补入所有含 1、2 的集合后包含核心。n=7、r=3，取 {134,235,245}（三位数表示集合），先 4→2，再 5→3，稳定后为 {123,235,234}，缺 134。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+      "severity": "实质性",
+      "reason": "印刷版 Theorem 11 proof, intermediate shifts with j ≥ 2 不成立：若非星族经 2 向 1 移位形成以 1 为中心的星，按文中只用目标≥2 的移位直到稳定。原文断言 C 及 [r+1] 去掉 2 都在所得族中，补入所有含 1、2 的集合后包含核心。n=7、r=3，取 {134,235,245}（三位数表示集合），先 4→2，再 5→3，稳定后为 {123,235,234}，缺 134。；该结论为主定理或主定理依赖的关键结论，属实质性。",
+      "reused_from": "A3918.claim_28",
+      "identical_evidence_sha256": "c8fb15b2c673e5d66d468413cda704045739c40498f8d502a154e09840c71cfb",
+      "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
      },
      {
       "provider": "openai",
       "model": "gpt-6",
       "severity": "笔误",
-      "reason": "取 n=7、r=3 和族 {{1,3,4},{2,3,5},{2,4,5}}。允许把元素下移到 2 时，合法移位后的稳定族可缺少 {1,3,4}。把下移目标限制到 j≥3，左右两类集合与 {1,2} 的交保持不变，原证明选取所需最早集合的步骤可继续。"
+      "reason": "取 n=7、r=3 和族 {{1,3,4},{2,3,5},{2,4,5}}。允许把元素下移到 2 时，合法移位后的稳定族可缺少 {1,3,4}。把下移目标限制到 j≥3，左右两类集合与 {1,2} 的交保持不变，原证明选取所需最早集合的步骤可继续。",
+      "reused_from": "A3918.claim_28",
+      "identical_evidence_sha256": "c8fb15b2c673e5d66d468413cda704045739c40498f8d502a154e09840c71cfb",
+      "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
      },
      {
       "provider": "google",
-      "model": "gemini-4-hydrogen",
+      "model": "gemini-4-hydrogen-high",
       "severity": "笔误",
-      "reason": "按原文 2 ≤ j < i ≤ n 移位确实不成立（如 n=7, r=3 时 F={{1,3,4},{2,3,5},{2,4,5}} 经 4→2、5→3 稳定为 {{1,2,3},{2,3,5},{2,3,4}}，缺 {1,3,4}）。但将下移目标局部修正为 3 ≤ j < i ≤ n 即可修复，且原证明紧接着从存在 G∩{1,2}={1} 推出 {1,3,…,r+1} ∈ F'₁（而非 {1,2,…,r}），正表明其本意是不对 1,2 进行移位；在 3 ≤ j < i ≤ n 下各集合与 {1,2} 的交保持不变，C={2,3,…,r+1} 与 {1,3,…,r+1} 均必在 F'₁ 中，原结论完全成立。",
-      "tiebreak": true
+      "reason": "Theorem 11 证明中将中间移位范围写为 2 ≤ j < i ≤ n，使得原本与 {1,2} 交为 {1} 的集合可下移至 2（如 n = 7, r = 3 时，{{1,3,4},{2,3,5},{2,4,5}} 经 4 → 2 与 5 → 3 移位后稳定为 {{1,2,3},{2,3,5},{2,3,4}}，缺失 {1,3,4}）。但原文紧接其后由存在 G ∈ ℱ₁ 满足 G ∩ {1,2} = {1} 直接推出 {1,3,…,r+1} ∈ ℱ′₁，明确要求移位保持各集合与 {1,2} 的交不变；只需将指标下界局部修正为 3 ≤ j < i ≤ n，两类集合即可各自在 {3,…,n} 上移位得到 C = {2,3,…,r+1} 与 {1,3,…,r+1}，再并入含 {1,2} 的集合即包含核心，原证明后续步骤完全成立，故判为 misprint。",
+      "tiebreak": true,
+      "reused_from": "A3918.claim_28",
+      "identical_evidence_sha256": "c8fb15b2c673e5d66d468413cda704045739c40498f8d502a154e09840c71cfb",
+      "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
      }
     ],
     "scale": 3,
@@ -12060,13 +12070,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "import itertools\n\nn, r = 7, 3\nassert 2 <= r and 2 * r < n\n\nF = frozenset({frozenset({1, 3, 4}), frozenset({2, 3, 5}), frozenset({2, 4, 5})})\nassert all(len(a) == r and a <= set(range(1, n + 1)) for a in F)\nassert all(not a.isdisjoint(b) for a in F for b in F)\nassert not any(all(x in a for a in F) for x in range(1, n + 1))\n\ndef move_f(i, j, fam):\n    res = set()\n    for s in fam:\n        if i in s and j not in s:\n            shifted = (s - {i}) | {j}\n            res.add(shifted if shifted not in fam else s)\n        else:\n            res.add(s)\n    return frozenset(res)\n\nF_21 = move_f(2, 1, F)\nassert all(1 in a for a in F_21)\n\nF1 = move_f(4, 2, F)\nG = move_f(5, 3, F1)\nis_shifted = all(move_f(i, j, G) == G for j in range(2, n) for i in range(j + 1, n + 1))\nassert is_shifted is True\n\nspecial_c = frozenset(range(2, r + 2))\nmissing = frozenset(range(1, r + 2)) - {2}\ncore_fam = frozenset(frozenset(c) for c in itertools.combinations(range(1, r + 2), r))\npair_fam = frozenset(frozenset(c) for c in itertools.combinations(range(1, n + 1), r) if 1 in c and 2 in c)\n\nassert special_c in G\nassert missing not in G\nassert missing in core_fam\nassert not (core_fam <= (G | pair_fam))\nprint(f\"n={n}, r={r}, shifted={is_shifted}, G={sorted(sorted(s) for s in G)}, missing={sorted(missing)}\")\nprint(\"CONFIRMED\")\n",
+     "output": "n=7, r=3, shifted=True, G=[[1, 2, 3], [2, 3, 4], [2, 3, 5]], missing=[1, 3, 4]\nCONFIRMED\n",
+     "reused_from": "A3918.claim_28",
+     "evidence_review": "唯一差别是 Lean maxHeartbeats 选项。"
     },
-    "fact": "按印刷版 Theorem 11 proof, intermediate shifts with j ≥ 2：若非星族经 2 向 1 移位形成以 1 为中心的星，按文中只用目标≥2 的移位直到稳定。原文断言 C 及 [r+1] 去掉 2 都在所得族中，补入所有含 1、2 的集合后包含核心。n=7、r=3，取 {134,235,245}（三位数表示集合），先 4→2，再 5→3，稳定后为 {123,235,234}，缺 134。",
-    "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "fact": "取 n=7、r=3 与 3-一致相交非星族 F={{1,3,4},{2,3,5},{2,4,5}}。经 2->1 移位后所有集合均含 1。按文中允许 j>=2 的移位，先做 4->2 得 {{1,2,3},{2,3,5},{2,4,5}}，再做 5->3 得 G={{1,2,3},{2,3,5},{2,3,4}}。G 对所有 2<=j<i<=7 稳定，但缺少 {1,3,4}，补入含 {1,2} 的集合后仍不包含 C([4],3)。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3079.claim_3": {
@@ -36648,13 +36661,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent verification of the counterexample to A3777.claim_8\n(Remark after Theorem 6.1, arXiv:2603.04912v4).\n\nPaper claim:\n  If degenerate 2-edges are not allowed, the maximum edge number |E1| + |E2|\n  of a limited augmented 5 x 4 bipartite graph without generalized C4-cycles\n  can only reach 11.\n\nCounterexample:\n  A limited augmented 5 x 4 bipartite graph (|E1| = z(5, 4) = 10) using only\n  nondegenerate 2-edges with |E2| = 2, giving |E1| + |E2| = 12 > 11, and\n  containing no generalized C4-cycles under Definition 2.1.\n\"\"\"\n\nfrom itertools import combinations\n\n\ndef has_classical_c4(m, n, E1):\n    \"\"\"Condition 1: check for any i1 != i2 in [m], j1 != j2 in [n] with all 4 cells in E1.\"\"\"\n    for i1, i2 in combinations(range(m), 2):\n        for j1, j2 in combinations(range(n), 2):\n            if ((i1, j1) in E1 and (i1, j2) in E1 and\n                    (i2, j1) in E1 and (i2, j2) in E1):\n                return (i1, i2, j1, j2)\n    return None\n\n\ndef verify_zarankiewicz_5_4(E1_example):\n    \"\"\"\n    Verify z(5, 4) = 10:\n      - Upper bound: for any C4-free 5x4 bipartite graph, sum_i C(d_i, 2) <= C(4, 2) = 6,\n        and 2*d <= C(d, 2) + 3 for all integers d >= 0, so 2*|E1| <= 6 + 5*3 = 21,\n        hence |E1| <= 10.\n      - Lower bound: E1_example has 10 edges and is C4-free.\n    \"\"\"\n    for d in range(5):\n        assert 2 * d <= d * (d - 1) // 2 + 3\n    assert len(E1_example) == 10\n    assert has_classical_c4(5, 4, E1_example) is None\n    return 10\n\n\ndef verify_augmented_graph(m, n, E1, E2, require_nondegenerate=True):\n    \"\"\"Verify augmented bipartite graph conditions (Section 2 & Definition 2.1).\"\"\"\n    for i, j in E1:\n        assert 0 <= i < m and 0 <= j < n\n    for c1, c2 in E2:\n        for i, j in (c1, c2):\n            assert 0 <= i < m and 0 <= j < n\n        assert c1 != c2, f\"Invalid 2-edge with identical cells: {(c1, c2)}\"\n        if require_nondegenerate:\n            assert c1[0] != c2[0] and c1[1] != c2[1], f\"Degenerate 2-edge: {(c1, c2)}\"\n\n    # Simplicity condition (S): no 2-edge overlaps with any 1-edge or other 2-edge on a cell\n    seen_2edge_cells = set()\n    for c1, c2 in E2:\n        for c in (c1, c2):\n            assert c not in E1, f\"2-edge cell {c} overlaps with E1\"\n            assert c not in seen_2edge_cells, f\"2-edge cell {c} overlaps with another 2-edge\"\n            seen_2edge_cells.add(c)\n\n    occupied = set(E1) | seen_2edge_cells\n\n    # Condition 1: no classical C4 in E1\n    c4 = has_classical_c4(m, n, E1)\n    assert c4 is None, f\"Condition 1 violated: classical C4 at {c4}\"\n\n    # Condition 2: for any nondegenerate 2-edge (i, j; k, l), not both (i, l) and (k, j) occupied\n    for (i, j), (k, l) in E2:\n        if i != k and j != l:\n            assert not ((i, l) in occupied and (k, j) in occupied), (\n                f\"Condition 2 violated for 2-edge {((i, j), (k, l))}: \"\n                f\"both {(i, l)} and {(k, j)} are occupied\"\n            )\n\n    # Condition 3: for any 2-edge (i, j; p, q) and any cell (k, l) with\n    # k not in {i, p} and l not in {j, q}, the five cells\n    # (k, l), (k, j), (k, q), (i, l), (p, l) cannot all be occupied\n    # (and for nondegenerate 2-edges, these 5 cells must be pairwise distinct).\n    for c1, c2 in E2:\n        for (i, j), (p, q) in ((c1, c2), (c2, c1)):\n            nondeg = (i != p and j != q)\n            for k in range(m):\n                if k == i or k == p:\n                    continue\n                for l in range(n):\n                    if l == j or l == q:\n                        continue\n                    five = [(k, l), (k, j), (k, q), (i, l), (p, l)]\n                    if nondeg and len(set(five)) != 5:\n                        continue\n                    assert not all(cell in occupied for cell in five), (\n                        f\"Condition 3 violated for 2-edge {((i, j), (p, q))} \"\n                        f\"and cell {(k, l)}: five cells {five} all occupied\"\n                    )\n\n\ndef main():\n    m, n = 5, 4\n    E1 = {\n        (0, 1), (0, 3),\n        (1, 0), (1, 3),\n        (2, 1), (2, 2),\n        (3, 0), (3, 2),\n        (4, 0), (4, 1),\n    }\n    E2 = [\n        ((0, 0), (1, 2)),\n        ((2, 3), (3, 1)),\n    ]\n\n    z_5_4 = verify_zarankiewicz_5_4(E1)\n    assert len(E1) == z_5_4, \"Graph is not limited (|E1| != z(5, 4))\"\n\n    verify_augmented_graph(m, n, E1, E2, require_nondegenerate=True)\n\n    total_edges = len(E1) + len(E2)\n    assert total_edges == 12 and total_edges > 11\n\n    print(f\"z(5, 4) = {z_5_4}\")\n    print(f\"|E1| = {len(E1)}, |E2| = {len(E2)} (all nondegenerate), total = {total_edges} > 11\")\n    print(\"No classical or generalized C4-cycles found.\")\n    print(\"CONFIRMED\")\n\n\nmain()",
+     "output": "z(5, 4) = 10\n|E1| = 10, |E2| = 2 (all nondegenerate), total = 12 > 11\nNo classical or generalized C4-cycles found.\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Remark after Theorem 6.1：Theorem 6.1 证明后那段 Remark 里的一句：不允许退化 2-边时，不含广义 C4 的 5×4 受限增广二部图的边数 |E₁|+|E₂| 最大只能到 11。读法：「最大值只能到 11」= 这个最大值等于 11，写成 zLnd 5 4 = 11，和 Theorem 3.1–7.1 用 z_L 的写法同一个样子。zLnd m n 就是 Definition 2.1 的 z_L(m,n)（|E₁| = z(m,n)、无广义 C4 时 |E₁|+|E₂| 的最大值，用 sSup 表示）再加一个条件 allNondeg：E₂ 里每",
+    "fact": "在5×4有限增广二分图中，取10条1-边与2条非退化2-边{(0,0),(1,2)}、{(2,3),(3,1)}，无广义C4圈且总边数达12>11。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4061.claim_44": {
@@ -41318,13 +41332,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nL=(0,1)\nop=min\nassert all(op(a,b)==op(b,a) and op(op(a,b),c)==op(a,op(b,c)) for a,b,c in product(L,repeat=3))\nassert all(op(a,x)<=op(b,x) and op(x,a)<=op(x,b) for a,b,x in product(L,repeat=3) if a<=b)\ne1=a=e2=1\nassert all(op(e1,x)==x for x in L if x<=a) and all(op(e2,x)==x for x in L if a<=x)\nwitnesses=[(e,t) for e,t in product(L,repeat=2) if e<t and all(op(e,x)==x for x in L if x<=t) and all(op(x,1)==x for x in L if t<=x)]\nassert not witnesses\nprint('two-element lattice meet is 2-uninorm with e1=a=e2=1; strict uni-nullnorm witnesses:',witnesses)\nprint('CONFIRMED')\n",
+     "output": "two-element lattice meet is 2-uninorm with e1=a=e2=1; strict uni-nullnorm witnesses: []\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Remark 2.2 (i)：上中性元是顶元的 2-uninorm 必为 uni-nullnorm。定义 2.6 要求下中性元严格小于分界点，二元链上的交运算给出反例。",
+    "fact": "二元链交运算满足 2-uninorm 公理，e₁=a=e₂=1。严格的 uni-nullnorm 要求 e<a，二元链唯一候选 e=0,a=1，而交(0,1)=0≠1，因此不存在。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A5169.claim_11": {

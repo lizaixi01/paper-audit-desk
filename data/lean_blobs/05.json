@@ -29552,7 +29552,7 @@
       "provider": "openai",
       "model": "gpt-6",
       "severity": "笔误",
-      "reason": "n=5、k=3 时印出的两侧分别为 −43/1250 与 −23/1250。提取公共因子后，平方项贡献 (k+1)²/(k+2)=k+1/(k+2)，所以括号内的 2k+1 应为 k。改回正确系数只会降低下一步用于证明负性的表达式。"
+      "reason": "直接提取 1/(n²(k+2)) 后，(k+1)²/(k+2)=k+1/(k+2)，n(k−1)/(n−1)=(k−1)+(k−1)/(n−1)。印式 2k+1 应为 2k−1。n=5,k=3 时左侧−43/1250，右侧−23/1250，修正后相等且下一步负性得到更强上界，属局部符号笔误。"
      },
      {
       "provider": "google",
@@ -29568,13 +29568,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import combinations\nV=range(5)\nE=set(combinations(V,2))-{(0,1),(0,2),(3,4)}\ndegrees=[sum(v in e for e in E) for v in V]\nassert degrees==[2,3,3,3,3]\nn,k=len(degrees),max(degrees)\nlhs=Q(-2,n*(k+2))+Q(1,n*n)*Q(k+1,k+2)**2+Q(k-1,n*(n-1)*(k+2))\nrhs=Q(1,n*n*(k+2))*(-2*n+2*k+1+Q(1,k+2)+Q(k-1,n-1))\ncorrect=Q(1,n*n*(k+2))*(-2*n+2*k-1+Q(1,k+2)+Q(k-1,n-1))\nassert lhs==Q(-43,1250) and rhs==Q(-23,1250) and rhs-lhs==Q(2,125)\nassert correct==lhs\nprint('degrees',degrees,'printed lhs,rhs',lhs,rhs,'corrected',correct)\nprint('CONFIRMED')\n",
+     "output": "degrees [2, 3, 3, 3, 3] printed lhs,rhs -43/1250 -23/1250 corrected -43/1250\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Unique minimum degree, factorization of P(c), p. 6：保持原文括号内的 −2n+2k+1。举上述度为 2、3、3、3、3 的图，等号右端比左端多出 2/(n²(k+2))。",
-    "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "fact": "同一五点图 n=5,k=3，左侧−43/1250，印刷右侧−23/1250。提公因子后平方项给出 k+1/(k+2)，第三项给出 (k−1)+(k−1)/(n−1)，因此括号中的2k+1应为2k−1，正确右侧与左侧一致。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3835.claim_34": {

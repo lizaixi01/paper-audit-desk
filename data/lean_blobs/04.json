@@ -37940,13 +37940,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nfrom math import comb\nn,k,q,t=5,3,2,3\nF=[frozenset(a) for a in combinations(range(1,5),k)]\nassert all(len(A&B)>=q for A in F for B in F)\nassert n>2*k-q and k>q>=1 and t>=2\nlhs=t*len(F)\nrhs=max(comb(n,k)-sum(comb(k,i)*comb(n-k,k-i) for i in range(q))+t-1,t*comb(n-q,k-q))\nassert lhs==12 and rhs==9 and lhs>rhs\nprint('three identical families of all triples in [4], lhs',lhs,'printed upper bound',rhs)\nprint('CONFIRMED')\n",
+     "output": "three identical families of all triples in [4], lhs 12 printed upper bound 9\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Problem 4.4 · p. 10：按所问的全称上界立题。n=5、k=3、q=2、t=3 时三个族各取 [4] 的全部三元集，总数 12 超过两项最大值 9。",
+    "fact": "n=5,k=3,q=2,t=3，三族均取 [4] 上全部三元集，任意两个交至少2点，大小总和12；印式右边最大值9。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4128.claim_1": {

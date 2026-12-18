@@ -17637,13 +17637,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# The linear coefficient of 1/(1+a*t+...) is -a.\n# W has denominator sum t^(3*j)/(3*j)!, so a=0.\n# Printed r=1, alpha=1 gives the reciprocal of exp(t), with a=1.\nfrom math import factorial\nn=1\na3=(1 if n%3==0 else 0)\na1=(1 if n%1==0 else 0)\nordinary=factorial(n)*(-a3)\nprinted=factorial(n)*(-a1)\nassert ordinary==0 and printed==-1 and ordinary!=printed\nprint('ordinary W_1=',ordinary,'printed W_{1,1}^{(1)}=',printed)\nprint('CONFIRMED')\n",
+     "output": "ordinary W_1= 0 printed W_{1,1}^{(1)}= -1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 §5, specialization following (5)：依原式保留右侧首下标 1，左侧为引言的普通 W。代入 n=1，右侧是 exp(−t) 的一次导数 −1，左侧为 0。",
+    "fact": "普通 Lehmer–Euler 的生成函数分母只含次数3的倍数，W₁=0；印刷右侧首下标1且 α=1 时生成函数为 exp(−t)，一次系数为−1。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3308.claim_14": {
@@ -34507,13 +34508,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nimport math\n\n# Counterexample instance from the Lean refutation of claim_19:\n#   lambda = 1/2, z = 1.\n# Paper definitions used (arXiv:2003.00398v1, Sec. 2):\n#   (2.16) Gamma_lambda(s) = lambda^{-s} Gamma(s) Gamma(1/lambda-s)/Gamma(1/lambda)\n#   (2.19) Gamma_lambda(1) = 1/(1-lambda)\n#   (1.1-1) Gamma(n) = (n-1)!\n# Printed (2.22), second line:\n#   1/Gamma_lambda(z) =\n#     lambda^z z (1/lambda-z) Gamma(1/lambda)\n#     * lim_{m->infty} prod_{n=1}^m [ m^{-1/lambda}\n#         (1+z/n)(1+(1/lambda-z)/n) ]\n\nlam = Fraction(1, 2)\nz = Fraction(1, 1)\ninv_lam = 1 / lam\nother = inv_lam - z\nassert 0 < lam < 1\nassert inv_lam == 2 and other == 1\n\n# Ordinary gamma values at positive integers, exactly: Gamma(1)=0!=1, Gamma(2)=1!=1.\ngamma_1 = Fraction(math.factorial(0), 1)   # Gamma(1)\ngamma_2 = Fraction(math.factorial(1), 1)   # Gamma(2) = Gamma(1/lambda)\n\n# LHS by (2.16): Gamma_{1/2}(1)\n#   = (1/2)^{-1} * Gamma(1)*Gamma(1)/Gamma(2) = 2.\ngamma_lam_z = (lam ** (-1)) * gamma_1 * gamma_1 / gamma_2\nlhs = 1 / gamma_lam_z\n# Cross-check by (2.19): Gamma_lambda(1) = 1/(1-lambda) = 2.\nlhs_by_219 = 1 - lam\nassert gamma_lam_z == 2 and lhs == Fraction(1, 2) == lhs_by_219\n\n# Coefficient on the printed RHS:\n#   lambda^z * z * (1/lambda-z) * Gamma(1/lambda)\ncoef = (lam ** 1) * z * other * gamma_2\nassert coef == Fraction(1, 2)\n\ndef approx_term(m):\n    \"\"\"Exact m-th approximant on the printed RHS (before the limit).\"\"\"\n    assert m >= 1\n    # m^{-1/lambda} = m^{-2}, exactly as a Fraction (power of an integer).\n    factor_outside = Fraction(1, m ** 2)\n    prod = Fraction(1, 1)\n    for n in range(1, m + 1):\n        prod *= factor_outside * (1 + z / n) * (1 + other / n)\n    return coef * prod\n\ndef closed_form(m):\n    \"\"\"Telescoping check: prod_{n=1}^m (1+1/n) = m+1, hence for z=other=1\n       A_m = (1/2) * m^{-2m} * (m+1)^2 exactly.\"\"\"\n    telescoped = Fraction(1, 1)\n    for n in range(1, m + 1):\n        telescoped *= 1 + Fraction(1, n)\n    assert telescoped == m + 1\n    return Fraction(1, 2) * Fraction((m + 1) ** 2, m ** (2 * m))\n\nprint(\"lambda = 1/2, z = 1, 1/lambda = 2, 1/lambda - z = 1\")\nprint(f\"Gamma(1) = {gamma_1}, Gamma(2) = {gamma_2}\")\nprint(f\"By (2.16): Gamma_lambda(1) = (1/2)^(-1)*Gamma(1)*Gamma(1)/Gamma(2) = {gamma_lam_z}\")\nprint(f\"By (2.19): Gamma_lambda(1) = 1/(1-lambda) = {gamma_lam_z}\")\nprint(f\"LHS 1/Gamma_lambda(z) = {lhs}\")\nprint(f\"Printed RHS coefficient lambda^z z (1/lambda-z) Gamma(1/lambda) = {coef}\")\nprint(\"Exact approximants A_m = coef * prod_{n=1}^m m^{-2}(1+1/n)^2 = (1/2)(m+1)^2/m^{2m}:\")\nfor m in range(1, 11):\n    a = approx_term(m)\n    assert a == closed_form(m)\n    print(f\"  m={m:2d}: A_m = {a}  (~{float(a):.6g})\")\n\n# Rigorous bound showing A_m -> 0, hence the printed RHS limit is 0, not 1/2.\n# For m >= 2: m+1 <= 2m, so (m+1)^2 <= 4m^2 <= 2m^3 <= 2*m^{2m-1}\n# (the last step since m^{2m-1} = m^3 * m^{2m-4} >= m^3).\n# Therefore A_m = (1/2)(m+1)^2/m^{2m} <= 1/m for all m>=2, so A_m -> 0.\nfor m in range(2, 50):\n    assert (m + 1) ** 2 <= 2 * m ** (2 * m - 1)\n    assert closed_form(m) <= Fraction(1, m)\n    assert closed_form(m) >= 0\nprint(\"Bound verified: for m>=2, 0 <= A_m <= 1/m (since (m+1)^2 <= 2*m^{2m-1}); hence A_m -> 0.\")\nprint(\"Thus printed RHS = coefficient * lim A_m = (1/2)*0 = 0, whereas LHS = 1/2.\")\nprint(\"The two sides differ on this instance: 1/2 != 0.\")\nprint(\"CONFIRMED\")",
+     "output": "lambda = 1/2, z = 1, 1/lambda = 2, 1/lambda - z = 1\nGamma(1) = 1, Gamma(2) = 1\nBy (2.16): Gamma_lambda(1) = (1/2)^(-1)*Gamma(1)*Gamma(1)/Gamma(2) = 2\nBy (2.19): Gamma_lambda(1) = 1/(1-lambda) = 2\nLHS 1/Gamma_lambda(z) = 1/2\nPrinted RHS coefficient lambda^z z (1/lambda-z) Gamma(1/lambda) = 1/2\nExact approximants A_m = coef * prod_{n=1}^m m^{-2}(1+1/n)^2 = (1/2)(m+1)^2/m^{2m}:\n  m= 1: A_m = 2  (~2)\n  m= 2: A_m = 9/32  (~0.28125)\n  m= 3: A_m = 8/729  (~0.0109739)\n  m= 4: A_m = 25/131072  (~0.000190735)\n  m= 5: A_m = 18/9765625  (~1.8432e-06)\n  m= 6: A_m = 49/4353564672  (~1.12551e-08)\n  m= 7: A_m = 32/678223072849  (~4.71821e-11)\n  m= 8: A_m = 81/562949953421312  (~1.43885e-13)\n  m= 9: A_m = 50/150094635296999121  (~3.33123e-16)\n  m=10: A_m = 121/200000000000000000000  (~6.05e-19)\nBound verified: for m>=2, 0 <= A_m <= 1/m (since (m+1)^2 <= 2*m^{2m-1}); hence A_m -> 0.\nThus printed RHS = coefficient * lim A_m = (1/2)*0 = 0, whereas LHS = 1/2.\nThe two sides differ on this instance: 1/2 != 0.\nCONFIRMED\n",
+     "reused_from": "A3917.claim_19"
     },
     "fact": "按印刷版 (2.9), second line as printed：按排版让 m^(−1/λ) 随 n 在每个因子出现，共乘 m 次。λ=1/2、z=1 时目标倒数非零，而此式极限为零。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4028.claim_3": {
@@ -35948,13 +35951,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\n\n# V = F2^3, elements are bit-tuples\ndef add_vec(x, y):\n    return tuple((a + b) % 2 for a, b in zip(x, y))\n\nV = list(product([0, 1], repeat=3))\nzero_vec = (0, 0, 0)\n\n# Dual V*: functionals f_a(x) = a.x (mod 2), a in F2^3\ndef apply_func(a, x):\n    return sum(ai * xi for ai, xi in zip(a, x)) % 2\n\nfunctionals = V[:]  # 8 functionals, including 0\n\n# Paper's Example: C0 = {0} union {ker f : f != 0}\n# Represent a subspace by its frozenset of vectors.\nzero_subspace = frozenset([zero_vec])\n\ndef phi(a):\n    \"\"\"Bijection V* -> C0: 0 |-> 0 subspace, f |-> ker f.\"\"\"\n    if a == zero_vec:\n        return zero_subspace\n    return frozenset(x for x in V if apply_func(a, x) == 0)\n\nC0 = [phi(a) for a in functionals]\n\n# Check the 7 nonzero kernels are distinct planes (dim 2), plus zero subspace\nassert len(set(C0)) == 8\nfor a in functionals:\n    if a != zero_vec:\n        assert len(phi(a)) == 4  # 2^2 elements, dimension 2\nassert len(zero_subspace) == 1\n\n# Inverse of phi on C0\ninv_phi = {phi(a): a for a in functionals}\n\n# boxsum transferred from addition of functionals, as in the paper\ndef boxsum(X, Y):\n    return phi(add_vec(inv_phi[X], inv_phi[Y]))\n\nidentity = zero_subspace\n\ndef element_order(X):\n    \"\"\"Smallest k >= 1 with k-fold boxsum of X equal to identity 0.\"\"\"\n    # k = 1 term is X itself\n    cur = X\n    k = 1\n    while cur != identity:\n        cur = boxsum(cur, X)\n        k += 1\n        if k > 100:\n            raise RuntimeError(\"order not found\")\n    return k\n\norders = []\nfor a in functionals:\n    X = phi(a)\n    o = element_order(X)\n    orders.append((a, X, o))\n    print(f\"functional {a}: codeword size={len(X)}, order={o}\")\n\nprint(f\"|C0| = {len(C0)}\")\nprint(\"Printed claim: every element has order 2 (expected orders all 2)\")\nactual_for_zero = element_order(identity)\nprint(f\"Order of identity element 0 (zero functional): expected 2 by printed claim, actual {actual_for_zero}\")\nnonzero_orders = [o for a, X, o in orders if a != zero_vec]\nprint(f\"Orders of the 7 nonzero elements: {nonzero_orders}\")\n\nfails = any(o != 2 for _, _, o in orders)\nif fails:\n    print(\"The printed statement 'every element of order two' fails: the identity has order 1, not 2.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")",
+     "output": "functional (0, 0, 0): codeword size=1, order=1\nfunctional (0, 0, 1): codeword size=4, order=2\nfunctional (0, 1, 0): codeword size=4, order=2\nfunctional (0, 1, 1): codeword size=4, order=2\nfunctional (1, 0, 0): codeword size=4, order=2\nfunctional (1, 0, 1): codeword size=4, order=2\nfunctional (1, 1, 0): codeword size=4, order=2\nfunctional (1, 1, 1): codeword size=4, order=2\n|C0| = 8\nPrinted claim: every element has order 2 (expected orders all 2)\nOrder of identity element 0 (zero functional): expected 2 by printed claim, actual 1\nOrders of the 7 nonzero elements: [2, 2, 2, 2, 2, 2, 2]\nThe printed statement 'every element of order two' fails: the identity has order 1, not 2.\nCONFIRMED\n",
+     "reused_from": "A3914.claim_21"
     },
     "fact": "按印刷版 Example 3.7, element orders (as printed)：单独检查末句中 every element of order two 的字面全称断言。通过文中的加法双射在三维对偶群上取零元，阶为 1。这里指出的是字面上缺少非零限制，群的阶及初等阿贝尔性质和论文主结论均不受影响。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4195.claim_2": {
