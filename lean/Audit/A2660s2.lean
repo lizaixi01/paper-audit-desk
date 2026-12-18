@@ -4,28 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2660s2
 
-def KGraph (n k : ℕ) : Type :=
-  { E : Finset (Finset (Fin n)) // ∀ e ∈ E, e.card = k }
+open Finset Filter Topology
 
-def deltaDeg (d n k : ℕ) (H : KGraph n k) : ℕ :=
-  (((Finset.powersetCard d Finset.univ).image
-    (fun S => (H.1.filter (fun e => S ⊆ e)).card)).min).getD 0
+def uniform {n : ℕ} (k : ℕ) (H : Finset (Finset (Fin n))) : Prop :=
+  ∀ A ∈ H, A.card = k
 
-noncomputable def nuStar {n k : ℕ} (H : KGraph n k) : ℝ :=
-  sSup {x : ℝ | ∃ w : Finset (Fin n) → ℝ,
-    (∀ e, 0 ≤ w e) ∧ (∀ e, w e ≤ 1) ∧
-    (∀ v : Fin n, ∑ e ∈ H.1.filter (fun e => v ∈ e), w e ≤ 1) ∧
-    x = ∑ e ∈ H.1, w e}
+def degree {n : ℕ} (H : Finset (Finset (Fin n))) (S : Finset (Fin n)) : ℕ :=
+  (H.filter fun A => S ⊆ A).card
 
-noncomputable def fThresh (d k n : ℕ) : ℕ :=
-  sInf {m : ℕ | ∀ H : KGraph n k,
-    m ≤ deltaDeg d n k H → (n : ℝ) / (k : ℝ) ≤ nuStar H}
+noncomputable def minimumDegree {n : ℕ} (H : Finset (Finset (Fin n))) (d : ℕ) : ℕ :=
+  sInf {j : ℕ | ∃ S : Finset (Fin n), S.card = d ∧ degree H S = j}
 
+def fractionalWeights {n : ℕ} (H : Finset (Finset (Fin n))) (w : Finset (Fin n) → ℝ) : Prop :=
+  (∀ A ∈ H, 0 ≤ w A ∧ w A ≤ 1) ∧
+  (∀ v : Fin n, ∑ A ∈ H.filter (fun A => v ∈ A), w A ≤ 1)
+
+noncomputable def fractionalNumber {n : ℕ} (H : Finset (Finset (Fin n))) : ℝ :=
+  sSup ((fun w : Finset (Fin n) → ℝ => ∑ A ∈ H, w A) '' {w | fractionalWeights H w})
+
+noncomputable def threshold (n k d : ℕ) : ℕ :=
+  sInf {b : ℕ | ∀ H : Finset (Finset (Fin n)), uniform k H →
+    b ≤ minimumDegree H d → (n : ℝ)/k ≤ fractionalNumber H}
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ k d : ℕ, 3 ≤ k → (k : ℤ) - 4 ≤ (d : ℤ) → (d : ℤ) ≤ (k : ℤ) - 1 →
-    Asymptotics.IsEquivalent Filter.atTop
-      (fun t : ℕ => (fThresh d k (k * t) : ℝ))
-      (fun t : ℕ => (1 - (((k : ℝ) - 1) / (k : ℝ)) ^ (k - d)) *
-        (Nat.choose (k * t - d) (k - d) : ℝ))
+  ∀ k d : ℕ, (3 ≤ k ∧ (k : ℤ)-4 ≤ (d : ℤ) ∧ d ≤ k-1) →
+    Tendsto (fun n : ℕ => (threshold n k d : ℝ) /
+      ((1-(((k : ℝ)-1)/k)^(k-d)) * (Nat.choose (n-d) (k-d) : ℝ))) atTop (nhds 1)
 
 end Audit.A2660s2

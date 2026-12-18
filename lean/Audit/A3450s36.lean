@@ -4,27 +4,26 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3450s36
 
-noncomputable def vH {V : Type} [Fintype V] (H : SimpleGraph V) : ℕ := Fintype.card V
+open Finset
 
-noncomputable def chromNum {V : Type} [Fintype V] (H : SimpleGraph V) : ℕ :=
-  H.chromaticNumber.toNat
+noncomputable def copies {h n : ℕ} (H : SimpleGraph (Fin h)) (G : SimpleGraph (Fin n))
+    [DecidableRel H.Adj] [DecidableRel G.Adj] : ℕ :=
+  (Finset.univ.filter fun f : Fin h ↪ Fin n => ∀ a b, H.Adj a b → G.Adj (f a) (f b)).card
 
-noncomputable def numCopies {V W : Type} [Fintype V] [Fintype W]
-    (H : SimpleGraph V) (G : SimpleGraph W) : ℕ :=
-  Set.ncard {K : SimpleGraph W | K ≤ G ∧ Nonempty (SimpleGraph.Iso H K)}
+def canDelete {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (k : ℕ) (b : ℝ) : Prop :=
+  ∃ Q : SimpleGraph (Fin n), ∃ _ : DecidableRel Q.Adj,
+    Q ≤ G ∧ Q.Colorable k ∧ ((G.edgeFinset \ Q.edgeFinset).card : ℝ) ≤ b
 
-noncomputable def numEdges {W : Type} [Fintype W] (G : SimpleGraph W) : ℕ :=
-  G.edgeSet.ncard
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (δ : ℝ), 0 < δ →
-    ∀ (m : ℕ) (H : SimpleGraph (Fin m)), 3 ≤ chromNum H →
+  ∀ (h : ℕ) (H : SimpleGraph (Fin h)) [DecidableRel H.Adj],
+    (3 : ℕ∞) ≤ H.chromaticNumber →
+    ∀ δ : ℝ, 0 < δ →
       ∃ ε : ℝ, 0 < ε ∧
-        ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
-          (numCopies H G : ℝ) ≤ ε * (n : ℝ) ^ (vH H) →
-          (1 - 1 / ((chromNum H : ℝ) - 1) - ε) * (Nat.choose n 2 : ℝ) ≤ (numEdges G : ℝ) →
-          ∃ G' : SimpleGraph (Fin n), G' ≤ G ∧
-            G'.Colorable (chromNum H - 1) ∧
-            ((numEdges G : ℝ) - (numEdges G' : ℝ)) ≤ δ * (n : ℝ) ^ 2
+        ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+          (1 - 1 / ((H.chromaticNumber.toNat : ℝ) - 1) - ε) * (Nat.choose n 2 : ℝ) ≤
+            (G.edgeFinset.card : ℝ) →
+          (copies H G : ℝ) ≤ ε * (n : ℝ)^h →
+          canDelete G (H.chromaticNumber.toNat-1) (δ * (n : ℝ)^2)
 
 end Audit.A3450s36
