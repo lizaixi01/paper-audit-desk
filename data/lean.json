@@ -119469,6 +119469,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7268": {
+   "id": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "issue": 7268,
+   "at": "2026-12-18T12:41:02Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -119937,7 +119953,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -128658,7 +128674,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    }
   },
@@ -129004,38 +129020,50 @@
    "ai_hunt": {
     "tries": 1
    },
-   "severity": "轻微",
+   "severity": "实质性",
    "ai_second": {
     "tries": 1
    },
    "judge_tries": 1,
    "judge": {
-    "severity": "轻微",
+    "severity": "实质性",
     "agree": true,
     "reasons": [
      {
-      "severity": "轻微",
-      "reason": "Identity 1.4 (id:kummer) is false as intended, e.g. for m=n=1 and q=1/2, and its proof's bracket manipulations drop a factor (the proof's Eq. (final) matches the printed identity, so this is not a mere misprint). It is an illustrative generated identity in the introduction/results, whereas the paper's main contribution in the abstract/introduction is the q-binomial finder method and the recovery of known identities such as q-Saalschütz and q-Suranyi, which do not depend on id:kummer. A corrected factor repairs this identity without affecting the main method/theorem, so the main theorem is unaffected.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "原文引言把 Identity 1.4 作为自动发现新恒等式的主要例子、第4.2节又声称算法输出它并给出推导。m=n=1、q=1/2 时 Python Fraction 独立算得 105/32 与 315/128，正缺少因子 (1−q²)⁻¹。证明第二步将 [A;2] 当作 [A+1;2] 消去，多次传递错误。此问题直接影响论文展示的原创恒等式与对应证明。期刊引言公式未改。"
      },
      {
-      "severity": "轻微",
-      "reason": "Identity 1.4 (eq. (5)) is genuinely false as printed: at m=n=1, q=1/2 the left side is 105/32 while the right side is 315/128, and in general LHS = RHS/(1-q^{2m}), so it fails for every m,n≥1, not just a boundary case. The slip is inside the authors' own proof in §4.2: the second displayed line replaces the q²-bracket ratio [1,A-B+1;2]/[A,-B+1;2] of Eq. (eq:input) by binom(A-B,-B)_{q²}^{-1}, which actually requires [A+1;2] in place of [A;2]; all later steps (and eq:final, which is exactly Identity 1.4) are correct, so the printed text matches the authors' intended (false) statement and is not a transcription misprint. Nothing else in the paper rests on it: the main contribution is the finder itself (§3, Algorithms 2–4 with the feasibility induction), and the other showcased results (q-Saal",
-      "provider": "strong",
-      "model": "qwen4-max"
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "实质性",
+      "reason": "Identity 1.4 及其在 Section 4.2 的证明中遗漏了因子 (1 - q^{2m})^{-1}。由 Bailey–Daum q-Kummer 和化出的 eq. (19) 右端包含 [1, A-B+1; 2] / [A, -B+1; 2]，但在证明第 2 步中论文错误地将其直接替换为 [A-B; -B]_{q²}^{-1}。根据 Lemma 2.3，[A-B; -B]_{q²} = [A+1, -B+1; 2] / [A-B+1, 1; 2]，而 [A; 2] = (1 - q^{2A})[A+1; 2]，因此正确替换应多出因子 (1 - q^{2A})^{-1} = (1 - q^{2m})^{-1}。该遗漏贯穿证明后续步骤与 eq. (20)，导致等式普遍不成立（仅在 q = 0 等特殊点巧合成立，且 q → 1 时右边趋于 0 而左边恒为正）。",
+      "source_location": "Section 1 (Identity 1.4, eq. (5)) 及 Section 4.2 (Identity 1.4 and Its Proof, eq. (19)–(20))",
+      "evidence": "取 m = 1, n = 1, q = 1/2（满足 1 ≤ m, 1 ≤ n, ‖q‖ < 1）。左边 = q^0·[1;0]_{1/2}·[4;1]_{1/2}·[2;1]_{1/4} + q^1·[2;1]_{1/2}·[4;0]_{1/2}·[2;1]_{1/4} = 1·1·(15/8)·(5/4) + (1/2)·(3/2)·1·(5/4) = 75/32 + 30/32 = 105/32 = 420/128；右边 = (1 - (1/2)²)·[4;3]_{1/2}·[3;1]_{1/2} = (3/4)·(15/8)·(7/4) = 315/128。显然 420/128 ≠ 315/128（二者恰差因子 1 - q² = 3/4）。",
+      "impact": "Identity 1.4 是论文在摘要/引言及 Section 4.2 重点展示的唯一新发现并给出完整机器辅助证明的代表性恒等式，其陈述与证明均实质性失败；将右边修正为 ((1 - q^{n+1}) / (1 - q^{2m})) · [2m+2n; 2n+1]_q · [2n+1; n]_q 并补回证明第 2 步的 (1 - q^{2A})^{-1} 即可修复该恒等式，论文第 2–3 节的算法框架及 Identity 1.2、1.3 不受此错误影响。"
      }
     ],
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.aam.2025.102965",
+      "venue": "Advances in Applied Mathematics",
+      "year": 2026,
+      "checked": true,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277"
+     },
+     "source": "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277",
+     "quote": "2026 年 Advances in Applied Mathematics 正式版引言 Identity 1.4 的右端仍为 (1−q^{n+1}) 乘两个 q-二项式，漏因子 1/(1−q^{2m})。"
     },
     "recompute": {
      "ok": true,
      "output": "m=1, n=1, q=1/2 (exact Fraction arithmetic)\nleft term r=0: 75/32\nleft term r=1: 15/16\nleft-hand side  = 105/32\nright-hand side = 315/128\nThe printed identity would require left-hand side == right-hand side.\nBut 105/32 != 315/128, so the printed statement fails on this instance.\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\ndef q_pochhammer(q, n):\n    # Paper: (a;q)_n = prod_{k=0}^{n-1} (1 - a q^k)\n    # Hence (q;q)_n = prod_{j=1}^{n} (1 - q^j), and (q;q)_0 = 1.\n    result = Fraction(1)\n    for j in range(1, n + 1):\n        result *= (1 - q ** j)\n    return result\n\ndef gaussian(q, N, K):\n    # Paper definition: {N \\brack K}_q = (q;q)_N / ((q;q)_{N-K} (q;q)_K)\n    # if 0 <= K <= N, otherwise 0.\n    if K < 0 or K > N:\n        return Fraction(0)\n    return q_pochhammer(q, N) / (q_pochhammer(q, K) * q_pochhammer(q, N - K))\n\n# Counterexample instance used in the Lean refutation\nm = 1\nn = 1\nq = Fraction(1, 2)\n\nassert m >= 1 and n >= 1 and abs(q) < 1\n\n# Left-hand side:\n# sum_{r=0}^n q^{binom{r+1}{2}} {2m+r-1 \\brack r}_q\n#     {2m+2n \\brack n-r}_q {m+n \\brack n}_{q^2}\nleft = Fraction(0)\nprint(f\"m={m}, n={n}, q={q} (exact Fraction arithmetic)\")\nfor r in range(n + 1):\n    exponent = (r + 1) * r // 2  # binom{r+1}{2}\n    term = (\n        (q ** exponent)\n        * gaussian(q, 2 * m + r - 1, r)\n        * gaussian(q, 2 * m + 2 * n, n - r)\n        * gaussian(q ** 2, m + n, n)\n    )\n    print(f\"left term r={r}: {term}\")\n    left += term\n\n# Right-hand side:\n# (1 - q^{n+1}) {2m+2n \\brack 2n+1}_q {2n+1 \\brack n}_q\nright = (\n    (1 - q ** (n + 1))\n    * gaussian(q, 2 * m + 2 * n, 2 * n + 1)\n    * gaussian(q, 2 * n + 1, n)\n)\n\nprint(f\"left-hand side  = {left}\")\nprint(f\"right-hand side = {right}\")\nprint(\"The printed identity would require left-hand side == right-hand side.\")\n\nif left != right:\n    print(f\"But {left} != {right}, so the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "m=n=1、q=1/2 时，严格按原文高斯 q-二项式的定义计算，Identity 1.4 等号左端为 105/32，右端为 315/128。右端少了因子 1/(1−q^{2m})，其证明的无穷乘积消去步骤也有同一遗漏。2026 年正式版公式仍然如此。",
     "at": "2026-12-12T06:05:52Z",
     "passed": true,
     "publish_at": "2026-12-19T06:05:52Z",
@@ -129055,7 +129083,8 @@
     },
     "tiebreak": false,
     "scale": 3,
-    "rejudged_at": "2026-12-14T18:01:02Z"
+    "rejudged_at": "2026-12-18T12:35:12Z",
+    "single": false
    },
    "split_tries": 1,
    "view": {
@@ -129063,7 +129092,62 @@
     "confirmed": true,
     "public": true,
     "step": "done"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "severity",
+     "note": "论文用 Identity 1.4 作为自动发现新恒等式和生成证明的代表例。原文证明第2步消去无穷乘积时少了 (1−q^{2m})⁻¹；2026 年期刊正式版的引言中仍有同一错误公式。独立分数计算 m=n=1、q=1/2 得左右分别 105/32 和 315/128。",
+     "sources": [
+      "https://arxiv.org/abs/2408.00186v3",
+      "https://www.sciencedirect.com/science/article/abs/pii/S0196885825001277"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "原文引言把 Identity 1.4 作为自动发现新恒等式的主要例子、第4.2节又声称算法输出它并给出推导。m=n=1、q=1/2 时 Python Fraction 独立算得 105/32 与 315/128，正缺少因子 (1−q²)⁻¹。证明第二步将 [A;2] 当作 [A+1;2] 消去，多次传递错误。此问题直接影响论文展示的原创恒等式与对应证明。期刊引言公式未改。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "实质性",
+       "reason": "Identity 1.4 及其在 Section 4.2 的证明中遗漏了因子 (1 - q^{2m})^{-1}。由 Bailey–Daum q-Kummer 和化出的 eq. (19) 右端包含 [1, A-B+1; 2] / [A, -B+1; 2]，但在证明第 2 步中论文错误地将其直接替换为 [A-B; -B]_{q²}^{-1}。根据 Lemma 2.3，[A-B; -B]_{q²} = [A+1, -B+1; 2] / [A-B+1, 1; 2]，而 [A; 2] = (1 - q^{2A})[A+1; 2]，因此正确替换应多出因子 (1 - q^{2A})^{-1} = (1 - q^{2m})^{-1}。该遗漏贯穿证明后续步骤与 eq. (20)，导致等式普遍不成立（仅在 q = 0 等特殊点巧合成立，且 q → 1 时右边趋于 0 而左边恒为正）。",
+       "source_location": "Section 1 (Identity 1.4, eq. (5)) 及 Section 4.2 (Identity 1.4 and Its Proof, eq. (19)–(20))",
+       "evidence": "取 m = 1, n = 1, q = 1/2（满足 1 ≤ m, 1 ≤ n, ‖q‖ < 1）。左边 = q^0·[1;0]_{1/2}·[4;1]_{1/2}·[2;1]_{1/4} + q^1·[2;1]_{1/2}·[4;0]_{1/2}·[2;1]_{1/4} = 1·1·(15/8)·(5/4) + (1/2)·(3/2)·1·(5/4) = 75/32 + 30/32 = 105/32 = 420/128；右边 = (1 - (1/2)²)·[4;3]_{1/2}·[3;1]_{1/2} = (3/4)·(15/8)·(7/4) = 315/128。显然 420/128 ≠ 315/128（二者恰差因子 1 - q² = 3/4）。",
+       "impact": "Identity 1.4 是论文在摘要/引言及 Section 4.2 重点展示的唯一新发现并给出完整机器辅助证明的代表性恒等式，其陈述与证明均实质性失败；将右边修正为 ((1 - q^{n+1}) / (1 - q^{2m})) · [2m+2n; 2n+1]_q · [2n+1; n]_q 并补回证明第 2 步的 (1 - q^{2A})^{-1} 即可修复该恒等式，论文第 2–3 节的算法框架及 Identity 1.2、1.3 不受此错误影响。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": null,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "Identity 1.4 (id:kummer) is false as intended, e.g. for m=n=1 and q=1/2, and its proof's bracket manipulations drop a factor (the proof's Eq. (final) matches the printed identity, so this is not a mere misprint). It is an illustrative generated identity in the introduction/results, whereas the paper's main contribution in the abstract/introduction is the q-binomial finder method and the recovery of known identities such as q-Saalschütz and q-Suranyi, which do not depend on id:kummer. A corrected factor repairs this identity without affecting the main method/theorem, so the main theorem is unaffected.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       },
+       {
+        "severity": "轻微",
+        "reason": "Identity 1.4 (eq. (5)) is genuinely false as printed: at m=n=1, q=1/2 the left side is 105/32 while the right side is 315/128, and in general LHS = RHS/(1-q^{2m}), so it fails for every m,n≥1, not just a boundary case. The slip is inside the authors' own proof in §4.2: the second displayed line replaces the q²-bracket ratio [1,A-B+1;2]/[A,-B+1;2] of Eq. (eq:input) by binom(A-B,-B)_{q²}^{-1}, which actually requires [A+1;2] in place of [A;2]; all later steps (and eq:final, which is exactly Identity 1.4) are correct, so the printed text matches the authors' intended (false) statement and is not a transcription misprint. Nothing else in the paper rests on it: the main contribution is the finder itself (§3, Algorithms 2–4 with the feasibility induction), and the other showcased results (q-Saal",
+        "provider": "strong",
+        "model": "qwen4-max"
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-12T06:05:52Z",
+      "fact": ""
+     },
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     }
+    }
+   ]
   },
   "A1734.claim_1": {
    "id": "A1734.claim_1",
@@ -130104,7 +130188,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -158043,7 +158127,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -158275,7 +158359,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -158410,7 +158494,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -159002,7 +159086,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -171288,7 +171372,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    }
   },
@@ -241540,14 +241624,23 @@
     ],
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.5802/aif.2746",
+      "venue": "Annales de l’institut Fourier",
+      "year": 2012,
+      "checked": true,
+      "url": "https://aif.centre-mersenne.org/item/10.5802/aif.2746.pdf"
+     },
+     "source": "https://aif.centre-mersenne.org/item/10.5802/aif.2746.pdf",
+     "quote": "正式发表版 Annales de l’institut Fourier 62(5), p.2200, Example 8.5 仍将 val_(a,b) 写作 2√(ab)−a，未写 a≤b 的分支条件。P={(x,y)∈ℝ²≥0:(x+1)y≥1}；取 a=2,b=1，2x+1/(1+x) 随 x≥0 严格递增，真实下确界为1，而公式给 2√2−2<1。"
     },
     "recompute": {
      "ok": true,
      "output": "a=9, b=1\nprinted formula 2*sqrt(ab)-a = 2*3-9 = -3\n(0,1) is in P, and a*0+b*1 = 1\nactual alpha(fra_dot) = inf_P (9x+y) = 1\nprinted value -3 != actual value 1\nCONFIRMED\n",
      "script": "from fractions import Fraction\nfrom math import isqrt\n\n# Example 8.5: P = {(x,y) >= 0 : (x+1)y >= 1}\n# alpha = val_{(a,b)} is supposed to satisfy alpha(fra_dot) = 2*sqrt(ab) - a.\n# For a monomial valuation, alpha(fra_dot) = inf_{(x,y) in P} (a*x + b*y).\n\na = Fraction(9)\nb = Fraction(1)\n\n# Printed formula, computed exactly: a*b = 9 = 3^2.\nab = a * b\nroot = isqrt(ab.numerator // ab.denominator)\nassert Fraction(root * root) == ab\npredicted = 2 * root - a\nprint(f\"a={a}, b={b}\")\nprint(f\"printed formula 2*sqrt(ab)-a = 2*{root}-{a} = {predicted}\")\n\n# The point (0,1) lies in P and gives value b = 1.\nx0, y0 = Fraction(0), Fraction(1)\nassert x0 >= 0 and y0 >= 0 and (x0 + 1) * y0 >= 1\nvalue_at_0_1 = a * x0 + b * y0\nprint(f\"(0,1) is in P, and a*0+b*1 = {value_at_0_1}\")\n\n# Exact lower bound for every (x,y) in P:\n# y >= 1/(x+1), and for x >= 0,\n#   9x + 1/(x+1) - 1 = x(9x+8)/(x+1) >= 0.\n# Hence 9x+y >= 1 on P, so the infimum is attained at (0,1) and equals 1.\n# Verify the algebraic identity exactly on rational test points.\nfor num in range(0, 51):\n    for den in (1, 2, 3, 7, 10):\n        x = Fraction(num, den)\n        lhs = 9 * x + Fraction(1) / (x + 1) - 1\n        rhs = x * (9 * x + 8) / (x + 1)\n        assert lhs == rhs and rhs >= 0\n\nactual = value_at_0_1  # infimum, attained at (0,1)\nprint(f\"actual alpha(fra_dot) = inf_P (9x+y) = {actual}\")\nprint(f\"printed value {predicted} != actual value {actual}\")\nprint(\"CONFIRMED\" if predicted != actual else \"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "Example 8.5 中取权重 (a,b)=(2,1)。在 (x+1)y≥1、x,y≥0 上，2x+y 的下确界为1，印出的 2√(ab)−a=2√2−2<1，公式需分情况。arXiv 原文与 2012 年期刊正式版均为同一公式。",
     "at": "2026-12-14T02:16:55Z",
     "passed": true,
     "publish_at": "2026-12-14T02:16:55Z"
@@ -241574,7 +241667,22 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "正式发表版 Annales de l’institut Fourier 62(5), p.2200, Example 8.5 仍将 val_(a,b) 写作 2√(ab)−a，未写 a≤b 的分支条件。P={(x,y)∈ℝ²≥0:(x+1)y≥1}；取 a=2,b=1，2x+1/(1+x) 随 x≥0 严格递增，真实下确界为1，而公式给 2√2−2<1。",
+     "sources": [
+      "https://aif.centre-mersenne.org/item/10.5802/aif.2746.pdf"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     },
+     "previous_fact": ""
+    }
+   ]
   },
   "A2789.claim_5": {
    "id": "A2789.claim_5",
@@ -242177,7 +242285,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
+     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
     ]
    }
   },
@@ -293955,7 +294063,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T14:38:04Z",
@@ -300139,7 +300247,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -301872,7 +301980,16 @@
     "scale": 3,
     "version": {
      "latest": "v2",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00039-010-0096-1",
+      "venue": "Geometric and Functional Analysis",
+      "year": 2010,
+      "checked": true,
+      "url": "https://link.springer.com/content/pdf/10.1007/s00039-010-0096-1.pdf"
+     },
+     "source": "https://link.springer.com/content/pdf/10.1007/s00039-010-0096-1.pdf",
+     "quote": "2010 年 GAFA 正式版 Lemma 15.8 仍写 1≤D′≤D。有限群 ℤ/2ℤ、D=1、F 恒2时，对唯一候选生成元 f₁ 必有 f₁=−f₁，正负长度1的不同指数不可区分。原证明的秩递减允许 D′=0 才能终止。"
     },
     "recompute": {
      "ok": true,
@@ -301884,7 +302001,21 @@
     "passed": true,
     "publish_at": "2026-12-18T10:44:46Z"
    },
-   "recompute_tries": 4
+   "recompute_tries": 4,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2010 年 GAFA 正式版 Lemma 15.8 仍写 1≤D′≤D。有限群 ℤ/2ℤ、D=1、F 恒2时，对唯一候选生成元 f₁ 必有 f₁=−f₁，正负长度1的不同指数不可区分。原证明的秩递减允许 D′=0 才能终止。",
+     "sources": [
+      "https://link.springer.com/content/pdf/10.1007/s00039-010-0096-1.pdf"
+     ],
+     "previous_version": {
+      "latest": "v2",
+      "ok": true
+     }
+    }
+   ]
   },
   "A2953.claim_1": {
    "id": "A2953.claim_1",
@@ -320166,7 +320297,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -320315,7 +320446,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -358369,7 +358500,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -358447,7 +358578,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -363135,7 +363266,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -412514,7 +412645,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -413409,7 +413540,7 @@
     }
    },
    "frozen_at": "2026-12-13T13:56:49Z",
-   "severity": "轻微",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -413423,22 +413554,26 @@
    "second_redos": 4,
    "judge_tries": 1,
    "judge": {
-    "severity": "轻微",
+    "severity": "笔误",
     "agree": true,
     "tiebreak": false,
     "single": false,
     "reasons": [
      {
-      "provider": "deepseek",
-      "model": "deepseek-v4.1-flash",
-      "severity": "轻微",
-      "reason": "印刷版 Theorem 6.18 的断言不成立：按印刷版陈述（对任意截断箭图 $(Q,C)$，不额外附加有限性假设）：若 $(Q,C)$ 具有足够多相容子集且充分循环，则 (a) 所有与 $C$ 相容的子集在连续截集变异下传递；(b) $\\mathbb{Z}(Q,C)$ 中所有切片在连续切片变异下传递。注：按印刷版对一般箭图不成立（未假设 $Q_0$ 有限）；反例取无自环连通无穷双向链 $Q_0=\\mat…；属旁支结论或证明步骤，不影响主定理，属轻微。"
-     },
-     {
       "provider": "openai",
       "model": "gpt-6",
-      "severity": "轻微",
-      "reason": "按第14–19页未加有限顶点条件的字面定理，取整数无限链，每对相邻点有反向箭头 a_n:n→n+1,b_n:n+1→n。C 取所有 b_n，D 取所有 a_n。每条箭头属于长度二、分次为1的圈；任意闭走的净位移为0，故两切片相容。C 下每个顶点既有切箭头也有非切的入/出箭头，无法进行第一次严格源或汇的切变异，而 C≠D。证明使用有限编号和有限体积，需加有限顶点或能保证有限变异序列的条件。"
+      "reason": "第6节讨论截断箭图并称任意箭图，定理6.18没有明列有限性。无限双向链的非切箭全朝右，每点有入箭和出箭，无源无汇，不能进行切变异；两个方向切集相容由顶点整数势函数给出。第6.2节证明明确枚举 x₁,…,x_N，定理证明又对所有顶点高度求有限和。补 Q₀ 有限符合现有证明及第7节所用有限维箭图。",
+      "severity": "笔误"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "reason": "原文第 6 节明确在“Q 为任意箭图、C⊆Q₁ 为任意箭子集”的设定下工作，全节及定理 6.18 均未施加 Q 有限的假设；Lean 形式化仅在假设 SufficientlyCyclic 中多加了“闭路长度 ≥2”（这使命题更弱，且无自环反例同时满足原文与 Lean 条件），结论忠实对应定理 6.18。在连通无自环的无穷双向链 Q（V=ℤ，箭 aₙ:n→n+1 与 bₙ:n+1→n）及 C={bₙ} 上，利用 2-圈 aₙbₙ 满足充分有圈，且对每条 aₙ 可通过阶跃势函数构造含 aₙ 的相容集而满足充分相容；但 C₂={aₙ} 与 C 相容，而 (Q,C) 的每个顶点处既有非切入箭又有非切出箭，不存在严格源或严格汇，无法从 C 出发做任何切割变异。由于第 6.2 节在紧邻命题 \\ref{acyclic} 之前定义 C-源/汇序列时已直接写出“顶点有限编号 x₁,…,x_N”，且后文第 7 节仅在有限维自内射带势箭图上应用该定理，此处遗漏“Q 有限”属于有原文及预期论证直接支撑的局部笔误。",
+      "source_location": "arXiv:1006.1917v2, Section 6 (Covering theory of truncated quivers), Subsection 6.2 (Transitivity of cut-mutation and slice-mutation), Theorem 6.18 (Theorem \\ref{transitive mutation cut})",
+      "evidence": "反例构造：Q₀=ℤ，Q₁={aₙ:n→n+1, bₙ:n+1→n | n∈ℤ}，C={bₙ | n∈ℤ}，C₂={aₙ | n∈ℤ}。\n(1) 充分相容性：bₙ₀∈C∼C；对 aₙ₀，取 C'=(C∖{bₙ₀})∪{aₙ₀} 与函数 h(m)=0 (m≤n₀), 1 (m>n₀)，对所有箭均满足 g_{C'}(a)−g_C(a)=h(e(a))−h(s(a))，故任意闭走道 w 上 g_{C'}(w)=g_C(w)，即 C'∼C 且 aₙ₀∈C'。\n(2) 充分有圈性：对任意 aₙ 或 bₙ，长度为 2 的有向闭路 p=aₙbₙ 满足 g_C(p)=0+1=1≤1。\n(3) C₂∼C：取 h(m)=m，有 g_{C₂}(aₙ)−g_C(aₙ)=1=(n+1)−n 且 g_{C₂}(bₙ)−g_C(bₙ)=−1=n−(n+1)，故闭走道净分次恒等。\n(4) 不可变异：对任意 x∈ℤ，a_{x−1}:x−1→x 终点为 x 且 a_{x−1}∉C（故 x 非严格源），aₓ:x→x+1 起点为 x 且 aₓ∉C（故 x 非严格汇），因此不存在任何 CutMutStep Q C C'，而 C₂≠C（如 a₀∈C₂∖C）。",
+      "impact": "在命题 \\ref{acyclic} 与定理 6.18 中补充“Q 为有限箭图”（或 Q₀ 有限，并在不借助 1-自环满足充分有圈的前提下）即可修复证明，与第 6.2 节基于有限顶点编号 x₁,…,x_N 的严格源/汇序列论证完全一致；第 7 节的主结论（Theorem \\ref{transitive}、Theorem \\ref{transitive2}）及全文关于有限维自内射带势箭图和 2-表示有限代数的核心结果均保持完好。",
+      "assertion": "asserted",
+      "severity": "笔误"
      }
     ],
     "scale": 3,
@@ -413451,12 +413586,64 @@
      "script": "arrows = [('a', n, n, n + 1) for n in range(-3, 3)] + [('b', n, n + 1, n) for n in range(-3, 3)]\ndef g_C(arr): return 1 if arr[0] == 'b' else 0\ndef g_Cp(arr): return 1 if arr[0] == 'a' else 0\n\n# Translation by any integer preserves both arrow types and all grades.\n# Thus the check covers every translated arrow. On a closed walk the\n# signed endpoint differences telescope to zero, so C and C' are compatible.\n# Each arrow belongs to C or C' (enough compatible cuts), and lies in\n# its own directed two-cycle. The incoming/outgoing configurations\n# checked below occur at every integer vertex.\nfor arr in arrows:\n    delta = arr[3] - arr[2]\n    assert g_C(arr) - g_Cp(arr) == -delta\n\nfor n in range(-3, 3):\n    a_n, b_n = ('a', n, n, n + 1), ('b', n, n + 1, n)\n    assert {g_C(a_n),g_Cp(a_n)} == {0,1} and {g_C(b_n),g_Cp(b_n)} == {0,1}\n    assert a_n[3] == b_n[2] and b_n[3] == a_n[2]\n    assert g_C(a_n) + g_C(b_n) == 1\n    assert g_Cp(a_n) + g_Cp(b_n) == 1\n\ndef walk_grade(g_fn, walk):\n    return sum(g_fn(arr) if fwd else -g_fn(arr) for arr, fwd in walk)\n\nwalks = [\n    [(('a', 0, 0, 1), True), (('b', 0, 1, 0), True)],\n    [(('a', 0, 0, 1), True), (('a', 1, 1, 2), True), (('a', 1, 1, 2), False), (('b', 0, 1, 0), True)],\n]\nfor w in walks:\n    assert walk_grade(g_C, w) == walk_grade(g_Cp, w)\n\nstrict_sources, strict_sinks = [], []\nfor v in range(-2, 3):\n    inc = [arr for arr in arrows if arr[3] == v]\n    out = [arr for arr in arrows if arr[2] == v]\n    if all(g_C(a) == 1 for a in inc) and all(g_C(a) == 0 for a in out):\n        strict_sources.append(v)\n    if all(g_C(a) == 1 for a in out) and all(g_C(a) == 0 for a in inc):\n        strict_sinks.append(v)\n\nassert g_C(('a', 0, 0, 1)) != g_Cp(('a', 0, 0, 1))\nassert not strict_sources and not strict_sinks\nprint(f'C!=Cp=True, strict_sources={strict_sources}, strict_sinks={strict_sinks}')\nprint('CONFIRMED')\n",
      "output": "C!=Cp=True, strict_sources=[], strict_sinks=[]\nCONFIRMED\n"
     },
-    "fact": "取无自环无穷双向链 Q_0=Z，箭 a_n:n->n+1 与 b_n:n+1->n，C={b_n}，C'={a_n}。每条箭均在 g_C=1 的 2-圈上且 g_C-g_C' 等于顶点位移的负值，故任意闭走净分次相等而 C'~C；但每个顶点均有非切入箭与切入箭、非切出箭与切出箭，无严格源或汇，无法从 C 出发变异到 C'。",
+    "fact": "取顶点为 ℤ 的无穷双向链，切集 C 为所有向左箭，C′ 为所有向右箭。两者因顶点整数势函数而相容，每个顶点均无严格源/汇，无法从 C 做切变异。原证明的有限顶点编号表明需补有限性条件。",
     "at": "2026-12-18T10:20:49Z",
     "passed": true,
-    "publish_at": "2026-12-18T10:44:46Z"
+    "publish_at": "2026-12-18T10:44:46Z",
+    "rejudged_at": "2026-12-18T12:24:47Z"
    },
-   "recompute_tries": 4
+   "recompute_tries": 4,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:24:47Z",
+     "kind": "severity",
+     "note": "定理6.18漏写顶点集有限这一论证所需条件。第6.2节的有限顶点编号及高度和清楚说明作者实际使用的情形，后续有限维代数应用不受此反例影响。",
+     "sources": [
+      "https://arxiv.org/abs/1006.1917v2"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "第6节讨论截断箭图并称任意箭图，定理6.18没有明列有限性。无限双向链的非切箭全朝右，每点有入箭和出箭，无源无汇，不能进行切变异；两个方向切集相容由顶点整数势函数给出。第6.2节证明明确枚举 x₁,…,x_N，定理证明又对所有顶点高度求有限和。补 Q₀ 有限符合现有证明及第7节所用有限维箭图。",
+       "severity": "笔误"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "reason": "原文第 6 节明确在“Q 为任意箭图、C⊆Q₁ 为任意箭子集”的设定下工作，全节及定理 6.18 均未施加 Q 有限的假设；Lean 形式化仅在假设 SufficientlyCyclic 中多加了“闭路长度 ≥2”（这使命题更弱，且无自环反例同时满足原文与 Lean 条件），结论忠实对应定理 6.18。在连通无自环的无穷双向链 Q（V=ℤ，箭 aₙ:n→n+1 与 bₙ:n+1→n）及 C={bₙ} 上，利用 2-圈 aₙbₙ 满足充分有圈，且对每条 aₙ 可通过阶跃势函数构造含 aₙ 的相容集而满足充分相容；但 C₂={aₙ} 与 C 相容，而 (Q,C) 的每个顶点处既有非切入箭又有非切出箭，不存在严格源或严格汇，无法从 C 出发做任何切割变异。由于第 6.2 节在紧邻命题 \\ref{acyclic} 之前定义 C-源/汇序列时已直接写出“顶点有限编号 x₁,…,x_N”，且后文第 7 节仅在有限维自内射带势箭图上应用该定理，此处遗漏“Q 有限”属于有原文及预期论证直接支撑的局部笔误。",
+       "source_location": "arXiv:1006.1917v2, Section 6 (Covering theory of truncated quivers), Subsection 6.2 (Transitivity of cut-mutation and slice-mutation), Theorem 6.18 (Theorem \\ref{transitive mutation cut})",
+       "evidence": "反例构造：Q₀=ℤ，Q₁={aₙ:n→n+1, bₙ:n+1→n | n∈ℤ}，C={bₙ | n∈ℤ}，C₂={aₙ | n∈ℤ}。\n(1) 充分相容性：bₙ₀∈C∼C；对 aₙ₀，取 C'=(C∖{bₙ₀})∪{aₙ₀} 与函数 h(m)=0 (m≤n₀), 1 (m>n₀)，对所有箭均满足 g_{C'}(a)−g_C(a)=h(e(a))−h(s(a))，故任意闭走道 w 上 g_{C'}(w)=g_C(w)，即 C'∼C 且 aₙ₀∈C'。\n(2) 充分有圈性：对任意 aₙ 或 bₙ，长度为 2 的有向闭路 p=aₙbₙ 满足 g_C(p)=0+1=1≤1。\n(3) C₂∼C：取 h(m)=m，有 g_{C₂}(aₙ)−g_C(aₙ)=1=(n+1)−n 且 g_{C₂}(bₙ)−g_C(bₙ)=−1=n−(n+1)，故闭走道净分次恒等。\n(4) 不可变异：对任意 x∈ℤ，a_{x−1}:x−1→x 终点为 x 且 a_{x−1}∉C（故 x 非严格源），aₓ:x→x+1 起点为 x 且 aₓ∉C（故 x 非严格汇），因此不存在任何 CutMutStep Q C C'，而 C₂≠C（如 a₀∈C₂∖C）。",
+       "impact": "在命题 \\ref{acyclic} 与定理 6.18 中补充“Q 为有限箭图”（或 Q₀ 有限，并在不借助 1-自环满足充分有圈的前提下）即可修复证明，与第 6.2 节基于有限顶点编号 x₁,…,x_N 的严格源/汇序列论证完全一致；第 7 节的主结论（Theorem \\ref{transitive}、Theorem \\ref{transitive2}）及全文关于有限维自内射带势箭图和 2-表示有限代数的核心结果均保持完好。",
+       "assertion": "asserted",
+       "severity": "笔误"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Theorem 6.18 的断言不成立：按印刷版陈述（对任意截断箭图 $(Q,C)$，不额外附加有限性假设）：若 $(Q,C)$ 具有足够多相容子集且充分循环，则 (a) 所有与 $C$ 相容的子集在连续截集变异下传递；(b) $\\mathbb{Z}(Q,C)$ 中所有切片在连续切片变异下传递。注：按印刷版对一般箭图不成立（未假设 $Q_0$ 有限）；反例取无自环连通无穷双向链 $Q_0=\\mat…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "轻微",
+        "reason": "按第14–19页未加有限顶点条件的字面定理，取整数无限链，每对相邻点有反向箭头 a_n:n→n+1,b_n:n+1→n。C 取所有 b_n，D 取所有 a_n。每条箭头属于长度二、分次为1的圈；任意闭走的净位移为0，故两切片相容。C 下每个顶点既有切箭头也有非切的入/出箭头，无法进行第一次严格源或汇的切变异，而 C≠D。证明使用有限编号和有限体积，需加有限顶点或能保证有限变异序列的条件。"
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-18T10:20:49Z",
+      "fact": "取无自环无穷双向链 Q_0=Z，箭 a_n:n->n+1 与 b_n:n+1->n，C={b_n}，C'={a_n}。每条箭均在 g_C=1 的 2-圈上且 g_C-g_C' 等于顶点位移的负值，故任意闭走净分次相等而 C'~C；但每个顶点均有非切入箭与切入箭、非切出箭与切出箭，无严格源或汇，无法从 C 出发变异到 C'。"
+     }
+    }
+   ]
   },
   "A3255.claim_1": {
    "id": "A3255.claim_1",
@@ -488318,8 +488505,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "gate_failed"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -488352,12 +488539,44 @@
      "script": "import itertools\n\np = 11\nassert p >= 2 and all(p % d != 0 for d in range(2, p))\nD = list(range(1, p))\nn = len(D)\nk = 4\nassert n == p - 1 and 1 <= k < p - 1\n\nu = {x: pow(x, p - 2, p) for x in D}\ndeg_u = 9\nassert deg_u < n\nassert all(pow(x, deg_u, p) == u[x] for x in D)\n\nmin_dist = n + 1\nfor coeffs in itertools.product(range(p), repeat=k):\n    a0, a1, a2, a3 = coeffs\n    ham = 0\n    for x in D:\n        val = (a0 + x * (a1 + x * (a2 + x * a3))) % p\n        if val != u[x]:\n            ham += 1\n    if ham < min_dist:\n        min_dist = ham\n\nexpected_deep_dist = n - k\nis_deep = (min_dist == expected_deep_dist)\nis_deg_k = (deg_u == k)\nassert is_deep and not is_deg_k\n# The chosen polynomial has degree < n, so uniqueness of interpolation\n# means its degree is exactly the degree of the interpolating polynomial.\nprint(f'p={p}, n={n}, k={k}, deg(u)={deg_u}, dist={min_dist}, n-k={expected_deep_dist}')\nprint('CONFIRMED')\n",
      "output": "p=11, n=10, k=4, deg(u)=9, dist=6, n-k=6\nCONFIRMED\n"
     },
-    "fact": "在 q=p=11、k=4、D=F_11*（n=10）时，取 u(x)=x^(-1)=x^9 mod 11。其唯一插值多项式为 x^9，次数为 9 不等于 4，但遍历全部 11^4 个低次码字得最小汉明距离为 6=n-k，故 u 是深洞，反驳猜想。",
+    "fact": "第5节明确标为引述的猜想。反例 p=11,k=4 反驳该猜想的无条件表述。该论文本身的相关定理另行审计，撤下此条错误公示。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": true,
-    "publish_at": "2026-12-18T10:44:46Z"
+    "passed": false
    },
-   "recompute_tries": 4
+   "recompute_tries": 4,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:24:47Z",
+     "kind": "withdraw_public",
+     "note": "第5节明确标为引述的猜想。反例 p=11,k=4 反驳该猜想的无条件表述。该论文本身的相关定理另行审计，撤下此条错误公示。",
+     "sources": [
+      "https://arxiv.org/pdf/0708.2456v1#page=15",
+      "https://arxiv.org/abs/cs/0509065"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "第5节作者明确以 Conjecture 小标题引述 Cheng–Murray 猜想，随后的文字仅介绍他们在 p 相对 k 足够大时的结果。取 p=11,k=4 的反例只反驳此无条件猜想，并未否定该文的已证定理或证明大素数情形出错。",
+       "assertion": "conjecture"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "reason": "Lean 形式化忠实对应论文第 5 节所引述的 Cheng–Murray 猜想：论文在 1 ≤ k ≤ n（且由后文 d(u) = k 的讨论隐含 k ≤ n − 1）与 D = 𝔽_p^* 的设定下陈述该猜想，未附加“p 充分大”的限制；Lean 条件 1 ≤ k < p − 1 还排除了退化情形 k = n。数学上该猜想对一般的 (p, k) 不成立：取 q = p = 11、k = 4、D = 𝔽_11^*（n = 10）及 u(x) = x⁻¹ = x⁹（x ∈ 𝔽_11^*）。由于 deg(X⁹) = 9 < 10，唯一插值多项式为 X⁹，故 d(u) = 9 ≠ 4 = k。但对任意次数不超过 k − 1 = 3 的多项式 v(X)，在 x ∈ 𝔽_11^* 上因 x¹⁰ = 1 有 x⁹ − v(x) = 0 ⇔ x·v(x) − 1 = 0；多项式 X·v(X) − 1 常数项为 −1 ≠ 0 故非零，且次数至多为 4，因而在 𝔽_11^* 中至多有 4 个零点，导致 u 与任意码字的汉明距离至少为 10 − 4 = 6。结合上界 d(u, D_{10,4}) ≤ 10 − 4 = 6，u 确为深洞，从而反驳猜想。需指出该命题在论文中明确标为引述自 Cheng–Murray 的公开猜想，论文并未证明或断言其对所有 p 成立。",
+       "source_location": "第 5 节（Applications to Reed-Solomon Codes），在关于深洞定义的定理之后、Corollary 5.2（cor5.2）之前的“Conjecture”（引述 Cheng–Murray [CM]）",
+       "evidence": "取 p = 11，k = 4，D = 𝔽_11^*（|D| = 10），f(X) = X⁹ ∈ 𝔽_11[X]，u = evalRS D f。验证：(1) deg(polyRS D u) = deg(X⁹) = 9 ≠ 4；(2) 对任意 deg v ≤ 3，多项式 X·v(X) − 1 在 0 处取值为 −1 ≠ 0 且 deg(X·v(X) − 1) ≤ 4，故其在 D 中零点数 ≤ 4，从而 hamRS D u (evalRS D v) ≥ 10 − 4 = 6；(3) 由 upperRS 得 distRS D 4 u ≤ 6（如取 v(X) = 5X³ + 5X² − X − 3 时 X·v(X) − 1 ≡ 5(X−1)(X−2)(X−3)(X−4) (mod 11)，在 D 中恰好有 4 个零点 1, 2, 3, 4），因此 distRS D 4 u = 6 = |D| − k。Lean 中的 inverseDeepRS、inverseNotCMRS 与 refute_claim_83 已在 ZMod 11 上严格完成该反驳。",
+       "impact": "论文的主要结论与全部证明均不受影响。第 1–4 节关于有限域子集和计数公式与误差界的结果（Theorem 1.1–1.3）以及第 5 节的 Reed–Solomon 码距离上下界定理和 Corollary 5.2（仅处理 d(u) = k + 1 的情形，而本反例中 d(u) = 9 ≠ k + 1）均不依赖 Cheng–Murray 猜想。论文仅将该猜想作为研究背景引述，并紧接着说明 Cheng–Murray 仅证明了当 p 相对于 k 充分大时猜想成立；即使修正或限定该猜想的条件（例如要求 p 相对于 k 充分大），论文所有已证定理与核心论证仍完全保持不变。",
+       "assertion": "conjecture"
+      }
+     ],
+     "previous_publication": {
+      "passed": true,
+      "publish_at": "2026-12-18T10:44:46Z",
+      "fact": "在 q=p=11、k=4、D=F_11*（n=10）时，取 u(x)=x^(-1)=x^9 mod 11。其唯一插值多项式为 x^9，次数为 9 不等于 4，但遍历全部 11^4 个低次码字得最小汉明距离为 6=n-k，故 u 是深洞，反驳猜想。"
+     }
+    }
+   ]
   },
   "A3348.claim_84": {
    "id": "A3348.claim_84",
@@ -524386,7 +524605,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
     ]
    }
   },
@@ -527456,7 +527675,7 @@
     }
    },
    "frozen_at": "2026-12-14T01:22:11Z",
-   "severity": "轻微",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -527470,29 +527689,26 @@
    "second_redos": 4,
    "judge_tries": 1,
    "judge": {
-    "severity": "轻微",
-    "agree": false,
-    "tiebreak": true,
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
     "single": false,
     "reasons": [
      {
-      "provider": "deepseek",
-      "model": "deepseek-v4.1-flash",
-      "severity": "轻微",
-      "reason": "印刷版 Proposition 17 的断言不成立：按印刷版形式化 Proposition 17：设 $\\Theta$ 为可数有限关系语言有序齐性 Ramsey 结构 $\\Delta$ 的有限关系语言约化，则 $\\operatorname{End}(\\Theta)$ 之上仅有有限多个极小局部闭幺半群，并且每一个包含 $\\operatorname{End}(\\Theta)$（原文印刷为非严格包含 $\\opera…；属旁支结论或证明步骤，不影响主定理，属轻微。"
-     },
-     {
       "provider": "openai",
       "model": "gpt-6",
-      "severity": "笔误",
-      "reason": "取符合条件的有序有理数结构 Θ，并令闭变换幺半群 M=End(Θ)。印出的普遍包含命题允许相等，但 M 不可能包含任何严格大于 End(Θ) 的极小闭幺半群。该处证明第一步取 M 内 End(Θ) 之外的元素，支持将包含改成严格包含。"
+      "reason": "Definition 15 中 minimal above 明确定义为真包含。Proposition 17 的第二半句仅写 containing，直接取 M=End(Θ) 就矛盾。证明实际讨论存在违反关系的函数，结合上文极小性讨论可知意图为真包含。修正该表述即可，主要判定定理的证明未依赖这个文字缺漏。",
+      "severity": "笔误"
      },
      {
       "provider": "google",
       "model": "gemini-4-hydrogen-high",
-      "severity": "轻微",
-      "reason": "Proposition 17 印刷为每个包含 End(Θ) 的闭幺半群 M 都包含一个 End(Θ) 之上的极小闭幺半群，但按定义极小闭幺半群 N 必须真包含 End(Θ)（End(Θ) ⊊ N），从而在边界情形 M = End(Θ) 时不成立（证明第一步即取 M \\ End(Θ) 中元素，陈述漏写了“真”包含）。这属于未排除边界情形 M = End(Θ) 的问题而非局部符号/指标/常数笔误，主定理 Theorem 1 在真包含条件下仍成立，属轻微。",
-      "tiebreak": true
+      "reason": "论文 Proposition 17 照字面陈述为“every closed monoid containing End(Θ) contains a minimal one”，Lean 忠实形式化为 End(Θ) ⊆ M（非真包含）。然而依论文 Definition 15，End(Θ) 之上的极小闭幺半群 N 必须满足真包含 End(Θ) ⊂ N。因此对任意满足前提的结构（Lean 反例取单元素结构 Δ = Unit、LΘ = LΔ = oneOrdLang 且唯一二元关系解释为 False，此时 End(Θ) = {id}；事实上对诸如 (ℚ, <) 等可数无穷结构同样成立），只需令 M = End(Θ)，M 显然是满足 End(Θ) ⊆ M 的闭幺半群，却不可能包含任何满足 End(Θ) ⊂ N 的闭幺半群 N。论文的真实数学意图应为“真包含 End(Θ)”（End(Θ) ⊂ M），属漏写“properly/strictly”的文字笔误。",
+      "source_location": "Section 4.3, Proposition 17 (prop:finiteMinimalReducts)",
+      "evidence": "在 Lean 证明 `refute_claim_9` 中，取 Δ = Unit，LΘ = LΔ = oneOrdLang（无函数符号，仅在 2 元处有关系符号 () 且解释为 False，在 Unit 上满足 `IsStrictTotalOrder`），并已完整证明 `HasFiniteRelSignature`、`IsReduct`、`IsOrdered`、`IsHomogeneousC` 与 `IsRamsey` 等全部前提。由 `prove_claim_15` 知 M := EndSet oneOrdLang Unit 是闭幺半群，且由 `Set.Subset.rfl` 得 EndSet oneOrdLang Unit ⊆ M。将 `h.2` 应用于该 M 可得某个满足 `IsMinimalClosedMonoidAbove (EndSet oneOrdLang Unit) N` 且 N ⊆ M 的 N，但 `IsMinimalClosedMonoidAbove` 包含条件 EndSet oneOrdLang Unit ⊂ N（即 ¬(N ⊆ EndSet oneOrdLang Unit)），直接与 N ⊆ M 矛盾（注：`reported_witness` 将 Θ 记为空关系语言 ({0}, ∅)，而 Lean 实际令 LΘ = oneOrdLang 且二元关系恒假，二者在 Unit 上同样有 End(Θ) = {id}）。",
+      "impact": "只需将 Proposition 17（及第 4.4 节中结构相同的 Proposition 24）中的“containing End(Θ)”修正为“properly containing End(Θ)”（即要求 End(Θ) ⊂ M），原论证即可恢复成立（当存在 g ∈ M ∖ End(Θ) 时，由 Lemma 14/16 及有限多个规范行为上界可在 M 内得到极小闭幺半群；若如单元素结构般 End(Θ) = Δ^Δ，则修正后为真命题）。此外，Proposition 17 仅是第 4.3 节关于闭幺半群格的附注结论，第 5 节的判定算法及主定理 Theorem 1、Theorem 2 的证明均不依赖于该命题，故该笔误不影响论文的核心论证与主要结论。",
+      "assertion": "asserted",
+      "severity": "笔误"
      }
     ],
     "scale": 3,
@@ -527505,12 +527721,71 @@
      "script": "import itertools\n\nD = (0,)\n\ndef delta_rel(x, y):\n    return False\n\nfor x in D:\n    assert not delta_rel(x, x)\nfor x, y, z in itertools.product(D, repeat=3):\n    if delta_rel(x, y) and delta_rel(y, z):\n        assert delta_rel(x, z)\nfor x, y in itertools.product(D, repeat=2):\n    if x != y:\n        assert delta_rel(x, y) or delta_rel(y, x)\n\nall_funcs = [tuple(f) for f in itertools.product(D, repeat=len(D))]\nid_func = (0,)\nassert id_func in all_funcs and len(all_funcs) == 1\n\nauts = [f for f in all_funcs if len(set(f)) == len(D) and all(delta_rel(x, y) == delta_rel(f[x], f[y]) for x, y in itertools.product(D, repeat=2))]\nfor sub in [(), (0,)]:\n    for f_sub in itertools.product(D, repeat=len(sub)):\n        if len(set(f_sub)) == len(sub):\n            assert any(all(a[x] == y for x, y in zip(sub, f_sub)) for a in auts)\n\n# Every substructure of a singleton has size 0 or 1 and at most\n# one embedding into the singleton. Every coloring with any finite\n# number of colors is constant on that copy; take S=D.\nfor k in [1, 2, 3]:\n    for H_size in [0, 1]:\n        for P_size in [0, 1]:\n            S = D\n            copies_P = [c for c in itertools.combinations(S, P_size)]\n            for chi in itertools.product(range(k), repeat=len(copies_P)):\n                assert len(set(chi[i] for i in range(len(copies_P)))) <= 1\n\nend_theta = frozenset(all_funcs)\nassert end_theta == frozenset([id_func])\n\ndef compose(f, g):\n    return tuple(f[g[x]] for x in D)\n\ndef is_closed_monoid(M):\n    if id_func not in M:\n        return False\n    if not all(compose(f, g) in M for f in M for g in M):\n        return False\n    return all(any(all(h[x] == g[x] for x in D) for h in M) == (g in M) for g in all_funcs)\n\nall_monoids = []\nfor r in range(len(all_funcs) + 1):\n    for sub in itertools.combinations(all_funcs, r):\n        M = frozenset(sub)\n        if is_closed_monoid(M):\n            all_monoids.append(M)\n\nM_eq = end_theta\nassert is_closed_monoid(M_eq) and end_theta.issubset(M_eq)\nstrictly_above = [N for N in all_monoids if end_theta < N]\nassert len(strictly_above) == 0\nassert not any(N.issubset(M_eq) for N in strictly_above)\n\nprint(f\"|D|={len(D)}, |End(Theta)|={len(end_theta)}, closed_monoids={len(all_monoids)}, strictly_above={len(strictly_above)}\")\nprint(\"CONFIRMED\")\n",
      "output": "|D|=1, |End(Theta)|=1, closed_monoids=1, strictly_above=0\nCONFIRMED\n"
     },
-    "fact": "取单元素有序齐性 Ramsey 结构 Delta=({0}, <) 及其空关系语言约化 Theta=({0}, 空集)，此时 End(Theta)={id}。取闭幺半群 M=End(Theta)，它非严格包含 End(Theta)；但 D^D 只有 id 一个函数，不存在真包含 End(Theta) 的极小闭幺半群，故 M 不可能包含任何这样的极小闭幺半群。",
+    "fact": "取 M=End(Θ)。它包含自身，却不可能包含任何真包含自身的极小闭幺半群。命题末句漏写“真包含”，按 Definition 15 补正即可。",
     "at": "2026-12-18T10:35:09Z",
     "passed": true,
-    "publish_at": "2026-12-18T10:51:49Z"
+    "publish_at": "2026-12-18T10:51:49Z",
+    "rejudged_at": "2026-12-18T12:24:47Z"
    },
-   "recompute_tries": 4
+   "recompute_tries": 4,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:24:47Z",
+     "kind": "severity",
+     "note": "Proposition 17 末句须把 containing 改为 properly containing（真包含）。原文 Definition 15 的严格包含定义及前面证明中的 g∉End(Θ) 已明确支持此读法。",
+     "sources": [
+      "https://arxiv.org/abs/1012.2381v4"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "Definition 15 中 minimal above 明确定义为真包含。Proposition 17 的第二半句仅写 containing，直接取 M=End(Θ) 就矛盾。证明实际讨论存在违反关系的函数，结合上文极小性讨论可知意图为真包含。修正该表述即可，主要判定定理的证明未依赖这个文字缺漏。",
+       "severity": "笔误"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "reason": "论文 Proposition 17 照字面陈述为“every closed monoid containing End(Θ) contains a minimal one”，Lean 忠实形式化为 End(Θ) ⊆ M（非真包含）。然而依论文 Definition 15，End(Θ) 之上的极小闭幺半群 N 必须满足真包含 End(Θ) ⊂ N。因此对任意满足前提的结构（Lean 反例取单元素结构 Δ = Unit、LΘ = LΔ = oneOrdLang 且唯一二元关系解释为 False，此时 End(Θ) = {id}；事实上对诸如 (ℚ, <) 等可数无穷结构同样成立），只需令 M = End(Θ)，M 显然是满足 End(Θ) ⊆ M 的闭幺半群，却不可能包含任何满足 End(Θ) ⊂ N 的闭幺半群 N。论文的真实数学意图应为“真包含 End(Θ)”（End(Θ) ⊂ M），属漏写“properly/strictly”的文字笔误。",
+       "source_location": "Section 4.3, Proposition 17 (prop:finiteMinimalReducts)",
+       "evidence": "在 Lean 证明 `refute_claim_9` 中，取 Δ = Unit，LΘ = LΔ = oneOrdLang（无函数符号，仅在 2 元处有关系符号 () 且解释为 False，在 Unit 上满足 `IsStrictTotalOrder`），并已完整证明 `HasFiniteRelSignature`、`IsReduct`、`IsOrdered`、`IsHomogeneousC` 与 `IsRamsey` 等全部前提。由 `prove_claim_15` 知 M := EndSet oneOrdLang Unit 是闭幺半群，且由 `Set.Subset.rfl` 得 EndSet oneOrdLang Unit ⊆ M。将 `h.2` 应用于该 M 可得某个满足 `IsMinimalClosedMonoidAbove (EndSet oneOrdLang Unit) N` 且 N ⊆ M 的 N，但 `IsMinimalClosedMonoidAbove` 包含条件 EndSet oneOrdLang Unit ⊂ N（即 ¬(N ⊆ EndSet oneOrdLang Unit)），直接与 N ⊆ M 矛盾（注：`reported_witness` 将 Θ 记为空关系语言 ({0}, ∅)，而 Lean 实际令 LΘ = oneOrdLang 且二元关系恒假，二者在 Unit 上同样有 End(Θ) = {id}）。",
+       "impact": "只需将 Proposition 17（及第 4.4 节中结构相同的 Proposition 24）中的“containing End(Θ)”修正为“properly containing End(Θ)”（即要求 End(Θ) ⊂ M），原论证即可恢复成立（当存在 g ∈ M ∖ End(Θ) 时，由 Lemma 14/16 及有限多个规范行为上界可在 M 内得到极小闭幺半群；若如单元素结构般 End(Θ) = Δ^Δ，则修正后为真命题）。此外，Proposition 17 仅是第 4.3 节关于闭幺半群格的附注结论，第 5 节的判定算法及主定理 Theorem 1、Theorem 2 的证明均不依赖于该命题，故该笔误不影响论文的核心论证与主要结论。",
+       "assertion": "asserted",
+       "severity": "笔误"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Proposition 17 的断言不成立：按印刷版形式化 Proposition 17：设 $\\Theta$ 为可数有限关系语言有序齐性 Ramsey 结构 $\\Delta$ 的有限关系语言约化，则 $\\operatorname{End}(\\Theta)$ 之上仅有有限多个极小局部闭幺半群，并且每一个包含 $\\operatorname{End}(\\Theta)$（原文印刷为非严格包含 $\\opera…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "笔误",
+        "reason": "取符合条件的有序有理数结构 Θ，并令闭变换幺半群 M=End(Θ)。印出的普遍包含命题允许相等，但 M 不可能包含任何严格大于 End(Θ) 的极小闭幺半群。该处证明第一步取 M 内 End(Θ) 之外的元素，支持将包含改成严格包含。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "轻微",
+        "reason": "Proposition 17 印刷为每个包含 End(Θ) 的闭幺半群 M 都包含一个 End(Θ) 之上的极小闭幺半群，但按定义极小闭幺半群 N 必须真包含 End(Θ)（End(Θ) ⊊ N），从而在边界情形 M = End(Θ) 时不成立（证明第一步即取 M \\ End(Θ) 中元素，陈述漏写了“真”包含）。这属于未排除边界情形 M = End(Θ) 的问题而非局部符号/指标/常数笔误，主定理 Theorem 1 在真包含条件下仍成立，属轻微。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-18T10:35:09Z",
+      "fact": "取单元素有序齐性 Ramsey 结构 Delta=({0}, <) 及其空关系语言约化 Theta=({0}, 空集)，此时 End(Theta)={id}。取闭幺半群 M=End(Theta)，它非严格包含 End(Theta)；但 D^D 只有 id 一个函数，不存在真包含 End(Theta) 的极小闭幺半群，故 M 不可能包含任何这样的极小闭幺半群。"
+     }
+    }
+   ]
   },
   "A3422.claim_10": {
    "id": "A3422.claim_10",
@@ -545902,7 +546177,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -546063,7 +546338,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -546447,7 +546722,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -546520,7 +546795,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -546579,7 +546854,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T16:32:49Z",
@@ -546791,7 +547066,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -547100,7 +547375,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -547241,7 +547516,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -547991,7 +548266,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T16:32:49Z",
@@ -549541,7 +549816,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -559562,7 +559837,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -560428,7 +560703,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -561675,7 +561950,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
     ]
    },
    "view": {
@@ -566313,7 +566588,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -567361,7 +567636,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -568328,7 +568603,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-17T13:14:57Z"
@@ -569457,7 +569732,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T20:02:08Z",
@@ -570464,7 +570739,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, strong, step 已熔断或冷却）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://he"
     ]
    }
   },
@@ -571456,7 +571731,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T14:38:04Z",
@@ -576871,7 +577146,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -576954,7 +577229,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -581650,7 +581925,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX"
     ]
    },
    "view": {
@@ -593501,7 +593776,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -596233,7 +596508,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -603761,7 +604036,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -606243,7 +606518,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -606302,7 +606577,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-14T14:15:13Z",
@@ -606488,7 +606763,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -606762,7 +607037,7 @@
     "revived": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -607067,7 +607342,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -607471,7 +607746,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -607721,7 +607996,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -610219,7 +610494,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -610841,7 +611116,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -617356,7 +617631,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-17T13:14:57Z"
@@ -618570,7 +618845,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -619243,7 +619518,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "ai_differ": {
@@ -647848,7 +648123,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -648234,7 +648509,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -649283,7 +649558,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    },
    "equiv_rescued": "2026-12-16T16:21:22Z",
@@ -650381,7 +650656,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -650458,7 +650733,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -657518,7 +657793,7 @@
     "escalate": true,
     "revived": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-15T16:53:30Z",
@@ -664243,7 +664518,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -664309,7 +664584,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -674932,7 +675207,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -695802,7 +696077,7 @@
     "tries": 2,
     "escalate": true,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    },
    "second_redone": "2026-12-16T00:44:56Z",
@@ -718852,7 +719127,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -727003,7 +727278,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, strong, peer 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
     ]
    }
   },
@@ -758448,7 +758723,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, backup_alt, peer, strong 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（free, backup_alt, backup, peer, strong 已熔断或冷却）"
     ]
    },
    "view": {
@@ -808947,7 +809222,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -839543,7 +839818,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
     ]
    }
   },
@@ -840113,7 +840388,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断或冷却）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断或冷却）"
     ]
    }
   },
@@ -928152,8 +928427,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "gate_failed"
    },
    "ai_equiv": {
     "tries": 3,
@@ -928190,11 +928465,43 @@
      "output": "n=19, k=6, 3k=18 <= n\n|sixSeed| = 10, distinct traces occurring = 32\nAll traces pairwise intersect, hence sixFamily is intersecting.\n|F| = 4109\nDelta(F) = 2276, attained at [1, 2, 3, 4, 5, 6]\ngamma(F) = |F| - Delta(F) = 1833\nC(n-3, k-2) = C(16, 4) = 1820\ngamma(F) <= C(n-3, k-2) ? False\nExcess = gamma(F) - C(n-3, k-2) = 13\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\nfrom itertools import combinations\nfrom math import comb\n\n# Counterexample from the Lean refutation of claim_12:\n# n = 19, k = 6, ground set [19] = {1,...,19}.\n# sixSeed is a family of 3-subsets of [6].\n# sixFamily consists of the 6-subsets A of [19] such that either\n# A cap [6] is a member of sixSeed, or |A cap [6]| >= 4.\n\nn = 19\nk = 6\nassert 0 < k and 3 * k <= n\n\nseed = {\n    frozenset({1, 2, 6}),\n    frozenset({2, 3, 6}),\n    frozenset({3, 4, 6}),\n    frozenset({4, 5, 6}),\n    frozenset({1, 5, 6}),\n    frozenset({2, 4, 5}),\n    frozenset({1, 3, 5}),\n    frozenset({1, 2, 4}),\n    frozenset({2, 3, 5}),\n    frozenset({1, 3, 4}),\n}\n\n# First check the seed itself: 10 pairwise intersecting triples,\n# each point of [6] in exactly 5 of them.\nassert len(seed) == 10\nassert all(len(A) == 3 and A <= set(range(1, 7)) for A in seed)\nseed_list = list(seed)\nfor i, A in enumerate(seed_list):\n    for B in seed_list[i:]:\n        assert A & B, (A, B)\nfor x in range(1, 7):\n    assert sum(x in A for A in seed) == 5\n\n# Enumerate all 6-subsets of [19] and keep those in sixFamily.\nfamily = []\ntraces = set()\nfor A in combinations(range(1, n + 1), k):\n    S = frozenset(A)\n    trace = frozenset(x for x in S if x <= 6)\n    if trace in seed or len(trace) >= 4:\n        family.append(S)\n        traces.add(trace)\n\n# Intersecting check via traces:\n# If A and B were disjoint, their traces in [6] would be disjoint.\n# Hence it suffices that every two occurring traces intersect.\ntrace_list = list(traces)\nfor i, A in enumerate(trace_list):\n    for B in trace_list[i:]:\n        assert A & B, (A, B)\nprint(f\"n={n}, k={k}, 3k={3*k} <= n\")\nprint(f\"|sixSeed| = {len(seed)}, distinct traces occurring = {len(traces)}\")\nprint(\"All traces pairwise intersect, hence sixFamily is intersecting.\")\n\n# Diversity gamma(F) = |F| - Delta(F),\n# Delta(F) = max_x |{A in F : x in A}|.\nsize = len(family)\ndegrees = {x: 0 for x in range(1, n + 1)}\nfor A in family:\n    for x in A:\n        degrees[x] += 1\n\nmax_deg = max(degrees.values())\nargmax = [x for x, d in degrees.items() if d == max_deg]\ndiversity = size - max_deg\n\n# Printed bound: gamma(F) <= C(n-3, k-2) = C(16, 4).\nrhs = comb(n - 3, k - 2)\n\nprint(f\"|F| = {size}\")\nprint(f\"Delta(F) = {max_deg}, attained at {argmax}\")\nprint(f\"gamma(F) = |F| - Delta(F) = {diversity}\")\nprint(f\"C(n-3, k-2) = C({n-3}, {k-2}) = {rhs}\")\nprint(f\"gamma(F) <= C(n-3, k-2) ? {diversity <= rhs}\")\nprint(f\"Excess = gamma(F) - C(n-3, k-2) = {diversity - rhs}\")\n\nif diversity > rhs:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "第4节原文明确把该不等式作为 Frankl 提出的开放问题；原 Lean 反例可否定这个问题。撤下对该论文的错误公示，保留原反例记录。",
     "at": "2026-12-16T06:59:23Z",
-    "passed": true,
-    "publish_at": "2026-12-16T06:59:23Z"
-   }
+    "passed": false
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:24:47Z",
+     "kind": "withdraw_public",
+     "note": "第4节原文明确把该不等式作为 Frankl 提出的开放问题；原 Lean 反例可否定这个问题。撤下对该论文的错误公示，保留原反例记录。",
+     "sources": [
+      "https://arxiv.org/pdf/1611.03129v2#page=8",
+      "https://arxiv.org/abs/1804.11269"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "第4节首段先说明仍有若干开放问题，随后用疑问句列出 Frankl 的多样性问题。该论文的已证结果未包含此上界。19点6一致相交族的反例是对 Frankl 问题的解答，不能当成这篇论文的结论错误。",
+       "assertion": "question"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "reason": "论文第 4 节将该陈述明确表述为 Frankl 提出的开放问题（\"is it true that ...?\"），并未断言其成立。形式化命题忠实还原了原问题的条件与结论。反例取 n=19, k=6，基于 [6] 上的 10 元 3-一致相交族 sixSeed 构造 [19] 上的 6-一致相交族 sixFamily，使每个元素在族中的补集数量（即 |ℱ| − deg(i)）均至少为 1833，从而多样性 γ(sixFamily) ≥ 1833 > 1820 = C(16, 4)。由于原文本身只是提出问题，该有效反例否定了该问题但不构成论文中的错误。",
+       "source_location": "Section 4 (Conclusion), 第一段后半（\"The following problem was proposed by Frankl: is it true that $\\gamma(\\ff)\\le {n-3\\choose k-2}$ for any $n\\ge 3k$?\"）",
+       "evidence": "取 n=19, k=6（满足 k>0 且 3k=18≤19）。sixSeed 为 [6] 上 10 个 3-子集构成的相交族，其中任意两个 3-子集均不互补故必相交，且对任意 i∈[6] 均有 5 个成员不含 i。令 sixFamily = {A ⊆ [19] : |A|=6 且 (A∩[6] ∈ sixSeed 或 |A∩[6]| ≥ 4)}：若两集合与 [6] 的交都在 sixSeed 中则相交；否则两者与 [6] 的交集大小之和至少为 4+3=7>6，由抽屉原理仍相交。对任意 i∈[6]，不含 i 的成员数为 5×C(13,3) + C(5,4)×C(13,2) + C(5,5)×C(13,1) = 5×286 + 5×78 + 1×13 = 1833；对任意 i∈[19]\\[6]，仅满足 A∩[6] ∈ sixSeed 且 i∉A 的成员已有 10×C(12,3) = 10×220 = 2200 ≥ 1833 个。因此对一切 i∈[19] 有 |sixFamily| − deg(i) ≥ 1833，即 γ(sixFamily) ≥ 1833 > 1820 = C(19−3, 6−2)。",
+       "impact": "该命题仅在论文结论部分作为开放问题被提及，第 1–3 节的任何定理与证明均不依赖于它，因此反例对论文的核心论证与主要结果没有任何影响。",
+       "assertion": "question"
+      }
+     ],
+     "previous_publication": {
+      "passed": true,
+      "publish_at": "2026-12-16T06:59:23Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A4068.claim_13": {
    "id": "A4068.claim_13",
@@ -1002625,7 +1002932,16 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.37236/6288",
+      "venue": "The Electronic Journal of Combinatorics",
+      "year": 2017,
+      "checked": true,
+      "url": "https://doi.org/10.37236/6288"
+     },
+     "source": "https://doi.org/10.37236/6288",
+     "quote": "2017 年 Electronic Journal of Combinatorics 正式版第10页仍列出 P₃、P₃□K₃、P₃□P₃、P₃□K₄、P₃□P₄ 的相同数值 2、4、4、4、6；独立遍历各顶点子集核得 1、3、3、3、4。"
     },
     "recompute": {
      "ok": true,
@@ -1002636,7 +1002952,21 @@
     "at": "2026-12-18T11:36:03Z",
     "passed": true,
     "publish_at": "2026-12-18T11:36:03Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2017 年 Electronic Journal of Combinatorics 正式版第10页仍列出 P₃、P₃□K₃、P₃□P₃、P₃□K₄、P₃□P₄ 的相同数值 2、4、4、4、6；独立遍历各顶点子集核得 1、3、3、3、4。",
+     "sources": [
+      "https://doi.org/10.37236/6288"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true
+     }
+    }
+   ]
   },
   "A4338.claim_1": {
    "id": "A4338.claim_1",
@@ -1028517,7 +1028847,7 @@
     "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 3,
     "errors": [
@@ -1028526,22 +1028856,26 @@
    },
    "judge_tries": 1,
    "judge": {
-    "severity": "实质性",
+    "severity": "轻微",
     "agree": true,
     "tiebreak": false,
     "single": false,
     "reasons": [
      {
-      "provider": "deepseek",
-      "model": "deepseek-v4.1-flash",
-      "severity": "实质性",
-      "reason": "印刷版 Theorem 4.1, proof of necessity, reconstruction 不成立：检查从全局运算重构局部运算的公式。二点链取左投影满足印刷定义，局部右输入为底时不一定返回底。；该结论为主定理或主定理依赖的关键结论，属实质性。"
-     },
-     {
       "provider": "openai",
       "model": "gpt-6",
-      "severity": "实质性",
-      "reason": "Definition 4.1 仅要求 T_i(0,y)=0。两元链上的左投影 R(x,y)=x 满足它。式(4)的全局 T 是交，但 R(1,0)=1，证明第11页声称能从 T 恢复的端点值却为0。该等式用作 Theorem 4.1 必要性方向的关键一步。"
+      "reason": "第4.1定理必要性证明的重构等式错在只要求局部二元算子的左零化，从而遗漏另一侧的端点。把定义改成双侧零化即能局部恢复重构式，原反例有效。必要方向本身失效及跨段结合律的缺陷已由独立的主定理反例刻画。",
+      "severity": "轻微"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "reason": "Lean 命题忠实对应文中必要性证明开头从 T 重构 T_i 的等式与 Definition 4.1。按 Definition 4.1，“零化（annihilating）”仅定义了左侧条件 T(0, y) = 0 而未要求右侧 T(x, 0) = 0，且式 (4) 定义 T 时未使用 T_i 在 [c_i, c_{i+1}]² \\ (c_i, c_{i+1}]² 上的取值；因此当 x ∈ (c_i, c_{i+1}] 且 y = c_i 时，无法由 T_i 满足 Definition 4.1 推出 T_i(x, c_i) = c_i。",
+      "source_location": "第 4 节 Theorem 4.1 必要性证明中的 T_i 重构式",
+      "evidence": "取二元链 Bool = {0, 1}（0 < 1），分割为 [0, 1]（Lean 中 n=1），取左投影 R_0(x, y) = x 与全局交运算 T(x, y) = x ∧ y。R_0 满足 R_0(0, y) = 0（符合 Definition 4.1），在 (0, 1]² = {(1, 1)} 上有 R_0(1, 1) = 1 = T(1, 1)，且 T 是左连续 t-模；但对 x=1, y=0，(1, 0) ∉ (0, 1]²，重构公式给出 0，而 R_0(1, 0) = 1 ≠ 0。",
+      "impact": "在 Definition 4.1 中补充双侧零化条件 T(0, y) = T(y, 0) = 0（这与作者在证明 Theorem 4.1 必要性与 Theorem 4.2(3)(i) Case II 时的实际意图一致）即可局部修复该重构公式，并完整保留 Theorem 4.1 必要性部分的论证。",
+      "assertion": "asserted",
+      "severity": "轻微"
      }
     ],
     "scale": 3,
@@ -1028554,12 +1028888,64 @@
      "script": "L = [0, 1]\nmeet = lambda x, y: min(x, y)\njoin = lambda x, y: max(x, y)\n\nfor x in L:\n    assert 0 <= x <= 1\n    assert meet(x, x) == x and join(x, x) == x\n    assert meet(0, x) == 0 and join(1, x) == 1\nfor x in L:\n    for y in L:\n        for z in L:\n            assert meet(x, y) == meet(y, x) and join(x, y) == join(y, x)\n            assert meet(meet(x, y), z) == meet(x, meet(y, z))\n            assert join(join(x, y), z) == join(x, join(y, z))\n\nn = 1\nc = [0, 1]\nassert n > 0 and c[0] == 0 and c[n] == 1 and c[0] < c[1]\nassert all(c[0] <= x <= c[1] for x in L)\n\nR0 = lambda x, y: x\nfor x in L:\n    for y in L:\n        assert 0 <= R0(x, y) <= 1\nfor y in L:\n    assert R0(0, y) == 0\n\ndef T(x, y):\n    if c[0] < x <= c[1] and c[0] < y <= c[1]:\n        return R0(x, y)\n    return meet(x, y)\n\nfor x in L:\n    assert T(1, x) == x\n    for y in L:\n        assert T(x, y) == T(y, x)\n        for z in L:\n            assert T(T(x, y), z) == T(x, T(y, z))\n            if y <= z:\n                assert T(x, y) <= T(x, z)\nfor x in L:\n    for S in [[0], [1], [0, 1]]:\n        assert T(x, max(S)) == max(T(x, s) for s in S)\n\ndef R0_claimed(x, y):\n    if c[0] < x <= c[1] and c[0] < y <= c[1]:\n        return T(x, y)\n    return c[0]\n\nactual = R0(1, 0)\nclaimed = R0_claimed(1, 0)\nassert actual != claimed\nprint('L =', L, 'c =', c)\nprint('R0(1, 0) actual =', actual, 'claimed =', claimed)\nprint('CONFIRMED')\n",
      "output": "L = [0, 1] c = [0, 1]\nR0(1, 0) actual = 1 claimed = 0\nCONFIRMED\n"
     },
-    "fact": "在二元链 {0,1} 上取分割 c=(0,1) 与左投影 R0(x,y)=x，R0 满足左零元条件且对应全局运算 T 为交（左连续三角模），但按证明公式从 T 重构 R0(1,0) 得 0，与实际 R0(1,0)=1 矛盾。",
+    "fact": "在二元链 {0,1} 上，局部左投影 T₀(x,y)=x 满足原定义的左零化。全局 T=min，但重构式在 (1,0) 给 0，实际 T₀(1,0)=1。补充右零化 T₀(x,0)=0 即可恢复这一步的等式。",
     "at": "2026-12-18T10:20:49Z",
     "passed": true,
-    "publish_at": "2026-12-18T10:55:49Z"
+    "publish_at": "2026-12-18T10:55:49Z",
+    "rejudged_at": "2026-12-18T12:24:47Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 1,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:24:47Z",
+     "kind": "severity",
+     "note": "这条针对必要性证明中局部重构式的端点遗漏，补上双侧零化条件即可恢复等式。主定理其他实质性反例另有记录。",
+     "sources": [
+      "https://arxiv.org/abs/2601.07146v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "第4.1定理必要性证明的重构等式错在只要求局部二元算子的左零化，从而遗漏另一侧的端点。把定义改成双侧零化即能局部恢复重构式，原反例有效。必要方向本身失效及跨段结合律的缺陷已由独立的主定理反例刻画。",
+       "severity": "轻微"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "reason": "Lean 命题忠实对应文中必要性证明开头从 T 重构 T_i 的等式与 Definition 4.1。按 Definition 4.1，“零化（annihilating）”仅定义了左侧条件 T(0, y) = 0 而未要求右侧 T(x, 0) = 0，且式 (4) 定义 T 时未使用 T_i 在 [c_i, c_{i+1}]² \\ (c_i, c_{i+1}]² 上的取值；因此当 x ∈ (c_i, c_{i+1}] 且 y = c_i 时，无法由 T_i 满足 Definition 4.1 推出 T_i(x, c_i) = c_i。",
+       "source_location": "第 4 节 Theorem 4.1 必要性证明中的 T_i 重构式",
+       "evidence": "取二元链 Bool = {0, 1}（0 < 1），分割为 [0, 1]（Lean 中 n=1），取左投影 R_0(x, y) = x 与全局交运算 T(x, y) = x ∧ y。R_0 满足 R_0(0, y) = 0（符合 Definition 4.1），在 (0, 1]² = {(1, 1)} 上有 R_0(1, 1) = 1 = T(1, 1)，且 T 是左连续 t-模；但对 x=1, y=0，(1, 0) ∉ (0, 1]²，重构公式给出 0，而 R_0(1, 0) = 1 ≠ 0。",
+       "impact": "在 Definition 4.1 中补充双侧零化条件 T(0, y) = T(y, 0) = 0（这与作者在证明 Theorem 4.1 必要性与 Theorem 4.2(3)(i) Case II 时的实际意图一致）即可局部修复该重构公式，并完整保留 Theorem 4.1 必要性部分的论证。",
+       "assertion": "asserted",
+       "severity": "轻微"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "实质性",
+        "reason": "印刷版 Theorem 4.1, proof of necessity, reconstruction 不成立：检查从全局运算重构局部运算的公式。二点链取左投影满足印刷定义，局部右输入为底时不一定返回底。；该结论为主定理或主定理依赖的关键结论，属实质性。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "实质性",
+        "reason": "Definition 4.1 仅要求 T_i(0,y)=0。两元链上的左投影 R(x,y)=x 满足它。式(4)的全局 T 是交，但 R(1,0)=1，证明第11页声称能从 T 恢复的端点值却为0。该等式用作 Theorem 4.1 必要性方向的关键一步。"
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-18T10:20:49Z",
+      "fact": "在二元链 {0,1} 上取分割 c=(0,1) 与左投影 R0(x,y)=x，R0 满足左零元条件且对应全局运算 T 为交（左连续三角模），但按证明公式从 T 重构 R0(1,0) 得 0，与实际 R0(1,0)=1 矛盾。"
+     }
+    }
+   ]
   },
   "A4765.claim_31": {
    "id": "A4765.claim_31",
@@ -1038131,7 +1038517,7 @@
    "label": "Corollary 3.10",
    "original": "Let G be a graph with Δ(G)=Δ. If α∈[0,1/2], then λ(A_α(G))≥α(Δ+1). If α∈[1/2,1), then λ(A_α(G))≥αΔ+1-α.",
    "plain": "分别写出 α∈[0,1/2] 与 α∈[1/2,1) 的两个简化下界。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "peer:equiv",
@@ -1038173,6 +1038559,18 @@
       "at": "2026-12-17T04:05:28Z",
       "note": "The paper states (Corollary 3.10): \"Let $G$ be a graph with $\\Delta(G) = \\Delta$. If $\\alpha \\in [0,1/2]$, then $\\lambda(A_{\\alpha}(G)) \\geq \\alpha(\\Delta+1)$. If $\\alpha \\in [1/2,1)$, then $\\lambda(A_{\\alpha}(G)) \\geq \\alpha\\Delta+1-\\alpha$.\" In the paper, graphs are assumed to have nonempty vertex；Corollary 3.10 states: 'Let G be a graph with \\Delta(G) = \\Delta. If \\alpha \\in [0, 1/2], then \\lambda(A_\\alpha(G)) \\ge \\alpha (\\Delta + 1). If \\alpha \\in [1/2, 1), then \\lambda(A_\\alpha(G)) \\ge \\alpha \\Delta + 1 - \\alpha.' The Lean proposition faithfully formalizes this corollary with all quantifie"
      }
+    },
+    {
+     "user": "desk-ai",
+     "issue": 5184,
+     "at": "2026-12-18T12:24:47Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "已撤下空图反例。原文的最大特征值及最大度只在非空图上有定义，现有 Lean 命题遗漏非空条件、证伪取 PEmpty。另有非空单点图候选反例，需另按原文写法验证后再公示。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T12:24:48Z"
+     }
     }
    ],
    "result": {
@@ -1038192,9 +1038590,9 @@
    },
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
    },
    "ai_equiv": {
     "tries": 2,
@@ -1038205,7 +1038603,7 @@
    "frozen_at": "2026-12-16T12:35:38Z",
    "severity": "轻微",
    "ai_misformal": {
-    "tries": 4
+    "tries": 5
    },
    "judge_tries": 1,
    "judge_revived": 1,
@@ -1038244,7 +1038642,40 @@
     "publish_at": "2026-12-17T04:05:27Z"
    },
    "split_tries": 0,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:24:47Z",
+     "kind": "misformal",
+     "note": "已撤下空图反例。原文的最大特征值及最大度只在非空图上有定义，现有 Lean 命题遗漏非空条件、证伪取 PEmpty。另有非空单点图候选反例，需另按原文写法验证后再公示。",
+     "sources": [
+      "https://arxiv.org/abs/1607.03015v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对所有有限顶点类型、图及参数给出谱半径下界；允许空顶点类型。",
+       "note": "第2节令 λ(M) 为 n×n 实对称矩阵的最大特征值，第3.1节还以单位向量表征它。0×0矩阵没有特征值，空顶点图的最大度也未定义；Lean 的 PEmpty 反例利用 sSup ∅=0 这一默认值，越出原文定义域。必须有独立正确的非空形式化与反例方可重新公示。非空单点图确实给出类似遗漏的候选反例（Aα=[0]，Δ=0，α=1/2），现有 Lean 反证并未使用该见证。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "对任意有限类型 V（未要求 Nonempty V）、V 上的简单图 G 及任意 α ∈ ℝ，定义 A_α(G) = α·degMatrix(G) + (1−α)·adjMatrix(G)，并将 lambdaMax(M) 定义为实特征值集合 eigenSet(M) = {μ ∈ ℝ | ∃ x ≠ 0, Mx = μx} 的上确界 sSup(eigenSet M)；命题 claim_10 断言：若 0 ≤ α ≤ 1/2，则 α(Δ(G)+1) ≤ lambdaMaxG G α；若 1/2 ≤ α < 1，则 αΔ(G)+1−α ≤ lambdaMaxG G α。",
+       "note": "论文在讨论矩阵特征值时隐含图非空（n = v(G) ≥ 1）：第 2 节以 λ₁(M), …, λ_n(M) 记特征值、Theorem WS 要求 1 ≤ i, j ≤ n，第 3.1 节 Proposition proRP 通过单位向量 ‖x‖₂ = 1 刻画 λ(A_α)；当顶点集为空时，0×0 矩阵不存在任何特征值，λ(A_α(G)) 与 Δ(G) 均无数学定义。Lean 命题 claim_10 遗漏了 [Nonempty V] 条件，使得空图也被纳入量化范围。提交的 Lean 反例 refute_claim_10 与报告见证恰恰选取 V = PEmpty（空顶点集）与 α = 1/2，利用空集上特征值集合为空及 Mathlib 中 sSup ∅ = 0 的垃圾值约定得出 lambdaMax = 0，从而推出 1/2 ≤ 0。该见证违反了论文图非空及最大特征值有定义的前提，属于无效指控（虽然对非空无边图 K₁（Δ = 0）该推论确有漏洞，但并非此处提交的见证）。"
+      }
+     ]
+    }
+   ],
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T12:24:48Z",
+    "note": "第2节令 λ(M) 为 n×n 实对称矩阵的最大特征值，第3.1节还以单位向量表征它。0×0矩阵没有特征值，空顶点图的最大度也未定义；Lean 的 PEmpty 反例利用 sSup ∅=0 这一默认值，越出原文定义域。必须有独立正确的非空形式化与反例方可重新公示。非空单点图确实给出类似遗漏的候选反例（Aα=[0]，Δ=0，α=1/2），现有 Lean 反证并未使用该见证。；论文在讨论矩阵特征值时隐含图非空（n = v(G) ≥ 1）：第 2 节以 λ₁(M), …, λ_n(M) 记特征值、Theorem WS 要求 1 ≤ i, j ≤ n，第 3.1 节 Proposition proRP 通过单位向量 ‖x‖₂ = 1 刻画 λ(A_α)；当顶点集为空时，0×0 矩阵不存在任何特征值，λ(A_α(G)) 与 Δ(G) 均无数学定义。Lean 命题 claim_10 遗漏了 [Nonempty V] 条件，使得空图也被纳入量化范围。提交的 Lean 反例 refute_claim_10 与报告见证恰恰选取 V = PEmpty（空顶点集）与 α = 1/2，"
+   }
   },
   "A4849.claim_11": {
    "id": "A4849.claim_11",
@@ -1039926,7 +1040357,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1040078,8 +1040509,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "corrected"
    },
    "ai_equiv": {
     "tries": 3,
@@ -1040116,7 +1040547,17 @@
     "scale": 3,
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": false,
+     "corrected_in": "2015 年 Annals of Mathematics 181(1), p.156 Theorem 1.3 (10.4007/annals.2015.181.1.2)",
+     "corrected_by": "desk-ai",
+     "corrected_at": "2026-12-18T12:35:12Z",
+     "journal": {
+      "doi": "10.4007/annals.2015.181.1.2",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": true,
+      "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v181-n1-p02-p.pdf#page=2"
+     }
     },
     "recompute": {
      "ok": true,
@@ -1040125,9 +1040566,23 @@
     },
     "fact": "三维 m×m×m 网格有 3m^2 条直线与 m^3 个关节，当 m>81C^3 时超过论文误写的 C·L^(4/3) 上界，已通过独立脚本验证反例成立。",
     "at": "2026-12-16T13:52:08Z",
-    "passed": true,
-    "publish_at": "2026-12-16T13:52:08Z"
-   }
+    "passed": false
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "corrected_version",
+     "note": "arXiv v3 的 Theorem 1.3 引述 joints theorem 时把指数写成 (n+1)/n；Annals 2015 正式发表版第156页的同一 Theorem 1.3 明确为 n/(n−1)。三维时它恢复为正确的 3/2，原网格反例只反驳旧版误印的 4/3。",
+     "sources": [
+      "https://arxiv.org/abs/1011.4105v3",
+      "https://annals.math.princeton.edu/wp-content/uploads/annals-v181-n1-p02-p.pdf#page=2"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     }
+    }
+   ]
   },
   "A4888.claim_2": {
    "id": "A4888.claim_2",
@@ -1056064,8 +1056519,11 @@
       "doi": "10.3390/math12132017",
       "venue": "Mathematics",
       "year": 2024,
-      "checked": false
-     }
+      "checked": true,
+      "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+     },
+     "source": "https://www.mdpi.com/2227-7390/12/13/2017",
+     "quote": "2024 年正式版 Theorem 3（PDF第4页）仍只要求 X 非空凸，条件(ii)表述为在 X 上弱下半连续。取 X=(0,1)、f(x,y)=y−x，相关子水平集在 X 相对拓扑闭且有界，但任意 y∈X 的上确界为 y>0，反例仍适用。"
     },
     "recompute": {
      "ok": true,
@@ -1056078,7 +1056536,27 @@
     "publish_at": "2026-12-17T04:05:27Z"
    },
    "split_tries": 0,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2024 年正式版 Theorem 3（PDF第4页）仍只要求 X 非空凸，条件(ii)表述为在 X 上弱下半连续。取 X=(0,1)、f(x,y)=y−x，相关子水平集在 X 相对拓扑闭且有界，但任意 y∈X 的上确界为 y>0，反例仍适用。",
+     "sources": [
+      "https://www.mdpi.com/2227-7390/12/13/2017"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.3390/math12132017",
+       "venue": "Mathematics",
+       "year": 2024,
+       "checked": false
+      }
+     }
+    }
+   ]
   },
   "A5111.claim_3": {
    "id": "A5111.claim_3",
@@ -1056153,8 +1056631,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "corrected"
    },
    "ai_equiv": {
     "tries": 3,
@@ -1056185,13 +1056663,17 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true,
+     "ok": false,
      "journal": {
       "doi": "10.3390/math12132017",
       "venue": "Mathematics",
       "year": 2024,
-      "checked": false
-     }
+      "checked": true,
+      "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+     },
+     "corrected_in": "2024 年 Mathematics 12(13), 2017, Theorem 4 (10.3390/math12132017)",
+     "corrected_by": "desk-ai",
+     "corrected_at": "2026-12-18T12:35:12Z"
     },
     "recompute": {
      "ok": true,
@@ -1056200,11 +1056682,32 @@
     },
     "fact": "按论文第 2 节的 Theorem 2.4，在 n = 1、E_1 = R、K_1 = (0, 1) 且 f_1(q) = q 时，Nash平衡点应存在，实际不存在。",
     "at": "2026-12-17T04:05:27Z",
-    "passed": true,
-    "publish_at": "2026-12-17T04:05:27Z"
+    "passed": false
    },
    "split_tries": 0,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "corrected_version",
+     "note": "arXiv v1 第2.4定理以非空凸集为策略集。2024 年期刊正式版 Theorem 4（PDF 第6页）在定理本身明确增加 closed，原反例 K₁=(0,1) 因此被排除。期刊 Theorem 3 和 5 各有独立反例，仍分别核对。",
+     "sources": [
+      "https://arxiv.org/abs/2311.06832v1",
+      "https://www.mdpi.com/2227-7390/12/13/2017",
+      "https://www.mdpi.com/2227-7390/12/13/2017/pdf?version=1720082005"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.3390/math12132017",
+       "venue": "Mathematics",
+       "year": 2024,
+       "checked": false
+      }
+     }
+    }
+   ]
   },
   "A5111.claim_4": {
    "id": "A5111.claim_4",
@@ -1056329,8 +1056832,11 @@
       "doi": "10.3390/math12132017",
       "venue": "Mathematics",
       "year": 2024,
-      "checked": false
-     }
+      "checked": true,
+      "url": "https://www.mdpi.com/2227-7390/12/13/2017"
+     },
+     "source": "https://www.mdpi.com/2227-7390/12/13/2017",
+     "quote": "2024 年正式版 Theorem 5（PDF第7页）仍仅要求两个策略集非空凸，(S1)–(S3) 未要求闭集。取 K₁=K₂=(0,1)，f₁(x,y)=x，两个有界集上的胁迫条件成立但最小值取不到。"
     },
     "recompute": {
      "ok": true,
@@ -1056343,7 +1056849,27 @@
     "publish_at": "2026-12-17T04:05:27Z"
    },
    "split_tries": 0,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:35:12Z",
+     "kind": "journal_verified",
+     "note": "2024 年正式版 Theorem 5（PDF第7页）仍仅要求两个策略集非空凸，(S1)–(S3) 未要求闭集。取 K₁=K₂=(0,1)，f₁(x,y)=x，两个有界集上的胁迫条件成立但最小值取不到。",
+     "sources": [
+      "https://www.mdpi.com/2227-7390/12/13/2017"
+     ],
+     "previous_version": {
+      "latest": "v1",
+      "ok": true,
+      "journal": {
+       "doi": "10.3390/math12132017",
+       "venue": "Mathematics",
+       "year": 2024,
+       "checked": false
+      }
+     }
+    }
+   ]
   },
   "A4405s1.claim_1": {
    "id": "A4405s1.claim_1",
@@ -1202995,6 +1203521,246 @@
    "label": "Lemma 5.1",
    "original": "Let $C_n$ be the $n$-cycle and assume that its vertices (in order) are $x_1, \\dots, x_n$. Let $I = I(C_n)$. Then $$x_n^2 \\in (I^{s+1} : M),$$ where $M$ is a minimal generator of $I^s$, if and only if $n$ is odd, say $n=2l+1$ for some $1 \\le l \\le s$, and $$M = (x_1x_2) \\dots (x_{2l-1}x_{2l})N \\text{ with } N \\in I^{s-l}.$$ In this case we also have $x_nx_j \\in I^{s+1} : M$ for all $j = 1, \\dots, n$.",
    "plain": "C_n = cycleGraph n（n ≥ 3）。为了避开 Mathlib 没有分次模正则度的问题，这一条不用多项式环，而用单项式的指数向量 m : Fin n →₀ ℕ：inPow G s m 表示 m 能写成 s 条边（可重复）的指数和，也就是 m ∈ I(G)^s；vertex j 就是变量 x_j（x_1 对应 0，x_n 对应 n−1）。IsMinGen 表示 M 是 I^s 的极小生成元（M ∈ I^s，且 I^s 中任何整除 M 的元素都被 M 整除）。结论：(x_n^2 · M ∈ I^{s+1}) 当且仅当存在 l，1 ≤ l ≤ s，n = 2l+1，且 M = (x_1x_2)⋯(x_{2l−1}x_{2l}) · N（prefixSum n l hn）其中 N ∈ I^{s−l}；并且在此情形下对所有 j ∈ {1,...,n}，x_n x_j · M ∈ I^{s+1}（即 x_n x_j ∈ (I^{s+1} : M)）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_1": {
+   "id": "A7268.claim_1",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.1",
+   "original": "Let $G_{0}$ be a connected graph with vertices $u_{1},u_{2},u_{3},u_{4}$ $($$d_{G_{0}}(u_{1})=1$, $d_{G_{0}}(u_{2})$ $=2$, $d_{G_{0}}(u_{3})=3$ or $4$, $d_{G_{0}}(u_{4})=1$, $\\{u_{1}u_{2},u_{3}u_{4}\\}\\subseteq E(G_{0})$$)$. Suppose that $P=v_{1}v_{2}\\cdots v_{l}$ is a path. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P$ by attaching vertices $u_{1}v_{1}$. Let $G_{2}=G_{1}-u_{1}v_{1}+u_{4}v_{1}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0 连通；u1、u2、u3、u4 的度数分别为 1、2、3 或 4、1；u1u2 与 u3u4 是 G0 的边；P 是路径（树且每点度 ≤ 2），v1 是端点（度 ≤ 1）。G1 为 G0 与 P 的不交并再加边 u1v1，G2 为同一不交并再加边 u4v1（即 G1 - u1v1 + u4v1）。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。原文说 u1..u4 是 G0 的四个顶点，故 Lean 中显式排除唯一可能的重合 u1 = u4（若 u1 = u4 则 G1 = G2，严格不等式不成立）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_2": {
+   "id": "A7268.claim_2",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.2",
+   "original": "Let $G_{0}$, $G$ be two connected graphs with vertices $x\\in V(G_{0})$, $y\\in V(G)$ $($ $d_{G_{0}}(x)=1$ or $2$ and $d_{G}(y)=2$ or $3$ $)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths . Denote by $G_{1}$ the graph gotten from $G_{0}$, $G$, $P_{1}$ and $P_{2}$ by attaching vertices $v_{1}x$, $u_{1}x$ and $u_{k}y$. Let $G_{2}=G_{1}-\\{u_{1}x,u_{k}y\\}+\\{xy,u_{1}v_{l}\\}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0、G 连通；x ∈ V(G0)，度数 1 或 2；y ∈ V(G)，度数 2 或 3（照印刷版；原文证明中写作 d_{G0}(y)，疑似笔误）。P1、P2 分别是 k+1、l+1 个顶点的标准路径图，u1、uk 为 P1 首末顶点，v1、vl 为 P2 首末顶点。G1 由四者不交并再加边 u1x、v1x、uky 得到；G2 = G1 - {u1x, uky} + {xy, u1vl}。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。任意 l 点路径都与标准路径图同构，Sombor 指数同构不变，故不损失一般性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_3": {
+   "id": "A7268.claim_3",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.3",
+   "original": "Let $G_{0}$ be a connected graph with the vertex $x$ $($$d_{G_{0}}(x)=1$ or $2$$)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P_{1}$ and $P_{2}$ by attaching vertices $u_{1}x$ and $v_{1}x$. Let $G_{2}=G_{1}-u_{1}x+u_{1}v_{l}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0 连通；x 的度数 1 或 2。P1、P2 分别为 k+1、l+1 个顶点的标准路径图。G1 由 G0、P1、P2 不交并再加边 u1x、v1x 得到；G2 = G1 - u1x + u1vl。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。路径取标准路径图，理由同 Lemma 2.2。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_4": {
+   "id": "A7268.claim_4",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.4",
+   "original": "Let $G_{0}$ be a connected graph with vertices $x$ and $y$ $($ $d_{G_{0}}(x)=2$ or $3$, $d_{G_{0}}(y)=2$ or $3$$)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P_{1}$ and $P_{2}$ by attaching vertices $u_{1}x$ and $v_{1}y$. Let $G_{2}=G_{1}-u_{1}x+u_{1}v_{l}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0 连通；x、y 的度数各为 2 或 3。P1、P2 为标准路径图。G1 由不交并再加边 u1x、v1y 得到；G2 = G1 - u1x + u1vl。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_5": {
+   "id": "A7268.claim_5",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.1",
+   "original": "Let $T^{*}\\in CT_{n}$ $($$n\\geq 9$$)$, $\\Delta(T^{*})=4$. If $T^{*}\\notin \\Phi(n)$, then there exists $T\\in \\Phi(n)$, such that $SO(T)<SO(T^{*})$ and $SO_{red}(T)<SO_{red}(T^{*})$.",
+   "plain": "T* 是化学树（树且最大度 ≤ 4），n = |V| ≥ 9，Δ(T*) = 4。Φ(n) 为度分布 (4^1,2^(n-5),1^4) 且 m12 = m24 = 4、m14 = 0、m22 = n-9 的树。若 T* ∉ Φ(n)，则存在化学树 T ∈ Φ(n)，使 SO(T) < SO(T*) 且 SO_red(T) < SO_red(T*)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_6": {
+   "id": "A7268.claim_6",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.2",
+   "original": "Let $T^{*}\\in CT_{n}$ $($$n\\geq 13$$)$, $\\Delta(T^{*})=3$, $n_{3}(T^{*})\\geq 3$. If $T^{*}\\notin \\Omega(n)$, then there exists $T\\in \\Omega(n)$, such that $SO(T)<SO(T^{*})$ and $SO_{red}(T)<SO_{red}(T^{*})$.",
+   "plain": "T* 是化学树，n ≥ 13，Δ(T*) = 3，n3(T*) ≥ 3。Ω(n) 为度分布 (3^3,2^(n-8),1^5) 且 m12 = m23 = 5、m13 = 0、m33 = 2、m22 = n-13 的树。若 T* ∉ Ω(n)，则存在 T ∈ Ω(n)，使 SO(T) < SO(T*) 且 SO_red(T) < SO_red(T*)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_7": {
+   "id": "A7268.claim_7",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.4",
+   "original": "If $n\\geq 13$, $T_{1}\\in A_{1}$, $T_{2}\\in A_{4}$, $T_{3}\\in A_{3}$, $T_{4}\\in A_{2}$, $T_{5}\\in A_{13}$, $T_{6}\\in A_{12}$, $T_{7}\\in A_{11}$, $T_{8}\\in A_{10}$, $T_{9}\\in A_{9}$, $T_{10}\\in A_{8}$, $T_{11}\\in A_{7}$, $T_{12}\\in A_{6}$, $T_{13}\\in A_{5}$, $T_{14}\\in \\Omega_{n}$, and $T\\in CT_{n}\\setminus \\{T_{1},T_{2},\\cdots, T_{14}\\}$, then $SO_{red}(T_{1})<SO_{red}(T_{2})<SO_{red}(T_{3})<SO_{red}(T_{4})<SO_{red}(T_{5})<SO_{red}(T_{6})<SO_{red}(T_{7})<SO_{red}(T_{8})<SO_{red}(T_{9})< SO_{red}(T_{10})<SO_{red}(T_{11})<SO_{red}(T_{12})$ $<SO_{red}(T_{13})<SO_{red}(T_{14})<SO_{red}(T)$.",
+   "plain": "n ≥ 13。A_i 为表 1 第 i 行对应的化学树类：Δ ≤ 3、n3 ≤ 2，且 m33、m23、m12、m13、m22 取该行数值。Ω_n 即 Ω(n)。若 T1∈A1、T2∈A4、T3∈A3、T4∈A2、T5∈A13、T6∈A12、T7∈A11、T8∈A10、T9∈A9、T10∈A8、T11∈A7、T12∈A6、T13∈A5、T14∈Ω_n，且 T 是 CT_n 中不在这 14 个图里的化学树，则 SO_red(T1) < SO_red(T2) < … < SO_red(T14) < SO_red(T)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_8": {
+   "id": "A7268.claim_8",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.5",
+   "original": "\\cite{ghas2018,ggda2017} $G\\in CU_{n}$ and $n_{1}(G)\\leq 2$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table2}.",
+   "plain": "G 是化学单圈图（连通、最大度 ≤ 4、边数 = 顶点数）。结论：n1(G) ≤ 2 当且仅当 G 的度分布是表 2 的 H1..H4 之一。原文「belongs to one of equivalence classes given in Table 2」按表 2 标题（CU_n 的度分布）理解为 CU_n 内的类，故等式右侧也带 G ∈ CU_n；否则不连通的两个圈图会给出反例。原文印作 Lemma 3.5，审计台清点列表记作 Theorem 3.5，label 沿用清点列表。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_9": {
+   "id": "A7268.claim_9",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.7",
+   "original": "If $n\\geq 7$, $G_{1}\\in \\alpha_{1}$, $G_{2}\\in \\alpha_{3}$, $G_{3}\\in \\alpha_{2}$, $G_{4}\\in \\alpha_{9}$ in Table \\ref{table3}. $G\\in CU_{n}\\setminus \\{G_{1},G_{2},G_{3},G_{4}\\}$, then $SO_{red}(G_{1})<SO_{red}(G_{2})<SO_{red}(G_{3})<SO_{red}(G_{4})<SO_{red}(G)$.",
+   "plain": "n ≥ 7。α_i 为表 3 第 i 行对应的类：度分布 H_j 且各 m_ij 取该行数值。若 G1∈α1、G2∈α3、G3∈α2、G4∈α9，且 G 是 CU_n 中不在这 4 个图里的图，则 SO_red(G1) < SO_red(G2) < SO_red(G3) < SO_red(G4) < SO_red(G)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_10": {
+   "id": "A7268.claim_10",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.8",
+   "original": "\\cite{ghas2018,ggda2017} $G\\in CB_{n}$ and $n_{1}(G)\\leq 1$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table4}.",
+   "plain": "G 是化学双圈图（连通、最大度 ≤ 4、边数 = 顶点数 + 1）。结论：n1(G) ≤ 1 当且仅当度分布是表 4 的 B1..B4 之一（右侧同样带 G ∈ CB_n，理由同 Theorem 3.5）。原文印作 Lemma 3.8，清点列表记作 Theorem 3.8。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_11": {
+   "id": "A7268.claim_11",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.10",
+   "original": "If $n\\geq 6$, $G_{1}\\in \\beta_{2}$, $G_{2}\\in \\beta_{3}$, $G_{3}\\in \\beta_{9}$ in Table \\ref{table5}. $G\\in CB_{n}\\setminus \\{G_{1},G_{2},G_{3}\\}$, then $SO_{red}(G_{1})<SO_{red}(G_{2})<SO_{red}(G_{3})<SO_{red}(G)$.",
+   "plain": "n ≥ 6。β_i 为表 5 第 i 行对应的类：度分布 B_j 且各 m_ij 取该行数值。若 G1∈β2、G2∈β3、G3∈β9，且 G 是 CB_n 中不在这 3 个图里的图，则 SO_red(G1) < SO_red(G2) < SO_red(G3) < SO_red(G)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_12": {
+   "id": "A7268.claim_12",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.11",
+   "original": "\\cite{ghas2018,ggda2017} $G\\in CTG_{n}$ and $n_{1}(G)\\leq 1$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table6}.",
+   "plain": "G 是化学三圈图（连通、最大度 ≤ 4、边数 = 顶点数 + 2）。结论：n1(G) ≤ 1 当且仅当度分布是表 6 的 E1..E6 之一（右侧同样带 G ∈ CTG_n）。原文印作 Lemma 3.11，清点列表记作 Theorem 3.11。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
