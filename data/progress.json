@@ -1455,10 +1455,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1152,
-   "todo": 17,
-   "wait": 573,
+   "todo": 16,
+   "wait": 574,
    "done": 160,
-   "act_papers": 22,
+   "act_papers": 21,
    "claimed": 0,
    "papers": [
     {
@@ -1547,89 +1547,6 @@
       2,
       0,
       1,
-      0
-     ],
-     "todo": 1,
-     "wait": 2,
-     "done": 0,
-     "act": true
-    },
-    {
-     "paper": "math/0311319",
-     "title": "Modular and p-adic cyclic codes",
-     "rows": [
-      {
-       "id": "A5816.claim_2",
-       "k": "frozen",
-       "label": "Theorem 4.1"
-      },
-      {
-       "id": "A5816.claim_1",
-       "k": "stuck",
-       "label": "Theorem 2.1"
-      },
-      {
-       "id": "A5816.claim_3",
-       "k": "stuck",
-       "label": "Theorem 2.1 (excluding (0) and (1))"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3746.claim_1",
-       "label": "Theorem 2.1",
-       "why": "Paper: \"If $q=p^a$ is finite the prime ideals in $\\sR$ are $(0)$, $(1)$ and $(\\pi_a , p)$ ... If $q=p^\\infty$ there are in addition the prime (but nonmaximal) ideals $(\\pi_a)$.\" The shape of the list, the coprimality convention and the finite/infinite split are reproduced correctly, but the paper's loose use of \"prime\" (it lists (0) and (1)) is encoded with Mathlib's `Ideal.IsPrime`, which by definition requires I ≠ ⊤. Taking I = ⊤ makes the right-hand side true and the left-hand side false, so ",
-       "replacement": "A5816",
-       "matched": true
-      },
-      {
-       "id": "A3746.claim_2",
-       "label": "Theorem 4.1",
-       "why": "Paper: \"The primary ideals in $\\sR$ are $(0)$, $(1)$, $(\\pi_a)$ and $(\\pi_a , p^i)$, where $\\pi_a$ is an irreducible divisor of $X^n -1$ over $\\ZZ_q$ and $1 \\le i < a$.\" The index range (1 ≤ i < a finite, unbounded i ≥ 1 for a = ∞) and the extra (π_a) family are right, and p^i is formed in the correct ring so no truncation/junk value arises; the added `Monic` is a harmless unit normalisation not printed in this theorem. But Mathlib's `Ideal.IsPrimary` also requires I ≠ ⊤, so the disjunct I = ⊤ m",
-       "replacement": "A5816",
-       "matched": true
-      },
-      {
-       "id": "A3747.claim_1",
-       "label": "Theorem 2.1",
-       "why": "The paper states: \"If $q=p^a$ is finite the prime ideals in $\\sR$ are $(0)$, $(1)$ and $(\\pi_a , p)$, where $\\pi_a$ is any monic irreducible divisor of $X^n -1$ over $\\ZZ_q$.\" In Lean, however, I.IsPrime always excludes the top ideal and the zero ideal is prime only for a domain, whereas the displayed iff puts I = \\bot and I = \\top on the prime side. Thus the Lean equivalence asserts that bot and top are Mathlib-prime, conflating the paper's loose enumeration—its proof even says \"a prime ideal \\",
-       "replacement": "A5816",
-       "matched": true
-      },
-      {
-       "id": "A3747.claim_2",
-       "label": "Theorem 4.1",
-       "why": "Paper (printed Theorem 4, \\label{Th4}): \"The primary ideals in $\\sR$ are $(0)$, $(1)$, $(\\pi_a)$ and $(\\pi_a , p^i)$, where $\\pi_a$ is an irreducible divisor of $X^n -1$ over $\\ZZ_q$ and $1 \\le i < a$.\" The exponent range 1 ≤ i < a (and unbounded i in the p-adic branch) is reproduced correctly, but Mathlib's `Ideal.IsPrimary` requires `I ≠ ⊤`, so admitting I = ⊤ on the right makes the ↔ false; ⊥ is also not primary once a ≥ 2 or when X^n−1 has several factors, since R is then a product of rings.",
-       "replacement": "A5816",
-       "matched": true
-      },
-      {
-       "id": "A3865.claim_1",
-       "label": "Theorem 2.1",
-       "why": "The paper says: \"If $q=p^a$ is finite the prime ideals in $\\sR$ are $(0)$, $(1)$ and $(\\pi_a , p)$ ... If $q=p^\\infty$ there are in addition the prime (but nonmaximal) ideals $(\\pi_a)$.\" The families, ranges (a ≥ 1 finite, p ∤ n) and the extra p-adic family are transcribed correctly, but the paper uses the Zariski–Samuel convention that counts (0) and (1) as prime, whereas Mathlib's `Ideal.IsPrime` requires I ≠ ⊤. Taking I = ⊤ makes the right-hand side true and the left-hand side false, so the s",
-       "replacement": "A5816",
-       "matched": true
-      },
-      {
-       "id": "A3865.claim_2",
-       "label": "Theorem 4.1",
-       "why": "Printed: \"The primary ideals in $\\sR$ are $(0)$, $(1)$, $(\\pi_a)$ and $(\\pi_a , p^i)$, where $\\pi_a$ is an irreducible divisor of $X^n -1$ over $\\ZZ_q$ and $1 \\le i < a$.\" The exponent range (1 ≤ i < a finite, 1 ≤ i unbounded p-adically), monicity and the divisor condition are faithful. But Mathlib's `Ideal.IsPrimary` includes I ≠ ⊤, so I = ⊤ satisfies the right side and not the left, and ⊥ is not primary once X^n−1 has two or more irreducible factors ( complementary idempotents multiply to 0 an",
-       "replacement": "A5816",
-       "matched": true
-      },
-      {
-       "id": "A3865.claim_3",
-       "label": "Theorem 2.1 (excluding (0) and (1))",
-       "why": "没证也没找到反例：正向要先证明 X^n−1 在 Z_q 上的分解与 Z_p 上一致（Hensel 提升，Mathlib 缺 Galois 环），再证明每个素理想都是 (π_a,p)；反向要构造 R/(π_a,p) ≅ F_p[X]/(π_1) 这个域同构，Mathlib 没有现成的商环同构链。",
-       "replacement": "A5816",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      0,
-      3,
-      0,
       0
      ],
      "todo": 1,
@@ -6186,6 +6103,89 @@
      ],
      "todo": 0,
      "wait": 4,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "math/0311319",
+     "title": "Modular and p-adic cyclic codes",
+     "rows": [
+      {
+       "id": "A5816.claim_1",
+       "k": "stuck",
+       "label": "Theorem 2.1"
+      },
+      {
+       "id": "A5816.claim_2",
+       "k": "stuck",
+       "label": "Theorem 4.1"
+      },
+      {
+       "id": "A5816.claim_3",
+       "k": "stuck",
+       "label": "Theorem 2.1 (excluding (0) and (1))"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3746.claim_1",
+       "label": "Theorem 2.1",
+       "why": "Paper: \"If $q=p^a$ is finite the prime ideals in $\\sR$ are $(0)$, $(1)$ and $(\\pi_a , p)$ ... If $q=p^\\infty$ there are in addition the prime (but nonmaximal) ideals $(\\pi_a)$.\" The shape of the list, the coprimality convention and the finite/infinite split are reproduced correctly, but the paper's loose use of \"prime\" (it lists (0) and (1)) is encoded with Mathlib's `Ideal.IsPrime`, which by definition requires I ≠ ⊤. Taking I = ⊤ makes the right-hand side true and the left-hand side false, so ",
+       "replacement": "A5816",
+       "matched": true
+      },
+      {
+       "id": "A3746.claim_2",
+       "label": "Theorem 4.1",
+       "why": "Paper: \"The primary ideals in $\\sR$ are $(0)$, $(1)$, $(\\pi_a)$ and $(\\pi_a , p^i)$, where $\\pi_a$ is an irreducible divisor of $X^n -1$ over $\\ZZ_q$ and $1 \\le i < a$.\" The index range (1 ≤ i < a finite, unbounded i ≥ 1 for a = ∞) and the extra (π_a) family are right, and p^i is formed in the correct ring so no truncation/junk value arises; the added `Monic` is a harmless unit normalisation not printed in this theorem. But Mathlib's `Ideal.IsPrimary` also requires I ≠ ⊤, so the disjunct I = ⊤ m",
+       "replacement": "A5816",
+       "matched": true
+      },
+      {
+       "id": "A3747.claim_1",
+       "label": "Theorem 2.1",
+       "why": "The paper states: \"If $q=p^a$ is finite the prime ideals in $\\sR$ are $(0)$, $(1)$ and $(\\pi_a , p)$, where $\\pi_a$ is any monic irreducible divisor of $X^n -1$ over $\\ZZ_q$.\" In Lean, however, I.IsPrime always excludes the top ideal and the zero ideal is prime only for a domain, whereas the displayed iff puts I = \\bot and I = \\top on the prime side. Thus the Lean equivalence asserts that bot and top are Mathlib-prime, conflating the paper's loose enumeration—its proof even says \"a prime ideal \\",
+       "replacement": "A5816",
+       "matched": true
+      },
+      {
+       "id": "A3747.claim_2",
+       "label": "Theorem 4.1",
+       "why": "Paper (printed Theorem 4, \\label{Th4}): \"The primary ideals in $\\sR$ are $(0)$, $(1)$, $(\\pi_a)$ and $(\\pi_a , p^i)$, where $\\pi_a$ is an irreducible divisor of $X^n -1$ over $\\ZZ_q$ and $1 \\le i < a$.\" The exponent range 1 ≤ i < a (and unbounded i in the p-adic branch) is reproduced correctly, but Mathlib's `Ideal.IsPrimary` requires `I ≠ ⊤`, so admitting I = ⊤ on the right makes the ↔ false; ⊥ is also not primary once a ≥ 2 or when X^n−1 has several factors, since R is then a product of rings.",
+       "replacement": "A5816",
+       "matched": true
+      },
+      {
+       "id": "A3865.claim_1",
+       "label": "Theorem 2.1",
+       "why": "The paper says: \"If $q=p^a$ is finite the prime ideals in $\\sR$ are $(0)$, $(1)$ and $(\\pi_a , p)$ ... If $q=p^\\infty$ there are in addition the prime (but nonmaximal) ideals $(\\pi_a)$.\" The families, ranges (a ≥ 1 finite, p ∤ n) and the extra p-adic family are transcribed correctly, but the paper uses the Zariski–Samuel convention that counts (0) and (1) as prime, whereas Mathlib's `Ideal.IsPrime` requires I ≠ ⊤. Taking I = ⊤ makes the right-hand side true and the left-hand side false, so the s",
+       "replacement": "A5816",
+       "matched": true
+      },
+      {
+       "id": "A3865.claim_2",
+       "label": "Theorem 4.1",
+       "why": "Printed: \"The primary ideals in $\\sR$ are $(0)$, $(1)$, $(\\pi_a)$ and $(\\pi_a , p^i)$, where $\\pi_a$ is an irreducible divisor of $X^n -1$ over $\\ZZ_q$ and $1 \\le i < a$.\" The exponent range (1 ≤ i < a finite, 1 ≤ i unbounded p-adically), monicity and the divisor condition are faithful. But Mathlib's `Ideal.IsPrimary` includes I ≠ ⊤, so I = ⊤ satisfies the right side and not the left, and ⊥ is not primary once X^n−1 has two or more irreducible factors ( complementary idempotents multiply to 0 an",
+       "replacement": "A5816",
+       "matched": true
+      },
+      {
+       "id": "A3865.claim_3",
+       "label": "Theorem 2.1 (excluding (0) and (1))",
+       "why": "没证也没找到反例：正向要先证明 X^n−1 在 Z_q 上的分解与 Z_p 上一致（Hensel 提升，Mathlib 缺 Galois 环），再证明每个素理想都是 (π_a,p)；反向要构造 R/(π_a,p) ≅ F_p[X]/(π_1) 这个域同构，Mathlib 没有现成的商环同构链。",
+       "replacement": "A5816",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      0,
+      3,
+      0,
+      0
+     ],
+     "todo": 0,
+     "wait": 3,
      "done": 0,
      "act": false
     },
