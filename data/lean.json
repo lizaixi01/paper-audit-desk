@@ -119741,6 +119741,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7292": {
+   "id": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "issue": 7292,
+   "at": "2026-12-18T14:27:56Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1211075,6 +1211091,186 @@
    "label": "Lemma 3.7",
    "original": "Let r be a positive integer. Suppose that f(z) and g(z) are two polynomial with nonnegative coefficients satisfying \\left(1+z+\\dots+z^{r}\\right) f(z) = g(z). If the sequence \\left(f^{\\langle r, r-1 \\rangle}(z), \\ldots, f^{\\langle  r,1 \\rangle}(z), f^{\\langle r,0 \\rangle}(z)\\right) is interlacing, then so is \\big( g^{\\langle r, r-1 \\rangle}(z), \\ldots, g^{\\langle  r,1 \\rangle}(z), g^{\\langle r,0 \\rangle}(z) \\big).",
    "plain": "f^{\\langle r,i\\rangle} 是唯一分解 f(z)=Σ_{i=0}^{r-1} z^i f^{\\langle r,i\\rangle}(z^r) 的分量；Lean 里按系数抽取写成 f^{\\langle r,i\\rangle}=Σ_{m≡i (mod r)} a_m z^{m/r}。序列 (f^{\\langle r,r-1\\rangle},\\ldots,f^{\\langle r,0\\rangle}) 用 Fin r 下标 i ↦ f^{\\langle r,r-1-i\\rangle} 表示。1+z+⋯+z^r 写成 Σ_{j<r+1}X^j。f、g 取 ℝ[X]，非负系数是假设。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_1": {
+   "id": "A7292.claim_1",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Lemma 1",
+   "original": "Let P = {V_1,...,V_m} be a partition of V = {1,...,n}, with characteristic matrix χ_P. Consider a symmetric matrix A of order n, partitioned according to P. The partition is equitable if each submatrix A_{i,j} has constant row sums q_{i,j}; Q=(q_{i,j}) is the quotient matrix. Lemma 1: The matrix A has the following two kinds of eigenvectors and eigenvalues: (i) The eigenvectors in the column space of χ_P; the corresponding eigenvalues coincide with the eigenvalues of Q. (ii) The eigenvectors orthogonal to the columns of χ_P; the corresponding eigenvalues of A remain unchanged if some scalar multiple of the all-one block J is added to block A_{i,j} for each i,j ∈ {1,...,m}.",
+   "plain": "取有限类型 V（Fintype、DecidableEq），划分用 f : V → Fin m 表示，每个块 V_i = {v | f v = i} 非空；χ(v,i) = 1 当 f v = i，否则 0。A : Matrix V V ℝ 对称（A.IsSymm），分块行和恒为 Q i j。结论三部分：(i) 正向：若 y ≠ 0 且 Qy = μy，则 χy ≠ 0 且 A(χy) = μ(χy)。(i) 反向：若 x ≠ 0、x = χy 且 Ax = μx，则存在 y ≠ 0 使 x = χy 且 Qy = μy。两者合起来就是“列空间中的特征向量对应的特征值与 Q 的特征值一致”。(ii) 若 B 与 A 只在每个块 (i,j) 上相差一个常数（即 B v w = A v w + c_{ij} 当 f v = i, f w = j），则任何与 χ 的各列正交（即对每个 i 有 ∑_{v∈V_i} x v = 0）、x ≠ 0 且 Ax = μx 的向量仍满足 Bx = μx。原题说 A 对称，这里照写；原题没有给出 m 的下界，块非空是“划分”的通常含义，故显式写出。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_2": {
+   "id": "A7292.claim_2",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Proposition 1",
+   "original": "Let G be a graph with n vertices and adjacency matrix A. (i) If A has all its eigenvalues equal to ±1, then G = n/2 K_2. (ii) If A has all but one eigenvalue equal to ±1, then G is the disjoint union of complete graphs with all but one connected components equal to K_2. (iii) If A has just two eigenvalues, r and s (r ≥ s) different from ±1, then r > 1 and s < -1, or G is a disjoint union of complete graphs with two connected components different from K_2.",
+   "plain": "谱用邻接矩阵（实对称）的特征值多重集表示；“例外特征值”指不等于 1 也不等于 -1 的特征值（带重数），即 spectralExceptions G：全谱过滤掉 1 与 -1。命题用 ∀ G 表述，并带上对应的例外多重集条件。(i) 例外为空 ⇒ G 同构于 n/2 份 K2（n = Fintype.card V，整数除法）。kCopiesK2 k 显式定义为 Fin k × Fin 2 上同一 i 的两个点相连的图，正是 k 个不交边。(ii) 例外恰有一个元素 t ⇒ 每个连通分量的导出图都是完全图（C.toSimpleGraph = ⊤），且恰有一个分量不是 K2（用 ∃ C₀, ∀ C, ¬IsK2Component C ↔ C = C₀；“isomorphic to K_2” 写成与完全图 (Fin 2) 同构）。(iii) 对任意 r ≥ s，若例外多重集恰为 {r,s}，则 (r > 1 且 s < -1)，或者分量全为完全图且恰好两个分量不是 K2（∃ C₁ C₂, C₁ ≠ C₂ 且 ∀ C, ¬IsK2Component C ↔ C = C₁ ∨ C = C₂）。“all but one”按字面理解成恰好一个例外；“不同”按同构判定。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_3": {
+   "id": "A7292.claim_3",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Lemma 2",
+   "original": "Suppose r>1 and s<-1 are the only eigenvalues of G different from ±1. (i) One connected component of G has all vertex degrees at least 2, and all other connected components are isomorphic to K_2. (ii) Suppose u and v are distinct vertices with degrees d_u and d_v, and each neighbor of u is also a neighbor of v. Then d_v - d_u ≥ 3.",
+   "plain": "假设是“恰有两个非 ±1 特征值 r>1、s<-1”（HasTwoExceptions G，不要求连通）。(i) 存在连通分量 C，使 C 中每个顶点度数至少 2（度数是邻集基数 Set.ncard），且其他任何连通分量都同构于 K2（C'.toSimpleGraph ≃g 完全图 (Fin 2)）。(ii) 对任意不同顶点 u,v，若 u 的每个邻点也是 v 的邻点，则 d_v - d_u ≥ 3；自然数上写成 vertexDegree G u + 3 ≤ vertexDegree G v，避免减法截断。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_4": {
+   "id": "A7292.claim_4",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Lemma 3",
+   "original": "No graph in G has one of the graphs presented in Figure 1 as an induced subgraph.",
+   "plain": "G 使用前文的 InG（连通且恰有两个非 ±1 特征值 r>1, s<-1）。Figure 1 的 19 个图 A,B,C,D,E,F,G,H,J,K,L,M,N,P,Q,R,S,T 从论文 LaTeX 源码的 picture 环境逐条 \nput 线与圆点坐标解码：线的长度按 LaTeX picture 的水平跨度规则取，端点吸附到最近顶点，线段中间经过的顶点把线段拆成边；被注释掉（% 开头）的线不计。每个图定义在 Fin n 上（n = 5, 6, 7），用边表构造。“H 是 G 的诱导子图”写成存在单射 f : Fin n → V 使 G.Adj (f i) (f j) ↔ H.Adj i j。解码后用数值特征值核对：除 L 外每个图的 λ2（n=6,7）或 λ_{n-1}（n=5）都与图上标注一致；L 按所画六条边算 λ2≈1.32，图上标 1.26，两者都大于 1，不影响它作为禁用子图。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_5": {
+   "id": "A7292.claim_5",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Theorem 1",
+   "original": "The adjacency matrices and spectra of the graphs in G are as follows: (i) [O, J-I_m; J-I_m, O] (m≥3) with spectrum {±(m-1), 1^{m-1}, -1^{m-1}}, (ii) [J-I_a, J; J, R_{2k}] (a≥1, k≥2) with spectrum {a/2 ± 1/2√(a²+8ak-4a+4), 1^{k-1}, -1^{a+k-1}}, (iii) [R_{2ℓ}, J; J, R_{2m}] (ℓ≥m≥2) with spectrum {1 ± 2√(ℓm), 1^{ℓ+m-2}, -1^{ℓ+m}}, (iv) [O, N; N^T, O] where N = [1, 1^T; 1, I_4] or N = [J-I_3, J; O, J-I_3] with spectra {±3, 1^4, -1^4} and {±4, 1^5, -1^5} respectively, (v) [J-I_a, J, 1; J, J-I_b, 0; 1^T, 0^T, 0] where (a,b) = (6,5), (4,6), or (3,8) with spectra {4±2√10, 1^1, -1^9}, {(7±√129)/2, 1^1, -1^8}, {4±√37, 1^1, -1^9}, (vi) [J-I_a, J, O; J, O, J-I_m; O, J-I_m, O] where (a,m) = (3,5) or (4,4) with spectra {(1±√129)/2, 1^5, -1^6} and {1±2√7, 1^4, -1^6}.",
+   "plain": "把每个块的邻接矩阵改写成显式的图族：J 是完全连边，J-I 是完全图，R_{2k} 是 k 条不交边（用 Fin k × Fin 2 中同一 i 的两点相连表示，与逆单位阵 R 只差一个顶点重排），O 是空块。类型 (i)-(vi) 分别定义在相应的和类型上，IsTypeI 等谓词表示同构于对应图族并带上论文的参数范围：(i) m≥3；(ii) a≥1, k≥2；(iii) ℓ≥m≥2；(v) (a,b) 为 (6,5),(4,6),(3,8) 之一；(vi) (a,m) 为 (3,5),(4,4) 之一。claim 5 由两部分合取：一是对任意有限图 G，G ∈ G ↔ G 属于六类之一（分类的两个方向；论文证明开头也说明列出的图都在 G 中）；二是每一族图在参数范围内的谱（多重集）等于印刷公式，{±λ, 1^p, -1^q} 写成 Multiset.replicate 之和，√ 用 Real.sqrt。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_6": {
+   "id": "A7292.claim_6",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Corollary 1",
+   "original": "No two graphs in G are cospectral.",
+   "plain": "对任意两个有限顶点类型 V、W 上的图 G、H（各自 Fintype、DecidableEq），若 G ∈ G、H ∈ G 且两者谱（邻接矩阵特征值多重集）相等，则 G 与 H 同构。这是“G 中没有两个图同谱”的标准含义：同谱的多重集相等，同构是结论。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_7": {
+   "id": "A7292.claim_7",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Theorem 2",
+   "original": "Suppose G and G' are nonisomorphic cospectral graphs with at most two eigenvalues different from ±1. Then G=H+αK_2 and G'=H'+α'K_2, where H and H' are one of the following pairs of graphs in G: Both H and H' are of type (iii) with parameters (ℓ,m) and (ℓ',m'), where ℓm=ℓ'm'; One is of type (iii) with ℓ,m≥2, and the other of type (ii) with a=2 and k=ℓm; One is of type (iv) and the other one of type (i) with m=4, or 5, respectively; One is of type (ii) with (a,k)=(1,16) or (2,7), and the other of type (vi) with (a,m)=(3,5), or (4,4), respectively.",
+   "plain": "G、G' 分别在有限类型 V、W 上，非同理（¬Nonempty (G ≃g G')）、同谱（Cospectral），且两者的例外特征值个数（带重数）至多 2。结论：存在 α, α' : ℕ 和 H : SimpleGraph S、H' : SimpleGraph S'，其中 S ⊆ V、S' ⊆ W 是有限子集（用 Finset 以便自动有 Fintype/DecidableEq），使 G ≃ H ⊕ K2 的 α 份不交并、G' ≃ H' ⊕ K2 的 α' 份不交并（⊕g 是 SimpleGraph.sum，即不交并），H, H' ∈ G，且 (H,H') 满足四类配对之一（前两条和“one is ... the other”对称出现，两个顺序都写成析取）：(1) 都存在 ℓ≥m≥2、ℓ'≥m'≥2 使 H、H' 分别为类型 (iii) 且 ℓm = ℓ'm'；(2) 一个是类型 (iii)（ℓ,m≥2），另一个是类型 (ii) 且 a=2、k=ℓm（两种顺序）；(3) 一个是类型 (iv)、另一个是类型 (i) 且 m=4 或 5，按 respectively 配对：类型 (iv) 的第一个图（谱 {±3,1^4,-1^4}）配 m=4，第二个（谱 {±4,1^5,-1^5}）配 m=5，两种顺序都写；(4) 一个是类型 (ii) 且 (a,k)=(1,16) 或 (2,7)，另一个是类型 (vi) 且 (a,m)=(3,5) 或 (4,4)，同样按 respectively 配对并写两种顺序。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_8": {
+   "id": "A7292.claim_8",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Corollary 2",
+   "original": "A graph G ∈ G is determined by its spectrum, unless G is one of the following: G is of type (ii) and (a,k)=(1,16) or (2,7); G is of type (ii) with a=2 and k a composite number; G is of type (iii) and ℓm has a divisor strictly between ℓ and m; G is of type (iv).",
+   "plain": "DeterminedBySpectrum G 指任何与 G 同谱的有限图都同构于 G。“unless”解释为：对 G ∈ G，或者 G 被谱确定，或者 G 属于下列例外之一：类型 (ii) 且 (a,k)=(1,16) 或 (2,7)；类型 (ii) 且 a=2、k 为合数（在类型 (ii) 中 k≥2，故写成 ¬ Nat.Prime k）；类型 (iii) 且存在 d ∣ ℓm 满足 m<d<ℓ 或 ℓ<d<m（按字面保留“strictly between ℓ and m”两个方向；因为类型 (iii) 有 m≤ℓ，实际只有 m<d<ℓ 可能）；类型 (iv)（两个图之一）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7292.claim_9": {
+   "id": "A7292.claim_9",
+   "form": "A7292",
+   "paper": "1310.6529",
+   "user": "ff66ccff",
+   "label": "Lemma 4",
+   "original": "The vertex set of C can be partitioned into two nonempty subsets X and Y (say), such that the neighborhood of any vertex outside C intersects C in X, Y, or ∅.",
+   "plain": "带上第 4 节的上下文假设：G ∈ G（连通、恰两个非 ±1 特征值），G 非二部，C 是最大团（用 Finset 上的 SimpleGraph.IsMaximumClique）。结论：存在 X Y : Finset V，X、Y 非空，X ∪ Y = C，X 与 Y 不交，且对任意 v ∉ C，N(v) ∩ C 等于 X、Y 或 ∅（N(v) 用 neighborSet v，交集是集合交）。原题说 C 是“最大团”，并在此前选定了出边最少的一个；出边的选择只用于证明，未进入引理本身，故不写。分区即“两部分不交且并为 C”。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
