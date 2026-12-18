@@ -45920,7 +45920,17 @@
   },
   "A6156.claim_1": {
    "original": "Let α,c,n,m be such that 0<α≤1, 1≤c log n≤α m/2+1, and let G be a bipartite graph with parts A and B of size m and n. If e(G)≥α m n, then G contains a K_2(s,t) with parts S⊂A and T⊂B such that |S|=⌊c log n⌋ and |T|=t>n^{1−c log α/2}.",
-   "plain": "对任意实数 α,c 与自然数 n,m：若 0<α≤1 且 1≤c·ln n≤α·m/2+1，则对任意有限简单图 G 与顶点子集 A,B（|A|=m,|B|=n），只要 G 关于 (A,B) 二部且边数 ≥ α·m·n，就存在 t>n^{1−c·ln(α/2)}，使得 G 在 A,B 中含完全二部子图 K_2(⌊c·ln n⌋,t)（左部在 A、右部在 B）。对数取自然对数；指数中 log α/2 按原文用法读作 ln(α/2)；印刷版减号照写。"
+   "plain": "对任意实数 α,c 与自然数 n,m：若 0<α≤1 且 1≤c·ln n≤α·m/2+1，则对任意有限简单图 G 与顶点子集 A,B（|A|=m,|B|=n），只要 G 关于 (A,B) 二部且边数 ≥ α·m·n，就存在 t>n^{1−c·ln(α/2)}，使得 G 在 A,B 中含完全二部子图 K_2(⌊c·ln n⌋,t)（左部在 A、右部在 B）。对数取自然对数；指数中 log α/2 按原文用法读作 ln(α/2)；印刷版减号照写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6156,
+     "verdict": "problem",
+     "note": "The paper states that G contains K_2(s,t) with '|T|=t>n^{1-c\\log\\alpha/2}'; by the printed TeX precedence this is n^{1-(c log α)/2}. The Lean proposition instead uses n^{1-c log(α/2)}, a different and larger exponent for 0 < α ≤ 1. Also, the paper says 'G be a bipartite graph with parts A and B of size m and n', whereas the Lean only requires IsBipartiteWith A B on two Finsets of those sizes and does not require A and B to be disjoint or to cover the vertex set.",
+     "readback": "The Lean proposition says that for all real α and c and natural numbers n and m with 0 < α ≤ 1 and 1 ≤ c log n ≤ αm/2 + 1, for every finite simple graph G on an arbitrary finite vertex type and finite vertex sets A and B with |A| = m, |B| = n, and G bipartite between A and B, if G has at least αmn edges, then there is a natural t > n^{1 - c log(α/2)} and subsets S ⊆ A and T ⊆ B with |S| = floor(c log n), |T| = t, and all edges between S and T present.",
+     "at": "2026-12-18T14:38:22Z"
+    }
+   ]
   },
   "A1633s3.claim_1": {
    "original": "Let $p$ be an odd prime and $f(x)=x^{p^n-2}$ be the power function over $\\gf_{p^n}$. Then,  the differential uniformity $\\delta(f)$ of $f(x)$ is given as follows\n\t\\begin{equation*}\\label{du-of-fu}\n\t\t\\delta(f)=\\left \\{\\begin{array}{cl}\n\t\t\t3,&~ \\mathrm{if}~p=3,\\\\\n\t\t\t2,&~ \\mathrm{if}~p^n\\equiv 2~~(\\mathrm{mod}~3),\\\\\n\t\t    4,&~ \\mathrm{if}~p^n\\equiv 1~~(\\mathrm{mod}~3).\\\\\n\t\t\t\\end{array}\\right.\\end{equation*}\nMoreover, the differential spectrum of $f(x)$ is given by\n\n\\noindent (i) $\\left[\\,\\overline{\\omega}_0=\\frac{3^n-1}{2},\\, \\overline{\\omega}_1=0,\\overline{\\omega}_2=\\frac{3^n-3}{2},\\,\\overline{\\omega}_3=1\\,\\right]$ if $p=3$;\n\n\\noindent (ii) $\\left[\\,\\overline{\\omega}_0=\\frac{p^n-1}{2},\\, \\overline{\\omega}_1=1,\\,\\overline{\\omega}_2=\\frac{p^n-1}{2}\\,\\right]$ if $p^n\\equiv 2 \\pmod 3$;\n\n\\noindent (iii) $\\left[\\,\\overline{\\omega}_0=\\frac{p^n+1}{2},\\,\\overline{\\omega}_1=1,\\,\\overline{\\omega}_2=\\frac{p^n-5}{2},\\,\\overline{\\omega}_3=0,\\overline{\\omega}_4=1\\,\\right]$ if $p^n\\equiv 1 \\pmod 3$."

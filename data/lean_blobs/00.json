@@ -36223,6 +36223,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the proof sketch following Theorem 11 (the extension construction), the odd-m weight enumerator prints coefficients 2^{m+2}-2^m and 2^m-1, but the paper's own [[8,3,3]] base code has coefficients 28 and 3, and the printed values would make the MacWilliams dual weight-one coefficient negative. Replacing 2^m by 2^{m-1} in those two coefficients gives the correct enumerator and matches the construction for every odd m. This is a repeated exponent slip and does not affect the paper's main results.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.1109/18.681315",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": 1998,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-18T14:38:22Z",
+    "passed": false
    }
   },
   "A4037.claim_135": {
@@ -45735,6 +45768,16 @@
   "A6111.claim_1": {
    "original": "p.7, Appendix A. Let u,v,w in R^3 be an F-triple. Set x=2(u+v)-w, y=2(w+v)-u, z=2(w+u)-v. (i) {u,v,x}, {u,w,z}, {v,w,y} are F-triples. (ii) N(x)^2=(2N(u)+2N(v)-N(w))^2, N(y)^2=(2N(w)+2N(v)-N(u))^2, N(z)^2=(2N(w)+2N(u)-N(v))^2.",
    "plain": "第7页引理在实三维空间量化，F-triple 依该页定义取整数坐标。每个向量的欧氏范数等于坐标和，且为正整数的平方（第1、2页需要含零时另写自然数并零）；另须满足三条点积平衡式。引理断言新三元组均满足原条件，且三条范数平方恒等式成立。标准基给出 x=(2,2,−1)，坐标和 3 不是平方，故 (i) 失败。另证即使在实坐标上直接沿用同样的等式与平方条件，反例仍成立，(ii) 则成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6111,
+     "verdict": "problem",
+     "note": "Lemma A says: “Let u = (u_i), v = (v_i), w = (w_i) ∈ ℝ³ be a F-triple.” The Lean antecedent `fTriple` additionally requires `integerCoords u`, `integerCoords v`, and `integerCoords w`, so it only covers integer-coordinate triples rather than all real F-triples stated in the lemma. Although Appendix A initially defines F-triples using vectors in ℤ³, the printed Lemma A explicitly changes the domain to ℝ³, and that printed mismatch must not be silently narrowed. The restricted proposition is not vacuous—the standard basis satisfies it—and the balance equations, transformed triples, and norm-square identities otherwise match.",
+     "readback": "For every triple of real 3-vectors u, v, w that have integer coordinates and satisfy the F-triple conditions—each coordinate sum is a positive integer square, its squared Euclidean norm equals the square of that sum, and the three displayed dot-product balance equations hold—the three transformed triples {u,v,2(u+v)-w}, {u,w,2(w+u)-v}, and {v,w,2(w+v)-u} are again integer-coordinate F-triples, and the squared Euclidean norms of the three transformed vectors equal respectively (2N(u)+2N(v)-N(w))², (2N(w)+2N(u)-N(v))², and (2N(w)+2N(v)-N(u))².",
+     "at": "2026-12-18T14:38:22Z"
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "qinruizhang001-hash",

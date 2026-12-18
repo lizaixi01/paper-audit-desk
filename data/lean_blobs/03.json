@@ -6042,6 +6042,39 @@
     ],
     "at": "2026-12-17T13:14:57Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.18 (ESstab) fails only in the small-order boundary case: the Lean refutation takes r=2, n=3, G=K3, and the four-vertex 3-colourable graph K4 minus an edge, while δ=0.1. Since F cannot fit in G and every T_2(3) differs from K3 by one edge (> δ·3²), the printed universal statement is false as written. The standard asymptotic stability theorem, requiring n sufficiently large (as the surrounding Erdős–Stone discussion and later applications do), repairs this without affecting the paper's main stability claims.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1017/cbo9781139004114.005",
+      "venue": "Cambridge University Press eBooks",
+      "year": 2011,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-18T14:38:22Z",
+    "passed": false
    }
   },
   "A2784.claim_15": {
@@ -44714,6 +44747,32 @@
   "A6170.claim_2": {
    "original": "Lemma 2.2, p. 4: “Let 0 < a < 1 be a constant. ... If anp ≥ 3Δ + 5 ln n” ... Proof, exponential comparison: e^{−(anp−Δ)²/(2anp)} < e^{−2anp/9} ≪ 1/n.",
    "plain": "只取引理证明中两个指数的严格比较及其渐近阶。固定 0<a<1，p(n) 为概率，Δ(n) 为非负的最大度参数，用实数表达算术条件。假设对充分大的 n 有 0≤p≤1、Δ≥0 和 anp≥3Δ+5 ln n。对每个满足度数及下界条件的 n≥2（ln n>0），第一指数项严格小于第二项。根据下一句对所有嵌入步骤使用并集界，将 ≪ 1/n 读为第二项与 1/n 的比值趋于零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6170,
+     "verdict": "ok",
+     "note": "The paper displays \"Pr[Bin(n-m,p)<Delta] <= e^{-(anp-Delta)^2/(2anp)} < e^{-2anp/9} << 1/n\". The Lean statement records exactly the exponent comparison and the little-o relation with 1/n; the eventual condition forces a n p_n >= 5 log n, so the little-o conclusion is valid and the denominator in the exponent is nonzero. No strict inequality has been upgraded or reversed.",
+     "readback": "For every a in (0,1) and every pair of real sequences p and Delta satisfying eventually 0 <= Delta_n, 0 <= p_n <= 1 and 3Delta_n + 5 log n <= a n p_n, one has for every n>=2 with Delta_n>=0 and that inequality that exp(-(a n p_n-Delta_n)^2/(2 a n p_n)) < exp(-2 a n p_n/9), and moreover exp(-2 a n p_n/9) is asymptotic to o(1/n).",
+     "at": "2026-12-18T14:38:22Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6170,
+    "at": "2026-12-18T14:38:22Z",
+    "module": "Audit.A6170",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
