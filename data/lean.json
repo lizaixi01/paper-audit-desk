@@ -118937,6 +118937,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A6872": {
+   "id": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "issue": 6872,
+   "at": "2026-12-18T06:52:27Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1180390,6 +1180406,312 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_1": {
+   "id": "A6872.claim_1",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Lemma 1",
+   "original": "Fix $\\delta > 0$, over random unit vectors $u$, $\\mathbb{E}_{u \\in \\mathbb{S}}[f(x + \\delta u) u] = \\frac{\\delta}{d} \\nabla \\hat{f}(x)$.",
+   "plain": "设维度 $d \\ge 1$，步长 $\\delta > 0$，$f : \\mathbb{R}^d \\to \\mathbb{R}$ 连续，定义单位球平均平滑函数 $\\hat{f}(x) = \\mathbb{E}_{v \\in \\mathbb{B}}[f(x + \\delta v)]$。则对任意 $x \\in \\mathbb{R}^d$，$\\hat{f}$ 在 $x$ 处可微（存在梯度 $\\nabla \\hat{f}(x)$），且在单位球面 $\\mathbb{S}^{d-1}$ 上均匀随机取 $u$ 时满足 $\\mathbb{E}_{u \\in \\mathbb{S}}[f(x + \\delta u) u] = \\frac{\\delta}{d} \\nabla \\hat{f}(x)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_2": {
+   "id": "A6872.claim_2",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Lemma 2",
+   "original": "Let $c_1, c_2, \\ldots, c_n : S \\rightarrow \\mathbb{R}$ be a sequence of convex, differentiable functions. Let $x_1, x_2, \\ldots, x_n \\in S$ be defined by $x_1 = 0$ and $x_{t+1} = \\mathcal{P}_S(x_t - \\eta g_t)$, where $\\eta > 0$ and $g_1, \\dots, g_n$ are vector-valued random variables with $\\mathbb{E}[g_t \\mid x_t] = \\nabla c_t(x_t)$ and $\\|g_t\\| \\leq G$, for some $G > 0$. Then, for $\\eta = \\frac{R}{G\\sqrt{n}}$, $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq R G \\sqrt{n}$.",
+   "plain": "设 $d, n \\ge 1$，$R, G > 0$，$S \\subseteq R\\mathbb{B} \\subset \\mathbb{R}^d$ 为包含原点的闭凸集，$c_1, \\dots, c_n$ 为 $S$ 上的凸可微函数。在任意概率空间上设随机梯度估计 $g_t$ 满足 $\\|g_t\\| \\le G$ 与条件无偏性 $\\mathbb{E}[g_t \\mid x_t] = \\nabla c_t(x_t)$，迭代取 $x_1 = 0$、$x_{t+1} = \\mathcal{P}_S(x_t - \\eta g_t)$ 且步长 $\\eta = \\frac{R}{G\\sqrt{n}}$，则对任意 $x^* \\in S$ 有期望遗憾上界 $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\sum_{t=1}^n c_t(x^*) \\le R G \\sqrt{n}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_3": {
+   "id": "A6872.claim_3",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Observation 1",
+   "original": "The optimum in $(1-\\alpha)S$ is near the optimum in $S$, $\\min_{x \\in (1-\\alpha)S} \\sum_{t=1}^n c_t(x) \\leq 2 \\alpha C n + \\min_{x \\in S} \\sum_{t=1}^n c_t(x)$.",
+   "plain": "设 $S \\subseteq \\mathbb{R}^d$ 为包含原点的凸集，$\\alpha \\in [0, 1]$，$C \\ge 0$，$c_1, \\dots, c_n$ 在 $S$ 上凸且满足 $|c_t(x)| \\le C$。则对任意 $x^* \\in S$，存在收缩集中的点 $x' \\in (1-\\alpha)S$ 使得 $\\sum_{t=1}^n c_t(x') \\le 2\\alpha C n + \\sum_{t=1}^n c_t(x^*)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_4": {
+   "id": "A6872.claim_4",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Observation 2",
+   "original": "For any point $x$ in $(1-\\alpha)S$ the ball of radius $\\alpha r$ centered at $x$ is contained in $S$.",
+   "plain": "设 $S \\subseteq \\mathbb{R}^d$ 为凸集，$\\alpha \\in [0, 1]$，$r \\ge 0$ 且 $r\\mathbb{B} \\subseteq S$。则对任意 $x \\in (1-\\alpha)S$，以 $x$ 为球心、$\\alpha r$ 为半径的闭球包含于 $S$ 内。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_5": {
+   "id": "A6872.claim_5",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Observation 3",
+   "original": "For any $x$ in $(1-\\alpha)S$ and any $y$ in $S$, $|c_t(x) - c_t(y)| \\leq \\frac{2C}{\\alpha r} |x - y|$.",
+   "plain": "设 $S \\subseteq \\mathbb{R}^d$ 为凸集，$\\alpha \\in (0, 1]$，$r > 0$，$r\\mathbb{B} \\subseteq S$，$C \\ge 0$，$c$ 在 $S$ 上凸且满足 $|c(z)| \\le C$。则对任意 $x \\in (1-\\alpha)S$ 与 $y \\in S$，成立有效 Lipschitz 界 $|c(x) - c(y)| \\le \\frac{2C}{\\alpha r}\\|x - y\\|$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_6": {
+   "id": "A6872.claim_6",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Theorem 1",
+   "original": "For any $n \\geq (\\frac{3Rd}{2r})^2$ and $\\nu = \\frac{R}{C\\sqrt{n}}$, $\\delta = \\sqrt[3]{\\frac{rR^2d^2}{12n}}$, and $\\alpha = \\sqrt[3]{\\frac{3Rd}{2r\\sqrt{n}}}$, the expected regret of $\\mathrm{BGD}(\\nu, \\delta, \\alpha)$ is upper bounded by $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 3 C n^{5/6} \\sqrt[3]{dR/r}$.",
+   "plain": "设 $d, n \\ge 1$，$0 < r \\le R$，$C > 0$，闭凸集 $S$ 满足 $r\\mathbb{B} \\subseteq S \\subseteq R\\mathbb{B}$，凸连续函数 $c_1, \\dots, c_n : S \\to [-C, C]$。当 $n \\ge (\\frac{3Rd}{2r})^2$ 且取参数 $\\nu = \\frac{R}{C\\sqrt{n}}$、$\\delta = (\\frac{rR^2d^2}{12n})^{1/3}$、$\\alpha = (\\frac{3Rd}{2r\\sqrt{n}})^{1/3}$ 时，论文陈述声称 $\\mathrm{BGD}(\\alpha, \\delta, \\nu)$ 的期望遗憾不超过 $3 C n^{5/6} (dR/r)^{1/3}$（注：证明中 $3\\sqrt[3]{abc} = 3\\sqrt[3]{12} C n^{5/6}(dR/r)^{1/3}$ 漏掉了常数因子 $\\sqrt[3]{12} \\approx 2.289$；在圆柱 $S = [-1, 100] \\times \\mathbb{B}^{d-1}$ 与线性代价函数 $c_t(x) = (99 - 2x_1)/101$ 上，真实期望遗憾严格超过该印刷上界，故附反例 refute_claim_6）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "refute_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_7": {
+   "id": "A6872.claim_7",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Theorem 2",
+   "original": "If each $c_t$ is $L$-Lipschitz, then for $n$ sufficiently large and $\\nu = \\frac{R}{C\\sqrt{n}}$, $\\alpha = \\frac{\\delta}{r}$, and $\\delta = n^{-.25}\\sqrt{\\frac{RdCr}{3(Lr+C)}}$, $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 2n^{3/4}\\sqrt{3RdC(L+C/r)}$.",
+   "plain": "设 $d \\ge 1$，$0 < r \\le R$，$C, L > 0$。存在阈值 $N_0$，使得对所有 $n \\ge N_0$、所有满足 $r\\mathbb{B} \\subseteq S \\subseteq R\\mathbb{B}$ 的闭凸集 $S$ 及所有 $S$ 上有界于 $[-C, C]$ 的 $L$-Lipschitz 凸函数 $c_1, \\dots, c_n$，取 $\\nu = \\frac{R}{C\\sqrt{n}}$、$\\delta = n^{-1/4}\\sqrt{\\frac{RdCr}{3(Lr+C)}}$、$\\alpha = \\frac{\\delta}{r}$ 时，BGD 的期望遗憾满足 $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\sum_{t=1}^n c_t(x^*) \\le 2n^{3/4}\\sqrt{3RdC(L+C/r)}$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_8": {
+   "id": "A6872.claim_8",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Observation 4",
+   "original": "Let $c_t'(u) = c_t(T^{-1}(u))$. Then $c_t'$ is $LR$-Lipschitz.",
+   "plain": "设 $S \\subseteq R\\mathbb{B} \\subset \\mathbb{R}^d$（$R > 0$），可逆仿射变换 $T : \\mathbb{R}^d \\simeq \\mathbb{R}^d$ 满足 $\\mathbb{B} \\subseteq T(S)$，$c$ 在 $S$ 上 $L$-Lipschitz（$L \\ge 0$）。则复合函数 $c'(u) = c(T^{-1}(u))$ 在 $T(S)$ 上为 $LR$-Lipschitz。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6872.claim_9": {
+   "id": "A6872.claim_9",
+   "form": "A6872",
+   "paper": "cs/0408007",
+   "user": "manganese-ds",
+   "label": "Corollary 1",
+   "original": "For a set $S$ of diameter $D$, and $c_t$ $L$-Lipschitz, after putting $S$ into near-isotropic position, the BGD algorithm has expected regret $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 6n^{3/4}d(\\sqrt{CLR}+C)$. Without the $L$-Lipschitz condition, $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 6n^{5/6}dC$.",
+   "plain": "设 $d \\ge 1$，$R, C > 0$，闭凸集 $S \\subseteq R\\mathbb{B}$ 经可逆仿射变换 $T$ 置于近似各向同性位置 $\\mathbb{B} \\subseteq T(S) \\subseteq 1.01 d \\mathbb{B}$。在变换后的集合 $T(S)$ 上运行 BGD：（1）若各 $c_t$ 在 $S$ 上 $L$-Lipschitz（$L > 0$），则对充分大的 $n$ 有期望遗憾 $\\le 6 n^{3/4} d (\\sqrt{CLR} + C)$；（2）无 $L$-Lipschitz 假设时，对所有 $n \\ge (\\frac{3 \\cdot 1.01 d^2}{2})^2$ 有期望遗憾 $\\le 6 n^{5/6} d C$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6872,
+    "at": "2026-12-18T06:52:27Z",
+    "module": "Audit.A6872",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
