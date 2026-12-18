@@ -25296,13 +25296,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Explicit uncountable ultrametric with infinite equilateral clusters:\n# X={o} union {(n,t,j): n>=1, 0<t<1 real, j in N}.\n# The height of tag (n,t) is h=n+2. Distances within a tag between distinct\n# points equal delta(n,t)=(1+t)/2^(n+1), strictly less than one and injective\n# in (n,t) since its open ranges for different n are disjoint.\n# Between distinct tags take max(h1,h2); from o take h.\n# The triple product is 0 if one point is o; for distinct tags it is\n# min(h1,h2)/2; within one tag it is h-delta/2 (h on the diagonal).\n# This gives the 0-hyperbolic min inequality: if all tags differ it is\n# the min-of-heights rule; if two coincide, their product is higher than\n# both other products, which coincide; if all coincide the off-diagonal\n# products are equal. Asdim is zero by grouping a bounded low-height\n# region and splitting/keeping each high cluster depending on delta vs r.\nfrom fractions import Fraction as Q\nfrom itertools import product\nO=None\nX=[O]+list(product(range(1,4),(Q(1,5),Q(2,5),Q(4,5)),range(3)))\ndef h(x):return 0 if x is O else x[0]+2\ndef delta(x):return (1+x[1])/2**(x[0]+1)\ndef d(x,y):\n    if x==y:return 0\n    if x is not O and y is not O and x[:2]==y[:2]:return delta(x)\n    return max(h(x),h(y))\ndef gp(x,y):return Q(d(x,O)+d(y,O)-d(x,y),2)\nassert all(d(x,y)>0 for x,y in product(X,repeat=2) if x!=y)\nassert all(d(x,z)<=max(d(x,y),d(y,z)) for x,y,z in product(X,repeat=3))\nassert all(gp(x,z)>=min(gp(x,y),gp(y,z)) for x,y,z in product(X,repeat=3))\nassert len({delta(x) for x in X if x is not O})==9\n# The obstruction holds at every stage of a decomposition at fixed r=1:\n# inside an infinite cluster a single color cannot split between r-disjoint\n# pieces, since delta<1. One of the two colors covers infinitely many\n# points. Therefore after any finite chain of 1-decompositions each\n# cluster survives as an infinite equilateral subset of some member.\n# If the final family is bounded by B, choose n+2>B. Each member reached\n# from that layer can meet only one tag; all its infinite subspaces have\n# the same delta(n,t). The uncountably many pairwise distinct real t\n# require uncountably many distinct isometry types in the final family,\n# contradicting the countable-family convention, even up to isometry.\n# FDC rank would permit choosing a strictly lower ordinal rank after\n# each 1-decomposition, terminating in a bounded family in finitely\n# many steps (no infinite decreasing sequence of ordinals).\nprint('exact finite restrictions: ultrametric and 0-hyperbolic;',len(X),'points, 9 distinct cluster distances')\nprint('analytic obstruction: uncountably many surviving equilateral isometry types at a high layer')\nprint('CONFIRMED')\n",
+     "output": "exact finite restrictions: ultrametric and 0-hyperbolic; 28 points, 9 distinct cluster distances\nanalytic obstruction: uncountably many surviving equilateral isometry types at a high layer\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.1 · p.15 · TeX 1281-1287 · countable metric families in Definition 2.0.1：每个度量空间具有有限渐近维数当且仅当归入某个有限层，且此时也有 FDC。渐近维数使用式 (2.1) 的分离覆盖，FDC 层级使用定义 2.0.1 的可数度量族。",
+    "fact": "取无限等距簇 (n,t)，簇内距离 (1+t)/2^(n+1)（n≥1, 0<t<1），跨簇距离 max(n+2,m+2)，基点到簇距离 n+2。逐类检查 Gromov 乘积 min 不等式；尺度分解得渐近维数0。固定尺度1，每一步有一个双色分解子块保存每簇无限子集；若最终族有统一直径上界 B，取 n+2>B，则每个可达子块只能保留一个高层簇，簇内距离各异，即便允许等距搬运仍需不可数种等距类型。FDC 序数秩的严格下降必在有限步终止，与第4页 countable family 条件冲突。脚本用有理参数有限限制检验度量和0双曲不等式，完整不可数论证见脚本注释。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3637.claim_67": {

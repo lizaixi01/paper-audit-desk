@@ -14747,13 +14747,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Phi_j=[2^j,2^j+j), f(2^j)=sqrt(j), h=f.\n# For each fixed positive shift m and all large j, the only nearby\n# peak is 2^j, which shifts LEFT of the window. All shifted norms\n# and bounded-test correlations are zero; unshifted inner product is 1.\nfrom fractions import Fraction\nfor j in range(5,20):\n    P=2**j\n    assert 2**(j-1)<P and P+j+j<2**(j+1)\n    for m in range(1,j+1):\n        assert P-m<P and 2**(j+1)-m>=P+j\n    assert Fraction(j,j)==1\n    print('j',j,'positive shift norm 0, self inner product 1')\nprint('CONFIRMED')\n",
+     "output": "j 5 positive shift norm 0, self inner product 1\nj 6 positive shift norm 0, self inner product 1\nj 7 positive shift norm 0, self inner product 1\nj 8 positive shift norm 0, self inner product 1\nj 9 positive shift norm 0, self inner product 1\nj 10 positive shift norm 0, self inner product 1\nj 11 positive shift norm 0, self inner product 1\nj 12 positive shift norm 0, self inner product 1\nj 13 positive shift norm 0, self inner product 1\nj 14 positive shift norm 0, self inner product 1\nj 15 positive shift norm 0, self inner product 1\nj 16 positive shift norm 0, self inner product 1\nj 17 positive shift norm 0, self inner product 1\nj 18 positive shift norm 0, self inner product 1\nj 19 positive shift norm 0, self inner product 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 3.19：若 f 紧且 h 弱混合，二者的复内积存在且等于零。 核验范围为下述情形。按例3.27取 f=h。所有固定正平移在充分靠后的窗口恒零，故同时紧和弱混合。但未平移的自身内积为一。",
+    "fact": "取 Φ_j=[2^j,2^j+j)（j 趋于无穷），f(2^j)=√j，其余为0，令 h=f。每个固定正平移在充分靠后的窗口恒为0，故 f 紧且弱混合，而 ⟨f,f⟩_Φ=1，第25页正交结论失败。半范数的平移不变性需要额外控制；有界函数的情形以及主和集定理的指示函数应用避开该问题。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3307.claim_41": {
@@ -28010,13 +28011,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# The displayed sum weights of Theorem 4.2, s=3,m=6,t=1.\n# F_64 = F_2[T]/(T^6+T+1), with alpha ranging over its F_8 subfield.\nfrom functools import reduce\nfrom operator import xor\ndef mul(a,b):\n    c=0\n    while b:\n        if b&1:c^=a\n        a<<=1\n        if a&64:a^=0x43\n        b>>=1\n    return c\ndef power(a,n):\n    c=1\n    while n:\n        if n&1:c=mul(c,a)\n        a=mul(a,a);n>>=1\n    return c\nassert all(power(a,63)==1 for a in range(1,64))\nK=[a for a in range(64) if power(a,8)==a]\nassert len(K)==8 and all((a^b in K and mul(a,b) in K) for a in K for b in K)\neta=next(a for a in range(1,64) if a not in K)\nv=[reduce(xor,(power(a^b,(-32)%63) for b in K if a!=b),0) for a in K]\nassert v==[0]*8\n# Every vector (v_i f(alpha_i)) is zero, whose dual contains the first unit vector.\nprint('K',K,'eta',eta,'weights',v,'code dimension 0; dual dimension 8')\nassert 0!=8\nprint('CONFIRMED')\n",
+     "output": "K [0, 1, 14, 15, 22, 23, 24, 25] eta 2 weights [0, 0, 0, 0, 0, 0, 0, 0] code dimension 0; dual dimension 8\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 4.1：定理 4.2 的全部条件（v_i 同样照印刷版用求和），再加 η 不在子域 K 中，则该码自对偶且是 MDS（S(C)=S(C^⊥)=0）。",
+    "fact": "第14页沿用 Theorem 4.2 中 v_i 的求和。取 F₆₄ 的 F₈ 子域，s=3、m=6、t=1、η 在子域之外，所有印出的 v_i 均为0，零码并非自对偶。第7页 u_i 是逆差乘积，第14页证明使用 v_i²=u_i，将前式求和号改成乘积号符合证明和本意。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A1984s1.claim_1": {

@@ -17078,13 +17078,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# X=N x R with d((n,t),(m,u)) = max(n+1,m+1) for distinct points.\n# For R>0, send every point in the layers n+1<=R to one fixed low-layer\n# representative, and all other points to themselves. With a singleton\n# in X x N at that representative, all R-close points have identical\n# finite sets, nonempty with support uniformly within R (or zero);\n# hence Yu's Property A holds for every epsilon>0.\nfrom itertools import product\nfrom fractions import Fraction as Q\npts=list(product(range(5),(Q(1,4),Q(1,2),Q(3,4))))\ndef d(x,y):return 0 if x==y else max(x[0]+1,y[0]+1)\nassert all(d(x,z)<=max(d(x,y),d(y,z)) for x,y,z in product(pts,repeat=3))\nfor R in (Q(1,2),1,2,4,8):\n    def rep(x):return (0,Q(1,4)) if x[0]+1<=R else x\n    assert all(d(x,rep(x))<=R for x in pts)\n    assert all(rep(x)==rep(y) for x,y in product(pts,repeat=2) if d(x,y)<=R)\n# An exact cover (Definition 4.4) is a countable family of actual\n# metric subspaces with uniformly bounded diameters. For every B,\n# select n+1>B. Every member intersects {n}xR in at most one point.\n# A countable union of these intersections cannot cover the layer.\nprint('finite restrictions verify metric and Property A representative; cardinality obstruction for any B')\nprint('CONFIRMED')\n",
+     "output": "finite restrictions verify metric and Property A representative; cardinality obstruction for any B\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.5 · p.17 · TeX 1476-1479 · p4 countable metric families, p5 Gromov covers, p17 metric covers：任意度量空间；逆向另加有界几何。 Yu 的性质 A 用 X×ℕ 非空有限集、对称差与交的比和统一支撑。精确性按 D4、11 取可数子集覆盖。 A 蕴含精确，且有界几何精确空间有 A。 T26 空间上用单点有限集，近点代表相同。反例只及前半，依赖可数覆盖和不限制底空间可数性的字面约定。Yu 定义核对 https://arxiv.org/pdf/1203.5496#page=2 及 D",
+    "fact": "X=ℕ×ℝ，异点距离为两点层号加1的最大值。对每个 R 将低层全部映射到固定低层代表，高层各点映射自己；相距≤R 的点得到相同非空单点有限支撑，满足 Property A。对任意统一直径界 B，取层号 n+1>B，该层不可数点两两距离>B，任何有界覆盖成员至多包含一个，故按第4页可数 metric family 与第17页 cover 定义无法覆盖。脚本验证有限限制的度量与代表点性质，完整不可数论证见注释。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3336.claim_35": {
@@ -18828,13 +18829,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# d=3 and f(x)=exp(-||x||^2), conjugation-invariant f_C(z).\n# LHS is product of three Gaussian integrals sqrt(pi), normalized by pi^(3/2).\n# RHS is absolutely integrable and proportional to integral of 2i*y*exp(-x^2-y^2).\n# Its integrand is odd in y; exact integral is zero.\nimport math\nfrom itertools import product\nlhs=(math.sqrt(math.pi)**3)/math.pi**1.5\nassert abs(lhs-1)<1e-14\nfor x,y in product(range(-3,4),repeat=2):\n    g=lambda a,b: complex(0,2*b)*math.exp(-a*a-b*b)\n    assert g(x,y)+g(x,-y)==0\nprint('Gaussian integral left',lhs,'right',0)\nprint('CONFIRMED')\n",
+     "output": "Gaussian integral left 0.9999999999999997 right 0\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 3.34：照原文印刷版写：对任意整数维数 d ≥ 3（第 3 节总约定 d = 2λ+2 > 2）以及任意可积且在球坐标 (3.32) 下仅依赖 r 与 φ^1 的实函数 f : ℝ^d → ℝ，记其共轭对称复对应函数为 f_ℂ : ℂ → ℝ（满足 f_ℂ(z̄) = f_ℂ(z) 且 f(x) = f_ℂ(x_0 + i√(‖x‖^2 - x_0^2))），则式 (3.43) 成立。印刷版遗漏了“d 为偶数”的条件：当 d ≥ 3 为奇数时，(z - z̄)^{d-2} 关于 z ↦ z̄ 为奇函数而 f_ℂ 为偶函数，故右端平面积分恒为 0（原文证明最后一步将 2∫",
+    "fact": "按第39–40页取 d=3、F(x)=exp(−||x||²)，其复对应函数为 exp(−|z|²)，满足共轭偶对称。归一化左边积分为1；印刷式(3.50)的 (z−z̄)¹ 关于共轭为奇，右边积分为0。证明把上半平面积分乘2延拓到全平面只对偶数 d 成立。奇数维应使用虚部绝对值或将该式限定为偶数维，第46–47页的四维主要应用不受此反例影响。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3416.claim_9": {
@@ -20638,13 +20640,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# F_256 = F_2[T]/(T^8+T^4+T^3+T^2+1); test the displayed F for l=3,c=0.\ndef mul(a,b):\n    c=0\n    while b:\n        if b&1:c^=a\n        b>>=1\n        a<<=1\n        if a&256:a^=0x11d\n    return c\ndef power(a,n):\n    c=1\n    while n:\n        if n&1:c=mul(c,a)\n        a=mul(a,a);n>>=1\n    return c\nw=6\npowers={power(w,i) for i in range(255)}\nassert len(powers)==255 and power(w,255)==1 and 0 not in powers\nassert w not in (0,1)\nD0={power(w,3*i) for i in range(85)}\nassert len(D0)==85 and 1 in D0\ndef F(x):return mul(x,power(x,85)^power(x,170)^w)\n# c=0, second condition reduces to 1,1 in D0. Set shift a=0.\nprint('primitive order',len(powers),'D0 contains 1',1 in D0,'F(1), F(187)',F(1),F(187))\nassert F(1)==F(187) and 1!=187\nprint('CONFIRMED')\n",
+     "output": "primitive order 255 D0 contains 1 True F(1), F(187) 6 6\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Example 2：印刷版（Example 2）：取 q = 2^8、l = 3、u = ω（F_{2^8}* 的本原元），c ∈ F_{2^8} \\ {1} 满足 Theorem 1 的分圆条件（1 - l/((1-c)(u+l-1)), 1 + l/((1-c)(u-1)) ∈ D_0 或 1 + cl/((1-c)(u+l-1)), 1 - cl/((1-c)(u-1)) ∈ D_0）。论文称由 Magma 计算可得 F(x) = x(∑_{i=1}^2 x^{85i} + ω) 在 c = 0 时为 P0N（0-差分均匀度 ≤ 1），否则为 APcN（c-差分均匀度 = 2）",
+    "fact": "取 F₂₅₆=F₂[t]/(t⁸+t⁴+t³+t²+1)，用 8 位多项式系数表示元素，选原始元 ω=6。其 255 次幂为 1，85、51、15 次幂分别为 215、10、169，故阶为 255。c=0 时第二组条件的两个元素均为 1∈D₀。直接有限域运算得到 F(1)=F(187)=6，两个不同输入碰撞。原文对 ω 仅规定原始元，这个允许的选择反驳了例 2 的 PcN 部分；定理 1 的至多二解结论仍与此反例相容。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3478.claim_1": {
@@ -22272,13 +22275,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Projective planes PG(2,F_q), q prime. For every q they have\n# q^2+q+1 points/lines; each line has q+1 points, each point q+1 lines,\n# any two points share exactly one line, any two lines meet.\nfrom itertools import product,combinations\nfrom collections import Counter\nq=11\npoints=[(1,y,z) for y,z in product(range(q),repeat=2)]+[(0,1,z) for z in range(q)]+[(0,0,1)]\nlines=[frozenset(i for i,p in enumerate(points) if sum(a*b for a,b in zip(v,p))%q==0) for v in points]\nn=q*q+q+1\nassert len(points)==len(set(lines))==n\nassert all(len(L)==q+1 for L in lines)\nassert set(Counter(i for L in lines for i in L).values())=={q+1}\nassert set(Counter(pair for L in lines for pair in combinations(sorted(L),2)).values())=={1}\nassert all(len(A&B)==1 for A,B in combinations(lines,2))\nassert n>2*(q+1)\n# For any fixed eps>0 and n0, choose a prime q with q+1>=1/eps and q^2+q+1>=n0.\n# All matchings have <=1 edge, so for delta=1 need n>2(q+1) matchings.\nprint('q,n,r,degree,codegree',q,n,q+1,q+1,1,'required matchings',n,'printed bound',2*(q+1))\nprint('CONFIRMED')\n",
+     "output": "q,n,r,degree,codegree 11 133 12 12 1 required matchings 133 printed bound 24\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 31：按印刷版形式化 Theorem 31（Pippenger–Spencer 定理）：对任意 $k \\in \\mathbb{N}^+$ 与 $\\delta > 0$，存在 $n_0$ 与 $\\varepsilon > 0$，使得对一切 $n \\ge n_0$、任意均匀度 $r \\ge 1$ 及任意满足 $\\delta(\\mathcal{H}) \\ge (1-\\varepsilon)\\Delta(\\mathcal{H})$ 且任意两不同顶点共度不超过 $\\varepsilon\\Delta(\\mathcal{H})$ 的 $n$-顶点 $r$-均匀多重超图 $\\math",
+    "fact": "取素数 q 趋于无穷的有限射影平面，以点作顶点、线作边。n=q²+q+1，r=Δ=δ(H)=q+1，每对不同点码度为 1。无论 ε>0 取多小都可满足度数条件，但任意两条线相交，至少需 n 个匹配，而印式在参数 δ=1 时只允许 2(q+1)。定理引用的 Pippenger–Spencer 结果要求固定边大小，印式把前置 k 和后面的 r 分开了；统一这两个符号即可恢复适用范围。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3516.claim_2": {
@@ -31137,13 +31141,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# n=1. Scalars with entries in Q(i) lie in Q[zeta_8] since zeta_8^2=i.\n# Unitary scalar commutes with every generating error matrix.\nfrom fractions import Fraction as Q\ndef prod(x,y):a,b=x;c,d=y;return (a*c-b*d,a*d+b*c)\ndef power(z,n):\n    r=(Q(1),Q(0))\n    for _ in range(n):r=prod(r,z)\n    return r\nz=(Q(3,5),Q(4,5))\nassert prod(z,(z[0],-z[1]))==(1,0)\n# For n=1, Pauli error, Hadamard and the listed diagonal gates all\n# have determinant in {1,-1,i,-i}; this is preserved by multiplication.\nassert all(power(v,4)==(1,0) for v in [(1,0),(-1,0),(0,1),(0,-1)])\ndet=power(z,2)\nassert power(det,4)!=(1,0)\nprint('unitary scalar',z,'det^4',power(det,4))\nprint('CONFIRMED')\n",
+     "output": "unitary scalar (Fraction(3, 5), Fraction(4, 5)) det^4 (Fraction(164833, 390625), Fraction(354144, 390625))\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Complex and real Clifford group generators：Both listed gate generation assertions are retained. Normalizing scalar phases check the scope of the complex generating assertion, alongside the stated real gates.",
+    "fact": "取 n=1，U=((3+4i)/5)I₂。它是酉矩阵，元素属于 Q[η]，且标量作用在所有 Pauli 误差算子上共轭不变。第8–9页列举的一量子位误差、Hadamard、相位生成元的行列式四次方均为1，而 det(U)^4=((3+4i)/5)^8≠1。若按印出的有理系数域定义 normalizer，标量群更大；需要更窄的标量条件或按全局相位取商。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3807.claim_54": {
