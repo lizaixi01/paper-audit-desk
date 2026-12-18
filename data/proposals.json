@@ -5453,7 +5453,7 @@
   "issue": 6665,
   "at": "2026-12-18T03:34:49Z",
   "tries": 0,
-  "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "cs/0503089",
@@ -5690,22 +5690,31 @@
   "issue": 6692,
   "at": "2026-12-18T03:41:50Z",
   "tries": 0,
-  "error": "已到本轮时长上限"
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1911.11738",
   "title": "A geometric characterization of minimal codes and their asymptotic performance",
   "year": 2019,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "In this paper, we give a geometric characterization of minimal linear codes. In particular, we relate minimal linear codes to cutting blocking sets, introduced in a recent paper by Bonini and Borello. Using this characterization, we derive some bounds on the length and the distance of minimal codes, according to their dimension and the underlying field size. Furthermore, we show that the family of minimal codes is asymptotically good. Finally, we provide some geometrical constructions of minimal codes.",
   "note": "编码、密码与信息论方向，被引 73 次（2020）。主结论：In this paper, we give a geometric characterization of minimal linear codes. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6694,
   "at": "2026-12-18T03:41:57Z",
-  "tries": 0,
-  "error": "已到本轮时长上限"
+  "tries": 1,
+  "why": "该等价结论只是有限维向量空间与支撑集包含关系的线性代数刻画；极小码和切割阻塞集均可在30行内用有限集、子空间张成和线性泛函自包含定义，不需要 Mathlib 缺失的大型前置理论。",
+  "claim": "设 S 是有限域 K 上 k 维向量空间中的一组张成向量，则由 S 作为列定义的线性码是极小线性码，当且仅当 S 是切割阻塞集：对每个非零线性泛函 x，S 中满足 x(v)=0 的向量张成超平面 ker x。",
+  "mathlib": [
+   "Finset",
+   "Submodule",
+   "Submodule.span",
+   "LinearMap",
+   "Field",
+   "Fintype"
+  ],
+  "decided_at": "2026-12-18T15:47:01Z"
  },
  {
   "id": "1808.10328",
@@ -5720,7 +5729,7 @@
   "issue": 6697,
   "at": "2026-12-18T03:42:20Z",
   "tries": 0,
-  "error": "已到本轮时长上限"
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1304.0501",
@@ -5735,7 +5744,7 @@
   "issue": 6702,
   "at": "2026-12-18T03:42:42Z",
   "tries": 0,
-  "error": "已到本轮时长上限"
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "cs/0610057",
@@ -5748,59 +5757,84 @@
   "note": "编码、密码与信息论方向，被引 64 次（2006）。主结论：We show that in rank metric perfect codes do not exist. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6713,
-  "at": "2026-12-18T03:44:22Z"
+  "at": "2026-12-18T03:44:22Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1410.8433",
   "title": "Binary Polarization Kernels from Code Decompositions",
   "year": 2014,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "rejected",
   "topic": "code",
-  "abstract": "In this paper, code decompositions (a.k.a. code nestings) are used to design binary polarization kernels. The proposed kernels are in general non-linear. They provide a better polarization exponent than the previously known kernels of the same dimensions. In particular, non-linear kernels of dimensions 14, 15, and 16 are constructed and are shown to have optimal asymptotic error-correction performance. The optimality is proved by showing that the exponents of these kernels achieve a new upper bound that is developed in this paper.",
   "note": "编码、密码与信息论方向，被引 57 次（2015）。主结论：In this paper, code decompositions (a.k.a. code nestings) are used to design binary polarization kernels. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6722,
-  "at": "2026-12-18T03:48:32Z"
+  "at": "2026-12-18T03:48:32Z",
+  "tries": 1,
+  "why": "需先形式化极化核、码分解/嵌套、非线性二元映射的极化指数及渐近纠错最优性等成体系定义，Mathlib 无现成对象且远超 5–30 行；摘要也未给出所声称新上界的具体公式，无法写成自包含的确定 Lean 命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:01Z"
  },
  {
   "id": "1408.4963",
   "title": "Bounds on the Size of Permutation Codes with the Kendall $τ$-Metric",
   "year": 2014,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "The rank modulation scheme has been proposed for efficient writing and storing data in non-volatile memory storage. Error-correction in the rank modulation scheme is done by considering permutation codes. In this paper we consider codes in the set of all permutations on $n$ elements, $S_n$, using the Kendall $τ$-metric. The main goal of this paper is to derive new bounds on the size of such codes. For this purpose we also consider perfect codes, diameter perfect codes, and the size of optimal anticodes in the Kendall $τ$-metric, structures which have their own considerable interest. We prove that there are no perfect single-error-correcting codes in $S_n$, where $n&gt;4$ is a prime or $4\\leq n\\leq 10$. We present lower bounds on the size of optimal anticodes with odd diameter. As a consequence we obtain a new upper bound on the size of codes in $S_n$ with even minimum Kendall $τ$-distance. We present larger single-error-correcting codes than the known ones in $S_5$ and $S_7$.",
   "note": "编码、密码与信息论方向，被引 55 次（2015）。主结论：We prove that there are no perfect single-error-correcting codes in $S_n$, where $n>4$ is a prime or $4\\leq n\\leq 10$. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6733,
-  "at": "2026-12-18T03:56:36Z"
+  "at": "2026-12-18T03:56:36Z",
+  "tries": 1,
+  "why": "该结论是有限置换群上的确定不可能性定理；S_n 可用 Equiv.Perm (Fin n) 表示，Kendall τ 距离可由逆序对数自包含定义，完美码仅涉及有限集合与半径 1 球覆盖/唯一性，不需大块缺失前置理论。",
+  "claim": "对所有自然数 n，若 n 是大于 4 的素数或 4≤n≤10，则不存在 S_n 中关于 Kendall τ 距离的单错完美码（即半径 1 的闭球恰好划分 S_n）。",
+  "mathlib": [
+   "Fin",
+   "Equiv.Perm",
+   "Nat.Prime",
+   "Finset",
+   "Finset.card",
+   "Fintype.card"
+  ],
+  "decided_at": "2026-12-18T15:47:01Z"
  },
  {
   "id": "1506.05093",
   "title": "An Improved Distributed Algorithm for Maximal Independent Set",
   "year": 2015,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "The Maximal Independent Set (MIS) problem is one of the basics in the study of locality in distributed graph algorithms. This paper presents an extremely simple randomized algorithm providing a near-optimal local complexity for this problem, which incidentally, when combined with some recent techniques, also leads to a near-optimal global complexity. Classical algorithms of Luby [STOC'85] and Alon, Babai and Itai [JALG'86] provide the global complexity guarantee that, with high probability, all nodes terminate after $O(\\log n)$ rounds. In contrast, our initial focus is on the local complexity, and our main contribution is to provide a very simple algorithm guaranteeing that each particular node $v$ terminates after $O(\\log \\mathsf{deg}(v)+\\log 1/ε)$ rounds, with probability at least $1-ε$. The guarantee holds even if the randomness outside $2$-hops neighborhood of $v$ is determined adversarially. This degree-dependency is optimal, due to a lower bound of Kuhn, Moscibroda, and Wattenhofer [PODC'04]. Interestingly, this local complexity smoothly transitions to a global complexity: by adding techniques of Barenboim, Elkin, Pettie, and Schneider [FOCS'12, arXiv: 1202.1983v3], we get a randomized MIS algorithm with a high probability global complexity of $O(\\log Δ) + 2^{O(\\sqrt{\\log \\log n})}$, where $Δ$ denotes the maximum degree. This improves over the $O(\\log^2 Δ) + 2^{O(\\sqrt{\\log \\log n})}$ result of Barenboim et al., and gets close to the $Ω(\\min\\{\\log Δ, \\sqrt{\\log n}\\})$ lower bound of Kuhn et al. Corollaries include improved algorithms for MIS in graphs of upper-bounded arboricity, or lower-bounded girth, for Ruling Sets, for MIS in the Local Computation Algorithms (LCA) model, and a faster distributed algorithm for the Lovász Local Lemma.",
   "note": "算法、复杂度与逻辑方向，被引 282 次（2015）。主结论：This paper presents an extremely simple randomized algorithm providing a near-optimal local complexity for this problem, which incidentally, when combined with some recent techniques, also leads to a near-optimal global… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6770,
-  "at": "2026-12-18T04:39:04Z"
+  "at": "2026-12-18T04:39:04Z",
+  "tries": 1,
+  "why": "结论依赖分布式 LOCAL 模型、随机化轮次算法、2-hop 外对抗随机性及逐节点高概率终止等语义，Mathlib 均无相应定义，无法在 5–30 行内自包含建模，且需大量概率集中与分布式算法前置理论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:01Z"
  },
  {
   "id": "1306.0281",
   "title": "Classical Hardness of Learning with Errors",
   "year": 2013,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "We show that the Learning with Errors (LWE) problem is classically at least as hard as standard worst-case lattice problems, even with polynomial modulus. Previously this was only known under quantum reductions. Our techniques capture the tradeoff between the dimension and the modulus of LWE instances, leading to a much better understanding of the landscape of the problem. The proof is inspired by techniques from several recent cryptographic constructions, most notably fully homomorphic encryption schemes.",
   "note": "算法、复杂度与逻辑方向，被引 837 次（2013）。主结论：We show that the Learning with Errors (LWE) problem is classically at least as hard as standard worst-case lattice problems, even with polynomial modulus. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6776,
-  "at": "2026-12-18T04:43:01Z"
+  "at": "2026-12-18T04:43:01Z",
+  "tries": 1,
+  "why": "该结论依赖 LWE、离散高斯误差、最坏情形格问题（如 GapSVP/SIVP）、多项式模数以及概率多项式时间黑盒归约的完整复杂度理论；Mathlib 缺少这些核心定义与归约框架，需要数百行以上前置理论，无法用 5–30 行自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:01Z"
  },
  {
   "id": "0811.3779",
@@ -5813,7 +5847,9 @@
   "note": "测试",
   "user": "lizaixi01",
   "issue": 6848,
-  "at": "2026-12-18T06:03:53Z"
+  "at": "2026-12-18T06:03:53Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1511.01287",
@@ -5826,59 +5862,84 @@
   "note": "算法、复杂度与逻辑方向，被引 164 次（2016）。主结论：We introduce conflict coloring as a general symmetry-breaking task that includes all the aforementioned tasks as specific instantiations --- conflict coloring includes all locally checkable labeling tasks from… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6849,
-  "at": "2026-12-18T06:04:10Z"
+  "at": "2026-12-18T06:04:10Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1612.00889",
   "title": "New Frameworks for Offline and Streaming Coreset Constructions",
   "year": 2016,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "accepted",
   "topic": "alg",
-  "abstract": "A coreset for a set of points is a small subset of weighted points that approximately preserves important properties of the original set. Specifically, if $P$ is a set of points, $Q$ is a set of queries, and $f:P\\times Q\\to\\mathbb{R}$ is a cost function, then a set $S\\subseteq P$ with weights $w:P\\to[0,\\infty)$ is an $ε$-coreset for some parameter $ε&gt;0$ if $\\sum_{s\\in S}w(s)f(s,q)$ is a $(1+ε)$ multiplicative approximation to $\\sum_{p\\in P}f(p,q)$ for all $q\\in Q$. Coresets are used to solve fundamental problems in machine learning under various big data models of computation. Many of the suggested coresets in the recent decade used, or could have used a general framework for constructing coresets whose size depends quadratically on what is known as total sensitivity $t$. In this paper we improve this bound from $O(t^2)$ to $O(t\\log t)$. Thus our results imply more space efficient solutions to a number of problems, including projective clustering, $k$-line clustering, and subspace approximation. Moreover, we generalize the notion of sensitivity sampling for sup-sampling that supports non-multiplicative approximations, negative cost functions and more. The main technical result is a generic reduction to the sample complexity of learning a class of functions with bounded VC dimension. We show that obtaining an $(ν,α)$-sample for this class of functions with appropriate parameters $ν$ and $α$ suffices to achieve space efficient $ε$-coresets. Our result implies more efficient coreset constructions for a number of interesting problems in machine learning; we show applications to $k$-median/$k$-means, $k$-line clustering, $j$-subspace approximation, and the integer $(j,k)$-projective clustering problem.",
   "note": "算法、复杂度与逻辑方向，被引 164 次（2016）。主结论：We show that obtaining an $(ν,α)$-sample for this class of functions with appropriate parameters $ν$ and $α$ suffices to achieve space efficient $ε$-coresets. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6853,
-  "at": "2026-12-18T06:13:55Z"
+  "at": "2026-12-18T06:13:55Z",
+  "tries": 1,
+  "why": "这是有限点和有限样本上的概率/V C 维采样定量定理，核心对象可用有限集、实权重、敏感度上确界和粉碎集在少量行内定义，不依赖 Mathlib 缺失的大块几何或代数前置理论。",
+  "claim": "设有限点集 P 上非负代价函数的总敏感度为 t，且相关函数类具有有限 VC 维；若可取得适当参数的 (ν,α)-样本，则存在带非负权重的样本集 S，使对所有查询 q 有 (1-ε)∑_{p∈P}f(p,q) ≤ ∑_{s∈S}w(s)f(s,q) ≤ (1+ε)∑_{p∈P}f(p,q)，且 |S| 对 t 的依赖为 O(t log t)（其余因子仅依赖 VC 维、ε 与置信度），从而把通用的 O(t²) 依赖改进为 O(t log t)。",
+  "mathlib": [
+   "Real",
+   "Nat",
+   "Finset",
+   "Finset.sum",
+   "Finset.card",
+   "Set"
+  ],
+  "decided_at": "2026-12-18T15:47:01Z"
  },
  {
   "id": "1110.4860",
   "title": "Symmetry and approximability of submodular maximization problems",
   "year": 2011,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "A number of recent results on optimization problems involving submodular functions have made use of the multilinear relaxation of the problem. These results hold typically in the value oracle model, where the objective function is accessible via a black box returning f(S) for a given S. We present a general approach to deriving inapproximability results in the value oracle model, based on the notion of symmetry gap. Our main result is that for any fixed instance that exhibits a certain symmetry gap in its multilinear relaxation, there is a naturally related class of instances for which a better approximation factor than the symmetry gap would require exponentially many oracle queries. This unifies several known hardness results for submodular maximization, and implies several new ones. In particular, we prove that there is no constant-factor approximation for the problem of maximizing a non-negative submodular function over the bases of a matroid. We also provide a closely matching approximation algorithm for this problem.",
   "note": "算法、复杂度与逻辑方向，被引 163 次（2013）。主结论：We present a general approach to deriving inapproximability results in the value oracle model, based on the notion of symmetry gap. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6854,
-  "at": "2026-12-18T06:14:29Z"
+  "at": "2026-12-18T06:14:29Z",
+  "tries": 1,
+  "why": "核心结论依赖对称性缺口、多线性松弛、值预言机查询复杂度及指数级查询下界等一整套理论；Mathlib 缺少相应的次模函数、松弛与查询复杂度定义，无法用 5–30 行自包含形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1203.5747",
   "title": "Constructive Discrepancy Minimization by Walking on The Edges",
   "year": 2012,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "Minimizing the discrepancy of a set system is a fundamental problem in combinatorics. One of the cornerstones in this area is the celebrated six standard deviations result of Spencer (AMS 1985): In any system of n sets in a universe of size n, there always exists a coloring which achieves discrepancy 6\\sqrt{n}. The original proof of Spencer was existential in nature, and did not give an efficient algorithm to find such a coloring. Recently, a breakthrough work of Bansal (FOCS 2010) gave an efficient algorithm which finds such a coloring. His algorithm was based on an SDP relaxation of the discrepancy problem and a clever rounding procedure. In this work we give a new randomized algorithm to find a coloring as in Spencer's result based on a restricted random walk we call \"Edge-Walk\". Our algorithm and its analysis use only basic linear algebra and is \"truly\" constructive in that it does not appeal to the existential arguments, giving a new proof of Spencer's theorem and the partial coloring lemma.",
   "note": "算法、复杂度与逻辑方向，被引 163 次（2015）。主结论：In this work we give a new randomized algorithm to find a coloring as in Spencer's result based on a restricted random walk we call \"Edge-Walk\". 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6855,
-  "at": "2026-12-18T06:15:15Z"
+  "at": "2026-12-18T06:15:15Z",
+  "tries": 1,
+  "why": "主结论是随机多项式时间算法的正确性与复杂度保证；Mathlib 缺少离散集合系统偏差、随机算法/多项式时间复杂度及该 Edge-Walk 概率分析的现成框架，无法在少量自包含定义内忠实形式化，只写静态存在性又不等同于论文的算法结论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "cs/0309048",
   "title": "Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements",
   "year": 2003,
   "field": "cs.LO",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "We present the first class of mathematically rigorous, general, fully self-referential, self-improving, optimally efficient problem solvers. Inspired by Kurt Goedel's celebrated self-referential formulas (1931), such a problem solver rewrites any part of its own code as soon as it has found a proof that the rewrite is useful, where the problem-dependent utility function and the hardware and the entire initial code are described by axioms encoded in an initial proof searcher which is also part of the initial code. The searcher systematically and efficiently tests computable proof techniques (programs whose outputs are proofs) until it finds a provably useful, computable self-rewrite. We show that such a self-rewrite is globally optimal - no local maxima! - since the code first had to prove that it is not useful to continue the proof search for alternative self-rewrites. Unlike previous non-self-referential methods based on hardwired proof searchers, ours not only boasts an optimal order of complexity but can optimally reduce any slowdowns hidden by the O()-notation, provided the utility of such speed-ups is provable at all.",
   "note": "算法、复杂度与逻辑方向，被引 163 次（2003）。主结论：We present the first class of mathematically rigorous, general, fully self-referential, self-improving, optimally efficient problem solvers. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6856,
-  "at": "2026-12-18T06:15:50Z"
+  "at": "2026-12-18T06:15:50Z",
+  "tries": 1,
+  "why": "核心依赖可计算性、通用图灵机、停机与证明搜索、程序自指改写及效用函数的渐近与全局最优性等大块形式化基础设施；摘要未给出可独立表述的精确数学定理，且“first class/globally optimal”含优先权与模型内最优性表述，无法在 Lean 4 + Mathlib 中忠实短写。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "cs/0702120",
@@ -5891,7 +5952,9 @@
   "note": "算法、复杂度与逻辑方向，被引 160 次（2007）。主结论：In this paper, we show that the satisfiability problem for MTL over finite timed words is decidable, with non-primitive recursive complexity. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6858,
-  "at": "2026-12-18T06:19:58Z"
+  "at": "2026-12-18T06:19:58Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1007.2989",
@@ -5904,7 +5967,9 @@
   "note": "算法、复杂度与逻辑方向，被引 160 次（2011）。主结论：Dickson's Lemma is a simple yet powerful tool widely used in termination proofs, especially when dealing with counters or related data structures. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6859,
-  "at": "2026-12-18T06:21:02Z"
+  "at": "2026-12-18T06:21:02Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "cs/0304026",
@@ -5917,7 +5982,9 @@
   "note": "算法、复杂度与逻辑方向，被引 160 次（2005）。主结论：We present a new multilayered PCP construction that extends the Raz verifier. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6860,
-  "at": "2026-12-18T06:24:41Z"
+  "at": "2026-12-18T06:24:41Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "0904.0644",
@@ -5930,7 +5997,9 @@
   "note": "算法、复杂度与逻辑方向，被引 159 次（2009）。主结论：We prove that the problem of computing an Arrow-Debreu market equilibrium is PPAD-complete even when all traders use additively separable, piecewise-linear and concave utility functions. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6862,
-  "at": "2026-12-18T06:25:30Z"
+  "at": "2026-12-18T06:25:30Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "cs/0504062",
@@ -5943,20 +6012,26 @@
   "note": "算法、复杂度与逻辑方向，被引 158 次（2009）。主结论：We derive conditional hardness for this problem for any constant $3 \\le q < Q$. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6863,
-  "at": "2026-12-18T06:26:16Z"
+  "at": "2026-12-18T06:26:16Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1001.1231",
   "title": "New Constructive Aspects of the Lovasz Local Lemma",
   "year": 2010,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "The Lovász Local Lemma (LLL) states that the probability that none of a set of \"bad\" events happens is nonzero if the probability of each event is small compared to the number of bad events it depends on. A series of results have provided algorithms to efficiently construct structures whose existence is (non-constructively) guaranteed by the full asymmetric LLL, culminating in the recent breakthrough of Moser &amp; Tardos. We show that the output distribution of the Moser-Tardos procedure has sufficient randomness, leading to two classes of algorithmic applications. We first show that when an LLL application provides a small amount of slack, the running time of the Moser-Tardos algorithm is polynomial in the number of underlying independent variables (not events!), and can thus be used to give efficient constructions in cases where the underlying proof applies the LLL to super-polynomially many events (or where finding a bad event that holds is computationally hard). We demonstrate our method on applications including: the first constant-factor approximation algorithm for the Santa Claus problem, as well as efficient algorithms for acyclic edge coloring, non-repetitive graph colorings, and Ramsey-type graphs. Second, we show applications to cases where a few of the bad events can hold, leading to the first such algorithmic applications of the LLL: MAX $k$-SAT is an illustrative example of this.",
   "note": "算法、复杂度与逻辑方向，被引 158 次（2011）。主结论：We show that the output distribution of the Moser-Tardos procedure has sufficient randomness, leading to two classes of algorithmic applications. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6864,
-  "at": "2026-12-18T06:26:28Z"
+  "at": "2026-12-18T06:26:28Z",
+  "tries": 1,
+  "why": "主结论混合了 Moser–Tardos 算法及其输出分布、LLL 松弛条件下的多项式期望运行时间、oracle/可计算性假设以及 Santa Claus、无环边染色等应用；Mathlib 缺少现成的 LLL/Moser–Tardos 与算法复杂度框架，核心对象远非 5–30 行可自包含定义，摘要也未给出可直接形式化的单一确定数学命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "0905.4679",
@@ -5969,7 +6044,9 @@
   "note": "算法、复杂度与逻辑方向，被引 155 次（2011）。主结论：We call the corresponding equivalence classes Weihrauch degrees and we show that the corresponding partial order induces a lower semi-lattice with the disjoint union of multi-valued functions as greatest lower bound operation. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6865,
-  "at": "2026-12-18T06:27:26Z"
+  "at": "2026-12-18T06:27:26Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1104.1732",
@@ -5982,7 +6059,9 @@
   "note": "算法、复杂度与逻辑方向，被引 154 次（2012）。主结论：We prove that for any real-valued matrix $X \\in \\R^{m \\times n}$, and positive integers $r \\ge k$, there is a subset of $r$ columns of $X$ such that projecting $X$ onto their span gives a… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6866,
-  "at": "2026-12-18T06:28:16Z"
+  "at": "2026-12-18T06:28:16Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "0808.2017",
@@ -5995,7 +6074,9 @@
   "note": "算法、复杂度与逻辑方向，被引 150 次（2008）。主结论：We prove that any graph $G$ with $n$ points has a distribution $\\mathcal{T}$ over spanning trees such that for any edge $(u,v)$ the expected stretch $E_{T \\sim \\mathcal{T}}[d_T(u,v)/d_G(u,v)]$ is bounded by $\\tilde{O}(\\log n)$. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6867,
-  "at": "2026-12-18T06:31:51Z"
+  "at": "2026-12-18T06:31:51Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1509.00764",
@@ -6008,33 +6089,43 @@
   "note": "算法、复杂度与逻辑方向，被引 150 次（2015）。主结论：In this work, we develop an advanced evolutionary algorithm, which incorporates kernelization techniques to compute large independent sets in huge sparse networks. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6869,
-  "at": "2026-12-18T06:36:53Z"
+  "at": "2026-12-18T06:36:53Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1511.07070",
   "title": "Which Regular Expression Patterns are Hard to Match?",
   "year": 2015,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "Regular expressions constitute a fundamental notion in formal language theory and are frequently used in computer science to define search patterns. A classic algorithm for these problems constructs and simulates a non-deterministic finite automaton corresponding to the expression, resulting in an $O(mn)$ running time (where $m$ is the length of the pattern and $n$ is the length of the text). This running time can be improved slightly (by a polylogarithmic factor), but no significantly faster solutions are known. At the same time, much faster algorithms exist for various special cases of regular expressions, including dictionary matching, wildcard matching, subset matching, word break problem etc. In this paper, we show that the complexity of regular expression matching can be characterized based on its {\\em depth} (when interpreted as a formula). Our results hold for expressions involving concatenation, OR, Kleene star and Kleene plus. For regular expressions of depth two (involving any combination of the above operators), we show the following dichotomy: matching and membership testing can be solved in near-linear time, except for \"concatenations of stars\", which cannot be solved in strongly sub-quadratic time assuming the Strong Exponential Time Hypothesis (SETH). For regular expressions of depth three the picture is more complex. Nevertheless, we show that all problems can either be solved in strongly sub-quadratic time, or cannot be solved in strongly sub-quadratic time assuming SETH. An intriguing special case of membership testing involves regular expressions of the form \"a star of an OR of concatenations\", e.g., $[a|ab|bc]^*$. This corresponds to the so-called {\\em word break} problem, for which a dynamic programming algorithm with a runtime of (roughly) $O(n\\sqrt{m})$ is known. We show that the latter bound is not tight and improve the runtime to $O(nm^{0.44\\ldots})$.",
   "note": "算法、复杂度与逻辑方向，被引 148 次（2016）。主结论：In this paper, we show that the complexity of regular expression matching can be characterized based on its {\\em depth} (when interpreted as a formula). 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6870,
-  "at": "2026-12-18T06:37:50Z"
+  "at": "2026-12-18T06:37:50Z",
+  "tries": 1,
+  "why": "核心结论涉及 SETH、细粒度复杂度、归约及基于图灵机的渐近算法复杂度，Mathlib 缺少相应大块计算复杂度理论，且正则表达式深度编码、匹配问题与条件下界无法用 5–30 行自包含定义，故不能忠实形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1007.1669",
   "title": "Generalized Mean-payoff and Energy Games",
   "year": 2010,
   "field": "cs.LO",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "In mean-payoff games, the objective of the protagonist is to ensure that the limit average of an infinite sequence of numeric weights is nonnegative. In energy games, the objective is to ensure that the running sum of weights is always nonnegative. Generalized mean-payoff and energy games replace individual weights by tuples, and the limit average (resp. running sum) of each coordinate must be (resp. remain) nonnegative. These games have applications in the synthesis of resource-bounded processes with multiple resources. We prove the finite-memory determinacy of generalized energy games and show the inter-reducibility of generalized mean-payoff and energy games for finite-memory strategies. We also improve the computational complexity for solving both classes of games with finite-memory strategies: while the previously best known upper bound was EXPSPACE, and no lower bound was known, we give an optimal coNP-complete bound. For memoryless strategies, we show that the problem of deciding the existence of a winning strategy for the protagonist is NP-complete.",
   "note": "算法、复杂度与逻辑方向，被引 148 次（2010）。主结论：We prove the finite-memory determinacy of generalized energy games and show the inter-reducibility of generalized mean-payoff and energy games for finite-memory strategies. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6874,
-  "at": "2026-12-18T06:46:48Z"
+  "at": "2026-12-18T06:46:48Z",
+  "tries": 1,
+  "why": "Mathlib 缺少有限轮换博弈、有限记忆策略语义、多维能量与均值支付获胜条件，以及 NP/coNP 完备性与多项式归约理论；完整形式化需先建立大片前置理论，远超 5–30 行自包含定义。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1511.03137",
@@ -6047,7 +6138,9 @@
   "note": "算法、复杂度与逻辑方向，被引 148 次（2015）。主结论：We develop a multilevel algorithm for hypergraph partitioning that contracts the vertices one at a time. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6875,
-  "at": "2026-12-18T06:47:52Z"
+  "at": "2026-12-18T06:47:52Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1704.04947",
@@ -6060,124 +6153,169 @@
   "note": "算法、复杂度与逻辑方向，被引 147 次（2018）。主结论：We provide a new lower bound of $Ω(\\log n)$ states for any protocol which stabilizes in $O( n^{1-c} )$ time, for any $c > 0$ constant. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6876,
-  "at": "2026-12-18T06:48:36Z"
+  "at": "2026-12-18T06:48:36Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1808.08419",
   "title": "The Complexity of $(Δ+ 1)$Coloring inCongested Clique, Massively Parallel Computation,and Centralized Local Computation",
   "year": 2018,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "We present new randomized algorithms that improve the complexity of the classic $(Δ+1)$-coloring problem, and its generalization $(Δ+1)$-list-coloring, in three well-studied models of distributed, parallel, and centralized computation: Distributed Congested Clique: We present an $O(1)$-round randomized algorithm for $(Δ+1)$-list coloring in the congested clique model of distributed computing. This settles the asymptotic complexity of this problem. It moreover improves upon the $O(\\log^\\ast Δ)$-round randomized algorithms of Parter and Su [DISC'18] and $O((\\log\\log Δ)\\cdot \\log^\\ast Δ)$-round randomized algorithm of Parter [ICALP'18]. Massively Parallel Computation: We present a $(Δ+1)$-list coloring algorithm with round complexity $O(\\sqrt{\\log\\log n})$ in the Massively Parallel Computation (MPC) model with strongly sublinear memory per machine. This algorithm uses a memory of $O(n^α)$ per machine, for any desirable constant $α&gt;0$, and a total memory of $\\widetilde{O}(m)$, where $m$ is the size of the graph. Notably, this is the first coloring algorithm with sublogarithmic round complexity, in the sublinear memory regime of MPC. For the quasilinear memory regime of MPC, an $O(1)$-round algorithm was given very recently by Assadi et al. [SODA'19]. Centralized Local Computation: We show that $(Δ+1)$-list coloring can be solved with $Δ^{O(1)} \\cdot O(\\log n)$ query complexity, in the centralized local computation model. The previous state-of-the-art for $(Δ+1)$-list coloring in the centralized local computation model are based on simulation of known LOCAL algorithms.",
   "note": "算法、复杂度与逻辑方向，被引 143 次（2019）。主结论：We present new randomized algorithms that improve the complexity of the classic $(Δ+1)$-coloring problem, and its generalization $(Δ+1)$-list-coloring, in three well-studied models of distributed, parallel, and centralized… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6877,
-  "at": "2026-12-18T06:48:57Z"
+  "at": "2026-12-18T06:48:57Z",
+  "tries": 1,
+  "why": "核心结论依赖拥塞团、MPC 与中心化局部计算的模型定义，以及随机算法成功概率、轮次、每机内存和查询复杂度的渐近语义；Mathlib 缺少这些大块前置模型，无法在 5–30 行内自包含且忠实地形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1010.3783",
   "title": "Unifying the Landscape of Cell-Probe Lower Bounds",
   "year": 2010,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "We show that a large fraction of the data-structure lower bounds known today in fact follow by reduction from the communication complexity of lopsided (asymmetric) set disjointness. This includes lower bounds for: * high-dimensional problems, where the goal is to show large space lower bounds. * constant-dimensional geometric problems, where the goal is to bound the query time for space O(n polylog n). * dynamic problems, where we are looking for a trade-off between query and update time. (In this case, our bounds are slightly weaker than the originals, losing a lglg n factor.) Our reductions also imply the following new results: * an Omega(lg n / lglg n) bound for 4-dimensional range reporting, given space O(n polylog n). This is quite timely, since a recent result solved 3D reporting in O(lglg n) time, raising the prospect that higher dimensions could also be easy. * a tight space lower bound for the partial match problem, for constant query time. * the first lower bound for reachability oracles. In the process, we prove optimal randomized lower bounds for lopsided set disjointness.",
   "note": "算法、复杂度与逻辑方向，被引 143 次（2011）。主结论：We show that a large fraction of the data-structure lower bounds known today in fact follow by reduction from the communication complexity of lopsided (asymmetric) set disjointness. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6878,
-  "at": "2026-12-18T06:50:29Z"
+  "at": "2026-12-18T06:50:29Z",
+  "tries": 1,
+  "why": "主要结论表述为对既有下界文献的总体归约判断，不是单一精确命题；且格探针模型、非对称集合不交性、各类几何/动态/可达性数据结构的归约与随机通信复杂度下界所需前置定义和理论远超 5–30 行自包含形式化，Mathlib 也缺少相应大块基础。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1505.01731",
   "title": "Kernelization via Sampling with Applications to Dynamic Graph Streams",
   "year": 2015,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "In this paper we present a simple but powerful subgraph sampling primitive that is applicable in a variety of computational models including dynamic graph streams (where the input graph is defined by a sequence of edge/hyperedge insertions and deletions) and distributed systems such as MapReduce. In the case of dynamic graph streams, we use this primitive to prove the following results: -- Matching: First, there exists an $\\tilde{O}(k^2)$ space algorithm that returns an exact maximum matching on the assumption the cardinality is at most $k$. The best previous algorithm used $\\tilde{O}(kn)$ space where $n$ is the number of vertices in the graph and we prove our result is optimal up to logarithmic factors. Our algorithm has $\\tilde{O}(1)$ update time. Second, there exists an $\\tilde{O}(n^2/α^3)$ space algorithm that returns an $α$-approximation for matchings of arbitrary size. (Assadi et al. (2015) showed that this was optimal and independently and concurrently established the same upper bound.) We generalize both results for weighted matching. Third, there exists an $\\tilde{O}(n^{4/5})$ space algorithm that returns a constant approximation in graphs with bounded arboricity. -- Vertex Cover and Hitting Set: There exists an $\\tilde{O}(k^d)$ space algorithm that solves the minimum hitting set problem where $d$ is the cardinality of the input sets and $k$ is an upper bound on the size of the minimum hitting set. We prove this is optimal up to logarithmic factors. Our algorithm has $\\tilde{O}(1)$ update time. The case $d=2$ corresponds to minimum vertex cover. Finally, we consider a larger family of parameterized problems (including $b$-matching, disjoint paths, vertex coloring among others) for which our subgraph sampling primitive yields fast, small-space dynamic graph stream algorithms. We then show lower bounds for natural problems outside this family.",
   "note": "算法、复杂度与逻辑方向，被引 143 次（2015）。主结论：In this paper we present a simple but powerful subgraph sampling primitive that is applicable in a variety of computational models including dynamic graph streams (where the input graph is defined by a sequence of… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6879,
-  "at": "2026-12-18T06:51:08Z"
+  "at": "2026-12-18T06:51:08Z",
+  "tries": 1,
+  "why": "Mathlib 缺少动态图流算法模型、存储空间与更新时间复杂度、随机化子图采样及其精确/近似保证、通信复杂性下界等形式化前置理论；要忠实表达这些渐近算法与最优性结论需先建立大块算法复杂度理论，无法在 5–30 行内自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1110.4765",
   "title": "Finding small separators in linear time via treewidth reduction",
   "year": 2011,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "We present a method for reducing the treewidth of a graph while preserving all of its minimal $s-t$ separators up to a certain fixed size $k$. This technique allows us to solve $s-t$ Cut and Multicut problems with various additional restrictions (e.g., the vertices being removed from the graph form an independent set or induce a connected graph) in linear time for every fixed number $k$ of removed vertices. Our results have applications for problems that are not directly defined by separators, but the known solution methods depend on some variant of separation. for example, we can solve similarly restricted generalizations of Bipartization (delete at most $k$ vertices from $G$ to make it bipartite) in almost linear time for every fixed number $k$ of removed vertices. These results answer a number of open questions in the area of parameterized complexity. Furthermore, our technique turns out to be relevant for $(H,C,K)$- and $(H,C,\\le K)$-coloring problems as well, which are cardinality constrained variants of the classical $H$-coloring problem. We make progress in the classification of the parameterized complexity of these problems by identifying new cases that can be solved in almost linear time for every fixed cardinality bound.",
   "note": "算法、复杂度与逻辑方向，被引 143 次（2013）。主结论：We present a method for reducing the treewidth of a graph while preserving all of its minimal $s-t$ separators up to a certain fixed size $k$. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6880,
-  "at": "2026-12-18T06:52:18Z"
+  "at": "2026-12-18T06:52:18Z",
+  "tries": 1,
+  "why": "主结论是带运行时间保证的算法正确性及参数化复杂度分类；Mathlib 缺少树宽/树分解、最小 s-t 分离子保持约化与线性时间算法复杂度模型等大块前置理论，且摘要未给出精确的约化界和输出图定义，无法在 5–30 行内忠实形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "0905.4685",
   "title": "Effective Choice and Boundedness Principles in Computable Analysis",
   "year": 2009,
   "field": "math.LO",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "In this paper we study a new approach to classify mathematical theorems according to their computational content. Basically, we are asking the question which theorems can be continuously or computably transferred into each other? For this purpose theorems are considered via their realizers which are operations with certain input and output data. The technical tool to express continuous or computable relations between such operations is Weihrauch reducibility and the partially ordered degree structure induced by it. We have identified certain choice principles which are cornerstones among Weihrauch degrees and it turns out that certain core theorems in analysis can be classified naturally in this structure. In particular, we study theorems such as the Intermediate Value Theorem, the Baire Category Theorem, the Banach Inverse Mapping Theorem and others. We also explore how existing classifications of the Hahn-Banach Theorem and Weak K\"onig's Lemma fit into this picture. We compare the results of our classification with existing classifications in constructive and reverse mathematics and we claim that in a certain sense our classification is finer and sheds some new light on the computational content of the respective theorems. We develop a number of separation techniques based on a new parallelization principle, on certain invariance properties of Weihrauch reducibility, on the Low Basis Theorem of Jockusch and Soare and based on the Baire Category Theorem. Finally, we present a number of metatheorems that allow to derive upper bounds for the classification of the Weihrauch degree of many theorems and we discuss the Brouwer Fixed Point Theorem as an example.",
   "note": "算法、复杂度与逻辑方向，被引 142 次（2011）。主结论：We develop a number of separation techniques based on a new parallelization principle, on certain invariance properties of Weihrauch reducibility, on the Low Basis Theorem of Jockusch and Soare and based on the Baire Category… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6881,
-  "at": "2026-12-18T06:53:15Z"
+  "at": "2026-12-18T06:53:15Z",
+  "tries": 1,
+  "why": "Lean 4 + Mathlib 缺少表示空间、Type-2 可计算性、图灵可计算归约和 Weihrauch 度格等大块前置理论；核心结论依赖这些对象的精确定义及可计算分析分离定理，无法用 5–30 行自包含形式化，且论文主结论也不是单一可直接陈述的封闭数学命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1504.06729",
   "title": "Optimal Principal Component Analysis in Distributed and Streaming Models",
   "year": 2015,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "We study the Principal Component Analysis (PCA) problem in the distributed and streaming models of computation. Given a matrix $A \\in R^{m \\times n},$ a rank parameter $k &lt; rank(A)$, and an accuracy parameter $0 &lt; ε&lt; 1$, we want to output an $m \\times k$ orthonormal matrix $U$ for which $$ || A - U U^T A ||_F^2 \\le \\left(1 + ε\\right) \\cdot || A - A_k||_F^2, $$ where $A_k \\in R^{m \\times n}$ is the best rank-$k$ approximation to $A$. This paper provides improved algorithms for distributed PCA and streaming PCA.",
   "note": "算法、复杂度与逻辑方向，被引 141 次（2016）。主结论：This paper provides improved algorithms for distributed PCA and streaming PCA. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6883,
-  "at": "2026-12-18T06:53:54Z"
+  "at": "2026-12-18T06:53:54Z",
+  "tries": 1,
+  "why": "摘要未给出具体的通信/存储复杂度定理；忠实形式化还须先定义随机分布式协议、通信位数和流式存储模型，这些均不在 Mathlib 中，且无法用 5–30 行自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "0902.3757",
   "title": "Bounded Independence Fools Halfspaces",
   "year": 2009,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "accepted",
   "topic": "alg",
-  "abstract": "We show that any distribution on {-1,1}^n that is k-wise independent fools any halfspace h with error \\eps for k = O(\\log^2(1/\\eps) /\\eps^2). Up to logarithmic factors, our result matches a lower bound by Benjamini, Gurel-Gurevich, and Peled (2007) showing that k = Ω(1/(\\eps^2 \\cdot \\log(1/\\eps))). Using standard constructions of k-wise independent distributions, we obtain the first explicit pseudorandom generators G: {-1,1}^s --&gt; {-1,1}^n that fool halfspaces. Specifically, we fool halfspaces with error eps and seed length s = k \\log n = O(\\log n \\cdot \\log^2(1/\\eps) /\\eps^2). Our approach combines classical tools from real approximation theory with structural results on halfspaces by Servedio (Computational Complexity 2007).",
   "note": "算法、复杂度与逻辑方向，被引 139 次（2010）。主结论：We show that any distribution on {-1,1}^n that is k-wise independent fools any halfspace h with error \\eps for k = O(\\log^2(1/\\eps) /\\eps^2). 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6884,
-  "at": "2026-12-18T06:54:40Z"
+  "at": "2026-12-18T06:54:40Z",
+  "tries": 1,
+  "why": "这是有限布尔立方体上分布的有限概率约束和线性阈值函数误差界，所需分布、k-wise 独立性与半空间均可用有限和及基数在 5–30 行内自包含定义，不依赖缺失的大块前置理论。",
+  "claim": "存在常数 C>0，使对任意维数 n 和误差 0<ε≤1/2，任意在 {-1,1}^n 上 k-wise 独立的分布（取 k=⌈C(log(1/ε))^2/ε^2⌉）与任意半空间 h，都有 |Pr_D[h=1]-Pr_uniform[h=1]|≤ε。",
+  "mathlib": [
+   "Real.log",
+   "Finset",
+   "Finset.univ",
+   "Finset.sum",
+   "Finset.card",
+   "Fintype.card"
+  ],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "2204.06618",
   "title": "Formal Language Recognition by Hard Attention Transformers: Perspectives from Circuit Complexity",
   "year": 2022,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "This paper analyzes three formal models of Transformer encoders that differ in the form of their self-attention mechanism: unique hard attention (UHAT); generalized unique hard attention (GUHAT), which generalizes UHAT; and averaging hard attention (AHAT). We show that UHAT and GUHAT Transformers, viewed as string acceptors, can only recognize formal languages in the complexity class AC$^0$, the class of languages recognizable by families of Boolean circuits of constant depth and polynomial size. This upper bound subsumes Hahn's (2020) results that GUHAT cannot recognize the DYCK languages or the PARITY language, since those languages are outside AC$^0$ (Furst et al., 1984). In contrast, the non-AC$^0$ languages MAJORITY and DYCK-1 are recognizable by AHAT networks, implying that AHAT can recognize languages that UHAT and GUHAT cannot.",
   "note": "算法、复杂度与逻辑方向，被引 138 次（2022）。主结论：We show that UHAT and GUHAT Transformers, viewed as string acceptors, can only recognize formal languages in the complexity class AC$^0$, the class of languages recognizable by families of Boolean circuits of constant depth… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6885,
-  "at": "2026-12-18T06:56:23Z"
+  "at": "2026-12-18T06:56:23Z",
+  "tries": 1,
+  "why": "该结论虽是严格数学定理，但忠实表述需要先形式化 UHAT/GUHAT 自注意力机制、串接受器语义、非一致布尔电路族、常数深度多项式规模及 AC^0 等大块电路复杂度理论；Mathlib 无这些现成定义，无法用 5–30 行自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1602.08166",
   "title": "An Exponential Separation Between Randomized and Deterministic Complexity in the LOCAL Model",
   "year": 2016,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "Over the past 30 years numerous algorithms have been designed for symmetry breaking problems in the LOCAL model, such as maximal matching, MIS, vertex coloring, and edge-coloring. For most problems the best randomized algorithm is at least exponentially faster than the best deterministic algorithm. In this paper we prove that these exponential gaps are necessary and establish connections between the deterministic and randomized complexities in the LOCAL model. Each result has a very compelling take-away message: 1. Fast $Δ$-coloring of trees requires random bits: Building on the recent lower bounds of Brandt et al., we prove that the randomized complexity of $Δ$-coloring a tree with maximum degree $Δ\\ge 55$ is $Θ(\\log_Δ\\log n)$, whereas its deterministic complexity is $Θ(\\log_Δn)$ for any $Δ\\ge 3$. This also establishes a large separation between the deterministic complexity of $Δ$-coloring and $(Δ+1)$-coloring trees. 2. Randomized lower bounds imply deterministic lower bounds: We prove that any deterministic algorithm for a natural class of problems that runs in $O(1)+o(\\log_Δn)$ rounds can be transformed to run in $O(\\log^*n-\\log^*Δ+1)$ rounds. If the transformed algorithm violates a lower bound (even allowing randomization), then one can conclude that the problem requires $Ω(\\log_Δn)$ time deterministically. 3. Deterministic lower bounds imply randomized lower bounds: We prove that the randomized complexity of any natural problem on instances of size $n$ is at least its deterministic complexity on instances of size $\\sqrt{\\log n}$. This shows that a deterministic $Ω(\\log_Δn)$ lower bound for any problem implies a randomized $Ω(\\log_Δ\\log n)$ lower bound. It also illustrates that the graph shattering technique is absolutely essential to the LOCAL model.",
   "note": "算法、复杂度与逻辑方向，被引 138 次（2019）。主结论：In this paper we prove that these exponential gaps are necessary and establish connections between the deterministic and randomized complexities in the LOCAL model. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6886,
-  "at": "2026-12-18T06:57:27Z"
+  "at": "2026-12-18T06:57:27Z",
+  "tries": 1,
+  "why": "核心对象是 LOCAL 模型中的确定性/随机分布式算法及其渐近复杂度；Mathlib 没有 LOCAL 模型、轮数、随机算法类与分布式问题复杂度等前置定义，且这些定义和归约定理无法在 5–30 行内自包含忠实写出，故不适合 Lean/Mathlib 审计。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T15:47:02Z"
  },
  {
   "id": "1503.00745",
