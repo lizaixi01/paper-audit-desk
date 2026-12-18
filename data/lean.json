@@ -119114,6 +119114,27 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A6951": {
+   "id": "A6951",
+   "paper": "1302.6445",
+   "user": "ff66ccff",
+   "issue": 6951,
+   "at": "2026-12-18T08:03:53Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Theorem 3.20",
+     "why": "论文在一般实维数 d = 2λ+2 > 2（λ > 0）下陈述并证明完备图函数在 S_4 外部标签置换与 Möbius 变换下的不变性。Lean/Mathlib 只有有限维欧氏空间 EuclideanSpace ℝ (Fin n)（n : ℕ）上的 Lebesgue 测度，没有非整数实维数 d 的 Lebesgue 测度或一般 d 维 Feynman 积分；把 d 限制为自然数会漏掉论文明确声称的所有非整数维，而用固定维数空间配 d 次幂指数则改变了积分本身。此前的自然数维版本因此被判 problem。没有忠实的 Lean 编码，故不写。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1180607,6 +1180628,26 @@
    "label": "Lemma 6",
    "original": "With positive probability all the following three properties hold.\n\\begin{enumerate}[(i)]\n\\item \\quad For all $k \\in \\mathbb{Z}\\setminus \\{0\\}$ we have $|A_N \\cap \\left(A_N +k \\right)| \\leq \\frac{2N}{K_N},$ \n\\item \\quad For all $k \\in \\mathbb{Z}\\setminus \\{0\\},~|k| < \\frac {K_N N}{10}$, we have $|A_N \\cap \\left(A_N +k \\right)| > \\frac{N}{2 K_N}.$ \n\\item \\quad We have $N/2 \\leq |A_N| \\leq 2 N$.\n\\end{enumerate}",
    "plain": "在整数区间 (KN,2KN] 上独立地以概率 1/K 选点；原文的非常缓慢增长用一个趋于无穷的允许上界表达。在充分大的 N，两个平移重叠界和集合大小界同时成立的概率严格为正。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6951.claim_1": {
+   "id": "A6951.claim_1",
+   "form": "A6951",
+   "paper": "1302.6445",
+   "user": "ff66ccff",
+   "label": "Lemma 5.3",
+   "original": "Let $a_i,b_j\\in\\mathbb{C}$ for $i=1,\\ldots,m$, $j=1,\\ldots,n$, $n\\geq2$, $m+n\\geq3$, such that none of the $a_i$ is collinear with any of the $b_j$ then $\\frac{1}{\\pi}\\int_{\\mathbb{C}}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}^2 x = \\sum_{i=1}^m\\left(\\prod_{k\\neq i}\\frac{1}{a_i-a_k}\\right)\\int_{\\overline{a_i}}^\\infty\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}x - \\sum_{j=1}^n\\left(\\prod_{k\\neq j}\\frac{1}{\\overline{b_j}-\\overline{b_k}}\\right)\\int_0^{b_j}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\mathrm{d}x$, where the integral contours are straight lines which originate from 0.",
+   "plain": "照印刷版：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（用二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re 表示）。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ̅a_i 的直线射线积分；第二项沿从 0 到 b_j 的直线段积分。第一项印刷为 ∫_{̅a_i}^∞ 1/∏(̅x-̅b_j) dx，但被积函数与论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）表明围道变量是反全纯坐标；我采用这一读法：参数 t ≥ 1，点取 t̅a_i，微分因子 ̅a_i dt，分母为 ∏(t̅a_i-̅b_j)（即印刷版的 dx 应理解为 d̅x，或 x 本身指反全纯坐标）。第二项参数 t ∈ [0,1]，点取 t b_j，微分因子 b_j dt，分母为 ∏(t b_j-a_i)。未额外加入互异或非零假设，保持印刷版。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
