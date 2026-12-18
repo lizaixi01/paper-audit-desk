@@ -176100,7 +176100,17 @@
     ],
     "version": {
      "latest": "v4",
-     "ok": true
+     "ok": false,
+     "corrected_in": "2015 年 Annals of Mathematics 182(1), §3.2 (10.4007/annals.2015.182.1.8)",
+     "corrected_by": "desk-ai",
+     "corrected_at": "2026-12-18T12:08:36Z",
+     "journal": {
+      "doi": "10.4007/annals.2015.182.1.8",
+      "venue": "Annals of Mathematics",
+      "year": 2015,
+      "checked": true,
+      "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v182-n1-p08-p.pdf"
+     }
     },
     "recompute": {
      "ok": true,
@@ -176109,8 +176119,7 @@
     },
     "fact": "",
     "at": "2026-12-12T16:19:05Z",
-    "passed": true,
-    "publish_at": "2026-12-12T16:19:05Z",
+    "passed": false,
     "two_level": {
      "severity": "笔误",
      "agree": false,
@@ -176133,9 +176142,24 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
-   }
+    "public": false,
+    "step": "corrected"
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:08:36Z",
+     "kind": "corrected_version",
+     "note": "arXiv v4 第 3.2 节排除了零多项式，但 2015 年 Annals of Mathematics 正式版第 333 页、第 3.2 节将零多项式明确计为稳定多项式；第 334 页 Proposition 3.9 的陈述因此成立。原反例 p=z₁、a=0 在正式版给出稳定的零多项式。以正式版为准撤出公示。",
+     "sources": [
+      "https://arxiv.org/pdf/1306.3969v4#page=7",
+      "https://annals.math.princeton.edu/wp-content/uploads/annals-v182-n1-p08-p.pdf#page=7"
+     ],
+     "previous_version": {
+      "latest": "v4",
+      "ok": true
+     }
+    }
+   ]
   },
   "A2568.claim_3": {
    "id": "A2568.claim_3",
@@ -1009757,7 +1009781,7 @@
    "second_redos": 1,
    "second_redone": "2026-12-16T16:43:19Z",
    "frozen_at": "2026-12-17T13:14:57Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_equiv": {
     "tries": 3,
     "errors": [
@@ -1009766,29 +1009790,22 @@
    },
    "judge_tries": 1,
    "judge": {
-    "severity": "实质性",
-    "agree": false,
-    "tiebreak": true,
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
     "single": false,
     "reasons": [
      {
-      "provider": "deepseek",
-      "model": "deepseek-v4.1-flash",
-      "severity": "轻微",
-      "reason": "印刷版 §2, after Definition 2.1, algebraicity 的断言不成立：即使限制到完备格也有反例。代数格的每个原子紧，与余有限拓扑闭集格矛盾。；属旁支结论或证明步骤，不影响主定理，属轻微。"
-     },
-     {
       "provider": "openai",
       "model": "gpt-6",
-      "severity": "实质性",
-      "reason": "自然数余有限拓扑的闭集格由单点原子生成，但由所有避开0的有限闭集组成的有向族，其闭集格中的并是全空间，没有任何成员包含原子{0}。故{0}非紧，格不代数。第3页接着以代数性应用 Zorn 引理，并在第8页 Proposition 4.1 的一般原子生成格证明使用极大独立集，这一错误进入后续论证。"
+      "severity": "轻微",
+      "reason": "第2节的原子生成格必为代数格一说确有余有限闭集格反例。全文对代数性和紧元的依赖只出现在极大独立集说明及 Proposition 4.1；该辅助命题未被主要 t-模生成、左右连续性与布尔格刻画定理所引用。限定它们为代数原子生成格并明确主要定理中的完备性，保留文中核心构造与连续性结论。故该条应按轻微问题记。"
      },
      {
       "provider": "google",
       "model": "gemini-4-hydrogen-high",
-      "severity": "实质性",
-      "reason": "ℕ 上余有限拓扑的闭集格是完备原子格（原子为单点集），但任意不含 0 的无限单点族（如 {{n} : n ≥ 1}）在格中的并均为全空间 ℕ，其任何有限子集均不包含 {0}，故原子 {0} 非紧，该格非代数格。源文第 2 节紧接着据此错误断言通过 Zorn 引理推得任意原子格的 A(x) 存在满足 ⋁B_x = x 的极大独立子集（而上述反例中任意有限原子集皆独立、任何无限原子集皆不独立，根本不存在极大独立集），且既有审阅指出第 8 页 Proposition 4.1 在一般原子格的证明中也依赖极大独立集，使核心论证在一般原子格范围下失效且无法在不缩小范围的情况下简单修补。",
-      "tiebreak": true
+      "severity": "轻微",
+      "reason": "原命题在无限原子生成格中不成立。尽管文中 §2 额外补写了一句更强的断言（认为任意原子生成格自动完备且原子必为紧元），Lean 命题已退让地加上了完备格前提 [CompleteLattice X] 并忠实对应“完备原子生成格必为代数格”。当存在无限多个原子且其无穷并可覆盖其他原子时，单个原子无需具有紧性；若一个原子非紧，而其下方唯一的真元为最小元 ⊥，则该原子不可能表示为紧元之并，从而该格不是代数格。 该错误属于局部错误与次要结果缺陷，不影响全文主要结论。文中后续各主定理（§§3–5 关于由原子生成 t-模、左（半）连续性刻画与布尔格表示的 Theorems 3.1, 3.2, 4.1, 4.2, 5.1，以及 §6 有限格上 t-模构造 Theorems 6.1–6.5）均未使用原子紧性或代数格性质（§6 为有限格，代数性自动成立；§§3–5 仅需假定 L 完备且满足 ⋁ A(x) = x）。该“代数格”断定仅用于 §2 随后的极大独立子集存在性说明及 §4 未被他处引用的辅助命题 Proposition 4.1（pro4，在非代数完备原子生成格中可失效）。在 §2 中删去该误判（并在 §§3–5 明确完备性、将 §2 独立集结论与 Proposition 4.1 限定于代数原子生成格）后，论文的主要结果与核心结论均完好成立。"
      }
     ],
     "scale": 3,
@@ -1009804,9 +1009821,63 @@
     "fact": "自然数余有限拓扑的闭集是有限子集和全空间。取原子{0}与递增族D_n={1,…,n}。对任意有限闭集F，令m=1+max(F∪{0})，则D_m含m而F不含m，故该族的上确界只能是全空间；每个D_n却均不含0。由此原子{0}非紧，其下唯一的真子元是空集，不能由紧元生成。",
     "at": "2026-12-18T10:35:09Z",
     "passed": true,
-    "publish_at": "2026-12-18T10:55:49Z"
+    "publish_at": "2026-12-18T10:55:49Z",
+    "rejudged_at": "2026-12-18T12:08:36Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 1,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:08:36Z",
+     "kind": "severity",
+     "note": "保留已验证的反例。独立回查全文对代数格性质的依赖，纠正原实质性定性。",
+     "sources": [
+      "https://arxiv.org/abs/2412.04944v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "轻微",
+       "reason": "第2节的原子生成格必为代数格一说确有余有限闭集格反例。全文对代数性和紧元的依赖只出现在极大独立集说明及 Proposition 4.1；该辅助命题未被主要 t-模生成、左右连续性与布尔格刻画定理所引用。限定它们为代数原子生成格并明确主要定理中的完备性，保留文中核心构造与连续性结论。故该条应按轻微问题记。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "轻微",
+       "reason": "原命题在无限原子生成格中不成立。尽管文中 §2 额外补写了一句更强的断言（认为任意原子生成格自动完备且原子必为紧元），Lean 命题已退让地加上了完备格前提 [CompleteLattice X] 并忠实对应“完备原子生成格必为代数格”。当存在无限多个原子且其无穷并可覆盖其他原子时，单个原子无需具有紧性；若一个原子非紧，而其下方唯一的真元为最小元 ⊥，则该原子不可能表示为紧元之并，从而该格不是代数格。 该错误属于局部错误与次要结果缺陷，不影响全文主要结论。文中后续各主定理（§§3–5 关于由原子生成 t-模、左（半）连续性刻画与布尔格表示的 Theorems 3.1, 3.2, 4.1, 4.2, 5.1，以及 §6 有限格上 t-模构造 Theorems 6.1–6.5）均未使用原子紧性或代数格性质（§6 为有限格，代数性自动成立；§§3–5 仅需假定 L 完备且满足 ⋁ A(x) = x）。该“代数格”断定仅用于 §2 随后的极大独立子集存在性说明及 §4 未被他处引用的辅助命题 Proposition 4.1（pro4，在非代数完备原子生成格中可失效）。在 §2 中删去该误判（并在 §§3–5 明确完备性、将 §2 独立集结论与 Proposition 4.1 限定于代数原子生成格）后，论文的主要结果与核心结论均完好成立。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 §2, after Definition 2.1, algebraicity 的断言不成立：即使限制到完备格也有反例。代数格的每个原子紧，与余有限拓扑闭集格矛盾。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "实质性",
+        "reason": "自然数余有限拓扑的闭集格由单点原子生成，但由所有避开0的有限闭集组成的有向族，其闭集格中的并是全空间，没有任何成员包含原子{0}。故{0}非紧，格不代数。第3页接着以代数性应用 Zorn 引理，并在第8页 Proposition 4.1 的一般原子生成格证明使用极大独立集，这一错误进入后续论证。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "实质性",
+        "reason": "ℕ 上余有限拓扑的闭集格是完备原子格（原子为单点集），但任意不含 0 的无限单点族（如 {{n} : n ≥ 1}）在格中的并均为全空间 ℕ，其任何有限子集均不包含 {0}，故原子 {0} 非紧，该格非代数格。源文第 2 节紧接着据此错误断言通过 Zorn 引理推得任意原子格的 A(x) 存在满足 ⋁B_x = x 的极大独立子集（而上述反例中任意有限原子集皆独立、任何无限原子集皆不独立，根本不存在极大独立集），且既有审阅指出第 8 页 Proposition 4.1 在一般原子格的证明中也依赖极大独立集，使核心论证在一般原子格范围下失效且无法在不缩小范围的情况下简单修补。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-18T10:35:09Z"
+     }
+    }
+   ]
   },
   "A4369.claim_20": {
    "id": "A4369.claim_20",
