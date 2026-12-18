@@ -13409,6 +13409,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false claim is the even-n sign in the displayed evaluation of Σ binom(3n,3k+1)(-1)^{k-1} in the proof of Theorem 4 (\\label{th:9}); for n=2 the preceding complex-root expression gives +9, while the printed case gives −9. Thus the printed formula has an isolated sign slip, equivalent to replacing (-1)^{n/2} by (-1)^{n/2+1}. The corrected formula is true and does not change the statement of the main theorem modulo 3^3.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Using the paper's printed statement directly.\nCounterexample parameter: n = 2, N = 3n = 6.\nLeft-hand summands k=0,...,n-1 as (k, binom, (-1)^(k-1), product):\n  (0, 6, -1, -6)\n  (1, 15, 1, 15)\nComputed left-hand side  = 9\nComputed right-hand side = -9\nEquality holds? False\n9 != -9: the printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "from math import comb\n\n# Paper's printed sum:\n#   L(n) = sum_{k=0}^{n-1} C(3n, 3k+1) * (-1)^(k-1)\n# For k >= 0, (-1)^(k-1) has the same parity as (-1)^(k+1):\n#   k even -> -1, k odd -> +1.\ndef printed_lhs(n: int) -> int:\n    total = 0\n    for k in range(n):\n        term_coeff = comb(3 * n, 3 * k + 1)\n        sign = -1 if k % 2 == 0 else 1\n        total += term_coeff * sign\n    return total\n\n\n# Paper's printed right-hand side.\ndef printed_rhs(n: int) -> int:\n    if n % 2 == 1:\n        exponent_sign = (n + 1) // 2\n        exponent_three = (3 * n - 1) // 2\n        return ((-1) ** exponent_sign) * (3 ** exponent_three)\n    else:\n        exponent_sign = n // 2\n        exponent_three = 3 * (n // 2) - 1\n        return ((-1) ** exponent_sign) * (3 ** exponent_three)\n\n\n# The Lean refutation fails at q = 0 in the second conjunct of claim_33:\n# N = 3 * (2 * (0 + 1)) = 6, hence n = N / 3 = 2.\nn = 2\nN = 3 * n\n\n# Show the individual terms, using exact integer arithmetic.\nterms = []\nfor k in range(n):\n    c = comb(N, 3 * k + 1)\n    sign = -1 if k % 2 == 0 else 1\n    terms.append((k, c, sign, c * sign))\n\nlhs = printed_lhs(n)\nrhs = printed_rhs(n)\n\nprint(\"Using the paper's printed statement directly.\")\nprint(f\"Counterexample parameter: n = {n}, N = 3n = {N}.\")\nprint(\"Left-hand summands k=0,...,n-1 as (k, binom, (-1)^(k-1), product):\")\nfor t in terms:\n    print(\" \", t)\nprint(f\"Computed left-hand side  = {lhs}\")\nprint(f\"Computed right-hand side = {rhs}\")\nprint(f\"Equality holds? {lhs == rhs}\")\n\nif lhs != rhs:\n    print(f\"{lhs} != {rhs}: the printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed statement does not fail on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节定理 4 证明中的 3k+1 奇偶性公式，在 n=2（即 N=3n=6）时，左端和式应为 -9，实际是 9。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3244.claim_41": {
@@ -13451,6 +13485,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the proof of Theorem 4 (the congruence theorem labelled `th:9`), the displayed evaluation for N=3n+2 and the 3k+2 class reverses the sign in the even-n branch. The correct identity has `-8` rather than `+8` on that branch, as formalized by `lastParityL`, so this is a single sign slip. The paper's actual congruence conclusion for W_{9n+6} and its main results are unaffected: for even n≥2 the disputed factor is already divisible by 3^3, while the odd and initial cases agree.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": false
    }
   },
   "A3244.claim_43": {

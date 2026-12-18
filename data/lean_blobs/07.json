@@ -14698,6 +14698,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false statement is an extra higher-power strengthening, stated only 'in fact' in the proof of Theorem 4 (\\label{th:9}); its claimed congruence for W_{9n+3} fails already for n₀=n=3 modulo 3^5, and periodicity yields infinitely many related failures. However, the paper's actual mod-27 theorem and its proof do not rely on this strengthening, so the main congruence theorem and other main contributions survive. This is therefore a false side assertion rather than a misprint or a failure of the main theorem.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample parameters: n0 = 3, n = 3 (so n >= n0).\nSince n0 is odd, the printed modulus is 3^((3*n0+1)/2) = 3^5 = 243.\nW_(9*n+3) = W_30 = 2716778010767155313771539 (exact integer).\nPrinted right-hand side (-1)^(n-1) = 1 (exact integer).\nW_30 mod 243 = 82.\nRight-hand side mod 243 = 1.\nThe printed congruence fails because the two residues differ.\nCONFIRMED\n",
+     "script": "from math import comb\n\n# PAPER DEFINITION:\n# sum_{j>=0} W_j * x^j / j! = 1 / sum_{l>=0} x^(3l)/(3l)! .\n# Hence W_j = 0 when 3 does not divide j, and the paper's recurrence is\n# W_{3m} = -sum_{k=0}^{m-1} C(3m, 3k) W_{3k},  W_0 = 1.\n\ndef compute_W3(up_to_m):\n    \"\"\"Return ws[m] = W_{3m}, for 0 <= m <= up_to_m.\"\"\"\n    ws = [1]\n    for m in range(1, up_to_m + 1):\n        top = 3 * m\n        total = 0\n        for k in range(m):\n            total += comb(top, 3 * k) * ws[k]\n        ws.append(-total)\n    return ws\n\ndef W(index, ws):\n    if index % 3 != 0:\n        return 0\n    return ws[index // 3]\n\n# Counterexample used in the Lean refutation of claim_18:\n# n0 = 3, n = 3, so W_{9n+3} = W_30.\nn0 = 3\nn = 3\nindex_w = 9 * n + 3\nassert index_w == 30\n\nws = compute_W3(index_w // 3)\nactual_exact = W(index_w, ws)\n\n# Printed assertion in Theorem 4's proof:\n# n0 is odd, hence modulus exponent is (3*n0+1)/2.\nassert n0 % 2 == 1\nexponent = (3 * n0 + 1) // 2\nmodulus = 3 ** exponent\nrequired_exact = (-1) ** (n - 1)  # (-1)^(n-1)\n\nactual_residue = actual_exact % modulus\nrequired_residue = required_exact % modulus\n\nprint(\"Counterexample parameters: n0 = 3, n = 3 (so n >= n0).\")\nprint(\"Since n0 is odd, the printed modulus is \"\n      \"3^((3*n0+1)/2) = 3^5 = 243.\")\nprint(f\"W_(9*n+3) = W_{index_w} = {actual_exact} (exact integer).\")\nprint(f\"Printed right-hand side (-1)^(n-1) = {required_exact} (exact integer).\")\nprint(f\"W_{index_w} mod 243 = {actual_residue}.\")\nprint(f\"Right-hand side mod 243 = {required_residue}.\")\nprint(\"The printed congruence fails because the two residues differ.\")\nprint(\"CONFIRMED\" if actual_residue != required_residue else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节定理4证明中的更高次幂断言，在 n_0=3、n=3 时，W_{9n+3}（即 W_{30}）模 3^5 应为 1，实际是 82。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3306.claim_87": {

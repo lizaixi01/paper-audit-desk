@@ -14679,6 +14679,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The failure is in a parity calculation inside the proof of Theorem 4 (`th:9`), in the N=3n+1, 3k+2 binomial sum: Lean refutes the unweighted claim_37 while the surrounding derivation and the provable `weightedTwoL` show the needed factor -8, equivalently the unweighted sum is 6(-27)^q rather than -48(-27)^q. This is a scalar normalization slip shown by the authors' own derivation, and the corrected parity statement still supports the congruence result. The main statement of Theorem 4 is unaffected; Lean establishes the relevant modulo-27 and higher congruence claims.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample parameters: n = 1, N = 3n + 1 = 4\nLeft-hand side terms: [6]\nComputed left-hand side  = 6\nPrinted right-hand side  = -48\nDifference               = 54\nThe printed formula gives a different value from the exact finite sum.\nCONFIRMED\n",
+     "script": "from math import comb\n\n# Counterexample instance from the Lean refutation (claim_37, q = 0):\n# N = 3n + 1 = 4, hence n = 1.\nn = 1\nN = 3 * n + 1\n\n# Left-hand side of the printed formula, using exact integers.\n# The printed sum runs from k = 0 to n - 1.\nlhs = sum(comb(N, 3 * k + 2) * ((-1) ** k) for k in range(n))\n\n# Right-hand side of the printed parity formula for odd n.\nassert n % 2 == 1\nrhs = ((-1) ** ((n + 1) // 2)) * 16 * (3 ** ((3 * n - 1) // 2))\n\nprint(f\"Counterexample parameters: n = {n}, N = 3n + 1 = {N}\")\nprint(\"Left-hand side terms:\", [comb(N, 3 * k + 2) * ((-1) ** k) for k in range(n)])\nprint(f\"Computed left-hand side  = {lhs}\")\nprint(f\"Printed right-hand side  = {rhs}\")\nprint(f\"Difference               = {lhs - rhs}\")\n\nif lhs != rhs:\n    print(\"The printed formula gives a different value from the exact finite sum.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed formula agrees with the exact finite sum on this instance.\")\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节中定理4证明的3k+2交错和公式，在 n=1（即 N=3n+1=4）时，该和应为 -48，实际是 6。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3244.claim_52": {

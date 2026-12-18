@@ -5765,6 +5765,37 @@
      "harness_signal": "CODEX_THREAD_ID",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Equation (2.3) of the paper prints |\\langle x,y\\rangle| inside I_1, but the authors' immediate expansion and their choice u:=A\\|y\\|^2-\\langle x,y\\rangle show that the intended factor is \\langle x,y\\rangle (without the absolute value). With that single-symbol correction the identity is valid, and the paper's later inequality arguments follow as written. Thus Theorem 1 and the main contributions are unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2003
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: real one-dimensional space, A=0, a=0, x=-1, y=1\n||x||^2 = 1, ||y||^2 = 1, <x,y> = -1, |<x,y>| = 1\nI_1 = 1\nI_2 = -1\nI_1 - I_2 = 2\n||x||^2 ||y||^2 - |<x,y>|^2 = 0\nThe two sides of printed Equation (2.3) are unequal on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact arithmetic in the one-dimensional real inner-product space R.\n# The instance is (A, a, x, y) = (0, 0, -1, 1), as in the Lean refutation.\n\nA = Fraction(0)\na = Fraction(0)\nx = Fraction(-1)\ny = Fraction(1)\n\ndef inner(u, v):\n    # One-dimensional real inner product.\n    return u * v\n\ndef norm_sq(u):\n    return inner(u, u)\n\nnx2 = norm_sq(x)\nny2 = norm_sq(y)\nxy = inner(x, y)\nabs_xy = abs(xy)\n\n# I_1 as literally printed in the paper:\n# Re[(A ||y||^2 - |<x,y>|) * (conj(<x,y>) - conj(a) ||y||^2)].\n# For real numbers, conjugation and Re are the identity.\nI1 = (A * ny2 - abs_xy) * (xy - a * ny2)\n\n# I_2 = ||y||^2 Re <A y - x, x - a y>.\nu = A * y - x\nv = x - a * y\nI2 = ny2 * inner(u, v)\n\nlhs = I1 - I2\nrhs = nx2 * ny2 - abs_xy ** 2\n\nprint(\"Instance: real one-dimensional space, A=0, a=0, x=-1, y=1\")\nprint(f\"||x||^2 = {nx2}, ||y||^2 = {ny2}, <x,y> = {xy}, |<x,y>| = {abs_xy}\")\nprint(f\"I_1 = {I1}\")\nprint(f\"I_2 = {I2}\")\nprint(f\"I_1 - I_2 = {lhs}\")\nprint(f\"||x||^2 ||y||^2 - |<x,y>|^2 = {rhs}\")\n\nif lhs != rhs:\n    print(\"The two sides of printed Equation (2.3) are unequal on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"CONFIRMED\" if False else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的式（2.3）（v1 PDF 式（2.4）），在实一维内积空间取 A=0、a=0、x=-1、y=1 时，I_1-I_2 应为 ||x||²||y||²-|⟨x,y⟩|²=0，实际是 I_1-I_2=1-(-1)=2。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A2741.claim_13": {
@@ -16255,6 +16286,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The final limit in the proof of Theorem 4.1 prints that [log f]'' tends to 0 as t→0+, but the same proof computes the limit just above as (π²/6)(Σα_i²+Σβ_j²−ρΣλ_ij²), and Theorem 4.1(1) uses this positive cap as the upper endpoint of the range. The Lean counterexample simply confirms that the printed 0 is wrong; replacing it by that cap is the clearly intended statement. Thus the main theorem is not substantively affected: this is a constant/limit-value misprint rather than a false intended result.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s13398-020-00988-z",
+      "venue": "Revista de la Real Academia de Ciencias Exactas Físicas y Naturales Serie A Matemáticas",
+      "year": 2021,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample from the paper's own definitions:\n  m=n=1, lambda_11=1, alpha_1=beta_1=1, rho=1\n  bracket coefficient = 1/(exp(u)-1)\n  J(t) = sum_{k>=1} 1/(k+t)^2\n  actual limit as t->0+ = coefficient * sum_{k>=1} 1/k^2 = pi^2/6\n  exact positive rational lower bound (first 8 terms) = 1077749/705600\n  printed claimed limit = 0\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Paper's definitions: λ is a positive matrix; α_i and β_j are its row/column sums.\nlam = [[Fraction(1, 1)]]          # m = n = 1, λ_11 = 1\nm = len(lam)\nn = len(lam[0])\n\nalpha = [sum((lam[i][j] for j in range(n)), Fraction(0, 1))\n         for i in range(m)]\nbeta = [sum((lam[i][j] for i in range(m)), Fraction(0, 1))\n        for j in range(n)]\n\nrho = Fraction(1, 1)\n\nassert m == n == 1\nassert lam[0][0] > 0\nassert alpha == [Fraction(1, 1)]\nassert beta == [Fraction(1, 1)]\n\n# In this instance alpha_1 = beta_1 = lambda_11 = 1, so every denominator\n# is exp(u)-1 and the bracket in the printed integral is\n#   (m + n - rho*m*n)/(exp(u)-1).\ncoefficient = Fraction(m + n, 1) - rho * Fraction(m * n, 1)\nassert coefficient == Fraction(1, 1)\n\n# For t > 0:\n#   J(t) = integral_0^infinity u*exp(-t*u)/(exp(u)-1) du\n#        = sum_{k=1}^infinity 1/(k+t)^2.\n# Hence its t -> 0+ limit is sum_{k=1}^infinity 1/k^2 = pi^2/6 > 0.\n# The following is an exact rational lower bound, using no floating point.\nN = 8\npartial = sum((Fraction(1, k * k) for k in range(1, N + 1)),\n              Fraction(0, 1))\nassert partial > 1\nassert partial > 0\n\nclaimed_limit = Fraction(0, 1)\n\nprint(\"Counterexample from the paper's own definitions:\")\nprint(\"  m=n=1, lambda_11=1, alpha_1=beta_1=1, rho=1\")\nprint(f\"  bracket coefficient = {coefficient}/(exp(u)-1)\")\nprint(\"  J(t) = sum_{k>=1} 1/(k+t)^2\")\nprint(\"  actual limit as t->0+ = coefficient * sum_{k>=1} 1/k^2 = pi^2/6\")\nprint(f\"  exact positive rational lower bound (first {N} terms) = {partial}\")\nprint(f\"  printed claimed limit = {claimed_limit}\")\n\n# Since the actual limit is strictly positive and the printed limit is zero,\n# the printed statement fails on this instance.\nif coefficient > 0 and partial > claimed_limit:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节定理 4.1 证明中积分显示末尾的极限式，在 m=n=1、λ11=1、α1=β1=1、ρ=1、t→0+ 时，该积分极限应为 0，实际是 π²/6。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3311.claim_4": {
