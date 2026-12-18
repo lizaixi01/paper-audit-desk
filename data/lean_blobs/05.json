@@ -16071,6 +16071,48 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 First joining time in (2.13) · p.8 · aos183_xiv.tex lines 639-651 的断言不成立：非终步按正负列的两个比值定义候选，分母非零时保留交点等式。正候选最小值为第一次纳入新列的正时间，并按原文断言活动集恰并入一个指标，最大绝对相关为 C−γA。取三根居中正交单位列及 y=(2,0,−1,−1)。第二、三列同时在 γ=1 进入，故恰增一个的断言失败。第一次相遇的含义与先前无新列的估计保留，见 lrBefore、lrAtEnd。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3651.claim_31",
+      "identical_evidence_sha256": "3ea9ce493324903e214e6b61eeab3fa8e66661e5579bc19c8e7bf64a53bcba74",
+      "evidence_review": "差异仅为原文件 maxHeartbeats 选项，命题、定义和反例证明一致。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "取三列中心化正交单位向量 x₁=(1,1,−1,−1)/2、x₂=(1,−1,1,−1)/2、x₃=(1,−1,−1,1)/2，响应 y=2x₁+x₂+x₃。起步相关系数为(2,1,1)，γ=1时第2、第3列同时达到最大相关1。式(2.13)的最小时间正确，但下一活动集必须纳入所有并列者或补无并列条件，第42页 Lemma 13 的一般位置表述正针对这类例外。",
+      "reused_from": "A3651.claim_31",
+      "identical_evidence_sha256": "3ea9ce493324903e214e6b61eeab3fa8e66661e5579bc19c8e7bf64a53bcba74",
+      "evidence_review": "差异仅为原文件 maxHeartbeats 选项，命题、定义和反例证明一致。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "reused_from": "A3651.claim_31"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction\n\ndef dot(u, v):\n    return sum(x * y for x, y in zip(u, v))\n\nX = [\n    [Fraction(1, 2), Fraction(1, 2), Fraction(-1, 2), Fraction(-1, 2)],\n    [Fraction(1, 2), Fraction(-1, 2), Fraction(1, 2), Fraction(-1, 2)],\n    [Fraction(1, 2), Fraction(-1, 2), Fraction(-1, 2), Fraction(1, 2)],\n]\nn = 4\nm = 3\n\nfor j in range(m):\n    assert sum(X[j]) == 0\n    assert dot(X[j], X[j]) == 1\nfor j in range(m):\n    for k in range(j + 1, m):\n        assert dot(X[j], X[k]) == 0\n\ny = [2 * X[0][i] + X[1][i] + X[2][i] for i in range(n)]\nassert sum(y)==0\nmu = [Fraction(0)] * n\nc_hat = [dot(X[j], [y[i] - mu[i] for i in range(n)]) for j in range(m)]\n\nA = {0}\nC_hat = max(abs(c_hat[j]) for j in range(m))\nassert C_hat > 0\ns0 = Fraction(1) if c_hat[0] > 0 else Fraction(-1)\nassert c_hat[0] == s0 * C_hat\nfor j in range(m):\n    if j not in A:\n        assert abs(c_hat[j]) < C_hat\n\nA_val = Fraction(1)\nu_A = [s0 * X[0][i] for i in range(n)]\nassert dot(u_A, u_A) == 1\na_vec = [dot(X[j], u_A) for j in range(m)]\n\ncandidates = []\nfor j in range(m):\n    if j not in A:\n        if A_val - a_vec[j] != 0:\n            g1 = (C_hat - c_hat[j]) / (A_val - a_vec[j])\n            if g1 > 0:\n                candidates.append((g1, j, 1))\n        if A_val + a_vec[j] != 0:\n            g2 = (C_hat + c_hat[j]) / (A_val + a_vec[j])\n            if g2 > 0:\n                candidates.append((g2, j, -1))\n\ngamma_hat = min(g for g, _, _ in candidates)\nmu_next = [mu[i] + gamma_hat * u_A[i] for i in range(n)]\nc_next = [dot(X[j], [y[i] - mu_next[i] for i in range(n)]) for j in range(m)]\nC_next = C_hat - gamma_hat * A_val\n\njoining = [j for j in range(m) if j not in A and abs(c_next[j]) == C_next]\nactual_new_active = A | set(joining)\n\nprint(\"c_hat =\", c_hat, \"C_hat =\", C_hat)\nprint(\"gamma_hat =\", gamma_hat, \"C_next =\", C_next, \"c_next =\", c_next)\nprint(\"joining =\", joining, \"actual_new_active_size =\", len(actual_new_active), \"claimed_size =\", len(A) + 1)\n\nassert gamma_hat == 1\nassert C_next == 1\nassert len(joining) == 2\nassert len(actual_new_active) > len(A) + 1\nprint(\"CONFIRMED\")\n",
+     "output": "c_hat = [Fraction(2, 1), Fraction(1, 1), Fraction(1, 1)] C_hat = 2\ngamma_hat = 1 C_next = 1 c_next = [Fraction(1, 1), Fraction(1, 1), Fraction(1, 1)]\njoining = [1, 2] actual_new_active_size = 3 claimed_size = 2\nCONFIRMED\n",
+     "reused_from": "A3651.claim_31"
+    },
+    "fact": "Section 2 的式(2.13)若有并列最小值，会有两个变量同时进入活动集。取三列正交中心化向量和响应 (2,0,−1,−1)，第二、三列同时在 γ=1 处达到相同绝对相关。作者在 §3.1、§4.1、§5 明确讨论并列和 one-at-a-time 条件，主要 LARS–Lasso 定理不受影响。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3358.claim_40": {
@@ -26359,6 +26401,46 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Corollary 10, hypotheses as printed, p. 8 的断言不成立：照推论本句只要求 2<d<r+3、r 整除 k 及给定长度，没有添上定理 9 的 r<k。二元 [3,1,3] 重复码取 r=1 时所有位置都可由另一个位置恢复。如果沿用上一条的严格条件，no_all_strict 已证相应的不可能性。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3755.claim_9",
+      "identical_evidence_sha256": "241e9bd217babe4c9c8a3bf08dd96c7f3f306800ccccf1652c04d55c35cd050a"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "推论 10 未继承定理 9 的 r<k。在 F₅ 取三个互异非零的一维列，得到 k=r=1、n=d=3 的全符号局部性码。加上 r<k 可回到所引用的规范码结构，定理 9 的原有范围不受影响。",
+      "reused_from": "A3755.claim_9",
+      "identical_evidence_sha256": "241e9bd217babe4c9c8a3bf08dd96c7f3f306800ccccf1652c04d55c35cd050a"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3755.claim_9"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k=5,1\nC=[(1,),(2,),(3,)]\nn=len(C)\nassert k>0 and len(set(C))==n and rank(C,p)==k\nweights=[sum(dot(x,a,p)!=0 for a in C) for x in [(i,) for i in range(1,p)]]\nd=min(weights)\nassert d==3\nprinted_d=2\nassert 0<printed_d<=n\nsmall=[S for m in range(n+1) for S in combinations(C,m) if rank(S,p)<=k-1]\nassert all(len(S)<=n-printed_d for S in small) and d!=printed_d\nr=1\nassert 0<r and 2<d<r+3 and k%r==0 and n+2==k+k//r+d\nassert all(recovery(C,i,r,p) for i in range(n))\nprint('GF(5) columns',C,'weights',weights,'distance',d,'Fact 1 bound holds for d=2; all coordinates recover with r=1.')\nprint('CONFIRMED')\n",
+     "output": "GF(5) columns [(1,), (2,), (3,)] weights [3, 3, 3, 3] distance 3 Fact 1 bound holds for d=2; all coordinates recover with r=1.\nCONFIRMED\n",
+     "reused_from": "A3755.claim_9"
+    },
+    "fact": "GF(5) 的三个互异非零一维列构成 k=r=1、n=d=3 的全符号局部性码，满足印出的条件。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3759.claim_13": {

@@ -18803,6 +18803,60 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Lemma 4.3 proof, opposite sign bound 的断言不成立：原文证明此处把被估计量写成 R²−qS。即便保持半程限制，q=9、p=3、k=1、b=0 时左边 7 大于右边 6。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3269.claim_48",
+      "identical_evidence_sha256": "6ddacec464d43eaa1830f42ee16f28ae5508f90014b49653f16813216174aeb3"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "Lemma 4.3 中的错误估计正是用于推导主文 Theorem 1.1 的上界，而反例可以直接传入主定理。取 D=F₉∖{0,1}，k=1,b=0，N(1,0,D)=0，偏差7/9；所印上界为6/9。A3922.claim_12 已对同一主结论独立证伪；统一为实质性。仅核对预印本对应陈述。",
+      "reused_from": "A3269.claim_48",
+      "identical_evidence_sha256": "6ddacec464d43eaa1830f42ee16f28ae5508f90014b49653f16813216174aeb3"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "reason": "由 (3.2) 与 (3.3)，当 b ∈ 𝔽_p 时 R_k^2 − q·S(k,b) = (q−p)(−1)^{⌊k/p⌋}C(q/p−2,⌊k/p⌋) + (p−1−⟨k⟩_p−q·δ_{b,k})(−1)^{⌊k/p⌋}C(q/p−1,⌊k/p⌋)。当 ⌊k/p⌋ = 0、δ_{b,k} = 0 且 ⟨k⟩_p < p−1（例如 p ≥ 3, k = 1, b = 0）时，第二项严格为正（值为 p−2 ≥ 1），使得左端等于 q−2 > q−p。",
+      "source_location": "第 4 节 Lemma 4.3（源码标签 lem4.3）的证明",
+      "evidence": "取 F = 𝔽_9（q = 9, p = 3），k = 1，b = 0（满足 3 < 9、1 ≤ 1、2·1 ≤ 7）。计算得 R_1^2 = −1 − 1 = −2，S(1,0) = −1，左端 R_1^2 − 9·S(1,0) = −2 − (−9) = 7，大于右端 (9−3)C(2,0) = 6。",
+      "impact": "Lemma 4.3 的结论 (4.5) 写为 q·S_k^c − R_k^c 的上界而证明却反号写成 R_k^2 − q·S(k,b)；更重要的是，主定理 Theorem 1.1 的证明 (4.8) 需要绝对值 |R_k^c − q·S_k^c| 的上界，正依赖于 R_k^2 − q·S(k,b) ≤ (q−p)C(q/p−1,⌊k/p⌋)。该界失效导致主定理 Theorem 1.1 在 n = q−2, k = 1, b = 0（如 q = 9, p = 3, D = 𝔽_9∖{0,1}）时直接不成立：|N(1,0,D) − 7/9| = 7/9 > 6/9。",
+      "first_sha256": "3f9e8ab801f9def34615ff01a1332fab27b46ec05a9075bbe2beb4b4516cb2bb",
+      "refutation_sha256": "3f9e8ab801f9def34615ff01a1332fab27b46ec05a9075bbe2beb4b4516cb2bb",
+      "severity": "实质性",
+      "tiebreak": true,
+      "reused_from": "A3269.claim_48",
+      "identical_evidence_sha256": "6ddacec464d43eaa1830f42ee16f28ae5508f90014b49653f16813216174aeb3"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3269.claim_48"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "import math\np = 3\nassert all((x * x + 1) % p != 0 for x in range(p))\nF9 = [(a, b) for a in range(p) for b in range(p)]\nq = len(F9)\nassert p < q\nk = 1\nb = (0, 0)\nassert 1 <= k and 2 * k <= q - 2\ndef r_term(a, prime, i):\n    return -((-1) ** (i // prime)) * math.comb(a, i // prime)\ndef r_block(a, prime, bound):\n    return sum(r_term(a, prime, i) for i in range(bound + 1))\ndef slice_s(prime, bound, target):\n    a = q // prime - 1\n    return sum(r_term(a, prime, i) for i in range(bound + 1) if (i % prime, 0) == target)\nrk2 = r_block(q // p - 1, p, k)\ns_val = slice_s(p, k, b)\nlhs = rk2 - q * s_val\nrhs = (q - p) * math.comb(q // p - 1, k // p)\nassert not (lhs <= rhs)\nprint(f'q={q}, p={p}, k={k}, b={b}, R_k^2={rk2}, S={s_val}, lhs={lhs}, rhs={rhs}')\nprint('CONFIRMED')\n",
+     "output": "q=9, p=3, k=1, b=(0, 0), R_k^2=-2, S=-1, lhs=7, rhs=6\nCONFIRMED\n",
+     "reused_from": "A3269.claim_48"
+    },
+    "fact": "q=9,p=3,k=1,b=0，R₁²=−2、S(1,0)=−1，R₁²−9S=7>(q−p)C(2,0)=6。相应主定理的实际计数亦超过声称误差界。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3350.claim_3": {
@@ -30950,6 +31004,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Case 2, equation (7) including the last printed equality, p. 6 的断言不成立：保留式 (7) 原来的 =、≥、= 三个关系。l 是最后一步之前的步数。第二个和加末步增秩恒等于 k−1+l，末个等号需要 l+1=⌈k/r⌉。取七元 [7,4,2] 码，r=2。前两步各取一对成比例但互异的列，末步裁剪三列关系，共三步，等号两侧为 5 和 4。所有列互异。cut_bounds 已经验证原证明需要的 ≥ 下界。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3836.claim_43",
+      "identical_evidence_sha256": "b53e7094356c23bb3f0f1445bdd8ae8a3b05644923a82508df9803f81e772bc2"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "式 (7) 把含步数 ℓ 的和写成等号。k=4、r=2、ℓ=3 时，截断后的总秩增量为 3，两次完整步各贡献一个额外点，左端是 5，印出的右端为 4。上文已推出 ℓ≥⌈k/r⌉，用下界即可接上定理 5 的证明。",
+      "reused_from": "A3836.claim_43",
+      "identical_evidence_sha256": "b53e7094356c23bb3f0f1445bdd8ae8a3b05644923a82508df9803f81e772bc2"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "式 (7) 中间和 ∑_{i=1}^{ℓ−1}(t_i + 1) + t_ℓ 恒等于 k + ℓ − 2；同段前文已明确推出 ℓ ≥ ⌈k/r⌉，但末步代入时误将 ≥ 印成 =（如七元 [7, 4, 2] 码取 r = 2、ℓ = 3 时左端为 5 而右端为 4）。将该局部关系号更正为 ≥ 即可直接衔接定理 5 的下界证明。",
+      "tiebreak": true,
+      "reused_from": "A3836.claim_43",
+      "identical_evidence_sha256": "b53e7094356c23bb3f0f1445bdd8ae8a3b05644923a82508df9803f81e772bc2"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3836.claim_43"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k,r,d,l=7,4,2,2,2\nC=[(1,0,0,0),(2,0,0,0),(0,1,0,0),(0,2,0,0),(0,0,1,0),(0,0,0,1),(0,0,1,1)]\nassert len(set(C))==len(C)\nexact_distance(C,k,d,p)\nassert all(recovery(C,i,r,p) for i in range(len(C)))\nS=[set(),{0,1},{0,1,2,3},{0,1,2,3,4}]\nT=[{0,1},{2,3},{4,5,6}]\nfor i in range(l+1):\n    assert len(T[i])<=r+1 and T[i]-S[i]\n    assert columns_rank(C,T[i],p)==len(T[i])-1\n    assert all(columns_rank(C,T[i]-{j},p)==len(T[i])-1 for j in T[i])\n    assert columns_rank(C,S[i],p)+2<=k\n    if i<l:\n        assert S[i+1]==S[i]|T[i] and columns_rank(C,S[i+1],p)<k\n    else:\n        assert columns_rank(C,S[i]|T[i],p)==k and columns_rank(C,S[i+1],p)==k-1\n        assert S[i+1]==S[i]|{4} and {4}<T[i]\nranks=[columns_rank(C,A,p) for A in S]\njumps=[ranks[i+1]-ranks[i] for i in range(l+1)]\nleft=sum(v+1 for v in jumps[:l])+jumps[l]\nprinted=k+ceil(k/r)-2\nassert ceil(k/r)<=l+1 and left<=len(S[-1]) and left!=printed\nprint('ranks',ranks,'increments',jumps,'cut sum',left,'printed',printed)\nprint('CONFIRMED')\n",
+     "output": "ranks [0, 1, 2, 3] increments [1, 1, 1] cut sum 5 printed 4\nCONFIRMED\n",
+     "reused_from": "A3836.claim_43"
+    },
+    "fact": "GF(7) 的7列4维例子，两次完整局部步骤和一次截断后秩增量均为1；式(7)左端为5，印出的右端为4。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3791.claim_47": {

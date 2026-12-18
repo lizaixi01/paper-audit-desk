@@ -15971,6 +15971,46 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Lemma 4.4 proof, product log concavity 的断言不成立：逐项乘积 a_j 在同一个十六元域例子中以 5,4,21 开头，5×21>4²。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3348.claim_57",
+      "identical_evidence_sha256": "c4cc602d7fc7711a748b140a92e7b392a089e28e59932771b979edae49a0facd"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "取 q=16、p=2、c=3、k=4 得 a₀=5、a₁=4、a₂=21，16<105。第 12 页紧接着采用模 p 余数分组，修整为在每个组内比较相邻项可恢复其对数凹性。",
+      "reused_from": "A3348.claim_57",
+      "identical_evidence_sha256": "c4cc602d7fc7711a748b140a92e7b392a089e28e59932771b979edae49a0facd"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3348.claim_57"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "import math\np = 2\ndef poly_mul_f2(u, v):\n    res = 0\n    for i in range(5):\n        if (v >> i) & 1:\n            res ^= u << i\n    return res\nassert all((x**4 + x + 1) % p != 0 for x in range(p))\nassert all(poly_mul_f2(0b111, 0b101 ^ (a << 1)) != 0b10011 for a in range(p))\nq = p ** 4\nc = 3\nk = 4\nassert 2 <= c <= q and 1 <= k and 2 * k <= q - c\nt = c - 2\na_param = q // p - 1\nseq = [math.comb(k - j + t, t) * math.comb(a_param, j // p) for j in range(k + 1)]\nj = 0\nassert j + 2 <= k\nlhs = seq[j] * seq[j + 2]\nrhs = seq[j + 1] * seq[j + 1]\nassert not (lhs <= rhs)\nprint(f'q={q}, p={p}, c={c}, k={k}, a={seq[:3]}, a[0]*a[2]={lhs}, a[1]^2={rhs}')\nprint('CONFIRMED')\n",
+     "output": "q=16, p=2, c=3, k=4, a=[5, 4, 21], a[0]*a[2]=105, a[1]^2=16\nCONFIRMED\n",
+     "reused_from": "A3348.claim_57"
+    },
+    "fact": "取 q=16、p=2、c=3、k=4（满足 2<=c<=q、1<=k、2k<=q-c），乘积序列 a_j=C(5-j,1)*C(7,floor(j/2)) 前三项为 5, 4, 21，a_0*a_2=105 > 16=a_1^2，违反对数凹性。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3269.claim_63": {
@@ -24572,6 +24612,46 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Subgroups D, U, normalizing action and identification of T · p.24 · TeX 1993-2002 · includes printed parenthesis 的断言不成立：域 K 的离散范数 v，n≥1，GL(n,K) 的非零一致化元 π。 D 的对角元为 π 的任意整数幂，U 为对角为 1 的上三角。逆幂和下文自同构要求 π≠0。 D、U、DU 均为子群，D 正规化 U，T=DU，并按原括注 T 等于上三角群。 限制长度在各子群为伪长度并给出原来的子空间距离。 K=ℚ，v 为 2 进范数，π=2，GL(1) 的 −1 上三角…；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3637.claim_86",
+      "identical_evidence_sha256": "a346229f7da5e0e2afa4586074798d2317dc0f675cbdd18f6c392e9a0b278b14"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第24页 D 的对角元只允许均匀化元 π 的整数幂，U 的对角元为1，而括号把 DU 认作全部上三角可逆矩阵。取 Q 的2进赋值、n=1、矩阵(−1)，它不属于 DU。后文的分解复杂性论证直接针对所定义的受限子群 DU，说明括号中的范围过宽，改为具有指定对角元的子群即可。",
+      "reused_from": "A3637.claim_86",
+      "identical_evidence_sha256": "a346229f7da5e0e2afa4586074798d2317dc0f675cbdd18f6c392e9a0b278b14"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3637.claim_86"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "# For every nonzero rational x, uniquely write x=2^k*a/b for\n# odd integers a,b. Exponents add under multiplication; on addition,\n# the valuation is at least the minimum exponent (factor out that power).\n# Thus |.|_2=2^(-k) is nonarchimedean with all nonzero values powers\n# of 2, and |x|_2<1 iff x=2*y with |y|_2<=1 (also true for x=0).\n# For arbitrary t in Z, 2^t is positive. In dimension 1 U={1},\n# which proves all elements of D*U are positive.\nfrom fractions import Fraction\n\ndef v2(q):\n    num, den = abs(q.numerator), q.denominator\n    k = 0\n    while num % 2 == 0:\n        num //= 2\n        k += 1\n    while den % 2 == 0:\n        den //= 2\n        k -= 1\n    return k\n\ndef gamma(q):\n    return Fraction(0) if q == 0 else Fraction(2) ** (-v2(q))\n\nsamples = [Fraction(x, y) for x in range(-4, 5) for y in (1, 2, 3, 4)]\nfor x in samples:\n    assert gamma(x) >= 0 and (gamma(x) == 0) == (x == 0)\n    if gamma(x) < 1:\n        assert gamma(x) <= Fraction(1, 2)\n    for y in samples:\n        assert gamma(x * y) == gamma(x) * gamma(y)\n        assert gamma(x + y) <= max(gamma(x), gamma(y))\n\npi = Fraction(2)\nassert gamma(pi) == Fraction(1, 2)\n\ng = [[Fraction(-1)]]\ng_inv = [[Fraction(-1)]]\nassert g[0][0] * g_inv[0][0] == 1\n\n# For n=1, U={[[1]]}, D={[[pi**k]] : k in Z}, so DU={[[pi**k]] : k in Z}.\n# If [[pi**k]] == g, then gamma(pi**k) == gamma(-1) == 1, forcing k == 0.\nfor k in range(-10, 11):\n    du_entry = (pi ** k) * Fraction(1)\n    assert du_entry != g[0][0]\n    if gamma(du_entry) == gamma(g[0][0]):\n        assert k == 0 and du_entry == Fraction(1) != g[0][0]\n\nprint('gamma(pi)=', gamma(pi), 'g=', g, 'du(k=0)=', [[pi ** 0]])\nprint('CONFIRMED')\n",
+     "output": "gamma(pi)= 1/2 g= [[Fraction(-1, 1)]] du(k=0)= [[Fraction(1, 1)]]\nCONFIRMED\n",
+     "reused_from": "A3637.claim_86"
+    },
+    "fact": "取 K=Q、2进离散范数 gamma 及一致化元 pi=2，令 n=1。此时 D={[[2^k]] : k in Z}，U={[[1]]}，故 T=DU 仅含正的 2 的整数幂。但 g=[[-1]] 属于 GL(1,Q) 且为上三角可逆矩阵，却因 2^k>0 而不在 DU 中，反驳了原括注把 T=DU 认作全部上三角群的说法。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3588.claim_87": {
@@ -39427,13 +39507,19 @@
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "笔误",
       "reason": "Observation 2.2(2) in Section 2.1 of arXiv:1708.01434v1 prints hat f({i}) = I_i^+(f) - I_i^-(f) while defining I_i^+ as the lower -1 to upper +1 transition and I_i^- as the opposite transition; the Fourier coefficient is actually I_i^- - I_i^+. The prose immediately after the definitions and the paper's subsequent use in Section 3 require the opposite labeling or subtraction order, so this is a sign/label swap rather than a false intended result. After this repair the observation holds, and the paper's main theorems are not affected.",
       "provider": "peer",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "§2.1 的两条概率显示式把正、负影响的方向与紧接的文字对换。取 n=1，f(0)=1,f(1)=-1，Walsh 线性系数为1，按显示式 I⁺=0,I⁻=1，差为−1；按文字交换后为1。观察式及后文所用的定义均由交换标签修复。"
      }
     ],
     "scale": 3,
@@ -39445,13 +39531,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nX=(0,1)\nf={0:1,1:-1}\nwalsh={0:1,1:-1}\nassert all(f[x] in (-1,1) for x in X)\ncoefficient=Fraction(sum(f[x]*walsh[x] for x in X),2)\nprinted_plus=2*Fraction(sum(x==1 and -f[x]==-1 and -f[1-x]==1 for x in X),2)\nprinted_minus=2*Fraction(sum(x==1 and f[x]==-1 and f[1-x]==1 for x in X),2)\nassert coefficient==1 and printed_plus==0 and printed_minus==1\nassert coefficient!=printed_plus-printed_minus\nprint('Walsh singleton coefficient',coefficient,'printed I+',printed_plus,'printed I-',printed_minus)\nprint('CONFIRMED')\n",
+     "output": "Walsh singleton coefficient 1 printed I+ 0 printed I- 1\nCONFIRMED\n"
     },
-    "fact": "",
-    "at": "2026-12-18T14:38:22Z",
-    "passed": false
+    "fact": "n=1 的 Walsh 特征函数 f(0)=1,f(1)=−1。单点 Fourier 系数为 1，按印刷版正负影响定义分别为 0、1，故等式右边为 −1。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A4346.claim_16": {

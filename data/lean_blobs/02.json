@@ -32155,6 +32155,46 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Corollary 10, hypotheses as printed, p. 8 的断言不成立：照推论本句只要求 2<d<r+3、r 整除 k 及给定长度，未明说定理 9 的 r<k。五元域生成矩阵 (1,2,3) 的三列互异，得到 [3,1,3] 码。取 r=k=1 时每个位置都可由任一其他位置线性恢复。若沿用定理 9 的严格条件，no_all_strict 已证相应的不可能性。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3858.claim_9",
+      "identical_evidence_sha256": "537c442ca20fdc14e384da9bfb9ff0dc1c6daf64e11014958d220674eb7f9783"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "推论 10 未继承定理 9 的 r<k。在 F₅ 取三个互异非零的一维列，得到 k=r=1、n=d=3 的全符号局部性码。加上 r<k 可回到所引用的规范码结构，定理 9 的原有范围不受影响。",
+      "reused_from": "A3858.claim_9",
+      "identical_evidence_sha256": "537c442ca20fdc14e384da9bfb9ff0dc1c6daf64e11014958d220674eb7f9783"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3858.claim_9"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k=5,1\nC=[(1,),(2,),(3,)]\nn=len(C)\nassert k>0 and len(set(C))==n and rank(C,p)==k\nweights=[sum(dot(x,a,p)!=0 for a in C) for x in [(i,) for i in range(1,p)]]\nd=min(weights)\nassert d==3\nprinted_d=2\nassert 0<printed_d<=n\nsmall=[S for m in range(n+1) for S in combinations(C,m) if rank(S,p)<=k-1]\nassert all(len(S)<=n-printed_d for S in small) and d!=printed_d\nr=1\nassert 0<r and 2<d<r+3 and k%r==0 and n+2==k+k//r+d\nassert all(recovery(C,i,r,p) for i in range(n))\nprint('GF(5) columns',C,'weights',weights,'distance',d,'Fact 1 bound holds for d=2; all coordinates recover with r=1.')\nprint('CONFIRMED')\n",
+     "output": "GF(5) columns [(1,), (2,), (3,)] weights [3, 3, 3, 3] distance 3 Fact 1 bound holds for d=2; all coordinates recover with r=1.\nCONFIRMED\n",
+     "reused_from": "A3858.claim_9"
+    },
+    "fact": "GF(5) 的三个互异非零一维列构成 k=r=1、n=d=3 的全符号局部性码，满足印出的条件。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3806.claim_10": {
