@@ -35633,13 +35633,19 @@
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "轻微",
       "reason": "Theorem 7 (P2) fails in a degenerate boundary case: the 2-coordinate, k=0 repeated-symbol self-dual code satisfies the hypotheses with m=2 (the all-ones support vector), but deleting all coordinates would require a length-0 k=0 code with nonzero minimum weight at least 2, which is impossible under the paper's convention. Adding a nondegenerate condition such as n-m>0 repairs this without affecting any of the paper's own shortening applications (e.g. its [[9,1,3]]–[[80,72,3]] examples). The paper's central quantum-to-additive-code theorems and main contributions do not depend on this boundary failure.",
       "provider": "peer",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "Theorem 7 未排除 m=n 的缩短，且第3节明确允许 k=0，约定自对偶码距离为最小非零重量。取长度2的 GF(4) 重复线性自对偶码 C={(a,a)}，距离2；全1二元向量与所有支撑正交、重量2。删去全部坐标后长度0没有非零字，无法满足原距离约定。补 m<n，原证明可由缩短码对偶字的零延拓保留；全部正长度缩短结论保持成立。"
      }
     ],
     "scale": 3,
@@ -35654,13 +35660,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\n# a+b*w in GF(4), represented by (a,b), with w^2=w+1.\nF=list(product(range(2),repeat=2))\ndef add(x,y):return (x[0]^y[0],x[1]^y[1])\ndef mul(x,y):return ((x[0]*y[0]+x[1]*y[1])%2,(x[0]*y[1]+x[1]*y[0]+x[1]*y[1])%2)\ndef dot(x,y):return add(mul(x[0],mul(y[0],y[0])),mul(x[1],mul(y[1],y[1])))[1]\nzero=(0,0)\nC={(a,a) for a in F}\ndual={u for u in product(F,repeat=2) if all(dot(u,v)==0 for v in C)}\nweight=lambda u:sum(a!=zero for a in u)\nassert all(tuple(add(a,b) for a,b in zip(u,v)) in C for u in C for v in C)\nassert all(tuple(mul(a,b) for b in u) in C for a in F for u in C)\nassert len(C)==4 and C==dual and min(weight(u) for u in C if weight(u)>0)==2\na=(1,1)\nassert all(sum(x*(v!=zero) for x,v in zip(a,u))%2==0 for u in C)\nshort={u[2:] for u in C}\nassert short==set(product(F,repeat=0))=={()} and not any(weight(u)>0 for u in short)\nprint('length',2,'dimension',0,'minimum weight',2,'shortened length',0,'nonzero words',0)\nprint('CONFIRMED')\n",
+     "output": "length 2 dimension 0 minimum weight 2 shortened length 0 nonzero words 0\nCONFIRMED\n"
     },
-    "fact": "",
-    "at": "2026-12-18T14:57:12Z",
-    "passed": false
+    "fact": "Theorem 7（arXiv v5）取 GF(4) 重复自对偶线性码 C={(a,a)}，长度2，k=0，最小非零重量2，二元支撑对偶含重量2的全1字。删去全部坐标后仅有空字；k′=0 且无非零字，无法满足第3节自对偶码的距离定义。问题限于退化缩短边界。",
+    "at": "2026-12-18T15:22:00Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:22:00Z"
    }
   },
   "A4037.claim_15": {
