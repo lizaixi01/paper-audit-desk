@@ -488265,12 +488265,52 @@
     "tries": 0,
     "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试"
    },
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 1,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:21:58Z",
+     "previous_judge": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": true,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "Theorem 7 (P2) fails in a degenerate boundary case: the 2-coordinate, k=0 repeated-symbol self-dual code satisfies the hypotheses with m=2 (the all-ones support vector), but deleting all coordinates would require a length-0 k=0 code with nonzero minimum weight at least 2, which is impossible under the paper's convention. Adding a nondegenerate condition such as n-m>0 repairs this without affecting any of the paper's own shortening applications (e.g. its [[9,1,3]]–[[80,72,3]] examples). The paper's central quantum-to-additive-code theorems and main contributions do not depend on this boundary failure.",
+        "provider": "peer",
+        "model": "deepseek-v4.1-flash"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v5",
+       "ok": true,
+       "journal": {
+        "doi": "10.1109/18.681315",
+        "venue": "IEEE Transactions on Information Theory",
+        "year": 1998,
+        "checked": false
+       }
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "",
+      "at": "2026-12-18T14:57:12Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "scale": 3,
     "version": {
      "latest": "v5",
@@ -488283,13 +488323,13 @@
      }
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "",
-    "at": "2026-12-18T14:57:12Z",
-    "passed": false
-   },
-   "recompute_tries": 1
+    "fact": "Theorem 7（arXiv v5）取 GF(4) 重复自对偶线性码 C={(a,a)}，长度2，k=0，最小非零重量2，二元支撑对偶含重量2的全1字。删去全部坐标后仅有空字；k′=0 且无非零字，无法满足第3节自对偶码的距离定义。问题限于退化缩短边界。",
+    "at": "2026-12-18T15:22:00Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:22:00Z"
+   }
   },
   "A4037.claim_8": {
    "id": "A4037.claim_8",
@@ -498222,8 +498262,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "ai_second": {
     "tries": 1
@@ -498235,18 +498275,31 @@
     "manganese-ds"
    ],
    "second_redone": "2026-12-18T11:44:04Z",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "The abstract and introduction identify the direct 2-D generalized-Boolean-function construction, i.e. Theorem 2, as one of the paper’s two main results. The Lean refutation of claim_9 gives an allowed counterexample (q=4, m=1, n=0, nonzero v_1) where the claimed ZCAP condition fails at shift (11,0); Corollary 1 and Lemmas L6/ZCP_2 are also refuted. Thus the failure is not confined to a remark or an innocuous printed symbol, and repairing it would require changing the construction or restricting the advertised q-ary scope (for example to q=2 or special v), so the paper’s main theorem is affected.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-022-01035-1",
+      "venue": "Designs, Codes and Cryptography",
+      "year": 2022,
+      "checked": false,
+      "url": "https://link.springer.com/article/10.1007/s10623-022-01035-1"
      }
-    ],
-    "key": "Audit.A4067.refute_claim_9"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "arXiv v1 的 Theorem 2 按印刷广义布尔函数在 Z₄ 内逐项计算，m=1,n=0、π=id、v₁=1、v₀=0，得到 14×2 阵列和 12×2 零相关区。位移(11,0) 内两自相关分别−2i，和−4i≠0。2022 年正式期刊版本题名变化，已确认书目信息，全文尚未取得，反例仅针对 arXiv v1。",
+    "at": "2026-12-18T15:22:00Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:22:00Z"
    }
   },
   "A3244s12.claim_1": {
@@ -553825,8 +553878,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "wzhyhxn",
@@ -553839,12 +553892,49 @@
    "second_redone": "2026-12-18T11:28:53Z",
    "frozen_at": "2026-12-17T13:14:57Z",
    "severity": "轻微",
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 1,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:21:58Z",
+     "previous_judge": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": true,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "The Lean refutation is the degenerate n=1 case F={{0}}, dual to the trivial union-closed family {∅}: it meets the bound for any c>0 but has no rare element. This affects the headline Theorem 1.4*/abstract as literally printed, but only at the boundary where the paper's own Frankl convention already excludes {∅}; adding n≥2 or nontriviality repairs it, and the formal development proves the n≥2 claim with c=1/2000000. Thus the substantive main theorem survives.",
+        "provider": "peer",
+        "model": "deepseek-v4.1-flash"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true,
+       "journal": {
+        "year": 2017
+       }
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "",
+      "at": "2026-12-18T14:57:12Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -553854,13 +553944,13 @@
      }
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "",
-    "at": "2026-12-18T14:57:12Z",
-    "passed": false
-   },
-   "recompute_tries": 1
+    "fact": "Theorem 1.4* 取 n=1、F={{1}}，它是 simply-rooted，大小1≤1+2c 对所有 c>0 成立，但唯一元素频次1，2×1>1，无稀有元素。补充非退化范围 n≥2 后原形式证明 rare_beyond 保留此结论。",
+    "at": "2026-12-18T15:22:00Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:22:00Z"
+   }
   },
   "A4346.claim_22": {
    "id": "A4346.claim_22",
@@ -699492,17 +699582,17 @@
    "lean_blobs/01.json": "1ea3b0d0d75fd5417054c07cf166187e8865e783fcecc5a88b72bbe731945568",
    "lean_blobs/02.json": "f112a2710f90f673701ad0b92b938341770b7a2788b042867c8623a0bb22069f",
    "lean_blobs/03.json": "e58fcb799758f96f70259c17d9750aa19a066899387a6e49f9f980751ca38273",
-   "lean_blobs/04.json": "7088fc4252927894dbea8690a64a2c6a270dee206a102fe682159835c551368e",
+   "lean_blobs/04.json": "7c01f360f210c6d1a25c0473eb712bb6eb72acbda68ed9271999d6d97455ab36",
    "lean_blobs/05.json": "472eda427ba37bb6f61dffc637d8335b6d10bf356ad68c6fd811ee93c8165540",
    "lean_blobs/06.json": "9380eed6803ca5be745232c8ed81e987f46116b9f43188da8d47039dbe017548",
    "lean_blobs/07.json": "1951cd42bbd6463ad0473520e7ede1e283162e48109241162ffe8a9f48f2c160",
    "lean_blobs/08.json": "f429c724838dcff6187e026d051e2655f66f5888e8e530528b6f9ed4ecb251f5",
    "lean_blobs/09.json": "9ff73522700a2263ea57eeecb3df281151ad166c91e0e15586f8c9abacd9b7ff",
-   "lean_blobs/0a.json": "25b6490f4c7a1c044019ae30b168bdd19b6bb51debdc11ef218c3617cc9dae6d",
+   "lean_blobs/0a.json": "3768a3d3d82edd94e6bff7bdeb1079a2bce10ee789f6fc16af016bf809409e21",
    "lean_blobs/0b.json": "645ec2705cec856484c35201c7cb8d197187e9aa17fc01f8a558544d226b3d1e",
    "lean_blobs/0c.json": "0705bc192e80b4bf0db36b74e371d3479769673ba672e44535b97e50b21cc4ef",
    "lean_blobs/0d.json": "c488a882e80ddc4d9a0eda561bd9f639ea32bb80843e7fa3ada996769b3f5d44",
-   "lean_blobs/0e.json": "5b03f523085fe9ed1c222d08580589f19702348835595884233404d679ecd6c8",
+   "lean_blobs/0e.json": "89cb7c4527e68b24fa783f2338624bb11d49e4524c507fdedc1bfe1bacb1a52e",
    "lean_blobs/0f.json": "d9992d298e6441dbfedd23a65a7fdda9a9c33461d05ed72eb4daae197a919e08"
   }
  }
