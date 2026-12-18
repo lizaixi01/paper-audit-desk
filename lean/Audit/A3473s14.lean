@@ -4,28 +4,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3473s14
 
+open scoped BigOperators
+
+noncomputable def word (m k : ℕ) {F : Type} [Field F] [Fintype F] [Algebra (ZMod 3) F]
+    (pi : F) (a b : F) : Fin (3^m-1) → ZMod 3 :=
+  fun t => Algebra.trace (ZMod 3) F (a*(-pi)^t.val + b*pi^(((3^k+1)/2)*t.val))
+
+noncomputable def code (m k : ℕ) {F : Type} [Field F] [Fintype F] [Algebra (ZMod 3) F]
+    (pi : F) : Submodule (ZMod 3) (Fin (3^m-1) → ZMod 3) :=
+  Submodule.span (ZMod 3) (Set.range (fun ab : F × F => word m k pi ab.1 ab.2))
+
+def rotate {n : ℕ} (c : Fin n → ZMod 3) : Fin n → ZMod 3 :=
+  fun i => c ⟨(i.val + n - 1) % n,
+    Nat.mod_lt _ (Nat.pos_of_ne_zero (fun h => Fin.elim0 (h ▸ i)))⟩
+
+def cyclic {n : ℕ} (C : Submodule (ZMod 3) (Fin n → ZMod 3)) : Prop :=
+  ∀ c ∈ C, rotate c ∈ C
+
+def distance {n : ℕ} (C : Submodule (ZMod 3) (Fin n → ZMod 3)) (d : ℕ) : Prop :=
+  (∀ c ∈ C, c ≠ 0 → d ≤ hammingNorm c) ∧
+  ∃ c ∈ C, c ≠ 0 ∧ hammingNorm c = d
+
+noncomputable def enumerator {n : ℕ} (C : Submodule (ZMod 3) (Fin n → ZMod 3)) : Polynomial ℕ :=
+  letI : Fintype C := Fintype.ofFinite C
+  ∑ c : C, (Polynomial.X : Polynomial ℕ)^(hammingNorm c.1)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 3],
-    [Algebra (ZMod 3) F] →
+  ∀ (F : Type) [Field F] [Fintype F] [Algebra (ZMod 3) F],
     Fintype.card F = 729 →
-    ∀ π : F,
-      IsPrimitiveRoot π (Fintype.card F - 1) →
-      let c : F × F → (Fin 728 → ZMod 3) :=
-        fun ab =>
-          fun t =>
-            Algebra.trace (ZMod 3) F
-              (ab.1 * (-π) ^ (t : ℕ) + ab.2 * π ^ (5 * (t : ℕ)))
-      let wt : F × F → ℕ :=
-        fun ab => (Finset.univ.filter fun t => c ab t ≠ 0).card
-      let C : Submodule (ZMod 3) (Fin 728 → ZMod 3) :=
-        Submodule.span (ZMod 3) (Set.range c)
-      (Finset.univ.filter fun ab => wt ab = 432).card = 32760
-      ∧ (Finset.univ.filter fun ab => wt ab = 486).card = 472472
-      ∧ (Finset.univ.filter fun ab => wt ab = 540).card = 26208
-      ∧ (Finset.univ.filter fun ab => wt ab = 0).card = 1
-      ∧ ∀ ab : F × F, wt ab ∈ ({0, 432, 486, 540} : Set ℕ)
-      ∧ Module.rank (ZMod 3) C = 12
-      ∧ ∀ v ∈ C, v ≠ 0 →
-          (Finset.univ.filter fun t => v t ≠ 0).card ≥ 432
+    ∀ pi : F, IsPrimitiveRoot pi 728 →
+      let C := code 6 2 pi
+      cyclic C ∧ Module.finrank (ZMod 3) C = 12 ∧ distance C 432 ∧
+      enumerator C = 1 + Polynomial.C (32760^432) +
+        Polynomial.C 472472 * Polynomial.X^486 + Polynomial.C 26208 * Polynomial.X^540
 
 end Audit.A3473s14
