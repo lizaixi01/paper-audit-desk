@@ -117768,6 +117768,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A6744": {
+   "id": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "issue": 6744,
+   "at": "2026-12-18T04:15:34Z",
+   "version": "v4",
+   "skipped": [],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1174820,6 +1174836,312 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_1": {
+   "id": "A6744.claim_1",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Proposition 2.1",
+   "original": "Assume $\\mathrm{null}\\{I-W\\}=\\mathrm{span}\\{\\mathbf{1}\\}$. If $\\mathbf{x}^* \\in \\mathbb{R}^{n\\times p}$ satisfies conditions: (1) $\\mathbf{x}^*=W\\mathbf{x}^*$ (consensus), (2) $\\mathbf{1}^\\top \\nabla \\mathbf{f}(\\mathbf{x}^*)=0$ (optimality), then $x^*=x_{(i)}^*$, for any $i$, is a solution to the consensus optimization problem (1).",
+   "plain": "设 $n \\ge 1$，$W \\in \\mathbb{R}^{n\\times n}$ 满足 $\\mathrm{null}(I-W)=\\mathrm{span}(\\mathbf{1})$，且每个智能体的目标函数 $f_i : \\mathbb{R}^p \\to \\mathbb{R}$ 凸且可微。若矩阵 $\\mathbf{x}^* \\in \\mathbb{R}^{n\\times p}$ 满足一致性条件 $\\mathbf{x}^* = W\\mathbf{x}^*$ 以及一阶最优性条件 $\\sum_{i=1}^n \\nabla f_i(x_{(i)}^*) = 0$，则对任意 $i$，行向量 $x_{(i)}^*$ 都是共识优化问题 $\\min_{x \\in \\mathbb{R}^p} \\bar{f}(x) = \\frac{1}{n}\\sum_{i=1}^n f_i(x)$ 的全局最优解。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_2": {
+   "id": "A6744.claim_2",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Proposition 2.2",
+   "original": "Parts 2--4 of Assumption 1 imply $\\mathrm{null}\\{I-W\\}=\\mathrm{span}\\{\\mathbf{1}\\}$ and that the eigenvalues of $W$ lie in $(-1,1]$.",
+   "plain": "设 $n \\ge 1$，对称矩阵 $W, \\tilde{W} \\in \\mathbb{R}^{n\\times n}$ 满足假设 1 的第 2–4 条（对称性 $W=W^\\top, \\tilde{W}=\\tilde{W}^\\top$；零空间性质 $\\mathrm{null}(W-\\tilde{W})=\\mathrm{span}(\\mathbf{1})$ 且 $\\mathrm{span}(\\mathbf{1}) \\subseteq \\mathrm{null}(I-\\tilde{W})$；谱性质 $\\tilde{W} \\succ 0$ 且 $\\frac{I+W}{2} \\succeq \\tilde{W} \\succeq W$），则 $\\mathrm{null}(I-W)=\\mathrm{span}(\\mathbf{1})$ 且 $W$ 的所有特征值均落在区间 $(-1, 1]$ 内。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_3": {
+   "id": "A6744.claim_3",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Lemma 3.1",
+   "original": "Given mixing matrices $W$ and $\\tilde{W}$, define $U = (\\tilde{W}-W)^{1/2}$ by letting $U \\triangleq V S^{1/2} V^\\top \\in \\mathbb{R}^{n\\times n}$ where $VSV^\\top = \\tilde{W}-W$ is the economical-form singular value decomposition. Then, under Assumptions 1--3, $\\mathbf{x}^*$ is consensual and $x_{(1)}^* \\equiv x_{(2)}^* \\equiv \\cdots \\equiv x_{(n)}^*$ is optimal to problem (1) if and only if there exists $\\mathbf{q}^* = U\\mathbf{p}$ for some $\\mathbf{p} \\in \\mathbb{R}^{n\\times p}$ such that $U\\mathbf{q}^* + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^*) = \\mathbf{0}$ and $U\\mathbf{x}^* = \\mathbf{0}$.",
+   "plain": "在假设 1–3 与步长 $\\alpha > 0$ 下，设 $U \\in \\mathbb{R}^{n\\times n}$ 为 $\\tilde{W}-W$ 的对称半正定平方根（$U = U^\\top \\succeq 0$ 且 $U^2 = \\tilde{W}-W$）。则 $\\mathbf{x}^* \\in \\mathbb{R}^{n\\times p}$ 各行一致且其公共行向量为问题 (1) 的全局最优解，当且仅当存在 $\\mathbf{p} \\in \\mathbb{R}^{n\\times p}$ 使得 $\\mathbf{q}^* = U\\mathbf{p}$ 满足 $U\\mathbf{q}^* + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^*) = 0$ 且 $U\\mathbf{x}^* = 0$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_4": {
+   "id": "A6744.claim_4",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Lemma 3.2",
+   "original": "In EXTRA, the quadruple sequence $\\{\\mathbf{x}^k, \\mathbf{q}^k, \\mathbf{x}^*, \\mathbf{q}^*\\}$ obeys $(I + W - 2\\tilde{W})(\\mathbf{x}^{k+1} - \\mathbf{x}^*) + \\tilde{W}(\\mathbf{x}^{k+1} - \\mathbf{x}^k) = -U(\\mathbf{q}^{k+1} - \\mathbf{q}^*) - \\alpha[\\nabla\\mathbf{f}(\\mathbf{x}^k) - \\nabla\\mathbf{f}(\\mathbf{x}^*)]$ for any $k=0,1,\\cdots$.",
+   "plain": "在假设 1、对称半正定平方根 $U^2 = \\tilde{W}-W$ 与步长 $\\alpha > 0$ 下，设 $\\{\\mathbf{x}^k\\}$ 由 EXTRA 迭代生成，$\\mathbf{q}^k = \\sum_{t=0}^k U\\mathbf{x}^t$，且 $(\\mathbf{x}^*, \\mathbf{q}^*)$ 满足引理 3.1 的一阶最优性条件 $U\\mathbf{q}^* + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^*) = 0$ 与 $U\\mathbf{x}^* = 0$，则对所有 $k \\in \\mathbb{N}$ 成立递推恒等式 $(I + W - 2\\tilde{W})(\\mathbf{x}^{k+1}-\\mathbf{x}^*) + \\tilde{W}(\\mathbf{x}^{k+1}-\\mathbf{x}^k) = -U(\\mathbf{q}^{k+1}-\\mathbf{q}^*) - \\alpha(\\nabla\\mathbf{f}(\\mathbf{x}^k)-\\nabla\\mathbf{f}(\\mathbf{x}^*))$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_5": {
+   "id": "A6744.claim_5",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Theorem 3.3",
+   "original": "Under Assumptions 1--3, if $\\alpha$ satisfies $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$, then $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta \\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$, $k=0,1,\\ldots$, where $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$. Furthermore, $\\mathbf{z}^k$ converges to an optimal $\\mathbf{z}^*$.",
+   "plain": "在假设 1–3 下，设 $L_{\\mathbf{f}} > 0$ 为各梯度 Lipschitz 常数的公共上界且步长满足 $0 < \\alpha < \\frac{2\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}}$，记 $\\mathbf{z}^k = (\\mathbf{q}^k, \\mathbf{x}^k)$、$G = \\mathrm{diag}(I, \\tilde{W})$ 及 $\\zeta = 1 - \\frac{\\alpha L_{\\mathbf{f}}}{2\\lambda_{\\min}(\\tilde{W})}$。则对任意满足引理 3.1 的最优对 $\\mathbf{z}^* = (\\mathbf{q}^*, \\mathbf{x}^*)$（其中 $\\mathbf{q}^* = U\\mathbf{p}$）与所有 $k \\in \\mathbb{N}$，成立收缩不等式 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 - \\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2 \\ge \\zeta\\|\\mathbf{z}^k - \\mathbf{z}^{k+1}\\|_G^2$；进一步存在最优对 $\\mathbf{z}^*$ 使得 $\\mathbf{z}^k \\to \\mathbf{z}^*$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_6": {
+   "id": "A6744.claim_6",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Proposition 3.4",
+   "original": "If a sequence $\\{a_k\\} \\subset \\mathbb{R}$ obeys: $a_k \\ge 0$ and $\\sum_{t=1}^\\infty a_t < \\infty$, then we have: (i) $\\lim_{k\\to\\infty} a_k = 0$; (ii) $\\frac{1}{k}\\sum_{t=1}^k a_t = O(1/k)$; (iii) $\\min_{t\\le k}\\{a_t\\} = o(1/k)$.",
+   "plain": "若非负实数列 $\\{a_k\\}$ 满足 $a_k \\ge 0$ 且 $\\sum_{t=1}^\\infty a_t < \\infty$，则 (i) $\\lim_{k\\to\\infty} a_k = 0$；(ii) 滑动平均 $\\frac{1}{k}\\sum_{t=1}^k a_t = O(1/k)$；(iii) 前 $k$ 项最小值 $\\min_{1\\le t\\le k} a_t = o(1/k)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_7": {
+   "id": "A6744.claim_7",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Theorem 3.5",
+   "original": "In the same setting of Theorem 3.3, the following rates hold: (1) $\\frac{1}{k}\\sum_{t=1}^k \\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = O(1/k)$; (2) $\\min_{t\\le k}\\|\\mathbf{z}^t - \\mathbf{z}^{t+1}\\|_G^2 = o(1/k)$; (3) $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = O(1/k)$ and $\\frac{1}{k}\\sum_{t=1}^k \\|U\\mathbf{x}^t\\|_F^2 = O(1/k)$; (4) $\\min_{t\\le k}\\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2 = o(1/k)$ and $\\min_{t\\le k}\\|U\\mathbf{x}^t\\|_F^2 = o(1/k)$.",
+   "plain": "在与定理 3.3 相同的假设与步长条件下，EXTRA 迭代满足以下四项收敛速率：(1) 步进量的滑动平均为 $O(1/k)$；(2) 步进量的前 $k$ 项最小值为 $o(1/k)$；(3) 一阶最优性残差 $\\|U\\mathbf{q}^t + \\alpha\\nabla\\mathbf{f}(\\mathbf{x}^t)\\|_{\\tilde{W}}^2$ 与一致性残差 $\\|U\\mathbf{x}^t\\|_F^2$ 的滑动平均均为 $O(1/k)$；(4) 两项残差的前 $k$ 项最小值均为 $o(1/k)$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_8": {
+   "id": "A6744.claim_8",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Proposition 3.6",
+   "original": "Under Assumptions 1 and 2, the following two statements are equivalent: (i) The original objective $\\bar{f}(x)=\\frac{1}{n}\\sum_{i=1}^n f_i(x)$ is restricted strongly convex with respect to $x^*$; (ii) The penalized function $\\mathbf{g}(\\mathbf{x})=\\mathbf{f}(\\mathbf{x})+\\frac{1}{4\\alpha}\\|\\mathbf{x}\\|_{\\tilde{W}-W}^2$ is restricted strongly convex with respect to $\\mathbf{x}^*$. In addition, the strong convexity constant of $\\mathbf{g}$ is no less than that of $\\bar{f}$.",
+   "plain": "在假设 1 与假设 2 及 $\\alpha > 0$ 下，对问题 (1) 的最优解 $x^*$ 及其一致矩阵 $\\mathbf{x}^* = \\mathbf{1}(x^*)^\\top$：(i) $\\bar{f}$ 关于 $x^*$ 受限强凸与 (ii) 惩罚函数 $\\mathbf{g}(\\mathbf{x}) = \\mathbf{f}(\\mathbf{x}) + \\frac{1}{4\\alpha}\\|\\mathbf{x}\\|_{\\tilde{W}-W}^2$ 关于 $\\mathbf{x}^*$ 受限强凸等价；此外论文陈述声称 $\\mathbf{g}$ 的强凸常数不小于 $\\bar{f}$ 的强凸常数（注：实为方向写反，当 $n=2, f_1(x)=x^2, f_2(x)=0$ 时 $\\mu_{\\mathbf{g}} \\le 1/8 < 1 = \\mu_{\\bar{f}}$，故本命题按论文原文形式化后附反例 refute_claim_8）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "refute_claim_8",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6744.claim_9": {
+   "id": "A6744.claim_9",
+   "form": "A6744",
+   "paper": "1404.6264",
+   "user": "manganese-ds",
+   "label": "Theorem 3.7",
+   "original": "If $\\mathbf{g}(\\mathbf{x}) \\triangleq \\mathbf{f}(\\mathbf{x}) + \\frac{1}{4\\alpha}\\|\\mathbf{x}\\|_{\\tilde{W}-W}^2$ is restricted strongly convex with respect to $\\mathbf{x}^*$ with constant $\\mu_{\\mathbf{g}} > 0$, then with proper step size $\\alpha < \\frac{2\\mu_{\\mathbf{g}}\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}^2}$, there exists $\\delta > 0$ such that the sequence $\\{\\mathbf{z}^k\\}$ generated by EXTRA satisfies $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 \\ge (1+\\delta)\\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2$. That is, $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2$ converges to $0$ at the Q-linear rate $O((1+\\delta)^{-k})$. Consequently, $\\|\\mathbf{x}^k - \\mathbf{x}^*\\|_{\\tilde{W}}^2$ converges to $0$ at the R-linear rate $O((1+\\delta)^{-k})$.",
+   "plain": "在假设 1–3 下，若惩罚函数 $\\mathbf{g}(\\mathbf{x}) = \\mathbf{f}(\\mathbf{x}) + \\frac{1}{4\\alpha}\\|\\mathbf{x}\\|_{\\tilde{W}-W}^2$ 关于最优一致点 $\\mathbf{x}^*$ 以常数 $\\mu_{\\mathbf{g}} > 0$ 受限强凸，且步长满足 $0 < \\alpha < \\frac{2\\mu_{\\mathbf{g}}\\lambda_{\\min}(\\tilde{W})}{L_{\\mathbf{f}}^2}$，则存在 $\\delta > 0$ 使得对所有 $k \\in \\mathbb{N}$ 有 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 \\ge (1+\\delta)\\|\\mathbf{z}^{k+1} - \\mathbf{z}^*\\|_G^2$，从而 $\\|\\mathbf{z}^k - \\mathbf{z}^*\\|_G^2 = O((1+\\delta)^{-k})$（Q-线性收敛）且 $\\|\\mathbf{x}^k - \\mathbf{x}^*\\|_{\\tilde{W}}^2 = O((1+\\delta)^{-k})$（R-线性收敛）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6744,
+    "at": "2026-12-18T04:15:34Z",
+    "module": "Audit.A6744",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
