@@ -4,22 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2568s27
 
-noncomputable def opNormC {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
-  ‖(Matrix.toEuclideanLin M).toContinuousLinearMap‖
+open Matrix
 
-def isCoordProj {n : ℕ} (P : Matrix (Fin n) (Fin n) ℂ) : Prop :=
-  ∃ S : Finset (Fin n), P = Matrix.diagonal (fun i => if i ∈ S then (1 : ℂ) else 0)
+def boundedOnUnit {d : ℕ} (T : Matrix (Fin d) (Fin d) ℂ) (b : ℝ) : Prop :=
+  ∀ x : Fin d → ℂ, (∑ i, Complex.normSq (x i)) = 1 →
+    Real.sqrt (∑ i, Complex.normSq ((T.mulVec x) i)) ≤ b
 
-def canBePaved {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) (r : ℕ) (ε : ℝ) : Prop :=
-  ∃ P : Fin r → Matrix (Fin n) (Fin n) ℂ,
-    (∀ i, isCoordProj (P i)) ∧
-    (∑ i, P i) = 1 ∧
-    ∀ i, opNormC (P i * T * P i) ≤ ε * opNormC T
+def compress {d r : ℕ} (T : Matrix (Fin d) (Fin d) ℂ)
+    (c : Fin d → Fin r) (k : Fin r) : Matrix (Fin d) (Fin d) ℂ :=
+  Matrix.of fun i j => if c i = k then (if c j = k then T i j else 0) else 0
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    ∀ (n : ℕ) (T : Matrix (Fin n) (Fin n) ℂ),
-      T.IsHermitian → (∀ i, T i i = 0) →
-      canBePaved T ⌈(6 / ε) ^ 4⌉₊ ε
+  ∀ (ε : ℝ), 0 < ε → ∀ (d : ℕ) (T : Matrix (Fin d) (Fin d) ℂ),
+    T.IsHermitian → (∀ i, T i i = 0) →
+    ∃ r : ℕ, (r : ℝ) = (6 / ε)^4 ∧ ∃ c : Fin d → Fin r,
+      ∀ k : Fin r, ∀ b : ℝ, 0 ≤ b → boundedOnUnit T b →
+        boundedOnUnit (compress T c k) (ε*b)
 
 end Audit.A2568s27
