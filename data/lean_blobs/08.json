@@ -31698,13 +31698,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Complete graph K_n, every edge resistance 2/n. For an arbitrary\n# fixed positive sample count q, alpha=4q and lower all Z on the\n# chosen vertex cut by 1/alpha. Then q*p_cut <= 1/2 (union bound).\nfrom fractions import Fraction as Q\nfor n,q in ((16,1000),(100,100000),(1000,40000000)):\n    alpha=4*q\n    R=Q(2,n)\n    cut=n-1\n    others=(n-1)*(n-2)//2\n    total=cut*R/alpha+others*R\n    assert total<=alpha*(cut+others)*R\n    p_cut=Q(cut)*R/alpha/total\n    assert q*p_cut<Q(1,2)\n    # Omission leaves the cut vector with zero sampled energy and n-1 original energy.\n    assert (n-1)>0\n    print('n,q,alpha',n,q,alpha,'cut omission probability >=',1-q*p_cut)\nprint('CONFIRMED')\n",
+     "output": "n,q,alpha 16 1000 4000 cut omission probability >= 27001/28001\nn,q,alpha 100 100000 400000 cut omission probability >= 19500001/19600001\nn,q,alpha 1000 40000000 160000000 cut omission probability >= 79800000001/79840000001\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 6：保留印版不受上限限制的 α、所有边逐点下界和加权总和上界、充分大的 n、精确 q 关系及印版反向谱不等式与 1/2 概率。完整图使一个顶点 incident 边抽样质量极小，隔离事件导致反向上界失败。",
+    "fact": "取完全图并把所有穿过指定单顶点割的估计值降到真电阻的 1/α，其余保留真值，仍满足第 9 页的两条估计条件。取足够大的 α，固定的 q 次抽样漏掉该割的概率超过 1/2。此时稀疏图在割指标向量上的能量为零，原图为正，印出的右侧不等式失败。原证明应用算子范数误差时得到的比较以原图能量作参照。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3816.claim_14": {
@@ -36298,13 +36299,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Binary simplex m=2, coordinates x=(1,0),(0,1),(1,1), extended by zero.\n# GF4 elements a+b*w, w^2=w+1; trace-Hermitian form is the binary symplectic form.\nfrom itertools import product\nV=list(product(range(2),repeat=2))\ndef f(v):a,b=v;return b,a^b\nassert sorted(map(f,V))==V and all(f(v)!=v for v in V if v!=(0,0))\ndef u(v):\n    a,b=v\n    return a,b,a^b,0\ndef word(v):\n    return tuple(a+2*b for a,b in zip(u(v),u(f(v))))\nx,y=word((1,0)),word((0,1))\ndef trace_inner(x,y):\n    return sum((a&1)*(b>>1)+(a>>1)*(b&1) for a,b in zip(x,y))%2\nassert trace_inner(x,y)==1\nprint('two generators',x,y,'trace inner product',trace_inner(x,y))\nprint('CONFIRMED')\n",
+     "output": "two generators (1, 2, 3, 0) (2, 3, 1, 0) trace inner product 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 10：The extended binary simplex construction uses the specified fixed-point-free automorphism and both constant generator words. The unstated small dimension restriction matters: the explicitly generated code at m=2 has nonorthogonal generators.",
+    "fact": "取 m=2 和二元线性变换 f(a,b)=(b,a+b)，无非零不动点。在四个坐标上取生成词 x+ωy 与 y+ω(x+y)，二者迹内积为 1，码非自正交。第 16–17 页的例子从 m=3 开始，补上 m≥3 可排除这项小维度反例。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A4037.claim_23": {

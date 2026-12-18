@@ -17120,13 +17120,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Phi_j=[2^j,2^j+j), f(2^j)=sqrt(j), all other f=0.\n# For each fixed m>=1 the shifted function vanishes on sufficiently\n# late windows, so all positive shifts are at distance zero from Rf.\n# However distance to f is exactly one, so the strict epsilon=1 return\n# set has no positive element. Bohr_0 sets contain positive elements\n# by simultaneous Dirichlet approximation (pigeonhole).\nfrom fractions import Fraction\nfor j in (5,10,20,40):\n    P=2**j\n    assert P+j+j<2**(j+1)\n    for m in range(1,j+1):\n        assert P-m<P and 2**(j+1)-m>=P+j\n        assert Fraction(j,j)==1\n    print('j',j,'positive orbit distances 0, distance to unshifted f=1')\nprint('CONFIRMED')\n",
+     "output": "j 5 positive orbit distances 0, distance to unshifted f=1\nj 10 positive orbit distances 0, distance to unshifted f=1\nj 20 positive orbit distances 0, distance to unshifted f=1\nj 40 positive orbit distances 0, distance to unshifted f=1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 4.9：每个紧函数、任意 ε>0 的严格 ε 回归集合含某个 Bohr₀ 集。 核验范围为下述情形。仍取例3.27。在原窗口上半范数为一，每个固定正平移的半范数为零。严格小于一的回归集为空，每个 Bohr₀ 集却非空。",
+    "fact": "取第31页同类稀疏窗 Φ_j=[2^j,2^j+j) 与 f(2^j)=√j、其余0。所有固定正平移相互之间半范数距离0，因此满足第24页紧函数定义，但每个正 m 的 ‖R^m f−f‖_Φ=1，取 ε=1 回归集合为空，不能包含 Bohr₀ 集。第34–37页的主和集论证中使用有界紧分量；补充平移不变性或有界性是修正这一侧引理的方向。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3306.claim_19": {

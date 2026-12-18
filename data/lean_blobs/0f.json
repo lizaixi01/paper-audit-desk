@@ -26354,13 +26354,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# X=N x R with d((n,t),(m,u)) = max(n+1,m+1) for distinct points.\n# For R>0, send every point in the layers n+1<=R to one fixed low-layer\n# representative, and all other points to themselves. With a singleton\n# in X x N at that representative, all R-close points have identical\n# finite sets, nonempty with support uniformly within R (or zero);\n# hence Yu's Property A holds for every epsilon>0.\nfrom itertools import product\nfrom fractions import Fraction as Q\npts=list(product(range(5),(Q(1,4),Q(1,2),Q(3,4))))\ndef d(x,y):return 0 if x==y else max(x[0]+1,y[0]+1)\nassert all(d(x,z)<=max(d(x,y),d(y,z)) for x,y,z in product(pts,repeat=3))\nfor R in (Q(1,2),1,2,4,8):\n    def rep(x):return (0,Q(1,4)) if x[0]+1<=R else x\n    assert all(d(x,rep(x))<=R for x in pts)\n    assert all(rep(x)==rep(y) for x,y in product(pts,repeat=2) if d(x,y)<=R)\n# An exact cover (Definition 4.4) is a countable family of actual\n# metric subspaces with uniformly bounded diameters. For every B,\n# select n+1>B. Every member intersects {n}xR in at most one point.\n# A countable union of these intersections cannot cover the layer.\nprint('finite restrictions verify metric and Property A representative; cardinality obstruction for any B')\nprint('CONFIRMED')\n",
+     "output": "finite restrictions verify metric and Property A representative; cardinality obstruction for any B\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.5 · p.17 · TeX 1476-1479 · p4 countable metric families, p5 Gromov covers, p17 metric covers：任意度量空间；逆向另加有界几何。 Yu 的性质 A 用 X×ℕ 非空有限集、对称差与交的比和统一支撑。精确性按 D4、11 取可数子集覆盖。 A 蕴含精确，且有界几何精确空间有 A。 T26 空间上用单点有限集，近点代表相同。反例只及前半，依赖可数覆盖和不限制底空间可数性的字面约定。Yu 定义核对 https://arxiv.org/pdf/1203.5496#page=2 及 D",
+    "fact": "X=ℕ×ℝ，异点距离为两点层号加1的最大值。对每个 R 将低层全部映射到固定低层代表，高层各点映射自己；相距≤R 的点得到相同非空单点有限支撑，满足 Property A。对任意统一直径界 B，取层号 n+1>B，该层不可数点两两距离>B，任何有界覆盖成员至多包含一个，故按第4页可数 metric family 与第17页 cover 定义无法覆盖。脚本验证有限限制的度量与代表点性质，完整不可数论证见注释。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3637.claim_30": {
@@ -31876,13 +31877,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# The additive stabilizer code C={00} in GF(4)^2.\nimport itertools\nC={(0,0)}\ndual=set(itertools.product(range(4),repeat=2))\nn=2\nk=n # |C| = 2^(n-k)\ndistance=min(sum(x!=0 for x in w) for w in dual-C)\nassert distance==1 and len(C)==2**(n-k)\n# The purity condition (no nonzero stabilizer of weight < d) holds.\nassert all(sum(x!=0 for x in w)>=distance for w in C if any(w))\nnp,kp,dp=n-1,k+1,distance-1\nassert 2**kp>2**np\nprint('input',n,k,distance,'required',np,kp,dp,'dimensions',2**kp,2**np)\nprint('CONFIRMED')\n",
+     "output": "input 2 2 1 required 1 3 0 dimensions 8 2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 6：All five printed propagation clauses preserve their own distance, length, dimension and purity assumptions. The second clause at the printed distance-one boundary is contradicted by the dimension of the putative length-one physical space.",
+    "fact": "取 C={0} 的纯 [[2,2,1]] 码，即两物理量子位全部承载逻辑信息。第14页构造(b)要求 [[1,3,0]]，一个物理量子位不可能承载三个逻辑量子位。纯码删坐标的陈述需限定如 d≥2 的使参数有意义的范围。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3807.claim_12": {
@@ -38957,13 +38959,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import log,sqrt,ceil\n# In the degree-4 permutation model, A has nonnegative integer entries,\n# row sums 4, and is symmetric. Thus tr(A^2)=sum_ij A_ij^2 >= 4n.\n# lambda_1=4, giving deterministic sum_{i>=2} lambda_i^2 >=4n-16.\n# For r=0, rho=4(1+c loglog n/log n), bounded for n>=3\n# by 4(1+|c|). For any fixed c choose n with 4n-16 larger than this squared.\nfor c in (0,1,10,100):\n    n=max(10,ceil(4*(1+abs(c))**2+5))\n    h=log(n)/log(4/(2*sqrt(3)))\n    rho=4*(1+c*log(log(n))/log(n))\n    assert 2<=h and 4*n-16>16*(1+abs(c))**2>=rho**2\n    print('c,n,h',c,n,h,'moment lower bound',4*n-16,'rho^2',rho**2)\nprint('CONFIRMED')\n",
+     "output": "c,n,h 0 10 16.007845559302176 moment lower bound 24 rho^2 16.0\nc,n,h 1 21 21.16588226563002 moment lower bound 68 rho^2 29.84164122306291\nc,n,h 10 489 43.05004087811404 moment lower bound 1940 rho^2 248.94029837300366\nc,n,h 100 40809 73.80826920371281 moment lower bound 163220 rho^2 8650.526951015188\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 2.8, PDF p. 14：用排列图的实本征值和均匀平均，保留公式 ρ、h 及 C 量词在 n,k 之前。",
+    "fact": "第14页公式(5)确实漏掉对小 k 的限制。固定 d=4、r=0、k=2，去掉最大特征值的二阶矩至少 4n−16，而式(6)右端平方随 n→∞ 有界。错误来自把 k 取在 h 附近的矩估计用 Jensen 推到所有小 k；后续第2.2节的用途取偶数 k≈h，论文主定理另有选择迹证明。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A4292.claim_13": {
