@@ -119689,6 +119689,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7286": {
+   "id": "A7286",
+   "paper": "1102.2853",
+   "user": "ff66ccff",
+   "issue": 7286,
+   "at": "2026-12-18T14:00:02Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1210610,6 +1210626,46 @@
    "label": "Lemma 3.3",
    "original": "If G is (1/2,λ)-pseudo-random on N vertices with λ ≤ 2^{−140n}n^{−40n}N, then G is n-Ramsey-universal.",
    "plain": "若 N 顶点图 G 是 (1/2,λ)-伪随机的且 λ ≤ 2^{−140n}n^{−40n}N，则 G 是 n-Ramsey-universal。伪随机读法同 Theorem 1.3（A,B 非空，不要求不交）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7286.claim_1": {
+   "id": "A7286.claim_1",
+   "form": "A7286",
+   "paper": "1102.2853",
+   "user": "ff66ccff",
+   "label": "Theorem 1.4",
+   "original": "Let V be a finite set of mutually independent variables in a probability space, and let A be a finite family of events determined by these variables. If there are real numbers 0 < μ_A < ∞ (A ∈ A) such that P(A) ≤ μ_A / (Σ_{I ⊂ Γ̄(A), I indep.} Π_{B ∈ I} μ_B), then there exists an assignment to the variables V which corresponds to no occurrence of any event from A. Moreover, the Moser-Tardos algorithm resamples an event A at most an expected μ_A times before finding the evaluation, thus the total number of resampling steps is Σ_{A ∈ A} μ_A in expectation.",
+   "plain": "MTSetup 编码 Moser-Tardos 框架：变量指标 P 有限，每个变量的取值空间 X p 带概率测度 ν p，样本空间是乘积空间、概率是乘积测度（这正是「相互独立的变量」）；事件指标 E 有限，event A 可测，vbl A 是 A 依赖的变量集，depends 说明 A 是否发生只由 vbl A 上的取值决定。依赖图取 Moser-Tardos 的「共享变量即相邻」图；Γ̄(A) 是闭邻域（含 A 自身），独立集按两两不相邻，独立集和里空集与 {A} 都计入，故分母 ≥ 1。结论三分：(1) 存在赋值 ω 避开所有事件；(2) 对每个 A，Moser-Tardos 算法重采样 A 的期望次数 ≤ μ_A；(3) 总重采样次数的期望 ≤ Σ μ_A。算法按论文描述：从随机评估开始，每步任选一个被违反的事件并重采样它的变量；Lean 里用 Classical.choose 固定一种选法（论文说任选即可，界对每种选法都成立），初始与每次重采样都用独立同分布的乘积测度评估。期望用 ℝ≥0∞ 积分表示。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7286.claim_2": {
+   "id": "A7286.claim_2",
+   "form": "A7286",
+   "paper": "1102.2853",
+   "user": "ff66ccff",
+   "label": "Lemma 2.2",
+   "original": "For any strongly proper witness tree T with root labeled A_0, the probability p'_T that the modified branching process described above produces exactly the tree T is p'_T = μ_{A_0}^{-1} Π_{v∈T} ( μ_{A_u} / (Σ_{I ⊂ Γ̄(A_v), I indep.} Π_{A∈I} μ_A) ).",
+   "plain": "对任意有限事件集 E、依赖关系 Adj 和正的权重 μ：强真 witness tree（子节点与父节点相邻、兄弟标签互不相同且两两不相邻）T 的根标签为 A_0 时，p'_T = μ_{A_0}^{-1} · Π_{v∈T} μ_{A_v} / (独立集和)。p'_T 按 modified branching process 的概率定义：x_A = μ_A/(μ_A+1)；顶点 v 的独立子集 I 的权重 w(I) = Π_{u∈I} x_u · Π_{B∈Γ̄(v)\\I}(1-x_B)；规范化因子 Z(v) = Σ_{I⊆Γ̄(v), I 独立} w(I)；各顶点的子过程相互独立，故 p'_T = Π_{v∈T} w(children(v))/Z(v)。印刷版分子中的 u 是未绑定下标（笔误）；按论文证明里第 344 行的推导（双重乘积等于对 T−{v_0} 的乘积），乘积下标应为 v，故 Lean 中读作 μ_{A_v}。原文的 ⊂ 按本文惯例读作 ⊆（空集与 {A} 都计入）。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
