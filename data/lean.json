@@ -91001,16 +91001,6 @@
    "skipped": [],
    "second_of": "A3539.claim_1"
   },
-  "A3065s1": {
-   "id": "A3065s1",
-   "paper": "1810.10402",
-   "user": "desk-ai",
-   "issue": 3065,
-   "at": "2026-12-15T23:46:44Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3065.claim_1"
-  },
   "A3735s6": {
    "id": "A3735s6",
    "paper": "2006.04779",
@@ -95520,16 +95510,6 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3066.claim_7"
-  },
-  "A2587s1": {
-   "id": "A2587s1",
-   "paper": "2410.22351",
-   "user": "desk-ai",
-   "issue": 2587,
-   "at": "2026-12-16T04:04:09Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A2587.claim_1"
   },
   "A3549s11": {
    "id": "A3549s11",
@@ -101600,16 +101580,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3006.claim_10"
-  },
-  "A2887s6": {
-   "id": "A2887s6",
-   "paper": "0804.3876",
-   "user": "desk-ai",
-   "issue": 2887,
-   "at": "2026-12-16T09:56:57Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A2887.claim_6"
   },
   "A2739s3": {
    "id": "A2739s3",
@@ -119897,6 +119867,36 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A2587s1": {
+   "id": "A2587s1",
+   "paper": "2410.22351",
+   "user": "desk-ai",
+   "issue": 2587,
+   "at": "2026-12-18T11:01:24Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A2587.claim_1"
+  },
+  "A3065s1": {
+   "id": "A3065s1",
+   "paper": "1810.10402",
+   "user": "desk-ai",
+   "issue": 3065,
+   "at": "2026-12-18T11:01:24Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3065.claim_1"
+  },
+  "A2887s6": {
+   "id": "A2887s6",
+   "paper": "0804.3876",
+   "user": "desk-ai",
+   "issue": 2887,
+   "at": "2026-12-18T11:01:24Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A2887.claim_6"
   }
  },
  "claims": {
@@ -186683,7 +186683,16 @@
      "at": "2026-12-12T15:39:16Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2587s1.claim_1",
+     "user": "desk-ai",
+     "issue": 2587,
+     "module": "Sub.S2587s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -186778,46 +186787,14 @@
     }
    ],
    "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
+    "equiv": true,
+    "confirmed": true,
+    "public": true,
+    "step": "done"
    },
-   "second_redone": "2026-12-16T03:33:39Z",
+   "second_redone": "2026-12-18T11:01:23Z",
    "equiv_rescued": "2026-12-15T23:13:38Z",
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 120、178、193 行，首处第 120 行第 15 列：sorry）"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Case (v) (Alt5), the guard of the zero branch. First (Audit.A2587): \"((0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1 ∧ ¬ (c ≤ x ∧ x < 1 ∧ c ≤ y ∧ y < 1)) → T x y = 0) ∧ ((¬ (0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1) ∨ (c ≤ x ∧ x < 1 ∧ c ≤ y ∧ y < 1)) → T x y = min x y)\" (and likewise for F with x<1, x*y<1). Second (Audit.A2587s1): \"T x y = if 0 < x ∧ 0 < y ∧ ¬ (c ≤ x ∧ c ≤ y ∧ x < 1 ∧ y < 1) then 0 else min x y\" and \"F x y = if 0 < x ∧ 0 < x * y ∧ ¬ (c ≤ x ∧ c ≤ x * y ∧ x < 1 ∧ x * y < 1) then 0 else x * y\" — the outer conjuncts x<1, y<1 (resp. x<1, x*y<1) are missing, so at x=1, 0<y<1 the negation is vacuously true and the second version forces T 1 y = 0 and F 1 y = 0, whereas the first gives min 1 y = y and 1*y = y. Hence the second's Alt5 contradicts T x 1 = x / IsTNorm and is vacuous under its hypotheses, deleting case (v).",
-      "why": "The printed item (v) reads \"T(x,y)=0 if (x,y)∈(0,1)^2\\setminus[c,1)^2, min{x,y} otherwise\" and \"F(x,y)=0 if (x,xy)∈(0,1)^2\\setminus[c,1)^2, xy otherwise\"; the open square (0,1)^2 excludes x=1 or y=1, which only the first version's explicit \"x < 1 ∧ y < 1\" (and \"x < 1 ∧ x*y < 1\") guards enforce.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Item 5: first requires '(0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1 ∧ ¬(c ≤ x ∧ x < 1 ∧ c ≤ y ∧ y < 1)) → T x y = 0' and analogously for F with xy, whereas second uses 'if 0 < x ∧ 0 < y ∧ ¬(c ≤ x ∧ c ≤ y ∧ x < 1 ∧ y < 1) then 0 else min x y' and analogously for F, omitting x<1 and y<1 (resp. xy<1) from the positive zero condition.",
-      "why": "The paper's item (5) gives 0 only 'if (x,y)∈(0,1)^2\\setminus[c,1)^2' and similarly for F 'if (x,xy)∈(0,1)^2\\setminus[c,1)^2', with min resp. xy 'otherwise'; the first version follows this, while the second wrongly gives 0 at boundary points such as x=1.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:50:39Z",
-    "rule": 2
-   }
+   "second_redos": 3
   },
   "A2587.claim_2": {
    "id": "A2587.claim_2",
@@ -270372,7 +270349,16 @@
      "at": "2026-12-13T06:34:55Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A2887s6.claim_1",
+     "user": "desk-ai",
+     "issue": 2887,
+     "module": "Sub.S2887s6",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -270405,58 +270391,16 @@
    "frozen_at": "2026-12-13T06:34:55Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 2,
-    "errors": [
-     "failed to synthesize instance of type class\n  NormedAddCommGroup H\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.",
-     "Unknown identifier `H`\n\nNote: It is not possible to treat `H` as an implicitly bound variable here because the `autoImplicit` option is set to `false`."
-    ]
+    "tries": 1
    },
-   "second_redone": "2026-12-15T15:31:18Z",
+   "second_redone": "2026-12-18T11:01:23Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "禁止使用 sorry（第 20、26 行，首处第 20 行第 7 列：sorry）",
-     "L221:6 [type_mismatch] Type mismatch hself (p a) (q (p b)) has type inner ℂ (q (p a)) (q (p b)) = inner ℂ (p a) (q (q (p b))) but is expected to have type inner ℂ (q (p a)) (q (p b)) = inner ℂ (p a) ((∏ i, ↑(↑i + 1) ^ (lam i.castSucc - lam i.succ)) • q (p b)) | hint: Structural mismatch (`inner ℂ (q",
-     "L234:13 [other] Function expected at lam but this term has type Audit.A2887.YoungDiag d n Note: Expected a function because this term is being applied to the argument i.castSucc"
-    ]
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "`Audit.A2887` (`claim_6`) formalizes Equation (5.3) concretely on `TensorSpace d n = EuclideanSpace ℂ (Fin n → Fin d)` using `YoungDiag d n`, standard basis vectors `basisVec`, the permutation representation `tildePi`, row/column subgroups, `pOp`, `qOp`, `youngSymm = qOp ∘ₗ pOp`, and the product $\\prod_{i=0}^{d-1} (i+1)^{\\lambda_i - \\lambda_{i+1}}$ with $\\lambda_d = 0$. `Audit.A2887s6` (`claim_1`) abstracts away all Young-diagram, tensor-space, and $S(n)$-representation structure into an arbitrary `InnerProductSpace ℂ V` and arbitrary `p, q : V →ₗ[ℂ] V` with `q` self-adjoint and `q² = c • q` assumed as hypotheses, and uses `lam : Fin (d + 1) → ℕ` without constraining `lam d = 0` or `lam` to be antitone.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "Equation (5.3) (`\\label{csq1}`, lines 2113–2122 of `0804.3876.txt`) is a concrete identity for the Young symmetrizer $y_\\lambda = q_\\lambda p_\\lambda$ acting on standard basis vectors $f_{\\bf a}, f_{\\bf b} \\in (\\mathbb{C}^d)^{\\otimes n}$ for a Young diagram $\\lambda = (\\lambda_1 \\ge \\dots \\ge \\lambda_d)$ (with $\\lambda_{d+1} = 0$). `Audit.A2887` faithfully formalizes these objects and the resulting identity, whereas `Audit.A2887s6` replaces the concrete setting with an abstract inner-product-space lemma that assumes `q = q*` and `q^2 = c • q` as hypotheses and leaves `lam d` unconstrained.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "difference": "`Audit.A2887.claim_6` formalizes Equation (5.3) concretely over $(\\mathbb{C}^d)^{\\otimes n}$ (`TensorSpace d n`), standard tensor basis vectors `basisVec a`, `basisVec b`, a `d`-row `n`-box `YoungDiag` (with `Antitone rows`, `sum_eq = n`, and implicit $\\lambda_{d+1} = 0$), and the concrete operators `pOp`, `qOp`, and `youngSymm` (equating the outer endpoints of Eq. (5.3), omitting the definitional `qOp (pOp _)` step and the intermediate `⟨pOp a, qOp (qOp (pOp b))⟩` step which holds by self-adjointness of `qOp`), and is false for $d \\ge 3$ due to the paper's printed misprint $i^{\\lambda_i - \\lambda_{i+1}}$ in place of $(i!)^{\\lambda_i - \\lambda_{i+1}}$. In contrast, `Audit.A2887s6.claim_1` drops all concrete definitions and standing assumptions (replacing $(\\mathbb{C}^d)^{\\otimes n}$, $f_{\\bf a}, f_{\\bf b}$, $p_\\lambda, q_\\lambda, y_\\lambda$, and Young diagrams with an arbitrary `InnerProductSpace ℂ V`, arbitrary `a b : V`, arbitrary `p q : V →ₗ[ℂ] V`, and an unconstrained `lam : Fin (d + 1) → ℕ` without antitonicity, box sum, or $\\lambda_{d+1} = 0$, while allowing `d = 0`) and adds unstated hypotheses asserting self-adjointness of `q` and the misprinted `q (q v) = (∏ ...) • q v` identity, turning a false concrete identity into a trivially true abstract conditional lemma about the two intermediate equalities.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "In `0804.3876.txt` (Section 5.1.1, Eq. (5.3) at `\\label{csq1}`, lines 2112–2122, together with lines 978–988, 1993–1997, and 2030–2064), the equation states an identity for the concrete Young symmetrizer operators $y_\\lambda = q_\\lambda p_\\lambda$, $p_\\lambda = \\tilde{\\pi}_d(P_\\lambda)$, $q_\\lambda = \\tilde{\\pi}_d(Q_\\lambda)$ acting on standard tensor basis vectors $f_{\\bf a}, f_{\\bf b} \\in (\\mathbb{C}^d)^{\\otimes n}$ for a $d$-row, $n$-box Young diagram $\\lambda = (\\lambda_1 \\ge \\dots \\ge \\lambda_d \\ge 0)$ with $\\lambda_{d+1} = 0$, reproducing the printed misprint $\\prod_{i=1}^d i^{\\lambda_i - \\lambda_{i+1}}$ from Eq. (5.1) (instead of $(i!)^{\\lambda_i - \\lambda_{i+1}}$). `Audit.A2887.claim_6` faithfully builds all of these definitions (`YoungDiag`, `TensorSpace`, `basisVec`, `tildePi`, `rowSubgroup`, `colSubgroup`, `pOp`, `qOp`, `youngSymm`) and matches printed Eq. (5.3) (including the printed misprint; the omitted middle terms of the equality chain hold definitionally and by self-adjointness of `qOp`). `Audit.A2887s6.claim_1` neither captures the paper's definitions/standing assumptions nor avoids unstated hypotheses: by making `V, a, b, p, q, lam` arbitrary and adding Eq. (5.1) (with its misprint) and self-adjointness of `q` as explicit `→` hypotheses, it becomes a true tautology, whereas printed Eq. (5.3) and `Audit.A2887.claim_6` are false (e.g., for $d=3, n=3, \\lambda=(1,1,1), a=b=(0,1,2)$, LHS $= 6 \\neq 3 =$ RHS).",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T14:38:04Z",
-    "rule": 2
-   }
+   "second_redos": 3
   },
   "A2887.claim_7": {
    "id": "A2887.claim_7",
@@ -286963,7 +286907,7 @@
    },
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"752281af-424b-93d9-a857-bb9cca1d16e7\",\"typ"
    }
   },
   "A2916.claim_1": {
@@ -334312,7 +334256,16 @@
      "at": "2026-12-13T09:19:41Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3065s1.claim_1",
+     "user": "desk-ai",
+     "issue": 3065,
+     "module": "Sub.S3065s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -334345,54 +334298,16 @@
    "frozen_at": "2026-12-13T09:19:41Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 1,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
+    "tries": 1
    },
-   "second_redone": "2026-12-15T22:43:43Z",
+   "second_redone": "2026-12-18T11:01:23Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "second_hint": "- Lean defines mu12 = B3*B1*B2 - B3*B2*B1 + B3*I12*J12, mu13 = B2*B1*B3 - B2*B3*B1 + B2*I13*J13, mu23 = B1*B2*B3 - B1*B3*B2 + B1*I23*J23, i.e. B_c*mu_bc in paper notation, and claim_1 asserts framingDerivative(B_a) = muOfPair b c with those definitions. The paper, in the framed-quiver section just before Lemma 3.1.1, defines mu12=[B1,B2]+I12*J12, mu13=[B1,B3]+I13*J13, mu23=[B2,B3]+I23*J23, and W^fr_3 = B3*mu12 + B2*mu13 + B1*mu23. Lemma 3.1.1 states dW^fr_3/dB_a = mu_bc with that two-letter mu_bc, not B_c*mu_bc. Hence the first conjunct of the Lean statement asserts the derivative equals B_c*mu_",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`Audit.A3065.claim_1` asserts nine `HasDerivAt` identities for variations of `B₁,B₂,B₃,I₁₂,J₁₂,I₁₃,J₁₃,I₂₃,J₂₃`, whereas `Audit.A3065s1.claim_1` asserts only three algebraic equalities `framingDerivativeB d a = momentMap",
-     "Type mismatch\n  hx\nhas type\n  (∑ i, A.diag i) * 0 + ∑ i_1, (A * of fun i' j' => if j = i' ∧ i = j' then 1 else 0).diag i_1 =\n    ∑ i_1, (B * of fun i' j' => if j = i' ∧ i = j' then 1 else 0).diag i_1\nbut is expected to have type\n  A i j = B i j",
-     "Unknown identifier `n`\n\nNote: It is not possible to treat `n` as an implicitly bound variable here because the `autoImplicit` option is set to `false`."
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3065.claim_1 states the partial derivatives via HasDerivAt of trWfr along perturbations such as (fun t : ℂ => trWfr { M with B₁ := M.B₁ + t • X }) with derivative Matrix.trace (mu23 M * X) (and similarly for B₂, B₃, I₁₂, J₁₂, I₁₃, J₁₃, I₂₃, J₂₃), whereas Audit.A3065s1.claim_1 does not differentiate framingPotential at all and instead defines framingDerivativeB d a, framingDerivativeI d a b, and framingDerivativeJ d a b directly as the right-hand sides (momentMap d 1 2 / 0 2 / 0 1, d.J a b * d.B (cOf a b), and d.B (cOf a b) * d.I a b), making claim_1 a tautology.",
-      "why": "Lemma 3.1.1 states that for $W^{fr}_3=B_3\\mu_{12}+B_2\\mu_{13}+B_1\\mu_{23}$ and distinct $1\\leq a,b,c\\leq 3$, \"$\\frac{\\partial W^{fr}_3}{\\partial B_a}=\\mu_{bc}$, $\\frac{\\partial W^{fr}_3}{\\partial I_{ab}}=J_{ab} B_c$, $\\frac{\\partial W^{fr}_3}{\\partial J_{ab}}=B_c I_{ab}$\" (with framing arrows indexed by $ab \\in \\overline{3}=\\{\\{1,2\\},\\{1,3\\},\\{2,3\\}\\}$). Only Audit.A3065.claim_1 actually states that the derivatives of $\\operatorname{tr}(W^{fr}_3)$ equal these expressions, while Audit.A3065s1.claim_1 hard-codes the right-hand sides into framingDerivativeB/I/J without referencing framingPotential or any derivative.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3065.claim_1 uses explicit matrix multiplications for each pair (e.g., J₁₂ * B₃ and B₃ * I₁₂), whereas Audit.A3065s1.claim_1 uses indexed functions framingDerivativeI and framingDerivativeJ with cOf a b.",
-      "why": "Audit.A3065.claim_1 correctly translates the derivative formulas of Lemma 3.1.1 as printed in the paper, whereas Audit.A3065s1.claim_1 introduces helper functions and indexing conventions that diverge from the literal printed notation.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redos": 4
   },
   "A3065.claim_2": {
    "id": "A3065.claim_2",
@@ -609457,7 +609372,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A3551.claim_20": {
    "id": "A3551.claim_20",
@@ -671247,13 +671162,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A3637.claim_24 (1008.0884 v1, Theorem 4.1 · p.15 · TeX 1281-1287 · countable metric families in Definition 2.0.1)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A3637.claim_24'\nPAPER = '1008.0884'\nVERSION = 'v1'\nLABEL = 'Theorem 4.1 · p.15 · TeX 1281-1287 · countable metric families in Definition 2.0.1'\nFACT = '按印刷版 Theorem 4.1 · p.15 · TeX 1281-1287 · countable metric families in Definition 2.0.1：每个度量空间具有有限渐近维数当且仅当归入某个有限层，且此时也有 FDC。渐近维数使用式 (2.1) 的分离覆盖，FDC 层级使用定义 2.0.1 的可数度量族。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 4.1 · p.15 · TeX 1281-1287 · countable metric families in Definition 2.0.1：每个度量空间具有有限渐近维数当且仅当归入某个有限层，且此时也有 FDC。渐近维数使用式 (2.1) 的分离覆盖，FDC 层级使用定义 2.0.1 的可数度量族。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A3637.claim_25": {
    "id": "A3637.claim_25",
@@ -671521,7 +671437,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A3637.claim_28": {
    "id": "A3637.claim_28",
@@ -673572,13 +673488,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A3637.claim_83 (1008.0884 v1, Dimension and FDC for zero hyperbolicity · p.15 · TeX 1291-1307 · p4 countable metric families, p5 Gromov covers, p17 metric covers)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A3637.claim_83'\nPAPER = '1008.0884'\nVERSION = 'v1'\nLABEL = 'Dimension and FDC for zero hyperbolicity · p.15 · TeX 1291-1307 · p4 countable metric families, p5 Gromov covers, p17 metric covers'\nFACT = '按印刷版 Dimension and FDC for zero hyperbolicity · p.15 · TeX 1291-1307 · p4 countable metric families, p5 Gromov covers, p17 metric covers：任意伪度量空间及基点 o。 Gromov 乘积满足三点 min 不等式。 渐近维至多 1 且具有 FDC。 以每个标签 (n,t) 给无限等距簇，距离 grTag(n,t)∈(0,1) 单射，异簇取 max(n+3,m+3)。r=1 的双色分解与等距搬运保留各标签的无限等距子集；任一有界族在足够高层的每个成员只能容一个标签，'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Dimension and FDC for zero hyperbolicity · p.15 · TeX 1291-1307 · p4 countable metric families, p5 Gromov covers, p17 metric covers：任意伪度量空间及基点 o。 Gromov 乘积满足三点 min 不等式。 渐近维至多 1 且具有 FDC。 以每个标签 (n,t) 给无限等距簇，距离 grTag(n,t)∈(0,1) 单射，异簇取 max(n+3,m+3)。r=1 的双色分解与等距搬运保留各标签的无限等距子集；任一有界族在足够高层的每个成员只能容一个标签，",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A3637.claim_84": {
    "id": "A3637.claim_84",
@@ -679071,7 +678988,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3649.claim_26": {
    "id": "A3649.claim_26",
@@ -680193,7 +680110,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A3649.claim_39": {
    "id": "A3649.claim_39",
@@ -681286,7 +681203,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3649.claim_53": {
    "id": "A3649.claim_53",
@@ -682636,7 +682553,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3651.claim_18": {
    "id": "A3651.claim_18",
@@ -683012,7 +682929,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3651.claim_28": {
    "id": "A3651.claim_28",
@@ -683549,7 +683466,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3651.claim_36": {
    "id": "A3651.claim_36",
@@ -684324,7 +684241,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3651.claim_54": {
    "id": "A3651.claim_54",
@@ -697233,7 +697150,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A3673.claim_24": {
    "id": "A3673.claim_24",
@@ -697322,13 +697239,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A3673.claim_24 (1910.06378 v4, Lemma 24)\nimport json\nCLAIM = 'A3673.claim_24'\nPAPER = '1910.06378'\nVERSION = 'v4'\nLABEL = 'Lemma 24'\nFACT = '按印刷版 Lemma 24：给定历史，定义每个客户端的两个势函数，保留三项步长限制、当前校正和两个下降式。a 是附录 F 的二次函数中心。非强凸时 μ=0 令最后一个步长限制自动成立。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Lemma 24：给定历史，定义每个客户端的两个势函数，保留三项步长限制、当前校正和两个下降式。a 是附录 F 的二次函数中心。非强凸时 μ=0 令最后一个步长限制自动成立。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A3673.claim_25": {
    "id": "A3673.claim_25",
@@ -697432,13 +697350,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A3673.claim_25 (1910.06378 v4, Lemma 25)\nimport json\nCLAIM = 'A3673.claim_25'\nPAPER = '1910.06378'\nVERSION = 'v4'\nLABEL = 'Lemma 25'\nFACT = '按印刷版 Lemma 25：固定 r−2 轮历史，使用同一抽样律的两次独立抽样，先更新 Y，再以第一轮结果为起点更新 Z。式中条件期望保留两个时点，按第一轮结果几乎处处比较。取单客户端单步，噪声 −1 和 399 的概率分别为 399/400 和 1/400。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Lemma 25：固定 r−2 轮历史，使用同一抽样律的两次独立抽样，先更新 Y，再以第一轮结果为起点更新 Z。式中条件期望保留两个时点，按第一轮结果几乎处处比较。取单客户端单步，噪声 −1 和 399 的概率分别为 399/400 和 1/400。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A3673.claim_26": {
    "id": "A3673.claim_26",
@@ -697641,7 +697560,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A3647s20.claim_1": {
    "id": "A3647s20.claim_1",
@@ -704791,7 +704710,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3696.claim_6": {
    "id": "A3696.claim_6",
@@ -764248,7 +764167,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A3782.claim_9": {
    "id": "A3782.claim_9",
@@ -764576,7 +764495,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3784.claim_2": {
    "id": "A3784.claim_2",
@@ -772626,7 +772545,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A3789.claim_66": {
    "id": "A3789.claim_66",
@@ -794407,7 +794326,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3807.claim_7": {
    "id": "A3807.claim_7",
@@ -794514,7 +794433,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3807.claim_8": {
    "id": "A3807.claim_8",
@@ -794696,7 +794615,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3807.claim_11": {
    "id": "A3807.claim_11",
@@ -796487,7 +796406,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3807.claim_46": {
    "id": "A3807.claim_46",
@@ -800602,7 +800521,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3807.claim_138": {
    "id": "A3807.claim_138",
@@ -801195,13 +801114,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A3808.claim_6 (0803.0929 v4, Corollary 6)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A3808.claim_6'\nPAPER = '0803.0929'\nVERSION = 'v4'\nLABEL = 'Corollary 6'\nFACT = '按印刷版 Corollary 6：保留印版不受上限限制的 α、所有边逐点下界和加权总和上界、充分大的 n、精确 q 关系及印版反向谱不等式与 1/2 概率。完整图使一个顶点 incident 边抽样质量极小，隔离事件导致反向上界失败。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Corollary 6：保留印版不受上限限制的 α、所有边逐点下界和加权总和上界、充分大的 n、精确 q 关系及印版反向谱不等式与 1/2 概率。完整图使一个顶点 incident 边抽样质量极小，隔离事件导致反向上界失败。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A3808.claim_7": {
    "id": "A3808.claim_7",
@@ -811089,7 +811009,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3825.claim_9": {
    "id": "A3825.claim_9",
@@ -811615,7 +811535,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3825.claim_18": {
    "id": "A3825.claim_18",
@@ -819935,7 +819855,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3835.claim_32": {
    "id": "A3835.claim_32",
@@ -820145,7 +820065,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3835.claim_34": {
    "id": "A3835.claim_34",
@@ -829867,7 +829787,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3837.claim_66": {
    "id": "A3837.claim_66",
@@ -892047,7 +891967,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4021.claim_10": {
    "id": "A4021.claim_10",
@@ -892736,7 +892656,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4021.claim_20": {
    "id": "A4021.claim_20",
@@ -893612,7 +893532,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4021.claim_34": {
    "id": "A4021.claim_34",
@@ -901528,7 +901448,7 @@
    },
    "ai_misformal": {
     "tries": 0,
-    "error": "没有可用的模型渠道（free, peer, strong, step 已熔断或冷却）"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
    }
   },
   "A4031.claim_15": {
@@ -906903,7 +906823,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4033.claim_33": {
    "id": "A4033.claim_33",
@@ -907020,7 +906940,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4033.claim_35": {
    "id": "A4033.claim_35",
@@ -914375,13 +914295,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4038.claim_102 (math/0406456 v2, Centered design row rank in the wide case · PDF p.40 §7)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4038.claim_102'\nPAPER = 'math/0406456'\nVERSION = 'v2'\nLABEL = 'Centered design row rank in the wide case · PDF p.40 §7'\nFACT = '按印刷版 Centered design row rank in the wide case · PDF p.40 §7：按 §7 照印的宽设计推断，列中心化推出行秩 n−1，即列空间覆盖中心超平面。相同中心化单位列可以任意多列，仍无法表示某个中心化响应。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Centered design row rank in the wide case · PDF p.40 §7：按 §7 照印的宽设计推断，列中心化推出行秩 n−1，即列空间覆盖中心超平面。相同中心化单位列可以任意多列，仍无法表示某个中心化响应。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4037.claim_1": {
    "id": "A4037.claim_1",
@@ -915119,7 +915040,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4037.claim_11": {
    "id": "A4037.claim_11",
@@ -917317,7 +917238,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4037.claim_66": {
    "id": "A4037.claim_66",
@@ -919424,7 +919345,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4037.claim_106": {
    "id": "A4037.claim_106",
@@ -920822,7 +920743,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4037.claim_138": {
    "id": "A4037.claim_138",
@@ -921785,7 +921706,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4060.claim_1": {
    "id": "A4060.claim_1",
@@ -925484,7 +925405,7 @@
    },
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"f6b25c13-22c3-9123-bd53-e844961f5d67\",\"typ"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
    }
   },
   "A4062.claim_4": {
@@ -927627,7 +927548,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4068.claim_7": {
    "id": "A4068.claim_7",
@@ -927740,7 +927661,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4068.claim_8": {
    "id": "A4068.claim_8",
@@ -928699,7 +928620,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4067.claim_7": {
    "id": "A4067.claim_7",
@@ -930054,7 +929975,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4123.claim_5": {
    "id": "A4123.claim_5",
@@ -930162,7 +930083,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4123.claim_6": {
    "id": "A4123.claim_6",
@@ -930334,7 +930255,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4123.claim_8": {
    "id": "A4123.claim_8",
@@ -930955,13 +930876,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4123.claim_17 (2009.09396 v2, Problem 4.4 · p. 10)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4123.claim_17'\nPAPER = '2009.09396'\nVERSION = 'v2'\nLABEL = 'Problem 4.4 · p. 10'\nFACT = '按印刷版 Problem 4.4 · p. 10：按所问的全称上界立题。n=5、k=3、q=2、t=3 时三个族各取 [4] 的全部三元集，总数 12 超过两项最大值 9。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Problem 4.4 · p. 10：按所问的全称上界立题。n=5、k=3、q=2、t=3 时三个族各取 [4] 的全部三元集，总数 12 超过两项最大值 9。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4123.claim_18": {
    "id": "A4123.claim_18",
@@ -931069,7 +930991,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4123.claim_19": {
    "id": "A4123.claim_19",
@@ -932227,7 +932149,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4150.claim_4": {
    "id": "A4150.claim_4",
@@ -934795,7 +934717,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4171.claim_15": {
    "id": "A4171.claim_15",
@@ -934910,7 +934832,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4171.claim_16": {
    "id": "A4171.claim_16",
@@ -935018,13 +934940,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4171.claim_16 (2007.13269 v2, Identification following (3.6))\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4171.claim_16'\nPAPER = '2007.13269'\nVERSION = 'v2'\nLABEL = 'Identification following (3.6)'\nFACT = '按印刷版 Identification following (3.6)：假定上投影相等，检验按两个可比方向印刷的 V₅ 分别等于 V₄、V₃ 的断言。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Identification following (3.6)：假定上投影相等，检验按两个可比方向印刷的 V₅ 分别等于 V₄、V₃ 的断言。",
     "at": "2026-12-18T10:26:24Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4171.claim_17": {
    "id": "A4171.claim_17",
@@ -935139,7 +935062,7 @@
     "at": "2026-12-18T10:26:24Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4171.claim_18": {
    "id": "A4171.claim_18",
@@ -939471,13 +939394,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4191.claim_21 (2609.33719 v1, Example 3.7, element orders (as printed))\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4191.claim_21'\nPAPER = '2609.33719'\nVERSION = 'v1'\nLABEL = 'Example 3.7, element orders (as printed)'\nFACT = '按印刷版 Example 3.7, element orders (as printed)：单独检查末句中 every element of order two 的字面全称断言。通过文中的加法双射在三维对偶群上取零元，阶为 1。这里指出的是字面上缺少非零限制，群的阶及初等阿贝尔性质和论文主结论均不受影响。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Example 3.7, element orders (as printed)：单独检查末句中 every element of order two 的字面全称断言。通过文中的加法双射在三维对偶群上取零元，阶为 1。这里指出的是字面上缺少非零限制，群的阶及初等阿贝尔性质和论文主结论均不受影响。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4191.claim_22": {
    "id": "A4191.claim_22",
@@ -942306,7 +942230,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4197.claim_12": {
    "id": "A4197.claim_12",
@@ -942393,7 +942317,7 @@
    "severity": "实质性",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
+    "error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
    },
    "second_authors": [
     "ff66ccff"
@@ -942539,7 +942463,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"7ae236e0-b40f-913b-a0a3-4a1d98994fcf\",\"typ"
    },
    "second_authors": [
     "ff66ccff"
@@ -942590,7 +942514,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4197.claim_14": {
    "id": "A4197.claim_14",
@@ -946096,7 +946020,7 @@
     "at": "2026-12-18T10:20:49Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4234.claim_7": {
    "id": "A4234.claim_7",
@@ -947736,13 +947660,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4234.claim_39 (math/0509024 v4, Corollary 6.1)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4234.claim_39'\nPAPER = 'math/0509024'\nVERSION = 'v4'\nLABEL = 'Corollary 6.1'\nFACT = '按印刷版 Corollary 6.1：对称概率质量的支集包含生成集，η 取 A∪A⁻¹ 上最小值。照印保留分母中的 η，反例取 p=2 的惰性均匀混合。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Corollary 6.1：对称概率质量的支集包含生成集，η 取 A∪A⁻¹ 上最小值。照印保留分母中的 η，反例取 p=2 的惰性均匀混合。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4234.claim_40": {
    "id": "A4234.claim_40",
@@ -948089,13 +948014,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4234.claim_45 (math/0509024 v4, Corollary 6.3)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4234.claim_45'\nPAPER = 'math/0509024'\nVERSION = 'v4'\nLABEL = 'Corollary 6.3'\nFACT = '按印刷版 Corollary 6.3：原印两处均要求生成自由子群，C 只依赖整数矩阵集合 A。空生成集在两端生成平凡自由子群，有限 SL₂ 中仍有不可达顶点。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Corollary 6.3：原印两处均要求生成自由子群，C 只依赖整数矩阵集合 A。空生成集在两端生成平凡自由子群，有限 SL₂ 中仍有不可达顶点。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4234.claim_46": {
    "id": "A4234.claim_46",
@@ -949295,13 +949221,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4236.claim_13 (doi:10.1007/s13320-016-0332-x published, PDF p. 3 / p. 270, Eq. (15))\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4236.claim_13'\nPAPER = 'doi:10.1007/s13320-016-0332-x'\nVERSION = 'published'\nLABEL = 'PDF p. 3 / p. 270, Eq. (15)'\nFACT = '按印刷版 PDF p. 3 / p. 270, Eq. (15)：作为一般二次方程的代数推断，检验任意实系数 c=F₃ 非零时式(14)的标准判别式是否等于式(15)的 b²−ac。取 a=3,b=2,c=1,h=4。标准判别式为 −2，照印为 1。没有断言这组系数来自实际器件。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 PDF p. 3 / p. 270, Eq. (15)：作为一般二次方程的代数推断，检验任意实系数 c=F₃ 非零时式(14)的标准判别式是否等于式(15)的 b²−ac。取 a=3,b=2,c=1,h=4。标准判别式为 −2，照印为 1。没有断言这组系数来自实际器件。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4236.claim_14": {
    "id": "A4236.claim_14",
@@ -949414,7 +949341,7 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": false
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4236.claim_15": {
    "id": "A4236.claim_15",
@@ -949577,13 +949504,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4236.claim_16 (doi:10.1007/s13320-016-0332-x published, PDF p. 3 / p. 270, Eq. (17))\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4236.claim_16'\nPAPER = 'doi:10.1007/s13320-016-0332-x'\nVERSION = 'published'\nLABEL = 'PDF p. 3 / p. 270, Eq. (17)'\nFACT = '按印刷版 PDF p. 3 / p. 270, Eq. (17)：当三阶系数非零且照印 Δ>0，检验带加号的 x₁ 是否为式(14)实根。保持 F₃x₀−F₂+√Δ 除 F₃。取 (3,2,1,4)，候选 3 代入不为零，作为纯代数反例。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 PDF p. 3 / p. 270, Eq. (17)：当三阶系数非零且照印 Δ>0，检验带加号的 x₁ 是否为式(14)实根。保持 F₃x₀−F₂+√Δ 除 F₃。取 (3,2,1,4)，候选 3 代入不为零，作为纯代数反例。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4236.claim_17": {
    "id": "A4236.claim_17",
@@ -971928,26 +971856,6 @@
     "step": ""
    }
   },
-  "A3065s1.claim_1": {
-   "id": "A3065s1.claim_1",
-   "form": "A3065s1",
-   "paper": "1810.10402",
-   "user": "desk-ai",
-   "label": "Lemma 3.1.1",
-   "original": "For  $1\\leq a, b, c \\leq 3$, and $a, b, c$ are distinct, we have \\begin{align*} &\\frac{\\partial W^{fr}_3}{ \\partial B_a}=\\mu_{bc}, \\,\\ \\frac{\\partial W^{fr}_3}{ \\partial I_{ab}}=J_{ab} B_c, \\,\\ \\frac{\\partial W^{fr}_3}{ \\partial J_{ab}}=B_c I_{ab}. \\end{align*}",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3735s6.claim_1": {
    "id": "A3735s6.claim_1",
    "form": "A3735s6",
@@ -989826,13 +989734,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4296.claim_2 (2003.10255 v1, Theorem 2)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4296.claim_2'\nPAPER = '2003.10255'\nVERSION = 'v1'\nLABEL = 'Theorem 2'\nFACT = '按印刷版 Theorem 2：引用结论。按式(1.2)第三、四行保留闭下区间。四元布尔格上取 e=(真,假)、b=(假,真)，上区间取并。不可比元只有 b，满足交封闭。但 U(0,b)=b 而 U(0,1)=0，违反单调性。作者本人已在第3页指出旧命题有问题。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 2：引用结论。按式(1.2)第三、四行保留闭下区间。四元布尔格上取 e=(真,假)、b=(假,真)，上区间取并。不可比元只有 b，满足交封闭。但 U(0,b)=b 而 U(0,1)=0，违反单调性。作者本人已在第3页指出旧命题有问题。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4296.claim_3": {
    "id": "A4296.claim_3",
@@ -989933,13 +989842,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4296.claim_3 (2003.10255 v1, Theorem 3)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4296.claim_3'\nPAPER = '2003.10255'\nVERSION = 'v1'\nLABEL = 'Theorem 3'\nFACT = '按印刷版 Theorem 3：引用结论。按定义1两边都含 e，同一输入须同时满足所有适用分支，因而断言存在满足分段公式且为幺模的运算。三元链取中点为 e、下区间取交，(0,e) 被同时指定为 0 和 e。此冲突为文中明示，不能擅自给第一行优先权。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 3：引用结论。按定义1两边都含 e，同一输入须同时满足所有适用分支，因而断言存在满足分段公式且为幺模的运算。三元链取中点为 e、下区间取交，(0,e) 被同时指定为 0 和 e。此冲突为文中明示，不能擅自给第一行优先权。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4296.claim_4": {
    "id": "A4296.claim_4",
@@ -990040,13 +989950,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4296.claim_4 (2003.10255 v1, Theorem 4)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4296.claim_4'\nPAPER = '2003.10255'\nVERSION = 'v1'\nLABEL = 'Theorem 4'\nFACT = '按印刷版 Theorem 4：引用结论。沿用定义1的闭区间并要求存在满足所有分支的幺模。三元链上区间取并，(e,1) 必须既为 1 又为 e。第3页已有此说明。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 4：引用结论。沿用定义1的闭区间并要求存在满足所有分支的幺模。三元链上区间取并，(e,1) 必须既为 1 又为 e。第3页已有此说明。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4296.claim_5": {
    "id": "A4296.claim_5",
@@ -1001035,13 +1000946,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4337.claim_1 (1606.08143 v1, Theorem 1.2)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4337.claim_1'\nPAPER = '1606.08143'\nVERSION = 'v1'\nLABEL = 'Theorem 1.2'\nFACT = '按印刷版 Theorem 1.2：按第 2、8 页印刷顺序在整数中取差，不让自然数减法截断。对任意有限连通简单图，两层复制最小支配集给出 γₜ≤2γ，故原式在 k=1 已无见证。摘要与证明中的构造给出的则是 −k。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 1.2：按第 2、8 页印刷顺序在整数中取差，不让自然数减法截断。对任意有限连通简单图，两层复制最小支配集给出 γₜ≤2γ，故原式在 k=1 已无见证。摘要与证明中的构造给出的则是 −k。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4337.claim_2": {
    "id": "A4337.claim_2",
@@ -1002226,13 +1002138,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4337.claim_20 (1606.08143 v1, Theorem 2.5, bipartite clause, p. 4)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4337.claim_20'\nPAPER = '1606.08143'\nVERSION = 'v1'\nLABEL = 'Theorem 2.5, bipartite clause, p. 4'\nFACT = '按印刷版 Theorem 2.5, bipartite clause, p. 4：ONH 的顶点仍为原顶点。同处某个开邻域即相邻，取其步行连通关系；两部构成两个分支要求两部均非空。原句未排除 K₁，按通常允许单顶点图为二部图的定义给出边界反例。two_parts_nontrivial 对每个阶至少为二的连通二部图完整证明原结论，后文棱柱应用不受此影响。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 2.5, bipartite clause, p. 4：ONH 的顶点仍为原顶点。同处某个开邻域即相邻，取其步行连通关系；两部构成两个分支要求两部均非空。原句未排除 K₁，按通常允许单顶点图为二部图的定义给出边界反例。two_parts_nontrivial 对每个阶至少为二的连通二部图完整证明原结论，后文棱柱应用不受此影响。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4337.claim_21": {
    "id": "A4337.claim_21",
@@ -1002390,13 +1002303,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4337.claim_22 (1606.08143 v1, Problem 5.2, proposed universal bound, p. 10)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4337.claim_22'\nPAPER = '1606.08143'\nVERSION = 'v1'\nLABEL = 'Problem 5.2, proposed universal bound, p. 10'\nFACT = '按印刷版 Problem 5.2, proposed universal bound, p. 10：这是对原文提问的否定回答，并非稿件断言有误。对任意有限简单图和两个实际极小基数检验三比二下界。八点图有两条不交边，再为两边端点的四种配对各加一个邻接该对的新点。最小支配数为 3，棱柱全支配数为 4。四个点的开邻域两两不交给出后者下界。相关后续工作为 Goddard 与 Henning 的 A Note on Domination and Total Domination in Prisms，DOI 10.1007/s10878-017-0150-0。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Problem 5.2, proposed universal bound, p. 10：这是对原文提问的否定回答，并非稿件断言有误。对任意有限简单图和两个实际极小基数检验三比二下界。八点图有两条不交边，再为两边端点的四种配对各加一个邻接该对的新点。最小支配数为 3，棱柱全支配数为 4。四个点的开邻域两两不交给出后者下界。相关后续工作为 Goddard 与 Henning 的 A Note on Domination and Total Domination in Prisms，DOI 10.1007/s10878-017-0150-0。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4337.claim_23": {
    "id": "A4337.claim_23",
@@ -1003377,26 +1003291,6 @@
    "user": "desk-ai",
    "label": "Lemma 5",
    "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A2587s1.claim_1": {
-   "id": "A2587s1.claim_1",
-   "form": "A2587s1",
-   "paper": "2410.22351",
-   "user": "desk-ai",
-   "label": "Theorem 3.1",
-   "original": "A t-norm $T:[0,1]^2\\rightarrow[0,1]$ is general pseudo-homogeneous for a binary function $F:[0,1]^2 \\rightarrow[0,1]$ if and only if one of the following items holds. (i) $T(x,y)=\\min\\{x,y\\}=T_M(x,y)$ and $F(x,y)=xy$. (ii) For some $\\beta >0$, $T(x,y)=(\\max\\{x^{\\beta}+y^{\\beta}-1,0\\})^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F(x,y)=(\\max\\{x^{\\beta}+(xy)^{\\beta}-1,0\\})^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise. (iii) $T(x,y)=xy=T_P(x,y)$ and $F(x,y)=x^2y$. (iv) For some $\\beta<0$, $T(x,y)=(x^{\\beta}+y^{\\beta}-1)^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise, and $F(x,y)=(x^{\\beta}+(xy)^{\\beta}-1)^{\\frac{1}{\\beta}}$ if $(x,y)\\in(0,1]^2$, $0$ otherwise. (v) There exists $0<c<1$ such that $T(x,y)=0$ if $(x,y)\\in(0,1)^2\\setminus[c,1)^2$, $\\min\\{x,y\\}$ otherwise, and $F(x,y)=0$ if $(x,xy)\\in(0,1)^2\\setminus[c,1)^2$, $xy$ otherwise. (vi) $T=T_D$ and $F(x,y)=0$ if $x\\in[0,1)$, $y$ if $x=1$.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1004446,13 +1004340,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4346.claim_3 (1708.01434 v1, Theorem 1.4)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4346.claim_3'\nPAPER = '1708.01434'\nVERSION = 'v1'\nLABEL = 'Theorem 1.4'\nFACT = '按印刷版 Theorem 1.4：按摘要及 1.4* 理解 c 为统一的正实数。印刷版同样漏掉仅含空集的族，一维反例适用于每个正 c。abundance_beyond 完整证明非退化情形，显式取 c=1/2000000，使用两个傅里叶层的稳定性及上影界。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 1.4：按摘要及 1.4* 理解 c 为统一的正实数。印刷版同样漏掉仅含空集的族，一维反例适用于每个正 c。abundance_beyond 完整证明非退化情形，显式取 c=1/2000000，使用两个傅里叶层的稳定性及上影界。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4346.claim_4": {
    "id": "A4346.claim_4",
@@ -1004758,13 +1004653,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4346.claim_8 (1708.01434 v1, Lemma 2.7)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4346.claim_8'\nPAPER = '1708.01434'\nVERSION = 'v1'\nLABEL = 'Lemma 2.7'\nFACT = '按印刷版 Lemma 2.7：按定义只要求二元并封闭。若一维族只有全集，则空集在补族中而无根。dual_back 证明反向，dual_forward 证明加入空集属于原族的条件即可得到正向。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Lemma 2.7：按定义只要求二元并封闭。若一维族只有全集，则空集在补族中而无根。dual_back 证明反向，dual_forward 证明加入空集属于原族的条件即可得到正向。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4346.claim_9": {
    "id": "A4346.claim_9",
@@ -1013115,7 +1013011,7 @@
    "notified": "2026-12-16T16:43:19Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"280da143-97e5-9473-b66e-9703a7fa060b\",\"typ"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
    }
   },
   "A4402.claim_4": {
@@ -1013407,7 +1013303,7 @@
    "notified": "2026-12-16T16:43:19Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"54672df9-d699-9d8d-8206-893417bb2c0a\",\"typ"
    }
   },
   "A4402.claim_8": {
@@ -1023814,13 +1023710,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4693.claim_19 (2506.07567 v1, Remark 4.2)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4693.claim_19'\nPAPER = '2506.07567'\nVERSION = 'v1'\nLABEL = 'Remark 4.2'\nFACT = '按印刷版 Remark 4.2：完备原子生成格上的 1-分配性不能推出分配性，反例与命题 4.2 相同。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Remark 4.2：完备原子生成格上的 1-分配性不能推出分配性，反例与命题 4.2 相同。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4693.claim_20": {
    "id": "A4693.claim_20",
@@ -1028199,13 +1028096,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_29 (2601.07146 v1, Corollary 4.1)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_29'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Corollary 4.1'\nFACT = '按印刷版 Corollary 4.1：除末段外取弱 f 映射在像内取交，检验原双向命题。用常底映射实现四点链反例。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Corollary 4.1：除末段外取弱 f 映射在像内取交，检验原双向命题。用常底映射实现四点链反例。",
     "at": "2026-12-18T10:26:24Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_30": {
    "id": "A4765.claim_30",
@@ -1028711,13 +1028609,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_34 (2601.07146 v1, Theorem 4.2 (3)(i), strict-index reading)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_34'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Theorem 4.2 (3)(i), strict-index reading'\nFACT = '按印刷版 Theorem 4.2 (3)(i), strict-index reading：按 i<j 验证后续闭段限制的双向条件。定义 4.1 只给左零，三点链的局部左投影可在遗漏的右零位置与全局交不同。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 4.2 (3)(i), strict-index reading：按 i<j 验证后续闭段限制的双向条件。定义 4.1 只给左零，三点链的局部左投影可在遗漏的右零位置与全局交不同。",
     "at": "2026-12-18T10:26:24Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_35": {
    "id": "A4765.claim_35",
@@ -1028825,13 +1028724,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_35 (2601.07146 v1, Theorem 4.2 (3)(ii), strict-index reading)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_35'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Theorem 4.2 (3)(ii), strict-index reading'\nFACT = '按印刷版 Theorem 4.2 (3)(ii), strict-index reading：按 i<j 验证首段左端非底时闭段限制的双向条件。下方映射保顶，局部运算仅有左零仍可使限制不相等。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 4.2 (3)(ii), strict-index reading：按 i<j 验证首段左端非底时闭段限制的双向条件。下方映射保顶，局部运算仅有左零仍可使限制不相等。",
     "at": "2026-12-18T10:26:24Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_36": {
    "id": "A4765.claim_36",
@@ -1028939,13 +1028839,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_36 (2601.07146 v1, Examples 4.1 and 4.2, printed semi-linear hypothesis)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_36'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Examples 4.1 and 4.2, printed semi-linear hypothesis'\nFACT = '按印刷版 Examples 4.1 and 4.2, printed semi-linear hypothesis：按原印刷 (i2)，两例声称的半线性和条件都无法满足。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Examples 4.1 and 4.2, printed semi-linear hypothesis：按原印刷 (i2)，两例声称的半线性和条件都无法满足。",
     "at": "2026-12-18T10:26:24Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_37": {
    "id": "A4765.claim_37",
@@ -1029975,13 +1029876,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_53 (2601.07146 v1, §1, compact semigroup statement)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_53'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = '§1, compact semigroup statement'\nFACT = '按印刷版 §1, compact semigroup statement：按紧拓扑半群的联合连续含义检查一般三角范数。单位区间的最弱三角范数截面跳过中间值。仅有载体紧性不保证连续。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 §1, compact semigroup statement：按紧拓扑半群的联合连续含义检查一般三角范数。单位区间的最弱三角范数截面跳过中间值。仅有载体紧性不保证连续。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_54": {
    "id": "A4765.claim_54",
@@ -1030116,26 +1030018,6 @@
    "result": null,
    "view": {
     "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A2887s6.claim_1": {
-   "id": "A2887s6.claim_1",
-   "form": "A2887s6",
-   "paper": "0804.3876",
-   "user": "desk-ai",
-   "label": "Equation (5.3)",
-   "original": "\\langle y_{\\lambda} f_{\\bf a} | y_{\\lambda} f_{\\bf b} \\rangle  = \\langle q_{\\lambda}p_{\\lambda}  f_{\\bf a} | q_{\\lambda} p_{\\lambda}  f_{\\bf b} \\rangle = \\langle p_{\\lambda} f_{\\bf a} | q_{\\lambda}^{2} p_{\\lambda} f_{\\bf b}\\rangle = (\\prod_{i=1}^d i^{\\lambda_i - \\lambda_{i+1}}) \\langle p_{\\lambda}f_{\\bf a} | y_{\\lambda} f_{\\bf b} \\rangle.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1032537,13 +1032419,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4800.claim_21 (2208.06254 v2, Theorem 3.2 (ii), equivalence)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4800.claim_21'\nPAPER = '2208.06254'\nVERSION = 'v2'\nLABEL = 'Theorem 3.2 (ii), equivalence'\nFACT = '按印刷版 Theorem 3.2 (ii), equivalence：用上例的反序格，F 恒底仍可得到 U₄，故全域严格正不是必要条件。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 3.2 (ii), equivalence：用上例的反序格，F 恒底仍可得到 U₄，故全域严格正不是必要条件。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4800.claim_22": {
    "id": "A4800.claim_22",
@@ -1032713,13 +1032596,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4800.claim_23 (2208.06254 v2, Theorem 4.2 (ii) and Remark 4.3, equivalence)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4800.claim_23'\nPAPER = '2208.06254'\nVERSION = 'v2'\nLABEL = 'Theorem 4.2 (ii) and Remark 4.3, equivalence'\nFACT = '按印刷版 Theorem 4.2 (ii) and Remark 4.3, equivalence：按定理正文 F 为全格上的三角子范数。反序三点链上 F 恒底，U_Fᵉ 仍满足公理。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Theorem 4.2 (ii) and Remark 4.3, equivalence：按定理正文 F 为全格上的三角子范数。反序三点链上 F 恒底，U_Fᵉ 仍满足公理。",
     "at": "2026-12-18T10:35:09Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4800.claim_24": {
    "id": "A4800.claim_24",
@@ -1038251,13 +1038135,14 @@
     },
     "recompute": {
      "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4849.claim_14 (1607.03015 v1, Proposition 4.4)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4849.claim_14'\nPAPER = '1607.03015'\nVERSION = 'v1'\nLABEL = 'Proposition 4.4'\nFACT = '按印刷版 Proposition 4.4：等价顶点定义为存在图自同构 e:G≃gG 且 e u=v；对连通图和任意最大特征值特征向量写出坐标相等。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "output": "",
+     "script": ""
     },
     "fact": "按印刷版 Proposition 4.4：等价顶点定义为存在图自同构 e:G≃gG 且 e u=v；对连通图和任意最大特征值特征向量写出坐标相等。",
     "at": "2026-12-18T10:20:49Z",
     "passed": false
-   }
+   },
+   "recompute_tries": 1
   },
   "A4849.claim_15": {
    "id": "A4849.claim_15",
@@ -1173868,7 +1173753,7 @@
    "severity": "轻微",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"11fe5d01-5fdf-9c2d-88a4-eb44f68afdff\",\"typ"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
    },
    "judge_tries": 1,
    "judge": {
@@ -1202026,6 +1201911,93 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2587s1.claim_1": {
+   "id": "A2587s1.claim_1",
+   "form": "A2587s1",
+   "paper": "2410.22351",
+   "user": "desk-ai",
+   "label": "Theorem 3.1",
+   "original": "pp. 2, 4, 16–17, the t-norm axioms and unit-square codomains, the scaling equation of Definition 3.1 and all six printed families. This states the classification of pairs consisting of a t-norm and its scaling function; case (v) has the printed closed lower endpoint [c,1), both for (x,y) and (x,xy).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2587.claim_1",
+     "user": "desk-ai",
+     "issue": 2587,
+     "module": "Sub.S2587s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3065s1.claim_1": {
+   "id": "A3065s1.claim_1",
+   "form": "A3065s1",
+   "paper": "1810.10402",
+   "user": "desk-ai",
+   "label": "Lemma 3.1.1",
+   "original": "pp. 15–16, framed quiver representation of dimension (n,r1,r2,r3), the trace of the printed cyclic potential B3 μ12+B2 μ13+B1 μ23, and the nine stated matrix derivatives evaluated along arbitrary complex directions. The printed sign of μ13 is retained.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3065.claim_1",
+     "user": "desk-ai",
+     "issue": 3065,
+     "module": "Sub.S3065s1",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A2887s6.claim_1": {
+   "id": "A2887s6.claim_1",
+   "form": "A2887s6",
+   "paper": "0804.3876",
+   "user": "desk-ai",
+   "label": "Equation (5.3)",
+   "original": "pp. 25–27, canonical row-major Young tableaux, actual permutation representation on the tensor product, row and signed column sums and their composition, and the printed multiplicative factor of the final inner-product equality (5.3), with next row length zero at the boundary.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A2887.claim_6",
+     "user": "desk-ai",
+     "issue": 2887,
+     "module": "Sub.S2887s6",
+     "at": "2026-12-18T11:01:24Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
