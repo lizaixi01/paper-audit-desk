@@ -14128,13 +14128,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\n# Orthonormal centered columns: use their coordinates in their span.\ny=(Q(2),Q(1));beta=(Q(1),Q(0));d=(Q(-2),Q(-1))\nr=tuple(a-b for a,b in zip(y,beta));C=max(map(abs,r))\nTdot=d[0]+abs(d[1]);Sdot=-2*sum(a*b for a,b in zip(r,d))\nslope=-Sdot/Tdot\nassert C==1 and Tdot==-1 and slope==6 and slope>2*C\nprint('C,Tdot,Sdot,slope',C,Tdot,Sdot,slope)\nprint(\"CONFIRMED\")\n",
+     "output": "C,Tdot,Sdot,slope 1 -1 6 6\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 10 · p.31 · aos183_xiv.tex lines 2356-2375：结点按新支撑开区间的左端刻画，d+ 读作 T 沿 d 的右导数，S 沿射线的右导数由引理 6 给出。原文只说任意方向，分母须非零。若将 d+ 限为正或把局部等式扩到跨越其他零点以后，都会改变结论。中心化正交二列，y=2x₁+x₂。t=1 是支撑变化点，b=(1,0)，d=(−2,−1)，右导 T′=−1，S′=6，斜率比 6>2。lrForward14 已证明 T′>0 时完整上界、取等支撑及局部二次式。仅前一范围有反例。",
+    "fact": "Lemma 10 取正交标准化两列，y=2x₀+x₁、Lasso 在 t=1 取系数(1,0)，方向(−2,−1) 的右侧 T 导数−1、S 导数6，印刷的负斜率6>2C=2。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3273.claim_3": {
@@ -17471,13 +17472,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nrho=Q(1,2)\n# Unit OLS progress, squared residual along its direction.\nrss=lambda t:(1-t)**2\ninitialGain=rss(Q(0))-rss(rho)\nfinalGain=rss(rho)-rss(Q(1))\nprinted=(1-rho*rho)/(rho*(2-rho))\nassert finalGain/initialGain==Q(1,3)\nassert printed==1 and finalGain!=printed*initialGain\nprint('increments',initialGain,finalGain,'actual ratio',finalGain/initialGain,'printed',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "increments 3/4 1/4 actual ratio 1/3 printed 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 LARS–OLS hybrid, equation (3.20) · p.16 · aos183_xiv.tex lines 1113-1131：保留原印 (1−ρ²)/(ρ(2−ρ)) 而非拟改 (1−ρ)²/(ρ(2−ρ))，R² 用中心化残差与总平方和。两根居中正交列，y=2x₁+x₂，ρ=1/2。左侧增益 1/5，右侧 3/5。lrCorrection 另证改作 (1−ρ)² 的公式，不混入原命题。",
+    "fact": "LARS–OLS hybrid 取步长比例ρ=1/2，按线段恒等式对残差平方直接计算，LARS 增益3/4、OLS 进一步增益1/4，比例1/3，印刷式却为1。分子应为(1−ρ)²。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3358.claim_61": {

@@ -14630,13 +14630,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\n# Two orthonormal centered columns and response x1. Active set contains just column 1.\nc=(Q(1),Q(0));C=max(map(abs,c));A=Q(1)\n# Eq (2.13), both signs of the inactive column have zero directional correlation.\ncandidates=[(C-c[1])/A,(C+c[1])/A]\ngamma=min(x for x in candidates if x>0);ols=C/A\nassert gamma==ols==1 and len([i for i,x in enumerate(c) if abs(x)==C])==1\nprint('first step',gamma,'OLS step',ols)\nprint(\"CONFIRMED\")\n",
+     "output": "first step 1 OLS step 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Figure 4 and (2.22), strict OLS comparison and last step · p.10 · aos183_xiv.tex lines 715-733：非最终步长度严格小于到同一列空间 OLS 的距离，比例给出步向量；全体列都已进入时取等达到 OLS。取两列居中正交且 y=x₁。第一步即达 OLS，尚未全入时严格比较失败。lrStrictUnless 证明下一点尚有非零相关时严格小于。",
+    "fact": "式(2.22)前后取正交标准化两列且 y=x₁。在首步仅一列活动，式(2.13)正候选步长均为1，OLS 步长也是1；未到全活动集的迭代已达到 OLS 投影。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3271.claim_55": {

@@ -9685,13 +9685,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import gcd\nn,h,C,D=2,1,1,-7\nassert n>0 and D<0 and C>0 and gcd(n//h-1,h)==1 and gcd(n,24)%h==0\nroots=[m for m in range(2*n*C) if (m*m-(D+4*C*C*(n//h)))%(4*n*C)==0]\nassert 1 in roots\n# Parity is all that matters, so enumerate all residue possibilities for every coefficient and r,s.\nfrom itertools import product\nvalues={(n*a*r*r+b*r*(n*s)+c*(n*s)**2)%2 for a,b,c,r,s in product(range(2),repeat=5)}\nassert values=={0} and C%2 not in values\nprint('root residues',roots,'quadratic form value residues mod2',values,'required C',C)\nprint(\"CONFIRMED\")\n",
+     "output": "root residues [1, 3] quadratic form value residues mod2 {0} required C 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 5 · p.21 · TeX 1136-1142 · 第21页两个定义写 nC 和 C，保留两种值。共轭坐标 y=hs 后除以 h，第二式仍要求 h 乘变换后取值等于 C。：两分支分别量化 n,C>0,D<0 及 h>0,h∣gcd(n,24),gcd(n/h−1,h)=1。mxMarked 用 y=hs′ 坐标并把多项式除 h，故取值等式为 h*mxVal=C。根和轨道用等价类型。若照证明改取 nC，不沿用本反例。a 未单独判伪。局部核验所得为b 取 n=2,h=C=1,D=−7，m=1 满足根式，标记向量的值必被 2 整除。 第21页两个定义写 nC 和 C，保留两种",
+    "fact": "Lemma 5(b) 取 n=2,h=C=1,D=−7，m=1 满足印刷根同余。原 Q=[2α,β,γ] 在标记坐标(r,2s)的值必为偶数，无法等于定义所要求的 C=1。需与 Q₂ 的 nC 缩放统一。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A2892.claim_43": {
@@ -16452,13 +16453,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nrho=Q(1,2)\n# Unit OLS progress, squared residual along its direction.\nrss=lambda t:(1-t)**2\ninitialGain=rss(Q(0))-rss(rho)\nfinalGain=rss(rho)-rss(Q(1))\nprinted=(1-rho*rho)/(rho*(2-rho))\nassert finalGain/initialGain==Q(1,3)\nassert printed==1 and finalGain!=printed*initialGain\nprint('increments',initialGain,finalGain,'actual ratio',finalGain/initialGain,'printed',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "increments 3/4 1/4 actual ratio 1/3 printed 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 LARS–OLS hybrid, equation (3.20) · p.16 · aos183_xiv.tex lines 1113-1131：保留原印 (1−ρ²)/(ρ(2−ρ)) 而非拟改 (1−ρ)²/(ρ(2−ρ))，R² 用中心化残差与总平方和。两根居中正交列，y=2x₁+x₂，ρ=1/2。左侧增益 1/5，右侧 3/5。lrCorrection 另证改作 (1−ρ)² 的公式，不混入原命题。",
+    "fact": "LARS–OLS hybrid 取步长比例ρ=1/2，按线段恒等式对残差平方直接计算，LARS 增益3/4、OLS 进一步增益1/4，比例1/3，印刷式却为1。分子应为(1−ρ)²。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3271.claim_56": {
@@ -19504,13 +19506,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\n# Two orthonormal centered columns and response x1. Active set contains just column 1.\nc=(Q(1),Q(0));C=max(map(abs,c));A=Q(1)\n# Eq (2.13), both signs of the inactive column have zero directional correlation.\ncandidates=[(C-c[1])/A,(C+c[1])/A]\ngamma=min(x for x in candidates if x>0);ols=C/A\nassert gamma==ols==1 and len([i for i,x in enumerate(c) if abs(x)==C])==1\nprint('first step',gamma,'OLS step',ols)\nprint(\"CONFIRMED\")\n",
+     "output": "first step 1 OLS step 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Figure 4 and (2.22), strict OLS comparison and last step · p.10 · aos183_xiv.tex lines 715-733：非最终步长度严格小于到同一列空间 OLS 的距离，比例给出步向量；全体列都已进入时取等达到 OLS。取两列居中正交且 y=x₁。第一步即达 OLS，尚未全入时严格比较失败。lrStrictUnless 证明下一点尚有非零相关时严格小于。",
+    "fact": "式(2.22)前后取正交标准化两列且 y=x₁。在首步仅一列活动，式(2.13)正候选步长均为1，OLS 步长也是1；未到全活动集的迭代已达到 OLS 投影。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3358.claim_38": {

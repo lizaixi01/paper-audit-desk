@@ -26563,13 +26563,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\ntau=Q(1,3);X=-1;Y=0\n# Y is identically zero, hence it is tau-subgaussian.\nEx=Q(X);EX2=Q(X*X);sd=0\nmiddle=Ex+(tau+3*tau*tau)\nright=Ex+(sd+Ex)*(tau+3*tau*tau)\nassert EX2==1 and middle==Q(-1,3) and right==Q(-5,3) and middle>right\nprint(middle,right)\nprint(\"CONFIRMED\")\n",
+     "output": "-1/3 -5/3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.10 (Expected Product with Exponential in Subgaussian, as printed)：按印刷原文形式化为两条不等式的合取。该命题按字面为假：取常数随机变量 X ≡ -1, Y ≡ 0, τ = 1/3（Y 显然 1/3-subgaussian），则 E[X] = -1, Var(X) = 0, √(E[X²]) = 1，第二条不等式退化为 -1 + 1·(2/3) ≤ -1 + (0 + (-1))·(2/3)，即 -1/3 ≤ -5/3，矛盾。根因是作者误将 √(E[X²]) ≤ √(Var X) + |E[X]| 写成",
+    "fact": "取 X 恒−1、Y 恒0、τ=1/3。Y 满足次高斯条件，链式不等式中项−1/3、右项−5/3，均值需加绝对值。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3635.claim_19": {

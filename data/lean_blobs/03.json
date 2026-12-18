@@ -21810,13 +21810,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nV=range(8)\nd=lambda a,b:bin(a^b).count(\"1\")\npairs={frozenset((a,a^7)) for a in V}\nassert len(pairs)==4\n# Cube is a 2-fold cover of K4; between each two fibers is a matching.\nfor A,B in combinations(pairs,2):\n assert all(sum(d(a,b)==1 for b in B)==1 for a in A)\nfor h in range(4):\n stats=set()\n for a,b in [(a,b) for a in V for b in V if d(a,b)==h]:\n  stats.add(tuple(sum(d(b,c)==1 and d(a,c)==j for c in V) for j in range(4)))\n assert len(stats)==1\nE2=[(a,b) for a,b in combinations(V,2) if d(a,b)==2]\nassert all(bin(a).count(\"1\")%2==bin(b).count(\"1\")%2 for a,b in E2)\nassert len(E2)==12\nprint('antipodal 2-cover fibers',pairs,'distance-2 edges',len(E2),'two K4 components')\nprint(\"CONFIRMED\")\n",
+     "output": "antipodal 2-cover fibers {frozenset({0, 7}), frozenset({3, 4}), frozenset({2, 5}), frozenset({1, 6})} distance-2 edges 12 two K4 components\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 5.4：若 X 是完全图 K_n 的距离正则 (n, 2, c)-覆盖（即 K_n 的 2-重覆盖且为直径 3、相交数组 {n-1, c, 1; 1, c, n-1} 的距离正则图），则其距离 2 图 X_2 也是 K_n 的距离正则 (n, 2, c')-覆盖（直径 3、相交数组 {n-1, c', 1; 1, c', n-1}）且 δ(X_2) = n - 2c' - 2 = -(n - 2c - 2) = -δ(X)。该印刷版命题为假（遗漏了 X 非二部图 / c' > 0 的假设）：取 3-维超立方体 Q_3（8 顶点，为 K_4 的距离正则 (4, ",
+    "fact": "Proposition 5.4 取三维立方体，核对距离正则及四个反极二元纤维；每两纤维间为匹配。其距离2的图按 Hamming 重量奇偶分为两个 K₄，故非连通。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3528.claim_8": {
