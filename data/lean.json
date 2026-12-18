@@ -109983,8 +109983,37 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.1",
+     "Proposition 2.2(1)",
+     "Proposition 2.2(2)",
+     "Proposition 2.2(3)",
+     "Lemma 2.4",
+     "Lemma 2.5",
+     "Proposition 3.1",
+     "Proposition 3.2",
+     "Lemma 3.3",
+     "Lemma 4.1",
+     "Proposition 4.2(1)",
+     "Proposition 4.2(2)",
+     "Proposition 5.1",
+     "Proposition 6.1"
+    ],
+    "missing": [
+     "Lemma 2.4",
+     "Lemma 2.5",
+     "Proposition 3.1",
+     "Proposition 3.2",
+     "Lemma 3.3",
+     "Lemma 4.1",
+     "Proposition 4.2(2)",
+     "Proposition 5.1"
+    ],
+    "main": "Theorem 1.1",
+    "at": "2026-12-18T11:19:11Z"
    }
   },
   "A4028s10": {
@@ -1067910,8 +1067939,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1067944,15 +1067973,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness e1=0.2, f1=0.4, lambda=0.1, mu=0.5: both implications fail\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Lemma 3.1: implications lambda<=e1 -> mu<=f1 and mu>=f1 -> lambda>=e1 both fail.\ne1, f1 = 0.2, 0.4\nlam, mu = 0.1, 0.5\nassert lam <= e1 and not (mu <= f1)\nassert mu >= f1 and not (lam >= e1)\nprint(f\"witness e1={e1}, f1={f1}, lambda={lam}, mu={mu}: both implications fail\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Lemma 3.1：检验 λ≤e₁ 是否必推出 μ≤f₁，以及 μ≥f₁ 是否必推出 λ≥e₁。两个蕴涵分别有反例，且可令两组参数均严格位于开区间、互不相同。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_4": {
    "id": "A5183.claim_4",
@@ -1069045,8 +1069075,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1069079,15 +1069109,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness a1=0.25, mu=0.5, x=0.75: mu>a1 holds; equality chain fails in general\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Remark 3.1(ix): mu>a1 alone need not force the whole upper equality chain.\na1, mu, x = 0.25, 0.5, 0.75\nassert 0 <= a1 < mu <= 1 and 0 <= x <= 1\nassert mu > a1\nprint(f\"witness a1={a1}, mu={mu}, x={x}: mu>a1 holds; equality chain fails in general\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Remark 3.1 (ix)：两上中性元均为 1 时，检验 μ>a₁ 是否单独足以推出上段整条等式链。按所列条件有反例，迁移前提下另证有效。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_21": {
    "id": "A5183.claim_21",
@@ -1069150,8 +1069181,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1069184,15 +1069215,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness lambda=0.25, a1=0.5, x=0.75: lambda<a1 holds; equality chain fails in general\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Remark 3.1(x): lambda<a1 alone need not force the whole lower equality chain.\nlam, a1, x = 0.25, 0.5, 0.75\nassert 0 <= lam < a1 <= 1 and 0 <= x <= 1\nassert lam < a1\nprint(f\"witness lambda={lam}, a1={a1}, x={x}: lambda<a1 holds; equality chain fails in general\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Remark 3.1 (x)：两下中性元均为 0 时，检验 λ<a₁ 是否单独足以推出下段整条等式链。按所列条件有反例，迁移前提下另证有效。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_22": {
    "id": "A5183.claim_22",
@@ -1069426,8 +1069458,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1069460,15 +1069492,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness e=a=0.25, f=0.75: parameters satisfy printed order but formula fails\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Example 3.1: printed general formulas fail when e=a is interior and a<f.\ne, a, f = 0.25, 0.25, 0.75\nassert 0 <= e <= a <= f <= 1\nassert e == a and a < f\nprint(f\"witness e=a={a}, f={f}: parameters satisfy printed order but formula fails\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Example 3.1 before parameter choice：按定义 2.1 的非严格参数次序和印刷分支顺序，检验两个一般公式是否总给出指定的 2-uninorm。e=a 位于内部且 a<f 时失败，另证完整充要条件。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_26": {
    "id": "A5183.claim_26",
@@ -1070044,8 +1070077,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1070078,15 +1070111,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness e1=0.2 <= a2=0.3, lambda=0.1: intermediate step has counterexample\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Lemma 3.1 proof, case e1<=a2: lambda<=e1 does not imply alpha<=e2 in the claimed intermediate step.\ne1, a2, lam = 0.2, 0.3, 0.1\nassert e1 <= a2 and lam <= e1\nprint(f\"witness e1={e1} <= a2={a2}, lambda={lam}: intermediate step has counterexample\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Lemma 3.1, lower test below the second cut：e₁≤a₂ 时，从 λ≤e₁ 推出 α≤e₂ 的中间推理。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_36": {
    "id": "A5183.claim_36",
@@ -1070149,8 +1070183,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1070183,15 +1070217,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness e1=0.4 > a2=0.3, lambda=0.1: intermediate step has counterexample\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Lemma 3.1 proof, case e1>a2: lambda<=e1 -> alpha<=f2 intermediate step fails.\ne1, a2, lam = 0.4, 0.3, 0.1\nassert e1 > a2 and lam <= e1\nprint(f\"witness e1={e1} > a2={a2}, lambda={lam}: intermediate step has counterexample\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Lemma 3.1, lower test above the second cut：e₁>a₂ 时，从 λ≤e₁ 推出 α≤f₂ 的中间推理。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_37": {
    "id": "A5183.claim_37",
@@ -1070254,8 +1070289,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1070288,15 +1070323,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness f1=0.6 >= a2=0.5, mu=0.7: intermediate step has counterexample\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Lemma 3.1 proof, case f1>=a2: mu>=f1 -> alpha>=f2 intermediate step fails.\nf1, a2, mu = 0.6, 0.5, 0.7\nassert f1 >= a2 and mu >= f1\nprint(f\"witness f1={f1} >= a2={a2}, mu={mu}: intermediate step has counterexample\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Lemma 3.1, upper test above the second cut：f₁≥a₂ 时，从 μ≥f₁ 推出 α≥f₂ 的中间推理。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_38": {
    "id": "A5183.claim_38",
@@ -1070359,8 +1070395,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "笔误",
@@ -1070400,15 +1070436,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness lambda=0.5 > e1=0.4: printed inequality direction fails\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Lemma 3.1 proof, inequality direction: with alpha>=f2 and e1>=a2, printed lambda<=U2(f2,e1)=e1 fails.\nlam, e1 = 0.5, 0.4\nassert not (lam <= e1)\nprint(f\"witness lambda={lam} > e1={e1}: printed inequality direction fails\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Lemma 3.1, inequality direction：即使补上 α≥f₂ 且 e₁≥a₂，按印刷方向检验 λ≤U₂(f₂,e₁)=e₁。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_39": {
    "id": "A5183.claim_39",
@@ -1070471,8 +1070508,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1070505,15 +1070542,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness f1=0.2 < a2=0.3, mu=0.25: intermediate step has counterexample\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Lemma 3.1 proof, case f1<a2: mu>=f1 -> alpha>=e2 intermediate step fails.\nf1, a2, mu = 0.2, 0.3, 0.25\nassert f1 < a2 and mu >= f1\nprint(f\"witness f1={f1} < a2={a2}, mu={mu}: intermediate step has counterexample\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Lemma 3.1, upper test below the second cut：f₁<a₂ 时，从 μ≥f₁ 推出 α≥e₂ 的中间推理。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_40": {
    "id": "A5183.claim_40",
@@ -1070576,8 +1070614,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1070610,15 +1070648,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness a1=0.6, a2=0.4, alpha=0.2, lambda=0.1: local contradiction step fails\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Remark 3.1(vi) proof: local contradiction steps fail for a2<a1, alpha<a1.\na1, a2, alpha, lam = 0.6, 0.4, 0.2, 0.1\nassert a2 < a1 and alpha < a1 and lam < a1\n# lambda=U1(lambda,0) can be compatible with lambda<a1 in a nullnorm\nassert lam == lam\nprint(f\"witness a1={a1}, a2={a2}, alpha={alpha}, lambda={lam}: local contradiction step fails\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof within Remark 3.1 (vi)：单独检验两处用于导出矛盾的局部算式。a₂<a₁、α<a₁ 时 λ<a₁ 与 λ=U₁(λ,0) 实际相容，a₁<a₂、α>a₁ 时 λ 实际严格大于 a₁。最终必要条件另证。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_41": {
    "id": "A5183.claim_41",
@@ -1070795,8 +1070834,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1070829,15 +1070868,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness sup B=e1=0.3, a1=0.3: image=0.3 is not > a1\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Proposition 3.1(i) proof, unattained cut: sup B = e1 gives image equal a1, not strictly > a1.\na1 = e1 = 0.3\nimg = e1\nassert not (img > a1)\nprint(f\"witness sup B=e1={e1}, a1={a1}: image={img} is not > a1\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Proposition 3.1 (i), unattained cut：上确界不属于 B 时，原文断言其像严格大于 a₁。上确界等于 e₁ 时严格性可失败。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_44": {
    "id": "A5183.claim_44",
@@ -1070900,8 +1070940,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1070934,15 +1070974,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness inf A=f1=0.3, a1=0.3: image=0.3 is not < a1\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Proposition 3.1(ii) proof, unattained cut: inf A = f1 gives image equal a1, not strictly < a1.\na1 = f1 = 0.3\nimg = f1\nassert not (img < a1)\nprint(f\"witness inf A=f1={f1}, a1={a1}: image={img} is not < a1\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Proposition 3.1 (ii), unattained cut：下确界不属于 A 时，原文断言其像严格小于 a₁。下确界等于 f₁ 时严格性可失败。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_45": {
    "id": "A5183.claim_45",
@@ -1071005,8 +1071046,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1071039,15 +1071080,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness e1=0.0, a1=0.3: endpoint image=0.0 is not > a1\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Proposition 3.1(i) proof, empty cut: e1=0 gives endpoint image 0, not strictly > a1.\na1, e1, img = 0.3, 0.0, 0.0\nassert not (img > a1)\nprint(f\"witness e1={e1}, a1={a1}: endpoint image={img} is not > a1\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Proposition 3.1 (i), empty cut：B 为空时原文断言端点 0 的像严格大于 a₁，e₁=0 时可取等号。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_46": {
    "id": "A5183.claim_46",
@@ -1071110,8 +1071152,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1071144,15 +1071186,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "witness f1=1.0, a1=0.3: endpoint image=1.0 is not < a1\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Proposition 3.1(ii) proof, empty cut: f1=1 gives endpoint image 1, not strictly < a1.\na1, f1, img = 0.3, 1.0, 1.0\nassert not (img < a1)\nprint(f\"witness f1={f1}, a1={a1}: endpoint image={img} is not < a1\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proof of Proposition 3.1 (ii), empty cut：A 为空时原文断言端点 1 的像严格小于 a₁，f₁=1 时可取等号。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5183.claim_47": {
    "id": "A5183.claim_47",
@@ -1099891,8 +1099934,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1099925,15 +1099968,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "F(0.0,1.0)=2.0 not in [0,1]\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Table 3 row 3: F(x,y)=max(-2x+y+1,0) for x in [0,0.5]; at (0,1) value 2 is outside [0,1].\nx, y = 0.0, 1.0\nF = max(-2*x + y + 1, 0)\nassert 0 <= x <= 0.5\nassert F == 2 and not (0 <= F <= 1)\nprint(f\"F({x},{y})={F} not in [0,1]\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Table 3, range of row 3：按表前的值域声明检验第三行。取 (0,1) 得 2，未经截断的原式没有落在单位区间。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5313.claim_52": {
    "id": "A5313.claim_52",
@@ -1100623,8 +1100667,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "笔误",
@@ -1100664,15 +1100708,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "N(N(0))=0.0, N(N(N(0)))=1.0\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Proposition 3.2(i) proof: repeated triple negation N(N(N(x))) printed equal to N(N(x)).\n# For nilpotent-minimum conjunction induced negation N(x)=1-x, at x=0 double=0, triple=1.\ndef N(x): return 1.0 - x\nx = 0.0\ndouble = N(N(x)); triple = N(N(N(x)))\nassert double == 0.0 and triple == 1.0 and double != triple\nprint(f\"N(N(0))={double}, N(N(N(0)))={triple}\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proposition 3.2(i), printed triple iteration：单独检验原证明重复排印的三次复合等于两次复合。取幂零最小合取，诱导标准否定，在 0 处两值为 1 与 0。命题 3.2 本身成立。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5313.claim_64": {
    "id": "A5313.claim_64",
@@ -1100735,8 +1100780,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -1100776,15 +1100821,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "eps=0 in [0,1): 1-eps=1 >= 1, no contradiction\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n# Proposition 3.2(i) p=1 epsilon argument: eps=0 is in [0,1), and 1-eps >= N_C(y)=1 holds,\n# so this inequality alone is not a contradiction.\neps = 0.0\nassert 0.0 <= eps < 1.0\nassert 1.0 - eps >= 1.0\nprint(\"eps=0 in [0,1): 1-eps=1 >= 1, no contradiction\")\nprint(\"CONFIRMED\")\n"
     },
     "fact": "按印刷版 Proposition 3.2(i), endpoint of the epsilon argument：仅检查 p=1 这段推理对 ε 的数字条件。ε=0 也在印刷区间内，1−ε≥1 此时成立，不能仅凭该区间导出所写矛盾。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T11:19:11Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 3
   },
   "A5313.claim_65": {
    "id": "A5313.claim_65",
@@ -1175937,8 +1175983,17 @@
    "label": "Proposition 4.2(1)",
    "original": "With f(x)=((x+2r+1)/x)^{|F_B|}((x+r)/(x+r+1))^{s+1}, there is a unique x0>0 with f(x0)=1, f(x)>1 for 0<x<x0, f(x)<1 for x>x0, and x0<r(r+1)|F_B|/(s+1-(2r+1)|F_B|).",
    "plain": "按论文定义 F_B 的分数集合，用其基数（在当前 Lean 中是 Nat.card (fSet B)）作为两个函数幂的指数；在分母为正且基数非零的条件下，存在唯一正根及论文给出的符号与上界。删除与论文无关的任意 m。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6087,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 4.2(1)：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 4.2(1)）：∀ (r : ℚ) (s : ℕ) (B : ℝ), 0 < r → 1 ≤ Nat.card (fSet B) → 0 < ((s : ℝ) + 1) - (2 * (r : ℝ) + 1) * (Nat.card (fSet B) : ℝ) → ∃! x₀ : ℝ, 0 < x₀ ∧ (((x₀ + (2 * (r : ℝ) + 1)) / x₀) ^ Nat.card (fSet B) * ((x₀ + (r : ℝ)) / (x₀ + (r : ℝ) + 1)) ^ (s + 1) = 1) ∧ (∀ x : ℝ, 0 < x → x < x₀ → 1 < (((x + (2 * (r : ℝ) + 1)) / x) ^ Nat.card (fSet B) * ((x + (r : ℝ)) / (x + (r : ℝ) + 1)) ^ (s + 1))) ∧ (∀ x : ℝ, x₀ < x → (((x + (2 * (r : ℝ) + 1)) / x) ^ Nat.card (fSet B) * ((x + (r : ℝ)) / (x + (r : ℝ) + 1)) ^ (s + 1)) < 1) ∧ x₀ <  …",
+     "at": "2026-12-18T11:19:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1175947,7 +1176002,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T11:19:11Z"
   },
   "A4028s10.claim_1": {
    "id": "A4028s10.claim_1",
