@@ -48404,7 +48404,17 @@
   },
   "A6104.claim_13": {
    "original": "For any finite subset E of a projective space P satisfying the printed line axioms, the collection {E∩S : S is a subspace of P} has the structure of a matroid.",
-   "plain": "projective flat 的 covering 条件必须对所有包含 F 的平坦集检查最小性，不能将候选 G' 限制为还含指定点 p；所用条件为 F⊊G'⊆G→G'=G。"
+   "plain": "projective flat 的 covering 条件必须对所有包含 F 的平坦集检查最小性，不能将候选 G' 限制为还含指定点 p；所用条件为 F⊊G'⊆G→G'=G。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6104,
+     "verdict": "problem",
+     "note": "The paper says “A projective space P is a set with distinguished subsets, called lines” and then “For any finite subset E of P, the collection of sets of the form E ∩ S has the structure of a matroid.” It imposes finiteness only on E, not on P, the individual lines, or the collection of lines. The Lean file instead uses `lines : Finset (Finset P)`, requiring both every line and the entire line family to be finite, so it excludes ordinary infinite projective spaces such as real or complex projective planes and is strictly weaker than the printed statement.",
+     "readback": "Let lines be a finite collection of finite subsets of a type P such that every line contains at least three distinct points, every pair of distinct points lies on a unique line, and the printed projective-plane intersection implication holds for four distinct points with no three collinear. For every finite subset E of P, the sets E ∩ S, where S is line-closed, contain E and ∅, are closed under intersection, and satisfy the unique covering property for adding a point of E.",
+     "at": "2026-12-18T18:02:04Z"
+    }
+   ]
   },
   "A3236s1.claim_1": {
    "original": "Let \\((\\mathcal{C},\\otimes,\\mathbf{1})\\) be a monoidal category, then 1. For any rigid object \\(M\\) in \\(\\mathcal{C}\\) the functors \\(M\\otimes -,\\ -\\otimes M:\\mathcal{C}\\rightarrow \\mathcal{C}\\) are exact."

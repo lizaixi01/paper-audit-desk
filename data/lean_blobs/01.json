@@ -12949,13 +12949,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Counterexample parameter: n = 2\nLHS = W_21 = -132705221399353\nRHS = -sum_{k=0}^{7} binom(21,3k) W_{3k} = 0\nLHS - RHS = -132705221399353\nThe printed equality fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial, comb\n\n# Paper's definition:\n#   sum_{m>=0} W_m t^m/m! = 1 / (sum_{l>=0} t^(3l)/(3l)!)\n#\n# We invert the denominator power series exactly up to degree 21 and\n# recover W_m = m! * [t^m] inverse.\n\nn = 2\ndegree = 9 * n + 3          # 21\nW = []\n\nD = [Fraction(0, 1) for _ in range(degree + 1)]\nl = 0\nwhile 3 * l <= degree:\n    D[3 * l] = Fraction(1, factorial(3 * l))\n    l += 1\n\ninv = [Fraction(0, 1) for _ in range(degree + 1)]\ninv[0] = Fraction(1, 1)     # D[0] = 1\nfor m in range(1, degree + 1):\n    inv[m] = -sum(D[j] * inv[m - j] for j in range(1, m + 1))\n\nfor m in range(degree + 1):\n    value = inv[m] * factorial(m)\n    if value.denominator != 1:\n        raise RuntimeError(\"non-integral W value\")\n    W.append(value.numerator)\n\n# Printed recurrence for n >= 2:\n# W_{9n+3} = - sum_{k=0}^{3n+1} binom(9n+3, 3k) W_{3k}.\nlhs = W[9 * n + 3]\nrhs_sum = sum(comb(9 * n + 3, 3 * k) * W[3 * k]\n              for k in range(3 * n + 2))\nrhs = -rhs_sum\n\nprint(f\"Counterexample parameter: n = {n}\")\nprint(f\"LHS = W_{9*n+3} = {lhs}\")\nprint(f\"RHS = -sum_{{k=0}}^{{{3*n+1}}} binom({9*n+3},3k) W_{{3k}} = {rhs}\")\nprint(f\"LHS - RHS = {lhs - rhs}\")\nprint(\"The printed equality fails on this instance.\"\n      if lhs != rhs else \"The printed equality holds on this instance.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第 3 节 Theorem 4 的证明中的 W_{9n+3} 递推式，在 n=2 时，W_{21} 的右端值 -∑_{k=0}^{7} C(21,3k)W_{3k} 为 0，左端实际值为 -132705221399353。",
     "at": "2026-12-18T17:54:57Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T18:02:04Z"
    }
   },
   "A3244.claim_30": {
