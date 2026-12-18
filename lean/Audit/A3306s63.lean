@@ -4,22 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3306s63
 
-def PositiveNat : Type := {x : ℕ // 0 < x}
+open scoped PowerSeries
 
-noncomputable def lehmerSeries (r : PositiveNat) : PowerSeries ℂ :=
-  PowerSeries.mk fun n =>
-    if r.val ∣ n then ((Nat.factorial n : ℂ))⁻¹ else 0
+noncomputable def cubicSeries : ℚ⟦X⟧ :=
+  PowerSeries.mk (fun k => ((3 * k).factorial : ℚ)⁻¹)
 
-noncomputable def lehmerEulerNumber (n : ℕ) : ℂ :=
-  (Nat.factorial n : ℂ) * (lehmerSeries ⟨3, by decide⟩).coeff n
+noncomputable def exponentialSeries : ℂ⟦X⟧ :=
+  PowerSeries.mk (fun k => (k.factorial : ℂ)⁻¹)
 
-noncomputable def generalizedLehmerEulerNumber
-    (r : PositiveNat) (α : PositiveNat) (n : ℕ) : ℂ :=
-  (Nat.factorial n : ℂ) * (((lehmerSeries r)⁻¹) ^ α.val).coeff n
+noncomputable def cubicEulerNumber (n : ℕ) : ℤ :=
+  if n % 3 = 0 then
+    (((3 * (n / 3)).factorial : ℚ) * PowerSeries.coeff (n / 3) cubicSeries⁻¹).num
+  else 0
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ n : ℕ,
-    lehmerEulerNumber n =
-      generalizedLehmerEulerNumber ⟨1, by decide⟩ ⟨1, by decide⟩ n
+  ∀ n : ℕ, (cubicEulerNumber n : ℂ) =
+    (n.factorial : ℂ) * PowerSeries.coeff n exponentialSeries⁻¹
 
 end Audit.A3306s63
