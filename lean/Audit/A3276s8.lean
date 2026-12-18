@@ -4,26 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3276s8
 
-def closedNeighborhood {V : Type*} (G : SimpleGraph V) (S : Finset V) : Set V :=
-  (S : Set V) ∪ {u : V | ∃ v ∈ S, G.Adj u v}
+open scoped Classical
 
-def isolatingSet {V : Type*} (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∀ u v : V, u ∉ closedNeighborhood G S → v ∉ closedNeighborhood G S → ¬ G.Adj u v
+noncomputable def degree {V : Type} [Fintype V] (G : SimpleGraph V) (u : V) : ℕ := by
+  classical
+  exact (Finset.univ.filter fun v => G.Adj u v).card
 
-noncomputable def isolationNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
-  sInf {k : ℕ | ∃ S : Finset V, isolatingSet G S ∧ S.card = k}
+def outsideClosed {V : Type} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
+  u ∉ S ∧ ∀ v ∈ S, ¬ G.Adj u v
 
-noncomputable def degreeOf {V : Type*} (G : SimpleGraph V) (v : V) : ℕ :=
-  Nat.card {u : V // G.Adj v u}
+def isolates {V : Type} [DecidableEq V] (G : SimpleGraph V) (S : Finset V) : Prop :=
+  ∀ u v, outsideClosed G S u → outsideClosed G S v → ¬ G.Adj u v
 
-noncomputable def minimumDegree {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  ⨅ v : V, degreeOf G v
+noncomputable def isolationNumber {V : Type} [DecidableEq V] (G : SimpleGraph V) : ℕ :=
+  sInf { k : ℕ | ∃ S : Finset V, S.card = k ∧ isolates G S }
 
-def complGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph V :=
-  Gᶜ
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (V : Type*) [Fintype V] (G : SimpleGraph V),
-    minimumDegree G ≤ 1 → isolationNumber (complGraph G) = 1
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) (δ : ℕ),
+    (∀ v, δ ≤ degree G v) → (∃ v, degree G v = δ) → δ ≤ 1 →
+    isolationNumber Gᶜ = 1
 
 end Audit.A3276s8
