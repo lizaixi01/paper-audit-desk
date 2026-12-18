@@ -4,63 +4,51 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s49
 
-open Filter
+open Finset
+open scoped BigOperators Classical
 
-open Classical in
-noncomputable def deltaD (n d : ℕ) (ff : Set (Finset (Fin n))) : ℕ :=
-  sInf {c : ℕ | ∃ S : Finset (Fin n), S.card = d ∧
-    c = {F : Finset (Fin n) | F ∈ ff ∧ S ⊆ F}.ncard}
+def uniformSets (R : Finset ℕ) (k : ℕ) := R.powersetCard k
 
-open Classical in
-noncomputable def isFracMatch (n : ℕ) (ff : Set (Finset (Fin n))) (w : Finset (Fin n) → ℝ) : Prop :=
-  (∀ F ∈ ff, 0 ≤ w F ∧ w F ≤ 1) ∧
-  ∀ v : Fin n,
-    (∑ F ∈ Finset.univ, if F ∈ ff ∧ v ∈ F then w F else 0) ≤ 1
+def fractionalMatching (n : ℕ) (F : Finset (Finset ℕ)) (w : Finset ℕ → ℝ) : Prop :=
+  (∀ A ∈ F, 0 ≤ w A ∧ w A ≤ 1) ∧ (∀ A, A ∉ F → w A = 0) ∧
+    ∀ i ∈ Icc 1 n, (∑ A ∈ F.filter (fun A => i ∈ A), w A) ≤ 1
 
-open Classical in
-noncomputable def sizeW (n : ℕ) (ff : Set (Finset (Fin n))) (w : Finset (Fin n) → ℝ) : ℝ :=
-  ∑ F ∈ Finset.univ, if F ∈ ff then w F else 0
+noncomputable def largestFractionalMatching (n : ℕ) (F : Finset (Finset ℕ)) :=
+  sSup {z : ℝ | ∃ w, fractionalMatching n F w ∧ z = ∑ A ∈ F, w A}
 
-open Classical in
-noncomputable def nuStar (n : ℕ) (ff : Set (Finset (Fin n))) : ℝ :=
-  sSup {r : ℝ | ∃ w : Finset (Fin n) → ℝ, isFracMatch n ff w ∧ r = sizeW n ff w}
+noncomputable def minimumDegree (R : Finset ℕ) (d : ℕ) (F : Finset (Finset ℕ)) :=
+  if h : (R.powersetCard d).Nonempty then
+    (R.powersetCard d).inf' h (fun S => (F.filter fun A => S ⊆ A).card)
+  else 0
 
-open Classical in
-noncomputable def mstarD (n k d s : ℕ) : ℕ :=
-  sSup {c : ℕ | ∃ ff : Set (Finset (Fin n)),
-    (∀ F ∈ ff, F.card = k) ∧ nuStar n ff < (s : ℝ) + 1 ∧ c = deltaD n d ff}
+noncomputable def extremalDegree (n k d : ℕ) (z : ℝ) :=
+  (@Finset.filter _ (fun F => largestFractionalMatching n F < z+1) (Classical.decPred _)
+    (uniformSets (Icc 1 n) k).powerset).sup (minimumDegree (Icc 1 n) d)
 
-open Classical in
-noncomputable def cstar (k d : ℕ) (y : ℝ) : ℝ :=
-  Filter.limsup (fun n : ℕ =>
-    (mstarD n k d (Nat.floor (y * (n : ℝ))) : ℝ) /
-      ((Nat.choose (n - d) (k - d)) : ℝ)) Filter.atTop
+noncomputable def fractionalDensity (k d : ℕ) (x : ℝ) :=
+  Filter.limsup (fun n : ℕ => (extremalDegree n k d (x*(n:ℝ)):ℝ) /
+    ((Nat.choose (n-d) (k-d):ℕ):ℝ)) Filter.atTop
 
-open Classical in
-noncomputable def claim_1 : Prop :=
-  ∀ (k d : ℕ), d ≤ k - 1 →
-    ∀ x : ℝ, 0 ≤ x → x < 1 / (k : ℝ) →
-      ∀ ε : ℝ, 0 < ε → x + ε < 1 / (k : ℝ) →
-        ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
-          ∀ ff : Set (Finset (Fin n)), (∀ F ∈ ff, F.card = k) →
-            (deltaD n d ff : ℝ) >
-              (cstar k d (x + ε) + ε) * ((Nat.choose (n - d) (k - d)) : ℝ) →
-            ∃ R : ℕ → Finset (Fin n),
-              ∃ ov or : ℕ → ℝ,
-                Tendsto ov atTop (nhds 0) ∧ Tendsto or atTop (nhds 0) ∧
-                (∀ v : Fin n,
-                  ({i : ℕ | i < Nat.ceil ((n : ℝ) ^ (11 / 10)) ∧ v ∈ R i}.ncard : ℝ) =
-                    (1 + ov n) * (n : ℝ) ^ (1 / 5)) ∧
-                (∀ u v : Fin n, u ≠ v →
-                  {i : ℕ | i < Nat.ceil ((n : ℝ) ^ (11 / 10)) ∧
-                    u ∈ R i ∧ v ∈ R i}.ncard ≤ 2) ∧
-                (∀ F ∈ ff,
-                  {i : ℕ | i < Nat.ceil ((n : ℝ) ^ (11 / 10)) ∧ F ⊆ R i}.ncard ≤ 1) ∧
-                (∀ i : ℕ, i < Nat.ceil ((n : ℝ) ^ (11 / 10)) →
-                  ((R i).card : ℝ) = (1 + or n) * (n : ℝ) ^ (1 / 10)) ∧
-                (∀ i : ℕ, i < Nat.ceil ((n : ℝ) ^ (11 / 10)) →
-                  (deltaD n d {F : Finset (Fin n) | F ∈ ff ∧ F ⊆ R i} : ℝ) ≥
-                    (cstar k d (x + ε) + ε / 2) *
-                      ((Nat.choose ((R i).card - d) (k - d)) : ℝ))
+def within (η a b : ℝ) : Prop := (1-η)*a ≤ b ∧ b ≤ (1+η)*a
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (k d : ℕ) (x : ℝ), 1 ≤ k → d ≤ k-1 → 0 ≤ x → x < 1/(k:ℝ) →
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →
+      ∀ η : ℝ, 0 < η → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
+      ∀ F : Finset (Finset ℕ), F ⊆ uniformSets (Icc 1 n) k →
+        (fractionalDensity k d (x+ε)+ε)*((Nat.choose (n-d) (k-d):ℕ):ℝ) <
+            (minimumDegree (Icc 1 n) d F:ℝ) →
+        ∃ R : Fin (Nat.floor ((n:ℝ)^((11:ℝ)/10))) → Finset ℕ,
+          (∀ v ∈ Icc 1 n,
+            within η ((n:ℝ)^((2:ℝ)/10)) ((univ.filter (fun i => v ∈ R i)).card:ℝ)) ∧
+          (∀ i, R i ⊆ Icc 1 n) ∧
+          (∀ A ∈ F, (univ.filter (fun i => A ⊆ R i)).card ≤ 1) ∧
+          (∀ u ∈ Icc 1 n, ∀ v ∈ Icc 1 n, u ≠ v →
+            (univ.filter (fun i => u ∈ R i ∧ v ∈ R i)).card ≤ 2) ∧
+          (∀ i, within η ((n:ℝ)^((1:ℝ)/10)) ((R i).card:ℝ)) ∧
+          (∀ i, (fractionalDensity k d (x+ε)+ε/2)*
+            ((Nat.choose ((R i).card-d) (k-d):ℕ):ℝ) ≤
+            (minimumDegree (R i) d (F.filter (fun A => A ⊆ R i)):ℝ))
 
 end Audit.A3526s49

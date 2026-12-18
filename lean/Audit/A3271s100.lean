@@ -4,37 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3271s100
 
-def AbsContOnSeg (f : ℝ → ℝ) (a b : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ (k : ℕ) (u v : Fin k → ℝ),
-    (∀ i, a ≤ u i ∧ u i ≤ v i ∧ v i ≤ b) →
-    (∀ i j, i ≠ j → v i ≤ u j ∨ v j ≤ u i) →
-    (∑ i, (v i - u i) < δ) →
-    (∑ i, |f (v i) - f (u i)| < ε)
+open MeasureTheory Filter Topology
+open scoped Classical
 
-noncomputable def partialDeriv (n : ℕ) (g : (Fin n → ℝ) → ℝ) (i : Fin n) (y : Fin n → ℝ) : ℝ :=
-  deriv (fun t => g (Function.update y i t)) (y i)
+abbrev EuclideanCoordinates (n : ℕ) := Fin n → ℝ
 
-def hasPartialDeriv (n : ℕ) (g : (Fin n → ℝ) → ℝ) (i : Fin n) (y : Fin n → ℝ) : Prop :=
-  ∃ p : ℝ, HasDerivAt (fun t => g (Function.update y i t)) p (y i)
+def coordinateLine {n : ℕ} (x : EuclideanCoordinates n) (i : Fin n) (s : ℝ) :
+    EuclideanCoordinates n := x + fun j => s * (if i = j then 1 else 0)
 
-def almostDifferentiable (n : ℕ) (g : (Fin n → ℝ) → ℝ) : Prop :=
-  (∀ i : Fin n, ∀ᵐ y ∂MeasureTheory.volume,
-    ∀ a b : ℝ, a ≤ b →
-      AbsContOnSeg (fun t => g (Function.update y i t)) a b) ∧
-  (∀ i : Fin n, ∀ᵐ y ∂MeasureTheory.volume,
-    hasPartialDeriv n g i y) ∧
-  (∀ i : Fin n,
-    MeasureTheory.LocallyIntegrable (partialDeriv n g i) MeasureTheory.volume)
+noncomputable def directionalPartial {n : ℕ} (g : EuclideanCoordinates n → ℝ)
+    (i : Fin n) (x : EuclideanCoordinates n) :=
+  deriv (fun s => g (coordinateLine x i s)) 0
 
+def almostDifferentiable {n : ℕ} (g : EuclideanCoordinates n → ℝ) : Prop :=
+  ∀ i, (∀ᵐ x ∂(volume : Measure (EuclideanCoordinates n)), ∀ a b : ℝ,
+      AbsolutelyContinuousOnInterval (fun s => g (coordinateLine x i s)) a b) ∧
+    LocallyIntegrable (directionalPartial g i) volume
+
+def weakDifferentiable {n : ℕ} (g : EuclideanCoordinates n → ℝ) : Prop :=
+  LocallyIntegrable g volume ∧ ∀ i : Fin n, ∃ d : EuclideanCoordinates n → ℝ,
+    LocallyIntegrable d volume ∧ ∀ φ : EuclideanCoordinates n → ℝ,
+    ContDiff ℝ ⊤ φ → HasCompactSupport φ →
+      (∫ x, g x * directionalPartial φ i x ∂volume) = -(∫ x, d x * φ x ∂volume)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (g : (Fin n → ℝ) → ℝ),
-    almostDifferentiable n g ↔
-    (∀ i : Fin n, ∀ᵐ y ∂MeasureTheory.volume,
-      ∀ a b : ℝ, a ≤ b →
-        AbsContOnSeg (fun t => g (Function.update y i t)) a b) ∧
-    (∀ i : Fin n, ∀ᵐ y ∂MeasureTheory.volume,
-      hasPartialDeriv n g i y) ∧
-    (∀ i : Fin n,
-      MeasureTheory.LocallyIntegrable (partialDeriv n g i) MeasureTheory.volume)
+  ∀ (n : ℕ) (g : EuclideanCoordinates n → ℝ), 0 < n →
+    (weakDifferentiable g ↔ almostDifferentiable g)
 
 end Audit.A3271s100

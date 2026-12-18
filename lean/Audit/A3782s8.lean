@@ -4,42 +4,46 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3782s8
 
-def twistedPolys (F : Type) [Field F] (k t h : ℕ) (η : F) : Set (Polynomial F) :=
-  {f | ∃ a : Fin k → F,
-    f = (∑ i : Fin k, Polynomial.C (a i) * Polynomial.X ^ (i : ℕ)) +
-      Polynomial.C (η * (if hh : h < k then a ⟨h, hh⟩ else 0)) *
-        Polynomial.X ^ (k - 1 + t)}
+open scoped BigOperators
 
-def tgrsCode (F : Type) [Field F] (k n t h : ℕ) (η : F)
-    (α v : Fin n → F) : Set (Fin n → F) :=
-  {c | ∃ f ∈ twistedPolys F k t h η, ∀ i : Fin n, c i = v i * Polynomial.eval (α i) f}
+def polynomialPart {F : Type} [Field F] (k : ℕ) (x : F) : (Fin k → F) →ₗ[F] F :=
+  ∑ i : Fin k, (LinearMap.mulRight F (x ^ (i : ℕ))).comp (LinearMap.proj i)
 
-def dualCode (F : Type) [Field F] (n : ℕ) (C : Set (Fin n → F)) : Set (Fin n → F) :=
-  {c | ∀ d ∈ C, ∑ i : Fin n, c i * d i = 0}
+def twistedPart {F : Type} [Field F] (k t h : ℕ) (η x : F) : (Fin k → F) →ₗ[F] F :=
+  if hh : h < k then
+    (LinearMap.mulRight F (x ^ (k-1+t))).comp ((LinearMap.mulLeft F η).comp (LinearMap.proj ⟨h,hh⟩))
+  else 0
 
-def hammingWeight (F : Type) [Zero F] [DecidableEq F] (n : ℕ)
-    (c : Fin n → F) : ℕ :=
-  (Finset.univ.filter (fun i : Fin n => c i ≠ 0)).card
+def evaluationMap {F : Type} [Field F] {n : ℕ} (k t h : ℕ) (α v : Fin n → F) (η : F) :
+    (Fin k → F) →ₗ[F] (Fin n → F) :=
+  LinearMap.pi fun j => (LinearMap.mulLeft F (v j)).comp (polynomialPart k (α j) + twistedPart k t h η (α j))
 
-def isMDS (F : Type) [Field F] [Fintype F] [DecidableEq F] (k n : ℕ)
-    (C : Set (Fin n → F)) : Prop :=
-  (∀ c ∈ C, c ≠ 0 → n + 1 - k ≤ hammingWeight F n c) ∧
-  (∃ c ∈ C, c ≠ 0 ∧ hammingWeight F n c = n + 1 - k) ∧
-  (∀ c ∈ dualCode F n C, c ≠ 0 → n + 1 - (n - k) ≤ hammingWeight F n c) ∧
-  (∃ c ∈ dualCode F n C, c ≠ 0 ∧ hammingWeight F n c = n + 1 - (n - k))
+def code {F : Type} [Field F] {n : ℕ} (k t h : ℕ) (α v : Fin n → F) (η : F) :
+    Submodule F (Fin n → F) :=
+  LinearMap.range (evaluationMap k t h α v η)
 
+def selfDual {F : Type} [Field F] {n : ℕ} (C : Submodule F (Fin n → F)) : Prop :=
+  ∀ z : Fin n → F, z ∈ C ↔ ∀ w ∈ C, ∑ i : Fin n, z i * w i = 0
+
+noncomputable def distance {F : Type} [Field F] [DecidableEq F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) : ℕ :=
+  sInf {w : ℕ | ∃ c : Fin n → F, c ∈ C ∧ c ≠ 0 ∧ hammingNorm c = w}
+
+noncomputable def defect {F : Type} [Field F] [DecidableEq F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) : ℤ :=
+  (n : ℤ) + 1 - (Module.finrank F C : ℤ) - (distance C : ℤ)
+
+noncomputable def evaluationWeights {F : Type} [Field F] {n : ℕ} (α : Fin n → F) (m : ℕ) :
+    Fin n → F := fun i => ∑ j ∈ Finset.univ.erase i, ((α i - α j)⁻¹) ^ (2 ^ (m - 1))
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (s m t : ℕ) (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (S : Subfield F) (α v : Fin (2 ^ s) → F) (η : F),
-    0 < s → 0 < m → 0 < t → s ∣ m → t ≤ 2 ^ (s - 1) - 2 →
-    Nat.card F = 2 ^ m → Nat.card S = 2 ^ s →
-    Function.Injective α →
-    (∀ x : F, x ∈ S ↔ ∃ i : Fin (2 ^ s), α i = x) →
-    (∀ i : Fin (2 ^ s), v i ≠ 0) →
-    (∀ i : Fin (2 ^ s),
-      v i = ∑ j ∈ Finset.univ.erase i, ((α i - α j) ^ (2 ^ (m - 1)))⁻¹) →
-    η ≠ 0 → η ∉ S →
-    let C := tgrsCode F (2 ^ (s - 1)) (2 ^ s) t (2 ^ (s - 1) - t) η α v
-    C = dualCode F (2 ^ s) C ∧ isMDS F (2 ^ (s - 1)) (2 ^ s) C
+  ∀ (t k s m : ℕ), 0 < t → 0 < k → 0 < s → 0 < m → s ∣ m → t ≤ 2^(s-1)-2 →
+    ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F], Fintype.card F = 2^m →
+    ∀ (K : Subfield F), Nat.card K = 2^s →
+    ∀ (α : Fin (2^s) → F), Function.Injective α → Set.range α = (K : Set F) →
+    ∀ (η : F), η ≠ 0 → η ∉ K →
+    let C := code (2^(s-1)) t (2^(s-1)-t) α (evaluationWeights α m) η
+    selfDual C ∧ defect C = 0
 
 end Audit.A3782s8
