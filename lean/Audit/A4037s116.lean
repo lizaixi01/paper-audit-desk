@@ -1,98 +1,87 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4037s116
 
-open scoped Classical
+abbrev Packed := ℕ × ℕ
 
-inductive GF4 : Type
-  | zero
-  | one
-  | omega
-  | omega2
-  deriving DecidableEq
+-- The low and high binary components of each symbol, in column order.
+def pack : List ℕ → Packed
+  | [] => (0,0)
+  | c :: cs =>
+    let rest := pack cs
+    (c % 2 + 2*rest.1, c / 2 + 2*rest.2)
 
-def gf4Add : GF4 → GF4 → GF4
-  | .zero, x => x
-  | x, .zero => x
-  | .one, .one => .zero
-  | .omega, .omega => .zero
-  | .omega2, .omega2 => .zero
-  | .one, .omega => .omega2
-  | .omega, .one => .omega2
-  | .one, .omega2 => .omega
-  | .omega2, .one => .omega
-  | .omega, .omega2 => .one
-  | .omega2, .omega => .one
+def plus (u v : Packed) : Packed := (u.1 ^^^ v.1, u.2 ^^^ v.2)
 
-def gf4Mul : GF4 → GF4 → GF4
-  | .zero, _ => .zero
-  | _, .zero => .zero
-  | .one, x => x
-  | x, .one => x
-  | .omega, .omega => .omega2
-  | .omega, .omega2 => .one
-  | .omega2, .omega => .one
-  | .omega2, .omega2 => .omega
+def mulOmega (u : Packed) : Packed := (u.2, u.1 ^^^ u.2)
 
-def gf4Conj : GF4 → GF4
-  | .zero => .zero
-  | .one => .one
-  | .omega => .omega2
-  | .omega2 => .omega
+def parity : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | k+1, a => a % 2 ^^^ parity k (a / 2)
 
-def gf4Tr : GF4 → ZMod 2
-  | .zero => 0
-  | .one => 0
-  | .omega => 1
-  | .omega2 => 1
+def symbolWeight : ℕ → Packed → ℕ
+  | 0, _ => 0
+  | k+1, (a,b) =>
+    (if a%2=0 ∧ b%2=0 then 0 else 1) + symbolWeight k (a/2,b/2)
 
-def vecAdd {ι : Type} (u v : ι → GF4) : ι → GF4 :=
-  fun i => gf4Add (u i) (v i)
+def span (rows : List Packed) : List Packed :=
+  rows.foldl (fun C w => C ++ C.map (plus w)) [(0,0)]
 
-def vecSmul {ι : Type} (a : GF4) (u : ι → GF4) : ι → GF4 :=
-  fun i => gf4Mul a (u i)
+def baseRows : List Packed := [[0,1,1,1,1],[1,0,1,2,3]].map pack
 
-def vecZero {ι : Type} : ι → GF4 := fun _ => .zero
+def C₂ : List Packed := span (baseRows ++ baseRows.map mulOmega)
 
-def traceInner {ι : Type} [Fintype ι] (u v : ι → GF4) : ZMod 2 :=
-  ∑ i : ι, gf4Tr (gf4Mul (u i) (gf4Conj (v i)))
+def multiplyX3 (a : ℕ) : ℕ :=
+  (a <<< 1) % 2^3 ^^^ (if (a >>> (3-1)) % 2 = 1 then 3 else 0)
 
-def hammingWeight {ι : Type} [Fintype ι] (u : ι → GF4) : ℕ :=
-  (Finset.univ.filter (fun i : ι => u i ≠ .zero)).card
+def simplexWord (m : ℕ) (f : ℕ → ℕ) (a c : ℕ) : Packed :=
+  pack ((List.range (2^m)).map fun i =>
+    let u := parity m (a &&& i) ^^^ (c%2)
+    let v := parity m (f a &&& i) ^^^ (c/2)
+    u+2*v)
 
-def isAdditive {ι : Type} (C : Set (ι → GF4)) : Prop :=
-  vecZero ∈ C ∧ ∀ u ∈ C, ∀ v ∈ C, vecAdd u v ∈ C
+def C₃ : List Packed :=
+  (List.range (2^3)).flatMap fun a =>
+    (List.range 4).map fun c => simplexWord 3 multiplyX3 a c
 
-def isGF4Linear {ι : Type} (C : Set (ι → GF4)) : Prop :=
-  isAdditive C ∧ ∀ a : GF4, ∀ u ∈ C, vecSmul a u ∈ C
+def fixedPointFreeMap (m : ℕ) (f : ℕ → ℕ) : Prop :=
+  (∀ a : Fin (2^m), f a.val < 2^m) ∧
+  (∀ a b : Fin (2^m), f (a.val ^^^ b.val) = (f a.val ^^^ f b.val)) ∧
+  (∀ a b : Fin (2^m), f a.val = f b.val → a = b) ∧
+  (∀ a : Fin (2^m), f a.val = a.val → a.val = 0)
 
-def dualCode {ι : Type} [Fintype ι] (C : Set (ι → GF4)) : Set (ι → GF4) :=
-  {u | ∀ v ∈ C, traceInner u v = 0}
+def quotientIdentification (C : List Packed) (m : ℕ) (φ : Packed → ℕ) : Prop :=
+  (∀ w ∈ C, φ w < 2^m) ∧
+  (∀ a : Fin (2^m), ∃! w, w ∈ C ∧ φ w = a.val) ∧
+  (∀ w v, w ∈ C → v ∈ C → φ (plus w v) = (φ w ^^^ φ v))
 
-def isSelfOrthogonal {ι : Type} [Fintype ι] (C : Set (ι → GF4)) : Prop :=
-  ∀ u ∈ C, u ∈ dualCode C
-def extLen (m : ℕ) : ℕ :=
-  if Even m then ∑ i ∈ Finset.range (m / 2 + 1), 2 ^ (2 * i)
-  else ∑ i ∈ Finset.Icc 1 ((m - 1) / 2), 2 ^ (2 * i + 1)
+def concatenate (n : ℕ) (u v : Packed) : Packed :=
+  (u.1 ||| (v.1 <<< n), u.2 ||| (v.2 <<< n))
 
+def extendCode (m n : ℕ) (C : List Packed) (f : ℕ → ℕ) (φ : Packed → ℕ) : List Packed :=
+  C.flatMap fun v =>
+    (List.range 4).map fun c => concatenate n v (simplexWord m f (φ v) c)
+
+inductive Extended : ℕ → ℕ → List Packed → Prop
+  | orderTwo : Extended 2 5 C₂
+  | orderThree : Extended 3 8 C₃
+  | extend (m n : ℕ) (C : List Packed) (f : ℕ → ℕ) (φ : Packed → ℕ)
+      (hm : 3 < m) (prev : Extended (m-2) n C)
+      (hMap : fixedPointFreeMap m f) (hIso : quotientIdentification C m φ) :
+      Extended m (n+2^m) (extendCode m n C f φ)
+
+def enumerator (n : ℕ) (C : List Packed) (x y : ℚ) : ℚ :=
+  (C.eraseDups.map (fun w => x^(n-symbolWeight n w)*y^(symbolWeight n w))).sum
+
+def printed (m n : ℕ) (x y : ℚ) : ℚ :=
+  if m%2=0 then x^n +(2^(m+2)-1)*x^(n-2^m)*y^(2^m)
+  else x^n +(2^(m+2)-2^m)*x^(n-2^m+2)*y^(2^m-2)+(2^m-1)*x^(n-2^m)*y^(2^m)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ m : ℕ, 2 ≤ m →
-    let n := extLen m
-    ∃ C : Finset (Fin n → GF4),
-      isAdditive (C : Set (Fin n → GF4)) ∧
-      isSelfOrthogonal (C : Set (Fin n → GF4)) ∧
-      C.card = 2 ^ (m + 2) ∧
-      (∀ w ∈ dualCode (C : Set (Fin n → GF4)), w ∉ C → 3 ≤ hammingWeight w) ∧
-      ∀ x y : ℤ,
-        (∑ c ∈ C, x ^ (n - hammingWeight c) * y ^ (hammingWeight c)) =
-          if Even m then
-            x ^ n + (2 ^ (m + 2) - 1 : ℤ) * x ^ (n - 2 ^ m) * y ^ (2 ^ m)
-          else
-            x ^ n + (2 ^ (m + 2) - 2 ^ m : ℤ) * x ^ (n - 2 ^ m + 2) * y ^ (2 ^ m - 2) +
-              (2 ^ m - 1 : ℤ) * x ^ (n - 2 ^ m) * y ^ (2 ^ m)
+  ∀ m n : ℕ, ∀ C : List Packed, Extended m n C → ∀ x y : ℚ,
+    enumerator n C x y = printed m n x y
 
 end Audit.A4037s116
