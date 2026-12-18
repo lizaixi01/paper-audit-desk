@@ -1,87 +1,83 @@
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.Perm.Basic
+import Mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4067s9
 
+open Finset
 open scoped Classical
 
-/-- Primitive `q`-th root of unity `ξ = exp(2πi / q)`. -/
-noncomputable def xi (q : ℕ) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I / (q : ℂ))
+noncomputable def phase (q : ℕ) (z : ZMod q) : ℂ :=
+  (Complex.exp (2 * Real.pi * Complex.I / (q : ℂ))) ^ z.val
 
-/-- Complex-valued array `C_{i,g} = ξ ^ c_{i,g}` associated to a `q`-ary array `c`. -/
-noncomputable def arrOfZMod {q L1 L2 : ℕ} (c : Fin L1 → Fin L2 → ZMod q) :
-    Fin L1 → Fin L2 → ℂ :=
-  fun i g => (xi q) ^ (c i g).val
+def binaryDigit (width index position : ℕ) : ℕ :=
+  index / 2^(width-position) % 2
 
-/-- 2-D aperiodic autocorrelation function `ρ(C; u1, u2)`. -/
-noncomputable def aacf2D {L1 L2 : ℕ} (C : Fin L1 → Fin L2 → ℂ) (u1 u2 : ℤ) : ℂ :=
-  ∑ i : Fin L1, ∑ g : Fin L2,
-    if h1 : 0 ≤ (i.val : ℤ) + u1 ∧ (i.val : ℤ) + u1 < (L1 : ℤ) then
-      if h2 : 0 ≤ (g.val : ℤ) + u2 ∧ (g.val : ℤ) + u2 < (L2 : ℤ) then
-        C ⟨((i.val : ℤ) + u1).toNat, by omega⟩ ⟨((g.val : ℤ) + u2).toNat, by omega⟩ *
-          starRingEnd ℂ (C i g)
-      else 0
-    else 0
+def permutationOn (m : ℕ) (π : ℕ → ℕ) : Prop :=
+  (∀ i ∈ Icc 1 m, π i ∈ Icc 1 m) ∧
+  ∀ i ∈ Icc 1 m, ∀ j ∈ Icc 1 m, π i = π j → i = j
 
-/-- A q-ary ((L1, L2), (Z1, Z2))-ZCAP (s, t). -/
-def IsZCAP (q L1 L2 Z1 Z2 : ℕ) (s t : Fin L1 → Fin L2 → ZMod q) : Prop :=
-  Z1 ≤ L1 ∧ Z2 ≤ L2 ∧
-  aacf2D (arrOfZMod s) 0 0 + aacf2D (arrOfZMod t) 0 0 = 2 * (L1 : ℂ) * (L2 : ℂ) ∧
-  ∀ u1 u2 : ℤ, |u1| < (Z1 : ℤ) → |u2| < (Z2 : ℤ) → (u1, u2) ≠ (0, 0) →
-    aacf2D (arrOfZMod s) u1 u2 + aacf2D (arrOfZMod t) u1 u2 = 0
+noncomputable def acf1 (L : ℕ) (A : ℕ → ℂ) (u : ℤ) : ℂ :=
+  if 0 ≤ u ∧ u < (L : ℤ) then
+    ∑ i ∈ range (L-u.toNat), A (i+u.toNat) * star (A i)
+  else if -(L : ℤ) < u ∧ u < 0 then
+    ∑ i ∈ range (L-(-u).toNat), A i * star (A (i+(-u).toNat))
+  else 0
 
-/-- MSB-first `k`-th bit (0-indexed) in the `w`-bit binary expansion of `x`. -/
-def msbBit (w : ℕ) (x : ℕ) (k : Fin w) : ℕ :=
-  (x / 2 ^ (w - 1 - k.val)) % 2
+noncomputable def acf2 (L M : ℕ) (A : ℕ → ℕ → ℂ) (u v : ℤ) : ℂ :=
+  if 0 ≤ u ∧ u < (L : ℤ) ∧ 0 ≤ v ∧ v < (M : ℤ) then
+    ∑ i ∈ range (L-u.toNat), ∑ j ∈ range (M-v.toNat), A (i+u.toNat) (j+v.toNat) * star (A i j)
+  else if 0 ≤ u ∧ u < (L : ℤ) ∧ -(M : ℤ) < v ∧ v < 0 then
+    ∑ i ∈ range (L-u.toNat), ∑ j ∈ range (M-(-v).toNat), A (i+u.toNat) j * star (A i (j+(-v).toNat))
+  else if -(L : ℤ) < u ∧ u < 0 ∧ 0 ≤ v ∧ v < (M : ℤ) then
+    ∑ i ∈ range (L-(-u).toNat), ∑ j ∈ range (M-v.toNat), A i (j+v.toNat) * star (A (i+(-u).toNat) j)
+  else if -(L : ℤ) < u ∧ u < 0 ∧ -(M : ℤ) < v ∧ v < 0 then
+    ∑ i ∈ range (L-(-u).toNat), ∑ j ∈ range (M-(-v).toNat), A i j * star (A (i+(-u).toNat) (j+(-v).toNat))
+  else 0
 
-/-- First binary Boolean polynomial `a(x1, x2, x3, x4)` from Lemma 6 / Theorem 2. -/
-def polyA (x1 x2 x3 x4 : ZMod 2) : ZMod 2 :=
-  x1 + x2 + x1 * x2 + x1 * x3 + x2 * x4 + x1 * x2 * x4
+def zcp (L Z : ℕ) (A B : ℕ → ℂ) : Prop :=
+  (∀ u : ℤ, -(Z : ℤ) < u → u < (Z : ℤ) → u ≠ 0 → acf1 L A u + acf1 L B u = 0) ∧
+    Z ≤ L ∧ acf1 L A 0 + acf1 L B 0 = 2 * (L : ℂ)
 
-/-- XOR binary Boolean polynomial `a(x) ⊕ b(x)` from Lemma 6 / Theorem 2. -/
-def polyAB (x1 x2 x3 x4 : ZMod 2) : ZMod 2 :=
-  x1 + x4 + x1 * x2 + x2 * x3 + x2 * x4 + x3 * x4 + x1 * x4 + x1 * x2 * x3 + x1 * x3 * x4
+def zcap (L M Z W : ℕ) (A B : ℕ → ℕ → ℂ) : Prop :=
+  (∀ u v : ℤ, |u| < (Z : ℤ) → |v| < (W : ℤ) → ¬ (u = 0 ∧ v = 0) →
+    acf2 L M A u v + acf2 L M B u v = 0) ∧
+  acf2 L M A 0 0 + acf2 L M B 0 0 = 2 * (L : ℂ) * (M : ℂ)
 
-/-- Theorem 2 of arXiv:2107.11599v1:
-For positive even q, 1 ≤ m, 0 ≤ n ≤ m, a permutation π of {1, ..., m}, and
-v_0, v_1, ..., v_m ∈ ZMod q, the truncated L1 × L2 array pair (s, t) = (f, f + (q/2) y_{π(1)})
-with L1 = 14 * 2 ^ n, L2 = 2 ^ (m - n), Z1 = 12 * 2 ^ n, Z2 = 2 ^ (m - n)
-associated to the 2-D generalized Boolean function f(x_1, x_2, x_3, x_4, y_1, ..., y_m)
-is a q-ary ((L1, L2), (Z1, Z2))-ZCAP. -/
+def firstPoly (q i : ℕ) : ZMod q :=
+  let x := fun j => (binaryDigit 4 i j : ZMod q)
+  x 1 + x 2 + x 1*x 2 + x 1*x 3 + x 2*x 4 + x 1*x 2*x 4
+
+def differencePoly (q i : ℕ) : ZMod q :=
+  let x := fun j => (binaryDigit 4 i j : ZMod q)
+  x 1 + x 4 + x 1*x 2 + x 2*x 3 + x 2*x 4 + x 3*x 4 + x 1*x 4 +
+    x 1*x 2*x 3 + x 1*x 3*x 4
+
+def exponentF (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ZMod q) (i g : ℕ) : ZMod q :=
+  let h : ZMod q := ((q / 2 : ℕ) : ZMod q)
+  let y := fun l => (binaryDigit m g l : ZMod q)
+  let lin := ∑ l ∈ Icc 1 m, v l * y l
+  h * (∑ l ∈ Icc 1 (m-1), y (π l) * y (π (l+1))) + lin + v 0 +
+    h * firstPoly q i +
+    (h * (m : ZMod q) + h * y (π m) - 2*lin - (∑ l ∈ Icc 1 m, v l) - 2 * v 0) *
+      differencePoly q i
+
+noncomputable def sequenceS (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ZMod q) (j : ℕ) : ℂ :=
+  phase q (exponentF q m π v (j / 2^m) (j % 2^m))
+
+noncomputable def sequenceT (q m : ℕ) (π : ℕ → ℕ) (v : ℕ → ZMod q) (j : ℕ) : ℂ :=
+  phase q (exponentF q m π v (j / 2^m) (j % 2^m) +
+    ((q / 2 : ℕ) : ZMod q) * (binaryDigit m (j % 2^m) (π 1) : ZMod q))
+
+def toArray (M : ℕ) (s : ℕ → ℂ) (r c : ℕ) : ℂ := s (r*M+c)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (q m n : ℕ), 0 < q → Even q → (hm : 1 ≤ m) → n ≤ m →
-    ∀ (π : Equiv.Perm (Fin m)) (v : Fin m → ZMod q) (v0 : ZMod q),
-      let L1 := 14 * 2 ^ n
-      let L2 := 2 ^ (m - n)
-      let Z1 := 12 * 2 ^ n
-      let Z2 := 2 ^ (m - n)
-      let qHalf : ZMod q := ((q / 2 : ℕ) : ZMod q)
-      let s : Fin L1 → Fin L2 → ZMod q := fun i g =>
-        let xVal := i.val / 2 ^ n
-        let x1 : ZMod 2 := (msbBit 4 xVal ⟨0, by omega⟩ : ZMod 2)
-        let x2 : ZMod 2 := (msbBit 4 xVal ⟨1, by omega⟩ : ZMod 2)
-        let x3 : ZMod 2 := (msbBit 4 xVal ⟨2, by omega⟩ : ZMod 2)
-        let x4 : ZMod 2 := (msbBit 4 xVal ⟨3, by omega⟩ : ZMod 2)
-        let yVal := (i.val % 2 ^ n) * 2 ^ (m - n) + g.val
-        let yBit : Fin m → ZMod q := fun l => (msbBit m yVal l : ZMod q)
-        let quadY : ZMod q :=
-          qHalf * ((Finset.range (m - 1)).sum (fun l =>
-            if hl : l + 1 < m then
-              yBit (π ⟨l, by omega⟩) * yBit (π ⟨l + 1, hl⟩)
-            else 0))
-        let linY : ZMod q := ∑ l : Fin m, v l * yBit l
-        let termX : ZMod q := qHalf * ((polyA x1 x2 x3 x4).val : ZMod q)
-        let coeffAB : ZMod q :=
-          qHalf * (m : ZMod q) + qHalf * yBit (π ⟨m - 1, by omega⟩) -
-            2 * linY - (∑ l : Fin m, v l) - 2 * v0
-        quadY + linY + v0 + termX + coeffAB * ((polyAB x1 x2 x3 x4).val : ZMod q)
-      let t : Fin L1 → Fin L2 → ZMod q := fun i g =>
-        let yVal := (i.val % 2 ^ n) * 2 ^ (m - n) + g.val
-        s i g + qHalf * (msbBit m yVal (π ⟨0, by omega⟩) : ZMod q)
-      IsZCAP q L1 L2 Z1 Z2 s t
+  ∀ (q m n : ℕ), 0 < q → Even q → 0 < m → n ≤ m →
+    ∀ (π : ℕ → ℕ) (v : ℕ → ZMod q), permutationOn m π →
+      let S := sequenceS q m π v
+      let T := sequenceT q m π v
+      zcap (14*2^n) (2^(m-n)) (12*2^n) (2^(m-n)) (toArray (2^(m-n)) S) (toArray (2^(m-n)) T) ∧
+      (n = m → zcp (14*2^m) (12*2^m) S T)
 
 end Audit.A4067s9
