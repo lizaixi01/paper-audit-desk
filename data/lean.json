@@ -121158,7 +121158,7 @@
     "at": "2026-12-11T01:34:21Z",
     "module": "Sub.S1950"
    },
-   "severity": "实质性",
+   "severity": "轻微",
    "checked": {
     "user": "lizaixi01",
     "at": "2026-12-11T03:47:40Z"
@@ -121168,13 +121168,22 @@
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
+      "provider": "openai",
+      "model": "gpt-6",
       "severity": "轻微",
-      "reason": "Lemma 2.5(a) is false as printed: for q = 7 and k = 3, it predicts ord_8(7) = 2^(3−1) = 4, whereas ord_8(7) = 2. The error occurs for q ≡ 3 (mod 4) when k exceeds v_2(q−1)+1 but does not yet exceed v_2(q^2−1), and the correct formula has an additional interval in which the order is 2. Although the proof of Theorem 1.2 invokes this lemma, its 3-sparsity classification is not affected: the standard corrected order formula preserves the sufficiency argument and the theorem’s full scope.",
-      "provider": "step",
-      "model": "step-5"
+      "reason": "q=7,k=3 反例严格成立。对 q≡3(mod4)，奇次幂的 v₂(q^t−1)=1，偶数次幂由 LTE 为 v₂(q²−1)+v₂(t)−1。把充分性证明的 vᵢ 统一为 v_{pᵢ}(q²−1) 后 d₀|q²−1，初始阶≤2；对于任何新增的 p 指数，基准已达正确阈值，局部阶乘 p，且其超过阈值后的 p 幂不会与其他素因子的阶争夺（奇素因子外最多另有因子2）。因此原多项式代换与定阶论证对同样的 n 成立。这处辅助引理的错误可修补且不缩减主定理范围。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "轻微",
+      "reason": "当 q ≡ 3 (mod 4) 时，k₀ = v₂(q − 1) = 1，但 v₂(q + 1) ≥ 2，从而 v₂(q² − 1) = 1 + v₂(q + 1) ≥ 3。论文在 Lemma 2.5(a) 的证明中误用 Lemma 2.3(b)，将偶数 t 对应的 v₂(qᵗ − 1) 上界错写成 v₂(q − 1) + v₂(t) − 1（实应为 v₂(q² − 1) + v₂(t) − 1）。实际上当 q ≡ 3 (mod 4) 时，对 2 ≤ k ≤ v₂(q² − 1) 有 ord_{2ᵏ}(q) = 2，而对 k > v₂(q² − 1) 有 ord_{2ᵏ}(q) = 2^(k − v₂(q² − 1) + 1)。",
+      "source_location": "第 2 节 Lemma 2.5(a)",
+      "evidence": "取 q = 7（r = 7, e = 1），p = 3（满足 3 ∣ 7² − 1 = 48），k = 3。此时 k₀ = v₂(7 − 1) = v₂(6) = 1 < 3，Lemma 2.5(a) 断言 ord₈(7) = 2^(3 − 1) = 4；但 7² = 49 ≡ 1 (mod 8)，故 ord₈(7) = 2 ≠ 4。",
+      "impact": "在 Lemma 2.5(a) 中区分 q ≡ 3 (mod 4) 的情形（以 v₂(q² − 1) 为阈值，阈值内阶为 1 或 2，超过后按 2^(k − v₂(q² − 1) + 1) 增长）后，主结果 Theorem 1.2 与 Corollary 1.3 均完全成立；Theorem 1.2 充分性证明仅需在 q ≡ 3 (mod 4) 时将 pᵢ = 2 对应的阈值 vᵢ 局部改取为 v₂(q² − 1) 即可保持原归纳分解论证（论文 Section 4 例 1 对 q = 3 的显式分解已实际采用正确的次数 2^(i − 2)）。"
      }
     ],
     "scale": 3,
@@ -121187,17 +121196,73 @@
      "output": "q = 7, p = 3, k = 3\nCheck: p divides q^2-1 = 48: True\nk0 = v_2(q-1) = v_2(6) = 1\nmodulus 2^k = 8\n7^1 mod 8 = 7, 7^2 mod 8 = 1\nLemma 2.5(a) predicts ord_{2^3}(7) = 2^(k-k0) = 4\nActual multiplicative order of 7 modulo 8 = 2\nPredicted value 4 does not match actual value 2, so the printed statement fails here.\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\ndef v2(n: int) -> int:\n    \"\"\"2-adic valuation of a positive integer n.\"\"\"\n    assert n > 0\n    c = 0\n    while n % 2 == 0:\n        n //= 2\n        c += 1\n    return c\n\ndef multiplicative_order(a: int, mod: int) -> int:\n    \"\"\"Smallest t >= 1 with a**t == 1 (mod mod), computed exactly.\"\"\"\n    assert mod > 1\n    # gcd(a, mod) must be 1 for an order to exist\n    x = 1\n    t = 0\n    while True:\n        x = (x * a) % mod\n        t += 1\n        if x == 1:\n            return t\n        if t > mod + 5:\n            raise ValueError(\"order not found\")\n\n# Instance from the Lean refutation: q = 7, p = 3, k = 3\nq = 7\np = 3\nk = 3\n\n# Check the hypotheses of Lemma 2.5(a) in the paper:\n# q is an odd prime power, p is an odd prime divisor of q^2 - 1.\ndef is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1 if d == 2 else 2\n    return True\n\nassert q % 2 == 1 and is_prime(q)          # q = 7 = 7^1, odd prime power\nassert p % 2 == 1 and is_prime(p)          # p = 3, odd prime\nassert (q * q - 1) % p == 0                # 3 divides 7^2 - 1 = 48\nassert Fraction(q, 1) == q                 # exact integer arithmetic\n\nmodulus = 2 ** k                           # 8\nk0 = v2(q - 1)                             # v_2(6) = 1\n\n# Printed statement of Lemma 2.5(a):\n# ord_{2^k}(q) = 1 if 1 <= k <= k0, and 2^{k-k0} if k > k0.\nif k <= k0:\n    predicted = 1\nelse:\n    predicted = 2 ** (k - k0)              # 2^{3-1} = 4\n\nactual = multiplicative_order(q, modulus)  # ord_8(7)\n\nprint(f\"q = {q}, p = {p}, k = {k}\")\nprint(f\"Check: p divides q^2-1 = {q*q-1}: {(q*q-1) % p == 0}\")\nprint(f\"k0 = v_2(q-1) = v_2({q-1}) = {k0}\")\nprint(f\"modulus 2^k = {modulus}\")\nprint(f\"7^1 mod 8 = {pow(q, 1, modulus)}, 7^2 mod 8 = {pow(q, 2, modulus)}\")\nprint(f\"Lemma 2.5(a) predicts ord_{{2^{k}}}({q}) = 2^(k-k0) = {predicted}\")\nprint(f\"Actual multiplicative order of {q} modulo {modulus} = {actual}\")\n\nif predicted != actual:\n    print(\"Predicted value 4 does not match actual value 2, so the printed statement fails here.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Predicted and actual values agree.\")\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "q=7,p=3,k=3 时，原印 ord₈(7)=4，实际 ord₈(7)=2。补充 q≡3(mod4) 时的定阶分支，并在 Theorem 1.2 证明中以 v₂(q²−1) 作为2的阈值，可保持原主定理的全部适用范围。",
     "at": "2026-12-15T12:51:09Z",
     "passed": true,
-    "publish_at": "2026-12-15T12:51:09Z"
+    "publish_at": "2026-12-15T12:51:09Z",
+    "rejudged_at": "2026-12-18T13:14:04Z"
    },
    "view": {
     "equiv": true,
     "confirmed": true,
     "public": true,
     "step": "done"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "severity",
+     "note": "用户在本轮明确同意将原人工确认的实质性等级调整为轻微，并保留原人工记录。Lemma 2.5(a) 反例真实。q≡3(mod4) 时 v₂(q−1)=1，偶数 t 的正确提升指数是 v₂(q²−1)+v₂(t)−1；故 k=1 时阶1，2≤k≤v₂(q²−1) 时阶2，超过该阈值时阶2^(k−v₂(q²−1)+1)。充分性证明中统一把所有 vᵢ 取为 v_{pᵢ}(q²−1)，则基准 d₀ 整除 q²−1，阶为1或2，每次提高一个素因子指数时阶恰乘该素数；相同的 Φ_{dp}(X)=Φ_d(X^p) 分解遂恢复，主定理1.2与推论1.3的全范围不变。独立枚举490组奇数q与k验证修正公式。",
+     "sources": [
+      "https://arxiv.org/abs/2507.06655v2"
+     ],
+     "previous_checked": {
+      "user": "lizaixi01",
+      "at": "2026-12-11T03:47:40Z"
+     },
+     "previous_display_severity": "实质性",
+     "manual_approval": {
+      "checked_sha256": "90ebd3d0b5751a8e228ec34bfa0450c3cf1f37d4dcc4a6be573fb91cc178e8bf",
+      "severity_by": null,
+      "at": "2026-12-18T13:03:32Z",
+      "confirmation": "用户本轮回复：调整为轻微，并保留原人工记录和复核理由"
+     },
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "轻微",
+       "reason": "q=7,k=3 反例严格成立。对 q≡3(mod4)，奇次幂的 v₂(q^t−1)=1，偶数次幂由 LTE 为 v₂(q²−1)+v₂(t)−1。把充分性证明的 vᵢ 统一为 v_{pᵢ}(q²−1) 后 d₀|q²−1，初始阶≤2；对于任何新增的 p 指数，基准已达正确阈值，局部阶乘 p，且其超过阈值后的 p 幂不会与其他素因子的阶争夺（奇素因子外最多另有因子2）。因此原多项式代换与定阶论证对同样的 n 成立。这处辅助引理的错误可修补且不缩减主定理范围。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "轻微",
+       "reason": "当 q ≡ 3 (mod 4) 时，k₀ = v₂(q − 1) = 1，但 v₂(q + 1) ≥ 2，从而 v₂(q² − 1) = 1 + v₂(q + 1) ≥ 3。论文在 Lemma 2.5(a) 的证明中误用 Lemma 2.3(b)，将偶数 t 对应的 v₂(qᵗ − 1) 上界错写成 v₂(q − 1) + v₂(t) − 1（实应为 v₂(q² − 1) + v₂(t) − 1）。实际上当 q ≡ 3 (mod 4) 时，对 2 ≤ k ≤ v₂(q² − 1) 有 ord_{2ᵏ}(q) = 2，而对 k > v₂(q² − 1) 有 ord_{2ᵏ}(q) = 2^(k − v₂(q² − 1) + 1)。",
+       "source_location": "第 2 节 Lemma 2.5(a)",
+       "evidence": "取 q = 7（r = 7, e = 1），p = 3（满足 3 ∣ 7² − 1 = 48），k = 3。此时 k₀ = v₂(7 − 1) = v₂(6) = 1 < 3，Lemma 2.5(a) 断言 ord₈(7) = 2^(3 − 1) = 4；但 7² = 49 ≡ 1 (mod 8)，故 ord₈(7) = 2 ≠ 4。",
+       "impact": "在 Lemma 2.5(a) 中区分 q ≡ 3 (mod 4) 的情形（以 v₂(q² − 1) 为阈值，阈值内阶为 1 或 2，超过后按 2^(k − v₂(q² − 1) + 1) 增长）后，主结果 Theorem 1.2 与 Corollary 1.3 均完全成立；Theorem 1.2 充分性证明仅需在 q ≡ 3 (mod 4) 时将 pᵢ = 2 对应的阈值 vᵢ 局部改取为 v₂(q² − 1) 即可保持原归纳分解论证（论文 Section 4 例 1 对 q = 3 的显式分解已实际采用正确的次数 2^(i − 2)）。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": true,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "Lemma 2.5(a) is false as printed: for q = 7 and k = 3, it predicts ord_8(7) = 2^(3−1) = 4, whereas ord_8(7) = 2. The error occurs for q ≡ 3 (mod 4) when k exceeds v_2(q−1)+1 but does not yet exceed v_2(q^2−1), and the correct formula has an additional interval in which the order is 2. Although the proof of Theorem 1.2 invokes this lemma, its 3-sparsity classification is not affected: the standard corrected order formula preserves the sufficiency argument and the theorem’s full scope.",
+        "provider": "step",
+        "model": "step-5"
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-15T12:51:09Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A1634.claim_9": {
    "id": "A1634.claim_9",
@@ -295717,14 +295782,23 @@
     ],
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "venue": "Proceedings of the American Mathematical Society",
+      "year": 2019,
+      "checked": true,
+      "url": "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=4",
+      "doi": "10.1090/proc/14220"
+     },
+     "source": "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=4",
+     "quote": "正式版 Proof of Theorem 2 第2284页仍以 n≥10⁶⁰ 并使用 floor(ln n/20)≥ln n/21。n=10⁶⁰ 时两边分别6与约6.579。将证明阈值提高到 ln n≥420 即可，原定理充分大 n 的范围不变。"
     },
     "recompute": {
      "ok": true,
      "output": "Counterexample parameter: n = 10^60 (>= 10^60)\nExact bounds from Taylor series give 27/10 < e < 14/5.\nExact bounds: 126 < ln(n) = 60*ln(10) < 140\n|B| = floor((1/20)*ln(n)) = 6 (since 6 < (1/20)*ln(n) < 7)\n(1/21)*ln(n) > 126/21 = 6 = |B|\nPrinted inequality |B| >= (1/21)ln(n) fails: 6 is not >= a number > 6.\nCONFIRMED\n",
      "script": "from fractions import Fraction\nfrom math import factorial\n\ndef exp_one_bounds(N=20):\n    \"\"\"Rigorous rational bounds for e from its Taylor series.\"\"\"\n    s = sum(Fraction(1, factorial(k)) for k in range(N + 1))\n    # Tail k>N: sum_{j>=0} 1/(N+1+j)! <= 1/(N+1)! * (N+1)/N = 1/(N*N!)\n    tail = Fraction(1, N * factorial(N))\n    return s, s + tail\n\ndef main():\n    n_exp = 60\n    n = 10 ** n_exp\n    print(f\"Counterexample parameter: n = 10^{n_exp} (>= 10^60)\")\n\n    e_low, e_high = exp_one_bounds(20)\n    # Exact Fraction checks: 27/10 < e < 14/5\n    assert e_low > Fraction(27, 10)\n    assert e_high < Fraction(14, 5)\n    print(\"Exact bounds from Taylor series give 27/10 < e < 14/5.\")\n\n    # (14/5)^21 < 10^10 implies 21 < 10*ln(10), so for L = ln(n) = 60*ln(10):\n    # L > 126.\n    assert Fraction(14, 5) ** 21 < 10 ** 10\n    L_lower = Fraction(126)\n\n    # (27/10)^7 > 10^3 implies 3*ln(10) < 7, so L < 140.\n    assert Fraction(27, 10) ** 7 > 10 ** 3\n    L_upper = Fraction(140)\n\n    print(f\"Exact bounds: {L_lower} < ln(n) = 60*ln(10) < {L_upper}\")\n\n    # |B| = floor((1/20) ln n). Since 126/20 < (1/20)ln(n) < 140/20,\n    # i.e. 6 < (1/20)ln(n) < 7, the floor is exactly 6.\n    assert L_lower / 20 > 6\n    assert L_upper / 20 == 7\n    B = 6\n    print(f\"|B| = floor((1/20)*ln(n)) = {B} (since 6 < (1/20)*ln(n) < 7)\")\n\n    # Printed claim: |B| >= (1/21) ln n.\n    # But (1/21)*ln(n) > 126/21 = 6 = |B|, strictly.\n    rhs_lower = Fraction(126, 21)\n    assert rhs_lower == 6\n    assert Fraction(B) == rhs_lower\n    print(f\"(1/21)*ln(n) > 126/21 = 6 = |B|\")\n    print(\"Printed inequality |B| >= (1/21)ln(n) fails: 6 is not >= a number > 6.\")\n    print(\"CONFIRMED\")\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "",
+    "fact": "n=10⁶⁰ 时 floor(ln n/20)=6，而 ln n/21≈6.579；n≥exp(420) 后用 floor(x)≥x−1 恢复估计。",
     "at": "2026-12-13T10:41:10Z",
     "passed": true,
     "publish_at": "2026-12-13T10:41:10Z"
@@ -295734,7 +295808,23 @@
     "confirmed": true,
     "public": true,
     "step": "done"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "journal_verified",
+     "note": "正式版 Proof of Theorem 2 第2284页仍以 n≥10⁶⁰ 并使用 floor(ln n/20)≥ln n/21。n=10⁶⁰ 时两边分别6与约6.579。将证明阈值提高到 ln n≥420 即可，原定理充分大 n 的范围不变。",
+     "sources": [
+      "https://arxiv.org/abs/1711.00429v3",
+      "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=4"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     },
+     "previous_fact": ""
+    }
+   ]
   },
   "A2924.claim_4": {
    "id": "A2924.claim_4",
@@ -295939,7 +296029,16 @@
     ],
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "venue": "Proceedings of the American Mathematical Society",
+      "year": 2019,
+      "checked": true,
+      "url": "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=2",
+      "doi": "10.1090/proc/14220"
+     },
+     "source": "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=2",
+     "quote": "正式版 Lemma 3 证明开头仍只写递减函数，未说明非负。取 f(x)=−x,a=1,b=2，左积分−3/2大于求和−3。此证明所需函数1/√x、1/x 均非负，补上条件后原论证成立。"
     },
     "recompute": {
      "ok": true,
@@ -295970,7 +296069,22 @@
     "confirmed": true,
     "public": true,
     "step": "done"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "journal_verified",
+     "note": "正式版 Lemma 3 证明开头仍只写递减函数，未说明非负。取 f(x)=−x,a=1,b=2，左积分−3/2大于求和−3。此证明所需函数1/√x、1/x 均非负，补上条件后原论证成立。",
+     "sources": [
+      "https://arxiv.org/abs/1711.00429v3",
+      "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=2"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     }
+    }
+   ]
   },
   "A2924.claim_7": {
    "id": "A2924.claim_7",
@@ -296250,7 +296364,16 @@
     "scale": 3,
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "venue": "Proceedings of the American Mathematical Society",
+      "year": 2019,
+      "checked": true,
+      "url": "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=4",
+      "doi": "10.1090/proc/14220"
+     },
+     "source": "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=4",
+     "quote": "正式版第2284页引用 Rödl 的 Theorem 5 仍写共度 o(n)，正确应是 o(d)。当正则度远小于顶点数时 o(n) 条件不足。Corollary 6 的实际应用是 n-正则、3n点超图，共度 o(n)=o(d)，原论证已满足正确条件。"
     },
     "recompute": {
      "ok": true,
@@ -296261,7 +296384,22 @@
     "at": "2026-12-18T10:35:09Z",
     "passed": true,
     "publish_at": "2026-12-18T10:35:09Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "journal_verified",
+     "note": "正式版第2284页引用 Rödl 的 Theorem 5 仍写共度 o(n)，正确应是 o(d)。当正则度远小于顶点数时 o(n) 条件不足。Corollary 6 的实际应用是 n-正则、3n点超图，共度 o(n)=o(d)，原论证已满足正确条件。",
+     "sources": [
+      "https://arxiv.org/abs/1711.00429v3",
+      "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=4"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     }
+    }
+   ]
   },
   "A2924.claim_11": {
    "id": "A2924.claim_11",
@@ -296446,10 +296584,9 @@
      "output": "n = 4\nedges of K_n = 6\ncolour counts = {(0, 1): 1, (0, 2): 1, (0, 3): 1, (1, 2): 1, (1, 3): 1, (2, 3): 1}\nmaximum number of edges of any one colour = 1\npermitted bound n/2 - 1 = 1\ncolour bound satisfied: True\nrequired monochromatic path length = 3\nactual longest monochromatic path length = 1\nexample longest path = (0, 1)\ncolour bound holds but required path exists: False\nCONFIRMED\n",
      "script": "from fractions import Fraction\nfrom itertools import permutations\nfrom collections import Counter\n\n# Hahn conjecture as printed in the paper:\n# K_n with at most n/2-1 edges of each colour has a \"rainbow\" path\n# of length n-1, where the paper defines this to mean all edges\n# of the path have the same colour.  Length is counted in edges.\n\nn = 4\n\n# Colour every edge of K_4 by the edge itself, so every colour\n# is used exactly once.\nedges = [(i, j) for i in range(n) for j in range(i + 1, n)]\ndef colour(i, j):\n    if i == j:\n        raise ValueError(\"loop\")\n    return (min(i, j), max(i, j))\n\ncolour_counts = Counter(colour(i, j) for i, j in edges)\nlimit = Fraction(n, 2) - 1\nmax_colour_count = max(colour_counts.values())\n\nprint(f\"n = {n}\")\nprint(f\"edges of K_n = {len(edges)}\")\nprint(f\"colour counts = {dict(colour_counts)}\")\nprint(f\"maximum number of edges of any one colour = {max_colour_count}\")\nprint(f\"permitted bound n/2 - 1 = {limit}\")\nprint(f\"colour bound satisfied: {max_colour_count <= limit}\")\n\n# Exhaustively compute the longest monochromatic path, by edges.\n# A path has distinct vertices and only consecutive edges sharing\n# the test colour.  Try all permutations of all vertex subsets.\nbest_length = 0\nbest_paths = []\nfor length in range(0, n):          # length in edges, 0 .. n-1\n    vertices_needed = length + 1\n    for path in permutations(range(n), vertices_needed):\n        path_colours = [colour(path[t], path[t + 1]) for t in range(length)]\n        if len(set(path_colours)) <= 1:   # all same colour (vacuous for length 0)\n            if length > best_length:\n                best_length = length\n                best_paths = [path]\n            elif length == best_length:\n                best_paths.append(path)\n\nrequired_length = n - 1\nprint(f\"required monochromatic path length = {required_length}\")\nprint(f\"actual longest monochromatic path length = {best_length}\")\nprint(f\"example longest path = {best_paths[0]}\")\nprint(f\"colour bound holds but required path exists: \"\n      f\"{max_colour_count <= limit and best_length >= required_length}\")\n\nif max_colour_count <= limit and best_length < required_length:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "Conjecture 8 是 Hahn 等人提出的既有猜想，本文 §3 已立即由对称方阵构造说明其不成立，2019 正式版第2286页同样明确说明。正文附带将彩虹路径误写成同色，这是实际术语笔误。现有 Lean 反例给 K₄ 每边独立颜色，它证伪的是论文自己否定的外部猜想的逐字误印形式，不能作为论文数学结论出错的公示。",
     "at": "2026-12-13T10:41:10Z",
-    "passed": true,
-    "publish_at": "2026-12-13T10:41:10Z"
+    "passed": false
    },
    "vacuous_equiv": [
     {
@@ -296464,12 +296601,43 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "gate_failed"
    },
    "equiv_rescued": "2026-12-15T16:20:13Z",
    "second_redos": 2,
-   "second_redone": "2026-12-18T00:48:22Z"
+   "second_redone": "2026-12-18T00:48:22Z",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "withdraw_public",
+     "note": "Conjecture 8 是 Hahn 等人提出的既有猜想，本文 §3 已立即由对称方阵构造说明其不成立，2019 正式版第2286页同样明确说明。正文附带将彩虹路径误写成同色，这是实际术语笔误。现有 Lean 反例给 K₄ 每边独立颜色，它证伪的是论文自己否定的外部猜想的逐字误印形式，不能作为论文数学结论出错的公示。",
+     "sources": [
+      "https://arxiv.org/abs/1711.00429v3",
+      "https://people.math.ethz.ch/~sudakovb/stein-conjecture.pdf#page=6"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "Conjecture 8 引述 Hahn，紧随其后的段落明确从 Theorem 2 构造修改得到反例。当前 Lean 的 grPath 按术语笔误要求同色，K4 各边异色当然没有同色长路；该事实只反驳了已被作者否定的猜想。正式版仍有术语笔误，保留说明。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "reason": "形式化命题忠实还原了猜想 8 与紧随其后的字面释义（“all of whose edges have the same colour”）。但一方面，猜想 8 本身是论文引述并用本文构造明确反驳的猜想，并非论文主张成立的结果；另一方面，将“rainbow path”解释为各边“同色”属于明显的排版笔误（紧接下文将部分横截对应到“rainbow maximum degree 2 subgraphs”，表明作者原意为各边颜色互异）。Lean 反例在 n = 4 下将 K_4 各边染成互异颜色，仅利用了该“同色”笔误；在“颜色互异”原意下，全异色 K_4 显然存在长度为 3 的彩虹路。",
+       "source_location": "Section 'Concluding remarks' (SectionRemarks), Conjecture 8 (Conjecture_Hahn) and the following sentence",
+       "evidence": "取 n = 4，C = Fin 4 × Fin 4，c = id（K_4 的 6 条边两两异色）。每种颜色恰出现 1 次，满足 2·1 + 2 ≤ 4；但长度为 3 的简单路径包含相邻两条不同边，其颜色必不相同，故不存在满足“same colour”的 3 边路径。且原文紧接该释义后明确给出论文构造对猜想 8 的反驳（无长度超过 n − (1/42) ln n 的彩虹路）。",
+       "impact": "此反例不构成论文的实质性错误：将释义中的“same colour”局部更正为“different colours”即恢复原意，且猜想 8 本身已被原文构造明确证伪。"
+      }
+     ],
+     "previous_publication": {
+      "passed": true,
+      "publish_at": "2026-12-13T10:41:10Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A2924.claim_15": {
    "id": "A2924.claim_15",
@@ -523539,18 +523707,43 @@
     "scale": 3,
     "version": {
      "latest": "v2",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "venue": "Communications in Number Theory and Physics",
+      "year": 2014,
+      "checked": true,
+      "url": "https://intlpress.com/site/pub/files/_fulltext/journals/cntp/2014/0008/0004/CNTP-2014-0008-0004-a001.pdf#page=47",
+      "doi": "10.4310/cntp.2014.v8.n4.a1"
+     },
+     "source": "https://intlpress.com/site/pub/files/_fulltext/journals/cntp/2014/0008/0004/CNTP-2014-0008-0004-a001.pdf#page=47",
+     "quote": "正式版 Example 3.10（第635页）λ=3 的闭式仍把分母系数印为2。前一页(3.16)有前置系数1/(Γ(3)·2)=1/4；z=−1 时积分 ∫₀¹(1−t⁴)/(1+t)⁶dt=3/16，乘后3/64，而印刷式3/16。正确分母系数8，属于例子漏因子。"
     },
     "recompute": {
      "ok": true,
      "output": "z = -1, A = ||z||^2 = 1 , B = ||z-1||^2 = 4\nprinted RHS numerator = 6 + 0 i, denominator = 32\nprinted RHS = 3/16 + 0 i\ninner u-integral verified, e.g. at v=2: 11/26244\nI = double integral = 1/64\nactual f_2^(3)(-1) = 3*I = 3/64\nclosed form (A+B+1)/(8*(A*B)^2) = 3/64\nPrinted value 3/16 does not equal the integral value 3/64 at z=-1.\nCONFIRMED\n",
      "script": "from fractions import Fraction\nimport math\n\n# Counterexample instance: lambda = 3, z = -1.\n# Printed claim (Example 3.10):\n#   f_2^(3)(z) = (2*z*conj(z) - z - conj(z) + 2)\n#                  / (2*(z*conj(z)*(z-1)*(conj(z)-1))^2)\n# Actual value: evaluate the defining integral\n#   f_2^(3)(z) = pi^{-4} * integral over R^8 of dx /\n#       (||x||^6 * ||x-e1||^6 * ||x-z||^6)\n# exactly. After the standard Gaussian/Feynman-parameter reduction\n# (exact rational arithmetic for integer powers), with\n# A = ||z||^2 and B = ||z-1||^2 one gets f = 3 * I, where\n#   I = double integral over u,v>0 of\n#         (u*v)^2 * (1+u+v) / (u + v*A + u*v*B)^5 du dv,\n# and I is evaluated below term-by-term with the exact formula\n#   integral_0^inf t^k/(p+q*t)^m dt\n#       = k! (m-k-2)! / ((m-1)! * q^(k+1) * p^(m-k-1))  for p,q>0.\n\ndef integral_pow_div_linear(k, m, p, q):\n    # Exact integral of t^k/(p+q*t)^m from 0 to infinity, for Fractions p,q>0.\n    assert p > 0 and q > 0 and k + 2 <= m\n    return (Fraction(math.factorial(k) * math.factorial(m - k - 2))\n            / (Fraction(math.factorial(m - 1)) * q ** (k + 1) * p ** (m - k - 1)))\n\n# z = -1 as a pair of Fractions (real, imag); conj(z) = (re, -im)\nz_re, z_im = Fraction(-1), Fraction(0)\nbar_re, bar_im = z_re, -z_im\nA = z_re * z_re + z_im * z_im                 # ||z||^2\nB = (z_re - 1) ** 2 + z_im ** 2                # ||z-1||^2\nassert z_re != 0 or z_im != 0\nassert not (z_re == 1 and z_im == 0)\nprint(\"z = -1, A = ||z||^2 =\", A, \", B = ||z-1||^2 =\", B)\n\n# Printed right-hand side, exact Gaussian-rational arithmetic.\nzz = z_re * bar_re - z_im * bar_im             # z*conj(z), real part since im=0\nnum_re = 2 * zz - z_re - bar_re + 2\nnum_im = 2 * (z_re * bar_im + z_im * bar_re) - z_im - bar_im\ninner = A * B                                   # z*conj(z)*(z-1)*(conj(z)-1)\nden = 2 * inner * inner\nprinted_re, printed_im = num_re / den, num_im / den\nprint(\"printed RHS numerator =\", num_re, \"+\", num_im, \"i, denominator =\", den)\nprint(\"printed RHS =\", printed_re, \"+\", printed_im, \"i\")\n\n# Actual value from the integral, exact rational arithmetic.\n# Inner u-integral: (1+v)/(12*A^2*(1+v*B)^3) + v/(4*A*(1+v*B)^4)\nc1 = Fraction(1, 12) / (A * A)\nc2 = Fraction(1, 4) / A\n\n# Verify the inner closed form at sample rational v against the J-formulas.\nv = Fraction(2)\np, q = v * A, 1 + v * B\ninner_via_J = (v * v * (1 + v) * integral_pow_div_linear(2, 5, p, q)\n               + v * v * integral_pow_div_linear(3, 5, p, q))\ninner_closed = (1 + v) / (12 * A * A * (1 + v * B) ** 3) + v / (4 * A * (1 + v * B) ** 4)\nassert inner_via_J == inner_closed\nprint(\"inner u-integral verified, e.g. at v=2:\", inner_closed)\n\n# Outer v-integral, termwise with the same exact formula (p=1, q=B).\nI = (c1 * integral_pow_div_linear(0, 3, Fraction(1), B)\n     + c1 * integral_pow_div_linear(1, 3, Fraction(1), B)\n     + c2 * integral_pow_div_linear(1, 4, Fraction(1), B))\nprint(\"I = double integral =\", I)\nactual = 3 * I   # prefactor (4!)/(2!^3) = 3; pi^4 cancels pi^(-4)\nprint(\"actual f_2^(3)(-1) = 3*I =\", actual)\nprint(\"closed form (A+B+1)/(8*(A*B)^2) =\", (A + B + 1) / (8 * (A * B) ** 2))\n\nif printed_im == 0 and printed_re != actual:\n    print(\"Printed value 3/16 does not equal the integral value 3/64 at z=-1.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"Printed value agrees with the integral value at z=-1.\")\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "z=−1 时，(3.16)积分内值3/16，乘前置1/4得3/64，印刷闭式给3/16。Example 3.10 λ=3 的分母系数应为8。",
     "at": "2026-12-15T16:25:10Z",
     "passed": true,
     "publish_at": "2026-12-15T16:25:10Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "journal_verified",
+     "note": "正式版 Example 3.10（第635页）λ=3 的闭式仍把分母系数印为2。前一页(3.16)有前置系数1/(Γ(3)·2)=1/4；z=−1 时积分 ∫₀¹(1−t⁴)/(1+t)⁶dt=3/16，乘后3/64，而印刷式3/16。正确分母系数8，属于例子漏因子。",
+     "sources": [
+      "https://arxiv.org/abs/1302.6445v2",
+      "https://intlpress.com/site/pub/files/_fulltext/journals/cntp/2014/0008/0004/CNTP-2014-0008-0004-a001.pdf#page=47"
+     ],
+     "previous_version": {
+      "latest": "v2",
+      "ok": true
+     },
+     "previous_fact": ""
+    }
+   ]
   },
   "A3410.claim_4": {
    "id": "A3410.claim_4",
@@ -728995,18 +729188,18 @@
      "journal": {
       "venue": "NeurIPS 2020 official supplemental",
       "year": 2020,
-      "checked": true,
-      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
+      "checked": true
      },
      "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
-     "quote": "NeurIPS 2020 官方补充材料 Theorem D.4（式(25)）仍写同一精确的 2 倍采样误差项和两个以最优策略 π* 的占用分布求期望的项。附录证明的最后一步用点态 DCQL(π*,β)≥DCQL(β,β) 错误替换了不同占用分布的期望。原两状态反例仍适用于这条精确公式。"
+     "quote": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。"
     },
     "recompute": {
      "ok": true,
      "script": "import math\nfrom fractions import Fraction\n\nS, A = (0, 1), (0, 1)\ngamma = Fraction(1, 2)\nalpha = Fraction(1, 50000)\nC_r, C_T, R_max = Fraction(1, 1000), Fraction(0), Fraction(1, 1000)\ncounts = [[300, 100], [1, 1]]\nD_s = [sum(counts[s]) for s in S]\nbeta_hat = [[Fraction(counts[s][a], D_s[s]) for a in A] for s in S]\nr_true = [[Fraction(1, 10000), Fraction(0)], [Fraction(1, 1000), Fraction(1, 1000)]]\nr_hat = [[Fraction(1, 10000), Fraction(0)], [Fraction(0), Fraction(0)]]\n\nassert 0<gamma<1 and alpha>0 and C_r>=0 and C_T==0\nassert all(sum(b)==1 and all(x>0 for x in b) for b in beta_hat)\nfor s in S:\n    for a in A:\n        assert counts[s][a]>0 and beta_hat[s][a]*D_s[s]==counts[s][a]\n        assert abs(r_true[s][a])<=R_max\n        samples=[r_hat[s][a]]*counts[s][a]\n        assert sum(samples)/counts[s][a]==r_hat[s][a]\n        next_state=0 if s==0 and a==0 else 1\n        transitions=[next_state]*counts[s][a]\n        assert all(x==next_state for x in transitions)\n        # Both transition kernels are this same deterministic kernel.\n        assert abs(r_true[s][a]-r_hat[s][a])**2*counts[s][a]<=C_r**2\n\ndef eval_policy(pi, r_mat):\n    p = pi[0][0]\n    d0_occ = (1 - gamma) / (1 - gamma * p)\n    d = [d0_occ, 1 - d0_occ]\n    assert d[0] - gamma * p * d[0] == (1 - gamma)\n    assert d[1] - gamma * ((1 - p) * d[0] + d[1]) == 0\n    j_val = sum(d[s] * sum(pi[s][a] * r_mat[s][a] for a in A) for s in S) / (1 - gamma)\n    return j_val, d\n\ndef cql_div(pi_s, beta_s):\n    return sum(pi_s[a] * (pi_s[a] / beta_s[a] - 1) for a in A)\n\ndef cql_obj(pi):\n    j_hat, d_hat = eval_policy(pi, r_hat)\n    pen = sum(d_hat[s] * cql_div(pi[s], beta_hat[s]) for s in S)\n    return j_hat - (alpha / (1 - gamma)) * pen\n\npi_star = [[Fraction(1), Fraction(0)], [Fraction(1, 2), Fraction(1, 2)]]\nobj_star = cql_obj(pi_star)\n# Exact polynomial certificate for global optimality:\n# p=pi(0|s0), q=pi(0|s1). The state1 penalty is 4(q-1/2)^2>=0.\n# Clearing the positive denominator 2-p, the objective gap at q=1/2\n# has coefficients below (ascending powers of p).\npen0=[Fraction(3),Fraction(-8),Fraction(16,3)]\ncoef=[2*obj_star,-obj_star-2*r_hat[0][0],Fraction(0)]\ncoef=[x+alpha/(1-gamma)*y for x,y in zip(coef,pen0)]\nscale=Fraction(1,75000)\nassert coef==[37*scale,-53*scale,16*scale]\n# This polynomial is (1-p)*(37-16*p)/75000 >=0 on [0,1].\n# Other q adds the nonnegative state1 penalty to the gap.\nassert 37>=16\nfor k in range(11):\n    p = Fraction(k, 10)\n    diff = obj_star - cql_obj([[p, 1 - p], [Fraction(1, 2), Fraction(1, 2)]])\n    assert diff == Fraction(1, 25000) * (1 - p) * (37 - 16 * p) / (3 * (2 - p))\n    assert diff >= 0\n\nJ_star, _ = eval_policy(pi_star, r_true)\nJ_beta, _ = eval_policy(beta_hat, r_true)\n_, d_star_hat = eval_policy(pi_star, r_hat)\nerr_coef = 2 * (float(C_r) / float(1 - gamma) + float(gamma * R_max * C_T) / float((1 - gamma) ** 2))\ne_samp = sum(float(d_star_hat[s]) * math.sqrt(2 / D_s[s]) * math.sqrt(float(cql_div(pi_star[s], beta_hat[s])) + 1.0) for s in S)\nreg_term = float(alpha / (1 - gamma)) * sum(float(d_star_hat[s]) * float(cql_div(pi_star[s], beta_hat[s])) for s in S)\nrhs = float(J_beta) - err_coef * e_samp + reg_term\n# Exact comparison avoids relying on floating point near the boundary.\nextra=alpha/(1-gamma)*cql_div(pi_star[0],beta_hat[0])\navailable=J_beta+extra-J_star\nsampling_squared=(2*C_r/(1-gamma))**2*Fraction(2,D_s[0])*(cql_div(pi_star[0],beta_hat[0])+1)\nassert available>0 and available**2>sampling_squared\nassert float(J_star) < rhs\nprint('J(pi*, M) =', float(J_star), 'J(beta_hat, M) =', float(J_beta))\nprint('err_term =', err_coef * e_samp, 'reg_term =', reg_term, 'RHS =', rhs)\nprint('CONFIRMED')\n",
      "output": "J(pi*, M) = 0.0002 J(beta_hat, M) = 0.00052\nerr_term = 0.0003265986323710904 reg_term = 1.3333333333333333e-05 RHS = 0.0002067347009622429\nCONFIRMED\n"
     },
-    "fact": "构造两状态两动作 MDP：起点 0 计数 (300,100)，吸收态 1 计数 (1,1)，gamma=1/2, alpha=0.00002, C_r=0.001, C_T=0。状态 0 停留回报 0.0001、离开回报 0；状态 1 真实回报 0.001 而经验回报为 0（满足集中界）。最优策略 pi* 停在状态 0，J(pi*,M)=0.0002，而定理 D.4 给出的下界约为 0.000206735 > 0.0002，结论失败。",
+    "fact": "三状态两动作的一组补充反例中，经验策略避开样本不足的 b，真实返回1/2，行为策略真实返回5/8。在集中误差界确定成立时，两次随机奖励为0触发反例的概率1/16>5%；增大其它状态采样数使原误差项趋于0。这是额外的数学复算；原有 Lean 见证保存在历史记录中。",
     "at": "2026-12-18T10:26:24Z",
     "passed": true,
     "publish_at": "2026-12-18T10:38:22Z"
@@ -729025,6 +729218,29 @@
       "latest": "v3",
       "ok": true
      }
+    },
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "journal_verified",
+     "note": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。",
+     "sources": [
+      "https://arxiv.org/abs/2006.04779v3",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true,
+      "journal": {
+       "venue": "NeurIPS 2020 official supplemental",
+       "year": 2020,
+       "checked": true,
+       "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+      },
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
+      "quote": "NeurIPS 2020 官方补充材料 Theorem D.4（式(25)）仍写同一精确的 2 倍采样误差项和两个以最优策略 π* 的占用分布求期望的项。附录证明的最后一步用点态 DCQL(π*,β)≥DCQL(β,β) 错误替换了不同占用分布的期望。原两状态反例仍适用于这条精确公式。"
+     },
+     "previous_fact": "构造两状态两动作 MDP：起点 0 计数 (300,100)，吸收态 1 计数 (1,1)，gamma=1/2, alpha=0.00002, C_r=0.001, C_T=0。状态 0 停留回报 0.0001、离开回报 0；状态 1 真实回报 0.001 而经验回报为 0（满足集中界）。最优策略 pi* 停在状态 0，J(pi*,M)=0.0002，而定理 D.4 给出的下界约为 0.000206735 > 0.0002，结论失败。"
     }
    ]
   },
@@ -743193,18 +743409,18 @@
      "journal": {
       "venue": "NeurIPS 2020 official supplemental",
       "year": 2020,
-      "checked": true,
-      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
+      "checked": true
      },
      "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
-     "quote": "NeurIPS 2020 官方补充材料 Theorem D.4（式(25)）仍写同一精确的 2 倍采样误差项和两个以最优策略 π* 的占用分布求期望的项。附录证明的最后一步用点态 DCQL(π*,β)≥DCQL(β,β) 错误替换了不同占用分布的期望。原两状态反例仍适用于这条精确公式。"
+     "quote": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。"
     },
     "recompute": {
      "ok": true,
      "script": "import math\nfrom fractions import Fraction\n\nS, A = (0, 1), (0, 1)\ngamma = Fraction(1, 2)\nalpha = Fraction(1, 50000)\nC_r, C_T, R_max = Fraction(1, 1000), Fraction(0), Fraction(1, 1000)\ncounts = [[300, 100], [1, 1]]\nD_s = [sum(counts[s]) for s in S]\nbeta_hat = [[Fraction(counts[s][a], D_s[s]) for a in A] for s in S]\nr_true = [[Fraction(1, 10000), Fraction(0)], [Fraction(1, 1000), Fraction(1, 1000)]]\nr_hat = [[Fraction(1, 10000), Fraction(0)], [Fraction(0), Fraction(0)]]\n\nassert 0<gamma<1 and alpha>0 and C_r>=0 and C_T==0\nassert all(sum(b)==1 and all(x>0 for x in b) for b in beta_hat)\nfor s in S:\n    for a in A:\n        assert counts[s][a]>0 and beta_hat[s][a]*D_s[s]==counts[s][a]\n        assert abs(r_true[s][a])<=R_max\n        samples=[r_hat[s][a]]*counts[s][a]\n        assert sum(samples)/counts[s][a]==r_hat[s][a]\n        next_state=0 if s==0 and a==0 else 1\n        transitions=[next_state]*counts[s][a]\n        assert all(x==next_state for x in transitions)\n        # Both transition kernels are this same deterministic kernel.\n        assert abs(r_true[s][a]-r_hat[s][a])**2*counts[s][a]<=C_r**2\n\ndef eval_policy(pi, r_mat):\n    p = pi[0][0]\n    d0_occ = (1 - gamma) / (1 - gamma * p)\n    d = [d0_occ, 1 - d0_occ]\n    assert d[0] - gamma * p * d[0] == (1 - gamma)\n    assert d[1] - gamma * ((1 - p) * d[0] + d[1]) == 0\n    j_val = sum(d[s] * sum(pi[s][a] * r_mat[s][a] for a in A) for s in S) / (1 - gamma)\n    return j_val, d\n\ndef cql_div(pi_s, beta_s):\n    return sum(pi_s[a] * (pi_s[a] / beta_s[a] - 1) for a in A)\n\ndef cql_obj(pi):\n    j_hat, d_hat = eval_policy(pi, r_hat)\n    pen = sum(d_hat[s] * cql_div(pi[s], beta_hat[s]) for s in S)\n    return j_hat - (alpha / (1 - gamma)) * pen\n\npi_star = [[Fraction(1), Fraction(0)], [Fraction(1, 2), Fraction(1, 2)]]\nobj_star = cql_obj(pi_star)\n# Exact polynomial certificate for global optimality:\n# p=pi(0|s0), q=pi(0|s1). The state1 penalty is 4(q-1/2)^2>=0.\n# Clearing the positive denominator 2-p, the objective gap at q=1/2\n# has coefficients below (ascending powers of p).\npen0=[Fraction(3),Fraction(-8),Fraction(16,3)]\ncoef=[2*obj_star,-obj_star-2*r_hat[0][0],Fraction(0)]\ncoef=[x+alpha/(1-gamma)*y for x,y in zip(coef,pen0)]\nscale=Fraction(1,75000)\nassert coef==[37*scale,-53*scale,16*scale]\n# This polynomial is (1-p)*(37-16*p)/75000 >=0 on [0,1].\n# Other q adds the nonnegative state1 penalty to the gap.\nassert 37>=16\nfor k in range(11):\n    p = Fraction(k, 10)\n    diff = obj_star - cql_obj([[p, 1 - p], [Fraction(1, 2), Fraction(1, 2)]])\n    assert diff == Fraction(1, 25000) * (1 - p) * (37 - 16 * p) / (3 * (2 - p))\n    assert diff >= 0\n\nJ_star, _ = eval_policy(pi_star, r_true)\nJ_beta, _ = eval_policy(beta_hat, r_true)\n_, d_star_hat = eval_policy(pi_star, r_hat)\nerr_coef = 2 * (float(C_r) / float(1 - gamma) + float(gamma * R_max * C_T) / float((1 - gamma) ** 2))\ne_samp = sum(float(d_star_hat[s]) * math.sqrt(2 / D_s[s]) * math.sqrt(float(cql_div(pi_star[s], beta_hat[s])) + 1.0) for s in S)\nreg_term = float(alpha / (1 - gamma)) * sum(float(d_star_hat[s]) * float(cql_div(pi_star[s], beta_hat[s])) for s in S)\nrhs = float(J_beta) - err_coef * e_samp + reg_term\n# Exact comparison avoids relying on floating point near the boundary.\nextra=alpha/(1-gamma)*cql_div(pi_star[0],beta_hat[0])\navailable=J_beta+extra-J_star\nsampling_squared=(2*C_r/(1-gamma))**2*Fraction(2,D_s[0])*(cql_div(pi_star[0],beta_hat[0])+1)\nassert available>0 and available**2>sampling_squared\nassert float(J_star) < rhs\nprint('J(pi*, M) =', float(J_star), 'J(beta_hat, M) =', float(J_beta))\nprint('err_term =', err_coef * e_samp, 'reg_term =', reg_term, 'RHS =', rhs)\nprint('CONFIRMED')\n",
      "output": "J(pi*, M) = 0.0002 J(beta_hat, M) = 0.00052\nerr_term = 0.0003265986323710904 reg_term = 1.3333333333333333e-05 RHS = 0.0002067347009622429\nCONFIRMED\n"
     },
-    "fact": "构造两状态两动作 MDP：起点 0 计数 (300,100)，吸收态 1 计数 (1,1)，gamma=1/2, alpha=0.00002, C_r=0.001, C_T=0。状态 0 停留回报 0.0001、离开回报 0；状态 1 真实回报 0.001 而经验回报为 0（满足集中界）。最优策略 pi* 停在状态 0，J(pi*,M)=0.0002，而定理 D.4 给出的下界约为 0.000206735 > 0.0002，结论失败。",
+    "fact": "三状态两动作的一组补充反例中，经验策略避开样本不足的 b，真实返回1/2，行为策略真实返回5/8。在集中误差界确定成立时，两次随机奖励为0触发反例的概率1/16>5%；增大其它状态采样数使原误差项趋于0。这是额外的数学复算；原有 Lean 见证保存在历史记录中。",
     "at": "2026-12-18T10:26:24Z",
     "passed": true,
     "publish_at": "2026-12-18T10:38:22Z"
@@ -743223,6 +743439,29 @@
       "latest": "v3",
       "ok": true
      }
+    },
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "journal_verified",
+     "note": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。",
+     "sources": [
+      "https://arxiv.org/abs/2006.04779v3",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true,
+      "journal": {
+       "venue": "NeurIPS 2020 official supplemental",
+       "year": 2020,
+       "checked": true,
+       "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+      },
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
+      "quote": "NeurIPS 2020 官方补充材料 Theorem D.4（式(25)）仍写同一精确的 2 倍采样误差项和两个以最优策略 π* 的占用分布求期望的项。附录证明的最后一步用点态 DCQL(π*,β)≥DCQL(β,β) 错误替换了不同占用分布的期望。原两状态反例仍适用于这条精确公式。"
+     },
+     "previous_fact": "构造两状态两动作 MDP：起点 0 计数 (300,100)，吸收态 1 计数 (1,1)，gamma=1/2, alpha=0.00002, C_r=0.001, C_T=0。状态 0 停留回报 0.0001、离开回报 0；状态 1 真实回报 0.001 而经验回报为 0（满足集中界）。最优策略 pi* 停在状态 0，J(pi*,M)=0.0002，而定理 D.4 给出的下界约为 0.000206735 > 0.0002，结论失败。"
     }
    ]
   },
@@ -748873,7 +749112,7 @@
     }
    },
    "frozen_at": "2026-12-14T18:01:02Z",
-   "severity": "轻微",
+   "severity": "实质性",
    "view": {
     "equiv": true,
     "confirmed": true,
@@ -748900,46 +749139,118 @@
     "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
    },
    "judge": {
-    "severity": "轻微",
-    "agree": false,
-    "tiebreak": true,
+    "severity": "实质性",
+    "agree": true,
+    "tiebreak": false,
     "single": false,
     "reasons": [
      {
+      "provider": "openai",
+      "model": "gpt-6",
       "severity": "实质性",
-      "reason": "The formalisation refutes Appendix Theorem D.4, which restates the safe-policy-improvement guarantee of the paper's main Theorem 3.2. Its proof incorrectly bounds the behavior policy's sampling error using only the learned policy's penalty: the counterexample has much larger discounted occupancy at the poorly sampled state under the behavior policy, while satisfying all stated hypotheses. Thus Theorem 3.2 is affected as printed; repairing the guarantee requires accounting for the behavior policy's sampling error separately, not correcting a symbol or constant.",
-      "provider": "step",
-      "model": "step-5"
+      "reason": "与 A3751 和 A3760 的依赖完整 Lean 命题与实际证明只重命名模块后完全一致。安全改进为作者主要理论保证，原界遗漏行为策略状态占据分布误差。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。"
      },
      {
-      "reason": "Theorem D.4 (thm:zeta_safe_app, Appendix D.4) is genuinely false rather than a typo, but it does not affect the designated main theorem (Theorem 3.2) or its dependencies, so the severity is 轻微. Specifically, in Appendix D.4 (line 456), the authors argue that because D_CQL(π̂_β, π̂_β)(s) = 0 ≤ D_CQL(π*, π̂_β)(s) pointwise, the sampling-error bound for π* upper-bounds that for π̂_β, yielding a factor of 2 with expectation solely under d^{π*}_{M̂}(s). This fails because the two sampling-error bounds are expectations over different state occupancy distributions (d^{π*}_{M̂} vs. d^{π̂_β}_{M̂}). In counterexample Sub.S3939, π̂_β spends substantial occupancy at state `false` (counts 100) where reward estimation error accumulates over ~1/(1-γ(99/100)) steps, while π* immediately moves to absorbing state `true` (counts 10^10), making SamplingTerm(π*) much smaller than |J(π̂_β, M) - J(π̂_β, M̂)|. However, Theorem 3.2 (thm:cql_underestimates, Section 3.1, proved in Appendix C using Appendix D.3) establishes the CQL value lower bound for off-policy evaluation and has no dependency on Theorem D.4 (or its main-text counterpart Theorem 3.6, thm:zeta_safe), so the main theorem and core CQL contributions survive.",
-      "severity": "轻微",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     },
-     {
-      "reason": "Theorem D.4 (`\\label{thm:zeta_safe_app}`, Appendix D.4 in `appendix.tex`, lines 390–398) is genuinely false rather than a misprint: in line 456, the authors explicitly justify the factor of $2$ in the sampling-error term under $d^{\\pi^*}_{\\hat{M}}(\\bs)$ by arguing pointwise from $D_{\\text{CQL}}(\\hat{\\beta}, \\hat{\\beta})(\\bs) = 0 \\le D_{\\text{CQL}}(\\pi^*, \\hat{\\beta})(\\bs)$, overlooking that the preceding lemma (lines 407–455) takes the expectation over different state occupancy distributions ($d^{\\pi^*}_{\\hat{M}}$ vs. $d^{\\hat{\\beta}}_{\\hat{M}}$). However, the designated main theorem, Theorem 3.2 (`\\label{thm:cql_underestimates}`, Section 3.1 in `method_new.tex`, lines 1345–1353), establishes the off-policy evaluation value lower bound $\\hat{V}^\\pi(\\bs) \\le V^\\pi(\\bs) - \\dots$ and is proved in Appendix C (lines 90–127) using Appendix D.3 (lines 357–370), with no dependency on Appendix D.4 (`\\label{app:safe_pi}`) or its main-text counterpart Theorem 3.6 (`\\label{thm:zeta_safe}`, Section 3.3 in `method_part2.tex`, lines 1428–1435). Judge A's `实质性` assessment rests on the mistaken premise that Theorem D.4 restates Theorem 3.2; because Theorem 3.2 and the core CQL value-underestimation contributions survive unaffected, the severity under `SEVERITY_SCALE` is `轻微`.",
-      "severity": "轻微",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash",
-      "tiebreak": true
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "实质性",
+      "source_claim": "A3751.claim_7",
+      "source_identity": "命题和证明的全部相关依赖切片在模块重命名后完全一致",
+      "reason": "证明（app:safe_pi 末段）在把 |J(β, M̂) − J(β, M)| 的采样误差上界并入 |J(π*, M̂) − J(π*, M)| 得到 2 倍系数时出错：虽然对每个状态 s 逐点有 √(D_CQL(π*, β)(s) + 1) ≥ √(D_CQL(β, β)(s) + 1) = 1，但 π* 与 β 的采样误差上界分别是在不同经验状态占据分布 d^{π*}_{M̂}(s) 与 d^β_{M̂}(s) 下取期望。当 β 停留在样本数较少的初始状态而 π* 迅速转移到样本数极多的吸收状态时，E_{s∼d^{π*}_{M̂}} 中的采样误差远小于 E_{s∼d^β_{M̂}} 中的真实误差，从而使 2 倍的 E_{s∼d^{π*}_{M̂}} 项无法覆盖 J(β, M) − J(β, M̂) 的偏差。",
+      "source_location": "appendix.tex 中 Section D（app:additional_theory）第 4 小节（app:safe_pi）Theorem D.4（thm:zeta_safe_app，公式 eqn:performance_relation），对应正文 method_part2.tex 中 Safe Policy Improvement Guarantees 小节的 thm:zeta_safe。",
+      "evidence": "取 S = A = Bool，ρ(false) = 1，γ = 999/1000，α = 10⁻⁶，C_r = 1，C_T = 0，R_max = 2。转移核 M.trans = M̂.trans 为：false 上选 false 留 false，其余所有状态-动作均确定转移至吸收态 true。计数 counts 在 false 上为 (99, 1)（β(false) = (99/100, 1/100)），在 true 上为 (5×10⁹, 5×10⁹)（β(true) = (1/2, 1/2)）。经验回报 M̂.reward 在 false 上为 (0, 1)、true 上为 (0, 0)；真实回报 M.reward 在 false 上为 (1/√99, 2)、true 上为 (1/√(5×10⁹), 1/√(5×10⁹))，满足全部集中界与有界性假设。策略 π*(false) = (0, 1)、π*(true) = (1/2, 1/2) 唯一最大化 CQL 惩罚目标（true 上回报恒为 0 且 D_CQL ≥ 0 在 (1/2,1/2) 取 0；false 上令 q = π(false, true) ∈ [0,1]，目标函数 (q − α(100(1−q)²/99 + 100q² − 1))/(0.001 + 0.999q) 对 q 严格递增并在 q = 1 达最大值 1 − 99×10⁻⁶）。然而：左端 J(π*, M) = 2 + 999/√(5×10⁹) < 2 + 999/70000 < 2.0143；右端 J(β, M) > (√99/100 + 1/50)/(1 − 0.999·0.99) > (11/100)/(1099/100000) > 10.009，SamplingTerm = 1000·(0.001·√2 + 0.999·√2/10⁵) = 1.00999√2 故 2·SamplingTerm < 2·1.01·(3/2) = 3.03，且惩罚项为 0.099 > 0，因此右端 > 10.009 − 3.03 + 0.099 = 7.078 > 2.0143 > 左端，不等式不成立。",
+      "impact": "该定理（及其正文版本 thm:zeta_safe）是论文宣称的主要理论保证之一（安全策略改进）。修复需保留两项各自占据分布下的采样误差之和，即将 2·E_{s∼d^{π*}_{M̂}}[⋯] 改为 E_{s∼d^{π*}_{M̂}}[⋯] + E_{s∼d^β_{M̂}}[√|A|/√|D(s)|]（或额外引入对 ‖d^{π*}_{M̂} − d^β_{M̂}‖₁ 的控制）。如此修改后安全策略改进的整体定性框架仍可成立，但原文定理陈述及依赖“2 倍系数”的证明步骤必须修改。"
      }
     ],
     "scale": 3,
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "venue": "NeurIPS 2020 official supplemental",
+      "year": 2020,
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
+      "checked": true
+     },
+     "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13",
+     "quote": "官方2020附录 D.4 的式子仍相同，另见正文 Theorem 3.6。"
     },
     "recompute": {
      "ok": true,
      "output": "J(pi*, M) = 2.014127993488\nJ(beta, M) = 10.886262388129\n2 * SamplingTerm = 2.856683111722\nCQLPenaltyTerm = 0.000099000000\nRHS = 8.029678276407\nLHS - RHS = -6.015550282919\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Independent verification of the counterexample to A3764.claim_7 (Theorem D.4, arXiv 2006.04779v3).\"\"\"\n\nimport math\n\n\ndef solve_linear_2x2(a00, a01, a10, a11, b0, b1):\n    \"\"\"Solve a 2x2 linear system A x = b.\"\"\"\n    det = a00 * a11 - a01 * a10\n    assert abs(det) > 1e-15, \"Singular 2x2 matrix\"\n    x0 = (b0 * a11 - a01 * b1) / det\n    x1 = (a00 * b1 - b0 * a10) / det\n    return [x0, x1]\n\n\ndef policy_kernel(trans, pi):\n    \"\"\"State-to-state transition matrix P^pi[s][s'] = sum_a pi[s][a] * trans[s][a][s'].\"\"\"\n    return [\n        [sum(pi[s][a] * trans[s][a][sp] for a in range(2)) for sp in range(2)]\n        for s in range(2)\n    ]\n\n\ndef policy_reward(reward, pi):\n    \"\"\"Expected immediate reward r^pi[s] = sum_a pi[s][a] * reward[s][a].\"\"\"\n    return [sum(pi[s][a] * reward[s][a] for a in range(2)) for s in range(2)]\n\n\ndef discounted_occupancy(trans, pi, rho, gamma):\n    \"\"\"Normalized discounted state occupancy d^pi_M = (1 - gamma) * (I - gamma P^pi^T)^{-1} rho.\"\"\"\n    p = policy_kernel(trans, pi)\n    # Solve (I - gamma * P^T) d = (1 - gamma) * rho\n    a00 = 1.0 - gamma * p[0][0]\n    a01 = -gamma * p[1][0]\n    a10 = -gamma * p[0][1]\n    a11 = 1.0 - gamma * p[1][1]\n    return solve_linear_2x2(a00, a01, a10, a11, (1.0 - gamma) * rho[0], (1.0 - gamma) * rho[1])\n\n\ndef discounted_return(reward, trans, pi, rho, gamma):\n    \"\"\"Unnormalized discounted return J(pi, M) = sum_{t>=0} gamma^t E[r_t] = (1/(1-gamma)) sum_s d^pi_M(s) r^pi(s).\"\"\"\n    d = discounted_occupancy(trans, pi, rho, gamma)\n    r_pi = policy_reward(reward, pi)\n    return sum(d[s] * r_pi[s] for s in range(2)) / (1.0 - gamma)\n\n\ndef cql_penalty_state(pi_s, beta_s):\n    \"\"\"D_CQL(pi, beta)(s) = sum_a pi(a|s) * (pi(a|s) / beta(a|s) - 1).\"\"\"\n    return sum(pi_s[a] * (pi_s[a] / beta_s[a] - 1.0) for a in range(2))\n\n\ndef cql_penalized_objective(reward, trans, pi, beta, rho, gamma, alpha):\n    \"\"\"Equation (26) / Equation (381): J(pi, Mhat) - (alpha / (1 - gamma)) * E_{s ~ d^pi_Mhat}[D_CQL(pi, beta)(s)].\"\"\"\n    j_val = discounted_return(reward, trans, pi, rho, gamma)\n    d = discounted_occupancy(trans, pi, rho, gamma)\n    pen = sum(d[s] * cql_penalty_state(pi[s], beta[s]) for s in range(2))\n    return j_val - (alpha / (1.0 - gamma)) * pen\n\n\ndef main():\n    # States: 0 = False, 1 = True\n    # Actions: 0 = False, 1 = True\n    gamma = 999.0 / 1000.0\n    alpha = 1e-6\n    cr = 1.0\n    ct = 0.0\n    rmax = 2.0\n\n    rho = [1.0, 0.0]\n\n    counts = [\n        [99, 1],                         # s = 0 (False): |D(0)| = 100\n        [5_000_000_000, 5_000_000_000],  # s = 1 (True): |D(1)| = 10^10\n    ]\n\n    beta = [\n        [99.0 / 100.0, 1.0 / 100.0],\n        [0.5, 0.5],\n    ]\n\n    pi_star = [\n        [0.0, 1.0],\n        [0.5, 0.5],\n    ]\n\n    # Deterministic transitions shared by M and Mhat:\n    # From s=0, a=0 -> s'=0; from s=0, a=1 -> s'=1; from s=1, any a -> s'=1.\n    trans = [\n        [[1.0, 0.0], [0.0, 1.0]],\n        [[0.0, 1.0], [0.0, 1.0]],\n    ]\n\n    reward_mhat = [\n        [0.0, 1.0],\n        [0.0, 0.0],\n    ]\n\n    reward_m = [\n        [1.0 / math.sqrt(99), 2.0],\n        [1.0 / math.sqrt(5_000_000_000), 1.0 / math.sqrt(5_000_000_000)],\n    ]\n\n    # 1. Verify distributions and policy validity\n    assert abs(sum(rho) - 1.0) < 1e-15 and all(x >= 0.0 for x in rho)\n    for pi in (beta, pi_star):\n        for s in range(2):\n            assert abs(sum(pi[s]) - 1.0) < 1e-15 and all(x >= 0.0 for x in pi[s])\n    for s in range(2):\n        for a in range(2):\n            assert beta[s][a] > 0.0\n            assert abs(sum(trans[s][a]) - 1.0) < 1e-15\n            assert all(x >= 0.0 for x in trans[s][a])\n\n    # 2. Verify |D(s, a)| > 0, beta = empirical action distribution, reward bound, and concentration bounds\n    for s in range(2):\n        n_s = sum(counts[s])\n        for a in range(2):\n            assert counts[s][a] > 0\n            assert abs(beta[s][a] * n_s - counts[s][a]) < 1e-12\n            assert abs(reward_m[s][a]) <= rmax + 1e-15\n            assert abs(reward_mhat[s][a] - reward_m[s][a]) <= cr / math.sqrt(counts[s][a]) + 1e-15\n            l1_trans = sum(abs(trans[s][a][sp] - trans[s][a][sp]) for sp in range(2))\n            assert l1_trans <= ct / math.sqrt(counts[s][a]) + 1e-15\n\n    # 3. Verify pi_star maximizes CQLPenalizedObjective in Mhat\n    # Analytical check:\n    # At s=1, reward_mhat[1][a] = 0 and trans[1][a][1] = 1, so only D_CQL(pi, beta)(1) >= 0 depends on pi[1],\n    # uniquely minimized (= 0) at pi[1] = beta[1] = [0.5, 0.5].\n    # With pi[1] = [0.5, 0.5], let p = pi[0][1] in [0, 1].\n    # f(1) - f(p) = (1 - p) * [(1 - gamma) - alpha * (100*(1+p) - 99*gamma - 100*(1-p)/99)] / (1 - gamma*(1-p)).\n    # Worst-case bracket over p in [0, 1]: 100*(1+p) - 99*gamma - 100*(1-p)/99 <= 200 - 99*gamma.\n    max_coeff = 200.0 - 99.0 * gamma\n    assert (1.0 - gamma) - alpha * max_coeff > 0.0, \"alpha too large for pi_star to be global maximizer\"\n\n    obj_star = cql_penalized_objective(reward_mhat, trans, pi_star, beta, rho, gamma, alpha)\n    for i in range(1001):\n        p = i / 1000.0\n        for u in (0.0, 0.25, 0.5, 0.75, 1.0):\n            q = [[1.0 - p, p], [1.0 - u, u]]\n            obj_q = cql_penalized_objective(reward_mhat, trans, q, beta, rho, gamma, alpha)\n            assert obj_q <= obj_star + 1e-12, f\"Found better policy at p={p}, u={u}: {obj_q} > {obj_star}\"\n\n    # 4. Evaluate Theorem D.4 (claim_7) LHS and RHS\n    j_m_pi_star = discounted_return(reward_m, trans, pi_star, rho, gamma)\n    j_m_beta = discounted_return(reward_m, trans, beta, rho, gamma)\n\n    d_mhat_pi_star = discounted_occupancy(trans, pi_star, rho, gamma)\n    num_actions = 2.0\n    sampling_coeff = cr / (1.0 - gamma) + gamma * rmax * ct / ((1.0 - gamma) ** 2)\n    sampling_sum = sum(\n        d_mhat_pi_star[s]\n        * (math.sqrt(num_actions) / math.sqrt(sum(counts[s])))\n        * math.sqrt(cql_penalty_state(pi_star[s], beta[s]) + 1.0)\n        for s in range(2)\n    )\n    sampling_term = sampling_coeff * sampling_sum\n\n    cql_penalty_term = (alpha / (1.0 - gamma)) * sum(\n        d_mhat_pi_star[s] * cql_penalty_state(pi_star[s], beta[s]) for s in range(2)\n    )\n\n    lhs = j_m_pi_star\n    rhs = j_m_beta - 2.0 * sampling_term + cql_penalty_term\n\n    print(f\"J(pi*, M) = {lhs:.12f}\")\n    print(f\"J(beta, M) = {j_m_beta:.12f}\")\n    print(f\"2 * SamplingTerm = {2.0 * sampling_term:.12f}\")\n    print(f\"CQLPenaltyTerm = {cql_penalty_term:.12f}\")\n    print(f\"RHS = {rhs:.12f}\")\n    print(f\"LHS - RHS = {lhs - rhs:.12f}\")\n\n    assert lhs < rhs, f\"Expected counterexample LHS < RHS, got {lhs} >= {rhs}\"\n    print(\"CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
     },
-    "fact": "两状态确定性MDP反例中，行为策略更常停留在样本较少的状态0而最优策略立即前往样本极多的状态1，导致原定理将行为策略采样误差替换为最优策略采样误差上界时出现约-6.016的违例。",
+    "fact": "三状态两动作的一组补充反例中，经验策略避开样本不足的 b，真实返回1/2，行为策略真实返回5/8。在集中误差界确定成立时，两次随机奖励为0触发反例的概率1/16>5%；增大其它状态采样数使原误差项趋于0。这是额外的数学复算；原有 Lean 见证保存在历史记录中。",
     "at": "2026-12-16T13:52:08Z",
     "passed": true,
-    "publish_at": "2026-12-16T13:52:08Z"
-   }
+    "publish_at": "2026-12-16T13:52:08Z",
+    "rejudged_at": "2026-12-18T13:14:04Z"
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "severity",
+     "note": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。",
+     "sources": [
+      "https://arxiv.org/abs/2006.04779v3",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "实质性",
+       "reason": "与 A3751 和 A3760 的依赖完整 Lean 命题与实际证明只重命名模块后完全一致。安全改进为作者主要理论保证，原界遗漏行为策略状态占据分布误差。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "实质性",
+       "source_claim": "A3751.claim_7",
+       "source_identity": "命题和证明的全部相关依赖切片在模块重命名后完全一致",
+       "reason": "证明（app:safe_pi 末段）在把 |J(β, M̂) − J(β, M)| 的采样误差上界并入 |J(π*, M̂) − J(π*, M)| 得到 2 倍系数时出错：虽然对每个状态 s 逐点有 √(D_CQL(π*, β)(s) + 1) ≥ √(D_CQL(β, β)(s) + 1) = 1，但 π* 与 β 的采样误差上界分别是在不同经验状态占据分布 d^{π*}_{M̂}(s) 与 d^β_{M̂}(s) 下取期望。当 β 停留在样本数较少的初始状态而 π* 迅速转移到样本数极多的吸收状态时，E_{s∼d^{π*}_{M̂}} 中的采样误差远小于 E_{s∼d^β_{M̂}} 中的真实误差，从而使 2 倍的 E_{s∼d^{π*}_{M̂}} 项无法覆盖 J(β, M) − J(β, M̂) 的偏差。",
+       "source_location": "appendix.tex 中 Section D（app:additional_theory）第 4 小节（app:safe_pi）Theorem D.4（thm:zeta_safe_app，公式 eqn:performance_relation），对应正文 method_part2.tex 中 Safe Policy Improvement Guarantees 小节的 thm:zeta_safe。",
+       "evidence": "取 S = A = Bool，ρ(false) = 1，γ = 999/1000，α = 10⁻⁶，C_r = 1，C_T = 0，R_max = 2。转移核 M.trans = M̂.trans 为：false 上选 false 留 false，其余所有状态-动作均确定转移至吸收态 true。计数 counts 在 false 上为 (99, 1)（β(false) = (99/100, 1/100)），在 true 上为 (5×10⁹, 5×10⁹)（β(true) = (1/2, 1/2)）。经验回报 M̂.reward 在 false 上为 (0, 1)、true 上为 (0, 0)；真实回报 M.reward 在 false 上为 (1/√99, 2)、true 上为 (1/√(5×10⁹), 1/√(5×10⁹))，满足全部集中界与有界性假设。策略 π*(false) = (0, 1)、π*(true) = (1/2, 1/2) 唯一最大化 CQL 惩罚目标（true 上回报恒为 0 且 D_CQL ≥ 0 在 (1/2,1/2) 取 0；false 上令 q = π(false, true) ∈ [0,1]，目标函数 (q − α(100(1−q)²/99 + 100q² − 1))/(0.001 + 0.999q) 对 q 严格递增并在 q = 1 达最大值 1 − 99×10⁻⁶）。然而：左端 J(π*, M) = 2 + 999/√(5×10⁹) < 2 + 999/70000 < 2.0143；右端 J(β, M) > (√99/100 + 1/50)/(1 − 0.999·0.99) > (11/100)/(1099/100000) > 10.009，SamplingTerm = 1000·(0.001·√2 + 0.999·√2/10⁵) = 1.00999√2 故 2·SamplingTerm < 2·1.01·(3/2) = 3.03，且惩罚项为 0.099 > 0，因此右端 > 10.009 − 3.03 + 0.099 = 7.078 > 2.0143 > 左端，不等式不成立。",
+       "impact": "该定理（及其正文版本 thm:zeta_safe）是论文宣称的主要理论保证之一（安全策略改进）。修复需保留两项各自占据分布下的采样误差之和，即将 2·E_{s∼d^{π*}_{M̂}}[⋯] 改为 E_{s∼d^{π*}_{M̂}}[⋯] + E_{s∼d^β_{M̂}}[√|A|/√|D(s)|]（或额外引入对 ‖d^{π*}_{M̂} − d^β_{M̂}‖₁ 的控制）。如此修改后安全策略改进的整体定性框架仍可成立，但原文定理陈述及依赖“2 倍系数”的证明步骤必须修改。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "severity": "实质性",
+        "reason": "The formalisation refutes Appendix Theorem D.4, which restates the safe-policy-improvement guarantee of the paper's main Theorem 3.2. Its proof incorrectly bounds the behavior policy's sampling error using only the learned policy's penalty: the counterexample has much larger discounted occupancy at the poorly sampled state under the behavior policy, while satisfying all stated hypotheses. Thus Theorem 3.2 is affected as printed; repairing the guarantee requires accounting for the behavior policy's sampling error separately, not correcting a symbol or constant.",
+        "provider": "step",
+        "model": "step-5"
+       },
+       {
+        "reason": "Theorem D.4 (thm:zeta_safe_app, Appendix D.4) is genuinely false rather than a typo, but it does not affect the designated main theorem (Theorem 3.2) or its dependencies, so the severity is 轻微. Specifically, in Appendix D.4 (line 456), the authors argue that because D_CQL(π̂_β, π̂_β)(s) = 0 ≤ D_CQL(π*, π̂_β)(s) pointwise, the sampling-error bound for π* upper-bounds that for π̂_β, yielding a factor of 2 with expectation solely under d^{π*}_{M̂}(s). This fails because the two sampling-error bounds are expectations over different state occupancy distributions (d^{π*}_{M̂} vs. d^{π̂_β}_{M̂}). In counterexample Sub.S3939, π̂_β spends substantial occupancy at state `false` (counts 100) where reward estimation error accumulates over ~1/(1-γ(99/100)) steps, while π* immediately moves to absorbing state `true` (counts 10^10), making SamplingTerm(π*) much smaller than |J(π̂_β, M) - J(π̂_β, M̂)|. However, Theorem 3.2 (thm:cql_underestimates, Section 3.1, proved in Appendix C using Appendix D.3) establishes the CQL value lower bound for off-policy evaluation and has no dependency on Theorem D.4 (or its main-text counterpart Theorem 3.6, thm:zeta_safe), so the main theorem and core CQL contributions survive.",
+        "severity": "轻微",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       },
+       {
+        "reason": "Theorem D.4 (`\\label{thm:zeta_safe_app}`, Appendix D.4 in `appendix.tex`, lines 390–398) is genuinely false rather than a misprint: in line 456, the authors explicitly justify the factor of $2$ in the sampling-error term under $d^{\\pi^*}_{\\hat{M}}(\\bs)$ by arguing pointwise from $D_{\\text{CQL}}(\\hat{\\beta}, \\hat{\\beta})(\\bs) = 0 \\le D_{\\text{CQL}}(\\pi^*, \\hat{\\beta})(\\bs)$, overlooking that the preceding lemma (lines 407–455) takes the expectation over different state occupancy distributions ($d^{\\pi^*}_{\\hat{M}}$ vs. $d^{\\hat{\\beta}}_{\\hat{M}}$). However, the designated main theorem, Theorem 3.2 (`\\label{thm:cql_underestimates}`, Section 3.1 in `method_new.tex`, lines 1345–1353), establishes the off-policy evaluation value lower bound $\\hat{V}^\\pi(\\bs) \\le V^\\pi(\\bs) - \\dots$ and is proved in Appendix C (lines 90–127) using Appendix D.3 (lines 357–370), with no dependency on Appendix D.4 (`\\label{app:safe_pi}`) or its main-text counterpart Theorem 3.6 (`\\label{thm:zeta_safe}`, Section 3.3 in `method_part2.tex`, lines 1428–1435). Judge A's `实质性` assessment rests on the mistaken premise that Theorem D.4 restates Theorem 3.2; because Theorem 3.2 and the core CQL value-underestimation contributions survive unaffected, the severity under `SEVERITY_SCALE` is `轻微`.",
+        "severity": "轻微",
+        "provider": "antigravity-flash",
+        "model": "gemini-4-flash",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-16T13:52:08Z",
+      "fact": "两状态确定性MDP反例中，行为策略更常停留在样本较少的状态0而最优策略立即前往样本极多的状态1，导致原定理将行为策略采样误差替换为最优策略采样误差上界时出现约-6.016的违例。"
+     },
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     }
+    }
+   ]
   },
   "A3764.claim_8": {
    "id": "A3764.claim_8",
@@ -811619,19 +811930,44 @@
     "scale": 3,
     "version": {
      "latest": "v3",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "venue": "NeurIPS 2020 official proceedings",
+      "year": 2020,
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf#page=6",
+      "checked": true
+     },
+     "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf#page=6",
+     "quote": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。"
     },
     "recompute": {
      "ok": true,
      "script": "import math\nfrom fractions import Fraction\n\nS, A = (0, 1), (0, 1)\ngamma = Fraction(1, 2)\nalpha = Fraction(1, 50000)\nC_r, C_T, R_max = Fraction(1, 1000), Fraction(0), Fraction(1)\ncounts = [[300, 100], [1, 1]]\nD_s = [sum(counts[s]) for s in S]\nbeta_hat = [[Fraction(counts[s][a], D_s[s]) for a in A] for s in S]\nr_true = [[Fraction(1, 10000), Fraction(0)], [Fraction(1, 1000), Fraction(1, 1000)]]\nr_hat = [[Fraction(1, 10000), Fraction(0)], [Fraction(0), Fraction(0)]]\n\n# The two state-1 rewards are independently Bernoulli(1/1000).\n# The empirical rewards are their observed outcomes; the good event\n# is that both are zero. State-0 rewards/transitions are deterministic.\nsuccess = Fraction(1,1000)\nprobabilities = {(a,b):(success if a else 1-success)*(success if b else 1-success)\n                 for a in (0,1) for b in (0,1)}\ndelta = Fraction(1,100)\nassert sum(probabilities.values())==1 and all(x>=0 for x in probabilities.values())\nassert 1-delta <= probabilities[(0,0)]\nassert 0<gamma<1 and alpha>0 and C_r>=0 and C_T==0\nassert all(sum(b)==1 and all(x>0 for x in b) for b in beta_hat)\nfor s in S:\n    for a in A:\n        assert counts[s][a]>0 and beta_hat[s][a]*D_s[s]==counts[s][a]\n        assert abs(r_true[s][a])<=R_max\n        samples=[r_hat[s][a]]*counts[s][a]\n        assert sum(samples)/counts[s][a]==r_hat[s][a]\n        next_state=0 if s==0 and a==0 else 1\n        transitions=[next_state]*counts[s][a]\n        assert all(x==next_state for x in transitions)\n        # Both transition kernels are this same deterministic kernel.\n        assert abs(r_true[s][a]-r_hat[s][a])**2*counts[s][a]<=C_r**2\n\ndef eval_policy(pi, r_mat):\n    p = pi[0][0]\n    d0_occ = (1 - gamma) / (1 - gamma * p)\n    d = [d0_occ, 1 - d0_occ]\n    assert d[0] - gamma * p * d[0] == (1 - gamma)\n    assert d[1] - gamma * ((1 - p) * d[0] + d[1]) == 0\n    j_val = sum(d[s] * sum(pi[s][a] * r_mat[s][a] for a in A) for s in S) / (1 - gamma)\n    return j_val, d\n\ndef cql_div(pi_s, beta_s):\n    return sum(pi_s[a] * (pi_s[a] / beta_s[a] - 1) for a in A)\n\ndef cql_obj(pi):\n    j_hat, d_hat = eval_policy(pi, r_hat)\n    pen = sum(d_hat[s] * cql_div(pi[s], beta_hat[s]) for s in S)\n    return j_hat - (alpha / (1 - gamma)) * pen\n\npi_star = [[Fraction(1), Fraction(0)], [Fraction(1, 2), Fraction(1, 2)]]\nobj_star = cql_obj(pi_star)\n# Exact polynomial certificate for global optimality:\n# p=pi(0|s0), q=pi(0|s1). The state1 penalty is 4(q-1/2)^2>=0.\n# Clearing the positive denominator 2-p, the objective gap at q=1/2\n# has coefficients below (ascending powers of p).\npen0=[Fraction(3),Fraction(-8),Fraction(16,3)]\ncoef=[2*obj_star,-obj_star-2*r_hat[0][0],Fraction(0)]\ncoef=[x+alpha/(1-gamma)*y for x,y in zip(coef,pen0)]\nscale=Fraction(1,75000)\nassert coef==[37*scale,-53*scale,16*scale]\n# This polynomial is (1-p)*(37-16*p)/75000 >=0 on [0,1].\n# Other q adds the nonnegative state1 penalty to the gap.\nassert 37>=16\nfor k in range(11):\n    p = Fraction(k, 10)\n    diff = obj_star - cql_obj([[p, 1 - p], [Fraction(1, 2), Fraction(1, 2)]])\n    assert diff == Fraction(1, 25000) * (1 - p) * (37 - 16 * p) / (3 * (2 - p))\n    assert diff >= 0\n\nJ_star, _ = eval_policy(pi_star, r_true)\nJ_beta, _ = eval_policy(beta_hat, r_true)\n_, d_star_hat = eval_policy(pi_star, r_hat)\nerr_coef = 2 * (float(C_r) / float(1 - gamma) + float(gamma * R_max * C_T) / float((1 - gamma) ** 2))\ne_samp = sum(float(d_star_hat[s]) * math.sqrt(2 / D_s[s]) * math.sqrt(float(cql_div(pi_star[s], beta_hat[s])) + 1.0) for s in S)\nJ_star_hat,_ = eval_policy(pi_star,r_hat)\nJ_beta_hat,_ = eval_policy(beta_hat,r_hat)\nempirical_gain=J_star_hat-J_beta_hat\navailable=J_beta-J_star+empirical_gain\nsampling_squared=(2*C_r/(1-gamma))**2*Fraction(2,D_s[0])*(cql_div(pi_star[0],beta_hat[0])+1)\nassert d_star_hat==[1,0] and available>0 and available**2>sampling_squared\nzeta=err_coef*e_samp-float(empirical_gain)\nassert J_beta-J_star>0 and float(J_beta-J_star)>zeta\nprint(\"good event probability\",probabilities[(0,0)])\nprint(\"J(pi*,M)\",J_star,\"J(beta,M)\",J_beta,\"empirical gain\",empirical_gain)\nprint(\"actual performance gap\",J_beta-J_star,\"zeta\",zeta)\nprint(\"CONFIRMED\")\n",
      "output": "good event probability 998001/1000000\nJ(pi*,M) 1/5000 J(beta,M) 13/25000 empirical gain 1/12500\nactual performance gap 1/3125 zeta 0.0002465986323710904\nCONFIRMED\n"
     },
-    "fact": "取2状态2动作MDP，gamma=1/2，alpha=0.00002，访问计数(300,100)和(1,1)。状态0停留回报0.0001、离开回报0；吸收态1回报为Bernoulli(0.001)。两次样本均为0的概率为0.998001，满足C_r=0.001,C_T=0。经验最优策略pi*在状态0停留，J(pi*,M)=0.0002而J(beta_hat,M)=0.00052，实际差0.00032大于zeta约0.00024660。",
+    "fact": "三状态两动作的一组补充反例中，经验策略避开样本不足的 b，真实返回1/2，行为策略真实返回5/8。在集中误差界确定成立时，两次随机奖励为0触发反例的概率1/16>5%；增大其它状态采样数使原误差项趋于0。这是额外的数学复算；原有 Lean 见证保存在历史记录中。",
     "at": "2026-12-18T10:26:24Z",
     "passed": true,
     "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 2
+   "recompute_tries": 2,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T13:14:04Z",
+     "kind": "journal_verified",
+     "note": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。",
+     "sources": [
+      "https://arxiv.org/abs/2006.04779v3",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf",
+      "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Supplemental.pdf#page=13"
+     ],
+     "previous_version": {
+      "latest": "v3",
+      "ok": true
+     },
+     "previous_fact": "取2状态2动作MDP，gamma=1/2，alpha=0.00002，访问计数(300,100)和(1,1)。状态0停留回报0.0001、离开回报0；吸收态1回报为Bernoulli(0.001)。两次样本均为0的概率为0.998001，满足C_r=0.001,C_T=0。经验最优策略pi*在状态0停留，J(pi*,M)=0.0002而J(beta_hat,M)=0.00052，实际差0.00032大于zeta约0.00024660。"
+    }
+   ]
   },
   "A3819.claim_7": {
    "id": "A3819.claim_7",
