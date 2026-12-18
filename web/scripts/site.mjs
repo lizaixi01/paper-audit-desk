@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { isLeanPart } from '../src/lib/leanStorage.ts'
 
 const dist = resolve(import.meta.dirname, '../dist')
 const html = readFileSync(resolve(dist, 'Research-Desk.html'), 'utf8')
@@ -15,7 +16,7 @@ const out = resolve(dist, 'site')
 mkdirSync(resolve(out, 'files'), { recursive: true })
 let count = 0
 for (const [path, text] of Object.entries(files)) {
-  if (path !== 'data/lean.json' && path !== 'data/submissions.json' && !path.startsWith('reports/')) continue
+  if (path !== 'data/lean.json' && path !== 'data/submissions.json' && !isLeanPart(path) && !path.startsWith('reports/')) continue
   const id = createHash('sha256').update(text).digest('hex')
   writeFileSync(resolve(out, 'files', id + '.txt'), text)
   files[path] = 'sha256:' + id

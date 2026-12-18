@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import agents  # noqa: E402
+import lean_store  # noqa: E402
 
 CATALOG = ROOT / 'tools' / 'models.json'
 # 只用 OpenRouter：它收的是能调用的正式模型；models.dev 还收各家微调、量化版，太杂（--all 时也拉它）
@@ -66,7 +67,7 @@ def upstream(sources=SOURCES):
 
 def audit():
     """lean.json 里自报过、不在名单里的模型，按提交次数排。"""
-    lean = json.loads((ROOT / 'data' / 'lean.json').read_text(encoding='utf-8'))
+    lean = lean_store.load(ROOT / 'data' / 'lean.json')
     seen = Counter()
     for rec in list(lean.get('forms', {}).values()) + [c.get('result') or {} for c in lean.get('claims', {}).values()]:
         raw = (rec.get('agent') or {}).get('model_claimed') or (rec.get('agent') or {}).get('model')

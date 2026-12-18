@@ -54,7 +54,7 @@ jobs:
               if [ -d "$dir" ]; then cp -a "$dir" "$pages/$dir"; fi
             done
             # icon.svg 属于前端产物（web/public/icon.svg ⇐ dist），不在数据同步范围内。
-            # 网页读的瘦身 lean：lean_index（论文页列表）、lean_detail（展开才看的文字）、lean_list（看板），lean.json 原样保留给 desk.py。
+            # 网页读的瘦身 lean：lean_index（论文页列表）、lean_detail（展开才看的文字）、lean_list（看板），lean.json 与历史、证据分片一起保留给 desk.py。
             python3 tools/web_data.py "$pages/data"
             # 按北京时间逐人核对计分明细、每日得分和公告栏。对不上就保留上次发布的版本。
             python3 tools/check_scores.py "$pages/data"

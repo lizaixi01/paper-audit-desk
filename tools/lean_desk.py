@@ -1977,16 +1977,7 @@ def superseded_claims(s):
 
 def superseded_forms(s):
     """同一提交者对同一篇论文交了新版后，全部非 retired 命题均已被新版按 label 覆盖的旧形式化编号集合。"""
-    forms = s.get('forms') or {}
-    claims = s.get('claims') or {}
-    sup_c = superseded_claims(s)
-    replaced_f = desk.replaced_submissions(forms)
-    by_form = {}
-    for c in claims.values():
-        if c.get('status') != 'retired':
-            by_form.setdefault(c.get('form'), []).append(c['id'])
-    return {fid for fid in replaced_f if all(cid in sup_c for cid in by_form.get(fid, ()))}
-
+    return desk.superseded_forms(s.get('forms') or {}, s.get('claims') or {})
 
 def dirty_forms(s):
     """还有未解决 disputed 命题的形式化编号集合（保留仅供观测，不再连坐阻塞同份里已 proved 的命题）。"""

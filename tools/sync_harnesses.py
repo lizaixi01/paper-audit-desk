@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import agents  # noqa: E402
+import lean_store  # noqa: E402
 
 BEST_OF = 'https://ryanalberts.github.io/best-of-Agent-Harnesses/harnesses.json'
 
@@ -50,7 +51,7 @@ def projects():
 
 def audit():
     """data/lean.json 里自报过、表里没有的 Harness 名（都记在「其他」下）。"""
-    lean = json.loads((ROOT / 'data' / 'lean.json').read_text(encoding='utf-8'))
+    lean = lean_store.load(ROOT / 'data' / 'lean.json')
     seen = Counter()
     for rec in list(lean.get('forms', {}).values()) + [c.get('result') or {} for c in lean.get('claims', {}).values()]:
         name = (rec.get('agent') or {}).get('harness_claimed')

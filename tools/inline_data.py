@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import web_data
+import lean_store
 
 ROOT = Path(__file__).resolve().parent.parent
 ROUTE_DATA = ROOT / 'web' / 'route-data.json'
@@ -42,7 +43,7 @@ def payload(names: list[str], data: Path, cache: dict) -> str:
         if name not in cache:
             if name == 'lean_index':
                 f = data / 'lean.json'
-                cache[name] = web_data.lean_index(json.loads(f.read_text(encoding='utf-8'))) if f.exists() else None
+                cache[name] = web_data.lean_index(lean_store.load(f)) if f.exists() else None
             elif name == 'bulletin':
                 cache[name] = web_data.bulletin_or_none(data)
             else:

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { allowedPath, blobId, fetchOverview, RateLimited, nextRelease, probe, type Files, type Release } from '../src/lib/releases'
 
@@ -148,4 +149,38 @@ it('retains the server retry time when the GitHub API reports a rate limit', asy
   const err = await nextRelease(initial()).catch(error => error)
   expect(err).toBeInstanceOf(RateLimited)
   expect(err.until).toBe(until * 1000)
+})
+
+it('syncs required Lean storage parts while retaining exact bytes and rejecting missing parts', async () => {
+  const path = 'data/lean.json'
+  const archivePath = 'data/lean_archive.json'
+  const blobPath = 'data/lean_blobs/00.json'
+  const archive = '{\n "forms": {},\n "claims": {},\n "order": {"forms": [], "claims": []}\n}\n'
+  const blob = '{\n "forms": {},\n "claims": {}\n}\n'
+  const lean = JSON.stringify({
+    forms: {}, claims: {}, _storage: { version: 1, parts: {
+      'lean_archive.json': createHash('sha256').update(archive).digest('hex'),
+      'lean_blobs/00.json': createHash('sha256').update(blob).digest('hex'),
+    } },
+  })
+  expect(allowedPath(archivePath)).toBe(true)
+  expect(allowedPath(blobPath)).toBe(true)
+  expect(allowedPath('data/lean_blobs/../other.json')).toBe(false)
+  await github({ [overview]: summary(second), [path]: lean, [archivePath]: archive })
+  await expect(nextRelease(initial(), second)).rejects.toThrow('Missing Lean storage part')
+  await github({ [overview]: summary(second), [path]: lean, [archivePath]: archive, [blobPath]: blob })
+  const next = await nextRelease(initial(), second)
+  await github({ [overview]: summary(second), [path]: lean, [archivePath]: archive, [blobPath]: '{}' })
+  await expect(nextRelease(initial(), second)).rejects.toThrow('Invalid data')
+  await github({ [overview]: summary(second), [path]: lean, [archivePath]: archive, [blobPath]: blob + ' ' })
+  await expect(nextRelease(initial(), second)).rejects.toThrow('Mismatched Lean storage part')
+  expect(next.files[archivePath]).toBe(archive)
+  expect(next.files[blobPath]).toBe(blob)
+})
+
+it('does not decode on-demand unchanged Lean data when another file changes', async () => {
+  const current = initial()
+  current.files['data/lean.json'] = 'sha256:' + 'a'.repeat(64)
+  await github({ [overview]: summary(second) })
+  expect((await nextRelease(current)).files['data/lean.json']).toBe(current.files['data/lean.json'])
 })
