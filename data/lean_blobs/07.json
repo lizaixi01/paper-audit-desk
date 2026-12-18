@@ -37729,13 +37729,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nV=range(2);A=[[int(i!=j) for j in V] for i in V];p=[1,0]\nassert all(A[i][p[i]]==1 for i in V) and all(A[i][j]==A[p[i]][p[j]] for i,j in product(V,repeat=2))\nD=[[sum(A[i]) if i==j else 0 for j in V] for i in V]\nalpha=1;M=[[alpha*D[i][j]+(1-alpha)*A[i][j] for j in V] for i in V]\n# Identity has no eigenvalue other than one: charpoly (t-1)^2.\nassert M==[[1,0],[0,1]]\nx=[1,0];mx=[sum(M[i][j]*x[j] for j in V) for i in V]\nassert mx==x and x[0]!=x[1]\nprint('G=K2, alpha=1, A_alpha=',M,'largest eigenvalue=1, eigenvector',x,'vertex orbit',list(V))\nprint('CONFIRMED')\n",
+     "output": "G=K2, alpha=1, A_alpha= [[1, 0], [0, 1]] largest eigenvalue=1, eigenvector [1, 0] vertex orbit [0, 1]\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 4.4：等价顶点定义为存在图自同构 e:G≃gG 且 e u=v；对连通图和任意最大特征值特征向量写出坐标相等。",
+    "fact": "Proposition 4.4 取 K₂ 与 α=1，Aα=I₂，最大特征值1，向量(1,0)为本征向量；交换两个顶点是自同构，其对应坐标1和0不同。需补 α<1，原 Perron–Frobenius 证明在该范围适用。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4877.claim_1": {

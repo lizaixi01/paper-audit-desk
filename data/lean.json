@@ -418264,8 +418264,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -418280,13 +418280,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true,
+     "reused_from": "A4037.claim_7",
+     "evidence_review": "复核两份 Lean 的 gcRepeatCode、全1二元支撑及删全坐标见证一致；实际复跑原独立脚本。"
     },
-    "fact": "按印刷版 Theorem 7：Shortening uses a nonzero word in the specified dual binary support span and removes exactly its weight. At the allowed full-support width the repetition stabilizer gives a boundary failure under the paper's minimum-distance convention for a zero-logical-qubit code.",
+    "fact": "Theorem 7 的 GF(4) 重复线性自对偶码长2、维参数0、非零最小重量2，二元支撑对偶的全1字重量2；删去全部坐标后空字是唯一字，无法满足原文 k=0 的最小非零重量定义。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3807.claim_8": {
    "id": "A3807.claim_8",
@@ -422503,8 +422506,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redone": "2026-12-18T01:07:32Z",
    "second_redos": 4,
@@ -422520,13 +422523,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Section 5 after Theorem 13, reciprocal congruence：The printed reciprocal congruence omits the overall κ. An exact constant-polynomial calculation at length one refutes the displayed unscaled identity; the scaled identity is checked separately.",
+    "fact": "第5节 Theorem 13 后取 n=1, κ=ω≠1, g(x)=1。原式 g†=κ，而共轭 g(x⁻¹)=1，常量不同，模 x−κ 也不同；原印同余少了 κ。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3807.claim_138": {
    "id": "A3807.claim_138",
@@ -492709,8 +492713,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "笔误",
@@ -492738,13 +492742,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Section 5 after Theorem 13, reciprocal congruence：The printed reciprocal congruence omits the overall κ. An exact constant-polynomial calculation at length one refutes the displayed unscaled identity; the scaled identity is checked separately.",
+    "fact": "第5节 Theorem 13 后取 n=1, κ=ω≠1, g(x)=1。原式 g†=κ，而共轭 g(x⁻¹)=1，常量不同，模 x−κ 也不同；原印同余少了 κ。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4037.claim_138": {
    "id": "A4037.claim_138",
@@ -498210,8 +498215,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "wzhyhxn"
@@ -498227,7 +498232,54 @@
    "ai_equiv": {
     "tries": 2
    },
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:41:45Z",
+     "previous_judge": {
+      "severity": "笔误",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Corollary 1 的断言不成立：记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "笔误",
+        "reason": "取 q=2、a=(0,0)、b=(0,1)、c=d=(0)，两对输入均为互补对。第 12 页式 (2) 给出 s=t=(0,0)，对应非零偏移的自相关和为 2。按上方定理 (1) 从符号转为相位，t 的异号分支应采用反转共轭 c 并带额外负号。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "笔误",
+        "reason": "印刷版 Corollary 1 式 (2) 在 t_{i,g} 中误照抄了 s_{i,g} 的 -(←d_g+c_g)(a_i⊕b_i) 项（如取 q=2、a=(0,0)、b=(0,1)、c=d=(0) 时得 s=t=(0,0)，非零偏移自相关和为 2）。由上下文及上方 Theorem 1 式 (1) 换算可知，作者明显意在写出 t_{i,g}=d_g+(q/2-←c_g-d_g)(a_i⊕b_i)+(q/2)a_i，仅属由式 (1) 转为相位表示时的局部抄写笔误，且无证据表明导致主结果失效。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 Corollary 1：记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对",
+      "at": "2026-12-18T10:35:09Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "笔误",
     "agree": false,
@@ -498236,16 +498288,23 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10623-022-01035-1",
+      "venue": "Designs, Codes and Cryptography",
+      "year": 2022,
+      "checked": false,
+      "url": "https://link.springer.com/article/10.1007/s10623-022-01035-1"
+     }
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Corollary 1：记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对",
-    "at": "2026-12-18T10:35:09Z",
-    "passed": false
-   },
-   "recompute_tries": 3
+    "fact": "Corollary 1 的式(2)取 q=2，输入 a=(0,0), b=(0,1), c=d=(0)，两对均满足各自零相关区；输出两阵列均为全零指数，位移(1,0)的自相关和是2。该反例针对 arXiv v1，2022 年改题期刊全文尚未取得。",
+    "at": "2026-12-18T15:41:47Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
+   }
   },
   "A4067.claim_7": {
    "id": "A4067.claim_7",
@@ -510954,8 +511013,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:28Z",
    "severity": "轻微",
@@ -510974,13 +511033,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 PDF p. 3 / p. 270, Eq. (15)：作为一般二次方程的代数推断，检验任意实系数 c=F₃ 非零时式(14)的标准判别式是否等于式(15)的 b²−ac。取 a=3,b=2,c=1,h=4。标准判别式为 −2，照印为 1。没有断言这组系数来自实际器件。",
+    "fact": "按期刊第270页式(14)–(15)核对一般二次式：取 F1=3,F2=2,F3=1,x0=4，印刷 Δ=1，标准判别式−2。代数错误在 F1F3 项前漏因子2。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4236.claim_14": {
    "id": "A4236.claim_14",
@@ -511022,8 +511082,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:28Z",
    "severity": "轻微",
@@ -511042,13 +511102,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 PDF p. 3 / p. 270, Real roots after (15)：在一般实二次式层面，按原文的充分方向核查 c≠0 且印刷 Δ>0 是否推出两个不同实根。a=3,b=2,c=1,h=4 时多项式为 (x−2)²/2+1，实根不存在。仅否定该代数蕴含。",
+    "fact": "按式(14)–(15)取 F1=3,F2=2,F3=1,x0=4，印刷 Δ=1>0，但二次式最小值为1，没有实根。该见证是二次方程代数推断层面的反例。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4236.claim_15": {
    "id": "A4236.claim_15",
@@ -511126,8 +511187,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:28Z",
    "severity": "轻微",
@@ -511146,13 +511207,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 PDF p. 3 / p. 270, Eq. (17)：当三阶系数非零且照印 Δ>0，检验带加号的 x₁ 是否为式(14)实根。保持 F₃x₀−F₂+√Δ 除 F₃。取 (3,2,1,4)，候选 3 代入不为零，作为纯代数反例。",
+    "fact": "按式(14)–(17)取 F1=3,F2=2,F3=1,x0=4，印刷 Δ=1，印刷带加号的根为3，代回二次式得到3/2。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4236.claim_17": {
    "id": "A4236.claim_17",
@@ -542072,14 +542134,54 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_failed"
+    "step": "corrected"
    },
    "frozen_at": "2026-12-17T04:05:28Z",
    "severity": "轻微",
    "ai_equiv": {
     "tries": 3
    },
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:41:45Z",
+     "previous_judge": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Theorem 2 的断言不成立：引用结论。按式(1.2)第三、四行保留闭下区间。四元布尔格上取 e=(真,假)、b=(假,真)，上区间取并。不可比元只有 b，满足交封闭。但 U(0,b)=b 而 U(0,1)=0，违反单调性。作者本人已在第3页指出旧命题有问题。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "轻微",
+        "reason": "v1 第2页是引用文献[5]的 Theorem 3.12，作者在第3页已指出式(1.2)的单调性反例，并在第4页起用自己的 Theorem 5 修正。布尔方格中 e=(1,0)、b=(0,1)，用上区间的并，U(⊥,b)=b 而 U(⊥,⊤)=⊥，也确实违反单调性。此条证伪的是文中已明确纠正的引述结论。"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 Theorem 2：引用结论。按式(1.2)第三、四行保留闭下区间。四元布尔格上取 e=(真,假)、b=(假,真)，上区间取并。不可比元只有 b，满足交封闭。但 U(0,b)=b 而 U(0,1)=0，违反单调性。作者本人已在第3页指出旧命题有问题。",
+      "at": "2026-12-18T10:20:49Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "轻微",
     "agree": true,
@@ -542088,16 +542190,18 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": false,
+     "corrected_in": "原文第2节 Theorem 5（引言已指出所引 Theorem 2 不成立）",
+     "quote": "论文引言在所引 Theorems 2–4 之后指出三个结果的反例或矛盾，并明确宣布后文修改，以 Theorems 5–7 给出改正。",
+     "source": "https://arxiv.org/html/2003.10255v1"
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 2：引用结论。按式(1.2)第三、四行保留闭下区间。四元布尔格上取 e=(真,假)、b=(假,真)，上区间取并。不可比元只有 b，满足交封闭。但 U(0,b)=b 而 U(0,1)=0，违反单调性。作者本人已在第3页指出旧命题有问题。",
-    "at": "2026-12-18T10:20:49Z",
+    "fact": "原文 Theorem 2 是引用旧结果；四元布尔格 e=(1,0)、b=(0,1)，取上区间并，印式有 U(0,b)=b 而 U(0,1)=0，违反单调性。原文引言已指出这一旧定理不成立，第2节 Theorem 5 给出改正。",
+    "at": "2026-12-18T15:41:47Z",
     "passed": false
-   },
-   "recompute_tries": 3
+   }
   },
   "A4296.claim_3": {
    "id": "A4296.claim_3",
@@ -542140,14 +542244,54 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_failed"
+    "step": "corrected"
    },
    "frozen_at": "2026-12-17T04:05:28Z",
    "severity": "轻微",
    "ai_equiv": {
     "tries": 3
    },
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:41:45Z",
+     "previous_judge": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Theorem 3 的断言不成立：引用结论。按定义1两边都含 e，同一输入须同时满足所有适用分支，因而断言存在满足分段公式且为幺模的运算。三元链取中点为 e、下区间取交，(0,e) 被同时指定为 0 和 e。此冲突为文中明示，不能擅自给第一行优先权。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "轻微",
+        "reason": "v1 第3页引用[5] Theorem 3.1。三元链取 e=1、中立元以下取交，式(1.3)在(0,e)同时要求为0和e，确有冲突。原文紧接着明确写出了这项矛盾，并给出修正结果；它不构成该论文自身主定理的反例。"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 Theorem 3：引用结论。按定义1两边都含 e，同一输入须同时满足所有适用分支，因而断言存在满足分段公式且为幺模的运算。三元链取中点为 e、下区间取交，(0,e) 被同时指定为 0 和 e。此冲突为文中明示，不能擅自给第一行优先权。",
+      "at": "2026-12-18T10:20:49Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "轻微",
     "agree": true,
@@ -542156,16 +542300,18 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": false,
+     "corrected_in": "原文第3节 Theorem 6（引言已指出所引 Theorem 3 分支冲突）",
+     "quote": "论文引言在所引 Theorems 2–4 之后指出三个结果的反例或矛盾，并明确宣布后文修改，以 Theorems 5–7 给出改正。",
+     "source": "https://arxiv.org/html/2003.10255v1"
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 3：引用结论。按定义1两边都含 e，同一输入须同时满足所有适用分支，因而断言存在满足分段公式且为幺模的运算。三元链取中点为 e、下区间取交，(0,e) 被同时指定为 0 和 e。此冲突为文中明示，不能擅自给第一行优先权。",
-    "at": "2026-12-18T10:20:49Z",
+    "fact": "原文 Theorem 3 引用旧结果。三元链 e=1、下区间取交，输入(0,e) 同时属于两个印刷闭区间分支，分别要求0和e。原文紧接引文已明示这一矛盾，第3节 Theorem 6 改正。",
+    "at": "2026-12-18T15:41:47Z",
     "passed": false
-   },
-   "recompute_tries": 3
+   }
   },
   "A4296.claim_4": {
    "id": "A4296.claim_4",
@@ -542208,14 +542354,54 @@
     "equiv": true,
     "confirmed": true,
     "public": false,
-    "step": "gate_failed"
+    "step": "corrected"
    },
    "frozen_at": "2026-12-17T04:05:28Z",
    "severity": "轻微",
    "ai_equiv": {
     "tries": 1
    },
-   "judge_tries": 1,
+   "judge_tries": 2,
+   "recompute_tries": 3,
+   "judge_review_history": [
+    {
+     "at": "2026-12-18T15:41:45Z",
+     "previous_judge": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Theorem 4 的断言不成立：引用结论。沿用定义1的闭区间并要求存在满足所有分支的幺模。三元链上区间取并，(e,1) 必须既为 1 又为 e。第3页已有此说明。；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "轻微",
+        "reason": "v1 第3页的 Theorem 4 是引用[5] Theorem 3.5。式(1.4)在(e,1)同时落入上半闭区间及 A(e)，其值被迫同时为1和e。原文紧邻定理明确指出矛盾，并给出自己的修正定理，因此证伪的是作者已明确纠正的引用命题。"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true
+      },
+      "recompute": {
+       "ok": false,
+       "output": "",
+       "script": ""
+      },
+      "fact": "按印刷版 Theorem 4：引用结论。沿用定义1的闭区间并要求存在满足所有分支的幺模。三元链上区间取并，(e,1) 必须既为 1 又为 e。第3页已有此说明。",
+      "at": "2026-12-18T10:20:49Z",
+      "passed": false
+     },
+     "reason": "独立第二票及实际重算补齐；旧定性记录保留"
+    }
+   ],
    "judge": {
     "severity": "轻微",
     "agree": true,
@@ -542224,16 +542410,18 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": false,
+     "corrected_in": "原文第3节 Theorem 7（引言已指出所引 Theorem 4 分支冲突）",
+     "quote": "论文引言在所引 Theorems 2–4 之后指出三个结果的反例或矛盾，并明确宣布后文修改，以 Theorems 5–7 给出改正。",
+     "source": "https://arxiv.org/html/2003.10255v1"
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 4：引用结论。沿用定义1的闭区间并要求存在满足所有分支的幺模。三元链上区间取并，(e,1) 必须既为 1 又为 e。第3页已有此说明。",
-    "at": "2026-12-18T10:20:49Z",
+    "fact": "原文 Theorem 4 引用旧结果。三元链 e=1、上区间取并，输入(e,顶) 同时属于两个印刷分支，分别要求顶和e。原文紧接引文指出矛盾，第3节 Theorem 7 改正。",
+    "at": "2026-12-18T15:41:47Z",
     "passed": false
-   },
-   "recompute_tries": 3
+   }
   },
   "A4296.claim_5": {
    "id": "A4296.claim_5",
@@ -549961,8 +550149,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "fat-old-eight"
@@ -549990,13 +550178,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 1.2：按第 2、8 页印刷顺序在整数中取差，不让自然数减法截断。对任意有限连通简单图，两层复制最小支配集给出 γₜ≤2γ，故原式在 k=1 已无见证。摘要与证明中的构造给出的则是 −k。",
+    "fact": "Theorem 1.2 的印式为 γₜ−2γ=k>0。任意支配集在棱柱两层各取一份构成全支配集，故 γₜ≤2γ；取 k=1 已矛盾。原文摘要与 Claim 3 证明均给出正确方向，主结论的符号局部笔误。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4337.claim_2": {
    "id": "A4337.claim_2",
@@ -550809,8 +550998,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T13:14:57Z",
    "severity": "轻微",
@@ -550829,13 +551018,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 2.5, bipartite clause, p. 4：ONH 的顶点仍为原顶点。同处某个开邻域即相邻，取其步行连通关系；两部构成两个分支要求两部均非空。原句未排除 K₁，按通常允许单顶点图为二部图的定义给出边界反例。two_parts_nontrivial 对每个阶至少为二的连通二部图完整证明原结论，后文棱柱应用不受此影响。",
+    "fact": "原文引用的 Theorem 2.5 字面取单顶点连通二部图 K₁，其唯一开邻域为空集，开邻域超图仅一个顶点、一个连通分支。所引两分支断言需排除单顶点边界。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4337.claim_21": {
    "id": "A4337.claim_21",
@@ -552841,8 +553031,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T13:14:57Z",
    "severity": "轻微",
@@ -552858,13 +553048,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 1.4：按摘要及 1.4* 理解 c 为统一的正实数。印刷版同样漏掉仅含空集的族，一维反例适用于每个正 c。abundance_beyond 完整证明非退化情形，显式取 c=1/2000000，使用两个傅里叶层的稳定性及上影界。",
+    "fact": "Theorem 1.4 字面取 n=1、族仅含空集，大小1对任何正 c 满足下界1−2c，但唯一元素频次0。引言的 Frankl 猜想本已排除此退化族，结论只需补回该例外。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4346.claim_4": {
    "id": "A4346.claim_4",
@@ -553036,8 +553227,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "fat-old-eight"
@@ -553062,13 +553253,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Lemma 2.7：按定义只要求二元并封闭。若一维族只有全集，则空集在补族中而无根。dual_back 证明反向，dual_forward 证明加入空集属于原族的条件即可得到正向。",
+    "fact": "Lemma 2.7 取 n=1、G={{1}}，G 对二元并封闭，补族只有空集。空集没有根，故补族不满足 simply-rooted，正向等价需额外边界条件。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4346.claim_9": {
    "id": "A4346.claim_9",
@@ -572125,8 +572317,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "轻微",
@@ -572145,13 +572337,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Corollary 4.1：除末段外取弱 f 映射在像内取交，检验原双向命题。用常底映射实现四点链反例。",
+    "fact": "Corollary 4.1 取四点链 c₁=0,c₂=1,c₃=2,c₄=3，前两段弱映射取各自底、末段取交。末段是左连续 t-范数，但生成的全局运算在(2,2,1)两种结合顺序分别得1和0。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4765.claim_30": {
    "id": "A4765.claim_30",
@@ -572579,8 +572772,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "笔误",
@@ -572599,13 +572792,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Examples 4.1 and 4.2, printed semi-linear hypothesis：按原印刷 (i2)，两例声称的半线性和条件都无法满足。",
+    "fact": "Fig.3 的例4.1 区间[b,g]、例4.2 区间[0,a]及[g,1]均为非退化闭区间。按印刷(i2)，令 i=j 就要求上端≤下端，与(i1)矛盾。局部将 i≤j 改为 i<j 可排除该笔误。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4765.claim_37": {
    "id": "A4765.claim_37",
@@ -573246,8 +573440,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "轻微",
@@ -573266,13 +573460,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 §1, compact semigroup statement：按紧拓扑半群的联合连续含义检查一般三角范数。单位区间的最弱三角范数截面跳过中间值。仅有载体紧性不保证连续。",
+    "fact": "第1节称 t-范数构成紧半群的特例。取 [0,1] 最弱 t-范数（任一输入为1时取另一输入，否则0），固定第一输入1/2，其截面值域恰为{0,1/2}，跳过1/4，故运算不连续。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4765.claim_54": {
    "id": "A4765.claim_54",
@@ -574977,8 +575172,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "轻微",
@@ -574997,13 +575192,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 3.2 (ii), equivalence：用上例的反序格，F 恒底仍可得到 U₄，故全域严格正不是必要条件。",
+    "fact": "Theorem 3.2(ii) 取四点链中性元为第二高元素、上区间取并、F 恒底。按印刷分支计算 U₄ 的完整表并验证全部 uninorm 公理，F(1,1)=0 违反正性必要条件，其中1是底之上的第一点。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4800.claim_22": {
    "id": "A4800.claim_22",
@@ -575091,8 +575287,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "轻微",
@@ -575111,13 +575307,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Theorem 4.2 (ii) and Remark 4.3, equivalence：按定理正文 F 为全格上的三角子范数。反序三点链上 F 恒底，U_Fᵉ 仍满足公理。",
+    "fact": "Theorem 4.2(ii) 取三点链中性元为中点、上区间取并、F 恒底。按印刷分支得到 U_F^e，完整枚举验证全部 uninorm 公理；正输入中点与自身的 F 值仍为底。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A4800.claim_24": {
    "id": "A4800.claim_24",
@@ -598756,8 +598953,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "轻微",
@@ -598776,13 +598973,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false
+     "ok": true
     },
-    "fact": "按印刷版 Remark 3.1 (vi), common absorber：共同吸收元情形。原句的 x 未限定，按任意 x 检验得反例。另证 α≤a₁ 时将该等式链限制在 x≥a₁ 即成立，其余各式成立。",
+    "fact": "Remark 3.1(vi) 取 U₁=U₂=max，公共吸收元 a=1、α=x=0。它们满足 nullnorm 的条件，印刷等式要求 U₁(α,x)=a=1，实际 max(0,0)=0；需补 x≥a。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A5183.claim_17": {
    "id": "A5183.claim_17",
@@ -700076,23 +700274,23 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "e41d92220034512d8c76c8c963f39b9482280c49da55adb5ace116137593e946",
+   "lean_archive.json": "83353ae0b36bd47f2d37e8e17ce24ca97926fcd25c59985f52619eeda6d1923d",
    "lean_blobs/00.json": "75a07b3df7c8b2fdecc5bbf75377619363b068ca340d8b51978aa1ac7dc29672",
-   "lean_blobs/01.json": "36353f32d83a0e54f9d3f54120377db29cd4e9aef82efecdc551aa6c1f9ac706",
-   "lean_blobs/02.json": "bf2909c3bc1f3c379a959beb8487b30ea9ddbf8cb19bdef2cb60c7ff205ee9c7",
-   "lean_blobs/03.json": "e6ead8eba77437e23b5398395fbf4c7a176cabb2db4b17b067d23be5b447c3b7",
-   "lean_blobs/04.json": "4568711e45383b560d425340b7ad535440ffba35db192bb3ccffdb7b6c4a8bba",
-   "lean_blobs/05.json": "bb68af229d8fe00f5f7e851f3d0e5b2332fd30d2f39b94bc8c20d7c6d59ab5d1",
-   "lean_blobs/06.json": "b0a728cd7845b8104ee301f971ec0864de046eb94ba4abd823ff87984bcc728c",
-   "lean_blobs/07.json": "de24588e6c6c6b1b44a1d7573b0883f800f9356f108af97b461b6e63bf389761",
-   "lean_blobs/08.json": "cf851ee07abefa617a804db8365393c0012f4e165088a567cc8abefb8ac08c94",
-   "lean_blobs/09.json": "c21f59657edfd36f9ac92ebad0aac7fbef7f4dcd676ee0182eafce9bf5a925bd",
-   "lean_blobs/0a.json": "d885ef4e7ec1b6bf79086d50cf4a5910fc4cfd8794016700d48ef2fccf6c33db",
+   "lean_blobs/01.json": "07c7c6620a11d621672ab954d0f65f61ff0501d06df0ef1deee41d2431ae64fb",
+   "lean_blobs/02.json": "74bd2f593724f8b9f7ebfa1c5870da2aa7ab79d6ca85055233fa0d8cae3ad95f",
+   "lean_blobs/03.json": "d699fad517f21d80fa4dda8841244f0b6bc49aeee542de7654b08440a92ae069",
+   "lean_blobs/04.json": "9e4a565d55ce0bdc19fe98498b3b84cfa28b4f5dfea770f98caccb64a62a3c6b",
+   "lean_blobs/05.json": "4497c56fbf2b2241b96fba2803a569bd154b8f6a3f850d1bf0a24c2a6b5be6b6",
+   "lean_blobs/06.json": "f184669a9f605a7ea760222094762ce386b0bcca793870f83228db5a1c01e005",
+   "lean_blobs/07.json": "6505975f7e54b4412b69aa1c7064b1f6d78f90f1db20abd6448e31685b36bf76",
+   "lean_blobs/08.json": "1fda87719179b4f39113ec5ee81b2b520a878036e64999932becd1dd6183c0fe",
+   "lean_blobs/09.json": "859b1922fa2de71c09b35083b4aab5f8046c9d562a813bc51888e4a36805dcb2",
+   "lean_blobs/0a.json": "e9f4390433c59ffff33876b2dc05947c2474aa7d7513b130bf5e2d54a03b4db6",
    "lean_blobs/0b.json": "aa7842586088c97a4327b2d00ede4bdfd8176d2bb5644447bee43ed857c4aa2c",
-   "lean_blobs/0c.json": "5a0986d6b7963f618822017774eafb24867c109f72cd9396bcc1e00fe0cfbfa6",
-   "lean_blobs/0d.json": "96fe0c92ba9a88357fed607697c4cb0d76f08c5e206b6eafa093064e22bbc375",
-   "lean_blobs/0e.json": "ef34c2d9e7284a6c846682a42ac0b01bad708492e3ffd7ea643097f2d8c09d53",
-   "lean_blobs/0f.json": "a7497db5de2104bd1c6a40a5bd0316c1a5b4f5723d504d0067a1f73ead389d97"
+   "lean_blobs/0c.json": "d2c7870ce14d5c8921d3a3779e735f3470a9e854997a8428a4b71ab049cf1caf",
+   "lean_blobs/0d.json": "628d9b3cc3315f5a7528f6d07391205ea0dde12c7f46e9249b87f8fade520064",
+   "lean_blobs/0e.json": "be854a88bfb84aa221bf322b4c5297167b26b92c5fc0a0197b7856c56fb26684",
+   "lean_blobs/0f.json": "fe3fc65e96919bb00e633695340b931995c5e06a8b21284941fbf1ed6bf7a9d4"
   }
  }
 }

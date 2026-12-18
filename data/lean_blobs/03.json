@@ -36771,13 +36771,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom math import isqrt\nF1,F2,F3,x0=map(Q,(3,2,1,4))\na,b,c=F3/2,F2-F3*x0,F3*x0*x0/2-F2*x0+F1\nprinted=F2*F2-F1*F3\nstandard=b*b-4*a*c\nassert F3!=0 and printed==1 and standard==-2\nassert a>0 and standard<0 and c-b*b/(4*a)==1\nsqrt=Q(isqrt(printed.numerator),isqrt(printed.denominator))\nassert sqrt*sqrt==printed\nx=(F3*x0-F2+sqrt)/F3\nassert x==3 and a*x*x+b*x+c==Q(3,2)\nprint('F1,F2,F3,x0:',F1,F2,F3,x0,'quadratic coefficients',a,b,c)\nprint('printed discriminant',printed,'actual discriminant',standard,'minimum',c-b*b/(4*a))\nprint('printed positive root',x,'equation residual',a*x*x+b*x+c)\nprint('CONFIRMED')\n",
+     "output": "F1,F2,F3,x0: 3 2 1 4 quadratic coefficients 1/2 -2 3\nprinted discriminant 1 actual discriminant -2 minimum 1\nprinted positive root 3 equation residual 3/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 PDF p. 3 / p. 270, Eq. (15)：作为一般二次方程的代数推断，检验任意实系数 c=F₃ 非零时式(14)的标准判别式是否等于式(15)的 b²−ac。取 a=3,b=2,c=1,h=4。标准判别式为 −2，照印为 1。没有断言这组系数来自实际器件。",
+    "fact": "按期刊第270页式(14)–(15)核对一般二次式：取 F1=3,F2=2,F3=1,x0=4，印刷 Δ=1，标准判别式−2。代数错误在 F1F3 项前漏因子2。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4236.claim_16": {
@@ -36857,13 +36858,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom math import isqrt\nF1,F2,F3,x0=map(Q,(3,2,1,4))\na,b,c=F3/2,F2-F3*x0,F3*x0*x0/2-F2*x0+F1\nprinted=F2*F2-F1*F3\nstandard=b*b-4*a*c\nassert F3!=0 and printed==1 and standard==-2\nassert a>0 and standard<0 and c-b*b/(4*a)==1\nsqrt=Q(isqrt(printed.numerator),isqrt(printed.denominator))\nassert sqrt*sqrt==printed\nx=(F3*x0-F2+sqrt)/F3\nassert x==3 and a*x*x+b*x+c==Q(3,2)\nprint('F1,F2,F3,x0:',F1,F2,F3,x0,'quadratic coefficients',a,b,c)\nprint('printed discriminant',printed,'actual discriminant',standard,'minimum',c-b*b/(4*a))\nprint('printed positive root',x,'equation residual',a*x*x+b*x+c)\nprint('CONFIRMED')\n",
+     "output": "F1,F2,F3,x0: 3 2 1 4 quadratic coefficients 1/2 -2 3\nprinted discriminant 1 actual discriminant -2 minimum 1\nprinted positive root 3 equation residual 3/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 PDF p. 3 / p. 270, Eq. (17)：当三阶系数非零且照印 Δ>0，检验带加号的 x₁ 是否为式(14)实根。保持 F₃x₀−F₂+√Δ 除 F₃。取 (3,2,1,4)，候选 3 代入不为零，作为纯代数反例。",
+    "fact": "按式(14)–(17)取 F1=3,F2=2,F3=1,x0=4，印刷 Δ=1，印刷带加号的根为3，代回二次式得到3/2。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A3478s10.claim_1": {
@@ -38542,13 +38544,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nN={0};P={frozenset(),frozenset(N)}\nG={frozenset()}\nassert G<P and all(a|b in G for a in G for b in G)\nintercept=Q(1,2)*len(P); slope=-len(P)\nassert len(G)>=intercept and slope<0\nfreq={i:sum(i in A for A in G) for i in N}\nassert all(2*v<len(G) for v in freq.values())\nprint('n=1, family',G,'size',len(G),'threshold',intercept,'+',slope,'*c, frequency',freq)\nprint('CONFIRMED')\n",
+     "output": "n=1, family {frozenset()} size 1 threshold 1 + -2 *c, frequency {0: 0}\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 1.4：按摘要及 1.4* 理解 c 为统一的正实数。印刷版同样漏掉仅含空集的族，一维反例适用于每个正 c。abundance_beyond 完整证明非退化情形，显式取 c=1/2000000，使用两个傅里叶层的稳定性及上影界。",
+    "fact": "Theorem 1.4 字面取 n=1、族仅含空集，大小1对任何正 c 满足下界1−2c，但唯一元素频次0。引言的 Frankl 猜想本已排除此退化族，结论只需补回该例外。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4346.claim_24": {
