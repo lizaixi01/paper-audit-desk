@@ -4,74 +4,77 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3561s11
 
-open Classical in
-noncomputable def monomialOfSet {K X : Type*} [CommSemiring K] [Fintype X] [DecidableEq X]
-    (s : Set X) : MvPolynomial X K :=
-  ∏ x ∈ Finset.univ.filter (· ∈ s), MvPolynomial.X x
+open scoped Pointwise
+open Classical
 
-noncomputable def edgeIdealOf {K X : Type*} [CommSemiring K] [Fintype X] [DecidableEq X]
-    (E : Set (Set X)) : Ideal (MvPolynomial X K) :=
-  Ideal.span {m | ∃ e ∈ E, m = monomialOfSet e}
+abbrev Edges (V : Type) := Finset (Finset V)
 
-def isVertexCover {X : Type*} (E : Set (Set X)) (C : Set X) : Prop :=
-  ∀ e ∈ E, ¬ e ⊆ Set.univ \ C
+def validClutter {V : Type} [DecidableEq V] (C : Edges V) : Prop :=
+  (∀ e ∈ C, e.Nonempty) ∧ ∀ e ∈ C, ∀ f ∈ C, e ⊆ f → e=f
 
-open Classical in
-noncomputable def idealOfCoversOf {K X : Type*} [CommSemiring K] [Fintype X] [DecidableEq X]
-    (E : Set (Set X)) : Ideal (MvPolynomial X K) :=
-  Ideal.span {m | ∃ C : Set X, isVertexCover E C ∧ m = monomialOfSet C}
+def covers {V : Type} [DecidableEq V] (C : Edges V) (S : Finset V) : Prop :=
+  ∀ e ∈ C, (S ∩ e).Nonempty
 
-def verticesInPrime {K X : Type*} [CommSemiring K]
-    (p : Ideal (MvPolynomial X K)) : Set X :=
-  {x | MvPolynomial.X x ∈ p}
+def minimalCover {V : Type} [DecidableEq V] (C : Edges V) (S : Finset V) : Prop :=
+  covers C S ∧ ∀ T, covers C T → T ⊆ S → T=S
 
-def inducedEdges {X : Type*} (E : Set (Set X)) (S : Set X) : Set (Set X) :=
-  {e | e ∈ E ∧ e ⊆ S}
+noncomputable def variableIdeal {V : Type} (K : Type) [Field K] (S : Finset V) :
+    Ideal (MvPolynomial V K) :=
+  Ideal.span ((fun v : V => (MvPolynomial.X v : MvPolynomial V K)) '' (S : Set V))
 
-def hasColoring {X : Type*} (E : Set (Set X)) (d : ℕ) : Prop :=
-  ∃ col : X → Fin d, ∀ e ∈ E, ∃ a ∈ e, ∃ b ∈ e, col a ≠ col b
+noncomputable def coverIdeal {V : Type} [DecidableEq V] (K : Type) [Field K] (C : Edges V) :
+    Ideal (MvPolynomial V K) :=
+  Ideal.span ((fun S : Finset V => ∏ v ∈ S, (MvPolynomial.X v : MvPolynomial V K)) ''
+    {S : Finset V | covers C S})
 
-noncomputable def chromaticNumber {X : Type*} (E : Set (Set X)) : ℕ :=
-  sInf {d | hasColoring E d}
+noncomputable def edgeIdeal {V : Type} [DecidableEq V] (K : Type) [Field K] (C : Edges V) :
+    Ideal (MvPolynomial V K) :=
+  Ideal.span ((fun S : Finset V => ∏ v ∈ S, (MvPolynomial.X v : MvPolynomial V K)) ''
+    (C : Set (Finset V)))
 
-def isCriticallyChromatic {X : Type*} (E : Set (Set X)) (S : Set X) (d : ℕ) : Prop :=
-  chromaticNumber (inducedEdges E S) = d ∧
-    ∀ x ∈ S, chromaticNumber (inducedEdges E (S \ {x})) < d
+def associated {V : Type} {K : Type} [Field K] (I P : Ideal (MvPolynomial V K)) (t : ℕ) : Prop :=
+  P ∈ associatedPrimes (MvPolynomial V K) (MvPolynomial V K ⧸ I^t)
 
-noncomputable def cliqueNumber {X : Type*} (E : Set (Set X)) (S : Set X) : ℕ :=
-  sSup {n | ∃ T : Set X, T ⊆ S ∧
-    (∀ a ∈ T, ∀ b ∈ T, a ≠ b → ({a, b} : Set X) ∈ E) ∧ T.ncard = n}
+noncomputable def induced {V : Type} [DecidableEq V] (C : Edges V) (S : Finset V) :
+    Edges {u : V // u ∈ S} :=
+  (C.filter (fun e => e ⊆ S)).image (fun e => e.preimage Subtype.val
+    (fun _ _ _ _ h => Subtype.ext h))
 
-def isPerfectGraph {X : Type*} (E : Set (Set X)) : Prop :=
-  ∀ S : Set X, chromaticNumber (inducedEdges E S) = cliqueNumber E S
+def colorable {V : Type} [DecidableEq V] (C : Edges V) (d : ℕ) : Prop :=
+  ∃ c : V → Fin d, ∀ e ∈ C, ∀ i : Fin d, ∃ v ∈ e, c v ≠ i
 
-def isCliqueOn {X : Type*} (E : Set (Set X)) (S : Set X) (bound : ℕ) : Prop :=
-  (∀ a ∈ S, ∀ b ∈ S, a ≠ b → ({a, b} : Set X) ∈ E) ∧ S.ncard ≤ bound
+noncomputable def chromatic {V : Type} [Fintype V] [DecidableEq V] (C : Edges V) : ℕ :=
+  sInf {d : ℕ | colorable C d}
 
-def inAss {K X : Type*} [CommRing K] (I : Ideal (MvPolynomial X K)) (t : ℕ)
-    (p : Ideal (MvPolynomial X K)) : Prop :=
-  Ideal.IsPrime p ∧ ∃ c : MvPolynomial X K, ∀ r : MvPolynomial X K,
-    (r ∈ p ↔ r * c ∈ I ^ t)
+def critical {V : Type} [Fintype V] [DecidableEq V] (C : Edges V) (d : ℕ) : Prop :=
+  chromatic C = d ∧ ∀ v : V, chromatic (induced C (Finset.univ.erase v)) < d
 
-def isMonomialPrime {K X : Type*} [CommRing K] (p : Ideal (MvPolynomial X K)) : Prop :=
-  Ideal.IsPrime p ∧ p = Ideal.span (MvPolynomial.X '' verticesInPrime p)
+def clique {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=
+  S.Nonempty ∧ ∀ u ∈ S, ∀ v ∈ S, u ≠ v → G.Adj u v
 
-def isClutter {X : Type*} (E : Set (Set X)) : Prop :=
-  ∀ f₁ ∈ E, ∀ f₂ ∈ E, f₁ ≠ f₂ → ¬ f₁ ⊆ f₂
+noncomputable def graphChromatic {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=
+  sInf { d : ℕ | Nonempty (G.Coloring (Fin d)) }
 
-def isGraphEdges {X : Type*} (E : Set (Set X)) : Prop :=
-  ∀ e ∈ E, ∃ a : X, ∃ b : X, a ≠ b ∧ e = ({a, b} : Set X)
+def maximumClique {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
+  (Finset.univ.filter (fun S : Finset V => ∀ u ∈ S, ∀ v ∈ S, u ≠ v → G.Adj u v)).sup Finset.card
 
+def perfect {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+  ∀ S : Finset V, graphChromatic (G.induce (S:Set V)) = maximumClique (G.induce (S:Set V))
+
+def graphEdges {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Edges V :=
+  (((Finset.univ : Finset V) ×ˢ (Finset.univ : Finset V)).filter (fun p => G.Adj p.1 p.2)).image
+    (fun p => ({p.1,p.2} : Finset V))
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] (X : Type) [Fintype X] [DecidableEq X]
-    (E : Set (Set X)), isClutter E →
-    ∀ (p : Ideal (MvPolynomial X K)), isMonomialPrime p →
-    ∀ d : ℕ,
-      (isCriticallyChromatic E (verticesInPrime p) (d + 1) →
-        inAss (idealOfCoversOf E) d p ∧
-          ∀ t : ℕ, t ≤ d - 1 → ¬ inAss (idealOfCoversOf E) t p) ∧
-      ∀ (G : Set (Set X)), isGraphEdges G → isPerfectGraph G →
-        ∀ t : ℕ, inAss (idealOfCoversOf G) t p ↔
-          isCliqueOn G (verticesInPrime p) (t + 1)
+  (∀ (V : Type) [Fintype V] [DecidableEq V] (K : Type) [Field K]
+    (C : Edges V) (P : Finset V) (d : ℕ),
+    validClutter C → 1 ≤ d → critical (induced C P) (d+1) →
+      associated (coverIdeal K C) (variableIdeal K P) d ∧
+      ∀ t : ℕ, 1 ≤ t → t ≤ d-1 → ¬ associated (coverIdeal K C) (variableIdeal K P) t) ∧
+  (∀ (V : Type) [Fintype V] [DecidableEq V] (K : Type) [Field K]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (P : Finset V) (t : ℕ),
+    perfect G → 1 ≤ t →
+    (clique G P ∧ P.card ≤ t+1 ↔ associated (coverIdeal K (graphEdges G)) (variableIdeal K P) t))
 
 end Audit.A3561s11

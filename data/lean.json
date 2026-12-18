@@ -89087,16 +89087,6 @@
     "at": "2026-12-17T04:05:27Z"
    }
   },
-  "A3561s26": {
-   "id": "A3561s26",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "issue": 3561,
-   "at": "2026-12-15T20:35:17Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3561.claim_26"
-  },
   "A3370s11": {
    "id": "A3370s11",
    "paper": "math/0409186",
@@ -91160,16 +91150,6 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3805.claim_14"
-  },
-  "A3561s11": {
-   "id": "A3561s11",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "issue": 3561,
-   "at": "2026-12-15T23:46:44Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3561.claim_11"
   },
   "A3560s5": {
    "id": "A3560s5",
@@ -119062,6 +119042,26 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3636.claim_36"
+  },
+  "A3561s11": {
+   "id": "A3561s11",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "issue": 3561,
+   "at": "2026-12-18T07:37:13Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3561.claim_11"
+  },
+  "A3561s26": {
+   "id": "A3561s26",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "issue": 3561,
+   "at": "2026-12-18T07:37:13Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3561.claim_26"
   }
  },
  "claims": {
@@ -612522,7 +612522,16 @@
      "at": "2026-12-14T06:50:04Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3561s11.claim_1",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s11",
+     "at": "2026-12-18T07:37:13Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -612555,58 +612564,16 @@
    "frozen_at": "2026-12-14T06:50:04Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to synthesize instance of type class\n  CommSemiring (Fin n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  CommSemiring (Fin n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  CommSemiring (Fin n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  CommSemiring (Fin n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.",
-     "failed to synthesize instance of type class\n  CommSemiring (Fin n)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ],
-    "revived": 1
-   },
-   "second_redone": "2026-12-15T18:28:13Z",
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "second_redos": 3,
-   "second_hint": "- Arbitrary predicates/functions replace defined objects: in Lean `isIdealOfCovers`, `inducedSubclutter`, `criticallyChromatic`, `isPerfectGraph`, `inducedSubgraph`, and `isCliqueOfSizeAtMost` are universally quantified variables constrained only by being applied to the chosen objects. The paper defines the ideal of covers in Definition `alex-dual`, induced subclutter `C[S]` as having exactly the edges of `C` contained in `S` (after Theorem `several-results`), critically `d`-chromatic just before this theorem, perfect graph in the definition before Example `perfectgraph`, and clique earlier in S\n- The induced objects are disconnected from the original clutter/graph and from `p`: Lean has `inducedSubclutter : Ideal R -> Set (Set X)` and `inducedSubgraph : Ideal R -> Set (Set X)`, neither taking `C` or `G` as input. Thus `inducedSubclutter p` need not be `C_p`, the induced subclutter on the vertices in the prime `p`, and `inducedSubgraph p` need not be the induced graph on the vertices in `p`, contrary to part (a) and part (b) of the printed theorem.\n- The ambient data are too general: Lean quantifies over arbitrary types `X`, arbitrary `C,G : Set (Set X)`, and arbitrary commutative rings `R`. The paper works with a finite clutter with vertex set `X={x_1,...,x_n}` and antichain edge set in the Introduction, with `R=K[x_1,...,x_n]` throughout (see Sections 1-2 and the standing notation before Definition `alex-dual`). No finiteness, clutter/antichain, graph, field, or polynomial-ring condition is imposed in Lean.\n- `p` ranges over all ideals in Lean in both parts. In the paper `C_p`/`vertices in p` and membership in `Ass` concern prime (in context monomial) ideals corresponding to a set of vertices; see the definition of `Ass(R/I^t)` at the start of Section 4 and the statement of the theorem itself. Lean only later puts primality inside its auxiliary `inAss` for the conclusion, while the hypothesis `criticallyChromatic (inducedSubclutter p) (d+1)` is imposed for every ideal `p` and every function `inducedSubclutter`.\n- The clique condition in part (b) is not the paper's condition: Lean uses an arbitrary predicate `isCliqueOfSizeAtMost (inducedSubgraph p) (t+1)`, unrelated to mutual adjacency or to the cardinality of a clique in the induced graph. The paper defines a clique as a set of mutually adjacent vertices in Section 2 and states in (b) that the induced graph on the vertices in `p` is a clique of size at most `t+1`.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：In the perfect-graph biconditional part, claim_11 requires hypothesis `1 ≤ t` (`IsPerfectGraph G → 1 ≤ t → ... ↔ ...`) while claim_1 quantifies over ALL `t : ℕ` without this guard (`∀ t : ℕ, inAss ... t p ↔ isCliqueOn G ",
-     "Unknown identifier `varPrime`",
-     "unsolved goals\ncase mp\nh : Audit.A3561.claim_11\nK : Type\nX : Field K\nX✝ : Type\ninst✝ : Fintype X✝\nE : DecidableEq X✝\nhE : Set (Set X✝)\np : Audit.A3561s11.isClutter hE\nhp : Ideal (MvPolynomial X✝ K)\nd : Audit.A3561s11.isMonomialPrime hp\nhP : p = ⋯\n⊢ False"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In the perfect-graph biconditional, the second statement quantifies over ALL powers: \"∀ t : ℕ, inAss (idealOfCoversOf G) t p ↔ isCliqueOn G (verticesInPrime p) (t + 1)\" and in part (a) over \"∀ d : ℕ\" with no lower bound, whereas the first restricts to positive exponents: \"∀ t : ℕ, 1 ≤ t → (varPrime K P ∈ associatedPrimes … ^ t ↔ IsGraphClique G P ∧ P.card ≤ t + 1)\" and \"1 ≤ d → (C.induced P).IsCriticallyChromatic (d + 1) → …\". At t = 0 the second statement is false: I^0 = R, so (R : c) = R ≠ p and p ∉ Ass(R/I^0) for every prime p, yet isCliqueOn G (verticesInPrime p) 1 holds whenever p contains at most one variable (and similarly d = 0 with p = 0 makes its part (a) conclude the false \"inAss (idealOfCoversOf E) 0 0\", since the empty vertex set is vacuously 'critically 1-chromatic'). The first statement's clauses at t = 0 / d = 0 are vacuous or excluded, so the two statements cannot be equivalent: the second is a false proposition, the first the true theorem.",
-      "why": "The paper's Theorem 4.25 speaks of associated primes of powers R/I^d and R/I^t with t ≤ d−1, i.e. positive exponents (throughout the section Ass(R/I^t) is only considered for powers t of I, and a critically (d+1)-chromatic clutter forces d ≥ 1); Audit.A3561.claim_11 encodes exactly this with 1 ≤ d and 1 ≤ t, while Audit.A3561s11.claim_1 silently extends the quantifiers to t = 0 and d = 0, where the claimed biconditionals are false.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '1 ≤ t → ... ↔ IsGraphClique G P ∧ P.card ≤ t + 1' with IsGraphClique requiring 'P.Nonempty', and '∀ t, 1 ≤ t → t ≤ d - 1 → ... ∉ ...'; second: '∀ t : ℕ, inAss ... t p ↔ isCliqueOn G (verticesInPrime p) (t + 1)' with isCliqueOn allowing the empty set, and '∀ t : ℕ, t ≤ d - 1 → ¬inAss ... t p' with no lower bound on t; also second's isPerfectGraph gives chromaticNumber on ∅ as 1 because colourings are on all X, not on the induced ∅.",
-      "why": "In the paper Ass(R/I^t) is for positive powers t≥1 (hence d≥1 in (a)), and perfectness includes the empty induced subgraph with χ=ω=0; the first formalisation encodes this, whereas the second admits t=0/empty cliques and makes perfectness impossible on a nonempty vertex set.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T03:33:39Z"
-   }
+   "second_redone": "2026-12-18T07:37:12Z",
+   "view": {
+    "equiv": true,
+    "confirmed": true,
+    "public": false,
+    "step": "gate_wait"
+   },
+   "second_redos": 4
   },
   "A3561.claim_12": {
    "id": "A3561.claim_12",
@@ -613393,7 +613360,16 @@
      "at": "2026-12-14T06:50:04Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3561s26.claim_1",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s26",
+     "at": "2026-12-18T07:37:13Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -613426,53 +613402,16 @@
    "frozen_at": "2026-12-14T06:50:04Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
-    "errors": [
-     "开头至少要有一行 import Mathlib"
-    ]
-   },
-   "second_redone": "2026-12-15T18:28:13Z",
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "second_redos": 3,
-   "second_hint": "- Lean's IsMinor and IsProperMinor allow only setting a single set S of variables all to 0, or all to 1. The paper defines a minor as formed by localizing at a collection of variables, passing to the image in a quotient ring R/(x_{i_1},\\ldots,x_{i_s}), or a combination of the two (paragraph before Theorem family-cc), i.e. some variables may be deleted/set to 0 and others contracted/set to 1 simultaneously. Mixed minors are therefore missing in Lean, weakening both the hypothesis 'every proper minor is normally torsion-free' in Theorem 4.24 and the quantification over all minors in the packing pr",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_1's minor hypothesis and HasPackingProperty both require 'Disjoint D C' (e.g., '∀ D C : Finset V, Disjoint D C → ...'), while claim_26's minor hypothesis '∀ (D Kset : Finset V) (hK : ...), D.Nonempty ∨ Kset.Nonempt",
-     "禁止使用 双引号（字符串）（第 89 行，首处第 89 行第 62 列：-- the only valid approach is to show they have the same \"proof-theoretic\" form.）",
-     "禁止使用 Lean（第 33、90 行，首处第 33 行第 87 列：-- The pair is genuinely equivalent mathematically but not provably equivalent i）"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements define unmixedness differently. First (Audit.A3561.claim_26): `Clutter.IsUnmixed C := ∀ S₁ S₂, C.IsMinVertexCover S₁ → C.IsMinVertexCover S₂ → S₁.card = S₂.card` (all minimal vertex covers have the same size, i.e. all maximal independent sets have the same size). Second (Audit.A3561s26.claim_1): `IsUnmixed V I := ∃ d, ∀ S, (∀ e ∈ I, ¬(e ⊆ S)) → (∀ v : V, v ∉ S → ∃ e ∈ I, ¬(e ⊆ S ∪ {v})) → S.card = d`. The maximality condition for an independent set S must be: for every v ∉ S, S ∪ {v} is NOT independent, i.e. `∃ e ∈ I, e ⊆ S ∪ {v}`; the second statement writes the negation on the wrong side: `∃ e ∈ I, ¬(e ⊆ S ∪ {v})`, a condition that holds almost vacuously (e.g. for I = {{1,2},{3,4}}, which is unmixed, the second definition returns false because S = ∅ and S = {1} both count as 'maximal' with different sizes).",
-      "why": "The paper defines unmixed via purity of the independence complex: all maximal independent sets have the same number of elements, where maximal means every v outside S completes some edge inside S ∪ {v}; this is equivalent to the first statement's 'all minimal vertex covers have equal cardinality' formulation, while the second statement's inverted existential (`¬(e ⊆ S ∪ {v})`) is not maximality at all, so its clause (c) `IsUnmixed V I → HasPackingProperty V I → IsNormallyTorsionFree V I Ass` is a different claim from Theorem 4.24(c) and the two Lean statements cannot be equivalent.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First assumes (∀ (D Kset : Finset V) (hK : ∀ e ∈ C.edges, ¬ (e ⊆ Kset)), D.Nonempty ∨ Kset.Nonempty → IsNormallyTorsionFree (edgeIdeal K (Clutter.minor C D Kset hK))) with conclusions about associatedPrimes (MvPolynomial V K) (MvPolynomial V K ⧸ (edgeIdeal K C) ^ t); second assumes (∀ D C : Finset V, Disjoint D C → (D ∪ C).Nonempty → MinorOf V I D C ≠ ∅ → MinorOf V I D C ≠ I → IsNormallyTorsionFree V (MinorOf V I D C) Ass) for an arbitrary quantified Ass, where MinorOf filters e \\ C by Nonempty and imposes no independence condition on C.",
-      "why": "The paper's associated primes are the actual Ass(R/I^t), and a proper clutter/ideal minor contracts an independent set, never turning an edge empty (which would give the unit ideal). The second statement leaves Ass arbitrary and allows empty-filtered spurious minors, whereas the first encodes actual associated primes and independent contraction.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
-   }
+   "second_redone": "2026-12-18T07:37:12Z",
+   "view": {
+    "equiv": true,
+    "confirmed": true,
+    "public": false,
+    "step": "gate_wait"
+   },
+   "second_redos": 4
   },
   "A3562.claim_1": {
    "id": "A3562.claim_1",
@@ -952753,26 +952692,6 @@
     "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
    }
   },
-  "A3561s26.claim_1": {
-   "id": "A3561s26.claim_1",
-   "form": "A3561s26",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "label": "Theorem 4.24",
-   "original": "If $I$ is a square-free monomial ideal, every proper minor of $I$ is normally torsion-free, and $\\beta_1$ is the monomial grade of $I$, then (a) $\\mathfrak{m} \\not\\in \\mathrm{Ass}(R/I^t)$ for $t \\leq \\beta_1$. (b) If $I$ fails the packing property, then $\\mathfrak{m} \\in \\mathrm{Ass}(R/I^{\\beta_1+1})$. (c) If $I$ is unmixed and satisfies the packing property, then $I$ is normally torsion-free.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3370s11.claim_1": {
    "id": "A3370s11.claim_1",
    "form": "A3370s11",
@@ -960464,26 +960383,6 @@
    "paper": "1805.04021",
    "user": "desk-ai",
    "label": "Section 3, second product display after (3), p. 6",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3561s11.claim_1": {
-   "id": "A3561s11.claim_1",
-   "form": "A3561s11",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "label": "Theorem 4.25",
    "original": "",
    "plain": "",
    "status": "second",
@@ -1180635,6 +1180534,64 @@
      "issue": 3636,
      "module": "Sub.S3636s36",
      "at": "2026-12-18T07:35:33Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3561s11.claim_1": {
+   "id": "A3561s11.claim_1",
+   "form": "A3561s11",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "label": "Theorem 4.25",
+   "original": "p. 22, both printed assertions about associated primes of the cover ideal, induced critical colorings and perfect graph clique sizes.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3561.claim_11",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s11",
+     "at": "2026-12-18T07:37:13Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3561s26.claim_1": {
+   "id": "A3561s26.claim_1",
+   "form": "A3561s26",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "label": "Theorem 4.24",
+   "original": "p. 22, all three assertions, with the monomial grade, proper minors defined by deletion/contraction, packing and normal torsion-freeness.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3561.claim_26",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s26",
+     "at": "2026-12-18T07:37:13Z",
      "nv": true
     }
    ],
