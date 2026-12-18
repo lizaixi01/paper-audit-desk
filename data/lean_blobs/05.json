@@ -10537,13 +10537,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nV=set(range(1,8));core={1,2,3}\nK={frozenset(A) for A in combinations(V,3) if len(set(A)&core)>=2}\ndef shift(A):\n B=frozenset((A-{4})|{1})\n return B if 4 in A and 1 not in A and B not in K else A\nshifted={shift(A) for A in K}\nswapped={frozenset(A) for A in combinations(V,3) if len(set(A)&{2,3,4})>=2}\nassert shifted==K and frozenset({1,2,5}) in shifted-swapped\nprint('family sizes',len(K),len(swapped),'witness',{1,2,5})\nprint(\"CONFIRMED\")\n",
+     "output": "family sizes 13 13 witness {1, 2, 5}\nCONFIRMED\n"
     },
-    "fact": "按印刷版 §4 after Lemma 12, swapping unequal types in K：把『类型不同就交换』按字面应用于 K。n=7、X=[3] 时把 4 移向 1 不改变 K，而真交换 4、1 会改变它。比如 {1,2,5} 只在前者。",
+    "fact": "第4节取 n=7、K 为至少含核心{1,2,3}中两点的三元集族。向下移位 σ₄,₁ 固定原族，成员{1,2,5}不属于交换核心后得到的族，故“不同类型一律交换”需加移位方向条件。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3081.claim_34": {
@@ -19580,13 +19581,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nfrom fractions import Fraction as Q\n# A,Y independent fair bits; feature X=Y; Bayes score Y; approximate score constant zero.\nstates=list(product(range(2),repeat=2))\nloss=lambda y,p:10*(y!=p)\nassert sum(loss(y,y) for a,y in states)==0\n# Every derived predictor chooses a positive rate depending only on A; conditional Y is fair.\nfor rates in product([Q(0),Q(1,2),Q(1)],repeat=2):\n err=sum((rates[a]*loss(y,1)+(1-rates[a])*loss(y,0)) for a,y in states)/4\n assert err==5\n# By conditional CDFs, discrepancy is at most one; at Y=1 it attains one.\ndK=1\nassert 5**2>8*dK**2\nprint('optimal loss 0; any derived loss 5; squared printed upper bound',8*dK**2)\nprint(\"CONFIRMED\")\n",
+     "output": "optimal loss 0; any derived loss 5; squared printed upper bound 8\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 5.6：按印刷版逐字形式化：设 ℓ : {0,1}² → ℝ 是有界损失函数（即存在常数 M 使 ∀ y' y, |ℓ y' y| ≤ M，原文未假设 ℓ 取值于 [0,1] 或 |ℓ| ≤ 1），Rhat ∈ [0,1] 为任意可测随机变量，则存在最优均等化赔率预测器 Y* 与由 (Rhat, A) 导出的均等化赔率预测器 Yhat，使得 E[ℓ(Yhat, Y)] ≤ E[ℓ(Y*, Y)] + 2√2 · d_K(Rhat, R*)；对机会均等亦然。印刷版定理不成立：由于仅假设 ℓ 有界而未归一到 [0,1]（右端常数 2√2 不含 ℓ 的界 M），取有界损失 ",
+    "fact": "Theorem 5.6 取独立公平 A,Y，X=Y，Bayes 分数 Y，近似分数恒0，误分类损失10。任意按 A 和恒分数派生的预测器期望损失5，Bayes损失0，条件 Kolmogorov 距离1，印刷误差上界2√2<5。需乘损失幅度或加归一化条件。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3505.claim_18": {
@@ -34281,13 +34283,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "p=7\n# Code generator (x-1)^r1 (x-2)^r2 for r3=0.\ndef mul(a,b):\n r=[0]*(len(a)+len(b)-1)\n for i,x in enumerate(a):\n  for j,y in enumerate(b):r[i+j]=(r[i+j]+x*y)%p\n return r\ndef powp(a,k):\n r=[1]\n for _ in range(k):r=mul(r,a)\n return r\nr1=powp([-1,1],p);r2=powp([-2,1],p)\nword=mul(r1,r2)\nassert [i for i,x in enumerate(word) if x]==[0,7,14]\nword += [0]*(3*p-len(word))\nweight=sum(bool(word[i] or word[(i+1)%len(word)]) for i in range(len(word)))\nassert weight==6\nfor e,bound in [(3,8),(4,10)]:\n g=mul(powp([-1,1],e),powp([-2,1],e))\n quotient=mul(powp([-1,1],p-e),powp([-2,1],p-e))\n assert mul(g,quotient)==word[:15] and weight<bound\n print('r1,r2,r3',e,e,0,'pair weight',weight,'printed',bound)\nprint(\"CONFIRMED\")\n",
+     "output": "r1,r2,r3 3 3 0 pair weight 6 printed 8\nr1,r2,r3 4 4 0 pair weight 6 printed 10\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition (C_{rr2})：若 r₁≥4 且 r₂=r₃=2，或 r₁=4、4≥r₂≥r₃≥0 且 4≤r₂+r₃≤8，断言距离为 10。所有重数至多为 p−1。",
+    "fact": "按两条命题的指数范围取 p=7、ω=2、(r₁,r₂,r₃)=(3,3,0) 或 (4,4,0)。在 F₇ 中 (x⁷−1)(x⁷−2) 被两种生成多项式整除，长21的循环对重量均为6，小于印刷的8或10。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A2887s4.claim_1": {

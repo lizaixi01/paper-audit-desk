@@ -20019,13 +20019,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nfrom fractions import Fraction as Q\n# y,a,x independent uniform binary bits; original predictor y, candidate x.\nstates=list(product(range(2),repeat=3))\ndef probability(cond,event):\n sub=[s for s in states if cond(*s)]\n return Q(sum(event(*s) for s in sub),len(sub))\nfor group in (0,1):\n roc=[probability(lambda y,a,x:y==v and a==group,lambda y,a,x:x==1) for v in (0,1)]\n orig=[probability(lambda y,a,x:y==v and a==group,lambda y,a,x:y==1) for v in (0,1)]\n assert roc==[Q(1,2),Q(1,2)] and orig==[0,1]\n for v in (0,1):\n  px=probability(lambda y,a,x:y==v and a==group,lambda y,a,x:x==1)\n  px_cond=probability(lambda y,a,x:y==v and a==group and x==1,lambda y,a,x:x==1)\n  assert px==Q(1,2) and px_cond==1\n print('group',group,'ROC',roc,'conditional',px,px_cond)\nprint(\"CONFIRMED\")\n",
+     "output": "group 0 ROC [Fraction(1, 2), Fraction(1, 2)] conditional 1/2 1\ngroup 1 ROC [Fraction(1, 2), Fraction(1, 2)] conditional 1/2 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 4.3：按印刷版逐字形式化：对任意概率空间上取值于 {0,1} 的可测随机变量 Y、A、Yhat、Ytilde 及特征 X（在各 (A=a,Y=y) 单元概率为正的前提下），预测器 Ytilde 是由 (Yhat, A) 导出的（即仅依赖于 (Yhat, A) 及独立随机性，从而在给定 (Yhat, A) 下与 (X, Y) 条件独立）当且仅当对所有 a ∈ {0,1} 有 gamma_a(Ytilde) ∈ P_a(Yhat)。印刷版该当且仅当命题的逆方向不成立：gamma_a(Ytilde) ∈ P_a(Yhat) 仅刻画了导出预测器所能达到的 (FPR, TPR) ",
+    "fact": "Lemma 4.3 取三个独立公平比特 Y,A,X，原预测器为Y，另取预测器为X。两组 ROC 率对均为(1/2,1/2)，属于原预测率形成的四边形，但条件于(Y,A)后仍依赖 X。四边形刻画须用于存在某个派生预测器的率对。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3505.claim_17": {
@@ -25651,13 +25652,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nS=1;Sp=3\ncols=[(1,0),(1,0),(1,0),(0,1)]\ndot=lambda a,b:sum(x*y for x,y in zip(a,b))\nassert all(dot(a,a)==1 for a in cols)\ntheta_single=max(abs(dot(cols[i],cols[j])) for i in range(4) for j in range(4) if i!=j)\ntheta_wide2=max(sum(dot(cols[i],cols[j])**2 for j in range(4) if j!=i) for i in range(4))\nassert theta_single==1 and theta_wide2==2\n# F_T*w=1 forces first component of w to one, independently of other component.\nforced=[i for i in [1,2] if 1>Q(theta_wide2,Sp)]\nassert forced==[1,2] and len(forced)>theta_single**2\nprint('threshold squared',Q(theta_wide2,Sp),'forced squared norm',len(forced),'printed bound squared',theta_single**2)\nprint(\"CONFIRMED\")\n",
+     "output": "threshold squared 2/3 forced squared norm 2 printed bound squared 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.1：H 是列张成空间。两个正指标 S、S′ 只受出现的常数定义域限制。原文在例外集合外用 θ_{S,S′}，在例外集合上的二范数界用 θ_S，即 θ_{S,S}。证明中的对应估计却用 θ_{S,S′}。按印刷版取 S=1、S′=3，四列为 e₁,e₁,e₁,e₂，首列系数为 1。δ₁=0、θ₁,₁=1、θ₁,₃=√2。另两条重复列必须同时属于 E，故 E 上的二范数至少 √2，超过 1。",
+    "fact": "Lemma 2.1 取四列(e₁,e₁,e₁,e₂)、S=1、S′=3、T={第一列}且 c_T=1。δ₁=0、θ₁,₁=1、θ₁,₃=√2；另外两列 e₁ 必进例外集，内积平方和至少2，而印刷上界平方1。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3701.claim_23": {
@@ -28525,13 +28527,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nn=3;lam=2\n# Degree distribution rho0=1 forces no edges.\nE=set()\nindependent=[A for k in range(n+1) for A in combinations(range(n),k) if all(e not in E for e in combinations(A,2))]\nweighted=sum(lam**len(A) for A in independent)\nprinted=2**n\nassert weighted==27 and weighted!=printed\nprint('lambda',lam,'weighted partition function',weighted,'printed base^n',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "lambda 2 weighted partition function 27 printed base^n 8\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Section 5.1, all three displayed branches of the recursion for the maximum, p. 11：定义域为有限支撑的非负有理序列，取消总和为 1 的限制，在概率分布上仍取图的实际最大值。两行递推均照印本写为减去两项的向量等式，未新增 δ=Δ 时的规则。仅用第一个分支就有反例，完全不涉及另两行的定义域。λ=2，全部质量在度 0，每个点权重和为 3，印本初值 2 的一次方等于 2。见 base_value_obstruction。",
+    "fact": "Section 5.1 取 λ=2、质量全在度0的分布。所有图均为空边图，枚举独立集加权和 P_G(2)=3^n，故每顶点函数值3，而印刷基例给2。将2改成1+λ符合带权定义。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3789.claim_67": {

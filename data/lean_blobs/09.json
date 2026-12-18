@@ -20099,13 +20099,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from collections import Counter\nfrom itertools import product\n# F25=F5[t]/(t²-2); 2 is a quadratic nonsquare mod5.\nassert 2 not in {x*x%5 for x in range(5)}\ncounts=Counter(2*(a*a+2*b*b)%5 for a,b in product(range(5),repeat=2))\n# Sum_i counts[i]*zeta5^i = counts[0]-counts[1] since remaining four counts equal.\nassert len({counts[i] for i in range(1,5)})==1\ngauss=counts[0]-counts[1];lhs=gauss*25**2;rhs=5*25**2\nassert lhs==-3125 and rhs==3125\nprint('trace residue counts',counts,'actual',lhs,'printed',rhs)\nprint(\"CONFIRMED\")\n",
+     "output": "trace residue counts Counter({4: 6, 1: 6, 2: 6, 3: 6, 0: 1}) actual -3125 printed 3125\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.1：设 $p$ 为奇素数，$e\\ge 1$，$q=p^e$，$s\\ge 3$ 为奇数，$f$ 为 $\\mathrm{GF}(q)^s$ 上秩为 $r$ 的二次型，经非奇异线性变换 $T$ 化为对角形 $\\sum_i d_i (Tx)_i^2$（恰好 $r$ 个 $d_i\\neq 0$，$\\Delta=\\prod_{d_i\\neq 0} d_i$），取标准本原 $p$ 次单位根 $\\zeta_p=e^{2\\pi i/p}$。印刷版断言指数和 $\\sum_{x\\in\\mathrm{GF}(q)^s}\\zeta_p^{\\mathrm{Tr}_{q/p}(f(x))}$ 在 ",
+    "fact": "Lemma 2.1 取 F₂₅ 上秩1、三变量二次型 Q=x₁²。按 F₅(t),t²=2 枚举 Tr(x₁²) 的五个指数频数，单位根和为−5，另两自由坐标贡献25²，原印右边为+3125。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3473.claim_20": {

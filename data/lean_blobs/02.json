@@ -24157,13 +24157,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\ntau=Q(1,3);X=-1;Y=0\n# Y is identically zero, hence it is tau-subgaussian.\nEx=Q(X);EX2=Q(X*X);sd=0\nmiddle=Ex+(tau+3*tau*tau)\nright=Ex+(sd+Ex)*(tau+3*tau*tau)\nassert EX2==1 and middle==Q(-1,3) and right==Q(-5,3) and middle>right\nprint(middle,right)\nprint(\"CONFIRMED\")\n",
+     "output": "-1/3 -5/3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.10 (Expected Product with Exponential in Subgaussian)：按原文写成两条不等式的合取（E[Xe^Y] ≤ E[X]+√(E[X²])(τ+3τ²)，以及 E[X]+√(E[X²])(τ+3τ²) ≤ E[X]+(√Var(X)+E[X])(τ+3τ²)）。**该命题按印刷形式为假**：取 X≡-1、Y≡0、τ=1/3（Y 显然 1/3-subgaussian），则 E[X]=-1、Var(X)=0、√(E[X²])=1，第一条为 -1 ≤ -1/3（真），第二条退化为 -1/3 ≤ -5/3（假）。根因是第二步用了 √",
+    "fact": "取 X 恒−1、Y 恒0、τ=1/3。Y 满足次高斯条件，链式不等式中项−1/3、右项−5/3，均值需加绝对值。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3571.claim_6": {
@@ -27085,13 +27086,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nrho=Q(1,2)\n# Unit OLS progress, squared residual along its direction.\nrss=lambda t:(1-t)**2\ninitialGain=rss(Q(0))-rss(rho)\nfinalGain=rss(rho)-rss(Q(1))\nprinted=(1-rho*rho)/(rho*(2-rho))\nassert finalGain/initialGain==Q(1,3)\nassert printed==1 and finalGain!=printed*initialGain\nprint('increments',initialGain,finalGain,'actual ratio',finalGain/initialGain,'printed',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "increments 3/4 1/4 actual ratio 1/3 printed 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 LARS–OLS hybrid, equation (3.20) · p.16 · aos183_xiv.tex lines 1113-1131：保留原印 (1−ρ²)/(ρ(2−ρ)) 而非拟改 (1−ρ)²/(ρ(2−ρ))，R² 用中心化残差与总平方和。两根居中正交列，y=2x₁+x₂，ρ=1/2。左侧增益 1/5，右侧 3/5。lrCorrection 另证改作 (1−ρ)² 的公式，不混入原命题。",
+    "fact": "LARS–OLS hybrid 取步长比例ρ=1/2，按线段恒等式对残差平方直接计算，LARS 增益3/4、OLS 进一步增益1/4，比例1/3，印刷式却为1。分子应为(1−ρ)²。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3651.claim_54": {
@@ -37566,13 +37568,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nn,p=3,4\nX=[[1]*p,[-1]*p,[0]*p]\nassert p>n and all(sum(X[i][j] for i in range(n))==0 for j in range(p))\nA=[list(map(Q,row)) for row in X]\nrank=0\nfor j in range(p):\n piv=next((i for i in range(rank,n) if A[i][j]),None)\n if piv is None:continue\n A[rank],A[piv]=A[piv],A[rank]\n v=A[rank][j];A[rank]=[x/v for x in A[rank]]\n for i in range(rank+1,n):\n  v=A[i][j];A[i]=[x-v*y for x,y in zip(A[i],A[rank])]\n rank+=1\nassert rank==1<n-1\nprint('centered wide matrix',X,'rank',rank,'printed',n-1)\nprint(\"CONFIRMED\")\n",
+     "output": "centered wide matrix [[1, 1, 1, 1], [-1, -1, -1, -1], [0, 0, 0, 0]] rank 1 printed 2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Centered design row rank in the wide case · PDF p.40 §7：按 §7 照印的宽设计推断，列中心化推出行秩 n−1，即列空间覆盖中心超平面。相同中心化单位列可以任意多列，仍无法表示某个中心化响应。",
+    "fact": "宽设计段落的列中心化只保证行秩至多 n−1。取三行四列、每列为(1,−1,0) 的矩阵, 全部列中心化，精确消元得秩1<2。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A4037.claim_11": {
