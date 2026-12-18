@@ -11243,13 +11243,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\ndef mul(a,b):\n v=0\n while b:\n  if b&1:v^=a\n  b>>=1;a<<=1\n  if a&16:a^=19\n return v\ndef pow4(a):return mul(mul(a,a),mul(a,a))\nF=range(16)\nassert all(any(mul(a,b)==1 for b in F) for a in range(1,16))\nC={(a,a,b) for a,b in product(F,repeat=2)}\ndef hdot(u,v):\n return mul(u[0],pow4(v[0]))^mul(u[1],pow4(v[1]))^mul(u[2],pow4(v[2]))\nD={u for u in product(F,repeat=3) if all(hdot(u,v)==0 for v in C)}\nassert D=={(a,a,0) for a in F} and D<=C and len(C)==16**2\nassert min(sum(x!=0 for x in u) for u in C if any(u))==1\nn,k=3,2\ncssDim=2*k-n\nassert cssDim==1 and 2*cssDim-n==-1\nprint(len(C),len(D),cssDim,2*cssDim-n)\nprint(\"CONFIRMED\")\n",
+     "output": "256 16 1 -1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Remark 4.8 · p.12 · TeX 833-844 · 两句的经典码维数与 CSS 维数分别绑定：任意素数幂 q 和 q² 元域。第一句经典维数 m 在 1 至 n，[[n,2m−n,d]]_q 可由指定 CSS 构造得到，当且仅当存在含厄米对偶的 [n,m,d]_{q²} 码。第二句独立量化 [[n,K,d]]_q CSS 的逻辑维数 K，0≤K≤n，长度、距离正。对每个 0≤c≤n−K 得 [[n+c,2K−n,d′;c]]，对每个 1≤c≤n−K+1 得 [[n+1,2K−n−1+c,d′;c]]，均 d′≥d。 同页第一句的 k 读为 k_classical，第二",
+    "fact": "Remark 4.8 取 F₁₆ 上 C={(a,a,b)}。穷举 Hermitian 对偶为 {(a,a,0)} 且包含于 C，经典 [3,2,1] 码给 [[3,1,1]] CSS 码。第二句按 CSS 的 k=1、c=0 代入，印出量子维数−1，混用了经典码和 CSS 码维数。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3104.claim_18": {
@@ -32544,13 +32545,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nn=3;lam=2\n# Degree distribution rho0=1 forces no edges.\nE=set()\nindependent=[A for k in range(n+1) for A in combinations(range(n),k) if all(e not in E for e in combinations(A,2))]\nweighted=sum(lam**len(A) for A in independent)\nprinted=2**n\nassert weighted==27 and weighted!=printed\nprint('lambda',lam,'weighted partition function',weighted,'printed base^n',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "lambda 2 weighted partition function 27 printed base^n 8\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Section 5.1, printed initial value and the two recursion equations on their domain, p. 11：在有限支撑的非负有理序列上对照三行公式，并在总质量为 1 时要求取到图的真实最大值。第二、三行保留两项非严格比较、系数、幂次和所减的两个向量。只要更新的值属于函数定义域，就必须满足相应等式。反例只用第一行。λ=2、ρ=e₀ 时，孤立点图的归一化值为 3，印本给 2。若还要求每个触发的分支都有非负后继，domain_obstruction 另证 ρ=e₁ 时不可能。",
+    "fact": "Section 5.1 取 λ=2、质量全在度0的分布。所有图均为空边图，枚举独立集加权和 P_G(2)=3^n，故每顶点函数值3，而印刷基例给2。将2改成1+λ符合带权定义。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3837.claim_66": {

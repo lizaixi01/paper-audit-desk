@@ -8625,13 +8625,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\ndef mul(A,B):\n a,b,c,d=A;e,f,g,h=B\n return a*e+b*g,a*f+b*h,c*e+d*g,c*f+d*h\ndef inv(A):\n a,b,c,d=A;return d,-b,-c,a\ndef big(A):\n a,b,c,d=A\n return a*d-b*c==1 and c%2==0 and (a*(c//2)-b*d)%12==0\ndef small(A):\n a,b,c,d=A\n return a*d-b*c==1 and c%24==0 and b%12==0\nreps=[]\nfor a,b,c in product(range(-48,49),range(-48,49),range(-96,97,2)):\n if not a or (1+b*c)%a:continue\n A=(a,b,c,(1+b*c)//a)\n if big(A) and all(not small(mul(A,inv(B))) for B in reps):reps.append(A)\n if len(reps)>=13:break\nassert len(reps)>=13 and all(big(A) for A in reps)\nassert all(not small(mul(A,inv(B))) for A in reps for B in reps if A!=B)\nprint('distinct coset representatives',reps)\nprint(\"CONFIRMED\")\n",
+     "output": "distinct coset representatives [(-47, -48, 48, 49), (-47, -38, -68, -55), (-47, -34, -76, -55), (-47, -30, -36, -23), (-47, -27, 54, 31), (-47, -23, -2, -1), (-47, -20, 40, 17), (-47, -1, -46, -1), (-47, 20, -40, 17), (-47, 27, -54, 31), (-45, -46, -44, -45), (-45, -43, 22, 21), (-45, -37, -62, -51)]\nCONFIRMED\n"
     },
-    "fact": "按印刷版 12B index and improvement · p.30 · TeX 1540-1545 · 固定 n=24、h=12。共轭坐标下 Γ₀(288) 的下左元为 24 的倍数，上右元为 12 的倍数。：12B 段固定 n=24、h=12，子群指数为12且 k>100 的相应界可除以12。不据此判定另行改进解析界是否可行。局部核验所得为在同一坐标下显式给出13个两两不同的陪集。 固定 n=24、h=12。共轭坐标下 Γ₀(288) 的下左元为 24 的倍数，上右元为 12 的倍数。",
+    "fact": "固定 n=24,h=12，作整数坐标共轭后，用大群条件 det=1、2|c、12|a(c/2)−bd 和小群条件24|c、12|b，枚举13个两两不同的陪集；印刷指数12不成立。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A2892.claim_118": {
@@ -18879,13 +18880,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nS=1;Sp=3\ncols=[(1,0),(1,0),(1,0),(0,1)]\ndot=lambda a,b:sum(x*y for x,y in zip(a,b))\nassert all(dot(a,a)==1 for a in cols)\ntheta_single=max(abs(dot(cols[i],cols[j])) for i in range(4) for j in range(4) if i!=j)\ntheta_wide2=max(sum(dot(cols[i],cols[j])**2 for j in range(4) if j!=i) for i in range(4))\nassert theta_single==1 and theta_wide2==2\n# F_T*w=1 forces first component of w to one, independently of other component.\nforced=[i for i in [1,2] if 1>Q(theta_wide2,Sp)]\nassert forced==[1,2] and len(forced)>theta_single**2\nprint('threshold squared',Q(theta_wide2,Sp),'forced squared norm',len(forced),'printed bound squared',theta_single**2)\nprint(\"CONFIRMED\")\n",
+     "output": "threshold squared 2/3 forced squared norm 2 printed bound squared 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.1：H 是列张成空间。两个正指标 S、S′ 只受出现的常数定义域限制。原文在例外集合外用 θ_{S,S′}，在例外集合上的二范数界用 θ_S，即 θ_{S,S}。证明中的对应估计却用 θ_{S,S′}。按印刷版取 S=1、S′=3，四列为 e₁,e₁,e₁,e₂，首列系数为 1。δ₁=0、θ₁,₁=1、θ₁,₃=√2。另两条重复列必须同时属于 E，故 E 上的二范数至少 √2，超过 1。",
+    "fact": "Lemma 2.1 取四列(e₁,e₁,e₁,e₂)、S=1、S′=3、T={第一列}且 c_T=1。δ₁=0、θ₁,₁=1、θ₁,₃=√2；另外两列 e₁ 必进例外集，内积平方和至少2，而印刷上界平方1。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3411.claim_3": {

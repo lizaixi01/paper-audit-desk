@@ -16936,13 +16936,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nc=(Q(1),Q(-1));G=((1,Q(-1,2)),(Q(-1,2),1))\nC=c[0];A=Q(1);a2=G[1][0]\ngamma=(C-c[1])/(A-a2)\nstop=C/A\nbeta=(stop,0)\nresidual=tuple(c[i]-sum(G[i][j]*beta[j] for j in range(2)) for i in range(2))\nassert gamma==Q(4,3) and stop==1 and gamma>stop\nassert residual[0]==0 and residual[1]<0\nprint('printed next candidate',gamma,'nonnegative OLS stop',stop,'residual',residual)\nprint(\"CONFIRMED\")\n",
+     "output": "printed next candidate 4/3 nonnegative OLS stop 1 residual (Fraction(0, 1), Fraction(-1, 2))\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Positive Lasso, (3.18)–(3.19) · p.16 · aos183_xiv.tex lines 1080-1104：对存在完整单事件正向运行的数据，原印正相关及单一最小正比值规则应给出所有预算的正 Lasso 解，并保持路径逐点最优。",
+    "fact": "Positive Lasso 取两单位列内积−1/2、初始相关(1,−1)。式(3.19)候选4/3，实际第一系数为1时已满足非负约束的最小二乘 KKT 条件，须把 C/A 停止时间纳入候选。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3358.claim_90": {

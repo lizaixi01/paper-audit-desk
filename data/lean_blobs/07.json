@@ -24353,13 +24353,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\n# Two orthonormal centered columns and response x1. Active set contains just column 1.\nc=(Q(1),Q(0));C=max(map(abs,c));A=Q(1)\n# Eq (2.13), both signs of the inactive column have zero directional correlation.\ncandidates=[(C-c[1])/A,(C+c[1])/A]\ngamma=min(x for x in candidates if x>0);ols=C/A\nassert gamma==ols==1 and len([i for i,x in enumerate(c) if abs(x)==C])==1\nprint('first step',gamma,'OLS step',ols)\nprint(\"CONFIRMED\")\n",
+     "output": "first step 1 OLS step 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Figure 4 and (2.22), strict OLS comparison and last step · p.10 · aos183_xiv.tex lines 715-733：非最终步长度严格小于到同一列空间 OLS 的距离，比例给出步向量；全体列都已进入时取等达到 OLS。取两列居中正交且 y=x₁。第一步即达 OLS，尚未全入时严格比较失败。lrStrictUnless 证明下一点尚有非零相关时严格小于。",
+    "fact": "式(2.22)前后取正交标准化两列且 y=x₁。在首步仅一列活动，式(2.13)正候选步长均为1，OLS 步长也是1；未到全活动集的迭代已达到 OLS 投影。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3651.claim_47": {
@@ -34773,13 +34774,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "p=7\n# Code generator (x-1)^r1 (x-2)^r2 for r3=0.\ndef mul(a,b):\n r=[0]*(len(a)+len(b)-1)\n for i,x in enumerate(a):\n  for j,y in enumerate(b):r[i+j]=(r[i+j]+x*y)%p\n return r\ndef powp(a,k):\n r=[1]\n for _ in range(k):r=mul(r,a)\n return r\nr1=powp([-1,1],p);r2=powp([-2,1],p)\nword=mul(r1,r2)\nassert [i for i,x in enumerate(word) if x]==[0,7,14]\nword += [0]*(3*p-len(word))\nweight=sum(bool(word[i] or word[(i+1)%len(word)]) for i in range(len(word)))\nassert weight==6\nfor e,bound in [(3,8),(4,10)]:\n g=mul(powp([-1,1],e),powp([-2,1],e))\n quotient=mul(powp([-1,1],p-e),powp([-2,1],p-e))\n assert mul(g,quotient)==word[:15] and weight<bound\n print('r1,r2,r3',e,e,0,'pair weight',weight,'printed',bound)\nprint(\"CONFIRMED\")\n",
+     "output": "r1,r2,r3 3 3 0 pair weight 6 printed 8\nr1,r2,r3 4 4 0 pair weight 6 printed 10\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition (C_{3rr})：按第 626 行取 3≥r₂≥r₃≥0，且 3≤r₂+r₃≤6。断言 C(3,r₂,r₃) 的最小符号对距离为 8。",
+    "fact": "按两条命题的指数范围取 p=7、ω=2、(r₁,r₂,r₃)=(3,3,0) 或 (4,4,0)。在 F₇ 中 (x⁷−1)(x⁷−2) 被两种生成多项式整除，长21的循环对重量均为6，小于印刷的8或10。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3004s8.claim_1": {

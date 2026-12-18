@@ -13274,13 +13274,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# F3[t]/(t^6+t+2); verify that t generates all 728 nonzero residues.\nfrom math import gcd\np,m=3,6\ndef digits(a):\n out=[]\n for _ in range(m):\n  out.append(a%p);a//=p\n return out\ndef encode(v):return sum((x%p)*p**i for i,x in enumerate(v))\ndef add(a,b):return encode([x+y for x,y in zip(digits(a),digits(b))])\ndef mul(a,b):\n v=[0]*11\n for i,x in enumerate(digits(a)):\n  for j,y in enumerate(digits(b)):v[i+j]=(v[i+j]+x*y)%p\n for k in range(10,5,-1):\n  v[k-6]=(v[k-6]-2*v[k])%p;v[k-5]=(v[k-5]-v[k])%p\n return encode(v[:6])\ndef power(a,k):\n r=1\n while k:\n  if k%2:r=mul(r,a)\n  a=mul(a,a);k//=2\n return r\n# If this polynomial presentation is a field, all nonzero residues have inverses.\nassert all(power(x,728)==1 for x in range(1,729))\ndef trace(x):\n y=0\n for _ in range(6):y=add(y,x);x=power(x,3)\n assert y<3\n return y\nassert gcd(5,728)==1\nD=[x for x in range(1,729) if trace(power(x,10))==0]\nassert len(D)==260 and len(D)!=224\nbeta=next(x for x in range(2,729) if all(power(x,728//r)!=1 for r in (2,7,13)))\nD2=[x for x in range(1,729) if trace(mul(beta,power(x,10)))==0]\nassert len(D2)==224\nprint('primitive beta',beta,'two actual lengths',len(D),len(D2),'printed 224,260')\nprint(\"CONFIRMED\")\n",
+     "output": "primitive beta 3 two actual lengths 260 224 printed 224,260\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Example 2：当 $p=3, m=6$ 且 $\\beta$ 为 $\\mathbb{F}_{3^6}$ 的本原元时，原文声称 $Q_1(x)=\\mathrm{Tr}_1^6(x^{10})$ 给出参数 $[224,6,144]$、重量多项式 $1+504z^{144}+224z^{162}$ 的码，而 $Q_2(x)=\\mathrm{Tr}_1^6(\\beta x^{10})$ 给出参数 $[260,6,162]$、重量多项式 $1+260^{162}+468z^{180}$ 的码（原文第 537 行漏印了变量 $z$，Lean 用多项式 `weightEnumerator` 忠",
+    "fact": "Example 2 直接在 F₇₂₉ 中逐项计算 Tr(x¹⁰)，非零零点实际为260而非224。二组码长印刷互换，第二组重量枚举还遗漏了 z。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3140.claim_16": {
@@ -37351,13 +37352,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "def mul(A,B):return tuple(tuple(sum(A[i][k]*B[k][j] for k in range(2)) for j in range(2)) for i in range(2))\nI=((1,0),(0,1));U=((1,1),(0,1));V=((1,0),(1,1));Vi=((1,0),(-1,1))\nassert mul(V,Vi)==I\nM=mul(U,Vi)\nP=I\npowers=[]\nfor k in range(6):\n P=mul(P,M);powers.append(P)\nassert powers[2]==((-1,0),(0,-1)) and powers[5]==I and M!=I\nprint('UV^-1',M,'cube',powers[2],'sixth',powers[5])\nprint(\"CONFIRMED\")\n",
+     "output": "UV^-1 ((0, 1), (-1, 1)) cube ((-1, 0), (0, -1)) sixth ((1, 0), (0, 1))\nCONFIRMED\n"
     },
-    "fact": "按印刷版 §1.2 式 (1.2) 的自由生成示例：式 (1.2) 中两个照印整数初等矩阵生成自由子群。Lean 反例在该子群构造非单位的六次幂为一的元素。",
+    "fact": "式(1.2) 的整数矩阵 U、V 满足 UV⁻¹ 的三次方为−I、六次方为I，且本身非I，所生成群包含非平凡有限阶元素，不能是自由群。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A4234.claim_18": {

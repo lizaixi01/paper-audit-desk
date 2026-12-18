@@ -17913,13 +17913,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nG=[[Q(1),Q(2,3),Q(2,3),0],[Q(2,3),Q(1),0,0],[Q(2,3),0,Q(1),0],[0,0,0,Q(1)]]\nassert 1-Q(2,3)**2-Q(2,3)**2>0\nc=(7,6,5,1);betas=[(0,0,0,0),(3,0,0,0),(4,1,0,0),(0,5,4,0),(-3,8,7,1)]\ndef corr(b):return [c[i]-sum(G[i][j]*b[j] for j in range(4)) for i in range(4)]\nexpected=[[7,6,5,1],[4,4,3,1],[Q(7,3),Q(7,3),Q(7,3),1],[1,1,1,1],[0,0,0,0]]\nassert [corr(b) for b in betas]==expected\nfor k in range(1,5):\n prev,cur=betas[k-1],betas[k]\n direction=[cur[i]-prev[i] for i in range(4)]\n assert not any(direction[k:])\n change=[sum(G[i][j]*direction[j] for j in range(4)) for i in range(4)]\n assert all(change[i]==change[0]>0 for i in range(k))\n assert all(abs(expected[k-1][i])<expected[k-1][0] for i in range(k,4))\n assert all(abs(expected[k][i])<=expected[k][0] for i in range(k,4))\nassert sum(x!=0 for x in betas[3])==2\nprint('correlations',expected,'third beta',betas[3])\nprint(\"CONFIRMED\")\n",
+     "output": "correlations [[7, 6, 5, 1], [4, 4, 3, 1], [Fraction(7, 3), Fraction(7, 3), Fraction(7, 3), 1], [1, 1, 1, 1], [0, 0, 0, 0]] third beta (0, 5, 4, 0)\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Support after k steps · p.6 · aos183_xiv.tex lines 483-486：每个有效步只增加一个变量时，印版要求走完 k 步恰有 k 个非零系数。8 行 4 列例逐步验证所有最小正步长和 OLS 终点。第三步只有第二、第三列非零。",
+    "fact": "普通 LARS 取正定 Gram 矩阵，仅 x₀·x₁=x₀·x₂=2/3 两对非零非对角元，初始相关(7,6,5,1)。核对各段均等角、下一活动列首次并入；第3步系数(0,5,4,0)，实际仅2个非零。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:19:03Z"
    }
   },
   "A3358.claim_73": {
