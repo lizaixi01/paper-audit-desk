@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import harvest  # noqa: E402
+import lean_store  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
 API = 'https://export.arxiv.org/api/query?'
@@ -125,7 +126,7 @@ def known():
             s |= {base(x['id']) for x in json.loads(p.read_text(encoding='utf-8'))}
     p = DATA / 'lean.json'
     if p.exists():
-        s |= {base(f['paper']) for f in json.loads(p.read_text(encoding='utf-8')).get('forms', {}).values()}
+        s |= {base(f['paper']) for f in lean_store.load(p).get('forms', {}).values()}
     return s
 
 

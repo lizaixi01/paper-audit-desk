@@ -120,3 +120,36 @@ it('serves lean_index from the bundled lean.json in a snapshot (no extra downloa
   expect(fetcher).not.toHaveBeenCalled()
   expect(sent).toHaveBeenCalledOnce()
 })
+
+it('restores the full catalogue and its order from storage parts, rejecting stale evidence', async () => {
+  mockParser()
+  const archived = { id: 'A1', paper: 'p' }
+  const older = { id: 'A1.c', form: 'A1', plain: '', status: 'refuted' }
+  const active = { id: 'A2', paper: 'p' }
+  const newer = { id: 'A2.c', form: 'A2', plain: '', status: 'proved' }
+  const archive = JSON.stringify({
+    forms: { A1: archived }, claims: { 'A1.c': older },
+    order: { forms: ['A1', 'A2'], claims: ['A2.c', 'A1.c'] },
+  })
+  const blob = JSON.stringify({ forms: {}, claims: { 'A2.c': { plain: '新解释' }, 'A1.c': { plain: '旧解释' } } })
+  const digest = (text: string) => createHash('sha256').update(text).digest('hex')
+  files[path] = JSON.stringify({
+    forms: { A2: active }, claims: { 'A2.c': newer },
+    _storage: { version: 1, parts: { 'lean_archive.json': digest(archive), 'lean_blobs/00.json': digest(blob) } },
+  })
+  files['data/lean_archive.json'] = archive
+  files['data/lean_blobs/00.json'] = '{}'
+  const signal = new AbortController().signal
+  expect(await loadData('lean_index', signal)).toBeNull()
+  files['data/lean_blobs/00.json'] = blob
+  const restored = await loadData('lean', signal)
+  expect(restored).toEqual({
+    forms: { A1: archived, A2: active },
+    claims: { 'A2.c': { ...newer, plain: '新解释' }, 'A1.c': { ...older, plain: '旧解释' } },
+  })
+  expect(Object.keys(restored?.forms ?? {})).toEqual(['A1', 'A2'])
+  expect(Object.keys(restored?.claims ?? {})).toEqual(['A2.c', 'A1.c'])
+  expect(await loadData('lean_index', signal)).toBe(restored)
+  delete files['data/lean_archive.json']
+  delete files['data/lean_blobs/00.json']
+})

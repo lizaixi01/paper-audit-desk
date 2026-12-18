@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import activity
+import lean_store
 import web_data
 
 
@@ -44,7 +45,8 @@ def main(directory=None):
     data = Path(directory) if directory else activity.DATA
 
     def read(name):
-        return json.loads((data / (name + '.json')).read_text(encoding='utf-8'))
+        path = data / (name + '.json')
+        return lean_store.load(path) if name == 'lean' else json.loads(path.read_text(encoding='utf-8'))
 
     try:
         bulletin = read('bulletin') if directory else web_data.bulletin(data)

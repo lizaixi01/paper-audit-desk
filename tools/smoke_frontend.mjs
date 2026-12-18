@@ -20,6 +20,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { leanParts, restoreLean } from '../web/src/lib/leanStorage.ts';
 
 
 // 论文原文链接：arXiv 论文链到 abs 页，没有 arXiv 版本、以 DOI 收录的论文（doi:…）链到 doi.org（和 web/src/lib/site.ts paperUrl 一致）。
@@ -2930,7 +2931,7 @@ async function suiteInline() {
     await cdp.send('Network.setBlockedURLs', { urls: BLOCK_EXTERNAL });
     // 挑一篇有 why（不含公式）、在旧档案里（只有它们能打开抽屉）、有报告、还没人写成 Lean 的论文；
     // 从数据推。2026-12 的数据里这样的论文一篇都没有，退回 expected.archivePaper 只查报告。
-    const leanPapers = new Set(Object.values(JSON.parse(readFileSync(join(ROOT, 'data', 'lean.json'), 'utf8')).forms || {}).map(f => f.paper));
+    const leanPapers = new Set(Object.values(readData('lean').forms || {}).map(f => f.paper));
     const okWhy = t => typeof t?.why === 'string' && t.why.trim().length >= 20 && !t.why.includes('$');
     const tasksAll = JSON.parse(readFileSync(join(ROOT, 'data', 'tasks.json'), 'utf8'));
     const archive = new Set(JSON.parse(readFileSync(join(ROOT, 'data', 'papers.json'), 'utf8')).map(x => x.id));
@@ -3612,7 +3613,11 @@ async function suiteBulletin() {
 /* ── 初始化数据期望值 ───────────────────────────────────── */
 
 function readData(name) {
-  return JSON.parse(readFileSync(join(ROOT, 'data', name + '.json'), 'utf8'));
+  const state = JSON.parse(readFileSync(join(ROOT, 'data', name + '.json'), 'utf8'));
+  if (name !== 'lean') return state;
+  const parts = Object.fromEntries(Object.keys(leanParts(state)).map(path =>
+    [path, JSON.parse(readFileSync(join(ROOT, 'data', path), 'utf8'))]));
+  return restoreLean(state, parts);
 }
 
 function buildExpected() {

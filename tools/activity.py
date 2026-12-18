@@ -197,6 +197,9 @@ def fetch_issue_dates(nums, max_workers=8):
 
 def load(name, default):
     p = DATA / name
+    if name == 'lean.json':
+        import lean_store
+        return lean_store.load(p, default)
     return json.loads(p.read_text(encoding='utf-8')) if p.exists() else default
 
 

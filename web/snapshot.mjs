@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { avatarKey, avatarUrl, githubLogin } from './src/lib/githubAvatar.ts'
 import { allowedPath, blobId, nextRelease, publicationTime } from './src/lib/releases.ts'
+import { leanParts } from './src/lib/leanStorage.ts'
 
 const root = import.meta.dirname
 const repo = resolve(root, '..')
@@ -20,6 +21,13 @@ for (const [dir, ext] of [['data', '.json'], ['reports', '.md']]) {
     files[path] = read(path).replace(/^\uFEFF/, '')
     if (ext === '.json') JSON.parse(files[path])
   }
+}
+
+// Lean evidence is now sharded below data/; include exactly the files named by its manifest.
+for (const name of Object.keys(leanParts(JSON.parse(files['data/lean.json'])))) {
+  const path = 'data/' + name
+  files[path] = read(path)
+  JSON.parse(files[path])
 }
 
 // The live build refreshes the embedded fallback without changing data/ or

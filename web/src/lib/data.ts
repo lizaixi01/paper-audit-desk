@@ -1,6 +1,7 @@
 import { bundledText, readContent, snapshot } from './content'
 import type { DataName, DataMap, LeanData } from './types'
 import { leanFromIndex } from './lean'
+import { leanParts, loadStoredLean } from './leanStorage'
 import LeanWorker from './lean.worker?worker&inline'
 import { readGroup, writeGroup, type SavedFile } from './store'
 
@@ -88,15 +89,24 @@ async function readData<K extends DataName>(name: K, signal: AbortSignal, source
     // 服务器给的版本标记：本机存的是同一版本就不重写（见 store.ts）。
     const tag = res.headers.get('etag') || res.headers.get('last-modified') || ''
     const blob = await res.blob()
-    const parsed = await parseBlob(name, blob, signal)
-    if (signal.aborted || parsed == null) return null
+    const raw = await parseBlob(name, blob, signal)
+    if (signal.aborted || raw == null) return null
+    const isSplit = (name === 'lean' || name === 'lean_index') && Object.keys(leanParts(raw)).length > 0
+    const parsed = isSplit ? await loadStoredLean(raw, async part => {
+      const res = await readContent(import.meta.env.BASE_URL + 'data/' + part, { ...NO_CACHE, signal })
+      if (!res.ok) throw Error('Missing Lean storage part: ' + part)
+      return res.text()
+    }) : raw
+    if (signal.aborted) return null
     if (snapshot) {
       // The live export can switch releases while this worker is running.
       if (!source || snapshot[dataPath(name)] !== source) return null
       decoded.set(name, { source, value: parsed })
     } else {
       memo.set(name, parsed)
-      fetched.set(name, { blob, tag })
+      // IndexedDB must contain the complete catalogue, even if the raw fallback was split.
+      const saved = isSplit ? new Blob([JSON.stringify(parsed)], { type: 'application/json' }) : blob
+      fetched.set(name, { blob: saved, tag })
       inline.delete(name)
     }
     return parsed as DataMap[K]
@@ -248,7 +258,11 @@ export function savedGroup(key: string, names: readonly DataName[]) {
       try {
         const signal = new AbortController().signal
         const values = await Promise.all(names.map(n => parseBlob(n, group.files[n].blob, signal)))
-        if (values.some(v => v == null)) return null
+        if (values.some((value, i) => {
+          if (value == null) return true
+          const name = names[i]
+          return (name === 'lean' || name === 'lean_index') && Object.keys(leanParts(value)).length > 0
+        })) return null
         return { savedAt: group.savedAt, data: Object.fromEntries(names.map((n, i) => [n, values[i]])) }
       } catch {
         return null

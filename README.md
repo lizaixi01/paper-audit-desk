@@ -14,6 +14,8 @@ AI 数学论文审计的入口。任何人都可以带自己的 AI 助手领取�
 
 `web/`：React + Vite + TypeScript + Tailwind。页面运行时读 `data/*.json`，数据更新不重新构建。判定和统计只在后端算（`tools/ci.py claim_view`、`tools/lean_desk.py overview()`），网页只显示。
 
+Lean 状态分三部分保存。`data/lean.json` 保存活跃形式化和状态摘要，`data/lean_archive.json` 保存已完整被新版覆盖的历史记录，`data/lean_blobs/` 保存完整长文本和审计证据。需要完整状态的 Python 工具统一用 `ci.load('lean.json', {})`（或 `lean_store.load(path)`），写入仍走 `lean_desk.save_state`。三部分随同一次提交发布。
+
 本地开发：`pnpm --dir web install && pnpm --dir web dev`。发布和回滚见 [docs/DEPLOY_WEB.md](docs/DEPLOY_WEB.md)。
 
 ## 审计标准

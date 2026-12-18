@@ -1,4 +1,4 @@
-"""给网页用的瘦身数据：从 data/lean.json 派生三份文件（另有一份公告栏的），lean.json 原样保留（desk.py、ci.py 直接读它）。
+"""给网页用的瘦身数据：从 data/lean.json 派生三份文件（另有一份公告栏的），读取时自动还原历史与证据分片。
 
 - lean_index.json：论文页列表要的最小数据（约 40KB 压缩后）：每份形式化的编号、论文、提交者、版本、issue，
   每条命题的状态，以及后端算好的「Lean 确认」进展（view，见 claim_view，判定用 ci.py 同一套函数）。
@@ -20,6 +20,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import ci
+import lean_store
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'data' / 'lean.json'
@@ -168,7 +169,7 @@ def _dump(value) -> str:
 
 def render(source: Path | None = None) -> dict[str, str]:
     source = source or SOURCE
-    lean = json.loads(source.read_text(encoding='utf-8'))
+    lean = lean_store.load(source)
     out = {'index': _dump(lean_index(lean)), 'detail': _dump(lean_detail(lean)), 'list': _dump(slim_lean(lean))}
     board = bulletin_or_none(source.parent)
     if board is not None:

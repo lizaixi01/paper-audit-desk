@@ -56,7 +56,8 @@
       --wait 等到 AI 的判断：{"status": "ok|rejected", "screen": "ok|rejected", "claim": …, "why": …, "next": …}。
       每人每天最多推荐 100 篇。别人审完这篇或找到实质性问题，你得 5 × 倍数的推荐分（每篇一次）；
       推荐过的论文和得分在 mine --json 的 recommended 里。"""
-import difflib, functools, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
+import difflib, functools, hashlib, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 
 REPO = os.environ.get('PAPER_DESK_REPO', 'lizaixi01/paper-audit-desk')
@@ -69,15 +70,99 @@ def fetch(path, timeout=30):
         return r.read().decode()
 
 
-def get(name):
+def lean_parts(state):
+    """分片清单。旧版单文件兼容：没有 _storage 就不读任何分片。"""
+    if not isinstance(state, dict) or '_storage' not in state:
+        return {}
+    storage = state['_storage']
+    parts = storage.get('parts') if isinstance(storage, dict) else None
+    if not isinstance(parts, dict) or storage.get('version') != 1 or 'lean_archive.json' not in parts:
+        raise ValueError('lean.json: unsupported storage manifest')
+    for name, digest in parts.items():
+        if (name != 'lean_archive.json' and not re.fullmatch(r'lean_blobs/[0-9a-f]{2}\.json', name)
+                or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)):
+            raise ValueError(f'lean.json: invalid storage part {name}')
+    return parts
+
+
+def restore_lean(state, read_part, workers=1):
+    """还原完整 Lean 状态，包括旧版及审计证据，保持原来的记录顺序。desk.py 单文件下载后也能用。"""
+    parts = lean_parts(state)
+    if not parts:
+        return state
+
+    def read(name):
+        raw = read_part(name)
+        if isinstance(raw, str):
+            raw = raw.encode('utf-8')
+        if hashlib.sha256(raw).hexdigest() != parts[name]:
+            raise ValueError(f'lean.json: storage part mismatch: {name}')
+        return name, json.loads(raw)
+
+    if workers > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            contents = dict(pool.map(read, parts))
+    else:
+        contents = dict(map(read, parts))
+    archive = contents.pop('lean_archive.json')
+    restored = {key: value for key, value in state.items() if key != '_storage'}
+    for kind in ('forms', 'claims'):
+        rows = dict(state[kind])
+        if rows.keys() & archive[kind].keys():
+            raise ValueError(f'lean.json: duplicate archived {kind}')
+        rows.update(archive[kind])
+        for name, blob in contents.items():
+            for identifier, fields in blob[kind].items():
+                if identifier not in rows or not fields.keys() <= rows[identifier].keys():
+                    raise ValueError(f'lean.json: invalid {kind} in {name}: {identifier}')
+                # 字段占位保留了键顺序；不修改分片里的原始对象。
+                rows[identifier] = dict(rows[identifier], **fields)
+        order = archive['order'][kind]
+        if len(order) != len(rows) or set(order) != rows.keys():
+            raise ValueError(f'lean.json: invalid {kind} order')
+        restored[kind] = {identifier: rows[identifier] for identifier in order}
+    return restored
+
+
+@contextmanager
+def lean_storage_lock(directory, exclusive=False):
+    """同一工作区里的读写互斥；不额外在 data/ 留锁文件。"""
+    if os.name != 'posix':
+        yield
+        return
+    import fcntl
+    fd = os.open(directory, os.O_RDONLY)
     try:
-        return json.loads(fetch(f'data/{name}'))
+        fcntl.flock(fd, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+        yield
+    finally:
+        os.close(fd)
+
+
+def get(name):
+    def read_data(read, workers=1):
+        value = json.loads(read(name))
+        return restore_lean(value, read, workers) if name == 'lean.json' else value
+
+    remote = lambda part: fetch(f'data/{part}')
+    try:
+        try:
+            return read_data(remote, 4)
+        except ValueError:
+            # Pages 换版时可能短暂混到两个版本；从清单重新取一次。
+            if name != 'lean.json':
+                raise
+            return read_data(remote, 4)
     except Exception:  # noqa: BLE001
         local = ROOT / 'data' / name
         if local.exists():
-            return json.loads(local.read_text(encoding='utf-8'))
+            local_read = lambda part: (local.parent / part).read_bytes()
+            if name == 'lean.json':
+                with lean_storage_lock(local.parent):
+                    return read_data(local_read)
+            return read_data(local_read)
         sys.exit(f'读不到 {SITE}/data/{name}，检查网络')
-
 
 def gh(*args, body=None):
     with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False, encoding='utf-8') as f:
@@ -692,6 +777,18 @@ def replaced_submissions(forms):
         latest = max(ids, key=issue)
         replaced.update((fid, latest) for fid in ids if issue(fid) < issue(latest))
     return replaced
+
+
+
+def superseded_forms(forms, claims):
+    """所有非 retired 命题均被新版按 label 覆盖的旧形式化编号。部分覆盖的旧版仍有效。"""
+    replaced = replaced_claims(forms, claims)
+    by_form = {}
+    for identifier, claim in claims.items():
+        if claim.get('status') != 'retired':
+            by_form.setdefault(claim.get('form'), []).append(claim.get('id', identifier))
+    return {fid for fid in replaced_submissions(forms)
+            if all(cid in replaced for cid in by_form.get(fid, ()))}
 
 
 def _label_index(labels):

@@ -100,11 +100,18 @@ def core_results(labels):
 
 def load(name, default):
     p = DATA / name
+    if name == 'lean.json':
+        import lean_store
+        return lean_store.load(p, default)
     return json.loads(p.read_text(encoding='utf-8')) if p.exists() else default
 
 
 def save(name, obj):
-    (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    if name == 'lean.json':
+        import lean_store
+        lean_store.save(DATA / name, obj)
+    else:
+        (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
 MENTION = re.compile(r'(```.*?```|`[^`\n]*`|<!--.*?-->)|(?<![A-Za-z0-9_@/.=])@([A-Za-z0-9][A-Za-z0-9-]{0,38})(?![A-Za-z0-9_@])', re.S)

@@ -1,6 +1,7 @@
 // The exporter and the browser use the same public data contract. Never load
 // application code, actions, or URLs supplied by a tree entry.
 import type { DataName, Overview } from './types.ts'
+import { isLeanPart, leanParts, storageHash } from './leanStorage.ts'
 
 const repo = 'lizaixi01/paper-audit-desk'
 const raw = 'https://raw.githubusercontent.com/' + repo + '/'
@@ -17,7 +18,7 @@ export type Files = Record<string, string>
 export interface Release { revision?: string; hashes: Files; files: Files }
 
 export function allowedPath(path: string) {
-  return paths.has(path) || /^reports\/[a-z0-9][\w.-]*\.md$/i.test(path)
+  return paths.has(path) || isLeanPart(path) || /^reports\/[a-z0-9][\w.-]*\.md$/i.test(path)
 }
 
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -135,6 +136,7 @@ export async function nextRelease(current: Release, minimumTime?: string): Promi
   const hashes = await index(revision)
   const files: Files = {}
   const changed: string[] = []
+  let leanManifest: Record<string, string> | undefined
   for (const path in hashes) {
     if (hashes[path] === current.hashes[path] && current.files[path] !== undefined) files[path] = current.files[path]
     else changed.push(path)
@@ -149,11 +151,30 @@ export async function nextRelease(current: Release, minimumTime?: string): Promi
       if (paths.has(path)) {
         const data = JSON.parse(value)
         if (!validDataset(path, data)) throw Error('Invalid data: ' + path)
+        if (path === 'data/lean.json') leanManifest = leanParts(data)
         files[path] = JSON.stringify(data)
+      } else if (isLeanPart(path)) {
+        // The storage manifest covers exact bytes, so retain these JSON files verbatim.
+        const data = JSON.parse(value)
+        if (!object(data) || !object(data.forms) || !object(data.claims)) throw Error('Invalid data: ' + path)
+        files[path] = value
       } else files[path] = value
     }
   }
   await Promise.all(Array.from({ length: Math.min(4, changed.length) }, download))
+  if (leanManifest) {
+    for (const [path, expected] of Object.entries(leanManifest)) {
+      const source = files['data/' + path]
+      if (source === undefined) throw Error('Missing Lean storage part')
+      // Hosted exports may point at a verified, immutable part by its hash.
+      const actual = /^sha256:[0-9a-f]{64}$/.test(source) ? source.slice(7) : await storageHash(source)
+      if (actual !== expected) throw Error('Mismatched Lean storage part: ' + path)
+    }
+  } else if (Object.entries(current.hashes).some(([path, hash]) => isLeanPart(path) && hashes[path] !== hash)) {
+    // A changed archive/evidence hash has to change the main manifest too.
+    // The unchanged lean.json may be an external, on-demand file in a hosted export.
+    throw Error('Mismatched Lean storage manifest')
+  }
   const stamp = publicationTime(files)
   if ((minimumTime && stamp < minimumTime) || (current.files['data/overview.json'] && stamp < publicationTime(current.files))) {
     throw Error('Outdated GitHub release')
