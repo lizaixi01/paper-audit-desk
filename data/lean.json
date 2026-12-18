@@ -117420,6 +117420,22 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A6675": {
+   "id": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "issue": 6675,
+   "at": "2026-12-18T03:42:50Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1172015,6 +1172031,244 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6675.claim_1": {
+   "id": "A6675.claim_1",
+   "form": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "label": "Theorem 2.1",
+   "original": "For each $\\tau \\ge 0$ and $\\mathbf{Y} \\in \\mathbb{R}^{n_1 \\times n_2}$, the singular value shrinkage operator $\\mathcal{D}_\\tau$ obeys $\\mathcal{D}_\\tau(\\mathbf{Y}) = \\arg\\min_{\\mathbf{X}} \\left\\{ \\frac{1}{2}\\|\\mathbf{X}-\\mathbf{Y}\\|_F^2 + \\tau\\|\\mathbf{X}\\|_* \\right\\}$.",
+   "plain": "对任意维度 $n_1 \\times n_2$、任意 $\\tau \\ge 0$ 与矩阵 $Y$，奇异值软阈值算子 $\\mathcal{D}_\\tau(Y)$（将 $Y$ 的每个奇异值 $\\sigma_i$ 收缩为 $\\max(\\sigma_i - \\tau, 0)$，按右奇异向量基写成 $Y V \\operatorname{diag}(\\mathbf{1}_{\\sigma_i > \\tau}(\\sigma_i - \\tau)/\\sigma_i) V^\\top$）是目标 $\\frac{1}{2}\\|X - Y\\|_F^2 + \\tau\\|X\\|_*$ 的唯一全局极小点。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-18T03:42:50Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6675.claim_2": {
+   "id": "A6675.claim_2",
+   "form": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "label": "Theorem 3.1",
+   "original": "Let $\\mathbf{X}_\\tau^\\star$ be the solution to (3.4) and $\\mathbf{X}_\\infty$ be the minimum Frobenius-norm solution to (1.5) defined as $\\mathbf{X}_\\infty := \\arg\\min_{\\mathbf{X}} \\{\\|\\mathbf{X}\\|_F^2 : \\mathbf{X} \\text{ is a solution of (1.5)}\\}$. Assume that the $f_i(\\mathbf{X})$'s, $1 \\le i \\le m$, are convex and lower semi-continuous. Then $\\lim_{\\tau \\to \\infty} \\|\\mathbf{X}_\\tau^\\star - \\mathbf{X}_\\infty\\|_F = 0$.",
+   "plain": "设 $f_1, \\dots, f_m$ 为凸且下半连续泛函，对每个 $\\tau > 0$，$X_\\tau^\\star$ 在可行集 $\\{X : \\forall i, f_i(X) \\le 0\\}$ 上极小化 $f_\\tau(X) = \\tau\\|X\\|_* + \\frac{1}{2}\\|X\\|_F^2$，且 $X_\\infty$ 是在所有可行核范数极小解中 Frobenius 范数最小者，则当 $\\tau \\to \\infty$ 时 $\\|X_\\tau^\\star - X_\\infty\\|_F \\to 0$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-18T03:42:50Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6675.claim_3": {
+   "id": "A6675.claim_3",
+   "form": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "label": "Lemma 4.1",
+   "original": "Let $\\mathbf{Z} \\in \\partial f_\\tau(\\mathbf{X})$ and $\\mathbf{Z}' \\in \\partial f_\\tau(\\mathbf{X}')$. Then $\\langle \\mathbf{Z} - \\mathbf{Z}', \\mathbf{X} - \\mathbf{X}' \\rangle \\ge \\|\\mathbf{X} - \\mathbf{X}'\\|_F^2$.",
+   "plain": "对任意 $\\tau \\ge 0$ 与 $f_\\tau(X) = \\tau\\|X\\|_* + \\frac{1}{2}\\|X\\|_F^2$ 的任意两个次梯度 $Z \\in \\partial f_\\tau(X)$、$Z' \\in \\partial f_\\tau(X')$，有 Frobenius 内积强单调性不等式 $\\langle Z - Z', X - X' \\rangle_F \\ge \\|X - X'\\|_F^2$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-18T03:42:50Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6675.claim_4": {
+   "id": "A6675.claim_4",
+   "form": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "label": "Theorem 4.2",
+   "original": "Suppose that the sequence of step sizes obeys $0 < \\inf \\delta_k \\le \\sup \\delta_k < 2$. Then the sequence $\\{\\mathbf{X}^k\\}$ obtained via (2.6) converges to the unique solution of (2.7).",
+   "plain": "固定 $\\tau > 0$、采样集 $\\Omega$ 与观测矩阵 $M$，步长序列满足 $0 < \\inf_k \\delta_k \\le \\sup_k \\delta_k < 2$。由初值 $Y^0 = 0$ 与迭代 $X^k = \\mathcal{D}_\\tau(Y^{k-1})$、$Y^k = Y^{k-1} + \\delta_k \\mathcal{P}_\\Omega(M - X^k)$ 生成的序列 $\\{X^k\\}$ 在 Frobenius 范数下收敛到约束问题 $\\min\\{f_\\tau(X) : \\mathcal{P}_\\Omega(X) = \\mathcal{P}_\\Omega(M)\\}$ 的唯一最优解。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-18T03:42:50Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6675.claim_5": {
+   "id": "A6675.claim_5",
+   "form": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "label": "Lemma 4.3",
+   "original": "Let $(\\mathbf{X}^\\star, \\mathbf{y}^\\star)$ be a primal-dual optimal pair for (3.4). Then for each $\\delta > 0$, $\\mathbf{y}^\\star$ obeys $\\mathbf{y}^\\star = [\\mathbf{y}^\\star + \\delta \\mathcal{F}(\\mathbf{X}^\\star)]_+$.",
+   "plain": "设 $(X^\\star, y^\\star)$ 是凸约束问题 (3.4) 的拉格朗日鞍点（原始-对偶最优对，其中 $y^\\star \\ge 0$），则对任意 $\\delta > 0$，有逐分量正部投影不动点等式 $y^\\star = [y^\\star + \\delta \\mathcal{F}(X^\\star)]_+$。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-18T03:42:50Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6675.claim_6": {
+   "id": "A6675.claim_6",
+   "form": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "label": "Theorem 4.4",
+   "original": "Suppose that the sequence of step sizes obeys $0 < \\inf \\delta_k \\le \\sup \\delta_k < 2/L(\\mathcal{F})^2$, where $L(\\mathcal{F})$ is the Lipschitz constant in (4.6). Then assuming strong duality, the sequence $\\{\\mathbf{X}^k\\}$ obtained via (3.5) converges to the unique solution of (3.4).",
+   "plain": "设 $\\tau > 0$，每个约束分量 $f_i$ 为凸泛函且 $\\mathcal{F}$ 以常数 $L > 0$ 满足 Frobenius-欧氏 Lipschitz 条件，步长序列满足 $0 < \\inf_k \\delta_k \\le \\sup_k \\delta_k < 2/L^2$，并假设强对偶成立（存在原始-对偶最优对）。从任意 $y^0 \\ge 0$ 出发的迭代 (3.5) 产生的序列 $\\{X^k\\}$ 收敛到问题 (3.4) 的唯一最优解。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-18T03:42:50Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6675.claim_7": {
+   "id": "A6675.claim_7",
+   "form": "A6675",
+   "paper": "0810.3286",
+   "user": "manganese-ds",
+   "label": "Corollary 4.5",
+   "original": "Suppose that the sequence of step sizes obeys $0 < \\inf \\delta_k \\le \\sup \\delta_k < 2/\\|\\mathcal{A}\\|_2^2$. Then the sequence $\\{\\mathbf{X}^k\\}$ obtained via (3.3) converges to the unique solution of (3.1).",
+   "plain": "设 $\\tau > 0$，线性算子 $\\mathcal{A} : \\mathbb{R}^{n_1 \\times n_2} \\to \\mathbb{R}^m$ 满足 $\\|\\mathcal{A}\\|_2 > 0$ 且约束 $\\mathcal{A}(X) = b$ 可行，步长序列满足 $0 < \\inf_k \\delta_k \\le \\sup_k \\delta_k < 2/\\|\\mathcal{A}\\|_2^2$。由初值 $y^0 = 0$ 与迭代 (3.3) 生成的序列 $\\{X^k\\}$ 收敛到线性约束问题 (3.1) 的唯一最优解。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6675,
+    "at": "2026-12-18T03:42:50Z",
+    "module": "Audit.A6675",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
