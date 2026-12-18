@@ -6,19 +6,13 @@ namespace Audit.A3450s21
 
 open MeasureTheory
 
-def MultilinearForm {X : Type*} {m : ℕ}
-    (κ : (Fin m → X → ℝ) → ℝ) : Prop :=
-  ∀ (i : Fin m) (f g : Fin m → X → ℝ) (a b : ℝ),
-    κ (Function.update f i (fun x => a * f i x + b * g i x)) =
-      a * κ f + b * κ g
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (X Ω : Type*) [Fintype X] [Fintype Ω]
-    [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (m : ℕ) (κ : (Fin m → X → ℝ) → ℝ),
-    MultilinearForm κ →
-    ∀ (f : Fin m → X → ℝ) (g : Fin m → Ω → X → ℝ),
-      (∀ i x, ∫ ω, g i ω x ∂μ = f i x) →
-      (∫ ω, κ (fun i x => g i ω x) ∂μ) = κ f
+  ∀ (X Ω : Type) [Fintype X] [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (m : ℕ) (κ : MultilinearMap (RingHom.id ℝ) (fun _ : Fin m => X → ℝ) ℝ)
+    (g : Fin m → Ω → X → ℝ),
+    (∀ i x, Measurable (fun ω => g i ω x)) →
+    (∀ i x, Integrable (fun ω => g i ω x) P) →
+    (∫ ω, κ (fun i => g i ω) ∂P) = κ (fun i x => ∫ ω, g i ω x ∂P)
 
 end Audit.A3450s21
