@@ -4,31 +4,27 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A4346s12
 
-private noncomputable def fourierCoeff {n : ℕ} (f : (Fin n → Bool) → ℝ) (S : Finset (Fin n)) : ℝ :=
-  (2 : ℝ) ^ (-(n : ℤ)) *
-    ∑ x : Fin n → Bool,
-      f x * (∏ i ∈ S, if x i then (-1 : ℝ) else 1)
+open Finset
+open scoped Classical
 
-private noncomputable def posInf {n : ℕ} (f : (Fin n → Bool) → ℝ) (i : Fin n) : ℝ :=
-  letI := Classical.decPred (fun x : Fin n → Bool => x i = false ∧ f x = 1 ∧ f (Function.update x i true) = -1)
-  (((Finset.univ : Finset (Fin n → Bool)).filter
-    (fun x => x i = false ∧ f x = 1 ∧ f (Function.update x i true) = -1)).card : ℝ) /
-    ((2 : ℝ) ^ (n - 1))
+noncomputable def mean {n : ℕ} (f : Finset (Fin n) → ℝ) : ℝ :=
+  (∑ A : Finset (Fin n), f A) / (2 : ℝ)^n
 
-private noncomputable def negInf {n : ℕ} (f : (Fin n → Bool) → ℝ) (i : Fin n) : ℝ :=
-  letI := Classical.decPred (fun x : Fin n → Bool => x i = false ∧ f x = -1 ∧ f (Function.update x i true) = 1)
-  (((Finset.univ : Finset (Fin n → Bool)).filter
-    (fun x => x i = false ∧ f x = -1 ∧ f (Function.update x i true) = 1)).card : ℝ) /
-    ((2 : ℝ) ^ (n - 1))
+noncomputable def firstLevel {n : ℕ} (f : Finset (Fin n) → ℝ) (i : Fin n) : ℝ :=
+  (∑ A : Finset (Fin n), f A * (if i ∈ A then -1 else 1)) / (2 : ℝ)^n
 
+noncomputable def transitions {n : ℕ} (f : Finset (Fin n) → ℝ) (i : Fin n)
+    (a b : ℝ) : Finset (Finset (Fin n)) :=
+  univ.filter (fun S => i ∉ S ∧ f S = a ∧ f (insert i S) = b)
+
+noncomputable def orientedInfluence {n : ℕ} (f : Finset (Fin n) → ℝ) (i : Fin n) (a b : ℝ) : ℝ :=
+  2 * ((transitions f i a b).card : ℝ) / (2 : ℝ)^n
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ), 1 ≤ n →
-    ∀ (f : (Fin n → Bool) → ℝ),
-      (∀ x : Fin n → Bool, f x = 1 ∨ f x = -1) →
-      (letI := Classical.decPred (fun x : Fin n → Bool => f x = -1)
-       fourierCoeff f ∅ =
-         1 - (2 : ℝ) ^ (1 - (n : ℤ)) *
-           (((Finset.univ : Finset (Fin n → Bool)).filter (fun x => f x = -1)).card : ℝ)) ∧
-      (∀ i : Fin n, fourierCoeff f {i} = posInf f i - negInf f i)
+  ∀ n : ℕ, ∀ f : Finset (Fin n) → ℝ,
+    (∀ A, f A = -1 ∨ f A = 1) →
+    mean f = 1 - 2 * ((univ.filter (fun A => f A = -1)).card : ℝ) / (2 : ℝ)^n ∧
+    ∀ i : Fin n, firstLevel f i = orientedInfluence f i (-1) 1 - orientedInfluence f i 1 (-1)
 
 end Audit.A4346s12
