@@ -10979,13 +10979,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import combinations\nn=2\nQmat=((1,1),(1,1))\n# Columns (1,-1) and (1,1) diagonalize Q.\ndef mv(x):return tuple(sum(Qmat[i][j]*x[j] for j in range(n)) for i in range(n))\nassert mv((1,-1))==(0,0) and mv((1,1))==(2,2)\nlam=(0,2)\nlhs=Q(sum(lam[ids[0]] for ids in combinations(range(n),n)),n)\nrhs=Q(Qmat[0][0]+Qmat[1][1],n)\nassert lhs==0 and rhs==1 and lhs!=rhs\nprint('K2 signless Laplacian eigenvalues',lam,'printed LHS',lhs,'average principal minors',rhs)\nprint('CONFIRMED')\n",
+     "output": "K2 signless Laplacian eigenvalues (0, 2) printed LHS 0 average principal minors 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 2.11：保留印刷版第 11 页的 i_n。选满所有顶点下标仅有一项，乘积去掉最后一项。两顶点单边图谱为 0 和 2，左边为零，右边为一。",
+    "fact": "两顶点单边连通图 K₂ 的无符号 Laplacian 为全1的2×2矩阵，谱为0,2。按印刷求和下标只有一个满集项且乘积省末项，值为0；主子式平均为1。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3104.claim_14": {
@@ -22998,13 +22999,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product,permutations\n# GF(2)[C2]. Code of a group-algebra vector is span of its two translates.\ndef code(v):\n    rows=(v,v[::-1])\n    return {tuple(sum(a*r[j] for a,r in zip(coef,rows))%2 for j in range(2)) for coef in product(range(2),repeat=2)}\nV=code((1,1))\nW=code((1,0))\nassert len(V)==2 and len(W)==4\nassert all({tuple(v[i] for i in pi) for v in V}!=W for pi in permutations(range(2)))\nprint('GF2 C2, v=1+x, printed w=1, code sizes',len(V),len(W),'not equivalent')\nprint('CONFIRMED')\n",
+     "output": "GF2 C2, v=1+x, printed w=1, code sizes 2 4 not equivalent\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.8：【已证伪（按印刷版字面）】原文印刷版在 $w = \\alpha_i g_i h$ 处漏掉了求和号 $\\sum$，字面上 $w$ 只是单个单项式 $\\alpha_i g_i h$（取群元 $g=g_i$ 对应系数 `v.coeff g`，即 `MonoidAlgebra.single (g * h) (v.coeff g)`）而非 $v\\cdot h$。按字面形式化后可轻易证伪：取 $R=\\mathbb{F}_2$、$G=C_2=\\{1,x\\}$、$v=1+x$、$g=1$、$h=1$，则 $w=1$，$C(w)=\\mathbb{F}_2^2$ 含 $(1,0)$，",
+    "fact": "R=F₂、G=C₂，v=1+x，按印文 w 只取 v 的一个系数为单项式1。两个码分别含2和4个码字，坐标置换不能给出码的等价。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3616.claim_11": {
@@ -24536,13 +24538,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nn=5\nedges={(1,2),(3,4)}\ndegrees=[sum(i in e for e in edges) for i in range(n)]\ndelta,Delta=min(degrees),max(degrees)\nm=len(edges)\nassert Delta-delta==1 and (degrees.count(delta)==1 or degrees.count(Delta)==1)\nassert delta==0 and m==2 and m<Fraction(n,2)\nprint('two disjoint edges and one isolated vertex:',degrees,'delta=',delta,'m=',m,'n/2=',Fraction(n,2))\nprint('CONFIRMED')\n",
+     "output": "two disjoint edges and one isolated vertex: [0, 1, 1, 1, 1] delta= 0 m= 2 n/2= 5/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Subregular case, minimum degree and size, p. 5：按原文未加连通性，考察所有 n≥4 的次正则图。两条不相交的边外加一个孤立点构成五点反例，最小度为 0，边数为 2。",
+    "fact": "五点图的边为12、34，度序0,1,1,1,1，满足论文 subregular 的定义，但最小度0、边数2<5/2。该证明步骤遗漏孤立点情形。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3651.claim_4": {

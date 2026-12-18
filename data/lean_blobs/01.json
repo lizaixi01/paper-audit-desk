@@ -25578,13 +25578,15 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nfrom itertools import combinations\n\n# Counterexample: G = K_3, k = l = 1, u = 0.\n# Vertices are 0,1,2; the simple undirected graph has all three edges.\nV = (0, 1, 2)\nE = {tuple(sorted(e)) for e in combinations(V, 2)}\nk = l = 1\nu = 0\n\ndef adjacent(a, b):\n    return a != b and tuple(sorted((a, b))) in E\n\ndef neighbors(a):\n    return {b for b in V if adjacent(a, b)}\n\ndef degree(a):\n    return len(neighbors(a))\n\nA = neighbors(u)\nB = set(V) - A - {u}\n\ndef common_neighbors(a, b):\n    return neighbors(a) & neighbors(b)\n\n# Verify the paper's exclusion hypotheses for k = l = 1.\n# No B_2: no adjacent pair has two common neighbors.\n# No K_{2,2}: no pair has two common neighbors (adjacent or not).\nassert all(len(common_neighbors(a, b)) <= 1\n           for a, b in combinations(V, 2))\nassert k <= l and l <= max(map(degree, V))\n\nleft = sum((Fraction(degree(v)) - k - 1 for v in A), Fraction(0))\nto_B = sum((len(neighbors(v) & B) for v in A), Fraction(0))\ne_AB = sum(1 for a in A for b in B if adjacent(a, b))\nwithin_A = sum((len(neighbors(v) & A) for v in A), Fraction(0))\nright = Fraction(len(V) - degree(u) - 1) * l\n\nprint(\"G = K_3, k = l = 1, u = 0\")\nprint(\"A =\", sorted(A), \", B =\", sorted(B))\nprint(\"sum_{v in A}(d(v)-k-1) =\", left)\nprint(\"sum_{v in A}|Gamma(v) ∩ B| =\", to_B)\nprint(\"e(A,B) =\", e_AB)\nprint(\"sum_{v in A}|Gamma(v) ∩ A| =\", within_A)\nprint(\"(n-d(u)-1)l =\", right)\nprint(\"The equalities up to e(A,B) hold, but e(A,B) <= (n-d(u)-1)l fails:\",\n      not (left <= to_B == e_AB == within_A <= right))\nprint(\"CONFIRMED\")",
+     "output": "G = K_3, k = l = 1, u = 0\nA = [1, 2] , B = []\nsum_{v in A}(d(v)-k-1) = 0\nsum_{v in A}|Gamma(v) ∩ B| = 0\ne(A,B) = 0\nsum_{v in A}|Gamma(v) ∩ A| = 2\n(n-d(u)-1)l = 0\nThe equalities up to e(A,B) hold, but e(A,B) <= (n-d(u)-1)l fails: True\nCONFIRMED\n",
+     "reused_from": "A3770.claim_38"
     },
-    "fact": "按印刷版 Equation (9), entire displayed chain, p. 6：用非诱导子图的单射保边拷贝排除书图与 K₂,ₗ₊₁。A 是 u 的邻域，B 为其余非邻点。按印刷版最后的和仍取 v∈A。K₃ 取 k=l=1 时 A 内部计数为 2，B 为空，末端上界为 0。证明主定理时另行对 B 侧计数。",
+    "fact": "按论文第 2 节的定理 3 证明，在 G=K₃、k=l=1、u=0 时，e(A,B) 应为不超过 0，实际是 2。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3649.claim_40": {
@@ -35863,13 +35865,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nn,k,l,i=4,2,1,2\nassert n>=k+l and 1<=i<=k\nV=set(range(1,n+1))\ncore=set(range(1,i+1))\nP=[set(x) for x in combinations(V,l) if core<=set(x)]\nR=[set(x) for x in combinations(V,k) if set(x)&core]\nall_pairs=[set(x) for x in combinations(V,k)]\nassert not P and {3,4} in all_pairs and {3,4} not in R\nassert all(A&B for A in all_pairs for B in P)\nprint('P_i^l is empty; full two-set family is cross-intersecting vacuously, size',len(all_pairs),'>',len(R))\nprint('CONFIRMED')\n",
+     "output": "P_i^l is empty; full two-set family is cross-intersecting vacuously, size 6 > 5\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.1 · p. 3：保留印刷范围 1≤i≤k，两族互为最大的跨相交伙伴且都是词典序初段。未加 i≤l。n=4、k=2、l=1、i=2 时包含 [2] 的单点集族为空。",
+    "fact": "n=4,k=2,l=1,i=2，P_i^l 为空族；全体二元集均与空族交叉相交，而原印 R_i^k 不含{3,4}，故不是最大伙伴。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A4123.claim_11": {

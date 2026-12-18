@@ -4246,6 +4246,49 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The Lean counterexample takes m=1: then Δ=1, the prime-factor product is 1, and the sum over pairs i<j is empty, so Lemma 9.9 as printed asserts 1≤0 regardless of τ. The paper's correlation condition only concerns 1<m≤2^{k-1}, and its applications likewise only need m>1, so replacing the hypothesis by m≥2 (or separately treating m=1) restores the intended assertion; this is a bound slip and does not affect Theorem 1.1.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Lemma 9.9 把 m 写成≥1，但 m=1 时 Δ 的空乘积为1，素因子空乘积仍为1，而 i<j 的求和为0，即使 O 误差取0也要求1≤0。论文 Definition correlation-condition 已明确只要求1<m≤m₀；证明从 m=2 开始即可，主定理和实际相关性条件保持成立。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v6",
+     "ok": true,
+     "journal": {
+      "doi": "10.4007/annals.2008.167.481",
+      "venue": "Annals of Mathematics",
+      "year": 2008,
+      "checked": true,
+      "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v167-n2-p03.pdf",
+      "errata": []
+     },
+     "quote": "正式版 p.528 Lemma 9.9 仍允许 m≥1，而 p.490 Definition 3.2 规定相关性条件 1<m。"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from math import prod,isqrt\nfrom fractions import Fraction\ndef prime(n):return n>=2 and all(n%i for i in range(2,isqrt(n)+1))\nN=next(n for n in range(40320,40420) if prime(n))\ns=Fraction(N,40320)\nh=(s.numerator+s.denominator-1)//s.denominator\nassert s>=1 and s<=h<=2*s\nm=1\npairs=[(i,j) for i in range(m) for j in range(m) if i<j]\ndelta=prod(abs(h-h) for i,j in pairs)\nprime_factors=[p for p in range(2,delta+1) if prime(p) and delta%p==0]\nleft=prod(1 for p in prime_factors)\nright=sum(0 for i,j in pairs)\nassert delta==1 and not prime_factors and left==1 and right==0 and left>right\nprint('m=1, prime N=',N,'singleton h=',h,'Delta=',delta,'empty product=',left,'empty pair sum=',right)\nprint('CONFIRMED')\n",
+     "output": "m=1, prime N= 40343 singleton h= 2 Delta= 1 empty product= 1 empty pair sum= 0\nCONFIRMED\n"
+    },
+    "fact": "Lemma 9.9 的印刷版允许 m=1。差的连乘为空乘积 Δ=1，素因子积为1，右侧成对求和为0，对足够大素数 N 可取区间内单个整数 h。附带的相关性定义3.2本来要求1<m，修正此处以及证明中 m 的范围即可。Annals 2008 印刷版第528页同样保留这一边界笔误。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A2535s10.claim_1": {
@@ -9226,15 +9269,34 @@
    },
    "judge": {
     "severity": "笔误",
-    "agree": true,
-    "tiebreak": false,
-    "single": true,
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
     "reasons": [
      {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Theorem 16 的断言不成立：设 $a,b,c\\in\\mathbb{R}$ 同 Theorem 15，Fibonacci 数 $f_m=(a^m-b^m)/(a-b)$（对所有 $m\\in\\mathbb{Z}$ 定义，使 $m\\ge 0$ 与生成函数 $\\frac{e^{at}-e^{bt}}{a-b}$ 一致且 $f_{-1}=1$）。按印刷版陈述对任意 $n,k\\in\\mathbb{…；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3064.claim_18",
+      "identical_evidence_sha256": "f48b785edd2d11b02dff4ebf7298b2db96d253df1947bd39554b02b624692d95"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
       "severity": "笔误",
-      "reason": "In the proof of Theorem 16 (Section 4), the authors derive the valid functional equation $F_L(t,k;a,b) = k! F_{y_1}(2ct,k;1)(e^{akt} - 2c F_f(kt,a,b))$, but when expanding $e^{akt}$ into a power series they drop the factor $k^j$ and write $a^j$ instead of $(ak)^j$. Restoring that factor gives $k^j(f_j(a-2c)+f_{j-1})$ in place of $f_j(a-2ck^j)+f_{j-1}$, making the intended identity true. Moreover, Theorem 16 is an isolated side identity for Lucas numbers and does not affect the paper's main results on the generating functions for $y_1(n,k;\\lambda)$, $y_2(n,k;\\lambda)$, and the computation of negative-order Euler numbers.",
-      "provider": "agent-flash",
-      "model": "flash"
+      "reason": "Theorem 16 在 n=1、k=2 时左侧为 4，照印刷式代入得 2−2√5。紧接着的生成函数等式含 e^{akt}，其系数是 (ak)^j。右侧第一组卷积展开时漏了 k^j，补上该因子即可恢复生成函数的系数比较。",
+      "reused_from": "A3064.claim_18",
+      "identical_evidence_sha256": "f48b785edd2d11b02dff4ebf7298b2db96d253df1947bd39554b02b624692d95"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "取 n=1, k=2 时左端 L₁^(2)=4，而印刷式右端为 2−2√5。问题源于证明第 1584 行展开 e^(akt) 时漏乘因子 k^j（a^j = a f_j + f_{j−1}，印刷式仅在 −2c f_j 上保留了 k^j），在卷积对应项补回局部因子 k^j 即可恢复生成函数系数比较。",
+      "tiebreak": true,
+      "reused_from": "A3064.claim_18",
+      "identical_evidence_sha256": "f48b785edd2d11b02dff4ebf7298b2db96d253df1947bd39554b02b624692d95"
      }
     ],
     "scale": 3,
@@ -9250,14 +9312,59 @@
     },
     "recompute": {
      "ok": true,
-     "output": "LHS: 3\nRHS: 1/2\nCONFIRMED\n",
-     "script": "import math\nfrom fractions import Fraction\n\ndef factorial(n):\n    return math.factorial(n)\n\ndef choose(n, k):\n    if k < 0 or k > n:\n        return 0\n    return math.comb(n, k)\n\ndef y2(m, j):\n    if j == 0:\n        return Fraction(1, 1) if m == 0 else Fraction(0, 1)\n    ans = Fraction(0, 1)\n    for t in range(j + 1):\n        term1 = choose(j, t) * (2 ** (j - t))\n        inner = Fraction(0, 1)\n        for l in range(t + 1):\n            val = 2 * l - t\n            inner += choose(t, l) * (val ** m)\n        ans += term1 * inner\n    ans = ans / factorial(2 * j)\n    return ans\n\ndef check():\n    n = 2\n    k = 1\n    c_sq = Fraction(5, 4)\n    lhs = Fraction(3, 1)\n    \n    rhs = Fraction(0, 1)\n    for j in range(k + 1):\n        coef1 = choose(k, j) * factorial(2 * j) * ((-2) ** (k - j))\n        inner_sum = Fraction(0, 1)\n        for m in range(n // 2 + 1):\n            c_pow = c_sq ** m\n            k_term = Fraction(k, 2) ** (n - 2 * m)\n            term = choose(n, 2 * m) * c_pow * y2(m, j) * k_term\n            inner_sum += term\n        rhs += coef1 * inner_sum\n    \n    print(f\"LHS: {lhs}\")\n    print(f\"RHS: {rhs}\")\n    if lhs != rhs:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == '__main__':\n    check()"
+     "script": "from fractions import Fraction as Q\nfrom math import comb,factorial\n# Exact arithmetic in Q(sqrt(5)), pair (constant,sqrt coefficient).\ndef add(x,y):return (x[0]+y[0],x[1]+y[1])\ndef neg(x):return (-x[0],-x[1])\ndef mul(x,y):return (x[0]*y[0]+5*x[1]*y[1],x[0]*y[1]+x[1]*y[0])\ndef sc(n,x):return (n*x[0],n*x[1])\ndef inv(x):\n    den=x[0]**2-5*x[1]**2\n    assert den!=0\n    return (x[0]/den,-x[1]/den)\ndef powq(x,n):\n    if n<0:return powq(inv(x),-n)\n    out=(Q(1),Q(0))\n    for _ in range(n):out=mul(out,x)\n    return out\ndef sumq(xs):\n    t=(Q(0),Q(0))\n    for x in xs:t=add(t,x)\n    return t\na=(Q(1,2),Q(1,2))\nb=(Q(1,2),Q(-1,2))\nc=(Q(0),Q(1,2))\nassert add(a,b)==(1,0) and mul(a,b)==(-1,0) and sc(2,c)==add(a,neg(b))\ndef fib(j):return mul(add(powq(a,j),neg(powq(b,j))),inv(add(a,neg(b))))\ndef y1(n,k):return Q(sum(comb(k,i)*i**n for i in range(k+1)),factorial(k))\nn,k=1,2\nlhs=sumq(sc(comb(k,i),powq(add(sc(i,a),sc(k-i,b)),n)) for i in range(k+1))\nrhs=sc(factorial(k),sumq(sc(comb(n,j)*y1(n-j,k),mul(powq(sc(2,c),n-j),add(mul(fib(j),add(a,neg(sc(2*k**j,c)))),fib(j-1)))) for j in range(n+1)))\nassert lhs==(4,0) and rhs==(2,-2) and lhs!=rhs\nprint('n=1,k=2; LHS=',lhs,'RHS=',rhs,'(constant, coefficient of sqrt(5))')\nprint('CONFIRMED')\n",
+     "output": "n=1,k=2; LHS= (Fraction(4, 1), Fraction(0, 1)) RHS= (Fraction(2, 1), Fraction(-2, 1)) (constant, coefficient of sqrt(5))\nCONFIRMED\n"
     },
-    "fact": "按论文第 4 节的 Theorem 17，在 n=2, k=1 且 c=\\frac{\\sqrt{5}}{2} 时，L_{nk} 应为 3，实际是 1/2。",
+    "fact": "按印刷公式和实际 Lean 见证 n=1,k=2,a=(1+√5)/2,b=(1−√5)/2,c=√5/2，左侧 L₁⁽²⁾=4，右侧精确为2−2√5，不等。",
     "at": "2026-12-17T04:05:27Z",
     "passed": true,
     "publish_at": "2026-12-17T04:05:27Z"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T15:15:16Z",
+     "kind": "recompute_correction",
+     "note": "原公示所附脚本计算了另一公式；原文明确是 Theorem 16，Lean 反例 n=1,k=2。按原式实算修正反例说明及重算记录。",
+     "previous_judgment": {
+      "severity": "笔误",
+      "agree": true,
+      "tiebreak": false,
+      "single": true,
+      "reasons": [
+       {
+        "severity": "笔误",
+        "reason": "In the proof of Theorem 16 (Section 4), the authors derive the valid functional equation $F_L(t,k;a,b) = k! F_{y_1}(2ct,k;1)(e^{akt} - 2c F_f(kt,a,b))$, but when expanding $e^{akt}$ into a power series they drop the factor $k^j$ and write $a^j$ instead of $(ak)^j$. Restoring that factor gives $k^j(f_j(a-2c)+f_{j-1})$ in place of $f_j(a-2ck^j)+f_{j-1}$, making the intended identity true. Moreover, Theorem 16 is an isolated side identity for Lucas numbers and does not affect the paper's main results on the generating functions for $y_1(n,k;\\lambda)$, $y_2(n,k;\\lambda)$, and the computation of negative-order Euler numbers.",
+        "provider": "agent-flash",
+        "model": "flash"
+       }
+      ],
+      "scale": 3,
+      "version": {
+       "latest": "v1",
+       "ok": true,
+       "journal": {
+        "doi": "10.2298/aadm1801001s",
+        "venue": "Applicable Analysis and Discrete Mathematics",
+        "year": 2018,
+        "checked": false
+       }
+      },
+      "recompute": {
+       "ok": true,
+       "output": "LHS: 3\nRHS: 1/2\nCONFIRMED\n",
+       "script": "import math\nfrom fractions import Fraction\n\ndef factorial(n):\n    return math.factorial(n)\n\ndef choose(n, k):\n    if k < 0 or k > n:\n        return 0\n    return math.comb(n, k)\n\ndef y2(m, j):\n    if j == 0:\n        return Fraction(1, 1) if m == 0 else Fraction(0, 1)\n    ans = Fraction(0, 1)\n    for t in range(j + 1):\n        term1 = choose(j, t) * (2 ** (j - t))\n        inner = Fraction(0, 1)\n        for l in range(t + 1):\n            val = 2 * l - t\n            inner += choose(t, l) * (val ** m)\n        ans += term1 * inner\n    ans = ans / factorial(2 * j)\n    return ans\n\ndef check():\n    n = 2\n    k = 1\n    c_sq = Fraction(5, 4)\n    lhs = Fraction(3, 1)\n    \n    rhs = Fraction(0, 1)\n    for j in range(k + 1):\n        coef1 = choose(k, j) * factorial(2 * j) * ((-2) ** (k - j))\n        inner_sum = Fraction(0, 1)\n        for m in range(n // 2 + 1):\n            c_pow = c_sq ** m\n            k_term = Fraction(k, 2) ** (n - 2 * m)\n            term = choose(n, 2 * m) * c_pow * y2(m, j) * k_term\n            inner_sum += term\n        rhs += coef1 * inner_sum\n    \n    print(f\"LHS: {lhs}\")\n    print(f\"RHS: {rhs}\")\n    if lhs != rhs:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nif __name__ == '__main__':\n    check()"
+      },
+      "fact": "按论文第 4 节的 Theorem 17，在 n=2, k=1 且 c=\\frac{\\sqrt{5}}{2} 时，L_{nk} 应为 3，实际是 1/2。",
+      "at": "2026-12-17T04:05:27Z",
+      "passed": true,
+      "publish_at": "2026-12-17T04:05:27Z"
+     },
+     "source_claim": "A3064.claim_18",
+     "sources": [
+      "https://arxiv.org/abs/1604.05601v1"
+     ]
+    }
+   ]
   },
   "A2919.claim_5": {
    "original": "The following are equivalent for an $A$-module $T$: (1) $T$ is a finendo quasitilting module; (2) $T$ is Ext-projective in $Gen(T)$ and there is an exact sequence $A \\xrightarrow{\\phi} T_0 \\to T_1 \\to 0$, with $T_0$ and $T_1$ in $Add(T)$ and $\\phi$ a left $Gen(T)$-approximation.",
@@ -10019,20 +10126,29 @@
       "provider": "deepseek",
       "model": "deepseek-v4.1-flash",
       "severity": "轻微",
-      "reason": "印刷版 Proposition 4.6 · p.10 · TeX 713-739 · 先存在对偶的生成数据，再量化每个合规 α。第二码末项 2k−n−1 与第10页证明末行相同。 的断言不成立：q>2，1≤n≤q²，任一 Hermitian 对偶包含的 [n,k,n−k+1] GRS 码，有某组非零 β_i 与互异 v_i 使 H 的行生成其 Hermitian 对偶。对这一组，令 x_i=β_i v_i^(n−k)，每个 α≠0 且 α^(q+1)≠−xx† 时，扩展 H′ 校验 [n+1,k,n−k+2]，Gram 秩为 1，并有印出的两族 M…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+      "reason": "印刷版 Proposition 4.6 · p.10 · TeX 713-739 · 先存在对偶的生成数据，再量化每个合规 α。第二码末项 2k−n−1 与第10页证明末行相同。 的断言不成立：q>2，1≤n≤q²，任一 Hermitian 对偶包含的 [n,k,n−k+1] GRS 码，有某组非零 β_i 与互异 v_i 使 H 的行生成其 Hermitian 对偶。对这一组，令 x_i=β_i v_i^(n−k)，每个 α≠0 且 α^(q+1)≠−xx† 时，扩展 H′ 校验 [n+1,k,n−k+2]，Gram 秩为 1，并有印出的两族 M…；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A2889.claim_13",
+      "identical_evidence_sha256": "038a9d2c28db2db7aa0f7985a44718c99681bafac2316add137d7227b8db9036",
+      "evidence_review": "依赖和反例仅差命名空间结束前无关的 Matrix 打开及变量声明。"
      },
      {
       "provider": "openai",
       "model": "gpt-6",
       "severity": "笔误",
-      "reason": "原印第二族 [[n+1,1,k+1;2k−n−1]] 的 Singleton 左端为2k−1，要求右端2k，相差1。q=4,n=2,k=1 时，F₁₆ 上由(1,1)生成的 [2,1,2] 码满足 Hermitian 自对偶，且存在符合范数条件的 α，原印第二族竟需负一份纠缠。按 Corollary 3.4、扩展码交空间维数 n−k 推导，第二族应使用 2k−n 份。"
+      "reason": "原印第二族 [[n+1,1,k+1;2k−n−1]] 的 Singleton 左端为2k−1，要求右端2k，相差1。q=4,n=2,k=1 时，F₁₆ 上由(1,1)生成的 [2,1,2] 码满足 Hermitian 自对偶，且存在符合范数条件的 α，原印第二族竟需负一份纠缠。按 Corollary 3.4、扩展码交空间维数 n−k 推导，第二族应使用 2k−n 份。",
+      "reused_from": "A2889.claim_13",
+      "identical_evidence_sha256": "038a9d2c28db2db7aa0f7985a44718c99681bafac2316add137d7227b8db9036",
+      "evidence_review": "依赖和反例仅差命名空间结束前无关的 Matrix 打开及变量声明。"
      },
      {
       "provider": "google",
       "model": "gemini-4-hydrogen-high",
       "severity": "笔误",
-      "reason": "同 Proposition 4.6：校验矩阵 H' 定义 [n+1,k,n−k+2]_{q²} MDS 码且 rank(H'(H')†)=1，第一族 [[n+1,2k−n,n−k+2;1]]_q 正确，而第二族印作 [[n+1,1,k+1,2k−n−1]]_q（第 10 页证明末行亦同），使 Singleton 左端为 2k−1≠2k 并在 q=4,n=2,k=1 时出现 −1 份纠缠。由 MDS 等式 (n+1)+c−1=2k，第二族纠缠数仅需局部修正为 2k−n；所供证据亦未显示主定理 Theorem 5.11 依赖该错误常数。",
-      "tiebreak": true
+      "reason": "Proposition 4.6 给出校验矩阵 H' 对应 [n+1,k,n−k+2]_{q²} MDS 码且 rank(H'(H')†)=1，第一族 [[n+1,2k−n,n−k+2;1]]_q 满足 MDS Singleton 等式，而第二族印作 [[n+1,1,k+1,2k−n−1]]_q（末项与第 10 页证明末行同为 2k−n−1），在 q=4,n=2,k=1 时给出非法资源数 −1 且对所有参数均使 Singleton 左端 2k−1 少于右端 2k。由对偶 MDS 参数及等式 (n+1)+c−1=2k，第二族局部常数显然应为 2k−n（且末逗号应为分号），属局部常数笔误。",
+      "tiebreak": true,
+      "reused_from": "A2889.claim_13",
+      "identical_evidence_sha256": "038a9d2c28db2db7aa0f7985a44718c99681bafac2316add137d7227b8db9036",
+      "evidence_review": "依赖和反例仅差命名空间结束前无关的 Matrix 打开及变量声明。"
      }
     ],
     "scale": 3,
@@ -10041,13 +10157,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "def gf_mul(a, b):\n    res = 0\n    for _ in range(4):\n        if b & 1:\n            res ^= a\n        hi = a & 8\n        a = (a << 1) & 15\n        if hi:\n            a ^= 3\n        b >>= 1\n    return res\n\ndef gf_pow(a, e):\n    res = 1\n    while e:\n        if e & 1:\n            res = gf_mul(res, a)\n        a = gf_mul(a, a)\n        e >>= 1\n    return res\n\nq, n, k = 4, 2, 1\nassert q == 2**2\nassert q > 2 and 1 <= n <= q ** 2 and 1 <= k <= n\nF = list(range(16))\nfor a in F:\n    if a != 0:\n        assert gf_pow(a, 15) == 1\n\ngamma, nodes = (1, 1), (0, 1)\nassert all(gamma) and len(set(nodes)) == n\nC = [(gf_mul(c, gamma[0]), gf_mul(c, gamma[1])) for c in F]\nassert len(C) == (q ** 2) ** k\nmin_wt = min((1 if c[0] != 0 else 0) + (1 if c[1] != 0 else 0) for c in C if c != (0, 0))\nassert min_wt == n - k + 1\n\nC_perp_h = [\n    (z1, z2) for z1 in F for z2 in F\n    if all((gf_mul(z1, gf_pow(y1, q)) ^ gf_mul(z2, gf_pow(y2, q))) == 0 for y1, y2 in C)\n]\nassert set(C_perp_h) == set(C)\n\nbeta = (1, 1)\nv = (0, 1)\nassert beta[0] != 0 and beta[1] != 0 and v[0] != v[1]\nH_span = [(gf_mul(c, beta[0]), gf_mul(c, beta[1])) for c in F]\nassert set(H_span) == set(C_perp_h)\n\nx = (gf_mul(beta[0], gf_pow(v[0], n - k)), gf_mul(beta[1], gf_pow(v[1], n - k)))\nxx_dag = gf_mul(x[0], gf_pow(x[0], q)) ^ gf_mul(x[1], gf_pow(x[1], q))\nalpha = next(a for a in range(1, 16) if gf_pow(a, q + 1) != xx_dag)\nassert alpha != 0 and gf_pow(alpha, q + 1) != xx_dag\n\n# The printed proposition chooses beta,v existentially, then quantifies\n# every admissible alpha. A single beta,v would not refute it. For ANY\n# beta,v, the scalar norm value to exclude is just one field element.\n# The nonzero norms have at least two distinct values, hence an allowed\n# nonzero alpha always exists, independent of that choice.\nnorms = {gf_pow(a, q+1) for a in F if a}\nassert len(norms) == q-1 and len(norms) > 1\nassert all(any(gf_pow(a,q+1) != excluded for a in F if a) for excluded in F)\n\nn_ea = n + 1\nk_ea = 1\nd_ea = k + 1\nc_ea = 2 * k - n - 1\nsingleton_lhs = n_ea + c_ea - k_ea\nsingleton_rhs = 2 * (d_ea - 1)\nprint('q=', q, 'n=', n, 'k=', k, 'alpha=', alpha, 'c_ea=', c_ea, 'singleton=', singleton_lhs, 'vs', singleton_rhs)\nassert c_ea < 0\nassert singleton_lhs != singleton_rhs\nprint('CONFIRMED')\n",
+     "output": "q= 4 n= 2 k= 1 alpha= 2 c_ea= -1 singleton= 1 vs 2\nCONFIRMED\n",
+     "reused_from": "A2889.claim_13",
+     "evidence_review": "依赖和反例仅差命名空间结束前无关的 Matrix 打开及变量声明。"
     },
-    "fact": "按印刷版 Proposition 4.6 · p.10 · TeX 713-739 · 先存在对偶的生成数据，再量化每个合规 α。第二码末项 2k−n−1 与第10页证明末行相同。：q>2，1≤n≤q²，任一 Hermitian 对偶包含的 [n,k,n−k+1] GRS 码，有某组非零 β_i 与互异 v_i 使 H 的行生成其 Hermitian 对偶。对这一组，令 x_i=β_i v_i^(n−k)，每个 α≠0 且 α^(q+1)≠−xx† 时，扩展 H′ 校验 [n+1,k,n−k+2]，Gram 秩为 1，并有印出的两族 MDS 纠缠辅助码。 q=4，n=2，k=1，在 16 元域",
-    "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "fact": "q=4、n=2、k=1 的 GF(16) Hermitian 自对偶 [2,1,2] 码满足命题前提；任意允许的生成数据都有合规 α，但印出的第二族纠缠数为−1，且 Singleton 等号不成立。",
+    "at": "2026-12-18T15:15:17Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A2999.claim_15": {
@@ -23079,13 +23198,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nc=pred=1\nlo,hi=Q(-1,2),Q(1,2)\nopt_pred=min((lo,hi),key=lambda w:pred*w)\nopt_true=min((lo,hi),key=lambda w:c*w)\nassert pred>0 and c>0 and opt_pred==lo and opt_true==lo\nspo=c*opt_pred-c*opt_true\nprinted=int((1 if pred>0 else -1)==c)\nassert spo==0 and printed==1\nprint('c=pred=1, optimizer=-1/2, SPO loss=',spo,'printed indicator=',printed)\nprint('CONFIRMED')\n",
+     "output": "c=pred=1, optimizer=-1/2, SPO loss= 0 printed indicator= 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 1：当 $d=1$、可行域 $S=[-1/2, +1/2]$ 且真实标签 $c \\in \\{-1, +1\\}$ 时，无歧义 SPO 损失 $\\ell_{\\mathrm{SPO}}(\\hat{c}, c)$ 等于 $\\mathbf{1}(\\mathrm{sgn}(\\hat{c}) = c)$。注：原文在第 3 节命题 1 之前明确定义指示函数 $\\mathbf{1}(\\cdot)$ 在条件为真时取 $1$、为假时取 $0$，且在文字中说同号损失为 $0$ 却把公式印成了 $\\mathbf{1}(\\mathrm{sgn}(\\hat{c}) = c)$（应为 $\\n",
+    "fact": "可行区间[-1/2,1/2]、真实 c=1 与预测 ĉ=1，两个最优解均为−1/2，SPO 损失为0，而印刷指示 sign(ĉ)=c 为1。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:15:17Z"
    }
   },
   "A3542.claim_4": {
