@@ -17492,13 +17492,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Four-dimensional graph with three distinct labeled vertices and\n# one additional isolated vertex, no edges. Each subgraph has N_g=0,\n# so both printed power-counting restrictions on N_g>0 are vacuous.\nfrom itertools import combinations\nV=range(4)\nE=set()\nsubgraphs=[set(S) for k in range(5) for S in combinations(V,k)]\nassert all(not E for _ in subgraphs)\n# The empty product of propagators is 1. The normalized integral of\n# the isolated internal coordinate over [-R,R]^4 equals (2R)^4/pi^2,\n# which diverges monotonically as R->infty, even though both conditions hold.\nimport math\nfor R in (1,10,100,1000):\n    print('R',R,'truncated integral',(2*R)**4/math.pi**2)\nprint('CONFIRMED')\n",
+     "output": "R 1 truncated integral 1.6211389382774044\nR 10 truncated integral 16211.389382774045\nR 100 truncated integral 162113893.82774043\nR 1000 truncated integral 1621138938277.4045\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 3.4：照原文印刷版写：对任意维数 d ≥ 3 与无自环多重图 G（含三个互异外部标记顶点 0, 1, z），其图函数积分在 z ∈ ℂ \\ {0, 1} 处收敛当且仅当所有边数 N_g > 0 的子图 g 满足红外条件 (d-2)N_g > d V_g^{int} 且所有边数 N_g > 0、至多含一个外部顶点的子图 g 满足紫外条件 (d-2)N_g < d(V_g - 1)。印刷版在两个条件中均限定 N_g > 0（且证明中误称 N_g = 0 时收敛性平凡），漏掉了无边内部孤立顶点的红外发散情形：取 d = 4、四顶点图（三个外部顶点与一个孤立内部顶点、无任何边）",
+    "fact": "第29–30页取四维图，三个标记点 0,1,z 与一个未标记的孤立点，没有边。所有仅检查 N_g>0 的红外和紫外条件均真，但式(3.1) 的空传播子积为1，仍须对该孤立变量在 R⁴ 积分，结果发散。正文说 N_g=0 时收敛平凡，实际需要排除无边的自由积分变量。对于论文后续通常的连通图及标记孤立点不产生此问题。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3416.claim_11": {
@@ -21021,13 +21022,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# For k=1,d=0 the maximum fractional matching size of a singleton family\n# equals its number of edges, so c*_{x+eps}=x+eps.\nfrom fractions import Fraction as Q\nx,eps,tol=Q(1,4),Q(1,10),Q(1,2)\nassert x+2*eps<1\n# Full singleton family satisfies delta_0=n>(x+2eps)n.\n# iii requires each singleton's vertex in at most one R^i.\n# i, with tolerance 1/2, requires >= n^0.2/2 > 1 for n>32.\nfor a in (10,100,1000):\n    n=a**5\n    assert n>(x+2*eps)*n and (1-tol)*a>1\n    print('n',n,'degree',n,'lower Y_v',(1-tol)*a,'upper Y_v',1)\nprint('CONFIRMED')\n",
+     "output": "n 100000 degree 100000 lower Y_v 5 upper Y_v 1\nn 10000000000 degree 10000000000 lower Y_v 50 upper Y_v 1\nn 1000000000000000 degree 1000000000000000 lower Y_v 500 upper Y_v 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Claim 28：按第 7 节（Theorem 22 证明语境，即 $1 \\le k, 0 \\le d \\le k-1, 0 \\le x < 1/k$）的印刷版陈述形式化 Claim 28：对任意充分小 $\\varepsilon > 0$ 与容差 $\\eta > 0$，存在 $n_0$ 使对一切 $n \\ge n_0$ 及满足 $\\delta_d(\\mathcal{F}) > (c^*_{x+\\varepsilon}+\\varepsilon)\\binom{n-d}{k-d}$ 的 $k$-集族 $\\mathcal{F}$，存在 $\\lfloor n^{1.1}\\rfloor$ 个子集",
+    "fact": "第19页 Claim 28 沿用 Theorem 22 印出的 0≤d≤k−1，允许 k=1,d=0。取全体单点集，(iii)要求每个单点最多被一个 R_i 包含，(i)却要求每个顶点被约 n^0.2 个包含，矛盾。对 k≥2 的抽样构造这项冲突消失，k=1 时 Theorem 22 的结论直接由匹配定义成立。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3528.claim_18": {

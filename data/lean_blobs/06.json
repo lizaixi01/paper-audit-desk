@@ -30847,13 +30847,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Theorem 4.2 with s=m=3,t=1, eta=1, alpha enumerating F_8.\nfrom functools import reduce\nfrom operator import xor\ndef mul(a,b):\n    c=0\n    while b:\n        if b&1:c^=a\n        a<<=1\n        if a&8:a^=0b1011\n        b>>=1\n    return c\ndef power(a,n):\n    c=1\n    while n:\n        if n&1:c=mul(c,a)\n        a=mul(a,a);n>>=1\n    return c\nassert all(power(a,7)==1 for a in range(1,8))\nv=[reduce(xor,(power(a^b,(-4)%7) for b in range(8) if a!=b),0) for a in range(8)]\nassert v==[0]*8\n# All evaluations are multiplied by zero; cannot be a self-dual dimension-four code.\nprint('weights',v,'code dimension 0; dual dimension 8')\nprint('CONFIRMED')\n",
+     "output": "weights [0, 0, 0, 0, 0, 0, 0, 0] code dimension 0; dual dimension 8\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.2：F 有 2^m 个元素，K 是其中 2^s 个元素的子域，α 是 K 的一个枚举（单射且像为 K），η≠0。v_i 照印刷版写成「求和」Σ_{j≠i}(α_i−α_j)^{−2^{m−1}}（证明里用的是 v_i²=u_i，像是 ∏ 被印成了 Σ；按印刷版照写，不改）。结论照印刷版：码 C_{2^{s−1},2^s}(α,v,t,2^{s−1}−t,η) 自对偶，且是 m-MDS 码、m≤t，这里的 m 原文复用了前面的域指数 m（F 有 2^m 个元素），按印刷版就用这同一个 m，不另起一个变量。k 在原文列为正整数但未使用。",
+    "fact": "第14页取 F₈、s=m=3、t=1、η=1，印出的求和权重全部为0，无法产生所称自对偶码。原证明明确要求 v_i²=u_i，而 u_i 是逆差乘积；此外 m-MDS 的缺陷参数应使用与域次数 m 独立的字母。两处都是局部符号问题，可由证明和 Lemma 2.3 定位。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3788.claim_7": {

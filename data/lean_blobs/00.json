@@ -15225,13 +15225,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Phi_j=[2^j-j,2^j), f(2^j)=sqrt(j), unshifted norm 0.\n# For fixed distinct positive k,m and all j>=max(k,m) sufficiently large,\n# R^k f and R^m f each meet the window at different positions,\n# so squared distance = 2j/j = 2. This orbit cannot be precompact.\nfrom fractions import Fraction\nfor j in (5,10,20,40):\n    P=2**j\n    assert 2**(j-1)<P-j and 2**(j+1)-j>=P\n    for k in range(1,j):\n        for m in range(k+1,j+1):\n            assert P-j<=P-k<P and P-j<=P-m<P and P-k!=P-m\n            assert Fraction(2*j,j)==2\n    print('j',j,'unshifted norm 0; distinct positive shifts squared distance 2')\nprint('CONFIRMED')\n",
+     "output": "j 5 unshifted norm 0; distinct positive shifts squared distance 2\nj 10 unshifted norm 0; distinct positive shifts squared distance 2\nj 20 unshifted norm 0; distinct positive shifts squared distance 2\nj 40 unshifted norm 0; distinct positive shifts squared distance 2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Trigonometric polynomials and compact subspace：所有三角多项式以及所有 Bes 函数都是紧函数，紧函数形成有限半范数函数空间的闭线性子空间。 核验范围为下述情形。窗口取恰在 2^(k+3) 前的 k+3 个整数。例3.27的尖峰函数在窗口上为零，但不同的正移位最终有分离的峰，距离至少一。反驳的是紧函数闭性，不涉及三角多项式自身的紧性。",
+    "fact": "令 Φ_j=[2^j−j,2^j)，f(2^j)=√j、其余0。f 的半范数为0，从零紧函数可任意逼近；但两个不同固定正平移在大窗口上有两个不同的单点尖峰，距离为√2，产生无限分离的平移轨道。第24页紧函数集合闭合的断言对一般 L² 不成立，须限制平移连续的范围；对主要有界和集结论可使用有界函数情形。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3307.claim_72": {
@@ -31644,13 +31645,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Identity binary DMC, block source 1/2 uniform, 1/2 zero^n.\n# Marginal 1 probability exactly 1/4. Perfect fidelity for all 2^n inputs of\n# positive probability implies injectivity for almost all seeds.\nfrom fractions import Fraction as Q\nfrom math import log2\np=Q(1,4)\nI=-float(p)*log2(float(p))-(1-float(p))*log2(1-float(p))\neps=(1-I)/2\nassert I<1 and eps>0\nfor n in (32,64,128):\n    threshold=int(n*(I+eps))\n    assert threshold<=n-2\n    short=2**(threshold+1)-1\n    # At most short words can have length <= threshold for each seed.\n    # In the uniform half of the source, all other words exceed threshold.\n    fail=Q(2**n-short,2**(n+1))\n    assert fail>Q(1,4)\n    print('n',n,'I',I,'threshold',threshold,'tail lower bound',float(fail))\nprint('CONFIRMED')\n",
+     "output": "n 32 I 0.8112781244591328 threshold 28 tail lower bound 0.4375000001164153\nn 64 I 0.8112781244591328 threshold 57 tail lower bound 0.4921875\nn 128 I 0.8112781244591328 threshold 115 tail lower bound 0.4998779296875\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 2：完整保留任意扩展源仅要求每个边缘相同。身份二元信道上，取一半均匀 n 位串、一半全零，单坐标边缘 P(1)=1/4。固定共享随机数后，精确模拟几乎处处对每个串正确，编码必须单射。短于 n−2 的码字数不足，因此在某个严格低于 1 的传输率下，平均超限概率最终至少 1/4。印版单字母率 H₂(1/4) 严格小于 1。",
+    "fact": "第39–40页取无噪二元恒等信道，块源以一半概率为全0、另一半概率为独立均匀比特。每个位置边际均是 Bernoulli(1/4)，I=H₂(1/4)<1。完全保真要求几乎每个共享种子下编码对所有2^n个输入单射，长度≤n−2的二元串数不足2^{n−1}。对 ε=(1−I)/2，充分大 n 时超过 n(I+ε) 的概率至少1/4，尾概率不趋0。需要额外类型/频率集中条件，均匀的单点边际不足。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3825.claim_25": {

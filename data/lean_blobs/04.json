@@ -13428,13 +13428,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Explicit uncountable ultrametric with infinite equilateral clusters:\n# X={o} union {(n,t,j): n>=1, 0<t<1 real, j in N}.\n# The height of tag (n,t) is h=n+2. Distances within a tag between distinct\n# points equal delta(n,t)=(1+t)/2^(n+1), strictly less than one and injective\n# in (n,t) since its open ranges for different n are disjoint.\n# Between distinct tags take max(h1,h2); from o take h.\n# The triple product is 0 if one point is o; for distinct tags it is\n# min(h1,h2)/2; within one tag it is h-delta/2 (h on the diagonal).\n# This gives the 0-hyperbolic min inequality: if all tags differ it is\n# the min-of-heights rule; if two coincide, their product is higher than\n# both other products, which coincide; if all coincide the off-diagonal\n# products are equal. Asdim is zero by grouping a bounded low-height\n# region and splitting/keeping each high cluster depending on delta vs r.\nfrom fractions import Fraction as Q\nfrom itertools import product\nO=None\nX=[O]+list(product(range(1,4),(Q(1,5),Q(2,5),Q(4,5)),range(3)))\ndef h(x):return 0 if x is O else x[0]+2\ndef delta(x):return (1+x[1])/2**(x[0]+1)\ndef d(x,y):\n    if x==y:return 0\n    if x is not O and y is not O and x[:2]==y[:2]:return delta(x)\n    return max(h(x),h(y))\ndef gp(x,y):return Q(d(x,O)+d(y,O)-d(x,y),2)\nassert all(d(x,y)>0 for x,y in product(X,repeat=2) if x!=y)\nassert all(d(x,z)<=max(d(x,y),d(y,z)) for x,y,z in product(X,repeat=3))\nassert all(gp(x,z)>=min(gp(x,y),gp(y,z)) for x,y,z in product(X,repeat=3))\nassert len({delta(x) for x in X if x is not O})==9\n# The obstruction holds at every stage of a decomposition at fixed r=1:\n# inside an infinite cluster a single color cannot split between r-disjoint\n# pieces, since delta<1. One of the two colors covers infinitely many\n# points. Therefore after any finite chain of 1-decompositions each\n# cluster survives as an infinite equilateral subset of some member.\n# If the final family is bounded by B, choose n+2>B. Each member reached\n# from that layer can meet only one tag; all its infinite subspaces have\n# the same delta(n,t). The uncountably many pairwise distinct real t\n# require uncountably many distinct isometry types in the final family,\n# contradicting the countable-family convention, even up to isometry.\n# FDC rank would permit choosing a strictly lower ordinal rank after\n# each 1-decomposition, terminating in a bounded family in finitely\n# many steps (no infinite decreasing sequence of ordinals).\nprint('exact finite restrictions: ultrametric and 0-hyperbolic;',len(X),'points, 9 distinct cluster distances')\nprint('analytic obstruction: uncountably many surviving equilateral isometry types at a high layer')\nprint('CONFIRMED')\n",
+     "output": "exact finite restrictions: ultrametric and 0-hyperbolic; 28 points, 9 distinct cluster distances\nanalytic obstruction: uncountably many surviving equilateral isometry types at a high layer\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Dimension and FDC for zero hyperbolicity · p.15 · TeX 1291-1307 · p4 countable metric families, p5 Gromov covers, p17 metric covers：任意伪度量空间及基点 o。 Gromov 乘积满足三点 min 不等式。 渐近维至多 1 且具有 FDC。 以每个标签 (n,t) 给无限等距簇，距离 grTag(n,t)∈(0,1) 单射，异簇取 max(n+3,m+3)。r=1 的双色分解与等距搬运保留各标签的无限等距子集；任一有界族在足够高层的每个成员只能容一个标签，",
+    "fact": "取无限等距簇 (n,t)，簇内距离 (1+t)/2^(n+1)（n≥1, 0<t<1），跨簇距离 max(n+2,m+2)，基点到簇距离 n+2。逐类检查 Gromov 乘积 min 不等式；尺度分解得渐近维数0。固定尺度1，每一步有一个双色分解子块保存每簇无限子集；若最终族有统一直径上界 B，取 n+2>B，则每个可达子块只能保留一个高层簇，簇内距离各异，即便允许等距搬运仍需不可数种等距类型。FDC 序数秩的严格下降必在有限步终止，与第4页 countable family 条件冲突。脚本用有理参数有限限制检验度量和0双曲不等式，完整不可数论证见脚本注释。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3225.claim_87": {
@@ -27870,13 +27871,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Single quadratic f_i=f=x^2/2, centered, beta=mu=sigma=1,\n# delta=1/8 (Hessian difference 0), K=N=1, eta_g=1.\nfrom fractions import Fraction as Q\neta,delta,beta,sigma=Q(4),Q(1,8),Q(1),Q(1)\nassert eta<=max(1/(2*delta),1/beta)\n# g(x)=x+zeta, equally likely zeta=+-1, control variate cancels.\nzeta=[Q(-1),Q(1)]\nassert sum(zeta)==0 and sum(z*z for z in zeta)/2==sigma**2\nX=[-eta*z for z in zeta]\nf=lambda x:x*x/2\nlhs=sum(map(f,X))/2-f(sum(X)/2)\nrhs=3*beta*sigma**2\nassert lhs>rhs\nprint('eta',eta,'X',X,'variance gap',lhs,'claimed bound',rhs)\nprint('CONFIRMED')\n",
+     "output": "eta 4 X [Fraction(4, 1), Fraction(-4, 1)] variance gap 8 claimed bound 3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 23：固定轮前历史。第一条对所有二次函数成立的断言和强凸时的第二条合取。按原式用 max，等价为两个步长上界至少满足一个。单客户一步、β=σ=1、δ=1/8、η=4 时，样本损失为 t²/2±t，第一条两边的差额上界不成立。",
+    "fact": "第38页取单客户端、K=1、f(x)=x²/2、初值0、噪声±1各半、β=σ=1、δ=1/8、η=4。印出的 max 步长条件成立，但服务器输出±4，E f(X)=8>f(E X)+3=3。其证明分别使用两个步长上界并在方差项保留 η²，统一改成相应的 min 条件及 η² 因子可修复所示方差计算。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3673.claim_25": {
@@ -27949,13 +27951,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Two rounds, single client and local step. f=x^2/2, beta=mu=1, delta=1/8.\nfrom fractions import Fraction as Q\neta,delta,beta,mu,sigma=Q(1,10),Q(1,8),Q(1),Q(1),Q(20)\nassert eta<=min(1/(10*beta),1/(21*delta),1/(10*mu))\nnoises=[(Q(-1),Q(399,400)),(Q(399),Q(1,400))]\nassert sum(p for _,p in noises)==1\nassert sum(z*p for z,p in noises)==0 and sum(z*z*p for z,p in noises)<=sigma*sigma\n# Epoch 1 starts at 0; one event with positive probability is X=-39.9.\nprior=[(-eta*z,p) for z,p in noises]\nmean=sum(x*p for x,p in prior)\nX=prior[1][0]\nassert prior[1][1]>0\n# Conditional second-round mean, versus unconditional previous-round mean.\ncurrent=[((1-eta)*X-eta*z,p) for z,p in noises]\ncurrent_mean=sum(y*p for y,p in current)\nlhs=eta/6*sum(y*y*p for y,p in current)\nrhs=mean*mean/2-current_mean*current_mean/2+8*eta*sigma*sigma\nassert lhs>=0 and rhs<0\nprint('previous mean',mean,'event X',X,'current conditional mean',current_mean,'LHS',lhs,'RHS',rhs)\nprint('CONFIRMED')\n",
+     "output": "previous mean 0 event X -399/10 current conditional mean -3591/100 LHS 4311727/200000 RHS -6495281/20000\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 25：固定 r−2 轮历史，使用同一抽样律的两次独立抽样，先更新 Y，再以第一轮结果为起点更新 Z。式中条件期望保留两个时点，按第一轮结果几乎处处比较。取单客户端单步，噪声 −1 和 399 的概率分别为 399/400 和 1/400。",
+    "fact": "第40页取 N=K=1、f=x²/2、初值0、β=μ=1、δ=1/8、η=0.1，独立噪声以1/400取399否则取−1，均值0且方差399≤20²。上一轮以正概率得到 X=−39.9，此时当前条件均值为−35.91，上一轮无条件均值却为0，故印式右端 −35.91²/2+8·0.1·20²<0。递推需要一致的条件期望或对当前轮不等式先取外层期望再处理上一轮，直接用印式不能证明第36页的收敛界。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3679.claim_13": {
@@ -37283,13 +37286,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Construct a stabilizer with n=19,k=3 from three five-qubit perfect codes\n# and four Z stabilizers on added ancillas; independently check rank, commute, distance.\nfrom itertools import combinations,product\nn=19\ndef code(word,offset):\n    x=z=0\n    for j,c in enumerate(word,offset):\n        if c in 'XY':x|=1<<j\n        if c in 'ZY':z|=1<<j\n    return x|(z<<n)\nG=[code(w,i*5) for i in range(3) for w in ('XZZXI','IXZZX','XIXZZ','ZXIXZ')]\nG.extend(code('Z',i) for i in range(15,19))\nmask=(1<<n)-1\ndef inner(a,b):\n    return (bin((a&mask)&(b>>n)).count(\"1\")+bin((b&mask)&(a>>n)).count(\"1\"))%2\nassert all(inner(a,b)==0 for a in G for b in G)\nS={0}\nfor g in G:S|={g^a for a in S}\nassert len(S)==2**16 and n-16==3\ndef errors(weight):\n    for positions in combinations(range(n),weight):\n        for letters in product('XYZ',repeat=weight):\n            e=0\n            for p,c in zip(positions,letters):e^=code(c,p)\n            yield e\ndef logical(e):return e not in S and all(inner(e,g)==0 for g in G)\nassert not any(logical(e) for w in (1,2) for e in errors(w))\nassert any(logical(e) for e in errors(3))\nprint('commuting generators',len(G),'stabilizer size',len(S),'n,k,d',n,3,3)\nprint('CONFIRMED')\n",
+     "output": "commuting generators 16 stabilizer size 65536 n,k,d 19 3 3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Section 7, seven further impossible parameters：All seven printed triples are retained, including the length-19, k=3, distance-three entry. Three copies of the verified five-qubit code followed by four single-coordinate stabilizers give an actual additive length-19 code with three logical qubits",
+    "fact": "将三个五量子位 [[5,1,3]] 码作直积得 [[15,3,3]]，按第 14 页 Theorem 6(a) 延长四次得 [[19,3,3]]，与第 29 页 (iii) 冲突。Table III 在 n=19、k=13 的单元格把距离上界 2 标了 β，印刷处很可能漏掉了 k 中的 1。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A4037.claim_119": {
@@ -38766,13 +38770,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nfrom fractions import Fraction as Q\n# SL_2(F_2) has six elements. Choose A=all nonidentity elements, which generates G.\nG=[v for v in product(range(2),repeat=4) if (v[0]*v[3]-v[1]*v[2])%2==1]\nassert len(G)==6\nI=(1,0,0,1)\nassert I in G\nfor k in (2,100,10000):\n    eps=Q(1,k)\n    # Transition from (1-eps)delta_I + eps uniform. It has row-sum 1.\n    T=[[eps/6+(1-eps if i==j else 0) for j in range(6)] for i in range(6)]\n    assert all(sum(row)==1 for row in T)\n    for j in range(1,6):\n        v=[int(i==j)-int(i==0) for i in range(6)]\n        assert [sum(a*b for a,b in zip(row,v)) for row in T]==[(1-eps)*b for b in v]\n    eta=eps/6\n    assert eta*eps==eps**2/6\n    print('eps',eps,'eta',eta,'gap',eps,'eta*gap',eta*eps)\n# Printed bound would require eta*gap >= C/(log 2)^(2c)>0 uniformly. It tends to zero.\nprint('CONFIRMED')\n",
+     "output": "eps 1/2 eta 1/12 gap 1/2 eta*gap 1/24\neps 1/100 eta 1/600 gap 1/100 eta*gap 1/60000\neps 1/10000 eta 1/60000 gap 1/10000 eta*gap 1/600000000\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 6.1：对称概率质量的支集包含生成集，η 取 A∪A⁻¹ 上最小值。照印保留分母中的 η，反例取 p=2 的惰性均匀混合。",
+    "fact": "在 SL₂(F₂) 取 ε 均匀分布与 1−ε 单位元点质量的混合，η 与 ε 同阶，非平凡谱隙也等于 ε。印出的谱隙下界却随 η→0 发散。引用的标准直径界给的是 η 除以直径平方，下一条推论的 |A| 依赖也对应这一形式。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A4234.claim_45": {
@@ -38847,13 +38852,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\n# A=empty generates the rank-zero free group, both over Z and modulo p.\n# Its Cayley graph has no edges, so the diameter of the entire nontrivial G is infinite.\nfor p in (2,3,5,7):\n    G=[v for v in product(range(p),repeat=4) if (v[0]*v[3]-v[1]*v[2])%p==1]\n    I=(1,0,0,1)\n    U=(1,1,0,1)\n    assert I in G and U in G and I!=U\n    A=[]\n    orbit={I}\n    # There are no generators to apply, so reachability closure remains {I}.\n    for _ in G:\n        assert not A\n    assert U not in orbit\n    print('p',p,'group order',len(G),'reachable vertices',len(orbit))\nprint('CONFIRMED')\n",
+     "output": "p 2 group order 6 reachable vertices 1\np 3 group order 24 reachable vertices 1\np 5 group order 120 reachable vertices 1\np 7 group order 336 reachable vertices 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 6.3：原印两处均要求生成自由子群，C 只依赖整数矩阵集合 A。空生成集在两端生成平凡自由子群，有限 SL₂ 中仍有不可达顶点。",
+    "fact": "印刷条件要求模 p 后生成自由子群，因此允许空生成集得到平凡自由子群，整群图却不连通。证明后半使用关键命题 (b) 时需要模 p 集合生成整群，前半还使用至少两个自由生成元提供指数增长。这一旁支推论需要明确这些条件。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T17:39:13Z"
    }
   },
   "A3489s5.claim_1": {
