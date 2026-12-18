@@ -86981,16 +86981,6 @@
    "skipped": [],
    "second_of": "A3637.claim_26"
   },
-  "A3561s24": {
-   "id": "A3561s24",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "issue": 3561,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3561.claim_24"
-  },
   "A3489s27": {
    "id": "A3489s27",
    "paper": "1512.02475",
@@ -88128,16 +88118,6 @@
    "skipped": [],
    "second_of": "A3759.claim_41"
   },
-  "A3561s23": {
-   "id": "A3561s23",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "issue": 3561,
-   "at": "2026-12-15T19:31:19Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3561.claim_23"
-  },
   "A3306s13": {
    "id": "A3306s13",
    "paper": "2501.01178",
@@ -88197,16 +88177,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A3663.claim_39"
-  },
-  "A3561s25": {
-   "id": "A3561s25",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "issue": 3561,
-   "at": "2026-12-15T19:31:19Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A3561.claim_25"
   },
   "A3306s21": {
    "id": "A3306s21",
@@ -119072,6 +119042,46 @@
    "version": "v4",
    "skipped": [],
    "second_of": "A3673.claim_28"
+  },
+  "A3561s23": {
+   "id": "A3561s23",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "issue": 3561,
+   "at": "2026-12-18T07:54:42Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3561.claim_23"
+  },
+  "A3561s24": {
+   "id": "A3561s24",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "issue": 3561,
+   "at": "2026-12-18T07:54:42Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3561.claim_24"
+  },
+  "A3561s25": {
+   "id": "A3561s25",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "issue": 3561,
+   "at": "2026-12-18T07:54:42Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A3561.claim_25"
+  },
+  "A4038s31": {
+   "id": "A4038s31",
+   "paper": "math/0406456",
+   "user": "desk-ai",
+   "issue": 4038,
+   "at": "2026-12-18T07:54:42Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A4038.claim_31"
   }
  },
  "claims": {
@@ -612977,7 +612987,16 @@
      "at": "2026-12-14T06:50:04Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3561s23.claim_1",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s23",
+     "at": "2026-12-18T07:54:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -613012,46 +613031,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T19:01:10Z",
+   "second_redone": "2026-12-18T07:54:41Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first conclusion uses `graphAssStar`, whose `GraphBuildReach` base may contain multiple pairwise-disjoint odd cycles and uses `closedNbhd`, whereas the second uses `starSet`, whose `starColored` base contains a singl",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements differ in the definition of the starred set Ass(R/I^t)* (graphAssStar vs starSet), i.e. in the inductive 'colouring' process. First (Audit.A3561): base `GraphBuildReach G (1 + (cs.map Prod.fst).sum) ((cs.map (fun a => closedNbhd G a.2)).foldr (· ∪ ·) ∅)` with `hdisj : cs.Pairwise (fun a b => Disjoint a.2 b.2)`, and step `| step {t : ℕ} {P1 : Finset V} (h : GraphBuildReach G t P1) {x : V} (hx : x ∈ P1) : GraphBuildReach G (t + 1) (P1 ∪ Finset.univ.filter (fun w => G.Adj x w))`. Second (Audit.A3561s23): base `| base (k t : Nat) (v : V) (w : G.Walk v v) (hw : w.IsCycle) (hl : w.length = 2 * k + 1) (ht : k + 1 ≤ t) : starColored V G t w.support.toFinset` (only the red cycle vertices, no blue neighbours, one cycle only), and step `| step (t : Nat) (C : Finset V) (h : starColored V G t C) (x : V) : starColored V G (t + 1) (C ∪ {x} ∪ neighFinset V G x)` (x is an arbitrary vertex of V, not required to lie in C, and x itself is added). Consequently e.g. for an odd cycle with ",
-      "why": "The paper seeds Ass(R/I^t)* from Lemma 'cycle'/Corollary 'cyclewhiskers' and Lemma 'disjoint' — the coloured set is the cycle vertices together with their neighbours (red ∪ blue), at t = k+1 (t = 1 + Σk_i for a disjoint family of odd cycles) — and then Proposition 'buildoutward' picks x ∈ p₁ and enlarges p₁ by N(x) only; the first Lean version implements exactly this, whereas the second omits the blue neighbours in the base and allows an arbitrary vertex x ∉ C to be adjoined, producing primes (e.g. the cycle-only prime for a whiskered odd cycle, where Ass(R/I^{k+1}) = Min ∪ {m}) that the paper does not claim.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In the step constructor for building starred primes: first has 'GraphBuildReach G (t + 1) (P1 ∪ Finset.univ.filter (fun w => G.Adj x w))' with hypothesis '(hx : x ∈ P1)', whereas second has 'starColored V G (t + 1) (C ∪ {x} ∪ neighFinset V G x)' with only '(x : V)' and no hypothesis x ∈ C.",
-      "why": "Proposition buildoutward in the paper requires x∈p1 and forms p1∪N(x), expanding only from an already coloured vertex. The second formalisation allows jumping to an arbitrary vertex in one step, generating starred primes not produced by the paper's outward process.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
-   }
+   "second_redos": 4
   },
   "A3561.claim_24": {
    "id": "A3561.claim_24",
@@ -613072,7 +613059,16 @@
      "at": "2026-12-14T06:50:04Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3561s24.claim_1",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s24",
+     "at": "2026-12-18T07:54:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -613105,53 +613101,16 @@
    "frozen_at": "2026-12-14T06:50:04Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 2,
-    "errors": [
-     "Unknown identifier `IsMinMonomialGen`",
-     "unexpected token '{'; expected '(', '_' or identifier"
-    ]
+    "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T07:54:41Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_24 takes N as a universal hypothesis parameter (via IsStabilityIndex I N →) with many graph-specific constraints, while claim_1 existentially produces N in its conclusion (∃ (AssStar : ℕ → Set ...) (N : ℕ), 1 ≤ N ∧",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3561.claim_24 represents the ideal as `loopedGraphIdeal K G D1 L` (connected and containing a looped odd cycle outside `D1`), uses the minimal stability index `IsStabilityIndex I N`, uses `I.minimalPrimes`, explicitly defines `loopedAssStar` via `LoopedBuildReach` and `IsMinLoopedVertexCover`, excludes `D1` and `L` from leaves, and uses `HasUniqueLoopedOddCycle G L`; Audit.A3561s24.claim_1 quantifies over arbitrary `MonsIdealDegLeTwo I` (including `1 ∈ I`), existentially quantifies `∃ (AssStar : ℕ → Set (Ideal (MvPolynomial σ K))) (N : ℕ)` without requiring `N` to be minimal or `AssStar` to come from Proposition 4.12, defines `IsMinPrimeM` with `∀ q : Ideal (MvPolynomial σ K), q.IsPrime → I ≤ q → p ≤ q` (least prime above `I` rather than minimal), defines `AdjM I a b` as `MvPolynomial.X a * MvPolynomial.X b ∈ I` and `IsLeafM I x` with `z = y ∨ z = x` (so degree-1 generators give `OddCycleLen I 1` and looped degree-1 vertices count as leaves), and replaces a unique odd cycle with",
-      "why": "Corollary 4.14 states: \"Define $\\Ass(R/I^t)^*$ to be the set of embedded associate primes of $I^t$ produced in Proposition~\\ref{buildoutward} by starting from any odd cycle, or collection of odd cycles where generators of $I$ that are not square-free are considered to be cycles of length one. Then the results of Theorem~\\ref{graphs} hold for $I$\", and Theorem 4.13 refers to $\\Min(R/I)$, \"the index of stability\", and \"If $G$ has a unique odd cycle\". Only Audit.A3561.claim_24 follows these definitions and hypotheses, whereas Audit.A3561s24.claim_1 leaves `AssStar` existentially quantified, misdefines `IsMinPrimeM`, conflates degree-1 generators and loops via `AdjM`/`IsLeafM`, and weakens unique odd cycle to `UniqueOddCycleLen`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3561.claim_24 is formulated concretely for graph edge ideals with vertex sets D1 and L (loopedGraphIdeal), whereas Audit.A3561s24.claim_1 is formulated abstractly for any monomial ideal of degree at most two (MonsIdealDegLeTwo I).",
-      "why": "The paper states Corollary 4.14 for graphs with leaves and odd cycles using graph-theoretic constructions, which Audit.A3561.claim_24 faithfully follows.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redos": 4
   },
   "A3561.claim_25": {
    "id": "A3561.claim_25",
@@ -613172,7 +613131,16 @@
      "at": "2026-12-14T06:50:04Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3561s25.claim_1",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s25",
+     "at": "2026-12-18T07:54:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -613205,55 +613173,16 @@
    "frozen_at": "2026-12-14T06:50:04Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3,
-    "errors": [
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'AddMonoidAlgebra.semiring', which is 'noncomputable'",
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'AddMonoidAlgebra.semiring', which is 'noncomputable'",
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'AddMonoidAlgebra.semiring', which is 'noncomputable'",
-     "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Classical.propDecidable', which is 'noncomputable'",
-     "failed to synthesize instance of type class\n  Fintype ↑(G.neighborSet v)\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command."
-    ]
-   },
-   "second_redone": "2026-12-15T17:55:40Z",
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_25 requires `∀ u ∈ D1, ∀ v : V, ¬ G.Adj u v` (vertices in D1 are isolated from the entire graph) and connectivity only among non-D1 vertices (`∀ u v, u ∉ D1 → v ∉ D1 → G.Reachable u v`), while claim_1 requires `IsC",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "ai_differ": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The starred set Ass(R/I^t)* and clause (d). First builds it constructively from (looped) odd cycles as in Prop. 4.12/Cor. 4.14: `loopedAssStar ... := { p | p ∉ I.minimalPrimes ∧ ∃ P1 P2 : Finset V, LoopedBuildReach G L t P1 ∧ IsMinLoopedVertexCover G L (Finset.univ \\ (D1 ∪ P1)) P2 ∧ p = varPrime K (D1 ∪ P1 ∪ P2) }`, and states (d) only for such primes with a *minimal* exponent: `(∀ (p : Ideal (MvPolynomial V K)) (N0 : ℕ), p ∈ associatedPrimes ... (MvPolynomial V K ⧸ I ^ N) → 1 ≤ N0 → p ∈ loopedAssStar K G D1 L2 I N0 → (∀ m : ℕ, 1 ≤ m → p ∈ loopedAssStar K G D1 L2 I m → N0 ≤ m) → ∀ t : ℕ, N0 ≤ t → p ∈ associatedPrimes ... (MvPolynomial V K ⧸ I ^ t))`. Second replaces the starred set by the trivial complement `producedAssociatedPrimes (J) := associatedPrimes J \\ minimalPrimes J` and asserts (d) for *every* associated prime with no minimality: `(∀ p ∈ associatedPrimes (I ^ N), ∃ N₀ : ℕ, 0 < N₀ ∧ p ∈ producedAssociatedPrimes (I ^ N₀) ∧ ∀ t : ℕ, N₀ ≤ t → p ∈ associatedPrimes (I ^ t))`. This",
-      "why": "Corollary 4.15 says the results of Theorem 4.13 hold with Ass(R/I^t)* defined as in Corollary 4.14, i.e. the primes actually produced by Proposition 4.12 from odd cycles where non-squarefree generators count as cycles of length one; so Ass* is a constructive subset of the embedded primes, not Ass\\Min, and connectivity, the smallest odd cycle (k=0 for a loop) and the leaf/vertex counts must be read in the looped graph after discarding the exponent-one (isolated) variables. The first statement encodes exactly this; the second trivializes (a)/(c), states a false (d) covering minimal primes, and ignores loops in the bound N ≤ n−k−s.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First assumes '(∀ u ∈ D1, ∀ v : V, ¬ G.Adj u v) → (∀ u v : V, u ∉ D1 → v ∉ D1 → G.Reachable u v) → (∃ k C E, IsLoopedOddCycle G L2 k C E)' with D1={exp=1}, L2={exp≥2}; second assumes only 'IsConnectedGraph G → ¬ IsBipartiteGraph G →' for the whole underlying G and defines produced primes as 'associatedPrimes J \\ minimalPrimes J', not a looped-cycle-built set.",
-      "why": "The paper's loops/pure-power corollaries incorporate the build-outward Ass* process and treat non-squarefree generators x_i^{s}, s≥2, as length-one odd cycles, so non-bipartiteness/connectivity must be for the looped graph after deleting exponent-one variables in D1. The second statement uses ordinary connected/non-bipartite, counts all leaves in n, and makes Ass* tautologically Ass\\Min, missing that looped condition.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
-   }
+   "second_redone": "2026-12-18T07:54:41Z",
+   "view": {
+    "equiv": true,
+    "confirmed": true,
+    "public": false,
+    "step": "gate_wait"
+   },
+   "second_redos": 4
   },
   "A3561.claim_26": {
    "id": "A3561.claim_26",
@@ -901271,7 +901200,16 @@
      "at": "2026-12-17T14:03:40Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A4038s31.claim_1",
+     "user": "desk-ai",
+     "issue": 4038,
+     "module": "Sub.S4038s31",
+     "at": "2026-12-18T07:54:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -901302,13 +901240,16 @@
     }
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "frozen_at": "2026-12-17T14:03:40Z",
-   "severity": "实质性"
+   "severity": "实质性",
+   "ai_second": {
+    "tries": 1
+   }
   },
   "A4038.claim_32": {
    "id": "A4038.claim_32",
@@ -940516,26 +940457,6 @@
     "step": ""
    }
   },
-  "A3561s24.claim_1": {
-   "id": "A3561s24.claim_1",
-   "form": "A3561s24",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "label": "Corollary 4.14",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3489s27.claim_1": {
    "id": "A3489s27.claim_1",
    "form": "A3489s27",
@@ -946742,26 +946663,6 @@
     "step": ""
    }
   },
-  "A3561s23.claim_1": {
-   "id": "A3561s23.claim_1",
-   "form": "A3561s23",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "label": "Theorem 4.13",
-   "original": "Theorem \\ref{graphs}: Let $I$ be the edge ideal of a connected graph $G$ that is not bipartite. Suppose $G$ has $n$ vertices and $s$ leaves, and $N$ is the index of stability of $I$. (a) \\cite[Theorem 4.1]{AJ} The process used in Proposition~\\ref{buildoutward} produces all embedded associated primes in the stable set. That is, $\\Ass(R/I^N)=\\Min(R/I) \\cup \\Ass(R/I^N)^*$. (b) \\cite[Corollary 4.3]{AJ}, (Proposition~\\ref{buildoutward}) If the smallest odd cycle of $G$ has length $2k+1$, then $N \\leq n-k-s$. (c) \\cite[Theorem 5.6, Corollary 5.7]{AJ} If $G$ has a unique odd cycle, then $\\Ass(R/I^t)=\\Min(R/I)\\cup \\Ass(R/I^t)^*$ for all $t$. Moreover, the sets $\\Ass(R/I^t)$ form an ascending chain. (d) If ${\\mathfrak p}\\in \\Ass(R/I^N)$, and $N_0$ is the smallest positive integer for which ${\\mathfrak p}\\in \\Ass(R/I^{N_0})^*$, then ${\\mathfrak p}\\in \\Ass(R/I^t)$ for all $t\\geq N_0$.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3306s13.claim_1": {
    "id": "A3306s13.claim_1",
    "form": "A3306s13",
@@ -946869,26 +946770,6 @@
    "user": "desk-ai",
    "label": "Equation (10), p. 9",
    "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A3561s25.claim_1": {
-   "id": "A3561s25.claim_1",
-   "form": "A3561s25",
-   "paper": "1012.5329",
-   "user": "desk-ai",
-   "label": "Corollary 4.15",
-   "original": "Let $I=(I_1,I_2)$ where $I_2$ is the edge ideal of a graph $G$ and $I_1=(x_{i_1}^{s_1}, \\ldots , x_{i_r}^{s_r})$ for any powers $s_j \\geq 1$. Then the results of Theorem~\\ref{graphs} hold for $I$ with $\\Ass(R/I^t)^*$ defined as in Corollary~\\ref{loops}.",
    "plain": "",
    "status": "second",
    "reviews": [],
@@ -1180498,6 +1180379,122 @@
      "issue": 3673,
      "module": "Sub.S3673s28",
      "at": "2026-12-18T07:53:43Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3561s23.claim_1": {
+   "id": "A3561s23.claim_1",
+   "form": "A3561s23",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "label": "Theorem 4.13",
+   "original": "p. 19, the four conclusions for connected nonbipartite edge ideals, with the odd-cycle seed and neighborhood expansion from Proposition 4.12 and the least stability index.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3561.claim_23",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s23",
+     "at": "2026-12-18T07:54:42Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3561s24.claim_1": {
+   "id": "A3561s24.claim_1",
+   "form": "A3561s24",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "label": "Corollary 4.14",
+   "original": "p. 19, extending Theorem 4.13 to looped graph ideals with square generators and degree-one generators split off.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3561.claim_24",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s24",
+     "at": "2026-12-18T07:54:42Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3561s25.claim_1": {
+   "id": "A3561s25.claim_1",
+   "form": "A3561s25",
+   "paper": "1012.5329",
+   "user": "desk-ai",
+   "label": "Corollary 4.15",
+   "original": "pp. 19–20, extending the same four conclusions to graph ideals with arbitrary positive pure-power generators, read as loops after removing degree-one variables.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3561.claim_25",
+     "user": "desk-ai",
+     "issue": 3561,
+     "module": "Sub.S3561s25",
+     "at": "2026-12-18T07:54:42Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A4038s31.claim_1": {
+   "id": "A4038s31.claim_1",
+   "form": "A4038s31",
+   "paper": "math/0406456",
+   "user": "desk-ai",
+   "label": "First joining time in (2.13) · p.8 · aos183_xiv.tex lines 639-651",
+   "original": "p. 8, equations (2.12)–(2.16), both signed ratios, the earliest joining time, the new maximum correlation and the printed assertion of a single joining variable.",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A4038.claim_31",
+     "user": "desk-ai",
+     "issue": 4038,
+     "module": "Sub.S4038s31",
+     "at": "2026-12-18T07:54:42Z",
      "nv": true
     }
    ],
