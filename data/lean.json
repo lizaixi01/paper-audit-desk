@@ -119249,6 +119249,67 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A3489.claim_18"
+  },
+  "A7035": {
+   "id": "A7035",
+   "paper": "1110.2570",
+   "user": "ff66ccff",
+   "issue": 7035,
+   "at": "2026-12-18T09:14:50Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Corollary 2.8",
+     "why": "前提是 I(G) 为 k-steps linear（极小自由分解前 k 步线性，用分次 Tor 的 Betti 数定义：Tor_i^S(I(G),K)_j = 0，1 ≤ i ≤ k，j ≠ i+2）。Mathlib 没有分次 Betti 数/极小自由分解（只有不分化的 Ext 和投射维数），无法表达这个前提与结论，整条写不出。"
+    },
+    {
+     "label": "Corollary 2.9",
+     "why": "要用 1-step linear，即分次 Tor 的 Betti 数满足线性分解条件；Mathlib 没有分次 Betti 数与极小自由分解，写不出。"
+    },
+    {
+     "label": "Lemma 2.10",
+     "why": "要用 Castelnuovo-Mumford 正则性 reg（由分次 Tor 的 Betti 数定义）。Mathlib 没有 reg，也没有分次自由分解，写不出。"
+    },
+    {
+     "label": "Lemma 3.2",
+     "why": "前半 (I(G):x) = I(G−st x)、(I(G),x) = I(G−x) 可以写，但后半 reg(G) ≤ max{reg(G−st x)+1, reg(G−x)} 要用 Castelnuovo-Mumford 正则性，Mathlib 没有；只写一部分不算这条，故整条跳过。"
+    },
+    {
+     "label": "Theorem 3.4",
+     "why": "结论 reg(G) ≤ 3 要用 Castelnuovo-Mumford 正则性，Mathlib 没有定义。"
+    },
+    {
+     "label": "Theorem 4.1",
+     "why": "结论是关于 reg(I(G)) 的对数上界，要用 Castelnuovo-Mumford 正则性，Mathlib 没有定义。"
+    },
+    {
+     "label": "Lemma 4.3",
+     "why": "结论 reg(I(G)) ≤ f(n) 要用 Castelnuovo-Mumford 正则性；条件里还要求 f 凹、可微并出现导数 f'，Mathlib 没有 reg。"
+    },
+    {
+     "label": "Lemma 4.5",
+     "why": "前提和结论都是 k-steps linear（分次 Betti 数/极小自由分解），Mathlib 没有，写不出。"
+    },
+    {
+     "label": "Lemma 4.6",
+     "why": "条件和结论都用 Castelnuovo-Mumford 正则性 reg，Mathlib 没有定义。"
+    },
+    {
+     "label": "Theorem 4.8",
+     "why": "结论是 reg(I(G)) 的对数上界，要用 Castelnuovo-Mumford 正则性，Mathlib 没有定义。"
+    },
+    {
+     "label": "Corollary 5.8",
+     "why": "要用正则性取得的多重度 σ 及其支撑 H（分次 Betti 数），Mathlib 没有 Castelnuovo-Mumford 正则性与分次自由分解，写不出。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1181123,6 +1181184,126 @@
    "result": null,
    "view": {
     "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7035.claim_1": {
+   "id": "A7035.claim_1",
+   "form": "A7035",
+   "paper": "1110.2570",
+   "user": "ff66ccff",
+   "label": "Proposition 3.3",
+   "original": "Let $G$ be gap-free, and let $x$ be a vertex of $G$ of highest degree. Then $d(x, y) \\leq 2$ for all vertices $y$ of $G$.",
+   "plain": "设 G 是无间隙图（gap-free：任意两条不相交的边 (w,x)、(y,z) 之间都有一条横跨边，等价于 G^c 不含诱导 C4），x 是 G 中度数最大的顶点。则对任意顶点 y，x 到 y 的距离 d(x,y) ≤ 2。距离用 SimpleGraph.edist（扩展距离，不连通时为 ⊤）表示：原文的 d(x,y) 在两点不连通时没有定义，这里取「最短路径长度」的忠实读法。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7035.claim_2": {
+   "id": "A7035.claim_2",
+   "form": "A7035",
+   "paper": "1110.2570",
+   "user": "ff66ccff",
+   "label": "Lemma 5.1",
+   "original": "Let $I$ be a square-free monomial ideal, and let $\\Lambda$ be any subset of the variables. We relabel the variables so that $\\Lambda = \\{x_1,...,x_i\\}$. Then either there exists a $j$ with $1\\leq j\\leq i$ such that $\\pd(S/I)  = \\pd(S/((I,x_1,...,x_{j-1}) \\colon x_j))$ or $\\pd(S/I) = \\pd(S/(I,x_1,...,x_i))$. (Wherever applicable, we set $x_0 = 0$).",
+   "plain": "设 I 是 S = K[x_1,…,x_n] 中的方自由单项式理想，Λ 是任意变量子集。原文说可重命名变量使 Λ = {x_1,…,x_i}，所以这里直接取 Λ 为前 i 个变量（i ≤ n）。则或者存在 j（1 ≤ j ≤ i）使 pd(S/I) = pd(S/((I, x_1,…,x_{j-1}) : x_j))，或者 pd(S/I) = pd(S/(I, x_1,…,x_i))。x_0 = 0 的约定对应 j = 1 时 span 空集。pd 用 Mathlib 模范畴的投射维数表示，S/I 是商模。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7035.claim_3": {
+   "id": "A7035.claim_3",
+   "form": "A7035",
+   "paper": "1110.2570",
+   "user": "ff66ccff",
+   "label": "Theorem 5.3",
+   "original": "Let $G$ be a graph with $n$ vertices, and let $D$ be the maximum degree of an edge of $G$. Then $\\pd(S/I(G))\\leq n(1-\\frac {1}{D})$.",
+   "plain": "设 G 是 n 个顶点的图，D 是 G 中一条边的最大度数，边 (x,y) 的度数定义为 deg x + deg y − |公共邻点|。则 pd(S/I(G)) ≤ n(1 − 1/D)。为避免 ℕ∞ 到实数的默认值转换，按 D ≥ 1 把不等式等价写成整数形式 D·pd ≤ n·(D−1)；无边的图 D = 0、pd = 0，两式都成立。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7035.claim_4": {
+   "id": "A7035.claim_4",
+   "form": "A7035",
+   "paper": "1110.2570",
+   "user": "ff66ccff",
+   "label": "Theorem 5.5",
+   "original": "Let $G$ be a graph on $n$ vertices. Let $C$ be the maximum value of $( d + \\left\\lfloor\\frac{e}{2}\\right\\rfloor + 1)$ where $d$ (respectively $e$) runs through the set of all degrees of all vertices $x$ (respectively $y$) such that $(x, y)$ is an edge of $G$. If $G$ is claw-free, then $\\pd(S_G)\\leq n\\left(1-\\frac{1}{C}\\right)$.",
+   "plain": "设 G 是 n 个顶点的爪自由图（不含诱导 K_{1,3}），C 是所有相邻有序点对 (x,y) 上 deg x + ⌊deg y/2⌋ + 1 的最大值（G 无向，(x,y) 与 (y,x) 都算边）。则 pd(S_G) ≤ n(1 − 1/C)；原文 S_G 按 Example 5.4 的用法指 S_G/I(G)，即顶点上多项式环模边理想。同样写成整数形式 C·pd ≤ n·(C−1)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7035.claim_5": {
+   "id": "A7035.claim_5",
+   "form": "A7035",
+   "paper": "1110.2570",
+   "user": "ff66ccff",
+   "label": "Corollary 5.6",
+   "original": "Let $G$ be a graph on $n$ vertices, and assume that $d$ is the maximal degree of any vertex. Then $\\pd(S/ I(G))\\leq n\\left(1-\\frac{1}{2d}\\right)$.",
+   "plain": "设 G 是 n 个顶点的图，d 是顶点的最大度数。则 pd(S/I(G)) ≤ n(1 − 1/(2d))；为避免 ℕ∞ 到实数的默认值转换，等价写成 2d·pd ≤ n·(2d−1)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7035.claim_6": {
+   "id": "A7035.claim_6",
+   "form": "A7035",
+   "paper": "1110.2570",
+   "user": "ff66ccff",
+   "label": "Corollary 4.10",
+   "original": "Let $I \\subset S$ be a square-free monomial ideal of height $2$ in a polynomial ring over a field. If $S/I$ satisfies condition  $S_k$ for some $k\\geq 2$ then $$ \\cd(S,I) = \\pd(S/I) \\leq \\log_{\\frac{k+3}{2}}\\left( \\frac{(n - 1) \\ln \\left( \\frac{k+3}{2}\\right)}{k} + \\frac{2}{k+3} \\right) +3.$$",
+   "plain": "设 S = K[x_1,…,x_n]，I 是 S 中高度为 2 的方自由单项式理想，S/I 满足 Serre 条件 S_k（k ≥ 2：对每个素理想 P，depth (S/I)_P ≥ min{k, dim (S/I)_P}）。则 cd(S,I) = pd(S/I)，且 pd(S/I) ≤ log_{(k+3)/2}(((n−1) ln((k+3)/2))/k + 2/(k+3)) + 3。原文此处未定义 n，按 dim S 读。cd 用不分化的局部上同调维数表示，pd 用模范畴投射维数；实数界写成「pd 是自然数 m 且 m ≤ 对数式」，避免 WithBot ℕ∞ 转实数的默认值。 k ≥ 2 时底 (k+3)/2 > 1，且高度 2 蕴含变量数 n ≥ 2，内层对数参数为正，不会落进 Real.log 的 0 默认值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
