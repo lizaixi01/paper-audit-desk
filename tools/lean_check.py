@@ -18,6 +18,8 @@ import maxlean_mcp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = ROOT / 'lean'
+# desk.py 单独加载的检查器才设置此值，CI 和后台任务沿用原来的后端与预算。
+SUBMISSION_BACKEND = None
 MAX_BYTES = 2 * 1024 * 1024
 ALLOWED_AXIOMS = {'propext', 'Classical.choice', 'Quot.sound'}
 BUILD_SECONDS = int(os.environ.get('LEAN_BUILD_SECONDS', '1800'))
@@ -222,8 +224,9 @@ _LSP_TIMEOUT = int(os.environ.get('LEAN_LSP_SECONDS', '120'))
 
 
 def _mcp_checker_enabled():
-    """显式设 LEAN_BACKEND=maxlean 且配了 MaxLean MCP 时，用云端官方 Lean 4.36.0 内核 lean_verify 替代本机编译。
-    默认（LEAN_BACKEND 未设或为 local）仍用本机断网沙箱 outsider 作为最终内核闸门。"""
+    """投稿预检由 desk.py 选后端。后台和 CI 只有显式设为 maxlean 才走云端。"""
+    if SUBMISSION_BACKEND is not None:
+        return SUBMISSION_BACKEND == 'maxlean'
     return os.environ.get('LEAN_BACKEND', '').strip().lower() == 'maxlean' and maxlean_mcp.configured()
 
 
@@ -231,15 +234,27 @@ def _lsp_enabled():
     return not _mcp_checker_enabled() and os.environ.get('LEAN_LSP') == '1'
 
 
-def _mcp_verify_code(code):
+def _mcp_verify_code(code, equiv_meta=''):
     """通过 MaxLean MCP lean_verify(mode='certify') 做官方 Lean 4.36.0 内核认证。
     返回 (ok, errors, fault, axioms_list)。"""
+    audit = None
     try:
-        res = maxlean_mcp.default_client().verify(
-            code=code, mode='certify', kernel='fast', strict_ci=False, audit_ci_lint=False,
-            minify=False, allow_native_decide=False, max_heartbeats=MAX_HEARTBEATS,
-            timeout_ms=55_000, max_wait=30.0,
-        )
+        if SUBMISSION_BACKEND == 'maxlean':
+            # 包装头、冻结依赖和投稿内的局部选项都受同一上限约束，原文件不做改写。
+            limit = maxlean_mcp.SUBMISSION_HEARTBEATS
+            bounded = re.sub(r'(\bset_option\s+(?:synthInstance\.)?maxHeartbeats\s+)(\d+)\b',
+                             lambda m: m[1] + str(min(int(m[2]), limit)), code)
+            # lean_verify 禁止执行 Meta 程序。对已认证的同一份代码追加审计台的检查，
+            # 并核对执行到底的标记，缺失或中断都不能算作通过。
+            if equiv_meta:
+                equiv_meta += f'  Lean.logInfo "{EQUIV_AUDIT_DONE}"\n'
+            res, audit = maxlean_mcp.verify_submission(bounded, equiv_meta)
+        else:
+            res = maxlean_mcp.default_client().verify(
+                code=code + equiv_meta, mode='certify', kernel='fast', strict_ci=False, audit_ci_lint=False,
+                minify=False, allow_native_decide=False, max_heartbeats=MAX_HEARTBEATS,
+                timeout_ms=55_000, max_wait=30.0,
+            )
     except Exception as e:  # noqa: BLE001
         return False, [f'MaxLean 校验服务出错：{str(e)[:250]}'], True, []
     if not isinstance(res, dict) or res.get('is_error'):
@@ -281,6 +296,17 @@ def _mcp_verify_code(code):
     bad = sorted(set(used) - ALLOWED_AXIOMS)
     if bad:
         return False, [f'用到了不允许的公理：{", ".join(bad)}'], False, used
+    if equiv_meta and SUBMISSION_BACKEND == 'maxlean':
+        if not audit:
+            return False, ['没有收到非空洞等价检查结果'], True, []
+        errors = maxlean_mcp.format_diagnostics(audit, max_errors=8, max_goals=0)
+        if any(why in line for line in errors for why in VACUOUS_ERRORS):
+            return False, errors, False, []
+        complete = any(isinstance(msg, dict) and msg.get('message') == EQUIV_AUDIT_DONE
+                       for msg in audit.get('info_messages') or [])
+        if (audit.get('status') != 'ok' or errors or audit.get('error_count')
+                or audit.get('sorry_count') or not complete):
+            return False, errors or ['非空洞等价检查未完成'], True, []
     return True, [], False, used
 
 
@@ -367,8 +393,16 @@ def strip_unused_proofs(text, extra_refs='', target_claims=None, prune_defs=Fals
 
     kept = [False] * len(blocks)
     candidates = {}   # idx -> short_name
+    scoped = []
     for i, blk in enumerate(blocks):
         s = blk.strip()
+        # 这些前缀只作用于下一条声明，必须随该声明一起保留或移除。
+        if prune_defs and target_claims and re.fullmatch(r'(?:set_option|open|variable)\b[^\n]*\bin', s):
+            scoped.append(blk)
+            continue
+        if scoped:
+            blocks[i] = '\n'.join(scoped + [blk])
+            scoped.clear()
         if not s:
             kept[i] = True
             continue
@@ -458,7 +492,14 @@ def _inline_audit_blocks(audit_modules, extra_refs='', target_by_mod=None, proof
     blocks = []
     target_by_mod = target_by_mod or {}
     for m in dict.fromkeys(audit_modules):
-        b = _unwrap_audit_for_inline(m, extra_refs=extra_refs, target_claims=target_by_mod.get(m), proof_body=proof_body)
+        refs = extra_refs
+        if SUBMISSION_BACKEND == 'maxlean':
+            # 两版经常都有 claim_1。只取当前模块被引用的名字，避免另一版牵入整条无关依赖链。
+            refs = _without_comments(refs)
+            for other in audit_modules:
+                if other != m:
+                    refs = re.sub(rf"\b{re.escape(other)}\.[\w'.]+", '', refs)
+        b = _unwrap_audit_for_inline(m, extra_refs=refs, target_claims=target_by_mod.get(m), proof_body=proof_body)
         if b is None:
             return None
         blocks.append(b)
@@ -994,7 +1035,8 @@ def check_formalisation(n, src, claims):
             path.write_text(wrapped, encoding='utf-8')
             return dict(ok=True, fault=False, module=module, errors=[], source=wrapped,
                         attached=[[k, c] for k, c in extra])
-    ok, errors, out, slow = compile_and_query(module, wrapped, queries)
+    # 本机投稿预检没有后续 import，直接跑一次查询，免得每次都留下临时 .olean。
+    ok, errors, out, slow = compile_and_query(module, wrapped, queries, build=SUBMISSION_BACKEND != 'local')
     if not ok:
         return dict(ok=False, fault=slow, module=module, errors=errors)
     axioms = _axioms(out)
@@ -1361,9 +1403,8 @@ def check_solution(n, goal, src, audit_modules, lsp_only=False, lsp_timeout=None
             f'import Mathlib\n\n{HEADER}\n\n{inlined}\n\n'
             f'namespace {module}\n\n{body.strip()}\n\nend {module}\n\n'
             f'theorem _desk_goal_check : {goal} := {module}.solution\n'
-            + meta_tail
         )
-        ok, errors, slow, used = _mcp_verify_code(code)
+        ok, errors, slow, used = _mcp_verify_code(code, meta_tail)
         if not ok:
             return dict(ok=False, fault=slow, module=module, errors=errors)
         return dict(ok=True, fault=False, module=module, errors=[], axioms=used, source=wrapped)

@@ -43,12 +43,13 @@
       读机器人的结论，打印一行 JSON：{"status": "ok|fail|fault|rejected|pending", "id": …, "errors": [...]}
       退出码：0 ok · 1 fail/rejected · 2 fault（机器问题，可重交）· 3 还没回复 · 4 机器人回复了但没有 JSON（旧 issue）
   python3 tools/desk.py lean-check formalise <meta.json> <claims.lean>
+  python3 tools/desk.py lean-check second A<n>.claim_k <second.lean>
   python3 tools/desk.py lean-check solve A<n> <proofs.lean>
   python3 tools/desk.py lean-check prove|refute A<n>.claim_k <proof.lean>
   python3 tools/desk.py lean-check equiv A<n>.claim_k A<m>.claim_j <proof.lean>
-      提交前在本地跑和 CI 一样的检查（文本守卫、编译、类型、公理），打印 JSON。
-      编译要在本仓库的 clone 里运行（lean/ 下先 lake exe cache get；目标命题要先 git pull 拿到）；
-      没有 clone 或没装 Lean 时只做文本守卫，并说明跳过了编译。
+      默认先在本机查文本，再把 Lean 源码和所需的冻结定义交给 MaxLean MCP 检查类型和公理。
+      只需下载 desk.py。检查成功时 JSON 的 ok 和 compiled 都为 true。服务繁忙、超时等返回 fault，退出码 2。
+      在仓库里加 --local 可改用本机 Lean（先在 lean/ 运行 lake exe cache get，证明前 lake build Audit.A<n>）。
   python3 tools/desk.py add <arXiv 编号、DOI 或链接> [为什么值得审] [--wait]
       推荐一篇没人审过的论文。没有 arXiv 编号的论文用 DOI。缺全文时先登记，返回 waiting_pdf 或 waiting_metadata，
       系统自动补取，不必重交。取得可核验的公开 PDF 后才进待审区，
@@ -57,6 +58,7 @@
       每人每天最多推荐 100 篇。别人审完这篇或找到实质性问题，你得 5 × 倍数的推荐分（每篇一次）；
       推荐过的论文和得分在 mine --json 的 recommended 里。"""
 import difflib, functools, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, urllib.request
+from http.client import HTTPException
 from pathlib import Path
 
 REPO = os.environ.get('PAPER_DESK_REPO', 'lizaixi01/paper-audit-desk')
@@ -1810,21 +1812,59 @@ def read_arg(x):
     return read_file(x) if Path(x).is_file() else x
 
 
-def checker():
-    """本地检查器：优先用 clone 里的 tools/lean_check.py（能编译）；单独下载的 desk.py 就从网站取一份，只做文本守卫。"""
+def check_backend(args):
+    """只给投稿命令选择默认后端，尊重已有的本机设置。"""
+    backend = os.environ.get('LEAN_BACKEND', '').strip().lower()
+    disabled = os.environ.get('MAXLEAN_ENABLED', '').strip().lower() in ('0', 'false', 'off', 'no')
+    if '--local' in args or disabled:
+        return 'local'
+    need(backend in ('', 'local', 'maxlean'), 'LEAN_BACKEND 可选 local 或 maxlean')
+    return backend or 'maxlean'
+
+
+def checker(backend, workspace):
+    """每次命令单独加载检查器。云端检查的下载和临时文件全部放在本次工作目录。"""
     root = Path(os.environ.get('PAPER_DESK_ROOT') or ROOT)
-    local = root / 'tools' / 'lean_check.py'
-    if local.is_file() and (root / 'lean' / 'lakefile.toml').is_file():
-        path, full = local, True
-    else:
-        path = Path(tempfile.mkdtemp()) / 'lean_check.py'
-        path.write_text(fetch('tools/lean_check.py'), encoding='utf-8')
-        full = False
-    spec = importlib.util.spec_from_file_location('desk_lean_check', path)
+    tools = root / 'tools'
+    in_repo = (tools / 'lean_check.py').is_file() and (root / 'lean' / 'lakefile.toml').is_file()
+    if not in_repo:
+        if backend == 'local':
+            raise OSError('本机检查需要在仓库里运行 python3 tools/desk.py lean-check … --local')
+        tools = workspace / 'tools'
+        tools.mkdir()
+        for name in ('lean_check.py', 'maxlean_mcp.py'):
+            (tools / name).write_text(fetch(f'tools/{name}'), encoding='utf-8')
+    spec = importlib.util.spec_from_file_location('desk_lean_check', tools / 'lean_check.py')
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    has_lake = shutil.which('lake') is not None
-    return mod, full and has_lake, ('' if full else '没有在本仓库的 clone 里运行') or ('' if has_lake else '没有装 Lean（找不到 lake）')
+    old_path = sys.path[:]
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path[:] = old_path
+    if not hasattr(mod, 'SUBMISSION_BACKEND'):
+        raise OSError('检查器正在更新，请稍后再试')
+    mod.SUBMISSION_BACKEND = backend
+    if backend == 'maxlean':
+        mod.LEAN = workspace / 'lean'
+    return mod
+
+
+def fetch_audit(module, path):
+    """只取命令行指定的公开冻结模块，不读取投稿目录中的同名文件。"""
+    if not re.fullmatch(r'Audit\.A[0-9]+(?:s[0-9]+)?', module):
+        raise ValueError('无效的 Audit 模块名')
+    url = f'https://raw.githubusercontent.com/{REPO}/main/lean/Audit/{path.name}'
+    # 原始提交上限 2 MiB，另留空间给审计台生成的包装。
+    limit = 3 * 1024 * 1024
+    try:
+        with urllib.request.urlopen(url, timeout=15) as response:
+            raw = response.read(limit + 1)
+    except (OSError, HTTPException) as e:
+        raise OSError(f'取不到主分支的 {module}，请核对编号和网络连接（{e}）') from e
+    if len(raw) > limit or not raw.startswith(b'import ') or not raw.rstrip().endswith(f'end {module}'.encode()):
+        raise OSError(f'下载的 {module} 不完整或格式异常')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
 
 
 def pair_problems(meta, src):
@@ -1851,24 +1891,27 @@ def pair_problems(meta, src):
 
 
 def lean_check(a):
-    """和 CI 一样的检查，用临时编号 A0 / S0，检查完删掉临时文件。"""
+    """先过本机守卫，再让选定的 Lean 内核检查。"""
+    backend = check_backend(a)
+    a = [arg for arg in a if arg != '--local']
     kind = a[0] if a else ''
+    meta, mods, goal = None, [], None
     if kind == 'formalise':
         need(len(a) == 3, 'lean-check formalise <meta.json> <claims.lean>')
         meta_raw = read_file(a[1])
         if meta_raw.startswith('\ufeff'):
-            print(json.dumps(dict(ok=False, compiled=False, errors=[
+            print(json.dumps(dict(status='fail', backend=backend, ok=False, compiled=False, errors=[
                 f'{Path(a[1]).name} 开头含 UTF-8 BOM，请改存为 UTF-8 无 BOM 后再提交']), ensure_ascii=False, indent=1))
             sys.exit(1)
         meta = read_meta(meta_raw, a[1])
         src = read_file(a[2])
-        claims = [c.get('name') for c in meta.get('claims', [])]
-        mods, goal = [], None
+    elif kind == 'second':
+        need(len(a) == 3 and re.fullmatch(r'A\d+\.claim_\d+', a[1]), 'lean-check second A<n>.claim_k <second.lean>')
+        src = read_file(a[2])   # 盲写复核，只查新写的 claim_1，不取原版
     elif kind == 'solve':
         need(len(a) == 3 and FORM_ID.match(a[1]), 'lean-check solve A<n> <proofs.lean>')
-        fid = a[1]
         src = read_file(a[2])
-        mods, goal = [f'Audit.{fid}'], None
+        mods = [f'Audit.{a[1]}']
     elif kind in ('prove', 'refute', 'equiv'):
         ids = a[1:-1]
         need(len(ids) == (2 if kind == 'equiv' else 1) and all(CLAIM.match(i) for i in ids),
@@ -1878,53 +1921,80 @@ def lean_check(a):
                 else f'¬ Audit.{ids[0]}' if kind == 'refute' else f'Audit.{ids[0]}')
         mods = sorted({'Audit.' + i.split('.')[0] for i in ids})
     else:
-        sys.exit('用法：python3 desk.py lean-check formalise|solve|prove|refute|equiv …（见 python3 desk.py --help）')
-    lc, can_compile, why = checker()
-    warnings = getattr(lc, 'preflight_warnings', lambda _src: [])(src) if kind == 'formalise' else []
+        sys.exit('用法：python3 desk.py lean-check formalise|second|solve|prove|refute|equiv … [--local]')
+    try:
+        with tempfile.TemporaryDirectory(prefix='desk-check-') as tmp:
+            lc = checker(backend, Path(tmp))
+            r = check_submission(lc, kind, src, meta, mods, goal)
+    except (OSError, HTTPException, UnicodeError, ImportError, SyntaxError) as e:
+        r = dict(ok=False, fault=True, errors=[f'准备检查环境失败，{e}'])
+    r.pop('source', None)
+    r['backend'] = backend
+    r['status'] = 'ok' if r['ok'] else 'fault' if r.get('fault') else 'fail'
+    if r.get('fault'):
+        r['compiled'] = False
+        r['note'] = ('云端检查未完成。请按报错提示稍后再试，或在仓库中加 --local 检查。'
+                     if backend == 'maxlean' else '请检查本机 Lean、Mathlib 和冻结模块是否准备好。')
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+    sys.exit(EXIT[r['status']])
+
+
+def check_submission(lc, kind, src, meta, mods, goal):
+    claims = []
+    warnings = lc.preflight_warnings(src) if kind == 'formalise' else []
     problems = lc.guard(src, allowed_audit=set(mods))
     if goal:
         body = lc.split_imports(src)[1]
-        if hasattr(lc, 'solution_problem'):
-            if problem := lc.solution_problem(body):
-                problems.append(problem)
-        elif not re.search(r'(?m)^\s*theorem\s+solution\b', body):
-            problems.append('正文里要有 theorem solution : <目标> := …')
+        if problem := lc.solution_problem(body):
+            problems.append(problem)
+    if kind == 'equiv':
+        problems += lc.equiv_guard_problems(src)
     if kind == 'solve':
-        problems += getattr(lc, 'batch_solution_problems', lambda x: [])(src)
-    if kind == 'formalise' and (not claims or any(not re.fullmatch(r'claim_\d+', str(c)) for c in claims)):
-        problems.append('JSON 里的命题名必须是 claim_1、claim_2 …')
+        problems += lc.batch_solution_problems(src)
     if kind == 'formalise':
+        claims = [c.get('name') for c in meta.get('claims', [])]
+        if not claims or any(not re.fullmatch(r'claim_\d+', str(c)) for c in claims):
+            problems.append('JSON 里的命题名必须是 claim_1、claim_2 …')
         problems += pair_problems(meta, src)
-        problems += getattr(lc, 'meta_size_problems', lambda m: [])(meta)
-        problems += getattr(lc, 'package_problems', lambda m, x: [])(meta, src)
-    if problems or not can_compile:
-        r = dict(ok=not problems, compiled=False, errors=problems)
-        if warnings:
-            r['warnings'] = warnings
-        if not problems:
-            r['note'] = f'文本守卫通过；{why}，跳过了编译、类型和公理检查'
-        print(json.dumps(r, ensure_ascii=False, indent=1))
-        sys.exit(0 if not problems else 1)
-    for m in mods:
-        if not lc.module_path(m).is_file():
-            sys.exit(f'本地没有 {m}：先 git pull 拿到主分支上的形式化')
-    tmp = [lc.module_path('Audit.A0' if kind == 'formalise' else 'Sub.S0')]
-    tmp.append(lc.LEAN / '.check' / (('Audit.A0' if kind == 'formalise' else 'Sub.S0').replace('.', '_') + '.lean'))
-    try:
-        r = (lc.check_formalisation(0, src, claims) if kind == 'formalise' else
-             lc.check_batch_solution(0, fid, src) if kind == 'solve' else
-             lc.check_solution(0, goal, src, mods))
-    finally:
-        for f in tmp:
-            f.unlink(missing_ok=True)
-    r.pop('source', None)
-    r['compiled'] = True
+        problems += lc.meta_size_problems(meta)
+        problems += lc.package_problems(meta, src)
+    if kind == 'second':
+        claims = ['claim_1']
+        names = re.findall(r'\bdef\s+(claim_\d+)\b', lc._without_comments(src))
+        if names != claims or lc.attached(src):
+            problems.append('第二版只写 def claim_1 : Prop，不附证明或反例')
+    if problems:
+        r = dict(ok=False, compiled=False, errors=problems)
+    else:
+        r = compile_submission(lc, kind, src, claims, mods, goal)
+        r['compiled'] = not r.get('fault')
     if warnings:
         r['warnings'] = warnings
-    if r.get('fault'):
-        r['note'] = '编译超时或本地环境出错，不一定是文件的问题'
-    print(json.dumps(r, ensure_ascii=False, indent=1))
-    sys.exit(0 if r.get('ok') else 2 if r.get('fault') else 1)
+    return r
+
+
+def compile_submission(lc, kind, src, claims, mods, goal):
+    local = lc.SUBMISSION_BACKEND == 'local'
+    if local and not shutil.which('lake'):
+        raise OSError('找不到 lake，请先安装 Lean 和 Mathlib，或去掉 --local')
+    for module in mods:
+        path = lc.module_path(module)
+        if not local:
+            fetch_audit(module, path)
+        elif not path.is_file():
+            raise OSError(f'本地没有 {module}，请先 git pull 并在 lean/ 运行 lake build {module}')
+    n = f'0_{os.getpid()}' if local else 0
+    module = f'Sub.S{n}' if mods else f'Audit.A{n}'
+    try:
+        if kind == 'solve':
+            return lc.check_batch_solution(n, mods[0].split('.')[1], src)
+        if goal:
+            return lc.check_solution(n, goal, src, mods)
+        return lc.check_formalisation(n, src, claims)
+    finally:
+        if local:
+            lc.module_path(module).unlink(missing_ok=True)
+            (lc.LEAN / '.check' / (module.replace('.', '_') + '.lean')).unlink(missing_ok=True)
 
 
 COMMANDS = ('login', 'mine', 'tasks', 'claim', 'prompt', 'todo', 'formalise', 'solve', 'duty', 'second', 'prove', 'refute',
@@ -1952,7 +2022,7 @@ def main():
     a = [x for x in a if x not in ('--wait', '--json')]
     if not a or a[0] == 'help':
         return show_help(a[1] if len(a) > 1 else None)
-    if a[0] != 'login':
+    if a[0] != 'login' and not (a[0] == 'lean-check' and check_backend(a) == 'local'):
         self_update()
     if a[0] == 'tasks':
         tasks(a[1:])
