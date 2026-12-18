@@ -14101,37 +14101,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean uses (1 + ωc^j)^(3n) in the middle terms 1/3 * ∑ j, ωc^(2j) * (1 + ωc^j)^(3n) and -8/3 * ∑ j, ωc^j * (1 + ωc^j)^(3n), where ωc is the paper's ω = (-1+√-3)/2 defined in the Introduction. The paper's Theorem 4 proof identity uses (1 - ω^j)^(3n), not (1 + ω^j)^(3n): the minus sign gives the (-1)^(k-1) twists and makes the j=0 term vanish for n≥1, and (1-ω)^3 = -3√-3, (1-ω^2)^3 = 3√-3. With the plus sign the middle terms instead equal the untwisted binomial sums (e.g. for n=1 the first middle term is 3, whereas the left-hand twisted sum is -3), so the first, second, fourth and fifth equalitie",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_12 asserts a congruence modulo 3^l (∀ l, ∃ N, ∀ n≥N, ∀ k,b≤2: (9n choose 9k+3b) ≡ (3n choose 3k+b) mod 3^l), while claim_1 asserts a conjunction of five exact complex-number equalities involving roots-of-unity bino",
-     "unsolved goals\nhA : Audit.A3306.claim_12\nn : ℕ\nhn : 1 ≤ n\nN : ℕ\nhN : ∀ (n : ℕ), N ≤ n → ∀ (k b : ℕ), b ≤ 2 → (9 * n).choose (9 * k + 3 * b) ≡ (3 * n).choose (3 * k + b) [MOD 3 ^ 5]\nhM0 : (9 * (6 * (N + n) + 1)).choose 3 ≡ 3 * (6 * (N + n) + 1) [MOD 3 ^ 5]\nh :\n  (9 * (6 * (N + n) + 1) - 2) * ((9 * (6",
-     "No goals to be solved"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3306.claim_12 asserts `∀ l : ℕ, 1 ≤ l → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k b : ℕ, b ≤ 2 → (9*n).choose (9*k+3*b) ≡ (3*n).choose (3*k+b) [MOD 3^l]`, whereas Audit.A3306s12.claim_1 asserts `∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, …)`, a conjunction of finite complex root-of-unity sum identities with no parameters `l`, `N`, or modular congruence.",
-      "why": "The paper’s arbitrary-power claim is an eventual-in-`n` binomial congruence modulo `3^l`, uniform in `k` and `b ∈ {0,1,2}`, which is exactly the first statement’s quantifier structure. The second statement instead formalises a different positive-`n` complex-sum evaluation; indeed, its first equality already fails at `n = 1`.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ l : ℕ, 1 ≤ l → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k b : ℕ, b ≤ 2 → (9*n).choose (9*k+3*b) ≡ (3*n).choose (3*k+b) [MOD 3^l]'. Second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ ...' with complex equalities and no l, N, or MOD 3^l.",
-      "why": "The paper's arbitrary-power claim requires divisibility by a large power of 3, not merely n ≥ N, and its root-of-unity identities use (1 - ω^j)^(3n), which yields the (-3√-3)^n terms, not (1 + ω^j)^(3n); hence neither formalisation matches.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
    }
   },
   "A3306.claim_45": {
