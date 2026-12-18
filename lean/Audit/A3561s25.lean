@@ -4,72 +4,110 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3561s25
 
-structure Graph (V : Type*) where
-  Adj : V → V → Prop
-  loopless : ∀ v, ¬ Adj v v
-  symmetric : ∀ u v, Adj u v → Adj v u
+open Finset
+open scoped Pointwise
 
-noncomputable def IsLeaf {V : Type*} (G : Graph V) (x : V) : Prop :=
-  ∃! y, G.Adj x y
+def graphEdges {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Finset V) :=
+  (((Finset.univ : Finset V) ×ˢ (Finset.univ : Finset V)).filter (fun p => G.Adj p.1 p.2)).image
+    (fun p => ({p.1, p.2} : Finset V))
 
-noncomputable def IsConnectedGraph {V : Type*} (G : Graph V) : Prop :=
-  ∀ u v, Relation.ReflTransGen G.Adj u v
+noncomputable def edgeIdeal {V : Type} [Fintype V] [DecidableEq V] (K : Type) [Field K]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Ideal (MvPolynomial V K) :=
+  Ideal.span ((fun e : Finset V => ∏ v ∈ e, (MvPolynomial.X v : MvPolynomial V K)) ''
+    (graphEdges G : Set (Finset V)))
 
-noncomputable def IsBipartiteGraph {V : Type*} (G : Graph V) : Prop :=
-  ∃ c : V → Bool, ∀ u v, G.Adj u v → c u ≠ c v
+noncomputable def variableIdeal {V : Type} (K : Type) [Field K] (P : Finset V) :
+    Ideal (MvPolynomial V K) :=
+  Ideal.span ((fun v : V => (MvPolynomial.X v : MvPolynomial V K)) '' (P : Set V))
 
-noncomputable def HasOddCycle {n : ℕ} (G : Graph (Fin n)) (k : ℕ) : Prop :=
-  ∃ p : ZMod (2 * k + 1) → Fin n,
-    Function.Injective p ∧ ∀ x, G.Adj (p x) (p (x + 1))
+noncomputable def associated {V : Type} {K : Type} [Field K] (I : Ideal (MvPolynomial V K)) (t : ℕ) :
+    Set (Ideal (MvPolynomial V K)) :=
+  associatedPrimes (MvPolynomial V K) (MvPolynomial V K ⧸ I ^ t)
 
-noncomputable def HasUniqueOddCycle {n : ℕ} (G : Graph (Fin n)) : Prop :=
-  ∀ k₁ k₂ : ℕ, HasOddCycle G k₁ → HasOddCycle G k₂ → k₁ = k₂
+def stabilityIndex {V : Type} [Fintype V] [DecidableEq V] {K : Type} [Field K]
+    (I : Ideal (MvPolynomial V K)) (N : ℕ) : Prop :=
+  1 ≤ N ∧ (∀ t : ℕ, N ≤ t → associated I t = associated I N) ∧
+    (∀ M : ℕ, 1 ≤ M → (∀ t : ℕ, M ≤ t → associated I t = associated I M) → N ≤ M)
 
-noncomputable def associatedPrimes {R : Type*} [CommRing R] (J : Ideal R) : Set (Ideal R) :=
-  {p | p.IsPrime ∧ ∃ c : R, ∀ x : R, x * c ∈ J ↔ x ∈ p}
+def oddCycle {V : Type} [DecidableEq V] (G : SimpleGraph V) (k : ℕ)
+    (C : Finset V) (E : Finset (Sym2 V)) : Prop :=
+  1 ≤ k ∧ ∃ v : Fin (2*k+1) ↪ V,
+    (∀ i : Fin (2*k+1), G.Adj (v i) (v ⟨(i.val+1) % (2*k+1), Nat.mod_lt _ (Nat.zero_lt_succ (2*k))⟩)) ∧
+    C = Finset.univ.image v ∧
+    E = Finset.univ.image (fun i : Fin (2*k+1) =>
+      s(v i, v ⟨(i.val+1) % (2*k+1), Nat.mod_lt _ (Nat.zero_lt_succ (2*k))⟩))
 
-noncomputable def minimalPrimes {R : Type*} [CommRing R] (J : Ideal R) : Set (Ideal R) :=
-  {p | p.IsPrime ∧ J ≤ p ∧ ∀ q : Ideal R, q.IsPrime → J ≤ q → q ≤ p → q = p}
+def neighborhood {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (C : Finset V) : Finset V :=
+  C ∪ Finset.univ.filter (fun w => ∃ u ∈ C, G.Adj u w)
 
-noncomputable def producedAssociatedPrimes {R : Type*} [CommRing R] (J : Ideal R) : Set (Ideal R) :=
-  associatedPrimes J \ minimalPrimes J
+def oddCycleWithLoops {V : Type} [DecidableEq V] (G : SimpleGraph V) (L : Finset V)
+    (k : ℕ) (C : Finset V) (E : Finset (Sym2 V)) : Prop :=
+  (k = 0 ∧ ∃ v ∈ L, C = {v} ∧ E = ∅) ∨ oddCycle G k C E
 
-noncomputable def stabilityIndexSet {R : Type*} [CommRing R] (I : Ideal R) : Set ℕ :=
-  {N | 0 < N ∧ ∀ t : ℕ, N ≤ t → associatedPrimes (I ^ t) = associatedPrimes (I ^ N)}
+def uniqueCycleWithLoops {V : Type} [DecidableEq V] (G : SimpleGraph V) (L : Finset V) : Prop :=
+  ∃ k C E, oddCycleWithLoops G L k C E ∧
+    ∀ j D F, oddCycleWithLoops G L j D F → D = C ∧ F = E
 
-noncomputable def smallestStabilityIndex {R : Type*} [CommRing R] (I : Ideal R) : ℕ :=
-  sInf (stabilityIndexSet I)
+inductive Expansion {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (L : Finset V) : ℕ → Finset V → Prop where
+  | start (cycles : List (ℕ × Finset V)) (nonempty : cycles ≠ [])
+      (odd : ∀ a ∈ cycles, ∃ E, oddCycleWithLoops G L a.1 a.2 E)
+      (separated : cycles.Pairwise (fun a b => Disjoint a.2 b.2)) :
+      Expansion G L (1 + (cycles.map Prod.fst).sum)
+        ((cycles.map (fun a => neighborhood G a.2)).foldr (· ∪ ·) ∅)
+  | extend {t : ℕ} {P : Finset V} (reached : Expansion G L t P) {x : V} (hx : x ∈ P) :
+      Expansion G L (t+1) (P ∪ Finset.univ.filter (fun w => G.Adj x w))
 
-noncomputable def edgeIdealOfGraph (K : Type*) [Field K] {n : ℕ} (G : Graph (Fin n)) :
-    Ideal (MvPolynomial (Fin n) K) :=
-  Ideal.span {f | ∃ u v, G.Adj u v ∧ f = MvPolynomial.X u * MvPolynomial.X v}
+def coverWithLoops {V : Type} [DecidableEq V] (G : SimpleGraph V) (L U P : Finset V) : Prop :=
+  P ⊆ U ∧ (∀ v ∈ L, v ∈ U → v ∈ P) ∧
+  (∀ v ∈ U, ∀ w ∈ U, G.Adj v w → v ∈ P ∨ w ∈ P)
 
-noncomputable def purePowerIdeal (K : Type*) [Field K] {n r : ℕ}
-    (idx : Fin r → Fin n) (pow : Fin r → ℕ) :
-    Ideal (MvPolynomial (Fin n) K) :=
-  Ideal.span (Set.range fun j => (MvPolynomial.X (idx j)) ^ (pow j))
+def minimalCover {V : Type} [DecidableEq V] (G : SimpleGraph V) (L U P : Finset V) : Prop :=
+  coverWithLoops G L U P ∧ ∀ Q : Finset V, coverWithLoops G L U Q → Q ⊆ P → Q = P
 
-noncomputable def resultsOfTheoremGraphs (K : Type*) [Field K] {n : ℕ}
-    (G : Graph (Fin n)) (I : Ideal (MvPolynomial (Fin n) K)) (N : ℕ) : Prop :=
-  IsConnectedGraph G → ¬ IsBipartiteGraph G →
-    (associatedPrimes (I ^ N) =
-      minimalPrimes I ∪ producedAssociatedPrimes (I ^ N)) ∧
-  (∀ k : ℕ, HasOddCycle G k → (∀ k' : ℕ, HasOddCycle G k' → k ≤ k') →
-    N ≤ n - k - Nat.card {x : Fin n // IsLeaf G x}) ∧
-  (HasUniqueOddCycle G →
-    (∀ t : ℕ, associatedPrimes (I ^ t) =
-      minimalPrimes I ∪ producedAssociatedPrimes (I ^ t)) ∧
-    (∀ t : ℕ, associatedPrimes (I ^ t) ⊆ associatedPrimes (I ^ (t + 1)))) ∧
-  (∀ p ∈ associatedPrimes (I ^ N),
-    ∃ N₀ : ℕ, 0 < N₀ ∧ p ∈ producedAssociatedPrimes (I ^ N₀) ∧
-      ∀ t : ℕ, N₀ ≤ t → p ∈ associatedPrimes (I ^ t))
+noncomputable def generatedPrimes {V : Type} [Fintype V] [DecidableEq V]
+    (K : Type) [Field K] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (D L : Finset V) (I : Ideal (MvPolynomial V K)) (t : ℕ) :
+    Set (Ideal (MvPolynomial V K)) :=
+  {p | p ∉ I.minimalPrimes ∧
+    ∃ P Q : Finset V, Expansion G L t P ∧
+      minimalCover G L (Finset.univ \ (D ∪ P)) Q ∧
+      p = variableIdeal K (D ∪ P ∪ Q)}
 
+
+noncomputable def powerIdeal {V : Type} [Fintype V] [DecidableEq V]
+    (K : Type) [Field K] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (L : Finset V) (s : V → ℕ) : Ideal (MvPolynomial V K) :=
+  Ideal.span ((fun v : V => (MvPolynomial.X v : MvPolynomial V K) ^ s v) '' (L : Set V)) ⊔
+    edgeIdeal K G
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (K : Type*) [Field K] (n : ℕ) (G : Graph (Fin n)) (r : ℕ)
-    (idx : Fin r → Fin n) (pow : Fin r → ℕ),
-    (∀ j, 1 ≤ pow j) →
-    resultsOfTheoremGraphs K G
-      (purePowerIdeal K idx pow + edgeIdealOfGraph K G)
-      (smallestStabilityIndex (purePowerIdeal K idx pow + edgeIdealOfGraph K G))
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (K : Type) [Field K]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (Powers : Finset V) (s : V → ℕ) (N : ℕ),
+    (∀ v ∈ Powers, 1 ≤ s v) →
+    let D := Powers.filter (fun v => s v = 1)
+    let L := Powers.filter (fun v => 2 ≤ s v)
+    (∀ u ∈ D, ∀ v : V, ¬ G.Adj u v) →
+    (∃ v : V, v ∉ D) →
+    (∀ u v : V, u ∉ D → v ∉ D → G.Reachable u v) →
+    (∃ k C E, oddCycleWithLoops G L k C E) →
+    let I := powerIdeal K G Powers s
+    stabilityIndex I N →
+    let leaves := (Finset.univ.filter (fun v : V =>
+      v ∉ D ∧ v ∉ L ∧ (Finset.univ.filter (fun w : V => G.Adj v w)).card = 1)).card
+    associated (I) N = (I).minimalPrimes ∪ generatedPrimes K G D L I N ∧
+    (∀ k : ℕ, (∃ C E, oddCycleWithLoops G L k C E) →
+      (∀ j C E, oddCycleWithLoops G L j C E → k ≤ j) →
+      N ≤ (Finset.univ \ D).card - k - leaves) ∧
+    (uniqueCycleWithLoops G L →
+      (∀ t : ℕ, 1 ≤ t → associated (I) t = (I).minimalPrimes ∪ generatedPrimes K G D L I t) ∧
+      (∀ t : ℕ, 1 ≤ t → associated (I) t ⊆ associated (I) (t+1))) ∧
+    (∀ (p : Ideal (MvPolynomial V K)) (N₀ : ℕ), p ∈ associated (I) N →
+      1 ≤ N₀ → p ∈ generatedPrimes K G D L I N₀ →
+      (∀ j : ℕ, 1 ≤ j → p ∈ generatedPrimes K G D L I j → N₀ ≤ j) →
+      ∀ t : ℕ, N₀ ≤ t → p ∈ associated (I) t)
 
 end Audit.A3561s25
