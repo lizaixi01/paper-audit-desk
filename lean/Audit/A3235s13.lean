@@ -4,13 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3235s13
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (m n : ℕ) (_hm : 0 < m) (_hn : 0 < n) (lam : ℕ → ℕ → ℝ),
-    (∀ i ∈ Finset.Icc 1 m, ∀ j ∈ Finset.Icc 1 n, 0 < lam i j) →
-    ∀ l : ℕ,
-      ((∏ i ∈ Finset.Icc 1 m, (∏ j ∈ Finset.Icc 1 n, (∑ k ∈ Finset.Icc 1 n, lam i k) ^ (lam i j)) / (∏ j ∈ Finset.Icc 1 n, (lam i j) ^ (lam i j))) *
-        (∏ j ∈ Finset.Icc 1 n, (∏ i ∈ Finset.Icc 1 m, (∑ k ∈ Finset.Icc 1 m, lam k j) ^ (lam j l)) / (∏ i ∈ Finset.Icc 1 m, (lam i j) ^ (lam i j)))) =
-      ((∏ i ∈ Finset.Icc 1 m, ∏ j ∈ Finset.Icc 1 n, ((∑ k ∈ Finset.Icc 1 n, lam i k) / (lam i j)) ^ (lam i j)) *
-        (∏ j ∈ Finset.Icc 1 n, ∏ i ∈ Finset.Icc 1 m, ((∑ k ∈ Finset.Icc 1 m, lam k j) / (lam i j)) ^ (lam j l)))
+  ∀ (m n : ℕ), 0 < m → 0 < n →
+    ∀ (lam : Fin m → Fin n → ℝ), (∀ i j, 0 < lam i j) →
+    ∀ (ρ : ℝ),
+      let α : Fin m → ℝ := fun i => ∑ j : Fin n, lam i j
+      let β : Fin n → ℝ := fun j => ∑ i : Fin m, lam i j
+      let f : ℝ → ℝ := fun t =>
+        ((∏ i : Fin m, Real.Gamma (1 + α i * t)) *
+          (∏ j : Fin n, Real.Gamma (1 + β j * t))) /
+          (∏ i : Fin m, ∏ j : Fin n, Real.Gamma (1 + lam i j * t)) ^ ρ
+      Filter.Tendsto
+        (fun t : ℝ => deriv (deriv (fun s : ℝ => Real.log (f s))) t)
+        (nhdsWithin (0 : ℝ) (Set.Ioi (0 : ℝ)))
+        (nhds (0 : ℝ))
 
 end Audit.A3235s13

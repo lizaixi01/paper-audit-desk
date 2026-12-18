@@ -3,33 +3,18 @@ import Audit.A3308
 import Audit.A3308s6
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S3308s6
 
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3308.claim_6 ↔ Audit.A3308s6.claim_1 := by
-  apply iff_of_false
-  · intro h
-    have h1 := h 1 1 (fun _ _ => (1 : ℝ)) (fun _ _ => one_pos) 1 2 one_pos (by norm_num)
-    have key := (h1.1 0).1
-    simp only [Audit.A3308.rowMass, Fin.sum_univ_one, Audit.A3308.bh, div_one] at key
-    have e1 : (1 : ℝ) < Real.exp 1 := by
-      have h2 := Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)
-      linarith
-    have e12 : Real.exp 1 < Real.exp 2 := Real.exp_strictMono (by norm_num)
-    have hlt := one_div_lt_one_div_of_lt (by linarith : (0 : ℝ) < Real.exp 1 - 1)
-      (by linarith : Real.exp 1 - 1 < Real.exp 2 - 1)
-    linarith
-  · intro h
-    have h1 := h 1 1 one_pos one_pos 2 1 (by norm_num) one_pos
-      (fun _ _ => (1 : ℝ)) (fun _ _ => one_pos) (fun u => 1 / (Real.exp u - 1)) rfl
-    have key := h1.1
-    simp only [Fin.sum_univ_one, div_one] at key
-    have e1 : (1 : ℝ) < Real.exp 1 := by
-      have h2 := Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)
-      linarith
-    have e12 : Real.exp 1 < Real.exp 2 := Real.exp_strictMono (by norm_num)
-    have hlt := one_div_lt_one_div_of_lt (by linarith : (0 : ℝ) < Real.exp 1 - 1)
-      (by linarith : Real.exp 1 - 1 < Real.exp 2 - 1)
-    linarith
+  unfold Audit.A3308.claim_6 Audit.A3308s6.claim_1 Audit.A3308.positiveGrid Audit.A3308.rowMass Audit.A3308.colMass Audit.A3308.bh Audit.A3308s6.h
+  constructor
+  · intro h m n hm hn x y hx hy L hL
+    letI : NeZero m := ⟨Nat.ne_of_gt hm⟩
+    letI : NeZero n := ⟨Nat.ne_of_gt hn⟩
+    exact h m n L hL x y hx hy
+  · intro h m n _ _ L hL x y hx hy
+    exact h m n (NeZero.pos m) (NeZero.pos n) x y hx hy L hL
 
 end Sub.S3308s6

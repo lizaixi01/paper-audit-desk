@@ -2500,37 +2500,6 @@
     "at": "2026-12-12T07:18:19Z",
     "passed": true,
     "publish_at": "2026-12-19T07:18:19Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "Application type mismatch: The argument\n  le_of_lt hx\nhas type\n  0 ≤ 1 + θ * t\nof sort `Prop` but is expected to have type\n  ℝ\nof sort `Type` in the application\n  Real.sqrt_eq_rpow (le_of_lt hx)",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  (1 + θ * t) ^ ?y * (1 + θ * t) ^ ?z\nin the target expression\n  (1 + θ * t) ^ (3 / 2) = (1 + θ * t) ^ (1 / 2) * (1 + θ * t)\n\nh : Audit.A2389.claim_2\nt θ : ℝ\nht : |t| ≤ 0.1\nhθ₀ : 0 < θ\nhθ₁ : θ < 1\nhx : 1 + θ * t > 0\nhhalf : √(1 + θ *",
-     "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  (1 + θ * t) ^ ?y * (1 + θ * t) ^ ?z\nin the target expression\n  (1 + θ * t) ^ (5 / 2) = (1 + θ * t) ^ (1 / 2) * (1 + θ * t) ^ 2\n\nh : Audit.A2389.claim_2\nt θ : ℝ\nht : |t| ≤ 0.1\nhθ₀ : 0 < θ\nhθ₁ : θ < 1\nhx : 1 + θ * t > 0\nhhalf : √(1 +"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "The paper states \"for $|t|\\le 0.1$\", \"$0<\\theta<1$\", and \"$\\frac{\\partial R_1(t,\\theta)}{\\partial\\theta}=\\frac{((3-\\theta)t+2)t^2}{16(1+\\theta t)^\\frac52}>0$\" (without excluding $t=0$). Both Lean versions use the identical domain $|t|\\le 1/10 = 0.1$ and $0<\\theta<1$, on which $1+\\theta t>0$, $(\\sqrt{1+\\theta t})^5=(1+\\theta t)^{5/2}$, and the derivative in the second version holds identically, making both statements logically equivalent and faithful to the printed text.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A2389.claim_2 only asserts the inequality `0 < derivativeNumerator t theta / (16 * (Real.sqrt (1+theta*t))^5)`, whereas Audit.A2389s2.claim_1 asserts both the derivative evaluation equality and the inequality: `deriv (...) θ = ((3 - θ) * t + 2) * t ^ 2 / (16 * (1 + θ * t) ^ ((5 : ℝ) / 2)) ∧ 0 < deriv (...) θ`.",
-      "why": "The printed paper explicitly displays both the derivative formula and its strict sign (`= ... > 0`), which Audit.A2389s2.claim_1 faithfully follows while Audit.A2389.claim_2 omits the equality.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A2407.claim_2": {
@@ -5796,37 +5765,6 @@
      "harness_signal": "CODEX_THREAD_ID",
      "harness_confidence": "high"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "`dsimp` made no progress",
-     "Application type mismatch: The argument\n  K\nhas type\n  Type\nof sort `Type 1` but is expected to have type\n  Type u_1\nof sort `Type (u_1 + 1)` in the application\n  @h K",
-     "空洞等价：证明里有一段不依赖前提、单独定出某一版真假的子证明（∀ (K : Type) [E : RCLike K] (a : Type) [A : NormedAddCommGroup a]\n  [x : InnerProductSpace K a] (y A_1 : K) (x_1 y_1 : a),\n  Audit.A2739.auditPrinted K y A_1 x_1 y_1 -\n      ‖y_1‖ ^ 2 * RCLike.re (Audit.A2739.auditInner K (A_1 • y_1 - x_1) (x_1 - y • y_1)) =\n    Audit."
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A2739.claim_2 defines `auditInner K x y := inner K y x` (linear in `x`, conjugate-linear in `y`) and writes `conj (auditInner K x y)` in `auditPrinted`, whereas Audit.A2739s2.claim_1 defines `let c : 𝕜 := inner 𝕜 x y` (Mathlib's convention: conjugate-linear in `x`, linear in `y`) and writes `star c` in `I₁` (so for fixed complex inputs such as `K = ℂ, E = ℂ, x = I, y = 1, a = -1, A = 2*I`, `claim_2`'s equality holds while `claim_1`'s fails, even though both universally quantified statements are false due to the printed `|⟨x, y⟩|` misprint; they also differ in universes `(K : Type) (E : Type)` vs `(𝕜 : Type*) (H : Type*)`).",
-      "why": "Sections 4 and 5 define `\\left\\langle f,g\\right\\rangle _{\\rho }:=\\int_{\\Omega }\\rho \\left( s\\right) f\\left( s\\right) \\overline{g\\left( s\\right) }d\\mu \\left( s\\right)` and `\\left\\langle \\overline{x},\\overline{y}\\right\\rangle _{w}:=\\sum_{i=0}^{\\infty}w_{i}x_{i}\\overline{y_{i}}`, and Theorem 2.1's proof expands `I_{2}:=\\left\\Vert y\\right\\Vert ^{2}\\func{Re}\\left\\langle Ay-x,x-ay\\right\\rangle` as `\\left\\Vert y\\right\\Vert ^{2}\\func{Re}\\left[ A\\overline{\\left\\langle x,y\\right\\rangle }+\\overline{a}\\left\\langle x,y\\right\\rangle \\right] -\\left\\Vert x\\right\\Vert ^{2}\\left\\Vert y\\right\\Vert ^{2}-\\left\\Vert y\\right\\Vert ^{4}\\func{Re}\\left( A\\overline{a}\\right)`, establishing that `\\left\\langle x,y\\right\\rangle` is linear in its first argument and conjugate-linear in its second. Only Audit.A2739.claim_2 follows this convention via `auditInner K x y := inner K y x` (while keeping the printed `|\\left\\langle x,y\\right\\rangle|` in `I_{1}`), whereas Audit.A2739s2.claim_1 uses Mathlib's `inner 𝕜 x y` dire",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both authors faithfully transcribed equation (2.3) from the paper, including the norm of the inner product in I₁.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A2741.claim_13": {
@@ -16317,37 +16255,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean claim: for all m,n and positive lam on 1..m,1..n, and for every l in N, an equality of finite products holds, with exponents lam i j in the first factor and the unrelated exponent lam j l in the second factor. Paper says (Theorem 4.1, proof of Theorem Ouimet-thm-ext in Section 4, integral display at the end of the proof): the integral \\int_0^\\infty u(\\sum_i 1/(e^{u/\\alpha_i}-1)+\\sum_j 1/(e^{u/\\beta_j}-1)-\\rho\\sum_i\\sum_j 1/(e^{u/\\lambda_{ij}}-1))e^{-tu} du tends to 0 as t\\to0. The Lean statement has no integral, no limit t\\to0, no exponentials, no factor u, and no rho.\n- Lean claim: the second product uses (lam j l) as an exponent and quantifies l over all natural numbers. Paper says: \\lambda_{ij} is defined only for 1<=i<=m and 1<=j<=n, with \\alpha_i=\\sum_j\\lambda_{ij} and \\beta_j=\\sum_i\\lambda_{ij} (Theorem Ouimet-thm-ext, Section 4); the product in conclusion (2) of that theorem has \\lambda_{ij}^{\\lambda_{ij}} in the denominator. There is no index l into lambda in Theorem 4.1; \\ell in Section 5 is the number of terms in a convex combination \\sum_{k=1}^\\ell\\theta_k=1. Thus the Lean quantifier and the index/exponent lam j l do not occur in the printed result \n- Lean claim: a product equality is asserted for every l. Paper says: no such finite-product equality is concluded in Theorem 4.1 or its proof; its conclusions concern the gamma ratio f_{m,n;\\lambda,\\alpha,\\beta;\\rho} in equation (f(m-n-lambda-alpha-beta-rho)(t)), its logarithmic derivative/second derivative, monotonicity, and the integral limit locating the result. A substantial part of the printed conclusion is missing and replaced by an unrelated product identity.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_11 asserts `Tendsto (deriv (deriv (lnR L ρ))) (𝓝[>] 0) (𝓝 0)` (a limit of second derivatives involving Gamma functions equals 0), while claim_1 asserts an algebraic identity `(∏ i, (∏ j, (∑ k, lam i k)^(lam i j)) /",
-     ".check/Sub_S3308s11.lean:30:12: error(lean.unknownIdentifier): Unknown constant `Real.Psi`",
-     ".check/Sub_S3308s11.lean:32:8: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They are not statements about the same object at all. Audit.A3308.claim_11 is an analytic limit statement about the second logarithmic derivative of the gamma ratio: `∀ ρ : ℝ, Tendsto (deriv (deriv (lnR L ρ))) (𝓝[>] 0) (𝓝 0)` (i.e. [ln f_{m,n;λ,α,β;ρ}(t)]'' → 0 as t → 0⁺, for every real ρ). Audit.A3308s11.claim_1 contains no Γ, no log, no derivative, no t and no ρ; it is a t-free algebraic identity of real powers, universally quantified over a stray index `∀ l : ℕ`, whose column factor is `(∏ i ∈ Finset.Icc 1 m, (∑ k ∈ Finset.Icc 1 m, lam k j) ^ (lam j l)) / (∏ i ∈ Finset.Icc 1 m, (lam i j) ^ (lam i j))` on the left versus `∏ i ∈ Finset.Icc 1 m, ((∑ k ∈ Finset.Icc 1 m, lam k j) / (lam i j)) ^ (lam j l)` on the right — the exponent `lam j l` (with l ranging over all of ℕ, outside the positivity hypothesis) replaces `lam i j`, so even the identity is false (left gives β_j^{m·λ_jl}/∏_i λ_ij^{λ_ij}, right gives β_j^{m·λ_jl}/∏_i λ_ij^{λ_jl}). No amount of rewriting can turn a Tendsto claim ",
-      "why": "The printed Theorem 4.1(1) says [ln f]'' is completely monotonic and maps (0,∞) onto (0, π²/6(Σα_i²+Σβ_j²−ρΣΣλ_ij²)), so the value 0 is the t→∞ limit while the t→0⁺ limit is the positive constant π²/6(Σα_i²+Σβ_j²−ρΣΣλ_ij²) (and only for ρ≤2): claim_11 puts the limit 0 at 𝓝[>] 0 for all ρ, which is already false for m=n=1, λ=1, ρ=0 (there [ln f]''(0⁺)=π²/3). claim_1 is not a limit statement whatsoever and its exponent λ_jl corrupts the paper's λ_ij, so neither formalisation says what the paper says.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: '∀ ρ : ℝ, Tendsto (deriv (deriv (lnR L ρ))) (𝓝[>] 0) (𝓝 0)'. Second: '∀ l : ℕ, ... (∑ k ∈ Finset.Icc 1 m, lam k j) ^ (lam j l) ... = ... ((∑ k ∈ Finset.Icc 1 m, lam k j) / (lam i j)) ^ (lam j l)', a product identity with no limit, log, or ρ=2, and exponent lam j l for a free l instead of lam i j.",
-      "why": "The paper's integral limit is at t→∞: [ln f]''→0 (at 0+ it tends to π²/6(Σα²+Σβ²−ρΣλ²)), and for ρ=2, [ln f]'→ln(∏α^α∏β^β/(∏λ^λ)²) with β^β split as ∏ᵢβⱼ^{λᵢⱼ}. Neither the 0+-second-derivative-to-0 claim nor the free-∀l λⱼₗ product identity says this.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
    }
   },
   "A3311.claim_4": {
@@ -37857,14 +37764,8 @@
   "A3319s4.claim_1": {
    "original": "Let $g(k,\\ell)$ denote the minimum integer $N$ such that, for every transitive 2-coloring on the triples of $\\{1,2,\\ldots,N\\}$, there exists a red clique of size $k$ or a blue clique of size $\\ell$. Then $$g(k,\\ell) = f(k,\\ell) = {k + \\ell - 4\\choose k - 2} + 1.$$"
   },
-  "A3308s11.claim_1": {
-   "original": "$=\\prod_{i=1}^{m}\\frac{\\prod_{j=1}^{n}\\bigl(\\sum_{\\ell=1}^{n}\\lambda_{i\\ell}\\bigr)^{\\lambda_{ij}}} {\\prod_{j=1}^{n}\\lambda_{ij}^{\\lambda_{ij}}} \\prod_{j=1}^{n}\\frac{\\prod_{i=1}^{m}\\bigl(\\sum_{\\ell}^{m}\\lambda_{\\ell j}\\bigr)^{\\lambda_{j\\ell}}} {\\prod_{i=1}^{m}\\lambda_{ij}^{\\lambda_{ij}}} =\\prod_{i=1}^{m}\\prod_{j=1}^{n}\\Biggl(\\frac{\\sum_{\\ell=1}^{n}\\lambda_{i\\ell}}{\\lambda_{ij}}\\Biggr)^{\\lambda_{ij}} \\prod_{j=1}^{n}\\prod_{i=1}^{m}\\Biggl(\\frac{\\sum_{\\ell}^{m}\\lambda_{\\ell j}}{\\lambda_{ij}}\\Biggr)^{\\lambda_{j\\ell}}$"
-  },
   "A3311s3.claim_1": {
    "original": "\\begin{thm}[Denisov \\& Wachtel \\cite{DeWa13}] \\label{theo:proba}\nLet $\\mathfrak{S} \\subseteq \\{0,\\pm 1 \\}^2$ be the step set of a walk in the quarter plane~$\\mathbb{N}^2$, which is not contained in a half-plane.\n\nLet $e_n = e^{\\mathfrak{S}}_n$ denote the number of ${\\mathfrak{S}}$-excursions of length $n$ using only steps in~$\\mathfrak{S}$, and \nlet $\\chi = \\chi_{\\mathfrak{S}}$ denote the characteristic polynomial $\\sum_{(i,j)\\in\\mathfrak{S}}x^{i}y^{j} \\in \\mathbb{Q}[x,x^{-1},y,y^{-1}]$ of the step set~$\\mathfrak{S}$. \nThen, the system \n\\begin{equation}\n\\label{eq:system}\n     \\frac{\\Dx \\chi}{\\Dx x} = \\frac{\\Dx \\chi}{\\Dx y} = 0\n\\end{equation} \nhas a unique solution $(x_0,y_0) \\in \\mathbb{R}_{> 0}^2$.\nNext, define\n\\begin{equation}\n\\label{eq:definition-c}\n\\rho := \\chi(x_0,y_0),\\qquad     c := \\frac{\\frac{\\Dx^2 \\chi}{\\Dx x \\Dx y}}{\\sqrt{\\frac{\\Dx^2 \\chi}{\\Dx x^2} \\cdot \\frac{\\Dx^2 \\chi}{\\Dx y^2}}}(x_0, y_0), \\qquad \\alpha := -1 - \\pi/\\arccos(-c).\n\\end{equation}\nThen, there exists a constant~$K>0$, which depends only on~$\\mathfrak{S}$, such that:\n\\begin{itemize}\n\\item[--] if the walk is aperiodic,\n\\[ e_n \\sim K \\cdot \\rho^n \\cdot n^\\alpha, \\] \n\\item[--] if the walk is periodic (then of period $2$),\n\\[  e_{2n} \\sim K \\cdot \\rho^{2n} \\cdot (2n)^\\alpha,\\quad e_{2n+1} = 0.\\]\n\\end{itemize}\n\\end{thm}"
-  },
-  "A3306s18.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
   },
   "A3835s25.claim_1": {
    "original": "Since $G$ is subregular, it has either a single vertex of degree $\\Delta$ or a single vertex of degree $\\delta.$ Clearly, $\\delta\\geq1$, and so $m>n/2.$ (Context: Theorem 2: If $G$ is an irregular graph of order $n\\geq4$ and size $m$ ... unless $G$ is subregular. If $G$ is subregular with $\\Delta\\left(G\\right)=\\Delta$, then ...; call a graph subregular if $\\Delta\\left(G\\right)-\\delta\\left(G\\right)=1$ and all but one vertices have the same degree; $\\delta=\\delta\\left(G\\right)$.)"
@@ -38108,12 +38009,6 @@
      "at": "2026-12-17T04:05:27Z"
     }
    ]
-  },
-  "A3244s17.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
-  },
-  "A3244s37.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
   },
   "A3663s32.claim_1": {
    "original": "Let $q \\geq n$. Let $\\{\\cc_1,\\ldots,\\cc_h\\}$ be vectors with supports matching $G$ in general position which span a space $\\mc{V}$. ... By the closure under union, it suffices to prove the statement in the case when $J \\subseteq \\Gamma(I)$. Fix $j_0 \\in J$ and let $J^\\prime = J\\setminus\\{j_0\\}$. Since $|\\Gamma_J(I^\\prime)| > |I^\\prime|$ we have $|\\Gamma_{J^\\prime}(I^\\prime)| \\geq |I^\\prime|$ for every $I^\\prime \\subseteq I$. So there is a matching from $I$ to some subset $J^{\\prime\\prime} \\subseteq J^\\prime$ where $|J^{\\prime\\prime}| = |I|$, and the matrix $C_{I,J^{\\prime\\prime}}$ is of full rank since the $\\cc_j$s are in general position. Let $\\pi(\\cc)$ denote the restriction of a vector $\\cc$ onto coordinates in $I$. Since $C_{I,J^{\\prime\\prime}}$ is invertible, the row vectors $\\{\\pi(\\cc_j)\\}_{j \\in J^{\\prime\\prime}}$ have full rank. Note that $\\pi(\\cc_{j_0})$ is not a zero vector since $j_0 \\in \\Gamma(I).$ So there exist $\\{\\mu_j\\}$ for $j \\in J$ which are not all $0$ and $$\\pi(\\cc_{j_0}) = \\sum_{j \\in J^{\\prime\\prime}}\\mu_j\\pi(\\cc_j).$$"
@@ -48211,6 +48106,18 @@
   "A7326.claim_5": {
    "original": "If k ≥ 6 then 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8. Moreover χ_ρ^{2,2}(S^k) = 6 for k=2, and = 7 for k ∈ {3,4,5}.",
    "plain": "三条合取：(1) 每个 k ≥ 6 都存在 8 色 (2,2)-packing 着色且不存在 6 色着色，即 7 ≤ χ_ρ^{2,2}(S^k) ≤ 8；(2) χ_ρ^{2,2}(S^2) 恰为 6；(3) k = 3,4,5 时 χ_ρ^{2,2}(S^k) 恰为 7。s_i = 2 + ⌊(i-1)/2⌋。"
+  },
+  "A3244s17.claim_1": {
+   "original": "In fact, for $n\\ge n_0$ W_{9 n}\\equiv\\begin{cases} (-1)^n\\pmod{3^{\\frac{3 n_0-1}{2}}}&\\text{if $n_0$ is odd}; (-1)^n\\pmod{3^{\\frac{3 n_0}{2}-1}}&\\text{if $n_0$ is even}. \\end{cases}"
+  },
+  "A3244s37.claim_1": {
+   "original": "\\sum_{k=0}^{n-1}\\binom{3 n+1}{3 k+2}(-1)^{k}=\\begin{cases} (-1)^{\\frac{n+1}{2}}16\\cdot 3^{\\frac{3 n-1}{2}}&\\text{$n$ is odd}; 0&\\text{$n$ is even}. \\end{cases}"
+  },
+  "A3306s18.claim_1": {
+   "original": "In fact, for $n\\ge n_0$ W_{9 n+3}\\equiv\\begin{cases} (-1)^{n-1}\\pmod{3^{\\frac{3 n_0+1}{2}}}&\\text{if $n_0$ is odd}; (-1)^{n-1}\\pmod{3^{\\frac{3 n_0}{2}}}&\\text{if $n_0$ is even}. \\end{cases}"
+  },
+  "A3308s11.claim_1": {
+   "original": "=\\int_0^\\infty u\\Biggl(\\sum_{i=1}^{m}\\frac{1}{e^{u/\\alpha_i}-1} +\\sum_{j=1}^{n}\\frac{1}{e^{u/\\beta_j}-1} -\\rho\\sum_{i=1}^{m}\\sum_{j=1}^{n}\\frac{1}{e^{u/\\lambda_{ij}}-1}\\Biggr)e^{-tu}\\td u \\to0,\\quad t\\to0."
   }
  }
 }

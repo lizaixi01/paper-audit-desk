@@ -14679,37 +14679,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean filter sums use (1 + ωc^j)^(3n) in both 1/3 * ∑_{j<3} ωc^(2j) * (1 + ωc^j)^(3n) and -8/3 * ∑_{j<3} ωc^j * (1 + ωc^j)^(3n); the paper's Theorem 4 proof (the N=3n+1 / 3k+2 argument) uses (1 - ω^j)^(3n) in these roots-of-unity filter expressions. With the printed + sign the filter sums do not equal the neighbouring binomial sums or closed forms (e.g. for n=1,2), whereas with the paper's - sign they do.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_37` asserts the special values `stepsL 3 2 (3*(2*q+1)+1) = -48 * (-27:ℤ)^q` and `stepsL 3 2 (3*(2*q)+1) = 0`, whereas `claim_1` asserts general `n ≥ 1` identities for binomial tops `3*n` with residues `3*k+1` and ",
-     "unsolved goals\ncase mp\nh : Audit.A3244.claim_37\nh0 : Audit.A3244.stepsL 3 2 (3 * (2 * 0 + 1) + 1) = -48 * (-27) ^ 0 ∧ Audit.A3244.stepsL 3 2 (3 * (2 * 0) + 1) = 0\nheq : ∑ x ∈ Finset.range 2, ↑(Nat.choose 4 (3 * x + 2)) * (-1) ^ x = -48\n⊢ Audit.A3244s37.claim_1",
-     "unsolved goals\nh : Audit.A3244s37.claim_1\nh1 :\n  ∑ k ∈ Finset.range 1, ↑((3 * 1).choose (3 * k + 1)) * (-1) ^ (↑k - 1) =\n      1 / 3 * ∑ j ∈ Finset.range 3, Audit.A3244s37.ωc ^ (2 * j) * (1 + Audit.A3244s37.ωc ^ j) ^ (3 * 1) ∧\n    1 / 3 * ∑ j ∈ Finset.range 3, Audit.A3244s37.ωc ^ (2 * j) * (1 + Audi"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "The first asserts `∀ q : ℕ, stepsL 3 2 (3*(2*q+1)+1) = -48 * (-27:ℤ)^q ∧ stepsL 3 2 (3*(2*q)+1) = 0`. The second instead asserts, under `∀ n : ℕ, 1 ≤ n`, a chain of identities involving `Nat.choose (3 * n) (3 * k + 1)` and `Nat.choose (3 * n) (3 * k + 2)` with sign `(-1 : ℂ) ^ ((k : ℤ) - 1)`; its binomial upper index is `3 * n`, not `3 * n + 1`.",
-      "why": "The paper's N=3n+1, 3k+2 alternating binomial sum equals 6*(-27)^q when n=2q+1 and 0 when n=2q. The first has the correct summand and index but the wrong constant -48, while the second changes both the upper index and the sign; its first equality already fails at n=1, reading -3=3.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First: 'stepsL 3 2 (3*(2*q+1)+1) = -48 * (-27:ℤ)^q ∧ stepsL 3 2 (3*(2*q)+1) = 0' for the plain sum '∑ k ∈ range (N/d+1), (N.choose (d*k+r):ℤ) * (-1)^k'; second: '∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = ... ∧ ∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 2) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) * 8 = -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) ∧ ... = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))' — different N (3n+1 vs 3n), different residues/form, sign (-1)^{k-1} and factor 8, and complex root-of-unity RHS.",
-      "why": "The paper's Theorem 4 proof gives the 3n root-of-unity identities for 3k+1 and 3k+2 with n≥1, (-1)^{k-1} and the factor 8 on the 3k+2 sum, as in the second statement. The first omits that -8/sign factor and asserts the plain 3n+1 sum equals -48*(-27)^q (at q=0 it is 6, not -48; the correct plain value is 6*(-27)^q).",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
    }
   },
   "A3244.claim_52": {
@@ -38976,9 +38945,6 @@
   "A3680s32.claim_1": {
    "original": "Since $C_{I,J^{\\prime\\prime}}$ is invertible, the row vectors $\\{\\pi(\\mathbf{c}_j)\\}_{j \\in J^{\\prime\\prime}}$ have full rank. Note that $\\pi(\\mathbf{c}_{j_0})$ is not a zero vector since $j_0 \\in \\Gamma(I).$ So there exist $\\{\\mu_j\\}$ for $j \\in J$ which are not all $0$ and $$\\pi(\\mathbf{c}_{j_0}) = \\sum_{j \\in J^{\\prime\\prime}}\\mu_j\\pi(\\mathbf{c}_j).$$"
   },
-  "A3306s20.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
-  },
   "A3443s29.claim_1": {
    "original": "Let $q=2$, $m=42$ and $N=7^2=49$. Then the set $\\C(r,N)$ in (\\ref{eqn-irrecode}) is a $[89756051247, 42, 44877307904]$ code over $\\gf(2)$ with the weight distribution $$1+ x^{44877307904} + 3x^{44877832192} + 21x^{44877979648} + 21x^{44878086144} +3x^{44878356480}.$$"
   },
@@ -39188,9 +39154,6 @@
      "at": "2026-12-17T04:05:27Z"
     }
    ]
-  },
-  "A3244s21.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
   },
   "A4253.claim_31": {
    "original": "In the proofs of Theorem~\\ref{thm:Sz} and Corollary~\\ref{cor:Sz-strong}, and frequently in later sections, we shall need various estimates on binomial coefficients, which we list here for future reference. Let $a$, $b$, and $c$ be integers satisfying $a \\ge b \\ge c \\ge 0$. Then the following inequalities hold:\n\n\\begin{minipage}{0.45\\textwidth} \n  \\begin{align}\n    \\label{eq:binomial-1}\n    \\binom{a}{b} & \\le \\bigg( \\frac{ea}{b} \\bigg)^b, \\\\",
@@ -39413,9 +39376,6 @@
   },
   "A3561s10.claim_1": {
    "original": "Suppose $I$ is a square-free monomial ideal in $S = K[x_1,\\dots,x_r, y_1, \\dots, y_s]$ such that $I=I_1S + I_2S$, where $I_1 \\subset S_1 = K[x_1, \\dots, x_r]$ and $I_2 \\subset S_2 = K[y_1, \\dots, y_s]$. Then ${\\mathfrak p}\\in \\Ass (S/I^t)$ if and only if ${\\mathfrak p}={\\mathfrak p}_1S + {\\mathfrak p}_2S$, where ${\\mathfrak p}_1 \\in \\Ass (S_1/I_1^{t_1})$ and ${\\mathfrak p}_2 \\in \\Ass (S_2/I_2^{t_2})$ with $(t_1-1) + (t_2-1) = t-1$."
-  },
-  "A1725s1.claim_1": {
-   "original": "For nonnegative integers $p$ and $q$ with $2q \\leq p(p-1)$ and $0 \\leq x \\leq p-1$, the function $f(x)=(x-1) / 2+\\sqrt{2 q-p x+(1+x)^{2} / 4}$ is decreasing with respect to $x$."
   },
   "A4267.claim_2": {
    "original": "\\begin{theorem}[Near-optimal multilinear restriction]\\label{restthm}\nFor each $\\epsilon> 0$, $q\\geq\\tfrac{2d}{d-1}$ and\n$p'\\leq \\tfrac{d-1}{d}q$, there exists a constant $C$,\ndepending only on $A$, $\\nu$, $\\epsilon$,\n$d$, $p$ and $q$, for which\n$$\n\\Bigl\\|\\prod_{j=1}^{d}\\ex_{j}g_{j}\\Bigr\\|_{L^{q/d}(B(0,R))}\\leq C\nR^{\\epsilon}\\prod_{j=1}^{d} \\|g_{j}\\|_{L^p(U_j)}\n$$\nfor all $g_{j}\\in L^p(U_j)$, $1\\leq j\\leq d$,\nand all $R\\geq 1$.\n\\end{theorem}",
@@ -43485,9 +43445,6 @@
     }
    }
   },
-  "A3306s37.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
-  },
   "A5249.claim_1": {
    "original": "\\begin{theorem} \\label{adaptive}\nLet $\\nu_i = \\displaystyle\\lim_{\\tau \\rightarrow \\infty} \\ell_{i,\\tau}$, $\\displaystyle\\bar{\\gamma}(t) = \\max_{i=1,\\dots,n} \\gamma_i(t)$ and \n\\begin{align*}\nz &=  2 \\lceil \\log_2(n) \\rceil   \\, \\max_{i=2,\\dots,n}  i \\, ( 1 + \\bar{\\gamma}^{-1} \\left(\\tfrac{ \\nu_{i} - \\nu_1 }{2} \\right) )  \\\\\n&\\leq 2 \\lceil \\log_2(n) \\rceil  \\big( n + \\sum_{i=2,\\dots,n}  \\bar{\\gamma}^{-1} \\left( \\tfrac{  \\nu_i  -\\nu_1 }{2} \\right) \\big).\n\\end{align*} \nIf the budget $B>z$ then the best arm is returned from the algorithm. \n\\end{theorem}",
    "plain": "设共有 n ≥ 2 条臂，第 i 条臂的损失序列 ℓ_{i,t}（t ≥ 1）收敛到极限 ν_i，按第 3.1 节全局约定 ν_1 < ν_2 ≤ … ≤ ν_n。γ_i(t) 为满足 ∀ t ≥ 1, |ℓ_{i,t} - ν_i| ≤ γ_i(t) 的逐点最小非递增函数，γ̄(t) = max_i γ_i(t)，γ̄^{-1}(α) = min { t ≥ 1 : γ̄(t) ≤ α }。按图 2 的 Successive Halving 算法（每轮按当前剩余臂数 |S_k| 取 r_k = ⌊B / (|S_k| ⌈log_2 n⌉)⌋、累计 R_k = ∑_{j=0}^k r_j，按 ℓ_{i,R_k} 排序并保留满足 ℓ_{i,R_k} ≤ ℓ_{σ_k(⌊|S_k|/2⌋),R_k} 的臂；原文图 2 中 ℓ_{σ_k(i),R_k} 显然是 ℓ_{i,R_k} 的写法笔误，⌊|S_k|/2⌋ 与 ≤ 均照印刷版原样保留），命题断言两件事：(1) z = 2⌈log_2 n⌉ max_{i=2..n} i(1 + γ̄^{-1}((ν_i - ν_1)/2)) ≤ 2⌈log_2 n⌉(n + ∑_{i=2}^n γ̄^{-1}((ν_i - ν_1)/2))；(2) 若预算 B > z，则算法最终输出最优臂（S_{⌈log_2 n⌉} = {1}）。注：印刷版存在多处疑似问题——包括 (1) 中系数 i 应为 i-1（n=2 时已有 2·f(2) > f(2)）、γ̄^{-1} 用 ≤ 定义导致平台期失效，以及图 2 用 ⌊|S_k|/2⌋ 在非 2 的幂的 n 上会减到空集，均按印刷版原样保留。",
@@ -47207,6 +47164,18 @@
   "A7341.claim_6": {
    "original": "$\\mathcal{C}_{r_{1}r_{2}r_{3}}$ is an MDS symbol-pair codes over ${\\Bbb F}_{p}$, if one of the following two conditions is true: (1) $r_{1}\\le 5$, $0\\le r_{2}-r_{3}\\le 1$ and ${r_{1}} = r_{2}+r_{3}$; (2) $r_{1}< 5$, $0\\le r_{2}-r_{3}\\le 1$ and ${r_{1}} = r_{2}+r_{3}+1$.",
    "plain": "取奇素数 p，ω 为 F_p 的本原三次单位根，r_i≤p-1 且 p-1≥r1≥r2≥r3≥0，C_{r1r2r3} 是 F_p[x]/(x^{3p}-1) 中由 (x-1)^r1(x-ω)^r2(x-ω^2)^r3 生成的循环码。若 r1≤5、r2-r3 为 0 或 1 且 r1=r2+r3，或 r1<5、r2-r3 为 0 或 1 且 r1=r2+r3+1，则 C 是 MDS 符号对码：最小符号对距离为 r1+r2+r3+2，码字数为 p 的 3p-(r1+r2+r3) 次幂。"
+  },
+  "A1725s1.claim_1": {
+   "original": "For nonnegative integers \\(p,q\\) with \\(2q\\le p(p-1)\\), \\(f(x)=(x-1)/2+\\sqrt{2q-px+(1+x)^2/4}\\) is decreasing on \\(0\\le x\\le p-1\\)."
+  },
+  "A3244s21.claim_1": {
+   "original": "When $n=1$, we have $W_{15}=-136085041\\equiv 8\\pmod{3^3}$. … W_{9 n+6}\\equiv-1-24-3\\equiv -1\\pmod{3^3}\\,."
+  },
+  "A3306s20.claim_1": {
+   "original": "By Theorem \\ref{prop:ex3} (i), for $n\\ge 2$, we have … W_{9 n+3}=-\\sum_{k=0}^{3 n+1}\\binom{9 n+3}{3 k}W_{3 k}"
+  },
+  "A3306s37.claim_1": {
+   "original": "\\sum_{k=0}^{n-1}\\binom{3 n+1}{3 k+2}(-1)^{k}=\\begin{cases} (-1)^{\\frac{n+1}{2}}16\\cdot 3^{\\frac{3 n-1}{2}}&\\text{$n$ is odd}; 0&\\text{$n$ is even}. \\end{cases}"
   }
  }
 }

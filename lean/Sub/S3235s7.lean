@@ -6,35 +6,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S3235s7
 
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A3235.claim_7 ↔ Audit.A3235s7.claim_1 := by
-  have hfalseA : ¬ Audit.A3235.claim_7 := by
-    intro hclaim
-    have h := (hclaim 1 1 (fun _ _ => (1 : ℝ)) (by intro i j; norm_num) 1 2 one_pos (by norm_num)).1 0
-    have heq := h.1
-    simp only [Audit.A3235.bh, Audit.A3235.rowMass, Fin.sum_univ_one, div_one] at heq
-    have hexp : Real.exp 1 < Real.exp 2 := Real.exp_strictMono (by norm_num)
-    have hpos : (0 : ℝ) < Real.exp 1 - 1 := by
-      have h1 : (1 : ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr one_pos
-      linarith
-    have hlt : 1 / (Real.exp 2 - 1) < 1 / (Real.exp 1 - 1) :=
-      one_div_lt_one_div_of_lt hpos (by linarith)
-    linarith
-  have hfalseS : ¬ Audit.A3235s7.claim_1 := by
-    intro hclaim
-    have h := hclaim 1 1 2 1 (fun _ _ => (1 : ℝ)) (by norm_num) one_pos (by intro i j; norm_num)
-    have h1 := h.1
-    simp only [Fin.sum_univ_one, div_one] at h1
-    have hexp : Real.exp 1 < Real.exp 2 := Real.exp_strictMono (by norm_num)
-    have hpos : (0 : ℝ) < Real.exp 1 - 1 := by
-      have hh1 : (1 : ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr one_pos
-      linarith
-    have hlt : 1 / (Real.exp 2 - 1) < 1 / (Real.exp 1 - 1) :=
-      one_div_lt_one_div_of_lt hpos (by linarith)
-    linarith
+  unfold Audit.A3235.claim_7 Audit.A3235s7.claim_1 Audit.A3235.positiveGrid Audit.A3235.rowMass Audit.A3235.colMass Audit.A3235.bh Audit.A3235s7.h
   constructor
-  · intro h
-    exact absurd h hfalseA
-  · intro h
-    exact absurd h hfalseS
+  · intro h m n hm hn x y hx hy L hL
+    letI : NeZero m := ⟨Nat.ne_of_gt hm⟩
+    letI : NeZero n := ⟨Nat.ne_of_gt hn⟩
+    exact h m n L hL x y hx hy
+  · intro h m n _ _ L hL x y hx hy
+    exact h m n (NeZero.pos m) (NeZero.pos n) x y hx hy L hL
 
 end Sub.S3235s7

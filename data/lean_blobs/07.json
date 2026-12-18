@@ -14698,36 +14698,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean claim_1 states exact equalities in \\mathbb{C} for every n\\ge 1 involving binomial sums and \\omega_c=( -1+\\sqrt{-3})/2. The printed Theorem 4 / \\ref{th:9} in 'Congruence properties' states congruences for the Lehmer-Euler numbers, e.g. W_{9n+3}\\equiv(-1)^{n-1}\\pmod{3^3} for n\\ge 0, with W_n defined in the Introduction by \\sum W_n t^n/n! = 3/(e^t+e^{\\omega t}+e^{\\omega^2 t}). The Lean statement never mentions W_{9n+3}, \\mathcal W, or a congruence.\n- The higher-power assertion located by the quotation, for n\\ge n_0, has modulus depending on n_0 and its parity: \\pmod{3^{(3n_0+1)/2}} if n_0 is odd and \\pmod{3^{3n_0/2}} if n_0 is even, concluding W_{9n+3}\\equiv(-1)^{n-1}. Lean claim_1 has no n_0, no parity case split, no modulus/power of 3, and no hypothesis n\\ge n_0; instead it universally quantifies 1\\le n. Thus both the hypotheses and the conclusion are changed/missing.\n- Lean claim_1's conclusion is a conjunction of five exact complex equalities, including \\sum_{k<n}\\binom{3n}{3k+1}(-1)^{k-1}=\\frac13\\sum_{j<3}\\omega_c^{2j}(1+\\omega_c^j)^{3n} and the analogous 3k+2 identity multiplied by 8. The paper's printed result in \\ref{th:9} is the congruence for W_{9n+3} (and companions for W_{9n}, W_{9n+6}) modulo 3^3, not these stated exact equalities for all n\\ge1; part of the printed conclusion is therefore replaced by a different assertion.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The left statement asserts a modular congruence `W (9*n+3) ≡ -(-1:ℤ)^n [ZMOD 3^((3*n₀+1)/2)]` under `n₀ ≤ n`, while the right instead asserts a conjunction of exact complex binomial-sum identities under the unrelated hyp",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The two statements do not even talk about the same objects. claim_18 is a 3-adic congruence for the Lehmer–Euler number: \"∀ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → W (9*n+3) ≡ -(-1:ℤ)^n [ZMOD 3^((3*n₀+1)/2)]\" (index 9n+3, an extra universally quantified n₀ ≤ n, modulus 3^((3*n₀+1)/2), values in ℤ). claim_1 has no W, no congruence and no modulus at all; it is a conjunction of five equalities in ℂ about binomial sums of index 3n: \"∀ n : ℕ, 1 ≤ n → (∑ k ∈ Finset.range n, (Nat.choose (3 * n) (3 * k + 1) : ℂ) * (-1 : ℂ) ^ ((k : ℤ) - 1) = 1 / 3 * ∑ j ∈ Finset.range 3, ωc ^ (2 * j) * (1 + ωc ^ j) ^ (3 * n) ∧ … ∧ -8 / 3 * ∑ j ∈ Finset.range 3, ωc ^ j * (1 + ωc ^ j) ^ (3 * n) = -8 * (3 : ℂ) ^ (n - 1) * (ωc * (-s3) ^ n + ωc ^ 2 * s3 ^ n))\". Hypothesis: \"n₀ ≤ n\" (two quantified naturals) versus \"1 ≤ n\" (one); conclusion: \"[ZMOD 3^((3*n₀+1)/2)]\" versus \"= … : ℂ\".",
-      "why": "The paper's Theorem 4 assertion for W_{9n+3} is an integer congruence with sign (-1)^{n-1} = -(-1)^n modulo a power of 3, and claim_18's W is exactly the paper's generating-function number (∑ t^{3l}/(3l)!)⁻¹, so only it states that assertion. claim_1 merely re-encodes root-of-unity evaluations of binomial sums over 3n (with an 8-factor) that are auxiliary computations inside the proof — it asserts no congruence for W_{9n+3} whatsoever.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3306.claim_18 asserts `∀ n₀ n : ℕ, n₀ ≤ n → W (9*n+3) ≡ -(-1:ℤ)^n [ZMOD 3^((3*n₀+1)/2)]`. Audit.A3306s18.claim_1 instead asserts `∀ n : ℕ, 1 ≤ n →` a conjunction of complex binomial-sum/root-of-unity identities, beginning `∑ k ∈ Finset.range n, Nat.choose (3*n) (3*k+1) * (-1)^(k-1) = 1/3 * ∑ j ∈ Finset.range 3, ωc^(2*j)*(1+ωc^j)^(3*n)`. Thus the first concerns a congruence for W with two indices and a variable modulus, whereas the second concerns finite complex sums with one index and no W or n₀.",
-      "why": "The printed paper gives only the modulo 3^3 assertion for W_{9n+3} in Theorem th:9, whose proof is marked omitted; it contains neither the variable-modulus n₀ statement nor the displayed root-of-unity chain. The first fails at n=n₀=3, since W_{30}≡82 rather than 1 modulo 243, and the second fails at n=1, where its first equality reads -3=3.",
-      "provider": "step",
-      "model": "step-5"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
    }
   },
   "A3306.claim_87": {
@@ -35646,9 +35616,6 @@
     }
    }
   },
-  "A2389s2.claim_1": {
-   "original": "We use, for $|t|\\le 0.1$, the formula $(1+t)^\\frac12=1+\\frac{t}{2}+R(t)$, $R(t,\\theta)=-\\frac{(1-\\theta)t^2}{8(1+\\theta t)^\\frac32}$, $0<\\theta<1$. We shall consider the remainder term $R_1(t,\\theta)=-\\dfrac{t^2(1-\\theta)}{8(1+\\theta tT)^\\frac32}$ as a function of $\\theta$. We have $$\\frac{\\partial R_1(t,\\theta)}{\\partial\\theta}=\\frac{((3-\\theta)t+2)t^2}{16(1+\\theta t)^\\frac52}>0.$$"
-  },
   "A3559s3.claim_1": {
    "original": "The Wronskian determinant of the two solutions is\n\\begin{equation}\\label{bosQQ}\nu^L\\propto W^+\\widetilde W^--W^-\\widetilde W^+\\,,\n\\end{equation}\nwhereas $T$ can be found as $T\\propto W^{++}\\widetilde W^{--}-W^{--}\\widetilde W^{++}$. The solution $\\widetilde W$ is not guaranteed to be a polynomial but it {\\it should be a polynomial} for all physical cases. This requirement automatically implies that $T$ is a polynomial and hence it implies \\eqref{Remainder2}."
   },
@@ -36514,9 +36481,6 @@
   },
   "A3234s6.claim_1": {
    "original": "For all $d\\geq 2$ and $1\\leq t\\leq d-1$, $F_d(t) = \\frac{t (d - 1)}{M_{K_{d,d}}}\\sum_{\\ell=t-1}^{d-2}\\frac{(d-1-t)!}{(\\ell+1-t)!}\\lambda^{d-\\ell}M_{K_{\\ell,\\ell}}$."
-  },
-  "A3244s27.claim_1": {
-   "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
   },
   "A2787s11.claim_1": {
    "original": "When $\\mu=6$ in Theorem \\ref{th-mp}, we have\n\\begin{align*}\n&s_p^{(6)}(a_1,\\dots,a_k)\\\\\n&=\\frac{1}{7 a_1}\\sum_{i=1}^{a_1-1}\\bigl(m_i^{(p)}\\bigr)^7-\\frac{1}{2}\\sum_{i=1}^{a_1-1}\\bigl(m_i^{(p)}\\bigr)^6+\\frac{a_1}{2}\\sum_{i=1}^{a_1-1}\\bigl(m_i^{(p)}\\bigr)^5-\\frac{a_1^3}{6}\\sum_{i=1}^{a_1-1}\\bigl(m_i^{(p)}\\bigr)^3\\\\\n&\\quad +\\frac{a_1^5}{42}\\sum_{i=1}^{a_1-1}m_i^{(p)}\\,.\n\\end{align*}"
@@ -42830,6 +42794,12 @@
   "A7347.claim_1": {
    "original": "Let x ≥ x0, k ≥ 3 be a fixed integer, A, b1, b be arbitrary fixed positive numbers, 1 ≤ q ≤ ℒ^b, α = a/q + λ, (a,q) = 1, |λ| ≤ 1/(qτ), τ = y^{2k−1}/x^{k−1} ℒ^{−b1}. Then for λ ≤ (2πk²x^{k−2}y²)^{−1} and y ≥ x^{5/8} ℒ^{1.5A+0.25b+18} the equality S_k(α;x,y) = (1/φ(q)) Σ_{n=1,(a,q)=1}^q e(an^k/q) ∫_{x−y}^x e(λu^k)du + O(y ℒ^{−A}) holds, and for λ > (2πk²x^{k−2}y²)^{−1} and y ≥ x^{1−1/(2k−1+η_k)} ℒ^{c_k}, where η_k = 2/(4k−5+2√((2k−2)(2k−3))), c_k = (2A+22+(2√(2k−3)/√(2k−2)−1)b1)/(2√((2k−2)(2k−3))−(2k−3)), the estimate S_k(α;x,y) ≪ y ℒ^{−A} holds.",
    "plain": "主定理，两条结论合写为一个命题。设 k≥3、A,b,b1>0、x≥x0、1≤q≤L^b、a 与 q 互素、α=a/q+λ、|λ|≤1/(qτ)、τ=y^{2k−1}/x^{k−1}·L^{−b1}（L=ln(xq)）。第一条：若 λ≤(2πk²x^{k−2}y²)^{−1} 且 y≥x^{5/8}L^{1.5A+0.25b+18}，则 S_k(α;x,y) 与 (1/φ(q))·(Σ_{n=1}^{q} e(an^k/q))·(∫_{x−y}^{x}e(λu^k)du) 之差不超过 C·y·L^{−A}。第二条：若 λ>(2πk²x^{k−2}y²)^{−1} 且 y≥x^{1−1/(2k−1+η_k)}L^{c_k}，则 |S_k(α;x,y)|≤C·y·L^{−A}。读法：(1) L 取 ln(xq)；(2) 印刷版主项求和下标写的是 (a,q)=1，这与本定理前提重复，疑为 (n,q)=1 之误；按 as_printed 规则照印刷版写，即在 (a,q)=1 恒成立时对 n=1..q 全和，plain 在此说明疑似笔误与本意；(3) O(·) 的常数与 x0 只依赖固定的 k,A,b,b1，用存在量词 ∃x0 C 加 1<x0、0≤C 表达；(4) S_k 按 x−y<n≤x 对 n∈ℕ 求和，Λ 为 von Mangoldt 函数，e(t)=exp(2πit)；(5) 原文 λ≤… 与 λ>… 两段合起来覆盖所有 λ，命题按此分两段。"
+  },
+  "A2389s2.claim_1": {
+   "original": "∂R₁(t,θ)/∂θ = (((3−θ)t+2)t²)/(16(1+θt)^{5/2}) > 0; with |t|≤0.1 and 0<θ<1."
+  },
+  "A3244s27.claim_1": {
+   "original": "by setting $x=-1$ we have … \\sum_{k=0}^{n-1}\\binom{3 n}{3 k+1}(-1)^{k-1}=\\frac{1}{3}\\sum_{j=0}^2\\omega^{2 j}(1+\\omega^j)^{3 n}"
   }
  }
 }
