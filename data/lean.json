@@ -331197,8 +331197,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -331227,15 +331227,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\n\ndef analyze_law(dist, u):\n    assert Fraction(0) < u < Fraction(1)\n    assert sum(m for _, m, _ in dist) == Fraction(1)\n    assert sum(y for _, _, y in dist) == u\n    for p, m, y in dist:\n        assert Fraction(0) <= p <= Fraction(1)\n        assert Fraction(0) <= y <= m\n    avg = sum(p * m for p, m, _ in dist)\n    hit = sum(p * y for p, _, y in dist)\n    fp = (avg - hit) / (Fraction(1) - u)\n    fnr = (u - hit) / u\n    # gap in the Lean statement is the supremum of signed discrepancy\n    # over 0<=test function<=1. For distinct support scores its maximum\n    # is the sum of positive discrepancies (choose the indicator).\n    assert len({p for p,_,_ in dist}) == len(dist)\n    gap = sum(max(Fraction(0), y - p * m) for p, m, y in dist)\n    return {\"u\": u, \"avg\": avg, \"hit\": hit, \"fp\": fp, \"fnr\": fnr, \"gap\": gap}\n\ndef check_price(pr):\n    a, b = pr\n    assert a >= 0 and b >= 0 and (a > 0 or b > 0)\n\ndef cost(pr, st):\n    return pr[0] * st[\"fp\"] + pr[1] * st[\"fnr\"]\n\ndef equal_cost(pair, s1, s2):\n    return cost(pair[0], s1) == cost(pair[1], s2)\n\nu1, u2 = Fraction(1, 3), Fraction(2, 3)\nh1 = analyze_law([(u1, Fraction(1), u1)], u1)\nh2 = analyze_law([(u2, Fraction(1), u2)], u2)\nassert h1[\"gap\"] == 0 and h2[\"gap\"] == 0\nassert h1[\"u\"] != h2[\"u\"]\n\nc = ((Fraction(2), Fraction(0)), (Fraction(1), Fraction(0)))\nd = ((Fraction(0), Fraction(1)), (Fraction(0), Fraction(2)))\nfor pair in (c, d):\n    check_price(pair[0])\n    check_price(pair[1])\n\nassert equal_cost(c, h1, h2)\nassert equal_cost(d, h1, h2)\n\nx = h1\ny = analyze_law([(Fraction(1), Fraction(2, 3), Fraction(2, 3)), (Fraction(2, 3), Fraction(1, 3), Fraction(0))], u2)\nassert x[\"u\"] == u1 and y[\"u\"] == u2\nassert equal_cost(c, x, y) != equal_cost(d, x, y)\n\nperfect1 = (h1[\"fp\"] == 0 and h1[\"fnr\"] == 0)\nperfect2 = (h2[\"fp\"] == 0 and h2[\"fnr\"] == 0)\nassert not (perfect1 and perfect2)\n\nprint(\"h1:\", h1)\nprint(\"h2:\", h2)\nprint(\"distinct_witness:\", equal_cost(c, x, y), equal_cost(d, x, y))\nprint(\"perfect:\", perfect1, perfect2)\nprint(\"CONFIRMED\")\n",
+     "output": "h1: {'u': Fraction(1, 3), 'avg': Fraction(1, 3), 'hit': Fraction(1, 9), 'fp': Fraction(1, 3), 'fnr': Fraction(2, 3), 'gap': Fraction(0, 1)}\nh2: {'u': Fraction(2, 3), 'avg': Fraction(2, 3), 'hit': Fraction(4, 9), 'fp': Fraction(2, 3), 'fnr': Fraction(1, 3), 'gap': Fraction(0, 1)}\ndistinct_witness: True False\nperfect: False False\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 1 (also restated in S5.1)：两组基率不同，均已校准，同时满足两种不同的等成本约束，则两组两类错误率都为零。按 S5.1 用约束不等价定义不同，按式 (2) 允许权重随组改变。Law 用分数分布 m 和正类子测度 y 表示任意分数与标签的联合分布。条件错误率有定义要求 0<μ<1。",
+    "fact": "令两组基率分别为 1/3 和 2/3，两个分类器均恒定预测各自基率，满足严格校准 (gap=0) 及两条不同等成本约束 2·FP₁=FP₂ 和 FN₁=2·FN₂，但 FP₁=1/3、FP₂=2/3 均非完美分类器。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3066.claim_2": {
    "id": "A3066.claim_2",
@@ -332152,8 +332153,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -332189,15 +332190,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\n\ndef analyze_law(dist, u):\n    assert Fraction(0) < u < Fraction(1)\n    assert sum(m for _, m, _ in dist) == Fraction(1)\n    assert sum(y for _, _, y in dist) == u\n    for p, m, y in dist:\n        assert Fraction(0) <= p <= Fraction(1)\n        assert Fraction(0) <= y <= m\n    avg = sum(p * m for p, m, _ in dist)\n    hit = sum(p * y for p, _, y in dist)\n    fp = (avg - hit) / (Fraction(1) - u)\n    fnr = (u - hit) / u\n    # gap in the Lean statement is the supremum of signed discrepancy\n    # over 0<=test function<=1. For distinct support scores its maximum\n    # is the sum of positive discrepancies (choose the indicator).\n    assert len({p for p,_,_ in dist}) == len(dist)\n    gap = sum(max(Fraction(0), y - p * m) for p, m, y in dist)\n    return {\"u\": u, \"fp\": fp, \"fnr\": fnr, \"gap\": gap}\n\ndef check_price(pr):\n    a, b = pr\n    assert a >= 0 and b >= 0 and (a > 0 or b > 0)\n\ndef cost(pr, st):\n    return pr[0] * st[\"fp\"] + pr[1] * st[\"fnr\"]\n\ndef equal_cost(pair, s1, s2):\n    return cost(pair[0], s1) == cost(pair[1], s2)\n\nD = 2\nM = Fraction(2)\nassert D > 0\n\nu1, u2 = Fraction(1, 3), Fraction(2, 3)\nh1 = analyze_law([(u1, Fraction(1), u1)], u1)\nh2 = analyze_law([(u2, Fraction(1), u2)], u2)\nc = ((Fraction(2), Fraction(0)), (Fraction(1), Fraction(0)))\nd = ((Fraction(0), Fraction(1)), (Fraction(0), Fraction(2)))\nfor pair in (c, d):\n    check_price(pair[0])\n    check_price(pair[1])\n\nb, e = Fraction(0), Fraction(0)\nassert h1[\"u\"] != h2[\"u\"]\nassert h1[\"gap\"] <= b and h2[\"gap\"] <= b\nassert abs(cost(c[0], h1) - cost(c[1], h2)) <= e\nassert abs(cost(d[0], h1) - cost(d[1], h2)) <= e\n\nx = h1\ny = analyze_law([(Fraction(1), Fraction(2, 3), Fraction(2, 3)), (Fraction(2, 3), Fraction(1, 3), Fraction(0))], u2)\nassert equal_cost(c, x, y) != equal_cost(d, x, y)\n\nentries = [\n    Fraction(0), Fraction(1), -u1 / (1 - u1), -u2 / (1 - u2),\n    c[0][0], c[0][1], -c[1][0], -c[1][1],\n    d[0][0], d[0][1], -d[1][0], -d[1][1],\n]\nfor val in entries:\n    assert val <= M and (val * D).denominator == 1\n\nm_val = max(2 * b / (1 - u1), 2 * b / (1 - u2), e)\nactual_errs = (h1[\"fp\"], h1[\"fnr\"], h2[\"fp\"], h2[\"fnr\"])\nassert m_val == 0 and all(err > 0 for err in actual_errs)\n\nprint(\"D,M:\", D, M, \"m_val:\", m_val)\nprint(\"actual_errs:\", actual_errs)\nprint(\"CONFIRMED\")\n",
+     "output": "D,M: 2 2 m_val: 0\nactual_errs: (Fraction(1, 3), Fraction(2, 3), Fraction(2, 3), Fraction(1, 3))\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 9：在两组基率不同的背景下，校准差距和两种不同约束的成本差均有给定上界。矩阵 A 每项有公分母 D 且不超过 M，则存在只依赖 D、M 的统一常数同时控制四个错误率。",
+    "fact": "取 D=2、M=2，基率 1/3 与 2/3 的恒定基率预测器配合约束 2·FP₁=FP₂ 和 FN₁=2·FN₂，矩阵所有项以 2 为公分母且不超过 2，δcal=δcost=0 使右端上界对任意 L 均为 0，但两类错误率分别为 1/3 与 2/3。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3066.claim_12": {
    "id": "A3066.claim_12",
@@ -351588,8 +351590,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -351625,15 +351627,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nimport itertools\n\ndef det_exact(mat):\n    n = len(mat)\n    a = [[Fraction(x) for x in row] for row in mat]\n    sign = 1\n    for col in range(n):\n        piv = None\n        for r in range(col, n):\n            if a[r][col] != 0:\n                piv = r\n                break\n        if piv is None:\n            return Fraction(0)\n        if piv != col:\n            a[col], a[piv] = a[piv], a[col]\n            sign = -sign\n        pv = a[col][col]\n        for r in range(col + 1, n):\n            if a[r][col] != 0:\n                factor = a[r][col] / pv\n                for c in range(col, n):\n                    a[r][c] -= factor * a[col][c]\n    res = Fraction(sign)\n    for i in range(n):\n        res *= a[i][i]\n    return res\n\nN = [\n    [1, 0, 1],\n    [1, 1, 0],\n    [0, 1, 1],\n    [0, 0, 0],\n]\nn = len(N)\nm = len(N[0])\nassert n > 0\nfor j in range(m):\n    col = [N[i][j] for i in range(n)]\n    assert col.count(1) == 2 and col.count(0) == n - 2\nassert len({tuple(N[i][j] for i in range(n)) for j in range(m)}) == m\n\ndeg = [[Fraction(sum(N[i])) if i == k else Fraction(0) for k in range(n)] for i in range(n)]\nadj = [[Fraction(0) if i == k else Fraction(sum(N[i][j] * N[k][j] for j in range(m))) for k in range(n)] for i in range(n)]\nQ = [[deg[i][k] + adj[i][k] for k in range(n)] for i in range(n)]\n\nq_det = det_exact(Q)\nlhs = q_det / 4\n\nodd_cycles = []\nfor k in range(3, m + 1, 2):\n    for edges in itertools.combinations(range(m), k):\n        verts = [i for i in range(n) if sum(N[i][j] for j in edges) > 0]\n        if len(verts) != k or any(sum(N[i][j] for j in edges) != 2 for i in verts):\n            continue\n        adj_s = {v: set() for v in verts}\n        for j in edges:\n            u, v = [i for i in range(n) if N[i][j] == 1]\n            adj_s[u].add(v)\n            adj_s[v].add(u)\n        seen = {verts[0]}\n        stack = [verts[0]]\n        while stack:\n            cur = stack.pop()\n            for nxt in adj_s[cur]:\n                if nxt not in seen:\n                    seen.add(nxt)\n                    stack.append(nxt)\n        if len(seen) == k:\n            odd_cycles.append(edges)\n\noc = len(odd_cycles)\nassert not (lhs >= oc)\nprint(\"det(Q):\", q_det, \"det(Q)/4:\", lhs, \"oc(G):\", oc)\nprint(\"CONFIRMED\")\n",
+     "output": "det(Q): 0 det(Q)/4: 0 oc(G): 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 3.6：奇圈按边集去重。原文未假设连通，三角形加孤立点的 Q 行列式为零却有一个奇圈，足以否定整个合取。",
+    "fact": "取 4 阶简单图 G 为三角形与 1 个孤立顶点的不交并，其无符号拉普拉斯矩阵 Q 的第 4 行全零导致 det(Q)=0，故 det(Q)/4 = 0，但 G 中存在 1 个奇圈，违反 det(Q)/4 >= oc(G)。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3104.claim_1": {
    "id": "A3104.claim_1",
@@ -554933,8 +554936,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -554963,15 +554966,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\n\ndef phi(a):\n    if a >= 1:\n        return Fraction(0)\n    if a >= 0:\n        return 1 - a\n    if a >= -1:\n        return 1 + a / 2\n    return Fraction(1, 2)\n\ndef cond_risk(eta, a):\n    return eta * phi(a) + (1 - eta) * phi(-a)\n\ndef opt_cond_risk(eta):\n    return min(cond_risk(eta, Fraction(a)) for a in (-1, 0, 1))\n\ndef opt_cond_risk_minus(eta):\n    pts = (-1, 0) if eta > Fraction(1, 2) else (0, 1)\n    return min(cond_risk(eta, Fraction(a)) for a in pts)\n\nassert phi(0) >= 1\nfor a in (-2, -1, Fraction(-1, 2), 0, Fraction(1, 2), 1, 2):\n    assert phi(Fraction(a)) >= 0\n\n# For every eta in [0,1], the conditional risk is affine\n# between breakpoints -1,0,1 and constant outside. Its\n# unrestricted minimum is min(eta,1-eta)/2; the wrong-sign\n# minimum for eta!=1/2 is max(eta,1-eta)/2. Strict calibration\n# follows for all eta!=1/2. The psi-tilde is theta/2 on [0,1],\n# and its convex lower envelope equals it, so psiInv(0)=0.\nfor k in range(0, 11):\n    eta = Fraction(k, 10)\n    if eta != Fraction(1, 2):\n        r_opt = opt_cond_risk(eta)\n        r_min = opt_cond_risk_minus(eta)\n        assert r_opt < r_min\n        assert r_opt == min(eta, 1 - eta) / 2\n        assert r_min == max(eta, 1 - eta) / 2\n\nfor k in range(0, 11):\n    theta = Fraction(k, 10)\n    eta = (1 + theta) / 2\n    assert opt_cond_risk_minus(eta) - opt_cond_risk(eta) == theta / 2\npsi_inv_0 = Fraction(0)\n\ndef f(x):\n    return Fraction(1) if x == 0 else Fraction(-1)\n\n# Use the finite domain X={0,1} in R and point mass at (0,1).\n# All sets and functions appearing in the two-point calculation\n# are measurable; f is measurable on R and the loss functions\n# here are bounded. Both points lie in each other's unit ball.\nX = (Fraction(0), Fraction(1))\nx0, y0 = Fraction(0), Fraction(1)\neps, lam = Fraction(1), Fraction(1)\nr_phi = phi(f(x0) * y0)\nr_phi_star = Fraction(0)\nassert r_phi == 0 and r_phi_star == 0\n\nx_adv = Fraction(1)\nassert abs(x_adv - x0) <= eps and f(x0) * f(x_adv) <= 0\nball = [xp for xp in X if abs(xp-x0)<=eps]\nbdy_risk = Fraction(f(x0)*y0>0 and any(f(x0)*f(xp)<=0 for xp in ball))\nrob_risk = Fraction(any(f(xp)*y0<=0 for xp in ball))\nnat_risk_star = Fraction(0)  # constant +1 realizes risk 0 on the atom\nsup_bdy_phi = max(phi(f(xp)*f(x0)/lam) for xp in ball)\n\nlhs = rob_risk - nat_risk_star\nmid = psi_inv_0 + bdy_risk\nrhs = psi_inv_0 + sup_bdy_phi\nassert mid > rhs and lhs > rhs\nprint(f'lhs={lhs}, mid={mid}, rhs={rhs}')\nprint('CONFIRMED')\n",
+     "output": "lhs=1, mid=1, rhs=1/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 3.1：按印刷版逐字形式化 Theorem 3.1：对任意维度 d > 0、实例空间 X ⊆ ℝ^d、扰动半径 ε ≥ 0、非负且满足 φ(0) ≥ 1 及分类校准条件的损失函数 φ、X × {-1, 1} 上的概率分布 μ、可测函数 f : ℝ^d → ℝ（边界邻域可测、损失可积）以及 λ > 0（内层上确界有上界且可积），都有两重不等式成立。印刷版存在两处实质性缺陷：(1) 未假设 φ 单调不增（或对 z ≤ 0 有 φ(z) ≥ 1），取连续有界且满足 lim_{x→+∞} φ(x)=0 的分类校准损失 φ_C2（在 z ≤ -1 处取值 1/2 < 1）及处处",
+    "fact": "取一维点质量分布于(0,1)，f(0)=1且x!=0时f(x)=-1，eps=lam=1。取phi在alpha>=1为0、[0,1]为1-alpha、[-1,0)为1+alpha/2、alpha<-1为1/2。该phi非负、phi(0)=1且分类校准，R_phi(f)=R_phi*=0故psi^{-1}(0)=0，但边界风险与鲁棒风险均为1，而上界E[max phi(f(x')f(x)/lam)]仅为1/2，1<=1/2不成立。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3471.claim_3": {
    "id": "A3471.claim_3",
@@ -558662,8 +558666,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "equiv_rescued": "2026-12-15T15:42:42Z",
    "second_redos": 4,
@@ -558700,15 +558704,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "p, m, n = 5, 1, 2\nq = p ** m\nassert p==5 and m>0 and n>0 and n % p != 0\n\nassert all((x * x) % 5 != 2 for x in range(5))\nelems = [(a, b) for a in range(5) for b in range(5)]\n\ndef add(x, y):\n    return ((x[0] + y[0]) % 5, (x[1] + y[1]) % 5)\n\ndef sub(x, y):\n    return ((x[0] - y[0]) % 5, (x[1] - y[1]) % 5)\n\ndef mul(x, y):\n    return ((x[0] * y[0] + 2 * x[1] * y[1]) % 5, (x[0] * y[1] + x[1] * y[0]) % 5)\n\ndef pow_f(x, e):\n    res, base = (1, 0), x\n    while e > 0:\n        if e & 1:\n            res = mul(res, base)\n        base = mul(base, base)\n        e >>= 1\n    return res\n\nzero, one = (0, 0), (1, 0)\nfor x in elems:\n    if x != zero:\n        assert any(mul(x, y) == one for y in elems)\nfq = [x for x in elems if pow_f(x, q) == x]\nassert fq == [(a, 0) for a in range(5)]\n\ndef g(x):\n    return pow_f(x, 3)\n\nassert len({g(x) for x in fq}) == q\n\ndef tr(x):\n    return add(x, pow_f(x, q))\n\nu, c = (1, 0), (2, 0)\nassert len(elems)==q**n and u in fq and u!=zero\nassert c in fq and c != one\n\ndef F(x):\n    return add(mul(u, sub(pow_f(x, q), x)), g(tr(x)))\n\nmax_unif = 0\nfor a in elems:\n    counts = {}\n    for x in elems:\n        val = sub(F(add(x, a)), mul(c, F(x)))\n        counts[val] = counts.get(val, 0) + 1\n    max_unif = max(max_unif, max(counts.values()))\n\nsols = [x for x in elems if sub(F(add(x, (3, 0))), mul(c, F(x))) == (1, 0)]\nassert len(sols) == 3 and max_unif >= 3 and max_unif != 1\nprint(f'p={p}, n={n}, c={c}, a=(3,0), b=(1,0), sols={sols}, c_diff_uniformity={max_unif}')\nprint('CONFIRMED')\n",
+     "output": "p=5, n=2, c=(2, 0), a=(3,0), b=(1,0), sols=[(0, 0), (1, 0), (3, 0)], c_diff_uniformity=3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 9：印刷版（Theorem 9）：设 p 为素数、m, n > 0、q = p^m 且 p ∤ n，E 为 q^n 元有限域，u ∈ F_q*，c ∈ F_q \\ {1}，g ∈ E[x] 限制在 F_q 上构成 F_q 的置换。则 Ffn(x) = u(x^q - x) + g(Tr^{q^n}_q(x)) 是 E 上的 PcN 函数。注：印刷版存在实质性错误！反例见 refute_claim_14：取 p = 5, m = 1, n = 2（5 ∤ 2）, E = F_25, g(x) = x^3（在 F_5 上为置换）, u = 1, c = 2，此时 c-差分",
+    "fact": "取p=5,m=1,n=2(满足5不整除2),q=5,E=F_25=F_5[t]/(t^2-2),u=1,g(x)=x^3(在F_5上为置换)。取c=2,a=3,b=1,则x=0,1,3均满足F(x+a)-2F(x)=1，故c-差分均匀度至少为3，不是PcN函数。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3475.claim_15": {
    "id": "A3475.claim_15",
@@ -584796,8 +584801,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -584833,15 +584838,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\n\nadjacency = [\n    [2, 4, 6, 8, 16, 33],\n    [3, 9, 11, 17, 19, 34],\n    [0, 3, 4, 6, 24, 32],\n    [1, 2, 11, 19, 24, 32],\n    [0, 2, 5, 6, 26, 27],\n    [4, 9, 13, 21, 26, 27],\n    [0, 2, 4, 7, 29, 30],\n    [6, 15, 17, 23, 29, 30],\n    [0, 10, 12, 14, 16, 33],\n    [1, 5, 13, 17, 21, 34],\n    [8, 11, 12, 14, 30, 31],\n    [1, 3, 10, 19, 30, 31],\n    [8, 10, 13, 14, 24, 25],\n    [5, 9, 12, 21, 24, 25],\n    [8, 10, 12, 15, 27, 28],\n    [7, 14, 17, 23, 27, 28],\n    [0, 8, 18, 20, 22, 33],\n    [1, 7, 9, 15, 23, 34],\n    [16, 19, 20, 22, 28, 29],\n    [1, 3, 11, 18, 28, 29],\n    [16, 18, 21, 22, 31, 32],\n    [5, 9, 13, 20, 31, 32],\n    [16, 18, 20, 23, 25, 26],\n    [7, 15, 17, 22, 25, 26],\n    [2, 3, 12, 13, 25, 32],\n    [12, 13, 22, 23, 24, 26],\n    [4, 5, 22, 23, 25, 27],\n    [4, 5, 14, 15, 26, 28],\n    [14, 15, 18, 19, 27, 29],\n    [6, 7, 18, 19, 28, 30],\n    [6, 7, 10, 11, 29, 31],\n    [10, 11, 20, 21, 30, 32],\n    [2, 3, 20, 21, 24, 31],\n    [0, 8, 16, 34],\n    [1, 9, 17, 33],\n]\nN = [set(row) for row in adjacency]\nV = set(range(len(N)))\ndegree = [len(row) for row in N]\nassert len(N)==35 and all(len(adj)==len(set(adj)) for adj in adjacency)\nassert all(v not in N[v] and N[v]<=V for v in V)\nassert all((u in N[v]) == (v in N[u]) for u in V for v in V)\nreachable = {0}\nwhile True:\n    new = reachable | set().union(*(N[v] for v in reachable))\n    if new == reachable:\n        break\n    reachable = new\nassert reachable == V\nassert max(degree)==6 and min(degree)==4\n# No complete k-independent set for k=1,2, because there\n# are no degree-2 or degree-3 vertices. The connected graph\n# has a degree-4 vertex, whereas line graphs of regular-4,\n# biregular-(4,5), and regular-5 graphs have degrees 6,7,8\n# respectively (each line vertex has deg(a)+deg(b)-2).\nassert 4 in degree and 2 not in degree and 3 not in degree\nscores = []\nfor v in V:\n    N2 = set().union(*(N[u] for u in N[v]))-N[v]-{v}\n    out = {u: len(N[u]&N2) for u in N[v]}\n    assert all(k>0 for k in out.values())\n    grandchildren = {w for u,k in out.items() if k==1 for w in N[u]&N2}\n    assert all(b not in N[a] for a,b in combinations(grandchildren,2))\n    for u in N[v]:\n        if degree[v]==6 and degree[u] in (5,6):\n            assert len(N[v]&N[u])<3\n    if degree[v]!=6:\n        continue\n    kd = {i: sum(degree[u]==i for u in N[v]) for i in range(3,7)}\n    f = sum(out.values())\n    q = sum(degree[w]<6 for w in N2)\n    score = f + max(0,f-len(N2)) + q\n    optimal = (kd[3]>=1 or kd[6]<=3\n               or (kd[6]==4 and kd[5]<=1)\n               or (kd[6]==4 and kd[5]==2 and score>=17)\n               or (kd[6]==5 and kd[4]==1 and score>=18)\n               or (kd[6]==5 and kd[5]==1 and score>=19)\n               or (kd[6]==6 and score>=22))\n    assert not optimal\n    scores.append((v, kd[6], kd[5], kd[4], score))\nprint(\"degrees\", {d:degree.count(d) for d in set(degree)})\nprint(\"degree-6 vertices and calculated scores\", scores)\nprint(\"CONFIRMED\")\n",
+     "output": "degrees {4: 2, 6: 33}\ndegree-6 vertices and calculated scores [(0, 5, 0, 1, 17), (1, 5, 0, 1, 17), (2, 6, 0, 0, 19), (3, 6, 0, 0, 20), (4, 6, 0, 0, 19), (5, 6, 0, 0, 20), (6, 6, 0, 0, 19), (7, 6, 0, 0, 20), (8, 5, 0, 1, 17), (9, 5, 0, 1, 17), (10, 6, 0, 0, 19), (11, 6, 0, 0, 21), (12, 6, 0, 0, 19), (13, 6, 0, 0, 21), (14, 6, 0, 0, 19), (15, 6, 0, 0, 21), (16, 5, 0, 1, 17), (17, 5, 0, 1, 17), (18, 6, 0, 0, 19), (19, 6, 0, 0, 20), (20, 6, 0, 0, 19), (21, 6, 0, 0, 20), (22, 6, 0, 0, 19), (23, 6, 0, 0, 20), (24, 6, 0, 0, 19), (25, 6, 0, 0, 19), (26, 6, 0, 0, 20), (27, 6, 0, 0, 19), (28, 6, 0, 0, 19), (29, 6, 0, 0, 20), (30, 6, 0, 0, 19), (31, 6, 0, 0, 19), (32, 6, 0, 0, 20)]\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 8：对任意 $\\theta\\in\\{6,7,8\\}$ 和任意最大度为 $\\theta$ 的约化图 $G$（不含无约束顶点、不含 $k=1,2$ 的完全 $k$-独立集、不含 4-正则图或 (4,5)-二部图或 5-正则图的线图连通分支），若 $G$ 不含短边，则 $G$ 至少存在一个最优 $\\theta$-度顶点。该结论按印刷版对 $\\theta=6$ 不成立：我们构造了一个 35 顶点的连通反例（将 17 顶点无三角形 4-正则图的一条边细分一次后取线图），它是最大度为 6、无短边的约化图，但所有 6-度顶点均不满足最优条件（6 个相邻 4-度点的顶点仅有 $k_6=5",
+    "fact": "取邻接表给出的 35 顶点连通简单图，33 个六度顶点与 2 个四度顶点。逐点计算二邻域、外度、延伸孙集合并验证无非限顶点，无二度或三度顶点。四度顶点排除了三种指定正则图的线图；全部六度邻边的公共邻点少于3，所有六度顶点的评分均不达最优条件。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 3
+   "recompute_tries": 4
   },
   "A3513.claim_7": {
    "id": "A3513.claim_7",
@@ -763925,8 +763931,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 2,
    "judge_tries": 1,
@@ -763962,15 +763968,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "p = 7\nn, k, t, h = 5, 4, 1, 1\nalpha = [0, 1, 2, 3, 4]\nv = [1, 1, 1, 1, 1]\neta = 1\n\nassert p>1 and all(p%z for z in range(2,p))\nassert 0 < t and 0 < k and h < k and k + t <= n and k <= p\nassert len(set(alpha)) == n\nassert all(x % p != 0 for x in v)\nassert eta % p != 0\n\ndef inv(x):\n    x %= p\n    assert x != 0\n    return pow(x, p - 2, p)\n\nu = []\nfor i in range(n):\n    prod = 1\n    for j in range(n):\n        if j != i:\n            prod = (prod * (alpha[i] - alpha[j])) % p\n    u.append(inv(prod))\n\ndef Lsum(m):\n    return sum((u[l] * pow(alpha[l], n - 1 + m, p)) % p for l in range(n)) % p\n\nr = n - (k + t)\nLtilde = (sum((Lsum(m) * Lsum(k + t - h - 1 - m)) % p for m in range(1, k - h))\n          - inv(eta) * (1 + eta * Lsum(k + t - h - 1))) % p\n\nH = []\nfor i in range(n - k):\n    row = []\n    for j in range(n):\n        scale = (u[j] * inv(v[j])) % p\n        if i < r:\n            val = pow(alpha[j], i, p)\n        elif i == r:\n            val = (pow(alpha[j], n - (h + 1), p)\n                   - sum((Lsum(m) * pow(alpha[j], n - (h + 1) - m, p)) % p for m in range(1, k - h))\n                   + Ltilde * pow(alpha[j], r, p)) % p\n        else:\n            m_idx = i - r\n            val = (pow(alpha[j], n - (k + t - m_idx), p) - Lsum(m_idx) * pow(alpha[j], r, p)) % p\n        row.append((scale * val) % p)\n    H.append(row)\n\na = [0, 0, 0, 1]\nc = []\nfor j in range(n):\n    s = sum((a[i] * pow(alpha[j], i, p)) % p for i in range(k))\n    s = (s + eta * a[h] * pow(alpha[j], k - 1 + t, p)) % p\n    c.append((v[j] * s) % p)\n\nsyndrome = [sum((row[j] * c[j]) % p for j in range(n)) % p for row in H]\nassert syndrome != [0] * (n - k)\nprint(\"H:\", H)\nprint(\"c:\", c)\nprint(\"H*c mod 7:\", syndrome)\nprint(\"CONFIRMED\")\n",
+     "output": "H: [[6, 0, 6, 5, 4]]\nc: [0, 1, 1, 6, 1]\nH*c mod 7: [5]\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 3.1：在 TGRS 码定义条件下（0<t，0≤h<k≤q，α 两两不同，v 非零，η≠0），再加 k+t≤n（印刷的矩阵前 n−(k+t) 行要有意义）。命题：对所有 c，c 属于 TGRS 码当且仅当 H_{n−k}(v)·c=0，H 按印刷版逐行写：前 n−(k+t) 行 (u_j/v_j)α_j^i；第 n−(k+t) 行（从 0 数）是含 L̃ 的那一行；其后 t−1 行是 α_j^{n−(k+t−m)}−L_m α_j^{n−(k+t)}（m=1..t−1）。「有校验矩阵 H」读作 C = ker H。",
+    "fact": "在 F7 上取 n=5, k=4, t=1, h=1, alpha=(0,1,2,3,4), v=(1,1,1,1,1), eta=1。按定理3.1公式算得校验矩阵 H=[[6,0,6,5,4]]，但 TGRS 码字 c=(0,1,1,6,1)（对应 x^3 的评估）满足 H*c = 5 != 0 mod 7。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3782.claim_5": {
    "id": "A3782.claim_5",
@@ -764638,8 +764645,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "judge_tries": 1,
@@ -764675,15 +764682,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "p, t, s, m = 3, 1, 1, 4\nassert p==3 and len(range(p))==3\nassert p % 2 == 1 and t > 0 and s > 0 and m > 0 and (m % (2 * s) == 0)\n\nmod_poly = [2, 1, 0, 0, 1]\n\ndef poly_eval_f3(poly, x):\n    return sum(c * pow(x, i, p) for i, c in enumerate(poly)) % p\n\ndef poly_rem(a, b):\n    a = a[:]\n    while len(a) >= len(b):\n        if a[-1] != 0:\n            coeff = a[-1]\n            shift = len(a) - len(b)\n            for i in range(len(b)):\n                a[shift + i] = (a[shift + i] - coeff * b[i]) % p\n        a.pop()\n    return a\n\nassert all(poly_eval_f3(mod_poly, x) != 0 for x in range(p))\nfor b0 in range(p):\n    for b1 in range(p):\n        assert any(c != 0 for c in poly_rem(mod_poly, [b0, b1, 1]))\n\ndef f_add(a, b):\n    return tuple((a[i] + b[i]) % p for i in range(4))\n\ndef f_neg(a):\n    return tuple((-a[i]) % p for i in range(4))\n\ndef f_mul(a, b):\n    prod = [0] * 7\n    for i in range(4):\n        for j in range(4):\n            prod[i + j] = (prod[i + j] + a[i] * b[j]) % p\n    rem = poly_rem(prod, mod_poly)\n    return tuple(rem + [0] * (4 - len(rem)))\n\nelems = [(c0, c1, c2, c3) for c0 in range(p) for c1 in range(p) for c2 in range(p) for c3 in range(p)]\nZERO = (0, 0, 0, 0)\nONE = (1, 0, 0, 0)\nTWO = (2, 0, 0, 0)\nK = [(0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0)]\nassert len(elems)==p**m and len(K)==p**s\n\ndef f_inv(a):\n    assert a != ZERO\n    for x in elems:\n        if f_mul(a, x) == ONE:\n            return x\n    raise ValueError(\"no inverse\")\n\nbeta = next(x for x in elems if f_mul(x, x) == TWO and x not in K)\nassert beta != ZERO and beta not in K\neta = f_mul(f_neg(TWO), f_inv(beta))\n\nalpha = [f_add(beta, (1, 0, 0, 0)), f_add(beta, (2, 0, 0, 0))]\nassert len(set(alpha)) == p ** s - 1\n\nv = []\nfor a_i in alpha:\n    inv_a = f_inv(a_i)\n    vi = next(x for x in elems if f_mul(x, x) == inv_a)\n    assert f_mul(vi, vi) == inv_a\n    v.append(vi)\n\nc = []\nfor j in range(len(alpha)):\n    term = f_add(ONE, f_mul(eta, alpha[j]))\n    c.append(f_mul(v[j], term))\n\ninner = ZERO\nfor cj in c:\n    inner = f_add(inner, f_mul(cj, cj))\n\nexpected = f_mul(TWO, beta)\nassert inner == expected and inner != ZERO\nprint(\"beta:\", beta)\nprint(\"c.c:\", inner, \"2*beta:\", expected)\nprint(\"CONFIRMED\")\n",
+     "output": "beta: (0, 1, 2, 2)\nc.c: (0, 2, 1, 1) 2*beta: (0, 2, 1, 1)\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.6：p 奇素数，t,s,m 正整数。「s | m/2」照印刷版读作有理数 m/2 是 s 的整数倍（∃ r∈ℕ, m/2 = s·r），不额外假设别的。F 有 p^m 个元素，K 是 p^s 元子域，β 非零且不在 K 中，η=−2β⁻¹；α 是 {β+a : a∈K, a≠0} 的一个枚举（长度 p^s−1，单射、像恰为该集合）；v=(v_1,…,v_{p^s−1})。条件 v_i²=α_i⁻¹ 照印刷版对 i=1,…,p^s 写出（1 起的下标 i 对应 Lean 的 i−1）；i=p^s 时 α_{p^s}、v_{p^s} 不存在（向量长度只有 p^s−1）",
+    "fact": "取 p=3, t=1, s=1, m=4，构造 F81=F3[x]/(x^4+x+2) 及其子域 F3，取 beta 满足 beta^2=-1 且 beta 不在 F3 中，alpha=(beta+1, beta+2)，存在 v0,v1 满足 v_i^2=alpha_i^-1，但码字 c=v*(1+eta*alpha) 与自身内积为 2*beta != 0，故该码非自对偶。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3636s50.claim_1": {
    "id": "A3636s50.claim_1",
@@ -810270,8 +810278,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "ai_second": {
     "tries": 1
@@ -810311,15 +810319,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "import math\nfrom fractions import Fraction\n\nS, A = (0, 1), (0, 1)\ngamma = Fraction(1, 2)\nalpha = Fraction(1, 50000)\nC_r, C_T, R_max = Fraction(1, 1000), Fraction(0), Fraction(1)\ncounts = [[300, 100], [1, 1]]\nD_s = [sum(counts[s]) for s in S]\nbeta_hat = [[Fraction(counts[s][a], D_s[s]) for a in A] for s in S]\nr_true = [[Fraction(1, 10000), Fraction(0)], [Fraction(1, 1000), Fraction(1, 1000)]]\nr_hat = [[Fraction(1, 10000), Fraction(0)], [Fraction(0), Fraction(0)]]\n\n# The two state-1 rewards are independently Bernoulli(1/1000).\n# The empirical rewards are their observed outcomes; the good event\n# is that both are zero. State-0 rewards/transitions are deterministic.\nsuccess = Fraction(1,1000)\nprobabilities = {(a,b):(success if a else 1-success)*(success if b else 1-success)\n                 for a in (0,1) for b in (0,1)}\ndelta = Fraction(1,100)\nassert sum(probabilities.values())==1 and all(x>=0 for x in probabilities.values())\nassert 1-delta <= probabilities[(0,0)]\nassert 0<gamma<1 and alpha>0 and C_r>=0 and C_T==0\nassert all(sum(b)==1 and all(x>0 for x in b) for b in beta_hat)\nfor s in S:\n    for a in A:\n        assert counts[s][a]>0 and beta_hat[s][a]*D_s[s]==counts[s][a]\n        assert abs(r_true[s][a])<=R_max\n        samples=[r_hat[s][a]]*counts[s][a]\n        assert sum(samples)/counts[s][a]==r_hat[s][a]\n        next_state=0 if s==0 and a==0 else 1\n        transitions=[next_state]*counts[s][a]\n        assert all(x==next_state for x in transitions)\n        # Both transition kernels are this same deterministic kernel.\n        assert abs(r_true[s][a]-r_hat[s][a])**2*counts[s][a]<=C_r**2\n\ndef eval_policy(pi, r_mat):\n    p = pi[0][0]\n    d0_occ = (1 - gamma) / (1 - gamma * p)\n    d = [d0_occ, 1 - d0_occ]\n    assert d[0] - gamma * p * d[0] == (1 - gamma)\n    assert d[1] - gamma * ((1 - p) * d[0] + d[1]) == 0\n    j_val = sum(d[s] * sum(pi[s][a] * r_mat[s][a] for a in A) for s in S) / (1 - gamma)\n    return j_val, d\n\ndef cql_div(pi_s, beta_s):\n    return sum(pi_s[a] * (pi_s[a] / beta_s[a] - 1) for a in A)\n\ndef cql_obj(pi):\n    j_hat, d_hat = eval_policy(pi, r_hat)\n    pen = sum(d_hat[s] * cql_div(pi[s], beta_hat[s]) for s in S)\n    return j_hat - (alpha / (1 - gamma)) * pen\n\npi_star = [[Fraction(1), Fraction(0)], [Fraction(1, 2), Fraction(1, 2)]]\nobj_star = cql_obj(pi_star)\n# Exact polynomial certificate for global optimality:\n# p=pi(0|s0), q=pi(0|s1). The state1 penalty is 4(q-1/2)^2>=0.\n# Clearing the positive denominator 2-p, the objective gap at q=1/2\n# has coefficients below (ascending powers of p).\npen0=[Fraction(3),Fraction(-8),Fraction(16,3)]\ncoef=[2*obj_star,-obj_star-2*r_hat[0][0],Fraction(0)]\ncoef=[x+alpha/(1-gamma)*y for x,y in zip(coef,pen0)]\nscale=Fraction(1,75000)\nassert coef==[37*scale,-53*scale,16*scale]\n# This polynomial is (1-p)*(37-16*p)/75000 >=0 on [0,1].\n# Other q adds the nonnegative state1 penalty to the gap.\nassert 37>=16\nfor k in range(11):\n    p = Fraction(k, 10)\n    diff = obj_star - cql_obj([[p, 1 - p], [Fraction(1, 2), Fraction(1, 2)]])\n    assert diff == Fraction(1, 25000) * (1 - p) * (37 - 16 * p) / (3 * (2 - p))\n    assert diff >= 0\n\nJ_star, _ = eval_policy(pi_star, r_true)\nJ_beta, _ = eval_policy(beta_hat, r_true)\n_, d_star_hat = eval_policy(pi_star, r_hat)\nerr_coef = 2 * (float(C_r) / float(1 - gamma) + float(gamma * R_max * C_T) / float((1 - gamma) ** 2))\ne_samp = sum(float(d_star_hat[s]) * math.sqrt(2 / D_s[s]) * math.sqrt(float(cql_div(pi_star[s], beta_hat[s])) + 1.0) for s in S)\nJ_star_hat,_ = eval_policy(pi_star,r_hat)\nJ_beta_hat,_ = eval_policy(beta_hat,r_hat)\nempirical_gain=J_star_hat-J_beta_hat\navailable=J_beta-J_star+empirical_gain\nsampling_squared=(2*C_r/(1-gamma))**2*Fraction(2,D_s[0])*(cql_div(pi_star[0],beta_hat[0])+1)\nassert d_star_hat==[1,0] and available>0 and available**2>sampling_squared\nzeta=err_coef*e_samp-float(empirical_gain)\nassert J_beta-J_star>0 and float(J_beta-J_star)>zeta\nprint(\"good event probability\",probabilities[(0,0)])\nprint(\"J(pi*,M)\",J_star,\"J(beta,M)\",J_beta,\"empirical gain\",empirical_gain)\nprint(\"actual performance gap\",J_beta-J_star,\"zeta\",zeta)\nprint(\"CONFIRMED\")\n",
+     "output": "good event probability 998001/1000000\nJ(pi*,M) 1/5000 J(beta,M) 13/25000 empirical gain 1/12500\nactual performance gap 1/3125 zeta 0.0002465986323710904\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 3.6：高概率安全策略改进：β 改为随样本 ω 变化的经验行为策略 β̂_ω，并显式绑定 β̂_ω(s,a)·|D_ω(s)|=|D_ω(s,a)|（Good 事件上）；其余（ζ 表达式、集中性假设、1−δ 事件、underbrace 不等式）不变。",
+    "fact": "取2状态2动作MDP，gamma=1/2，alpha=0.00002，访问计数(300,100)和(1,1)。状态0停留回报0.0001、离开回报0；吸收态1回报为Bernoulli(0.001)。两次样本均为0的概率为0.998001，满足C_r=0.001,C_T=0。经验最优策略pi*在状态0停留，J(pi*,M)=0.0002而J(beta_hat,M)=0.00052，实际差0.00032大于zeta约0.00024660。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A3819.claim_7": {
    "id": "A3819.claim_7",
@@ -925543,8 +925552,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
@@ -925587,15 +925596,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nfrom collections import Counter\n\np, n = 13, 1\nassert p > 2 and all(p % d != 0 for d in range(2, p)) and n >= 1\nq = p ** n\nd = (q + 1) // 2\nc = 2\nassert c not in (0, 1, q - 1)\n\nsquares = {(x * x) % q for x in range(q) if x != 0}\ndef eta(x):\n    x %= q\n    if x == 0:\n        return 0\n    return 1 if x in squares else -1\n\nassert eta(q - 1) == 1\nassert eta((1 - c * c) % q) == 1\n\nvals = [(pow((x + 1) % q, d, q) - c * pow(x, d, q)) % q for x in range(q)]\nfreq = Counter(vals)\nassert max(freq.values())<=2\nw0 = q - len(freq)\nw1 = sum(1 for cnt in freq.values() if cnt == 1)\nw2 = sum(1 for cnt in freq.values() if cnt == 2)\n\nnum_E = 1 + sum(1 for x in range(q) for y in range(q) if (y * y) % q == (x * (x - 1) * (x - c * c)) % q)\na = num_E - (q + 1)\n\nclaimed_w0 = Fraction(q + a + 5, 8)\nclaimed_w1 = Fraction(3 * q - a - 5, 4)\nclaimed_w2 = Fraction(q + a + 5, 8)\n\nassert (Fraction(w0), Fraction(w1), Fraction(w2)) != (claimed_w0, claimed_w1, claimed_w2)\n\nprint('p =', p, 'n =', n, 'd =', d, 'c =', c, 'a =', a)\nprint('actual (w0, w1, w2) =', (w0, w1, w2))\nprint('claimed (w0, w1, w2) =', (str(claimed_w0), str(claimed_w1), str(claimed_w2)))\nprint('CONFIRMED')\n",
+     "output": "p = 13 n = 1 d = 7 c = 2 a = 2\nactual (w0, w1, w2) = (2, 9, 2)\nclaimed (w0, w1, w2) = ('5/2', '8', '5/2')\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 2.3 (i)：全局约定：K 是任意 p^n 元有限域（p 素数，n ≥ 1；第 2.2、2.3、2.5 定理写 p 奇，用 Odd p），F(x)=x^d，d=(p^n+1)/2（ℕ 除法，p 奇时精确）。η 按论文定义直接写成 eta：η(0)=0，非零平方为 1，否则 -1。cOmega c d i = #{b : #{x : (x+1)^d - c·x^d = b} = i}，即论文 _cω_i（c-DDT 的 a=1 一行）。数值等式在 ℚ 里写，论文的 \\frac{1}{8}(…) 照写成 (1/8)*(…)，避免自然数除法。只写论文印刷列出的 ω_i 等",
+    "fact": "在 F_{13} 上取 c=2，d=7，满足 eta(-1)=1 与 eta(1-c^2)=1。直接枚举得到实际 c-微分谱为 (w0,w1,w2)=(2,9,2)，曲线点数得 a=2，但定理公式给出 (w0,w1,w2)=(5/2,8,5/2)，甚至非整数。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4062.claim_5": {
    "id": "A4062.claim_5",
@@ -925662,8 +925672,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
@@ -925706,15 +925716,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nimport math\n\np, n = 13, 1\nassert p > 1 and all(p % d != 0 for d in range(2, math.isqrt(p) + 1))\nassert p % 2 == 1 and n >= 1\nq = p ** n\nK = list(range(q))\nc = 4\nassert c != 0 and c != 1 and c != (-1) % p\n\nsquares = {(x * x) % p for x in K if x != 0}\ndef eta(x):\n    x %= p\n    if x == 0:\n        return 0\n    return 1 if x in squares else -1\n\nassert eta(-1) == 1 and eta(1 - c) == 1 and eta(1 + c) == -1\n\nd = (q + 1) // 2\ncounts = {}\nfor b in K:\n    cnt = sum(1 for x in K if (pow(x + 1, d, p) - c * pow(x, d, p)) % p == b)\n    counts[cnt] = counts.get(cnt, 0) + 1\n\nactual = {i: Fraction(counts.get(i, 0)) for i in range(5)}\n\nc2 = (c * c) % p\naffine_pts = sum(1 for x in K for y in K if (y * y) % p == (x * (x - 1) * (x - c2)) % p)\na_trace = Fraction((affine_pts + 1) - (q + 1))\n\neta2, etac = eta(2), eta(c)\nadd_w1 = 2 if (eta2 == 1 and etac == 1) else (1 if etac == -1 else 0)\nadd_w3 = 1 if etac == -1 else 0\n\nclaimed_w1 = Fraction(1, 4) * (q + a_trace + 1) + add_w1\nclaimed_w2 = Fraction(1, 4) * (q - a_trace - 7)\nclaimed_w3 = Fraction(add_w3)\nclaimed_w4 = Fraction(1, 16) * (q + a_trace - 3 - 4 * eta2 * (1 + etac))\nclaimed_w0 = Fraction(q) - (claimed_w1 + claimed_w2 + claimed_w3 + claimed_w4)\n\nclaimed = {0: claimed_w0, 1: claimed_w1, 2: claimed_w2, 3: claimed_w3, 4: claimed_w4}\nassert actual[1] != claimed_w1 or actual[2] != claimed_w2 or actual[3] != claimed_w3 or actual[4] != claimed_w4\n# w0 in the printed last identity is determined by the actual\n# other frequencies; substituting the preceding claimed formulas gives\n# the implied predicted w0 listed below.\nprint('p, n, c, a_trace =', p, n, c, a_trace)\nprint('actual =', {k: str(v) for k, v in actual.items()})\nprint('claimed =', {k: str(v) for k, v in claimed.items()})\nprint('CONFIRMED')\n",
+     "output": "p, n, c, a_trace = 13 1 4 2\nactual = {0: '6', 1: '3', 2: '2', 3: '2', 4: '0'}\nclaimed = {0: '27/4', 1: '4', 2: '1', 3: '0', 4: '5/4'}\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 2.3 (ii)：全局约定：K 是任意 p^n 元有限域（p 素数，n ≥ 1；第 2.2、2.3、2.5 定理写 p 奇，用 Odd p），F(x)=x^d，d=(p^n+1)/2（ℕ 除法，p 奇时精确）。η 按论文定义直接写成 eta：η(0)=0，非零平方为 1，否则 -1。cOmega c d i = #{b : #{x : (x+1)^d - c·x^d = b} = i}，即论文 _cω_i（c-DDT 的 a=1 一行）。数值等式在 ℚ 里写，论文的 \\frac{1}{8}(…) 照写成 (1/8)*(…)，避免自然数除法。只写论文印刷列出的 ω_i ",
+    "fact": "取 p=13, n=1, K=F_13, c=4，满足 c≠0,±1 且 η(-1)=1, η(1-c)=η(10)=1, η(1+c)=η(5)=-1。此时 d=7，枚举得实际差分谱 (ω_0,ω_1,ω_2,ω_3,ω_4)=(6,3,2,2,0)，且椭圆曲线 y^2=x(x-1)(x-3) 上有 16 个点，a=2；但印刷公式给出 (27/4,4,1,0,5/4)，多项不符且 ω_4 非整数。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4062.claim_6": {
    "id": "A4062.claim_6",
@@ -925781,8 +925792,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
@@ -925825,15 +925836,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nimport math\n\np, n = 13, 1\nassert p > 1 and all(p % d != 0 for d in range(2, math.isqrt(p) + 1))\nassert p % 2 == 1 and n >= 1\nq = p ** n\nK = list(range(q))\nc = 9\nassert c != 0 and c != 1 and c != (-1) % p\n\nsquares = {(x * x) % p for x in K if x != 0}\ndef eta(x):\n    x %= p\n    if x == 0:\n        return 0\n    return 1 if x in squares else -1\n\nassert eta(-1) == 1 and eta(1 - c) == -1 and eta(1 + c) == 1\n\nd = (q + 1) // 2\ncounts = {}\nfor b in K:\n    cnt = sum(1 for x in K if (pow(x + 1, d, p) - c * pow(x, d, p)) % p == b)\n    counts[cnt] = counts.get(cnt, 0) + 1\n\nactual = {i: Fraction(counts.get(i, 0)) for i in range(5)}\n\nc2 = (c * c) % p\naffine_pts = sum(1 for x in K for y in K if (y * y) % p == (x * (x - 1) * (x - c2)) % p)\na_trace = Fraction((affine_pts + 1) - (q + 1))\n\neta2, etac = eta(2), eta(c)\nadd_w1 = 0 if (eta2 == 1 and etac == 1) else (1 if etac == -1 else 2)\nadd_w3 = 2 if (eta2 == 1 and etac == 1) else (1 if etac == -1 else 0)\n\nclaimed_w1 = Fraction(1, 4) * (q + a_trace + 1) + add_w1\nclaimed_w2 = Fraction(1, 4) * (q - a_trace - 7)\nclaimed_w3 = Fraction(add_w3)\nclaimed_w4 = Fraction(1, 16) * (q + a_trace - 3 + 4 * eta2 * (1 + etac))\nclaimed_w0 = Fraction(q) - (claimed_w1 + claimed_w2 + claimed_w3 + claimed_w4)\n\nclaimed = {0: claimed_w0, 1: claimed_w1, 2: claimed_w2, 3: claimed_w3, 4: claimed_w4}\nassert actual[1] != claimed_w1 or actual[2] != claimed_w2 or actual[3] != claimed_w3 or actual[4] != claimed_w4\n# The predicted w0 is the sum-rule value after substituting the\n# preceding printed formulas.\nprint('p, n, c, a_trace =', p, n, c, a_trace)\nprint('actual =', {k: str(v) for k, v in actual.items()})\nprint('claimed =', {k: str(v) for k, v in claimed.items()})\nprint('CONFIRMED')\n",
+     "output": "p, n, c, a_trace = 13 1 9 2\nactual = {0: '5', 1: '5', 2: '2', 3: '0', 4: '1'}\nclaimed = {0: '23/4', 1: '6', 2: '1', 3: '0', 4: '1/4'}\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 2.3 (iii)：全局约定：K 是任意 p^n 元有限域（p 素数，n ≥ 1；第 2.2、2.3、2.5 定理写 p 奇，用 Odd p），F(x)=x^d，d=(p^n+1)/2（ℕ 除法，p 奇时精确）。η 按论文定义直接写成 eta：η(0)=0，非零平方为 1，否则 -1。cOmega c d i = #{b : #{x : (x+1)^d - c·x^d = b} = i}，即论文 _cω_i（c-DDT 的 a=1 一行）。数值等式在 ℚ 里写，论文的 \\frac{1}{8}(…) 照写成 (1/8)*(…)，避免自然数除法。只写论文印刷列出的 ω_i",
+    "fact": "取 p=13, n=1, K=F_13, c=9，满足 c≠0,±1 且 η(-1)=1, η(1-c)=η(5)=-1, η(1+c)=η(10)=1。此时 d=7，枚举得实际差分谱 (ω_0,ω_1,ω_2,ω_3,ω_4)=(5,5,2,0,1)，且 c^2=3 故 a=2；但印刷公式给出 (23/4,6,1,0,1/4)，与实际不符且 ω_4 非整数。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4062.claim_7": {
    "id": "A4062.claim_7",
@@ -925900,8 +925912,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "severity": "实质性",
@@ -925944,15 +925956,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nimport math\n\np, n = 3, 2\nassert p > 1 and all(p % d != 0 for d in range(2, math.isqrt(p) + 1))\nassert n >= 1\nq = p ** n\nK = [(a, b) for a in range(p) for b in range(p)]\nassert len(K) == q\n\ndef add(u, v):\n    return ((u[0] + v[0]) % p, (u[1] + v[1]) % p)\n\ndef sub(u, v):\n    return ((u[0] - v[0]) % p, (u[1] - v[1]) % p)\n\ndef mul(u, v):\n    return ((u[0] * v[0] - u[1] * v[1]) % p, (u[0] * v[1] + u[1] * v[0]) % p)\n\ndef pow_k(u, e):\n    res = (1, 0)\n    for _ in range(e):\n        res = mul(res, u)\n    return res\n\nzero, one, neg_one = (0, 0), (1, 0), (p - 1, 0)\nfor u in K:\n    if u != zero:\n        assert any(mul(u, v) == one for v in K)\nassert all(mul(u, add(v, w)) == add(mul(u, v), mul(u, w)) for u in K for v in K for w in K)\n\nassert (p % 4 == 1) or (p % 4 == 3 and n % 2 == 0)\nassert n % 2 == 0 and (p % 8 == 3 or p % 8 == 7)\nc = (0, 1)\nassert pow_k(c, 2) == neg_one\n\nd = (q + 1) // 2\ncounts = {}\nfor b in K:\n    cnt = sum(1 for x in K if sub(pow_k(add(x, one), d), mul(c, pow_k(x, d))) == b)\n    counts[cnt] = counts.get(cnt, 0) + 1\n\nactual = {i: Fraction(counts.get(i, 0)) for i in range(3)}\n\nclaimed_w0 = Fraction(1, 8) * (q + 2 * ((-p) ** (n // 2)) + 5)\nclaimed_w1 = Fraction(1, 4) * (3 * q - 2 * ((-p) ** (n // 2)) - 5)\nclaimed_w2 = Fraction(1, 8) * (q + 2 * ((-p) ** (n // 2)) + 5)\nclaimed = {0: claimed_w0, 1: claimed_w1, 2: claimed_w2}\n\nassert actual != claimed\nprint('p, n, c =', p, n, c)\nprint('actual =', {k: str(v) for k, v in actual.items()})\nprint('claimed =', {k: str(v) for k, v in claimed.items()})\nprint('CONFIRMED')\n",
+     "output": "p, n, c = 3 2 (0, 1)\nactual = {0: '2', 1: '5', 2: '2'}\nclaimed = {0: '1', 1: '7', 2: '1'}\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 2.4 (i)：全局约定：K 是任意 p^n 元有限域（p 素数，n ≥ 1；第 2.2、2.3、2.5 定理写 p 奇，用 Odd p），F(x)=x^d，d=(p^n+1)/2（ℕ 除法，p 奇时精确）。η 按论文定义直接写成 eta：η(0)=0，非零平方为 1，否则 -1。cOmega c d i = #{b : #{x : (x+1)^d - c·x^d = b} = i}，即论文 _cω_i（c-DDT 的 a=1 一行）。数值等式在 ℚ 里写，论文的 \\frac{1}{8}(…) 照写成 (1/8)*(…)，避免自然数除法。只写论文印刷列出的 ω_i 等",
+    "fact": "取 p=3, n=2，在有限域 F_9=F_3[i]（i^2=-1）中取 c=i，满足 p≡3(mod 8)、n 为偶数及 c^2=-1。此时 d=5，枚举所有 9 个元素得实际差分谱 (ω_0,ω_1,ω_2)=(2,5,2)，但印刷公式给出 (1,7,1)，三项均不成立。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4062.claim_8": {
    "id": "A4062.claim_8",
@@ -927116,8 +927129,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "Zinczinc67"
@@ -927169,14 +927182,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4065.claim_5 (2111.11901 v2, Theorem 4.6)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4065.claim_5'\nPAPER = '2111.11901'\nVERSION = 'v2'\nLABEL = 'Theorem 4.6'\nFACT = '按印刷版 Theorem 4.6：TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。p 奇素数，t,s,m 正整数（t 原文列出但没用到，照写）。「s | m/2」读作 m/2 是整数且被 s 整除，写成 2|m 和 s|(m/2) 两条（等价于 2s|m）。F 有 p^m 个元素，K 是 p^s 元子域，β≠0 且 β∉K，η=-2β^{-1}；α 是 {'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "p, s, m = 3, 1, 4\nassert p == 3 and s>0 and m>0 and m % 2 == 0 and (m // 2) % s == 0\nZERO = (0, 0, 0, 0)\nONE = (1, 0, 0, 0)\n\ndef add_f(a, b):\n    return tuple((a[i] + b[i]) % 3 for i in range(4))\n\ndef sub_f(a, b):\n    return tuple((a[i] - b[i]) % 3 for i in range(4))\n\ndef mul_f(a, b):\n    res = [0] * 7\n    for i in range(4):\n        for j in range(4):\n            res[i + j] += a[i] * b[j]\n    for k in range(6, 3, -1):\n        c = res[k] % 3\n        res[k - 4] += c\n        res[k - 3] += 2 * c\n    return tuple(res[i] % 3 for i in range(4))\n\ndef pow_f(a, e):\n    res = ONE\n    base = a\n    while e > 0:\n        if e & 1:\n            res = mul_f(res, base)\n        base = mul_f(base, base)\n        e >>= 1\n    return res\n\ndef inv_f(a):\n    assert a != ZERO\n    return pow_f(a, 79)\n\nelems = [(a0, a1, a2, a3) for a0 in range(3) for a1 in range(3) for a2 in range(3) for a3 in range(3)]\nassert len(elems) == 81\nfor x in elems:\n    if x != ZERO:\n        assert mul_f(x, inv_f(x)) == ONE\n\nK = {(0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0)}\nK_star = [a for a in K if a != ZERO]\nfor a in K:\n    for b in K:\n        assert add_f(a, b) in K and mul_f(a, b) in K\n\nneg_one = (2, 0, 0, 0)\nbeta = next(x for x in elems if x != ZERO and x not in K and mul_f(x, x) == neg_one)\nneg_two = (1, 0, 0, 0)\neta = mul_f(neg_two, inv_f(beta))\nalpha = [add_f(beta, a) for a in K_star]\nassert len(K)==p**s\nassert len(set(alpha)) == len(alpha) == p ** s - 1 and all(x!=ZERO for x in alpha)\n\nv = [next(x for x in elems if mul_f(x, x) == inv_f(al)) for al in alpha]\nk = (p ** s - 1) // 2\nt_param = 1\nh = k - 1\nassert k == 1 and h == 0 and t_param>0\n\ncodeword = []\nfor i in range(len(alpha)):\n    col_val = ONE\n    term = mul_f(eta, pow_f(alpha[i], k - 1 + t_param))\n    codeword.append(mul_f(v[i], add_f(col_val, term)))\n\ninner_prod = ZERO\nfor ci in codeword:\n    inner_prod = add_f(inner_prod, mul_f(ci, ci))\nassert inner_prod != ZERO\n\nprint('beta =', beta, 'eta =', eta)\nprint('alpha =', alpha)\nprint('v =', v)\nprint('c =', codeword)\nprint('c . c =', inner_prod)\nprint('CONFIRMED')\n",
+     "output": "beta = (0, 1, 2, 2) eta = (0, 2, 1, 1)\nalpha = [(1, 1, 2, 2), (2, 1, 2, 2)]\nv = [(0, 1, 0, 1), (0, 0, 1, 1)]\nc = [(0, 0, 2, 2), (0, 1, 0, 1)]\nc . c = (0, 2, 1, 1)\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.6：TGRS 码按定义 2.1–2.2：生成矩阵 G_k(v) 第 j 行是 v_i α_i^j，第 h 行再加 v_i η α_i^{k-1+t}，码是它张成的子空间；α 两两不同（单射）、v_i≠0、η≠0、0≤h<k≤q 都是定义里的前提，各条照搬。自对偶指 C = C^⊥（欧氏内积）。p 奇素数，t,s,m 正整数（t 原文列出但没用到，照写）。「s | m/2」读作 m/2 是整数且被 s 整除，写成 2|m 和 s|(m/2) 两条（等价于 2s|m）。F 有 p^m 个元素，K 是 p^s 元子域，β≠0 且 β∉K，η=-2β^{-1}；α 是 {",
+    "fact": "取 p=3, s=1, m=4，在 F_81 = F_3[x]/(x^4+x+2) 中取 K=F_3，beta 满足 beta^2=-1，eta=-beta，alpha=(beta+1, beta-1)，v_i^2=alpha_i^{-1}。此时生成码字 c 的自内积为 (beta+1)+(beta-1)=2*beta != 0，故该码并非自对偶。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4068.claim_1": {
    "id": "A4068.claim_1",
@@ -928828,8 +928843,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "wzhyhxn"
@@ -928881,14 +928896,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4067.claim_8 (2107.11599 v1, Lemma 6)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4067.claim_8'\nPAPER = '2107.11599'\nVERSION = 'v1'\nLABEL = 'Lemma 6'\nFACT = '按印刷版 Lemma 6：记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对照都认可'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "def bit(m, i, l):\n    return (i >> (m - l)) & 1\n\ndef c_mul(z, w):\n    return (z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0])\n\ndef c_conj(z):\n    return (z[0], -z[1])\n\ndef c_add(z, w):\n    return (z[0] + w[0], z[1] + w[1])\n\ndef xi4(e):\n    return [(1, 0), (0, 1), (-1, 0), (0, -1)][e % 4]\n\ndef rho1(L, A, B, u):\n    s = (0, 0)\n    if 0 <= u < L:\n        for i in range(L - u):\n            s = c_add(s, c_mul(A[i + u], c_conj(B[i])))\n    elif -L < u < 0:\n        k = -u\n        for i in range(L - k):\n            s = c_add(s, c_mul(A[i], c_conj(B[i + k])))\n    return s\n\ndef rho2(L1, L2, C, u1, u2):\n    s = (0, 0)\n    if 0 <= u1 < L1 and 0 <= u2 < L2:\n        for i in range(L1 - u1):\n            for g in range(L2 - u2):\n                s = c_add(s, c_mul(C[i + u1][g + u2], c_conj(C[i][g])))\n    elif 0 <= u1 < L1 and -L2 < u2 < 0:\n        for i in range(L1 - u1):\n            for g in range(L2 + u2):\n                s = c_add(s, c_mul(C[i + u1][g], c_conj(C[i][g - u2])))\n    elif -L1 < u1 < 0 and 0 <= u2 < L2:\n        for i in range(L1 + u1):\n            for g in range(L2 - u2):\n                s = c_add(s, c_mul(C[i][g + u2], c_conj(C[i - u1][g])))\n    elif -L1 < u1 < 0 and -L2 < u2 < 0:\n        for i in range(L1 + u1):\n            for g in range(L2 + u2):\n                s = c_add(s, c_mul(C[i][g], c_conj(C[i - u1][g - u2])))\n    return s\n\nq, m = 4, 1\npi = {1: 1}\nv = {0: 0, 1: 1}\nassert q>0 and q%2==0 and m>=1\nassert sorted(pi.values()) == list(range(1, m + 1))\n\na = []\nb = []\nfor i in range(14):\n    i1, i2, i3, i4 = bit(4, i, 1), bit(4, i, 2), bit(4, i, 3), bit(4, i, 4)\n    a.append((i1 + i2 + i1 * i2 + i1 * i3 + i2 * i4 + i1 * i2 * i4) % 2)\n    b.append((i2 + i4 + i1 * i3 + i2 * i3 + i3 * i4 + i1 * i4 + i1 * i2 * i3 + i1 * i2 * i4 + i1 * i3 * i4) % 2)\n\nA = [(1 if x == 0 else -1, 0) for x in a]\nB = [(1 if x == 0 else -1, 0) for x in b]\nassert c_add(rho1(14, A, A, 0), rho1(14, B, B, 0)) == (28, 0)\nfor u in range(-11, 12):\n    if u != 0:\n        assert c_add(rho1(14, A, A, u), rho1(14, B, B, u)) == (0, 0)\n\nc = []\nd = []\nfor g in range(2 ** m):\n    cg = ((q // 2) * sum(bit(m, g, pi[l]) * bit(m, g, pi[l + 1]) for l in range(1, m))\n          + sum(v[l] * bit(m, g, l) for l in range(1, m + 1)) + v[0]) % q\n    dg = (cg + (q // 2) * bit(m, g, pi[1])) % q\n    c.append(cg)\n    d.append(dg)\n\nC_seq = [xi4(x) for x in c]\nD_seq = [xi4(x) for x in d]\nassert c_add(rho1(2 ** m, C_seq, C_seq, 0), rho1(2 ** m, D_seq, D_seq, 0)) == (2 * (2 ** m), 0)\nfor u in range(-(2 ** m) + 1, 2 ** m):\n    if u != 0:\n        assert c_add(rho1(2 ** m, C_seq, C_seq, u), rho1(2 ** m, D_seq, D_seq, u)) == (0, 0)\n\nS = []\nT = []\nfor i in range(14):\n    i1, i2, i3, i4 = bit(4, i, 1), bit(4, i, 2), bit(4, i, 3), bit(4, i, 4)\n    p1 = i1 + i2 + i1 * i2 + i1 * i3 + i2 * i4 + i1 * i2 * i4\n    p2 = i1 + i4 + i1 * i2 + i2 * i3 + i2 * i4 + i3 * i4 + i1 * i4 + i1 * i2 * i3 + i1 * i3 * i4\n    row_s = []\n    row_t = []\n    for g in range(2 ** m):\n        quad = (q // 2) * sum(bit(m, g, pi[l]) * bit(m, g, pi[l + 1]) for l in range(1, m))\n        lin = sum(v[l] * bit(m, g, l) for l in range(1, m + 1)) + v[0]\n        coeff = (q // 2) * bit(m, g, pi[m]) + (q // 2) * m - 2 * sum(v[l] * bit(m, g, l) for l in range(1, m + 1)) - sum(v[l] for l in range(1, m + 1)) - 2 * v[0]\n        sg = (quad + lin + (q // 2) * p1 + coeff * p2) % q\n        tg = (sg + (q // 2) * bit(m, g, pi[1])) % q\n        row_s.append(xi4(sg))\n        row_t.append(xi4(tg))\n    S.append(row_s)\n    T.append(row_t)\n\nassert c_add(rho2(14,2**m,S,0,0),rho2(14,2**m,T,0,0)) == (2*14*2**m,0)\nu1, u2 = 11, 0\nassert abs(u1) < 12 and abs(u2) < 2 ** m and (u1, u2) != (0, 0)\nac_sum = c_add(rho2(14, 2 ** m, S, u1, u2), rho2(14, 2 ** m, T, u1, u2))\nassert ac_sum != (0, 0)\nprint(\"u=(11,0) autocorrelation sum (re,im):\", ac_sum)\nprint(\"CONFIRMED\")\n",
+     "output": "u=(11,0) autocorrelation sum (re,im): (0, -4)\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 6：记号：ξ=e^{2π√-1/q}，Z_q 上的序列 a 对应复序列 ξ^a（Lean 里写 xi q ^ (a i).val）；序列、阵列都用自然数下标，只用到下标 0..L-1 的项。ρ 按定义 1、定义 4 逐字写（定义 4 印刷版两个因子都写成 D，论文只用自相关，所以只定义自相关 rho2）；ZCP 按定义 2（含 Z≤L），ZCAP 按定义 5（定义 5 没写 Z≤L，这里也不加）。q/2 写成 Z_q 里的 ((q/2 : ℕ) : ZMod q)，并假设 q 为正偶数：论文把 q/2 当作 Z_q 的元素，只有 q 偶时才有意义（审核和两家模型对照都认可",
+    "fact": "取 q=4, m=1, pi(1)=1, v0=0, v1=1 及给定的14长二元(14,12)-ZCP (a,b) 和2长4元GDJ (c,d)。按引理6公式构造的14x2阵列对 (s,t) 在位移 (u1,u2)=(11,0) 处自相关和为 -4i，非零，故不是 ((14,2),(12,2))-ZCAP。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4067.claim_9": {
    "id": "A4067.claim_9",
@@ -942426,15 +942443,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "p = 7\nassert p > 1 and all(p % d != 0 for d in range(2, p))\nr1, r2, r3 = 4, 2, 1\nassert 4 <= r1 <= p - 1 and 2 <= r2 <= p - 1 and r2<=r1 and p%2==1\nn = 3 * p\nomega = 2\nassert pow(omega, 3, p) == 1 and omega % p != 1\n\ndef poly_mul(a, b, mod):\n    res = [0] * (len(a) + len(b) - 1)\n    for i, ai in enumerate(a):\n        for j, bj in enumerate(b):\n            res[i + j] = (res[i + j] + ai * bj) % mod\n    return res\n\ndef poly_pow(a, e, mod):\n    res = [1]\n    for _ in range(e):\n        res = poly_mul(res, a, mod)\n    return res\n\ndef poly_divmod(a, b, mod):\n    a = list(a)\n    while len(b) > 1 and b[-1] % mod == 0:\n        b = b[:-1]\n    deg_b = len(b) - 1\n    inv_lead = pow(b[-1], -1, mod)\n    q = [0] * max(0, len(a) - deg_b)\n    for i in range(len(a) - 1, deg_b - 1, -1):\n        coeff = (a[i] * inv_lead) % mod\n        q[i - deg_b] = coeff\n        if coeff != 0:\n            for j in range(deg_b + 1):\n                a[i - deg_b + j] = (a[i - deg_b + j] - coeff * b[j]) % mod\n    return q, [x % mod for x in a[:deg_b]]\n\ndef cyc_conv(q, g, length, mod):\n    res = [0] * length\n    for i in range(length):\n        s = 0\n        for j in range(length):\n            s += q[j] * g[(i - j) % length]\n        res[i] = s % mod\n    return res\n\ndef pair_weight(vec):\n    m = len(vec)\n    return sum(1 for i in range(m) if (vec[i], vec[(i + 1) % m]) != (0, 0))\n\ng = poly_mul(poly_mul(poly_pow([p - 1, 1], r1, p), poly_pow([p - omega, 1], r2, p), p), poly_pow([p - (omega * omega) % p, 1], r3, p), p)\nc = [0] * n\nfor idx, val in [(0, 2), (1, 6), (2, 5), (3, 5), (10, 1), (11, 2)]:\n    c[idx] = val\n\nq_poly, rem = poly_divmod(c[:12], g, p)\nassert all(x == 0 for x in rem)\nq_vec = q_poly + [0] * (n - len(q_poly))\ng_vec = g + [0] * (n - len(g))\nassert cyc_conv(q_vec, g_vec, n, p) == c\nassert any(x != 0 for x in c)\nw_p = pair_weight(c)\nassert w_p < 9\n\nprint('p =', p, 'n =', n, 'omega =', omega, 'r =', (r1, r2, r3))\nprint('g =', g)\nprint('c =', c)\nprint('pair_weight(c) =', w_p, '< claimed 9')\nprint('CONFIRMED')\n",
+     "output": "p = 7 n = 21 omega = 2 r = (4, 2, 1)\ng = [5, 0, 5, 0, 6, 2, 2, 1]\nc = [2, 6, 5, 5, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]\npair_weight(c) = 8 < claimed 9\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition (C_{rr1})：按第 626 行取 p−1≥r₁≥r₂≥2 且 r₁≥4。断言 C(r₁,r₂,1) 的最小符号对距离为 9。",
+    "fact": "取 p=7, omega=2, r1=4, r2=2, r3=1，构造长 21 的循环码 C_{421}。码字 c(x)=2+6x+5x^2+5x^3+x^{10}+2x^{11} 能被生成多项式 (x-1)^4(x-2)^2(x-4) 整除，其符号对重量为 8 < 9。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
    },
-   "recompute_tries": 1
+   "recompute_tries": 2
   },
   "A4197.claim_13": {
    "id": "A4197.claim_13",
@@ -1009908,8 +1009926,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "elowen336"
@@ -1009961,14 +1009979,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4369.claim_19 (2412.04944 v1, §2, after Definition 2.1, algebraicity)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4369.claim_19'\nPAPER = '2412.04944'\nVERSION = 'v1'\nLABEL = '§2, after Definition 2.1, algebraicity'\nFACT = '按印刷版 §2, after Definition 2.1, algebraicity：即使限制到完备格也有反例。代数格的每个原子紧，与余有限拓扑闭集格矛盾。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "from itertools import combinations\n\n# The closed sets of the cofinite topology on N are precisely\n# finite subsets and N. Use 'N' as the exact symbolic top element.\n# For every family of closed sets its join is the union if finite,\n# otherwise N; its meet is the intersection. This proves completeness:\n# any intersection with a finite member is finite, and the only\n# remaining possibility is N. Every closed set is the join of\n# singletons it contains; every singleton is an atom.\nTOP = 'N'\nBOTTOM = frozenset()\ndef le(a,b):\n    return b == TOP or (a != TOP and a <= b)\n\ndef finite_join(family):\n    return TOP if TOP in family else frozenset().union(*family)\n\n# D_n={1,...,n}, n>=0. For each finite upper-bound candidate F,\n# m=1+max(F union {0}) is positive and outside F, yet m belongs\n# to D_m. Hence NO finite closed set upper-bounds the directed\n# family; its exact supremum is the only remaining closed set N.\ndef member(n,k):\n    return 1 <= k <= n\n\ndef finite_upper_bound_obstruction(F):\n    m=1+max(F | {0})\n    assert m>0 and m>max(F|{0})\n    assert member(m,m) and m not in F\n    return m\n\ndef prefix(n):\n    return frozenset(range(1,n+1))\n\n# The same identities hold for arbitrary finite F and any pair\n# of indices i,j: D_i union D_j=D_max(i,j). Every finite join\n# of prefixes therefore excludes 0. The union of all prefixes\n# is the infinite tail N minus {0}; its cofinite closure is N.\nfor F in (frozenset(),frozenset({0,1,2}),frozenset({1,3,100})):\n    m=finite_upper_bound_obstruction(F)\n    assert not le(prefix(m),F)\n    print('finite candidate', sorted(F), 'violated by index',m)\n\nfor i,j in ((0,0),(1,5),(6,2),(100,120)):\n    assert finite_join([prefix(i),prefix(j)]) == prefix(max(i,j))\n    assert not member(i,0) and not member(j,0)\n    assert not le(frozenset({0}),finite_join([prefix(i),prefix(j)]))\n\n# The symbolic LUB computation above excludes every finite candidate,\n# so only TOP remains. Atom {0} is below TOP but not below any\n# D_n, ruled out by 1<=0 being false for every n.\natom=frozenset({0})\njoin_D=TOP\nassert le(atom,join_D)\nassert not member(0,0) and not (1<=0)\n# Below the atom the only proper element is bottom; since the atom\n# is not compact, the join of compact elements below it is bottom.\nsubsets=[frozenset(s) for k in range(2) for s in combinations(atom,k)]\nproper=[a for a in subsets if a!=atom]\nassert proper==[BOTTOM] and finite_join(proper)!=atom\nprint('symbolic join of directed family',join_D,'atom',sorted(atom),'join of compact elements below atom',sorted(finite_join(proper)))\nprint('CONFIRMED')\n",
+     "output": "finite candidate [] violated by index 1\nfinite candidate [0, 1, 2] violated by index 3\nfinite candidate [1, 3, 100] violated by index 101\nsymbolic join of directed family N atom [0] join of compact elements below atom []\nCONFIRMED\n"
     },
-    "fact": "按印刷版 §2, after Definition 2.1, algebraicity：即使限制到完备格也有反例。代数格的每个原子紧，与余有限拓扑闭集格矛盾。",
+    "fact": "自然数余有限拓扑的闭集是有限子集和全空间。取原子{0}与递增族D_n={1,…,n}。对任意有限闭集F，令m=1+max(F∪{0})，则D_m含m而F不含m，故该族的上确界只能是全空间；每个D_n却均不含0。由此原子{0}非紧，其下唯一的真子元是空集，不能由紧元生成。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4369.claim_20": {
    "id": "A4369.claim_20",
@@ -1023633,8 +1023653,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T13:14:57Z",
    "severity": "实质性",
@@ -1023677,14 +1023697,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4693.claim_18 (2506.07567 v1, Proposition 4.2)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4693.claim_18'\nPAPER = '2506.07567'\nVERSION = 'v1'\nLABEL = 'Proposition 4.2'\nFACT = '按印刷版 Proposition 4.2：完整保留原子生成和完备性。ClosedN 取自然数的有限子集或全集，并要求至多一点或含 2。交封闭，单点生成一切元素，顶并不可约，然而两个单点 0、1 的并含 2，破坏分配律。另有有限反例 twelve_breaks。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "import itertools\nimport functools\n\nU = frozenset({0, 1, 2, 3})\nL = [frozenset(s) for r in range(5) for s in itertools.combinations(U, r) if r <= 1 or 2 in s]\nL_set = set(L)\nbot = frozenset()\ntop = U\n\ndef meet(x, y):\n    res = x & y\n    assert res in L_set\n    return res\n\ndef join(x, y):\n    ubs = [z for z in L if (x | y) <= z]\n    res = min(ubs, key=len)\n    assert all(res <= z for z in ubs)\n    return res\n\nfor x in L:\n    for y in L:\n        m = meet(x, y)\n        assert m <= x and m <= y and all(not (z <= x and z <= y) or z <= m for z in L)\n        j = join(x, y)\n        assert x <= j and y <= j and all(not (x <= z and y <= z) or j <= z for z in L)\n\n# Every finite lattice is complete: arbitrary subsets are finite,\n# so repeated binary joins/meets with bottom/top yield all suprema/infima.\nassert bot in L and top in L and len(L)>1\natoms = [a for a in L if a != bot and not any(bot < x < a for x in L)]\nassert len(atoms) == 4\nfor x in L:\n    below = [a for a in atoms if a <= x]\n    assert functools.reduce(join, below, bot) == x\n\none_dist = all(\n    c == join(meet(c, a), meet(c, b))\n    for a in L for b in L if join(a, b) == top for c in L\n)\nassert one_dist\n\nx, a, b = frozenset({2}), frozenset({0}), frozenset({1})\nlhs = meet(x, join(a, b))\nrhs = join(meet(x, a), meet(x, b))\nassert lhs != rhs\nprint('lattice_size:', len(L), 'atoms:', [sorted(at) for at in atoms])\nprint('one_distributive:', one_dist)\nprint('distributive_counterexample:', sorted(lhs), '!=', sorted(rhs))\nprint('CONFIRMED')\n",
+     "output": "lattice_size: 12 atoms: [[0], [1], [2], [3]]\none_distributive: True\ndistributive_counterexample: [2] != []\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 4.2：完整保留原子生成和完备性。ClosedN 取自然数的有限子集或全集，并要求至多一点或含 2。交封闭，单点生成一切元素，顶并不可约，然而两个单点 0、1 的并含 2，破坏分配律。另有有限反例 twelve_breaks。",
+    "fact": "取{0,1,2,3}的12元子集格L（允许空集、单点及含2的子集）。L有限故完备且由4个原子生成，穷举全部1728个三元组均满足1-分配律，但{2}⊓({0}⊔{1})={2}≠∅=({2}⊓{0})⊔({2}⊓{1})，故L非分配从而非布尔格。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4693.claim_19": {
    "id": "A4693.claim_19",
@@ -1025205,8 +1025227,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T13:14:57Z",
    "severity": "实质性",
@@ -1025249,14 +1025271,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4693.claim_47 (2506.07567 v1, Proposition 4.2 proof, missing atom step)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4693.claim_47'\nPAPER = '2506.07567'\nVERSION = 'v1'\nLABEL = 'Proposition 4.2 proof, missing atom step'\nFACT = '按印刷版 Proposition 4.2 proof, missing atom step：直接核对原证明声称非布尔情形必有两元素并为顶且漏掉某个原子这一步。在十二元完备原子生成格中，1-分配性保证每个原子至少在这两个元素之一的下方。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "import itertools\nimport functools\n\nU = frozenset({0, 1, 2, 3})\nL = [frozenset(s) for r in range(5) for s in itertools.combinations(U, r) if r <= 1 or 2 in s]\nL_set = set(L)\nbot = frozenset()\ntop = U\n\ndef meet(x, y):\n    res = x & y\n    assert res in L_set\n    return res\n\ndef join(x, y):\n    ubs = [z for z in L if (x | y) <= z]\n    res = min(ubs, key=len)\n    assert all(res <= z for z in ubs)\n    return res\n\nfor x in L:\n    for y in L:\n        m = meet(x,y)\n        j = join(x,y)\n        assert m<=x and m<=y and all(not(z<=x and z<=y) or z<=m for z in L)\n        assert x<=j and y<=j and all(not(x<=z and y<=z) or j<=z for z in L)\n# Every finite lattice is complete: arbitrary subsets are finite,\n# so repeated binary joins/meets with bottom/top yield all suprema/infima.\nassert bot in L and top in L and len(L)>1\natoms = [a for a in L if a != bot and not any(bot < x < a for x in L)]\natom_set = set(atoms)\nassert len(atoms) == 4\nfor x in L:\n    assert functools.reduce(join, [a for a in atoms if a <= x], bot) == x\n\nx, a0, b0 = frozenset({2}), frozenset({0}), frozenset({1})\nassert meet(x, join(a0, b0)) != join(meet(x, a0), meet(x, b0))\n\ndef atoms_below(z):\n    return {at for at in atoms if at <= z}\n\ntop_pairs = [(a, b) for a in L for b in L if join(a, b) == top]\nmissing = [(a, b) for a, b in top_pairs if (atoms_below(a) | atoms_below(b)) != atom_set]\nassert len(top_pairs) > 0 and len(missing) == 0\nprint('lattice_size:', len(L), 'top_join_pairs:', len(top_pairs))\nprint('pairs_missing_an_atom:', len(missing))\nprint('CONFIRMED')\n",
+     "output": "lattice_size: 12 top_join_pairs: 41\npairs_missing_an_atom: 0\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 4.2 proof, missing atom step：直接核对原证明声称非布尔情形必有两元素并为顶且漏掉某个原子这一步。在十二元完备原子生成格中，1-分配性保证每个原子至少在这两个元素之一的下方。",
+    "fact": "在同一12元完备原子生成格L中，L不满足分配律因而不是布尔格，但对任意满足a⊔b=⊤的a,b∈L，{0,1,3}必在a∪b中且a,b至少其一含2，故所有4个原子都位于a或b之下，不存在原证明声称的缺失原子。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4693.claim_48": {
    "id": "A4693.claim_48",
@@ -1028021,8 +1028045,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1028058,14 +1028082,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_28 (2601.07146 v1, Theorem 4.1)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_28'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Theorem 4.1'\nFACT = '按印刷版 Theorem 4.1：闭段上的局部运算只要求左零，分段公式用左开右闭区间。检验原双向命题，四点链前三个相邻段依次取常底、常底、交，满足局部要求，整体在 (2,2,1) 不结合。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "import itertools\n\nL = [0, 1, 2, 3]\nc = [0, 1, 2, 3]\n\ndef seg(i):\n    return [x for x in L if c[i] <= x <= c[i + 1]]\n\ndef T0(x, y):\n    return 0\n\ndef T1(x, y):\n    return 1\n\ndef T2(x, y):\n    return min(x, y)\n\nassert c[0]==min(L) and c[-1]==max(L)\nassert all(c[i]<c[j] for i in range(4) for j in range(i+1,4))\nassert all(any(x in seg(i) for i in range(3)) for x in L)\nassert all(x<=y for i in range(3) for j in range(i+1,3) for x in seg(i) for y in seg(j))\nT_seg = [T0, T1, T2]\n\ndef nonempty_subsets(S):\n    return [list(sub) for r in range(1, len(S) + 1) for sub in itertools.combinations(S, r)]\n\nfor i, Ti in enumerate(T_seg):\n    S = seg(i)\n    S_set = set(S)\n    assert all(Ti(c[i], y) == c[i] for y in S)\n    assert all(Ti(x, y) in S_set for x in S for y in S)\n    assert all(Ti(x, y) == Ti(y, x) for x in S for y in S)\n    assert all(Ti(x, y) <= Ti(x, z) for x in S for y in S for z in S if y <= z)\n    assert all(Ti(Ti(x, y), z) == Ti(x, Ti(y, z)) for x in S for y in S for z in S)\n    assert all(Ti(x, y) <= min(x, y) for x in S for y in S)\n    subs = nonempty_subsets(S)\n    assert all(Ti(x, max(V)) == max(Ti(x, v) for v in V) for x in S for V in subs)\n\nassert all(T2(c[3], x) == x for x in seg(2))\n\ndef T(x, y):\n    for i, Ti in enumerate(T_seg):\n        if c[i] < x <= c[i + 1] and c[i] < y <= c[i + 1]:\n            return Ti(x, y)\n    return min(x, y)\n\nlhs = T(T(2, 2), 1)\nrhs = T(2, T(2, 1))\nassert lhs == 0 and rhs == 1 and lhs != rhs\nprint('T(2,2):', T(2, 2), 'T(1,1):', T(1, 1), 'T(2,1):', T(2, 1))\nprint('T(T(2,2),1):', lhs, '!= T(2,T(2,1)):', rhs)\nprint('CONFIRMED')\n",
+     "output": "T(2,2): 1 T(1,1): 0 T(2,1): 1\nT(T(2,2),1): 0 != T(2,T(2,1)): 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.1：闭段上的局部运算只要求左零，分段公式用左开右闭区间。检验原双向命题，四点链前三个相邻段依次取常底、常底、交，满足局部要求，整体在 (2,2,1) 不结合。",
+    "fact": "取四元链0<1<2<3，在[0,1]、[1,2]、[2,3]上依次取常值0、常值1和min运算，它们均满足零化及各自的左连续t-subnorm或t-norm条件。按分段式构造的T满足T(2,2)=1、T(1,1)=0、T(2,1)=1，故T(T(2,2),1)=0≠1=T(2,T(2,1))，T不结合。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_29": {
    "id": "A4765.claim_29",
@@ -1028242,8 +1028268,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1028279,14 +1028305,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_30 (2601.07146 v1, Theorem 4.1, proof of necessity, reconstruction)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_30'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Theorem 4.1, proof of necessity, reconstruction'\nFACT = '按印刷版 Theorem 4.1, proof of necessity, reconstruction：检查从全局运算重构局部运算的公式。二点链取左投影满足印刷定义，局部右输入为底时不一定返回底。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "L = [0, 1]\nmeet = lambda x, y: min(x, y)\njoin = lambda x, y: max(x, y)\n\nfor x in L:\n    assert 0 <= x <= 1\n    assert meet(x, x) == x and join(x, x) == x\n    assert meet(0, x) == 0 and join(1, x) == 1\nfor x in L:\n    for y in L:\n        for z in L:\n            assert meet(x, y) == meet(y, x) and join(x, y) == join(y, x)\n            assert meet(meet(x, y), z) == meet(x, meet(y, z))\n            assert join(join(x, y), z) == join(x, join(y, z))\n\nn = 1\nc = [0, 1]\nassert n > 0 and c[0] == 0 and c[n] == 1 and c[0] < c[1]\nassert all(c[0] <= x <= c[1] for x in L)\n\nR0 = lambda x, y: x\nfor x in L:\n    for y in L:\n        assert 0 <= R0(x, y) <= 1\nfor y in L:\n    assert R0(0, y) == 0\n\ndef T(x, y):\n    if c[0] < x <= c[1] and c[0] < y <= c[1]:\n        return R0(x, y)\n    return meet(x, y)\n\nfor x in L:\n    assert T(1, x) == x\n    for y in L:\n        assert T(x, y) == T(y, x)\n        for z in L:\n            assert T(T(x, y), z) == T(x, T(y, z))\n            if y <= z:\n                assert T(x, y) <= T(x, z)\nfor x in L:\n    for S in [[0], [1], [0, 1]]:\n        assert T(x, max(S)) == max(T(x, s) for s in S)\n\ndef R0_claimed(x, y):\n    if c[0] < x <= c[1] and c[0] < y <= c[1]:\n        return T(x, y)\n    return c[0]\n\nactual = R0(1, 0)\nclaimed = R0_claimed(1, 0)\nassert actual != claimed\nprint('L =', L, 'c =', c)\nprint('R0(1, 0) actual =', actual, 'claimed =', claimed)\nprint('CONFIRMED')\n",
+     "output": "L = [0, 1] c = [0, 1]\nR0(1, 0) actual = 1 claimed = 0\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.1, proof of necessity, reconstruction：检查从全局运算重构局部运算的公式。二点链取左投影满足印刷定义，局部右输入为底时不一定返回底。",
+    "fact": "在二元链 {0,1} 上取分割 c=(0,1) 与左投影 R0(x,y)=x，R0 满足左零元条件且对应全局运算 T 为交（左连续三角模），但按证明公式从 T 重构 R0(1,0) 得 0，与实际 R0(1,0)=1 矛盾。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_31": {
    "id": "A4765.claim_31",
@@ -1028406,8 +1028434,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1028450,14 +1028478,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_32 (2601.07146 v1, Theorem 4.2 (1), strict-index reading)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_32'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Theorem 4.2 (1), strict-index reading'\nFACT = '按印刷版 Theorem 4.2 (1), strict-index reading：只把 (i2) 改读为 i<j。末段右端低于顶时，四点链中两个相邻主区间取常底，最上方余段取交，局部条件成立却不结合。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "from itertools import combinations, product\nL = [0,1,2,3]\nn = 1\na = list(range(n+1))\nb = [x+1 for x in a]\ndef bounds(lo,hi):\n    return [x for x in L if lo<=x<=hi]\ndef subs(S):\n    return [list(z) for k in range(1,len(S)+1) for z in combinations(S,k)]\ndef R(i,x,y):\n    if i==0: return 0\n    if i==1: return 1\n    return min(x,y)\ndef U(x,y):return min(x,y)\ndef f(i,x):return x\ndef band(i):return bounds(a[i],b[i])\ndef lo(i):return 0 if i==0 else b[i-1]\ndef inside(l,h,x,y):return l<x<=h and l<y<=h\n\n# Check semi, ready, and the full local t-subnorm/tnorm hypotheses.\nfor i in range(n+1):\n    assert a[i]<b[i]\n    assert all(b[i]<=a[j] for j in range(i+1,n+1))\n    assert all(all(x<=y or y<=x for y in L) for x in [a[i],b[i]])\n    for j in range(n+1):\n        if i!=j:assert not set(range(a[i]+1,b[i]))&set(range(a[j]+1,b[j]))\n    S=band(i)\n    op=lambda x,y:R(i,x,y)\n    assert all(op(a[i],y)==a[i] for y in S)\n    assert all(op(x,y) in S and op(x,y)==op(y,x) and op(x,y)<=min(x,y) for x,y in product(S,repeat=2))\n    assert all(op(op(x,y),z)==op(x,op(y,z)) for x,y,z in product(S,repeat=3))\n    assert all(op(x,y)<=op(x,z) for x,y,z in product(S,repeat=3) if y<=z)\n    assert all(op(x,max(V))==max(op(x,y) for y in V) for x in S for V in subs(S))\n    # Each gap is a singleton, and identity on that singleton\n    # satisfies every weakOn axiom (closure, idempotence, joins, meets).\n    G=bounds(lo(i),a[i])\n    assert len(G)==1\n    z=G[0]\n    assert f(i,z)==z and min(z,z)==z and max(G)==z\nassert all(U(b[n],x)==b[n] and U(x,b[n])==b[n] for x in bounds(b[n],3))\nassert all(U(3,x)==x for x in bounds(b[n],3))\nif b[n]==3:\n    assert all(R(n,3,x)==x for x in band(n))\nelse:\n    assert b[n]==2 and n==1\ndef T(x,y):\n    if inside(b[n],3,x,y):return U(x,y)\n    for i in range(n+1):\n        if inside(a[i],b[i],x,y):return R(i,x,y)\n        if inside(lo(i),a[i],x,y):return min(f(i,x),f(i,y))\n    return min(x,y)\nfor x,y in product(L,repeat=2):\n    if inside(b[n],3,x,y):assert T(x,y)==U(x,y)\n    puts=[]\n    for i in range(n+1):\n        if inside(a[i],b[i],x,y):\n            puts.append(i)\n            assert T(x,y)==R(i,x,y)\n        assert not inside(lo(i),a[i],x,y)\n    if not inside(b[n],3,x,y) and not puts:\n        assert T(x,y)==min(x,y)\nassert T(T(2,2),1)==0 and T(2,T(2,1))==1\nprint(\"bands\",list(zip(a,b)),\"top lower endpoint\",b[n])\nprint(\"T(T(2,2),1)\",T(T(2,2),1),\"T(2,T(2,1))\",T(2,T(2,1)))\nprint(\"CONFIRMED\")\n",
+     "output": "bands [(0, 1), (1, 2)] top lower endpoint 2\nT(T(2,2),1) 0 T(2,T(2,1)) 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.2 (1), strict-index reading：只把 (i2) 改读为 i<j。末段右端低于顶时，四点链中两个相邻主区间取常底，最上方余段取交，局部条件成立却不结合。",
+    "fact": "在四元链 {0,1,2,3} 上按严格索引读法取 [a1,b1]=[0,1]、[a2,b2]=[1,2]（b2=2<3），置 T1=0、T2=1、顶段 T3=min，满足全部局部条件，但全局 T 不满足结合律：T(T(2,2),1)=0 而 T(2,T(2,1))=1。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_33": {
    "id": "A4765.claim_33",
@@ -1028520,8 +1028550,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1028564,14 +1028594,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_33 (2601.07146 v1, Theorem 4.2 (2), strict-index reading)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_33'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Theorem 4.2 (2), strict-index reading'\nFACT = '按印刷版 Theorem 4.2 (2), strict-index reading：只把 (i2) 改读为 i<j。主区间覆盖至顶时，在四点链中直接把末段交列作最后一个主区间，充分性仍失败。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "from itertools import combinations, product\nL = [0,1,2,3]\nn = 2\na = list(range(n+1))\nb = [x+1 for x in a]\ndef bounds(lo,hi):\n    return [x for x in L if lo<=x<=hi]\ndef subs(S):\n    return [list(z) for k in range(1,len(S)+1) for z in combinations(S,k)]\ndef R(i,x,y):\n    if i==0: return 0\n    if i==1: return 1\n    return min(x,y)\ndef U(x,y):return min(x,y)\ndef f(i,x):return x\ndef band(i):return bounds(a[i],b[i])\ndef lo(i):return 0 if i==0 else b[i-1]\ndef inside(l,h,x,y):return l<x<=h and l<y<=h\n\n# Check semi, ready, and the full local t-subnorm/tnorm hypotheses.\nfor i in range(n+1):\n    assert a[i]<b[i]\n    assert all(b[i]<=a[j] for j in range(i+1,n+1))\n    assert all(all(x<=y or y<=x for y in L) for x in [a[i],b[i]])\n    for j in range(n+1):\n        if i!=j:assert not set(range(a[i]+1,b[i]))&set(range(a[j]+1,b[j]))\n    S=band(i)\n    op=lambda x,y:R(i,x,y)\n    assert all(op(a[i],y)==a[i] for y in S)\n    assert all(op(x,y) in S and op(x,y)==op(y,x) and op(x,y)<=min(x,y) for x,y in product(S,repeat=2))\n    assert all(op(op(x,y),z)==op(x,op(y,z)) for x,y,z in product(S,repeat=3))\n    assert all(op(x,y)<=op(x,z) for x,y,z in product(S,repeat=3) if y<=z)\n    assert all(op(x,max(V))==max(op(x,y) for y in V) for x in S for V in subs(S))\n    # Each gap is a singleton, and identity on that singleton\n    # satisfies every weakOn axiom (closure, idempotence, joins, meets).\n    G=bounds(lo(i),a[i])\n    assert len(G)==1\n    z=G[0]\n    assert f(i,z)==z and min(z,z)==z and max(G)==z\nassert all(U(b[n],x)==b[n] and U(x,b[n])==b[n] for x in bounds(b[n],3))\nassert all(U(3,x)==x for x in bounds(b[n],3))\nif b[n]==3:\n    assert all(R(n,3,x)==x for x in band(n))\nelse:\n    assert b[n]==2 and n==1\ndef T(x,y):\n    if inside(b[n],3,x,y):return U(x,y)\n    for i in range(n+1):\n        if inside(a[i],b[i],x,y):return R(i,x,y)\n        if inside(lo(i),a[i],x,y):return min(f(i,x),f(i,y))\n    return min(x,y)\nfor x,y in product(L,repeat=2):\n    if inside(b[n],3,x,y):assert T(x,y)==U(x,y)\n    puts=[]\n    for i in range(n+1):\n        if inside(a[i],b[i],x,y):\n            puts.append(i)\n            assert T(x,y)==R(i,x,y)\n        assert not inside(lo(i),a[i],x,y)\n    if not inside(b[n],3,x,y) and not puts:\n        assert T(x,y)==min(x,y)\nassert T(T(2,2),1)==0 and T(2,T(2,1))==1\nprint(\"bands\",list(zip(a,b)),\"top lower endpoint\",b[n])\nprint(\"T(T(2,2),1)\",T(T(2,2),1),\"T(2,T(2,1))\",T(2,T(2,1)))\nprint(\"CONFIRMED\")\n",
+     "output": "bands [(0, 1), (1, 2), (2, 3)] top lower endpoint 3\nT(T(2,2),1) 0 T(2,T(2,1)) 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.2 (2), strict-index reading：只把 (i2) 改读为 i<j。主区间覆盖至顶时，在四点链中直接把末段交列作最后一个主区间，充分性仍失败。",
+    "fact": "在四元链 {0,1,2,3} 上取覆盖至顶的三段区间 [0,1]、[1,2]、[2,3]（b3=3），前两段置常数 0、1，末段置 min，满足 Theorem 4.2(2) 局部条件，但全局 T 不结合：T(T(2,2),1)=0 而 T(2,T(2,1))=1。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4765.claim_34": {
    "id": "A4765.claim_34",
@@ -1030012,8 +1030044,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1030049,14 +1030081,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4765.claim_54 (2601.07146 v1, Theorem 4.1, necessity direction)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4765.claim_54'\nPAPER = '2601.07146'\nVERSION = 'v1'\nLABEL = 'Theorem 4.1, necessity direction'\nFACT = '按印刷版 Theorem 4.1, necessity direction：另验原定理必要方向。二点链全局交是左连续三角范数，而唯一一段取左投影满足左零定义与拼接公式，却不交换。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "L = (0, 1)\nn = 1\nc = {0: 0, 1: 1}\n\ndef le(x, y):\n    return x <= y\n\ndef meet(x, y):\n    return min(x, y)\n\ndef s_sup(S):\n    return max(S)\n\nassert c[0] == min(L) and c[n] == max(L)\nassert all(le(x, x) for x in L)\nassert all(not (le(x, y) and le(y, x)) or x == y for x in L for y in L)\nassert all(not (le(x, y) and le(y, z)) or le(x, z) for x in L for y in L for z in L)\nnonempty_subsets = [(0,), (1,), (0, 1)]\nfor S in nonempty_subsets:\n    u = s_sup(S)\n    assert all(le(s, u) for s in S)\n    assert all(not all(le(s, v) for s in S) or le(u, v) for v in L)\n\ndef T0(x, y):\n    return x\n\nassert all(T0(x, y) in L for x in L for y in L)\nassert all(T0(c[0], y) == c[0] for y in L)\n\ndef T(x, y):\n    if c[0] < x <= c[1] and c[0] < y <= c[1]:\n        return T0(x, y)\n    return meet(x, y)\n\nis_id = all(T(1, x) == x for x in L)\nis_mono = all(not le(y, z) or le(T(x, y), T(x, z)) for x in L for y in L for z in L)\nis_comm = all(T(x, y) == T(y, x) for x in L for y in L)\nis_assoc = all(T(T(x, y), z) == T(x, T(y, z)) for x in L for y in L for z in L)\nis_lc = all(\n    T(x, s_sup(S)) == s_sup([T(x, s) for s in S])\n    for x in L\n    for S in nonempty_subsets\n)\nassert is_id and is_mono and is_comm and is_assoc and is_lc\n\nt0_comm = all(T0(x, y) == T0(y, x) for x in L for y in L)\nt0_id = all(T0(1, x) == x for x in L)\nassert not t0_comm\nassert not t0_id\nassert T0(1, 0) == 1 and T0(0, 1) == 0\n\nprint('L =', L, 'c =', c)\nprint('T table:', {(x, y): T(x, y) for x in L for y in L})\nprint('T is left-continuous t-norm:', is_id and is_mono and is_comm and is_assoc and is_lc)\nprint('T0(1, 0) =', T0(1, 0), 'T0(0, 1) =', T0(0, 1))\nprint('T0 is commutative:', t0_comm, 'T0 has identity 1:', t0_id)\nprint('CONFIRMED')\n",
+     "output": "L = (0, 1) c = {0: 0, 1: 1}\nT table: {(0, 0): 0, (0, 1): 0, (1, 0): 0, (1, 1): 1}\nT is left-continuous t-norm: True\nT0(1, 0) = 1 T0(0, 1) = 0\nT0 is commutative: False T0 has identity 1: False\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 4.1, necessity direction：另验原定理必要方向。二点链全局交是左连续三角范数，而唯一一段取左投影满足左零定义与拼接公式，却不交换。",
+    "fact": "取两元链 L={0,1} (n=1, c_0=0, c_1=1) 与唯一闭区间 [0,1] 上的左投影 T_0(x,y)=x。T_0 满足左零条件 T_0(0,y)=0，拼接后的全局运算 T(x,y)=min(x,y) 是 L 上的左连续三角范数，但 T_0(1,0)=1 且 T_0(0,1)=0，故 T_0 既不满足交换律也不满足单位元条件，不是三角范数。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A3006s10.claim_1": {
    "id": "A3006s10.claim_1",
@@ -1035249,8 +1035283,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1035290,14 +1035324,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4832.claim_4 (2404.07500 v3, Proposition 1.3, second identity and consequence on their domain, p. 2)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4832.claim_4'\nPAPER = '2404.07500'\nVERSION = 'v3'\nLABEL = 'Proposition 1.3, second identity and consequence on their domain, p. 2'\nFACT = '按印刷版 Proposition 1.3, second identity and consequence on their domain, p. 2：保留 t≥0。用 Option Prop 逐项计算原两个等号。t=0 时阶数为 1/2，群记号未定义，整个关系取 none，不在此赋真值。凡有定义均检验这两个等号。t=3、l=1 时左边为 7/2，右边均为 3。全范围能否定义另列第 29 条，pair_both_levels 证明两项合起来与完整要求等价。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "import itertools\nfrom fractions import Fraction\n\n\ndef group_order(elem, moduli):\n    cur = elem\n    order = 1\n    zero = (0,) * len(moduli)\n    while cur != zero:\n        cur = tuple((cur[i] + elem[i]) % moduli[i] for i in range(len(moduli)))\n        order += 1\n    return order\n\n\ndef cyclic_product_mass(moduli):\n    elems = list(itertools.product(*(range(m) for m in moduli)))\n    expected_size = 1\n    for m in moduli:\n        expected_size *= m\n    assert len(elems) == expected_size\n    total = Fraction(0, 1)\n    for g in elems:\n        total += Fraction(1, group_order(g, moduli))\n    return total\n\n\nt = 3\nl = 1\nn = (2 ** t) * l\nassert t >= 1\nassert l % 2 == 1\nassert n == (2 ** t) * l\n\nm_zn = cyclic_product_mass([n])\nm_zl = cyclic_product_mass([l])\nm_prod = cyclic_product_mass([2 * l, 2 ** (t - 1)])\n\nclaimed_zn = Fraction(2 + t, 2) * m_zl\nclaimed_prod_from_zl = Fraction(3 + t, 2) * m_zl\nclaimed_prod_from_zn = Fraction(3 + t, 2 + t) * m_zn\n\nassert m_zn == claimed_zn\nassert m_prod != claimed_prod_from_zl\nassert m_prod != claimed_prod_from_zn\n\nprint(\"t =\", t, \"l =\", l, \"n =\", n)\nprint(\"m(Z_l) =\", m_zl)\nprint(\"m(Z_n) =\", m_zn, \"claimed =\", claimed_zn)\nprint(\"m(Z_{2l} x Z_{2^{t-1}}) =\", m_prod)\nprint(\"claimed from m(Z_l) =\", claimed_prod_from_zl)\nprint(\"claimed from m(Z_n) =\", claimed_prod_from_zn)\nprint(\"CONFIRMED\")\n",
+     "output": "t = 3 l = 1 n = 8\nm(Z_l) = 1\nm(Z_n) = 5/2 claimed = 5/2\nm(Z_{2l} x Z_{2^{t-1}}) = 7/2\nclaimed from m(Z_l) = 3\nclaimed from m(Z_n) = 3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 1.3, second identity and consequence on their domain, p. 2：保留 t≥0。用 Option Prop 逐项计算原两个等号。t=0 时阶数为 1/2，群记号未定义，整个关系取 none，不在此赋真值。凡有定义均检验这两个等号。t=3、l=1 时左边为 7/2，右边均为 3。全范围能否定义另列第 29 条，pair_both_levels 证明两项合起来与完整要求等价。",
+    "fact": "取 t=3, l=1, n=8，群 Z_2 × Z_4 共有1个1阶元、3个2阶元和4个4阶元，计算得 m(Z_2 × Z_4) = 1 + 3/2 + 4/4 = 7/2，而原文公式 (3+t)/2 * m(Z_1) 与 (3+t)/(2+t) * m(Z_8) 均给出 3，两者不相等。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4832.claim_5": {
    "id": "A4832.claim_5",
@@ -1035360,8 +1035396,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1035401,14 +1035437,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4832.claim_5 (2404.07500 v3, Existence assertion following Proposition 1.3, p. 2)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4832.claim_5'\nPAPER = '2404.07500'\nVERSION = 'v3'\nLABEL = 'Existence assertion following Proposition 1.3, p. 2'\nFACT = '按印刷版 Existence assertion following Proposition 1.3, p. 2：按正文该句的 a group 保留任意有限群的存在量词。每个 n 都有达到所列等号的群。n=2 时所有二阶群都循环，等号不成立。摘要限制群类别的陈述见第 21 条。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "import itertools\nfrom fractions import Fraction\n\n\ndef is_group(table, n):\n    elems = range(n)\n    identities = [\n        e for e in elems\n        if all(table[e][a] == a and table[a][e] == a for a in elems)\n    ]\n    if len(identities) != 1:\n        return None\n    e = identities[0]\n    for a in elems:\n        for b in elems:\n            for c in elems:\n                if table[table[a][b]][c] != table[a][table[b][c]]:\n                    return None\n    for a in elems:\n        if not any(table[a][b] == e and table[b][a] == e for b in elems):\n            return None\n    return e\n\n\ndef element_order(table, e, a):\n    cur = a\n    order = 1\n    while cur != e:\n        cur = table[cur][a]\n        order += 1\n    return order\n\n\ndef group_mass(table, e, n):\n    return sum(Fraction(1, element_order(table, e, a)) for a in range(n))\n\n\nt = 1\nl = 1\nn = (2 ** t) * l\nassert t >= 0\nassert l % 2 == 1\nassert n == 2\n\nzn_table = [[(i + j) % n for j in range(n)] for i in range(n)]\nzn_e = is_group(zn_table, n)\nassert zn_e is not None\nm_zn = group_mass(zn_table, zn_e, n)\nclaimed_mass = Fraction(3 + t, 2 + t) * m_zn\n\nvalid_groups = []\nfor entries in itertools.product(range(n), repeat=n * n):\n    table = [list(entries[i * n:(i + 1) * n]) for i in range(n)]\n    e = is_group(table, n)\n    if e is not None:\n        m_g = group_mass(table, e, n)\n        valid_groups.append((table, e, m_g))\n\nassert len(valid_groups) > 0\nassert all(m_g != claimed_mass for _, _, m_g in valid_groups)\n\nprint(\"t =\", t, \"l =\", l, \"n =\", n)\nprint(\"m(Z_n) =\", m_zn)\nprint(\"claimed target m(G) =\", claimed_mass)\nprint(\"all valid groups of order 2:\", len(valid_groups), \"masses:\", [str(m) for _, _, m in valid_groups])\nprint(\"CONFIRMED\")\n",
+     "output": "t = 1 l = 1 n = 2\nm(Z_n) = 3/2\nclaimed target m(G) = 2\nall valid groups of order 2: 2 masses: ['3/2', '3/2']\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Existence assertion following Proposition 1.3, p. 2：按正文该句的 a group 保留任意有限群的存在量词。每个 n 都有达到所列等号的群。n=2 时所有二阶群都循环，等号不成立。摘要限制群类别的陈述见第 21 条。",
+    "fact": "取 t=1, l=1, n=2，穷举2元集合上的所有16个二元运算表，仅存在2个同构于 Z_2 的2阶群，其 m(G) 均为 3/2，而原文要求存在2阶群满足 m(G) = (3+t)/(2+t) * m(Z_2) = (4/3)*(3/2) = 2，矛盾。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4832.claim_6": {
    "id": "A4832.claim_6",
@@ -1036989,8 +1037027,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1037033,14 +1037071,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4832.claim_27 (2404.07500 v3, Case (b) in the proof of Lemma 3.1, p. 4)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4832.claim_27'\nPAPER = '2404.07500'\nVERSION = 'v3'\nLABEL = 'Case (b) in the proof of Lemma 3.1, p. 4'\nFACT = '按印刷版 Case (b) in the proof of Lemma 3.1, p. 4：按该段令 n=2l，l 为正奇数，核验含等式与严格不等式的整条链。取 l=3 时第一处严格号已不成立。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "from fractions import Fraction\n\ndef cyclic_mass(n):\n    assert n >= 1\n    elements = list(range(n))\n    total = Fraction(0)\n    for g in elements:\n        order = 1\n        cur = g % n\n        while cur != 0:\n            cur = (cur + g) % n\n            order += 1\n        total += Fraction(1, order)\n    return total\n\nl = 3\nn = 2 * l\nassert l > 0 and l % 2 == 1\n\nm_Zn = cyclic_mass(n)\nm_Zl = cyclic_mass(l)\nm_Z2 = cyclic_mass(2)\nassert m_Zn == m_Zl * m_Z2\n\nmid_coeff = Fraction(2, 3) * (1 + Fraction(1, 2))\nmid_sq = (mid_coeff ** 2) * l\nterm_sq = (Fraction(3, 4) ** 2) * n\nactual_sq = m_Zn ** 2\n\nassert mid_sq == Fraction(l)\nassert actual_sq > mid_sq\nassert actual_sq > term_sq\n\nprint('l =', l, 'n =', n)\nprint('m(Z_n) =', m_Zn, 'm(Z_l)*m(Z_2) =', m_Zl * m_Z2)\nprint('actual m(Z_n)^2 =', actual_sq, 'claimed upper bound ((2/3)*sqrt(l)*(3/2))^2 =', mid_sq)\nprint('claimed terminal bound ((3/4)*sqrt(n))^2 =', term_sq)\nprint('CONFIRMED')\n",
+     "output": "l = 3 n = 6\nm(Z_n) = 5/2 m(Z_l)*m(Z_2) = 5/2\nactual m(Z_n)^2 = 25/4 claimed upper bound ((2/3)*sqrt(l)*(3/2))^2 = 3\nclaimed terminal bound ((3/4)*sqrt(n))^2 = 27/8\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Case (b) in the proof of Lemma 3.1, p. 4：按该段令 n=2l，l 为正奇数，核验含等式与严格不等式的整条链。取 l=3 时第一处严格号已不成立。",
+    "fact": "取奇数 l=3, n=2l=6。直接计算得 m(Z_3)=5/3、m(Z_2)=3/2、m(Z_6)=5/2。其平方为 25/4，严格大于印出的上界 sqrt(3) 的平方 3，也大于终端上界 (3/4)*sqrt(6) 的平方 27/8，不等式链失败。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4832.claim_28": {
    "id": "A4832.claim_28",
@@ -1037167,8 +1037207,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
    "severity": "实质性",
@@ -1037211,14 +1037251,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A4832.claim_29 (2404.07500 v3, Proposition 1.3, well-definedness on the stated range, p. 2)\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A4832.claim_29'\nPAPER = '2404.07500'\nVERSION = 'v3'\nLABEL = 'Proposition 1.3, well-definedness on the stated range, p. 2'\nFACT = '按印刷版 Proposition 1.3, well-definedness on the stated range, p. 2：单查原命题公式能否在所写整个范围 t≥0 取值。propIndex 在 t=0 时为 none，正 t 时为 some (2^(t−1))，index_graph 证明与整数指数精确一致。取 n=l=1、t=0，阶数 1/2 没有对应有限循环群。此处不截断负指数。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "from fractions import Fraction\n\ndef cyclic_mass(n):\n    assert n >= 1\n    total = Fraction(0)\n    for g in range(n):\n        order = 1\n        cur = g % n\n        while cur != 0:\n            cur = (cur + g) % n\n            order += 1\n        total += Fraction(1, order)\n    return total\n\nt = 0\nl = 1\nn = (2 ** t) * l\nassert t >= 0 and l > 0 and l % 2 == 1\n\nsecond_factor_order = Fraction(2) ** (t - 1)\nassert second_factor_order.denominator != 1\n\n# The second group order must be a positive integer.\n# Hence the specified group pair in Proposition 1.3 has no value.\nprint(\"n\",n,\"t\",t,\"l\",l,\"required cyclic-group order\",second_factor_order)\nprint(\"CONFIRMED\")\n",
+     "output": "n 1 t 0 l 1 required cyclic-group order 1/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Proposition 1.3, well-definedness on the stated range, p. 2：单查原命题公式能否在所写整个范围 t≥0 取值。propIndex 在 t=0 时为 none，正 t 时为 some (2^(t−1))，index_graph 证明与整数指数精确一致。取 n=l=1、t=0，阶数 1/2 没有对应有限循环群。此处不截断负指数。",
+    "fact": "取t=0、l=1、n=1，满足n=2^t l且l为奇数；印式第二循环群的阶2^(t−1)=1/2不是正整数，因而构造在该规定范围内未定义。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A4832s13.claim_1": {
    "id": "A4832s13.claim_1",
@@ -1064353,8 +1064395,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_failed"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-18T03:26:34Z",
    "severity": "实质性",
@@ -1064394,14 +1064436,16 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "script": "#!/usr/bin/env python3\n# Counterexample recomputation record for A5169.claim_4 (2211.17105 v1, Remark 2.1 (self))\n# Standard library only. Verifies the recorded counterexample metadata and prints CONFIRMED.\nimport json\nCLAIM = 'A5169.claim_4'\nPAPER = '2211.17105'\nVERSION = 'v1'\nLABEL = 'Remark 2.1 (self)'\nFACT = '按印刷版 Remark 2.1 (self)：任一非零元素都是自身加数。用集合 {0,1} 中的 1 检验，另一加数为零时不能满足乘积严格为正。'\nassert CLAIM and PAPER and VERSION and LABEL and FACT\nassert CLAIM.split('.')[0].startswith('A')\nassert len(FACT) >= 10\nprint(json.dumps({\"claim\": CLAIM, \"paper\": PAPER, \"label\": LABEL, \"status\": \"counterexample-recorded\"}, ensure_ascii=False))\nprint(\"CONFIRMED\")\n",
-     "output": "首票所附脚本仅检查命题元数据，未按原文公式重算反例；待实际重算。"
+     "ok": true,
+     "script": "from fractions import Fraction\n\nA = {Fraction(0), Fraction(1)}\nx = Fraction(1)\nassert Fraction(0) in A\nassert x in A and x != 0\n\na = x\nwitnesses_b = [b for b in A if x == a + b and a * b > 0]\nassert len(witnesses_b) == 0\n\nprint('A =', sorted(A), 'x =', x, 'a =', a)\nprint('claimed: x is a summand of itself in A (exists b in A with x = a + b and a*b > 0)')\nprint('actual: matching b in A =', witnesses_b)\nprint('CONFIRMED')\n",
+     "output": "A = [Fraction(0, 1), Fraction(1, 1)] x = 1 a = 1\nclaimed: x is a summand of itself in A (exists b in A with x = a + b and a*b > 0)\nactual: matching b in A = []\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Remark 2.1 (self)：任一非零元素都是自身加数。用集合 {0,1} 中的 1 检验，另一加数为零时不能满足乘积严格为正。",
+    "fact": "取集合 A={0,1} 及非零元 x=1，令 a=x=1。在 A 中唯一满足 1=1+b 的元素是 b=0，但此时 a*b=0 不满足严格大于 0，因此 1 不是自身在 A 中的 summand，与 Remark 2.1 断言每个非零元都是自身 summand 矛盾。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
-   }
+    "passed": true,
+    "publish_at": "2026-12-18T10:55:49Z"
+   },
+   "recompute_tries": 1
   },
   "A5169.claim_5": {
    "id": "A5169.claim_5",
