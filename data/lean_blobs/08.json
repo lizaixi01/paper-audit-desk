@@ -15753,6 +15753,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the proof of the W_{9n+3} congruence, the printed recurrence sums through k=3n+1, which includes the circular self-term and is false; the correct upper limit is 3n, as in the basic recurrence of Theorem 2(i). The paper’s immediately following decomposition also omits the spurious k=3n+1 term, showing the intended statement is true. This is an index slip and does not affect the main congruence result.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper definition used: sum W_n t^n/n! = (sum t^(3l)/(3l)!)^(-1).\nCounterexample parameter: n = 2, so 9*n+3 = 21.\nW_{3k} for k=0,...,7: [1, -1, 19, -1513, 315523, -136085041, 105261234643, -132705221399353]\nPrinted sum over k=0,...,3n+1 = 0,...,7: 0\nSum over the preceding k=0,...,3n = 0,...,6: 132705221399353\nLeft side W_{21}: -132705221399353\nPrinted right side -sum_{k=0}^{7} C(21,3k)W_{3k}: 0\nEquality holds: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial, comb\n\n# Paper definition:\n#   sum_{n>=0} W_n * t^n / n! = (sum_{l>=0} t^(3l) / (3l)!)^(-1).\n# We compute the reciprocal of the right-hand denominator as a formal\n# power series up to degree 21, using exact rational arithmetic.\n\nMAX_DEG = 21\n\n# Coefficients d_n of D(t) = sum_{l>=0} t^(3l)/(3l)!.\nd = [Fraction(0, 1) for _ in range(MAX_DEG + 1)]\nfor n in range(MAX_DEG + 1):\n    if n % 3 == 0:\n        d[n] = Fraction(1, factorial(n))\n\n# Coefficients c_n of 1/D(t).  Then W_n = n! * c_n.\nc = [Fraction(0, 1) for _ in range(MAX_DEG + 1)]\nc[0] = Fraction(1, 1)  # d[0] = 1\n\nfor n in range(1, MAX_DEG + 1):\n    s = Fraction(0, 1)\n    for j in range(1, n + 1):\n        s += d[j] * c[n - j]\n    c[n] = -s  # division by d[0] = 1\n\nW = {}\nfor n in range(MAX_DEG + 1):\n    value = c[n] * factorial(n)\n    if value.denominator != 1:\n        raise ArithmeticError(\"Nonintegral W_n encountered\")\n    W[n] = value.numerator\n\n# The Lean refutation uses n = 2:\n#   9*n + 3 = 21, and the printed upper limit is 3*n + 1 = 7.\nn = 2\ntarget_index = 9 * n + 3          # 21\nprinted_upper = 3 * n + 1         # 7\ncorrect_upper = 3 * n             # 6\n\nw_values = [W[3 * k] for k in range(8)]\n\nprinted_sum = sum(\n    comb(target_index, 3 * k) * W[3 * k]\n    for k in range(printed_upper + 1)\n)\nproper_sum = sum(\n    comb(target_index, 3 * k) * W[3 * k]\n    for k in range(correct_upper + 1)\n)\n\nleft_side = W[target_index]\nright_side = -printed_sum\n\nprint(\"Paper definition used: sum W_n t^n/n! = (sum t^(3l)/(3l)!)^(-1).\")\nprint(\"Counterexample parameter: n = 2, so 9*n+3 = 21.\")\nprint(\"W_{3k} for k=0,...,7:\", w_values)\nprint(\"Printed sum over k=0,...,3n+1 = 0,...,7:\", printed_sum)\nprint(\"Sum over the preceding k=0,...,3n = 0,...,6:\", proper_sum)\nprint(\"Left side W_{21}:\", left_side)\nprint(\"Printed right side -sum_{k=0}^{7} C(21,3k)W_{3k}:\", right_side)\nprint(\"Equality holds:\", left_side == right_side)\n\nif left_side != right_side:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节定理 th:9 的证明中的打印递推式，在 n=2 时，W_{9n+3}=W_{21} 的等式右端值应为 0，而按论文定义计算的左边 W_{21} 实际是 -132705221399353。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3306.claim_39": {
@@ -40511,6 +40545,36 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false clause in the paper's printed formula near the duality paragraph before Proposition 3.11 has `StrictHi e x ∧ StrictHi e y`, which is unreachable after the earlier high-high case and omits the high × strict-low case. Replacing the second `StrictHi` by `StrictLo` is a one-inequality typo; it makes the formula agree with the capCon construction and with the one-closure degeneration stated from Theorem `th35` (Section 3). The main theorem, Theorem 3.1 (`th32`), does not depend on this slip and remains unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2024
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": false
    }
   },
   "A5039.claim_10": {

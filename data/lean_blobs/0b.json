@@ -21521,6 +21521,40 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Section IV.A, the printed remainder equation shifts the factors as (u^{++})^L Q^- +(u^{--})^L Q^+, whereas the immediately preceding Baxter equation uses (u^+)^L Q^{--} +(u^-)^L Q^{++}. Correcting those shift superscripts makes the remainder-zero condition exactly equivalent to polynomial divisibility by Q, so the authors' intended statement is true and the error is a symbol/shift misprint. This side remark in the SU(2) analysis does not affect the paper's main Q-system algorithm or contributions.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "doi": "10.1088/1751-8121/aa6b88",
+      "venue": "Journal of Physics A Mathematical and Theoretical",
+      "year": 2017,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample to Section IV.A, Eqs. (8)-(9):\n  L = 4, hbar = i, Q(u) = u - 1/2\n  Baxter numerator A(u) = (2)*u^5 - u^4 + u^3 + (3/2)*u^2 + (-7/8)*u - 1/16\n  Remainder of A modulo Q = 0\n  Quotient T(u) = (2)*u^4 + u^2 + (2)*u + 1/8\n  Checked T(u) Q(u) = A(u): True\n  Printed remainder numerator B(u) = (2)*u^5 - u^4 + (-8)*u^3 + (6)*u^2 + (-2)*u - 1\n  Remainder of B modulo Q = -3/2\n  Since Q(u) is monic linear, evaluation at u = 1/2 gives the remainder.\n  Thus the existential TQ statement holds, while the printed remainder condition does not.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Exact arithmetic over Q(i), represented as (real_part, imag_part)\nZERO_C = (Fraction(0), Fraction(0))\nONE_C = (Fraction(1), Fraction(0))\n\ndef c_add(x, y):\n    return (x[0] + y[0], x[1] + y[1])\n\ndef c_sub(x, y):\n    return (x[0] - y[0], x[1] - y[1])\n\ndef c_neg(x):\n    return (-x[0], -x[1])\n\ndef c_mul(x, y):\n    return (x[0] * y[0] - x[1] * y[1],\n            x[0] * y[1] + x[1] * y[0])\n\ndef c_inv(x):\n    den = x[0] * x[0] + x[1] * x[1]\n    if den == 0:\n        raise ZeroDivisionError(\"inverse of zero in Q(i)\")\n    return (x[0] / den, -x[1] / den)\n\ndef c_div(x, y):\n    return c_mul(x, c_inv(y))\n\ndef c_is_zero(x):\n    return x[0] == 0 and x[1] == 0\n\ndef c_pow(x, n):\n    result = ONE_C\n    base = x\n    while n:\n        if n & 1:\n            result = c_mul(result, base)\n        base = c_mul(base, base)\n        n >>= 1\n    return result\n\ndef c_str(x):\n    a, b = x\n    if b == 0:\n        return str(a)\n    if a == 0:\n        if b == 1:\n            return \"i\"\n        if b == -1:\n            return \"-i\"\n        return f\"{b}*i\"\n    sign = \"+\" if b >= 0 else \"-\"\n    bb = abs(b)\n    if bb == 1:\n        return f\"{a}{sign}i\"\n    return f\"{a}{sign}{bb}*i\"\n\n# Polynomials: list of Q(i) coefficients, low degree first.\ndef poly_trim(p):\n    p = list(p)\n    while len(p) > 1 and c_is_zero(p[-1]):\n        p.pop()\n    return p\n\ndef poly_is_zero(p):\n    return all(c_is_zero(x) for x in p)\n\ndef poly_add(p, q):\n    n = max(len(p), len(q))\n    r = []\n    for i in range(n):\n        a = p[i] if i < len(p) else ZERO_C\n        b = q[i] if i < len(q) else ZERO_C\n        r.append(c_add(a, b))\n    return poly_trim(r)\n\ndef poly_sub(p, q):\n    n = max(len(p), len(q))\n    r = []\n    for i in range(n):\n        a = p[i] if i < len(p) else ZERO_C\n        b = q[i] if i < len(q) else ZERO_C\n        r.append(c_sub(a, b))\n    return poly_trim(r)\n\ndef poly_scale(p, c):\n    return poly_trim([c_mul(x, c) for x in p])\n\ndef poly_mul(p, q):\n    if poly_is_zero(p) or poly_is_zero(q):\n        return [ZERO_C]\n    r = [ZERO_C] * (len(p) + len(q) - 1)\n    for i, a in enumerate(p):\n        for j, b in enumerate(q):\n            r[i + j] = c_add(r[i + j], c_mul(a, b))\n    return poly_trim(r)\n\ndef poly_pow(p, n):\n    result = [ONE_C]\n    base = p\n    while n:\n        if n & 1:\n            result = poly_mul(result, base)\n        base = poly_mul(base, base)\n        n >>= 1\n    return poly_trim(result)\n\ndef poly_X_pow(n):\n    return [ZERO_C] * n + [ONE_C]\n\n# p(X + delta), where delta is an element of Q(i).\ndef shiftP(delta, p):\n    # Horner evaluation of p at X + delta\n    y = [delta, ONE_C]  # polynomial X + delta\n    result = [ZERO_C]\n    for coeff in reversed(p):\n        result = poly_add(poly_mul(result, y), [coeff])\n    return poly_trim(result)\n\ndef poly_divmod(p, q):\n    p = poly_trim(p)\n    q = poly_trim(q)\n    if poly_is_zero(q):\n        raise ZeroDivisionError(\"polynomial division by zero\")\n    if poly_is_zero(p) or len(p) < len(q):\n        return [ZERO_C], p\n\n    r = list(p)\n    qdeg = len(q) - 1\n    inv_lc = c_inv(q[-1])\n    quot_len = len(p) - len(q) + 1\n    quot = [ZERO_C] * quot_len\n\n    while not poly_is_zero(r) and len(r) >= len(q):\n        k = len(r) - len(q)\n        coeff = c_mul(r[-1], inv_lc)\n        quot[k] = c_add(quot[k], coeff)\n        for i in range(len(q)):\n            r[i + k] = c_sub(r[i + k], c_mul(coeff, q[i]))\n        r = poly_trim(r)\n\n    return poly_trim(quot), poly_trim(r)\n\ndef poly_equal(p, q):\n    return poly_trim(p) == poly_trim(q)\n\ndef poly_str(p):\n    p = poly_trim(p)\n    terms = []\n    for k in range(len(p) - 1, -1, -1):\n        c = p[k]\n        if c_is_zero(c):\n            continue\n        if k == 0:\n            term = c_str(c)\n        elif k == 1:\n            if c == ONE_C:\n                term = \"u\"\n            elif c == (-Fraction(1), Fraction(0)):\n                term = \"-u\"\n            else:\n                term = f\"({c_str(c)})*u\"\n        else:\n            if c == ONE_C:\n                term = f\"u^{k}\"\n            elif c == (-Fraction(1), Fraction(0)):\n                term = f\"-u^{k}\"\n            else:\n                term = f\"({c_str(c)})*u^{k}\"\n        terms.append(term)\n    return \" + \".join(terms).replace(\"+ -\", \"- \") if terms else \"0\"\n\n# Counterexample instance from the Lean refutation:\n# L = 4, hbar = i, Q(u) = u - 1/2.\nL = 4\nhbar = (Fraction(0), Fraction(1))\nhalf_hbar = (Fraction(0), Fraction(1, 2))\nneg_hbar = c_neg(hbar)\nneg_half_hbar = c_neg(half_hbar)\n\nX_L = poly_X_pow(L)\nQ = [(Fraction(-1, 2), Fraction(0)), ONE_C]   # u - 1/2\n\n# Baxter side:\n# A(u) = (u + hbar/2)^L Q(u - hbar)\n#      + (u - hbar/2)^L Q(u + hbar)\nA = poly_add(\n    poly_mul(shiftP(half_hbar, X_L), shiftP(neg_hbar, Q)),\n    poly_mul(shiftP(neg_half_hbar, X_L), shiftP(hbar, Q))\n)\n\n# Printed remainder side:\n# B(u) = (u + hbar)^L Q(u - hbar/2)\n#      + (u - hbar)^L Q(u + hbar/2)\nB = poly_add(\n    poly_mul(shiftP(hbar, X_L), shiftP(neg_half_hbar, Q)),\n    poly_mul(shiftP(neg_hbar, X_L), shiftP(half_hbar, Q))\n)\n\nT, remA = poly_divmod(A, Q)\nquotB, remB = poly_divmod(B, Q)\n\nlhs_true = poly_is_zero(remA) and poly_equal(poly_mul(T, Q), A)\nrhs_true = poly_is_zero(remB)\n\nprint(\"Counterexample to Section IV.A, Eqs. (8)-(9):\")\nprint(\"  L = 4, hbar = i, Q(u) = u - 1/2\")\nprint(f\"  Baxter numerator A(u) = {poly_str(A)}\")\nprint(f\"  Remainder of A modulo Q = {poly_str(remA)}\")\nprint(f\"  Quotient T(u) = {poly_str(T)}\")\nprint(f\"  Checked T(u) Q(u) = A(u): {poly_equal(poly_mul(T, Q), A)}\")\nprint(f\"  Printed remainder numerator B(u) = {poly_str(B)}\")\nprint(f\"  Remainder of B modulo Q = {poly_str(remB)}\")\nprint(\"  Since Q(u) is monic linear, evaluation at u = 1/2 gives the remainder.\")\nprint(\"  Thus the existential TQ statement holds, while the printed remainder condition does not.\")\nprint(\"CONFIRMED\" if lhs_true != rhs_true else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 IV.A 节的 Eqs. (8)-(9)，在 L=4、ħ=i、Q(u)=u-1/2 时，由 Baxter 可多项式化条件成立所要求的余式应为 0，实际余式为 -3/2。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3560.claim_6": {

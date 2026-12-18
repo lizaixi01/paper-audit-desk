@@ -17169,6 +17169,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false assertion is the extra high-precision claim in the proof of Theorem 4 for W_{9n+6}, not the numbered modulo-3^3 congruence. Lean refutes it already at n0=n=3 modulo 3^5, but Theorem 4's modulo-27 statement and the paper's subsequent main results do not depend on this strengthening and remain valid. It is therefore a false side overclaim whose failure does not affect the main theorem.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Using the paper's exact power-series definition of W_m.\nParameters: n_0=3 (odd), n=3, so 9n+6=33.\nRequired modulus: 3^((3*n_0+1)/2) = 3^5 = 243.\nExact W_33 = -14050650308943101316593590153.\nPredicted RHS (-1)^(n-1)*8 = 8, residue modulo 243 = 8.\nActual W_33 modulo 243 = 224.\nThe printed congruence fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb, factorial\n\n# Paper definition:\n#   sum_{m>=0} W_m * t^m / m! = ( sum_{l>=0} t^(3l)/(3l)! )^{-1}.\n# We work with ordinary power-series coefficients b_m, where W_m = m! * b_m.\n\nMAX_M = 33  # We need W_33 = W_(9*3+6).\n\n# Coefficients of A(t) = sum_{l>=0} t^(3l)/(3l)! up to degree MAX_M.\na = [Fraction(0, 1) for _ in range(MAX_M + 1)]\nfor l in range(MAX_M // 3 + 1):\n    deg = 3 * l\n    a[deg] = Fraction(1, factorial(deg))\n\n# Coefficients b_m of B(t) = 1/A(t), using exact Fraction arithmetic.\nb = [Fraction(0, 1) for _ in range(MAX_M + 1)]\nb[0] = Fraction(1, 1)\nfor m in range(1, MAX_M + 1):\n    s = sum((a[j] * b[m - j] for j in range(1, m + 1)), Fraction(0, 1))\n    b[m] = -s\n\nW = [factorial(m) * b[m] for m in range(MAX_M + 1)]\nfor m in range(MAX_M + 1):\n    assert W[m].denominator == 1, (m, W[m])\nW = [x.numerator for x in W]\n\n# Independent check against the paper's recurrence:\n# W_0 = 1, W_{3k} = -sum_{j=0}^{k-1} C(3k,3j) W_{3j}.\nrec = [1]\nfor k in range(1, MAX_M // 3 + 1):\n    s = sum(comb(3 * k, 3 * j) * rec[j] for j in range(k))\n    rec.append(-s)\n\nfor k in range(MAX_M // 3 + 1):\n    assert rec[k] == W[3 * k]\n\n# Counterexample obtained from the Lean refutation claim_19:\n# n_0 = 3 (odd), n = 3.\nn0 = 3\nn = 3\n\n# Printed statement uses:\n# W_{9n+6} == (-1)^(n-1) * 8 (mod 3^((3 n0 + 1)/2)) for odd n0.\nexponent = (3 * n0 + 1) // 2\nmodulus = 3 ** exponent\n\nindex = 9 * n + 6                   # 33\nlhs_exact = W[index]\npredicted_exact = ((-1) ** (n - 1)) * 8\n\nlhs_residue = lhs_exact % modulus\npredicted_residue = predicted_exact % modulus\ncounterexample_found = (lhs_residue != predicted_residue)\n\nprint(\"Using the paper's exact power-series definition of W_m.\")\nprint(f\"Parameters: n_0={n0} (odd), n={n}, so 9n+6={index}.\")\nprint(f\"Required modulus: 3^((3*n_0+1)/2) = 3^{exponent} = {modulus}.\")\nprint(f\"Exact W_33 = {lhs_exact}.\")\nprint(f\"Predicted RHS (-1)^(n-1)*8 = {predicted_exact}, \"\n      f\"residue modulo {modulus} = {predicted_residue}.\")\nprint(f\"Actual W_33 modulo {modulus} = {lhs_residue}.\")\nprint(\"The printed congruence fails on this instance.\"\n      if counterexample_found else\n      \"The printed congruence holds on this instance.\")\nprint(\"CONFIRMED\" if counterexample_found else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节定理 4 的证明，在 n_0=3、n=3 时，W_{9n+6} 模 3^5 应为 8，实际是 224。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3306.claim_23": {

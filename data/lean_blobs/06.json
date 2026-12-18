@@ -14605,6 +14605,39 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 4 (th:9), the first displayed statement prints an equality for W_{9n+3}, whereas the surrounding proof and the following 'In particular' display establish the intended congruence modulo 3^3; indeed W_{12}=315523 at n=1 immediately falsifies the equality. The Lean development confirms the corrected congruence form for all n. This is an equality-versus-congruence symbol slip, and the paper's main claims are unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": false
    }
   },
   "A3306.claim_21": {
@@ -14647,6 +14680,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The standalone congruence after W15 in the proof of the paper’s congruence theorem asserts W_{9n+6} ≡ -1-24-3 ≡ -1 (mod 27), but at n=1 the paper itself has W15 ≡ 8 (mod 27); indeed the paper’s preceding formula gives W_{9n+6} ≡ (-1)^{n-1}8 (mod 27), so no single small constant correction repairs the displayed assertion for all n. This erroneous line is not used to establish the theorem and contradicts the paper’s own computation, while the main congruence statement and the listed residues remain valid, so the main contribution is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Using the paper's EGF definition and exact rational series inversion:\nn = 1 gives index 9*n + 6 = 15\nExact W_15 = -136085041\nPaper's quoted exact value -136085041: True\nModulo 27:\n  W_15       = -136085041 ≡ 8 (mod 27)\n  -1 - 24 - 3 = -28 ≡ 26 (mod 27)\n  -1                  ≡ 26 (mod 27)\nW_15 ≡ -1-24-3 mod 27: False\n-1-24-3 ≡ -1 mod 27: True\nPrinted statement holds on this instance: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper's defining exponential generating function:\n#   sum_{n>=0} W_n * t^n / n! = (sum_{l>=0} t^(3l) / (3l)!)^(-1).\n# We invert the denominator as a truncated formal power series, using\n# exact rational arithmetic throughout.\n\nN = 15\nden = [Fraction(0, 1) for _ in range(N + 1)]\nfor i in range(N + 1):\n    if i % 3 == 0:\n        den[i] = Fraction(1, factorial(i))\n\n# g[n] is the coefficient of t^n in the reciprocal series,\n# hence g[n] = W_n / n!.\ng = [Fraction(0, 1) for _ in range(N + 1)]\ng[0] = Fraction(1, 1)  # den[0] = 1\nfor n in range(1, N + 1):\n    g[n] = -sum((den[k] * g[n - k] for k in range(1, n + 1)),\n                Fraction(0, 1))\n\nW = []\nfor n in range(N + 1):\n    value = g[n] * factorial(n)\n    assert value.denominator == 1\n    W.append(value.numerator)\n\n# The counterexample is n = 1 in the printed congruence.\nn = 1\nindex = 9 * n + 6\nassert index == 15\n\nW15 = W[index]\nmiddle = -1 - 24 - 3\nright = -1\nmodulus = 3 ** 3\n\ndef residue(x, m):\n    return x % m\n\nr_W15 = residue(W15, modulus)\nr_middle = residue(middle, modulus)\nr_right = residue(right, modulus)\n\nprint(\"Using the paper's EGF definition and exact rational series inversion:\")\nprint(f\"n = {n} gives index 9*n + 6 = {index}\")\nprint(f\"Exact W_{index} = {W15}\")\nprint(f\"Paper's quoted exact value -136085041: {W15 == -136085041}\")\nprint(f\"Modulo {modulus}:\")\nprint(f\"  W_{index}       = {W15} ≡ {r_W15} (mod {modulus})\")\nprint(f\"  -1 - 24 - 3 = {middle} ≡ {r_middle} (mod {modulus})\")\nprint(f\"  -1                  ≡ {r_right} (mod {modulus})\")\nprint(f\"W_{index} ≡ -1-24-3 mod {modulus}: {r_W15 == r_middle}\")\nprint(f\"-1-24-3 ≡ -1 mod {modulus}: {r_middle == r_right}\")\n\nstatement_holds = (r_W15 == r_middle) and (r_middle == r_right)\nprint(f\"Printed statement holds on this instance: {statement_holds}\")\n\nif not statement_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节定理 4 证明中的同余式，在 n=1 时，W_{9n+6}（即 W_{15}）模 27 应为 -1-24-3≡-1≡26，实际是 8（W_{15}=-136085041）。",
+    "at": "2026-12-18T17:35:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:35:56Z"
    }
   },
   "A3306.claim_31": {
