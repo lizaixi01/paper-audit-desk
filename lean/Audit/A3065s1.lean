@@ -4,63 +4,52 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3065s1
 
-def rankOf (r1 r2 r3 : Nat) (c : Fin 3) : Nat :=
-  match c with
-  | 0 => r1
-  | 1 => r2
-  | 2 => r3
+structure Framing (n r1 r2 r3 : ℕ) where
+  B1 : Matrix (Fin n) (Fin n) ℂ
+  B2 : Matrix (Fin n) (Fin n) ℂ
+  B3 : Matrix (Fin n) (Fin n) ℂ
+  I12 : Matrix (Fin n) (Fin r3) ℂ
+  J12 : Matrix (Fin r3) (Fin n) ℂ
+  I13 : Matrix (Fin n) (Fin r2) ℂ
+  J13 : Matrix (Fin r2) (Fin n) ℂ
+  I23 : Matrix (Fin n) (Fin r1) ℂ
+  J23 : Matrix (Fin r1) (Fin n) ℂ
 
-def cOf (a b : Fin 3) : Fin 3 :=
-  match a, b with
-  | 0, 1 => 2
-  | 0, 2 => 1
-  | 1, 0 => 2
-  | 1, 2 => 0
-  | 2, 0 => 1
-  | 2, 1 => 0
-  | _, _ => 0
+def commutator {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :=
+  A*B-B*A
 
-structure FramingData (r1 r2 r3 n : Nat) where
-  B : Fin 3 → Matrix (Fin n) (Fin n) ℂ
-  I : ∀ (a b : Fin 3), Matrix (Fin n) (Fin (rankOf r1 r2 r3 (cOf a b))) ℂ
-  J : ∀ (a b : Fin 3), Matrix (Fin (rankOf r1 r2 r3 (cOf a b))) (Fin n) ℂ
+def moment12 {n r1 r2 r3 : ℕ} (D : Framing n r1 r2 r3) :=
+  commutator D.B1 D.B2 + D.I12 * D.J12
 
-def momentMap {r1 r2 r3 n : Nat} (d : FramingData r1 r2 r3 n)
-    (p q : Fin 3) : Matrix (Fin n) (Fin n) ℂ :=
-  if p.val < q.val then
-    d.B p * d.B q - d.B q * d.B p + d.I p q * d.J p q
-  else if q.val < p.val then
-    d.B q * d.B p - d.B p * d.B q + d.I q p * d.J q p
-  else
-    0
+def moment13 {n r1 r2 r3 : ℕ} (D : Framing n r1 r2 r3) :=
+  commutator D.B1 D.B3 + D.I13 * D.J13
 
-def framingPotential {r1 r2 r3 n : Nat} (d : FramingData r1 r2 r3 n) :
-    Matrix (Fin n) (Fin n) ℂ :=
-  d.B 2 * momentMap d 0 1 +
-    d.B 1 * momentMap d 0 2 +
-    d.B 0 * momentMap d 1 2
+def moment23 {n r1 r2 r3 : ℕ} (D : Framing n r1 r2 r3) :=
+  commutator D.B2 D.B3 + D.I23 * D.J23
 
-def framingDerivativeB {r1 r2 r3 n : Nat} (d : FramingData r1 r2 r3 n)
-    (a : Fin 3) : Matrix (Fin n) (Fin n) ℂ :=
-  match a with
-  | 0 => momentMap d 1 2
-  | 1 => momentMap d 0 2
-  | 2 => momentMap d 0 1
+def potential {n r1 r2 r3 : ℕ} (D : Framing n r1 r2 r3) : ℂ :=
+  Matrix.trace (D.B3 * moment12 D + D.B2 * moment13 D + D.B1 * moment23 D)
 
-def framingDerivativeI {r1 r2 r3 n : Nat} (d : FramingData r1 r2 r3 n)
-    (a b : Fin 3) : Matrix (Fin (rankOf r1 r2 r3 (cOf a b))) (Fin n) ℂ :=
-  d.J a b * d.B (cOf a b)
-
-def framingDerivativeJ {r1 r2 r3 n : Nat} (d : FramingData r1 r2 r3 n)
-    (a b : Fin 3) : Matrix (Fin n) (Fin (rankOf r1 r2 r3 (cOf a b))) ℂ :=
-  d.B (cOf a b) * d.I a b
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (r1 r2 r3 n : Nat) (d : FramingData r1 r2 r3 n)
-    (a b c : Fin 3),
-    a ≠ b → b ≠ c → c ≠ a →
-      framingDerivativeB d a = momentMap d b c ∧
-      framingDerivativeI d a b = d.J a b * d.B c ∧
-      framingDerivativeJ d a b = d.B c * d.I a b
+  ∀ (n r1 r2 r3 : ℕ) (D : Framing n r1 r2 r3),
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with B1 := D.B1 + t • X})
+      (Matrix.trace (moment23 D * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with B2 := D.B2 + t • X})
+      (Matrix.trace (moment13 D * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with B3 := D.B3 + t • X})
+      (Matrix.trace (moment12 D * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with I12 := D.I12 + t • X})
+      (Matrix.trace (D.J12 * D.B3 * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with J12 := D.J12 + t • X})
+      (Matrix.trace (D.B3 * D.I12 * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with I13 := D.I13 + t • X})
+      (Matrix.trace (D.J13 * D.B2 * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with J13 := D.J13 + t • X})
+      (Matrix.trace (D.B2 * D.I13 * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with I23 := D.I23 + t • X})
+      (Matrix.trace (D.J23 * D.B1 * X)) 0) ∧
+    (∀ X, HasDerivAt (fun t : ℂ => potential {D with J23 := D.J23 + t • X})
+      (Matrix.trace (D.B1 * D.I23 * X)) 0)
 
 end Audit.A3065s1
