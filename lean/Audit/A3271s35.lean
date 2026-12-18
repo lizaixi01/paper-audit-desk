@@ -1,102 +1,92 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Fintype.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3271s35
 
-noncomputable def prediction {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (β : Fin m → ℝ) : EuclideanSpace ℝ (Fin n) :=
-  ∑ j, β j • X j
+open scoped BigOperators
 
-noncomputable def signedCols {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) : A → EuclideanSpace ℝ (Fin n) :=
-  fun j => s j.val • X j.val
+abbrev Observation (n : ℕ) := Fin n → ℝ
+abbrev Predictors (n m : ℕ) := Fin m → Observation n
 
-noncomputable def gramA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) : Matrix A A ℝ :=
-  fun i j => inner ℝ (signedCols X s A i) (signedCols X s A j)
+def innerSum {n : ℕ} (u v : Observation n) : ℝ :=
+  ∑ i, u i * v i
 
-noncomputable def gramAinvOne {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) : A → ℝ :=
-  (gramA X s A)⁻¹.mulVec (fun _ => 1)
+def fitted {n m : ℕ} (X : Predictors n m) (β : Observation m) : Observation n :=
+  fun i => ∑ j, β j * X j i
 
-noncomputable def scaleA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) : ℝ :=
-  (∑ i : A, gramAinvOne X s A i) ^ (-(1 / 2 : ℝ))
+def signedColumns {n m : ℕ} (X : Predictors n m) (s : Observation m) : Predictors n m :=
+  fun j i => s j * X j i
 
-noncomputable def weightsA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) : A → ℝ :=
-  fun i => scaleA X s A * gramAinvOne X s A i
+def direction {n m : ℕ} (X : Predictors n m) (s z : Observation m) (a : ℝ) : Observation n :=
+  fitted (signedColumns X s) (fun j => a * z j)
 
-noncomputable def equiangularVec {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) : EuclideanSpace ℝ (Fin n) :=
-  ∑ i : A, weightsA X s A i • signedCols X s A i
+def along {n : ℕ} (μ : Observation n) (γ : ℝ) (u : Observation n) : Observation n :=
+  fun i => μ i + γ * u i
 
-noncomputable def innerProdA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) : Fin m → ℝ :=
-  fun j => inner ℝ (X j) (equiangularVec X s A)
+def correlation {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (j : Fin m) : ℝ :=
+  innerSum (X j) (y - μ)
 
-noncomputable def stepCandidates {m : ℕ} (A : Finset (Fin m)) (c : Fin m → ℝ)
-    (C aA : ℝ) (a : Fin m → ℝ) : Set ℝ :=
-  {r | 0 < r ∧ ∃ j, j ∉ A ∧
-    ((aA - a j ≠ 0 ∧ r = (C - c j) / (aA - a j)) ∨
-     (aA + a j ≠ 0 ∧ r = (C + c j) / (aA + a j)))}
+def standardized {n m : ℕ} (X : Predictors n m) : Prop :=
+  (∀ j, (∑ i, X j i) = 0 ∧ innerSum (X j) (X j) = 1) ∧
+    (∀ β, fitted X β = 0 → β = 0)
 
-noncomputable def gammaHatDef {m : ℕ} (A : Finset (Fin m)) (c : Fin m → ℝ)
-    (C aA : ℝ) (a : Fin m → ℝ) : ℝ :=
-  sInf (stepCandidates A c C aA a)
+def active {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (J : Finset (Fin m))
+    (s z : Observation m) (c a : ℝ) : Prop :=
+  0 < c ∧ J.Nonempty ∧ 0 < a ∧
+    (∀ j ∈ J, correlation X y μ j = s j * c) ∧
+    (∀ j, j ∉ J → |correlation X y μ j| < c) ∧
+    (∀ j ∈ J, s j = 1 ∨ s j = -1) ∧
+    (∀ j, j ∉ J → z j = 0) ∧
+    (∀ j ∈ J, innerSum (signedColumns X s j) (fitted (signedColumns X s) z) = 1) ∧
+    a ^ 2 * (∑ j, z j) = 1
 
-noncomputable def gammaBarDef (C aA : ℝ) : ℝ := C / aA
+def meetingTimes {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a : ℝ) : Set ℝ :=
+  {t | 0 < t ∧ ∃ j, j ∉ J ∧
+    (t * (a - innerSum (X j) u) = c - correlation X y μ j ∨
+     t * (a + innerSum (X j) u) = c + correlation X y μ j)}
 
-noncomputable def activeBeta {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) (v : A → ℝ) : Fin m → ℝ :=
-  fun j => if h : j ∈ A then s j * v ⟨j, h⟩ else 0
+def chosenStep {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a γ : ℝ) : Prop :=
+  (J ≠ Finset.univ ∧ IsLeast (meetingTimes X y μ u J c a) γ) ∨
+    (J = Finset.univ ∧ γ = c / a)
 
-noncomputable def olsFitA {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (A : Finset (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
-    EuclideanSpace ℝ (Fin n) :=
-  ∑ i : A, ((gramA X s A)⁻¹.mulVec
-    (fun j : A => inner ℝ (signedCols X s A j) y)) i • signedCols X s A i
+inductive Reached {n m : ℕ} (X : Predictors n m) (y : Observation n) :
+    ℕ → Observation n → Prop
+  | zero : Reached X y 0 0
+  | advance {j : ℕ} {μ : Observation n} {J : Finset (Fin m)} {s z : Observation m}
+      {c a γ : ℝ} (before : Reached X y j μ) (atKnot : active X y μ J s z c a)
+      (step : chosenStep X y μ (direction X s z a) J c a γ) :
+      Reached X y (j + 1) (along μ γ (direction X s z a))
 
-noncomputable def fullOlsBeta {n m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin n))
-    (s : Fin m → ℝ) (y : EuclideanSpace ℝ (Fin n)) : Fin m → ℝ :=
-  activeBeta X s Finset.univ
-    ((gramA X s Finset.univ)⁻¹.mulVec
-      (fun j : (Finset.univ : Finset (Fin m)) => inner ℝ (signedCols X s Finset.univ j) y))
+def ordinaryLeastSquares {n m : ℕ} (X : Predictors n m) (y : Observation n)
+    (J : Finset (Fin m)) (β : Observation m) : Prop :=
+  (∀ j ∈ J, correlation X y (fitted X β) j = 0) ∧ (∀ j, j ∉ J → β j = 0)
 
+
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m k : ℕ) (hk1 : 1 ≤ k) (hkm : k ≤ m)
-    (X : Fin m → EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin n))
-    (hmeans : (∑ i, y i = 0) ∧ (∀ j, ∑ i, (X j) i = 0))
-    (hunit : ∀ j, ‖X j‖ = 1)
-    (hindep : LinearIndependent ℝ X)
-    (Aprev A : Finset (Fin m)) (hAprev : Aprev ⊆ A)
-    (hcardprev : Aprev.card = k - 1) (hcard : A.card = k)
-    (muPrev : EuclideanSpace ℝ (Fin n))
-    (hmuPrev : muPrev ∈ Submodule.span ℝ (Set.range (fun j : Aprev => X j.val)))
-    (c : Fin m → ℝ) (hc : ∀ j, c j = inner ℝ (X j) (y - muPrev))
-    (C : ℝ) (hC : C = sSup ((fun j => |c j|) '' Set.univ))
-    (hactive : A = {j | |c j| = C})
-    (s : Fin m → ℝ) (hs : ∀ j ∈ A, s j = Real.sign (c j))
-    (hCpos : 0 < C)
-    (hgeneric : ∃ j, j ∉ A ∧ C * innerProdA X s A j ≠ scaleA X s A * c j)
-    (gammaHat : ℝ)
-    (hgamma : if h : k = m then gammaHat = gammaBarDef C (scaleA X s A)
-      else gammaHat = gammaHatDef A c C (scaleA X s A) (innerProdA X s A))
-    (betaPrev : Fin m → ℝ) (hbetaPrev : ∀ j, j ∉ Aprev → betaPrev j = 0)
-    (hmuPrevBeta : muPrev = prediction X betaPrev)
-    (betaHat : Fin m → ℝ)
-    (hbetaHat : betaHat = betaPrev +
-      gammaHat • activeBeta X s A (weightsA X s A))
-    (muHat : EuclideanSpace ℝ (Fin n)) (hmuHat : muHat = prediction X betaHat),
-    (k < m →
-      muHat - muPrev =
-        (gammaHat / gammaBarDef C (scaleA X s A)) • (olsFitA X s A y - muPrev) ∧
-      gammaHat < gammaBarDef C (scaleA X s A) ∧
-      ‖muHat - muPrev‖ < ‖olsFitA X s A y - muPrev‖) ∧
-    (k = m →
-      gammaHat = gammaBarDef C (scaleA X s A) ∧
-      muHat = olsFitA X s Finset.univ y ∧
-      betaHat = fullOlsBeta X s y)
+  ∀ (n m : ℕ) (X : Predictors n m) (y : Observation n),
+    standardized X → (∑ i, y i) = 0 →
+    ∀ (k : ℕ) (μ : Observation n) (J : Finset (Fin m)) (s z : Observation m)
+      (c a γ : ℝ),
+      k < m → Reached X y k μ → active X y μ J s z c a →
+      chosenStep X y μ (direction X s z a) J c a γ →
+      ∀ β : Observation m, ordinaryLeastSquares X y J β →
+        let u := direction X s z a
+        let next := along μ γ u
+        let projected := fitted X β
+        let γbar := c/a
+        (∀ i, next i - μ i = (γ/γbar)*(projected i - μ i)) ∧
+        (J ≠ Finset.univ → γ < γbar ∧
+          innerSum (next-μ) (next-μ) < innerSum (projected-μ) (projected-μ)) ∧
+        (J = Finset.univ → γ = γbar ∧ next = projected ∧
+          ordinaryLeastSquares X y Finset.univ β ∧
+          ∀ w, fitted X w = next → w = β)
 
 end Audit.A3271s35
