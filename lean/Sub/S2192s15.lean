@@ -1,41 +1,41 @@
-import Mathlib
 import Audit.A2192
 import Audit.A2192s15
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2192s15
 
-lemma rho_singleton_one : Audit.A2192s15.rhoAAlphaPath 1 1 = 0 := by
-  have hM : Audit.A2192s15.aAlphaPath 1 1 = 0 := by
-    ext i j
-    have hij : i = j := Subsingleton.elim _ _
-    subst j
-    simp [Audit.A2192s15.aAlphaPath, Audit.A2192s15.pathDeg,
-      Audit.A2192s15.pathDegree, Matrix.diagonal_apply]
-  unfold Audit.A2192s15.rhoAAlphaPath
-  rw [hM]
-  have hc :
-      Matrix.charpoly
-        (Matrix.map (0 : Matrix (Fin 1) (Fin 1) ℝ) fun x : ℝ => (x : ℂ)) =
-        Polynomial.X := by
-    simp [Matrix.charpoly_zero]
-  rw [hc]
-  simp
+open Matrix
+open Classical
 
-lemma refute_s15_claim_1 : ¬ Audit.A2192s15.claim_1 := by
-  intro h
-  have hiff := (h 1 1 (by norm_num) (by norm_num) (by norm_num)).2.2
-  have hα : (1 : ℝ) = 1 / 2 := hiff.mp (by
-    rw [rho_singleton_one]
-    norm_num [Real.cos_pi, Real.cos_pi_div_two])
-  norm_num at hα
+theorem alpha_readback {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) :
+    Audit.A2192.matAα G a = Audit.A2192s15.alphaMatrix G a := by
+  ext u v
+  unfold Audit.A2192.matAα Audit.A2192.matDeg Audit.A2192.matAdj Audit.A2192s15.alphaMatrix
+  change a * (Matrix.diagonal (fun x => (G.degree x : ℝ)) u v) +
+    (1-a)*G.adjMatrix ℝ u v =
+      a * (if u = v then (G.degree u : ℝ) else 0) + (1-a)*G.adjMatrix ℝ u v
+  rw [Matrix.diagonal_apply]
 
+theorem radius_readback {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) :
+    Audit.A2192.spectralRadius (Audit.A2192.matAα G a) = Audit.A2192s15.graphRadius G a := by
+  unfold Audit.A2192.spectralRadius Audit.A2192s15.graphRadius
+  rw [alpha_readback G a]
+  congr 1
+  ext x
+  change (∃ z : ℂ, ((Audit.A2192s15.alphaMatrix G a).charpoly.map (algebraMap ℝ ℂ)).IsRoot z ∧ x = ‖z‖) ↔
+    ∃ z : ℂ, ((Audit.A2192s15.alphaMatrix G a).charpoly.map (algebraMap ℝ ℂ)).IsRoot z ∧ ‖z‖ = x
+  exact ⟨fun ⟨z,hz,hx⟩ => ⟨z,hz,hx.symm⟩,fun ⟨z,hz,hx⟩ => ⟨z,hz,hx.symm⟩⟩
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A2192.claim_15 ↔ Audit.A2192s15.claim_1 := by
+  unfold Audit.A2192.claim_15 Audit.A2192s15.claim_1 Audit.A2192s15.printedBound
   constructor
-  · intro h
-    exact (Audit.A2192.refute_claim_15 h).elim
-  · intro h
-    exact (refute_s15_claim_1 h).elim
+  · intro h n a hn ha ha'
+    rw [← radius_readback (SimpleGraph.pathGraph n) a]
+    exact h n a hn ha ha'
+  · intro h n a hn ha ha'
+    rw [radius_readback (SimpleGraph.pathGraph n) a]
+    exact h n a hn ha ha'
 
 end Sub.S2192s15

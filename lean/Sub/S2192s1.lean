@@ -1,36 +1,53 @@
-import Mathlib
 import Audit.A2192
 import Audit.A2192s1
 
 set_option autoImplicit false
-
+set_option maxHeartbeats 1000000
 namespace Sub.S2192s1
 
+open Matrix
+open Classical
+
+theorem alpha_readback {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) :
+    Audit.A2192.matAα G a = Audit.A2192s1.alphaMatrix G a := by
+  ext u v
+  unfold Audit.A2192.matAα Audit.A2192.matDeg Audit.A2192.matAdj Audit.A2192s1.alphaMatrix
+  change a * (Matrix.diagonal (fun x => (G.degree x : ℝ)) u v) +
+    (1-a)*G.adjMatrix ℝ u v =
+      a * (if u = v then (G.degree u : ℝ) else 0) + (1-a)*G.adjMatrix ℝ u v
+  rw [Matrix.diagonal_apply]
+
+theorem radius_readback {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) :
+    Audit.A2192.spectralRadius (Audit.A2192.matAα G a) = Audit.A2192s1.graphRadius G a := by
+  unfold Audit.A2192.spectralRadius Audit.A2192s1.graphRadius
+  rw [alpha_readback G a]
+  congr 1
+  ext x
+  change (∃ z : ℂ, ((Audit.A2192s1.alphaMatrix G a).charpoly.map (algebraMap ℝ ℂ)).IsRoot z ∧ x = ‖z‖) ↔
+    ∃ z : ℂ, ((Audit.A2192s1.alphaMatrix G a).charpoly.map (algebraMap ℝ ℂ)).IsRoot z ∧ ‖z‖ = x
+  exact ⟨fun ⟨z,hz,hx⟩ => ⟨z,hz,hx.symm⟩,fun ⟨z,hz,hx⟩ => ⟨z,hz,hx.symm⟩⟩
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A2192.claim_1 ↔ Audit.A2192s1.claim_1 := by
-  have hA : ¬ Audit.A2192.claim_1 := Audit.A2192.refute_claim_1
-  have hB : ¬ Audit.A2192s1.claim_1 := by
-    intro h
-    let T : SimpleGraph (Fin 1) := ⊥
-    letI : DecidableRel T.Adj := fun _ _ => Classical.propDecidable _
-    have hT : T.IsTree := SimpleGraph.IsTree.of_subsingleton
-    have hD : Audit.A2192s1.treeMaxDegreeEq T 0 := by
-      constructor
-      · intro v
-        simp [Audit.A2192s1.graphDegNat, T]
-      · exact ⟨0, by simp [Audit.A2192s1.graphDegNat, T]⟩
-    have hz : Audit.A2192s1.aAlphaRealMat T 0 = 0 := by
-      ext i j
-      simp [Audit.A2192s1.aAlphaRealMat, Audit.A2192s1.degDiagRealMat,
-        Audit.A2192s1.adjRealMat, Audit.A2192s1.graphDegNat, T]
-    have hs : Audit.A2192s1.specRadReal (0 : Matrix (Fin 1) (Fin 1) ℝ) = 0 := by
-      simp [Audit.A2192s1.specRadReal]
-    have hb := (h 0 0 (by norm_num)).1 (Fin 1) T hT hD
-    rw [hz, hs] at hb
-    norm_num at hb
+  unfold Audit.A2192.claim_1 Audit.A2192s1.claim_1 Audit.A2192s1.bound
   constructor
-  · intro ha
-    exact (hA ha).elim
-  · intro hb
-    exact (hB hb).elim
+  · intro h
+    constructor
+    · intro n T a hT hΔ ha ha'
+      rw [← radius_readback T a]
+      exact h.1 n T a hT hΔ ha ha'
+    · intro Δ a hΔ ha ha' ε hε
+      obtain ⟨n,T,hT,hM,hb⟩ := h.2 Δ a hΔ ha ha' ε hε
+      rw [radius_readback T a] at hb
+      exact ⟨n,T,hT,hM,hb⟩
+  · intro h
+    constructor
+    · intro n T a hT hΔ ha ha'
+      rw [radius_readback T a]
+      exact h.1 n T a hT hΔ ha ha'
+    · intro Δ a hΔ ha ha' ε hε
+      obtain ⟨n,T,hT,hM,hb⟩ := h.2 Δ a hΔ ha ha' ε hε
+      rw [← radius_readback T a] at hb
+      exact ⟨n,T,hT,hM,hb⟩
 
 end Sub.S2192s1

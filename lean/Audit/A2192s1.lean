@@ -4,20 +4,25 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2192s1
 
-def k2AdjMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
-  fun i j => if i = j then 0 else 1
+open Matrix
+open Classical
 
-def k2DegMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
-  Matrix.diagonal fun _ => 1
+noncomputable def alphaMatrix {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun u v => a * (if u = v then (G.degree u : ℝ) else 0) +
+    (1-a) * G.adjMatrix ℝ u v
 
-def k2AlphaMatrix (alpha : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  alpha • k2DegMatrix + (1 - alpha) • k2AdjMatrix
+noncomputable def graphRadius {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) : ℝ :=
+  sSup ((fun z : ℂ => ‖z‖) '' {z | ((alphaMatrix G a).charpoly.map (algebraMap ℝ ℂ)).IsRoot z})
 
-def isRealEigenvalue {V : Type} [Fintype V] [DecidableEq V] (M : Matrix V V ℝ) (lam : ℝ) : Prop :=
-  ∃ x : V → ℝ, x ≠ 0 ∧ Matrix.mulVec M x = lam • x
+noncomputable def bound (Δ : ℕ) (a : ℝ) : ℝ :=
+  a*(Δ : ℝ) + 2*(1-a)*Real.sqrt ((Δ : ℝ)-1)
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ lam : ℝ, isRealEigenvalue (k2AlphaMatrix 1) lam →
-    |lam| < (1 : ℝ) * ((1 : ℕ) : ℝ) + 2 * (1 - (1 : ℝ)) * Real.sqrt (((1 : ℕ) : ℝ) - 1)
+  (∀ (n : ℕ) (T : SimpleGraph (Fin n)) (a : ℝ), T.IsTree → 1 ≤ T.maxDegree →
+    0 ≤ a → a ≤ 1 → graphRadius T a < bound T.maxDegree a) ∧
+  (∀ (Δ : ℕ) (a : ℝ), 1 ≤ Δ → 0 ≤ a → a ≤ 1 → ∀ ε : ℝ, 0 < ε →
+    ∃ n : ℕ, ∃ T : SimpleGraph (Fin n), T.IsTree ∧ T.maxDegree = Δ ∧
+      bound Δ a - ε < graphRadius T a)
 
 end Audit.A2192s1

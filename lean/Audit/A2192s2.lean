@@ -4,26 +4,23 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2192s2
 
-noncomputable def AalphaMatrix {n : ℕ} (G : SimpleGraph (Fin n)) (α : ℝ) :
-    Matrix (Fin n) (Fin n) ℝ := by
-  classical
-  exact α • Matrix.diagonal (fun v => (G.degree v : ℝ)) + (1 - α) • G.adjMatrix ℝ
+open Matrix
+open Classical
 
-noncomputable def rhoAalpha {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
-  sSup ((fun x : ℝ => |x|) '' {x : ℝ | ∃ v : Fin n → ℝ, v ≠ 0 ∧ M.mulVec v = x • v})
+noncomputable def alphaMatrix {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun u v => a * (if u = v then (G.degree u : ℝ) else 0) +
+    (1-a) * G.adjMatrix ℝ u v
 
-def IsStarGraph {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ c : Fin n, (∀ v : Fin n, v ≠ c → G.Adj c v) ∧
-    ∀ u v : Fin n, u ≠ c → v ≠ c → ¬ G.Adj u v
+noncomputable def graphRadius {n : ℕ} (G : SimpleGraph (Fin n)) (a : ℝ) : ℝ :=
+  sSup ((fun z : ℂ => ‖z‖) '' {z | ((alphaMatrix G a).charpoly.map (algebraMap ℝ ℂ)).IsRoot z})
 
+def star (n : ℕ) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel fun u v => u.val = 0 ∧ v.val ≠ 0
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ), 2 ≤ n → ∀ (T : SimpleGraph (Fin n)), T.IsTree →
-    ∀ α : ℝ, 0 ≤ α → α ≤ 1 →
-      rhoAalpha (AalphaMatrix T α) ≤
-        (α * (n : ℝ) + Real.sqrt (α ^ 2 * (n : ℝ) ^ 2 +
-          4 * ((n : ℝ) - 1) * (1 - 2 * α))) / 2 ∧
-      (rhoAalpha (AalphaMatrix T α) =
-        (α * (n : ℝ) + Real.sqrt (α ^ 2 * (n : ℝ) ^ 2 +
-          4 * ((n : ℝ) - 1) * (1 - 2 * α))) / 2 ↔ IsStarGraph T)
+  ∀ (n : ℕ) (T : SimpleGraph (Fin n)) (a : ℝ), T.IsTree → 0 ≤ a → a ≤ 1 →
+    let B := (a*(n : ℝ) + Real.sqrt (a^2*(n : ℝ)^2 + 4*((n : ℝ)-1)*(1-2*a)))/2
+    graphRadius T a ≤ B ∧ (graphRadius T a = B ↔ Nonempty (T ≃g star n))
 
 end Audit.A2192s2
