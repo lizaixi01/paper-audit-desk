@@ -119082,6 +119082,22 @@
    "version": "v2",
    "skipped": [],
    "second_of": "A4038.claim_31"
+  },
+  "A6942": {
+   "id": "A6942",
+   "paper": "1011.4310",
+   "user": "ff66ccff",
+   "issue": 6942,
+   "at": "2026-12-18T07:56:46Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1180502,6 +1180518,46 @@
    "result": null,
    "view": {
     "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6942.claim_1": {
+   "id": "A6942.claim_1",
+   "form": "A6942",
+   "paper": "1011.4310",
+   "user": "ff66ccff",
+   "label": "Lemma 7.2",
+   "original": "Let $X$ be a finite set, let $S$ be a homogeneous collection of ordered subsets of $X$, each of size $k$, and suppose that $S$ has two degrees of freedom. Let $U_1,\\dots,U_k$ be random subsets of $X$ with associated measures $\\mu_1,\\dots,\\mu_k$, each chosen binomially with probability $p$. Let $1\\leq j\\leq k$ and let $L$ be a subset of $\\{1,2,\\dots,k\\}\\setminus\\{j\\}$ of cardinality $l < k - 1$. For each $i\\leq k$, let $\\nu_i=\\mu_i$ if $i\\in L$ and 1 otherwise. Let $x\\in\\mathbb{Z}_n$. Then the probability that $*_j(\\nu_1,\\dots,\\nu_{j-1},\\nu_{j+1},\\dots,\\nu_k)(x) \\leq \\frac{3}{2}$ is at least $1 - 2\\exp(-p^l |S_j(x)|/16)$.",
+   "plain": "两自由度系统的 L∞ 卷积尾估计（按印刷版）。原文先说 X 是任意有限集，随后却写 x∈ℤ_n（n 未定义，而 S_j(x) 只在 x∈X 时有定义）；为忠实印刷版，这里保留 x∈ℤ_n：取 X 为 ℤ_n 的有限子集、S 为落在 X 内的 k 元组族，x 在 ℤ_n 中取值（当 x∉X 时 S_j(x) 为空集，右端为 −1，结论平凡成立）。j : Fin k 对应印刷版的 1≤j≤k；L⊆{1,…,k}\\{j} 且 |L|=l<k−1；U_i 为 X 上的独立二项随机子集（参数 p），μ_i 为 associated measure（x∈U_i 时为 p⁻¹，否则为 0），ν_i 在 i∈L 时取 μ_i、否则取常数 1，*j 为对 s∈S_j(x) 的平均。结论：P(*j(ν)(x) ≤ 3/2) ≥ 1 − 2exp(−p^l |S_j(x)|/16)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6942.claim_2": {
+   "id": "A6942.claim_2",
+   "form": "A6942",
+   "paper": "1011.4310",
+   "user": "ff66ccff",
+   "label": "Lemma 7.4",
+   "original": "Let $H$ be a strictly $r$-balanced $r$-uniform hypergraph with $k$ edges. Let $X = K_n^{(r)}$ and let $S$ be the collection of labelled ordered copies of $H$ in $X$. Let $U_1,\\dots,U_k$ be random subsets of $X$, each chosen binomially with probability $p$, and let their characteristic measures be $\\mu_1,\\dots,\\mu_k$. Let $1\\leq j\\leq k$ and let $L$ be a subset of $\\{1,2,\\dots,k\\}\\setminus\\{j\\}$ of cardinality $l < k - 1$. For each $i\\leq k$, let $\\nu_i=\\mu_i$ if $i\\in L$ and 1 otherwise. Let $e\\in X$. Then for $p \\geq n^{-1/m_r(H)}$ there exist positive constants $a$ and $A$ such that the probability that $*_j(\\nu_1,\\dots,\\nu_{j-1},\\nu_{j+1},\\dots,\\nu_k)(e) \\leq \\frac{3}{2}$ is at least $1 - 2 n^{v_H} e^{-A n^a}$.",
+   "plain": "严格 r-平衡 r-一致超图系统的 L∞ 卷积尾估计（按印刷版）。H 以 Fin v 为顶点集、有 k 条互不相同的 r 元边（严格 r-平衡：对每个满足 |V'|>r 的真子超图 (V',E')，有 (|E'|−1)/(|V'|−r) < (k−1)/(v−r)）。X=K_n^{(r)} 为 [n] 的全部 r 元子集，S 为 H 的带标号有序拷贝（由单射 φ:Fin v↪Fin n 生成的边序列）。U_1,…,U_k 为 X 上的独立二项随机子集（参数 p），μ_i 照印刷版取 characteristic measure：x∈U_i 时为 |X|/|U_i|、否则为 0（注意原文证明里实际用的是 associated measure p⁻¹；按 as_printed 规则保留印刷版写法，不代改）。j∉L、|L|<k−1，ν_i 在 i∈L 时取 μ_i、否则取常数 1。对 e∈X 与 p≥n^{-1/m_r(H)}（m_r(H)=(k−1)/(v−r)），存在正的 a、A，使 P(*j(ν)(e) ≤ 3/2) ≥ 1 − 2 n^v exp(−A n^a)；a、A 的量词位置按印刷版放在 p 之后。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
