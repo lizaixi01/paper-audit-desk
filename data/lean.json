@@ -119135,6 +119135,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A6953": {
+   "id": "A6953",
+   "paper": "1506.06830",
+   "user": "ff66ccff",
+   "issue": 6953,
+   "at": "2026-12-18T08:04:55Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1180648,6 +1180664,66 @@
    "label": "Lemma 5.3",
    "original": "Let $a_i,b_j\\in\\mathbb{C}$ for $i=1,\\ldots,m$, $j=1,\\ldots,n$, $n\\geq2$, $m+n\\geq3$, such that none of the $a_i$ is collinear with any of the $b_j$ then $\\frac{1}{\\pi}\\int_{\\mathbb{C}}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}^2 x = \\sum_{i=1}^m\\left(\\prod_{k\\neq i}\\frac{1}{a_i-a_k}\\right)\\int_{\\overline{a_i}}^\\infty\\frac{1}{\\prod_{j=1}^n(\\overline{x}-\\overline{b_j})}\\mathrm{d}x - \\sum_{j=1}^n\\left(\\prod_{k\\neq j}\\frac{1}{\\overline{b_j}-\\overline{b_k}}\\right)\\int_0^{b_j}\\frac{1}{\\prod_{i=1}^m(x-a_i)}\\mathrm{d}x$, where the integral contours are straight lines which originate from 0.",
    "plain": "照印刷版：m,n 为自然数，n ≥ 2，m+n ≥ 3；a_i,b_j 为复数，任一对 (a_i,b_j) 不共线（用二维叉积 (a_i).re*(b_j).im ≠ (a_i).im*(b_j).re 表示）。左端是 1/π 乘复平面上的二维 Lebesgue 积分。右端第一项沿从 0 出发、经过 ̅a_i 的直线射线积分；第二项沿从 0 到 b_j 的直线段积分。第一项印刷为 ∫_{̅a_i}^∞ 1/∏(̅x-̅b_j) dx，但被积函数与论文证明（部分分式后出现 ln(R²/|a_i-b_j|²)）表明围道变量是反全纯坐标；我采用这一读法：参数 t ≥ 1，点取 t̅a_i，微分因子 ̅a_i dt，分母为 ∏(t̅a_i-̅b_j)（即印刷版的 dx 应理解为 d̅x，或 x 本身指反全纯坐标）。第二项参数 t ∈ [0,1]，点取 t b_j，微分因子 b_j dt，分母为 ∏(t b_j-a_i)。未额外加入互异或非零假设，保持印刷版。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6953.claim_1": {
+   "id": "A6953.claim_1",
+   "form": "A6953",
+   "paper": "1506.06830",
+   "user": "ff66ccff",
+   "label": "Lemma 1",
+   "original": "Let $Q(x)$ be a quadratic form over $\\mathbb{F}_p$ of rank $r$ in $m$ variables. Then $Q(x)$ is equivalent (under a change of coordinates) to one of the following three standard types: Type I: $B_r(\\bar{x})$, $r$ even; Type II: $B_{r-1}(\\bar{x})+\\mu x_m^2$, $r$ odd; Type III: $B_{r-2}(\\bar{x})+x_{r-1}^2-\\varsigma x_r^2$, $r$ even; where $\\mu\\in \\{1, \\varsigma\\}$ and $\\varsigma$ is a fixed nonsquare in $\\mathbb{F}_{p}$. Furthermore, for any $\\zeta\\in \\mathbb{F}_p$, the number of solutions $\\bar{x}\\in \\mathbb{F}_{p}^m$ to the equation $Q(\\bar{x})=\\zeta$ is: Type I: $p^{m-1}+\\nu(\\zeta)p^{m-r/2-1}$; Type II: $p^{m-1}+\\eta(\\mu \\zeta)p^{m-(r+1)/2}$; Type III: $p^{m-1}-\\nu(\\zeta)p^{m-r/2-1}$; where $\\eta$ is the quadratic (multiplicative) character of $\\mathbb{F}_p$ and $\\eta(0)$ is assumed to be 0.",
+   "plain": "对任意奇素数 $p$、正整数 $m$、任意非平方元 $\\varsigma\\in\\mathbb{F}_p$ 以及 $\\mathbb{F}_p$ 上 $m$ 元二次型 $Q$，令 $r$ 为 $Q$ 的秩（Lean 中 rank 定义为 $m$ 减去极化双线性型根空间的维数，与原文把 rank 定义为 $V$ 的余维数一致），则 $Q$ 在可逆线性坐标变换下等价于三种标准型之一：Type I（$r$ 偶）$B_r=x_1x_2+\\cdots+x_{r-1}x_r$；Type II（$r$ 奇）$B_{r-1}+\\mu x_m^2$，其中 $\\mu=1$ 或 $\\mu=\\varsigma$；Type III（$r$ 偶且 $r\\ge 2$）$B_{r-2}+x_{r-1}^2-\\varsigma x_r^2$（按印刷版的坐标下标照写）；并且对每个 $\\zeta\\in\\mathbb{F}_p$，方程 $Q(x)=\\zeta$ 在 $\\mathbb{F}_p^m$ 中的解数分别满足原文三条公式（按整数等式写，避免自然数减法截断）。非平方元 $\\varsigma$ 取全称量化：原文说“固定的非平方元”，各非平方元给出的 Type III 彼此等价；$\\nu(0)=p-1$、$\\nu(\\zeta)=-1$（$\\zeta\\ne 0$）与二次特征 $\\eta$ 均照原文。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6953.claim_2": {
+   "id": "A6953.claim_2",
+   "form": "A6953",
+   "paper": "1506.06830",
+   "user": "ff66ccff",
+   "label": "Lemma 2",
+   "original": "Let $Q(x)$ be a quadratic form from $\\mathbb{F}_{p^m}$ to $\\mathbb{F}_{p}$ with full rank $m$. Then $\\left| \\sum_{x\\in \\mathbb{F}_{p^m}}\\omega_p^{Q(x)-\\operatorname{Tr}^m_1\\left(\\lambda x\\right)}\\right|=p^{m/2}$ for any $\\lambda \\in \\mathbb{F}_{p^m}$.",
+   "plain": "对任意奇素数 $p$ 与正整数 $m$，设 $F$ 是有限域且 $|F|=p^m$（从而 $F$ 是 $\\mathbb{F}_p$ 上的 $m$ 维向量空间），$Q:F\\to\\mathbb{F}_p$ 是二次型且秩为 $m$（满秩），则对任意 $\\lambda\\in F$，Walsh 变换 $\\widehat{Q}(\\lambda)=\\sum_{x\\in F}\\omega_p^{Q(x)-\\operatorname{Tr}(\\lambda x)}$ 的复绝对值等于 $p^{m/2}$；Lean 中 $\\omega_p$ 取 $\\exp(2\\pi i/p)$，$\\operatorname{Tr}$ 取域扩张 $F/\\mathbb{F}_p$ 的迹。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6953.claim_5": {
+   "id": "A6953.claim_5",
+   "form": "A6953",
+   "paper": "1506.06830",
+   "user": "ff66ccff",
+   "label": "Lemma 5",
+   "original": "Let $H(x)$ be the HG function defined by $H(x)=\\operatorname{Tr}^m_1 \\left(\\sum_{i=0}^{\\ell}u_{i}x^{(p^{2 i}+1)/2}\\right)$ where $m=2\\ell+1$, $1\\le s\\leq 2\\ell$ is an integer such that $\\gcd(s,2\\ell+1)=1$, $b_{0}=1$, $b_{is}=(-1)^{i}$ and $b_{i}=b_{2\\ell+1-i}$ for $i=1,2,\\cdots,\\ell$, $u_{0}=b_{0}/2=(p+1)/2$, and $u_{i}=b_{2i}$ for $i=1,2,\\cdots,\\ell$. Herein, all the indexes of $b$'s are taken mod $(2\\ell+1)$. Then $Q(x)=H(x^2)$ is a quadratic Bent function.",
+   "plain": "设 $p$ 为奇素数、$m=2\\ell+1$ 为正整数、$1\\le s\\le 2\\ell$ 且 $\\gcd(s,2\\ell+1)=1$，系数 $b$ 按模 $m$ 的指标定义并满足 $b_0=1$、$b_{is}=(-1)^i$、$b_i=b_{m-i}$（$1\\le i\\le \\ell$），$u_0=(p+1)/2$、$u_i=b_{2i}$；Helleseth–Gong 函数为 $H(x)=\\operatorname{Tr}(\\sum_{i=0}^{\\ell}u_i x^{(p^{2i}+1)/2})$。结论是 $Q(x)=H(x^2)=\\operatorname{Tr}(\\sum_i u_i x^{p^{2i}+1})$ 是二次 Bent 函数：Lean 陈述为存在二次型 $Q$ 与 $H(x^2)$ 逐点相等，且 $Q$ 的所有 Walsh 系数绝对值为 $p^{m/2}$。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
