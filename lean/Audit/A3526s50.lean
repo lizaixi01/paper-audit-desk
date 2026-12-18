@@ -4,43 +4,36 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3526s50
 
-def matching {V : Type*} [DecidableEq V] (M : Finset (Finset V)) : Prop :=
+open Finset
+
+def vertexDegree (H : Multiset (Finset ℕ)) (v : ℕ) : ℕ :=
+  (H.filter fun A => v ∈ A).card
+
+def maximum (H : Multiset (Finset ℕ)) (n : ℕ) : ℕ :=
+  (Icc 1 n).sup fun v => vertexDegree H v
+
+noncomputable def minimum (H : Multiset (Finset ℕ)) (n : ℕ) : ℕ :=
+  if h : (Icc 1 n).Nonempty then (Icc 1 n).inf' h (vertexDegree H) else 0
+
+def pairDegree (H : Multiset (Finset ℕ)) (v w : ℕ) : ℕ :=
+  (H.filter fun A => v ∈ A ∧ w ∈ A).card
+
+def admissible (n r : ℕ) (H : Multiset (Finset ℕ)) : Prop :=
+  ∀ A ∈ H, A ⊆ Icc 1 n ∧ A.card = r
+
+def matching (M : Finset (Finset ℕ)) : Prop :=
   ∀ A ∈ M, ∀ B ∈ M, A ≠ B → Disjoint A B
 
-def degree {V : Type*} [DecidableEq V] [Fintype V]
-    (H : Finset (Finset V)) (v : V) : ℕ :=
-  (H.filter (fun A => v ∈ A)).card
-
-def maxDegree {V : Type*} [DecidableEq V] [Fintype V]
-    (H : Finset (Finset V)) : ℕ :=
-  Finset.univ.sup (degree H)
-
-def codegree {V : Type*} [DecidableEq V] [Fintype V]
-    (H : Finset (Finset V)) (u v : V) : ℕ :=
-  (H.filter (fun A => u ∈ A ∧ v ∈ A)).card
-
-def partitionedIntoMatchings {V : Type*} [DecidableEq V]
-    (H : Finset (Finset V)) (t : ℕ) : Prop :=
-  ∃ Ms : Finset (Finset (Finset V)),
-    Ms.card = t ∧
-    (∀ M ∈ Ms, M ⊆ H) ∧
-    (∀ M ∈ Ms, matching M) ∧
-    Ms.biUnion id = H
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (k : ℕ) (δ : ℝ), 0 < δ →
-    ∃ (n₀ : ℕ) (ε : ℝ), 0 < ε ∧
-      ∀ (n r : ℕ) (V : Type*) [Fintype V] [DecidableEq V],
-        Fintype.card V = n →
-        ∀ (H : Finset (Finset V)),
-          (∀ A ∈ H, A.card = r) →
-          n₀ ≤ n →
-          (∀ v : V,
-            (1 - ε) * (maxDegree H : ℝ) ≤ (degree H v : ℝ)) →
-          (∀ u v : V,
-            (codegree H u v : ℝ) ≤ ε * (maxDegree H : ℝ)) →
-          ∃ t : ℕ,
-            (t : ℝ) = (1 + δ) * (maxDegree H : ℝ) ∧
-            partitionedIntoMatchings H t
+  ∀ k : ℕ, ∀ δ : ℝ, 1 ≤ k → 0 < δ →
+    ∃ ε : ℝ, 0 < ε ∧ ∃ N : ℕ,
+      ∀ (n r : ℕ) (H : Multiset (Finset ℕ)),
+        N ≤ n ∧ 1 ≤ n ∧ 1 ≤ r → admissible n r H →
+        (1-ε) * (maximum H n : ℝ) ≤ (minimum H n : ℝ) →
+        (∀ v ∈ Icc 1 n, ∀ w ∈ Icc 1 n, v ≠ w → (pairDegree H v w : ℝ) ≤ ε * maximum H n) →
+        ∃ t : ℕ, ∃ P : Fin t → Finset (Finset ℕ),
+          (∀ i, matching (P i)) ∧
+          (∑ i : Fin t, (P i).val) = H ∧ (t : ℝ) ≤ (1+δ) * maximum H n
 
 end Audit.A3526s50
