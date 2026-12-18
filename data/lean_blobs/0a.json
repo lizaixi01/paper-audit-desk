@@ -19479,13 +19479,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "def coset(q,n,a):\n    C=set()\n    while a not in C:\n        C.add(a);a=a*q%n\n    return C\nq,m=2,3;n=q**m-1\nassert coset(q,n,2)==coset(q,n,4)\nroots=lambda d:set().union(*(coset(q,n,a) for a in range(1,d)))\nroots2,roots4=roots(2),roots(4)\nassert roots2!=roots4\nq,m=2,4;n=q**m-1\nd=(q-1)*q**(m-1)-1-q**((m+1)//2)\nassert d==3 and d!=m and len(coset(q,n,d))==m\nprint('q=2,m=3 BCH root sets',roots2,roots4,'m=4 leader',d,'coset',coset(q,n,d))\nprint(\"CONFIRMED\")\n",
+     "output": "q=2,m=3 BCH root sets {1, 2, 4} {1, 2, 3, 4, 5, 6} m=4 leader 3 coset {9, 3, 12, 6}\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 8：对任意素数幂 $q$ 与 $m \\ge 4$，模 $n = q^m - 1$ 的第三大 $q$-分圆陪集首为 $\\delta_3 = (q-1)q^{m-1} - 1 - q^{\\lfloor(m+1)/2\\rfloor}$，并且按印刷版字面宣称 $|\\delta_3| = m$（原文遗漏了分圆陪集符号 $C$，对比 Lemma 1 的 $|C_{\\delta_1}|=m$ 与 Lemma 3 的 $|C_{\\delta_2}|$，证明中实为 $|C_{\\delta_3}|=m$）。按 as_printed 规则忠实保留字面结论 $|\\delta_3| = m$ 并已",
+    "fact": "按模 n 的循环指数直接枚举。q=2,m=3 时 δ=2、4 同类，但两 BCH 根指数集合不同。另 q=2,m=4 的第三大 leader δ₃=3，陪集大小4，印刷 |δ₃|=m 漏了陪集符号。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3250s10.claim_1": {
@@ -36617,13 +36618,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nL=list(product(range(2),range(3)))\nle=lambda x,y:all(a<=b for a,b in zip(x,y))\nmeet=lambda x,y:tuple(map(min,zip(x,y)))\na,p,q=(1,0),(0,1),(0,2)\nI={x for x in L if not le(x,a) and not le(a,x)}\nassert I=={p,q} and le(p,q) and p!=q and meet(p,a)==meet(q,a)\nprinted=meet(p,q)\nassert printed==p and printed!=q\nprint('I',I,'p,q',p,q,'V6(q,q)',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "I {(0, 1), (0, 2)} p,q (0, 1) (0, 2) V6(q,q) (0, 1)\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 4 (3.7)：逐字检验 (3.7)。四个点对包括两个对角元都取 p∧q。检验该运算为幂等零模与下投影相等的等价性。",
+    "fact": "在 Bool×三元链取 a=(1,0)、p=(0,1)、q=(0,2)，满足 I_a={p,q}、p<q 且 p∧a=q∧a。式(3.7) 对 (q,q) 输出 p，破坏幂等，也与所称幂等 V₃ 的对角值不同。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A4171.claim_23": {

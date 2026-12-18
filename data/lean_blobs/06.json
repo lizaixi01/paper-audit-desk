@@ -10279,13 +10279,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import comb,factorial\nfrom fractions import Fraction as F\ndef y(n,k):\n    return sum(F(comb(k,j)*j**n,factorial(k)) for j in range(k+1))\ndef e(n):\n    return F(1+0**n,2)\nn,k=1,2\nlhs=y(n+2,k)\nrhs=k*y(n,k)+y(n,k-2)-y(n,k-1)+2*k*sum(comb(n,l)*e(l)*y(n-l,k) for l in range(n+1))\nassert lhs==5 and rhs==15\nprint(lhs,rhs)\nprint(\"CONFIRMED\")\n",
+     "output": "5 15\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 27：按印刷版陈述：对任意整数 $k\\ge 2$、非负整数 $n$ 及 $\\lambda\\in\\mathbb{C}$，有 $y_1(n+2,k;\\lambda)=k y_1(n,k;\\lambda)+y_1(n,k-2;\\lambda)-y_1(n,k-1;\\lambda)+2k\\sum_{l=0}^n\\binom{n}{l}E_l^{(-1)}(\\lambda)y_1(n-l,k;\\lambda)$。注：证明第 2152 行的二阶偏微分方程有误，在 $n=1,k=2,\\lambda=1$ 时左端为 $y_1(3,2;1)=5$、右端为 $15$，故按印刷版不成立。",
+    "fact": "按 (3.1) 的有限二项式展开与负阶 Euler 生成函数直接计算 n=1,k=2,λ=1。Theorem 27 左侧5，右侧15。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3074.claim_2": {
@@ -19782,13 +19783,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "q,m,N=3,55,121\nassert (q**m-1)%N==0\nn=(q**m-1)//N\nweights=[961152677733830625644778,961152677735964537698190,961152677736445713945528,961152677738914357301436]\nassert n==1441729016604299000588186 and all(0<w<=n for w in weights)\ntotal=1+6+55+55+5\nassert total==122 and total!=q**m\nprint('printed sum',total,'dimension 55 implies',q**m)\nprint(\"CONFIRMED\")\n",
+     "output": "printed sum 122 dimension 55 implies 174449211009120179071170507\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Example 16：取 $q=3,m=55,N=121$，印刷版宣称 $\\mathcal{C}(3^{55},121)$ 维数为 $55$ 且重量分布系数为 $1,6,55,55,5$。印刷版漏乘了每个分圆陪集的大小 $n=1441729016604299000588186$，导致在 $x=1$ 处求值仅为 $122\\neq 3^{55}$ 而证伪。",
+    "fact": "Example 16 的重量枚举式在 x=1 为122，而 55 维 GF(3) 线性码有 3⁵⁵ 个码字，频数无法成立。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3443.claim_35": {
@@ -37835,13 +37837,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# F4 represented by coefficients in basis 1,omega; omega²=omega+1.\ndef mul(a,b):\n    v=0\n    while b:\n        if b&1:v^=a\n        b>>=1\n        a<<=1\n        if a&4:a^=7\n    return v\ndef trace(x):return x^mul(x,x)\nomega,u=2,2\nbar=mul(omega,omega)\nlhs=mul(omega,trace(mul(omega,u)))^mul(bar,trace(mul(omega,u)))\nassert trace(mul(omega,u))==1 and lhs==1 and lhs!=u\ncorrect=mul(omega,trace(mul(omega,u)))^mul(bar,trace(mul(bar,u)))\nassert correct==u\nprint('literal recovered',lhs,'input',u,'corrected',correct)\nprint(\"CONFIRMED\")\n",
+     "output": "literal recovered 1 input 2 corrected 2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 15, displayed recovery of the GF(4) symbol：The two printed identical traces are preserved in the reconstruction formula. A nontrivial field symbol disproves that particular formula. The version with two distinct traces is separately verified.",
+    "fact": "Theorem 15 后的恢复公式在两项都使用 Tr(ωu)。以 F₄ 多项式系数表示取 u=ω，原式得到1、不是 ω。第二项按定义应为 Tr(ω̄u)。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A4037.claim_75": {
