@@ -11988,6 +11988,48 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Corollary 4.6 的断言不成立：任意柱面乘积以圈的奇偶角和路径 2jπ/(n+1)、2jπ/n 列出邻接谱、拉普拉斯谱及两种能量。除 r₁ 偶时末项外，拉普拉斯值都必须正。 偶数负边的圈对应的双末项按拉普拉斯非负谱取零，反例只使用非末项的正性。 局部反例为全正 C₃×P₂，取 i=3、j=1。该项并非末项，印版 2(2−1+cos π) 等于 0，与要求正数冲突。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3636.claim_27",
+      "identical_evidence_sha256": "2d118232c8e44e9310b7ceac017c14171b0dfac03bbed7e29ddbcb2f083faf77",
+      "evidence_review": "差异仅为 maxHeartbeats 选项，命题、定义和反例证明一致。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第22页取正号 C₃×P₂。原印 λᴸ₃₁=2(2−cos2π+cosπ)=0，但 (3,1) 不是规定的末尾零特征值下标。应恢复路径谱中的单倍角 πj/n，邻接谱同样应使用 πj/(n+1)，并同步修订能量及后续 Corollary 4.10 的相应项。",
+      "reused_from": "A3636.claim_27",
+      "identical_evidence_sha256": "2d118232c8e44e9310b7ceac017c14171b0dfac03bbed7e29ddbcb2f083faf77",
+      "evidence_review": "差异仅为 maxHeartbeats 选项，命题、定义和反例证明一致。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3636.claim_27"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction\n\ndef mat_vec(M, v):\n    return [sum(M[i][j] * v[j] for j in range(len(v))) for i in range(len(M))]\n\ndef laplacian(A):\n    n = len(A)\n    deg = [sum(abs(A[i][j]) for j in range(n)) for i in range(n)]\n    return [[(deg[i] if i == j else 0) - A[i][j] for j in range(n)] for i in range(n)]\n\ndef cycle_graph(m, r):\n    assert m >= 3 and 0 <= r <= m\n    A = [[0] * m for _ in range(m)]\n    for i in range(m):\n        j = (i + 1) % m\n        val = -1 if i < r else 1\n        A[i][j] = val\n        A[j][i] = val\n    return A\n\ndef path_graph(n, r):\n    assert n > 0 and 0 <= r <= n - 1\n    A = [[0] * n for _ in range(n)]\n    for i in range(n - 1):\n        val = -1 if i < r else 1\n        A[i][i + 1] = val\n        A[i + 1][i] = val\n    return A\n\ndef cartesian_adj(A, B):\n    m, n = len(A), len(B)\n    verts = [(i, j) for i in range(m) for j in range(n)]\n    N = len(verts)\n    M = [[0] * N for _ in range(N)]\n    for u, (i1, j1) in enumerate(verts):\n        for v, (i2, j2) in enumerate(verts):\n            if i1 == i2:\n                M[u][v] = B[j1][j2]\n            elif j1 == j2:\n                M[u][v] = A[i1][i2]\n    return M\n\nm, n, r1, r2 = 3, 2, 0, 0\nC3 = cycle_graph(m, r1)\nP2 = path_graph(n, r2)\nG = cartesian_adj(C3, P2)\nL_G = laplacian(G)\n\nc_vecs = [[1, 1, 1], [1, -1, 0], [1, 1, -2]]\nc_vals = [0, 3, 3]\np_vecs = [[1, 1], [1, -1]]\np_vals = [0, 2]\nL_C3 = laplacian(C3)\nL_P2 = laplacian(P2)\nfor v, lam in zip(c_vecs, c_vals):\n    assert mat_vec(L_C3, v) == [lam * x for x in v]\nfor v, lam in zip(p_vecs, p_vals):\n    assert mat_vec(L_P2, v) == [lam * x for x in v]\n\nprod_vecs = []\nactual_eigs = []\nfor vc, lc in zip(c_vecs, c_vals):\n    for vp, lp in zip(p_vecs, p_vals):\n        vec = [vc[i] * vp[j] for i in range(m) for j in range(n)]\n        lam = lc + lp\n        assert mat_vec(L_G, vec) == [lam * x for x in vec]\n        prod_vecs.append(vec)\n        actual_eigs.append(lam)\n\nfor p in range(m * n):\n    for q in range(m * n):\n        dot = sum(prod_vecs[p][k] * prod_vecs[q][k] for k in range(m * n))\n        assert (dot != 0) == (p == q)\n\ndef claimed_lap_eig(i, j):\n    cm = {1: Fraction(-1,2), 2: Fraction(-1,2), 3: Fraction(1)}\n    cn = {1: Fraction(-1), 2: Fraction(1)}\n    return 2*(2-cm[i]+cn[j])\n\nlam_31 = claimed_lap_eig(3, 1)\nlam_32 = claimed_lap_eig(3, 2)\nassert sorted(actual_eigs) == [0, 2, 3, 3, 5, 5]\nassert lam_31 == 0\nassert lam_32 == 4\nassert (3, 1) != (m, n)\n\nprint(f\"m={m}, n={n}, r1={r1}, r2={r2}, actual_L_eigs={sorted(actual_eigs)}\")\nprint(f\"claimed_lambda_L(3,1)={lam_31}, claimed_lambda_L(3,2)={lam_32}\")\nprint(\"CONFIRMED\")\n",
+     "output": "m=3, n=2, r1=0, r2=0, actual_L_eigs=[0, 2, 3, 3, 5, 5]\nclaimed_lambda_L(3,1)=0, claimed_lambda_L(3,2)=4\nCONFIRMED\n",
+     "reused_from": "A3636.claim_27"
+    },
+    "fact": "取 m=3, n=2, r1=0, r2=0 的全正柱面网格 C3 x P2（r1 为偶数）。推论声称除 (3,2) 项外所有拉普拉斯特征值均为正，但印式在非末项 (i,j)=(3,1) 给出 2*(2-cos(2*pi)+cos(pi))=0，且在 (3,2) 给出 4。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3226.claim_13": {

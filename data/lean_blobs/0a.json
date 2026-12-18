@@ -10456,13 +10456,19 @@
     "severity": "轻微",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "轻微",
       "reason": "Theorem 3.1 (the two-set approximate result, `\\label{twosets}`) fails for H=K3 and the edgeless 3-vertex graph: for every δ>0, 3^δ>1 forces both disjoint A and B to contain at least two vertices, which is impossible. This is a degenerate finite-size boundary defect, repairable by requiring |V(G)| to be sufficiently large or by inserting the usual constant factor; the asymptotic content is unaffected. Theorem 3.1 is a background estimate in this survey, not its main theorem, so the paper's central exposition of the Erdős–Hajnal conjecture and the other surveyed results survive.",
       "provider": "strong",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "综述 Theorem 3.1 转述 Erdős–Hajnal–Pach 的结论漏掉充分大阶数或前置常数。取 H=K₃、G为3个孤立点，显然 H-free；任意δ>0使3^δ>1，两个不交子集各至少2点不可能。原被引用的渐近结论与综述后续大规模讨论保留，不应归于被引用原定理失效。"
      }
     ],
     "scale": 3,
@@ -10477,13 +10483,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations\nV=set(range(3))\nH=set(combinations(range(3),2))\nG=set()\nassert len(H)==3 and not G\nsubsets=[set(S) for k in range(4) for S in combinations(V,k)]\nbest=max(min(len(A),len(B)) for A in subsets for B in subsets if A.isdisjoint(B))\nassert best==1\nassert len(V)>1\nprint('edgeless graph on three vertices is induced-K3-free; maximal minimum size of two disjoint subsets =',best)\nprint('For every delta>0, 3**delta>1, so the printed size lower bound cannot hold.')\nprint('CONFIRMED')\n",
+     "output": "edgeless graph on three vertices is induced-K3-free; maximal minimum size of two disjoint subsets = 1\nFor every delta>0, 3**delta>1, so the printed size lower bound cannot hold.\nCONFIRMED\n"
     },
-    "fact": "",
-    "at": "2026-12-18T14:38:22Z",
-    "passed": false
+    "fact": "取 H=K₃，G 为3个孤立点，G 是 induced-H-free。两个不交子集的最小大小最多为1；任意 δ>0 时 3^δ>1。反例针对综述预印本中缺少充分大阶数条件的转述。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3054.claim_6": {
@@ -17394,6 +17401,46 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Lemma 4.4 proof, second binomial factor 的断言不成立：保留向下取整。q=16,p=2,c=3,k=4，第二因子前三项为 1,1,7，违反对数凹性。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3269.claim_56",
+      "identical_evidence_sha256": "4c980e64da60df86b32dbc9ebcdd8196158485ed633b136876d255fdb31c9868"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "取 q=16、p=2、c=3、k=4。第 12 页的第二个二项系数在 j=0,1,2 取 1,1,7，中项平方 1 小于两端乘积 7。后文已经按模 p 的余数分组，该因子在每组沿 i 的方向仍有对数凹性。",
+      "reused_from": "A3269.claim_56",
+      "identical_evidence_sha256": "4c980e64da60df86b32dbc9ebcdd8196158485ed633b136876d255fdb31c9868"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3269.claim_56"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "import math\np = 2\ndef poly_mul_f2(u, v):\n    res = 0\n    for i in range(5):\n        if (v >> i) & 1:\n            res ^= u << i\n    return res\nassert all((x**4 + x + 1) % p != 0 for x in range(p))\nassert all(poly_mul_f2(0b111, 0b101 ^ (a << 1)) != 0b10011 for a in range(p))\nq = p ** 4\nc = 3\nk = 4\nassert 2 <= c <= q and 1 <= k and 2 * k <= q - c\na_param = q // p - 1\nf = [math.comb(a_param, j // p) for j in range(k + 1)]\nj = 0\nassert j + 2 <= k\nlhs = f[j] * f[j + 2]\nrhs = f[j + 1] * f[j + 1]\nassert not (lhs <= rhs)\nprint(f'q={q}, p={p}, c={c}, k={k}, f={f[:3]}, f[0]*f[2]={lhs}, f[1]^2={rhs}')\nprint('CONFIRMED')\n",
+     "output": "q=16, p=2, c=3, k=4, f=[1, 1, 7], f[0]*f[2]=7, f[1]^2=1\nCONFIRMED\n",
+     "reused_from": "A3269.claim_56"
+    },
+    "fact": "取 q=16、p=2、c=3、k=4（满足 2<=c<=q、1<=k、2k<=q-c），序列 f(j)=C(7,floor(j/2)) 前三项为 1, 1, 7，f(0)*f(2)=7 > 1=f(1)^2，违反对数凹性。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3348.claim_59": {
@@ -27386,6 +27433,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Opening partition statement of section 5, p. 8 的断言不成立：按本段印出的 r<d+3、r 整除 k 和规范分割的各组大小核验，保留规范码中的 r<k。取 k=4,r=2,d=5,n=9，定理 17 给出所有位置成本至多 2 的最优码，无法有 d−2 个成本更大的位置。定理 9 和定理 11 中条件为 d<r+3，均已另证。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3748.claim_51",
+      "identical_evidence_sha256": "62e4dbd79d1689685f7d03d1131890c5ed459e72459d3c3fed468590b963001d"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "第 5 节开头把定理 9 的 d<r+3 写成 r<d+3。n=9、k=4、r=2、d=5 的最优全局部性码满足印出的条件，却没有 d−2 个局部性更大的坐标。紧接的定理 11 用的是 d<r+3。",
+      "reused_from": "A3748.claim_51",
+      "identical_evidence_sha256": "62e4dbd79d1689685f7d03d1131890c5ed459e72459d3c3fed468590b963001d"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "第 5 节开头在概括 Theorem 9 时将 d < r+3 误作 r < d+3（k=4, r=2, d=5, n=9 的最优码满足印出条件却不存在 d−2 个局部性超过 r 的坐标）。Theorem 9 与紧随其后的 Theorem 11 均使用 d < r+3，属于局部符号互换笔误。",
+      "tiebreak": true,
+      "reused_from": "A3748.claim_51",
+      "identical_evidence_sha256": "62e4dbd79d1689685f7d03d1131890c5ed459e72459d3c3fed468590b963001d"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3748.claim_51"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k,r,d=13,4,2,5\nv=(9,10,12,1)\nw=(7,12,9,3)\nC=[unit(k,0),unit(k,1),vec_add(unit(k,0),unit(k,1),p),\n   unit(k,2),unit(k,3),vec_add(unit(k,2),unit(k,3),p),\n   v,w,vec_add(v,w,p)]\nn=len(C)\nassert n==9 and len(set(C))==n and all(any(c) for c in C)\nassert n+2==k+k//r+d and 0<r<k and k%r==0 and r<d+3\nassert exact_distance(C,k,d,p) is None\nB=[0,1,3,4]\nassert [C[i] for i in B]==[unit(k,i) for i in range(k)]\nlocal=[recovery(C,i,r,p) for i in range(n)]\nassert all(local)\nhigh=[i for i,val in enumerate(local) if not val]\nassert d-2==3 and len(high)<d-2\nprint('GF(13), n,k,d,r=',n,k,d,r,'all local?',local,'number nonlocal=',len(high),'printed requirement=',d-2)\nprint('CONFIRMED')\n",
+     "output": "GF(13), n,k,d,r= 9 4 5 2 all local? [True, True, True, True, True, True, True, True, True] number nonlocal= 0 printed requirement= 3\nCONFIRMED\n",
+     "reused_from": "A3748.claim_51"
+    },
+    "fact": "GF(13) 构造系统 [9,4,5] 码，三个互不相交的局部三元组使所有九个坐标局部性≤2，故不存在印出的3个高局部性坐标。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3755.claim_60": {
@@ -28973,6 +29069,55 @@
     ],
     "at": "2026-12-16T04:34:43Z",
     "rule": 2
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Concluding remarks, strongly regular graphs and (ii), p. 7 的断言不成立：把条件 (ii) 按原文读成严格不等式与公共邻点条件同时成立。连通强正则图 C₅ 参数为 (5,2,0,1)，满足禁图条件，数值两侧都等于 4。若只指公共邻点部分则确实成立，辅助引理 sharp_srg 与 srg_boundary 说明差别。命题直接展开条件 (ii) 的两部分。禁图条件已由公共邻点数推出。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3649.claim_52",
+      "identical_evidence_sha256": "e19f6979dbfcc3adc69e2f4f25ee151b65fd02b2a1e2d5abdf3b820fd509d9db"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "五环是 (5,2,0,1) 强正则图。最大度代入条件 (ii) 的严格不等式后得到 4>4。强正则图满足该条件里的共同邻居计数，完整分支还要求严格不等式。结语应限定为这部分计数性质。",
+      "reused_from": "A3649.claim_52",
+      "identical_evidence_sha256": "e19f6979dbfcc3adc69e2f4f25ee151b65fd02b2a1e2d5abdf3b820fd509d9db"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "轻微",
+      "reason": "结语断言强正则图满足等号条件 (ii)，但任一强正则图 SRG(n,Δ,k,l) 恒满足 Δ(Δ−1−k)=(n−1−Δ)l，即 Δ²−Δ(k−l+1)=l(n−1)（如 C₅=(5,2,0,1) 两侧均为 4），从不满足 (ii) 中的严格不等式 >，实际落在边界条件 (i) 且仅满足 (ii) 的 (k,l) 公共邻点计数部分。该断言属结语补充说明，不影响主定理及其证明。",
+      "tiebreak": true,
+      "reused_from": "A3649.claim_52",
+      "identical_evidence_sha256": "e19f6979dbfcc3adc69e2f4f25ee151b65fd02b2a1e2d5abdf3b820fd509d9db"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "reused_from": "A3649.claim_52"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from collections import deque\nV = set(range(5))\nadj = {v: {(v-1)%5,(v+1)%5} for v in V}\nseen = {0}\ntodo = deque([0])\nwhile todo:\n    u = todo.popleft()\n    for v in adj[u] - seen:\n        seen.add(v)\n        todo.append(v)\nassert seen == V and all(u not in adj[u] for u in V)\nassert all(u in adj[v] for u in V for v in adj[u])\nd,k,l = 2,0,1\nassert k <= l and all(len(adj[u]) == d for u in V)\nassert all(len(adj[u] & adj[v]) == (k if v in adj[u] else l) for u in V for v in V if u != v)\nlhs = d*d - d*(k+1-l)\nrhs = (len(V)-1)*l\nassert lhs == rhs == 4 and not lhs > rhs\nprint('C5: n,d,k,l =',len(V),d,k,l,'condition (ii) needs strict >:',lhs,'>',rhs,'is false')\nprint('CONFIRMED')\n",
+     "output": "C5: n,d,k,l = 5 2 0 1 condition (ii) needs strict >: 4 > 4 is false\nCONFIRMED\n",
+     "reused_from": "A3649.claim_52"
+    },
+    "fact": "按印刷版 Concluding remarks, strongly regular graphs and (ii), p. 7：把条件 (ii) 按原文读成严格不等式与公共邻点条件同时成立。连通强正则图 C₅ 参数为 (5,2,0,1)，满足禁图条件，数值两侧都等于 4。若只指公共邻点部分则确实成立，辅助引理 sharp_srg 与 srg_boundary 说明差别。命题直接展开条件 (ii) 的两部分。禁图条件已由公共邻点数推出。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3560s17.claim_1": {
@@ -38516,13 +38661,19 @@
     "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
       "severity": "笔误",
       "reason": "The false statement is the §6 opening claim that a simply-rooted function satisfies I⁺(f) ≤ 1. The proof of the upper-shadow theorem in §4, together with the paper's own description that it counts uniquely rooted sets, actually bounds the opposite-direction influence (I⁻ under the displayed definition); exchanging the +/− symbols (or correcting the sign convention) makes the statement true. The paper's main theorems, including the upper-shadow theorem and the two abundance theorems, are unaffected.",
       "provider": "peer",
       "model": "deepseek-v4.1-flash"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "§6 的上界使用了前面正负影响的文字约定。五维有根族 F={x:1≤|x|≤3} 含25个点，f 在 F 上为−1；按第2节误印的正影响方向，从3元集跨到4元集有20条边，I⁺=20/16=5/4。按证明所用的文字方向仅有从空集到单点的5条边；修正前面两条标签即可恢复上界，positive_bound 已给出一般证明。"
      }
     ],
     "scale": 3,
@@ -38534,13 +38685,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction\nn=5\nX=tuple(range(1<<n))\nF={x for x in X if 1<=bin(x).count('1')<=3}\ndef f(x):return -1 if x in F else 1\ndef rooted(a,i):\n    return bool(a&(1<<i)) and all(b in F for b in X if b&a==b and b&(1<<i))\nassert len(F)==25 and all(any(rooted(a,i) for i in range(n)) for a in F)\ncount=sum(bool(x&(1<<i)) and f(x)==1 and f(x^(1<<i))==-1 for x in X for i in range(n))\nactual=Fraction(2*count,len(X))\ncorrect_direction=Fraction(2*sum(bool(x&(1<<i)) and f(x)==-1 and f(x^(1<<i))==1 for x in X for i in range(n)),len(X))\nassert count==20 and actual==Fraction(5,4)>1 and correct_direction==Fraction(5,16)\nprint('n=5 family size',len(F),'printed I+',actual,'correct textual positive influence',correct_direction)\nprint('CONFIRMED')\n",
+     "output": "n=5 family size 25 printed I+ 5/4 correct textual positive influence 5/16\nCONFIRMED\n"
     },
-    "fact": "",
-    "at": "2026-12-18T14:38:22Z",
-    "passed": false
+    "fact": "五维布尔立方体中取 F={x:1≤|x|≤3}（25 个集合），f 在 F 上为−1、其余为1，满足 simply-rooted；印刷版 I⁺=20/16=5/4>1，而文字约定的方向给出5/16。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A4346.claim_22": {
