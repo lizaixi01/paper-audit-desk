@@ -4,83 +4,50 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3555s13
 
-open Set Finset
+open scoped Classical
 
-/- Segments connecting two points of the plane. -/
-def segSet (u v : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {w | ∃ t ∈ Set.Icc 0 1, w = u + t • (v - u)}
+abbrev Point := Fin 2 → ℝ
+abbrev Disk (R : ℝ) := {p : Point // p 0^2+p 1^2 ≤ R^2}
+abbrev Circle (R : ℝ) := {p : Point // p 0^2+p 1^2=R^2}
 
-/- The closed ray emanating from q in direction σ (σ ≠ 0 in all uses below). -/
-def raySet (q σ : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {w | ∃ t, 0 ≤ t ∧ w = q + t • σ}
+def ray (p d : Point) : Set Point :=
+  {x | ∃ t : ℝ, 0 ≤ t ∧ x=p+t•d}
 
-/- A ray emanating from q in direction σ is exposed if it meets fewer than
-   n²/9 segments connecting point pairs of P, where n = |P|. -/
-def exposedRay (P : Finset (ℝ × ℝ)) (q σ : ℝ × ℝ) : Prop :=
-  σ ≠ 0 ∧
-    ({pp : (ℝ × ℝ) × (ℝ × ℝ) |
-        pp ∈ ((P : Set (ℝ × ℝ)) ×ˢ (P : Set (ℝ × ℝ))) ∧ pp.1 ≠ pp.2 ∧
-        (segSet pp.1 pp.2 ∩ raySet q σ).Nonempty}.ncard : ℝ)
-      < (P.card : ℝ) ^ 2 / 9
+def exposed (P : Finset Point) (p d : Point) : Prop :=
+  (((P.powersetCard 2).filter (fun e : Finset Point =>
+    (ray p d ∩ convexHull ℝ (e : Set Point)).Nonempty)).card : ℝ) <
+    (P.card : ℝ)^2/9
 
-/- The two closed regions bounded by ray(q,σ) and ray(q,τ). -/
-def coneSmall (q σ τ : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {w | ∃ a, ∃ b, 0 ≤ a ∧ 0 ≤ b ∧ w = q + a • σ + b • τ}
+noncomputable def angle (d : Point) : ℝ :=
+  let a := Complex.arg ⟨d 0,d 1⟩
+  if 0 ≤ a then a else a+2*Real.pi
 
-def coneReflex (q σ τ : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {w | ∃ a, ∃ b, 0 ≤ a ∧ 0 ≤ b ∧ w = q + a • (-σ) + b • (-τ)}
+def sector (p s t : Point) : Set Point :=
+  {x | x=p ∨
+    let a := angle s
+    let b := angle t
+    let c := angle (x-p)
+    if a ≤ b then a ≤ c ∧ c ≤ b else a ≤ c ∨ c ≤ b}
 
-/- ray(q,ϱ) lies in the region iff its direction ϱ lies in the corresponding
-   cone of directions. -/
-def dirSmall (ϱ σ τ : ℝ × ℝ) : Prop :=
-  ∃ a, ∃ b, 0 ≤ a ∧ 0 ≤ b ∧ ϱ = a • σ + b • τ
+def directions (P : Finset Point) (R : ℝ) : Set (Disk R × Circle R) :=
+  {z | exposed P z.1.1 z.2.1 ∨
+    ∃ d e : Circle R, exposed P z.1.1 d.1 ∧ exposed P z.1.1 e.1 ∧
+      ((P.filter (fun p => p∈sector z.1.1 d.1 e.1)).card : ℝ) < (P.card : ℝ)/3 ∧
+      ray z.1.1 z.2.1 ⊆ sector z.1.1 d.1 e.1}
 
-def dirReflex (ϱ σ τ : ℝ × ℝ) : Prop :=
-  ∃ a, ∃ b, 0 ≤ a ∧ 0 ≤ b ∧ ϱ = a • (-σ) + b • (-τ)
+def properArc (R : ℝ) (A : Set (Circle R)) : Prop :=
+  A.Nonempty ∧ A ≠ Set.univ ∧
+    ∃ T : Set ℝ, Set.OrdConnected T ∧
+      (∀ a ∈ T, ∀ b ∈ T, |a-b| < 2*Real.pi) ∧
+      A = {d : Circle R | ∃ t ∈ T, d.1 0=R*Real.cos t ∧ d.1 1=R*Real.sin t}
 
-/- A region contains fewer than n/3 points of P. -/
-def fewPts (P : Finset (ℝ × ℝ)) (region : Set (ℝ × ℝ)) : Prop :=
-  (((P : Set (ℝ × ℝ)) ∩ region).ncard : ℝ) < (P.card : ℝ) / 3
-
-/- The disk D and its boundary S¹. -/
-def diskSet (R : ℝ) : Set (ℝ × ℝ) :=
-  {x | x.1 ^ 2 + x.2 ^ 2 ≤ R ^ 2}
-
-def circleSet (R : ℝ) : Set (ℝ × ℝ) :=
-  {x | x.1 ^ 2 + x.2 ^ 2 = R ^ 2}
-
-/- The set I. -/
-def Iset (P : Finset (ℝ × ℝ)) (R : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
-  {pp | pp.1 ∈ diskSet R ∧ pp.2 ∈ circleSet R ∧
-    (exposedRay P pp.1 pp.2 ∨
-      ∃ σ, ∃ τ, σ ≠ 0 ∧ τ ≠ 0 ∧
-        exposedRay P pp.1 σ ∧ exposedRay P pp.1 τ ∧
-        ((dirSmall pp.2 σ τ ∧ fewPts P (coneSmall pp.1 σ τ)) ∨
-          (dirReflex pp.2 σ τ ∧ fewPts P (coneReflex pp.1 σ τ))))}
-
-def IqSet (P : Finset (ℝ × ℝ)) (R : ℝ) (q : ℝ × ℝ) : Set (ℝ × ℝ) :=
-  {ϱ | ϱ ∈ circleSet R ∧ (q, ϱ) ∈ Iset P R}
-
-/- Closed subintervals (arcs) of S¹. -/
-def circleArc (R a b : ℝ) : Set (ℝ × ℝ) :=
-  {x | x.1 ^ 2 + x.2 ^ 2 = R ^ 2 ∧
-    ∃ t ∈ Set.Icc a b, x = (R * Real.cos t, R * Real.sin t)}
-
-def subintervalOf (R : ℝ) (s : Set (ℝ × ℝ)) : Prop :=
-  ∃ a, ∃ b, a ≤ b ∧ b - a < 2 * Real.pi ∧ s = circleArc R a b
-
-/- Openness as a subset of D × S¹ (subspace topology via the metric). -/
-def openRel (U s : Set ((ℝ × ℝ) × (ℝ × ℝ))) : Prop :=
-  ∀ x ∈ s, ∃ ε, 0 < ε ∧ ∀ y ∈ U, dist x y < ε → y ∈ s
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (P : Finset (ℝ × ℝ)),
-    (∀ q : ℝ × ℝ, ∃ σ, σ ≠ 0 ∧ exposedRay P q σ) →
-    ∀ R : ℝ, 0 < R → (∀ p ∈ P, p ∈ diskSet R) →
-      (openRel ((diskSet R) ×ˢ (circleSet R)) (Iset P R) ∧
-        (∀ ϱ, ϱ ∈ circleSet R → ((ϱ, ϱ) ∈ Iset P R)) ∧
-        (∀ q, q ∈ diskSet R →
-          (IqSet P R q).Nonempty ∧ IqSet P R q ≠ circleSet R ∧
-            subintervalOf R (IqSet P R q)))
+  ∀ (n : ℕ), 1 ≤ n → ∀ (P : Finset Point), P.card=n →
+    ∀ R : ℝ, 0 < R → (∀ p ∈ P, p 0^2+p 1^2 < R^2) →
+    (∀ p : Point, ∃ d : Point, d≠0 ∧ exposed P p d) →
+    (∀ p : Disk R, properArc R {d : Circle R | (p,d) ∈ directions P R}) ∧
+    IsOpen (directions P R) ∧
+    ∀ d : Circle R, (⟨d.1,le_of_eq d.2⟩,d) ∈ directions P R
 
 end Audit.A3555s13
