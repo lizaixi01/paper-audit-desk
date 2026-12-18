@@ -1,4 +1,3 @@
-import Mathlib
 import Audit.A2992
 import Audit.A2992s19
 
@@ -6,28 +5,37 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S2992s19
 
+private theorem quantum_agrees (q n : ℕ) (K d c : ℤ) :
+    Audit.A2992.qMDS q n K d c ↔ Audit.A2992s19.mdsQuantum q n K d c := by
+  unfold Audit.A2992.qMDS Audit.A2992.qEA Audit.A2992.qCan
+    Audit.A2992s19.mdsQuantum Audit.A2992s19.quantum
+  constructor
+  · rintro ⟨⟨hK,hd,hc,hd',U,hU,hD⟩,hbound⟩
+    let V : Audit.A2992s19.Encoding q n K.toNat c.toNat := fun x i b => U i b x
+    refine ⟨⟨hK,hd,hc,hd',V,?_,?_⟩,hbound⟩
+    · intro i j a b
+      exact hU i a j b
+    · intro S hS a b
+      obtain ⟨t,ht,htrace⟩ := hD S hS a b
+      exact ⟨t,htrace,ht⟩
+  · rintro ⟨⟨hK,hd,hc,hd',U,hU,hD⟩,hbound⟩
+    let V : Audit.A2992.QEncoder q n K.toNat c.toNat := fun i b x => U x i b
+    refine ⟨⟨hK,hd,hc,hd',V,?_,?_⟩,hbound⟩
+    · intro i a j b
+      exact hU i j a b
+    · intro S hS a b
+      obtain ⟨t,htrace,ht⟩ := hD S hS a b
+      exact ⟨t,ht,htrace⟩
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A2992.claim_19 ↔ Audit.A2992s19.claim_1 := by
-  refine ⟨fun h => False.elim (?_), fun h => False.elim (?_)⟩
-  · have h2 := h 3 (by norm_num) Nat.prime_three.isPrimePow 2
-      ⟨1, by norm_num, by norm_num, Or.inl (by norm_num), by decide⟩ 3
-      (by norm_num) (by norm_num)
-    obtain ⟨_, hMDS, _⟩ := h2
-    obtain ⟨hEA, _⟩ := hMDS
-    obtain ⟨_, hd, _, _⟩ := hEA
-    norm_num at hd
-  · have h2 := h 3 2 3 ⟨by norm_num, 3, 1, Nat.prime_three, one_ne_zero, by norm_num⟩
-      ⟨1, by norm_num, by norm_num, by decide, Or.inl (by norm_num)⟩
-      (by norm_num) (by norm_num)
-    obtain ⟨hCode, _, _⟩ := h2
-    obtain ⟨F, fieldF, fintypeF, decEqF, hcard, σ, hσ, C, D, hC, hD, hhull⟩ := hCode
-    letI := fieldF
-    letI := fintypeF
-    letI := decEqF
-    obtain ⟨hfin, _, _⟩ := hC
-    have hle : Module.finrank F C ≤ Module.finrank F (Fin 2 → F) :=
-      Submodule.finrank_le C
-    rw [Module.finrank_pi, Fintype.card_fin] at hle
-    have hfin' : Module.finrank F C = 3 := by exact_mod_cast hfin
-    omega
+  unfold Audit.A2992.claim_19 Audit.A2992s19.claim_1
+  constructor
+  · intro h q n k hq hq₂ hn hk₁ hk₂
+    obtain ⟨hC,h1,h2⟩ := h q hq₂ hq n hn k hk₁ hk₂
+    exact ⟨hC,(quantum_agrees _ _ _ _ _).mp h1,(quantum_agrees _ _ _ _ _).mp h2⟩
+  · intro h q hq₂ hq n hn k hk₁ hk₂
+    obtain ⟨hC,h1,h2⟩ := h q n k hq hq₂ hn hk₁ hk₂
+    exact ⟨hC,(quantum_agrees _ _ _ _ _).mpr h1,(quantum_agrees _ _ _ _ _).mpr h2⟩
 
 end Sub.S2992s19

@@ -4,84 +4,104 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3104s15
 
-def hammingWeight {E : Type} [Field E] [DecidableEq E] {n : Nat} (v : Fin n → E) : Nat :=
-  (Finset.univ.filter (fun i => v i ≠ 0)).card
+open scoped BigOperators
+open Classical
 
-def minDistEq {E : Type} [Field E] [DecidableEq E] {n : Nat} (C : Submodule E (Fin n → E)) (d : Nat) : Prop :=
-  (∀ v ∈ C, v ≠ 0 → d ≤ hammingWeight v) ∧ ∃ v ∈ C, v ≠ 0 ∧ hammingWeight v = d
+def pairHermitian {F : Type} [Field F] {n : ℕ} (q : ℕ) (u v : Fin n → F) : F :=
+  ∑ i, (v i)^q * u i
 
-def hermitianInner {E : Type} [Field E] (σ : E ≃+* E) {n : Nat} (v w : Fin n → E) : E :=
-  ∑ i, v i * σ (w i)
-
-def hermitianDualSubmodule {E : Type} [Field E] (σ : E ≃+* E) {n : Nat} (C : Submodule E (Fin n → E)) : Submodule E (Fin n → E) where
-  carrier := {v | ∀ w ∈ C, hermitianInner σ v w = 0}
+def orthogonal {F : Type} [Field F] {n : ℕ} (q : ℕ)
+    (C : Submodule F (Fin n → F)) : Submodule F (Fin n → F) where
+  carrier := {u | ∀ v ∈ C, pairHermitian q u v = 0}
   zero_mem' := by
-    intro w hw
-    show hermitianInner σ (0 : Fin n → E) w = 0
-    unfold hermitianInner
-    apply Finset.sum_eq_zero
-    intro i _
-    simp
+    intro v hv
+    change (∑ i : Fin n, (v i)^q * 0) = 0
+    calc
+      _ = ∑ _ : Fin n, (0 : F) := Finset.sum_congr rfl (fun i _ => mul_zero _)
+      _ = 0 := Finset.sum_const_zero
   add_mem' := by
-    intro a b ha hb w hw
-    have ha' : hermitianInner σ a w = 0 := ha w hw
-    have hb' : hermitianInner σ b w = 0 := hb w hw
-    show hermitianInner σ (a + b) w = 0
-    unfold hermitianInner at ha' hb' ⊢
-    have hsum : (∑ i, (a + b) i * σ (w i)) = (∑ i, a i * σ (w i)) + (∑ i, b i * σ (w i)) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      show (a i + b i) * σ (w i) = a i * σ (w i) + b i * σ (w i)
-      ring
-    rw [hsum, ha', hb', add_zero]
+    intro u w hu hw v hv
+    change (∑ i, (v i)^q * (u i + w i)) = 0
+    calc
+      _ = (∑ i, (v i)^q * u i) + ∑ i, (v i)^q * w i := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl (fun i _ => mul_add _ _ _)
+      _ = 0 := by
+        change pairHermitian q u v + pairHermitian q w v = 0
+        rw [hu v hv,hw v hv,add_zero]
   smul_mem' := by
-    intro a v hv w hw
-    have hv' : hermitianInner σ v w = 0 := hv w hw
-    show hermitianInner σ (a • v) w = 0
-    unfold hermitianInner at hv' ⊢
-    have hsum : (∑ i, (a • v) i * σ (w i)) = a * (∑ i, v i * σ (w i)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      show (a • v) i * σ (w i) = a * (v i * σ (w i))
-      simp [Pi.smul_apply, smul_eq_mul]
-      ring
-    rw [hsum, hv', mul_zero]
+    intro a u hu v hv
+    change (∑ i, (v i)^q * (a*u i)) = 0
+    calc
+      _ = a * ∑ i, (v i)^q * u i := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun i _ => mul_left_comm _ _ _)
+      _ = 0 := by
+        change a * pairHermitian q u v = 0
+        rw [hu v hv,mul_zero]
 
-def hermitianDualContaining {E : Type} [Field E] (σ : E ≃+* E) {n : Nat} (C : Submodule E (Fin n → E)) : Prop :=
-  hermitianDualSubmodule σ C ≤ C
+noncomputable def hullSize {F : Type} [Field F] {n : ℕ} (q : ℕ)
+    (C : Submodule F (Fin n → F)) : ℕ :=
+  Module.finrank F ↥(C ⊓ orthogonal q C)
 
-def hermitianTranspose {E : Type} [Field E] (σ : E ≃+* E) {m n : Nat} (H : Matrix (Fin m) (Fin n) E) : Matrix (Fin n) (Fin m) E :=
-  Matrix.of (fun i j => σ (H j i))
+noncomputable def weight {F : Type} [Field F] {n : ℕ} (u : Fin n → F) : ℕ :=
+  (Finset.univ.filter (fun i => u i ≠ 0)).card
 
-def hermitianDualContainingCodeExists {E : Type} [Field E] [DecidableEq E] (σ : E ≃+* E) (n k d : Nat) : Prop :=
-  ∃ C : Submodule E (Fin n → E), Module.finrank E C = k ∧ minDistEq C d ∧ hermitianDualContaining σ C
+def classicalParameters {F : Type} [Field F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) (k d : ℕ) : Prop :=
+  0 < k ∧ k ≤ n ∧ 0 < d ∧ Module.finrank F C = k ∧
+    (∀ v ∈ C, v ≠ 0 → d ≤ weight v) ∧
+    ∃ v ∈ C, v ≠ 0 ∧ weight v = d
 
-def cssCodeExists {F E : Type} [Field F] [Field E] [DecidableEq E] (ι : F →+* E) (σ : E ≃+* E) (n : Nat) (kk : Int) (d : Nat) : Prop :=
-  ∃ C : Submodule E (Fin n → E), ∃ kcl : Nat, ∃ m : Nat,
-    Module.finrank E C = kcl ∧ minDistEq C d ∧ hermitianDualContaining σ C ∧
-    kk = 2 * (kcl : Int) - (n : Int) ∧ kk = (m : Int) ∧
-    Module.finrank E (hermitianDualSubmodule σ C) = n - kcl ∧
-    ∃ enc : (Fin m → F) →ₗ[F] (Fin n → F), Function.Injective enc ∧ ∀ x, (fun i => ι (enc x i)) ∈ C
+def admissibleLength (q n : ℕ) : Prop :=
+  ∃ r : ℕ, 1 ≤ r ∧ r ≤ q+1 ∧ (n=(q-1)*r ∨ n=(q-1)*r+1) ∧ Nat.Coprime n q
 
-def eaqeccExists {F E : Type} [Field F] [Field E] [DecidableEq E] (ι : F →+* E) (σ : E ≃+* E) (n : Nat) (kk : Int) (d : Nat) (c : Nat) : Prop :=
-  ∃ C : Submodule E (Fin n → E), ∃ kcl : Nat, ∃ m : Nat, ∃ rows : Nat, ∃ H : Matrix (Fin rows) (Fin n) E,
-    Module.finrank E C = kcl ∧ minDistEq C d ∧
-    (∀ v : Fin n → E, Matrix.mulVec H v = 0 ↔ v ∈ C) ∧
-    c = Matrix.rank (H * hermitianTranspose σ H) ∧
-    kk = 2 * (kcl : Int) - (n : Int) + (c : Int) ∧ kk = (m : Int) ∧
-    ∃ enc : (Fin m → F) →ₗ[F] (Fin n → F), Function.Injective enc ∧ ∀ x, (fun i => ι (enc x i)) ∈ C
+abbrev Basis (q n : ℕ) := Fin n → Fin q
+abbrev Encoding (q n k c : ℕ) := Basis q n → Basis q k → Basis q c → ℂ
 
+def isometry {q n k c : ℕ} (U : Encoding q n k c) : Prop :=
+  ∀ i j a b, (∑ x, star (U x i a) * U x j b) = if a=b ∧ i=j then 1 else 0
+
+
+noncomputable def extendOperator {q n : ℕ} (S : Finset (Fin n))
+    (B : (S → Fin q) → (S → Fin q) → ℂ) (x y : Basis q n) : ℂ :=
+  if ∀ r, r ∉ S → x r = y r then B (fun r => x r.val) (fun r => y r.val) else 0
+
+def corrects {q n k c : ℕ} (U : Encoding q n k c) (d : ℕ) : Prop :=
+  ∀ S : Finset (Fin n), S.card < d →
+    ∀ B : (S → Fin q) → (S → Fin q) → ℂ, ∃ z : ℂ,
+    (k=0 → z*(q:ℂ)^n = ∑ x, extendOperator S B x x) ∧
+    ∀ i j, (∑ b, ∑ x, ∑ y, star (U x i b) * extendOperator S B x y * U y j b) =
+      if i=j then (q:ℂ)^c*z else 0
+
+def quantum (q n : ℕ) (K : ℤ) (d : ℕ) (c : ℤ) : Prop :=
+  ∃ k t : ℕ, (k:ℤ)=K ∧ (t:ℤ)=c ∧ ∃ U : Encoding q n k t,
+    IsPrimePow q ∧ 0 < n ∧ 0 < d ∧ d ≤ n+1 ∧ isometry U ∧ corrects U d
+
+def mdsQuantum (q n : ℕ) (K : ℤ) (d : ℕ) (c : ℤ) : Prop :=
+  quantum q n K d c ∧ (n:ℤ)+c-K = 2*((d:ℤ)-1)
+
+
+
+noncomputable def rowSpace {F : Type} [Field F] {n k : ℕ} (A : Matrix (Fin k) (Fin n) F) :
+    Submodule F (Fin n → F) :=
+  (Matrix.transpose A).mulVecLin.range
+
+def css (F : Type) [Field F] [Fintype F] (q n : ℕ) (K : ℤ) (d : ℕ) : Prop :=
+  ∃ m : ℕ, ∃ C : Submodule F (Fin n → F), ∃ H : Matrix (Fin (n-m)) (Fin n) F,
+    classicalParameters C m d ∧ rowSpace H = orthogonal q C ∧
+    H.rank = n-m ∧ rowSpace H ≤ C ∧ K = 2*(m:ℤ)-n ∧ quantum q n K d 0
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F E : Type) [Field F] [Fintype F] [DecidableEq F] [Field E] [Fintype E] [DecidableEq E] (ι : F →+* E) (σ : E ≃+* E),
-    IsPrimePow (Fintype.card F) → Function.Injective ι → (∀ a : F, σ (ι a) = ι a) → Function.Involutive σ → (∃ a : E, σ a ≠ a) → Fintype.card E = Fintype.card F ^ 2 →
-    (∀ n k d : Nat, 0 < k → k ≤ n → 0 < d →
-      (cssCodeExists ι σ n (2 * (k : Int) - (n : Int)) d ↔ hermitianDualContainingCodeExists σ n k d)) ∧
-    (2 < Fintype.card F →
-      ∀ n : Nat, ∀ kcss : Int, ∀ d : Nat, cssCodeExists ι σ n kcss d →
-        ∀ kcl : Nat, kcss = 2 * (kcl : Int) - (n : Int) →
-        (∀ c : Nat, 0 ≤ c → c ≤ n - kcl → ∃ d' : Nat, d ≤ d' ∧ eaqeccExists ι σ (n + c) (2 * (kcl : Int) - (n : Int)) d' c) ∧
-        (∀ c : Nat, 1 ≤ c → (c : Int) ≤ (n : Int) - (kcl : Int) + 1 → ∃ d' : Nat, d ≤ d' ∧ eaqeccExists ι σ (n + 1) (2 * (kcl : Int) - (n : Int) - 1 + (c : Int)) d' c))
+  ∀ (q : ℕ), IsPrimePow q →
+    ∀ (F : Type) [Field F] [Fintype F], Fintype.card F = q^2 →
+      (∀ n k d : ℕ, 0 < k → k ≤ n → 0 < d →
+        ((∃ C : Submodule F (Fin n → F), classicalParameters C k d ∧ orthogonal q C ≤ C) ↔
+          css F q n (2*(k:ℤ)-n) d)) ∧
+      (∀ n k d : ℕ, 0 < n → k ≤ n → 0 < d → css F q n k d →
+        (∀ c ≤ n-k, ∃ d' ≥ d, quantum q (n+c) (2*(k:ℤ)-n) d' c) ∧
+        (∀ c : ℕ, 1 ≤ c → c ≤ n-k+1 → ∃ d' ≥ d,
+          quantum q (n+1) (2*(k:ℤ)-n-1+c) d' c))
 
 end Audit.A3104s15

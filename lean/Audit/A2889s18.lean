@@ -4,47 +4,91 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2889s18
 
-def dag (q : ℕ) {L : Type*} [Field L] {m n : ℕ} (A : Matrix (Fin m) (Fin n) L) :
-    Matrix (Fin n) (Fin m) L :=
-  Matrix.of fun i j => (A j i) ^ (q : ℕ)
+open scoped BigOperators
+open Classical
 
-def hdual (q : ℕ) {L : Type*} [Field L] {n : ℕ} (C : Submodule L (Fin n → L)) :
-    Submodule L (Fin n → L) :=
-  Submodule.span L {v | ∀ w ∈ C, ∑ i, v i * (w i) ^ (q : ℕ) = 0}
+def pairHermitian {F : Type} [Field F] {n : ℕ} (q : ℕ) (u v : Fin n → F) : F :=
+  ∑ i, (v i)^q * u i
 
-def hull (q : ℕ) {L : Type*} [Field L] {n : ℕ} (C : Submodule L (Fin n → L)) :
-    Submodule L (Fin n → L) :=
-  C ⊓ hdual q C
+def orthogonal {F : Type} [Field F] {n : ℕ} (q : ℕ)
+    (C : Submodule F (Fin n → F)) : Submodule F (Fin n → F) where
+  carrier := {u | ∀ v ∈ C, pairHermitian q u v = 0}
+  zero_mem' := by
+    intro v hv
+    change (∑ i : Fin n, (v i)^q * 0) = 0
+    calc
+      _ = ∑ _ : Fin n, (0 : F) := Finset.sum_congr rfl (fun i _ => mul_zero _)
+      _ = 0 := Finset.sum_const_zero
+  add_mem' := by
+    intro u w hu hw v hv
+    change (∑ i, (v i)^q * (u i + w i)) = 0
+    calc
+      _ = (∑ i, (v i)^q * u i) + ∑ i, (v i)^q * w i := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl (fun i _ => mul_add _ _ _)
+      _ = 0 := by
+        change pairHermitian q u v + pairHermitian q w v = 0
+        rw [hu v hv,hw v hv,add_zero]
+  smul_mem' := by
+    intro a u hu v hv
+    change (∑ i, (v i)^q * (a*u i)) = 0
+    calc
+      _ = a * ∑ i, (v i)^q * u i := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun i _ => mul_left_comm _ _ _)
+      _ = 0 := by
+        change a * pairHermitian q u v = 0
+        rw [hu v hv,mul_zero]
 
-noncomputable def wt {L : Type*} {n : ℕ} [Zero L] (v : Fin n → L) : ℕ :=
-  {i : Fin n | v i ≠ 0}.ncard
+noncomputable def hullSize {F : Type} [Field F] {n : ℕ} (q : ℕ)
+    (C : Submodule F (Fin n → F)) : ℕ :=
+  Module.finrank F ↥(C ⊓ orthogonal q C)
 
-noncomputable def dist (L : Type*) [Field L] {n : ℕ} (C : Submodule L (Fin n → L)) : ℕ :=
-  sInf {d : ℕ | ∃ v : Fin n → L, v ∈ C ∧ v ≠ 0 ∧ d = wt v}
+noncomputable def weight {F : Type} [Field F] {n : ℕ} (u : Fin n → F) : ℕ :=
+  (Finset.univ.filter (fun i => u i ≠ 0)).card
 
-noncomputable def IsEaqecc (q : ℕ) (L : Type) [Field L] (n : ℕ) (K d c : ℤ) : Prop :=
-  ∃ (C : Submodule L (Fin n → L)) (r : ℕ) (H : Matrix (Fin r) (Fin n) L),
-    (Module.rank L C = Module.rank L (⊤ : Submodule L (Fin r → L)) → False) ∧
-    ((Module.rank L C : Cardinal) = (n - r : ℕ)) ∧
-    (∀ v : Fin n → L, v ∈ C ↔ ∀ i, ∑ j, H i j * v j = 0) ∧
-    (2 * (Module.rank L C).toNat - (n : ℤ) + c = K) ∧
-    ((Matrix.rank (H * dag q H) : ℤ) = c) ∧
-    ((dist L C : ℤ) = d)
+def classicalParameters {F : Type} [Field F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) (k d : ℕ) : Prop :=
+  0 < k ∧ k ≤ n ∧ 0 < d ∧ Module.finrank F C = k ∧
+    (∀ v ∈ C, v ≠ 0 → d ≤ weight v) ∧
+    ∃ v ∈ C, v ≠ 0 ∧ weight v = d
 
-noncomputable def claim_1 : Prop :=
-  ∀ (q : ℕ), 2 < q → (∃ (p : ℕ) (e : ℕ), Nat.Prime p ∧ 1 ≤ e ∧ q = p ^ e) →
-    ∀ (n r : ℕ), (n = (q - 1) * r ∨ n = (q - 1) * r + 1) → 1 ≤ r → r ≤ q + 1 →
-      Nat.gcd n q = 1 →
-      ∀ (k : ℕ), 1 ≤ k → k < q - 1 →
-        ∀ (L : Type) [Field L] [Fintype L], Fintype.card L = q ^ 2 →
-          ∃ (C₁ C₂ : Submodule L (Fin n → L)),
-            (Module.rank L C₁ = Module.rank L (⊤ : Submodule L (Fin k → L))) ∧
-            (dist L C₁ = n - k + 1) ∧
-            (Module.rank L C₂ = Module.rank L (⊤ : Submodule L (Fin (n - k) → L))) ∧
-            (dist L C₂ = k + 1) ∧
-            (Module.rank L (hull q C₁) = Module.rank L (⊤ : Submodule L (Fin (k - 1) → L))) ∧
-            (Module.rank L (hull q C₂) = Module.rank L (⊤ : Submodule L (Fin (k - 1) → L))) ∧
-            (IsEaqecc q L n 1 ((n - k + 1 : ℕ) : ℤ) ((n : ℤ) - 2 * (k : ℤ) + 1)) ∧
-            (IsEaqecc q L n ((n : ℤ) - 2 * (k : ℤ) + 1) ((k + 1 : ℕ) : ℤ) 1)
+def admissibleLength (q n : ℕ) : Prop :=
+  ∃ r : ℕ, 1 ≤ r ∧ r ≤ q+1 ∧ (n=(q-1)*r ∨ n=(q-1)*r+1) ∧ Nat.Coprime n q
+
+abbrev Basis (q n : ℕ) := Fin n → Fin q
+abbrev Encoding (q n k c : ℕ) := Basis q n → Basis q k → Basis q c → ℂ
+
+def isometry {q n k c : ℕ} (U : Encoding q n k c) : Prop :=
+  ∀ i j a b, (∑ x, star (U x i a) * U x j b) = if i=j ∧ a=b then 1 else 0
+
+
+noncomputable def compressed {q n k c : ℕ} (U : Encoding q n k c)
+    (S : Finset (Fin n)) (a b : Basis q n) (i j : Basis q k) : ℂ :=
+  ∑ z, ∑ x, ∑ y,
+    if (∀ r ∈ S, x r = a r ∧ y r = b r) ∧ (∀ r ∉ S, x r = y r)
+    then star (U x i z) * U y j z else 0
+
+def corrects {q n k c : ℕ} (U : Encoding q n k c) (d : ℕ) : Prop :=
+  ∀ S : Finset (Fin n), S.card < d → ∀ a b : Basis q n, ∃ t : ℂ,
+    (k = 0 → t*(q:ℂ)^S.card = if ∀ r ∈ S, a r = b r then (q:ℂ)^c else 0) ∧
+    ∀ i j, compressed U S a b i j = if i=j then t else 0
+
+def quantum (q n : ℕ) (K d c : ℤ) : Prop :=
+  0 ≤ K ∧ 0 < d ∧ 0 ≤ c ∧
+  0 < d.toNat ∧ ∃ U : Encoding q n K.toNat c.toNat,
+    isometry U ∧ corrects U d.toNat
+
+def mdsQuantum (q n : ℕ) (K d c : ℤ) : Prop :=
+  quantum q n K d c ∧ (n:ℤ)+c-K = 2*(d-1)
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (q n k : ℕ), IsPrimePow q → 2 < q → admissibleLength q n → 1 ≤ k → k < q-1 →
+    (∃ (F : Type) (_field : Field F) (_finite : Fintype F), Fintype.card F=q^2 ∧
+      ∃ C : Submodule F (Fin n → F), classicalParameters C k (n-k+1) ∧
+        classicalParameters (orthogonal q C) (n-k) (k+1) ∧ (hullSize q C : ℤ)=(k:ℤ)-1) ∧
+    mdsQuantum q n 1 ((n:ℤ)-k+1) ((n:ℤ)-2*k+1) ∧
+    mdsQuantum q n ((n:ℤ)-2*k+1) (k+1) 1
 
 end Audit.A2889s18

@@ -4,48 +4,91 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2992s18
 
-def PrimePower (q : ℕ) : Prop :=
-  ∃ p m : ℕ, Nat.Prime p ∧ q = p ^ m
+open scoped BigOperators
+open Classical
 
-structure MDSCode (q n : ℕ) where
-  length : ℕ
-  dimension : ℕ
-  distance : ℕ
-  hermitianHullDimension : ℤ
+def pairHermitian {F : Type} [Field F] {n : ℕ} (q : ℕ) (u v : Fin n → F) : F :=
+  ∑ i, (v i)^q * u i
 
-structure EAQECC (q : ℕ) where
-  length : ℤ
-  logicalDimension : ℤ
-  distance : ℤ
-  entanglement : ℤ
-  baseField : ℕ
+def orthogonal {F : Type} [Field F] {n : ℕ} (q : ℕ)
+    (C : Submodule F (Fin n → F)) : Submodule F (Fin n → F) where
+  carrier := {u | ∀ v ∈ C, pairHermitian q u v = 0}
+  zero_mem' := by
+    intro v hv
+    change (∑ i : Fin n, (v i)^q * 0) = 0
+    calc
+      _ = ∑ _ : Fin n, (0 : F) := Finset.sum_congr rfl (fun i _ => mul_zero _)
+      _ = 0 := Finset.sum_const_zero
+  add_mem' := by
+    intro u w hu hw v hv
+    change (∑ i, (v i)^q * (u i + w i)) = 0
+    calc
+      _ = (∑ i, (v i)^q * u i) + ∑ i, (v i)^q * w i := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl (fun i _ => mul_add _ _ _)
+      _ = 0 := by
+        change pairHermitian q u v + pairHermitian q w v = 0
+        rw [hu v hv,hw v hv,add_zero]
+  smul_mem' := by
+    intro a u hu v hv
+    change (∑ i, (v i)^q * (a*u i)) = 0
+    calc
+      _ = a * ∑ i, (v i)^q * u i := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun i _ => mul_left_comm _ _ _)
+      _ = 0 := by
+        change a * pairHermitian q u v = 0
+        rw [hu v hv,mul_zero]
 
+noncomputable def hullSize {F : Type} [Field F] {n : ℕ} (q : ℕ)
+    (C : Submodule F (Fin n → F)) : ℕ :=
+  Module.finrank F ↥(C ⊓ orthogonal q C)
+
+noncomputable def weight {F : Type} [Field F] {n : ℕ} (u : Fin n → F) : ℕ :=
+  (Finset.univ.filter (fun i => u i ≠ 0)).card
+
+def classicalParameters {F : Type} [Field F] {n : ℕ}
+    (C : Submodule F (Fin n → F)) (k d : ℕ) : Prop :=
+  0 < k ∧ k ≤ n ∧ 0 < d ∧ Module.finrank F C = k ∧
+    (∀ v ∈ C, v ≠ 0 → d ≤ weight v) ∧
+    ∃ v ∈ C, v ≠ 0 ∧ weight v = d
+
+def admissibleLength (q n : ℕ) : Prop :=
+  ∃ r : ℕ, 1 ≤ r ∧ r ≤ q+1 ∧ (n=(q-1)*r ∨ n=(q-1)*r+1) ∧ Nat.Coprime n q
+
+abbrev Basis (q n : ℕ) := Fin n → Fin q
+abbrev Encoding (q n k c : ℕ) := Basis q n → Basis q k → Basis q c → ℂ
+
+def isometry {q n k c : ℕ} (U : Encoding q n k c) : Prop :=
+  ∀ i j a b, (∑ x, star (U x i a) * U x j b) = if i=j ∧ a=b then 1 else 0
+
+
+noncomputable def compressed {q n k c : ℕ} (U : Encoding q n k c)
+    (S : Finset (Fin n)) (a b : Basis q n) (i j : Basis q k) : ℂ :=
+  ∑ z, ∑ x, ∑ y,
+    if (∀ r ∈ S, x r = a r ∧ y r = b r) ∧ (∀ r ∉ S, x r = y r)
+    then star (U x i z) * U y j z else 0
+
+def corrects {q n k c : ℕ} (U : Encoding q n k c) (d : ℕ) : Prop :=
+  ∀ S : Finset (Fin n), S.card < d → ∀ a b : Basis q n, ∃ t : ℂ,
+    (k = 0 → t*(q:ℂ)^S.card = if ∀ r ∈ S, a r = b r then (q:ℂ)^c else 0) ∧
+    ∀ i j, compressed U S a b i j = if i=j then t else 0
+
+def quantum (q n : ℕ) (K d c : ℤ) : Prop :=
+  0 ≤ K ∧ 0 < d ∧ 0 ≤ c ∧
+  0 < d.toNat ∧ ∃ U : Encoding q n K.toNat c.toNat,
+    isometry U ∧ corrects U d.toNat
+
+def mdsQuantum (q n : ℕ) (K d c : ℤ) : Prop :=
+  quantum q n K d c ∧ (n:ℤ)+c-K = 2*(d-1)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ q : ℕ, 2 < q → PrimePower q →
-    ∀ n : ℕ,
-      (∃ r : ℕ,
-        1 ≤ r ∧ r ≤ q + 1 ∧ Nat.gcd n q = 1 ∧
-        (n = (q - 1) * r ∨ n = (q - 1) * r + 1)) →
-      ∀ k : ℕ, 1 ≤ k → k < q - 1 →
-        ∃ C1 C2 : MDSCode q n,
-          C1.length = n ∧
-          C1.dimension = k ∧
-          C1.distance = n - k + 1 ∧
-          C2.length = n ∧
-          C2.dimension = n - k ∧
-          C2.distance = k + 1 ∧
-          C1.hermitianHullDimension = (k : ℤ) - 1 ∧
-          (∃ e1 : EAQECC q,
-            e1.length = (n : ℤ) ∧
-            e1.logicalDimension = 1 ∧
-            e1.distance = (n : ℤ) - (k : ℤ) + 1 ∧
-            e1.entanglement = (n : ℤ) - 2 * (k : ℤ) + 1 ∧
-            e1.baseField = q) ∧
-          (∃ e2 : EAQECC q,
-            e2.length = (n : ℤ) ∧
-            e2.logicalDimension = (n : ℤ) - 2 * (k : ℤ) + 1 ∧
-            e2.distance = (k : ℤ) + 1 ∧
-            e2.entanglement = 1 ∧
-            e2.baseField = q)
+  ∀ (q n k : ℕ), IsPrimePow q → 2 < q → admissibleLength q n → 1 ≤ k → k < q-1 →
+    (∃ (F : Type) (_field : Field F) (_finite : Fintype F), Fintype.card F=q^2 ∧
+      ∃ C : Submodule F (Fin n → F), classicalParameters C k (n-k+1) ∧
+        classicalParameters (orthogonal q C) (n-k) (k+1) ∧ (hullSize q C : ℤ)=(k:ℤ)-1) ∧
+    mdsQuantum q n 1 ((n:ℤ)-k+1) ((n:ℤ)-2*k+1) ∧
+    mdsQuantum q n ((n:ℤ)-2*k+1) (k+1) 1
 
 end Audit.A2992s18
