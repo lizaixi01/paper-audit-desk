@@ -6,40 +6,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Sub.S2892s80
 
+private theorem quotient_nonzero {n h : ℤ} (hn : 0 < n) (hd : h ∣ n) : n / h ≠ 0 := by
+  intro hzero
+  have hc := Int.ediv_mul_cancel hd
+  rw [hzero, zero_mul] at hc
+  exact (ne_of_gt hn) hc.symm
+
+private theorem congruence_iff_dvd (h a b : ℤ) : (a ≡ b [ZMOD h]) ↔ h ∣ a - b := by
+  rw [Int.modEq_iff_dvd, ← neg_sub b a, dvd_neg]
+
+private theorem multiplier_iff_dvd (h a b d : ℤ) :
+    (∃ ℓ : ℤ, IsCoprime ℓ h ∧ (a ≡ ℓ * d [ZMOD h]) ∧ (b ≡ ℓ [ZMOD h])) ↔
+      ∃ ℓ : ℤ, IsCoprime ℓ h ∧ h ∣ a - ℓ * d ∧ h ∣ b - ℓ := by
+  apply exists_congr
+  intro ℓ
+  exact and_congr_right fun _ => and_congr (congruence_iff_dvd h a (ℓ * d))
+    (congruence_iff_dvd h b ℓ)
+
+set_option maxHeartbeats 100000 in
 theorem solution : Audit.A2892.claim_80 ↔ Audit.A2892s80.claim_1 := by
-  have key : ∀ l : ℤ, IsCoprime l 2 → (2 : ℤ) ∣ l → False := by
-    intro l hl hd
-    obtain ⟨u, v, huv⟩ := hl
-    obtain ⟨k, hk⟩ := hd
-    have h2 : (2 : ℤ) ∣ 1 := by
-      refine ⟨u * k + v, ?_⟩
-      rw [← huv, hk]
-      ring
-    norm_num at h2
-  have h80 : ¬ Audit.A2892.claim_80 := by
-    intro H
-    have hQ : Audit.A2892.mxQhyp 4 2 := by
-      refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
-      exact ⟨1, 0, by norm_num⟩
-    have hG : Audit.A2892.mxGamma (4 / 2) ⟨1, 0, 0, 1⟩ := by
-      refine ⟨?_, by norm_num⟩
-      norm_num [Audit.A2892.mxSL]
-    have hspec := H 4 2 hQ ⟨1, 0, 0, 1⟩ hG
-    have hL : (2 : ℤ) ∣ (1 : ℤ) * (0 / (4 / 2)) - 0 * 1 := by norm_num
-    obtain ⟨l, hl, -, hd⟩ := hspec.mp hL
-    have hd2 : (2 : ℤ) ∣ l := by
-      have hdn := dvd_neg.mpr hd
-      simpa using hdn
-    exact key l hl hd2
-  have h1 : ¬ Audit.A2892s80.claim_1 := by
-    intro H
-    have hspec := H 2 1 2 1 0 0 1 (by norm_num) (by norm_num) (by norm_num)
-    have hL : (1 : ℤ) * 0 ≡ 0 * 1 [ZMOD 2] := by norm_num [Int.ModEq]
-    obtain ⟨ell, hell, -, hb⟩ := hspec.mp hL
-    have hd : (2 : ℤ) ∣ ell := by
-      have hdvd := Int.modEq_iff_dvd.mp hb
-      simpa using hdvd
-    exact key ell hell hd
-  exact ⟨fun h => absurd h h80, fun h => absurd h h1⟩
+  constructor
+  · intro first n h hh hn hd h24 hcop a b c d hdet
+    let A : Audit.A2892.MxM := ⟨a,b,(n/h)*c,d⟩
+    have hA : Audit.A2892.mxGamma (n/h) A := ⟨hdet, ⟨c,rfl⟩⟩
+    have e := first n h ⟨hn,hh,hd,h24,hcop⟩ A hA
+    change ((h ∣ a * (((n/h)*c)/(n/h)) - b*d) ↔
+      ∃ l : ℤ, IsCoprime l h ∧ h ∣ a-l*d ∧ h ∣ b-l) at e
+    rw [Int.mul_ediv_cancel_left _ (quotient_nonzero hn hd)] at e
+    rw [congruence_iff_dvd, multiplier_iff_dvd]
+    exact e
+  · intro second n h ⟨hn,hh,hd,h24,hcop⟩ ⟨a,b,C,d⟩ ⟨hdet,hdiv⟩
+    change (n/h) ∣ C at hdiv
+    obtain ⟨c, rfl⟩ := hdiv
+    have e := second n h hh hn hd h24 hcop a b c d hdet
+    rw [congruence_iff_dvd, multiplier_iff_dvd] at e
+    change ((h ∣ a * (((n/h)*c)/(n/h)) - b*d) ↔
+      ∃ l : ℤ, IsCoprime l h ∧ h ∣ a-l*d ∧ h ∣ b-l)
+    rw [Int.mul_ediv_cancel_left _ (quotient_nonzero hn hd)]
+    exact e
 
 end Sub.S2892s80
