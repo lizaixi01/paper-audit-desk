@@ -118597,6 +118597,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A6844": {
+   "id": "A6844",
+   "paper": "1109.3799",
+   "user": "manganese-ds",
+   "issue": 6844,
+   "at": "2026-12-18T06:05:30Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "gemini-4-neon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "high"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1178577,6 +1178593,142 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6844.claim_1": {
+   "id": "A6844.claim_1",
+   "form": "A6844",
+   "paper": "1109.3799",
+   "user": "manganese-ds",
+   "label": "Lemma 1",
+   "original": "Suppose that $\\mathcal{G}$ is connected. The $N$ agents described by $\\dot{x}_i = A x_i + B u_i$ reach consensus (i.e., $\\lim_{t\\rightarrow \\infty}\\|x_i(t)- x_j(t)\\|=0$, $\\forall\\,i,j=1,\\cdots,N$) under the protocol $u_i = c K \\sum_{j=1}^N a_{ij}(x_i - x_j)$ with $K=-B^TP^{-1}$ and the coupling weight $c\\geq \\frac{1}{\\lambda_2}$, where $\\lambda_2$ is the smallest nonzero eigenvalue of $\\mathcal{L}$ and $P>0$ is a solution to the linear matrix inequality (LMI) $AP+PA^T-2BB^T<0$.",
+   "plain": "设无向通信图 $\\mathcal{G}$ 连通，$P>0$ 满足线性矩阵不等式 $AP+PA^T-2BB^T<0$，$\\lambda_2$ 是拉普拉斯矩阵 $\\mathcal{L}$ 的最小非零特征值。若取静态反馈增益 $K=-B^TP^{-1}$ 且耦合权重 $c\\ge 1/\\lambda_2$，则线性多智能体系统 $\\dot{x}_i = Ax_i + Bu_i$ 在静态一致性协议下渐近达成一致。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6844,
+    "at": "2026-12-18T06:05:30Z",
+    "module": "Audit.A6844",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6844.claim_2": {
+   "id": "A6844.claim_2",
+   "form": "A6844",
+   "paper": "1109.3799",
+   "user": "manganese-ds",
+   "label": "Theorem 1",
+   "original": "For any given connected graph $\\mathcal{G}$, the $N$ agents described by $\\dot{x}_i = A x_i + B u_i$ reach consensus under the adaptive protocol $u_i = F \\sum_{j=1}^N c_{ij} a_{ij} (x_i - x_j)$, $\\dot{c}_{ij} = \\kappa_{ij} a_{ij} (x_i - x_j)^T \\Gamma (x_i - x_j)$ ($\\kappa_{ij} = \\kappa_{ji} > 0$, $c_{ij}(0) = c_{ji}(0)$) with $F=-B^TP^{-1}$ and $\\Gamma=P^{-1}BB^TP^{-1}$, where $P>0$ is a solution to the LMI $AP+PA^T-2BB^T<0$. Moreover, each coupling weight $c_{ij}$ converges to some finite steady-state value.",
+   "plain": "对任意连通无向图 $\\mathcal{G}$，若 $P>0$ 满足 $AP+PA^T-2BB^T<0$，取 $F=-B^TP^{-1}$、$\\Gamma=P^{-1}BB^TP^{-1}$ 以及对称正参数 $\\kappa_{ij}=\\kappa_{ji}>0$、对称初值 $c_{ij}(0)=c_{ji}(0)$，则线性多智能体系统在边自适应协议下渐近达成一致，且每条边的自适应耦合权重 $c_{ij}(t)$ 均收敛到有限稳态值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6844,
+    "at": "2026-12-18T06:05:30Z",
+    "module": "Audit.A6844",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6844.claim_3": {
+   "id": "A6844.claim_3",
+   "form": "A6844",
+   "paper": "1109.3799",
+   "user": "manganese-ds",
+   "label": "Theorem 2",
+   "original": "Solve the LMI $\\begin{bmatrix} AQ+QA^T- \\tau BB^T+\\gamma^2 D_1T D_1^T & Q \\\\ Q & -T\\end{bmatrix}<0$ to get a matrix $Q>0$, a scalar $\\tau>0$ and a diagonal matrix $T>0$. Then, the $N$ agents described by $\\dot{x}_i = Ax_i + D_1 f(x_i) + Bu_i$ (with $\\|f(x)-f(y)\\|\\le \\gamma\\|x-y\\|$, $\\gamma>0$) reach global consensus under the adaptive protocol $u_i = F \\sum_{j=1}^N c_{ij} a_{ij} (x_i - x_j)$, $\\dot{c}_{ij} = \\kappa_{ij} a_{ij} (x_i - x_j)^T \\Gamma (x_i - x_j)$ with $F=-B^TQ^{-1}$ and $\\Gamma=Q^{-1}BB^TQ^{-1}$ for any connected communication graph $\\mathcal{G}$. Furthermore, each coupling weight $c_{ij}$ converges to some finite steady-state value.",
+   "plain": "对 Lipschitz 非线性多智能体系统 $\\dot{x}_i = Ax_i + D_1 f(x_i) + Bu_i$（$\\|f(x)-f(y)\\|\\le \\gamma\\|x-y\\|$），论文声称只要存在 $Q>0$、$\\tau>0$ 与对角正定矩阵 $T>0$ 满足块 LMI $\\begin{bmatrix}AQ+QA^T-\\tau BB^T+\\gamma^2 D_1 T D_1^T & Q \\\\ Q & -T\\end{bmatrix}<0$，取 $F=-B^TQ^{-1}$、$\\Gamma=Q^{-1}BB^TQ^{-1}$ 即可对任意连通图达成全局一致且 $c_{ij}$ 收敛。（该结论按原文为假：证明式 (14) 误将一般正对角矩阵 $T^{-1/2}$ 穿过欧氏 Lipschitz 不等式，反例 $N=2,n=2,p=1$，$A=\\mathrm{diag}(-3/4,-100), B=[0,1]^T, D_1=\\begin{bmatrix}0&1\\\\0&0\\end{bmatrix}, \\gamma=1, f(x_1,x_2)=(0,x_1), Q=I_2, \\tau=1, T=\\mathrm{diag}(1,1/10)$ 满足所有条件但 $x_0(t)=(e^{t/4},0), x_1(t)=(-e^{t/4},0)$ 指数发散。）",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 6844,
+    "at": "2026-12-18T06:05:30Z",
+    "module": "Audit.A6844",
+    "name": "refute_claim_3",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6844.claim_4": {
+   "id": "A6844.claim_4",
+   "form": "A6844",
+   "paper": "1109.3799",
+   "user": "manganese-ds",
+   "label": "Theorem 3",
+   "original": "Assume that $\\mathcal{G}$ is connected and at least one follower can have access to the leader's state. Then, the states of the $N$ followers ($\\dot{x}_i = Ax_i + Bu_i$) asymptotically approach the state of the virtual leader ($\\dot{x}_0 = Ax_0$), under the protocol $u_i = \\hat{F}(\\sum_{j=1}^N c_{ij} a_{ij}(x_i - x_j) + c_i d_i (x_i - x_0))$, $\\dot{c}_{ij} = \\kappa_{ij} a_{ij} (x_i - x_j)^T \\hat{\\Gamma}(x_i - x_j)$, $\\dot{c}_i = \\kappa_i d_i (x_i - x_0)^T \\hat{\\Gamma}(x_i - x_0)$ with $\\hat{F}=-B^TP^{-1}$ and $\\hat{\\Gamma}=P^{-1}BB^TP^{-1}$, where $P>0$ is a solution to $AP+PA^T-2BB^T<0$, and the coupling weights $c_{ij}$ and $c_i$ converge to finite values.",
+   "plain": "设跟随者无向图 $\\mathcal{G}$ 连通且至少有一个跟随者可获取虚拟领导者（$\\dot{x}_0=Ax_0$）状态（即 $d_i\\ge 0$ 且至少存在一个 $d_i>0$），$P>0$ 满足 $AP+PA^T-2BB^T<0$。在领导者-跟随者自适应协议（$\\hat{F}=-B^TP^{-1}, \\hat{\\Gamma}=P^{-1}BB^TP^{-1}$）下，所有跟随者状态渐近跟踪领导者状态，且耦合权重 $c_{ij}(t)$ 与 $c_i(t)$ 均收敛到有限值。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 6844,
+    "at": "2026-12-18T06:05:30Z",
+    "module": "Audit.A6844",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "high"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
