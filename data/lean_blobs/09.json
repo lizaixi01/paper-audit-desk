@@ -45871,7 +45871,17 @@
   },
   "A6201.claim_3": {
    "original": "Let $U$ be a sum of independent random variables $U_1,U_2,\\dots,U_n$ such that $E(U) = \\mu$ and $U_i \\leq E(U_i) + b$ for all $i$. Let $V$ be the variance of $U$. Then for any $\\lambda>0$: 1. $P(U \\geq \\mu+ \\lambda) \\leq e^{-\\frac{\\lambda^2}{2V+ b\\lambda}}$.",
-   "plain": "任意概率空间、有限指标 m 与相互独立的 U_i；各 U_i 可积且平方可积（MemLp 2），上界几乎处处为 U_i≤E(U_i)+b；对任意实数 b 和 λ>0，尾概率不超过 exp(−λ²/(2·variance(∑U_i)+bλ))。平方可积确保 V 是真实有限方差；不额外加入论文没有的 b>0。"
+   "plain": "任意概率空间、有限指标 m 与相互独立的 U_i；各 U_i 可积且平方可积（MemLp 2），上界几乎处处为 U_i≤E(U_i)+b；对任意实数 b 和 λ>0，尾概率不超过 exp(−λ²/(2·variance(∑U_i)+bλ))。平方可积确保 V 是真实有限方差；不额外加入论文没有的 b>0。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6201,
+     "verdict": "problem",
+     "note": "The paper says “Let U be a sum of independent random variables ... Then for any λ>0, P(U ≥ μ+λ) ≤ e^{-λ²/(2V+bλ)}”. The Lean statement otherwise reproduces the mean, upper-tail event, variance, and exponential bound. However, it permits b=0 together with zero variance—for example deterministic variables satisfy all hypotheses—so the denominator 2V+bλ is zero. Lean evaluates division by zero as zero and hence returns exp(0)=1, rather than respecting the printed expression whose denominator is zero.",
+     "readback": "For every probability space and every finite family U_1,...,U_m of mutually independent square-integrable real random variables, for every real b and every λ > 0, if almost surely U_i ≤ E(U_i)+b for every i, then the probability that ∑U_i is at least ∑E(U_i)+λ is at most exp(-λ²/(2·Var(∑U_i)+bλ)).",
+     "at": "2026-12-18T15:38:35Z"
+    }
+   ]
   },
   "A3307s60.claim_1": {
    "original": "Besicovitch 平方半范数取 Følner 平均的上极限。有限时可取子列达到该值，任何进一步子列保持同一上极限。"
