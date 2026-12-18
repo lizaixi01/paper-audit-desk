@@ -119469,6 +119469,22 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7268": {
+   "id": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "issue": 7268,
+   "at": "2026-12-18T12:41:02Z",
+   "version": "v2",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1203505,6 +1203521,246 @@
    "label": "Lemma 5.1",
    "original": "Let $C_n$ be the $n$-cycle and assume that its vertices (in order) are $x_1, \\dots, x_n$. Let $I = I(C_n)$. Then $$x_n^2 \\in (I^{s+1} : M),$$ where $M$ is a minimal generator of $I^s$, if and only if $n$ is odd, say $n=2l+1$ for some $1 \\le l \\le s$, and $$M = (x_1x_2) \\dots (x_{2l-1}x_{2l})N \\text{ with } N \\in I^{s-l}.$$ In this case we also have $x_nx_j \\in I^{s+1} : M$ for all $j = 1, \\dots, n$.",
    "plain": "C_n = cycleGraph n（n ≥ 3）。为了避开 Mathlib 没有分次模正则度的问题，这一条不用多项式环，而用单项式的指数向量 m : Fin n →₀ ℕ：inPow G s m 表示 m 能写成 s 条边（可重复）的指数和，也就是 m ∈ I(G)^s；vertex j 就是变量 x_j（x_1 对应 0，x_n 对应 n−1）。IsMinGen 表示 M 是 I^s 的极小生成元（M ∈ I^s，且 I^s 中任何整除 M 的元素都被 M 整除）。结论：(x_n^2 · M ∈ I^{s+1}) 当且仅当存在 l，1 ≤ l ≤ s，n = 2l+1，且 M = (x_1x_2)⋯(x_{2l−1}x_{2l}) · N（prefixSum n l hn）其中 N ∈ I^{s−l}；并且在此情形下对所有 j ∈ {1,...,n}，x_n x_j · M ∈ I^{s+1}（即 x_n x_j ∈ (I^{s+1} : M)）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_1": {
+   "id": "A7268.claim_1",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.1",
+   "original": "Let $G_{0}$ be a connected graph with vertices $u_{1},u_{2},u_{3},u_{4}$ $($$d_{G_{0}}(u_{1})=1$, $d_{G_{0}}(u_{2})$ $=2$, $d_{G_{0}}(u_{3})=3$ or $4$, $d_{G_{0}}(u_{4})=1$, $\\{u_{1}u_{2},u_{3}u_{4}\\}\\subseteq E(G_{0})$$)$. Suppose that $P=v_{1}v_{2}\\cdots v_{l}$ is a path. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P$ by attaching vertices $u_{1}v_{1}$. Let $G_{2}=G_{1}-u_{1}v_{1}+u_{4}v_{1}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0 连通；u1、u2、u3、u4 的度数分别为 1、2、3 或 4、1；u1u2 与 u3u4 是 G0 的边；P 是路径（树且每点度 ≤ 2），v1 是端点（度 ≤ 1）。G1 为 G0 与 P 的不交并再加边 u1v1，G2 为同一不交并再加边 u4v1（即 G1 - u1v1 + u4v1）。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。原文说 u1..u4 是 G0 的四个顶点，故 Lean 中显式排除唯一可能的重合 u1 = u4（若 u1 = u4 则 G1 = G2，严格不等式不成立）。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_2": {
+   "id": "A7268.claim_2",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.2",
+   "original": "Let $G_{0}$, $G$ be two connected graphs with vertices $x\\in V(G_{0})$, $y\\in V(G)$ $($ $d_{G_{0}}(x)=1$ or $2$ and $d_{G}(y)=2$ or $3$ $)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths . Denote by $G_{1}$ the graph gotten from $G_{0}$, $G$, $P_{1}$ and $P_{2}$ by attaching vertices $v_{1}x$, $u_{1}x$ and $u_{k}y$. Let $G_{2}=G_{1}-\\{u_{1}x,u_{k}y\\}+\\{xy,u_{1}v_{l}\\}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0、G 连通；x ∈ V(G0)，度数 1 或 2；y ∈ V(G)，度数 2 或 3（照印刷版；原文证明中写作 d_{G0}(y)，疑似笔误）。P1、P2 分别是 k+1、l+1 个顶点的标准路径图，u1、uk 为 P1 首末顶点，v1、vl 为 P2 首末顶点。G1 由四者不交并再加边 u1x、v1x、uky 得到；G2 = G1 - {u1x, uky} + {xy, u1vl}。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。任意 l 点路径都与标准路径图同构，Sombor 指数同构不变，故不损失一般性。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_3": {
+   "id": "A7268.claim_3",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.3",
+   "original": "Let $G_{0}$ be a connected graph with the vertex $x$ $($$d_{G_{0}}(x)=1$ or $2$$)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P_{1}$ and $P_{2}$ by attaching vertices $u_{1}x$ and $v_{1}x$. Let $G_{2}=G_{1}-u_{1}x+u_{1}v_{l}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0 连通；x 的度数 1 或 2。P1、P2 分别为 k+1、l+1 个顶点的标准路径图。G1 由 G0、P1、P2 不交并再加边 u1x、v1x 得到；G2 = G1 - u1x + u1vl。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。路径取标准路径图，理由同 Lemma 2.2。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_4": {
+   "id": "A7268.claim_4",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Lemma 2.4",
+   "original": "Let $G_{0}$ be a connected graph with vertices $x$ and $y$ $($ $d_{G_{0}}(x)=2$ or $3$, $d_{G_{0}}(y)=2$ or $3$$)$. Suppose that $P_{1}=u_{1}u_{2}\\cdots u_{k}$ and $P_{2}=v_{1}v_{2}\\cdots v_{l}$ are two paths. Denote by $G_{1}$ the graph gotten from $G_{0}$, $P_{1}$ and $P_{2}$ by attaching vertices $u_{1}x$ and $v_{1}y$. Let $G_{2}=G_{1}-u_{1}x+u_{1}v_{l}$. Then $SO(G_{1})> SO(G_{2})$ and $SO_{red}(G_{1})> SO_{red}(G_{2})$.",
+   "plain": "G0 连通；x、y 的度数各为 2 或 3。P1、P2 为标准路径图。G1 由不交并再加边 u1x、v1y 得到；G2 = G1 - u1x + u1vl。结论：SO(G1) > SO(G2) 且 SO_red(G1) > SO_red(G2)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_5": {
+   "id": "A7268.claim_5",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.1",
+   "original": "Let $T^{*}\\in CT_{n}$ $($$n\\geq 9$$)$, $\\Delta(T^{*})=4$. If $T^{*}\\notin \\Phi(n)$, then there exists $T\\in \\Phi(n)$, such that $SO(T)<SO(T^{*})$ and $SO_{red}(T)<SO_{red}(T^{*})$.",
+   "plain": "T* 是化学树（树且最大度 ≤ 4），n = |V| ≥ 9，Δ(T*) = 4。Φ(n) 为度分布 (4^1,2^(n-5),1^4) 且 m12 = m24 = 4、m14 = 0、m22 = n-9 的树。若 T* ∉ Φ(n)，则存在化学树 T ∈ Φ(n)，使 SO(T) < SO(T*) 且 SO_red(T) < SO_red(T*)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_6": {
+   "id": "A7268.claim_6",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.2",
+   "original": "Let $T^{*}\\in CT_{n}$ $($$n\\geq 13$$)$, $\\Delta(T^{*})=3$, $n_{3}(T^{*})\\geq 3$. If $T^{*}\\notin \\Omega(n)$, then there exists $T\\in \\Omega(n)$, such that $SO(T)<SO(T^{*})$ and $SO_{red}(T)<SO_{red}(T^{*})$.",
+   "plain": "T* 是化学树，n ≥ 13，Δ(T*) = 3，n3(T*) ≥ 3。Ω(n) 为度分布 (3^3,2^(n-8),1^5) 且 m12 = m23 = 5、m13 = 0、m33 = 2、m22 = n-13 的树。若 T* ∉ Ω(n)，则存在 T ∈ Ω(n)，使 SO(T) < SO(T*) 且 SO_red(T) < SO_red(T*)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_7": {
+   "id": "A7268.claim_7",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.4",
+   "original": "If $n\\geq 13$, $T_{1}\\in A_{1}$, $T_{2}\\in A_{4}$, $T_{3}\\in A_{3}$, $T_{4}\\in A_{2}$, $T_{5}\\in A_{13}$, $T_{6}\\in A_{12}$, $T_{7}\\in A_{11}$, $T_{8}\\in A_{10}$, $T_{9}\\in A_{9}$, $T_{10}\\in A_{8}$, $T_{11}\\in A_{7}$, $T_{12}\\in A_{6}$, $T_{13}\\in A_{5}$, $T_{14}\\in \\Omega_{n}$, and $T\\in CT_{n}\\setminus \\{T_{1},T_{2},\\cdots, T_{14}\\}$, then $SO_{red}(T_{1})<SO_{red}(T_{2})<SO_{red}(T_{3})<SO_{red}(T_{4})<SO_{red}(T_{5})<SO_{red}(T_{6})<SO_{red}(T_{7})<SO_{red}(T_{8})<SO_{red}(T_{9})< SO_{red}(T_{10})<SO_{red}(T_{11})<SO_{red}(T_{12})$ $<SO_{red}(T_{13})<SO_{red}(T_{14})<SO_{red}(T)$.",
+   "plain": "n ≥ 13。A_i 为表 1 第 i 行对应的化学树类：Δ ≤ 3、n3 ≤ 2，且 m33、m23、m12、m13、m22 取该行数值。Ω_n 即 Ω(n)。若 T1∈A1、T2∈A4、T3∈A3、T4∈A2、T5∈A13、T6∈A12、T7∈A11、T8∈A10、T9∈A9、T10∈A8、T11∈A7、T12∈A6、T13∈A5、T14∈Ω_n，且 T 是 CT_n 中不在这 14 个图里的化学树，则 SO_red(T1) < SO_red(T2) < … < SO_red(T14) < SO_red(T)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_8": {
+   "id": "A7268.claim_8",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.5",
+   "original": "\\cite{ghas2018,ggda2017} $G\\in CU_{n}$ and $n_{1}(G)\\leq 2$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table2}.",
+   "plain": "G 是化学单圈图（连通、最大度 ≤ 4、边数 = 顶点数）。结论：n1(G) ≤ 2 当且仅当 G 的度分布是表 2 的 H1..H4 之一。原文「belongs to one of equivalence classes given in Table 2」按表 2 标题（CU_n 的度分布）理解为 CU_n 内的类，故等式右侧也带 G ∈ CU_n；否则不连通的两个圈图会给出反例。原文印作 Lemma 3.5，审计台清点列表记作 Theorem 3.5，label 沿用清点列表。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_9": {
+   "id": "A7268.claim_9",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.7",
+   "original": "If $n\\geq 7$, $G_{1}\\in \\alpha_{1}$, $G_{2}\\in \\alpha_{3}$, $G_{3}\\in \\alpha_{2}$, $G_{4}\\in \\alpha_{9}$ in Table \\ref{table3}. $G\\in CU_{n}\\setminus \\{G_{1},G_{2},G_{3},G_{4}\\}$, then $SO_{red}(G_{1})<SO_{red}(G_{2})<SO_{red}(G_{3})<SO_{red}(G_{4})<SO_{red}(G)$.",
+   "plain": "n ≥ 7。α_i 为表 3 第 i 行对应的类：度分布 H_j 且各 m_ij 取该行数值。若 G1∈α1、G2∈α3、G3∈α2、G4∈α9，且 G 是 CU_n 中不在这 4 个图里的图，则 SO_red(G1) < SO_red(G2) < SO_red(G3) < SO_red(G4) < SO_red(G)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_10": {
+   "id": "A7268.claim_10",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.8",
+   "original": "\\cite{ghas2018,ggda2017} $G\\in CB_{n}$ and $n_{1}(G)\\leq 1$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table4}.",
+   "plain": "G 是化学双圈图（连通、最大度 ≤ 4、边数 = 顶点数 + 1）。结论：n1(G) ≤ 1 当且仅当度分布是表 4 的 B1..B4 之一（右侧同样带 G ∈ CB_n，理由同 Theorem 3.5）。原文印作 Lemma 3.8，清点列表记作 Theorem 3.8。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_11": {
+   "id": "A7268.claim_11",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.10",
+   "original": "If $n\\geq 6$, $G_{1}\\in \\beta_{2}$, $G_{2}\\in \\beta_{3}$, $G_{3}\\in \\beta_{9}$ in Table \\ref{table5}. $G\\in CB_{n}\\setminus \\{G_{1},G_{2},G_{3}\\}$, then $SO_{red}(G_{1})<SO_{red}(G_{2})<SO_{red}(G_{3})<SO_{red}(G)$.",
+   "plain": "n ≥ 6。β_i 为表 5 第 i 行对应的类：度分布 B_j 且各 m_ij 取该行数值。若 G1∈β2、G2∈β3、G3∈β9，且 G 是 CB_n 中不在这 3 个图里的图，则 SO_red(G1) < SO_red(G2) < SO_red(G3) < SO_red(G)。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7268.claim_12": {
+   "id": "A7268.claim_12",
+   "form": "A7268",
+   "paper": "2103.05995",
+   "user": "ff66ccff",
+   "label": "Theorem 3.11",
+   "original": "\\cite{ghas2018,ggda2017} $G\\in CTG_{n}$ and $n_{1}(G)\\leq 1$ if and only if $G$ belongs to one of equivalence classes given in Table \\ref{table6}.",
+   "plain": "G 是化学三圈图（连通、最大度 ≤ 4、边数 = 顶点数 + 2）。结论：n1(G) ≤ 1 当且仅当度分布是表 6 的 E1..E6 之一（右侧同样带 G ∈ CTG_n）。原文印作 Lemma 3.11，清点列表记作 Theorem 3.11。",
    "status": "pending",
    "reviews": [],
    "equiv": [],
