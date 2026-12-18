@@ -5227,7 +5227,7 @@
   "issue": 6644,
   "at": "2026-12-18T03:30:35Z",
   "tries": 0,
-  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "cs/0309051",
@@ -5445,15 +5445,17 @@
   "title": "A Decomposition Method for Global Evaluation of Shannon Entropy and Local Estimations of Algorithmic Complexity",
   "year": 2016,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "rejected",
   "topic": "code",
-  "abstract": "We investigate the properties of a Block Decomposition Method (BDM), which extends the power of a Coding Theorem Method (CTM) that approximates local estimations of algorithmic complexity based upon Solomonoff-Levin's theory of algorithmic probability providing a closer connection to algorithmic complexity than previous attempts based on statistical regularities e.g. as spotted by some popular lossless compression schemes. The strategy behind BDM is to find small computer programs that produce the components of a larger, decomposed object. The set of short computer programs can then be artfully arranged in sequence so as to produce the original object and to estimate an upper bound on the length of the shortest computer program that produces said original object. We show that the method provides efficient estimations of algorithmic complexity but that it performs like Shannon entropy when it loses accuracy. We estimate errors and study the behaviour of BDM for different boundary conditions, all of which are compared and assessed in detail. The measure may be adapted for use with more multi-dimensional objects than strings, objects such as arrays and tensors. To test the measure we demonstrate the power of CTM on low algorithmic-randomness objects that are assigned maximal entropy (e.g. $π$) but whose numerical approximations are closer to the theoretical low algorithmic-randomness expectation. We also test the measure on larger objects including dual, isomorphic and cospectral graphs for which we know that algorithmic randomness is low. We also release implementations of the methods in most major programming languages---Wolfram Language (Mathematica), Matlab, R, Perl, Python, Pascal, C++, and Haskell---and a free online algorithmic complexity calculator.",
   "note": "编码、密码与信息论方向，被引 178 次（2018）。主结论：We show that the method provides efficient estimations of algorithmic complexity but that it performs like Shannon entropy when it loses accuracy. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6665,
   "at": "2026-12-18T03:34:49Z",
-  "tries": 0,
-  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "tries": 1,
+  "why": "主要结论是方法设计与数值/经验评估，未给出严格证明的确定数学定理；且 Solomonoff-Levin 算法概率与算法复杂度等核心对象涉及不可计算性和大规模前置理论，难以在 Mathlib 中自包含定义。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:12Z"
  },
  {
   "id": "cs/0503089",
@@ -5682,15 +5684,25 @@
   "title": "Generic Reed-Solomon Codes Achieve List-decoding Capacity",
   "year": 2022,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "In a recent paper, Brakensiek, Gopi and Makam introduced higher order MDS codes as a generalization of MDS codes. An order-$\\ell$ MDS code, denoted by $\\operatorname{MDS}(\\ell)$, has the property that any $\\ell$ subspaces formed from columns of its generator matrix intersect as minimally as possible. An independent work by Roth defined a different notion of higher order MDS codes as those achieving a generalized singleton bound for list-decoding. In this work, we show that these two notions of higher order MDS codes are (nearly) equivalent. We also show that generic Reed-Solomon codes are $\\operatorname{MDS}(\\ell)$ for all $\\ell$, relying crucially on the GM-MDS theorem which shows that generator matrices of generic Reed-Solomon codes achieve any possible zero pattern. As a corollary, this implies that generic Reed-Solomon codes achieve list decoding capacity. More concretely, we show that, with high probability, a random Reed-Solomon code of rate $R$ over an exponentially large field is list decodable from radius $1-R-ε$ with list size at most $\\frac{1-R-ε}ε$, resolving a conjecture of Shangguan and Tamo.",
   "note": "编码、密码与信息论方向，被引 75 次（2023）。主结论：In this work, we show that these two notions of higher order MDS codes are (nearly) equivalent. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6692,
   "at": "2026-12-18T03:41:50Z",
-  "tries": 0,
-  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "tries": 1,
+  "why": "该结论是纯数学的有限域线性码概率存在性界；列表解码、Reed–Solomon 码和随机求值点都只需有限域、多项式求值与有限集合计数即可自包含定义，不依赖缺失的大块前置理论。",
+  "claim": "对任意速率 R∈(0,1) 与 ε>0，当有限域足够大时，随机选取求值点的速率 R 的 Reed–Solomon 码以趋于 1 的概率可从半径 1-R-ε 列出解码，且每个接收字的候选码字列表大小不超过 (1-R-ε)/ε。",
+  "mathlib": [
+   "Field",
+   "Fintype",
+   "Finset",
+   "Fin",
+   "Polynomial",
+   "Polynomial.eval",
+   "Real"
+  ],
+  "decided_at": "2026-12-18T16:18:12Z"
  },
  {
   "id": "1911.11738",
@@ -5729,7 +5741,7 @@
   "issue": 6697,
   "at": "2026-12-18T03:42:20Z",
   "tries": 0,
-  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "error": "HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1304.0501",
@@ -6068,15 +6080,22 @@
   "title": "Nearly Tight Low Stretch Spanning Trees",
   "year": 2008,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "accepted",
   "topic": "alg",
-  "abstract": "We prove that any graph $G$ with $n$ points has a distribution $\\mathcal{T}$ over spanning trees such that for any edge $(u,v)$ the expected stretch $E_{T \\sim \\mathcal{T}}[d_T(u,v)/d_G(u,v)]$ is bounded by $\\tilde{O}(\\log n)$. Our result is obtained via a new approach of building ``highways'' between portals and a new strong diameter probabilistic decomposition theorem.",
   "note": "算法、复杂度与逻辑方向，被引 150 次（2008）。主结论：We prove that any graph $G$ with $n$ points has a distribution $\\mathcal{T}$ over spanning trees such that for any edge $(u,v)$ the expected stretch $E_{T \\sim \\mathcal{T}}[d_T(u,v)/d_G(u,v)]$ is bounded by $\\tilde{O}(\\log n)$. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6867,
   "at": "2026-12-18T06:31:51Z",
-  "tries": 0,
-  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+  "tries": 1,
+  "why": "结论是确定的存在性与概率界；核心对象仅为有限图、生成树、有限概率分布、图距离和期望，均可用 Mathlib 的基础图论与有限和作短定义，不依赖缺失的大块理论。",
+  "claim": "对任意 n 点有限连通加权图 G，存在其生成树上的概率分布，使得对 G 的每条边 (u,v)，期望伸长度 E_T[d_T(u,v)/d_G(u,v)] 至多为 \\tilde O(log n)（即 n 充分大时不超过 C·log n·(log log n)^k，其中 C、k 为常数）。",
+  "mathlib": [
+   "SimpleGraph",
+   "Fintype.card",
+   "Finset.sum",
+   "Real.log"
+  ],
+  "decided_at": "2026-12-18T16:18:12Z"
  },
  {
   "id": "1509.00764",
@@ -6328,46 +6347,60 @@
   "note": "算法、复杂度与逻辑方向，被引 137 次（2015）。主结论：More than 30 years after their inception, the decidability proofs for reachability in vector addition systems (VAS) still retain much of their mystery. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6887,
-  "at": "2026-12-18T06:57:53Z"
+  "at": "2026-12-18T06:57:53Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "cs/0612134",
   "title": "Geometric Complexity Theory II: Towards explicit obstructions for embeddings among class varieties",
   "year": 2006,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "In part I we reduced the arithmetic (characteristic zero) version of the P \\not \\subseteq NP conjecture to the problem of showing that a variety associated with the complexity class NP cannot be embedded in the variety associated the complexity class P. We call these class varieties. In this paper, this approach is developed further, reducing the nonexistence problems, such as the P vs. NP and related lower bound problems, to existence problems: specifically to proving existence of obstructions to such embeddings among class varieties. It gives two results towards explicit construction of such obstructions. The first result is a generalization of the Borel-Weil theorem to a class of orbit closures, which include class varieties. The recond result is a weaker form of a conjectured analogue of the second fundamental theorem of invariant theory for the class variety associated with the complexity class NC. These results indicate that the fundamental lower bound problems in complexity theory are intimately linked with explicit construction problems in algebraic geometry and representation theory.",
   "note": "算法、复杂度与逻辑方向，被引 137 次（2008）。主结论：In part I we reduced the arithmetic (characteristic zero) version of the P \\not \\subseteq NP conjecture to the problem of showing that a variety associated with the complexity class NP cannot be embedded in the variety… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6888,
-  "at": "2026-12-18T06:58:30Z"
+  "at": "2026-12-18T06:58:30Z",
+  "tries": 1,
+  "why": "核心概念依赖类簇、轨道闭包、特征零代数几何、Borel–Weil 定理、不变量理论与表示论等大块前置理论，Mathlib 缺少相应基础设施，摘要也未给出可在 5–30 行内自包含刻画的确定计算或组合命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:12Z"
  },
  {
   "id": "0804.1932",
   "title": "A complexity dichotomy for partition functions with mixed signs",
   "year": 2008,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "Partition functions, also known as homomorphism functions, form a rich family of graph invariants that contain combinatorial invariants such as the number of k-colourings or the number of independent sets of a graph and also the partition functions of certain \"spin glass\" models of statistical physics such as the Ising model. Building on earlier work by Dyer, Greenhill and Bulatov, Grohe, we completely classify the computational complexity of partition functions. Our main result is a dichotomy theorem stating that every partition function is either computable in polynomial time or #P-complete. Partition functions are described by symmetric matrices with real entries, and we prove that it is decidable in polynomial time in terms of the matrix whether a given partition function is in polynomial time or #P-complete. While in general it is very complicated to give an explicit algebraic or combinatorial description of the tractable cases, for partition functions described by a Hadamard matrices -- these turn out to be central in our proofs -- we obtain a simple algebraic tractability criterion, which says that the tractable cases are those \"representable\" by a quadratic polynomial over the field GF(2).",
   "note": "算法、复杂度与逻辑方向，被引 134 次（2010）。主结论：Partition functions are described by symmetric matrices with real entries, and we prove that it is decidable in polynomial time in terms of the matrix whether a given partition function is in polynomial time or #P-complete. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6890,
-  "at": "2026-12-18T07:00:02Z"
+  "at": "2026-12-18T07:00:02Z",
+  "tries": 1,
+  "why": "Mathlib 缺少 #P/#P 完全性、多项式时间归约与计数复杂性类的系统定义，也缺少图同态划分函数及其相应代数可处理性分类的大块前置理论，无法在 5–30 行内自包含地忠实表述。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:12Z"
  },
  {
   "id": "1504.01431",
   "title": "If the Current Clique Algorithms are Optimal, so is Valiant's Parser",
   "year": 2015,
   "field": "cs.CC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "The CFG recognition problem is: given a context-free grammar $\\mathcal{G}$ and a string $w$ of length $n$, decide if $w$ can be obtained from $\\mathcal{G}$. This is the most basic parsing question and is a core computer science problem. Valiant's parser from 1975 solves the problem in $O(n^ω)$ time, where $ω&lt;2.373$ is the matrix multiplication exponent. Dozens of parsing algorithms have been proposed over the years, yet Valiant's upper bound remains unbeaten. The best combinatorial algorithms have mildly subcubic $O(n^3/\\log^3{n})$ complexity. Lee (JACM'01) provided evidence that fast matrix multiplication is needed for CFG parsing, and that very efficient and practical algorithms might be hard or even impossible to obtain. Lee showed that any algorithm for a more general parsing problem with running time $O(|\\mathcal{G}|\\cdot n^{3-\\varepsilon})$ can be converted into a surprising subcubic algorithm for Boolean Matrix Multiplication. Unfortunately, Lee's hardness result required that the grammar size be $|\\mathcal{G}|=Ω(n^6)$. Nothing was known for the more relevant case of constant size grammars. In this work, we prove that any improvement on Valiant's algorithm, even for constant size grammars, either in terms of runtime or by avoiding the inefficiencies of fast matrix multiplication, would imply a breakthrough algorithm for the $k$-Clique problem: given a graph on $n$ nodes, decide if there are $k$ that form a clique. Besides classifying the complexity of a fundamental problem, our reduction has led us to similar lower bounds for more modern and well-studied cubic time problems for which faster algorithms are highly desirable in practice: RNA Folding, a central problem in computational biology, and Dyck Language Edit Distance, answering an open question of Saha (FOCS'14).",
   "note": "算法、复杂度与逻辑方向，被引 132 次（2015）。主结论：In this work, we prove that any improvement on Valiant's algorithm, even for constant size grammars, either in terms of runtime or by avoiding the inefficiencies of fast matrix multiplication, would imply a breakthrough… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6891,
-  "at": "2026-12-18T07:00:21Z"
+  "at": "2026-12-18T07:00:21Z",
+  "tries": 1,
+  "why": "该结论属于细粒度复杂度中的条件归约，需先形式化图灵机/随机存取机模型、渐近运行时间、快速矩阵乘法、Valiant 解析器、CFG 识别及“突破性算法”等整套计算复杂度理论；Mathlib 均未提供这些定义，且“避免快速矩阵乘法”的精确数学含义也不够确定，无法在 5–30 行内自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:12Z"
  },
  {
   "id": "1802.08876",
@@ -6380,7 +6413,9 @@
   "note": "算法、复杂度与逻辑方向，被引 131 次（2018）。主结论：We prove that two graphs G and H are indistinguishable by the color refinement algorithm if and only if, for all trees T, the number Hom(T,G) of homomorphisms from T to G equals the corresponding number Hom(T,H) for H. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6892,
-  "at": "2026-12-18T07:01:19Z"
+  "at": "2026-12-18T07:01:19Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1805.03055",
@@ -6393,20 +6428,26 @@
   "note": "算法、复杂度与逻辑方向，被引 131 次（2018）。主结论：In this work, we give fully scalable, faster algorithms for the connectivity problem, by parameterizing the time complexity as a function of the diameter of the graph. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6893,
-  "at": "2026-12-18T07:03:20Z"
+  "at": "2026-12-18T07:03:20Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1007.5450",
   "title": "Known Algorithms on Graphs of Bounded Treewidth are Probably Optimal",
   "year": 2010,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "rejected",
   "topic": "alg",
-  "abstract": "We obtain a number of lower bounds on the running time of algorithms solving problems on graphs of bounded treewidth. We prove the results under the Strong Exponential Time Hypothesis of Impagliazzo and Paturi. In particular, assuming that SAT cannot be solved in (2-ε)^{n}m^{O(1)} time, we show that for any e &gt; 0; {\\sc Independent Set} cannot be solved in (2-e)^{tw(G)}|V(G)|^{O(1)} time, {\\sc Dominating Set} cannot be solved in (3-e)^{tw(G)}|V(G)|^{O(1)} time, {\\sc Max Cut} cannot be solved in (2-e)^{tw(G)}|V(G)|^{O(1)} time, {\\sc Odd Cycle Transversal} cannot be solved in (3-e)^{tw(G)}|V(G)|^{O(1)} time, For any $q \\geq 3$, $q$-{\\sc Coloring} cannot be solved in (q-e)^{tw(G)}|V(G)|^{O(1)} time, {\\sc Partition Into Triangles} cannot be solved in (2-e)^{tw(G)}|V(G)|^{O(1)} time. Our lower bounds match the running times for the best known algorithms for the problems, up to the e in the base.",
   "note": "算法、复杂度与逻辑方向，被引 131 次（2018）。主结论：We obtain a number of lower bounds on the running time of algorithms solving problems on graphs of bounded treewidth. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6895,
-  "at": "2026-12-18T07:04:12Z"
+  "at": "2026-12-18T07:04:12Z",
+  "tries": 1,
+  "why": "主要结论依赖 SETH、图灵机运行时间与渐近复杂度类、参数化归约及树宽算法等大块计算复杂性理论，Mathlib 缺少这些定义与理论基础设施，无法用 5–30 行自包含地忠实表述或证明。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:12Z"
  },
  {
   "id": "1511.06022",
@@ -6419,20 +6460,26 @@
   "note": "算法、复杂度与逻辑方向，被引 130 次（2016）。主结论：For example, we show that if we can shave an arbitrarily large polylog factor from n^2 for Edit Distance then NEXP does not have non-uniform NC^1 circuits. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6896,
-  "at": "2026-12-18T07:05:20Z"
+  "at": "2026-12-18T07:05:20Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1609.06408",
   "title": "Control Barrier Function Based Quadratic Programs for Safety Critical Systems",
   "year": 2016,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "Safety critical systems involve the tight coupling between potentially conflicting control objectives and safety constraints. As a means of creating a formal framework for controlling systems of this form, and with a view toward automotive applications, this paper develops a methodology that allows safety conditions -- expressed as control barrier functions -- to be unified with performance objectives -- expressed as control Lyapunov functions -- in the context of real-time optimization-based controllers. Safety conditions are specified in terms of forward invariance of a set, and are verified via two novel generalizations of barrier functions; in each case, the existence of a barrier function satisfying Lyapunov-like conditions implies forward invariance of the set, and the relationship between these two classes of barrier functions is characterized. In addition, each of these formulations yields a notion of control barrier function (CBF), providing inequality constraints in the control input that, when satisfied, again imply forward invariance of the set. Through these constructions, CBFs can naturally be unified with control Lyapunov functions (CLFs) in the context of a quadratic program (QP); this allows for the achievement of control objectives (represented by CLFs) subject to conditions on the admissible states of the system (represented by CBFs). The mediation of safety and performance through a QP is demonstrated on adaptive cruise control and lane keeping, two automotive control problems that present both safety and performance considerations coupled with actuator bounds.",
   "note": "物理与工程方向，被引 4044 次（2016）。主结论：As a means of creating a formal framework for controlling systems of this form, and with a view toward automotive applications, this paper develops a methodology that allows safety conditions -- expressed as control barrier… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6898,
-  "at": "2026-12-18T07:06:11Z"
+  "at": "2026-12-18T07:06:11Z",
+  "tries": 1,
+  "why": "主要结论依赖连续时间控制仿射系统、解的存在唯一性与流、集合前向不变性等大块控制/微分方程理论，Mathlib 尚无这些现成定义，且 CBF/CLF 与 QP 安全性定理无法在5–30行内自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:13Z"
  },
  {
   "id": "1112.3810",
@@ -6445,7 +6492,9 @@
   "note": "物理与工程方向，被引 3462 次（2013）。主结论：It is shown that the use of moderately large antenna arrays can improve the spectral and energy efficiency with orders of magnitude compared to a single-antenna system. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6900,
-  "at": "2026-12-18T07:07:56Z"
+  "at": "2026-12-18T07:07:56Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1009.0516",
@@ -6458,20 +6507,26 @@
   "note": "物理与工程方向，被引 3365 次（2011）。主结论：We develop new general models for the multi-cell signal-to-interference-plus-noise ratio (SINR) using stochastic geometry. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6901,
-  "at": "2026-12-18T07:09:49Z"
+  "at": "2026-12-18T07:09:49Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "quant-ph/0509179",
   "title": "Quantum metrology",
   "year": 2005,
   "field": "quant-ph",
-  "status": "pending",
+  "status": "rejected",
   "topic": "code",
-  "abstract": "We point out a general framework that encompasses most cases in which quantum effects enable an increase in precision when estimating a parameter (quantum metrology). The typical quantum precision-enhancement is of the order of the square root of the number of times the system is sampled. We prove that this is optimal and we point out the different strategies (classical and quantum) that permit to attain this bound.",
   "note": "物理与工程方向，被引 3149 次（2006）。主结论：We prove that this is optimal and we point out the different strategies (classical and quantum) that permit to attain this bound. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6902,
-  "at": "2026-12-18T07:10:06Z"
+  "at": "2026-12-18T07:10:06Z",
+  "tries": 1,
+  "why": "需先形式化参数化量子态或幺正演化、POVM 测量、无偏估计量的方差、量子 Fisher 信息及相应最优性界，还涉及渐近最优性；Mathlib 缺少这些定义与理论，无法在 5–30 行内自包含写出，且摘要未给出可直接陈述的精确有限维不等式。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:13Z"
  },
  {
   "id": "1301.2182",
@@ -6484,32 +6539,42 @@
   "note": "物理与工程方向，被引 2157 次（2014）。主结论：In this paper, we present a new class of event triggering mechanisms for event-triggered control systems. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6903,
-  "at": "2026-12-18T07:10:48Z"
+  "at": "2026-12-18T07:10:48Z",
+  "tries": 0,
+  "error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
  },
  {
   "id": "1204.4865",
   "title": "Branch Flow Model: Relaxations and Convexification (Parts I, II)",
   "year": 2012,
   "field": "eess.SY",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "We propose a branch flow model for the anal- ysis and optimization of mesh as well as radial networks. The model leads to a new approach to solving optimal power flow (OPF) that consists of two relaxation steps. The first step eliminates the voltage and current angles and the second step approximates the resulting problem by a conic program that can be solved efficiently. For radial networks, we prove that both relaxation steps are always exact, provided there are no upper bounds on loads. For mesh networks, the conic relaxation is always exact but the angle relaxation may not be exact, and we provide a simple way to determine if a relaxed solution is globally optimal. We propose convexification of mesh networks using phase shifters so that OPF for the convexified network can always be solved efficiently for an optimal solution. We prove that convexification requires phase shifters only outside a spanning tree of the network and their placement depends only on network topology, not on power flows, generation, loads, or operating constraints. Part I introduces our branch flow model, explains the two relaxation steps, and proves the conditions for exact relaxation. Part II describes convexification of mesh networks, and presents simulation results.",
   "note": "物理与工程方向，被引 1805 次（2013）。主结论：For radial networks, we prove that both relaxation steps are always exact, provided there are no upper bounds on loads. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6904,
-  "at": "2026-12-18T07:12:39Z"
+  "at": "2026-12-18T07:12:39Z",
+  "tries": 1,
+  "why": "需先形式化复数相量支路潮流方程、辐射状网络 OPF 可行集、相角消除、锥松弛及其最优解提升等成套对象，远超 5–30 行自包含定义，且 Mathlib 无相应电力系统优化前置理论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:13Z"
  },
  {
   "id": "1103.2177",
   "title": "Modeling and Analysis of K-Tier Downlink Heterogeneous Cellular Networks",
   "year": 2011,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "rejected",
   "topic": "code",
-  "abstract": "Cellular networks are in a major transition from a carefully planned set of large tower-mounted base-stations (BSs) to an irregular deployment of heterogeneous infrastructure elements that often additionally includes micro, pico, and femtocells, as well as distributed antennas. In this paper, we develop a tractable, flexible, and accurate model for a downlink heterogeneous cellular network (HCN) consisting of K tiers of randomly located BSs, where each tier may differ in terms of average transmit power, supported data rate and BS density. Assuming a mobile user connects to the strongest candidate BS, the resulting Signal-to-Interference-plus-Noise-Ratio (SINR) is greater than 1 when in coverage, Rayleigh fading, we derive an expression for the probability of coverage (equivalently outage) over the entire network under both open and closed access, which assumes a strikingly simple closed-form in the high SINR regime and is accurate down to -4 dB even under weaker assumptions. For external validation, we compare against an actual LTE network (for tier 1) with the other K-1 tiers being modeled as independent Poisson Point Processes. In this case as well, our model is accurate to within 1-2 dB. We also derive the average rate achieved by a randomly located mobile and the average load on each tier of BSs. One interesting observation for interference-limited open access networks is that at a given SINR, adding more tiers and/or BSs neither increases nor decreases the probability of coverage or outage when all the tiers have the same target-SINR.",
   "note": "物理与工程方向，被引 1697 次（2012）。主结论：In this paper, we develop a tractable, flexible, and accurate model for a downlink heterogeneous cellular network (HCN) consisting of K tiers of randomly located BSs, where each tier may differ in terms of average transmit… 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 6906,
-  "at": "2026-12-18T07:14:16Z"
+  "at": "2026-12-18T07:14:16Z",
+  "tries": 1,
+  "why": "核心结论依赖平面标记泊松点过程、Palm 微积分、随机几何 SINR 分布与无限网络干扰积分等大块概率理论，Mathlib 目前没有相应基础设施，且摘要给出的闭式结果还含工程模型和高 SINR 近似，无法在 5–30 行内自包含形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2026-12-18T16:18:13Z"
  }
 ]
