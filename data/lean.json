@@ -119541,6 +119541,22 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A2916.claim_19"
+  },
+  "A7081": {
+   "id": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "issue": 7081,
+   "at": "2026-12-18T10:11:53Z",
+   "version": "v1",
+   "skipped": [],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1181982,6 +1181998,166 @@
    "result": null,
    "view": {
     "equiv": true,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_1": {
+   "id": "A7081.claim_1",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Theorem 2.1",
+   "original": "Let $G$ and $H$ be graphs with $m$ and $n$ vertices. Let $\\chi_H(\\lambda)$ be the coronal of $H$. Then the characteristic polynomial of $G\\circ H$ is $f_{G\\circ H}(\\lambda)=f_H(\\lambda)^mf_G(\\lambda-\\chi_H(\\lambda))$. In particular, the spectrum of $G\\circ H$ is completely determined by the characteristic polynomials $f_G$ and $f_H$, and the coronal $\\chi_H$ of $H$.",
+   "plain": "有限简单图，顶点集分别取 Fin m、Fin n。f_G 是邻接矩阵的特征多项式 det(λI-A)；coronal 是 (λI-B)⁻¹ 全部元素之和，取值在有理函数域 ℂ(λ)（Lean 中用 RatFunc ℂ）。主张两件事：(1) ℂ(λ) 中 f_{G∘H}(λ)=f_H(λ)^m·f_G(λ-χ_H(λ))；(2) 「In particular」：若 G′、H′ 分别与 G、H 同特征多项式且 χ_{H′}=χ_H，则 G′∘H 与 G∘H 的特征多项式相同，即谱完全由 f_G、f_H、χ_H 决定。corona 的顶点按论文标号方式取 i∈G 与第 i 份 H 的顶点 (i,k)，邻接矩阵照论文的块结构写。论文全局约定图非空，但该恒等式对 m=0 或 n=0 也成立，故未额外加非空前提。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_2": {
+   "id": "A7081.claim_2",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Corollary 2.3",
+   "original": "The spectrum of the corona $G\\circ H$ is determined by the spectrum of $G$ and the spectra of the proper subgraphs of $H$ (or more economically, only from the spectra of those subgraphs obtained by deleting paths from $H$).",
+   "plain": "「同谱」用特征多项式相同表示。cofSum H i j 取 (XI-B) 的伴随矩阵的 (i,j) 元；由论文中的 Schwenk 定理它正是「删去 i 到 j 的路径后所得子图」的特征多项式之和，对应括号里的经济说法。结论：若 f_{G₁}=f_{G₂}、f_{H₁}=f_{H₂} 且所有 cofSum 相同，则 G₁∘H₁ 与 G₂∘H₂ 的特征多项式相同（谱相同）。印刷版只写 proper subgraphs；但删路径子图的谱只给出伴随矩阵（分子），定出 χ_H 还需要分母 f_H：例如 K₂ 与两条孤立边 2K₁ 的所有真子图谱相同，而 coronal 分别为 2/(λ-1) 与 2/λ，故这里把 H 自身的谱也列入前提。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_3": {
+   "id": "A7081.claim_3",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Proposition 3.1",
+   "original": "Let $H$ be $r$-regular on $n$ vertices. Then $\\chi_H(\\lambda)=\\frac{n}{\\lambda-r}$. Thus for any graph $G$, the spectrum of $G\\circ H$ is precisely: every non-maximal eigenvalue of $H$, each with multiplicity $|G|$; the two eigenvalues $\\frac{\\mu+r\\pm\\sqrt{(r-\\mu)^2+4n}}{2}$ for each eigenvalue $\\mu$ of $G$.",
+   "plain": "n>0 取论文的非空图约定；r-正则指每个顶点的度都是 r。谱用 ℂ 上特征多项式根的重集表示：old 部分按字面读法取 f_H 的所有 ≠ r 的根（保留各自重数），再整体重复 |G| 份；new 部分对 f_G 的每个根 μ（带重数）取二次多项式 λ²-(μ+r)λ+(μr-n) 的两根，即印刷的 (μ+r±√((r-μ)²+4n))/2。注意：若 H 不连通，f_H 中 r 的重数为分支数，字面读法与真实谱可能不一致；论文正文另说 old 部分是「g 的根」，按那读法则应只删去一个 r。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_4": {
+   "id": "A7081.claim_4",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Corollary 3.2",
+   "original": "Cospectral regular graphs have the same coronal.",
+   "plain": "两个 n 阶正则图（度分别为 r₁、r₂）若特征多项式相同（同谱），则 coronal 相同。同谱已隐含同阶，故在同一 n 上陈述。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_5": {
+   "id": "A7081.claim_5",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Proposition 3.3",
+   "original": "Let $H=K_{p,q}$ be a complete bipartite graph on $p+q=n$ vertices. Then $\\chi_H(\\lambda)=\\frac{n\\lambda+2pq}{\\lambda^2-pq}$. For any graph $G$, the spectrum of $G\\circ H$ is given by: the eigenvalue $0$ with multiplicity $m(n-2)$; and for each eigenvalue $\\mu$ of $G$, the roots of the polynomial $x^3-\\mu x^2-(p+q+pq)x+pq(\\mu-2)$.",
+   "plain": "p,q>0 是完全二部图的通常约定（n=p+q）；K_{p,q} 用 Mathlib 的 completeBipartiteGraph (Fin p) (Fin q)，顶点为 Fin p ⊕ Fin q。第一条断言 coronal 公式；第二条按字面把谱写成重集等式：0 重复 m(n-2) 次，再对 f_G 的每个根 μ（带重数）加上三次多项式 x³-μx²-(p+q+pq)x+pq(μ-2) 的根。该三次式等于 (λ²-pq)(λ-μ-χ_H)，比约去后的 new 特征值方程多一个因子，谱描述本身可能不完全准确；这里按印刷版写。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_6": {
+   "id": "A7081.claim_6",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Proposition 3.4",
+   "original": "Let $H$ be the complete $k$-partite graph $K_{n_1,n_2,\\ldots,n_k}$. Then $\\chi_H(\\lambda)=\\left(\\frac{\\prod_{j=1}^k(n_j+\\lambda)}{\\sum_{j=1}^kn_j\\prod_{i\\neq j}(n_i+\\lambda)}-1\\right)^{-1}=\\frac{\\sum_{j=1}^kjC_j\\lambda^{k-j}}{\\lambda^k-\\sum_{j=2}^k(j-1)C_j\\lambda^{k-j}}$ where $C_j$ is the sum of the $\\binom{k}{j}$ products of the form $n_{i_1}n_{i_2}\\cdots n_{i_j}$ with distinct indices.",
+   "plain": "k>0 且各部分 n_i>0（完全 k 部图的通常约定）。图用 Mathlib 的 completeMultipartiteGraph，顶点为依赖对 (i, k) 且 k : Fin (n_i)。C_j 定义为 j 个不同 n_i 的乘积之和（初等对称多项式）。两条等式都断言：含 (n_j+λ) 的商式取逆，以及用 C_j 写出的显式分式。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_7": {
+   "id": "A7081.claim_7",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Proposition 3.5",
+   "original": "Let $H=P_n$. Then $\\chi_H=\\frac{nf_n-2\\sum_{j=0}^{n-1}f_j}{(\\lambda-2)f_n}$.",
+   "plain": "P_n 用 Mathlib 的 pathGraph n（n 个顶点的路）。f_j 是 P_j 的特征多项式；论文约定 f_0=1，与 Mathlib 空矩阵的特征多项式为 1 一致。等式在有理函数域 ℂ(λ) 中成立。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7081.claim_8": {
+   "id": "A7081.claim_8",
+   "form": "A7081",
+   "paper": "1111.1200",
+   "user": "ff66ccff",
+   "label": "Corollary 4.1",
+   "original": "If $G_1$ and $G_2$ are cospectral, and $H$ is any graph, then $G_1\\circ H$ and $G_2\\circ H$ are cospectral. Further, if $H_1$ and $H_2$ are cospectral and $\\chi_{H_1}=\\chi_{H_2}$, and $G$ is any graph, then $G\\circ H_1$ and $G\\circ H_2$ are cospectral.",
+   "plain": "「同谱（cospectral）」用特征多项式相同表示（同谱必同阶，故对应图取在同一 Fin m / Fin n 上）。两段分别是：G₁ 与 G₂ 同谱则 G₁∘H 与 G₂∘H 同谱；H₁ 与 H₂ 同谱且 coronal 相同则 G∘H₁ 与 G∘H₂ 同谱。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
