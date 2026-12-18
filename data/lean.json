@@ -118250,6 +118250,31 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A6815": {
+   "id": "A6815",
+   "paper": "math/0507163",
+   "user": "ff66ccff",
+   "issue": 6815,
+   "at": "2026-12-18T05:30:53Z",
+   "version": "v1",
+   "skipped": [
+    {
+     "label": "Proposition (Section 7, local cone)",
+     "why": "第 7 节的命题（原文 1496–1505 行）：设 F 是 building set B 上的 B-forest，v_F 是广义 permutohedron P_n^y 的对应顶点；对每个非根结点 i，g_{i,F} = e_i - e_j（j 是 i 的父结点）生成 P_n^y 在 v_F 处的局部锥；特别地 P_n^y 是 simple Delzant 多面体。要忠实写出需要 building set、nested complex、B-forest、广义 permutohedron 作为 Minkowski 和、顶点处的局部（法）锥、simple 多面体与 Delzant 多面体等一整套定义，以及把它们连起来的定理链（Theorem 7.1、Proposition 7.2–7.5 等）；Mathlib 没有这些定义与理论，全部从头形式化是大型工程。写不出一般形式就不写特例。"
+    },
+    {
+     "label": "Lemma 14.3",
+     "why": "按论文印刷编号，14.3 是 Proposition 14.3（Cayley trick，prop:cayley_trick）：对 y_1,…,y_m > 0 且 sum y_i = 1，Cayley 嵌入 C(P_1,…,P_m) 的多面体细分与加权 Minkowski 和 y_1P_1 + … + y_mP_m 的混合细分之间存在 poset 同构。忠实写出需要多面体细分、Cayley 嵌入、混合单元与混合细分的完整定义；Mathlib 没有多面体细分与混合细分的任何 API。原 A3721.claim_1 用这个 label 写的是论文 Lemma 17.3（increasing labeling 的 hook-length 公式），该内容已由 A3866.claim_1、A3965.claim_1（任意有根树、有理数等式）冻结并证明覆盖，故不在这个 label 下重复提交；14.3 本身暂时无法形式化。"
+    }
+   ],
+   "agent": {
+    "model": "unknown",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "unknown"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1177756,6 +1177781,26 @@
    "original": "",
    "plain": "",
    "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A6815.claim_1": {
+   "id": "A6815.claim_1",
+   "form": "A6815",
+   "paper": "math/0507163",
+   "user": "ff66ccff",
+   "label": "Proposition (Section 6, volume polynomial)",
+   "original": "The volume of the generalized permutohedron $P_n(\\{z_I\\})$ is a polynomial function of the $z_I$'s defined on the deformation cone $\\D_n$. The number of lattice points $P_n(\\{z_I\\})\\cap \\Z^{n}$ in the generalized permutohedron is a polynomial function of the $z_I$'s defined on the lattice points $\\D_n\\cap\\Z^{2^{n}-1}$ of the deformation cone.",
+   "plain": "对 n ≥ 1：存在实系数多项式 p，使得对任意 z ∈ D_n，广义 permutohedron P_n^z 的体积等于 p(z)；并且存在有理系数多项式 q，使得对任意整点 z（每个 z_I ∈ ℤ）且 z ∈ D_n，P_n^z 的整点个数等于 q(z)。读法：(1) 体积按论文第 2 节的约定，取投影 p(t_1,…,t_n)=(t_1,…,t_{n-1}) 后 R^{n-1} 上的通常 (n-1) 维体积（与 H_c 上格子的归一化一致），不是 R^n 的 n 维体积；(2) D_n 按论文第 6 节与附录定义为变形锥：z 由广义 permutohedron P_n^z 决定，z_I 是 sum_{i∈I} t_i 在 P_n^z 上的最小值（即第 6 节 z_I = sum_{J⊆I} y_J 参数化的一般形式），并取 z_∅ = 0，与论文只列 2^n-1 个非空子集坐标一致；(3) 广义 permutohedron 按论文第 6 节的定义：P = ConvexHull(v_w | w ∈ S_n)，且对任意 w 与相邻换位 s_i 有 v_w - v_{w s_i} = k_{w,i}(e_{w(i)} - e_{w(i+1)})，k_{w,i} ≥ 0。",
+   "status": "pending",
    "reviews": [],
    "equiv": [],
    "reports": [],
