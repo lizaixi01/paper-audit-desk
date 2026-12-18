@@ -4,80 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3410s6
 
-open MeasureTheory Classical
+open MeasureTheory Set
+open scoped Classical BigOperators
+abbrev Pos (d : ℕ) := EuclideanSpace ℝ (Fin d)
+abbrev Internal {V : Type} (v0 v1 vz : V) := {v : V // v ≠ v0 ∧ v ≠ v1 ∧ v ≠ vz}
 
-structure FeynmanGraph (d : ℕ) where
-  n : ℕ
-  pos : Fin n → EuclideanSpace ℝ (Fin d)
-  zero : Fin n
-  one : Fin n
-  z : Fin n
-  edge : Fin n → Fin n → ℕ
-  edge_symm : ∀ u v, edge u v = edge v u
-  edge_diag : ∀ v, edge v v = 0
-  zero_pos : pos zero = 0
-  one_norm : ‖pos one‖ = 1
-  z_ne_zero : pos z ≠ 0
-  z_ne_one : pos z ≠ pos one
-  zero_ne_one : zero ≠ one
-  zero_ne_z : zero ≠ z
-  one_ne_z : one ≠ z
+noncomputable def unitAxis (d : ℕ) : Pos d :=
+  WithLp.toLp 2 (fun i : Fin d => if i.val = 0 then (1:ℝ) else 0)
+noncomputable def embedComplex (d : ℕ) (z : ℂ) : Pos d :=
+  WithLp.toLp 2 (fun i : Fin d => if i.val = 0 then z.re else if i.val = 1 then z.im else 0)
 
-def isLabel {d : ℕ} (G : FeynmanGraph d) (v : Fin G.n) : Prop :=
-  v = G.zero ∨ v = G.one ∨ v = G.z
+noncomputable def position {V : Type} [DecidableEq V] (d : ℕ) (v0 v1 vz : V)
+    (z : ℂ) (x : Internal v0 v1 vz → Pos d) (v : V) : Pos d :=
+  if h0 : v = v0 then 0 else if h1 : v = v1 then unitAxis d
+  else if hz : v = vz then embedComplex d z else x ⟨v,h0,h1,hz⟩
 
-noncomputable def quadric {d : ℕ} (G : FeynmanGraph d)
-    (x : Fin G.n → EuclideanSpace ℝ (Fin d)) (u v : Fin G.n) : ℝ :=
-  ‖x u - x v‖ ^ 2
+noncomputable def propagator {V : Type} [DecidableEq V] (d : ℕ) (v0 v1 vz : V)
+    (z : ℂ) (x : Internal v0 v1 vz → Pos d) (edge : V × V) : ℝ :=
+  (‖position d v0 v1 vz z x edge.1 - position d v0 v1 vz z x edge.2‖ ^ ((d:ℝ)-2))⁻¹
 
-noncomputable def integrand {d : ℕ} (G : FeynmanGraph d)
-    (x : Fin G.n → EuclideanSpace ℝ (Fin d)) : ℝ :=
-  ∏ u : Fin G.n, ∏ v ∈ Finset.Ioi u,
-    Real.rpow (quadric G x u v) ((-(d - 2 : ℝ) / 2) * (G.edge u v : ℝ))
+noncomputable def integrand {V : Type} [DecidableEq V] (d m : ℕ) (v0 v1 vz : V)
+    (edge : Fin m → V × V) (z : ℂ) (x : Internal v0 v1 vz → Pos d) : ℝ :=
+  ∏ k : Fin m, propagator d v0 v1 vz z x (edge k)
 
-noncomputable def graphicalMeasure {d : ℕ} (G : FeynmanGraph d) :
-    Measure (Fin G.n → EuclideanSpace ℝ (Fin d)) :=
-  Measure.pi (fun v => if isLabel G v then Measure.dirac (G.pos v) else volume)
+def subgraph {V : Type} {m : ℕ} (edge : Fin m → V × V)
+    (vertices : Finset V) (edges : Finset (Fin m)) : Prop :=
+  ∀ k ∈ edges, (edge k).1 ∈ vertices ∧ (edge k).2 ∈ vertices
 
-noncomputable def graphicalConvergent {d : ℕ} (G : FeynmanGraph d) : Prop :=
-  Integrable (integrand G) (graphicalMeasure G)
+def internalVertices {V : Type} [DecidableEq V] {m : ℕ} (v0 v1 vz : V)
+    (edge : Fin m → V × V) (vertices : Finset V) (edges : Finset (Fin m)) : Finset V :=
+  vertices.filter (fun v => v ≠ v0 ∧ v ≠ v1 ∧ v ≠ vz ∧
+    ∀ k : Fin m, (edge k).1 = v ∨ (edge k).2 = v → k ∈ edges)
 
-structure Subgraph {d : ℕ} (G : FeynmanGraph d) where
-  edge : Fin G.n → Fin G.n → ℕ
-  le : ∀ u v, edge u v ≤ G.edge u v
-  symm : ∀ u v, edge u v = edge v u
-  diag : ∀ v, edge v v = 0
+def infraredFinite {V : Type} [DecidableEq V] (d m : ℕ) (v0 v1 vz : V)
+    (edge : Fin m → V × V) : Prop :=
+  ∀ (vertices : Finset V) (edges : Finset (Fin m)), subgraph edge vertices edges →
+    0 < edges.card →
+    (d:ℝ)*((internalVertices v0 v1 vz edge vertices edges).card:ℝ) < ((d:ℝ)-2)*(edges.card:ℝ)
 
-noncomputable def Subgraph.edgeCount {d : ℕ} {G : FeynmanGraph d} (g : Subgraph G) : ℕ :=
-  ∑ u : Fin G.n, ∑ v ∈ Finset.Ioi u, g.edge u v
+def ultravioletFinite {V : Type} [DecidableEq V] (d m : ℕ) (v0 v1 vz : V)
+    (edge : Fin m → V × V) : Prop :=
+  ∀ (vertices : Finset V) (edges : Finset (Fin m)), subgraph edge vertices edges →
+    0 < edges.card → (vertices.filter (fun v => v = v0 ∨ v = v1 ∨ v = vz)).card ≤ 1 →
+    ((d:ℝ)-2)*(edges.card:ℝ) < (d:ℝ)*((vertices.card:ℝ)-1)
 
-noncomputable def Subgraph.vertices {d : ℕ} {G : FeynmanGraph d} (g : Subgraph G) :
-    Finset (Fin G.n) :=
-  Finset.univ.filter (fun v => ∃ w : Fin G.n, 0 < g.edge v w)
-
-noncomputable def Subgraph.vertexCount {d : ℕ} {G : FeynmanGraph d} (g : Subgraph G) : ℕ :=
-  g.vertices.card
-
-noncomputable def Subgraph.labelCount {d : ℕ} {G : FeynmanGraph d} (g : Subgraph G) : ℕ :=
-  (g.vertices.filter (fun v => isLabel G v)).card
-
-noncomputable def Subgraph.isInternal {d : ℕ} {G : FeynmanGraph d}
-    (g : Subgraph G) (v : Fin G.n) : Prop :=
-  v ∈ g.vertices ∧ ¬ isLabel G v ∧ ∀ w : Fin G.n, g.edge v w = G.edge v w
-
-noncomputable def Subgraph.internalCount {d : ℕ} {G : FeynmanGraph d} (g : Subgraph G) : ℕ :=
-  (g.vertices.filter (fun v => g.isInternal v)).card
-
-noncomputable def infraredFinite {d : ℕ} (G : FeynmanGraph d) : Prop :=
-  ∀ g : Subgraph G, 0 < g.edgeCount →
-    (d - 2 : ℝ) * (g.edgeCount : ℝ) > (d : ℝ) * (g.internalCount : ℝ)
-
-noncomputable def ultravioletFinite {d : ℕ} (G : FeynmanGraph d) : Prop :=
-  ∀ g : Subgraph G, 0 < g.edgeCount → g.labelCount ≤ 1 →
-    (d - 2 : ℝ) * (g.edgeCount : ℝ) < (d : ℝ) * ((g.vertexCount : ℝ) - 1)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (d : ℕ) (hd : 2 < d) (G : FeynmanGraph d),
-    graphicalConvergent G ↔ infraredFinite G ∧ ultravioletFinite G
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (v0 v1 vz : V),
+    v0 ≠ v1 → v0 ≠ vz → v1 ≠ vz →
+    ∀ (d : ℕ), 3 ≤ d → ∀ (m : ℕ) (edge : Fin m → V × V),
+      (∀ k, (edge k).1 ≠ (edge k).2) →
+      ∀ z : ℂ, z ≠ 0 → z ≠ 1 →
+        (Integrable (integrand d m v0 v1 vz edge z) ↔
+          infraredFinite d m v0 v1 vz edge ∧ ultravioletFinite d m v0 v1 vz edge)
 
 end Audit.A3410s6

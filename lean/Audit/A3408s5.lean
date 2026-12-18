@@ -4,60 +4,49 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3408s5
 
-noncomputable def OneBounded (f : ℕ → ℂ) : Prop :=
-  (∀ m n : ℕ, Nat.Coprime m n → f (m * n) = f m * f n) ∧
-    ∀ n : ℕ, ‖f n‖ ≤ 1
+open MeasureTheory Set
+open scoped BigOperators Classical
 
-noncomputable def distSq (f g : ℕ → ℂ) (X : ℝ) : ℝ :=
-  Real.sqrt (∑ p ∈ (Finset.range (⌊X⌋₊ + 1)).filter Nat.Prime,
-    (1 - (f p * star (g p)).re) / (p : ℝ))
+def boundedMultiplicative (f : ℕ → ℂ) : Prop :=
+  f 1 = 1 ∧ (∀ a b : ℕ, a.Coprime b → f (a*b) = f a*f b) ∧ ∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ 1
 
-noncomputable def powerChar (t : ℝ) (n : ℕ) : ℂ :=
-  Complex.exp (Complex.I * (t : ℂ) * Complex.log (n : ℂ))
+noncomputable def distance (f : ℕ → ℂ) (X t : ℝ) : ℝ :=
+  Real.sqrt (∑ p ∈ (Finset.Icc 1 ⌊X⌋₊).filter Nat.Prime,
+    (1 - (f p * starRingEnd ℂ ((p:ℂ)^(Complex.I*(t:ℂ)))).re)/(p:ℝ))
 
-noncomputable def M (f : ℕ → ℂ) (X : ℝ) : ℝ :=
-  sInf {y : ℝ | ∃ t : ℝ, |t| ≤ X ∧ y = (distSq f (powerChar t) X) ^ 2}
+noncomputable def minimumDistance (f : ℕ → ℂ) (X : ℝ) : ℝ :=
+  sInf {r : ℝ | ∃ t : ℝ, |t| ≤ X ∧ r = distance f X t ^ 2}
 
-def IntervalData (X X₀ : ℝ) (P Q : ℕ → ℝ) (η : ℝ) : Prop :=
-  0 < X ∧ Real.sqrt X ≤ X₀ ∧ X₀ ≤ X ∧ 0 < η ∧ η < 1 / 6 ∧
-  Q 1 ≤ Real.exp (Real.sqrt (Real.log X₀)) ∧
-  (∀ j : ℕ, P j ≤ Q j) ∧
-  (∀ j : ℕ, Q j < P (j + 1)) ∧
-  (∀ j : ℕ, 2 ≤ j →
-    Real.log (Real.log (Q j)) / (Real.log (P (j - 1)) - 1) ≤ η / (4 * (j : ℝ) ^ 2)) ∧
-  (∀ j : ℕ, 2 ≤ j →
-    η / (j : ℝ) ^ 2 * Real.log (P j) ≥
-      8 * Real.log (Q (j - 1)) + 16 * Real.log (j : ℝ))
+def successiveBounds (eta : ℝ) (P Q : ℕ → ℝ) : Prop :=
+  (∀ j : ℕ, 2 ≤ j → Real.log (Real.log (Q j)) / (Real.log (P (j-1))-1) ≤
+    eta/(4*(j:ℝ)^2)) ∧
+  (∀ j : ℕ, 2 ≤ j → (eta/(j:ℝ)^2)*Real.log (P j) ≥ 8*Real.log (Q (j-1))+16*Real.log (j:ℝ))
 
-def TypicalFactor (X X₀ : ℝ) (P Q : ℕ → ℝ) (J : ℕ) (n : ℕ) : Prop :=
-  X ≤ (n : ℝ) ∧ (n : ℝ) ≤ 2 * X ∧
-  ∀ j : ℕ, 1 ≤ j → j ≤ J →
-    ∃ p : ℕ, Nat.Prime p ∧ P j ≤ (p : ℝ) ∧ (p : ℝ) ≤ Q j ∧ p ∣ n
+def admissible (eta X Y : ℝ) (P Q : ℕ → ℝ) (J : ℕ) : Prop :=
+  0 < eta ∧ eta < 1/6 ∧ 1 < X ∧ Real.sqrt X ≤ Y ∧ Y ≤ X ∧ Real.exp 1 < P 1 ∧
+  (∀ j : ℕ, 1 ≤ j → P j < Q j ∧ Q j < P (j+1)) ∧
+  Q 1 ≤ Real.exp (Real.sqrt (Real.log Y)) ∧
+  successiveBounds eta P Q ∧
+  1 ≤ J ∧ Q J ≤ Real.exp (Real.sqrt (Real.log Y)) ∧
+  ∀ j : ℕ, J < j → Real.exp (Real.sqrt (Real.log Y)) < Q j
 
-def ValidJ (X₀ : ℝ) (Q : ℕ → ℝ) (J : ℕ) : Prop :=
-  Q J ≤ Real.exp (Real.sqrt (Real.log X₀)) ∧
-  ∀ j : ℕ, Q j ≤ Real.exp (Real.sqrt (Real.log X₀)) → j ≤ J
+def typical (X : ℝ) (P Q : ℕ → ℝ) (J n : ℕ) : Prop :=
+  X ≤ (n:ℝ) ∧ (n:ℝ) ≤ 2*X ∧
+  ∀ j : ℕ, 1 ≤ j → j ≤ J → ∃ k : ℕ, k.Prime ∧ k ∣ n ∧ P j ≤ (k:ℝ) ∧ (k:ℝ) ≤ Q j
 
-noncomputable def shortSum (f : ℕ → ℂ) (S : Set ℕ) (h x : ℝ) : ℂ :=
-  ∑ n ∈ Finset.range (⌊x + h⌋₊ + 1),
-    {m : ℕ | x ≤ (m : ℝ) ∧ (m : ℝ) ≤ x + h ∧ m ∈ S}.indicator
-      (fun m => f m / (h : ℂ)) n
+noncomputable def shortMean (f : ℕ → ℂ) (X h : ℝ) (P Q : ℕ → ℝ) (J : ℕ) (x : ℝ) : ℂ :=
+  (1/(h:ℂ))*∑ n ∈ (Finset.Icc 1 ⌊2*X⌋₊).filter
+    (fun n : ℕ => x ≤ (n:ℝ) ∧ (n:ℝ) ≤ x+h ∧ typical X P Q J n), f n
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∃ C : ℝ, 0 ≤ C ∧
-    ∀ (f : ℕ → ℂ), OneBounded f →
-      ∀ (η : ℝ), 0 < η → η < 1 / 6 →
-        ∃ Xthreshold : ℝ,
-          ∀ (X X₀ h : ℝ), Xthreshold < X → 3 ≤ h →
-            ∀ (P Q : ℕ → ℝ) (J : ℕ),
-              IntervalData X X₀ P Q η →
-              ValidJ X₀ Q J →
-              1 ≤ P 1 → P 1 ≤ Q 1 → Q 1 ≤ h →
-              let S : Set ℕ := {n | TypicalFactor X X₀ P Q J n}
-              (1 / X) *
-                ∫ x in X..(2 * X), ‖shortSum f S h x‖ ^ 2
-              ≤ C * (Real.exp (-M f X) * M f X +
-                  (Real.log h) ^ (1 / 3 : ℝ) / (P 1) ^ (1 / 6 - η) +
-                  1 / (Real.log X) ^ (1 / 50 : ℝ))
+  ∃ C : ℝ, ∀ eta : ℝ, 0 < eta → eta < 1/6 →
+    ∃ Xmin : ℝ, ∀ (X Y h : ℝ) (P Q : ℕ → ℝ) (J : ℕ) (f : ℕ → ℂ),
+      admissible eta X Y P Q J → Xmin < X → boundedMultiplicative f →
+      3 ≤ h → 1 ≤ P 1 → Q 1 ≤ h →
+      let M := minimumDistance f X
+      (1/X)*(∫ x in X..(2*X), ‖shortMean f X h P Q J x‖^2) ≤
+        C*(Real.exp (-M)*M + (Real.log h)^((1:ℝ)/3)/(P 1)^((1:ℝ)/6-eta) +
+          1/(Real.log X)^((1:ℝ)/50))
 
 end Audit.A3408s5
