@@ -39943,13 +39943,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# Fig. 3: compute the order as transitive closure of the drawn cover edges.\nL=('0','a','b','c','d','h','g','e','f','1')\ncovers=[('0','a'),('a','b'),('b','c'),('b','d'),('b','h'),('c','g'),('d','g'),('h','g'),('g','e'),('g','f'),('e','1'),('f','1')]\norder={(x,x) for x in L}|set(covers)\nfor z in L:\n    order|={(a,b) for a in L for b in L if (a,z) in order and (z,b) in order}\ndef le(a,b):return (a,b) in order\nexamples=[[('b','g')],[('0','a'),('g','1')]]\nfor intervals in examples:\n    nonempty=all(any(le(a,x) and a!=x and le(x,b) for x in L) for a,b in intervals)\n    printed=all(le(b,c) for i,(a,b) in enumerate(intervals) for j,(c,e) in enumerate(intervals) if i<=j)\n    assert nonempty and not printed\n    print('intervals',intervals,'(i1)',nonempty,'printed (i2)',printed)\nprint('CONFIRMED')\n",
+     "output": "intervals [('b', 'g')] (i1) True printed (i2) False\nintervals [('0', 'a'), ('g', '1')] (i1) True printed (i2) False\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Examples 4.1 and 4.2, printed semi-linear hypothesis：按原印刷 (i2)，两例声称的半线性和条件都无法满足。",
+    "fact": "Fig.3 的例4.1 区间[b,g]、例4.2 区间[0,a]及[g,1]均为非退化闭区间。按印刷(i2)，令 i=j 就要求上端≤下端，与(i1)矛盾。局部将 i≤j 改为 i<j 可排除该笔误。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4765.claim_46": {

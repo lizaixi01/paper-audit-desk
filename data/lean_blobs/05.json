@@ -35836,15 +35836,18 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": false,
+     "corrected_in": "原文第2节 Theorem 5（引言已指出所引 Theorem 2 不成立）",
+     "quote": "论文引言在所引 Theorems 2–4 之后指出三个结果的反例或矛盾，并明确宣布后文修改，以 Theorems 5–7 给出改正。",
+     "source": "https://arxiv.org/html/2003.10255v1"
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nL=list(product((0,1),repeat=2))\nzero,e,b,one=(0,0),(1,0),(0,1),(1,1)\nle=lambda x,y:all(a<=b for a,b in zip(x,y))\nmeet=lambda x,y:tuple(min(a,b) for a,b in zip(x,y))\njoin=lambda x,y:tuple(max(a,b) for a,b in zip(x,y))\nI=[x for x in L if not le(x,e) and not le(e,x)]\nassert I==[b] and all(meet(x,y) in I for x,y in product(I,repeat=2))\nhigh=[x for x in L if le(e,x)]\nassert all(join(e,x)==x for x in high)\ndef U(x,y):\n    if le(x,e) and x!=e and le(y,e) and y!=e:return zero\n    if le(e,x) and le(e,y):return join(x,y)\n    if le(x,e) and y in I:return y\n    if x in I and le(y,e):return x\n    return meet(x,y)\nassert le(zero,one) and U(b,zero)==b and U(b,one)==b\n#  b ≤ 1 but U(0,b)=b is not ≤ U(0,1)=0.\nassert le(b,one) and U(zero,b)==b and U(zero,one)==zero and not le(b,zero)\nfails=[(x,y,z,U(x,y),U(x,z)) for x,y,z in product(L,repeat=3) if le(y,z) and not le(U(x,y),U(x,z))]\nassert fails\nprint('I_e',I,'monotonicity failures',fails)\nprint('CONFIRMED')\n",
+     "output": "I_e [(0, 1)] monotonicity failures [((0, 0), (0, 1), (1, 1), (0, 1), (0, 0))]\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 2：引用结论。按式(1.2)第三、四行保留闭下区间。四元布尔格上取 e=(真,假)、b=(假,真)，上区间取并。不可比元只有 b，满足交封闭。但 U(0,b)=b 而 U(0,1)=0，违反单调性。作者本人已在第3页指出旧命题有问题。",
-    "at": "2026-12-18T10:20:49Z",
+    "fact": "原文 Theorem 2 是引用旧结果；四元布尔格 e=(1,0)、b=(0,1)，取上区间并，印式有 U(0,b)=b 而 U(0,1)=0，违反单调性。原文引言已指出这一旧定理不成立，第2节 Theorem 5 给出改正。",
+    "at": "2026-12-18T15:41:47Z",
     "passed": false
    }
   },

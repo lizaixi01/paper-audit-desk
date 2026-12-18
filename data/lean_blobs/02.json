@@ -37877,13 +37877,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "# GF(4) = GF(2)[w]/(w^2+w+1), use 2-bit polynomial coefficients.\nF=range(4)\ndef mul(a,b):\n    p=0\n    for j in range(2):\n        if (b>>j)&1:p^=a<<j\n    if p&4:p^=7\n    return p\nkappa=2;g0=1;n=1\nassert kappa not in (0,1) and mul(mul(kappa,kappa),kappa)==1\n# g(x)=1 divides x-kappa; the two definitions become constants.\ndag=mul(kappa,mul(g0,g0))\nrhs=mul(g0,g0)\n# Evaluation at the root kappa checks congruence modulo x-kappa.\nassert dag==kappa and rhs==1 and dag!=rhs\nprint('GF(4) encoded as 0,1,w,w+1; n=1,g=1,kappa=w')\nprint('g^dagger evaluated at kappa',dag,'conjugate g(x^-1)',rhs)\nprint('CONFIRMED')\n",
+     "output": "GF(4) encoded as 0,1,w,w+1; n=1,g=1,kappa=w\ng^dagger evaluated at kappa 2 conjugate g(x^-1) 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Section 5 after Theorem 13, reciprocal congruence：The printed reciprocal congruence omits the overall κ. An exact constant-polynomial calculation at length one refutes the displayed unscaled identity; the scaled identity is checked separately.",
+    "fact": "第5节 Theorem 13 后取 n=1, κ=ω≠1, g(x)=1。原式 g†=κ，而共轭 g(x⁻¹)=1，常量不同，模 x−κ 也不同；原印同余少了 κ。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4037.claim_139": {
@@ -41556,13 +41557,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nfor size,ep,variant in [(4,2,'U4'),(3,1,'UF')]:\n    L=range(size);top=size-1;zero=0\n    S=max\n    F=lambda x,y:0\n    high=[x for x in L if ep<=x]\n    assert all(S(ep,x)==x for x in high)\n    assert all(F(x,y)<=min(x,y) and F(x,F(y,z))==F(F(x,y),z) for x,y,z in product(L,repeat=3))\n    def E(x,y):\n        if variant=='U4':\n            return (x==zero and ep<y<top or y==zero and ep<x<top or x==ep and y<ep or y==ep and x<ep)\n        return (x==zero and ep<=y or y==zero and ep<=x or x==ep and y<=ep or y==ep and x<=ep)\n    def U(x,y):\n        if ep<=x and ep<=y:return S(x,y)\n        if x<ep and y<ep:return F(x,y)\n        if E(x,y):return min(x,y)\n        return max(x,y)\n    assert all(U(ep,x)==x for x in L)\n    assert all(U(x,y)==U(y,x) for x,y in product(L,repeat=2))\n    assert all(U(x,U(y,z))==U(U(x,y),z) and (not y<=z or U(x,y)<=U(x,z)) for x,y,z in product(L,repeat=3))\n    assert F(1,1)==0 and 1>0\n    print(variant,'chain size',size,'neutral',ep,'table',[[U(x,y) for y in L] for x in L],'F(1,1)=0 despite positive inputs')\nprint('CONFIRMED')\n",
+     "output": "U4 chain size 4 neutral 2 table [[0, 0, 0, 3], [0, 0, 1, 3], [0, 1, 2, 3], [3, 3, 3, 3]] F(1,1)=0 despite positive inputs\nUF chain size 3 neutral 1 table [[0, 0, 0], [0, 1, 2], [0, 2, 2]] F(1,1)=0 despite positive inputs\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 3.2 (ii), equivalence：用上例的反序格，F 恒底仍可得到 U₄，故全域严格正不是必要条件。",
+    "fact": "Theorem 3.2(ii) 取四点链中性元为第二高元素、上区间取并、F 恒底。按印刷分支计算 U₄ 的完整表并验证全部 uninorm 公理，F(1,1)=0 违反正性必要条件，其中1是底之上的第一点。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A4800.claim_22": {
@@ -42972,13 +42974,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from fractions import Fraction as Q\nfrom itertools import product\nU=V=max\na=Q(1);t=x=Q(0)\n# With common absorber 1, both operations are the max nullnorm:\n# commutative, associative, increasing, lower neutral 0;\n# the interval [a,1] is a singleton.\nL=[Q(0),Q(1,2),Q(1)]\nassert all(max(0,z)==z and max(1,z)==1 for z in L)\nassert all(max(u,max(v,w))==max(max(u,v),w) and (not v<=w or max(u,v)<=max(u,w)) for u,v,w in product(L,repeat=3))\nassert t<=a and V(t,0)<=a and U(V(t,1),x)==U(a,x)==a and U(t,x)==0!=a\nprint('U=V=max, absorber a=1, alpha=x=0; printed last equality requires',a,'actual',U(t,x))\nprint('CONFIRMED')\n",
+     "output": "U=V=max, absorber a=1, alpha=x=0; printed last equality requires 1 actual 0\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Remark 3.1 (vi), common absorber：共同吸收元情形。原句的 x 未限定，按任意 x 检验得反例。另证 α≤a₁ 时将该等式链限制在 x≥a₁ 即成立，其余各式成立。",
+    "fact": "Remark 3.1(vi) 取 U₁=U₂=max，公共吸收元 a=1、α=x=0。它们满足 nullnorm 的条件，印刷等式要求 U₁(α,x)=a=1，实际 max(0,0)=0；需补 x≥a。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:41:47Z"
    }
   },
   "A5183.claim_46": {

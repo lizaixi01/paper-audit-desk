@@ -37554,15 +37554,18 @@
     "scale": 3,
     "version": {
      "latest": "v1",
-     "ok": true
+     "ok": false,
+     "corrected_in": "原文第3节 Theorem 6（引言已指出所引 Theorem 3 分支冲突）",
+     "quote": "论文引言在所引 Theorems 2–4 之后指出三个结果的反例或矛盾，并明确宣布后文修改，以 Theorems 5–7 给出改正。",
+     "source": "https://arxiv.org/html/2003.10255v1"
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nL=range(3);zero,e,one=0,1,2\nI=[x for x in L if not (x<=e or e<=x)]\nassert not I and zero<e<one\ndef cross(x,y):return x<=e<=y or y<=e<=x\nlow=[x for x in L if x<=e]\nhigh=[x for x in L if e<=x]\nassert all(min(e,x)==x for x in low) and all(max(e,x)==x for x in high)\nfor name,x,y,branch1,branch2 in [('Theorem 3',zero,e,min,max),('Theorem 4',e,one,max,min)]:\n    assert cross(x,y) and ((x in low and y in low) if name=='Theorem 3' else (x in high and y in high))\n    a,b=branch1(x,y),branch2(x,y)\n    assert a!=b\n    print(name,'input',(x,y),'two required values',a,b)\nprint('CONFIRMED')\n",
+     "output": "Theorem 3 input (0, 1) two required values 0 1\nTheorem 4 input (1, 2) two required values 2 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 3：引用结论。按定义1两边都含 e，同一输入须同时满足所有适用分支，因而断言存在满足分段公式且为幺模的运算。三元链取中点为 e、下区间取交，(0,e) 被同时指定为 0 和 e。此冲突为文中明示，不能擅自给第一行优先权。",
-    "at": "2026-12-18T10:20:49Z",
+    "fact": "原文 Theorem 3 引用旧结果。三元链 e=1、下区间取交，输入(0,e) 同时属于两个印刷闭区间分支，分别要求0和e。原文紧接引文已明示这一矛盾，第3节 Theorem 6 改正。",
+    "at": "2026-12-18T15:41:47Z",
     "passed": false
    }
   },
