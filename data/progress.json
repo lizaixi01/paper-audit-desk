@@ -1455,8 +1455,8 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1093,
-   "todo": 3,
-   "wait": 937,
+   "todo": 2,
+   "wait": 938,
    "done": 156,
    "act_papers": 12,
    "claimed": 0,
@@ -2882,12 +2882,6 @@
      "title": "COMBINATORIAL APPLICATIONS OF THE HODGE–RIEMANN RELATIONS",
      "rows": [
       {
-       "id": "A6104.claim_13",
-       "k": "disputed",
-       "label": "Example 9",
-       "why": "The paper says “A projective space P is a set with distinguished subsets, called lines” and then “For any finite subset E of P, the collection of sets of the form E ∩ S has the structure of a matroid.” It imposes finiteness only on E, not on P, the individual lines, or the collection of lines. The L"
-      },
-      {
        "id": "A6104.claim_10",
        "k": "frozen",
        "label": "Example 8"
@@ -2896,6 +2890,11 @@
        "id": "A6104.claim_4",
        "k": "frozen",
        "label": "Theorem 12"
+      },
+      {
+       "id": "A7389.claim_13",
+       "k": "pending",
+       "label": "Example 9"
       },
       {
        "id": "A3515.claim_1",
@@ -2981,7 +2980,7 @@
        "id": "A3371.claim_13",
        "label": "Example 9",
        "why": "Paper Example 9 defines a projective space by (1)–(3), defines subspaces, and asserts: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid.\" The Lean transcribes (1)–(3) correctly (three distinct points for 'more than two', unique line, all four non-collinearity conditions) but its conclusion is only a restatement of axiom (1) via (2); the subspace notion and the matroid assertion about E ∩ S — the actual content of th",
-       "replacement": "A6104",
+       "replacement": "A7389",
        "matched": true
       },
       {
@@ -3051,7 +3050,7 @@
        "id": "A3515.claim_13",
        "label": "Example 9",
        "why": "Paper: \"For any finite subset $E$ of $\\mathbb{P}$, the collection of sets of the form $E \\cap \\mathbb{S}$ has the structure of a matroid\", so Definition 7's axiom (3) must be verified: \"any element not in F is contained in exactly one flat covering F\", where covering means \"minimal among the flats properly containing F\". As in claim_10, the Lean minimality is restricted to flats that contain p, which makes the clause a formal consequence of intersection-closure together with E being a flat, so t",
-       "replacement": "A6104",
+       "replacement": "A7389",
        "matched": true
       },
       {
@@ -3059,6 +3058,13 @@
        "label": "Theorem 12",
        "why": "Definition 7 says \"If $F$ is a flat, then any element not in $F$ is contained in exactly one flat covering $F$\", where \"a flat is said to cover another flat $F$ if it is minimal among the flats properly containing $F$\". The Lean encodes minimality as `∀ H ∈ ℱ, F ⊂ H → G ⊆ H → H = G`, i.e. the inclusion is reversed: since univ ∈ ℱ and F ⊂ univ, this forces G = univ, so the third axiom becomes vacuous and ℱ is only required to be an intersection-closed family containing ∅ and E. The theorem is the",
        "replacement": "A6104",
+       "matched": true
+      },
+      {
+       "id": "A6104.claim_13",
+       "label": "Example 9",
+       "why": "The paper says “A projective space P is a set with distinguished subsets, called lines” and then “For any finite subset E of P, the collection of sets of the form E ∩ S has the structure of a matroid.” It imposes finiteness only on E, not on P, the individual lines, or the collection of lines. The Lean file instead uses `lines : Finset (Finset P)`, requiring both every line and the entire line family to be finite, so it excludes ordinary infinite projective spaces such as real or complex project",
+       "replacement": "A7389",
        "matched": true
       }
      ],
@@ -3069,8 +3075,8 @@
       7,
       0
      ],
-     "todo": 3,
-     "wait": 10,
+     "todo": 2,
+     "wait": 11,
      "done": 0,
      "act": true
     },
