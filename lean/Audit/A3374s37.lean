@@ -4,15 +4,49 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3374s37
 
+open Matrix
+open scoped BigOperators Classical
+abbrev SignedMatrix (V : Type) := Matrix V V ℝ
+
+def signedEntry (x : ℝ) : Prop := x = 0 ∨ x = 1 ∨ x = -1
+def signedAdj {V : Type} (A : SignedMatrix V) : Prop :=
+  (∀ i, A i i = 0) ∧ (∀ i j, A i j = A j i) ∧ ∀ i j, signedEntry (A i j)
+def incidence {V E : Type} [Fintype V] [Fintype E]
+    (A : SignedMatrix V) (H : Matrix V E ℝ) : Prop :=
+  signedAdj A ∧ (∀ i e, signedEntry (H i e)) ∧ (∀ e, ∑ i, |H i e| = 2) ∧
+    ∀ i j, i ≠ j →
+      (∑ e, |H i e| * |H j e|) = |A i j| ∧
+      ∀ e, H i e ≠ 0 → H j e ≠ 0 → H i e * H j e = -A i j
+
+noncomputable def signedLine {V E : Type} [Fintype V] [DecidableEq E]
+    (H : Matrix V E ℝ) : SignedMatrix E :=
+  Matrix.of fun e f => if e = f then 0 else -(∑ i, H i e * H i f)
+noncomputable def degree {V : Type} [Fintype V] (A : SignedMatrix V) (v : V) : ℝ :=
+  ∑ w, |A v w|
+
+noncomputable def complete (n : ℕ) : SignedMatrix (Fin n) :=
+  Matrix.of fun i j => if i = j then 0 else 1
+noncomputable def spectrum {V : Type} [Fintype V] [DecidableEq V]
+    (A : SignedMatrix V) : Multiset ℝ := A.charpoly.roots
+noncomputable def laplacian {V : Type} [Fintype V] [DecidableEq V]
+    (A : SignedMatrix V) : SignedMatrix V := Matrix.diagonal (degree A) - A
+noncomputable def energy {V : Type} [Fintype V] [DecidableEq V]
+    (A : SignedMatrix V) : ℝ := ((spectrum A).map fun t => |t|).sum
+noncomputable def lapEnergy {V : Type} [Fintype V] [DecidableEq V]
+    (A : SignedMatrix V) : ℝ :=
+  ((spectrum (laplacian A)).map fun t =>
+    |t - (∑ w, degree A w) / (Fintype.card V : ℝ)|).sum
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ n : ℕ,
-    ∃ lamE : ℕ → ℝ, ∃ lamL : ℕ → ℝ, ∃ energy : ℝ, ∃ lapEnergy : ℝ,
-      (∀ i : ℕ, i < n - 1 → lamE i = 3 - (n : ℝ)) ∧
-      (∀ i : ℕ, n - 1 ≤ i → i < (n - 1) + (n - 1).choose 2 → lamE i = 2) ∧
-      (∀ i : ℕ, i < n - 1 → lamL i = 3 * (n : ℝ) - 7) ∧
-      (∀ i : ℕ, n - 1 ≤ i → i < (n - 1) + (n - 1).choose 2 → lamL i = 2 * (n : ℝ) - 6) ∧
-      energy = ((n : ℝ) - 1) * (2 * (n : ℝ) - 5) ∧
-      lapEnergy = ((n : ℝ) - 1) * (2 * (n : ℝ) - 5) ∧
-      energy = lapEnergy
+  ∀ (n : ℕ), 3 ≤ n → ∀ (E : Type) [Fintype E] [DecidableEq E]
+    (H : Matrix (Fin n) E ℝ), incidence (complete n) H →
+    let L := signedLine H
+    let mult := Nat.choose (n-1) 2
+    let en : ℝ := ((n:ℝ)-1)*(2*n-5)
+    spectrum L = Multiset.replicate (n-1) (3-(n:ℝ)) + Multiset.replicate mult 2 ∧
+    spectrum (laplacian L) = Multiset.replicate (n-1) (3*(n:ℝ)-7) +
+      Multiset.replicate mult (2*(n:ℝ)-6) ∧
+    energy L = en ∧ lapEnergy L = en
 
 end Audit.A3374s37

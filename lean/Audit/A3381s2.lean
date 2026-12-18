@@ -4,62 +4,42 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3381s2
 
-open Classical
+open scoped Classical
 
-structure finiteMatroid (E : Type _) where
-  independent : Finset E → Prop
-  emptyIndependent : independent ∅
-  subsetIndependent :
-    ∀ I J : Finset E, I ⊆ J → independent J → independent I
-  augmentation :
-    ∀ I J : Finset E,
-      independent I → independent J → I.card < J.card →
-        ∃ x ∈ J, x ∉ I ∧ independent (insert x I)
+def independentSets {n : ℕ} (I : Finset (Fin n) → Prop) : Prop :=
+  I ∅ ∧
+  (∀ A B : Finset (Fin n), I B → A ⊆ B → I A) ∧
+  (∀ A B : Finset (Fin n), I A → I B → A.card < B.card →
+    ∃ b ∈ B, b ∉ A ∧ I (insert b A))
 
-def matroidComplex {E : Type _} (M : finiteMatroid E) : Set (Finset E) :=
-  {I : Finset E | M.independent I}
+def representable {n : ℕ} (I : Finset (Fin n) → Prop) : Prop :=
+  ∃ (K : Type) (_ : Field K), ∃ _ : CharZero K, ∃ (d : ℕ) (v : Fin n → Fin d → K),
+    ∀ S, I S ↔ LinearIndependent K (fun e : S => v e.1)
 
-def isCircuit {E : Type _} (M : finiteMatroid E) (C : Finset E) : Prop :=
-  ¬ M.independent C ∧ ∀ x ∈ C, M.independent (C.erase x)
+def circuit {n : ℕ} (I : Finset (Fin n) → Prop) (S : Finset (Fin n)) : Prop :=
+  ¬ I S ∧ ∀ A : Finset (Fin n), A ⊆ S → A ≠ S → I A
 
-def isBrokenCircuit {E : Type _} [LinearOrder E]
-    (M : finiteMatroid E) (B : Finset E) : Prop :=
-  ∃ C : Finset E, isCircuit M C ∧ ∃ c ∈ C, IsLeast (↑C : Set E) c ∧ B = C.erase c
+def noBrokenCircuit {n : ℕ} (I : Finset (Fin n) → Prop) (order : Fin n → ℕ)
+    (A : Finset (Fin n)) : Prop :=
+  ∀ S : Finset (Fin n), circuit I S →
+    ¬ (S.filter (fun b => ∃ c ∈ S, order c < order b)) ⊆ A
 
-def brokenCircuitComplex {E : Type _} [LinearOrder E]
-    (M : finiteMatroid E) : Set (Finset E) :=
-  {I : Finset E | ∀ B : Finset E, isBrokenCircuit M B → ¬ B ⊆ I}
+noncomputable def rank {n : ℕ} (I : Finset (Fin n) → Prop) : ℕ :=
+  (Finset.univ.powerset.filter I).sup Finset.card
 
-noncomputable def complexDimension {V : Type _} (Δ : Set (Finset V)) : ℕ :=
-  sSup ((fun I : Finset V => I.card - 1) '' Δ)
+noncomputable def faces {n : ℕ} (P : Finset (Fin n) → Prop) (i : ℕ) : ℕ :=
+  ((Finset.univ.powersetCard i).filter P).card
 
-noncomputable def fVector {V : Type _} [Fintype V]
-    (Δ : Set (Finset V)) (i : ℕ) : ℕ :=
-  Nat.card {I : Finset V // I ∈ Δ ∧ I.card = i}
+def strictSequence (f : ℕ → ℕ) (r : ℕ) : Prop :=
+  (∀ i, 1 ≤ i → i < r → (f (i-1) : ℤ) * (f (i+1) : ℤ) < (f i : ℤ)^2) ∧
+  (∀ i j k : ℕ, i ≤ r → j ≤ r → k ≤ r → i < j → j < k →
+    (f i : ℤ) ≠ 0 → (f k : ℤ) ≠ 0 → (f j : ℤ) ≠ 0)
 
-def strictlyLogConcaveNat (a : ℕ → ℕ) (n : ℕ) : Prop :=
-  ∀ i : ℕ, 0 < i → i < n → (a (i - 1) : ℤ) * (a (i + 1) : ℤ) < (a i : ℤ) ^ 2
-
-def noInternalZerosNat (a : ℕ → ℕ) (n : ℕ) : Prop :=
-  ¬ ∃ i j k : ℕ, i < j ∧ j < k ∧ k ≤ n ∧ a i ≠ 0 ∧ a j = 0 ∧ a k ≠ 0
-
-def representableOverCharZero {E : Type _} (M : finiteMatroid E) : Prop :=
-  ∃ (K : Type) (_ : Field K) (_ : CharZero K) (d : ℕ) (v : E → (Fin d → K)),
-    ∀ I : Finset E,
-      M.independent I ↔
-        LinearIndependent K (fun x : {x // x ∈ I} => v x.val)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (E : Type) (_ : Fintype E) (order : LinearOrder E) (M : finiteMatroid E),
-    representableOverCharZero M →
-      letI := order
-      let ΔIN := matroidComplex M
-      let ΔBC := brokenCircuitComplex M
-      let rIN := complexDimension ΔIN
-      let rBC := complexDimension ΔBC
-      strictlyLogConcaveNat (fVector ΔIN) (rIN + 1) ∧
-      noInternalZerosNat (fVector ΔIN) (rIN + 1) ∧
-      strictlyLogConcaveNat (fVector ΔBC) (rBC + 1) ∧
-      noInternalZerosNat (fVector ΔBC) (rBC + 1)
+  ∀ (n : ℕ) (I : Finset (Fin n) → Prop) (order : Fin n → ℕ),
+    Function.Injective order → independentSets I → representable I →
+    strictSequence (faces (noBrokenCircuit I order)) (rank I) ∧
+    strictSequence (faces I) (rank I)
 
 end Audit.A3381s2
