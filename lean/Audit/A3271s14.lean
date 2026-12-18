@@ -4,86 +4,59 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3271s14
 
-noncomputable def larsS {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β : Fin m → ℝ) : ℝ :=
-  ∑ i, (y i - ∑ j, X i j * β j) ^ 2
+open Finset Filter Topology
+open scoped BigOperators Classical
+abbrev V (n : ℕ) := Fin n → ℝ
+abbrev Design (n m : ℕ) := Fin m → V n
 
-noncomputable def larsT {m : ℕ} (β : Fin m → ℝ) : ℝ := ∑ j, |β j|
+noncomputable def dot {n : ℕ} (a b : V n) : ℝ := ∑ i, a i*b i
+noncomputable def squared {n : ℕ} (v : V n) := dot v v
+noncomputable def fitted {n m : ℕ} (X : Design n m) (b : V m) : V n := fun i => ∑ j, b j*X j i
+noncomputable def rss {n : ℕ} (y mu : V n) : ℝ := squared (y-mu)
+noncomputable def l1 {m : ℕ} (b : V m) : ℝ := ∑ j, |b j|
+noncomputable def corr {n m : ℕ} (X : Design n m) (y mu : V n) : V m := fun j => dot (X j) (y-mu)
+noncomputable def step {n : ℕ} (b : V n) (t : ℝ) (d : V n) : V n := fun i => b i+t*d i
+noncomputable def scaled {n : ℕ} (t : ℝ) (d : V n) : V n := fun i => t*d i
+noncomputable def sign (a : ℝ) : ℝ := if a > 0 then 1 else if a < 0 then -1 else 0
+def centered {n : ℕ} (v : V n) := (∑ i, v i) = 0
+def standardized {n m : ℕ} (X : Design n m) : Prop :=
+  (∀ j, centered (X j) ∧ squared (X j) = 1) ∧ (∀ b, fitted X b = 0 → b = 0)
 
-noncomputable def larsC {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β : Fin m → ℝ) (j : Fin m) : ℝ :=
-  ∑ i, X i j * (y i - ∑ k, X i k * β k)
+def lasso {n m : ℕ} (X : Design n m) (y : V n) (t : ℝ) (b : V m) : Prop :=
+  l1 b ≤ t ∧ ∀ w, l1 w ≤ t → rss y (fitted X b) ≤ rss y (fitted X w)
+def leastSquares {n m : ℕ} (X : Design n m) (y : V n) (I : Finset (Fin m)) (w : V m) : Prop :=
+  (∀ j, j ∉ I → w j = 0) ∧ ∀ j ∈ I, corr X y (fitted X w) j = 0
+def activeArc {n m : ℕ} (X : Design n m) (y : V n) (path : ℝ → V m)
+    (I : Finset (Fin m)) (L R : ℝ) : Prop :=
+  standardized X ∧ centered y ∧ 0 ≤ L ∧ L < R ∧
+  (∃ w, leastSquares X y univ w ∧ R ≤ l1 w) ∧
+  (∀ t ∈ Set.Ico L R, lasso X y t (path t)) ∧
+  ∀ t ∈ Set.Ioo L R, ∀ j, j ∈ I ↔ path t j ≠ 0
 
-noncomputable def larsChat {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β : Fin m → ℝ) : ℝ :=
-  ⨆ j, |larsC X y β j|
+def leftKnot {n m : ℕ} (X : Design n m) (y : V n) (path : ℝ → V m)
+    (I : Finset (Fin m)) (L R : ℝ) : Prop :=
+  activeArc X y path I L R ∧ (L = 0 ∨ ¬∃ r : ℝ, r < L ∧ ∃ b, activeArc X y b I r R)
+def maxCorrelation {m : ℕ} (c : V m) (C : ℝ) : Prop :=
+  (∀ j, |c j| ≤ C) ∧ ∃ j, |c j| = C
 
-def larsIsLasso {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (t : ℝ)
-    (β : Fin m → ℝ) : Prop :=
-  larsT β ≤ t ∧ ∀ β' : Fin m → ℝ, larsT β' ≤ t → larsS X y β ≤ larsS X y β'
+noncomputable def slopeT {m : ℕ} (b d : V m) : ℝ :=
+  ∑ j, if b j = 0 then |d j| else sign (b j)*d j
+noncomputable def slopeS {n m : ℕ} (X : Design n m) (y : V n) (b d : V m) : ℝ :=
+  -2*dot (corr X y (fitted X b)) d
 
-noncomputable def larsA1 {m : ℕ} (β : Fin m → ℝ) : Finset (Fin m) :=
-  Finset.univ.filter (fun j => β j ≠ 0)
-
-noncomputable def larsA0 {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β : Fin m → ℝ) : Finset (Fin m) :=
-  Finset.univ.filter (fun j => β j = 0 ∧ |larsC X y β j| = larsChat X y β)
-
-noncomputable def larsA10 {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β : Fin m → ℝ) : Finset (Fin m) :=
-  larsA1 β ∪ larsA0 X y β
-
-noncomputable def larsA2 {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β : Fin m → ℝ) : Finset (Fin m) :=
-  (larsA10 X y β)ᶜ
-
-noncomputable def larsSpath {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β d : Fin m → ℝ) (γ : ℝ) : ℝ :=
-  larsS X y (fun j => β j + γ * d j)
-
-noncomputable def larsTpath {m : ℕ} (β d : Fin m → ℝ) (γ : ℝ) : ℝ :=
-  larsT (fun j => β j + γ * d j)
-
-noncomputable def larsSdot {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β d : Fin m → ℝ) : ℝ :=
-  deriv (larsSpath X y β d) 0
-
-noncomputable def larsTdot {m : ℕ} (β d : Fin m → ℝ) : ℝ :=
-  deriv (larsTpath β d) 0
-
-noncomputable def larsR {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β d : Fin m → ℝ) : ℝ :=
-  -larsSdot X y β d / larsTdot β d
-
-noncomputable def larsdplus {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β d : Fin m → ℝ) : ℝ :=
-  ∑ j ∈ larsA10 X y β, d j
-
-noncomputable def larsL {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (β d : Fin m → ℝ) : ℝ :=
-  Real.sqrt (∑ i, ((∑ j, X i j * d j) / larsdplus X y β d) ^ 2)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ),
-    (∑ i, y i) = 0 →
-    (∀ j : Fin m, (∑ i, X i j) = 0) →
-    (∀ j : Fin m, (∑ i, (X i j) ^ 2) = 1) →
-    LinearIndependent ℝ (fun j : Fin m => fun i : Fin n => X i j) →
-    ∀ (t0 : ℝ) (β : Fin m → ℝ),
-      0 ≤ t0 →
-      larsIsLasso X y t0 β →
-      (∃ t1 : ℝ, t0 < t1 ∧ ∃ A : Finset (Fin m),
-        ∀ t : ℝ, t0 < t → t < t1 →
-          ∃ βt : Fin m → ℝ, larsIsLasso X y t βt ∧ larsA1 βt = A) →
-      ∀ d : Fin m → ℝ,
-        larsTdot β d ≠ 0 →
-        larsR X y β d ≤ 2 * larsChat X y β ∧
-        (larsR X y β d = 2 * larsChat X y β →
-          (∀ j ∈ larsA2 X y β, d j = 0) ∧
-          (∀ γ : ℝ, 0 < γ →
-            larsTpath β d γ - larsTpath β d 0 = γ * larsTdot β d →
-            larsSpath X y β d γ - larsSpath X y β d 0
-              = -2 * larsChat X y β * (larsTpath β d γ - larsTpath β d 0)
-                + (larsL X y β d) ^ 2 * (larsTpath β d γ - larsTpath β d 0) ^ 2))
+  ∀ (n m : ℕ) (X : Design n m) (y : V n) (path : ℝ → V m)
+    (I : Finset (Fin m)) (L R C : ℝ) (d : V m),
+    leftKnot X y path I L R → maxCorrelation (corr X y (fitted X (path L))) C →
+    let D := slopeT (path L) d
+    let v := -slopeS X y (path L) d / D
+    D ≠ 0 → v ≤ 2*C ∧ (v = 2*C →
+      (∀ j, path L j = 0 → |corr X y (fitted X (path L)) j| ≠ C → d j = 0) ∧
+      ∃ δ : ℝ, 0 < δ ∧ ∀ gamma ∈ Set.Ioo (0:ℝ) δ,
+        let w := step (path L) gamma d
+        let deltaT := l1 w - l1 (path L)
+        rss y (fitted X w) - rss y (fitted X (path L)) =
+          -2*C*deltaT + squared (scaled D⁻¹ (fitted X d))*deltaT^2)
 
 end Audit.A3271s14

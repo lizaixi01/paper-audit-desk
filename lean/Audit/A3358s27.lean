@@ -4,76 +4,93 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3358s27
 
-noncomputable def larsSgn (r : ℝ) : ℝ := if r < 0 then -1 else if 0 < r then 1 else 0
+open Finset MeasureTheory Filter Topology
+open scoped BigOperators Classical
+abbrev V (n : ℕ) := Fin n → ℝ
+abbrev Design (n m : ℕ) := Fin m → V n
+abbrev Indices (m : ℕ) := Finset (Fin m)
 
-noncomputable def larsCorr (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Fin m → ℝ := fun j => ∑ i, X i j * (y i - μ i)
+noncomputable def dot {n : ℕ} (a b : V n) : ℝ := ∑ i, a i*b i
+noncomputable def linearCombination {n m : ℕ} (X : Design n m) (A : Indices m) (w : V m) : V n :=
+  fun i => ∑ j ∈ A, w j*X j i
+noncomputable def fitted {n m : ℕ} (X : Design n m) (w : V m) := linearCombination X univ w
+noncomputable def scale {n : ℕ} (t : ℝ) (v : V n) : V n := fun i => t*v i
+noncomputable def advance {n : ℕ} (b : V n) (t : ℝ) (d : V n) : V n := b+scale t d
+noncomputable def squared {n : ℕ} (v : V n) := dot v v
 
-noncomputable def larsChat (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    ℝ := sSup (Set.range (fun j => |larsCorr n m X y μ j|))
+def centered {n : ℕ} (v : V n) : Prop := ∑ i, v i = 0
+def independent {n m : ℕ} (X : Design n m) : Prop :=
+  ∀ (A : Indices m) (w z : V m),
+    linearCombination X A w = linearCombination X A z → ∀ j ∈ A, w j = z j
+def standardized {n m : ℕ} (X : Design n m) : Prop :=
+  0 < m ∧ (∀ j, centered (X j) ∧ squared (X j) = 1) ∧ independent X
 
-noncomputable def larsActive (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Finset (Fin m) :=
-  @Finset.filter (Fin m) (fun j => |larsCorr n m X y μ j| = larsChat n m X y μ)
-    (Classical.decPred _) Finset.univ
+noncomputable def sign (t : ℝ) : ℝ := if t < 0 then -1 else if 0 < t then 1 else 0
+noncomputable def signs {m : ℕ} (c : V m) : V m := fun j => sign (c j)
+noncomputable def signed {n m : ℕ} (X : Design n m) (s : V m) : Design n m :=
+  fun j => scale (s j) (X j)
+noncomputable def correlations {n m : ℕ} (X : Design n m) (r : V n) : V m := fun j => dot (X j) r
+def maximum {m : ℕ} (c : V m) (C : ℝ) : Prop := (∀ j, |c j| ≤ C) ∧ ∃ j, |c j| = C
+noncomputable def active {m : ℕ} (c : V m) (C : ℝ) : Indices m :=
+  univ.filter (fun j => |c j| = C)
 
-noncomputable def larsGram (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Matrix (↥(larsActive n m X y μ)) (↥(larsActive n m X y μ)) ℝ :=
-  fun a b => ∑ i,
-    (larsSgn (larsCorr n m X y μ a.1) * X i a.1) *
-      (larsSgn (larsCorr n m X y μ b.1) * X i b.1)
+def gramEquation {n m : ℕ} (X : Design n m) (A : Indices m) (g : V m) : Prop :=
+  A.Nonempty ∧ ∀ j ∈ A, dot (X j) (linearCombination X A g) = 1
+noncomputable def gauge {m : ℕ} (A : Indices m) (g : V m) : ℝ := (Real.sqrt (∑ j ∈ A, g j))⁻¹
+noncomputable def weights {m : ℕ} (A : Indices m) (g : V m) : V m := scale (gauge A g) g
+noncomputable def direction {n m : ℕ} (X : Design n m) (A : Indices m) (g : V m) :=
+  linearCombination X A (weights A g)
+noncomputable def coefficientDirection {m : ℕ} (s : V m) (A : Indices m) (g : V m) : V m :=
+  fun j => if j ∈ A then s j * weights A g j else 0
+def eligibleStep {n m : ℕ} (X : Design n m) (c : V m) (A : Indices m) (C : ℝ)
+    (g : V m) (i : Fin m) (t : ℝ) : Prop :=
+  i ∉ A ∧ 0 < t ∧ ∃ s : ℝ, |s| = 1 ∧
+    let den := gauge A g - s*dot (X i) (direction (signed X (signs c)) A g)
+    den ≠ 0 ∧ t = (C-s*c i)/den
+def nextStep {n m : ℕ} (X : Design n m) (c : V m) (A : Indices m) (C : ℝ)
+    (g : V m) (t : ℝ) : Prop :=
+  ((∃ i, eligibleStep X c A C g i t) ∧ ∀ j z, eligibleStep X c A C g j z → t ≤ z) ∨
+  ((∀ i z, ¬eligibleStep X c A C g i z) ∧ t = C/gauge A g)
 
-noncomputable def larsA (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) : ℝ :=
-  (∑ a : ↥(larsActive n m X y μ), ∑ b : ↥(larsActive n m X y μ),
-    Ring.inverse (larsGram n m X y μ) a b) ^ (-(1 / 2 : ℝ))
+structure Trace (n m : ℕ) where
+  stages : ℕ
+  beta : ℕ → V m
+  activeSets : ℕ → Indices m
+  workingSets : ℕ → Indices m
+  maxCorr : ℕ → ℝ
+  gramSolution : ℕ → V m
+  stepLength : ℕ → ℝ
 
-noncomputable def larsW (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ)
-    (a : ↥(larsActive n m X y μ)) : ℝ :=
-  larsA n m X y μ * ∑ b : ↥(larsActive n m X y μ), Ring.inverse (larsGram n m X y μ) a b
+noncomputable def current {n m : ℕ} (X : Design n m) (y : V n) (T : Trace n m) (k : ℕ) :=
+  correlations X (y-fitted X (T.beta k))
+noncomputable def drift {n m : ℕ} (X : Design n m) (y : V n) (T : Trace n m) (k : ℕ) :=
+  coefficientDirection (signs (current X y T k)) (T.workingSets k) (T.gramSolution k)
 
-noncomputable def larsU (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Fin n → ℝ :=
-  fun i => ∑ a : ↥(larsActive n m X y μ),
-    larsSgn (larsCorr n m X y μ a.1) * X i a.1 * larsW n m X y μ a
+def ordinaryRun {n m : ℕ} (X : Design n m) (y : V n) (T : Trace n m) : Prop :=
+  (T.beta 0 = 0 ∧ (∃ C, maximum (current X y T 0) C ∧ T.activeSets 0 = active (current X y T 0) C) ∧
+    ∀ k, k < T.stages →
+      let c := current X y T k
+      let A := T.activeSets k
+      let B := T.workingSets k
+      let g := T.gramSolution k
+      let gamma := T.stepLength k
+      let C := T.maxCorr k
+      (0 < C ∧ maximum c C ∧ A ⊆ active c C ∧
+        gramEquation (signed X (signs c)) B g ∧ B = A) ∧
+      (0 < gamma ∧ T.beta (k+1) = advance (T.beta k) gamma (drift X y T k) ∧
+        nextStep X c B C g gamma ∧
+        ∃ M, maximum (current X y T (k+1)) M ∧ T.activeSets (k+1) = active (current X y T (k+1)) M)) ∧
+    (∀ j, correlations X (y-fitted X (T.beta T.stages)) j = 0)
 
-noncomputable def larsAvec (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Fin m → ℝ := fun j => ∑ i, X i j * larsU n m X y μ i
+def singleEntry {n m : ℕ} (T : Trace n m) : Prop :=
+  (T.stages = 0 ∨ (T.activeSets 0).card = 1) ∧
+  ∀ k, k+1 < T.stages → ∃ j, j ∉ T.activeSets k ∧ T.activeSets (k+1) = insert j (T.activeSets k)
 
-noncomputable def larsGamma (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    ℝ :=
-  if (larsActive n m X y μ)ᶜ = ∅ then
-    larsChat n m X y μ / larsA n m X y μ
-  else
-    sInf {r : ℝ | 0 < r ∧ ∃ j ∈ (larsActive n m X y μ)ᶜ,
-      r = (larsChat n m X y μ - larsCorr n m X y μ j) /
-          (larsA n m X y μ - larsAvec n m X y μ j) ∨
-      r = (larsChat n m X y μ + larsCorr n m X y μ j) /
-          (larsA n m X y μ + larsAvec n m X y μ j)}
-
-noncomputable def larsD (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y μ : Fin n → ℝ) :
-    Fin m → ℝ :=
-  fun j => if h : j ∈ larsActive n m X y μ then
-    larsSgn (larsCorr n m X y μ j) * larsW n m X y μ ⟨j, h⟩ else 0
-
-noncomputable def larsBeta (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) :
-    ℕ → Fin m → ℝ
-  | 0 => fun _ => 0
-  | k + 1 => fun j =>
-    larsBeta n m X y k j +
-      larsGamma n m X y (X.mulVec (larsBeta n m X y k)) *
-        larsD n m X y (X.mulVec (larsBeta n m X y k)) j
-
-noncomputable def larsMu (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
-    (k : ℕ) : Fin n → ℝ := X.mulVec (larsBeta n m X y k)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ),
-    (∑ i, y i = 0) →
-    (∀ j : Fin m, ∑ i, X i j = 0) →
-    (∀ j : Fin m, ∑ i, (X i j) ^ 2 = 1) →
-    LinearIndependent ℝ (fun j : Fin m => fun i : Fin n => X i j) →
-    ∀ k : ℕ, k ≤ m →
-      larsMu n m X y k = X.mulVec (larsBeta n m X y k) ∧
-      (Finset.univ.filter (fun j : Fin m => larsBeta n m X y k j ≠ 0)).card = k
+  ∀ (n m : ℕ) (X : Design n m) (y : V n) (T : Trace n m),
+    standardized X → centered y → ordinaryRun X y T → singleEntry T →
+    ∀ k, k < T.stages → (T.activeSets k).card = k+1 ∧
+      (Finset.univ.filter (fun j => T.beta (k+1) j ≠ 0)).card = k+1
 
 end Audit.A3358s27

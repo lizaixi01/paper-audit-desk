@@ -4,113 +4,105 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3651s17
 
-noncomputable def dotR {ι : Type*} [Fintype ι] (a b : ι → ℝ) : ℝ :=
-  ∑ i, a i * b i
+open Finset MeasureTheory Filter Topology
+open scoped BigOperators Classical
+abbrev V (n : ℕ) := Fin n → ℝ
+abbrev Design (n m : ℕ) := Fin m → V n
+abbrev Indices (m : ℕ) := Finset (Fin m)
 
-noncomputable def sgnR (t : ℝ) : ℝ :=
-  if 0 ≤ t then 1 else -1
+noncomputable def dot {n : ℕ} (a b : V n) : ℝ := ∑ i, a i*b i
+noncomputable def linearCombination {n m : ℕ} (X : Design n m) (A : Indices m) (w : V m) : V n :=
+  fun i => ∑ j ∈ A, w j*X j i
+noncomputable def fitted {n m : ℕ} (X : Design n m) (w : V m) := linearCombination X univ w
+noncomputable def scale {n : ℕ} (t : ℝ) (v : V n) : V n := fun i => t*v i
+noncomputable def advance {n : ℕ} (b : V n) (t : ℝ) (d : V n) : V n := b+scale t d
+noncomputable def squared {n : ℕ} (v : V n) := dot v v
 
-noncomputable def corrR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) (j : Fin m) : ℝ :=
-  dotR (X j) (fun i => y i - mu i)
+def centered {n : ℕ} (v : V n) : Prop := ∑ i, v i = 0
+def independent {n m : ℕ} (X : Design n m) : Prop :=
+  ∀ (A : Indices m) (w z : V m),
+    linearCombination X A w = linearCombination X A z → ∀ j ∈ A, w j = z j
+def standardized {n m : ℕ} (X : Design n m) : Prop :=
+  0 < m ∧ (∀ j, centered (X j) ∧ squared (X j) = 1) ∧ independent X
 
-noncomputable def chatR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) : ℝ :=
-  let s := Finset.univ.image (fun j => |corrR X y mu j|)
-  if h : s.Nonempty then s.max' h else 0
+noncomputable def sign (t : ℝ) : ℝ := if t < 0 then -1 else if 0 < t then 1 else 0
+noncomputable def signs {m : ℕ} (c : V m) : V m := fun j => sign (c j)
+noncomputable def signed {n m : ℕ} (X : Design n m) (s : V m) : Design n m :=
+  fun j => scale (s j) (X j)
+noncomputable def correlations {n m : ℕ} (X : Design n m) (r : V n) : V m := fun j => dot (X j) r
+def maximum {m : ℕ} (c : V m) (C : ℝ) : Prop := (∀ j, |c j| ≤ C) ∧ ∃ j, |c j| = C
+noncomputable def active {m : ℕ} (c : V m) (C : ℝ) : Indices m :=
+  univ.filter (fun j => |c j| = C)
 
-noncomputable def activeSetR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) : Finset (Fin m) :=
-  Finset.univ.filter (fun j => |corrR X y mu j| = chatR X y mu)
+def gramEquation {n m : ℕ} (X : Design n m) (A : Indices m) (g : V m) : Prop :=
+  A.Nonempty ∧ ∀ j ∈ A, dot (X j) (linearCombination X A g) = 1
+noncomputable def gauge {m : ℕ} (A : Indices m) (g : V m) : ℝ := (Real.sqrt (∑ j ∈ A, g j))⁻¹
+noncomputable def weights {m : ℕ} (A : Indices m) (g : V m) : V m := scale (gauge A g) g
+noncomputable def direction {n m : ℕ} (X : Design n m) (A : Indices m) (g : V m) :=
+  linearCombination X A (weights A g)
+noncomputable def coefficientDirection {m : ℕ} (s : V m) (A : Indices m) (g : V m) : V m :=
+  fun j => if j ∈ A then s j * weights A g j else 0
+def eligibleStep {n m : ℕ} (X : Design n m) (c : V m) (A : Indices m) (C : ℝ)
+    (g : V m) (i : Fin m) (t : ℝ) : Prop :=
+  i ∉ A ∧ 0 < t ∧ ∃ s : ℝ, |s| = 1 ∧
+    let den := gauge A g - s*dot (X i) (direction (signed X (signs c)) A g)
+    den ≠ 0 ∧ t = (C-s*c i)/den
+def nextStep {n m : ℕ} (X : Design n m) (c : V m) (A : Indices m) (C : ℝ)
+    (g : V m) (t : ℝ) : Prop :=
+  ((∃ i, eligibleStep X c A C g i t) ∧ ∀ j z, eligibleStep X c A C g j z → t ≤ z) ∨
+  ((∀ i z, ¬eligibleStep X c A C g i z) ∧ t = C/gauge A g)
 
-noncomputable def signedCovR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) (j : Fin m) : Fin n → ℝ :=
-  fun i => sgnR (corrR X y mu j) * X j i
+structure Trace (n m : ℕ) where
+  stages : ℕ
+  beta : ℕ → V m
+  activeSets : ℕ → Indices m
+  workingSets : ℕ → Indices m
+  maxCorr : ℕ → ℝ
+  gramSolution : ℕ → V m
+  stepLength : ℕ → ℝ
 
-noncomputable def gramR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) (A : Finset (Fin m)) : Matrix A A ℝ :=
-  Matrix.of (fun a b => dotR (signedCovR X y mu a.1) (signedCovR X y mu b.1))
+noncomputable def current {n m : ℕ} (X : Design n m) (y : V n) (T : Trace n m) (k : ℕ) :=
+  correlations X (y-fitted X (T.beta k))
+noncomputable def drift {n m : ℕ} (X : Design n m) (y : V n) (T : Trace n m) (k : ℕ) :=
+  coefficientDirection (signs (current X y T k)) (T.workingSets k) (T.gramSolution k)
 
-noncomputable def onesR {m : ℕ} (A : Finset (Fin m)) : A → ℝ :=
-  fun _ => 1
+def ordinaryRun {n m : ℕ} (X : Design n m) (y : V n) (T : Trace n m) : Prop :=
+  (T.beta 0 = 0 ∧ (∃ C, maximum (current X y T 0) C ∧ T.activeSets 0 = active (current X y T 0) C) ∧
+    ∀ k, k < T.stages →
+      let c := current X y T k
+      let A := T.activeSets k
+      let B := T.workingSets k
+      let g := T.gramSolution k
+      let gamma := T.stepLength k
+      let C := T.maxCorr k
+      (0 < C ∧ maximum c C ∧ A ⊆ active c C ∧
+        gramEquation (signed X (signs c)) B g ∧ B = A) ∧
+      (0 < gamma ∧ T.beta (k+1) = advance (T.beta k) gamma (drift X y T k) ∧
+        nextStep X c B C g gamma ∧
+        ∃ M, maximum (current X y T (k+1)) M ∧ T.activeSets (k+1) = active (current X y T (k+1)) M)) ∧
+    (∀ j, correlations X (y-fitted X (T.beta T.stages)) j = 0)
 
-noncomputable def acoefR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) (A : Finset (Fin m)) : ℝ :=
-  (Real.sqrt (dotR (onesR A) (Matrix.mulVec (gramR X y mu A)⁻¹ (onesR A))))⁻¹
+noncomputable def stepIndex {n m : ℕ} (T : Trace n m) (k : ℕ) : ℕ :=
+  ((range T.stages).filter (fun i => (T.activeSets i).card ≤ k)).card
+noncomputable def entrySet {n m : ℕ} (P : V n → Trace n m) (k : ℕ) (y : V n) : Indices m :=
+  if k = 0 then ∅ else (P y).activeSets (stepIndex (P y) (k-1))
+noncomputable def estimate {n m : ℕ} (X : Design n m) (P : V n → Trace n m)
+    (k : ℕ) (y : V n) := fitted X ((P y).beta (stepIndex (P y) k))
+def locallyFixed {n m : ℕ} (f : V n → Indices m) (y : V n) : Prop := ∀ᶠ t in 𝓝 y, f t = f y
+def locallyLinear {n : ℕ} (f : V n → V n) (y : V n) : Prop :=
+  ∃ L : V n →ₗ[ℝ] V n, ∀ᶠ t in 𝓝 y, f t = L t
+def fullOpen {n : ℕ} (G : Set (V n)) : Prop :=
+  IsOpen G ∧ ∀ᵐ y ∂(volume : Measure (V n)), y ∈ G
 
-noncomputable def wvecR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) (A : Finset (Fin m)) : A → ℝ :=
-  fun a => acoefR X y mu A *
-    (Matrix.mulVec (gramR X y mu A)⁻¹ (onesR A)) a
-
-noncomputable def equiUR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) (A : Finset (Fin m)) : Fin n → ℝ :=
-  ∑ a : A, wvecR X y mu A a • signedCovR X y mu a.1
-
-noncomputable def candR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) : Finset ℝ :=
-  let A := activeSetR X y mu
-  let u := equiUR X y mu A
-  let base :=
-    ((Finset.univ \ A).image
-      (fun j => (chatR X y mu - corrR X y mu j) /
-        (acoefR X y mu A - dotR (X j) u))) ∪
-    ((Finset.univ \ A).image
-      (fun j => (chatR X y mu + corrR X y mu j) /
-        (acoefR X y mu A + dotR (X j) u)))
-  base.filter (fun t => 0 < t)
-
-noncomputable def gammaHatR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) : ℝ :=
-  let s := candR X y mu
-  let A := activeSetR X y mu
-  if h : s.Nonempty then s.min' h else chatR X y mu / acoefR X y mu A
-
-noncomputable def muStepR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y mu : Fin n → ℝ) : Fin n → ℝ :=
-  fun i => mu i +
-    gammaHatR X y mu * equiUR X y mu (activeSetR X y mu) i
-
-noncomputable def muHatR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y : Fin n → ℝ) : ℕ → Fin n → ℝ
-  | 0 => 0
-  | k + 1 => muStepR X y (muHatR X y k)
-
-noncomputable def activeAtR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y : Fin n → ℝ) (k : ℕ) : Finset (Fin m) :=
-  activeSetR X y (muHatR X y k)
-
-def standardizedR {n m : ℕ} (X : Fin m → Fin n → ℝ) : Prop :=
-  (∀ j, ∑ i, X j i = 0) ∧
-  (∀ j, ∑ i, (X j i) ^ 2 = 1)
-
-def locallyFixedR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (k : ℕ) (y : Fin n → ℝ) : Prop :=
-  ∃ U : Set (Fin n → ℝ),
-    IsOpen U ∧ y ∈ U ∧
-    ∀ y' ∈ U, activeAtR X y' k = activeAtR X y k
-
-def locallyLinearR {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (k : ℕ) (y : Fin n → ℝ) : Prop :=
-  ∃ U : Set (Fin n → ℝ),
-    IsOpen U ∧ y ∈ U ∧
-    ∃ M : Matrix (Fin n) (Fin n) ℝ,
-      ∀ y' ∈ U, muHatR X y' k = Matrix.mulVec M y'
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Fin m → Fin n → ℝ),
-    0 < n → 0 < m → standardizedR X → LinearIndependent ℝ X →
-    ∃ G : ℕ → Set (Fin n → ℝ),
-      (∀ k, k ≤ m →
-        IsOpen (G k) ∧
-        MeasureTheory.volume (G k)ᶜ = 0 ∧
-        ∀ y ∈ G k,
-          (∑ i, y i = 0) ∧
-          locallyFixedR X k y ∧
-          locallyFixedR X (k + 1) y ∧
-          activeAtR X y k ⊆ activeAtR X y (k + 1) ∧
-          (activeAtR X y (k + 1)).card = (activeAtR X y k).card + 1 ∧
-          locallyLinearR X k y) ∧
-      ∀ k, G (k + 1) ⊆ G k
+  ∀ (n m : ℕ) (X : Design n m), standardized X →
+    ∃ G : ℕ → Set (V n), ∃ P : V n → Trace n m,
+    ∀ k ≤ m, fullOpen (G k) ∧ (∀ i ≤ k, G k ⊆ G i) ∧
+      ∀ y ∈ G k, ordinaryRun X y (P y) ∧
+        locallyFixed (entrySet P k) y ∧ locallyFixed (entrySet P (k+1)) y ∧
+        ((entrySet P k y \ entrySet P (k+1) y) ∪
+          (entrySet P (k+1) y \ entrySet P k y)).card = 1 ∧
+        locallyLinear (estimate X P k) y
 
 end Audit.A3651s17

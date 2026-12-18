@@ -4,101 +4,60 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3358s91
 
-noncomputable def dotv {n : ℕ} (u v : Fin n → ℝ) : ℝ :=
-  ∑ i, u i * v i
+open Finset MeasureTheory Filter Topology
+open scoped BigOperators Classical
+abbrev V (n : ℕ) := Fin n → ℝ
+abbrev Design (n m : ℕ) := Fin m → V n
+abbrev Indices (m : ℕ) := Finset (Fin m)
 
-noncomputable def enorm {n : ℕ} (u : Fin n → ℝ) : ℝ :=
-  Real.sqrt (∑ i, u i ^ 2)
+noncomputable def dot {n : ℕ} (a b : V n) : ℝ := ∑ i, a i*b i
+noncomputable def linearCombination {n m : ℕ} (X : Design n m) (A : Indices m) (w : V m) : V n :=
+  fun i => ∑ j ∈ A, w j*X j i
+noncomputable def scale {n : ℕ} (t : ℝ) (v : V n) : V n := fun i => t*v i
+noncomputable def squared {n : ℕ} (v : V n) := dot v v
+def centered {n : ℕ} (v : V n) : Prop := ∑ i, v i = 0
+def independent {n m : ℕ} (X : Design n m) : Prop :=
+  ∀ (A : Indices m) (w z : V m),
+    linearCombination X A w = linearCombination X A z → ∀ j ∈ A, w j = z j
+def standardized {n m : ℕ} (X : Design n m) : Prop :=
+  0 < m ∧ (∀ j, centered (X j) ∧ squared (X j) = 1) ∧ independent X
+noncomputable def correlations {n m : ℕ} (X : Design n m) (r : V n) : V m := fun j => dot (X j) r
 
-noncomputable def sgn (t : ℝ) : ℝ :=
-  if 0 < t then 1 else if t < 0 then -1 else 0
+def gramEquation {n m : ℕ} (X : Design n m) (A : Indices m) (g : V m) : Prop :=
+  A.Nonempty ∧ ∀ j ∈ A, dot (X j) (linearCombination X A g) = 1
+noncomputable def gauge {m : ℕ} (A : Indices m) (g : V m) : ℝ := (Real.sqrt (∑ j ∈ A, g j))⁻¹
+noncomputable def weights {m : ℕ} (A : Indices m) (g : V m) : V m := scale (gauge A g) g
+noncomputable def direction {n m : ℕ} (X : Design n m) (A : Indices m) (g : V m) :=
+  linearCombination X A (weights A g)
 
-noncomputable def gram {n m : ℕ} (x : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : Matrix {j // j ∈ A} {j // j ∈ A} ℝ :=
-  Matrix.of fun a b => dotv (s a.1 • x a.1) (s b.1 • x b.1)
+def maximum {m : ℕ} (c : V m) (C : ℝ) : Prop := (∀ j, |c j| ≤ C) ∧ ∃ j, |c j| = C
+def inSpan {n m : ℕ} (X : Design n m) (A : Indices m) (u : V n) : Prop :=
+  ∃ w, u = linearCombination X A w
+def inCone {n m : ℕ} (X : Design n m) (A : Indices m) (u : V n) : Prop :=
+  ∃ w, (∀ j ∈ A, 0 ≤ w j) ∧ u = linearCombination X A w
+def nearest {n m : ℕ} (X : Design n m) (A : Indices m) (u z : V n) : Prop :=
+  inCone X A z ∧ ∀ v, inCone X A v → squared (u-z) ≤ squared (u-v)
+def projectedFace {n m : ℕ} (X : Design n m) (A B : Indices m) (g p : V m) : Prop :=
+  (∀ j ∈ A, 0 ≤ p j) ∧ B = A.filter (fun j => 0 < p j) ∧
+    nearest X A (direction X A g) (linearCombination X A p)
+def maximalSigned {n m : ℕ} (X : Design n m) (r : V n) (A : Indices m) (C : ℝ) : Prop :=
+  0 < C ∧ (∀ j ∈ A, dot (X j) r = C) ∧ ∀ j, j ∉ A → |dot (X j) r| < C
+def maxCorrOnRay {n m : ℕ} (X : Design n m) (r u : V n) (f : ℝ → ℝ) : Prop :=
+  ∀ t : ℝ, 0 ≤ t → maximum (correlations X (r-scale t u)) (f t)
+def minimumAbsolute {n m : ℕ} (X : Design n m) (A : Indices m) (u : V n) (s : ℝ) : Prop :=
+  (∀ j ∈ A, s ≤ |dot (X j) u|) ∧ ∃ j ∈ A, s = |dot (X j) u|
+noncomputable def rightDerivative (f : ℝ → ℝ) := derivWithin f (Set.Ici 0) 0
 
-noncomputable def Acoef {n m : ℕ} (x : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : ℝ :=
-  (Real.sqrt (∑ a, ∑ b, (gram x s A)⁻¹ a b))⁻¹
-
-noncomputable def wvec {n m : ℕ} (x : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : {j // j ∈ A} → ℝ :=
-  fun a => Acoef x s A * ∑ b, (gram x s A)⁻¹ a b
-
-noncomputable def uvec {n m : ℕ} (x : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) : Fin n → ℝ :=
-  ∑ a : {j // j ∈ A}, wvec x s A a • (s a.1 • x a.1)
-
-noncomputable def ChatCurve {n m : ℕ} (x : Fin m → Fin n → ℝ) (y muHat u : Fin n → ℝ)
-    (γ : ℝ) : ℝ :=
-  ⨆ j, |dotv (x j) (y - muHat - γ • u)|
-
-noncomputable def minAbsVal {n m : ℕ} (x : Fin m → Fin n → ℝ) (u : Fin n → ℝ)
-    (A : Finset (Fin m)) : ℝ :=
-  sInf ((fun j => |dotv (x j) u|) '' (A : Set (Fin m)))
-
-noncomputable def inCone {n m : ℕ} (x : Fin m → Fin n → ℝ) (s : Fin m → ℝ)
-    (A : Finset (Fin m)) (v : Fin n → ℝ) : Prop :=
-  ∃ P : Fin m → ℝ, (∀ j ∈ A, 0 ≤ P j) ∧ (∀ j ∉ A, P j = 0) ∧
-    v = ∑ j, P j • (s j • x j)
-
-noncomputable def claim_1 : Prop :=
-  ∀ (n m : ℕ) (x : Fin m → Fin n → ℝ) (y muHat : Fin n → ℝ)
-    (Ahat Bhat : Finset (Fin m)),
-    0 < n → 0 < m →
-    LinearIndependent ℝ x →
-    (∑ i, y i = 0) →
-    (∀ j, ∑ i, x j i = 0) →
-    (∀ j, ∑ i, x j i ^ 2 = 1) →
-    (∃ C : ℝ, 0 < C ∧
-      (∀ j, |dotv (x j) (y - muHat)| ≤ C) ∧
-      (∀ j, j ∈ Ahat ↔ |dotv (x j) (y - muHat)| = C)) →
-    Bhat ⊆ Ahat → Bhat.Nonempty →
-    (∀ j ∈ Bhat,
-      dotv ((fun k => sgn (dotv (x k) (y - muHat))) j • x j)
-        (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) =
-      Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) →
-    (∀ j ∈ Ahat,
-      Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat ≤
-      dotv ((fun k => sgn (dotv (x k) (y - muHat))) j • x j)
-        (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Bhat)) →
-    (∃ P : Fin m → ℝ, (∀ j ∈ Ahat, 0 ≤ P j) ∧ (∀ j ∉ Ahat, P j = 0) ∧
-      (∀ j, P j ≠ 0 ↔ j ∈ Bhat) ∧
-      (∑ j, P j • ((fun k => sgn (dotv (x k) (y - muHat))) j • x j) =
-        (Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Ahat /
-          Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) •
-        uvec x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) ∧
-      (∀ v, inCone x (fun k => sgn (dotv (x k) (y - muHat))) Ahat v →
-        (∑ i, (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Ahat i -
-          ((Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Ahat /
-            Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) •
-          uvec x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) i) ^ 2) ≤
-        (∑ i, (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Ahat i -
-          v i) ^ 2))) →
-    deriv (ChatCurve x y muHat
-      (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Ahat)) 0 =
-      - Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Ahat ∧
-    deriv (ChatCurve x y muHat
-      (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Bhat)) 0 =
-      - Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat ∧
-    deriv (ChatCurve x y muHat
-        (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Ahat)) 0 =
-      - minAbsVal x
-        (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Ahat) Ahat ∧
-    minAbsVal x
-        (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) Ahat =
-      Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat ∧
-    (∀ u : Fin n → ℝ, enorm u = 1 →
-      u ∈ Submodule.span ℝ
-        {w | ∃ j ∈ Ahat,
-          w = (fun k => sgn (dotv (x k) (y - muHat))) j • x j} →
-      minAbsVal x u Ahat ≤
-        Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat) ∧
-    deriv (ChatCurve x y muHat
-        (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Ahat)) 0 /
-      deriv (ChatCurve x y muHat
-        (uvec x (fun k => sgn (dotv (x k) (y - muHat))) Bhat)) 0 =
-      Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Ahat /
-        Acoef x (fun k => sgn (dotv (x k) (y - muHat))) Bhat
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (n m : ℕ) (X : Design n m) (r : V n) (A B : Indices m) (C : ℝ) (g q p : V m),
+    standardized X → maximalSigned X r A C →
+    gramEquation X A g ∧ gramEquation X B q → projectedFace X A B g p →
+    minimumAbsolute X A (direction X B q) (gauge B q) ∧
+    (∀ u s, inSpan X A u → squared u = 1 → minimumAbsolute X A u s → s ≤ gauge B q) ∧
+    ∀ a b, maxCorrOnRay X r (direction X A g) a → maxCorrOnRay X r (direction X B q) b →
+      -rightDerivative b = gauge B q ∧
+      (∀ u f, inSpan X A u → squared u = 1 → maxCorrOnRay X r u f → -rightDerivative f ≤ -rightDerivative b) ∧
+      rightDerivative a/rightDerivative b = gauge A g/gauge B q
 
 end Audit.A3358s91
