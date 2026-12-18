@@ -4,54 +4,56 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2892s82
 
-def conjMat (np a b c d : ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
-  Matrix.of ![![a, b], ![np * c, d]]
+structure IntegralMatrix where
+  a : ℤ
+  b : ℤ
+  c : ℤ
+  d : ℤ
 
-def inGamma0nh (np a b c d h : ℤ) : Prop :=
-  a * d - np * b * c = 1 ∧ Int.ModEq h (a * c) (b * d)
+def belongs (m : ℤ) (A : IntegralMatrix) : Prop :=
+  A.a * A.d - A.b * A.c = 1 ∧ m ∣ A.c
 
-def inGamma0nhAbs (np a b c d : ℤ) : Prop :=
-  a * d - np * b * c = 1
+def compose (A B : IntegralMatrix) : IntegralMatrix :=
+  ⟨A.a*B.a + A.b*B.c, A.a*B.b + A.b*B.d,
+   A.c*B.a + A.d*B.c, A.c*B.b + A.d*B.d⟩
 
-def finiteOrderMat (M : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
-  ∃ m : ℕ, 0 < m ∧ M ^ m = 1
+def identity : IntegralMatrix := ⟨1,0,0,1⟩
 
-def stabilisesForm (np a b c d α β γ : ℤ) : Prop :=
-  α = α * a ^ 2 + β * a * c + np * γ * c ^ 2 ∧
-  β = 2 * np * α * a * b + β * (a * d + np * b * c) + 2 * γ * np * c * d ∧
-  γ = np * α * b ^ 2 + β * b * d + γ * d ^ 2
+def power (A : IntegralMatrix) : ℕ → IntegralMatrix
+  | 0 => identity
+  | k+1 => compose (power A k) A
 
+def finiteOrder (A : IntegralMatrix) : Prop :=
+  ∃ k : ℕ, 0 < k ∧ power A k = identity
+
+def hasOrder (A : IntegralMatrix) (k : ℕ) : Prop :=
+  0 < k ∧ power A k = identity ∧ ∀ j : ℕ, 0 < j → j < k → power A j ≠ identity
+
+def rationalGroup (n h : ℤ) (M : ℚ × ℚ × ℚ × ℚ) : Prop :=
+  ∃ a b c d : ℤ, a*d - b*(n/h)*c = 1 ∧
+    M = ((a:ℚ),(b:ℚ)/h,(n:ℚ)*c,(d:ℚ))
+
+def semicolonGroup (n h : ℤ) (M : ℚ × ℚ × ℚ × ℚ) : Prop :=
+  ∃ a b c d : ℤ, a*d - b*(n/h)*c = 1 ∧
+    M = ((a:ℚ),(b:ℚ)/h,(n:ℚ)*c,(d:ℚ)) ∧
+    h ∣ a*c - b*d
+
+def conjugate (h : ℤ) (A : IntegralMatrix) : ℚ × ℚ × ℚ × ℚ :=
+  ((A.a:ℚ),(A.b:ℚ)/h,(h:ℚ)*A.c,(A.d:ℚ))
+
+def fixes (A : IntegralMatrix) (p q r : ℤ) : Prop :=
+  p*A.a^2+q*A.a*A.c+r*A.c^2 = p ∧
+  2*p*A.a*A.b+q*(A.a*A.d+A.b*A.c)+2*r*A.c*A.d = q ∧
+  p*A.b^2+q*A.b*A.d+r*A.d^2 = r
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ k n h α β γ : ℤ,
-    5 ≤ k →
-    0 < h →
-    h ∣ n →
-    h ∣ 24 →
-    Int.gcd (n / h - 1) (2 * h) = 1 →
-    2 * h ≤ n →
-    Even n →
-    0 < α →
-    0 < γ →
-    β ^ 2 - 4 * (n / h) * α * γ = 1 - 8 * k →
-    (∀ a b c d : ℤ, inGamma0nh (n / h) a b c d h → inGamma0nhAbs (n / h) a b c d) ∧
-    (∀ a b c d : ℤ,
-      a * d - (n / h) * b * c = 1 →
-      ∃ e f g ℓ : ℤ,
-        e = a ∧ f = b ∧ g = (n / h) * c ∧ ℓ = d ∧
-        e * ℓ - f * g = 1 ∧ (n / h) ∣ g ∧
-        conjMat (n / h) a b c d = Matrix.of ![![e, f], ![g, ℓ]]) ∧
-    ((∀ a b c d : ℤ,
-      a * d - (n / h) * b * c = 1 →
-      conjMat (n / h) a b c d ≠ 1 →
-      finiteOrderMat (conjMat (n / h) a b c d) →
-      orderOf (conjMat (n / h) a b c d) = 2 ∨
-      orderOf (conjMat (n / h) a b c d) = 4 ∨
-      orderOf (conjMat (n / h) a b c d) = 6) ∧
-    (∀ a b c d : ℤ,
-      inGamma0nh (n / h) a b c d h →
-      stabilisesForm (n / h) a b c d α β γ →
-      finiteOrderMat (conjMat (n / h) a b c d) ∧
-      ((a = 1 ∧ b = 0 ∧ c = 0 ∧ d = 1) ∨
-       (a = -1 ∧ b = 0 ∧ c = 0 ∧ d = -1))))
+  ∀ n h : ℤ, 0 < n → 0 < h → h ∣ n → h ∣ (24 : ℤ) →
+    IsCoprime (n/h - 1) h →
+    (∀ M, semicolonGroup n h M → rationalGroup n h M) ∧
+    (∀ M, rationalGroup n h M ↔ ∃ A, belongs (n/h) A ∧ M = conjugate h A) ∧
+    ∀ A : IntegralMatrix, belongs (n/h) A →
+      ((∀ p q r : ℤ, 0 < p → q^2 - 4*p*r < 0 → fixes A p q r → finiteOrder A) ∧
+       (finiteOrder A → hasOrder A 2 ∨ hasOrder A 4 ∨ hasOrder A 6))
 
 end Audit.A2892s82
