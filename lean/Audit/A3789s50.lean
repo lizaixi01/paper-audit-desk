@@ -4,32 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3789s50
 
-noncomputable def paperSphere {V : Type*} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
-  {v | G.dist v w = k}
+open SimpleGraph
 
-noncomputable def paperEdgeLayer {V : Type*} (G : SimpleGraph V) (w : V) (k : ℕ) :
-    Set (Sym2 V) :=
-  {e | ∃ u ∈ paperSphere G w (k - 1), ∃ v ∈ paperSphere G w k,
-    e = s(u, v) ∧ G.Adj u v}
+def colorParts {V : Type} (G : SimpleGraph V) (A B : Finset V) : Prop :=
+  (∀ z : V, z ∈ A ∨ z ∈ B) ∧ (∀ z ∈ A, z ∉ B) ∧
+  ∀ x y : V, G.Adj x y → (x ∈ A ∧ y ∈ B) ∨ (x ∈ B ∧ y ∈ A)
 
-noncomputable def paperEdgeTail {V : Type*} (G : SimpleGraph V) (w : V) (k : ℕ) :
-    Set (Sym2 V) :=
-  {e | ∃ i ≥ k, e ∈ paperEdgeLayer G w i}
+def distanceLayer {V : Type} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
+  {z | G.dist w z = k}
 
-noncomputable def paperNewlyIsolated {V : Type*} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
-  {v | v ∈ paperSphere G w k ∧ ∀ u, G.Adj v u → u ∈ paperSphere G w (k - 1)}
+noncomputable def valence {V : Type} (G : SimpleGraph V) (z : V) : ℕ :=
+  (G.neighborSet z).ncard
 
-noncomputable def claim_1 : Prop :=
-  ∀ (V : Type*) (G : SimpleGraph V) (w : V) (k : ℕ),
-    G.Connected → G.IsBipartite →
-    paperSphere G w 0 = {w} →
-    paperSphere G w 1 = G.neighborSet w →
-    paperEdgeTail G w 1 = G.edgeSet →
-    (∀ e : Sym2 V, e ∈ paperEdgeLayer G w k →
-      ¬∃ u v, e = s(u, v) ∧ u ∈ paperSphere G w k ∧ v ∈ paperSphere G w k) →
-    paperNewlyIsolated G w k =
-      {v | v ∈ paperSphere G w k ∧ ∀ u, G.Adj v u → u ∈ paperSphere G w (k - 1)} →
-    paperSphere G w k =
-      {v | v ∈ paperSphere G w k ∧ ∀ u, G.Adj v u → u ∈ paperSphere G w (k - 1)}
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (A B : Finset V) (w : V), colorParts G A B → w ∈ A → G.Connected →
+    (∀ z, valence G z ≤ valence G w) →
+      ∀ (k : ℕ) (z : V), z ∈ distanceLayer G w (k + 1) ↔
+        G.neighborSet z ⊆ distanceLayer G w k
 
 end Audit.A3789s50

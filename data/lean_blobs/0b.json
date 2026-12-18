@@ -16420,36 +16420,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The hypotheses differ: `grDiscrete v` requires `v (x+y) ≤ max (v x) (v y)` and a uniform gap below 1, while `IsDiscreteNormOnField γ` requires `γ (x+y) ≤ γ x + γ y` and `γ x = q^k` for every nonzero x and some fixed q>1;",
-     ".check/Sub_S3336s86.lean:135:51: error: unexpected token ']'; expected '⟩'",
-     ".check/Sub_S3336s86.lean:130:46: error: Application type mismatch: The argument"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none substantive — only provably equivalent reformulations: (a) `grDiscrete` = ultrametric `v (x+y) ≤ max (v x) (v y)` + gap `∃ η, 0 < η ∧ η < 1 ∧ ∀ x, v x < 1 → v x ≤ η` versus `IsNormOnField`'s `γ (x + y) ≤ γ x + γ y` + `∃ q, 1 < q ∧ ∀ x ≠ 0, ∃ k : ℤ, γ x = q ^ k`; (b) `grUnif`'s `v x < 1 ↔ ∃ y, v y ≤ 1 ∧ x = p*y` versus `IsUniformizer`'s `γ x < 1 → ∃ y, γ y ≤ 1 ∧ x = π * y`; (c) `∀ n, 0 < n →` versus all `n` (n = 0 is trivial); (d) `grRestrict`'s extra (true) clauses `l x.val ≥ 0`, `l x.val⁻¹ = l x.val`, `l 1 = 0`, subadditivity versus the vacuous `∃ ℓD, (∀ x, ℓD x = lengthGamma γ x.1) ∧ …`; and `sSup` of entries then `max` versus `⨆ i, ⨆ j, max` (same real number).",
-      "why": "Both say exactly what §5.2 says: a discrete norm with uniformizer π, D the diagonal π-powers, U the unipotent upper triangulars, D normalizing U, T = DU = all upper triangulars, and ℓ_γ(g) = log max_{ij}{γ(g_ij), γ(g^{ij})} restricted with the subspace metric. The apparent gaps close: a norm whose nonzero values lie in q^ℤ cannot be archimedean (Ostrowski on ℚ would give 2^s, 3^s ∈ q^ℤ), so γ(n·1) ≤ 1 and the binomial trick yields the ultrametric inequality, while the gap condition plus m = πO forces the value group to be ⟨γπ⟩; conversely γ(πy) = γπ·γy ≤ γπ < 1 gives the missing '↔' direction, so the failed equivalence attempts are missing number-theoretic lemmas, not a mismatch.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First defines discreteness with the ultrametric inequality `(∀ x y, v (x+y) ≤ max (v x) (v y))` plus a gap below 1, whereas second defines it with only `(∀ x y, γ (x + y) ≤ γ x + γ y)` plus `∃ q, 1 < q ∧ ∀ x ≠ 0, ∃ k, γ x = q ^ k`; first also asserts `grRestrict` length axioms `(∀ x, l x.val ≥ 0)`, `l 1 = 0`, `(∀ x y, l (x.val*y.val) ≤ l x.val + l y.val)`, whereas second only asserts existence of `ℓD` with `ℓD x = lengthGamma γ x.1` and the compatibility equality.",
-      "why": "In the paper a discrete norm is a non-archimedean norm—satisfying the ultrametric inequality in place of the triangle inequality—with discrete value range, and its `ell-discrete` formula is called a length function whose restriction is used. The second statement drops the ultrametric requirement and does not state that the restricted length function satisfies the length-function axioms.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-14T09:33:20Z"
    }
   },
   "A3336.claim_98": {
@@ -45163,6 +45133,9 @@
   "A7294.claim_8": {
    "original": "Assume that $O_n$ are the linear crossed octagonal graphs. Then\n$Kf^*(O_n)=2\\cdot(13n+1)\\cdot(\\sum_{i=2}^{3n+1}\\frac{1}{\\lambda_i}+\\sum_{j=1}^{3n+1}\\frac{1}{\\delta_j})$.",
    "plain": "ℒ_A=ℒ_{V1V1}+ℒ_{V1V2}，ℒ_S=ℒ_{V1V1}-ℒ_{V1V2}（原文 (2.4)），ℒ 为归一化拉普拉斯矩阵。λ_i 为 ℒ_A 的全部特征值（含重数，λ_1=0），δ_j 为 ℒ_S 的全部特征值。结论按印刷版：Kf*(O_n)=2(13n+1)(Σ_{i=2}^{3n+1}1/λ_i+Σ_{j=1}^{3n+1}1/δ_j)。"
+  },
+  "A3588s86.claim_1": {
+   "original": "p. 24, TeX lines 1993–2002, the printed assertion that DU is the entire upper triangular group, together with its subgroups, conjugation, length and induced metrics."
   }
  }
 }

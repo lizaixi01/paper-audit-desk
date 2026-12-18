@@ -29318,41 +29318,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 3,
-    "errors": [
-     "unexpected token 'end'; expected ','"
-    ]
-   },
-   "ai_equiv": {
-    "tries": 4,
-    "errors": [
-     "模型出错：HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":4"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "difference": "Audit.A3770.claim_55 directly states the 4-part equality chain in printed (9) for every vertex u (∑_{v ∈ A} (d(v) - k - 1) = ∑_{v ∈ A} |Γ(v) ∩ B| = e(A, B) = ∑_{v ∈ A} |Γ(v) ∩ A| = (n - d(u) - 1)l), whereas Audit.A3770s55.claim_1 states the downstream conclusions of that case in Theorem 3(ii) (Δ^2 - Δ(k - l + 1) > l(n - 1), k common neighbors for adjacent pairs, and l common neighbors for distinct non-adjacent pairs) rather than the equality in (9) itself.",
-      "equivalent": true,
-      "matches": "first",
-      "why": "Under the shared hypotheses (connected graph G on n vertices, 0 ≤ k ≤ l, no B_{k+1} and no K_{2,l+1}, μ(G) = (k - l + 1 + √((k - l + 1)^2 + 4l(n - 1)))/2 < Δ(G)), both propositions are logically equivalent: equality in (9) for all u forces |Γ(v) ∩ A| = k for every v ∈ A and |Γ(w) ∩ A| = l for every w ∈ B, and μ(G) = rootC < Δ(G) forces Δ^2 - Δ(k - l + 1) > l(n - 1), and conversely. However, only Audit.A3770 (first) directly formalizes equality in the printed (9) on p. 7 (equation \\ref{in5} in the LaTeX source), whereas Audit.A3770s55 (second) formalizes the resulting common-neighbor and degree-quadratic conclusion.",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
-     },
-     {
-      "difference": "`Audit.A3770.claim_55` (first) is false while `Audit.A3770s55.claim_1` (second) is true, and they formalize different statements from the Proof of Theorem 3. Specifically: (1) Under the hypotheses $0 \\le k \\le l$, no $B_{k+1}$, no $K_{2,l+1}$, $G$ connected, and $\\mu(G) = (k - l + 1 + \\sqrt{(k - l + 1)^2 + 4l(n-1)})/2 < \\Delta(G)$, `Audit.A3770.claim_55` asserts that for every vertex $u$, all five terms of the printed equation (9) are equal, including the misprinted fourth term $\\sum_{v \\in A} |\\Gamma(v) \\cap A|$ (`∑ v ∈ A, ((G.neighborFinset v ∩ A).card : ℝ)`) instead of $\\sum_{v \\in B} |\\Gamma(v) \\cap A|$. Because of this misprint, `claim_55` is falsified by e.g. the star $K_{1,3}$ ($n=4, k=0, l=1, \\mu=\\sqrt{3} < 3 = \\Delta$) at a leaf $u$, where $e(A, B) = (n - d(u) - 1)l = 2$ while $\\sum_{v \\in A} |\\Gamma(v) \\cap A| = 0$. (2) `Audit.A3770s55.claim_1` does not formalize equality in (9) at all; instead it concludes $\\Delta^2 - \\Delta(k - l + 1) > l(n - 1)$ and that every two adjacent vertices have $k$ common neighbors while every two distinct non-adjacent vertices have $l$ common neighbors, which is true.",
-      "equivalent": false,
-      "matches": "first",
-      "why": "Under the rule that the printed text (including misprints) is standard, `Audit.A3770` (`claim_55`) matches the target \"(Theorem 3 proof, equality in the printed (9), p. 7)\" in `/Users/zaixi/.gemini/antigravity/brain/70f463df-acf0-4c81-b206-d716091fe575/scratch/papers/math_0612461.txt` (lines 181–187, 491–514, 544–563): under the hypotheses of Theorem 3, connectedness, and $\\mu = (k-l+1+\\sqrt{(k-l+1)^2+4l(n-1)})/2 < \\Delta$, it asserts for every vertex $u$ the chain of equalities across all five expressions in printed equation (9) (`\\label{in5}`), faithfully reproducing $\\sum_{v\\in A}(d(v)-k-1) = \\sum_{v\\in A}|\\Gamma(v)\\cap B| = e(A,B) = \\sum_{v\\in A}|\\Gamma(v)\\cap A| = (n-d(u)-1)l$ (including the printed `v \\in A` misprint in the fourth term) with no added unstated hypotheses (`Nonempty V` is already implied by `G.Connected`). `Audit.A3770s55` (`claim_1`) omits equality in (9) altogether and instead formalizes the surrounding conclusions in lines 558 and 562–563 ($\\Delta^2 - \\Delta(k-l+1) > l(n-1)$ and the common-neighbor counts $k$ and $l$).",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T15:11:44Z",
-    "rule": 2
    }
   },
   "A3774.claim_8": {
@@ -30214,36 +30179,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_51 requires 'I.card = k ∧ L.card = k/r ∧ H.card = d-2', whereas claim_1 requires only 'I ∪ C' ∪ C'' = Finset.univ ∧ I ∩ C' = ∅ ∧ I ∩ C'' = ∅ ∧ C' ∩ C'' = ∅ ∧ (∀ i ∈ I ∪ C', loc n k c i = r) ∧ (∀ i ∈ C'', loc n k c ",
-     "typeclass instance problem is stuck\n  Field ?m.1\n\nNote: Lean will not try to resolve this typeclass instance problem because the type argument to `Field` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotations and supply",
-     "typeclass instance problem is stuck\n  Field ?m.1\n\nNote: Lean will not try to resolve this typeclass instance problem because the type argument to `Field` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotations and supply"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "The first quantifies over `∀ (K : Type) [Field K] [Fintype K]` and assumes `Function.Injective C`, but has no systematic-basis hypothesis; the second instead assumes `isSystematic n k hkn c` while allowing an arbitrary `[Field F]` with no finiteness assumption.",
-      "why": "The paper’s “any such code” refers to a systematic optimal code over the finite field F_q. The first drops systematicity, whereas the second drops the finite-field setting; the difference is not in their encodings of locality.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'recover (i) (r) := ∃ R, i ∉ R ∧ R.card ≤ r ∧ C i ∈ space C R' with 'info (r) := rk C (shortSet C r) = k' and H-clause '¬ recover C i r'. Second: 'loc ... := sInf {r | ∃ R, R.card = r ∧ i ∉ R ∧ ...}' with 'infoLocality ... ∀ i ∈ I, loc ... ≤ r' and clause 'loc ... > r'; thus an unrecoverable point is not recoverable in the first formalisation but has loc = sInf ∅ = 0 in the second.",
-      "why": "The paper defines locality and information locality from an actual recovering set, so an unrecoverable point does not have loc 0. The first formalisation's existential recover/info clauses capture this, whereas the second's sInf ∅ = 0 spuriously satisfies infoLocality and prevents placing such a point in C''.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3800.claim_7": {
@@ -30587,35 +30522,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first claim concludes `shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)` for every `k`, whereas the second concludes `levelSet G w k = {v | G.neighborSet v ⊆ levelSet G w (k-1)}` only for `k ≥ 1`;",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "neither",
-      "difference": "",
-      "why": "The paper’s “In other words” sentence should read I_k, not V_k: it defines the subset of V_k whose neighborhood lies in V_{k-1}, whereas both Lean statements incorrectly equate that subset with the whole layer. Both Lean statements are false—at the first level beyond the diameter, the left side is empty while a vertex in the last nonempty layer satisfies the neighborhood condition—so they are logically equivalent.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w → ∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)'. Second: 'G.Connected → G.IsBipartite → ∀ k : ℕ, 1 ≤ k → levelSet G w k = {v | G.neighborSet v ⊆ levelSet G w (k - 1)}' for an arbitrary quantified w, with no maximum-degree or specified-partition hypothesis.",
-      "why": "In Section 2 the graph is assumed connected and bipartite and w is fixed as a maximum-degree vertex before the distance sets V_k are defined, with bipartition side naming as in the bigraph setup; the first statement captures those contextual hypotheses, whereas the second drops maximum degree and allows every w.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
    }
   },
   "A3805.claim_72": {
@@ -32475,36 +32381,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3858 restricts the equivalence to `∀ d : ℕ, 0 < d → d ≤ Fintype.card ι`, whereas Audit.A3858s1 asserts it for every `(n k d : Nat)` without requiring `0 < d` or `d ≤ n`.",
-     "禁止使用 sorry（第 166 行第 49 列：((k - 1 : ℕ) : Int) → False := by sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "Audit.A3858.claim_1 adds the hypotheses `0 < k`, `0 < d`, and `d ≤ Fintype.card ι` and uses natural-number subtraction (`finrank K (Submodule.span K (S : Set (Fin k → K))) ≤ k-1 → S.card ≤ Fintype.card ι - d`), whereas Audit.A3858s1.claim_1 omits those three bounds on `k` and `d` and casts to `Int` for subtraction (`(Module.finrank Fq (Submodule.span Fq (S : Set (Fin k → Fq))) : Int) ≤ (k : Int) - 1 → (S.card : Int) ≤ (n : Int) - (d : Int)`).",
-      "why": "Section 2 and Fact 1 state only \"Let \\mc{C} be an [n,k,d]_q linear code... The set of points must have full rank... The code \\mc{C} has distance d if and only if for every S \\subseteq C such that \\Rk(S) \\leq k-1, |S| \\leq n-d\", with no stated hypotheses k > 0, d > 0, or d \\leq n; Audit.A3858s1.claim_1 follows this without adding those unprinted bounds and uses `Int` subtraction so `k - 1` and `n - d` do not truncate.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3858.claim_1 uses univ.image C for the spans, whereas Audit.A3858s1.claim_1 uses Set.range c. Furthermore, Audit.A3858.claim_1 uses Nat subtraction k-1 and Fintype.card ι - d, while Audit.A3858s1.claim_1 uses Int coercions and (k: Int) - 1 and (n: Int) - (d: Int).",
-      "why": "Audit.A3858.claim_1 correctly formalises the paper's parameters and domain types over abstract Finset ι and K, whereas Audit.A3858s1.claim_1 renames and alters types and typeclasses (using Fin n instead of ι and casting bounds to Int).",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
    }
   },
   "A3858.claim_16": {
@@ -38038,17 +37914,11 @@
   "A3636s38.claim_1": {
    "original": "\\begin{cor}\\mylabel{cline-complete} \\quad\nLet $n\\geq3$.\n\nLet \\ $K_n$ \\ be a graph of order \\ $n$ \\ and size \\ $m$ \\ with underlying graph \\ $K_n$ \\ which is regular of degree \\ $k>0$. \\ Let the eigenvalues of \\ $K_n$ \\ be \\ $\\lambda_1,\\ldots,\\lambda_{n-1} = 0$ \\ and \\ $\\lambda_n = n-1$.\n\nThe line signed graph \\ $\\Lambda(-K_n) = -\\Lambda(K_n)$ \\ has eigenvalues \\ $-2(n-2)$ \\ with multiplicity \\ $1$, \\ $-(n-3)$ \\ with multiplicity \\ $n-1$, \\ and \\ $2$ \\ with multiplicity \\ $\\binom{n-1}{2}-1$.\nIts Laplacian eigenvalues, which are also the signless Laplacian eigenvalues of \\ $\\Lambda(K_n)$, \\ are \\ $4n-8$ \\ with multiplicity \\ $1$, \\ $3n-7$ \\ with multiplicity \\ $n-1$, \\ and \\ $2n-6$ \\ with multiplicity \\ $\\binom{n-1}{2}-1$.\nIts energy and Laplacian energy are:\n$$\nE(\\Lambda(-G)) = E_L(\\Lambda(-G)) = (n-1)(2n-5)+2(n-3).\n$$\n\nThe eigenvalues of the unsigned line graph \\ $\\Lambda(K_n)$ \\ are the negatives of those of $\\Lambda(-K_n)$, i.e., \\ $2(n-2)$ \\ with multiplicity \\ $1$, \\ $n-3$ \\ with multiplicity \\ $n-1$, \\ and \\ $-2$ \\ with multiplicity \\ $\\binom{n-1}{2}-1$.\nIts Laplacian eigenvalues are \\ $2$ \\ with multiplicity \\ $1$, \\ $n+1$ \\ with multiplicity \\ $n-1$, \\ and \\ $2n$ \\ with multiplicity \\ $\\binom{n-1}{2}-1$.\nThe energy, Laplacian energy, and signless Laplacian energy of $\\Lambda(K_n)$ equal the energy of \\ $\\Lambda(-K_n)$.\n\\end{cor}"
   },
-  "A3713s43.claim_1": {
-   "original": "Case 2: In the last step, we hit the condition $\\operatorname{Rank}(S_{\\ell -1} \\cup T_\\ell) = k$. Since the rank only increases by $r$ per step, $\\ell \\geq \\left\\lceil \\frac{k}{r} \\right\\rceil$. For $i \\leq \\ell -1$, we add a set $T_i$ of $s_i \\leq r+1$ vectors. Again note that these vectors are always such that some nontrivial linear combination of them yields a (possibly zero) vector in $\\operatorname{Span}(S_{i-1}).$ Therefore $\\operatorname{Rank}(S_i)$ grows by $t_i$ where $t_i \\leq s_i -1.$ In Step $\\ell$, we add $T^\\prime \\subset T_\\ell$ to $S.$ This increases $\\operatorname{Rank}(S)$ by $t_\\ell \\geq 1$ (since $\\operatorname{Rank}(S) \\leq k-2$ at the start) and $|S|$ by $s_\\ell \\geq t_\\ell$. Thus $$ |S| = \\sum_{i=1}^\\ell s_i \\geq \\sum_{i=1}^{\\ell-1} (t_i +1) + t_\\ell = k + \\left\\lceil \\frac{k}{r} \\right\\rceil -2. $$"
-  },
   "A3921s13.claim_1": {
    "original": "sum_{k=0}^{n-1} binom(3n,3k+1)(-1)^{k-1} = 1/3 sum_{j=0}^2 omega^{2j}(1+omega^j)^{3n} = 1/3(omega^2(-3 sqrt{-3})^n+omega(3 sqrt{-3})^n) = 3^{n-1}(omega^2(-sqrt{-3})^n+omega(sqrt{-3})^n); sum_{k=0}^{n-1} binom(3n,3k+2)(-1)^{k-1}8 = -8/3 sum_{j=0}^2 omega^j(1+omega^j)^{3n} = -8 . 3^{n-1}(omega(-sqrt{-3})^n+omega^2(sqrt{-3})^n)."
   },
   "A3461s2.claim_1": {
    "original": "For every isolate-free graph $G$, $\\gamma(G) \\le \\gamma_t(G) \\le \\gpr(G)$."
-  },
-  "A3791s43.claim_1": {
-   "original": "|S| = \\sum_{i=1}^\\ell s_i \\geq \\sum_{i=1}^{\\ell-1} (t_i +1) + t_\\ell = k + \\left\\lceil \\frac{k}{r} \\right\\rceil -2."
   },
   "A3549s4.claim_1": {
    "original": "With the notation of Lemma \\ref{proj}, the following properties are equivalent: (i) $R$ is a domain; (ii) $R\\!+\\!E$ is a domain; (iii) $ \\boldsymbol{\\mathfrak O_1} $ is a prime ideal of $R\\!\\Join\\!E$; (iv) $ \\boldsymbol{\\mathfrak O_2} $ is a prime ideal of $R\\!\\Join\\!E$; (v) $R\\!\\Join\\!E$ is a reduced ring and $ \\boldsymbol{\\mathfrak O_1} $ and $\\boldsymbol{\\mathfrak O_2}$ are prime ideals of $R\\!\\Join\\!E$."
@@ -39517,9 +39387,6 @@
     }
    }
   },
-  "A3591s65.claim_1": {
-   "original": "We substitute in Theorem 3.12 the values k for the average degree of Σ and 2(k−1) for the average degree of Λ = Λ(Σ). Thus m = 1/2 2(k−1)n and m−n = (k−2)n. We modify the energy summation as explained in the proof of Theorem 3.12. That gives the eigenvalues and energy of the line graph. The numbers of eigenvalues that take on the extreme values −(2k−2) and 2 are given by Lemma 2.4."
-  },
   "A3526s39.claim_1": {
    "original": "Theorem~\\ref{thm1v1} easily implies Theorem~\\ref{thm1}. Indeed, we only have to choose $\\epsilon<5/3-1.666$ and apply Theorem~\\ref{thm1v1}. [Theorem thm1v1: For any $\\eps>0$ there exists $s_0=s_0(\\eps)$, such that for any $s\\ge s_0$ and $n\\ge s+(1.666+\\eps)s(k-1)$ the conclusion of Theorem~\\ref{thm1} is valid. Theorem thm1: There exists an absolute constant $s_0$, such that $m(n,k,s)= {n\\choose k}-{n-s\\choose k}$ holds if $n\\ge \\frac 53 sk-\\frac 23s$ and $s\\ge s_0$. Global convention: positive integers $n,k,s$ satisfy $n\\ge k(s+1)$, $\\ff\\subset{[n]\\choose k}$, $\\nu(\\ff)$ is the maximum size of a matching in $\\ff$, and $m(n,k,s)$ is the maximum of $|\\ff|$ subject to $\\nu(\\ff)<s+1$.]"
   },
@@ -39812,9 +39679,6 @@
   },
   "A3451s19.claim_1": {
    "original": "Let the natural isomorphism $w$ satisfy (\\ref{P** spec}) and (\\ref{tet-counit spec}). Then (\\ref{H(w)}), together with $T^0=\\eps_R$, is a fusion operator for the monad $\\bra T,\\mu,\\eta\\ket$, i.e., it satisfies equations (\\ref{H0}-\\ref{H6}) with $O,\\omega,\\iota,O^0$ replaced by $T,\\mu,\\eta,T^0$, respectively. $h_{M,N}:=w^{-1}_{TM,N}\\ci\\gamma_{R,M,N}\\ci Tw_{M,N}$"
-  },
-  "A3770s55.claim_1": {
-   "original": "On the other hand, if \\[ \\mu=\\left(  k-l+1+\\sqrt{\\left(  k-l+1\\right)  ^{2}+4l(n-1)}\\right)  /2<\\Delta, \\] then $\\Delta^{2}-\\Delta\\left(  k-l+1\\right)  >l(n-1)$ and $\\lambda=0.$ Scaling $\\mathbf{x}$ so that $x_{1}+\\cdots+x_{n}=1,$ we see that $\\lambda$ is a convex combination of the row sums of $C$ which are nonpositive; thus, all row sums of $C$ are $0.$ Since equality holds in (\\ref{in5}) for every $u\\in\\left[  n\\right]  ,$ every two vertices have exactly $k$ common neighbors if they are adjacent, and exactly $l$ common neighbors otherwise. This completes the proof."
   },
   "A4402.claim_5": {
    "original": "As the intersection matrix of the curves $C_{i+1},\\ldots ,C_{n}$ is non-degenerate, there are unique divisors $A_i$ and $B_i$ supported on $\\cup_{j=i+1}^n C_j$ such that $A_i\\cdot C_j \\equ D'\\cdot C_j$ and $B_i\\cdot C_j= C\\cdot C_j$ for all $i+1\\leq j\\leq n$. Note that $B_i$ is a rational divisor.",
@@ -46047,6 +45911,18 @@
   "A7296.claim_14": {
    "original": "Let n be a positive integer and let W_0(\\lambda)=\\frac{\\lambda}{(\\lambda+1)^2}. The following recurrence relation holds true: 2W_n(\\lambda)+\\lambda\\sum_{m=0}^{n}\\binom{n}{m}W_m(\\lambda)+\\lambda^{-1}\\sum_{m=0}^{n}(-1)^{n-m}\\binom{n}{m}W_m(\\lambda)=0.",
    "plain": "W_n(λ) 按原文 1/(λe^t+λ^{-1}e^{-t}+2) 定义。命题写成合取：W_0 的值（λ≠-1 时）与 n>0 的递推式。λ^{-1} 与 W_0 的分母要求 λ≠0 且 λ≠-1，原文默认，Lean 里显式写出。"
+  },
+  "A3791s43.claim_1": {
+   "original": "The Case 2 algorithm with its last truncated step and the printed equality in (7)."
+  },
+  "A3770s55.claim_1": {
+   "original": "The assertion of equality throughout the printed chain (9) under the strict spectral branch."
+  },
+  "A3713s43.claim_1": {
+   "original": "The Case 2 algorithm with its last truncated step and the printed equality in (7)."
+  },
+  "A3591s65.claim_1": {
+   "original": "Theorem 3.12 proof, p. 18, as printed, with n,m referring to the Cartesian product signed graph as in Theorem 3.11."
   }
  }
 }

@@ -15971,36 +15971,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "second_hint": "- Lean says: for every k and every nonnegative unimodal sequence a, sum_{i=0}^k (-1)^i a_i <= max a_i. Paper, Lemma 4.4, eq. (4.7) in Section 4, says: R^c_k <= p * max_{0<=j<=k} {k+c-2-j choose c-2}{q/p-1 choose floor(j/p)}; the specific binomial product and the factor p and the defined R^c_k are absent in Lean.\n- Lean says: a is an arbitrary universally quantified nonnegative unimodal sequence. Paper, in the Lemma 4.4 proof located by the quote and in eq. (4.1) in Section 4, concerns the specific sequence a_j = {k+c-2-j choose c-2}{q/p-1 choose floor(j/p)}, not an arbitrary sequence; a defined object became an arbitrary variable.\n- Lean says: hypothesis is nonnegativity plus unimodality, with sign (-1)^i. Paper, text immediately preceding Lemma 4.4 in Section 4, defines log concavity for a sequence of positive numbers by a_{i-1}a_{i+1} <= a_i^2, and concludes the product sequence is log concave; log concavity/positivity is replaced by the weaker unimodality (defined in Section 2) and nonnegativity.\n- Lean says: alternating sum uses (-1)^i. Paper, eq. (4.1) defining R^c_k in Lemma 4.1, Section 4, uses -sum_j (-1)^{floor(j/p)} {k+c-2-j choose c-2}{q/p-1 choose floor(j/p)}; the floor(j/p) sign and binomial weights are missing.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_57 asserts log-concavity (∀ j, f(j)*f(j+2) ≤ f(j+1)²) of a specific binomial-coefficient function over a finite field, while claim_1 asserts that the alternating sum ∑(-1)^i*a(i) is bounded by the supremum of a gen",
-     "禁止使用 sorry（第 28、29 行，首处第 28 行第 25 列：exact sorry）"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "first asserts `logConcS k (termS (Fintype.card F/p-1) p k (c-2))`, namely `∀ j, j+2 ≤ k → termS ... j * termS ... (j+2) ≤ termS ... (j+1) * termS ... (j+1)`, under finite-field hypotheses on p, c and k; instead second assumes an arbitrary real sequence is nonnegative and `IsUnimodalSeq a k`, and concludes `∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ i * a i ≤ (Finset.range (k + 1)).sup' (by simp) a`.",
-      "why": "The paper uses logarithmic concavity as a tool for establishing unimodality of the binomial product, not as a claim that the product itself is log-concave; the first statement is a false strengthening. The second is merely a generic alternating-sum consequence for unimodal sequences, while the paper’s actual conclusion is the bound on R^c_k, so neither statement formalizes Lemma 4.4.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first statement, Audit.A3269.claim_57, asserts log-concavity of the specific product sequence: '∀ c k : ℕ, 2 ≤ c → c ≤ Fintype.card F → 1 ≤ k → 2*k ≤ Fintype.card F - c → logConcS k (termS (Fintype.card F/p-1) p k (c-2))', i.e. f j * f (j+2) ≤ f (j+1) * f (j+1) for f j = (k-j+t).choose t * a.choose (j/p), which is exactly the sequence C(k+c-2-j, c-2)·C(q/p-1, ⌊j/p⌋) from the proof of Lemma 4.4. The second statement, Audit.A3269s57.claim_1, asserts something entirely different: for ANY nonnegative unimodal real sequence a with '∀ i, i ≤ k → 0 ≤ a i' and 'IsUnimodalSeq a k', one has '∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ i * a i ≤ (Finset.range (k + 1)).sup' (by simp) a'. There is no field F, no characteristic p, no binomial coefficients C(k+c-2-j, c-2) or C(q/p-1, ⌊j/p⌋), no hypotheses '2 ≤ c', 'c ≤ q', '2*k ≤ q - c', and the sign pattern is (-1)^i rather than the paper's (-1)^{⌊j/p⌋}; moreover it states an inequality about an alternating sum, not the log-concavity inequality f(j)·",
-      "why": "The proof of Lemma 4.4 (equation (4.7)) rests on the log-concavity of the product sequence C(k+c-2-j, c-2)·C(q/p-1, ⌊j/p⌋) (product of two log-concave sequences), under the paper's standing assumptions c ≥ 2 and k ≤ (q-c)/2, which is precisely claim_57; the second statement is a generic, sign-alternating (-1)^i bound for arbitrary unimodal real sequences that appears nowhere in the paper and is neither the lemma nor its proof step.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
    }
   },
   "A3269.claim_63": {
@@ -24602,36 +24572,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3588 requires `grRestrict v D`, `grRestrict v U`, and `grRestrict v T`, which include nonnegativity, inverse symmetry, `l 1 = 0`, and subadditivity, whereas Audit.A3588s86 requires only a length function equal to ",
-     ".check/Sub_S3588s86.lean:11:64: error(lean.unknownIdentifier): Unknown constant `padicNorm.eq_zero_iff`",
-     ".check/Sub_S3588s86.lean:13:102: error(lean.unknownIdentifier): Unknown constant `padicNorm.add_le_max`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none semantically: both assert T iff DU and T iff all upper-triangular matrices, while their norm, uniformizer and restricted-length formulations are extensionally equivalent",
-      "why": "Both literally reproduce the printed parenthetical identification of DU with all upper-triangular matrices. Already for n=1 over Q with the 2-adic norm and pi=2, [3] is upper-triangular but not a power of pi times a unipotent, so both universal statements are false and hence equivalent.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In the hypothesis on the norm. Audit.A3588.claim_86 uses `grDiscrete`, which contains the ultra-metric clause `(∀ x y, v (x+y) ≤ max (v x) (v y))` together with the value-gap clause `∃ η : ℝ, 0 < η ∧ η < 1 ∧ ∀ x, v x < 1 → v x ≤ η`. Audit.A3588s86.claim_1 uses `IsDiscreteNormOnField γ := IsNormOnField γ ∧ ∃ q : ℝ, 1 < q ∧ ∀ x : K, x ≠ 0 → ∃ k : ℤ, γ x = q ^ k`, where `IsNormOnField` only has the ordinary triangle inequality `(∀ x y : K, γ (x + y) ≤ γ x + γ y)` and no `max` (non-archimedean) clause at all. (All other divergences are inessential: `grUnif`'s `v x < 1 ↔ ∃ y, v y ≤ 1 ∧ x = p*y` versus `IsUniformizer`'s `γ x < 1 → ∃ y, γ y ≤ 1 ∧ x = π * y` — the converse follows from multiplicativity and `γ π < 1`; the `∃ t : ℤ` per diagonal entry versus `∃ k : Fin n → ℤ`; `0 < n` versus unrestricted `n`; and the extra `l x.val ≥ 0`, `l x.val⁻¹ = l x.val`, `l 1 = 0`, subadditivity clauses in `grRestrict`, which are exactly the paper's 'pseudo-length function' properties and hold under the ul",
-      "why": "Section 5.1 defines a discrete norm as one satisfying the ultra-metric inequality (3') γ(x+y) ≤ max{γ(x),γ(y)} *in place of* the triangle inequality, whose range on K^× is a discrete subgroup of (0,∞); the first statement encodes exactly this (max plus a gap η below 1, which is equivalent to discreteness of the value group), while the second only assumes the plain triangle inequality and so also admits archimedean norms, i.e. it does not impose the paper's non-archimedean hypothesis under which O is a ring, m a principal ideal and ℓ_γ a pseudo-length function.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     }
-    ],
-    "at": "2026-12-14T19:32:44Z"
    }
   },
   "A3588.claim_87": {
@@ -37603,9 +37543,6 @@
     }
    }
   },
-  "A3348s56.claim_1": {
-   "original": "Since a log concave sequence must be unimodal, $\\{a_j\\}$ is unimodal on $j$. Then we have ... Thus (4.7) follows from the following simple inequality $\\sum_{i=0}^k (-1)^i a_i\\leq \\max_{0\\leq i\\leq k}a_i$, and the proof is complete."
-  },
   "A3420s18.claim_1": {
    "original": "$P({\\vec{0}};z)=\\frac{1}{(\\pi)^4}\\int_{0}^{\\pi}\\cdots\\int_{0}^{\\pi} \\frac{dk_1\\,dk_2\\,dk_3\\,dk_4}{1-z\\lambda}= \\sum_{n=0}^\\infty a_n z^{2n},$ where $\\lambda= (c_1c_2c_3c_4+s_1s_2s_3s_4)$ and $c_i=\\cos{k_i} ,$ $s_i=\\sin{k_i} ,$ Then I find that $P({\\vec{0}};z)$ is exactly the same as the LGF of the 4-d hypercubic lattice eqn(\\ref{4dsclgf}), with coefficients $a_n$ given by: $a_{n}={2n \\choose n} \\sum_{j=0}^n {n \\choose j}^2{2j \\choose j} {2n-2j \\choose n-j}$"
   },
@@ -47236,6 +47173,9 @@
   "A7296.claim_20": {
    "original": "E_n^{*(-k)}(\\lambda)=\\sum_{m=0}^{k}\\binom{k}{m}\\frac{1}{2^{m}}W_n^{(-m)}(\\lambda).",
    "plain": "照印刷版转写，1/2^m 写成 (2^m)^{-1}。λ≠0。"
+  },
+  "A3348s56.claim_1": {
+   "original": "The assertion that the binomial sequence with lower argument the floor of j divided by p is log concave."
   }
  }
 }

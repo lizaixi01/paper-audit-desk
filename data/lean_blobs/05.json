@@ -16071,35 +16071,6 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：First concludes '∀ j, j ∉ I → lrMeet X y μ u C a g j → ∀ i, (|q g i| = C-g*a ↔ i ∈ insert j I)', asserting every meeting outside index is the unique new maximizer, whereas second concludes only '∃ jh : Fin m, jh ∉ A ∧ ..",
-     "回复里没有 Lean 代码块"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The last conjunct. claim_31 asserts an exact identification of the new argmax set: `∀ j, j ∉ I → lrMeet X y μ u C a g j → ∀ i, (|q g i| = C-g*a ↔ i ∈ insert j I)` (so at γ̂ the indices attaining the maximum are exactly I ∪ {j}, a single joining index). claim_1 only asserts existence of a joining index and the new maximum: `∃ jh : Fin m, jh ∉ A ∧ ((AA - a jh ≠ 0 ∧ γ = (Ĉ - c jh) / (AA - a jh)) ∨ (AA + a jh ≠ 0 ∧ γ = (Ĉ + c jh) / (AA + a jh))) ∧ |cγ γ jh| = Ĉ - γ * AA ∧ paperMaxCorrelation X y (μ + γ • u) = Ĉ - γ * AA`. Everything else (the σ = ±1 algebra, IsLeast of the positive joining times — `∃ M, lrMax (q t) M ∧ |q t j| = M` vs `|cγ g j| = Ĉ - g * AA` have the same least element — and Ĉ_+ = Ĉ − γ̂A) matches; but claim_31's biconditional is unprovable from claim_1: for a centered orthonormal design with y = αx₁ + β(x₂+x₃), α>β>0, both j=2 and j=3 join at γ̂ = α−β, so `|q g 3| = C-g*a` while `3 ∉ insert 2 I`. Hence claim_31 is strictly stronger (and fails under ties), claim_1 is weake",
-      "why": "The printed sentence on p.8 states not only that γ̂ is the smallest positive joining time and Ĉ_+ = Ĉ − γ̂A_A, but also that 'ĵ is the minimizing index in (2.13), and the new active set A_+ is A ∪ {ĵ}', i.e. the maximal set (2.9) at the new estimate is exactly the old one plus that single index — which is precisely claim_31's final biconditional. claim_1 drops this clause, keeping only 'some new index joins', so it formalises a strictly weaker statement than the paper's.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "First adds the maximizer-set characterization '∀ j, j ∉ I → lrMeet X y μ u C a g j → ∀ i, (|q g i| = C-g*a ↔ i ∈ insert j I)', whereas second only asserts existence of one attaining index: '∃ jh : Fin m, jh ∉ A ∧ ((AA - a jh ≠ 0 ∧ γ = (Ĉ - c jh) / (AA - a jh)) ∨ (AA + a jh ≠ 0 ∧ γ = (Ĉ + c jh) / (AA + a jh))) ∧ |cγ γ jh| = Ĉ - γ * AA ∧ paperMaxCorrelation X y (μ + γ • u) = Ĉ - γ * AA'.",
-      "why": "Equation (2.13) with min^+ defines γ̂ only as the smallest positive ratio at which some outside index joins, allowing tied minimizers as the paper's later multiple-point discussion allows, not a unique new maximizer. The second statement captures that existence and Ĉ₊=Ĉ-γ̂A, while the first's insert-equivalence fails when two indices tie.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
    }
   },
   "A3358.claim_40": {
@@ -17725,9 +17696,6 @@
   },
   "A3232s27.claim_1": {
    "original": "$N=14$, $E=19$, $F_N=5.158$, sequences $41112221$, $6221111$, $5222111$, $33111212$, $41111222$, $42211112$, $5221112$, $5311121$."
-  },
-  "A3222s27.claim_1": {
-   "original": "Corollary ccylgrid: A signed cylindrical grid C_m^{(r_1)}xP_n^{(r_2)}, 0<=r_1<=m,0<=r_2<=n-1, has eigenvalues lambda_{ij}=2(cos((2i-[r_1])pi/m)+cos(2jpi/(n+1))) for 1<=i<=m,1<=j<=n. Energy E=2 sum_{i=1}^m sum_{j=1}^n |cos((2i-[r_1])pi/m)+cos(2jpi/(n+1))|. Laplacian eigenvalues lambda_{ij}^L=2(2-cos((2i-[r_1])pi/m)+cos(2jpi/n)), all positive except lambda_{mn}^L when r_1 even. Laplacian energy E_L=2 sum |1-1/n-cos((2i-[r_1])pi/m)+cos(2jpi/n)|."
   },
   "A3348s65.claim_1": {
    "original": "compared with the average number $\\frac 1 q{q-c\\choose k}\\approx1758985$."
@@ -22007,36 +21975,6 @@
     "at": "2026-12-14T08:53:16Z",
     "passed": true,
     "publish_at": "2026-12-14T08:53:16Z"
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：`claim_65` quantifies over finite indexed matrices with hypotheses `sgGraph (P i)` and `sgRegular (P i) (d i)` and concludes `sgSize (sgCP P) = (1/2:ℝ)*2*(k-1)*n ∧ sgSize (sgCP P) - n = (k-2)*n`, whereas `claim_1` quanti",
-     "typeclass instance problem is stuck\n  DecidableEq ?m.144\n\nNote: Lean will not try to resolve this typeclass instance problem because the type argument to `DecidableEq` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.\n\nHint: Adding type annotati"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "",
-      "why": "Both versions copy the printed edge count of Theorem 3.12 verbatim, misprint included: 'together with n(k-2) additional eigenvalues equal to 2' and the energy term '+ 2(k-2)n', i.e. m - n = (k-2)n, equivalently m = (k-1)n — even though the paper itself contradicts this, since Theorem 3.11 (which 3.12 invokes) prints 'size m = ½ n d̄(Σ)', giving m = nk/2 and m - n = n(k-2)/2 (confirmed by the toroidal-grid corollary's additional multiplicity mn for 4-regular grids). Neither Lean statement repairs the doubling, so both say what the printed paper says; they are equivalent as propositions precisely because both are false — claim_65 because the actual Cartesian product has size nk/2, not (k-1)n, and claim_1 because its integer m is unconstrained by the hypotheses — so the failed equivalence attempts were looking for a content-preserving translation where the only available proof is by refuting both.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: '∀ (I : Type) [Fintype I] [Nonempty I] ... (P : ∀ i, SgM (X i)) (d : I → ℕ), (∀ i, sgGraph (P i)) → (∀ i, sgRegular (P i) (d i)) → let k := ∑ i, (d i : ℝ); let n := Fintype.card (∀ i, X i); sgSize (sgCP P) = (1/2:ℝ)*2*(k-1)*n ∧ sgSize (sgCP P) - n = (k-2)*n', about the actual Cartesian-product matrix sgCP P. Second: '∀ D : RegularLineData, D.AverageDegreeSigma = D.k ∧ D.AverageDegreeLine = 2 * (D.k - 1) → D.m = (2 * (D.k - 1) * D.n) / 2 ∧ D.m - D.n = (D.k - 2) * D.n', where n,m,k are unlinked integer fields, not defined as a product order, a Cartesian-product size, and a sum of factor degrees.",
-      "why": "Theorem 3.12 says 'let the underlying graph of each Σ_i be k_i-regular ... k=k_1+...+k_r' and, for Σ of order n with size m in Theorem 3.11, gives 'n(k-2) additional eigenvalues', i.e. m-n=n(k-2) and hence m=(1/2)*2*(k-1)*n as printed. The first version keeps those product, regularity, sum-of-degrees and Σ-size definitions; the second replaces them by free integer fields and an AverageDegreeLine hypothesis, with no Lean link between m,n,k and Σ.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T06:17:15Z",
-    "rule": 2
    }
   },
   "A3591.claim_67": {
@@ -26421,36 +26359,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_9 requires `exactDist C d` (minimum distance is exactly d), while claim_1's first conjunct only encodes `distAtLeast C d` (minimum distance is at least d) via `∀ S, span ≠ ⊤ → S.card ≤ n - d`, with no condition ens",
-     ".check/Sub_S3759s9.lean:21:6: error: Tactic `apply` failed: could not unify the conclusion of `h`",
-     ".check/Sub_S3759s9.lean:30:13: error(lean.unknownIdentifier): Unknown constant `Nat.exists_prime_pow_eq_card`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "The first requires `isCode C d → exactDist C d → 0 < r →`, where `isCode` includes `0 < k ∧ ... ∧ rk C univ = k` and `exactDist` requires a nonzero codeword of weight exactly `d`. The second instead proceeds from `2 < d →` directly to `d < r + 3 → ...`, using only the span inequality (which expresses distance at least `d` when `k > 0`) and omitting positive dimension, positive locality, and an exact-distance witness.",
-      "why": "The paper’s `[n,k,d]_q` denotes a positive-dimensional, full-rank linear code of exact minimum distance `d`; the first formalises this, while neither statement imports the unprinted assumption `r < k`. The second is not equivalent: it permits `k = r = 0` and `n = d - 2`, where the zero-dimensional point family satisfies its hypotheses but has locality `0`.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "No decisive difference. Surface differences only: claim_9 guards `isCode C d := 0 < k ∧ 0 < d ∧ rk C univ = k ∧ distAtLeast C d` plus `exactDist C d` and `0 < r`, while claim_1 uses the paper's Fact 1 form `Submodule.span F (↑(S.image points) : Set (Fin k → F)) ≠ ⊤ → S.card ≤ n - d` with no `0 < k` (so claim_1 is also refuted degenerately at k = 0, where ⊤ = ⊥ in `Fin 0 → F`). Crucially, neither adds `r < k`: claim_9 has `0 < r → 2 < d → d < r+3 → r ∣ k`, claim_1 has `2 < d → d < r + 3 → r ∣ k`.",
-      "why": "Corollary 10 as printed assumes only 2 < d < r+3, r ∣ k and n = k + k/r + d − 2 — it does not print r < k (that hypothesis lives in Theorem 9), and both Lean statements reproduce exactly that omission; with r = k an MDS [k+d−1,k,d]_q code (e.g. [4,2,3]_5 with points (1,0),(0,1),(1,1),(1,2)) satisfies every hypothesis yet has locality r for all symbols, so both claims are false and hence equivalent. The failed equivalence attempts are explained by this: a hypothesis-by-hypothesis translation breaks at the degenerate k = 0 case of claim_1, and the only route to `claim_9 ↔ claim_1` is to refute both by exhibiting such an MDS code.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3759.claim_13": {
@@ -35112,9 +35020,6 @@
   },
   "A3774s12.claim_1": {
    "original": "Let $F(x)=x^d$, where $d=\\frac{p^n +1}{2}$ ($p$ odd prime, $n\\geq 1$). If $c\\neq0,\\pm1$ and $\\eta(-1)=-1$, then, (iii) If $\\eta(-1)=-1$ and $\\eta(1-c)=-1,\\eta(1+c)=1$: $_c{\\omega_0}=\\frac{1}{8}\\left(3p^n+a_{p^n}^{(c)}+3+4\\eta(2)\\right)$, $_c{\\omega_1}=\\frac{1}{4}\\left(p^n-a_{p^n}^{(c)}+1\\right)$, $_c{\\omega_2}=\\frac{1}{8}\\left(3p^n+a_{p^n}^{(c)}-5-4\\eta(2)\\right)$."
-  },
-  "A3805s15.claim_1": {
-   "original": "Dividing both sides by the $V_2$ contributions, we see that the inequality is equivalent to\n\\[\n\\prod_{v\\in V_1}(d_v\\lambda+1)^{\\frac{1}{d_v}} + \\lambda \\prod_{v\\in V_2}\\frac{((f_v+1)\\lambda+1)^\\frac{1}{f_v + 1}}{((d_v+1)\\lambda+1)^{\\frac{1}{d_v + 1}}} \\ge ((\\Delta+1)\\lambda+1)^{\\frac{1}{\\Delta+ 1}}\\prod_{v\\in V_1} (d_v\\lambda+1)^{\\frac{1}{d_v}}.\n\\]"
   },
   "A3757s14.claim_1": {
    "original": "Suppose $G$ has maximum degree $\\Delta$. Let $w$ be a vertex of degree $\\Delta$. Let $V_k$ denote the set of vertices at distance exactly $k$ from $w$, e.g., $V_0 = \\{w\\}$ and $V_1 = N(w)$. Write $V_{\\ge k} = \\bigcup_{i \\ge k} V_i$. Since $G$ is connected, $V(G) = V_{\\ge 0}$. For $u\\in V_2$, let $e_u$ be the number of its neighbors in $V_1 = N(w)$, and $f_u$ be the number of remaining neighbors, so that $e_u + f_u = d_u$. \\[ \\lambda P_{G-w-N(w)}(\\lambda) = \\lambda \\prod_{v\\in V_2} ((f_v+1)\\lambda+1)^{\\frac{1}{f_v + 1}} \\prod_{v\\in V_{\\ge 3}} ((d_v+1)\\lambda+1)^{\\frac{1}{d_v + 1}}. \\]"
@@ -43883,6 +43788,15 @@
   "A7296.claim_16": {
    "original": "Let n be a positive integer. Then \\sum_{m=0}^{n}\\binom{n}{m}W_{n-m}^{(k)}(\\lambda)y_2(m,k;\\lambda)=0.",
    "plain": "W_n^{(k)}(λ) 按 1/(λe^t+λ^{-1}e^{-t}+2)^k 定义，y_2 按 (C1) 定义。λ≠0（含 λ^{-1}）。"
+  },
+  "A3805s15.claim_1": {
+   "original": "The printed Eq. (4), retaining its degree-d factors on the right side."
+  },
+  "A3336s86.claim_1": {
+   "original": "p. 24, TeX lines 1993–2002, the printed assertion that DU is the entire upper triangular group, together with its subgroups, conjugation, length and induced metrics."
+  },
+  "A3222s27.claim_1": {
+   "original": "Corollary 4.6, p. 22, the four spectral and energy formulas of the signed cylindrical grid, including the printed signs, doubled path frequencies and zero-eigenvalue condition."
   }
  }
 }

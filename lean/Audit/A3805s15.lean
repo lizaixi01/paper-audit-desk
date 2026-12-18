@@ -4,25 +4,35 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3805s15
 
-open BigOperators Real
+open Finset
 
-/-- Equation (4) of arXiv 1805.04021v3: after dividing both sides by the
-    V₂ contributions, inequality (3) is equivalent to this one. Here, in the
-    setting of the proof, G is a connected graph of maximum degree Δ = n,
-    w is a vertex of degree Δ, V₁ = N(w) (so |V₁| = Δ), d_v is the degree
-    of v, and for v ∈ V₂, f_v is the number of neighbors of v outside V₁,
-    so 0 ≤ f_v ≤ d_v ≤ Δ and 1 ≤ d_v ≤ Δ for v ∈ V₁ ∪ V₂. -/
+noncomputable def neighbors {V : Type} (G : SimpleGraph V) (U : Finset V) (v : V) : Finset V := by
+  classical
+  exact U.filter (fun u => u ∈ G.neighborSet v)
+
+noncomputable def away {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (w : V) : Finset V := by
+  classical
+  exact univ.filter (fun v => v ≠ w ∧ ¬ G.Adj w v)
+
+noncomputable def twoAway {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (w : V) : Finset V := by
+  classical
+  exact (away G w).filter (fun v => ∃ u : V, G.Adj w u ∧ G.Adj u v)
+
+noncomputable def valenceIn {V : Type} (G : SimpleGraph V) (U : Finset V) (v : V) : ℕ :=
+  (neighbors G U v).card
+
+noncomputable def factor (p d : ℝ) : ℝ := Real.rpow (1 + p * d) d⁻¹
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n : ℕ) (lam : ℝ), 1 ≤ n → 0 < lam →
-    ∀ (V1 V2 : Finset ℕ), V1.card = n →
-      ∀ (d1 d2 f : ℕ → ℝ),
-        (∀ v ∈ V1, 1 ≤ d1 v ∧ d1 v ≤ (n : ℝ)) →
-        (∀ v ∈ V2, 1 ≤ d2 v ∧ d2 v ≤ (n : ℝ) ∧ 0 ≤ f v ∧ f v ≤ d2 v) →
-        (∏ v ∈ V1, (d1 v * lam + 1) ^ (1 / d1 v)) +
-            lam * ∏ v ∈ V2,
-              (((f v + 1) * lam + 1) ^ (1 / (f v + 1))) /
-                (((d2 v + 1) * lam + 1) ^ (1 / (d2 v + 1)))
-          ≥ (((n : ℝ) + 1) * lam + 1) ^ (1 / ((n : ℝ) + 1)) *
-              ∏ v ∈ V1, (d1 v * lam + 1) ^ (1 / d1 v)
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (w : V), G.Connected → (∀ v, valenceIn G univ v ≤ valenceIn G univ w) →
+    ∀ p : ℝ, 0 < p →
+      let R := away G w
+      let B := twoAway G w
+      let neighborProduct := ∏ u ∈ neighbors G univ w, factor p (valenceIn G univ u)
+      neighborProduct + p * (∏ u ∈ B,
+          factor p (valenceIn G R u + 1) / factor p (valenceIn G univ u + 1)) ≥
+        factor p (valenceIn G univ w + 1) * neighborProduct
 
 end Audit.A3805s15

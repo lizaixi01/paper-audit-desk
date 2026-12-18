@@ -17319,37 +17319,6 @@
     "fact": "",
     "at": "2026-12-14T02:16:55Z",
     "passed": false
-   },
-   "second_hint": "- Lean conclusion: for every finite field F, (∑ a : F, a) = (∑ a : {x:F // x≠0}, (a:F)) and that sum is 0. Paper Corollary 2.7 (labelled cor2.7, Section 2, after Proof of Theorem 1.2) concludes: for any b∈F_q, both sequences N(k,b,F_q) for 1≤k≤q and N(k,b,F_q^*) for 1≤k≤q-1 are unimodal and symmetric. The Lean statement is about sums of field elements, not about these N-sequences.\n- Lean has no b, k, or N(k,b,D) at all. Paper defines N(k,b,D) in the Introduction as #{ {x1,...,xk}⊆D | x1+...+xk=b }, and Corollary 2.7 quantifies over any b∈F_q with k-ranges 1≤k≤q resp. 1≤k≤q-1. Those quantifiers and ranges are missing in Lean.\n- Lean omits the paper's defining properties proved in Corollary 2.7: just before it the paper defines unimodal (∃k, 0≤k≤n, a0≤...≤ak≥ak+1...≥an) and symmetric (ai=a_{n-i} for 0≤i<n), and asserts both properties for the two N-sequences. Lean asserts neither unimodality nor symmetry.\n- The equalities ∑_{a∈F} a = ∑_{a≠0} a and ∑_{a≠0} a = 0 do not appear in Corollary 2.7 or its preceding definitions in the paper; they replace, rather than encode, the printed conclusion.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_97 asserts a symmetry property of the function i ↦ (number of size-(i+1) subsets of F summing to b), i.e., combinatorial subset-sum counting; claim_1 asserts that the sum of all nonzero elements of F equals 0, a ba",
-     "unsolved goals\nhA : Audit.A3348.claim_97\nF : Type\ninst✝² : Field F\ninst✝¹ : Fintype F\ninst✝ : DecidableEq F\nhcard : 1 < Fintype.card F\nhsym : Audit.A3348.listedSymmetryS (Fintype.card F - 1) fun i => Audit.A3348.numS (i + 1) 0 (Audit.A3348.fullS F)\nh0 : Audit.A3348.numS 1 0 (Audit.A3348.fullS F) = A",
-     "unsolved goals\nhA : Audit.A3348.claim_97\nF : Type\ninst✝² : Field F\ninst✝¹ : Fintype F\ninst✝ : DecidableEq F\nhcard : 1 < Fintype.card F\nhsym : Audit.A3348.listedSymmetryS (Fintype.card F - 1) fun i => Audit.A3348.numS (i + 1) 0 (Audit.A3348.fullS F)\nh0 : Audit.A3348.numS 1 0 (Audit.A3348.fullS F) = A"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "First: 'listedSymmetryS (Fintype.card F-1) (fun i => numS (i+1) b (fullS F))', i.e. ∀ i<q-1, N(i+1,b,𝔽_q) = N(q-i,b,𝔽_q), which pairs k with q+1-k and in particular asserts N(1,b)=N(q,b). Second: '(∑ a : {x : F // x ≠ 0}, (a : F)) = 0', a bare statement that the sum of the nonzero elements of a finite field is zero, with no subset-sum counts N(k,b,D) at all.",
-      "why": "The paper's symmetry corollary says the sequence N(k,b,𝔽_q) (1≤k≤q) satisfies N(k,b,𝔽_q)=N(q-k,b,𝔽_q) (as its explicit formula N(k,b,𝔽_q)=C(q,k)/q + (p|k ? (-1)^{k+k/p}v(b)/q·C(q/p,k/p) : 0) confirms); the first statement is off by one — pairing k with q+1-k it forces N(1,b)=N(q,b), which is false (e.g. q=5, b≠0: N(1)=1 but N(q)=0). The second statement is only the auxiliary identity Σ_{x∈𝔽_q*} x = 0 (itself false for 𝔽_2), not the symmetry of the subset-sum counts, so it does not formalize the corollary either.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "claim_97 asserts '∀ (F : Type) [Field F] [DecidableEq F] [Fintype F] (b : F), listedSymmetryS (Fintype.card F-1) (fun i => numS (i+1) b (fullS F))', whereas claim_1 asserts '∀ (F : Type) [Field F] [Fintype F] [DecidableEq F], (∑ a : F, a) = (∑ a : {x : F // x ≠ 0}, (a : F)) ∧ (∑ a : {x : F // x ≠ 0}, (a : F)) = 0', with no b, k, subset count, or symmetry condition.",
-      "why": "The paper defines {a0,...,an} symmetric by ai=a_{n-i} for i<n and states that the listed sequence N(k,b,Fq), 1≤k≤q, is symmetric for any b; thus ai=N(i+1) and n=q-1, exactly claim_97. claim_1 only makes total-sum assertions and does not state the subset-count symmetry.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T01:17:55Z"
    }
   },
   "A3348.claim_100": {
@@ -36870,9 +36839,6 @@
     "passed": false
    }
   },
-  "A3835s55.claim_1": {
-   "original": "Let $0\\leq k\\leq l$, $G=G(n)$ a graph with no $B_{k+1}$ and no $K_{2,l+1}$, where $B_{k}$ is the graph consisting of $k$ triangles sharing an edge; for $u\\in V$, $A=\\Gamma(u)$, $B=V\\backslash(\\Gamma(u)\\cup\\{u\\})$, $e(A,B)$ the number of $A$-$B$ edges: \\[ {\\textstyle\\sum\\limits_{v\\in A}} (d(v)-k-1) \\leq {\\textstyle\\sum\\limits_{v\\in A}} \\vert \\Gamma(v)\\cap B\\vert =e(A,B) = {\\textstyle\\sum\\limits_{v\\in A}} \\vert \\Gamma(v)\\cap A\\vert \\leq (n-d(u)-1) l. \\tag{9} \\] Since equality holds in (9) for every $u\\in[n]$, every two vertices have exactly $k$ common neighbors if they are adjacent, and exactly $l$ common neighbors otherwise."
-  },
   "A3478s10.claim_1": {
    "original": "In order to establish Theorem \\ref{elliott}, it suffices to do so in the special case where $|g_1(n)|=|g_2(n)|=1$ for all $n$, and $g_1$ is completely multiplicative."
   },
@@ -45004,6 +44970,9 @@
   "A7296.claim_15": {
    "original": "W_n(\\lambda)=\\frac{\\lambda}{4}\\sum_{m=0}^{n}\\binom{n}{m}E_m^{*}(1;\\lambda)E_{n-m}^{*}(1;\\lambda).",
    "plain": "E_m^{*}(1;λ)=E_m^{*(1)}(1;λ)，按原文 (Eul.2) 的第二类 Apostol 型 Euler 多项式定义（x=1，阶 k=1）。W_n 同前，λ≠0。"
+  },
+  "A3835s55.claim_1": {
+   "original": "The assertion of equality throughout the printed chain (9) under the strict spectral branch."
   }
  }
 }

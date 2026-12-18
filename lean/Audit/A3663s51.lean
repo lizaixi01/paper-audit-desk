@@ -4,47 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3663s51
 
-noncomputable def weightOf (n k : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (x : Fin k → K) : Nat :=
-  { i | ∑ j, pt i j * x j ≠ 0 }.ncard
+open Finset
+open scoped Classical
 
-def HasDistance (n k d : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) : Prop :=
-  (∀ x : Fin k → K, x ≠ 0 → d ≤ weightOf n k K pt x) ∧
-  ∃ x : Fin k → K, x ≠ 0 ∧ weightOf n k K pt x = d
+def repairsIn {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (S : Finset J) : Prop :=
+  j ∉ S ∧ C j ∈ Submodule.span F (C '' (S : Set J))
 
-def recoveryExists (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (i : Fin n) : Prop :=
-  ∃ R : Finset (Fin n), i ∉ R ∧ R.card = r ∧
-    pt i ∈ Submodule.span K (pt '' (R : Set (Fin n)))
+def repairAtMost {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  ∃ S : Finset J, repairsIn C j S ∧ S.card ≤ r
 
-def locEq (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (i : Fin n) : Prop :=
-  recoveryExists n k r K pt i ∧ ∀ s : Nat, s < r → ¬ recoveryExists n k s K pt i
+def exactLocality {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  IsLeast {m : ℕ | ∃ S : Finset J, repairsIn C j S ∧ S.card = m} r
 
-def locGt (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) (i : Fin n) : Prop :=
-  ∃ s : Nat, r < s ∧ recoveryExists n k s K pt i ∧
-    ∀ t : Nat, t < s → ¬ recoveryExists n k t K pt i
+noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
 
-def hasInformationLocality (n k r : Nat) (K : Type) [Field K] (pt : Fin n → Fin k → K) : Prop :=
-  ∃ I : Finset (Fin n),
-    Submodule.span K (pt '' (I : Set (Fin n))) = ⊤ ∧
-    ∀ i ∈ I, ∃ s : Nat, s ≤ r ∧ recoveryExists n k s K pt i
+def groupLocalities {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (I L H : Finset J) (r d : ℕ) : Prop :=
+  I ∪ L ∪ H = univ ∧ Disjoint I L ∧ Disjoint L H ∧ Disjoint I H ∧
+  L.card = k / r ∧ H.card = d - 2 ∧
+  (∀ i ∈ I, exactLocality C i r) ∧ (∀ i ∈ L, exactLocality C i r) ∧
+  (∀ i ∈ H, ∀ S : Finset J, repairsIn C i S → r < S.card)
 
-def isOptimal (n k d r : Nat) : Prop :=
-  (n : Int) - (k : Int) =
-    (Nat.ceil ((k : Rat) / (r : Rat)) : Int) + (d : Int) - 2
+def shortGenerators {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (r : ℕ) : Set (Fin k → F) :=
+  {x | ∃ j, C j = x ∧ repairAtMost C j r}
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (K : Type) [Field K] [Fintype K] (n k d r : Nat) (pt : Fin n → Fin k → K),
-    r < d + 3 →
-    r < k →
-    r ∣ k →
-    HasDistance n k d K pt →
-    hasInformationLocality n k r K pt →
-    isOptimal n k d r →
-    ∃ I Cp Cpp : Finset (Fin n),
-      Disjoint I Cp ∧ Disjoint I Cpp ∧ Disjoint Cp Cpp ∧
-      I ∪ Cp ∪ Cpp = Finset.univ ∧
-      I.card = k ∧
-      Submodule.span K (pt '' (I : Set (Fin n))) = ⊤ ∧
-      (∀ i ∈ I ∪ Cp, locEq n k r K pt i) ∧
-      (∀ i ∈ Cpp, locGt n k r K pt i)
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k r d : ℕ) (C : J → Fin k → F),
+    (0 < k ∧ 0 < d) → 0 < r → r ∣ k → r < k →
+    Fintype.card J + 2 = k + k / r + d → r < d + 3 →
+    Module.finrank F (Submodule.span F (Set.range C)) = k →
+    (∀ x : Fin k → F, x ≠ 0 → d ≤ encodedWeight C x) →
+    Module.finrank F (Submodule.span F (shortGenerators C r)) = k →
+    ∃ I L H, I.card = k ∧ groupLocalities C I L H r d
 
 end Audit.A3663s51

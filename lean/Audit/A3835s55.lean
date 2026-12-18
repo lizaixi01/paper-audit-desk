@@ -4,40 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3835s55
 
-def bookAdj (t : ℕ) (u v : Fin (t + 2)) : Prop :=
-  u ≠ v ∧ (u.val < 2 ∨ v.val < 2)
+open Finset Matrix SimpleGraph
 
-def bipartiteAdj (a b : ℕ) (u v : Fin a ⊕ Fin b) : Prop :=
-  (u.isLeft ∧ v.isRight) ∨ (u.isRight ∧ v.isLeft)
+def joinedPages (joined : Bool) (t : ℕ) : SimpleGraph (Bool ⊕ Fin t) where
+  Adj u v := match u, v with
+    | .inl i, .inl j => joined = true ∧ i ≠ j
+    | .inr _, .inr _ => False
+    | _, _ => True
+  symm := by
+    constructor
+    intro u v h
+    cases u <;> cases v
+    · exact ⟨h.1,Ne.symm h.2⟩
+    · exact h
+    · exact h
+    · exact h
+  loopless := by
+    constructor
+    intro v
+    cases v with
+    | inl i => exact fun h => h.2 rfl
+    | inr i => exact id
 
-def containsRel {α β : Type*} (R : α → α → Prop) (S : β → β → Prop) : Prop :=
-  ∃ f : α → β, Function.Injective f ∧ ∀ u v : α, R u v → S (f u) (f v)
+noncomputable def crossEdges {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V) : ℝ :=
+  ∑ v ∈ B, ∑ u ∈ A, if G.Adj u v then 1 else 0
 
-def commonNeighbors {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) : ℕ :=
-  (G.neighborFinset u ∩ G.neighborFinset v).card
+def outside {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (u : V) : Finset V :=
+  univ \ insert u (G.neighborFinset u)
 
-def chainNine {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (k l : ℕ) (u : V) : Prop :=
-  let A : Finset V := G.neighborFinset u
-  let B : Finset V := Finset.univ \ (A ∪ {u})
-  (∑ v ∈ A, ((G.degree v : ℤ) - (k : ℤ) - 1))
-      = ∑ v ∈ A, ((G.neighborFinset v ∩ B).card : ℤ)
-  ∧ (∑ v ∈ A, ((G.neighborFinset v ∩ B).card : ℤ))
-      = ∑ w ∈ B, ((G.neighborFinset w ∩ A).card : ℤ)
-  ∧ (∑ w ∈ B, ((G.neighborFinset w ∩ A).card : ℤ))
-      = ∑ v ∈ A, ((G.neighborFinset v ∩ A).card : ℤ)
-  ∧ (∑ v ∈ A, ((G.neighborFinset v ∩ A).card : ℤ))
-      = ((Fintype.card V : ℤ) - (G.degree u : ℤ) - 1) * (l : ℤ)
+noncomputable def topEigenvalue {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (k l : ℕ), k ≤ l →
-  ∀ (V : Type) (_ : Fintype V) (_ : DecidableEq V)
-    (G : SimpleGraph V) (_ : DecidableRel G.Adj),
-    ¬ containsRel (bookAdj (k + 1)) G.Adj →
-    ¬ containsRel (bipartiteAdj 2 (l + 1)) G.Adj →
-    (∀ u : V, chainNine G k l u) →
-    (∀ u v : V, G.Adj u v → commonNeighbors G u v = k)
-    ∧ (∀ u v : V, u ≠ v → ¬ G.Adj u v → commonNeighbors G u v = l)
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k l : ℕ), k ≤ l → G.Connected →
+    ¬ (joinedPages true (k + 1)).IsContained G →
+    ¬ (joinedPages false (l + 1)).IsContained G →
+    let n : ℝ := Fintype.card V
+    let a := (k : ℝ) + 1 - l
+    let b := (n - 1) * l
+    let r := (a + Real.sqrt (a ^ 2 + 4 * b)) / 2
+    topEigenvalue G = r → r < (G.maxDegree : ℝ) →
+    ∀ u : V,
+      let A := G.neighborFinset u
+      let B := outside G u
+      let e := crossEdges G A B
+      (∑ v ∈ A, ((G.degree v : ℝ) - k - 1)) = e ∧
+      (∑ v ∈ A, ((G.neighborFinset v ∩ B).card : ℝ)) = e ∧
+      (∑ v ∈ A, ((G.neighborFinset v ∩ A).card : ℝ)) = e ∧
+      e = (n - (G.degree u : ℝ) - 1) * l
 
 end Audit.A3835s55
