@@ -171084,10 +171084,9 @@
      "output": "d=1, demanded parts q=d+1=2\nS = (x in R^1 : |x| < 1/2) = (-1/2, 1/2)\ndiam(S) = sup(S)-inf(S) = 1/2 - (-1/2) = 1 exactly\ndistances in S approach 1: dist = 1 - 2/(n+2) for points in S\n1/2 is a limit of points of S, so 1/2 is in closure(S)=[-1/2,1/2]\nbut 1/2 is not in S, so S is not closed\nfinite union of closed sets is closed, so S cannot be a union of 2 closed sets\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\n# Counterexample in R^1 to the printed Problem 1:\n# S = open interval (-1/2, 1/2), of diameter 1.\n# A partition into finitely many ambient-closed sets would make S closed,\n# but S is not closed: +/-1/2 lie in its closure but not in S.\n\nd = 1\nq = d + 1                 # number of parts demanded by the statement\nradius = Fraction(1, 2)\nlo_bound = -radius        # infimum of S\nhi_bound = radius         # supremum of S\n\ndef in_S(x: Fraction) -> bool:\n    return abs(x) < radius\n\ndef in_closure(x: Fraction) -> bool:\n    # closure of (-1/2, 1/2) in R is [-1/2, 1/2]\n    return abs(x) <= radius\n\ndef left_point(n: int) -> Fraction:\n    return lo_bound + Fraction(1, n + 2)\n\ndef right_point(n: int) -> Fraction:\n    return hi_bound - Fraction(1, n + 2)\n\n# Exact diameter computation.\n# Every point of S lies strictly between -1/2 and 1/2, so every distance\n# in S is < 1, hence diam(S) <= 1. Points of S approach both bounds,\n# giving distance 1 - 2/(n+2) -> 1, hence diam(S) >= 1. Thus diam(S)=1.\ndiameter = hi_bound - lo_bound\nassert diameter == 1\nassert q == 2\n\nfor n in (1, 2, 5, 10, 100, 10000):\n    a = left_point(n)\n    b = right_point(n)\n    assert in_S(a) and in_S(b)\n    dist = b - a\n    assert dist == 1 - Fraction(2, n + 2)\n    assert dist < 1\n    # right_point(n) -> 1/2 exactly, with error 1/(n+2)\n    assert hi_bound - b == Fraction(1, n + 2)\n\n# For any positive rational eps, a term of the sequence is within eps\n# of the endpoint 1/2: choose n with 1/(n+2) < eps by integer arithmetic.\ndef witness_within(eps: Fraction) -> int:\n    # smallest n >= 0 with eps*(n+2) > 1\n    n = eps.denominator // eps.numerator + 1\n    assert eps * (n + 2) > 1\n    assert Fraction(1, n + 2) < eps\n    return n\n\nassert witness_within(Fraction(1, 1000)) >= 0\n\n# The endpoint 1/2 (and -1/2) is in the closure but not in S.\nfor endpoint in (Fraction(1, 2), Fraction(-1, 2)):\n    assert not in_S(endpoint)\n    assert in_closure(endpoint)\n\n# Interior sample points are in S; this is only sanity checking.\nfor x in (Fraction(0), Fraction(1, 3), Fraction(-1, 3)):\n    assert in_S(x) and in_closure(x)\n\n# If S were a union of q=2 ambient-closed sets, S would be closed\n# (finite union of closed sets is closed), i.e. closure(S) = S.\n# But 1/2 witnesses closure(S) != S. Contradiction.\n# Hence no such partition into 2 closed parts exists, regardless of\n# the additional diameter-<1 and disjointness requirements.\nclosure_equals_S = all(in_S(x) == in_closure(x)\n                       for x in (Fraction(0), Fraction(1, 2), Fraction(-1, 2)))\nassert not closure_equals_S\n\nprint(f\"d={d}, demanded parts q=d+1={q}\")\nprint(\"S = (x in R^1 : |x| < 1/2) = (-1/2, 1/2)\")\nprint(f\"diam(S) = sup(S)-inf(S) = {hi_bound} - ({lo_bound}) = {diameter} exactly\")\nprint(\"distances in S approach 1: dist = 1 - 2/(n+2) for points in S\")\nprint(\"1/2 is a limit of points of S, so 1/2 is in closure(S)=[-1/2,1/2]\")\nprint(\"but 1/2 is not in S, so S is not closed\")\nprint(\"finite union of closed sets is closed, so S cannot be a union of 2 closed sets\")\nprint(\"CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "原文第1页 Problem 1 是 Borsuk 猜想的提问。Kahn–Kalai 的论文自身即给出该猜想的反例；本文正式定义 f(d) 时也没有要求各划分片为环境空间中的闭集。开区间的 Lean 证伪是另一种字面解读，不能作为这篇论文已证明结论的错误公示。",
     "at": "2026-12-12T13:31:08Z",
-    "passed": true,
-    "publish_at": "2026-12-12T13:31:08Z",
+    "passed": false,
     "two_level": {
      "severity": "笔误",
      "agree": false,
@@ -171113,9 +171112,42 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
-   }
+    "public": false,
+    "step": "gate_failed"
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:17:16Z",
+     "kind": "withdraw_public",
+     "note": "原文第1页 Problem 1 是 Borsuk 猜想的提问。Kahn–Kalai 的论文自身即给出该猜想的反例；本文正式定义 f(d) 时也没有要求各划分片为环境空间中的闭集。开区间的 Lean 证伪是另一种字面解读，不能作为这篇论文已证明结论的错误公示。",
+     "sources": [
+      "https://arxiv.org/pdf/math/9307229v1#page=1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "原文标题、摘要、Problem 1 的疑问句及其后正式 f(d) 定义清楚区分问题与作者的定理。开区间不能由有限个环境闭集覆盖只反驳额外的闭集解读，作者论文自己驳倒 Borsuk 猜想。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "fidelity": "ambiguous",
+       "counterexample": "valid",
+       "assertion": "disproved_by_paper",
+       "reason": "首先，Problem 1 是以疑问句（“Is it true that...”）引出的 Borsuk 猜想，而非论文主张的结论，且整篇论文（标题即为“A Counterexample to Borsuk's Conjecture”）正是通过构造反例与 Theorem 1 明确否证该猜想，因此反例并不构成论文错误。其次，原文表述存在歧义：Problem 1 字面虽出现“closed sets”，但紧接着定义 f(d) 为将 ℝᵈ 中直径为 1 的集合划分为直径小于 1 的子集所需最少份数（未要求闭性），并称该猜想在 d = 2, 3 时已被证明；而 Lean 命题 claim_1 将其字面形式化为环境空间 ℝᵈ 中的闭集且两两不交，使命题在 d = 1 时即因拓扑闭性或连通性平凡失效，偏离了论文实际讨论的 Borsuk 猜想原意。不过就 Lean 命题 claim_1 本身而言，refute_claim_1 给出的反证在数学上是成立的。",
+       "source_location": "Section 1 (Introduction), Problem 1 (Borsuk), PDF p. 1",
+       "evidence": "Lean 反例取 d = 1 与开球 S = B(0, 1/2) ⊂ ℝ¹（对应开区间 (-1/2, 1/2)），其直径 diam(S) = 2·(1/2) = 1。若存在环境空间 ℝ¹ 中的闭集 P₀, P₁ 满足 S = P₀ ∪ P₁，则有限个闭集之并 S 必在 ℝ¹ 中闭，故 cl(S) = S；然而 cl(B(0, 1/2)) = closedBall(0, 1/2) 含球面点 x（‖x‖ = 1/2），且 x ∉ B(0, 1/2)，矛盾。该反例完全依赖“Pᵢ 在环境空间中闭”的字面解读；原文同一 Problem 环境中随后定义 f(d) 时略去了“closed”，且断言 d = 2, 3 情形已获证，与 d = 1 即因环境闭性不成立冲突。",
+       "impact": "对论文核心结论与论证没有任何影响：论文旨在否证 Borsuk 猜想，且主定理 Theorem 1（对充分大的 d 有 f(d) ≥ (1.2)^√d）及 Section 3 的显式维数反例均针对不带闭性限制的划分函数 f(d) 给出，比带有闭集限制的情形更强。"
+      }
+     ],
+     "previous_publication": {
+      "passed": true,
+      "publish_at": "2026-12-12T13:31:08Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A2546.claim_2": {
    "id": "A2546.claim_2",
@@ -238898,7 +238930,7 @@
    "label": "Equation (1) (Erdos-Stone-Simonovits asymptotic, as quoted)",
    "original": "ex(n,L) = (1-1/p)·choose(n,2) + o(n^2) as n→∞, where p+1 = min{χ(F) : F in L}.",
    "plain": "ex(n,L) 以 exVal 的 sSup 写原文 largest size（定义域内该集合非空有界，sSup 即最大值）；类 L 与 minχ=p+1 的编码同 claim_4，p≥1 由 (1-1/p) 隐含；差为 o(n²) 以 Asymptotics.IsLittleO atTop 写。",
-   "status": "refuted",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -238919,7 +238951,20 @@
      "nv": true
     }
    ],
-   "reports": [],
+   "reports": [
+    {
+     "user": "desk-ai",
+     "issue": 2738,
+     "at": "2026-12-18T12:17:16Z",
+     "status": "accepted",
+     "auto": true,
+     "note": "论文第1节式(1)之前明确定义 L-free 为不含同构于 L 成员的普通子图。Mathlib SimpleGraph.Embedding（↪g）要求邻接当且仅当，像是诱导子图；Lean exVal 错把普通子图禁用写成诱导子图禁用。对 P₃，普通子图禁用等价于最大度≤1，故 ex(n,{P₃})=⌊n/2⌋，完全图 n≥3 不满足原文前提。原反例无效。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2026-12-18T12:17:17Z"
+     }
+    }
+   ],
    "result": {
     "kind": "refute",
     "user": "desk-ai",
@@ -238996,9 +239041,45 @@
    "split_tries": 1,
    "view": {
     "equiv": true,
-    "confirmed": true,
-    "public": true,
-    "step": "done"
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:17:16Z",
+     "kind": "misformal",
+     "note": "论文第1节式(1)之前明确定义 L-free 为不含同构于 L 成员的普通子图。Mathlib SimpleGraph.Embedding（↪g）要求邻接当且仅当，像是诱导子图；Lean exVal 错把普通子图禁用写成诱导子图禁用。对 P₃，普通子图禁用等价于最大度≤1，故 ex(n,{P₃})=⌊n/2⌋，完全图 n≥3 不满足原文前提。原反例无效。",
+     "sources": [
+      "https://arxiv.org/pdf/1501.03129v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "exVal 使用诱导图嵌入作为禁止条件，求最大诱导 P₃-free 图的边数。",
+       "note": "论文第1节式(1)之前明确定义 L-free 为不含同构于 L 成员的普通子图。Mathlib SimpleGraph.Embedding（↪g）要求邻接当且仅当，像是诱导子图；Lean exVal 错把普通子图禁用写成诱导子图禁用。对 P₃，普通子图禁用等价于最大度≤1，故 ex(n,{P₃})=⌊n/2⌋，完全图 n≥3 不满足原文前提。原反例无效。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "verdict": "problem",
+       "checklist": {},
+       "readback": "ecount G 为有限简单图 G 的边数；exVal L n 为所有不含 L 中任何图 F 作为诱导子图（即不存在图嵌入 F.2 ↪g G）的 n 阶简单图 G 的最大边数。claim_12 断言：对任意有限简单图族 L 与整数 p ≥ 1，若 L 中图均不可 p-染色且存在可 (p+1)-染色的图，则当 n → ∞ 时，exVal L n - (1 - 1/p)·C(n,2) = o(n²)。",
+       "note": "论文第 1 节引用 Erdős–Simonovits 定理式 (1) 时，明确将 L-free 定义为不含同构于 L 中任一成员的“子图”（subgraph），在 Mathlib 中应对应存在单射图同态（∃ f : F.2 →g G, Function.Injective f）；而 Lean 形式化 exVal 错误使用了 SimpleGraph.Embedding（F.2 ↪g G），其像为诱导子图（induced subgraph）。该见证对改变后的 Lean 命题确为有效反例，但对论文原式 (1) 不构成反例（通常子图意义下对 p ≥ 1 式 (1) 成立）。"
+      }
+     ]
+    }
+   ],
+   "ai_misformal": {
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2026-12-18T12:17:17Z",
+    "note": "论文第1节式(1)之前明确定义 L-free 为不含同构于 L 成员的普通子图。Mathlib SimpleGraph.Embedding（↪g）要求邻接当且仅当，像是诱导子图；Lean exVal 错把普通子图禁用写成诱导子图禁用。对 P₃，普通子图禁用等价于最大度≤1，故 ex(n,{P₃})=⌊n/2⌋，完全图 n≥3 不满足原文前提。原反例无效。；论文第 1 节引用 Erdős–Simonovits 定理式 (1) 时，明确将 L-free 定义为不含同构于 L 中任一成员的“子图”（subgraph），在 Mathlib 中应对应存在单射图同态（∃ f : F.2 →g G, Function.Injective f）；而 Lean 形式化 exVal 错误使用了 SimpleGraph.Embedding（F.2 ↪g G），其像为诱导子图（induced subgraph）。该见证对改变后的 Lean 命题确为有效反例，但对论文原式 (1) 不构成反例（通常子图意义下对 p ≥ 1 式 (1) 成立）。"
    }
   },
   "A2738.claim_13": {
@@ -295743,10 +295824,9 @@
      "output": "Left vertices: 24, right vertices: 24\nEdges: 42\nMax left degree: 4, max right degree: 4\nDelta(G) = 4\nDelta(G)+1 = 5\n  colour None: 6 edges\n  colour 0: 6 edges\n  colour 1: 6 edges\n  colour 2: 6 edges\n  colour 3: 6 edges\n  colour 4: 6 edges\n  colour 5: 6 edges\nMinimum edges per colour: 6\nHypothesis '> Delta+1 edges of each colour' holds: True\n'none' edges: [((0, 0), (0, 0)), ((1, 0), (1, 0)), ((2, 0), (2, 0)), ((3, 0), (3, 0)), ((4, 0), (4, 0)), ((5, 0), (5, 0))]\nRainbow matchings using all 7 colours: 0\nExplanation: Delta+1 = 5 < 6 edges of each colour, so the hypothesis is met,\nbut a 'none' edge ((b,0),(b,0)) blocks every 'some b' edge, which must use\n(b,0) on at least one side; hence no matching can use all colours.\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the counterexample to Conjecture 9\n(Aharoni, Barat, Wanless) as printed in the concluding remarks\nof arXiv:1711.00429v3, p. 5:\n\n    Let G be a bipartite graph with > Delta(G)+1 edges of each colour.\n    Then G has a rainbow matching using every colour.\n\nInstance (from the Lean refutation, transcribed):\n  Left and right parts are both  V = Fin 6 x Fin 4.\n  An edge (x,y), x=(i,a), y=(j,b), is present iff\n      i = j  and  (a = 0 or b = 0).\n  Its colour in Option (Fin 6) is\n      none       if a = 0 and b = 0,\n      some i     otherwise (then necessarily i = j).\n\nWe verify exactly, by enumeration:\n  * Delta(G) = 4,\n  * every colour occurs 6 > 4+1 times,\n  * no matching uses one edge of every colour.\n\"\"\"\nfrom itertools import product\nfrom collections import Counter, defaultdict\n\n# Vertices: (group i in 0..5, index a in 0..3)\nV = [(i, a) for i in range(6) for a in range(4)]\n\ndef has_edge(x, y):\n    return x[0] == y[0] and (x[1] == 0 or y[1] == 0)\n\ndef colour(x, y):\n    # None represents the colour \"none\"; integers 0..5 represent some i\n    if x[1] == 0 and y[1] == 0:\n        return None\n    return x[0]\n\nedges = [(x, y) for x in V for y in V if has_edge(x, y)]\n\n# Degrees on both sides (G is bipartite between left copy and right copy)\nleft_deg = {x: sum(1 for y in V if has_edge(x, y)) for x in V}\nright_deg = {y: sum(1 for x in V if has_edge(x, y)) for y in V}\nDelta = max(list(left_deg.values()) + list(right_deg.values()))\n\ncolours = [None, 0, 1, 2, 3, 4, 5]\ncolour_count = Counter(colour(x, y) for (x, y) in edges)\n\nprint(f\"Left vertices: {len(V)}, right vertices: {len(V)}\")\nprint(f\"Edges: {len(edges)}\")\nprint(f\"Max left degree: {max(left_deg.values())}, max right degree: {max(right_deg.values())}\")\nprint(f\"Delta(G) = {Delta}\")\nprint(f\"Delta(G)+1 = {Delta+1}\")\nfor c in colours:\n    print(f\"  colour {c!r}: {colour_count[c]} edges\")\nmin_colour_count = min(colour_count[c] for c in colours)\nprint(f\"Minimum edges per colour: {min_colour_count}\")\nhypothesis = all(colour_count[c] > Delta + 1 for c in colours)\nprint(f\"Hypothesis '> Delta+1 edges of each colour' holds: {hypothesis}\")\n\n# Direct structural reason no full rainbow matching exists:\n# A 'none' edge must be ((b,0),(b,0)) for some b.\n# A 'some b' edge lies in group b, is not both-zero, hence uses\n# (b,0) on the left or on the right (in fact exactly one side is 0).\n# Both would clash with the 'none' edge at (b,0).\nnone_edges = [(x, y) for (x, y) in edges if colour(x, y) is None]\nprint(f\"'none' edges: {none_edges}\")\n\n# Exhaustive exact search for a rainbow matching using every colour.\nedges_by_colour = defaultdict(list)\nfor e in edges:\n    edges_by_colour[colour(e[0], e[1])].append(e)\n\nsearch_order = colours[:]  # None first prunes immediately\nsolutions = []\n\ndef backtrack(idx, used_left, used_right, chosen):\n    if len(solutions) >= 1:\n        return\n    if idx == len(search_order):\n        solutions.append(list(chosen))\n        return\n    c = search_order[idx]\n    for (x, y) in edges_by_colour[c]:\n        if x not in used_left and y not in used_right:\n            used_left.add(x); used_right.add(y); chosen.append((x, y))\n            backtrack(idx + 1, used_left, used_right, chosen)\n            chosen.pop(); used_left.remove(x); used_right.remove(y)\n            if solutions:\n                return\n\nbacktrack(0, set(), set(), [])\nprint(f\"Rainbow matchings using all {len(colours)} colours: {len(solutions)}\")\nif solutions:\n    print(\"Example:\", solutions[0])\n\nif hypothesis and not solutions:\n    print(\"Explanation: Delta+1 = 5 < 6 edges of each colour, so the hypothesis is met,\")\n    print(\"but a 'none' edge ((b,0),(b,0)) blocks every 'some b' edge, which must use\")\n    print(\"(b,0) on at least one side; hence no matching can use all colours.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "原文第5页 Conjecture 9 引自 Aharoni、Barát、Wanless。Pokrovskiy–Sudakov 随后明确给出修改后的构造来反驳这个猜想，本文从未宣称它成立。Lean 的有限反例有数学价值，但不能计为该论文的错误公示。",
     "at": "2026-12-13T13:32:46Z",
-    "passed": true,
-    "publish_at": "2026-12-16T07:21:07Z",
+    "passed": false,
     "two_level": {
      "severity": "笔误",
      "agree": false,
@@ -295773,12 +295853,45 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": true,
-    "step": "done"
+    "public": false,
+    "step": "gate_failed"
    },
    "recompute_tries": 1,
    "split_tries": 4,
-   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "rejudge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）",
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:17:16Z",
+     "kind": "withdraw_public",
+     "note": "原文第5页 Conjecture 9 引自 Aharoni、Barát、Wanless。Pokrovskiy–Sudakov 随后明确给出修改后的构造来反驳这个猜想，本文从未宣称它成立。Lean 的有限反例有数学价值，但不能计为该论文的错误公示。",
+     "sources": [
+      "https://arxiv.org/pdf/1711.00429v3#page=5"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "reason": "原文 Conjecture 9 后说明通过删除方阵两条对角线即可改成反例，并在本节结束再次指出本文构造能够驳倒 Conjecture 9。该猜想不是论文作者声称成立的结果。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "fidelity": "faithful",
+       "counterexample": "valid",
+       "assertion": "disproved_by_paper",
+       "reason": "Lean 命题忠实形式化了 Conjecture 9（有限二部图上以 d ≥ Δ(G) 刻画最大度，故 > d + 1 等价于 > Δ(G) + 1），且 Lean 给出的 48 顶点反例完全有效：图由 6 个同构的 4×4 连通分支构成，每个分支是仅保留与中心 (i, 0)_L 或 (i, 0)_R 相连之边的双星图，最大度 Δ(G) = 4，每种颜色恰有 6 > 4 + 1 条边，但任何覆盖颜色 none 的匹配都会堵死对应分支上唯一剩余颜色 some b 的全部边。不过，Conjecture 9 是论文引述他人后在同一段正文立即构造反例予以否定的猜想（disproved_by_paper），因此该反例并不构成论文中的错误。",
+       "source_location": "Concluding remarks 第 3 项，Conjecture 9（Conjecture_noncomplete，引用自 Aharoni–Barát–Wanless [2]），第 5 页",
+       "evidence": "取 L = R = Fin 6 × Fin 4，C = Option (Fin 6)，d = 4，grG x y := x.1 = y.1 ∧ (x.2 = 0 ∨ y.2 = 0)。每顶点度数：坐标为 (i, 0) 者度为 4，(i, 1..3) 者度为 1，故 Δ(grG) = 4 ≤ d。边数统计：grC 将 6 条 ((i, 0), (i, 0)) 染为 none，将每个分支 b 的其余 6 条边 ((b, 1..3), (b, 0)) 与 ((b, 0), (b, 1..3)) 染为 some b，共 7 色，每色均有 6 > 4 + 1 = 5 条边。若存在彩虹匹配 m，设 m(none) = ((b, 0), (b, 0))，则颜色 some b 的每条边 e 均满足 e.1 = (b, 0) 或 e.2 = (b, 0)，必与 m(none) 共享左端点或右端点，矛盾。同时论文原文紧接 Conjecture 9 后写明：'modify the construction slightly to actually get a counterexample' 及 'our constructions can disprove Conjecture_noncomplete'。",
+       "impact": "无需修正，对论文核心论证没有任何负面影响。论文自身已在 Concluding remarks 中通过修改 Theorem 2 的方阵构造否定了 Conjecture 9，Lean 提供的 48 顶点初等反例进一步印证了该猜想不成立，论文的主定理（Theorem 2）及相关结论完全不受影响。"
+      }
+     ],
+     "previous_publication": {
+      "passed": true,
+      "publish_at": "2026-12-16T07:21:07Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A2924.claim_17": {
    "id": "A2924.claim_17",
@@ -319472,7 +319585,7 @@
     "tries": 1
    },
    "frozen_at": "2026-12-13T10:12:37Z",
-   "severity": "轻微",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -319512,16 +319625,22 @@
    },
    "judge_tries": 1,
    "judge": {
-    "severity": "轻微",
+    "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
-      "severity": "轻微",
-      "reason": "In Section 3 (“Further Remark”) of *On degenerate gamma functions*, formula (3.5) divides the rotated Hankel-contour integral by \\(2\\sin(\\pi s)\\) without excluding integer \\(s\\). The formalisation is refuted at, for example, \\(l=1/2\\), \\(s=1\\): the hypotheses hold, but \\(\\sin\\pi=0\\), precisely matching the paper’s own observation that the unnormalised contour integral vanishes at positive integers. Adding the hypothesis \\(\\sin(\\pi s)\\ne0\\) repairs this boundary case without affecting the meromorphic continuation, difference formula, integer values, or degenerate beta results; the main theorem is not undermined.",
-      "provider": "step",
-      "model": "step-5"
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "第3节(3.4)紧接着明确指出围道积分在正整数消失、归一化后的函数作亚纯延拓。(3.5)仅由 z↦−z 变换得来。在解析延拓语境下 s=1 的可去奇点取极限即可得到原值，普通分式遗漏非整数限制是局部书写问题。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "论文第 3 节开头仅假设 0 < λ < 1 且 0 < Re(s) < 1/λ，在推导式 (3.4) 时除以 2i sin(π s) 并经变量代换 z ↦ -z 得到式 (3.5)，但均未附加 s ∉ ℤ（或 sin(π s) ≠ 0）的条件。对任意 λ ∈ (0, 1)，s = 1 恒在带域 0 < Re(s) < 1/λ 内，此时 sin(π s) = 0 且围道积分为 0，按普通分式理解的右端未定义（0/0，在 Lean 中求值为 0），而左端 λ^s Γ_λ(s) ≠ 0。由于论文在式 (3.4) 之后已明确指出该积分在 s = 1, 2, 3, … 处为零并由此给出解析延拓，漏写 s ∉ ℤ 属原文上下文直接支持修正的局部笔误。 仅需在式 (3.4) 和式 (3.5) 中补充条件 s ∉ ℤ（并说明正整数处取解析延拓极限），这一局部修正完全符合原文式 (3.4) 后的说明，不影响第 2 节的主要定理与论文核心结论。"
      }
     ],
     "scale": 3,
@@ -319534,17 +319653,59 @@
      "output": "lambda = 1/2, s = 1, 1/lambda = 2\nstrip condition 0 < s < 1/lambda holds: True\nGamma_lambda(1) = 2  (also 1/(1-lambda) = 2)\nLHS lambda^s * Gamma_lambda(s) = 1\n  int_(r=1/10)^R=10 dt/(1+t)^2 = 9/11  (~ J=1 as r->0, R->infty)\n  int_(r=1/100)^R=100 dt/(1+t)^2 = 99/101  (~ J=1 as r->0, R->infty)\n  int_(r=1/1000)^R=1000 dt/(1+t)^2 = 999/1001  (~ J=1 as r->0, R->infty)\nreal integral J = int_0^infty t^(s-1)/(1+t)^(1/lambda) dt = 1\nHankel integral I (rays cancel for s=1, small arc -> 0) = 0\nsin(pi*s) = 0, so denominator 2*sin(pi*s) = 0\nRHS of (3.5) is i/(2*sin(pi*s)) * I = i/0 * 0, which is undefined (division by zero).\nBut LHS = 1 is a well-defined nonzero number, while the claimed\nequality requires 2*sin(pi*s) != 0. Hence the printed statement fails here.\nCONFIRMED\n",
      "script": "from fractions import Fraction\n\n# Paper definitions (Sections 1-3):\n#   Gamma_lambda(s) = lambda^(-s) * Gamma(s) * Gamma(1/lambda - s) / Gamma(1/lambda)\n#   for 0 < Re(s) < 1/lambda, 0 < lambda < 1.\n# Counterexample instance from the Lean refutation of claim_36:\n#   lambda = 1/2, s = 1.  This lies in the strip 0 < 1 < 2.\n\nlam = Fraction(1, 2)\ns = Fraction(1, 1)\ninv_lam = 1 / lam  # 2\n\nassert 0 < lam < 1\nassert 0 < s < inv_lam\n\n# Exact Gamma values at positive integers: Gamma(n) = (n-1)!\ndef gamma_int(n: int) -> Fraction:\n    assert n > 0\n    result = Fraction(1, 1)\n    for k in range(2, n):\n        result *= k\n    return result  # (n-1)!\n\n# Gamma_lambda(1) = lambda^(-1) * Gamma(1) * Gamma(2-1) / Gamma(2)\ngamma_lambda_1 = (lam ** -1) * gamma_int(1) * gamma_int(int(inv_lam - s)) / gamma_int(int(inv_lam))\n\n# Left-hand side of (3.5): lambda^s * Gamma_lambda(s)\nlhs = (lam ** s) * gamma_lambda_1\n\nprint(f\"lambda = {lam}, s = {s}, 1/lambda = {inv_lam}\")\nprint(f\"strip condition 0 < s < 1/lambda holds: {0 < s < inv_lam}\")\nprint(f\"Gamma_lambda(1) = {gamma_lambda_1}  (also 1/(1-lambda) = {1/(1-lam)})\")\nprint(f\"LHS lambda^s * Gamma_lambda(s) = {lhs}\")\n\n# Hankel integral I = int_{+infinity}^{+0} (-z)^(s-1) / (1+z)^(1/lambda) dz\n# along the negative real axis, encircling 0 counter-clockwise.\n# The two rays contribute the factors exp(-i*pi*s) and exp(+i*pi*s)\n# times the real integral J = int_0^infty t^(s-1)/(1+t)^(1/lambda) dt.\n# The small circle of radius r contributes a factor r^s -> 0 as r -> 0+ (s=1).\n#\n# Here s-1 = 0 and 1/lambda = 2, so J = int_0^infty dt/(1+t)^2.\n# Antiderivative: -1/(1+t); hence int_r^R = 1/(1+r) - 1/(1+R) -> 1 as r->0, R->infty.\nfor r_num, r_den, R in [(1, 10, 10), (1, 100, 100), (1, 1000, 1000)]:\n    r = Fraction(r_num, r_den)\n    ray = Fraction(1, 1) / (1 + r) - Fraction(1, 1) / (1 + R)\n    print(f\"  int_(r={r})^R={R} dt/(1+t)^2 = {ray}  (~ J=1 as r->0, R->infty)\")\n\nJ = Fraction(1, 1)  # exact value of the real integral above\n\n# For integer s=1: exp(i*pi*s) = exp(-i*pi*s) = -1, so the two ray\n# contributions cancel exactly, and the small arc tends to 0.\n# Hence the Hankel integral I = 0 exactly.\nhankel_integral = Fraction(0, 1)\nprint(f\"real integral J = int_0^infty t^(s-1)/(1+t)^(1/lambda) dt = {J}\")\nprint(f\"Hankel integral I (rays cancel for s=1, small arc -> 0) = {hankel_integral}\")\n\n# Right-hand side of (3.5): i / (2 sin(pi s)) * I\n# sin(pi * s) for integer s is exactly 0 (sin(pi) = 0).\n# We record sin(pi*s) exactly as the integer 0, using Fraction arithmetic\n# on the integer s rather than floating-point pi.\nassert s.denominator == 1  # s is an integer\nsin_pi_s = Fraction(0, 1)  # sin(pi * n) = 0 for every integer n\ndenominator = 2 * sin_pi_s\n\nprint(f\"sin(pi*s) = {sin_pi_s}, so denominator 2*sin(pi*s) = {denominator}\")\n\nif denominator == 0:\n    print(\"RHS of (3.5) is i/(2*sin(pi*s)) * I = i/0 * 0, which is undefined (division by zero).\")\n    print(f\"But LHS = {lhs} is a well-defined nonzero number, while the claimed\")\n    print(\"equality requires 2*sin(pi*s) != 0. Hence the printed statement fails here.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "λ=1/2、s=1 时，(3.5) 普通分式的分子和分母均为0，直接相除无意义。原文紧前 (3.4) 已说明正整数处积分消失且比值作亚纯延拓；应在普通分式写 s∉ℤ 或说明可去奇点取极限。解析延拓与其他结论不受影响。",
     "at": "2026-12-15T13:51:30Z",
     "passed": true,
-    "publish_at": "2026-12-15T13:51:30Z"
+    "publish_at": "2026-12-15T13:51:30Z",
+    "rejudged_at": "2026-12-18T12:17:16Z"
    },
    "view": {
     "equiv": true,
     "confirmed": true,
     "public": true,
     "step": "done"
-   }
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:17:16Z",
+     "kind": "severity",
+     "note": "原文已明确正整数处围道积分为零，并在讨论解析延拓。普通分式的非整数条件属于显示公式中的局部省略。",
+     "sources": [
+      "https://arxiv.org/pdf/2003.00398v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "笔误",
+       "reason": "第3节(3.4)紧接着明确指出围道积分在正整数消失、归一化后的函数作亚纯延拓。(3.5)仅由 z↦−z 变换得来。在解析延拓语境下 s=1 的可去奇点取极限即可得到原值，普通分式遗漏非整数限制是局部书写问题。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "笔误",
+       "reason": "论文第 3 节开头仅假设 0 < λ < 1 且 0 < Re(s) < 1/λ，在推导式 (3.4) 时除以 2i sin(π s) 并经变量代换 z ↦ -z 得到式 (3.5)，但均未附加 s ∉ ℤ（或 sin(π s) ≠ 0）的条件。对任意 λ ∈ (0, 1)，s = 1 恒在带域 0 < Re(s) < 1/λ 内，此时 sin(π s) = 0 且围道积分为 0，按普通分式理解的右端未定义（0/0，在 Lean 中求值为 0），而左端 λ^s Γ_λ(s) ≠ 0。由于论文在式 (3.4) 之后已明确指出该积分在 s = 1, 2, 3, … 处为零并由此给出解析延拓，漏写 s ∉ ℤ 属原文上下文直接支持修正的局部笔误。 仅需在式 (3.4) 和式 (3.5) 中补充条件 s ∉ ℤ（并说明正整数处取解析延拓极限），这一局部修正完全符合原文式 (3.4) 后的说明，不影响第 2 节的主要定理与论文核心结论。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": true,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "In Section 3 (“Further Remark”) of *On degenerate gamma functions*, formula (3.5) divides the rotated Hankel-contour integral by \\(2\\sin(\\pi s)\\) without excluding integer \\(s\\). The formalisation is refuted at, for example, \\(l=1/2\\), \\(s=1\\): the hypotheses hold, but \\(\\sin\\pi=0\\), precisely matching the paper’s own observation that the unnormalised contour integral vanishes at positive integers. Adding the hypothesis \\(\\sin(\\pi s)\\ne0\\) repairs this boundary case without affecting the meromorphic continuation, difference formula, integer values, or degenerate beta results; the main theorem is not undermined.",
+        "provider": "step",
+        "model": "step-5"
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-15T13:51:30Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A3034.claim_37": {
    "id": "A3034.claim_37",
@@ -346001,7 +346162,7 @@
     }
    },
    "frozen_at": "2026-12-13T09:19:41Z",
-   "severity": "轻微",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -346048,16 +346209,22 @@
    },
    "judge_tries": 1,
    "judge": {
-    "severity": "轻微",
+    "severity": "笔误",
     "agree": true,
     "tiebreak": false,
-    "single": true,
+    "single": false,
     "reasons": [
      {
-      "severity": "轻微",
-      "reason": "Lemma 14 (preshiftH, \"If G ≅ H then σ_{i,j}^{-1}(G) ≅ H\") is stated for arbitrary preimages, and the Lean refutation of claim_27 exploits exactly this: replacing {1,2} by {2,4} in the shifted Hilton–Milner family modelH 5 2 gives a non-intersecting family whose (4,1)-shift is modelH 5 2, so the unrestricted preimage claim fails. The paper's own proof implicitly uses intersectingness (e.g. \"Because W∩Z'=∅ it must be that W'∈G'\"), and every application in the Hilton–Milner proof concerns intersecting families; adding the hypothesis 'F intersecting' repairs it, as the Lean proof of claim_16 (and claim_15 for K) shows. The main theorems are unaffected: the Lean development still proves the EKR bound/uniqueness (claim_11) and the full Hilton–Milner bound and extremal characterization (claim_17,",
-      "provider": "strong",
-      "model": "qwen4-max"
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "第4节 Hilton–Milner 证明起始的 F 明确相交，移位保持相交性质。Lemma 14 的局部表述未重申原像相交，实际证明中由两个集合不交推出其中之一不能同时属于原像，清楚使用该条件。故只是引理陈述省略语境条件。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "引理 14 的字面陈述仅写“若 𝒢 ≅ ℋ 则 σ_{i,j}⁻¹(𝒢) ≅ ℋ”，未对原像集族 F = σ_{i,j}⁻¹(𝒢) 添加“相交族（intersecting）”假设（对比同文引理 9、引理 12 均显式写明了 intersecting 与 r < n/2）。Lean 命题忠实对应了该无相交限制的原像陈述，并在第 4 节环境下补入了 2 ≤ r、2r < n 与 F ⊆ 𝒫_r([1, n])。在不限制 F 相交时，可将一个本含 j 的集合拉回为不含 j 而含 i 的集合，使其与 𝒢 中保留下来的某个集合不交，从而得到非相交原像 F，必不同构于 ℋ。 在引理 14 的原文证明中，Case 4、Case 5 与 Case 6 均显式利用了原像 𝒢′ 的相交性（由两集不交推出另一集必在 𝒢′ 中）及 n > 2r；且在定理 11（Hilton–Milner 定理）的主证明中，初始集族 ℱ 为相交族且由 Fact 2(3) 每次移位保持相交性。在引理 14 陈述中补回“对 r-均匀相交族（及 2 ≤ r < n/2）的预像”这一局部修正完全受原文证明与意图支持，修复后定理 11 及其证明完全不受影响。"
      }
     ],
     "scale": 3,
@@ -346070,11 +346237,53 @@
      "output": "n=5 r=2 i=4 j=1\nG = H = {[1, 2], [1, 3], [2, 3]}\n|G| = 3\nOK   A0={1,2} in G\nOK   B0={2,4} not in G\nOK   C0={1,3} in G and C0 != A0\nOK   sigma_{4,1}(B0) = {1,2} = A0\nF = (G minus A0) union B0 = {[1, 3], [2, 3], [2, 4]}\n|F| = 3\nOK   F is 2-uniform on [5]\nsigma_{4,1}(F) = {[1, 2], [1, 3], [2, 3]}\nOK   sigma_{4,1}(F) = G = H, so F is a preimage of H\nF intersecting = False, disjoint witness = (frozenset({2, 4}), frozenset({1, 3}))\nB0 intersect C0 = [], B0 in F = True, C0 in F = True\nH intersecting = True\nOK   B0,C0 in F and disjoint\nOK   H is intersecting\nOK   F is NOT intersecting\npermutations pi of [5] with pi(F)=H: 0\nOK   no permutation maps F to H (not isomorphic)\nExplanation: sigma_{4,1}(F)=H, yet F contains the disjoint pair {2,4},{1,3} while H is intersecting; relabelling preserves disjointness, so F is not isomorphic to H. The printed Lemma 14 statement therefore fails for this unrestricted preimage.\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\nfrom itertools import combinations, permutations\n\ndef layer(n, r):\n    return [frozenset(c) for c in combinations(range(1, n + 1), r)]\n\ndef hilton(n, r, z, X):\n    X = frozenset(X)\n    out = {X}\n    for A in layer(n, r):\n        if z in A and (A & X):\n            out.add(A)\n    return out\n\ndef sigma_set(i, j, A):\n    A = frozenset(A)\n    if i in A and j not in A:\n        return frozenset((A - {i}) | {j})\n    return A\n\ndef sigma_family(i, j, F):\n    F = set(F)\n    out = set()\n    for A in F:\n        s = sigma_set(i, j, A)\n        out.add(s if s not in F else A)\n    return out\n\ndef is_intersecting(F):\n    F = list(F)\n    for a in range(len(F)):\n        for b in range(a, len(F)):\n            if not (F[a] & F[b]):\n                return False, (F[a], F[b])\n    return True, None\n\ndef fmt(F):\n    return \"{\" + \", \".join(str(sorted(A)) for A in sorted(F, key=lambda s: sorted(s))) + \"}\"\n\nn, r, i, j = 5, 2, 4, 1\nz, X = 1, frozenset({2, 3})\nG = hilton(n, r, z, X)\nA0 = frozenset({1, 2})\nB0 = frozenset({2, 4})\nC0 = frozenset({1, 3})\n\nprint(\"n=5 r=2 i=4 j=1\")\nprint(\"G = H = \" + fmt(G))\nprint(\"|G| = \" + str(len(G)))\n\nchecks = []\ndef check(name, cond):\n    checks.append(cond)\n    print((\"OK   \" if cond else \"FAIL \") + name)\n\ncheck(\"A0={1,2} in G\", A0 in G)\ncheck(\"B0={2,4} not in G\", B0 not in G)\ncheck(\"C0={1,3} in G and C0 != A0\", C0 in G and C0 != A0)\ncheck(\"sigma_{4,1}(B0) = {1,2} = A0\", sigma_set(i, j, B0) == A0)\n\nF = (G - {A0}) | {B0}\nprint(\"F = (G minus A0) union B0 = \" + fmt(F))\nprint(\"|F| = \" + str(len(F)))\ncheck(\"F is 2-uniform on [5]\", all(len(A) == r and A <= set(range(1, n + 1)) for A in F))\n\nSF = sigma_family(i, j, F)\nprint(\"sigma_{4,1}(F) = \" + fmt(SF))\ncheck(\"sigma_{4,1}(F) = G = H, so F is a preimage of H\", SF == G)\n\nokF, pairF = is_intersecting(F)\nokG, _ = is_intersecting(G)\nprint(\"F intersecting = \" + str(okF) + \", disjoint witness = \" + str(pairF))\nprint(\"B0 intersect C0 = \" + str(sorted(B0 & C0)) + \", B0 in F = \" + str(B0 in F) + \", C0 in F = \" + str(C0 in F))\nprint(\"H intersecting = \" + str(okG))\ncheck(\"B0,C0 in F and disjoint\", B0 in F and C0 in F and not (B0 & C0))\ncheck(\"H is intersecting\", okG)\ncheck(\"F is NOT intersecting\", not okF)\n\ndef apply_perm(perm, Fam):\n    return {frozenset(perm[x - 1] for x in A) for A in Fam}\n\nfound = [p for p in permutations(range(1, n + 1)) if apply_perm(p, F) == G]\nprint(\"permutations pi of [5] with pi(F)=H: \" + str(len(found)))\ncheck(\"no permutation maps F to H (not isomorphic)\", len(found) == 0)\n\nif all(checks):\n    print(\"Explanation: sigma_{4,1}(F)=H, yet F contains the disjoint pair {2,4},{1,3} while H is intersecting; relabelling preserves disjointness, so F is not isomorphic to H. The printed Lemma 14 statement therefore fails for this unrestricted preimage.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "取 n=5、r=2，非相交族 {{2,3},{1,3},{2,4}} 经 4→1 移位变成 H 型相交族。引理14字面缺少原像必须相交的条件；原证明各次移位均在相交族内，补回这一条件后反例不适用，Hilton–Milner 主证明无此缺口。",
     "at": "2026-12-16T03:34:02Z",
     "passed": true,
-    "publish_at": "2026-12-16T03:34:02Z"
-   }
+    "publish_at": "2026-12-16T03:34:02Z",
+    "rejudged_at": "2026-12-18T12:17:16Z"
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:17:16Z",
+     "kind": "severity",
+     "note": "引理14所在的 Hilton–Milner 论证一直处理相交族。单列陈述遗漏该条件，原文证明和正确语境都支持局部补回。",
+     "sources": [
+      "https://arxiv.org/pdf/1609.04714v3"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "笔误",
+       "reason": "第4节 Hilton–Milner 证明起始的 F 明确相交，移位保持相交性质。Lemma 14 的局部表述未重申原像相交，实际证明中由两个集合不交推出其中之一不能同时属于原像，清楚使用该条件。故只是引理陈述省略语境条件。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "笔误",
+       "reason": "引理 14 的字面陈述仅写“若 𝒢 ≅ ℋ 则 σ_{i,j}⁻¹(𝒢) ≅ ℋ”，未对原像集族 F = σ_{i,j}⁻¹(𝒢) 添加“相交族（intersecting）”假设（对比同文引理 9、引理 12 均显式写明了 intersecting 与 r < n/2）。Lean 命题忠实对应了该无相交限制的原像陈述，并在第 4 节环境下补入了 2 ≤ r、2r < n 与 F ⊆ 𝒫_r([1, n])。在不限制 F 相交时，可将一个本含 j 的集合拉回为不含 j 而含 i 的集合，使其与 𝒢 中保留下来的某个集合不交，从而得到非相交原像 F，必不同构于 ℋ。 在引理 14 的原文证明中，Case 4、Case 5 与 Case 6 均显式利用了原像 𝒢′ 的相交性（由两集不交推出另一集必在 𝒢′ 中）及 n > 2r；且在定理 11（Hilton–Milner 定理）的主证明中，初始集族 ℱ 为相交族且由 Fact 2(3) 每次移位保持相交性。在引理 14 陈述中补回“对 r-均匀相交族（及 2 ≤ r < n/2）的预像”这一局部修正完全受原文证明与意图支持，修复后定理 11 及其证明完全不受影响。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "轻微",
+      "agree": true,
+      "tiebreak": false,
+      "single": true,
+      "reasons": [
+       {
+        "severity": "轻微",
+        "reason": "Lemma 14 (preshiftH, \"If G ≅ H then σ_{i,j}^{-1}(G) ≅ H\") is stated for arbitrary preimages, and the Lean refutation of claim_27 exploits exactly this: replacing {1,2} by {2,4} in the shifted Hilton–Milner family modelH 5 2 gives a non-intersecting family whose (4,1)-shift is modelH 5 2, so the unrestricted preimage claim fails. The paper's own proof implicitly uses intersectingness (e.g. \"Because W∩Z'=∅ it must be that W'∈G'\"), and every application in the Hilton–Milner proof concerns intersecting families; adding the hypothesis 'F intersecting' repairs it, as the Lean proof of claim_16 (and claim_15 for K) shows. The main theorems are unaffected: the Lean development still proves the EKR bound/uniqueness (claim_11) and the full Hilton–Milner bound and extremal characterization (claim_17,",
+        "provider": "strong",
+        "model": "qwen4-max"
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-16T03:34:02Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A3081.claim_28": {
    "id": "A3081.claim_28",
@@ -360402,7 +360611,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": true,
+    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -584374,7 +584583,7 @@
     }
    },
    "frozen_at": "2026-12-14T04:32:48Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -584388,29 +584597,22 @@
    "second_redos": 4,
    "judge_tries": 1,
    "judge": {
-    "severity": "实质性",
-    "agree": false,
-    "tiebreak": true,
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
     "single": false,
     "reasons": [
      {
-      "provider": "deepseek",
-      "model": "deepseek-v4.1-flash",
-      "severity": "轻微",
-      "reason": "印刷版 Lemma 8 的断言不成立：对任意 $\\theta\\in\\{6,7,8\\}$ 和任意最大度为 $\\theta$ 的约化图 $G$（不含无约束顶点、不含 $k=1,2$ 的完全 $k$-独立集、不含 4-正则图或 (4,5)-二部图或 5-正则图的线图连通分支），若 $G$ 不含短边，则 $G$ 至少存在一个最优 $\\theta$-度顶点。该结论按印刷版对 $\\theta=6$ 不成立：…；属旁支结论或证明步骤，不影响主定理，属轻微。"
-     },
-     {
       "provider": "openai",
       "model": "gpt-6",
-      "severity": "实质性",
-      "reason": "将17顶点无三角形4-正则图的一条边细分一次后取线图，得到35顶点最大度6的连通约化图，且没有第13页定义的短边。靠近两个4度顶点的6度顶点 k₆=5,k₄=1，f_v=16、|N₂(v)|=16、q_v=1，总分17<18；其余6度顶点 k₆=6 而总分至多21<22。它没有印出的任何最优顶点。第14页算法 Step 4 的选择及第17–21页的对应分支界需另加覆盖情形，现有证明的优先选点论证不足。"
+      "severity": "轻微",
+      "reason": "第7.1节 Lemma 11 Case 1 实际从 f_v+(f_v−|N₂(v)|)+q_v≤16 出发，故只要将最优定义(iv)及相应 λ₆ 下界放宽至17，原反证即可应用。按表1原权值，递推降幅为1.64189和8.05346，40位精度数值求根 1.1892334910569。第7/8节用原权值传播得1.1969910361357、1.1995219047770，均小于正文公布的主运行时间界；该局部算法修补不要求改变主要渐近时间结论。"
      },
      {
       "provider": "google",
       "model": "gemini-4-hydrogen-high",
-      "severity": "实质性",
-      "reason": "对 θ=6，将 17 顶点无三角形 4-正则图细分一条边后取线图，得到 35 顶点连通且最大度为 6 的约化图 G，其不含短边，但所有 6-度顶点均不满足 IsOptimal6：邻接 4-度点的顶点有 k₆=5, k₄=1, f_v=16, |N₂(v)|=16, q_v=1，总分 17<18；其余 6-度点有 k₆=6 且总分 ≤21<22。Lemma 8 支撑算法 Step 4 的最优选点与对应分支界，直接下调分数阈值会削弱分支效率，必须在算法与分支分析中增补情形或归约规则才能修复，属于影响主定理 Theorem 2 论证的实质性缺陷。",
-      "tiebreak": true
+      "severity": "轻微",
+      "reason": "Lean 形式化与原文 Lemma 8 及第 2、5 节中所有相关定义（约化图、非限顶点、完全 k-独立集、短边、最优顶点、f_v、q_v、k_i）完全一致。原论文错误源于 Lemma 11 证明的 Case 1：为反证条件 (iv)（k₆=5, k₄=1 且 f_v+(f_v−|N₂(v)|)+q_v ≥ 18），作者在反证假设中误写为“≤ 16”，遗漏了“= 17”的情形。当得分为 17 时（例如 f_v=17 且 u 有两个二邻域外邻点，或 f_v=16 且 f_v−|N₂(v)|=1 或 q_v=1），无法推出二邻域中必存在 f_z≥18 的 6 度顶点；且图非 6-正则时，未消除的 k₆=5, k₄=1 顶点也使后续基于最小 e_v 的情况分析失效。 在 MIS-6 最优顶点定义 (iv) 与 Lemma 11 中将 k₆=5, k₄=1 情形的阈值从 18 放宽为 17（同步将第 6.3 节 λ₆(0,1,0,5) 由 18Δw₆ 改为 17Δw₆）即可局部修复：反设 ≤16 时原 Case 1 推理在约化图中恰能导出 f_z ≥ 18 ≥ 17。沿用表 1 权值 (w₃,w₄,w₅,w₆)=(0.49969,0.76163,0.92401,1)，对应分支递推变为 C(μ) ≤ C(μ−1.64189)+C(μ−8.05346)，其分支因子仅从原 18Δw₆ 下的 <1.18922 微升至 ≈1.189233；该值仍严格小于 1.1893，经第 7、8 节不等式传播后 MIS-7 与 MIS-8 分支因子分别约为 1.196992 < 1.1970 与 1.199523 < 1.1996，故 Theorem 1 与 Theorem 2 所宣称的主运行时间界（1.1893ⁿ, 1.1970ⁿ, 1.1996ⁿ）均不受破坏。"
      }
     ],
     "scale": 3,
@@ -584423,12 +584625,67 @@
      "script": "from itertools import combinations\n\nadjacency = [\n    [2, 4, 6, 8, 16, 33],\n    [3, 9, 11, 17, 19, 34],\n    [0, 3, 4, 6, 24, 32],\n    [1, 2, 11, 19, 24, 32],\n    [0, 2, 5, 6, 26, 27],\n    [4, 9, 13, 21, 26, 27],\n    [0, 2, 4, 7, 29, 30],\n    [6, 15, 17, 23, 29, 30],\n    [0, 10, 12, 14, 16, 33],\n    [1, 5, 13, 17, 21, 34],\n    [8, 11, 12, 14, 30, 31],\n    [1, 3, 10, 19, 30, 31],\n    [8, 10, 13, 14, 24, 25],\n    [5, 9, 12, 21, 24, 25],\n    [8, 10, 12, 15, 27, 28],\n    [7, 14, 17, 23, 27, 28],\n    [0, 8, 18, 20, 22, 33],\n    [1, 7, 9, 15, 23, 34],\n    [16, 19, 20, 22, 28, 29],\n    [1, 3, 11, 18, 28, 29],\n    [16, 18, 21, 22, 31, 32],\n    [5, 9, 13, 20, 31, 32],\n    [16, 18, 20, 23, 25, 26],\n    [7, 15, 17, 22, 25, 26],\n    [2, 3, 12, 13, 25, 32],\n    [12, 13, 22, 23, 24, 26],\n    [4, 5, 22, 23, 25, 27],\n    [4, 5, 14, 15, 26, 28],\n    [14, 15, 18, 19, 27, 29],\n    [6, 7, 18, 19, 28, 30],\n    [6, 7, 10, 11, 29, 31],\n    [10, 11, 20, 21, 30, 32],\n    [2, 3, 20, 21, 24, 31],\n    [0, 8, 16, 34],\n    [1, 9, 17, 33],\n]\nN = [set(row) for row in adjacency]\nV = set(range(len(N)))\ndegree = [len(row) for row in N]\nassert len(N)==35 and all(len(adj)==len(set(adj)) for adj in adjacency)\nassert all(v not in N[v] and N[v]<=V for v in V)\nassert all((u in N[v]) == (v in N[u]) for u in V for v in V)\nreachable = {0}\nwhile True:\n    new = reachable | set().union(*(N[v] for v in reachable))\n    if new == reachable:\n        break\n    reachable = new\nassert reachable == V\nassert max(degree)==6 and min(degree)==4\n# No complete k-independent set for k=1,2, because there\n# are no degree-2 or degree-3 vertices. The connected graph\n# has a degree-4 vertex, whereas line graphs of regular-4,\n# biregular-(4,5), and regular-5 graphs have degrees 6,7,8\n# respectively (each line vertex has deg(a)+deg(b)-2).\nassert 4 in degree and 2 not in degree and 3 not in degree\nscores = []\nfor v in V:\n    N2 = set().union(*(N[u] for u in N[v]))-N[v]-{v}\n    out = {u: len(N[u]&N2) for u in N[v]}\n    assert all(k>0 for k in out.values())\n    grandchildren = {w for u,k in out.items() if k==1 for w in N[u]&N2}\n    assert all(b not in N[a] for a,b in combinations(grandchildren,2))\n    for u in N[v]:\n        if degree[v]==6 and degree[u] in (5,6):\n            assert len(N[v]&N[u])<3\n    if degree[v]!=6:\n        continue\n    kd = {i: sum(degree[u]==i for u in N[v]) for i in range(3,7)}\n    f = sum(out.values())\n    q = sum(degree[w]<6 for w in N2)\n    score = f + max(0,f-len(N2)) + q\n    optimal = (kd[3]>=1 or kd[6]<=3\n               or (kd[6]==4 and kd[5]<=1)\n               or (kd[6]==4 and kd[5]==2 and score>=17)\n               or (kd[6]==5 and kd[4]==1 and score>=18)\n               or (kd[6]==5 and kd[5]==1 and score>=19)\n               or (kd[6]==6 and score>=22))\n    assert not optimal\n    scores.append((v, kd[6], kd[5], kd[4], score))\nprint(\"degrees\", {d:degree.count(d) for d in set(degree)})\nprint(\"degree-6 vertices and calculated scores\", scores)\nprint(\"CONFIRMED\")\n",
      "output": "degrees {4: 2, 6: 33}\ndegree-6 vertices and calculated scores [(0, 5, 0, 1, 17), (1, 5, 0, 1, 17), (2, 6, 0, 0, 19), (3, 6, 0, 0, 20), (4, 6, 0, 0, 19), (5, 6, 0, 0, 20), (6, 6, 0, 0, 19), (7, 6, 0, 0, 20), (8, 5, 0, 1, 17), (9, 5, 0, 1, 17), (10, 6, 0, 0, 19), (11, 6, 0, 0, 21), (12, 6, 0, 0, 19), (13, 6, 0, 0, 21), (14, 6, 0, 0, 19), (15, 6, 0, 0, 21), (16, 5, 0, 1, 17), (17, 5, 0, 1, 17), (18, 6, 0, 0, 19), (19, 6, 0, 0, 20), (20, 6, 0, 0, 19), (21, 6, 0, 0, 20), (22, 6, 0, 0, 19), (23, 6, 0, 0, 20), (24, 6, 0, 0, 19), (25, 6, 0, 0, 19), (26, 6, 0, 0, 20), (27, 6, 0, 0, 19), (28, 6, 0, 0, 19), (29, 6, 0, 0, 20), (30, 6, 0, 0, 19), (31, 6, 0, 0, 19), (32, 6, 0, 0, 20)]\nCONFIRMED\n"
     },
-    "fact": "取邻接表给出的 35 顶点连通简单图，33 个六度顶点与 2 个四度顶点。逐点计算二邻域、外度、延伸孙集合并验证无非限顶点，无二度或三度顶点。四度顶点排除了三种指定正则图的线图；全部六度邻边的公共邻点少于3，所有六度顶点的评分均不达最优条件。",
+    "fact": "35 顶点反例仍有效。Lemma 11 Case 1 的反证只覆盖评分≤16，故最优度6顶点 (k₆,k₄)=(5,1) 阈值宜由18改为17。按原文权值独立重算，相关递推分支因子约1.18923349，传入 MIS-7、MIS-8 后分别约1.19699104、1.19952190，仍在原主定理 1.1893、1.1970、1.1996 的界内。",
     "at": "2026-12-18T10:35:09Z",
     "passed": true,
-    "publish_at": "2026-12-18T10:55:49Z"
+    "publish_at": "2026-12-18T10:55:49Z",
+    "rejudged_at": "2026-12-18T12:17:16Z"
    },
-   "recompute_tries": 4
+   "recompute_tries": 4,
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:17:16Z",
+     "kind": "severity",
+     "note": "独立核对 Lemma 11 Case 1 的缺口和调整阈值后的三档分支因子，修正原实质性定性。",
+     "sources": [
+      "https://arxiv.org/pdf/1312.6260v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "轻微",
+       "reason": "第7.1节 Lemma 11 Case 1 实际从 f_v+(f_v−|N₂(v)|)+q_v≤16 出发，故只要将最优定义(iv)及相应 λ₆ 下界放宽至17，原反证即可应用。按表1原权值，递推降幅为1.64189和8.05346，40位精度数值求根 1.1892334910569。第7/8节用原权值传播得1.1969910361357、1.1995219047770，均小于正文公布的主运行时间界；该局部算法修补不要求改变主要渐近时间结论。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "轻微",
+       "reason": "Lean 形式化与原文 Lemma 8 及第 2、5 节中所有相关定义（约化图、非限顶点、完全 k-独立集、短边、最优顶点、f_v、q_v、k_i）完全一致。原论文错误源于 Lemma 11 证明的 Case 1：为反证条件 (iv)（k₆=5, k₄=1 且 f_v+(f_v−|N₂(v)|)+q_v ≥ 18），作者在反证假设中误写为“≤ 16”，遗漏了“= 17”的情形。当得分为 17 时（例如 f_v=17 且 u 有两个二邻域外邻点，或 f_v=16 且 f_v−|N₂(v)|=1 或 q_v=1），无法推出二邻域中必存在 f_z≥18 的 6 度顶点；且图非 6-正则时，未消除的 k₆=5, k₄=1 顶点也使后续基于最小 e_v 的情况分析失效。 在 MIS-6 最优顶点定义 (iv) 与 Lemma 11 中将 k₆=5, k₄=1 情形的阈值从 18 放宽为 17（同步将第 6.3 节 λ₆(0,1,0,5) 由 18Δw₆ 改为 17Δw₆）即可局部修复：反设 ≤16 时原 Case 1 推理在约化图中恰能导出 f_z ≥ 18 ≥ 17。沿用表 1 权值 (w₃,w₄,w₅,w₆)=(0.49969,0.76163,0.92401,1)，对应分支递推变为 C(μ) ≤ C(μ−1.64189)+C(μ−8.05346)，其分支因子仅从原 18Δw₆ 下的 <1.18922 微升至 ≈1.189233；该值仍严格小于 1.1893，经第 7、8 节不等式传播后 MIS-7 与 MIS-8 分支因子分别约为 1.196992 < 1.1970 与 1.199523 < 1.1996，故 Theorem 1 与 Theorem 2 所宣称的主运行时间界（1.1893ⁿ, 1.1970ⁿ, 1.1996ⁿ）均不受破坏。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "provider": "deepseek",
+        "model": "deepseek-v4.1-flash",
+        "severity": "轻微",
+        "reason": "印刷版 Lemma 8 的断言不成立：对任意 $\\theta\\in\\{6,7,8\\}$ 和任意最大度为 $\\theta$ 的约化图 $G$（不含无约束顶点、不含 $k=1,2$ 的完全 $k$-独立集、不含 4-正则图或 (4,5)-二部图或 5-正则图的线图连通分支），若 $G$ 不含短边，则 $G$ 至少存在一个最优 $\\theta$-度顶点。该结论按印刷版对 $\\theta=6$ 不成立：…；属旁支结论或证明步骤，不影响主定理，属轻微。"
+       },
+       {
+        "provider": "openai",
+        "model": "gpt-6",
+        "severity": "实质性",
+        "reason": "将17顶点无三角形4-正则图的一条边细分一次后取线图，得到35顶点最大度6的连通约化图，且没有第13页定义的短边。靠近两个4度顶点的6度顶点 k₆=5,k₄=1，f_v=16、|N₂(v)|=16、q_v=1，总分17<18；其余6度顶点 k₆=6 而总分至多21<22。它没有印出的任何最优顶点。第14页算法 Step 4 的选择及第17–21页的对应分支界需另加覆盖情形，现有证明的优先选点论证不足。"
+       },
+       {
+        "provider": "google",
+        "model": "gemini-4-hydrogen-high",
+        "severity": "实质性",
+        "reason": "对 θ=6，将 17 顶点无三角形 4-正则图细分一条边后取线图，得到 35 顶点连通且最大度为 6 的约化图 G，其不含短边，但所有 6-度顶点均不满足 IsOptimal6：邻接 4-度点的顶点有 k₆=5, k₄=1, f_v=16, |N₂(v)|=16, q_v=1，总分 17<18；其余 6-度点有 k₆=6 且总分 ≤21<22。Lemma 8 支撑算法 Step 4 的最优选点与对应分支界，直接下调分数阈值会削弱分支效率，必须在算法与分支分析中增补情形或归约规则才能修复，属于影响主定理 Theorem 2 论证的实质性缺陷。",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-18T10:35:09Z",
+      "fact": "取邻接表给出的 35 顶点连通简单图，33 个六度顶点与 2 个四度顶点。逐点计算二邻域、外度、延伸孙集合并验证无非限顶点，无二度或三度顶点。四度顶点排除了三种指定正则图的线图；全部六度邻边的公共邻点少于3，所有六度顶点的评分均不达最优条件。"
+     }
+    }
+   ]
   },
   "A3513.claim_7": {
    "id": "A3513.claim_7",
@@ -862940,7 +863197,7 @@
     }
    },
    "frozen_at": "2026-12-15T11:13:43Z",
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 1
    },
@@ -862957,29 +863214,22 @@
    },
    "judge_tries": 1,
    "judge": {
-    "severity": "实质性",
-    "agree": false,
-    "tiebreak": true,
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
     "single": false,
     "reasons": [
      {
-      "severity": "实质性",
-      "reason": "Corollary 2.6’s symmetry failure is an indexing slip: complementation gives N(k,b,F_q^*)=N(q-1-k,-b,F_q^*), and scaling handles nonzero -b, but this does not match the formalised q-2 indexing. However, Theorem 1.1 itself fails within its stated scope: for q=9, p=3, |D|=q-2, k=1 and b=0, its general bound gives at most 2/3 while |N(1,0,D)-binom(7,1)/9|=56/9. Moreover, the improved estimate depends on Lemma 4.4’s false log-concavity/unimodality assertion for the subsampled binomial sequence, so the main theorem and a proof dependency are affected.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
+      "provider": "openai",
+      "model": "gpt-6",
       "severity": "轻微",
-      "reason": "Corollary 2.7's asserted symmetry for N(k,b,F_q^*) with 1<=k<=q-1 is false as printed: the complement pairing is k <-> q-1-k including k=0, and e.g. for q=5,b=0, N(1,0,F_5^*)=0 but N(4,0,F_5^*)=1, despite the proof invoking sum_{F_q^*}a=0. This is a side corollary: Theorem 1.1 is proved in Section 4 from Theorems 1.2/1.3 and Lemmas 4.1-4.4, not from Corollary 2.7, whose later uses in Corollary 2.8 and Corollary 5.2 only need interior k. Including 0 (and q>2) repairs the symmetry without affecting Theorem 1.1.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
+      "reason": "逐读 Corollary 2.6 的序列定义与后续使用。补集给 N(k,b,F_q*)=N(q−1−k,−b,F_q*)，结合 b↔−b 对称，正确完整区间为0≤k≤q−1（q>2）。原序列从1开始却包含q−1，端点不对称，属局部范围问题，后续深洞结论的内部区间保持。"
      },
      {
-      "severity": "实质性",
-      "reason": "Reviewer B is right that Corollary 2.7 itself is a side result whose symmetry is repaired by including k=0 (complementation via sum_{F_q^*}a=0 pairs k with q-1-k), and Theorem 1.1 is proved independently in Section 4. However, checking Reviewer A's central claim against the paper confirms it: by the paper's own Theorem 1.3 formula, for q=9, p=3, D=F_9\\{0,1} (n=q-2), k=1, b=0 one gets N(1,0,D)=0, so the deviation is 7/9, exceeding Theorem 1.1's bound (q-p)/q*C(1,0)*C(q/p-1,0)=6/9 (A's 56/9 figure is a slip, but the failure is real and Lean-verified at theoremScopeS). Indeed the failure holds for the infinite family q=p^m (odd p, m>=2), k=1, n=q-2, b=0, since the deviation (q-2)/q always exceeds (q-p)/q; the cause is that Lemma 4.3/(4.5) bounds only qS-R in one direction while the theorem ne",
-      "provider": "peer",
-      "model": "glm-5.4",
-      "tiebreak": true
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "轻微",
+      "reason": "由 ∑_{x ∈ 𝔽_q*} x = 0（当 q > 2）与补集映射 S ↦ 𝔽_q* \\ S（结合 Lemma 2.1 当 b ≠ 0 时 N(k, -b, 𝔽_q*) = N(k, b, 𝔽_q*)），真正的对称关系是 N(k, b, 𝔽_q*) = N(q - 1 - k, b, 𝔽_q*)，定义域应为 0 ≤ k ≤ q - 1（其中 N(0,b,D) = 1_{b=0}）或 1 ≤ k ≤ q - 2。文中仅写 1 ≤ k ≤ q - 1 却漏掉 k = 0、保留了 k = q - 1，导致首项 k = 1 与末项 k = q - 1 在所有 q > 2 上均不相等。 属局部范围表述失误：将对称区间修正为 0 ≤ k ≤ q - 1（需 q > 2 且按 Section 3 约定 N(0,b,𝔽_q*) = 1_{b=0}）或 1 ≤ k ≤ q - 2 即可成立；下游 Corollary 2.7（\\label{cor2.8}）与 Corollary 5.2 仅在 q > 5 且 2 ≤ k ≤ q - 3（或 3 ≤ k ≤ q - 4）处使用 k ↔ q - 1 - k 对称性，主要结论不受影响。"
      }
     ],
     "scale": 3,
@@ -862992,11 +863242,66 @@
      "output": "Field: F_5 = ZMod 5, D = F_5^* = [1, 2, 3, 4], b = 0\nN(1,0,F_5^*) = 0  subsets summing to 0 mod 5: []\nN(2,0,F_5^*) = 2  subsets summing to 0 mod 5: [(1, 4), (2, 3)]\nN(3,0,F_5^*) = 0  subsets summing to 0 mod 5: []\nN(4,0,F_5^*) = 1  subsets summing to 0 mod 5: [(1, 2, 3, 4)]\nSymmetry at i=0, n=3: a_0 = N(1,0,F_5^*) = 0 must equal a_3 = N(4,0,F_5^*) = 1\nLeft side = 0, right side = 1, equal: False\nThe required equality fails: the unique 4-element subset [(1, 2, 3, 4)] of F_5^* sums to 10 = 0 mod 5, so N(4,0,F_5^*)=1, whereas no 1-element subset of F_5^* sums to 0 mod 5, so N(1,0,F_5^*)=0.\nCONFIRMED\n",
      "script": "#!/usr/bin/env python3\n\"\"\"Check the symmetry claim for N(k,b,F_q^*) on the instance\nF = ZMod 5, b = 0, used in the Lean refutation of claim_98.\n\nPaper definitions:\n  N(k,b,D) = #{k-element subsets of D whose elements sum to b}\n  F_5^* = {1,2,3,4} with addition modulo 5.\n  The sequence considered in Corollary 2.6 is\n  N(1,b,F_q^*), ..., N(q-1,b,F_q^*), i.e. for q=5: k=1,2,3,4.\n  In the formalised symmetry test this is indexed by i=k-1=0,1,2,3,\n  with length parameter n = q-2 = 3, requiring a_i = a_{n-i}.\n  For i=0 this requires N(1,0,F_5^*) = N(4,0,F_5^*).\nAll computations are exact integer enumerations.\n\"\"\"\nfrom itertools import combinations\nfrom fractions import Fraction  # exact arithmetic available; counts are integers\n\ndef N(k, b, D, mod):\n    \"\"\"Number of k-subsets of D summing to b modulo mod.\"\"\"\n    count = 0\n    subsets = []\n    for s in combinations(D, k):\n        if sum(s) % mod == b:\n            count += 1\n            subsets.append(s)\n    return count, subsets\n\ndef main():\n    q = 5\n    mod = 5\n    b = 0\n    D_star = [x for x in range(q) if x % mod != 0]  # F_5^* = {1,2,3,4}\n\n    values = {}\n    details = {}\n    for k in range(1, q):  # k = 1,2,3,4\n        c, subs = N(k, b, D_star, mod)\n        values[k] = c\n        details[k] = subs\n\n    print(f\"Field: F_{q} = ZMod {q}, D = F_{q}^* = {D_star}, b = {b}\")\n    for k in range(1, q):\n        print(f\"N({k},{b},F_{q}^*) = {values[k]}  subsets summing to {b} mod {q}: {details[k]}\")\n\n    # Symmetry test at i=0 in the indexed sequence a_i = N(i+1,b,F_q^*),\n    # n = q-2 = 3: requires a_0 = a_3, i.e. N(1,b,F_q^*) = N(4,b,F_q^*).\n    n = q - 2\n    i = 0\n    left = values[i + 1]          # N(1,0,F_5^*)\n    right = values[n - i + 1]     # N(4,0,F_5^*)\n    print(f\"Symmetry at i={i}, n={n}: a_{i} = N({i+1},{b},F_5^*) = {left} must equal \"\n          f\"a_{n-i} = N({n-i+1},{b},F_5^*) = {right}\")\n    print(f\"Left side = {left}, right side = {right}, equal: {left == right}\")\n    print(\"The required equality fails: the unique 4-element subset \"\n          f\"{details[4]} of F_5^* sums to {sum(details[4][0])} = 0 mod 5, so N(4,0,F_5^*)=1, \"\n          \"whereas no 1-element subset of F_5^* sums to 0 mod 5, so N(1,0,F_5^*)=0.\")\n\n    if left != right:\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\nmain()"
     },
-    "fact": "",
+    "fact": "在 F₅ 取 b=0，N(1,0,F₅*)=0，N(4,0,F₅*)=1。正确的补集对称为 k↔q−1−k，须把 k=0 加入或把 k=q−1 排除。后续 Corollary 2.7 和 5.2 均只用内部区间，不受这一端点遗漏影响。",
     "at": "2026-12-15T17:03:49Z",
     "passed": true,
-    "publish_at": "2026-12-15T17:03:49Z"
-   }
+    "publish_at": "2026-12-15T17:03:49Z",
+    "rejudged_at": "2026-12-18T12:17:16Z"
+   },
+   "publication_reviews": [
+    {
+     "at": "2026-12-18T12:17:16Z",
+     "kind": "severity",
+     "note": "对非零域元素的子集和对称性缺少端点 k=0，纠正实质性定性。",
+     "sources": [
+      "https://arxiv.org/pdf/0708.2456v1"
+     ],
+     "reviews": [
+      {
+       "provider": "openai",
+       "model": "gpt-6",
+       "severity": "轻微",
+       "reason": "逐读 Corollary 2.6 的序列定义与后续使用。补集给 N(k,b,F_q*)=N(q−1−k,−b,F_q*)，结合 b↔−b 对称，正确完整区间为0≤k≤q−1（q>2）。原序列从1开始却包含q−1，端点不对称，属局部范围问题，后续深洞结论的内部区间保持。"
+      },
+      {
+       "provider": "google",
+       "model": "gemini-4-hydrogen-high",
+       "severity": "轻微",
+       "reason": "由 ∑_{x ∈ 𝔽_q*} x = 0（当 q > 2）与补集映射 S ↦ 𝔽_q* \\ S（结合 Lemma 2.1 当 b ≠ 0 时 N(k, -b, 𝔽_q*) = N(k, b, 𝔽_q*)），真正的对称关系是 N(k, b, 𝔽_q*) = N(q - 1 - k, b, 𝔽_q*)，定义域应为 0 ≤ k ≤ q - 1（其中 N(0,b,D) = 1_{b=0}）或 1 ≤ k ≤ q - 2。文中仅写 1 ≤ k ≤ q - 1 却漏掉 k = 0、保留了 k = q - 1，导致首项 k = 1 与末项 k = q - 1 在所有 q > 2 上均不相等。 属局部范围表述失误：将对称区间修正为 0 ≤ k ≤ q - 1（需 q > 2 且按 Section 3 约定 N(0,b,𝔽_q*) = 1_{b=0}）或 1 ≤ k ≤ q - 2 即可成立；下游 Corollary 2.7（\\label{cor2.8}）与 Corollary 5.2 仅在 q > 5 且 2 ≤ k ≤ q - 3（或 3 ≤ k ≤ q - 4）处使用 k ↔ q - 1 - k 对称性，主要结论不受影响。"
+      }
+     ],
+     "previous_judgment": {
+      "severity": "实质性",
+      "agree": false,
+      "tiebreak": true,
+      "single": false,
+      "reasons": [
+       {
+        "severity": "实质性",
+        "reason": "Corollary 2.6’s symmetry failure is an indexing slip: complementation gives N(k,b,F_q^*)=N(q-1-k,-b,F_q^*), and scaling handles nonzero -b, but this does not match the formalised q-2 indexing. However, Theorem 1.1 itself fails within its stated scope: for q=9, p=3, |D|=q-2, k=1 and b=0, its general bound gives at most 2/3 while |N(1,0,D)-binom(7,1)/9|=56/9. Moreover, the improved estimate depends on Lemma 4.4’s false log-concavity/unimodality assertion for the subsampled binomial sequence, so the main theorem and a proof dependency are affected.",
+        "provider": "step",
+        "model": "step-5"
+       },
+       {
+        "severity": "轻微",
+        "reason": "Corollary 2.7's asserted symmetry for N(k,b,F_q^*) with 1<=k<=q-1 is false as printed: the complement pairing is k <-> q-1-k including k=0, and e.g. for q=5,b=0, N(1,0,F_5^*)=0 but N(4,0,F_5^*)=1, despite the proof invoking sum_{F_q^*}a=0. This is a side corollary: Theorem 1.1 is proved in Section 4 from Theorems 1.2/1.3 and Lemmas 4.1-4.4, not from Corollary 2.7, whose later uses in Corollary 2.8 and Corollary 5.2 only need interior k. Including 0 (and q>2) repairs the symmetry without affecting Theorem 1.1.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       },
+       {
+        "severity": "实质性",
+        "reason": "Reviewer B is right that Corollary 2.7 itself is a side result whose symmetry is repaired by including k=0 (complementation via sum_{F_q^*}a=0 pairs k with q-1-k), and Theorem 1.1 is proved independently in Section 4. However, checking Reviewer A's central claim against the paper confirms it: by the paper's own Theorem 1.3 formula, for q=9, p=3, D=F_9\\{0,1} (n=q-2), k=1, b=0 one gets N(1,0,D)=0, so the deviation is 7/9, exceeding Theorem 1.1's bound (q-p)/q*C(1,0)*C(q/p-1,0)=6/9 (A's 56/9 figure is a slip, but the failure is real and Lean-verified at theoremScopeS). Indeed the failure holds for the infinite family q=p^m (odd p, m>=2), k=1, n=q-2, b=0, since the deviation (q-2)/q always exceeds (q-p)/q; the cause is that Lemma 4.3/(4.5) bounds only qS-R in one direction while the theorem ne",
+        "provider": "peer",
+        "model": "glm-5.4",
+        "tiebreak": true
+       }
+      ],
+      "scale": 3,
+      "at": "2026-12-15T17:03:49Z",
+      "fact": ""
+     }
+    }
+   ]
   },
   "A3922.claim_99": {
    "id": "A3922.claim_99",
