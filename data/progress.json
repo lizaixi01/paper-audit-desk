@@ -1455,7 +1455,7 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1138,
-   "todo": 52,
+   "todo": 51,
    "wait": 585,
    "done": 154,
    "act_papers": 32,
@@ -1778,12 +1778,6 @@
      "title": "Unbiased weighing matrices of weight 9",
      "rows": [
       {
-       "id": "A2606.claim_10",
-       "k": "disputed",
-       "label": "Lemma 4.2",
-       "why": "Lemma 4.2 states: 'Then |X| ≤ max { 1 + ∑_{j=1}^s a_j | ∑_{i=1}^s a_i G_k^n(d_i) ≥ -1 (k=1,...,p_{LP}), a_i ≥ 0 }'. In Lean, `sSup` on ℝ returns 0 for sets that are not bounded above; for pL = 1 and d_i > 0, the LP constraint set is unbounded above, so `sSup` yields 0 and forces |X| ≤ 0, which fails"
-      },
-      {
        "id": "A2606.claim_7",
        "k": "disputed",
        "label": "Remark 3.5(b)",
@@ -1967,7 +1961,7 @@
        "id": "A2586.claim_10",
        "label": "Lemma 4.2",
        "why": "The printed lemma says: “Let X be a spherical s-distance set in R^n with A(X)={d_1,d_2,...,d_s}. Then |X|≤ max {1+∑a_j | ...}.” The Lean version replaces max by sSup, permits the empty feasible set and unbounded feasible sets, and restricts X to a Finset rather than the paper's arbitrary spherical s-distance set; these are substantive changes, not merely alternative notation.",
-       "replacement": "A2606",
+       "replacement": "A6489",
        "matched": true
       },
       {
@@ -2107,7 +2101,7 @@
        "id": "A2596.claim_10",
        "label": "Lemma 4.2",
        "why": "The printed LP lemma uses \"max\" over the feasible coefficients, whereas Lean uses Real.sSup. These differ when the feasible objective set is unbounded: Mathlib's sSup of an unbounded-above set is 0, and refute_claim_10 exhibits such a spherical one-distance set. This is a substantive junk-value/optimisation-convention mismatch, not merely a proof gap.",
-       "replacement": "A2606",
+       "replacement": "A6489",
        "matched": true
       },
       {
@@ -2242,16 +2236,23 @@
        "why": "",
        "replacement": "A2606",
        "matched": true
+      },
+      {
+       "id": "A2606.claim_10",
+       "label": "Lemma 4.2",
+       "why": "Lemma 4.2 states: 'Then |X| ≤ max { 1 + ∑_{j=1}^s a_j | ∑_{i=1}^s a_i G_k^n(d_i) ≥ -1 (k=1,...,p_{LP}), a_i ≥ 0 }'. In Lean, `sSup` on ℝ returns 0 for sets that are not bounded above; for pL = 1 and d_i > 0, the LP constraint set is unbounded above, so `sSup` yields 0 and forces |X| ≤ 0, which fails for any non-empty X. Furthermore, `gegen` divides by k + n - 3, which hits division by zero when n = 1 and degree is 2.",
+       "replacement": "A6489",
+       "matched": true
       }
      ],
      "stages": [
       0,
-      2,
+      1,
       8,
       11,
       12
      ],
-     "todo": 2,
+     "todo": 1,
      "wait": 19,
      "done": 12,
      "act": true
