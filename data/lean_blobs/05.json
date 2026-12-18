@@ -18527,7 +18527,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 502 strong: error code: 502"
     ]
    }
   },
@@ -27068,7 +27068,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
@@ -44022,6 +44022,9 @@
   "A7376.claim_1": {
    "original": "\\begin{lem}[Bounding the variance of $\\aw_t$]\n\t\\label{lem:conv_v_w}\n\tFor $t+1 \\in \\IM$, assume that $\\eta_t$ is non-increasing and $\\eta_{t} \\le 2 \\eta_{t+E}$ for all $t\\geq 0$. We have the following results.\n\t\\begin{enumerate}[(1)]\n\t\t\\item For Scheme I, the expected difference between $\\av_{t+1}$ and $\\aw_{t+1}$ is bounded by\n\t\t\\[\n\t\t\\ESt \\left\\| \\av_{t+1} - \\aw_{t+1} \\right\\|^2 \\leq \\frac{4}{K} \\eta_t^2 E^2 G^2.\n\t\t\\]\n\t\t\\item For Scheme II, assuming $p_1=p_2=\\cdots=p_N=\\frac{1}{N}$, the expected difference between $\\av_{t+1}$ and $\\aw_{t+1}$ is bounded by\n\t\t\\[\n\t\t\\ESt \\left\\| \\av_{t+1} - \\aw_{t+1} \\right\\|^2 \\leq  \\frac{N-K}{N-1} \\frac{4}{K}\\eta_t^2 E^2 G^2.\n\t\t\\]\n\t\\end{enumerate}\n\\end{lem}",
    "plain": "设 t+1 是同步步（t+1 ∈ I_M，即 t+1 是 E 的正整数倍），学习率 η 非负且不增，并满足 η_s ≤ 2η_{s+E}（原文：η_t ≤ 2η_{t+E} 对所有 t ≥ 0），随机梯度的二阶矩在 1 ≤ s ≤ t 上被 G² 界住（Assumption 3：E‖∇F_k(w_s^k, ξ_s^k)‖² ≤ G²）。\n则聚合得到的全局参数 w̄_{t+1}（同步步所有设备参数相同，等于该轮的采样平均）与全设备加权平均 v̄_{t+1} 之差的期望平方有界：\n(1) 方案 I（每轮按 p_1..p_N 有放回独立抽 K 个设备并简单平均）时 ≤ (4/K)η_t²E²G²；\n(2) 方案 II（无放回均匀抽 K 个设备、且 p_1=…=p_N=1/N）时 ≤ ((N-K)/(N-1))(4/K)η_t²E²G²。\n读法说明：原文写 E_{S_{t+1}}，只对采样取期望；但原文证明在同一串不等式里紧接着对随机梯度也取了期望（用 E_B 和 E‖∇F_k‖² ≤ G²），只对采样取期望、条件在梯度上的版本在只假设二阶矩有界时并不成立（稀有的大梯度原子可以破坏它），所以这里写的是对采样与随机梯度一起取的无条件期望。\n另外原文以 w_1 为初值（Δ_t 从 t = 1 起归纳），故保留 1 ≤ t 的约定；t+1 ∈ I_M 按 Sync 即 E ∣ t+1 且 t+1 > 0 写。"
+  },
+  "A3766s2.claim_1": {
+   "original": "\\begin{theorem} [Dwork \\etal\\cite{DMNS06}]\\label{thm:DMNS}\nFor a function $f: D^n \\rightarrow \\R$, define its global sensitivity $GS_f = \\max_{\\mathrm{z},\\mathrm{z'}}|f(\\mathrm{z})-f(\\mathrm{z'})|$ where the maximum is over all neighboring databases $\\mathrm{z},\\mathrm{z'}$. Then, an algorithm that on input $\\mathrm{z}$ returns $f(\\mathrm{z})+\\eta$ where $\\eta \\sim \\Lap(GS_f/\\eps)$ is $\\eps$-differentially private.\n\\end{theorem}"
   }
  }
 }
