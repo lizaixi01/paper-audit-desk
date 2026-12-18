@@ -1,0 +1,44 @@
+import Mathlib
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Audit.A4016s51
+
+open Finset
+open scoped Classical
+
+def repairsIn {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (S : Finset J) : Prop :=
+  j ∉ S ∧ C j ∈ Submodule.span F (C '' (S : Set J))
+
+def repairAtMost {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  ∃ S : Finset J, repairsIn C j S ∧ S.card ≤ r
+
+def exactLocality {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  IsLeast {m : ℕ | ∃ S : Finset J, repairsIn C j S ∧ S.card = m} r
+
+noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
+
+def groupLocalities {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (I L H : Finset J) (r d : ℕ) : Prop :=
+  I ∪ L ∪ H = univ ∧ Disjoint I L ∧ Disjoint L H ∧ Disjoint I H ∧
+  L.card = k / r ∧ H.card = d - 2 ∧
+  (∀ i ∈ I, exactLocality C i r) ∧ (∀ i ∈ L, exactLocality C i r) ∧
+  (∀ i ∈ H, ∀ S : Finset J, repairsIn C i S → r < S.card)
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k r d : ℕ) (C : J → Fin k → F) (B : Fin k ↪ J),
+    (0 < k ∧ 0 < d) → 0 < r → r ∣ k → r < k →
+    Fintype.card J + 2 = k + k / r + d → r < d + 3 →
+    Module.finrank F (Submodule.span F (Set.range C)) = k →
+    IsLeast {m : ℕ | ∃ x : Fin k → F, x ≠ 0 ∧ encodedWeight C x = m} d →
+    (∀ j, C (B j) = Pi.single j 1 ∧ repairAtMost C (B j) r) →
+    ∃ L H, groupLocalities C (univ.image B) L H r d
+
+end Audit.A4016s51
