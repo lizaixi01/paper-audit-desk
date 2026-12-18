@@ -109111,8 +109111,36 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1",
+     "Theorem 2",
+     "Proposition 1",
+     "Proposition 2",
+     "Proposition 3",
+     "Proposition 4",
+     "Lemma 1",
+     "Theorem 3",
+     "Proposition 5",
+     "Theorem 4",
+     "Theorem 5",
+     "Proposition 6",
+     "Proposition 7",
+     "Proposition 8",
+     "Proposition 9",
+     "Theorem 6",
+     "Proposition 10",
+     "Theorem 7",
+     "Lemma 2",
+     "Theorem 8",
+     "Theorem 9",
+     "Theorem 10"
+    ],
+    "missing": [],
+    "main": "Theorem 1",
+    "at": "2026-12-18T03:51:11Z"
    }
   },
   "A5879": {
@@ -109164,8 +109192,21 @@
    },
    "package": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 2.1",
+     "Lemma 2.2",
+     "Proposition 2.3",
+     "Theorem 3.1",
+     "Theorem 3.3",
+     "Theorem 3.4",
+     "Theorem 3.5"
+    ],
+    "missing": [],
+    "main": "Theorem 3.4",
+    "at": "2026-12-18T03:51:11Z"
    }
   },
   "A5820s4": {
@@ -109234,8 +109275,7 @@
     "at": "2026-12-17T13:14:57Z"
    },
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+    "tries": 1
    }
   },
   "A5924": {
@@ -109256,7 +109296,21 @@
     "effort_signal": "codex-session",
     "harness_confidence": "high"
    },
-   "package": true
+   "package": true,
+   "ai_review": {
+    "tries": 1
+   },
+   "coverage": {
+    "results": [
+     "Theorem 1.1",
+     "Theorem 1.2",
+     "Lemma 3.1",
+     "Lemma 3.2"
+    ],
+    "missing": [],
+    "main": "Theorem 1.1",
+    "at": "2026-12-18T03:51:10Z"
+   }
   },
   "A5891s16": {
    "id": "A5891s16",
@@ -1147055,8 +1147109,17 @@
    "label": "Lemma 1",
    "original": "Lemma 1. Let A ∈ R^{m×n} and b ∈ R^m. Then  ¬∃ x ∈ R^n : Ax = b  ⇔  ∃ y ∈ R^m : yᵀA = 0ᵀ, yᵀb ≠ 0 .  (22)",
    "plain": "设 m、n 为正整数，A 为 m×n 实矩阵，b∈R^m。则线性方程组 Ax=b 没有实数解，当且仅当存在 y∈R^m，使 yᵀA=0ᵀ（即对每个列 j 都有 ∑_i y_i·A_{ij}=0）且 yᵀb≠0（即标量 ∑_i y_i·b_i≠0）。采用读法：x 取任意实向量、不加非负约束；向量等式 yᵀA=0ᵀ 按逐分量等于 0 写；'≠0' 按标量 yᵀb≠0 写。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5875,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 1）：∀ (m n : ℕ), 0 < m → 0 < n → ∀ (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ), (¬ ∃ x : Fin n → ℝ, (A.mulVec x) = b) ↔ ∃ y : Fin m → ℝ, (∀ j : Fin n, (∑ i : Fin m, y i * A i j) = 0) ∧ ((∑ i : Fin m, y i * b i) ≠ 0)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147065,7 +1147128,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5875.claim_2": {
    "id": "A5875.claim_2",
@@ -1147075,8 +1147139,17 @@
    "label": "Theorem 1",
    "original": "Theorem 1 (LP duality). If the primal LP (1) and the dual LP (2) are feasible, then there exist feasible x and y with cᵀx = yᵀb, which are therefore optimal solutions.  (1) maximize cᵀx subject to Ax ≤ b, x ≥ 0.  (2) minimize yᵀb subject to yᵀA ≥ cᵀ, y ≥ 0.",
    "plain": "设 m、n 为正整数。原 LP(1)：在 Ax≤b、x≥0 下最大化 cᵀx；对偶 LP(2)：在 yᵀA≥cᵀ、y≥0 下最小化 yᵀb。若 (1) 与 (2) 都有可行解，则存在可行的 x 与 y 使 cᵀx=yᵀb，因而二者都是最优解。采用读法：'yᵀA≥cᵀ' 按逐分量 c_j≤(Aᵀy)_j 写，向量不等式均按逐分量理解；目标值 cᵀx、yᵀb 分别为 ∑_j c_j·x_j 与 ∑_i y_i·b_i。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5875,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1）：∀ (m n : ℕ), 0 < m → 0 < n → ∀ (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ), (∃ x : Fin n → ℝ, (∀ i : Fin m, (A.mulVec x) i ≤ b i) ∧ (∀ j : Fin n, 0 ≤ x j)) → (∃ y : Fin m → ℝ, (∀ j : Fin n, c j ≤ ((Matrix.transpose A).mulVec y) j) ∧ (∀ i : Fin m, 0 ≤ y i)) → ∃ x : Fin n → ℝ, ∃ y : Fin m → ℝ, (∀ i : Fin m, (A.mulVec x) i ≤ b i) ∧ (∀ j : Fin n, 0 ≤ x j) ∧ (∀ j : Fin n, c j ≤ ((Matrix.transpose A).mulVec y) j) ∧ (∀ i : Fin m, 0 ≤ y i) ∧ ((∑ j : Fin n, c j * x j) = (∑ i : Fin m, y i * b i))",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147085,7 +1147158,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5875.claim_3": {
    "id": "A5875.claim_3",
@@ -1147095,8 +1147169,17 @@
    "label": "Theorem 2",
    "original": "Theorem 2 (The minimax theorem). Consider optimal x,v for (7) and y,u for (8). Then u = v (the value of the game), x is a min-max strategy, and y is a max-min strategy.  (7) minimize v subject to Ax ≤ 1v, x ∈ X; (8) maximize u subject to yᵀA ≥ u1ᵀ, y ∈ Y; Y={y≥0, 1ᵀy=1}, X={x≥0, 1ᵀx=1}.",
    "plain": "设 m、n 为正整数，A 为 m×n 实矩阵。行玩家混合策略集 Y={y∈R^m | y≥0, ∑_i y_i=1}，列玩家混合策略集 X={x∈R^n | x≥0, ∑_j x_j=1}。(7) 是列玩家问题：在 Ax≤1·v（逐分量 (Ax)_i≤v）、x∈X 下最小化 v；(8) 是行玩家问题：在 yᵀA≥u·1ᵀ（逐分量 u≤(Aᵀy)_j）、y∈Y 下最大化 u。若 (x,v) 是 (7) 的最优解（v 在所有可行 (x',v') 中最小）、(y,u) 是 (8) 的最优解（u 在所有可行 (y',u') 中最大），则 u=v（即博弈值），且 x 是 min-max 策略、y 是 max-min 策略。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5875,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2）：∀ (m n : ℕ), 0 < m → 0 < n → ∀ (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ) (v : ℝ) (y : Fin m → ℝ) (u : ℝ), ((∀ j : Fin n, 0 ≤ x j) ∧ (∑ j : Fin n, x j = 1) ∧ (∀ i : Fin m, (A.mulVec x) i ≤ v) ∧ (∀ (x' : Fin n → ℝ) (v' : ℝ), (∀ j : Fin n, 0 ≤ x' j) → (∑ j : Fin n, x' j = 1) → (∀ i : Fin m, (A.mulVec x') i ≤ v') → v ≤ v')) → ((∀ i : Fin m, 0 ≤ y i) ∧ (∑ i : Fin m, y i = 1) ∧ (∀ j : Fin n, u ≤ ((Matrix.transpose A).mulVec y) j) ∧ (∀ (y' : Fin m → ℝ) (u' : ℝ), (∀ i : Fin m, 0 ≤ y' i) → (∑ i : Fin m, y' i = 1) → (∀  …",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147105,7 +1147188,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5875.claim_4": {
    "id": "A5875.claim_4",
@@ -1147115,8 +1147199,17 @@
    "label": "Theorem 3",
    "original": "Theorem 3 (Stiemke [23]). Let A ∈ R^{m×n}. Then  ¬∃ y ∈ R^m : yᵀA ≥ 0ᵀ, yᵀA ≠ 0ᵀ  ⇔  ∃ x ∈ R^n : Ax = 0, x > 0 .  (23)",
    "plain": "设 m、n 为正整数，A 为 m×n 实矩阵。不存在 y∈R^m 使 yᵀA≥0ᵀ 且 yᵀA≠0ᵀ，当且仅当存在 x∈R^n 使 Ax=0 且 x>0。采用读法：'yᵀA≥0ᵀ' 按逐分量 ∑_i y_i·A_{ij}≥0 写；'yᵀA≠0ᵀ' 按存在某列 j 使 ∑_i y_i·A_{ij}≠0 写（即向量 yᵀA 非零）；'x>0' 按逐分量 0<x_j 严格成立写。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5875,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3）：∀ (m n : ℕ), 0 < m → 0 < n → ∀ (A : Matrix (Fin m) (Fin n) ℝ), (¬ ∃ y : Fin m → ℝ, (∀ j : Fin n, 0 ≤ (∑ i : Fin m, y i * A i j)) ∧ (∃ j : Fin n, (∑ i : Fin m, y i * A i j) ≠ 0)) ↔ ∃ x : Fin n → ℝ, (A.mulVec x) = 0 ∧ (∀ j : Fin n, 0 < x j)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147125,7 +1147218,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5875.claim_5": {
    "id": "A5875.claim_5",
@@ -1147135,8 +1147229,17 @@
    "label": "Theorem 4",
    "original": "Theorem 4 (Loomis [17]). Let A and B be two m × n matrices with B > 0. Then there exist x ∈ X, y ∈ Y, and v ∈ R such that Ax ≤ Bxv and yᵀA ≥ vyᵀB.  The case B = 1·1ᵀ gives the minimax theorem.",
    "plain": "设 m、n 为正整数，A、B 为 m×n 实矩阵，且 B>0（逐元素 B_{ij}>0）。则存在 x∈X、y∈Y、v∈R，使 Ax≤Bxv 且 yᵀA≥v·yᵀB。采用读法：X={x∈R^n | x≥0, ∑_j x_j=1}，Y={y∈R^m | y≥0, ∑_i y_i=1}；'Ax≤Bxv' 按逐分量 (Ax)_i≤(Bx)_i·v 写；'yᵀA≥vyᵀB' 按逐分量 v·∑_i y_i·B_{ij}≤∑_i y_i·A_{ij} 写。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5875,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 4）：∀ (m n : ℕ), 0 < m → 0 < n → ∀ (A B : Matrix (Fin m) (Fin n) ℝ), (∀ i : Fin m, ∀ j : Fin n, 0 < B i j) → ∃ (x : Fin n → ℝ) (y : Fin m → ℝ) (v : ℝ), (∀ j : Fin n, 0 ≤ x j) ∧ (∑ j : Fin n, x j = 1) ∧ (∀ i : Fin m, 0 ≤ y i) ∧ (∑ i : Fin m, y i = 1) ∧ (∀ i : Fin m, (A.mulVec x) i ≤ ((B.mulVec x) i) * v) ∧ (∀ j : Fin n, v * (∑ i : Fin m, y i * B i j) ≤ (∑ i : Fin m, y i * A i j))",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147145,7 +1147248,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5875.claim_6": {
    "id": "A5875.claim_6",
@@ -1147155,8 +1147259,17 @@
    "label": "Proposition 10",
    "original": "Proposition 10. If the LPs (1) and (2) are feasible, then they have optimal solutions x and y such that (47) holds and  y + (b − Ax) > 0,  xᵀ + (yᵀA − cᵀ) > 0ᵀ .  (49)   where (47) is  yᵀ(b − Ax) = 0, (yᵀA − cᵀ)x = 0.",
    "plain": "设 m、n 为正整数。原 LP(1)：Ax≤b、x≥0 下最大化 cᵀx；对偶 LP(2)：yᵀA≥cᵀ、y≥0 下最小化 yᵀb。若 (1) 与 (2) 均可行，则存在最优解 x、y（即 x、y 分别可行，且 cᵀx=yᵀb），使互补松弛 (47) 与严格互补 (49) 同时成立：(47) 为 yᵀ(b−Ax)=0 且 (yᵀA−cᵀ)x=0；(49) 为逐分量 y_i+(b−Ax)_i>0（i 取遍 m）与 x_j+(yᵀA−cᵀ)_j>0（j 取遍 n），即每对互补量恰有一个严格为正。采用读法：'最优' 按可行且目标值相等理解；cᵀx=∑_j c_j·x_j，yᵀb=∑_i y_i·b_i；向量不等式逐分量成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5875,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 10：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 10）：∀ (m n : ℕ), 0 < m → 0 < n → ∀ (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ), (∃ x : Fin n → ℝ, (∀ i : Fin m, (A.mulVec x) i ≤ b i) ∧ (∀ j : Fin n, 0 ≤ x j)) → (∃ y : Fin m → ℝ, (∀ j : Fin n, c j ≤ ((Matrix.transpose A).mulVec y) j) ∧ (∀ i : Fin m, 0 ≤ y i)) → ∃ x : Fin n → ℝ, ∃ y : Fin m → ℝ, (∀ i : Fin m, (A.mulVec x) i ≤ b i) ∧ (∀ j : Fin n, 0 ≤ x j) ∧ (∀ j : Fin n, c j ≤ ((Matrix.transpose A).mulVec y) j) ∧ (∀ i : Fin m, 0 ≤ y i) ∧ ((∑ j : Fin n, c j * x j) = (∑ i : Fin m, y i * b i)) ∧ ((∑ i : …",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147165,7 +1147278,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_1": {
    "id": "A5879.claim_1",
@@ -1147175,8 +1147289,17 @@
    "label": "Conjecture 1.1",
    "original": "Every Cohen--Macaulay simplicial complex is partitionable.",
    "plain": "具体读法：Cohen-Macaulay 以 IsCM 编码——本文件给出该谓词的具体实现：链群为 ℤ 系数定向链（ChainNat/boundaryChain，符号为面内较小顶点数决定的 (-1)^j，顶点按线性序定向），RedVanishNat n 表示约化次数 n-1 的约化同调消失（圈即边界，次数 -1 即增广核），n∈ℕ 即次数≥-1 且 n≤dim(link) 等价于原文 i<dim(link)；partitionable 以Definition 2.5的布尔区间分解谓词 IsPartitionable 编码。不再以任意谓词参数化。 注：审计判词称 (n:ℤ)≤cdim 含顶次、比印刷版强；这是把 RedVanishNat n 读成 H̃_n。实际 RedVanishNat n 是 H̃_{n-1} 消失（n 个顶点的链即 n-1 维链），故 n≤dim 即 i=n-1<dim，不含顶次；本文件已另证 theorem isCM_iff_isCMOf：IsCM 与整数次数的严格形式 IsCMOf RedVanish 等价（内核检查）。三角形边界（1 维球面）满足 IsCM：s=∅ 只要求 n≤1，s=顶点只要求 n≤0，s=边无条件。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Conjecture 1.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Conjecture 1.1）：∀ {V : Type} [LinearOrder V] [DecidableEq V] (D : Finset (Finset V)), IsComplex D → IsCM D → IsPartitionable D",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147186,7 +1147309,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_2": {
    "id": "A5879.claim_2",
@@ -1147196,8 +1147320,17 @@
    "label": "Theorem 2.1",
    "original": "A simplicial complex $\\Delta$ is \\emph{Cohen--Macaulay} if for every face $\\sigma \\in \\Delta$, \\begin{equation} \\tilde{H}_i(\\mathrm{link}_\\Delta(\\sigma))=0 \\quad\\text{ for } i<\\dim\\mathrm{link}_\\Delta(\\sigma). \\end{equation} Similarly, a relative complex $\\Phi = (\\Delta, \\Gamma)$ is \\emph{Cohen--Macaulay} if for every $\\sigma \\in \\Delta$, $$\\tilde{H}_i(\\mathrm{link}_\\Delta(\\sigma),\\mathrm{link}_\\Gamma(\\sigma))=0 \\quad\\text{ for } i<\\dim\\mathrm{link}_\\Delta(\\sigma).$$",
    "plain": "Theorem 2.1 的印刷版。读法：Cohen-Macaulay 有两面。(a) 代数定义：Stanley-Reisner 环 K[Δ]=K[x_v : v∈Δ]/I_Δ（I_Δ 由 D 的非面对应单项式生成）的 depth（对极大齐次理想）等于其 Krull 维数；相对复形用相对 Stanley-Reisner 模 I_Γ/I_Δ（零模按 CM 约定）。(b) 同调判据（Reisner）：对所有面 σ∈Δ，H̃_i(link_Δ σ)=0 对 i<dim link_Δ σ；相对版 H̃_i(link_Δ σ,link_Γ σ)=0。命题断言 (a)↔(b)（绝对与相对），不再只是定义展开。同调一侧用具体定向链复形（IsCM/IsRelCM），RedVanishNat n 即 H̃_{n-1}，故 (n:ℤ)≤cdim 就是印刷的 i<dim（已另证 theorem isCM_iff_isCMOf）。另加前提 ∅∈Δ：单纯复形按惯例含空面，缺它时 Δ 的 SR 环为平凡环而 H̃ 判据仍空真，等价不成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2.1）：∀ {V : Type} [LinearOrder V] [DecidableEq V] (D G : Finset (Finset V)), IsComplex D → IsComplex G → G ⊆ D → ∅ ∈ D → (IsCM D ↔ ∀ (K : Type) [Field K], IsCMAlg D K) ∧ (IsRelCM D G ↔ ∀ (K : Type) [Field K], IsRelCMAlg D G K)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147207,7 +1147340,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_3": {
    "id": "A5879.claim_3",
@@ -1147217,8 +1147351,17 @@
    "label": "Lemma 2.2",
    "original": "Let $\\Delta_1$ and $\\Delta_2$ be $d$-dimensional Cohen--Macaulay simplicial complexes on disjoint vertex sets. Let $\\Gamma$ be a Cohen--Macaulay simplicial complex of dimension $d$ or $d-1$, and suppose that each $\\Delta_i$ contains a copy of $\\Gamma$ as an induced subcomplex. Then the complex $\\Omega$ obtained by identifying the two copies of $\\Gamma$ is Cohen--Macaulay.",
    "plain": "具体读法：Δ1,Δ2 为 d 维纯 CM 复形，Γ 为 CM 复形且为整数维度 d 或 d-1 的纯复形（IsPureZ，无自然数减法截断，d=0 时维度 -1 即空面复形），各 Δi 含 Γ 的 induced 拷贝（IsInduced Γ Δi）；识别后 Γ=Δ1∩Δ2、Ω=Δ1∪Δ2（原文168行同一化）；CM 以具体 IsCM（定向链约化同调）编码。两类 link 恒等式见 claim_9、claim_10。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 2.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 2.2）：∀ {V : Type} [LinearOrder V] [DecidableEq V] (D1 D2 G : Finset (Finset V)) (d : ℕ), IsComplex D1 → IsComplex D2 → IsComplex G → IsPureD D1 d → IsPureD D2 d → IsCM D1 → IsCM D2 → IsCM G → (IsPureZ G (d : ℤ) ∨ IsPureZ G ((d : ℤ) - 1)) → IsInduced G D1 → IsInduced G D2 → G = D1 ∩ D2 → IsCM (D1 ∪ D2)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147228,7 +1147371,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_4": {
    "id": "A5879.claim_4",
@@ -1147238,8 +1147382,17 @@
    "label": "Proposition 2.3",
    "original": "Let $\\Delta_1,\\ldots,\\Delta_n$ be $d$-dimensional Cohen--Macaulay simplicial complexes on disjoint vertex sets. Let $\\Gamma$ be a Cohen--Macaulay simplicial complex of dimension $d-1$ or $d$, and suppose that each $\\Delta_i$ contains a copy of $\\Gamma$ as an induced subcomplex. Then the complex $\\Omega$ obtained from $\\Delta_1,\\ldots,\\Delta_n$ by identifying the $n$ copies of $\\Gamma$ is Cohen--Macaulay.",
    "plain": "具体读法：n 个拷贝以 Fin n 索引，均纯 d 维且 CM（IsCM 具体实现）；Γ CM 且为整数维度 d-1 或 d 的纯复形（IsPureZ，无自然数减法）；每拷贝含 Γ 为 induced 子复形（IsInduced Γ (D i)）；识别条件编码为两两交恰为 Γ，Omega 为面族并集。无 arbitrary H 参数、无 MV 假设。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 2.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 2.3）：∀ {V : Type} [LinearOrder V] [DecidableEq V] (n : ℕ) (D : Fin n → Finset (Finset V)) (G : Finset (Finset V)) (d : ℕ), (∀ i, IsComplex (D i)) → (∀ i, IsPureD (D i) d) → (∀ i, IsCM (D i)) → IsComplex G → IsCM G → (IsPureZ G (d : ℤ) ∨ IsPureZ G ((d : ℤ) - 1)) → (∀ i, IsInduced G (D i)) → (∀ i j, i ≠ j → D i ∩ D j = G) → IsCM (Finset.univ.biUnion D)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147249,7 +1147402,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_5": {
    "id": "A5879.claim_5",
@@ -1147259,8 +1147413,17 @@
    "label": "Theorem 3.1",
    "original": "Let $Q=(X,A)$ be a relative complex such that (i) $X$ and $A$ are Cohen--Macaulay; (ii) $A$ is an induced subcomplex of $X$ of codimension at most 1; and (iii) $Q$ is not partitionable. Let $k$ be the total number of faces of $A$, let $N>k$, and let $C=C_N$ be the simplicial complex constructed from $N$ disjoint copies of $X$ identified along $A$. Then $C$ is Cohen--Macaulay and not partitionable.",
    "plain": "具体读法：X、A 均 CM（IsCM 具体实现）；A 为 X 的 induced 子复形（IsInduced A X，原文(ii)）且 cdim 意义下余维至多1；Q=X\\A 按相对版区间分解编码不可 partitionable（221行相对版与绝对版同形）；k=A 的面数、N>k；C 为 N 个 X 的真实拷贝沿 A 识别所得：每拷贝为复形、CM、含 A 为 induced、且为 X 的拷贝（IsCopyOf：顶点置换逐点固定 A 的顶点并把 X 映为该拷贝），拷贝两两交恰 A，C 为并集且为复形。已撤除 partitionable 等价假设（由拷贝条件承接）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3.1）：∀ {V : Type} [LinearOrder V] [DecidableEq V] (X A C : Finset (Finset V)) (N k : ℕ) (copies : Fin N → Finset (Finset V)), IsComplex X → IsComplex A → A ⊆ X → IsInduced A X → IsCM X → IsCM A → (cdim A = cdim X ∨ cdim A + 1 = cdim X) → ¬ IsPartitionable (X \\ A) → A.card = k → k < N → (∀ i, IsComplex (copies i)) → IsComplex C → (∀ i, IsCM (copies i)) → (∀ i, IsInduced A (copies i)) → (∀ i, IsCopyOf (copies i) X A) → (∀ i j, i ≠ j → copies i ∩ copies j = A) → C = Finset.univ.biUnion copies → IsCM C ∧ ¬ IsPartitionable C",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147270,7 +1147433,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_6": {
    "id": "A5879.claim_6",
@@ -1147280,11 +1147444,33 @@
    "label": "Theorem 3.3",
    "original": "The relative complex $Q$ is not partitionable.",
    "plain": "具体读法：Qfaces 按294-307行印刷面表定义（Qlist 14 个 facets 的下闭包去掉 Alist 5 个 facets 的下闭包）；partitionable 按 Definition 2.5 的相对版（221行）以区间对 Finset 编码，facets 为 Qfaces 的最大面（claim_18）。证明为334-361行区间追逐的逐字形式化：489 只在1489的区间中，148 不在其中（否则 48=148交489 在其中但 48 不在 Q），故148在1458的区间中；458、45 不在该区间（否则 48 或 458 在其中）；45、57 只可能在1457或4578的区间且由457的归属与区间凸性（claim_12）锁定同区间，得5在其中之一；tau=(0 7)(2 4)(6 8) 镜像侧同理得5在0125或0256的区间中，两侧区间不同故矛盾。361行原文此处仅一句 (must belong to the same interval)，形式化中以 claim_12 的凸性补齐。已 prove（chase 辅助定理对偶侧各实例化一次，面表事实为 claim_17）。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3.3）：¬ IsPartitionable Qfaces",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147304,7 +1147490,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_7": {
    "id": "A5879.claim_7",
@@ -1147314,8 +1147501,17 @@
    "label": "Theorem 3.4",
    "original": "Let $X=\\bar{Q}$ be the combinatorial closure of $Q$, and let $A=X\\setminus Q$. That is, $X$ and $A$ are the absolute simplicial complexes whose facets are listed in (Qfacets) and (Afacets), respectively. Then the simplicial complex $C_{25}$ constructed in Theorem 3.1 is Cohen--Macaulay and non-partitionable.",
    "plain": "Theorem 3.4 的印刷版。读法：X=ClQ（14 个 facets 的下闭包，即组合闭包），A=Afaces（026,023,234,347,478 五个三角形的下闭包），Q=X\\A=Qfaces。C_25 是 25 个 X 的拷贝沿 A 粘接所得的复形：本文件把顶点集构造为『A 的 7 个顶点共享一份 + X 的其余 3 个顶点每拷贝各一份』（Sum 类型，顶点数 7+3·25=82，与原文 f_0=82 一致），第 i 个拷贝是 X 在顶点嵌入 glueMap 25 i 下的像 gluedCopy 25 i，C_25 := ⋃_{i<25} gluedCopy 25 i。命题：C_25 是 Cohen-Macaulay 且不可 partitionable。原文在定理前由 shellable 球推出 X、A 的 CM 性、由 A 有 24 个面取 N=25，这些都是证明，不是定理的假设，故不写进命题。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3.4：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3.4）：IsCM (gluedComplex 25) ∧ ¬ IsPartitionable (gluedComplex 25)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147325,7 +1147521,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_8": {
    "id": "A5879.claim_8",
@@ -1147335,8 +1147532,17 @@
    "label": "Theorem 3.5",
    "original": "Let $Q$, $A$, and $X=\\bar{Q}$ be as described above. Then the simplicial complex $C_3$ obtained by gluing together three copies of $X$ along $A$ is Cohen--Macaulay and non-partitionable.",
    "plain": "Theorem 3.5 的印刷版。读法同 Theorem 3.4，N=3：C_3 := ⋃_{i<3} gluedCopy 3 i（顶点数 7+3·3=16，与原文 f_0=16 一致），其中 X=ClQ、A=Afaces 沿 A 粘接。命题：C_3 是 Cohen-Macaulay 且不可 partitionable。此定理不用 Theorem 3.1（那里要求 N>A 的面数 24，而 3<24），其证明是 378 行对三拷贝的精细 pigeonhole 加 Theorem 3.3 的论证；本命题不再把 IsCM ClQ、IsCM Afaces 等假设写进前提。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 3.5：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 3.5）：IsCM (gluedComplex 3) ∧ ¬ IsPartitionable (gluedComplex 3)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147346,7 +1147552,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_9": {
    "id": "A5879.claim_9",
@@ -1147356,11 +1147563,33 @@
    "label": "Proof step: link union, face outside second complex",
    "original": "For $\\sigma \\in \\Delta_1\\setminus\\Delta_2$, $\\mathrm{link}_\\Omega(\\sigma)=\\mathrm{link}_{\\Delta_1}(\\sigma)$ (equation link-union-int, first case in the proof of Lemma 2.2).",
    "plain": "即173-175行第一情形：tau 与 sigma 的并在 Delta_2 中会迫使 sigma 在 Delta_2 中（下闭性），故 link 只剩 Delta_1 一侧。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: link union, face outside second complex：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: link union, face outside second complex）：∀ {V : Type} [DecidableEq V] (D1 D2 : Finset (Finset V)), IsComplex D1 → IsComplex D2 → ∀ s, s ∉ D2 → linkOf (D1 ∪ D2) s = linkOf D1 s",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147380,7 +1147609,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_10": {
    "id": "A5879.claim_10",
@@ -1147390,11 +1147620,33 @@
    "label": "Proof step: link union and meet over common subcomplex",
    "original": "$\\mathrm{link}_\\Omega(\\sigma)=\\mathrm{link}_{\\Delta_1}(\\sigma)\\cup\\mathrm{link}_{\\Delta_2}(\\sigma)$ and $\\mathrm{link}_\\Gamma(\\sigma)=\\mathrm{link}_{\\Delta_1}(\\sigma)\\cap\\mathrm{link}_{\\Delta_2}(\\sigma)$ for $\\sigma\\in\\Gamma$ (equation link-union-int).",
    "plain": "即173-175行第二情形，在 Gamma 与 Delta_1 交 Delta_2 同一化（168行）下逐项展开，混合情形由两侧下闭性落回一侧。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: link union and meet over common subcomplex：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: link union and meet over common subcomplex）：∀ {V : Type} [DecidableEq V] (D1 D2 G : Finset (Finset V)), IsComplex D1 → IsComplex D2 → G = D1 ∩ D2 → ∀ s ∈ G, linkOf (D1 ∪ D2) s = linkOf D1 s ∪ linkOf D2 s ∧ linkOf G s = linkOf D1 s ∩ linkOf D2 s",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147414,7 +1147666,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_11": {
    "id": "A5879.claim_11",
@@ -1147424,11 +1147677,33 @@
    "label": "Proof step: link of a facet",
    "original": "If $\\sigma$ is a facet of $\\Delta$ then $\\mathrm{link}_\\Delta(\\sigma)=\\{\\emptyset\\}$ (preliminaries, line 138).",
    "plain": "极大性给出 tau 并 sigma 等于 sigma，与不交性得 tau 为空；反之空面在下闭性下与 sigma 一起构成 link 的唯一元。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: link of a facet：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: link of a facet）：∀ {V : Type} [DecidableEq V] (D : Finset (Finset V)) (s : Finset V), IsComplex D → IsFacet D s → linkOf D s = {∅}",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_11",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147448,7 +1147723,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_12": {
    "id": "A5879.claim_12",
@@ -1147458,11 +1147734,33 @@
    "label": "Proof step: Boolean interval convexity",
    "original": "Intervals $[R,F]$ in a partitioning are closed under faces between the bottom and a member and under meet of two members (used throughout the proof of Theorem 3.3).",
    "plain": "纯集合理论一步：R 蕴含于两成员故蕴含于其交，交蕴含于成员再蕴含于 F；子面介于 R 与成员之间亦然。Theorem 3.3 中 48=148交489、5=45交57 等步均用此条。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: Boolean interval convexity：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: Boolean interval convexity）：∀ {V : Type} [DecidableEq V] (R F s t : Finset V), R ⊆ s → s ⊆ F → R ⊆ t → t ⊆ F → (R ⊆ s ∩ t ∧ s ∩ t ⊆ F) ∧ ∀ u, R ⊆ u → u ⊆ s → u ⊆ F",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147482,7 +1147780,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_13": {
    "id": "A5879.claim_13",
@@ -1147492,11 +1147791,33 @@
    "label": "Proof step: pigeonhole in Theorem 3.1",
    "original": "By the pigeonhole principle, since $N>k$, there is some copy of $X$ none of whose facets is matched to a face in $A$ (proof of Theorem 3.1).",
    "plain": "抽象 pigeonhole：标签集基数小于拷贝数时两拷贝同标签（InjOn 计数论证）。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: pigeonhole in Theorem 3.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: pigeonhole in Theorem 3.1）：∀ (N : ℕ) (β : Type) [DecidableEq β] (s : Finset β) (f : Fin N → β), s.card < N → (∀ i, f i ∈ s) → ∃ i j, i ≠ j ∧ f i = f j",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147516,7 +1147837,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_14": {
    "id": "A5879.claim_14",
@@ -1147526,8 +1147848,17 @@
    "label": "Proof step: Mayer-Vietoris vanishing consequence",
    "original": "But since $\\Delta_1,\\Delta_2,\\Gamma$ are Cohen--Macaulay and $\\dim\\Gamma\\geq\\dim\\Delta_1-1$, the Mayer-Vietoris sequence implies that $\\tilde{H}_i(\\mathrm{link}_\\Omega(\\sigma))=0$ for all $i<d-\\dim\\sigma-1$.",
    "plain": "Lemma 2.2 证明中的 Mayer-Vietoris 一步（原文 186-187 行）。读法：Δ1、Δ2 是 d 维纯复形，Γ 是 d 或 d-1 维纯复形（IsPureZ），Γ=Δ1∩Δ2，三者均 CM，σ∈Γ，Ω=Δ1∪Δ2；由 link 恒等式 link_Ω(σ)=link_Δ1(σ)∪link_Δ2(σ)、link_Γ(σ)=link_Δ1(σ)∩link_Δ2(σ)，MV 序列给出 H̃_i(link_Ω σ)=0 对所有 i<d-dim σ-1，即 n=i+1 满足 n≤d-σ.card 时 RedVanishNat (linkOf (D1∪D2) σ) n。命题从三条 IsCM 假设与维数条件推出该消失，不再把结论作为假设，也不再用任意谓词 H。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: Mayer-Vietoris vanishing consequence：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: Mayer-Vietoris vanishing consequence）：∀ {V : Type} [LinearOrder V] [DecidableEq V] (D1 D2 G : Finset (Finset V)) (d : ℕ) (σ : Finset V), IsComplex D1 → IsComplex D2 → G = D1 ∩ D2 → IsPureD D1 d → IsPureD D2 d → IsCM D1 → IsCM D2 → IsCM G → (IsPureZ G ((d : ℤ) - 1) ∨ IsPureZ G (d : ℤ)) → σ ∈ G → ∀ n : ℕ, (n : ℤ) ≤ (d : ℤ) - (σ.card : ℤ) → RedVanishNat (linkOf (D1 ∪ D2) σ) n",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147537,7 +1147868,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_15": {
    "id": "A5879.claim_15",
@@ -1147547,11 +1147879,33 @@
    "label": "Proof step: link face size bound",
    "original": "If $\\Delta^d$ is pure and $\\dim\\sigma=k$ then $\\dim\\mathrm{link}_\\Delta(\\sigma)=d-k-1$ (preliminaries, line 138).",
    "plain": "只取上界半边：link 中 tau 与 sigma 不交，并扩张到 facet 后 tau、sigma 基数和至多 d+1（极大面扩张以基数最大化选取）。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: link face size bound：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: link face size bound）：∀ {V : Type} [DecidableEq V] (D : Finset (Finset V)) (d : ℕ) (s : Finset V), IsComplex D → IsPureD D d → s ∈ D → ∀ t ∈ linkOf D s, t.card + s.card ≤ d + 1",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147571,7 +1147925,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_16": {
    "id": "A5879.claim_16",
@@ -1147581,11 +1147936,33 @@
    "label": "Remark 3.2",
    "original": "A subcomplex $A\\subset X$ is an induced subcomplex if and only if every minimal face of $X\\setminus A$ has dimension 0.",
    "plain": "维数0即单点面（基数1）。正向：最小面若非单点，取不在 W 中的顶点得更小面在 X\\A 中；反向：取 W 为单点面在 A 中的顶点集，X\\A 中任一面必含最小单点面故不在 W 内。极小面存在性以有限集基数最小化给出。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Remark 3.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Remark 3.2）：∀ {V : Type} [DecidableEq V] (D A : Finset (Finset V)), IsComplex D → IsComplex A → A ⊆ D → (IsInduced A D ↔ ∀ s ∈ D, s ∉ A → (∀ t ∈ D, t ∉ A → t ⊆ s → t = s) → s.card = 1)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147605,7 +1147982,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_17": {
    "id": "A5879.claim_17",
@@ -1147615,11 +1147993,33 @@
    "label": "Proof step: facet containment table for Q",
    "original": "Facet containments for the faces used in the proof of Theorem 3.3 over the printed facet list (Qfacets), e.g. 489 lies only in facet 1489, 45 lies only in facets 1458, 1457, 4578.",
    "plain": "十条包含关系逐项对14个印刷 facets 穷举核对（每条 rcases 后 simp_all），为 claim_6 的 chase 提供唯一性事实。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: facet containment table for Q：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: facet containment table for Q）：(∀ F ∈ Qlist, ({4,8,9} : Finset (Fin 10)) ⊆ F → F = {1,4,8,9}) ∧ (∀ F ∈ Qlist, ({1,4,8} : Finset (Fin 10)) ⊆ F → F = {1,4,8,9} ∨ F = {1,4,5,8}) ∧ (∀ F ∈ Qlist, ({4,5} : Finset (Fin 10)) ⊆ F → F = {1,4,5,8} ∨ F = {1,4,5,7} ∨ F = {4,5,7,8}) ∧ (∀ F ∈ Qlist, ({5,7} : Finset (Fin 10)) ⊆ F → F = {1,4,5,7} ∨ F = {4,5,7,8}) ∧ (∀ F ∈ Qlist, ({4,5,7} : Finset (Fin 10)) ⊆ F → F = {1,4,5,7} ∨ F = {4,5,7,8}) ∧ (∀ F ∈ Qlist, ({2,6,9} : Finset (Fin 10)) ⊆ F → F = {1,2,6,9}) ∧ (∀ F ∈ Qlist, ({1,2,6} : Finset (Fin 10)) ⊆ F → F = {1 …",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147639,7 +1148039,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_18": {
    "id": "A5879.claim_18",
@@ -1147649,11 +1148050,33 @@
    "label": "Proof step: facets of Q are the printed fourteen",
    "original": "The facets of $Q$ are the fourteen facets listed in (Qfacets) (lines 294-307, with $Q=\\bar{Q}\\setminus A$).",
    "plain": "正向：Q 的最大面含于某印刷 facet，而印刷 facets 均在 Q 中（基数4大于 A 的 facets 基数3故不在 A 中）故相等；反向同理。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: facets of Q are the printed fourteen：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: facets of Q are the printed fourteen）：∀ F : Finset (Fin 10), IsFacet Qfaces F ↔ F ∈ Qlist",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147673,7 +1148096,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5879.claim_19": {
    "id": "A5879.claim_19",
@@ -1147683,11 +1148107,33 @@
    "label": "Example 2.6 (partitionable part)",
    "original": "Let $\\Delta$ be the pure 2-dimensional complex with facets $123,124,134,234,156$. It is partitionable: $\\Delta=[\\emptyset,156]\\cup[2,123]\\cup[3,134]\\cup[4,124]\\cup[234,234]$.",
    "plain": "只取 Example 2.6 的 partitionable 断言部分（非 Cohen-Macaulay 断言与 h 向量见 skipped）；顶点直接采用印刷标签 1,2,3,4,5,6（即 Fin 7 的元素，不作减1重编号），facets 为 123,124,134,234,156，印刷分解 [∅,156]∪[2,123]∪[3,134]∪[4,124]∪[234,234] 逐字验证覆盖与不交。已 prove。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5879,
+     "verdict": "ok",
+     "note": "对照印刷版 Example 2.6 (partitionable part)：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Example 2.6 (partitionable part)）：IsPartitionable Bfaces",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5879,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5879",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147707,7 +1148153,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5820s4.claim_1": {
    "id": "A5820s4.claim_1",
@@ -1147775,8 +1148222,17 @@
    "label": "Theorem 1.1",
    "original": "Let $A$ be a finite dimensional $G$-graded simple algebra. Then there exists a\nsubgroup $H$ of $G$, a $2$-cocycle $\\alpha :H\\times H\\rightarrow F^{*}$\nwhere the action of $H$ on $F$ is trivial, an integer $r$ and an\n$r$-tuple $(g_{1},g_{2},\\ldots,g_{r})\\in G^{r}$ such that $A$ is\n$G$-graded isomorphic to $\\Lambda=F^{\\alpha}H\\otimes M_{r}(F)$ where\n$\\Lambda_{g}=span_{F}\\{\\pi_{h}\\otimes e_{i,j} \\mid g=g_{i}^{-1}hg_{j}\\}$.\nHere $\\pi_{h}\\in F^{\\alpha}H$ is a representative of $h\\in H$ and\n$e_{i,j}\\in M_{r}(F)$ is the $(i,j)$ elementary matrix.",
    "plain": "A 是有限维 G-分级单代数（IsGradedDecomp：内部直和分解、乘法相容、单位元在恒等分量；IsGradedSimple：非零且没有非平凡分级双边理想），F 是特征零的代数闭域，G 有限。结论：存在子群 H、二上循环 α : H×H → Fˣ、整数 r、r 元组 gs : Fin r → G 以及线性等价 e : A ≃ (H × Fin r × Fin r → F)，使 e 保持模型乘法（α 扭曲的群代数与矩阵乘法），保持分级（x ∈ S γ ↔ e x 落在次数 γ 的模型分量），且 α 满足二上循环恒等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.1）：∀ (F G A : Type*) [Field F] [CharZero F] [IsAlgClosed F] [Group G] [Fintype G] [DecidableEq G] [Ring A] [Algebra F A] [FiniteDimensional F A] [Nontrivial A] (S : G → Submodule F A), IsGradedDecomp S → IsGradedSimple S → ∃ (H : Subgroup G) (α : H → H → Fˣ) (r : ℕ) (gs : Fin r → G) (e : A ≃ₗ[F] (H × Fin r × Fin r → F)), HasPresentation S α gs e",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147794,7 +1148250,8 @@
     "escalate": true
    },
    "second_redos": 1,
-   "second_redone": "2026-12-17T16:15:16Z"
+   "second_redone": "2026-12-17T16:15:16Z",
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_2": {
    "id": "A5891.claim_2",
@@ -1147879,8 +1148336,17 @@
    "label": "Theorem 1.2",
    "original": "Let $F$ be an algebraically closed field of characteristic zero\nand $A$ a finite dimensional $G$-graded simple algebra over $F$.\nFor any $t\\ge 1$, there exist integers\n$$\n2t\\le t_1, \\ldots, t_s \\le 2t|G|\n$$\nand a $G$-graded polynomial\n\n$$\nf_t(X^{(t_{1},\\ldots,t_{s})}_{G};Y)\n= f_t(X^{1}_{g_1},\\ldots, X^{t_1}_{g_1}, X^{1}_{g_2},\n\\ldots, X^{t_2}_{g_2},\\ldots, X^{1}_{g_s},\\ldots, X^{t_s}_{g_s}; Y)\n$$\nsuch that\n\\begin{enumerate}\n\\item\n$f_t(X^{(t_{1},\\ldots,t_{s})}_{G};Y)$ is not an identity of $A$; in particular it has an\nevaluation in $A$ of the form $1\\otimes e_{i,j}$.\n\n\n\\item\nthe cardinality of $Y$ depends on the order of $G$ and the\ndimension of $A$ and not on the parameter $t$. In particular, the\ncardinality of $Y$ is bounded.\n\n\\item\nFor every $j$ and $g\\in G$, $|X^{j}_{g}|=\\dim A_g$.\n\n\\item\n$f_t(X^{(t_{1},\\ldots ,t_{s})}_{G};Y)$  is alternating\non each one of the sets $X^{j}_{g}$.\n\n\\end{enumerate}",
    "plain": "Theorem 1.2 的多重交错构造：存在 Yb、H、α、r、gs、e 与呈现 HasPresentation，使对每个 t ≥ 1 都有 MultiAltConcl：存在 N、赋值型 deg、复制指标 copy、Y 指标 isY 与系数 c，Y 变量数 ≤ Yb，每个分量 g 的每个副本层 j < tg g 恰好被 finrank(S g) 个非 Y 变量覆盖（且 2t ≤ tg g ≤ 2t|G|），c 在求值意义下交错 altEval，并且存在按 deg 分级的赋值 a，其 evalPoly 等于 e.symm (π_(1,i,j))。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.2）：∀ (F G A : Type*) [Field F] [CharZero F] [IsAlgClosed F] [Group G] [Fintype G] [DecidableEq G] [Ring A] [Algebra F A] [FiniteDimensional F A] [Nontrivial A] (S : G → Submodule F A), IsGradedDecomp S → IsGradedSimple S → ∃ (Yb : ℕ) (H : Subgroup G) (α : H → H → Fˣ) (r : ℕ) (gs : Fin r → G) (e : A ≃ₗ[F] (H × Fin r × Fin r → F)), HasPresentation S α gs e ∧ ∀ t : ℕ, 1 ≤ t → MultiAltConcl S e t Yb",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147889,7 +1148355,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_4": {
    "id": "A5891.claim_4",
@@ -1147899,8 +1148366,17 @@
    "label": "Proposition 1.3",
    "original": "It is sufficient to construct, for any integer $t\\ge 1$,  a $G$-graded polynomial\n(non identity of $A$)\n$$\nf_{t,g}(X_{S};Y_{S})\n= f_{t,g}(X^{1}_e, \\ldots, X^{2t}_e, X^{1}_g, \\ldots, X^{2t}_g, \\ldots, X^{1}_{g^{d-1}}, \\ldots, X^{2t}_{g^{d-1}}; Y_{S})\n$$\nwhere\n\\begin{enumerate}\n\n\\item\n$\\mid Y_{S}\\mid \\leq r-1$ ($r$ is the cardinality of the tuple\nwhich provides the elementary grading on $A$).\n\n\\item\nfor every $i=1,\\ldots ,2t$, and every $0 \\leq j \\leq d-1$, we have that\n$|X^{i}_{g^{j}}|=\\dim A_{g^{j}}$.\n\n\\item\n\n$f_{t,g}(X_{S};Y_{S})$ is alternating on the set\n$X^{i}_{g^{j}}$ for every $i=1,\\ldots,2t$, and every $0 \\leq j \\leq d-1$.\n\n\\item\n\n$f_{t,g}(X_{S};Y_{S})$ admits a non-zero $G$-graded evaluation on $A$ of the form $\\pi_{g^{l}}\\otimes e_{1,r}$.\n\n\\end{enumerate}\n\n\\begin{remark}\n\nClearly, by adding an extra variable if necessary, we may assume\nthat the value of the polynomial above is $1 \\otimes e_{1,1}$.\n\n\\end{remark}",
    "plain": "Proposition 1.3（归约到循环子群）：在呈现 HasPresentation 下，如果对每个边界 ifirst.val = 0、jlast.val + 1 = r 以及每个 g、t ≥ 1 都有 CyclicConcl（Y 变量 +1 ≤ r、分量 g^j 的每个副本 i < 2t 被 finrank(S(g^j)) 个非 Y 变量覆盖、交错、并命中的 e.symm (π_(h,ifirst,jlast))，其中 h ∈ ⟨g⟩），那么存在统一的 Yb，使所有 t ≥ 1 的多重交错结论成立。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1.3）：∀ (F G A : Type*) [Field F] [CharZero F] [IsAlgClosed F] [Group G] [Fintype G] [DecidableEq G] [Ring A] [Algebra F A] [FiniteDimensional F A] [Nontrivial A] (S : G → Submodule F A), IsGradedDecomp S → IsGradedSimple S → ∀ (H : Subgroup G) (α : H → H → Fˣ) (r : ℕ) (gs : Fin r → G) (e : A ≃ₗ[F] (H × Fin r × Fin r → F)), HasPresentation S α gs e → ((∀ (ifirst jlast : Fin r), ifirst.val = 0 → jlast.val + 1 = r → ∀ (g : G) (t : ℕ), 1 ≤ t → CyclicConcl S e ifirst jlast g t) → ∃ Yb : ℕ, ∀ t : ℕ, 1 ≤ t → MultiAltConcl S e  …",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147909,7 +1148385,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_5": {
    "id": "A5891.claim_5",
@@ -1147919,8 +1148396,17 @@
    "label": "Proposition 1.5",
    "original": "With the above notation:\n\\begin{enumerate}\n\n\\item\nFor every $i=1,...,l$, $B_i \\cong FC_i\\otimes M_{p_i}(F)$ where $C_i=H^{g_{j_i}}\\cap S$.\n\\item\n\nIn terms of the presentation of $A$, after a possible permutation\nof the $r$-tuple $(g_1,\\cdots,g_r)$ $($the tuple which provides\nthe elementary grading in the presentation of $A$$)$, we have\n$$\nB_i = \\mbox{span} \\{\\pi_{h} \\otimes e_{u,v} \\in A_S\\mid p_1+p_2+\\cdots+p_{i-1}+1 \\leq u,v \\leq p_1+p_2+\\cdots+p_{i}\\}.\n$$\nIn particular $p_1+p_2+\\cdots+p_l=r.$\n\n\\item\nFor every $i=1,...,l$,\n$$\nB_i= B_{i,1}\\oplus \\cdots \\oplus B_{i,c_{i}}\n$$\n(direct sum of vector spaces that we shall call ``pages\")\nwhere\n\n\\begin{enumerate}\n\n\\item\n$B_{i,k} = \\mbox{span} \\{\\pi_{h_{u,v}} \\otimes e_{u,v} \\in A_{S}\\mid\np_1+p_2+\\cdots+p_{i-1}+1 \\leq u,v \\leq p_1+p_2+\\cdots+p_{i}\\}$\n(for any pair $(u,v)$ as above we choose a suitable $h=h_{u,v}\n\\in H$).\n\n\\item\nAny homogeneous component of $B_{i}$ is ``concentrated'' in a\nunique page. More precisely, $weight(B_{i,k}) \\cap weight(B_{i,l})\n=\\emptyset$, if $k \\neq l$.\n\n\\end{enumerate}\n\\end{enumerate}",
    "plain": "Proposition 1.5：A_S = ⨆_{j<orderOf g} S(g^j) 被分成块 B_i = blockSpan e gs g (block i)。block 是 Fin r 的划分，每个块是一个等价类 {u | RelSim H ⟨g⟩ gs rep u}；C = gs rep⁻¹ H gs rep ∩ ⟨g⟩，且 B_i 线性同构于 C × p × p 的矩阵模型（保持乘法与分级）。修改后的页部分：对每个块存在页族 page : Fin c → Submodule F A，每页是 {e.symm (π_(h_{u,v})⊗e_{u,v}) | u,v ∈ block} 的张成，其中 h_{u,v} ∈ H 且 g_u⁻¹ h_{u,v} g_v ∈ ⟨g⟩（即该基元落在 A_S），页之和等于 B_i，且不同页的 weight（出现次数集合）互不相交。假设中加入 IsGradedSimple S。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proposition 1.5：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proposition 1.5）：∀ (F G A : Type*) [Field F] [CharZero F] [IsAlgClosed F] [Group G] [Fintype G] [DecidableEq G] [Ring A] [Algebra F A] [FiniteDimensional F A] [Nontrivial A] (S : G → Submodule F A), IsGradedDecomp S → IsGradedSimple S → ∀ (H : Subgroup G) (α : H → H → Fˣ) (r : ℕ) (gs : Fin r → G) (e : A ≃ₗ[F] (H × Fin r × Fin r → F)), HasPresentation S α gs e → ∀ g : G, ∃ (l : ℕ) (block : Fin l → Finset (Fin r)), (∀ i, (block i).Nonempty) ∧ (∀ i j, i ≠ j → Disjoint (block i) (block j)) ∧ Finset.univ.biUnion block = Finset.univ ∧ (∑ …",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147929,7 +1148415,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_6": {
    "id": "A5891.claim_6",
@@ -1147939,11 +1148426,33 @@
    "label": "Lemma 1.7",
    "original": "For every $i,j, k_{0} \\in \\Omega_{k}$, $|g^{-1}_iHg_j \\cap S| =\n|g^{-1}_{k_0}Hg_{k_{0}} \\cap S|$. Furthermore, the sets\n$g^{-1}_iHg_j \\cap S$ are $g^{-1}_{k_0}Hg_{k_{0}}\\cap S$-cosets in\n$S$.",
    "plain": "Lemma 1.7：H、S ≤ G，S 循环，i、j、k0 满足 g_i⁻¹Hg_j ∩ S ≠ ∅ 且 g_j⁻¹Hg_k0 ∩ S ≠ ∅。则两个交集的基数相等：|g_i⁻¹Hg_j ∩ S| = |g_k0⁻¹Hg_k0 ∩ S|，并且第一个集合是第二个的陪集：存在 s0 ∈ S 和 h ∈ H，使 g_i⁻¹Hg_j ∩ S 作为集合等于 {u * s0 | u ∈ g_k0⁻¹Hg_k0 ∩ S}。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 1.7：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 1.7）：∀ (G : Type*) [Group G] [Fintype G] [DecidableEq G] (H S : Subgroup G) [IsCyclic ↥S] (r : ℕ) (τ : Fin r → G) (k0 i j : Fin r), RelSim H S τ i k0 → RelSim H S τ j k0 → Nat.card {x : G // x ∈ S ∧ ∃ h : G, h ∈ H ∧ x = (τ i)⁻¹ * h * (τ j)} = Nat.card {x : G // x ∈ S ∧ ∃ h : G, h ∈ H ∧ x = (τ k0)⁻¹ * h * (τ k0)} ∧ ∃ s0 : G, s0 ∈ S ∧ (∃ h : G, h ∈ H ∧ s0 = (τ i)⁻¹ * h * (τ j)) ∧ ∀ x : G, (x ∈ S ∧ ∃ h : G, h ∈ H ∧ x = (τ i)⁻¹ * h * (τ j)) ↔ ∃ u : G, (u ∈ S ∧ ∃ h : G, h ∈ H ∧ u = (τ k0)⁻¹ * h * (τ k0)) ∧ x = u * s0",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5891,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5891",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1147963,7 +1148472,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_7": {
    "id": "A5891.claim_7",
@@ -1147973,8 +1148483,17 @@
    "label": "Theorem 2.2",
    "original": "\\begin{theorem}\\label{main} \\label{mainth} Let $B$ be a\nfinite dimensional $G\\times \\mathbb{Z}_2$-graded algebra over an algebraically closed field of characteristic zero. Then there\nexist constants $C_1>0, C_2, k_1,k_2$ such that\n$$\nC_1n^{k_1}p^n \\le c^G_n(E(B)) \\le C_2n^{k_2}p^n,\n$$\nwhere $p=p(B)$ is the integer defined in (\\ref{d}).",
    "plain": "Theorem 2.2：B 是有限维 G×Z2 分级代数（不再要求 Nontrivial），B2 是分级分解。B = B_1⊕...⊕B_k⊕J（DirectSum.IsInternal），每个 Bs i 非零、乘法封闭、自身是分级的（Bs i = ⨆ γ, Bs i ⊓ B2 γ）且作为分级代数没有非平凡分级双边理想，J 是分级的双边理想并等于 Jacobson 根。则存在 C1 > 0、C2、k1、k2，使对所有 n ≥ 1 有 C1 n^{k1} p^n ≤ codimEnv B2 n ≤ C2 n^{k2} p^n，其中 p = pInv Bs J 即可容许子代数的最大维数 p(B)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2.2）：∀ (F G B : Type*) [Field F] [CharZero F] [IsAlgClosed F] [Group G] [Fintype G] [DecidableEq G] [Ring B] [Algebra F B] [FiniteDimensional F B] (B2 : G × Multiplicative (ZMod 2) → Submodule F B), IsGradedDecomp B2 → ∀ (k : ℕ) (Bs : Fin k → Submodule F B) (J : Submodule F B), DirectSum.IsInternal (fun o : Option (Fin k) => match o with | none => J | some i => Bs i) → (∀ i, Bs i ≠ ⊥ ∧ (∀ x ∈ Bs i, ∀ y ∈ Bs i, x * y ∈ Bs i) ∧ Bs i = ⨆ γ, (Bs i ⊓ B2 γ) ∧ ∀ I : Submodule F B, I ≤ Bs i → (∀ a ∈ Bs i, ∀ x ∈ I, a * x ∈ I ∧ x …",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1147983,7 +1148502,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_8": {
    "id": "A5891.claim_8",
@@ -1147993,8 +1148513,17 @@
    "label": "Theorem 2.3",
    "original": "Let $G$ be a finite group and $A$ a $G$-graded PI-algebra over any field $F$ of characteristic zero.\n Then $exp^G(A)=\\lim_{n\\to \\infty}\\sqrt[n]{c_n^G(A)}$ exists and is an integer.",
    "plain": "Theorem 2.3：A 是 G 分级代数，S 是分级分解，且存在非零的多重线性系数 c，使对所有赋值 a 都有 evalPoly c a = 0（A 满足非平凡分级多项式恒等式）。则 codimG S n 的 n 次根有整数极限 m：Tendsto (fun n => ((codimG S n : ℝ))^(1/n)) atTop (nhds m)。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 2.3：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 2.3）：∀ (F G A : Type*) [Field F] [CharZero F] [Group G] [Fintype G] [DecidableEq G] [Ring A] [Algebra F A] (S : G → Submodule F A), IsGradedDecomp S → (∃ (N : ℕ) (c : Equiv.Perm (Fin N) → F), c ≠ 0 ∧ ∀ a : Fin N → A, evalPoly c a = 0) → ∃ m : ℕ, Filter.Tendsto (fun n => ((codimG S n : ℝ)) ^ ((n : ℝ)⁻¹)) Filter.atTop (nhds (m : ℝ))",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1148003,7 +1148532,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_9": {
    "id": "A5891.claim_9",
@@ -1148013,11 +1148543,33 @@
    "label": "Proof step: alternating coefficient gives alternating evaluation",
    "original": "$f_t(X^{(t_{1},\\ldots ,t_{s})}_{G};Y)$  is alternating\non each one of the sets $X^{j}_{g}$.",
    "plain": "交错系数给出交错求值：altCoeff c T（只对真正对换 i≠j 要求 c (swap i j * π) = - c π）且 i,j ∈ T、i≠j 时，交换两个变量后的赋值满足 evalPoly c (fun k => a (swap i j k)) = - evalPoly c a。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: alternating coefficient gives alternating evaluation：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: alternating coefficient gives alternating evaluation）：∀ {F A : Type*} [Field F] [Ring A] [Algebra F A] {N : ℕ} (c : Equiv.Perm (Fin N) → F) (T : Finset (Fin N)), altCoeff c T → ∀ i ∈ T, ∀ j ∈ T, i ≠ j → ∀ a : Fin N → A, evalPoly c (fun k => a (Equiv.swap i j k)) = -evalPoly c a",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5891,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5891",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1148037,7 +1148589,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_10": {
    "id": "A5891.claim_10",
@@ -1148047,11 +1148600,33 @@
    "label": "Proof step: alternating polynomial vanishes on repeated values",
    "original": "$f_t(X^{(t_{1},\\ldots ,t_{s})}_{G};Y)$  is alternating\non each one of the sets $X^{j}_{g}$.",
    "plain": "交错多项式在两变量取同值时求值为零：altCoeff c T、i,j ∈ T、i≠j 且 a i = a j 时 evalPoly c a = 0。由 claim_9，交换后求值既等于原值又等于相反数，而特征零中 2 ≠ 0。原定义中 altCoeff 含 i=j 使 c 只能为 0（判词指出的缺陷），现已改为只对 i≠j 要求。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: alternating polynomial vanishes on repeated values：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: alternating polynomial vanishes on repeated values）：∀ {F A : Type*} [Field F] [CharZero F] [Ring A] [Algebra F A] {N : ℕ} (c : Equiv.Perm (Fin N) → F) (T : Finset (Fin N)), altCoeff c T → ∀ i ∈ T, ∀ j ∈ T, i ≠ j → ∀ a : Fin N → A, a i = a j → evalPoly c a = 0",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5891,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5891",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1148080,7 +1148655,8 @@
     "escalate": true
    },
    "second_redos": 1,
-   "second_redone": "2026-12-17T16:15:16Z"
+   "second_redone": "2026-12-17T16:15:16Z",
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_11": {
    "id": "A5891.claim_11",
@@ -1148599,11 +1149175,33 @@
    "label": "Proof step: two-sided polynomial-exponential bound gives the root limit",
    "original": "Our aim is to prove that $exp^G(A)= \\lim_{n\\to \\infty}\\sqrt[n]{c_n^G(A)}$ exists and is an integer.",
    "plain": "若 c n 被 C1 n^{k1} p^n 与 C2 n^{k2} p^n 从两侧夹住（p ≥ 0，C1, C2 > 0），则 (c n)^{1/n} 收敛到 p。这是从 Theorem 2.2 到 Theorem 2.3 的解析步。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: two-sided polynomial-exponential bound gives the root limit：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: two-sided polynomial-exponential bound gives the root limit）：∀ (c : ℕ → ℝ) (p C1 C2 : ℝ) (k1 k2 : ℕ), 0 ≤ p → 0 < C1 → 0 < C2 → (∀ n : ℕ, 1 ≤ n → C1 * (n : ℝ) ^ k1 * p ^ n ≤ c n ∧ c n ≤ C2 * (n : ℝ) ^ k2 * p ^ n) → Filter.Tendsto (fun n => (c n) ^ ((n : ℝ)⁻¹)) Filter.atTop (nhds p)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5891,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5891",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1148632,7 +1149230,8 @@
     "escalate": true
    },
    "second_redos": 1,
-   "second_redone": "2026-12-17T16:15:16Z"
+   "second_redone": "2026-12-17T16:15:16Z",
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_19": {
    "id": "A5891.claim_19",
@@ -1148642,11 +1149241,33 @@
    "label": "Proof step: envelope monomial multiplication formula",
    "original": "Let $E=\\langle e_1, e_2, \\ldots \\mid e_ie_j=-e_je_i \\rangle$ be the\ninfinite dimensional Grassmann algebra over $F$ and let $E=E_0\\oplus",
    "plain": "包络中的单项式乘法：envMul (single S x) (single T y) = 若 S、T 不交则为 single (S ∪ T) (envSign S T • (x*y))，否则为 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: envelope monomial multiplication formula：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: envelope monomial multiplication formula）：∀ {F B : Type*} [Field F] [Ring B] [Algebra F B] (S T : Finset ℕ) (x y : B), envMul F (Finsupp.single S x) (Finsupp.single T y) = if Disjoint S T then Finsupp.single (S ∪ T) (envSign F S T • (x * y)) else 0",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5891,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5891",
+    "name": "prove_claim_19",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1148675,7 +1149296,8 @@
     "escalate": true
    },
    "second_redos": 1,
-   "second_redone": "2026-12-17T16:15:16Z"
+   "second_redone": "2026-12-17T16:15:16Z",
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_20": {
    "id": "A5891.claim_20",
@@ -1148685,11 +1149307,33 @@
    "label": "Proof step: a multiplicatively closed degree set spans a subalgebra",
    "original": "Consider the subalgebra $A_S=\\oplus_{i=0}^{d-1} A_{g^i}\\subseteq A$.\nBy \\cite[Theorem 1.6]{quinn} (see also \\cite[Theorem 18.13]{passman}), it is semisimple\nand so it decomposes into the direct sum of $S$-graded simple algebras\n$$\nA_S \\cong B_1\\oplus B_2 \\oplus \\cdots \\oplus B_l.",
    "plain": "次数集 T 对乘法封闭时，⨆_{γ∈T} S γ 是子代数：其中两个元素的乘积仍在 ⨆_{γ∈T} S γ 中。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: a multiplicatively closed degree set spans a subalgebra：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: a multiplicatively closed degree set spans a subalgebra）：∀ {F G A : Type*} [Field F] [Group G] [DecidableEq G] [Ring A] [Algebra F A] (S : G → Submodule F A), IsGradedDecomp S → ∀ (T : Set G), (∀ γ ∈ T, ∀ δ ∈ T, γ * δ ∈ T) → ∀ x ∈ (⨆ γ : T, S γ.val), ∀ y ∈ (⨆ γ : T, S γ.val), x * y ∈ (⨆ γ : T, S γ.val)",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5891,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5891",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1148709,7 +1149353,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5891.claim_21": {
    "id": "A5891.claim_21",
@@ -1148719,11 +1149364,33 @@
    "label": "Proof step: distinct graded components intersect trivially",
    "original": "and we let $A=\\oplus_{g\\in G}A_g$ be its decomposition into a sum of\nhomogeneous components.",
    "plain": "内部直和分解中不同分量的交集为零：DirectSum.IsInternal S 且 g ≠ h 时，x ∈ S g 且 x ∈ S h 推出 x = 0。",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5891,
+     "verdict": "ok",
+     "note": "对照印刷版 Proof step: distinct graded components intersect trivially：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Proof step: distinct graded components intersect trivially）：∀ {F G A : Type*} [Field F] [Group G] [DecidableEq G] [Ring A] [Algebra F A] (S : G → Submodule F A), DirectSum.IsInternal S → ∀ {g h : G}, g ≠ h → ∀ x ∈ S g, x ∈ S h → x = 0",
+     "at": "2026-12-18T03:51:11Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 5891,
+    "at": "2026-12-18T03:51:11Z",
+    "module": "Audit.A5891",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -1148743,7 +1149410,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:11Z"
   },
   "A5924.claim_1": {
    "id": "A5924.claim_1",
@@ -1148753,8 +1149421,17 @@
    "label": "Theorem 1.1",
    "original": "3^x = ∑_{i∈S} 2^i, |S| ≤ 22, exactly for 0 ≤ x ≤ 25.",
    "plain": "对所有非负整数 x，3 的 x 次幂能写成至多 22 个互不相同的非负整数次幂 2^i 之和，当且仅当 x≤25。用有限指数集保证互异。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5924,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.1）：∀ x : ℕ, sparsePowers 2 22 (3 ^ x) ↔ x ≤ 25",
+     "at": "2026-12-18T03:51:10Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1148763,7 +1149440,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:10Z"
   },
   "A5924.claim_2": {
    "id": "A5924.claim_2",
@@ -1148773,8 +1149451,17 @@
    "label": "Theorem 1.2",
    "original": "2^x = ∑_{i∈S} 3^i, |S| ≤ 25: 2^0=3^0, 2^2=3^0+3^1, 2^8=3^0+3^1+3^2+3^5.",
    "plain": "任意非负整数 x 的 2^x 可以用至多 25 个互异的 3 的非负整数次幂相加得到，当且仅当 x 是 0、2、8 之一。另保留原文列出的三个展开等式。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5924,
+     "verdict": "ok",
+     "note": "对照印刷版 Theorem 1.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Theorem 1.2）：(∀ x : ℕ, sparsePowers 3 25 (2 ^ x) ↔ x = 0 ∨ x = 2 ∨ x = 8) ∧ (2 : ℕ)^0 = 3^0 ∧ (2 : ℕ)^2 = 3^0 + 3^1 ∧ (2 : ℕ)^8 = 3^0 + 3^1 + 3^2 + 3^5",
+     "at": "2026-12-18T03:51:10Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1148783,7 +1149470,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:10Z"
   },
   "A5924.claim_3": {
    "id": "A5924.claim_3",
@@ -1148793,8 +1149481,17 @@
    "label": "Lemma 3.1",
    "original": "M>0, x>2, y>0, 3^y ≡ c+2^x (mod M), 2^(x−1) ∤ O′₃(M), 3^y ∤ O′₂(M) ⇒ ∃ x′,y′ ≥ 0: 3^y′ ≡ c+2^x′ (mod M), both powers indeterminate.",
    "plain": "按记号 2.3 写 M=2^u·3^v·R，R 与 6 互素。两个带撇的阶都在模 R 的环中计算。c 为任意整数。若原同余及两个不整除条件成立，则存在非负指数 x′、y′ 使同余仍成立，且按定义 2.2 两个幂各自都有不同非负指数给出相同的模 M 余数。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5924,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 3.1：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 3.1）：∀ (M u v R : ℕ), 0 < M → M = 2^u * 3^v * R → Nat.Coprime R 6 → ∀ (x y : ℕ) (c : ℤ), 2 < x → 0 < y → Int.ModEq M (3^y) (c + 2^x) → ¬ 2^(x-1) ∣ orderOf (3 : ZMod R) → ¬ 3^y ∣ orderOf (2 : ZMod R) → ∃ x' y' : ℕ, Int.ModEq M (3^y') (c + 2^x') ∧ indetPower 2 x' M ∧ indetPower 3 y' M",
+     "at": "2026-12-18T03:51:10Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1148803,7 +1149500,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:10Z"
   },
   "A5924.claim_4": {
    "id": "A5924.claim_4",
@@ -1148813,8 +1149511,17 @@
    "label": "Lemma 3.2",
    "original": "(1) z≡1 mod 8, u≥3: 3^e≡z mod 2^u ⇔ e≡e₀ mod 2^(u−2); x≤u, z≡1 mod 2^x ⇒ 2^(x−2)|e₀. (2) z≡1 mod 3, v≥1: 2^e≡z mod 3^v ⇔ e≡e₀ mod 2·3^(v−1); y≤v, z≡1 mod 3^y ⇒ 2·3^(y−1)|e₀.",
    "plain": "两部分分别对每个满足条件的 z 及每个允许的模数给出一个整数 e₀，精确刻画全部整数解 e，并要求同一 e₀ 满足较小模数带来的整除条件。底数与模数互素，负指数通过两侧乘相同的正幂消去。模数 2^x、3^y 按正整数模数理解，x、y 非负。整除式两侧分别乘 4、3，避免小指数时自然数减法截断。",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 5924,
+     "verdict": "ok",
+     "note": "对照印刷版 Lemma 3.2：Lean 命题的量词、假设与结论均与原文一致。",
+     "readback": "从 Lean 命题读回（Lemma 3.2）：(∀ z : ℤ, Int.ModEq 8 z 1 → ∀ u : ℕ, 3 ≤ u → ∃ e₀ : ℤ, (∀ e : ℤ, expCong 3 z (2^u) e ↔ Int.ModEq (2^(u-2)) e e₀) ∧ (∀ x : ℕ, x ≤ u → Int.ModEq (2^x) z 1 → (2 : ℤ)^x ∣ 4 * e₀)) ∧ (∀ z : ℤ, Int.ModEq 3 z 1 → ∀ v : ℕ, 1 ≤ v → ∃ e₀ : ℤ, (∀ e : ℤ, expCong 2 z (3^v) e ↔ Int.ModEq (2*3^(v-1)) e e₀) ∧ (∀ y : ℕ, y ≤ v → Int.ModEq (3^y) z 1 → (2 : ℤ)*3^y ∣ 3 * e₀))",
+     "at": "2026-12-18T03:51:10Z"
+    }
+   ],
    "equiv": [],
    "reports": [],
    "result": null,
@@ -1148823,7 +1149530,8 @@
     "confirmed": false,
     "public": false,
     "step": ""
-   }
+   },
+   "frozen_at": "2026-12-18T03:51:10Z"
   },
   "A5891s16.claim_1": {
    "id": "A5891s16.claim_1",
