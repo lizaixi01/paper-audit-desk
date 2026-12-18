@@ -4,62 +4,47 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3137s3
 
-noncomputable def alphaRow (m : ℕ) (E : Type*) [Field E] (α : E) :
-    Matrix (Fin 1) (Fin m) E := fun _ i => α ^ (i : ℕ)
+open scoped Matrix BigOperators
 
-noncomputable def firstCol (m : ℕ) (Fq : Type*) [Field Fq] :
-    Matrix (Fin m) (Fin 1) Fq := fun i _ => if (i : ℕ) = 0 then 1 else 0
+def expansion {F K : Type} [Field F] [Field K] [Algebra F K] {m n : ℕ}
+    (B : Module.Basis (Fin m) F K) (v : Fin n → K) : Matrix (Fin m) (Fin n) F :=
+  fun i j => B.repr (v j) i
 
-noncomputable def sMat (m r : ℕ) (Fq : Type*) [Field Fq]
-    (S' : Matrix (Fin m) (Fin (r - 1)) Fq) : Matrix (Fin m) (Fin r) Fq :=
-  fun i j => if h : (j : ℕ) = 0 then (if (i : ℕ) = 0 then 1 else 0)
-    else S' i ⟨(j : ℕ) - 1, by have := j.isLt; omega⟩
+noncomputable def weight {F K : Type} [Field F] [Field K] [Algebra F K] {m n : ℕ}
+    (B : Module.Basis (Fin m) F K) (v : Fin n → K) : ℕ := (expansion B v).rank
 
-noncomputable def cMat (r n : ℕ) (Fq : Type*) [Field Fq]
-    (C' : Matrix (Fin r) (Fin (n - r)) Fq) : Matrix (Fin r) (Fin n) Fq :=
-  fun i j => if h : (j : ℕ) < r then (if i = ⟨(j : ℕ), h⟩ then 1 else 0)
-    else C' i ⟨(j : ℕ) - r, by have := j.isLt; omega⟩
+def parity {K : Type} [Ring K] {n k : ℕ}
+    (R : Matrix (Fin (k+1)) (Fin (n-k-1)) K) : Matrix (Fin (n-k-1)) (Fin n) K :=
+  fun i j => if h : j.val < k+1 then -R ⟨j.val,h⟩ i
+    else if j.val-(k+1)=i.val then 1 else 0
 
-noncomputable def hMat (n k : ℕ) (E : Type*) [Field E]
-    (R : Matrix (Fin (k + 1)) (Fin (n - k - 1)) E) :
-    Matrix (Fin (n - k - 1)) (Fin n) E :=
-  fun i j => if h : (j : ℕ) < k + 1 then -R ⟨(j : ℕ), h⟩ i
-    else if (j : ℕ) = k + 1 + (i : ℕ) then 1 else 0
+def coefficient {F : Type} [Field F] {r n : ℕ}
+    (C : Matrix (Fin r) (Fin (n-r)) F) : Matrix (Fin r) (Fin n) F :=
+  fun i j => if h : j.val < r then if i.val=j.val then 1 else 0
+    else C i ⟨j.val-r,Nat.sub_lt_sub_right (Nat.le_of_not_gt h) j.isLt⟩
 
-noncomputable def rankWeight (Fq : Type*) [Field Fq] (E : Type*) [Field E] [Algebra Fq E]
-    (n : ℕ) (v : Fin n → E) : ℕ :=
-  Module.finrank Fq (Submodule.span Fq (Set.range v))
+def support {F : Type} [Field F] {m r : ℕ}
+    (S : Matrix (Fin m) (Fin (r-1)) F) : Matrix (Fin m) (Fin r) F :=
+  fun i j => if h : j.val=0 then if i.val=0 then 1 else 0
+    else S i ⟨j.val-1,Nat.sub_lt_sub_right (Nat.one_le_iff_ne_zero.mpr h) j.isLt⟩
 
-noncomputable def systemFC (q m n k r : ℕ) (Fq E : Type*) [Field Fq] [Field E]
-    [Algebra Fq E] (α : E) (R : Matrix (Fin (k + 1)) (Fin (n - k - 1)) E) :
-    Set (Matrix (Fin m) (Fin (r - 1)) Fq × Matrix (Fin r) (Fin (n - r)) Fq) :=
-  {p | alphaRow m E α * (sMat m r Fq p.1).map (algebraMap Fq E) *
-        (cMat r n Fq p.2).map (algebraMap Fq E) *
-        (hMat n k E R).transpose = 0}
-
-noncomputable def systemFM (q m n k r : ℕ) (Fq E : Type*) [Field Fq] [Field E]
-    [Algebra Fq E] (R : Matrix (Fin (k + 1)) (Fin (n - k - 1)) E) :
-    Set (Matrix (Fin r) (Fin (n - r)) Fq) :=
-  {C' | ((cMat r n Fq C').map (algebraMap Fq E) *
-      (hMat n k E R).transpose).rank < r}
-
-noncomputable def claim_1 : Prop :=
-  ∀ (q m n k r : ℕ) (Fq E : Type*) [Field Fq] [Fintype Fq] [Field E] [Fintype E]
-    [Algebra Fq E] [DecidableEq Fq] [DecidableEq E],
-    Fintype.card Fq = q →
-    Fintype.card E = q ^ m →
-    ∀ (α : E), LinearIndependent Fq (fun i : Fin m => α ^ (i : ℕ)) →
-    ∀ (Cc : Submodule E (Fin n → E)), Module.finrank E Cc = k →
-    ∀ (y e : Fin n → E),
-      y - e ∈ Cc →
-      rankWeight Fq E n e = r →
-      (∀ e' : Fin n → E, y - e' ∈ Cc → rankWeight Fq E n e' ≤ r → e' = e) →
-      ∀ (R : Matrix (Fin (k + 1)) (Fin (n - k - 1)) E),
-        (∀ c : Fin n → E,
-          c ∈ Cc ⊔ Submodule.span E {y} ↔ (hMat n k E R).mulVec c = 0) →
-        systemFM q m n k r Fq E R
-          = {C' : Matrix (Fin r) (Fin (n - r)) Fq |
-              ∃ S' : Matrix (Fin m) (Fin (r - 1)) Fq,
-                (S', C') ∈ systemFC q m n k r Fq E α R}
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (F K : Type) [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
+    (m n k r : ℕ),
+    1 ≤ r → r ≤ n → k+1 ≤ n →
+    ∀ (α : K) (B : Module.Basis (Fin m) F K),
+    (∀ i : Fin m, B i=α^(i : ℕ)) →
+    ∀ (Code : Submodule K (Fin n → K)),
+    Module.finrank K Code=k →
+    ∀ (y c e : Fin n → K), c ∈ Code → y=c+e → weight B e=r →
+    (∀ c' ∈ Code, ∀ e' : Fin n → K, y=c'+e' → weight B e' ≤ r → c'=c ∧ e'=e) →
+    ∀ R : Matrix (Fin (k+1)) (Fin (n-k-1)) K,
+      (∀ v : Fin n → K, v ᵥ* (parity R)ᵀ=0 ↔ v ∈ Code ⊔ Submodule.span K {y}) →
+      ∀ C : Matrix (Fin r) (Fin (n-r)) F,
+        ((coefficient C).map (algebraMap F K) * (parity R)ᵀ).rank < r ↔
+        ∃ S : Matrix (Fin m) (Fin (r-1)) F,
+          ((fun i : Fin m => α^(i : ℕ)) ᵥ* (support S).map (algebraMap F K)) ᵥ*
+            ((coefficient C).map (algebraMap F K) * (parity R)ᵀ) = 0
 
 end Audit.A3137s3

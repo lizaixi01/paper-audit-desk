@@ -4,55 +4,40 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A2670s3
 
-def Tensor3 (h w B : ℕ) : Type := Fin h × Fin w × Fin B → ℝ
+open scoped BigOperators
 
-def StackedTensor (h w B : ℕ) : Type := Fin 3 × Fin h × Fin w × Fin B → ℝ
+abbrev Volume (a b c : ℕ) := Fin a → Fin b → Fin c → ℝ
+abbrev Field3 (a b c : ℕ) := Fin 3 → Volume a b c
 
-def predFin {n : ℕ} (i : Fin n) : Fin n :=
-  if h : i.val = 0 then i else ⟨i.val - 1, by have hi := i.isLt; omega⟩
+def previous {n : ℕ} (i : Fin n) : Fin n :=
+  if h : i.val = 0 then ⟨n - 1, Nat.sub_lt (lt_of_le_of_lt (Nat.zero_le i.val) i.isLt) Nat.one_pos⟩
+  else ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩
 
-def Dh {h w B : ℕ} (Z : Tensor3 h w B) : Tensor3 h w B :=
-  fun p => Z p - Z (p.1, p.2.1, predFin p.2.2)
+def gradient {a b c : ℕ} (u v w : ℝ) (Z : Volume a b c) : Field3 a b c
+  | ⟨0, _⟩ => fun i j k => u * (Z i j k - Z i j (previous k))
+  | ⟨1, _⟩ => fun i j k => v * (Z i j k - Z i (previous j) k)
+  | ⟨2, _⟩ => fun i j k => w * (Z i j k - Z (previous i) j k)
 
-def Dv {h w B : ℕ} (Z : Tensor3 h w B) : Tensor3 h w B :=
-  fun p => Z p - Z (p.1, predFin p.2.1, p.2.2)
+noncomputable def printedShrink (Δ x : ℝ) : ℝ :=
+  if x > Δ then x - Δ else if x < Δ then x + Δ else 0
 
-def Dt {h w B : ℕ} (Z : Tensor3 h w B) : Tensor3 h w B :=
-  fun p => Z p - Z (predFin p.1, p.2.1, p.2.2)
+def fieldInner {a b c : ℕ} (X Y : Field3 a b c) : ℝ :=
+  ∑ d : Fin 3, ∑ i : Fin a, ∑ j : Fin b, ∑ k : Fin c, X d i j k * Y d i j k
 
-def Dw {h w B : ℕ} (w₁ w₂ w₃ : ℝ) (Z : Tensor3 h w B) : StackedTensor h w B :=
-  fun q =>
-    if q.1 = 0 then w₁ * Dh Z q.2
-    else if q.1 = 1 then w₂ * Dv Z q.2
-    else w₃ * Dt Z q.2
+def fieldL1 {a b c : ℕ} (X : Field3 a b c) : ℝ :=
+  ∑ d : Fin 3, ∑ i : Fin a, ∑ j : Fin b, ∑ k : Fin c, |X d i j k|
 
-noncomputable def SoftR (Δ x : ℝ) : ℝ :=
-  if x > Δ then x - Δ
-  else if x < Δ then x + Δ
-  else 0
+noncomputable def objective {a b c : ℕ} (τ μ : ℝ) (D Γ X : Field3 a b c) : ℝ :=
+  τ * fieldL1 X + fieldInner Γ (D - X) +
+    (μ / 2) * (Real.sqrt (fieldInner (D - X) (D - X))) ^ 2
 
-def L1NormS {h w B : ℕ} (F : StackedTensor h w B) : ℝ :=
-  ∑ q, |F q|
-
-def FrobSqS {h w B : ℕ} (F : StackedTensor h w B) : ℝ :=
-  ∑ q, (F q) ^ 2
-
-def InnerS {h w B : ℕ} (X Y : StackedTensor h w B) : ℝ :=
-  ∑ q, X q * Y q
-
-noncomputable def claim_1 : Prop :=
-  ∀ (h w B : ℕ) (_hh : 0 < h) (_hw : 0 < w) (_hB : 0 < B)
-    (w₁ w₂ w₃ τ μ : ℝ) (_hμ : μ ≠ 0) (_hΔ : 0 < τ / μ)
-    (Znext : Tensor3 h w B) (Γ₃ : StackedTensor h w B)
-    (Fnext : StackedTensor h w B),
-    (∀ G : StackedTensor h w B,
-      τ * L1NormS Fnext +
-          InnerS Γ₃ (fun q => Dw w₁ w₂ w₃ Znext q - Fnext q) +
-          μ / 2 * FrobSqS (fun q => Dw w₁ w₂ w₃ Znext q - Fnext q) ≤
-      τ * L1NormS G +
-          InnerS Γ₃ (fun q => Dw w₁ w₂ w₃ Znext q - G q) +
-          μ / 2 * FrobSqS (fun q => Dw w₁ w₂ w₃ Znext q - G q)) →
-    (∀ q, Fnext q =
-      SoftR (τ / μ) (Dw w₁ w₂ w₃ Znext q + Γ₃ q / μ))
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (a b c : ℕ) (τ μ u v w : ℝ),
+    0 < a → 0 < b → 0 < c → 0 < τ → 0 < μ → 0 ≤ u → 0 ≤ v → 0 ≤ w →
+    ∀ (Z : Volume a b c) (Γ : Field3 a b c) (X : Field3 a b c),
+      objective τ μ (gradient u v w Z) Γ
+        (fun d i j k => printedShrink (τ / μ) ((gradient u v w Z + (1 / μ) • Γ) d i j k)) ≤
+      objective τ μ (gradient u v w Z) Γ X
 
 end Audit.A2670s3
