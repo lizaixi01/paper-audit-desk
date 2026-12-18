@@ -4,47 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3473s10
 
-variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
+open scoped BigOperators
 
-/-- Trace from GF(27) to GF(3): Tr(x) = x + x^3 + x^9. -/
-def trq (x : F) : F := x + x ^ 3 + x ^ 9
+noncomputable def word (m k : ℕ) {F : Type} [Field F] [Fintype F] [Algebra (ZMod 3) F]
+    (pi : F) (a b : F) : Fin (3^m-1) → ZMod 3 :=
+  fun t => Algebra.trace (ZMod 3) F (a*(-pi)^t.val + b*pi^(((3^k+1)/2)*t.val))
 
-/-- The codeword c_(a,b) for p = 3, m = 3, k = 2, i.e. (p^k+1)/2 = 5. -/
-def codeword (pi : F) (a b : F) : Fin 26 → F :=
-  fun t => trq (a * (-pi) ^ (t : ℕ) + b * pi ^ (5 * (t : ℕ)))
+noncomputable def code (m k : ℕ) {F : Type} [Field F] [Fintype F] [Algebra (ZMod 3) F]
+    (pi : F) : Submodule (ZMod 3) (Fin (3^m-1) → ZMod 3) :=
+  Submodule.span (ZMod 3) (Set.range (fun ab : F × F => word m k pi ab.1 ab.2))
 
-/-- The code C of the paper, as a set of vectors of length 26 = q^s - 1. -/
-def codeSet (pi : F) : Set (Fin 26 → F) :=
-  {c | ∃ a b, c = codeword pi a b}
+def rotate {n : ℕ} (c : Fin n → ZMod 3) : Fin n → ZMod 3 :=
+  fun i => c ⟨(i.val + n - 1) % n,
+    Nat.mod_lt _ (Nat.pos_of_ne_zero (fun h => Fin.elim0 (h ▸ i)))⟩
 
-/-- Hamming weight of a vector. -/
-def wtOf (c : Fin 26 → F) : ℕ := Fintype.card {t : Fin 26 // c t ≠ 0}
+def cyclic {n : ℕ} (C : Submodule (ZMod 3) (Fin n → ZMod 3)) : Prop :=
+  ∀ c ∈ C, rotate c ∈ C
 
-/-- Number of codewords of a given weight. -/
-noncomputable def countAt (pi : F) (w : ℕ) : ℕ := (codeSet pi ∩ {c | wtOf c = w}).ncard
+def distance {n : ℕ} (C : Submodule (ZMod 3) (Fin n → ZMod 3)) (d : ℕ) : Prop :=
+  (∀ c ∈ C, c ≠ 0 → d ≤ hammingNorm c) ∧
+  ∃ c ∈ C, c ≠ 0 ∧ hammingNorm c = d
 
-/-- Being a GF(3)-linear subset: contains 0, closed under addition and under
-    scalar multiplication by elements of the prime field {x | x^3 = x}. -/
-def isLin (D : Set (Fin 26 → F)) : Prop :=
-  (0 ∈ D) ∧
-  (∀ c ∈ D, ∀ d ∈ D, c + d ∈ D) ∧
-  (∀ x : F, x ^ 3 = x → ∀ c ∈ D, (fun t => x * c t) ∈ D)
+def optimal {n : ℕ} (C : Submodule (ZMod 3) (Fin n → ZMod 3)) (d : ℕ) : Prop :=
+  distance C d ∧
+  ∀ (D : Submodule (ZMod 3) (Fin n → ZMod 3)) (d' : ℕ),
+    Module.finrank (ZMod 3) D = Module.finrank (ZMod 3) C →
+    distance D d' → d' ≤ d
 
+noncomputable def enumerator {n : ℕ} (C : Submodule (ZMod 3) (Fin n → ZMod 3)) : Polynomial ℕ :=
+  letI : Fintype C := Fintype.ofFinite C
+  ∑ c : C, (Polynomial.X : Polynomial ℕ)^(hammingNorm c.1)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F],
-    ringChar F = 3 →
+  ∀ (F : Type) [Field F] [Fintype F] [Algebra (ZMod 3) F],
     Fintype.card F = 27 →
-    ∀ pi : F, orderOf pi = 26 →
-      isLin (codeSet pi) ∧
-      (codeSet pi).ncard = 3 ^ 6 ∧
-      (∀ c ∈ codeSet pi, c ≠ 0 → 15 ≤ wtOf c) ∧
-      (∃ c ∈ codeSet pi, wtOf c = 15) ∧
-      countAt pi 0 = 1 ∧
-      countAt pi 15 = 312 ∧
-      countAt pi 18 = 260 ∧
-      countAt pi 21 = 156 ∧
-      (∀ w, w ∉ ({0, 15, 18, 21} : Set ℕ) → countAt pi w = 0) ∧
-      (∀ D : Set (Fin 26 → F), isLin D → D.ncard = 3 ^ 6 →
-        ∃ c ∈ D, c ≠ 0 ∧ wtOf c ≤ 15)
+    ∀ pi : F, IsPrimitiveRoot pi 26 →
+      let C := code 3 2 pi
+      cyclic C ∧ Module.finrank (ZMod 3) C = 6 ∧ distance C 15 ∧ optimal C 15 ∧
+      enumerator C = 1 + Polynomial.C (312^15) +
+        Polynomial.C 260 * Polynomial.X^18 + Polynomial.C 156 * Polynomial.X^21
 
 end Audit.A3473s10
