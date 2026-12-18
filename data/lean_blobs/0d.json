@@ -18145,13 +18145,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "def coset(q,n,a):\n    C=set()\n    while a not in C:\n        C.add(a);a=a*q%n\n    return C\nq,m=2,3;n=q**m-1\nassert coset(q,n,2)==coset(q,n,4)\nroots=lambda d:set().union(*(coset(q,n,a) for a in range(1,d)))\nroots2,roots4=roots(2),roots(4)\nassert roots2!=roots4\nq,m=2,4;n=q**m-1\nd=(q-1)*q**(m-1)-1-q**((m+1)//2)\nassert d==3 and d!=m and len(coset(q,n,d))==m\nprint('q=2,m=3 BCH root sets',roots2,roots4,'m=4 leader',d,'coset',coset(q,n,d))\nprint(\"CONFIRMED\")\n",
+     "output": "q=2,m=3 BCH root sets {1, 2, 4} {1, 2, 3, 4, 5, 6} m=4 leader 3 coset {9, 3, 12, 6}\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Section 1 (coset equality claim, p. 3)：按第 1 节全局约定（$m > 1$，$n = q^m - 1$，$2 \\le \\delta, \\delta' < n$，$\\alpha$ 为 $\\mathbb{F}_{q^m}^*$ 生成元），若 $\\delta \\ne \\delta'$ 属于同一个模 $n$ 的 $q$-分圆陪集，则窄义本原 BCH 码 $\\mathcal{C}_{(q,m,\\delta)}$ 与 $\\mathcal{C}_{(q,m,\\delta')}$ 相等。按印刷版忠实形式化并已证伪：取 $q=2, m=3, n=7, \\delt",
+    "fact": "按模 n 的循环指数直接枚举。q=2,m=3 时 δ=2、4 同类，但两 BCH 根指数集合不同。另 q=2,m=4 的第三大 leader δ₃=3，陪集大小4，印刷 |δ₃|=m 漏了陪集符号。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3348s26.claim_1": {
@@ -18424,13 +18425,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import gcd\nfrom fractions import Fraction\nq,m,N=3,3,2\nr=q**m;n=(r-1)//N\nN1=gcd((r-1)//(q-1),N)\norder=next(k for k in range(1,n+1) if pow(q,k,n)==1)\nx=Fraction(r,q*N)\nlo=(q-1)*(-(-x.numerator//x.denominator))\nhi=(q-1)*(x.numerator//x.denominator)\nassert N1==1 and order==3 and lo==10 and hi==8 and lo>hi\nprint('dimension',order,'printed weight interval',lo,hi)\nprint(\"CONFIRMED\")\n",
+     "output": "dimension 3 printed weight interval 10 8\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 25：设 $N$ 为 $r-1$ 的正因子，$N_1=\\gcd((r-1)/(q-1),N)$，$m_0=\\mathrm{ord}_n(q)$，则 $\\mathcal{C}(r,N)$ 维数为 $m_0$，每个非零码字的汉明重量满足印刷版上下界 $(q-1)\\lceil(r-\\lfloor(N_1-1)\\sqrt{r}\\rfloor)/(qN)\\rceil\\le w\\le (q-1)\\lfloor(r+\\lfloor(N_1-1)\\sqrt{r}\\rfloor)/(qN)\\rfloor$，且 $N_1(N_1-1)<r\\implies m_0=m$。印刷版将因子 $(",
+    "fact": "Theorem 25 取 q=3,r=27,N=2。计算 N₁=1、码长13、阶3；印刷对非零码字的下界10、大于上界8。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3443.claim_31": {

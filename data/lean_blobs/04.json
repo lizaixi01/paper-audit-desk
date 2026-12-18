@@ -12768,13 +12768,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import gcd\np,m,j,t=3,1,1,0\nF=range(p)\nalpha=2\nQ=lambda x: x*x%p\nassert all(len({(Q(x+a)-Q(x))%p for x in F})==p for a in [1,2])\nassert all(pow(x,p**j+1,p)==Q(x) for x in F)\nassert ((p**m-1)//2-t*(p**j-1))%(p**gcd(2*j,m)-1)!=0\n# Squared magnitude of Walsh sums: sum over ordered pairs using sum of cubic roots =0.\nfor b in F:\n    counts=[0]*p\n    for x in F:\n        for y in F:\n            counts[(Q(x)-b*x-Q(y)+b*y)%p]+=1\n    assert counts[1]==counts[2] and counts[0]-counts[1]==p\nD=[x for x in F if x and Q(x)==0]\ncode={tuple(b*x%p for x in D) for b in F}\nassert not D and len(code)==1 and len(code)!=p**m\nprint('planar, bent; D=',D,'codewords',len(code),'printed',p**m)\nprint(\"CONFIRMED\")\n",
+     "output": "planar, bent; D= [] codewords 1 printed 3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 2：对任意满足 Gold 类 Bent 条件 (8) 的 $Q(x)=\\mathrm{Tr}_1^m(\\alpha^t x^{p^j+1})$，若 $m$ 为奇数则 $\\mathcal{C}_{D_Q}$ 为表 1 的三重量 $[p^{m-1}-1,m]$ 码；若 $m$ 为偶数则存在 $\\epsilon \\in \\{1,-1\\}$ 使 $\\mathcal{C}_{D_Q}$ 为表 2 的两重量 $[p^{m-1}+\\epsilon(p-1)p^{(m-2)/2}-1,m]$ 码。注：印刷版允许 $m=1$（如 $p=3, m=1, \\alpha=2, t=0, ",
+    "fact": "取 p=3,m=1,c=1，Q=x²。枚举平面性、Bent 的 Walsh 模平方及 Corollary 2 的不整除约束，非零零点集为空，迹码只有空字一个，实际维数0。三条印刷结论均要求维数1，奇数扩域次数范围缺少低维例外。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A2924s3.claim_1": {
