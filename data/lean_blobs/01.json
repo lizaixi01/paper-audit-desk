@@ -2333,7 +2333,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -11052,7 +11052,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -12848,6 +12848,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false claim is the extra “In fact” higher-power refinement for W_{9n+6} in the proof of Theorem 4 (\\label{th:9}), not the theorem’s stated modulo-3^3 congruence, which remains true. The Lean counterexample n₀=n=3 refutes the claimed modulus 3^5, showing that the intended higher-precision strengthening itself is false. This side strengthening is not used to establish the main theorem or main contributions, so discarding it leaves the paper’s main congruence results intact.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample parameters: n0 = 3 , n = 3 >= n0\nIndex: 9*n + 6 = 33 = 3 * 11\nExact W_33 = -14050650308943101316593590153\nn0 is odd, so exponent = (3*n0+1)/2 = 5 and modulus = 243\nPrinted RHS = (-1)^(n-1)*8 = 8\nW_33 mod 243 = 224\nRHS mod 243 = 8\nResidues equal? False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial\n\n# Paper definition:\n#   sum_{m>=0} W_m * t^m / m! = 1 / sum_{l>=0} t^(3l)/(3l)!\n#\n# Put x = t^3. If\n#   A(x) = sum_{l>=0} x^l/(3l)!,\n#   B(x) = 1/A(x) = sum_{n>=0} b_n x^n,\n# then W_{3n} = (3n)! * b_n.\n#\n# The Lean refutation uses n0 = 3 and n = 3, hence\n#   W_{9n+6} = W_33 = W_{3*11}.\nK = 11\na = [Fraction(1, factorial(3 * k)) for k in range(K + 1)]\n\nb = [Fraction(0, 1) for _ in range(K + 1)]\nb[0] = Fraction(1, 1) / a[0]\n\n# Formal power-series inverse, using exact rational arithmetic.\nfor n in range(1, K + 1):\n    s = Fraction(0, 1)\n    for k in range(1, n + 1):\n        s += a[k] * b[n - k]\n    b[n] = -s / a[0]\n\nW33_fraction = b[K] * factorial(3 * K)\nassert W33_fraction.denominator == 1\nW33 = W33_fraction.numerator\n\n# Parameters of the counterexample:\nn0 = 3\nn = 3\nassert n >= n0\nassert 9 * n + 6 == 33\n\n# n0 = 3 is odd, so the printed modulus is 3^((3*n0+1)/2).\nexponent = (3 * n0 + 1) // 2\nmodulus = 3 ** exponent\n\n# Printed right-hand side: (-1)^(n-1) * 8.\nrhs = ((-1) ** (n - 1)) * 8\n\nactual_residue = W33 % modulus\nrhs_residue = rhs % modulus\n\nprint(\"Counterexample parameters: n0 =\", n0, \", n =\", n, \">= n0\")\nprint(\"Index: 9*n + 6 =\", 9 * n + 6, \"= 3 *\", (9 * n + 6) // 3)\nprint(\"Exact W_33 =\", W33)\nprint(\"n0 is odd, so exponent = (3*n0+1)/2 =\", exponent,\n      \"and modulus =\", modulus)\nprint(\"Printed RHS = (-1)^(n-1)*8 =\", rhs)\nprint(\"W_33 mod\", modulus, \"=\", actual_residue)\nprint(\"RHS mod\", modulus, \"=\", rhs_residue)\nprint(\"Residues equal?\", actual_residue == rhs_residue)\n\nif actual_residue == rhs_residue:\n    print(\"NOT CONFIRMED\")\nelse:\n    print(\"CONFIRMED\")"
+    },
+    "fact": "按论文第3节定理4证明中的较高幂次同余断言，在 n_0=3、n=3 时，W_{9n+6} 模 3^{(3n_0+1)/2}=243 应为 (-1)^{n-1}·8=8，实际 W_{33}≡224 (mod 243)。",
+    "at": "2026-12-18T17:54:57Z",
+    "passed": true,
+    "publish_at": "2026-12-18T18:11:02Z"
    }
   },
   "A3244.claim_20": {
@@ -12890,6 +12924,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The false display is the W_{9n+3} recurrence in the proof of Theorem \\ref{th:9}, which writes the upper summation limit as 3n+1. Applying Theorem \\ref{prop:ex3}(i) with index 3n+1 gives upper limit 3n, and the very next grouped display in the paper omits the extra k=3n+1 term, confirming an index typo. The intended recurrence is true and the paper's main congruence theorem is unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample parameter: n = 2\nLHS = W_21 = -132705221399353\nRHS = -sum_{k=0}^{7} binom(21,3k) W_{3k} = 0\nLHS - RHS = -132705221399353\nThe printed equality fails on this instance.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import factorial, comb\n\n# Paper's definition:\n#   sum_{m>=0} W_m t^m/m! = 1 / (sum_{l>=0} t^(3l)/(3l)!)\n#\n# We invert the denominator power series exactly up to degree 21 and\n# recover W_m = m! * [t^m] inverse.\n\nn = 2\ndegree = 9 * n + 3          # 21\nW = []\n\nD = [Fraction(0, 1) for _ in range(degree + 1)]\nl = 0\nwhile 3 * l <= degree:\n    D[3 * l] = Fraction(1, factorial(3 * l))\n    l += 1\n\ninv = [Fraction(0, 1) for _ in range(degree + 1)]\ninv[0] = Fraction(1, 1)     # D[0] = 1\nfor m in range(1, degree + 1):\n    inv[m] = -sum(D[j] * inv[m - j] for j in range(1, m + 1))\n\nfor m in range(degree + 1):\n    value = inv[m] * factorial(m)\n    if value.denominator != 1:\n        raise RuntimeError(\"non-integral W value\")\n    W.append(value.numerator)\n\n# Printed recurrence for n >= 2:\n# W_{9n+3} = - sum_{k=0}^{3n+1} binom(9n+3, 3k) W_{3k}.\nlhs = W[9 * n + 3]\nrhs_sum = sum(comb(9 * n + 3, 3 * k) * W[3 * k]\n              for k in range(3 * n + 2))\nrhs = -rhs_sum\n\nprint(f\"Counterexample parameter: n = {n}\")\nprint(f\"LHS = W_{9*n+3} = {lhs}\")\nprint(f\"RHS = -sum_{{k=0}}^{{{3*n+1}}} binom({9*n+3},3k) W_{{3k}} = {rhs}\")\nprint(f\"LHS - RHS = {lhs - rhs}\")\nprint(\"The printed equality fails on this instance.\"\n      if lhs != rhs else \"The printed equality holds on this instance.\")\nprint(\"CONFIRMED\" if lhs != rhs else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节 Theorem 4 的证明中的 W_{9n+3} 递推式，在 n=2 时，W_{21} 的右端值 -∑_{k=0}^{7} C(21,3k)W_{3k} 为 0，左端实际值为 -132705221399353。",
+    "at": "2026-12-18T17:54:57Z",
+    "passed": true,
+    "publish_at": "2026-12-18T18:02:04Z"
    }
   },
   "A3244.claim_30": {
@@ -13352,7 +13420,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
@@ -30362,7 +30430,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },

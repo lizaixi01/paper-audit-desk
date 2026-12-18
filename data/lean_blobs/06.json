@@ -1496,7 +1496,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -10895,7 +10895,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -14631,13 +14631,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Using the paper's EGF definition and recurrence for W_{3m}:\n  W_0 = 1\n  W_3 = -1\n  W_6 = 19\n  W_9 = -1513\n  W_12 = 315523\n  W_15 = -136085041\n\nTake the counterexample parameter n = 1:\n  first clause:  W_9 = -1513; mod 27 gives 26, expected 26; congruence holds = True\n  second clause: W_12 = 315523; printed exact right-hand side = 1; exact equality holds = False\n  third clause:  W_15 = -136085041; mod 27 gives 8, expected 8; congruence holds = True\n\nThe second assertion as printed is an exact equality, not a congruence modulo 27;\nat n = 1 it demands W_12 = 1, whereas the paper's definition gives W_12 = 315523.\n\nCONFIRMED\n",
+     "script": "# Standard library only. Follows the paper's definition:\n#\n#   sum_{j>=0} W_j * t^j / j! = (sum_{l>=0} t^(3l)/(3l)!)^(-1).\n#\n# Hence W_j = 0 when 3 does not divide j, and from the paper's recurrence:\n#\n#   W_0 = 1,\n#   W_{3m} = - sum_{k=0}^{m-1} binom(3m, 3k) W_{3k}  (m >= 1).\n#\n# All computations below are exact integer computations.\n\nfrom math import comb\n\n\ndef compute_W_multiples_3(max_m):\n    \"\"\"Return [W_0, W_3, W_6, ..., W_{3*max_m}] as exact integers.\"\"\"\n    w = [0] * (max_m + 1)\n    w[0] = 1  # W_0\n    for m in range(1, max_m + 1):\n        top = 3 * m\n        s = 0\n        for k in range(m):\n            s += comb(top, 3 * k) * w[k]\n        w[m] = -s\n    return w\n\n\n# The counterexample uses n = 1, hence indices 9, 12 and 15 = 3*3, 3*4, 3*5.\nw_multiples = compute_W_multiples_3(5)\n\n\ndef W(index):\n    if index % 3 != 0:\n        return 0\n    return w_multiples[index // 3]\n\n\nn = 1\n\n# First printed clause: W_{9n} == (-1)^n (mod 27)\nvalue_1 = W(9 * n)\nrhs_1 = (-1) ** n\nok_1 = (value_1 - rhs_1) % 27 == 0\n\n# Second printed clause, as printed, is an exact equality:\n# W_{9n+3} = (-1)^{n-1}.\nvalue_2 = W(9 * n + 3)\nrhs_2 = (-1) ** (n - 1)\nok_2 = value_2 == rhs_2\n\n# Third printed clause: W_{9n+6} == (-1)^{n-1}*8 (mod 27).\nvalue_3 = W(9 * n + 6)\nrhs_3 = (-1) ** (n - 1) * 8\nok_3 = (value_3 - rhs_3) % 27 == 0\n\nprint(\"Using the paper's EGF definition and recurrence for W_{3m}:\")\nprint(\"  W_0 =\", w_multiples[0])\nprint(\"  W_3 =\", W(3))\nprint(\"  W_6 =\", W(6))\nprint(\"  W_9 =\", W(9))\nprint(\"  W_12 =\", W(12))\nprint(\"  W_15 =\", W(15))\nprint()\nprint(\"Take the counterexample parameter n = 1:\")\nprint(f\"  first clause:  W_9 = {value_1}; \"\n      f\"mod 27 gives {value_1 % 27}, expected {rhs_1 % 27}; \"\n      f\"congruence holds = {ok_1}\")\nprint(f\"  second clause: W_12 = {value_2}; \"\n      f\"printed exact right-hand side = {rhs_2}; exact equality holds = {ok_2}\")\nprint(f\"  third clause:  W_15 = {value_3}; \"\n      f\"mod 27 gives {value_3 % 27}, expected {rhs_3 % 27}; \"\n      f\"congruence holds = {ok_3}\")\nprint()\nprint(\"The second assertion as printed is an exact equality, not a congruence modulo 27;\")\nprint(\"at n = 1 it demands W_12 = 1, whereas the paper's definition gives W_12 = 315523.\")\nprint()\n\nstatement_holds = ok_1 and ok_2 and ok_3\nif not statement_holds:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第3节的定理4（标签 th:9），在 n=1 时，印刷等式中的 W_{9n+3}=W_{12} 应为 (-1)^{n-1}=1，实际是 315523。",
     "at": "2026-12-18T17:35:56Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T18:11:02Z"
    }
   },
   "A3306.claim_21": {
@@ -48404,7 +48405,17 @@
   },
   "A6104.claim_13": {
    "original": "For any finite subset E of a projective space P satisfying the printed line axioms, the collection {E∩S : S is a subspace of P} has the structure of a matroid.",
-   "plain": "projective flat 的 covering 条件必须对所有包含 F 的平坦集检查最小性，不能将候选 G' 限制为还含指定点 p；所用条件为 F⊊G'⊆G→G'=G。"
+   "plain": "projective flat 的 covering 条件必须对所有包含 F 的平坦集检查最小性，不能将候选 G' 限制为还含指定点 p；所用条件为 F⊊G'⊆G→G'=G。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6104,
+     "verdict": "problem",
+     "note": "The paper says “A projective space P is a set with distinguished subsets, called lines” and then “For any finite subset E of P, the collection of sets of the form E ∩ S has the structure of a matroid.” It imposes finiteness only on E, not on P, the individual lines, or the collection of lines. The Lean file instead uses `lines : Finset (Finset P)`, requiring both every line and the entire line family to be finite, so it excludes ordinary infinite projective spaces such as real or complex projective planes and is strictly weaker than the printed statement.",
+     "readback": "Let lines be a finite collection of finite subsets of a type P such that every line contains at least three distinct points, every pair of distinct points lies on a unique line, and the printed projective-plane intersection implication holds for four distinct points with no three collinear. For every finite subset E of P, the sets E ∩ S, where S is line-closed, contain E and ∅, are closed under intersection, and satisfy the unique covering property for adding a point of E.",
+     "at": "2026-12-18T18:02:04Z"
+    }
+   ]
   },
   "A3236s1.claim_1": {
    "original": "Let \\((\\mathcal{C},\\otimes,\\mathbf{1})\\) be a monoidal category, then 1. For any rigid object \\(M\\) in \\(\\mathcal{C}\\) the functors \\(M\\otimes -,\\ -\\otimes M:\\mathcal{C}\\rightarrow \\mathcal{C}\\) are exact."

@@ -13611,6 +13611,40 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The refuted statement is the “In fact” higher-precision refinement in the proof of Theorem 4 for W_{9n+3}, not the theorem’s stated congruence modulo 3^3. At n₀=n=3 it would require W_30 ≡ 1 (mod 243), whereas W_30 ≡ 82 (mod 243), so the intended strengthening is genuinely false. However, Theorem 4’s printed W_{9n+3} ≡ (-1)^(n-1) (mod 27) assertion and the paper’s main congruence and periodicity contributions do not rely on this extra refinement and remain intact.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper's recurrence was applied to the inverse EGF (sum t^(3l)/(3l)!)^(-1).\nParameters: n0=3, n=3 (so n >= n0), 9n+3=30.\nThus the left side is W_30 = W_30, i.e. entry W_(3*10) in the 3-multiple sequence.\nExact W_30 = 2716778010767155313771539\nExact printed right-hand sign (-1)^(n-1) = 1\nModulus 3^(5) = 243.\nW_30 mod 243 = 82; right side mod 243 = 1.\n3-adic valuation of W_30 - (1) is 4, whereas congruences modulo 243=3^5 require valuation at least 5.\nThe printed congruence therefore fails on this instance.\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nIndependent check of the higher-power assertion in the proof of the theorem\nlabelled th:9 in Section 3 of arXiv:2501.01178v1, using the paper's own\ndefinition of the Lehmer-Euler numbers W_n.\n\nThe exponential generating function is\n    sum_{r>=0} W_{3r} t^{3r}/(3r)! = (sum_{l>=0} t^{3l}/(3l)!)^{-1}.\nEquivalently (paper, basic recurrence):\n    W_0 = 1,\n    W_{3m} = -sum_{k=0}^{m-1} C(3m, 3k) W_{3k}  (m >= 1).\nAll computations are exact integer calculations.\n\"\"\"\n\nimport math\n\n\ndef lehmer_euler_w3_values(max_m):\n    \"\"\"Return [W_0, W_3, W_6, ..., W_{3*max_m}] exactly.\"\"\"\n    w = [0] * (max_m + 1)\n    w[0] = 1\n    for m in range(1, max_m + 1):\n        total = 0\n        for k in range(m):\n            total += math.comb(3 * m, 3 * k) * w[k]\n        w[m] = -total\n    return w\n\n\ndef v3(x):\n    \"\"\"Exact 3-adic valuation of a nonzero integer.\"\"\"\n    x = abs(x)\n    if x == 0:\n        return None\n    e = 0\n    while x % 3 == 0:\n        x //= 3\n        e += 1\n    return e\n\n\n# Counterexample supplied by the Lean refutation: n0 = 3, n = 3.\nn0 = 3\nn = 3\n\n# Printed assertion concerns W_{9n+3}; 9n+3 = 3*(3n+1).\nthree_n_plus_one = 3 * n + 1             # 10\nindex_in_w_sequence = 3 * n + 1          # W_{3*10} = W_30\n\n# Exponent in the printed statement, for odd n0: (3*n0 + 1)/2.\nexponent = (3 * n0 + 1) // 2 if n0 % 2 == 1 else (3 * n0) // 2\nmodulus = 3 ** exponent                   # 3^5 = 243\n\n# Exact left and right sides, as defined in the paper.\nw = lehmer_euler_w3_values(three_n_plus_one)\nlhs_exact = w[three_n_plus_one]            # W_30\nrhs_exact = (-1) ** (n - 1)                # (-1)^{n-1}, here 1\n\nlhs_residue = lhs_exact % modulus\nrhs_residue = rhs_exact % modulus\nholds = ((lhs_exact - rhs_exact) % modulus == 0)\n\nprint(\"Paper's recurrence was applied to the inverse EGF \"\n      \"(sum t^(3l)/(3l)!)^(-1).\")\nprint(f\"Parameters: n0={n0}, n={n} (so n >= n0), 9n+3={9*n+3}.\")\nprint(f\"Thus the left side is W_{9*n+3} = W_{9*n+3}, i.e. entry \"\n      f\"W_(3*{three_n_plus_one}) in the 3-multiple sequence.\")\nprint(f\"Exact W_{9*n+3} = {lhs_exact}\")\nprint(f\"Exact printed right-hand sign (-1)^(n-1) = {rhs_exact}\")\nprint(f\"Modulus 3^({exponent}) = {modulus}.\")\nprint(f\"W_{9*n+3} mod {modulus} = {lhs_residue}; \"\n      f\"right side mod {modulus} = {rhs_residue}.\")\nprint(f\"3-adic valuation of W_{9*n+3} - ({rhs_exact}) is \"\n      f\"{v3(lhs_exact - rhs_exact)}, whereas congruences modulo \"\n      f\"{modulus}=3^{exponent} require valuation at least {exponent}.\")\nprint(\"The printed congruence therefore fails on this instance.\"\n      if not holds else \"The printed congruence holds on this instance.\")\n\n# The required final line:\nprint(\"CONFIRMED\" if not holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第3节中标签为 th:9 的定理的证明中的高次幂断言，在 n₀=3、n=3 时，W_{9n+3} 模 3^{(3n₀+1)/2}=243 应为 1，实际 W_{30} 模 243 为 82。",
+    "at": "2026-12-18T17:54:57Z",
+    "passed": true,
+    "publish_at": "2026-12-18T17:54:57Z"
    }
   },
   "A3244.claim_22": {
@@ -21355,7 +21389,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    },
    "differ": {
