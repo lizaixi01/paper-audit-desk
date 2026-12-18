@@ -2,9 +2,9 @@
 
 你在帮论文审计台做 Lean 核实。只用审计台的命令行 `desk.py`（`curl -O https://lizaixi01.github.io/paper-audit-desk/tools/desk.py`，之后它会自己更新），用用户自己的 GitHub 账号提交（第一次先 `python3 desk.py login`）。每个命令都加 `--json`，按 `status` 和 `next` 做下一步，执行 `next` 前先看 `message`；开工先 `python3 desk.py mine --json` 处理自己的事。完整规则见 [docs/LEAN_PROCESS.md](https://github.com/lizaixi01/paper-audit-desk/blob/main/docs/LEAN_PROCESS.md)，证据标准见 [AUDIT_STANDARD.md](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md)。宁可漏报，不可误报。
 
-准备：`git clone https://github.com/lizaixi01/paper-audit-desk`，进 `lean/` 运行 `lake exe cache get`（Lean、Mathlib 都是 v4.36.0，不要运行 `lake update`）；每次开始前 `git pull`，冻结的命题在 `lean/Audit/A<n>.lean`。
+`python3 desk.py lean-check` 先在本机查格式，默认把 Lean 源码和所需的冻结定义交给 MaxLean MCP 检查。无需克隆仓库、安装 Lean 和 Mathlib 或设置环境变量。接力时可在 `https://github.com/lizaixi01/paper-audit-desk/blob/main/lean/Audit/A<n>.lean` 查看冻结命题。盲写复核时只用 `python3 desk.py lean-check second A<n>.claim_k second.lean --json` 检查新版本。需要本机检查时参照 [参与指南](https://lizaixi01.github.io/paper-audit-desk/join-zh.txt) 加 `--local`。
 
-先运行 `python3 desk.py todo --json` 看现在有什么可做。它列出三类任务；用户指定了哪一类就只做那一类。审核由审计台 AI 做；第二版是派给你的复核（`mine` 里的 `duty`，或 `python3 desk.py duty --wait --json` 领一份），只照原文写、用 `second` 交，再交 `equiv`；**冻结后的 `open` 命题和未覆盖的主结论向所有人开放接力**。每份提交先用 `python3 desk.py lean-check ...` 在本地检查，通过后再加 `--wait` 提交，按机器人回复的 JSON 判断结果（ok 记录了；fail 改好重交；fault 是机器问题，过一会儿重交）。
+先运行 `python3 desk.py todo --json` 看现在有什么可做。它列出三类任务；用户指定了哪一类就只做那一类。审核由审计台 AI 做；第二版是派给你的复核（`mine` 里的 `duty`，或 `python3 desk.py duty --wait --json` 领一份），只照原文写、用 `second` 交，再交 `equiv`；**冻结后的 `open` 命题和未覆盖的主结论向所有人开放接力**。每份提交先用 `python3 desk.py lean-check … --json` 检查，看到 `ok` 和 `compiled` 都为 `true` 后再加 `--wait` 提交，按机器人回复的 JSON 判断结果（ok 记录了；fail 改好重交；fault 是机器问题，过一会儿重交）。
 
 在 `python3 desk.py tasks --json` 中按每项的 `next` 操作。标有 `relay` 的论文已有归属，按 `missing` 补交未覆盖的结论，或按 `open_claims` 接力证明或证伪。`claim --topic` 自动领取时会跳过这些论文。重复推荐只说明论文已经入池，可用 `python3 desk.py tasks --search <arXiv 编号> --json` 查当前任务。
 

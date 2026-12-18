@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""MaxLean Cloud MCP 零依赖 Python 3 客户端（仅用标准库），供审计台 AI（tools/ai_desk.py）与可选校验后端（tools/lean_check.py）使用。
+"""MaxLean Cloud MCP 零依赖 Python 3 客户端，供投稿预检、审计台 AI 和可选校验后端使用。
 
 协议与公网网关约定（RFC v14.1 / Streamable HTTP + SSE，protocolVersion 2025-03-26）：
 - 端点：默认 https://www.u4249854.nyat.app:11392/mcp（MAXLEAN_MCP_URL 可覆盖）；
-- 认证：Authorization: Bearer <MAXLEAN_API_KEY>（本地 127.0.0.1/localhost 网关可免密钥）；
+- 认证：开放网关免密钥，私有网关可用 Authorization: Bearer <MAXLEAN_API_KEY>；
 - 租户隔离：X-MaxLean-User: <MAXLEAN_USER>（默认 desk-ai，多分片自动附 -s0/-f0 后缀，1–32 字符）；
 - 公网安全限制：禁止 host_path / base_dir / dest_path / export / sync；timeout_ms 与 budget_ms 限 <= 60000；
   单请求 <= 2 MiB；全令牌 120 req/min、10 并发 POST。客户端按分片自动分摊并发与 RPM 预算，遇 429/503 冷却并快速回退；
@@ -21,12 +21,14 @@ import contextlib
 import json
 import os
 import re
+import sqlite3
 import sys
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 DEFAULT_MCP_URL = 'https://www.u4249854.nyat.app:11392/mcp'
 DEFAULT_USER = 'desk-ai'
@@ -69,6 +71,10 @@ class MaxLeanAuthError(MaxLeanError):
 
 class MaxLeanRateLimitError(MaxLeanError):
     """429/503 或本地配额耗尽（冷却并允许调用方无阻塞回退）。"""
+
+    def __init__(self, message, retry_after=0):
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 def is_local_url(url):
@@ -632,13 +638,15 @@ class MaxLeanClient:
             with self._lock:
                 self._cooldown_until = max(self._cooldown_until, time.time() + cool)
             self._bump('mcp_failed')
-            raise MaxLeanRateLimitError(f'HTTP 429 (cooldown {cool}s): {snippet}') from None
+            wait = retry_after or cool
+            raise MaxLeanRateLimitError(f'HTTP 429，请等 {wait} 秒再试。{snippet}', wait) from None
         if e.code == 503:
             cool = min(15, max(2, retry_after or 2))
             with self._lock:
                 self._cooldown_until = max(self._cooldown_until, time.time() + cool)
             self._bump('mcp_failed')
-            raise MaxLeanRateLimitError(f'HTTP 503 (cooldown {cool}s): {snippet}') from None
+            wait = retry_after or cool
+            raise MaxLeanRateLimitError(f'HTTP 503，请等 {wait} 秒再试。{snippet}', wait) from None
         self._bump('mcp_failed')
         raise MaxLeanError(f'HTTP {e.code}: {snippet}') from None
 
@@ -665,7 +673,7 @@ class MaxLeanClient:
                         self._consec_errors = 0
                     return body
                 except urllib.error.HTTPError as e:
-                    if e.code == 404 and attempt == 0:
+                    if e.code == 404 and attempt == 0 and max_wait != 0:
                         try:
                             e.close()
                         except Exception:  # noqa: BLE001
@@ -980,6 +988,81 @@ class MaxLeanSession:
 
     def search(self, **kwargs):
         return self.client.search(session_id=self.session_id, file=self.file, **kwargs)
+
+
+# 投稿用独立的共享租户，由网关在所有机器间统一调度。每份投稿最多三次 POST
+# （initialize、lean_verify、仅等价证明再 lean_check），每分钟最多 36 × 3 < 120。
+SUBMISSION_USER = 'pad-submit'
+SUBMISSION_CONCURRENCY = 4
+SUBMISSION_RPM = 36
+SUBMISSION_HEARTBEATS = 100_000
+SUBMISSION_TIMEOUT_MS = 4_000
+SUBMISSION_HTTP_SECONDS = 8
+
+
+@contextlib.contextmanager
+def _submission_slot():
+    """同一系统用户的所有 desk.py 进程共享并发、滑动窗口和冷却时间。只记录时间戳。"""
+    cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'paper-audit-desk'
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with contextlib.closing(sqlite3.connect(cache / 'maxlean.sqlite3', timeout=1)) as db:
+        # 获取名额和记账在同一写事务内完成。网络请求期间不持锁，进程崩溃后名额自动过期。
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute('CREATE TABLE IF NOT EXISTS checks (started REAL, active_until REAL, retry_at REAL)')
+            now = time.time()
+            db.execute('DELETE FROM checks WHERE started <= ? AND retry_at <= ?', (now - 60, now))
+            active, recent, retry_at = db.execute(
+                'SELECT sum(active_until > ?), sum(started > ?), max(retry_at) FROM checks', (now, now - 60)
+            ).fetchone()
+            if retry_at and retry_at > now:
+                raise MaxLeanRateLimitError(f'MaxLean 冷却中，请等 {int(retry_at - now) + 1} 秒再试')
+            if (active or 0) >= SUBMISSION_CONCURRENCY:
+                raise MaxLeanRateLimitError(f'本机已有 {SUBMISSION_CONCURRENCY} 份投稿在检查，请等一份完成后再试')
+            if (recent or 0) >= SUBMISSION_RPM:
+                raise MaxLeanRateLimitError('本机一分钟内检查次数已达上限，请稍后再试')
+            expires = now + 3 * SUBMISSION_HTTP_SECONDS + 2
+            ticket = db.execute('INSERT INTO checks VALUES (?, ?, 0)', (now, expires)).lastrowid
+        cooldown = 0
+        try:
+            yield
+        except MaxLeanRateLimitError as e:
+            cooldown = max(2, e.retry_after)
+            raise
+        except MaxLeanError:
+            cooldown = 5
+            raise
+        finally:
+            with db:
+                db.execute('UPDATE checks SET active_until = 0, retry_at = ? WHERE rowid = ? AND started = ?',
+                           (time.time() + cooldown, ticket, now))
+
+
+def _submission_response(result):
+    status = str(result.get('status') or '').upper()
+    reason = str(result.get('reason') or result.get('message') or '').lower()
+    if (result.get('timed_out') or status in ('TIMEOUT', 'TIMED_OUT', 'BUSY', 'OVERLOADED', 'RATE_LIMITED')
+            or 'timed out' in reason or 'deterministic timeout' in reason):
+        raise MaxLeanError('MaxLean 繁忙或超时，请稍后再试。若用完心跳预算，请精简证明或加 --local')
+    if result.get('is_error') or not status:
+        raise MaxLeanError(str(result.get('message') or result.get('text') or '没有收到 MaxLean 检查结果')[:240])
+    return result
+
+
+def verify_submission(code, equiv_audit=''):
+    """认证用户代码。仅在认证成功后，才让 lean_check 运行审计台自带的等价检查器。"""
+    if len((code + equiv_audit).encode('utf-8')) > 256 * 1024:
+        raise MaxLeanError('裁剪后仍超过云端预检的 256 KiB 上限，请拆分证明或加 --local')
+    client = MaxLeanClient(user=SUBMISSION_USER, concurrency=SUBMISSION_CONCURRENCY,
+                           rpm=SUBMISSION_RPM, timeout=SUBMISSION_HTTP_SECONDS)
+    limits = dict(max_heartbeats=SUBMISSION_HEARTBEATS, timeout_ms=SUBMISSION_TIMEOUT_MS, max_wait=0)
+    with _submission_slot():
+        result = _submission_response(client.verify(code=code, mode='certify', allow_native_decide=False, **limits))
+        audit = None
+        if (equiv_audit and str(result.get('status')).upper() == 'VERIFIED' and not result.get('error_count')
+                and not result.get('sorry_count') and not result.get('custom_axioms')):
+            audit = _submission_response(client.check(code=code + equiv_audit, include_goals=False, **limits))
+        return result, audit
 
 
 # ---- 全局单例客户端（按环境变量懒初始化，供 ai_desk / lean_check 共享） ----

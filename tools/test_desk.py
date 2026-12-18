@@ -1,4 +1,4 @@
-"""desk.py 给 Agent 用的命令：status 读机器人结论、提交命令拼 issue、lean-check 本地检查。
+"""desk.py 给 Agent 用的命令：status 读机器人结论、提交命令拼 issue、lean-check 投稿检查。
   python3 -m unittest tools/test_desk.py"""
 import io, json, shlex, subprocess, sys, tempfile, unittest
 from contextlib import redirect_stdout
@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import agents  # noqa: E402
 import desk  # noqa: E402
 import ci  # noqa: E402
+import maxlean_mcp  # noqa: E402
 
 
 def stamp(lean):
@@ -347,14 +348,95 @@ class Tidy(unittest.TestCase):
 
 
 class Checker(unittest.TestCase):
-    def test_checker_uses_portable_lake_detection(self):
-        with tempfile.TemporaryDirectory() as root:
-            with mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': root}), \
-                    mock.patch.object(desk, 'fetch', return_value='VALUE = 1\n'), \
-                    mock.patch.object(desk.shutil, 'which', return_value=None) as which:
-                mod, can_compile, why = desk.checker()
-        self.assertEqual((mod.VALUE, can_compile, why), (1, False, '没有在本仓库的 clone 里运行'))
-        which.assert_called_once_with('lake')
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.src = self.root / 'example.lean'
+        self.meta = self.root / 'meta.json'
+        self.meta.write_text(json.dumps(dict(claims=[dict(name='claim_1', label='T1', original='private text')])))
+        self.src.write_text('import Mathlib\ndef claim_1 : Prop := True\n', encoding='utf-8')
+        env = mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': tmp.name, 'XDG_CACHE_HOME': tmp.name}, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
+
+    def check(self, *args):
+        buf = io.StringIO()
+        with mock.patch.object(sys, 'argv', ['desk.py', 'lean-check', *map(str, args), '--json']), \
+                mock.patch.object(desk, 'JSON', False), mock.patch.object(desk, 'self_update'), redirect_stdout(buf):
+            code = desk.cli()
+        return code, json.loads(buf.getvalue())
+
+    def fetch(self, path):
+        return (desk.ROOT / path).read_text(encoding='utf-8')
+
+    def test_standalone_default_and_blind_second(self):
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch) as files, \
+                mock.patch.object(desk.shutil, 'which', return_value=None) as lake, \
+                mock.patch.object(desk, 'fetch_audit') as audit, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value={'status': 'VERIFIED'}) as verify:
+            for args in [('formalise', self.meta), ('second', 'A123.claim_4')]:
+                code, r = self.check(*args, self.src)
+                self.assertEqual((code, r['status'], r['compiled'], r['backend']), (0, 'ok', True, 'maxlean'))
+                self.assertNotIn('source', r)
+                body = verify.call_args.kwargs['code']
+                self.assertIn('_desk_prop_0', body)
+                self.assertNotIn('private text', body)
+            self.assertEqual({c.args[0] for c in files.call_args_list}, {'tools/lean_check.py', 'tools/maxlean_mcp.py'})
+            lake.assert_not_called()
+            audit.assert_not_called()
+            self.assertEqual(verify.call_count, 2)
+        self.assertFalse((self.root / 'lean').exists())
+
+    def test_standalone_equiv_checks_only_referenced_definitions(self):
+        self.src.write_text('import Audit.A10\nimport Audit.A10s2\n'
+                            'theorem solution : Audit.A10.claim_2 ↔ Audit.A10s2.claim_1 := Iff.rfl\n', encoding='utf-8')
+        raw = ('import Mathlib\nnamespace Audit.A10\n'
+               'set_option maxHeartbeats 800000 in\nopen Nat in\nvariable {x : Nat} in\n'
+               'def claim_1 : Prop := False\ndef helper := 7\ndef claim_2 : Prop := helper = 7\n'
+               'theorem prove_claim_2 : claim_2 := rfl\nend Audit.A10\n')
+        second = 'import Mathlib\nnamespace Audit.A10s2\ndef claim_1 : Prop := (7 : Nat) = 7\nend Audit.A10s2\n'
+        complete = dict(status='ok', info_messages=[dict(message='DESK_EQUIV_AUDIT_DONE')])
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch), \
+                mock.patch.object(desk.urllib.request, 'urlopen', side_effect=[io.BytesIO(x.encode()) for x in (raw, second)]) as get, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify', return_value={'status': 'VERIFIED'}) as verify, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'check', return_value=complete) as audit:
+            code, r = self.check('equiv', 'A10.claim_2', 'A10s2.claim_1', self.src)
+        self.assertEqual((code, r['ok'], r['compiled']), (0, True, True))
+        self.assertEqual([c.args[0].split('/')[-1] for c in get.call_args_list], ['A10.lean', 'A10s2.lean'])
+        body = verify.call_args.kwargs['code']
+        self.assertIn('def helper := 7', body)
+        for unrelated in ('False', 'prove_claim_2', '800000', 'open Nat in', 'variable {x', 'run_meta'):
+            self.assertNotIn(unrelated, body)
+        checked = audit.call_args.kwargs['code']
+        self.assertTrue(checked.startswith(body))
+        self.assertIn('checkNonVacuousEquiv', checked)
+
+    def test_failed_guard_or_dependency_never_sends_code(self):
+        with mock.patch.object(desk, 'fetch', side_effect=self.fetch), \
+                mock.patch.object(desk.urllib.request, 'urlopen', side_effect=OSError('offline')) as get, \
+                mock.patch.object(maxlean_mcp.MaxLeanClient, 'verify') as verify:
+            self.src.write_text('import Audit.A1\ntheorem solution : True := Audit.A1.prove_claim_1\n')
+            code, r = self.check('equiv', 'A1.claim_1', 'A1s1.claim_1', self.src)
+            self.assertEqual((code, r['compiled']), (1, False))
+            self.assertIn('禁止引用', r['errors'][0])
+            get.assert_not_called()
+            code, r = self.check('prove', 'A1.claim_1', self.src)
+            self.assertEqual((code, r['status'], r['compiled'], r['ok']), (2, 'fault', False, False))
+            verify.assert_not_called()
+
+    def test_local_opt_out_and_missing_lake(self):
+        with mock.patch.dict(desk.os.environ, {'PAPER_DESK_ROOT': str(desk.ROOT), 'LEAN_BACKEND': 'maxlean'}), \
+                mock.patch.object(desk.shutil, 'which', return_value=None) as which, \
+                mock.patch.object(desk, 'fetch') as fetch, mock.patch.object(maxlean_mcp, 'verify_submission') as verify:
+            code, r = self.check('formalise', self.meta, self.src, '--local')
+            self.assertEqual((code, r['backend'], r['ok'], r['compiled']), (2, 'local', False, False))
+            which.assert_called_once_with('lake')
+            fetch.assert_not_called()
+            verify.assert_not_called()
+        for env in ({'MAXLEAN_ENABLED': '0'}, {'LEAN_BACKEND': 'local'}):
+            with mock.patch.dict(desk.os.environ, env):
+                self.assertEqual(desk.check_backend([]), 'local')
 
 
 class Submit(unittest.TestCase):
@@ -554,22 +636,21 @@ class Submit(unittest.TestCase):
             run.assert_not_called()
 
 
-class LeanCheckWithoutLean(unittest.TestCase):
-    """没装 Lean 时只做文本守卫，并说清楚跳过了编译。"""
+class LeanCheckPreflight(unittest.TestCase):
+    """投稿文件的本机预检。只模拟编译阶段，保留实际的元数据和源码守卫。"""
     def run_check(self, *argv):
         buf = io.StringIO()
-        with mock.patch.object(desk, 'checker', lambda: (__import__('lean_check'), False, '没有装 Lean（找不到 lake）')), \
+        with mock.patch.object(desk, 'compile_submission', return_value=dict(ok=True, fault=False, errors=[])), \
                 redirect_stdout(buf), self.assertRaises(SystemExit) as e:
             desk.lean_check(list(argv))
         return e.exception.code, json.loads(buf.getvalue())
 
-    def test_guard_only(self):
+    def test_guard_before_compile(self):
         with tempfile.TemporaryDirectory() as t:
             good = Path(t, 'p.lean'); good.write_text('import Mathlib\n\ntheorem solution : True := trivial\n', encoding='utf-8')
             bad = Path(t, 'b.lean'); bad.write_text('import Mathlib\n\n#eval 1\ntheorem foo : True := trivial\n', encoding='utf-8')
             code, r = self.run_check('prove', 'A1.claim_1', str(good))
-            self.assertEqual((code, r['ok'], r['compiled']), (0, True, False))
-            self.assertIn('跳过了编译', r['note'])
+            self.assertEqual((code, r['ok'], r['compiled']), (0, True, True))
             code, r = self.run_check('prove', 'A1.claim_1', str(bad))
             self.assertEqual(code, 1)
             self.assertTrue(any('#命令' in e for e in r['errors']) and any('theorem solution' in e for e in r['errors']))
