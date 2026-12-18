@@ -86701,16 +86701,6 @@
    "skipped": [],
    "second_of": "A3921.claim_13"
   },
-  "A3784s2": {
-   "id": "A3784s2",
-   "paper": "2111.11901",
-   "user": "desk-ai",
-   "issue": 3784,
-   "at": "2026-12-15T19:01:10Z",
-   "version": "v2",
-   "skipped": [],
-   "second_of": "A3784.claim_2"
-  },
   "A3713s1": {
    "id": "A3713s1",
    "paper": "1106.3625",
@@ -117372,6 +117362,16 @@
     "harness_version": "unknown",
     "effort": "high"
    }
+  },
+  "A3784s2": {
+   "id": "A3784s2",
+   "paper": "2111.11901",
+   "user": "desk-ai",
+   "issue": 3784,
+   "at": "2026-12-18T03:37:25Z",
+   "version": "v2",
+   "skipped": [],
+   "second_of": "A3784.claim_2"
   }
  },
  "claims": {
@@ -333483,7 +333483,16 @@
      "at": "2026-12-13T09:19:41Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3070s5.claim_1",
+     "user": "desk-ai",
+     "issue": 3070,
+     "module": "Sub.S3070s5",
+     "at": "2026-12-18T03:37:25Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -333519,14 +333528,15 @@
    },
    "second_redone": "2026-12-15T16:25:10Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
    },
    "second_redos": 2,
    "ai_equiv": {
-    "tries": 0
+    "tries": 1,
+    "errors": []
    },
    "equiv_rescued": "2026-12-16T16:03:28Z",
    "ai_differ": {
@@ -755900,7 +755910,16 @@
      "at": "2026-12-14T19:51:14Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3784s2.claim_1",
+     "user": "desk-ai",
+     "issue": 3784,
+     "module": "Sub.S3784s2",
+     "at": "2026-12-18T03:37:25Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -755935,47 +755954,14 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T18:28:13Z",
+   "second_redone": "2026-12-18T03:37:24Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first requires `∃ r : ℕ, (m : ℚ) / 2 = (s : ℚ) * (r : ℚ)`, whereas the second requires `s ∣ m / 2`; these differ for odd `m` (e.g. `m = 3`, `s = 1`).",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "ai_differ": {
-    "tries": 2
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "In Audit.A3784.claim_2, the divisibility condition is `(_hsm : ∃ r : ℕ, (m : ℚ) / 2 = (s : ℚ) * (r : ℚ))` (requiring `m` to be even and `m / 2` to be a multiple of `s`), whereas in Audit.A3784s2.claim_1 it is `s ∣ m / 2` using truncating natural-number division (which holds for odd `m`, e.g., `m = 3, s = 1` since `3 / 2 = 1` in `ℕ`).",
-      "why": "Theorem 4.6 states \"Let $p$ be an odd prime, $t$, $s$ and $m$ be positive integers with $s\\mid \\frac{m}{2}$\", where divisibility requires $\\frac{m}{2}$ to be an integer divisible by $s$; Audit.A3784.claim_2 preserves this via rational division `∃ r : ℕ, (m : ℚ) / 2 = (s : ℚ) * (r : ℚ)`, while Audit.A3784s2.claim_1 uses truncating `ℕ` division `s ∣ m / 2`.",
-      "provider": "agent-flash",
-      "model": "flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Audit.A3784.claim_2 specifies the index range as 1 ≤ i ≤ p ^ s (matching the paper's misprint), whereas Audit.A3784s2.claim_1 uses Fin (p ^ s - 1) (silently repairing it).",
-      "why": "The paper prints v_i^2 = α_i^{-1} for (i = 1, \\dots, p^s) even though the code length is p^s - 1; Audit.A3784 keeps this misprint, while Audit.A3784s2 repairs it.",
-      "provider": "agent-flash_lite",
-      "model": "flash_lite"
-     }
-    ],
-    "at": "2026-12-17T13:14:57Z",
-    "rule": 2
-   }
+   "second_redos": 4
   },
   "A3636s50.claim_1": {
    "id": "A3636s50.claim_1",
@@ -939131,26 +939117,6 @@
     "step": ""
    }
   },
-  "A3784s2.claim_1": {
-   "id": "A3784s2.claim_1",
-   "form": "A3784s2",
-   "paper": "2111.11901",
-   "user": "desk-ai",
-   "label": "Theorem 4.6",
-   "original": "Let $p$ be an odd prime,  $t$, $s$ and $m$ be positive integers with $s\\mid \\frac{m}{2}$, $\\beta\\in\\mathbb{F}_{p^m}^{*}\\backslash\\mathbb{F}_{p^s}$ and $\\eta=-2\\beta^{-1}$. Denote  $\\{\\alpha_1,\\ldots,\\alpha_{p^{s}-1}\\}=\\{\\beta+a|a\\in\\mathbb{F}_{p^{s}}^{*}\\}$, then $\\mathcal{C}_{\\frac{p^s-1}{2},p^s-1}(\\boldsymbol{\\alpha},\\boldsymbol{v},1,\\frac{p^s-1}{2}-1,\\eta)$ is self-dual, where $\\boldsymbol{\\alpha}=(\\alpha_1,\\ldots,\\alpha_{p^{s}-1})$ and $\\boldsymbol{v}=(v_1,\\ldots,v_{p^{s}-1})$ with $v_i^2=\\alpha_i^{-1}$ $(i=1,\\ldots,p^{s})$.",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A3713s1.claim_1": {
    "id": "A3713s1.claim_1",
    "form": "A3713s1",
@@ -1000528,11 +1000494,20 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3070.claim_5",
+     "user": "desk-ai",
+     "issue": 3070,
+     "module": "Sub.S3070s5",
+     "at": "2026-12-18T03:37:25Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1171905,6 +1171880,35 @@
    "result": null,
    "view": {
     "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A3784s2.claim_1": {
+   "id": "A3784s2.claim_1",
+   "form": "A3784s2",
+   "paper": "2111.11901",
+   "user": "desk-ai",
+   "label": "Theorem 4.6",
+   "original": "Theorem 4.6, p. 16, exact divisibility s|m/2, the translated nonzero subfield elements, η=−2β⁻¹ and v_i²=α_i⁻¹ at all defined coordinates of the length p^s−1 tuple (the printed final range extends one index beyond it).",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [
+    {
+     "other": "A3784.claim_2",
+     "user": "desk-ai",
+     "issue": 3784,
+     "module": "Sub.S3784s2",
+     "at": "2026-12-18T03:37:25Z",
+     "nv": true
+    }
+   ],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
