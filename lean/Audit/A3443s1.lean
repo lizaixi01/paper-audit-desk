@@ -4,34 +4,32 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3443s1
 
-def AdditiveCharacter {α : Type} [Field α] (χ : α → ℂ) : Prop :=
-  (∀ x y : α, χ (x + y) = χ x * χ y) ∧
-  (∀ x : α, χ x ≠ 0) ∧
-  ¬ (∀ x : α, χ x = 1)
+open scoped BigOperators Classical
 
-def quadraticCharacter {α : Type} [Field α] [DecidableEq α] [Fintype α] (x : α) : ℂ :=
-  if x = 0 then
-    0
-  else if ∃ y : α, y * y = x then
-    1
-  else
-    -1
+noncomputable def canonical (F : Type) [Field F] [Fintype F] : AddChar F ℂ :=
+  let p := ringChar F
+  letI : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
+  letI : Algebra (ZMod p) F := ZMod.algebra F p
+  (AddChar.zmodChar p (by
+    rw [← Complex.exp_nat_mul]
+    have hn : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
+    rw [mul_comm (p:ℂ), div_mul_cancel₀ _ hn, Complex.exp_two_pi_mul_I] :
+      (Complex.exp (2*Real.pi*Complex.I/(p:ℂ)))^p = 1)).compAddMonoidHom
+    (Algebra.trace (ZMod p) F).toAddMonoidHom
 
-def gaussianSum {α : Type} [Fintype α] [Field α] [DecidableEq α]
-    (η χ : α → ℂ) : ℂ :=
-  ∑ x ∈ Finset.univ.filter (fun x : α => x ≠ 0), η x * χ x
+noncomputable def quadratic {F : Type} [Field F] [Fintype F] [DecidableEq F] : MulChar F ℂ :=
+  (quadraticChar F).ringHomComp (Int.castRingHom ℂ)
 
+noncomputable def canonicalGaussian {F : Type} [Field F] [Fintype F] [DecidableEq F] : ℂ :=
+  gaussSum (quadratic (F:=F)) (canonical F)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (α : Type) [Fintype α] [Field α] [DecidableEq α]
-    (p q : Nat) (s : Nat),
-    Nat.Prime p → 0 < s → q = p ^ s → Odd q → Nat.card α = q →
-    ∀ (χ : α → ℂ), AdditiveCharacter χ →
-    ∀ (a₂ a₁ a₀ : α) (f : Polynomial α),
-      f = Polynomial.C a₂ * Polynomial.X ^ 2 +
-            Polynomial.C a₁ * Polynomial.X + Polynomial.C a₀ →
-      a₂ ≠ 0 →
-      (∑ c : α, χ (f.eval c)) =
-        χ (a₀ - a₁ ^ 2 * (4 * a₂)⁻¹) *
-          quadraticCharacter a₂ * gaussianSum quadraticCharacter χ
+  ∀ (p s : ℕ), p.Prime → 0 < s →
+    ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F], Fintype.card F = p^s → Odd (p^s) →
+      ∀ χ : AddChar F ℂ, χ ≠ 1 →
+      ∀ a b c : F, a ≠ 0 →
+        (∑ x : F, χ (a*x^2+b*x+c)) =
+          χ (c-b^2*(4*a)⁻¹) * quadratic (F := F) a * canonicalGaussian (F := F)
 
 end Audit.A3443s1
