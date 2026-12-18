@@ -4,45 +4,43 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3757s65
 
-noncomputable def bigDelta (ρ : ℕ →₀ ℚ) : ℤ :=
-  if h : ρ.support.Nonempty then (ρ.support.max' h : ℤ) else -1
+open Finset SimpleGraph
+open scoped Classical
 
-noncomputable def smallDelta (ρ : ℕ →₀ ℚ) : ℤ :=
-  if h : ρ.support.Nonempty then (ρ.support.min' h : ℤ) else -1
+abbrev Law := {r : ℕ →₀ ℚ // ∀ i, 0 ≤ r i}
 
-noncomputable def eSeq (i : ℕ) : ℕ →₀ ℚ :=
-  Finsupp.single i 1
+def completeBetween (a b : ℕ) : SimpleGraph (Fin a ⊕ Fin b) where
+  Adj i j := match i, j with
+    | .inl _, .inr _ => True
+    | .inr _, .inl _ => True
+    | _, _ => False
+  symm := by constructor; intro i j; cases i <;> cases j <;> exact id
+  loopless := by constructor; intro i; cases i <;> exact id
 
-noncomputable def PK (a b : ℕ) (lam : ℝ) : ℝ :=
-  (1 + lam) ^ a + (1 + lam) ^ b - 1
+noncomputable def independenceValue {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (z : ℝ) : ℝ :=
+  ∑ s ∈ univ.powerset.filter (fun s => ∀ u ∈ s, ∀ v ∈ s, ¬ G.Adj u v), z ^ s.card
 
-noncomputable def fmaxAux : ℕ → (ℕ →₀ ℚ) → ℝ → ℝ
-  | 0, ρ, lam => (2 : ℝ) ^ ((ρ 0 : ℚ) : ℝ)
-  | n + 1, ρ, lam =>
-      if smallDelta ρ = -1 then
-        (2 : ℝ) ^ ((ρ 0 : ℚ) : ℝ)
-      else if (smallDelta ρ : ℚ) * ρ (smallDelta ρ).toNat ≤ (bigDelta ρ : ℚ) * ρ (bigDelta ρ).toNat then
-        PK (smallDelta ρ).toNat (bigDelta ρ).toNat lam ^ (((ρ (smallDelta ρ).toNat : ℚ) : ℝ) / (bigDelta ρ : ℝ)) *
-          fmaxAux n (ρ - (ρ (smallDelta ρ).toNat) • eSeq (smallDelta ρ).toNat - (((smallDelta ρ : ℚ) / (bigDelta ρ : ℚ)) * ρ (smallDelta ρ).toNat) • eSeq (bigDelta ρ).toNat) lam
-      else
-        PK (smallDelta ρ).toNat (bigDelta ρ).toNat lam ^ (((ρ (bigDelta ρ).toNat : ℚ) : ℝ) / (smallDelta ρ : ℝ)) *
-          fmaxAux n (ρ - (((bigDelta ρ : ℚ) / (smallDelta ρ : ℚ)) * ρ (bigDelta ρ).toNat) • eSeq (smallDelta ρ).toNat - (ρ (bigDelta ρ).toNat) • eSeq (bigDelta ρ).toNat) lam
+noncomputable def observedValues (ρ : Law) (z : ℝ) : Set ℝ :=
+  {x | ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V),
+    0 < Fintype.card V ∧
+    (∀ d : ℕ, ((univ.filter (fun u : V =>
+      (univ.filter (fun v => G.Adj u v)).card = d)).card : ℝ) = Fintype.card V * (ρ.val d : ℝ)) ∧
+    independenceValue G z ^ (1 / (Fintype.card V : ℝ)) = x}
 
-noncomputable def fmax (ρ : ℕ →₀ ℚ) (lam : ℝ) : ℝ :=
-  fmaxAux (ρ.support.card + 1) ρ lam
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (ρ : ℕ →₀ ℚ) (lam : ℝ),
-    0 < lam →
-    (∀ i : ℕ, 0 ≤ ρ i) →
-    (smallDelta ρ = -1 → fmax ρ lam = (2 : ℝ) ^ ((ρ 0 : ℚ) : ℝ)) ∧
-    (smallDelta ρ ≠ -1 ∧ (smallDelta ρ : ℚ) * ρ (smallDelta ρ).toNat ≤ (bigDelta ρ : ℚ) * ρ (bigDelta ρ).toNat →
-      fmax ρ lam =
-        PK (smallDelta ρ).toNat (bigDelta ρ).toNat lam ^ (((ρ (smallDelta ρ).toNat : ℚ) : ℝ) / (bigDelta ρ : ℝ)) *
-          fmax (ρ - (ρ (smallDelta ρ).toNat) • eSeq (smallDelta ρ).toNat - (((smallDelta ρ : ℚ) / (bigDelta ρ : ℚ)) * ρ (smallDelta ρ).toNat) • eSeq (bigDelta ρ).toNat) lam) ∧
-    (smallDelta ρ ≠ -1 ∧ (bigDelta ρ : ℚ) * ρ (bigDelta ρ).toNat ≤ (smallDelta ρ : ℚ) * ρ (smallDelta ρ).toNat →
-      fmax ρ lam =
-        PK (smallDelta ρ).toNat (bigDelta ρ).toNat lam ^ (((ρ (bigDelta ρ).toNat : ℚ) : ℝ) / (smallDelta ρ : ℝ)) *
-          fmax (ρ - (((bigDelta ρ : ℚ) / (smallDelta ρ : ℚ)) * ρ (bigDelta ρ).toNat) • eSeq (smallDelta ρ).toNat - (ρ (bigDelta ρ).toNat) • eSeq (bigDelta ρ).toNat) lam)
+  ∀ z : ℝ, 0 < z → ∃ F : Law → ℝ,
+    (∀ r : Law, (∀ i ∈ r.val.support, i = 0) → F r = (2 : ℝ) ^ (r.val 0 : ℝ)) ∧
+    (∀ (r : Law) (a b : ℕ), IsLeast (r.val.support.erase 0 : Set ℕ) a →
+      IsGreatest (r.val.support.erase 0 : Set ℕ) b →
+      let Q := independenceValue (completeBetween a b) z
+      (((a : ℚ) * r.val a ≤ (b : ℚ) * r.val b) →
+        ∃ s : Law, s.val = r.val - Finsupp.single a (r.val a) - Finsupp.single b ((a : ℚ) / b * r.val a)
+        ∧ F r = Q ^ ((r.val a : ℝ) / b) * F s) ∧
+      (((b : ℚ) * r.val b ≤ (a : ℚ) * r.val a) →
+        ∃ s : Law, s.val = r.val - Finsupp.single a ((b : ℚ) / a * r.val b) - Finsupp.single b (r.val b)
+        ∧ F r = Q ^ ((r.val b : ℝ) / a) * F s)) ∧
+    ∀ r : Law, (∑ i ∈ r.val.support, r.val i) = 1 → IsGreatest (observedValues r z) (F r)
 
 end Audit.A3757s65
