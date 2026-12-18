@@ -46772,6 +46772,32 @@
   "A6161.claim_2": {
    "original": "{\\bf Case 2.}  $v(\\mathcal{M}) \\geq \\frac{1}{2}[(q - 1)m - q^3 - 1]$. Since $|V(T)| \\leq \\sqrt{2m}$ for every clique $T \\in \\mathcal{M}$, and as $q \\geq 2$ and $m \\geq 2^{24}q^2$,\n\\begin{eqnarray*}\n|\\mathcal{M}| \\cdot \\sqrt{2m} \\; \\; \\geq \\; \\; v(\\mathcal{M}) &\\geq& \\frac{1}{2}[(q - 1)m - (q^3 + 1)] \\\\\n&\\geq& \\frac{1}{\\sqrt{8}}(q - 1)m.\n\\end{eqnarray*}\nIn particular, as $q \\geq 2$, $|\\mathcal{M}| \\geq q\\sqrt{m}/8$.",
    "plain": "v5 第368–370、416–421行。M 为以顶点集表示的有限团族，v(M) 为各团顶点数的和。对 q≥2、m≥2²⁴q²，若每团至多 √(2m) 个顶点且 Case 2 的顶点总数下界成立，则 |M|√(2m)≥v(M)，该下界至少为 (q−1)m/√8，故 |M|≥q√m/8。这里只用团的顶点集。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6161,
+     "verdict": "ok",
+     "note": "The proof states: 'Since |V(T)| ≤ sqrt(2m) for every clique T in M ... |M| · sqrt(2m) ≥ v(M) ≥ 1/2[(q−1)m − (q^3+1)] ≥ 1/sqrt(8)(q−1)m. In particular, as q ≥ 2, |M| ≥ q sqrt(m)/8.' The Lean claim reproduces this chain with the same non-strict inequalities. The parameter is allowed to satisfy m ≥ 2^24 q^2, matching the printed proof line.",
+     "readback": "For any finite collection M of finite subsets of an arbitrary type, and natural numbers q,m with q ≥ 2 and m ≥ 2^24 q^2, if every member T of M has |T| ≤ sqrt(2m) and the sum of the |T| is at least ((q−1)m − (q^3+1))/2, then that sum is at most |M| sqrt(2m), the latter lower-bound expression is at least (q−1)m/sqrt(8), and |M| ≥ q sqrt(m)/8.",
+     "at": "2026-12-18T14:57:11Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6161,
+    "at": "2026-12-18T14:57:11Z",
+    "module": "Audit.A6161",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -46792,6 +46818,32 @@
   "A6161.claim_4": {
    "original": "Let $d(x) = |\\{T \\in \\mathcal{L} : x \\in V(T)\\}|$ be the degree of $x$. As cliques in $\\mathcal{T}$ pairwise share at most one vertex by Proposition \\ref{thm:basegraph}.ii,\n\\[ \\sum_{x \\in X} {d(x) \\choose 2} \\leq {|\\mathcal{L}| \\choose 2}.\\]\nApplying Jensen's inequality, noting that the average degree is $\\overline{d} = v(\\mathcal{L})/k$, we obtain\n\\[ |\\mathcal{L}|^2 \\geq v(\\mathcal{L})(\\tfrac{v(\\mathcal{L})}{k} - 1).\\]",
    "plain": "v5 第386–389行。先对非空有限集 X 上非负实数列证明二次函数 x(x−1)/2 的 Jensen 下界，无需边数假设。再给出原文应用，d 为自然数度数，L 表示大团的个数，v 为度数和即 v(ℒ)，k=|X|。由原文相交对计数上界推出 L²≥v(v/k−1)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6161,
+     "verdict": "ok",
+     "note": "The printed proof applies Jensen's inequality in the form e(S) = sum binom(|V(T)|,2) ≥ |S| binom(v(S)/|S|,2). The first conjunct is exactly convexity of t(t−1)/2 at the average, and the second follows by combining that lower bound with the pair-count upper bound binom(L,2). Non-emptiness is explicitly assumed, and all subtractions involving d_i are performed in the reals or through natural-number binom, so no truncated-subtraction issue occurs.",
+     "readback": "First, for any nonempty finite index set X and nonnegative real values d_i, if their average is a, then |X| a(a−1)/2 ≤ sum_i d_i(d_i−1)/2. Second, for any nonempty finite index set X, natural numbers d_i, and natural number L, if sum_i binom(d_i,2) ≤ binom(L,2), then setting v = sum_i d_i, one has L^2 ≥ v(v/|X| − 1).",
+     "at": "2026-12-18T14:57:11Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6161,
+    "at": "2026-12-18T14:57:11Z",
+    "module": "Audit.A6161",
+    "name": "prove_claim_4",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",

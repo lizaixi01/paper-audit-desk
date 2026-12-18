@@ -3398,13 +3398,6 @@
        "matched": true
       },
       {
-       "id": "A2905.claim_17",
-       "label": "Lemma 1 (intended)",
-       "why": "The printed (JF1) is \"\\log\\frac{R^n}{|r_1\\cdots r_n|}=\\frac1{2\\pi}\\int_0^{2\\pi}\\log f(a+Re^{i\\phi})d\\phi-\\log|f(a)|\", with log f, not log|f|, in the integrand. This claim silently corrects that evident misprint to the intended real Jensen formula. The correction is mathematically right, but per the as-printed rule it is not a faithful formalization of the printed Lemma 1.",
-       "replacement": "A6791",
-       "matched": true
-      },
-      {
        "id": "A2905.claim_2",
        "label": "Corollary 1",
        "why": "The paper states Corollary 1 unconditionally: \"For T\\geq T_0\\geq e\" the displayed N(T) bound holds. The Lean version makes it conditional on the same extra theta-branch hypotheses and, unlike claim_1, does not even assume any bound identifying those theta combinations with S(T). Thus it is weaker than, and not exactly, the printed corollary.",
@@ -5103,26 +5096,6 @@
      "title": "The asymptotics of $r(4,t)$",
      "rows": [
       {
-       "id": "A6161.claim_1",
-       "k": "pending",
-       "label": "Proposition 1 (thm:no-onan)"
-      },
-      {
-       "id": "A6161.claim_2",
-       "k": "pending",
-       "label": "Proof of Lemma (thm:cliques), Case 2 count"
-      },
-      {
-       "id": "A6161.claim_3",
-       "k": "pending",
-       "label": "Proof of Theorem (thm:main), container condition check"
-      },
-      {
-       "id": "A6161.claim_4",
-       "k": "pending",
-       "label": "Proof of Lemma (lem:edgecount), Jensen step"
-      },
-      {
        "id": "A2686.claim_2",
        "k": "stuck",
        "label": "Theorem 2 (thm:main2)"
@@ -5166,6 +5139,26 @@
        "id": "A2686.claim_9",
        "k": "proved_wait",
        "label": "Proof of Theorem (thm:main), vertex count step"
+      },
+      {
+       "id": "A6161.claim_1",
+       "k": "proved_wait",
+       "label": "Proposition 1 (thm:no-onan)"
+      },
+      {
+       "id": "A6161.claim_2",
+       "k": "proved_wait",
+       "label": "Proof of Lemma (thm:cliques), Case 2 count"
+      },
+      {
+       "id": "A6161.claim_3",
+       "k": "proved_wait",
+       "label": "Proof of Theorem (thm:main), container condition check"
+      },
+      {
+       "id": "A6161.claim_4",
+       "k": "proved_wait",
+       "label": "Proof of Lemma (lem:edgecount), Jensen step"
       },
       {
        "id": "A2686.claim_10",
@@ -5225,9 +5218,9 @@
      ],
      "stages": [
       0,
-      4,
+      0,
       5,
-      4,
+      8,
       5
      ],
      "todo": 0,
@@ -11830,20 +11823,6 @@
        "why": "覆盖不全，整份退回（漏了 Lemma 2）",
        "replacement": "A3500",
        "matched": true
-      },
-      {
-       "id": "A3500.claim_4",
-       "label": "Theorem 3 (intended)",
-       "why": "The paper prints \"has at most $2.15121 N$ members where $N = \\binom{n}{\\lfloor n/2\\rfloor}$\" — an exact constant, for every n, with no ε and no threshold. This claim replaces it by an asymptotic statement (∀ε>0 ∃N0 ∀n≥N0, constant 2.15121+ε), i.e. it silently repairs the fact that the flag-algebra argument in middle3.tex only yields a limit bound. Even if this is what the authors can prove, it is not the printed proposition; claim_3 is the as-printed one.",
-       "replacement": "A6780",
-       "matched": true
-      },
-      {
-       "id": "A3500.claim_7",
-       "label": "Proof step: distance preserving maps are injective",
-       "why": "Printed: \"Given $V\\subseteq \\{0,1\\}^m$ and $U\\subseteq \\{0,1\\}^n$, we say a map $f: V\\rightarrow U$ is Hamming distance preserving if $\\forall u,v\\in V, d(u,v) = d(f(u),f(v))$. Note that a Hamming distance preserving map is injective since $d(u,v) = 0 \\textrm{ iff } u=v$.\" The remark is stated for arbitrary subsets of cubes of possibly different dimensions, and it is used in Lemma 1's proof for \\tilde f : Q(V)→Q(U) with m≠n and proper subsets. The Lean only covers total self-maps of one full cub",
-       "replacement": "A6780",
-       "matched": true
       }
      ],
      "stages": [
@@ -12886,20 +12865,6 @@
        "matched": true
       },
       {
-       "id": "A4402.claim_2",
-       "label": "Proposition 2.1 (piecewise linear)",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：Audit.A4402 omits all algebraic-geometric definitions (smooth projective surface, admissible flag, divisors, intersection numbers, Zariski decomposition, threshold μ, and negative-part curve N'_s) and instead formalizes an abstract linear-algebraic/real-analytic lemma over [0, L] assuming continuity；Audit.A4402 models the piecewise linear variation purely as an abstract matrix/vector linear algebra statement over ℝ and ℚ, whereas Audit.A4402s2 properly formaliz",
-       "replacement": "A6483",
-       "matched": true
-      },
-      {
-       "id": "A4402.claim_3",
-       "label": "Proposition 2.2 (1)(2)",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：Audit.A4402 (`claim_3`) does not formalize smooth projective surfaces, big rational divisors, admissible flags, Zariski decomposition, or Okounkov bodies at all; instead it states an abstract real-analytic/algebraic lemma about piecewise-linear functions α, β on [ν, μ] whose breakpoints t_i are alre；Audit.A4402 formalizes a set of technical conditions/computations (or a different statement, possibly related to some lemmas or earlier sections or a different pape",
-       "replacement": "A6483",
-       "matched": true
-      },
-      {
        "id": "A4402.claim_5",
        "label": "Proof step: Proposition 2.1 linear equations",
        "why": "",
@@ -12911,13 +12876,6 @@
        "label": "Proof step: Proposition 2.1 to alpha and beta",
        "why": "",
        "replacement": "A6483",
-       "matched": true
-      },
-      {
-       "id": "A4402.claim_7",
-       "label": "Proof step: Theorem 1.1 Hilbert tuples",
-       "why": "和别人独立写的第二版证不出等价，两家模型对照原文都认为原版和原文不符：Audit.A4402 only states the trivial syntactic fact that the set of all (n+1)-tuples of rational multivariate polynomials in ρ variables (Set.univ : Set (Fin (n + 1) → MvPolynomial (Fin ρ) Rat)) is countable, without defining W = (P^{2n+1})^ρ, subvarieties, admissible flags, or multigraded Hilbert fu；Audit.A4402 defines claim_7 as the countability of all polynomials (or functions) or a simple statement about polynomials on Fin (n+1) -> MvPolynomial (Fin rho) Rat",
-       "replacement": "A6861",
        "matched": true
       }
      ],
@@ -35566,8 +35524,8 @@
    "user": "tianhao2316-beep",
    "points": 3318,
    "todo": 184,
-   "wait": 2456,
-   "done": 459,
+   "wait": 2455,
+   "done": 460,
    "act_papers": 27,
    "claimed": 0,
    "papers": [
@@ -50910,11 +50868,6 @@
        "label": "§6, p. 11, strict inequality preceding Conjecture 6.1"
       },
       {
-       "id": "A4346.claim_21",
-       "k": "confirmed_wait",
-       "label": "Theorem 1.4*"
-      },
-      {
        "id": "A4346.claim_23",
        "k": "proved_wait",
        "label": "§2.1, balanced approximants"
@@ -50985,6 +50938,11 @@
        "label": "Theorem 1.3*"
       },
       {
+       "id": "A4346.claim_21",
+       "k": "confirmed",
+       "label": "Theorem 1.4*"
+      },
+      {
        "id": "A4346.claim_22",
        "k": "proved",
        "label": "§1, sharpness example immediately following Theorem 1.3"
@@ -51009,12 +50967,12 @@
       0,
       2,
       0,
-      11,
-      12
+      10,
+      13
      ],
      "todo": 2,
-     "wait": 11,
-     "done": 12,
+     "wait": 10,
+     "done": 13,
      "act": true
     },
     {
@@ -72083,7 +72041,7 @@
       },
       {
        "id": "A4037.claim_116",
-       "k": "confirmed",
+       "k": "published_minor",
        "label": "Section 4 following Theorem 11, weight enumerator of the extended codes"
       },
       {

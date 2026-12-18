@@ -36219,13 +36219,14 @@
      }
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "output": "Paper: Section 4, statement following Theorem 11, sketch of proof.\nCounterexample parameters: m = 3, n = 8, (n, 2^(m+2)) = (8, 32).\nConstructed additive code size: 32\nActual weight enumerator coefficients by y-weight: {0: 1, 6: 28, 8: 3}\nPrinted odd-m formula coefficients by y-weight: {0: 1, 6: 24, 8: 7}\nActual polynomial: 1*x^8 + 28*x^2*y^6 + 3*1*y^8\nPrinted polynomial: 1*x^8 + 24*x^2*y^6 + 7*1*y^8\nExact evaluation at (x,y)=(1,2): actual = 2561 ; printed = 3329\nThe printed statement fails on this instance.\nCONFIRMED\n",
+     "script": "# Self-contained check of the weight-enumerator statement following Theorem 11\n# in Section 4 of quant-ph/9608006v5, using the paper's own definitions.\n\nimport sys\n\n\n# ---------- GF(4) according to the paper ----------\n# Represent GF(4) elements by integers 0,1,2,3, corresponding to\n# 0, 1, omega, omega^2 = 1 + omega.\n# Characteristic 2 addition is bitwise XOR.\n# Multiplication satisfies omega^2 = omega + 1 and omega^3 = 1.\n\nZERO  = 0\nONE   = 1\nOMEGA = 2\nOMEGA2 = 3\n\nGF4_MUL = (\n    (0, 0, 0, 0),\n    (0, 1, 2, 3),\n    (0, 2, 3, 1),\n    (0, 3, 1, 2),\n)\n\ndef gf4_add(a, b):\n    return a ^ b\n\ndef gf4_mul(a, b):\n    return GF4_MUL[a][b]\n\n\n# ---------- Binary simplex code [7,3,4] ----------\n# Coordinates are indexed by the seven nonzero vectors j in F_2^3.\n# Message a in {0,...,7} gives the word (a dot j) over all nonzero j.\n\ndef bit_parity(x):\n    return bin(x).count(\"1\") & 1\n\ndef simplex_word(a):\n    return tuple(bit_parity(a & j) for j in range(1, 8))\n\nSIMPLEX = [simplex_word(a) for a in range(8)]\n\n\n# ---------- Fixed-point-free automorphism f of the simplex code ----------\n# Multiplication by a root alpha of x^3 + x + 1 over F_2.\n# If a = b0 + b1*alpha + b2*alpha^2, then\n# alpha*a = b2 + (b0+b2)*alpha + b1*alpha^2.\n\ndef fixed_free_map(a):\n    b0 = a & 1\n    b1 = (a >> 1) & 1\n    b2 = (a >> 2) & 1\n    r0 = b2\n    r1 = b0 ^ b2\n    r2 = b1\n    return r0 | (r1 << 1) | (r2 << 2)\n\n# Verify linearity/permutation and absence of nonzero fixed points.\nassert sorted(fixed_free_map(a) for a in range(8)) == list(range(8))\nassert all(fixed_free_map(a) != a for a in range(1, 8))\n\n\n# ---------- Construct the paper's (8, 2^5) additive code for m=3 ----------\n# Theorem P5 construction:\n#   u + omega*f(u), with a zero appended, for u in the binary simplex code,\n# together with the all-one and all-omega constant vectors.\n# The additive span over F_2 therefore consists of these words plus\n# an arbitrary constant c in GF(4) in all coordinates.\n\ndef construct_code():\n    code = set()\n\n    for a in range(8):\n        u = SIMPLEX[a]\n        fu = SIMPLEX[fixed_free_map(a)]\n\n        base = []\n        for j in range(7):\n            # u_j + omega * f(u)_j\n            value = gf4_add(ONE if u[j] else ZERO,\n                            gf4_mul(OMEGA, ONE if fu[j] else ZERO))\n            base.append(value)\n\n        # Append zero as in the paper's construction.\n        base.append(ZERO)\n        base = tuple(base)\n\n        # Add the F_2-span of the all-one and all-omega words,\n        # i.e. an arbitrary constant in GF(4).\n        for c in range(4):\n            word = tuple(gf4_add(x, c) for x in base)\n            code.add(word)\n\n    return code\n\n\nC = construct_code()\nassert len(C) == 32, \"Expected an (8, 2^(m+2)) = (8,32) additive code\"\n\n\n# ---------- Weight enumerator ----------\n\ndef hamming_weight(word):\n    return sum(1 for x in word if x != ZERO)\n\ndef weight_enumerator_coefficients(code, n):\n    coeffs = {}\n    for word in code:\n        w = hamming_weight(word)\n        coeffs[w] = coeffs.get(w, 0) + 1\n    # Include zero coefficients for completeness.\n    return {w: coeffs.get(w, 0) for w in range(n + 1)}\n\nn = 8\nm = 3\n\nactual = weight_enumerator_coefficients(C, n)\n\n# Printed statement for odd m:\n# x^n\n# + (2^(m+2) - 2^m) x^(n - 2^m + 2) y^(2^m - 2)\n# + (2^m - 1) x^(n - 2^m) y^(2^m).\n#\n# As a coefficient dictionary indexed by the y-weight:\nexpected = {w: 0 for w in range(n + 1)}\nexpected[0] = 1\nexpected[2**m - 2] += 2**(m + 2) - 2**m\nexpected[2**m] += 2**m - 1\n\n# Sanity check that the monomial x-exponents are nonnegative.\nassert n - 2**m + 2 == n - (2**m - 2)\nassert n - 2**m == n - 2**m\n\n\n# ---------- Exact evaluation and symbolic comparison ----------\n\ndef evaluate_enumerator(coeffs, n, x, y):\n    total = 0\n    for w, c in coeffs.items():\n        if c:\n            total += c * (x ** (n - w)) * (y ** w)\n    return total\n\ndef monomial(n, w):\n    xp = n - w\n    parts = []\n    if xp == 0:\n        parts.append(\"1\")\n    elif xp == 1:\n        parts.append(\"x\")\n    else:\n        parts.append(\"x^%d\" % xp)\n    if w == 0:\n        pass\n    elif w == 1:\n        parts.append(\"y\")\n    else:\n        parts.append(\"y^%d\" % w)\n    return \"*\".join(parts) if parts else \"1\"\n\ndef polynomial_string(coeffs, n):\n    terms = []\n    for w in range(n + 1):\n        c = coeffs.get(w, 0)\n        if c:\n            terms.append(\"%d*%s\" % (c, monomial(n, w)))\n    return \" + \".join(terms) if terms else \"0\"\n\nactual_eval = evaluate_enumerator(actual, n, 1, 2)\nexpected_eval = evaluate_enumerator(expected, n, 1, 2)\n\nprint(\"Paper: Section 4, statement following Theorem 11, sketch of proof.\")\nprint(\"Counterexample parameters: m = 3, n = 8, (n, 2^(m+2)) = (8, 32).\")\nprint(\"Constructed additive code size:\", len(C))\nprint(\"Actual weight enumerator coefficients by y-weight:\",\n      {w: actual[w] for w in range(n + 1) if actual[w]})\nprint(\"Printed odd-m formula coefficients by y-weight:\",\n      {w: expected[w] for w in range(n + 1) if expected[w]})\nprint(\"Actual polynomial:\", polynomial_string(actual, n))\nprint(\"Printed polynomial:\", polynomial_string(expected, n))\nprint(\"Exact evaluation at (x,y)=(1,2): actual =\", actual_eval,\n      \"; printed =\", expected_eval)\n\nstatement_failed = (actual != expected) or (actual_eval != expected_eval)\n\nif statement_failed:\n    print(\"The printed statement fails on this instance.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"The printed statement holds on this instance.\")\n    print(\"NOT CONFIRMED\")"
     },
-    "fact": "",
+    "fact": "按论文第 4 节中紧随定理 11 的证明概要，在 m=3、n=8 的 (8,2^5) 加法码上，权重枚举式应为 x^8+24*x^2*y^6+7*y^8（在 x=1,y=2 时值为 3329），实际是 x^8+28*x^2*y^6+3*y^8（在 x=1,y=2 时值为 2561）。",
     "at": "2026-12-18T14:38:22Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T14:57:12Z"
    }
   },
   "A4037.claim_135": {
@@ -45760,6 +45761,32 @@
   "A6161.claim_3": {
    "original": "To prove this, let $R = 2^{24}q^2$, $r = 1024q\\log q$, and $\\alpha = 1/256q$ in Proposition \\ref{thm:containerforgraphs}.\nThen $\\exp(-\\alpha r) n = e^{-4\\log q} n \\leq q^{-4}n \\leq R$ so (\\ref{eq:graphcondition1}) is satisfied.",
    "plain": "v5 第434、585–592行。对所引定理范围内的素数幂 q≥2⁴⁰，代入 n、R、r、α，按正文以实数计算指数，逐步给出等式和两步不等式，直到 ≤R。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6161,
+     "verdict": "ok",
+     "note": "The printed verification says that with those R, r and alpha, 'exp(−alpha r)n = e^{−4 log q}n ≤ q^{−4}n ≤ R'. The Lean proposition uses the same definitions, preserves both non-strict inequalities, and has the required prime-power and q ≥ 2^40 restrictions. Since q is positive, the logarithms and reciprocal powers have no junk-value issue.",
+     "readback": "For every prime power q with q ≥ 2^40, put x = q, n = x^2(x^2 − x + 1), R = 2^24 x^2, r = 1024 x log(x), and alpha = 1/(256x). Then exp(−alpha r)n equals exp(−4 log x)n, which is at most x^{-4}n, and x^{-4}n is at most R.",
+     "at": "2026-12-18T14:57:11Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6161,
+    "at": "2026-12-18T14:57:11Z",
+    "module": "Audit.A6161",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
