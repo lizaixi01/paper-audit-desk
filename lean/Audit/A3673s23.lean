@@ -4,71 +4,82 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3673s23
 
-noncomputable def GradOf {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
-    (g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : Prop :=
-  ∀ x v, inner ℝ (g x) v = fderiv ℝ f x v
+open Finset MeasureTheory ProbabilityTheory
+open scoped BigOperators RealInnerProductSpace
 
-noncomputable def iterLocal {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (η : ℝ) (corr : E) (g : ℕ → E → E) (x0 : E) : ℕ → E
-  | 0 => x0
-  | k + 1 => iterLocal η corr g x0 k - η • (g k (iterLocal η corr g x0 k) + corr)
+noncomputable def average {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {n : ℕ} (u : Fin n → V) : V :=
+  (n : ℝ)⁻¹ • ∑ i, u i
 
-noncomputable def serverNext {d N : ℕ} (η : ℝ)
-    (gradI : Fin N → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (g : Fin N → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (xprev : EuclideanSpace ℝ (Fin d)) (K : ℕ) :
-    EuclideanSpace ℝ (Fin d) :=
-  (N : ℝ)⁻¹ • ∑ i, iterLocal η
-    (((N : ℝ)⁻¹ • ∑ j, gradI j xprev) - gradI i xprev) (g i) xprev K
+noncomputable def globalGradient {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {n : ℕ} (grad : Fin n → V → V) (x : V) : V :=
+  average (fun i => grad i x)
 
-noncomputable def serverRandom {d N : ℕ} {Ω : Type*} (η : ℝ)
-    (gradI : Fin N → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (G : Ω → Fin N → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (xprev : EuclideanSpace ℝ (Fin d)) (K : ℕ) (ω : Ω) :
-    EuclideanSpace ℝ (Fin d) :=
-  serverNext η gradI (G ω) xprev K
+noncomputable def globalLoss {V : Type} {n : ℕ} (f : Fin n → V → ℝ) (x : V) : ℝ :=
+  average (fun i => f i x)
 
-noncomputable def StrongConvexAssumption {d N : ℕ}
-    (fi : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
-    (gradI : Fin N → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (μ : ℝ) : Prop :=
-  0 ≤ μ ∧ ∀ i x y, inner ℝ (gradI i x) (y - x) ≤
-    - (fi i x - fi i y + μ / 2 * ‖x - y‖ ^ 2)
+def quadraticGradients {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
+    (g : Fin n → V → V) : Prop :=
+  ∀ i x y, g i (x + y) - g i x = g i y - g i 0
 
-noncomputable def claim_1 : Prop :=
-  ∀ (d N K : ℕ) (Ω : Type) [MeasurableSpace Ω] (prob : MeasureTheory.Measure Ω)
-    [MeasureTheory.IsProbabilityMeasure prob]
-    (fi : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
-    (gradI : Fin N → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (G : Ω → Fin N → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
-    (xprev : EuclideanSpace ℝ (Fin d))
-    (f : EuclideanSpace ℝ (Fin d) → ℝ)
-    (β δ σ η μ : ℝ),
-    0 < N → 0 < K → 0 ≤ β → 0 ≤ δ → 0 ≤ σ →
-    (∀ x, f x = (N : ℝ)⁻¹ * ∑ i, fi i x) →
-    (∀ i, GradOf (fi i) (gradI i)) →
-    GradOf f (fun x => (N : ℝ)⁻¹ • ∑ i, gradI i x) →
-    (∃ (xs : Fin N → EuclideanSpace ℝ (Fin d))
-      (A : Fin N → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)),
-      (∀ i x y, inner ℝ (A i x) y = inner ℝ x (A i y)) ∧
-      (∀ i x, fi i x - fi i (xs i) =
-        (1 / 2) * inner ℝ (x - xs i) (A i (x - xs i))) ∧
-      (∀ i, ‖A i - ((N : ℝ)⁻¹ • ∑ j, A j)‖ ≤ δ) ∧
-      (∀ i v, -δ * ‖v‖ ^ 2 ≤ inner ℝ v (A i v))) →
-    (∀ i x y, ‖gradI i x - gradI i y‖ ≤ β * ‖x - y‖) →
-    (∀ i k x, MeasureTheory.Integrable (fun ω => G ω i k x) prob ∧
-      (∫ ω, G ω i k x ∂prob) = gradI i x ∧
-      (∫ ω, ‖G ω i k x - gradI i x‖ ^ 2 ∂prob) ≤ σ ^ 2) →
-    η ≤ max (1 / (2 * δ * (K : ℝ))) (1 / β) →
-    MeasureTheory.Integrable (fun ω => serverRandom η gradI G xprev K ω) prob →
-    MeasureTheory.Integrable (fun ω => f (serverRandom η gradI G xprev K ω)) prob →
-    ((∫ ω, f (serverRandom η gradI G xprev K ω) ∂prob) ≤
-      f (∫ ω, serverRandom η gradI G xprev K ω ∂prob) +
-        3 * (K : ℝ) * β * σ ^ 2 / (N : ℝ)) ∧
-    (StrongConvexAssumption fi gradI μ →
-      (∫ ω, f (serverRandom η gradI G xprev K ω) ∂prob) ≤
-        f (∫ ω, serverRandom η gradI G xprev K ω ∂prob) +
-          β * σ ^ 2 / (N : ℝ) *
-            ∑ k ∈ Finset.Icc 1 K, (1 - μ * η) ^ (k - 1))
+def smoothLosses {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [FiniteDimensional ℝ V] {n : ℕ} (f : Fin n → V → ℝ) (g : Fin n → V → V) (β : ℝ) : Prop :=
+  (∀ i x, HasGradientAt (f i) (g i x) x) ∧
+  ∀ i x y, ‖g i x - g i y‖ ≤ β * ‖x - y‖
+
+def lowerCurvature {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
+    (f : Fin n → V → ℝ) (g : Fin n → V → V) (μ : ℝ) : Prop :=
+  ∀ i x y, f i x + ⟪g i x, y - x⟫ + μ / 2 * ‖x - y‖ ^ 2 ≤ f i y
+
+def hessianConditions {V : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {n : ℕ}
+    (g : Fin n → V → V) (δ : ℝ) : Prop :=
+  ∀ i x y,
+    ‖(g i y - g i x) - (globalGradient g y - globalGradient g x)‖ ≤ δ * ‖y - x‖ ∧
+    -δ * ‖y - x‖ ^ 2 ≤ ⟪g i y - g i x, y - x⟫
+
+def sampledGradients {V Ω T : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [FiniteDimensional ℝ V] [MeasurableSpace Ω] [MeasurableSpace T]
+    {n K : ℕ} (P : Measure Ω) (draw : Fin n × Fin K → Ω → T)
+    (f : Fin n → V → ℝ) (g : Fin n → V → V)
+    (sampleLoss : Fin n → V → T → ℝ) (sampleGrad : Fin n → V → T → V)
+    (σ : ℝ) : Prop :=
+  iIndepFun draw P ∧ (∀ j, Measurable (draw j)) ∧
+  (∀ i k l, P.map (draw (i,k)) = P.map (draw (i,l))) ∧
+  (∀ i x t, HasGradientAt (fun y => sampleLoss i y t) (sampleGrad i x t) x) ∧
+  ∀ i k x,
+    Integrable (fun ω => sampleLoss i x (draw (i,k) ω)) P ∧
+    (∫ ω, sampleLoss i x (draw (i,k) ω) ∂P) = f i x ∧
+    Integrable (fun ω => sampleGrad i x (draw (i,k) ω)) P ∧
+    (∫ ω, sampleGrad i x (draw (i,k) ω) ∂P) = g i x ∧
+    Integrable (fun ω => ‖sampleGrad i x (draw (i,k) ω) - g i x‖ ^ 2) P ∧
+    (∫ ω, ‖sampleGrad i x (draw (i,k) ω) - g i x‖ ^ 2 ∂P) ≤ σ ^ 2
+
+def localUpdates {V Ω T : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {n K : ℕ} (start : Ω → V) (Y : Fin n → ℕ → Ω → V)
+    (draw : Fin n × Fin K → Ω → T) (sampleGrad : Fin n → V → T → V)
+    (correction : Fin n → Ω → V) (η : ℝ) : Prop :=
+  (∀ i ω, Y i 0 ω = start ω) ∧
+  ∀ i (k : Fin K) ω,
+    Y i (k.val + 1) ω =
+      Y i k.val ω - η • (sampleGrad i (Y i k.val ω) (draw (i,k) ω) + correction i ω)
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (Ω T : Type) [MeasurableSpace Ω] [MeasurableSpace T]
+    (P : Measure Ω) [IsProbabilityMeasure P] (n K : ℕ), 0 < n → 0 < K →
+  ∀ (f : Fin n → V → ℝ) (g : Fin n → V → V) (L : Fin n → V → T → ℝ)
+    (U : Fin n → V → T → V) (draw : Fin n × Fin K → Ω → T)
+    (x : V) (Y : Fin n → ℕ → Ω → V) (β δ σ η : ℝ),
+    0 < β → 0 ≤ δ → 0 ≤ σ → 0 < η →
+    (2 * δ * K * η ≤ 1 ∨ β * η ≤ 1) → hessianConditions g δ →
+    smoothLosses f g β → quadraticGradients g → sampledGradients P draw f g L U σ →
+    localUpdates (fun _ => x) Y draw U (fun i _ => globalGradient g x - g i x) η →
+    let X := fun ω => average (fun i => Y i K ω)
+    Integrable X P → Integrable (fun ω => globalLoss f (X ω)) P →
+      ((∫ ω, globalLoss f (X ω) ∂P) ≤ globalLoss f (∫ ω, X ω ∂P) + 3 * K * β * (σ ^ 2 / n)) ∧
+      (∀ μ : ℝ, 0 < μ → lowerCurvature f g μ →
+        (∫ ω, globalLoss f (X ω) ∂P) ≤ globalLoss f (∫ ω, X ω ∂P) +
+          β * (σ ^ 2 / n) * ∑ j ∈ range K, (1 - μ * η) ^ j)
 
 end Audit.A3673s23
