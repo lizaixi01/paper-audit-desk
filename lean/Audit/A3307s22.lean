@@ -4,58 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3307s22
 
-open Filter Topology
+open Filter Set
+open scoped BigOperators Classical ENNReal Topology
 
-noncomputable def FolnerSeqN (Φ : ℕ → Finset ℕ) : Prop :=
-  (∀ N, (Φ N).Nonempty) ∧
-    ∀ m : ℕ, Tendsto
-      (fun N => ((((Φ N).image (fun n => n + m)) \ (Φ N)) ∪
-        ((Φ N) \ ((Φ N).image (fun n => n + m)))).card / ((Φ N).card : ℝ))
-      atTop (nhds (0 : ℝ))
+abbrev Positive := ℕ+
+abbrev Windows := ℕ → Finset Positive
+abbrev Sequence := Positive → ℂ
 
-noncomputable def SubseqN (Ψ Φ : ℕ → Finset ℕ) : Prop :=
-  ∃ σ : ℕ → ℕ, StrictMono σ ∧ ∀ N, Ψ N = Φ (σ N)
+noncomputable def relativeDifference {V : Type} (B : Finset V) (move : V → V) : ℝ :=
+  (((B \ B.image move) ∪ (B.image move \ B)).card : ℝ) / B.card
 
-noncomputable def besAvgSq (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) (N : ℕ) : ℝ :=
-  (∑ n ∈ Φ N, ‖f n‖ ^ 2) / ((Φ N).card : ℝ)
+def folner (F : Windows) : Prop :=
+  (∀ N, (F N).Nonempty) ∧
+  ∀ m, Tendsto (fun N => relativeDifference (F N) (· + m)) atTop (𝓝 0)
 
-noncomputable def besSeminorm (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : ℝ :=
-  Real.sqrt (Filter.limsup (fun N => besAvgSq Φ f N) atTop)
+noncomputable def squaredMean (F : Windows) (f : Sequence) (N : ℕ) : ℝ :=
+  (∑ n ∈ F N, ‖f n‖ ^ 2) / (F N).card
 
-noncomputable def memL2N (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
-  ∃ C : ℝ, ∀ N, besAvgSq Φ f N ≤ C
+noncomputable def besNorm (F : Windows) (f : Sequence) : ℝ≥0∞ :=
+  limsup (fun N => ENNReal.ofReal (Real.sqrt (squaredMean F f N))) atTop
 
-noncomputable def avgProd (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ) (N : ℕ) : ℂ :=
-  (∑ n ∈ Φ N, f n * (starRingEnd ℂ) (h n)) / ((Φ N).card : ℂ)
+def squareIntegrable (F : Windows) (f : Sequence) : Prop :=
+  besNorm F f < ⊤
 
-noncomputable def innerExistsN (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ) : Prop :=
-  ∃ z : ℂ, Tendsto (avgProd Φ f h) atTop (nhds z)
+def translate (m : Positive) (f : Sequence) : Sequence := fun n => f (n + m)
 
-open Classical in
-noncomputable def innerProdN (Φ : ℕ → Finset ℕ) (f h : ℕ → ℂ) : ℂ :=
-  if h' : innerExistsN Φ f h then Classical.choose h' else 0
+noncomputable def meanProduct (F : Windows) (f g : Sequence) (N : ℕ) : ℂ :=
+  (∑ n ∈ F N, f n * star (g n)) / (F N).card
 
-noncomputable def shiftR (f : ℕ → ℂ) (m : ℕ) : ℕ → ℂ := fun n => f (n + m)
+def correlation (F : Windows) (f g : Sequence) (z : ℂ) : Prop :=
+  Tendsto (meanProduct F f g) atTop (𝓝 z)
 
-noncomputable def upperDensN (Φ : ℕ → Finset ℕ) (A : Set ℕ) : ℝ :=
-  Filter.limsup (fun N => ((A ∩ ((Φ N : Set ℕ))).ncard : ℝ) / ((Φ N).card : ℝ)) atTop
+def bounded (g : Sequence) : Prop := ∃ C : ℝ, ∀ n, ‖g n‖ ≤ C
 
-noncomputable def boundedFunN (h : ℕ → ℂ) : Prop :=
-  ∃ C : ℝ, ∀ n, ‖h n‖ ≤ C
+def subsequence (G F : Windows) : Prop :=
+  ∃ σ : ℕ → ℕ, StrictMono σ ∧ G = F ∘ σ
 
-noncomputable def weakMixingAlongN (Φ : ℕ → Finset ℕ) (f : ℕ → ℂ) : Prop :=
-  memL2N Φ f ∧
-    ∀ h : ℕ → ℂ, boundedFunN h →
-      ∀ Ψ : ℕ → Finset ℕ, SubseqN Ψ Φ → (∀ n : ℕ, innerExistsN Ψ (shiftR f n) h) →
-        ∀ ε : ℝ, 0 < ε →
-          upperDensN Ψ {n : ℕ | ε < ‖innerProdN Ψ (shiftR f n) h‖} = 0
+noncomputable def density {V : Type} (F : ℕ → Finset V) (B : Set V) : ℝ :=
+  limsup (fun N => (((F N).filter fun n => n ∈ B).card : ℝ) / (F N).card) atTop
 
-noncomputable def claim_1 : Prop :=
-  ∀ (Φ : ℕ → Finset ℕ), FolnerSeqN Φ →
-    ∀ f : ℕ → ℂ, weakMixingAlongN Φ f →
-      ∀ Ψ : ℕ → Finset ℕ, SubseqN Ψ Φ →
-        ∀ h : ℕ → ℂ, memL2N Ψ h → (∀ n : ℕ, innerExistsN Ψ (shiftR f n) h) →
-          Tendsto (fun N => (∑ n ∈ Ψ N, ‖innerProdN Ψ (shiftR f n) h‖) / ((Ψ N).card : ℝ))
-            atTop (nhds (0 : ℝ))
+def weakMixing (F : Windows) (f : Sequence) : Prop :=
+  squareIntegrable F f ∧
+  ∀ g : Sequence, bounded g → ∀ G : Windows, subsequence G F →
+    ∀ c : Positive → ℂ, (∀ m, correlation G (translate m f) g (c m)) →
+      ∀ ε : ℝ, 0 < ε →
+        density G {m | ε < ‖c m‖} = 0
+
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ (F : Windows), folner F → ∀ f : Sequence, weakMixing F f →
+    ∀ G : Windows, subsequence G F →
+      ∀ g : Sequence, squareIntegrable G g →
+      ∀ c : Positive → ℂ, (∀ m, correlation G (translate m f) g (c m)) →
+        Tendsto (fun N => (∑ m ∈ G N, ‖c m‖) / ((G N).card : ℝ)) atTop (𝓝 0)
 
 end Audit.A3307s22
