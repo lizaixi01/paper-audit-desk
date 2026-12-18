@@ -119630,6 +119630,45 @@
     "effort": "unknown"
    },
    "package": true
+  },
+  "A7282": {
+   "id": "A7282",
+   "paper": "1212.6348",
+   "user": "ZJYUESTC",
+   "issue": 7282,
+   "at": "2026-12-18T13:41:37Z",
+   "version": "v2",
+   "skipped": [
+    {
+     "label": "Theorem 2",
+     "why": "原证明要把 $\\sum_v d^c(v)\\ge n(n+1)/2$ 化成边数最小子图上的定向，再用 Theorem 4 的有向图结论。这里的定向、出邻点分量数 $\\omega^+(v)$ 以及相应的计数机器没有在本次时间盒内完成；Theorem 1 已完整证出并给出，但 Theorem 2 依赖的 Theorem 4 未形式化，所以未写 costly 的假证明。"
+    },
+    {
+     "label": "Theorem 3",
+     "why": "依赖 Theorem 5（其证明用 Shen 的定理：最小入度 $\\ge(3-\\sqrt7)n$ 的有向图含定向三角形）以及有向图出邻点分量数的完整定义与计数；Mathlib 没有 Shen 定理，本次时间盒内也未建立有向图分量机器，故未写。"
+    },
+    {
+     "label": "Corollary 1",
+     "why": "由 Theorem 2 立即推出（若 $d^c(v)\\ge(n+1)/2$ 对每个 $v$，则 $\\sum_v d^c(v)\\ge n(n+1)/2$）。由于 Theorem 2 未证，无法给出 Theorem 2 之外的新证明，故未写。"
+    },
+    {
+     "label": "Theorem 4",
+     "why": "需要建立有向图及其关联着色图 $G(D)$，证明 $e(G(D))=a(D)$、$c(G(D))=\\sum_v\\omega^+(v)$ 和彩虹三角形与定向三角形的等价，然后套用已证的 Theorem 1。关联着色图的颜色计数与分量的对应关系本次时间盒内未形式化完成，故未写。"
+    },
+    {
+     "label": "Theorem 5",
+     "why": "需要 Shen 定理（Mathlib 无）以及有向图出邻点诱导子图的分量数 $\\omega^+(v)$ 的完整形式化；原文还按 $n$ 作归纳并分拆低入度顶点。本次只完成了无向着色图的 Theorem 1，没有写出这条依赖深结果的结论。"
+    }
+   ],
+   "agent": {
+    "model": "deepseek-flash",
+    "harness": "deepseek-harness",
+    "harness_version": "unknown",
+    "effort": "high",
+    "harness_signal": "DSH_SESSION_ID",
+    "harness_confidence": "medium"
+   },
+   "package": true
   }
  },
  "claims": {
@@ -1206412,6 +1206451,42 @@
    "equiv": [],
    "reports": [],
    "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A7282.claim_1": {
+   "id": "A7282.claim_1",
+   "form": "A7282",
+   "paper": "1212.6348",
+   "user": "ZJYUESTC",
+   "label": "Theorem 1",
+   "original": "Let $G$ be a colored graph on $n$ vertices. If $e(G)+c(G)\\geq n(n+1)/2$, then $G$ contains a rainbow triangle.",
+   "plain": "取 $G : \\mathrm{SimpleGraph}\\,(\\mathrm{Fin}\\,n)$ 及边着色 $\\mathrm{col} : \\mathrm{Sym2}\\,(\\mathrm{Fin}\\,n) \\to \\mathbb{N}$；$e(G)=\\mathrm{paEdgeCount}\\,G$ 是边数，$c(G)=\\mathrm{paColorCount}\\,G\\,\\mathrm{col}$ 是出现过的颜色数，彩虹三角形是三条边颜色两两不同的三角形（\\mathrm{paRainbow}）。原句的 $n$ 若取 0，空图也满足 $0\\ge0$ 却没有三角形，故按组合论文的通常含义加上 $1\\le n$；$n\\ge1$ 时与原文完全一致。证明按原文的最小反例法：先对 $n$、再对边数 $e$ 作强归纳。Claim 1 用图兰定理（Mantel，$e>\\lfloor n^2/4\\rfloor$）说明存在三角形，无彩虹三角形时其中两条边同色；Claim 2 证明 $e+c=n(n+1)/2$（删掉一条同色边，颜色数不变）；Claim 3 对每个顶点 $v$ 证 $d(v)+d^s(v)\\ge n+1$，否则在 $G-v$ 上用 $n-1$ 的归纳假设；Claim 4 证每色至多被两个顶点饱和、且 $\\sum_v d^s(v)\\le 2c$、取等当且仅当每种颜色只出现在一条边上。最后 $n(n+1)\\le\\sum_v(d(v)+d^s(v))\\le 2e+2c=n(n+1)$，迫使取等，于是所有边异色，与 Claim 1 矛盾。形式化中 $d(v)$ 是 \\mathrm{paDegree}，$d^s(v)$ 是 \\mathrm{paSatCount}，$d^s$ 的求和恒等式为 \\mathrm{paSatCount\\_sum\\_eq}。",
+   "status": "pending",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "attached": {
+    "kind": "prove",
+    "user": "ZJYUESTC",
+    "issue": 7282,
+    "at": "2026-12-18T13:41:37Z",
+    "module": "Audit.A7282",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "deepseek-flash",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "high",
+     "harness_signal": "DSH_SESSION_ID",
+     "harness_confidence": "medium"
+    }
+   },
    "view": {
     "equiv": false,
     "confirmed": false,
