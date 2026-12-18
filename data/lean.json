@@ -252143,7 +252143,7 @@
    },
    "second_redos": 3,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A2816.claim_1": {
    "id": "A2816.claim_1",
@@ -270535,7 +270535,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 4
+   "second_redos": 4,
+   "judge_tries": 0,
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A2889.claim_14": {
    "id": "A2889.claim_14",
@@ -270861,7 +270863,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 4
+   "second_redos": 4,
+   "judge_tries": 0,
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A2889.claim_19": {
    "id": "A2889.claim_19",
@@ -277265,7 +277269,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A2892.claim_93": {
    "id": "A2892.claim_93",
@@ -281934,7 +281938,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"1b1a6e22-cd81-9fc6-a81e-11f7934c3d1f\",\"t"
   },
   "A2866.claim_1": {
    "id": "A2866.claim_1",
@@ -301011,7 +301015,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A2953.claim_1": {
    "id": "A2953.claim_1",
@@ -304745,7 +304749,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 4
+   "second_redos": 4,
+   "judge_tries": 0,
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A2992.claim_14": {
    "id": "A2992.claim_14",
@@ -305090,7 +305096,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 4
+   "second_redos": 4,
+   "judge_tries": 0,
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A2992.claim_19": {
    "id": "A2992.claim_19",
@@ -305198,8 +305206,8 @@
     },
     "recompute": {
      "ok": false,
-     "output": "Traceback (most recent call last):\n  File \"/tmp/recompute-e4297u4c/check.py\", line 351, in <module>\n    main()\n    ~~~~^^\n  File \"/tmp/recompute-e4297u4c/check.py\", line 205, in main\n    assert len(set(powers)) == 24\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
-     "script": "#!/usr/bin/env python3\n\"\"\"Exact counterexample check for Corollary 4.12 of arXiv:1606.00134v1.\"\"\"\n\nfrom fractions import Fraction\nfrom itertools import combinations\nfrom math import gcd\n\n\n# F_25 = F_5[x]/(x^2+x+2).  An integer a+5*b represents a+b*x.\n# Since x^2 = 3+4*x in F_5, all operations below are exact.\nP = 5\nZERO = 0\nONE = 1\n\n\ndef decode(x):\n    return divmod(x, P)\n\n\ndef encode(a, b):\n    return (a % P) + P * (b % P)\n\n\ndef fadd(x, y):\n    a, b = decode(x)\n    c, d = decode(y)\n    return encode(a + c, b + d)\n\n\ndef fneg(x):\n    a, b = decode(x)\n    return encode(-a, -b)\n\n\ndef fsub(x, y):\n    return fadd(x, fneg(y))\n\n\ndef fmul(x, y):\n    a, b = decode(x)\n    c, d = decode(y)\n    # (a+b*x)(c+d*x), using x^2=3+4*x.\n    return encode(a * c + 3 * b * d, a * d + b * c + 4 * b * d)\n\n\ndef fpow(x, e):\n    result = ONE\n    base = x\n    while e:\n        if e & 1:\n            result = fmul(result, base)\n        base = fmul(base, base)\n        e >>= 1\n    return result\n\n\ndef finv(x):\n    assert x != ZERO\n    # F_25^* has order 24.\n    return fpow(x, 23)\n\n\ndef fconj(x):\n    \"\"\"The q-Frobenius x -> x^5 for q=5.\n\n    If x denotes the polynomial indeterminate, then x^5=4+4*x.\n    \"\"\"\n    a, b = decode(x)\n    return encode(a + 4 * b, 4 * b)\n\n\ndef field_elements():\n    for x in range(25):\n        yield x\n\n\ndef matrix_rank(matrix):\n    \"\"\"Rank over F_25, by exact Gaussian elimination.\"\"\"\n    if not matrix:\n        return 0\n    a = [row[:] for row in matrix]\n    rows = len(a)\n    cols = len(a[0])\n    pivot = 0\n\n    for col in range(cols):\n        selected = None\n        for i in range(pivot, rows):\n            if a[i][col] != ZERO:\n                selected = i\n                break\n        if selected is None:\n            continue\n\n        a[pivot], a[selected] = a[selected], a[pivot]\n        inv = finv(a[pivot][col])\n        a[pivot] = [fmul(v, inv) for v in a[pivot]]\n\n        for i in range(rows):\n            if i != pivot and a[i][col] != ZERO:\n                factor = a[i][col]\n                a[i] = [\n                    fsub(a[i][j], fmul(factor, a[pivot][j]))\n                    for j in range(cols)\n                ]\n\n        pivot += 1\n        if pivot == rows:\n            break\n\n    return pivot\n\n\ndef rref(matrix):\n    \"\"\"Reduced row echelon form over F_25.\"\"\"\n    if not matrix:\n        return [], []\n    a = [row[:] for row in matrix]\n    rows = len(a)\n    cols = len(a[0])\n    pivot_rows = []\n    pivot_cols = []\n    pivot = 0\n\n    for col in range(cols):\n        selected = None\n        for i in range(pivot, rows):\n            if a[i][col] != ZERO:\n                selected = i\n                break\n        if selected is None:\n            continue\n\n        a[pivot], a[selected] = a[selected], a[pivot]\n        inv = finv(a[pivot][col])\n        a[pivot] = [fmul(v, inv) for v in a[pivot]]\n\n        for i in range(rows):\n            if i != pivot and a[i][col] != ZERO:\n                factor = a[i][col]\n                a[i] = [\n                    fsub(a[i][j], fmul(factor, a[pivot][j]))\n                    for j in range(cols)\n                ]\n\n        pivot_rows.append(pivot)\n        pivot_cols.append(col)\n        pivot += 1\n        if pivot == rows:\n            break\n\n    return a, list(zip(pivot_rows, pivot_cols))\n\n\ndef nullspace_basis(matrix):\n    \"\"\"A basis of the right nullspace of a matrix over F_25.\"\"\"\n    reduced, pivots = rref(matrix)\n    if not matrix:\n        return []\n    ncols = len(matrix[0])\n    pivot_set = {col for _, col in pivots}\n    basis = []\n\n    for free_col in range(ncols):\n        if free_col in pivot_set:\n            continue\n        v = [ZERO] * ncols\n        v[free_col] = ONE\n        for pivot_row, pivot_col in pivots:\n            v[pivot_col] = fneg(reduced[pivot_row][free_col])\n        basis.append(v)\n\n    return basis\n\n\ndef vector_add(u, v):\n    return [fadd(x, y) for x, y in zip(u, v)]\n\n\ndef vector_scale(a, u):\n    return [fmul(a, x) for x in u]\n\n\ndef vector_weight(u):\n    return sum(x != ZERO for x in u)\n\n\ndef main():\n    q = 5\n    r = 2\n    n = (q - 1) * r\n    k = 6\n\n    # Hypotheses of the printed Corollary 4.12.\n    assert q > 2\n    assert 1 <= r <= q + 1\n    assert n == 8\n    assert gcd(n, q) == 1\n    assert q - 1 <= k < 2 * (q - 1)\n\n    # Work in F_25.  The indeterminate x is primitive, and 2 is\n    # primitive in F_5^*.\n    x = encode(0, 1)\n    powers = [fpow(x, i) for i in range(24)]\n    assert len(set(powers)) == 24\n    omega = encode(2, 0)\n    assert fpow(omega, 4) == ONE\n    assert omega not in (ONE, fpow(omega, 2), fpow(omega, 3))\n\n    # Paper construction for n=(q-1)r:\n    # beta_0=1, beta_1=x, and each coset is multiplied by\n    # 1, omega, omega^2, omega^3.\n    w = (\n        [fpow(omega, j) for j in range(q - 1)]\n        + [fmul(x, fpow(omega, j)) for j in range(q - 1)]\n    )\n    gamma = [ONE] * n\n\n    assert len(w) == n\n    assert len(set(w)) == n\n    assert all(g != ZERO for g in gamma)\n\n    # Paper's generator matrix: G[j][i] = gamma[i] * w[i]^j.\n    G = [\n        [fmul(gamma[i], fpow(w[i], j)) for i in range(n)]\n        for j in range(k)\n    ]\n\n    # Every k columns of a GRS generator matrix are independent,\n    # so the constructed [8,6,3]_25 code is MDS.\n    mds = all(\n        matrix_rank([[G[j][i] for i in cols] for j in range(k)]) == k\n        for cols in combinations(range(n), k)\n    )\n    assert mds\n\n    # Hermitian dual constraints:\n    # sum_i v_i * conjugate(G[j][i]) = 0 for every generator row j.\n    dual_constraints = [\n        [fconj(G[j][i]) for i in range(n)]\n        for j in range(k)\n    ]\n    dual_basis = nullspace_basis(dual_constraints)\n    assert len(dual_basis) == n - k\n\n    # The dual is [8,2,7]_25.  Its minimum distance is computed\n    # exactly by enumerating its 25^2 vectors.\n    dual_min_distance = min(\n        vector_weight(\n            vector_add(\n                vector_scale(a, dual_basis[0]),\n                vector_scale(b, dual_basis[1]),\n            )\n        )\n        for a in field_elements()\n        for b in field_elements()\n        if a != ZERO or b != ZERO\n    )\n    assert dual_min_distance == k + 1\n\n    # Compute dim(Hull_h(C)) directly as\n    # dim(C intersect C^{perp h}), using bases for C and C^{perp h}.\n    c_basis = G\n    combined_rank = matrix_rank(c_basis + dual_basis)\n    actual_hull = len(c_basis) + len(dual_basis) - combined_rank\n    assert len(dual_basis) == 2\n\n    # Independent exact check via rank(G G^dagger), as in the paper.\n    dagger = [\n        [fconj(G[j][i]) for i in range(n)]\n        for j in range(k)\n    ]\n    gram = [\n        [\n            sum(\n                (fmul(G[j][i], dagger[l][i]) for i in range(n)),\n                ZERO,\n            )\n            for l in range(k)\n        ]\n        for j in range(k)\n    ]\n    gram_rank = matrix_rank(gram)\n    assert k - gram_rank == actual_hull\n\n    # Printed and actual values.\n    printed_hull = k - 2\n\n    # The first family's printed c is n-2k+2 and is deliberately kept\n    # as a signed integer, including its negative value.\n    printed_first_c = n - 2 * k + 2\n    actual_first_c = n - k - actual_hull\n\n    # Corresponding logical dimensions from Corollary 3.7 (the paper's\n    # general Hermitian-hull corollary).\n    printed_first_k = k - printed_hull\n    actual_first_k = k - actual_hull\n    printed_second_k = n - k - printed_hull\n    actual_second_k = n - k - actual_hull\n\n    # Exact signed Singleton equalities for the two printed families.\n    printed_first_lhs = Fraction(n + printed_first_c - printed_first_k)\n    printed_first_rhs = Fraction(2 * (n - k + 1 - 1))\n    printed_second_lhs = Fraction(n + 2 - printed_second_k)\n    printed_second_rhs = Fraction(2 * (k + 1 - 1))\n\n    print(f\"instance: q={q}, r={r}, n={n}, k={k}\")\n    print(f\"hypotheses: gcd(n,q)={gcd(n, q)}; \"\n          f\"{q - 1} <= k < {2 * (q - 1)}\")\n    print(f\"constructed GRS code: [{n},{k},{n-k+1}]_25, MDS={mds}\")\n    print(f\"constructed Hermitian dual: \"\n          f\"[{n},{len(dual_basis)},{dual_min_distance}]_25\")\n    print(f\"rank(G G^dagger)={gram_rank}\")\n    print(f\"printed dim(Hull_h(C))={printed_hull}\")\n    print(f\"actual dim(Hull_h(C))={actual_hull}\")\n    print(f\"printed first family: [[{n},{printed_first_k},\"\n          f\"{n-k+1};{printed_first_c}]]_5\")\n    print(f\"actual first family for this construction: \"\n          f\"[[{n},{actual_first_k},{n-k+1};{actual_first_c}]]_5\")\n    print(f\"printed second family: [[{n},{printed_second_k},\"\n          f\"{k+1};2]]_5\")\n    print(f\"actual second family for this construction: \"\n          f\"[[{n},{actual_second_k},{k+1};{k-actual_hull}]]_5\")\n    print(f\"printed first-family signed Singleton identity: \"\n          f\"{printed_first_lhs} = {printed_first_rhs}\")\n    print(f\"printed second-family signed Singleton identity: \"\n          f\"{printed_second_lhs} = {printed_second_rhs}\")\n\n    statement_fails = (\n        actual_hull != printed_hull\n        or printed_first_c < 0\n        or printed_second_k < 0\n        or actual_hull != k - 2\n    )\n\n    if statement_fails:\n        print(\n            \"Explanation: the explicit paper construction has Hermitian hull \"\n            f\"dimension {actual_hull}, whereas the printed corollary asserts \"\n            f\"{printed_hull}. Moreover, retaining the printed signed value \"\n            f\"n-2k+2 gives {printed_first_c} shared pairs in the first \"\n            \"family, which is negative and therefore cannot be a number of \"\n            f\"shared pairs; the construction itself gives {actual_first_c}.\"\n        )\n        print(\"CONFIRMED\")\n    else:\n        print(\"NOT CONFIRMED\")\n\n\nif __name__ == \"__main__\":\n    main()"
+     "output": "",
+     "script": ""
     },
     "fact": "按论文第4节推论4.12，在 q=5、n=8、k=6 时，Hermitian hull 维数应为4，实际是3。",
     "at": "2026-12-14T18:55:47Z",
@@ -305223,7 +305231,8 @@
     }
    ],
    "second_redos": 3,
-   "second_redone": "2026-12-18T07:21:49Z"
+   "second_redone": "2026-12-18T07:21:49Z",
+   "recompute_tries": 1
   },
   "A2992.claim_21": {
    "id": "A2992.claim_21",
@@ -318168,7 +318177,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"9adb643e-954c-9223-8664-8a0735bca019\",\"t"
   },
   "A3034.claim_31": {
    "id": "A3034.claim_31",
@@ -330833,7 +330842,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3066.claim_12": {
    "id": "A3066.claim_12",
@@ -337813,7 +337822,7 @@
     "rule": 2
    },
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"b99f1fb7-18f9-9827-a652-b2740aecc132\",\"t"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3064.claim_19": {
    "id": "A3064.claim_19",
@@ -338718,7 +338727,7 @@
    "equiv_rescued": "2026-12-15T15:31:18Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"23bb85b6-ed69-9dfc-baaf-655a932adf0d\",\"t"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3064.claim_27": {
    "id": "A3064.claim_27",
@@ -344675,7 +344684,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3081.claim_25": {
    "id": "A3081.claim_25",
@@ -345059,7 +345068,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3081.claim_29": {
    "id": "A3081.claim_29",
@@ -345768,7 +345777,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3081.claim_38": {
    "id": "A3081.claim_38",
@@ -350663,7 +350672,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 4
+   "second_redos": 4,
+   "judge_tries": 0,
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
   },
   "A3104.claim_16": {
    "id": "A3104.claim_16",
@@ -356931,7 +356942,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 4
+   "second_redos": 4,
+   "judge_tries": 0,
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3140.claim_8": {
    "id": "A3140.claim_8",
@@ -357098,7 +357111,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 3
+   "second_redos": 3,
+   "judge_tries": 0,
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3140.claim_10": {
    "id": "A3140.claim_10",
@@ -357171,7 +357186,9 @@
     "step": "gate_wait"
    },
    "second_redos": 4,
-   "equiv_rescued": "2026-12-16T01:48:47Z"
+   "equiv_rescued": "2026-12-16T01:48:47Z",
+   "judge_tries": 0,
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3140.claim_11": {
    "id": "A3140.claim_11",
@@ -357738,7 +357755,9 @@
     "public": false,
     "step": "gate_wait"
    },
-   "second_redos": 4
+   "second_redos": 4,
+   "judge_tries": 0,
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3140.claim_17": {
    "id": "A3140.claim_17",
@@ -374352,7 +374371,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3225.claim_95": {
    "id": "A3225.claim_95",
@@ -382933,7 +382952,7 @@
    "second_redone": "2026-12-17T19:40:15Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3235.claim_16": {
    "id": "A3235.claim_16",
@@ -383051,7 +383070,7 @@
    "second_redone": "2026-12-17T19:40:15Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3235.claim_18": {
    "id": "A3235.claim_18",
@@ -383169,7 +383188,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3235.claim_20": {
    "id": "A3235.claim_20",
@@ -384730,7 +384749,7 @@
    "second_redone": "2026-12-17T19:41:27Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3235.claim_42": {
    "id": "A3235.claim_42",
@@ -384804,7 +384823,7 @@
    "second_redone": "2026-12-17T17:54:32Z",
    "second_redos": 3,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"e0c831c3-185b-9c60-aa62-30ff6f13c357\",\"t"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3235.claim_43": {
    "id": "A3235.claim_43",
@@ -384992,7 +385011,7 @@
    "second_redone": "2026-12-17T19:41:27Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3235.claim_46": {
    "id": "A3235.claim_46",
@@ -385066,7 +385085,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3235.claim_47": {
    "id": "A3235.claim_47",
@@ -417567,7 +417586,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3268.claim_29": {
    "id": "A3268.claim_29",
@@ -418709,7 +418728,7 @@
    "second_redone": "2026-12-17T20:42:50Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3269.claim_14": {
    "id": "A3269.claim_14",
@@ -420786,7 +420805,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3269.claim_49": {
    "id": "A3269.claim_49",
@@ -421246,7 +421265,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"f3bd9909-ee31-940e-98e9-f0535ee1a906\",\"t"
   },
   "A3269.claim_57": {
    "id": "A3269.claim_57",
@@ -423782,7 +423801,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3269.claim_97": {
    "id": "A3269.claim_97",
@@ -425760,7 +425779,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3271.claim_32": {
    "id": "A3271.claim_32",
@@ -425979,7 +425998,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3271.claim_36": {
    "id": "A3271.claim_36",
@@ -428635,7 +428654,7 @@
    "equiv_rescued": "2026-12-15T15:38:59Z",
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3277.claim_1": {
    "id": "A3277.claim_1",
@@ -449518,7 +449537,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"c4894568-1735-96e3-b8fd-07e6b0005cdb\",\"t"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3308.claim_13": {
    "id": "A3308.claim_13",
@@ -449592,7 +449611,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3308.claim_14": {
    "id": "A3308.claim_14",
@@ -449666,7 +449685,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"code\""
   },
   "A3308.claim_15": {
    "id": "A3308.claim_15",
@@ -449913,7 +449932,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
   },
   "A3308.claim_18": {
    "id": "A3308.claim_18",
@@ -474069,7 +474088,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"id\":\"08a53c53-6516-9914-ac85-d9106f4c14d2\",\"t"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3336.claim_28": {
    "id": "A3336.claim_28",
@@ -475971,7 +475990,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3336.claim_84": {
    "id": "A3336.claim_84",
@@ -476556,7 +476575,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3336.claim_95": {
    "id": "A3336.claim_95",
@@ -476687,7 +476706,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3336.claim_97": {
    "id": "A3336.claim_97",
@@ -482802,7 +482821,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3348.claim_59": {
    "id": "A3348.claim_59",
@@ -485049,7 +485068,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3348.claim_84": {
    "id": "A3348.claim_84",
@@ -486213,7 +486232,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3348.claim_97": {
    "id": "A3348.claim_97",
@@ -498858,7 +498877,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3374.claim_38": {
    "id": "A3374.claim_38",
@@ -515445,7 +515464,7 @@
    "second_redos": 4,
    "equiv_rescued": "2026-12-15T20:35:17Z",
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3394.claim_8": {
    "id": "A3394.claim_8",
@@ -515949,7 +515968,7 @@
    },
    "second_redos": 2,
    "judge_tries": 0,
-   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
+   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
   },
   "A3397.claim_6": {
    "id": "A3397.claim_6",
@@ -521072,7 +521091,7 @@
    },
    "second_redos": 4,
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3420.claim_8": {
    "id": "A3420.claim_8",
@@ -527528,7 +527547,7 @@
    "second_redos": 4,
    "equiv_rescued": "2026-12-15T18:28:13Z",
    "judge_tries": 0,
-   "judge_error": "没有可用的模型渠道（step, strong, peer, free 已熔断或冷却）"
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"The budget limit configured by the customer has been reached. API calls cannot continue until the budget limit is increased or reset. For details, see: https://help.aliyun.com/zh/model-studio/error-code#token-limit\",\"type\":\"BudgetLimitExceeded\",\"param\":null,\"cod"
   },
   "A3424.claim_2": {
    "id": "A3424.claim_2",
