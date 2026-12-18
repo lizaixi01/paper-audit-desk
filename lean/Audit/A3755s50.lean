@@ -4,25 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3755s50
 
-def LocLe {F : Type} [Field F] {n k : ℕ} (C : Fin n → Fin k → F) (r : ℕ) (i : Fin n) : Prop :=
-  ∃ R : Finset (Fin n), ∃ μ : Fin n → F, R.card ≤ r ∧ C i = ∑ j ∈ R, μ j • C j
+open scoped BigOperators Classical
 
-def HasInfoLoc {F : Type} [Field F] {n k : ℕ} (C : Fin n → Fin k → F) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin n), Submodule.span F (C '' (I : Set (Fin n))) = ⊤ ∧ ∀ i ∈ I, LocLe C r i
+noncomputable def weight {K I : Type} [Field K] [Fintype I] (v : I → K) : ℕ :=
+  (Finset.univ.filter (fun i => v i ≠ 0)).card
 
-def HasDist {F : Type} [Field F] {n k : ℕ} (C : Fin n → Fin k → F) (d : ℕ) : Prop :=
-  ∀ S : Finset (Fin n), Module.finrank F (Submodule.span F (C '' (S : Set (Fin n)))) ≤ k - 1 → S.card ≤ n - d
+def encode {K I : Type} [Field K] {k : ℕ}
+    (columns : I → Fin k → K) (message : Fin k → K) : I → K :=
+  fun i => ∑ j, columns i j * message j
 
-def IsCode {F : Type} [Field F] {n k : ℕ} (C : Fin n → Fin k → F) (d r : ℕ) : Prop :=
-  Submodule.span F (Set.range C) = ⊤ ∧ HasInfoLoc C r ∧ HasDist C d
+def distance {K I : Type} [Field K] [Fintype I] {k : ℕ}
+    (columns : I → Fin k → K) (d : ℕ) : Prop :=
+  (∀ x : Fin k → K, x ≠ 0 → d ≤ weight (encode columns x)) ∧
+  ∃ x : Fin k → K, x ≠ 0 ∧ weight (encode columns x) = d
 
+def localRecover {K I : Type} [Field K] [DecidableEq I] {k : ℕ}
+    (columns : I → Fin k → K) (i : I) (r : ℕ) : Prop :=
+  ∃ J : Finset I, i ∉ J ∧ J.card ≤ r ∧
+    ∃ coeff : I → K, columns i = ∑ j ∈ J, coeff j • columns j
+
+def locality {K I : Type} [Field K] [DecidableEq I] {k : ℕ}
+    (columns : I → Fin k → K) (r : ℕ) : Prop :=
+  ∃ S : Finset I, Submodule.span K (columns '' (S : Set I)) = ⊤ ∧
+    ∀ i ∈ S, localRecover columns i r
+
+def code {K I : Type} [Field K] [Fintype I] {k : ℕ}
+    (columns : I → Fin k → K) (d : ℕ) : Prop :=
+  0 < k ∧ 0 < d ∧ Submodule.span K (columns '' (↑(Finset.univ : Finset I) : Set I)) = ⊤ ∧ distance columns d
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] (n k d r : ℕ),
-    0 < k → 0 < r → 0 < d → k ≤ n → d ≤ n →
-    ∀ C : Fin n → Fin k → F, IsCode C d r →
-    ¬ r ∣ k →
-    ∃ n' k' : ℕ, k < k' ∧ r ∣ k' ∧ n' - k' = n - k ∧
-      (k + r - 1) / r = (k' + r - 1) / r ∧
-      ∃ C' : Fin n' → Fin k' → F, IsCode C' d r
+  ∀ (K : Type) [Field K] [Fintype K] (I : Type) [Fintype I] [DecidableEq I]
+    (k : ℕ) (columns : I → Fin k → K) (d r : ℕ),
+    code columns d → 0 < r → locality columns r → ¬ r ∣ k →
+    ∃ (m : ℕ) (J : Type) (_ : Fintype J) (_ : DecidableEq J) (columns' : J → Fin m → K),
+      k < m ∧ (Fintype.card J : ℤ) - (m : ℤ) = (Fintype.card I : ℤ) - (k : ℤ) ∧
+      code columns' d ∧ locality columns' r
 
 end Audit.A3755s50
