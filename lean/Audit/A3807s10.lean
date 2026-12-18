@@ -4,58 +4,46 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s10
 
-def mulG (x y : ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 :=
-  (x.1 * y.1 + x.2 * y.2, x.1 * y.2 + x.2 * y.1 + x.2 * y.2)
+open Finset Set
+open scoped Classical BigOperators
+abbrev Bit := ZMod 2
+abbrev F4 := Bit × Bit
+abbrev Word (I : Type) := I → F4
 
-def omG : ZMod 2 × ZMod 2 := (0, 1)
-
-def conjG (x : ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 := (x.1 + x.2, x.2)
-
-def trG (x : ZMod 2 × ZMod 2) : ZMod 2 := x.2
-
-def astG (n : ℕ) (u v : Fin n → ZMod 2 × ZMod 2) : ZMod 2 :=
-  ∑ j : Fin n, trG (mulG (u j) (conjG (v j)) + mulG (conjG (u j)) (v j))
-
-def wtG (n : ℕ) (u : Fin n → ZMod 2 × ZMod 2) : ℕ :=
+def traceProduct (x y : F4) : Bit := x.1*y.2+x.2*y.1
+def pairing {I : Type} [Fintype I] (u v : Word I) : Bit :=
+  ∑ i, traceProduct (u i) (v i)
+def weight {I : Type} [Fintype I] (u : Word I) : ℕ :=
   (Finset.univ.filter (fun i => u i ≠ 0)).card
 
-def bitG (i j : ℕ) : ZMod 2 := (((i + 1) / 2 ^ j) : ℕ)
+def additive {I : Type} (C : Set (Word I)) : Prop :=
+  0 ∈ C ∧ ∀ u ∈ C, ∀ v ∈ C, u+v ∈ C
+def traceDual {I : Type} [Fintype I] (C : Finset (Word I)) : Set (Word I) :=
+  {u | ∀ v ∈ C, pairing u v = 0}
+def minWeight {I : Type} [Fintype I] (C : Set (Word I)) (d : ℕ) : Prop :=
+  (∃ u ∈ C, u ≠ 0 ∧ weight u = d) ∧ (∀ u ∈ C, u ≠ 0 → d ≤ weight u)
 
-def simplexG (m : ℕ) : Set (Fin (2 ^ m - 1) → ZMod 2) :=
-  {u | ∃ a : Fin m → ZMod 2, ∀ i : Fin (2 ^ m - 1),
-    u i = ∑ j : Fin m, a j * bitG i.val j.val}
+def quantumCode {I : Type} [Fintype I] (C : Finset (Word I)) (k d : ℕ) : Prop :=
+  k ≤ Fintype.card I ∧ additive (C : Set (Word I)) ∧
+    ((C : Set (Word I)) ⊆ traceDual C) ∧ C.card = 2^(Fintype.card I-k) ∧
+    (∀ u ∈ traceDual C, u ∉ C → d ≤ weight u) ∧
+    (k = 0 → traceDual C = (C : Set (Word I)) ∧ minWeight (C : Set (Word I)) d)
 
-def appendZeroG (m : ℕ) (u : Fin (2 ^ m - 1) → ZMod 2) : Fin (2 ^ m) → ZMod 2 :=
-  fun i => if h : i.val < 2 ^ m - 1 then u ⟨i.val, h⟩ else 0
+def rootW : F4 := (0,1)
+def product (x y : F4) : F4 := (x.1*y.1+x.2*y.2, x.1*y.2+x.2*y.1+x.2*y.2)
 
-def genVecG (m : ℕ)
-    (f : (Fin (2 ^ m - 1) → ZMod 2) → (Fin (2 ^ m - 1) → ZMod 2))
-    (u : Fin (2 ^ m - 1) → ZMod 2) : Fin (2 ^ m) → ZMod 2 × ZMod 2 :=
-  fun i => ((appendZeroG m u i, (0 : ZMod 2)) : ZMod 2 × ZMod 2)
-    + mulG omG ((appendZeroG m (f u) i, (0 : ZMod 2)) : ZMod 2 × ZMod 2)
+abbrev Binary (m : ℕ) := Fin m → Bit
+def simplexValue {m : ℕ} (a v : Binary m) : F4 := (∑ j, a j*v j,0)
+def generatedWord {m : ℕ} (f : Binary m ≃+ Binary m) (u : Word (Binary m)) : Prop :=
+  ∃ a : Binary m, ∃ s t : Bit, ∀ v,
+    u v = simplexValue a v + product rootW (simplexValue (f a) v) + (s,t)
+noncomputable def codeG {m : ℕ} (f : Binary m ≃+ Binary m) : Finset (Word (Binary m)) :=
+  Finset.univ.filter (generatedWord f)
 
-def onesG (m : ℕ) : Fin (2 ^ m) → ZMod 2 × ZMod 2 := fun _ => (1, 0)
-
-def omegasG (m : ℕ) : Fin (2 ^ m) → ZMod 2 × ZMod 2 := fun _ => omG
-
-def GG (m : ℕ)
-    (f : (Fin (2 ^ m - 1) → ZMod 2) → (Fin (2 ^ m - 1) → ZMod 2)) :
-    AddSubgroup (Fin (2 ^ m) → ZMod 2 × ZMod 2) :=
-  AddSubgroup.closure
-    {w | (∃ u ∈ simplexG m, w = genVecG m f u)
-      ∨ w = onesG m ∨ w = omegasG m}
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ m : ℕ, 1 ≤ m →
-    ∀ f : (Fin (2 ^ m - 1) → ZMod 2) → (Fin (2 ^ m - 1) → ZMod 2),
-      (∀ u v, f (u + v) = f u + f v) →
-      (∀ u ∈ simplexG m, f u ∈ simplexG m) →
-      (∀ u ∈ simplexG m, ∀ v ∈ simplexG m, f u = f v → u = v) →
-      (∀ u ∈ simplexG m, u ≠ 0 → f u ≠ u) →
-      Nat.card {x // x ∈ GG m f} = 2 ^ (m + 2) ∧
-      (∀ u ∈ GG m f, ∀ v ∈ GG m f, astG (2 ^ m) u v = 0) ∧
-      (∀ v : Fin (2 ^ m) → ZMod 2 × ZMod 2,
-        (∀ u ∈ GG m f, astG (2 ^ m) v u = 0) →
-        v ∉ GG m f → 3 ≤ wtG (2 ^ m) v)
+  ∀ (m : ℕ) (f : Binary m ≃+ Binary m), 0 < m →
+    (∀ a : Binary m, f a = a → a = 0) →
+    (codeG f).card = 2^(m+2) ∧ quantumCode (codeG f) (2^m-m-2) 3
 
 end Audit.A3807s10

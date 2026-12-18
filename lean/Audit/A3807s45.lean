@@ -4,96 +4,63 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s45
 
-noncomputable def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![0, 1; 1, 0]
+open scoped Matrix Classical BigOperators
+abbrev Bit := ZMod 2
+abbrev Binary (n : ℕ) := Fin n → Bit
+abbrev Reg (n : ℕ) := Fin (2^n)
+abbrev Mat (n : ℕ) := Matrix (Reg n) (Reg n) ℂ
+def binaryDot {n : ℕ} (a b : Binary n) : Bit := ∑ j, a j*b j
 
-noncomputable def pauliY : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![0, Complex.I; -Complex.I, 0]
+noncomputable def eta : ℂ := (1+Complex.I)/(Real.sqrt 2:ℝ)
+noncomputable def coefficientField : Subalgebra ℚ ℂ := Algebra.adjoin ℚ ({eta}:Set ℂ)
+def bits {n : ℕ} (x : Reg n) : Binary n := fun j => if x.val.testBit j.val then 1 else 0
+noncomputable def sign (x : Bit) : ℂ := if x = 0 then 1 else -1
+noncomputable def pauli {n : ℕ} (p : ℕ) (a b : Reg n) : Mat n :=
+  fun x y => Complex.I^p*(if x.val ^^^ a.val = y.val then sign (binaryDot (bits b) (bits y)) else 0)
+noncomputable def errorSet (n : ℕ) : Set (Mat n) :=
+  {A | ∃ p a b, A = pauli p a b}
 
-noncomputable def pauliZ : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![1, 0; 0, -1]
+noncomputable def complexClifford (n : ℕ) : Set (Mat n) :=
+  {U | U*Uᴴ = 1 ∧ (∀ i j, U i j ∈ coefficientField) ∧
+    ∀ A, U*A*Uᴴ ∈ errorSet n ↔ A ∈ errorSet n}
 
-noncomputable def I2 : Matrix (Fin 2) (Fin 2) ℂ := 1
+noncomputable def realPauli {n : ℕ} (p : Bool) (u : Binary n × Binary n) :
+    Matrix (Binary n) (Binary n) ℝ :=
+  fun x y => (if p then -1 else 1) *
+    if x+u.1 = y then (if binaryDot u.2 y = 0 then 1 else -1) else 0
+noncomputable def realError (n : ℕ) : Subgroup (Matrix.unitaryGroup (Binary n) ℝ) :=
+  Subgroup.closure {U | ∃ p : Bool, ∃ a : Binary n × Binary n, U.val = realPauli p a}
+noncomputable def realClifford (n : ℕ) : Subgroup (Matrix.unitaryGroup (Binary n) ℝ) :=
+  Subgroup.normalizer (realError n)
 
-noncomputable def H2 : Matrix (Fin 2) (Fin 2) ℂ :=
-  (1 / Real.sqrt 2 : ℂ) • !![1, 1; 1, -1]
+noncomputable def hadamardReal {n : ℕ} (i : Fin n) : Matrix (Binary n) (Binary n) ℝ :=
+  fun x y => if ∀ j, j ≠ i → x j = y j then
+    (if x i ≠ 0 ∧ y i ≠ 0 then -1 else 1)/Real.sqrt 2 else 0
+noncomputable def hadamardComplex {n : ℕ} (i : Fin n) : Mat n :=
+  fun x y => if ∀ j : Fin n, j ≠ i → x.val.testBit j.val = y.val.testBit j.val then
+    ((Real.sqrt 2:ℝ):ℂ)⁻¹ * (if x.val.testBit i.val && y.val.testBit i.val then -1 else 1) else 0
 
-noncomputable def eta : ℂ := (1 + Complex.I) / Real.sqrt 2
+def quadraticBinary {n : ℕ} (q : Binary n → Bit) : Prop :=
+  q 0 = 0 ∧ ∃ B : Binary n →ₗ[Bit] (Binary n →ₗ[Bit] Bit),
+    ∀ x y, q (x+y) = q x+q y+B x y
+def quadratic4 {n : ℕ} (q : Binary n → ZMod 4) : Prop :=
+  q 0 = 0 ∧ ∃ B : Binary n →ₗ[Bit] (Binary n →ₗ[Bit] Bit),
+    ∀ x y, q (x+y) = q x+q y+((2*(B x y).val : ℕ):ZMod 4)
 
-abbrev QubitBasis (n : ℕ) := Fin n → ZMod 2
+noncomputable def realGateSet (n : ℕ) : Set (Matrix.unitaryGroup (Binary n) ℝ) :=
+  {U | U ∈ realError n ∨ (∃ i : Fin n, U.val = hadamardReal i) ∨
+    ∃ q : Binary n → Bit, quadraticBinary q ∧
+      U.val = Matrix.diagonal (fun x => (-1:ℝ)^(q x).val)}
+noncomputable def complexGateSet (n : ℕ) : Set (Mat n) :=
+  {U | U ∈ errorSet n ∨ (∃ i : Fin n, U = hadamardComplex i) ∨
+    ∃ q : Binary n → ZMod 4, quadratic4 q ∧
+      U = Matrix.diagonal (fun v => Complex.I^(q (bits v)).val)}
 
-abbrev SpaceMatrix (n : ℕ) := Matrix (QubitBasis n) (QubitBasis n) ℂ
-
-noncomputable def tensorWord (n : ℕ) (w : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
-    SpaceMatrix n := fun v v' => ∏ j : Fin n, w j (v j) (v' j)
-
-def IsPauliWord (n : ℕ) (w : Fin n → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
-  ∀ j, w j = I2 ∨ w j = pauliX ∨ w j = pauliY ∨ w j = pauliZ
-
-def IsRealPauliWord (n : ℕ) (w : Fin n → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
-  ∀ j, w j = I2 ∨ w j = pauliX ∨ w j = pauliZ ∨ w j = pauliX * pauliZ
-
-def errorGroup (n : ℕ) : Set (SpaceMatrix n) :=
-  {M | ∃ w, IsPauliWord n w ∧
-    (M = tensorWord n w ∨ M = -tensorWord n w ∨
-      M = Complex.I • tensorWord n w ∨ M = -(Complex.I • tensorWord n w))}
-
-def realErrorGroup (n : ℕ) : Set (SpaceMatrix n) :=
-  {M | ∃ w, IsRealPauliWord n w ∧ (M = tensorWord n w ∨ M = -tensorWord n w)}
-
-def IsUnitaryMatrix (n : ℕ) (M : SpaceMatrix n) : Prop :=
-  M.conjTranspose * M = 1 ∧ M * M.conjTranspose = 1
-
-def normalizesErrorGroup (n : ℕ) (M : SpaceMatrix n) : Prop :=
-  (∀ e ∈ errorGroup n, M * e * M.conjTranspose ∈ errorGroup n) ∧
-    ∀ e ∈ errorGroup n, M.conjTranspose * e * M ∈ errorGroup n
-
-def cliffordL (n : ℕ) : Set (SpaceMatrix n) :=
-  {M | IsUnitaryMatrix n M ∧ normalizesErrorGroup n M ∧
-    ∀ v v', M v v' ∈ (Algebra.adjoin ℚ {eta} : Set ℂ)}
-
-def cliffordLR (n : ℕ) : Set (SpaceMatrix n) :=
-  {M | M ∈ cliffordL n ∧ ∀ v v', (M v v').im = 0}
-
-def hadamardGenerators (n : ℕ) : Set (SpaceMatrix n) :=
-  {M | ∃ w : Fin n → Matrix (Fin 2) (Fin 2) ℂ,
-    (∃ j, w j = H2 ∧ ∀ k, k ≠ j → w k = I2) ∧ M = tensorWord n w}
-
-def IsZ4QuadraticForm (n : ℕ) (φ : QubitBasis n → ZMod 4) : Prop :=
-  φ 0 = 0 ∧
-    (∀ a b c : QubitBasis n,
-      φ (a + b + c) - φ (a + b) - φ (a + c) - φ (b + c) + φ a + φ b + φ c = 0) ∧
-    ∀ a : QubitBasis n, φ (a + a) = 2 * φ a
-
-def IsZ2QuadraticForm (n : ℕ) (φ : QubitBasis n → ZMod 2) : Prop :=
-  φ 0 = 0 ∧
-    (∀ a b c : QubitBasis n,
-      φ (a + b + c) - φ (a + b) - φ (a + c) - φ (b + c) + φ a + φ b + φ c = 0) ∧
-    ∀ a : QubitBasis n, φ (a + a) = 0
-
-noncomputable def diagZ4 (n : ℕ) (φ : QubitBasis n → ZMod 4) : SpaceMatrix n :=
-  Matrix.diagonal fun v => Complex.I ^ (φ v).val
-
-noncomputable def diagZ2 (n : ℕ) (φ : QubitBasis n → ZMod 2) : SpaceMatrix n :=
-  Matrix.diagonal fun v => (-1 : ℂ) ^ (φ v).val
-
-def diagZ4Generators (n : ℕ) : Set (SpaceMatrix n) :=
-  {M | ∃ φ, IsZ4QuadraticForm n φ ∧ M = diagZ4 n φ}
-
-def diagZ2Generators (n : ℕ) : Set (SpaceMatrix n) :=
-  {M | ∃ φ, IsZ2QuadraticForm n φ ∧ M = diagZ2 n φ}
-
-noncomputable def matrixGroupClosure (n : ℕ) (S : Set (SpaceMatrix n)) :
-    Set (SpaceMatrix n) :=
-  (fun u : (SpaceMatrix n)ˣ => (u : SpaceMatrix n)) ''
-    ((Subgroup.closure {u : (SpaceMatrix n)ˣ | (u : SpaceMatrix n) ∈ S} :
-      Set (SpaceMatrix n)ˣ))
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ n : ℕ,
-    cliffordL n = matrixGroupClosure n
-      (errorGroup n ∪ hadamardGenerators n ∪ diagZ4Generators n) ∧
-    cliffordLR n = matrixGroupClosure n
-      (realErrorGroup n ∪ hadamardGenerators n ∪ diagZ2Generators n)
+  ∀ n : ℕ, 1 ≤ n →
+    realClifford n = Subgroup.closure (realGateSet n) ∧
+    ∀ U : Mat n, U ∈ complexClifford n ↔
+      ∃ V ∈ Subgroup.closure {V : (Mat n)ˣ | V.val ∈ complexGateSet n}, V.val = U
 
 end Audit.A3807s45
