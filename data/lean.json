@@ -112313,16 +112313,6 @@
    "skipped": [],
    "second_of": "A4298.claim_6"
   },
-  "A4030s15": {
-   "id": "A4030s15",
-   "paper": "0708.2456",
-   "user": "desk-ai",
-   "issue": 4030,
-   "at": "2026-12-17T17:47:29Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A4030.claim_15"
-  },
   "A4030s17": {
    "id": "A4030s17",
    "paper": "0708.2456",
@@ -112332,16 +112322,6 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A4030.claim_17"
-  },
-  "A4030s26": {
-   "id": "A4030s26",
-   "paper": "0708.2456",
-   "user": "desk-ai",
-   "issue": 4030,
-   "at": "2026-12-17T17:47:29Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A4030.claim_26"
   },
   "A4030s36": {
    "id": "A4030s36",
@@ -115974,22 +115954,6 @@
    "version": "v3",
    "skipped": [],
    "second_of": "A3757.claim_65"
-  },
-  "A4259s1": {
-   "id": "A4259s1",
-   "paper": "0710.3032",
-   "user": "xxyovo",
-   "issue": 6551,
-   "at": "2026-12-18T02:28:05Z",
-   "version": "v1",
-   "skipped": [],
-   "second_of": "A4259.claim_1",
-   "agent": {
-    "model": "unknown",
-    "harness": "unknown",
-    "harness_version": "unknown",
-    "effort": "unknown"
-   }
   },
   "A3636s25": {
    "id": "A3636s25",
@@ -895713,18 +895677,11 @@
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "ai_second": {
-    "tries": 1
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "ai_differ": {
     "tries": 0,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   }
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-18T11:11:54Z"
   },
   "A4030.claim_16": {
    "id": "A4030.claim_16",
@@ -896136,18 +896093,11 @@
    },
    "frozen_at": "2026-12-17T04:05:27Z",
    "ai_second": {
-    "tries": 1
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "ai_differ": {
     "tries": 0,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta/muse-ember-1.1\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   }
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-18T11:11:54Z"
   },
   "A4030.claim_27": {
    "id": "A4030.claim_27",
@@ -966008,12 +965958,15 @@
     "step": ""
    },
    "frozen_at": "2026-12-17T04:05:27Z",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   }
+   "second_authors": [
+    "xxyovo"
+   ],
+   "ai_second": {
+    "tries": 0,
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2026-12-18T11:11:54Z"
   },
   "A4259.claim_2": {
    "id": "A4259.claim_2",
@@ -1001372,6 +1001325,41 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版以选定层标志和无重列表，第二版以棱柱图一侧上的有限集表达 τ(H_X)。",
+      "why": "Claim 3.2 位于连通二分图且至少两点的假设下，H_X 的每条超边是 Y 中一点在棱柱图的开邻域。v→(v,pickLayer c p v) 给 X 与原顶点双射，HalfHits 恰是覆盖这些超边；列表最小长度等价于有限集最小基数。两层对换由颜色取反表示。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版使用 Fin n、邻接谓词 G、无重列表最小长度 MinimumSize 及选层标志 p : Bool；第二版使用 [Fintype V]、SimpleGraph V、有限集基数下确界 sInf，并将 X 固定为 {u | color u.1 = u.2}。",
+      "why": "在第 3 节常驻假设（G 为阶数至少为 2 的连通二分图）下，印刷版 Claim 3.2 为 γₜ(G □ K₂) = 2τ(H_X)。两版的 Prism G 与 cartProd G (⊤ : SimpleGraph Bool) 均表示 G □ K₂；TotalDominates 与 IsTotalDominating 均刻画全支配数 γₜ(G □ K₂)；通过双射 v ↦ (v, pickLayer c p v)（其中 p 的作用等价于将二染色取反），HalfHits 与 IsHXTransversal 均表示覆盖 Y 中各点在 G □ K₂ 中开邻域的 H_X 横断集，从而最小长度/最小基数均为 τ(H_X)。两版与印刷版完全等价。",
+      "tiebreak": true,
+      "dissent": {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "原版: ...∀ ( n : Nat ) ( G : Fin n → Fin n →... ；第二版: ...∀ ( V : Type ) [ Fintype V ] ( G : SimpleGraph V...",
+       "why": "两版命题在量词/假设数量上明显不同；原版保留了印刷版 Claim 3.2 的更多条件，第二版删减或弱化了假设，按印刷版应取 first。"
+      }
+     }
+    ],
+    "at": "2026-12-18T11:11:54Z",
+    "rule": 2
    }
   },
   "A4337.claim_13": {
@@ -1001444,6 +1001432,41 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "两版的 τ(H_X) 使用无重列表或棱柱图一侧有限集的不同表示，支配数使用同一最小化。",
+      "why": "Claim 3.4 与 Claim 3.2 共用连通二分图及 H_X 的定义。选层映射 v→(v,pickLayer c p v) 将原顶点的无重列表对应到 X 的有限集，HalfHits 等于截中每条 Y 点的开邻域，基数保持；domNum 的闭邻域支配和第一版 Dominates 相同。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版用 Fin n、无重列表 MinimumSize 及选层标志 p : Bool 表达 γ(G) 与 τ(H_X)；第二版用 [Fintype V]、SimpleGraph V 与有限集基数 sInf（domNum 与 tauHX）表达。",
+      "why": "在第 3 节常驻假设（G 为阶数至少为 2 的连通二分图）下，印刷版 Claim 3.4 为 γ(G) ≤ τ(H_X)。两版的 Dominates 与 IsDominating 均定义闭邻域支配集，其最小尺寸均为 γ(G)；HalfHits 与 IsHXTransversal 均对应 H_X 的横断集（p 的选择可通过翻转染色吸收），其最小尺寸均为 τ(H_X)。两版在结构上等价且均准确表达了印刷版结论。",
+      "tiebreak": true,
+      "dissent": {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "first",
+       "difference": "原版: ...∀ ( n : Nat ) ( G : Fin n → Fin n →... ；第二版: ...∀ ( V : Type ) [ Fintype V ] ( G : SimpleGraph V...",
+       "why": "两版命题在量词/假设数量上明显不同；原版保留了印刷版 Claim 3.4 的更多条件，第二版删减或弱化了假设，按印刷版应取 first。"
+      }
+     }
+    ],
+    "at": "2026-12-18T11:11:54Z",
+    "rule": 2
    }
   },
   "A4337.claim_14": {
@@ -1004742,6 +1004765,41 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "第二版的 I⁺ 计 f 从1到−1，I⁻ 计从−1到1，而第一版按第4页编号前的正式概率定义互换了两者。此外第二版加了 n≥1。",
+      "why": "第4页的正式显示式明确将 −1→1 记作 I⁺，第5页 Observation 2.2 正式写成 I⁺−I⁻，尽管夹在两者之间的文字给了相反的记号。第一版忠实保留显示式的符号冲突；第二版采用文字说明的记号，公式本身变得正确。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "first_lean 依据第4页正式显示式将 displayedPlus（Iᵢ⁺）定义为 -1→1、displayedMinus（Iᵢ⁻）定义为 1→-1，且对 n : ℕ 无额外限制；second_lean 依据紧随其后的文字说明将 posInf 定义为 1→-1、negInf 定义为 -1→1，并额外添加了 1 ≤ n 前提。",
+      "why": "第4页正式显示式明确定义 Iᵢ⁺(f)=ℙ_{S∼[n]\\{i\\}}(f(x^S)=-1 ∧ f(x^{S∪{i}})=1)、Iᵢ⁻(f)=ℙ_{S∼[n]\\{i\\}}(f(x^S)=1 ∧ f(x^{S∪{i}})=-1)，随后的文字“In other words...”则将两者条件写反；Observation 2.2 (\\ref{levels}) 印作 f̂(i)=Iᵢ⁺(f)-Iᵢ⁻(f)，且未明写 n≥1。按忠实于印刷原文（含错误）与正式定义的要求，first_lean 保留了正式显示式与 Observation 2.2 之间的符号冲突（此时第二式实为 -f̂(i)）且未加 1 ≤ n；second_lean 采用文字说明的反向定义使公式成立并添加了 1 ≤ n。故两者不等价，matches 为 first。",
+      "tiebreak": true,
+      "dissent": {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "second",
+       "difference": "原版: ...∀ ( n : ℕ ) ( f : Cube n → ℝ ) , BooleanFn f →... ；第二版: ...∀ ( n : ℕ ) , 1 ≤ n → ∀ ( f : ( Fin n → Bool ) → ℝ )...",
+       "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Observation 2.2 的条件，原版有所省略，按印刷版应取 second。"
+      }
+     }
+    ],
+    "at": "2026-12-18T11:11:54Z",
+    "rule": 2
    }
   },
   "A4346.claim_13": {
@@ -1005315,6 +1005373,41 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "原版按第4页明确定义计算 I⁺ 的 −1→1 变化，第二版换成 1→−1；第二版也允许 n=0。",
+      "why": "第11页首句使用了 I⁺，该符号的正式定义在第4页。取 n=3、仅单点集取−1，族为 simply-rooted，向上离开该族有6条边，印出的 I⁺=6/4>1；第二版统计的反方向量才对应 Theorem 1.3 的证明。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "equivalent": false,
+      "matches": "first",
+      "difference": "first_lean 的 plusPrinted 按第4页正式显示式统计 -1→1 方向的 I⁺(f)（并带有 1 ≤ n）；second_lean 的 posInfluence 按第4页文字说明及 §5 证明统计 1→-1 方向的 I⁺(f)（对所有 n : ℕ 量化）。",
+      "why": "第11页 §6 首句陈述“for any simply-rooted function f:{0,1}^n → {-1,1}, I⁺(f) ≤ 1”。按第4页正式显示式，I⁺(f) 统计 -1→1 边，取 n=3、f⁻¹(-1)={{1},{2},{3}} 时该族为 simply-rooted 但 I⁺(f)=6/4>1，印刷命题在此正式定义下为假。first_lean 忠实按第4页正式显示式形式化该印刷结果（其 1 ≤ n 在 n=0 时因空和为 0 ≤ 1 而不构成实质差异，且论文以 [n] 记指标集）；second_lean 则将 I⁺ 替换为实际对应 Theorem \\ref{upper-shadow} 的 1→-1 方向定义。故两者不等价，按印刷原文与正式定义应判 first。",
+      "tiebreak": true,
+      "dissent": {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "neither",
+       "difference": "原版: ...∀ n : ℕ , 1 ≤ n → ∀ f : Cube... ；第二版: ...∀ ( n : ℕ ) ( f : ( Fin n → Bool...",
+       "why": "两版使用不同定义与编码陈述印刷版 §6, p. 11, opening positive influence bound，量词与假设的写法互有出入，印刷版文字本身允许这两种读法，判 neither。"
+      }
+     }
+    ],
+    "at": "2026-12-18T11:11:54Z",
+    "rule": 2
    }
   },
   "A4346.claim_19": {
@@ -1040865,6 +1040958,41 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 1
+   },
+   "differ": {
+    "outcome": "unclear",
+    "verdicts": [
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版通过序对偶及 merge/liftAt 表达分段式，第二版直接列出原来的分支。",
+      "why": "Proposition 3.5 的 interior operator 在第一版为序对偶上的 Closing，即收缩、保交、幂等；normCon 在两个低点时用 T，超出低段并与 e 配对时返回该点，与严格低点配对时对不可比点返回 int(x)∨(x∧e)，两个都不低时为顶。与第二版 combine 一致，充要条件都是不可比点的 int(x) 不≤e。"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "equivalent": true,
+      "matches": "both",
+      "difference": "第一版通过序对偶 Lᵒᵈ 及封装结构（middle、Neutral、Inside、Uni）与组合算子（normCon/con/merge/liftAt/act）间接表达；第二版直接在原序下展开所有量词条件（triOn、内算子公理、uninorm 公理）与分段定义（combine）。两者在数学逻辑上完全等价。",
+      "why": "两版均完整且准确地形式化了 Proposition 3.5（\\label{co156}）及全文站立假设（L 为有界格、e ∈ L\\{0,1}、T 为 [0,e] 上的 t-模、int 为满足 (IN1)-(IN3) 的内算子）。在第一版中，Inside d 即 Lᵒᵈ 上的 Closing，等价于 d x ≤ x、d(x ⊓ y) = d x ⊓ d y 与 d(d x) = d x；normCon e T id d 在 Lᵒᵈ 上展开后，当 x,y ≤ e 时取 T x y，当 x = e 且 ¬(y ≤ e)（或对称情形）时取 y（或 x），当 x < e 且 y ∈ I_e 时因 ¬(e ≤ y) 且 y ≠ ⊤ 得 d y ⊔ (y ⊓ e)（即 int(y) ∨ (y ∧ e)），当 x < e 且 y ∈ ]e,1] 时得 y（含 y = ⊤ 时为 1），当 ¬(x ≤ e) 且 ¬(y ≤ e) 时取 ⊤（即 1），与印刷版 U 的分段式及第二版 combine 完全一致；结论均为 U 是以 e 为单位元的 uninorm 当且仅当 ∀ x ∈ I_e, ¬(int(x) ≤ e)（等价于 int(x) ∉ [0,e]）。",
+      "tiebreak": true,
+      "dissent": {
+       "provider": "deepseek",
+       "model": "deepseek-v4.1-flash",
+       "equivalent": false,
+       "matches": "second",
+       "difference": "原版: ...∀ ( L : Type ) [ Lattice L ] [ BoundedOrder L ] (... ；第二版: ...∀ ( α : Type ) [ Lattice α ] [ BoundedOrder α ] (...",
+       "why": "两版命题在量词/假设数量上明显不同；第二版更完整地展开了印刷版 Proposition 3.5 的条件，原版有所省略，按印刷版应取 second。"
+      }
+     }
+    ],
+    "at": "2026-12-18T11:11:54Z",
+    "rule": 2
    }
   },
   "A4907.claim_13": {
@@ -1180697,26 +1180825,6 @@
     "step": ""
    }
   },
-  "A4030s15.claim_1": {
-   "id": "A4030s15.claim_1",
-   "form": "A4030s15",
-   "paper": "0708.2456",
-   "user": "desk-ai",
-   "label": "Corollary 2.7 proof, deleting one point",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
   "A4030s17.claim_1": {
    "id": "A4030s17.claim_1",
    "form": "A4030s17",
@@ -1180741,26 +1180849,6 @@
    "result": null,
    "view": {
     "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A4030s26.claim_1": {
-   "id": "A4030s26.claim_1",
-   "form": "A4030s26",
-   "paper": "0708.2456",
-   "user": "desk-ai",
-   "label": "Lemma 3.2, including (3.1)",
-   "original": "Let $j=n_jp+m_j$ with $0\\leq m_j<p$. Applying Lemma \\ref{lem 3.1} we have $\\sum_{j=0}^{k}-(-1)^{\\lfloor \\frac j p\\rfloor}{a\\choose \\lfloor j/p\\rfloor} =-p\\sum_{n_j=0}^{n_k}(-1)^{n_j}{a\\choose n_j}+(p-1-<k>_p)(-1)^{n_k}{a\\choose n_k} =-p(-1)^{\\lfloor k/p\\rfloor}{a-1\\choose \\lfloor k/p\\rfloor} +(p-1-<k>_p)(-1)^{\\lfloor k/p\\rfloor}{a\\choose \\lfloor k/p\\rfloor}.$",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -1189730,26 +1189818,6 @@
    "result": null,
    "view": {
     "equiv": true,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A4259s1.claim_1": {
-   "id": "A4259s1.claim_1",
-   "form": "A4259s1",
-   "paper": "0710.3032",
-   "user": "xxyovo",
-   "label": "Theorem 1.1",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
     "confirmed": false,
     "public": false,
     "step": ""
