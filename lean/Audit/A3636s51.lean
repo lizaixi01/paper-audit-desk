@@ -4,20 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3636s51
 
-def kron {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) ℂ) (B : Matrix (Fin p) (Fin q) ℂ) :
-    Matrix (Fin m × Fin p) (Fin n × Fin q) ℂ := Matrix.kroneckerMap (fun x y => x * y) A B
+open Matrix
 
+noncomputable def monomial {I : Type} [Fintype I] (V : I → Type)
+    [∀ i, Fintype (V i)] [∀ i, DecidableEq (V i)]
+    (A : ∀ i, Matrix (V i) (V i) ℂ) (k : I → ℕ) :
+      Matrix (∀ i, V i) (∀ i, V i) ℂ :=
+  Matrix.of fun u v => ∏ i, (A i ^ k i) (u i) (v i)
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin n) (Fin n) ℂ),
-    (∃ (P : Matrix (Fin m) (Fin m) ℂ) (d : Fin m → ℂ),
-        IsUnit P ∧ P⁻¹ * A * P = Matrix.diagonal d) →
-    (∃ (Q : Matrix (Fin n) (Fin n) ℂ) (g : Fin n → ℂ),
-        IsUnit Q ∧ Q⁻¹ * B * Q = Matrix.diagonal g) →
-    (∀ (a b c e : ℕ),
-        kron (A ^ a) (B ^ b) * kron (A ^ c) (B ^ e) =
-          kron (A ^ c) (B ^ e) * kron (A ^ a) (B ^ b))
-    ∧ ∃ (S : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ), IsUnit S ∧
-        ∀ (a b : ℕ), ∃ (f : Fin m × Fin n → ℂ),
-          S⁻¹ * kron (A ^ a) (B ^ b) * S = Matrix.diagonal f
+  ∀ (I : Type) [Fintype I] [DecidableEq I] [Nonempty I] (V : I → Type)
+    [∀ i, Fintype (V i)] [∀ i, DecidableEq (V i)] (A : ∀ i, Matrix (V i) (V i) ℂ)
+    (q : ℕ) (p : Fin q → I → ℕ),
+      (∀ a b, monomial V A (p a) * monomial V A (p b) =
+        monomial V A (p b) * monomial V A (p a)) ∧
+      ∃ (U : (Matrix (∀ i, V i) (∀ i, V i) ℂ)ˣ) (z : Fin q → (∀ i, V i) → ℂ),
+        (∀ a, (U : Matrix _ _ ℂ) * monomial V A (p a) * (↑(U⁻¹) : Matrix _ _ ℂ) = Matrix.diagonal (z a)) ∧
+        (U : Matrix _ _ ℂ) * (∑ a, monomial V A (p a)) * (↑(U⁻¹) : Matrix _ _ ℂ) =
+          Matrix.diagonal (fun u => ∑ a, z a u)
 
 end Audit.A3636s51

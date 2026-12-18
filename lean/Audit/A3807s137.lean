@@ -4,28 +4,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3807s137
 
-noncomputable instance : Fintype (GaloisField 2 2) := Fintype.ofFinite _
+open Polynomial Finset
 
-noncomputable def GF4 : Type := GaloisField 2 2
+abbrev GF4 := GaloisField 2 2
 
-noncomputable instance : CommRing GF4 := inferInstanceAs (CommRing (GaloisField 2 2))
+noncomputable def printedDag (n : ℕ) (κ : GF4) (g : Polynomial GF4) : Polynomial GF4 :=
+  C (κ*(g.coeff 0)^2) + ∑ j ∈ Ico 1 n, C ((g.coeff (n-j))^2)*X^j
 
-noncomputable def gf4Conj (x : GF4) : GF4 := x ^ 2
+noncomputable def reciprocalResidue (n : ℕ) (κ : GF4) (g : Polynomial GF4) : Polynomial GF4 :=
+  C ((g.coeff 0)^2) + ∑ j ∈ Ico 1 n, C (κ⁻¹*(g.coeff (n-j))^2)*X^j
 
-noncomputable def gDagger (n : ℕ) (kappa : GF4) (g : Polynomial GF4) : Polynomial GF4 :=
-  Polynomial.C (kappa * gf4Conj (g.coeff 0)) +
-    ∑ j ∈ Finset.Icc 1 (n - 1),
-      Polynomial.C (gf4Conj (g.coeff (n - j))) * Polynomial.X ^ j
-
-noncomputable def claim_1 : Prop :=
-  ∀ (n : ℕ) (kappa : GF4) (g : Polynomial GF4),
-    Odd n →
-    kappa ^ 3 = 1 →
-    g.natDegree < n →
-    ∃ h : Polynomial GF4,
-      gDagger n kappa g -
-          (∑ j ∈ Finset.range n,
-            Polynomial.C (gf4Conj (g.coeff j)) * Polynomial.X ^ (n - j)) =
-        h * (Polynomial.X ^ n - Polynomial.C kappa)
+set_option maxHeartbeats 100000 in
+def claim_1 : Prop :=
+  ∀ n : ℕ, Odd n → ∀ κ : GF4, κ ≠ 0 →
+    ∀ g : Polynomial GF4, g ∣ X^n-C κ → g.natDegree < n →
+      ∃ t : Polynomial GF4, printedDag n κ g = (X^n-C κ)*t + reciprocalResidue n κ g
 
 end Audit.A3807s137
