@@ -34935,13 +34935,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import combinations,permutations\nM={1,2};s=1\nV=list(map(frozenset,combinations(M,s)))\nE=[(u,v) for u,v in combinations(V,2) if len(u-v)==len(v-u)==1]\nassert len(V)==2 and len(E)==1\n# Simple graph Hamilton cycle requires three or more distinct vertices.\ncycles=[p for p in permutations(V) if len(p)>=3 and all((p[i],p[(i+1)%len(p)]) in E or (p[(i+1)%len(p)],p[i]) in E for i in range(len(p)))]\nassert not cycles\nprint('V,E',V,E,'Hamilton cycles',cycles)\nprint(\"CONFIRMED\")\n",
+     "output": "V,E [frozenset({1}), frozenset({2})] [(frozenset({1}), frozenset({2}))] Hamilton cycles []\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Fact 7 proof, Hamiltonian assertion：对整个 0≤s≤|M| 检查文中援用的哈密顿图断言，采用 Mathlib 简单图定义。M={1,2}、s=1 时图只有两个顶点，无哈密顿回路。编号结论连通性成立。",
+    "fact": "Fact 7 证明声称全部 G(M,s) 为 Hamilton 图。M={1,2},s=1 时仅两点一边，无简单 Hamilton 圈；该图仍连通。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A4034.claim_7": {

@@ -12955,13 +12955,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from math import gcd\np,m,j,t=3,1,1,0\nF=range(p)\nalpha=2\nQ=lambda x: x*x%p\nassert all(len({(Q(x+a)-Q(x))%p for x in F})==p for a in [1,2])\nassert all(pow(x,p**j+1,p)==Q(x) for x in F)\nassert ((p**m-1)//2-t*(p**j-1))%(p**gcd(2*j,m)-1)!=0\n# Squared magnitude of Walsh sums: sum over ordered pairs using sum of cubic roots =0.\nfor b in F:\n    counts=[0]*p\n    for x in F:\n        for y in F:\n            counts[(Q(x)-b*x-Q(y)+b*y)%p]+=1\n    assert counts[1]==counts[2] and counts[0]-counts[1]==p\nD=[x for x in F if x and Q(x)==0]\ncode={tuple(b*x%p for x in D) for b in F}\nassert not D and len(code)==1 and len(code)!=p**m\nprint('planar, bent; D=',D,'codewords',len(code),'printed',p**m)\nprint(\"CONFIRMED\")\n",
+     "output": "planar, bent; D= [] codewords 1 printed 3\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 1：设 $\\pi(x)$ 为文中列出的五类平面函数 (a)–(e) 之一，$c \\in \\mathbb{F}_{p^m}^*$，$Q(x)=\\mathrm{Tr}_1^m(c\\pi(x))$。若 $m$ 为奇数，则 $\\mathcal{C}_{D_Q}$ 为表 1 的三重量 $[p^{m-1}-1, m]$ 码；若 $m$ 为偶数，则 $\\mathcal{C}_{D_Q}$ 为表 2 的两重量 $[p^{m-1}+\\epsilon(p-1)p^{(m-2)/2}-1, m]$ 码，且对 (a)、(b) 类有 $\\epsilon=\\eta(c)(-1)^{((p-1",
+    "fact": "取 p=3,m=1,c=1，Q=x²。枚举平面性、Bent 的 Walsh 模平方及 Corollary 2 的不整除约束，非零零点集为空，迹码只有空字一个，实际维数0。三条印刷结论均要求维数1，奇数扩域次数范围缺少低维例外。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3040s12.claim_1": {
@@ -20970,13 +20971,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nq,k=3,1\nassert (q-1)%k==0 and k<q-1\nwords=[v for v in product(range(q),repeat=2*k+1) if all(v)]\nassert len(words)==8\nassert all(sum(x*x for x in v)%q==0 for v in words)\nprint('all full-support generator vectors',words,'all self inner products zero')\nprint(\"CONFIRMED\")\n",
+     "output": "all full-support generator vectors [(1, 1, 1), (1, 1, 2), (1, 2, 1), (1, 2, 2), (2, 1, 1), (2, 1, 2), (2, 2, 1), (2, 2, 2)] all self inner products zero\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma III.9：照印刷版形式化：设 $q=p^m$，$k$ 为正整数且 $k\\mid(q-1)$、$k<q-1$，则 $\\mathbb{F}_q$ 上存在 $[2k+1,k]$ 欧几里得 LCD MDS 码。该引理按印刷版为假：取 $q=3$（$p=3,m=1$）和 $k=1$，满足 $1\\mid 2$ 且 $1<2$，但 $\\mathbb{F}_3$ 上任意 $[3,1]$ MDS 码的生成向量 $(a,b,c)$ 均满足 $a,b,c\\in\\mathbb{F}_3^{\\times}$，从而 $a^2+b^2+c^2=1+1+1=0$，必为自正交码而绝非 LCD 码。原文证",
+    "fact": "Lemma III.9 取 q=3,k=1。穷举长度3的全支撑生成向量，全部 Euclidean 自内积为0，维数1 MDS 码不能同时是 LCD。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3459.claim_6": {
@@ -38608,13 +38610,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nL=list(product(range(2),range(3)))\nle=lambda x,y:all(a<=b for a,b in zip(x,y))\njoin=lambda x,y:tuple(map(max,zip(x,y)))\na,p,q=(0,2),(1,0),(1,1)\nI={x for x in L if not le(x,a) and not le(a,x)}\nassert I=={p,q} and le(p,q) and p!=q and join(p,a)==join(q,a)\n# Formula (3.6) includes diagonal pairs of I_a in the constant branch.\nprinted=join(p,q)\nassert printed==q and printed!=p\nprint('I',I,'p,q',p,q,'V5(p,p)',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "I {(1, 0), (1, 1)} p,q (1, 0) (1, 1) V5(p,p) (1, 1)\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Corollary 3 (3.6)：在 p、q 可比时，逐字检验 (3.6)。末行的四个点对包含 (p,p) 与 (q,q)，都取 p∨q。检验该运算为幂等零模与上投影相等的等价性。",
+    "fact": "在 Bool×三元链取 a=(0,2)、p=(1,0)、q=(1,1)，满足 I_a={p,q}、p<q 且 p∨a=q∨a。式(3.6) 对 (p,p) 输出 q，破坏幂等，也与所称幂等 V₄ 的对角值不同。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A4185.claim_2": {

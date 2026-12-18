@@ -19301,13 +19301,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from collections import Counter\nfrom math import gcd\nq,k=3,1\nF=[(a,b) for a in range(3) for b in range(3)]\ndef add(x,y):return tuple((a+b)%3 for a,b in zip(x,y))\ndef square(x):a,b=x;return ((a*a-b*b)%3,2*a*b%3)\ndef sub(x,y):return tuple((a-b)%3 for a,b in zip(x,y))\nassert gcd(k,q+1)==1\ncounts=Counter(sub(square(add(x,(1,0))),square(x)) for x in F)\nspectrum=Counter(counts[b] for b in F)\nassert spectrum=={1:9} and q-2==1 and 3*q-1==8\nprint(spectrum,'printed omega_1',3*q-1,1)\nprint(\"CONFIRMED\")\n",
+     "output": "Counter({1: 9}) printed omega_1 8 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Theorem 3：按印刷版忠实形式化：设 $p$ 为奇素数，$m, k > 0$，$q = p^m$，$\\gcd(k, q+1) = 1$，$F$ 为 $q^2$ 元域。则 $F(x) = x^{k(q-1)}$ 为局部 APN（$\\max_{b \\in F \\setminus \\mathbb{F}_p} \\delta_F(1, b) = 2$，其中 $\\mathbb{F}_p$ 用素域 $\\bot : \\mathrm{Subfield}\\, F$ 表示），且按 $q \\equiv 2 \\pmod 3$ 与否具有所列差分谱（其余 $\\omega_i = 0$）。印刷版对小 $q$ ",
+    "fact": "在 F₉=F₃[t]/(t²+1) 取 q=3,k=1，F=x²。枚举差分有九个输出各一解。Theorem 3 同一 ω₁ 印为8及1。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3394.claim_8": {
@@ -21477,13 +21478,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nfrom fractions import Fraction as Q\nN,m=3,1\nstates=set(product((-1,1),repeat=2))\norbits=set()\nfor x,y in states:\n    orbits.add(frozenset(((x,y),(y,x),(-x,-y),(-y,-x))))\nprinted=Q(2)**(2*m-3)+Q(2)**(m-2+N%2)\nassert len(orbits)==2 and printed==Q(3,2)\nprint('actual orbits',orbits,'printed',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "actual orbits {frozenset({(-1, 1), (1, -1)}), frozenset({(1, 1), (-1, -1)})} printed 3/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Eq. (A.7) (eq:m-classes-odd-N)：按印刷版形式化奇数 N 的边界对称类计数 Eq. (A.7)（eq:m-classes-odd-N）：对奇数 N ≥ 3 及任意 1 ≤ m 且 2m ≤ N，断言由两端各 m 个边界自旋在 G_o 作用下区分的对称类个数为 c(m) = 2^{2m-3} + 2^{m-1}。该印刷版公式在 m = 1 边界情形不成立：例如 N = 3, m = 1 时，AC 也固定全部 4 个边界配置，真实对称类数为 2，而公式给出 2^{-1} + 2^0 = 3/2（对 m ≥ 2 则成立）。",
+    "fact": "对 N=3,m=1 的两端位，反转、全翻转及交替翻转在这两个同奇偶位置上产生两类。式(A.7)和式(26)印刷给3/2。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3489.claim_26": {
@@ -21552,13 +21554,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from itertools import product\nfrom fractions import Fraction as Q\nN,m=3,1\nstates=set(product((-1,1),repeat=2))\norbits=set()\nfor x,y in states:\n    orbits.add(frozenset(((x,y),(y,x),(-x,-y),(-y,-x))))\nprinted=Q(2)**(2*m-3)+Q(2)**(m-2+N%2)\nassert len(orbits)==2 and printed==Q(3,2)\nprint('actual orbits',orbits,'printed',printed)\nprint(\"CONFIRMED\")\n",
+     "output": "actual orbits {frozenset({(-1, 1), (1, -1)}), frozenset({(1, 1), (-1, -1)})} printed 3/2\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Eq. (26) (eq:m-classes)：按印刷版形式化合并边界对称类计数 Eq. (26)（eq:m-classes）：对所有 N ≥ 2 及 1 ≤ m 且 2m ≤ N，断言 c(m) = 2^{2m-3} + 2^{m - 2 + (N mod 2)}。与 Eq. (A.7) 相同，在奇数 N 且 m = 1 时不成立（如 N = 3, m = 1 真实值为 2 而公式给出 3/2）。",
+    "fact": "对 N=3,m=1 的两端位，反转、全翻转及交替翻转在这两个同奇偶位置上产生两类。式(A.7)和式(26)印刷给3/2。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3490.claim_14": {
@@ -37289,13 +37292,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "P,Q={0},{1}\nE=set()\nassert len({sum(p in e for e in E) for p in P})==1 and len({sum(q in e for e in E) for q in Q})==1\nP0,Q0=P,Q\nassert all(not set(e)<=P0|Q0 for e in E)\nc=1\nlhs=len(P0)+c*len(Q0);rhs=max(len(P),c*len(Q))\nassert lhs==2 and rhs==1\nprint(lhs,rhs)\nprint(\"CONFIRMED\")\n",
+     "output": "2 1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Lemma 2.2 · p. 5：两部各自同度的二部图中，对正实权和独立集给出加权和上界与连通时的等号必要条件。前一句对双正则的定义没有排除零度。两侧各有一个孤立点即可检验该边界。",
+    "fact": "Lemma 2.2 取两侧各一个点的无边二部图。每侧度数一致，P₀∪Q₀ 全部独立，c=1 时2>1。",
     "at": "2026-12-18T10:20:49Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A4123.claim_8": {

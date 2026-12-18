@@ -18763,13 +18763,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "for m,a,w in ((3,312,15),(6,32760,432)):\n    constant=1+a**w\n    assert constant>1\n    print('m=',m,'literal constant >1',constant>1,'zero weight codewords=1')\nprint(\"CONFIRMED\")\n",
+     "output": "m= 3 literal constant >1 True zero weight codewords=1\nm= 6 literal constant >1 True zero weight codewords=1\nCONFIRMED\n"
     },
-    "fact": "按印刷版 Example 3.12：照印刷版形式化：当 $p=3,m=6,k=2$ 时，码 $\\mathcal{C}$ 是 $[728,12,432]$ 三元循环码，且重量计数多项式为 $1+32760^{432}+472472x^{486}+26208x^{540}$。印刷版 $32760^{432}$ 漏印不定元 $x$（常数项不为 $1$），故为假。",
+    "fact": "Example 3.8 和 3.12 的印刷重量枚举首项分别是常数 312^15、32760^432。代 x=0 大于1，而任何线性码只有唯一零字。",
     "at": "2026-12-18T10:35:09Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:59:57Z"
    }
   },
   "A3473.claim_18": {
@@ -43931,6 +43932,10 @@
   },
   "A1984s2.claim_1": {
    "original": "m₁₂=1, m₂₃=4, m₂₄=3, m₃₃=2, m₃₄=1, m₄₄=1, m₂₂=n−9."
+  },
+  "A7338.claim_3": {
+   "original": "For any $k\\in\\mathbb N_0$ we have $\\sum_{n=1}^{\\infty} n^k e^{-\\frac{2\\pi n}{N}}\\leq \\frac{k!}{\\left(1-e^{-\\frac{2\\pi}{N}}\\right)^{k+1}}$. Moreover, defining $\\delta_N:=\\begin{cases}1 &\\text{if }N\\geq 4,\\\\ \\frac12 &\\text{if }N\\in\\{2,3\\}\\\\ \\frac14 &\\text{if }N=1.\\end{cases}$ we have $\\sum_{n=1}^{\\infty} n^k e^{-\\frac{2\\pi n}{N}}\\leq \\frac{k!}{(\\delta_N\\pi)^{k+1}} N^{k+1}$.",
+   "plain": "对任意 k∈ℕ₀ 和 N≥1：左边无穷和写成 ∑' n:ℕ, ((n:ℝ)+1)^k · exp(-(2π((n:ℝ)+1))/N)（即原文 n=1,2,… 的和）。δ_N 按原文分段定义（N=1 取 1/4，N=2,3 取 1/2，N≥4 取 1；N=0 不在定理范围，Lean 里取 1/2 不影响命题）。断言两条不等式同时成立：≤ k!/(1-e^{-2π/N})^{k+1} 和 ≤ k!/(δ_N π)^{k+1} N^{k+1}，k! 为 Nat.factorial k。"
   }
  }
 }
