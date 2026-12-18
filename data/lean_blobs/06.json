@@ -27056,13 +27056,14 @@
      "ok": true
     },
     "recompute": {
-     "ok": false,
-     "output": "",
-     "script": ""
+     "ok": true,
+     "script": "from collections import deque\nV = set(range(5))\nadj = {v: {(v-1)%5,(v+1)%5} for v in V}\nseen = {0}\ntodo = deque([0])\nwhile todo:\n    u = todo.popleft()\n    for v in adj[u] - seen:\n        seen.add(v)\n        todo.append(v)\nassert seen == V and all(u not in adj[u] for u in V)\nassert all(u in adj[v] for u in V for v in adj[u])\nd,k,l = 2,0,1\nassert k <= l and all(len(adj[u]) == d for u in V)\nassert all(len(adj[u] & adj[v]) == (k if v in adj[u] else l) for u in V for v in V if u != v)\nlhs = d*d - d*(k+1-l)\nrhs = (len(V)-1)*l\nassert lhs == rhs == 4 and not lhs > rhs\nprint('C5: n,d,k,l =',len(V),d,k,l,'condition (ii) needs strict >:',lhs,'>',rhs,'is false')\nprint('CONFIRMED')\n",
+     "output": "C5: n,d,k,l = 5 2 0 1 condition (ii) needs strict >: 4 > 4 is false\nCONFIRMED\n"
     },
     "fact": "按印刷版 Concluding remarks, strongly regular graphs and (ii), p. 7：把条件 (ii) 按原文读成严格不等式与公共邻点条件同时成立。连通强正则图 C₅ 参数为 (5,2,0,1)，满足禁图条件，数值两侧都等于 4。若只指公共邻点部分则确实成立，辅助引理 sharp_srg 与 srg_boundary 说明差别。命题直接展开条件 (ii) 的两部分。禁图条件已由公共邻点数推出。",
     "at": "2026-12-18T10:26:24Z",
-    "passed": false
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3659.claim_3": {
@@ -31197,6 +31198,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Section 2, sentence beginning In other words, p. 5 的断言不成立：上一句给出 I_k 的定义，下一句印为 V_k，故按 V_k 写成相等。连通二部图四点路径的第二个点为最大度根，第一层含第三个点，其邻居并不都在零层。这一反例连把右侧限定在本层后也成立。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "在四顶点路径 0–1–2–3 中选最大度顶点 1 作根，2 属于 V₁，但还与 3 相邻，邻居并非都在 V₀。该句前一句定义的是删去上一层后变成孤立点的 Iₖ，§4.1 也明确使用 Iₖ；此处把 Vₖ 改成 Iₖ。",
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "第 2 节 p. 5“In other words, V_k is...”紧接在 I_k 的定义句后，并用与 I_k 完全相同的条件（邻域含于 V_{k−1}）加以复述，系将 I_k 误印为 V_k 的局部符号笔误；前句定义与第 4 节实际使用均对应 I_k，不影响主定理。",
+      "tiebreak": true,
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "reused_from": "A3837.claim_50"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from collections import deque\n\nV = [0, 1, 2, 3]\nedges = [(0, 1), (1, 2), (2, 3)]\nadj = {u: set() for u in V}\nfor u, v in edges:\n    adj[u].add(v)\n    adj[v].add(u)\n\nL = {1, 3}\nR = {0, 2}\nassert L.isdisjoint(R) and L | R == set(V)\nassert all(v not in adj[u] for u in L for v in L)\nassert all(v not in adj[u] for u in R for v in R)\n\nw = 1\nassert w in L\ndeg = {u: len(adj[u]) for u in V}\nassert all(deg[u] <= deg[w] for u in V)\n\ndist = {w: 0}\nq = deque([w])\nwhile q:\n    cur = q.popleft()\n    for nxt in adj[cur]:\n        if nxt not in dist:\n            dist[nxt] = dist[cur] + 1\n            q.append(nxt)\nassert set(dist.keys()) == set(V)\n\nk = 0\nV_k = {u for u in V if dist[u] == k}\nV_k1 = {u for u in V if dist[u] == k + 1}\nnbr_in_V_k = {u for u in V if adj[u].issubset(V_k)}\nassert V_k1 != nbr_in_V_k\nprint(f\"V_{k}={sorted(V_k)}, V_{k+1}={sorted(V_k1)}, nbr_in_V_{k}={sorted(nbr_in_V_k)}\")\nprint(\"CONFIRMED\")\n",
+     "output": "V_0=[1], V_1=[0, 2], nbr_in_V_0=[0]\nCONFIRMED\n",
+     "reused_from": "A3837.claim_50"
+    },
+    "fact": "取四顶点路径 0-1-2-3，以最大度顶点 1 为根（k=0），V₀={1}，V₁={0,2}。顶点 2 的邻域为 {1,3}，不包含于 V₀，故邻域含于 V₀ 的顶点集合仅为 {0}，不等于 V₁。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3789.claim_80": {
@@ -48603,6 +48653,14 @@
   "A7296.claim_1": {
    "original": "Let n be a positive integer. Then y_1(n,k;\\lambda)=\\frac{1}{k!}\\sum_{j=0}^{k}\\binom{k}{j} j^{n}\\lambda^{j}.",
    "plain": "y_1 按原文生成函数 F_{y_1}(t,k;λ)=1/k!(λe^t+1)^k（原文 (ay1)）定义：Lean 里用形式幂级数（PowerSeries ℂ）的 t^n 系数乘 n! 表示 t^n/n! 的系数。命题：对所有 n>0（原文「positive integer」）、k≥0、复数 λ，恒等式成立。k=0 时两边也对（左边 n>0 时为 0，右边 0^n=0）。"
+  },
+  "A7300.claim_1": {
+   "original": "Let $A$ be a set in $\\mathbb{F}_p$. (i) If $ |A|\\le p^{2/3},$ then we have $f_2(A)\\gg |A|^{3/2}$. (ii) If $|A|\\le p^{\\frac{45 \\times 2^{d/2}}{136 \\times2^{d/2}-137}}$ and $d\\ge 4$ even, we have $f_d(A)\\gtrsim |A|^{3+\\frac{1}{45}-\\frac{137}{45 \\times 2^{d/2}}}$.",
+   "plain": "M_d(A) 是元素全在 A 中的 d×d 矩阵集合，f_d(A) 是这些矩阵的行列式取值个数。全文约定 p 为奇素数（Lean 里写 Nat.Prime p 与 2 < p）。≫ 读作：存在常数 scale > 0 和一个 p 的阈值，使阈值以上的所有 p、A 都成立；隐常数允许依赖 d，与原文说明一致。(i) |A| ≤ p^{2/3} 用等价的整数式 |A|^3 ≤ p^2，结论为 scale·|A|^{3/2} ≤ f_2(A)。(ii) d 偶数且 d ≥ 4，阈值条件 |A| ≤ p^{45·2^{d/2}/(136·2^{d/2}−137)} 用两边非负故等价的整数式 |A|^{136·2^{d/2}−137} ≤ p^{45·2^{d/2}}。≳ 按原文 U ≳ V 即 U ≫ (log U)^{-c} V：Lean 里写 log 损失因子 (1+log|A|)^{-logc}（logc > 0）；|A| ≥ 3 时它与 (log|A|)^{-c} 只差常数，常数由 scale 吸收。p 的 NeZero 是 p 素数的技术推论，用于 ZMod p 的有限性实例。"
+  },
+  "A7300.claim_5": {
+   "original": "Let $A$ be a set in $\\mathbb{F}_p$ with $|A|\\le p^{1/2}$. For any integer $d\\ge 3$, we have\n\\[g_d(A) \\gg  |A|^{2-\\frac{1}{6}-\\frac{1}{3}\\left(\\frac{2}{5}\\right)^{d-2}} .\\]",
+   "plain": "g_d(A) 为积和式取值个数。p 为奇素数，|A| ≤ p^{1/2} 写作 |A|^2 ≤ p。对任意整数 d ≥ 3，scale·|A|^{2−1/6−(1/3)(2/5)^{d−2}} ≤ g_d(A)，其中 ≫ 的隐常数允许依赖 d（存在 scale > 0 与 p 的阈值）。"
   }
  }
 }

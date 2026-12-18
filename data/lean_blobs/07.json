@@ -26518,6 +26518,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Opening partition statement of section 5, p. 8 的断言不成立：按本段印出的 r<d+3、r 整除 k 和规范分割的各组大小核验，保留规范码中的 r<k。取 k=4,r=2,d=5,n=9，定理 17 给出所有位置成本至多 2 的最优码，无法有 d−2 个成本更大的位置。定理 9 和定理 11 中条件为 d<r+3，均已另证。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3748.claim_51",
+      "identical_evidence_sha256": "62e4dbd79d1689685f7d03d1131890c5ed459e72459d3c3fed468590b963001d"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "第 5 节开头把定理 9 的 d<r+3 写成 r<d+3。n=9、k=4、r=2、d=5 的最优全局部性码满足印出的条件，却没有 d−2 个局部性更大的坐标。紧接的定理 11 用的是 d<r+3。",
+      "reused_from": "A3748.claim_51",
+      "identical_evidence_sha256": "62e4dbd79d1689685f7d03d1131890c5ed459e72459d3c3fed468590b963001d"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "第 5 节开头在概括 Theorem 9 时将 d < r+3 误作 r < d+3（k=4, r=2, d=5, n=9 的最优码满足印出条件却不存在 d−2 个局部性超过 r 的坐标）。Theorem 9 与紧随其后的 Theorem 11 均使用 d < r+3，属于局部符号互换笔误。",
+      "tiebreak": true,
+      "reused_from": "A3748.claim_51",
+      "identical_evidence_sha256": "62e4dbd79d1689685f7d03d1131890c5ed459e72459d3c3fed468590b963001d"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3748.claim_51"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k,r,d=13,4,2,5\nv=(9,10,12,1)\nw=(7,12,9,3)\nC=[unit(k,0),unit(k,1),vec_add(unit(k,0),unit(k,1),p),\n   unit(k,2),unit(k,3),vec_add(unit(k,2),unit(k,3),p),\n   v,w,vec_add(v,w,p)]\nn=len(C)\nassert n==9 and len(set(C))==n and all(any(c) for c in C)\nassert n+2==k+k//r+d and 0<r<k and k%r==0 and r<d+3\nassert exact_distance(C,k,d,p) is None\nB=[0,1,3,4]\nassert [C[i] for i in B]==[unit(k,i) for i in range(k)]\nlocal=[recovery(C,i,r,p) for i in range(n)]\nassert all(local)\nhigh=[i for i,val in enumerate(local) if not val]\nassert d-2==3 and len(high)<d-2\nprint('GF(13), n,k,d,r=',n,k,d,r,'all local?',local,'number nonlocal=',len(high),'printed requirement=',d-2)\nprint('CONFIRMED')\n",
+     "output": "GF(13), n,k,d,r= 9 4 5 2 all local? [True, True, True, True, True, True, True, True, True] number nonlocal= 0 printed requirement= 3\nCONFIRMED\n",
+     "reused_from": "A3748.claim_51"
+    },
+    "fact": "GF(13) 构造系统 [9,4,5] 码，三个互不相交的局部三元组使所有九个坐标局部性≤2，故不存在印出的3个高局部性坐标。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3761.claim_31": {
@@ -27968,6 +28017,46 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Corollary 10, hypotheses as printed, p. 8 的断言不成立：照推论本句只要求 2<d<r+3、r 整除 k 及给定长度，未明说定理 9 的 r<k。五元域生成矩阵 (1,2,3) 的三列互异，得到 [3,1,3] 码。取 r=k=1 时每个位置都可由任一其他位置线性恢复。若沿用定理 9 的严格条件，no_all_strict 已证相应的不可能性。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3858.claim_9",
+      "identical_evidence_sha256": "537c442ca20fdc14e384da9bfb9ff0dc1c6daf64e11014958d220674eb7f9783"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "推论 10 未继承定理 9 的 r<k。在 F₅ 取三个互异非零的一维列，得到 k=r=1、n=d=3 的全符号局部性码。加上 r<k 可回到所引用的规范码结构，定理 9 的原有范围不受影响。",
+      "reused_from": "A3858.claim_9",
+      "identical_evidence_sha256": "537c442ca20fdc14e384da9bfb9ff0dc1c6daf64e11014958d220674eb7f9783"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3858.claim_9"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k=5,1\nC=[(1,),(2,),(3,)]\nn=len(C)\nassert k>0 and len(set(C))==n and rank(C,p)==k\nweights=[sum(dot(x,a,p)!=0 for a in C) for x in [(i,) for i in range(1,p)]]\nd=min(weights)\nassert d==3\nprinted_d=2\nassert 0<printed_d<=n\nsmall=[S for m in range(n+1) for S in combinations(C,m) if rank(S,p)<=k-1]\nassert all(len(S)<=n-printed_d for S in small) and d!=printed_d\nr=1\nassert 0<r and 2<d<r+3 and k%r==0 and n+2==k+k//r+d\nassert all(recovery(C,i,r,p) for i in range(n))\nprint('GF(5) columns',C,'weights',weights,'distance',d,'Fact 1 bound holds for d=2; all coordinates recover with r=1.')\nprint('CONFIRMED')\n",
+     "output": "GF(5) columns [(1,), (2,), (3,)] weights [3, 3, 3, 3] distance 3 Fact 1 bound holds for d=2; all coordinates recover with r=1.\nCONFIRMED\n",
+     "reused_from": "A3858.claim_9"
+    },
+    "fact": "GF(5) 的三个互异非零一维列构成 k=r=1、n=d=3 的全符号局部性码，满足印出的条件。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3791.claim_53": {
@@ -30045,6 +30134,63 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "实质性",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Theorem 3.6 的断言不成立：高概率安全策略改进：β 改为随样本 ω 变化的经验行为策略 β̂_ω，并显式绑定 β̂_ω(s,a)·|D_ω(s)|=|D_ω(s,a)|（Good 事件上）；其余（ζ 表达式、集中性假设、1−δ 事件、underbrace 不等式）不变。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3819.claim_6",
+      "identical_evidence_sha256": "3d3f57a59cae727fa5bde4cae8965cbeae32822b9317afe756f1721bf2be5e24"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "实质性",
+      "reason": "在固定访问计数 (300,100)、(1,1) 的集中界条件下，设 γ=1/2、α=0.00002，起点停留动作回报 0.0001、离开动作回报 0，吸收态回报为参数 0.001 的 Bernoulli 变量。吸收态两次样本都为零的概率是 0.998001。经验最优策略停留，经验行为策略每次以 1/4 概率离开。两者实际回报为 0.0002 和 0.00052，经验差为 0.00008，而式 (6) 用 C_r=0.001、C_T=0 得 ζ≈0.000246599，小于实际回报差 0.00032。D.4 证明末尾比较了不同占用分布下的期望，逐状态散度比较无法保证该界。",
+      "reused_from": "A3819.claim_6",
+      "identical_evidence_sha256": "3d3f57a59cae727fa5bde4cae8965cbeae32822b9317afe756f1721bf2be5e24"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "实质性",
+      "reason": "定理 3.6 为正文高概率安全策略改进主定理，直接继承了定理 D.4 中用 d^{π*}_{M̂} 替代 d^{π̂_β}_{M̂} 计算采样误差的分布失配缺陷。在两状态反例（计数 (300,100) 与 (1,1)，γ=1/2，α=0.00002，C_r=0.001，C_T=0，吸收态回报为参数 0.001 的 Bernoulli 变量且两次采样均以 0.998001 概率为 0）中，J(π*,M)=0.0002，J(π̂_β,M)=0.00052，J(π*,M̂)−J(π̂_β,M̂)=0.00008，而 ζ≈0.000246599<0.00032=J(π̂_β,M)−J(π*,M)；当起点计数增大时 π* 侧采样项趋于 0 而真实差距不变，无法通过调整常数等简单局部修改修复。",
+      "tiebreak": true,
+      "reused_from": "A3819.claim_6",
+      "identical_evidence_sha256": "3d3f57a59cae727fa5bde4cae8965cbeae32822b9317afe756f1721bf2be5e24"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "journal": {
+      "venue": "NeurIPS 2020 official proceedings",
+      "year": 2020,
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf#page=6",
+      "checked": true
+     },
+     "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/0d2b2061826a5df3221116a5085a6052-Paper.pdf#page=6",
+     "quote": "官方正文 Theorem 3.6 与附录 D.4 的主要保证在附录中将两个不同状态占据分布的期望直接比较，缺少相应假设，正确界须保留 d^β 的第二个期望。现有 Lean 反例满足论文集中条件。补充独立数学反例，直接检验实际抽样与正文的大O形式。设 γ=1/2、α=1/100、三状态 s,g,b、两动作；从 s 出发，两动作分别确定进入吸收态 g,b，出发奖励0。g 的两动作奖励恒1/2，b 的两动作独立采样 Bernoulli(3/4) 奖励。对 s,g 的每种动作各收集 N 条单步数据，对 b 的每种动作各收集1条（原集中假设允许该固定设计）；经验行为策略各状态两动作均匀。取 C_r=1,C_T=0,R_max=1,δ=1/20，误差界以概率1成立，因为唯一随机的 b 奖励仅采1次且误差≤3/4。事件 b 的两次奖励均为0的概率为(1/4)²=1/16>δ。此事件下，若从 s 到 b 的概率为 p，将吸收态策略取成经验行为策略，CQL 目标为 (1−p)/2−α(2p−1)²，导数≤−1/2+4α<0，故最优策略 π* 确定选 g。真实 J(π*)=1/2、J(β)=5/8，经验改进量=1/4。π* 的占据分布只含 s,g，原误差期望为 (√2+1)/(2√N)，N→∞趋于0。取 N=10000，附录 D.4 明确右边为5/8−4(√2+1)/(2√N)+α≈0.58672>1/2。正文 Theorem 3.6 在固定 γ、δ、状态动作数和集中常数时的任何固定大O系数亦无法抵消 N→∞ 时的真实差距。以上概率1/16与所有真实、经验返回值均用精确分数独立核验；这是本轮补充的数学检验，既有 Lean 证明的原见证另行保留。",
+     "reused_from": "A3819.claim_6"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "import math\nfrom fractions import Fraction\n\nS, A = (0, 1), (0, 1)\ngamma = Fraction(1, 2)\nalpha = Fraction(1, 50000)\nC_r, C_T, R_max = Fraction(1, 1000), Fraction(0), Fraction(1)\ncounts = [[300, 100], [1, 1]]\nD_s = [sum(counts[s]) for s in S]\nbeta_hat = [[Fraction(counts[s][a], D_s[s]) for a in A] for s in S]\nr_true = [[Fraction(1, 10000), Fraction(0)], [Fraction(1, 1000), Fraction(1, 1000)]]\nr_hat = [[Fraction(1, 10000), Fraction(0)], [Fraction(0), Fraction(0)]]\n\n# The two state-1 rewards are independently Bernoulli(1/1000).\n# The empirical rewards are their observed outcomes; the good event\n# is that both are zero. State-0 rewards/transitions are deterministic.\nsuccess = Fraction(1,1000)\nprobabilities = {(a,b):(success if a else 1-success)*(success if b else 1-success)\n                 for a in (0,1) for b in (0,1)}\ndelta = Fraction(1,100)\nassert sum(probabilities.values())==1 and all(x>=0 for x in probabilities.values())\nassert 1-delta <= probabilities[(0,0)]\nassert 0<gamma<1 and alpha>0 and C_r>=0 and C_T==0\nassert all(sum(b)==1 and all(x>0 for x in b) for b in beta_hat)\nfor s in S:\n    for a in A:\n        assert counts[s][a]>0 and beta_hat[s][a]*D_s[s]==counts[s][a]\n        assert abs(r_true[s][a])<=R_max\n        samples=[r_hat[s][a]]*counts[s][a]\n        assert sum(samples)/counts[s][a]==r_hat[s][a]\n        next_state=0 if s==0 and a==0 else 1\n        transitions=[next_state]*counts[s][a]\n        assert all(x==next_state for x in transitions)\n        # Both transition kernels are this same deterministic kernel.\n        assert abs(r_true[s][a]-r_hat[s][a])**2*counts[s][a]<=C_r**2\n\ndef eval_policy(pi, r_mat):\n    p = pi[0][0]\n    d0_occ = (1 - gamma) / (1 - gamma * p)\n    d = [d0_occ, 1 - d0_occ]\n    assert d[0] - gamma * p * d[0] == (1 - gamma)\n    assert d[1] - gamma * ((1 - p) * d[0] + d[1]) == 0\n    j_val = sum(d[s] * sum(pi[s][a] * r_mat[s][a] for a in A) for s in S) / (1 - gamma)\n    return j_val, d\n\ndef cql_div(pi_s, beta_s):\n    return sum(pi_s[a] * (pi_s[a] / beta_s[a] - 1) for a in A)\n\ndef cql_obj(pi):\n    j_hat, d_hat = eval_policy(pi, r_hat)\n    pen = sum(d_hat[s] * cql_div(pi[s], beta_hat[s]) for s in S)\n    return j_hat - (alpha / (1 - gamma)) * pen\n\npi_star = [[Fraction(1), Fraction(0)], [Fraction(1, 2), Fraction(1, 2)]]\nobj_star = cql_obj(pi_star)\n# Exact polynomial certificate for global optimality:\n# p=pi(0|s0), q=pi(0|s1). The state1 penalty is 4(q-1/2)^2>=0.\n# Clearing the positive denominator 2-p, the objective gap at q=1/2\n# has coefficients below (ascending powers of p).\npen0=[Fraction(3),Fraction(-8),Fraction(16,3)]\ncoef=[2*obj_star,-obj_star-2*r_hat[0][0],Fraction(0)]\ncoef=[x+alpha/(1-gamma)*y for x,y in zip(coef,pen0)]\nscale=Fraction(1,75000)\nassert coef==[37*scale,-53*scale,16*scale]\n# This polynomial is (1-p)*(37-16*p)/75000 >=0 on [0,1].\n# Other q adds the nonnegative state1 penalty to the gap.\nassert 37>=16\nfor k in range(11):\n    p = Fraction(k, 10)\n    diff = obj_star - cql_obj([[p, 1 - p], [Fraction(1, 2), Fraction(1, 2)]])\n    assert diff == Fraction(1, 25000) * (1 - p) * (37 - 16 * p) / (3 * (2 - p))\n    assert diff >= 0\n\nJ_star, _ = eval_policy(pi_star, r_true)\nJ_beta, _ = eval_policy(beta_hat, r_true)\n_, d_star_hat = eval_policy(pi_star, r_hat)\nerr_coef = 2 * (float(C_r) / float(1 - gamma) + float(gamma * R_max * C_T) / float((1 - gamma) ** 2))\ne_samp = sum(float(d_star_hat[s]) * math.sqrt(2 / D_s[s]) * math.sqrt(float(cql_div(pi_star[s], beta_hat[s])) + 1.0) for s in S)\nJ_star_hat,_ = eval_policy(pi_star,r_hat)\nJ_beta_hat,_ = eval_policy(beta_hat,r_hat)\nempirical_gain=J_star_hat-J_beta_hat\navailable=J_beta-J_star+empirical_gain\nsampling_squared=(2*C_r/(1-gamma))**2*Fraction(2,D_s[0])*(cql_div(pi_star[0],beta_hat[0])+1)\nassert d_star_hat==[1,0] and available>0 and available**2>sampling_squared\nzeta=err_coef*e_samp-float(empirical_gain)\nassert J_beta-J_star>0 and float(J_beta-J_star)>zeta\nprint(\"good event probability\",probabilities[(0,0)])\nprint(\"J(pi*,M)\",J_star,\"J(beta,M)\",J_beta,\"empirical gain\",empirical_gain)\nprint(\"actual performance gap\",J_beta-J_star,\"zeta\",zeta)\nprint(\"CONFIRMED\")\n",
+     "output": "good event probability 998001/1000000\nJ(pi*,M) 1/5000 J(beta,M) 13/25000 empirical gain 1/12500\nactual performance gap 1/3125 zeta 0.0002465986323710904\nCONFIRMED\n",
+     "reused_from": "A3819.claim_6"
+    },
+    "fact": "三状态两动作的一组补充反例中，经验策略避开样本不足的 b，真实返回1/2，行为策略真实返回5/8。在集中误差界确定成立时，两次随机奖励为0触发反例的概率1/16>5%；增大其它状态采样数使原误差项趋于0。这是额外的数学复算；原有 Lean 见证保存在历史记录中。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3306s16.claim_1": {

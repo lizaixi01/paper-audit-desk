@@ -29318,6 +29318,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Theorem 3 proof, equality in the printed (9), p. 7 的断言不成立：连通且 μ 等于根式并严格低于最大度时，按 (9) 印出的三个求和范围检查是否每个 u 都取等。四点星图取 k=0、l=1，选一片叶子，最右求和为 0，末端为 2。与 (9) 属同一下标问题。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3649.claim_55",
+      "identical_evidence_sha256": "ced79a15fc7ff37b0c4ec4759ceaa25b0553e339129b570980d0a58a05c34ef4"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "四顶点星图取 k=0、l=1，达到式 (4) 的等号且谱半径小于最大度。在叶子处跨边数是 2，而印式对 A 求和得到 0。将 Eq. (9) 的最后一个和改为在 B 上计数后，跨边数与界都为 2。",
+      "reused_from": "A3649.claim_55",
+      "identical_evidence_sha256": "ced79a15fc7ff37b0c4ec4759ceaa25b0553e339129b570980d0a58a05c34ef4"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "此处沿用式 (9) 误印的第三个和式 v∈A，对四顶点星图取 k=0、l=1 及叶子 u 时 ∑_{v∈A}|Γ(v)∩A|=0，而末端 (n−d(u)−1)l=2。紧随其后的推理恰由等号推出非邻点对有 l 个公共邻点，这正依赖第三个和式为 ∑_{v∈B}|Γ(v)∩A|（此时两侧均为 2），故属局部集合下标笔误。",
+      "tiebreak": true,
+      "reused_from": "A3649.claim_55",
+      "identical_evidence_sha256": "ced79a15fc7ff37b0c4ec4759ceaa25b0553e339129b570980d0a58a05c34ef4"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "reused_from": "A3649.claim_55"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "import itertools\n\nn = 4\nk = 0\nl = 1\nedges = {(0, 1), (0, 2), (0, 3)}\nadj = {i: set() for i in range(n)}\nfor u, v in edges:\n    adj[u].add(v)\n    adj[v].add(u)\n\nassert k <= l\nfor i in range(n):\n    for j in range(i + 1, n):\n        common = len(adj[i] & adj[j])\n        if j in adj[i]:\n            assert common <= k\n        else:\n            assert common <= l\n\nvisited = {0}\nqueue = [0]\nwhile queue:\n    cur = queue.pop()\n    for nb in adj[cur]:\n        if nb not in visited:\n            visited.add(nb)\n            queue.append(nb)\nassert len(visited) == n\n\ndef poly_mul(p, q):\n    res = [0] * (len(p) + len(q) - 1)\n    for i, a in enumerate(p):\n        for j, b in enumerate(q):\n            res[i + j] += a * b\n    return res\n\ndef poly_add(p, q, sign=1):\n    m = max(len(p), len(q))\n    res = [0] * m\n    for i, a in enumerate(p):\n        res[i] += a\n    for i, b in enumerate(q):\n        res[i] += sign * b\n    return res\n\ncharpoly = [0] * (n + 1)\nfor perm in itertools.permutations(range(n)):\n    invs = sum(1 for i in range(n) for j in range(i + 1, n) if perm[i] > perm[j])\n    sgn = 1 if invs % 2 == 0 else -1\n    term = [sgn]\n    for i in range(n):\n        j = perm[i]\n        entry = [-1 if j in adj[i] else 0, 1 if i == j else 0]\n        term = poly_mul(term, entry)\n    charpoly = poly_add(charpoly, term)\n\nassert charpoly == [0, 0, -3, 0, 1]\ncoeff_a = k + 1 - l\ncoeff_b = (n - 1) * l\nassert coeff_a == 0 and coeff_b == 3\nmax_deg = max(len(adj[i]) for i in range(n))\nassert 4 * coeff_b < (2 * max_deg - coeff_a) ** 2\n\nu = 1\nA = adj[u]\nB = set(range(n)) - {u} - A\ne_AB = sum(len(adj[v] & B) for v in A)\nsum_deg_k1 = sum(len(adj[v]) - k - 1 for v in A)\nsum_A_A = sum(len(adj[v] & A) for v in A)\nrhs_bound = (n - len(adj[u]) - 1) * l\n\nprint(\"charpoly =\", charpoly, \"mu_sq = 3\", \"rootC_sq =\", coeff_b, \"max_deg =\", max_deg)\nprint(\"u =\", u, \"A =\", sorted(A), \"B =\", sorted(B))\nprint(\"sum(deg-k-1) =\", sum_deg_k1, \"e(A,B) =\", e_AB, \"sum(|N(v) cap A|) =\", sum_A_A, \"rhs =\", rhs_bound)\n\nassert sum_deg_k1 == e_AB\nassert e_AB != sum_A_A\nassert sum_A_A != rhs_bound\nprint(\"CONFIRMED\")\n",
+     "output": "charpoly = [0, 0, -3, 0, 1] mu_sq = 3 rootC_sq = 3 max_deg = 3\nu = 1 A = [0] B = [2, 3]\nsum(deg-k-1) = 2 e(A,B) = 2 sum(|N(v) cap A|) = 0 rhs = 2\nCONFIRMED\n",
+     "reused_from": "A3649.claim_55"
+    },
+    "fact": "取 4 顶点星图 K_{1,3}（中心 0，叶子 1,2,3）及 k=0, l=1。图连通，相邻点共邻 0 个，非相邻点共邻 1 个，特征多项式为 x^4-3x^2，故谱半径 sqrt(3) 等于根式且小于最大度 3。但在叶子 u=1 处，A={0}，B={2,3}，e(A,B)=2 且右端界为 2，而式 (9) 对 A 求和的 |N(v) cap A| 之和为 0，等式不成立。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3774.claim_8": {
@@ -30179,6 +30228,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Opening partition statement of section 5, p. 8 的断言不成立：按本段印出的 r<d+3、r 整除 k 和规范分割的各组大小核验，保留规范码中的 r<k。取 k=4,r=2,d=5,n=9，定理 17 给出所有位置成本至多 2 的最优码，无法有 d−2 个成本更大的位置。定理 9 和定理 11 中条件为 d<r+3，均已另证。 反例中的列互异性由 optimal_distinct 根据最优长度和 r≥2 推出。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3806.claim_51",
+      "identical_evidence_sha256": "f7189557c1befe96f7e33b03e0ba89cd6b77489406f14cdd8a8008b3e14b5b31"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "第 5 节开头把定理 9 的 d<r+3 写成 r<d+3。n=9、k=4、r=2、d=5 的最优全局部性码满足印出的条件，却没有 d−2 个局部性更大的坐标。紧接的定理 11 用的是 d<r+3。",
+      "reused_from": "A3806.claim_51",
+      "identical_evidence_sha256": "f7189557c1befe96f7e33b03e0ba89cd6b77489406f14cdd8a8008b3e14b5b31"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "第 5 节开篇直接转述定理 9 的结论，却将定理 9 和定理 11 中的条件 d < r + 3 局部对调印为 r < d + 3（按此印法，n = 9, k = 4, r = 2, d = 5 的定理 17 最优码没有 d − 2 个局部性大于 r 的坐标）。依定理 9 与定理 11 改回 d < r + 3 即可。",
+      "tiebreak": true,
+      "reused_from": "A3806.claim_51",
+      "identical_evidence_sha256": "f7189557c1befe96f7e33b03e0ba89cd6b77489406f14cdd8a8008b3e14b5b31"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3806.claim_51"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k,r,d=13,4,2,5\nv=(9,10,12,1)\nw=(7,12,9,3)\nC=[unit(k,0),unit(k,1),vec_add(unit(k,0),unit(k,1),p),\n   unit(k,2),unit(k,3),vec_add(unit(k,2),unit(k,3),p),\n   v,w,vec_add(v,w,p)]\nn=len(C)\nassert n==9 and len(set(C))==n and all(any(c) for c in C)\nassert n+2==k+k//r+d and 0<r<k and k%r==0 and r<d+3\nassert exact_distance(C,k,d,p) is None\nB=[0,1,3,4]\nassert [C[i] for i in B]==[unit(k,i) for i in range(k)]\nlocal=[recovery(C,i,r,p) for i in range(n)]\nassert all(local)\nhigh=[i for i,val in enumerate(local) if not val]\nassert d-2==3 and len(high)<d-2\nprint('GF(13), n,k,d,r=',n,k,d,r,'all local?',local,'number nonlocal=',len(high),'printed requirement=',d-2)\nprint('CONFIRMED')\n",
+     "output": "GF(13), n,k,d,r= 9 4 5 2 all local? [True, True, True, True, True, True, True, True, True] number nonlocal= 0 printed requirement= 3\nCONFIRMED\n",
+     "reused_from": "A3806.claim_51"
+    },
+    "fact": "GF(13) 构造系统 [9,4,5] 码，三个互不相交的局部三元组使所有九个坐标局部性≤2，故不存在印出的3个高局部性坐标。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3800.claim_7": {
@@ -30522,6 +30620,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Section 2, sentence beginning In other words, p. 5 的断言不成立：上一句给出 I_k 的定义，下一句印为 V_k，故按 V_k 写成相等。连通二部图四点路径的第二个点为最大度根，第一层含第三个点，其邻居并不都在零层。这一反例连把右侧限定在本层后也成立。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "在四顶点路径 0–1–2–3 中选最大度顶点 1 作根，2 属于 V₁，但还与 3 相邻，邻居并非都在 V₀。该句前一句定义的是删去上一层后变成孤立点的 Iₖ，§4.1 也明确使用 Iₖ；此处把 Vₖ 改成 Iₖ。",
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "第 2 节 p. 5“In other words, V_k is...”紧接在 I_k 的定义句后，并用与 I_k 完全相同的条件（邻域含于 V_{k−1}）加以复述，系将 I_k 误印为 V_k 的局部符号笔误；前句定义与第 4 节实际使用均对应 I_k，不影响主定理。",
+      "tiebreak": true,
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "reused_from": "A3837.claim_50"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from collections import deque\n\nV = [0, 1, 2, 3]\nedges = [(0, 1), (1, 2), (2, 3)]\nadj = {u: set() for u in V}\nfor u, v in edges:\n    adj[u].add(v)\n    adj[v].add(u)\n\nL = {1, 3}\nR = {0, 2}\nassert L.isdisjoint(R) and L | R == set(V)\nassert all(v not in adj[u] for u in L for v in L)\nassert all(v not in adj[u] for u in R for v in R)\n\nw = 1\nassert w in L\ndeg = {u: len(adj[u]) for u in V}\nassert all(deg[u] <= deg[w] for u in V)\n\ndist = {w: 0}\nq = deque([w])\nwhile q:\n    cur = q.popleft()\n    for nxt in adj[cur]:\n        if nxt not in dist:\n            dist[nxt] = dist[cur] + 1\n            q.append(nxt)\nassert set(dist.keys()) == set(V)\n\nk = 0\nV_k = {u for u in V if dist[u] == k}\nV_k1 = {u for u in V if dist[u] == k + 1}\nnbr_in_V_k = {u for u in V if adj[u].issubset(V_k)}\nassert V_k1 != nbr_in_V_k\nprint(f\"V_{k}={sorted(V_k)}, V_{k+1}={sorted(V_k1)}, nbr_in_V_{k}={sorted(nbr_in_V_k)}\")\nprint(\"CONFIRMED\")\n",
+     "output": "V_0=[1], V_1=[0, 2], nbr_in_V_0=[0]\nCONFIRMED\n",
+     "reused_from": "A3837.claim_50"
+    },
+    "fact": "取四顶点路径 0-1-2-3，以最大度顶点 1 为根（k=0），V₀={1}，V₁={0,2}。顶点 2 的邻域为 {1,3}，不包含于 V₀，故邻域含于 V₀ 的顶点集合仅为 {0}，不等于 V₁。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3805.claim_72": {
@@ -32381,6 +32528,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Fact 1, equation (4), p. 4 的断言不成立：生成矩阵的列正是互异的 n 个点。对任意点集 S⊆C 取其线性张成空间的维数和点数，将 has distance d 按最小距离恰为 d 读取。在五元域上取三列 (1)、(2)、(3)，右侧对 d=2 成立，但最小距离为 3。points_indexed 和 points_distance 已证明在互异前提下，点集与坐标集刻画完全一致，秩条件等价于距离至少 …；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3836.claim_1",
+      "identical_evidence_sha256": "c0e88467da5d3e3dcd7f62fbc0d173b7430a61b1014048607e3ce37c949366e3"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "Fact 1 式 (4) 的文字把最小距离写为恰好 d，后一句的超平面解释其实给的是至少 d。距离为 3 的码也满足 d=2 的点数上界。第 3 节只使用式 (4) 的下界方向，第 5.2 节另用最大不满秩子集来陈述精确距离。",
+      "reused_from": "A3836.claim_1",
+      "identical_evidence_sha256": "c0e88467da5d3e3dcd7f62fbc0d173b7430a61b1014048607e3ce37c949366e3"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "轻微",
+      "reason": "Fact 1 式 (4) 将“最小距离恰好为 d”等价于“对所有 Rank(S) ≤ k − 1 都有 |S| ≤ n − d”，这缺少“至少（at least）”限定或等号可达条件：在 F₅ 上取 3 个不同非零列构成 k = 1 码，精确距离为 3，但右侧对 d = 2 也成立。鉴于第 3 节仅用到下界方向且第 5.2 节另行处理精确距离，主定理 5 不受影响。",
+      "tiebreak": true,
+      "reused_from": "A3836.claim_1",
+      "identical_evidence_sha256": "c0e88467da5d3e3dcd7f62fbc0d173b7430a61b1014048607e3ce37c949366e3"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3836.claim_1"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k=5,1\nC=[(1,),(2,),(3,)]\nn=len(C)\nassert k>0 and len(set(C))==n and rank(C,p)==k\nweights=[sum(dot(x,a,p)!=0 for a in C) for x in [(i,) for i in range(1,p)]]\nd=min(weights)\nassert d==3\nprinted_d=2\nassert 0<printed_d<=n\nsmall=[S for m in range(n+1) for S in combinations(C,m) if rank(S,p)<=k-1]\nassert all(len(S)<=n-printed_d for S in small) and d!=printed_d\nr=1\nassert 0<r and 2<d<r+3 and k%r==0 and n+2==k+k//r+d\nassert all(recovery(C,i,r,p) for i in range(n))\nprint('GF(5) columns',C,'weights',weights,'distance',d,'Fact 1 bound holds for d=2; all coordinates recover with r=1.')\nprint('CONFIRMED')\n",
+     "output": "GF(5) columns [(1,), (2,), (3,)] weights [3, 3, 3, 3] distance 3 Fact 1 bound holds for d=2; all coordinates recover with r=1.\nCONFIRMED\n",
+     "reused_from": "A3836.claim_1"
+    },
+    "fact": "GF(5) 的一维列(1),(2),(3) 距离恰为3，但 d=2 时所有不满秩子集都满足式(4)点数上界。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3858.claim_16": {
@@ -45923,6 +46119,10 @@
   },
   "A3591s65.claim_1": {
    "original": "Theorem 3.12 proof, p. 18, as printed, with n,m referring to the Cartesian product signed graph as in Theorem 3.11."
+  },
+  "A7300.claim_8": {
+   "original": "Let $A$ be a set in $\\mathbb{F}_p$ with $|A|\\le p^{1/2}$. Then, for any integer $d\\ge 2$, we have\n\\[|A^d||dA|\\gg |A|^{\\frac{8}{3}-\\frac{2}{3}\\left(\\frac{2}{5}\\right)^{d-1}},\\]\nwhere $A^d=A\\cdots A ~(d ~\\mbox{times})$, and $dA=A+\\cdots+A~ (d\\,\\mbox{times}).$",
+   "plain": "A^d 是 d 个 A 的积集，dA 是 d 个 A 的和集；Lean 里递归定义（0 重分别为 {1}、{0}，每加一重与 A 取像集乘积/和集），对 d ≥ 1 与印版一致。p 为奇素数，|A| ≤ p^{1/2} 写作 |A|^2 ≤ p，d ≥ 2。结论 scale·|A|^{8/3−(2/3)(2/5)^{d−1}} ≤ |A^d|·|dA|，≫ 的隐常数允许依赖 d（存在 scale > 0 与 p 的阈值）。"
   }
  }
 }

@@ -16422,6 +16422,48 @@
      "harness_version": "unknown",
      "effort": "unknown"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Subgroups D, U, normalizing action and identification of T · p.24 · TeX 1993-2002 · includes printed parenthesis 的断言不成立：域 K 的离散范数 v，n≥1，GL(n,K) 的非零一致化元 π。 D 的对角元为 π 的任意整数幂，U 为对角为 1 的上三角。逆幂和下文自同构要求 π≠0。 D、U、DU 均为子群，D 正规化 U，T=DU，并按原括注 T 等于上三角群。 限制长度在各子群为伪长度并给出原来的子空间距离。 K=ℚ，v 为 2 进范数，π=2，GL(1) 的 −1 上三角…；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3637.claim_86",
+      "identical_evidence_sha256": "4b297fb6deabcbc6479e6f5b24df88857af3a095b4b343c3f22f6e4f996c18b7",
+      "evidence_review": "差异仅为额外 Mathlib imports、maxHeartbeats 和无关变量声明上的 ContDiff scope，原命题、反例和依赖定义一致。"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "第24页 D 的对角元只允许均匀化元 π 的整数幂，U 的对角元为1，而括号把 DU 认作全部上三角可逆矩阵。取 Q 的2进赋值、n=1、矩阵(−1)，它不属于 DU。后文的分解复杂性论证直接针对所定义的受限子群 DU，说明括号中的范围过宽，改为具有指定对角元的子群即可。",
+      "reused_from": "A3637.claim_86",
+      "identical_evidence_sha256": "4b297fb6deabcbc6479e6f5b24df88857af3a095b4b343c3f22f6e4f996c18b7",
+      "evidence_review": "差异仅为额外 Mathlib imports、maxHeartbeats 和无关变量声明上的 ContDiff scope，原命题、反例和依赖定义一致。"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3637.claim_86"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "# For every nonzero rational x, uniquely write x=2^k*a/b for\n# odd integers a,b. Exponents add under multiplication; on addition,\n# the valuation is at least the minimum exponent (factor out that power).\n# Thus |.|_2=2^(-k) is nonarchimedean with all nonzero values powers\n# of 2, and |x|_2<1 iff x=2*y with |y|_2<=1 (also true for x=0).\n# For arbitrary t in Z, 2^t is positive. In dimension 1 U={1},\n# which proves all elements of D*U are positive.\nfrom fractions import Fraction\n\ndef v2(q):\n    num, den = abs(q.numerator), q.denominator\n    k = 0\n    while num % 2 == 0:\n        num //= 2\n        k += 1\n    while den % 2 == 0:\n        den //= 2\n        k -= 1\n    return k\n\ndef gamma(q):\n    return Fraction(0) if q == 0 else Fraction(2) ** (-v2(q))\n\nsamples = [Fraction(x, y) for x in range(-4, 5) for y in (1, 2, 3, 4)]\nfor x in samples:\n    assert gamma(x) >= 0 and (gamma(x) == 0) == (x == 0)\n    if gamma(x) < 1:\n        assert gamma(x) <= Fraction(1, 2)\n    for y in samples:\n        assert gamma(x * y) == gamma(x) * gamma(y)\n        assert gamma(x + y) <= max(gamma(x), gamma(y))\n\npi = Fraction(2)\nassert gamma(pi) == Fraction(1, 2)\n\ng = [[Fraction(-1)]]\ng_inv = [[Fraction(-1)]]\nassert g[0][0] * g_inv[0][0] == 1\n\n# For n=1, U={[[1]]}, D={[[pi**k]] : k in Z}, so DU={[[pi**k]] : k in Z}.\n# If [[pi**k]] == g, then gamma(pi**k) == gamma(-1) == 1, forcing k == 0.\nfor k in range(-10, 11):\n    du_entry = (pi ** k) * Fraction(1)\n    assert du_entry != g[0][0]\n    if gamma(du_entry) == gamma(g[0][0]):\n        assert k == 0 and du_entry == Fraction(1) != g[0][0]\n\nprint('gamma(pi)=', gamma(pi), 'g=', g, 'du(k=0)=', [[pi ** 0]])\nprint('CONFIRMED')\n",
+     "output": "gamma(pi)= 1/2 g= [[Fraction(-1, 1)]] du(k=0)= [[Fraction(1, 1)]]\nCONFIRMED\n",
+     "reused_from": "A3637.claim_86"
+    },
+    "fact": "取 K=Q、2进离散范数 gamma 及一致化元 pi=2，令 n=1。此时 D={[[2^k]] : k in Z}，U={[[1]]}，故 T=DU 仅含正的 2 的整数幂。但 g=[[-1]] 属于 GL(1,Q) 且为上三角可逆矩阵，却因 2^k>0 而不在 DU 中，反驳了原括注把 T=DU 认作全部上三角群的说法。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3336.claim_98": {

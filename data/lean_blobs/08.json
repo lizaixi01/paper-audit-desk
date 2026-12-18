@@ -27719,6 +27719,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Case 2, equation (7) including the last printed equality, p. 6 的断言不成立：保留式 (7) 原来的 =、≥、= 三个关系。l 是最后一步之前的步数。第二个和加末步增秩恒等于 k−1+l，末个等号需要 l+1=⌈k/r⌉。取七元 [7,4,2] 码，r=2。前两次各取两列相同的列，末次裁剪三列关系，共三步，等号两侧为 5 和 4。cut_bounds 已经验证原证明需要的 ≥ 下界。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3759.claim_43",
+      "identical_evidence_sha256": "06e93b44b397b03968595ac87cb2fcfa0fa8139f37a4e4605757c588f4375289"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "式 (7) 把含步数 ℓ 的和写成等号。k=4、r=2、ℓ=3 时，截断后的总秩增量为 3，两次完整步各贡献一个额外点，左端是 5，印出的右端为 4。上文已推出 ℓ≥⌈k/r⌉，用下界即可接上定理 5 的证明。",
+      "reused_from": "A3759.claim_43",
+      "identical_evidence_sha256": "06e93b44b397b03968595ac87cb2fcfa0fa8139f37a4e4605757c588f4375289"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "第 6 页 Case 2 同段前文已推出 ℓ ≥ ⌈k/r⌉，式 (7) 却将 ∑_{i=1}^{ℓ-1}(t_i+1)+t_ℓ 末步误印为“= k+⌈k/r⌉-2”（k=4, r=2, ℓ=3 时左端为 5、右端为 4）。将末处“=”局部修正为“≥”即可由前文 ℓ ≥ ⌈k/r⌉ 得出，且定理 5 证明只需该下界（cut_bounds 已证）。",
+      "tiebreak": true,
+      "reused_from": "A3759.claim_43",
+      "identical_evidence_sha256": "06e93b44b397b03968595ac87cb2fcfa0fa8139f37a4e4605757c588f4375289"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3759.claim_43"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\np,k,r,d,l=7,4,2,2,2\nC=[(1,0,0,0),(2,0,0,0),(0,1,0,0),(0,2,0,0),(0,0,1,0),(0,0,0,1),(0,0,1,1)]\nassert len(set(C))==len(C)\nexact_distance(C,k,d,p)\nassert all(recovery(C,i,r,p) for i in range(len(C)))\nS=[set(),{0,1},{0,1,2,3},{0,1,2,3,4}]\nT=[{0,1},{2,3},{4,5,6}]\nfor i in range(l+1):\n    assert len(T[i])<=r+1 and T[i]-S[i]\n    assert columns_rank(C,T[i],p)==len(T[i])-1\n    assert all(columns_rank(C,T[i]-{j},p)==len(T[i])-1 for j in T[i])\n    assert columns_rank(C,S[i],p)+2<=k\n    if i<l:\n        assert S[i+1]==S[i]|T[i] and columns_rank(C,S[i+1],p)<k\n    else:\n        assert columns_rank(C,S[i]|T[i],p)==k and columns_rank(C,S[i+1],p)==k-1\n        assert S[i+1]==S[i]|{4} and {4}<T[i]\nranks=[columns_rank(C,A,p) for A in S]\njumps=[ranks[i+1]-ranks[i] for i in range(l+1)]\nleft=sum(v+1 for v in jumps[:l])+jumps[l]\nprinted=k+ceil(k/r)-2\nassert ceil(k/r)<=l+1 and left<=len(S[-1]) and left!=printed\nprint('ranks',ranks,'increments',jumps,'cut sum',left,'printed',printed)\nprint('CONFIRMED')\n",
+     "output": "ranks [0, 1, 2, 3] increments [1, 1, 1] cut sum 5 printed 4\nCONFIRMED\n",
+     "reused_from": "A3759.claim_43"
+    },
+    "fact": "GF(7) 的7列4维例子，两次完整局部步骤和一次截断后秩增量均为1；式(7)左端为5，印出的右端为4。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3713.claim_55": {
@@ -29239,6 +29288,46 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Increasing dimension when r does not divide k, p. 2 的断言不成立：按保持原码字母表的读法，在同一有限域上提高维数并保持 r、精确距离和冗余。二元 [7,3,4] 单纯形码取 r=2，3 不被 2 整除。下界迫使改进码只能是二元 [8,4,4] 码，simplex_cannot_grow 证明其不可能满足信息局部性 2。另一个读法允许改变域，largerAlphabet_proof 给出总能提高一维的构造。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3755.claim_50",
+      "identical_evidence_sha256": "02ab6c2a807f136d31d1c2583efe5d1b6d1b88f78cf7883f77df6685c427817f"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "轻微",
+      "reason": "二元 [7,3,4] 单纯码有信息局部性2，且2不整除3。保持冗余4和距离4时，原文的局部性下界迫使任何增维方案维数4、长度8；二元 [8,4,4] 码不能满足信息局部性2。该导言说法须允许改用足够大的域，金字塔码构造仍可在较大域上实现其参数改进。",
+      "reused_from": "A3755.claim_50",
+      "identical_evidence_sha256": "02ab6c2a807f136d31d1c2583efe5d1b6d1b88f78cf7883f77df6685c427817f"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "reused_from": "A3755.claim_50"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from itertools import combinations,product\nfrom math import ceil\ndef rank(vs,p):\n    A=[list(v) for v in vs]\n    if not A:return 0\n    j=0\n    for col in range(len(A[0])):\n        pivot=next((i for i in range(j,len(A)) if A[i][col]%p),None)\n        if pivot is None:continue\n        A[j],A[pivot]=A[pivot],A[j]\n        inv=pow(A[j][col]%p,-1,p)\n        A[j]=[(a*inv)%p for a in A[j]]\n        for i in range(j+1,len(A)):\n            if A[i][col]%p:\n                c=A[i][col]%p\n                A[i]=[(a-c*b)%p for a,b in zip(A[i],A[j])]\n        j+=1\n        if j==len(A):break\n    return j\ndef vec_add(a,b,p):return tuple((x+y)%p for x,y in zip(a,b))\ndef unit(k,i):return tuple(int(j==i) for j in range(k))\ndef dot(a,b,p):return sum(x*y for x,y in zip(a,b))%p\ndef columns_rank(C,S,p):return rank([C[i] for i in S],p)\ndef recovery(C,i,r,p):\n    others=[j for j in range(len(C)) if j!=i]\n    return any(columns_rank(C,[*S,i],p)==columns_rank(C,S,p)\n        for s in range(1,r+1) for S in combinations(others,s))\ndef exact_distance(C,k,d,p):\n    n=len(C)\n    assert rank(C,p)==k and 1<=d<=n\n    assert all(columns_rank(C,S,p)==k for S in combinations(range(n),n-d+1))\n    assert any(columns_rank(C,S,p)<k for S in combinations(range(n),n-d))\n# Binary simplex code consists of all nonzero columns in F2^3.\nC=list(product((0,1),repeat=3))[1:]\np,k,r,d=2,3,2,4\nassert len(C)==7 and rank(C,p)==k and exact_distance(C,k,d,p) is None\nassert all(recovery(C,i,r,p) for i in range(len(C)))\nassert k%r!=0 and len(C)-k==4\n# Singleton-type LRC bound n-k>=ceil(m/r)+d-2 implies m<=4 for\n# fixed redundancy four. Thus a strictly larger dimension must be 4.\nfor m in (5,6,7,8):assert ceil(m/r)+d-2>4\nm=4\n# In a binary [8,4,4] code achieving the locality bound, duplicate or\n# zero columns cannot occur if information locality 2 and d=4: we check\n# ALL multisets of 8 nonzero or zero columns instead when necessary by\n# the rank/distance restriction below. A duplicated column is possible\n# in principle, so enumerate combinations with replacement of all 16.\nfrom itertools import combinations_with_replacement\nmessages=range(1,16)\ndef parity(x):return x.bit_count()%2 if hasattr(x,'bit_count') else bin(x).count('1')%2\ndef wt(c,w):return sum(parity(v&w) for v in c)\ndef bitrank(S):\n    b={}\n    for v in S:\n        while v:\n            i=v.bit_length()-1\n            if i not in b:\n                b[i]=v;break\n            v^=b[i]\n    return len(b)\n# This enumeration is large (~490k multisets). First eliminate by four\n# independent coordinates being present, then the distance condition.\n# By changing the basis, any code with information locality admits the\n# standard four unit columns (the local information basis).\nunits=(1,2,4,8)\nexamined=0\nfor rest in combinations_with_replacement(range(16),4):\n    c=units+rest\n    if any(wt(c,w)<d for w in messages):continue\n    examined+=1\n    local=[]\n    for i in range(4):\n        others=[c[j] for j in range(8) if j!=i]\n        if c[i] in others or any(a^b==c[i] for a,b in combinations(others,2)):\n            local.append(i)\n    assert len(local)<4\nprint('binary simplex [7,3,4], locality 2; [8,4,4] systematic generator possibilities meeting d>=4:',examined,'none with all four information coordinates local.')\nprint('CONFIRMED')\n",
+     "output": "binary simplex [7,3,4], locality 2; [8,4,4] systematic generator possibilities meeting d>=4: 1 none with all four information coordinates local.\nCONFIRMED\n",
+     "reused_from": "A3755.claim_50"
+    },
+    "fact": "二元单纯码[7,3,4]信息局部性2。保持冗余4和距离4时维数至多4；穷举[8,4,4]的系统生成矩阵，均不能使四个信息坐标局部性≤2。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3759.claim_60": {
@@ -29610,6 +29699,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Section 2, sentence beginning In other words, p. 5 的断言不成立：上一句给出 I_k 的定义，下一句印为 V_k，故按 V_k 写成相等。连通二部图四点路径的第二个点为最大度根，第一层含第三个点，其邻居并不都在零层。这一反例连把右侧限定在本层后也成立。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "在四顶点路径 0–1–2–3 中选最大度顶点 1 作根，2 属于 V₁，但还与 3 相邻，邻居并非都在 V₀。该句前一句定义的是删去上一层后变成孤立点的 Iₖ，§4.1 也明确使用 Iₖ；此处把 Vₖ 改成 Iₖ。",
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "第 2 节 p. 5“In other words, V_k is...”紧接在 I_k 的定义句后，并用与 I_k 完全相同的条件（邻域含于 V_{k−1}）加以复述，系将 I_k 误印为 V_k 的局部符号笔误；前句定义与第 4 节实际使用均对应 I_k，不影响主定理。",
+      "tiebreak": true,
+      "reused_from": "A3837.claim_50",
+      "identical_evidence_sha256": "e61dd9e272ad730528bc5625c97b8dbc339c8095d9f3485a9fe69549d1e594a0"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "reused_from": "A3837.claim_50"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from collections import deque\n\nV = [0, 1, 2, 3]\nedges = [(0, 1), (1, 2), (2, 3)]\nadj = {u: set() for u in V}\nfor u, v in edges:\n    adj[u].add(v)\n    adj[v].add(u)\n\nL = {1, 3}\nR = {0, 2}\nassert L.isdisjoint(R) and L | R == set(V)\nassert all(v not in adj[u] for u in L for v in L)\nassert all(v not in adj[u] for u in R for v in R)\n\nw = 1\nassert w in L\ndeg = {u: len(adj[u]) for u in V}\nassert all(deg[u] <= deg[w] for u in V)\n\ndist = {w: 0}\nq = deque([w])\nwhile q:\n    cur = q.popleft()\n    for nxt in adj[cur]:\n        if nxt not in dist:\n            dist[nxt] = dist[cur] + 1\n            q.append(nxt)\nassert set(dist.keys()) == set(V)\n\nk = 0\nV_k = {u for u in V if dist[u] == k}\nV_k1 = {u for u in V if dist[u] == k + 1}\nnbr_in_V_k = {u for u in V if adj[u].issubset(V_k)}\nassert V_k1 != nbr_in_V_k\nprint(f\"V_{k}={sorted(V_k)}, V_{k+1}={sorted(V_k1)}, nbr_in_V_{k}={sorted(nbr_in_V_k)}\")\nprint(\"CONFIRMED\")\n",
+     "output": "V_0=[1], V_1=[0, 2], nbr_in_V_0=[0]\nCONFIRMED\n",
+     "reused_from": "A3837.claim_50"
+    },
+    "fact": "取四顶点路径 0-1-2-3，以最大度顶点 1 为根（k=0），V₀={1}，V₁={0,2}。顶点 2 的邻域为 {1,3}，不包含于 V₀，故邻域含于 V₀ 的顶点集合仅为 {0}，不等于 V₁。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3761.claim_77": {
@@ -46165,6 +46303,14 @@
   },
   "A3806s9.claim_1": {
    "original": "Corollary 10 as printed, asserting that some coordinate lacks locality r under its stated hypotheses."
+  },
+  "A7300.claim_2": {
+   "original": "Let  $A$ be a set in $\\mathbb{F}_p$ and $d\\ge 3$ odd. (i) If $ |A|\\le p^{4/7}$ and $d=3$, we have $f_3(A)\\gg |A|^{7/4}$. (ii) If $|A|\\le p^{\\frac{45 \\times 2^{(d-1)/2}}{136 \\times2^{(d-1)/2}-137}}$ and $d\\ge 5$ odd, we have $f_d(A)\\gtrsim |A|^{\\frac{5}{2}+\\frac{1}{90}-\\frac{137}{45\\times 2^{(d+1)/2}}}$.",
+   "plain": "f_d(A) 为 M_d(A) 中矩阵行列式取值个数，p 为奇素数。≫ / ≳ 的读法与 Theorem 1.1 相同（存在 scale > 0 与 p 的阈值；≳ 带 log 损失因子 (1+log|A|)^{-logc}，logc > 0；隐常数允许依赖 d）。(i) d = 3，|A| ≤ p^{4/7} 写作 |A|^7 ≤ p^4，结论 scale·|A|^{7/4} ≤ f_3(A)。(ii) d 奇数且 d ≥ 5，|A| ≤ p^{45·2^{(d−1)/2}/(136·2^{(d−1)/2}−137)} 写作 |A|^{136·2^{(d−1)/2}−137} ≤ p^{45·2^{(d−1)/2}}，结论为 scale·|A|^{5/2+1/90−137/(45·2^{(d+1)/2})}·log 损失 ≤ f_d(A)。"
+  },
+  "A7300.claim_6": {
+   "original": "For $A\\subset \\mathbb{F}_p$ with $|A|\\le p^{45/68}$ and $d\\ge 4$ even, we have\n\\[f_d(A)\\gtrsim \\min\\left\\lbrace f_{d-2}(A)^{1/2}|A|^{3/2+1/90}, ~p\\right\\rbrace.\\]",
+   "plain": "f_d(A) 为行列式取值个数。p 为奇素数，|A| ≤ p^{45/68} 写作 |A|^68 ≤ p^45，d 偶数且 d ≥ 4。结论为 scale·min{√(f_{d−2}(A))·|A|^{3/2+1/90}, p}·(1+log|A|)^{-logc} ≤ f_d(A)：√ 用 Real.sqrt，≳ 的 log 损失同 Theorem 1.1（logc > 0），隐常数允许依赖 d。"
   }
  }
 }

@@ -29890,6 +29890,55 @@
      "harness_version": "unknown",
      "effort": "max"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "severity": "轻微",
+      "reason": "印刷版 Equation (4), p. 6 的断言不成立：保留印本右侧第一层乘积中的 d_v 和指数 1/d_v。afterL 即该乘积，第二层 f_v 等于删闭邻域后的度数。二点完全图、λ=1 即反例。从前一式约去因子会在右侧第一层留下 d_v+1。；属旁支结论或证明步骤，不影响主定理，属轻微。",
+      "reused_from": "A3701.claim_15",
+      "identical_evidence_sha256": "c64ecd5f3e1e559800974f026c61050ad4fc0d1fe0c9b1c71981f5aecfa2b82e"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "取 K₂ 和 λ=1，例外乘积为空，左端为 3，原印右端为 2√3。式 (3) 的右端按原度数取 P⁻ 因子，所以右端 V₁ 项应是 ((dᵥ+1)λ+1)^(1/(dᵥ+1))；后文式 (6) 已使用这一项。",
+      "reused_from": "A3701.claim_15",
+      "identical_evidence_sha256": "c64ecd5f3e1e559800974f026c61050ad4fc0d1fe0c9b1c71981f5aecfa2b82e"
+     },
+     {
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "severity": "笔误",
+      "reason": "式 (4)（p. 6）右端把 V₁ 上的乘积误印为 ∏_{v∈V₁} (d_v λ + 1)^(1/d_v)。其上一行由 P_G⁻(λ) 展开得到的式 (3) 在右端 V₁ 上明确为 ((d_v + 1)λ + 1)^(1/(d_v + 1))，紧接其后用于证明定理 1.2 的式 (6) 亦恢复为 ∏_{v∈V₁} ((d_v + 1)λ + 1)^(1/(d_v + 1))。该处系漏写 +1 的局部下标笔误，有前后推导直接支撑。",
+      "tiebreak": true,
+      "reused_from": "A3701.claim_15",
+      "identical_evidence_sha256": "c64ecd5f3e1e559800974f026c61050ad4fc0d1fe0c9b1c71981f5aecfa2b82e"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v3",
+     "ok": true,
+     "reused_from": "A3701.claim_15"
+    },
+    "recompute": {
+     "ok": true,
+     "script": "from fractions import Fraction\nimport math\n\nV = [0, 1]\nadj = {0: {1}, 1: {0}}\nassert all(u not in adj[u] for u in V)\nassert all(v in adj[u] for u in V for v in adj[u])\n\nseen, stack = {0}, [0]\nwhile stack:\n    u = stack.pop()\n    for v in adj[u]:\n        if v not in seen:\n            seen.add(v)\n            stack.append(v)\nassert seen == set(V)\n\ndeg = {u: len(adj[u]) for u in V}\nw = 0\ndelta = deg[w]\nassert all(deg[u] <= delta for u in V)\n\np = Fraction(1, 1)\nassert p > 0\n\nV1 = adj[w]\nclosed_N = {w} | V1\nrest_V = set(V) - closed_N\nV2 = {u for u in rest_V if any(v in V1 for v in adj[u])}\nassert len(V2) == 0\n\nassert all(deg[v] == 1 for v in V1)\nafter_L = Fraction(1, 1)\nfor v in V1:\n    after_L *= (deg[v] * p + 1)\n\nassert not V2  # the product of the layer-2 factors is the empty product 1.\nlhs = after_L + p * Fraction(1, 1)\nrhs_base = (delta + 1) * p + 1\nrhs_pow = rhs_base * (after_L ** (delta + 1))\nassert lhs > 0 and lhs ** (delta + 1) < rhs_pow\n\nprint('G = K_2, w = 0, Delta =', delta, ', lambda =', p)\nprint('LHS =', lhs, ', LHS^2 =', lhs ** (delta + 1))\nprint('RHS = 2*sqrt(3) ~=', math.sqrt(float(rhs_base)) * float(after_L), ', RHS^2 =', rhs_pow)\nprint('CONFIRMED')\n",
+     "output": "G = K_2, w = 0, Delta = 1 , lambda = 1\nLHS = 3 , LHS^2 = 9\nRHS = 2*sqrt(3) ~= 3.4641016151377544 , RHS^2 = 12\nCONFIRMED\n",
+     "reused_from": "A3701.claim_15"
+    },
+    "fact": "取二点完全图 K_2、最大度顶点 w=0 (Delta=1) 及参数 lambda=1。此时 V_1={1} 且 V_2 为空，原印不等式左端为 3，右端为 2*sqrt(3)，由 3^2=9 < 12=(2*sqrt(3))^2 知左端严格小于右端。",
+    "at": "2026-12-18T15:01:56Z",
+    "passed": true,
+    "publish_at": "2026-12-18T15:01:56Z"
    }
   },
   "A3806.claim_3": {
