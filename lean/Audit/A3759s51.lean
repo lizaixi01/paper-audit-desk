@@ -4,45 +4,45 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3759s51
 
-noncomputable def pointRank (F : Type) [Field F] (n k : ℕ)
-    (C : Fin n → (Fin k → F)) (S : Finset (Fin n)) : ℕ :=
-  (Module.rank F (Submodule.span F (C '' (S : Set (Fin n))))).toNat
+open Finset
+open scoped Classical
 
-noncomputable def codeDistance (F : Type) [Field F] (n k : ℕ)
-    (C : Fin n → (Fin k → F)) : ℕ :=
-  sInf {w : ℕ | ∃ x : Fin k → F, x ≠ 0 ∧
-    w = (@Finset.filter (Fin n)
-      (fun i : Fin n => (∑ j : Fin k, C i j * x j) ≠ 0)
-      (Classical.decPred _) Finset.univ).card}
+def repairsIn {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (S : Finset J) : Prop :=
+  j ∉ S ∧ C j ∈ Submodule.span F (C '' (S : Set J))
 
-noncomputable def pointLoc (F : Type) [Field F] (n k : ℕ)
-    (C : Fin n → (Fin k → F)) (i : Fin n) : ℕ :=
-  sInf {s : ℕ | ∃ R : Finset (Fin n), i ∉ R ∧ R.card = s ∧
-    ∃ lam : Fin n → F, C i = ∑ j ∈ R, lam j • C j}
+def repairAtMost {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  ∃ S : Finset J, repairsIn C j S ∧ S.card ≤ r
 
-def infoLocality (F : Type) [Field F] (n k : ℕ)
-    (C : Fin n → (Fin k → F)) (r : ℕ) : Prop :=
-  ∃ I : Finset (Fin n), pointRank F n k C I = k ∧
-    ∀ i ∈ I, pointLoc F n k C i ≤ r
+def exactLocality {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (r : ℕ) : Prop :=
+  IsLeast {m : ℕ | ∃ S : Finset J, repairsIn C j S ∧ S.card = m} r
 
-def isSystematicCode (F : Type) [Field F] (n k : ℕ)
-    (C : Fin n → (Fin k → F)) : Prop :=
-  ∃ e : Fin k → Fin n, Function.Injective e ∧
-    ∀ i : Fin k, C (e i) = Pi.single i 1
+noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
 
+def groupLocalities {F J : Type} [Field F] [Fintype J] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (I L H : Finset J) (r d : ℕ) : Prop :=
+  I ∪ L ∪ H = univ ∧ Disjoint I L ∧ Disjoint L H ∧ Disjoint I H ∧
+  L.card = k / r ∧ H.card = d - 2 ∧
+  (∀ i ∈ I, exactLocality C i r) ∧ (∀ i ∈ L, exactLocality C i r) ∧
+  (∀ i ∈ H, ∀ S : Finset J, repairsIn C i S → r < S.card)
+
+def shortGenerators {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (r : ℕ) : Set (Fin k → F) :=
+  {x | ∃ j, C j = x ∧ repairAtMost C j r}
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type) [Field F] [Fintype F] (n k d r : ℕ),
-    0 < r → 0 < k → r < k → r < d + 3 → r ∣ k →
-    ∀ C : Fin n → (Fin k → F),
-      pointRank F n k C Finset.univ = k →
-      isSystematicCode F n k C →
-      codeDistance F n k C = d →
-      infoLocality F n k C r →
-      n = k + k / r + d - 2 →
-      ∃ I Cp Cpp : Finset (Fin n),
-        Disjoint I Cp ∧ Disjoint I Cpp ∧ Disjoint Cp Cpp ∧
-        I ∪ Cp ∪ Cpp = Finset.univ ∧
-        (∀ i ∈ I ∪ Cp, pointLoc F n k C i = r) ∧
-        (∀ i ∈ Cpp, r < pointLoc F n k C i)
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k r d : ℕ) (C : J → Fin k → F),
+    (0 < k ∧ 0 < d) → 0 < r → r ∣ k → r < k →
+    Fintype.card J + 2 = k + k / r + d → r < d + 3 →
+    Module.finrank F (Submodule.span F (Set.range C)) = k →
+    (∀ x : Fin k → F, x ≠ 0 → d ≤ encodedWeight C x) →
+    Module.finrank F (Submodule.span F (shortGenerators C r)) = k →
+    ∃ I L H, I.card = k ∧ groupLocalities C I L H r d
 
 end Audit.A3759s51

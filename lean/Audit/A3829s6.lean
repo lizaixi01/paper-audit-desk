@@ -4,113 +4,79 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3829s6
 
-noncomputable def stateActionCount {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (s : S) (a : A) : ℕ :=
-  (D.filter (fun t => decide (t.1 = s ∧ t.2.1 = a))).length
+open scoped BigOperators
 
-noncomputable def stateActionNextCount {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (s : S) (a : A) (s' : S) : ℕ :=
-  (D.filter (fun t => decide (t.1 = s ∧ t.2.1 = a ∧ t.2.2.2 = s'))).length
+def distribution {X : Type} [Fintype X] (p : X → ℝ) : Prop :=
+  (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1
 
-noncomputable def stateCount {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (s : S) : ℕ :=
-  (D.filter (fun t => decide (t.1 = s))).length
+def transitionLaw {S A : Type} [Fintype S] (p : S → A → S → ℝ) : Prop :=
+  (∀ s a t, 0 ≤ p s a t) ∧ (∀ s a, ∑ t, p s a t = 1)
 
-noncomputable def rewardSum {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (s : S) (a : A) : ℝ :=
-  ((D.filter (fun t => decide (t.1 = s ∧ t.2.1 = a))).map (fun t => t.2.2.1)).sum
+noncomputable def stateLaw {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) : ℕ → S → ℝ
+  | 0 => ρ
+  | n + 1 => fun t => ∑ s, stateLaw p π ρ n s * (∑ a, π s a * p s a t)
 
-noncomputable def empBehavior {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (s : S) (a : A) : ℝ :=
-  (stateActionCount D s a : ℝ) / (stateCount D s : ℝ)
+noncomputable def returnValue {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (r π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) : ℝ :=
+  ∑' n : ℕ, γ ^ n * ∑ s, stateLaw p π ρ n s * (∑ a, π s a * r s a)
 
-noncomputable def empTrans {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (s : S) (a : A) (s' : S) : ℝ :=
-  if stateActionCount D s a = 0 then 1 / (Fintype.card S : ℝ)
-  else (stateActionNextCount D s a s' : ℝ) / (stateActionCount D s a : ℝ)
+noncomputable def occupancy {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π : S → A → ℝ) (ρ : S → ℝ) (γ : ℝ) (s : S) : ℝ :=
+  (1 - γ) * ∑' n : ℕ, γ ^ n * stateLaw p π ρ n s
 
-noncomputable def empReward {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (s : S) (a : A) : ℝ :=
-  if stateActionCount D s a = 0 then 0
-  else rewardSum D s a / (stateActionCount D s a : ℝ)
+def recorded {S A : Type} [DecidableEq S]
+    (r : S → A → ℝ) (p : S → A → S → ℝ) (N : S → A → ℕ) : Prop :=
+  (∀ s a, 0 < N s a) ∧
+    ∃ rows : ∀ s a, Fin (N s a) → ℝ × S,
+      (∀ s a, r s a = (∑ i, (rows s a i).1) / (N s a : ℝ)) ∧
+      (∀ s a t, p s a t = (∑ i, if (rows s a i).2 = t then 1 else 0) / (N s a : ℝ))
 
-noncomputable def policyMatrix {S A : Type*} [Fintype A]
-    (T : S → A → S → ℝ) (π : S → A → ℝ) : Matrix S S ℝ :=
-  fun s s' => ∑ a, π s a * T s a s'
+noncomputable def errorBound {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π β : S → A → ℝ) (ρ : S → ℝ)
+    (N : S → A → ℕ) (γ Cr Ct R : ℝ) : ℝ :=
+  (Cr / (1 - γ) + γ * R * Ct / (1 - γ) ^ 2) *
+    ∑ s, occupancy p π ρ γ s *
+      (Real.sqrt (Fintype.card A) / Real.sqrt ((∑ a, N s a : ℕ) : ℝ) *
+        Real.sqrt ((∑ a, π s a * (π s a / β s a - 1)) + 1))
 
-noncomputable def policyReward {S A : Type*} [Fintype A]
-    (r : S → A → ℝ) (π : S → A → ℝ) : S → ℝ :=
-  fun s => ∑ a, π s a * r s a
+noncomputable def expectedPenalty {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (π β : S → A → ℝ) (ρ : S → ℝ) (γ α : ℝ) : ℝ :=
+  α / (1 - γ) * (∑ s, occupancy p π ρ γ s * (∑ a, π s a * (π s a / β s a - 1)))
 
-noncomputable def occupancy {S : Type*} [Fintype S] [DecidableEq S]
-    (γ : ℝ) (d0 : S → ℝ) (P : Matrix S S ℝ) : S → ℝ :=
-  fun s => ∑' t : ℕ, γ ^ t * (Matrix.vecMul d0 (P ^ t)) s
+noncomputable def penalizedValue {S A : Type} [Fintype S] [Fintype A]
+    (p : S → A → S → ℝ) (r π β : S → A → ℝ) (ρ : S → ℝ) (γ α : ℝ) : ℝ :=
+  returnValue p r π ρ γ - expectedPenalty p π β ρ γ α
 
-noncomputable def discStateDist {S : Type*} [Fintype S] [DecidableEq S]
-    (γ : ℝ) (d0 : S → ℝ) (P : Matrix S S ℝ) : S → ℝ :=
-  fun s => (1 - γ) * occupancy γ d0 P s
+noncomputable def eventMass {Ω : Type} [Fintype Ω] (prob : Ω → ℝ) (E : Set Ω) : ℝ := by
+  classical
+  exact ∑ ω ∈ Finset.univ.filter (· ∈ E), prob ω
 
-noncomputable def mdpReturn {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ : ℝ) (d0 : S → ℝ) (π : S → A → ℝ) : ℝ :=
-  ∑ s, occupancy γ d0 (policyMatrix T π) s * policyReward r π s
-
-noncomputable def DCQL {S A : Type*} [Fintype A]
-    (π ρ : S → A → ℝ) (s : S) : ℝ :=
-  ∑ a, π s a * (π s a / ρ s a - 1)
-
-noncomputable def cqlPenalizedObjective {S A : Type*} [Fintype S] [Fintype A]
-    [DecidableEq S] [DecidableEq A]
-    (D : List (S × A × ℝ × S)) (γ : ℝ) (d0 : S → ℝ) (α : ℝ) (π : S → A → ℝ) : ℝ :=
-  mdpReturn (empTrans D) (empReward D) γ d0 π
-    - α * (1 / (1 - γ))
-      * ∑ s, discStateDist γ d0 (policyMatrix (empTrans D) π) s * DCQL π (empBehavior D) s
-
-def IsPolicy {S A : Type*} [Fintype A] (π : S → A → ℝ) : Prop :=
-  (∀ s a, 0 ≤ π s a) ∧ (∀ s, ∑ a, π s a = 1)
-
-def IsTransition {S A : Type*} [Fintype S] (T : S → A → S → ℝ) : Prop :=
-  (∀ s a s', 0 ≤ T s a s') ∧ (∀ s a, ∑ s', T s a s' = 1)
-
-def IsStateDist {S : Type*} [Fintype S] (d0 : S → ℝ) : Prop :=
-  (∀ s, 0 ≤ d0 s) ∧ ∑ s, d0 s = 1
-
-def ConcEvent {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (Cr CT : ℝ)
-    (D : List (S × A × ℝ × S)) : Prop :=
-  ∀ s a, 0 < stateActionCount D s a →
-    |empReward D s a - r s a| ≤ Cr / Real.sqrt (stateActionCount D s a : ℝ)
-    ∧ ∑ s', |empTrans D s a s' - T s a s'| ≤ CT / Real.sqrt (stateActionCount D s a : ℝ)
-
-def SafeImpEvent {S A : Type*} [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ : ℝ) (d0 : S → ℝ)
-    (Rmax Cr CT α : ℝ) (D : List (S × A × ℝ × S)) : Prop :=
-  ∀ πstar : S → A → ℝ, IsPolicy πstar →
-    (∀ π, IsPolicy π →
-      cqlPenalizedObjective D γ d0 α π ≤ cqlPenalizedObjective D γ d0 α πstar) →
-    mdpReturn T r γ d0 πstar ≥ mdpReturn T r γ d0 (empBehavior D)
-      - (2 * (Cr / (1 - γ) + γ * Rmax * CT / (1 - γ) ^ 2)
-          * ∑ s, discStateDist γ d0 (policyMatrix (empTrans D) πstar) s
-              * (Real.sqrt (Fintype.card A : ℝ) / Real.sqrt (stateCount D s : ℝ)
-                * Real.sqrt (DCQL πstar (empBehavior D) s + 1))
-          - (mdpReturn (empTrans D) (empReward D) γ d0 πstar
-            - mdpReturn (empTrans D) (empReward D) γ d0 (empBehavior D)))
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (S A : Type*) [Fintype S] [Fintype A] [DecidableEq S] [DecidableEq A]
-    [Nonempty S] [Nonempty A]
-    (Ω : Type*) [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
-    [MeasureTheory.IsProbabilityMeasure P]
-    (T : S → A → S → ℝ) (r : S → A → ℝ) (γ Rmax δ Cr CT α : ℝ)
-    (d0 : S → ℝ) (Dset : Ω → List (S × A × ℝ × S)),
-    IsTransition T →
-    (∀ s a, |r s a| ≤ Rmax) →
-    γ ∈ Set.Ioo (0 : ℝ) 1 →
-    δ ∈ Set.Ioo (0 : ℝ) 1 →
-    IsStateDist d0 →
-    0 ≤ α →
-    MeasurableSet {ω : Ω | ConcEvent T r Cr CT (Dset ω)} →
-    (1 - δ : ℝ) ≤ (P {ω : Ω | ConcEvent T r Cr CT (Dset ω)}).toReal →
-    ∃ E : Set Ω, MeasurableSet E ∧ (1 - δ : ℝ) ≤ (P E).toReal ∧
-      ∀ ω ∈ E, SafeImpEvent T r γ d0 Rmax Cr CT α (Dset ω)
+  ∀ (Ω S A : Type) [Fintype Ω] [Fintype S] [Fintype A] [DecidableEq S] [Nonempty S] [Nonempty A]
+    (prob : Ω → ℝ) (δ : ℝ) (E : Set Ω)
+    (p : S → A → S → ℝ) (q : Ω → S → A → S → ℝ)
+    (r : S → A → ℝ) (rEmp β best : Ω → S → A → ℝ)
+    (ρ : S → ℝ) (N : Ω → S → A → ℕ) (γ α Cr Ct R : ℝ),
+    distribution prob → 0 < δ → δ < 1 → 1 - δ ≤ eventMass prob E →
+    transitionLaw p → (∀ ω, transitionLaw (q ω)) →
+    (∀ ω s, distribution (β ω s)) → (∀ ω s a, 0 < β ω s a) → distribution ρ →
+    (0 < γ ∧ γ < 1) → (0 < α ∧ 0 ≤ Cr ∧ 0 ≤ Ct ∧ 0 ≤ R) →
+    (∀ s a, |r s a| ≤ R) →
+    (∀ ω ∈ E, recorded (rEmp ω) (q ω) (N ω)) →
+    (∀ ω ∈ E, ∀ s a, β ω s a * ((∑ b, N ω s b : ℕ) : ℝ) = (N ω s a : ℝ)) →
+    (∀ ω ∈ E, ∀ s a, |rEmp ω s a - r s a| ≤ Cr / Real.sqrt (N ω s a : ℝ) ∧
+      (∑ t, |q ω s a t - p s a t|) ≤ Ct / Real.sqrt (N ω s a : ℝ)) →
+    (∀ ω ∈ E, (∀ s, distribution (best ω s)) ∧
+      ∀ π : S → A → ℝ, (∀ s, distribution (π s)) →
+        penalizedValue (q ω) (rEmp ω) π (β ω) ρ γ α ≤
+        penalizedValue (q ω) (rEmp ω) (best ω) (β ω) ρ γ α) →
+    ∀ ω ∈ E,
+      let gain := returnValue (q ω) (rEmp ω) (best ω) ρ γ -
+        returnValue (q ω) (rEmp ω) (β ω) ρ γ
+      let ζ := 2 * errorBound (q ω) (best ω) (β ω) ρ (N ω) γ Cr Ct R - gain
+      returnValue p r (β ω) ρ γ - ζ ≤ returnValue p r (best ω) ρ γ ∧
+        expectedPenalty (q ω) (best ω) (β ω) ρ γ α ≤ gain
 
 end Audit.A3829s6

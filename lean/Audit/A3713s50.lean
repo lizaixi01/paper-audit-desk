@@ -4,35 +4,41 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3713s50
 
-def has_loc_at_most (F : Type*) [Field F] (n k : ℕ)
-    (pts : Fin n → (Fin k → F)) (i : Fin n) (r : ℕ) : Prop :=
-  ∃ (R : Finset (Fin n)) (coeffs : Fin n → F),
-    R.card ≤ r ∧ i ∉ R ∧
-    ∀ m : Fin k, pts i m = ∑ j ∈ R, coeffs j * pts j m
+open scoped BigOperators Classical
 
-def has_info_loc (F : Type*) [Field F] (n k r : ℕ)
-    (pts : Fin n → (Fin k → F)) : Prop :=
-  ∃ (B : Finset (Fin n)), B.card = k ∧
-    LinearIndependent F (fun (i : ↥B) => pts i) ∧
-    ∀ i ∈ B, has_loc_at_most F n k pts i r
+noncomputable def weight {K I : Type} [Field K] [Fintype I] (v : I → K) : ℕ :=
+  (Finset.univ.filter (fun i => v i ≠ 0)).card
 
-def has_dist (F : Type*) [Field F] (n k d : ℕ)
-    (pts : Fin n → (Fin k → F)) : Prop :=
-  ∀ (x : Fin k → F), x ≠ 0 →
-    {i : Fin n | ∑ m : Fin k, pts i m * x m ≠ 0}.ncard ≥ d
+def encode {K I : Type} [Field K] {k : ℕ}
+    (columns : I → Fin k → K) (message : Fin k → K) : I → K :=
+  fun i => ∑ j, columns i j * message j
 
+def distance {K I : Type} [Field K] [Fintype I] {k : ℕ}
+    (columns : I → Fin k → K) (d : ℕ) : Prop :=
+  (∀ x : Fin k → K, x ≠ 0 → d ≤ weight (encode columns x)) ∧
+  ∃ x : Fin k → K, x ≠ 0 ∧ weight (encode columns x) = d
+
+def localRecover {K I : Type} [Field K] [DecidableEq I] {k : ℕ}
+    (columns : I → Fin k → K) (i : I) (r : ℕ) : Prop :=
+  ∃ J : Finset I, i ∉ J ∧ J.card ≤ r ∧
+    ∃ coeff : I → K, columns i = ∑ j ∈ J, coeff j • columns j
+
+def locality {K I : Type} [Field K] [DecidableEq I] {k : ℕ}
+    (columns : I → Fin k → K) (r : ℕ) : Prop :=
+  ∃ S : Finset I, Submodule.span K (columns '' (S : Set I)) = ⊤ ∧
+    ∀ i ∈ S, localRecover columns i r
+
+def code {K I : Type} [Field K] [Fintype I] {k : ℕ}
+    (columns : I → Fin k → K) (d : ℕ) : Prop :=
+  0 < k ∧ 0 < d ∧ Submodule.span K (columns '' (↑(Finset.univ : Finset I) : Set I)) = ⊤ ∧ distance columns d
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (F : Type*) [Field F] (n k d r : ℕ)
-    (pts : Fin n → (Fin k → F)),
-    k ≤ n →
-    d ≥ 1 →
-    r ≥ 1 →
-    has_dist F n k d pts →
-    has_info_loc F n k r pts →
-    ¬(r ∣ k) →
-    ∃ (k' : ℕ) (pts' : Fin (k' + (n - k)) → (Fin k' → F)),
-      k' > k ∧
-      has_dist F (k' + (n - k)) k' d pts' ∧
-      has_info_loc F (k' + (n - k)) k' r pts'
+  ∀ (K : Type) [Field K] [Fintype K] (I : Type) [Fintype I] [DecidableEq I]
+    (k : ℕ) (columns : I → Fin k → K) (d r : ℕ),
+    code columns d → 0 < r → locality columns r → ¬ r ∣ k →
+    ∃ (m : ℕ) (J : Type) (_ : Fintype J) (_ : DecidableEq J) (columns' : J → Fin m → K),
+      k < m ∧ (Fintype.card J : ℤ) - (m : ℤ) = (Fintype.card I : ℤ) - (k : ℤ) ∧
+      code columns' d ∧ locality columns' r
 
 end Audit.A3713s50

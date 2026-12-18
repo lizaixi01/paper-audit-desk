@@ -27717,35 +27717,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：claim_43 concludes `k ⌈/⌉ r ≤ l+1` (a lower bound to be proved), while claim_1 takes the analogous `ell ≥ Nat.ceil (k / r)` as a hypothesis; moreover claim_43 quantifies over code objects with hypotheses like `isCode C d",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "difference": "The ceiling bound has different logical status: the first concludes `k ⌈/⌉ r ≤ l+1 ∧ …`, whereas the second assumes `ell ≥ Nat.ceil (k / r) →`. Under the necessary index identification `ell = l + 1`, the first turns a Case 2 hypothesis into a conclusion, so it asserts a stronger statement.",
-      "why": "Case 2 assumes that the number of steps is at least `⌈k/r⌉`; equation (7), including its final equality, is derived under that assumption. The second preserves this hypothesis, while the first incorrectly presents it as something to be proved.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'cutTotal C S l ≤ (S (l+1)).card' and derives 'k ⌈/⌉ r ≤ l+1'; second: 'sizeGrowthSum s ell = adjustedEarlierRankSum t ell + t ell' and assumes 'ell ≥ Nat.ceil (k / r)' and 'rankGrowthSum t ell = k - 1'.",
-      "why": "Equation (7) gives |S| ≥ Σ_{i<ℓ}(t_i+1)+t_ℓ, with equality only for the rank sum, and ℓ≥⌈k/r⌉ follows from the proper-subset last step with rk(S∪T)=k giving t_ℓ≤r-1; the second turns ≥ into = and assumes the derived rank/ceil facts.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
    }
   },
   "A3713.claim_55": {
@@ -29266,36 +29237,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "second_hint": "- Lean quantifies over every code c satisfying FullRank, HasDistance, and HasInfoLocality, with no optimality/equality assumption on redundancy. The paper's remark on p.2 is in the discussion of codes attaining bound (2), just after defining such codes as optimal: otherwise one can improve the (optimal) code by increasing dimension while maintaining the (r,d)-property and redundancy intact. The equality case for optimal codes is defined in the Lower Bound section as n-k = ceil(k/r)+d-2. Lean omits that hypothesis.\n- Lean quantifies over an arbitrary field F : Type with [Field F]. The paper's codes are [n,k,d]_q linear codes over the finite field F_q, e.g. in the Preliminaries code definition C(x) in F_q^n with points in F_q^k. Lean therefore ranges over a larger class of fields than the paper.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：The first conclusion requires an extension with `k < m ∧ Fintype.card J + k = Fintype.card ι + m` and `isCode D d ∧ exactDist D d ∧ info D r`, whereas the second requires `∃ C' : Finset (Fin (k + 1) → F), isCode F (k + 1",
-     "正文里要有 theorem solution : <目标> := …"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "The first omits the paper's optimality hypothesis: its input is `isCode C d → exactDist C d → 0 < r → info C r → ¬ r ∣ k`, whereas the second assumes `n - k = (k + r - 1) / r + d - 2`. Their conclusions also preserve different quantities: the first requires `Fintype.card J + k = Fintype.card ι + m` (same redundancy, with any `k < m`), while the second requires `isCode F (k + 1) n d r C'`, hence `C'.card = n` (same length, with dimension increased by one). Moreover, the first's `recover` uses `i ∉ R`, whereas the second's `loc` does not exclude `c` from `R`.",
-      "why": "The p. 2 remark concerns optimal codes and says that redundancy is maintained, so increasing dimension by one must increase length from n to n + 1, not keep the length equal to n. Locality there means recovery from other coordinates, so the second statement's self-inclusive reading of `loc` is also unfaithful.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "Conclusion: first requires 'k < m ∧ Fintype.card J + k = Fintype.card ι + m ∧ isCode D d ∧ exactDist D d ∧ info D r', preserving redundancy for some m>k, whereas second requires '∃ C' : Finset (Fin (k + 1) → F), isCode F (k + 1) n d r C'', preserving n and dropping redundancy by 1, and adds the optimality hypothesis 'n - k = (k + r - 1) / r + d - 2' absent from the first.",
-      "why": "Page 2 says that when r∤k one can increase dimension 'while maintaining the (r,d)-property and redundancy intact', i.e. preserve n-k, not n. The second statement's same-n, dimension k+1 conclusion reduces redundancy by one, contrary to that sentence and to the paper's lower bound for optimal codes.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T21:39:00Z"
    }
   },
   "A3759.claim_60": {
@@ -29667,36 +29608,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3761.claim_50 requires `maximumAt G univ w` and quantifies over every `k : ℕ` (including `k = 0`), whereas Audit.A3761s50.claim_1 has no `maximumAt` hypothesis and requires `1 ≤ k`.",
-     "Application type mismatch: The argument\n  G\nhas type\n  SimpleGraph V\nbut is expected to have type\n  SimpleGraph.Walk ?m.27 ?m.28 ?m.29\nin the application\n  SimpleGraph.dist_le G",
-     "Application type mismatch: The argument\n  h\nhas type\n  v ∈ Audit.A3761s50.ReachWithin V G 0 w\nbut is expected to have type\n  v ∈ Audit.A3761s50.ReachWithin V G n w\nin the application\n  Or.inl h"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "Audit.A3761.claim_50 quantifies `∀ (V : Type) [Fintype V] [DecidableEq V] ... (L R : Finset V) (w : V)` and assumes `G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w`; Audit.A3761s50.claim_1 instead quantifies `∀ (V : Type) (G : SimpleGraph V) (w : V) (k : Nat)` and assumes only `PaperBipartite V G → ConnectedFrom V G w → 1 ≤ k`. Thus the first is restricted to a finite specified bigraph with maximum-degree root, whereas the second allows arbitrary types and drops the specified sides, root-side, and maximum-degree hypotheses; the layer indices themselves are equivalent reindexings.",
-      "why": "The paper’s “In other words” refers back to the just-defined $I_k$, so the right reading is $I_k=\\{v\\in V_k:N(v)\\subseteq V_{k-1}\\}$; the printed $V_k$ on the left is a typo. Both Lean statements instead assert this neighborhood condition for the whole distance layer $V_k$, so neither formalizes the paper’s actual result.",
-      "provider": "step",
-      "model": "step-5"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First has 'G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w → ∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)'; second has 'PaperBipartite V G → ConnectedFrom V G w → 1 ≤ k → DistanceLayer V G w k = {v : V | G.neighborSet v ⊆ DistanceLayer V G w (k - 1)}', with no 'maximumAt G univ w', no fixed bipartition L,R, and no 'w ∈ L'.",
-      "why": "Section 2 assumes a connected bipartite graph and chooses w to be a maximum-degree vertex, with a fixed bipartition; the second formalisation drops maximality and the fixed side, thus quantifying over arbitrary w.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
    }
   },
   "A3761.claim_77": {
@@ -37480,9 +37391,6 @@
   },
   "A3461s18.claim_1": {
    "original": "For $k \\ge 2$, $\\gamma(G_k) = 2k$."
-  },
-  "A3806s9.claim_1": {
-   "original": "Assume that $2< d < r+3$ and $r\\mid k.$ Let $n = k + \\frac{k}{r} + d-2$. There are no $[n,k,d]_q$ linear codes with locality $r$."
   },
   "A3696s8.claim_1": {
    "original": "Let $F$ be the measurement matrix as in \\eqref{eq:linmeas} and consider the solution $\\alpha^\\sharp$ to\n  \\begin{equation}\n    \\label{eq:newP1}\n\\min_{\\tilde \\alpha \\in \\R^m} \\, \\|\\tilde \\alpha\\|_{\\ell_1} \n\\quad \\text{ subject to } \\quad F \\tilde \\alpha = y.\n  \\end{equation}\n  Let $S \\le K$ such that $\\delta_S + 2\\theta_S + \\theta_{S,2S} < 1$\n  and set $\\lambda = K/S$.  Then $\\alpha^\\sharp$ obeys\n  \\begin{equation}\n    \\label{eq:optimalrecovery}\n   \\sup_{\\alpha \\in \\cF_s(B)}  \\|\\alpha - \\alpha^\\sharp\\| \\le C \n\\cdot (K/\\lambda)^{-(s-1/2)}.  \n  \\end{equation}"
@@ -46252,6 +46160,9 @@
   "A7296.claim_2": {
    "original": "y_2(n,k;\\lambda)=\\frac{1}{(2k)!}\\sum_{j=0}^{k}\\binom{k}{j}2^{k-j}\\sum_{l=0}^{j}\\binom{j}{l}(2l-j)^{n}\\lambda^{2l-j}.",
    "plain": "y_2 按原文 F_{y_2}(t,k;λ)=1/(2k)!(λe^t+λ^{-1}e^{-t}+2)^k（原文 (C1)）定义。λ^{-1} 出现，原文默认 λ≠0，Lean 里显式加上 λ≠0。λ^{2l-j} 的指数可能为负，用整数幂 zpow（在 λ≠0 下即普通幂）。注意 (2l-j)^n 中 2l-j 可为负，按整数 z 计算后指数 n。"
+  },
+  "A3806s9.claim_1": {
+   "original": "Corollary 10 as printed, asserting that some coordinate lacks locality r under its stated hypotheses."
   }
  }
 }

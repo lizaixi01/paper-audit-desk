@@ -4,43 +4,28 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3791s9
 
-def PrimePower (q : ℕ) : Prop :=
-  ∃ p e : ℕ, Nat.Prime p ∧ 0 < e ∧ q = p ^ e
+open Finset
+open scoped Classical
 
-def HammingWeight {F : Type*} [Zero F] [DecidableEq F] {n : ℕ}
-    (v : Fin n → F) : ℕ :=
-  (Finset.univ.filter (fun i => v i ≠ 0)).card
+private noncomputable def encodedWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (x : Fin k → F) : ℕ :=
+  (univ.filter fun j => (C j ⬝ᵥ x) ≠ 0).card
 
-def LinearCode (F : Type*) [Field F] [DecidableEq F] (n k d : ℕ)
-    (G : Fin n → Fin k → F) : Prop :=
-  Function.Injective
-      (fun x : Fin k → F => fun i => ∑ j, G i j * x j) ∧
-    (∀ x : Fin k → F, x ≠ 0 →
-      d ≤ HammingWeight (fun i => ∑ j, G i j * x j)) ∧
-    ∃ x : Fin k → F, x ≠ 0 ∧
-      HammingWeight (fun i => ∑ j, G i j * x j) = d
+def minimumWeight {F J : Type} [Field F] [Fintype J] {k : ℕ}
+    (C : J → Fin k → F) (d : ℕ) : Prop :=
+  IsLeast {w : ℕ | ∃ x : Fin k → F, x ≠ 0 ∧ encodedWeight C x = w} d
 
-def CodeLocality (F : Type*) [Field F] {n k : ℕ}
-    (G : Fin n → Fin k → F) (r : ℕ) : Prop :=
-  ∀ i : Fin n,
-    ∃ R : Finset (Fin n),
-      R.card ≤ r ∧ i ∉ R ∧
-      ∃ coeffs : Fin n → F,
-        (∀ j ∈ R, coeffs j ≠ 0) ∧
-        G i = ∑ j ∈ R, coeffs j • G j
+def repairs {F J : Type} [Field F] [DecidableEq J] {k : ℕ}
+    (C : J → Fin k → F) (j : J) (S : Finset J) : Prop :=
+  j ∉ S ∧ C j ∈ Submodule.span F (C '' (S : Set J))
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ q n k d r : ℕ,
-    PrimePower q →
-    2 < d →
-    d < r + 3 →
-    r ∣ k →
-    n = k + k / r + d - 2 →
-    ∀ (F : Type*) [Field F] [Fintype F] [DecidableEq F]
-      (G : Fin n → Fin k → F),
-      Fintype.card F = q →
-      LinearCode F n k d G →
-      CodeLocality F G r →
-      False
+  ∀ (F : Type) [Field F] [Fintype F] (J : Type) [Fintype J] [DecidableEq J]
+    (k r d : ℕ) (C : J → Fin k → F),
+    Function.Injective C → 0 < k → Module.finrank F (Submodule.span F (Set.range C)) = k →
+    minimumWeight C d → 0 < r → 2 < d → d < r + 3 → r ∣ k →
+    Fintype.card J + 2 = k + k / r + d →
+    ∃ j, ∀ S : Finset J, repairs C j S → r < S.card
 
 end Audit.A3791s9

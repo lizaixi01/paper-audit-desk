@@ -29890,43 +29890,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_second": {
-    "tries": 2,
-    "errors": [
-     "模型出错：已到本轮时长上限"
-    ]
-   },
-   "second_hint": "- Lean quantifies over V2 with no upper bound on d v (only 1 ≤ d v and f v ≤ d v), whereas Equation (4) is in the Lower bound setting where G has maximum degree Δ (\"Suppose G has maximum degree Δ. Let w be a vertex of degree Δ\"), so every d_v, including for v ∈ V_2, satisfies d_v ≤ Δ=delta. The Lean therefore ranges over a larger set than printed.",
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3805.claim_15 assumes `G.Connected` and `maximumAt G univ w`, whereas Audit.A3805s15.claim_1 instead assumes only `1 ≤ n`, degree bounds, and `0 ≤ f v ∧ f v ≤ d2 v`, with no graph-connectivity or maximum-degree hy",
-     "Application type mismatch: The argument\n  Mathlib.Meta.NormNum.isNat_lt_true (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)\n    (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 3)) (Eq.refl false)\nhas type\n  0 < 3\nbut is expected to have type\n  0 ≤ ?m.19\nin the application\n  Real.sq_sqrt\n    (Mathli",
-     "Unknown constant `SimpleGraph.complete`"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First statement quantifies over genuine graphs: '∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V), G.Connected → ∀ (w : V) (p : ℝ), maximumAt G univ w → 0 < p → afterL G univ w p + p*(∏ u ∈ layer2 G univ w, rootL p (deg G (restV G univ w) u+1)/rootL p (deg G univ u+1)) ≥ rootL p (deg G univ w+1) * afterL G univ w p', so every degree is an actual graph degree (d_v = deg G univ v, f_v = deg G (restV G univ w) v). Second statement instead quantifies over arbitrary real-valued data: '∀ (d1 d2 f : ℕ → ℝ), (∀ v ∈ V1, 1 ≤ d1 v ∧ d1 v ≤ (n : ℝ)) → (∀ v ∈ V2, 1 ≤ d2 v ∧ d2 v ≤ (n : ℝ) ∧ 0 ≤ f v ∧ f v ≤ d2 v) → ...', i.e. d1, d2, f are arbitrary real functions on abstract Finsets ℕ, not required to come from any graph.",
-      "why": "Equation (4) is stated in terms of the actual graph: V1 = N(w), V2 the distance-2 vertices of a connected G with maximum-degree vertex w, with integer degrees 1 ≤ d_v ≤ Δ and f_v = d_v − e_v (so f_v ≤ d_v − 1); claim_15 encodes exactly these graph-derived quantities (including the paper's printed right-hand side ∏_{v∈V1}(d_vλ+1)^{1/d_v}), while claim_1 generalizes to arbitrary real-valued degree functions on abstract index sets (allowing e.g. non-integer degrees or f v = d2 v, which no graph realizes), so claim_1 is a strictly stronger proposition — it implies claim_15 (after transporting V into ℕ) but not conversely.",
-      "provider": "peer",
-      "model": "glm-5.4"
-     },
-     {
-      "equivalent": true,
-      "matches": "both",
-      "difference": "none",
-      "why": "Both literally encode printed Equation (4), including its right-hand factor ∏_{V1}(d_vλ+1)^{1/d_v} rather than the corrected (d_v+1) version used in the next display. The common case Δ=1, V2=∅, λ=10 gives 21 ≥ 11√21 in both, so both statements are false and hence materially equivalent despite their different presentations.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T00:14:57Z"
    }
   },
   "A3806.claim_3": {
@@ -36383,9 +36346,6 @@
   },
   "A3828s19.claim_1": {
    "original": "Let the eigenvalues and eigenvectors of $\\rho$ be $\\lambda_j$ and $\\ket{v_j}$, with $1 \\leq j \\leq d$. Let the noisy channel $\\cal N$ map a $d$-dimensional space to a $d_{\\mathrm{out}}$-dimensional space. Choose a Krauss representation for ${\\cal N}$, so that \\[ {\\cal N}(\\sigma) = \\sum_{k=1}^{c} A_k \\sigma A_k^\\dag \\,, \\] where $c \\leq d^2$ and $\\sum_{k=1}^{c} A_k^\\dag A_k = I$. Then we have \\[ {\\cal N}(\\rho) = \\sum_{j=1}^d \\sum_{k=1}^{c} \\lambda_j A_k \\proj{v_j} A_k^\\dag. \\]"
-  },
-  "A3791s51.claim_1": {
-   "original": "Theorem~\\ref{Theorem:Canonical} gives a very good understanding optimal $(r,d)$-codes in the case $r<d+3$ and $r\\mid k.$ For any such code the coordinate set $C=\\{{\\bf c}_i\\}_{i\\in [n]}$ can be partitioned into sets $I,C^\\prime,C^{\\prime\\prime}$ where for all ${\\bf c}\\in I\\cup C^\\prime,$ $\\loc({\\bf c})=r,$ and for all ${\\bf c^{\\prime\\prime}}\\in C^{\\prime\\prime},$ $\\loc({\\bf c}^{\\prime\\prime})>r.$"
   },
   "A3558s6.claim_1": {
    "original": "Suppose Assumptions~\\ref{assume:stochastic} and \\ref{assume:nonconvexconstraintnew} hold. For any $\\beta>0$, the function $\\frac{\\beta}{2}[f_i(\\bx)]_+^2$ is $(\\beta\\rho_iB_{f_i})$-weakly convex for $i=1,\\dots,m$, and $\\frac{\\beta}{2}[c_j(\\bx)]^2$ is $(\\beta\\sigma_j B_{c_j})$-weakly convex for $j=1,\\ldots,n$."
@@ -44887,6 +44847,9 @@
   "A7296.claim_13": {
    "original": "E_n^{*(-k)}(\\lambda)=\\frac{k!2^{n-k}}{\\lambda^{k}}y_3\\left(n,k;\\lambda^{2};\\frac{1}{2},-\\frac{1}{2}\\right).",
    "plain": "E_n^{*(-k)}(λ)=E_n^{*(-k)}(0;λ)。同样用整数幂 2^{n-k}，并显式加 λ≠0。"
+  },
+  "A3791s51.claim_1": {
+   "original": "The opening of section 5 as printed, giving the coordinate partition and the two locality ranges."
   }
  }
 }

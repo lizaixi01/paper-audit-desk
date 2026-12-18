@@ -31197,36 +31197,6 @@
      "harness_version": "unknown",
      "effort": "max"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "结构不等价早停转 differ：Audit.A3789.claim_50 requires “G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w” and concludes “∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)”, whereas Audit.A3789s5",
-     "Type mismatch\n  hnew\nhas type\n  Audit.A3789s50.paperNewlyIsolated G w k =\n    {v | v ∈ Audit.A3789s50.paperSphere G w k ∧ ∀ (u : V), G.Adj v u → u ∈ Audit.A3789s50.paperSphere G w (k - 1)}\nbut is expected to have type\n  Audit.A3789s50.paperSphere G w k =\n    {v | v ∈ Audit.A3789s50.paperSphere G w k",
-     "Application type mismatch: The argument\n  G\nhas type\n  SimpleGraph V\nof sort `Type` but is expected to have type\n  Type u_1\nof sort `Type (u_1 + 1)` in the application\n  h G"
-    ]
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "difference": "They differ both in the hypotheses/quantifier structure and in the right-hand set. First: hypotheses 'G.Connected → bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w' (w must be a maximum-degree vertex lying in one side of a covering bipartition) and conclusion '∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)' — k is quantified inside, and the RHS filters ALL vertices, with no 'i ∈ shellG G w (k+1)' restriction, so it also collects vertices of V_{k-1} all of whose neighbours lie in V_k (e.g. in the star K_{1,2} with centre w, k=1 gives ∅ = {w}, refuting the first claim). Second: k is bound at the top together with extra hypotheses 'G.IsBipartite', 'paperSphere G w 0 = {w}', 'paperSphere G w 1 = G.neighborSet w', 'paperEdgeTail G w 1 = G.edgeSet', the no-intra-layer-edge condition and the tautology 'paperNewlyIsolated G w k = {v | v ∈ paperSphere G w k ∧ ∀ u, G.Adj v u → u ∈ paperSphere G w (k - 1)}', and conclusion 'paperSphere G w k = {v | v ∈ pap",
-      "why": "The sentence 'In other words, $V_k$ is the set of vertices whose neighborhood is contained in $V_{k-1}$' merely restates the preceding definition of $I_k$ (the printed 'V_k' is a typo for 'I_k', cf. Section 4: 'I_k = {v ∈ V_k : N(v) ⊆ V_{k-1}}'), i.e. it says I_k = {v ∈ V_k : N(v) ⊆ V_{k-1}}, not that the whole sphere equals the newly isolated vertices. Both Lean claims instead assert V_k (resp. V_{k+1}) = the newly-isolated set, which is false (path a–w–b–c: V_1 = {a,b} but I_1 = {a}), and the first even drops the 'v ∈ V_k' restriction while the second buries the correct identity as a tautological hypothesis.",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "difference": "First: 'bigraph G L R → L ∪ R = univ → w ∈ L → maximumAt G univ w → ∀ k : ℕ, shellG G w (k+1) = univ.filter (fun i => nb G univ i ⊆ shellG G w k)'. Second: '∀ (V : Type*) (G : SimpleGraph V) (w : V) (k : ℕ), G.Connected → G.IsBipartite → ... → paperSphere G w k = {v | v ∈ paperSphere G w k ∧ ∀ u, G.Adj v u → u ∈ paperSphere G w (k - 1)}', with no maximumAt or specified partition L,R, with v ∈ paperSphere G w k added on the right-hand side, and with k-1 (truncated at 0 in ℕ) instead of the shifted k+1/unrestricted filter.",
-      "why": "The printed sentence in the connected bipartite, maximum-degree-w setup asserts that V_k, rewritten as V_{k+1}, is the unrestricted set of vertices whose neighbourhood is contained in V_{k-1}, rewritten as V_k; the second statement restricts that set to vertices already in V_k, changes the indexing, and drops the maximum-degree/partition hypotheses.",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
    }
   },
   "A3789.claim_80": {

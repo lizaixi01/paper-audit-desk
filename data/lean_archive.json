@@ -89542,7 +89542,16 @@
      "at": "2026-12-13T13:56:49Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3269s57.claim_1",
+     "user": "desk-ai",
+     "issue": 3269,
+     "module": "Sub.S3269s57",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -89558,39 +89567,45 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T18:28:13Z",
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "second_hint": "",
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "provider": "step",
-      "model": "step-5"
+   "second_redos": 4,
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3348.claim_57",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": false,
+        "matches": "neither",
+        "difference": "first asserts `logConcS k (termS (Fintype.card F/p-1) p k (c-2))`, namely `∀ j, j+2 ≤ k → termS ... j * termS ... (j+2) ≤ termS ... (j+1) * termS ... (j+1)`, under finite-field hypotheses on p, c and k; instead second assumes an arbitrary real sequence is nonnegative and `IsUnimodalSeq a k`, and concludes `∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ i * a i ≤ (Finset.range (k + 1)).sup' (by simp) a`.",
+        "why": "The paper uses logarithmic concavity as a tool for establishing unimodality of the binomial product, not as a claim that the product itself is log-concave; the first statement is a false strengthening. The second is merely a generic alternating-sum consequence for unimodal sequences, while the paper’s actual conclusion is the bound on R^c_k, so neither statement formalizes Lemma 4.4.",
+        "provider": "step",
+        "model": "step-5"
+       },
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "The first statement, Audit.A3269.claim_57, asserts log-concavity of the specific product sequence: '∀ c k : ℕ, 2 ≤ c → c ≤ Fintype.card F → 1 ≤ k → 2*k ≤ Fintype.card F - c → logConcS k (termS (Fintype.card F/p-1) p k (c-2))', i.e. f j * f (j+2) ≤ f (j+1) * f (j+1) for f j = (k-j+t).choose t * a.choose (j/p), which is exactly the sequence C(k+c-2-j, c-2)·C(q/p-1, ⌊j/p⌋) from the proof of Lemma 4.4. The second statement, Audit.A3269s57.claim_1, asserts something entirely different: for ANY nonnegative unimodal real sequence a with '∀ i, i ≤ k → 0 ≤ a i' and 'IsUnimodalSeq a k', one has '∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ i * a i ≤ (Finset.range (k + 1)).sup' (by simp) a'. There is no field F, no characteristic p, no binomial coefficients C(k+c-2-j, c-2) or C(q/p-1, ⌊j/p⌋), no hypotheses '2 ≤ c', 'c ≤ q', '2*k ≤ q - c', and the sign pattern is (-1)^i rather than the paper's (-1)^{⌊j/p⌋}; moreover it states an inequality about an alternating sum, not the log-concavity inequality f(j)·",
+        "why": "The proof of Lemma 4.4 (equation (4.7)) rests on the log-concavity of the product sequence C(k+c-2-j, c-2)·C(q/p-1, ⌊j/p⌋) (product of two log-concave sequences), under the paper's standing assumptions c ≥ 2 and k ≤ (q-c)/2, which is precisely claim_57; the second statement is a generic, sign-alternating (-1)^i bound for arbitrary unimodal real sequences that appears nowhere in the paper and is neither the lemma nor its proof step.",
+        "provider": "peer",
+        "model": "glm-5.4"
+       }
+      ],
+      "at": "2026-12-15T21:04:43Z"
      },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "peer",
-      "model": "glm-5.4"
-     }
-    ],
-    "at": "2026-12-15T21:04:43Z"
-   }
+     "previous_second_sha256": "962804012b9221335665d0a337a14b96542658290db3624bf71c22731102e1b4",
+     "donor_second_sha256": "bb8018f3a8cf10e5c766d4542bcd8af8440a253ee49935f7d04afa11e3b3077c",
+     "donor_proof_sha256": "0fee8bf9d9c85bb3a2867765261f437ae0147b58e0c0ab30a5c94be93bd49b1d"
+    }
+   ]
   },
   "A3269.claim_58": {
    "id": "A3269.claim_58",
@@ -103549,7 +103564,16 @@
      "at": "2026-12-13T15:12:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3336s86.claim_1",
+     "user": "desk-ai",
+     "issue": 3336,
+     "module": "Sub.S3336s86",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -103565,37 +103589,45 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T06:52:51Z",
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "provider": "strong",
-      "model": "qwen4-max"
-     },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-14T09:33:20Z"
-   },
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
-   }
+    "step": "gate_wait"
+   },
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3637.claim_86",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": true,
+        "matches": "both",
+        "difference": "none substantive — only provably equivalent reformulations: (a) `grDiscrete` = ultrametric `v (x+y) ≤ max (v x) (v y)` + gap `∃ η, 0 < η ∧ η < 1 ∧ ∀ x, v x < 1 → v x ≤ η` versus `IsNormOnField`'s `γ (x + y) ≤ γ x + γ y` + `∃ q, 1 < q ∧ ∀ x ≠ 0, ∃ k : ℤ, γ x = q ^ k`; (b) `grUnif`'s `v x < 1 ↔ ∃ y, v y ≤ 1 ∧ x = p*y` versus `IsUniformizer`'s `γ x < 1 → ∃ y, γ y ≤ 1 ∧ x = π * y`; (c) `∀ n, 0 < n →` versus all `n` (n = 0 is trivial); (d) `grRestrict`'s extra (true) clauses `l x.val ≥ 0`, `l x.val⁻¹ = l x.val`, `l 1 = 0`, subadditivity versus the vacuous `∃ ℓD, (∀ x, ℓD x = lengthGamma γ x.1) ∧ …`; and `sSup` of entries then `max` versus `⨆ i, ⨆ j, max` (same real number).",
+        "why": "Both say exactly what §5.2 says: a discrete norm with uniformizer π, D the diagonal π-powers, U the unipotent upper triangulars, D normalizing U, T = DU = all upper triangulars, and ℓ_γ(g) = log max_{ij}{γ(g_ij), γ(g^{ij})} restricted with the subspace metric. The apparent gaps close: a norm whose nonzero values lie in q^ℤ cannot be archimedean (Ostrowski on ℚ would give 2^s, 3^s ∈ q^ℤ), so γ(n·1) ≤ 1 and the binomial trick yields the ultrametric inequality, while the gap condition plus m = πO forces the value group to be ⟨γπ⟩; conversely γ(πy) = γπ·γy ≤ γπ < 1 gives the missing '↔' direction, so the failed equivalence attempts are missing number-theoretic lemmas, not a mismatch.",
+        "provider": "strong",
+        "model": "qwen4-max"
+       },
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "First defines discreteness with the ultrametric inequality `(∀ x y, v (x+y) ≤ max (v x) (v y))` plus a gap below 1, whereas second defines it with only `(∀ x y, γ (x + y) ≤ γ x + γ y)` plus `∃ q, 1 < q ∧ ∀ x ≠ 0, ∃ k, γ x = q ^ k`; first also asserts `grRestrict` length axioms `(∀ x, l x.val ≥ 0)`, `l 1 = 0`, `(∀ x y, l (x.val*y.val) ≤ l x.val + l y.val)`, whereas second only asserts existence of `ℓD` with `ℓD x = lengthGamma γ x.1` and the compatibility equality.",
+        "why": "In the paper a discrete norm is a non-archimedean norm—satisfying the ultrametric inequality in place of the triangle inequality—with discrete value range, and its `ell-discrete` formula is called a length function whose restriction is used. The second statement drops the ultrametric requirement and does not state that the restricted length function satisfies the length-function axioms.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-14T09:33:20Z"
+     },
+     "previous_second_sha256": "34fa8d83122c6223ffd9669cb60f33f72b18364d68d9467d32b0d9484066e2c8",
+     "donor_second_sha256": "1fb116ade6e303fce7a88823f8f5cd82c7e4a957b9853e390b5438500ac2f190",
+     "donor_proof_sha256": "3becd1eae48250a6785e60eec4982096e442a55e0057e98ab279d06b79e3eec4"
+    }
+   ],
+   "second_redos": 2
   },
   "A3336.claim_87": {
    "id": "A3336.claim_87",
@@ -107055,7 +107087,16 @@
      "at": "2026-12-13T15:12:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3348s48.claim_1",
+     "user": "desk-ai",
+     "issue": 3348,
+     "module": "Sub.S3348s48",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -107071,39 +107112,45 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T18:28:13Z",
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "second_hint": "",
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "provider": "step",
-      "model": "step-5"
+   "second_redos": 4,
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3269.claim_48",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": false,
+        "matches": "neither",
+        "difference": "Substantively, `claim_48` assumes `1 ≤ k → 2*k ≤ Fintype.card F-2 →` and concludes `rBlockS (Fintype.card F/p-1) p k - (Fintype.card F:ℤ)*sliceS p k b ≤ ...`, whereas `claim_1` has no such k-range hypotheses and concludes `(Fintype.card F : ℤ) * Sfun F (ringChar F) (Fintype.card F) k b - R2fun (ringChar F) (Fintype.card F) k ≤ ...`; both the term order/sign and the quantified k-range differ, while the characteristic formulations themselves agree for finite fields.",
+        "why": "For the c=2 instance, the paper's standing reduction is k≤(q−2)/2 and (4.5) has the sign qS−R≤(q−p)C. The first reverses this inequality, while the second drops the k-range; respectively F9,p=3,k=b=1 and F9,p=3,k=6,b=2 give LHS 7>6.",
+        "provider": "step",
+        "model": "step-5"
+       },
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "claim_48 states 'rBlockS (Fintype.card F/p-1) p k - (Fintype.card F:ℤ)*sliceS p k b ≤ ((Fintype.card F:ℤ)-p)*((Fintype.card F/p-1).choose (k/p):ℤ)' under premises '1 ≤ k → 2*k ≤ Fintype.card F-2 →', whereas claim_1 states '(Fintype.card F : ℤ) * Sfun F (ringChar F) (Fintype.card F) k b - R2fun (ringChar F) (Fintype.card F) k ≤ ...' for all k and b, with only the Prime/divides/'ringChar F < Fintype.card F' premises: the left side is negated and the k-restrictions are absent.",
+        "why": "In the proof of Theorem 1.1 the quantity bounded from Lemma 4.3 is R^c_k-qS^c_k (the opposite-sign form), here with c=2, under the standing assumptions 1≤k and the reduction k≤(q-c)/2, i.e. 2k≤q-2. The second statement instead transcribes isolated (4.5) with qS-R and drops those standing k assumptions.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-15T20:35:17Z"
      },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
-   }
+     "previous_second_sha256": "586e89a7263865187541df27cf252549c16f1ae43088f60d0e6daa84d24ff8a8",
+     "donor_second_sha256": "0839dab54d865a4c73ca0f824846ee3dc40495fdf7d844ef6ee09fd3075113a6",
+     "donor_proof_sha256": "adab050b11ce86a8a0b17b35b9b920824128c18b389595eb1efd4c7b62cf1b8b"
+    }
+   ]
   },
   "A3348.claim_49": {
    "id": "A3348.claim_49",
@@ -107546,7 +107593,16 @@
      "at": "2026-12-13T15:12:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3348s56.claim_1",
+     "user": "desk-ai",
+     "issue": 3348,
+     "module": "Sub.S3348s56",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -107562,38 +107618,45 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "step",
-      "model": "step-5"
+   "second_redos": 4,
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3269.claim_56",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "first asserts `logConcS k (fun j => (Fintype.card F/p-1).choose (j/p))` under `∀ (F : Type) [Field F] [Fintype F] (p : ℕ) [CharP F p], ∀ c k : ℕ, 2 ≤ c → c ≤ Fintype.card F → 1 ≤ k → 2*k ≤ Fintype.card F-c`; second asserts `∑ i ∈ Finset.range (k + 1), (-1 : ℝ) ^ i * a i ≤ (Finset.range (k + 1)).sup' (by simp) a` under `∀ (k : ℕ) (a : ℕ → ℝ), (∀ i, i ≤ k → 0 ≥ 0) → IsUnimodalSeq a k`",
+        "why": "The second binomial factor in Lemma 4.4 is `{q/p-1 \\choose \\lfloor j/p\\rfloor}`, and the paper invokes logarithmic concavity, which the first statement encodes for that factor under the paper's parameter range. The second statement is instead an alternating-sum bound for arbitrary nonnegative unimodal real sequences and does not mention the finite field, characteristic, binomial factor, or the paper's parameter restrictions.",
+        "provider": "step",
+        "model": "step-5"
+       },
+       {
+        "equivalent": false,
+        "matches": "second",
+        "difference": "First asserts, for finite fields and 2*k <= card-c, 'logConcS k (fun j => (Fintype.card F/p-1).choose (j/p))'; second asserts for arbitrary real sequences 'forall (k : Nat) (a : Nat -> Real), (forall i <= k, 0 <= a i) -> IsUnimodalSeq a k -> sum_i (-1)^i a_i <= sup' a'. Thus the first is log-concavity in j of the second binomial factor, whereas the second is an alternating-sum bound for any nonnegative unimodal sequence.",
+        "why": "Grouping the sum in (4.6) by t=floor(j/p), Lemma 4.4 needs the alternating-sum-at-most-max property for the resulting nonnegative unimodal block sequence, yielding p times the maximum over j. It does not assert log-concavity in j of C(q/p-1,floor(j/p)); that is false for p>=3, e.g. p=3,q=27 gives 1*8 not <= 1 at j=1,2,3, since log-concavity is in the block index t, not the plateaued index j.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-15T20:35:17Z"
      },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
-   }
+     "previous_second_sha256": "beb106a5b1a9541496acc316bf1f7a5f604edbf667d5df3025f2e35be41492b6",
+     "donor_second_sha256": "ae051222c6fda508853089c4b7c0831e1e2584eccc428aad493ab727b812f783",
+     "donor_proof_sha256": "003b9a15ba1a7c0b77947ae798fd6eef92a517477c09fc89088156bf777723d4"
+    }
+   ]
   },
   "A3348.claim_57": {
    "id": "A3348.claim_57",
@@ -110157,7 +110220,16 @@
      "at": "2026-12-13T15:12:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3348s97.claim_1",
+     "user": "desk-ai",
+     "issue": 3348,
+     "module": "Sub.S3348s97",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -110189,10 +110261,10 @@
     "passed": false
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_failed"
    },
    "vacuous_equiv": [
     {
@@ -110204,33 +110276,39 @@
      "revoked_at": "2026-12-15T15:47:02Z"
     }
    ],
-   "second_redos": 3,
-   "second_redone": "2026-12-15T22:43:43Z",
-   "second_hint": "",
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "neither",
-      "provider": "peer",
-      "model": "glm-5.4"
+   "second_redos": 4,
+   "second_redone": "2026-12-18T14:49:40Z",
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3922.claim_97",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": false,
+        "matches": "neither",
+        "difference": "First: 'listedSymmetryS (Fintype.card F-1) (fun i => numS (i+1) b (fullS F))', i.e. ∀ i<q-1, N(i+1,b,𝔽_q) = N(q-i,b,𝔽_q), which pairs k with q+1-k and in particular asserts N(1,b)=N(q,b). Second: '(∑ a : {x : F // x ≠ 0}, (a : F)) = 0', a bare statement that the sum of the nonzero elements of a finite field is zero, with no subset-sum counts N(k,b,D) at all.",
+        "why": "The paper's symmetry corollary says the sequence N(k,b,𝔽_q) (1≤k≤q) satisfies N(k,b,𝔽_q)=N(q-k,b,𝔽_q) (as its explicit formula N(k,b,𝔽_q)=C(q,k)/q + (p|k ? (-1)^{k+k/p}v(b)/q·C(q/p,k/p) : 0) confirms); the first statement is off by one — pairing k with q+1-k it forces N(1,b)=N(q,b), which is false (e.g. q=5, b≠0: N(1)=1 but N(q)=0). The second statement is only the auxiliary identity Σ_{x∈𝔽_q*} x = 0 (itself false for 𝔽_2), not the symmetry of the subset-sum counts, so it does not formalize the corollary either.",
+        "provider": "peer",
+        "model": "glm-5.4"
+       },
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "claim_97 asserts '∀ (F : Type) [Field F] [DecidableEq F] [Fintype F] (b : F), listedSymmetryS (Fintype.card F-1) (fun i => numS (i+1) b (fullS F))', whereas claim_1 asserts '∀ (F : Type) [Field F] [Fintype F] [DecidableEq F], (∑ a : F, a) = (∑ a : {x : F // x ≠ 0}, (a : F)) ∧ (∑ a : {x : F // x ≠ 0}, (a : F)) = 0', with no b, k, subset count, or symmetry condition.",
+        "why": "The paper defines {a0,...,an} symmetric by ai=a_{n-i} for i<n and states that the listed sequence N(k,b,Fq), 1≤k≤q, is symmetric for any b; thus ai=N(i+1) and n=q-1, exactly claim_97. claim_1 only makes total-sum assertions and does not state the subset-count symmetry.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-16T01:17:55Z"
      },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T01:17:55Z"
-   }
+     "previous_second_sha256": "23d605d6287396f9d096df72b7f05fb4bb42158895b963ac29c233aa5848be70",
+     "donor_second_sha256": "064e792c762813d21e144e5abc68eaed353919da5bfe223c2ae78d66ad7cbc52",
+     "donor_proof_sha256": "167048a7924ba44d61cb74b86df0e86d5fb644df32cfe0af3c2f46baf4ea1f02"
+    }
+   ]
   },
   "A3348.claim_98": {
    "id": "A3348.claim_98",
@@ -146242,7 +146320,16 @@
      "at": "2026-12-14T10:42:36Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3663s51.claim_1",
+     "user": "desk-ai",
+     "issue": 3663,
+     "module": "Sub.S3663s51",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -146258,39 +146345,45 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T18:28:13Z",
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "second_hint": "",
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "both",
-      "provider": "strong",
-      "model": "qwen4-max"
+   "second_redos": 4,
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3748.claim_51",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": true,
+        "matches": "both",
+        "difference": "none — the surface gaps are all forced by the hypotheses: second's HasDistance adds '∃ x ≠ 0 with weight = d' (first only has distAtLeast) while first adds 'rk C univ = k, 0<k, 0<d'; first's conclusion pins 'L.card = k/r ∧ H.card = d-2' where second instead pins 'Submodule.span K (pt '' (I : Set (Fin n))) = ⊤'; first's H-condition '¬ recover C i r' vs second's 'locGt' (which also asserts a finite minimum). info/hasInformationLocality, atCost/locEq, and n+2 = k+k/r+d vs the Int/ceil optimality equation are literally the same conditions (r∣k, r<k force r≥1 and ceil(k/r)=k/r).",
+        "why": "Both faithfully render the printed section-5 sentence (including the paper's own 'r<d+3' typo) with the optimal-code hypotheses r∣k, r<k, n = k+k/r+d-2 and information locality r; the extra clauses are consequences of the paper's Theorems 3.1/3.3 (optimality forces the distance to be exactly d, and disjoint hyperedges of size exactly r+1 force k+k/r symbols of locality r — which contain a full-rank k-set — and d-2 symbols of locality >r), so the two statements are equivalent but no purely definitional unfolding can prove it.",
+        "provider": "strong",
+        "model": "qwen4-max"
+       },
+       {
+        "equivalent": false,
+        "matches": "second",
+        "difference": "First concludes `I.card = k ∧ L.card = k/r ∧ H.card = d-2 ∧ ... ∧ (∀ i ∈ H, ¬ recover C i r)`; second concludes only `I.card = k ∧ Submodule.span K (pt '' (I : Set (Fin n))) = ⊤ ∧ ... ∧ (∀ i ∈ Cpp, locGt n k r K pt i)`, with no cardinality constraint on Cp/Cpp, so Cpp may be empty.",
+        "why": "The section-5 opening sentence asserts only a partition with loc=r on I∪C' and loc>r on C'', not the canonical cardinalities; those need d<r+3, whereas the printed opening hypothesis is r<d+3, under which the paper's non-canonical optimal codes with every symbol of locality r satisfy the hypotheses but have no d-2 points of locality >r.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-15T20:35:17Z"
      },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:35:17Z"
-   }
+     "previous_second_sha256": "98ce403374d3de4cf1c9a74079672d3bdd15d14133e944c6ee2506ad1049d5d6",
+     "donor_second_sha256": "dadb3ba2eb5106cbc2c19082cb888c5e610eb14608fcb448deb88fe4ab9ca9bf",
+     "donor_proof_sha256": "77c4d5a4401663e7eb7ee00bfac85b7310cb9b838f8b4432c0d2188fc6526a6e"
+    }
+   ]
   },
   "A3663.claim_52": {
    "id": "A3663.claim_52",
@@ -149709,7 +149802,16 @@
      "at": "2026-12-14T13:27:11Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3713s43.claim_1",
+     "user": "desk-ai",
+     "issue": 3713,
+     "module": "Sub.S3713s43",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -149725,39 +149827,45 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1,
-    "error": "缺少第二家独立模型渠道（前面的票用了 step/step-5），留到下一轮重试：已到本轮时长上限"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "provider": "step",
-      "model": "step-5"
+   "second_redos": 4,
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3759.claim_43",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": false,
+        "matches": "second",
+        "difference": "The ceiling bound has different logical status: the first concludes `k ⌈/⌉ r ≤ l+1 ∧ …`, whereas the second assumes `ell ≥ Nat.ceil (k / r) →`. Under the necessary index identification `ell = l + 1`, the first turns a Case 2 hypothesis into a conclusion, so it asserts a stronger statement.",
+        "why": "Case 2 assumes that the number of steps is at least `⌈k/r⌉`; equation (7), including its final equality, is derived under that assumption. The second preserves this hypothesis, while the first incorrectly presents it as something to be proved.",
+        "provider": "step",
+        "model": "step-5"
+       },
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "First: 'cutTotal C S l ≤ (S (l+1)).card' and derives 'k ⌈/⌉ r ≤ l+1'; second: 'sizeGrowthSum s ell = adjustedEarlierRankSum t ell + t ell' and assumes 'ell ≥ Nat.ceil (k / r)' and 'rankGrowthSum t ell = k - 1'.",
+        "why": "Equation (7) gives |S| ≥ Σ_{i<ℓ}(t_i+1)+t_ℓ, with equality only for the rank sum, and ℓ≥⌈k/r⌉ follows from the proper-subset last step with rk(S∪T)=k giving t_ℓ≤r-1; the second turns ≥ into = and assumes the derived rank/ceil facts.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-15T22:12:34Z"
      },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T22:12:34Z"
-   }
+     "previous_second_sha256": "384fedb69e110e731ce419a08602fc52627ae229b612422d5c9f1c9020adedcd",
+     "donor_second_sha256": "1e62978f2d28f25e65c77a7c1412cf2d97101f67f5ac7050f9ae3a5dc3320711",
+     "donor_proof_sha256": "fa03868f90cae1edea65cbfd457fbc738df2529f97933e1d1cc818a649f15757"
+    }
+   ]
   },
   "A3713.claim_44": {
    "id": "A3713.claim_44",
@@ -149992,7 +150100,16 @@
      "at": "2026-12-14T13:27:11Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3713s50.claim_1",
+     "user": "desk-ai",
+     "issue": 3713,
+     "module": "Sub.S3713s50",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [
     {
      "user": "tianhao2316-beep",
@@ -150026,42 +150143,49 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-14T21:31:19Z",
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1,
-    "again": true
-   },
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "ai_misformal": {
     "tries": 1
    },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "strong",
-      "model": "qwen4-max"
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3755.claim_50",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "Two places. (1) Field: first quantifies `∀ (K : Type) [Field K] [Fintype K]` (finite field), second `∀ (F : Type*) [Field F]` (any field, no finiteness). (2) Distance: first assumes and returns `isCode C d → exactDist C d` and `isCode D d ∧ exactDist D d`, where `exactDist d := distAtLeast C d ∧ ∃ x, x ≠ 0 ∧ (nz (enc C x)).card = d` (minimum distance exactly d); second assumes and returns only `has_dist F n k d pts` / `has_dist F (k' + (n - k)) k' d pts'`, i.e. `{i : Fin n | ∑ m, pts i m * x m ≠ 0}.ncard ≥ d` (distance at least d). Second also adds `k ≤ n`, which is harmless since full rank follows from its `has_info_loc`.",
+        "why": "The paper's objects are finite-field codes with a stated distance: \"Consider a linear $[n,k,d]_q$ code $\\mc{C}$\" over $\\F_q$, and \"A code $\\mc{C}$ is an $(r,d)$-code if it has information locality $r$ and distance $d$\" — so the (r,d)-property to be maintained is distance d, not merely ≥ d; only claim_50 keeps both the finite alphabet (`Fintype K`) and exact distance (`exactDist`), while claim_1 generalises to arbitrary fields and weakens distance to `≥ d` (Fact 2.1 is a misprinted fact, not a definition of distance, and cannot license that weakening).",
+        "provider": "strong",
+        "model": "qwen4-max"
+       },
+       {
+        "equivalent": false,
+        "matches": "second",
+        "difference": "First requires 'exactDist C d' and concludes 'exactDist D d', where exactDist adds '∃ x, x ≠ 0 ∧ (nz (enc C x)).card = d' to distAtLeast. Second requires and concludes only has_dist, meaning every nonzero x has weight ≥ d.",
+        "why": "The paper defines an (r,d)-code by information locality r and 'distance d', and its Fact states distance d is equivalent to '|S| ≤ n-d' for rank at most k-1, i.e. weight at least d with no equality case required. The second version follows that printed characterization; the first adds exactness.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-16T05:41:09Z",
+      "rule": 2
      },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-16T05:41:09Z",
-    "rule": 2
-   }
+     "previous_second_sha256": "f55b4451470ed033d8bda9785d1f33336f8db4c83610db4d288230996944896f",
+     "donor_second_sha256": "3bba8341e0d5709ddef1ab336d060ef96880b5922e9b383d796c7c7363a63253",
+     "donor_proof_sha256": "ee1b5bcb097d472b8d13c5ef6bc4e4655d0dc1a7febe01d38e9cb7fa7cdc175f"
+    }
+   ],
+   "second_redos": 2
   },
   "A3713.claim_51": {
    "id": "A3713.claim_51",
@@ -156923,7 +157047,16 @@
      "at": "2026-12-14T16:11:39Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3755s51.claim_1",
+     "user": "desk-ai",
+     "issue": 3755,
+     "module": "Sub.S3755s51",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -156939,38 +157072,45 @@
    "ai_second": {
     "tries": 1
    },
-   "second_redone": "2026-12-15T17:55:40Z",
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 3,
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "provider": "step",
-      "model": "step-5"
+   "second_redos": 4,
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3748.claim_51",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "equivalent": false,
+        "matches": "second",
+        "difference": "The conclusions differ: first requires `partition3 I L H ∧ I.card = k ∧ L.card = k/r ∧ H.card = d-2`, whereas second requires only the partition, disjointness, and locality conditions, with no cardinality equations. The hypotheses also differ: second adds `Function.Injective c` and `isSystematic c`, while first assumes `isCode C d` and `info C r` without systematicity.",
+        "why": "The opening section 5 statement concerns a systematic optimal code and asserts only a three-way partition with locality exactly r on I ∪ C' and greater than r on C''; it does not assert the three cardinality equations. The first formalization both drops systematicity and adds those cardinality conclusions, so it is not the same statement.",
+        "provider": "step",
+        "model": "step-5"
+       },
+       {
+        "equivalent": false,
+        "matches": "first",
+        "difference": "First defines recovery existentially and requires it in `info C r := rk C (shortSet C r) = k` with `isCode` containing `0 < d`, whereas second defines `loc c i := sInf {r : ℕ | ∃ R, i ∉ R ∧ R.card = r ∧ ∃ coeff, c i = ∑ j ∈ R, coeff j • c j}` with no positivity guard on `d`; thus an unrecoverable point gets `loc = 0` (`sInf ∅ = 0`) in second but is not in `shortSet` in first. Second also omits first's canonical sizes `I.card = k ∧ L.card = k/r ∧ H.card = d-2`.",
+        "why": "The paper's loc is an actual recovery size when one exists, and the canonical partition in section 5 has the sizes k, k/r, d-2; first encodes both. Second's sInf convention makes unrecoverable points spuriously have loc 0 ≤ r (e.g. [e1,e2,0] over F2 with k=2,r=d=1), so its hasInfoLoc holds while the loc=r/>r conclusion fails.",
+        "provider": "free",
+        "model": "meta/muse-ember-1.1:free"
+       }
+      ],
+      "at": "2026-12-15T20:02:08Z"
      },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "free",
-      "model": "meta/muse-ember-1.1:free"
-     }
-    ],
-    "at": "2026-12-15T20:02:08Z"
-   }
+     "previous_second_sha256": "3edf5fda208788a0f103b958cf90f7d536395bf8b217f688bc5e1e4b6f0693e0",
+     "donor_second_sha256": "dadb3ba2eb5106cbc2c19082cb888c5e610eb14608fcb448deb88fe4ab9ca9bf",
+     "donor_proof_sha256": "77c4d5a4401663e7eb7ee00bfac85b7310cb9b838f8b4432c0d2188fc6526a6e"
+    }
+   ]
   },
   "A3755.claim_52": {
    "id": "A3755.claim_52",
@@ -161060,7 +161200,16 @@
      "at": "2026-12-14T19:24:04Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3770s52.claim_1",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s52",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -161086,13 +161235,13 @@
    },
    "second_redone": "2026-12-14T22:03:35Z",
    "ai_equiv": {
-    "tries": 3
+    "tries": 4
    },
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "equiv_rescued": "2026-12-16T03:03:53Z",
    "ai_differ": {
@@ -161263,7 +161412,16 @@
      "at": "2026-12-14T18:28:19Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3770s55.claim_1",
+     "user": "desk-ai",
+     "issue": 3770,
+     "module": "Sub.S3770s55",
+     "at": "2026-12-18T14:49:42Z",
+     "nv": true
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -161277,42 +161435,48 @@
    "frozen_at": "2026-12-14T18:28:19Z",
    "severity": "实质性",
    "ai_second": {
-    "tries": 3
+    "tries": 1
    },
-   "second_redone": "2026-12-16T03:03:53Z",
+   "second_redone": "2026-12-18T14:49:40Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
-   "second_redos": 2,
-   "ai_equiv": {
-    "tries": 4
-   },
-   "ai_differ": {
-    "tries": 4,
-    "error": "HTTP 404 free: {\"error\":{\"message\":\"meta/muse-ember-1.1:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"user_3GkYZfuAElQ8RXuitdyX3fKtKPa\"}"
-   },
-   "differ": {
-    "outcome": "unclear",
-    "verdicts": [
-     {
-      "equivalent": true,
-      "matches": "first",
-      "provider": "antigravity-hydrogen",
-      "model": "gemini-4-hydrogen"
+   "second_redos": 3,
+   "second_replacement_history": [
+    {
+     "at": "2026-12-18T14:49:40Z",
+     "donor": "A3649.claim_55",
+     "previous_differ": {
+      "outcome": "unclear",
+      "verdicts": [
+       {
+        "difference": "Audit.A3770.claim_55 directly states the 4-part equality chain in printed (9) for every vertex u (∑_{v ∈ A} (d(v) - k - 1) = ∑_{v ∈ A} |Γ(v) ∩ B| = e(A, B) = ∑_{v ∈ A} |Γ(v) ∩ A| = (n - d(u) - 1)l), whereas Audit.A3770s55.claim_1 states the downstream conclusions of that case in Theorem 3(ii) (Δ^2 - Δ(k - l + 1) > l(n - 1), k common neighbors for adjacent pairs, and l common neighbors for distinct non-adjacent pairs) rather than the equality in (9) itself.",
+        "equivalent": true,
+        "matches": "first",
+        "why": "Under the shared hypotheses (connected graph G on n vertices, 0 ≤ k ≤ l, no B_{k+1} and no K_{2,l+1}, μ(G) = (k - l + 1 + √((k - l + 1)^2 + 4l(n - 1)))/2 < Δ(G)), both propositions are logically equivalent: equality in (9) for all u forces |Γ(v) ∩ A| = k for every v ∈ A and |Γ(w) ∩ A| = l for every w ∈ B, and μ(G) = rootC < Δ(G) forces Δ^2 - Δ(k - l + 1) > l(n - 1), and conversely. However, only Audit.A3770 (first) directly formalizes equality in the printed (9) on p. 7 (equation \\ref{in5} in the LaTeX source), whereas Audit.A3770s55 (second) formalizes the resulting common-neighbor and degree-quadratic conclusion.",
+        "provider": "antigravity-hydrogen",
+        "model": "gemini-4-hydrogen"
+       },
+       {
+        "difference": "`Audit.A3770.claim_55` (first) is false while `Audit.A3770s55.claim_1` (second) is true, and they formalize different statements from the Proof of Theorem 3. Specifically: (1) Under the hypotheses $0 \\le k \\le l$, no $B_{k+1}$, no $K_{2,l+1}$, $G$ connected, and $\\mu(G) = (k - l + 1 + \\sqrt{(k - l + 1)^2 + 4l(n-1)})/2 < \\Delta(G)$, `Audit.A3770.claim_55` asserts that for every vertex $u$, all five terms of the printed equation (9) are equal, including the misprinted fourth term $\\sum_{v \\in A} |\\Gamma(v) \\cap A|$ (`∑ v ∈ A, ((G.neighborFinset v ∩ A).card : ℝ)`) instead of $\\sum_{v \\in B} |\\Gamma(v) \\cap A|$. Because of this misprint, `claim_55` is falsified by e.g. the star $K_{1,3}$ ($n=4, k=0, l=1, \\mu=\\sqrt{3} < 3 = \\Delta$) at a leaf $u$, where $e(A, B) = (n - d(u) - 1)l = 2$ while $\\sum_{v \\in A} |\\Gamma(v) \\cap A| = 0$. (2) `Audit.A3770s55.claim_1` does not formalize equality in (9) at all; instead it concludes $\\Delta^2 - \\Delta(k - l + 1) > l(n - 1)$ and that every two adjacent vertices have $k$ common neighbors while every two distinct non-adjacent vertices have $l$ common neighbors, which is true.",
+        "equivalent": false,
+        "matches": "first",
+        "why": "Under the rule that the printed text (including misprints) is standard, `Audit.A3770` (`claim_55`) matches the target \"(Theorem 3 proof, equality in the printed (9), p. 7)\" in `/Users/zaixi/.gemini/antigravity/brain/70f463df-acf0-4c81-b206-d716091fe575/scratch/papers/math_0612461.txt` (lines 181–187, 491–514, 544–563): under the hypotheses of Theorem 3, connectedness, and $\\mu = (k-l+1+\\sqrt{(k-l+1)^2+4l(n-1)})/2 < \\Delta$, it asserts for every vertex $u$ the chain of equalities across all five expressions in printed equation (9) (`\\label{in5}`), faithfully reproducing $\\sum_{v\\in A}(d(v)-k-1) = \\sum_{v\\in A}|\\Gamma(v)\\cap B| = e(A,B) = \\sum_{v\\in A}|\\Gamma(v)\\cap A| = (n-d(u)-1)l$ (including the printed `v \\in A` misprint in the fourth term) with no added unstated hypotheses (`Nonempty V` is already implied by `G.Connected`). `Audit.A3770s55` (`claim_1`) omits equality in (9) altogether and instead formalizes the surrounding conclusions in lines 558 and 562–563 ($\\Delta^2 - \\Delta(k-l+1) > l(n-1)$ and the common-neighbor counts $k$ and $l$).",
+        "provider": "antigravity-pro",
+        "model": "gemini-4-pro"
+       }
+      ],
+      "at": "2026-12-16T15:11:44Z",
+      "rule": 2
      },
-     {
-      "equivalent": false,
-      "matches": "first",
-      "provider": "antigravity-pro",
-      "model": "gemini-4-pro"
-     }
-    ],
-    "at": "2026-12-16T15:11:44Z",
-    "rule": 2
-   }
+     "previous_second_sha256": "48b33a9dfcc3e216d73ffaf54ff50571e58a23b9d3b0fc5bb21fbae466f4985f",
+     "donor_second_sha256": "0bd799780289669226a9ec5d03e37be2bfeadc1028a63bc9b8644d37257d7094",
+     "donor_proof_sha256": "a973bdcd49261b6dab37b31799520f4e73029fa773fd12fd565aec9f7caaaded"
+    }
+   ]
   },
   "A3770.claim_56": {
    "id": "A3770.claim_56",
@@ -187934,7 +188098,6 @@
    "A3348s54",
    "A3334s41",
    "A3313s77",
-   "A3222s27",
    "A3279s3",
    "A3279s5",
    "A3279s6",
@@ -188128,7 +188291,6 @@
    "A3591",
    "A3590",
    "A3592",
-   "A3336s86",
    "A3459s8",
    "A3593",
    "A3594",
@@ -188350,7 +188512,6 @@
    "A1744s1",
    "A3759s12",
    "A3588s26",
-   "A3588s86",
    "A3225s26",
    "A3225s27",
    "A2741s17",
@@ -188598,7 +188759,6 @@
    "A3348s93",
    "A3348s95",
    "A3816s69",
-   "A3713s50",
    "A3348s21",
    "A3348s24",
    "A3348s25",
@@ -189195,9 +189355,7 @@
    "A3528s12",
    "A3492s8",
    "A3829s3",
-   "A3791s9",
    "A3777s8",
-   "A3759s9",
    "A3728s29",
    "A3635s21",
    "A3473s16",
@@ -189210,24 +189368,17 @@
    "A3918s12",
    "A3828s19",
    "A3806s39",
-   "A3791s51",
-   "A3759s51",
    "A3319s4",
    "A3526s6",
    "A3790s13",
    "A3757s50",
    "A3636s21",
    "A3559s2",
-   "A3348s56",
    "A3829s7",
    "A3816s2",
-   "A3713s43",
    "A3633s10",
    "A3473s20",
    "A3420s18",
-   "A3835s55",
-   "A3806s9",
-   "A3789s50",
    "A3701s50",
    "A3558s6",
    "A3808s11",
@@ -189236,8 +189387,6 @@
    "A3471s8",
    "A3348s86",
    "A3808s20",
-   "A3805s50",
-   "A3755s51",
    "A3696s8",
    "A2897s24",
    "A3504s4",
@@ -189250,7 +189399,6 @@
    "A3713s1",
    "A3308s11",
    "A3306s19",
-   "A3269s57",
    "A3475s7",
    "A3551s2",
    "A3513s7",
@@ -189261,8 +189409,6 @@
    "A3461s2",
    "A3828s22",
    "A3806s50",
-   "A3761s50",
-   "A3663s51",
    "A3491s7",
    "A3465s15",
    "A3443s29",
@@ -189272,13 +189418,10 @@
    "A3663s9",
    "A3555s1",
    "A3490s13",
-   "A3348s48",
    "A3311s3",
    "A3306s18",
    "A3835s25",
-   "A3759s50",
    "A3424s6",
-   "A3829s6",
    "A3775s6",
    "A3637s26",
    "A3489s27",
@@ -189288,7 +189431,6 @@
    "A3775s8",
    "A3680s39",
    "A3922s12",
-   "A3791s43",
    "A3774s7",
    "A3473s11",
    "A3331s28",
@@ -189296,7 +189438,6 @@
    "A3454s1",
    "A3832s3",
    "A3774s8",
-   "A3358s31",
    "A3331s33",
    "A3454s14",
    "A3422s13",
@@ -189342,7 +189483,6 @@
    "A3672s5",
    "A3443s33",
    "A3422s18",
-   "A3858s1",
    "A3351s16",
    "A2693s8",
    "A3787s7",
@@ -189457,13 +189597,11 @@
    "A3490s19",
    "A3443s37",
    "A3837s14",
-   "A3805s15",
    "A3757s14",
    "A3424s14",
    "A3748s41",
    "A3561s9",
    "A3461s1",
-   "A3308s25",
    "A3235s53",
    "A3672s10",
    "A3538s1",
@@ -189563,7 +189701,6 @@
    "A3560s1",
    "A3537s2",
    "A3730s1",
-   "A3348s97",
    "A3244s68",
    "A3132s8",
    "A1994s1",
@@ -189801,7 +189938,6 @@
    "A4292s10",
    "A4292s11",
    "A4292s12",
-   "A3591s65",
    "A3835s24",
    "A3491s11",
    "A3485s19",
@@ -190125,7 +190261,6 @@
    "A3076s1",
    "A3075s1",
    "A3069s7",
-   "A3770s55",
    "A3081s35",
    "A2670s8",
    "A3422s14",
@@ -191534,7 +191669,36 @@
    "A7292",
    "A7294",
    "A7295",
-   "A7296"
+   "A7296",
+   "A3829s6",
+   "A3858s1",
+   "A3835s55",
+   "A3806s9",
+   "A3805s15",
+   "A3805s50",
+   "A3791s43",
+   "A3791s51",
+   "A3791s9",
+   "A3789s50",
+   "A3770s55",
+   "A3761s50",
+   "A3759s50",
+   "A3759s51",
+   "A3759s9",
+   "A3755s51",
+   "A3713s43",
+   "A3713s50",
+   "A3663s51",
+   "A3591s65",
+   "A3588s86",
+   "A3358s31",
+   "A3348s48",
+   "A3348s56",
+   "A3348s97",
+   "A3336s86",
+   "A3308s25",
+   "A3269s57",
+   "A3222s27"
   ],
   "claims": [
    "A1504.claim_1",
@@ -198769,7 +198933,6 @@
    "A3348s54.claim_1",
    "A3334s41.claim_1",
    "A3313s77.claim_1",
-   "A3222s27.claim_1",
    "A3279s3.claim_1",
    "A3279s5.claim_1",
    "A3279s6.claim_1",
@@ -200483,7 +200646,6 @@
    "A3592.claim_79",
    "A3592.claim_80",
    "A3592.claim_81",
-   "A3336s86.claim_1",
    "A3459s8.claim_1",
    "A3593.claim_1",
    "A3593.claim_2",
@@ -202443,7 +202605,6 @@
    "A3306s84.claim_1",
    "A3759s12.claim_1",
    "A3588s26.claim_1",
-   "A3588s86.claim_1",
    "A3225s26.claim_1",
    "A3225s27.claim_1",
    "A2741s17.claim_1",
@@ -203862,7 +204023,6 @@
    "A3348s93.claim_1",
    "A3348s95.claim_1",
    "A3816s69.claim_1",
-   "A3713s50.claim_1",
    "A3348s21.claim_1",
    "A3348s24.claim_1",
    "A3348s25.claim_1",
@@ -206259,9 +206419,7 @@
    "A3528s12.claim_1",
    "A3492s8.claim_1",
    "A3829s3.claim_1",
-   "A3791s9.claim_1",
    "A3777s8.claim_1",
-   "A3759s9.claim_1",
    "A3728s29.claim_1",
    "A3635s21.claim_1",
    "A3473s16.claim_1",
@@ -206274,24 +206432,17 @@
    "A3918s12.claim_1",
    "A3828s19.claim_1",
    "A3806s39.claim_1",
-   "A3791s51.claim_1",
-   "A3759s51.claim_1",
    "A3319s4.claim_1",
    "A3526s6.claim_1",
    "A3790s13.claim_1",
    "A3757s50.claim_1",
    "A3636s21.claim_1",
    "A3559s2.claim_1",
-   "A3348s56.claim_1",
    "A3829s7.claim_1",
    "A3816s2.claim_1",
-   "A3713s43.claim_1",
    "A3633s10.claim_1",
    "A3473s20.claim_1",
    "A3420s18.claim_1",
-   "A3835s55.claim_1",
-   "A3806s9.claim_1",
-   "A3789s50.claim_1",
    "A3701s50.claim_1",
    "A3558s6.claim_1",
    "A3808s11.claim_1",
@@ -206300,8 +206451,6 @@
    "A3471s8.claim_1",
    "A3348s86.claim_1",
    "A3808s20.claim_1",
-   "A3805s50.claim_1",
-   "A3755s51.claim_1",
    "A3696s8.claim_1",
    "A2897s24.claim_1",
    "A3504s4.claim_1",
@@ -206314,7 +206463,6 @@
    "A3713s1.claim_1",
    "A3308s11.claim_1",
    "A3306s19.claim_1",
-   "A3269s57.claim_1",
    "A3475s7.claim_1",
    "A3551s2.claim_1",
    "A3513s7.claim_1",
@@ -206325,8 +206473,6 @@
    "A3461s2.claim_1",
    "A3828s22.claim_1",
    "A3806s50.claim_1",
-   "A3761s50.claim_1",
-   "A3663s51.claim_1",
    "A3491s7.claim_1",
    "A3465s15.claim_1",
    "A3443s29.claim_1",
@@ -206336,13 +206482,10 @@
    "A3663s9.claim_1",
    "A3555s1.claim_1",
    "A3490s13.claim_1",
-   "A3348s48.claim_1",
    "A3311s3.claim_1",
    "A3306s18.claim_1",
    "A3835s25.claim_1",
-   "A3759s50.claim_1",
    "A3424s6.claim_1",
-   "A3829s6.claim_1",
    "A3775s6.claim_1",
    "A3637s26.claim_1",
    "A3489s27.claim_1",
@@ -206352,7 +206495,6 @@
    "A3775s8.claim_1",
    "A3680s39.claim_1",
    "A3922s12.claim_1",
-   "A3791s43.claim_1",
    "A3774s7.claim_1",
    "A3473s11.claim_1",
    "A3331s28.claim_1",
@@ -206360,7 +206502,6 @@
    "A3454s1.claim_1",
    "A3832s3.claim_1",
    "A3774s8.claim_1",
-   "A3358s31.claim_1",
    "A3331s33.claim_1",
    "A3454s14.claim_1",
    "A3422s13.claim_1",
@@ -206514,7 +206655,6 @@
    "A3672s5.claim_1",
    "A3443s33.claim_1",
    "A3422s18.claim_1",
-   "A3858s1.claim_1",
    "A3351s16.claim_1",
    "A2693s8.claim_1",
    "A3787s7.claim_1",
@@ -206750,13 +206890,11 @@
    "A3490s19.claim_1",
    "A3443s37.claim_1",
    "A3837s14.claim_1",
-   "A3805s15.claim_1",
    "A3757s14.claim_1",
    "A3424s14.claim_1",
    "A3748s41.claim_1",
    "A3561s9.claim_1",
    "A3461s1.claim_1",
-   "A3308s25.claim_1",
    "A3235s53.claim_1",
    "A3672s10.claim_1",
    "A3538s1.claim_1",
@@ -206933,7 +207071,6 @@
    "A3560s1.claim_1",
    "A3537s2.claim_1",
    "A3730s1.claim_1",
-   "A3348s97.claim_1",
    "A3244s68.claim_1",
    "A3132s8.claim_1",
    "A1994s1.claim_1",
@@ -207570,7 +207707,6 @@
    "A4292s10.claim_1",
    "A4292s11.claim_1",
    "A4292s12.claim_1",
-   "A3591s65.claim_1",
    "A3835s24.claim_1",
    "A3491s11.claim_1",
    "A3485s19.claim_1",
@@ -208039,7 +208175,6 @@
    "A3076s1.claim_1",
    "A3075s1.claim_1",
    "A3069s7.claim_1",
-   "A3770s55.claim_1",
    "A3081s35.claim_1",
    "A2670s8.claim_1",
    "A3422s14.claim_1",
@@ -212359,7 +212494,36 @@
    "A7296.claim_17",
    "A7296.claim_18",
    "A7296.claim_19",
-   "A7296.claim_20"
+   "A7296.claim_20",
+   "A3829s6.claim_1",
+   "A3858s1.claim_1",
+   "A3835s55.claim_1",
+   "A3806s9.claim_1",
+   "A3805s15.claim_1",
+   "A3805s50.claim_1",
+   "A3791s43.claim_1",
+   "A3791s51.claim_1",
+   "A3791s9.claim_1",
+   "A3789s50.claim_1",
+   "A3770s55.claim_1",
+   "A3761s50.claim_1",
+   "A3759s50.claim_1",
+   "A3759s51.claim_1",
+   "A3759s9.claim_1",
+   "A3755s51.claim_1",
+   "A3713s43.claim_1",
+   "A3713s50.claim_1",
+   "A3663s51.claim_1",
+   "A3591s65.claim_1",
+   "A3588s86.claim_1",
+   "A3358s31.claim_1",
+   "A3348s48.claim_1",
+   "A3348s56.claim_1",
+   "A3348s97.claim_1",
+   "A3336s86.claim_1",
+   "A3308s25.claim_1",
+   "A3269s57.claim_1",
+   "A3222s27.claim_1"
   ]
  }
 }

@@ -4,32 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3761s50
 
-def ReachWithin (V : Type) (G : SimpleGraph V) : Nat → V → Set V
-  | 0, w => {w}
-  | n + 1, w =>
-      ReachWithin V G n w ∪ {v | ∃ u ∈ ReachWithin V G n w, G.Adj u v}
+open SimpleGraph
 
-def DistanceLayer (V : Type) (G : SimpleGraph V) (w : V) (k : Nat) : Set V :=
-  if h : k = 0 then
-    {w}
-  else
-    ReachWithin V G k w \ ReachWithin V G (k - 1) w
+def colorParts {V : Type} (G : SimpleGraph V) (A B : Finset V) : Prop :=
+  (∀ z : V, z ∈ A ∨ z ∈ B) ∧ (∀ z ∈ A, z ∉ B) ∧
+  ∀ x y : V, G.Adj x y → (x ∈ A ∧ y ∈ B) ∨ (x ∈ B ∧ y ∈ A)
 
-def PaperBipartite (V : Type) (G : SimpleGraph V) : Prop :=
-  ∃ A B : Set V,
-    Disjoint A B ∧
-    A ∪ B = Set.univ ∧
-    ∀ ⦃u v⦄, G.Adj u v → (u ∈ A ∧ v ∈ B) ∨ (u ∈ B ∧ v ∈ A)
+def distanceLayer {V : Type} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
+  {z | G.dist w z = k}
 
-def ConnectedFrom (V : Type) (G : SimpleGraph V) (w : V) : Prop :=
-  ∀ v, ∃ k, v ∈ ReachWithin V G k w
+noncomputable def valence {V : Type} (G : SimpleGraph V) (z : V) : ℕ :=
+  (G.neighborSet z).ncard
 
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (V : Type) (G : SimpleGraph V) (w : V) (k : Nat),
-    PaperBipartite V G →
-    ConnectedFrom V G w →
-    1 ≤ k →
-    DistanceLayer V G w k =
-      {v : V | G.neighborSet v ⊆ DistanceLayer V G w (k - 1)}
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (A B : Finset V) (w : V), colorParts G A B → w ∈ A → G.Connected →
+    (∀ z, valence G z ≤ valence G w) →
+      ∀ (k : ℕ) (z : V), z ∈ distanceLayer G w (k + 1) ↔
+        G.neighborSet z ⊆ distanceLayer G w k
 
 end Audit.A3761s50

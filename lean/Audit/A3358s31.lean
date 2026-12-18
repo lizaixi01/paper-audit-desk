@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Real.Basic
+import Mathlib.Data.Fintype.Basic
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -6,80 +9,85 @@ namespace Audit.A3358s31
 
 open scoped BigOperators
 
-noncomputable def paperDot {n : ℕ} (v w : Fin n → ℝ) : ℝ :=
-  ∑ i, v i * w i
+abbrev Observation (n : ℕ) := Fin n → ℝ
+abbrev Predictors (n m : ℕ) := Fin m → Observation n
 
-noncomputable def paperDesign {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (s : Fin m → ℝ) (j : Fin m) : Fin n → ℝ :=
-  fun t => s j * X j t
+def innerSum {n : ℕ} (u v : Observation n) : ℝ :=
+  ∑ i, u i * v i
 
-noncomputable def paperGram {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (A : Finset (Fin m)) (s : Fin m → ℝ) : Matrix A A ℝ :=
-  fun i j => paperDot (paperDesign X s i) (paperDesign X s j)
+def fitted {n m : ℕ} (X : Predictors n m) (β : Observation m) : Observation n :=
+  fun i => ∑ j, β j * X j i
 
-noncomputable def paperA {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (A : Finset (Fin m)) (s : Fin m → ℝ) : ℝ :=
-  1 / Real.sqrt (∑ i : A, ∑ j : A, (paperGram X A s)⁻¹ i j)
+def signedColumns {n m : ℕ} (X : Predictors n m) (s : Observation m) : Predictors n m :=
+  fun j i => s j * X j i
 
-noncomputable def paperWeight {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (A : Finset (Fin m)) (s : Fin m → ℝ) (i : A) : ℝ :=
-  paperA X A s * ∑ j : A, (paperGram X A s)⁻¹ i j
+def direction {n m : ℕ} (X : Predictors n m) (s z : Observation m) (a : ℝ) : Observation n :=
+  fitted (signedColumns X s) (fun j => a * z j)
 
-noncomputable def paperU {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (A : Finset (Fin m)) (s : Fin m → ℝ) : Fin n → ℝ :=
-  fun t => ∑ i : A, paperWeight X A s i * paperDesign X s i t
+def along {n : ℕ} (μ : Observation n) (γ : ℝ) (u : Observation n) : Observation n :=
+  fun i => μ i + γ * u i
 
-noncomputable def paperCorrelation {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y μ : Fin n → ℝ) (j : Fin m) : ℝ :=
-  paperDot (X j) (y - μ)
+def correlation {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (j : Fin m) : ℝ :=
+  innerSum (X j) (y - μ)
 
-noncomputable def paperMaxCorrelation {n m : ℕ}
-    (X : Fin m → Fin n → ℝ) (y μ : Fin n → ℝ) : ℝ :=
-  sSup (Set.range (fun j => |paperCorrelation X y μ j|))
+def standardized {n m : ℕ} (X : Predictors n m) : Prop :=
+  (∀ j, (∑ i, X j i) = 0 ∧ innerSum (X j) (X j) = 1) ∧
+    (∀ β, fitted X β = 0 → β = 0)
 
-noncomputable def paperInner {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (A : Finset (Fin m)) (s : Fin m → ℝ) (j : Fin m) : ℝ :=
-  paperDot (X j) (paperU X A s)
+def active {n m : ℕ} (X : Predictors n m) (y μ : Observation n) (J : Finset (Fin m))
+    (s z : Observation m) (c a : ℝ) : Prop :=
+  0 < c ∧ J.Nonempty ∧ 0 < a ∧
+    (∀ j ∈ J, correlation X y μ j = s j * c) ∧
+    (∀ j, j ∉ J → |correlation X y μ j| < c) ∧
+    (∀ j ∈ J, s j = 1 ∨ s j = -1) ∧
+    (∀ j, j ∉ J → z j = 0) ∧
+    (∀ j ∈ J, innerSum (signedColumns X s j) (fitted (signedColumns X s) z) = 1) ∧
+    a ^ 2 * (∑ j, z j) = 1
 
-noncomputable def paperCandidates {n m : ℕ} (X : Fin m → Fin n → ℝ)
-    (y μ : Fin n → ℝ) (A : Finset (Fin m)) (s : Fin m → ℝ) : Set ℝ :=
-  {r | ∃ j : Fin m, j ∉ A ∧
-    ((0 < r ∧ r = (paperMaxCorrelation X y μ - paperCorrelation X y μ j) /
-        (paperA X A s - paperInner X A s j)) ∨
-     (0 < r ∧ r = (paperMaxCorrelation X y μ + paperCorrelation X y μ j) /
-        (paperA X A s + paperInner X A s j)))}
+def meetingTimes {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a : ℝ) : Set ℝ :=
+  {t | 0 < t ∧ ∃ j, j ∉ J ∧
+    (t * (a - innerSum (X j) u) = c - correlation X y μ j ∨
+     t * (a + innerSum (X j) u) = c + correlation X y μ j)}
 
+def chosenStep {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (c a γ : ℝ) : Prop :=
+  (J ≠ Finset.univ ∧ IsLeast (meetingTimes X y μ u J c a) γ) ∨
+    (J = Finset.univ ∧ γ = c / a)
+
+inductive Reached {n m : ℕ} (X : Predictors n m) (y : Observation n) :
+    ℕ → Observation n → Prop
+  | zero : Reached X y 0 0
+  | advance {j : ℕ} {μ : Observation n} {J : Finset (Fin m)} {s z : Observation m}
+      {c a γ : ℝ} (before : Reached X y j μ) (atKnot : active X y μ J s z c a)
+      (step : chosenStep X y μ (direction X s z a) J c a γ) :
+      Reached X y (j + 1) (along μ γ (direction X s z a))
+
+
+
+def earliestJoin {n m : ℕ} (X : Predictors n m) (y μ u : Observation n)
+    (J : Finset (Fin m)) (γ : ℝ) : Prop :=
+  IsLeast {t : ℝ | 0 < t ∧ ∃ j, j ∉ J ∧
+    ∀ l, |correlation X y (along μ t u) l| ≤ |correlation X y (along μ t u) j|} γ
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n m : ℕ) (X : Fin m → Fin n → ℝ) (y μ : Fin n → ℝ)
-    (A : Finset (Fin m)) (s : Fin m → ℝ),
-    (∑ i, y i = 0) →
-    (∀ j : Fin m, ∑ i, X j i = 0) →
-    (∀ j : Fin m, ∑ i, (X j i) ^ 2 = 1) →
-    LinearIndependent ℝ X →
-    (∀ j : Fin m, j ∈ A ↔
-      |paperCorrelation X y μ j| = paperMaxCorrelation X y μ) →
-    (∀ j : Fin m, j ∈ A → s j = Real.sign (paperCorrelation X y μ j)) →
-    (paperCandidates X y μ A s).Nonempty →
-    let Ĉ := paperMaxCorrelation X y μ
-    let c := paperCorrelation X y μ
-    let AA := paperA X A s
-    let a := paperInner X A s
-    let u := paperU X A s
-    let γ := sInf (paperCandidates X y μ A s)
-    let cγ := fun (g : ℝ) (j : Fin m) => c j - g * a j
-    let joining := {g : ℝ | 0 < g ∧
-      ∃ j : Fin m, j ∉ A ∧ |cγ g j| = Ĉ - g * AA}
-    (∀ j : Fin m, j ∉ A →
-      (AA - a j ≠ 0 →
-        cγ ((Ĉ - c j) / (AA - a j)) j = Ĉ - ((Ĉ - c j) / (AA - a j)) * AA) ∧
-      (AA + a j ≠ 0 →
-        -cγ ((Ĉ + c j) / (AA + a j)) j = Ĉ - ((Ĉ + c j) / (AA + a j)) * AA)) ∧
-    IsLeast joining γ ∧
-    (∃ jh : Fin m, jh ∉ A ∧
-      ((AA - a jh ≠ 0 ∧ γ = (Ĉ - c jh) / (AA - a jh)) ∨
-       (AA + a jh ≠ 0 ∧ γ = (Ĉ + c jh) / (AA + a jh))) ∧
-      |cγ γ jh| = Ĉ - γ * AA ∧
-      paperMaxCorrelation X y (μ + γ • u) = Ĉ - γ * AA) ∧
-    paperMaxCorrelation X y (μ + γ • u) = Ĉ - γ * AA
+  ∀ (n m : ℕ) (X : Predictors n m) (y : Observation n),
+    standardized X → (∑ i, y i) = 0 →
+    ∀ (k : ℕ) (μ : Observation n) (J : Finset (Fin m)) (s z : Observation m)
+      (c a γ : ℝ),
+      Reached X y k μ → active X y μ J s z c a → J ≠ Finset.univ →
+      let u := direction X s z a
+      chosenStep X y μ u J c a γ →
+        (∀ j, j ∉ J → ∀ σ : ℝ, |σ| = 1 → a - σ * innerSum (X j) u ≠ 0 →
+          let t := (c - σ * correlation X y μ j)/(a - σ * innerSum (X j) u)
+          σ * correlation X y (along μ t u) j = c - t*a) ∧
+        earliestJoin X y μ u J γ ∧
+        (∀ l, |correlation X y (along μ γ u) l| ≤ c - γ*a) ∧
+        (∃ l, |correlation X y (along μ γ u) l| = c - γ*a) ∧
+        ∀ j, j ∉ J →
+          (γ * (a-innerSum (X j) u) = c - correlation X y μ j ∨
+           γ * (a+innerSum (X j) u) = c + correlation X y μ j) →
+          ∀ l, |correlation X y (along μ γ u) l| = c - γ*a ↔ l ∈ insert j J
 
 end Audit.A3358s31

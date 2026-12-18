@@ -4,48 +4,58 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3770s55
 
-open Matrix SimpleGraph
+open Finset Matrix SimpleGraph
 
-/-- Adjacency matrix of a simple graph on a finite vertex type. -/
-noncomputable def adjMatrix {V : Type*} [Fintype V] (G : SimpleGraph V) : Matrix V V ℝ :=
-  Matrix.of fun i j => @ite ℝ _ (Classical.propDecidable (G.Adj i j)) 1 0
+def joinedPages (joined : Bool) (t : ℕ) : SimpleGraph (Bool ⊕ Fin t) where
+  Adj u v := match u, v with
+    | .inl i, .inl j => joined = true ∧ i ≠ j
+    | .inr _, .inr _ => False
+    | _, _ => True
+  symm := by
+    constructor
+    intro u v h
+    cases u <;> cases v
+    · exact ⟨h.1,Ne.symm h.2⟩
+    · exact h
+    · exact h
+    · exact h
+  loopless := by
+    constructor
+    intro v
+    cases v with
+    | inl i => exact fun h => h.2 rfl
+    | inr i => exact id
 
-/-- Maximum eigenvalue of the adjacency matrix. -/
-noncomputable def mu {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup {x : ℝ | ∃ v : V → ℝ, v ≠ 0 ∧ ∀ i : V, ∑ j : V, adjMatrix G i j * v j = x * v i}
+noncomputable def crossEdges {V : Type} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V) : ℝ :=
+  ∑ v ∈ B, ∑ u ∈ A, if G.Adj u v then 1 else 0
 
-/-- Degree of a vertex. -/
-noncomputable def deg {V : Type*} [Fintype V] (G : SimpleGraph V) (u : V) : ℕ :=
-  {w | G.Adj u w}.ncard
+def outside {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (u : V) : Finset V :=
+  univ \ insert u (G.neighborFinset u)
 
-/-- Maximum degree of a graph. -/
-noncomputable def maxDeg {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
-  Finset.sup Finset.univ (deg G)
+noncomputable def topEigenvalue {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
+  univ.sup' univ_nonempty (G.isHermitian_adjMatrix ℝ).eigenvalues
 
-/-- Number of common neighbors of u and v. -/
-noncomputable def commonNbrs {V : Type*} [Fintype V] (G : SimpleGraph V) (u v : V) : ℕ :=
-  {w | G.Adj u w ∧ G.Adj v w}.ncard
-
-/-- G contains no B_{k+1}: no (k+1) triangles sharing an edge. -/
-def bookFree {V : Type*} [Fintype V] (G : SimpleGraph V) (k : ℕ) : Prop :=
-  ∀ u v : V, ¬ (G.Adj u v ∧ k + 1 ≤ commonNbrs G u v)
-
-/-- G contains no K_{2, l+1}. -/
-def noK2 {V : Type*} [Fintype V] (G : SimpleGraph V) (l : ℕ) : Prop :=
-  ∀ u v : V, u ≠ v → ¬ (l + 1 ≤ commonNbrs G u v)
-
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (n k l : ℕ) (V : Type) (_ : Fintype V),
-    Fintype.card V = n →
-    k ≤ l →
-    ∀ G : SimpleGraph V,
-      G.Connected →
-      bookFree G k →
-      noK2 G l →
-      mu G = ((k : ℝ) - l + 1 + Real.sqrt (((k : ℝ) - l + 1) ^ 2 + 4 * l * (n - 1))) / 2 →
-      mu G < (maxDeg G : ℝ) →
-      (maxDeg G : ℝ) ^ 2 - (maxDeg G : ℝ) * ((k : ℝ) - l + 1) > l * ((n : ℝ) - 1) ∧
-        (∀ u v : V, G.Adj u v → commonNbrs G u v = k) ∧
-        ∀ u v : V, ¬ G.Adj u v → u ≠ v → commonNbrs G u v = l
+  ∀ (V : Type) [Fintype V] [Nonempty V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k l : ℕ), k ≤ l → G.Connected →
+    ¬ (joinedPages true (k + 1)).IsContained G →
+    ¬ (joinedPages false (l + 1)).IsContained G →
+    let n : ℝ := Fintype.card V
+    let a := (k : ℝ) + 1 - l
+    let b := (n - 1) * l
+    let r := (a + Real.sqrt (a ^ 2 + 4 * b)) / 2
+    topEigenvalue G = r → r < (G.maxDegree : ℝ) →
+    ∀ u : V,
+      let A := G.neighborFinset u
+      let B := outside G u
+      let e := crossEdges G A B
+      (∑ v ∈ A, ((G.degree v : ℝ) - k - 1)) = e ∧
+      (∑ v ∈ A, ((G.neighborFinset v ∩ B).card : ℝ)) = e ∧
+      (∑ v ∈ A, ((G.neighborFinset v ∩ A).card : ℝ)) = e ∧
+      e = (n - (G.degree u : ℝ) - 1) * l
 
 end Audit.A3770s55

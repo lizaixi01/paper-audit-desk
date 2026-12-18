@@ -4,21 +4,24 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 namespace Audit.A3805s50
 
-universe u
+open SimpleGraph
 
-noncomputable def walkDistance {V : Type u} (G : SimpleGraph V) (w v : V) : ℕ :=
-  sInf {n : ℕ | ∃ p : G.Walk w v, p.length = n}
+def colorParts {V : Type} (G : SimpleGraph V) (A B : Finset V) : Prop :=
+  (∀ z : V, z ∈ A ∨ z ∈ B) ∧ (∀ z ∈ A, z ∉ B) ∧
+  ∀ x y : V, G.Adj x y → (x ∈ A ∧ y ∈ B) ∨ (x ∈ B ∧ y ∈ A)
 
-def levelSet {V : Type u} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
-  {v | walkDistance G w v = k}
+def distanceLayer {V : Type} (G : SimpleGraph V) (w : V) (k : ℕ) : Set V :=
+  {z | G.dist w z = k}
 
+noncomputable def valence {V : Type} (G : SimpleGraph V) (z : V) : ℕ :=
+  (G.neighborSet z).ncard
+
+set_option maxHeartbeats 100000 in
 def claim_1 : Prop :=
-  ∀ (V : Type u) [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (w : V),
-    G.Connected → G.IsBipartite →
-    ∀ k : ℕ, 1 ≤ k →
-      levelSet G w k =
-        {v | G.neighborSet v ⊆ levelSet G w (k - 1)}
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (A B : Finset V) (w : V), colorParts G A B → w ∈ A → G.Connected →
+    (∀ z, valence G z ≤ valence G w) →
+      ∀ (k : ℕ) (z : V), z ∈ distanceLayer G w (k + 1) ↔
+        G.neighborSet z ⊆ distanceLayer G w k
 
 end Audit.A3805s50
