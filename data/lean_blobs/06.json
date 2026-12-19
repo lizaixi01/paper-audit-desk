@@ -48952,11 +48952,31 @@
   },
   "A7194.claim_8": {
    "original": "If X is a countably based T₀-space then Δ_X∈Π⁰_2(X×X).",
-   "plain": "X 有可数基且 T₀，则对角线 Δ_X = {⟨x,y⟩ | x=y}（写成 X×X 上 p.1=p.2 的集合）属于 Π⁰_2(X×X)，X×X 取乘积拓扑。"
+   "plain": "X 有可数基且 T₀，则对角线 Δ_X = {⟨x,y⟩ | x=y}（写成 X×X 上 p.1=p.2 的集合）属于 Π⁰_2(X×X)，X×X 取乘积拓扑。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "ok",
+     "note": "The paper states: “If X is a countably based T0-space then Δ_X ∈ Π^0_2(X×X).” The Lean claim uses exactly the countable-basis and T0 hypotheses and the product topology on X×X, and its Sigma0/Pi0 construction matches the Borel hierarchy definition needed at level 2.",
+     "readback": "For every topological space X with a countable basis and the T0 separation axiom, the diagonal { (x,y) ∈ X × X | x = y } is a Π⁰₂ subset of the product space X × X.",
+     "at": "2026-12-19T11:40:22Z"
+    }
+   ]
   },
   "A7194.claim_12": {
    "original": "If (X,d) is a countably based quasi-metric space, then the metric topology τ_{d̂} is a subset of Σ⁰_2(X,τ_d). In particular, Σ⁰_α(X,τ_d)=Σ⁰_α(X,τ_{d̂}) for all α≥ω, and B(X,τ_d)=B(X,τ_{d̂}).",
-   "plain": "若 τ_d 有可数基：τ_{d̂} 的每个开集都属于 Σ⁰_2(X,τ_d)（原文说「metric topology 是 Σ⁰_2 的子集」，按逐点读法写成 U 开于 τ_{d̂} → U∈Σ⁰_2(X,τ_d)）；并且对一切 α≥ω，两套拓扑的 Σ⁰_α 类相等；Borel 集（B=⋃_{α<ω₁}Σ⁰_α）也相等。"
+   "plain": "若 τ_d 有可数基：τ_{d̂} 的每个开集都属于 Σ⁰_2(X,τ_d)（原文说「metric topology 是 Σ⁰_2 的子集」，按逐点读法写成 U 开于 τ_{d̂} → U∈Σ⁰_2(X,τ_d)）；并且对一切 α≥ω，两套拓扑的 Σ⁰_α 类相等；Borel 集（B=⋃_{α<ω₁}Σ⁰_α）也相等。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7194,
+     "verdict": "problem",
+     "note": "The printed theorem says: “In particular, Σ^0_α(X,τ_d)=Σ^0_α(X,τ_{\\widehat{d}}) for all α≥ω, and B(X,τ_d)=B(X,τ_{\\widehat{d}}).” The paper’s Borel hierarchy is defined only for 1 ≤ α < ω1, so “all α≥ω” ranges over countable ordinals below ω1. Lean quantifies over every ordinal α ≥ ω and silently drops the α < ω1 restriction.",
+     "readback": "For every second-countable quasi-metric space (X,d), every open set in the hatted-metric topology is Σ^0_2 for the d-topology; moreover, Lean asserts equality of the Σ^0_α classes for the two topologies for every ordinal α ≥ ω without any upper bound, and equality of their Borel classes.",
+     "at": "2026-12-19T11:40:22Z"
+    }
+   ]
   },
   "A7194.claim_17": {
    "original": "If X is a countably based quasi-metric space and Y⊆X is quasi-Polish, then Y∈Π⁰_2(X).",
