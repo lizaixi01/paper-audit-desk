@@ -1998,10 +1998,10 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 55,
-   "wait": 861,
+   "todo": 54,
+   "wait": 862,
    "done": 156,
-   "act_papers": 22,
+   "act_papers": 21,
    "claimed": 0,
    "papers": [
     {
@@ -3511,109 +3511,6 @@
      ],
      "todo": 0,
      "wait": 3,
-     "done": 0,
-     "act": true
-    },
-    {
-     "paper": "1612.05495",
-     "title": "Pair correlations and equidistribution",
-     "rows": [
-      {
-       "id": "A6755.claim_13",
-       "k": "disputed",
-       "label": "Proof step: partition counts sum to N (Preliminaries)",
-       "why": "The paper says “We partition the unit interval [0,1) into subintervals I_1, ..., I_M, where I_m = [m/M,(m+1)/M)”, and then “trivially we have ∑ y_m = N”. The Lean statement literally keeps the printed [m/M,(m+1)/M) formula, but only assumes x_n∈[0,1] and does not encode the asserted partition or its"
-      },
-      {
-       "id": "A3384.claim_2",
-       "k": "stuck",
-       "label": "Theorem 2"
-      },
-      {
-       "id": "A3384.claim_10",
-       "k": "proved_wait",
-       "label": "Proof step: averaging to a single s ((fnse) to (fnr))"
-      },
-      {
-       "id": "A3384.claim_11",
-       "k": "proved_wait",
-       "label": "Proof step: window sums total (Lemma 1 proof)"
-      },
-      {
-       "id": "A3384.claim_12",
-       "k": "proved_wait",
-       "label": "Proof step: Cauchy lower bound for window squares (Lemma 1 proof)"
-      },
-      {
-       "id": "A3384.claim_3",
-       "k": "proved_wait",
-       "label": "Lemma 1"
-      },
-      {
-       "id": "A3384.claim_4",
-       "k": "proved_wait",
-       "label": "Proof step: torus distance properties"
-      },
-      {
-       "id": "A3384.claim_5",
-       "k": "proved_wait",
-       "label": "Proof step: pair correlation counts monotone in s"
-      },
-      {
-       "id": "A3384.claim_6",
-       "k": "proved_wait",
-       "label": "Proof step: diagonal term in (hnfn)"
-      },
-      {
-       "id": "A3384.claim_7",
-       "k": "proved_wait",
-       "label": "Proof step: lambda_0 average (Lemma 1 proof)"
-      },
-      {
-       "id": "A6755.claim_9",
-       "k": "proved_wait",
-       "label": "Proof step: strict square lower bound (Theorem 1 proof)"
-      }
-     ],
-     "history": [
-      {
-       "id": "A3384.claim_1",
-       "label": "Theorem 1",
-       "why": "卡点：论文证明需 Lemma 1（已证，claim_3）与 Preliminaries 的 hnfn 不等式 H_{N,M}(s)≤N·F_N(sN/M)+N、Thm1 证明中的 E 邻域排除、子列极限 b（Bolzano-Weierstrass）、M1/M2 划分与平均得到的式 impl/fnse/fnr 组装；其中 claim_9 已证 b²/a+(1-b)²/(1-a)>1（b≠a）的纯代数部分，claim_6 只证 hnfn 链末尾含对角项的等式一步，几何不等式 H≤NF_N+N 本身未形式化（圆周上相邻区间两点距离≤s/M），Mathlib 无该几何引理与 circulant 谱下界的现成 API，无法在 Lean 内拼装完整证明。已试反例范围：常数序列 x_n=0 非等分布，其 F_N(s)=N-1→∞ 非 Poissonian，与结论相容；等分布的 (nα) 型序列无冲突迹象；一般情形无有限反例迹象。",
-       "replacement": "A6755",
-       "matched": true
-      },
-      {
-       "id": "A3384.claim_13",
-       "label": "Proof step: partition counts sum to N (Preliminaries)",
-       "why": "Paper: \"We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$\" and \"Then trivially we have $\\sum_{m=1}^M y_m = N$.\" As printed the cells I_1,…,I_M cover [1/M, 1+1/M), so the printed sum is N minus the number of points below 1/M; the Lean silently repairs this off-by-one by summing m over Finset.range M = {0,…,M−1}, i.e. it uses the corrected 0-based partition. It also adds the hypothesis x n ∈ [0,1), which the paper never states (its sequences li",
-       "replacement": "A6755",
-       "matched": true
-      },
-      {
-       "id": "A3384.claim_8",
-       "label": "Proof step: square identity (Theorem 1 proof, (impl))",
-       "why": "",
-       "replacement": "A6755",
-       "matched": true
-      },
-      {
-       "id": "A3384.claim_9",
-       "label": "Proof step: strict square lower bound (Theorem 1 proof)",
-       "why": "The paper states: 'Now note that for 0 ≤ a,b ≤ 1 we can only have b²/a + (1-b)²/(1-a)=1 if a=b; however, this is ruled out by assumption. For all other pairs (a,b) we have b²/a + (1-b)²/(1-a)>1.' The Lean drops the printed restriction 0 ≤ b ≤ 1 and quantifies b over all of ℝ, so the proposition is strictly stronger than the printed step; this happens to be a true statement (the quadratic in b has its unique minimum 1 at b = a), but it does not say exactly what the printed text says, so the quant",
-       "replacement": "A6755",
-       "matched": true
-      }
-     ],
-     "stages": [
-      0,
-      1,
-      1,
-      9,
-      0
-     ],
-     "todo": 1,
-     "wait": 10,
      "done": 0,
      "act": true
     },
@@ -9182,6 +9079,115 @@
      ],
      "todo": 0,
      "wait": 13,
+     "done": 0,
+     "act": false
+    },
+    {
+     "paper": "1612.05495",
+     "title": "Pair correlations and equidistribution",
+     "rows": [
+      {
+       "id": "A7643.claim_13",
+       "k": "pending",
+       "label": "Proof step: partition counts sum to N (Preliminaries)"
+      },
+      {
+       "id": "A3384.claim_2",
+       "k": "stuck",
+       "label": "Theorem 2"
+      },
+      {
+       "id": "A3384.claim_10",
+       "k": "proved_wait",
+       "label": "Proof step: averaging to a single s ((fnse) to (fnr))"
+      },
+      {
+       "id": "A3384.claim_11",
+       "k": "proved_wait",
+       "label": "Proof step: window sums total (Lemma 1 proof)"
+      },
+      {
+       "id": "A3384.claim_12",
+       "k": "proved_wait",
+       "label": "Proof step: Cauchy lower bound for window squares (Lemma 1 proof)"
+      },
+      {
+       "id": "A3384.claim_3",
+       "k": "proved_wait",
+       "label": "Lemma 1"
+      },
+      {
+       "id": "A3384.claim_4",
+       "k": "proved_wait",
+       "label": "Proof step: torus distance properties"
+      },
+      {
+       "id": "A3384.claim_5",
+       "k": "proved_wait",
+       "label": "Proof step: pair correlation counts monotone in s"
+      },
+      {
+       "id": "A3384.claim_6",
+       "k": "proved_wait",
+       "label": "Proof step: diagonal term in (hnfn)"
+      },
+      {
+       "id": "A3384.claim_7",
+       "k": "proved_wait",
+       "label": "Proof step: lambda_0 average (Lemma 1 proof)"
+      },
+      {
+       "id": "A6755.claim_9",
+       "k": "proved_wait",
+       "label": "Proof step: strict square lower bound (Theorem 1 proof)"
+      }
+     ],
+     "history": [
+      {
+       "id": "A3384.claim_1",
+       "label": "Theorem 1",
+       "why": "卡点：论文证明需 Lemma 1（已证，claim_3）与 Preliminaries 的 hnfn 不等式 H_{N,M}(s)≤N·F_N(sN/M)+N、Thm1 证明中的 E 邻域排除、子列极限 b（Bolzano-Weierstrass）、M1/M2 划分与平均得到的式 impl/fnse/fnr 组装；其中 claim_9 已证 b²/a+(1-b)²/(1-a)>1（b≠a）的纯代数部分，claim_6 只证 hnfn 链末尾含对角项的等式一步，几何不等式 H≤NF_N+N 本身未形式化（圆周上相邻区间两点距离≤s/M），Mathlib 无该几何引理与 circulant 谱下界的现成 API，无法在 Lean 内拼装完整证明。已试反例范围：常数序列 x_n=0 非等分布，其 F_N(s)=N-1→∞ 非 Poissonian，与结论相容；等分布的 (nα) 型序列无冲突迹象；一般情形无有限反例迹象。",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_13",
+       "label": "Proof step: partition counts sum to N (Preliminaries)",
+       "why": "Paper: \"We partition the unit interval $[0,1)$ into subintervals $I_1, \\dots, I_M$, where $I_m = [m/M,(m+1)/M)$\" and \"Then trivially we have $\\sum_{m=1}^M y_m = N$.\" As printed the cells I_1,…,I_M cover [1/M, 1+1/M), so the printed sum is N minus the number of points below 1/M; the Lean silently repairs this off-by-one by summing m over Finset.range M = {0,…,M−1}, i.e. it uses the corrected 0-based partition. It also adds the hypothesis x n ∈ [0,1), which the paper never states (its sequences li",
+       "replacement": "A7643",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_8",
+       "label": "Proof step: square identity (Theorem 1 proof, (impl))",
+       "why": "",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A3384.claim_9",
+       "label": "Proof step: strict square lower bound (Theorem 1 proof)",
+       "why": "The paper states: 'Now note that for 0 ≤ a,b ≤ 1 we can only have b²/a + (1-b)²/(1-a)=1 if a=b; however, this is ruled out by assumption. For all other pairs (a,b) we have b²/a + (1-b)²/(1-a)>1.' The Lean drops the printed restriction 0 ≤ b ≤ 1 and quantifies b over all of ℝ, so the proposition is strictly stronger than the printed step; this happens to be a true statement (the quadratic in b has its unique minimum 1 at b = a), but it does not say exactly what the printed text says, so the quant",
+       "replacement": "A6755",
+       "matched": true
+      },
+      {
+       "id": "A6755.claim_13",
+       "label": "Proof step: partition counts sum to N (Preliminaries)",
+       "why": "The paper says “We partition the unit interval [0,1) into subintervals I_1, ..., I_M, where I_m = [m/M,(m+1)/M)”, and then “trivially we have ∑ y_m = N”. The Lean statement literally keeps the printed [m/M,(m+1)/M) formula, but only assumes x_n∈[0,1] and does not encode the asserted partition or its wrap/coverage of [0,1/M); for example N=1, M=2, x_1=0 gives sum 0 rather than 1. Thus the Lean proposition drops part of the printed setup and is not the stated partition-count identity; replacing th",
+       "replacement": "A7643",
+       "matched": true
+      }
+     ],
+     "stages": [
+      0,
+      1,
+      1,
+      9,
+      0
+     ],
+     "todo": 0,
+     "wait": 11,
      "done": 0,
      "act": false
     },
