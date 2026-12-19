@@ -46414,6 +46414,10 @@
   "A7370.claim_3": {
    "original": "Let $U$ be a sum of independent random variables $U_1,U_2,\\dots,U_n$ such that $E(U) = \\mu$ and $U_i \\leq E(U_i) + b$ for all $i$. Let $V$ be the variance of $U$. Then for any $\\lambda>0$: 1. $P(U \\geq \\mu+ \\lambda) \\leq e^{-\\frac{\\lambda^2}{2V+ b\\lambda}}$.",
    "plain": "任意概率空间、有限指标 m 与相互独立的 U_i；各 U_i 可积且平方可积（MemLp 2，确保方差不是默认值）；b > 0、λ > 0；上界几乎处处为 U_i ≤ E(U_i) + b；则尾概率 P(∑U_i ≥ ∑E(U_i) + λ) 不超过 exp(−λ²/(2·Var(∑U_i) + bλ))。要求 b > 0 是因为 b = 0 且方差为零（例如确定性变量）时分母为 0：Lean 的除零约定会给出 exp 0 = 1，而论文表达式在分母为零时并无定义。"
+  },
+  "A7449.claim_3": {
+   "original": "Proposition 1. Suppose that n ≥ 1 and A ⊆ Z_4^n is progression-free. Then for every 0 < ε < 0.25, the number of F_n-cosets containing at least 2^{nH(0.5−ε)+1} elements of A is less than 2^{nH(2ε)}.",
+   "plain": "n≥1，A : Finset (Fin n → ZMod 4) 无三项等差数列。FnSub n = {x | 2·x = 0}（Z_4^n 中由对合生成的子群，即 2-挠子群，等价于原文的 F_n）；cosetFn n x = x + F_n。对 0<ε<1/4：满足 |A ∩ C| ≥ 2^{n·H(1/2−ε)+1} 的 F_n-余集 C 的个数 < 2^{n·H(2ε)}。余集按 Finset.univ.image cosetFn 去重计数。"
   }
  }
 }
