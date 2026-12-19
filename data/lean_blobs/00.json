@@ -41535,6 +41535,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "The printed definition of summand requires x=a+b with ab>0, but the paper's own remark immediately after that definition says every nonzero x is always a summand of itself, and Example 3.3(ii) as well as parts of the proof of Theorem 3.1 use this self-summand case. With strict ab>0, taking b=0 gives ab=0, so the assertions that f2(x3)=6 is a summand of itself and of f2(x5)=12 fail, exactly as the Lean proof shows. Replacing the boundary condition by the intended non-strict ab≥0 restores 12=6+6 and 6=6+0, so this is an inequality slip and does not undermine the main theorem once the intended convention is restored.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00500-025-10674-0",
+      "venue": "Soft Computing",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Range f_2 = [-11, -8, -4, 0, 6, 9, 11, 12, 13, 14, 15, 17, 18, 20, 22, 24]\nf_2(x5) = 12, f_2(x3) = 6.\nSummand witnesses for f_2(x5) with candidate a=f_2(x3): [6].\nSummand witnesses for f_2(x3) with candidate a=f_2(x3): [].\nSole numerical candidate b for 6 = 6 + b is [0]; 6*b = 0.\nx3 and x5 incomparable in L1: True.\nFormula (1): U(x3,e1) has index 3 (x3), U(x3,x3) has index 6 (x5).\nPrinted assertion that f_2(x3) is a summand of itself: False\nTherefore the printed 'both ... have a same summand' assertion holds: False\nCONFIRMED\n",
+     "script": "#!/usr/bin/env python3\n\"\"\"\nCheck the claimed counterexample in Example 3.3(ii) of\n\"Constructing 2-uninorms on bounded lattices by using additive generators\".\n\nOnly exact integer arithmetic is used.  There are no floats.\n\"\"\"\n\n# ----------------------------------------------------------------------\n# The bounded lattice L1 from the paper's Figure (16 elements).\n# Indices agree with the ordering in the paper's table for f_2:\n# 0=0_L1, 1=x1, 2=x2, 3=x3, 4=x4, 5=e1, 6=x5, 7=x6,\n# 8=a, 9=x7, 10=x8, 11=x9, 12=e2, 13=x10, 14=x11, 15=1_L1.\n#\n# The Hasse cover arrows below reconstruct the displayed lattice L1.\n# ----------------------------------------------------------------------\nN = 16\ncovers = [\n    (0, 1), (1, 2),\n    (2, 3), (2, 5),\n    (3, 4), (3, 10),\n    (5, 4), (5, 6),\n    (4, 8), (4, 9),\n    (6, 7),\n    (7, 11),\n    (8, 11),\n    (9, 12),\n    (10, 14),\n    (11, 12),\n    (12, 13),\n    (13, 14),\n    (14, 15),\n]\n\n# Reflexive-transitive closure gives the lattice order.\nle = [[False] * N for _ in range(N)]\nfor i in range(N):\n    le[i][i] = True\nfor u, v in covers:\n    le[u][v] = True\n\nfor k in range(N):\n    for i in range(N):\n        if le[i][k]:\n            row_i = le[i]\n            row_k = le[k]\n            for j in range(N):\n                if row_k[j]:\n                    row_i[j] = True\n\n# Basic check that this is a partial order.\nfor i in range(N):\n    for j in range(N):\n        if le[i][j] and le[j][i]:\n            assert i == j\n\ndef comparable(i, j):\n    return le[i][j] or le[j][i]\n\n# ----------------------------------------------------------------------\n# Generator f_2 from Table 6 (Example 3.3(ii)).\n# ----------------------------------------------------------------------\nf2 = [\n    -11,  # 0_L1\n    -8,   # x1\n    -4,   # x2\n    6,    # x3\n    9,    # x4\n    0,    # e1\n    12,   # x5\n    14,   # x6\n    15,   # a\n    13,   # x7\n    11,   # x8\n    17,   # x9\n    18,   # e2\n    20,   # x10\n    22,   # x11\n    24,   # 1_L1\n]\n\nindices = {\n    \"0\": 0, \"x1\": 1, \"x2\": 2, \"x3\": 3, \"x4\": 4, \"e1\": 5,\n    \"x5\": 6, \"x6\": 7, \"a\": 8, \"x7\": 9, \"x8\": 10, \"x9\": 11,\n    \"e2\": 12, \"x10\": 13, \"x11\": 14, \"1\": 15,\n}\n\nA = set(f2)                 # Range of f_2\nassert len(A) == N           # f_2 is injective\nassert 0 in A                # required by the paper's definition\n\ndef witnesses_for_summand(x, a):\n    \"\"\"\n    Paper's definition, specialized to finite integer values:\n    x and a must be nonzero elements of A, and there must be b in A\n    such that x = a + b and a*b > 0.\n    \"\"\"\n    if x == 0 or a == 0:\n        return []\n    return sorted(b for b in A if x == a + b and a * b > 0)\n\nx3 = indices[\"x3\"]\nx5 = indices[\"x5\"]\ne1 = indices[\"e1\"]\naidx = indices[\"a\"]\n\nv_x3 = f2[x3]   # 6\nv_x5 = f2[x5]   # 12\nv_e1 = f2[e1]   # 0\nv_a  = f2[aidx] # 15\n\n# Claimed common summand is f_2(x3)=6.\nw_x5_x3 = witnesses_for_summand(v_x5, v_x3)   # 12 = 6 + b, 6*b > 0\nw_x3_x3 = witnesses_for_summand(v_x3, v_x3)   #  6 = 6 + b, 6*b > 0\n\n# Also inspect the unique numerical candidate b for 6 = 6 + b.\nnumerical_candidates = sorted(b for b in A if v_x3 == v_x3 + b)\n\n# Check incomparability of x3 and x5.\nx3_parallel_x5 = not comparable(x3, x5)\n\nprint(\"Range f_2 =\", sorted(A))\nprint(f\"f_2(x5) = {v_x5}, f_2(x3) = {v_x3}.\")\nprint(f\"Summand witnesses for f_2(x5) with candidate a=f_2(x3): {w_x5_x3}.\")\nprint(f\"Summand witnesses for f_2(x3) with candidate a=f_2(x3): {w_x3_x3}.\")\nprint(f\"Sole numerical candidate b for 6 = 6 + b is {numerical_candidates}; \"\n      f\"6*b = {6 * numerical_candidates[0] if numerical_candidates else 'undefined'}.\")\nprint(f\"x3 and x5 incomparable in L1: {x3_parallel_x5}.\")\n\n# The printed formula eq. (1) gives these values on this instance.\n# Both 6 and 0 lie in [0, f_2(a)] = [0,15], and x3,e1 are comparable with a.\ninv_f2 = {v: i for i, v in enumerate(f2)}\nassert comparable(x3, aidx) and comparable(e1, aidx)\nU_x3_e1 = inv_f2[min(v_x3 + v_e1, v_a)]\nU_x3_x3 = inv_f2[min(v_x3 + v_x3, v_a)]\nprint(f\"Formula (1): U(x3,e1) has index {U_x3_e1} (x3), \"\n      f\"U(x3,x3) has index {U_x3_x3} (x5).\")\nassert U_x3_e1 == x3 and U_x3_x3 == x5\n\n# The printed assertion requires BOTH summand assertions and incomparability.\nhas_common_summand_in_x5 = bool(w_x5_x3)\nhas_common_summand_in_x3 = bool(w_x3_x3)\nprinted_holds = (\n    has_common_summand_in_x5\n    and has_common_summand_in_x3\n    and x3_parallel_x5\n)\n\nprint(\"Printed assertion that f_2(x3) is a summand of itself:\",\n      has_common_summand_in_x3)\nprint(\"Therefore the printed 'both ... have a same summand' assertion holds:\",\n      printed_holds)\nprint(\"CONFIRMED\" if not printed_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节的 summand 定义，在 A=Range(f_2)、x=a=f_2(x_3)=6 且满足 x=a+b 的唯一 b=f_2(e_1)=0 时，乘积 ab 应大于 0，实际等于 0，故 f_2(x_3) 不是自身的 summand。",
+    "at": "2026-12-19T18:53:14Z",
+    "passed": true,
+    "publish_at": "2026-12-19T18:53:14Z"
    }
   },
   "A5169.claim_45": {
