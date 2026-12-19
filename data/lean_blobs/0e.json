@@ -3225,6 +3225,38 @@
      "why": "这是证明中对 R_λ(t) 的 ODE 数值验证（R_λ(1)/OPT 的最小值 0.942 在 λ=1 取得），不是带编号的定理；数值 ODE 求值不是 Lean 可证命题，且本轮未建立对应模型。"
     }
    ]
+  },
+  "A8489": {
+   "skipped": [
+    {
+     "label": "Lemma 2.1 (general a, b; general ell, m)",
+     "why": "只形式化了 (ell,m)=(5,1)、a=b=1 的实例（claim_1）。一般情形需要完整的可计算有限域 F_q 上的指数和 S(a,b) 模型，超出本次范围。Python 全扫 (5,1)：6480 个 (a,b) 中 4320 个不符（2160 个通过的情形都是 chi(c) 为实数的情形，共轭不起作用）。"
+    },
+    {
+     "label": "Theorem 3.1(a) S(a,b) = S(a,2b)",
+     "why": "未形式化：需要 F_q 上的指数和模型。本次只在 Python 中验证：在 (ell,m)=(5,1) 时 6400 个 (a,b) 全部通过，未发现问题；该式在 Lemma 2.1 不成立的情况下仍成立，故不构成反例。"
+    },
+    {
+     "label": "Theorem 3.1(b) (ell = 1 mod 3)",
+     "why": "未形式化：在 (ell,m)=(5,1) 时前提 ell = 1 mod 3 不成立（5 = -1 mod 3），该分支空洞成立，无法在 (5,1) 证伪。W26 的 Python 验算称该分支在 (ell,m)=(7,1) 时 728/728 通过，未发现问题。"
+    },
+    {
+     "label": "Theorem 3.1(c) (other b; general ell, m)",
+     "why": "只形式化了 b=1 的实例（claim_2）。其余 79 个非零 b 与一般 ell、m 需要 F_q 上的指数和与指标 Ind 的完整模型。Python 全扫 (5,1)：80 个非零 b 全部不符，真值均为印刷值的共轭。"
+    },
+    {
+     "label": "Corollary 3.2",
+     "why": "由 W26 在另一份形式化中处理（Corollary 3.2(b) 已证伪，w(1,0)=40 对印刷值 -200）；本条只处理其上游依据 Lemma 2.1 与 Theorem 3.1(c)，不重复形式化。"
+    },
+    {
+     "label": "Lemma 2.2, Corollary 2.3, Lemma 2.4, Lemma 2.5",
+     "why": "不在本次队列范围内；其中 Corollary 2.3（S(1)=S(2)=-5）与 Lemma 2.4 迹表在 (5,1) 的 Python 枚举中全部通过，未发现问题；Lemma 2.2、Lemma 2.5 未单独验证。注意 Lemma 2.4 的迹表与 Corollary 2.3 的值在本次形式化中作为定义输入使用（trTab、Sone），其正确性由 Python 对 F_81 的直接枚举验证。"
+    },
+    {
+     "label": "Proposition 4.1, Theorem 4.2, Theorem 5.1, Corollary 5.3",
+     "why": "不在本次队列范围内；W26 已在 Python 中验证 Theorem 4.2(b)(c)、Theorem 5.1 与 Corollary 5.3（队列标签写 Corollary 5.2，论文实际编号为 Corollary 5.3）均有可复现的不符，形式化留待后续接力。"
+    }
+   ]
   }
  },
  "claims": {
