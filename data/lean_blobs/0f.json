@@ -44895,6 +44895,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Remark 4.5, the displayed x=0 branch should follow from equation (4.6): D(x,y)=I_{RC}(aleph(x),y), and since aleph(0)=1 this gives D(0,y)=y, not 1-x+xy (which is 1 at x=0). The error is an isolated branch/copy slip; correcting it restores D(0,0)=0 and preserves the remark's noncontinuity conclusion at x=0. The paper's main theorem, Theorem 3.1, and the claim that strictness cannot be dropped from Theorem 4.2 are unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Paper's negation N: N(t) = -2t+1 on [0,1/2], and 0 on (1/2,1].\nAt t = 1/2, N(t) = 0 (exact).\nEq. (4.2) gives aleph(0) = 1 .\nAt (x,y) = (0,0):\n  I_RC(aleph(0),0) = 0\n  1 - (1-y)*aleph(x) = 0\n  printed piecewise value (x=0 branch, 1-x+xy) = 1\nAt (x,y) = (1/2,0):\n  I_RC(aleph(1/2),0) = 3/4\n  printed nonzero-x branch = 3/4\nThe displayed piecewise identity differs at (0,0): 0 != 1.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# All arithmetic is exact. Fractions represent points in [0, 1].\n\ndef N(t: Fraction) -> Fraction:\n    \"\"\"\n    The fuzzy negation N from Remark 4.2 of the paper:\n        N(t) = -2t + 1,  if 0 <= t <= 1/2,\n               0,        if 1/2 < t <= 1.\n    \"\"\"\n    assert 0 <= t <= 1\n    if t <= Fraction(1, 2):\n        return Fraction(1) - 2 * t\n    return Fraction(0)\n\n\ndef aleph(x: Fraction) -> Fraction:\n    \"\"\"\n    The paper's Eq. (4.2):\n        aleph(x) = N^{-1}(x) for x in (0,1],\n        aleph(0) = 1.\n\n    Here N is non-increasing and, following the paper's pseudo-inverse\n    convention immediately before Lemma 4.4,\n        N^{(-1)}(x) = sup {t in [0,1] : N(t) > x}.\n    For x in (0,1], this supremum is exactly (1-x)/2.\n    \"\"\"\n    assert 0 <= x <= 1\n    if x == 0:\n        return Fraction(1)\n    return (Fraction(1) - x) / 2\n\n\ndef I_RC(x: Fraction, y: Fraction) -> Fraction:\n    \"\"\"I_RC(x,y) = 1 - x + x*y, exactly as printed.\"\"\"\n    assert 0 <= x <= 1 and 0 <= y <= 1\n    return Fraction(1) - x + x * y\n\n\ndef D_from_definition(x: Fraction, y: Fraction) -> Fraction:\n    \"\"\"D_I(x,y) = I_RC(aleph(x), y) by Eq. (4.6).\"\"\"\n    return I_RC(aleph(x), y)\n\n\ndef D_as_printed_piecewise(x: Fraction, y: Fraction) -> Fraction:\n    \"\"\"Right-hand side of the displayed piecewise identity in Remark 4.5.\"\"\"\n    assert 0 <= x <= 1 and 0 <= y <= 1\n    if x == 0:\n        return Fraction(1) - x + x * y\n    return Fraction(1, 2) * (x + y - x * y + Fraction(1))\n\n\n# Counterexample point supplied by the formal refutation: x = y = 0.\nx = Fraction(0)\ny = Fraction(0)\n\nprint(\"Paper's negation N: N(t) = -2t+1 on [0,1/2], and 0 on (1/2,1].\")\nprint(\"At t = 1/2, N(t) =\", N(Fraction(1, 2)), \"(exact).\")\nprint(\"Eq. (4.2) gives aleph(0) =\", aleph(x), \".\")\n\nleft_chain_1 = I_RC(aleph(x), y)\nleft_chain_2 = Fraction(1) - (Fraction(1) - y) * aleph(x)\nright_piecewise = D_as_printed_piecewise(x, y)\n\nprint(\"At (x,y) = (0,0):\")\nprint(\"  I_RC(aleph(0),0) =\", left_chain_1)\nprint(\"  1 - (1-y)*aleph(x) =\", left_chain_2)\nprint(\"  printed piecewise value (x=0 branch, 1-x+xy) =\", right_piecewise)\n\n# A non-boundary sanity check of the other printed branch:\nx2 = Fraction(1, 2)\ny2 = Fraction(0)\nprint(\"At (x,y) = (1/2,0):\")\nprint(\"  I_RC(aleph(1/2),0) =\", D_from_definition(x2, y2))\nprint(\"  printed nonzero-x branch =\", D_as_printed_piecewise(x2, y2))\n\nif left_chain_1 != right_piecewise:\n    print(\"The displayed piecewise identity differs at (0,0): \"\n          f\"{left_chain_1} != {right_piecewise}.\")\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节的 Remark 4.5，在 x=0、y=0 时，显示等式右端分段式给出的 D(0,0) 应为 1，而按式 (4.6) 用 I_RC(aleph(0),0) 计算实际是 0。",
+    "at": "2026-12-19T22:40:19Z",
+    "passed": true,
+    "publish_at": "2026-12-19T22:40:19Z"
    }
   },
   "A5417.claim_1": {

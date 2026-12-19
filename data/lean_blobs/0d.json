@@ -41986,6 +41986,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The false assertion is in the Section 4 sharpness remark (Remark 4.5) after Theorem 4.2: it identifies D_I with a piecewise formula built using the pseudo-inverse of a different, non-strict negation, although N_{I_RC}(x)=1-x, and the x=0 branch also conflicts with the stated inverse convention. The identification fails on (0,1), not only at a boundary, so it is not a simple misprint; however, it is only a remark/example and is not used in the proof of the paper's main theorem, Theorem 3.1, or in the principal characterization statements. Thus the main results survive.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Exact counterexample check (all values are Fractions):\nN_I(x) = I(x,0) = 1-x; hence N_I^-1(z)=1-z and aleph_I(x)=1-x (including x=0).\nTherefore D_I(x,y) = I_RC(1-x,y) = x + y - xy.\n\nAt (x,y)=(1/2,0):\n  D_I by the paper's Eq. (4.6) = 1/2\n  I(aleph from Remark 4.2, y)  = 3/4\n  printed piecewise value      = 3/4\n\nAt (x,y)=(0,1/2):\n  D_I by the paper's Eq. (4.6) = 1/2\n  I(aleph from Remark 4.2, y)  = 1/2\n  printed piecewise value      = 1\n\nFor y=1/2, the printed branch has right limit 3/4 at x=0 but printed value 1; the paper-defined D_I is continuous there with value 1/2.\n\nThus the claimed identification and printed piecewise expression both fail: the Remark used the aleph attached to the separately given N, while Eq. (4.6) requires the aleph attached to N_I(x)=I(x,0)=1-x.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\nF = Fraction\n\ndef I_RC(x, y):\n    \"\"\"I_RC(x,y) = 1 - x + xy, evaluated exactly.\"\"\"\n    return F(1) - x + x * y\n\ndef N_rem42(x):\n    \"\"\"Negation from Remark 4.2: -2x+1 on [0,1/2], 0 otherwise.\"\"\"\n    assert F(0) <= x <= F(1)\n    return F(1) - 2 * x if x <= F(1, 2) else F(0)\n\ndef N_I(x):\n    \"\"\"N_I(x) = I(x,0) for I = I_RC.\"\"\"\n    return I_RC(x, F(0))          # equals 1 - x\n\ndef pseudo_inv_rem42(y):\n    \"\"\"\n    N^{(-1)}(y) = sup{t : N(t) > y} for N = N_rem42.\n    Here it is (1-y)/2 for every y in [0,1].\n    \"\"\"\n    assert F(0) <= y <= F(1)\n    return (F(1) - y) / 2\n\ndef pseudo_inv_NI(y):\n    \"\"\"\n    N_I^{(-1)}(y) = sup{t : 1-t > y} = 1-y for y in [0,1].\n    \"\"\"\n    assert F(0) <= y <= F(1)\n    return F(1) - y\n\ndef aleph_equation_4_2(pseudo_inverse, y):\n    \"\"\"Eq. (4.2): pseudo-inverse for y>0, and 1 for y=0.\"\"\"\n    assert F(0) <= y <= F(1)\n    return F(1) if y == 0 else pseudo_inverse(y)\n\ndef D_I_per_paper(x, y):\n    \"\"\"\n    D_I as defined using N_I, via Eq. (4.6):\n        D_I(x,y) = I(aleph_I(x), y),\n    where aleph_I is obtained from N_I(x)=I(x,0).\n    \"\"\"\n    aleph_I_x = aleph_equation_4_2(pseudo_inv_NI, x)\n    return I_RC(aleph_I_x, y)\n\ndef I_of_remark_aleph(x, y):\n    \"\"\"\n    I(aleph(x),y) using the aleph obtained from the N of Remark 4.2,\n    rather than from N_I of the chosen implication I.\n    \"\"\"\n    aleph_x = aleph_equation_4_2(pseudo_inv_rem42, x)\n    return I_RC(aleph_x, y)\n\ndef D_printed_piecewise(x, y):\n    \"\"\"The piecewise expression printed in the Remark.\"\"\"\n    assert F(0) <= x <= F(1) and F(0) <= y <= F(1)\n    if x == 0:\n        return F(1) - x + x * y       # = 1\n    return (x + y - x * y + F(1)) / 2\n\n# Exact evaluation at witness points.\nx1, y1 = F(1, 2), F(0)\npaper_at_x1 = D_I_per_paper(x1, y1)\nrem_aleph_at_x1 = I_of_remark_aleph(x1, y1)\nprinted_at_x1 = D_printed_piecewise(x1, y1)\n\nx2, y2 = F(0), F(1, 2)\npaper_at_x2 = D_I_per_paper(x2, y2)\nrem_aleph_at_x2 = I_of_remark_aleph(x2, y2)\nprinted_at_x2 = D_printed_piecewise(x2, y2)\n\n# Exact limits as x -> 0+ for fixed y=1/2:\n# printed formula has limit (1+y)/2 = 3/4, but its value at x=0 is 1;\n# the paper-defined D_I has value and limit y = 1/2.\nprinted_limit_yhalf = (F(1) + y2) / 2\n\nprint(\"Exact counterexample check (all values are Fractions):\")\nprint(f\"N_I(x) = I(x,0) = 1-x; hence N_I^{-1}(z)=1-z and \"\n      f\"aleph_I(x)=1-x (including x=0).\")\nprint(f\"Therefore D_I(x,y) = I_RC(1-x,y) = x + y - xy.\")\nprint()\nprint(f\"At (x,y)=({x1},{y1}):\")\nprint(f\"  D_I by the paper's Eq. (4.6) = {paper_at_x1}\")\nprint(f\"  I(aleph from Remark 4.2, y)  = {rem_aleph_at_x1}\")\nprint(f\"  printed piecewise value      = {printed_at_x1}\")\nprint()\nprint(f\"At (x,y)=({x2},{y2}):\")\nprint(f\"  D_I by the paper's Eq. (4.6) = {paper_at_x2}\")\nprint(f\"  I(aleph from Remark 4.2, y)  = {rem_aleph_at_x2}\")\nprint(f\"  printed piecewise value      = {printed_at_x2}\")\nprint()\nprint(f\"For y={y2}, the printed branch has right limit \"\n      f\"{printed_limit_yhalf} at x=0 but printed value {printed_at_x2}; \"\n      f\"the paper-defined D_I is continuous there with value {paper_at_x2}.\")\nprint()\nprint(\"Thus the claimed identification and printed piecewise expression \"\n      \"both fail: the Remark used the aleph attached to the separately \"\n      \"given N, while Eq. (4.6) requires the aleph attached to \"\n      \"N_I(x)=I(x,0)=1-x.\")\n\nstatement_fails = (\n    paper_at_x1 != printed_at_x1\n    or paper_at_x1 != rem_aleph_at_x1\n    or paper_at_x2 != printed_at_x2\n    or paper_at_x2 != rem_aleph_at_x2\n)\n\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 4 节的 Remark 4.5 与式 (4.6)，在 N 取 Remark 4.2 的连续非严格模糊否定、I(x,y)=1-x+xy、x=1/2、y=0 时，按 N_I(x)=I(x,0)=1-x 所定义的 D_I(x,y) 应为 1/2，实际按该 Remark 打印的分段式是 3/4。",
+    "at": "2026-12-19T22:40:19Z",
+    "passed": true,
+    "publish_at": "2026-12-19T22:40:19Z"
    }
   },
   "A5417.claim_20": {

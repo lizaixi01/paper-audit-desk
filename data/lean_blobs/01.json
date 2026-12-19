@@ -42309,6 +42309,37 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The printed Theorem 4.3 conflates an arbitrary strong/continuous negation N_I with the natural negation N_D of the witnessing commutative disjunction. For example, D(x,y)=max{x,y}, N_S(x)=1-x and I(x,y)=max{1-x,y} satisfy (I2), R-CP(N_S), and N_S is continuous, strict and strong, yet N_D is discontinuous (it equals 0 only at x=1), so I is not a (D,N_D)-implication; fixing this requires a missing natural-negation condition, not a symbol slip. The failure is not merely a boundary case, but it concerns this later characterization rather than the paper's main Theorem 3.1, which is independent and unaffected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: I(x,y) = max(1-x, y), with N_I(x) = I(x,0) = 1-x.\n(I2) holds: True; R-CP(N_I) holds: True.\nN_I has exact values N_I(0)=1, N_I(1)=0; it is 1-x, hence continuous,\nstrictly decreasing, and strong (N_I(N_I(x))=x).\nRHS of Theorem 4.3 is therefore true: True.\nFor any purported LHS representation, neutrality of 0 forces N_D=N_I.\nSurjectivity of 1-x then forces D(u,v)=max(u,v). For u=1/2,\nN_D(1/2)=inf{t : max(1/2,t)=1}=inf{1}=1,\nbut N_I(1/2)=1/2.\nThus LHS is impossible for this I: True.\nPrinted statement fails on this instance: True.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\nZERO = Fraction(0, 1)\nONE = Fraction(1, 1)\nHALF = Fraction(1, 2)\nGRID = [Fraction(0, 1), Fraction(1, 4), Fraction(1, 2),\n        Fraction(3, 4), Fraction(1, 1)]\n\n\ndef in_unit(x: Fraction) -> bool:\n    return ZERO <= x <= ONE\n\n\ndef max_frac(a: Fraction, b: Fraction) -> Fraction:\n    return a if a >= b else b\n\n\n# The counterexample used in the Lean refutation:\n# D(x,y) = max(x,y), standard negation S(x) = 1-x,\n# I(x,y) = D(S(x),y) = max(1-x,y).\ndef standard_negation(x: Fraction) -> Fraction:\n    assert in_unit(x)\n    return ONE - x\n\n\ndef I(x: Fraction, y: Fraction) -> Fraction:\n    assert in_unit(x) and in_unit(y)\n    return max_frac(standard_negation(x), y)\n\n\n# Paper definition N_I(x) = I(x,0).\ndef N_I(x: Fraction) -> Fraction:\n    assert in_unit(x)\n    return I(x, ZERO)\n\n\n# Exact checks of the paper's RHS:\n# (I2): I(x,.) is non-decreasing.\ndef check_I2() -> bool:\n    for x in GRID:\n        vals = [I(x, y) for y in GRID]\n        if any(vals[i] > vals[i + 1] for i in range(len(vals) - 1)):\n            return False\n    # In fact I(x,y)=max(1-x,y), hence monotone in y for all real y.\n    return True\n\n\n# R-CP(N_I): I(x,N_I(y)) = I(y,N_I(x)).\ndef check_RCP() -> bool:\n    for x in GRID:\n        for y in GRID:\n            if I(x, N_I(y)) != I(y, N_I(x)):\n                return False\n    # Exactly, I(x,N_I(y)) = max(1-x,1-y), symmetric in x,y.\n    return True\n\n\n# N_I(0)=1, N_I(1)=0, N_I(x)=1-x is strictly decreasing,\n# continuous, and involutive.  Check the exact algebraic values here.\ndef check_N_I() -> dict:\n    assert N_I(ZERO) == ONE\n    assert N_I(ONE) == ZERO\n    assert all(N_I(N_I(x)) == x for x in GRID)  # exact involution identity\n    # Strict decrease on the exact ordered grid:\n    vals = [N_I(x) for x in GRID]\n    assert all(vals[i] > vals[i + 1] for i in range(len(vals) - 1))\n    # N_I(x)=1-x is affine, hence continuous.\n    return {\"continuous\": True, \"strict\": True, \"strong\": True}\n\n\n# Exact negative check of the paper's LHS.\n#\n# If I(x,y)=D(N_D(x),y) and 0 is neutral for a commutative D,\n# then D(t,0)=t. Therefore\n#     N_I(x)=I(x,0)=D(N_D(x),0)=N_D(x),\n# so N_D=N_I.\n#\n# Since N_I(x)=1-x is onto [0,1], every u equals N_D(x)=1-x\n# for x=1-u. Hence D(u,y)=I(1-u,y)=max(u,y), so D must be max.\n#\n# At u=1/2 this gives\n#     N_D(1/2)=inf{t in [0,1] : max(1/2,t)=1}.\n# The set is exactly {1}, whose infimum is 1, whereas N_I(1/2)=1/2.\ndef check_LHS_impossible() -> dict:\n    forced_ND_at_half = N_I(HALF)\n    assert forced_ND_at_half == HALF\n\n    # For D= max and u=1/2, max(1/2,t)=1 iff t=1.\n    # Check all rational grid points below 1 and the endpoint 1.\n    for t in GRID:\n        if t < ONE:\n            assert max_frac(HALF, t) != ONE\n        else:\n            assert max_frac(HALF, t) == ONE\n\n    induced_ND_at_half = ONE   # infimum of the singleton {1}\n    return {\n        \"forced_N_D_at_half\": forced_ND_at_half,\n        \"induced_N_D_at_half\": induced_ND_at_half,\n        \"consistent\": forced_ND_at_half == induced_ND_at_half,\n    }\n\n\nlhs_witness = check_LHS_impossible()\nrhs_I2 = check_I2()\nrhs_RCP = check_RCP()\nrhs_N = check_N_I()\n\nrhs_true = rhs_I2 and rhs_RCP and all(rhs_N.values())\nlhs_true = lhs_witness[\"consistent\"]\n\n# The printed equivalence fails if RHS is true while LHS is false.\nprinted_statement_fails = rhs_true and (not lhs_true)\n\nprint(\"Counterexample: I(x,y) = max(1-x, y), with N_I(x) = I(x,0) = 1-x.\")\nprint(f\"(I2) holds: {rhs_I2}; R-CP(N_I) holds: {rhs_RCP}.\")\nprint(\"N_I has exact values N_I(0)=1, N_I(1)=0; it is 1-x, hence continuous,\")\nprint(\"strictly decreasing, and strong (N_I(N_I(x))=x).\")\nprint(f\"RHS of Theorem 4.3 is therefore true: {rhs_true}.\")\nprint(\"For any purported LHS representation, neutrality of 0 forces N_D=N_I.\")\nprint(\"Surjectivity of 1-x then forces D(u,v)=max(u,v). For u=1/2,\")\nprint(\"N_D(1/2)=inf{t : max(1/2,t)=1}=inf{1}=1,\")\nprint(f\"but N_I(1/2)={lhs_witness['forced_N_D_at_half']}.\")\nprint(f\"Thus LHS is impossible for this I: {not lhs_true}.\")\nprint(f\"Printed statement fails on this instance: {printed_statement_fails}.\")\nprint(\"CONFIRMED\" if printed_statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第4节的定理4.3，在取 I(x,y)=max(1−x,y) 且 N_I(x)=1−x 时，自然否定 N_D(1/2) 应为 1/2，实际是 1。",
+    "at": "2026-12-19T22:40:19Z",
+    "passed": true,
+    "publish_at": "2026-12-19T22:40:19Z"
    }
   },
   "A5313.claim_29": {
