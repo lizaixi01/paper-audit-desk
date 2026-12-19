@@ -38251,6 +38251,46 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In Theorem 2.1 (the `th2.0` theorem), the printed claim that $S_e$ is a \"$t$-norm on $[e,1]$\" is inconsistent with the defined $U_{(S,e)}$ branch and with the required neutral element $e$; an upper $t$-conorm is clearly meant. The surrounding definitions and later uses consistently take $S_e$ as a $t$-conorm, and dualizing the valid lower construction yields the true intended result. Thus the desk-designated main theorem is affected only by this one-word slip, not substantively.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.3233/jifs-224537",
+      "venue": "Journal of Intelligent & Fuzzy Systems",
+      "year": 2023,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Finite bounded chain L = {0 < 1 < 2}, e = 1, bottom = 0, top = 2.\nT_e(min on [0,1]) is a t-norm: True\nS_e(min on [1,2]) is a t-norm on [e,top] as printed: True\nI_e = []\nPrinted formula gives U_(S,e)(e,top) = U_(S,e)(1,2) = 1\nNeutrality of e requires U_(S,e)(e,top) = top = 2\nCONFIRMED\n",
+     "script": "from itertools import product\n\n# Finite chain L = {0 < 1 < 2}; top = 2, bottom = 0.\nL = (0, 1, 2)\nbottom, e, top = 0, 1, 2\n\ndef le(x, y):\n    return x <= y\n\ndef incomparable(x, y):\n    return not le(x, y) and not le(y, x)\n\ndef lattice_meet(x, y):\n    return min(x, y)                 # exact integer computation on this chain\n\nlow_interval = [x for x in L if le(x, e)]       # [0, e] = {0, 1}\nhigh_interval = [x for x in L if le(e, x)]      # [e, top] = {1, 2}\nI_e = [x for x in L if incomparable(x, e)]      # empty in a chain\n\n# As printed, S_e is a t-norm on [e, top].  Choose the greatest t-norm,\n# i.e. the lattice meet restricted to [e, top].\ndef S_e(x, y):\n    return lattice_meet(x, y)\n\n# Also choose a genuine t-norm on [0, e], so that all printed hypotheses hold.\ndef T_e(x, y):\n    return lattice_meet(x, y)\n\ndef is_t_norm(op, interval, neutral):\n    # closure\n    if any(op(x, y) not in interval for x, y in product(interval, repeat=2)):\n        return False\n    # commutativity and associativity\n    for x, y in product(interval, repeat=2):\n        if op(x, y) != op(y, x):\n            return False\n    for x, y, z in product(interval, repeat=3):\n        if op(op(x, y), z) != op(x, op(y, z)):\n            return False\n    # monotonicity in each coordinate\n    for x, y, z in product(interval, repeat=3):\n        if le(y, z) and not le(op(x, y), op(x, z)):\n            return False\n        if le(y, z) and not le(op(y, x), op(z, x)):\n            return False\n    # neutral element\n    for x in interval:\n        if op(neutral, x) != x or op(x, neutral) != x:\n            return False\n    return True\n\n# Printed U_(S,e):\n#   S_e(x,y) if (x,y) in [e,top]^2,\n#   x        if (x,y) in I_e x [e,top],\n#   y        if (x,y) in [e,top] x I_e,\n#   x meet y meet e otherwise.\ndef U_S_e(x, y):\n    if x in high_interval and y in high_interval:\n        return S_e(x, y)\n    if x in I_e and y in high_interval:\n        return x\n    if x in high_interval and y in I_e:\n        return y\n    return lattice_meet(lattice_meet(x, y), e)\n\nassert e not in (bottom, top)\nT_ok = is_t_norm(T_e, low_interval, e)          # neutral of a t-norm on [0,e] is e\nS_ok = is_t_norm(S_e, high_interval, top)       # as printed: t-norm on [e,top]\n\n# If e is the neutral element of a uninorm, U(e, top) must equal top.\n# Compute the printed formula at (e, top) = (1, 2).\nactual = U_S_e(e, top)      # both arguments lie in [e,top]^2, hence S_e(1,2)\nrequired = top              # neutral-element requirement U(e,y) = y\n\nassumptions_hold = T_ok and S_ok\ncounterexample_found = assumptions_hold and actual != required\n\nprint(\"Finite bounded chain L = {0 < 1 < 2}, e = 1, bottom = 0, top = 2.\")\nprint(\"T_e(min on [0,1]) is a t-norm:\", T_ok)\nprint(\"S_e(min on [1,2]) is a t-norm on [e,top] as printed:\", S_ok)\nprint(\"I_e =\", I_e)\nprint(\"Printed formula gives U_(S,e)(e,top) = U_(S,e)(1,2) =\", actual)\nprint(\"Neutrality of e requires U_(S,e)(e,top) = top =\", required)\nprint(\"CONFIRMED\" if counterexample_found else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的定理 2.1（其中印出的 S_e 为 [e,1] 上的 t-范数），在有限链 L={0<1<2}、e=1、S_e=min、输入 (e,⊤)=(1,2) 时，U_(S,e)(e,⊤) 作为以 e 为单位元的运算应为 ⊤=2，实际按印出的分段公式得到 S_e(1,2)=1。",
+    "at": "2026-12-19T09:06:48Z",
+    "passed": true,
+    "publish_at": "2026-12-19T09:06:48Z"
+   },
+   "ai_equiv": {
+    "tries": 1,
+    "errors": [
+     "不调模型的自动等价没证出，等参与者交 equiv"
+    ]
    }
   },
   "A4800.claim_50": {
@@ -45364,7 +45404,17 @@
   },
   "A6993.claim_12": {
    "original": "Let $G_1$ be a $r_1$-regular graph of order $n_1$, and $G_2$ be a $r_2$-regular graph of order $n_2$. Then $\\lambda\\left(A_{\\alpha}\\left(G_1\\vee G_2\\right)\\right)=\\lambda\\left(\\begin{array}[c]{cc}r_1+\\alpha n_2 & (1-\\alpha)^{2}n_1n_2\\\\ 1 & r_2+\\alpha n_1\\end{array}\\right)$",
-   "plain": "照印刷版写出 2×2 矩阵（右上 (1-α)²n_1n_2，左下 1），并取它的最大特征值（谱集上确界）。G_1∨G_2 用「不相交并的补图」实现：(G.sum H)ᶜ。矩阵不是对称的，但其特征多项式与真正的等分商矩阵相同，最大特征值仍等于 λ(A_α(G_1∨G_2))。两侧顶点集非空。"
+   "plain": "照印刷版写出 2×2 矩阵（右上 (1-α)²n_1n_2，左下 1），并取它的最大特征值（谱集上确界）。G_1∨G_2 用「不相交并的补图」实现：(G.sum H)ᶜ。矩阵不是对称的，但其特征多项式与真正的等分商矩阵相同，最大特征值仍等于 λ(A_α(G_1∨G_2))。两侧顶点集非空。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "problem",
+     "note": "The paper considers the join G1∨G2 and states that λ(Aα(G1∨G2)) is the largest eigenvalue of the displayed two-by-two matrix. Lean defines joinGraph as (G.sum H)ᶜ, but Mathlib's sum is the disjoint union, so complementing it also complements all edges inside G and H in addition to adding every cross-edge. It is therefore not the graph join unless G and H happen to be complete, so the formalised proposition does not express the printed result.",
+     "readback": "For finite nonempty graphs G and H of regular degrees r and s and α∈[0,1], Lean equates the largest eigenvalue of Aα on the complement of the disjoint union of G and H with the largest eigenvalue of the stated two-by-two quotient matrix [[r+α|W|, (1−α)^2|V||W|], [1, s+α|V|]].",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3818s33.claim_1": {
    "original": "pp. 3, 5 and 11, Table I and Eq. (8) local two-qubit generator patterns, translated and periodized on Z_L³, and the printed universal lower bound k≥2. The statement includes L=1 as a positive cyclic period, consistent with the literal any periodic lattice; the preceding empirical Table II begins at L=2."

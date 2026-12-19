@@ -21234,7 +21234,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "differ": {
@@ -21389,7 +21389,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "differ": {
@@ -44738,7 +44738,17 @@
   },
   "A6993.claim_15": {
    "original": "If $G$ is a connected graph and $V(G)$ is partitioned into equivalence classes by the relation \"$u$ is equivalent to $v$\", then every eigenvector to $\\lambda(A_{\\alpha})$ is constant within each equivalence class.",
-   "plain": "与 Proposition 4.4 同义：连通图中同一自同构轨道（∃e, e u=v）上的顶点在最大特征值特征向量上坐标相等；同样取 α<1（α=1 时 K_2 是反例）。"
+   "plain": "与 Proposition 4.4 同义：连通图中同一自同构轨道（∃e, e u=v）上的顶点在最大特征值特征向量上坐标相等；同样取 α<1（α=1 时 K_2 是反例）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "problem",
+     "note": "The paper says: “If G is a connected graph and V(G) is partitioned into equivalence classes ... then every eigenvector to λ(A_α) is constant within each equivalence class.” Under the paper's global convention A_α is defined for 0 ≤ α ≤ 1 and this corollary states no α < 1 restriction, whereas Lean adds 0 ≤ α < 1 and excludes α = 1. The pointwise automorphism formulation is otherwise equivalent to being constant on classes, but the added strict restriction silently avoids the printed α = 1 case, so it is not as printed.",
+     "readback": "For every finite connected simple graph G, every real α with 0 ≤ α < 1, every nonzero vector x satisfying A_α(G)x = λ(A_α(G))x, and all vertices u and v for which some graph automorphism sends u to v, the coordinates x_u and x_v are equal.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3262s10.claim_1": {
    "original": "pp. 14–19, the truncated quiver for arbitrary underlying quivers, cyclic walks, directed cycles of at least two arrows (the audited fragment), Z-cover slices and both strict-source/sink mutations. No finiteness hypothesis in the printed theorem; the proof uses a finite numbering."

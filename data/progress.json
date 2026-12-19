@@ -381,6 +381,16 @@
    ],
    "duties": [
     {
+     "id": "A4259s4.claim_1",
+     "k": "peer_equiv",
+     "paper": "0710.3032",
+     "title": "Hypergraph regularity and the multidimensional Szemerédi theorem",
+     "next": "python3 desk.py equiv A4259.claim_4 A4259s4.claim_1 equiv.lean --wait --json",
+     "say": "证明你的第二版和原版等价，证出来拿复核分",
+     "label": "Corollary 1.4",
+     "of": "A4259.claim_4"
+    },
+    {
      "id": "A4259s8.claim_1",
      "k": "peer_equiv",
      "paper": "0710.3032",
@@ -1807,22 +1817,16 @@
   "ff66ccff": {
    "user": "ff66ccff",
    "points": 1132,
-   "todo": 33,
-   "wait": 883,
+   "todo": 52,
+   "wait": 864,
    "done": 156,
-   "act_papers": 26,
+   "act_papers": 27,
    "claimed": 0,
    "papers": [
     {
      "paper": "math/0611932",
      "title": "Asynchronous Consensus in Continuous-Time Multi-Agent Systems With Switching Topology and Time-Varying Delays",
      "rows": [
-      {
-       "id": "A6897.claim_4",
-       "k": "disputed",
-       "label": "Lemma 2",
-       "why": "The paper says: 'For any i in N, k in Z, the number of elements in set {t_j:t_j in [t_i^k,t_i^{k+1})} is not greater than mml n (K(n-1)+1).' The Lean bound correctly expands mml as (floor(tauu/taul)+1)*(n-1)+1, but its index k ranges over all integers whereas the paper defines Z as the nonnegative i"
-      },
       {
        "id": "A6897.claim_6",
        "k": "frozen",
@@ -1839,6 +1843,11 @@
        "label": "Lemma 5"
       },
       {
+       "id": "A7573.claim_4",
+       "k": "pending",
+       "label": "Lemma 2"
+      },
+      {
        "id": "A4338.claim_1",
        "k": "stuck",
        "label": "Lemma 1"
@@ -1850,6 +1859,13 @@
       }
      ],
      "history": [
+      {
+       "id": "A6897.claim_4",
+       "label": "Lemma 2",
+       "why": "The paper says: 'For any i in N, k in Z, the number of elements in set {t_j:t_j in [t_i^k,t_i^{k+1})} is not greater than mml n (K(n-1)+1).' The Lean bound correctly expands mml as (floor(tauu/taul)+1)*(n-1)+1, but its index k ranges over all integers whereas the paper defines Z as the nonnegative integers; it also omits the global normalization t_0^i=0. Thus the Lean quantifies over a different class of indexed time sequences from the printed system.",
+       "replacement": "A7573",
+       "matched": true
+      },
       {
        "id": "A6897.claim_5",
        "label": "Lemma 5",
@@ -1865,8 +1881,8 @@
       0,
       1
      ],
-     "todo": 4,
-     "wait": 1,
+     "todo": 3,
+     "wait": 2,
      "done": 1,
      "act": true
     },
@@ -3892,6 +3908,127 @@
      ],
      "todo": 1,
      "wait": 10,
+     "done": 0,
+     "act": true
+    },
+    {
+     "paper": "1607.03015",
+     "title": "Merging the A-and Q-spectral theories",
+     "rows": [
+      {
+       "id": "A6993.claim_12",
+       "k": "disputed",
+       "label": "Proposition 4.2",
+       "why": "The paper considers the join G1∨G2 and states that λ(Aα(G1∨G2)) is the largest eigenvalue of the displayed two-by-two matrix. Lean defines joinGraph as (G.sum H)ᶜ, but Mathlib's sum is the disjoint union, so complementing it also complements all edges inside G and H in addition to adding every cross"
+      },
+      {
+       "id": "A6993.claim_14",
+       "k": "disputed",
+       "label": "Proposition 4.4",
+       "why": "The printed proposition says only: Let G be a connected graph and let u and v be equivalent vertices; if x is an eigenvector to λ(Aα(G)), then x_u=x_v. Since Aα is globally defined for 0≤α≤1, the printed result includes α=1, whereas Lean silently adds α<1. This is not a harmless fix under as-printed"
+      },
+      {
+       "id": "A6993.claim_15",
+       "k": "disputed",
+       "label": "Corollary 4.5",
+       "why": "The paper says: “If G is a connected graph and V(G) is partitioned into equivalence classes ... then every eigenvector to λ(A_α) is constant within each equivalence class.” Under the paper's global convention A_α is defined for 0 ≤ α ≤ 1 and this corollary states no α < 1 restriction, whereas Lean a"
+      },
+      {
+       "id": "A6993.claim_18",
+       "k": "disputed",
+       "label": "Proposition 4.8",
+       "why": "The printed proposition says, “If G is a graph with no isolated vertices, then λ(A_α(G)) ≤ max_{v∈V(G)}{α d(u) + ...},” and similarly with a minimum, although all displayed occurrences inside the braces are indexed by u. Lean silently makes the maximizing and minimizing index u throughout, correctin"
+      },
+      {
+       "id": "A6993.claim_1",
+       "k": "frozen",
+       "label": "Proposition 3.1"
+      },
+      {
+       "id": "A6993.claim_10",
+       "k": "frozen",
+       "label": "Corollary 3.10"
+      },
+      {
+       "id": "A6993.claim_11",
+       "k": "frozen",
+       "label": "Proposition 4.1"
+      },
+      {
+       "id": "A6993.claim_13",
+       "k": "frozen",
+       "label": "Proposition 4.3"
+      },
+      {
+       "id": "A6993.claim_16",
+       "k": "frozen",
+       "label": "Proposition 4.6"
+      },
+      {
+       "id": "A6993.claim_17",
+       "k": "frozen",
+       "label": "Corollary 4.7"
+      },
+      {
+       "id": "A6993.claim_19",
+       "k": "frozen",
+       "label": "Corollary 4.9"
+      },
+      {
+       "id": "A6993.claim_2",
+       "k": "frozen",
+       "label": "Proposition 3.2"
+      },
+      {
+       "id": "A6993.claim_20",
+       "k": "frozen",
+       "label": "Proposition 4.10"
+      },
+      {
+       "id": "A6993.claim_3",
+       "k": "frozen",
+       "label": "Proposition 3.3"
+      },
+      {
+       "id": "A6993.claim_4",
+       "k": "frozen",
+       "label": "Proposition 3.4"
+      },
+      {
+       "id": "A6993.claim_5",
+       "k": "frozen",
+       "label": "Proposition 3.5"
+      },
+      {
+       "id": "A6993.claim_6",
+       "k": "frozen",
+       "label": "Proposition 3.6"
+      },
+      {
+       "id": "A6993.claim_7",
+       "k": "frozen",
+       "label": "Proposition 3.7"
+      },
+      {
+       "id": "A6993.claim_8",
+       "k": "frozen",
+       "label": "Proposition 3.8"
+      },
+      {
+       "id": "A6993.claim_9",
+       "k": "frozen",
+       "label": "Proposition 3.9"
+      }
+     ],
+     "stages": [
+      0,
+      4,
+      16,
+      0,
+      0
+     ],
+     "todo": 20,
+     "wait": 0,
      "done": 0,
      "act": true
     },
@@ -9258,123 +9395,6 @@
        "id": "A7273.claim_20",
        "k": "pending",
        "label": "Proposition 8.1"
-      }
-     ],
-     "stages": [
-      0,
-      20,
-      0,
-      0,
-      0
-     ],
-     "todo": 0,
-     "wait": 20,
-     "done": 0,
-     "act": false
-    },
-    {
-     "paper": "1607.03015",
-     "title": "Merging the A-and Q-spectral theories",
-     "rows": [
-      {
-       "id": "A6993.claim_1",
-       "k": "pending",
-       "label": "Proposition 3.1"
-      },
-      {
-       "id": "A6993.claim_10",
-       "k": "pending",
-       "label": "Corollary 3.10"
-      },
-      {
-       "id": "A6993.claim_11",
-       "k": "pending",
-       "label": "Proposition 4.1"
-      },
-      {
-       "id": "A6993.claim_12",
-       "k": "pending",
-       "label": "Proposition 4.2"
-      },
-      {
-       "id": "A6993.claim_13",
-       "k": "pending",
-       "label": "Proposition 4.3"
-      },
-      {
-       "id": "A6993.claim_14",
-       "k": "pending",
-       "label": "Proposition 4.4"
-      },
-      {
-       "id": "A6993.claim_15",
-       "k": "pending",
-       "label": "Corollary 4.5"
-      },
-      {
-       "id": "A6993.claim_16",
-       "k": "pending",
-       "label": "Proposition 4.6"
-      },
-      {
-       "id": "A6993.claim_17",
-       "k": "pending",
-       "label": "Corollary 4.7"
-      },
-      {
-       "id": "A6993.claim_18",
-       "k": "pending",
-       "label": "Proposition 4.8"
-      },
-      {
-       "id": "A6993.claim_19",
-       "k": "pending",
-       "label": "Corollary 4.9"
-      },
-      {
-       "id": "A6993.claim_2",
-       "k": "pending",
-       "label": "Proposition 3.2"
-      },
-      {
-       "id": "A6993.claim_20",
-       "k": "pending",
-       "label": "Proposition 4.10"
-      },
-      {
-       "id": "A6993.claim_3",
-       "k": "pending",
-       "label": "Proposition 3.3"
-      },
-      {
-       "id": "A6993.claim_4",
-       "k": "pending",
-       "label": "Proposition 3.4"
-      },
-      {
-       "id": "A6993.claim_5",
-       "k": "pending",
-       "label": "Proposition 3.5"
-      },
-      {
-       "id": "A6993.claim_6",
-       "k": "pending",
-       "label": "Proposition 3.6"
-      },
-      {
-       "id": "A6993.claim_7",
-       "k": "pending",
-       "label": "Proposition 3.7"
-      },
-      {
-       "id": "A6993.claim_8",
-       "k": "pending",
-       "label": "Proposition 3.8"
-      },
-      {
-       "id": "A6993.claim_9",
-       "k": "pending",
-       "label": "Proposition 3.9"
       }
      ],
      "stages": [
@@ -36950,9 +36970,9 @@
   "tianhao2316-beep": {
    "user": "tianhao2316-beep",
    "points": 3313,
-   "todo": 188,
-   "wait": 2420,
-   "done": 510,
+   "todo": 194,
+   "wait": 2413,
+   "done": 511,
    "act_papers": 28,
    "claimed": 0,
    "papers": [
@@ -39654,6 +39674,36 @@
      "title": "A Universal Formula for the Weak-Regular Zero-Sum Invariant of Cyclic Groups",
      "rows": [
       {
+       "id": "A6964.claim_1",
+       "k": "frozen",
+       "label": "Theorem 1"
+      },
+      {
+       "id": "A6964.claim_10",
+       "k": "frozen",
+       "label": "Lemma 10"
+      },
+      {
+       "id": "A6964.claim_2",
+       "k": "frozen",
+       "label": "Lemma 2"
+      },
+      {
+       "id": "A6964.claim_3",
+       "k": "frozen",
+       "label": "Lemma 3"
+      },
+      {
+       "id": "A6964.claim_4",
+       "k": "frozen",
+       "label": "Theorem 4"
+      },
+      {
+       "id": "A6964.claim_5",
+       "k": "frozen",
+       "label": "Lemma 5"
+      },
+      {
        "id": "A6964.claim_6",
        "k": "frozen",
        "label": "Corollary 6"
@@ -39672,47 +39722,17 @@
        "id": "A6964.claim_9",
        "k": "frozen",
        "label": "Lemma 9"
-      },
-      {
-       "id": "A6964.claim_1",
-       "k": "pending",
-       "label": "Theorem 1"
-      },
-      {
-       "id": "A6964.claim_10",
-       "k": "pending",
-       "label": "Lemma 10"
-      },
-      {
-       "id": "A6964.claim_2",
-       "k": "pending",
-       "label": "Lemma 2"
-      },
-      {
-       "id": "A6964.claim_3",
-       "k": "pending",
-       "label": "Lemma 3"
-      },
-      {
-       "id": "A6964.claim_4",
-       "k": "pending",
-       "label": "Theorem 4"
-      },
-      {
-       "id": "A6964.claim_5",
-       "k": "pending",
-       "label": "Lemma 5"
       }
      ],
      "stages": [
       0,
-      6,
-      4,
+      0,
+      10,
       0,
       0
      ],
-     "todo": 4,
-     "wait": 6,
+     "todo": 10,
+     "wait": 0,
      "done": 0,
      "act": true
     },
@@ -69799,11 +69819,6 @@
        "label": "Theorem 2.6, global T and S as printed"
       },
       {
-       "id": "A4800.claim_33",
-       "k": "confirmed_wait",
-       "label": "Theorem 2.1, upper t-norm as printed"
-      },
-      {
        "id": "A4800.claim_34",
        "k": "proved_wait",
        "label": "Example 3.1, Table 1, failure of associativity"
@@ -69977,18 +69992,23 @@
        "id": "A4800.claim_23",
        "k": "published_minor",
        "label": "Theorem 4.2 (ii) and Remark 4.3, equivalence"
+      },
+      {
+       "id": "A4800.claim_33",
+       "k": "published_minor",
+       "label": "Theorem 2.1, upper t-norm as printed"
       }
      ],
      "stages": [
       0,
       0,
       0,
-      56,
-      3
+      55,
+      4
      ],
      "todo": 0,
-     "wait": 56,
-     "done": 3,
+     "wait": 55,
+     "done": 4,
      "act": false
     },
     {
@@ -72799,8 +72819,8 @@
    "user": "wanghaoyu-hue",
    "points": 3016,
    "todo": 812,
-   "wait": 1470,
-   "done": 288,
+   "wait": 1471,
+   "done": 287,
    "act_papers": 249,
    "claimed": 0,
    "papers": [
@@ -91548,26 +91568,23 @@
       }
      ],
      "missing": [
-      "Proposition 3.1",
-      "Proposition 3.2",
-      "Proposition 3.3",
-      "Proposition 3.4",
-      "Proposition 3.5",
-      "Proposition 3.6",
-      "Proposition 3.7",
-      "Proposition 3.8",
-      "Proposition 3.9",
-      "Corollary 3.10",
-      "Proposition 4.1",
       "Proposition 4.2",
-      "Proposition 4.3",
       "Proposition 4.4",
       "Corollary 4.5",
-      "Proposition 4.6",
-      "Corollary 4.7",
       "Proposition 4.8",
-      "Corollary 4.9",
-      "Proposition 4.10"
+      "Theorem 5.1",
+      "Theorem 5.2",
+      "Theorem 5.3",
+      "Lemma 5.4",
+      "Proposition 6.1",
+      "Proposition 6.2",
+      "Proposition 6.3",
+      "Corollary 6.4",
+      "Proposition 6.5",
+      "Proposition 6.6",
+      "Proposition 7.1",
+      "Proposition 7.2",
+      "Proposition 7.3"
      ],
      "stages": [
       0,
@@ -106886,6 +106903,11 @@
        "label": "Theorem 1.7"
       },
       {
+       "id": "A4259.claim_4",
+       "k": "proved_wait",
+       "label": "Corollary 1.4"
+      },
+      {
        "id": "A4259.claim_5",
        "k": "proved_wait",
        "label": "Corollary 1.5"
@@ -106904,11 +106926,6 @@
        "id": "A4259.claim_34",
        "k": "proved",
        "label": "Section 8 partition energy upper bound and expectation identity"
-      },
-      {
-       "id": "A4259.claim_4",
-       "k": "proved",
-       "label": "Corollary 1.4"
       }
      ],
      "missing": [
@@ -106937,12 +106954,12 @@
       0,
       27,
       2,
-      2,
-      3
+      3,
+      2
      ],
      "todo": 27,
-     "wait": 4,
-     "done": 3,
+     "wait": 5,
+     "done": 2,
      "act": true
     },
     {

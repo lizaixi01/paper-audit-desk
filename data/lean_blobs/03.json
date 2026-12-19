@@ -45049,11 +45049,31 @@
   },
   "A6993.claim_16": {
    "original": "Let $G$ be a graph, with $\\Delta(G)=\\Delta$, $A(G)=A$, $D(G)=D$, and $A_{\\alpha}(G)=A_{\\alpha}$. The following inequalities hold for $\\lambda(A_{\\alpha}(G))$: $\\lambda(A_{\\alpha})\\geq\\lambda(A)$ and $\\lambda(A_{\\alpha})\\leq\\alpha\\Delta+(1-\\alpha)\\lambda(A)$. If equality holds in the first inequality, then $G$ has a $\\lambda(A)$-regular component. Equality in the second holds if and only if $G$ has a $\\Delta$-regular component.",
-   "plain": "两个不等式及等号条件。第一个等号只写蕴含（原文如此）：存在分支 C 与度 d，C 正则且 (d:ℝ)=λ(A)。第二个等号写双向：当且仅当存在 Δ-正则分支。「分支正则」用 ConnectedComponent 的 toSimpleGraph 表达。顶点集非空（否则「有分支」条件不成立而等号仍成立）。"
+   "plain": "两个不等式及等号条件。第一个等号只写蕴含（原文如此）：存在分支 C 与度 d，C 正则且 (d:ℝ)=λ(A)。第二个等号写双向：当且仅当存在 Δ-正则分支。「分支正则」用 ConnectedComponent 的 toSimpleGraph 表达。顶点集非空（否则「有分支」条件不成立而等号仍成立）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states: “If equality holds in (bolo), then G has a λ(A)-regular component,” and “Equality in (boup) holds if an only if G has a Δ-regular component.” The Lean statement preserves the two non-strict inequalities, the one-sided implication for the first equality, the iff for the second, and permits the full printed range 0 ≤ α ≤ 1.",
+     "readback": "For every finite nonempty graph G and every α in [0,1], λ(A(G)) ≤ λ(A_α(G)) ≤ αΔ(G) + (1−α)λ(A(G)); equality in the first inequality implies the existence of a component regular of some degree equal to λ(A(G)); and equality in the second inequality holds exactly when some component of G is Δ(G)-regular.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_19": {
    "original": "For any graph $G$, $\\lambda(A_{\\alpha})\\leq\\max_{\\{u,v\\}\\in E(G)}\\alpha d(u)+(1-\\alpha)d(v)$ and $\\lambda(A_{\\alpha})\\geq\\min_{\\{u,v\\}\\in E(G)}\\alpha d(u)+(1-\\alpha)d(v)$.",
-   "plain": "照印刷版：对有向相邻对 (u,v)（即每条边的两个方向）取表达式 αd(u)+(1-α)d(v) 的 max/min。论文的 Caution 说明该 max 等于两个方向表达式的最大值，所以用有序相邻对实现。至少有一条边，否则 max/min 无定义。两个界都是对最大特征值 λ(A_α)。"
+   "plain": "照印刷版：对有向相邻对 (u,v)（即每条边的两个方向）取表达式 αd(u)+(1-α)d(v) 的 max/min。论文的 Caution 说明该 max 等于两个方向表达式的最大值，所以用有序相邻对实现。至少有一条边，否则 max/min 无定义。两个界都是对最大特征值 λ(A_α)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states: “For any graph G, λ(A_α) ≤ max_{{u,v}∈E(G)} αd(u)+(1−α)d(v) and λ(A_α) ≥ min ...”. Lean's ordered adjacent pairs represent the two orientations discussed in the paper's ensuing Caution, and hE merely enforces that the displayed maximum and minimum are defined; no empty-edge-set default value is used.",
+     "readback": "For every finite graph G having at least one edge and every α in [0,1], λ(A_α(G)) is at most the supremum over ordered adjacent pairs (u,v) of α d(u)+(1−α)d(v), and is at least the infimum over those same adjacent pairs.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3513s6.claim_1": {
    "original": "pp. 3–6 and 13–14, actual reduced graph definition excluding line graph components by root-graph isomorphism, extending children/grandchildren, the printed short edges and optimal cases for degrees 6,7,8."

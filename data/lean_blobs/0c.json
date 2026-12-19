@@ -47473,15 +47473,45 @@
   },
   "A6964.claim_10": {
    "original": "For every real x≥10^5, the sum of the reciprocals of primes at most x is strictly less than log log x+0.30.",
-   "plain": "保留实数上界、包含等于 x 的素数和严格小于号。"
+   "plain": "保留实数上界、包含等于 x 的素数和严格小于号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "note": "The paper states: 'For every real x≥10^5, we have sum_{p≤x}1/p<log log x+0.30, where the sum is over primes.' The floor-based finite prime sum agrees with p≤x, the bound is strict, and 3/10 is exactly 0.30; x≥10^5 avoids all logarithm-zero issues.",
+     "readback": "For every real x ≥ 10^5, the sum of 1/p over natural prime numbers p ≤ x is strictly less than log(log x) + 0.30.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_6": {
    "original": "Let $G$ be a regular graph with chromatic number $r$. If $\\alpha<1/r$, then $A_{\\alpha}(G)$ is not positive semidefinite.",
-   "plain": "照印刷版：G 是 d-正则图，色数为 r（用 Mathlib 的 chromaticNumber : ℕ∞ 等于 (r:ℕ∞) 表示），0≤α<1/r 时 A_α 不是半正定的。印刷版没有对 r 加限制；r=1（空图）时命题其实不成立（A_α 是零矩阵，半正定），此处未替原文补假设。"
+   "plain": "照印刷版：G 是 d-正则图，色数为 r（用 Mathlib 的 chromaticNumber : ℕ∞ 等于 (r:ℕ∞) 表示），0≤α<1/r 时 A_α 不是半正定的。印刷版没有对 r 加限制；r=1（空图）时命题其实不成立（A_α 是零矩阵，半正定），此处未替原文补假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states: Let G be a regular graph with chromatic number r. If α < 1/r, then A_α(G) is not positive semidefinite. Lean keeps both the regularity and chromatic-number hypotheses, and adds only the global nonnegativity range 0 ≤ α. If r = 0, Lean's real division gives 1/0 = 0, but then 0 ≤ α < 0 is impossible, so this creates no spurious conclusion.",
+     "readback": "For every finite simple graph G that is regular of degree d and has chromatic number r, and for every real α with 0 ≤ α < 1/r, the matrix A_α(G) is not positive semidefinite.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_7": {
    "original": "Let $G$ is a graph of order $n$ with degrees $d(1)\\geq\\cdots\\geq d(n)$ and with $A_{\\alpha}(G)=A_{\\alpha}$. If $k\\in[n]$, then $\\lambda_k(A_{\\alpha})\\leq d(k)$. In particular, $\\lambda(A_{\\alpha})\\leq\\Delta(G)$.",
-   "plain": "顶点度按降序排列并计重数（degreeList 排序后取第 k 项），第 k 大特征值不超过第 k 大度；特别地最大特征值不超过最大度 Δ(G)。原文首句的语法错误照印。"
+   "plain": "顶点度按降序排列并计重数（degreeList 排序后取第 k 项），第 k 大特征值不超过第 k 大度；特别地最大特征值不超过最大度 Δ(G)。原文首句的语法错误照印。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states that λ_k(Aα) ≤ d(k) for k in [n], where d(1) ≥ ... ≥ d(n), and in particular λ(Aα) ≤ Δ(G). Lean's degreeList is explicitly sorted in nonincreasing order and degreeK uses the same 0-based alignment as the eigenvalue index. The maximum-degree conclusion is also retained.",
+     "readback": "For every finite nonempty simple graph G and every α in [0,1], if the vertex degrees are written in nonincreasing order d_1 ≥ ... ≥ d_n, then λ_k(A_α(G)) ≤ d_k for every k, and in particular the largest eigenvalue is at most the maximum degree of G.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3555s13.claim_1": {
    "original": "pp. 6–7, the unordered pair-segment count, literal positive n range (including the singleton, which is general position), the standing contradiction assumption that every point admits an exposed ray, disk and circumference topology, and the three asserted properties."
@@ -47650,6 +47680,10 @@
      "harness_confidence": "high"
     }
    }
+  },
+  "A7573.claim_4": {
+   "original": "Consider the asynchronous case of system \\eqref{xtdelay}. For any $i\\in\\n, k\\in\\Z$, the number of elements in set $\\{{t}_j:t_j\\in [t^i_{k}, t^i_{k+1})\\}$ is not greater than $\\mml n (K(n-1)+1)$.",
+   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文记号 Z 定义为 Z_+（非负整数，见导言 \\newcommand{\\Z}{\\mathbbmss{Z}_+}），故所有时间下标 k 取 ℕ，与论文一致。"
   }
  }
 }

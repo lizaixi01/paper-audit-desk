@@ -22788,7 +22788,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -46585,14 +46585,34 @@
   },
   "A6964.claim_5": {
    "original": "For large X the primes r≤X for which r−1 has a prime divisor exceeding r^(2/3) number at least a positive constant times X/log X.",
-   "plain": "带阈值与正系数的下界，不把 r^(2/3) 换成 X^(2/3)。"
+   "plain": "带阈值与正系数的下界，不把 r^(2/3) 换成 X^(2/3)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "note": "The paper states: 'For all sufficiently large X, the number of primes r≤X such that r−1 has a prime divisor greater than r^{2/3} is ≫ X/log X.' The Lean proposition expands 'sufficiently large' and Vinogradov's ≫ into the corresponding positive constants and eventual lower bound, uses the strict comparison p>r^(2/3), and counts exactly primes r≤X.",
+     "readback": "There exist positive real constants C and X0 with X0>1 such that for every real X≥X0, the number of natural primes r≤X for which r-1 has a prime divisor p strictly greater than r^(2/3) is at least C X/log X.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3408s2.claim_1": {
    "original": "p. 24, the printed sign in (A.8), in the proof domain T≤X/2 and 1≤M(f;X). The indicated prime-free sieve uses (Pj,Qj] as in the following proof; the printed distinct unused I and J indices are covered by the single arbitrary subset."
   },
   "A6993.claim_13": {
    "original": "Let $\\alpha\\in[0,1)$ and $G$ be a graph with $A_{\\alpha}(G)=A_{\\alpha}$. Let $u,v,w\\in V(G)$ and suppose that $\\{u,v\\}\\in E(G)$ and $\\{u,w\\}\\notin E(G)$. Let $H$ be the graph obtained from $G$ by deleting the edge $\\{u,v\\}$ and adding the edge $\\{u,w\\}$. If $\\mathbf{x}:=(x_1,\\ldots,x_n)$ is a unit eigenvector to $\\lambda(A_{\\alpha})$ such that $x_u>0$ and $\\langle A_{\\alpha}(H)\\mathbf{x},\\mathbf{x}\\rangle\\geq\\langle A_{\\alpha}\\mathbf{x},\\mathbf{x}\\rangle$, then $\\lambda(A_{\\alpha}(H))>\\lambda(A_{\\alpha})$.",
-   "plain": "H 由删无向边 {u,v}、加无向边 {u,w} 得到（switchEdge 用 Sym2 的 s(x,y) 实现）。x 是单位最大特征值特征向量、x_u>0，且二次型在 H 中不小于 G 中，则 λ(A_α(H))>λ(A_α)。"
+   "plain": "H 由删无向边 {u,v}、加无向边 {u,w} 得到（switchEdge 用 Sym2 的 s(x,y) 实现）。x 是单位最大特征值特征向量、x_u>0，且二次型在 H 中不小于 G 中，则 λ(A_α(H))>λ(A_α)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper says that if H is obtained by deleting {u,v} and adding {u,w}, x is a unit eigenvector to the spectral radius with x_u>0, and the H quadratic value is at least the old value, then λ(Aα(H))>λ(Aα(G)). Lean's switchEdge implements exactly that edge deletion and addition and preserves the weak premise and strict conclusion. The conditions are satisfiable, for example for an adjacency-matrix edge switch at α=0.",
+     "readback": "For every finite graph G, α∈[0,1), vertices u,v,w with uv an edge and uw a nonedge, and unit eigenvector x of Aα(G) for the largest eigenvalue with x_u>0, if replacing uv by uw produces a graph H whose quadratic form at x is at least the old one, then λ_max(Aα(H)) is strictly greater than λ_max(Aα(G)).",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A7056.claim_10": {
    "original": "Let (m1,...,ml)=(1,0,...,0) and x>0 such that H_{m1,...,ml}(x+b) is defined. For 1>b>0 and 1-b>x>0: [same full sum]. For x>0 and b≥1: H(x+b) = H(b) - H_{m1-b}(x)H_{m2,...,ml}(b) - ... - H_{m1-b,...,m_{l-1}-b}(x)H_{ml}(b) - H_{m1-b,...,ml-b}(x).",

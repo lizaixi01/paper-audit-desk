@@ -44121,11 +44121,31 @@
   },
   "A6993.claim_8": {
    "original": "If $\\alpha\\in[0,1]$ and $G$ is a graph with $A(G)=A$ and $A_{\\alpha}(G)=A_{\\alpha}$, then $\\alpha\\delta+(1-\\alpha)\\lambda_k(A)\\leq\\lambda_k(A_{\\alpha})\\leq\\alpha\\Delta+(1-\\alpha)\\lambda_k(A)$.",
-   "plain": "δ=minDegree，Δ=maxDegree，k∈[n]（k 用 Fin n 下标，特征值按降序计重数）。A 的第 k 大特征值用邻接矩阵同样的降序列表。"
+   "plain": "δ=minDegree，Δ=maxDegree，k∈[n]（k 用 Fin n 下标，特征值按降序计重数）。A 的第 k 大特征值用邻接矩阵同样的降序列表。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states: “If α∈[0,1] and G is a graph … then αδ+(1−α)λ_k(A) ≤ λ_k(A_α) ≤ αΔ+(1−α)λ_k(A).” The Lean proposition quantifies over every finite simple graph, every admissible α, and every eigenvalue index, and uses the minimum and maximum degrees in exactly the displayed positions. Both bounds are inclusive, as printed. No correction or domain restriction is hidden.",
+     "readback": "For every finite simple graph G and every real α with 0 ≤ α ≤ 1, and for every eigenvalue index among the |V(G)| ordered eigenvalues, the corresponding k-th eigenvalue of A_α(G) lies between α times δ(G) plus (1−α) times the k-th eigenvalue of A(G), and α times Δ(G) plus (1−α) times the k-th eigenvalue of A(G), with both inequalities non-strict.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_11": {
    "original": "Let $\\alpha\\in[0,1)$, let $G$ be a graph, and let $\\mathbf{x}$ be a nonnegative eigenvector to $\\lambda(A_{\\alpha}(G))$: (a) If $G$ is connected, then $\\mathbf{x}$ is positive and is unique up to scaling. (b) If $G$ is not connected and $P$ is the set of vertices with positive entries in $\\mathbf{x}$, then the subgraph induced by $P$ is a union of components $H$ of $G$ with $\\lambda(A_{\\alpha}(H))=\\lambda(A_{\\alpha}(G))$. (c) If $G$ is connected and $\\mu$ is an eigenvalue of $A_{\\alpha}(G)$ with a nonnegative eigenvector, then $\\mu=\\lambda(A_{\\alpha}(G))$. (d) If $G$ is connected, and $H$ is a proper subgraph of $G$, then $\\lambda(A_{\\alpha}(H))<\\lambda(A_{\\alpha}(G))$ for any $\\alpha\\in[0,1)$.",
-   "plain": "(a)-(d) 全写。非负特征向量写成 x≠0、逐点 x≥0 且 A_α x = λ x。(b) 中 P={v|0<x_v}；对 G[P] 的每个连通分支 C 要求：它的支撑集 Subtype.val '' C 等于 G 的某个连通分支的支撑集，且 λ(A_α(C))=λ(A_α(G))。(c) μ 是带非负特征向量的特征值。(d) 真子图取 H≠⊤ 且顶点集非空：K_1 只有空真子图，此时 λ 都是 0，严格不等式不成立；论文的图假定非空。"
+   "plain": "(a)-(d) 全写。非负特征向量写成 x≠0、逐点 x≥0 且 A_α x = λ x。(b) 中 P={v|0<x_v}；对 G[P] 的每个连通分支 C 要求：它的支撑集 Subtype.val '' C 等于 G 的某个连通分支的支撑集，且 λ(A_α(C))=λ(A_α(G))。(c) μ 是带非负特征向量的特征值。(d) 真子图取 H≠⊤ 且顶点集非空：K_1 只有空真子图，此时 λ 都是 0，严格不等式不成立；论文的图假定非空。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper's Proposition 4.1 has the four clauses (a)–(d) for α∈[0,1) and a nonnegative eigenvector to the spectral radius. Lean keeps strict positivity, uniqueness up to scaling among nonnegative extremal eigenvectors, the support-component characterization, the nonnegative-eigenvector eigenvalue statement, and strict decrease for proper nonempty subgraphs. The nonemptiness condition on subgraphs in clause (d) only excludes an empty matrix, for which the paper supplies no eigenvalue convention.",
+     "readback": "For every finite graph G, every α∈[0,1), and every nonzero nonnegative λ_max(Aα(G))-eigenvector x: if G is connected then x is strictly positive and every other nonnegative eigenvector for that eigenvalue is a nonzero scalar multiple of x; if G is disconnected then every connected component of the subgraph induced by the positive support of x is itself a connected component of G and has the same spectral radius; if G is connected then every eigenvalue with a nonnegative eigenvector equals λ_max(Aα(G)); and if G is connected then every proper nonempty subgraph has strictly smaller Aα-spectral radius.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A7068.claim_7": {
    "original": "If $\\Gamma$ has Kazhdan property $(T)$, i.e., there exists $\\vare' > 0$ which is a Kazhdan constant of $\\Gamma$ w.r.t. $\\Sigma$, then all the finite quotients $Cay (\\Gamma/N_i; \\Sigma)$, $i \\in I$, are $\\vare$-expander where $\\vare > 0$ depends only on $\\vare'$.",

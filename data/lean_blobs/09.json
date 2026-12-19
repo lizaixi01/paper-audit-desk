@@ -21134,7 +21134,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：没有可用的模型渠道（free, backup, strong, peer 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -29303,7 +29303,7 @@
    "ai_equiv": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 524 strong: error code: 524"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -46219,14 +46219,34 @@
   },
   "A6964.claim_2": {
    "original": "For n ≥ 3 and positive a,b,i,j with a+b=A_(n+1), ab−ij=n, i<a<n, j<b<n, b+i<n, gcd(a,i)=gcd(b,j)=1, the invariant equals 2n−A_(n+1)+1.",
-   "plain": "保留两对互素条件及 b+i<n 的不对称条件。"
+   "plain": "保留两对互素条件及 b+i<n 的不对称条件。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "note": "The paper states the same hypotheses, including 'ab-ij=n', 'b+i<n', and both coprimality conditions, and concludes 'N(C_n)=2n-A_{n+1}+1'. The Lean equation ab=n+ij is equivalent under positivity, A_{n+1} is represented by ceil(2√(n+1)), and no condition has been changed.",
+     "readback": "For natural numbers n,a,b,i,j with n ≥ 3 and a,b,i,j positive, if a+b = ceil(2√(n+1)), ab = n+ij, i<a<n, j<b<n, b+i<n, gcd(a,i)=1 and gcd(b,j)=1, then N(C_n) = 2n - ceil(2√(n+1)) + 1.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3807s45.claim_1": {
    "original": "pp. 8–9, the printed normalizer over Q[eta], the real orthogonal normalizer, and generation by the error group, individual Hadamards and phases with the quadratic-form polar condition."
   },
   "A6993.claim_17": {
    "original": "Let $G$ be a graph with $A_{\\alpha}(G)=A_{\\alpha}$. If $G$ is of order $n$ and has $m$ edges, then $\\lambda(A_{\\alpha})\\geq\\sqrt{\\frac{1}{n}\\sum_{u\\in V(G)}d_G^2(u)}$ and $\\lambda(A_{\\alpha})\\geq\\frac{2m}{n}$. Equality holds in the second inequality if and only if $G$ is regular. If $\\alpha>0$, equality holds in the first inequality if and only if $G$ is regular.",
-   "plain": "n=|V|，m 用边集基数 G.edgeSet.ncard。两个下界都照印；第二个等号 iff 正则（无 α 条件），α>0 时第一个等号 iff 正则。顶点集非空（n>0，否则 1/n 无意义）。"
+   "plain": "n=|V|，m 用边集基数 G.edgeSet.ncard。两个下界都照印；第二个等号 iff 正则（无 α 条件），α>0 时第一个等号 iff 正则。顶点集非空（n>0，否则 1/n 无意义）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states the same two bounds and says: “Equality holds in the second inequality if and only if G is regular. If α > 0, equality holds in the first inequality if and only G is regular.” Lean uses finite cardinality and edge count to represent n and m, and the vertex set is nonempty so division is well-defined.",
+     "readback": "For every finite nonempty graph G and α in [0,1], λ(A_α(G)) is at least sqrt((1/|V|)·∑_u d_G(u)^2) and at least 2|E|/|V|; equality in the second bound holds exactly when G is regular, and when α > 0 equality in the first holds exactly when G is regular.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A3816s84.claim_1": {
    "original": "pp. 20, 27–28, Definition 5.1 and Eq. (3) with a nonzero unnormalized vector, lexicographically indexed graph tensor and decreasing sequence of printed eigenvalue trials."

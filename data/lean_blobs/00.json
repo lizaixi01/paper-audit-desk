@@ -20754,7 +20754,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -21180,7 +21180,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -22756,7 +22756,7 @@
    "ai_equiv": {
     "tries": 2,
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -46282,11 +46282,31 @@
   },
   "A6964.claim_3": {
    "original": "If a,b>0, n≥2, D=ab−n>0 and gcd(a,b,D)=1, D can be factored as positive ij with gcd(a,i)=gcd(b,j)=1. When n is exceptional and a+b=A_(n+1), all such factorizations have both factors strictly between 1 and D.",
-   "plain": "例外阶按 A_(n+1) 与 B_(n+1) 的最小值之差定义。"
+   "plain": "例外阶按 A_(n+1) 与 B_(n+1) 的最小值之差定义。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "note": "The paper states: 'Suppose that D=ab-n>0 and gcd(a,b,D)=1. There exist positive integers i,j such that D=ij and gcd(a,i)=gcd(b,j)=1. If in addition n∈E and a+b=A_{n+1}, then every such factorisation satisfies 1<i,j<D.' The Lean encoding preserves all conditions and puts both strict bounds on both factors; the exceptional-order predicate correctly represents B_{n+1}=A_{n+1}+1.",
+     "readback": "For positive a,b and natural n,d with n≥2 and d>0, if ab=n+d and gcd(a,b,d)=1, then there exist positive i,j with d=ij, gcd(a,i)=1 and gcd(b,j)=1; moreover, if n is exceptional and a+b=ceil(2√(n+1)), then every such factorization satisfies 1<i<d and 1<j<d.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6964.claim_4": {
    "original": "For odd primes p<r with p dividing r−1 and p²>p+r, put s=p+r, A=s/2, c=A² and M the product of primes below s. The residue d0 modulo M specified by −A at p,r and A at other primes below s is unique. Every d≥c in that class gives exception d²−c and ρ_(0,c)≥1/M.",
-   "plain": "有限剩余类密度下界用正分母交叉相乘表示。"
+   "plain": "有限剩余类密度下界用正分母交叉相乘表示。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6964,
+     "verdict": "ok",
+     "note": "The paper states the same odd-prime, divisibility and inequality hypotheses, the unique CRT residue d0 with 0≤d0<M, the assertion that every d≡d0 mod M with d≥c gives an exceptional d^2-c, and 'In particular ρ_{0,c}≥1/M.' The Lean definitions of primes below s, rad, J, allowed residues and their count match those quantities, and the final integer inequality is equivalent to residueCount/modOffset ≥ 1/M because modOffset is positive.",
+     "readback": "For every pair of odd natural primes p<r with p dividing r-1 and p^2>p+r, setting A=(p+r)/2, c=A^2 and M equal to the product of all primes below p+r, there is a unique residue d0 modulo M that is congruent to -A modulo p and r and to A modulo every other prime below p+r; every d≥c congruent to d0 modulo M makes d^2-c exceptional; and the density |R_{0,c}|/M_{0,c} is at least 1/M.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6964.claim_7": {
    "original": "For m>1, the Jacobsthal function is at most a constant times ω(m)^2(log(2ω(m)))^4 and at most 2^ω(m), with ω counting distinct prime factors.",
@@ -46321,15 +46341,45 @@
   },
   "A6993.claim_1": {
    "original": "If $\\alpha\\in[0,1]$ and $G$ is a graph of order $n$ with $A_{\\alpha}(G)=A_{\\alpha}$, then $\\lambda(A_{\\alpha})=\\max_{\\|\\mathbf{x}\\|_2=1}\\langle A_{\\alpha}\\mathbf{x},\\mathbf{x}\\rangle$ and $\\lambda_{\\min}(A_{\\alpha})=\\min_{\\|\\mathbf{x}\\|_2=1}\\langle A_{\\alpha}\\mathbf{x},\\mathbf{x}\\rangle$. Moreover, if $\\mathbf{x}$ is a unit $n$-vector, then $\\lambda(A_{\\alpha})=\\langle A_{\\alpha}\\mathbf{x},\\mathbf{x}\\rangle$ if and only if $\\mathbf{x}$ is an eigenvector to $\\lambda(A_{\\alpha})$, and $\\lambda_{\\min}(A_{\\alpha})=\\langle A_{\\alpha}\\mathbf{x},\\mathbf{x}\\rangle$ if and only if $\\mathbf{x}$ is an eigenvector to $\\lambda_{\\min}(A_{\\alpha})$.",
-   "plain": "Rayleigh 原理照原文：单位向量上的二次型取值集合的上确界（且取到）是最大特征值，下确界（且取到）是最小特征值；单位向量取等当且仅当它是对应特征值的特征向量。特征值用谱集 { μ | 存在非零 x, M x = μ x } 的上/下确界表示；二次型写为 Σ_i (M x)_i x_i。顶点集非空（n≥1）是 max/min 有定义的前提。"
+   "plain": "Rayleigh 原理照原文：单位向量上的二次型取值集合的上确界（且取到）是最大特征值，下确界（且取到）是最小特征值；单位向量取等当且仅当它是对应特征值的特征向量。特征值用谱集 { μ | 存在非零 x, M x = μ x } 的上/下确界表示；二次型写为 Σ_i (M x)_i x_i。顶点集非空（n≥1）是 max/min 有定义的前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states: if α∈[0,1], then λ(Aα)=max over unit vectors and λ_min(Aα)=min over unit vectors, with equality iff the vector is an eigenvector. Lean represents the maxima and minima using greatest and least elements of the unit-vector quadratic-form range and also preserves the two iff statements. The finite nonemptiness and real symmetry ensure the eigen-Sup/Sup definitions do not encounter junk values.",
+     "readback": "For every finite nonempty graph G and every α∈[0,1], the maximum and minimum of the quadratic form xᵀAα(G)x over real unit vectors x are respectively the supremum and infimum of the real eigenvalues of Aα(G), and a unit vector attains the maximum or minimum exactly when it is an eigenvector for that extremal eigenvalue.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_9": {
    "original": "If $G$ is a graph with $\\Delta(G)=\\Delta$, then $\\lambda(A_{\\alpha})\\geq\\frac{1}{2}\\left(\\alpha(\\Delta+1)+\\sqrt{\\alpha^{2}(\\Delta+1)^{2}+4\\Delta(1-2\\alpha)}\\right)$. If $G$ is connected, equality holds if and only if $G=K_{1,\\Delta}$.",
-   "plain": "Δ=maxDegree，0≤α≤1。下界照印刷版。等号只在连通时刻画：当且仅当 G 是星形 K_{1,Δ}，即存在中心 c 使 G = starGraph c（Mathlib 的 starGraph c 在同一顶点集上连接 c 与其他所有顶点，正是 K_{1,|V|-1}，且 Δ=|V|-1）。顶点集非空。"
+   "plain": "Δ=maxDegree，0≤α≤1。下界照印刷版。等号只在连通时刻画：当且仅当 G 是星形 K_{1,Δ}，即存在中心 c 使 G = starGraph c（Mathlib 的 starGraph c 在同一顶点集上连接 c 与其他所有顶点，正是 K_{1,|V|-1}，且 Δ=|V|-1）。顶点集非空。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states the lower bound with α(Δ+1), the same square root, and 4Δ(1−2α), and adds: “If G is connected, equality holds if and only if G=K_{1,Δ}.” The Lean expression gives exactly this bound and the conditional equality characterization through existence of a center whose star graph equals G. It retains the global α∈[0,1] convention, including the endpoint α=1, rather than silently correcting any boundary behavior. The nonempty-vertex assumption is the usual convention needed for a largest eigenvalue and excludes only the degenerate empty graph.",
+     "readback": "For every nonempty finite simple graph G and every real α with 0 ≤ α ≤ 1, if d is the maximum degree of G and b = [α(d+1) + sqrt(α²(d+1)² + 4d(1−2α))]/2, then b is at most the largest eigenvalue of A_α(G); furthermore, when G is connected, equality holds between that largest eigenvalue and b if and only if G is a star graph with some vertex as its center, equivalently a copy of K_{1,d}.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A6993.claim_10": {
    "original": "Let $G$ be a graph with $\\Delta(G)=\\Delta$. If $\\alpha\\in[0,1/2]$, then $\\lambda(A_{\\alpha}(G))\\geq\\alpha(\\Delta+1)$. If $\\alpha\\in[1/2,1)$, then $\\lambda(A_{\\alpha}(G))\\geq\\alpha\\Delta+1-\\alpha$.",
-   "plain": "照印刷版两段下界；顶点集非空（否则 Δ 与 max/min 的约定含糊）。注意它对无边图不成立（α>0 时左边 α(Δ+1)=α>0 而 λ=0），这是原文的问题，本命题照印。"
+   "plain": "照印刷版两段下界；顶点集非空（否则 Δ 与 max/min 的约定含糊）。注意它对无边图不成立（α>0 时左边 α(Δ+1)=α>0 而 λ=0），这是原文的问题，本命题照印。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper says that for α∈[0,1/2], λ(Aα(G))≥α(Δ+1), and for α∈[1/2,1), λ(Aα(G))≥αΔ+1−α. Lean has exactly these weak inequalities and the same split at 1/2, with the second branch restricted by α<1. Its harmless outer case α=1 triggers neither branch.",
+     "readback": "For every finite nonempty graph G and every α∈[0,1], if α≤1/2 then λ_max(Aα(G))≥α(Δ(G)+1), and if 1/2≤α<1 then λ_max(Aα(G))≥αΔ(G)+1−α.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A7033.claim_2": {
    "original": "Let $n\\geq3$ be a positive integer. Then $t(n,3,4)\\leq {n \\choose 2}-n+1$.",

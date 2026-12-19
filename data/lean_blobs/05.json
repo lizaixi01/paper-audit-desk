@@ -29386,7 +29386,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -44165,7 +44165,17 @@
   },
   "A6993.claim_20": {
    "original": "Let $\\alpha\\in[0,1]$. If $G$ is a graph of order $n$, then $\\lambda^{2}(A_{\\alpha}(G))\\leq\\max_{k\\in V(G)}\\alpha d_{G}^{2}(k)+(1-\\alpha)w_{G}(k)$ and $\\lambda^{2}(A_{\\alpha}(G))\\geq\\min_{k\\in V(G)}\\alpha d_{G}^{2}(k)+(1-\\alpha)w_{G}(k)$.",
-   "plain": "λ²(A_α) 是最大特征值的平方 (λ(A_α))²（因为 A_α² 的最大特征值是 λ(A_α)²）。w_G(k)=Σ_{v∈Γ(k)}d(v)（长度为 2 的起点为 k 的游走数）。对顶点取 max/min，顶点集非空。"
+   "plain": "λ²(A_α) 是最大特征值的平方 (λ(A_α))²（因为 A_α² 的最大特征值是 λ(A_α)²）。w_G(k)=Σ_{v∈Γ(k)}d(v)（长度为 2 的起点为 k 的游走数）。对顶点取 max/min，顶点集非空。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6993,
+     "verdict": "ok",
+     "note": "The paper states: Let α in [0,1]. If G is a graph of order n, then λ²(Aα(G)) is bounded above and below by max and min over k of α d_G²(k) + (1−α) w_G(k). The Lean definition of neighborDegreeSum is exactly the paper's w_G(k), namely the sum of the degrees of the neighbors of k. The non-strict inequalities and both extrema are preserved.",
+     "readback": "For every finite nonempty simple graph G and every α with 0 ≤ α ≤ 1, the square of the largest eigenvalue of A_α(G) is at most the maximum over vertices v of α d_G(v)^2 + (1−α) times the sum of the degrees of the neighbors of v, and at least the corresponding minimum over vertices.",
+     "at": "2026-12-19T09:06:48Z"
+    }
+   ]
   },
   "A7033.claim_3": {
    "original": "Let $n\\geq3$ be an integer. Then $t(n,3,5)\\leq 2n-2$.",
