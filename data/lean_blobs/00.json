@@ -47756,6 +47756,78 @@
   },
   "A2892s124.claim_1": {
    "original": "For example,  of all Co$_0$-irreps of dimension less than 1 million, only 2 of them contain $\\rho_2$\nor $\\overline{\\rho_2}$ as a summand: namely,\na Co$_1$-irrep of dim 313950, and a spinor irrep of dim 789360.\nThe smallest virtual Co$_0$-representation we could find which restricts to $\\rho_2+\\overline{\\rho_2}$ (a 90-dimensional representation of $M_{24}$)\nhas total dimension over 100 billion."
+  },
+  "A8144.claim_1": {
+   "original": "Assume a family of functions $\\{H_x: \\{0,1\\}^n\\to \\{0,1\\}^\\ell\\}_{x\\in X}$ is universal: for all $a\\neq b\\in\\{0,1\\}^n$, $\\Pr_{x\\in X}[H_x(a)=H_x(b)]=2^{-\\ell}$. Then, for any random variable $W$, $\\mathbf{SD}((H_X(W), X), (U_\\ell, X)) \\le \\frac{1}{2}\\sqrt{2^{-\\mathbf{H}_\\infty(W)} 2^\\ell}$. In particular, universal hash functions are $(n,m,\\ell,\\epsilon)$-strong extractors whenever $\\ell \\le m - 2\\log(1/\\epsilon) + 2$.",
+   "plain": "设函数族 $\\{H_x : \\{0,1\\}^n \\to \\{0,1\\}^\\ell\\}_{x \\in X}$ 满足泛哈希条件（对任意 $a \\neq b$，随机 $x \\in X$ 使 $H_x(a) = H_x(b)$ 的概率恰好为 $2^{-\\ell}$）。则对任意有限分布 $W$，统计距离 $\\mathbf{SD}((H_X(W), X), (U_\\ell, X)) \\le \\frac{1}{2}\\sqrt{2^{-\\mathbf{H}_\\infty(W)} 2^\\ell}$；特别地，对任意 $\\epsilon > 0$ 与 $\\ell \\le m - 2\\log_2(1/\\epsilon) + 2$，凡最小熵 $\\ge m$ 的 $W$ 均有 $\\mathbf{SD}((H_X(W), X), (U_\\ell, X)) \\le \\epsilon$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-19T16:31:35Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8144.claim_3": {
+   "original": "For any $\\delta>0$, if $\\mathsf{Ext}$ is a (worst-case) $(n,m-\\log(1/\\delta),\\ell,\\epsilon)$-strong extractor, then $\\mathsf{Ext}$ is also an average-case $(n,m,\\ell,\\epsilon+\\delta)$-strong extractor.",
+   "plain": "（信息论意义下，省略多项式时间要求）对任意 $\\delta > 0$ 与 $\\epsilon \\ge 0$，若 $\\mathsf{Ext} : \\{0,1\\}^n \\times \\{0,1\\}^r \\to \\{0,1\\}^\\ell$ 是最坏情况 $(n, m - \\log_2(1/\\delta), \\ell, \\epsilon)$-强提取器，则它也是平均情况 $(n, m, \\ell, \\epsilon + \\delta)$-强提取器。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-19T16:31:35Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8144.claim_9": {
+   "original": "Assume some algorithms $\\mathsf{SS}$ and $\\mathsf{Rec}$ satisfy the correctness property of a secure sketch for some value of $t$, and that the output range of $\\mathsf{SS}$ has size at most $2^\\lambda$. Then, for any min-entropy threshold $m$, there exists an average-case $(\\mathcal{M},m,m-\\lambda-2\\log(1/\\epsilon)+2,t,\\epsilon)$-fuzzy extractor for $\\mathcal{M}$.",
+   "plain": "（信息论定义，取自然数输出长度 $\\ell \\le m - \\lambda - 2\\log_2(1/\\epsilon) + 2$）若 $(\\mathsf{SS}, \\mathsf{Rec})$ 满足误差阈值 $t$ 的安全草图正确性且 $\\mathsf{SS}$ 输出取值个数 $\\le 2^\\lambda$，则对任意 $m$ 与 $\\epsilon > 0$，存在平均情况 $(\\mathcal{M}, m, \\ell, t, \\epsilon)$-模糊提取器。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-19T16:31:35Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_9",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8144.claim_21": {
+   "original": "For any error rate $0<p<1/2$, any secure sketch $\\mathsf{SS}$ which corrects random errors (with rate $p$) with probability at least $2/3$ has entropy loss at least $n(h(p)-o(1))$; that is, $\\tilde{\\mathbf{H}}_\\infty(W|\\mathsf{SS}(W)) \\le n(1-h(p)-o(1))$ when $W$ is drawn uniformly from $\\{0,1\\}^n$.",
+   "plain": "（注：原文第二句印作 $n(1 - h(p) - o(1))$，按带符号 $o(1)$ 与第一句“熵损失 $\\ge n(h(p)-o(1))$”等价于 $n(1 - h(p) + o(1))$；使用 Chebyshev 典型壳强逆定理直接证明）对任意 $0 < p < 1/2$，存在趋于 $0$ 的函数 $f(n)$，使得任何在 $\\mathrm{BSC}_p$ 下对每个 $w$ 正确恢复概率 $\\ge 2/3$ 的随机安全草图在均匀分布 $W = U_n$ 下满足 $\\tilde{\\mathbf{H}}_\\infty(W \\mid \\mathsf{SS}(W)) \\le n(1 - h(p) + f(n))$。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8144,
+    "at": "2026-12-19T16:31:35Z",
+    "module": "Audit.A8144",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
