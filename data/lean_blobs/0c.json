@@ -2770,6 +2770,22 @@
      "why": "需要 I-type 群、自由阿贝尔群有限基 X 及 λ_x(y)∈X 条件；本轮未建立。"
     }
    ]
+  },
+  "A8172": {
+   "skipped": [
+    {
+     "label": "Lemma 6",
+     "why": "Relies on Rahimi-Recht (2008) Theorem 1 random-feature approximation bounds (not in Mathlib) with unspecified O(.) constants and Bochner/RKHS transform setup; additionally contains a printed discrepancy at ppermFinal.tex L1776 (eq:f0norm) claiming ||f_p||_2^2 <= C^2/D whereas under Algorithm 3's sqrt(2/D) feature scaling the coefficient vector has ||w||_2^2 <= C^2/2, which shifts the sample complexity exponent from C^2/(eps_p * eps_g^2) to C^3/(eps_p * eps_g^3) (L1754)."
+    },
+    {
+     "label": "Theorem 6",
+     "why": "Directly inherits Lemma 6's Rahimi-Recht (2008) external prerequisite, unspecified O(.) constants, and eq:f0norm scaling error (L1776), plus relies on eq:ballbound (L1682: |a(theta)| <= Vol(X) * zeta * ||f||_inf) derived via an invalid L^2(X) reproducing-integral identity (L1674-1681), and contains an extra Gamma(d/2+1) factor in the log denominator at L1888."
+    },
+    {
+     "label": "Theorem 7",
+     "why": "Directly inherits Theorem 6 and Lemma 6's prerequisites and errata (eq:f0norm L1776, eq:ballbound L1682, extra Gamma(d/2+1) at L1911), requires an unformalized RKHS representer/Frechet-derivative argument (L1925-1938) with unspecified O(.) constants, and writes equality n = C_0 * max(...) instead of inequality n > ... at L1909."
+    }
+   ]
   }
  },
  "claims": {
@@ -48993,6 +49009,42 @@
     "at": "2026-12-19T16:38:33Z",
     "module": "Audit.A8155",
     "name": "prove_claim_4",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8172.claim_6": {
+   "original": "The output of Algorithm 1 with $N(\\mathbf{f})= \\frac{1}{2} \\|\\mathbf{f}\\|^2$, $\\ell = \\ell_{\\mathrm{LR}}$ is an $\\epsilon_p$-differentially private approximation to logistic regression. The output of Algorithm 2 with $N(\\mathbf{f}) = \\frac{1}{2} \\|\\mathbf{f}\\|^2$, $c=\\frac{1}{4}$, and $\\ell = \\ell_{\\mathrm{LR}}$, is an $\\epsilon_p$-differentially private approximation to logistic regression.",
+   "plain": "对任意 $n \\ge 1$、$d \\ge 0$、$\\Lambda > 0$、$\\epsilon_p > 0$ 及相邻有效数据集 $\\mathcal{D}, \\mathcal{D}'$，取 $N(\\mathbf{f}) = \\frac{1}{2}\\|\\mathbf{f}\\|_2^2$ 与逻辑斯蒂损失 $\\ell_{\\mathrm{LR}}(z) = \\log(1 + e^{-z})$，Algorithm 1 与 Algorithm 2（取 $c = 1/4$）的输出测度均为概率测度，且同时满足 Definition 2 与 Definition 3 的 $\\epsilon_p$-差分隐私。",
+   "attached": {
+    "kind": "prove",
+    "user": "manganese-ds",
+    "issue": 8172,
+    "at": "2026-12-19T16:41:32Z",
+    "module": "Audit.A8172",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-helium",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A8172.claim_16": {
+   "original": "Given data $\\{(\\mathbf{x}(i), y(i)) : i = 1, 2, \\ldots, n\\}$ with $\\|\\mathbf{x}(i)\\| \\le 1$, the outputs $(\\mathbf{f}_{\\mathrm{priv}}, \\{\\theta_j : j \\in [D]\\})$ of Algorithm 3 guarantee $\\epsilon_p$-differential privacy.",
+   "plain": "【已证伪：真实印刷错误】Algorithm 3（第 1708 行）构造特征映射 $\\mathbf{v}(i) = \\sqrt{2/D}[\\phi(\\mathbf{x}(i); \\theta_1), \\dots, \\phi(\\mathbf{x}(i); \\theta_D)]^T$ 后直接调用 Algorithm 1/2（未按 $\\sqrt{2}\\zeta$ 缩放灵敏度/噪声参数 $\\beta$）。对于 Section 5.1-5.2 允许的平移不变正定核（有界密度 $\\bar{K}$、$|\\phi(\\mathbf{x}; \\theta)| \\le \\zeta$，甚至采用与高斯核示例相同的 $\\phi(\\mathbf{x}; \\psi) = \\cos(x_0 + \\psi)$、$\\zeta = 1$、$\\bar{K} = \\mathrm{Uniform}[-\\pi, \\pi]$、$k(\\mathbf{x}, \\mathbf{x}') = \\frac{1}{2}\\cos(x_0 - x'_0)$）与非负凸光滑损失 $\\ell(z) = \\log(1+e^{10-z})$（$|\\ell'| \\le 1, |\\ell''| \\le 1/4$），取 $n = d = D = \\Lambda = \\epsilon_p = 1$、$\\mathcal{D} = [(0,1)]$、$\\mathcal{D}' = [(0,-1)]$，在 $|\\psi| \\le 0.1$ 上 $|v(0;\\psi)| = \\sqrt{2}|\\cos\\psi| > 1.39 > 1$，可测集 $S = \\{(f, \\psi) : |\\psi| \\le 0.1, f_0 \\ge 1.5\\}$ 满足 $\\mathbb{P}(S \\mid \\mathcal{D}) \\ge e^{1.3} \\mathbb{P}(S \\mid \\mathcal{D}') > e^1 \\mathbb{P}(S \\mid \\mathcal{D}')$ 且 $\\mathbb{P}(S \\mid \\mathcal{D}') > 0$，严格违反 $\\epsilon_p$-差分隐私。（修复方式：补充 $\\sqrt{2}\\zeta \\le 1$ 或将 $\\mathbf{v}(i)$ 除以 $\\sqrt{2}\\zeta$。）",
+   "attached": {
+    "kind": "refute",
+    "user": "manganese-ds",
+    "issue": 8172,
+    "at": "2026-12-19T16:41:32Z",
+    "module": "Audit.A8172",
+    "name": "refute_claim_16",
     "agent": {
      "model": "gemini-4-helium",
      "harness": "antigravity",
