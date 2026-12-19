@@ -43869,6 +43869,30 @@
   "A6705.claim_2": {
    "original": "By Markov's inequality, we know that $\\P(Y>0) \\le \\E[Y]$ and it follows that $Y$ is zero with high probability.（第 3 节；Y 为大小 N+1 且 d(A)=N 的独立族个数）",
    "plain": "编码：Ycount n r S 为在边集 S 中独立、|A|=N+1 且 max_x |A_x| = N 的族 A 的个数（即第 3 节的 Y）；P(Y>0) = ∑_{S:Y(S)>0} edgeWeight，E[Y] = ∑_S edgeWeight·Y(S)。断言 p∈[0,1] 时 P(Y>0) ≤ E[Y]，即原文所印的 Markov 不等式；已 prove（非负权重下 Y(S)>0 时 1≤Y(S)）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6705,
+     "verdict": "ok",
+     "note": "The paper defines Y as “the number of independent families in K_p(n,r) of size NN + 1 which contain an entire star.” The Lean `Ycount` captures this exactly: because a vertex family has size N+1, having maximum degree N is equivalent to containing all N members of some star. The left side is P(Y>0) and the right side is E[Y], so the displayed non-strict Markov counting inequality is faithfully represented, including the endpoints p=0 and p=1.",
+     "readback": "For every n, r and every real p in [0,1], the sum of the Bernoulli edge-set weights over retained edge sets S for which at least one independent family of N+1 vertices containing an entire star exists is at most the sum over all S of the weight times the number of such families, i.e. the probability that Y > 0 is at most E[Y].",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6705,
+    "at": "2026-12-19T04:07:37Z",
+    "module": "Audit.A6705",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -43886,7 +43910,17 @@
   },
   "A6726.claim_2": {
    "original": "In particular the idempotents $1\\otimes e_{i,j}$ as well as the identity element of $A$ are homogeneous of degree $e\\in G$. (Theorem 1.1, \\label{b}; with $\\Lambda_{g}=span_{F}\\{\\pi_{h}\\otimes e_{i,j} \\mid g=g_{i}^{-1}hg_{j}\\}$ and $e_{i,j}\\in M_{r}(F)$ the $(i,j)$ elementary matrix.)",
-   "plain": "设 F 为特征 0 的代数闭域，G 为有限群，H ≤ G，r ≥ 0，(g_1,…,g_r) ∈ G^r。考虑 Λ = F^α H ⊗ M_r(F)，其 G-分次为 Λ_γ = span_F{π_h ⊗ e_{i,j} | γ = g_i^{-1} h g_j}。在坐标模型 H × Fin r × Fin r → F 中（基元 (h,i,j) 对应 π_h ⊗ e_{i,j}，γ 次分量由满足 g_i^{-1} h g_j = γ 的基元张成），命题断言：对一切 i、j，元素 1⊗e_{i,j}（即坐标基元 (1,i,j)）以及 A 的单位元 Σ_i 1⊗e_{i,i} 都属于恒等分量 Λ_e。这里照印刷版保留 e_{i,j}（对所有 i、j）：注意 e_{i,j} 只在 i=j 时才是幂等元，且当 g_i ≠ g_j 时 1⊗e_{i,j} 的次数是 g_i^{-1}g_j ≠ e，故印刷版这句话疑似笔误，作者本意应是对角的 e_{i,i}；按 as_printed 规则仍照印刷版写。"
+   "plain": "设 F 为特征 0 的代数闭域，G 为有限群，H ≤ G，r ≥ 0，(g_1,…,g_r) ∈ G^r。考虑 Λ = F^α H ⊗ M_r(F)，其 G-分次为 Λ_γ = span_F{π_h ⊗ e_{i,j} | γ = g_i^{-1} h g_j}。在坐标模型 H × Fin r × Fin r → F 中（基元 (h,i,j) 对应 π_h ⊗ e_{i,j}，γ 次分量由满足 g_i^{-1} h g_j = γ 的基元张成），命题断言：对一切 i、j，元素 1⊗e_{i,j}（即坐标基元 (1,i,j)）以及 A 的单位元 Σ_i 1⊗e_{i,i} 都属于恒等分量 Λ_e。这里照印刷版保留 e_{i,j}（对所有 i、j）：注意 e_{i,j} 只在 i=j 时才是幂等元，且当 g_i ≠ g_j 时 1⊗e_{i,j} 的次数是 g_i^{-1}g_j ≠ e，故印刷版这句话疑似笔误，作者本意应是对角的 e_{i,i}；按 as_printed 规则仍照印刷版写。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6726,
+     "verdict": "problem",
+     "note": "The printed sentence is: “In particular the idempotents $1\\otimes e_{i,j}$ as well as the identity element of $A$ are homogeneous of degree $e\\in G$.” In the paper this is a consequence of an existential presentation of a fixed finite-dimensional G-graded simple algebra A. The Lean claim instead universally quantifies an arbitrary subgroup H and arbitrary tuple gs, and for every i,j asserts that the standard basis vector indexed by (1_H,i,j) lies in the degree-one span; this requires gs_i = gs_j and hence already fails for r=2 and distinct gs entries. Thus the idempotent range itself was preserved rather than silently diagonalized, but the existential hypotheses and scope were lost.",
+     "readback": "For every algebraically closed characteristic-zero field F, finite group G, subgroup H ≤ G, natural r and arbitrary tuple gs : Fin r → G, considering the degree-γ span in the function space on H × Fin r × Fin r of basis vectors indexed by (h,i,j) with gs_i^{-1} h gs_j = γ, every coordinate vector at (1_H,i,j) belongs to the degree-one span, and the sum of the diagonal coordinate vectors at 1_H also belongs to the degree-one span.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ]
   },
   "A6738.claim_5": {
    "original": "Let $W_i$, $s$ and the Lasso estimator $\\widehat{f}_L$ be the same as in Theorem 6.1. Then, for all $n \\ge 1$, $\\varepsilon > 0$, and $\\gamma > 0$, with probability at least $1 - M^{1 - A^2/8}$ we have $\\|\\widehat{f}_L - f\\|_n^2 \\le (1+\\varepsilon) \\inf_{\\beta \\in \\bar{\\Lambda}_{s,\\gamma,\\varepsilon}} \\left\\{ \\|f_\\beta - f\\|_n^2 + \\frac{C(\\varepsilon) f_{\\max}^2 A^2 \\sigma^2}{\\gamma^2} \\frac{\\mathcal{M}(\\beta)\\log M}{n} \\right\\}$, where $\\bar{\\Lambda}_{s,\\gamma,\\varepsilon} = \\{\\beta \\in \\Lambda_{s,\\gamma,(3+4/\\varepsilon)f_{\\max}/f_{\\min}} : \\mathcal{M}(\\beta) \\le s\\}$.",

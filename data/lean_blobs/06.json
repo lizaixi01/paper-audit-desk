@@ -1496,7 +1496,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}"
     ]
    }
   },
@@ -48566,6 +48566,16 @@
   "A6705.claim_1": {
    "original": "Let $K_p(n,r)$ denote the random subgraph of $K(n,r)$ obtained by retaining each edge of $K(n,r)$ independently with probability $p$.（第 1 节；故对边集 S 的概率 p^{|S|}(1-p)^{|E|-|S|} 求和为 1）",
    "plain": "编码：对 K(n,r) 的实际边集 kneserEdges n r，边集 S 的概率为 edgeWeight = p^{|S|}(1-p)^{(|E|-|S|)}，断言 ∑_{S⊆E} edgeWeight = 1（对任意实数 p，二项式定理）。这是第 1 节 K_p(n,r) 概率模型归一化的直接内容；已 prove。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6705,
+     "verdict": "problem",
+     "note": "The paper says: “Let K_p(n,r) denote the random subgraph of K(n,r) obtained by retaining each edge of K(n,r) independently with probability p.” Thus p is a probability, so the printed probabilistic step is under 0 ≤ p ≤ 1. The Lean statement quantifies over every real p and omits that domain restriction; although the resulting algebraic identity happens to remain true outside [0,1], it is not exactly the printed probability statement.",
+     "readback": "For every pair of natural numbers n and r and every real number p, summing p^{|S|}(1-p)^{|E(K(n,r))|-|S|} over all subsets S of the edge set of the Kneser graph K(n,r) gives 1.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -48587,6 +48597,30 @@
   "A6723.claim_22": {
    "original": "Thus, $R_R$ is automorphism-invariant but it is not self-injective.",
    "plain": "Remark 2 中『$R_R$ 不是自单射模』这一断言：把 R 看成自己的右模，断言它不是单射模，即 $\\lnot$ Module.Injective R R。本条只取该句的『不是自单射』部分，同句前半『自同构不变』不在本条内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6723,
+     "verdict": "ok",
+     "note": "The paper explicitly states: \"Thus, $R_R$ is automorphism-invariant but it is not self-injective\", and then concludes that $R/J(R)$ is not self-injective because $J(R)=0$. The Lean proposition `¬ Module.Injective evConstSubring evConstSubring` says precisely that $R_R$ is not self-injective; commutativity makes the left/right module distinction immaterial.",
+     "readback": "The eventually constant sequence ring R, considered as a module over itself, is not injective, equivalently R_R is not a self-injective module.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6723,
+    "at": "2026-12-19T04:07:37Z",
+    "module": "Audit.A6723",
+    "name": "prove_claim_22",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",

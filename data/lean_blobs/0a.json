@@ -44544,11 +44544,31 @@
   },
   "A6708.claim_6": {
    "original": "more exactly we get $4t\\geq\\sum_i (|V_i|-(n/p))^2$ (under the hypothesis $e(K((V_1,\\dots,V_p)))\\geq e(T_{n,p})-2t$).",
-   "plain": "照印刷版：t 为非负实数（原文随后用 t=2αn²，α 为任意正实数），n,p≥1；K 的 p 个部大小为 a : Fin p → ℕ，∑ a_i = n；e(K) 写成完全多部图的边数 ∑_{i<j} a_i a_j；假设 e(K)≥e(T_{n,p})-2t 写成 turanEdges - 2t ≤ 边数；结论是实数平方和 ∑ (a_i - n/p)² ≤ 4t。印刷版的常数 4 与整数取整项使该式按印刷版为假（旧版有反例），此处只按 why 修正量词与 t 的类型。"
+   "plain": "照印刷版：t 为非负实数（原文随后用 t=2αn²，α 为任意正实数），n,p≥1；K 的 p 个部大小为 a : Fin p → ℕ，∑ a_i = n；e(K) 写成完全多部图的边数 ∑_{i<j} a_i a_j；假设 e(K)≥e(T_{n,p})-2t 写成 turanEdges - 2t ≤ 边数；结论是实数平方和 ∑ (a_i - n/p)² ≤ 4t。印刷版的常数 4 与整数取整项使该式按印刷版为假（旧版有反例），此处只按 why 修正量词与 t 的类型。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6708,
+     "verdict": "ok",
+     "note": "The paper says: “If e(K((V_1, ..., V_p))≥ e(T_{n,p})-2t, then ... (more exactly we get 4t≥ ∑_i(|V_i|-(n/p))^2).” The Lean statement reproduces the same non-strict bound and sums over all p parts, including possibly empty ones.",
+     "readback": "For n≥1, p≥1, real t≥0, and natural part sizes a_0,...,a_{p-1} summing to n, if the corresponding complete p-partite graph has at least e(T_{n,p})-2t edges, then the sum of squared deviations ∑_i(a_i-n/p)^2 is at most 4t.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ]
   },
   "A6726.claim_14": {
    "original": "(coG) $c_n^G(A)=\\sum_{n_1+\\cdots+n_s=n}\\binom{n}{n_1, \\ldots, n_s}c_{n_1,\\ldots, n_s}(A)$, where $c_{n_1,\\ldots, n_s}(A)=\\dim P_{n_1, \\ldots, n_s}(A)$ and $P_{n_1, \\ldots, n_s}\\subseteq P^G_n$ is the space of multilinear graded polynomials in which the first $n_1$ variables have homogeneous degree $g_1,$ the next $n_2$ variables have homogeneous degree $g_2$ and so on; $n\\ge 1$. (Section 3 standing setting: $F$ algebraically closed of characteristic zero, $G$ finite.)",
-   "plain": "同上设定（F 为特征 0 的代数闭域，G 为有限群，n ≥ 1）。若 p、q : Fin n → G 在每个分次 g 上的出现次数相同（#{k | p k = g} = #{k | q k = g}），则两者的固定型余维数相等。也就是说 c_{n_1,…,n_s}(A) 只由计数 (n_1,…,n_s) 决定，与变量标号的排列顺序无关；(coG) 中写成 c_{n_1,…,n_s} 正以此为前提。"
+   "plain": "同上设定（F 为特征 0 的代数闭域，G 为有限群，n ≥ 1）。若 p、q : Fin n → G 在每个分次 g 上的出现次数相同（#{k | p k = g} = #{k | q k = g}），则两者的固定型余维数相等。也就是说 c_{n_1,…,n_s}(A) 只由计数 (n_1,…,n_s) 决定，与变量标号的排列顺序无关；(coG) 中写成 c_{n_1,…,n_s} 正以此为前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6726,
+     "verdict": "ok",
+     "note": "The paper describes P_{n_1,\\ldots,n_s} as the multilinear polynomials in which n_1 variables have degree g_1, n_2 have degree g_2, and so on, and defines c_{n_1,\\ldots,n_s}(A) from it. The equality of all counts gives a permutation of the N variable slots carrying p to q, inducing a linear isomorphism between the corresponding coefficient spaces and identity subspaces. Thus the Lean equality is faithful; N ≥ 1 excludes only the irrelevant empty pattern.",
+     "readback": "For every field F of characteristic zero, finite group G, associative F-algebra A, G-indexed family of subspaces S, N ≥ 1, and two degree assignments p and q on Fin N, if p and q contain each group element with the same multiplicity, then the two multilinear pattern codimensions are equal.",
+     "at": "2026-12-19T04:07:37Z"
+    }
+   ]
   },
   "A6755.claim_9": {
    "original": "Now note that for $0 \\leq a,b \\leq 1$ we can only have $b^2/a + (1-b)^2/(1-a)=1$ if $a=b$; however, this is ruled out by assumption. For all other pairs $(a,b)$ we have $b^2/a + (1-b)^2/(1-a)>1$.",
