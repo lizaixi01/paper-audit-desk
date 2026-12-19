@@ -45048,6 +45048,16 @@
   "A6872.claim_9": {
    "original": "For a set $S$ of diameter $D$, and $c_t$ $L$-Lipschitz, after putting $S$ into near-isotropic position, the BGD algorithm has expected regret $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 6n^{3/4}d(\\sqrt{CLR}+C)$. Without the $L$-Lipschitz condition, $\\mathbb{E}[\\sum_{t=1}^n c_t(x_t)] - \\min_{x \\in S} \\sum_{t=1}^n c_t(x) \\leq 6n^{5/6}dC$.",
    "plain": "设 $d \\ge 1$，$R, C > 0$，闭凸集 $S \\subseteq R\\mathbb{B}$ 经可逆仿射变换 $T$ 置于近似各向同性位置 $\\mathbb{B} \\subseteq T(S) \\subseteq 1.01 d \\mathbb{B}$。在变换后的集合 $T(S)$ 上运行 BGD：（1）若各 $c_t$ 在 $S$ 上 $L$-Lipschitz（$L > 0$），则对充分大的 $n$ 有期望遗憾 $\\le 6 n^{3/4} d (\\sqrt{CLR} + C)$；（2）无 $L$-Lipschitz 假设时，对所有 $n \\ge (\\frac{3 \\cdot 1.01 d^2}{2})^2$ 有期望遗憾 $\\le 6 n^{5/6} d C$。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6872,
+     "verdict": "problem",
+     "note": "The paper's second corollary conclusion begins “Without the L-Lipschitz condition” and assumes only convex, C-bounded costs in the global model. Lean additionally requires `ContinuousOn (c t) S` in the second conjunct. That continuity hypothesis is not stated in the paper (and is not implied for finite convex functions at boundary points), so the Lean result is strictly weaker than the printed corollary even though the numerical regret bound and parameters otherwise match.",
+     "readback": "For every positive dimension d, positive R and C, closed convex S contained in the radius-R ball, and invertible affine T with unit ball contained in T(S) and T(S) contained in the radius-(101/100)d ball: (i) for every L > 0 there is a threshold N0 such that for all sufficiently large n and every convex, C-bounded, L-Lipschitz sequence c_t, the transformed BGD algorithm gives expected regret at most 6 n^(3/4) d (√(CLR) + C); and (ii) for every n above the explicit Theorem 1 threshold and every convex, continuous-on-S, C-bounded sequence c_t, without a Lipschitz assumption, the transformed BGD algorithm gives expected regret at most 6 n^(5/6) d C.",
+     "at": "2026-12-19T07:38:50Z"
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "manganese-ds",
@@ -45068,7 +45078,17 @@
   },
   "A6894.claim_1": {
    "original": "We have g(a_1,a_2,\\dots,a_k)=\\left(\\max_{1\\le i\\le a_1-1}m_i\\right)-a_1, n(a_1,a_2,\\dots,a_k)=\\frac{1}{a_1}\\sum_{i=1}^{a_1-1}m_i-\\frac{a_1-1}{2}, s(a_1,a_2,\\dots,a_k)=\\frac{1}{2 a_1}\\sum_{i=1}^{a_1-1}m_i^2-\\frac{1}{2}\\sum_{i=1}^{a_1-1}m_i+\\frac{a_1^2-1}{12}.",
-   "plain": "设 A={a_1,...,a_k} 为正整数且 gcd=1；对 1≤i≤a_1−1，m_i 是模 a_1 余 i 的最小正可表示整数，并令 m_0=0。结论给出 Frobenius 数 g、Sylvester 数 n（不可表示正整数个数）与 Sylvester 和 s（不可表示正整数之和）的最小剩余系表达式。原印刷版对 a_1 没有任何大小要求，故本命题不假设 a_1 是最小生成元。"
+   "plain": "设 A={a_1,...,a_k} 为正整数且 gcd=1；对 1≤i≤a_1−1，m_i 是模 a_1 余 i 的最小正可表示整数，并令 m_0=0。结论给出 Frobenius 数 g、Sylvester 数 n（不可表示正整数个数）与 Sylvester 和 s（不可表示正整数之和）的最小剩余系表达式。原印刷版对 a_1 没有任何大小要求，故本命题不假设 a_1 是最小生成元。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6894,
+     "verdict": "ok",
+     "note": "Lemma 1 states: “We have g(...)=(max_{1≤i≤a1−1} m_i)−a1, n(...)=..., s(...)=...”. The Lean proposition preserves all three formulae, the inclusive residue range 1 through a1−1, m(0)=0, positivity and gcd hypotheses, and the stated coefficients. No correction or strengthening of the printed result is present.",
+     "readback": "For every nonempty list A of positive integers whose gcd is 1, and every function m encoding the least positive representable integer in each residue class i modulo a1 (for 1 ≤ i ≤ a1−1) together with m(0)=0, the Lean states: the Frobenius number is the supremum of m(i) for 1 ≤ i ≤ a1−1 minus a1; the Sylvester number equals (sum m(i))/a1 − (a1−1)/2; and the Sylvester sum equals (sum m(i)^2)/(2a1) − (sum m(i))/2 + (a1^2−1)/12.",
+     "at": "2026-12-19T07:38:50Z"
+    }
+   ]
   },
   "A3271s31.claim_1": {
    "original": "p. 8, equations (2.12)–(2.16), both signed ratios, the earliest joining time, the new maximum correlation and the printed assertion of a single joining variable."

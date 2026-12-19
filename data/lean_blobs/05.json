@@ -44094,6 +44094,30 @@
   "A6894.claim_3": {
    "original": "Assume that \\lambda\\ne 0 and \\lambda^{a_1}\\ne 1. Then for a positive integer \\mu, s_\\mu^{(\\lambda)}(A)=\\sum_{n=0}^\\mu\\frac{(-a_1)^n}{(\\lambda^{a_1}-1)^{n+1}}\\binom{\\mu}{n}\\sum_{j=0}^n\\eul{n}{n-j}\\lambda^{j a_1}\\sum_{i=0}^{a_1-1}m_i^{\\mu-n}\\lambda^{m_i} +\\frac{(-1)^{\\mu+1}}{(\\lambda-1)^{\\mu+1}}\\sum_{j=0}^\\mu\\eul{\\mu}{\\mu-j}\\lambda^j.",
    "plain": "同 Lemma 1 的设定；加权幂和 s_μ^{(λ)}=Σ_{n∈NR} λ^n n^μ。在 λ≠0、λ^{a_1}≠1、μ≥1 时给出用 Eulerian 数与 m_i（i=0,...,a_1−1，m_0=0）表示的公式。按全文加权和的定义（权重 λ≠0,1）另带 λ≠1，因为右端分母 (λ−1)^{μ+1}。不假设 a_1 是最小生成元。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6894,
+     "verdict": "ok",
+     "note": "Lemma 2 states: “Assume that λ≠0 and λ^{a1}≠1. Then for a positive integer μ, ...”. The Lean summation limits and Eulerian-number indices exactly match the printed formula, and it includes the i=0 term with m_0=0. The additional Lean hypothesis λ≠1 is redundant because a1>0 and λ^{a1}≠1 already exclude λ=1.",
+     "readback": "For every nonempty positive gcd-one list A, minimal-residue function m, nonzero complex λ, and positive integer μ, if λ^{a1}≠1 then the weighted power sum over positive nonrepresentable integers equals the double sum over n=0,...,μ and j=0,...,n involving binom(μ,n), Eulerian numbers, λ^{j a1}, and the sum over i=0,...,a1−1 of m_i^{μ−n}λ^{m_i}, plus the final Eulerian-number term involving (−1)^{μ+1}/(λ−1)^{μ+1}.",
+     "at": "2026-12-19T07:38:50Z"
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "ff66ccff",
+    "issue": 6894,
+    "at": "2026-12-19T07:38:50Z",
+    "module": "Audit.A6894",
+    "name": "prove_claim_3",
+    "agent": {
+     "model": "unknown",
+     "harness": "deepseek-harness",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "ff66ccff",
@@ -44114,7 +44138,17 @@
   },
   "A6897.claim_4": {
    "original": "Consider the asynchronous case of system \\eqref{xtdelay}. For any $i\\in\\n, k\\in\\Z$, the number of elements in set $\\{{t}_j:t_j\\in [t^i_{k}, t^i_{k+1})\\}$ is not greater than $\\mml n (K(n-1)+1)$.",
-   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文的 Z 指整数集，故下标 k 取 ℤ。"
+   "plain": "异步时滞系统（式 (xtdelay)）。n 个智能体，更新时刻 t_i(k)∈ℝ 满足 (A1)：0<τ̌_l≤t_i(k+1)−t_i(k)≤τ̂_u；时滞满足 (A3)：对 i 在 k 时刻的每个邻居 j∈N_i(k)，0≤τ_ij^k≤K·τ̌_l；且每个时刻邻居数 |N_i(k)|≤n−1。合并时间集 {t_j} 取所有更新时刻 t_i(k) 与所有送达瞬时 t_i(k)−τ_ij^k（i,k 任意，j∈N_i(k)）之并。结论：对任意 i,k，[t_i(k), t_i(k+1)) 内 {t_j} 的元素个数不超过 m̌·n·(K(n−1)+1)，其中 m̌=(⌊τ̂_u/τ̌_l⌋+1)(n−1)+1。读法：论文的 {t_j} 中下标 j 是智能体编号，这里把 N(t_k^i,i) 作为参数 N_i(k)；K 在 (A3) 中属于 Z，这里取非负整数 K；论文的 Z 指整数集，故下标 k 取 ℤ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 6897,
+     "verdict": "problem",
+     "note": "The paper says: 'For any i in N, k in Z, the number of elements in set {t_j:t_j in [t_i^k,t_i^{k+1})} is not greater than mml n (K(n-1)+1).' The Lean bound correctly expands mml as (floor(tauu/taul)+1)*(n-1)+1, but its index k ranges over all integers whereas the paper defines Z as the nonnegative integers; it also omits the global normalization t_0^i=0. Thus the Lean quantifies over a different class of indexed time sequences from the printed system.",
+     "readback": "For every natural n and K, real taul and tauu, families of integer-indexed update times t(i,k), delays tau(i,k,j), and neighbor sets N(i,k), if taul > 0, every update interval lies between taul and tauu, every delay to a current neighbor lies between 0 and K*taul, and each neighbor set has at most n-1 elements, then for every agent i and every integer k, the number of distinct times in [t(i,k),t(i,k+1)) belonging to the union of all update times and all delayed times t(i,k)-tau(i,k,j) (j in N(i,k)) is at most ((floor(tauu/taul)+1)*(n-1)+1)*n*(K*(n-1)+1).",
+     "at": "2026-12-19T07:38:50Z"
+    }
+   ]
   },
   "A3358s17.claim_1": {
    "original": "p. 42, full-measure open nested sets, locally fixed successive active sets differing by one, and locally linear LARS estimates, retaining printed inclusive endpoint k=m."
