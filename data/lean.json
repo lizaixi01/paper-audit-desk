@@ -505417,8 +505417,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "second_authors": [
     "wzhyhxn",
@@ -505430,19 +505430,41 @@
    "second_redos": 2,
    "second_redone": "2026-12-18T11:44:04Z",
    "frozen_at": "2026-12-17T04:05:27Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "The Lean refutation disproves the printed Lemma 5 (the ZCP_2 statement formalized as claim_7), but it also disproves Corollary 1 (claim_6), Lemma 6 (claim_8), and the paper's main direct-construction Theorem 2 (claim_9) for a valid q=4, m=1 case. Thus the failure is not confined to a side remark or boundary repair: the claimed ((14*2^n,2^(m-n)),(12*2^n,2^(m-n))) ZCAP family and its claimed ZCZ ratio are false, and this theorem is a principal contribution highlighted in the abstract and introduction.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
+   "severity": "轻微",
+   "judge_tries": 1,
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "The Lean refutation disproves the printed Lemma 5 (the ZCP_2 statement formalized as claim_7), but it also disproves Corollary 1 (claim_6), Lemma 6 (claim_8), and the paper's main direct-construction Theorem 2 (claim_9) for a valid q=4, m=1 case. Thus the failure is not confined to a side remark or boundary repair: the claimed ((14*2^n,2^(m-n)),(12*2^n,2^(m-n))) ZCAP family and its claimed ZCZ ratio are false, and this theorem is a principal contribution highlighted in the abstract and introduction.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A4067.refute_claim_7"
+    }
+   ],
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2021
      }
-    ],
-    "key": "Audit.A4067.refute_claim_7"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按 Lemma 5 原式，q=2,n=1,m=2,t′=1,v=0  valid GDJ/ZCP 输入的 (1,0) 自相关和为2。进一步修复 t 的转置下标，仍有 q=4,n=3,m=2,t′=1,v=0、π₁=(2,1)、π₂=(3,2,1)、p=(1,0,0)、v_l=(2,1,1,0) 反例：有效 ZCZ (8,2) 内位移 (4,−1) 相关和 −16i。第三票确定原式还需修正 v′ 系数；Lemma 5 是 Corollary 1 的特化而 Theorem 2 依赖 Lemma 6，分别审计各条主结论。",
+    "at": "2026-12-19T12:35:45Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:35:45Z"
    }
   },
   "A4067.claim_8": {
@@ -594056,26 +594078,52 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash），留到下一轮重试",
+   "severity": "笔误",
+   "judge_tries": 1,
    "ai_equiv": {
     "tries": 1
    },
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "Theorem 2.1(1) of arXiv:2312.01383v1 claims, for a fixed t-norm V on [b,1], that the ordinal-sum extension is a t-norm iff every x∈I_b is incomparable with every y∈[b,1). The Lean counterexample uses a legitimate middle element and t-norm to show that the extension can be a t-norm while this incomparability condition fails, so the necessity direction is false beyond a boundary or degenerate case. This theorem is itself the desk-identified main theorem, and its fixed-V claim cannot be repaired merely by a local symbol or boundary correction without changing the statement.",
-      "provider": "strong",
-      "model": "deepseek-v4.1-flash"
-     }
-    ],
-    "key": "Audit.A5056.refute_claim_14"
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "Theorem 2.1(1) of arXiv:2312.01383v1 claims, for a fixed t-norm V on [b,1], that the ordinal-sum extension is a t-norm iff every x∈I_b is incomparable with every y∈[b,1). The Lean counterexample uses a legitimate middle element and t-norm to show that the extension can be a t-norm while this incomparability condition fails, so the necessity direction is false beyond a boundary or degenerate case. This theorem is itself the desk-identified main theorem, and its fixed-V claim cannot be repaired merely by a local symbol or boundary correction without changing the statement.",
+       "provider": "strong",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A5056.refute_claim_14"
+    }
+   ],
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.2298/fil2502533x",
+      "venue": "Filomat",
+      "year": 2025,
+      "checked": true
+     },
+     "quote": "Filomat 39:2 (2025), p.535, Proposition 2.13(1)/(2) retains the fixed-operation phrasing immediately after citing Saminger Theorem 4.8 and taking b=1. https://www.pmf.ni.ac.rs/filomat-content/2025/39-2/39-2-11-23692.pdf#page=3"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "取三元链×二元链的对偶格，b 对应原积格 (2,0)，V 取 meet。序和扩张就是全格 meet，确为 t-norm，而 x=(1,1)、y=(1,0) 的对偶次序证实 I_b 中的 x 与 [b,1) 中的 y 可比较。核对原引 Saminger 2006 Theorem 4.8 (p.1410)，其左边是对区间所有 t-norm 同时成立；本文后续 Proposition co444 的固定 T 条件和紧随 Remark 明确区分格条件与运算条件。印式漏掉全称量词的作用域，改成所有 V 的扩张均为 t-norm 当且仅当格条件，即恢复引文与意图。主定理另给固定运算条件，不受影响。来源 https://www.flll.jku.at/div/people/staff/saminger/habilitation/SamingerPlatz_Habilitationsschrift.pdf#page=88。",
+    "at": "2026-12-19T12:35:45Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:35:45Z"
    }
   },
   "A5056.claim_15": {
@@ -594118,26 +594166,52 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
    "frozen_at": "2026-12-17T14:03:39Z",
-   "severity": "实质性",
-   "judge_tries": 0,
-   "judge_error": "缺少第二家独立模型渠道（前面的票用了 peer/deepseek-v4.1-flash），留到下一轮重试",
-   "judge_held": {
-    "votes": [
-     {
-      "severity": "实质性",
-      "reason": "Theorem 2.1(2) asserts an iff between the t-conorm extension S1* and the lattice-only condition x∥y for every x∈I_a and y∈(0,a]. On the 3×2 product lattice with a=(2,0) and W the join operation, (1,1) is incomparable with a but comparable with (1,0), yet S1* is simply the global join and is therefore a t-conorm; this faithfully refutes the printed fixed-W statement. The true criterion depends on W, as the paper's later proposition on S1 confirms, so this is not a symbol or inequality misprint. Because the desk-designated main Theorem 2.1 is itself false, the failure is substantive.",
-      "provider": "peer",
-      "model": "deepseek-v4.1-flash"
-     }
-    ],
-    "key": "Audit.A5056.refute_claim_15"
-   },
+   "severity": "笔误",
+   "judge_tries": 1,
    "ai_equiv": {
     "tries": 1
+   },
+   "judge_held_history": [
+    {
+     "votes": [
+      {
+       "severity": "实质性",
+       "reason": "Theorem 2.1(2) asserts an iff between the t-conorm extension S1* and the lattice-only condition x∥y for every x∈I_a and y∈(0,a]. On the 3×2 product lattice with a=(2,0) and W the join operation, (1,1) is incomparable with a but comparable with (1,0), yet S1* is simply the global join and is therefore a t-conorm; this faithfully refutes the printed fixed-W statement. The true criterion depends on W, as the paper's later proposition on S1 confirms, so this is not a symbol or inequality misprint. Because the desk-designated main Theorem 2.1 is itself false, the failure is substantive.",
+       "provider": "peer",
+       "model": "deepseek-v4.1-flash"
+      }
+     ],
+     "key": "Audit.A5056.refute_claim_15"
+    }
+   ],
+   "judge": {
+    "severity": "笔误",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.2298/fil2502533x",
+      "venue": "Filomat",
+      "year": 2025,
+      "checked": true
+     },
+     "quote": "Filomat 39:2 (2025), p.535, Proposition 2.13(1)/(2) retains the fixed-operation phrasing immediately after citing Saminger Theorem 4.8 and taking b=1. https://www.pmf.ni.ac.rs/filomat-content/2025/39-2/39-2-11-23692.pdf#page=3"
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "取 L={0,1,2}×{0,1}，a=(2,0)，令 W 为区间上的 join；扩张就是全格 join，满足 t-conorm。x=(1,1) 与 a 不可比，但 y=(1,0)≤a 且 y≤x，违反印出的格条件。原引 Saminger 2006 Theorem 4.8 (p.1410) 及其对偶针对所有区间 t-norm/t-conorm 的扩张同时保持性质；本文 Proposition co31 和其后 Remark 已区分固定 S 与格条件。把全称量词置于左边蕴含范围，即恢复原引结论与作者意图。来源 https://www.flll.jku.at/div/people/staff/saminger/habilitation/SamingerPlatz_Habilitationsschrift.pdf#page=88。",
+    "at": "2026-12-19T12:35:45Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:35:45Z"
    }
   },
   "A5056.claim_16": {
@@ -719713,17 +719787,17 @@
    "lean_archive.json": "6849004a455bec954dd7ef9dc366f059d70d3f0cffcb2b927b526be49c059c79",
    "lean_blobs/00.json": "fa3c6891121c7549658d907cb5e82d9d60c490c767ea224a72176968495d330f",
    "lean_blobs/01.json": "d4cf693aa3d1504f6e7715e7af5c668171e9ec52235a9cc95343ff8d05fb6d36",
-   "lean_blobs/02.json": "882867e422b0f2361990c76843aa97b6f558f0e1dc3bd1f1d0de4148b18310ec",
+   "lean_blobs/02.json": "98c18f51596ad849109f57fad03debd5429fbf7d0fcb97cf25e082142120e1bf",
    "lean_blobs/03.json": "d5ad4c86716e1875f8af40c7d928efe2eb45230912813139592f20d9d2d492a7",
    "lean_blobs/04.json": "bfb8d2097d48a29cf20feccdf732a6230555079bcce49e4a4f57ab8528d2e16b",
-   "lean_blobs/05.json": "7d3e05b5b99052fc8bfa5bbaacd292dd200a2e6d5f98a8198141d33e27114b44",
+   "lean_blobs/05.json": "a1c2b7befaa3fe2bec3c32b33cf2cec3c5c75960626950938ec1d1b08948b008",
    "lean_blobs/06.json": "86bb72297007ff8efc5dc70155aadfdefaad42863b774b3d062b5b7059709542",
    "lean_blobs/07.json": "70e812a364e17ce4e0e0bcc2518de54f6fff4eb7bb0cbeb8eeaf54392be6b9f5",
    "lean_blobs/08.json": "c14bb5322da6cf4f9c5ae9466441db6d54cbf527b9eabbb7f1ecb209e8356ebc",
    "lean_blobs/09.json": "55bcde2060bbc33945248524414c56090dc8007a52173d2e29279dd434c050ea",
    "lean_blobs/0a.json": "18a6eb5749b4583a9c12234735a6933f5392b1d8a9368b84b0528b8b34e5c99b",
    "lean_blobs/0b.json": "1b63588c1e9f5aa9376d7279bb8ca9f688346e23c8e49f238ba1018d81b2a546",
-   "lean_blobs/0c.json": "5ec9b712546fa22fcd2c36062cdeecf7514ea0d9553422c87e4e325ca1181962",
+   "lean_blobs/0c.json": "2c96b0d7fccb84ec4ddfdde871256bff7d88dbc86e4cbbd05a88693f73c97391",
    "lean_blobs/0d.json": "06cdc3be876887cf299d7ce823e51e2eeb23d0e34c2ccf66c0338213f4e3f662",
    "lean_blobs/0e.json": "f55896fc090f4b5825f4e84a667278868ddc561322fc8c40131a5cb31b0c381c",
    "lean_blobs/0f.json": "29f8ea9e9889e411e586a94a83c8ef818542103617720cf8cfc0f87ae75581e7"

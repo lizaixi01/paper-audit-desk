@@ -38376,6 +38376,51 @@
      "harness_signal": "AI_AGENT",
      "harness_confidence": "high"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": false,
+    "tiebreak": true,
+    "single": false,
+    "reasons": [
+     {
+      "severity": "实质性",
+      "reason": "The Lean refutation disproves the printed Lemma 5 (the ZCP_2 statement formalized as claim_7), but it also disproves Corollary 1 (claim_6), Lemma 6 (claim_8), and the paper's main direct-construction Theorem 2 (claim_9) for a valid q=4, m=1 case. Thus the failure is not confined to a side remark or boundary repair: the claimed ((14*2^n,2^(m-n)),(12*2^n,2^(m-n))) ZCAP family and its claimed ZCZ ratio are false, and this theorem is a principal contribution highlighted in the abstract and introduction.",
+      "provider": "deepseek",
+      "model": "deepseek-v4.1-flash",
+      "original_provider": "strong"
+     },
+     {
+      "provider": "openai",
+      "model": "gpt-6",
+      "severity": "笔误",
+      "reason": "取 q=2,n=1,m=2,t′=1,v=0，π₁交换两个位置，其余系数为0。输入序列 a=(1,1,1), b=(1,−1,1), c=(1,1), d=(1,−1) 满足零相关区条件。按原印下标交换公式得到 s 两行 (1,−1,1),(1,1,1)，t 两行 (1,1,1),(1,−1,1)，位移(1,0)自相关和1+1=2。将 t_{g,i} 的 s_{i,g} 改为 s_{g,i} 可修复这处下标错位。"
+     },
+     {
+      "severity": "轻微",
+      "reason": "仅就Lemma 5本身而言应判为“轻微”，而非“笔误”或“实质性”。首先，反例已证其并非单纯“笔误”：即便将印刷错误t_{g,i}=s_{i,g}+(q/2)g_{π2(1)}修正为s_{g,i}+(q/2)g_{π2(1)}，在q=4、v_l=(2,1,1,0)等参数下，允许零相关区(8,2)内的移位(4,-1)处精确自相关仍为-16i≠0。根本原因在于公式中v'_l=(1-2i_{π1(1)})v_l引入了多余项-2i_{π1(1)}∑v_l g_l（源于源码注释中误将-(ď_g+c_g)多算了2∑v_l g_l，实际上两者一次项已抵消），导致2v_l≢0(mod q)时i_{π1(1)}=0与1两类列不再互为互补伴侣（另有全局常数v_0缺失及下标范围笔误）。其次，该缺陷可局部修复且不构成“实质性”否定：只需将v'_l修正为v_l（删去多余的-2i_{π1(1)}∑v_l g_l项，并补正t_{g,i}下标与可选常数v_0），Lemma 5声明的ZCAP参数与构造即完全成立。最后，结合上下文，摘要与结论指明论文核心贡献为基于1-D ZCP的新2-D ZCAP构造及6/7 ZCZ直接构造（Theorems 1–2）；Lemma 5只是Corollary 1在已知1-D ZCP族上的特化应用（Remark亦指出其特例可恢复文献[2021-4-pai]），Theorem 2依赖于Lemma 6而非Lemma 5。因此Lemma 5失效并非核心贡献所必需，Theorem 2（或Corollary 1/Lemma 6）的独立失效也不能反推Lemma 5本身达到“实质性”严重程度。",
+      "provider": "google",
+      "model": "gemini-4-hydrogen-high",
+      "tiebreak": true
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "year": 2021
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "script": "# arXiv 2107.11599v1 Lemma 5. Even after correcting the transposed\n# index in t, its printed s-polynomial fails for valid inputs.\nfrom itertools import product\nq,n,m,tp,v=4,3,2,1,0\npi1=[2,1];pi2=[3,2,1]\np=[1,0,0];vv=[2,1,1,0]\nL=2**(m-1)+2**v;Z=2**(tp-1)+2**v\ndef bit(n,x,i):return (x>>(n-i))&1\ndef phase(q,a):return (1,1j,-1,-1j)[a%4] if q==4 else (-1)**(a%2)\ndef ac(a,b,Z,q):\n    return [sum(phase(q,a[i]-a[i+u])+phase(q,b[i]-b[i+u]) for i in range(len(a)-u)) for u in range(1,Z)]\na=[(sum(bit(m,i,pi1[k])*bit(m,i,pi1[k+1]) for k in range(tp-1))+sum(p[k]*bit(m,i,k) for k in range(1,m+1))+p[0])%2 for i in range(L)]\nb=[(a[i]+bit(m,i,pi1[0]))%2 for i in range(L)]\nc=[(2*sum(bit(n,g,pi2[k])*bit(n,g,pi2[k+1]) for k in range(n-1))+sum(vv[k]*bit(n,g,k) for k in range(1,n+1))+vv[0])%q for g in range(2**n)]\ndd=[(c[g]+2*bit(n,g,pi2[0]))%q for g in range(2**n)]\nassert ac(a,b,Z,2)==[0]\nassert ac(c,dd,2**n,q)==[0]*7\ndef s(g,i):\n    z=bit(m,i,pi1[0])\n    return (2*sum(bit(n,g,pi2[k])*bit(n,g,pi2[k+1]) for k in range(n-1))\n       +sum((1-2*z)*vv[k]*bit(n,g,k) for k in range(1,n+1))\n       +2*bit(n,g,pi2[-1])*z+2*a[i]+(2*n-2*vv[0]-sum(vv[1:]))*z)%q\nS=[[s(g,i) for i in range(L)] for g in range(2**n)]\nT=[[(x+2*bit(n,g,pi2[0]))%q for x in row] for g,row in enumerate(S)]\nu,w=4,-1\ncorr=sum(phase(q,S[g][i]-S[g+u][i+w])+phase(q,T[g][i]-T[g+u][i+w])\n    for g,i in product(range(2**n),range(L)) if 0<=g+u<2**n and 0<=i+w<L)\nassert abs(u)<2**n and abs(w)<Z and corr==-16j\nprint('binary inputs',a,b,'GDJ input',c,dd)\nprint('S',S,'corrected T',T,'shift',u,w,'correlation',corr)\n# The printed index reversal separately fails for q=2,n=1,m=2,t'=1,v=0,\n# with p and v_l zero, pi1=(2,1),pi2=(1). Export the specified formulas.\n# Finite binary representations use their indicated low bits.\na2=[0,0,0];b2=[0,1,0];c2=[0,0];d2=[0,1]\nassert ac(a2,b2,2,2)==[0] and ac(c2,d2,2,2)==[0]\ndef s2(g,i):return ((g%2+1)*(i%2))%2\nS2=[[s2(g,i) for i in range(3)] for g in range(2)]\nT2=[[(s2(i,g)+g)%2 for i in range(3)] for g in range(2)]\nval=sum(phase(2,S2[0][i]-S2[1][i])+phase(2,T2[0][i]-T2[1][i]) for i in range(3))\nassert val==2\nprint('printed q=2 shift (1,0) autocorrelation',val)\nprint('CONFIRMED')\n",
+     "output": "binary inputs [1, 1, 1] [1, 0, 1] GDJ input [2, 2, 3, 1, 3, 3, 2, 0] [2, 0, 3, 3, 3, 1, 2, 2]\nS [[2, 2, 2], [2, 2, 2], [3, 1, 3], [1, 3, 1], [3, 3, 3], [3, 3, 3], [2, 0, 2], [0, 2, 0]] corrected T [[2, 2, 2], [0, 0, 0], [3, 1, 3], [3, 1, 3], [3, 3, 3], [1, 1, 1], [2, 0, 2], [2, 0, 2]] shift 4 -1 correlation -16j\nprinted q=2 shift (1,0) autocorrelation 2\nCONFIRMED\n"
+    },
+    "fact": "按 Lemma 5 原式，q=2,n=1,m=2,t′=1,v=0  valid GDJ/ZCP 输入的 (1,0) 自相关和为2。进一步修复 t 的转置下标，仍有 q=4,n=3,m=2,t′=1,v=0、π₁=(2,1)、π₂=(3,2,1)、p=(1,0,0)、v_l=(2,1,1,0) 反例：有效 ZCZ (8,2) 内位移 (4,−1) 相关和 −16i。第三票确定原式还需修正 v′ 系数；Lemma 5 是 Corollary 1 的特化而 Theorem 2 依赖 Lemma 6，分别审计各条主结论。",
+    "at": "2026-12-19T12:35:45Z",
+    "passed": true,
+    "publish_at": "2026-12-19T12:35:45Z"
    }
   },
   "A4079.claim_8": {
