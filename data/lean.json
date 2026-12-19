@@ -264808,7 +264808,7 @@
    "label": "Theorem 2",
    "original": "",
    "plain": "",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -264819,7 +264819,14 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7684,
+    "at": "2026-12-19T11:35:47Z",
+    "module": "Sub.S7684",
+    "name": "prove_claim_5"
+   },
    "open": "证不出，也找不到反例。障碍有两层。(1) 解析层：要证 $(1+2\\sqrt{1+x^2})\\arctan x-3x=\\sum_{m\\ge2}(-1)^mE(m)x^{2m+1}$。Mathlib 其实有 arctan 的幂级数 $\\texttt{Real.hasSum\\_arctan}$（$\\sum_n(-1)^n x^{2n+1}/(2n+1)=\\arctan x$），但它只在 $\\|x\\|<1$ 成立；本定理的区间 $(0,1]$ 恰好含端点 $x=1$，级数在 $x=1$ 只是条件收敛，要过渡到端点得另用 Leibniz 或 Abel 极限定理。$\\sqrt{1+x^2}$ 的幂级数同理只在 $|x|<1$ 成立。所以缺的不是「arctan 的级数」而是「端点 $x=1$ 的过渡 + 幂级数乘法的绝对收敛性」。(2) 论文证明本身有实质缺口：它断言 $\\{E(m)\\}$ 从 $m\\ge2$ 起单调下降，据此对 $\\sum_{m\\ge2}(-1)^mE(m)x^{2m+1}$ 用 Leibniz 交错级数定理。但**这个单调性是假的**：$E(2)=\\frac{1}{60}=0.0166\\ldots$、$E(3)=\\frac{17}{840}=0.0202\\ldots$、$E(4)=\\frac{139}{6720}=0.0206\\ldots$（这三个数正是论文在定理 2 后面 $k=2$ 的例子里写出来的系数），$E$ 先增后减，最大值在 $m=4$。于是 $E(m)x^{2m+1}$ 在 $x$ 接近 1 时也不单调（$E(3)\\!\\cdot\\!x^7>E(2)\\!\\cdot\\!x^5$ 当 $x^2>E(2)/E(3)\\approx0.825$），Leibniz 的余项估计从 $m=2$ 起就用不了；要用它必须换论证（例如对前几个 $k$ 直接验证、$m\\ge m_0$ 才用单调性）。反例方向：$x$ 在 $(0,1]$ 取 500 个点、$k=1..14$，另加 $k$ 到 60、$x$ 取 1 附近与 $10^{-3}$ 量级附近，120 位精度比较 $f$ 与部分和，没有找到反例（命题本身看起来是真的）。",
    "frozen_at": "2026-12-13T14:49:57Z",
    "view": {
@@ -264837,7 +264844,7 @@
    "label": "Theorem 3",
    "original": "",
    "plain": "",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -264848,7 +264855,14 @@
    ],
    "equiv": [],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "ysuny1172",
+    "issue": 7684,
+    "at": "2026-12-19T11:35:47Z",
+    "module": "Sub.S7684",
+    "name": "prove_claim_6"
+   },
    "open": "证不出，也找不到反例。障碍在解析层，与 Theorem 2 不同（这里系数 $C(m)=\\frac{1}{2m+1}-\\frac{(2m-1)!!}{(m+1)!2^m}$ 从 $m=1$ 起确实正、严格递减、趋于 0，我用高精度验证过，所以 Leibniz 那一步本身没问题）：要证 $\\arctan x-\\frac{2x}{1+\\sqrt{1+x^2}}=\\sum_{m\\ge1}(-1)^mC(m)x^{2m+1}$，需要 (a) $\\arctan$ 的幂级数与 (b) $\\frac{2x}{1+\\sqrt{1+x^2}}=\\frac{2(\\sqrt{1+x^2}-1)}{x}$ 的展开（即 $\\sqrt{1+x^2}$ 的二项级数与几何级数的复合），再把两者相减。Mathlib 有 $\\texttt{Real.hasSum\\_arctan}$（$\\sum_n(-1)^nx^{2n+1}/(2n+1)=\\arctan x$），但**只在 $\\|x\\|<1$ 成立**，而本定理的区间 $(0,1]$ 含端点 $x=1$：那里级数只是条件收敛，要过渡到端点得另用 Leibniz 或 Abel 极限定理，并且要在端点重新论证复合后的级数收敛。所以缺的是「端点 $x=1$ 的过渡 + 级数复合的绝对收敛性」，不是「arctan 的级数展开」（这是常见误判，特此更正）。反例方向：$x$ 在 $(0,1]$ 取 500 个点、$k=1..14$，另加 $k$ 到 60、$x$ 取 $10^{-3}$ 到 $10^{-1}$ 的高精度扫描（120 位精度），未找到反例。",
    "frozen_at": "2026-12-13T14:49:57Z",
    "view": {
@@ -715552,14 +715566,14 @@
    "lean_blobs/02.json": "88f10720759447a7361dd9eb30b7511028c32cd37d6d143c185922582cf18084",
    "lean_blobs/03.json": "14f2a03704557c17b558e21286bec16a66b303f5c7031ecc785e40802c5033b5",
    "lean_blobs/04.json": "415b5bda72df9e53fb8164f63e4c87df0eb2f761170ecfcccc1c2fcaf1f5490a",
-   "lean_blobs/05.json": "d7021cf6245cdd3907a4c084397b9287b1aab4f76cf4ada4deb53fc87dbadf40",
+   "lean_blobs/05.json": "21a0c379a73e256875533ea5a25557016c1397fc22ccb63689d7dffa2c790cf0",
    "lean_blobs/06.json": "37a7a72f03156d73d5d4e1b774f7a485bf2462aa890c37e19f9f3a82063d59a8",
    "lean_blobs/07.json": "f2a9d836525ae79c1239e8ed87e649adcb419ae181d47dc739657a6e7926911b",
    "lean_blobs/08.json": "58b81e7b382a38b36e1a983bbbb2ab62a589a6bbe92b0eec282667021fd113f0",
    "lean_blobs/09.json": "e042867f5d9f0bb555aea2eb4104645c94f50c691862d3713a228cb3e15f0187",
    "lean_blobs/0a.json": "222c3fc90ee7996dfddead254fd6f05794d433f6d9aa3e7fb7bc2227993cfa6b",
    "lean_blobs/0b.json": "c04bff5fcf6408862834880a479ba04824757849875e3036fd5be41f385724ec",
-   "lean_blobs/0c.json": "bcc7cb02026271786ab72da5bb9c47576112aa599090b7f5a57e08b46a5711e8",
+   "lean_blobs/0c.json": "90cc507dd04c4c2b30f25205feaacb3c75ed089529308333471a027f9029fe12",
    "lean_blobs/0d.json": "4decceba214881e4bb4f380ab9f10d5d24a2b8e2d2e3b66d552b37f4a7609247",
    "lean_blobs/0e.json": "d1d00bb6f4c89ea0f2556d43db1340435feb27b11c37b8310c3fc73896bcb114",
    "lean_blobs/0f.json": "5ac9523bd7599a8dccdea9ec9bb7e0cedd6a747522de3ab90bd3c239577f5b7b"
