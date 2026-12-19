@@ -42433,6 +42433,40 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "In the proof of Theorem 4 (p. 5), the displayed filter for the 3k+1 coefficients omits x on the right and should have (1+ω^j x)^{3n}, not (1+ω^j)^{3n}. The following step “by setting x=-1” and the computed values involving -3√-3 confirm this intended formula. The literal version is refuted, but this is a symbol omission, and the main theorem is not substantively affected once corrected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s00010-024-01150-5",
+      "venue": "Aequationes Mathematicae",
+      "year": 2025,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Counterexample: n = 1, x = 0\nPrinted left-hand side  = 0 (exact rational)\nPrinted right-hand side = 3 (exact in Q(omega))\nThe two sides are equal: False\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom math import comb\n\n# Exact arithmetic in Q(omega), where omega is a primitive cube root of unity:\n# omega^2 + omega + 1 = 0.\n# An element a + b*omega is represented as the tuple (a, b) of Fractions.\n\ndef q_add(u, v):\n    return (u[0] + v[0], u[1] + v[1])\n\ndef q_mul(u, v):\n    a, b = u\n    c, d = v\n    # (a+bω)(c+dω) = ac + (ad+bc)ω + bdω²\n    #               = (ac-bd) + (ad+bc-bd)ω\n    return (a*c - b*d, a*d + b*c - b*d)\n\ndef q_pow(u, n):\n    result = (Fraction(1), Fraction(0))\n    base = u\n    while n:\n        if n & 1:\n            result = q_mul(result, base)\n        base = q_mul(base, base)\n        n >>= 1\n    return result\n\ndef q_scale(u, s):\n    return (u[0] * s, u[1] * s)\n\nzero = (Fraction(0), Fraction(0))\none  = (Fraction(1), Fraction(0))\nomega = (Fraction(0), Fraction(1))\n\n# Counterexample instance taken from the formal refutation:\n# n = 1 and x = 0.\nn = 1\nx = Fraction(0)\n\n# Printed left-hand side:\n# sum_{k=0}^{n-1} binom(3n, 3k+1) * x^(3k+1)\nlhs = Fraction(0)\nfor k in range(n):\n    lhs += Fraction(comb(3*n, 3*k + 1)) * (x ** (3*k + 1))\n\n# Printed right-hand side:\n# (1/3) * sum_{j=0}^{2} omega^(2j) * (1 + omega^j)^(3n)\nrhs_sum = zero\nfor j in range(3):\n    omega_j = q_pow(omega, j)\n    omega_2j = q_pow(omega, 2*j)\n    base = q_add(one, omega_j)\n    rhs_sum = q_add(rhs_sum, q_mul(omega_2j, q_pow(base, 3*n)))\n\nrhs = q_scale(rhs_sum, Fraction(1, 3))\n\nlhs_as_q_omega = (lhs, Fraction(0))\nequal = (lhs_as_q_omega == rhs)\n\ndef fmt_omega(z):\n    a, b = z\n    if b == 0:\n        return str(a)\n    if a == 0:\n        return f\"{b}*omega\"\n    sign = \"+\" if b >= 0 else \"-\"\n    return f\"{a} {sign} {abs(b)}*omega\"\n\nprint(f\"Counterexample: n = {n}, x = {x}\")\nprint(\"Printed left-hand side  =\", lhs, \"(exact rational)\")\nprint(\"Printed right-hand side =\", fmt_omega(rhs), \"(exact in Q(omega))\")\nprint(\"The two sides are equal:\", equal)\nprint(\"CONFIRMED\" if not equal else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节定理 4 的证明中关于 3k+1 的打印筛选恒等式，在 n=1、x=0 时，右侧值应为左侧值 0，实际是 3。",
+    "at": "2026-12-19T20:49:46Z",
+    "passed": true,
+    "publish_at": "2026-12-19T20:49:46Z"
    }
   },
   "A5225.claim_50": {

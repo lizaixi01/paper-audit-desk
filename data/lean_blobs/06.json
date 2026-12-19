@@ -44369,6 +44369,38 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The failing claim is the strict-monotonicity assertion attributed in the introduction to [EP2000], namely that strict monotonicity forces non-associativity for every n≥2; the Lean counterexample is the product t-norm at n=2. The paper itself already refutes this in Example 2.1 and Corollary 3.2. It is isolated from Theorem 3.1 and the paper's main contributions, so the main theorem is unaffected.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "quote": "In \\cite[p.100]{EP2000}, the authors indicate that if a t-norm $T$ is strictly monotone then $T^{[n]}$ is never associative for $n\\geq2$. However, this result may not necessarily be true. The subsequent example can explain this viewpoint clearly.",
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance: n = 2 and T = T_P, where T_P(x,y) = x*y.\nExact value: f_2(x) in {0, 1/2} for x<1, and f_2(a*b)=0 for all a,b in {0,1/2}.\nTherefore T^[2](x,y)=0 whenever x<1 and y<1, while T^[2](x,1)=x and T^[2](1,y)=y.\nSample triple (3/4,3/4,3/4): LHS = 0, RHS = 0.\nExact associative identity checked on 125 representative triples: True.\nProduct T is strictly monotone: for every x>0, y<z implies x*y < x*z.\nAssociativity of T^[2] holds: True; and n=2 satisfies n >= 2.\nThus the assertion that every strictly monotone t-norm gives a nonassociative discretization for every n >= 2 fails.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\nfrom itertools import product\n\nONE = Fraction(1, 1)\nZERO = Fraction(0, 1)\n\n\ndef f_grid(n: int, x: Fraction) -> Fraction:\n    \"\"\"Paper's f_n(x) = floor(n*x)/n, computed exactly.\"\"\"\n    if not (0 <= x <= 1):\n        raise ValueError(\"x must lie in [0,1]\")\n    y = n * x\n    k = y.numerator // y.denominator   # exact floor for nonnegative Fraction\n    return Fraction(k, n)\n\n\ndef product_tnorm(x: Fraction, y: Fraction) -> Fraction:\n    \"\"\"T_P(x,y) = x*y, the product t-norm.\"\"\"\n    return x * y\n\n\ndef discretized(n: int, x: Fraction, y: Fraction) -> Fraction:\n    \"\"\"\n    T^[n] according to the paper:\n      f_n(T(f_n(x), f_n(y))) if x<1 and y<1,\n      min(x,y) otherwise.\n    \"\"\"\n    if x < ONE and y < ONE:\n        return f_grid(\n            n,\n            product_tnorm(f_grid(n, x), f_grid(n, y))\n        )\n    return min(x, y)\n\n\ndef assoc_lhs(n: int, x: Fraction, y: Fraction, z: Fraction) -> Fraction:\n    return discretized(n, discretized(n, x, y), z)\n\n\ndef assoc_rhs(n: int, x: Fraction, y: Fraction, z: Fraction) -> Fraction:\n    return discretized(n, x, discretized(n, y, z))\n\n\ndef main() -> bool:\n    n = 2\n\n    # For 0 <= x < 1, 0 <= 2x < 2, hence f_2(x) belongs to {0, 1/2}.\n    possible_values = (Fraction(0, 1), Fraction(1, 2))\n\n    # Exact check that f_2 of every possible product of two such values is 0.\n    for a, b in product(possible_values, repeat=2):\n        assert f_grid(n, a * b) == ZERO\n\n    # Consequently, for all x,y < 1:\n    # T^[2](x,y) = f_2(f_2(x)*f_2(y)) = 0.\n    below_one_representatives = [\n        Fraction(0, 1),\n        Fraction(1, 4),   # floor(2x)=0 cell\n        Fraction(1, 2),   # boundary, floor(2x)=1\n        Fraction(3, 4),   # floor(2x)=1 cell\n    ]\n    for x, y in product(below_one_representatives, repeat=2):\n        assert discretized(n, x, y) == ZERO\n\n    # If either argument equals 1, min(x,y) gives the neutral-element rule:\n    # T^[2](1,y)=y and T^[2](x,1)=x.\n    # The representatives below cover both floor cells below 1 and the endpoint 1.\n    representatives = [\n        Fraction(0, 1),\n        Fraction(1, 4),\n        Fraction(1, 2),\n        Fraction(3, 4),\n        ONE,\n    ]\n    checked = 0\n    for x, y, z in product(representatives, repeat=3):\n        lhs = assoc_lhs(n, x, y, z)\n        rhs = assoc_rhs(n, x, y, z)\n        assert lhs == rhs, (x, y, z, lhs, rhs)\n        checked += 1\n\n    # An explicit exact calculation for a triple strictly below 1.\n    x = y = z = Fraction(3, 4)\n    lhs = assoc_lhs(n, x, y, z)\n    rhs = assoc_rhs(n, x, y, z)\n    assert lhs == ZERO and rhs == ZERO\n\n    print(\"Instance: n = 2 and T = T_P, where T_P(x,y) = x*y.\")\n    print(\"Exact value: f_2(x) in {0, 1/2} for x<1, and \"\n          \"f_2(a*b)=0 for all a,b in {0,1/2}.\")\n    print(\"Therefore T^[2](x,y)=0 whenever x<1 and y<1, while \"\n          \"T^[2](x,1)=x and T^[2](1,y)=y.\")\n    print(f\"Sample triple (3/4,3/4,3/4): LHS = {lhs}, RHS = {rhs}.\")\n    print(f\"Exact associative identity checked on {checked} representative triples: True.\")\n    print(\"Product T is strictly monotone: for every x>0, y<z implies x*y < x*z.\")\n    print(f\"Associativity of T^[2] holds: True; and n={n} satisfies n >= 2.\")\n    print(\"Thus the assertion that every strictly monotone t-norm gives a \"\n          \"nonassociative discretization for every n >= 2 fails.\")\n    return True\n\n\ntry:\n    confirmed = main()\nexcept AssertionError:\n    confirmed = False\n\nprint(\"CONFIRMED\" if confirmed else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第2节所引述的“严格单调 t-范数的 T^[n] 对 n≥2 从不结合”这一断言，在参数取 n=2、T=T_P（乘法 t-范数）时，T^[2] 应为不结合，实际对 x,y,z<1 结合式两侧都恒为 0，含 1 的情形也由中性元恒等式满足，因此 T^[2] 是结合的。",
+    "at": "2026-12-19T20:49:46Z",
+    "passed": true,
+    "publish_at": "2026-12-19T20:49:46Z"
    }
   },
   "A5255.claim_42": {

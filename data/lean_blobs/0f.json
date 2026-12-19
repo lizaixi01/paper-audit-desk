@@ -44191,6 +44191,38 @@
      "harness_version": "unknown",
      "effort": "persistent"
     }
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Example 3.1 of the paper is false as stated for infinitely many n: its lower-block formula gives max{0,i/n+j/n-1/3}, which for n=4 and i=j=1 is 1/6, not an element of Γ_(4); the Lean development refutes the grid-closure step and the induced associativity claim (the spectrum is only n≤2 or 3∣n). This error is confined to the example's application of Theorem 3.2; Theorem 3.1 and its proof dependencies are unaffected, so the paper's main theorem survives.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "quote": "In fact, for all $\\frac{i}{n},\\frac{j}{n}\\in[0,\\frac{1}{3}]$, ... &=&\\max\\{0,\\frac{i}{n}+\\frac{j}{n}-\\frac{1}{3}\\}. \\end{eqnarray*} Thus $T(\\frac{i}{n},\\frac{j}{n})\\in[0,\\frac{1}{3}]$. For every $\\alpha_{i}$, consider the linear bijection $\\varphi_{\\alpha_i}: [a_{\\alpha_i}, e_{\\alpha_i}]\\to [0,1]$ given by $\\varphi_{\\alpha_i}(x)=\\frac{x-a_{\\alpha_i}}{e_{\\alpha_i}-a_{\\alpha_i}}$. Take $\\frac{p}{n}=\\max\\{0,\\frac{i}{n}+\\frac{j}{n}-\\frac{1}{3}\\}$. Then we get $$T_{\\alpha_1}(\\varphi_{\\alpha_1}(\\frac{i}{n}),\\varphi_{\\alpha_1}(\\frac{j}{n}))=\\varphi_{\\alpha_1}(\\frac{p}{n}) \\ \\mbox{for}\\ \\mbox{all}\\ \\frac{i}{n},\\frac{j}{n}\\in[0,\\frac{1}{3}].$$",
+     "journal": {
+      "year": 2026
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "n = 4 , i = j = 1 , so i/n = j/n = 1/4\nLower segment is [0, 1/3].\nT(i/n, j/n) = max(0, 1/4 + 1/4 - 1/3) = 1/6\nCandidate p = n*T(i/n,j/n) = 2/3 -> integer? False\nphi(i/n) = phi(j/n) = 3/4\nT_alpha1(phi(i/n), phi(j/n)) = 1/2\nphi(p/n) = phi(1/6) = 1/2\nNumerical equality of the two displayed sides: True\nGrid points in [0,1/3] with denominator 4: [Fraction(0, 1), Fraction(1, 4)]\nTheir phi-images: [Fraction(0, 1), Fraction(3, 4)]\nAny grid point whose phi-image equals the left side? False\nGrid-step requirement fails: True\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Paper, Example 3.1, lower block [0, 1/3].\n# The statement uses grid points i/n, j/n and requires p/n = T(i/n, j/n)\n# to be another n-grid point (i.e. p is an integer).\nn = 4\ni = j = 1\n\ncut = Fraction(1, 3)\nx = Fraction(i, n)\ny = Fraction(j, n)\n\n# Lower-block formula printed in Example 3.1:\n# T(x,y) = max{0, x + y - 1/3}.\ndef T_lower(u, v):\n    return max(Fraction(0), u + v - cut)\n\n# Normalized nilpotent t-norm T_alpha1 obtained from the paper's\n# generator t_alpha1(u) = 1 - u (after scaling to the unit interval):\n# T_alpha1(u,v) = max{0, u + v - 1}.\ndef T_alpha1(u, v):\n    return max(Fraction(0), u + v - 1)\n\n# phi_alpha1(x) = (x - 0)/(1/3 - 0) = 3x.\ndef phi(u):\n    return u / cut\n\nq = T_lower(x, y)                 # candidate p/n\nlhs = T_alpha1(phi(x), phi(y))\nrhs = phi(q)\n\n# Grid points in the lower segment for denominator n.\ngrid_points = [\n    Fraction(k, n)\n    for k in range(n + 1)\n    if Fraction(k, n) <= cut\n]\n\n# The grid-step claim requires some grid point z in the segment with\n# T_alpha1(phi(x), phi(y)) = phi(z).\nphi_images = [phi(z) for z in grid_points]\nexists_grid_preimage = any(value == lhs for value in phi_images)\n\n# Also check directly whether the chosen p = n*q is an integer.\np_candidate = n * q\np_is_integer = (p_candidate.denominator == 1)\n\nprint(\"n =\", n, \", i = j =\", i, \", so i/n = j/n =\", x)\nprint(\"Lower segment is [0, 1/3].\")\nprint(\"T(i/n, j/n) = max(0, 1/4 + 1/4 - 1/3) =\", q)\nprint(\"Candidate p = n*T(i/n,j/n) =\", p_candidate,\n      \"-> integer?\", p_is_integer)\nprint(\"phi(i/n) = phi(j/n) =\", phi(x))\nprint(\"T_alpha1(phi(i/n), phi(j/n)) =\", lhs)\nprint(\"phi(p/n) = phi(1/6) =\", rhs)\nprint(\"Numerical equality of the two displayed sides:\", lhs == rhs)\nprint(\"Grid points in [0,1/3] with denominator 4:\", grid_points)\nprint(\"Their phi-images:\", phi_images)\nprint(\"Any grid point whose phi-image equals the left side?\",\n      exists_grid_preimage)\n\n# The printed grid step fails because p/n = 1/6 is not on the n=4 grid;\n# equivalently, p = 2/3 is not an integer.  The displayed real equality\n# itself holds, but there is no admissible grid fraction p/n.\nfails = (not exists_grid_preimage) or (not p_is_integer)\nprint(\"Grid-step requirement fails:\", fails)\n\nif fails:\n    print(\"CONFIRMED\")\nelse:\n    print(\"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 3 节的 Example 3.1 下区块网格步，在 n=4、i=j=1（i/n=j/n=1/4）时，p/n=max{0,1/4+1/4-1/3}=1/6 应为分母为 4 的格点，实际 p=4·(1/6)=2/3 不是整数，因而不存在满足该网格步的格点。",
+    "at": "2026-12-19T20:49:46Z",
+    "passed": true,
+    "publish_at": "2026-12-19T20:49:46Z"
    }
   },
   "A5255.claim_38": {
