@@ -49393,11 +49393,31 @@
   },
   "A7300.claim_1": {
    "original": "Let $A$ be a set in $\\mathbb{F}_p$. (i) If $ |A|\\le p^{2/3},$ then we have $f_2(A)\\gg |A|^{3/2}$. (ii) If $|A|\\le p^{\\frac{45 \\times 2^{d/2}}{136 \\times2^{d/2}-137}}$ and $d\\ge 4$ even, we have $f_d(A)\\gtrsim |A|^{3+\\frac{1}{45}-\\frac{137}{45 \\times 2^{d/2}}}$.",
-   "plain": "M_d(A) 是元素全在 A 中的 d×d 矩阵集合，f_d(A) 是这些矩阵的行列式取值个数。全文约定 p 为奇素数（Lean 里写 Nat.Prime p 与 2 < p）。≫ 读作：存在常数 scale > 0 和一个 p 的阈值，使阈值以上的所有 p、A 都成立；隐常数允许依赖 d，与原文说明一致。(i) |A| ≤ p^{2/3} 用等价的整数式 |A|^3 ≤ p^2，结论为 scale·|A|^{3/2} ≤ f_2(A)。(ii) d 偶数且 d ≥ 4，阈值条件 |A| ≤ p^{45·2^{d/2}/(136·2^{d/2}−137)} 用两边非负故等价的整数式 |A|^{136·2^{d/2}−137} ≤ p^{45·2^{d/2}}。≳ 按原文 U ≳ V 即 U ≫ (log U)^{-c} V：Lean 里写 log 损失因子 (1+log|A|)^{-logc}（logc > 0）；|A| ≥ 3 时它与 (log|A|)^{-c} 只差常数，常数由 scale 吸收。p 的 NeZero 是 p 素数的技术推论，用于 ZMod p 的有限性实例。"
+   "plain": "M_d(A) 是元素全在 A 中的 d×d 矩阵集合，f_d(A) 是这些矩阵的行列式取值个数。全文约定 p 为奇素数（Lean 里写 Nat.Prime p 与 2 < p）。≫ 读作：存在常数 scale > 0 和一个 p 的阈值，使阈值以上的所有 p、A 都成立；隐常数允许依赖 d，与原文说明一致。(i) |A| ≤ p^{2/3} 用等价的整数式 |A|^3 ≤ p^2，结论为 scale·|A|^{3/2} ≤ f_2(A)。(ii) d 偶数且 d ≥ 4，阈值条件 |A| ≤ p^{45·2^{d/2}/(136·2^{d/2}−137)} 用两边非负故等价的整数式 |A|^{136·2^{d/2}−137} ≤ p^{45·2^{d/2}}。≳ 按原文 U ≳ V 即 U ≫ (log U)^{-c} V：Lean 里写 log 损失因子 (1+log|A|)^{-logc}（logc > 0）；|A| ≥ 3 时它与 (log|A|)^{-c} 只差常数，常数由 scale 吸收。p 的 NeZero 是 p 素数的技术推论，用于 ZMod p 的有限性实例。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7300,
+     "verdict": "ok",
+     "note": "Theorem 1.1 says: 'If |A| <= p^{2/3}, then f_2(A) >> |A|^{3/2}' and, for even d >= 4, 'If |A| <= p^{(45*2^{d/2})/(136*2^{d/2}-137)}, then f_d(A) gtrsim |A|^{3+1/45-137/(45*2^{d/2})}'. The Lean conditions on powers of |A| and p are exactly equivalent to those bounds, and the exponents and the log-loss interpretation of gtrsim are preserved. The prime thresholds only remove finitely many primes and are absorbable in the positive constants.",
+     "readback": "For sufficiently large odd primes p, every subset A of F_p with |A|^3 <= p^2 satisfies f_2(A) >= c |A|^(3/2) for a fixed positive c; and for every even d >= 4, there are positive constants c and beta and a prime threshold such that whenever |A|^(136*2^(d/2)-137) <= p^(45*2^(d/2)), one has f_d(A) >= c |A|^(3+1/45-137/(45*2^(d/2))) / (1+log|A|)^beta.",
+     "at": "2026-12-19T15:49:03Z"
+    }
+   ]
   },
   "A7300.claim_5": {
    "original": "Let $A$ be a set in $\\mathbb{F}_p$ with $|A|\\le p^{1/2}$. For any integer $d\\ge 3$, we have\n\\[g_d(A) \\gg  |A|^{2-\\frac{1}{6}-\\frac{1}{3}\\left(\\frac{2}{5}\\right)^{d-2}} .\\]",
-   "plain": "g_d(A) 为积和式取值个数。p 为奇素数，|A| ≤ p^{1/2} 写作 |A|^2 ≤ p。对任意整数 d ≥ 3，scale·|A|^{2−1/6−(1/3)(2/5)^{d−2}} ≤ g_d(A)，其中 ≫ 的隐常数允许依赖 d（存在 scale > 0 与 p 的阈值）。"
+   "plain": "g_d(A) 为积和式取值个数。p 为奇素数，|A| ≤ p^{1/2} 写作 |A|^2 ≤ p。对任意整数 d ≥ 3，scale·|A|^{2−1/6−(1/3)(2/5)^{d−2}} ≤ g_d(A)，其中 ≫ 的隐常数允许依赖 d（存在 scale > 0 与 p 的阈值）。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7300,
+     "verdict": "ok",
+     "note": "Theorem 1.5 states: 'Let A be a set in F_p with |A| <= p^{1/2}. For any integer d >= 3, we have g_d(A) >> |A|^{2-1/6-(1/3)(2/5)^{d-2}}.' The Lean exponent is identical, |A|^2 <= p expresses the stated square-root bound, and the constant is allowed to depend on d as in the paper's convention.",
+     "readback": "For every integer d >= 3, there is a positive constant c_d and a prime threshold such that for every sufficiently large odd prime p and every A subset F_p with |A|^2 <= p, g_d(A) >= c_d |A|^(2-1/6-(1/3)(2/5)^(d-2)).",
+     "at": "2026-12-19T15:49:03Z"
+    }
+   ]
   },
   "A7320.claim_19": {
    "original": "If H=\\langle xH_1, yH_2\\rangle as above, then PF(H)=\\{xf+yf'+xy \\mid f∈PF(H_1), f'∈PF(H_2)\\} with t(H)=t(H_1)t(H_2).  (arXiv v1 印刷编号为 Proposition 6.6；任务池 missing 列表编号为 6.5)",

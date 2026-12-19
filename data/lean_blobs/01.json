@@ -46201,7 +46201,17 @@
   },
   "A7315.claim_1": {
    "original": "Let $f$ be a min-cost circulation in $G = (V, E \\cup R)$, where the flows on arcs in $R$ are fixed to $1$, and edges $E$ are unconstrained. There exists a circulation $g$ such that the min-cost tour is in the homology class $[g]$ and $g - f$ is an elementary circulation in the base graph $B = (V, E)$.",
-   "plain": "白话：对任意有限简单底图 B、有限弧集 R（带尾/头）、正代价 c，若存在一条可行 tour（SCP 输入隐含可行，这里显式写成存在性前提），且 f 是混合图 G 上的最小代价 circulation（弧上流量固定为 1、边无约束），则存在 circulation g（弧上流量同为 1）以及一条最小代价 tour u，使 u 的净流量等于 g，且 g−f 限制在 B 的边上是一个 elementary circulation（不包含值为 2 的 cycle flow）。读法：tour 用遍历计数表示——每条弧恰好遍历一次、每个顶点出入次数平衡、支撑连通，等价于一条欧拉回路；同调类 [g] 指净流量等于 g 的全部 tour；min-cost tour 指总代价最小的可行 tour。"
+   "plain": "白话：对任意有限简单底图 B、有限弧集 R（带尾/头）、正代价 c，若存在一条可行 tour（SCP 输入隐含可行，这里显式写成存在性前提），且 f 是混合图 G 上的最小代价 circulation（弧上流量固定为 1、边无约束），则存在 circulation g（弧上流量同为 1）以及一条最小代价 tour u，使 u 的净流量等于 g，且 g−f 限制在 B 的边上是一个 elementary circulation（不包含值为 2 的 cycle flow）。读法：tour 用遍历计数表示——每条弧恰好遍历一次、每个顶点出入次数平衡、支撑连通，等价于一条欧拉回路；同调类 [g] 指净流量等于 g 的全部 tour；min-cost tour 指总代价最小的可行 tour。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7315,
+     "verdict": "problem",
+     "note": "The paper states, “For simplicity, we assume that the requests are distinct,” and models R as a set of arcs, but the Lean statement takes an arbitrary finite type R with arbitrary maps aT,aH and never requires the ordered pairs (aT a, aH a) to be distinct. Thus it proves a statement over duplicate-request multisets as well, rather than retaining the printed hypothesis. The later discussion says duplicates can be handled, but that does not make Theorem 3.1 as printed have this weaker hypothesis.",
+     "readback": "For every finite simple base graph B, finite request-index type R with tail and head maps into V, and strictly positive real cost function on B-edges and requests, if a tour exists and f is a minimum-cost integer circulation whose request values are all 1, then there exist an integer circulation g whose request values are all 1 and a globally minimum-cost tour whose undirected-edge net traversal counts equal g and whose request arcs are each used once, such that the B-edge difference g-f is elementary, meaning it does not contain twice any unit cycle flow with the same signs and no greater absolute values.",
+     "at": "2026-12-19T15:49:02Z"
+    }
+   ]
   },
   "A7320.claim_20": {
    "original": "Let H_1 and H_2 be two numerical semigroups. Assume H_1 or H_2 is not symmetric. Then the gluing of H_1 and H_2 is not almost symmetric.  (arXiv v1 印刷编号为 Theorem 6.7；任务池 missing 列表编号为 6.6)",
