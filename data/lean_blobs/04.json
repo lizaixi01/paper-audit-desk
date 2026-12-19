@@ -47933,15 +47933,45 @@
   },
   "A7292.claim_1": {
    "original": "Let P = {V_1,...,V_m} be a partition of V = {1,...,n}, with characteristic matrix χ_P. Consider a symmetric matrix A of order n, partitioned according to P. The partition is equitable if each submatrix A_{i,j} has constant row sums q_{i,j}; Q=(q_{i,j}) is the quotient matrix. Lemma 1: The matrix A has the following two kinds of eigenvectors and eigenvalues: (i) The eigenvectors in the column space of χ_P; the corresponding eigenvalues coincide with the eigenvalues of Q. (ii) The eigenvectors orthogonal to the columns of χ_P; the corresponding eigenvalues of A remain unchanged if some scalar multiple of the all-one block J is added to block A_{i,j} for each i,j ∈ {1,...,m}.",
-   "plain": "取有限类型 V（Fintype、DecidableEq），划分用 f : V → Fin m 表示，每个块 V_i = {v | f v = i} 非空；χ(v,i) = 1 当 f v = i，否则 0。A : Matrix V V ℝ 对称（A.IsSymm），分块行和恒为 Q i j。结论三部分：(i) 正向：若 y ≠ 0 且 Qy = μy，则 χy ≠ 0 且 A(χy) = μ(χy)。(i) 反向：若 x ≠ 0、x = χy 且 Ax = μx，则存在 y ≠ 0 使 x = χy 且 Qy = μy。两者合起来就是“列空间中的特征向量对应的特征值与 Q 的特征值一致”。(ii) 若 B 与 A 只在每个块 (i,j) 上相差一个常数（即 B v w = A v w + c_{ij} 当 f v = i, f w = j），则任何与 χ 的各列正交（即对每个 i 有 ∑_{v∈V_i} x v = 0）、x ≠ 0 且 Ax = μx 的向量仍满足 Bx = μx。原题说 A 对称，这里照写；原题没有给出 m 的下界，块非空是“划分”的通常含义，故显式写出。"
+   "plain": "取有限类型 V（Fintype、DecidableEq），划分用 f : V → Fin m 表示，每个块 V_i = {v | f v = i} 非空；χ(v,i) = 1 当 f v = i，否则 0。A : Matrix V V ℝ 对称（A.IsSymm），分块行和恒为 Q i j。结论三部分：(i) 正向：若 y ≠ 0 且 Qy = μy，则 χy ≠ 0 且 A(χy) = μ(χy)。(i) 反向：若 x ≠ 0、x = χy 且 Ax = μx，则存在 y ≠ 0 使 x = χy 且 Qy = μy。两者合起来就是“列空间中的特征向量对应的特征值与 Q 的特征值一致”。(ii) 若 B 与 A 只在每个块 (i,j) 上相差一个常数（即 B v w = A v w + c_{ij} 当 f v = i, f w = j），则任何与 χ 的各列正交（即对每个 i 有 ∑_{v∈V_i} x v = 0）、x ≠ 0 且 Ax = μx 的向量仍满足 Bx = μx。原题说 A 对称，这里照写；原题没有给出 m 的下界，块非空是“划分”的通常含义，故显式写出。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "ok",
+     "note": "The paper says: “The eigenvectors in the column space of χ_P; the corresponding eigenvalues coincide with the eigenvalues of Q.” It also says that eigenvectors orthogonal to the columns of χ_P keep their eigenvalues after adding scalar multiples of all-one blocks. The Lean statement includes the same symmetry, partition-surjectivity and quotient-row-sum hypotheses and both directions of the first correspondence.",
+     "readback": "For every symmetric real matrix A on a finite set whose nonempty blocks are indexed by Fin m, with Q the quotient matrix recording constant block row sums, every nonzero Q-eigenvector produces a nonzero A-eigenvector constant on blocks with the same eigenvalue, every A-eigenvector lying in the span of the block-indicator columns comes from a Q-eigenvector with the same eigenvalue, and every A-eigenvector orthogonal to all block indicators keeps its eigenvalue after arbitrary scalar constants are added separately to every block of A.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7292.claim_5": {
    "original": "The adjacency matrices and spectra of the graphs in G are as follows: (i) [O, J-I_m; J-I_m, O] (m≥3) with spectrum {±(m-1), 1^{m-1}, -1^{m-1}}, (ii) [J-I_a, J; J, R_{2k}] (a≥1, k≥2) with spectrum {a/2 ± 1/2√(a²+8ak-4a+4), 1^{k-1}, -1^{a+k-1}}, (iii) [R_{2ℓ}, J; J, R_{2m}] (ℓ≥m≥2) with spectrum {1 ± 2√(ℓm), 1^{ℓ+m-2}, -1^{ℓ+m}}, (iv) [O, N; N^T, O] where N = [1, 1^T; 1, I_4] or N = [J-I_3, J; O, J-I_3] with spectra {±3, 1^4, -1^4} and {±4, 1^5, -1^5} respectively, (v) [J-I_a, J, 1; J, J-I_b, 0; 1^T, 0^T, 0] where (a,b) = (6,5), (4,6), or (3,8) with spectra {4±2√10, 1^1, -1^9}, {(7±√129)/2, 1^1, -1^8}, {4±√37, 1^1, -1^9}, (vi) [J-I_a, J, O; J, O, J-I_m; O, J-I_m, O] where (a,m) = (3,5) or (4,4) with spectra {(1±√129)/2, 1^5, -1^6} and {1±2√7, 1^4, -1^6}.",
-   "plain": "把每个块的邻接矩阵改写成显式的图族：J 是完全连边，J-I 是完全图，R_{2k} 是 k 条不交边（用 Fin k × Fin 2 中同一 i 的两点相连表示，与逆单位阵 R 只差一个顶点重排），O 是空块。类型 (i)-(vi) 分别定义在相应的和类型上，IsTypeI 等谓词表示同构于对应图族并带上论文的参数范围：(i) m≥3；(ii) a≥1, k≥2；(iii) ℓ≥m≥2；(v) (a,b) 为 (6,5),(4,6),(3,8) 之一；(vi) (a,m) 为 (3,5),(4,4) 之一。claim 5 由两部分合取：一是对任意有限图 G，G ∈ G ↔ G 属于六类之一（分类的两个方向；论文证明开头也说明列出的图都在 G 中）；二是每一族图在参数范围内的谱（多重集）等于印刷公式，{±λ, 1^p, -1^q} 写成 Multiset.replicate 之和，√ 用 Real.sqrt。"
+   "plain": "把每个块的邻接矩阵改写成显式的图族：J 是完全连边，J-I 是完全图，R_{2k} 是 k 条不交边（用 Fin k × Fin 2 中同一 i 的两点相连表示，与逆单位阵 R 只差一个顶点重排），O 是空块。类型 (i)-(vi) 分别定义在相应的和类型上，IsTypeI 等谓词表示同构于对应图族并带上论文的参数范围：(i) m≥3；(ii) a≥1, k≥2；(iii) ℓ≥m≥2；(v) (a,b) 为 (6,5),(4,6),(3,8) 之一；(vi) (a,m) 为 (3,5),(4,4) 之一。claim 5 由两部分合取：一是对任意有限图 G，G ∈ G ↔ G 属于六类之一（分类的两个方向；论文证明开头也说明列出的图都在 G 中）；二是每一族图在参数范围内的谱（多重集）等于印刷公式，{±λ, 1^p, -1^q} 写成 Multiset.replicate 之和，√ 用 Real.sqrt。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "ok",
+     "note": "The theorem says: “The adjacency matrices and spectra of the graphs in G are as follows,” followed by cases (i)–(vi). The Lean statement gives both the complete iff classification and all twelve spectral assertions, preserving every printed constant, square root and multiplicity; the restricted parameter ranges prevent truncated-subtraction or empty-denominator issues.",
+     "readback": "A finite graph belongs to the connected two-exception class G if and only if it is isomorphic to one of the six listed graph types with their printed parameter restrictions: the bipartite crown graphs (m ≥ 3), the type-II graphs (a ≥ 1, k ≥ 2), the type-III graphs (ℓ ≥ m ≥ 2), the two type-IV bipartite graphs, the three listed type-V pairs, or the two listed type-VI pairs; and each listed type has exactly the printed spectrum, with all multiplicities and all six parameter families and sporadic cases stated explicitly.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7292.claim_6": {
    "original": "No two graphs in G are cospectral.",
-   "plain": "对任意两个有限顶点类型 V、W 上的图 G、H（各自 Fintype、DecidableEq），若 G ∈ G、H ∈ G 且两者谱（邻接矩阵特征值多重集）相等，则 G 与 H 同构。这是“G 中没有两个图同谱”的标准含义：同谱的多重集相等，同构是结论。"
+   "plain": "对任意两个有限顶点类型 V、W 上的图 G、H（各自 Fintype、DecidableEq），若 G ∈ G、H ∈ G 且两者谱（邻接矩阵特征值多重集）相等，则 G 与 H 同构。这是“G 中没有两个图同谱”的标准含义：同谱的多重集相等，同构是结论。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "ok",
+     "note": "The corollary says: “No two graphs in G are cospectral.” As usual in spectral graph theory, this means no two nonisomorphic graphs in G share a spectrum, which is exactly the Lean implication from equal spectra to graph isomorphism; isomorphic copies are necessarily cospectral.",
+     "readback": "For any two finite connected graphs G and H that each have exactly two eigenvalues outside {±1}, one above 1 and one below -1, if their adjacency spectra coincide as multisets then G and H are isomorphic.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A3858s1.claim_1": {
    "original": "The distance and deficient-rank subset condition stated as an equivalence in Fact 1."

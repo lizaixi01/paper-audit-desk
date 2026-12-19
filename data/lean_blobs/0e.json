@@ -46496,11 +46496,31 @@
   },
   "A7280.claim_5": {
    "original": "\\begin{lemma}\\label{L:squarefree sieve1} Let $m$ be a positive integer. Suppose that $c_1,d_1,\\dots,c_k,d_k \\in \\ZZ$ are such that the polynomial $A(x) = (c_1 x + d_1) \\cdots (c_k x + d_k)$ is squarefree. For $p$ prime, put $$a(p) = \\frac{\\#\\{x \\in \\{0,\\dots,p^2-1\\}: A(x) \\not\\equiv 0 \\pmod{p^2}\\}}{p^2}$$ Suppose that $a(p) > 0$ for all $p$. Then $$\\lim_{N \\to \\infty} \\frac{\\#\\{x \\in \\{-N, \\dots, N\\}: A(x) \\mbox{ is squarefree}\\}}{2N+1} = \\prod_p a(p) > 0.$$\\end{lemma}",
-   "plain": "编码：c, d : ℕ → ℤ 给出 c_1..c_k、d_1..d_k（Lean 下标从 0 起，取 i < k）。A 的两种用法分别编码为整数值 linProd 与整系数多项式 linProdPoly；平方自由用 Mathlib 的 Squarefree（ℤ[X] 与 ℤ 上，单位为 ±1）。a(p) 用 Finset.range (p^2) 上 A(x) 不被 p^2 整除的个数除以 p^2（实数）编码；a(p) > 0 只对素数要求。极限照写为 Tendsto (fun N => 平方自由个数/(2N+1)) atTop (𝓝 (∏' p : Nat.Primes, a(p)))，并合取 ∏' > 0；∏' 是 Mathlib 的无穷乘积 tprod。印刷版中未使用的 m 照写为 0 < m。"
+   "plain": "编码：c, d : ℕ → ℤ 给出 c_1..c_k、d_1..d_k（Lean 下标从 0 起，取 i < k）。A 的两种用法分别编码为整数值 linProd 与整系数多项式 linProdPoly；平方自由用 Mathlib 的 Squarefree（ℤ[X] 与 ℤ 上，单位为 ±1）。a(p) 用 Finset.range (p^2) 上 A(x) 不被 p^2 整除的个数除以 p^2（实数）编码；a(p) > 0 只对素数要求。极限照写为 Tendsto (fun N => 平方自由个数/(2N+1)) atTop (𝓝 (∏' p : Nat.Primes, a(p)))，并合取 ∏' > 0；∏' 是 Mathlib 的无穷乘积 tprod。印刷版中未使用的 m 照写为 0 < m。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7280,
+     "verdict": "ok",
+     "note": "The printed lemma says: “Suppose that a(p) > 0 for all p. Then [the indicated limit] = ∏_p a(p) > 0.” The Lean version keeps the unused positive m, the squarefree-factor hypothesis, the modulo-p² counts, the inclusive interval [-N,N], the denominator 2N+1, and both the limit and positivity conclusions.",
+     "readback": "For every positive integer m, integer sequences c,d, and natural k, if the integer polynomial ∏_{i<k}(c_iX+d_i) is squarefree and, for every prime p, the fraction a(p) of residues x modulo p² for which that product is nonzero modulo p² is positive, then as natural N tends to infinity the proportion of x in [-N,N] at which the integer product is squarefree tends to the infinite product of a(p) over all primes, and that product is positive.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7293.claim_2": {
    "original": "Let \\mathbf{s} = (s_1,s_2,\\ldots, s_n). For 1\\le m \\le n and 0\\leq k< s_m, let t_{m,k}:=\\left\\lceil\\frac{ks_{m-1}}{s_m}\\right\\rceil. The sequence \\left( p_{m,k}^\\mathbf{s}(z) \\right)_{k=0}^{s_m-1} satisfies the recurrence p_{m,k}=z\\sum_{i=0}^{t_{m,k}-1}p_{m-1,i}+(1+z)p_{m-1,t_{m,k}}+\\sum_{i=t_{m,k}+1}^{s_n-1}p_{m-1,i} if s_m\\mid ks_{m-1}, and p_{m,k}=z\\sum_{i=0}^{t_{m,k}-1}p_{m-1,i}+\\sum_{i=t_{m,k}}^{s_m-1}p_{m-1,i} if s_m\\nmid ks_{m-1}, with the initial conditions p_{1,0}^\\mathbf{s}=1+z and p_{1,k}^\\mathbf{s}=z for 1\\le k<s_1.",
-   "plain": "t_{m,k} 用 ⌈ks_{m-1}/s_m⌉=(k·s_{m-1}+s_m-1)/s_m（ℕ 整除）。p_{m,k} 就是 Theorem 1.1 里的定义，s_0=1 作为假设。注意印刷版第一分支末项上界写的是 s_n-1、第二分支是 s_m-1，而参与求和的 p_{m-1,i} 只有 i<s_{m-1}，照印刷版原样保留，疑似笔误（本意应为 s_{m-1}-1）；超出范围的下标 p_{m-1,i} 按定义为 0。初始条件照原文。"
+   "plain": "t_{m,k} 用 ⌈ks_{m-1}/s_m⌉=(k·s_{m-1}+s_m-1)/s_m（ℕ 整除）。p_{m,k} 就是 Theorem 1.1 里的定义，s_0=1 作为假设。注意印刷版第一分支末项上界写的是 s_n-1、第二分支是 s_m-1，而参与求和的 p_{m-1,i} 只有 i<s_{m-1}，照印刷版原样保留，疑似笔误（本意应为 s_{m-1}-1）；超出范围的下标 p_{m-1,i} 按定义为 0。初始条件照原文。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7293,
+     "verdict": "ok",
+     "note": "The printed lemma gives these initial conditions and the two recurrence branches with t_{m,k}=ceil(k s_{m−1}/s_m). The Lean version deliberately keeps the printed upper bounds s_n−1 in the first branch and s_m−1 in the second, rather than silently replacing them by s_{m−1}−1; values outside the nominal p-index range are interpreted by the underlying zero-by-default conditional sum.",
+     "readback": "For every s and n ≥ 1 with s_0 = 1 and s_i > 0 for 1 ≤ i ≤ n, one has p_{1,0}=1+X and p_{1,k}=X for 1 ≤ k < s_1; for every 1 ≤ m ≤ n and k < s_m, with t = ceil(k s_{m−1}/s_m), if s_m divides k s_{m−1} then p_{m,k} equals X times the sum for i < t, plus (1+X)p_{m−1,t}, plus the sum for t+1 ≤ i ≤ s_n−1, while otherwise it equals X times the sum for i < t plus the sum for t ≤ i ≤ s_m−1.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7294.claim_6": {
    "original": "Assume that $O_n$ are the linear crossed octagonal graphs. Then\n$Kf(O_n)=2\\cdot(3n+1)\\cdot(\\sum_{i=2}^{3n+1}\\frac{1}{\\alpha_i}+\\sum_{j=1}^{3n+1}\\frac{1}{\\beta_j})$.",

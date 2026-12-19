@@ -45682,11 +45682,31 @@
   },
   "A7280.claim_7": {
    "original": "\\begin{lemma}\\label{L:distinct values} For any field $F$ of characteristic zero, there exist $a_1,\\dots,a_{n-1} \\in F$ such that the values $P_{a,0}(a_1/n), P_{a,0}(a_2),\\dots,P_{a,0}(a_{n-1})$ are pairwise distinct.\\end{lemma}",
-   "plain": "编码：F 为特征零域（Field + CharZero）。Q_a 与 P_{a,b} 按式 (1.1) 定义；特征零域上的积分用形式原函数 antideriv（∑ q_k x^{k+1}/(k+1)，常数项 0）表示，它正是 ∫₀ˣ。a : ℕ → F 表示 a_1..a_{n−1}；第 i 个取值点 valPt i 在 i = 1 时取 a_1/n，其余取 a_i。结论为这 n−1 个值两两不同；n ≥ 2 是全文固定约定，故带上。"
+   "plain": "编码：F 为特征零域（Field + CharZero）。Q_a 与 P_{a,b} 按式 (1.1) 定义；特征零域上的积分用形式原函数 antideriv（∑ q_k x^{k+1}/(k+1)，常数项 0）表示，它正是 ∫₀ˣ。a : ℕ → F 表示 a_1..a_{n−1}；第 i 个取值点 valPt i 在 i = 1 时取 a_1/n，其余取 a_i。结论为这 n−1 个值两两不同；n ≥ 2 是全文固定约定，故带上。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7280,
+     "verdict": "ok",
+     "note": "The paper says: “For any field F of characteristic zero, there exist a_1,...,a_{n-1} ∈ F such that the values P_{a,0}(a_1/n), P_{a,0}(a_2),...,P_{a,0}(a_{n-1}) are pairwise distinct.” The Lean definitions reproduce Q_a and the integral-from-zero formula, and its pairwise-inequality condition ranges exactly over indices 1,...,n−1.",
+     "readback": "For every field F of characteristic zero and every n≥2, there exists a sequence a_i in F such that the n−1 values P_{a,0}(a_1/n), P_{a,0}(a_2), ..., P_{a,0}(a_{n−1}) are pairwise distinct, where Q_a uses the n−1 chosen parameters and P_{a,0} is the zero-constant formal antiderivative of Q_a evaluated at the indicated points.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7292.claim_4": {
    "original": "No graph in G has one of the graphs presented in Figure 1 as an induced subgraph.",
-   "plain": "G 使用前文的 InG（连通且恰有两个非 ±1 特征值 r>1, s<-1）。Figure 1 的 19 个图 A,B,C,D,E,F,G,H,J,K,L,M,N,P,Q,R,S,T 从论文 LaTeX 源码的 picture 环境逐条 \nput 线与圆点坐标解码：线的长度按 LaTeX picture 的水平跨度规则取，端点吸附到最近顶点，线段中间经过的顶点把线段拆成边；被注释掉（% 开头）的线不计。每个图定义在 Fin n 上（n = 5, 6, 7），用边表构造。“H 是 G 的诱导子图”写成存在单射 f : Fin n → V 使 G.Adj (f i) (f j) ↔ H.Adj i j。解码后用数值特征值核对：除 L 外每个图的 λ2（n=6,7）或 λ_{n-1}（n=5）都与图上标注一致；L 按所画六条边算 λ2≈1.32，图上标 1.26，两者都大于 1，不影响它作为禁用子图。"
+   "plain": "G 使用前文的 InG（连通且恰有两个非 ±1 特征值 r>1, s<-1）。Figure 1 的 19 个图 A,B,C,D,E,F,G,H,J,K,L,M,N,P,Q,R,S,T 从论文 LaTeX 源码的 picture 环境逐条 \nput 线与圆点坐标解码：线的长度按 LaTeX picture 的水平跨度规则取，端点吸附到最近顶点，线段中间经过的顶点把线段拆成边；被注释掉（% 开头）的线不计。每个图定义在 Fin n 上（n = 5, 6, 7），用边表构造。“H 是 G 的诱导子图”写成存在单射 f : Fin n → V 使 G.Adj (f i) (f j) ↔ H.Adj i j。解码后用数值特征值核对：除 L 外每个图的 λ2（n=6,7）或 λ_{n-1}（n=5）都与图上标注一致；L 按所画六条边算 λ2≈1.32，图上标 1.26，两者都大于 1，不影响它作为禁用子图。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 7292,
+     "verdict": "ok",
+     "note": "The paper states: “No graph in G has one of the graphs presented in Figure 1 is an induced subgraph.” Comparison of the picture commands with the Lean edge lists confirms that the eighteen forbidden graphs, including the unlabelled-looking labels J, P, Q, R and T, are represented up to vertex relabelling. The induced-copy test requires injectivity and adjacency equivalence in both directions.",
+     "readback": "No finite connected graph having exactly two eigenvalues outside {±1}, one above 1 and one below -1, contains as an induced subgraph any of the eighteen graphs A–N, P–Q, or R–T displayed in Figure 1; the Lean definitions reconstruct each of those eighteen finite simple graphs.",
+     "at": "2026-12-19T15:16:53Z"
+    }
+   ]
   },
   "A7292.claim_8": {
    "original": "A graph G ∈ G is determined by its spectrum, unless G is one of the following: G is of type (ii) and (a,k)=(1,16) or (2,7); G is of type (ii) with a=2 and k a composite number; G is of type (iii) and ℓm has a divisor strictly between ℓ and m; G is of type (iv).",
